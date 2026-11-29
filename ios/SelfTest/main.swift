@@ -7042,20 +7042,6 @@ func r295SearchSuggestAssertions() {
 }
 
 
-// MARK: 2026-11-27 滑动时不许触发点击反馈
-func r296PressFeedbackAssertions() {
-    section("滑动时不许点亮按压反馈")
-
-    check("只是按下（没滑）→ 亮",
-          PressFeedbackRules.showsHighlight(pressed: true, panning: false))
-    check("按下同时手指在滑 → 不亮",
-          !PressFeedbackRules.showsHighlight(pressed: true, panning: true))
-    check("没按下 → 不亮",
-          !PressFeedbackRules.showsHighlight(pressed: false, panning: false)
-            && !PressFeedbackRules.showsHighlight(pressed: false, panning: true))
-}
-
-
 // MARK: 2026-11-27 歌曲集合页本地搜索（歌单/收藏/下载头部三件套里的搜索）
 func r297SongListFilterAssertions() {
     section("本页搜索：歌名/歌手/专辑任意命中")
@@ -7265,7 +7251,6 @@ r292DiscoverTwoSourceAssertions()
 r293CoverFallbackAssertions()
 r294JunkAudioAssertions()
 r295SearchSuggestAssertions()
-r296PressFeedbackAssertions()
 r297SongListFilterAssertions()
 r298SongListChromeAssertions()
 r299ListSearchStateAssertions()
