@@ -99,8 +99,9 @@ struct JZMusicHelperApp: App {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: library.favoriteNotice)
-            // 2026-11-27（老板）：点键盘以外任何地方都收键盘。同样只旁听，不吞业务点击。
-            .simultaneousGesture(TapGesture().onEnded { KeyboardDismiss.dismiss() })
+            // 2026-11-30（老板，v2.4.142）：根视图的 TapGesture 会跟 Form / NavigationLink 抢 tap，
+            // 设置页「导入歌单」「播放诊断」等变成要长按才进。撤掉；键盘仍由
+            // KeyboardDismiss.install() 的 keyboardDismissMode = .onDrag 在滚动时收。
             .onAppear { KeyboardDismiss.install() }
             // 2026-11-27：闪退定位用的"这次是不是正常退到后台"
             .onChange(of: scenePhase) { _, phase in
