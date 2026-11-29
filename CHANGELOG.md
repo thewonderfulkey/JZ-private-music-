@@ -1,3 +1,36 @@
+### v2.4.141 / 319 · 撤销全局滚动闸门：下载/设置按钮恢复灵敏
+
+| 项 | 值 |
+|---|---|
+| 提交 | f0b5339 |
+| CI | #322 ✅（62 文件逻辑断言 + Xcode 构建） |
+| 产物 | JZ-Music-v2.4.141-f0b5339-r322-ios-unsigned.ipa · 4,134,378 B · sha256 d27e85c46ed800cd… |
+| 主二进制 | 15,750,048 B · sha256 9bd8ad0668841f0a… |
+| 包内版本 | 2.4.141 / 319 |
+| 包内取证 | `ScrollPanGuard` / `showsHighlight` / `PressFeedbackRules` 均已不在 |
+| 出包闸 | 本地 check_ipa_identity.py → 与全部历史包不同 ✅ |
+
+**现象**（2026-11-30 老板）：下载、设置两个 tab 的按钮大量点不动 / 非常不灵敏。
+
+**根因**：v2.4.128（996408c）为了“滑动列表不点亮按压反馈”，在根视图挂了
+`DragGesture(minimumDistance: 8)` + `ScrollPanGuard`。全 App 的触摸都被它旁听；
+`panning` 一置上，`.press` / `.rowPress` 不亮；轻微移动先被当成拖动，按钮的 tap
+更容易被取消。长列表、密按钮的下载/设置最明显。
+
+**修法**：按老板口径**撤销全局手势**：
+
+- 删掉根视图的 `simultaneousGesture(DragGesture)`；
+- 删 `ScrollPanGuard.swift` / `PressFeedbackRules`，`.press` / `.rowPress` 恢复只看 `isPressed`；
+- 删对应 CI 断言、workflow 文件清单、pbxproj 引用；
+- 保留 `KeyboardDismiss` 的收键盘旁听——它不是这次来源。
+
+**代价**：滑动列表时行会重新亮一下（v2.4.127 的行为）；老板已确认取消。
+
+**验证**：CI #322 ✅ + `check_pbxproj`（308 对象）/ `check_ui_hygiene`（39 文件）/ 全量编译通过；
+待实机：①设置页开关/清空/导航行点击正常；②下载行按钮点击正常；③滚动仍能滚、不误触。
+
+---
+
 ### v2.4.140 / 318 · 识曲：主结果歌手硬闸 + 卡面显示 resolved + title-only 版本
 
 | 项 | 值 |
