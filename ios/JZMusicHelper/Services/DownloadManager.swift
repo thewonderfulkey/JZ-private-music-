@@ -5,6 +5,26 @@ import Foundation
 import UIKit
 import UserNotifications
 
+// MARK: - 下载角标（根外壳专用）
+//
+// 2026-12-01（老板："下载的时候页面不管干什么都卡"）：
+// 根外壳（5 个常驻 Tab + 底栏 + 侧栏）以前用 `@EnvironmentObject` 订阅整个 `DownloadManager`，
+// 只为了算底栏那个"正在下载几首"的角标。于是**每次进度回调都把整个 App 外壳重绘一遍**。
+// 现在把它拆成一个只装一个数字的小对象：`items` 变了也不通知根外壳，只在"条数/状态"变了才通知。
+// 这是本轮唯一新增的类型，作用域只有"一个 Int"。
+final class DownloadActivity: ObservableObject {
+
+    static let shared = DownloadActivity()
+
+    @Published private(set) var activeCount: Int = 0
+
+    private init() {}
+
+    func update(_ count: Int) {
+        if activeCount != count { activeCount = count }
+    }
+}
+
 // MARK: - 下载管理器
 /// 管理下载任务：前台 URLSession（实时进度）+ 后台 URLSession（App 退后台继续下载）。
 /// 文件保存到 App 沙盒 Documents/Music/ 目录（已开启 UIFileSharingEnabled，
@@ -24,6 +44,11 @@ final class DownloadManager: NSObject, ObservableObject {
     /// 主线程发布：下载列表
     @Published var items: [DownloadItem] = [] {
         didSet {
+            // 2026-12-01（老板："下载过程中页面不管干什么都卡"）：
+            // 进度每 0.35 秒合并写一次（见 `flushProgress()`），那一次**不算结构变化**——
+            // 不涨版本号、不重算缓存、不重算角标。以前每来一次进度都当成"全表变了"，
+            // 于是 664 条被重新过滤/排序/聚合一遍，根外壳也跟着重绘。
+            if progressOnlyWrite { return }
             // 2026-11-22：条目**任何**变化都 +1，给下载页搜索的缓存当版本号。
             // 为什么不用 `items.count`：下载完成只是把状态从 downloading 改成 completed，
             // 条数不变，但"它现在属于已下载"这件事必须让搜索/分段缓存失效。
@@ -35,6 +60,21 @@ final class DownloadManager: NSObject, ObservableObject {
             // 「线性找记录 + stat 磁盘 + 找旁车封面」，列表越大越明显。
             // 现在按 id 比签名：只把「状态 / 本地路径 / 文件名」真的变了的歌摘掉，其余保持命中。
             invalidateCachesForChangedItems()
+            // 底栏角标单独开一个观察对象（见 `DownloadActivity`）：根外壳只订阅这个计数，
+            // 不再订阅 `items`，所以一次下载不会把 5 个常驻 Tab 重绘几百遍。
+            DownloadActivity.shared.update(activeCount)
+        }
+    }
+    /// 只改了进度（不涉及状态/路径/文件名）的那次写入。`didSet` 靠它跳过结构处理。
+    private var progressOnlyWrite = false
+
+    /// 正在下载 / 等着的条数（只在结构变化时算一次）
+    var activeCount: Int {
+        items.reduce(0) { partial, item in
+            switch item.status {
+            case .downloading, .pending: return partial + 1
+            default: return partial
+            }
         }
     }
     /// `items` 的版本号（见上面 didSet）。故意**不是** `@Published`：
@@ -104,6 +144,18 @@ final class DownloadManager: NSObject, ObservableObject {
     private let taskLock = NSLock()
     private var taskMap: [Int: UUID] = [:]
     private var taskFileNames: [Int: String] = [:]
+
+    // 进度合并（2026-12-01）：delegate 只把最新进度记进字典，主线程按 0.35 秒合并写一次
+    private struct ProgressFact {
+        let progress: Double
+        let received: Int64
+        let total: Int64
+    }
+    /// 每 0.35 秒最多写一次 `items`。0.35s 是"进度条看着是连续的"和"别把主线程点着"的折中
+    private static let progressFlushInterval: TimeInterval = 0.35
+    private var pendingProgress: [UUID: ProgressFact] = [:]
+    private var progressFlushScheduled = false
+    private var lastProgressFlushAt = Date.distantPast
 
     // 歌词/封面补料状态（老板反馈 ⑧）。补料任务跑在后台，删除下载在主线程，
     // 两边都要碰这两个集合，所以同样用锁保护（跟 taskMap 一样，delegate/主线程不共享裸状态）。
@@ -1377,18 +1429,62 @@ extension DownloadManager: URLSessionDownloadDelegate {
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
         guard let id = itemID(for: downloadTask.taskIdentifier) else { return }
         let progress = totalBytesExpectedToWrite > 0 ? Double(totalBytesWritten) / Double(totalBytesExpectedToWrite) : 0
+        // 2026-12-01：**不再每个回调都改 `items`**。
+        // URLSession 在快网下一首 320k 能回调几十次；原来每次都 `items[idx] = item`，
+        // 每次都是「@Published 广播 + 下载页全表重算 + 根外壳重绘」。老板的体感就是"干啥都卡"。
+        // 现在只把最新值记进字典，按 0.35 秒合并成一次写入（见 `flushProgress`）。
         DispatchQueue.main.async {
-            guard let idx = self.items.firstIndex(where: { $0.id == id }) else { return }
-            var item = self.items[idx]
-            item.progress = min(progress, 1.0)
-            item.receivedBytes = totalBytesWritten
-            // 服务端不给 Content-Length 时这里是 -1，别把预期体积冲掉（进度条分母要靠它）
-            if totalBytesExpectedToWrite > 0 {
-                item.totalBytes = totalBytesExpectedToWrite
-            }
-            self.items[idx] = item
-            self.persist()
+            self.pendingProgress[id] = (progress, totalBytesWritten, totalBytesExpectedToWrite)
+            self.scheduleProgressFlush()
         }
+    }
+
+    /// 合并进度：最多每 `progressFlushInterval` 秒写一次 `items`
+    private func scheduleProgressFlush() {
+        guard !progressFlushScheduled else { return }
+        let since = Date().timeIntervalSince(lastProgressFlushAt)
+        let wait = max(0, Self.progressFlushInterval - since)
+        progressFlushScheduled = true
+        if wait <= 0 {
+            // 已经过了窗口：下一拍就跑（不嵌套在 delegate 回调里同步改 items）
+            DispatchQueue.main.async { [weak self] in self?.flushProgress() }
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
+                self?.flushProgress()
+            }
+        }
+    }
+
+    private func flushProgress() {
+        progressFlushScheduled = false
+        guard !pendingProgress.isEmpty else { return }
+        let pending = pendingProgress
+        pendingProgress.removeAll(keepingCapacity: true)
+        lastProgressFlushAt = Date()
+
+        var next = items
+        var touched = false
+        for (id, fact) in pending {
+            guard let idx = next.firstIndex(where: { $0.id == id }) else { continue }
+            // 已经完成/失败/取消的条目别再被"迟到的进度"冲掉最后状态（finish 会写成 1.0 / 0）
+            switch next[idx].status {
+            case .downloading, .pending: break
+            default: continue
+            }
+            var item = next[idx]
+            item.progress = min(fact.progress, 1.0)
+            item.receivedBytes = fact.received
+            // 服务端不给 Content-Length 时这里是 -1，别把预期体积冲掉（进度条分母要靠它）
+            if fact.total > 0 { item.totalBytes = fact.total }
+            next[idx] = item
+            touched = true
+        }
+        guard touched else { return }
+        // 一次性赋值 → 只触发一次 `didSet`，而且它知道这是一次"纯进度"写入
+        progressOnlyWrite = true
+        items = next
+        progressOnlyWrite = false
+        persist()
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
@@ -1421,21 +1517,30 @@ extension DownloadManager: URLSessionDownloadDelegate {
            let size = attrs[.size] as? Int64 {
             actualSize = size
         }
+        // 2026-12-01：**磁盘读放在 delegate 队列（后台）**，主线程只做状态更新。
+        // 以前这两步（前 16 字节 + 最多 256KB 的解容器）是在主线里的 `finish` 做的，
+        // 每下完一首就在最需要顺滑的时刻抖一下。
+        let prefix: [UInt8] = moved ? Self.readPrefix(of: target, count: 16) : []
+        let fileFacts: LocalAudioFacts.Facts? = moved ? LocalAudioFacts.facts(url: target) : nil
         DispatchQueue.main.async {
             guard let idx = self.items.firstIndex(where: { $0.id == id }) else { return }
             let duration = self.items[idx].song.durationSec
             let verdict = moved
-                ? DownloadGuard.verdict(prefix: Self.readPrefix(of: target, count: 16),
-                                        size: actualSize, durationSec: duration)
+                ? DownloadGuard.verdict(prefix: prefix, size: actualSize, durationSec: duration)
                 : nil
             self.finish(itemID: id, moved: moved, target: target,
-                        actualSize: actualSize, moveError: moveError, verdict: verdict)
+                        actualSize: actualSize, moveError: moveError, verdict: verdict,
+                        facts: fileFacts)
         }
     }
 
     /// 收尾：体积防线 + 档位实测 + 改名 + 状态更新
+    ///
+    /// `facts` 由调用方在**后台**算好传进来（读文件头是 I/O，不该占主线程）；
+    /// 传 nil 时自己补算一次，保证任何调用路径都不会因为缺参数而漏掉身份校验。
     private func finish(itemID id: UUID, moved: Bool, target: URL, actualSize: Int64,
-                        moveError: String?, verdict: DownloadGuard.Verdict?) {
+                        moveError: String?, verdict: DownloadGuard.Verdict?,
+                        facts: LocalAudioFacts.Facts? = nil) {
         guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
         var item = items[idx]
 
@@ -1467,10 +1572,10 @@ extension DownloadManager: URLSessionDownloadDelegate {
         // 而我们自己的文件名是「歌手 - 歌名」拼的，错文件看起来也和真的一样。
         // 这里补上真正的判据：**文件自己报的长度**必须和曲目对得上，来源候选的歌名也必须对得上；
         // 任何一条不过就删文件、标「无可靠源」——宁缺勿错。
-        let facts = LocalAudioFacts.facts(url: target)
+        let fileFacts = facts ?? LocalAudioFacts.facts(url: target)
         let integrity = DownloadIntegrityRules.check(
-            facts: DownloadIntegrityRules.Facts(container: facts.container,
-                                                durationSec: facts.durationSec,
+            facts: DownloadIntegrityRules.Facts(container: fileFacts.container,
+                                                durationSec: fileFacts.durationSec,
                                                 bytes: actualSize),
             displayedTitle: item.song.name,
             displayedSinger: item.song.singer,

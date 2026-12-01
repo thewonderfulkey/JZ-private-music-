@@ -7231,6 +7231,129 @@ func r317BannerArtistAssertions() {
             SameSongCrossResolver.CandidateSet()).contains("一条都没回来"))
 }
 
+// MARK: - 2026-12-01 原唱证据（《谁》被标成活人翻唱的原唱）
+//
+// 老板真机：识曲《谁》命中翻唱「葵葵子」，卡片上写着「原唱」。
+// 根因是判据恒真（resolved 本来就按"跟候选同歌手"筛出来），而不是"偶尔算错"。
+// 现在只认平台标注：网易 `originCoverType` / 酷狗 `trans_param.is_original`；
+// 没有证据就不标——宁可少说，不要说错。
+func r322OriginalAssertions() {
+    section("原唱证据 · 网易 song/detail 解析")
+
+    let neteaseCover: [String: Any] = [
+        "id": 2026812798,
+        "name": "谁",
+        "originCoverType": 2,
+        "originSongSimpleData": [
+            "songId": 566436427,
+            "name": "谁 (Live版)",
+            "artists": [["id": 13022016, "name": "廖俊涛"]],
+        ],
+    ]
+    let neCover = NeteaseSearchAdapter.originalInfo(fromDetail: neteaseCover)
+    check("网易 2 = 翻唱", neCover?.mark == .cover)
+    check("网易 2 带出原唱歌手", neCover?.artist == "廖俊涛", "got=\(neCover?.artist ?? "nil")")
+    check("网易 2 带出原唱 songId", neCover?.platformID == "566436427")
+    check("网易 1 = 原唱",
+          NeteaseSearchAdapter.originalInfo(fromDetail: ["id": 566436427,
+                                                         "originCoverType": 1])?.mark == .original)
+    check("网易没这两个字段 → 不知道（绝不瞎标）",
+          NeteaseSearchAdapter.originalInfo(fromDetail: ["id": 1, "name": "谁"]) == nil)
+    check("网易 0 且无原唱数据 → 不知道",
+          NeteaseSearchAdapter.originalInfo(fromDetail: ["id": 1, "originCoverType": 0]) == nil)
+
+    section("原唱证据 · 酷狗搜索 trans_param.is_original")
+
+    func kgItem(_ raw: Int?) -> [String: Any] {
+        guard let raw else { return ["songname": "谁", "hash": "h"] }
+        return ["songname": "谁", "hash": "h", "trans_param": ["is_original": raw]]
+    }
+    check("酷狗 1 = 原唱",
+          KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(1))?.mark == .original)
+    // 老板报的那一条：酷狗自己标了 2，我们以前只读了 union_cover
+    check("酷狗 2 = 翻唱（葵葵子这条）",
+          KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(2))?.mark == .cover)
+    check("酷狗 4 = 版本（原唱但非该录音室版本）",
+          KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(4))?.mark == .variant)
+    check("酷狗 0 = 不知道", KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(0)) == nil)
+    check("酷狗没字段 = 不知道", KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(nil)) == nil)
+
+    section("原唱证据 · 结果卡标签（防回归：不许再凭歌手推原唱）")
+
+    let playableCover = Song.make(platform: .kugou, platformID: "kuikui", name: "谁",
+                                  singer: "葵葵子", album: "", duration: 277, picURL: nil)
+    // ① 什么外部证据都没有 → 不标。这正是老板看到的错：旧代码在这里返回「原唱」
+    check("没有平台标注 → 不标（旧版这里会返回原唱）",
+          OriginalRules.recognizeBadge(original: nil, channelSaysCover: false,
+                                       candidateLooksVariant: false) == nil)
+    check("上面那条歌本身也没有 original",
+          OriginalRules.searchBadge(playableCover) == nil)
+
+    // ② 酷狗说翻唱、但不知道原唱是谁 → 只能说「翻唱」
+    let coverMark = OriginalInfo(source: "kugou", mark: .cover)
+    check("确认翻唱但不知道原唱 → 「翻唱」",
+          OriginalRules.recognizeBadge(original: coverMark, channelSaysCover: false,
+                                       candidateLooksVariant: false) == "翻唱")
+    // ③ 知道原唱是谁 → 直接回答老板的问题
+    let coverWithArtist = OriginalInfo(source: "netease", mark: .cover, artist: "廖俊涛")
+    check("确认翻唱 + 知道原唱 → 「翻唱 · 原唱：廖俊涛」",
+          OriginalRules.recognizeBadge(original: coverWithArtist, channelSaysCover: false,
+                                       candidateLooksVariant: false) == "翻唱 · 原唱：廖俊涛")
+    // ④ 平台说原唱 → 才允许说原唱
+    check("平台标原唱 → 「原唱」",
+          OriginalRules.recognizeBadge(original: OriginalInfo(source: "netease", mark: .original),
+                                       channelSaysCover: false,
+                                       candidateLooksVariant: false) == "原唱")
+    // ⑤ 通道自己标翻唱（没有平台 detail 时）
+    check("通道标翻唱 → 「翻唱」",
+          OriginalRules.recognizeBadge(original: nil, channelSaysCover: true,
+                                       candidateLooksVariant: false) == "翻唱")
+    check("歌名像版本 → 「版本」",
+          OriginalRules.recognizeBadge(original: nil, channelSaysCover: false,
+                                       candidateLooksVariant: true) == "版本")
+
+    section("原唱证据 · 搜索结果同曲原唱前置")
+
+    // 《谁》：翻唱排在前面，原唱在后面。promote 只动这两个位置。
+    let coverSong = Song.make(platform: .kugou, platformID: "k1", name: "谁", singer: "葵葵子",
+                              album: "", duration: 277, picURL: nil,
+                              original: OriginalInfo(source: "kugou", mark: .cover))
+    let otherSong = Song.make(platform: .qq, platformID: "q1", name: "晴天", singer: "周杰伦",
+                              album: "叶惠美", duration: 269, picURL: nil)
+    let originalSong = Song.make(platform: .netease, platformID: "n1", name: "谁", singer: "廖俊涛",
+                                 album: "这个人创作LIVE现场辑", duration: 254, picURL: nil,
+                                 original: OriginalInfo(source: "netease", mark: .original))
+    let promoted = OriginalRules.promote([coverSong, otherSong, originalSong])
+    check("确认原唱被前置到这一组的第一位", promoted.first?.id == originalSong.id)
+    check("别的歌的位置不动（晴天仍在中间）", promoted.count == 3 && promoted[1].id == otherSong.id)
+    check("没有原唱的组保持原样",
+          OriginalRules.promote([coverSong, otherSong]).map(\.id) == [coverSong.id, otherSong.id])
+
+    section("原唱证据 · 跨平台继承（QQ/酷我没有原唱字段）")
+
+    let qqCopy = Song.make(platform: .qq, platformID: "q9", name: "谁", singer: "葵葵子",
+                           album: "", duration: 277, picURL: nil)
+    let inherited = OriginalRules.inherit([coverSong, qqCopy])
+    check("酷狗标的翻唱传到 QQ 副本上",
+          inherited.first(where: { $0.id == qqCopy.id })?.original?.mark == .cover)
+    check("已经有结论的不被覆盖", inherited.first(where: { $0.id == coverSong.id })?.original?.mark == .cover)
+    check("歌名不同不继承",
+          OriginalRules.inherit([coverSong, otherSong])
+            .first(where: { $0.id == otherSong.id })?.original == nil)
+
+    section("原唱证据 · 「其他版本」只认平台票")
+
+    let mixed = [coverSong, originalSong,
+                 Song.make(platform: .qq, platformID: "q2", name: "谁", singer: "王贰浪",
+                           album: "谁", duration: 209, picURL: nil)]
+    check("只给平台标了原唱的那一行打标签",
+          OriginalRules.confirmedOriginalID(in: mixed) == originalSong.id)
+    check("一条都没标 → 不标（绝不按歌手像不像批量打）",
+          OriginalRules.confirmedOriginalID(in: [coverSong,
+              Song.make(platform: .qq, platformID: "q3", name: "谁", singer: "廖俊涛",
+                        album: "", duration: 254, picURL: nil)]) == nil)
+}
+
 // MARK: - 汇总
 
 r251CacheAssertions()
@@ -7255,6 +7378,7 @@ r297SongListFilterAssertions()
 r298SongListChromeAssertions()
 r299ListSearchStateAssertions()
 r317BannerArtistAssertions()
+r322OriginalAssertions()
 
 print("\n================ 结果 ================")
 print("通过 \(passed) / 失败 \(failed)")

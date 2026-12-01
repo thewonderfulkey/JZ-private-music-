@@ -85,12 +85,16 @@ final class SearchService {
     /// 去重口径与 Android v2.1.10 一致：**先排序、再按归一化歌名+歌手 distinct**，
     /// 所以同一个（歌名, 歌手）留下的是匹配度最高的那条（平台位次先验也参与在内）。
     /// 被合并掉的其他平台版本不是丢失——点播放时 `SameSongCrossResolver` 仍会跨平台补源。
+    ///
+    /// 2026-12-01（老板《谁》事故）加了两步，都是**零新增网络**：
+    ///   ① `OriginalRules.inherit`：QQ/酷我拿不到原唱字段，把网易/酷狗的结论推广到同一条录音的副本；
+    ///   ② `OriginalRules.promote`：同一首歌里确认原唱前置（不动不同歌之间的顺序）。
     func searchRanked(keyword: String, limit: Int = 20, page: Int = 1)
         async -> (songs: [Song], platforms: [PlatformResult]) {
         let results = await searchAll(keyword: keyword, limit: limit, page: page)
-        let merged = results.flatMap(\.songs)
+        let merged = OriginalRules.inherit(results.flatMap(\.songs))
         let ranked = SearchRanker.dedupe(SearchRanker.rank(keyword: keyword, songs: merged))
-        return (ranked, results)
+        return (OriginalRules.promote(ranked), results)
     }
 
     /// 搜索联想（"智能搜索"第一版，2026-11-27）

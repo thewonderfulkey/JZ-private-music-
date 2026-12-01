@@ -126,6 +126,59 @@ enum TextClean {
     }
 }
 
+// MARK: - 录音身份：原唱 / 翻唱（2026-12-01）
+//
+// 老板真机事故：《谁》识别结果是翻唱「葵葵子」，卡片上却写着「原唱」。
+// 根因不是"算错了"，而是**根本没有外部证据**——旧判据是「resolved 的歌手 == 候选歌手」，
+// 而 resolved 本来就是按"跟候选同歌手"筛出来的，这是一句恒真式。
+//
+// 现在只认平台自己给的标注（两家都在我们**已经在调**的接口里，零新增请求）：
+//   · 网易 `originCoverType`：1 原唱 / 2 翻唱（`originSongSimpleData` 再给出原唱是谁）
+//   · 酷狗 `trans_param.is_original`：1 原唱 / 2 翻唱 / 4 原唱但非该录音室版本
+// 拿不到就是 `unknown` —— 界面**什么都不标**。宁可少说，不要说错。
+enum OriginalMark: Int, Codable, Hashable, Sendable {
+    case unknown = 0
+    case original = 1
+    case cover = 2
+    /// Live / 伴奏 / 节目版：不是原唱，但也不是"别人翻唱的正式录音"
+    case variant = 4
+
+    /// 搜索行上的短标签（长了会把歌名挤成省略号）
+    var badge: String {
+        switch self {
+        case .original: return "原唱"
+        case .cover: return "翻唱"
+        case .variant: return "版本"
+        case .unknown: return ""
+        }
+    }
+}
+
+/// 一条录音的原唱身份。`mark == .cover` 且 `artist` 非空时，才有"原唱是谁"。
+struct OriginalInfo: Codable, Hashable, Sendable {
+    /// 哪个平台说的（`netease` / `kugou`）。跨平台继承时保留**最初来源**
+    var source: String
+    var mark: OriginalMark
+    /// 原唱歌手（只有平台明确给了 originSongSimpleData 才有，可能是空）
+    var artist: String
+    /// 原唱歌名
+    var title: String
+    /// 原唱在该平台的 id（网易 songId；空 = 不知道）
+    var platformID: String
+
+    init(source: String, mark: OriginalMark,
+         artist: String = "", title: String = "", platformID: String = "") {
+        self.source = source
+        self.mark = mark
+        self.artist = artist.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.platformID = platformID
+    }
+
+    /// 知道原唱是谁
+    var hasOriginalTarget: Bool { !artist.isEmpty || !platformID.isEmpty }
+}
+
 // MARK: - 歌曲模型
 /// 一个搜索结果条目，platformID 为对应平台的歌曲 ID：
 /// 酷我 rid（去掉 MUSIC_ 前缀）、QQ songmid、网易 songid、酷狗 hash。
@@ -144,13 +197,16 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
     /// 不会出现"下载页已经手改了、收藏里还是旧的、也不知道哪个是手填的"。
     /// 可选类型：旧 JSON 没有这个键，解码不能失败。
     let meta: MetaProvenance?
+    /// 原唱身份（平台标注）。nil / `.unknown` = 平台没标，界面不标 —— 见 `OriginalMark`
+    let original: OriginalInfo?
 
     var id: String { "\(platform.rawValue)_\(platformID)" }
 
-    /// 全参构造（`meta` 有默认值，老调用点一行都不用改）
+    /// 全参构造（`meta` / `original` 有默认值，老调用点一行都不用改）
     init(platform: MusicPlatform, platformID: String, name: String, singer: String,
          album: String, duration: TimeInterval, picURL: String?,
-         meta: MetaProvenance? = nil) {
+         meta: MetaProvenance? = nil,
+         original: OriginalInfo? = nil) {
         self.platform = platform
         self.platformID = platformID
         self.name = name
@@ -159,12 +215,14 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
         self.duration = duration
         self.picURL = picURL
         self.meta = meta
+        self.original = original
     }
 
     /// 造一份只改了元数据的副本：**`platformID` 永远不变**（它是收藏/队列/去重的主键），
     /// 音频文件名与旁车基名也不受影响（旁车靠磁盘文件名推导，不靠这些字段）。
     func with(name: String? = nil, singer: String? = nil, album: String? = nil,
-              picURL: String?? = nil, meta: MetaProvenance? = nil) -> Song {
+              picURL: String?? = nil, meta: MetaProvenance? = nil,
+              original: OriginalInfo? = nil) -> Song {
         Song(platform: platform,
              platformID: platformID,
              name: name ?? self.name,
@@ -172,7 +230,8 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
              album: album ?? self.album,
              duration: duration,
              picURL: picURL ?? self.picURL,
-             meta: meta ?? self.meta)
+             meta: meta ?? self.meta,
+             original: original ?? self.original)
     }
 
     /// 封面代次（没 meta 就是 0）：列表行与锁屏判重都要带它，否则"图换了但界面还是旧的"
@@ -183,7 +242,8 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
 
     var metaSourceLabel: String { meta?.source.label ?? MetaSource.unmatched.label }
 
-    // 相等/哈希**不看 meta**：同一首歌换个封面不该变成"另一首歌"（收藏去重、Set 都靠这个）
+    // 相等/哈希**不看 meta**：同一首歌换个封面不该变成"另一首歌"（收藏去重、Set 都靠这个）。
+    // 同理**不看 `original`**：平台有没有标注不影响"这是哪一首歌"，只看它是同一条录音。
     static func == (lhs: Song, rhs: Song) -> Bool {
         lhs.platform == rhs.platform && lhs.platformID == rhs.platformID
             && lhs.name == rhs.name && lhs.singer == rhs.singer
@@ -229,7 +289,8 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
     /// 只有本地导入才标 `tag` / `filenameGuess`。
     static func make(platform: MusicPlatform, platformID: String, name: String,
                      singer: String, album: String, duration: TimeInterval,
-                     picURL: String?, meta: MetaProvenance? = nil) -> Song {
+                     picURL: String?, meta: MetaProvenance? = nil,
+                     original: OriginalInfo? = nil) -> Song {
         Song(platform: platform,
              platformID: platformID,
              name: TextClean.text(name),
@@ -237,7 +298,8 @@ struct Song: Identifiable, Codable, Hashable, Sendable {
              album: TextClean.text(album),
              duration: duration,
              picURL: picURL,
-             meta: meta)
+             meta: meta,
+             original: original)
     }
 }
 

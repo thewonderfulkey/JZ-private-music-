@@ -127,6 +127,48 @@ CI 断言：归一化歌名相同但歌手不同 → 不选；同歌手同版本
 
 ---
 
+## 1.8 「原唱」只认平台的票（2026-12-01，v2.4.143）
+
+**真机事故**（老板）：识曲《谁》命中的是翻唱「葵葵子 / 277s」，结果卡上却写着「原唱」。
+
+**根因**：`mainBadge` 的「原唱」来自 `mainIsOriginal` → `StudioPick.isOriginalRecording`，
+判据是「核心歌名相同 + 裸名 + **歌手匹配候选歌手** + 时长差 ≤15s」。
+而 `resolved` 本来就是 `RecognizeResolveRules.pick` 按
+`titleMatches && singerMatches && isCleanTitle && durationOK` 筛出来的——**同一组条件**。
+所以只要挑出了 resolved，这四条就恒真：翻唱也会被盖上「原唱」。
+它回答的不是"是不是原唱"，而是"是不是同一个人"。
+
+同时「其他版本」那侧也帮不上：旧的 `StudioPick.originalVersion` 同样要求
+"原唱歌手 == 候选歌手"，原唱是廖俊涛、候选是葵葵子，永远匹配不上 →
+`originalVersionID = nil`。于是出现"列表里一个原唱都没有、卡片上写着原唱"。
+
+**修法（`OriginalRules`，纯函数，CI 27 条断言）**：
+
+1. **只认平台标注**，两家都在我们**已经在调**的接口里，零新增请求：
+   - 网易 `/api/song/detail`（`fillCovers` 本来就在打，以前只取 `album.picUrl`）：
+     `originCoverType` 1 原唱 / 2 翻唱；翻唱时 `originSongSimpleData` 给出原唱的歌名/歌手/songId；
+   - 酷狗搜索（`KugouSearchAdapter` 本来就在打，以前只取 `trans_param.union_cover`）：
+     `trans_param.is_original` 1 / 2 / 4。
+2. `OriginalRules.inherit`：QQ/酷我拿不到这两个字段 → 把网易/酷狗的结论按
+   「核心歌名 + 歌手集合」推广到同一条录音的副本上（**故意不带时长**，跨平台差 1–3s）。
+3. `OriginalRules.promote`：搜索结果里**同一首歌**的确认原唱前置；
+   不同歌之间的顺序一个都不动（不改 `SearchRanker` 的打分权重，避免把无关结果顶上来）。
+4. 结果卡标签（`OriginalRules.recognizeBadge`）：
+   - 平台标原唱 → 「原唱」
+   - 平台标翻唱 + 知道原唱是谁 → 「翻唱 · 原唱：廖俊涛」
+   - 平台标翻唱但没给原唱 → 「翻唱」
+   - **一条外部证据都没有 → 不标**（宁可不说话，也不冒充原唱）
+5. 「其他版本」的「原唱」只给平台明确标了原唱的那一行（`confirmedOriginalID`）。
+
+**不做**：仍然不把 title-only 搜到的原唱自动抬成主结果——主结果保留"听到的那条"，
+只把标签说清楚（沿袭 v2.4.140 口径）。
+
+**已知边界**：网易自己的 `originCoverType` 也不全对（实测 `谁 (男女扎心合唱) / 夏夜清风`
+被它标成 1）；所以这套信号只用于**标注和同曲内排序**，绝不用于删除/隐藏结果。
+QQ soso 与酷我的响应里没有原唱字段，只能靠继承；继承不到就不标。
+
+---
+
 ## 2 与 Android 的口径对照
 
 | 能力 | Android | iOS | 是否等价 |

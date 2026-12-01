@@ -23,7 +23,12 @@ struct RootTabView: View {
     @Environment(DiscoverFeed.self) private var discoverFeed
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
-    @EnvironmentObject private var downloads: DownloadManager
+    /// 底栏那个「正在下载几首」的角标。
+    ///
+    /// 2026-12-01（老板："下载过程中页面不管干什么都卡"）：这里原来订的是整个
+    /// `DownloadManager`，只为了算这个数字——于是**每来一次下载进度，整个 App 外壳
+    /// （5 个常驻 Tab + 底栏 + 侧栏）就重绘一遍**。现在只订阅一个只装 Int 的小对象。
+    @ObservedObject private var activity = DownloadActivity.shared
 
     /// 只在第一次进某个 Tab 时才建它的 NavigationStack：
     /// 识曲页里挂着一个跑 wasm 的 WKWebView，启动时不该被顺手建出来。
@@ -32,9 +37,9 @@ struct RootTabView: View {
     /// 点 Tab 时 `router.tab` 立刻变（底部栏动画先走），`shownTab` 晚一拍才跟 —— 见 `reveal(_:)`。
     @State private var shownTab: AppRouter.Tab = .discover
 
-    private var activeDownloads: Int {
-        downloads.items.filter { $0.status == .downloading || $0.status == .pending }.count
-    }
+    /// 角标计数由 `DownloadManager` 在**结构变化**时写进 `DownloadActivity`；
+    /// 这里不再自己扫 `items`（那是每个进度回调都要 O(N) 一次的老路）。
+    private var activeDownloads: Int { activity.activeCount }
 
     private var openPlayer: () -> Void {
         { router.showPlayer = true }
@@ -80,7 +85,7 @@ struct RootTabView: View {
                 .environment(settings)
                 .environment(player)
                 .environment(router)
-                .environmentObject(downloads)
+                .environmentObject(DownloadManager.shared)
         }
         .onAppear {
             // 助眠要开口时先把歌停掉（进助眠页那半边在下面 onChange 里）

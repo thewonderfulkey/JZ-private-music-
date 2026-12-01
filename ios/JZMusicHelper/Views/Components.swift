@@ -102,6 +102,9 @@ struct SongRow: View {
     var isFavorite = false
     var onFavorite: (() -> Void)?
     var subtitle: String?
+    /// 行尾的「原唱 / 翻唱」小标签（2026-12-01）。nil = 不占位。
+    /// 由调用方决定给不给（目前只有搜索页传，其余 12 处复用这一行的页面观感不变）。
+    var badge: String? = nil
     /// 榜单/歌单页要的名次位（1 开始）。传 nil 就不占位。
     /// 第二十轮（老板："榜单页太丑、太细了"）：榜单页改回用这个统一行样式，
     /// 名次作为行首的小字——不再另写一套更瘦的榜单行。
@@ -134,9 +137,15 @@ struct SongRow: View {
             SongArtwork(song: song)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(song.name)
-                    .font(FontRole.songTitle)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(song.name)
+                        .font(FontRole.songTitle)
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    if let badge {
+                        OriginalBadge(text: badge)
+                    }
+                }
                 Text(subtitle ?? secondaryText)
                     .font(FontRole.songSubtitle)
                     .foregroundStyle(.secondary)
@@ -178,12 +187,38 @@ struct SongRow: View {
         .padding(.horizontal, Tokens.Spacing.xxs)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(song.name)，\(song.singer)，\(song.durationText)")
+        .accessibilityLabel("\(song.name)，\(badge.map { "\($0)，" } ?? "")\(song.singer)，\(song.durationText)")
         .accessibilityHint(isSelected == nil ? "轻点播放" : (isSelected == true ? "轻点取消选择" : "轻点选择"))
     }
 
     private var secondaryText: String {
         song.album.isEmpty ? song.singer : "\(song.singer) · \(song.album)"
+    }
+}
+
+/// 搜索结果行上的「原唱 / 翻唱」小标签（2026-12-01）
+///
+/// 只由 `SongRow.badge` 决定显示，别处不传就不出现——所以复用 `SongRow` 的十几个页面
+/// （榜单 / 歌单 / 收藏 / 识曲历史…）观感一个像素都不变。
+private struct OriginalBadge: View {
+    let text: String
+
+    private var isOriginal: Bool { text == "原唱" }
+
+    private var tint: Color {
+        isOriginal ? Tokens.Palette.vermilion : Color.secondary
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(tint)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .overlay(Capsule().strokeBorder(tint.opacity(0.45), lineWidth: 0.5))
+            .accessibilityHidden(true)
     }
 }
 

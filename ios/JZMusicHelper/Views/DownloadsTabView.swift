@@ -1591,10 +1591,14 @@ final class DownloadsSearchCache {
     func lists(items: [DownloadItem], revision: Int, query: String, artist: String? = nil)
         -> (ongoing: [DownloadItem], finished: [DownloadItem], failed: [DownloadItem]) {
         let key = "\(revision)|\(query)|\(artist ?? "")"
-        if key == cacheKey {
-            return (ongoingItems, finishedItems, failedItems)
-        }
         let q = query.isEmpty ? "" : LibrarySearch.key(query)
+        if key == cacheKey {
+            // 2026-12-01（老板："下载过程中页面不管干什么都卡"）：
+            // 进度**不再进 revision**（否则每秒把 664 条重排一遍），代价是缓存里的
+            // "正在下载"那几条会冻在旧进度上。所以命中缓存时把它们按最新 items 重取一遍——
+            // 只扫"状态是下载中"的（一两条），已下载/失败那两张大表照旧走缓存。
+            return (liveOngoing(items, key: q, artist: artist), finishedItems, failedItems)
+        }
         var ongoing: [DownloadItem] = []
         var finished: [DownloadItem] = []
         var failed: [DownloadItem] = []
@@ -1617,6 +1621,22 @@ final class DownloadsSearchCache {
         finishedItems = DownloadItem.newestFirst(finished)
         failedItems = DownloadItem.newestFirst(failed)
         return (ongoingItems, finishedItems, failedItems)
+    }
+
+    /// 只挑"正在下载/排队"的那几条（用最新的 items，保证进度条实时）
+    private func liveOngoing(_ items: [DownloadItem], key: String, artist: String?)
+        -> [DownloadItem] {
+        var out: [DownloadItem] = []
+        for item in items {
+            switch item.status {
+            case .downloading, .pending: break
+            default: continue
+            }
+            if let artist, artistKey(for: item) != artist { continue }
+            if !key.isEmpty, !LibrarySearch.matches(blob: blob(for: item), key: key) { continue }
+            out.append(item)
+        }
+        return out
     }
 
     /// 一首歌的可搜索串（缓存；元数据变了才重算）

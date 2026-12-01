@@ -232,6 +232,11 @@ struct NeteaseSearchAdapter: SearchAdapter {
     }
 
     /// v2.1.94：/api/search/get 只回 picId 不回 picUrl，用 /api/song/detail 批量补（20 首一次）
+    ///
+    /// 2026-12-01：同一次响应里还有**原唱身份**——`originCoverType`（1 原唱 / 2 翻唱）
+    /// 和 `originSongSimpleData`（翻唱时给出原唱的歌名/歌手/songId）。这条请求本来就在打，
+    /// 以前只取了 `album.picUrl`，把原唱证据整段丢掉了（老板《谁》事故的经济学根源）。
+    /// 现在一次请求顺带把封面和原唱一起补齐，**零新增网络**。
     private static func fillCovers(_ songs: [Song]) async -> [Song] {
         guard !songs.isEmpty else { return songs }
         let ids = songs.prefix(20).map(\.platformID).joined(separator: ",")
@@ -240,18 +245,55 @@ struct NeteaseSearchAdapter: SearchAdapter {
             url, headers: ["Referer": "https://music.163.com/"], timeout: 3),
               let arr = json["songs"] as? [[String: Any]] else { return songs }
         var pics: [String: String] = [:]
+        var originals: [String: OriginalInfo] = [:]
         for o in arr {
-            guard let id = o["id"] as? Int,
-                  let pic = (o["album"] as? [String: Any])?["picUrl"] as? String,
-                  !pic.isEmpty else { continue }
-            pics[String(id)] = pic
+            guard let id = o["id"] as? Int else { continue }
+            if let pic = (o["album"] as? [String: Any])?["picUrl"] as? String, !pic.isEmpty {
+                pics[String(id)] = pic
+            }
+            if let info = originalInfo(fromDetail: o) {
+                originals[String(id)] = info
+            }
         }
-        guard !pics.isEmpty else { return songs }
+        guard !pics.isEmpty || !originals.isEmpty else { return songs }
         return songs.map { s in
-            guard (s.picURL ?? "").isEmpty, let p = pics[s.platformID] else { return s }
+            let pic = (s.picURL ?? "").isEmpty ? pics[s.platformID] : nil
+            let original = originals[s.platformID]
+            guard pic != nil || original != nil else { return s }
             return Song.make(platform: s.platform, platformID: s.platformID, name: s.name,
-                        singer: s.singer, album: s.album, duration: s.duration, picURL: p)
+                             singer: s.singer, album: s.album, duration: s.duration,
+                             picURL: pic ?? s.picURL, meta: s.meta, original: original)
         }
+    }
+
+    /// 网易 `song/detail` 的单条字典 → 原唱身份（纯函数，CI 断言可直接喂字典）
+    ///
+    /// 认得的字段（2026-12-01 实测，老接口 `/api/song/detail` 也带这两个键）：
+    ///   · `originCoverType`：1 原唱 / 2 翻唱 / 0 未知
+    ///   · `originSongSimpleData`：{ songId, name, artists:[{name}], albumMeta:{...} }
+    /// 两个都没有 → nil（不猜）。
+    static func originalInfo(fromDetail o: [String: Any]) -> OriginalInfo? {
+        let code = (o["originCoverType"] as? Int) ?? 0
+        let mark: OriginalMark
+        switch code {
+        case 1: mark = .original
+        case 2: mark = .cover
+        default: mark = .unknown
+        }
+        var artist = ""
+        var title = ""
+        var platformID = ""
+        if let data = o["originSongSimpleData"] as? [String: Any] {
+            title = (data["name"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            artist = (data["artists"] as? [[String: Any]] ?? [])
+                .compactMap { ($0["name"] as? String)?.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .joined(separator: "/")
+            if let sid = data["songId"] as? Int, sid > 0 { platformID = String(sid) }
+        }
+        guard mark != .unknown || !artist.isEmpty else { return nil }
+        return OriginalInfo(source: "netease", mark: mark,
+                            artist: artist, title: title, platformID: platformID)
     }
 }
 
@@ -409,15 +451,41 @@ struct KugouSearchAdapter: SearchAdapter {
             let album = item["album_name"] as? String ?? ""
             let dur = (item["duration"] as? Int) ?? 0
             var pic: String? = nil
-            if let union = (item["trans_param"] as? [String: Any])?["union_cover"] as? String,
-               !union.isEmpty {
+            let trans = item["trans_param"] as? [String: Any]
+            if let union = trans?["union_cover"] as? String, !union.isEmpty {
                 pic = union.replacingOccurrences(of: "{size}", with: "500")
                     .replacingOccurrences(of: "http://", with: "https://")
             }
             songs.append(Song.make(platform: .kugou, platformID: hash, name: name, singer: singer,
-                              album: album, duration: Double(dur), picURL: pic))
+                              album: album, duration: Double(dur), picURL: pic,
+                              original: Self.originalInfo(fromSearchItem: item)))
         }
         return songs
+    }
+
+    /// 酷狗搜索单条 → 原唱身份（纯函数，CI 断言可直接喂字典）
+    ///
+    /// 2026-12-01 实测（`mobiles.kugou.com/api/v3/search/song`）：每条都带
+    /// `trans_param.is_original`：**1 原唱 / 2 翻唱 / 4 原唱但非该录音室版本 / 0 没标**。
+    /// 老板报的《谁》/葵葵子那一条，这里就是 `2`——证据一直在，只是以前只读了 `union_cover`。
+    ///
+    /// 顶层还有个 `isoriginal`（0/1）。它更含糊（0 既可能是"翻唱"也可能是"没标"），
+    /// 所以只在 `trans_param` 缺失时把 `1` 当原唱用，`0` 一律当未知——宁可少说。
+    static func originalInfo(fromSearchItem item: [String: Any]) -> OriginalInfo? {
+        var mark: OriginalMark = .unknown
+        if let trans = item["trans_param"] as? [String: Any],
+           let raw = trans["is_original"] as? Int {
+            switch raw {
+            case 1: mark = .original
+            case 2: mark = .cover
+            case 4: mark = .variant
+            default: mark = .unknown
+            }
+        } else if (item["isoriginal"] as? Int) == 1 {
+            mark = .original
+        }
+        guard mark != .unknown else { return nil }
+        return OriginalInfo(source: "kugou", mark: mark)
     }
 }
 

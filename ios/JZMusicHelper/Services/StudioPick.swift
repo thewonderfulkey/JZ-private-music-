@@ -235,3 +235,134 @@ enum StudioPick {
         NSRange(s.startIndex..<s.endIndex, in: s)
     }
 }
+
+// MARK: - 原唱证据规则（2026-12-01）
+//
+// 老板真机事故：《谁》的识别结果是翻唱「葵葵子」，卡片上写着「原唱」。
+// 旧判据 `mainIsOriginal` 是**恒真式**（resolved 本来就按"跟候选同歌手"筛出来），
+// 它没有回答"是不是原唱"，只回答了"是不是同一个人"。
+//
+// 这里集中放"怎么用外部证据"的纯函数，界面只负责显示：
+//   ① `inherit`   —— QQ/酷我拿不到原唱字段，把网易/酷狗的结论推广到同一条录音的副本上；
+//   ② `promote`   —— 搜索结果里**同一首歌**的确认原唱前置（不动别的歌的全局顺序）；
+//   ③ `searchBadge` / `recognizeBadge` —— 有证据才说，没证据不标；
+//   ④ `confirmedOriginalID` —— 「其他版本」里只给平台明确标原唱的那一行打标签。
+//
+// 一条硬规矩：**不要再用"歌手匹配候选歌手"去推原唱**。那条路走过一次，就是这次的 bug。
+enum OriginalRules {
+
+    /// 同一首歌的比较键：核心歌名 + 歌手集合。
+    /// **故意不带时长**——同一条录音在 QQ/网易/酷我/酷狗的时长常有 1–3 秒差，
+    /// 带时长分桶会让副本对不上，原唱结论就传不过去。
+    static func identityKey(_ song: Song) -> String {
+        let name = StudioPick.normalizedCoreName(song.name)
+        guard !name.isEmpty else { return "" }
+        let singers = NameMatch.singerTokens(song.singer).sorted().joined(separator: "/")
+        return "\(name)|\(singers)"
+    }
+
+    static func isConfirmedOriginal(_ song: Song) -> Bool {
+        song.original?.mark == .original
+    }
+
+    static func isConfirmedCover(_ song: Song) -> Bool {
+        guard let mark = song.original?.mark else { return false }
+        return mark == .cover || mark == .variant
+    }
+
+    /// 把已知标注推广到同一条录音的其它平台副本（只补**未知**的那些，不覆盖已有结论）。
+    static func inherit(_ songs: [Song]) -> [Song] {
+        var known: [String: OriginalInfo] = [:]
+        for song in songs {
+            guard let info = song.original, info.mark != .unknown else { continue }
+            let key = identityKey(song)
+            guard !key.isEmpty else { continue }
+            // 两条都标了：优先留"知道原唱是谁"的那条，信息更多
+            if let current = known[key], current.hasOriginalTarget, !info.hasOriginalTarget {
+                continue
+            }
+            known[key] = info
+        }
+        guard !known.isEmpty else { return songs }
+        return songs.map { song in
+            if let own = song.original, own.mark != .unknown { return song }
+            let key = identityKey(song)
+            guard !key.isEmpty, let info = known[key] else { return song }
+            return song.with(original: info)
+        }
+    }
+
+    /// 搜索结果里，把**同一首歌**（核心歌名相同）的确认原唱挪到这一组的最前面。
+    ///
+    /// 为什么不改 `SearchRanker` 的打分：那会影响**不同歌之间**的顺序，容易把无关结果顶上来。
+    /// 这里只重排同一首歌占的那几个位置，其它行的位置一个不动。
+    static func promote(_ songs: [Song]) -> [Song] {
+        guard songs.count > 1 else { return songs }
+        var slots: [String: [Int]] = [:]
+        var order: [String] = []
+        for (index, song) in songs.enumerated() {
+            let key = StudioPick.normalizedCoreName(song.name)
+            guard !key.isEmpty else { continue }
+            if slots[key] == nil {
+                order.append(key)
+                slots[key] = []
+            }
+            slots[key]?.append(index)
+        }
+        var out = songs
+        var changed = false
+        for key in order {
+            guard let indices = slots[key], indices.count > 1 else { continue }
+            let members = indices.map { songs[$0] }
+            guard members.contains(where: { isConfirmedOriginal($0) }) else { continue }
+            let sorted = members.enumerated().sorted { a, b in
+                let pa = isConfirmedOriginal(a.element) ? 0 : 1
+                let pb = isConfirmedOriginal(b.element) ? 0 : 1
+                if pa != pb { return pa < pb }
+                return a.offset < b.offset
+            }.map(\.element)
+            for (slot, song) in zip(indices, sorted) where out[slot].id != song.id {
+                out[slot] = song
+                changed = true
+            }
+        }
+        return changed ? out : songs
+    }
+
+    /// 搜索行的短标签：`原唱` / `翻唱` / `版本`；没有证据 → nil（不占位）
+    static func searchBadge(_ song: Song) -> String? {
+        guard let info = song.original, info.mark != .unknown else { return nil }
+        let text = info.mark.badge
+        return text.isEmpty ? nil : text
+    }
+
+    /// 识曲结果卡的标签（纯函数，CI 直接断言）。
+    ///
+    /// 优先级：平台对**将要播放的那条**的标注 > 通道自己的翻唱标记 > 歌名/专辑像变体 > 不标。
+    /// 注意这里已经**没有任何"原唱"的推断分支**：说"原唱"必须有一张外部票。
+    static func recognizeBadge(original: OriginalInfo?,
+                               channelSaysCover: Bool,
+                               candidateLooksVariant: Bool) -> String? {
+        if let info = original, info.mark != .unknown {
+            switch info.mark {
+            case .original:
+                return "原唱"
+            case .cover:
+                return info.artist.isEmpty ? "翻唱" : "翻唱 · 原唱：\(info.artist)"
+            case .variant:
+                return "版本"
+            case .unknown:
+                break
+            }
+        }
+        if channelSaysCover { return "翻唱" }
+        if candidateLooksVariant { return "版本" }
+        return nil
+    }
+
+    /// 「其他版本」里唯一可以打「原唱」的那条：平台明确标原唱。
+    /// 一条都没有 → nil（绝不按"歌手像不像"批量打标签）。
+    static func confirmedOriginalID(in songs: [Song]) -> String? {
+        songs.first { isConfirmedOriginal($0) }?.id
+    }
+}

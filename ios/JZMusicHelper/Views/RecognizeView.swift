@@ -329,11 +329,18 @@ struct RecognizeView: View {
         if recognized.isOriginal == 2 { parts.append("通道标为翻唱/他人版本") }
         if recognized.isOriginal == 4 { parts.append("原唱但非该录音室版本") }
         if recognized.durationSec > 0 { parts.append("时长 \(recognized.durationSec)s") }
+        // 2026-12-01：这句以前被当成"原唱"的证据（恒真式）。现在只用来回答
+        // "我们是不是真的找到了听到的那一条录音"，不再参与任何标签判断。
+        if resolved != nil, candidateMatchesResolved { parts.append("与候选同歌手同长") }
         return parts.joined(separator: " · ")
     }
 
     /// 主结果这条录音是不是原唱（同一首歌 + 裸名 + 歌手匹配 + 时长对得上）
-    private var mainIsOriginal: Bool {
+    ///
+    /// ⚠️ 2026-12-01 起**不再用于判断"原唱"**。它是恒真式：resolved 本来就按
+    /// "跟候选同歌手 + 同时长"筛出来，拿它去证明原唱等于用结论证明结论（《谁》/葵葵子
+    /// 被标成原唱就是这条）。留着它只是为了「识别依据」那一行的小字。
+    private var candidateMatchesResolved: Bool {
         guard let recognized, let resolved else { return false }
         return StudioPick.isOriginalRecording(resolved,
                                               title: recognized.title,
@@ -347,15 +354,30 @@ struct RecognizeView: View {
     private var cardArtist: String { resolved?.singer ?? recognized?.artist ?? "" }
     private var cardAlbum: String { resolved?.album ?? recognized?.album ?? "" }
 
-    /// 结果卡标签：翻唱/版本 > 原唱 > 无。
-    /// 通道自己标了翻唱（isOriginal == 2），或歌名带版本后缀/专辑是合辑，都不冒充原唱。
+    /// 结果卡标签（2026-12-01 重写，老板《谁》事故）。
+    ///
+    /// 旧实现用 `mainIsOriginal`（歌手 == 候选歌手）推原唱 —— 恒真式，翻唱必中。
+    /// 现在只认外部证据：平台对**将要播放的那条**的标注 > 通道自己的翻唱标记 > 歌名/专辑像变体。
+    /// 都没有 → 不标（宁可少说，不要说错）。
+    ///
+    /// 「其他版本」里已经有确认原唱、而平台只说了"是翻唱"没说原唱是谁时，用那一行的歌手补上，
+    /// 这样卡面能直接回答老板的问题："翻唱 · 原唱：廖俊涛"。
     private var mainBadge: String? {
         guard let recognized else { return nil }
-        if recognized.isOriginal == 2
-            || StudioPick.isCoverLike(title: recognized.title, album: recognized.album) {
-            return "翻唱/版本"
+        var original = resolved?.original
+        if let info = original, info.mark == .cover, info.artist.isEmpty,
+           let id = originalVersionID,
+           let row = versions.first(where: { $0.id == id }),
+           !row.singer.isEmpty {
+            original = OriginalInfo(source: info.source, mark: .cover,
+                                    artist: row.singer, title: row.name,
+                                    platformID: row.platformID)
         }
-        return mainIsOriginal ? "原唱" : nil
+        return OriginalRules.recognizeBadge(
+            original: original,
+            channelSaysCover: recognized.isOriginal == 2,
+            candidateLooksVariant: StudioPick.isCoverLike(title: recognized.title,
+                                                          album: recognized.album))
     }
 
     private func channelName(_ source: String) -> String {
@@ -656,24 +678,18 @@ struct RecognizeView: View {
         // 同名不同版本最多 10 条：
         //   ① 先按核心歌名严格过滤（繁简折叠），把同歌手的**别的歌**挡在外面；
         //   ② 跨平台同一条录音去重，并剔掉主结果那条（含它在别的平台的副本）；
-        //   ③ 原唱优先、同歌手优先、裸名优先；v2.4.140 把上限从 6 提到 10，
-        //      让 title-only 搜索补进来的原唱有位置显示。
-        //   ④ 候选本身是翻唱/版本时，不再用"候选歌手"给任何一行打「原唱」——
-        //      那只是同一个翻唱上传者的另一条，不是这首歌的原唱。
-        let candidateIsCover = StudioPick.isCoverLike(title: candidate.title,
-                                                      album: candidate.album)
+        //   ③ 平台标注的**确认原唱**排最前，然后同歌手优先、裸名优先；
+        //   ④ 原唱标签只给平台明确标了原唱的那一行（`OriginalRules.confirmedOriginalID`）。
+        //      2026-12-01：旧规则要求"原唱歌手 == 候选歌手"，在《谁》/葵葵子这一例上必然落空
+        //      （原唱是廖俊涛，跟候选歌手对不上），于是列表里一条原唱都没有、主卡却写着原唱。
+        //      现在反过来：不猜歌手，只认平台的票。
         let others = StudioPick.excludingRecording(of: resolved, from: distinct)
-        let original = StudioPick.originalVersion(in: others,
-                                                 title: candidate.title,
-                                                 artist: candidate.artist,
-                                                 durationSec: candidate.durationSec)
-        let originalForSort = candidateIsCover ? nil : original
-        originalVersionID = originalForSort?.id
+        originalVersionID = OriginalRules.confirmedOriginalID(in: others)
 
         versions = others
             .sorted { a, b in
-                let oa = a.id == originalForSort?.id
-                let ob = b.id == originalForSort?.id
+                let oa = a.id == originalVersionID
+                let ob = b.id == originalVersionID
                 if oa != ob { return oa && !ob }
                 let sa = NameMatch.singerMatches(candidate.artist, a.singer)
                 let sb = NameMatch.singerMatches(candidate.artist, b.singer)
