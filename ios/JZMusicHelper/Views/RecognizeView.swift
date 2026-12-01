@@ -575,24 +575,24 @@ struct RecognizeView: View {
     /// 提前收工：只要酷狗这条通道有命中就先用它（网易要 12 秒窗口，这时候还没采够）
     private func earlyHit(pcm: Data) async -> Bool {
         guard pcm.count >= 8_000 * 2 else { return false }
-        guard let hits = try? await KugouRecognizer.recognize(pcm: pcm), !hits.isEmpty else { return false }
-        guard let result = RecognizeScore.fuse(kugou: hits, netease: []),
-              let top = result.ranked.first else { return false }
-        recognized = top.rep
+        guard let hits = try? await KugouRecognizer.recognize(pcm: pcm),
+              !hits.isEmpty else { return false }
         phase = .result
         // 触觉统一由 RecognizeStage 在 phase 变化时给（这里再给一次会成功两下）
-        await resolveVersions(top.rep)
+        await resolveVersions(hits)
         return true
     }
 
-    /// 双通道并发：酷狗（PCM）+ 网易（afp 指纹），结果统一交给 RecognizeScore 打分
+    /// 两条通道按"酷狗优先"取顺序，**不再打分、不再聚类、不再互证**
+    ///
+    /// 老板 2026-12-01：「第一名的直接返回，剩下的放到其他版本」。
+    /// 指纹服务方有真实用户行为数据，排序比我们准；我们那套打分真机上把正确答案打到倒数第一。
+    /// 网易只在酷狗一条都没回的时候才用（它的 afp 指纹要 12 秒窗口，平时也来不及）。
     private func recognizeChannels(pcm: Data) async {
-        async let kugou = kugouHits(pcm: pcm)
-        async let netease = neteaseHits(pcm: pcm)
-        let (kg, ne) = await (kugou, netease)
-
-        guard let result = RecognizeScore.fuse(kugou: kg, netease: ne),
-              let top = result.ranked.first else {
+        let kugou = await kugouHits(pcm: pcm)
+        let netease = kugou.isEmpty ? await neteaseHits(pcm: pcm) : []
+        let candidates = RecognizeScore.ordered(kugou: kugou, netease: netease)
+        guard !candidates.isEmpty else {
             if let channelError {
                 phase = .failed(channelError)
             } else {
@@ -600,9 +600,8 @@ struct RecognizeView: View {
             }
             return
         }
-        recognized = top.rep
         phase = .result
-        await resolveVersions(top.rep)
+        await resolveVersions(candidates)
     }
 
     private func kugouHits(pcm: Data) async -> [RecognizeCandidate] {
@@ -630,65 +629,87 @@ struct RecognizeView: View {
         }
     }
 
-    /// 拿到真实 Song + 「其他版本」：仍走现有跨平台搜索，播放也用它
-    private func resolveVersions(_ candidate: RecognizeCandidate) async {
+    /// 按官方顺序把候选落到**可播的** Song 上
+    ///
+    /// 结构（就三步，没有打分）：
+    ///   ① 每个候选各搜一次（并发），用「歌名 + 歌手 + 时长 ≤5s」那道闸挑出同一条录音；
+    ///   ② 按官方顺序，**第一条解析成功的当主结果**（解不出来就顺延下一位——
+    ///      这是"能不能播"的兜底，不是重新排序）；
+    ///   ③ 其余候选 + 同名搜索补进来的版本，一起进「其他版本」（去重）。
+    private func resolveVersions(_ candidates: [RecognizeCandidate]) async {
+        guard let first = candidates.first else { return }
         isResolvingVersions = true
-        let keyword = "\(candidate.title) \(candidate.artist)".trimmingCharacters(in: .whitespaces)
+        defer { isResolvingVersions = false }
+
+        // ① 并发解析（候选最多 5 条，串行会一条一条等网络）
+        let ordered = await withTaskGroup(of: (Int, Song?).self) { group in
+            for (index, candidate) in candidates.enumerated() {
+                group.addTask { (index, await Self.resolveExact(candidate)) }
+            }
+            var rows: [(Int, Song?)] = []
+            for await row in group { rows.append(row) }
+            return rows.sorted { $0.0 < $1.0 }
+        }
+        let candidateSongs = ordered.compactMap { $0.1 }
+
+        // ② 官方顺序里的第一条可播项 = 主结果
+        guard let hit = ordered.first(where: { $0.1 != nil }), let main = hit.1 else {
+            recognized = first
+            resolved = nil
+            versions = []
+            originalVersionID = nil
+            await fillOtherVersions(for: first, candidateSongs: [], resolved: nil)
+            return
+        }
+        recognized = candidates[min(hit.0, candidates.count - 1)]
+        resolved = main
+        library.recordRecognized(main)
+
+        // ③ 其他版本 = 其余候选 + 同名搜索（原唱 / 别的平台）。
+        // 搜索用**主结果那条**的歌名（不是官方第 1 名），否则主结果顺延之后
+        // 「其他版本」会围着一条没播的候选转。
+        await fillOtherVersions(for: recognized ?? first,
+                                candidateSongs: candidateSongs,
+                                resolved: main)
+    }
+
+    /// 一个候选 → 一条可播 Song（搜「歌名 + 歌手」，再用身份+时长闸挑同一条录音）
+    private static func resolveExact(_ candidate: RecognizeCandidate) async -> Song? {
+        let keyword = "\(candidate.title) \(candidate.artist)"
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !keyword.isEmpty else { return nil }
+        let result = await SearchService.shared.searchRanked(keyword: keyword, limit: 20)
+        return RecognizeResolveRules.pick(from: result.songs, candidate: candidate)
+    }
+
+    /// 「其他版本」：候选优先，再用同名搜索补齐（保留 v2.4.140 的"按歌名单独搜"口径）
+    private func fillOtherVersions(for candidate: RecognizeCandidate,
+                                   candidateSongs: [Song],
+                                   resolved: Song?) async {
         // 只搜"核心歌名"：去掉 (活凤版)/(Live) 这类后缀，才能把别的版本/原唱捞回来。
-        let coreTitle = StudioPick.coreName(candidate.title).trimmingCharacters(in: .whitespaces)
-        let titleKeyword = coreTitle.isEmpty
-            ? candidate.title.trimmingCharacters(in: .whitespaces)
-            : coreTitle
+        let coreTitle = StudioPick.coreName(candidate.title)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let titleKeyword = coreTitle.isEmpty ? candidate.title : coreTitle
 
-        // 2026-11-29（v2.4.140，老板截图《潮汐》）：
-        // 候选是翻唱（潮汐 / 小青芽 / ACG 合辑）时，只搜「歌名 + 候选歌手」会把原唱
-        // （潮汐 / 安苏羽、傅梦彤）挡在结果集外。再按**歌名单独**搜一次，把原唱/别的版本
-        // 捞进「其他版本」；主结果仍保留"听到的那条"，不猜原唱。
-        let songs: [Song]
-        if !titleKeyword.isEmpty, titleKeyword != keyword {
-            async let primaryTask = SearchService.shared.searchRanked(keyword: keyword, limit: 20)
-            async let broadTask = SearchService.shared.searchRanked(keyword: titleKeyword, limit: 30)
-            let (primary, broad) = await (primaryTask, broadTask)
-            songs = RecognizeResolveRules.mergeSearchResults(primary: primary.songs,
-                                                             broad: broad.songs)
-        } else {
-            let primary = await SearchService.shared.searchRanked(keyword: keyword, limit: 20)
-            songs = primary.songs
+        var pool = candidateSongs
+        if !titleKeyword.isEmpty {
+            let broad = await SearchService.shared.searchRanked(keyword: titleKeyword, limit: 30)
+            pool.append(contentsOf: StudioPick.dedupeRecordings(
+                StudioPick.sameSongVersions(broad.songs, matching: candidate.title)))
         }
 
-        // 2026-11-28（v2.4.139，老板录屏《夜曲》）：主结果必须和候选时长对得上。
-        // 旧逻辑 `songs.first { 歌名像 + 歌手对 + 裸名 }` 会把 1:48 的《夜曲 - A35》
-        // 选成主结果（播放/封面/历史全错）；真正的 3:46 就在同一列表里。
-        let sameSong = StudioPick.sameSongVersions(songs, matching: candidate.title)
-        let distinct = StudioPick.dedupeRecordings(sameSong)
-
-        var best = RecognizeResolveRules.pick(from: songs, candidate: candidate)
-        if best == nil {
-            // 搜索列表里没有通过身份+时长闸门的条目：退到「其他版本」里按原唱规则找一条；
-            // 再没有就不给播放键（宁可不播，也不播错）。
-            best = StudioPick.originalVersion(in: distinct,
-                                             title: candidate.title,
-                                             artist: candidate.artist,
-                                             durationSec: candidate.durationSec)
-        }
-        resolved = best
-
-        if let resolved {
-            library.recordRecognized(resolved)
+        // 剔掉主结果那条（含它在别的平台的副本），按录音去重
+        let others = StudioPick.excludingRecording(of: resolved, from: pool)
+        var seen = Set<String>()
+        var rows: [Song] = []
+        for song in others {
+            let recording = StudioPick.recordingKey(song)
+            let key = recording.isEmpty ? song.id : recording
+            if seen.insert(key).inserted { rows.append(song) }
         }
 
-        // 同名不同版本最多 10 条：
-        //   ① 先按核心歌名严格过滤（繁简折叠），把同歌手的**别的歌**挡在外面；
-        //   ② 跨平台同一条录音去重，并剔掉主结果那条（含它在别的平台的副本）；
-        //   ③ 平台标注的**确认原唱**排最前，然后同歌手优先、裸名优先；
-        //   ④ 原唱标签只给平台明确标了原唱的那一行（`OriginalRules.confirmedOriginalID`）。
-        //      2026-12-01：旧规则要求"原唱歌手 == 候选歌手"，在《谁》/葵葵子这一例上必然落空
-        //      （原唱是廖俊涛，跟候选歌手对不上），于是列表里一条原唱都没有、主卡却写着原唱。
-        //      现在反过来：不猜歌手，只认平台的票。
-        let others = StudioPick.excludingRecording(of: resolved, from: distinct)
-        originalVersionID = OriginalRules.confirmedOriginalID(in: others)
-
-        versions = others
+        originalVersionID = OriginalRules.confirmedOriginalID(in: rows)
+        versions = rows
             .sorted { a, b in
                 let oa = a.id == originalVersionID
                 let ob = b.id == originalVersionID
@@ -703,7 +724,6 @@ struct RecognizeView: View {
             }
             .prefix(10)
             .map { $0 }
-        isResolvingVersions = false
     }
 }
 

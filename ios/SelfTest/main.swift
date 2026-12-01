@@ -1749,67 +1749,41 @@ check("括号版本标翻唱/版本",
 check("正常录音室不标",
       !StudioPick.isCoverLike(title: "夜曲", album: "十一月的萧邦"))
 
-section("识曲打分：原唱标记 / 裸名 / 专辑 / 跨通道互证")
+section("识曲顺序：官方怎么排就是怎么排（打分已删）")
 
 do {
-    func hit(_ title: String, _ artist: String, _ album: String, _ dur: Int,
-             _ source: String, _ rank: Int, _ isOriginal: Int) -> RecognizeCandidate {
-        RecognizeCandidate(title: title, artist: artist, album: album, durationSec: dur,
-                           source: source, rank: rank, isOriginal: isOriginal)
+    func hit(_ title: String, _ artist: String, _ dur: Int, _ rank: Int,
+             _ source: String) -> RecognizeCandidate {
+        RecognizeCandidate(title: title, artist: artist, album: "", durationSec: dur,
+                           source: source, rank: rank, isOriginal: 0)
     }
 
-    let kugouOriginal = hit("晴天", "周杰伦", "叶惠美", 269, RecognizeScore.sourceKugou, 0, 1)
-    let kugouCover = hit("晴天 (Live)", "周杰伦", "叶惠美", 269, RecognizeScore.sourceKugou, 1, 2)
-    let neteaseOriginal = hit("晴天", "周杰伦", "叶惠美", 269, RecognizeScore.sourceNetease, 0, -1)
-    let neteaseCover = hit("晴天(深情版)", "Lucky小爱", "晴天(深情版)", 268,
-                           RecognizeScore.sourceNetease, 0, -1)
+    // 2026-12-01 真机《谁》的真实返回（酷狗 data[] 原序，四条复现里最典型的一组）。
+    // 旧打分在这组上算出来：廖俊涛巡演版 83 分第一、曲肖冰 −29 分垫底——
+    // 老板看到的就是"识别成其他歌手"。整段打分已删，现在只认官方顺序。
+    let raw = [
+        hit("谁", "曲肖冰", 277, 0, RecognizeScore.sourceKugou),
+        hit("谁", "张靓颖、张碧晨", 292, 1, RecognizeScore.sourceKugou),
+        hit("谁", "DJ 男友", 382, 2, RecognizeScore.sourceKugou),
+        hit("谁", "廖俊涛", 223, 3, RecognizeScore.sourceKugou),
+        hit("在你眼中我是谁", "DJ浪子康、DJ歌者达达", 304, 4, RecognizeScore.sourceKugou),
+    ]
+    let ordered = RecognizeScore.ordered(kugou: raw, netease: [])
+    check("第一名 = 官方第一名（曲肖冰）", ordered.first?.artist == "曲肖冰",
+          ordered.first?.artist ?? "")
+    check("顺序一个不重排", ordered.map(\.artist) == raw.map(\.artist),
+          "\(ordered.map(\.artist))")
+    check("条数不变（不聚类、不合并身份）", ordered.count == raw.count)
 
-    // ① 单条打分：45（原唱）+12（裸名）+15（正式专辑）+4（时长）+7（第 1 条）
-    check("酷狗原唱单条 83 分", RecognizeScore.memberScore(kugouOriginal) == 83,
-          "\(RecognizeScore.memberScore(kugouOriginal))")
-    check("翻唱/现场版明显更低",
-          RecognizeScore.memberScore(kugouCover) < RecognizeScore.memberScore(kugouOriginal),
-          "\(RecognizeScore.memberScore(kugouCover))")
-    check("同名合集专辑被压分", RecognizeScore.memberScore(neteaseCover) < 0,
-          "\(RecognizeScore.memberScore(neteaseCover))")
-
-    // ② 单通道：分数原样带出
-    let single = RecognizeScore.fuse(kugou: [kugouOriginal], netease: [])
-    check("单通道取最高分", single?.ranked.first?.score == 83, "\(single?.ranked.first?.score ?? -999)")
-    check("单通道只报酷狗", single?.bestByChannel[RecognizeScore.sourceKugou] == 83)
-    check("单通道没有网易分", single?.bestByChannel[RecognizeScore.sourceNetease] == nil)
-    check("单通道结论写「采用酷狗」", single?.note.contains("采用酷狗") == true, single?.note ?? "")
-
-    // ③ 双通道互证：同一身份合并 +50
-    let fused = RecognizeScore.fuse(kugou: [kugouOriginal], netease: [neteaseOriginal])
-    check("两通道同一首合成一个身份", fused?.ranked.count == 1, "\(fused?.ranked.count ?? -1)")
-    check("互证加 50 分", fused?.ranked.first?.score == 133, "\(fused?.ranked.first?.score ?? -999)")
-    check("互证结论", fused?.note.contains("双通道互证") == true, fused?.note ?? "")
-
-    // ④ 酷狗给「别人的翻唱」、网易给原唱时，原唱那个身份要排前面
-    let kugouCoverOther = hit("晴天 (Live)", "凌霄", "叶惠美", 269,
-                              RecognizeScore.sourceKugou, 0, 2)
-    let covered = RecognizeScore.fuse(kugou: [kugouCoverOther], netease: [neteaseOriginal])
-    check("翻唱与原唱是两个身份", covered?.ranked.count == 2, "\(covered?.ranked.count ?? -1)")
-    check("原唱身份排第一", covered?.ranked.first?.rep.artist == "周杰伦",
-          covered?.ranked.first?.rep.artist ?? "")
-    check("翻唱身份被压到后面",
-          (covered?.ranked.first?.score ?? -999) > (covered?.ranked.last?.score ?? 999),
-          "\(covered?.ranked.first?.score ?? -999) vs \(covered?.ranked.last?.score ?? 999)")
-
-    // ⑤ 身份键：繁简/标点归一后同键
-    check("身份键跨通道一致",
-          RecognizeScore.identityKey(kugouOriginal) == RecognizeScore.identityKey(neteaseOriginal))
-    check("合唱取第一位歌手", RecognizeScore.firstArtist("张杰、胡迪/范如臣") == "张杰",
-          RecognizeScore.firstArtist("张杰、胡迪/范如臣"))
-
-    // ⑥ 判词：专辑名就是歌名 / 综艺专辑
-    check("专辑名等于歌名判同名合集",
-          RecognizeJudge.isSameAlbumAsTitle("我们都一样 EP", "我们都一样"))
-    check("综艺专辑被认出", RecognizeJudge.isVarietyAlbum("异口同声 第十二期"))
-    check("正式专辑不误判", !RecognizeJudge.isVarietyAlbum("叶惠美"))
-    check("Live 歌名被认出", RecognizeJudge.isVariantTitle("晴天 (Live)"))
-    check("裸名不误判", !RecognizeJudge.isVariantTitle("晴天"))
+    let neteaseOnly = [hit("谁", "曲肖冰", 277, 0, RecognizeScore.sourceNetease)]
+    check("酷狗空时才用网易",
+          RecognizeScore.ordered(kugou: [], netease: neteaseOnly).first?.source
+            == RecognizeScore.sourceNetease)
+    check("两边都空 = 没听出来", RecognizeScore.ordered(kugou: [], netease: []).isEmpty)
+    let blankTitle = RecognizeCandidate(title: "   ", artist: "x", album: "",
+                                        durationSec: 0, source: RecognizeScore.sourceKugou,
+                                        rank: 0, isOriginal: 0)
+    check("空歌名被滤掉", RecognizeScore.ordered(kugou: [blankTitle], netease: []).isEmpty)
 }
 
 // MARK: - 网易通道：指纹输入与响应解析（P3 第二段）
