@@ -7324,7 +7324,12 @@ func r322OriginalAssertions() {
                                  album: "这个人创作LIVE现场辑", duration: 254, picURL: nil,
                                  original: OriginalInfo(source: "netease", mark: .original))
     let promoted = OriginalRules.promote([coverSong, otherSong, originalSong])
-    check("确认原唱被前置到这一组的第一位", promoted.first?.id == originalSong.id)
+    // 2026-12-01 第二轮改了口径：分组键从"核心歌名"改成"歌名 + 歌手"。
+    // 葵葵子（廖俊涛那首的翻唱）与廖俊涛本人是**两个身份**，不再互相挤——
+    // 这正是老板"一屏原唱"的直接原因。同身份内前置的断言在 r323。
+    check("不同歌手的同名歌不互相挤（顺序原样）",
+          promoted.map(\.id) == [coverSong.id, otherSong.id, originalSong.id],
+          "got=\(promoted.map(\.id))")
     check("别的歌的位置不动（晴天仍在中间）", promoted.count == 3 && promoted[1].id == otherSong.id)
     check("没有原唱的组保持原样",
           OriginalRules.promote([coverSong, otherSong]).map(\.id) == [coverSong.id, otherSong.id])
