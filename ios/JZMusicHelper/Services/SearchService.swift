@@ -87,14 +87,17 @@ final class SearchService {
     /// 被合并掉的其他平台版本不是丢失——点播放时 `SameSongCrossResolver` 仍会跨平台补源。
     ///
     /// 2026-12-01（老板《谁》事故）加了两步，都是**零新增网络**：
-    ///   ① `OriginalRules.inherit`：QQ/酷我拿不到原唱字段，把网易/酷狗的结论推广到同一条录音的副本；
-    ///   ② `OriginalRules.promote`：同一首歌里确认原唱前置（不动不同歌之间的顺序）。
+    ///   ① `OriginalRules.refine`：跨平台补齐原唱标注（带身份闸）+ 判录音形态（片段/现场/录音室）
+    ///      + 同一首歌只留一条"代表原唱"；
+    ///   ② `OriginalRules.promote`：同一首歌里把确认原唱前置（不动不同歌之间的顺序）。
     func searchRanked(keyword: String, limit: Int = 20, page: Int = 1)
         async -> (songs: [Song], platforms: [PlatformResult]) {
         let results = await searchAll(keyword: keyword, limit: limit, page: page)
-        let merged = OriginalRules.inherit(results.flatMap(\.songs))
-        let ranked = SearchRanker.dedupe(SearchRanker.rank(keyword: keyword, songs: merged))
-        return (OriginalRules.promote(ranked), results)
+        let annotated = OriginalRules.refine(results.flatMap(\.songs))
+        let ranked = SearchRanker.dedupe(SearchRanker.rank(keyword: keyword, songs: annotated))
+        // 去重是按（歌名, 歌手）取最高分那一条——被删的可能正是 refine 选出的"代表原唱"，
+        // 所以去重之后再选一次（只重选代表，不重算继承与形态），否则整组会突然没有标签。
+        return (OriginalRules.promote(OriginalRules.rebalance(ranked)), results)
     }
 
     /// 搜索联想（"智能搜索"第一版，2026-11-27）

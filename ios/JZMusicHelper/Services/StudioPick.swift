@@ -270,38 +270,244 @@ enum OriginalRules {
         return mark == .cover || mark == .variant
     }
 
-    /// 把已知标注推广到同一条录音的其它平台副本（只补**未知**的那些，不覆盖已有结论）。
+    /// 可以「当前置 / 打原唱标签」的那一条：平台说是原唱 + 组内代表 + 不是片段。
+    /// 片段（1:25 的剪辑）即使平台标了原唱，也不许顶到前面去。
+    static func isPromotableOriginal(_ song: Song) -> Bool {
+        guard let info = song.original, info.primary, info.form != .clip else { return false }
+        return info.mark == .original
+    }
+
+    // MARK: 形态判定（2026-12-01 第二轮）
+
+    /// 绝对片段线：不到 90 秒一律当片段（正常歌曲不会有这么短的正式版）
+    static let clipAbsoluteSec = 90
+    /// 相对片段线：比同一首歌的参照时长短这么多，就是剪辑
+    static let clipVsReferenceSec = 40
+
+    /// 现场 / 节目 / 巡演的词。**只认这些词**，不认"音乐"这种到处都有的字。
+    private static let liveTokens = Pattern.make(
+        "现场|演唱会|音乐会|音乐节|歌会|巡演|晚会|春晚|跨年|盛典|颁奖|综艺|节目|直播|" +
+        "第[0-9一二三四五六七八九十百]+期|星乐坊|市集|派对|音乐汇|音乐现场",
+        options: [.caseInsensitive])
+
+    /// 拉丁字母的 live / concert / unplugged：必须带词边界，
+    /// 否则 `Alive` / `Deliver` 这种歌名会被误判成现场版。
+    private static let liveLatin = Pattern.make(
+        "(^|[^a-z])(live|concert|unplugged)([^a-z]|$)",
+        options: [.caseInsensitive])
+
+    static func looksLive(title: String, album: String) -> Bool {
+        let text = "\(title) \(album)"
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        if liveTokens.firstMatch(in: text, range: range) != nil { return true }
+        return liveLatin.firstMatch(in: text, range: range) != nil
+    }
+
+    /// 同一首歌的「参照时长」：先取平台共识（±10s 分桶取众数），
+    /// 拿不到就退到"按 90 秒以上条目的中位数"——比最大值稳（现场版常比录音室长，
+    /// 用最大值会把正常录音室版误判成片段）。
+    static func referenceDuration(_ songs: [Song]) -> Int? {
+        if let consensus = StudioPick.consensusDuration(songs) { return consensus }
+        let durations = songs.map(\.durationSec).filter { $0 >= clipAbsoluteSec }.sorted()
+        guard !durations.isEmpty else { return nil }
+        return durations[durations.count / 2]
+    }
+
+    /// 这条录音是什么形态
+    static func form(for song: Song, reference: Int?) -> OriginalForm {
+        let seconds = song.durationSec
+        if seconds > 0, seconds < clipAbsoluteSec { return .clip }
+        if seconds > 0, let ref = reference, ref > 0, seconds < ref - clipVsReferenceSec {
+            return .clip
+        }
+        if looksLive(title: song.name, album: song.album) { return .live }
+        return seconds > 0 ? .studio : .unknown
+    }
+
+    // MARK: 标签
+
+    /// 一条原唱信息的显示文案（行内短标签 + 卡片共用同一套词）。
+    ///
+    /// | 证据 | 形态 | 文案 |
+    /// |---|---|---|
+    /// | 原唱 | 录音室 | 原唱 |
+    /// | 原唱 | 现场 | 原唱(Live) |
+    /// | 原唱 | 片段 | 片段（不冒充原唱） |
+    /// | 原唱但非该录音室版本（酷狗 4） | 录音室 | 版本 |
+    /// | 翻唱 | — | 翻唱 |
+    static func label(_ info: OriginalInfo?) -> String? {
+        guard let info else { return nil }
+        switch info.mark {
+        case .original, .variant:
+            if info.form == .clip { return "片段" }
+            if info.form == .live { return "原唱(Live)" }
+            return info.mark == .original ? "原唱" : "版本"
+        case .cover:
+            return "翻唱"
+        case .unknown:
+            return nil
+        }
+    }
+
+    static func badgeText(_ song: Song) -> String? { label(song.original) }
+
+    // MARK: 跨平台继承（加身份闸）
+
+    /// 把已知标注推广到**同一条录音**的其它平台副本（只补未知的那些，不覆盖已有结论）。
+    ///
+    /// 2026-12-01 第二轮修正：上一轮只比「核心歌名 + 歌手」，于是廖俊涛名下的
+    /// **85 秒剪辑（夏末吧厅）**继承了 254 秒现场辑的原唱标记，还排到搜索第一名。
+    /// 现在桶内还要过 `NameMatch.sameRecording` 那道身份闸（版本类 + 歌手 + 歌名证据 + 时长 ≤4s），
+    /// 差 169 秒的两条不再互相继承。
     static func inherit(_ songs: [Song]) -> [Song] {
-        var known: [String: OriginalInfo] = [:]
+        var known: [String: [Song]] = [:]
         for song in songs {
             guard let info = song.original, info.mark != .unknown else { continue }
             let key = identityKey(song)
             guard !key.isEmpty else { continue }
-            // 两条都标了：优先留"知道原唱是谁"的那条，信息更多
-            if let current = known[key], current.hasOriginalTarget, !info.hasOriginalTarget {
-                continue
-            }
-            known[key] = info
+            known[key, default: []].append(song)
         }
         guard !known.isEmpty else { return songs }
         return songs.map { song in
             if let own = song.original, own.mark != .unknown { return song }
             let key = identityKey(song)
-            guard !key.isEmpty, let info = known[key] else { return song }
-            return song.with(original: info)
+            guard !key.isEmpty, let reps = known[key] else { return song }
+            // 两个方向都试：`sameRecording` 的版本闸是单向的
+            guard let rep = reps.first(where: {
+                NameMatch.sameRecording(src: $0, cand: song)
+                    || NameMatch.sameRecording(src: song, cand: $0)
+            }), let info = rep.original else { return song }
+            var inherited = info
+            // 继承来的信息不携带"代表原唱"的身份——代表由 refine 重新选
+            inherited.primary = true
+            return song.with(original: inherited)
         }
     }
 
-    /// 搜索结果里，把**同一首歌**（核心歌名相同）的确认原唱挪到这一组的最前面。
+    // MARK: 整批精修（搜索 / 识曲共用的唯一入口）
+
+    /// 同一首歌的合并分组：核心歌名相同 **且歌手有交集**（独唱版与合唱版算同一首）。
     ///
-    /// 为什么不改 `SearchRanker` 的打分：那会影响**不同歌之间**的顺序，容易把无关结果顶上来。
-    /// 这里只重排同一首歌占的那几个位置，其它行的位置一个不动。
+    /// 为什么不能只用歌名：六首不同的《谁》会被并成一首（上一轮就是这个错）。
+    /// 为什么不能只用「歌名 + 歌手集合」：小柯《谁》的独唱 260s 与 小柯·老狼 225s
+    /// 是同一首的两种编成，歌手集合不同但确实是同一首歌——合起来才能保证只标一条原唱。
+    private static func songGroups(_ songs: [Song]) -> [[Int]] {
+        let n = songs.count
+        guard n > 1 else { return n == 1 ? [[0]] : [] }
+        var parent = Array(0..<n)
+        func find(_ x: Int) -> Int {
+            var x = x
+            while parent[x] != x { parent[x] = parent[parent[x]]; x = parent[x] }
+            return x
+        }
+        func union(_ a: Int, _ b: Int) {
+            let ra = find(a), rb = find(b)
+            if ra != rb { parent[rb] = ra }
+        }
+        var byName: [String: [Int]] = [:]
+        for (i, song) in songs.enumerated() {
+            let key = StudioPick.normalizedCoreName(song.name)
+            guard !key.isEmpty else { continue }
+            byName[key, default: []].append(i)
+        }
+        for (_, indices) in byName where indices.count > 1 {
+            for a in 0..<(indices.count - 1) {
+                for b in (a + 1)..<indices.count where singersOverlap(songs[indices[a]], songs[indices[b]]) {
+                    union(indices[a], indices[b])
+                }
+            }
+        }
+        var buckets: [Int: [Int]] = [:]
+        for i in 0..<n { buckets[find(i), default: []].append(i) }
+        return Array(buckets.values)
+    }
+
+    private static func singersOverlap(_ a: Song, _ b: Song) -> Bool {
+        let left = Set(NameMatch.singerTokens(a.singer))
+        let right = Set(NameMatch.singerTokens(b.singer))
+        guard !left.isEmpty, !right.isEmpty else { return false }
+        return !left.isDisjoint(with: right)
+    }
+
+    /// 一次把四件事做完：
+    ///   ① `inherit`：跨平台补齐原唱标注（带身份闸）；
+    ///   ② 算形态：片段 / 现场 / 录音室（按同一首歌的参照时长 + 标题专辑里的版本词）；
+    ///   ③ 选代表：同一首歌里只留一条 primary（非片段 > 平台标原唱 > 非 Live > 时长更长）；
+    ///   ④ 交给 `promote` 做同曲内前置。
+    static func refine(_ songs: [Song]) -> [Song] {
+        guard !songs.isEmpty else { return songs }
+        var out = inherit(songs)
+        for group in songGroups(out) {
+            let members = group.map { out[$0] }
+            let reference = referenceDuration(members)
+            for i in group {
+                guard var info = out[i].original, info.mark != .unknown else { continue }
+                info.form = form(for: out[i], reference: reference)
+                out[i] = out[i].with(original: info)
+            }
+            markPrimary(&out, indices: group)
+        }
+        return out
+    }
+
+    /// 同一首歌里选唯一一条「代表原唱」。片段不参加竞选（它自己会标「片段」）。
+    ///
+    /// 排序：非片段 > 平台标原唱（原唱优先于"原唱但非录音室版"）> 非 Live > 时长更接近参照。
+    /// 为什么"平台标原唱"排在"非 Live"前面：如果这首歌根本没有录音室版（廖俊涛《谁》），
+    /// 唯一那条原唱就是现场版，应该让它挂「原唱(Live)」，而不是让酷狗标 4 的那条挂「版本」。
+    private static func markPrimary(_ songs: inout [Song], indices: [Int]) {
+        var candidates: [(index: Int, rank: (Int, Int, Int, Int))] = []
+        for i in indices {
+            guard let info = songs[i].original else { continue }
+            guard info.mark == .original || info.mark == .variant else { continue }
+            if info.form == .clip { continue }
+            let rank = (info.form == .clip ? 1 : 0,
+                        info.mark == .variant ? 1 : 0,
+                        info.form == .live ? 1 : 0,
+                        songs[i].durationSec)
+            candidates.append((i, rank))
+        }
+        guard !candidates.isEmpty else { return }
+        let best = candidates.min { a, b in
+            if a.rank.0 != b.rank.0 { return a.rank.0 < b.rank.0 }
+            if a.rank.1 != b.rank.1 { return a.rank.1 < b.rank.1 }
+            if a.rank.2 != b.rank.2 { return a.rank.2 < b.rank.2 }
+            if a.rank.3 != b.rank.3 { return a.rank.3 > b.rank.3 }
+            return a.index < b.index
+        }?.index
+        for i in indices {
+            guard var info = songs[i].original, info.mark != .unknown else { continue }
+            guard info.mark == .original || info.mark == .variant else { continue }
+            info.primary = (i == best) || info.form == .clip
+            songs[i] = songs[i].with(original: info)
+        }
+    }
+
+    /// 只重选「代表原唱」，不重算继承和形态。
+    ///
+    /// 为什么跨平台去重之后还要再做一次：去重是按（歌名, 歌手）取最高分那一条，
+    /// 被删掉的那条有可能正是 refine 选出的代表，代表一丢整组就没有标签了。
+    static func rebalance(_ songs: [Song]) -> [Song] {
+        guard songs.count > 1 else { return songs }
+        var out = songs
+        for group in songGroups(out) where group.count > 1 {
+            markPrimary(&out, indices: group)
+        }
+        return out
+    }
+
+    /// 搜索结果里，把**同一首歌**（身份键 = 核心歌名 + 歌手）的确认原唱挪到这一组的最前面。
+    ///
+    /// 2026-12-01 第二轮修正：上一轮的分组键只有核心歌名，于是《谁》底下六首**不同的歌**
+    /// 被打成一组，六个「原唱」一起被抽到最前面（老板看到"一屏原唱"）。
+    /// 现在按身份键分组：不同歌互不影响，组内只动原唱那一条的位置。
     static func promote(_ songs: [Song]) -> [Song] {
         guard songs.count > 1 else { return songs }
         var slots: [String: [Int]] = [:]
         var order: [String] = []
         for (index, song) in songs.enumerated() {
-            let key = StudioPick.normalizedCoreName(song.name)
+            let key = identityKey(song)
             guard !key.isEmpty else { continue }
             if slots[key] == nil {
                 order.append(key)
@@ -314,10 +520,10 @@ enum OriginalRules {
         for key in order {
             guard let indices = slots[key], indices.count > 1 else { continue }
             let members = indices.map { songs[$0] }
-            guard members.contains(where: { isConfirmedOriginal($0) }) else { continue }
+            guard members.contains(where: { isPromotableOriginal($0) }) else { continue }
             let sorted = members.enumerated().sorted { a, b in
-                let pa = isConfirmedOriginal(a.element) ? 0 : 1
-                let pb = isConfirmedOriginal(b.element) ? 0 : 1
+                let pa = isPromotableOriginal(a.element) ? 0 : 1
+                let pb = isPromotableOriginal(b.element) ? 0 : 1
                 if pa != pb { return pa < pb }
                 return a.offset < b.offset
             }.map(\.element)
@@ -329,40 +535,53 @@ enum OriginalRules {
         return changed ? out : songs
     }
 
-    /// 搜索行的短标签：`原唱` / `翻唱` / `版本`；没有证据 → nil（不占位）
+    /// 搜索行的短标签：`原唱` / `原唱(Live)` / `翻唱` / `版本` / `片段`。
+    /// 同一首歌里非代表原唱的那几条**不标**（老板：其余即使平台标 1 也不标）。
     static func searchBadge(_ song: Song) -> String? {
         guard let info = song.original, info.mark != .unknown else { return nil }
-        let text = info.mark.badge
-        return text.isEmpty ? nil : text
+        if !info.primary, info.mark == .original || info.mark == .variant { return nil }
+        return label(info)
     }
 
     /// 识曲结果卡的标签（纯函数，CI 直接断言）。
     ///
     /// 优先级：平台对**将要播放的那条**的标注 > 通道自己的翻唱标记 > 歌名/专辑像变体 > 不标。
     /// 注意这里已经**没有任何"原唱"的推断分支**：说"原唱"必须有一张外部票。
+    /// 卡片不看 `primary`：不管这条在列表里排第几，它自己是什么就说什么。
     static func recognizeBadge(original: OriginalInfo?,
                                channelSaysCover: Bool,
                                candidateLooksVariant: Bool) -> String? {
         if let info = original, info.mark != .unknown {
-            switch info.mark {
-            case .original:
-                return "原唱"
-            case .cover:
+            if info.mark == .cover {
                 return info.artist.isEmpty ? "翻唱" : "翻唱 · 原唱：\(info.artist)"
-            case .variant:
-                return "版本"
-            case .unknown:
-                break
             }
+            if let text = label(info) { return text }
         }
         if channelSaysCover { return "翻唱" }
         if candidateLooksVariant { return "版本" }
         return nil
     }
 
-    /// 「其他版本」里唯一可以打「原唱」的那条：平台明确标原唱。
-    /// 一条都没有 → nil（绝不按"歌手像不像"批量打标签）。
+    /// 「其他版本」里最该挂原唱标签的那条：非片段、平台标原唱优先、非 Live 优先、长的优先。
+    static func preferredOriginal(in songs: [Song]) -> Song? {
+        songs.filter { song in
+            guard let info = song.original else { return false }
+            guard info.mark == .original || info.mark == .variant else { return false }
+            return info.form != .clip
+        }.min { a, b in
+            let ia = a.original, ib = b.original
+            let va = ia?.mark == .variant ? 1 : 0
+            let vb = ib?.mark == .variant ? 1 : 0
+            if va != vb { return va < vb }
+            let la = ia?.form == .live ? 1 : 0
+            let lb = ib?.form == .live ? 1 : 0
+            if la != lb { return la < lb }
+            return a.durationSec > b.durationSec
+        }
+    }
+
+    /// 「其他版本」里唯一可以打原唱标签的那条 id。
     static func confirmedOriginalID(in songs: [Song]) -> String? {
-        songs.first { isConfirmedOriginal($0) }?.id
+        preferredOriginal(in: songs)?.id
     }
 }

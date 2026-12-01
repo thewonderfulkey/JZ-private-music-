@@ -388,11 +388,13 @@ struct RecognizeView: View {
         }
     }
 
-    /// 版本行：「原唱」只给**唯一一条**与识别时长对得上的裸名同歌手版本。
+    /// 版本行：标签只给**平台票选出的那一条**（`originalVersionID`），文案跟着录音形态走
+    /// （录音室「原唱」/ 现场「原唱(Live)」）。
     /// 第三十三轮：旧规则只看这一行自己的歌名/歌手，没校验「是不是同一首歌」，
     /// 结果同歌手的其他歌全被打成原唱（真机截图六条全中）。
     private func versionRow(_ song: Song) -> some View {
         let isOriginal = song.id == originalVersionID
+        let badge = isOriginal ? (OriginalRules.badgeText(song) ?? "原唱") : nil
         return HStack(spacing: Tokens.Spacing.s) {
             SongArtwork(song: song, size: 44, radius: Tokens.Radius.artworkSmall)
             VStack(alignment: .leading, spacing: 1) {
@@ -405,8 +407,8 @@ struct RecognizeView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: Tokens.Spacing.xs)
-            if isOriginal {
-                Text("原唱")
+            if let badge {
+                Text(badge)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Tokens.Palette.vermilion)
                     .padding(.horizontal, 6)
@@ -421,7 +423,7 @@ struct RecognizeView: View {
         .frame(minHeight: Tokens.Size.songRowHeight)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(song.name)，\(song.singer)\(isOriginal ? "，原唱" : "")")
+        .accessibilityLabel("\(song.name)，\(song.singer)\(badge.map { "，\($0)" } ?? "")")
     }
 
     /// 所有"点一行就播"的地方走这一个口（其他版本 / 最近识过）。

@@ -135,23 +135,30 @@ enum TextClean {
 // 现在只认平台自己给的标注（两家都在我们**已经在调**的接口里，零新增请求）：
 //   · 网易 `originCoverType`：1 原唱 / 2 翻唱（`originSongSimpleData` 再给出原唱是谁）
 //   · 酷狗 `trans_param.is_original`：1 原唱 / 2 翻唱 / 4 原唱但非该录音室版本
+//     （2026-12-01 实测还见过 5 / 6 / 10：DJ 版 / 网友改编 / 搬运合集——一律当未知，不标）
 // 拿不到就是 `unknown` —— 界面**什么都不标**。宁可少说，不要说错。
 enum OriginalMark: Int, Codable, Hashable, Sendable {
     case unknown = 0
     case original = 1
     case cover = 2
-    /// Live / 伴奏 / 节目版：不是原唱，但也不是"别人翻唱的正式录音"
+    /// 不是"别人翻唱的正式录音"，但也不是那张录音室版本（Live / 伴奏 / 节目版）
     case variant = 4
+}
 
-    /// 搜索行上的短标签（长了会把歌名挤成省略号）
-    var badge: String {
-        switch self {
-        case .original: return "原唱"
-        case .cover: return "翻唱"
-        case .variant: return "版本"
-        case .unknown: return ""
-        }
-    }
+/// 一条录音的**形态**（2026-12-01 第二轮）。
+///
+/// 为什么单开一维：平台的「原唱」只回答"这条是不是别人翻唱的"，不回答"这是不是那张录音室版本"。
+/// 真机《谁》里，廖俊涛名下 1:25 的剪辑、1:51 的节目片段都继承了「原唱」——证据没错，标签错了。
+/// 形态要靠**时长共识 + 标题/专辑里的版本词**自己判，判完只影响标签怎么念。
+enum OriginalForm: String, Codable, Hashable, Sendable {
+    /// 判不出来（时长缺失、也没有版本词）
+    case unknown
+    /// 正常录音室版
+    case studio
+    /// 现场 / 节目 / 巡演
+    case live
+    /// 片段 / 剪辑（远短于该曲共识时长）
+    case clip
 }
 
 /// 一条录音的原唱身份。`mark == .cover` 且 `artist` 非空时，才有"原唱是谁"。
@@ -165,14 +172,35 @@ struct OriginalInfo: Codable, Hashable, Sendable {
     var title: String
     /// 原唱在该平台的 id（网易 songId；空 = 不知道）
     var platformID: String
+    /// 这条录音的形态（`OriginalRules.refine` 算出来的）
+    var form: OriginalForm = .unknown
+    /// 同一首歌里"由它代表原唱"。false 的行**不打标签**（避免同一首歌三四条都挂「原唱」）。
+    /// 识别卡片不受这个开关影响——卡片永远把听到的那条的真实身份说清楚。
+    var primary: Bool = true
 
     init(source: String, mark: OriginalMark,
-         artist: String = "", title: String = "", platformID: String = "") {
+         artist: String = "", title: String = "", platformID: String = "",
+         form: OriginalForm = .unknown, primary: Bool = true) {
         self.source = source
         self.mark = mark
         self.artist = artist.trimmingCharacters(in: .whitespacesAndNewlines)
         self.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         self.platformID = platformID
+        self.form = form
+        self.primary = primary
+    }
+
+    /// 老数据兼容：v2.4.143 已经把 `original` 写进了 downloads.json / 收藏 / 歌单，
+    /// 那些记录**没有** `form` / `primary` 两个键——缺键必须能解，不能整份文件解码失败。
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        source = try c.decodeIfPresent(String.self, forKey: .source) ?? ""
+        mark = try c.decodeIfPresent(OriginalMark.self, forKey: .mark) ?? .unknown
+        artist = try c.decodeIfPresent(String.self, forKey: .artist) ?? ""
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        platformID = try c.decodeIfPresent(String.self, forKey: .platformID) ?? ""
+        form = try c.decodeIfPresent(OriginalForm.self, forKey: .form) ?? .unknown
+        primary = try c.decodeIfPresent(Bool.self, forKey: .primary) ?? true
     }
 
     /// 知道原唱是谁

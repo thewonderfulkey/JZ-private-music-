@@ -7354,6 +7354,160 @@ func r322OriginalAssertions() {
                         album: "", duration: 254, picURL: nil)]) == nil)
 }
 
+// MARK: - 2026-12-01 第二轮 原唱：形态 / 分组 / 唯一代表
+//
+// 真机第二轮（老板两张截图）：搜「谁」一屏四个「原唱」，且 1:25 的剪辑（夏末吧厅）也挂原唱排第一。
+// 查下来是**六首不同的歌**同名（廖俊涛 / 谢雨欣 / 小柯 / 许哲珮 / 陆途·池澜 / 曾至锋），
+// 标签语义没错，错在：① 分组键只有歌名 → 六首被当一首；② 继承只看「歌名+歌手」→ 85 秒剪辑
+// 继承了 254 秒现场辑的原唱；③ 没有"录音形态"这一维 → 现场版和片段都叫「原唱」。
+func r323OriginalFormAssertions() {
+    func info(_ mark: OriginalMark, form: OriginalForm = .unknown,
+              artist: String = "", primary: Bool = true) -> OriginalInfo {
+        OriginalInfo(source: "netease", mark: mark, artist: artist,
+                     form: form, primary: primary)
+    }
+
+    section("原唱形态 · 片段 / 现场 / 录音室")
+
+    check("85 秒 → 片段（绝对线）",
+          OriginalRules.form(for: Song.make(platform: .kuwo, platformID: "c1", name: "谁",
+                                            singer: "廖俊涛", album: "夏末吧厅",
+                                            duration: 85, picURL: nil),
+                             reference: 254) == .clip)
+    check("比参照短 60 秒 → 片段",
+          OriginalRules.form(for: Song.make(platform: .qq, platformID: "c2", name: "谁",
+                                            singer: "廖俊涛", album: "",
+                                            duration: 200, picURL: nil),
+                             reference: 260) == .clip)
+    check("只差 20 秒不算片段",
+          OriginalRules.form(for: Song.make(platform: .qq, platformID: "c3", name: "谁",
+                                            singer: "廖俊涛", album: "",
+                                            duration: 240, picURL: nil),
+                             reference: 260) == .studio)
+    check("标题带 Live → 现场",
+          OriginalRules.form(for: Song.make(platform: .netease, platformID: "c4", name: "谁 (Live版)",
+                                            singer: "廖俊涛", album: "这个人创作LIVE现场辑",
+                                            duration: 254, picURL: nil),
+                             reference: 254) == .live)
+    check("专辑带「第2期」→ 现场",
+          OriginalRules.looksLive(title: "谁 (Live)", album: "明日之子 第2期"))
+    check("专辑带「巡演」→ 现场",
+          OriginalRules.looksLive(title: "谁 (Live)", album: "明日之子全国巡演特辑四"))
+    check("正常专辑不是现场",
+          !OriginalRules.looksLive(title: "谁", album: "小柯2002"))
+    check("Alive 不算 Live（词边界）",
+          !OriginalRules.looksLive(title: "Alive", album: ""))
+
+    section("原唱形态 · 标签文案")
+
+    check("原唱 + 录音室 → 「原唱」", OriginalRules.label(info(.original, form: .studio)) == "原唱")
+    check("原唱 + 现场 → 「原唱(Live)」",
+          OriginalRules.label(info(.original, form: .live)) == "原唱(Live)")
+    check("原唱 + 片段 → 「片段」（不冒充原唱）",
+          OriginalRules.label(info(.original, form: .clip)) == "片段")
+    check("酷狗 4 非现场 → 「版本」", OriginalRules.label(info(.variant, form: .studio)) == "版本")
+    check("酷狗 4 且是现场 → 「原唱(Live)」",
+          OriginalRules.label(info(.variant, form: .live)) == "原唱(Live)")
+    check("翻唱 → 「翻唱」", OriginalRules.label(info(.cover)) == "翻唱")
+    check("未知 → 不标", OriginalRules.label(info(.unknown)) == nil)
+
+    section("原唱形态 · 继承要过身份闸（85 秒剪辑不再继承）")
+
+    let liveSleeve = Song.make(platform: .netease, platformID: "n1", name: "谁 (Live版)",
+                               singer: "廖俊涛", album: "这个人创作LIVE现场辑",
+                               duration: 254, picURL: nil,
+                               original: info(.original))
+    let sameCopy = Song.make(platform: .qq, platformID: "q1", name: "谁 (Live版)",
+                             singer: "廖俊涛", album: "这个人创作LIVE现场辑",
+                             duration: 255, picURL: nil)
+    let clipCopy = Song.make(platform: .qq, platformID: "q2", name: "谁",
+                             singer: "廖俊涛", album: "夏末吧厅",
+                             duration: 85, picURL: nil)
+    let inherited = OriginalRules.inherit([liveSleeve, sameCopy, clipCopy])
+    check("同一条录音（差 1 秒）继承到原唱",
+          inherited.first(where: { $0.id == sameCopy.id })?.original?.mark == .original)
+    check("85 秒剪辑不继承（差 169 秒过不了时长闸）",
+          inherited.first(where: { $0.id == clipCopy.id })?.original == nil)
+
+    section("原唱形态 · 六首同名不同歌不再互相挤")
+
+    let liaoLive = Song.make(platform: .netease, platformID: "n2", name: "谁 (Live版)",
+                             singer: "廖俊涛", album: "这个人创作LIVE现场辑",
+                             duration: 254, picURL: nil, original: info(.original))
+    let liaoClip = Song.make(platform: .kuwo, platformID: "k1", name: "谁",
+                             singer: "廖俊涛", album: "夏末吧厅",
+                             duration: 85, picURL: nil)
+    let xieYuxin = Song.make(platform: .kuwo, platformID: "k2", name: "谁",
+                             singer: "谢雨欣", album: "将爱情进行到底 电视剧原声音乐",
+                             duration: 236, picURL: nil, original: info(.original))
+    let xiaoKe = Song.make(platform: .qq, platformID: "q3", name: "谁",
+                           singer: "小柯", album: "小柯2002",
+                           duration: 260, picURL: nil, original: info(.original))
+    let promoted = OriginalRules.promote(OriginalRules.refine([liaoClip, xieYuxin, xiaoKe, liaoLive]))
+    check("同一身份里原唱前置（廖俊涛现场版排到 85 秒剪辑前面）",
+          promoted.first?.id == liaoLive.id)
+    check("别的歌的位置一个不动（谢雨欣、小柯保持第 2/3 位）",
+          promoted.count == 4 && promoted[1].id == xieYuxin.id && promoted[2].id == xiaoKe.id)
+    check("没平台标注的 85 秒剪辑：不继承、不标、也不被前置",
+          promoted.first(where: { $0.id == liaoClip.id })?.original == nil)
+    // 平台确实标了原唱、但这只是 85 秒剪辑 → 说「片段」，不冒充原唱
+    let markedClip = Song.make(platform: .kuwo, platformID: "k9", name: "谁",
+                               singer: "廖俊涛", album: "夏末吧厅",
+                               duration: 85, picURL: nil, original: info(.original))
+    let clipRefined = OriginalRules.refine([markedClip, liaoLive])
+    check("平台标了原唱但只有 85 秒 → 标「片段」",
+          clipRefined.first(where: { $0.id == markedClip.id })
+            .flatMap { OriginalRules.searchBadge($0) } == "片段")
+
+    section("原唱形态 · 同一首歌只留一条代表")
+
+    let veA = Song.make(platform: .netease, platformID: "a", name: "谁 (Live版)",
+                        singer: "廖俊涛", album: "这个人创作LIVE现场辑",
+                        duration: 254, picURL: nil, original: info(.original))
+    let veB = Song.make(platform: .kugou, platformID: "b", name: "谁",
+                        singer: "廖俊涛", album: "",
+                        duration: 223, picURL: nil, original: info(.variant))
+    let veC = Song.make(platform: .qq, platformID: "c", name: "谁 (Live)",
+                        singer: "廖俊涛", album: "明日之子 第2期",
+                        duration: 111, picURL: nil, original: info(.original))
+    let group = OriginalRules.refine([veA, veB, veC])
+    let badges = group.map { OriginalRules.searchBadge($0) ?? "-" }
+    check("一组里只有一条挂「原唱…」", badges.filter { $0.hasPrefix("原唱") }.count == 1,
+          "got=\(badges)")
+    check("挂的是平台标原唱的那条（不是酷狗 4 的版本）",
+          badges.first(where: { $0.hasPrefix("原唱") }) == "原唱(Live)", "got=\(badges)")
+    check("1:51 的节目片段被认成片段",
+          group.first(where: { $0.id == veC.id })?.original?.form == .clip, "got=\(badges)")
+
+    section("原唱形态 · 识曲卡片（现场版要写清）")
+
+    check("卡片：原唱就是 Live → 「原唱(Live)」",
+          OriginalRules.recognizeBadge(original: info(.original, form: .live),
+                                       channelSaysCover: false,
+                                       candidateLooksVariant: false) == "原唱(Live)")
+    check("卡片：录音室原唱 → 「原唱」",
+          OriginalRules.recognizeBadge(original: info(.original, form: .studio),
+                                       channelSaysCover: false,
+                                       candidateLooksVariant: false) == "原唱")
+    var notPrimary = info(.original, form: .live)
+    notPrimary.primary = false
+    check("非代表原唱在搜索行不标（但卡片照说）",
+          OriginalRules.searchBadge(Song.make(platform: .qq, platformID: "z", name: "谁",
+                                              singer: "廖俊涛", album: "",
+                                              duration: 254, picURL: nil,
+                                              original: notPrimary)) == nil
+          && OriginalRules.recognizeBadge(original: notPrimary, channelSaysCover: false,
+                                          candidateLooksVariant: false) == "原唱(Live)")
+
+    section("原唱形态 · 老数据兼容（v2.4.143 写下的没有 form/primary）")
+
+    let legacy = #"{"source":"netease","mark":1,"artist":"","title":"","platformID":""}"#
+    let decoded = try? JSONDecoder().decode(OriginalInfo.self, from: Data(legacy.utf8))
+    check("缺 form / primary 仍能解码", decoded != nil, "got=\(String(describing: decoded))")
+    check("解码后 form 默认 unknown、primary 默认 true",
+          decoded?.form == .unknown && decoded?.primary == true)
+}
+
 // MARK: - 汇总
 
 r251CacheAssertions()
@@ -7379,6 +7533,7 @@ r298SongListChromeAssertions()
 r299ListSearchStateAssertions()
 r317BannerArtistAssertions()
 r322OriginalAssertions()
+r323OriginalFormAssertions()
 
 print("\n================ 结果 ================")
 print("通过 \(passed) / 失败 \(failed)")
