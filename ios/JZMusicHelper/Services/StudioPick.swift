@@ -584,4 +584,61 @@ enum OriginalRules {
     static func confirmedOriginalID(in songs: [Song]) -> String? {
         preferredOriginal(in: songs)?.id
     }
+
+    // MARK: 原唱是谁：只认平台的"翻唱指向"，且必须唯一（2026-12-01 第四轮）
+
+    /// 从一批**同名**条目里，用平台自己给的"这条是谁的翻唱"投票，推出这首歌的原唱。
+    ///
+    /// 为什么需要它：真机《谁》/曲肖冰这一条，平台只说了 `is_original = 2`（这是翻唱），
+    /// **没说是谁的翻唱**；而《谁》至少有两首不同的歌（廖俊涛 2017、蔡健雅 2009《若你碰到他》）。
+    /// 上一轮我拿「其他版本里第一条标了原唱的行」去补歌手名，于是把蔡健雅那首**别的歌**
+    /// 当成了曲肖冰这版的原唱——错标的来源就是这个。
+    ///
+    /// 现在的口径：
+    ///   · 只在**平台明确写了"这是 X 的翻唱"**的条目里投票（`originSongSimpleData`）；
+    ///   · 这些票必须**只指向一个歌手**，才认；出现第二个 → 说明同名底下不止一首歌，返回 nil；
+    ///   · 一张票都没有 → nil（不知道就说不知道）。
+    static func consensusOriginalArtist(in songs: [Song]) -> String? {
+        var votes: [String: Int] = [:]      // 归一键 → 票数
+        var labels: [String: String] = [:]  // 归一键 → 原始写法
+        for song in songs {
+            guard let info = song.original, info.mark == .cover, !info.artist.isEmpty else {
+                continue
+            }
+            let key = NameMatch.identityKey(info.artist)
+            guard !key.isEmpty else { continue }
+            votes[key, default: 0] += 1
+            labels[key] = info.artist
+        }
+        guard votes.count == 1, let only = votes.first else { return nil }
+        return labels[only.key]
+    }
+
+    /// 给"平台只说这是翻唱、没说原唱是谁"的那条补上**唯一共识**的原唱名。
+    /// 没有共识就原样返回 —— 界面上就只写「翻唱」，不编名字。
+    static func effectiveOriginal(_ info: OriginalInfo?,
+                                  consensusArtist: String?) -> OriginalInfo? {
+        guard let info, info.mark == .cover, info.artist.isEmpty,
+              let artist = consensusArtist?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !artist.isEmpty else { return info }
+        var filled = info
+        filled.artist = artist
+        return filled
+    }
+
+    /// 一条同名条目是不是**这首歌**的（用于「其他版本」池，挡掉同名的别的歌）。
+    ///
+    /// 认的三种情况：
+    ///   · 歌手跟"你正在听的那条"有交集（同一个人唱的不同版本）；
+    ///   · 歌手跟**共识原唱**有交集（原唱本人 → 一定要放进来）；
+    ///   · 兜底：没有共识可依据时，只留同歌手。
+    /// 蔡健雅《谁》既不是曲肖冰、也不是廖俊涛 → 被挡掉。
+    static func belongsToSameSong(_ song: Song,
+                                  heardArtist: String,
+                                  consensusOriginal: String?) -> Bool {
+        if NameMatch.singerMatches(heardArtist, song.singer) { return true }
+        if let consensusOriginal, !consensusOriginal.isEmpty,
+           NameMatch.singerMatches(consensusOriginal, song.singer) { return true }
+        return false
+    }
 }

@@ -7487,6 +7487,82 @@ func r323OriginalFormAssertions() {
           decoded?.form == .unknown && decoded?.primary == true)
 }
 
+// MARK: - 2026-12-01 第四轮：《谁》有两首不同的歌，原唱名不能乱补
+//
+// 真机 v2.4.145：识曲落到「曲肖冰 / 谁」是对的，但卡片写「翻唱 · 原唱：蔡健雅」，
+// 「其他版本」第一条也是蔡健雅《谁》标着原唱。
+// 事实：蔡健雅《谁》是 2009《若你碰到他》里的**另一首歌**；曲肖冰这版的原唱是廖俊涛。
+// 平台（酷狗）只说"这是翻唱"，没说是谁的翻唱；网易也没有曲肖冰这条。
+// 上一轮我拿「其他版本里第一条标了原唱的行」补歌手名 —— 那就是错标的来源。
+//
+// 现在：只认平台"翻唱指向"的唯一共识（王贰浪《谁》→ 廖俊涛 这种），票不唯一就不写。
+func r324ConsensusAssertions() {
+    section("原唱名：同名两首歌，不能把另一首的原唱当成本曲原唱")
+
+    let quxiaobing = Song.make(platform: .kugou, platformID: "k1", name: "谁", singer: "曲肖冰",
+                               album: "谁", duration: 277, picURL: nil,
+                               original: OriginalInfo(source: "kugou", mark: .cover))
+    let wangErlang = Song.make(platform: .netease, platformID: "n1", name: "谁", singer: "王贰浪",
+                               album: "谁", duration: 209, picURL: nil,
+                               original: OriginalInfo(source: "netease", mark: .cover,
+                                                      artist: "廖俊涛"))
+    let caiJianya = Song.make(platform: .netease, platformID: "n2", name: "谁", singer: "蔡健雅",
+                              album: "若你碰到他", duration: 274, picURL: nil,
+                              original: OriginalInfo(source: "netease", mark: .original))
+    let liaoLive = Song.make(platform: .netease, platformID: "n3", name: "谁 (Live版)",
+                             singer: "廖俊涛", album: "这个人创作LIVE现场辑",
+                             duration: 254, picURL: nil,
+                             original: OriginalInfo(source: "netease", mark: .original))
+
+    let pool = [quxiaobing, wangErlang, caiJianya, liaoLive]
+    check("一张「X 的翻唱」的票 → 原唱 = 廖俊涛",
+          OriginalRules.consensusOriginalArtist(in: pool) == "廖俊涛",
+          OriginalRules.consensusOriginalArtist(in: pool) ?? "nil")
+
+    // 如果同名里还有人翻唱蔡健雅那首 —— 两张不同的票 = 说明不止一首歌，谁都不许写
+    let coverOfCai = Song.make(platform: .qq, platformID: "q1", name: "谁", singer: "某某",
+                               album: "翻唱集", duration: 270, picURL: nil,
+                               original: OriginalInfo(source: "netease", mark: .cover,
+                                                      artist: "蔡健雅"))
+    check("两张不同的票 → 不知道（不猜）",
+          OriginalRules.consensusOriginalArtist(in: pool + [coverOfCai]) == nil)
+    check("没有票 → 不知道",
+          OriginalRules.consensusOriginalArtist(in: [quxiaobing, caiJianya]) == nil)
+
+    section("原唱名：卡片只写平台的票，不写同名的别的歌")
+
+    let filled = OriginalRules.effectiveOriginal(quxiaobing.original,
+                                                 consensusArtist: "廖俊涛")
+    check("曲肖冰这版补上唯一共识的原唱", filled?.artist == "廖俊涛")
+    check("卡片文案：翻唱 · 原唱：廖俊涛",
+          OriginalRules.recognizeBadge(original: filled, channelSaysCover: false,
+                                       candidateLooksVariant: false) == "翻唱 · 原唱：廖俊涛")
+    check("没有共识 → 只写「翻唱」，不编名字",
+          OriginalRules.effectiveOriginal(quxiaobing.original,
+                                          consensusArtist: nil)?.artist == ""
+          && OriginalRules.recognizeBadge(original: OriginalRules.effectiveOriginal(
+                quxiaobing.original, consensusArtist: nil),
+              channelSaysCover: false, candidateLooksVariant: false) == "翻唱")
+    check("平台已经给了原唱名就不覆盖",
+          OriginalRules.effectiveOriginal(wangErlang.original,
+                                          consensusArtist: "蔡健雅")?.artist == "廖俊涛")
+
+    section("其他版本：同名的别的歌要挡在外面")
+
+    check("同一歌手留下",
+          OriginalRules.belongsToSameSong(quxiaobing, heardArtist: "曲肖冰",
+                                          consensusOriginal: "廖俊涛"))
+    check("共识原唱本人留下（廖俊涛，现场版）",
+          OriginalRules.belongsToSameSong(liaoLive, heardArtist: "曲肖冰",
+                                          consensusOriginal: "廖俊涛"))
+    check("蔡健雅那首**别的歌**挡掉",
+          !OriginalRules.belongsToSameSong(caiJianya, heardArtist: "曲肖冰",
+                                           consensusOriginal: "廖俊涛"))
+    check("没有共识时只留同歌手",
+          !OriginalRules.belongsToSameSong(caiJianya, heardArtist: "曲肖冰",
+                                           consensusOriginal: nil))
+}
+
 // MARK: - 汇总
 
 r251CacheAssertions()
@@ -7513,6 +7589,7 @@ r299ListSearchStateAssertions()
 r317BannerArtistAssertions()
 r322OriginalAssertions()
 r323OriginalFormAssertions()
+r324ConsensusAssertions()
 
 print("\n================ 结果 ================")
 print("通过 \(passed) / 失败 \(failed)")

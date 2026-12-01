@@ -35,6 +35,10 @@ struct RecognizeView: View {
     @State private var versions: [Song] = []
     /// 「其他版本」里唯一一条该打「原唱」的 id；nil = 这一组没有可标的原唱
     @State private var originalVersionID: String?
+    /// 平台"翻唱指向"投票出来的**唯一**原唱名（2026-12-01 第四轮）。
+    /// 曲肖冰《谁》平台只说了"是翻唱"没说原唱是谁，靠同名条目里"这是 X 的翻唱"的票推出来。
+    /// 票不唯一就不填 —— 宁可只写「翻唱」，也不把同名的**另一首歌**当原唱（蔡健雅那次）。
+    @State private var consensusOriginal: String?
     @State private var isResolvingVersions = false
 
     @State private var task: Task<Void, Never>?
@@ -364,15 +368,11 @@ struct RecognizeView: View {
     /// 这样卡面能直接回答老板的问题："翻唱 · 原唱：廖俊涛"。
     private var mainBadge: String? {
         guard let recognized else { return nil }
-        var original = resolved?.original
-        if let info = original, info.mark == .cover, info.artist.isEmpty,
-           let id = originalVersionID,
-           let row = versions.first(where: { $0.id == id }),
-           !row.singer.isEmpty {
-            original = OriginalInfo(source: info.source, mark: .cover,
-                                    artist: row.singer, title: row.name,
-                                    platformID: row.platformID)
-        }
+        // 2026-12-01 第四轮：原唱名只认平台"翻唱指向"的**唯一共识**。
+        // 上一轮是"从「其他版本」里挑一条标了原唱的行，把它的歌手当原唱"——
+        // 《谁》底下还有蔡健雅 2009 那首**不同的歌**，于是曲肖冰这版被标成"原唱：蔡健雅"。
+        let original = OriginalRules.effectiveOriginal(resolved?.original,
+                                                       consensusArtist: consensusOriginal)
         return OriginalRules.recognizeBadge(
             original: original,
             channelSaysCover: recognized.isOriginal == 2,
@@ -492,6 +492,7 @@ struct RecognizeView: View {
         resolved = nil
         versions = []
         originalVersionID = nil
+        consensusOriginal = nil
         remaining = settings.recognizeSeconds
         task = Task { await listen() }
     }
@@ -696,6 +697,17 @@ struct RecognizeView: View {
             let broad = await SearchService.shared.searchRanked(keyword: titleKeyword, limit: 30)
             pool.append(contentsOf: StudioPick.dedupeRecordings(
                 StudioPick.sameSongVersions(broad.songs, matching: candidate.title)))
+        }
+
+        // 2026-12-01 第四轮：同名底下可能有好几首**不同的歌**（《谁》就有廖俊涛 2017 和
+        // 蔡健雅 2009《若你碰到他》两首）。先让平台自己投票选出唯一原唱，再按
+        // 「同歌手 或 原唱本人」把池子收窄——蔡健雅那首会被挡在「其他版本」外面。
+        let consensus = OriginalRules.consensusOriginalArtist(in: pool)
+        consensusOriginal = consensus
+        let heardArtist = resolved?.singer ?? candidate.artist
+        pool = pool.filter {
+            OriginalRules.belongsToSameSong($0, heardArtist: heardArtist,
+                                            consensusOriginal: consensus)
         }
 
         // 剔掉主结果那条（含它在别的平台的副本），按录音去重
