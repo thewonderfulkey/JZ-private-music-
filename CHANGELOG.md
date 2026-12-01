@@ -1,3 +1,58 @@
+### v2.4.143 / 321 · 下载不再抢主线程 + 「原唱」只认平台的票
+
+| 项 | 值 |
+|---|---|
+| 提交 | 1faa9e1（修编译）+ c8517fb（主体） |
+| CI | #325 ✅（logic-tests + Xcode 构建） |
+| 产物 | JZ-Music-v2.4.143-1faa9e1-r325-ios-unsigned.ipa · 4,190,168 B · sha256 5b4eccba4bc36c2a… |
+| 主二进制 | 15,886,504 B · sha256 28e9bbc3c1e1931f… |
+| 包内版本 | 2.4.143 / 321 |
+| 包内取证 | `originSongSimpleData` / `DownloadActivity` / `翻唱 · 原唱：` 都在包里 |
+| 出包闸 | 本地 check_ipa_identity.py → 与全部历史包不同 ✅ |
+
+三件事一起做（老板 2026-12-01 拍板：全落 + 确认翻唱但不知原唱时写「翻唱」+ 这轮出包）。
+
+**① 下载过程中页面不管干什么都卡**
+
+根因：进度每回调一次就 `items[idx] = item`（`@Published`），于是
+①`items.didSet` 把 `revision` +1，下载页两个以 revision 为 key 的缓存（整表过滤/排序、
+歌手聚合）每一拍全部失效 → 664 条重算一遍；
+②根外壳订阅整个 `DownloadManager` 只为算底栏角标 → 每次进度重绘 5 个常驻 Tab；
+③完成收尾在主线程读文件头（256KB）。
+
+修法：进度按 0.35s 合并 + 纯进度写入不进 revision/不重算缓存（`progressOnlyWrite`）；
+角标拆成 `DownloadActivity`（只装一个 Int），根外壳不再订阅 `DownloadManager`；
+缓存命中时"正在下载"那几条用最新 items 现取（否则进度条会冻住）；
+落盘收尾的读头/解容器搬到 delegate 后台队列。验收看 `诊断/perf.log` 的 `maxGap`。
+
+**② 识曲把翻唱标成原唱（《谁》/葵葵子）**
+
+根因是**恒真式**：`mainIsOriginal` 用「resolved 歌手 == 候选歌手」证明原唱，而 resolved
+本来就是按这个条件筛出来的。删掉该判据，改 `OriginalRules.recognizeBadge`：只认平台标注。
+证据本来就在我们已经在打的请求里——网易 `song/detail` 的 `originCoverType` +
+`originSongSimpleData`（`fillCovers` 以前只取 `album.picUrl`）、酷狗搜索的
+`trans_param.is_original`（以前只取 `union_cover`）。零新增请求。
+「其他版本」的原唱标签也改成只认平台票（不再要求"原唱歌手 == 候选歌手"）。
+
+**③ 搜索不优先、不标原唱**
+
+`Song` 加 `original` 字段；QQ/酷我没有这两个字段 → `OriginalRules.inherit` 按
+「核心歌名 + 歌手集合」把网易/酷狗的结论推广到同一条录音的副本；
+`OriginalRules.promote` 把**同一首歌**的确认原唱前置（不改跨歌打分，不动无关结果）；
+搜索行加「原唱 / 翻唱」小标签（复用 `SongRow` 的十几个页面不传就不显示）。
+
+口径：确认原唱 →「原唱」；确认翻唱且知道原唱 →「翻唱 · 原唱：X」（卡片）/「翻唱」（行）；
+确认翻唱但不知道原唱 →「翻唱」；**没有任何外部证据 → 不标**。
+
+断言：`ios/SelfTest` 新增 r322（27 条）+ `tools/dev/r322_mini_assertions.swift` 本地 27/27。
+已知边界：网易自己的分类也不全对（`谁 (男女扎心合唱)/夏夜清风` 被它标成原唱）→
+这套信号只用于标注和同曲内排序，绝不删结果。
+
+**教训**：本地 WSL 的 swiftc 放过了 `dict[key] = (a, b, c)`（元组赋给结构体值），
+Xcode 的 swiftc 直接报错——本地编译绿不等于包能出，CI 那道闸不能省。
+
+---
+
 ### v2.4.142 / 320 · 设置页恢复普通点按：撤掉根视图 tap 收键盘手势
 
 | 项 | 值 |
