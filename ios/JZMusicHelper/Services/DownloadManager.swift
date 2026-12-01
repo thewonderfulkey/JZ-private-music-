@@ -150,6 +150,11 @@ final class DownloadManager: NSObject, ObservableObject {
         let progress: Double
         let received: Int64
         let total: Int64
+        init(progress: Double, received: Int64, total: Int64) {
+            self.progress = progress
+            self.received = received
+            self.total = total
+        }
     }
     /// 每 0.35 秒最多写一次 `items`。0.35s 是"进度条看着是连续的"和"别把主线程点着"的折中
     private static let progressFlushInterval: TimeInterval = 0.35
@@ -1434,7 +1439,9 @@ extension DownloadManager: URLSessionDownloadDelegate {
         // 每次都是「@Published 广播 + 下载页全表重算 + 根外壳重绘」。老板的体感就是"干啥都卡"。
         // 现在只把最新值记进字典，按 0.35 秒合并成一次写入（见 `flushProgress`）。
         DispatchQueue.main.async {
-            self.pendingProgress[id] = (progress, totalBytesWritten, totalBytesExpectedToWrite)
+            self.pendingProgress[id] = ProgressFact(progress: progress,
+                                                    received: totalBytesWritten,
+                                                    total: totalBytesExpectedToWrite)
             self.scheduleProgressFlush()
         }
     }
