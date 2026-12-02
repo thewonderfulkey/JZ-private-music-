@@ -3308,6 +3308,96 @@ do {
     UserDefaults.standard.removeObject(forKey: "kw_artists_v1_999")
 }
 
+section("2026-12-02 歌手大全搜索：从搜歌结果反推歌手")
+
+// 酷我没有可用的「按名字查歌手」接口（两条实测判死，见 channels-and-evidence.md），
+// 所以搜索走**搜歌**那条腿：每条记录带 ARTIST / ARTISTID / allartistid / web_artistpic_short。
+// 下面钉的全是纯逻辑：转义还原、合唱拆分、匹配档位、去重、降噪、头像拼接。
+//
+// 转义层数用变量拼，别在源码里数反斜杠：酷我给合唱的 `&` 转义了**两层**，
+// 原样文本里是 4 个反斜杠 + `u0026`（少一层就还原不出 &）。
+let escTwo = String(repeating: "\\", count: 2)
+let escFour = String(repeating: "\\", count: 4)
+
+check("转义还原：两层（4 个反斜杠）还原成 &",
+      ArtistSearchRules.unescape("周杰伦" + escFour + "u0026Lara梁心颐") == "周杰伦&Lara梁心颐",
+      ArtistSearchRules.unescape("周杰伦" + escFour + "u0026Lara梁心颐"))
+check("转义还原：单层（2 个反斜杠）也认",
+      ArtistSearchRules.unescape("周杰伦" + escTwo + "u0026费玉清") == "周杰伦&费玉清",
+      ArtistSearchRules.unescape("周杰伦" + escTwo + "u0026费玉清"))
+check("归一化：标点/空格/大小写都不影响匹配",
+      ArtistSearchRules.squash("G.E.M. 邓紫棋") == "gem邓紫棋",
+      ArtistSearchRules.squash("G.E.M. 邓紫棋"))
+
+let duetEntries = ArtistSearchRules.entries(names: ["周杰伦", "Lara梁心颐"],
+                                            ids: ["336", "9088"], primaryID: "336")
+check("合唱按位置拆出两位歌手", duetEntries.count == 2
+        && duetEntries[0].id == "336" && duetEntries[1].id == "9088",
+      "\(duetEntries)")
+check("名字与 id 数量对不上时，第一位用主 id",
+      ArtistSearchRules.entries(names: ["周杰伦", "潘儿"], ids: [], primaryID: "336")
+          .map(\.id) == ["336", ""],
+      "\(ArtistSearchRules.entries(names: ["周杰伦", "潘儿"], ids: [], primaryID: "336").map(\.id))")
+
+let artistSearchFixture: [[String: String]] = [
+    ["ARTIST": "周杰伦", "ARTISTID": "336", "allartistid": "336",
+     "AARTIST": "Jay Chou", "web_artistpic_short": "120/s4s56/58/291211030.jpg"],
+    ["ARTIST": "周杰伦", "ARTISTID": "336", "allartistid": "336",
+     "AARTIST": "Jay Chou", "web_artistpic_short": "120/s4s56/58/291211030.jpg"],
+    ["ARTIST": "周杰伦", "ARTISTID": "336", "allartistid": "336", "AARTIST": "Jay Chou"],
+    // 合唱：另一位歌手名字里不带关键词 → 不该混进「周杰伦」的搜索结果
+    ["ARTIST": "周杰伦" + escFour + "u0026Lara梁心颐", "ARTISTID": "336",
+     "allartistid": "336" + escFour + "u00269088", "AARTIST": "Jay Chou"],
+    // 粉丝号：名字带关键词、只挂一首 → 必须丢（这就是搜「周杰伦」时的噪声来源）
+    ["ARTIST": "周杰伦子(微唱)", "ARTISTID": "7502481", "allartistid": "7502481",
+     "web_artistpic_short": "240/44/7/153990686.jpg"],
+    // 只命中外文名的另一位（两首 → 命中数够，保留）
+    ["ARTIST": "陈家伦", "ARTISTID": "9999", "allartistid": "9999", "AARTIST": "Jay Chou Tribute"],
+    ["ARTIST": "陈家伦", "ARTISTID": "9999", "allartistid": "9999", "AARTIST": "Jay Chou Tribute"],
+    // 完全无关
+    ["ARTIST": "林宥嘉", "ARTISTID": "5555", "allartistid": "5555"],
+]
+
+let artistHits = ArtistSearchRules.artists(records: artistSearchFixture, keyword: "周杰伦")
+check("完全同名排第一", artistHits.first?.id == "336" && artistHits.first?.name == "周杰伦",
+      "\(artistHits.prefix(3).map { "\($0.id):\($0.name)" })")
+check("同一歌手多首只出一条", artistHits.filter { $0.id == "336" }.count == 1,
+      "\(artistHits.filter { $0.id == "336" }.count)")
+check("只挂一首的粉丝号被丢掉", !artistHits.contains { $0.id == "7502481" },
+      "\(artistHits.map(\.id))")
+check("合唱里不相关的另一位不混进来", !artistHits.contains { $0.id == "9088" },
+      "\(artistHits.map(\.id))")
+check("完全无关的歌手不收", !artistHits.contains { $0.id == "5555" }, "\(artistHits.map(\.id))")
+check("头像用 web_artistpic_short 拼成完整 https URL",
+      artistHits.first?.picURL == "https://img1.kuwo.cn/star/starheads/120/s4s56/58/291211030.jpg",
+      artistHits.first?.picURL ?? "nil")
+check("搜索出来的歌手不带粉丝数（接口不给，界面改显示外文名）",
+      artistHits.first?.fans == 0 && artistHits.first?.alias == "Jay Chou",
+      "fans=\(artistHits.first?.fans ?? -1) alias=\(artistHits.first?.alias ?? "nil")")
+check("空关键词不出结果",
+      ArtistSearchRules.artists(records: artistSearchFixture, keyword: "   ").isEmpty)
+check("limit 生效",
+      ArtistSearchRules.artists(records: artistSearchFixture, keyword: "jay", limit: 1).count == 1,
+      "\(ArtistSearchRules.artists(records: artistSearchFixture, keyword: "jay").count)")
+
+let aliasHits = ArtistSearchRules.artists(records: artistSearchFixture, keyword: "jay")
+check("拼音/外文名也能搜到", aliasHits.contains { $0.id == "336" }, "\(aliasHits.map(\.id))")
+check("外文名命中的排在完全同名之后",
+      aliasHits.first?.id == "336", "\(aliasHits.map(\.id))")
+
+let rawSearchText = "{'abslist':["
+    + "{'AARTIST':'Jay&nbsp;Chou','ARTIST':'周杰伦','ARTISTID':'336','MUSICRID':'MUSIC_156522','SONGNAME':'简单爱','web_artistpic_short':'120/s4s56/58/291211030.jpg'},"
+    + "{'AARTIST':'Jay&nbsp;Chou','ARTIST':'周杰伦','ARTISTID':'336','MUSICRID':'MUSIC_156523','SONGNAME':'七里香','web_artistpic_short':'120/s4s56/58/291211030.jpg'}"
+    + "]}"
+let rawParsed = KuwoArtist.parseArtists(searchText: rawSearchText, keyword: "周杰伦")
+check("从酷我原样文本里解析出 1 位歌手", rawParsed.count == 1 && rawParsed.first?.id == "336",
+      "\(rawParsed.map(\.id))")
+check("搜歌端点和搜歌适配器同一条腿",
+      KuwoArtist.searchURL(keyword: "周杰伦").hasPrefix("https://search.kuwo.cn/r.s?")
+          && KuwoArtist.searchURL(keyword: "周杰伦").contains("ft=music")
+          && KuwoArtist.searchURL(keyword: "周杰伦").contains("vipver="),
+      KuwoArtist.searchURL(keyword: "周杰伦"))
+
 section("2026-11-26 酷我封面下线 / 酷狗歌手头像不再当封面")
 
 // 老板 2026-11-26 拍板：只废酷我封面 API，音频照用。

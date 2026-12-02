@@ -262,6 +262,8 @@ struct ArtistGridCell: View {
 
     let artist: KuwoArtist.Artist
     var avatarSize: CGFloat = 88
+    /// 副标题：`nil` = 粉丝数。搜索结果没有粉丝数（搜歌接口不给），用外文名/「歌手」顶替
+    var subtitle: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -280,7 +282,7 @@ struct ArtistGridCell: View {
                 .font(.footnote.weight(.medium))
                 .lineLimit(1)
                 .padding(.top, Tokens.Spacing.xs)
-            Text(CountFormat.short(artist.fans))
+            Text(subtitle ?? CountFormat.short(artist.fans))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .lineLimit(1)
@@ -289,7 +291,8 @@ struct ArtistGridCell: View {
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(artist.name)，\(CountFormat.short(artist.fans))粉丝")
+        .accessibilityLabel(subtitle.map { "\(artist.name)，\($0)" }
+                            ?? "\(artist.name)，\(CountFormat.short(artist.fans))粉丝")
         .accessibilityHint("打开歌手页")
     }
 }

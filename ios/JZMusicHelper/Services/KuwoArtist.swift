@@ -134,6 +134,53 @@ enum KuwoArtist {
     /// 每页 50 首：接口一次最多给这么多，翻页靠 `page` 递增
     static let songsPerPage = 50
 
+    // MARK: 搜索歌手（2026-12-02，老板：歌手大全 8,766 位却没有搜索）
+    //
+    // **为什么不调「歌手搜索」接口**：酷我两条都实测判死（2026-12-02，证据在
+    // `docs/ios/references/channels-and-evidence.md`）——
+    //   · `www.kuwo.cn/api/www/search/searchArtist` 回 `The request is illegal`，
+    //     首页只发风控 cookie `Hm_Iuvt_…`、不给 `kw_token`。要绕风控 = 红线，不做；
+    //   · `search.kuwo.cn/r.s?ft=artist` 搜「周杰伦」前 30 条全是「周杰伦子(微唱)」
+    //     「周杰伦中文网」这类粉丝团/UGC 号，官方歌手本人一条都没进。
+    //
+    // 能用的腿是**搜歌**（`KuwoSearchAdapter` 已在生产上用的同一个端点）：
+    // 每条记录都带 `ARTIST` / `ARTISTID` / `allartistid` / `web_artistpic_short`，
+    // 于是"一页搜歌结果"就能还原出"这些人是谁"——点进去复用 `ArtistDetailView`，
+    // 拿到的是 `artistMusic` 给的**完整曲库**，不是搜到的那几十首。
+
+    /// 一屏给 24 位（三列 × 8 行），多了也没人往下翻
+    static let searchLimit = 24
+
+    /// 搜歌接口一页最多 50 条；越大能覆盖到的歌手越多
+    static let searchPageSize = 50
+
+    /// 搜歌端点：与 `KuwoSearchAdapter` **同一条腿、同一套参数**（`vipver` 必须带，
+    /// 不带时对歌手查询会回一堆 UGC 翻唱/DJ）
+    static func searchURL(keyword: String, page: Int = 1, rn: Int = searchPageSize) -> String {
+        "https://search.kuwo.cn/r.s"
+            + "?all=\(APIClient.encode(keyword))&ft=music&rn=\(rn)&pn=\(max(1, page))"
+            + "&rformat=json&encoding=utf8&vipver=MUSIC_8.7.8.0_WX"
+    }
+
+    /// 搜歌手：网络 + 纯解析。**搜不到不是错误**（返回空数组），只有网络失败才 throw。
+    static func fetchArtists(keyword: String, limit: Int = searchLimit) async throws -> [Artist] {
+        let text = try await APIClient.shared.getString(
+            searchURL(keyword: keyword),
+            headers: headers,
+            timeout: 8
+        )
+        return parseArtists(searchText: text, keyword: keyword, limit: limit)
+    }
+
+    /// 文本 → 歌手列表（纯函数，CI 直接喂酷我原样文本进来）
+    static func parseArtists(searchText: String, keyword: String, limit: Int = searchLimit) -> [Artist] {
+        ArtistSearchRules.artists(
+            records: KuwoParser.extractAbsList(from: searchText),
+            keyword: keyword,
+            limit: limit
+        )
+    }
+
     // MARK: 解析（纯函数，CI 断言直接喂字典进来）
 
     static func parseDirectory(_ json: [String: Any]) -> Page? {
@@ -244,6 +291,172 @@ enum KuwoArtist {
         }
         if let d = any as? Double { return Int(d) }
         return nil
+    }
+}
+
+// MARK: - 搜歌结果 → 歌手（2026-12-02）
+//
+// 搜歌的一页记录里，同一位歌手会出现很多次（周杰伦 30 条），还会出现
+// 「周杰伦&Lara梁心颐」这种合唱（`allartistid` = `336&9088`）。这里的活全是不碰网络的判断：
+//   · 把一条记录里叠在一起的歌手拆开，按位置配 id；
+//   · 还原酷我的多层转义（`周杰伦\\u0026Lara` → `周杰伦&Lara`）；
+//   · 只留和关键词有关的，按「完全同名 > 前缀 > 包含 > 只命中外文名」排；
+//   · **命中只有 1 首、又不是完全同名的，一律丢掉**——这是压「周杰伦子(微唱)」
+//     「周杰伦中文网」这类粉丝团/UGC 号的唯一手段（它们名字里都带着真人的名字，但只挂一首歌）。
+enum ArtistSearchRules {
+
+    /// 头像基址：`web_artistpic_short` 给的是 `120/s4s…/xxx.jpg` 这种相对路径，
+    /// 与歌手目录接口的 `BASEPICPATH` 同一个
+    static let artistPicBase = "https://img1.kuwo.cn/star/starheads/"
+
+    /// 一条搜歌记录里拆出来的一位歌手
+    struct Entry: Equatable {
+        let id: String
+        let name: String
+    }
+
+    private struct Bucket {
+        var name: String
+        var alias: String
+        var pic: String
+        var hits: Int
+        var score: Int
+    }
+
+    static func artists(records: [[String: String]],
+                        keyword: String,
+                        limit: Int = KuwoArtist.searchLimit) -> [KuwoArtist.Artist] {
+        let query = squash(keyword)
+        guard !query.isEmpty else { return [] }
+
+        var buckets: [String: Bucket] = [:]
+
+        for record in records {
+            let names = splitList(unescape(record["ARTIST"] ?? ""))
+            let ids = splitList(unescape(record["allartistid"] ?? ""))
+            let primaryID = unescape(record["ARTISTID"] ?? "").trimmingCharacters(in: .whitespaces)
+            let alias = unescape(record["AARTIST"] ?? "").trimmingCharacters(in: .whitespaces)
+            let pic = unescape(record["web_artistpic_short"] ?? "").trimmingCharacters(in: .whitespaces)
+
+            for entry in entries(names: names, ids: ids, primaryID: primaryID) {
+                guard !entry.id.isEmpty, entry.id != "0" else { continue }
+                // 外文名（AARTIST）只属于主歌手，别贴到合唱的另一位身上
+                let entryAlias = entry.id == primaryID ? alias : ""
+                guard let score = matchScore(name: entry.name, alias: entryAlias, query: query) else { continue }
+
+                if var existing = buckets[entry.id] {
+                    existing.hits += 1
+                    existing.score = min(existing.score, score)
+                    if existing.pic.isEmpty, !pic.isEmpty { existing.pic = pic }
+                    buckets[entry.id] = existing
+                } else {
+                    buckets[entry.id] = Bucket(name: entry.name, alias: entryAlias,
+                                               pic: pic, hits: 1, score: score)
+                }
+            }
+        }
+
+        // 非完全同名、而且只挂一首歌的 → 噪声（粉丝团 / 上传者 / 名字里蹭关键词的号）
+        let kept = buckets.filter { $0.value.score == 0 || $0.value.hits >= 2 }
+
+        let ordered = kept.sorted { lhs, rhs in
+            if lhs.value.score != rhs.value.score { return lhs.value.score < rhs.value.score }
+            if lhs.value.hits != rhs.value.hits { return lhs.value.hits > rhs.value.hits }
+            if lhs.value.name.count != rhs.value.name.count {
+                return lhs.value.name.count < rhs.value.name.count
+            }
+            return lhs.key < rhs.key
+        }
+
+        return ordered.prefix(max(0, limit)).map { item in
+            KuwoArtist.Artist(id: item.key,
+                              name: item.value.name,
+                              alias: item.value.alias,
+                              picURL: picURL(item.value.pic),
+                              fans: 0,
+                              songCount: 0,
+                              albumCount: 0)
+        }
+    }
+
+    /// 一条记录 → 若干位歌手。名字与 id 数量对得上就按位置配；
+    /// 对不上（接口偶尔只给主 id）时，第一位用主 id，其余留空由调用方丢掉。
+    static func entries(names: [String], ids: [String], primaryID: String) -> [Entry] {
+        guard !names.isEmpty else { return [] }
+        if names.count == ids.count {
+            return zip(names, ids).map { Entry(id: $0.1, name: $0.0) }
+        }
+        return names.enumerated().map { index, name in
+            if index < ids.count { return Entry(id: ids[index], name: name) }
+            return Entry(id: index == 0 ? primaryID : "", name: name)
+        }
+    }
+
+    /// 匹配档位：0 完全同名（含外文名全等）/ 1 前缀 / 2 包含 / 3 只命中外文名；`nil` = 无关
+    static func matchScore(name: String, alias: String, query: String) -> Int? {
+        let n = squash(name)
+        let a = squash(alias)
+        guard !query.isEmpty else { return nil }
+        if n == query { return 0 }
+        if !a.isEmpty, a == query { return 0 }
+        if n.hasPrefix(query) { return 1 }
+        if !a.isEmpty, a.hasPrefix(query) { return 1 }
+        if n.contains(query) { return 2 }
+        if !a.isEmpty, a.contains(query) { return 3 }
+        return nil
+    }
+
+    /// 比较用的归一化：小写 + 只留字母数字（`G.E.M.邓紫棋` → `gem邓紫棋`，空格/标点全去掉）
+    static func squash(_ s: String) -> String {
+        String(s.lowercased().filter { $0.isLetter || $0.isNumber })
+    }
+
+    /// `A&B` / `A／B` → 逐个（合唱用 `&` 连接；全角斜杠也兼容）
+    static func splitList(_ s: String) -> [String] {
+        s.replacingOccurrences(of: "／", with: "&")
+            .components(separatedBy: "&")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// 还原酷我的多层反斜杠转义：`\\u0026` / `\u0026` 都还原成 `&`（合唱分隔符）
+    ///
+    /// 为什么不能只按 `&nbsp;` 处理：接口给的是 Python 风格文本，合唱的 `&` 被转义了
+    /// **两层**（`周杰伦\\\\u0026Lara`），不还原的话歌手名会带着一串反斜杠。
+    static func unescape(_ s: String) -> String {
+        guard s.contains("\\") else { return s }
+        let chars = Array(s)
+        var out = ""
+        out.reserveCapacity(chars.count)
+        var i = 0
+        while i < chars.count {
+            guard chars[i] == "\\" else {
+                out.append(chars[i])
+                i += 1
+                continue
+            }
+            var j = i
+            while j < chars.count, chars[j] == "\\" { j += 1 }
+            if j + 4 < chars.count, chars[j] == "u",
+               let code = UInt32(String(chars[(j + 1)...(j + 4)]), radix: 16),
+               let scalar = UnicodeScalar(code) {
+                out.append(Character(scalar))
+                i = j + 5
+                continue
+            }
+            // 其他转义：保留一个反斜杠，按原样继续
+            out.append("\\")
+            i += 1
+        }
+        return out
+    }
+
+    /// 相对路径 → 完整头像 URL；已经是 http(s) 的直接用
+    static func picURL(_ path: String) -> String {
+        let p = path.trimmingCharacters(in: .whitespaces)
+        guard !p.isEmpty else { return "" }
+        if p.lowercased().hasPrefix("http") { return KuwoPlaylist.https(p) }
+        return artistPicBase + p
     }
 }
 

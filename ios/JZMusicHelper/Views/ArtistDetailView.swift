@@ -150,10 +150,12 @@ struct ArtistDetailView: View {
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
                     }
-                    Text(meta)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    if !meta.isEmpty {
+                        Text(meta)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -185,7 +187,9 @@ struct ArtistDetailView: View {
     }
 
     private var meta: String {
-        var parts = ["\(CountFormat.short(artist.fans))粉丝"]
+        var parts: [String] = []
+        // 搜索出来的歌手没有粉丝数（搜歌接口不给）→ 0 就不写，别显示「0粉丝」
+        if artist.fans > 0 { parts.append("\(CountFormat.short(artist.fans))粉丝") }
         if artist.songCount > 0 { parts.append("\(artist.songCount) 首") }
         if artist.albumCount > 0 { parts.append("\(artist.albumCount) 张专辑") }
         return parts.joined(separator: " · ")
