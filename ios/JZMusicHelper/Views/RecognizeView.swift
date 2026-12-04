@@ -429,10 +429,11 @@ struct RecognizeView: View {
     /// 所有"点一行就播"的地方走这一个口（其他版本 / 最近识过）。
     /// 第三十三轮：点歌不再给触觉——老板要的是 Light Player 那种高亮，不是震动。
     private func play(_ song: Song) {
-        // 第四十五轮：起播/记最近**立刻**做（耳朵比眼睛快），只把「开播放页」延后 0.22s
-        player.playSingle(song)
+        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
+        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
         library.recordPlayed(song)
         RowTap.afterHighlight {
+            player.playSingle(song)
             router.showPlayer = true
         }
     }

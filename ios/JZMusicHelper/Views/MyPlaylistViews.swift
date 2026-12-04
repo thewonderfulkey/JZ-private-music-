@@ -367,10 +367,11 @@ struct MyPlaylistDetailView: View {
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 第四十五轮：起播/记最近**立刻**做（耳朵比眼睛快），只把「开播放页」延后 0.22s
-        player.play(queue: songs, startAt: index)
+        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
+        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
+            player.play(queue: songs, startAt: index)
             router.showPlayer = true
         }
     }
