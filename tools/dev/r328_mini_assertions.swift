@@ -1,5 +1,9 @@
 // r328 迷你自测（2026-12-04 v2.4.150）：按压态"只有一层柔光"（第四十七轮）
 //
+// 【历史快照】第四十八轮（r329）已把口径改回去：45% 灰块保持删除，扩散圆回滚成
+// 实心圆 0.24 起 / 0.78 不透明度、柔边渐变移除。**再跑这个文件会红，属预期**，
+// 当前口径看 `r329_mini_assertions.swift`。
+//
 // 老板："点一次直接亮 45% 会显得点击动画杂乱，不简约高级"。
 // 根因：按下那一帧同一行里有两种灰（45% 底色 + 更亮的圆）+ 一道硬边。
 // 这一轮：删掉底色，圆的起手放大到 0.45、亮度直接用最终值，边缘改径向渐变羽化。
@@ -22,8 +26,7 @@ check("起手不透明度就是 1（单一色调，不再叠第二层）",
 check("起手半径 ≥ 0.35（一碰就是小半行，不是一颗点）",
       PressTiming.rippleStartScale >= 0.35 && PressTiming.rippleStartScale < 0.7,
       "scale=\(PressTiming.rippleStartScale)")
-check("柔边起点 = 0.68：实心部分正好等于盖满半径（四角不发淡）",
-      abs(PressTiming.rippleSolidStop - 0.68) < 1e-9, "stop=\(PressTiming.rippleSolidStop)")
+// 第四十八轮：柔边渐变已移除（`rippleSolidStop` 常量删除），这条历史断言不再适用。
 
 print("— 时间轴没被这轮改坏")
 let quick = PressTiming.ripplePlan(elapsed: 0.06)

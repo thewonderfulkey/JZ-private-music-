@@ -3766,6 +3766,8 @@ do {
 // 不弹页的行（歌词/联想/歌单/播放列表）仍保留 0.11s 淡回。
 // 这一组断言钉住两件事：起手要肉眼可见（第四十五轮），两条路各按各的时间轴走（第四十六轮）。
 // 第四十七轮（老板：“直接亮 45% 显得杂乱，不简约高级”）：按压态只剩一层柔光（1.0 不透明度、圆径 0.45 起、边缘渐变羽化），且起播必须跟着延后——否则整页重算会把高亮清掉。
+// 第四十八轮（老板：“现在这版略显生硬，不如上一版的第二层扩散”）：45% 整行灰块保持删除，
+// 扩散圆回滚到 v2.4.148 的实心圆（0.24 起 / 0.78 不透明度），不再用柔边渐变。
 
 section("按压反馈的时间轴（PressTiming）")
 
@@ -3788,16 +3790,15 @@ do {
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
-    // ① 第四十七轮：按压态只有**一层**柔光。起手要够大、亮度就是最终值。
-    check("扩散圆起手半径够大（≥ 0.35，一碰就是小半行）",
-          PressTiming.rippleStartScale >= 0.35 && PressTiming.rippleStartScale < 0.7,
+    // ① 第四十八轮：回到"从指尖长出一颗圆"——45% 整行灰块保持删除，圆回 v2.4.148 的 24% / 78%。
+    check("扩散圆起手半径 0.24（从指尖长，不是一按小半行）",
+          abs(PressTiming.rippleStartScale - 0.24) < 1e-9,
           "scale=\(PressTiming.rippleStartScale)")
-    check("只有一个色调：起手不透明度就是 1（不再有第二层叠色）",
-          PressTiming.rippleStartOpacity == 1.0,
+    check("起手不透明度 0.78（靠面积长大，不靠亮度硬顶）",
+          abs(PressTiming.rippleStartOpacity - 0.78) < 1e-9,
           "op=\(PressTiming.rippleStartOpacity)")
-    check("柔边起点在 (0.4, 1)：勾出的圆要比盖满半径大，四角才不会发淡",
-          PressTiming.rippleSolidStop > 0.4 && PressTiming.rippleSolidStop < 1.0,
-          "stop=\(PressTiming.rippleSolidStop)")
+    check("起手已经看得见、但没到最终亮度（0.5 < op < 1）",
+          PressTiming.rippleStartOpacity > 0.5 && PressTiming.rippleStartOpacity < 1)
 
     // ② 短按：铺满 → 立刻恢复，中间不再停。
     let quick = PressTiming.ripplePlan(elapsed: 0.06)
