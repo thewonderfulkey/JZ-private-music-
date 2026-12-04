@@ -3874,7 +3874,7 @@ do {
           "\(medium)")
 
     let long = PressTiming.ripplePlan(elapsed: 0.60)
-    check("600ms 长按：已经铺满，只等 0.10s",
+    check("600ms 长按：已经铺满，松手立即开始退（不再停 0.10s）",
           !long.restart && long.waitBeforeFade == PressTiming.holdBeforeFade,
           "\(long)")
 

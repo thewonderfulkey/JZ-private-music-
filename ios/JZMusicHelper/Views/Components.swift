@@ -626,7 +626,9 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
 /// `PressTiming.minVisibleRow`（0.22s），松手不足就补齐再淡出。
 struct RowPressButtonStyle: ButtonStyle {
     var highlight: Double = 0.30
-    var cornerRadius: CGFloat = 16
+    /// 第五十四轮：16 → **0**。LP 的高亮是**通栏直角色带**（逐 y 扫边缘都到 0/539），
+    /// 我们是 16pt 圆角、上下各缩进 12px——轮廓不同是最容易被读成"体感不一样"的地方。
+    var cornerRadius: CGFloat = 0
     /// 第四十六轮：这一行点下去会不会弹播放页。
     /// true = 高亮铺满后**不做恢复**，一直亮到被播放页盖住再无声清掉（点歌条用）；
     /// false = 照旧铺满后 0.11s 淡回（歌词行、联想行、歌单行这些没有页面接管的）。
@@ -656,7 +658,8 @@ struct RipplePressModifier: ViewModifier {
 
     let isPressed: Bool
     var highlight: Double = 0.30
-    var cornerRadius: CGFloat = 16
+    /// 第五十四轮：16 → **0**，跟 `RowPressButtonStyle` 一起改成通栏直角。
+    var cornerRadius: CGFloat = 0
     /// 焦点（第五十一轮）：点歌条已恢复，这个开关暂时只有测试在用；
     /// 保留它是因为"交给下一页盖住"在别的入口仍可能需要。
     var handsOffToPage: Bool = false

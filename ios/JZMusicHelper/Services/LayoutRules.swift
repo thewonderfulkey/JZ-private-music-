@@ -464,8 +464,10 @@ enum PressTiming {
     /// 所以清理时刻必须晚于"播放页弹出 + 盖住这一行"，否则会看到它突然暗一下。
     static var handoffToPage: Double { rowActionDelay + pageCoversRow }
 
-    /// 长按：高亮铺满后再停 0.10s 才开始退（短按不再停，见 `ripplePlan`）
-    static let holdBeforeFade: Double = 0.10
+    /// 长按：高亮铺满后**不再停**，松手立刻开始退。
+    /// 第五十四轮：0.10 → **0**。LP 松手当帧就开始淡（8.05s 起、8.42s 归零），
+    /// 我们以前多亮 0.1s，加起来就是"体感慢半拍"。
+    static let holdBeforeFade: Double = 0
 
     /// 起手半径占"盖满半径"的比例。
     /// 第五十二轮：0.30 → **0.3625**。Light Player 实测：第一帧核心半径 ≈ 0.29 倍盖满半径，
