@@ -3820,7 +3820,7 @@ do {
 
     // ② 短按：铺满 → 立刻恢复，中间不再停。
     let quick = PressTiming.ripplePlan(elapsed: 0.06)
-    check("短按 60ms：松手后 0.08s 快速铺满",
+    check("短按 60ms：松手后 0.20s 铺满（LP 式慢 bloom）",
           quick.restart && abs(quick.duration - PressTiming.fastRipple) < 1e-9,
           "\(quick)")
     check("短按从当前进度接着长，不回到 0",
@@ -3829,17 +3829,18 @@ do {
     check("短按铺满就退，中间不再停 0.10s",
           abs(quick.waitBeforeFade - PressTiming.fastRipple) < 1e-9,
           "wait=\(quick.waitBeforeFade)")
-    check("短按的恢复是 0.11s，不是长按的 0.40s",
+    check("短按的恢复是 0.20s",
           abs(quick.fade - PressTiming.shortFade) < 1e-9,
           "fade=\(quick.fade)")
 
-    // ③ 恢复必须在播放页弹出前走完，且留至少一帧空档。
-    check("短按「铺满+恢复」在播放页弹出前走完（总时长一分不增）",
-          PressTiming.shortTapTotal <= PressTiming.rowActionDelay,
+    // ③ 第五十三轮：铺满必须在弹页前走完（至少 2 帧看得到 bloom）；
+    // 恢复允许延续到弹页之后，由播放页接管（不再要求提前走完）。
+    check("铺满在弹页前走完，至少留 2 帧",
+          PressTiming.rowActionDelay - PressTiming.fastRipple >= 2.0 / 60.0,
+          "gap=\(PressTiming.rowActionDelay - PressTiming.fastRipple)")
+    check("恢复可以延续到弹页之后（页面接管）",
+          PressTiming.shortTapTotal > PressTiming.rowActionDelay - 1e-9,
           "total=\(PressTiming.shortTapTotal) delay=\(PressTiming.rowActionDelay)")
-    check("恢复完到播放页弹出之间留至少一帧空档（眼睛能看到「已恢复」）",
-          PressTiming.rowActionDelay - PressTiming.shortTapTotal >= 1.0 / 60.0,
-          "gap=\(PressTiming.rowActionDelay - PressTiming.shortTapTotal)")
 
     // ④ 第四十六轮：会弹播放页的行**不做恢复**，高亮交给播放页盖住后再无声清掉。
     let handoff = PressTiming.ripplePlan(elapsed: 0.06, handsOffToPage: true)
