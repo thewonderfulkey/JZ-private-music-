@@ -479,6 +479,17 @@ enum PressTiming {
     /// 参考 Light Player 的边缘从核心到背景跨约半屏，是非常宽的羽化。
     static let rippleSolidStop: Double = 0.38
 
+    /// 起手时"画布"要缩到多少（相对**绘制半径**，不是盖满半径）。
+    ///
+    /// 第五十轮（2026-12-04，老板："没有扩散的视觉效果了"）：这是一个坐标系 bug。
+    /// `RippleFill` 把圆画到 `cover / rippleSolidStop` 那么大，`scaleEffect` 乘的是这个画布；
+    /// 直接拿 `rippleStartScale` 当缩放，实际起手 = 0.30 × (1/0.38) = **0.79 倍行宽**，
+    /// 第一帧就像整条灰带糊上来，圆根本没有"长"的过程。
+    /// 想让**实心核心**起手等于 `rippleStartScale × cover`，画布缩放必须是两者的乘积。
+    static var rippleStartUnitScale: Double {
+        rippleStartScale * rippleSolidStop
+    }
+
     /// 点歌条后延迟执行**开播放页**：
     /// 让短按 0.08s 铺满 + 0.11s 恢复先走完，再让全屏播放页盖上来。
     /// 注意：起播与「记最近」已经**不再**跟着延后（老板要"耳朵比眼睛快"）。

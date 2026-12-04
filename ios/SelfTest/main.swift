@@ -3796,6 +3796,9 @@ do {
     check("扩散圆起手半径 0.30",
           abs(PressTiming.rippleStartScale - 0.30) < 1e-9,
           "scale=\(PressTiming.rippleStartScale)")
+    check("起手画布缩放 0.114（0.30×0.38；漏乘就会一按糊满——第五十轮 bug）",
+          abs(PressTiming.rippleStartUnitScale - 0.114) < 1e-9,
+          "unit=\(PressTiming.rippleStartUnitScale)")
     check("起手不透明度 0.35（首帧只到最终亮度约三分之一，靠淡入）",
           abs(PressTiming.rippleStartOpacity - 0.35) < 1e-9,
           "op=\(PressTiming.rippleStartOpacity)")

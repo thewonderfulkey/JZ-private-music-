@@ -788,9 +788,11 @@ private struct RippleFill: View {
         // 所以"实心部分"正好等于盖满半径；铺满时整行均匀，柔边落在行外，不会四角发淡。
         let draw = cover / PressTiming.rippleSolidStop
         let p0 = min(max(startProgress, 0), 1)
-        // 起手：0.30 半径 / 0.35 亮度，靠"淡入 + 长大"推进（对齐 Light Player）。
-        let scale0 = PressTiming.rippleStartScale
-            + (1 - PressTiming.rippleStartScale) * p0
+        // 起手画布缩放：用 `rippleStartUnitScale`，不是 `rippleStartScale`。
+        // 第五十轮修正：这个圆画到 cover/0.38 那么大，缩放乘的是画布；
+        // 直接拿 0.30 会变成 0.30/0.38 ≈ 0.79 倍行宽——第一帧就糊满，扩散消失。
+        let unit = PressTiming.rippleStartUnitScale
+        let scale0 = unit + (1 - unit) * p0
         let opacity0 = PressTiming.rippleStartOpacity
             + (1 - PressTiming.rippleStartOpacity) * p0
         // 宽羽化：实心到 0.38，再一路淡到 0。比 v2.4.150 的 0.68 宽一倍多。
