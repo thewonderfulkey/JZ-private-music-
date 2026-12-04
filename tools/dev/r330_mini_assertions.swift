@@ -61,6 +61,13 @@ check("300ms 长按：不重启，remaining + hold 后淡出",
         && abs(mid.waitBeforeFade - ((PressTiming.slowRipple - 0.30) + PressTiming.holdBeforeFade)) < 1e-9,
       "\(mid)")
 
+// 这一条是 CI #337 抓到的：长按 0.55→0.45 后，200ms 时的进度从 0.36 变成 0.417，
+// 撞了 SelfTest 里写死的 0.20~0.40 上界。行为没坏，是标定值变了。
+let late = PressTiming.ripplePlan(elapsed: 0.20)
+check("200ms 松手：从约四成进度铺满，不闪回",
+      late.restart && late.startProgress > 0.30 && late.startProgress < 0.50,
+      "start=\(late.startProgress)")
+
 print("")
 print("通过 \(pass) / 失败 \(fail.count)")
 if !fail.isEmpty {

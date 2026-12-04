@@ -3756,7 +3756,7 @@ do {
 // 第三十七轮：短按的 isPressed 可能同一帧 true→false，0.14s 下压动画来不及起帧；
 // 这里把"补齐到最短可见时长"的算法钉死。
 // 第三十八轮（老板：短按也要**完整铺满整条**高亮，只是比长按快）：
-// 补上 ripplePlan 的口径——短按松手后换快速高亮接着铺满，长按走 0.55s 慢速。
+// 补上 ripplePlan 的口径——短按松手后换快速高亮接着铺满，长按走 0.45s 慢速。
 // 第四十五轮（老板对着 12-04 录屏逐帧拆解）：
 //   ① 起手是一颗 15px / 12% 白的小圆，深色列表上等于没变化 —— "延迟感"的真凶；
 //   ② 铺满后有 6~7 帧满亮静止（约 200ms）—— 纯浪费；
@@ -3867,8 +3867,8 @@ do {
           "\(long)")
 
     let late = PressTiming.ripplePlan(elapsed: 0.20)
-    check("200ms 松手：从约 30% 进度快速铺满，不闪回",
-          late.restart && late.startProgress > 0.20 && late.startProgress < 0.40,
+    check("200ms 松手：从约四成进度快速铺满，不闪回",
+          late.restart && late.startProgress > 0.30 && late.startProgress < 0.50,
           "start=\(late.startProgress)")
 }
 
