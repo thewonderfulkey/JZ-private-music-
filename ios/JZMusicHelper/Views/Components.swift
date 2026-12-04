@@ -662,6 +662,8 @@ struct RipplePressModifier: ViewModifier {
     @State private var restartDuration: Double = PressTiming.fastRipple
     /// 铺满后的延迟淡出；下一次按下要能取消它，否则快速连点会被上一次的淡出拖暗
     @State private var releaseTask: Task<Void, Never>?
+    /// 第四十五轮：这一下是"滑"不是"点"——起手底色已经亮过，滑动时必须立刻收掉，否则整行会闪
+    @State private var scrollCancelled = false
 
     func body(content: Content) -> some View {
         content
@@ -705,8 +707,22 @@ struct RipplePressModifier: ViewModifier {
                                 pressID += 1
                             }
                         }
+                        // 第四十五轮：**手指在滑，不是点** → 立刻把高亮收掉。
+                        // 起手底色让"按下"当帧就亮 45%，如果不管滑动，滑列表时整行会闪一下
+                        // （以前起手是几乎看不见的暗点，所以这个误亮没人发现）。
+                        // 8pt 是普通点按的手指抖动上限，超过就当滚动（用平方比，避开 CGFloat 重载）
+                        let dx = value.translation.width
+                        let dy = value.translation.height
+                        if !scrollCancelled, glow > 0, dx * dx + dy * dy > 64 {
+                            scrollCancelled = true
+                            releaseTask?.cancel()
+                            withAnimation(.easeOut(duration: 0.10)) { glow = 0 }
+                        }
                     }
-                    .onEnded { _ in hasOrigin = false }
+                    .onEnded { _ in
+                        hasOrigin = false
+                        scrollCancelled = false
+                    }
             )
             .onChange(of: isPressed) { _, pressed in
                 releaseTask?.cancel()
@@ -714,10 +730,13 @@ struct RipplePressModifier: ViewModifier {
                     pressedAt = Date()
                     fastRestart = false
                     restartProgress = 0
+                    scrollCancelled = false   // 每次按下都复位：否则滑动收掉一次后会一直卡满亮
                     activeOrigin = hasOrigin ? origin : nil
                     pressID += 1
                     glow = 1
                 } else {
+                    // 滑动收掉的高亮不再走收尾动画——否则松手又闪一下
+                    if scrollCancelled { return }
                     // 关键：短按也要**铺满整条**，只是比长按快——不是停在半截再淡出。
                     // 第四十五轮：短按改成"铺满就退"——
                     //   0.08s 铺满 → 立刻 0.11s 淡回点击前的样子 → 0.22s 播放页才弹。
