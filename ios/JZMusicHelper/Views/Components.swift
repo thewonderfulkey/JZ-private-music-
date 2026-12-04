@@ -683,8 +683,7 @@ struct RipplePressModifier: ViewModifier {
                                    size: geo.size,
                                    color: Color.primary.opacity(highlight),
                                    startProgress: fastRestart ? restartProgress : 0,
-                                   duration: fastRestart ? restartDuration : PressTiming.slowRipple,
-                                   frontLoaded: fastRestart)
+                                   duration: fastRestart ? restartDuration : PressTiming.slowRipple)
                             .id(pressID)
                             .opacity(glow)
                     }
@@ -775,9 +774,6 @@ private struct RippleFill: View {
     /// 从当前进度接着长（短按松手后快速铺满用）
     let startProgress: Double
     let duration: Double
-    /// true = 短按的快速铺满：曲线用 easeOut（前段发力，头一帧就走掉大半）；
-    /// false = 长按的 0.55s 慢速扩散，用 easeInOut 慢慢铺。
-    let frontLoaded: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
@@ -788,28 +784,38 @@ private struct RippleFill: View {
         let dy = max(point.y, size.height - point.y)
         // 盖满这条行需要的半径
         let cover = max(24, (dx * dx + dy * dy).squareRoot() * 1.02)
+        // 第四十九轮：画得比盖满半径更大——渐变到 `rippleSolidStop`(0.38) 才开始淡，
+        // 所以"实心部分"正好等于盖满半径；铺满时整行均匀，柔边落在行外，不会四角发淡。
+        let draw = cover / PressTiming.rippleSolidStop
         let p0 = min(max(startProgress, 0), 1)
-        // 第四十八轮：回到 v2.4.148 的实心圆——起手 24% 半径 / 78% 不透明度、30% 白。
-        // 不做柔边渐变：渐变会让整块"糊"上去（老板原话"生硬"），
-        // 实心圆的边缘在走，才看得出是从指尖扩散开的。
+        // 起手：0.30 半径 / 0.35 亮度，靠"淡入 + 长大"推进（对齐 Light Player）。
         let scale0 = PressTiming.rippleStartScale
             + (1 - PressTiming.rippleStartScale) * p0
         let opacity0 = PressTiming.rippleStartOpacity
             + (1 - PressTiming.rippleStartOpacity) * p0
+        // 宽羽化：实心到 0.38，再一路淡到 0。比 v2.4.150 的 0.68 宽一倍多。
+        let soft = RadialGradient(
+            gradient: Gradient(stops: [
+                .init(color: color, location: 0),
+                .init(color: color, location: PressTiming.rippleSolidStop),
+                .init(color: color.opacity(0), location: 1)
+            ]),
+            center: .center,
+            startRadius: 0,
+            endRadius: draw)
         return Circle()
-            .fill(color)
-            .frame(width: cover * 2, height: cover * 2)
+            .fill(soft)
+            .frame(width: draw * 2, height: draw * 2)
             .position(point)
-            // 起点不是"全亮突然出现"：先是一颗偏亮的圆，再铺满整条。
-            // 短按松手时 startProgress 接上当前进度，用 0.08s easeOut 快速铺满；
-            // 长按用 0.55s easeInOut 慢慢铺满。减弱动效：不缩放/扩散，整块 0.20s 淡入。
+            // 起点不是"全亮突然出现"：先是一小片偏暗的光，边淡入边铺满。
+            // 短按松手时 startProgress 接上当前进度，用 0.08s 铺满；长按 0.45s。
+            // 第四十九轮：两种都走 easeOut（前快后慢）——参考就是这个节奏。
             .scaleEffect(reduceMotion ? 1 : (expanded ? 1 : scale0))
             .opacity(reduceMotion ? (expanded ? 1 : 0) : (expanded ? 1 : opacity0))
             .onAppear {
                 let curve: Animation = reduceMotion
                     ? .easeOut(duration: 0.20)
-                    : (frontLoaded ? .easeOut(duration: duration)
-                                   : .easeInOut(duration: duration))
+                    : .easeOut(duration: duration)
                 withAnimation(curve) {
                     expanded = true
                 }

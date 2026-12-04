@@ -3768,6 +3768,8 @@ do {
 // 第四十七轮（老板：“直接亮 45% 显得杂乱，不简约高级”）：按压态只剩一层柔光（1.0 不透明度、圆径 0.45 起、边缘渐变羽化），且起播必须跟着延后——否则整页重算会把高亮清掉。
 // 第四十八轮（老板：“现在这版略显生硬，不如上一版的第二层扩散”）：45% 整行灰块保持删除，
 // 扩散圆回滚到 v2.4.148 的实心圆（0.24 起 / 0.78 不透明度），不再用柔边渐变。
+// 第四十九轮（老板给出最终参考 Light Player，逐帧量过）：亮度早就对（30% vs 27~31%），
+// 差的是形状和节奏——宽羽化 0.38、起手 0.30 / 0.35 淡入、长按 easeOut 0.45s、淡出 0.33s。
 
 section("按压反馈的时间轴（PressTiming）")
 
@@ -3790,15 +3792,20 @@ do {
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
-    // ① 第四十八轮：回到"从指尖长出一颗圆"——45% 整行灰块保持删除，圆回 v2.4.148 的 24% / 78%。
-    check("扩散圆起手半径 0.24（从指尖长，不是一按小半行）",
-          abs(PressTiming.rippleStartScale - 0.24) < 1e-9,
+    // ① 第四十九轮：对齐 Light Player——宽羽化 + 首帧 0.35 淡入 + 前快后慢。
+    check("扩散圆起手半径 0.30",
+          abs(PressTiming.rippleStartScale - 0.30) < 1e-9,
           "scale=\(PressTiming.rippleStartScale)")
-    check("起手不透明度 0.78（靠面积长大，不靠亮度硬顶）",
-          abs(PressTiming.rippleStartOpacity - 0.78) < 1e-9,
+    check("起手不透明度 0.35（首帧只到最终亮度约三分之一，靠淡入）",
+          abs(PressTiming.rippleStartOpacity - 0.35) < 1e-9,
           "op=\(PressTiming.rippleStartOpacity)")
-    check("起手已经看得见、但没到最终亮度（0.5 < op < 1）",
-          PressTiming.rippleStartOpacity > 0.5 && PressTiming.rippleStartOpacity < 1)
+    check("羽化很宽：实心只到 0.38（v2.4.150 是 0.68，太窄）",
+          abs(PressTiming.rippleSolidStop - 0.38) < 1e-9,
+          "stop=\(PressTiming.rippleSolidStop)")
+    check("长按铺满 0.45s、松手 0.33s（对齐参考）",
+          abs(PressTiming.slowRipple - 0.45) < 1e-9
+            && abs(PressTiming.longFade - 0.33) < 1e-9,
+          "slow=\(PressTiming.slowRipple) fade=\(PressTiming.longFade)")
 
     // ② 短按：铺满 → 立刻恢复，中间不再停。
     let quick = PressTiming.ripplePlan(elapsed: 0.06)
