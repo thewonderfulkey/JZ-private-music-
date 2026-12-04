@@ -644,8 +644,10 @@ struct RowPressButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == RowPressButtonStyle {
     /// 用法（列表行）：`Button { … } label: { SongRow(song: song) }.buttonStyle(.rowPress)`
     static var rowPress: RowPressButtonStyle { RowPressButtonStyle() }
-    /// 用法（点歌条）：高亮不做恢复，交给它弹出的播放页来盖
-    static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle(handsOffToPage: true) }
+    /// 用法（点歌条）：第五十一轮起**也做恢复**——老板对照 Light Player：
+    /// "点击后高亮后恢复"。播放页仍按 `rowActionDelay`（0.22s）弹，
+    /// 铺满 0.08 + 淡回 0.11 先走完，留约 30ms 让眼睛看到恢复。
+    static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
 }
 
 // MARK: - 从落点扩散的高亮
@@ -655,7 +657,8 @@ struct RipplePressModifier: ViewModifier {
     let isPressed: Bool
     var highlight: Double = 0.30
     var cornerRadius: CGFloat = 16
-    /// 第四十六轮：会弹播放页的行不做恢复，高亮交给播放页盖住后再清
+    /// 焦点（第五十一轮）：点歌条已恢复，这个开关暂时只有测试在用；
+    /// 保留它是因为"交给下一页盖住"在别的入口仍可能需要。
     var handsOffToPage: Bool = false
 
     /// 手势记下的落点；手势没来时 `activeOrigin` 为 nil，用条目中心兜底
@@ -673,6 +676,8 @@ struct RipplePressModifier: ViewModifier {
     @State private var releaseTask: Task<Void, Never>?
     /// 第四十五轮：这一下是"滑"不是"点"——起手底色已经亮过，滑动时必须立刻收掉，否则整行会闪
     @State private var scrollCancelled = false
+    /// 第五十一轮：按下已到、但落点还没到——先挂起，等手势给落点再起步（杜绝"先中心、再重启"的双闪）
+    @State private var pendingStart = false
 
     func body(content: Content) -> some View {
         content
@@ -700,10 +705,13 @@ struct RipplePressModifier: ViewModifier {
                         if !hasOrigin {
                             origin = value.startLocation
                             hasOrigin = true
-                            // 按压已经开始但当时还没拿到落点：重启一次，让亮斑改从手指处长
-                            if glow > 0, pressID > 0 {
+                            // 第五十一轮：落点到了才启动。原来的写法是"先画中心、再重启到手指"，
+                            // 长按时会看到闪两次（老板 2026-12-05 反馈）。
+                            if pendingStart {
+                                pendingStart = false
                                 activeOrigin = origin
                                 pressID += 1
+                                glow = 1
                             }
                         }
                         // 第四十五轮：**手指在滑，不是点** → 立刻把高亮收掉。
@@ -730,17 +738,32 @@ struct RipplePressModifier: ViewModifier {
                     fastRestart = false
                     restartProgress = 0
                     scrollCancelled = false   // 每次按下都复位：否则滑动收掉一次后会一直卡满亮
-                    activeOrigin = hasOrigin ? origin : nil
-                    pressID += 1
-                    glow = 1
+                    if hasOrigin {
+                        // 手势先到：落点已经有了，直接就位起步
+                        activeOrigin = origin
+                        pressID += 1
+                        glow = 1
+                    } else {
+                        // 手势还没来：等它一帧再起步；等不到才退回中心。
+                        // 绝不在"中心"和"手指"之间重启第二次——那就是长按双闪。
+                        pendingStart = true
+                        DispatchQueue.main.async {
+                            guard pendingStart else { return }
+                            pendingStart = false
+                            activeOrigin = nil
+                            pressID += 1
+                            glow = 1
+                        }
+                    }
                 } else {
                     // 滑动收掉的高亮不再走收尾动画——否则松手又闪一下
                     if scrollCancelled { return }
+                    // 第五十一轮：还没起步就松手（极快点按）——直接放弃，不补闪
+                    if pendingStart { pendingStart = false; return }
                     // 关键：短按也要**铺满整条**，只是比长按快——不是停在半截再淡出。
                     // 第四十五轮：短按 0.08s 铺满。
-                    // 第四十六轮：**会弹播放页的行不再做恢复**——铺满后一直亮着，等播放页盖住它，
-                    // 再在看不见的时候无动画清掉（fade == 0）。点了不弹页的行仍走 0.11s 淡回。
-                    // 长按口径不动：让 0.55s 慢速高亮走完，停 0.10s 再用 0.40s 退。
+                    // 第五十一轮：**所有行都恢复**（老板对照 Light Player："点击后高亮后恢复"）。
+                    // 对会弹播放页的行，恢复在 0.19s 走完，播放页 0.22s 才弹——中间留一帧空档。
                     let plan = PressTiming.ripplePlan(
                         elapsed: Date().timeIntervalSince(pressedAt),
                         handsOffToPage: handsOffToPage)
