@@ -187,7 +187,7 @@ struct PlaylistDetailView: View {
                     })
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPress)
+        .buttonStyle(.rowPressToPage)
         .id(release.song.id)
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以整张歌单为队列播放")

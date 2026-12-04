@@ -627,18 +627,25 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
 struct RowPressButtonStyle: ButtonStyle {
     var highlight: Double = 0.30
     var cornerRadius: CGFloat = 16
+    /// 第四十六轮：这一行点下去会不会弹播放页。
+    /// true = 高亮铺满后**不做恢复**，一直亮到被播放页盖住再无声清掉（点歌条用）；
+    /// false = 照旧铺满后 0.11s 淡回（歌词行、联想行、歌单行这些没有页面接管的）。
+    var handsOffToPage: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .modifier(RipplePressModifier(isPressed: configuration.isPressed,
                                           highlight: highlight,
-                                          cornerRadius: cornerRadius))
+                                          cornerRadius: cornerRadius,
+                                          handsOffToPage: handsOffToPage))
     }
 }
 
 extension ButtonStyle where Self == RowPressButtonStyle {
     /// 用法（列表行）：`Button { … } label: { SongRow(song: song) }.buttonStyle(.rowPress)`
     static var rowPress: RowPressButtonStyle { RowPressButtonStyle() }
+    /// 用法（点歌条）：高亮不做恢复，交给它弹出的播放页来盖
+    static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle(handsOffToPage: true) }
 }
 
 // MARK: - 从落点扩散的高亮
@@ -648,6 +655,8 @@ struct RipplePressModifier: ViewModifier {
     let isPressed: Bool
     var highlight: Double = 0.30
     var cornerRadius: CGFloat = 16
+    /// 第四十六轮：会弹播放页的行不做恢复，高亮交给播放页盖住后再清
+    var handsOffToPage: Bool = false
 
     /// 手势记下的落点；手势没来时 `activeOrigin` 为 nil，用条目中心兜底
     @State private var origin: CGPoint = .zero
@@ -738,13 +747,13 @@ struct RipplePressModifier: ViewModifier {
                     // 滑动收掉的高亮不再走收尾动画——否则松手又闪一下
                     if scrollCancelled { return }
                     // 关键：短按也要**铺满整条**，只是比长按快——不是停在半截再淡出。
-                    // 第四十五轮：短按改成"铺满就退"——
-                    //   0.08s 铺满 → 立刻 0.11s 淡回点击前的样子 → 0.22s 播放页才弹。
-                    // 原来那段"铺满后静止 0.10s"是纯浪费（录屏里量到 6~7 帧零变化），
-                    // 现在把这段时间还给恢复动画，总时长一分不增。
+                    // 第四十五轮：短按 0.08s 铺满。
+                    // 第四十六轮：**会弹播放页的行不再做恢复**——铺满后一直亮着，等播放页盖住它，
+                    // 再在看不见的时候无动画清掉（fade == 0）。点了不弹页的行仍走 0.11s 淡回。
                     // 长按口径不动：让 0.55s 慢速高亮走完，停 0.10s 再用 0.40s 退。
                     let plan = PressTiming.ripplePlan(
-                        elapsed: Date().timeIntervalSince(pressedAt))
+                        elapsed: Date().timeIntervalSince(pressedAt),
+                        handsOffToPage: handsOffToPage)
                     if plan.restart {
                         fastRestart = true
                         restartProgress = plan.startProgress
@@ -754,7 +763,12 @@ struct RipplePressModifier: ViewModifier {
                     releaseTask = Task { @MainActor in
                         try? await Task.sleep(nanoseconds: UInt64(plan.waitBeforeFade * 1_000_000_000))
                         guard !Task.isCancelled else { return }
-                        withAnimation(.easeOut(duration: plan.fade)) { glow = 0 }
+                        if plan.fade > 0 {
+                            withAnimation(.easeOut(duration: plan.fade)) { glow = 0 }
+                        } else {
+                            // 交给播放页：此刻这一行已经被盖住，硬清不会被人看到
+                            glow = 0
+                        }
                     }
                 }
             }

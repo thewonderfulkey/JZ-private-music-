@@ -400,6 +400,13 @@ enum DownloadPathRules {
 //   ③ 铺满后**不再停** `holdBeforeFade`，立刻 110ms 淡回点击前的样子；
 //   ④ 恢复在 80+110=190ms 结束，播放页仍 220ms 弹——中间留 30ms 让眼睛"落地"。
 // 长按整段保持第三十九轮口径不动（老板说"长按没有问题"）。
+//
+// 第四十六轮（2026-12-04，老板看完这版）：**高亮之后的恢复不好看，先去掉看看效果**。
+// 做法不是把恢复删掉，而是分两条路：
+//   · 点歌 → 会弹播放页的行：**不做恢复**。高亮铺满后一直亮着，等播放页盖住它，
+//     再在看不见的时候无动画清掉（`fade == 0`）。清的时刻 = 220ms 弹页 + 120ms 盖住。
+//   · 点了不弹播放页的行（歌词行、联想行、歌单行、播放列表行）：**保留恢复**。
+//     它们没有别的东西接管，去掉恢复就变成"亮着突然消失"的硬切，那是退步。
 enum PressTiming {
 
     /// 普通按钮（播放/暂停、工具按钮）：最短可见 160ms
@@ -414,11 +421,22 @@ enum PressTiming {
     /// 长按：按住时 0.55s 慢慢铺满
     static let slowRipple: Double = 0.55
 
-    /// 短按铺满后**立刻**开始的恢复：淡回点击前的样子
+    /// 短按铺满后**立刻**开始的恢复：淡回点击前的样子。
+    /// 只有"点了**不**弹播放页"的行还用它（歌词行、联想行、歌单行……），
+    /// 因为它们没有别的东西来接管，去掉恢复就成硬切了。
     static let shortFade: Double = 0.11
 
     /// 长按的恢复（保持第三十九轮口径，不动）
     static let longFade: Double = 0.40
+
+    /// 播放页从弹出到把这一行盖住：录屏实测 3~4 帧（约 0.10~0.12s）
+    static let pageCoversRow: Double = 0.12
+
+    /// 第四十六轮（老板：高亮之后的恢复不好看，先去掉看看）：
+    /// "点歌 → 弹播放页"这条路**不做恢复**——高亮铺满后一直亮着，
+    /// 等播放页把它盖住，再在肉眼看不见的时候无动画清掉（`fade == 0`）。
+    /// 所以清理时刻必须晚于"播放页弹出 + 盖住这一行"，否则会看到它突然暗一下。
+    static var handoffToPage: Double { rowActionDelay + pageCoversRow }
 
     /// 长按：高亮铺满后再停 0.10s 才开始退（短按不再停，见 `ripplePlan`）
     static let holdBeforeFade: Double = 0.10
@@ -470,10 +488,18 @@ enum PressTiming {
         return v * v * (3 - 2 * v)
     }
 
-    static func ripplePlan(elapsed: Double) -> RipplePlan {
+    static func ripplePlan(elapsed: Double, handsOffToPage: Bool = false) -> RipplePlan {
         let e = elapsed.isFinite ? max(0, elapsed) : 0
         if e < quickTapThreshold {
             let progress = smoothstep(e / slowRipple)
+            // 第四十六轮：点歌 → 弹播放页 这条路不做恢复，交给播放页盖住后再清。
+            if handsOffToPage {
+                return RipplePlan(restart: true,
+                                  duration: fastRipple,
+                                  startProgress: progress,
+                                  waitBeforeFade: handoffToPage,
+                                  fade: 0)
+            }
             return RipplePlan(restart: true,
                               duration: fastRipple,
                               startProgress: progress,

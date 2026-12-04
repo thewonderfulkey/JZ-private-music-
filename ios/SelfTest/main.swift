@@ -3761,7 +3761,10 @@ do {
 //   ① 起手是一颗 15px / 12% 白的小圆，深色列表上等于没变化 —— "延迟感"的真凶；
 //   ② 铺满后有 6~7 帧满亮静止（约 200ms）—— 纯浪费；
 //   ③ 恢复动画一直在，但和播放页上滑同帧开始，被整个盖住 —— 老板永远看不到。
-// 这一组断言钉住新预算：起手要肉眼可见、铺满立刻恢复、恢复完才弹播放页、总时长不变。
+// 第四十六轮（老板：高亮之后的恢复不好看，先去掉看看）：
+// 会弹播放页的行**不做恢复**，高亮一直亮到被播放页盖住再无动画清掉；
+// 不弹页的行（歌词/联想/歌单/播放列表）仍保留 0.11s 淡回。
+// 这一组断言钉住两件事：起手要肉眼可见（第四十五轮），两条路各按各的时间轴走（第四十六轮）。
 
 section("按压反馈的时间轴（PressTiming）")
 
@@ -3818,7 +3821,29 @@ do {
           PressTiming.rowActionDelay - PressTiming.shortTapTotal >= 1.0 / 60.0,
           "gap=\(PressTiming.rowActionDelay - PressTiming.shortTapTotal)")
 
-    // ④ 长按整段沿用第三十九轮口径——老板说"长按没有问题"，不许被这轮改坏。
+    // ④ 第四十六轮：会弹播放页的行**不做恢复**，高亮交给播放页盖住后再无声清掉。
+    let handoff = PressTiming.ripplePlan(elapsed: 0.06, handsOffToPage: true)
+    check("点歌条：铺满后不做恢复（fade == 0，硬清留给被盖住之后）",
+          handoff.fade == 0,
+          "fade=\(handoff.fade)")
+    check("点歌条：高亮一直亮到「播放页已盖住这一行」才清",
+          handoff.waitBeforeFade >= PressTiming.handoffToPage - 1e-9,
+          "wait=\(handoff.waitBeforeFade) handoff=\(PressTiming.handoffToPage)")
+    check("清的时机晚于弹页 + 盖住的耗时（差值与盖住时长同量级）",
+          PressTiming.handoffToPage > PressTiming.rowActionDelay
+            && PressTiming.handoffToPage - PressTiming.rowActionDelay
+                 >= PressTiming.pageCoversRow - 1e-9,
+          "handoff=\(PressTiming.handoffToPage) delay=\(PressTiming.rowActionDelay)")
+    check("点歌条依然从当前进度 0.08s 铺满（填充没被这轮改坏）",
+          handoff.restart
+            && abs(handoff.duration - PressTiming.fastRipple) < 1e-9
+            && abs(handoff.startProgress - quick.startProgress) < 1e-9,
+          "\(handoff)")
+    check("不弹页的行（歌词/联想/歌单/播放列表）仍保留 0.11s 恢复",
+          quick.fade > 0 && abs(quick.fade - PressTiming.shortFade) < 1e-9,
+          "fade=\(quick.fade)")
+
+    // ⑤ 长按整段沿用第三十九轮口径——老板说"长按没有问题"，不许被这轮改坏。
     let medium = PressTiming.ripplePlan(elapsed: 0.30)
     check("300ms 按：不重启，让慢速高亮自己走完（长按口径不动）",
           !medium.restart

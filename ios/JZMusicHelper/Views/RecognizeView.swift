@@ -317,7 +317,7 @@ struct RecognizeView: View {
                                 versionRow(song)
                             }
                             .padding(.horizontal, Tokens.Spacing.pageMargin)
-                            .buttonStyle(.rowPress)
+                            .buttonStyle(.rowPressToPage)
                         }
                     }
                 }
@@ -467,7 +467,7 @@ struct RecognizeView: View {
                             SongRow(song: song)
                         }
                         .padding(.horizontal, Tokens.Spacing.pageMargin)
-                        .buttonStyle(.rowPress)
+                        .buttonStyle(.rowPressToPage)
                         .accessibilityHint("轻点播放这首歌")
                     }
                 }

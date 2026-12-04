@@ -121,7 +121,7 @@ struct ChartSongsView: View {
                     leadingRank: index + 1)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPress)
+        .buttonStyle(.rowPressToPage)
         .id(song.id)
         .locatedFlash(active: locator.isHighlighted(song))
         .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")

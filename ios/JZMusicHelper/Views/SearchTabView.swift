@@ -332,7 +332,7 @@ struct SearchView: View {
                                         badge: OriginalRules.searchBadge(song))
                                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                             }
-                            .buttonStyle(.rowPress)
+                            .buttonStyle(.rowPressToPage)
                             // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                             .id(song.id)
                             .locatedFlash(active: locator.isHighlighted(song))

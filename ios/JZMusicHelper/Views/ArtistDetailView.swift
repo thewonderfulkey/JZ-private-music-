@@ -90,7 +90,7 @@ struct ArtistDetailView: View {
                                         })
                                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                             }
-                            .buttonStyle(.rowPress)
+                            .buttonStyle(.rowPressToPage)
                             // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                             .id(release.song.id)
                             .locatedFlash(active: locator.isHighlighted(release.song))

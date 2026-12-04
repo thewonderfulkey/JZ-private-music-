@@ -87,7 +87,7 @@ struct FavoritesView: View {
                                             })
                                         .padding(.horizontal, Tokens.Spacing.pageMargin)
                                 }
-                                .buttonStyle(.rowPress)
+                                .buttonStyle(.rowPressToPage)
                                 // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                                 .id(song.id)
                                 .locatedFlash(active: locator.isHighlighted(song))

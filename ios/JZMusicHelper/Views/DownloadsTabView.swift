@@ -1207,7 +1207,7 @@ struct DownloadsTabView: View {
                         isSelected: selectMode ? picked.contains(item.id) : nil)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPress)
+        .buttonStyle(.rowPressToPage)
         // 2026-11-22：行一露脸就排队挂左滑（不等列表级 arm 的下一次触发）。
         .onAppear { armOnAppear(item.id) }
         // 第 42 轮：左滑按钮只在"露过脸的行"（`armed`）上挂 —— 80 行就是 80 份交互修饰符，

@@ -63,7 +63,7 @@ struct NeteaseChartSongsView: View {
                                     leadingRank: index + 1)
                                 .padding(.horizontal, Tokens.Spacing.pageMargin)
                         }
-                        .buttonStyle(.rowPress)
+                        .buttonStyle(.rowPressToPage)
                         .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")
                     }
                     MiniPlayerSpacer()

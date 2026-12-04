@@ -140,7 +140,7 @@ struct NewSongsView: View {
                     })
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPress)
+        .buttonStyle(.rowPressToPage)
         .id(release.song.id)
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以这页新歌为队列播放")

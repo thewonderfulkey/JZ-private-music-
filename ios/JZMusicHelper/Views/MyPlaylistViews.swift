@@ -357,7 +357,7 @@ struct MyPlaylistDetailView: View {
                     leadingRank: index + 1)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPress)
+        .buttonStyle(.rowPressToPage)
         .id(song.id)
         .locatedFlash(active: locator.isHighlighted(song))
         .accessibilityHint("点一下以整张歌单为队列播放")
