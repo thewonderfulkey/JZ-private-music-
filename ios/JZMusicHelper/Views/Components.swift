@@ -678,19 +678,28 @@ struct RipplePressModifier: ViewModifier {
     @State private var scrollCancelled = false
     /// 第五十一轮：按下已到、但落点还没到——先挂起，等手势给落点再起步（杜绝"先中心、再重启"的双闪）
     @State private var pendingStart = false
+    /// 第五十二轮：整行底层 wash 的淡入进度（Light Player 是"底 + 核心"两层）
+    @State private var baseGlow: Double = 0
 
     func body(content: Content) -> some View {
         content
             .background {
-                GeometryReader { geo in
-                    if pressID > 0 {
-                        RippleFill(origin: activeOrigin,
-                                   size: geo.size,
-                                   color: Color.primary.opacity(highlight),
-                                   startProgress: fastRestart ? restartProgress : 0,
-                                   duration: fastRestart ? restartDuration : PressTiming.slowRipple)
-                            .id(pressID)
-                            .opacity(glow)
+                ZStack {
+                    // 第五十二轮：整行底层 wash。它不依赖落点，按下就能开始淡入；
+                    // 核心圆等落点到了再起步。LP 实测：底 ≈ 18%，核心 ≈ 31%。
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(Color.primary.opacity(highlight * PressTiming.baseWash))
+                        .opacity(baseGlow)
+                    GeometryReader { geo in
+                        if pressID > 0 {
+                            RippleFill(origin: activeOrigin,
+                                       size: geo.size,
+                                       color: Color.primary.opacity(highlight * PressTiming.coreWash),
+                                       startProgress: fastRestart ? restartProgress : 0,
+                                       duration: fastRestart ? restartDuration : PressTiming.slowRipple)
+                                .id(pressID)
+                                .opacity(glow)
+                        }
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -723,7 +732,7 @@ struct RipplePressModifier: ViewModifier {
                         if !scrollCancelled, glow > 0, dx * dx + dy * dy > 64 {
                             scrollCancelled = true
                             releaseTask?.cancel()
-                            withAnimation(.easeOut(duration: 0.10)) { glow = 0 }
+                            withAnimation(.easeOut(duration: 0.10)) { glow = 0; baseGlow = 0 }
                         }
                     }
                     .onEnded { _ in
@@ -738,6 +747,8 @@ struct RipplePressModifier: ViewModifier {
                     fastRestart = false
                     restartProgress = 0
                     scrollCancelled = false   // 每次按下都复位：否则滑动收掉一次后会一直卡满亮
+                    // 底层先淡入（不需要落点）；核心等落点到了再起步
+                    withAnimation(.easeOut(duration: PressTiming.baseFadeIn)) { baseGlow = 1 }
                     if hasOrigin {
                         // 手势先到：落点已经有了，直接就位起步
                         activeOrigin = origin
@@ -758,8 +769,12 @@ struct RipplePressModifier: ViewModifier {
                 } else {
                     // 滑动收掉的高亮不再走收尾动画——否则松手又闪一下
                     if scrollCancelled { return }
-                    // 第五十一轮：还没起步就松手（极快点按）——直接放弃，不补闪
-                    if pendingStart { pendingStart = false; return }
+                    // 第五十一轮：还没起步就松手（极快点按）——底层也一起收掉，不补闪
+                    if pendingStart {
+                        pendingStart = false
+                        withAnimation(.easeOut(duration: 0.10)) { baseGlow = 0 }
+                        return
+                    }
                     // 关键：短按也要**铺满整条**，只是比长按快——不是停在半截再淡出。
                     // 第四十五轮：短按 0.08s 铺满。
                     // 第五十一轮：**所有行都恢复**（老板对照 Light Player："点击后高亮后恢复"）。
@@ -777,10 +792,11 @@ struct RipplePressModifier: ViewModifier {
                         try? await Task.sleep(nanoseconds: UInt64(plan.waitBeforeFade * 1_000_000_000))
                         guard !Task.isCancelled else { return }
                         if plan.fade > 0 {
-                            withAnimation(.easeOut(duration: plan.fade)) { glow = 0 }
+                            withAnimation(.easeOut(duration: plan.fade)) { glow = 0; baseGlow = 0 }
                         } else {
                             // 交给播放页：此刻这一行已经被盖住，硬清不会被人看到
                             glow = 0
+                            baseGlow = 0
                         }
                     }
                 }

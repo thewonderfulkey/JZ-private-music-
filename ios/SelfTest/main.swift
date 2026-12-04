@@ -3792,19 +3792,27 @@ do {
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
-    // ① 第四十九轮：对齐 Light Player——宽羽化 + 首帧 0.35 淡入 + 前快后慢。
-    check("扩散圆起手半径 0.30",
-          abs(PressTiming.rippleStartScale - 0.30) < 1e-9,
-          "scale=\(PressTiming.rippleStartScale)")
-    check("起手画布缩放 0.114（0.30×0.38；漏乘就会一按糊满——第五十轮 bug）",
-          abs(PressTiming.rippleStartUnitScale - 0.114) < 1e-9,
+    // ① 第五十二轮：复刻 Light Player 的"两层"——整行底 ≈18% + 核心 ≈31%，
+    // 核心边缘只羽化约 20%（之前把"底层 wash"误读成"宽羽化"了）。
+    check("核心起手 = 0.29 倍盖满半径（画布缩放 0.3625）",
+          abs(PressTiming.rippleStartUnitScale - 0.29) < 1e-9,
           "unit=\(PressTiming.rippleStartUnitScale)")
-    check("起手不透明度 0.35（首帧只到最终亮度约三分之一，靠淡入）",
-          abs(PressTiming.rippleStartOpacity - 0.35) < 1e-9,
+    check("核心起手亮度 0.90（LP 首帧就到最终值的 ~88%）",
+          abs(PressTiming.rippleStartOpacity - 0.90) < 1e-9,
           "op=\(PressTiming.rippleStartOpacity)")
-    check("羽化很宽：实心只到 0.38（v2.4.150 是 0.68，太窄）",
-          abs(PressTiming.rippleSolidStop - 0.38) < 1e-9,
+    check("核心边缘只羽化 20%（实心到 0.80）",
+          abs(PressTiming.rippleSolidStop - 0.80) < 1e-9,
           "stop=\(PressTiming.rippleSolidStop)")
+    do {
+        let base = PressTiming.baseWash * 0.30
+        let core = PressTiming.coreWash * 0.30
+        let total = base + core * (1 - base)
+        check("两层叠起来 ≈ 30%（底 + 核心不叠爆）",
+              abs(total - 0.30) < 0.02, "total=\(total)")
+    }
+    check("底层 0.2s 淡入",
+          abs(PressTiming.baseFadeIn - 0.20) < 1e-9,
+          "fadeIn=\(PressTiming.baseFadeIn)")
     check("长按铺满 0.45s、松手 0.33s（对齐参考）",
           abs(PressTiming.slowRipple - 0.45) < 1e-9
             && abs(PressTiming.longFade - 0.33) < 1e-9,

@@ -466,18 +466,29 @@ enum PressTiming {
     static let holdBeforeFade: Double = 0.10
 
     /// 起手半径占"盖满半径"的比例。
-    /// 第四十九轮：0.24 → **0.30**。参考 Light Player：第一帧就已经是一小片，不是一颗点。
-    static let rippleStartScale: Double = 0.30
+    /// 第五十二轮：0.30 → **0.3625**。Light Player 实测：第一帧核心半径 ≈ 0.29 倍盖满半径，
+    /// 换算成画布缩放 = 0.29 / 0.80。
+    static let rippleStartScale: Double = 0.3625
 
     /// 扩散圆的起手不透明度。
-    /// 第四十九轮：0.78 → **0.35**。参考的首帧只到最终亮度的 ~28%，用 0.2s 淡入；
-    /// 一按就 78% 会"啪"地亮起来——这是"生硬"的另一半来源。
-    static let rippleStartOpacity: Double = 0.35
+    /// 第五十二轮：0.35 → **0.90**。LP 的核心亮度从第一帧起就接近最终值（约 88%），
+    /// 变的是**面积**，不是亮度。
+    static let rippleStartOpacity: Double = 0.90
 
     /// 羽化位置：径向渐变在半径的这个比例处开始变淡。
-    /// 第四十九轮：**0.38**（v2.4.150 是 0.68，羽化太窄，看着像"糊了一片"而不是"光在铺开"）。
-    /// 参考 Light Player 的边缘从核心到背景跨约半屏，是非常宽的羽化。
-    static let rippleSolidStop: Double = 0.38
+    /// 第五十二轮：0.38 → **0.80**。逐帧量出来的核心边缘只跨 ~15~20% 半径，不是半屏——
+    /// 之前把"整行底层 wash"误当成"宽羽化"了：LP 其实是**两层**。
+    static let rippleSolidStop: Double = 0.80
+
+    /// 整行底层 wash 的强度（相对 highlight）。LP 实测：底 ≈ 18%，核心 ≈ 31%，两层分开。
+    static let baseWash: Double = 0.59
+
+    /// 核心圆的强度（相对 highlight）。加了底层以后核心必须减半：
+    /// 0.177 + 0.15 × (1 - 0.177) ≈ 0.30，两层叠起来才是最终亮度。
+    static let coreWash: Double = 0.50
+
+    /// 底层淡入时长。LP 实测整行底从 0 到 18% 约 0.2s。
+    static let baseFadeIn: Double = 0.20
 
     /// 起手时"画布"要缩到多少（相对**绘制半径**，不是盖满半径）。
     ///
