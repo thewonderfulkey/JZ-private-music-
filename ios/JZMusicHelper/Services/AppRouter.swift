@@ -78,17 +78,24 @@ final class AppRouter {
     var sleepPageVisible = false
 }
 
-// MARK: - 点歌条的延迟执行（第三十九轮）
+// MARK: - 点歌条的延迟执行（第三十九轮 / 第四十五轮改口径）
 //
-// 老板真机录屏：点歌条后高亮还没铺满，悬浮栏/全屏播放页就盖上来，看起来"一松手高亮就停了"。
-// 把"播放 + 记最近 + 开播放页"整体延后 `PressTiming.rowActionDelay`，
-// 让短按 0.12s 的高亮先铺满（外加 0.10s 停留）再弹。
-// 连点会取消上一条待执行，避免排队连播；播放页/迷你条仍由调用方在闭包里打开。
+// 第三十九轮：老板真机录屏"点歌条后高亮还没铺满，悬浮栏/全屏播放页就盖上来"，
+// 于是把"播放 + 记最近 + 开播放页"整体延后 `PressTiming.rowActionDelay`。
+//
+// 第四十五轮（2026-12-04，老板对着录屏拆解）：延后整包带来一个副作用——
+// **点下去到出声音也晚了 220ms**，而真正会盖住行高亮的只有「开播放页」。
+// 起播与记最近（只动 `recentSongs`，不改当前列表顺序）都可以立刻做。
+// 所以现在这里只负责延后**开播放页**：
+//   按下 → 起手底色 + 扩满（0.08s）→ 恢复（0.11s）→ 0.22s 播放页才弹。
+// 连点会取消上一条待执行，避免排队连开；播放页仍由调用方在闭包里打开。
 @MainActor
 enum RowTap {
 
     private static var pending: Task<Void, Never>?
 
+    /// 只给「会盖住行高亮」的那一步用（开播放页）。
+    /// 起播 / 记最近请直接调用，别再塞进来——那会让声音也晚 0.22s。
     static func afterHighlight(_ work: @escaping @MainActor () -> Void) {
         pending?.cancel()
         pending = Task { @MainActor in

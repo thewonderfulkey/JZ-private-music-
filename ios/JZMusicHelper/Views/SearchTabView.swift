@@ -317,10 +317,10 @@ struct SearchView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                             Button {
-                                // 第三十九轮：让行高亮先铺满，再起播/弹悬浮栏/开播放页
+                                // 第四十五轮：起播/记最近**立刻**做（耳朵比眼睛快），只把「开播放页」延后 0.22s
+                                player.play(queue: visibleSongs, startAt: index)
+                                library.recordPlayed(song)
                                 RowTap.afterHighlight {
-                                    player.play(queue: visibleSongs, startAt: index)
-                                    library.recordPlayed(song)
                                     router.showPlayer = true
                                 }
                             } label: {

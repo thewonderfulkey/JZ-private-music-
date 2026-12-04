@@ -666,15 +666,25 @@ struct RipplePressModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background {
-                GeometryReader { geo in
-                    if pressID > 0 {
-                        RippleFill(origin: activeOrigin,
-                                   size: geo.size,
-                                   color: Color.primary.opacity(highlight),
-                                   startProgress: fastRestart ? restartProgress : 0,
-                                   duration: fastRestart ? restartDuration : PressTiming.slowRipple)
-                            .id(pressID)
-                            .opacity(glow)
+                ZStack {
+                    // 第四十五轮：**起手底色**。按下当帧整行先亮到最终亮度的
+                    // `PressTiming.baseWash`（45%），不做动画——扩散圆再慢慢补剩下的。
+                    // 这是"延迟感"的根治：原来起手只有一颗 15px / 12% 白的小圆，
+                    // 深色列表上等于没变化，人眼要等它长到半行宽才"看见"。
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(Color.primary.opacity(highlight * PressTiming.baseWash))
+                        .opacity(glow)
+                    GeometryReader { geo in
+                        if pressID > 0 {
+                            RippleFill(origin: activeOrigin,
+                                       size: geo.size,
+                                       color: Color.primary.opacity(highlight),
+                                       startProgress: fastRestart ? restartProgress : 0,
+                                       duration: fastRestart ? restartDuration : PressTiming.slowRipple,
+                                       frontLoaded: fastRestart)
+                                .id(pressID)
+                                .opacity(glow)
+                        }
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -709,8 +719,11 @@ struct RipplePressModifier: ViewModifier {
                     glow = 1
                 } else {
                     // 关键：短按也要**铺满整条**，只是比长按快——不是停在半截再淡出。
-                    // 短按：从当前进度换一块 0.16s 的快速高亮接着长满；
-                    // 长按：让 0.55s 的慢速高亮自己走完。
+                    // 第四十五轮：短按改成"铺满就退"——
+                    //   0.08s 铺满 → 立刻 0.11s 淡回点击前的样子 → 0.22s 播放页才弹。
+                    // 原来那段"铺满后静止 0.10s"是纯浪费（录屏里量到 6~7 帧零变化），
+                    // 现在把这段时间还给恢复动画，总时长一分不增。
+                    // 长按口径不动：让 0.55s 慢速高亮走完，停 0.10s 再用 0.40s 退。
                     let plan = PressTiming.ripplePlan(
                         elapsed: Date().timeIntervalSince(pressedAt))
                     if plan.restart {
@@ -722,7 +735,7 @@ struct RipplePressModifier: ViewModifier {
                     releaseTask = Task { @MainActor in
                         try? await Task.sleep(nanoseconds: UInt64(plan.waitBeforeFade * 1_000_000_000))
                         guard !Task.isCancelled else { return }
-                        withAnimation(.easeOut(duration: 0.40)) { glow = 0 }
+                        withAnimation(.easeOut(duration: plan.fade)) { glow = 0 }
                     }
                 }
             }
@@ -738,6 +751,9 @@ private struct RippleFill: View {
     /// 从当前进度接着长（短按松手后快速铺满用）
     let startProgress: Double
     let duration: Double
+    /// true = 短按的快速铺满：曲线用 easeOut（前段发力，头一帧就走掉大半）；
+    /// false = 长按的 0.55s 慢速扩散，用 easeInOut 慢慢铺。
+    let frontLoaded: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
@@ -748,19 +764,27 @@ private struct RippleFill: View {
         let dy = max(point.y, size.height - point.y)
         let radius = max(24, (dx * dx + dy * dy).squareRoot() * 1.02)
         let p0 = min(max(startProgress, 0), 1)
-        let scale0 = 0.06 + 0.94 * p0
-        let opacity0 = 0.40 + 0.60 * p0
+        // 第四十五轮：起手不再是一颗看不见的暗点——半径从 24% 起、不透明度从 78% 起。
+        // 配合 `.rowPress` 的起手底色，按下当帧就是"整行+一颗亮斑"，不是"零"。
+        let scale0 = PressTiming.rippleStartScale
+            + (1 - PressTiming.rippleStartScale) * p0
+        let opacity0 = PressTiming.rippleStartOpacity
+            + (1 - PressTiming.rippleStartOpacity) * p0
         return Circle()
             .fill(color)
             .frame(width: radius * 2, height: radius * 2)
             .position(point)
-            // 起点不是"全亮突然出现"：先是一颗小亮斑，慢慢长大变亮。
-            // 短按松手时 startProgress 接上当前进度，用 0.16s 快速铺满；
-            // 长按用 0.55s 慢慢铺满。减弱动效：不缩放/扩散，整块 0.20s 淡入。
+            // 起点不是"全亮突然出现"：先是一颗亮斑，再长大变亮。
+            // 短按松手时 startProgress 接上当前进度，用 0.08s easeOut 快速铺满；
+            // 长按用 0.55s easeInOut 慢慢铺满。减弱动效：不缩放/扩散，整块 0.20s 淡入。
             .scaleEffect(reduceMotion ? 1 : (expanded ? 1 : scale0))
             .opacity(reduceMotion ? (expanded ? 1 : 0) : (expanded ? 1 : opacity0))
             .onAppear {
-                withAnimation(.easeInOut(duration: reduceMotion ? 0.20 : duration)) {
+                let curve: Animation = reduceMotion
+                    ? .easeOut(duration: 0.20)
+                    : (frontLoaded ? .easeOut(duration: duration)
+                                   : .easeInOut(duration: duration))
+                withAnimation(curve) {
                     expanded = true
                 }
             }

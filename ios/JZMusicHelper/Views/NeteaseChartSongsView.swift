@@ -130,9 +130,9 @@ struct NeteaseChartSongsView: View {
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
+        player.play(queue: songs, startAt: index)
+        library.recordPlayed(songs[index])
         RowTap.afterHighlight {
-            player.play(queue: songs, startAt: index)
-            library.recordPlayed(songs[index])
             router.showPlayer = true
         }
     }

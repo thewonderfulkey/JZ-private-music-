@@ -3751,14 +3751,19 @@ do {
           RecognizeMotion.reduceFade > 0 && RecognizeMotion.reduceFade <= 0.2)
 }
 
-// MARK: - 按压反馈最短可见时长（PressTiming）
+// MARK: - 按压反馈的时间轴（PressTiming）
 //
 // 第三十七轮：短按的 isPressed 可能同一帧 true→false，0.14s 下压动画来不及起帧；
 // 这里把"补齐到最短可见时长"的算法钉死。
 // 第三十八轮（老板：短按也要**完整铺满整条**高亮，只是比长按快）：
-// 补上 ripplePlan 的口径——短按松手后换 0.16s 快速高亮接着铺满，长按走 0.55s 慢速。
+// 补上 ripplePlan 的口径——短按松手后换快速高亮接着铺满，长按走 0.55s 慢速。
+// 第四十五轮（老板对着 12-04 录屏逐帧拆解）：
+//   ① 起手是一颗 15px / 12% 白的小圆，深色列表上等于没变化 —— "延迟感"的真凶；
+//   ② 铺满后有 6~7 帧满亮静止（约 200ms）—— 纯浪费；
+//   ③ 恢复动画一直在，但和播放页上滑同帧开始，被整个盖住 —— 老板永远看不到。
+// 这一组断言钉住新预算：起手要肉眼可见、铺满立刻恢复、恢复完才弹播放页、总时长不变。
 
-section("按压反馈最短可见时长（PressTiming）")
+section("按压反馈的时间轴（PressTiming）")
 
 do {
     check("短按 50ms：还要补 110ms（总可见 160ms）",
@@ -3779,26 +3784,47 @@ do {
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
+    // ① 起手必须肉眼能看见——这是第四十五轮的核心。
+    check("起手底色要肉眼可见（0.2 < baseWash < 1）",
+          PressTiming.baseWash > 0.2 && PressTiming.baseWash < 1.0,
+          "base=\(PressTiming.baseWash)")
+    check("扩散圆起手半径比第三十七轮那颗暗点（0.06）明显大",
+          PressTiming.rippleStartScale > 0.06 && PressTiming.rippleStartScale < 0.5,
+          "scale=\(PressTiming.rippleStartScale)")
+    check("扩散圆起手不透明度不再是最暗的 0.40",
+          PressTiming.rippleStartOpacity > 0.4 && PressTiming.rippleStartOpacity <= 1.0,
+          "op=\(PressTiming.rippleStartOpacity)")
+
+    // ② 短按：铺满 → 立刻恢复，中间不再停。
     let quick = PressTiming.ripplePlan(elapsed: 0.06)
-    check("短按 60ms：松手后换 0.12s 快速高亮铺满",
+    check("短按 60ms：松手后 0.08s 快速铺满",
           quick.restart && abs(quick.duration - PressTiming.fastRipple) < 1e-9,
           "\(quick)")
     check("短按从当前进度接着长，不回到 0",
           quick.startProgress > 0 && quick.startProgress < 0.1,
           "start=\(quick.startProgress)")
-    check("短按也要等铺满 + 0.10s 再淡出",
-          abs(quick.waitBeforeFade
-              - (PressTiming.fastRipple + PressTiming.holdBeforeFade)) < 1e-9,
+    check("短按铺满就退，中间不再停 0.10s",
+          abs(quick.waitBeforeFade - PressTiming.fastRipple) < 1e-9,
           "wait=\(quick.waitBeforeFade)")
-    check("点歌条动作延迟覆盖铺满 + 停留（悬浮栏/播放页不会打断高亮）",
-          PressTiming.rowActionDelay >= PressTiming.fastRipple + PressTiming.holdBeforeFade,
-          "delay=\(PressTiming.rowActionDelay)")
+    check("短按的恢复是 0.11s，不是长按的 0.40s",
+          abs(quick.fade - PressTiming.shortFade) < 1e-9,
+          "fade=\(quick.fade)")
 
+    // ③ 恢复必须在播放页弹出前走完，且留至少一帧空档。
+    check("短按「铺满+恢复」在播放页弹出前走完（总时长一分不增）",
+          PressTiming.shortTapTotal <= PressTiming.rowActionDelay,
+          "total=\(PressTiming.shortTapTotal) delay=\(PressTiming.rowActionDelay)")
+    check("恢复完到播放页弹出之间留至少一帧空档（眼睛能看到「已恢复」）",
+          PressTiming.rowActionDelay - PressTiming.shortTapTotal >= 1.0 / 60.0,
+          "gap=\(PressTiming.rowActionDelay - PressTiming.shortTapTotal)")
+
+    // ④ 长按整段沿用第三十九轮口径——老板说"长按没有问题"，不许被这轮改坏。
     let medium = PressTiming.ripplePlan(elapsed: 0.30)
-    check("300ms 按：不重启，让慢速高亮自己走完",
+    check("300ms 按：不重启，让慢速高亮自己走完（长按口径不动）",
           !medium.restart
             && abs(medium.waitBeforeFade
-                   - ((PressTiming.slowRipple - 0.30) + PressTiming.holdBeforeFade)) < 1e-9,
+                   - ((PressTiming.slowRipple - 0.30) + PressTiming.holdBeforeFade)) < 1e-9
+            && abs(medium.fade - PressTiming.longFade) < 1e-9,
           "\(medium)")
 
     let long = PressTiming.ripplePlan(elapsed: 0.60)
@@ -3807,7 +3833,7 @@ do {
           "\(long)")
 
     let late = PressTiming.ripplePlan(elapsed: 0.20)
-    check("200ms 松手：从约 29% 进度快速铺满，不闪回",
+    check("200ms 松手：从约 30% 进度快速铺满，不闪回",
           late.restart && late.startProgress > 0.20 && late.startProgress < 0.40,
           "start=\(late.startProgress)")
 }

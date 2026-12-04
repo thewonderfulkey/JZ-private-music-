@@ -1187,15 +1187,16 @@ struct DownloadsTabView: View {
                 picked = BatchSelection.toggling(picked, item.id)
                 return
             }
+            // 2026-11-23：筛着歌手时，点一首歌之后的下一首也留在这个人身上
+            //（与「播放全部」同一口径——筛了谁就是"只听这位歌手"）
+            // 第四十五轮：起播/记最近立刻做（耳朵比眼睛快），只把"开播放页"延后。
+            let queue = scopeSongs
+            if let index = queue.firstIndex(where: { $0.id == item.song.id }) {
+                player.play(queue: queue, startAt: index)
+            } else {
+                player.playSingle(item.song)
+            }
             RowTap.afterHighlight {
-                // 2026-11-23：筛着歌手时，点一首歌之后的下一首也留在这个人身上
-                //（与「播放全部」同一口径——筛了谁就是"只听这位歌手"）
-                let queue = scopeSongs
-                if let index = queue.firstIndex(where: { $0.id == item.song.id }) {
-                    player.play(queue: queue, startAt: index)
-                } else {
-                    player.playSingle(item.song)
-                }
                 router.showPlayer = true
             }
         } label: {

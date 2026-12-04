@@ -150,9 +150,9 @@ struct NeteasePlaylistView: View {
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
         // 与其它列表同口径：先铺行高亮，再起播 / 开播放页
+        player.play(queue: songs, startAt: index)
+        library.recordPlayed(songs[index])
         RowTap.afterHighlight {
-            player.play(queue: songs, startAt: index)
-            library.recordPlayed(songs[index])
             router.showPlayer = true
         }
     }

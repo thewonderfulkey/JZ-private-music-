@@ -171,10 +171,10 @@ struct ChartSongsView: View {
     /// 取流仍由引擎按平台适配器走（酷我按歌名+歌手取流，失败再跨平台补位）。
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 第三十九轮：让行高亮先铺满，再起播/弹悬浮栏/开播放页
+        // 第四十五轮：起播/记最近**立刻**做（耳朵比眼睛快），只把「开播放页」延后 0.22s
+        player.play(queue: songs, startAt: index)
+        library.recordPlayed(songs[index])
         RowTap.afterHighlight {
-            player.play(queue: songs, startAt: index)
-            library.recordPlayed(songs[index])
             router.showPlayer = true
         }
     }

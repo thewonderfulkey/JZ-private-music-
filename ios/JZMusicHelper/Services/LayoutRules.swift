@@ -381,12 +381,25 @@ enum DownloadPathRules {
     }
 }
 
-// MARK: - 按压反馈的最短可见时长（纯函数）
+// MARK: - 按压反馈的时间轴（纯函数）
 //
 // 第三十七轮：老板真机反馈"长按 OK、短按几乎没反馈"。根因是快速点按时 `isPressed`
 // 可能在**同一帧内** true→false，SwiftUI 没有保证中间态一定渲染；0.14s 的下压动画
 // 还没来得及起帧就被回弹覆盖。修法是本地维护一个 `shown`，按下立刻为 true，
 // 松手时若按下时长不足最小值就补齐再回落——短按也一定亮够几帧。
+//
+// 第四十五轮（老板对着 12-04 的录屏逐帧拆解，30fps 实测）：
+//   · 起手那 2 帧几乎看不见——半径 15px、白色只有 12% 的小圆，深色列表上等于没变化。
+//     **这才是"延迟感"的真凶**，不是填充时长（实测铺满只要 3 帧 / 约 100ms）。
+//   · 铺满后还有 6~7 帧"满亮静止"（约 200ms，像素变化 0.01~0.05 = 等于没动）——纯浪费。
+//   · 恢复动画其实一直在（0.40s 淡出），但它和播放页上滑**同一帧**开始，被页面整个盖住，
+//     老板永远看不到"回到点击前"那一下。
+// 所以这一轮把预算重新分配，总时长一分不增（`rowActionDelay` 仍是 220ms）：
+//   ① 起手当帧整行先到 `baseWash`（45%）的底色，扩散圆从 24% 半径 / 78% 不透明度起步；
+//   ② 短按填充 120ms → 80ms，曲线换 easeOut（前段发力，头一帧就走掉大半）；
+//   ③ 铺满后**不再停** `holdBeforeFade`，立刻 110ms 淡回点击前的样子；
+//   ④ 恢复在 80+110=190ms 结束，播放页仍 220ms 弹——中间留 30ms 让眼睛"落地"。
+// 长按整段保持第三十九轮口径不动（老板说"长按没有问题"）。
 enum PressTiming {
 
     /// 普通按钮（播放/暂停、工具按钮）：最短可见 160ms
@@ -395,19 +408,39 @@ enum PressTiming {
     /// 列表行（高亮扩散）：按多久算"短按"——短于它就在松手时切到快速铺满
     static let quickTapThreshold: Double = 0.22
 
-    /// 短按：松手后 0.12s 把高亮快速铺满整条
-    static let fastRipple: Double = 0.12
+    /// 短按：松手后 0.08s 把高亮铺满整条（原 0.12s，腾出时间给恢复动画）
+    static let fastRipple: Double = 0.08
 
     /// 长按：按住时 0.55s 慢慢铺满
     static let slowRipple: Double = 0.55
 
-    /// 高亮铺满后再停 0.10s 才开始退
+    /// 短按铺满后**立刻**开始的恢复：淡回点击前的样子
+    static let shortFade: Double = 0.11
+
+    /// 长按的恢复（保持第三十九轮口径，不动）
+    static let longFade: Double = 0.40
+
+    /// 长按：高亮铺满后再停 0.10s 才开始退（短按不再停，见 `ripplePlan`）
     static let holdBeforeFade: Double = 0.10
 
-    /// 点歌条后延迟执行整条动作（播放 / 记最近 / 开播放页）：
-    /// 让短按 0.12s 的高亮先铺满、再停 0.10s，然后悬浮栏/播放页才弹出来。
-    /// 0.22 > 0.12 + 0.10，刚好覆盖"铺满 + 停留"。
+    /// 起手底色：按下当帧整行先到"最终亮度"的这个比例。
+    /// 扩散圆只负责补剩下的 (1 - baseWash)。手指一碰就有大面积变化 = 跟手。
+    static let baseWash: Double = 0.45
+
+    /// 扩散圆起手半径占"铺满半径"的比例（原 0.06 = 一颗看不见的暗点）
+    static let rippleStartScale: Double = 0.24
+
+    /// 扩散圆起手不透明度（原 0.40 × 30% 白 = 合计 12% 白，深色列表上等于没变化）
+    static let rippleStartOpacity: Double = 0.78
+
+    /// 点歌条后延迟执行**开播放页**：
+    /// 让短按 0.08s 铺满 + 0.11s 恢复先走完，再让全屏播放页盖上来。
+    /// 注意：起播与「记最近」已经**不再**跟着延后（老板要"耳朵比眼睛快"）。
+    /// 0.22 > 0.08 + 0.11，留 30ms 空档让眼睛看到"已经恢复"。
     static let rowActionDelay: Double = 0.22
+
+    /// 短按从松手到"恢复完"的总时长（断言用：必须 ≤ `rowActionDelay`）
+    static var shortTapTotal: Double { fastRipple + shortFade }
 
     /// 松手后还要补多久（秒），用于普通按钮的延迟回落；已经按够就返回 0
     static func holdAfterRelease(elapsed: Double, minVisible: Double) -> Double {
@@ -418,8 +451,9 @@ enum PressTiming {
     /// 列表行高亮的"收尾计划"。
     ///
     /// 老板 2026-11-18 明确：**短按也要完整铺满整条**，只是比长按快。
-    /// - 短按（elapsed < 0.22）：松手瞬间从当前进度切到 0.16s 快速铺满；
-    /// - 长按：让 0.55s 的慢速扩散自己走完，再停 0.10s 退。
+    /// 第四十五轮（2026-12-04）：短按改成"铺满就退"，恢复动画挤进原来那段满亮静止里。
+    /// - 短按（elapsed < 0.22）：松手瞬间从当前进度切到 0.08s 快速铺满，**铺满立刻** 0.11s 淡回；
+    /// - 长按：让 0.55s 的慢速扩散自己走完，再停 0.10s 退（0.40s，口径不动）。
     struct RipplePlan: Equatable {
         /// 是否要换一块新的 RippleFill（从 startProgress 开始，用 duration 铺满）
         let restart: Bool
@@ -427,6 +461,8 @@ enum PressTiming {
         let startProgress: Double
         /// 从松手到开始淡出要等多久
         let waitBeforeFade: Double
+        /// 淡回点击前状态用多久
+        let fade: Double
     }
 
     static func smoothstep(_ x: Double) -> Double {
@@ -441,12 +477,14 @@ enum PressTiming {
             return RipplePlan(restart: true,
                               duration: fastRipple,
                               startProgress: progress,
-                              waitBeforeFade: fastRipple + holdBeforeFade)
+                              waitBeforeFade: fastRipple,
+                              fade: shortFade)
         }
         let remaining = max(0, slowRipple - e)
         return RipplePlan(restart: false,
                           duration: remaining,
                           startProgress: 0,
-                          waitBeforeFade: remaining + holdBeforeFade)
+                          waitBeforeFade: remaining + holdBeforeFade,
+                          fade: longFade)
     }
 }
