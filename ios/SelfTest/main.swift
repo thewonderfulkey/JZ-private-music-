@@ -3511,13 +3511,13 @@ check("搜索范围：歌手档不会因为歌名对得上就留下",
       !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
           .contains { $0.platformID == "2" })
 check("搜索范围：歌名档只留歌名命中的（歌手叫 waka 不算）",
-      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.platformID) == ["2"],
+      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.platformID) == ["2", "6"],
       "\(SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.name))")
 check("搜索范围：专辑档繁简归一（叶惠美 ↔ 葉惠美）",
       SearchScopeRules.filter(scopeFixture, scope: .album, keyword: "叶惠美").map(\.platformID) == ["3", "5"],
       "\(SearchScopeRules.filter(scopeFixture, scope: .album, keyword: "叶惠美").map(\.album))")
 check("搜索范围：空关键词不收窄",
-      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 4)
+      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 5)
 check("搜索范围：空态文案说清是哪一档",
       SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名")
           && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手叫"))
