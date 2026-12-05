@@ -181,6 +181,67 @@ enum KuwoArtist {
         )
     }
 
+    // MARK: 歌手档案搜索（2026-12-05，播放页点歌手用）
+    //
+    // `ft=artist` 返回的是**歌手记录**（头像 / 曲目数 / 专辑数），而 `ft=music` 只能"搜歌反推"——
+    // 后者没有头像、`musicNum=0`，弹窗里就会出现空头像和"0 首"。
+    // 实测（2026-12-05）：`client=kt&ft=artist&rformat=json` 能直接搜到周杰伦（头像 + 1705 首）。
+    static func artistProfileURL(keyword: String, limit: Int = 10) -> String {
+        "https://search.kuwo.cn/r.s"
+            + "?client=kt&all=\(APIClient.encode(keyword))"
+            + "&pn=0&rn=\(max(1, limit))&uid=0&ver=kwplayer_ar_9.2.2.1&vipver=1"
+            + "&ft=artist&newver=1&encoding=utf8&rformat=json"
+    }
+
+    static func fetchArtistProfiles(keyword: String, limit: Int = 10) async throws -> [Artist] {
+        let raw = try await APIClient.shared.getString(
+            artistProfileURL(keyword: keyword, limit: limit),
+            headers: headers,
+            timeout: 8
+        )
+        return parseArtistProfiles(raw)
+    }
+
+    /// 2026-12-05：歌手没有头像时，用他的**第一首歌的专辑封面**当头像（老板的方案）。
+    /// 取不到就返回 nil，调用方再退到"当前播放歌曲的封面"。
+    static func fetchArtistCoverURL(artistID: String) async -> String? {
+        guard let releases = try? await fetchSongs(artistID: artistID, page: 1, rn: 1),
+              let song = releases.first?.song else { return nil }
+        let pic = song.picURL ?? ""
+        return pic.isEmpty ? nil : pic
+    }
+
+    /// 纯解析：酷我 `abslist` 里的歌手记录。
+    /// 注意这个接口返回的是**单引号伪 JSON**（`{'ARTIST':'…'}`），`JSONSerialization` 会失败，
+    /// 所以复用 `KuwoParser.extractAbsList`（它已经在处理这种格式）。
+    /// 头像给的是相对路径（`240/s4s56/58/xxx.jpg`），要拼 `star/starheads/` 基址。
+    static func parseArtistProfiles(_ raw: String) -> [Artist] {
+        let base = "https://img1.kuwo.cn/star/starheads/"
+        return KuwoParser.extractAbsList(from: raw).compactMap { item in
+            guard let id = item["ARTISTID"]?.trimmingCharacters(in: .whitespaces), !id.isEmpty,
+                  let name = item["ARTIST"],
+                  !name.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+            let pic = item["PICPATH"] ?? ""
+            let picURL: String
+            if pic.isEmpty {
+                picURL = ""
+            } else if pic.hasPrefix("http") {
+                picURL = KuwoPlaylist.https(pic)
+            } else {
+                picURL = base + pic
+            }
+            return Artist(
+                id: id,
+                name: TextClean.text(name),
+                alias: TextClean.text(item["AARTIST"] ?? ""),
+                picURL: picURL,
+                fans: number(item["ARTISTFANS"]) ?? 0,
+                songCount: number(item["SONGNUM"]) ?? 0,
+                albumCount: number(item["ALBUMNUM"]) ?? 0
+            )
+        }
+    }
+
     // MARK: 解析（纯函数，CI 断言直接喂字典进来）
 
     static func parseDirectory(_ json: [String: Any]) -> Page? {

@@ -138,13 +138,18 @@ struct NowPlayingView: View {
                 .environment(downloadFlow)
                 .environment(router)
             }
-            // 合唱选人：播放页底部的原生小 sheet（高度随条数变），选完再打开歌手页
+            // 合唱选人：全屏透明 sheet + 底部卡片。这样点卡外面 / 下滑都能关，布局仍由系统管。
             .sheet(isPresented: $showArtistChooser, onDismiss: openPendingArtist) {
-                artistChooserSheet
-                    .presentationDetents([.height(artistChooserHeight)])
-                    .presentationDragIndicator(.visible)
-                    .presentationCornerRadius(22)
-                    .presentationBackground(Color(white: 0.11))
+                ZStack(alignment: .bottom) {
+                    Color.black.opacity(0.45)
+                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture { showArtistChooser = false }
+                    artistChooserCard
+                }
+                .presentationBackground(.clear)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
             }
             .task {
                 Haptics.prepare()
@@ -469,13 +474,20 @@ struct NowPlayingView: View {
             defer { openingArtist = false }
             let names = ArtistSearchRules.tapNames(raw)
             var hits: [ArtistChoice] = []
+            let songCover = player.currentSong?.picURL ?? ""
             for name in names {
                 let keyword = ArtistSearchRules.simplifiedName(name)
-                guard let found = try? await KuwoArtist.fetchArtists(keyword: keyword),
+                guard let found = try? await KuwoArtist.fetchArtistProfiles(keyword: keyword),
                       let best = ArtistSearchRules.bestMatch(found, for: name) else { continue }
-                if !hits.contains(where: { $0.id == best.id }) {
-                    hits.append(ArtistChoice(id: best.id, title: best.name, artist: best))
-                }
+                if hits.contains(where: { $0.id == best.id }) { continue }
+                // 头像三级兜底：① 歌手头像 → ② 该歌手第一首歌的专辑封面 → ③ 当前播放歌曲的封面
+                var pic = best.picURL
+                if pic.isEmpty { pic = await KuwoArtist.fetchArtistCoverURL(artistID: best.id) ?? "" }
+                if pic.isEmpty { pic = songCover }
+                let shown = KuwoArtist.Artist(
+                    id: best.id, name: best.name, alias: best.alias, picURL: pic,
+                    fans: best.fans, songCount: best.songCount, albumCount: best.albumCount)
+                hits.append(ArtistChoice(id: best.id, title: best.name, artist: shown))
             }
             if hits.count == 1 {
                 artistTarget = hits[0].artist
@@ -501,72 +513,68 @@ struct NowPlayingView: View {
     // MARK: 合唱选人（播放页底部小弹窗）
 
     /// 命中 ≥2 位歌手时盖一层暗底 + 底部小卡；点卡外或「取消」收起。
-    // MARK: 合唱选人（播放页底部小 sheet）
+    // MARK: 合唱选人（全屏透明 sheet + 底部卡片）
 
-    /// sheet 高度：标题 + 每条 62 + 取消
-    private var artistChooserHeight: CGFloat {
-        CGFloat(72 + artistChoices.count * 62 + 56)
-    }
-
-    private var artistChooserSheet: some View {
-        VStack(spacing: 0) {
-            Text("要找哪位歌手？")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, 6)
-                .padding(.bottom, 6)
-
+    private var artistChooserCard: some View {
+        let rowHeight: CGFloat = 76
+        let rows = VStack(spacing: 0) {
             ForEach(artistChoices) { choice in
                 Button {
                     chooseArtist(choice.artist)
                 } label: {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            Circle().fill(Color.white.opacity(0.10))
-                            Text(choice.artist.initial)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.9))
-                        }
-                        .frame(width: 40, height: 40)
-
-                        VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 14) {
+                        artistAvatar(choice.artist, size: 52)
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(choice.title)
-                                .font(.body)
+                                .font(.body.weight(.medium))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text("\(choice.artist.songCount) 首")
+                            Text(choice.artist.songCount > 0 ? "\(choice.artist.songCount) 首" : "歌手")
                                 .font(.caption)
-                                .foregroundStyle(.white.opacity(0.55))
+                                .foregroundStyle(.white.opacity(0.5))
                         }
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.32))
+                            .foregroundStyle(.white.opacity(0.3))
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, 18)
+                    .frame(height: rowHeight)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressSubtle)
             }
-
-            Button {
-                showArtistChooser = false
-            } label: {
-                Text("取消")
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.62))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Spacer(minLength: 0)
         }
-        .padding(.bottom, 8)
+
+        let contentHeight = CGFloat(artistChoices.count) * rowHeight + 16
+        return Group {
+            if contentHeight <= 420 {
+                rows
+            } else {
+                // 超过上限就上下滑，不把卡片撑到半屏
+                ScrollView { rows }
+                    .frame(height: 420)
+                    .scrollIndicators(.hidden)
+            }
+        }
+        .padding(.vertical, 8)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color(white: 0.12))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
+                }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 24)
+    }
+
+    /// 头像：三级兜底在 `openCurrentArtist` 里已经填好 URL，
+    /// 这里统一走歌手大全同一条链（`RemoteArtwork` → CoverImageCache）；
+    /// 极端情况下 URL 也为空，就落到 App 的通用占位（音符）。
+    private func artistAvatar(_ artist: KuwoArtist.Artist, size: CGFloat) -> some View {
+        RemoteArtwork(url: artist.picURL, size: size, circular: true)
     }
 
     private func chooseArtist(_ artist: KuwoArtist.Artist) {
