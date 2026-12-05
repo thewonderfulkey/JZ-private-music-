@@ -419,6 +419,64 @@ enum ArtistSearchRules {
             .filter { !$0.isEmpty }
     }
 
+    // MARK: 播放页点歌手（2026-12-05）
+
+    /// 繁体 → 简体（ICU 的 `Traditional-Simplified`）。
+    /// 用原始 ID 而不是 `StringTransform` 的静态成员：后者在 Linux Swift 上不存在（本机迷你测试也跑）。
+    /// 取不到转换时原样返回，不会崩。
+    static func simplifiedName(_ s: String) -> String {
+        let transform = StringTransform(rawValue: "Traditional-Simplified")
+        return s.applyingTransform(transform, reverse: false) ?? s
+    }
+
+    /// 比较用的归一化：**繁→简 + 小写 + 只留字母/数字/汉字**（标点、空格全去掉）。
+    /// 比 `squash` 多一步简繁转换——这是"库里明明有、只是显示成繁体/外文/译名"的关键。
+    static func fold(_ s: String) -> String {
+        simplifiedName(s).lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// 播放页显示的歌手串（"周杰伦、袁咏琳" / "A/B" / "A&B"）拆成名字。
+    /// `splitList` 只认 `&` 和 `／`（接口口径），这里为用户文本补上 `、` 和半角 `/`。
+    static func tapNames(_ raw: String) -> [String] {
+        raw.replacingOccurrences(of: "／", with: "/")
+            .replacingOccurrences(of: "、", with: "/")
+            .components(separatedBy: CharacterSet(charactersIn: "/&"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// 从搜索回来的歌手里挑最像的一位；**没把握就返回 nil**（调用方退回"用名字去搜索"）。
+    /// 顺序：整串精确 → 合唱里其他名字精确 → 互相包含（至少 2 个字）。
+    ///
+    /// 比较用 `fold`：**繁→简 + 去标点 + 小写**。所以
+    /// 「周杰倫」能对上「周杰伦」，「Jay Chou」能对上别名，「泰勒·斯威夫特」能对上译名——
+    /// 不会因为播放页显示的是繁体/外文/译名，就误判成"库里没有"而跑去搜索。
+    static func bestMatch(_ artists: [KuwoArtist.Artist], for raw: String) -> KuwoArtist.Artist? {
+        let names = tapNames(raw)
+        guard let primary = names.first else { return nil }
+        let p = fold(primary)
+        guard !p.isEmpty else { return nil }
+
+        // 每位歌手有 name + alias（外文名 / 译名 / 拼音），两边都折一遍再比
+        func keys(_ a: KuwoArtist.Artist) -> [String] {
+            [fold(a.name), fold(a.alias)].filter { !$0.isEmpty }
+        }
+
+        if let hit = artists.first(where: { keys($0).contains(p) }) { return hit }
+        for name in names.dropFirst() {
+            let s = fold(name)
+            if !s.isEmpty, let hit = artists.first(where: { keys($0).contains(s) }) { return hit }
+        }
+        if let hit = artists.first(where: {
+            keys($0).contains { k in
+                min(k.count, p.count) >= 2 && (k.contains(p) || p.contains(k))
+            }
+        }) {
+            return hit
+        }
+        return nil
+    }
+
     /// 还原酷我的多层反斜杠转义：`\\u0026` / `\u0026` 都还原成 `&`（合唱分隔符）
     ///
     /// 为什么不能只按 `&nbsp;` 处理：接口给的是 Python 风格文本，合唱的 `&` 被转义了

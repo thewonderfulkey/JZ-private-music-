@@ -57,6 +57,12 @@ struct NowPlayingView: View {
     /// 所以不会再闪回黑色。
     @State private var coverImage: UIImage?
 
+    /// 2026-12-05（老板）：点播放页的歌手 → 打开"歌手大全"里这位歌手的页。
+    /// 播放页是盖在根视图上的全屏模态，没法往发现页的导航栈里 push，
+    /// 所以用 sheet 挂同一个 `ArtistDetailView`（内容与"发现 → 歌手 → 点进去"一致）。
+    @State private var artistTarget: KuwoArtist.Artist?
+    @State private var openingArtist = false
+
     // MARK: 尺寸
 
     /// 屏幕宽（只用来给"外层给到多宽"做上限，不参与任何布局计算）
@@ -110,6 +116,22 @@ struct NowPlayingView: View {
                     .environment(settings)
                     .environment(player)
                     .environment(router)
+            }
+            // 2026-12-05（老板）：点歌手 → 歌手页（复用"歌手大全"的 ArtistDetailView）
+            .sheet(item: $artistTarget) { artist in
+                NavigationStack {
+                    ArtistDetailView(artist: artist)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button("关闭") { artistTarget = nil }
+                            }
+                        }
+                }
+                .environment(player)
+                .environment(library)
+                .environment(settings)
+                .environment(downloadFlow)
+                .environment(router)
             }
             .task {
                 Haptics.prepare()
@@ -419,6 +441,35 @@ struct NowPlayingView: View {
         }
     }
 
+    // MARK: 点歌手 → 歌手页（2026-12-05）
+
+    /// 点播放页的歌手：先在"歌手大全"里找这位歌手 → 打开他的页；
+    /// 找不到（或接口失败）就退回**现有搜索模块**，拿歌手名去搜。
+    private func openCurrentArtist() {
+        guard let raw = player.currentSong?.singer,
+              !raw.isEmpty, !openingArtist else { return }
+        openingArtist = true
+        Task { @MainActor in
+            defer { openingArtist = false }
+            let keyword = ArtistSearchRules.simplifiedName(
+                ArtistSearchRules.tapNames(raw).first ?? raw)
+            if let found = try? await KuwoArtist.fetchArtists(keyword: keyword),
+               let best = ArtistSearchRules.bestMatch(found, for: raw) {
+                artistTarget = best
+                return
+            }
+            searchForArtistName(keyword)
+        }
+    }
+
+    /// 退回搜索：收起播放页 → 切到发现 → 用 AppRouter 现成的 pendingSearch 让发现页把搜索页推出来。
+    private func searchForArtistName(_ keyword: String) {
+        artistTarget = nil
+        router.showPlayer = false
+        router.tab = .discover
+        router.pendingSearch = keyword
+    }
+
     // MARK: 歌名 / 歌手 / 音质标签（居中）
 
     /// r65 反馈 ②：唱歌名和歌手"太小了，想放大一些"——标题 title2(22) → title(28)，
@@ -432,11 +483,19 @@ struct NowPlayingView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
 
-            Text(player.currentSong?.singer ?? "")
-                .font(FontRole.playerArtist)
-                .foregroundStyle(.white.opacity(0.66))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            Button {
+                openCurrentArtist()
+            } label: {
+                Text(player.currentSong?.singer ?? "")
+                    .font(FontRole.playerArtist)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    // 解析歌手期间轻微变暗，给一个"正在办"的提示（不挡布局）
+                    .opacity(openingArtist ? 0.55 : 1)
+            }
+            .buttonStyle(.linkPress)
+            .disabled((player.currentSong?.singer ?? "").isEmpty || openingArtist)
+            .accessibilityHint("查看这位歌手的歌曲")
 
             chipsRow(width: width)
                 .padding(.top, 2)

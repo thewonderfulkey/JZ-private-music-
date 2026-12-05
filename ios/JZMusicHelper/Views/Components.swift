@@ -614,6 +614,41 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
     }
 }
 
+/// 文字链接的按压反馈（2026-12-05，老板：点播放页的歌手名要"强且舒服"）。
+///
+/// 和 `.press` 同一套节奏（按下 0.14s 紧 spring、松手 0.30s 慢 spring），但动作相反：
+/// 普通按钮是"压暗 + 缩小"，文字链接压暗会像"变灰失效"，所以这里改成
+/// **亮起来 + 弹出一枚极淡的胶囊底 + 轻微缩到 0.97**——按下有明确的"被选中"感，
+/// 又不会因为字太小而显得跳。不做触觉：普通点击不配震动是 App 的既定口径。
+struct LinkPressButtonStyle: ButtonStyle {
+    /// 文字基色（按下时提到不透明）
+    var tint: Color = .white
+    /// 常态不透明度（播放页歌手是 0.66）
+    var idleOpacity: Double = 0.66
+    /// 按下时那层胶囊底的强度
+    var wash: Double = 0.12
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(tint.opacity(configuration.isPressed ? 1.0 : idleOpacity))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background {
+                Capsule(style: .continuous)
+                    .fill(tint.opacity(configuration.isPressed ? wash : 0))
+            }
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .contentShape(Capsule(style: .continuous))
+            .animation(configuration.isPressed ? Tokens.Motion.pressDown : Tokens.Motion.pressUp,
+                       value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == LinkPressButtonStyle {
+    /// 用法：`.buttonStyle(.linkPress)`
+    static var linkPress: LinkPressButtonStyle { LinkPressButtonStyle() }
+}
+
 /// 列表行 / 卡片专用：按下时从落点冒出一颗小亮斑，0.50s 慢慢扩满整条、亮到 30%，松手 0.40s 退掉。
 ///
 /// 第三十七轮（老板真机：长按 OK、短按几乎没反馈）：
