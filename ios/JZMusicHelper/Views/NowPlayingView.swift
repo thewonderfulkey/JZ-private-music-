@@ -67,6 +67,8 @@ struct NowPlayingView: View {
     @State private var showArtistChooser = false
     /// 选完先记下来，等选人 sheet 关掉再打开歌手页（两个 sheet 不能同时弹）
     @State private var pendingArtistAfterChooser: KuwoArtist.Artist?
+    /// 选的是"酷我没收录"的那位：关掉卡片后拿这个名字去搜索（不进歌手大全）
+    @State private var pendingSearchAfterChooser: String?
 
     // MARK: 尺寸
 
@@ -466,43 +468,82 @@ struct NowPlayingView: View {
 
     // MARK: 点歌手 → 歌手页（2026-12-05）
 
-    /// 点播放页的歌手：先在"歌手大全"里找这位歌手 → 打开他的页；
-    /// 找不到（或接口失败）就退回**现有搜索模块**，拿歌手名去搜。
+    /// 点播放页的歌手：先看这位在"歌手大全"里有没有档案 → 有就打开他的页；
+    /// 没有（或接口失败）就退回**现有搜索模块**，拿歌手名去搜。
     ///
-    /// 合唱（"周杰伦、袁咏琳"）**逐个名字去找**：
-    /// 命中 1 位 → 直接进；命中 ≥2 位 → 弹选择（不默认取第一个）；都没命中 → 搜索。
+    /// 合唱（"周杰伦、袁咏琳"）**歌里有几位就列几行**：
+    ///   · 只有 1 位 → 查到直接进，查不到直接用名字去搜；
+    ///   · ≥2 位 → **先把名字全部摆出来**（一行不少），再逐个补档案。
+    ///
+    /// 2026-12-05 第二次（老板录屏「3 位只出 2 位」）：以前的写法是"查到才加一行"，
+    /// 查不到的歌手整行消失——`Aqu3ra/月見ヤチヨ (cv.早見沙織)/超かぐや姫！` 这种歌里，
+    /// 第 3 位是企划名、酷我没收录，于是列表只剩两行。现在查不到也占一行：
+    /// 标「未收录」，头像用他自己作品那张图（见 `fetchArtistSongCover`），点它走搜索。
     private func openCurrentArtist() {
         guard let raw = player.currentSong?.singer,
               !raw.isEmpty, !openingArtist else { return }
         openingArtist = true
+        let names = ArtistSearchRules.uniqueTapNames(raw)
+        let songCover = player.currentSong?.picURL ?? ""
         Task { @MainActor in
             defer { openingArtist = false }
-            let names = ArtistSearchRules.tapNames(raw)
-            var hits: [ArtistChoice] = []
-            let songCover = player.currentSong?.picURL ?? ""
-            for name in names {
-                let keyword = ArtistSearchRules.simplifiedName(name)
-                guard let found = try? await KuwoArtist.fetchArtistProfiles(keyword: keyword),
-                      let best = ArtistSearchRules.bestMatch(found, for: name) else { continue }
-                if hits.contains(where: { $0.id == best.id }) { continue }
-                // 头像三级兜底：① 歌手头像 → ② 该歌手第一首歌的专辑封面 → ③ 当前播放歌曲的封面
-                var pic = best.picURL
-                if pic.isEmpty { pic = await KuwoArtist.fetchArtistCoverURL(artistID: best.id) ?? "" }
-                if pic.isEmpty { pic = songCover }
-                let shown = KuwoArtist.Artist(
-                    id: best.id, name: best.name, alias: best.alias, picURL: pic,
-                    fans: best.fans, songCount: best.songCount, albumCount: best.albumCount)
-                hits.append(ArtistChoice(id: best.id, title: best.name, artist: shown))
+            guard !names.isEmpty else { return }
+
+            if names.count == 1 {
+                let row = await resolveArtist(name: names[0], index: 0, songCover: songCover)
+                if row.artist.id.isEmpty {
+                    searchForArtistName(ArtistSearchRules.simplifiedName(names[0]))
+                } else {
+                    artistTarget = row.artist
+                }
+                return
             }
-            if hits.count == 1 {
-                artistTarget = hits[0].artist
-            } else if hits.count > 1 {
-                artistChoices = hits
-                showArtistChooser = true
-            } else {
-                searchForArtistName(ArtistSearchRules.simplifiedName(names.first ?? raw))
+
+            // 多位：先把名字摆出来（用户马上能看到"一共几位"），档案到了再逐行填
+            artistChoices = names.enumerated().map { index, name in
+                ArtistChoice(id: "row-\(index)",
+                             title: name,
+                             artist: placeholderArtist(name),
+                             pending: true)
+            }
+            showArtistChooser = true
+
+            for (index, name) in names.enumerated() {
+                guard showArtistChooser else { return }   // 用户已经关掉 / 选走了，别再白跑
+                let row = await resolveArtist(name: name, index: index, songCover: songCover)
+                guard showArtistChooser, index < artistChoices.count else { return }
+                artistChoices[index] = row
             }
         }
+    }
+
+    /// 一位歌手 → 一行。查到档案就用酷我那一份（真名/真头像/真曲目数）；
+    /// 查不到就留一个"未收录"的占位（id 为空 = 点它时走搜索）。
+    private func resolveArtist(name: String, index: Int, songCover: String) async -> ArtistChoice {
+        let keyword = ArtistSearchRules.simplifiedName(name)
+        if let found = try? await KuwoArtist.fetchArtistProfiles(keyword: keyword, limit: 10),
+           let best = ArtistSearchRules.bestMatch(found, for: name) {
+            // 头像三级兜底：① 歌手头像 → ② 该歌手第一首歌的封面 → ③ 当前播放歌曲的封面
+            var pic = best.picURL
+            if pic.isEmpty { pic = await KuwoArtist.fetchArtistCoverURL(artistID: best.id) ?? "" }
+            if pic.isEmpty { pic = songCover }
+            let shown = KuwoArtist.Artist(
+                id: best.id, name: best.name, alias: best.alias, picURL: pic,
+                fans: best.fans, songCount: best.songCount, albumCount: best.albumCount)
+            return ArtistChoice(id: "row-\(index)", title: best.name, artist: shown)
+        }
+
+        // 酷我没收录：头像用"他自己作品那张图"，一张都没有就退当前播放这首歌的封面
+        var pic = await KuwoArtist.fetchArtistSongCover(name: name) ?? ""
+        if pic.isEmpty { pic = songCover }
+        let shown = KuwoArtist.Artist(id: "", name: name, alias: "", picURL: pic,
+                                      fans: 0, songCount: 0, albumCount: 0)
+        return ArtistChoice(id: "row-\(index)", title: name, artist: shown)
+    }
+
+    private func placeholderArtist(_ name: String) -> KuwoArtist.Artist {
+        KuwoArtist.Artist(id: "", name: name, alias: "", picURL: "",
+                          fans: 0, songCount: 0, albumCount: 0)
     }
 
     /// 退回搜索：收起播放页 → 切到发现 → 用 AppRouter 现成的 pendingSearch 让发现页把搜索页推出来。
@@ -517,14 +558,15 @@ struct NowPlayingView: View {
 
     // MARK: 合唱选人（播放页底部小弹窗）
 
-    /// 命中 ≥2 位歌手时从底部弹一张小卡；点卡外面或下滑收起。
-    /// 卡片只露 `ArtistChooserLayout.maxVisibleRows` 行，多的在窗内滑。
+    /// 歌里有 ≥2 位歌手时从底部弹一张小卡；点卡外面或下滑收起。
+    /// **歌里有几位就几行**（查不到档案的标「未收录」），卡片只露
+    /// `ArtistChooserLayout.maxVisibleRows` 行，多的在窗内滑。
     private var artistChooserCard: some View {
         let rowHeight = CGFloat(ArtistChooserLayout.rowHeight)
         let rows = VStack(spacing: 0) {
             ForEach(artistChoices) { choice in
                 Button {
-                    chooseArtist(choice.artist)
+                    chooseArtist(choice)
                 } label: {
                     HStack(spacing: 14) {
                         artistAvatar(choice.artist, size: 52)
@@ -533,14 +575,20 @@ struct NowPlayingView: View {
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text(choice.artist.songCount > 0 ? "\(choice.artist.songCount) 首" : "歌手")
+                            Text(chooserSubtitle(choice))
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.5))
                         }
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.3))
+                        if choice.pending {
+                            ProgressView()
+                                .controlSize(.mini)
+                                .tint(.white.opacity(0.5))
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.3))
+                        }
                     }
                     .padding(.horizontal, 18)
                     .frame(height: rowHeight)
@@ -575,23 +623,56 @@ struct NowPlayingView: View {
         .padding(.bottom, 24)
     }
 
-    /// 头像：三级兜底在 `openCurrentArtist` 里已经填好 URL，
-    /// 这里统一走歌手大全同一条链（`RemoteArtwork` → CoverImageCache）；
-    /// 极端情况下 URL 也为空，就落到 App 的通用占位（音符）。
-    private func artistAvatar(_ artist: KuwoArtist.Artist, size: CGFloat) -> some View {
-        RemoteArtwork(url: artist.picURL, size: size, circular: true)
+    /// 行副标题：档案里有几首就"N 首"；查不到的是「未收录」；还在查的留一个省略号。
+    private func chooserSubtitle(_ choice: ArtistChoice) -> String {
+        if choice.pending { return "…" }
+        if choice.artist.id.isEmpty { return "未收录" }
+        return choice.artist.songCount > 0 ? "\(choice.artist.songCount) 首" : "歌手"
     }
 
-    private func chooseArtist(_ artist: KuwoArtist.Artist) {
-        pendingArtistAfterChooser = artist
+    /// 头像：三级兜底在 `resolveArtist` 里已经填好 URL，
+    /// 这里统一走歌手大全同一条链（`RemoteArtwork` → CoverImageCache）。
+    /// 连 URL 都没有（未收录且搜不到他的作品）就落到**名字首字**——
+    /// 和「歌手大全」里没头像的格子同一个样子，不留一个没有信息的音符。
+    private func artistAvatar(_ artist: KuwoArtist.Artist, size: CGFloat) -> some View {
+        Group {
+            if artist.picURL.isEmpty {
+                ZStack {
+                    Circle().fill(Color.white.opacity(0.10))
+                    Text(artist.initial)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                .frame(width: size, height: size)
+            } else {
+                RemoteArtwork(url: artist.picURL, size: size, circular: true)
+            }
+        }
+    }
+
+    /// 选了某一行：有档案 → 开歌手页；「未收录」→ 用这个名字去搜索（不进歌手大全）
+    private func chooseArtist(_ choice: ArtistChoice) {
+        if choice.artist.id.isEmpty {
+            pendingArtistAfterChooser = nil
+            pendingSearchAfterChooser = ArtistSearchRules.simplifiedName(choice.title)
+        } else {
+            pendingArtistAfterChooser = choice.artist
+            pendingSearchAfterChooser = nil
+        }
         showArtistChooser = false
     }
 
-    /// sheet 关掉之后再打开歌手页：两个 sheet 不能同时弹
+    /// sheet 关掉之后再动作：两个 sheet 不能同时弹
     private func openPendingArtist() {
-        guard let artist = pendingArtistAfterChooser else { return }
-        pendingArtistAfterChooser = nil
-        artistTarget = artist
+        if let artist = pendingArtistAfterChooser {
+            pendingArtistAfterChooser = nil
+            artistTarget = artist
+            return
+        }
+        if let keyword = pendingSearchAfterChooser {
+            pendingSearchAfterChooser = nil
+            searchForArtistName(keyword)
+        }
     }
 
     // MARK: 歌名 / 歌手 / 音质标签（居中）
@@ -1775,4 +1856,6 @@ private struct ArtistChoice: Identifiable {
     let id: String
     let title: String
     let artist: KuwoArtist.Artist
+    /// 还在查档案（卡片先出、行后填）
+    var pending: Bool = false
 }

@@ -3451,6 +3451,36 @@ check("选人小窗：最多 4 行 = 320pt", ArtistChooserLayout.contentHeight(r
 check("选人小窗：4 行不滚、5 行要滚",
       ArtistChooserLayout.scrolls(rows: 4) == false && ArtistChooserLayout.scrolls(rows: 5) == true)
 
+// MARK: 2026-12-05（v2.4.163）点歌手：歌里有几位就几行
+//
+// 老板 12:49 录屏：`Aqu3ra/月見ヤチヨ (cv.早見沙織)/超かぐや姫！` 三位，选人卡只出 2 行。
+// 以前"查到档案才加一行"，查不到的整行消失；现在名字先全部摆出来，查不到标「未收录」。
+
+let threeCredits = ArtistSearchRules.uniqueTapNames(
+    "Aqu3ra/月見ヤチヨ (cv.早見沙織)/超かぐや姫！")
+check("点歌手：3 段歌手串拆成 3 行（顺序不变）", threeCredits.count == 3
+        && threeCredits[2] == "超かぐや姫！", "\(threeCredits)")
+check("点歌手：繁简重复算同一个人",
+      ArtistSearchRules.uniqueTapNames("周杰倫/周杰伦").count == 1)
+check("点歌手：脏串有上限（不刷接口）",
+      ArtistSearchRules.uniqueTapNames((1...20).map { "歌手\($0)" }.joined(separator: "/")).count == 12)
+
+let soloCover: [String: String] = ["ARTIST": "超かぐや姫！",
+                                   "web_artistpic_short": "240/solo.jpg"]
+let duetCover: [String: String] = ["ARTIST": "Aqu3ra&超かぐや姫！",
+                                   "web_artistpic_short": "240/duet.jpg"]
+let unrelatedCover: [String: String] = ["ARTIST": "Aqu3ra&早見沙織",
+                                        "web_artistpic_short": "240/other.jpg"]
+check("未收录头像：单人记录优先",
+      ArtistSearchRules.songCover(records: [duetCover, soloCover, unrelatedCover],
+                                  artistName: "超かぐや姫！")
+          == "https://img1.kuwo.cn/star/starheads/240/solo.jpg")
+check("未收录头像：只有合唱记录时用合唱那张",
+      ArtistSearchRules.songCover(records: [duetCover], artistName: "超かぐや姫！")
+          == "https://img1.kuwo.cn/star/starheads/240/duet.jpg")
+check("未收录头像：一条都没挂他 → 不留图（退当前歌封面，别贴别人的脸）",
+      ArtistSearchRules.songCover(records: [unrelatedCover], artistName: "超かぐや姫！") == nil)
+
 section("2026-11-26 酷我封面下线 / 酷狗歌手头像不再当封面")
 
 // 老板 2026-11-26 拍板：只废酷我封面 API，音频照用。

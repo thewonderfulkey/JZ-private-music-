@@ -254,6 +254,25 @@ enum KuwoArtist {
         return pic.isEmpty ? nil : pic
     }
 
+    /// 2026-12-05（老板）：**酷我没收录**的歌手（例如合唱串里的企划名/作品名），
+    /// 头像用"他自己作品那张图"顶上——搜他的名字，从搜歌记录里找他确实挂名的那些，
+    /// 优先单人记录（那张就是他本人），其次是他参与的合唱记录。
+    /// 一张都找不到就返回 nil，调用方退"当前播放这首歌的封面"，最后退名字首字。
+    ///
+    /// 为什么不直接用搜到的第一首：那首歌可能根本没挂他的名字（搜的是歌名），
+    /// 贴上就是张冠李戴——这跟 12-05 上午刚修的"歌记录头像"是同一个坑。
+    static func fetchArtistSongCover(name: String) async -> String? {
+        let text: String
+        do {
+            text = try await APIClient.shared.getString(
+                searchURL(keyword: name), headers: headers, timeout: 8)
+        } catch {
+            return nil
+        }
+        return ArtistSearchRules.songCover(
+            records: KuwoParser.extractAbsList(from: text), artistName: name)
+    }
+
     /// 纯解析：酷我 `abslist` 里的歌手记录。
     /// 注意这个接口返回的是**单引号伪 JSON**（`{'ARTIST':'…'}`），`JSONSerialization` 会失败，
     /// 所以复用 `KuwoParser.extractAbsList`（它已经在处理这种格式）。
@@ -557,6 +576,45 @@ enum ArtistSearchRules {
             .components(separatedBy: CharacterSet(charactersIn: "/&"))
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
+    }
+
+    /// 点歌手用：**歌里有几位就几位**（去重后保持原顺序）。
+    ///
+    /// 为什么要去重：接口偶尔把同一个人写两遍（「周杰倫/周杰伦」），繁简折完是同一个。
+    /// 为什么要有上限：串太长基本是脏数据，逐个去查档案会白等十几秒；12 位已经够任何合唱。
+    static func uniqueTapNames(_ raw: String, limit: Int = 12) -> [String] {
+        var seen: Set<String> = []
+        var out: [String] = []
+        for name in tapNames(raw) {
+            let key = fold(name)
+            guard !key.isEmpty, !seen.contains(key) else { continue }
+            seen.insert(key)
+            out.append(name)
+            if out.count >= max(1, limit) { break }
+        }
+        return out
+    }
+
+    /// 从搜歌记录里挑"这位歌手的一张图"（`web_artistpic_short`，相对路径）。
+    ///
+    /// 只认**确实挂了他名字**的记录：
+    ///   · 单人记录优先——那张通常是歌手本人；
+    ///   · 其次是他参与的合唱记录（可能是主唱/封面图，所以只当兜底）；
+    ///   · 一条都没挂他 → nil（调用方退"当前播放这首歌的封面"）。
+    static func songCover(records: [[String: String]], artistName: String) -> String? {
+        let target = fold(artistName)
+        guard !target.isEmpty else { return nil }
+        var fallback: String?
+        for record in records {
+            let names = splitList(unescape(record["ARTIST"] ?? ""))
+            guard names.contains(where: { fold($0) == target }) else { continue }
+            let pic = unescape(record["web_artistpic_short"] ?? "")
+                .trimmingCharacters(in: .whitespaces)
+            guard !pic.isEmpty else { continue }
+            if names.count == 1 { return picURL(pic) }
+            if fallback == nil { fallback = picURL(pic) }
+        }
+        return fallback
     }
 
     /// 从搜索回来的歌手里挑最像的一位；**没把握就返回 nil**（调用方退回"用名字去搜索"）。
