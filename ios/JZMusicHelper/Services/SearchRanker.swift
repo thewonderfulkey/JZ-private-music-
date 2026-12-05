@@ -175,11 +175,12 @@ enum SearchScope: String, CaseIterable, Identifiable {
     }
 }
 
-/// 歌名 / 专辑两档的过滤（纯函数，CI 断言直接喂 Song）。
+/// 歌名 / 歌手 / 专辑三档的过滤（纯函数，CI 断言直接喂 Song）。
 ///
-/// **歌手档不走这里**：同名不同人只能靠平台给的歌手 id 分开，靠名字筛等于没筛
-/// （搜 `waka` 时美国说唱 Waka 的歌，歌手字段里同样写着 waka）。歌手档在
-/// `SearchView` 里先认人（酷我档案）再列歌，见 docs/requirements/2026-12-05-搜索范围.md。
+/// 2026-12-05 第二次（老板）：三档**统一成"同一款歌曲列表、只筛不同字段"**。
+/// 先说清楚代价：按字段筛分不开"同名不同人"——搜 `waka` 时，只要歌手字段里写着 waka，
+/// 不管美国说唱 Waka 还是日本 waka 都会留下。这是老板要的口径（"只要歌手有 waka 就展示，
+/// 无论歌名是什么"），换来的是四个档长得一样、不用再选人。
 enum SearchScopeRules {
 
     /// 归一化：与歌手搜索同一个口径（繁→简 + 小写 + 只留字母/数字）。
@@ -188,16 +189,17 @@ enum SearchScopeRules {
         ArtistSearchRules.fold(text)
     }
 
-    /// 把结果收窄到"这个词确实出现在那个字段里"。
-    /// `.all` / `.artist` 原样返回（歌手档由上层换整份数据）。
+    /// 把结果收窄到"这个词确实出现在那个字段里"。`.all` 原样返回。
     static func filter(_ songs: [Song], scope: SearchScope, keyword: String) -> [Song] {
         let q = fold(keyword)
         guard !q.isEmpty else { return songs }
         switch scope {
-        case .all, .artist:
+        case .all:
             return songs
         case .title:
             return songs.filter { fold($0.name).contains(q) }
+        case .artist:
+            return songs.filter { fold($0.singer).contains(q) }
         case .album:
             return songs.filter { fold($0.album).contains(q) }
         }
@@ -208,10 +210,10 @@ enum SearchScopeRules {
         switch scope {
         case .title:
             return "没有歌名含「\(keyword)」的结果。换「综合」看看别的地方"
+        case .artist:
+            return "没有歌手名含「\(keyword)」的结果。换「综合」看看别的地方"
         case .album:
             return "没有专辑名含「\(keyword)」的结果。换「综合」看看别的地方"
-        case .artist:
-            return "酷我没查到这位歌手。可能没有档案，换「综合」看看"
         case .all:
             return "换个关键词，或只搜歌名"
         }

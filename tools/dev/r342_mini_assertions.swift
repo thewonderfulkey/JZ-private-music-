@@ -28,10 +28,16 @@ let fixture = [
     song("葉惠美", singer: "周杰伦", album: "葉惠美", id: "5"),
 ]
 
-print("— 四档范围：只收窄，不改顺序")
+print("— 四档范围：只收窄，不改顺序，四档长一个样")
 check("综合档原样返回", SearchScopeRules.filter(fixture, scope: .all, keyword: "waka").count == 5)
-check("歌手档原样返回（换整份数据，不在本地筛）",
-      SearchScopeRules.filter(fixture, scope: .artist, keyword: "waka").count == 5)
+
+let byArtist = SearchScopeRules.filter(fixture, scope: .artist, keyword: "waka")
+check("歌手档只留歌手名含 waka 的（歌名是什么不管）",
+      byArtist.map(\.platformID) == ["1"], "\(byArtist.map(\.name))")
+check("歌手档不会因为歌名对得上就留下",
+      !byArtist.contains { $0.platformID == "2" }, "\(byArtist.map(\.name))")
+check("歌手档大小写不敏感",
+      SearchScopeRules.filter(fixture, scope: .artist, keyword: "WAKA").map(\.platformID) == ["1"])
 
 let byTitle = SearchScopeRules.filter(fixture, scope: .title, keyword: "waka")
 check("歌名档只留歌名含 waka 的（歌手叫 waka 不算）", byTitle.map(\.platformID) == ["2"],
@@ -52,7 +58,7 @@ check("空关键词不收窄",
 print("— 空态文案说清是哪一档没找到")
 check("歌名档", SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名"))
 check("专辑档", SearchScopeRules.emptyDescription(scope: .album, keyword: "x").contains("专辑"))
-check("歌手档提到酷我档案", SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("酷我"))
+check("歌手档", SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手名"))
 
 print("— 同一位歌手只留一行（名字段数 ≠ 人数）")
 check("R!N 与 Gemie 都指向同一 id → 去掉第二行",

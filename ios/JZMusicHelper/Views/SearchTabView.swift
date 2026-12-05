@@ -26,14 +26,9 @@ struct SearchView: View {
     @State private var locator = SongLocator()
 
     // 2026-12-05（老板）：综合 / 歌名 / 歌手 / 专辑。
-    // 只有综合是四平台混排；歌名/专辑是本地收窄；歌手档要"先认人再列歌"（见 SearchScopeRules 的注释）。
+    // 四档**长得一样**（同一款歌曲列表），只是筛的字段不同——老板原话：
+    // "只要歌手有 waka 就展示，无论歌名是什么；展示结果和综合的样式一样"。
     @State private var scope: SearchScope = .all
-    /// 歌手档：认到多位同名时先给候选人挑
-    @State private var artistCandidates: [KuwoArtist.Artist] = []
-    /// 歌手档：唯一命中时，这位歌手是谁（列表上方出他的卡片）
-    @State private var artistSubject: KuwoArtist.Artist?
-    /// 歌手档：酷我一位都没认到
-    @State private var artistEmpty = false
 
     // r65（老板反馈 ⑦）：搜索只回第一页，底部要能「查看更多结果」。
     // 翻页时按 `SearchRanker.dedupeKey` 跟已经显示的做去重，翻到"这一页没有新的"就收口。
@@ -288,9 +283,7 @@ struct SearchView: View {
 
     @ViewBuilder
     private var content: some View {
-        if scope == .artist {
-            artistContent
-        } else if trimmedKeyword.isEmpty && songs.isEmpty {
+        if trimmedKeyword.isEmpty && songs.isEmpty {
             idleView
         } else if isSearching && songs.isEmpty {
             SkeletonRows()
@@ -307,100 +300,16 @@ struct SearchView: View {
         }
     }
 
-    // MARK: 歌手档（先认人，再列内容）
-
-    @ViewBuilder
-    private var artistContent: some View {
-        if isSearching && artistCandidates.isEmpty && artistSubject == nil && !artistEmpty {
-            SkeletonRows()
-                .frame(maxHeight: .infinity, alignment: .top)
-        } else if artistEmpty {
-            EmptyStateView(title: "酷我没查到「\(submittedKeyword)」",
-                           systemImage: "person.crop.circle.badge.questionmark",
-                           description: "这位歌手可能没有酷我档案。换个名字，或看看综合结果里有没有",
-                           actionTitle: "改用综合搜索",
-                           action: { selectScope(.all) })
-        } else if !artistCandidates.isEmpty {
-            artistCandidateList
-        } else {
-            resultList
-        }
-    }
-
-    /// 认到多位同名：先给歌手卡片挑（和「歌手大全」同一套格子）
-    private var artistCandidateList: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-                Text("酷我有 \(artistCandidates.count) 位「\(submittedKeyword)」，点一位看他的歌")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: Tokens.Spacing.xs),
-                                    GridItem(.flexible(), spacing: Tokens.Spacing.xs),
-                                    GridItem(.flexible())],
-                          spacing: Tokens.Spacing.m) {
-                    ForEach(artistCandidates) { artist in
-                        NavigationLink {
-                            ArtistDetailView(artist: artist)
-                        } label: {
-                            ArtistGridCell(artist: artist,
-                                           subtitle: artist.songCount > 0 ? "\(artist.songCount) 首" : "歌手")
-                        }
-                        .buttonStyle(.pressSubtle)
-                    }
-                }
-                .padding(.horizontal, Tokens.Spacing.pageMargin)
-                MiniPlayerSpacer()
-            }
-            .padding(.top, Tokens.Spacing.s)
-            .readableWidth()
-        }
-        .scrollIndicators(.hidden)
-    }
-
-    /// 唯一命中：列表上方放一张他的卡片，点一下进歌手页看全部
-    private func artistHeaderCard(_ artist: KuwoArtist.Artist) -> some View {
-        NavigationLink {
-            ArtistDetailView(artist: artist)
-        } label: {
-            HStack(spacing: Tokens.Spacing.s) {
-                RemoteArtwork(url: artist.picURL, size: 52, circular: true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(artist.name)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                    Text(artistMeta(artist))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: Tokens.Spacing.xs)
-                Text("歌手页")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Tokens.Palette.vermilion)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, Tokens.Spacing.pageMargin)
-            .padding(.vertical, Tokens.Spacing.s)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.press)
-    }
-
-    private func artistMeta(_ artist: KuwoArtist.Artist) -> String {
-        var parts: [String] = []
-        if artist.songCount > 0 { parts.append("\(artist.songCount) 首") }
-        if artist.albumCount > 0 { parts.append("\(artist.albumCount) 张专辑") }
-        return parts.isEmpty ? "歌手" : parts.joined(separator: " · ")
-    }
-
     /// 收窄后的说明（让用户知道"少"是因为筛了范围，不是没搜到）
     private var scopeNote: String {
-        "只看\(scope.label)含「\(submittedKeyword)」的 · \(songs.count) 首"
+        let field: String
+        switch scope {
+        case .title: field = "歌名"
+        case .artist: field = "歌手名"
+        case .album: field = "专辑名"
+        case .all: field = ""
+        }
+        return "只看\(field)含「\(submittedKeyword)」的 · \(songs.count) 首"
     }
 
     // MARK: 初始态（最近搜索）
@@ -451,23 +360,18 @@ struct SearchView: View {
 
     private var resultList: some View {
         VStack(spacing: 0) {
-            if scope == .artist, let artist = artistSubject {
-                artistHeaderCard(artist)
-                Divider().padding(.horizontal, Tokens.Spacing.pageMargin).opacity(0.5)
-            } else {
-                PlatformStatusRow(results: platformResults)
-                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-                    .padding(.top, Tokens.Spacing.xxs)
-                    .padding(.bottom, Tokens.Spacing.xxs)
+            PlatformStatusRow(results: platformResults)
+                .padding(.horizontal, Tokens.Spacing.pageMargin)
+                .padding(.top, Tokens.Spacing.xxs)
+                .padding(.bottom, Tokens.Spacing.xxs)
 
-                if scope != .all {
-                    Text(scopeNote)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, Tokens.Spacing.pageMargin)
-                        .padding(.bottom, Tokens.Spacing.xxs)
-                }
+            if scope != .all {
+                Text(scopeNote)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Tokens.Spacing.pageMargin)
+                    .padding(.bottom, Tokens.Spacing.xxs)
             }
 
             ScrollViewReader { proxy in
@@ -590,17 +494,7 @@ struct SearchView: View {
         canLoadMore = true
         isLoadingMore = false
         isSearching = true
-        artistCandidates = []
-        artistSubject = nil
-        artistEmpty = false
         library.recordSearch(trimmed)
-
-        if scope == .artist {
-            searchTask = Task { @MainActor in
-                await runArtistSearch(trimmed)
-            }
-            return
-        }
 
         let currentScope = scope
         searchTask = Task { @MainActor in
@@ -615,52 +509,11 @@ struct SearchView: View {
         }
     }
 
-    /// 歌手档：先认人，再列内容（老板 2026-12-05 选「唯一就直列歌，多位先选人」）。
-    ///
-    /// 为什么不能"拿歌手名去过滤综合结果"：同名不同人只能靠平台给的歌手 id 分开，
-    /// 名字相同的结果全都会留下（搜 waka 时美国说唱 Waka 的歌一条不落）。
-    @MainActor
-    private func runArtistSearch(_ keyword: String) async {
-        let profiles = (try? await KuwoArtist.fetchArtistProfiles(
-            keyword: keyword, limit: KuwoArtist.searchLimit)) ?? []
-        guard !Task.isCancelled else { return }
-        let ranked = KuwoArtist.rankProfiles(profiles, keyword: keyword)
-        guard !Task.isCancelled else { return }
-
-        if ranked.isEmpty {
-            artistEmpty = true
-            isSearching = false
-            return
-        }
-        if ranked.count == 1, let only = ranked.first {
-            // 唯一命中：直接列他的歌（一步能播），列表上方放他的卡片
-            let songsPage = try? await KuwoArtist.fetchSongsPage(artistID: only.id, page: 1)
-            guard !Task.isCancelled else { return }
-            artistSubject = only
-            songs = songsPage?.items.map(\.song) ?? []
-            seenKeys = Set(songs.map(SearchRanker.dedupeKey))
-            canLoadMore = false
-            isSearching = false
-            return
-        }
-        artistCandidates = ranked
-        isSearching = false
-    }
-
     // MARK: 查看更多结果（老板 r65 反馈 ⑦）
 
     private var moreResultsFooter: some View {
         VStack(spacing: Tokens.Spacing.xs) {
-            if scope == .artist, let artist = artistSubject {
-                // 歌手档只取一页：歌手的全部歌在歌手页里翻，不在这里堆几百行
-                Text(artist.songCount > songs.count
-                     ? "这里先放 \(songs.count) 首 · 这位歌手共 \(artist.songCount) 首（去歌手页看全部）"
-                     : "共 \(songs.count) 首")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-            } else if canLoadMore {
+            if canLoadMore {
                 Button {
                     loadMore()
                 } label: {
@@ -696,8 +549,6 @@ struct SearchView: View {
     /// 再取一页：四个平台同时翻页，合并排序后只留下没显示过的那些
     private func loadMore() {
         guard !isLoadingMore, canLoadMore else { return }
-        // 歌手档只取第一页（歌手的全部歌在歌手页里翻，不在这里堆几百行）
-        guard scope != .artist else { return }
         guard songs.count < maxRows else {
             canLoadMore = false
             return

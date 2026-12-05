@@ -3498,8 +3498,12 @@ let scopeFixture = [
 ]
 check("搜索范围：综合档原样",
       SearchScopeRules.filter(scopeFixture, scope: .all, keyword: "waka").count == 4)
-check("搜索范围：歌手档原样（换整份数据，不在本地筛）",
-      SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").count == 4)
+check("搜索范围：歌手档只留歌手名命中的（歌名无关）",
+      SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.platformID) == ["1"],
+      "\(SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.name))")
+check("搜索范围：歌手档不会因为歌名对得上就留下",
+      !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
+          .contains { $0.platformID == "2" })
 check("搜索范围：歌名档只留歌名命中的（歌手叫 waka 不算）",
       SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.platformID) == ["2"],
       "\(SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.name))")
@@ -3510,7 +3514,7 @@ check("搜索范围：空关键词不收窄",
       SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 4)
 check("搜索范围：空态文案说清是哪一档",
       SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名")
-          && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("酷我"))
+          && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手名"))
 
 check("同名去重：两段名字指向同一位歌手 → 去掉后一行",
       ArtistSearchRules.duplicateArtistIndices(["100", "100", "200"]) == [1])
