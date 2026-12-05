@@ -78,6 +78,12 @@ struct SearchView: View {
         // 表现就是"点搜索卡一下"。晚 0.3 秒弹键盘，观感是"页面先到、键盘再上"，反而顺。
         .task {
             try? await Task.sleep(nanoseconds: 300_000_000)
+            // 2026-12-05（老板）：从"点歌手 → 歌手库没有"兜底进来的搜索**不弹键盘**，
+            // 只把结果摆出来；用户点输入框才弹。标志只消费一次。
+            if router.suppressSearchFocus {
+                router.suppressSearchFocus = false
+                return
+            }
             if !Task.isCancelled { fieldFocused = true }
         }
         .onDisappear {

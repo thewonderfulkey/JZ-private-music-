@@ -62,6 +62,9 @@ struct NowPlayingView: View {
     /// 所以用 sheet 挂同一个 `ArtistDetailView`（内容与"发现 → 歌手 → 点进去"一致）。
     @State private var artistTarget: KuwoArtist.Artist?
     @State private var openingArtist = false
+    /// 合唱（≥2 位歌手）时让用户选"到底找谁"，不默认取第一个
+    @State private var artistChoices: [ArtistChoice] = []
+    @State private var showArtistChooser = false
 
     // MARK: 尺寸
 
@@ -101,6 +104,8 @@ struct NowPlayingView: View {
         page
             .offset(y: max(0, sheetOffset))
             .opacity(sheetOffset > 0 ? Double(max(0.35, 1 - sheetOffset / 700)) : 1)
+            // 合唱选人：播放页底部的小弹窗（自定义，不用系统 action sheet）
+            .overlay { artistChooserOverlay }
             .sheet(isPresented: $showSourceDetail) {
                 SourceDetailView().environment(player)
             }
@@ -445,29 +450,139 @@ struct NowPlayingView: View {
 
     /// 点播放页的歌手：先在"歌手大全"里找这位歌手 → 打开他的页；
     /// 找不到（或接口失败）就退回**现有搜索模块**，拿歌手名去搜。
+    ///
+    /// 合唱（"周杰伦、袁咏琳"）**逐个名字去找**：
+    /// 命中 1 位 → 直接进；命中 ≥2 位 → 弹选择（不默认取第一个）；都没命中 → 搜索。
     private func openCurrentArtist() {
         guard let raw = player.currentSong?.singer,
               !raw.isEmpty, !openingArtist else { return }
         openingArtist = true
         Task { @MainActor in
             defer { openingArtist = false }
-            let keyword = ArtistSearchRules.simplifiedName(
-                ArtistSearchRules.tapNames(raw).first ?? raw)
-            if let found = try? await KuwoArtist.fetchArtists(keyword: keyword),
-               let best = ArtistSearchRules.bestMatch(found, for: raw) {
-                artistTarget = best
-                return
+            let names = ArtistSearchRules.tapNames(raw)
+            var hits: [ArtistChoice] = []
+            for name in names {
+                let keyword = ArtistSearchRules.simplifiedName(name)
+                guard let found = try? await KuwoArtist.fetchArtists(keyword: keyword),
+                      let best = ArtistSearchRules.bestMatch(found, for: name) else { continue }
+                if !hits.contains(where: { $0.id == best.id }) {
+                    hits.append(ArtistChoice(id: best.id, title: best.name, artist: best))
+                }
             }
-            searchForArtistName(keyword)
+            if hits.count == 1 {
+                artistTarget = hits[0].artist
+            } else if hits.count > 1 {
+                artistChoices = hits
+                withAnimation(.easeOut(duration: 0.22)) { showArtistChooser = true }
+            } else {
+                searchForArtistName(ArtistSearchRules.simplifiedName(names.first ?? raw))
+            }
         }
     }
 
     /// 退回搜索：收起播放页 → 切到发现 → 用 AppRouter 现成的 pendingSearch 让发现页把搜索页推出来。
+    /// `suppressSearchFocus` 保证**不自动弹键盘**（老板 2026-12-05）。
     private func searchForArtistName(_ keyword: String) {
         artistTarget = nil
+        router.suppressSearchFocus = true
         router.showPlayer = false
         router.tab = .discover
         router.pendingSearch = keyword
+    }
+
+    // MARK: 合唱选人（播放页底部小弹窗）
+
+    /// 命中 ≥2 位歌手时盖一层暗底 + 底部小卡；点卡外或「取消」收起。
+    @ViewBuilder
+    private var artistChooserOverlay: some View {
+        if showArtistChooser {
+            ZStack(alignment: .bottom) {
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+                    .onTapGesture { closeArtistChooser() }
+                    .transition(.opacity)
+                artistChooserCard
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 28)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+    }
+
+    private var artistChooserCard: some View {
+        VStack(spacing: 0) {
+            Text("要找哪位歌手？")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
+                .padding(.bottom, 8)
+
+            ForEach(artistChoices) { choice in
+                Button {
+                    chooseArtist(choice.artist)
+                } label: {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle().fill(Color.white.opacity(0.10))
+                            Text(choice.artist.initial)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.9))
+                        }
+                        .frame(width: 40, height: 40)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(choice.title)
+                                .font(.body)
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text("\(choice.artist.songCount) 首")
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.55))
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.32))
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressSubtle)
+            }
+
+            Button {
+                closeArtistChooser()
+            } label: {
+                Text("取消")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.62))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.bottom, 4)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Color(white: 0.11))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
+                }
+        }
+    }
+
+    private func chooseArtist(_ artist: KuwoArtist.Artist) {
+        withAnimation(.easeOut(duration: 0.18)) { showArtistChooser = false }
+        artistTarget = artist
+    }
+
+    private func closeArtistChooser() {
+        withAnimation(.easeOut(duration: 0.18)) { showArtistChooser = false }
     }
 
     // MARK: 歌名 / 歌手 / 音质标签（居中）
@@ -1644,4 +1759,11 @@ struct PlayerQueueSheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
+
+/// 合唱选人用（最多几条，没必要单独建模）
+private struct ArtistChoice: Identifiable {
+    let id: String
+    let title: String
+    let artist: KuwoArtist.Artist
 }
