@@ -26,24 +26,30 @@ let fixture = [
     song("晴天", singer: "周杰伦", album: "叶惠美", id: "3"),
     song("晴天 (Live)", singer: "周杰伦", album: "演唱会", id: "4"),
     song("葉惠美", singer: "周杰伦", album: "葉惠美", id: "5"),
+    // 老板 14:09 截屏第一条：名字里带 waka 的**另一个歌手**，歌手档不能收
+    song("Beast (feat. Waka Flocka)", singer: "Mia Martina/Waka Flocka", album: "Beast", id: "6"),
 ]
 
 print("— 四档范围：只收窄，不改顺序，四档长一个样")
-check("综合档原样返回", SearchScopeRules.filter(fixture, scope: .all, keyword: "waka").count == 5)
+check("综合档原样返回", SearchScopeRules.filter(fixture, scope: .all, keyword: "waka").count == 6)
 
 let byArtist = SearchScopeRules.filter(fixture, scope: .artist, keyword: "waka")
-check("歌手档只留歌手名含 waka 的（歌名是什么不管）",
-      byArtist.map(\.platformID) == ["1"], "\(byArtist.map(\.name))")
+check("歌手档严格：只有真叫 waka 的",
+      byArtist.map(\.platformID) == ["1"], "\(byArtist.map(\.singer))")
+check("歌手档严格：名字里带 waka 的别人（Waka Flocka）不进来",
+      !byArtist.contains { $0.platformID == "6" }, "\(byArtist.map(\.singer))")
 check("歌手档不会因为歌名对得上就留下",
       !byArtist.contains { $0.platformID == "2" }, "\(byArtist.map(\.name))")
 check("歌手档大小写不敏感",
       SearchScopeRules.filter(fixture, scope: .artist, keyword: "WAKA").map(\.platformID) == ["1"])
+check("歌手档唱合唱的另一位不算（Mia Martina 不等于 waka）",
+      SearchScopeRules.filter(fixture, scope: .artist, keyword: "Mia Martina").map(\.platformID) == ["6"])
 
 let byTitle = SearchScopeRules.filter(fixture, scope: .title, keyword: "waka")
-check("歌名档只留歌名含 waka 的（歌手叫 waka 不算）", byTitle.map(\.platformID) == ["2"],
+check("歌名档只留歌名含 waka 的（歌手叫 waka 不算）", byTitle.map(\.platformID) == ["2", "6"],
       "\(byTitle.map(\.name))")
 check("歌名档大小写不敏感",
-      SearchScopeRules.filter(fixture, scope: .title, keyword: "WAKA").count == 1)
+      SearchScopeRules.filter(fixture, scope: .title, keyword: "WAKA").count == 2)
 check("歌名档不会因为歌手对得上就留下",
       !SearchScopeRules.filter(fixture, scope: .title, keyword: "周杰伦").contains { $0.platformID == "3" })
 
@@ -53,12 +59,12 @@ check("专辑档简体命中繁体专辑（繁→简归一）",
 check("专辑档不把歌名命中当专辑命中",
       !SearchScopeRules.filter(fixture, scope: .album, keyword: "晴天").contains { $0.platformID == "3" })
 check("空关键词不收窄",
-      SearchScopeRules.filter(fixture, scope: .title, keyword: "   ").count == 5)
+      SearchScopeRules.filter(fixture, scope: .title, keyword: "   ").count == 6)
 
 print("— 空态文案说清是哪一档没找到")
 check("歌名档", SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名"))
 check("专辑档", SearchScopeRules.emptyDescription(scope: .album, keyword: "x").contains("专辑"))
-check("歌手档", SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手名"))
+check("歌手档", SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手叫"))
 
 print("— 同一位歌手只留一行（名字段数 ≠ 人数）")
 check("R!N 与 Gemie 都指向同一 id → 去掉第二行",
@@ -70,6 +76,17 @@ check("三个不同的人一个都不去",
       ArtistSearchRules.duplicateArtistIndices(["1", "2", "3"]).isEmpty)
 check("三个人里两位同名（同一 id）只去后一个",
       ArtistSearchRules.duplicateArtistIndices(["9", "8", "9"]) == [2])
+
+print("— 跳转还原窗口（防止「再次跳转」落到空白搜索页）")
+let now = Date()
+check("刚跳过来 → 还原",
+      SearchJumpRules.shouldRestore(jumpAt: now.addingTimeInterval(-1), now: now))
+check("8 秒内 → 还原",
+      SearchJumpRules.shouldRestore(jumpAt: now.addingTimeInterval(-7), now: now))
+check("9 秒后 → 不还原（用户自己重开搜索，不该复活旧词）",
+      !SearchJumpRules.shouldRestore(jumpAt: now.addingTimeInterval(-9), now: now))
+check("时间倒退（时钟乱）→ 不还原",
+      !SearchJumpRules.shouldRestore(jumpAt: now.addingTimeInterval(5), now: now))
 
 print("")
 print("通过 \(pass) / 失败 \(fail.count)")

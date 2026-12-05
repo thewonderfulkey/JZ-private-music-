@@ -150,6 +150,10 @@ struct DiscoverView: View {
     /// 快捷指令「搜索歌曲」把词塞进 router，回到发现页时自动把搜索页推到前台
     private func openSearchIfIntentAsked() {
         guard router.pendingSearch != nil else { return }
+        // 2026-12-05（老板录屏）：已经有一个搜索页在栈里就**别再推一个**。
+        // 播放页点歌手兜底时，旧搜索页和这里会同时收到 pendingSearch：
+        // 这里再 push 一个新实例（@State 全空），播放页一收就露出空白搜索页。
+        guard router.searchPageDepth == 0 else { return }
         showSearch = true
     }
 

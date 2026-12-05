@@ -69,6 +69,22 @@ final class AppRouter {
     /// 2026-12-05（老板）：程序化打开搜索时顺带指定**搜索范围**。
     /// 播放页点"未收录"歌手时传 `.artist` —— 直接进歌手档，不再落到综合档被同名的别人淹没。
     var pendingSearchScope: SearchScope?
+    /// 当前**已经挂在导航栈里的搜索页数量**（搜索页 onAppear +1 / onDisappear -1）。
+    ///
+    /// 2026-12-05（老板录屏「再次跳转却跳出来了」）：发现页和搜索页都在监听 `pendingSearch`。
+    /// 点播放页歌手走兜底时两边同时收到——发现页又推了一个**全新的搜索页**（新实例 @State 是空的），
+    /// 旧的那个把 pendingSearch 消费掉，于是播放页一收就露出空页面。
+    /// 有这个计数，发现页只在"一个搜索页都没有"时才程序化 push。
+    var searchPageDepth: Int = 0
+    /// 最近一次"从别处跳到搜索"的请求（给兜底用：万一还是被重开了一个新实例，
+    /// 它能在几秒内把这次请求还原出来，不再显示空白搜索页）。
+    var lastArtistJump: ArtistJump?
+
+    struct ArtistJump {
+        let keyword: String
+        let scope: SearchScope
+        let at: Date
+    }
     /// 2026-12-05（老板）：程序化打开搜索时**不要自动弹键盘**（点歌手兜底进搜索的场景）。
     /// 搜索页消费一次后复位；用户自己点输入框时照常弹。
     var suppressSearchFocus = false

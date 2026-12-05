@@ -3495,12 +3495,18 @@ let scopeFixture = [
          album: "叶惠美", duration: 269, picURL: nil),
     Song(platform: .kuwo, platformID: "5", name: "葉惠美", singer: "周杰伦",
          album: "葉惠美", duration: 269, picURL: nil),
+    // 老板 14:09 截屏第一条：名字里带 waka 的另一个歌手，歌手档不能收
+    Song(platform: .netease, platformID: "6", name: "Beast (feat. Waka Flocka)",
+         singer: "Mia Martina/Waka Flocka", album: "Beast", duration: 189, picURL: nil),
 ]
 check("搜索范围：综合档原样",
-      SearchScopeRules.filter(scopeFixture, scope: .all, keyword: "waka").count == 4)
-check("搜索范围：歌手档只留歌手名命中的（歌名无关）",
+      SearchScopeRules.filter(scopeFixture, scope: .all, keyword: "waka").count == 5)
+check("搜索范围：歌手档严格——只有真叫 waka 的",
       SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.platformID) == ["1"],
-      "\(SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.name))")
+      "\(SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.singer))")
+check("搜索范围：歌手档严格——名字里带 waka 的别人不进来",
+      !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
+          .contains { $0.platformID == "6" })
 check("搜索范围：歌手档不会因为歌名对得上就留下",
       !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
           .contains { $0.platformID == "2" })
@@ -3514,7 +3520,7 @@ check("搜索范围：空关键词不收窄",
       SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 4)
 check("搜索范围：空态文案说清是哪一档",
       SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名")
-          && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手名"))
+          && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手叫"))
 
 check("同名去重：两段名字指向同一位歌手 → 去掉后一行",
       ArtistSearchRules.duplicateArtistIndices(["100", "100", "200"]) == [1])
@@ -3522,6 +3528,16 @@ check("同名去重：未收录行（id 空）各自保留",
       ArtistSearchRules.duplicateArtistIndices(["", "", "300"]).isEmpty)
 check("同名去重：不同的人一个都不去",
       ArtistSearchRules.duplicateArtistIndices(["1", "2", "3"]).isEmpty)
+
+// 2026-12-05（v2.4.166）：点歌手兜底跳到搜索时，发现页会再推一个搜索页 → 空白页。
+// 现在有 searchPageDepth 闸；万一还是开了新实例，8 秒内按 lastArtistJump 还原。
+let jumpNow = Date()
+check("跳转还原：刚跳过来要还原",
+      SearchJumpRules.shouldRestore(jumpAt: jumpNow.addingTimeInterval(-1), now: jumpNow))
+check("跳转还原：超过窗口不还原（自己重开搜索不复活旧词）",
+      !SearchJumpRules.shouldRestore(jumpAt: jumpNow.addingTimeInterval(-9), now: jumpNow))
+check("跳转还原：时间倒退不还原",
+      !SearchJumpRules.shouldRestore(jumpAt: jumpNow.addingTimeInterval(5), now: jumpNow))
 
 section("2026-11-26 酷我封面下线 / 酷狗歌手头像不再当封面")
 

@@ -568,6 +568,9 @@ struct NowPlayingView: View {
         router.suppressSearchFocus = true
         router.showPlayer = false
         router.tab = .discover
+        // 记下这次跳转：万一发现页又开了一个新搜索页（新实例 @State 全空），
+        // 它能凭这条在几秒内把关键词和范围还原出来，而不是停在搜索首页。
+        router.lastArtistJump = AppRouter.ArtistJump(keyword: keyword, scope: scope, at: Date())
         router.pendingSearchScope = scope
         router.pendingSearch = keyword
     }

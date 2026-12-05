@@ -175,12 +175,28 @@ enum SearchScope: String, CaseIterable, Identifiable {
     }
 }
 
+/// 从别处（播放页点歌手兜底）跳到搜索时，新开的搜索页允许多久之内把这次请求"还原"出来。
+///
+/// 正常路径根本用不到它：搜索页已经在栈里时，它自己会消费 `pendingSearch`。
+/// 这条只做兜底——万一程序化 push 还是开了一个新实例，别让用户看到空白搜索页。
+/// 窗口不能太长：用户过一会儿自己重新打开搜索，不该把旧词复活。
+enum SearchJumpRules {
+
+    static let window: TimeInterval = 8
+
+    static func shouldRestore(jumpAt: Date, now: Date = Date()) -> Bool {
+        let age = now.timeIntervalSince(jumpAt)
+        return age >= 0 && age <= window
+    }
+}
+
 /// 歌名 / 歌手 / 专辑三档的过滤（纯函数，CI 断言直接喂 Song）。
 ///
-/// 2026-12-05 第二次（老板）：三档**统一成"同一款歌曲列表、只筛不同字段"**。
-/// 先说清楚代价：按字段筛分不开"同名不同人"——搜 `waka` 时，只要歌手字段里写着 waka，
-/// 不管美国说唱 Waka 还是日本 waka 都会留下。这是老板要的口径（"只要歌手有 waka 就展示，
-/// 无论歌名是什么"），换来的是四个档长得一样、不用再选人。
+/// 2026-12-05 第三次（老板截屏）：歌手档原来用"整串包含"，搜 `waka` 会把
+/// `Mia Martina/Waka Flocka` 拉进来——名字里带 waka 的是**另一个歌手**。
+/// 所以：**歌手严格**（把歌手串按 `/ & 、` 拆开，逐段等于才算），
+/// **歌名 / 专辑保持包含**（标题常带 `(Live)`/`(月亮)` 这类后缀，严格会把同一个人
+/// 唱的同一首歌的另一个平台版本也筛掉）。
 enum SearchScopeRules {
 
     /// 归一化：与歌手搜索同一个口径（繁→简 + 小写 + 只留字母/数字）。
@@ -199,7 +215,10 @@ enum SearchScopeRules {
         case .title:
             return songs.filter { fold($0.name).contains(q) }
         case .artist:
-            return songs.filter { fold($0.singer).contains(q) }
+            // 严格：按分隔符拆开认真名，任一段**等于**关键词才算
+            return songs.filter { song in
+                ArtistSearchRules.tapNames(song.singer).contains { fold($0) == q }
+            }
         case .album:
             return songs.filter { fold($0.album).contains(q) }
         }
@@ -211,7 +230,7 @@ enum SearchScopeRules {
         case .title:
             return "没有歌名含「\(keyword)」的结果。换「综合」看看别的地方"
         case .artist:
-            return "没有歌手名含「\(keyword)」的结果。换「综合」看看别的地方"
+            return "没有歌手叫「\(keyword)」的结果。换「综合」看看别的地方"
         case .album:
             return "没有专辑名含「\(keyword)」的结果。换「综合」看看别的地方"
         case .all:

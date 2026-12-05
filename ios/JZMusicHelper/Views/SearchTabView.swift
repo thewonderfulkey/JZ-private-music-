@@ -95,10 +95,18 @@ struct SearchView: View {
         .onDisappear {
             searchTask?.cancel()
             suggestTask?.cancel()
+            // 栈里少了一个搜索页（被 pop，或者被全屏播放页盖住）
+            router.searchPageDepth = max(0, router.searchPageDepth - 1)
+        }
+        .onAppear {
+            router.searchPageDepth += 1
         }
         // App Intent（「搜索歌曲」快捷指令）把词塞进 router，这里消费掉
         .onChange(of: router.pendingSearch) { _, _ in consumePendingSearch() }
-        .task { consumePendingSearch() }
+        .task {
+            consumePendingSearch()
+            restoreLastJumpIfNeeded()
+        }
         // 2026-11-27（智能搜索第一版）：边打边联想——防抖 280ms，停下才发请求
         .onChange(of: keyword) { _, _ in scheduleSuggest() }
     }
@@ -302,14 +310,17 @@ struct SearchView: View {
 
     /// 收窄后的说明（让用户知道"少"是因为筛了范围，不是没搜到）
     private var scopeNote: String {
-        let field: String
         switch scope {
-        case .title: field = "歌名"
-        case .artist: field = "歌手名"
-        case .album: field = "专辑名"
-        case .all: field = ""
+        case .title:
+            return "只看歌名含「\(submittedKeyword)」的 · \(songs.count) 首"
+        case .artist:
+            // 歌手档是严格匹配，文案也要说"是"而不是"含"
+            return "只看歌手是「\(submittedKeyword)」的 · \(songs.count) 首"
+        case .album:
+            return "只看专辑名含「\(submittedKeyword)」的 · \(songs.count) 首"
+        case .all:
+            return ""
         }
-        return "只看\(field)含「\(submittedKeyword)」的 · \(songs.count) 首"
     }
 
     // MARK: 初始态（最近搜索）
@@ -476,6 +487,19 @@ struct SearchView: View {
         let trimmed = pending.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         keyword = trimmed
+        runSearch()
+    }
+
+    /// 2026-12-05（老板录屏「再次跳转却跳出来了」）：万一程序化 push 还是开了一个新实例，
+    /// 新实例的 @State 是空的——用 router 里刚记下的那次跳转把它还原出来，别停在搜索首页。
+    /// 只在"刚跳过来"（`SearchJumpRules.window` 秒内）才还原，用户自己重新打开搜索不复活旧词。
+    private func restoreLastJumpIfNeeded() {
+        guard keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard let jump = router.lastArtistJump,
+              SearchJumpRules.shouldRestore(jumpAt: jump.at) else { return }
+        router.lastArtistJump = nil
+        keyword = jump.keyword
+        scope = jump.scope
         runSearch()
     }
 
