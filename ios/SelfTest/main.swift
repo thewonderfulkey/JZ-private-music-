@@ -3398,6 +3398,59 @@ check("搜歌端点和搜歌适配器同一条腿",
           && KuwoArtist.searchURL(keyword: "周杰伦").contains("vipver="),
       KuwoArtist.searchURL(keyword: "周杰伦"))
 
+// MARK: 2026-12-05（v2.4.162）歌手搜索统一 + 选人小窗
+//
+// 老板：搜「黄霄云」搜不到、搜「黄霄雲」搜到但头像不是她。
+// 根因① 名字比较不做繁→简（库里存「黄霄雲」）；根因② 歌手大全用搜歌反推（ft=music），
+// 头像取的是"那条歌的配图"、曲目数恒为 0。现在统一走歌手档案（ft=artist）。
+
+check("简繁归一：搜简体命中繁体名字",
+      ArtistSearchRules.matchScore(name: "黄霄雲", alias: "", query: "黄霄云") == 0,
+      "\(String(describing: ArtistSearchRules.matchScore(name: "黄霄雲", alias: "", query: "黄霄云")))")
+check("简繁归一：反向也命中",
+      ArtistSearchRules.matchScore(name: "黄霄云", alias: "", query: "黃霄雲") == 0)
+
+let officialArtist = KuwoArtist.Artist(id: "256643", name: "黄霄雲", alias: "", picURL: "",
+                                       fans: 0, songCount: 642, albumCount: 131)
+let coverArtist = KuwoArtist.Artist(id: "777", name: "黄霄雲翻唱", alias: "", picURL: "",
+                                    fans: 0, songCount: 3, albumCount: 0)
+let duplicateArtist = KuwoArtist.Artist(id: "888", name: "黄霄云", alias: "", picURL: "",
+                                        fans: 0, songCount: 12, albumCount: 2)
+let rankedArtists = KuwoArtist.rankProfiles([coverArtist, duplicateArtist, officialArtist],
+                                            keyword: "黄霄云")
+check("档案排序：精确同名的官方那位排第一", rankedArtists.first?.id == "256643",
+      "\(rankedArtists.map(\.id))")
+check("档案排序：前缀档的翻唱号被砍掉", !rankedArtists.contains { $0.id == "777" },
+      "\(rankedArtists.map(\.id))")
+check("档案排序：同名重复只留曲目多的那个", rankedArtists.map(\.id) == ["256643"],
+      "\(rankedArtists.map(\.id))")
+check("档案排序：拼音对不上名字时保留接口原序",
+      KuwoArtist.rankProfiles([officialArtist, coverArtist], keyword: "huangxiaoyun").map(\.id)
+          == ["256643", "777"])
+check("档案搜索端点与搜歌是两条腿",
+      KuwoArtist.artistProfileURL(keyword: "黄霄云").contains("ft=artist")
+          && KuwoArtist.artistProfileURL(keyword: "黄霄云").contains("client=kt"),
+      KuwoArtist.artistProfileURL(keyword: "黄霄云"))
+
+let chorusRecord: [String: String] = ["ARTIST": "黄霄雲&刘端端", "allartistid": "256643&9999",
+                                      "ARTISTID": "256643", "web_artistpic_short": "240/bad.jpg"]
+let soloRecord: [String: String] = ["ARTIST": "黄霄雲", "allartistid": "256643",
+                                    "ARTISTID": "256643", "web_artistpic_short": "240/good.jpg"]
+check("歌记录头像：合唱记录那张不采用",
+      ArtistSearchRules.artists(records: [chorusRecord, soloRecord], keyword: "黄霄雲")
+          .first?.picURL == "https://img1.kuwo.cn/star/starheads/240/good.jpg",
+      ArtistSearchRules.artists(records: [chorusRecord, soloRecord], keyword: "黄霄雲")
+          .first?.picURL ?? "nil")
+check("歌记录头像：只有合唱记录时留空（宁可不给，也不贴错人）",
+      ArtistSearchRules.artists(records: [chorusRecord], keyword: "黄霄雲").first?.picURL == "")
+
+check("选人小窗：2 位歌手 168pt", ArtistChooserLayout.contentHeight(rows: 2) == 168,
+      "\(ArtistChooserLayout.contentHeight(rows: 2))")
+check("选人小窗：最多 4 行 = 320pt", ArtistChooserLayout.contentHeight(rows: 9) == 320,
+      "\(ArtistChooserLayout.contentHeight(rows: 9))")
+check("选人小窗：4 行不滚、5 行要滚",
+      ArtistChooserLayout.scrolls(rows: 4) == false && ArtistChooserLayout.scrolls(rows: 5) == true)
+
 section("2026-11-26 酷我封面下线 / 酷狗歌手头像不再当封面")
 
 // 老板 2026-11-26 拍板：只废酷我封面 API，音频照用。

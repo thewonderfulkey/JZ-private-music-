@@ -210,20 +210,30 @@ struct ArtistDirectoryView: View {
         .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
-    /// 搜索结果的头像墙：没有粉丝数（搜歌接口不给），副标题用外文名顶替
+    /// 搜索结果的头像墙。
+    ///
+    /// 2026-12-05：搜索改用歌手档案（`ft=artist`）后，**曲目数是真值**了，副标题优先用它
+    /// （"642 首"），没有外文名也没有曲目数时才退回"歌手"。以前这里恒显示"歌手"，
+    /// 就是因为搜歌反推拿不到 `musicNum`。
     private var searchGrid: some View {
         LazyVGrid(columns: columns, spacing: Tokens.Spacing.m) {
             ForEach(feed.searchResults) { artist in
                 NavigationLink {
                     ArtistDetailView(artist: artist)
                 } label: {
-                    ArtistGridCell(artist: artist,
-                                   subtitle: artist.alias.isEmpty ? "歌手" : artist.alias)
+                    ArtistGridCell(artist: artist, subtitle: searchSubtitle(artist))
                 }
                 .buttonStyle(.pressSubtle)
             }
         }
         .padding(.horizontal, Tokens.Spacing.pageMargin)
+    }
+
+    /// 搜索结果的副标题：外文名 > 曲目数 > "歌手"（外文名更像"这是谁"，曲目数更像"对不对"）
+    private func searchSubtitle(_ artist: KuwoArtist.Artist) -> String {
+        if !artist.alias.isEmpty { return artist.alias }
+        if artist.songCount > 0 { return "\(artist.songCount) 首" }
+        return "歌手"
     }
 
     private var skeleton: some View {

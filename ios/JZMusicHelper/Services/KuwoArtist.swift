@@ -202,6 +202,49 @@ enum KuwoArtist {
         return parseArtistProfiles(raw)
     }
 
+    /// 把 `ft=artist` 搜回来的一堆档案排成"最可能是谁"，并砍掉噪声。
+    ///
+    /// 为什么要排：这个接口像搜索，搜「黄霄云」会回 72 条——官方那位排第一，后面混着翻唱号/
+    /// 同名号/粉丝团（它们名字里都带着关键词）。原样铺出去就是一屏"假黄霄云"。
+    ///
+    /// 口径（全部用 `fold`，繁简视为同一个字）：
+    ///   · **只留最好那一档**：有精确同名就只要精确同名；没有才退前缀；再没有才退"包含"。
+    ///     （只砍"包含"不够——「黄霄雲翻唱」是**前缀**命中，一样会把翻唱号混进来。）
+    ///   · 同一个名字下有多个档案（酷我常见重复条目，例如官方 256643 和一个同名的衍生号）
+    ///     → 同名只留**曲目数最多**的那个：名字一样就不该让人挑。
+    ///   · **名字/外文名一条都对不上**（拼音、英文名）→ 保留接口原序（它本身就是按相关度给的），
+    ///     宁可多给几条，也不能因为"我们不会比拼音"就把人搜丢。
+    static func rankProfiles(_ artists: [Artist], keyword: String,
+                             limit: Int = searchLimit) -> [Artist] {
+        guard !artists.isEmpty, limit > 0 else { return [] }
+        let scored = artists.compactMap { artist -> (Artist, Int)? in
+            guard let score = ArtistSearchRules.matchScore(name: artist.name,
+                                                           alias: artist.alias,
+                                                           query: keyword) else { return nil }
+            return (artist, score)
+        }
+        guard let best = scored.map({ $0.1 }).min() else {
+            return Array(artists.prefix(limit))
+        }
+        let ordered = scored
+            .filter { $0.1 == best }
+            .sorted { lhs, rhs in
+                if lhs.0.songCount != rhs.0.songCount { return lhs.0.songCount > rhs.0.songCount }
+                if lhs.0.name.count != rhs.0.name.count { return lhs.0.name.count < rhs.0.name.count }
+                return lhs.0.id < rhs.0.id
+            }
+        var seen: Set<String> = []
+        var result: [Artist] = []
+        for item in ordered {
+            let key = ArtistSearchRules.fold(item.0.name)
+            guard !seen.contains(key) else { continue }
+            seen.insert(key)
+            result.append(item.0)
+            if result.count >= limit { break }
+        }
+        return result
+    }
+
     /// 2026-12-05：歌手没有头像时，用他的**第一首歌的专辑封面**当头像（老板的方案）。
     /// 取不到就返回 nil，调用方再退到"当前播放歌曲的封面"。
     static func fetchArtistCoverURL(artistID: String) async -> String? {
@@ -387,7 +430,7 @@ enum ArtistSearchRules {
     static func artists(records: [[String: String]],
                         keyword: String,
                         limit: Int = KuwoArtist.searchLimit) -> [KuwoArtist.Artist] {
-        let query = squash(keyword)
+        let query = fold(keyword)
         guard !query.isEmpty else { return [] }
 
         var buckets: [String: Bucket] = [:]
@@ -397,7 +440,12 @@ enum ArtistSearchRules {
             let ids = splitList(unescape(record["allartistid"] ?? ""))
             let primaryID = unescape(record["ARTISTID"] ?? "").trimmingCharacters(in: .whitespaces)
             let alias = unescape(record["AARTIST"] ?? "").trimmingCharacters(in: .whitespaces)
-            let pic = unescape(record["web_artistpic_short"] ?? "").trimmingCharacters(in: .whitespaces)
+            let rawPic = unescape(record["web_artistpic_short"] ?? "").trimmingCharacters(in: .whitespaces)
+            // 2026-12-05（老板）：**头像只从"单人记录"里取**。
+            // 这个字段是"那首歌的配图"，不是"这位歌手的头像"：合唱记录（黄霄雲&刘端端）给的
+            // 往往是主唱/封面的图，套到黄霄雲头上就是一个男歌手——录屏里那个错头像就是这么来的。
+            // 宁可留空（界面走名字首字），也不贴错人。
+            let pic = names.count == 1 ? rawPic : ""
 
             for entry in entries(names: names, ids: ids, primaryID: primaryID) {
                 guard !entry.id.isEmpty, entry.id != "0" else { continue }
@@ -454,16 +502,21 @@ enum ArtistSearchRules {
     }
 
     /// 匹配档位：0 完全同名（含外文名全等）/ 1 前缀 / 2 包含 / 3 只命中外文名；`nil` = 无关
+    ///
+    /// 2026-12-05（老板）：比较前必须**繁→简**。歌手库里存的是「黄霄雲」，老板敲的是「黄霄云」——
+    /// 只做小写/去标点的 `squash` 会判成两个人，于是「歌手大全」一个字都搜不出来（`雲 ≠ 云`）。
+    /// 这里统一走 `fold`（繁→简 + 小写 + 去标点），和播放页点歌手那条腿同一个口径。
     static func matchScore(name: String, alias: String, query: String) -> Int? {
-        let n = squash(name)
-        let a = squash(alias)
-        guard !query.isEmpty else { return nil }
-        if n == query { return 0 }
-        if !a.isEmpty, a == query { return 0 }
-        if n.hasPrefix(query) { return 1 }
-        if !a.isEmpty, a.hasPrefix(query) { return 1 }
-        if n.contains(query) { return 2 }
-        if !a.isEmpty, a.contains(query) { return 3 }
+        let n = fold(name)
+        let a = fold(alias)
+        let q = fold(query)
+        guard !q.isEmpty else { return nil }
+        if n == q { return 0 }
+        if !a.isEmpty, a == q { return 0 }
+        if n.hasPrefix(q) { return 1 }
+        if !a.isEmpty, a.hasPrefix(q) { return 1 }
+        if n.contains(q) { return 2 }
+        if !a.isEmpty, a.contains(q) { return 3 }
         return nil
     }
 

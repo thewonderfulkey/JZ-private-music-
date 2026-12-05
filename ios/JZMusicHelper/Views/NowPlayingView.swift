@@ -138,10 +138,15 @@ struct NowPlayingView: View {
                 .environment(downloadFlow)
                 .environment(router)
             }
-            // 合唱选人：全屏透明 sheet + 底部卡片。这样点卡外面 / 下滑都能关，布局仍由系统管。
+            // 合唱选人：全屏透明 sheet + 底部卡片。点卡外面 / 下滑都能关，布局仍由系统管。
+            //
+            // 2026-12-05 第二次（老板）：上一版在这层铺了 `Color.black.opacity(0.45)`，
+            // 它跟 sheet 一样大（几乎全屏），所以看着像"一扇非常大、还很透的窗"。
+            // 现在这层只负责"点外面关"（完全透明），压暗交给系统自带那层——
+            // 于是屏幕上只剩底部那张小卡，那块"大窗"的边界也就不存在了。
             .sheet(isPresented: $showArtistChooser, onDismiss: openPendingArtist) {
                 ZStack(alignment: .bottom) {
-                    Color.black.opacity(0.45)
+                    Color.clear
                         .ignoresSafeArea()
                         .contentShape(Rectangle())
                         .onTapGesture { showArtistChooser = false }
@@ -512,11 +517,10 @@ struct NowPlayingView: View {
 
     // MARK: 合唱选人（播放页底部小弹窗）
 
-    /// 命中 ≥2 位歌手时盖一层暗底 + 底部小卡；点卡外或「取消」收起。
-    // MARK: 合唱选人（全屏透明 sheet + 底部卡片）
-
+    /// 命中 ≥2 位歌手时从底部弹一张小卡；点卡外面或下滑收起。
+    /// 卡片只露 `ArtistChooserLayout.maxVisibleRows` 行，多的在窗内滑。
     private var artistChooserCard: some View {
-        let rowHeight: CGFloat = 76
+        let rowHeight = CGFloat(ArtistChooserLayout.rowHeight)
         let rows = VStack(spacing: 0) {
             ForEach(artistChoices) { choice in
                 Button {
@@ -546,15 +550,16 @@ struct NowPlayingView: View {
             }
         }
 
-        let contentHeight = CGFloat(artistChoices.count) * rowHeight + 16
+        // 歌手再多也只露 4 行，多的在窗内滑（老板：不要大窗，超了就滑）
+        let listHeight = CGFloat(ArtistChooserLayout.contentHeight(rows: artistChoices.count))
+            - CGFloat(ArtistChooserLayout.verticalPadding)
         return Group {
-            if contentHeight <= 420 {
-                rows
-            } else {
-                // 超过上限就上下滑，不把卡片撑到半屏
+            if ArtistChooserLayout.scrolls(rows: artistChoices.count) {
                 ScrollView { rows }
-                    .frame(height: 420)
+                    .frame(height: listHeight)
                     .scrollIndicators(.hidden)
+            } else {
+                rows
             }
         }
         .padding(.vertical, 8)

@@ -105,6 +105,12 @@ final class ArtistFeed {
 
     /// 输入即搜：300ms 防抖，新输入一律取消上一轮——
     /// 中文输入法组合中多打一次也不会让旧结果后到、盖住新结果（按 keyword 再校一次）
+    ///
+    /// 2026-12-05（老板）：**先走歌手档案**（`ft=artist`），和"播放页点歌手"同一条腿。
+    /// 以前这里用搜歌反推（`ft=music`），两个后果都踩到了：
+    ///   · 名字只做小写/去标点，搜「黄霄云」永远匹配不到库里的「黄霄雲」→ 搜不到；
+    ///   · 头像取的是"那条歌的配图"、曲目数恒为 0 → 同一个歌手在两个入口两副面孔。
+    /// 搜歌反推只留作兜底（档案接口无结果时才用），且它不再贴歌记录的头像。
     func search(_ raw: String) {
         let keyword = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         searchTask?.cancel()
@@ -118,16 +124,35 @@ final class ArtistFeed {
         searchTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled, let self = self else { return }
+
+            var results: [KuwoArtist.Artist] = []
+            var attempts = 0
+            var failures = 0
+
+            // ① 歌手档案（真头像 / 真曲目数 / 官方 artistid）
+            attempts += 1
             do {
-                let found = try await KuwoArtist.fetchArtists(keyword: keyword)
-                guard !Task.isCancelled, self.searchKeyword == keyword else { return }
-                self.searchResults = found
-                self.searchState = .loaded
+                let profiles = try await KuwoArtist.fetchArtistProfiles(
+                    keyword: keyword, limit: KuwoArtist.searchLimit)
+                results = KuwoArtist.rankProfiles(profiles, keyword: keyword)
             } catch {
-                guard !Task.isCancelled, self.searchKeyword == keyword else { return }
-                self.searchResults = []
-                self.searchState = .failed
+                failures += 1
             }
+
+            // ② 兜底：搜歌反推（拼音/英文名等在档案接口没结果时仍有概率命中）
+            if results.isEmpty {
+                attempts += 1
+                do {
+                    results = try await KuwoArtist.fetchArtists(keyword: keyword)
+                } catch {
+                    failures += 1
+                }
+            }
+
+            guard !Task.isCancelled, self.searchKeyword == keyword else { return }
+            self.searchResults = results
+            // 两条腿都报错才算失败；"搜到了但没这个人"是 loaded + 空，界面显示"没找到"
+            self.searchState = (results.isEmpty && failures == attempts) ? .failed : .loaded
         }
     }
 

@@ -570,3 +570,34 @@ enum PressTiming {
                           fade: longFade)
     }
 }
+
+// MARK: - 合唱选人小窗（2026-12-05）
+
+/// 播放页点歌手、命中多位时从底部弹的那张小卡。
+///
+/// 老板第二次反馈："弹出的窗口非常非常大，只不过透明度很高"——上一版只把卡片压低了，
+/// 外面还铺着一层跟随 sheet 范围的黑色半透明，看起来就是一扇几乎全屏的窗。
+/// 现在外面那层不画了（交给系统自带压暗），窗口只包住卡片；歌手多了在窗内滚动，
+/// 不再把卡片撑到半屏。
+enum ArtistChooserLayout {
+
+    /// 一行的高度（52 头像 + 上下留白）
+    static let rowHeight: Double = 76
+
+    /// 最多露几行，超过就窗内滚动（4 行 ≈ 320pt，一屏不到五分之二）
+    static let maxVisibleRows = 4
+
+    /// 卡片上下各 8pt 的内边距
+    static let verticalPadding: Double = 16
+
+    /// 内容高度：行数 × 行高，超过上限就封顶
+    static func contentHeight(rows: Int) -> Double {
+        let visible = min(max(0, rows), maxVisibleRows)
+        return Double(visible) * rowHeight + verticalPadding
+    }
+
+    /// 要不要窗内滚动
+    static func scrolls(rows: Int) -> Bool {
+        max(0, rows) > maxVisibleRows
+    }
+}
