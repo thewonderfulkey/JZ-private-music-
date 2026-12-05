@@ -65,6 +65,8 @@ struct NowPlayingView: View {
     /// 合唱（≥2 位歌手）时让用户选"到底找谁"，不默认取第一个
     @State private var artistChoices: [ArtistChoice] = []
     @State private var showArtistChooser = false
+    /// 选完先记下来，等选人 sheet 关掉再打开歌手页（两个 sheet 不能同时弹）
+    @State private var pendingArtistAfterChooser: KuwoArtist.Artist?
 
     // MARK: 尺寸
 
@@ -104,8 +106,6 @@ struct NowPlayingView: View {
         page
             .offset(y: max(0, sheetOffset))
             .opacity(sheetOffset > 0 ? Double(max(0.35, 1 - sheetOffset / 700)) : 1)
-            // 合唱选人：播放页底部的小弹窗（自定义，不用系统 action sheet）
-            .overlay { artistChooserOverlay }
             .sheet(isPresented: $showSourceDetail) {
                 SourceDetailView().environment(player)
             }
@@ -137,6 +137,14 @@ struct NowPlayingView: View {
                 .environment(settings)
                 .environment(downloadFlow)
                 .environment(router)
+            }
+            // 合唱选人：播放页底部的原生小 sheet（高度随条数变），选完再打开歌手页
+            .sheet(isPresented: $showArtistChooser, onDismiss: openPendingArtist) {
+                artistChooserSheet
+                    .presentationDetents([.height(artistChooserHeight)])
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(22)
+                    .presentationBackground(Color(white: 0.11))
             }
             .task {
                 Haptics.prepare()
@@ -473,7 +481,7 @@ struct NowPlayingView: View {
                 artistTarget = hits[0].artist
             } else if hits.count > 1 {
                 artistChoices = hits
-                withAnimation(.easeOut(duration: 0.22)) { showArtistChooser = true }
+                showArtistChooser = true
             } else {
                 searchForArtistName(ArtistSearchRules.simplifiedName(names.first ?? raw))
             }
@@ -493,31 +501,22 @@ struct NowPlayingView: View {
     // MARK: 合唱选人（播放页底部小弹窗）
 
     /// 命中 ≥2 位歌手时盖一层暗底 + 底部小卡；点卡外或「取消」收起。
-    @ViewBuilder
-    private var artistChooserOverlay: some View {
-        if showArtistChooser {
-            ZStack(alignment: .bottom) {
-                Color.black.opacity(0.45)
-                    .ignoresSafeArea()
-                    .onTapGesture { closeArtistChooser() }
-                    .transition(.opacity)
-                artistChooserCard
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 28)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
+    // MARK: 合唱选人（播放页底部小 sheet）
+
+    /// sheet 高度：标题 + 每条 62 + 取消
+    private var artistChooserHeight: CGFloat {
+        CGFloat(72 + artistChoices.count * 62 + 56)
     }
 
-    private var artistChooserCard: some View {
+    private var artistChooserSheet: some View {
         VStack(spacing: 0) {
             Text("要找哪位歌手？")
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
-                .padding(.top, 18)
-                .padding(.bottom, 8)
+                .padding(.top, 6)
+                .padding(.bottom, 6)
 
             ForEach(artistChoices) { choice in
                 Button {
@@ -554,35 +553,32 @@ struct NowPlayingView: View {
             }
 
             Button {
-                closeArtistChooser()
+                showArtistChooser = false
             } label: {
                 Text("取消")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.62))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+                    .padding(.vertical, 12)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+
+            Spacer(minLength: 0)
         }
-        .padding(.bottom, 4)
-        .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color(white: 0.11))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
-                }
-        }
+        .padding(.bottom, 8)
     }
 
     private func chooseArtist(_ artist: KuwoArtist.Artist) {
-        withAnimation(.easeOut(duration: 0.18)) { showArtistChooser = false }
-        artistTarget = artist
+        pendingArtistAfterChooser = artist
+        showArtistChooser = false
     }
 
-    private func closeArtistChooser() {
-        withAnimation(.easeOut(duration: 0.18)) { showArtistChooser = false }
+    /// sheet 关掉之后再打开歌手页：两个 sheet 不能同时弹
+    private func openPendingArtist() {
+        guard let artist = pendingArtistAfterChooser else { return }
+        pendingArtistAfterChooser = nil
+        artistTarget = artist
     }
 
     // MARK: 歌名 / 歌手 / 音质标签（居中）
