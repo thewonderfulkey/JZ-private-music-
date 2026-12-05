@@ -314,7 +314,7 @@ struct SearchView: View {
         case .title:
             return "只看歌名含「\(submittedKeyword)」的 · \(songs.count) 首"
         case .artist:
-            // 歌手档是严格匹配，文案也要说"是"而不是"含"
+            // 歌手档：任一位歌手名**完全等于**关键词（大小写也算不同），文案说"是"
             return "只看歌手是「\(submittedKeyword)」的 · \(songs.count) 首"
         case .album:
             return "只看专辑名含「\(submittedKeyword)」的 · \(songs.count) 首"

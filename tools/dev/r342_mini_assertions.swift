@@ -28,20 +28,37 @@ let fixture = [
     song("葉惠美", singer: "周杰伦", album: "葉惠美", id: "5"),
     // 老板 14:09 截屏第一条：名字里带 waka 的**另一个歌手**，歌手档不能收
     song("Beast (feat. Waka Flocka)", singer: "Mia Martina/Waka Flocka", album: "Beast", id: "6"),
+    // 老板 15:12 录屏：waka 是其中一位（配角也算，老板要求"不要只认主歌手"）
+    song("SHINING LINE*", singer: "Raki、Aine、waka", album: "SHINING LINE", id: "7"),
+    // 老板 15:12："一个字母不一样都不要通过"——全角不行
+    song("フル", singer: "ＷＡＫＡ", album: "フル", id: "8"),
+    // 老板 15:12："大小写也需要判别"——大写 Waka 是另一个账号，不是同一个
+    song("魔怔舔狗小曲", singer: "Waka", album: "魔怔舔狗", id: "9"),
 ]
 
 print("— 四档范围：只收窄，不改顺序，四档长一个样")
-check("综合档原样返回", SearchScopeRules.filter(fixture, scope: .all, keyword: "waka").count == 6)
+check("综合档原样返回", SearchScopeRules.filter(fixture, scope: .all, keyword: "waka").count == 9)
 
 let byArtist = SearchScopeRules.filter(fixture, scope: .artist, keyword: "waka")
-check("歌手档严格：只有真叫 waka 的",
-      byArtist.map(\.platformID) == ["1"], "\(byArtist.map(\.singer))")
-check("歌手档严格：名字里带 waka 的别人（Waka Flocka）不进来",
+check("歌手档：名单里有一位就叫 waka（配角也算）",
+      byArtist.map(\.platformID) == ["1", "7"], "\(byArtist.map(\.singer))")
+check("歌手档：名字里带 waka 的别人（Waka Flocka）不进来",
       !byArtist.contains { $0.platformID == "6" }, "\(byArtist.map(\.singer))")
+check("歌手档：大写 Waka 是另一个账号，不进来",
+      !byArtist.contains { $0.platformID == "9" }, "\(byArtist.map(\.singer))")
+check("歌手档：全角 ＷＡＫＡ 不进来",
+      !byArtist.contains { $0.platformID == "8" }, "\(byArtist.map(\.singer))")
 check("歌手档不会因为歌名对得上就留下",
       !byArtist.contains { $0.platformID == "2" }, "\(byArtist.map(\.name))")
-check("歌手档大小写不敏感",
-      SearchScopeRules.filter(fixture, scope: .artist, keyword: "WAKA").map(\.platformID) == ["1"])
+check("歌手档：搜 Waka（大写）只出大写的那个",
+      SearchScopeRules.filter(fixture, scope: .artist, keyword: "Waka").map(\.platformID) == ["9"])
+check("歌手档：搜 WAKA（全大写）谁都不匹配",
+      SearchScopeRules.filter(fixture, scope: .artist, keyword: "WAKA").isEmpty)
+check("歌手档：搜全角就匹配全角那条",
+      SearchScopeRules.filter(fixture, scope: .artist, keyword: "ＷＡＫＡ").map(\.platformID) == ["8"])
+check("歌手档：繁简仍算同一个字（周杰伦 ↔ 周杰倫）",
+      SearchScopeRules.filter([song("七里香", singer: "周杰倫", album: "七里香", id: "10")],
+                              scope: .artist, keyword: "周杰伦").count == 1)
 check("歌手档唱合唱的另一位不算（Mia Martina 不等于 waka）",
       SearchScopeRules.filter(fixture, scope: .artist, keyword: "Mia Martina").map(\.platformID) == ["6"])
 
@@ -59,7 +76,7 @@ check("专辑档简体命中繁体专辑（繁→简归一）",
 check("专辑档不把歌名命中当专辑命中",
       !SearchScopeRules.filter(fixture, scope: .album, keyword: "晴天").contains { $0.platformID == "3" })
 check("空关键词不收窄",
-      SearchScopeRules.filter(fixture, scope: .title, keyword: "   ").count == 6)
+      SearchScopeRules.filter(fixture, scope: .title, keyword: "   ").count == 9)
 
 print("— 空态文案说清是哪一档没找到")
 check("歌名档", SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名"))

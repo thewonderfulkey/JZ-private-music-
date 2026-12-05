@@ -3498,15 +3498,29 @@ let scopeFixture = [
     // 老板 14:09 截屏第一条：名字里带 waka 的另一个歌手，歌手档不能收
     Song(platform: .netease, platformID: "6", name: "Beast (feat. Waka Flocka)",
          singer: "Mia Martina/Waka Flocka", album: "Beast", duration: 189, picURL: nil),
+    // 老板 15:12 录屏：waka 是名单里的一位（配角也算，老板要求"不要只认主歌手"）
+    Song(platform: .qq, platformID: "7", name: "SHINING LINE*",
+         singer: "Raki、Aine、waka", album: "SHINING LINE", duration: 277, picURL: nil),
+    // 老板 15:12："一个字母不一样都不要通过"——全角不行
+    Song(platform: .kuwo, platformID: "8", name: "フル", singer: "ＷＡＫＡ",
+         album: "フル", duration: 200, picURL: nil),
+    // 老板 15:12："大小写也需要判别"——大写 Waka 是另一个账号
+    Song(platform: .kugou, platformID: "9", name: "魔怔舔狗小曲", singer: "Waka",
+         album: "魔怔舔狗", duration: 140, picURL: nil),
 ]
 check("搜索范围：综合档原样",
-      SearchScopeRules.filter(scopeFixture, scope: .all, keyword: "waka").count == 5)
-check("搜索范围：歌手档严格——只有真叫 waka 的",
-      SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.platformID) == ["1"],
+      SearchScopeRules.filter(scopeFixture, scope: .all, keyword: "waka").count == 8)
+check("搜索范围：歌手档——名单里有一位就叫 waka（配角也算）",
+      SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.platformID) == ["1", "7"],
       "\(SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").map(\.singer))")
-check("搜索范围：歌手档严格——名字里带 waka 的别人不进来",
+check("搜索范围：歌手档——名字里带 waka 的别人不进来",
       !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
           .contains { $0.platformID == "6" })
+check("搜索范围：歌手档——大写 Waka / 全角 ＷＡＫＡ 都不进来",
+      !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
+          .contains { $0.platformID == "9" || $0.platformID == "8" })
+check("搜索范围：歌手档——搜大写 Waka 只出大写那个",
+      SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "Waka").map(\.platformID) == ["9"])
 check("搜索范围：歌手档不会因为歌名对得上就留下",
       !SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka")
           .contains { $0.platformID == "2" })
@@ -3517,7 +3531,7 @@ check("搜索范围：专辑档繁简归一（叶惠美 ↔ 葉惠美）",
       SearchScopeRules.filter(scopeFixture, scope: .album, keyword: "叶惠美").map(\.platformID) == ["3", "5"],
       "\(SearchScopeRules.filter(scopeFixture, scope: .album, keyword: "叶惠美").map(\.album))")
 check("搜索范围：空关键词不收窄",
-      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 5)
+      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 8)
 check("搜索范围：空态文案说清是哪一档",
       SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名")
           && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("歌手叫"))

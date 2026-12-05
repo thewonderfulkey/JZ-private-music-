@@ -564,6 +564,8 @@ enum ArtistSearchRules {
 
     /// 比较用的归一化：**繁→简 + 小写 + 只留字母/数字/汉字**（标点、空格全去掉）。
     /// 比 `squash` 多一步简繁转换——这是"库里明明有、只是显示成繁体/外文/译名"的关键。
+    /// 注意：搜索页「歌手」档**不走这里**——那一档要求"一个字母不一样都不通过、大小写也判"，
+    /// 见 `SearchScopeRules.filter`。
     static func fold(_ s: String) -> String {
         simplifiedName(s).lowercased().filter { $0.isLetter || $0.isNumber }
     }

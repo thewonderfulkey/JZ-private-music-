@@ -207,20 +207,28 @@ enum SearchScopeRules {
 
     /// 把结果收窄到"这个词确实出现在那个字段里"。`.all` 原样返回。
     static func filter(_ songs: [Song], scope: SearchScope, keyword: String) -> [Song] {
-        let q = fold(keyword)
-        guard !q.isEmpty else { return songs }
         switch scope {
         case .all:
             return songs
-        case .title:
-            return songs.filter { fold($0.name).contains(q) }
         case .artist:
-            // 严格：按分隔符拆开认真名，任一段**等于**关键词才算
+            // 2026-12-05 第四次（老板）：**一位歌手名等于关键词就算通过；一个字母不一样都不通过，
+            // 大小写也要判**。只做繁→简（中文繁简是同一个字），不转小写、也不转全半角。
+            //   · `waka`、`Waka & X`、`Raki、Aine、waka` → 通过（他确实在这首歌的歌手名单里）
+            //   · `Waka`（大写）、`ＷＡＫＡ`（全角）、`Waka Flocka` → 不通过
+            let exact = ArtistSearchRules.simplifiedName(keyword)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !exact.isEmpty else { return songs }
             return songs.filter { song in
-                ArtistSearchRules.tapNames(song.singer).contains { fold($0) == q }
+                ArtistSearchRules.tapNames(song.singer).contains {
+                    ArtistSearchRules.simplifiedName($0) == exact
+                }
             }
-        case .album:
-            return songs.filter { fold($0.album).contains(q) }
+        case .title, .album:
+            let q = fold(keyword)
+            guard !q.isEmpty else { return songs }
+            return scope == .title
+                ? songs.filter { fold($0.name).contains(q) }
+                : songs.filter { fold($0.album).contains(q) }
         }
     }
 
