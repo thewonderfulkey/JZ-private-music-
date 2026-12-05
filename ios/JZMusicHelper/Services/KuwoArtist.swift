@@ -595,6 +595,21 @@ enum ArtistSearchRules {
         return out
     }
 
+    /// 同一位歌手只留第一次出现：返回应该丢掉的下标。
+    ///
+    /// 场景（2026-12-05 老板截屏）：`R!N/Gemie` 是**双人组合的名字**（名字里天然带 `/`），
+    /// 播放页按 `/` 拆成 `R!N`、`Gemie` 两段，两段各自都解析到同一位歌手 →
+    /// 卡片里出两行同名同头像。名字段数 ≠ 人数，所以按**解析出来的歌手 id** 去重。
+    /// id 为空的是"未收录"行，彼此不是同一个人，各自保留。
+    static func duplicateArtistIndices(_ ids: [String]) -> Set<Int> {
+        var seen: Set<String> = []
+        var duplicates: Set<Int> = []
+        for (index, id) in ids.enumerated() where !id.isEmpty {
+            if !seen.insert(id).inserted { duplicates.insert(index) }
+        }
+        return duplicates
+    }
+
     /// 从搜歌记录里挑"这位歌手的一张图"（`web_artistpic_short`，相对路径）。
     ///
     /// 只认**确实挂了他名字**的记录：

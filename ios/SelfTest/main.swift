@@ -3481,6 +3481,44 @@ check("未收录头像：只有合唱记录时用合唱那张",
 check("未收录头像：一条都没挂他 → 不留图（退当前歌封面，别贴别人的脸）",
       ArtistSearchRules.songCover(records: [unrelatedCover], artistName: "超かぐや姫！") == nil)
 
+// MARK: 2026-12-05（v2.4.164）搜索范围 + 同名歌手去重
+//
+// 老板 13:17：搜 waka 只有综合档，回来一屏各国的同名 Waka；
+// 以及 `R!N/Gemie`（组合名里带 `/`）拆开后两段都指向同一位 → 出两行同名。
+
+let scopeFixture = [
+    Song(platform: .kuwo, platformID: "1", name: "ススメ", singer: "waka",
+         album: "ススメ", duration: 240, picURL: nil),
+    Song(platform: .kuwo, platformID: "2", name: "Waka Waka", singer: "Shakira",
+         album: "Listen Up!", duration: 200, picURL: nil),
+    Song(platform: .kuwo, platformID: "3", name: "晴天", singer: "周杰伦",
+         album: "叶惠美", duration: 269, picURL: nil),
+    Song(platform: .kuwo, platformID: "5", name: "葉惠美", singer: "周杰伦",
+         album: "葉惠美", duration: 269, picURL: nil),
+]
+check("搜索范围：综合档原样",
+      SearchScopeRules.filter(scopeFixture, scope: .all, keyword: "waka").count == 4)
+check("搜索范围：歌手档原样（换整份数据，不在本地筛）",
+      SearchScopeRules.filter(scopeFixture, scope: .artist, keyword: "waka").count == 4)
+check("搜索范围：歌名档只留歌名命中的（歌手叫 waka 不算）",
+      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.platformID) == ["2"],
+      "\(SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "waka").map(\.name))")
+check("搜索范围：专辑档繁简归一（叶惠美 ↔ 葉惠美）",
+      SearchScopeRules.filter(scopeFixture, scope: .album, keyword: "叶惠美").map(\.platformID) == ["3", "5"],
+      "\(SearchScopeRules.filter(scopeFixture, scope: .album, keyword: "叶惠美").map(\.album))")
+check("搜索范围：空关键词不收窄",
+      SearchScopeRules.filter(scopeFixture, scope: .title, keyword: "  ").count == 4)
+check("搜索范围：空态文案说清是哪一档",
+      SearchScopeRules.emptyDescription(scope: .title, keyword: "x").contains("歌名")
+          && SearchScopeRules.emptyDescription(scope: .artist, keyword: "x").contains("酷我"))
+
+check("同名去重：两段名字指向同一位歌手 → 去掉后一行",
+      ArtistSearchRules.duplicateArtistIndices(["100", "100", "200"]) == [1])
+check("同名去重：未收录行（id 空）各自保留",
+      ArtistSearchRules.duplicateArtistIndices(["", "", "300"]).isEmpty)
+check("同名去重：不同的人一个都不去",
+      ArtistSearchRules.duplicateArtistIndices(["1", "2", "3"]).isEmpty)
+
 section("2026-11-26 酷我封面下线 / 酷狗歌手头像不再当封面")
 
 // 老板 2026-11-26 拍板：只废酷我封面 API，音频照用。

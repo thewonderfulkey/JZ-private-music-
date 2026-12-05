@@ -511,8 +511,20 @@ struct NowPlayingView: View {
             for (index, name) in names.enumerated() {
                 guard showArtistChooser else { return }   // 用户已经关掉 / 选走了，别再白跑
                 let row = await resolveArtist(name: name, index: index, songCover: songCover)
-                guard showArtistChooser, index < artistChoices.count else { return }
-                artistChoices[index] = row
+                guard showArtistChooser else { return }
+                if let slot = artistChoices.firstIndex(where: { $0.id == row.id }) {
+                    artistChoices[slot] = row
+                }
+            }
+
+            // 2026-12-05（老板截屏）：名字段数 ≠ 人数。
+            // `R!N/Gemie` 是双人组合的名字（名字里带 `/`），拆出来的两段会解析到同一位歌手；
+            // 以前会出两行同名同头像。按**解析出来的歌手 id** 去重，同一个 id 只留第一行。
+            let duplicates = ArtistSearchRules.duplicateArtistIndices(artistChoices.map { $0.artist.id })
+            if !duplicates.isEmpty {
+                artistChoices = artistChoices.enumerated()
+                    .filter { !duplicates.contains($0.offset) }
+                    .map { $0.element }
             }
         }
     }
@@ -548,11 +560,15 @@ struct NowPlayingView: View {
 
     /// 退回搜索：收起播放页 → 切到发现 → 用 AppRouter 现成的 pendingSearch 让发现页把搜索页推出来。
     /// `suppressSearchFocus` 保证**不自动弹键盘**（老板 2026-12-05）。
-    private func searchForArtistName(_ keyword: String) {
+    ///
+    /// 2026-12-05 第二次（老板）：**默认落到「歌手」档**——点歌手是为了找这个人，
+    /// 落回综合档会被同名的别人淹没（waka 这种名字）。
+    private func searchForArtistName(_ keyword: String, scope: SearchScope = .artist) {
         artistTarget = nil
         router.suppressSearchFocus = true
         router.showPlayer = false
         router.tab = .discover
+        router.pendingSearchScope = scope
         router.pendingSearch = keyword
     }
 

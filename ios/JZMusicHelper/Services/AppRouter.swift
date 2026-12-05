@@ -66,6 +66,9 @@ final class AppRouter {
     var tab: Tab = .discover
     /// 待消费的搜索词（搜索页取走后置 nil）
     var pendingSearch: String?
+    /// 2026-12-05（老板）：程序化打开搜索时顺带指定**搜索范围**。
+    /// 播放页点"未收录"歌手时传 `.artist` —— 直接进歌手档，不再落到综合档被同名的别人淹没。
+    var pendingSearchScope: SearchScope?
     /// 2026-12-05（老板）：程序化打开搜索时**不要自动弹键盘**（点歌手兜底进搜索的场景）。
     /// 搜索页消费一次后复位；用户自己点输入框时照常弹。
     var suppressSearchFocus = false
