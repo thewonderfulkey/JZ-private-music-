@@ -4824,6 +4824,41 @@ do {
                                        expectedBytes: 0) == .ok(215.45))
 }
 
+section("下载：本地文件坏路径 + 无损最小体积（2026-12-06）")
+
+do {
+    // 本地文件（已下载）和播放缓存是两条失败路径：
+    // 前者没有“删缓存重取”的自动路径，必须由播放层标失败并改网络。
+    check("本地文件不是播放缓存",
+          PlaybackCacheRules.isDownloadedLocalSource("本地文件")
+            && !PlaybackCacheRules.isCacheBackedLocalSource("本地文件"))
+    check("播放缓存仍按播放缓存处理",
+          PlaybackCacheRules.isCacheBackedLocalSource("播放缓存")
+            && !PlaybackCacheRules.isDownloadedLocalSource("播放缓存"))
+
+    // 上游不给 Content-Length 时，旧的字节校验会跳过；
+    // 无损加一条“按曲目时长算的最小体积”，拦截截断的 FLAC。
+    let tinyLossless = DownloadIntegrityRules.Facts(container: "flac", durationSec: 229.5,
+                                                    bytes: 5_000_000)
+    if case .reject(let r) = DownloadIntegrityRules.check(
+        facts: tinyLossless, displayedTitle: "See You Again",
+        displayedSinger: "Wiz Khalifa", displayedDurationSec: 229,
+        matchedName: nil, matchedSinger: nil, expectedBytes: 0, isLossless: true) {
+        check("5MB 的“无损” → 拒", r.contains("不完整"), r)
+    } else {
+        check("5MB 的“无损” → 拒", false)
+    }
+
+    let fullLossless = DownloadIntegrityRules.Facts(container: "flac", durationSec: 229.53,
+                                                    bytes: 22_898_323)
+    check("22.9MB / 229.5s 的真无损 → 放行",
+          DownloadIntegrityRules.check(
+            facts: fullLossless, displayedTitle: "See You Again",
+            displayedSinger: "Wiz Khalifa", displayedDurationSec: 229,
+            matchedName: nil, matchedSinger: nil, expectedBytes: 0,
+            isLossless: true) == .ok(229.53))
+}
+
 section("多源：酷我三条独立后端 + QQ 两条")
 do {
     let all = SourceRegistry.all

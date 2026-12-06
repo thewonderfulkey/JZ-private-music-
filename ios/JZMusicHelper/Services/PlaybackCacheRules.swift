@@ -91,6 +91,12 @@ enum PlaybackCacheRules {
         backendName == "播放缓存"
     }
 
+    /// 已下载的本地文件（不是播放缓存）：播不出来时必须标失败、改网络。
+    /// 它和"播放缓存"是两条不同的失败路径——缓存坏了可以删缓存重取，下载文件没有这条自动路径。
+    static func isDownloadedLocalSource(_ backendName: String) -> Bool {
+        backendName == "本地文件"
+    }
+
     /// 一个坏缓存文件最多让 App 重试几次（0 = 只回网络重取一次，不许原地打转）
     static let maxCachedFileFallbacks = 1
 

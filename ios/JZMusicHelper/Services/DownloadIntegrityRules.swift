@@ -62,7 +62,8 @@ enum DownloadIntegrityRules {
                       displayedTitle: String, displayedSinger: String,
                       displayedDurationSec: Int,
                       matchedName: String?, matchedSinger: String?,
-                      expectedBytes: Int64) -> Verdict {
+                      expectedBytes: Int64,
+                      isLossless: Bool = false) -> Verdict {
         // ① 容器：认不出 = 不可信（宁可不要）
         guard isKnownContainer(facts.container) else {
             return .reject("文件头认不出音频容器（\(facts.container)），已删除")
@@ -76,6 +77,12 @@ enum DownloadIntegrityRules {
            !DownloadGuard.isComplete(actual: facts.bytes, expected: expectedBytes) {
             return .reject("文件不完整（\(DownloadGuard.sizeText(facts.bytes)) / "
                            + "预期 \(DownloadGuard.sizeText(expectedBytes))），已删除")
+        }
+        // ③b 无损的最小体积：上游不给 Content-Length 时上面那条会跳过；
+        // 这里用曲目时长兜一条下限，避免把截断的 FLAC 标成"已下载"（2026-12-06 0:00 循环的源头）。
+        if isLossless, displayedDurationSec >= 120, facts.bytes < 10_000_000 {
+            return .reject("无损文件只有 \(facts.bytes / 1_048_576)MB"
+                           + "（\(displayedDurationSec)s 的歌应 ≥10MB），不完整")
         }
         // ④ 长度：这就是《众》的真正判据（3:17 vs 3:35）
         if displayedDurationSec > 0 {

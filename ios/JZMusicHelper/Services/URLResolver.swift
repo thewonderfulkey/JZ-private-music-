@@ -621,13 +621,19 @@ enum DownloadResolver {
         let start = Date()
         var notes: [String] = []
         var debug: [String] = []
-        debug.append("源曲 \(song.name) | \(song.singer) | \(song.durationSec)s | \(song.platform.shortName)")
+        debug.append("源曲 \(song.name) | \(song.singer) | \(song.durationSec)s | \(song.platform.shortName) | id=\(song.platformID)")
 
         // ① 收集：两条线并发
         //    A. 本平台后端 + 妖狐（不需要搜索，最快出结果）
         //    B. 搜索同曲候选（含网易专用检索），拿到后逐个解析
         //    A 从 t=0 开始；B 的解析受剩余预算约束。总耗时 ≈ max(A, 搜索 + B)。
-        async let primaryTask = collect(jobs: primaryJobs(for: song), want: want, deadline: deadline)
+        let primaryList = primaryJobs(for: song)
+        let cooling = primaryList.filter { BackendHealth.shared.isCoolingDown($0.adapter.name) }
+            .map(\.adapter.name)
+        if !cooling.isEmpty {
+            debug.append("冷却中：\(cooling.joined(separator: "/"))")
+        }
+        async let primaryTask = collect(jobs: primaryList, want: want, deadline: deadline)
         let found = await SameSongCrossResolver.candidateList(
             song: song, quality: want, triedKeys: TriedKeys(), forDownload: true)
         let left = max(4, deadline - Date().timeIntervalSince(start))

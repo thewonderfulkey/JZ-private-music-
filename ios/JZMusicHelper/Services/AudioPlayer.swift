@@ -1571,6 +1571,13 @@ final class PlayerEngine {
                                                     reason: "缓存文件读不出来") {
                         break
                     }
+                    // ①b 播的是"已下载的本地文件"且它读不出来：标失败、改网络一次。
+                    // 不能走下面的 rejectSource——loadCurrent 会再次优先命中同一文件，
+                    // 形成 0:00 +「已换源」死循环（2026-12-06 录屏）。
+                    if self.handleDownloadedFileFailure(song: song, source: source,
+                                                        reason: "本地文件播不出来") {
+                        break
+                    }
                     // ② 走缓存层时"读不到"意味着连"同一份文件"都找不到了 → 停，不换源、不跳歌
                     if self.cacheSession != nil {
                         self.stopBecauseFileUnavailable(reason: "音频读取失败")
@@ -1618,6 +1625,10 @@ final class PlayerEngine {
                 guard let self else { return }
                 if self.handleCachedFileFailure(song: song, source: source,
                                                 reason: "缓存文件播到一半断了") {
+                    return
+                }
+                if self.handleDownloadedFileFailure(song: song, source: source,
+                                                    reason: "本地文件播到一半断了") {
                     return
                 }
                 if self.cacheSession != nil {
@@ -1864,6 +1875,24 @@ final class PlayerEngine {
         cachedFileFallbacks += 1
         PlaybackTrace.shared.log("缓存文件坏", "\(song.name)：\(reason)，删掉改网络")
         statusText = "缓存文件读不出来，改走网络"
+        beginResolveBackgroundTask()
+        beginLoad()
+        return true
+    }
+
+    /// 已下载的本地文件播不出来：标失败、清本地路径缓存，改走网络一次。
+    ///
+    /// 与 `handleCachedFileFailure` 的区别：缓存坏了可以删缓存重取；
+    /// 下载文件坏了没有自动重下路径，必须先把它从"可播放的本地文件"里摘掉，
+    /// 否则 `loadCurrent` 每次都会再次命中它，屏幕停在 0:00 反复「已换源」。
+    @discardableResult
+    private func handleDownloadedFileFailure(song: Song, source: StreamSource,
+                                             reason: String) -> Bool {
+        guard PlaybackCacheRules.isDownloadedLocalSource(source.backendName) else { return false }
+        DownloadManager.shared.markLocalFileBroken(song: song, reason: reason)
+        PlaybackTrace.shared.log("本地文件坏", "\(song.name)：\(reason)，已标记失败改在线")
+        statusText = "本地文件损坏，已改在线播放"
+        errorText = "本地文件损坏，已改在线播放"
         beginResolveBackgroundTask()
         beginLoad()
         return true

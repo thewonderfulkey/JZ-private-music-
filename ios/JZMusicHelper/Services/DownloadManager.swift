@@ -470,6 +470,32 @@ final class DownloadManager: NSObject, ObservableObject {
         return found
     }
 
+    /// 已下载的本地文件播不出来（坏文件/截断）：把它标成失败，并清掉本地路径缓存。
+    ///
+    /// 为什么不能只像播放缓存那样"删缓存再重取"：下载文件没有自动重下路径，
+    /// 而 `loadCurrent` 会优先命中它；不清状态就会 `rejectSource → beginLoad → 又命中`，
+    /// 屏幕停在 0:00 反复弹「已换源」（2026-12-06 录屏）。
+    ///
+    /// 不删文件：用户可以在下载页看到失败记录并自行删除；`localFileURL` 不会再返回它。
+    @MainActor
+    func markLocalFileBroken(song: Song, reason: String) {
+        localFileCache.removeValue(forKey: song.id)
+        rowFacts.removeValue(forKey: song.id)
+        guard let idx = items.firstIndex(where: {
+            $0.song.id == song.id && $0.status == .completed
+        }) else {
+            markDirectoryCacheDirty()
+            return
+        }
+        var item = items[idx]
+        item.status = .failed
+        item.progress = 0
+        item.errorMessage = "本地文件损坏：\(reason)"
+        items[idx] = item
+        persist()
+        markDirectoryCacheDirty()
+    }
+
     /// 按记录在 `Download/Music`（以及旧版 `Music`）里找回音频文件
     ///
     /// 第 41 轮 P1-1：不再每首 `contentsOfDirectory` 一次。
@@ -1589,7 +1615,8 @@ extension DownloadManager: URLSessionDownloadDelegate {
             displayedDurationSec: item.song.durationSec,
             matchedName: item.matchedName,
             matchedSinger: item.matchedSinger,
-            expectedBytes: expected)
+            expectedBytes: expected,
+            isLossless: item.quality == .lossless)
         switch integrity {
         case .reject(let reason):
             try? FileManager.default.removeItem(at: target)

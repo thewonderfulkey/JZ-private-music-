@@ -88,6 +88,8 @@ final class DownloadFlow {
     private(set) var want: QualityLevel = .lossless
     private(set) var offer: Offer?
     private(set) var message: String?
+    /// 最近一次取源的完整诊断（失败时也保留，供“取源诊断”现场看）
+    private(set) var lastDebug: [String] = []
     /// 已经开始过下载（用来把按钮文案从"开始下载"换成"重新下载"）
     private(set) var startedDownload = false
 
@@ -143,6 +145,7 @@ final class DownloadFlow {
         startedDownload = false
         stage = .choosing
         isPresented = true
+        lastDebug = []
     }
 
     func dismiss() {
@@ -151,6 +154,7 @@ final class DownloadFlow {
         stage = .choosing
         offer = nil
         message = nil
+        lastDebug = []
     }
 
     // MARK: 选档 → 取源
@@ -178,8 +182,16 @@ final class DownloadFlow {
                 plan = await DownloadResolver.plan(song: song, want: quality)
                 guard !Task.isCancelled else { return }
             }
+            lastDebug = plan.debug
+            PlaybackTrace.shared.log("下载取源", "\(song.name)：\(plan.debug.joined(separator: " / "))")
             apply(plan)
         }
+    }
+
+    /// 失败后原档重试（例如落月风控冷却 5 分钟后）。
+    func retry() {
+        guard let song else { return }
+        choose(want)
     }
 
     private func apply(_ plan: DownloadResolver.Plan) {
@@ -200,7 +212,8 @@ final class DownloadFlow {
                           debug: plan.debug)
             stage = .offer
         } else {
-            message = "这首歌四家都取不到音源。换一首，或稍后再试。"
+            message = "这首歌暂时没有可用音源（可能是风控冷却/候选被拒）。"
+                + "点下面的「取源诊断」看详情；稍后点「重试」再来一次。"
             stage = .failed
         }
     }

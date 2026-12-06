@@ -308,8 +308,11 @@ struct DownloadSheet: View {
             Text(flow.message ?? "下载没能开始")
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
+            if !flow.lastDebug.isEmpty {
+                diagnostics(flow.lastDebug)
+            }
             HStack(spacing: Tokens.Spacing.l) {
-                Button("重新选档") { flow.choose(flow.want) }
+                Button("重试") { flow.retry() }
                     .font(.footnote.weight(.semibold))
                 Button("关闭") { flow.dismiss() }
                     .font(.footnote)
