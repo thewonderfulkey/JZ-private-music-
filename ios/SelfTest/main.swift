@@ -5000,6 +5000,56 @@ do {
           true, "留作记录：QQ 兜底只能走 meting tencent")
 }
 
+section("QQ 搜索：移动端点优先（2026-12-06 A 方案）")
+
+do {
+    let u = QQSearchAdapter.mobileURL(keyword: "晴天", limit: 20, page: 1)
+    check("第一腿走 shc 移动端点",
+          u.contains("shc.y.qq.com/soso/fcgi-bin/search_for_qq_cp"), u)
+    check("带 from=android", u.contains("from=android"), u)
+    check("关键词已 URL 编码", u.contains("w=%E6%99%B4%E5%A4%A9"), u)
+    check("页码/条数正确", u.contains("p=1") && u.contains("n=20"), u)
+
+    let capped = QQSearchAdapter.mobileURL(keyword: "x", limit: 999, page: 0)
+    check("limit 夹到 50、page 夹到 1",
+          capped.contains("n=50") && capped.contains("p=1"), capped)
+
+    let web = QQSearchAdapter.webURL(keyword: "晴天", limit: 20, page: 2)
+    check("第二腿仍是 c.y 网页搜索",
+          web.contains("c.y.qq.com/soso/fcgi-bin/client_search_cp") && web.contains("p=2"), web)
+
+    check("超时分配 2s / 3s（总 7s，外层 8s）",
+          QQSearchAdapter.mobileTimeout == 2 && QQSearchAdapter.webTimeout == 3)
+
+    check("第 1 页用 shc", QQSearchAdapter.usesMobileFirst(page: 1))
+    check("翻页直接走 c.y（shc 分页未验）", !QQSearchAdapter.usesMobileFirst(page: 2))
+
+    let fixture: [String: Any] = [
+        "code": 0,
+        "data": ["song": ["list": [[
+            "songname": "晴天",
+            "songmid": "0039MnYb0qxYhV",
+            "singer": [["name": "周杰伦"]],
+            "albumname": "叶惠美",
+            "albummid": "000MkMni19ClKG",
+            "interval": 269
+        ]]]]
+    ]
+    let songs = QQSearchAdapter.parse(fixture)
+    check("解析出 1 首", songs?.count == 1, "\(songs?.count ?? -1)")
+    check("mid / 专辑 / 时长 / 封面",
+          songs?.first?.platformID == "0039MnYb0qxYhV"
+            && songs?.first?.album == "叶惠美"
+            && songs?.first?.durationSec == 269
+            && songs?.first?.picURL?.contains("000MkMni19ClKG") == true,
+          songs?.first?.picURL ?? "nil")
+
+    let codeErr: [String: Any] = ["code": 1, "data": ["song": ["list": []]]]
+    check("code != 0 当失败", QQSearchAdapter.parse(codeErr) == nil)
+    let empty: [String: Any] = ["code": 0, "data": ["song": ["list": []]]]
+    check("空 list 当失败", QQSearchAdapter.parse(empty) == nil)
+}
+
 section("QQ 取流：110001 风控先重试一次，别立刻熔断")
 
 do {

@@ -19,31 +19,80 @@ extension SearchAdapter {
 struct QQSearchAdapter: SearchAdapter {
     let platform: MusicPlatform = .qq
 
+    /// 2026-12-06（A 方案）：QQ 搜索改成三段，总预算 7s（外层 SearchService 8s）：
+    ///   ① shc 移动搜索 2s（实测 369ms / 499ms，20 条/页，结构同 c.y）
+    ///   ② c.y 网页搜索 3s（本机 1.5–2.0s；原先是 7s，作为第二腿不再独自扛满预算）
+    ///   ③ meting 2s（最后兜底）
+    ///
+    /// 历史：2026-11-21 把 c.y 从 4s 提到 7s（4s 在蜂窝网误报超时），但 7s 会把 meting 饿死
+    /// （外层 8s，第一条一卡第二条只剩 1s）。这次不是"再降 c.y 的超时"，而是把实测更快的
+    /// 官方移动入口放第一腿；desktop 端 2026-11 就换过 `search_for_qq_cp`，iOS 一直没搬。
+    static let mobileTimeout: TimeInterval = 2
+    static let webTimeout: TimeInterval = 3
+
     func search(keyword: String, limit: Int, page: Int = 1) async throws -> [Song] {
-        let url = "https://c.y.qq.com/soso/fcgi-bin/client_search_cp"
-            + "?p=\(max(1, page))&n=\(limit)&w=\(APIClient.encode(keyword))&format=json"
-        // 2026-11-21：官方这条在真机上会"卡住不回"（老板截图：QQ ⚠️超时）。
-        // 实测本机 4/4 成功但 1.5–2.0s —— 4s 上限在蜂窝网/弱信号下必误报"超时"，
-        // 所以放到 7s（`SearchService.perSourceTimeout` 是 8s，留 1s 余量），超时/空结果再兜底。
-        if let json = try? await APIClient.shared.getJSON(
-                url, headers: ["Referer": "https://y.qq.com/"], timeout: 7),
-           let list = json.nested(["data", "song", "list"]) as? [[String: Any]] {
-            let songs = Self.songs(fromQQ: list)
-            if !songs.isEmpty { return songs }
+        // 第 1 页走 shc；翻页（page>1）直接走 c.y——shc 的分页没单独验证过，
+        // 不能用"它可能忽略 p、又回第 1 页"的结果冒充第 2 页。
+        if Self.usesMobileFirst(page: page),
+           let songs = await Self.mobileSearch(keyword: keyword, limit: limit, page: page) {
+            return songs
         }
-        // 兜底：meting 的 tencent 搜索（2026-11-21 实测 200 / 1.2–2.0s，`url` 里带的就是**真 songmid**）。
-        // 注意：gdstudio 的 `source=tencent` 实测 **400 / 503**——它只支持 netease，
-        // 以前那段"用 gdstudio 兜 QQ"是死代码，等于 QQ 一超时就 0 条候选。
+        if let songs = await Self.webSearch(keyword: keyword, limit: limit, page: page) {
+            return songs
+        }
+        // 最后兜底：meting 的 tencent 搜索（2026-11-21 实测 200 / 1.2–2.0s，
+        // `url` 里带的就是**真 songmid**）。注意：gdstudio 的 `source=tencent`
+        // 实测 **400 / 503**——它只支持 netease，别再写回去。
         let fallback = await Self.metingTencentSearch(keyword: keyword, limit: limit)
         if !fallback.isEmpty { return fallback }
         throw APIError.timeout
+    }
+
+    /// 只有第 1 页用 shc；翻页留给已验证的 c.y。
+    static func usesMobileFirst(page: Int) -> Bool { page <= 1 }
+
+    /// 第一腿：QQ 官方移动搜索。参数用 2026-12-06 实测通过的最小集合。
+    static func mobileURL(keyword: String, limit: Int, page: Int) -> String {
+        let n = min(max(1, limit), 50)
+        return "https://shc.y.qq.com/soso/fcgi-bin/search_for_qq_cp"
+            + "?p=\(max(1, page))&n=\(n)&w=\(APIClient.encode(keyword))&format=json&from=android"
+    }
+
+    /// 第二腿：c.y 网页搜索（保留 2026-11-21 的可用链路，作为 shc 失败时的备源）。
+    static func webURL(keyword: String, limit: Int, page: Int) -> String {
+        return "https://c.y.qq.com/soso/fcgi-bin/client_search_cp"
+            + "?p=\(max(1, page))&n=\(limit)&w=\(APIClient.encode(keyword))&format=json"
+    }
+
+    /// 两条腿的响应结构一致：`code == 0` 且 `data.song.list` 非空才算成功。
+    /// 空结果返回 nil，让下一腿接手——不要用"200 但 0 条"当成功。
+    static func parse(_ json: [String: Any]) -> [Song]? {
+        if let code = json["code"] as? Int, code != 0 { return nil }
+        guard let list = json.nested(["data", "song", "list"]) as? [[String: Any]] else { return nil }
+        let songs = Self.songs(fromQQ: list)
+        return songs.isEmpty ? nil : songs
+    }
+
+    static func mobileSearch(keyword: String, limit: Int, page: Int) async -> [Song]? {
+        guard let json = try? await APIClient.shared.getJSON(
+            mobileURL(keyword: keyword, limit: limit, page: page),
+            headers: ["Referer": "https://y.qq.com/"], timeout: mobileTimeout) else { return nil }
+        return parse(json)
+    }
+
+    static func webSearch(keyword: String, limit: Int, page: Int) async -> [Song]? {
+        guard let json = try? await APIClient.shared.getJSON(
+            webURL(keyword: keyword, limit: limit, page: page),
+            headers: ["Referer": "https://y.qq.com/"], timeout: webTimeout) else { return nil }
+        return parse(json)
     }
 
     /// meting（qijieya）的 tencent 搜索 → Song；id 从 `url=…?server=tencent&type=url&id=<songmid>` 里取
     static func metingTencentSearch(keyword: String, limit: Int) async -> [Song] {
         let url = "https://api.qijieya.cn/meting/?server=tencent&type=search&id="
             + APIClient.encode(keyword)
-        guard let raw = try? await APIClient.shared.getJSONArray(url, timeout: 8) else { return [] }
+        // 第三腿只有 2s：总预算 2+3+2=7s，给 SearchService 的 8s 外层留 1s。
+        guard let raw = try? await APIClient.shared.getJSONArray(url, timeout: 2) else { return [] }
         let items = raw.compactMap { $0 as? [String: Any] }
         var seen = Set<String>()
         var out: [Song] = []

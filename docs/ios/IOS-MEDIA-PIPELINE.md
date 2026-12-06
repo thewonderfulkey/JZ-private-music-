@@ -31,7 +31,7 @@
 
 | 用途 | 服务 / 域名 | 端点 | 现状 |
 |---|---|---|---|
-| 搜索 · QQ | `c.y.qq.com` | `/soso/fcgi-bin/client_search_cp` | 20 条/页，正常 |
+| 搜索 · QQ | `shc.y.qq.com` → `c.y.qq.com` | 第一腿 `/soso/fcgi-bin/search_for_qq_cp`（`from=android`，2s）→ 第二腿 `/soso/fcgi-bin/client_search_cp`（3s）→ meting（2s） | 2026-12-06 起：第一腿实测 0.37–0.50s / 20 条；第二腿 1.5–2.0s；总 7s < 外层 8s |
 | 搜索 · 网易 | `music.163.com` | `/api/search/get` + `/api/song/detail`（补封面） | 20 条/页，正常 |
 | 搜索 · 酷我 | `search.kuwo.cn` | `/r.s`（`vipver=MUSIC_8.7.8.0_WX`） | 正常；`MVPIC` 约 78% 有图 |
 | 搜索 · 酷狗 | `mobiles.kugou.com` | `/api/v3/search/song` | 正常（旧 `mobilecdn` 证书不匹配已弃用） |
@@ -61,6 +61,9 @@
   被合并掉的平台版本**没有丢**——播放时 `SameSongCrossResolver` 还会用它补源。
 - 各平台细节：
   - QQ：`songmid` 进 `platformID`，封面用 `albummid` 拼 `y.gtimg.cn/.../T002R300x300M000<mid>.jpg`；
+    搜索是**三段**：`shc` 移动端点 2s → `c.y` 网页 3s → meting 2s（总 7s，外层 8s）；
+    第一腿实测 0.37–0.50s，2026-12-06 起把 `c.y` 从 7s 首腿降为第二腿；
+    **只有第 1 页走 `shc`，翻页直接走 `c.y`**（`shc` 分页未验）；
   - 网易：搜索只回 id，封面再打一次 `/api/song/detail`（20 首一次）；
   - 酷我：`MUSICRID` 去掉 `MUSIC_` 当前缀当 rid；`KuwoParser` 过滤相关性；整页都是变体时也返回变体（避免"0 首"）；
   - 酷狗：`hash` 进 `platformID`，封面取 `trans_param.union_cover`（`{size}`→500）。
