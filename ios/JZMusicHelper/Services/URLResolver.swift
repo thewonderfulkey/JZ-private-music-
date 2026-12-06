@@ -326,12 +326,16 @@ enum SameSongCrossResolver {
 
     static func candidateList(song: Song, quality: QualityLevel,
                               triedKeys: TriedKeys, forDownload: Bool) async -> CandidateSet {
-        // 2026-11-26：搜索词要能降级。平台把歌手写成上传者时（「小酒」），
-        // 用原名搜得到的只有无关结果或零条；这时才换「去括号歌名 + 括号里的歌手」再搜一次。
-        let queries = SearchQueryVariants.queries(name: song.name, singer: song.singer)
+        // 2026-12-06：下载要“全源”，搜索词也必须给足；只取 2 条时，
+        // “只搜歌名”这条兜底根本轮不到（See You Again 的酷我无损就漏在这里）。
+        // 播放仍只取 2 条、仍用原 `queries`，保持原来的响应速度。
+        let queries = forDownload
+            ? SearchQueryVariants.downloadQueries(name: song.name, singer: song.singer)
+            : SearchQueryVariants.queries(name: song.name, singer: song.singer)
         guard let kw = queries.first else { return CandidateSet() }
         var cands: [Song] = []
-        for q in queries.prefix(2) {
+        let queryLimit = forDownload ? 4 : 2
+        for q in queries.prefix(queryLimit) {
             let results = await SearchService.shared.searchAll(
                 keyword: q, limit: 30, forDownload: forDownload)
             let flat = results.flatMap { $0.songs }

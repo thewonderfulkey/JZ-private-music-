@@ -72,5 +72,16 @@ let local = Song.make(platform: .kugou, platformID: "local",
 check("feat 括号 + 歌手分隔符 + 专辑不同 → 认同一首",
       FavoriteRules.isSameRecording(local, qqBad))
 
+print("— 下载全源：搜索词必须有“只搜歌名”兜底")
+let qs = SearchQueryVariants.downloadQueries(name: "See You Again",
+                                             singer: "Wiz Khalifa/Charlie Puth")
+check("无括号歌名也生成 title-only 搜索词",
+      qs.contains("See You Again"), "queries=\(qs)")
+check("歌名+歌手仍是第一条", qs.first?.hasPrefix("See You Again ") == true,
+      "queries=\(qs)")
+check("普通 queries 不新增播放搜索词（速度不变）",
+      SearchQueryVariants.queries(name: "See You Again",
+                                  singer: "Wiz Khalifa/Charlie Puth").count == 1)
+
 print("\n结果：通过 \(pass) / 失败 \(fail.count)")
 

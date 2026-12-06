@@ -589,6 +589,9 @@ private struct PressFeedbackSurface<Content: View>: View {
 
     var body: some View {
         content
+            // 0×0 探针：关掉所在 UIScrollView/List 的 delaysContentTouches。
+            // 没有它，快速点按时 isPressed=true 撑不到渲染，只剩长按有反馈（2026-12-06 复现）。
+            .background(ScrollTouchFix().frame(width: 1, height: 1))
             .background {
                 if let rowHighlight {
                     Rectangle()
@@ -641,5 +644,35 @@ extension ButtonStyle where Self == RowPressButtonStyle {
     static var rowPress: RowPressButtonStyle { RowPressButtonStyle() }
     /// 用法（点歌条）：与 `.rowPress` 同一套；播放页延迟由 `RowTap` 负责。
     static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
+}
+
+/// 0×0 探针：找到自己所在的 `UIScrollView`，把 `delaysContentTouches` 关掉。
+///
+/// 只解决“快速点按时 isPressed 来不及渲染”这一个问题；不碰滚动/手势识别，
+/// 也不挂 `DragGesture`。List 的左滑仍由系统手势处理。
+private struct ScrollTouchFix: UIViewRepresentable {
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        DispatchQueue.main.async { apply(from: view) }
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        apply(from: uiView)
+    }
+
+    private func apply(from view: UIView) {
+        var node = view.superview
+        while let current = node {
+            if let scroll = current as? UIScrollView {
+                if scroll.delaysContentTouches { scroll.delaysContentTouches = false }
+                return
+            }
+            node = current.superview
+        }
+    }
 }
 

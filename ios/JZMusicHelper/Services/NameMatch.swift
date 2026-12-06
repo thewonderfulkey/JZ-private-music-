@@ -1337,5 +1337,18 @@ enum SearchQueryVariants {
         }
         return Array(out.prefix(4))
     }
+
+    /// 下载专用搜索词：在普通 `queries` 后面补一条“只搜歌名”。
+    ///
+    /// 2026-12-06：See You Again / Wiz Khalifa/Charlie Puth 没有括号，旧 `queries`
+    /// 只生成“歌名+歌手”一条；酷我/酷狗对带斜杠的长词返回很差，搜索页用
+    /// `see you again` 能找到的版本，下载换源却找不到。只给下载加这条兜底，
+    /// 搜索页/播放仍走 `queries`，速度不变。
+    static func downloadQueries(name: String, singer: String) -> [String] {
+        var out = queries(name: name, singer: singer)
+        let t = strippedTitle(name)
+        if !t.isEmpty, !out.contains(t) { out.append(t) }
+        return Array(out.prefix(4))
+    }
 }
 
