@@ -597,6 +597,8 @@ private struct PressFeedbackSurface<Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
+    /// 行的核心 bloom 扩散进度（0…1）；按钮不用。
+    @State private var coreProgress: Double = 0
     @State private var pressedAt = Date()
     @State private var releaseTask: Task<Void, Never>?
 
@@ -624,16 +626,21 @@ private struct PressFeedbackSurface<Content: View>: View {
                 }
             }
             .onAppear {
-                if isPressed { shown = true }
+                if isPressed {
+                    shown = true
+                    coreProgress = isRow ? 1 : 0
+                }
             }
             .onChange(of: isPressed) { _, pressed in
                 releaseTask?.cancel()
-                if pressed {
+                if isRow {
+                    handleRowPress(pressed)
+                } else if pressed {
                     pressedAt = Date()
                     withAnimation(downAnimation) { shown = true }
                 } else {
                     let elapsed = Date().timeIntervalSince(pressedAt)
-                    let remain = max(0, minimumVisible - elapsed)
+                    let remain = max(0, PressTiming.minVisible - elapsed)
                     releaseTask = Task { @MainActor in
                         if remain > 0 {
                             try? await Task.sleep(nanoseconds: UInt64(remain * 1_000_000_000))
@@ -645,11 +652,40 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
     }
 
-    /// 行：必须等 0.20s bloom 涨到满，再留 0.02s 才允许淡出；
-    /// 否则快速点按时只有 0.16s，亮带涨到一半就开始退（实测只有 +13.7，LP 是 +35.5）。
-    private var minimumVisible: Double {
-        isRow ? max(PressTiming.minVisible, PressTiming.baseFadeIn + 0.02)
-              : PressTiming.minVisible
+    /// 行：底 0.20s 淡入；核心 bloom 长按 0.45s 慢扩，短按松手后 0.20s 快扩。
+    /// 短按：快扩完再 0.20s 淡回；长按：让慢扩走完，再 0.33s 淡回。
+    /// 这就是 LP 的两层 + 短/长两套节奏；没有每行手势，只有状态动画。
+    private func handleRowPress(_ pressed: Bool) {
+        if pressed {
+            pressedAt = Date()
+            coreProgress = 0
+            withAnimation(.easeOut(duration: PressTiming.baseFadeIn)) { shown = true }
+            // 先按长按节奏慢慢扩；短按松手时会用更快时长重定向到 1。
+            withAnimation(.easeOut(duration: PressTiming.slowRipple)) { coreProgress = 1 }
+            return
+        }
+
+        let elapsed = Date().timeIntervalSince(pressedAt)
+        if elapsed >= PressTiming.quickTapThreshold {
+            // 长按：把剩下的慢扩走完，再淡回。
+            let remaining = max(0, PressTiming.slowRipple - elapsed)
+            withAnimation(.easeOut(duration: remaining)) { coreProgress = 1 }
+            releaseTask = Task { @MainActor in
+                if remaining > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+                }
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: PressTiming.longFade)) { shown = false }
+            }
+        } else {
+            // 短按：先快速铺满核心，再淡回；不能在半截就开始退。
+            withAnimation(.easeOut(duration: PressTiming.fastRipple)) { coreProgress = 1 }
+            releaseTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64((PressTiming.fastRipple + 0.02) * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: PressTiming.shortFade)) { shown = false }
+            }
+        }
     }
 
     private var downAnimation: Animation {
@@ -662,9 +698,23 @@ private struct PressFeedbackSurface<Content: View>: View {
     }
 
     @ViewBuilder private var rowWash: some View {
-        // LP 22:07 实测是均匀整行亮带（左/中/右 45/45），不是中心热斑。
-        Rectangle()
-            .fill(Color.primary.opacity(shown ? 0.18 : 0))
+        ZStack {
+            // 第一层：整行均匀底 18%（LP 的“整行亮起来”）
+            Rectangle()
+                .fill(Color.primary.opacity(shown ? 0.18 : 0))
+            // 第二层：中心柔光 15%，从 0.36 倍扩到盖满整行——LP 的“扩散感”
+            Rectangle()
+                .fill(
+                    RadialGradient(
+                        colors: [Color.primary.opacity(0.15), Color.primary.opacity(0)],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: 260
+                    )
+                )
+                .scaleEffect(reduceMotion ? 1 : (0.36 + 0.64 * coreProgress))
+                .opacity(shown ? 1 : 0)
+        }
     }
 }
 
