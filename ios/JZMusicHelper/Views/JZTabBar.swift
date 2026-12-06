@@ -77,7 +77,7 @@ struct JZTabBar: View {
             .frame(height: JZTabBarMetrics.height)
             .contentShape(Rectangle())
         }
-        .buttonStyle(TabItemPressStyle())
+        .buttonStyle(PressFeedbackButtonStyle(scale: 0.93, dim: 0.70))
         .accessibilityLabel(tab.accessibilityTitle)
         .accessibilityValue(tab == .downloads && downloadBadge > 0 ? "\(downloadBadge) 个下载" : "")
         .accessibilityAddTraits(selected ? AccessibilityTraits.isSelected : [])
@@ -140,17 +140,4 @@ enum JZTabBarMetrics {
     static let pillHeight: CGFloat = 34
     /// 图标字号（图标允许硬编码字号，见 UI 卫生 R1）
     static let iconSize: CGFloat = 19
-}
-
-// MARK: - 按压
-
-/// 底部栏专用：按下时整颗图标"陷"一下。不用 `.plain`——那样按下去毫无画面。
-private struct TabItemPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.93 : 1)
-            .opacity(configuration.isPressed ? 0.70 : 1)
-            .animation(configuration.isPressed ? Tokens.Motion.pressDown : Tokens.Motion.pressUp,
-                       value: configuration.isPressed)
-    }
 }

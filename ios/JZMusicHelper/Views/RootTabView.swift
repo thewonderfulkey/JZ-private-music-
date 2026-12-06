@@ -63,6 +63,9 @@ struct RootTabView: View {
                            onSleep: { router.pendingSleep = true })
         }
         .tint(Tokens.Palette.vermilion)
+        // 全局默认按压：所有没有显式 buttonStyle 的按钮都走同一套；
+        // 列表行用 .rowPress、文字链接用 .press，都是同一个 PressFeedbackButtonStyle。
+        .buttonStyle(.press)
         .background(Tokens.Palette.paper.ignoresSafeArea())
         .fullScreenCover(isPresented: Binding(get: { router.showPlayer },
                                              set: { router.showPlayer = $0 })) {

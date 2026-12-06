@@ -432,15 +432,6 @@ private struct MiniSlider: View {
     }
 }
 
-/// 按下就缩一点（老板一直嫌点击反馈不明显）
-private struct SleepIconBlockStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(Tokens.Motion.pressDown, value: configuration.isPressed)
-    }
-}
-
 // MARK: - 单个声音卡
 //
 // 版式照 Moodist 的卡片：左边一块图标、右边名字 + **卡内音量滑杆**。
@@ -480,7 +471,7 @@ private struct SleepTile: View {
                 .frame(width: 52)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(SleepIconBlockStyle())
+            .buttonStyle(PressFeedbackButtonStyle(scale: 0.94, dim: 0.9))
 
             // 右：名字 + 音量
             VStack(alignment: .leading, spacing: 2) {

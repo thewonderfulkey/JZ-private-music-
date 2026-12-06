@@ -48,4 +48,29 @@ check("320k 源按 320k 预检通过（能进兜底）",
 check("同一源按无损预检被拒（只用于精确档）",
       !DownloadPreflight.check(mp3_320, want: .lossless, durationSec: 229).ok)
 
+print("— 下载全源：QQ 两腿按 mid 去重，不再被坏 mid 独吞")
+let qqBad = Song.make(platform: .qq, platformID: "004PgwF51nV0bL",
+                      name: "See You Again", singer: "Wiz Khalifa/Charlie Puth",
+                      album: "See You Again", duration: 229, picURL: nil)
+let qqGood = Song.make(platform: .qq, platformID: "0015PIgd3dVsjL",
+                       name: "See You Again", singer: "Wiz Khalifa/Charlie Puth",
+                       album: "Furious 7", duration: 229, picURL: nil)
+let merged = QQSearchAdapter.mergeByMid([qqBad, qqGood, qqBad], limit: 10)
+check("shc + c.y 两条腿都保留（按 mid 去重）",
+      merged.count == 2
+        && merged.map { $0.platformID } == [qqBad.platformID, qqGood.platformID],
+      "merged=\(merged.map { $0.platformID })")
+check("坏 mid 不会再是唯一条目",
+      merged.contains { $0.platformID == qqGood.platformID })
+
+print("— 本地优先：同一录音的标题括号/歌手分隔符差异")
+let local = Song.make(platform: .kugou, platformID: "local",
+                      name: "See You Again (feat. Charlie Puth)",
+                      singer: "Wiz Khalifa、Charlie Puth",
+                      album: "Furious 7 (Original Motion Picture Soundtrack)",
+                      duration: 229, picURL: nil)
+check("feat 括号 + 歌手分隔符 + 专辑不同 → 认同一首",
+      FavoriteRules.isSameRecording(local, qqBad))
+
 print("\n结果：通过 \(pass) / 失败 \(fail.count)")
+

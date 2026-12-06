@@ -104,7 +104,7 @@ final class DownloadFlow {
     private(set) var duplicatePrompt: DownloadItem?
     private var pendingAfterPrompt: (song: Song, want: QualityLevel)?
 
-    enum DuplicateChoice { case keepBoth, replace, cancel }
+    enum DuplicateChoice { case useLocal, keepBoth, replace, cancel }
 
     func start(song: Song, want: QualityLevel) {
         // 2026-11-27：下载完成提醒的权限在这里问（第一次下载才问一次），不再放在 App 启动
@@ -126,6 +126,10 @@ final class DownloadFlow {
         pendingAfterPrompt = nil
         guard let pending else { return }
         switch choice {
+        case .useLocal:
+            // 本地文件已经是可播的（下载完成才会进 localDuplicate），
+            // 直接关掉下载流程即可；不要再跑一遍全源搜索，更不要报"没有无损"。
+            return
         case .cancel:
             return
         case .replace:

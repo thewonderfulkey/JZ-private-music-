@@ -332,7 +332,8 @@ enum SameSongCrossResolver {
         guard let kw = queries.first else { return CandidateSet() }
         var cands: [Song] = []
         for q in queries.prefix(2) {
-            let results = await SearchService.shared.searchAll(keyword: q, limit: 30)
+            let results = await SearchService.shared.searchAll(
+                keyword: q, limit: 30, forDownload: true)
             let flat = results.flatMap { $0.songs }
             cands = flat
             // 这一轮已经有"像这首歌"的候选，就不用再降级

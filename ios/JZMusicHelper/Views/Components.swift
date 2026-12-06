@@ -112,6 +112,9 @@ struct SongRow: View {
     /// 多选态：nil = 不在多选（不占位）；true/false = 显示勾选圈并给状态
     /// （2026-11-21 老板："下载 tab 加多选，支持全选和批量删除"）
     var isSelected: Bool? = nil
+    /// 标题/副行最多几行。搜索页传 2——长英文歌名不再被截成 `See You...`。
+    var titleLineLimit: Int = 1
+    var subtitleLineLimit: Int = 1
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
@@ -140,7 +143,7 @@ struct SongRow: View {
                 HStack(spacing: 4) {
                     Text(song.name)
                         .font(FontRole.songTitle)
-                        .lineLimit(1)
+                        .lineLimit(titleLineLimit)
                         .layoutPriority(1)
                     if let badge {
                         OriginalBadge(text: badge)
@@ -149,7 +152,7 @@ struct SongRow: View {
                 Text(subtitle ?? secondaryText)
                     .font(FontRole.songSubtitle)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(subtitleLineLimit)
             }
 
             Spacer(minLength: Tokens.Spacing.xs)
@@ -529,79 +532,33 @@ struct PendingFeatureRow: View {
     }
 }
 
-// MARK: - 按压反馈（老板反馈 ③ / r65 反馈 ⑨ / 第三十二轮：对齐 Light Player）
+// MARK: - 全 App 统一按压反馈（2026-12-06：只留这一套）
 
-/// 全 App 统一的按压反馈：按下缩到 0.95、压暗到 0.78，松手弹回。
+/// 普通按钮：按下缩到 0.97、压暗到 0.86；松手用慢一档 spring 回弹。
+/// 列表行：不缩放，整行铺一层 15% 的主色底；行高不变，不会把相邻行挤动。
 ///
-/// 为什么不用 `.plain`：`.plain` 把系统的按下高亮也一起去掉了，行/卡片点下去毫无反馈，
-/// 加上"卡了一下"的体感就变成"点了没反应"。第三十三轮起普通点击不再配触觉——
-/// 老板明确要 Light Player 那种"亮一下"的高亮，不是震动。
-///
-/// 第三十二轮（2026-11-18，老板对着 Light Player 录屏）：按下要"一按就有"——
-/// 下落压到 0.14s 的紧 spring，松手才用 0.30s 的慢一档 spring 顶回来；
-/// 两边用同一条曲线会显得"按下去和弹回来一样软"，没有手感。
+/// 只信 `configuration.isPressed`：不挂 `ScrollTouchFix`（不再关 UIScrollView 的
+/// `delaysContentTouches`），不挂每行 `DragGesture`，不用 `Task.sleep` 计时。
+/// 滚动归 ScrollView、点击归 Button，系统本来就会在滚动接管时把 `isPressed` 置回 false。
 struct PressFeedbackButtonStyle: ButtonStyle {
-    var scale: CGFloat = 0.95
-    var dim: Double = 0.78
+    var scale: CGFloat = 0.97
+    var dim: Double = 0.86
+    /// nil = 普通按钮（缩放 + 压暗）；非 nil = 整行/卡片（铺底色，不缩放）
+    var rowHighlight: Double? = nil
 
     func makeBody(configuration: Configuration) -> some View {
-        PressVisual(isPressed: configuration.isPressed, scale: scale, dim: dim) {
-            configuration.label
-        }
-    }
-}
-
-/// 按压态的最短可见时长。
-///
-/// 第三十七轮：快速点按时 `isPressed` 可能在同一帧内 true→false，0.14s 的下压动画
-/// 还没来得及起帧就被回弹覆盖。这里把"是否显示按压态"从 `isPressed` 解耦成本地 `shown`：
-/// 按下立刻 `shown = true`；松手时若按下时长不足 `PressTiming.minVisible`，
-/// 用可取消的 Task 补齐再回落——短按也一定亮够 160ms。
-private struct PressVisual<Content: View>: View {
-
-    let isPressed: Bool
-    let scale: CGFloat
-    let dim: Double
-    let content: Content
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-    @State private var pressedAt = Date()
-    @State private var releaseTask: Task<Void, Never>?
-
-    init(isPressed: Bool, scale: CGFloat, dim: Double,
-         @ViewBuilder content: () -> Content) {
-        self.isPressed = isPressed
-        self.scale = scale
-        self.dim = dim
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            // 关掉所在 UIScrollView 的 delaysContentTouches：短按也能当帧收到 isPressed
-            .background(ScrollTouchFix().frame(width: 1, height: 1))
-            // Reduce Motion：不做缩放，用更明显的压暗代替
-            .scaleEffect(reduceMotion ? 1 : (shown ? scale : 1))
-            .opacity(shown ? (reduceMotion ? min(dim, 0.62) : dim) : 1)
-            .onChange(of: isPressed) { _, pressed in
-                releaseTask?.cancel()
-                if pressed {
-                    pressedAt = Date()
-                    withAnimation(Tokens.Motion.pressDown) { shown = true }
-                } else {
-                    let hold = PressTiming.holdAfterRelease(
-                        elapsed: Date().timeIntervalSince(pressedAt),
-                        minVisible: PressTiming.minVisible)
-                    releaseTask = Task { @MainActor in
-                        if hold > 0 {
-                            try? await Task.sleep(nanoseconds: UInt64(hold * 1_000_000_000))
-                        }
-                        guard !Task.isCancelled else { return }
-                        withAnimation(Tokens.Motion.pressUp) { shown = false }
-                    }
+        let pressed = configuration.isPressed
+        return configuration.label
+            .background {
+                if let rowHighlight {
+                    Rectangle()
+                        .fill(Color.primary.opacity(pressed ? rowHighlight : 0))
                 }
             }
+            .scaleEffect(rowHighlight == nil && pressed ? scale : 1)
+            .opacity(rowHighlight == nil && pressed ? dim : 1)
+            .animation(pressed ? Tokens.Motion.pressDown : Tokens.Motion.pressUp,
+                       value: pressed)
     }
 }
 
@@ -610,327 +567,28 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
     static var press: PressFeedbackButtonStyle { PressFeedbackButtonStyle() }
     /// 大块卡片用更轻的缩放（整张卡缩 0.95 会显得晃）
     static var pressSubtle: PressFeedbackButtonStyle {
-        PressFeedbackButtonStyle(scale: 0.968, dim: 0.90)
+        PressFeedbackButtonStyle(scale: 0.985, dim: 0.92)
     }
 }
 
-/// 文字链接的按压反馈（2026-12-05，老板：点播放页的歌手名要"强且舒服"）。
-///
-/// 和 `.press` 同一套节奏（按下 0.14s 紧 spring、松手 0.30s 慢 spring），但动作相反：
-/// 普通按钮是"压暗 + 缩小"，文字链接压暗会像"变灰失效"，所以这里改成
-/// **亮起来 + 弹出一枚极淡的胶囊底 + 轻微缩到 0.97**——按下有明确的"被选中"感，
-/// 又不会因为字太小而显得跳。不做触觉：普通点击不配震动是 App 的既定口径。
-struct LinkPressButtonStyle: ButtonStyle {
-    /// 文字基色（按下时提到不透明）
-    var tint: Color = .white
-    /// 常态不透明度（播放页歌手是 0.66）
-    var idleOpacity: Double = 0.66
-    /// 按下时那层胶囊底的强度
-    var wash: Double = 0.12
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(tint.opacity(configuration.isPressed ? 1.0 : idleOpacity))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background {
-                Capsule(style: .continuous)
-                    .fill(tint.opacity(configuration.isPressed ? wash : 0))
-            }
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .contentShape(Capsule(style: .continuous))
-            .animation(configuration.isPressed ? Tokens.Motion.pressDown : Tokens.Motion.pressUp,
-                       value: configuration.isPressed)
-    }
-}
-
-extension ButtonStyle where Self == LinkPressButtonStyle {
-    /// 用法：`.buttonStyle(.linkPress)`
-    static var linkPress: LinkPressButtonStyle { LinkPressButtonStyle() }
-}
-
-/// 列表行 / 卡片专用：按下时从落点冒出一颗小亮斑，0.50s 慢慢扩满整条、亮到 30%，松手 0.40s 退掉。
-///
-/// 第三十七轮（老板真机：长按 OK、短按几乎没反馈）：
-/// 两个原因叠加——
-/// ① SwiftUI 的 ScrollView 背后是 UIScrollView，`delaysContentTouches` 默认 true，
-///    快速点按时 `isPressed` 的 true 态可能撑不到渲染就被松手覆盖；
-/// ② 0.14s 的下压动画来不及起帧。
-/// 修法：行里挂一个 0×0 的 `ScrollTouchFix`，把所在 UIScrollView 的
-/// `delaysContentTouches` 关掉（按下当帧就来）；再给高亮一个最短可见时长
-/// `PressTiming.minVisibleRow`（0.22s），松手不足就补齐再淡出。
+/// 列表行 / 卡片专用：与 `.press` 同一套系统，只是把“缩放+压暗”换成“整行底色”。
 struct RowPressButtonStyle: ButtonStyle {
-    var highlight: Double = 0.30
-    /// 第五十四轮：16 → **0**。LP 的高亮是**通栏直角色带**（逐 y 扫边缘都到 0/539），
-    /// 我们是 16pt 圆角、上下各缩进 12px——轮廓不同是最容易被读成"体感不一样"的地方。
+    var highlight: Double = 0.15
+    /// 保留参数只为不破坏旧调用点；新实现是通栏直角，不再用圆角。
     var cornerRadius: CGFloat = 0
-    /// 第四十六轮：这一行点下去会不会弹播放页。
-    /// true = 高亮铺满后**不做恢复**，一直亮到被播放页盖住再无声清掉（点歌条用）；
-    /// false = 照旧铺满后 0.11s 淡回（歌词行、联想行、歌单行这些没有页面接管的）。
+    /// 保留参数只为不破坏旧调用点；新实现不做“交给下一页”的定时器。
     var handsOffToPage: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .modifier(RipplePressModifier(isPressed: configuration.isPressed,
-                                          highlight: highlight,
-                                          cornerRadius: cornerRadius,
-                                          handsOffToPage: handsOffToPage))
+        PressFeedbackButtonStyle(rowHighlight: highlight)
+            .makeBody(configuration: configuration)
     }
 }
 
 extension ButtonStyle where Self == RowPressButtonStyle {
     /// 用法（列表行）：`Button { … } label: { SongRow(song: song) }.buttonStyle(.rowPress)`
     static var rowPress: RowPressButtonStyle { RowPressButtonStyle() }
-    /// 用法（点歌条）：第五十一轮起**也做恢复**——老板对照 Light Player：
-    /// "点击后高亮后恢复"。播放页仍按 `rowActionDelay`（0.22s）弹，
-    /// 铺满 0.08 + 淡回 0.11 先走完，留约 30ms 让眼睛看到恢复。
+    /// 用法（点歌条）：与 `.rowPress` 同一套；播放页延迟由 `RowTap` 负责。
     static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
 }
 
-// MARK: - 从落点扩散的高亮
-
-struct RipplePressModifier: ViewModifier {
-
-    let isPressed: Bool
-    var highlight: Double = 0.30
-    /// 第五十四轮：16 → **0**，跟 `RowPressButtonStyle` 一起改成通栏直角。
-    var cornerRadius: CGFloat = 0
-    /// 焦点（第五十一轮）：点歌条已恢复，这个开关暂时只有测试在用；
-    /// 保留它是因为"交给下一页盖住"在别的入口仍可能需要。
-    var handsOffToPage: Bool = false
-
-    /// 手势记下的落点；手势没来时 `activeOrigin` 为 nil，用条目中心兜底
-    @State private var origin: CGPoint = .zero
-    @State private var hasOrigin = false
-    @State private var activeOrigin: CGPoint?
-    @State private var pressID = 0
-    @State private var glow: Double = 0
-    @State private var pressedAt = Date()
-    /// 短按松手时换一块"快速铺满"的 RippleFill，从当前进度接着长，不再从 0 重来
-    @State private var fastRestart = false
-    @State private var restartProgress: Double = 0
-    @State private var restartDuration: Double = PressTiming.fastRipple
-    /// 铺满后的延迟淡出；下一次按下要能取消它，否则快速连点会被上一次的淡出拖暗
-    @State private var releaseTask: Task<Void, Never>?
-    /// 第四十五轮：这一下是"滑"不是"点"——起手底色已经亮过，滑动时必须立刻收掉，否则整行会闪
-    @State private var scrollCancelled = false
-    /// 第五十一轮：按下已到、但落点还没到——先挂起，等手势给落点再起步（杜绝"先中心、再重启"的双闪）
-    @State private var pendingStart = false
-    /// 第五十二轮：整行底层 wash 的淡入进度（Light Player 是"底 + 核心"两层）
-    @State private var baseGlow: Double = 0
-
-    func body(content: Content) -> some View {
-        content
-            .background {
-                ZStack {
-                    // 第五十二轮：整行底层 wash。它不依赖落点，按下就能开始淡入；
-                    // 核心圆等落点到了再起步。LP 实测：底 ≈ 18%，核心 ≈ 31%。
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(Color.primary.opacity(highlight * PressTiming.baseWash))
-                        .opacity(baseGlow)
-                    GeometryReader { geo in
-                        if pressID > 0 {
-                            RippleFill(origin: activeOrigin,
-                                       size: geo.size,
-                                       color: Color.primary.opacity(highlight * PressTiming.coreWash),
-                                       startProgress: fastRestart ? restartProgress : 0,
-                                       duration: fastRestart ? restartDuration : PressTiming.slowRipple)
-                                .id(pressID)
-                                .opacity(glow)
-                        }
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            }
-            // 关掉所在 UIScrollView 的 delaysContentTouches：短按也能当帧收到 isPressed
-            .background(ScrollTouchFix().frame(width: 1, height: 1))
-            .contentShape(Rectangle())
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        // 只记落点，不负责亮灭——就算手势在竞争里被取消，高亮也不会卡住
-                        if !hasOrigin {
-                            origin = value.startLocation
-                            hasOrigin = true
-                            // 第五十一轮：落点到了才启动。原来的写法是"先画中心、再重启到手指"，
-                            // 长按时会看到闪两次（老板 2026-12-05 反馈）。
-                            if pendingStart {
-                                pendingStart = false
-                                activeOrigin = origin
-                                pressID += 1
-                                glow = 1
-                            }
-                        }
-                        // 第四十五轮：**手指在滑，不是点** → 立刻把高亮收掉。
-                        // 起手底色让"按下"当帧就亮 45%，如果不管滑动，滑列表时整行会闪一下
-                        // （以前起手是几乎看不见的暗点，所以这个误亮没人发现）。
-                        // 8pt 是普通点按的手指抖动上限，超过就当滚动（用平方比，避开 CGFloat 重载）
-                        let dx = value.translation.width
-                        let dy = value.translation.height
-                        if !scrollCancelled, glow > 0, dx * dx + dy * dy > 64 {
-                            scrollCancelled = true
-                            releaseTask?.cancel()
-                            withAnimation(.easeOut(duration: 0.10)) { glow = 0; baseGlow = 0 }
-                        }
-                    }
-                    .onEnded { _ in
-                        hasOrigin = false
-                        scrollCancelled = false
-                    }
-            )
-            .onChange(of: isPressed) { _, pressed in
-                releaseTask?.cancel()
-                if pressed {
-                    pressedAt = Date()
-                    fastRestart = false
-                    restartProgress = 0
-                    scrollCancelled = false   // 每次按下都复位：否则滑动收掉一次后会一直卡满亮
-                    // 底层先淡入（不需要落点）；核心等落点到了再起步
-                    withAnimation(.easeOut(duration: PressTiming.baseFadeIn)) { baseGlow = 1 }
-                    if hasOrigin {
-                        // 手势先到：落点已经有了，直接就位起步
-                        activeOrigin = origin
-                        pressID += 1
-                        glow = 1
-                    } else {
-                        // 手势还没来：等它一帧再起步；等不到才退回中心。
-                        // 绝不在"中心"和"手指"之间重启第二次——那就是长按双闪。
-                        pendingStart = true
-                        DispatchQueue.main.async {
-                            guard pendingStart else { return }
-                            pendingStart = false
-                            activeOrigin = nil
-                            pressID += 1
-                            glow = 1
-                        }
-                    }
-                } else {
-                    // 滑动收掉的高亮不再走收尾动画——否则松手又闪一下
-                    if scrollCancelled { return }
-                    // 第五十一轮：还没起步就松手（极快点按）——底层也一起收掉，不补闪
-                    if pendingStart {
-                        pendingStart = false
-                        withAnimation(.easeOut(duration: 0.10)) { baseGlow = 0 }
-                        return
-                    }
-                    // 关键：短按也要**铺满整条**，只是比长按快——不是停在半截再淡出。
-                    // 第四十五轮：短按 0.08s 铺满。
-                    // 第五十一轮：**所有行都恢复**（老板对照 Light Player："点击后高亮后恢复"）。
-                    // 对会弹播放页的行，恢复在 0.19s 走完，播放页 0.22s 才弹——中间留一帧空档。
-                    let plan = PressTiming.ripplePlan(
-                        elapsed: Date().timeIntervalSince(pressedAt),
-                        handsOffToPage: handsOffToPage)
-                    if plan.restart {
-                        fastRestart = true
-                        restartProgress = plan.startProgress
-                        restartDuration = plan.duration
-                        pressID += 1
-                    }
-                    releaseTask = Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: UInt64(plan.waitBeforeFade * 1_000_000_000))
-                        guard !Task.isCancelled else { return }
-                        if plan.fade > 0 {
-                            withAnimation(.easeOut(duration: plan.fade)) { glow = 0; baseGlow = 0 }
-                        } else {
-                            // 交给播放页：此刻这一行已经被盖住，硬清不会被人看到
-                            glow = 0
-                            baseGlow = 0
-                        }
-                    }
-                }
-            }
-    }
-}
-
-/// 一块从 `origin` 扩到盖住整个 `size` 的圆形亮色；由外层的圆角矩形裁掉。
-private struct RippleFill: View {
-    /// nil = 没有落点（手势没来），从条目中心长
-    let origin: CGPoint?
-    let size: CGSize
-    let color: Color
-    /// 从当前进度接着长（短按松手后快速铺满用）
-    let startProgress: Double
-    let duration: Double
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var expanded = false
-
-    var body: some View {
-        let point = origin ?? CGPoint(x: size.width / 2, y: size.height / 2)
-        let dx = max(point.x, size.width - point.x)
-        let dy = max(point.y, size.height - point.y)
-        // 盖满这条行需要的半径
-        let cover = max(24, (dx * dx + dy * dy).squareRoot() * 1.02)
-        // 第四十九轮：画得比盖满半径更大——渐变到 `rippleSolidStop`(0.38) 才开始淡，
-        // 所以"实心部分"正好等于盖满半径；铺满时整行均匀，柔边落在行外，不会四角发淡。
-        let draw = cover / PressTiming.rippleSolidStop
-        let p0 = min(max(startProgress, 0), 1)
-        // 起手画布缩放：用 `rippleStartUnitScale`，不是 `rippleStartScale`。
-        // 第五十轮修正：这个圆画到 cover/0.38 那么大，缩放乘的是画布；
-        // 直接拿 0.30 会变成 0.30/0.38 ≈ 0.79 倍行宽——第一帧就糊满，扩散消失。
-        let unit = PressTiming.rippleStartUnitScale
-        let scale0 = unit + (1 - unit) * p0
-        let opacity0 = PressTiming.rippleStartOpacity
-            + (1 - PressTiming.rippleStartOpacity) * p0
-        // 宽羽化：实心到 0.38，再一路淡到 0。比 v2.4.150 的 0.68 宽一倍多。
-        let soft = RadialGradient(
-            gradient: Gradient(stops: [
-                .init(color: color, location: 0),
-                .init(color: color, location: PressTiming.rippleSolidStop),
-                .init(color: color.opacity(0), location: 1)
-            ]),
-            center: .center,
-            startRadius: 0,
-            endRadius: draw)
-        return Circle()
-            .fill(soft)
-            .frame(width: draw * 2, height: draw * 2)
-            .position(point)
-            // 起点不是"全亮突然出现"：先是一小片偏暗的光，边淡入边铺满。
-            // 短按松手时 startProgress 接上当前进度，用 0.08s 铺满；长按 0.45s。
-            // 第四十九轮：两种都走 easeOut（前快后慢）——参考就是这个节奏。
-            .scaleEffect(reduceMotion ? 1 : (expanded ? 1 : scale0))
-            .opacity(reduceMotion ? (expanded ? 1 : 0) : (expanded ? 1 : opacity0))
-            .onAppear {
-                let curve: Animation = reduceMotion
-                    ? .easeOut(duration: 0.20)
-                    : .easeOut(duration: duration)
-                withAnimation(curve) {
-                    expanded = true
-                }
-            }
-            .accessibilityHidden(true)
-    }
-}
-
-/// 0×0 的探针：找到自己所在的 `UIScrollView`，把 `delaysContentTouches` 关掉。
-///
-/// SwiftUI 的 ScrollView 背后就是 UIScrollView，默认延迟把触摸交给内容（为了区分滚动），
-/// 快速点按时按钮的 `isPressed` 的 true 态可能撑不到渲染。关掉以后按下当帧就到，
-/// 滚动仍然正常（手指一动 ScrollView 还是会接管）。
-private struct ScrollTouchFix: UIViewRepresentable {
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView(frame: .zero)
-        view.isUserInteractionEnabled = false
-        view.backgroundColor = .clear
-        // make 的时候还没进视图树，等一拍再往上找
-        DispatchQueue.main.async { apply(from: view) }
-        return view
-    }
-
-    func updateUIView(_ uiView: UIView, context: Context) {
-        apply(from: uiView)
-    }
-
-    private func apply(from view: UIView) {
-        var node = view.superview
-        while let current = node {
-            if let scroll = current as? UIScrollView {
-                if scroll.delaysContentTouches { scroll.delaysContentTouches = false }
-                return
-            }
-            node = current.superview
-        }
-    }
-}

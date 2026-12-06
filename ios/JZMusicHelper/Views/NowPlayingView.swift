@@ -171,6 +171,7 @@ struct NowPlayingView: View {
             .onChange(of: player.currentSong?.id) { _, _ in
                 dragSeconds = nil
             }
+            .buttonStyle(.press)
     }
 
     /// 取封面（本地已下载的图 → picURL / CoverResolver 兜底 → 加载失败再兜底一次）
@@ -717,7 +718,7 @@ struct NowPlayingView: View {
                     // 解析歌手期间轻微变暗，给一个"正在办"的提示（不挡布局）
                     .opacity(openingArtist ? 0.55 : 1)
             }
-            .buttonStyle(.linkPress)
+            .buttonStyle(.press)
             .disabled((player.currentSong?.singer ?? "").isEmpty || openingArtist)
             .accessibilityHint("查看这位歌手的歌曲")
 

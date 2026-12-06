@@ -36,7 +36,8 @@ final class SearchService {
     }
 
     /// 并发搜索全部平台，等所有完成（单平台失败只标 error，绝不抛出）
-    func searchAll(keyword: String, limit: Int = 20, page: Int = 1) async -> [PlatformResult] {
+    func searchAll(keyword: String, limit: Int = 20, page: Int = 1,
+                   forDownload: Bool = false) async -> [PlatformResult] {
         let timeout = perSourceTimeout
         return await withTaskGroup(of: PlatformResult.self) { group in
             for adapter in adapters {
@@ -45,7 +46,12 @@ final class SearchService {
                     do {
                         let songs = try await withThrowingTaskGroup(of: [Song].self) { inner -> [Song] in
                             inner.addTask {
-                                try await adapter.search(keyword: keyword, limit: limit, page: page)
+                                if forDownload {
+                                    return try await adapter.searchForDownload(
+                                        keyword: keyword, limit: limit, page: page)
+                                }
+                                return try await adapter.search(
+                                    keyword: keyword, limit: limit, page: page)
                             }
                             inner.addTask {
                                 try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))

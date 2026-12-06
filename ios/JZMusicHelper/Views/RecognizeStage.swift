@@ -37,7 +37,7 @@ struct RecognizeStage: View {
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(StagePressStyle())
+        .buttonStyle(PressFeedbackButtonStyle(scale: 0.96, dim: 0.9))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(.isButton)
@@ -324,16 +324,5 @@ private struct SuccessBurst: View {
                 withAnimation(.easeOut(duration: RecognizeMotion.burstCycle)) { expand = true }
             }
             .accessibilityHidden(true)
-    }
-}
-
-// MARK: - 按压
-
-private struct StagePressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(configuration.isPressed ? Tokens.Motion.pressDown : Tokens.Motion.micPress,
-                       value: configuration.isPressed)
     }
 }

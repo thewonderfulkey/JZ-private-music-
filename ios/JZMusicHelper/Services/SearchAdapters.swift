@@ -5,12 +5,20 @@ protocol SearchAdapter: Sendable {
     var platform: MusicPlatform { get }
     /// `page` 从 1 开始（r65 老板反馈 ⑦：「查看更多结果」按页往下翻）
     func search(keyword: String, limit: Int, page: Int) async throws -> [Song]
+    /// 下载专用：默认与普通搜索相同；QQ 覆盖成 `shc + c.y` 两条腿合并。
+    /// 搜索页仍然只走 `search` 的快腿，下载页才跑全源。
+    func searchForDownload(keyword: String, limit: Int, page: Int) async throws -> [Song]
 }
 
 extension SearchAdapter {
     /// 只取第一页（封面兜底这类"够用就行"的调用方走这个）
     func search(keyword: String, limit: Int) async throws -> [Song] {
         try await search(keyword: keyword, limit: limit, page: 1)
+    }
+
+    /// 默认：下载搜索与普通搜索同一条腿；只有 QQ 需要合并两条腿。
+    func searchForDownload(keyword: String, limit: Int, page: Int) async throws -> [Song] {
+        try await search(keyword: keyword, limit: limit, page: page)
     }
 }
 
@@ -50,6 +58,33 @@ struct QQSearchAdapter: SearchAdapter {
 
     /// 只有第 1 页用 shc；翻页留给已验证的 c.y。
     static func usesMobileFirst(page: Int) -> Bool { page <= 1 }
+
+    /// 下载专用：`shc` 快腿 + `c.y` 补腿，按 `songmid` 去重后一起交给身份闸。
+    ///
+    /// 为什么不能复用 `search`：`search` 是"第一条腿有货就 return"（搜索页要快），
+    /// 但下载要的是"所有源都问一遍"。`shc` 返回 `004PgwF51nV0bL`（公开详情 404）时，
+    /// `c.y` 里的有效版本（例如 `0015PIgd3dVsjL`）根本没机会进候选池，于是只剩 320k。
+    /// 这条腿只在下载路径调用，搜索页延迟不受影响。
+    func searchForDownload(keyword: String, limit: Int, page: Int) async throws -> [Song] {
+        async let mobile = Self.mobileSearch(keyword: keyword, limit: limit, page: page)
+        async let web = Self.webSearch(keyword: keyword, limit: limit, page: page)
+        let (m, w) = await (mobile, web)
+        let merged = Self.mergeByMid((m ?? []) + (w ?? []), limit: limit)
+        if !merged.isEmpty { return merged }
+        return await Self.metingTencentSearch(keyword: keyword, limit: limit)
+    }
+
+    /// 两条腿按 `songmid` 去重，保留先出现的（`shc` 在前，快腿结果优先）。
+    /// 纯函数，CI 可断言；`songmid` 是 QQ 的唯一身份，不能按歌名去重。
+    static func mergeByMid(_ songs: [Song], limit: Int) -> [Song] {
+        var seen = Set<String>()
+        var out: [Song] = []
+        for s in songs where seen.insert(s.platformID).inserted {
+            out.append(s)
+            if out.count >= max(1, limit) { break }
+        }
+        return out
+    }
 
     /// 第一腿：QQ 官方移动搜索。参数用 2026-12-06 实测通过的最小集合。
     static func mobileURL(keyword: String, limit: Int, page: Int) -> String {
