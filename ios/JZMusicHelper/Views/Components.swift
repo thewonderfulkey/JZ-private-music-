@@ -597,14 +597,16 @@ private struct PressFeedbackSurface<Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
-    /// 行的亮带铺开进度（0 = 52% 宽，1 = 整行宽）；按钮不用。
+    /// 底色亮带的铺开进度（0 = 52% 宽，1 = 整行宽）；按钮不用。
     @State private var washProgress: Double = 0
-    /// 行的亮带亮度（0 / 0.18 / 0.31）；按钮不用。
+    /// 行亮带的亮度（0 / 0.18）；按钮不用。
     @State private var washAlpha: Double = 0
+    /// 长按「亮区」的铺开进度（0 = 1px，1 = 整行宽）；短按不用（一直是 0）。
+    @State private var fillProgress: Double = 0
     @State private var pressedAt = Date()
     @State private var releaseTask: Task<Void, Never>?
     @State private var expandTask: Task<Void, Never>?
-    @State private var liftTask: Task<Void, Never>?
+    @State private var fillTask: Task<Void, Never>?
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, isRow: Bool,
          @ViewBuilder content: () -> Content) {
@@ -660,20 +662,24 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
     }
 
-    /// 行：**单层**亮带，高度一直是整行，只从中间向左右铺开（52% → 100%）。
-    /// 短按：0.16s 铺满 18% 白，松手 0.17s 淡掉；
-    /// 按住 0.25s：同一层提亮到 31%，松手 0.30s 淡掉（LP 实测的口径）。
+    /// 行：底色亮带从中间铺开（52% → 100%），松手淡出。
+    /// 短按：0.16s 铺满 18% 白，松手 0.17s 淡掉。
+    /// 长按：底层铺满之后，**亮区继续从中间往外长大**（再叠 0.159，合起来 31%），
+    /// 0.50s 长满整行；松手 0.30s 淡掉。按住的那一秒画面一直在动——这是 LP 的样子。
     ///
     /// 第五十六轮（老板："肉眼上看起码不是圆角；动画略显死板"）两条修正：
     /// ① 亮带是**直角**（LP 慢速铺开时前缘几乎竖直：68px 高度只差 5px）；
     /// ② 宽度和亮度**分开走曲线**：宽度 easeInOut 慢起步（LP 首帧 53%、第 3 帧才 89%），
     ///    亮度 0.10s 先到位（LP 首帧就已经 69%）。同一条 easeOut 会把两者绑死，
     ///    看起来就是"一块板被拉出来"，不像"光铺开"。
+    ///
+    /// 第五十七轮（老板："短按已经可以了，长按还没优化好；短按就是长按加速"）：
+    /// 长按不再"原地跳到 31%"，而是亮区持续长大；短按天然就是这套动画的前半段。
     private func handleRowPress(_ pressed: Bool) {
         if pressed {
             pressedAt = Date()
             expandTask?.cancel()
-            liftTask?.cancel()
+            fillTask?.cancel()
 
             // 先把亮带摆回起手宽度：这一下不带动画、alpha 又是 0，看不见。
             // 等这一帧画出来再开始铺开——否则下一次按压会“整行直接闪出来”。
@@ -682,6 +688,7 @@ private struct PressFeedbackSurface<Content: View>: View {
             withTransaction(reset) {
                 washProgress = 0
                 washAlpha = 0
+                fillProgress = 0
             }
 
             expandTask = Task { @MainActor in
@@ -698,22 +705,22 @@ private struct PressFeedbackSurface<Content: View>: View {
                     }
                 }
             }
-            // 按住够久：同一层提亮（LP 的 45 → 79），不是第二层、也不再扩散。
-            liftTask = Task { @MainActor in
-                let delay = 0.016 + PressTiming.holdLiftDelay
+            // 按住：底层铺满之后，亮区从中间继续往外长；长按期间一直有位移。
+            fillTask = Task { @MainActor in
+                let delay = 0.016 + PressTiming.washFillStart
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: PressTiming.holdLiftDuration)) {
-                    washAlpha = PressTiming.washAlphaHold
+                withAnimation(.easeOut(duration: PressTiming.washFill)) {
+                    fillProgress = 1
                 }
             }
             return
         }
 
-        // 松手：取消“提亮”；铺开没走完的补上，再按短/长各自的时长淡掉。
-        liftTask?.cancel()
+        // 松手：取消"亮区继续长"；铺开没走完的补上，再按短/长各自的时长淡掉。
+        fillTask?.cancel()
         let elapsed = Date().timeIntervalSince(pressedAt)
-        let held = elapsed >= PressTiming.holdLiftDelay
+        let held = elapsed >= PressTiming.washFillStart
         let wait = max(0, PressTiming.washSettled - elapsed)
         releaseTask = Task { @MainActor in
             if wait > 0 {
@@ -727,22 +734,36 @@ private struct PressFeedbackSurface<Content: View>: View {
     }
 
     @ViewBuilder private var rowWash: some View {
-        // 单层直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
-        PressWashShape(progress: reduceMotion ? 1 : washProgress)
-            .fill(Color.primary)
-            .opacity(washAlpha)
-            .allowsHitTesting(false)
+        // 直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
+        // 底层 = 短按那一层（18%）；亮区 = 长按那一层（+0.159，合起来 31%），
+        // 从中间往外长大——松手时两层一起淡，所以亮区的 opacity 跟着 washAlpha 走。
+        ZStack {
+            PressWashShape(progress: reduceMotion ? 1 : washProgress,
+                           startRatio: PressTiming.washStartWidth)
+                .fill(Color.primary)
+                .opacity(washAlpha)
+            PressWashShape(progress: reduceMotion ? 1 : fillProgress, startRatio: 0)
+                .fill(Color.primary)
+                .opacity(washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap))
+        }
+        .allowsHitTesting(false)
     }
 }
 
-/// 按压亮带：直角矩形（LP 实测是直边，不是圆角），
-/// 宽度 = 整行宽 ×（52% → 100%），左右对称，高度始终铺满整行。
+/// 按压亮带：直角矩形（LP 实测是直边，不是圆角）。
+/// 宽度 = 整行宽 ×（startRatio → 100%），左右对称，高度始终铺满整行。
 ///
 /// 为什么不用 `RoundedRectangle(...).scaleEffect(x:)`：
 /// 缩放会把圆角一起压扁/拉圆，移动的那条边也会变得"软"；
 /// 这里直接算宽度，前缘是一条竖直的直线——和 LP 的慢速铺开一致。
+///
+/// 两个用途：
+///   · 底层 `startRatio = 0.52`（短按那一层，从 52% 铺到 100%）；
+///   · 长按亮区 `startRatio = 0`（从 0 长到 100%，0.50s，一直有位移）。
 private struct PressWashShape: Shape {
     var progress: Double
+    /// 起手宽度占整行的比例。
+    var startRatio: Double
 
     var animatableData: Double {
         get { progress }
@@ -751,9 +772,9 @@ private struct PressWashShape: Shape {
 
     func path(in rect: CGRect) -> Path {
         let p = min(max(progress, 0), 1)
-        let ratio = PressTiming.washStartWidth
-            + (1 - PressTiming.washStartWidth) * p
-        let width = max(rect.width * ratio, 1)
+        let ratio = startRatio + (1 - startRatio) * p
+        let width = rect.width * ratio
+        guard width >= 0.5 else { return Path() }
         let box = CGRect(x: rect.midX - width / 2, y: rect.minY,
                          width: width, height: rect.height)
         return Path(box)

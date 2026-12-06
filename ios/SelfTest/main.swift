@@ -3966,9 +3966,15 @@ do {
           abs(PressTiming.washAlphaIn - 0.10) < 1e-9
             && PressTiming.washAlphaIn < PressTiming.washExpand,
           "alphaIn=\(PressTiming.washAlphaIn) expand=\(PressTiming.washExpand)")
-    check("提亮发生在铺开之后（先长满、再变亮）",
-          PressTiming.holdLiftDelay > PressTiming.washExpand,
-          "lift=\(PressTiming.holdLiftDelay) expand=\(PressTiming.washExpand)")
+    check("长按亮区在底层铺满之后才开始长",
+          PressTiming.washFillStart >= PressTiming.washExpand
+            && PressTiming.washFill >= 0.3,
+          "start=\(PressTiming.washFillStart) fill=\(PressTiming.washFill)")
+    check("亮区叠出来的最终亮度 ≈ 0.31（1−(1−0.18)(1−x)）",
+          abs((PressTiming.washAlphaTap
+               + PressTiming.washFillAlpha * (1 - PressTiming.washAlphaTap))
+              - PressTiming.washAlphaHold) < 1e-9,
+          "fill=\(PressTiming.washFillAlpha)")
 
     // ③ 松手节奏：短按 0.17s、长按 0.30s（LP 实测 0.17 / 0.30~0.37）。
     check("短按淡出 0.17s、长按淡出 0.30s",
