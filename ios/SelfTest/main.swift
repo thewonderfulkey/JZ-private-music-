@@ -4007,6 +4007,66 @@ do {
           "tail=\(PressTiming.washSettled + PressTiming.tapFade) handoff=\(PressTiming.handoffToPage)")
 }
 
+// MARK: - 按压亮带的几何（第六十轮：左滑回归的护栏）
+//
+// v2.4.183 为了让"长满时四角齐"，把亮带画到行外再 `.clipped()`。
+// 结果真机上**下载 tab 的左滑编辑/删除失效**——绘制越界会盖到行右侧滑出来的操作区，
+// 裁剪又改变了这一层的呈现方式。几何抽成 PressWashGeometry（纯函数）之后钉三条：
+//   ① 任何进度下左右边界都夹在行内；
+//   ② 长满时正好盖住整行（不靠画到行外补角）；
+//   ③ 长满时两端弧半径归零（齐边，不留缺口）。
+
+section("按压亮带的几何（不许越出行）")
+
+do {
+    let width = 390.0
+    let fillHalf = PressTiming.washFillRatio / 2
+    let fillEnd = max(PressTiming.washAnchor, 1 - PressTiming.washAnchor)
+    let baseHalf = PressTiming.washStartWidth / 2
+
+    var outOfBounds: [String] = []
+    for k in 0...20 {
+        let p = Double(k) / 20
+        for (tag, s, e) in [("fill", fillHalf, fillEnd), ("base", baseHalf, 0.5)] {
+            let span = PressWashGeometry.span(progress: p, startHalf: s, endHalf: e,
+                                              anchor: tag == "fill" ? PressTiming.washAnchor : 0.5,
+                                              width: width)
+            if !(span.x0 >= -1e-9 && span.x1 <= width + 1e-9 && span.x1 > span.x0) {
+                outOfBounds.append("\(tag)@\(p)=\(span)")
+            }
+        }
+    }
+    check("亮带任何进度都不越出行（下载 tab 左滑回归的护栏）",
+          outOfBounds.isEmpty, outOfBounds.joined(separator: " "))
+
+    let full = PressWashGeometry.span(progress: 1, startHalf: fillHalf, endHalf: fillEnd,
+                                      anchor: PressTiming.washAnchor, width: width)
+    check("长按亮带长满时正好盖住整行",
+          abs(full.x0) < 1e-9 && abs(full.x1 - width) < 1e-9,
+          "\(full)")
+
+    let startSpan = PressWashGeometry.span(progress: 0, startHalf: fillHalf, endHalf: fillEnd,
+                                           anchor: PressTiming.washAnchor, width: width)
+    check("长按亮区起手 33% 宽",
+          abs((startSpan.x1 - startSpan.x0) / width - PressTiming.washFillRatio) < 0.02,
+          "w=\((startSpan.x1 - startSpan.x0) / width)")
+
+    let baseStart = PressWashGeometry.span(progress: 0, startHalf: baseHalf, endHalf: 0.5,
+                                           anchor: 0.5, width: width)
+    check("短按底色起手 52% 宽",
+          abs((baseStart.x1 - baseStart.x0) / width - PressTiming.washStartWidth) < 0.02,
+          "w=\((baseStart.x1 - baseStart.x0) / width)")
+
+    check("长满时弧半径归零（齐边、不留缺口）",
+          PressWashGeometry.arcRadius(progress: 1,
+                                      base: Double(PressTiming.washArcRadius)) < 1e-9,
+          "r=\(PressWashGeometry.arcRadius(progress: 1, base: Double(PressTiming.washArcRadius)))")
+    check("起手时弧半径是满的（两端是曲线）",
+          abs(PressWashGeometry.arcRadius(progress: 0,
+                                          base: Double(PressTiming.washArcRadius))
+              - Double(PressTiming.washArcRadius)) < 1e-9)
+}
+
 // MARK: - 播放页点歌手（2026-12-05）
 //
 // 老板：点播放页的歌手 → 进"歌手大全"里这位歌手的页；**找不到就用歌手名去搜索**。

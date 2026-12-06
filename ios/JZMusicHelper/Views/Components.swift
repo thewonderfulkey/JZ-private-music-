@@ -751,7 +751,7 @@ private struct PressFeedbackSurface<Content: View>: View {
             PressWashShape(progress: reduceMotion ? 1 : fillProgress,
                            startHalf: PressTiming.washFillRatio / 2,
                            endHalf: max(PressTiming.washAnchor,
-                                        1 - PressTiming.washAnchor) + 0.03,
+                                        1 - PressTiming.washAnchor),
                            anchor: PressTiming.washAnchor,
                            arcRadius: PressTiming.washArcRadius)
                 .fill(Color.primary)
@@ -759,9 +759,7 @@ private struct PressFeedbackSurface<Content: View>: View {
                          ? washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap)
                          : 0)
         }
-        // 亮区长满前会把弧推到行外——裁掉，否则会画到相邻行上。
-        // 裁掉之后满宽时四边是齐的（弧已经移出屏幕），和 LP 一致。
-        .clipped()
+        // 只在行内画（不加 .clipped()：v2.4.183 给它加了裁剪后，下载 tab 的左滑编辑/删除失效）。
         .allowsHitTesting(false)
     }
 }
@@ -771,10 +769,12 @@ private struct PressFeedbackSurface<Content: View>: View {
 /// 用**半宽**参数化（都是"整行宽度的比例"），这样"长满"可以有两种含义：
 ///   · 短按底色：半宽 0.26 → 0.50，左右对称，长满 = 整行（52% → 100%），直角；
 ///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，`arcRadius > 0` → 两端是半径 85pt 的弧，
-///     长满时左边缘先顶到屏幕边、右边缘刚好到另一侧。
-/// 弧是用采样点画的（16 段/端）：弧半径大于行高一半时会延伸到行外，
-/// 这里直接按"行内那段弧"的解析式取点，不存在被裁掉的问题。
-private struct PressWashShape: Shape {
+///     末段弧收成直角，长满时刚好盖住整行。
+/// **任何时候都夹在 rect 里**——v2.4.183 画到行外再 `.clipped()`，把下载 tab 的左滑
+/// 编辑/删除弄坏了；SelfTest 里有"路径不越界 / 长满盖住整行"两条护栏。
+///
+/// 不是 private：SelfTest 要直接算它的 path 来钉这两条护栏。
+struct PressWashShape: Shape {
     var progress: Double
     /// 起手半宽（整行比例）
     var startHalf: Double
@@ -791,24 +791,28 @@ private struct PressWashShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let p = min(max(progress, 0), 1)
-        let half = rect.width * (startHalf + (endHalf - startHalf) * p)
-        guard half >= 0.25 else { return Path() }
-        // 不夹到 rect 里：亮区长满时两端要能推到行外（再由 .clipped() 裁掉），
-        // 否则四角会留缺口，看着又像"圆角"。
-        let centerX = rect.minX + rect.width * anchor
-        let x0 = centerX - half
-        let x1 = centerX + half
+        // 几何全部交给 PressWashGeometry（纯函数，SelfTest 有护栏）：
+        // 边界夹在行内、弧在末段归零——**绝不画到行外**。
+        let span = PressWashGeometry.span(progress: progress,
+                                          startHalf: startHalf,
+                                          endHalf: endHalf,
+                                          anchor: anchor,
+                                          width: Double(rect.width))
+        let x0 = rect.minX + CGFloat(span.x0)
+        let x1 = rect.minX + CGFloat(span.x1)
         guard x1 - x0 >= 0.5 else { return Path() }
 
-        guard arcRadius > 0.5, rect.height > 1 else {
+        let r = min(CGFloat(PressWashGeometry.arcRadius(progress: progress,
+                                                        base: Double(arcRadius))),
+                    (x1 - x0) / 2)
+        guard r > 0.5, rect.height > 1 else {
             return Path(CGRect(x: x0, y: rect.minY, width: x1 - x0, height: rect.height))
         }
 
-        // 两端各画一段圆弧：弧半径 r 通常大于行高一半，按解析式取"行内那段"。
+        // 两端各画一段圆弧：弧半径通常大于行高一半，按解析式取"行内那段"。
         let halfH = rect.height / 2
-        let r = min(arcRadius, max((x1 - x0) / 2, 0.5))
-        let inset = r - (r * r - halfH * halfH > 0 ? sqrt(r * r - halfH * halfH) : 0)
+        let inset = CGFloat(PressWashGeometry.arcInset(radius: Double(r),
+                                                       halfHeight: Double(halfH)))
         let steps = 16
         var path = Path()
         path.move(to: CGPoint(x: x0 + inset, y: rect.minY))

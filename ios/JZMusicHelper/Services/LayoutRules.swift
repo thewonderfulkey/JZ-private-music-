@@ -531,6 +531,39 @@ enum PressTiming {
     }
 }
 
+// MARK: - 按压亮带的几何（纯函数，SelfTest 直接算）
+//
+// 第六十轮（2026-12-07）：v2.4.183 为了让"长满时四角齐"，把亮带画到行外再 `.clipped()`，
+// 结果**下载 tab 的左滑编辑/删除失效**。根因是"绘制越界 + 裁剪"动了这一层的呈现，
+// 越界部分还会盖到行右侧滑出来的操作区。
+// 现在改成：路径**任何时候都夹在行 rect 里**，长满时靠"弧半径归零"变齐边矩形。
+// 这三条是纯数值，可以在 SelfTest 里钉死（不依赖 SwiftUI 的 Path）。
+enum PressWashGeometry {
+
+    /// 亮带的左右边界（已经夹在 0…width 内）。
+    static func span(progress: Double, startHalf: Double, endHalf: Double,
+                     anchor: Double, width: Double) -> (x0: Double, x1: Double) {
+        let p = min(max(progress, 0), 1)
+        let half = width * (startHalf + (endHalf - startHalf) * p)
+        let center = width * anchor
+        return (max(0, center - half), min(width, center + half))
+    }
+
+    /// 两端弧的半径：最后 12% 收成 0（长满时是齐边矩形，不留缺口）。
+    static func arcRadius(progress: Double, base: Double) -> Double {
+        let p = min(max(progress, 0), 1)
+        let fade = min(max((1 - p) / 0.12, 0), 1)
+        return base * fade
+    }
+
+    /// 弧在行上下边缘处的内缩（= 视觉上的"曲线"弯下去多少）。
+    static func arcInset(radius: Double, halfHeight: Double) -> Double {
+        guard radius > 0, halfHeight > 0 else { return 0 }
+        let d = radius * radius - halfHeight * halfHeight
+        return radius - (d > 0 ? d.squareRoot() : 0)
+    }
+}
+
 // MARK: - 合唱选人小窗（2026-12-05）
 
 /// 播放页点歌手、命中多位时从底部弹的那张小卡。
