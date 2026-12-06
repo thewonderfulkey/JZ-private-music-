@@ -477,9 +477,16 @@ enum PressTiming {
         (washAlphaHold - washAlphaTap) / (1 - washAlphaTap)
     }
 
-    /// 长按亮区开始长大的时刻：LP 实测按下后 0.07~0.10s（比底色铺满更早）。
-    /// 第五十八轮：0.16 → **0.08**。以前等底色铺满才出现，前半秒"什么都不发生"。
-    static let washFillStart: Double = 0.08
+    /// 长按亮区开始长大的时刻 —— 这同时是**短按 / 长按的分界**。
+    ///
+    /// 第六十一轮（2026-12-07，老板："判定这是长按还是短按的时间区间太小了，
+    /// 有时候明明是短按判定为长按，直接显示长按点击反馈动画"）：
+    /// 以前这里是 0.08s（照 LP 的"按下 0.10s 就有 33% 亮区"对齐）。
+    /// 但 LP 那一下是它自己的长按手势触发的；我们是**按下就开始铺**，
+    /// 而正常人一次轻点就是 80~150ms —— 等于**每一次轻点都会把长按亮区放出来**。
+    /// 现在改成 0.30s：轻点（<0.30s）只走短按那一层，长按才出亮区。
+    /// 亮区之后那条 0.80s 的生长曲线**一个数都没动**（老板说 182/183 的扩散动画非常好）。
+    static let washFillStart: Double = 0.30
 
     /// 亮区刚出现时的宽度占整行的比例。
     /// LP 实测第一帧（按下 0.10s）亮区已经是 33%（75..255 px），不是从 0 长起来的。
@@ -496,7 +503,9 @@ enum PressTiming {
     /// 第五十九轮：0.60 → **0.80**，曲线也从 easeOut 改成 easeInOut。
     /// 老板说"扩散速度要比现在慢上许多"——实测我们那条 easeOut 前段太冲（0.14s 就跑到 45%），
     /// 而且 v2.4.181 被 0.41 起点的旧 bug 卡在 89% 不动，看着像"冲到一半停了"。
-    /// 现在改成"慢起、匀速、缓收"，从按下到长满约 0.88s。
+    /// 现在改成"慢起、匀速、缓收"。**第六十一轮没动它**：老板点名 182/183 的扩散动画非常好，
+    /// 只把起点门槛从 0.08s 挪到 0.30s，曲线原样保留。
+    /// 所以从按下到长满约 1.10s（0.30 + 0.80），长按的观感和以前一致，只是"要按够才算"。
     static let washFill: Double = 0.80
 
     /// 长按亮区两端的**弧**半径（pt）。
@@ -534,26 +543,39 @@ enum PressTiming {
 // MARK: - 按压亮带的几何（纯函数，SelfTest 直接算）
 //
 // 第六十轮（2026-12-07）：v2.4.183 为了让"长满时四角齐"，把亮带画到行外再 `.clipped()`，
-// 结果**下载 tab 的左滑编辑/删除失效**。根因是"绘制越界 + 裁剪"动了这一层的呈现，
-// 越界部分还会盖到行右侧滑出来的操作区。
-// 现在改成：路径**任何时候都夹在行 rect 里**，长满时靠"弧半径归零"变齐边矩形。
-// 这三条是纯数值，可以在 SelfTest 里钉死（不依赖 SwiftUI 的 Path）。
+// 当时怀疑它弄坏了下载 tab 的左滑；**第六十一轮查明左滑另有真凶**（根级 `.buttonStyle(.press)`
+// 盖到了 List 的 swipeActions，见 `RootTabView` / `DownloadsTabView`），所以这里不必再为
+// 左滑牺牲观感。
+//
+// 第六十一轮（老板："长按曲线扩散到全部词条时后面和 LP 的显示并不一致"）：
+// v2.4.184 为了"不越界"，把终点夹在行内、并让**弧半径在最后 12% 收成 0** ——
+// 于是扩散到最后会看到"圆头往回收、快到边时再啪一下变齐边"，LP 没有这一拍
+// （它的前缘是**跑过屏幕边缘被切掉**的，所以一直贴着边）。
+// 现在恢复 182/183 的收尾：两端**始终是满弧**，长满时让弧的"圆头"落到行外
+// （`overshoot` = 弧在行上下边缘的内缩 + 8pt），可见部分就是齐边矩形。
+// 不再用 `.clipped()`：路径本身可以画到 rect 之外，行外那段在屏幕边缘之外，看不见也点不到。
 enum PressWashGeometry {
 
-    /// 亮带的左右边界（已经夹在 0…width 内）。
+    /// 亮带的左右边界。
+    /// `overshoot` = 终态额外超出行两端的点数（0 = 夹在行内，正是短按那层要的）。
+    /// 边界**不做 clamp**：长满时左右各超出 `overshoot`，让弧的圆头落到行外 → 视觉齐边。
     static func span(progress: Double, startHalf: Double, endHalf: Double,
-                     anchor: Double, width: Double) -> (x0: Double, x1: Double) {
+                     anchor: Double, width: Double,
+                     overshoot: Double = 0) -> (x0: Double, x1: Double) {
         let p = min(max(progress, 0), 1)
-        let half = width * (startHalf + (endHalf - startHalf) * p)
+        let startHalfPts = width * startHalf
+        let endHalfPts = width * endHalf + max(0, overshoot)
+        let half = startHalfPts + (endHalfPts - startHalfPts) * p
         let center = width * anchor
-        return (max(0, center - half), min(width, center + half))
+        return (center - half, center + half)
     }
 
-    /// 两端弧的半径：最后 12% 收成 0（长满时是齐边矩形，不留缺口）。
+    /// 两端弧的半径：**全程恒定**。
+    /// v2.4.184 曾在最后 12% 把它收到 0（为了齐边），结果收尾多了一拍"缩角"；
+    /// 现在齐边交给 `overshoot`，半径不再变。
     static func arcRadius(progress: Double, base: Double) -> Double {
-        let p = min(max(progress, 0), 1)
-        let fade = min(max((1 - p) / 0.12, 0), 1)
-        return base * fade
+        guard base.isFinite, base > 0 else { return 0 }
+        return base
     }
 
     /// 弧在行上下边缘处的内缩（= 视觉上的"曲线"弯下去多少）。
@@ -561,6 +583,13 @@ enum PressWashGeometry {
         guard radius > 0, halfHeight > 0 else { return 0 }
         let d = radius * radius - halfHeight * halfHeight
         return radius - (d > 0 ? d.squareRoot() : 0)
+    }
+
+    /// 长满时两端要超出多少才够"齐边"：至少盖住弧在行上下边缘的内缩，
+    /// 再多给 8pt 余量（半径/行高变化时也不会露缺口）。
+    static func overshoot(radius: Double, rowHeight: Double) -> Double {
+        guard radius > 0.5, rowHeight > 1 else { return 0 }
+        return arcInset(radius: radius, halfHeight: rowHeight / 2) + 8
     }
 }
 

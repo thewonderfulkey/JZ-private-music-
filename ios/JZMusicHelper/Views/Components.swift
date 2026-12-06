@@ -665,9 +665,13 @@ private struct PressFeedbackSurface<Content: View>: View {
     }
 
     /// 行：底色亮带从中间铺开（52% → 100%），松手淡出。
-    /// 短按：0.16s 铺满 18% 白，松手 0.17s 淡掉。
-    /// 长按：底层铺满之后，**亮区继续从中间往外长大**（再叠 0.159，合起来 31%），
-    /// 0.50s 长满整行；松手 0.30s 淡掉。按住的那一秒画面一直在动——这是 LP 的样子。
+    /// 短按：0.16s 铺满 18% 白，松手 0.17s 淡掉。**只有这一层**。
+    /// 长按：按住 0.30s（`washFillStart`，短/长按的分界）之后，亮区才以 33% 宽出现，
+    /// 再花 0.80s 长满整行（叠上底色合共 37%）；松手 0.30s 淡掉。
+    ///
+    /// 第六十一轮：亮区起点 0.08 → **0.30s**。0.08s 那套是照 LP 的"按下 0.10s 就有亮区"量的，
+    /// 但 LP 那一下是它自己的长按手势；我们按下就铺，于是**每次轻点都会把长按亮区放出来**
+    /// （老板："明明是短按判定为长按"）。生长曲线（0.80s / easeInOut）一个数没动。
     ///
     /// 第五十六轮（老板："肉眼上看起码不是圆角；动画略显死板"）两条修正：
     /// ① 亮带是**直角**（LP 慢速铺开时前缘几乎竖直：68px 高度只差 5px）；
@@ -708,8 +712,8 @@ private struct PressFeedbackSurface<Content: View>: View {
                     }
                 }
             }
-            // 按住：按下 0.08s 后亮区"啪"一下以 33% 宽出现在手指那一带，再持续长大。
-            // LP 实测就是这个节奏（0.10s 时亮区已经 33% 宽，不是从点长起来）。
+            // 按住：按下 0.30s（长按门槛）后亮区"啪"一下以 33% 宽出现在手指那一带，再持续长大。
+            // 0.30s 之内松手 = 纯短按，亮区根本不会登场。
             fillTask = Task { @MainActor in
                 let delay = 0.016 + PressTiming.washFillStart
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
@@ -741,7 +745,7 @@ private struct PressFeedbackSurface<Content: View>: View {
     @ViewBuilder private var rowWash: some View {
         // 直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
         // 底层 = 短按那一层（18%）；亮区 = 长按那一层（叠上去合起来 37%，等价 LP 的对比度），
-        // 按下 0.08s 后以 33% 宽出现在手指一带（0.41），再往两边长满（两端是弧）。
+        // 按下 0.30s（长按门槛）后以 33% 宽出现在手指一带（0.41），再往两边长满（两端是弧）。
         ZStack {
             PressWashShape(progress: reduceMotion ? 1 : washProgress,
                            startHalf: PressTiming.washStartWidth / 2,
@@ -759,22 +763,24 @@ private struct PressFeedbackSurface<Content: View>: View {
                          ? washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap)
                          : 0)
         }
-        // 只在行内画（不加 .clipped()：v2.4.183 给它加了裁剪后，下载 tab 的左滑编辑/删除失效）。
+        // 长满时亮带会超出行的左右边界（弧的圆头落到行外，可见边缘才齐边）——
+        // 不做 `.clipped()`（那是 v2.4.183 误判的左滑元凶），也不影响点击：
+        // 越界那段在屏幕边缘之外，而这一层本来就不接收触摸。
         .allowsHitTesting(false)
     }
 }
 
 /// 按压亮带：直角矩形或"两端是弧"的带子，高度始终铺满整行。
 ///
-/// 用**半宽**参数化（都是"整行宽度的比例"），这样"长满"可以有两种含义：
+/// 用**半宽**参数化（都是"整行宽度的比例"）：
 ///   · 短按底色：半宽 0.26 → 0.50，左右对称，长满 = 整行（52% → 100%），直角；
-///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，`arcRadius > 0` → 两端是半径 85pt 的弧，
-///     末段弧收成直角，长满时刚好盖住整行。
-/// **任何时候都夹在 rect 里**——v2.4.183 画到行外再 `.clipped()`，把下载 tab 的左滑
-/// 编辑/删除弄坏了；几何在 `PressWashGeometry`（纯函数），SelfTest 里钉了
-/// "不越界 / 长满盖住整行"两条护栏。
+///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，`arcRadius > 0` → 两端是半径 85pt 的弧。
+///     长满时左右各**超出行 `overshoot`**，让弧的"圆头"落到行外 ——
+///     可见部分就是齐边矩形，和 LP 的前缘一样（它是跑过屏幕边缘被切掉的），
+///     收尾不会再把圆角往回收。几何在 `PressWashGeometry`（纯函数，SelfTest 有护栏）。
 ///
-/// 不是 private：SelfTest 要直接算它的 path 来钉这两条护栏。
+/// 第六十一轮之前（v2.4.183）是"画到行外 + `.clipped()`"，那一版老板说动画非常好；
+/// 现在用同样的观感，但不做裁剪（裁剪是当时误判的左滑元凶，其实与左滑无关）。
 struct PressWashShape: Shape {
     var progress: Double
     /// 起手半宽（整行比例）
@@ -792,26 +798,30 @@ struct PressWashShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        // 几何全部交给 PressWashGeometry（纯函数，SelfTest 有护栏）：
-        // 边界夹在行内、弧在末段归零——**绝不画到行外**。
+        // 终态的弧半径（行宽不够时按行宽收），长满时用它算"要超出行多少才齐边"。
+        let rBase = min(CGFloat(PressWashGeometry.arcRadius(progress: progress,
+                                                            base: Double(arcRadius))),
+                        max(rect.width / 2, 0.5))
+        // 长满时两端各超出这么多，弧的圆头才落到行外 → 可见边缘齐边、不留缺口。
+        let over = CGFloat(PressWashGeometry.overshoot(radius: Double(rBase),
+                                                       rowHeight: Double(rect.height)))
         let span = PressWashGeometry.span(progress: progress,
                                           startHalf: startHalf,
                                           endHalf: endHalf,
                                           anchor: anchor,
-                                          width: Double(rect.width))
+                                          width: Double(rect.width),
+                                          overshoot: Double(over))
         let x0 = rect.minX + CGFloat(span.x0)
         let x1 = rect.minX + CGFloat(span.x1)
         guard x1 - x0 >= 0.5 else { return Path() }
 
-        let r = min(CGFloat(PressWashGeometry.arcRadius(progress: progress,
-                                                        base: Double(arcRadius))),
-                    (x1 - x0) / 2)
-        guard r > 0.5, rect.height > 1 else {
+        guard rBase > 0.5, rect.height > 1 else {
             return Path(CGRect(x: x0, y: rect.minY, width: x1 - x0, height: rect.height))
         }
 
         // 两端各画一段圆弧：弧半径通常大于行高一半，按解析式取"行内那段"。
         let halfH = rect.height / 2
+        let r = min(rBase, max((x1 - x0) / 2, 0.5))
         let inset = CGFloat(PressWashGeometry.arcInset(radius: Double(r),
                                                        halfHeight: Double(halfH)))
         let steps = 16

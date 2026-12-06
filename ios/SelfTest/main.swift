@@ -3966,9 +3966,12 @@ do {
           abs(PressTiming.washAlphaIn - 0.10) < 1e-9
             && PressTiming.washAlphaIn < PressTiming.washExpand,
           "alphaIn=\(PressTiming.washAlphaIn) expand=\(PressTiming.washExpand)")
-    check("长按亮区比底色更早出现（LP 按下 0.10s 就已有 33% 亮区）",
-          PressTiming.washFillStart > 0
-            && PressTiming.washFillStart < PressTiming.washExpand,
+    // 第六十一轮（2026-12-07）：老板"明明是短按判定为长按"——长按门槛从 0.08s 提到 0.30s。
+    check("轻点不会放出长按亮区（门槛 0.30s，轻点通常 0.08~0.15s）",
+          PressTiming.washFillStart >= 0.28 && PressTiming.washFillStart <= 0.34,
+          "start=\(PressTiming.washFillStart)")
+    check("长按亮区比底色晚出现（先给短按那层，按住才算长按）",
+          PressTiming.washFillStart > PressTiming.washExpand,
           "start=\(PressTiming.washFillStart) expand=\(PressTiming.washExpand)")
     check("亮区一出现就 33% 宽、中心在 0.41（手指常按的标题一带）",
           abs(PressTiming.washFillRatio - 0.33) < 1e-9
@@ -4007,46 +4010,58 @@ do {
           "tail=\(PressTiming.washSettled + PressTiming.tapFade) handoff=\(PressTiming.handoffToPage)")
 }
 
-// MARK: - 按压亮带的几何（第六十轮：左滑回归的护栏）
+// MARK: - 按压亮带的几何
 //
-// v2.4.183 为了让"长满时四角齐"，把亮带画到行外再 `.clipped()`。
-// 结果真机上**下载 tab 的左滑编辑/删除失效**——绘制越界会盖到行右侧滑出来的操作区，
-// 裁剪又改变了这一层的呈现方式。几何抽成 PressWashGeometry（纯函数）之后钉三条：
-//   ① 任何进度下左右边界都夹在行内；
-//   ② 长满时正好盖住整行（不靠画到行外补角）；
-//   ③ 长满时两端弧半径归零（齐边，不留缺口）。
+// 第六十轮曾断言"任何进度都不越出行"，第六十一轮推翻：
+// 老板说 v2.4.184 的收尾"和 LP 的显示并不一致"——它是靠"最后 12% 把弧半径收到 0"变齐边的，
+// 于是扩散到最后会看到圆头往回收、快贴边时再啪一下变齐；LP 没有这一拍（前缘跑过屏幕边缘被切掉）。
+// 现在恢复 182/183 的收尾：弧半径全程恒定，长满时左右各**超出行 `overshoot`**，
+// 让弧的圆头落到行外 → 可见边缘齐边。这里钉四条：
+//   ① 只有收尾（p 大）才越过行，前 60% 仍在行内（不然一开始就"整行闪出来"）；
+//   ② 长满时超出的量 > 弧在行上下边缘的内缩（否则四角留缺口，看着又像圆角）；
+//   ③ 长按亮区起手 33% 宽、短按底色起手 52% 宽；
+//   ④ 弧半径全程恒定（不再末段归零）。
 
-section("按压亮带的几何（不许越出行）")
+section("按压亮带的几何（长满靠圆头出界齐边）")
 
 do {
     let width = 390.0
+    // 与 `Tokens.Size.songRowHeight`（72）一致；SelfTest 不编 UI 层，这里用字面量。
+    let rowHeight = 72.0
     let fillHalf = PressTiming.washFillRatio / 2
     let fillEnd = max(PressTiming.washAnchor, 1 - PressTiming.washAnchor)
     let baseHalf = PressTiming.washStartWidth / 2
 
-    var outOfBounds: [String] = []
-    for k in 0...20 {
+    let over = PressWashGeometry.overshoot(radius: Double(PressTiming.washArcRadius),
+                                           rowHeight: rowHeight)
+    let inset = PressWashGeometry.arcInset(radius: Double(PressTiming.washArcRadius),
+                                           halfHeight: rowHeight / 2)
+
+    var earlyOut: [String] = []
+    for k in 0...10 {                          // p = 0…0.5
         let p = Double(k) / 20
-        for (tag, s, e) in [("fill", fillHalf, fillEnd), ("base", baseHalf, 0.5)] {
-            let span = PressWashGeometry.span(progress: p, startHalf: s, endHalf: e,
-                                              anchor: tag == "fill" ? PressTiming.washAnchor : 0.5,
-                                              width: width)
-            if !(span.x0 >= -1e-9 && span.x1 <= width + 1e-9 && span.x1 > span.x0) {
-                outOfBounds.append("\(tag)@\(p)=\(span)")
-            }
+        let span = PressWashGeometry.span(progress: p, startHalf: fillHalf, endHalf: fillEnd,
+                                          anchor: PressTiming.washAnchor, width: width,
+                                          overshoot: over)
+        if !(span.x0 >= -1e-9 && span.x1 <= width + 1e-9 && span.x1 > span.x0) {
+            earlyOut.append("\(p)=\(span)")
         }
     }
-    check("亮带任何进度都不越出行（下载 tab 左滑回归的护栏）",
-          outOfBounds.isEmpty, outOfBounds.joined(separator: " "))
+    check("长按亮区前半程两端都在行内（起手不会整行闪出来）",
+          earlyOut.isEmpty, earlyOut.joined(separator: " "))
 
     let full = PressWashGeometry.span(progress: 1, startHalf: fillHalf, endHalf: fillEnd,
-                                      anchor: PressTiming.washAnchor, width: width)
-    check("长按亮带长满时正好盖住整行",
-          abs(full.x0) < 1e-9 && abs(full.x1 - width) < 1e-9,
-          "\(full)")
+                                      anchor: PressTiming.washAnchor, width: width,
+                                      overshoot: over)
+    check("长满时左右都盖住整行（不能差一截）",
+          full.x0 <= 1e-9 && full.x1 >= width - 1e-9, "\(full)")
+    check("长满时两端超出量 > 弧在上下边缘的内缩（四角齐边、不留缺口）",
+          -full.x0 > inset && (full.x1 - width) > inset,
+          "over=\(over) inset=\(inset) span=\(full)")
 
     let startSpan = PressWashGeometry.span(progress: 0, startHalf: fillHalf, endHalf: fillEnd,
-                                           anchor: PressTiming.washAnchor, width: width)
+                                           anchor: PressTiming.washAnchor, width: width,
+                                           overshoot: over)
     check("长按亮区起手 33% 宽",
           abs((startSpan.x1 - startSpan.x0) / width - PressTiming.washFillRatio) < 0.02,
           "w=\((startSpan.x1 - startSpan.x0) / width)")
@@ -4057,14 +4072,18 @@ do {
           abs((baseStart.x1 - baseStart.x0) / width - PressTiming.washStartWidth) < 0.02,
           "w=\((baseStart.x1 - baseStart.x0) / width)")
 
-    check("长满时弧半径归零（齐边、不留缺口）",
-          PressWashGeometry.arcRadius(progress: 1,
-                                      base: Double(PressTiming.washArcRadius)) < 1e-9,
-          "r=\(PressWashGeometry.arcRadius(progress: 1, base: Double(PressTiming.washArcRadius)))")
-    check("起手时弧半径是满的（两端是曲线）",
+    check("短按底色长满正好盖住整行（直角，不越界）",
+          abs(baseStart.x0) < 1e-9
+            && abs(PressWashGeometry.span(progress: 1, startHalf: baseHalf, endHalf: 0.5,
+                                          anchor: 0.5, width: width).x1 - width) < 1e-9)
+
+    check("弧半径全程恒定（收尾不再把圆角收回去）",
           abs(PressWashGeometry.arcRadius(progress: 0,
                                           base: Double(PressTiming.washArcRadius))
-              - Double(PressTiming.washArcRadius)) < 1e-9)
+              - Double(PressTiming.washArcRadius)) < 1e-9
+            && abs(PressWashGeometry.arcRadius(progress: 1,
+                                               base: Double(PressTiming.washArcRadius))
+                   - Double(PressTiming.washArcRadius)) < 1e-9)
 }
 
 // MARK: - 播放页点歌手（2026-12-05）

@@ -501,7 +501,6 @@ struct DownloadsTabView: View {
                                     } label: {
                                         Label("取消", systemImage: "xmark.circle")
                                     }
-                                    .buttonStyle(.plain)
                                 }
                         }
                     } header: {
@@ -522,14 +521,12 @@ struct DownloadsTabView: View {
                                     } label: {
                                         Label("删除", systemImage: "trash")
                                     }
-                                    .buttonStyle(.plain)
                                     Button {
                                         downloads.retry(itemID: item.id, useBackground: true)
                                     } label: {
                                         Label("重试", systemImage: "arrow.clockwise")
                                     }
                                     .tint(Tokens.Palette.vermilion)
-                                    .buttonStyle(.plain)
                                 }
                         }
                     } header: {
@@ -589,6 +586,14 @@ struct DownloadsTabView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            // 第六十一轮（2026-12-07，老板："还是没有恢复下载 tab 的修改歌曲信息和删除功能，还是无法左滑"）：
+            // **真凶是根级 `.buttonStyle(.press)`** —— `RootTabView.body` 那一层把自定义 ButtonStyle
+            // 灌进了整棵环境树，`List` 的 `swipeActions` 按钮也继承了它，于是左滑动作整排失效。
+            // 这不是新问题：v2.4.172 正是被它弄坏，v2.4.173 靠**删掉根级那一行**修好；
+            // v2.4.175 又把那行加了回来（并给左滑按钮打 `.buttonStyle(.plain)` 补丁），补丁没用。
+            // 现在不动全局（其它页的按压反馈保持原样），只在**这个 List 子树**里把按钮样式
+            // 恢复成列表的默认样式 `.borderless`：左滑按钮回到系统默认观感，行本身仍然是 `.rowPressToPage`。
+            .buttonStyle(.borderless)
             // t3（第 41 轮打点）：列表首帧到了
             .onAppear {
                 PerfProbe.pageReady("downloads", rows: paged.shown)
@@ -1788,7 +1793,6 @@ private struct DownloadRowActions: ViewModifier {
                         } label: {
                             Label(action.title, systemImage: action.symbol)
                         }
-                        .buttonStyle(.plain)
                     case .edit:
                         Button {
                             onEdit(itemID)
@@ -1797,7 +1801,6 @@ private struct DownloadRowActions: ViewModifier {
                         }
                         // 灰色而不是红色：和右边那个真删除拉开距离（一对红块正是重复按钮的观感来源）
                         .tint(Color.gray)
-                        .buttonStyle(.plain)
                     }
                 }
             }
