@@ -3959,15 +3959,16 @@ do {
           "hold=\(PressTiming.washAlphaHold) tap=\(PressTiming.washAlphaTap)")
 
     // ② 只横向铺：0.15s 铺满（高度由视图固定成整行，这里钉时间与起手宽度）。
-    check("铺开 0.15s（LP 0.73s→0.87s）",
-          abs(PressTiming.washExpand - 0.15) < 1e-9,
+    check("铺开 0.16s（LP 0.73s→0.87s，easeInOut 慢起步）",
+          abs(PressTiming.washExpand - 0.16) < 1e-9,
           "expand=\(PressTiming.washExpand)")
+    check("亮度 0.10s 先到位（LP 首帧就 69%，比宽度先到）",
+          abs(PressTiming.washAlphaIn - 0.10) < 1e-9
+            && PressTiming.washAlphaIn < PressTiming.washExpand,
+          "alphaIn=\(PressTiming.washAlphaIn) expand=\(PressTiming.washExpand)")
     check("提亮发生在铺开之后（先长满、再变亮）",
           PressTiming.holdLiftDelay > PressTiming.washExpand,
           "lift=\(PressTiming.holdLiftDelay) expand=\(PressTiming.washExpand)")
-    check("亮带圆角 8pt（LP 约 7pt）",
-          PressTiming.washCornerRadius == 8,
-          "r=\(PressTiming.washCornerRadius)")
 
     // ③ 松手节奏：短按 0.17s、长按 0.30s（LP 实测 0.17 / 0.30~0.37）。
     check("短按淡出 0.17s、长按淡出 0.30s",

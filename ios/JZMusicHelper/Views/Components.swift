@@ -661,9 +661,14 @@ private struct PressFeedbackSurface<Content: View>: View {
     }
 
     /// 行：**单层**亮带，高度一直是整行，只从中间向左右铺开（52% → 100%）。
-    /// 短按：0.15s 铺满 18% 白，松手 0.17s 淡掉；
+    /// 短按：0.16s 铺满 18% 白，松手 0.17s 淡掉；
     /// 按住 0.25s：同一层提亮到 31%，松手 0.30s 淡掉（LP 实测的口径）。
-    /// 全程没有第二层、没有径向放大，也没有每行手势——只有两个状态值。
+    ///
+    /// 第五十六轮（老板："肉眼上看起码不是圆角；动画略显死板"）两条修正：
+    /// ① 亮带是**直角**（LP 慢速铺开时前缘几乎竖直：68px 高度只差 5px）；
+    /// ② 宽度和亮度**分开走曲线**：宽度 easeInOut 慢起步（LP 首帧 53%、第 3 帧才 89%），
+    ///    亮度 0.10s 先到位（LP 首帧就已经 69%）。同一条 easeOut 会把两者绑死，
+    ///    看起来就是"一块板被拉出来"，不像"光铺开"。
     private func handleRowPress(_ pressed: Bool) {
         if pressed {
             pressedAt = Date()
@@ -679,15 +684,18 @@ private struct PressFeedbackSurface<Content: View>: View {
                 washAlpha = 0
             }
 
-            let expand = reduceMotion
-                ? Animation.linear(duration: 0.01)
-                : .easeOut(duration: PressTiming.washExpand)
             expandTask = Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 16_000_000)
                 guard !Task.isCancelled else { return }
-                withAnimation(expand) {
+                // 宽度和亮度必须**分两拍**提交：同一个 runloop 里的两次 withAnimation
+                // 会被合并成一条曲线，那就又回到"板和光一起动"的死板感了。
+                withAnimation(.easeInOut(duration: PressTiming.washExpand)) {
                     washProgress = 1
-                    washAlpha = PressTiming.washAlphaTap
+                }
+                DispatchQueue.main.async {
+                    withAnimation(.easeOut(duration: PressTiming.washAlphaIn)) {
+                        washAlpha = PressTiming.washAlphaTap
+                    }
                 }
             }
             // 按住够久：同一层提亮（LP 的 45 → 79），不是第二层、也不再扩散。
@@ -719,17 +727,36 @@ private struct PressFeedbackSurface<Content: View>: View {
     }
 
     @ViewBuilder private var rowWash: some View {
-        // 单层：整行高的圆角亮带，宽度只走横向（高度不变，所以不会“向上下扩散”）。
-        RoundedRectangle(cornerRadius: PressTiming.washCornerRadius, style: .continuous)
+        // 单层直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
+        PressWashShape(progress: reduceMotion ? 1 : washProgress)
             .fill(Color.primary)
-            .scaleEffect(x: reduceMotion ? 1 : washWidthScale, y: 1, anchor: .center)
             .opacity(washAlpha)
             .allowsHitTesting(false)
     }
+}
 
-    /// 52% → 100%，只作用于横向。
-    private var washWidthScale: Double {
-        PressTiming.washStartWidth + (1 - PressTiming.washStartWidth) * washProgress
+/// 按压亮带：直角矩形（LP 实测是直边，不是圆角），
+/// 宽度 = 整行宽 ×（52% → 100%），左右对称，高度始终铺满整行。
+///
+/// 为什么不用 `RoundedRectangle(...).scaleEffect(x:)`：
+/// 缩放会把圆角一起压扁/拉圆，移动的那条边也会变得"软"；
+/// 这里直接算宽度，前缘是一条竖直的直线——和 LP 的慢速铺开一致。
+private struct PressWashShape: Shape {
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let p = min(max(progress, 0), 1)
+        let ratio = PressTiming.washStartWidth
+            + (1 - PressTiming.washStartWidth) * p
+        let width = max(rect.width * ratio, 1)
+        let box = CGRect(x: rect.midX - width / 2, y: rect.minY,
+                         width: width, height: rect.height)
+        return Path(box)
     }
 }
 
