@@ -26,8 +26,8 @@ check("短按 18% / 按住 31% 没变",
         && abs(PressTiming.washAlphaHold - 0.31) < 1e-9)
 check("短按淡出 0.17s / 长按 0.30s 没变",
       abs(PressTiming.tapFade - 0.17) < 1e-9 && abs(PressTiming.holdFade - 0.30) < 1e-9)
-check("提亮仍在铺开之后", PressTiming.holdLiftDelay > PressTiming.washExpand,
-      "lift=\(PressTiming.holdLiftDelay) expand=\(PressTiming.washExpand)")
+check("长按亮区仍在铺开之后开始", PressTiming.washFillStart >= PressTiming.washExpand,
+      "start=\(PressTiming.washFillStart) expand=\(PressTiming.washExpand)")
 check("短按整段仍在 0.30~0.40s 量级",
       (PressTiming.washExpand + PressTiming.tapFade) > 0.30
         && (PressTiming.washExpand + PressTiming.tapFade) < 0.40,
