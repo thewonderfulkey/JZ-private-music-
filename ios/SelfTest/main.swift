@@ -3938,105 +3938,56 @@ do {
     check("刚按下：补满整个最短时长",
           PressTiming.holdAfterRelease(elapsed: 0,
                                        minVisible: PressTiming.minVisible) == PressTiming.minVisible)
-    check("短按阈值比普通按钮最短时长长",
-          PressTiming.quickTapThreshold > PressTiming.minVisible,
-          "threshold=\(PressTiming.quickTapThreshold) button=\(PressTiming.minVisible)")
     check("脏数据不产生负补时",
           PressTiming.holdAfterRelease(elapsed: Double.nan, minVisible: 0.16) == 0)
     check("比较常见的 80ms 快速点按也要补到 160ms",
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
-    // ① 第五十二轮：复刻 Light Player 的"两层"——整行底 ≈18% + 核心 ≈31%，
-    // 核心边缘只羽化约 20%（之前把"底层 wash"误读成"宽羽化"了）。
-    check("核心起手 = 0.29 倍盖满半径（画布缩放 0.3625）",
-          abs(PressTiming.rippleStartUnitScale - 0.29) < 1e-9,
-          "unit=\(PressTiming.rippleStartUnitScale)")
-    check("核心起手亮度 0.90（LP 首帧就到最终值的 ~88%）",
-          abs(PressTiming.rippleStartOpacity - 0.90) < 1e-9,
-          "op=\(PressTiming.rippleStartOpacity)")
-    check("核心边缘只羽化 20%（实心到 0.80）",
-          abs(PressTiming.rippleSolidStop - 0.80) < 1e-9,
-          "stop=\(PressTiming.rippleSolidStop)")
-    do {
-        let base = PressTiming.baseWash * 0.30
-        let core = PressTiming.coreWash * 0.30
-        let total = base + core * (1 - base)
-        check("两层叠起来 ≈ 30%（底 + 核心不叠爆）",
-              abs(total - 0.30) < 0.02, "total=\(total)")
-    }
-    check("底层 0.2s 淡入",
-          abs(PressTiming.baseFadeIn - 0.20) < 1e-9,
-          "fadeIn=\(PressTiming.baseFadeIn)")
-    check("长按铺满 0.45s、松手 0.33s（对齐参考）",
-          abs(PressTiming.slowRipple - 0.45) < 1e-9
-            && abs(PressTiming.longFade - 0.33) < 1e-9,
-          "slow=\(PressTiming.slowRipple) fade=\(PressTiming.longFade)")
+    // ① 单层：起手宽度 / 亮度台阶（LP 逐帧实测：短按 45/255、按住 79/255）。
+    check("亮带起手 52% 宽（LP 首帧 283/540）",
+          abs(PressTiming.washStartWidth - 0.52) < 1e-9,
+          "start=\(PressTiming.washStartWidth)")
+    check("短按 18% 白（LP 45/255），单层平铺",
+          abs(PressTiming.washAlphaTap - 0.18) < 1e-9,
+          "tap=\(PressTiming.washAlphaTap)")
+    check("按住提亮到 31% 白（LP 79/255），同一层",
+          abs(PressTiming.washAlphaHold - 0.31) < 1e-9,
+          "hold=\(PressTiming.washAlphaHold)")
+    check("长按只是提亮：更亮，但没有第二层/第二次扩散",
+          PressTiming.washAlphaHold > PressTiming.washAlphaTap,
+          "hold=\(PressTiming.washAlphaHold) tap=\(PressTiming.washAlphaTap)")
 
-    // ② 短按：铺满 → 立刻恢复，中间不再停。
-    let quick = PressTiming.ripplePlan(elapsed: 0.06)
-    check("短按 60ms：松手后 0.20s 铺满（LP 式慢 bloom）",
-          quick.restart && abs(quick.duration - PressTiming.fastRipple) < 1e-9,
-          "\(quick)")
-    check("短按从当前进度接着长，不回到 0",
-          quick.startProgress > 0 && quick.startProgress < 0.1,
-          "start=\(quick.startProgress)")
-    check("短按铺满就退，中间不再停 0.10s",
-          abs(quick.waitBeforeFade - PressTiming.fastRipple) < 1e-9,
-          "wait=\(quick.waitBeforeFade)")
-    check("短按的恢复是 0.20s",
-          abs(quick.fade - PressTiming.shortFade) < 1e-9,
-          "fade=\(quick.fade)")
+    // ② 只横向铺：0.15s 铺满（高度由视图固定成整行，这里钉时间与起手宽度）。
+    check("铺开 0.15s（LP 0.73s→0.87s）",
+          abs(PressTiming.washExpand - 0.15) < 1e-9,
+          "expand=\(PressTiming.washExpand)")
+    check("提亮发生在铺开之后（先长满、再变亮）",
+          PressTiming.holdLiftDelay > PressTiming.washExpand,
+          "lift=\(PressTiming.holdLiftDelay) expand=\(PressTiming.washExpand)")
+    check("亮带圆角 8pt（LP 约 7pt）",
+          PressTiming.washCornerRadius == 8,
+          "r=\(PressTiming.washCornerRadius)")
 
-    // ③ 第五十三轮：铺满必须在弹页前走完（至少 2 帧看得到 bloom）；
-    // 恢复允许延续到弹页之后，由播放页接管（不再要求提前走完）。
-    check("铺满在弹页前走完，至少留 2 帧",
-          PressTiming.rowActionDelay - PressTiming.fastRipple >= 2.0 / 60.0,
-          "gap=\(PressTiming.rowActionDelay - PressTiming.fastRipple)")
-    check("恢复可以延续到弹页之后（页面接管）",
-          PressTiming.shortTapTotal > PressTiming.rowActionDelay - 1e-9,
-          "total=\(PressTiming.shortTapTotal) delay=\(PressTiming.rowActionDelay)")
+    // ③ 松手节奏：短按 0.17s、长按 0.30s（LP 实测 0.17 / 0.30~0.37）。
+    check("短按淡出 0.17s、长按淡出 0.30s",
+          abs(PressTiming.tapFade - 0.17) < 1e-9
+            && abs(PressTiming.holdFade - 0.30) < 1e-9,
+          "tap=\(PressTiming.tapFade) hold=\(PressTiming.holdFade)")
+    check("长按退得比短按慢",
+          PressTiming.holdFade > PressTiming.tapFade,
+          "hold=\(PressTiming.holdFade) tap=\(PressTiming.tapFade)")
+    check("短按整段（铺开 + 淡出）≈ LP 的 0.35s",
+          abs((PressTiming.washExpand + PressTiming.tapFade) - 0.35) < 0.05,
+          "total=\(PressTiming.washExpand + PressTiming.tapFade)")
 
-    // ④ 第四十六轮：会弹播放页的行**不做恢复**，高亮交给播放页盖住后再无声清掉。
-    let handoff = PressTiming.ripplePlan(elapsed: 0.06, handsOffToPage: true)
-    check("点歌条：铺满后不做恢复（fade == 0，硬清留给被盖住之后）",
-          handoff.fade == 0,
-          "fade=\(handoff.fade)")
-    check("点歌条：高亮一直亮到「播放页已盖住这一行」才清",
-          handoff.waitBeforeFade >= PressTiming.handoffToPage - 1e-9,
-          "wait=\(handoff.waitBeforeFade) handoff=\(PressTiming.handoffToPage)")
-    check("清的时机晚于弹页 + 盖住的耗时（差值与盖住时长同量级）",
-          PressTiming.handoffToPage > PressTiming.rowActionDelay
-            && PressTiming.handoffToPage - PressTiming.rowActionDelay
-                 >= PressTiming.pageCoversRow - 1e-9,
-          "handoff=\(PressTiming.handoffToPage) delay=\(PressTiming.rowActionDelay)")
-    check("点歌条依然从当前进度 0.08s 铺满（填充没被这轮改坏）",
-          handoff.restart
-            && abs(handoff.duration - PressTiming.fastRipple) < 1e-9
-            && abs(handoff.startProgress - quick.startProgress) < 1e-9,
-          "\(handoff)")
-    check("不弹页的行（歌词/联想/歌单/播放列表）仍保留 0.11s 恢复",
-          quick.fade > 0 && abs(quick.fade - PressTiming.shortFade) < 1e-9,
-          "fade=\(quick.fade)")
-
-    // ⑤ 长按整段沿用第三十九轮口径——老板说"长按没有问题"，不许被这轮改坏。
-    let medium = PressTiming.ripplePlan(elapsed: 0.30)
-    check("300ms 按：不重启，让慢速高亮自己走完（长按口径不动）",
-          !medium.restart
-            && abs(medium.waitBeforeFade
-                   - ((PressTiming.slowRipple - 0.30) + PressTiming.holdBeforeFade)) < 1e-9
-            && abs(medium.fade - PressTiming.longFade) < 1e-9,
-          "\(medium)")
-
-    let long = PressTiming.ripplePlan(elapsed: 0.60)
-    check("600ms 长按：已经铺满，松手立即开始退（不再停 0.10s）",
-          !long.restart && long.waitBeforeFade == PressTiming.holdBeforeFade,
-          "\(long)")
-
-    let late = PressTiming.ripplePlan(elapsed: 0.20)
-    check("200ms 松手：从约四成进度快速铺满，不闪回",
-          late.restart && late.startProgress > 0.30 && late.startProgress < 0.50,
-          "start=\(late.startProgress)")
+    // ④ 铺开必须在弹页前走完（至少留 2 帧看得到"从中间长到两边"）。
+    check("铺开在弹页前走完，至少留 2 帧",
+          PressTiming.rowActionDelay - PressTiming.washExpand >= 2.0 / 60.0,
+          "gap=\(PressTiming.rowActionDelay - PressTiming.washExpand)")
+    check("收尾不会拖到播放页盖住之后",
+          PressTiming.washSettled + PressTiming.tapFade <= PressTiming.handoffToPage + 0.1,
+          "tail=\(PressTiming.washSettled + PressTiming.tapFade) handoff=\(PressTiming.handoffToPage)")
 }
 
 // MARK: - 播放页点歌手（2026-12-05）

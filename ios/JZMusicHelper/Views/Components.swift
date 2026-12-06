@@ -533,16 +533,16 @@ struct PendingFeatureRow: View {
 // MARK: - 全 App 统一按压反馈（2026-12-06：LP 体感 + 全局 + 无每行手势）
 
 /// 普通按钮：按下缩到 0.95、压暗到 0.78，松手用慢一档 spring 回弹。
-/// 列表行：整行均匀铺 18% 亮带；0.20s 涨到满，最短可见 0.22s（必须走完 bloom），再 0.18s 淡回。
+/// 列表行：**单层**亮带，高度一直是整行，只从中间向左右铺开（52% → 100%，0.15s）。
 ///
-/// 视觉参数来自 22:07 的 Light Player 参考逐帧实测：
-/// 行左/中/右亮度几乎一致（45/45），是**均匀亮带**，不是中心热斑；
-/// 旧的两层 core 会让中心偏亮、边缘偏弱，所以这一版去掉 core，只留整行底。
+/// 视觉参数来自 12-04 的 Light Player 参考逐帧实测（2026-12-06 复量）：
+/// 高亮是一块**同一个灰度**的圆角亮带（短按 18%，按住后 31%），没有"底 + 核心"两层，
+/// 也没有中心热斑；高度从第一帧就是整行，宽度同时向左右两边长。
+/// 之前的"底层 18% + 径向核心 15%（scaleEffect 双向放大）"会被看成
+/// "先亮一块、再向上下扩散"，和 LP 不是一回事，已整段删除。
 ///
-/// 但不再使用旧实现的每行 `DragGesture` / `GeometryReader` / `RippleFill`：
+/// 但不再使用旧实现的每行 `DragGesture` / `GeometryReader` / RippleFill：
 /// 那些每行手势会抢搜索/列表滚动（搜索偶尔不触发）、长列表也会卡。
-/// 快速点按的投递仍靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏。
-///
 /// 快速点按的投递仍靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏，
 /// 所以不会再出现“点搜索没反应”。
 struct PressFeedbackButtonStyle: ButtonStyle {
@@ -567,7 +567,7 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
 }
 
 struct RowPressButtonStyle: ButtonStyle {
-    /// 保留旧参数只为不破坏调用点；新的两层亮带用固定 LP 值。
+    /// 保留旧参数只为不破坏调用点；新的单层亮带用固定 LP 值。
     var highlight: Double = 0.30
     var cornerRadius: CGFloat = 0
     var handsOffToPage: Bool = false
@@ -587,7 +587,7 @@ extension ButtonStyle where Self == RowPressButtonStyle {
     static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
 }
 
-/// 按压态的唯一渲染层：把 `isPressed` 变成“最少亮 160ms”的 LP 两层亮带。
+/// 按压态的唯一渲染层：把 `isPressed` 变成 LP 的单层横向亮带（行）或缩/压暗（按钮）。
 private struct PressFeedbackSurface<Content: View>: View {
     let isPressed: Bool
     let scale: CGFloat
@@ -597,10 +597,14 @@ private struct PressFeedbackSurface<Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
-    /// 行的核心 bloom 扩散进度（0…1）；按钮不用。
-    @State private var coreProgress: Double = 0
+    /// 行的亮带铺开进度（0 = 52% 宽，1 = 整行宽）；按钮不用。
+    @State private var washProgress: Double = 0
+    /// 行的亮带亮度（0 / 0.18 / 0.31）；按钮不用。
+    @State private var washAlpha: Double = 0
     @State private var pressedAt = Date()
     @State private var releaseTask: Task<Void, Never>?
+    @State private var expandTask: Task<Void, Never>?
+    @State private var liftTask: Task<Void, Never>?
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, isRow: Bool,
          @ViewBuilder content: () -> Content) {
@@ -627,8 +631,12 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
             .onAppear {
                 if isPressed {
-                    shown = true
-                    coreProgress = isRow ? 1 : 0
+                    if isRow {
+                        washProgress = 1
+                        washAlpha = PressTiming.washAlphaTap
+                    } else {
+                        shown = true
+                    }
                 }
             }
             .onChange(of: isPressed) { _, pressed in
@@ -637,7 +645,7 @@ private struct PressFeedbackSurface<Content: View>: View {
                     handleRowPress(pressed)
                 } else if pressed {
                     pressedAt = Date()
-                    withAnimation(downAnimation) { shown = true }
+                    withAnimation(Tokens.Motion.pressDown) { shown = true }
                 } else {
                     let elapsed = Date().timeIntervalSince(pressedAt)
                     let remain = max(0, PressTiming.minVisible - elapsed)
@@ -646,75 +654,82 @@ private struct PressFeedbackSurface<Content: View>: View {
                             try? await Task.sleep(nanoseconds: UInt64(remain * 1_000_000_000))
                         }
                         guard !Task.isCancelled else { return }
-                        withAnimation(upAnimation) { shown = false }
+                        withAnimation(Tokens.Motion.pressUp) { shown = false }
                     }
                 }
             }
     }
 
-    /// 行：底 0.20s 淡入；核心 bloom 长按 0.45s 慢扩，短按松手后 0.20s 快扩。
-    /// 短按：快扩完再 0.20s 淡回；长按：让慢扩走完，再 0.33s 淡回。
-    /// 这就是 LP 的两层 + 短/长两套节奏；没有每行手势，只有状态动画。
+    /// 行：**单层**亮带，高度一直是整行，只从中间向左右铺开（52% → 100%）。
+    /// 短按：0.15s 铺满 18% 白，松手 0.17s 淡掉；
+    /// 按住 0.25s：同一层提亮到 31%，松手 0.30s 淡掉（LP 实测的口径）。
+    /// 全程没有第二层、没有径向放大，也没有每行手势——只有两个状态值。
     private func handleRowPress(_ pressed: Bool) {
         if pressed {
             pressedAt = Date()
-            coreProgress = 0
-            withAnimation(.easeOut(duration: PressTiming.baseFadeIn)) { shown = true }
-            // 先按长按节奏慢慢扩；短按松手时会用更快时长重定向到 1。
-            withAnimation(.easeOut(duration: PressTiming.slowRipple)) { coreProgress = 1 }
+            expandTask?.cancel()
+            liftTask?.cancel()
+
+            // 先把亮带摆回起手宽度：这一下不带动画、alpha 又是 0，看不见。
+            // 等这一帧画出来再开始铺开——否则下一次按压会“整行直接闪出来”。
+            var reset = Transaction()
+            reset.disablesAnimations = true
+            withTransaction(reset) {
+                washProgress = 0
+                washAlpha = 0
+            }
+
+            let expand = reduceMotion
+                ? Animation.linear(duration: 0.01)
+                : .easeOut(duration: PressTiming.washExpand)
+            expandTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 16_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(expand) {
+                    washProgress = 1
+                    washAlpha = PressTiming.washAlphaTap
+                }
+            }
+            // 按住够久：同一层提亮（LP 的 45 → 79），不是第二层、也不再扩散。
+            liftTask = Task { @MainActor in
+                let delay = 0.016 + PressTiming.holdLiftDelay
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: PressTiming.holdLiftDuration)) {
+                    washAlpha = PressTiming.washAlphaHold
+                }
+            }
             return
         }
 
+        // 松手：取消“提亮”；铺开没走完的补上，再按短/长各自的时长淡掉。
+        liftTask?.cancel()
         let elapsed = Date().timeIntervalSince(pressedAt)
-        if elapsed >= PressTiming.quickTapThreshold {
-            // 长按：把剩下的慢扩走完，再淡回。
-            let remaining = max(0, PressTiming.slowRipple - elapsed)
-            withAnimation(.easeOut(duration: remaining)) { coreProgress = 1 }
-            releaseTask = Task { @MainActor in
-                if remaining > 0 {
-                    try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
-                }
+        let held = elapsed >= PressTiming.holdLiftDelay
+        let wait = max(0, PressTiming.washSettled - elapsed)
+        releaseTask = Task { @MainActor in
+            if wait > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: PressTiming.longFade)) { shown = false }
             }
-        } else {
-            // 短按：先快速铺满核心，再淡回；不能在半截就开始退。
-            withAnimation(.easeOut(duration: PressTiming.fastRipple)) { coreProgress = 1 }
-            releaseTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: UInt64((PressTiming.fastRipple + 0.02) * 1_000_000_000))
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: PressTiming.shortFade)) { shown = false }
+            withAnimation(.easeOut(duration: held ? PressTiming.holdFade : PressTiming.tapFade)) {
+                washAlpha = 0
             }
         }
-    }
-
-    private var downAnimation: Animation {
-        isRow ? .easeOut(duration: PressTiming.baseFadeIn) : Tokens.Motion.pressDown
-    }
-
-    private var upAnimation: Animation {
-        // 行淡回 0.18s；LP 实测约 0.3s 总时长，0.22 + 0.18 与它同量级。
-        isRow ? .easeOut(duration: 0.18) : Tokens.Motion.pressUp
     }
 
     @ViewBuilder private var rowWash: some View {
-        ZStack {
-            // 第一层：整行均匀底 18%（LP 的“整行亮起来”）
-            Rectangle()
-                .fill(Color.primary.opacity(shown ? 0.18 : 0))
-            // 第二层：中心柔光 15%，从 0.36 倍扩到盖满整行——LP 的“扩散感”
-            Rectangle()
-                .fill(
-                    RadialGradient(
-                        colors: [Color.primary.opacity(0.15), Color.primary.opacity(0)],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 260
-                    )
-                )
-                .scaleEffect(reduceMotion ? 1 : (0.36 + 0.64 * coreProgress))
-                .opacity(shown ? 1 : 0)
-        }
+        // 单层：整行高的圆角亮带，宽度只走横向（高度不变，所以不会“向上下扩散”）。
+        RoundedRectangle(cornerRadius: PressTiming.washCornerRadius, style: .continuous)
+            .fill(Color.primary)
+            .scaleEffect(x: reduceMotion ? 1 : washWidthScale, y: 1, anchor: .center)
+            .opacity(washAlpha)
+            .allowsHitTesting(false)
+    }
+
+    /// 52% → 100%，只作用于横向。
+    private var washWidthScale: Double {
+        PressTiming.washStartWidth + (1 - PressTiming.washStartWidth) * washProgress
     }
 }
 
