@@ -129,6 +129,7 @@ final class DownloadFlow {
         case .useLocal:
             // 本地文件已经是可播的（下载完成才会进 localDuplicate），
             // 直接关掉下载流程即可；不要再跑一遍全源搜索，更不要报"没有无损"。
+            isPresented = false
             return
         case .cancel:
             return
