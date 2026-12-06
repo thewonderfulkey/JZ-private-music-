@@ -171,6 +171,7 @@ struct NowPlayingView: View {
             .onChange(of: player.currentSong?.id) { _, _ in
                 dragSeconds = nil
             }
+            .buttonStyle(.press)
     }
 
     /// 取封面（本地已下载的图 → picURL / CoverResolver 兜底 → 加载失败再兜底一次）

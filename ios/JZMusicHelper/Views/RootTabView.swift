@@ -63,6 +63,8 @@ struct RootTabView: View {
                            onSleep: { router.pendingSleep = true })
         }
         .tint(Tokens.Palette.vermilion)
+        // 全局默认按压：普通按钮统一 LP 手感；列表行用 .rowPress 覆盖成整行亮带。
+        .buttonStyle(.press)
         .background(Tokens.Palette.paper.ignoresSafeArea())
         .fullScreenCover(isPresented: Binding(get: { router.showPlayer },
                                              set: { router.showPlayer = $0 })) {

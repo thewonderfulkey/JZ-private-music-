@@ -501,6 +501,7 @@ struct DownloadsTabView: View {
                                     } label: {
                                         Label("取消", systemImage: "xmark.circle")
                                     }
+                                    .buttonStyle(.plain)
                                 }
                         }
                     } header: {
@@ -521,12 +522,14 @@ struct DownloadsTabView: View {
                                     } label: {
                                         Label("删除", systemImage: "trash")
                                     }
+                                    .buttonStyle(.plain)
                                     Button {
                                         downloads.retry(itemID: item.id, useBackground: true)
                                     } label: {
                                         Label("重试", systemImage: "arrow.clockwise")
                                     }
                                     .tint(Tokens.Palette.vermilion)
+                                    .buttonStyle(.plain)
                                 }
                         }
                     } header: {
@@ -1785,6 +1788,7 @@ private struct DownloadRowActions: ViewModifier {
                         } label: {
                             Label(action.title, systemImage: action.symbol)
                         }
+                        .buttonStyle(.plain)
                     case .edit:
                         Button {
                             onEdit(itemID)
@@ -1793,6 +1797,7 @@ private struct DownloadRowActions: ViewModifier {
                         }
                         // 灰色而不是红色：和右边那个真删除拉开距离（一对红块正是重复按钮的观感来源）
                         .tint(Color.gray)
+                        .buttonStyle(.plain)
                     }
                 }
             }

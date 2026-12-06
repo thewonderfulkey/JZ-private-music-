@@ -530,23 +530,28 @@ struct PendingFeatureRow: View {
     }
 }
 
-// MARK: - 全 App 统一按压反馈（2026-12-06：只留这一套）
+// MARK: - 全 App 统一按压反馈（2026-12-06：LP 体感 + 全局 + 无每行手势）
 
-/// 普通按钮：按下缩到 0.97、压暗到 0.86；松手用慢一档 spring 回弹。
-/// 列表行：不缩放，整行铺一层 15% 的主色底；行高不变，不会把相邻行挤动。
+/// 普通按钮：按下缩到 0.95、压暗到 0.78，松手用慢一档 spring 回弹。
+/// 列表行：整行铺 18% 底 + 中心 15% 的 bloom（叠加中心约 31%），0.20s 扩散、0.20s 淡回。
 ///
-/// 只信 `configuration.isPressed`：不挂 `ScrollTouchFix`（不再关 UIScrollView 的
-/// `delaysContentTouches`），不挂每行 `DragGesture`，不用 `Task.sleep` 计时。
-/// 滚动归 ScrollView、点击归 Button，系统本来就会在滚动接管时把 `isPressed` 置回 false。
+/// 视觉参数来自 v2.4.155–157 对 Light Player 的逐帧实测：
+/// 底 ≈18%、核心 ≈31%、短按 bloom 0.20s、淡回 0.20s。
+///
+/// 但不再使用旧实现的每行 `DragGesture` / `GeometryReader` / `RippleFill`：
+/// 那些每行手势会抢搜索/列表滚动（搜索偶尔不触发）、长列表也会卡。
+/// 这里保留 LP 的两层亮带，只去掉“从手指落点起”的细节——bloom 从行中心起，
+/// 用少一个手势换稳定；整行底才是 LP 的主要体感。
+///
+/// 快速点按的投递仍靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏，
+/// 所以不会再出现“点搜索没反应”。
 struct PressFeedbackButtonStyle: ButtonStyle {
-    var scale: CGFloat = 0.97
-    var dim: Double = 0.86
-    /// nil = 普通按钮（缩放 + 压暗）；非 nil = 整行/卡片（铺底色，不缩放）
-    var rowHighlight: Double? = nil
+    var scale: CGFloat = 0.95
+    var dim: Double = 0.78
 
     func makeBody(configuration: Configuration) -> some View {
         PressFeedbackSurface(isPressed: configuration.isPressed,
-                             scale: scale, dim: dim, rowHighlight: rowHighlight) {
+                             scale: scale, dim: dim, isRow: false) {
             configuration.label
         }
     }
@@ -561,81 +566,17 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
     }
 }
 
-/// 按压态的唯一渲染层：把 `isPressed` 变成“最少亮 160ms”的可见状态。
-///
-/// 2026-12-06：上一版直接拿 `isPressed` 做动画，快速点按时 true→false 可能落在同一帧，
-/// 画面根本来不及亮（老板录屏：“点击反馈动画没了”）。这里只加一个**最短可见时长**，
-/// 仍然不挂 `ScrollTouchFix`、不挂每行 `DragGesture`——滚动/点击仍交给系统。
-private struct PressFeedbackSurface<Content: View>: View {
-    let isPressed: Bool
-    let scale: CGFloat
-    let dim: Double
-    let rowHighlight: Double?
-    let content: Content
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-    @State private var pressedAt = Date()
-    @State private var releaseTask: Task<Void, Never>?
-
-    init(isPressed: Bool, scale: CGFloat, dim: Double, rowHighlight: Double?,
-         @ViewBuilder content: () -> Content) {
-        self.isPressed = isPressed
-        self.scale = scale
-        self.dim = dim
-        self.rowHighlight = rowHighlight
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            // 0×0 探针：关掉所在 UIScrollView/List 的 delaysContentTouches。
-            // 没有它，快速点按时 isPressed=true 撑不到渲染，只剩长按有反馈（2026-12-06 复现）。
-            .background(ScrollTouchFix().frame(width: 1, height: 1))
-            .background {
-                if let rowHighlight {
-                    Rectangle()
-                        .fill(Color.primary.opacity(shown ? rowHighlight : 0))
-                }
-            }
-            .scaleEffect(rowHighlight == nil && !reduceMotion && shown ? scale : 1)
-            .opacity(rowHighlight == nil && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
-            // 如果这一行出现时手指已经按着（List 复用/首帧），onChange 不会补发 true；
-            // 用 onAppear 把初始按压态接上，否则下载页会出现“点了没反馈”。
-            .onAppear {
-                if isPressed { shown = true }
-            }
-            .onChange(of: isPressed) { _, pressed in
-                releaseTask?.cancel()
-                if pressed {
-                    pressedAt = Date()
-                    withAnimation(Tokens.Motion.pressDown) { shown = true }
-                } else {
-                    let elapsed = Date().timeIntervalSince(pressedAt)
-                    let remain = max(0, PressTiming.minVisible - elapsed)
-                    releaseTask = Task { @MainActor in
-                        if remain > 0 {
-                            try? await Task.sleep(nanoseconds: UInt64(remain * 1_000_000_000))
-                        }
-                        guard !Task.isCancelled else { return }
-                        withAnimation(Tokens.Motion.pressUp) { shown = false }
-                    }
-                }
-            }
-    }
-}
-
-/// 列表行 / 卡片专用：与 `.press` 同一套系统，只是把“缩放+压暗”换成“整行底色”。
 struct RowPressButtonStyle: ButtonStyle {
-    var highlight: Double = 0.15
-    /// 保留参数只为不破坏旧调用点；新实现是通栏直角，不再用圆角。
+    /// 保留旧参数只为不破坏调用点；新的两层亮带用固定 LP 值。
+    var highlight: Double = 0.30
     var cornerRadius: CGFloat = 0
-    /// 保留参数只为不破坏旧调用点；新实现不做“交给下一页”的定时器。
     var handsOffToPage: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
-        PressFeedbackButtonStyle(rowHighlight: highlight)
-            .makeBody(configuration: configuration)
+        PressFeedbackSurface(isPressed: configuration.isPressed,
+                             scale: 1, dim: 1, isRow: true) {
+            configuration.label
+        }
     }
 }
 
@@ -646,10 +587,95 @@ extension ButtonStyle where Self == RowPressButtonStyle {
     static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
 }
 
-/// 0×0 探针：找到自己所在的 `UIScrollView`，把 `delaysContentTouches` 关掉。
-///
-/// 只解决“快速点按时 isPressed 来不及渲染”这一个问题；不碰滚动/手势识别，
-/// 也不挂 `DragGesture`。List 的左滑仍由系统手势处理。
+/// 按压态的唯一渲染层：把 `isPressed` 变成“最少亮 160ms”的 LP 两层亮带。
+private struct PressFeedbackSurface<Content: View>: View {
+    let isPressed: Bool
+    let scale: CGFloat
+    let dim: Double
+    let isRow: Bool
+    let content: Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+    @State private var pressedAt = Date()
+    @State private var releaseTask: Task<Void, Never>?
+
+    init(isPressed: Bool, scale: CGFloat, dim: Double, isRow: Bool,
+         @ViewBuilder content: () -> Content) {
+        self.isPressed = isPressed
+        self.scale = scale
+        self.dim = dim
+        self.isRow = isRow
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .background {
+                if isRow { rowWash }
+            }
+            .scaleEffect(!isRow && !reduceMotion && shown ? scale : 1)
+            .opacity(!isRow && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
+            // 只给行：关掉所在 UIScrollView/List 的 delaysContentTouches。
+            // 搜索框/工具栏不挂，避免“点搜索没反应”。
+            .background {
+                if isRow {
+                    ScrollTouchFix().frame(width: 1, height: 1)
+                }
+            }
+            .onAppear {
+                if isPressed { shown = true }
+            }
+            .onChange(of: isPressed) { _, pressed in
+                releaseTask?.cancel()
+                if pressed {
+                    pressedAt = Date()
+                    withAnimation(downAnimation) { shown = true }
+                } else {
+                    let elapsed = Date().timeIntervalSince(pressedAt)
+                    let remain = max(0, PressTiming.minVisible - elapsed)
+                    releaseTask = Task { @MainActor in
+                        if remain > 0 {
+                            try? await Task.sleep(nanoseconds: UInt64(remain * 1_000_000_000))
+                        }
+                        guard !Task.isCancelled else { return }
+                        withAnimation(upAnimation) { shown = false }
+                    }
+                }
+            }
+    }
+
+    private var downAnimation: Animation {
+        isRow ? .easeOut(duration: PressTiming.baseFadeIn) : Tokens.Motion.pressDown
+    }
+
+    private var upAnimation: Animation {
+        isRow ? .easeOut(duration: PressTiming.shortFade) : Tokens.Motion.pressUp
+    }
+
+    @ViewBuilder private var rowWash: some View {
+        ZStack {
+            // 第一层：整行底 ≈18%
+            Rectangle()
+                .fill(Color.primary.opacity(shown ? 0.18 : 0))
+            // 第二层：中心 bloom ≈15%；两层叠加中心约 31%
+            Rectangle()
+                .fill(
+                    RadialGradient(
+                        colors: [Color.primary.opacity(0.15), Color.primary.opacity(0)],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: 180
+                    )
+                )
+                .scaleEffect(reduceMotion ? 1 : (shown ? 1 : 0.36))
+                .opacity(shown ? 1 : 0)
+        }
+    }
+}
+
+/// 0×0 探针：只给列表行用，找到自己所在的 `UIScrollView`，把 `delaysContentTouches` 关掉。
+/// 只解决“快速点按时 isPressed 来不及渲染”，不碰滚动/手势识别，也不挂 DragGesture。
 private struct ScrollTouchFix: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {
@@ -675,4 +701,3 @@ private struct ScrollTouchFix: UIViewRepresentable {
         }
     }
 }
-
