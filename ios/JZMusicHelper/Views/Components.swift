@@ -740,8 +740,8 @@ private struct PressFeedbackSurface<Content: View>: View {
 
     @ViewBuilder private var rowWash: some View {
         // 直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
-        // 底层 = 短按那一层（18%）；亮区 = 长按那一层（+0.159，合起来 31%），
-        // 按下 0.08s 后以 33% 宽出现在手指一带（0.41），再往两边长满。
+        // 底层 = 短按那一层（18%）；亮区 = 长按那一层（叠上去合起来 37%，等价 LP 的对比度），
+        // 按下 0.08s 后以 33% 宽出现在手指一带（0.41），再往两边长满（两端是弧）。
         ZStack {
             PressWashShape(progress: reduceMotion ? 1 : washProgress,
                            startHalf: PressTiming.washStartWidth / 2,
@@ -771,7 +771,8 @@ private struct PressFeedbackSurface<Content: View>: View {
 ///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，`arcRadius > 0` → 两端是半径 85pt 的弧，
 ///     末段弧收成直角，长满时刚好盖住整行。
 /// **任何时候都夹在 rect 里**——v2.4.183 画到行外再 `.clipped()`，把下载 tab 的左滑
-/// 编辑/删除弄坏了；SelfTest 里有"路径不越界 / 长满盖住整行"两条护栏。
+/// 编辑/删除弄坏了；几何在 `PressWashGeometry`（纯函数），SelfTest 里钉了
+/// "不越界 / 长满盖住整行"两条护栏。
 ///
 /// 不是 private：SelfTest 要直接算它的 path 来钉这两条护栏。
 struct PressWashShape: Shape {
