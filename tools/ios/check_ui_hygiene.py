@@ -14,6 +14,9 @@ R3 `swipeActions` 里的按钮必须显式 `.buttonStyle(.automatic)`：
 R4 **不许再出现"长按才有"的功能**（老板 2026-12-07："这个音乐软件不需要长按生效的功能，
    全部删掉，尽可能精简"）。`.contextMenu` 和 `onLongPressGesture` 一律不通过——
    下载/收藏都有看得见的按钮，删除歌单/助眠组合也改成了显式按钮。
+R5 下载页的行**不许用行按压样式**（`.rowPress` / `.rowPressToPage`）：那些样式会给
+   所在 `UIScrollView` 关掉 `delaysContentTouches`，一关左滑就永远拖不动。
+   那几行改用 `.plain` + 行动作回放亮带（`TapFlashBand`）。
 
 VoiceOver 的覆盖度没法静态判，靠 docs/ios/IOS-POLISH.md 里的逐页清单人工过。
 
@@ -94,6 +97,16 @@ def main() -> int:
             if ".contextMenu" in line or "onLongPressGesture" in line:
                 problems.append(
                     f"{path}:{i+1} 长按功能已全局下线（老板 2026-12-07），改成显式按钮：{line.strip()}")
+
+        # R5 下载页的行不许用行按压样式（会把左滑弄死）
+        if path.name == "DownloadsTabView.swift":
+            for i, line in enumerate(lines):
+                if line.lstrip().startswith("//"):
+                    continue
+                if ".buttonStyle(.rowPress" in line:
+                    problems.append(
+                        f"{path}:{i+1} 下载页的行不许用行按压样式（会关掉 delaysContentTouches，"
+                        f"左滑拖不动）：{line.strip()}")
 
         for i, line in enumerate(lines):
             # R1 硬编码字号只允许在图标上

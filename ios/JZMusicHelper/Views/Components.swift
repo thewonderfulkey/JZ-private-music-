@@ -576,15 +576,9 @@ struct RowPressButtonStyle: ButtonStyle {
     var highlight: Double = 0.30
     var cornerRadius: CGFloat = 0
     var handsOffToPage: Bool = false
-    /// 这一行所在的列表有没有 `swipeActions`。
-    /// **有左滑的列表必须保持系统的触摸犹豫**，否则行根本拖不动（见 `ScrollTouchFix` 的注释）。
-    /// 目前只有下载页的「已下载」列表挂了左滑。
-    var keepsSystemTouchDelay: Bool = false
-
     func makeBody(configuration: Configuration) -> some View {
         PressFeedbackSurface(isPressed: configuration.isPressed,
-                             scale: 1, dim: 1, isRow: true,
-                             snappyTouch: !keepsSystemTouchDelay) {
+                             scale: 1, dim: 1, isRow: true) {
             configuration.label
         }
     }
@@ -595,11 +589,6 @@ extension ButtonStyle where Self == RowPressButtonStyle {
     static var rowPress: RowPressButtonStyle { RowPressButtonStyle() }
     /// 用法（点歌条）：与 `.rowPress` 同一套；播放页延迟由 `RowTap` 负责。
     static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
-    /// 用法（**有左滑的列表行**，目前只有下载页）：保留 `delaysContentTouches`，
-    /// 否则横向拖拽会被行里的按钮吃掉，`.swipeActions` 永远不触发。
-    static var rowPressSwipeable: RowPressButtonStyle {
-        RowPressButtonStyle(keepsSystemTouchDelay: true)
-    }
 }
 
 /// 按压态的唯一渲染层：把 `isPressed` 变成 LP 的单层横向亮带（行）或缩/压暗（按钮）。
@@ -615,10 +604,6 @@ private struct PressFeedbackSurface<Content: View>: View {
     let scale: CGFloat
     let dim: Double
     let isRow: Bool
-    /// 要不要关掉所在 `UIScrollView` 的 `delaysContentTouches`。
-    /// **有左滑的列表必须为 false**：关掉"触摸犹豫"后，横向拖拽会被行里的按钮先接住，
-    /// List 的行就再也拖不动了（v2.4.174 加回来 → 下载 tab 左滑从此失效）。
-    let snappyTouch: Bool
     let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -632,13 +617,11 @@ private struct PressFeedbackSurface<Content: View>: View {
     @State private var expandTask: Task<Void, Never>?
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, isRow: Bool,
-         snappyTouch: Bool = true,
          @ViewBuilder content: () -> Content) {
         self.isPressed = isPressed
         self.scale = scale
         self.dim = dim
         self.isRow = isRow
-        self.snappyTouch = snappyTouch
         self.content = content()
     }
 
@@ -650,10 +633,11 @@ private struct PressFeedbackSurface<Content: View>: View {
             .scaleEffect(!isRow && !reduceMotion && shown ? scale : 1)
             .opacity(!isRow && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
             // 只给行：关掉所在 UIScrollView/List 的 delaysContentTouches。
-            // 搜索框/工具栏不挂，避免"点搜索没反应"；
-            // **有左滑的列表不挂**（`snappyTouch == false`）：见 `RowPressButtonStyle.keepsSystemTouchDelay`。
+            // 搜索框/工具栏不挂，避免"点搜索没反应"。
+            // 有左滑的列表**不用这个样式**（下载页的行用 `.plain` + 行动作回放），
+            // 因为关了触摸犹豫，`swipeActions` 就再也拖不动。
             .background {
-                if isRow && snappyTouch {
+                if isRow {
                     ScrollTouchFix().frame(width: 1, height: 1)
                 }
             }
@@ -763,8 +747,38 @@ private struct PressFeedbackSurface<Content: View>: View {
 /// `List` 的 `.swipeActions` 就再也不触发——真机表现是"行压根拖不动"。
 /// 证据：v2.4.171 把这行删掉（注释写着"不再关 delaysContentTouches"）时左滑正常；
 /// v2.4.174 只加了这一个探针，下载 tab 左滑从那一版起就拖不动了。
-/// 所以现在**按列表分流**：有左滑的列表用 `.rowPressSwipeable`（不挂这个探针），
-/// 其它列表照旧（点了立刻亮）。
+/// 所以有左滑的列表（下载页）**不用这个样式**：那几行用 `.plain` + 行动作触发的
+/// 亮带回放（`TapFlashBand`），既保留系统的触摸犹豫（左滑能拖），又有一次看得见的反馈。
+/// 一次"短按"亮带回放 —— 给**拿不到实时 `isPressed`** 的行用（下载页那几行）。
+///
+/// 为什么需要它：那几行所在的 List 必须保留 `delaysContentTouches`（否则左滑拖不动），
+/// 代价是 `isPressed` 在快速点按时根本来不及渲染 —— 老板看到的"点了没反馈"。
+/// 所以改成**行动作触发**：点下去（Button action 执行）那一刻把同一段亮带回放一次：
+/// 52% → 100%（0.16s）+ 0.10s 到 18%，再 0.17s 淡掉。和别的列表是同一套参数。
+struct TapFlashBand: View {
+
+    @State private var progress: CGFloat = 0
+    @State private var alpha: Double = 0
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.primary)
+            .scaleEffect(x: CGFloat(PressTiming.washStartWidth)
+                            + (1 - CGFloat(PressTiming.washStartWidth)) * progress,
+                         y: 1, anchor: .center)
+            .opacity(alpha)
+            .allowsHitTesting(false)
+            .onAppear {
+                withAnimation(.easeInOut(duration: PressTiming.washExpand)) { progress = 1 }
+                withAnimation(.easeOut(duration: PressTiming.washAlphaIn)) {
+                    alpha = PressTiming.washAlphaTap
+                }
+                withAnimation(.easeOut(duration: PressTiming.tapFade)
+                                .delay(PressTiming.washExpand + 0.04)) { alpha = 0 }
+            }
+    }
+}
+
 private struct ScrollTouchFix: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {
