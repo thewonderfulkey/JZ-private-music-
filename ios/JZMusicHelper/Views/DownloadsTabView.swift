@@ -1181,7 +1181,6 @@ struct DownloadsTabView: View {
     // MARK: 已下载（瘦行 + 交互按需挂载）
 
     private func completedRow(_ item: DownloadItem) -> some View {
-        let interactive = armed.contains(item.id)
         return Button {
             if selectMode {
                 picked = BatchSelection.toggling(picked, item.id)
@@ -1215,7 +1214,7 @@ struct DownloadsTabView: View {
         // 而真正会被左滑的只有看得见的那些。
         // 第 47 轮：`armed` 现在由 `.onChange(of: visibleLimit)` 兜底（见 body），
         // 恒等于 `paged.allIDs`，所以"能看见的行"就一定有左滑，不会再有"这行能、下一行不能"。
-        .modifier(DownloadRowActions(itemID: item.id, enabled: interactive, onDelete: { id in
+        .modifier(DownloadRowActions(itemID: item.id, onDelete: { id in
             downloads.remove(itemID: id, deleteFile: true)
         }, onEdit: { id in
             editingItem = downloads.items.first(where: { $0.id == id })
@@ -1771,37 +1770,32 @@ private struct ArtistPickerSheet: View {
 private struct DownloadRowActions: ViewModifier {
 
     let itemID: UUID
-    let enabled: Bool
     let onDelete: (UUID) -> Void
     /// 第 47 轮：编辑入口从长按菜单改成左滑「歌曲信息」按钮。
     let onEdit: (UUID) -> Void
 
     func body(content: Content) -> some View {
-        if enabled {
-            content
-                .swipeActions(edge: .trailing) {
-                    ForEach(DownloadRowSwipe.trailingOrder, id: \.self) { action in
-                        switch action {
-                        case .delete:
-                            Button(role: .destructive) {
-                                onDelete(itemID)
-                            } label: {
-                                Label(action.title, systemImage: action.symbol)
-                            }
-                        case .edit:
-                            Button {
-                                onEdit(itemID)
-                            } label: {
-                                Label(action.title, systemImage: action.symbol)
-                            }
-                            // 灰色而不是红色：和右边那个真删除拉开距离（一对红块正是重复按钮的观感来源）
-                            .tint(Color.gray)
+        content
+            .swipeActions(edge: .trailing) {
+                ForEach(DownloadRowSwipe.trailingOrder, id: \.self) { action in
+                    switch action {
+                    case .delete:
+                        Button(role: .destructive) {
+                            onDelete(itemID)
+                        } label: {
+                            Label(action.title, systemImage: action.symbol)
                         }
+                    case .edit:
+                        Button {
+                            onEdit(itemID)
+                        } label: {
+                            Label(action.title, systemImage: action.symbol)
+                        }
+                        // 灰色而不是红色：和右边那个真删除拉开距离（一对红块正是重复按钮的观感来源）
+                        .tint(Color.gray)
                     }
                 }
-        } else {
-            content
-        }
+            }
     }
 }
 

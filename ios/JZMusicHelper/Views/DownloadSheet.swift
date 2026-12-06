@@ -38,7 +38,6 @@ struct DownloadSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .buttonStyle(.press)
     }
 
     // MARK: 歌头

@@ -118,11 +118,6 @@ struct JZMusicHelperApp: App {
                     get: { downloadFlow.duplicatePrompt != nil },
                     set: { if !$0 { downloadFlow.resolveDuplicate(.cancel) } }),
                 titleVisibility: .visible) {
-                if let local = downloadFlow.duplicatePrompt {
-                    Button("使用本地文件（\(local.quality.displayName) · \(local.sizeText)）") {
-                        downloadFlow.resolveDuplicate(.useLocal)
-                    }
-                }
                 Button("仍然下载（两份并存）") { downloadFlow.resolveDuplicate(.keepBoth) }
                 Button("覆盖本地（删旧再下）", role: .destructive) {
                     downloadFlow.resolveDuplicate(.replace)
@@ -131,8 +126,7 @@ struct JZMusicHelperApp: App {
             } message: {
                 if let local = downloadFlow.duplicatePrompt {
                     Text("已有：\(local.song.name) · \(local.song.singer)"
-                         + "（\(local.quality.displayName) · \(local.sizeText)）。"
-                         + "可以直接用本地文件，不用再下载。")
+                         + "（\(local.quality.displayName) · \(local.sizeText)）。")
                 }
             }
             .preferredColorScheme(settings.appearance.colorScheme)

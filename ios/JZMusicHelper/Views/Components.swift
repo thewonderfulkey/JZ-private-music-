@@ -597,6 +597,11 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
             .scaleEffect(rowHighlight == nil && !reduceMotion && shown ? scale : 1)
             .opacity(rowHighlight == nil && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
+            // 如果这一行出现时手指已经按着（List 复用/首帧），onChange 不会补发 true；
+            // 用 onAppear 把初始按压态接上，否则下载页会出现“点了没反馈”。
+            .onAppear {
+                if isPressed { shown = true }
+            }
             .onChange(of: isPressed) { _, pressed in
                 releaseTask?.cancel()
                 if pressed {
