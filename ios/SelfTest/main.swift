@@ -3951,8 +3951,8 @@ do {
     check("短按 18% 白（LP 45/255），单层平铺",
           abs(PressTiming.washAlphaTap - 0.18) < 1e-9,
           "tap=\(PressTiming.washAlphaTap)")
-    check("按住提亮到 31% 白（LP 79/255），同一层",
-          abs(PressTiming.washAlphaHold - 0.31) < 1e-9,
+    check("按住提亮到 37%（按对比度对齐 LP 的 79/255）",
+          abs(PressTiming.washAlphaHold - 0.37) < 1e-9,
           "hold=\(PressTiming.washAlphaHold)")
     check("长按只是提亮：更亮，但没有第二层/第二次扩散",
           PressTiming.washAlphaHold > PressTiming.washAlphaTap,
@@ -3980,7 +3980,7 @@ do {
     check("亮区两端是弧（半径 85pt，不是直角）",
           PressTiming.washArcRadius >= 60,
           "r=\(PressTiming.washArcRadius)")
-    check("亮区叠出来的最终亮度 ≈ 0.31（1−(1−0.18)(1−x)）",
+    check("亮区叠出来的最终亮度 = washAlphaHold（1−(1−0.18)(1−x)）",
           abs((PressTiming.washAlphaTap
                + PressTiming.washFillAlpha * (1 - PressTiming.washAlphaTap))
               - PressTiming.washAlphaHold) < 1e-9,
