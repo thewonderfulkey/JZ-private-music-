@@ -403,9 +403,7 @@ struct SearchView: View {
                                         isFavorite: library.isFavorite(song),
                                         onFavorite: { library.toggleFavorite(song) },
                                         // 2026-12-01：原唱/翻唱标签只在有平台证据时出现
-                                        badge: OriginalRules.searchBadge(song),
-                                        titleLineLimit: 2,
-                                        subtitleLineLimit: 2)
+                                        badge: OriginalRules.searchBadge(song))
                                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                             }
                             .buttonStyle(.rowPressToPage)

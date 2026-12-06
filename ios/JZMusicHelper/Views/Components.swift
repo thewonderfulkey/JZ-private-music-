@@ -112,9 +112,6 @@ struct SongRow: View {
     /// 多选态：nil = 不在多选（不占位）；true/false = 显示勾选圈并给状态
     /// （2026-11-21 老板："下载 tab 加多选，支持全选和批量删除"）
     var isSelected: Bool? = nil
-    /// 标题/副行最多几行。搜索页传 2——长英文歌名不再被截成 `See You...`。
-    var titleLineLimit: Int = 1
-    var subtitleLineLimit: Int = 1
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
@@ -143,7 +140,8 @@ struct SongRow: View {
                 HStack(spacing: 4) {
                     Text(song.name)
                         .font(FontRole.songTitle)
-                        .lineLimit(titleLineLimit)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .layoutPriority(1)
                     if let badge {
                         OriginalBadge(text: badge)
@@ -152,7 +150,7 @@ struct SongRow: View {
                 Text(subtitle ?? secondaryText)
                     .font(FontRole.songSubtitle)
                     .foregroundStyle(.secondary)
-                    .lineLimit(subtitleLineLimit)
+                    .lineLimit(1)
             }
 
             Spacer(minLength: Tokens.Spacing.xs)
@@ -547,18 +545,10 @@ struct PressFeedbackButtonStyle: ButtonStyle {
     var rowHighlight: Double? = nil
 
     func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
-        return configuration.label
-            .background {
-                if let rowHighlight {
-                    Rectangle()
-                        .fill(Color.primary.opacity(pressed ? rowHighlight : 0))
-                }
-            }
-            .scaleEffect(rowHighlight == nil && pressed ? scale : 1)
-            .opacity(rowHighlight == nil && pressed ? dim : 1)
-            .animation(pressed ? Tokens.Motion.pressDown : Tokens.Motion.pressUp,
-                       value: pressed)
+        PressFeedbackSurface(isPressed: configuration.isPressed,
+                             scale: scale, dim: dim, rowHighlight: rowHighlight) {
+            configuration.label
+        }
     }
 }
 
@@ -568,6 +558,62 @@ extension ButtonStyle where Self == PressFeedbackButtonStyle {
     /// 大块卡片用更轻的缩放（整张卡缩 0.95 会显得晃）
     static var pressSubtle: PressFeedbackButtonStyle {
         PressFeedbackButtonStyle(scale: 0.985, dim: 0.92)
+    }
+}
+
+/// 按压态的唯一渲染层：把 `isPressed` 变成“最少亮 160ms”的可见状态。
+///
+/// 2026-12-06：上一版直接拿 `isPressed` 做动画，快速点按时 true→false 可能落在同一帧，
+/// 画面根本来不及亮（老板录屏：“点击反馈动画没了”）。这里只加一个**最短可见时长**，
+/// 仍然不挂 `ScrollTouchFix`、不挂每行 `DragGesture`——滚动/点击仍交给系统。
+private struct PressFeedbackSurface<Content: View>: View {
+    let isPressed: Bool
+    let scale: CGFloat
+    let dim: Double
+    let rowHighlight: Double?
+    let content: Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+    @State private var pressedAt = Date()
+    @State private var releaseTask: Task<Void, Never>?
+
+    init(isPressed: Bool, scale: CGFloat, dim: Double, rowHighlight: Double?,
+         @ViewBuilder content: () -> Content) {
+        self.isPressed = isPressed
+        self.scale = scale
+        self.dim = dim
+        self.rowHighlight = rowHighlight
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .background {
+                if let rowHighlight {
+                    Rectangle()
+                        .fill(Color.primary.opacity(shown ? rowHighlight : 0))
+                }
+            }
+            .scaleEffect(rowHighlight == nil && !reduceMotion && shown ? scale : 1)
+            .opacity(rowHighlight == nil && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
+            .onChange(of: isPressed) { _, pressed in
+                releaseTask?.cancel()
+                if pressed {
+                    pressedAt = Date()
+                    withAnimation(Tokens.Motion.pressDown) { shown = true }
+                } else {
+                    let elapsed = Date().timeIntervalSince(pressedAt)
+                    let remain = max(0, PressTiming.minVisible - elapsed)
+                    releaseTask = Task { @MainActor in
+                        if remain > 0 {
+                            try? await Task.sleep(nanoseconds: UInt64(remain * 1_000_000_000))
+                        }
+                        guard !Task.isCancelled else { return }
+                        withAnimation(Tokens.Motion.pressUp) { shown = false }
+                    }
+                }
+            }
     }
 }
 
