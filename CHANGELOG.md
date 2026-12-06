@@ -1,3 +1,35 @@
+### v2.4.168 / 346 · QQ 搜索改成「移动端点 2s → 网页 3s → meting 2s」
+
+| 项 | 值 |
+|---|---|
+| 提交 | bc7ef03 |
+| CI | #355 ✅（logic tests + build 都成功） |
+| 产物 | JZ-Music-v2.4.168-bc7ef03-r355-ios-unsigned.ipa · 4,309,285 B · sha256 c59b8a82e1a662e3… |
+| 主二进制 | 16,348,992 B · sha256 d644dcf5cd03ecac…（上一版 91159ee38f165d0b…） |
+| 包内版本 | 2.4.168 / 346 |
+| 出包闸 | check_ipa_identity → 与全部历史包不同 ✅ |
+| 本机自测 | `r_qq_mobile_2026_12_06.swift` 18/18 通过；SelfTest 同步（CI 跑） |
+
+**问题**：QQ 搜索原来第一腿是 `c.y.qq.com/.../client_search_cp`，超时 7s；
+`SearchService` 每平台只有 8s，第一条一卡，meting 兜底只剩 1s → 用户看到「QQ 超时」；
+而且搜索页要等四个平台都完成才排序，QQ 一卡整页都慢。
+
+**改法**：
+
+1. 第一腿换成 QQ 官方移动搜索 `shc.y.qq.com/soso/fcgi-bin/search_for_qq_cp`（2s，
+   `p/n/w + format=json + from=android`）；本机实测 369ms（桌面 UA）/ 499ms（App 的 iPhone UA），20 条/页。
+2. 原 `c.y` 降为第二腿（3s），meting 第三腿（2s）；总 7s，给外层 8s 留 1s。
+3. **只有第 1 页走 `shc`**；翻页直接走已验证的 `c.y`（`shc` 分页未验）。
+4. 两条腿共用 `parse`：`code == 0` 且 `data.song.list` 非空才算成功，「200 但 0 条」不再当成功。
+5. 历史：desktop 端 2026-11 就换过 `search_for_qq_cp`，iOS 一直没搬；这次是补移植，不是回滚。
+
+**待实机验证三条**
+1. 搜「晴天」「稻香」「周杰伦」：QQ 行应很快出 20 条，不再长时间转圈/「超时」。
+2. 搜索结果点「查看更多」翻第 2 页：结果不重复、能继续往下。
+3. 封面仍正常（QQ 封面走 `albummid` 拼 `y.gtimg.cn`，本次未改）。
+
+**回滚**：`git revert bc7ef03`（恢复 `c.y` 7s 首腿 + meting 8s）。
+
 ### v2.4.167 / 345 · 歌手档：名单精确匹配 + 区分大小写（只有搜索框这一处）
 
 | 项 | 值 |
