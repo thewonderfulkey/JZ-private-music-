@@ -1,3 +1,57 @@
+### v2.4.174 / 352 · 下载补 title-only 全源搜索 + 快速点按反馈恢复
+
+| 项 | 值 |
+|---|---|
+| 提交 | dd53b15 |
+| CI | #362 ✅（logic tests + build 都成功） |
+| 产物 | JZ-Music-v2.4.174-dd53b15-r362-ios-unsigned.ipa · 4,295,356 B · sha256 0a44a2f44fbf4897… |
+| 主二进制 | 16,303,584 B · sha256 c6128303cb4eeb95…（与 173 的包不同） |
+| 包内版本 | 2.4.174 / 352 |
+| 出包闸 | check_ipa_identity → 与全部历史包不同 ✅ |
+| 本机自测 | `r_download_fix_2026_12_06.swift` 12/12；全量编译 BUILD_EXIT=0 |
+
+**问题 1：See You Again 只有酷我/酷狗那条能下无损，QQ 那条不能**
+
+根因不是“只搜 QQ”，而是**下载搜索词不够**：
+
+- `SearchQueryVariants.queries` 对没有括号的歌名只生成一条 `"See You Again Wiz Khalifa/Charlie Puth"`；
+- `candidateList` 又只取前 2 条；
+- 酷我/酷狗对带斜杠的长词返回很差，所以 QQ 那条的跨源候选里只有网易 320k；
+- 搜索页当时用的是 `see you again`，所以能搜到酷我那条。
+
+修法：
+
+- 新增 `SearchQueryVariants.downloadQueries`，在普通 queries 后补一条**只搜歌名**的兜底；
+- 下载取前 **4** 条搜索词；**播放/搜索页仍走原 `queries` + 前 2 条**（有断言保证不增加播放搜索词）。
+- 这样 QQ 那条也会用 `See You Again` 去问酷我/酷狗，应该能拿到和酷我那条一样的 FLAC。
+
+**问题 2：下载 tab 只有长按有反馈**
+
+根因：快速点按时 `List` 的 `delaysContentTouches` 让 `isPressed=true` 撑不到渲染；上一版把旧的 `ScrollTouchFix` 删了，所以只剩长按。
+
+修法：
+
+- 在 `PressFeedbackSurface` 上重新挂 0×0 的 `ScrollTouchFix`（只关 `delaysContentTouches`，不挂 DragGesture、不改滚动识别）；
+- 保留 160ms 最短可见 + `onAppear` 初始按压态；
+- 仍然不是根级 `.buttonStyle`，只作用于显式 `.press`/`.rowPress`，避免再盖到 List 左滑。
+
+**保留**
+
+- v2.4.173：重复弹窗去掉「使用本地文件」；下载每行都挂 `swipeActions`（编辑/删除）。
+- v2.4.172：搜索单行排版 + 160ms 最短可见。
+- v2.4.171：下载 QQ `shc + c.y` 两条腿、全源无无损才 320k。
+
+**已验 / 未验**
+
+- 已验：全量编译 0 错、mini 12/12、CI 逻辑测试 + 打包、包内版本/二进制/身份闸。
+- 未验：真机 QQ 那条是否真的拿到酷我 FLAC；下载 tab 快速点按反馈、左滑是否仍正常；其他页面按压覆盖。
+- 如果 QQ 那条仍无无损：请把下载失败面板的「取源诊断」截图发群里（这次会带搜索词/候选/闸门原因），我按诊断再加平台级直查或放宽/收紧对应闸门。
+
+**后台播放闪退**
+
+- **仍未修**：没有崩溃日志，不能猜。
+- 请发：`文件 › JZ 音乐 › 诊断` 里最新 `crash-*.log` / `stderr.log` / `life.log`；或 iOS `设置 › 隐私与安全性 › 分析与改进 › 分析数据` 里搜 `JZMusicHelper` 的最新 `.ips`。
+
 ### v2.4.173 / 351 · 去掉多余“使用本地文件” + 恢复下载左滑/编辑/删除 + 修下载行按压
 
 | 项 | 值 |
