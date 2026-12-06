@@ -751,7 +751,7 @@ private struct PressFeedbackSurface<Content: View>: View {
             PressWashShape(progress: reduceMotion ? 1 : fillProgress,
                            startHalf: PressTiming.washFillRatio / 2,
                            endHalf: max(PressTiming.washAnchor,
-                                        1 - PressTiming.washAnchor),
+                                        1 - PressTiming.washAnchor) + 0.03,
                            anchor: PressTiming.washAnchor,
                            arcRadius: PressTiming.washArcRadius)
                 .fill(Color.primary)
@@ -759,6 +759,9 @@ private struct PressFeedbackSurface<Content: View>: View {
                          ? washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap)
                          : 0)
         }
+        // 亮区长满前会把弧推到行外——裁掉，否则会画到相邻行上。
+        // 裁掉之后满宽时四边是齐的（弧已经移出屏幕），和 LP 一致。
+        .clipped()
         .allowsHitTesting(false)
     }
 }
@@ -791,9 +794,11 @@ private struct PressWashShape: Shape {
         let p = min(max(progress, 0), 1)
         let half = rect.width * (startHalf + (endHalf - startHalf) * p)
         guard half >= 0.25 else { return Path() }
+        // 不夹到 rect 里：亮区长满时两端要能推到行外（再由 .clipped() 裁掉），
+        // 否则四角会留缺口，看着又像"圆角"。
         let centerX = rect.minX + rect.width * anchor
-        let x0 = max(rect.minX, centerX - half)
-        let x1 = min(rect.maxX, centerX + half)
+        let x0 = centerX - half
+        let x1 = centerX + half
         guard x1 - x0 >= 0.5 else { return Path() }
 
         guard arcRadius > 0.5, rect.height > 1 else {
