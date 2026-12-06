@@ -533,15 +533,15 @@ struct PendingFeatureRow: View {
 // MARK: - 全 App 统一按压反馈（2026-12-06：LP 体感 + 全局 + 无每行手势）
 
 /// 普通按钮：按下缩到 0.95、压暗到 0.78，松手用慢一档 spring 回弹。
-/// 列表行：整行铺 18% 底 + 中心 15% 的 bloom（叠加中心约 31%），0.20s 扩散、0.20s 淡回。
+/// 列表行：整行均匀铺 18% 亮带；0.20s 涨到满，最短可见 0.22s（必须走完 bloom），再 0.18s 淡回。
 ///
-/// 视觉参数来自 v2.4.155–157 对 Light Player 的逐帧实测：
-/// 底 ≈18%、核心 ≈31%、短按 bloom 0.20s、淡回 0.20s。
+/// 视觉参数来自 22:07 的 Light Player 参考逐帧实测：
+/// 行左/中/右亮度几乎一致（45/45），是**均匀亮带**，不是中心热斑；
+/// 旧的两层 core 会让中心偏亮、边缘偏弱，所以这一版去掉 core，只留整行底。
 ///
 /// 但不再使用旧实现的每行 `DragGesture` / `GeometryReader` / `RippleFill`：
 /// 那些每行手势会抢搜索/列表滚动（搜索偶尔不触发）、长列表也会卡。
-/// 这里保留 LP 的两层亮带，只去掉“从手指落点起”的细节——bloom 从行中心起，
-/// 用少一个手势换稳定；整行底才是 LP 的主要体感。
+/// 快速点按的投递仍靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏。
 ///
 /// 快速点按的投递仍靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏，
 /// 所以不会再出现“点搜索没反应”。
@@ -633,7 +633,7 @@ private struct PressFeedbackSurface<Content: View>: View {
                     withAnimation(downAnimation) { shown = true }
                 } else {
                     let elapsed = Date().timeIntervalSince(pressedAt)
-                    let remain = max(0, PressTiming.minVisible - elapsed)
+                    let remain = max(0, minimumVisible - elapsed)
                     releaseTask = Task { @MainActor in
                         if remain > 0 {
                             try? await Task.sleep(nanoseconds: UInt64(remain * 1_000_000_000))
@@ -645,32 +645,26 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
     }
 
+    /// 行：必须等 0.20s bloom 涨到满，再留 0.02s 才允许淡出；
+    /// 否则快速点按时只有 0.16s，亮带涨到一半就开始退（实测只有 +13.7，LP 是 +35.5）。
+    private var minimumVisible: Double {
+        isRow ? max(PressTiming.minVisible, PressTiming.baseFadeIn + 0.02)
+              : PressTiming.minVisible
+    }
+
     private var downAnimation: Animation {
         isRow ? .easeOut(duration: PressTiming.baseFadeIn) : Tokens.Motion.pressDown
     }
 
     private var upAnimation: Animation {
-        isRow ? .easeOut(duration: PressTiming.shortFade) : Tokens.Motion.pressUp
+        // 行淡回 0.18s；LP 实测约 0.3s 总时长，0.22 + 0.18 与它同量级。
+        isRow ? .easeOut(duration: 0.18) : Tokens.Motion.pressUp
     }
 
     @ViewBuilder private var rowWash: some View {
-        ZStack {
-            // 第一层：整行底 ≈18%
-            Rectangle()
-                .fill(Color.primary.opacity(shown ? 0.18 : 0))
-            // 第二层：中心 bloom ≈15%；两层叠加中心约 31%
-            Rectangle()
-                .fill(
-                    RadialGradient(
-                        colors: [Color.primary.opacity(0.15), Color.primary.opacity(0)],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: 180
-                    )
-                )
-                .scaleEffect(reduceMotion ? 1 : (shown ? 1 : 0.36))
-                .opacity(shown ? 1 : 0)
-        }
+        // LP 22:07 实测是均匀整行亮带（左/中/右 45/45），不是中心热斑。
+        Rectangle()
+            .fill(Color.primary.opacity(shown ? 0.18 : 0))
     }
 }
 
