@@ -3974,9 +3974,12 @@ do {
           abs(PressTiming.washFillRatio - 0.33) < 1e-9
             && abs(PressTiming.washAnchor - 0.41) < 1e-9,
           "ratio=\(PressTiming.washFillRatio) anchor=\(PressTiming.washAnchor)")
-    check("亮区长满用 0.60s（LP 实测约 0.63s）",
-          abs(PressTiming.washFill - 0.60) < 1e-9,
+    check("亮区长满用 0.80s（LP 实测约 0.63s，老板要求更慢）",
+          abs(PressTiming.washFill - 0.80) < 1e-9,
           "fill=\(PressTiming.washFill)")
+    check("亮区两端是弧（半径 85pt，不是直角）",
+          PressTiming.washArcRadius >= 60,
+          "r=\(PressTiming.washArcRadius)")
     check("亮区叠出来的最终亮度 ≈ 0.31（1−(1−0.18)(1−x)）",
           abs((PressTiming.washAlphaTap
                + PressTiming.washFillAlpha * (1 - PressTiming.washAlphaTap))

@@ -715,7 +715,7 @@ private struct PressFeedbackSurface<Content: View>: View {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 guard !Task.isCancelled else { return }
                 fillShown = true
-                withAnimation(.easeOut(duration: PressTiming.washFill)) {
+                withAnimation(.easeInOut(duration: PressTiming.washFill)) {
                     fillProgress = 1
                 }
             }
@@ -752,7 +752,8 @@ private struct PressFeedbackSurface<Content: View>: View {
                            startHalf: PressTiming.washFillRatio / 2,
                            endHalf: max(PressTiming.washAnchor,
                                         1 - PressTiming.washAnchor),
-                           anchor: PressTiming.washAnchor)
+                           anchor: PressTiming.washAnchor,
+                           arcRadius: PressTiming.washArcRadius)
                 .fill(Color.primary)
                 .opacity(fillShown
                          ? washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap)
@@ -762,17 +763,14 @@ private struct PressFeedbackSurface<Content: View>: View {
     }
 }
 
-/// 按压亮带：直角矩形（LP 实测是直边，不是圆角）。
+/// 按压亮带：直角矩形或"两端是弧"的带子，高度始终铺满整行。
 ///
 /// 用**半宽**参数化（都是"整行宽度的比例"），这样"长满"可以有两种含义：
-///   · 短按底色：半宽 0.26 → 0.50，左右对称，长满 = 整行（52% → 100%）；
-///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，长满时左边缘先顶到屏幕边、
-///     右边缘刚好到另一侧——和 LP 一样"先贴边、再补另一侧"。
-/// 超出行的部分会被裁掉。
-///
-/// 为什么不用 `RoundedRectangle(...).scaleEffect(x:)`：
-/// 缩放会把圆角一起压扁/拉圆，移动的那条边也会变得"软"；
-/// 这里直接算宽度，前缘是一条竖直的直线。
+///   · 短按底色：半宽 0.26 → 0.50，左右对称，长满 = 整行（52% → 100%），直角；
+///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，`arcRadius > 0` → 两端是半径 85pt 的弧，
+///     长满时左边缘先顶到屏幕边、右边缘刚好到另一侧。
+/// 弧是用采样点画的（16 段/端）：弧半径大于行高一半时会延伸到行外，
+/// 这里直接按"行内那段弧"的解析式取点，不存在被裁掉的问题。
 private struct PressWashShape: Shape {
     var progress: Double
     /// 起手半宽（整行比例）
@@ -781,6 +779,8 @@ private struct PressWashShape: Shape {
     var endHalf: Double
     /// 中心在整行宽度的哪个比例处。
     var anchor: Double = 0.5
+    /// 两端的弧半径（pt）；0 = 直角。
+    var arcRadius: CGFloat = 0
 
     var animatableData: Double {
         get { progress }
@@ -795,8 +795,32 @@ private struct PressWashShape: Shape {
         let x0 = max(rect.minX, centerX - half)
         let x1 = min(rect.maxX, centerX + half)
         guard x1 - x0 >= 0.5 else { return Path() }
-        let box = CGRect(x: x0, y: rect.minY, width: x1 - x0, height: rect.height)
-        return Path(box)
+
+        guard arcRadius > 0.5, rect.height > 1 else {
+            return Path(CGRect(x: x0, y: rect.minY, width: x1 - x0, height: rect.height))
+        }
+
+        // 两端各画一段圆弧：弧半径 r 通常大于行高一半，按解析式取"行内那段"。
+        let halfH = rect.height / 2
+        let r = min(arcRadius, max((x1 - x0) / 2, 0.5))
+        let inset = r - (r * r - halfH * halfH > 0 ? sqrt(r * r - halfH * halfH) : 0)
+        let steps = 16
+        var path = Path()
+        path.move(to: CGPoint(x: x0 + inset, y: rect.minY))
+        path.addLine(to: CGPoint(x: x1 - inset, y: rect.minY))
+        for i in 1...steps {                     // 右端的弧
+            let dy = -halfH + 2 * halfH * CGFloat(i) / CGFloat(steps)
+            let bulge = r - sqrt(max(0, r * r - dy * dy))
+            path.addLine(to: CGPoint(x: x1 - bulge, y: rect.midY + dy))
+        }
+        path.addLine(to: CGPoint(x: x0 + inset, y: rect.maxY))
+        for i in 1...steps {                     // 左端的弧
+            let dy = halfH - 2 * halfH * CGFloat(i) / CGFloat(steps)
+            let bulge = r - sqrt(max(0, r * r - dy * dy))
+            path.addLine(to: CGPoint(x: x0 + bulge, y: rect.midY + dy))
+        }
+        path.closeSubpath()
+        return path
     }
 }
 
