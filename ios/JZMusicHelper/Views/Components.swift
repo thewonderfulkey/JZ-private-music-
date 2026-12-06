@@ -744,11 +744,14 @@ private struct PressFeedbackSurface<Content: View>: View {
         // 按下 0.08s 后以 33% 宽出现在手指一带（0.41），再往两边长满。
         ZStack {
             PressWashShape(progress: reduceMotion ? 1 : washProgress,
-                           startRatio: PressTiming.washStartWidth)
+                           startHalf: PressTiming.washStartWidth / 2,
+                           endHalf: 0.5)
                 .fill(Color.primary)
                 .opacity(washAlpha)
             PressWashShape(progress: reduceMotion ? 1 : fillProgress,
-                           startRatio: PressTiming.washFillRatio,
+                           startHalf: PressTiming.washFillRatio / 2,
+                           endHalf: max(PressTiming.washAnchor,
+                                        1 - PressTiming.washAnchor),
                            anchor: PressTiming.washAnchor)
                 .fill(Color.primary)
                 .opacity(fillShown
@@ -760,21 +763,22 @@ private struct PressFeedbackSurface<Content: View>: View {
 }
 
 /// 按压亮带：直角矩形（LP 实测是直边，不是圆角）。
-/// 宽度 = 整行宽 ×（startRatio → 100%），高度始终铺满整行；
-/// `anchor` 决定它围绕整行宽度的哪一点长大（0.5 = 正中，0.41 = 手指常按的标题一带）。
-/// 超出行的部分会被裁掉——LP 的亮区顶到屏幕边之后就是"只剩另一侧还在长"。
+///
+/// 用**半宽**参数化（都是"整行宽度的比例"），这样"长满"可以有两种含义：
+///   · 短按底色：半宽 0.26 → 0.50，左右对称，长满 = 整行（52% → 100%）；
+///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，长满时左边缘先顶到屏幕边、
+///     右边缘刚好到另一侧——和 LP 一样"先贴边、再补另一侧"。
+/// 超出行的部分会被裁掉。
 ///
 /// 为什么不用 `RoundedRectangle(...).scaleEffect(x:)`：
 /// 缩放会把圆角一起压扁/拉圆，移动的那条边也会变得"软"；
-/// 这里直接算宽度，前缘是一条竖直的直线——和 LP 的慢速铺开一致。
-///
-/// 两个用途：
-///   · 底层 `startRatio = 0.52, anchor = 0.5`（短按那一层，从 52% 铺到 100%）；
-///   · 长按亮区 `startRatio = 0.33, anchor = 0.41`（一出现就 33% 宽，再长满，0.60s）。
+/// 这里直接算宽度，前缘是一条竖直的直线。
 private struct PressWashShape: Shape {
     var progress: Double
-    /// 起手宽度占整行的比例。
-    var startRatio: Double
+    /// 起手半宽（整行比例）
+    var startHalf: Double
+    /// 终态半宽（整行比例）；0.5 = 左右对称长满整行
+    var endHalf: Double
     /// 中心在整行宽度的哪个比例处。
     var anchor: Double = 0.5
 
@@ -785,10 +789,9 @@ private struct PressWashShape: Shape {
 
     func path(in rect: CGRect) -> Path {
         let p = min(max(progress, 0), 1)
-        let ratio = startRatio + (1 - startRatio) * p
-        guard ratio > 0.001 else { return Path() }
+        let half = rect.width * (startHalf + (endHalf - startHalf) * p)
+        guard half >= 0.25 else { return Path() }
         let centerX = rect.minX + rect.width * anchor
-        let half = rect.width * ratio / 2
         let x0 = max(rect.minX, centerX - half)
         let x1 = min(rect.maxX, centerX + half)
         guard x1 - x0 >= 0.5 else { return Path() }
