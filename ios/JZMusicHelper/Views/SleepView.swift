@@ -183,14 +183,23 @@ struct SleepView: View {
                             .buttonStyle(.plain)
                     }
                     ForEach(store.custom) { p in
-                        Button { Haptics.success(); engine.apply(p) } label: { presetCard(p) }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button(role: .destructive) {
-                                    Haptics.warning()
-                                    store.delete(p.id)
-                                } label: { Label("删除这个组合", systemImage: "trash") }
+                        // 第六十二轮：长按菜单下线（全局不要"长按才有"的功能）。
+                        // 组合的删除改成卡片右上角一个 ✕ —— 看得见、点得到。
+                        ZStack(alignment: .topTrailing) {
+                            Button { Haptics.success(); engine.apply(p) } label: { presetCard(p) }
+                                .buttonStyle(.plain)
+                            Button {
+                                Haptics.warning()
+                                store.delete(p.id)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(.secondary)
+                                    .padding(6)
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("删除组合「\(p.name)」")
+                        }
                     }
                     if !engine.activeIDs.isEmpty {
                         Button { Haptics.tabChanged(); showSavePreset = true } label: { saveCard }
@@ -305,14 +314,14 @@ struct SleepView: View {
                               engine.toggle(s.id)
                           },
                           onLevel: { engine.setLevel(Float($0), for: s.id) },
-                          onLongPress: { Haptics.tabChanged(); volumeTarget = s })
+                          onDownload: { Haptics.tabChanged(); volumeTarget = s })
             }
         }
         .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
     private var footerNote: some View {
-        Text("点左边图标开一层，拖动卡里的滑杆单独调音量；长按可以下载到本地。\n已下载 \(library.downloaded.count) 个 · 本地 \(fmt(library.libraryBytes)) · 缓存 \(fmt(library.cacheBytes))")
+        Text("点左边图标开一层，拖动卡里的滑杆单独调音量；点名字可以下载到本地。\n已下载 \(library.downloaded.count) 个 · 本地 \(fmt(library.libraryBytes)) · 缓存 \(fmt(library.cacheBytes))")
             .font(FontRole.metadata)
             .foregroundStyle(.tertiary)
             .multilineTextAlignment(.center)
@@ -446,15 +455,13 @@ private struct SleepTile: View {
     let level: Double
     let onTap: () -> Void
     let onLevel: (Double) -> Void
-    let onLongPress: () -> Void
-
-    @State private var didLongPress = false
+    /// 点名字：下载到本地（第六十二轮：原来是长按，长按功能全部下线）
+    let onDownload: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             // 左：图标块（点它开关）
             Button {
-                if didLongPress { didLongPress = false; return }
                 onTap()
             } label: {
                 ZStack {
@@ -489,12 +496,8 @@ private struct SleepTile: View {
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
-                // 长按名字（不是滑杆）才能调出下载面板
-                .onLongPressGesture(minimumDuration: 0.4) {
-                    didLongPress = true
-                    onLongPress()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { didLongPress = false }
-                }
+                // 第六十二轮：长按下线 —— 点名字直接调出下载面板（看得见的入口，不用猜）
+                .onTapGesture { onDownload() }
                 HStack(spacing: 5) {
                     Image(systemName: "speaker.fill")
                         .font(.system(size: 8))

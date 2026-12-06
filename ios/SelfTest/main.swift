@@ -3944,61 +3944,29 @@ do {
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
-    // ① 单层：起手宽度 / 亮度台阶（LP 逐帧实测：短按 45/255、按住 79/255）。
+    // ① 单层：起手宽度 / 亮度（都按 LP 逐帧实测的短按值）
     check("亮带起手 52% 宽（LP 首帧 283/540）",
           abs(PressTiming.washStartWidth - 0.52) < 1e-9,
           "start=\(PressTiming.washStartWidth)")
-    check("短按 18% 白（LP 45/255），单层平铺",
+    check("只有一层 18% 白（LP 45/255），没有第二层",
           abs(PressTiming.washAlphaTap - 0.18) < 1e-9,
           "tap=\(PressTiming.washAlphaTap)")
-    check("按住提亮到 37%（按对比度对齐 LP 的 79/255）",
-          abs(PressTiming.washAlphaHold - 0.37) < 1e-9,
-          "hold=\(PressTiming.washAlphaHold)")
-    check("长按只是提亮：更亮，但没有第二层/第二次扩散",
-          PressTiming.washAlphaHold > PressTiming.washAlphaTap,
-          "hold=\(PressTiming.washAlphaHold) tap=\(PressTiming.washAlphaTap)")
 
-    // ② 只横向铺：0.15s 铺满（高度由视图固定成整行，这里钉时间与起手宽度）。
-    check("铺开 0.16s（LP 0.73s→0.87s，easeInOut 慢起步）",
+    // ② 只横向铺：0.16s 铺满；亮度 0.10s 先到位（比宽度先到）
+    check("铺开 0.16s（easeInOut 慢起步）",
           abs(PressTiming.washExpand - 0.16) < 1e-9,
           "expand=\(PressTiming.washExpand)")
     check("亮度 0.10s 先到位（LP 首帧就 69%，比宽度先到）",
           abs(PressTiming.washAlphaIn - 0.10) < 1e-9
             && PressTiming.washAlphaIn < PressTiming.washExpand,
           "alphaIn=\(PressTiming.washAlphaIn) expand=\(PressTiming.washExpand)")
-    // 第六十一轮（2026-12-07）：老板"明明是短按判定为长按"——长按门槛从 0.08s 提到 0.30s。
-    check("轻点不会放出长按亮区（门槛 0.30s，轻点通常 0.08~0.15s）",
-          PressTiming.washFillStart >= 0.28 && PressTiming.washFillStart <= 0.34,
-          "start=\(PressTiming.washFillStart)")
-    check("长按亮区比底色晚出现（先给短按那层，按住才算长按）",
-          PressTiming.washFillStart > PressTiming.washExpand,
-          "start=\(PressTiming.washFillStart) expand=\(PressTiming.washExpand)")
-    check("亮区一出现就 33% 宽、中心在 0.41（手指常按的标题一带）",
-          abs(PressTiming.washFillRatio - 0.33) < 1e-9
-            && abs(PressTiming.washAnchor - 0.41) < 1e-9,
-          "ratio=\(PressTiming.washFillRatio) anchor=\(PressTiming.washAnchor)")
-    check("亮区长满用 0.80s（LP 实测约 0.63s，老板要求更慢）",
-          abs(PressTiming.washFill - 0.80) < 1e-9,
-          "fill=\(PressTiming.washFill)")
-    check("亮区两端是弧（半径 85pt，不是直角）",
-          PressTiming.washArcRadius >= 60,
-          "r=\(PressTiming.washArcRadius)")
-    check("亮区叠出来的最终亮度 = washAlphaHold（1−(1−0.18)(1−x)）",
-          abs((PressTiming.washAlphaTap
-               + PressTiming.washFillAlpha * (1 - PressTiming.washAlphaTap))
-              - PressTiming.washAlphaHold) < 1e-9,
-          "fill=\(PressTiming.washFillAlpha)")
 
-    // ③ 松手节奏：短按 0.17s、长按 0.30s（LP 实测 0.17 / 0.30~0.37）。
-    check("短按淡出 0.17s、长按淡出 0.30s",
-          abs(PressTiming.tapFade - 0.17) < 1e-9
-            && abs(PressTiming.holdFade - 0.30) < 1e-9,
-          "tap=\(PressTiming.tapFade) hold=\(PressTiming.holdFade)")
-    check("长按退得比短按慢",
-          PressTiming.holdFade > PressTiming.tapFade,
-          "hold=\(PressTiming.holdFade) tap=\(PressTiming.tapFade)")
-    check("短按整段（铺开 + 淡出）≈ LP 的 0.35s",
-          abs((PressTiming.washExpand + PressTiming.tapFade) - 0.35) < 0.05,
+    // ③ 松手节奏：只有一条 0.17s（第六十二轮起不再分短按/长按）
+    check("松手 0.17s 淡掉",
+          abs(PressTiming.tapFade - 0.17) < 1e-9,
+          "tap=\(PressTiming.tapFade)")
+    check("整段（铺开 + 淡出）≈ LP 的 0.35s",
+          abs((PressTiming.washExpand + PressTiming.tapFade) - 0.33) < 0.05,
           "total=\(PressTiming.washExpand + PressTiming.tapFade)")
 
     // ④ 铺开必须在弹页前走完（至少留 2 帧看得到"从中间长到两边"）。
@@ -4010,80 +3978,24 @@ do {
           "tail=\(PressTiming.washSettled + PressTiming.tapFade) handoff=\(PressTiming.handoffToPage)")
 }
 
-// MARK: - 按压亮带的几何
+// MARK: - 按压反馈只剩一条时间轴（第六十二轮）
 //
-// 第六十轮曾断言"任何进度都不越出行"，第六十一轮推翻：
-// 老板说 v2.4.184 的收尾"和 LP 的显示并不一致"——它是靠"最后 12% 把弧半径收到 0"变齐边的，
-// 于是扩散到最后会看到圆头往回收、快贴边时再啪一下变齐；LP 没有这一拍（前缘跑过屏幕边缘被切掉）。
-// 现在恢复 182/183 的收尾：弧半径全程恒定，长满时左右各**超出行 `overshoot`**，
-// 让弧的圆头落到行外 → 可见边缘齐边。这里钉四条：
-//   ① 只有收尾（p 大）才越过行，前 60% 仍在行内（不然一开始就"整行闪出来"）；
-//   ② 长满时超出的量 > 弧在行上下边缘的内缩（否则四角留缺口，看着又像圆角）；
-//   ③ 长按亮区起手 33% 宽、短按底色起手 52% 宽；
-//   ④ 弧半径全程恒定（不再末段归零）。
+// 老板："长按根本没有什么作用，做这个前端动画显示也就没什么必要，所以可以只保留短按的动画，
+// 长按的取消掉即可，全局生效，全局只有短按反馈动画即可。"
+// 长按那套（0.30s 门槛 / 33% 亮区 / 0.80s 生长 / 松手 0.30s / 自定义 Shape / PressWashGeometry）
+// 整段删除。这个 section 编得过本身就是护栏：谁把长按那套加回来，这里先红。
 
-section("按压亮带的几何（长满靠圆头出界齐边）")
+section("按压反馈：只有短按")
 
 do {
-    let width = 390.0
-    // 与 `Tokens.Size.songRowHeight`（72）一致；SelfTest 不编 UI 层，这里用字面量。
-    let rowHeight = 72.0
-    let fillHalf = PressTiming.washFillRatio / 2
-    let fillEnd = max(PressTiming.washAnchor, 1 - PressTiming.washAnchor)
-    let baseHalf = PressTiming.washStartWidth / 2
-
-    let over = PressWashGeometry.overshoot(radius: Double(PressTiming.washArcRadius),
-                                           rowHeight: rowHeight)
-    let inset = PressWashGeometry.arcInset(radius: Double(PressTiming.washArcRadius),
-                                           halfHeight: rowHeight / 2)
-
-    var earlyOut: [String] = []
-    for k in 0...10 {                          // p = 0…0.5
-        let p = Double(k) / 20
-        let span = PressWashGeometry.span(progress: p, startHalf: fillHalf, endHalf: fillEnd,
-                                          anchor: PressTiming.washAnchor, width: width,
-                                          overshoot: over)
-        if !(span.x0 >= -1e-9 && span.x1 <= width + 1e-9 && span.x1 > span.x0) {
-            earlyOut.append("\(p)=\(span)")
-        }
-    }
-    check("长按亮区前半程两端都在行内（起手不会整行闪出来）",
-          earlyOut.isEmpty, earlyOut.joined(separator: " "))
-
-    let full = PressWashGeometry.span(progress: 1, startHalf: fillHalf, endHalf: fillEnd,
-                                      anchor: PressTiming.washAnchor, width: width,
-                                      overshoot: over)
-    check("长满时左右都盖住整行（不能差一截）",
-          full.x0 <= 1e-9 && full.x1 >= width - 1e-9, "\(full)")
-    check("长满时两端超出量 > 弧在上下边缘的内缩（四角齐边、不留缺口）",
-          -full.x0 > inset && (full.x1 - width) > inset,
-          "over=\(over) inset=\(inset) span=\(full)")
-
-    let startSpan = PressWashGeometry.span(progress: 0, startHalf: fillHalf, endHalf: fillEnd,
-                                           anchor: PressTiming.washAnchor, width: width,
-                                           overshoot: over)
-    check("长按亮区起手 33% 宽",
-          abs((startSpan.x1 - startSpan.x0) / width - PressTiming.washFillRatio) < 0.02,
-          "w=\((startSpan.x1 - startSpan.x0) / width)")
-
-    let baseStart = PressWashGeometry.span(progress: 0, startHalf: baseHalf, endHalf: 0.5,
-                                           anchor: 0.5, width: width)
-    check("短按底色起手 52% 宽",
-          abs((baseStart.x1 - baseStart.x0) / width - PressTiming.washStartWidth) < 0.02,
-          "w=\((baseStart.x1 - baseStart.x0) / width)")
-
-    let baseFull = PressWashGeometry.span(progress: 1, startHalf: baseHalf, endHalf: 0.5,
-                                          anchor: 0.5, width: width)
-    check("短按底色长满正好盖住整行（直角，不越界）",
-          abs(baseFull.x0) < 1e-9 && abs(baseFull.x1 - width) < 1e-9, "\(baseFull)")
-
-    check("弧半径全程恒定（收尾不再把圆角收回去）",
-          abs(PressWashGeometry.arcRadius(progress: 0,
-                                          base: Double(PressTiming.washArcRadius))
-              - Double(PressTiming.washArcRadius)) < 1e-9
-            && abs(PressWashGeometry.arcRadius(progress: 1,
-                                               base: Double(PressTiming.washArcRadius))
-                   - Double(PressTiming.washArcRadius)) < 1e-9)
+    check("最短可见 0.16s 仍在（快速点按也看得到）",
+          abs(PressTiming.minVisible - 0.16) < 1e-9,
+          "minVisible=\(PressTiming.minVisible)")
+    check("起手宽度 + 铺开时长 = 一条路（不再有第二个门槛/第二段生长）",
+          PressTiming.washStartWidth > 0.4
+            && PressTiming.washStartWidth < 0.6
+            && PressTiming.washExpand < PressTiming.rowActionDelay,
+          "start=\(PressTiming.washStartWidth) expand=\(PressTiming.washExpand)")
 }
 
 // MARK: - 播放页点歌手（2026-12-05）

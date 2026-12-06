@@ -530,21 +530,26 @@ struct PendingFeatureRow: View {
     }
 }
 
-// MARK: - 全 App 统一按压反馈（2026-12-06：LP 体感 + 全局 + 无每行手势）
+// MARK: - 全 App 统一按压反馈（2026-12-07：只保留短按）
+//
+// 老板（第六十二轮）："长按根本没有什么作用，做这个前端动画显示也就没什么必要，
+// 所以可以只保留短按的动画，长按的取消掉即可，全局生效，全局只有短按反馈动画即可。"
+// 于是这里只剩两件事：普通按钮「缩小 + 压暗」，列表行「一整条亮带从中间铺开」。
+// 长按的亮区、门槛、生长曲线、松手分档**全部删除**——按压多久都是同一段动画。
 
 /// 普通按钮：按下缩到 0.95、压暗到 0.78，松手用慢一档 spring 回弹。
-/// 列表行：**单层**亮带，高度一直是整行，只从中间向左右铺开（52% → 100%，0.15s）。
+/// 列表行：**单层**亮带，高度一直是整行，只从中间向左右铺开（52% → 100%，0.16s）。
 ///
-/// 视觉参数来自 12-04 的 Light Player 参考逐帧实测（2026-12-06 复量）：
-/// 高亮是一块**同一个灰度**的圆角亮带（短按 18%，按住后 31%），没有"底 + 核心"两层，
-/// 也没有中心热斑；高度从第一帧就是整行，宽度同时向左右两边长。
+/// 视觉参数来自 12-04 的 Light Player 参考逐帧实测：
+/// 高亮是一块**同一个灰度**的直角亮带（18%），没有"底 + 核心"两层，也没有中心热斑；
+/// 高度从第一帧就是整行，宽度同时向左右两边长。
 /// 之前的"底层 18% + 径向核心 15%（scaleEffect 双向放大）"会被看成
 /// "先亮一块、再向上下扩散"，和 LP 不是一回事，已整段删除。
 ///
-/// 但不再使用旧实现的每行 `DragGesture` / `GeometryReader` / RippleFill：
+/// 也不使用每行 `DragGesture` / `GeometryReader` / RippleFill：
 /// 那些每行手势会抢搜索/列表滚动（搜索偶尔不触发）、长列表也会卡。
-/// 快速点按的投递仍靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏，
-/// 所以不会再出现“点搜索没反应”。
+/// 快速点按的投递靠 0×0 的 `ScrollTouchFix`，但**只挂行**，不挂搜索框/工具栏，
+/// 所以不会再出现"点搜索没反应"；**有左滑的列表不挂**（会弄死 swipeActions）。
 struct PressFeedbackButtonStyle: ButtonStyle {
     var scale: CGFloat = 0.95
     var dim: Double = 0.78
@@ -598,6 +603,13 @@ extension ButtonStyle where Self == RowPressButtonStyle {
 }
 
 /// 按压态的唯一渲染层：把 `isPressed` 变成 LP 的单层横向亮带（行）或缩/压暗（按钮）。
+///
+/// 第六十二轮（2026-12-07，老板："长按根本没有什么作用，做这个前端动画显示也就没什么必要，
+/// 所以可以只保留短按的动画，长按的取消掉即可，全局生效，全局只有短按反馈动画即可"）：
+/// **长按那一整套整段删除** —— 0.30s 门槛、33% 亮区、0.80s 生长、松手 0.30s 淡出、
+/// 以及配套的计时任务与状态。现在每一次按压只有一件事：
+/// 亮带从 52% 宽铺满整行（0.16s）、亮度 0.10s 到 18%，松手 0.17s 淡掉。
+/// 行里只剩**一层普通矩形**（连自定义 `Shape` 都没有了），对 `List` 的左滑干扰最小。
 private struct PressFeedbackSurface<Content: View>: View {
     let isPressed: Bool
     let scale: CGFloat
@@ -611,18 +623,13 @@ private struct PressFeedbackSurface<Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
-    /// 底色亮带的铺开进度（0 = 52% 宽，1 = 整行宽）；按钮不用。
+    /// 行亮带的宽度进度（0 = 52% 宽，1 = 整行）；按钮不用。
     @State private var washProgress: Double = 0
-    /// 行亮带的亮度（0 / 0.18）；按钮不用。
+    /// 行亮带的亮度；按钮不用。
     @State private var washAlpha: Double = 0
-    /// 长按「亮区」的铺开进度（0 = 33% 宽，1 = 整行宽）；短按一直是 0。
-    @State private var fillProgress: Double = 0
-    /// 长按亮区是否已经登场（LP 是"啪"一下出现 33% 宽，再从那里长）。
-    @State private var fillShown = false
     @State private var pressedAt = Date()
     @State private var releaseTask: Task<Void, Never>?
     @State private var expandTask: Task<Void, Never>?
-    @State private var fillTask: Task<Void, Never>?
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, isRow: Bool,
          snappyTouch: Bool = true,
@@ -643,7 +650,7 @@ private struct PressFeedbackSurface<Content: View>: View {
             .scaleEffect(!isRow && !reduceMotion && shown ? scale : 1)
             .opacity(!isRow && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
             // 只给行：关掉所在 UIScrollView/List 的 delaysContentTouches。
-            // 搜索框/工具栏不挂，避免“点搜索没反应”。
+            // 搜索框/工具栏不挂，避免"点搜索没反应"；
             // **有左滑的列表不挂**（`snappyTouch == false`）：见 `RowPressButtonStyle.keepsSystemTouchDelay`。
             .background {
                 if isRow && snappyTouch {
@@ -681,38 +688,23 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
     }
 
-    /// 行：底色亮带从中间铺开（52% → 100%），松手淡出。
-    /// 短按：0.16s 铺满 18% 白，松手 0.17s 淡掉。**只有这一层**。
-    /// 长按：按住 0.30s（`washFillStart`，短/长按的分界）之后，亮区才以 33% 宽出现，
-    /// 再花 0.80s 长满整行（叠上底色合共 37%）；松手 0.30s 淡掉。
-    ///
-    /// 第六十一轮：亮区起点 0.08 → **0.30s**。0.08s 那套是照 LP 的"按下 0.10s 就有亮区"量的，
-    /// 但 LP 那一下是它自己的长按手势；我们按下就铺，于是**每次轻点都会把长按亮区放出来**
-    /// （老板："明明是短按判定为长按"）。生长曲线（0.80s / easeInOut）一个数没动。
+    /// 行：亮带从中间铺开（52% → 100%），松手淡出。**只有这一层，不再区分短按/长按。**
     ///
     /// 第五十六轮（老板："肉眼上看起码不是圆角；动画略显死板"）两条修正：
-    /// ① 亮带是**直角**（LP 慢速铺开时前缘几乎竖直：68px 高度只差 5px）；
-    /// ② 宽度和亮度**分开走曲线**：宽度 easeInOut 慢起步（LP 首帧 53%、第 3 帧才 89%），
-    ///    亮度 0.10s 先到位（LP 首帧就已经 69%）。同一条 easeOut 会把两者绑死，
-    ///    看起来就是"一块板被拉出来"，不像"光铺开"。
-    ///
-    /// 第五十七轮（老板："短按已经可以了，长按还没优化好；短按就是长按加速"）：
-    /// 长按不再"原地跳到 31%"，而是亮区持续长大；短按天然就是这套动画的前半段。
+    /// ① 亮带是**直角**；② 宽度和亮度**分开走曲线**：宽度 easeInOut 慢起步，
+    /// 亮度 0.10s 先到位。同一条 easeOut 会把两者绑死，看起来就是"一块板被拉出来"。
     private func handleRowPress(_ pressed: Bool) {
         if pressed {
             pressedAt = Date()
             expandTask?.cancel()
-            fillTask?.cancel()
 
             // 先把亮带摆回起手宽度：这一下不带动画、alpha 又是 0，看不见。
-            // 等这一帧画出来再开始铺开——否则下一次按压会“整行直接闪出来”。
+            // 等这一帧画出来再开始铺开——否则下一次按压会"整行直接闪出来"。
             var reset = Transaction()
             reset.disablesAnimations = true
             withTransaction(reset) {
                 washProgress = 0
                 washAlpha = 0
-                fillProgress = 0
-                fillShown = false
             }
 
             expandTask = Task { @MainActor in
@@ -729,135 +721,37 @@ private struct PressFeedbackSurface<Content: View>: View {
                     }
                 }
             }
-            // 按住：按下 0.30s（长按门槛）后亮区"啪"一下以 33% 宽出现在手指那一带，再持续长大。
-            // 0.30s 之内松手 = 纯短按，亮区根本不会登场。
-            fillTask = Task { @MainActor in
-                let delay = 0.016 + PressTiming.washFillStart
-                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                guard !Task.isCancelled else { return }
-                fillShown = true
-                withAnimation(.easeInOut(duration: PressTiming.washFill)) {
-                    fillProgress = 1
-                }
-            }
             return
         }
 
-        // 松手：取消"亮区继续长"；铺开没走完的补上，再按短/长各自的时长淡掉。
-        fillTask?.cancel()
+        // 松手：铺开没走完的先补上，再淡掉。
         let elapsed = Date().timeIntervalSince(pressedAt)
-        let held = elapsed >= PressTiming.washFillStart
         let wait = max(0, PressTiming.washSettled - elapsed)
         releaseTask = Task { @MainActor in
             if wait > 0 {
                 try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
                 guard !Task.isCancelled else { return }
             }
-            withAnimation(.easeOut(duration: held ? PressTiming.holdFade : PressTiming.tapFade)) {
+            withAnimation(.easeOut(duration: PressTiming.tapFade)) {
                 washAlpha = 0
             }
         }
     }
 
     @ViewBuilder private var rowWash: some View {
-        // 直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
-        // 底层 = 短按那一层（18%）；亮区 = 长按那一层（叠上去合起来 37%，等价 LP 的对比度），
-        // 按下 0.30s（长按门槛）后以 33% 宽出现在手指一带（0.41），再往两边长满（两端是弧）。
-        ZStack {
-            PressWashShape(progress: reduceMotion ? 1 : washProgress,
-                           startHalf: PressTiming.washStartWidth / 2,
-                           endHalf: 0.5)
-                .fill(Color.primary)
-                .opacity(washAlpha)
-            PressWashShape(progress: reduceMotion ? 1 : fillProgress,
-                           startHalf: PressTiming.washFillRatio / 2,
-                           endHalf: max(PressTiming.washAnchor,
-                                        1 - PressTiming.washAnchor),
-                           anchor: PressTiming.washAnchor,
-                           arcRadius: PressTiming.washArcRadius)
-                .fill(Color.primary)
-                .opacity(fillShown
-                         ? washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap)
-                         : 0)
-        }
-        // 长满时亮带会超出行的左右边界（弧的圆头落到行外，可见边缘才齐边）——
-        // 不做 `.clipped()`（那是 v2.4.183 误判的左滑元凶），也不影响点击：
-        // 越界那段在屏幕边缘之外，而这一层本来就不接收触摸。
-        .allowsHitTesting(false)
-    }
-}
-
-/// 按压亮带：直角矩形或"两端是弧"的带子，高度始终铺满整行。
-///
-/// 用**半宽**参数化（都是"整行宽度的比例"）：
-///   · 短按底色：半宽 0.26 → 0.50，左右对称，长满 = 整行（52% → 100%），直角；
-///   · 长按亮区：半宽 0.165 → 0.59，中心在 0.41，`arcRadius > 0` → 两端是半径 85pt 的弧。
-///     长满时左右各**超出行 `overshoot`**，让弧的"圆头"落到行外 ——
-///     可见部分就是齐边矩形，和 LP 的前缘一样（它是跑过屏幕边缘被切掉的），
-///     收尾不会再把圆角往回收。几何在 `PressWashGeometry`（纯函数，SelfTest 有护栏）。
-///
-/// 第六十一轮之前（v2.4.183）是"画到行外 + `.clipped()`"，那一版老板说动画非常好；
-/// 现在用同样的观感，但不做裁剪（裁剪是当时误判的左滑元凶，其实与左滑无关）。
-struct PressWashShape: Shape {
-    var progress: Double
-    /// 起手半宽（整行比例）
-    var startHalf: Double
-    /// 终态半宽（整行比例）；0.5 = 左右对称长满整行
-    var endHalf: Double
-    /// 中心在整行宽度的哪个比例处。
-    var anchor: Double = 0.5
-    /// 两端的弧半径（pt）；0 = 直角。
-    var arcRadius: CGFloat = 0
-
-    var animatableData: Double {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        // 终态的弧半径（行宽不够时按行宽收），长满时用它算"要超出行多少才齐边"。
-        let rBase = min(CGFloat(PressWashGeometry.arcRadius(progress: progress,
-                                                            base: Double(arcRadius))),
-                        max(rect.width / 2, 0.5))
-        // 长满时两端各超出这么多，弧的圆头才落到行外 → 可见边缘齐边、不留缺口。
-        let over = CGFloat(PressWashGeometry.overshoot(radius: Double(rBase),
-                                                       rowHeight: Double(rect.height)))
-        let span = PressWashGeometry.span(progress: progress,
-                                          startHalf: startHalf,
-                                          endHalf: endHalf,
-                                          anchor: anchor,
-                                          width: Double(rect.width),
-                                          overshoot: Double(over))
-        let x0 = rect.minX + CGFloat(span.x0)
-        let x1 = rect.minX + CGFloat(span.x1)
-        guard x1 - x0 >= 0.5 else { return Path() }
-
-        guard rBase > 0.5, rect.height > 1 else {
-            return Path(CGRect(x: x0, y: rect.minY, width: x1 - x0, height: rect.height))
-        }
-
-        // 两端各画一段圆弧：弧半径通常大于行高一半，按解析式取"行内那段"。
-        let halfH = rect.height / 2
-        let r = min(rBase, max((x1 - x0) / 2, 0.5))
-        let inset = CGFloat(PressWashGeometry.arcInset(radius: Double(r),
-                                                       halfHeight: Double(halfH)))
-        let steps = 16
-        var path = Path()
-        path.move(to: CGPoint(x: x0 + inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: x1 - inset, y: rect.minY))
-        for i in 1...steps {                     // 右端的弧
-            let dy = -halfH + 2 * halfH * CGFloat(i) / CGFloat(steps)
-            let bulge = r - sqrt(max(0, r * r - dy * dy))
-            path.addLine(to: CGPoint(x: x1 - bulge, y: rect.midY + dy))
-        }
-        path.addLine(to: CGPoint(x: x0 + inset, y: rect.maxY))
-        for i in 1...steps {                     // 左端的弧
-            let dy = halfH - 2 * halfH * CGFloat(i) / CGFloat(steps)
-            let bulge = r - sqrt(max(0, r * r - dy * dy))
-            path.addLine(to: CGPoint(x: x0 + bulge, y: rect.midY + dy))
-        }
-        path.closeSubpath()
-        return path
+        // 直角亮带：高度一直是整行，只有宽度在变（所以不会"向上下扩散"）。
+        // 用 `scaleEffect(x:)` 而不是自定义 Shape：不改布局、不建路径，
+        // 行里就只剩一层最普通的矩形。
+        Rectangle()
+            .fill(Color.primary)
+            .scaleEffect(x: reduceMotion
+                            ? 1
+                            : PressTiming.washStartWidth
+                                + (1 - PressTiming.washStartWidth) * washProgress,
+                         y: 1,
+                         anchor: .center)
+            .opacity(washAlpha)
+            .allowsHitTesting(false)
     }
 }
 

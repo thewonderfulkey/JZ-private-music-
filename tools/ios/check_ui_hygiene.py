@@ -11,6 +11,9 @@ R3 `swipeActions` 里的按钮必须显式 `.buttonStyle(.automatic)`：
    父视图上的 `buttonStyle`（本项目根级是 `.press`）会传染进去，左滑动作就整排失效。
    这条踩过三次（v2.4.172 / 175 / 185），每次都表现为"下载 tab 不能左滑改歌曲信息/删除"。
    `.plain`、`.borderless` 同样算自定义样式，救不了；只有显式 `.automatic` 还原成默认样式才行。
+R4 **不许再出现"长按才有"的功能**（老板 2026-12-07："这个音乐软件不需要长按生效的功能，
+   全部删掉，尽可能精简"）。`.contextMenu` 和 `onLongPressGesture` 一律不通过——
+   下载/收藏都有看得见的按钮，删除歌单/助眠组合也改成了显式按钮。
 
 VoiceOver 的覆盖度没法静态判，靠 docs/ios/IOS-POLISH.md 里的逐页清单人工过。
 
@@ -83,6 +86,14 @@ def main() -> int:
                     f"{path}:{line_no} swipeActions 里有 {buttons} 个按钮，"
                     f"只有 {resets} 个显式 .buttonStyle(.automatic)"
                     f"（父级 buttonStyle 会传染进去，左滑会失效）")
+
+        # R4 不许再有"长按才有"的功能
+        for i, line in enumerate(lines):
+            if line.lstrip().startswith("//"):
+                continue
+            if ".contextMenu" in line or "onLongPressGesture" in line:
+                problems.append(
+                    f"{path}:{i+1} 长按功能已全局下线（老板 2026-12-07），改成显式按钮：{line.strip()}")
 
         for i, line in enumerate(lines):
             # R1 硬编码字号只允许在图标上

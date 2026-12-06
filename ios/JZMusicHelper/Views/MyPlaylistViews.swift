@@ -165,11 +165,6 @@ struct MyPlaylistsView: View {
                             MyPlaylistRow(playlist: playlist)
                         }
                         .buttonStyle(.rowPress)
-                        .contextMenu {
-                            Button("删除歌单", role: .destructive) {
-                                store.remove(playlist.id)
-                            }
-                        }
                         .accessibilityHint("打开歌单")
                     }
                     MiniPlayerSpacer()
@@ -232,9 +227,12 @@ struct MyPlaylistDetailView: View {
     @Environment(PlayerEngine.self) private var player
     @Environment(LibraryStore.self) private var library
     @Environment(AppRouter.self) private var router
+    @Environment(\.dismiss) private var dismiss
 
     /// 第四十四轮：「定位到正在播放」的状态
     @State private var locator = SongLocator()
+    /// 第六十二轮：长按菜单下线，歌单删除挪到工具栏的垃圾桶（要一次确认）。
+    @State private var confirmingDelete = false
     /// 2026-11-27（老板）：本页搜索——只筛这份歌单，不打网络
     /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
     @State private var search = ListSearchState()
@@ -294,13 +292,31 @@ struct MyPlaylistDetailView: View {
             .scrollIndicators(.hidden)
             .locateToast(locator.toast)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if let playlist {
+                        Button(role: .destructive) {
+                            confirmingDelete = true
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .accessibilityLabel("删除歌单「\(playlist.name)」")
+                    }
                     LocateNowPlayingButton {
                         locator.locate(current: player.currentSong,
                                        songs: playlist?.songs ?? [],
                                        proxy: proxy)
                     }
                 }
+            }
+            .confirmationDialog("删除「\(playlist?.name ?? "这个歌单")」？",
+                                isPresented: $confirmingDelete,
+                                titleVisibility: .visible) {
+                Button("删除歌单", role: .destructive) {
+                    guard let id = playlist?.id else { return }
+                    store.remove(id)
+                    dismiss()
+                }
+                Button("取消", role: .cancel) {}
             }
         }
         .background(Tokens.Palette.paper.ignoresSafeArea())

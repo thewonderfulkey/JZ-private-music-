@@ -410,19 +410,6 @@ struct SearchView: View {
                             // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                             .id(song.id)
                             .locatedFlash(active: locator.isHighlighted(song))
-                            .contextMenu {
-                                Button {
-                                    downloadFlow.start(song: song, want: player.quality)
-                                } label: {
-                                    Label("下载…", systemImage: "arrow.down.circle")
-                                }
-                                Button {
-                                    library.toggleFavorite(song)
-                                } label: {
-                                    Label(library.isFavorite(song) ? "取消收藏" : "收藏",
-                                          systemImage: library.isFavorite(song) ? "heart.slash" : "heart")
-                                }
-                            }
                         }
 
                         if !hiddenSongs.isEmpty {

@@ -1252,13 +1252,6 @@ struct DownloadsTabView: View {
             // 多选态：点整行 = 勾选/取消（平时这一行没有点击行为，只有左滑）
             if selectMode { picked = BatchSelection.toggling(picked, item.id) }
         }
-        .contextMenu {
-            Button(role: .destructive) {
-                downloads.cancel(itemID: item.id)
-            } label: {
-                Label("取消下载", systemImage: "xmark.circle")
-            }
-        }
     }
 
     // MARK: 失败
@@ -1280,18 +1273,6 @@ struct DownloadsTabView: View {
         .contentShape(Rectangle())
         .onTapGesture {
             if selectMode { picked = BatchSelection.toggling(picked, item.id) }
-        }
-        .contextMenu {
-            Button {
-                downloads.retry(itemID: item.id, useBackground: true)
-            } label: {
-                Label("重试", systemImage: "arrow.clockwise")
-            }
-            Button(role: .destructive) {
-                downloads.remove(itemID: item.id, deleteFile: true)
-            } label: {
-                Label("删除", systemImage: "trash")
-            }
         }
     }
 

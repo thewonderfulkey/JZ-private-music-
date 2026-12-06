@@ -92,18 +92,6 @@ struct FavoritesView: View {
                                 // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                                 .id(song.id)
                                 .locatedFlash(active: locator.isHighlighted(song))
-                                .contextMenu {
-                                    Button {
-                                        downloadFlow.start(song: song, want: player.quality)
-                                    } label: {
-                                        Label("下载…", systemImage: "arrow.down.circle")
-                                    }
-                                    Button(role: .destructive) {
-                                        library.toggleFavorite(song)
-                                    } label: {
-                                        Label("取消收藏", systemImage: "heart.slash")
-                                    }
-                                }
                             }
                             }
                             // 迷你条是浮层：末尾让出它的高度，最后一条收藏不会被压住
