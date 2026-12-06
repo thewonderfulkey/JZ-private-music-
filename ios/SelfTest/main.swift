@@ -4072,10 +4072,10 @@ do {
           abs((baseStart.x1 - baseStart.x0) / width - PressTiming.washStartWidth) < 0.02,
           "w=\((baseStart.x1 - baseStart.x0) / width)")
 
+    let baseFull = PressWashGeometry.span(progress: 1, startHalf: baseHalf, endHalf: 0.5,
+                                          anchor: 0.5, width: width)
     check("短按底色长满正好盖住整行（直角，不越界）",
-          abs(baseStart.x0) < 1e-9
-            && abs(PressWashGeometry.span(progress: 1, startHalf: baseHalf, endHalf: 0.5,
-                                          anchor: 0.5, width: width).x1 - width) < 1e-9)
+          abs(baseFull.x0) < 1e-9 && abs(baseFull.x1 - width) < 1e-9, "\(baseFull)")
 
     check("弧半径全程恒定（收尾不再把圆角收回去）",
           abs(PressWashGeometry.arcRadius(progress: 0,
