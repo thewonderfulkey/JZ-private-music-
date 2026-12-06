@@ -7,6 +7,10 @@ R1 硬编码字号只能用在图标上：`Text(...)` 用 `.font(.system(size:))
    最大档（AX5）时别人的字号都放大了，它还是死的。
 R2 含文字的块不许用固定高度：`.frame(height: 60)` 这类会在 AX5 下把两行字截掉，必须用 `minHeight`。
    （图标按钮 44×44、渐变遮罩 64 这类没有文字的块不受影响。）
+R3 `swipeActions` 里的按钮必须显式 `.buttonStyle(.automatic)`：
+   父视图上的 `buttonStyle`（本项目根级是 `.press`）会传染进去，左滑动作就整排失效。
+   这条踩过三次（v2.4.172 / 175 / 185），每次都表现为"下载 tab 不能左滑改歌曲信息/删除"。
+   `.plain`、`.borderless` 同样算自定义样式，救不了；只有显式 `.automatic` 还原成默认样式才行。
 
 VoiceOver 的覆盖度没法静态判，靠 docs/ios/IOS-POLISH.md 里的逐页清单人工过。
 
@@ -31,11 +35,54 @@ def swift_files() -> list[Path]:
     return out
 
 
+def _balanced_block(text: str, start: int) -> str:
+    """从 start 之后的第一个 `{` 起，按花括号配平截出一段源码（跳过字符串里的括号）。"""
+    i = text.find("{", start)
+    if i < 0:
+        return ""
+    depth = 0
+    in_str = False
+    j = i
+    while j < len(text):
+        ch = text[j]
+        if in_str:
+            if ch == "\\":
+                j += 2
+                continue
+            if ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[i: j + 1]
+        j += 1
+    return text[i:]
+
+
 def main() -> int:
     problems: list[str] = []
 
     for path in swift_files():
         lines = path.read_text(encoding="utf-8").splitlines()
+        source = "\n".join(lines)
+
+        # R3 swipeActions 里的按钮必须显式 .buttonStyle(.automatic)
+        for m in re.finditer(r"\.swipeActions\s*\(", source):
+            block = _balanced_block(source, m.end())
+            if not block:
+                continue
+            buttons = len(re.findall(r"\bButton\s*[\({]", block))
+            resets = len(re.findall(r"\.buttonStyle\(\.automatic\)", block))
+            if buttons > resets:
+                line_no = source[: m.start()].count("\n") + 1
+                problems.append(
+                    f"{path}:{line_no} swipeActions 里有 {buttons} 个按钮，"
+                    f"只有 {resets} 个显式 .buttonStyle(.automatic)"
+                    f"（父级 buttonStyle 会传染进去，左滑会失效）")
 
         for i, line in enumerate(lines):
             # R1 硬编码字号只允许在图标上

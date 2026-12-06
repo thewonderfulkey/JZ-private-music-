@@ -571,10 +571,15 @@ struct RowPressButtonStyle: ButtonStyle {
     var highlight: Double = 0.30
     var cornerRadius: CGFloat = 0
     var handsOffToPage: Bool = false
+    /// 这一行所在的列表有没有 `swipeActions`。
+    /// **有左滑的列表必须保持系统的触摸犹豫**，否则行根本拖不动（见 `ScrollTouchFix` 的注释）。
+    /// 目前只有下载页的「已下载」列表挂了左滑。
+    var keepsSystemTouchDelay: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
         PressFeedbackSurface(isPressed: configuration.isPressed,
-                             scale: 1, dim: 1, isRow: true) {
+                             scale: 1, dim: 1, isRow: true,
+                             snappyTouch: !keepsSystemTouchDelay) {
             configuration.label
         }
     }
@@ -585,6 +590,11 @@ extension ButtonStyle where Self == RowPressButtonStyle {
     static var rowPress: RowPressButtonStyle { RowPressButtonStyle() }
     /// 用法（点歌条）：与 `.rowPress` 同一套；播放页延迟由 `RowTap` 负责。
     static var rowPressToPage: RowPressButtonStyle { RowPressButtonStyle() }
+    /// 用法（**有左滑的列表行**，目前只有下载页）：保留 `delaysContentTouches`，
+    /// 否则横向拖拽会被行里的按钮吃掉，`.swipeActions` 永远不触发。
+    static var rowPressSwipeable: RowPressButtonStyle {
+        RowPressButtonStyle(keepsSystemTouchDelay: true)
+    }
 }
 
 /// 按压态的唯一渲染层：把 `isPressed` 变成 LP 的单层横向亮带（行）或缩/压暗（按钮）。
@@ -593,6 +603,10 @@ private struct PressFeedbackSurface<Content: View>: View {
     let scale: CGFloat
     let dim: Double
     let isRow: Bool
+    /// 要不要关掉所在 `UIScrollView` 的 `delaysContentTouches`。
+    /// **有左滑的列表必须为 false**：关掉"触摸犹豫"后，横向拖拽会被行里的按钮先接住，
+    /// List 的行就再也拖不动了（v2.4.174 加回来 → 下载 tab 左滑从此失效）。
+    let snappyTouch: Bool
     let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -611,11 +625,13 @@ private struct PressFeedbackSurface<Content: View>: View {
     @State private var fillTask: Task<Void, Never>?
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, isRow: Bool,
+         snappyTouch: Bool = true,
          @ViewBuilder content: () -> Content) {
         self.isPressed = isPressed
         self.scale = scale
         self.dim = dim
         self.isRow = isRow
+        self.snappyTouch = snappyTouch
         self.content = content()
     }
 
@@ -628,8 +644,9 @@ private struct PressFeedbackSurface<Content: View>: View {
             .opacity(!isRow && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
             // 只给行：关掉所在 UIScrollView/List 的 delaysContentTouches。
             // 搜索框/工具栏不挂，避免“点搜索没反应”。
+            // **有左滑的列表不挂**（`snappyTouch == false`）：见 `RowPressButtonStyle.keepsSystemTouchDelay`。
             .background {
-                if isRow {
+                if isRow && snappyTouch {
                     ScrollTouchFix().frame(width: 1, height: 1)
                 }
             }
@@ -846,6 +863,14 @@ struct PressWashShape: Shape {
 
 /// 0×0 探针：只给列表行用，找到自己所在的 `UIScrollView`，把 `delaysContentTouches` 关掉。
 /// 只解决“快速点按时 isPressed 来不及渲染”，不碰滚动/手势识别，也不挂 DragGesture。
+///
+/// **但它会弄死左滑**（2026-12-07 第六十二轮实测）：`delaysContentTouches = true` 是系统
+/// "先犹豫一下再决定你是拖行还是点行内控件"的依据；关掉以后手指的横拖会被行里的按钮先接住，
+/// `List` 的 `.swipeActions` 就再也不触发——真机表现是"行压根拖不动"。
+/// 证据：v2.4.171 把这行删掉（注释写着"不再关 delaysContentTouches"）时左滑正常；
+/// v2.4.174 只加了这一个探针，下载 tab 左滑从那一版起就拖不动了。
+/// 所以现在**按列表分流**：有左滑的列表用 `.rowPressSwipeable`（不挂这个探针），
+/// 其它列表照旧（点了立刻亮）。
 private struct ScrollTouchFix: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {

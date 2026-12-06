@@ -501,6 +501,10 @@ struct DownloadsTabView: View {
                                     } label: {
                                         Label("取消", systemImage: "xmark.circle")
                                     }
+                                    // 第六十二轮：`.automatic` 必须是**显式**的 ——
+                                    // 根级 `.buttonStyle(.press)` 会传染到 swipeActions 的按钮上，
+                                    // 只有显式还原成系统默认样式，左滑动作才会被系统画出来、也才可点。
+                                    .buttonStyle(.automatic)
                                 }
                         }
                     } header: {
@@ -521,12 +525,14 @@ struct DownloadsTabView: View {
                                     } label: {
                                         Label("删除", systemImage: "trash")
                                     }
+                                    .buttonStyle(.automatic)
                                     Button {
                                         downloads.retry(itemID: item.id, useBackground: true)
                                     } label: {
                                         Label("重试", systemImage: "arrow.clockwise")
                                     }
                                     .tint(Tokens.Palette.vermilion)
+                                    .buttonStyle(.automatic)
                                 }
                         }
                     } header: {
@@ -586,14 +592,6 @@ struct DownloadsTabView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            // 第六十一轮（2026-12-07，老板："还是没有恢复下载 tab 的修改歌曲信息和删除功能，还是无法左滑"）：
-            // **真凶是根级 `.buttonStyle(.press)`** —— `RootTabView.body` 那一层把自定义 ButtonStyle
-            // 灌进了整棵环境树，`List` 的 `swipeActions` 按钮也继承了它，于是左滑动作整排失效。
-            // 这不是新问题：v2.4.172 正是被它弄坏，v2.4.173 靠**删掉根级那一行**修好；
-            // v2.4.175 又把那行加了回来（并给左滑按钮打 `.buttonStyle(.plain)` 补丁），补丁没用。
-            // 现在不动全局（其它页的按压反馈保持原样），只在**这个 List 子树**里把按钮样式
-            // 恢复成列表的默认样式 `.borderless`：左滑按钮回到系统默认观感，行本身仍然是 `.rowPressToPage`。
-            .buttonStyle(.borderless)
             // t3（第 41 轮打点）：列表首帧到了
             .onAppear {
                 PerfProbe.pageReady("downloads", rows: paged.shown)
@@ -1215,7 +1213,7 @@ struct DownloadsTabView: View {
                         isSelected: selectMode ? picked.contains(item.id) : nil)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPressToPage)
+        .buttonStyle(.rowPressSwipeable)
         // 2026-11-22：行一露脸就排队挂左滑（不等列表级 arm 的下一次触发）。
         .onAppear { armOnAppear(item.id) }
         // 第 42 轮：左滑按钮只在"露过脸的行"（`armed`）上挂 —— 80 行就是 80 份交互修饰符，
@@ -1793,6 +1791,9 @@ private struct DownloadRowActions: ViewModifier {
                         } label: {
                             Label(action.title, systemImage: action.symbol)
                         }
+                        // `.automatic` 必须是显式的：根级 `.buttonStyle(.press)` 会传染给
+                        // swipeActions 里的按钮，左滑就整排失效（v2.4.172 / 175 / 185 三次都栽在这）。
+                        .buttonStyle(.automatic)
                     case .edit:
                         Button {
                             onEdit(itemID)
@@ -1801,6 +1802,7 @@ private struct DownloadRowActions: ViewModifier {
                         }
                         // 灰色而不是红色：和右边那个真删除拉开距离（一对红块正是重复按钮的观感来源）
                         .tint(Color.gray)
+                        .buttonStyle(.automatic)
                     }
                 }
             }
