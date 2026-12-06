@@ -38,4 +38,14 @@ check("22.9MB / 229.5s 的真无损 → 放行",
         displayedDurationSec: 229, matchedName: nil, matchedSinger: nil,
         expectedBytes: 0, isLossless: true) == .ok(229.53))
 
+print("— 320k 兜底：预检按候选自己的档位，不按“无损”规则")
+let mp3_320 = StreamSource(url: "https://example.com/a.mp3", backendName: "meting 网易",
+                           platform: .netease, quality: .high, format: "mp3",
+                           note: "", directId: false, kbps: 320,
+                           totalBytes: 9_183_652, rangeOK: true)
+check("320k 源按 320k 预检通过（能进兜底）",
+      DownloadPreflight.check(mp3_320, want: .high, durationSec: 229).ok)
+check("同一源按无损预检被拒（只用于精确档）",
+      !DownloadPreflight.check(mp3_320, want: .lossless, durationSec: 229).ok)
+
 print("\n结果：通过 \(pass) / 失败 \(fail.count)")

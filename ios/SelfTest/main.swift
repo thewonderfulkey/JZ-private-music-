@@ -4857,6 +4857,18 @@ do {
             displayedSinger: "Wiz Khalifa", displayedDurationSec: 229,
             matchedName: nil, matchedSinger: nil, expectedBytes: 0,
             isLossless: true) == .ok(229.53))
+
+    // 2026-12-06 截屏：17 条全是 meting 网易 320k（9,183,652 B），
+    // 点无损时被“无损 15MB”预检全部误杀，兜底也接不住。
+    // 预检按候选自己的档位做，320k 必须能以“高品 320k”进兜底。
+    let mp3_320 = StreamSource(url: "https://example.com/a.mp3", backendName: "meting 网易",
+                               platform: .netease, quality: .high, format: "mp3",
+                               note: "", directId: false, kbps: 320,
+                               totalBytes: 9_183_652, rangeOK: true)
+    check("320k 源按 320k 预检通过（能进兜底）",
+          DownloadPreflight.check(mp3_320, want: .high, durationSec: 229).ok)
+    check("同一源按无损预检被拒（只用于精确档）",
+          !DownloadPreflight.check(mp3_320, want: .lossless, durationSec: 229).ok)
 }
 
 section("多源：酷我三条独立后端 + QQ 两条")

@@ -694,7 +694,12 @@ enum DownloadResolver {
                              + "\(c.source.kbps)kbps）：下过、不是这首歌")
                 continue
             }
-            let v = DownloadPreflight.check(c.source, want: want, durationSec: song.durationSec)
+            // 2026-12-06（4 张截屏）：点无损时，320k 候选被“无损 15MB”预检误杀，
+            // `passing` 为空 → 兜底也接不住，面板只能说“没有可用音源”。
+            // 预检必须按**候选自己的档位**做：320k 用 320k 的规则，128k 用 128k 的规则；
+            // 只有“目标档”才用 want 的规则。这样无损没货时，320k/128k 能正常进兜底。
+            let v = DownloadPreflight.check(c.source, want: c.source.quality,
+                                            durationSec: song.durationSec)
             if !v.ok {
                 debug.append("第\(i + 1)名 校验不过：\(v.reason)")
                 continue
