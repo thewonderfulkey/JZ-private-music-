@@ -3966,10 +3966,17 @@ do {
           abs(PressTiming.washAlphaIn - 0.10) < 1e-9
             && PressTiming.washAlphaIn < PressTiming.washExpand,
           "alphaIn=\(PressTiming.washAlphaIn) expand=\(PressTiming.washExpand)")
-    check("长按亮区在底层铺满之后才开始长",
-          PressTiming.washFillStart >= PressTiming.washExpand
-            && PressTiming.washFill >= 0.3,
-          "start=\(PressTiming.washFillStart) fill=\(PressTiming.washFill)")
+    check("长按亮区比底色更早出现（LP 按下 0.10s 就已有 33% 亮区）",
+          PressTiming.washFillStart > 0
+            && PressTiming.washFillStart < PressTiming.washExpand,
+          "start=\(PressTiming.washFillStart) expand=\(PressTiming.washExpand)")
+    check("亮区一出现就 33% 宽、中心在 0.41（手指常按的标题一带）",
+          abs(PressTiming.washFillRatio - 0.33) < 1e-9
+            && abs(PressTiming.washAnchor - 0.41) < 1e-9,
+          "ratio=\(PressTiming.washFillRatio) anchor=\(PressTiming.washAnchor)")
+    check("亮区长满用 0.60s（LP 实测约 0.63s）",
+          abs(PressTiming.washFill - 0.60) < 1e-9,
+          "fill=\(PressTiming.washFill)")
     check("亮区叠出来的最终亮度 ≈ 0.31（1−(1−0.18)(1−x)）",
           abs((PressTiming.washAlphaTap
                + PressTiming.washFillAlpha * (1 - PressTiming.washAlphaTap))

@@ -20,10 +20,10 @@ check("底色 18%（单层）", abs(PressTiming.washAlphaTap - 0.18) < 1e-9)
 check("短按淡出 0.17s", abs(PressTiming.tapFade - 0.17) < 1e-9)
 
 print("— 长按：亮区持续长大")
-check("亮区在底层铺满之后才开始", PressTiming.washFillStart >= PressTiming.washExpand,
+check("亮区比底色更早出现", PressTiming.washFillStart < PressTiming.washExpand,
       "start=\(PressTiming.washFillStart) expand=\(PressTiming.washExpand)")
-check("亮区长满用 0.50s（LP 实测 0.55~0.64s）",
-      abs(PressTiming.washFill - 0.50) < 1e-9, "\(PressTiming.washFill)")
+check("亮区长满用 0.60s（LP 实测 0.63s）",
+      abs(PressTiming.washFill - 0.60) < 1e-9, "\(PressTiming.washFill)")
 check("两层叠出来 = 31%",
       abs((PressTiming.washAlphaTap
            + PressTiming.washFillAlpha * (1 - PressTiming.washAlphaTap))

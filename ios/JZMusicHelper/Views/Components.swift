@@ -601,8 +601,10 @@ private struct PressFeedbackSurface<Content: View>: View {
     @State private var washProgress: Double = 0
     /// 行亮带的亮度（0 / 0.18）；按钮不用。
     @State private var washAlpha: Double = 0
-    /// 长按「亮区」的铺开进度（0 = 1px，1 = 整行宽）；短按不用（一直是 0）。
+    /// 长按「亮区」的铺开进度（0 = 33% 宽，1 = 整行宽）；短按一直是 0。
     @State private var fillProgress: Double = 0
+    /// 长按亮区是否已经登场（LP 是"啪"一下出现 33% 宽，再从那里长）。
+    @State private var fillShown = false
     @State private var pressedAt = Date()
     @State private var releaseTask: Task<Void, Never>?
     @State private var expandTask: Task<Void, Never>?
@@ -689,6 +691,7 @@ private struct PressFeedbackSurface<Content: View>: View {
                 washProgress = 0
                 washAlpha = 0
                 fillProgress = 0
+                fillShown = false
             }
 
             expandTask = Task { @MainActor in
@@ -705,11 +708,13 @@ private struct PressFeedbackSurface<Content: View>: View {
                     }
                 }
             }
-            // 按住：底层铺满之后，亮区从中间继续往外长；长按期间一直有位移。
+            // 按住：按下 0.08s 后亮区"啪"一下以 33% 宽出现在手指那一带，再持续长大。
+            // LP 实测就是这个节奏（0.10s 时亮区已经 33% 宽，不是从点长起来）。
             fillTask = Task { @MainActor in
                 let delay = 0.016 + PressTiming.washFillStart
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 guard !Task.isCancelled else { return }
+                fillShown = true
                 withAnimation(.easeOut(duration: PressTiming.washFill)) {
                     fillProgress = 1
                 }
@@ -736,34 +741,42 @@ private struct PressFeedbackSurface<Content: View>: View {
     @ViewBuilder private var rowWash: some View {
         // 直角亮带：高度一直是整行，只有宽度在变（所以不会“向上下扩散”）。
         // 底层 = 短按那一层（18%）；亮区 = 长按那一层（+0.159，合起来 31%），
-        // 从中间往外长大——松手时两层一起淡，所以亮区的 opacity 跟着 washAlpha 走。
+        // 按下 0.08s 后以 33% 宽出现在手指一带（0.41），再往两边长满。
         ZStack {
             PressWashShape(progress: reduceMotion ? 1 : washProgress,
                            startRatio: PressTiming.washStartWidth)
                 .fill(Color.primary)
                 .opacity(washAlpha)
-            PressWashShape(progress: reduceMotion ? 1 : fillProgress, startRatio: 0)
+            PressWashShape(progress: reduceMotion ? 1 : fillProgress,
+                           startRatio: PressTiming.washFillRatio,
+                           anchor: PressTiming.washAnchor)
                 .fill(Color.primary)
-                .opacity(washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap))
+                .opacity(fillShown
+                         ? washAlpha * (PressTiming.washFillAlpha / PressTiming.washAlphaTap)
+                         : 0)
         }
         .allowsHitTesting(false)
     }
 }
 
 /// 按压亮带：直角矩形（LP 实测是直边，不是圆角）。
-/// 宽度 = 整行宽 ×（startRatio → 100%），左右对称，高度始终铺满整行。
+/// 宽度 = 整行宽 ×（startRatio → 100%），高度始终铺满整行；
+/// `anchor` 决定它围绕整行宽度的哪一点长大（0.5 = 正中，0.41 = 手指常按的标题一带）。
+/// 超出行的部分会被裁掉——LP 的亮区顶到屏幕边之后就是"只剩另一侧还在长"。
 ///
 /// 为什么不用 `RoundedRectangle(...).scaleEffect(x:)`：
 /// 缩放会把圆角一起压扁/拉圆，移动的那条边也会变得"软"；
 /// 这里直接算宽度，前缘是一条竖直的直线——和 LP 的慢速铺开一致。
 ///
 /// 两个用途：
-///   · 底层 `startRatio = 0.52`（短按那一层，从 52% 铺到 100%）；
-///   · 长按亮区 `startRatio = 0`（从 0 长到 100%，0.50s，一直有位移）。
+///   · 底层 `startRatio = 0.52, anchor = 0.5`（短按那一层，从 52% 铺到 100%）；
+///   · 长按亮区 `startRatio = 0.33, anchor = 0.41`（一出现就 33% 宽，再长满，0.60s）。
 private struct PressWashShape: Shape {
     var progress: Double
     /// 起手宽度占整行的比例。
     var startRatio: Double
+    /// 中心在整行宽度的哪个比例处。
+    var anchor: Double = 0.5
 
     var animatableData: Double {
         get { progress }
@@ -773,10 +786,13 @@ private struct PressWashShape: Shape {
     func path(in rect: CGRect) -> Path {
         let p = min(max(progress, 0), 1)
         let ratio = startRatio + (1 - startRatio) * p
-        let width = rect.width * ratio
-        guard width >= 0.5 else { return Path() }
-        let box = CGRect(x: rect.midX - width / 2, y: rect.minY,
-                         width: width, height: rect.height)
+        guard ratio > 0.001 else { return Path() }
+        let centerX = rect.minX + rect.width * anchor
+        let half = rect.width * ratio / 2
+        let x0 = max(rect.minX, centerX - half)
+        let x1 = min(rect.maxX, centerX + half)
+        guard x1 - x0 >= 0.5 else { return Path() }
+        let box = CGRect(x: x0, y: rect.minY, width: x1 - x0, height: rect.height)
         return Path(box)
     }
 }
