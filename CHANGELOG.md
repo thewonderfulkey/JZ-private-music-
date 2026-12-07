@@ -1,3 +1,63 @@
+### v2.4.194 / 372 · 歌单广场下滑闪退：封面解码限并发 + 退掉全尺寸兜底，翻页加闸，诊断能定位死前现场
+
+| 项 | 值 |
+|---|---|
+| 提交 | 9d1edb2 |
+| CI | #386 ✅ |
+| 产物 | JZ-Music-v2.4.194-9d1edb2-r386-ios-unsigned.ipa · 4,379,757 B · sha256 1d4dbc3f4f1bebbd… |
+| 主二进制 | 16,677,800 B · sha256 8143f7141ff1c6d8…（v2.4.192 是 16,618,872 B / d37f72f0…，不同 ✅） |
+| 包内版本 | 2.4.194 / 372 |
+| 出包闸 | check_ipa_identity → 与全部历史包不同 ✅；包内有 `ImageDecodeGate` / `DecodeGauge` / `diagnostics.breadcrumb` |
+| 本机自测 | `r385_mini_assertions.swift` 10/10；62 文件 swiftc 编译通过；UI 卫生 / 工程结构通过 |
+
+**老板（12-07 15:33，诊断包）**
+
+> 软件分发给别人后，在歌单广场下滑时 app 闪退了。
+
+**根因（从诊断包读到的事实，不是猜）**
+
+- 崩溃窗口 `15:29:07`（回前台）→ `15:29:11`（重新启动），4 秒内进程消失，中间没有 `→ background`。
+- `signal-TRAP/SEGV/ABRT/BUS.log` **四个都是 0 字节**。这四个文件是 `CrashReporter.install()`
+  启动时预创建的空文件，handler 只在真收到信号时写 1 字节 + 栈 → **四种信号一个都没触发**。
+- 没有 `crash-*.log`（NSException 也没收到）；没有 `perf.log`（主线程没卡）。
+- 崩前最后一次内存采样 104MB；历史峰值 188MB（12-02）都没崩。
+
+→ 代码没崩，是**系统直接 SIGKILL**。最可能是下滑时同时解码几十张封面，其中几张走了
+`downsample` 里"缩略图失败 → `UIImage(data:)`"的全尺寸兜底（一张 3000×3000 就是 36MB），
+峰值顶穿被 jetsam 秒杀。这也解释"自己测没事、发给别人就崩"——别人机器内存更小。
+
+**这一版**
+
+1. `CoverImageCache`：兜底**不再整图解码**。先换 `kCGImageSourceSubsampleFactor` 重试
+   （另一条 ImageIO 路径，峰值只有整图 1/16），仍不行才走"解全图 → 立刻缩到 300px"，
+   且这一步必须过 `ImageDecodeGate`（同时最多 2 张，**排队不丢弃**，最多等 30s）。
+   **封面不降级、不返回占位图**——坏图本来解不出来是事实，不是我们主动放弃。
+2. `SquareFeed`：翻页加"已请求页"闸（同一页只请求一次）；第一页 `adopt` 也按 id 去重。
+   `dedup` / `merge` / `shouldRequest` 抽成 `KuwoPlaylist.SquareMerge` 纯函数并钉进 CI 断言。
+3. **诊断系统重做**（这次"没有栈"的教训）：
+   - `SplashView` 改成**先 `reportLastRun()` 再 `mark("splash-start")`**。原来顺序反了，
+     `reportLastRun` 读到的是本次刚写的那条 → 两次崩溃都显示"最后阶段=splash-start @本次启动时间"，
+     这条证据等于没有。
+   - 新增 `诊断/state.log`：**每秒覆盖写**一行现场快照（页面 / 列表条数 / 来源 / 解码闸水位 / 内存）。
+     SIGKILL 不给收尾机会，能拿到的"最后一秒"只能靠它。
+   - 新增 `诊断/ui.log`：行为面包屑（页面进出、广场翻页开始/结束/失败、解码兜底、排队超时）。
+   - 下次启动时把"上次现场"+"上次动作"抄进 `trace.log` 开头，诊断包第一段就能看到死前在干嘛。
+
+**改动面**：`CoverImageCache` / `SquareFeed` / `KuwoPlaylist` / `PlaylistSquareView` /
+`SplashView` / `LaunchBreadcrumbs` / `DownloadManager`（CrashReporter 段）/ `SelfTest` / 版本号两处。
+**没动**：播放链、下载链、搜索链、共享按钮样式、其它页面。
+
+**请验三条**
+
+1. 歌单广场**一直往下滑**（跨 3 页以上、来回滑）不再闪退；
+2. 封面**照常显示**（不出现空白/占位）；
+3. 真再闪退的话，诊断包里 `trace.log` 开头会有
+   `上次现场：页面=… 列表=… 解码=…跑/…等 内存=…MB`——把那个发我，能直接定位。
+
+> ⚠️ 群里 15:56 那个 **v2.4.193（r385）是过程包**，请装 **v2.4.194（r386）**。
+
+---
+
 ### v2.4.192 / 370 · 歌单广场来源改成文字标签切换：居中 + 竖线分隔 + 短下划线
 
 | 项 | 值 |
