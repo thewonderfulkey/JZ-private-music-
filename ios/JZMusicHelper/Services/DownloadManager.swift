@@ -2116,15 +2116,21 @@ enum CrashReporter {
 
     // MARK: - 内部
 
-    fileprivate static func stamp() -> String {
+    /// `MM-dd HH:mm:ss`。`LaunchBreadcrumbs` 的事件行也用它，所以是 internal。
+    static func stamp() -> String {
         let f = DateFormatter()
         f.dateFormat = "MM-dd HH:mm:ss"
         return f.string(from: Date())
     }
 
     fileprivate static func append(_ text: String, to name: String) {
-        let url = directory().appendingPathComponent(name)
         guard let data = text.data(using: .utf8) else { return }
+        appendData(data, to: name, in: directory(), rotateAfter: rotateLimit(for: name))
+    }
+
+    /// 追加一段字节（`LaunchBreadcrumbs.event` 走这条，避免每行都拼一次 String）
+    static func appendData(_ data: Data, to name: String, in dir: URL, rotateAfter limit: Int) {
+        let url = dir.appendingPathComponent(name)
         if let handle = try? FileHandle(forWritingTo: url) {
             defer { try? handle.close() }
             _ = try? handle.seekToEnd()
@@ -2132,15 +2138,49 @@ enum CrashReporter {
         } else {
             try? data.write(to: url, options: .atomic)
         }
-        // life.log 超过 200KB 就轮转一次，别无限长
-        if name == "life.log",
-           let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? Int,
-           size > 200_000 {
+        // 超过上限就轮转一次，别无限长
+        if let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? Int,
+           size > limit {
             try? FileManager.default.removeItem(at: url)
         }
     }
 
-    fileprivate static func residentMB() -> Double {
+    /// **覆盖写**一行（`state.log` 用：每秒刷新现场，永远只保留最近一秒）
+    static func overwrite(_ text: String, to name: String, in dir: URL) {
+        let url = dir.appendingPathComponent(name)
+        guard let data = text.data(using: .utf8) else { return }
+        if let handle = try? FileHandle(forWritingTo: url) {
+            defer { try? handle.close() }
+            try? handle.truncate(atOffset: 0)
+            _ = try? handle.seek(toOffset: 0)
+            try? handle.write(contentsOf: data)
+            // 写完再按新长度截一次：新行比旧行短时（比如列表从 60/1754 回到 30/1754），
+            // 不截就会留下上一行的尾巴，下次读到的"最后一秒"是脏的
+            try? handle.truncate(atOffset: UInt64(data.count))
+        } else {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    /// 读文件末尾 N 行（`reportLastRun` 抄"上次现场/上次动作"用）。文件不存在或为空 → 空数组。
+    static func tailLines(_ name: String, count: Int) -> [String] {
+        let url = directory().appendingPathComponent(name)
+        guard let text = try? String(contentsOf: url, encoding: .utf8), !text.isEmpty else { return [] }
+        let lines = text.split(whereSeparator: \.isNewline).map(String.init)
+        return Array(lines.suffix(max(1, count)))
+    }
+
+    fileprivate static func rotateLimit(for name: String) -> Int {
+        switch name {
+        case "life.log": return 200_000
+        case "ui.log": return 300_000
+        case "trace.log": return 200_000
+        default: return 1_000_000
+        }
+    }
+
+    /// 进程常驻内存（MB）。`LaunchBreadcrumbs` 的快照也用它，所以是 internal。
+    static func residentMB() -> Double {
         var info = mach_task_basic_info()
         var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size
                                            / MemoryLayout<natural_t>.size)

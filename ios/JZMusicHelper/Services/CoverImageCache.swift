@@ -79,7 +79,8 @@ final class CoverImageCache: @unchecked Sendable {
         // 在主线程读几 MB 的 jpg 再降采样，就是"打开下载页 / 刚导入完卡一下"的直接来源。
         let decoded: UIImage? = await Task.detached(priority: .userInitiated) {
             guard let data = try? Data(contentsOf: url) else { return nil }
-            return Self.downsample(data, maxPixel: Self.maxDisplayPixel)
+            return await Self.decode(data, maxPixel: Self.maxDisplayPixel,
+                                     tag: url.lastPathComponent)
         }.value
         guard let img = decoded else { return nil }
         store(img, for: url)
@@ -99,8 +100,8 @@ final class CoverImageCache: @unchecked Sendable {
             guard let self else { return nil }
 
             // ① 磁盘：冷启动就能命中，不用等网络（读出来也降采样，磁盘上可能是原图）
-            if let onDisk = Self.loadFromDisk(url, directory: diskDirectory,
-                                              maxPixel: Self.maxDisplayPixel) {
+            if let onDisk = await Self.loadFromDisk(url, directory: diskDirectory,
+                                                    maxPixel: Self.maxDisplayPixel) {
                 self.store(onDisk, for: url)
                 return onDisk
             }
@@ -113,7 +114,8 @@ final class CoverImageCache: @unchecked Sendable {
             guard let (data, response) = try? await URLSession.shared.data(for: request),
                   let http = response as? HTTPURLResponse,
                   (200..<300).contains(http.statusCode),
-                  let image = Self.downsample(data, maxPixel: Self.maxDisplayPixel) else {
+                  let image = await Self.decode(data, maxPixel: Self.maxDisplayPixel,
+                                                tag: url.host ?? "网络") else {
                 return nil
             }
             self.store(image, for: url)
@@ -133,6 +135,13 @@ final class CoverImageCache: @unchecked Sendable {
     /// 列表/播放页真正显示的最大边长。所有封面解码到这个尺寸就够，多出来的全是浪费内存。
     static let maxDisplayPixel = 300
 
+    /// 单张兜底全图解码允许的最大像素数（1600 万 ≈ 4000×4000）。
+    ///
+    /// 为什么要有这个数：兜底走的是"解全图再缩"，一张 4000×4000 的图解码就是 64MB。
+    /// 超过这个数的图不让它走全图路径 —— 不是放弃封面，而是先换更省内存的
+    /// `subsample` 重试；真解不出来才算坏图（那时显示占位是事实，不是降级）。
+    private static let maxFallbackPixels = 16_000_000
+
     func store(_ image: UIImage, for url: URL) {
         cache.setObject(image, forKey: url as NSURL, cost: Self.decodedBytes(of: image))
     }
@@ -145,24 +154,112 @@ final class CoverImageCache: @unchecked Sendable {
         return cg.bytesPerRow * cg.height
     }
 
-    /// 降采样解码：**不先把整张大图解出来**，直接按目标边长解码（ImageIO），
-    /// 这是内存峰值最低的一条路（1500×1500 的专辑图解码成 300 只要 1/25 的内存）。
+    /// 降采样解码（**快路径**）：ImageIO 直接按目标边长解码，内存峰值最低
+    /// （1500×1500 的专辑图解码成 300 只要 1/25 的内存）。
+    ///
+    /// 2026-12-07 改：这里**不再退 `UIImage(data:)` 全尺寸解码**。
+    /// 原来那一行是"缩略图生成失败就整张解出来"，一张 3000×3000 就是 36MB，
+    /// 歌单广场一屏 30 张、下滑时同时解，几张就能把峰值顶到 GB 级被系统秒杀。
+    /// 现在失败先换 `subsample` 再试一次（更省内存的另一条 ImageIO 路径），
+    /// 还不行就返回 nil —— 真解不出来的坏图不算"降级"。
     static func downsample(_ data: Data, maxPixel: Int = 300) -> UIImage? {
+        if let fast = thumbnail(data, maxPixel: maxPixel) { return fast }
+        // 第二条 ImageIO 路径：先按 1/4 下采样再解，峰值只有整图的 1/16
+        if let sub = thumbnail(data, maxPixel: maxPixel, subsample: 4) { return sub }
+        return nil
+    }
+
+    /// 取图专用解码：快路径 → subsample 重试 → **限并发的全图兜底**。
+    ///
+    /// 兜底那一步是唯一会解整张原图的地方，所以它必须过 `ImageDecodeGate`
+    /// （默认同时最多 2 张在解，其余排队等）。**排队 ≠ 丢弃**：
+    /// 30 张封面会按顺序全部解出来，只是不会 30 张同时挤在内存里。
+    static func decode(_ data: Data, maxPixel: Int, tag: String) async -> UIImage? {
+        if let fast = downsample(data, maxPixel: maxPixel) { return fast }
+
+        // 像素太大就不要再解全图了（64MB 一张，超了风险大于收益），换 subsample 已经试过 → 坏图
+        guard let size = pixelSize(data), size.width > 0, size.height > 0,
+              size.width * size.height <= maxFallbackPixels else {
+            LaunchBreadcrumbs.event("解码", "放弃 \(tag) \(pixelLabel(data)) \(data.count)B")
+            return nil
+        }
+
+        await ImageDecodeGate.shared.acquire()
+        let image = shrinkFullImage(data, maxPixel: maxPixel, tag: tag)
+        await ImageDecodeGate.shared.release()
+        return image
+    }
+
+    /// 兜底：解整张原图 → **立刻**画到 maxPixel 的位图上 → 全图当场释放。
+    /// 返回的是小图（约 300×300），所以进 NSCache 后 cost 也只有几百 KB。
+    private static func shrinkFullImage(_ data: Data, maxPixel: Int, tag: String) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int,
+              let h = props[kCGImagePropertyPixelHeight] as? Int, w > 0, h > 0 else {
+            LaunchBreadcrumbs.event("解码", "坏数据 \(tag) \(data.count)B")
+            return nil
+        }
+
+        let before = CrashReporter.residentMB()
+        let options: [CFString: Any] = [kCGImageSourceShouldCacheImmediately: true]
+        guard let cg = CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary) else {
+            LaunchBreadcrumbs.event("解码", "失败 \(tag) \(w)x\(h) \(data.count)B")
+            return nil
+        }
+
+        let scale = min(1, CGFloat(maxPixel) / CGFloat(max(w, h)))
+        let tw = max(1, Int(CGFloat(w) * scale))
+        let th = max(1, Int(CGFloat(h) * scale))
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: CGSize(width: tw, height: th),
+                                            format: format).image { _ in
+            UIImage(cgImage: cg).draw(in: CGRect(x: 0, y: 0, width: tw, height: th))
+        }
+        LaunchBreadcrumbs.event("解码",
+            "兜底 \(tag) \(w)x\(h)→\(tw)x\(th) data=\(data.count)B "
+            + "内存 \(Int(before))MB→\(Int(CrashReporter.residentMB()))MB")
+        return image
+    }
+
+    /// ImageIO 缩略图（可带 subsample）。失败返回 nil，**绝不**退回全尺寸解码。
+    private static func thumbnail(_ data: Data, maxPixel: Int, subsample: Int? = nil) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        let options: [CFString: Any] = [
+        var options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
             kCGImageSourceThumbnailMaxPixelSize: maxPixel
         ]
+        if let subsample { options[kCGImageSourceSubsampleFactor] = subsample }
         guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-            return UIImage(data: data)
+            return nil
         }
         return UIImage(cgImage: cg)
     }
 
+    /// 原图像素尺寸（不解码，只读头部）
+    private static func pixelSize(_ data: Data) -> (width: Int, height: Int)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int,
+              let h = props[kCGImagePropertyPixelHeight] as? Int else { return nil }
+        return (w, h)
+    }
+
+    private static func pixelLabel(_ data: Data) -> String {
+        guard let size = pixelSize(data) else { return "?x?" }
+        return "\(size.width)x\(size.height)"
+    }
+
     /// 把封面数据压到合适边长再落盘（写 `Cover/` 旁车用）：
     /// 原图 1500–3000px 的专辑图解码一次就是 9–36MB，既占磁盘也占内存。
+    ///
+    /// 这里走的是**同步**快路径（缩略图 + subsample），不排队也不解全图 ——
+    /// 调用点都在下载/导入链路（并发低、单张），不值得为它引入等待。
+    /// 真解不出来时返回原 data（封面字节仍然完整，只是没压小）。
     static func compressedCoverData(_ data: Data, maxPixel: Int = 600) -> Data {
         guard let image = downsample(data, maxPixel: maxPixel) else { return data }
         return image.jpegData(compressionQuality: 0.85) ?? data
@@ -222,12 +319,12 @@ final class CoverImageCache: @unchecked Sendable {
     }
 
     private static func loadFromDisk(_ url: URL, directory: URL,
-                                     maxPixel: Int = 300) -> UIImage? {
+                                     maxPixel: Int = 300) async -> UIImage? {
         let file = fileURL(for: url, directory: directory)
         guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return nil }
         // 顺手刷一下修改时间：淘汰按"最后访问"排序，常用的封面不会被清掉
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
-        return downsample(data, maxPixel: maxPixel)
+        return await decode(data, maxPixel: maxPixel, tag: "磁盘")
     }
 
     private static func saveToDisk(_ data: Data, url: URL, directory: URL) {
@@ -252,4 +349,71 @@ final class CoverImageCache: @unchecked Sendable {
             try? fm.removeItem(at: file)
         }
     }
+}
+
+// MARK: - 解码并发闸（2026-12-07）
+
+/// 同时最多几张**全图兜底**在解。
+///
+/// 为什么只闸兜底、不闸正常路径：正常路径是 ImageIO 流式缩略图，一张 300px 只有 360KB，
+/// 30 张一起跑也就 10MB；兜底那条会解整张原图（4000×4000 = 64MB），
+/// 不限并发的话 30 张同时解就是 2GB 起步 —— 那就是 jetsam。
+///
+/// **排队不丢弃**：每一张都会轮到，只是不会同时挤在内存里。
+/// 上限 2 是实测的折中：1 张会让首次下滑的封面出得偏慢，3 张以上峰值又开始接近危险区。
+actor ImageDecodeGate {
+
+    static let shared = ImageDecodeGate()
+
+    private let limit = 2
+    private var running = 0
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func acquire() async {
+        DecodeGauge.shared.set(running: running, waiting: waiters.count)
+        if running < limit {
+            running += 1
+            DecodeGauge.shared.set(running: running, waiting: waiters.count)
+            return
+        }
+        await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
+        // 被 release 唤醒时名额已经记在 running 上了
+        DecodeGauge.shared.set(running: running, waiting: waiters.count)
+    }
+
+    func release() {
+        running = max(0, running - 1)
+        if let next = waiters.first {
+            waiters.removeFirst()
+            running += 1
+            next.resume()
+        }
+        let r = running, w = waiters.count
+        DecodeGauge.shared.set(running: r, waiting: w)
+    }
+}
+
+/// 给 `state.log` 快照读的闸门水位（不加锁会跟 actor 抢线程，这里只要一个近似值）。
+final class DecodeGauge: @unchecked Sendable {
+
+    static let shared = DecodeGauge()
+
+    private let lock = NSLock()
+    private var _running = 0
+    private var _waiting = 0
+
+    var running: Int { lock.lock(); defer { lock.unlock() }; return _running }
+    var waiting: Int { lock.lock(); defer { lock.unlock() }; return _waiting }
+
+    func set(running: Int, waiting: Int) {
+        lock.lock()
+        _running = running
+        _waiting = waiting
+        lock.unlock()
+    }
+
+    /// 快照里的一格：`2跑/27等`
+    var text: String { "\(running)跑/\(waiting)等" }
 }

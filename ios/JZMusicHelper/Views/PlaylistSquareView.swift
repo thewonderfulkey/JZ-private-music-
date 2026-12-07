@@ -74,10 +74,27 @@ struct PlaylistSquareView: View {
             }
         }
         .task {
+            LaunchBreadcrumbs.markPage("歌单广场")
+            reportSourceFact()
             await feed.loadIfNeeded()
             await feed.loadLatestIfNeeded()
             await discoverFeed.loadNeteasePlaylistsIfNeeded()
         }
+        .onChange(of: source) { _, newValue in
+            reportSourceFact()
+            // 网易那份是当天缓存（`DiscoverFeed`），切过去时只"确保有数据"，
+            // 不每次都打网络；要最新就下拉刷新。
+            if newValue == .netease {
+                Task { await discoverFeed.loadNeteasePlaylistsIfNeeded() }
+            }
+        }
+        .onChange(of: sort) { _, _ in reportSourceFact() }
+    }
+
+    /// 把"现在看的是哪一家 / 哪一档"写进现场快照（崩了之后能立刻知道当时停在哪个组合）
+    private func reportSourceFact() {
+        LaunchBreadcrumbs.setFact("来源",
+                                  source == .kuwo ? "酷我/\(sort.title)" : "网易/全部")
     }
 
     // MARK: 来源（酷我 / 网易）
@@ -86,17 +103,11 @@ struct PlaylistSquareView: View {
     // 只不过需要在中间加个 | ，UI 样式美化一下，切换动画不变"）：
     // 改成纯文字标签 + 选中短下划线 + 中间细竖线，整排**居中**。
     private var sourceChips: some View {
+        // 切换后的动作统一挂在 `body` 的 `.onChange(of: source)` 上（这里再挂一份会触发两次）
         TextSegmentedTabs(options: Source.allCases,
                           title: { $0.title },
                           selection: $source)
             .padding(.horizontal, Tokens.Spacing.pageMargin)
-            .onChange(of: source) { _, newValue in
-                // 网易那份是当天缓存（`DiscoverFeed`），切过去时只"确保有数据"，
-                // 不每次都打网络；要最新就下拉刷新。
-                if newValue == .netease {
-                    Task { await discoverFeed.loadNeteasePlaylistsIfNeeded() }
-                }
-            }
     }
 
     // MARK: 筛选

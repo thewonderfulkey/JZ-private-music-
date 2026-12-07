@@ -8018,6 +8018,49 @@ r317BannerArtistAssertions()
 r322OriginalAssertions()
 r323OriginalFormAssertions()
 r324ConsensusAssertions()
+r385SquareMergeAssertions()
+
+// MARK: - 第八十五轮（v2.4.193）：广场翻页闸 + 第一页去重
+//
+// 2026-12-07 下滑闪退那一轮加的。这三条都是"肉眼看 UI 验不出来、但一旦破了就出事"的闸门：
+// 第一页重复 id → SwiftUI identity 冲突；同一页重复请求 → 连续几十个请求堆在弱网/慢机上。
+
+func r385SquareMergeAssertions() {
+    section("广场翻页：第一页去重 / 翻页合并 / 同一页只请求一次")
+
+    func s(_ id: String, _ name: String) -> KuwoPlaylist.Summary {
+        KuwoPlaylist.Summary(id: id, name: name, cover: "", creator: "",
+                             songCount: 10, playCount: 100)
+    }
+
+    // ① 第一页去重：同 id 只留第一次
+    let page = [s("a", "A"), s("b", "B"), s("a", "A2"), s("c", "C")]
+    let deduped = KuwoPlaylist.SquareMerge.dedup(page)
+    check("第一页去重后 3 条", deduped.count == 3)
+    check("重复 id 保留第一次出现的名字", deduped.first { $0.id == "a" }?.name == "A")
+    check("去重保序", deduped.map(\.id) == ["a", "b", "c"])
+
+    // ② 翻页合并：老列表在前，新页去重后追加
+    let merged = KuwoPlaylist.SquareMerge.merge([s("a", "A"), s("b", "B")],
+                                                [s("b", "B2"), s("c", "C")])
+    check("合并后 3 条", merged.count == 3)
+    check("重复项不追加、保留老的那条", merged.first { $0.id == "b" }?.name == "B")
+    check("合并保序", merged.map(\.id) == ["a", "b", "c"])
+
+    // ③ 同一页只请求一次（LazyVGrid 预建行会让多个 cell 同时认为自己最后一行）
+    check("没请求过的页 → 发",
+          KuwoPlaylist.SquareMerge.shouldRequest(page: 2, requested: [1],
+                                                  hasMore: true, loading: false))
+    check("已请求过的页 → 不发",
+          !KuwoPlaylist.SquareMerge.shouldRequest(page: 2, requested: [1, 2],
+                                                   hasMore: true, loading: false))
+    check("正在加载 → 不发",
+          !KuwoPlaylist.SquareMerge.shouldRequest(page: 3, requested: [1],
+                                                   hasMore: true, loading: true))
+    check("没有更多 → 不发",
+          !KuwoPlaylist.SquareMerge.shouldRequest(page: 2, requested: [1],
+                                                   hasMore: false, loading: false))
+}
 
 print("\n================ 结果 ================")
 print("通过 \(passed) / 失败 \(failed)")

@@ -229,6 +229,50 @@ enum KuwoPlaylist {
         )
     }
 
+    // MARK: 广场列表的去重 / 合并 / 翻页闸（纯函数，CI 断言直接喂数据进来）
+
+    /// 广场翻页的三条规则。
+    ///
+    /// 为什么抽成纯函数：这三条都是**崩溃/性能事故的闸门**，靠肉眼看 UI 验不出来，
+    /// 必须有断言钉住——
+    ///   · `dedup`：接口偶尔在同一页里塞两条同 id 的歌单；`ForEach(items)` 靠 `Identifiable`，
+    ///     identity 重复会让 SwiftUI 在刷新视图事务时 abort（11-21 那轮的老根因）。
+    ///   · `merge`：页与页之间重复是同一条的另一处来源。
+    ///   · `shouldRequest`：`LazyVGrid` 会预建行，一次滑动可能让多个 cell 同时认为自己是最后一行，
+    ///     没有这个闸就会把同一页请求好几遍（2026-12-07 下滑闪退的嫌疑点之一）。
+    enum SquareMerge {
+
+        /// 保序去重：同一 id 只留第一次出现
+        static func dedup(_ items: [Summary]) -> [Summary] {
+            var seen = Set<String>()
+            var out: [Summary] = []
+            out.reserveCapacity(items.count)
+            for item in items where seen.insert(item.id).inserted {
+                out.append(item)
+            }
+            return out
+        }
+
+        /// 翻页合并：老列表原样在前，新页按 id 去重后追加
+        static func merge(_ old: [Summary], _ new: [Summary]) -> [Summary] {
+            var seen = Set(old.map(\.id))
+            var out = old
+            for item in new where seen.insert(item.id).inserted {
+                out.append(item)
+            }
+            return out
+        }
+
+        /// 这一页要不要发请求：没有更多 / 正在加载 / 这页已经请求过 → 都不发
+        static func shouldRequest(page: Int,
+                                  requested: Set<Int>,
+                                  hasMore: Bool,
+                                  loading: Bool) -> Bool {
+            guard hasMore, !loading else { return false }
+            return !requested.contains(page)
+        }
+    }
+
     static func parseDetail(_ json: [String: Any]) -> Detail? {
         // 详情页要歌单自己的顺序，所以走 rawReleases（不按发行日重排）
         guard let releases = rawReleases(json) else { return nil }

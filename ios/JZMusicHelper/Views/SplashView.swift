@@ -75,8 +75,12 @@ struct SplashView: View {
         .accessibilityHint("轻点跳过开屏动画")
         .accessibilityAddTraits(.isButton)
         .task {
-            LaunchBreadcrumbs.mark("splash-start")
+            // 2026-12-07（诊断包事故）：**顺序不能反**。
+            // 原来先 mark("splash-start") 再 reportLastRun()，reportLastRun 读到的就是
+            // 本次刚写的那条，于是两次闪退都显示"最后阶段=splash-start @本次启动时间"，
+            // 这条证据等于没有。必须先读上次、再写本次。
             LaunchBreadcrumbs.reportLastRun()
+            LaunchBreadcrumbs.mark("splash-start")
             // 2026-11-27：先空一拍再起笔。启动那一下的第一帧常常要 100~200ms 才真正呈现，
             // 若这时计时已经开始，用户看到的第一帧就是"半成品"→ 观感"一下全量"。
             // 这段空拍画面是干净的白纸，等于把启动抖动藏进"还没起笔"里。

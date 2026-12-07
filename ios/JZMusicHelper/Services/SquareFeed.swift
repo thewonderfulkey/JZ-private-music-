@@ -36,6 +36,11 @@ final class SquareFeed {
     private var latestPage = 1
     private var hotDay = -1
     private var latestDay = -1
+    /// 已经请求过的页码（含第一页）。**这是防"一次滑动连发几十个请求"的闸**：
+    /// `PlaylistSquareView` 靠"最后一行 onAppear"触发翻页，而 LazyVGrid 会预建若干行，
+    /// 同一次布局可能让多个 cell 都认为自己是最后一行；没有这个集合就会把同一页请求好几遍。
+    private var hotRequestedPages: Set<Int> = [1]
+    private var latestRequestedPages: Set<Int> = [1]
     /// 探测节流：同一个 App 会话里最多每 30 分钟问一次"最新歌单 id"
     private var lastProbeAt: Date?
 
@@ -114,25 +119,75 @@ final class SquareFeed {
     func loadMore(_ sort: KuwoPlaylist.Sort) async {
         switch sort {
         case .hot:
-            guard !loadingMoreHot, hotHasMore else { return }
-            loadingMoreHot = true
-            defer { loadingMoreHot = false }
             let next = hotPage + 1
-            if let page = try? await KuwoPlaylist.fetchSquare(sort: .hot, page: next) {
-                hot = merged(hot, page.items)
+            // 同一页只请求一次：LazyVGrid 会预建行，一次滑动可能让多个 cell 都触发 onAppear
+            guard KuwoPlaylist.SquareMerge.shouldRequest(page: next,
+                                                          requested: hotRequestedPages,
+                                                          hasMore: hotHasMore,
+                                                          loading: loadingMoreHot) else { return }
+            hotRequestedPages.insert(next)
+            loadingMoreHot = true
+            let started = Date()
+            LaunchBreadcrumbs.event("翻页", "广场 热门 p\(next) 开始 \(hot.count)/\(hotTotal)")
+            defer {
+                loadingMoreHot = false
+                reportFacts(sort: .hot)
+            }
+            do {
+                let page = try await KuwoPlaylist.fetchSquare(sort: .hot, page: next)
+                let before = hot.count
+                hot = KuwoPlaylist.SquareMerge.merge(hot, page.items)
                 hotTotal = page.total
                 hotPage = next
+                LaunchBreadcrumbs.event("翻页",
+                    "广场 热门 p\(next) 结束 \(before)→\(hot.count)/\(hotTotal) \(elapsedMs(since: started))ms")
+            } catch {
+                // 失败就撤掉"已请求"标记：下次滑到底还能重试，不会永久卡在缺页
+                hotRequestedPages.remove(next)
+                LaunchBreadcrumbs.event("翻页",
+                    "广场 热门 p\(next) 失败 \(elapsedMs(since: started))ms")
             }
         case .new:
-            guard !loadingMoreLatest, latestHasMore else { return }
-            loadingMoreLatest = true
-            defer { loadingMoreLatest = false }
             let next = latestPage + 1
-            if let page = try? await KuwoPlaylist.fetchSquare(sort: .new, page: next) {
-                latest = merged(latest, page.items)
+            guard KuwoPlaylist.SquareMerge.shouldRequest(page: next,
+                                                          requested: latestRequestedPages,
+                                                          hasMore: latestHasMore,
+                                                          loading: loadingMoreLatest) else { return }
+            latestRequestedPages.insert(next)
+            loadingMoreLatest = true
+            let started = Date()
+            LaunchBreadcrumbs.event("翻页", "广场 最新 p\(next) 开始 \(latest.count)/\(latestTotal)")
+            defer {
+                loadingMoreLatest = false
+                reportFacts(sort: .new)
+            }
+            do {
+                let page = try await KuwoPlaylist.fetchSquare(sort: .new, page: next)
+                let before = latest.count
+                latest = KuwoPlaylist.SquareMerge.merge(latest, page.items)
                 latestTotal = page.total
                 latestPage = next
+                LaunchBreadcrumbs.event("翻页",
+                    "广场 最新 p\(next) 结束 \(before)→\(latest.count)/\(latestTotal) \(elapsedMs(since: started))ms")
+            } catch {
+                latestRequestedPages.remove(next)
+                LaunchBreadcrumbs.event("翻页",
+                    "广场 最新 p\(next) 失败 \(elapsedMs(since: started))ms")
             }
+        }
+    }
+
+    private func elapsedMs(since start: Date) -> Int {
+        Int(Date().timeIntervalSince(start) * 1000)
+    }
+
+    /// 把"列表多大"写进现场快照（`state.log`），崩了之后一眼能看出当时滑到第几页
+    private func reportFacts(sort: KuwoPlaylist.Sort) {
+        switch sort {
+        case .hot:
+            LaunchBreadcrumbs.setFact("列表", "热门 \(hot.count)/\(hotTotal)")
+        case .new:
+            LaunchBreadcrumbs.setFact("列表", "最新 \(latest.count)/\(latestTotal)")
         }
     }
 
@@ -157,27 +212,23 @@ final class SquareFeed {
     // MARK: 内部
 
     private func adopt(_ page: KuwoPlaylist.SquarePage, sort: KuwoPlaylist.Sort) {
+        // 第一页也要去重：`ForEach(items)` 靠 `Identifiable`，接口偶尔在同一页里
+        // 塞两条同 id 的歌单，SwiftUI 的 identity 冲突会直接崩（11-21 那轮的老根因）。
+        let items = KuwoPlaylist.SquareMerge.dedup(page.items)
         switch sort {
         case .hot:
-            hot = page.items
+            hot = items
             hotTotal = page.total
             hotPage = 1
+            hotRequestedPages = [1]
             hotState = .loaded
         case .new:
-            latest = page.items
+            latest = items
             latestTotal = page.total
             latestPage = 1
+            latestRequestedPages = [1]
             latestState = .loaded
         }
-    }
-
-    /// 翻页合并：按 id 去重，接口偶尔会在页与页之间重复塞同一条
-    private func merged(_ old: [KuwoPlaylist.Summary], _ new: [KuwoPlaylist.Summary]) -> [KuwoPlaylist.Summary] {
-        var seen = Set(old.map(\.id))
-        var out = old
-        for item in new where seen.insert(item.id).inserted {
-            out.append(item)
-        }
-        return out
+        reportFacts(sort: sort)
     }
 }
