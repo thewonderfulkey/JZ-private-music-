@@ -77,6 +77,8 @@ struct ArtistDetailView: View {
                             Button {
                                 // 队列仍是这位歌手的全部歌（搜索只筛显示）
                                 // 队列 = 当前可见（筛选后）列表；空查询时就是这位歌手的全部歌
+                                // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+                                RowTapFlash.shared.flash(release.song.id)
                                 play(visibleReleases.map(\.song), at: index)
                             } label: {
                                 SongRow(song: release.song,
@@ -90,7 +92,8 @@ struct ArtistDetailView: View {
                                         })
                                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                             }
-                            .buttonStyle(.rowPressToPage)
+                            .buttonStyle(.plain)
+                            .tapFlashRow(release.song.id)
                             // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                             .id(release.song.id)
                             .locatedFlash(active: locator.isHighlighted(release.song))

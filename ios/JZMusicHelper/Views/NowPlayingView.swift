@@ -1557,12 +1557,15 @@ private struct LyricLineRow: View {
             // 之前用 onTapGesture + 自定义手势驱动高亮，短按会丢事件、长按松手收不回来；
             // 交给 ButtonStyle 的 isPressed 才可靠，落点扩散仍然保留。
             Button {
+                // 第六十四轮：短按反馈改由动作触发（滚动歌词不会误闪）
+                RowTapFlash.shared.flash("lyric-\(index)")
                 onTap()
             } label: {
                 textContent
                     .multilineTextAlignment(.center)
             }
-            .buttonStyle(.rowPress)
+            .buttonStyle(.plain)
+            .tapFlashRow("lyric-\(index)")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(line.text)
             .accessibilityValue(isCurrent ? "第 \(index + 1) 行，共 \(player.lyrics.count) 行" : "")
@@ -1797,6 +1800,7 @@ struct PlayerQueueSheet: View {
     private func row(index: Int, song: Song) -> some View {
         let isCurrent = index == player.index
         return Button {
+            RowTapFlash.shared.flash(song.id)
             player.jump(to: index)
             dismiss()
         } label: {
@@ -1851,7 +1855,8 @@ struct PlayerQueueSheet: View {
             .padding(.horizontal, Tokens.Spacing.xs)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.rowPress)
+        .buttonStyle(.plain)
+        .tapFlashRow(song.id)
         .accessibilityLabel("\(index + 1) \(song.name)，\(song.singer)")
         .accessibilityHint(isCurrent ? "正在播放" : "轻点跳到这里")
     }

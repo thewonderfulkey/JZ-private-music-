@@ -127,6 +127,7 @@ struct NewSongsView: View {
 
     private func newSongRow(_ release: KuwoPlaylist.Release, index: Int) -> some View {
         Button {
+            RowTapFlash.shared.flash(release.song.id)
             play(visibleReleases.map(\.song), at: index)
         } label: {
             SongRow(song: release.song,
@@ -140,7 +141,8 @@ struct NewSongsView: View {
                     })
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPressToPage)
+        .buttonStyle(.plain)
+        .tapFlashRow(release.song.id)
         .id(release.song.id)
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以这页新歌为队列播放")

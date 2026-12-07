@@ -49,6 +49,7 @@ struct NeteaseChartSongsView: View {
                     ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                         Button {
                             // 队列 = 当前可见（筛选后）列表；空查询时就是整榜
+                            RowTapFlash.shared.flash(song.id)
                             play(visibleSongs, at: index)
                         } label: {
                             SongRow(song: song,
@@ -63,7 +64,8 @@ struct NeteaseChartSongsView: View {
                                     leadingRank: index + 1)
                                 .padding(.horizontal, Tokens.Spacing.pageMargin)
                         }
-                        .buttonStyle(.rowPressToPage)
+                        .buttonStyle(.plain)
+                        .tapFlashRow(song.id)
                         .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")
                     }
                     MiniPlayerSpacer()

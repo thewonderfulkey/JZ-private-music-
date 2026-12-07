@@ -312,12 +312,14 @@ struct RecognizeView: View {
                     VStack(spacing: 0) {
                         ForEach(versions) { song in
                             Button {
+                                RowTapFlash.shared.flash(song.id)
                                 play(song)
                             } label: {
                                 versionRow(song)
                             }
                             .padding(.horizontal, Tokens.Spacing.pageMargin)
-                            .buttonStyle(.rowPressToPage)
+                            .buttonStyle(.plain)
+                            .tapFlashRow(song.id)
                         }
                     }
                 }
@@ -463,12 +465,14 @@ struct RecognizeView: View {
                         // 没有任何手势——点上去什么都不发生。现在整行可点，行为与「其他版本」
                         // 那一段完全一致：起播这首 + 记一次播放 + 打开播放页。
                         Button {
+                            RowTapFlash.shared.flash(song.id)
                             play(song)
                         } label: {
                             SongRow(song: song)
                         }
                         .padding(.horizontal, Tokens.Spacing.pageMargin)
-                        .buttonStyle(.rowPressToPage)
+                        .buttonStyle(.plain)
+                        .tapFlashRow(song.id)
                         .accessibilityHint("轻点播放这首歌")
                     }
                 }

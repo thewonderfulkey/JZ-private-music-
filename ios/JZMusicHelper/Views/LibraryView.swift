@@ -71,6 +71,8 @@ struct FavoritesView: View {
                                 Button {
                                     // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
                                     // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+                                    // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+                                    RowTapFlash.shared.flash(song.id)
                                     library.recordPlayed(song)
                                     RowTap.afterHighlight {
                                         player.play(queue: filteredFavorites, startAt: index)
@@ -88,7 +90,8 @@ struct FavoritesView: View {
                                             })
                                         .padding(.horizontal, Tokens.Spacing.pageMargin)
                                 }
-                                .buttonStyle(.rowPressToPage)
+                                .buttonStyle(.plain)
+                                .tapFlashRow(song.id)
                                 // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                                 .id(song.id)
                                 .locatedFlash(active: locator.isHighlighted(song))

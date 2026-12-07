@@ -152,6 +152,7 @@ struct SearchView: View {
                 ForEach(suggestions) { song in
                     Button {
                         // 点一条 = 拿它当关键词直接搜（不是直接播放：用户可能还想看别的平台版本）
+                        RowTapFlash.shared.flash(song.id)
                         suggestActive = false
                         suggestions = []
                         submittedKeyword = ""
@@ -161,7 +162,8 @@ struct SearchView: View {
                     } label: {
                         suggestionRow(song)
                     }
-                    .buttonStyle(.rowPress)
+                    .buttonStyle(.plain)
+                    .tapFlashRow(song.id)
                     .accessibilityLabel("搜索 \(song.name)")
                     Divider()
                         .padding(.leading, Tokens.Spacing.pageMargin + 22)
@@ -392,6 +394,8 @@ struct SearchView: View {
                             Button {
                                 // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
                                 // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+                                // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+                                RowTapFlash.shared.flash(song.id)
                                 library.recordPlayed(song)
                                 RowTap.afterHighlight {
                                     player.play(queue: visibleSongs, startAt: index)
@@ -406,7 +410,8 @@ struct SearchView: View {
                                         badge: OriginalRules.searchBadge(song))
                                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                             }
-                            .buttonStyle(.rowPressToPage)
+                            .buttonStyle(.plain)
+                            .tapFlashRow(song.id)
                             // 第四十四轮：行 id 要让 ScrollViewReader 找得到
                             .id(song.id)
                             .locatedFlash(active: locator.isHighlighted(song))

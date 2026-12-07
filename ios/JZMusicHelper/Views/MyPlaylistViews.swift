@@ -164,7 +164,12 @@ struct MyPlaylistsView: View {
                         } label: {
                             MyPlaylistRow(playlist: playlist)
                         }
-                        .buttonStyle(.rowPress)
+                        // 第六十四轮：手指落下不亮（滚动不误闪）；点成功那一下回放亮带。
+                        .buttonStyle(.plain)
+                        .tapFlashRow(playlist.id)
+                        .simultaneousGesture(TapGesture().onEnded {
+                            RowTapFlash.shared.flash(playlist.id)
+                        })
                         .accessibilityHint("打开歌单")
                     }
                     MiniPlayerSpacer()
@@ -359,6 +364,7 @@ struct MyPlaylistDetailView: View {
 
     private func importedRow(_ song: Song, index: Int) -> some View {
         Button {
+            RowTapFlash.shared.flash(song.id)
             play(visibleSongs, at: index)
         } label: {
             SongRow(song: song,
@@ -373,7 +379,8 @@ struct MyPlaylistDetailView: View {
                     leadingRank: index + 1)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPressToPage)
+        .buttonStyle(.plain)
+        .tapFlashRow(song.id)
         .id(song.id)
         .locatedFlash(active: locator.isHighlighted(song))
         .accessibilityHint("点一下以整张歌单为队列播放")

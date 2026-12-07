@@ -107,6 +107,7 @@ struct ChartSongsView: View {
 
     private func chartRow(_ song: Song, index: Int) -> some View {
         Button {
+            RowTapFlash.shared.flash(song.id)
             play(visibleSongs, at: index)
         } label: {
             SongRow(song: song,
@@ -121,7 +122,8 @@ struct ChartSongsView: View {
                     leadingRank: index + 1)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
         }
-        .buttonStyle(.rowPressToPage)
+        .buttonStyle(.plain)
+        .tapFlashRow(song.id)
         .id(song.id)
         .locatedFlash(active: locator.isHighlighted(song))
         .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")

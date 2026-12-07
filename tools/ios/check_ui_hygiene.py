@@ -14,9 +14,11 @@ R3 `swipeActions` 里的按钮必须显式 `.buttonStyle(.automatic)`：
 R4 **不许再出现"长按才有"的功能**（老板 2026-12-07："这个音乐软件不需要长按生效的功能，
    全部删掉，尽可能精简"）。`.contextMenu` 和 `onLongPressGesture` 一律不通过——
    下载/收藏都有看得见的按钮，删除歌单/助眠组合也改成了显式按钮。
-R5 下载页的行**不许用行按压样式**（`.rowPress` / `.rowPressToPage`）：那些样式会给
-   所在 `UIScrollView` 关掉 `delaysContentTouches`，一关左滑就永远拖不动。
-   那几行改用 `.plain` + 行动作回放亮带（`TapFlashBand`）。
+R5 **列表行一律不许用行按压样式**（`.rowPress` / `.rowPressToPage`）：那套是"手指一落下就亮"，
+   在可滚动列表里**上下滑动也会闪**（老板 2026-12-07："我的收藏和搜索结果界面上下滑动还是会触发
+   短按反馈动画"）。而且它会给所在 `UIScrollView` 关掉 `delaysContentTouches`，左滑直接拖不动。
+   现在统一改成 `.plain` + 行动作回放（`RowTapFlash.shared.flash(id)` / `.tapFlashRow(id)`），
+   和下载页一模一样——手指落下不亮，点成功那一下才亮。
 
 VoiceOver 的覆盖度没法静态判，靠 docs/ios/IOS-POLISH.md 里的逐页清单人工过。
 
@@ -98,15 +100,15 @@ def main() -> int:
                 problems.append(
                     f"{path}:{i+1} 长按功能已全局下线（老板 2026-12-07），改成显式按钮：{line.strip()}")
 
-        # R5 下载页的行不许用行按压样式（会把左滑弄死）
-        if path.name == "DownloadsTabView.swift":
+        # R5 列表行不许用行按压样式（滑动会误闪 + 左滑拖不动）
+        if path.name != "Components.swift":
             for i, line in enumerate(lines):
                 if line.lstrip().startswith("//"):
                     continue
                 if ".buttonStyle(.rowPress" in line:
                     problems.append(
-                        f"{path}:{i+1} 下载页的行不许用行按压样式（会关掉 delaysContentTouches，"
-                        f"左滑拖不动）：{line.strip()}")
+                        f"{path}:{i+1} 列表行不许用行按压样式（滑动会误闪、左滑也拖不动），"
+                        f"改用 .plain + RowTapFlash/tapFlashRow：{line.strip()}")
 
         for i, line in enumerate(lines):
             # R1 硬编码字号只允许在图标上
