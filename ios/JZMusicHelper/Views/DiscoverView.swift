@@ -380,7 +380,22 @@ struct DiscoverView: View {
     private var recentSection: some View {
         if !library.recentSongs.isEmpty {
             VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-                DiscoverSectionHeader(title: "最近播放", meta: "\(library.recentSongs.count) 首")
+                // 第六十五轮（老板："最近播放模块没有查看全部的按钮……说的展示最近50个其实并无法展示"）：
+                // 这一行原来只有标题 + 数量，横滑只露 8 首，剩下 42 首没有任何入口。
+                // 现在和「我的歌单 / 歌手大全」同一套：右边一个「查看全部」。
+                HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
+                    Text("最近播放")
+                        .font(FontRole.sectionTitle)
+                    Text("\(library.recentSongs.count) 首")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                    Spacer(minLength: Tokens.Spacing.xxs)
+                    NavigationLink("查看全部") { RecentPlaysView() }
+                        .font(.footnote)
+                        .foregroundStyle(Tokens.Palette.vermilion)
+                }
+                .padding(.horizontal, Tokens.Spacing.pageMargin)
+
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Tokens.Spacing.s) {
                         // r63（老板反馈 ④）：点最近播放里的一首，**整列最近播放**就是队列——
@@ -979,6 +994,62 @@ struct PagedRows<Content: View>: View {
         .padding(.bottom, 2)
         .animation(.easeInOut(duration: 0.2), value: page)
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: - 最近播放整页（发现页「最近播放 → 查看全部」）
+//
+// 第六十五轮（老板）：模块里横滑只露 8 首，可库里其实存到 50 首，剩下的一直没有入口。
+// 版式与「搜索结果 / 收藏」一致：整行 SongRow，点一首就把**整份最近播放**当队列从这首起播。
+// 行的短按反馈走全局那一套（`.plain` + 行动作回放），和别的列表同一个观感。
+struct RecentPlaysView: View {
+
+    @Environment(LibraryStore.self) private var library
+    @Environment(PlayerEngine.self) private var player
+    @Environment(AppRouter.self) private var router
+
+    @State private var locator = SongLocator()
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(library.recentSongs.enumerated()), id: \.element.id) { index, song in
+                    Button {
+                        RowTapFlash.shared.flash(song.id)
+                        // 队列要在记录之前取好：`recordPlayed` 会把这句挪到最前面，
+                        // 先取一份快照，`startAt: index` 才对准用户点的那一首。
+                        let queue = library.recentSongs
+                        library.recordPlayed(song)
+                        RowTap.afterHighlight {
+                            player.play(queue: queue, startAt: index)
+                            router.showPlayer = true
+                        }
+                    } label: {
+                        SongRow(song: song,
+                                showsFavorite: true,
+                                isFavorite: library.isFavorite(song),
+                                onFavorite: {
+                                    Haptics.favorite()
+                                    withAnimation(Tokens.Motion.favorite) {
+                                        library.toggleFavorite(song)
+                                    }
+                                })
+                            .padding(.horizontal, Tokens.Spacing.pageMargin)
+                    }
+                    .buttonStyle(.plain)
+                    .tapFlashRow(song.id)
+                    .id(song.id)
+                    .locatedFlash(active: locator.isHighlighted(song))
+                }
+                MiniPlayerSpacer()
+            }
+            .padding(.top, Tokens.Spacing.xs)
+            .readableWidth()
+        }
+        .scrollIndicators(.hidden)
+        .background(Tokens.Palette.paper.ignoresSafeArea())
+        .navigationTitle("最近播放")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

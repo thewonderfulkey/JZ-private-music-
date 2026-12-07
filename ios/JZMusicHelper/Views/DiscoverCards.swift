@@ -191,6 +191,32 @@ struct PlaylistGridCard: View {
     }
 }
 
+/// 广场页双列卡（网易那一档）：与 `PlaylistGridCard` 同一版式，数据来自 `NeteasePlaylistBrief`
+struct NeteasePlaylistGridCard: View {
+
+    let brief: NeteasePlaylistBrief
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
+            RemoteSquareArtwork(url: brief.cover ?? "")
+            Text(brief.name)
+                .font(.subheadline.weight(.medium))
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            Text(brief.trackCount > 0 ? "\(brief.trackCount) 首" : "网易歌单")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(brief.name)，\(brief.trackCount) 首")
+        .accessibilityHint("打开歌单")
+    }
+}
+
 /// 封面左下的播放量角标：黑 42% 胶囊 + 白字（和最新单曲的深底白字同一套）
 struct PlayCountBadge: View {
 
