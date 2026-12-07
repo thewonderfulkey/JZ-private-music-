@@ -177,14 +177,34 @@ final class CoverImageCache: @unchecked Sendable {
     static func decode(_ data: Data, maxPixel: Int, tag: String) async -> UIImage? {
         if let fast = downsample(data, maxPixel: maxPixel) { return fast }
 
-        // 像素太大就不要再解全图了（64MB 一张，超了风险大于收益），换 subsample 已经试过 → 坏图
+        // 尺寸读不出来 / 超过上限：连「解全图再缩」都不做（一张 64MB，风险大于收益）。
+        // 注意这不是"降级"——缩小图那两条 ImageIO 路径已经都试过了，这种数据本身就解不出来。
         guard let size = pixelSize(data), size.width > 0, size.height > 0,
               size.width * size.height <= maxFallbackPixels else {
-            LaunchBreadcrumbs.event("解码", "放弃 \(tag) \(pixelLabel(data)) \(data.count)B")
+            LaunchBreadcrumbs.event("解码", "跳过 \(tag) \(pixelLabel(data)) \(data.count)B")
             return nil
         }
 
-        await ImageDecodeGate.shared.acquire()
+        DecodeGauge.shared.addWaiting(1)
+        defer { DecodeGauge.shared.addWaiting(-1) }
+
+        // 排队最多 30 秒（600 × 50ms）。**不是丢弃**，只是不 30 张同时解。
+        // 用轮询而不是 continuation：后者在调用方 Task 被取消时不会自动 resume，
+        // Swift 会按 "leaked its continuation" 直接崩——比这里省的那点开销严重得多。
+        var acquired = false
+        for _ in 0..<600 {
+            if await ImageDecodeGate.shared.tryAcquire() {
+                acquired = true
+                break
+            }
+            if Task.isCancelled { return nil }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            if Task.isCancelled { return nil }
+        }
+        guard acquired else {
+            LaunchBreadcrumbs.event("解码", "排队超时 \(tag) \(pixelLabel(data)) \(data.count)B")
+            return nil
+        }
         let image = shrinkFullImage(data, maxPixel: maxPixel, tag: tag)
         await ImageDecodeGate.shared.release()
         return image
@@ -361,37 +381,27 @@ final class CoverImageCache: @unchecked Sendable {
 ///
 /// **排队不丢弃**：每一张都会轮到，只是不会同时挤在内存里。
 /// 上限 2 是实测的折中：1 张会让首次下滑的封面出得偏慢，3 张以上峰值又开始接近危险区。
+///
+/// 为什么是 `tryAcquire` 轮询而不是 continuation 排队：见 `decode` 里的注释
+/// （调用方 Task 被取消时 continuation 不会 resume，会按泄露直接崩）。
 actor ImageDecodeGate {
 
     static let shared = ImageDecodeGate()
 
     private let limit = 2
     private var running = 0
-    private var waiters: [CheckedContinuation<Void, Never>] = []
 
-    func acquire() async {
-        DecodeGauge.shared.set(running: running, waiting: waiters.count)
-        if running < limit {
-            running += 1
-            DecodeGauge.shared.set(running: running, waiting: waiters.count)
-            return
-        }
-        await withCheckedContinuation { continuation in
-            waiters.append(continuation)
-        }
-        // 被 release 唤醒时名额已经记在 running 上了
-        DecodeGauge.shared.set(running: running, waiting: waiters.count)
+    /// 尝试占一个名额。**不挂起**，占不到返回 false，由调用方隔一会儿再问。
+    func tryAcquire() -> Bool {
+        guard running < limit else { return false }
+        running += 1
+        DecodeGauge.shared.set(running: running, waiting: DecodeGauge.shared.waiting)
+        return true
     }
 
     func release() {
         running = max(0, running - 1)
-        if let next = waiters.first {
-            waiters.removeFirst()
-            running += 1
-            next.resume()
-        }
-        let r = running, w = waiters.count
-        DecodeGauge.shared.set(running: r, waiting: w)
+        DecodeGauge.shared.set(running: running, waiting: DecodeGauge.shared.waiting)
     }
 }
 
@@ -411,6 +421,13 @@ final class DecodeGauge: @unchecked Sendable {
         lock.lock()
         _running = running
         _waiting = waiting
+        lock.unlock()
+    }
+
+    /// 排队人数（进 / 出兜底路径时 ±1）
+    func addWaiting(_ delta: Int) {
+        lock.lock()
+        _waiting = max(0, _waiting + delta)
         lock.unlock()
     }
 
