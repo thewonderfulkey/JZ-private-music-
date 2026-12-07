@@ -82,13 +82,13 @@ struct PlaylistSquareView: View {
 
     // MARK: 来源（酷我 / 网易）
 
-    // 第六十六轮（老板："这按钮太丑了，可以做成 酷我 | 网易 这样滑动的 UI 切换模式吗，
-    // 羽化一下边缘，柔化一下切换动画"）：两个来源改用**一个**分段滑块（`SlidingSegmentedControl`），
-    // 和下面那排「热门 / 最新」筛选胶囊区分开——前者是"换一家内容"，后者是"排序"。
+    // 第六十七轮（老板："酷我和网易切换要居中……做成类似关注/推荐那样的切换形式，
+    // 只不过需要在中间加个 | ，UI 样式美化一下，切换动画不变"）：
+    // 改成纯文字标签 + 选中短下划线 + 中间细竖线，整排**居中**。
     private var sourceChips: some View {
-        SlidingSegmentedControl(options: Source.allCases,
-                                title: { $0.title },
-                                selection: $source)
+        TextSegmentedTabs(options: Source.allCases,
+                          title: { $0.title },
+                          selection: $source)
             .padding(.horizontal, Tokens.Spacing.pageMargin)
             .onChange(of: source) { _, newValue in
                 // 网易那份是当天缓存（`DiscoverFeed`），切过去时只"确保有数据"，
