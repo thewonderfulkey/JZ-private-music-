@@ -29,8 +29,8 @@ check("点一首用整份最近播放当队列",
       discover.contains("player.play(queue: queue, startAt: index)"))
 let queueIdx = discover.range(of: "let queue = library.recentSongs")?.lowerBound
 let recordIdx = discover.range(of: "library.recordPlayed(song)\n")?.lowerBound
-check("队列快照在 recordPlayed 之前取（索引不会错位）",
-      queueIdx != nil && (recordIdx.map { queueIdx! < $0 } ?? true))
+check("整页点歌不调 recordPlayed（否则刚点的那行会当场跳到顶部）",
+      queueIdx != nil && recordIdx == nil)
 check("新行走全局短按反馈", discover.contains(".tapFlashRow(song.id)"))
 
 print("— 歌单广场：酷我 / 网易")

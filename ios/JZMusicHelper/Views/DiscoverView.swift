@@ -1016,10 +1016,10 @@ struct RecentPlaysView: View {
                 ForEach(Array(library.recentSongs.enumerated()), id: \.element.id) { index, song in
                     Button {
                         RowTapFlash.shared.flash(song.id)
-                        // 队列要在记录之前取好：`recordPlayed` 会把这句挪到最前面，
-                        // 先取一份快照，`startAt: index` 才对准用户点的那一首。
+                        // 队列 = 整份最近播放（和发现页那个横滑模块同一口径）。
+                        // 这里**不**调 `recordPlayed`：它会把这首挪到第 1 行，
+                        // 用户刚点的那一行会当场跳走、亮带也跟着跳，看着像点错了。
                         let queue = library.recentSongs
-                        library.recordPlayed(song)
                         RowTap.afterHighlight {
                             player.play(queue: queue, startAt: index)
                             router.showPlayer = true
