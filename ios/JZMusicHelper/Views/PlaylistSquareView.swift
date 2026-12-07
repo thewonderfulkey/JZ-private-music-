@@ -82,22 +82,21 @@ struct PlaylistSquareView: View {
 
     // MARK: 来源（酷我 / 网易）
 
+    // 第六十六轮（老板："这按钮太丑了，可以做成 酷我 | 网易 这样滑动的 UI 切换模式吗，
+    // 羽化一下边缘，柔化一下切换动画"）：两个来源改用**一个**分段滑块（`SlidingSegmentedControl`），
+    // 和下面那排「热门 / 最新」筛选胶囊区分开——前者是"换一家内容"，后者是"排序"。
     private var sourceChips: some View {
-        HStack(spacing: Tokens.Spacing.xs) {
-            ForEach(Source.allCases) { option in
-                FilterPill(title: option.title, isSelected: source == option) {
-                    guard source != option else { return }
-                    source = option
-                    // 网易那份是当天缓存（`DiscoverFeed`），切过去时只"确保有数据"，
-                    // 不每次都打网络；要最新就下拉刷新。
-                    if option == .netease {
-                        Task { await discoverFeed.loadNeteasePlaylistsIfNeeded() }
-                    }
+        SlidingSegmentedControl(options: Source.allCases,
+                                title: { $0.title },
+                                selection: $source)
+            .padding(.horizontal, Tokens.Spacing.pageMargin)
+            .onChange(of: source) { _, newValue in
+                // 网易那份是当天缓存（`DiscoverFeed`），切过去时只"确保有数据"，
+                // 不每次都打网络；要最新就下拉刷新。
+                if newValue == .netease {
+                    Task { await discoverFeed.loadNeteasePlaylistsIfNeeded() }
                 }
             }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
     // MARK: 筛选
