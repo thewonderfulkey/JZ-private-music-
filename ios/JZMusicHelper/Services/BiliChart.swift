@@ -197,3 +197,65 @@ enum BiliSongResolver {
         return out
     }
 }
+
+// MARK: - 榜单条目 → 播放队列（全局同一套）
+//
+// 老板 2026-12-10：发现页点 B站模块只播了那一首、播放列表里也只有它——
+// 这是"点中的那首被当成整份队列"的老问题，不许再在新模块里重犯。
+//
+// 所有"尚未解析成 Song 的榜单"统一走这里，别的模块照抄这一套：
+//   ① 先把**点中的那一首**解析出来，立刻起播（不等整期，避免"点了半天没反应"）
+//   ② 其余条目后台按 3 路并发解析，解析一批用 `appendToQueue` 补进队列
+//   ③ 随机模式在起播后 `setMode(.shuffle)`，后续追加的歌也照样参与随机
+//
+// 这样"播放列表"从第一秒就只有 1 首、几秒后补满整期——而不是永远只有 1 首。
+
+@MainActor
+enum BiliChartPlayback {
+
+    static func play(items: [BiliChartItem],
+                     startAt index: Int,
+                     shuffle: Bool,
+                     player: PlayerEngine,
+                     router: AppRouter,
+                     onFailure: @escaping (String) -> Void) {
+        guard items.indices.contains(index) else { return }
+        let first = items[index]
+
+        Task {
+            guard let song = await BiliSongResolver.song(for: first) else {
+                onFailure("没搜到《\(first.title)》的原曲")
+                return
+            }
+
+            player.play(queue: [song], startAt: 0)
+            router.showPlayer = true
+            if shuffle { player.setMode(.shuffle) }
+
+            var rest = items
+            rest.remove(at: index)
+
+            var pending: [Song] = []
+            var cursor = 0
+            while cursor < rest.count {
+                let end = min(cursor + 3, rest.count)
+                let slice = Array(rest[cursor..<end])
+                let found = await withTaskGroup(of: (Int, Song?).self) { group -> [(Int, Song?)] in
+                    for (offset, item) in slice.enumerated() {
+                        group.addTask { (offset, await BiliSongResolver.song(for: item)) }
+                    }
+                    var acc: [(Int, Song?)] = []
+                    for await pair in group { acc.append(pair) }
+                    return acc.sorted { $0.0 < $1.0 }
+                }
+                pending.append(contentsOf: found.compactMap { $0.1 })
+                if pending.count >= 5 {
+                    player.appendToQueue(pending)
+                    pending.removeAll()
+                }
+                cursor = end
+            }
+            if !pending.isEmpty { player.appendToQueue(pending) }
+        }
+    }
+}

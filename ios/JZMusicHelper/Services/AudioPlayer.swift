@@ -919,10 +919,19 @@ final class PlayerEngine {
     /// 时间观察者每 0.5 秒调一次：剩余 20~30 秒时把下一首的源解析好存进 `pendingStream`。
     private func maybePrefetchNext() {
         let remaining = duration - currentTime
-        guard PrefetchRules.shouldPrefetch(remainingSec: remaining,
-                                           hasItem: player.currentItem != nil,
-                                           isResolving: isResolving,
-                                           mode: mode) else { return }
+        var should = PrefetchRules.shouldPrefetch(remainingSec: remaining,
+                                                  hasItem: player.currentItem != nil,
+                                                  isResolving: isResolving,
+                                                  mode: mode)
+        // 2026-12-10（老板录屏："我的歌单不能秒切"）：
+        // 时长未知时 `remaining` 恒为负（duration=0 - currentTime），20~30 秒窗口永远命中不了，
+        // 整首歌一次都不预取。这里给兜底：时长缺失就按"已播 ≥60 秒"触发。
+        if !should, !(duration > 0), player.currentItem != nil,
+           !isResolving, (mode == .listLoop || mode == .shuffle), currentTime >= 60 {
+            should = true
+            PlaybackTrace.shared.log("预取兜底", "时长未知，已播 \(Int(currentTime))s")
+        }
+        guard should else { return }
         let next: Int
         if let planned = plannedNext,
            queue.indices.contains(planned.index),
@@ -954,7 +963,14 @@ final class PlayerEngine {
         // 已整首落盘过的也不用再解析
         if PlaybackCache.shared.hasComplete(song) { return }
         if pendingStream?.songID == song.id || pendingLocal?.songID == song.id { return }
-        let src = await resolveForPrefetch(song: song)
+        var src = await resolveForPrefetch(song: song)
+        if src == nil, !Task.isCancelled {
+            // 2026-12-10：一次失败就放弃，弱网下等于没预取（录屏里"不能秒切"的一部分）。
+            // 5 秒后重试一次；仍然失败才认输。
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            guard !Task.isCancelled, prefetchSongID == song.id else { return }
+            src = await resolveForPrefetch(song: song)
+        }
         guard !Task.isCancelled, prefetchSongID == song.id else { return }
         guard let src else {
             PlaybackTrace.shared.log("预取失败", song.name)

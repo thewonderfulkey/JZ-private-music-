@@ -13,6 +13,9 @@ import SwiftUI
 struct PlayAllButtons: View {
 
     var isEnabled: Bool = true
+    /// 紧凑版：只缩**内边距和高度**，字号与文字不动（老板 2026-12-10：
+    /// 期数筛选要和这两个键放同一行，可以压按钮但不能省略文字）
+    var compact: Bool = false
     var onPlayAll: () -> Void
     var onShuffle: () -> Void
 
@@ -45,8 +48,10 @@ struct PlayAllButtons: View {
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }
-        .frame(minHeight: 34)
-        .padding(.horizontal, primary ? Tokens.Spacing.m : Tokens.Spacing.s)
+        .frame(minHeight: compact ? 30 : 34)
+        .padding(.horizontal, primary
+                 ? (compact ? Tokens.Spacing.s : Tokens.Spacing.m)
+                 : (compact ? Tokens.Spacing.xs : Tokens.Spacing.s))
         .background(
             RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
                 .fill(primary ? Tokens.Palette.vermilion : Tokens.Palette.paperElevated)

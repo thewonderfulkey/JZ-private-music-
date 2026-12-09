@@ -2,16 +2,13 @@ import SwiftUI
 
 // MARK: - B站「全站音乐榜」详情页
 //
-// 老板 2026-12-09 / 12-10 三轮反馈，这一版全部对齐酷我、网易两个榜单页：
-//   ① 行太挤 → 改用 `SongRow` 的**同一套尺寸**：封面 52（`Tokens.Size.songRowArtwork`）、
-//      行高 72（`Tokens.Size.songRowHeight`）、上下各 4pt、字号走 `FontRole.songTitle/songSubtitle`
-//   ② 点行没有全局点击特效 → 补 `RowTapFlash.shared.flash` + `.tapFlashRow(id)`（与酷我榜一致）
+// 老板 2026-12-09 / 12-10 四轮反馈，这一版对齐酷我、网易两个榜单页：
+//   ① 行太挤 → 与 `SongRow` 同一套尺寸：封面 52、行高 72、上下各 4pt、`FontRole.songTitle/songSubtitle`
+//   ② 点行没有全局点击特效 → `RowTapFlash` + `.tapFlashRow(id)`
 //   ③ 「往期」太隐蔽 → 胶囊按钮 `第N期 · 日期 ▾`
-//   ④ 两个大按钮顶边 → `TextSegmentedTabs`（歌单广场同款）
-//   ⑤ 缺酷我/网易有的细节 → 补「本页搜索 + N 首计数 + 搜不到提示」（`SongListHeader` 三件套）
-//
-// 不能补的（客观限制）：收藏爱心 / 平台胶囊 / 时长 —— 这些要等"榜单条目先解析成 Song"，
-// 而 B 站接口只给曲目身份、不给音频，解析在点播那一刻才发生。
+//   ④ 期数 + 播放全部/随机 被挤成两行 → **一行**：期数胶囊 + 紧凑版 `PlayAllButtons`（文字仍完整）
+//   ⑤ 点歌出现菊花 → 去掉：点下去播放页直接弹出，菊花没有意义
+//   ⑥ 播放列表只有一首 → 统一走 `BiliChartPlayback`：先播点中那首，其余后台解析后补进队列
 
 struct BiliChartHomeView: View {
 
@@ -29,9 +26,6 @@ struct BiliChartHomeView: View {
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
     @State private var search = ListSearchState()
 
-    @State private var resolvingAll = false
-    @State private var progressText = ""
-    @State private var resolvingID: String?
     @State private var alertText: String?
 
     private var visibleItems: [BiliChartItem] {
@@ -53,8 +47,20 @@ struct BiliChartHomeView: View {
                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                     .songListRow()
 
-                periodPill
-                    .songListRow()
+                // 老板 2026-12-10：期数筛选和「播放全部 / 随机」必须在**同一行**；
+                // 按钮用紧凑版（只缩内边距与高度，文字完整），左边期数胶囊按需截断。
+                HStack(spacing: Tokens.Spacing.s) {
+                    periodPill
+                    Spacer(minLength: Tokens.Spacing.xs)
+                    PlayAllButtons(isEnabled: !visibleItems.isEmpty,
+                                   compact: true) {
+                        playAll(shuffle: false)
+                    } onShuffle: {
+                        playAll(shuffle: true)
+                    }
+                }
+                .padding(.horizontal, Tokens.Spacing.pageMargin)
+                .songListRow()
             }
 
             Section {
@@ -78,8 +84,8 @@ struct BiliChartHomeView: View {
                         ListNoMatchRow(query: search.committed) { search.clear() }
                             .songListRow()
                     }
-                    ForEach(visibleItems) { item in
-                        row(item)
+                    ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                        row(item, index: index)
                     }
                     MiniPlayerSpacer()
                         .songListRow()
@@ -88,21 +94,12 @@ struct BiliChartHomeView: View {
                 if !loading && !failed {
                     SongListHeader(songCount: visibleItems.count,
                                    search: $search,
-                                   shownCount: visibleItems.count,
-                                   onPlayAll: { Task { await playAll(shuffle: false) } },
-                                   onShuffle: { Task { await playAll(shuffle: true) } }) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("共 \(items.count) 首")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                            if resolvingAll {
-                                Text(progressText)
-                                    .font(.caption2)
-                                    .foregroundStyle(.tertiary)
-                                    .monospacedDigit()
-                            }
-                        }
+                                   showsPlayAll: false,
+                                   shownCount: visibleItems.count) {
+                        Text("共 \(items.count) 首")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
                     }
                     .songListRow()
                 }
@@ -131,31 +128,27 @@ struct BiliChartHomeView: View {
     // MARK: 期数（胶囊按钮）
 
     private var periodPill: some View {
-        HStack(spacing: Tokens.Spacing.s) {
-            Button {
-                showPeriods = true
-            } label: {
-                HStack(spacing: 6) {
-                    Text(periodTitle)
-                        .font(.footnote.weight(.medium))
-                        .lineLimit(1)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                }
-                .foregroundStyle(Color.primary)
-                .padding(.horizontal, Tokens.Spacing.s)
-                .frame(minHeight: 32)
-                .background(Capsule().fill(Tokens.Palette.paperElevated))
-                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+        Button {
+            showPeriods = true
+        } label: {
+            HStack(spacing: 6) {
+                Text(periodTitle)
+                    .font(.footnote.weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.press)
-            .disabled(periods.isEmpty)
-            .accessibilityLabel("切换往期，当前\(periodTitle)")
-
-            Spacer(minLength: 0)
+            .foregroundStyle(Color.primary)
+            .padding(.horizontal, Tokens.Spacing.s)
+            .frame(minHeight: 30)
+            .background(Capsule().fill(Tokens.Palette.paperElevated))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
         }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
+        .buttonStyle(.press)
+        .disabled(periods.isEmpty)
+        .accessibilityLabel("切换往期，当前\(periodTitle)")
     }
 
     private var periodTitle: String {
@@ -163,12 +156,12 @@ struct BiliChartHomeView: View {
         return "第\(p.period)期 · \(Self.dateText(p.publishedAt))"
     }
 
-    // MARK: 行（与 SongRow 同一套尺寸 + 全局点击特效）
+    // MARK: 行（与 SongRow 同一套尺寸 + 全局点击特效；**不显示加载菊花**）
 
-    private func row(_ item: BiliChartItem) -> some View {
+    private func row(_ item: BiliChartItem, index: Int) -> some View {
         Button {
             RowTapFlash.shared.flash(item.id)
-            Task { await playOne(item) }
+            play(at: index)
         } label: {
             HStack(spacing: Tokens.Spacing.s) {
                 Text(String(format: "%02d", item.rank))
@@ -195,15 +188,10 @@ struct BiliChartHomeView: View {
 
                 Spacer(minLength: Tokens.Spacing.xs)
 
-                if resolvingID == item.id {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.tertiary)
-                }
+                Image(systemName: "play.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.tertiary)
             }
-            // 与 SongRow 完全同口径：行高 72（minHeight，随 Dynamic Type 长高）+ 上下 4pt + 左右 4pt
             .frame(minHeight: Tokens.Size.songRowHeight)
             .padding(.vertical, Tokens.Spacing.xxs)
             .padding(.horizontal, Tokens.Spacing.xxs)
@@ -296,61 +284,25 @@ struct BiliChartHomeView: View {
 
     // MARK: 播放
 
-    private func playOne(_ item: BiliChartItem) async {
-        guard resolvingID == nil, !resolvingAll else { return }
-        resolvingID = item.id
-        defer { resolvingID = nil }
-
-        if let song = await BiliSongResolver.song(for: item) {
-            player.play(queue: [song], startAt: 0)
-            router.showPlayer = true
-        } else {
-            alertText = "没搜到《\(item.title)》的原曲，先跳过这首。"
+    /// 点行 / 播放全部 / 随机：统一交给 `BiliChartPlayback`——
+    /// 先播点中的那首，其余后台解析后**补进同一个播放列表**（不再只有一首）。
+    private func play(at index: Int) {
+        BiliChartPlayback.play(items: visibleItems,
+                               startAt: index,
+                               shuffle: false,
+                               player: player,
+                               router: router) { message in
+            alertText = message
         }
     }
 
-    /// 播放全部 / 随机：范围与酷我/网易榜单页一致——**有搜索词时只播筛选结果**
-    private func playAll(shuffle: Bool) async {
-        let targets = visibleItems
-        guard !resolvingAll, !targets.isEmpty else { return }
-        resolvingAll = true
-        progressText = "匹配 0/\(targets.count)"
-        defer {
-            resolvingAll = false
-            progressText = ""
-        }
-
-        var resolved: [Song] = []
-        let batchSize = 3
-        var index = 0
-        while index < targets.count {
-            let end = min(index + batchSize, targets.count)
-            let slice = Array(targets[index..<end])
-            let found = await withTaskGroup(of: (Int, Song?).self) { group -> [(Int, Song?)] in
-                for (offset, item) in slice.enumerated() {
-                    group.addTask { (offset, await BiliSongResolver.song(for: item)) }
-                }
-                var acc: [(Int, Song?)] = []
-                for await pair in group { acc.append(pair) }
-                return acc.sorted { $0.0 < $1.0 }
-            }
-            for (_, song) in found {
-                if let song { resolved.append(song) }
-            }
-            index = end
-            progressText = "匹配 \(index)/\(targets.count)"
-        }
-
-        guard !resolved.isEmpty else {
-            alertText = "这一期一首原曲都没匹配到，稍后再试。"
-            return
-        }
-
-        player.play(queue: shuffle ? resolved.shuffled() : resolved, startAt: 0)
-        router.showPlayer = true
-
-        if resolved.count < targets.count {
-            alertText = "\(targets.count - resolved.count) 首没搜到原曲，已跳过。"
+    private func playAll(shuffle: Bool) {
+        BiliChartPlayback.play(items: visibleItems,
+                               startAt: 0,
+                               shuffle: shuffle,
+                               player: player,
+                               router: router) { message in
+            alertText = message
         }
     }
 
@@ -384,15 +336,13 @@ struct BiliChartHomeView: View {
 // 与 `DiscoverSongRow`（酷我/网易两块共用）**逐项对齐**：
 //   · 名次 `%02d` + `.caption.weight(.semibold).monospacedDigit()`，前三名朱砂、其余次级色
 //   · 封面 46、标题 `.body.weight(.medium)`、副行 `.caption`、行高 ≥56、右侧播放图标
-//   · **不加** horizontal padding：外层 `songListCard` 已统一给 `pageMargin`
+//   · 不加 horizontal padding：外层 `songListCard` 已统一给 `pageMargin`
 //
-// `resolving` 为真时右侧换成菊花：发现页点行是**直接播放**（和另两块一致），
-// 解析期间要有反馈，不能像点了没反应。
+// 老板 2026-12-10：**点下去不显示菊花**——播放页会直接弹出，菊花纯属多余。
 
 struct BiliChartMiniRow: View {
 
     let item: BiliChartItem
-    var resolving: Bool = false
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
@@ -419,13 +369,9 @@ struct BiliChartMiniRow: View {
 
             Spacer(minLength: Tokens.Spacing.xxs)
 
-            if resolving {
-                ProgressView().controlSize(.small)
-            } else {
-                Image(systemName: "play.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.tertiary)
-            }
+            Image(systemName: "play.fill")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.tertiary)
         }
         .frame(minHeight: 56)
         .contentShape(Rectangle())

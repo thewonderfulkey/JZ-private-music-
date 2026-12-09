@@ -322,7 +322,7 @@ final class CoverImageCache: @unchecked Sendable {
         }
 
         let resolved = await CoverResolver.shared.coverURL(for: song)
-        if let raw = resolved, let url = URL(string: raw), let image = await image(for: url) {
+        if let raw = resolved, let url = URL(string: raw), let image = await loadWithRetry(url) {
             return image
         }
         // 这个地址加载不出来（404 / CDN 拒绝 / 解码失败）：拉黑它，再走下一级兜底。
@@ -332,13 +332,31 @@ final class CoverImageCache: @unchecked Sendable {
         }
 
         let fallback = await CoverResolver.shared.coverURLIgnoringOriginal(for: song)
-        if let raw = fallback, let url = URL(string: raw), let image = await image(for: url) {
+        if let raw = fallback, let url = URL(string: raw), let image = await loadWithRetry(url) {
             return image
         }
         if let raw = fallback {
             await CoverResolver.shared.markDead(raw, for: song)
         }
+
+        // 最后一道：直接用歌曲自带的 picURL。
+        // 2026-12-10（录屏："切歌不换封面"）：有些歌 resolver 兜不下来，但地址本身是好的，
+        // 少了这一道就永久停在占位图。
+        let direct = song.picURL ?? ""
+        if !direct.isEmpty, direct != resolved, direct != fallback,
+           let url = URL(string: direct), let image = await loadWithRetry(url) {
+            return image
+        }
         return nil
+    }
+
+    /// 单张封面：失败后 400ms 再试一次。
+    /// 弱网 / CDN 抖动时第一次经常空手而归，而封面加载失败会一直停在占位图（录屏里的现象）。
+    private func loadWithRetry(_ url: URL) async -> UIImage? {
+        if let image = await image(for: url) { return image }
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        guard !Task.isCancelled else { return nil }
+        return await image(for: url)
     }
 
     func clear() {

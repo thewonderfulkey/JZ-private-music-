@@ -180,6 +180,9 @@ struct NowPlayingView: View {
             coverImage = nil
             return
         }
+        // 2026-12-10（老板录屏）：切歌后封面还挂着**上一首**的图，被当成"没换封面"。
+        // 换歌的当下先清掉，宁可短暂占位，也不显示错的封面。
+        coverImage = nil
         let image = await CoverImageCache.shared.image(for: song)
         guard !Task.isCancelled else { return }
         guard player.currentSong?.id == song.id else { return }

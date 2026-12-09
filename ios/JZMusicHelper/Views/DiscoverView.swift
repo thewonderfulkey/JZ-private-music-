@@ -38,8 +38,6 @@ struct DiscoverView: View {
     /// 轻提示（换一批之后的确认）
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
-    /// B站模块正在解析的那一首（点行直接播放；解析期间行尾显示菊花）
-    @State private var biliResolvingID: String?
 
     var body: some View {
         ScrollView {
@@ -666,13 +664,12 @@ struct DiscoverView: View {
             .padding(.horizontal, Tokens.Spacing.pageMargin)
 
             songListCard(count: min(biliFeed.items.count, 21)) { index in
-                let item = biliFeed.items[index]
-                // 老板 2026-12-10：发现页点行要**直接播放**（与酷我/网易两块一致），
-                // 不是像「查看全部」那样跳进详情页。
+                // 老板 2026-12-10：点行**直接播放**、且播放列表要是整期（不是只有这一首）；
+                // 点下去不显示菊花（播放页会直接弹出）。整个流程走 `BiliChartPlayback`。
                 Button {
-                    playBili(item)
+                    playBili(at: index)
                 } label: {
-                    BiliChartMiniRow(item: item, resolving: biliResolvingID == item.id)
+                    BiliChartMiniRow(item: biliFeed.items[index])
                 }
                 .buttonStyle(.press)
             }
@@ -707,19 +704,16 @@ struct DiscoverView: View {
 
     // MARK: 播放
 
-    /// B站模块点行：先搜到"同一首歌"再播（3 秒内一般够），解析期间行尾菊花。
-    /// 搜不到就轻提示，**不静默失败、也不拿第一条结果凑数**。
-    private func playBili(_ item: BiliChartItem) {
-        guard biliResolvingID == nil else { return }
-        biliResolvingID = item.id
-        Task {
-            defer { biliResolvingID = nil }
-            if let song = await BiliSongResolver.song(for: item) {
-                play([song], at: 0)
-            } else {
-                Haptics.refresh()
-                flash("没搜到《\(item.title)》的原曲")
-            }
+    /// 发现页 B站模块点行：**整期当队列**——先播点中那首，其余后台解析后补进播放列表。
+    /// 统一走 `BiliChartPlayback`，以后接新榜单模块照抄这一套，不许再写"只有一首"的版本。
+    private func playBili(at index: Int) {
+        BiliChartPlayback.play(items: biliFeed.items,
+                               startAt: index,
+                               shuffle: false,
+                               player: player,
+                               router: router) { message in
+            Haptics.refresh()
+            flash(message)
         }
     }
 
