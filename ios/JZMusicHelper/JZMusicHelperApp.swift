@@ -17,6 +17,8 @@ struct JZMusicHelperApp: App {
     @State private var discoverFeed = MainActor.assumeIsolated { DiscoverFeed() }
     @State private var squareFeed = MainActor.assumeIsolated { SquareFeed() }
     @State private var artistFeed = MainActor.assumeIsolated { ArtistFeed() }
+    /// B站「全站音乐榜」模块（发现页；接口失效整块隐藏）
+    @State private var biliFeed = MainActor.assumeIsolated { BiliChartFeed() }
     @State private var router = AppRouter()
 
     /// 开屏动画：只在**这次进程的第一次**显示（App 的 @State 一个进程只初始化一次，
@@ -70,6 +72,7 @@ struct JZMusicHelperApp: App {
                     .environment(discoverFeed)
                     .environment(squareFeed)
                     .environment(artistFeed)
+                    .environment(biliFeed)
                     .environment(router)
                     .environmentObject(downloads)
                     // 开屏期间首页既点不到，VoiceOver 也读不到（否则读屏会把底下整页念一遍）

@@ -22,6 +22,8 @@ struct DiscoverView: View {
     @Environment(DiscoverFeed.self) private var feed
     @Environment(SquareFeed.self) private var squareFeed
     @Environment(ArtistFeed.self) private var artistFeed
+    /// B站「全站音乐榜」模块（老板 2026-12-09；接口失效整块隐藏）
+    @Environment(BiliChartFeed.self) private var biliFeed
     /// 导入进来的歌单（本地快照）。没有导入时这一整块不渲染，最近播放直接接最新单曲。
     @Environment(MyPlaylistStore.self) private var myPlaylists
     @Environment(AppRouter.self) private var router
@@ -52,6 +54,11 @@ struct DiscoverView: View {
                 hotSection
                 // 发现页 2.0：热门音乐的第二行（网易官方热歌榜，与酷我榜并列）
                 neteaseHotSection
+                // 老板 2026-12-09：B站全站音乐榜放在「网易热歌榜」与「歌单广场」之间；
+                // 接口失效 / 没数据时**整块不渲染**（不留"暂无"占位）
+                if biliFeed.isVisible {
+                    biliSection
+                }
                 // 第三十五轮（老板）：歌单广场放到最下面
                 squareSection
                 // 迷你播放条是浮层（第五轮反馈 ⑨：它会压住最后一条），末尾显式让出高度
@@ -133,6 +140,8 @@ struct DiscoverView: View {
         LaunchBreadcrumbs.mark("discover-load-hot")
         await feed.loadHotIfNeeded()
         await feed.loadNeteaseHotIfNeeded()
+        LaunchBreadcrumbs.mark("discover-load-bili")
+        await biliFeed.loadIfNeeded()
         LaunchBreadcrumbs.mark("discover-load-square")
         await squareFeed.loadIfNeeded()
         await feed.loadNeteasePlaylistsIfNeeded()
@@ -144,7 +153,8 @@ struct DiscoverView: View {
         async let daily: Void = feed.refreshAll(recent: library.recentSongs)
         async let square: Void = squareFeed.refreshAll()
         async let artists: Void = artistFeed.refresh()
-        _ = await (daily, square, artists)
+        async let bili: Void = biliFeed.reload()
+        _ = await (daily, square, artists, bili)
     }
 
     /// 快捷指令「搜索歌曲」把词塞进 router，回到发现页时自动把搜索页推到前台
@@ -626,6 +636,40 @@ struct DiscoverView: View {
                         .buttonStyle(.press)
                     }
                 }
+            }
+        }
+    }
+
+    // MARK: B站全站音乐榜（老板 2026-12-09）
+    //
+    // 位置：网易热歌榜之下、歌单广场之上（代码里歌单广场一直排在最下面）。
+    // 版式照抄上面两块：标题 + 3 行一页 + 查看全部。
+    // 行点击进详情页——匹配取流在详情页里做，发现页里不出现"转圈行"。
+    private var biliSection: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
+                Text("Bilibili全站音乐榜")
+                    .font(FontRole.sectionTitle)
+                if let period = biliFeed.period {
+                    Text("第\(period.period)期")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .monospacedDigit()
+                }
+                Spacer()
+                NavigationLink("查看全部") { BiliChartHomeView() }
+                    .font(.footnote)
+                    .foregroundStyle(Tokens.Palette.vermilion)
+            }
+            .padding(.horizontal, Tokens.Spacing.pageMargin)
+
+            songListCard(count: min(biliFeed.items.count, 21)) { index in
+                NavigationLink {
+                    BiliChartHomeView()
+                } label: {
+                    BiliChartMiniRow(item: biliFeed.items[index])
+                }
+                .buttonStyle(.press)
             }
         }
     }
