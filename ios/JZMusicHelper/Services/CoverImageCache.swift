@@ -106,7 +106,25 @@ final class CoverImageCache: @unchecked Sendable {
                 return onDisk
             }
 
-            // ② 网络
+            // ② 网络：整条取图链过**全局并发闸**（一次最多 `CoverFetchGate.limit` 张）
+            //
+            // 老板 2026-12-09：广场改三列后一屏可见封面从约 5 张变 9 张，怕别的机型内存吃不住。
+            // 拿不到名额就 30ms 后再问，最多等 10 秒；等不到本次放弃（显示占位，下次出现会重试），
+            // **不会**把这封面标成"永久失败"。
+            let fetchDeadline = Date().addingTimeInterval(10)
+            var acquiredSlot = false
+            while !acquiredSlot {
+                if Task.isCancelled { return nil }
+                acquiredSlot = CoverFetchGate.shared.tryAcquire()
+                if acquiredSlot { break }
+                if Date() >= fetchDeadline {
+                    LaunchBreadcrumbs.event("封面", "排队超时 \(url.host ?? "")")
+                    return nil
+                }
+                try? await Task.sleep(nanoseconds: 30_000_000)
+            }
+            defer { CoverFetchGate.shared.release() }
+
             var request = URLRequest(url: url)
             request.timeoutInterval = 15
             request.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
@@ -433,4 +451,50 @@ final class DecodeGauge: @unchecked Sendable {
 
     /// 快照里的一格：`2跑/27等`
     var text: String { "\(running)跑/\(waiting)等" }
+}
+
+// MARK: - 封面取图并发闸（2026-12-09）
+
+/// 全 App 同时最多几张封面在「网络 + 解码」。
+///
+/// 老板 2026-12-09：「写死一个请求封面的并发数量限制，一次最多请求 n 个封面，
+/// 这样就不会导致爆栈闪退，以后再修改兼容性也会非常好」。
+///
+/// 与 `ImageDecodeGate` 的分工（两道闸，别合并）：
+/// - `ImageDecodeGate`（上限 2）只闸**全图兜底解码**——一张 4000×4000 就是 64MB；
+/// - 这里闸**整条取图链**：一屏 9 张封面不会同时起 9 个请求 + 9 次解码。
+///
+/// **上限 4**：广场三列时一屏最多 9 张，4 路并发能在半屏内把可见封面填满，
+/// 峰值内存约 4×360KB。要调只改 `limit` 这一个数，别在调用点散着改。
+///
+/// 排队纪律与 `decode` 一致：**轮询，不用 continuation**——
+/// 调用方 Task 被取消时 continuation 不会 resume，Swift 会按泄露直接崩（v2.4.194 的教训）。
+final class CoverFetchGate: @unchecked Sendable {
+
+    static let shared = CoverFetchGate()
+
+    /// 全 App 封面取图并发上限（写死）
+    static let limit = 4
+
+    private let lock = NSLock()
+    private var running = 0
+
+    func tryAcquire() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard running < Self.limit else { return false }
+        running += 1
+        return true
+    }
+
+    func release() {
+        lock.lock()
+        running = max(0, running - 1)
+        lock.unlock()
+    }
+
+    /// 当前在途张数（诊断用；不参与判断）
+    var current: Int {
+        lock.lock(); defer { lock.unlock() }
+        return running
+    }
 }
