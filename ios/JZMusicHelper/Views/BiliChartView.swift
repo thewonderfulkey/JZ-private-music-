@@ -2,18 +2,16 @@ import SwiftUI
 
 // MARK: - B站「全站音乐榜」详情页
 //
-// 老板 2026-12-09 两轮反馈：
-//   ① 发现页模块的数字要和酷我/网易一致（朱砂色两位数名次）→ 见 `BiliChartMiniRow`
-//   ② 详情页「每首歌非常拥挤，参考网易云榜单和酷我榜单」→ 行改为与 `DiscoverSongRow` 同款：
-//      26pt 名次位 + 46pt 封面 + 名/副行 + 右侧播放图标，行高 ≥56，左右留 `pageMargin`
-//   ③ 「往期」太隐蔽、样式难看 → 改成一颗**胶囊按钮**（第N期 · 日期 ▾），放在 tabs 下面
-//   ④ 两个大按钮顶到屏幕边 → 换成 App 里已有的 `TextSegmentedTabs`（歌单广场「酷我|网易」同款）
+// 老板 2026-12-09 / 12-10 三轮反馈，这一版全部对齐酷我、网易两个榜单页：
+//   ① 行太挤 → 改用 `SongRow` 的**同一套尺寸**：封面 52（`Tokens.Size.songRowArtwork`）、
+//      行高 72（`Tokens.Size.songRowHeight`）、上下各 4pt、字号走 `FontRole.songTitle/songSubtitle`
+//   ② 点行没有全局点击特效 → 补 `RowTapFlash.shared.flash` + `.tapFlashRow(id)`（与酷我榜一致）
+//   ③ 「往期」太隐蔽 → 胶囊按钮 `第N期 · 日期 ▾`
+//   ④ 两个大按钮顶边 → `TextSegmentedTabs`（歌单广场同款）
+//   ⑤ 缺酷我/网易有的细节 → 补「本页搜索 + N 首计数 + 搜不到提示」（`SongListHeader` 三件套）
 //
-// 版式口径全部复用现有组件，不另造一套：
-//   · 切换：`TextSegmentedTabs`
-//   · 播放全部 / 随机：`PlayAllButtons`（文字不省略，宽度按内容固定）
-//   · 行：与酷我/网易榜单行同一套间距与字号
-//   · 列表容器：`songListSurface()` + 每行自带 `pageMargin`
+// 不能补的（客观限制）：收藏爱心 / 平台胶囊 / 时长 —— 这些要等"榜单条目先解析成 Song"，
+// 而 B 站接口只给曲目身份、不给音频，解析在点播那一刻才发生。
 
 struct BiliChartHomeView: View {
 
@@ -28,10 +26,23 @@ struct BiliChartHomeView: View {
     @State private var failed = false
     @State private var showPeriods = false
 
+    /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
+    @State private var search = ListSearchState()
+
     @State private var resolvingAll = false
     @State private var progressText = ""
     @State private var resolvingID: String?
     @State private var alertText: String?
+
+    private var visibleItems: [BiliChartItem] {
+        let q = search.committed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return items }
+        return items.filter {
+            $0.title.localizedStandardContains(q)
+                || $0.singer.localizedStandardContains(q)
+                || $0.album.localizedStandardContains(q)
+        }
+    }
 
     var body: some View {
         List {
@@ -43,9 +54,6 @@ struct BiliChartHomeView: View {
                     .songListRow()
 
                 periodPill
-                    .songListRow()
-
-                actionBar
                     .songListRow()
             }
 
@@ -66,11 +74,37 @@ struct BiliChartHomeView: View {
                     .padding(.top, Tokens.Spacing.xl)
                     .songListRow()
                 } else {
-                    ForEach(items) { item in
+                    if visibleItems.isEmpty && !search.committed.isEmpty {
+                        ListNoMatchRow(query: search.committed) { search.clear() }
+                            .songListRow()
+                    }
+                    ForEach(visibleItems) { item in
                         row(item)
                     }
                     MiniPlayerSpacer()
                         .songListRow()
+                }
+            } header: {
+                if !loading && !failed {
+                    SongListHeader(songCount: visibleItems.count,
+                                   search: $search,
+                                   shownCount: visibleItems.count,
+                                   onPlayAll: { Task { await playAll(shuffle: false) } },
+                                   onShuffle: { Task { await playAll(shuffle: true) } }) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("共 \(items.count) 首")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                            if resolvingAll {
+                                Text(progressText)
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
+                                    .monospacedDigit()
+                            }
+                        }
+                    }
+                    .songListRow()
                 }
             }
         }
@@ -83,6 +117,7 @@ struct BiliChartHomeView: View {
         .task { await load(kind: kind) }
         .onChange(of: kind) { _, newValue in
             selected = nil
+            search.clear()
             Task { await load(kind: newValue) }
         }
         .sheet(isPresented: $showPeriods) { periodSheet }
@@ -93,12 +128,11 @@ struct BiliChartHomeView: View {
         }
     }
 
-    // MARK: 期数（可见的胶囊按钮，不再是一行小字）
+    // MARK: 期数（胶囊按钮）
 
     private var periodPill: some View {
         HStack(spacing: Tokens.Spacing.s) {
             Button {
-                // 第三十三轮口径：普通点击不给触觉，反馈统一走 `.press` 的视觉高亮
                 showPeriods = true
             } label: {
                 HStack(spacing: 6) {
@@ -129,33 +163,11 @@ struct BiliChartHomeView: View {
         return "第\(p.period)期 · \(Self.dateText(p.publishedAt))"
     }
 
-    // MARK: 播放全部 / 随机
-
-    private var actionBar: some View {
-        HStack(spacing: Tokens.Spacing.s) {
-            PlayAllButtons(isEnabled: !items.isEmpty && !resolvingAll) {
-                Task { await playAll(shuffle: false) }
-            } onShuffle: {
-                Task { await playAll(shuffle: true) }
-            }
-
-            if resolvingAll {
-                Text(progressText)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
-    }
-
-    // MARK: 行（与酷我/网易榜单行同款：名次 + 46 封面 + 名/副行 + 播放图标）
+    // MARK: 行（与 SongRow 同一套尺寸 + 全局点击特效）
 
     private func row(_ item: BiliChartItem) -> some View {
         Button {
+            RowTapFlash.shared.flash(item.id)
             Task { await playOne(item) }
         } label: {
             HStack(spacing: Tokens.Spacing.s) {
@@ -166,21 +178,22 @@ struct BiliChartHomeView: View {
                     .foregroundStyle(item.rank <= 3 ? Tokens.Palette.vermilion : Color.secondary)
                     .frame(width: 26, alignment: .trailing)
 
-                RemoteArtwork(url: item.cover, size: 46)
+                RemoteArtwork(url: item.cover, size: Tokens.Size.songRowArtwork)
                     .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.artworkSmall,
                                                 style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title)
-                        .font(.body.weight(.medium))
+                        .font(FontRole.songTitle)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Text(Self.subtitle(item))
-                        .font(.caption)
+                        .font(FontRole.songSubtitle)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
 
-                Spacer(minLength: Tokens.Spacing.xxs)
+                Spacer(minLength: Tokens.Spacing.xs)
 
                 if resolvingID == item.id {
                     ProgressView().controlSize(.small)
@@ -190,11 +203,15 @@ struct BiliChartHomeView: View {
                         .foregroundStyle(.tertiary)
                 }
             }
-            .frame(minHeight: 56)
+            // 与 SongRow 完全同口径：行高 72（minHeight，随 Dynamic Type 长高）+ 上下 4pt + 左右 4pt
+            .frame(minHeight: Tokens.Size.songRowHeight)
+            .padding(.vertical, Tokens.Spacing.xxs)
+            .padding(.horizontal, Tokens.Spacing.xxs)
             .padding(.horizontal, Tokens.Spacing.pageMargin)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .tapFlashRow(item.id)
         .songListRow()
         .accessibilityLabel("第 \(item.rank) 名，\(item.title)，\(item.singer)")
         .accessibilityHint("点一下播放原曲")
@@ -292,23 +309,23 @@ struct BiliChartHomeView: View {
         }
     }
 
-    /// 播放全部 / 随机：先把整期匹配成可播队列（3 路并发），再起播
+    /// 播放全部 / 随机：范围与酷我/网易榜单页一致——**有搜索词时只播筛选结果**
     private func playAll(shuffle: Bool) async {
-        guard !resolvingAll, !items.isEmpty else { return }
+        let targets = visibleItems
+        guard !resolvingAll, !targets.isEmpty else { return }
         resolvingAll = true
-        progressText = "匹配 0/\(items.count)"
+        progressText = "匹配 0/\(targets.count)"
         defer {
             resolvingAll = false
             progressText = ""
         }
 
         var resolved: [Song] = []
-        let all = items
         let batchSize = 3
         var index = 0
-        while index < all.count {
-            let end = min(index + batchSize, all.count)
-            let slice = Array(all[index..<end])
+        while index < targets.count {
+            let end = min(index + batchSize, targets.count)
+            let slice = Array(targets[index..<end])
             let found = await withTaskGroup(of: (Int, Song?).self) { group -> [(Int, Song?)] in
                 for (offset, item) in slice.enumerated() {
                     group.addTask { (offset, await BiliSongResolver.song(for: item)) }
@@ -321,7 +338,7 @@ struct BiliChartHomeView: View {
                 if let song { resolved.append(song) }
             }
             index = end
-            progressText = "匹配 \(index)/\(all.count)"
+            progressText = "匹配 \(index)/\(targets.count)"
         }
 
         guard !resolved.isEmpty else {
@@ -332,8 +349,8 @@ struct BiliChartHomeView: View {
         player.play(queue: shuffle ? resolved.shuffled() : resolved, startAt: 0)
         router.showPlayer = true
 
-        if resolved.count < all.count {
-            alertText = "\(all.count - resolved.count) 首没搜到原曲，已跳过。"
+        if resolved.count < targets.count {
+            alertText = "\(targets.count - resolved.count) 首没搜到原曲，已跳过。"
         }
     }
 
@@ -364,15 +381,18 @@ struct BiliChartHomeView: View {
 
 // MARK: - 发现页模块用的小行
 //
-// 与 `DiscoverSongRow` **逐项对齐**（老板 2026-12-09：「数字颜色和酷我以及网易的不一样，想要保持一致」）：
-//   · 名次：`%02d` + `.caption.weight(.semibold).monospacedDigit()`，前三名朱砂色，其余次级色
-//   · 封面 46、标题 `.body.weight(.medium)`、副行 `.caption`
-//   · 行高 ≥56，右侧播放图标
-// 这里**不加** horizontal padding：外层 `songListCard` 已经统一给 `pageMargin`（与另两块一致）。
+// 与 `DiscoverSongRow`（酷我/网易两块共用）**逐项对齐**：
+//   · 名次 `%02d` + `.caption.weight(.semibold).monospacedDigit()`，前三名朱砂、其余次级色
+//   · 封面 46、标题 `.body.weight(.medium)`、副行 `.caption`、行高 ≥56、右侧播放图标
+//   · **不加** horizontal padding：外层 `songListCard` 已统一给 `pageMargin`
+//
+// `resolving` 为真时右侧换成菊花：发现页点行是**直接播放**（和另两块一致），
+// 解析期间要有反馈，不能像点了没反应。
 
 struct BiliChartMiniRow: View {
 
     let item: BiliChartItem
+    var resolving: Bool = false
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.s) {
@@ -399,9 +419,13 @@ struct BiliChartMiniRow: View {
 
             Spacer(minLength: Tokens.Spacing.xxs)
 
-            Image(systemName: "play.fill")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.tertiary)
+            if resolving {
+                ProgressView().controlSize(.small)
+            } else {
+                Image(systemName: "play.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
         }
         .frame(minHeight: 56)
         .contentShape(Rectangle())

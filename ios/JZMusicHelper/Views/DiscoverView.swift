@@ -38,6 +38,8 @@ struct DiscoverView: View {
     /// 轻提示（换一批之后的确认）
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
+    /// B站模块正在解析的那一首（点行直接播放；解析期间行尾显示菊花）
+    @State private var biliResolvingID: String?
 
     var body: some View {
         ScrollView {
@@ -664,10 +666,13 @@ struct DiscoverView: View {
             .padding(.horizontal, Tokens.Spacing.pageMargin)
 
             songListCard(count: min(biliFeed.items.count, 21)) { index in
-                NavigationLink {
-                    BiliChartHomeView()
+                let item = biliFeed.items[index]
+                // 老板 2026-12-10：发现页点行要**直接播放**（与酷我/网易两块一致），
+                // 不是像「查看全部」那样跳进详情页。
+                Button {
+                    playBili(item)
                 } label: {
-                    BiliChartMiniRow(item: biliFeed.items[index])
+                    BiliChartMiniRow(item: item, resolving: biliResolvingID == item.id)
                 }
                 .buttonStyle(.press)
             }
@@ -701,6 +706,22 @@ struct DiscoverView: View {
     }
 
     // MARK: 播放
+
+    /// B站模块点行：先搜到"同一首歌"再播（3 秒内一般够），解析期间行尾菊花。
+    /// 搜不到就轻提示，**不静默失败、也不拿第一条结果凑数**。
+    private func playBili(_ item: BiliChartItem) {
+        guard biliResolvingID == nil else { return }
+        biliResolvingID = item.id
+        Task {
+            defer { biliResolvingID = nil }
+            if let song = await BiliSongResolver.song(for: item) {
+                play([song], at: 0)
+            } else {
+                Haptics.refresh()
+                flash("没搜到《\(item.title)》的原曲")
+            }
+        }
+    }
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
