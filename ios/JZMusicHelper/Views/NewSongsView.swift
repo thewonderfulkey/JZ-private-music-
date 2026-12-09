@@ -36,15 +36,15 @@ struct NewSongsView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0,
-                           pinnedViews: [.sectionHeaders]) {
-                    // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
-                    Section {
+            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器（见 `NowPlayingLocate.swift` 文件头）。
+            List {
+                // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
+                Section {
                     if releases.isEmpty {
                         if feed.newState == .loading || feed.newState == .idle {
                             SkeletonRows(count: 10)
                                 .padding(.top, Tokens.Spacing.xs)
+                                .songListRow()
                         } else {
                             EmptyStateView(title: "最新单曲暂时取不到",
                                            systemImage: "music.note.list",
@@ -53,38 +53,42 @@ struct NewSongsView: View {
                                 Task { await feed.refreshNewSongs() }
                             }
                             .padding(.top, Tokens.Spacing.xl)
+                            .songListRow()
                         }
                     } else {
                         if isNoMatch {
                             ListNoMatchRow(query: search.committed) { search.clear() }
+                                .songListRow()
                         }
                         ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
                             newSongRow(release, index: index)
                         }
                         // 迷你条是浮层：末尾让出高度
                         MiniPlayerSpacer()
+                            .songListRow()
                     }
-                    } header: {
-                        if !releases.isEmpty {
-                            SongListHeader(songCount: releases.count,
-                                           search: $search,
-                                           showsPlayAll: false,
-                                           shownCount: visibleReleases.count) {
-                                header
-                            }
+                } header: {
+                    if !releases.isEmpty {
+                        SongListHeader(songCount: releases.count,
+                                       search: $search,
+                                       showsPlayAll: false,
+                                       shownCount: visibleReleases.count) {
+                            header
                         }
+                        .songListRow()
                     }
                 }
-                .padding(.top, Tokens.Spacing.xs)
-                .readableWidth()
             }
+            .songListSurface()
+            .readableWidth()
             .scrollIndicators(.hidden)
             .locateToast(locator.toast)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     LocateNowPlayingButton {
+                        // 传**可见的行**（筛选后）：命中行号 = 实际会滚到的行号
                         locator.locate(current: player.currentSong,
-                                       songs: releases.map(\.song),
+                                       songs: visibleReleases.map(\.song),
                                        proxy: proxy)
                     }
                 }
@@ -143,9 +147,10 @@ struct NewSongsView: View {
         }
         .buttonStyle(.plain)
         .tapFlashRow(release.song.id)
-        .id(release.song.id)
+        // 第 84 轮：行 identity 用 `ForEach` 的 id，不再多挂 `.id()`
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以这页新歌为队列播放")
+        .songListRow()
     }
 
     /// 副行写清楚来源：这是酷我单平台的官方歌单，不冒充"四平台合并"；

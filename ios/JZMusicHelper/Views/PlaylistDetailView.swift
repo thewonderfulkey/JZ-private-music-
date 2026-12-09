@@ -45,14 +45,16 @@ struct PlaylistDetailView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0,
-                           pinnedViews: [.sectionHeaders]) {
-                    // 2026-11-27（老板）：头部三件套——播放全部/随机（原有）+ 搜索（新加），整块吸顶
-                    Section {
+            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`。这张歌单 733 首，
+            // 老容器上点一次「定位」要把中间几百行全造出来（真机冻 11.6 秒），
+            // `List` 是系统表格，跳多远都 O(1)。详见 `NowPlayingLocate.swift` 文件头。
+            List {
+                // 2026-11-27（老板）：头部三件套——播放全部/随机（原有）+ 搜索（新加），整块吸顶
+                Section {
                     if let detail {
                         if isNoMatch {
                             ListNoMatchRow(query: search.committed) { search.clear() }
+                                .songListRow()
                         }
                         ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
                             playlistRow(release, index: index)
@@ -60,6 +62,7 @@ struct PlaylistDetailView: View {
                     } else if loading {
                         SkeletonRows(count: 8)
                             .padding(.top, Tokens.Spacing.s)
+                            .songListRow()
                     } else if failed {
                         EmptyStateView(title: "歌单暂时打不开",
                                        systemImage: "music.note.list",
@@ -68,27 +71,30 @@ struct PlaylistDetailView: View {
                             Task { await load() }
                         }
                         .padding(.top, Tokens.Spacing.xl)
+                        .songListRow()
                     }
                     MiniPlayerSpacer()
-                    } header: {
-                        SongListHeader(songCount: detail?.releases.count ?? 0,
-                                       search: $search,
-                                       showsPlayAll: false,
-                                       shownCount: visibleReleases.count) {
-                            header
-                        }
+                        .songListRow()
+                } header: {
+                    SongListHeader(songCount: detail?.releases.count ?? 0,
+                                   search: $search,
+                                   showsPlayAll: false,
+                                   shownCount: visibleReleases.count) {
+                        header
                     }
+                    .songListRow()
                 }
-                .padding(.top, Tokens.Spacing.xs)
-                .readableWidth()
             }
+            .songListSurface()
+            .readableWidth()
             .scrollIndicators(.hidden)
             .locateToast(locator.toast)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     LocateNowPlayingButton {
+                        // 传**可见的行**（筛选后）：命中行号 = 实际会滚到的行号
                         locator.locate(current: player.currentSong,
-                                       songs: songs,
+                                       songs: visibleReleases.map(\.song),
                                        proxy: proxy)
                     }
                 }
@@ -191,9 +197,10 @@ struct PlaylistDetailView: View {
         }
         .buttonStyle(.plain)
         .tapFlashRow(release.song.id)
-        .id(release.song.id)
+        // 第 84 轮：行 identity 就是 `ForEach` 的 id，不再多挂 `.id()`（下载页第 42 轮）
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以整张歌单为队列播放")
+        .songListRow()
     }
 
     // MARK: 取数

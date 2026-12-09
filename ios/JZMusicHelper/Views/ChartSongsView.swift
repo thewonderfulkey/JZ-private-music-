@@ -43,23 +43,27 @@ struct ChartSongsView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0,
-                           pinnedViews: [.sectionHeaders]) {
-                    // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
-                    Section {
+            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`。定位要跨几百行，
+            // 懒加载栈只能靠"把中间每一行造出来"算坐标，真机就是 5–11 秒的整屏冻结；
+            // `List` 是系统表格，只造屏幕上那几行，跳多远都 O(1)（下载页一直这么干）。
+            List {
+                // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
+                Section {
                     if let page {
                         if isNoMatch {
                             ListNoMatchRow(query: search.committed) { search.clear() }
+                                .songListRow()
                         }
                         ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                             chartRow(song, index: index)
                         }
                         // 迷你条是浮层：末尾让出高度（第五轮反馈 ⑨）
                         MiniPlayerSpacer()
+                            .songListRow()
                     } else if loading {
                         SkeletonRows(count: 10)
                             .padding(.top, Tokens.Spacing.xs)
+                            .songListRow()
                     } else if failed {
                         EmptyStateView(title: "榜单暂时取不到",
                                        systemImage: "chart.bar",
@@ -68,28 +72,31 @@ struct ChartSongsView: View {
                             Task { await load(force: true) }
                         }
                         .padding(.top, Tokens.Spacing.xl)
+                        .songListRow()
                     }
-                    } header: {
-                        if let page {
-                            SongListHeader(songCount: page.songs.count,
-                                           search: $search,
-                                           showsPlayAll: false,
-                                           shownCount: visibleSongs.count) {
-                                header(page)
-                            }
+                } header: {
+                    if let page {
+                        SongListHeader(songCount: page.songs.count,
+                                       search: $search,
+                                       showsPlayAll: false,
+                                       shownCount: visibleSongs.count) {
+                            header(page)
                         }
+                        .songListRow()
                     }
                 }
-                .padding(.top, Tokens.Spacing.xs)
-                .readableWidth()
             }
+            .songListSurface()
+            .readableWidth()
             .scrollIndicators(.hidden)
             .locateToast(locator.toast)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     LocateNowPlayingButton {
+                        // 传**这一页可见的行**（筛选后）：定位命中的就是会滚到的那一行；
+                        // 传全量会让"这是第几行"和实际行号对不上（筛了搜索词时）。
                         locator.locate(current: player.currentSong,
-                                       songs: page?.songs ?? [],
+                                       songs: visibleSongs,
                                        proxy: proxy)
                     }
                 }
@@ -124,10 +131,12 @@ struct ChartSongsView: View {
         }
         .buttonStyle(.plain)
         .tapFlashRow(song.id)
-        .id(song.id)
+        // 第 84 轮：`List` 行的 identity 就是 `ForEach` 的元素 id，不再多挂一层 `.id()`
+        // （下载页第 42 轮的教训：每行每帧多算一次身份，真机上很贵）。
         .locatedFlash(active: locator.isHighlighted(song))
         .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")
         .accessibilityHint("点一下以整榜为队列播放")
+        .songListRow()
     }
 
     // MARK: 头部

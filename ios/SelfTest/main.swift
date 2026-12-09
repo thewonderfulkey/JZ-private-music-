@@ -4953,6 +4953,61 @@ do {
     check("译名不同不认（宁可不定位，也不跳错行）", ListLocate.index(of: krPlaying, in: [kr]) == nil)
 }
 
+// MARK: - 84 定位滑行计划（第 84 轮，2026-12-09）
+//
+// 老板录屏："我的歌单里点定位会卡死，必须等待"。根因是 `LazyVStack` 上远跳要把中间
+// 每一行先造出来（真机 5.3s + 6.2s 两段整屏冻结、画面停在旧内容上）。现在歌曲列表统一
+// 换成 `List`（O(1)），定位拆两拍：先瞬移到目标上方 7 行，再软弹簧滑进正中。
+// 下面钉住"拆在哪、边界怎么走"，改数值前先让这几条过。
+
+section("定位滑行计划（LocateGlide）")
+
+do {
+    let settle = LocateGlide.settleRows
+
+    let far = LocateGlide.plan(target: 239, count: 733)
+    check("远跳：第①拍落在目标上方 \(settle) 行",
+          far.jump == 239 - settle,
+          "jump=\(String(describing: far.jump))")
+    check("远跳：第②拍要滑", far.animated)
+
+    let first = LocateGlide.plan(target: 0, count: 733)
+    check("第 0 行：不瞬移、不滑（只闪一下）", first.jump == nil && !first.animated)
+
+    let near = LocateGlide.plan(target: 3, count: 733)
+    check("第 3 行：从顶上滑下来（落点 0）",
+          near.jump == 0 && near.animated,
+          "jump=\(String(describing: near.jump))")
+
+    let edge = LocateGlide.plan(target: settle, count: 733)
+    check("正好在 settle 行：落点 0 且要滑",
+          edge.jump == 0 && edge.animated,
+          "jump=\(String(describing: edge.jump))")
+
+    let last = LocateGlide.plan(target: 732, count: 733)
+    check("最后一行：落点 = 末行 − settle",
+          last.jump == 732 - settle && last.animated,
+          "jump=\(String(describing: last.jump))")
+
+    let over = LocateGlide.plan(target: 999, count: 733)
+    check("越界下标夹到末行",
+          over.jump == 732 - settle,
+          "jump=\(String(describing: over.jump))")
+
+    let under = LocateGlide.plan(target: -5, count: 733)
+    check("负下标夹到第 0 行（不动）", under.jump == nil && !under.animated)
+
+    let empty = LocateGlide.plan(target: 3, count: 0)
+    check("空列表：不动、不滑", empty.jump == nil && !empty.animated)
+
+    check("滑行时长在 0.2–0.6 秒之间（短了看不出滑、长了拖沓）",
+          LocateGlide.durationSeconds >= 0.2 && LocateGlide.durationSeconds <= 0.6,
+          "\(LocateGlide.durationSeconds)")
+    check("两拍之间至少隔一帧（16ms），否则两次 scrollTo 挤进同一帧",
+          LocateGlide.prepMilliseconds >= 16,
+          "\(LocateGlide.prepMilliseconds)")
+}
+
 // MARK: - 第四十五轮（2026-11-21）：酷狗取流 / 网易 meting / QQ 兜底三件事
 //
 // 老板当晚的三个现象：周杰伦还播那句提示音、QQ 一直"超时"、源不够壮。

@@ -260,40 +260,44 @@ struct MyPlaylistDetailView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0,
-                           pinnedViews: [.sectionHeaders]) {
-                    // 2026-11-27（老板）：头部三件套——播放全部/随机（原有）+ 搜索（新加），整块吸顶
-                    Section {
+            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`。老板这次报的"我的歌单定位卡死"
+            // 就是这一页（733 首的网易「我喜欢的音乐」），真机两次定位分别冻 11.6s / 8.5s。
+            // 详见 `NowPlayingLocate.swift` 文件头。
+            List {
+                // 2026-11-27（老板）：头部三件套——播放全部/随机（原有）+ 搜索（新加），整块吸顶
+                Section {
                     if let playlist {
                         if isNoMatch {
                             ListNoMatchRow(query: search.committed) { search.clear() }
+                                .songListRow()
                         }
                         ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                             importedRow(song, index: index)
                         }
                         MiniPlayerSpacer()
+                            .songListRow()
                     } else {
                         // 详情页开着的时候在设置里把这个歌单删了：给一句实话，不留空白页
                         EmptyStateView(title: "这个歌单已经不在了",
                                        systemImage: "music.note.list",
                                        description: "回设置里重新导入一次")
                             .padding(.top, Tokens.Spacing.xl)
+                            .songListRow()
                     }
-                    } header: {
-                        if let playlist {
-                            SongListHeader(songCount: playlist.songs.count,
-                                           search: $search,
-                                           showsPlayAll: false,
-                                           shownCount: visibleSongs.count) {
-                                header(playlist)
-                            }
+                } header: {
+                    if let playlist {
+                        SongListHeader(songCount: playlist.songs.count,
+                                       search: $search,
+                                       showsPlayAll: false,
+                                       shownCount: visibleSongs.count) {
+                            header(playlist)
                         }
+                        .songListRow()
                     }
                 }
-                .padding(.top, Tokens.Spacing.xs)
-                .readableWidth()
             }
+            .songListSurface()
+            .readableWidth()
             .scrollIndicators(.hidden)
             .locateToast(locator.toast)
             .toolbar {
@@ -307,8 +311,9 @@ struct MyPlaylistDetailView: View {
                         .accessibilityLabel("删除歌单「\(playlist.name)」")
                     }
                     LocateNowPlayingButton {
+                        // 传**可见的行**（筛选后）：命中行号 = 实际会滚到的行号
                         locator.locate(current: player.currentSong,
-                                       songs: playlist?.songs ?? [],
+                                       songs: visibleSongs,
                                        proxy: proxy)
                     }
                 }
@@ -381,9 +386,10 @@ struct MyPlaylistDetailView: View {
         }
         .buttonStyle(.plain)
         .tapFlashRow(song.id)
-        .id(song.id)
+        // 第 84 轮：行 identity 就是 `ForEach` 的 id，不再多挂 `.id()`（下载页第 42 轮）
         .locatedFlash(active: locator.isHighlighted(song))
         .accessibilityHint("点一下以整张歌单为队列播放")
+        .songListRow()
     }
 
     // MARK: 播放

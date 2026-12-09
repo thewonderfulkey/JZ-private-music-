@@ -22,6 +22,8 @@ struct FavoritesView: View {
     /// 真正会"回到顶部"的是滚动位置，所以这里把停留的那一行记进 `@SceneStorage`，重进页面自动回到原处。
     @State private var scrollTarget: String?
     @SceneStorage("favorites.scroll.anchor") private var savedAnchor: String = ""
+    /// 第 84 轮：这次进页面只恢复一次（避免每次 body 重算都滚回去）
+    @State private var didRestore = false
     /// 「整理重复」入口（灰区才出现，不主动弹）
     @State private var showDuplicates = false
     /// 收藏页本地搜索（在去重后的列表上过滤）
@@ -59,58 +61,72 @@ struct FavoritesView: View {
                 emptyState
             } else {
                 ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                            // 2026-11-27（老板）：搜索框出现后滑动列表必须一直可见 → 整块头部吸顶
-                            Section {
-                                if isNoMatch {
-                                    // 头部（含搜索框）仍然常驻，这里只替换列表区
-                                    ListNoMatchRow(query: search.committed) { search.clear() }
-                                } else {
+                    // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器。
+                    // 懒加载栈上"定位"要跨多少行就造多少行，跨度一大就整屏冻住；
+                    // `List` 是系统表格，跳多远都 O(1)。详见 `NowPlayingLocate.swift` 文件头。
+                    List {
+                        // 2026-11-27（老板）：搜索框出现后滑动列表必须一直可见 → 整块头部吸顶
+                        Section {
+                            if isNoMatch {
+                                // 头部（含搜索框）仍然常驻，这里只替换列表区
+                                ListNoMatchRow(query: search.committed) { search.clear() }
+                                    .songListRow()
+                            } else {
                                 ForEach(Array(filteredFavorites.enumerated()), id: \.element.id) { index, song in
-                                Button {
-                                    // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-                                    // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
-                                    // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
-                                    RowTapFlash.shared.flash(song.id)
-                                    library.recordPlayed(song)
-                                    RowTap.afterHighlight {
-                                        player.play(queue: filteredFavorites, startAt: index)
-                                        router.showPlayer = true
+                                    Button {
+                                        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
+                                        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+                                        // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+                                        RowTapFlash.shared.flash(song.id)
+                                        library.recordPlayed(song)
+                                        // 第 84 轮：`List` 上不再靠 `.scrollPosition` 记停留位置（见下面 onAppear），
+                                        // 点过的这一行就是最可靠的"我停在哪"——顺手补一份。
+                                        noteAnchor(song.id)
+                                        RowTap.afterHighlight {
+                                            player.play(queue: filteredFavorites, startAt: index)
+                                            router.showPlayer = true
+                                        }
+                                    } label: {
+                                        SongRow(song: song,
+                                                showsFavorite: true,
+                                                isFavorite: true,
+                                                onFavorite: {
+                                                    Haptics.favorite()
+                                                    withAnimation(Tokens.Motion.favorite) {
+                                                        library.toggleFavorite(song)
+                                                    }
+                                                })
+                                            .padding(.horizontal, Tokens.Spacing.pageMargin)
                                     }
-                                } label: {
-                                    SongRow(song: song,
-                                            showsFavorite: true,
-                                            isFavorite: true,
-                                            onFavorite: {
-                                                Haptics.favorite()
-                                                withAnimation(Tokens.Motion.favorite) {
-                                                    library.toggleFavorite(song)
-                                                }
-                                            })
-                                        .padding(.horizontal, Tokens.Spacing.pageMargin)
+                                    .buttonStyle(.plain)
+                                    .tapFlashRow(song.id)
+                                    // 第 84 轮：行 identity 就是 `ForEach` 的 id，不再多挂 `.id()`
+                                    .locatedFlash(active: locator.isHighlighted(song))
+                                    .songListRow()
                                 }
-                                .buttonStyle(.plain)
-                                .tapFlashRow(song.id)
-                                // 第四十四轮：行 id 要让 ScrollViewReader 找得到
-                                .id(song.id)
-                                .locatedFlash(active: locator.isHighlighted(song))
-                            }
                             }
                             // 迷你条是浮层：末尾让出它的高度，最后一条收藏不会被压住
                             MiniPlayerSpacer()
-                            } header: {
-                                stickyListHeader
-                            }
+                                .songListRow()
+                        } header: {
+                            stickyListHeader
+                                .songListRow()
                         }
-                        .readableWidth()
-                        .scrollTargetLayout()
                     }
+                    .songListSurface()
+                    .readableWidth()
                     .scrollPosition(id: $scrollTarget)
                     .onAppear {
-                        // 回到上次停留的那一行（只在从未定位过时恢复，别和"定位到正在播放"抢）
-                        guard scrollTarget == nil, !savedAnchor.isEmpty else { return }
-                        scrollTarget = savedAnchor
+                        // 回到上次停留的那一行。走的是**定位同一套** `scrollTo`：
+                        // `List` 上 `scrollPosition` 只作"记录"用，恢复必须自己滚
+                        // （否则依赖系统是否回填绑定）。列表要先建好行才认 id → 下一拍再滚。
+                        guard !didRestore else { return }
+                        didRestore = true
+                        let anchor = savedAnchor
+                        guard !anchor.isEmpty else { return }
+                        DispatchQueue.main.async {
+                            proxy.scrollTo(anchor, anchor: .top)
+                        }
                     }
                     .onChange(of: scrollTarget) { _, new in
                         if let new, !new.isEmpty { savedAnchor = new }
@@ -120,8 +136,9 @@ struct FavoritesView: View {
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             LocateNowPlayingButton {
+                                // 传**可见的行**（筛选后）：命中行号 = 实际会滚到的行号
                                 locator.locate(current: player.currentSong,
-                                               songs: library.favorites,
+                                               songs: filteredFavorites,
                                                proxy: proxy)
                             }
                         }
@@ -134,6 +151,15 @@ struct FavoritesView: View {
         .onAppear { library.refreshDuplicateGroups() }
         .sheet(isPresented: $showDuplicates) { DuplicateReviewSheet() }
         // 第四轮（老板反馈 ③）：设置已经单独占一个 Tab，这里的齿轮撤掉，只留一个入口。
+    }
+
+    // MARK: 页面快照用的"停在哪"
+
+    /// 记下"我停在哪一行"。`List` 上 `.scrollPosition` 不一定回填，所以点击行时也补一份：
+    /// 下次进页面恢复到"上次点过的那一首"，至少不会跳回顶部（第 84 轮）。
+    private func noteAnchor(_ songID: String) {
+        guard savedAnchor != songID else { return }
+        savedAnchor = songID
     }
 
     // MARK: 头部

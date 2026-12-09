@@ -71,6 +71,9 @@ enum Tokens {
         static let favorite = Animation.bouncy(duration: 0.26)
         /// 列表状态切换
         static let stateChange = Animation.snappy(duration: 0.26)
+        /// 「定位到正在播放」最后一段滑行（第 84 轮）：不急不弹，落点要稳。
+        /// 用 `smooth` 而不是 spring：滚动位置过冲会让人以为"又滚过头了"。
+        static let listLocate = Animation.smooth(duration: LocateGlide.durationSeconds)
         /// 逐字染色单字时长（秒）
         static let perCharacterSeconds: Double = 0.14
 

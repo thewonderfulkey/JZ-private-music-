@@ -46,15 +46,15 @@ struct ArtistDetailView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0,
-                           pinnedViews: [.sectionHeaders]) {
-                    // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
-                    Section {
+            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器（见 `NowPlayingLocate.swift` 文件头）。
+            List {
+                // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
+                Section {
                     if releases.isEmpty {
                         if loading {
                             SkeletonRows(count: 8)
                                 .padding(.top, Tokens.Spacing.s)
+                                .songListRow()
                         } else if failed {
                             EmptyStateView(title: "歌手的歌暂时取不到",
                                            systemImage: "person.crop.circle",
@@ -63,6 +63,7 @@ struct ArtistDetailView: View {
                                 Task { await load() }
                             }
                             .padding(.top, Tokens.Spacing.xl)
+                            .songListRow()
                         }
                     } else {
                         Text("热门歌曲")
@@ -70,8 +71,10 @@ struct ArtistDetailView: View {
                             .padding(.horizontal, Tokens.Spacing.pageMargin)
                             .padding(.top, Tokens.Spacing.s)
                             .padding(.bottom, Tokens.Spacing.xs)
+                            .songListRow()
                         if isNoMatch {
                             ListNoMatchRow(query: search.committed) { search.clear() }
+                                .songListRow()
                         }
                         ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
                             Button {
@@ -94,37 +97,40 @@ struct ArtistDetailView: View {
                             }
                             .buttonStyle(.plain)
                             .tapFlashRow(release.song.id)
-                            // 第四十四轮：行 id 要让 ScrollViewReader 找得到
-                            .id(release.song.id)
+                            // 第 84 轮：不再挂 `.id()`，行 identity 就是 `ForEach` 的 id（见下载页第 42 轮）
                             .locatedFlash(active: locator.isHighlighted(release.song))
                             .accessibilityHint("点一下以这位歌手的歌为队列播放")
+                            .songListRow()
                         }
                         // 2026-11-27（老板）：底部给「显示更多」，接着往下翻、不与上面重复
                         moreFooter
+                            .songListRow()
                     }
                     MiniPlayerSpacer()
-                    } header: {
-                        if !releases.isEmpty {
-                            VStack(spacing: Tokens.Spacing.xs) {
-                                header
-                                ListSearchField(state: $search)
-                                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-                            }
-                            .padding(.bottom, Tokens.Spacing.xs)
-                            .background(Tokens.Palette.paper)
+                        .songListRow()
+                } header: {
+                    if !releases.isEmpty {
+                        VStack(spacing: Tokens.Spacing.xs) {
+                            header
+                            ListSearchField(state: $search)
+                                .padding(.horizontal, Tokens.Spacing.pageMargin)
                         }
+                        .padding(.bottom, Tokens.Spacing.xs)
+                        .background(Tokens.Palette.paper)
+                        .songListRow()
                     }
                 }
-                .padding(.top, Tokens.Spacing.xs)
-                .readableWidth()
             }
+            .songListSurface()
+            .readableWidth()
             .scrollIndicators(.hidden)
             .locateToast(locator.toast)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     LocateNowPlayingButton {
+                        // 传**可见的行**（筛选后）：命中行号 = 实际会滚到的行号
                         locator.locate(current: player.currentSong,
-                                       songs: songs,
+                                       songs: visibleReleases.map(\.song),
                                        proxy: proxy)
                     }
                 }

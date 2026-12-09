@@ -388,51 +388,57 @@ struct SearchView: View {
             }
 
             ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
-                            Button {
-                                // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-                                // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
-                                // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
-                                RowTapFlash.shared.flash(song.id)
-                                library.recordPlayed(song)
-                                RowTap.afterHighlight {
-                                    player.play(queue: visibleSongs, startAt: index)
-                                    router.showPlayer = true
-                                }
-                            } label: {
-                                SongRow(song: song,
-                                        showsFavorite: true,
-                                        isFavorite: library.isFavorite(song),
-                                        onFavorite: { library.toggleFavorite(song) },
-                                        // 2026-12-01：原唱/翻唱标签只在有平台证据时出现
-                                        badge: OriginalRules.searchBadge(song))
-                                    .padding(.horizontal, Tokens.Spacing.pageMargin)
+                // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与其它歌曲列表同一套容器。
+                // 搜索结果能到几百条，定位要跨整张结果；懒加载栈跨多少行就造多少行（真机整屏冻结）。
+                // 详见 `NowPlayingLocate.swift` 文件头。
+                List {
+                    ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
+                        Button {
+                            // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
+                            // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+                            // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+                            RowTapFlash.shared.flash(song.id)
+                            library.recordPlayed(song)
+                            RowTap.afterHighlight {
+                                player.play(queue: visibleSongs, startAt: index)
+                                router.showPlayer = true
                             }
-                            .buttonStyle(.plain)
-                            .tapFlashRow(song.id)
-                            // 第四十四轮：行 id 要让 ScrollViewReader 找得到
-                            .id(song.id)
-                            .locatedFlash(active: locator.isHighlighted(song))
-                        }
-
-                        if !hiddenSongs.isEmpty {
-                            hiddenFooter
-                        }
-
-                        if player.isResolving {
-                            StatusLine(kind: .progress("正在解析音源…"))
+                        } label: {
+                            SongRow(song: song,
+                                    showsFavorite: true,
+                                    isFavorite: library.isFavorite(song),
+                                    onFavorite: { library.toggleFavorite(song) },
+                                    // 2026-12-01：原唱/翻唱标签只在有平台证据时出现
+                                    badge: OriginalRules.searchBadge(song))
                                 .padding(.horizontal, Tokens.Spacing.pageMargin)
-                                .padding(.top, Tokens.Spacing.s)
                         }
-
-                        moreResultsFooter
-
-                        MiniPlayerSpacer()
+                        .buttonStyle(.plain)
+                        .tapFlashRow(song.id)
+                        // 第 84 轮：行 identity 就是 `ForEach` 的 id，不再多挂 `.id()`（下载页第 42 轮）
+                        .locatedFlash(active: locator.isHighlighted(song))
+                        .songListRow()
                     }
-                    .readableWidth()
+
+                    if !hiddenSongs.isEmpty {
+                        hiddenFooter
+                            .songListRow()
+                    }
+
+                    if player.isResolving {
+                        StatusLine(kind: .progress("正在解析音源…"))
+                            .padding(.horizontal, Tokens.Spacing.pageMargin)
+                            .padding(.top, Tokens.Spacing.s)
+                            .songListRow()
+                    }
+
+                    moreResultsFooter
+                        .songListRow()
+
+                    MiniPlayerSpacer()
+                        .songListRow()
                 }
+                .songListSurface()
+                .readableWidth()
                 .scrollIndicators(.hidden)
                 .locateToast(locator.toast)
                 .toolbar {
