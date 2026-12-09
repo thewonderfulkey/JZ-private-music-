@@ -160,7 +160,8 @@ struct NeteasePlaylistCardSkeleton: View {
     }
 }
 
-/// 广场页双列卡：封面 + 角标 + 两行歌名 + 「104 首 · 创建者」
+/// 广场页三列卡：封面 + 角标 + 两行歌名 + 「104 首 · 创建者」
+/// 老板 2026-12-09：广场从一行 2 个改成一行 3 个，标题降一档（`.footnote`）、副行 `.caption2`
 struct PlaylistGridCard: View {
 
     let summary: KuwoPlaylist.Summary
@@ -170,11 +171,11 @@ struct PlaylistGridCard: View {
             RemoteSquareArtwork(url: summary.cover)
                 .overlay(alignment: .bottomLeading) { PlayCountBadge(count: summary.playCount) }
             Text(summary.name)
-                .font(.subheadline.weight(.medium))
+                .font(.footnote.weight(.medium))
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             Text(meta)
-                .font(.caption)
+                .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .lineLimit(1)
             Spacer(minLength: 0)
@@ -191,7 +192,7 @@ struct PlaylistGridCard: View {
     }
 }
 
-/// 广场页双列卡（网易那一档）：与 `PlaylistGridCard` 同一版式，数据来自 `NeteasePlaylistBrief`
+/// 广场页三列卡（网易那一档）：与 `PlaylistGridCard` 同一版式，数据来自 `NeteasePlaylistBrief`
 struct NeteasePlaylistGridCard: View {
 
     let brief: NeteasePlaylistBrief
@@ -200,11 +201,11 @@ struct NeteasePlaylistGridCard: View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             RemoteSquareArtwork(url: brief.cover ?? "")
             Text(brief.name)
-                .font(.subheadline.weight(.medium))
+                .font(.footnote.weight(.medium))
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             Text(brief.trackCount > 0 ? "\(brief.trackCount) 首" : "网易歌单")
-                .font(.caption)
+                .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .lineLimit(1)
             Spacer(minLength: 0)

@@ -194,8 +194,11 @@ struct PlaylistSquareView: View {
         }
     }
 
+    /// 老板 2026-12-09：「现在是一行 2 个歌单……太大了，变成一行 3 个」。
+    /// 与「歌手大全」同款三列；卡片变窄后标题/副行各降一档字号（见两张 GridCard）。
     private var columns: [GridItem] {
         [GridItem(.flexible(), spacing: Tokens.Spacing.m),
+         GridItem(.flexible(), spacing: Tokens.Spacing.m),
          GridItem(.flexible())]
     }
 
@@ -221,7 +224,8 @@ struct PlaylistSquareView: View {
 
     private var skeleton: some View {
         LazyVGrid(columns: columns, spacing: Tokens.Spacing.l) {
-            ForEach(0..<6, id: \.self) { _ in
+            // 3 列 → 骨架也给 9 格（正好铺满三行），空态观感与真数据一致
+            ForEach(0..<9, id: \.self) { _ in
                 RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
                     .fill(Color.primary.opacity(0.06))
                     .aspectRatio(1, contentMode: .fit)
