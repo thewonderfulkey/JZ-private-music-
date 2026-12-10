@@ -439,6 +439,35 @@ jobs:
           wait "$VID_PID" 2>/dev/null || true
           ls -l evidence-shots/
 
+      - name: UI 测试（走五个 Tab，每步截图）
+        run: |
+          set -uo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "模拟器 $DEV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b || true
+          set +e
+          xcodebuild test \
+            -project ios/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -resultBundlePath build/uitest.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/uitest.log | grep -E "Test Case|error:|TEST (SUCCEEDED|FAILED)" | tail -40
+          TEST_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "UITEST_EXIT=$TEST_EXIT"
+          # 把 XCTest 附件（每步截图）倒出来
+          mkdir -p evidence-shots
+          xcrun xcresulttool export attachments --path build/uitest.xcresult \
+            --output-path build/uitest-attachments 2>/dev/null || true
+          find build/uitest-attachments -name '*.png' -exec cp {} evidence-shots/ \; 2>/dev/null || true
+          ls -l evidence-shots/ || true
+          if [ "$TEST_EXIT" != "0" ]; then
+            echo "::warning::UI 测试没过（先不阻塞出包，等路径稳定后再变硬）"
+          fi
+
       - name: 上传截图
         uses: actions/upload-artifact@v4
         with:

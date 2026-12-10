@@ -154,6 +154,7 @@
 		B000000000000000000000D2 /* BiliChartFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D2 /* BiliChartFeed.swift */; };
 		B000000000000000000000D4 /* TrackSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D4 /* TrackSeed.swift */; };
 		B000000000000000000000D3 /* BiliChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D3 /* BiliChartView.swift */; };
+		B0000000000000000000000A /* JZMusicHelperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000B /* JZMusicHelperUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -303,6 +304,8 @@
 		F000000000000000000000D2 /* BiliChartFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliChartFeed.swift; sourceTree = "<group>"; };
 		F000000000000000000000D4 /* TrackSeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSeed.swift; sourceTree = "<group>"; };
 		F000000000000000000000D3 /* BiliChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliChartView.swift; sourceTree = "<group>"; };
+		F0000000000000000000000B /* JZMusicHelperUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicHelperUITests.swift; sourceTree = "<group>"; };
+		F0000000000000000000000A /* JZMusicHelperUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JZMusicHelperUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -320,6 +323,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E00000000000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -328,6 +338,7 @@
 			children = (
 				G00000000000000000000002 /* JZMusicHelper */,
 				G00000000000000000000008 /* JZWidgets */,
+				G00000000000000000000009 /* JZMusicHelperUITests */,
 				G00000000000000000000006 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -531,6 +542,14 @@
 			path = JZWidgets;
 			sourceTree = "<group>";
 		};
+		G00000000000000000000009 /* JZMusicHelperUITests */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000000B /* JZMusicHelperUITests.swift */,
+			);
+			path = JZMusicHelperUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -570,6 +589,23 @@
 			productReference = F00000000000000000000046 /* JZWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		D00000000000000000000003 /* JZMusicHelperUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000000000000000000002 /* Build configuration list for PBXNativeTarget "JZMusicHelperUITests" */;
+			buildPhases = (
+				E00000000000000000000008 /* Sources */,
+				E00000000000000000000009 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				T00000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = JZMusicHelperUITests;
+			productName = JZMusicHelperUITests;
+			productReference = F0000000000000000000000A /* JZMusicHelperUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXTargetDependency section */
@@ -577,6 +613,11 @@
 			isa = PBXTargetDependency;
 			target = D00000000000000000000002 /* JZWidgets */;
 			targetProxy = P00000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		T00000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D00000000000000000000001 /* JZMusicHelper */;
+			targetProxy = P00000000000000000000002 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -587,6 +628,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D00000000000000000000002;
 			remoteInfo = JZWidgets;
+		};
+		P00000000000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D00000000000000000000001;
+			remoteInfo = JZMusicHelper;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -603,6 +651,10 @@
 					};
 					D00000000000000000000002 = {
 						CreatedOnToolsVersion = 15.0;
+					};
+					D00000000000000000000003 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = D00000000000000000000001;
 					};
 				};
 			};
@@ -622,6 +674,7 @@
 			targets = (
 				D00000000000000000000001 /* JZMusicHelper */,
 				D00000000000000000000002 /* JZWidgets */,
+				D00000000000000000000003 /* JZMusicHelperUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -816,6 +869,14 @@
 				B00000000000000000000046 /* DiscoverRules.swift in Sources */,
 				B00000000000000000000048 /* Song.swift in Sources */,
 				B00000000000000000000094 /* SongMeta.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E00000000000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000000A /* JZMusicHelperUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1032,6 +1093,42 @@
 			};
 			name = Release;
 		};
+		C0000000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = JZMusicHelper;
+			};
+			name = Debug;
+		};
+		C0000000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = JZMusicHelper;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1058,6 +1155,15 @@
 			buildConfigurations = (
 				C00000000000000000000009 /* Debug */,
 				C0000000000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000000000000000000002 /* Build configuration list for PBXNativeTarget "JZMusicHelperUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0000000000000000000000B /* Debug */,
+				C0000000000000000000000C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
