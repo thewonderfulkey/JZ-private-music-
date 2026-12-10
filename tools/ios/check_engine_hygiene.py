@@ -17,6 +17,10 @@ R1 播放范围：`playSingle(` 只许出现在 `Services/AudioPlayer.swift`（�
    兜底确实需要单曲的（例如筛着歌手时行不在当前范围内）在行尾加注释
    `// queue-fallback-ok`，并在旁边写一句为什么这里只能是单曲。
 
+R1b 同一类的另一种写法：`play(queue: [` （传一个只有一首的字面量队列）。
+   唯一合法的用法是"先播点中的那首、其余后台解析后 append"（榜单类），
+   这种要标 `// queue-first-then-append-ok`；漏了 append 就等于又只有一首。
+
 R2 身份判定：`SearchService.searchRanked(` 只许出现在白名单文件里。
    这个搜索的返回是"一堆候选"，**从里面挑一条歌**必须走 `TrackSeedResolver`
    （Services/TrackSeed.swift），它才是全局唯一那套身份口径。
@@ -47,6 +51,8 @@ PLAY_SINGLE_OK_FILES = {
     "Services/AudioPlayer.swift",
 }
 PLAY_SINGLE_ESCAPE = "queue-fallback-ok"
+# R1b：`play(queue: [` 的合法用法只有"先播这一首、其余 append"，必须显式标注
+FIRST_THEN_APPEND_ESCAPE = "queue-first-then-append-ok"
 
 # R2：允许直接调 searchRanked 的文件
 #   · SearchService.swift —— 定义
@@ -111,16 +117,28 @@ def main() -> int:
     for path in swift_files():
         name = rel(path)
         text = path.read_text(encoding="utf-8", errors="replace")
+        prev = ""
         for lineno, line in enumerate(text.splitlines(), 1):
             code = strip_comment_hash(line)
+            # 标注可以写在同一行，也可以写在上一行（读起来更清楚）
+            nearby = line + "\n" + prev
 
             # R1 playSingle
             if "playSingle(" in code and name not in PLAY_SINGLE_OK_FILES:
-                if PLAY_SINGLE_ESCAPE not in line:
+                if PLAY_SINGLE_ESCAPE not in nearby:
                     problems.append(
                         f"{name}:{lineno}  R1 用了 playSingle —— 点列表一行必须整列当队列"
-                        f"（走 QueueScope）；确实只能单曲就在行尾加 // {PLAY_SINGLE_ESCAPE} 并说明原因"
+                        f"（走 QueueScope）；确实只能单曲就加 // {PLAY_SINGLE_ESCAPE} 并说明原因"
                     )
+
+            # R1b play(queue: [ ... ])（播放引擎自己的定义处除外）
+            if ("play(queue: [" in code and FIRST_THEN_APPEND_ESCAPE not in nearby
+                    and name not in PLAY_SINGLE_OK_FILES):
+                problems.append(
+                    f"{name}:{lineno}  R1b 用了一个只有一首的字面量队列 —— 点列表一行要整列当队列"
+                    f"（QueueScope）；确实要「先播它、其余以后 append」，就标 "
+                    f"// {FIRST_THEN_APPEND_ESCAPE}"
+                )
 
             # R2 searchRanked
             if "searchRanked(" in code and name not in SEARCH_RANKED_OK_FILES:
@@ -136,6 +154,8 @@ def main() -> int:
                     f"（Services/NameMatch.swift）；确实回答的是另一个问题，就加进 "
                     f"NORMALIZER_OK_FILES 并写清是哪个问题"
                 )
+
+            prev = line
 
     # R2 附带：白名单里的文件也要求至少标一次 search-pool-ok / 或本身是引擎
     for allowed in sorted(SEARCH_RANKED_OK_FILES):

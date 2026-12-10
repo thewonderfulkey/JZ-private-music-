@@ -216,6 +216,7 @@ enum BiliChartPlayback {
                 return
             }
 
+            // queue-first-then-append-ok：先播点中的这首（不等整期），其余条目后台解析后 append
             player.play(queue: [song], startAt: 0)
             router.showPlayer = true
             if shuffle { player.setMode(.shuffle) }
