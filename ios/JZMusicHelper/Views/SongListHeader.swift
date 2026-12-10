@@ -407,50 +407,24 @@ struct SongCollectionScaffold<Content: View>: View {
     /// 离开页面时清掉本页搜索词（与原来 7 个页面的 `.onDisappear { search.clear() }` 一致）
     var clearsSearchOnDisappear: Bool = true
 
-    /// 容器样式。
-    ///
-    /// - `false`（默认，9 个歌曲列表页）：`List`。行是虚拟化的、Section 头天然吸顶，
-    ///   几百上千行也只建看得见的那几行。
-    /// - `true`（只有 B站榜）：`ScrollView + LazyVStack`。
-    ///   原因只有一个：**B站榜要在热歌榜/二创榜之间做"整块滑进滑出"**（老板 2026-12-10 18:10：
-    ///   "要上一版歌单广场的切换动画"）。`List` 会把滑出可视区的行当"离开可视区"回收 ——
-    ///   实测整列偏移 460pt 时滑到一半整片行就没了（录屏里 0.15s 全黑）。
-    ///   `LazyVStack` 里整块 `VStack` 的 `.transition(.move)` 是渲染层变换，不会触发回收。
-    ///   B站榜一期只有 20–30 行，不需要 List 的虚拟化。
-    var scrolls: Bool = false
-
-    /// `List { ... }` 或 `LazyVStack { ... }` 里面的内容（Section 由页面自己写——各页的段结构不同）
+    /// `List { ... }` 里面的内容（Section 由页面自己写——各页的段结构不同）
     @ViewBuilder var list: () -> Content
 
     var body: some View {
         ScrollViewReader { proxy in
-            container
-                .songListSurface()
-                .readableWidth()
-                .scrollIndicators(.hidden)
-                // 页面底色统一在这里上（2026-12-10：老板发现有的榜单页整页变纯黑、有的还是纸色，
-                // 原因是各页自己挂 .background，迁移时漏掉哪个就黑一页）
-                .background(Tokens.Palette.paper.ignoresSafeArea())
-                .nowPlayingLocator(locator, current: current, songs: locateSongs, proxy: proxy)
-        }
-        .onDisappear {
-            if clearsSearchOnDisappear { search.clear() }
-        }
-    }
-
-    /// 两种容器只在这里分叉，上下所有修饰符（纸底 / 定位 / 清搜索）两边共用。
-    @ViewBuilder
-    private var container: some View {
-        if scrolls {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    list()
-                }
-            }
-        } else {
             List {
                 list()
             }
+            .songListSurface()
+            .readableWidth()
+            .scrollIndicators(.hidden)
+            // 页面底色统一在这里上（2026-12-10：老板发现有的榜单页整页变纯黑、有的还是纸色，
+            // 原因是各页自己挂 .background，迁移时漏掉哪个就黑一页）
+            .background(Tokens.Palette.paper.ignoresSafeArea())
+            .nowPlayingLocator(locator, current: current, songs: locateSongs, proxy: proxy)
+        }
+        .onDisappear {
+            if clearsSearchOnDisappear { search.clear() }
         }
     }
 }
