@@ -172,6 +172,9 @@ struct SongRow: View {
                         Image(systemName: isFavorite ? "heart.fill" : "heart")
                             .font(.system(size: 16, weight: .regular))
                             .foregroundStyle(isFavorite ? Tokens.Palette.vermilion : Color.secondary)
+                            // 2026-12-10：收藏是全局最高频的一个小动作，给它一下弹跳反馈
+                            // （值驱动的 symbolEffect，不需要额外状态；iOS 17 起可用）
+                            .symbolEffect(.bounce, value: isFavorite)
                             .minimumTapTarget()
                     }
                     .buttonStyle(.press)

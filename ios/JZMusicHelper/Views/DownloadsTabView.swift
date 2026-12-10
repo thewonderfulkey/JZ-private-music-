@@ -1141,6 +1141,8 @@ struct DownloadsTabView: View {
                 Capsule().strokeBorder(
                     active ? Color.clear : Color.primary.opacity(0.10), lineWidth: 0.5)
             )
+            // 2026-12-10：筛选胶囊切换时让底色"化"过去，而不是硬切
+            .animation(.spring(response: 0.28, dampingFraction: 0.86), value: active)
         }
         .buttonStyle(.press)
         .accessibilityLabel(name.map { "\($0)，\(count) 首" } ?? "全部歌手，\(count) 首")

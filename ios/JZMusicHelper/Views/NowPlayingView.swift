@@ -1677,16 +1677,22 @@ struct PlayerQueueSheet: View {
             if player.queue.isEmpty {
                 emptyState
             } else {
-                ScrollView {
-                    LazyVStack(spacing: Tokens.Spacing.xxs) {
-                        ForEach(Array(player.queue.enumerated()), id: \.offset) { index, song in
-                            row(index: index, song: song)
+                // 老板 2026-12-10（16:20 录屏）：点开播放列表时，**直接停在正在播放那一首**，
+                // 不要让人自己划着找。所以这里要有 proxy，进来先滚到当前行（动画滚，让人看清落点）。
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: Tokens.Spacing.xxs) {
+                            ForEach(Array(player.queue.enumerated()), id: \.offset) { index, song in
+                                row(index: index, song: song)
+                                    .id(index)
+                            }
+                            Color.clear.frame(height: Tokens.Spacing.m)
                         }
-                        Color.clear.frame(height: Tokens.Spacing.m)
+                        .padding(.horizontal, Tokens.Spacing.xs)
                     }
-                    .padding(.horizontal, Tokens.Spacing.xs)
+                    .scrollIndicators(.hidden)
+                    .onAppear { scrollToCurrent(proxy) }
                 }
-                .scrollIndicators(.hidden)
             }
         }
         .background(Tokens.Palette.paper)
@@ -1696,6 +1702,19 @@ struct PlayerQueueSheet: View {
     }
 
     // MARK: 头部
+
+    /// 进来先滚到"正在播放"那一行（居中）。等一拍再滚：`LazyVStack` 要先建出目标行，
+    /// 立刻滚会落到空白处。
+    private func scrollToCurrent(_ proxy: ScrollViewProxy) {
+        guard player.queue.indices.contains(player.index) else { return }
+        let target = player.index
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            withAnimation(.easeInOut(duration: 0.28)) {
+                proxy.scrollTo(target, anchor: .center)
+            }
+        }
+    }
 
     private var header: some View {
         HStack(alignment: .center, spacing: Tokens.Spacing.s) {
@@ -1808,12 +1827,16 @@ struct PlayerQueueSheet: View {
             dismiss()
         } label: {
             HStack(spacing: Tokens.Spacing.s) {
-                // 序号列：当前项换成波形/暂停（和播放页的语义一致）
+                // 序号列：当前项换成**会动的声纹**（暂停时是暂停图标，语义与播放页一致）
                 Group {
                     if isCurrent {
-                        Image(systemName: player.isPlaying ? "waveform" : "pause.fill")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(Tokens.Palette.vermilion)
+                        if player.isPlaying {
+                            QueuePlayingBars(color: Tokens.Palette.vermilion)
+                        } else {
+                            Image(systemName: "pause.fill")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(Tokens.Palette.vermilion)
+                        }
                     } else {
                         Text("\(index + 1)")
                             .font(.caption2.monospacedDigit())
@@ -1876,6 +1899,40 @@ struct PlayerQueueSheet: View {
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// 播放列表里「正在播放」那三根会呼吸的小柱子（老板 2026-12-10：声纹要动的，不是静态图标）。
+///
+/// 为什么不用 `.symbolEffect(.variableColor)`：那套是整行图标整体变色，看着像"闪"；
+/// 这里要的是老唱片机那种三根柱子各自起伏。三根用不同时长 + 不同延迟，才不会齐刷刷地跳。
+/// 开「减弱动态效果」时**只保留静止的满高柱子**（有人会对持续动画头晕）。
+private struct QueuePlayingBars: View {
+
+    let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var animate = false
+
+    /// 三根柱子的静态高度（2.5pt 宽，最高 13pt，和 `caption2` 序号列同高）
+    private let heights: [CGFloat] = [7, 13, 9]
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(0..<3, id: \.self) { i in
+                Capsule()
+                    .fill(color)
+                    .frame(width: 2.5, height: heights[i])
+                    .scaleEffect(y: reduceMotion ? 1 : (animate ? 1 : 0.45), anchor: .bottom)
+                    .animation(reduceMotion ? nil
+                               : .easeInOut(duration: 0.42 + Double(i) * 0.08)
+                                   .repeatForever(autoreverses: true)
+                                   .delay(Double(i) * 0.1),
+                               value: animate)
+            }
+        }
+        .frame(width: 16, height: 14, alignment: .bottom)
+        .onAppear { animate = true }
+        .accessibilityHidden(true)
     }
 }
 

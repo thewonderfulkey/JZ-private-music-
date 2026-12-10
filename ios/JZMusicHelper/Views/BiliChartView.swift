@@ -15,6 +15,8 @@ struct BiliChartHomeView: View {
     @Environment(PlayerEngine.self) private var player
     @Environment(AppRouter.self) private var router
     @Environment(LibraryStore.self) private var library
+    /// 老板 2026-12-10（16:20 录屏）：「切换不够丝滑，是闪的」——动了势就要留一条关闭大动效的路
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var kind: BiliChartKind = .hot
     @State private var periods: [BiliPeriod] = []
@@ -22,6 +24,10 @@ struct BiliChartHomeView: View {
     @State private var items: [BiliChartItem] = []
     @State private var loading = true
     @State private var failed = false
+    /// 切期/切 tab 正在进行（旧内容仍然留在屏幕上，避免整屏骨架闪一下）
+    @State private var switching = false
+    /// 切 tab 的"第几次请求"：连点时只认最后一次回来的结果
+    @State private var switchToken = 0
     @State private var showPeriods = false
 
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
@@ -67,9 +73,9 @@ struct BiliChartHomeView: View {
         .task { await load(kind: kind) }
         .onDisappear { prepareTask?.cancel() }
         .onChange(of: kind) { _, newValue in
-            selected = nil
+            // 2026-12-10（老板）：切 tab 不再把旧内容清空，改走 `switchKind` 的"留着旧的、新的到了再淡入"
             search.clear()
-            Task { await load(kind: newValue) }
+            Task { await switchKind(to: newValue) }
         }
         .sheet(isPresented: $showPeriods) { periodSheet }
         .overlay(alignment: .bottom) {
@@ -113,12 +119,13 @@ struct BiliChartHomeView: View {
     @ViewBuilder
     private var chartRowsSection: some View {
         Section {
-            if loading {
+            // 只有"第一次进来、还没有任何内容"才铺骨架；切期/切 tab 时旧内容留着（见 switchKind）
+            if items.isEmpty && (loading || switching) {
                 SkeletonRows(count: 10)
                     .padding(.horizontal, Tokens.Spacing.pageMargin)
                     .padding(.top, Tokens.Spacing.xs)
                     .songListRow()
-            } else if failed {
+            } else if items.isEmpty && failed {
                 EmptyStateView(title: "B站榜单暂时取不到",
                                systemImage: "chart.bar",
                                description: "接口可能变了或网络不通，换个网络再试",
@@ -143,17 +150,26 @@ struct BiliChartHomeView: View {
                     .songListRow()
             }
         } header: {
-            if !loading && !failed {
+            // 切期 / 切 tab 时**头部一直留着**：以前 `!loading` 一挡，胶囊会瞬间消失再出现，
+            // 这就是"闪"的一半来源。
+            if !items.isEmpty {
                 SongHeaderStack {
-                    // 老板 2026-12-10：期数胶囊要与「播放全部 / 随机」**同一行**、文案完整；
-                    // 按钮用紧凑版（只缩内边距与高度，文字不动），胶囊按需等比缩小、绝不省略。
-                    // B站这边**不加平台标**（按老板要求保持现状）。
-                    SongActionRow(isEnabled: !visibleItems.isEmpty,
-                                  compact: true,
-                                  onPlayAll: { playAllAction() },
-                                  onShuffle: { shuffleAction() }) {
+                    // 老板 2026-12-10（16:20）：「不同期切换按钮放在第一行，播放全部和随机按钮放在第二行」。
+                    // 期数单独一行（左边），两个键另起一行靠左；B站不加平台标。
+                    HStack(spacing: Tokens.Spacing.s) {
                         periodPill
+                        // 切期/切 tab 期间给一个很小的进度点：内容不闪，但用户知道"在换"
+                        if switching {
+                            ProgressView()
+                                .controlSize(.small)
+                                .transition(.opacity)
+                        }
+                        Spacer(minLength: 0)
                     }
+                    .animation(.easeInOut(duration: 0.2), value: switching)
+                    SongActionRow(isEnabled: !visibleItems.isEmpty,
+                                  onPlayAll: { playAllAction() },
+                                  onShuffle: { shuffleAction() })
                     SongHeaderCaption(text: "共 \(items.count) 首")
                     SongHeaderSearch(search: $search,
                                      shownCount: visibleItems.count,
@@ -300,8 +316,11 @@ struct BiliChartHomeView: View {
                 loading = false
                 return
             }
-            selected = target
-            items = try await BiliChartService.shared.chart(listID: target.id)
+            let newItems = try await BiliChartService.shared.chart(listID: target.id)
+            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.26)) {
+                selected = target
+                items = newItems
+            }
             loading = false
             prepareChart()
         } catch {
@@ -310,19 +329,50 @@ struct BiliChartHomeView: View {
         }
     }
 
-    private func select(_ p: BiliPeriod) async {
-        guard p.id != selected?.id else { return }
-        selected = p
-        loading = true
-        failed = false
-        items = []
+    /// 切「热歌榜 / 二创榜」：**旧内容一直留在屏幕上**，新数据到了再一次性淡入替换。
+    /// 以前这里先 `items = []` + `loading = true`，整屏立刻变骨架、数据回来再"啪"地出现——就是那下闪。
+    ///
+    /// 连点两下不能乱：用一个自增 token 标记"最新这次是谁"，回来的旧结果直接丢。
+    private func switchKind(to newKind: BiliChartKind) async {
+        switchToken += 1
+        let token = switchToken
+        switching = true
+        defer { if token == switchToken { switching = false } }
         do {
-            items = try await BiliChartService.shared.chart(listID: p.id)
-            loading = false
+            let list = try await BiliChartService.shared.periods(newKind)
+            guard token == switchToken else { return }
+            guard let target = list.first else {
+                flash("这一期暂时取不到")
+                return
+            }
+            let newItems = try await BiliChartService.shared.chart(listID: target.id)
+            guard token == switchToken else { return }
+            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.28)) {
+                periods = list
+                selected = target
+                items = newItems
+            }
             prepareChart()
         } catch {
-            failed = true
-            loading = false
+            guard token == switchToken else { return }
+            // 切失败：旧内容还在，别把整页换成错误态，给一句轻提示就够
+            flash("这一期暂时取不到，稍后再试")
+        }
+    }
+
+    /// 换期：同一套"留着旧的、新的淡入"，不再先清空
+    private func select(_ p: BiliPeriod) async {
+        guard p.id != selected?.id else { return }
+        failed = false
+        do {
+            let newItems = try await BiliChartService.shared.chart(listID: p.id)
+            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.28)) {
+                selected = p
+                items = newItems
+            }
+            prepareChart()
+        } catch {
+            flash("这一期暂时取不到，稍后再试")
         }
     }
 
