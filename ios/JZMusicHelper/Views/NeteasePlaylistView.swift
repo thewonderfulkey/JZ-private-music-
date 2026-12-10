@@ -113,10 +113,18 @@ struct NeteasePlaylistView: View {
     private var stickyHeader: some View {
         if let page, !page.songs.isEmpty {
             SongHeaderStack {
+                // 本页特色件：歌单名 + 「N 首 · 网易歌单」。
+                // 2026-12-10：这块在 v2.4.209 拆模板时被留成死代码、界面上消失了；
+                // 按「没点名去掉的信息必须保留」补回来（信息在上、按钮在下）。
+                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+                    Text(page.name.isEmpty ? navTitle : page.name)
+                        .font(FontRole.sectionTitle)
+                        .lineLimit(2)
+                    SongHeaderCaption(text: "\(page.songs.count) 首 · 网易歌单")
+                }
                 SongActionRow(isEnabled: !page.songs.isEmpty,
                               onPlayAll: { play(visibleSongs, at: 0) },
                               onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
-                SongHeaderCaption(text: "\(page.songs.count) 首 · 网易歌单")
                 SongHeaderSearch(search: $search,
                                  shownCount: visibleSongs.count,
                                  totalCount: page.songs.count)

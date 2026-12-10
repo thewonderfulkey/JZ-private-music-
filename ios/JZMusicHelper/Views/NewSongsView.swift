@@ -73,10 +73,19 @@ struct NewSongsView: View {
                 } header: {
                     if !releases.isEmpty {
                         SongHeaderStack {
+                            // 本页特色件：标题 + 来源/首数。
+                            // 2026-12-10：这一块在 v2.4.209 拆模板时被留成了死代码（页面里还写着、但没人用），
+                            // 结果标题从界面上消失。按「没点名去掉的信息必须保留」补回来——
+                            // 信息在上、按钮在下，仍然满足"按钮前面不放字"。
+                            VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+                                Text("每日最新单曲推荐")
+                                    .font(FontRole.sectionTitle)
+                                    .lineLimit(1)
+                                SongHeaderCaption(text: meta)
+                            }
                             SongActionRow(isEnabled: !releases.isEmpty,
                                           onPlayAll: { play(visibleReleases.map(\.song), at: 0) },
                                           onShuffle: { player.replaceQueue(visibleReleases.map(\.song), shuffle: true) })
-                            SongHeaderCaption(text: meta)
                             SongHeaderSearch(search: $search,
                                              shownCount: visibleReleases.count,
                                              totalCount: releases.count)
