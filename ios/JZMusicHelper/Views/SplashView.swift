@@ -1,21 +1,29 @@
 import SwiftUI
 
-// MARK: - 开屏动画（耳机标）
+// MARK: - 开屏（静态品牌页）
 //
-// 图标本身就是"一副耳机"，所以开屏不另造图形，让它自己把三个动作做完：
-//   ① 落笔：头梁沿着自己的弧度长出来
-//   ② 戴上：两只耳罩自下弹入、微微外倾 6° 再收正（右耳罩晚 0.06s，一起落会像"啪"一下）
-//   ③ 出声：两道朱砂声波从耳罩外侧荡开，图标轻顶一下
-// 然后纸底淡出、首页从 0.985 涨到 1 —— 不是"黑屏一下再出来"。
+// 2026-12-10（老板 17:44 录屏）：「开屏动画也还是原样并没有换静态」。
 //
-// 为什么不做成 LaunchScreen 图：iOS 的 LaunchScreen 只能是静态的（系统截图，不能播动画），
-// 所以这一屏必须"从一张空白纸开始"才接得上——第一个动作就是落笔，正好由空白纸起笔。
-// 时间轴与所有曲线都在 `Services/SplashTimeline.swift`（纯函数，CI 有断言）；这里只管画。
+// 上一轮说"已换成静态品牌页"，实际只加了**退场**（耳机放大 + 纸底被洞顶开），
+// 进场那套 1.64s 的逐帧动画（落笔 / 耳罩弹入 / 声波 / 轻顶）一行没动 ——
+// 老板在录屏里看到的还是原来那套，所以说"还是原样"。这版是真的静态：
 //
-// 三条硬约束：
+//   · 进来就是一枚**已经画完**的耳机标（`SplashTimeline.still`），不做任何逐帧变化
+//   · 停 `stillHold` 秒，然后交棒给退场
+//   · 退场保持上一版：耳机放大 2.4 倍淡出，纸底被一个从中心长开的洞顶开，
+//     底下的发现页同时从 94% 涨到 100% —— 像"从耳机中间被撑开"
+//
+// 为什么不再用 `TimelineView`：静态画面不需要每帧重算，开屏期间主线程可以全留给首屏布局
+// （这也是老板之前说"第一次安装还是卡"的一个可能来源）。
+//
+// `SplashTimeline` 的逐帧时间轴**保留**：它仍是那套曲线的唯一出处，`SelfTest` 有几十条断言钉着。
+// 要恢复动画，把 `markShape(SplashTimeline.still)` 换回 `TimelineView(.animation) { … }`，
+// 并把 `.task` 里的等待换回 `SplashTimeline.total`。
+//
+// 硬约束（没变）：
 //   · 只在**冷启动**出现一次（由 `JZMusicHelperApp` 的 @State 控制，回前台不再播）
-//   · 点任意处立刻退场；`减弱动效` 下不做落笔/弹入/声波，图标直接是完整的，停 0.35s 再淡出
-//   · 整层是 Touch 拦截层：开屏期间首页点不到，VoiceOver 也读不到（见 App 里的 accessibilityHidden）
+//   · 点任意处立刻退场
+//   · 整层是 Touch 拦截层：开屏期间首页点不到，VoiceOver 也读不到
 struct SplashView: View {
 
     var onFinished: () -> Void
@@ -23,14 +31,6 @@ struct SplashView: View {
     /// 0 = 整张纸盖住屏幕；1 = 纸被"耳机中间那块"顶开，底下发现页整页可见。
     var reveal: CGFloat = 0
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// 起拍时刻：**第一帧真的被画出来之后**才置上。
-    /// 2026-11-22：以前是 `@State private var start = Date()`，也就是 View 一构造就开始计时 ——
-    /// 而构造发生在首帧之前（系统启动转场约 0.16s），于是第一帧画面上头梁已经画了 26%，
-    /// 观感是"一出来就跳了一下"。现在 onAppear 之前一律按 t=0 画，正好等于 LaunchScreen 的空白纸。
-    @State private var start: Date?
-    @State private var reducedOpacity: Double = 1
     @State private var finished = false
 
     /// 图标设计坐标系的边长（与 `SplashMarkPath` 一致）
@@ -46,36 +46,15 @@ struct SplashView: View {
     }
 
     var body: some View {
-        Group {
-            if reduceMotion {
-                // 减弱动效：图标就是完整的，不做任何位移/缩放。
-                // 外面必须包一层 ZStack：`Group` 上的修饰符是**逐子视图**生效的，
-                // 直接并列两个 view 会让 VoiceOver 把「JZ 音乐」念两遍。
-                ZStack {
-                    paper(opacity: 1).mask(revealMask)
-                    markShape(SplashTimeline.snapshot(at: 0, reduceMotion: true))
-                        .opacity(reducedOpacity * (1 - reveal))
-                }
-            } else {
-                // 纸底和"退场变换"都放在 TimelineView **外面**：
-                // 里面的时间轴每帧都在重画，把动画属性放进去容易每帧重启。
-                ZStack {
-                    paper(opacity: 1)
-                        .mask(revealMask)
+        ZStack {
+            // 纸底：退场时被"洞"顶开（洞外还是纸，看不到别的东西）
+            paper(opacity: 1)
+                .mask(revealMask)
 
-                    TimelineView(.animation) { context in
-                        // start 还没置上（首帧）就按 t=0 画：空白纸 + 一个点都还没落笔
-                        let t = start.map { context.date.timeIntervalSince($0) } ?? 0
-                        let s = SplashTimeline.snapshot(at: t)
-                        markShape(s)
-                            // 进场柔化：整枚图标从 0 浮起来（0.24s），不是第一帧就硬着出现
-                            .opacity(s.markOpacity * s.entrance)
-                    }
-                    // 退场：耳机自己放大、淡出（纯变换，不做布局重算）
-                    .scaleEffect(1 + reveal * 2.4)
-                    .opacity(1 - reveal)
-                }
-            }
+            // 静态耳机标：整枚图标一起放大淡出
+            markShape(SplashTimeline.still)
+                .scaleEffect(1 + reveal * 2.4)
+                .opacity(1 - reveal)
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
@@ -83,7 +62,7 @@ struct SplashView: View {
         // 装饰图形对 VoiceOver 没有信息量，但"能跳过"这件事要有：当成一个按钮读出来
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("JZ 音乐")
-        .accessibilityHint("轻点跳过开屏动画")
+        .accessibilityHint("轻点跳过开屏")
         .accessibilityAddTraits(.isButton)
         .task {
             // 2026-12-07（诊断包事故）：**顺序不能反**。
@@ -92,28 +71,11 @@ struct SplashView: View {
             // 这条证据等于没有。必须先读上次、再写本次。
             LaunchBreadcrumbs.reportLastRun()
             LaunchBreadcrumbs.mark("splash-start")
-            // 2026-11-27：先空一拍再起笔。启动那一下的第一帧常常要 100~200ms 才真正呈现，
-            // 若这时计时已经开始，用户看到的第一帧就是"半成品"→ 观感"一下全量"。
-            // 这段空拍画面是干净的白纸，等于把启动抖动藏进"还没起笔"里。
-            if start == nil { try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.startDelay * 1_000_000_000)) }
-            // 首帧已经画出来了，从这一帧起拍
-            if start == nil { start = Date() }
-            await runTimeline()
-        }
-    }
-
-    // MARK: - 定时
-
-    private func runTimeline() async {
-        if reduceMotion {
-            try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.reduceMotionHold * 1_000_000_000))
-            withAnimation(.easeOut(duration: SplashTimeline.reduceMotionFade)) { reducedOpacity = 0 }
-            try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.reduceMotionFade * 1_000_000_000))
+            // 起拍前空一拍：启动那一下的第一帧常常要 100~200ms 才真正呈现，
+            // 这段空白正好把启动抖动藏掉（静态画面看不出，但也不该让状态栏晚出现）。
+            try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.stillTotal * 1_000_000_000))
             finish()
-            return
         }
-        try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.total * 1_000_000_000))
-        finish()
     }
 
     /// 只交棒一次（自然结束与点击跳过可能几乎同时到）
@@ -155,10 +117,10 @@ struct SplashView: View {
         .frame(width: unit, height: unit)
         .scaleEffect(markSize / unit)
         .frame(width: markSize, height: markSize)
-        // 收尾：整枚图标上浮 7pt、缩回 1.5%；
-        // 进场：从 1.04 缩到 1、下移 4pt 浮上来（与透明度一起，解决"突然出现"）
-        .offset(y: -7 * s.exit + 4 * (1 - s.entrance))
-        .scaleEffect(1 + 0.04 * s.thump + 0.04 * (1 - s.entrance) - 0.015 * s.exit)
+        // 静态画面下 s.exit 恒为 0、s.entrance 恒为 1，这两项都不再动；
+        // 留着它们是为了退场/将来恢复动画时仍走同一条公式。
+        .offset(y: -7 * s.exit)
+        .scaleEffect(1 + 0.04 * s.thump - 0.015 * s.exit)
     }
 
     private func cupGroup(points: [CGFloat], mirrored: Bool,

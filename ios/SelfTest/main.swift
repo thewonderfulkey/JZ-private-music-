@@ -3842,6 +3842,32 @@ check("结束判定：差一点点不结束、到点就结束",
         && SplashTimeline.isFinished(at: SplashTimeline.total, reduceMotion: false)
         && SplashTimeline.isFinished(at: SplashTimeline.reduceMotionTotal, reduceMotion: true))
 
+// 2026-12-10（老板 17:44 录屏：「开屏动画也还是原样并没有换静态」）：
+// 开屏改成静态品牌页 —— 直接画一枚**画完的**耳机标，停 `stillHold` 秒，再交给退场。
+// 这几条钉的是"静态"这件事本身：每一拍都必须已落位、不能有残留的声波/轻顶/淡出，
+// 否则屏幕上又会动起来；以及"停多久"必须还在"不让人等"的区间里。
+check("静态开屏：每一拍都已落位（头梁/两只耳罩全画满）",
+      SplashTimeline.still.band == 1
+        && SplashTimeline.still.cupLeft == 1
+        && SplashTimeline.still.cupRight == 1
+        && SplashTimeline.still.entrance == 1,
+      "band=\(SplashTimeline.still.band) cups=\(SplashTimeline.still.cupLeft)/\(SplashTimeline.still.cupRight)")
+check("静态开屏：没有残留的声波 / 轻顶 / 淡出（否则就不是静态）",
+      SplashTimeline.still.wave1 == 0
+        && SplashTimeline.still.wave2 == 0
+        && SplashTimeline.still.thump == 0
+        && SplashTimeline.still.exit == 0
+        && SplashTimeline.still.markOpacity == 1)
+check("静态开屏：停 0.4–0.9s 就交棒（比原来 1.64s 的逐帧动画短，又不至于一闪而过）",
+      SplashTimeline.stillHold >= 0.4 && SplashTimeline.stillHold <= 0.9,
+      "stillHold=\(SplashTimeline.stillHold)")
+check("静态开屏：从起拍到交棒不超过 1.1s",
+      SplashTimeline.stillTotal <= 1.1,
+      "stillTotal=\(SplashTimeline.stillTotal)")
+check("静态开屏的时长必须比逐帧版短（换静态的目的之一就是别让人等）",
+      SplashTimeline.stillTotal < SplashTimeline.total,
+      "still=\(SplashTimeline.stillTotal) anim=\(SplashTimeline.total)")
+
 // MARK: - 识曲舞台动效口径（RecognizeMotion）
 //
 // 第三十二轮：老板说"点击识曲是渐变，太丑且不符合功能"。新舞台全部由这几个纯函数驱动，

@@ -30,6 +30,11 @@ struct BiliChartHomeView: View {
     @State private var switchToken = 0
     /// 切 tab 时整列行的水平偏移（滑出/滑入）
     @State private var slideX: CGFloat = 0
+    /// 切 tab 时整列行的透明度。
+    /// 2026-12-10（老板 17:44 录屏）：这里原来靠"整列滑出 460pt + 空白 + 滑入"，
+    /// 实测 `List` 会把滑出去的几十行当"离开可视区"回收，屏幕先空 0.15s（那一帧整片黑），
+    /// 观感就是"闪"。现在位移只走 `SlideSwitchMetrics.rowShift`，换内容的缝隙用淡变盖掉。
+    @State private var rowsOpacity: Double = 1
     @State private var showPeriods = false
 
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
@@ -147,8 +152,9 @@ struct BiliChartHomeView: View {
                         // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
                         .locatedFlash(active: isLocated(item))
                         .id(resolved[item.id]?.id ?? item.id)
-                        // 切 tab 时整列一起平移（滑动切换）
+                        // 切 tab 时整列一起平移 + 淡变（滑动切换，见 `switchKind`）
                         .offset(x: slideX)
+                        .opacity(rowsOpacity)
                 }
                 MiniPlayerSpacer()
                     .songListRow()
@@ -162,15 +168,11 @@ struct BiliChartHomeView: View {
                     // 期数单独一行（左边），两个键另起一行靠左；B站不加平台标。
                     HStack(spacing: Tokens.Spacing.s) {
                         periodPill
-                        // 切期/切 tab 期间给一个很小的进度点：内容不闪，但用户知道"在换"
-                        if switching {
-                            ProgressView()
-                                .controlSize(.small)
-                                .transition(.opacity)
-                        }
+                        // 2026-12-10（老板 17:44）：「B站切换并不需要菊花加载」。
+                        // 这里原来挂了一个 `ProgressView`：切 tab 只是换一份已经在内存里的榜单，
+                        // 转圈既不表示进度、又会在头部闪一下。去掉，切换本身由整列滑动表达。
                         Spacer(minLength: 0)
                     }
-                    .animation(.easeInOut(duration: 0.2), value: switching)
                     SongActionRow(isEnabled: !visibleItems.isEmpty,
                                   onPlayAll: { playAllAction() },
                                   onShuffle: { shuffleAction() })
@@ -336,7 +338,16 @@ struct BiliChartHomeView: View {
     /// 切「热歌榜 / 二创榜」：旧内容**滑出去**、新内容**滑进来**（老板 16:44：要滑动，不要渐变）。
     ///
     /// 为什么不是整页 `TabView` 横滑：这几百行在 `List` 里，换容器会连吸顶头、定位一起重做。
-    /// 这里用"整列一起 offset"的做法：所有行走同一个偏移量，视觉上就是整页在滑。
+    ///
+    /// ── 2026-12-10 17:44 录屏后的三处修正 ─────────────────────────────────────
+    /// ① **方向反了**：`dir` 的定义是"往后切 = 新内容从右边进"，滑出就该是 `-dir`。
+    ///    原来写的是 `+dir`，于是热歌榜→二创榜时旧的往**右**退、新的从**左**边追进来
+    ///    （老板："切换时方向也不对"）。现在向右切（二创→热歌）才从右进，反向自动镜像。
+    /// ② **不能滑满一屏**：`List` 会把滑出可视区的行当"离开可视区"回收，实测 460pt 时
+    ///    滑到一半整片行就没了，屏幕空 0.15s（录屏 25.43s 那一帧全黑）——这就是"闪"。
+    ///    现在只走 `SlideSwitchMetrics.rowShift`，换内容的缝隙由 `rowsOpacity` 盖住。
+    /// ③ **不再显示菊花**（老板："B站切换并不需要菊花加载"），见头部那条注释。
+    ///
     /// 连点用自增 token 兜住，只认最后一次。
     private func switchKind(to newKind: BiliChartKind) async {
         switchToken += 1
@@ -344,7 +355,7 @@ struct BiliChartHomeView: View {
         switching = true
         defer { if token == switchToken { switching = false } }
 
-        // 往左还是往右：按 tab 顺序决定方向（往后切 = 内容左移，新的从右边进）
+        // 往左还是往右：按 tab 顺序决定方向（往后切 = 旧的左移，新的从右边进）
         let oldIndex = BiliChartKind.allCases.firstIndex(of: kind) ?? 0
         let newIndex = BiliChartKind.allCases.firstIndex(of: newKind) ?? 0
         let dir: CGFloat = newIndex >= oldIndex ? 1 : -1
@@ -359,29 +370,37 @@ struct BiliChartHomeView: View {
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
 
-            // ① 旧内容整列滑出（滑满一屏，观感和歌单广场一致）
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeInOut(duration: 0.2)) {
-                slideX = dir * 460
+            // ① 旧内容往"进化的反方向"退走并淡出（小位移，不触发行回收）
+            withAnimation(reduceMotion ? .easeOut(duration: 0.12) : Tokens.Motion.pageOut) {
+                slideX = -dir * SlideSwitchMetrics.rowShift
+                rowsOpacity = 0
             }
             if !reduceMotion {
-                try? await Task.sleep(nanoseconds: 200_000_000)
+                try? await Task.sleep(nanoseconds: UInt64(SlideSwitchMetrics.holdSeconds * 1_000_000_000))
             }
             guard token == switchToken else { return }
 
-            // ② 换数据（此刻列表在屏幕外），把它放到反方向
-            slideX = -dir * 460
+            // ② 换数据，把新的放到反侧（此刻旧内容已经透明，屏幕上看不到这次瞬移）
+            slideX = dir * SlideSwitchMetrics.rowShift
+            rowsOpacity = 0
             periods = list
             selected = target
             items = newItems
-
-            // ③ 新内容滑入
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeInOut(duration: 0.26)) {
-                slideX = 0
-            }
+            // 解析**现在**就开始，和下面 0.26s 的滑入并行跑：
+            // 缓存命中时它会在画面停稳前就落定，用户看不到"标题换了一次"
             prepareChart()
+
+            // ③ 新内容从反侧滑入
+            withAnimation(reduceMotion ? .easeOut(duration: 0.12) : Tokens.Motion.pageIn) {
+                slideX = 0
+                rowsOpacity = 1
+            }
         } catch {
             guard token == switchToken else { return }
-            withAnimation(.easeOut(duration: 0.2)) { slideX = 0 }
+            withAnimation(.easeOut(duration: 0.2)) {
+                slideX = 0
+                rowsOpacity = 1
+            }
             flash("这一期暂时取不到，稍后再试")
         }
     }
@@ -484,14 +503,22 @@ struct BiliChartHomeView: View {
     /// 进页面就把整期后台解析好，这样点播放时队列已经是完整的
     /// （以前是"先播一首、其余慢慢补"，那一瞬间播放列表只有一首——
     ///  老板看到的"读完 30 首却没有歌 / 随机和播放全部一样"就是这个）。
+    ///
+    /// 2026-12-10（老板 17:44 录屏：「出现的词条会闪」）：
+    /// 解析是**每 3 首回调一次**的，原来每次都直接把 `resolved` 换掉 ——
+    /// 于是切完 tab 之后，屏幕上的歌名/封面会一批一批跳（榜单原名 → 搜到的原名），
+    /// 看起来就是"词条在闪"。现在只在**整期都问过一遍**之后一次性换上：
+    /// 中途不跳，落定只跳一次（且是在画面已经静止的时候）。
     private func prepareChart() {
         let snapshot = items
         resolved = [:]
         prepareTask?.cancel()
         prepareTask = Task { @MainActor in
-            await BiliChartPlayback.prepare(items: snapshot) { map, _ in
+            await BiliChartPlayback.prepare(items: snapshot) { map, failed in
                 // 只认当前这一期，切期后不串台
                 guard self.items.map(\.id) == snapshot.map(\.id) else { return }
+                // 问过一遍 = 找到的 + 没找到的 覆盖整期；没到就先不换，避免逐批跳
+                guard map.count + failed.count >= snapshot.count else { return }
                 self.resolved = map
             }
         }

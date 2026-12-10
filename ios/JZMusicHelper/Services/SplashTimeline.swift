@@ -102,6 +102,22 @@ enum SplashTimeline {
     /// 现在先等这一拍再开始计时：这一小段画面是干净的白纸，等于把启动抖动藏进"还没起笔"里。
     static let startDelay: Double = 0.12
 
+    // MARK: - 静态开屏（2026-12-10 起，开屏不再跑逐帧动画）
+
+    /// **画完的一枚图标**：所有拍都已落位、没有声波、没有轻顶、没有淡出。
+    ///
+    /// 老板 2026-12-10（17:44 录屏）：「开屏动画也还是原样并没有换静态」。
+    /// 现在开屏直接用这个快照当一张"静态品牌图"，停 `stillHold` 秒后交给退场。
+    static let still = Snapshot(band: 1, entrance: 1, cupLeft: 1, cupRight: 1,
+                                wave1: 0, wave2: 0, thump: 0, exit: 0, markOpacity: 1)
+
+    /// 静态版停多久再交给退场（秒）。
+    /// 只够"看清一枚标"，不让人等——开屏是首启流失点，上一版的逐帧动画要 1.64s。
+    static let stillHold: Double = 0.60
+
+    /// 静态开屏从"起拍"到交棒的时长（= `startDelay` + `stillHold`），退场另算。
+    static var stillTotal: Double { startDelay + stillHold }
+
     /// 减弱动效：不做落笔/弹入/声波，图标**直接就是完整的**，停一下再淡出。
     static let reduceMotionHold: Double = 0.35
     static let reduceMotionFade: Double = 0.30

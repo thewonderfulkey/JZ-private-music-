@@ -23,6 +23,8 @@ struct RootTabView: View {
     @Environment(DiscoverFeed.self) private var discoverFeed
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
+    /// 减弱动效：Tab 内容不做交叉淡变，直接换（与底栏胶囊的降级保持一致）
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 底栏那个「正在下载几首」的角标。
     ///
     /// 2026-12-01（老板："下载过程中页面不管干什么都卡"）：这里原来订的是整个
@@ -162,9 +164,22 @@ struct RootTabView: View {
     /// 点 Tab 只改选中态（底部栏的胶囊/图标立刻走），先把这一帧提交出去；
     /// 下一拍再 `visited.insert` + `shownTab = tab`，让"建页"发生在用户已经看到栏动之后。
     /// 已经访问过的页不用建，直接切（保活路径，理应接近 0）。
+    ///
+    /// 2026-12-10（老板："底层栏的动画继续"）：**已建好的页**这一笔补一次很短的交叉淡变。
+    /// 以前 `shownTab` 是裸赋值 -> 页面是"啪"一下硬切，而底栏的胶囊要用 0.36s 弹簧滑过去，
+    /// 两件事节奏对不上，看起来就是"栏动了、内容生硬地跳了一下"（切识曲这种一屏浅色的页面尤其不显，
+    /// 所以老板说"切识曲丝滑，切别的生涩"）。
+    ///
+    /// **动画只能开在"已建好"这条路上**：首次插入那一笔必须留在动画事务外，
+    /// 否则重页（下载）会在动画第一帧之前被整页建出来，底栏的弹簧跟着冻住——
+    /// 这正是第 41 轮撤掉 `.animation(_:value: router.tab)` 的原因。
     private func reveal(_ tab: AppRouter.Tab) {
         if visited.contains(tab) {
-            shownTab = tab
+            if reduceMotion {
+                shownTab = tab
+            } else {
+                withAnimation(Tokens.Motion.tabContent) { shownTab = tab }
+            }
             PerfProbe.tabCommitted(tab.rawValue)
             return
         }
