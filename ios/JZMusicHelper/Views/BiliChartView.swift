@@ -82,8 +82,22 @@ struct BiliChartHomeView: View {
     /// 定位用的歌（显式类型：直接写 `visibleSongs` 会让编译器在泛型参数上类型检查超时）
     private var locateSongsForLocator: [Song] { visibleSongs }
 
+    /// 这一行是不是定位命中的那一行（抽成函数：行内联 `.map { }` 会让类型推断炸掉）
+    private func isLocated(_ item: BiliChartItem) -> Bool {
+        guard let song = resolved[item.id] else { return false }
+        return locator.isHighlighted(song)
+    }
+
     /// 列表内容（抽出来单独算：直接写在 body 里会让编译器类型检查超时）
+    /// 列表内容（拆成两段：整段写在一起会让编译器类型推断失败）
+    @ViewBuilder
     private var listContent: some View {
+        chartTopSection
+        chartRowsSection
+    }
+
+    @ViewBuilder
+    private var chartTopSection: some View {
         Section {
             TextSegmentedTabs(options: BiliChartKind.allCases,
                               title: { $0.title },
@@ -106,7 +120,10 @@ struct BiliChartHomeView: View {
             .padding(.horizontal, Tokens.Spacing.pageMargin)
             .songListRow()
         }
+    }
 
+    @ViewBuilder
+    private var chartRowsSection: some View {
         Section {
             if loading {
                 SkeletonRows(count: 10)
@@ -131,7 +148,7 @@ struct BiliChartHomeView: View {
                 ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
                     row(item, index: index)
                         // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
-                        .locatedFlash(active: resolved[item.id].map { locator.isHighlighted(song) } ?? false)
+                        .locatedFlash(active: isLocated(item))
                         .id(resolved[item.id]?.id ?? item.id)
                 }
                 MiniPlayerSpacer()
