@@ -94,14 +94,22 @@ struct NeteaseChartSongsView: View {
                 } header: {
                     if let page, !page.songs.isEmpty {
                         SongHeaderStack {
-                            // 老板 2026-12-10：这一页和「酷我热歌榜」做成**同一张脸**，
-                            // 只换平台标与文案里的平台名，其余逐项一致。
+                            // 老板 2026-12-10（15:46 截图）：这一页和「酷我热歌榜」做成
+                            // **同一张脸**，排版照收藏页（96pt 标 + 标题/副行 + 按钮下一行），
+                            // 只换平台标与文案里的平台名。
+                            HStack(alignment: .center, spacing: Tokens.Spacing.m) {
+                                ChartPlatformMark(brand: .netease)
+                                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+                                    Text("网易热歌榜")
+                                        .font(FontRole.sectionTitle)
+                                        .lineLimit(1)
+                                    SongHeaderCaption(text: "共 \(page.songs.count) 首 · 网易官方榜 · 每日更新")
+                                }
+                                Spacer(minLength: 0)
+                            }
                             SongActionRow(isEnabled: !page.songs.isEmpty,
                                           onPlayAll: { play(visibleSongs, at: 0) },
-                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) }) {
-                                ChartPlatformMark(brand: .netease)
-                            }
-                            SongHeaderCaption(text: "共 \(page.songs.count) 首 · 网易官方榜 · 每日更新")
+                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
                             SongHeaderSearch(search: $search,
                                              shownCount: visibleSongs.count,
                                              totalCount: page.songs.count)

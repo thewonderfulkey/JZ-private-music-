@@ -184,59 +184,165 @@ struct SongHeaderStack<Content: View>: View {
     }
 }
 
-// MARK: - 零件：榜单页的平台小标
+// MARK: - 零件：榜单页的平台标（2026-12-10 第三版：真形状 + 我们的底色）
+//
+// 老板（15:46 三张截图）：「酷我和网易热歌榜点击查看全部后 logo 封面显示的大小和排版都不对，
+// 你参考我的收藏页面以及我的歌单，这两个都挺好的」；「网易云是一笔画成的那个样子，
+// 参考网易云音乐 app 和酷我音乐 app，但是背景不要照抄，要适配我们的主题」。
+//
+// 所以这一版：
+//   · 尺寸 / 排版 = 收藏页那一套（96pt 方块 + 右边标题与副行 + 两个键在下一行）；
+//   · 形状 = 官方图标**矢量化**（网易云：白色一笔画；酷我：橙色 K + 外圈 + 蓝色音符）；
+//   · 底色 = 不抄红圆底与黄底，统一用本项目的 `paperElevated` 方块 + 一道细描边；
+//   · 点集是 0..100 归一化的多边形，`BrandMarkShape` 用 Catmull-Rom 化成平滑闭合曲线
+//     （直接连折线在 96pt 下看得出来是"多段线"）。
+//
+// 点集来源：仓库内 `services/netease-api/public/static/neteaselogo.png` 与酷我音乐 App Store
+// 图标，用 `cv2.findContours` 提取后按各自包围盒归一化。**别手改这些数字**，要改就重新提。
 
-/// 榜单页头部那块方形小标（2026-12-10 老板：像下载页 / 我的收藏页那块 logo 的缩小版，
-/// 放在「播放全部」**前面**，正好填掉 v2.4.208 里按钮左边那块空）。
-///
-/// 为什么自绘而不是塞官方图：仓库里没有酷我/网易的 logo 素材，官方图是别人的商标图、
-/// 还要处理透明边和深色底；自绘一个「品牌色方块 + 白色符号」在深浅两种底色下都清楚，
-/// 且零素材、零体积。
+/// 平台标的几何常量与点集（0..100 归一化）
+private enum BrandMark {
+
+    /// 酷我外圈：拟合椭圆。原图标右下角被 HiFi 角标压出一道缺口，真 logo 是闭合的，
+    /// 所以这里用椭圆描边而不是照抄带缺口的轮廓。
+    static let kuwoRingCX: CGFloat = 50.17
+    static let kuwoRingCY: CGFloat = 52.82
+    /// 半径按「外径 - 半个线宽」取，描边才是骑在原轮廓线上
+    static let kuwoRingRX: CGFloat = 43.49
+    static let kuwoRingRY: CGFloat = 44.41
+    static let kuwoRingThickness: CGFloat = 5.61
+
+    /// 网易云：一笔画（外圈 + 右上小旗 + 中心小圈），第二个多边形是闭合处的小孔
+    static let netease: [[CGPoint]] = [
+            [CGPoint(x: 77.04, y: 2.04), CGPoint(x: 63.78, y: 1.02), CGPoint(x: 55.61, y: 5.1), CGPoint(x: 51.53, y: 12.24), CGPoint(x: 51.53, y: 24.49), CGPoint(x: 36.22, y: 35.71), CGPoint(x: 32.14, y: 45.92), CGPoint(x: 32.14, y: 55.1), CGPoint(x: 36.22, y: 64.29), CGPoint(x: 45.41, y: 70.41), CGPoint(x: 55.61, y: 70.41), CGPoint(x: 61.73, y: 67.35), CGPoint(x: 67.86, y: 59.18), CGPoint(x: 68.88, y: 48.98), CGPoint(x: 65.82, y: 36.73), CGPoint(x: 70.92, y: 35.71), CGPoint(x: 80.1, y: 42.86), CGPoint(x: 85.2, y: 55.1), CGPoint(x: 83.16, y: 68.37), CGPoint(x: 80.1, y: 74.49), CGPoint(x: 64.8, y: 86.73), CGPoint(x: 52.55, y: 89.8), CGPoint(x: 39.29, y: 87.76), CGPoint(x: 30.1, y: 82.65), CGPoint(x: 17.86, y: 67.35), CGPoint(x: 14.8, y: 54.08), CGPoint(x: 17.86, y: 37.76), CGPoint(x: 21.94, y: 30.61), CGPoint(x: 38.27, y: 16.33), CGPoint(x: 37.24, y: 10.2), CGPoint(x: 32.14, y: 9.18), CGPoint(x: 26.02, y: 12.24), CGPoint(x: 10.71, y: 28.57), CGPoint(x: 4.59, y: 47.96), CGPoint(x: 5.61, y: 63.27), CGPoint(x: 14.8, y: 82.65), CGPoint(x: 25.0, y: 91.84), CGPoint(x: 38.27, y: 97.96), CGPoint(x: 58.67, y: 98.98), CGPoint(x: 75.0, y: 92.86), CGPoint(x: 90.31, y: 76.53), CGPoint(x: 95.41, y: 60.2), CGPoint(x: 91.33, y: 40.82), CGPoint(x: 82.14, y: 30.61), CGPoint(x: 72.96, y: 25.51), CGPoint(x: 63.78, y: 24.49), CGPoint(x: 60.71, y: 20.41), CGPoint(x: 60.71, y: 17.35), CGPoint(x: 64.8, y: 12.24), CGPoint(x: 79.08, y: 12.24), CGPoint(x: 81.12, y: 10.2), CGPoint(x: 81.12, y: 6.12)],
+            [CGPoint(x: 50.51, y: 35.71), CGPoint(x: 54.59, y: 35.71), CGPoint(x: 55.61, y: 36.73), CGPoint(x: 55.61, y: 38.78), CGPoint(x: 56.63, y: 39.8), CGPoint(x: 56.63, y: 42.86), CGPoint(x: 57.65, y: 43.88), CGPoint(x: 57.65, y: 46.94), CGPoint(x: 58.67, y: 47.96), CGPoint(x: 58.67, y: 56.12), CGPoint(x: 53.57, y: 61.22), CGPoint(x: 47.45, y: 61.22), CGPoint(x: 42.35, y: 56.12), CGPoint(x: 42.35, y: 53.06), CGPoint(x: 41.33, y: 52.04), CGPoint(x: 41.33, y: 47.96), CGPoint(x: 42.35, y: 46.94), CGPoint(x: 42.35, y: 44.9), CGPoint(x: 43.37, y: 43.88), CGPoint(x: 43.37, y: 42.86), CGPoint(x: 44.39, y: 41.84), CGPoint(x: 44.39, y: 40.82), CGPoint(x: 47.45, y: 37.76), CGPoint(x: 48.47, y: 37.76)],
+    ]
+
+    /// 酷我 K：左竖 + 右箭形两块，中间是心形缺口
+    static let kuwoK: [[CGPoint]] = [
+            [CGPoint(x: 63.9, y: 30.61), CGPoint(x: 61.1, y: 31.54), CGPoint(x: 59.0, y: 32.94), CGPoint(x: 43.57, y: 48.36), CGPoint(x: 42.41, y: 50.7), CGPoint(x: 42.17, y: 53.97), CGPoint(x: 43.34, y: 56.78), CGPoint(x: 59.0, y: 72.43), CGPoint(x: 60.63, y: 73.6), CGPoint(x: 63.43, y: 74.77), CGPoint(x: 67.17, y: 75.0), CGPoint(x: 69.98, y: 74.3), CGPoint(x: 72.08, y: 73.13), CGPoint(x: 74.88, y: 70.09), CGPoint(x: 76.05, y: 67.52), CGPoint(x: 76.29, y: 63.32), CGPoint(x: 75.58, y: 60.75), CGPoint(x: 72.78, y: 56.78), CGPoint(x: 68.81, y: 53.04), CGPoint(x: 68.81, y: 52.34), CGPoint(x: 73.71, y: 47.43), CGPoint(x: 75.12, y: 45.33), CGPoint(x: 76.05, y: 42.52), CGPoint(x: 76.05, y: 39.25), CGPoint(x: 75.12, y: 36.21), CGPoint(x: 72.31, y: 32.71), CGPoint(x: 68.57, y: 30.84)],
+            [CGPoint(x: 35.63, y: 29.21), CGPoint(x: 32.36, y: 30.61), CGPoint(x: 29.56, y: 33.18), CGPoint(x: 28.15, y: 35.75), CGPoint(x: 27.69, y: 37.62), CGPoint(x: 27.69, y: 67.99), CGPoint(x: 29.09, y: 71.73), CGPoint(x: 31.43, y: 74.3), CGPoint(x: 35.16, y: 76.17), CGPoint(x: 39.14, y: 76.4), CGPoint(x: 41.71, y: 75.7), CGPoint(x: 44.04, y: 74.3), CGPoint(x: 46.61, y: 71.26), CGPoint(x: 47.55, y: 68.93), CGPoint(x: 47.78, y: 66.82), CGPoint(x: 40.3, y: 59.35), CGPoint(x: 39.14, y: 57.48), CGPoint(x: 38.2, y: 54.21), CGPoint(x: 38.2, y: 51.17), CGPoint(x: 38.67, y: 49.3), CGPoint(x: 40.07, y: 46.5), CGPoint(x: 47.78, y: 38.55), CGPoint(x: 47.78, y: 37.62), CGPoint(x: 46.14, y: 33.41), CGPoint(x: 43.57, y: 30.84), CGPoint(x: 39.84, y: 29.21)],
+    ]
+
+    /// 酷我左上角那颗音符
+    static let kuwoNote: [[CGPoint]] = [
+            [CGPoint(x: 21.38, y: 0.0), CGPoint(x: 18.11, y: 2.57), CGPoint(x: 16.0, y: 3.5), CGPoint(x: 13.67, y: 3.97), CGPoint(x: 11.8, y: 5.61), CGPoint(x: 11.33, y: 7.71), CGPoint(x: 12.03, y: 9.58), CGPoint(x: 19.04, y: 16.59), CGPoint(x: 19.74, y: 18.22), CGPoint(x: 19.28, y: 20.09), CGPoint(x: 16.47, y: 23.36), CGPoint(x: 15.54, y: 25.47), CGPoint(x: 15.54, y: 28.27), CGPoint(x: 16.0, y: 29.67), CGPoint(x: 16.94, y: 31.07), CGPoint(x: 18.34, y: 32.24), CGPoint(x: 20.68, y: 33.18), CGPoint(x: 22.78, y: 33.18), CGPoint(x: 25.12, y: 32.24), CGPoint(x: 27.22, y: 30.37), CGPoint(x: 28.86, y: 27.34), CGPoint(x: 29.09, y: 25.0), CGPoint(x: 28.62, y: 22.9), CGPoint(x: 27.45, y: 20.79), CGPoint(x: 18.11, y: 11.45), CGPoint(x: 18.11, y: 10.98), CGPoint(x: 18.81, y: 10.28), CGPoint(x: 19.98, y: 9.81), CGPoint(x: 21.61, y: 8.18), CGPoint(x: 22.78, y: 6.07), CGPoint(x: 23.01, y: 2.34), CGPoint(x: 22.31, y: 0.23)],
+    ]
+}
+
+/// 平台标配色：只在深纸底上做「提亮版」，不用品牌原底色
+private enum BrandColor {
+    static let kuwoOrange = Color(red: 1.00, green: 0.478, blue: 0.200)
+    static let kuwoBlue = Color(red: 0.161, green: 0.714, blue: 0.961)
+    static let neteaseRed = Color(red: 1.00, green: 0.302, blue: 0.302)
+}
+
+/// 榜单页头部那块 96pt 平台标（形状同收藏页的方块卡：纸面 + 细边 + 居中图形）
 struct ChartPlatformMark: View {
 
-    enum Brand: String {
+    enum Brand {
         case kuwo
         case netease
-
-        /// 品牌色（从亮到暗做一层渐变，和收藏/下载那块 96pt 卡同一手法）
-        var gradient: [Color] {
-            switch self {
-            case .kuwo:
-                return [Color(red: 0.22, green: 0.63, blue: 1.00),
-                        Color(red: 0.04, green: 0.38, blue: 0.88)]
-            case .netease:
-                return [Color(red: 0.95, green: 0.27, blue: 0.25),
-                        Color(red: 0.66, green: 0.04, blue: 0.07)]
-            }
-        }
     }
 
     let brand: Brand
-    var size: CGFloat = 44
+    var size: CGFloat = 96
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
-                .fill(LinearGradient(colors: brand.gradient,
+                .fill(Tokens.Palette.paperElevated)
+            // 一层很淡的品牌色晕：不抄人家的红圆底/黄底，但两块并排时一眼能分开
+            RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
+                .fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.02)],
                                      startPoint: .topLeading,
                                      endPoint: .bottomTrailing))
-            switch brand {
-            case .kuwo:
-                // 文字标必须用相对字号（跟随 Dynamic Type），再用 minimumScaleFactor
-                // 收进 44pt 方块里——最大字号档下不会把方块撑破。
-                Text("K")
-                    .font(.system(.title2, design: .rounded).weight(.heavy))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .foregroundStyle(.white)
-            case .netease:
-                Image(systemName: "music.note")
-                    .font(.system(size: size * 0.44, weight: .bold))
-                    .foregroundStyle(.white)
-            }
+            RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+
+            mark
+                // 图形占方块的 78%，四周留一圈呼吸位（和收藏页那块 96pt 卡的比例接近）
+                .frame(width: size * 0.78, height: size * 0.78)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+
+    private var tint: Color {
+        switch brand {
+        case .kuwo: return BrandColor.kuwoOrange
+        case .netease: return BrandColor.neteaseRed
+        }
+    }
+
+    @ViewBuilder
+    private var mark: some View {
+        switch brand {
+        case .kuwo:
+            ZStack {
+                BrandMarkRingShape()
+                    .stroke(BrandColor.kuwoOrange,
+                            lineWidth: BrandMark.kuwoRingThickness / 100 * size * 0.78)
+                BrandMarkShape(polygons: BrandMark.kuwoK)
+                    .fill(BrandColor.kuwoOrange)
+                BrandMarkShape(polygons: BrandMark.kuwoNote)
+                    .fill(BrandColor.kuwoBlue)
+            }
+        case .netease:
+            BrandMarkShape(polygons: BrandMark.netease)
+                .fill(BrandColor.neteaseRed, style: FillStyle(eoFill: true))
+        }
+    }
+}
+
+/// 把 0..100 的多边形画成平滑闭合曲线；`eoFill` 负责"一笔画"里的小孔
+private struct BrandMarkShape: Shape {
+
+    let polygons: [[CGPoint]]
+
+    func path(in rect: CGRect) -> Path {
+        let s = rect.width / 100
+        var path = Path()
+        for poly in polygons where poly.count >= 3 {
+            path.addCatmullRomClosed(poly.map { CGPoint(x: $0.x * s, y: $0.y * s) })
+        }
+        return path
+    }
+}
+
+/// 酷我外圈（椭圆描边）
+private struct BrandMarkRingShape: Shape {
+
+    func path(in rect: CGRect) -> Path {
+        let s = rect.width / 100
+        let cx = BrandMark.kuwoRingCX * s
+        let cy = BrandMark.kuwoRingCY * s
+        let rx = BrandMark.kuwoRingRX * s
+        let ry = BrandMark.kuwoRingRY * s
+        var path = Path()
+        path.addEllipse(in: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2))
+        return path
+    }
+}
+
+private extension Path {
+
+    /// 闭合多边形 → 经过所有顶点的平滑曲线（Catmull-Rom 转三次贝塞尔）。
+    /// 矢量化出来的点是密集折线，直接用会看出棱角；这一层把它磨成一条顺的线。
+    mutating func addCatmullRomClosed(_ pts: [CGPoint]) {
+        guard pts.count >= 3 else { return }
+        let n = pts.count
+        move(to: pts[0])
+        for i in 0..<n {
+            let p0 = pts[(i - 1 + n) % n]
+            let p1 = pts[i]
+            let p2 = pts[(i + 1) % n]
+            let p3 = pts[(i + 2) % n]
+            let c1 = CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6)
+            let c2 = CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6)
+            addCurve(to: p2, control1: c1, control2: c2)
+        }
+        closeSubpath()
     }
 }
 

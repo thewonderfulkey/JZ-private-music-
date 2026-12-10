@@ -80,14 +80,22 @@ struct ChartSongsView: View {
                 } header: {
                     if let page {
                         SongHeaderStack {
-                            // 老板 2026-12-10：平台小标放在「播放全部」**前面**，正好填掉
-                            // v2.4.208 里按钮左边那块空。酷我榜只换标，结构上与网易榜逐项一致。
+                            // 老板 2026-12-10（15:46 截图）：「logo 封面的大小和排版都不对，
+                            // 参考我的收藏页面以及我的歌单」——所以这里和那两页同一套：
+                            // 96pt 平台标 + 右边标题/副行，两个键在**下一行**靠左。
+                            HStack(alignment: .center, spacing: Tokens.Spacing.m) {
+                                ChartPlatformMark(brand: .kuwo)
+                                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+                                    Text(chart.name)
+                                        .font(FontRole.sectionTitle)
+                                        .lineLimit(1)
+                                    SongHeaderCaption(text: meta(page))
+                                }
+                                Spacer(minLength: 0)
+                            }
                             SongActionRow(isEnabled: !page.songs.isEmpty,
                                           onPlayAll: { play(visibleSongs, at: 0) },
-                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) }) {
-                                ChartPlatformMark(brand: .kuwo)
-                            }
-                            SongHeaderCaption(text: meta(page))
+                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
                             SongHeaderSearch(search: $search,
                                              shownCount: visibleSongs.count,
                                              totalCount: page.songs.count)
