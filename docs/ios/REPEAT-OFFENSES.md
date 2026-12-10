@@ -26,6 +26,9 @@
 | 现象 | 为什么 | 谁放行 |
 |---|---|---|
 | 本机自测 4 条 `✗`：zlib 解压底座 / 裸 deflate / 真实 KRC / 合成 KRC | WSL 里 `.build/swiftcheck/mod` 的 zlib 桩 `init` 失败（`run_mini_assertions.sh` 早就记过） | `tools/dev/verify.sh` 里 `KNOWN_FAIL` 白名单；CI 上必须 0 条 |
+| Swift 编译**不可复现**：同一份源码编两次 sha256 不同（`204cffc0` vs `298dc11e`） | 编译器/链接器有非确定性；本机 `-j 16` 并行更明显 | **二进制 sha256 不能当判据**。验收改用：编译通过 + 断言全过 + `nm` 符号表逐行一致（删注释那轮 20125 行 diff=0） |
+| WSL 每 15 分钟左右被外部强制关一次（`system.journal corrupted or uncleanly shut down`） | 宿主机内存/电源管理 | 长任务拆开跑；`run-selftest.sh` 加 `-j 16` 后全量编译 51 秒，能在窗口内跑完 |
+| GitHub Actions 的 macOS runner 偶发卡在「检出代码」40+ 分钟（timeout 都不生效） | runner 池故障 | 等它自己超时或重推；这期间改用本地判据（编译+断言+符号表），截图证据挂起 |
 
 ## 闸自身的缺陷（发现即记，别让它假装在守）
 
