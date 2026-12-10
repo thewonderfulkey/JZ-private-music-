@@ -105,8 +105,8 @@ struct BiliChartHomeView: View {
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
                 .songListRow()
 
-            // 期数胶囊 + 「播放全部 / 随机」已经统一在 `SongListHeader` 的同一行里
-            // （2026-12-10 老板：期数要显示全、且和两个键同一行；模板的 `leading` 槽负责它）
+            // 期数胶囊 + 「播放全部 / 随机」在下面 `chartRowsSection` 的吸顶头部里，
+            // 与搜索框一起常驻（2026-12-10 老板：胶囊要完整、且与两个键同一行）。
         }
     }
 
@@ -144,13 +144,21 @@ struct BiliChartHomeView: View {
             }
         } header: {
             if !loading && !failed {
-                SongListHeader(songCount: visibleItems.count,
-                               search: $search,
-                               shownCount: visibleItems.count,
-                               metaText: "共 \(items.count) 首",
-                               onPlayAll: { playAllAction() },
-                               onShuffle: { shuffleAction() },
-                               leading: AnyView(periodPill))
+                SongHeaderStack {
+                    // 老板 2026-12-10：期数胶囊要与「播放全部 / 随机」**同一行**、文案完整；
+                    // 按钮用紧凑版（只缩内边距与高度，文字不动），胶囊按需等比缩小、绝不省略。
+                    // B站这边**不加平台标**（按老板要求保持现状）。
+                    SongActionRow(isEnabled: !visibleItems.isEmpty,
+                                  compact: true,
+                                  onPlayAll: { playAllAction() },
+                                  onShuffle: { shuffleAction() }) {
+                        periodPill
+                    }
+                    SongHeaderCaption(text: "共 \(items.count) 首")
+                    SongHeaderSearch(search: $search,
+                                     shownCount: visibleItems.count,
+                                     totalCount: items.count)
+                }
                 .songListRow()
             }
         }
@@ -166,13 +174,16 @@ struct BiliChartHomeView: View {
                 Text(periodTitle)
                     .font(.footnote.weight(.medium))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.9)
+                    // 2026-12-10（老板）：「第N期 · 日期」必须完整显示。
+                    // 两个键是 fixedSize（不许压缩），所以空间不够时由胶囊**等比缩小**，
+                    // 而不是截成「第5期 · 12月…」。
+                    .minimumScaleFactor(0.85)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
             .foregroundStyle(Color.primary)
-            .padding(.horizontal, Tokens.Spacing.s)
+            .padding(.horizontal, 10)
             .frame(minHeight: 30)
             .background(Capsule().fill(Tokens.Palette.paperElevated))
             .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))

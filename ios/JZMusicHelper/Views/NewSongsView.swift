@@ -72,12 +72,15 @@ struct NewSongsView: View {
                     }
                 } header: {
                     if !releases.isEmpty {
-                        SongListHeader(songCount: releases.count,
-                                       search: $search,
-                                       shownCount: visibleReleases.count,
-                                       metaText: meta,
-                                       onPlayAll: { play(visibleReleases.map(\.song), at: 0) },
-                                       onShuffle: { player.replaceQueue(visibleReleases.map(\.song), shuffle: true) })
+                        SongHeaderStack {
+                            SongActionRow(isEnabled: !releases.isEmpty,
+                                          onPlayAll: { play(visibleReleases.map(\.song), at: 0) },
+                                          onShuffle: { player.replaceQueue(visibleReleases.map(\.song), shuffle: true) })
+                            SongHeaderCaption(text: meta)
+                            SongHeaderSearch(search: $search,
+                                             shownCount: visibleReleases.count,
+                                             totalCount: releases.count)
+                        }
                         .songListRow()
                     }
                 }
@@ -90,30 +93,7 @@ struct NewSongsView: View {
         }
     }
 
-    // MARK: 头部
-
-    private var header: some View {
-        HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                Text("每日最新单曲推荐")
-                    .font(FontRole.sectionTitle)
-                    .lineLimit(1)
-                Text(meta)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)   // 副行可以省略，按钮文案不能（老板 2026-11-24）
-            }
-            Spacer(minLength: 0)
-            PlayAllButtons(isEnabled: !(releases.isEmpty)) {
-                play(visibleReleases.map(\.song), at: 0)
-            } onShuffle: {
-                // 抽一首直接起播，不弹播放页（停在每日新歌页看底部悬浮条）
-                player.replaceQueue(visibleReleases.map(\.song), shuffle: true)
-            }
-        }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
-        .padding(.bottom, Tokens.Spacing.s)
-    }
+    // MARK: 行
 
     private func newSongRow(_ release: KuwoPlaylist.Release, index: Int) -> some View {
         Button {

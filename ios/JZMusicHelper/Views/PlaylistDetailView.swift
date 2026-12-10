@@ -79,11 +79,12 @@ struct PlaylistDetailView: View {
                     MiniPlayerSpacer()
                         .songListRow()
                 } header: {
-                    SongListHeader(songCount: detail?.releases.count ?? 0,
-                                   search: $search,
-                                   showsPlayAll: false,
-                                   shownCount: visibleReleases.count,
-                                   extra: AnyView(header))
+                    SongHeaderStack {
+                        header
+                        SongHeaderSearch(search: $search,
+                                         shownCount: visibleReleases.count,
+                                         totalCount: detail?.releases.count ?? 0)
+                    }
                     .songListRow()
                 }
             }
@@ -124,7 +125,7 @@ struct PlaylistDetailView: View {
                 player.replaceQueue(visibleReleases.map(\.song), shuffle: true)
             }
         }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
+        // 左右边距由 `SongHeaderStack` 统一给（以前这里是 16 + 外层模板 16 = 双份）
         .padding(.bottom, Tokens.Spacing.s)
     }
 

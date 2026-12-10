@@ -51,9 +51,9 @@ struct NeteasePlaylistView: View {
                 sectionContent
             } header: {
                 stickyHeader
+                    .songListRow()
             }
         }
-        .background(Tokens.Palette.paper.ignoresSafeArea())
         .navigationTitle(navTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load(force: false) }
@@ -112,43 +112,21 @@ struct NeteasePlaylistView: View {
     @ViewBuilder
     private var stickyHeader: some View {
         if let page, !page.songs.isEmpty {
-            SongListHeader(songCount: page.songs.count,
-                           search: $search,
-                           shownCount: visibleSongs.count,
-                           metaText: "\(page.songs.count) 首 · 网易歌单",
-                           onPlayAll: { play(visibleSongs, at: 0) },
-                           onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+            SongHeaderStack {
+                SongActionRow(isEnabled: !page.songs.isEmpty,
+                              onPlayAll: { play(visibleSongs, at: 0) },
+                              onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+                SongHeaderCaption(text: "\(page.songs.count) 首 · 网易歌单")
+                SongHeaderSearch(search: $search,
+                                 shownCount: visibleSongs.count,
+                                 totalCount: page.songs.count)
+            }
         }
     }
 
     private var navTitle: String {
         if let name = page?.name, !name.isEmpty { return name }
         return fallbackTitle.isEmpty ? "歌单" : fallbackTitle
-    }
-
-    // MARK: 头部
-
-    private func header(_ page: NeteaseTrackPage) -> some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-            HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                    Text(page.name.isEmpty ? navTitle : page.name)
-                        .font(FontRole.sectionTitle)
-                        .lineLimit(2)
-                    Text("\(page.songs.count) 首 · 网易歌单")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                PlayAllButtons(isEnabled: !page.songs.isEmpty) {
-                    play(visibleSongs, at: 0)
-                } onShuffle: {
-                    player.replaceQueue(visibleSongs, shuffle: true)
-                }
-            }
-        }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
-        .padding(.bottom, Tokens.Spacing.s)
     }
 
     // MARK: 播放

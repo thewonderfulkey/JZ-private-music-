@@ -79,12 +79,19 @@ struct ChartSongsView: View {
                     }
                 } header: {
                     if let page {
-                        SongListHeader(songCount: page.songs.count,
-                                       search: $search,
-                                       shownCount: visibleSongs.count,
-                                       metaText: meta(page),
-                                       onPlayAll: { play(visibleSongs, at: 0) },
-                                       onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+                        SongHeaderStack {
+                            // 老板 2026-12-10：平台小标放在「播放全部」**前面**，正好填掉
+                            // v2.4.208 里按钮左边那块空。酷我榜只换标，结构上与网易榜逐项一致。
+                            SongActionRow(isEnabled: !page.songs.isEmpty,
+                                          onPlayAll: { play(visibleSongs, at: 0) },
+                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) }) {
+                                ChartPlatformMark(brand: .kuwo)
+                            }
+                            SongHeaderCaption(text: meta(page))
+                            SongHeaderSearch(search: $search,
+                                             shownCount: visibleSongs.count,
+                                             totalCount: page.songs.count)
+                        }
                         .songListRow()
                     }
                 }
@@ -126,32 +133,12 @@ struct ChartSongsView: View {
 
     // MARK: 头部
 
-    private func header(_ page: KuwoChart.Page) -> some View {
-        // 老板 2026-12-10：导航栏顶部已经居中写了榜单名，这里**不再重复一遍名字**；
-        // 只保留"播放全部 / 随机"两个键（HIG：一行里主次分明、可点区域 44pt）。
-        // 榜单的期数/更新时间/首数这些元信息已经由「共 N 首」行和导航栏承担。
-        HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            PlayAllButtons(isEnabled: !(page.songs.isEmpty)) {
-                play(visibleSongs, at: 0)
-            } onShuffle: {
-                // 抽一首直接起播，不弹播放页（停在榜单页看底部悬浮条）
-                player.replaceQueue(visibleSongs, shuffle: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
-        .padding(.bottom, Tokens.Spacing.s)
-    }
-
-    /// 副行写清楚**来源与更新时间**：这是酷我单平台的官方榜，不冒充四平台合并的结果。
+    /// 副行写清楚**来源**：这是酷我单平台的官方榜，不冒充四平台合并的结果。
+    /// 2026-12-10（老板）：酷我/网易两页副行要同构，所以统一成
+    /// 「共 N 首 · XX官方榜 · 每日更新」；酷我那个"更新 2026-12-10"整条日期不再单独显示
+    /// （两条榜都是每天换榜，写"每日更新"对两边都成立，且不会一边有日期一边没有）。
     private func meta(_ page: KuwoChart.Page) -> String {
-        var parts: [String] = ["\(page.count) 首"]
-        if !page.publishedDate.isEmpty {
-            parts.append("更新 \(page.publishedDate)")
-        }
-        parts.append("酷我官方榜")
-        return parts.joined(separator: " · ")
+        "共 \(page.songs.count) 首 · 酷我官方榜 · 每日更新"
     }
 
     // MARK: 播放

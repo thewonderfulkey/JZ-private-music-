@@ -286,12 +286,36 @@ struct MyPlaylistDetailView: View {
                     }
                 } header: {
                     if let playlist {
-                        SongListHeader(songCount: playlist.songs.count,
-                                       search: $search,
-                                       shownCount: visibleSongs.count,
-                                       metaText: meta(playlist),
-                                       onPlayAll: { play(visibleSongs, at: 0) },
-                                       onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+                        SongHeaderStack {
+                            // 老板 2026-12-10 选方案 B：**封面卡在上、按钮在下**
+                            // （和「我的收藏 / 我的下载」同一套）。
+                            // 这样歌单名与「N 首 · 平台 · 创建者」都能折行显示完整
+                            // （导航栏只能放一行、长名会被截），两个键也永远完整。
+                            HStack(alignment: .top, spacing: Tokens.Spacing.m) {
+                                RemoteArtwork(url: coverURL(playlist), size: 96)
+                                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+                                    Text(playlist.name)
+                                        .font(FontRole.sectionTitle)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    // 文案保持原来那样，只是允许折到第二行
+                                    Text(meta(playlist))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                            }
+
+                            SongActionRow(isEnabled: !playlist.songs.isEmpty,
+                                          onPlayAll: { play(visibleSongs, at: 0) },
+                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+
+                            SongHeaderSearch(search: $search,
+                                             shownCount: visibleSongs.count,
+                                             totalCount: playlist.songs.count)
+                        }
                         .songListRow()
                     }
                 }
@@ -337,27 +361,10 @@ struct MyPlaylistDetailView: View {
 
     // MARK: 头部
 
-    private func header(_ playlist: ImportedPlaylist) -> some View {
-        HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                Text(playlist.name)
-                    .font(FontRole.sectionTitle)
-                    .lineLimit(1)
-                Text(meta(playlist))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)   // 副行可以省略，按钮文案不能（老板 2026-11-24）
-            }
-            Spacer(minLength: 0)
-            PlayAllButtons(isEnabled: !(playlist.songs.isEmpty)) {
-                play(visibleSongs, at: 0)
-            } onShuffle: {
-                // 抽一首直接起播，不弹播放页（停在歌单首页看底部悬浮条）
-                player.replaceQueue(visibleSongs, shuffle: true)
-            }
-        }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
-        .padding(.bottom, Tokens.Spacing.s)
+    /// 封面：歌单自己没封面时退回第一首歌的封面（与「我的歌单」整页那一行的口径一致）
+    private func coverURL(_ playlist: ImportedPlaylist) -> String {
+        if !playlist.cover.isEmpty { return playlist.cover }
+        return playlist.songs.first?.picURL ?? ""
     }
 
     /// 副行写清楚来源：这是从哪家导入的、谁建的、多少首，不冒充"四平台合并"

@@ -281,6 +281,23 @@ do {
     check("(Inst.) 识别为版本类 inst",
           NameMatch.versionClass("연애의 조건 (Love Options) (Inst.)") == ["inst"],
           "got=\(NameMatch.versionClass("연애의 조건 (Love Options) (Inst.)"))")
+
+    // 2026-12-10（老板第三次报《雨爱》）：酷我搜「雨爱 杨丞琳」第 6 条是
+    // 「雨爱 (高品质男声)」——男声翻唱，去括号后与原唱完全同名、歌手也写杨丞琳，
+    // 旧闸门（只认"男声版/女版"）漏了它，于是被当成原唱播了出来。
+    // 版本闸必须把它判成"候选多出版本类"直接拒；但原唱跨平台补位不能被误伤。
+    let yuai = song(.netease, "雨爱", "杨丞琳", album: "雨爱", dur: 260, id: "yuai_ne")
+    check("《雨爱》版本类认得出「高品质男声」",
+          NameMatch.versionClass("雨爱 (高品质男声)") == ["lang", "quality"],
+          "got=\(NameMatch.versionClass("雨爱 (高品质男声)"))")
+    check("《雨爱》原唱 vs「(高品质男声)」→ 拒（老板 12-10 第三次报的那条）",
+          !NameMatch.sameRecording(src: yuai,
+                                   cand: song(.kuwo, "雨爱 (高品质男声)", "杨丞琳",
+                                              album: "雨爱", dur: 260, id: "yuai_kw_male")))
+    check("《雨爱》原唱 vs 原唱（另一平台）→ 通过（不能把原唱也拦了）",
+          NameMatch.sameRecording(src: yuai,
+                                  cand: song(.kuwo, "雨爱", "杨丞琳",
+                                             album: "雨爱", dur: 260, id: "yuai_kw")))
 }
 
 // MARK: - 3.2 频道号/上传者不认亲（2026-11-22《下一个天亮》串歌）

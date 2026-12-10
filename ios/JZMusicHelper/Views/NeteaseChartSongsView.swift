@@ -93,39 +93,28 @@ struct NeteaseChartSongsView: View {
                 }
                 } header: {
                     if let page, !page.songs.isEmpty {
-                        SongListHeader(songCount: page.songs.count,
-                                       search: $search,
-                                       shownCount: visibleSongs.count,
-                                       metaText: "\(page.songs.count) 首 · 网易官方榜",
-                                       onPlayAll: { play(visibleSongs, at: 0) },
-                                       onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+                        SongHeaderStack {
+                            // 老板 2026-12-10：这一页和「酷我热歌榜」做成**同一张脸**，
+                            // 只换平台标与文案里的平台名，其余逐项一致。
+                            SongActionRow(isEnabled: !page.songs.isEmpty,
+                                          onPlayAll: { play(visibleSongs, at: 0) },
+                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) }) {
+                                ChartPlatformMark(brand: .netease)
+                            }
+                            SongHeaderCaption(text: "共 \(page.songs.count) 首 · 网易官方榜 · 每日更新")
+                            SongHeaderSearch(search: $search,
+                                             shownCount: visibleSongs.count,
+                                             totalCount: page.songs.count)
+                        }
+                        .songListRow()
                     }
                 }
         }
-        .background(Tokens.Palette.paper.ignoresSafeArea())
-        .navigationTitle(navTitle)
+        // 老板 2026-12-10：导航标题固定写全名。以前取接口的榜名（"热歌榜"），
+        // 进页面先显示「网易热歌榜」、加载完变成「热歌榜」，会跳一下。
+        .navigationTitle("网易热歌榜")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load(force: false) }
-    }
-
-    private var navTitle: String {
-        if let name = page?.name, !name.isEmpty { return name }
-        return "网易热歌榜"
-    }
-
-    private func header(_ page: NeteaseTrackPage) -> some View {
-        // 老板 2026-12-10：导航栏已经居中写了榜单名，这里不再重复；只留两个键。
-        HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            PlayAllButtons(isEnabled: !page.songs.isEmpty) {
-                play(visibleSongs, at: 0)
-            } onShuffle: {
-                player.replaceQueue(visibleSongs, shuffle: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
-        .padding(.bottom, Tokens.Spacing.s)
     }
 
     private func play(_ songs: [Song], at index: Int) {

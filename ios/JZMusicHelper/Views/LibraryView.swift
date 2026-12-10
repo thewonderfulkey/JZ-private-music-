@@ -164,16 +164,19 @@ struct FavoritesView: View {
 
     // MARK: 头部
 
-    /// 吸顶头部：页面标题块（含公共「播放全部/随机」）+ 本页搜索框 + 计数（仅筛选时出现）
-    /// 2026-11-27（老板）：这一层统一走 `SongListHeader`，不再手写；标题块里有 96pt 封面与
-    /// 「收藏即得」，属于本页特殊结构，由本页提供（`showsPlayAll: false`，按钮已在标题块里）。
+    /// 吸顶头部：页面标题块（96pt 卡 + 标题 + 副行 + 两个键）+ 本页搜索框 + 计数（仅筛选时出现）
+    ///
+    /// 2026-12-10（老板改口径）：头部的**结构由本页自己决定**（这就是「部分定制」），
+    /// 公共件只提供按钮行、搜索框、间距与纸底。以前 `header` 自己带一份 16pt 左右边距、
+    /// 外面模板再加一份，内容比搜索框多缩进一格——这次只留一份。
     private var stickyListHeader: some View {
-        SongListHeader(songCount: library.favorites.count,
-                       search: $search,
-                       showsPlayAll: false,
-                       searchPlaceholder: "搜歌名 / 歌手 / 专辑",
-                       shownCount: filteredFavorites.count,
-                       extra: AnyView(header))
+        SongHeaderStack {
+            header
+            SongHeaderSearch(search: $search,
+                             placeholder: "搜歌名 / 歌手 / 专辑",
+                             shownCount: filteredFavorites.count,
+                             totalCount: library.favorites.count)
+        }
     }
 
 
@@ -200,17 +203,6 @@ struct FavoritesView: View {
                     Text("\(library.favorites.count) 首 · 收藏即得")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    // 2026-11-27（老板）：手写的一对键换成公共 `PlayAllButtons`。
-                    // 语义核对过：原来"播放全部"= play(queue:startAt:0)+记录+开播放页，
-                    // "随机"= replaceQueue(shuffle:true)，与其它页用 `PlayAllButtons` 的写法完全一致。
-                    PlayAllButtons(isEnabled: !library.favorites.isEmpty) {
-                        player.play(queue: filteredFavorites, startAt: 0)
-                        library.recordPlayed(filteredFavorites[0])
-                        router.showPlayer = true
-                    } onShuffle: {
-                        player.replaceQueue(filteredFavorites, shuffle: true)
-                    }
-                    .padding(.top, 2)
 
                     // 灰区只有"机械判不了、但确实可能是同一首"的才会进来（同期时长差 4–12s、
                     // 歌名相似度 0.6–0.75）。不主动弹，只在这里给一个可点的入口。
@@ -233,8 +225,20 @@ struct FavoritesView: View {
                 }
                 Spacer(minLength: 0)
             }
+
+            // 老板 2026-12-10：**播放全部 / 随机 必须在信息块下方、并且靠左**，
+            // 不能挤在"我喜欢的音乐"那一行右边（那样按钮前面就压着字）。
+            PlayAllButtons(isEnabled: !library.favorites.isEmpty) {
+                player.play(queue: filteredFavorites, startAt: 0)
+                if let first = filteredFavorites.first { library.recordPlayed(first) }
+                router.showPlayer = true
+            } onShuffle: {
+                player.replaceQueue(filteredFavorites, shuffle: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, Tokens.Spacing.pageMargin)
+        // 左右边距由 `SongHeaderStack` 统一给（以前这里是 16 + 外层模板 16 = 双份，
+        // 内容比下面的搜索框还多缩进一格）
         .padding(.vertical, Tokens.Spacing.m)
     }
 

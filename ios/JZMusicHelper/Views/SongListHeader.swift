@@ -13,13 +13,23 @@ import SwiftUI
 // 「空结果不是死路」也靠这里保证：`clear()` 会同时清掉两份，
 // 输入框（常驻在头部）里那行字也一并清空，列表立刻回到全量。
 
-// MARK: - 歌曲集合页的头部（2026-11-27 老板：歌单/收藏/下载头部统一三件套）
+// MARK: - 歌曲集合页的头部：**零件**，不是模板（2026-12-10 老板改口径）
 //
-// 老板原话：「凡是歌单列表的地方，头部统一三件套：播放全部 / 随机 / 搜索框；
-// 缺哪个补哪个，已有的不要重复加；行为和现有实现完全一致（另造一套不行）。」
+// 老板原话（2026-12-10 15:07）：「放弃 session-7518a168… 里完全全局的改动，改用
+// 部分全局部分定制的方式，这样主题大概一样但是每个页面又有特色区分」。
 //
-// 「播放全部 / 随机」用现成的 `PlayAllButtons`；搜索框是这一层新增，
-// 吸顶靠页面的 `LazyVStack(pinnedViews: [.sectionHeaders])` + 这里的不透明纸底。
+// 上一版把 9 个页面全塞进一个 `SongListHeader`（`extra` / `leading` / `metaText` /
+// `showsPlayAll` 四个开关），结果「谁在按钮左边、谁在按钮上面」由模板替每页决定，
+// 改一页就动九页。这一版把它拆成零件：
+//
+//   · `PlayAllButtons`   —— 播放全部 / 随机（**行为与外观一字未动**）
+//   · `SongActionRow`    —— 只负责这一行的排布：[前置件] 播放全部 随机，永远靠左
+//   · `SongHeaderCaption`—— 按钮行下面那行小字（共 N 首 / 来源）
+//   · `SongHeaderSearch` —— 本页搜索框 + 筛选计数
+//   · `SongHeaderStack`  —— 把上面几块竖着摞起来，只管间距与纸底
+//
+// 每个页面自己决定第一块放什么（平台标 / 期数胶囊 / 封面卡 / 头像 / 什么都不放），
+// 也自己决定信息块与按钮行谁上谁下。**布局是页面的事，零件只管一致的那部分。**
 
 /// 列表内搜索框：胶囊 + 放大镜 + 清除 + 键盘「搜索」键
 struct ListSearchField: View {
@@ -62,77 +72,171 @@ struct ListSearchField: View {
     }
 }
 
-/// 歌曲集合页的**全局模板**头部：信息块 → 「播放全部 / 随机」（永远靠左）→ 搜索框 →（仅筛选时）计数行
-///
-/// 老板 2026-12-10（第三轮）：「我的歌单中，播放全部按钮前还有信息，且按钮要重新靠左，
-/// 你需要改的是**全局模板**，然后应用到全部，现在依然有部分不是全局生效的」。
-///
-/// 所以这一版把"按钮前面能不能放东西"直接钉死在模板里：
-///   · `extra`   —— 页面自己的信息块（封面/标题/副行/期数说明），**永远渲染在按钮上方**；
-///   · `leading` —— 与按钮**同一行**的前置控件（B站榜的期数胶囊），不参与截断；
-///   · 按钮行只有「播放全部 / 随机」，靠左；`metaText` 靠右（"共 N 首"这类）；
-///   · 页面不再自己拼按钮、不再自己决定按钮左右。
-struct SongListHeader: View {
+// MARK: - 零件：按钮行（[前置件] 播放全部 随机）
 
-    let songCount: Int
-    @Binding var search: ListSearchState
-    var showsPlayAll: Bool = true
-    var searchPlaceholder: String = "搜索本页歌曲、歌手、专辑"
-    /// 过滤后还剩几首（只在已提交关键词时显示计数行）
-    var shownCount: Int? = nil
-    /// 按钮行右侧的元信息（"共 20 首" / "100 首 · 网易官方榜"）
-    var metaText: String? = nil
-    var onPlayAll: () -> Void = {}
-    var onShuffle: () -> Void = {}
-    /// 页面自己的信息块（渲染在按钮行**上方**）
-    var extra: AnyView? = nil
-    /// 与按钮**同一行**的前置控件（B站榜的期数胶囊）
-    var leading: AnyView? = nil
+/// 页头里「播放全部 / 随机」那一行。**只排这一行**，不决定页面结构。
+///
+/// 老板 2026-12-10：「播放全部和随机设置为靠左」，并且要能在这两个键**前面**放东西：
+/// 酷我/网易榜放平台小标、B站榜放期数胶囊。所以前置件是一个插槽，页面给什么放什么。
+///
+/// 口径（与 `PlayAllButtons` 一致，一个字没改）：
+///   · 整行靠左；两个键按内容取宽、任何情况下不压缩（压缩只发生在左边那行文案上）
+///   · 可点区域 44pt；`compact` 只缩内边距与高度，**字号与文字不动**
+struct SongActionRow<Leading: View>: View {
+
+    var isEnabled: Bool = true
+    var compact: Bool = false
+    var onPlayAll: () -> Void
+    var onShuffle: () -> Void
+    /// 与按钮同排、在它们左边的件（平台标 / 期数胶囊）
+    @ViewBuilder var leading: () -> Leading
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
-            if let extra {
-                extra
+        HStack(alignment: .center, spacing: Tokens.Spacing.s) {
+            leading()
+            PlayAllButtons(isEnabled: isEnabled, compact: compact) {
+                onPlayAll()
+            } onShuffle: {
+                onShuffle()
             }
+            Spacer(minLength: Tokens.Spacing.xs)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
 
-            HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-                if let leading {
-                    leading.fixedSize(horizontal: true, vertical: false)
-                }
-                if showsPlayAll {
-                    PlayAllButtons(isEnabled: songCount > 0) {
-                        onPlayAll()
-                    } onShuffle: {
-                        onShuffle()
-                    }
-                }
-                Spacer(minLength: Tokens.Spacing.xs)
-                if let metaText {
-                    Text(metaText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .monospacedDigit()
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+extension SongActionRow where Leading == EmptyView {
 
-            ListSearchField(state: $search, placeholder: searchPlaceholder)
+    /// 前面什么都不放（收藏 / 我的歌单 / 其余列表页）
+    init(isEnabled: Bool = true,
+         compact: Bool = false,
+         onPlayAll: @escaping () -> Void,
+         onShuffle: @escaping () -> Void) {
+        self.init(isEnabled: isEnabled,
+                  compact: compact,
+                  onPlayAll: onPlayAll,
+                  onShuffle: onShuffle,
+                  leading: { EmptyView() })
+    }
+}
 
-            // 没搜索词时不显示计数行（页面标题块里已有「N 首」），只有筛选时才出现
-            if let shownCount,
+// MARK: - 零件：按钮行下面那行小字
+
+/// 「共 100 首 · 酷我官方榜 · 每日更新」这类副行。
+/// 放按钮下面而不是挤在按钮右边：右边一旦同时有长文案和期数胶囊，两边互相压。
+struct SongHeaderCaption: View {
+
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - 零件：本页搜索框 + 筛选计数
+
+/// 本页搜索框（+ 只有筛选时才出现的计数行）。所有列表页共用这一份。
+struct SongHeaderSearch: View {
+
+    @Binding var search: ListSearchState
+    var placeholder: String = "搜索本页歌曲、歌手、专辑"
+    /// 过滤后还剩几首
+    var shownCount: Int? = nil
+    /// 整页多少首
+    var totalCount: Int? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
+            ListSearchField(state: $search, placeholder: placeholder)
+
+            // 没搜索词时不显示计数行（标题块里已有「N 首」），只有筛选时才出现
+            if let shownCount, let totalCount,
                let text = SongListFilter.filteredMetaText(shown: shownCount,
-                                                           total: songCount,
+                                                           total: totalCount,
                                                            query: search.committed) {
                 Text(text)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
         }
+    }
+}
+
+// MARK: - 零件：头部竖向容器（只管间距与纸底）
+
+/// 页面把头部件竖着摞进来即可：间距、左右边距、吸顶用的不透明纸底都在这里，
+/// **顺序和内容由页面决定**（这就是「部分定制」）。
+struct SongHeaderStack<Content: View>: View {
+
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+            content()
+        }
         .padding(.horizontal, Tokens.Spacing.pageMargin)
         .padding(.bottom, Tokens.Spacing.xs)
         // 吸顶时要盖住下面滚过去的行：必须是不透明底色
         .background(Tokens.Palette.paper)
+    }
+}
+
+// MARK: - 零件：榜单页的平台小标
+
+/// 榜单页头部那块方形小标（2026-12-10 老板：像下载页 / 我的收藏页那块 logo 的缩小版，
+/// 放在「播放全部」**前面**，正好填掉 v2.4.208 里按钮左边那块空）。
+///
+/// 为什么自绘而不是塞官方图：仓库里没有酷我/网易的 logo 素材，官方图是别人的商标图、
+/// 还要处理透明边和深色底；自绘一个「品牌色方块 + 白色符号」在深浅两种底色下都清楚，
+/// 且零素材、零体积。
+struct ChartPlatformMark: View {
+
+    enum Brand: String {
+        case kuwo
+        case netease
+
+        /// 品牌色（从亮到暗做一层渐变，和收藏/下载那块 96pt 卡同一手法）
+        var gradient: [Color] {
+            switch self {
+            case .kuwo:
+                return [Color(red: 0.22, green: 0.63, blue: 1.00),
+                        Color(red: 0.04, green: 0.38, blue: 0.88)]
+            case .netease:
+                return [Color(red: 0.95, green: 0.27, blue: 0.25),
+                        Color(red: 0.66, green: 0.04, blue: 0.07)]
+            }
+        }
+    }
+
+    let brand: Brand
+    var size: CGFloat = 44
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
+                .fill(LinearGradient(colors: brand.gradient,
+                                     startPoint: .topLeading,
+                                     endPoint: .bottomTrailing))
+            switch brand {
+            case .kuwo:
+                // 文字标必须用相对字号（跟随 Dynamic Type），再用 minimumScaleFactor
+                // 收进 44pt 方块里——最大字号档下不会把方块撑破。
+                Text("K")
+                    .font(.system(.title2, design: .rounded).weight(.heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .foregroundStyle(.white)
+            case .netease:
+                Image(systemName: "music.note")
+                    .font(.system(size: size * 0.44, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
@@ -178,6 +282,9 @@ extension View {
 //
 // 现在壳只在这里有一份：页面只提供「头部内容」和「行内容」，
 // 容器、吸顶、纸底、定位、清搜索全部自动一致。
+//
+// 注意：这个壳是**不可见的管线**（容器/底色/定位/清搜索），不是头部模板——
+// 头部长什么样由页面自己用上面的零件拼（见文件顶部 2026-12-10 的说明）。
 
 struct SongCollectionScaffold<Content: View>: View {
 
