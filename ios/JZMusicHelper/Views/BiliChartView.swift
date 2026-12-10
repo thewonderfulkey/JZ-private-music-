@@ -49,6 +49,21 @@ struct BiliChartHomeView: View {
 
     /// 整期预解析结果：条目 id → Song（界面据此拼整期队列）
     @State private var resolved: [String: Song] = [:]
+
+    /// 一期的完整数据（期数列表 + 选中的期 + 条目）
+    private struct ChartPayload {
+        let periods: [BiliPeriod]
+        let selected: BiliPeriod
+        let items: [BiliChartItem]
+        let fetchedAt: Date
+    }
+
+    /// 两个 tab 的榜单数据。进页面拿完一期就顺手把另一期也拉下来 —— **切 tab 时 0 等待**。
+    ///
+    /// 2026-12-10（老板 20:19：「切换不流畅且会卡一下子」）：录屏逐帧量到
+    /// `12.47–13.40s` 画面 **0.93 秒完全不动**（diff 全是 0），之后才开始淡变 ——
+    /// 那 0.93 秒就是在等 `periods` + `chart` 两个网络请求。切 tab 本身不该碰网络。
+    @State private var cache: [BiliChartKind: ChartPayload] = [:]
     @State private var prepareTask: Task<Void, Never>?
 
     private var visibleItems: [BiliChartItem] {
@@ -335,6 +350,10 @@ struct BiliChartHomeView: View {
                 items = newItems
             }
             loading = false
+            cache[kind] = ChartPayload(periods: list, selected: target,
+                                       items: newItems, fetchedAt: Date())
+            // 另一期现在就拉好：之后切 tab 是纯内存操作
+            prefetchTheOther(than: kind)
             prepareChart()
         } catch {
             failed = true
@@ -362,6 +381,14 @@ struct BiliChartHomeView: View {
         switching = true
         defer { if token == switchToken { switching = false } }
 
+        // ① 有缓存就直接换 —— 不碰网络，淡变立刻开始（这是"卡一下"的修法）
+        if let hit = cache[newKind], Date().timeIntervalSince(hit.fetchedAt) < Self.cacheTTL {
+            apply(hit, kind: newKind)
+            prefetchTheOther(than: newKind)
+            return
+        }
+
+        // ② 没有缓存才走网络
         do {
             let list = try await BiliChartService.shared.periods(newKind)
             guard token == switchToken else { return }
@@ -372,25 +399,53 @@ struct BiliChartHomeView: View {
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
 
+            let payload = ChartPayload(periods: list, selected: target,
+                                       items: newItems, fetchedAt: Date())
+            cache[newKind] = payload
             DispatchQueue.main.async {
                 guard token == self.switchToken else { return }
-                let swap = {
-                    self.shownKind = newKind
-                    self.periods = list
-                    self.selected = target
-                    self.items = newItems
-                }
-                if reduceMotion {
-                    swap()
-                } else {
-                    withAnimation(Tokens.Motion.pageSwap) { swap() }
-                }
-                // 解析和滑入并行跑：缓存命中时它会在画面停稳前就落定
-                prepareChart()
+                self.apply(payload, kind: newKind)
             }
         } catch {
             guard token == switchToken else { return }
             flash("这一期暂时取不到，稍后再试")
+        }
+    }
+
+    /// 缓存有效期：期数是按天更新的，5 分钟内不可能变
+    private static let cacheTTL: TimeInterval = 300
+
+    /// 把一期数据换到屏幕上（整块淡变）
+    private func apply(_ payload: ChartPayload, kind newKind: BiliChartKind) {
+        let swap = {
+            self.shownKind = newKind
+            self.periods = payload.periods
+            self.selected = payload.selected
+            self.items = payload.items
+        }
+        if reduceMotion {
+            swap()
+        } else {
+            withAnimation(Tokens.Motion.pageSwap) { swap() }
+        }
+        prepareChart()
+    }
+
+    /// 后台把"另一个 tab"的数据也拿好（拿过且没过期就跳过）
+    private func prefetchTheOther(than kind: BiliChartKind) {
+        for other in BiliChartKind.allCases where other != kind {
+            if let hit = cache[other], Date().timeIntervalSince(hit.fetchedAt) < Self.cacheTTL {
+                continue
+            }
+            Task { @MainActor in
+                guard let list = try? await BiliChartService.shared.periods(other),
+                      let target = list.first,
+                      let items = try? await BiliChartService.shared.chart(listID: target.id)
+                else { return }
+                // 拿回来的还是不是"当前不需要的那一期"就无所谓：缓存按 kind 存
+                self.cache[other] = ChartPayload(periods: list, selected: target,
+                                                 items: items, fetchedAt: Date())
+            }
         }
     }
 
