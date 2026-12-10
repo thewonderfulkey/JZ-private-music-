@@ -31,9 +31,6 @@ struct BiliChartHomeView: View {
     @State private var switching = false
     /// 切 tab 的"第几次请求"：连点时只认最后一次回来的结果
     @State private var switchToken = 0
-    /// 这一次切页的方向：true = 新的从右边进（往后切），false = 从左边进（往回切）
-    @State private var slideForward = true
-
     @State private var showPeriods = false
 
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
@@ -79,13 +76,14 @@ struct BiliChartHomeView: View {
 
                 ScrollView {
                     LazyVStack(spacing: 0) {
+                        // 2026-12-10（老板：「Bilibili 切换动画好丑……直接找一个适配的动画得了，切换也不齐」）：
+                        // 这一页不再复刻歌单广场的横向滑动。滑动是"整块位移"，而这一页的行高不齐
+                        // （有的两行副标题、有的没副标题），位移过程中新块和旧块高度不一样，
+                        // 看起来就是"不齐"。现在改用**纯交叉淡变**：没有位移，所有行在同一个
+                        // opacity 动画里同步出现/消失，怎么都不会参差。
                         rowsBlock
                             .id(shownKind)
-                            .transition(.asymmetric(
-                                insertion: .move(edge: slideForward ? .trailing : .leading)
-                                    .combined(with: .opacity),
-                                removal: .move(edge: slideForward ? .leading : .trailing)
-                                    .combined(with: .opacity)))
+                            .transition(.opacity)
 
                         MiniPlayerSpacer()
                     }
@@ -344,14 +342,18 @@ struct BiliChartHomeView: View {
         }
     }
 
-    /// 切「热歌榜 / 二创榜」：**和歌单广场同一套动作**（老板 2026-12-10 18:30 / 18:57）。
+    /// 切「热歌榜 / 二创榜」：**整块交叉淡变**（老板 2026-12-10 19:28：「直接找一个适配的动画得了」）。
     ///
-    /// 广场的写法是：`ScrollView` 顶层一整块挂 `.id` + `.transition(.move + .opacity)`，
-    /// 旧的滑出与新的滑入在同一个动画里发生。这一页现在也是这个结构（见 body）：
-    /// - 内容块 `.id(shownKind)`，id 一变就整块换 → `.transition` 触发；
-    /// - 方向 `slideForward` **必须先于内容更新**：`.transition` 的 removal 读的是
-    ///   旧视图**上一次 body 求值时**的配置，同一拍里改方向就来不及了；
-    /// - 所以顺序是：先落方向 → 下一拍再换 `shownKind` + 数据（同一 `withAnimation`）。
+    /// 这条口径是踩了三版换来的：
+    /// - 每行各自 `offset + opacity` → 几十行各自动，参差；
+    /// - 照抄广场的 `.move` 整块滑 → 这一页行高不齐（有的两行副标题），滑动中新旧块高度不同，看着更乱；
+    /// - 自叠两层 → 行直接叠在一起（24s 那帧 03/05 行只剩编号）。
+    ///
+    /// 现在只换 `shownKind`，转场是 `.opacity`：**没有任何位移**，所有行在同一个动画里同步淡出淡入，
+    /// 结构上就不可能不齐。
+    ///
+    /// 顺序仍然是"下一拍再换内容"：这一拍先把 body 重算提交出去（避免和数据更新挤在同一个事务里），
+    /// 下一拍在 `withAnimation` 里换 `shownKind` + 数据 —— 旧块淡出、新块淡入同时发生。
     ///
     /// 连点用自增 token 兜住，只认最后一次。
     private func switchKind(to newKind: BiliChartKind) async {
@@ -359,11 +361,6 @@ struct BiliChartHomeView: View {
         let token = switchToken
         switching = true
         defer { if token == switchToken { switching = false } }
-
-        // 往后切 = 新的从右边进
-        let oldIndex = BiliChartKind.allCases.firstIndex(of: kind) ?? 0
-        let newIndex = BiliChartKind.allCases.firstIndex(of: newKind) ?? 0
-        let forward = newIndex >= oldIndex
 
         do {
             let list = try await BiliChartService.shared.periods(newKind)
@@ -375,11 +372,6 @@ struct BiliChartHomeView: View {
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
 
-            // ① 方向先落地（不带动画）：这一拍 body 只重算一次，内容还是旧的，
-            //    但旧内容的 `.transition` 已经换成这次的方向。
-            slideForward = forward
-
-            // ② 下一拍才换内容 —— 旧内容这时才带着**新方向**退场。
             DispatchQueue.main.async {
                 guard token == self.switchToken else { return }
                 let swap = {

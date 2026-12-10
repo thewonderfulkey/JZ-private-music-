@@ -24,21 +24,16 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<key>UILaunchScreen</key>
-	<dict>
-		<key>UIColorName</key>
-		<string>Paper</string>
-		<!-- 2026-12-10（老板 18:30）：「点击到显示 app 图标有空隙，网易云没有」。
-		     这里原来只有一句底色 = **一张没有耳机的空纸**，于是从"图标出现"到
-		     "我们的耳机出现"之间有一段时间什么都没有（系统启动屏 → App 首帧）。
-		     现在把开屏那枚耳机（同一位置/大小/颜色，见 tools/ios/gen_launch_mark.py）
-		     直接放进启动屏：系统启动屏与 SwiftUI 开屏的第一帧是同一张画面，接缝就没了。
-		     图片是 Asset 的 light/dark 两份（黑/白），对齐 SplashView 的 `Color(.label)`。 -->
-		<key>UIImageName</key>
-		<string>LaunchMark</string>
-		<key>UIImageRespectsSafeAreaInsets</key>
-		<false/>
-	</dict>
+	<!-- 2026-12-10（老板 19:28：「启动依旧有很大空隙，和网易云差别很大」）。
+	     `UILaunchScreen` 那条路试了两版都没吃上图：录屏逐帧量到点图标后有一段
+	     **0.47 秒的纯黑**（中心一个像素的图形都没有），也就是启动屏只有底色。
+	     现在换回最原始、也最不会再失手的 `LaunchScreen.storyboard`：
+	     同一个 `Paper` 纸底 + 同一个 `LaunchMark` 耳机（150pt 居中），与 `SplashView` 第一帧
+	     是同一张画面。storyboard 挂在 Resources 里，见 project.pbxproj 的 ...49 两条。 -->
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UILaunchStoryboardName~ipad</key>
+	<string>LaunchScreen</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
