@@ -602,9 +602,8 @@ struct DiscoverView: View {
             HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
                 Text("网易热歌榜")
                     .font(FontRole.sectionTitle)
-                Text("每日更新")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                // 2026-12-10（老板）：这一块和上面的「酷我热歌榜」要**逐项同构**，只差歌曲。
+                // 原来这里多一行「每日更新」小字（酷我那块没有），两块一眼就不一样，删掉。
                 Spacer()
                 if !feed.neteaseHot.isEmpty {
                     NavigationLink("查看全部") { NeteaseChartSongsView() }
