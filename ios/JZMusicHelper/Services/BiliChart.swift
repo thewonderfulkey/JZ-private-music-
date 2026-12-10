@@ -166,6 +166,38 @@ actor BiliChartService {
     }
 }
 
+// MARK: - 同一期只解析一次
+//
+// 老板 2026-12-10（新包录屏）：「明明取流取到了歌曲……为什么要给我自动弹出跳过」。
+// 真机表现是：点一首歌 → 后台把**整期 30 首**重新搜一遍 → 其中一首没找到就弹一次提示。
+// 同一期反复点，就反复搜、反复弹。
+//
+// 这里只缓存**解析成功**的结果（`music_id` 就是版权曲目 id，跨期稳定）：
+//   · 点第二遍同一期 = 秒开，不再联网；
+//   · 不会缓存"没找到"——网络抖一下不该让一首歌永久不可播。
+// 缓存只在内存里（进程内），不落盘：版权 id 与我们会话无关，没必要持久。
+
+actor BiliChartResolveCache {
+
+    static let shared = BiliChartResolveCache()
+    private init() {}
+
+    private var hits: [String: Song] = [:]
+    private let limit = 400
+
+    func song(for id: String) -> Song? { hits[id] }
+
+    func store(_ song: Song, for id: String) {
+        if hits.count >= limit {
+            // 简单的头进尾出：够用就行（一期最多 30 条，400 条覆盖十几期）
+            hits.removeValue(forKey: hits.keys.first ?? "")
+        }
+        hits[id] = song
+    }
+
+    func reset() { hits.removeAll() }
+}
+
 // MARK: - 榜单条目 → 可播 Song
 //
 // 老板 2026-12-09：「只放原曲，取流用我们的」。所以每条榜单都要先搜到"同一首歌"。
@@ -175,12 +207,15 @@ actor BiliChartService {
 // 这里曾经自己写了一套 `same()`（歌名互相包含就算同一首、歌手 contains），
 // 结果榜单「我乘着风飞过来」播成了「(DJ 阿若版)」、「勇气」播成了带剧名的长名并丢了封面——
 // 因为它绕过了 v2.4.117 为《众》放成《侧脸》立的全局身份引擎 `NameMatch`。
-// 现在这里只剩一层薄适配，一个判定规则都不许再写第二遍（全局规则「一套引擎」）。
+// 现在这里只剩一层薄适配 + 一份解析缓存，一个判定规则都不许再写第二遍（全局规则「一套引擎」）。
 
 enum BiliSongResolver {
 
     static func song(for item: BiliChartItem) async -> Song? {
-        await TrackSeedResolver.song(for: item.seed)
+        if let hit = await BiliChartResolveCache.shared.song(for: item.id) { return hit }
+        guard let resolved = await TrackSeedResolver.song(for: item.seed) else { return nil }
+        await BiliChartResolveCache.shared.store(resolved, for: item.id)
+        return resolved
     }
 }
 
@@ -195,17 +230,22 @@ enum BiliSongResolver {
 //   ③ 随机模式在起播后 `setMode(.shuffle)`，后续追加的歌也照样参与随机
 //
 // 2026-12-10 补的两条（老板："导致找不到歌跳过了"）：
-//   ④ 解析失败**不许静默丢**——整期跑完把"跳过了几首"报回去，界面必须说出来；
-//   ⑤ 解析本身只走 `TrackSeedResolver`（全局唯一），这里不再有第二个判定规则。
+//   ④ 解析失败**不许静默丢**——但也不能拿模态弹窗挡路（新包录屏："弹出跳过、关闭了播放页"）。
+//      现在只在**整期动作**（播放全部 / 随机）时报告，且由调用方用不挡路的轻提示显示；
+//      单点一首歌时不报（你点的那首播上了，就没有理由弹任何东西）。
+//   ⑤ 解析本身只走 `TrackSeedResolver`（全局唯一），并且**同一期只解析一次**（见上面的缓存）。
 
 @MainActor
 enum BiliChartPlayback {
 
+    /// - Parameter reportSkips: 只有"播放全部 / 随机"这种整期动作传 true。
+    ///   单点一首歌传 false —— 老板明确：点了歌就放歌，不要弹"跳过 N 首"。
     static func play(items: [BiliChartItem],
                      startAt index: Int,
                      shuffle: Bool,
                      player: PlayerEngine,
                      router: AppRouter,
+                     reportSkips: Bool = false,
                      onMessage: @escaping (String) -> Void) {
         guard items.indices.contains(index) else { return }
         let first = items[index]
@@ -248,7 +288,7 @@ enum BiliChartPlayback {
             }
             if !pending.isEmpty { player.appendToQueue(pending) }
 
-            if skipped > 0, !Task.isCancelled {
+            if reportSkips, skipped > 0, !Task.isCancelled {
                 onMessage("整期 \(items.count) 首里 \(skipped) 首没找到原曲，已跳过")
             }
         }

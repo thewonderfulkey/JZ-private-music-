@@ -26,7 +26,13 @@ struct BiliChartHomeView: View {
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
     @State private var search = ListSearchState()
 
-    @State private var alertText: String?
+    /// 轻提示（**不挡路、不拦操作、不关播放页**）
+    ///
+    /// 老板 2026-12-10 新包录屏：「明明取流取到了歌曲……为什么要给我自动弹出跳过，关闭了播放页」。
+    /// 原来这里挂的是 `.alert(...)`：模态弹窗会打断操作，还会把刚弹出来的播放页顶掉。
+    /// 现在改成和发现页同一个 `ToastView`（1.4 秒自己消失，不吃点击）。
+    @State private var toast: String?
+    @State private var toastTask: Task<Void, Never>?
 
     private var visibleItems: [BiliChartItem] {
         let q = search.committed.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -118,10 +124,10 @@ struct BiliChartHomeView: View {
             Task { await load(kind: newValue) }
         }
         .sheet(isPresented: $showPeriods) { periodSheet }
-        .alert("提示", isPresented: alertBinding) {
-            Button("好", role: .cancel) { alertText = nil }
-        } message: {
-            Text(alertText ?? "")
+        .overlay(alignment: .bottom) {
+            if let toast {
+                ToastView(text: toast)
+            }
         }
     }
 
@@ -286,13 +292,17 @@ struct BiliChartHomeView: View {
 
     /// 点行 / 播放全部 / 随机：统一交给 `BiliChartPlayback`——
     /// 先播点中的那首，其余后台解析后**补进同一个播放列表**（不再只有一首）。
+    ///
+    /// 老板 2026-12-10（新包录屏）：**点一首歌不要弹任何东西**——点了就放，
+    /// 只有"播放全部/随机"这种整期动作才值得说一句"跳过 N 首"，而且只用轻提示。
     private func play(at index: Int) {
         BiliChartPlayback.play(items: visibleItems,
                                startAt: index,
                                shuffle: false,
                                player: player,
-                               router: router) { message in
-            alertText = message
+                               router: router,
+                               reportSkips: false) { message in
+            flash(message)
         }
     }
 
@@ -301,17 +311,27 @@ struct BiliChartHomeView: View {
                                startAt: 0,
                                shuffle: shuffle,
                                player: player,
-                               router: router) { message in
-            alertText = message
+                               router: router,
+                               reportSkips: true) { message in
+            flash(message)
+        }
+    }
+
+    // MARK: 轻提示
+
+    /// 与发现页同一套：1.4 秒自动消失，连点会重置计时；不挡操作、不弹窗、不关播放页
+    private func flash(_ text: String) {
+        Haptics.refresh()
+        withAnimation(Tokens.Motion.stateChange) { toast = text }
+        toastTask?.cancel()
+        toastTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_400_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.2)) { toast = nil }
         }
     }
 
     // MARK: 小工具
-
-    private var alertBinding: Binding<Bool> {
-        Binding(get: { alertText != nil },
-                set: { if !$0 { alertText = nil } })
-    }
 
     private static func subtitle(_ item: BiliChartItem) -> String {
         [item.singer, item.album]
