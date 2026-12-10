@@ -264,7 +264,8 @@ struct RecognizeView: View {
                             ProgressView().controlSize(.small)
                         } else if let resolved {
                             Button {
-                                play(resolved)
+                                // 队列 = 「其他版本」这一列（含原唱）。解析不出别名时 QueueScope 会退回单曲。
+                                play(resolved, in: versions)
                             } label: {
                                 Image(systemName: "play.circle.fill")
                                     .font(.system(size: 32))
@@ -313,7 +314,7 @@ struct RecognizeView: View {
                         ForEach(versions) { song in
                             Button {
                                 RowTapFlash.shared.flash(song.id)
-                                play(song)
+                                play(song, in: versions)
                             } label: {
                                 versionRow(song)
                             }
@@ -428,14 +429,22 @@ struct RecognizeView: View {
         .accessibilityLabel("\(song.name)，\(song.singer)\(badge.map { "，\($0)" } ?? "")")
     }
 
-    /// 所有"点一行就播"的地方走这一个口（其他版本 / 最近识过）。
+    /// 所有"点一行就播"的地方走这一个口（其他版本 / 最近识过 / 主结果播放键）。
     /// 第三十三轮：点歌不再给触觉——老板要的是 Light Player 那种高亮，不是震动。
-    private func play(_ song: Song) {
+    ///
+    /// 2026-12-10（老板第三次报"听歌识曲的播放列表依旧只有一首"）：
+    /// 这里原来调 `player.playSingle(song)`，而 `playSingle` 就是 `play(queue: [song])` ——
+    /// 从设计上就不存在"列表"，所以不管前面摆了多少行，播放列表永远只有点中的那一首。
+    /// 现在走全局唯一口径 `QueueScope`（Services/PlaybackRules.swift）：
+    /// 点中的那首在 `list` 里 → **整列当队列**；不在 → 退回单曲（与旧行为一致）。
+    /// 以后新页面也不许自己决定"要不要整列"，一律调它。
+    private func play(_ song: Song, in list: [Song]) {
         // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
         // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
         library.recordPlayed(song)
+        let scope = QueueScope.pair(list, tapped: song)
         RowTap.afterHighlight {
-            player.playSingle(song)
+            player.play(queue: scope.songs, startAt: scope.index)
             router.showPlayer = true
         }
     }
@@ -466,7 +475,8 @@ struct RecognizeView: View {
                         // 那一段完全一致：起播这首 + 记一次播放 + 打开播放页。
                         Button {
                             RowTapFlash.shared.flash(song.id)
-                            play(song)
+                            // 队列 = 屏幕上这一列「最近识过」（最多 10 条），与"点行=这一列"同一个口径
+                            play(song, in: Array(library.recognizeHistory.prefix(10)))
                         } label: {
                             SongRow(song: song)
                         }
@@ -684,6 +694,7 @@ struct RecognizeView: View {
         let keyword = "\(candidate.title) \(candidate.artist)"
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !keyword.isEmpty else { return nil }
+        // search-pool-ok：识曲主结果——候选来自指纹通道，挑选走 RecognizeResolveRules.pick（全局身份口径）
         let result = await SearchService.shared.searchRanked(keyword: keyword, limit: 20)
         return RecognizeResolveRules.pick(from: result.songs, candidate: candidate)
     }
@@ -699,6 +710,7 @@ struct RecognizeView: View {
 
         var pool = candidateSongs
         if !titleKeyword.isEmpty {
+            // search-pool-ok：「其他版本」是候选池，挑选由 StudioPick / OriginalRules 负责
             let broad = await SearchService.shared.searchRanked(keyword: titleKeyword, limit: 30)
             pool.append(contentsOf: StudioPick.dedupeRecordings(
                 StudioPick.sameSongVersions(broad.songs, matching: candidate.title)))

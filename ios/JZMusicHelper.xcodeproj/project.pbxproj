@@ -150,6 +150,7 @@
 		B000000000000000000000B2 /* RecognizeResolveRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B1 /* RecognizeResolveRules.swift */; };
 		B000000000000000000000D1 /* BiliChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D1 /* BiliChart.swift */; };
 		B000000000000000000000D2 /* BiliChartFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D2 /* BiliChartFeed.swift */; };
+		B000000000000000000000D4 /* TrackSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D4 /* TrackSeed.swift */; };
 		B000000000000000000000D3 /* BiliChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D3 /* BiliChartView.swift */; };
 /* End PBXBuildFile section */
 
@@ -296,6 +297,7 @@
 		F000000000000000000000B1 /* RecognizeResolveRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizeResolveRules.swift; sourceTree = "<group>"; };
 		F000000000000000000000D1 /* BiliChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliChart.swift; sourceTree = "<group>"; };
 		F000000000000000000000D2 /* BiliChartFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliChartFeed.swift; sourceTree = "<group>"; };
+		F000000000000000000000D4 /* TrackSeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSeed.swift; sourceTree = "<group>"; };
 		F000000000000000000000D3 /* BiliChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiliChartView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -444,6 +446,7 @@
 				F000000000000000000000B0 /* DownloadNotifications.swift */,
 				F000000000000000000000D1 /* BiliChart.swift */,
 				F000000000000000000000D2 /* BiliChartFeed.swift */,
+				F000000000000000000000D4 /* TrackSeed.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -744,6 +747,7 @@
 				B00000000000000000000061 /* ArtistFeed.swift in Sources */,
 				B000000000000000000000D1 /* BiliChart.swift in Sources */,
 				B000000000000000000000D2 /* BiliChartFeed.swift in Sources */,
+				B000000000000000000000D4 /* TrackSeed.swift in Sources */,
 				B000000000000000000000D3 /* BiliChartView.swift in Sources */,
 				B00000000000000000000062 /* DiscoverCards.swift in Sources */,
 				B00000000000000000000063 /* PlaylistSquareView.swift in Sources */,

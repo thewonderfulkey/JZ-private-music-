@@ -1218,7 +1218,9 @@ struct DownloadsTabView: View {
                 if let index = queue.firstIndex(where: { $0.id == item.song.id }) {
                     player.play(queue: queue, startAt: index)
                 } else {
-                    player.playSingle(item.song)
+                    // queue-fallback-ok：这一行可能不在本页当前范围里（下载完成后筛选/排序变了），
+                    // 那种情况下只能单曲起播——拿别的歌凑队列才是真的错。
+                    player.playSingle(item.song)   // queue-fallback-ok
                 }
                 router.showPlayer = true
             }

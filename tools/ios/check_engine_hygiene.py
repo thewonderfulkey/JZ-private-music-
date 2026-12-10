@@ -1,0 +1,135 @@
+"""一套引擎 · 静态闸（2026-12-10 老板立的原则）
+
+老板原话：「无论何时，我们的搜索，取流，播放等公用可以通用的引擎就用一套，
+这样不乱且不会反复出现错误，代码也更简单，这是原则。」
+
+光靠"记得"是不行的——2026-12-10 这两个 bug 都证明了这一点：
+  · `cadac57` 那次"播放范围统一"是**逐个手改 8 个页面**，识曲不在名单里，
+    于是它的播放列表至今只有一首，三个月内报了 3 次；
+  · B站模块在自己文件里另写了一套 `same()`（歌名互相包含就算同一首），
+    绕过了 v2.4.117 为《众》放成《侧脸》立的全局身份引擎，于是播成了 DJ 版。
+
+这个脚本只查两件**能静态判定、而且一旦违反就一定出问题**的事：
+
+R1 播放范围：`playSingle(` 只许出现在 `Services/AudioPlayer.swift`（定义处）。
+   任何"点列表里的一行"都必须走 `QueueScope`（或 `play(queue:startAt:)`）——
+   写 `playSingle` 就等于把"点中的那一首"当成整份播放列表。
+   兜底确实需要单曲的（例如筛着歌手时行不在当前范围内）在行尾加注释
+   `// queue-fallback-ok`，并在旁边写一句为什么这里只能是单曲。
+
+R2 身份判定：`SearchService.searchRanked(` 只许出现在白名单文件里。
+   这个搜索的返回是"一堆候选"，**从里面挑一条歌**必须走 `TrackSeedResolver`
+   （Services/TrackSeed.swift），它才是全局唯一那套身份口径。
+   只把结果**原样展示**（搜索页、发现页热歌池、心动打分池）属于白名单，
+   因为那里不做"这是不是同一首歌"的判断。
+
+用法（仓库根目录）：python tools/ios/check_engine_hygiene.py
+退出码 0 = 通过。
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path("ios/JZMusicHelper")
+SRC_DIRS = [ROOT / "Services", ROOT / "Views", ROOT / "Models", Path("ios/JZWidgets")]
+
+# R1：允许定义/使用 playSingle 的文件（只有播放引擎自己）
+PLAY_SINGLE_OK_FILES = {
+    "Services/AudioPlayer.swift",
+}
+PLAY_SINGLE_ESCAPE = "queue-fallback-ok"
+
+# R2：允许直接调 searchRanked 的文件
+#   · SearchService.swift —— 定义
+#   · TrackSeed.swift     —— 全局唯一的「关键词 → 一条歌」解析器
+#   · 其余都是"结果原样展示/进池"，不做身份判断
+SEARCH_RANKED_OK_FILES = {
+    "Services/SearchService.swift",
+    "Services/TrackSeed.swift",
+    "Services/DiscoverFeed.swift",      # 热歌池：从候选池里挑，选出的是 Song 本身
+    "Services/HeartbeatEngine.swift",   # 心动候选池：同理，打分后进池
+    "Views/SearchTabView.swift",        # 搜索页：结果原样展示
+    "Views/RecognizeView.swift",        # 识曲：候选由指纹通道给出，另有 RecognizeResolveRules
+}
+
+# 白名单里的行也要显式标一下，方便下一个人（以及评审）知道这是"故意的"
+SEARCH_RANKED_ESCAPE = "search-pool-ok"
+
+
+def swift_files() -> list[Path]:
+    out: list[Path] = []
+    for d in SRC_DIRS:
+        if d.exists():
+            out.extend(sorted(d.rglob("*.swift")))
+    return out
+
+
+def rel(p: Path) -> str:
+    """统一成 `Services/Xxx.swift` / `Views/Xxx.swift` 这种不带根的短名。"""
+    text = p.as_posix()
+    for anchor in ("ios/JZMusicHelper/", "ios/JZWidgets/"):
+        if anchor in text:
+            return text.split(anchor, 1)[1]
+    return text
+
+
+def strip_comment_hash(line: str) -> str:
+    """去掉行尾 `//` 之后的注释（只用于"这行是否真的在调用"，不做完整词法分析）。"""
+    idx = line.find("//")
+    return line if idx < 0 else line[:idx]
+
+
+def main() -> int:
+    problems: list[str] = []
+
+    for path in swift_files():
+        name = rel(path)
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            code = strip_comment_hash(line)
+
+            # R1 playSingle
+            if "playSingle(" in code and name not in PLAY_SINGLE_OK_FILES:
+                if PLAY_SINGLE_ESCAPE not in line:
+                    problems.append(
+                        f"{name}:{lineno}  R1 用了 playSingle —— 点列表一行必须整列当队列"
+                        f"（走 QueueScope）；确实只能单曲就在行尾加 // {PLAY_SINGLE_ESCAPE} 并说明原因"
+                    )
+
+            # R2 searchRanked
+            if "searchRanked(" in code and name not in SEARCH_RANKED_OK_FILES:
+                problems.append(
+                    f"{name}:{lineno}  R2 直接调了 searchRanked —— 从候选里挑歌必须走 "
+                    f"TrackSeedResolver（Services/TrackSeed.swift），除非这里只是原样展示"
+                )
+
+    # R2 附带：白名单里的文件也要求至少标一次 search-pool-ok / 或本身是引擎
+    for allowed in sorted(SEARCH_RANKED_OK_FILES):
+        p = ROOT / allowed
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if "searchRanked(" not in text:
+            continue
+        if allowed in ("Services/SearchService.swift", "Services/TrackSeed.swift"):
+            continue
+        if SEARCH_RANKED_ESCAPE not in text:
+            problems.append(
+                f"{allowed}  在白名单里但没有任何 // {SEARCH_RANKED_ESCAPE} 说明；"
+                f"请在该调用处标一句为什么这里只展示、不挑身份"
+            )
+
+    if problems:
+        print("❌ 一套引擎闸门未通过：")
+        for p in problems:
+            print("   · " + p)
+        return 1
+
+    print(f"✅ 一套引擎闸门通过（扫描 {len(swift_files())} 个 Swift 文件）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -53,6 +53,12 @@ jobs:
       - name: 检查界面卫生（硬编码字号 / 固定行高）
         run: python3 tools/ios/check_ui_hygiene.py
 
+      # 2026-12-10 老板立的「一套引擎」原则：搜索/取流/播放/身份判定只许一套实现。
+      # 这条闸门就是那次立规矩的原因——B站模块自己写了一套身份判定（播成 DJ 版），
+      # 识曲自己走了一条"只播一首"的岔路（播放列表永远 1 首，三个月报 3 次）。
+      - name: 检查一套引擎（单曲队列 / 自己挑歌）
+        run: python3 tools/ios/check_engine_hygiene.py
+
       # 2026-11-23：老板「点爱心只抖一下、不变红，但收藏真成功了」——视图丢了对
       # `favorites` 的订阅（命中判定缓存就 return，一个可观察属性都没读）。
       - name: 检查收藏爱心的观测契约
@@ -82,6 +88,7 @@ jobs:
             ios/JZMusicHelper/Services/KuwoParser.swift \
             ios/JZMusicHelper/Services/SourceAdapters.swift \
             ios/JZMusicHelper/Services/SearchService.swift \
+            ios/JZMusicHelper/Services/TrackSeed.swift \
             ios/JZMusicHelper/Services/URLResolver.swift \
             ios/JZMusicHelper/Services/PlaybackRules.swift \
             ios/JZMusicHelper/Services/PlaybackCacheRules.swift \

@@ -47,6 +47,15 @@ struct BiliChartItem: Identifiable, Sendable, Equatable {
     let rank: Int
     /// 已把 http 改成 https
     let cover: String
+
+    /// 交给全局解析器 `TrackSeedResolver` 的那份身份。
+    ///
+    /// **列表上显示的就是这三样**（`title` / `singer` / `album` / `cover`），
+    /// 拿去搜的也是这三样——同一份，不许在别处再拼一次关键词，
+    /// 否则又会出现"显示用 A、请求用 B"（2026-12-10 老板录屏）。
+    var seed: TrackSeed {
+        TrackSeed(title: title, singer: singer, album: album, cover: cover)
+    }
 }
 
 enum BiliChartError: Error {
@@ -160,41 +169,18 @@ actor BiliChartService {
 // MARK: - 榜单条目 → 可播 Song
 //
 // 老板 2026-12-09：「只放原曲，取流用我们的」。所以每条榜单都要先搜到"同一首歌"。
+// 老板 2026-12-10：「封面和歌名以及歌手的信息和用 API 请求取流的歌曲要完全对得上」。
 //
-// **宁可不播，也不放错歌**（v2.4.117 的《众》放成《侧脸》就是这么来的）：
-// 歌名必须对得上（相等 / 互为前缀 / 互相包含），歌手也要对得上；
-// 对不上就返回 nil，界面提示"没搜到原曲"，绝不拿第一条结果凑数。
+// **解析只有一套**：`TrackSeedResolver`（Services/TrackSeed.swift）。
+// 这里曾经自己写了一套 `same()`（歌名互相包含就算同一首、歌手 contains），
+// 结果榜单「我乘着风飞过来」播成了「(DJ 阿若版)」、「勇气」播成了带剧名的长名并丢了封面——
+// 因为它绕过了 v2.4.117 为《众》放成《侧脸》立的全局身份引擎 `NameMatch`。
+// 现在这里只剩一层薄适配，一个判定规则都不许再写第二遍（全局规则「一套引擎」）。
 
 enum BiliSongResolver {
 
     static func song(for item: BiliChartItem) async -> Song? {
-        let keyword = item.singer.isEmpty ? item.title : "\(item.title) \(item.singer)"
-        let result = await SearchService.shared.searchRanked(keyword: keyword, limit: 8)
-        return result.songs.first { same($0, item) }
-    }
-
-    static func same(_ song: Song, _ item: BiliChartItem) -> Bool {
-        let a = normalize(song.name)
-        let b = normalize(item.title)
-        guard !a.isEmpty, !b.isEmpty else { return false }
-
-        let titleOK = a == b || a.hasPrefix(b) || b.hasPrefix(a) || a.contains(b) || b.contains(a)
-        guard titleOK else { return false }
-
-        let sa = normalize(song.singer)
-        let sb = normalize(item.singer)
-        guard !sa.isEmpty, !sb.isEmpty else { return true }
-        return sa == sb || sa.contains(sb) || sb.contains(sa)
-    }
-
-    /// 只留字母/数字/汉字，去掉空格、括号、标点、繁简差异之外的一切噪音
-    static func normalize(_ s: String) -> String {
-        var out = ""
-        out.reserveCapacity(s.count)
-        for scalar in s.lowercased().unicodeScalars where CharacterSet.alphanumerics.contains(scalar) {
-            out.unicodeScalars.append(scalar)
-        }
-        return out
+        await TrackSeedResolver.song(for: item.seed)
     }
 }
 
@@ -208,7 +194,9 @@ enum BiliSongResolver {
 //   ② 其余条目后台按 3 路并发解析，解析一批用 `appendToQueue` 补进队列
 //   ③ 随机模式在起播后 `setMode(.shuffle)`，后续追加的歌也照样参与随机
 //
-// 这样"播放列表"从第一秒就只有 1 首、几秒后补满整期——而不是永远只有 1 首。
+// 2026-12-10 补的两条（老板："导致找不到歌跳过了"）：
+//   ④ 解析失败**不许静默丢**——整期跑完把"跳过了几首"报回去，界面必须说出来；
+//   ⑤ 解析本身只走 `TrackSeedResolver`（全局唯一），这里不再有第二个判定规则。
 
 @MainActor
 enum BiliChartPlayback {
@@ -218,13 +206,13 @@ enum BiliChartPlayback {
                      shuffle: Bool,
                      player: PlayerEngine,
                      router: AppRouter,
-                     onFailure: @escaping (String) -> Void) {
+                     onMessage: @escaping (String) -> Void) {
         guard items.indices.contains(index) else { return }
         let first = items[index]
 
         Task {
             guard let song = await BiliSongResolver.song(for: first) else {
-                onFailure("没搜到《\(first.title)》的原曲")
+                onMessage("没搜到《\(first.title)》的原曲")
                 return
             }
 
@@ -236,6 +224,7 @@ enum BiliChartPlayback {
             rest.remove(at: index)
 
             var pending: [Song] = []
+            var skipped = 0
             var cursor = 0
             while cursor < rest.count {
                 let end = min(cursor + 3, rest.count)
@@ -248,6 +237,7 @@ enum BiliChartPlayback {
                     for await pair in group { acc.append(pair) }
                     return acc.sorted { $0.0 < $1.0 }
                 }
+                skipped += found.filter { $0.1 == nil }.count
                 pending.append(contentsOf: found.compactMap { $0.1 })
                 if pending.count >= 5 {
                     player.appendToQueue(pending)
@@ -256,6 +246,10 @@ enum BiliChartPlayback {
                 cursor = end
             }
             if !pending.isEmpty { player.appendToQueue(pending) }
+
+            if skipped > 0, !Task.isCancelled {
+                onMessage("整期 \(items.count) 首里 \(skipped) 首没找到原曲，已跳过")
+            }
         }
     }
 }

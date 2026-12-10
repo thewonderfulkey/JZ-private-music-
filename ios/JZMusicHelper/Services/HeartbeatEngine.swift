@@ -425,6 +425,7 @@ final class HeartbeatEngine {
             for q in picked {
                 group.addTask {
                     let result = await SearchService.shared.searchRanked(keyword: q, limit: 20)
+// search-pool-ok：心动候选池，结果原样进池后再打分
                     return result.songs
                 }
             }
@@ -670,6 +671,7 @@ final class HeartbeatEngine {
             for q in queries {
                 group.addTask {
                     let result = await SearchService.shared.searchRanked(keyword: q, limit: 8)
+// search-pool-ok：心动候选池（小批），结果原样进池后再打分
                     return result.songs
                 }
             }

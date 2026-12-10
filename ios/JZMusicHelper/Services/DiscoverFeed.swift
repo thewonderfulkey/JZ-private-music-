@@ -438,6 +438,7 @@ final class DiscoverFeed {
             for word in words {
                 group.addTask {
                     let result = await SearchService.shared.searchRanked(keyword: word, limit: 10)
+// search-pool-ok：热歌池只把候选原样收进池子（DiscoverRules.pick 再选），此处不判「是不是同一首歌」
                     return result.songs
                 }
             }

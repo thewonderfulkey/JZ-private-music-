@@ -520,6 +520,7 @@ struct SearchView: View {
 
         let currentScope = scope
         searchTask = Task { @MainActor in
+            // search-pool-ok：搜索页把结果原样展示，不挑身份
             let result = await SearchService.shared.searchRanked(keyword: trimmed,
                                                                 limit: pageSize, page: 1)
             guard !Task.isCancelled else { return }
@@ -583,6 +584,7 @@ struct SearchView: View {
         let currentScope = scope
 
         Task { @MainActor in
+            // search-pool-ok：搜索页把结果原样展示，不挑身份
             let result = await SearchService.shared.searchRanked(keyword: trimmed,
                                                                 limit: pageSize, page: next)
             // 期间又搜了别的词 → 这一页作废
