@@ -35,9 +35,12 @@ struct NewSongsView: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
+        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+        SongCollectionScaffold(search: $search,
+                               locator: locator,
+                               locateSongs: visibleReleases.map(\.song),
+                               current: player.currentSong) {
             // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器（见 `NowPlayingLocate.swift` 文件头）。
-            List {
                 // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
                 Section {
                     if releases.isEmpty {
@@ -79,23 +82,6 @@ struct NewSongsView: View {
                     }
                 }
             }
-            .songListSurface()
-            .readableWidth()
-            .scrollIndicators(.hidden)
-            .locateToast(locator.toast)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    LocateNowPlayingButton {
-                        // 传**可见的行**（筛选后）：命中行号 = 实际会滚到的行号
-                        locator.locate(current: player.currentSong,
-                                       songs: visibleReleases.map(\.song),
-                                       proxy: proxy)
-                    }
-                }
-            }
-        }
-        .background(Tokens.Palette.paper.ignoresSafeArea())
-        .onDisappear { search.clear() }
         .navigationTitle("最新单曲")
         .navigationBarTitleDisplayMode(.inline)
         .task {

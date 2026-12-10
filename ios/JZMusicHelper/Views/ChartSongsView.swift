@@ -42,11 +42,14 @@ struct ChartSongsView: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
+        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+        SongCollectionScaffold(search: $search,
+                               locator: locator,
+                               locateSongs: visibleSongs,
+                               current: player.currentSong) {
             // 第 84 轮（2026-12-09）：`LazyVStack` → `List`。定位要跨几百行，
             // 懒加载栈只能靠"把中间每一行造出来"算坐标，真机就是 5–11 秒的整屏冻结；
             // `List` 是系统表格，只造屏幕上那几行，跳多远都 O(1)（下载页一直这么干）。
-            List {
                 // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
                 Section {
                     if let page {
@@ -86,24 +89,6 @@ struct ChartSongsView: View {
                     }
                 }
             }
-            .songListSurface()
-            .readableWidth()
-            .scrollIndicators(.hidden)
-            .locateToast(locator.toast)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    LocateNowPlayingButton {
-                        // 传**这一页可见的行**（筛选后）：定位命中的就是会滚到的那一行；
-                        // 传全量会让"这是第几行"和实际行号对不上（筛了搜索词时）。
-                        locator.locate(current: player.currentSong,
-                                       songs: visibleSongs,
-                                       proxy: proxy)
-                    }
-                }
-            }
-        }
-        .background(Tokens.Palette.paper.ignoresSafeArea())
-        .onDisappear { search.clear() }
         .navigationTitle(chart.name)
         .navigationBarTitleDisplayMode(.inline)
         .task {

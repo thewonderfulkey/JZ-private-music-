@@ -113,7 +113,74 @@ extension View {
     func stickySectionBackground() -> some View {
         background(Tokens.Palette.paper)
     }
+
+    /// 列表页的「定位到正在播放」：**一条修饰符接上**（导航栏按钮 + 失败轻提示）。
+    ///
+    /// 老板 2026-12-10：「定位这个功能也是一个全局功能，只要有榜单这个东西就应该有定位」。
+    /// 以前只有 6 个页面各自手接（`SongLocator` + `LocateNowPlayingButton` + `.locateToast` 三行），
+    /// 网易榜/网易歌单/B站榜漏了就一直没有。现在统一成这一条：调用方只需要
+    ///   ① `@State private var locator = SongLocator()`
+    ///   ② 列表挂 `.nowPlayingLocator(locator, current: player.currentSong, songs: visibleSongs, proxy: proxy)`
+    ///   ③ 行上挂 `.locatedFlash(active: locator.isHighlighted(song))`
+    func nowPlayingLocator(_ locator: SongLocator,
+                           current: Song?,
+                           songs: [Song],
+                           proxy: ScrollViewProxy) -> some View {
+        self
+            .locateToast(locator.toast)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    LocateNowPlayingButton {
+                        locator.locate(current: current, songs: songs, proxy: proxy)
+                    }
+                }
+            }
+    }
 }
+
+// MARK: - 歌曲列表页骨架（2026-12-10：老板要求把 9 页各自拼的部分合并成一套）
+//
+// 老板原话：「把刚才全局公用的 9 处你建议的合并，共同出一个包」。
+//
+// 合并之前，9 个页面各自重复写同一段壳：
+//   `ScrollViewReader { List { Section { 行 } header: { SongListHeader(...) } } }`
+//   + `.songListSurface()` + `.readableWidth()` + `.scrollIndicators(.hidden)`
+//   + 右侧「定位」按钮 + 定位失败的轻提示 + 离开时清掉本页搜索词。
+// 每一处漏一行，那个页面就少一个能力（这一轮网易榜/B站榜就是漏了「定位」）。
+//
+// 现在壳只在这里有一份：页面只提供「头部内容」和「行内容」，
+// 容器、吸顶、纸底、定位、清搜索全部自动一致。
+
+struct SongCollectionScaffold<Content: View>: View {
+
+    @Binding var search: ListSearchState
+    let locator: SongLocator
+    /// 定位要用的歌（按**屏幕上这一列**的顺序：筛选后就是筛选结果，和实际行号对得上）
+    let locateSongs: [Song]
+    /// 正在播放的那首（`player.currentSong`）
+    let current: Song?
+    /// 离开页面时清掉本页搜索词（与原来 7 个页面的 `.onDisappear { search.clear() }` 一致）
+    var clearsSearchOnDisappear: Bool = true
+
+    /// `List { ... }` 里面的内容（Section 由页面自己写——各页的段结构不同）
+    @ViewBuilder var list: () -> Content
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List {
+                list()
+            }
+            .songListSurface()
+            .readableWidth()
+            .scrollIndicators(.hidden)
+            .nowPlayingLocator(locator, current: current, songs: locateSongs, proxy: proxy)
+        }
+        .onDisappear {
+            if clearsSearchOnDisappear { search.clear() }
+        }
+    }
+}
+
 
 /// 列表区里的"搜了但没命中"行（2026-11-27 真机 bug 的修法）
 ///

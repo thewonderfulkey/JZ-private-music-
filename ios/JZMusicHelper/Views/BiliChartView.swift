@@ -33,6 +33,8 @@ struct BiliChartHomeView: View {
     /// 原来这里挂的是 `.alert(...)`：模态弹窗会打断操作，还会把刚弹出来的播放页顶掉。
     /// 现在改成和发现页同一个 `ToastView`（1.4 秒自己消失，不吃点击），
     /// 而且只在"你点的那一首真的没搜到"时用——其它情况一律不打扰。
+    /// 「定位到正在播放」（2026-12-10 老板：定位是全局功能，有榜单就该有）
+    @State private var locator = SongLocator()
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
 
@@ -51,7 +53,12 @@ struct BiliChartHomeView: View {
     }
 
     var body: some View {
-        List {
+        // 统一列表骨架（2026-12-10：老板要求 9 个列表页合并成一套）
+        // —— 容器 / 吸顶 / 纸底 / 「定位」按钮 / 离开清搜索 都由它负责
+        SongCollectionScaffold(search: $search,
+                               locator: locator,
+                               locateSongs: visibleSongs,
+                               current: player.currentSong) {
             Section {
                 TextSegmentedTabs(options: BiliChartKind.allCases,
                                   title: { $0.title },
@@ -98,6 +105,9 @@ struct BiliChartHomeView: View {
                     }
                     ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
                         row(item, index: index)
+                            // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
+                            .locatedFlash(active: resolved[item.id].map { locator.isHighlighted() } ?? false)
+                            .id(resolved[item.id]?.id ?? item.id)
                     }
                     MiniPlayerSpacer()
                         .songListRow()
@@ -117,9 +127,6 @@ struct BiliChartHomeView: View {
                 }
             }
         }
-        .songListSurface()
-        .readableWidth()
-        .scrollIndicators(.hidden)
         .background(Tokens.Palette.paper.ignoresSafeArea())
         .navigationTitle("Bilibili全站音乐榜")
         .navigationBarTitleDisplayMode(.inline)

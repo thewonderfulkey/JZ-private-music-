@@ -24,6 +24,8 @@ struct NeteaseChartSongsView: View {
     /// 有搜索词时 = 筛选结果；没有搜索词时它 == 整页，所以行为与加搜索之前一致。**不要改回整页。**
     /// 2026-11-27（老板）：本页搜索——只筛这一页，队列仍是整榜
     /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
+    /// 「定位到正在播放」（2026-12-10 老板：定位是全局功能，有榜单就该有）
+    @State private var locator = SongLocator()
     @State private var search = ListSearchState()
     private var visibleSongs: [Song] {
         SongListFilter.filter(songs, query: search.committed)
@@ -37,14 +39,17 @@ struct NeteaseChartSongsView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0,
-                       pinnedViews: [.sectionHeaders]) {
+        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+        SongCollectionScaffold(search: $search,
+                               locator: locator,
+                               locateSongs: visibleSongs,
+                               current: player.currentSong) {
                 // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
                 Section {
                 if let page, !page.songs.isEmpty {
                     if isNoMatch {
                         ListNoMatchRow(query: search.committed) { search.clear() }
+                            .songListRow()
                     }
                     ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                         Button {
@@ -66,12 +71,16 @@ struct NeteaseChartSongsView: View {
                         }
                         .buttonStyle(.plain)
                         .tapFlashRow(song.id)
+                        .locatedFlash(active: locator.isHighlighted(song))
                         .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")
+                        .songListRow()
                     }
                     MiniPlayerSpacer()
+                        .songListRow()
                 } else if loading {
                     SkeletonRows(count: 10)
                         .padding(.top, Tokens.Spacing.xs)
+                        .songListRow()
                 } else if failed {
                     EmptyStateView(title: "榜单暂时取不到",
                                    systemImage: "chart.bar",
@@ -80,6 +89,7 @@ struct NeteaseChartSongsView: View {
                         Task { await load(force: true) }
                     }
                     .padding(.top, Tokens.Spacing.xl)
+                    .songListRow()
                 }
                 } header: {
                     if let page, !page.songs.isEmpty {
@@ -91,13 +101,8 @@ struct NeteaseChartSongsView: View {
                         }
                     }
                 }
-            }
-            .padding(.top, Tokens.Spacing.xs)
-            .readableWidth()
         }
-        .scrollIndicators(.hidden)
         .background(Tokens.Palette.paper.ignoresSafeArea())
-        .onDisappear { search.clear() }
         .navigationTitle(navTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load(force: false) }

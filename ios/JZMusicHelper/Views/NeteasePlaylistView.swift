@@ -23,6 +23,8 @@ struct NeteasePlaylistView: View {
     @State private var failed = false
     /// 2026-11-27（老板）：本页搜索——只筛这一页的歌，不打网络
     /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
+    /// 「定位到正在播放」（2026-12-10 老板：定位是全局功能，有列表就该有）
+    @State private var locator = SongLocator()
     @State private var search = ListSearchState()
 
     /// 播放范围口径（老板 2026-11-27 确认）：**播放全部 / 随机 / 点行起播 都用这一份**——
@@ -40,21 +42,18 @@ struct NeteasePlaylistView: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0,
-                       pinnedViews: [.sectionHeaders]) {
-                Section {
-                    sectionContent
-                } header: {
-                    stickyHeader
-                }
+        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+        SongCollectionScaffold(search: $search,
+                               locator: locator,
+                               locateSongs: visibleSongs,
+                               current: player.currentSong) {
+            Section {
+                sectionContent
+            } header: {
+                stickyHeader
             }
-            .padding(.top, Tokens.Spacing.xs)
-            .readableWidth()
         }
-        .scrollIndicators(.hidden)
         .background(Tokens.Palette.paper.ignoresSafeArea())
-        .onDisappear { search.clear() }
         .navigationTitle(navTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load(force: false) }
@@ -67,6 +66,7 @@ struct NeteasePlaylistView: View {
         if let page, !page.songs.isEmpty {
             if isNoMatch {
                 ListNoMatchRow(query: search.committed) { search.clear() }
+                    .songListRow()
             }
             ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                 Button {
@@ -89,10 +89,14 @@ struct NeteasePlaylistView: View {
                 .buttonStyle(.plain)
                 .tapFlashRow(song.id)
                 .accessibilityLabel("第 \(index + 1) 首，\(song.name)，\(song.singer)")
+                    .locatedFlash(active: locator.isHighlighted(song))
+                    .songListRow()
             }
             MiniPlayerSpacer()
+                .songListRow()
         } else if loading {
             SkeletonRows(count: 10)
+                .songListRow()
                 .padding(.top, Tokens.Spacing.xs)
         } else if failed {
             EmptyStateView(title: "这个歌单暂时取不到",
