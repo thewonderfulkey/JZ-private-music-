@@ -1,3 +1,19 @@
+### v2.4.220 / 398 · 启动图改读 bundle PNG（storyboard 取不到 Assets.car）+ B站预取另一期
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.4.220 / 398 |
+| 老板（12-10 20:19） | ①B站切换不流畅、会"卡一下子"；②开屏空隙缩小了但仍未和网易云一样无缝；③看录屏 |
+| **根因 ①（B站卡）** | 录屏逐帧量：`12.47–13.40s` 画面 **0.93 秒完全不动**（帧间 diff 全是 0.00），之后才开始淡变。那段时间在等 `periods()` + `chart()` 两个网络请求 —— **切 tab 本来不该碰网络**。 |
+| 改动 ① | 加 `ChartPayload` 内存缓存（5 分钟 TTL）。`load()` 拿完当期后立刻 `prefetchTheOther()` 把另一期也拉好；`switchKind` **先查缓存**，命中就直接 `apply`（淡变立刻开始），不命中才走网络。 |
+| **根因 ②（启动图仍不显示）** | v2.4.219 的包里 `LaunchScreen.storyboardc` 的 nib **确实引用了 `LaunchMark`**（已核字节），但启动屏上仍是一片空纸（录屏 `3.63–4.07s` 中心 `icon=0`，只有纸底色）。→ **storyboard 在"启动屏快照"阶段取不到 Assets.car 里的图**。 |
+| 改动 ② | 把同一枚耳机导出成 **`LaunchMarkArt.png`（450×450，白色）直接放 bundle 根目录**，storyboard 改引用它；pbxproj 挂进 Resources。这是 LaunchScreen 最原始也最稳的取图方式，**不经过 asset catalog 编译**。包内已核：`Payload/JZMusicHelper.app/LaunchMarkArt.png` 存在、nib 里是 `LaunchMarkArt`。 |
+| 还没解决的 | **"无缝展开"还差最后一环**：桌面图标里耳机几乎撑满图标，而启动页/开屏是 150pt（占屏 38%），图标放大到全屏时耳机要缩小 2.6 倍。这轮先保证"图真的出来"，大小对齐要看到真机这一版之后再调（`SplashView.markSize` 与 storyboard 的 150 要同步改）。 |
+| 本机自测 | `swiftc -parse` 9 文件 OK；UI 卫生 40 文件 ✅；pbxproj ✅；storyboard XML ✅；包闸：二进制与所有历史包不同 ✅；包内 `LaunchMarkArt.png` + nib 引用 ✅ |
+| 包文件 | `JZ-Music-v2.4.220-0c45687-r423-ios-unsigned.ipa`（4,692,061 B / sha256 `94fd0ced…`），已归档 `releases/` |
+| 出包 | CI **#423**（main）双绿，20:29 已发群 |
+| 未验 | 启动屏真机是否真的有耳机；B站切 tab 是否真的 0 等待；桌面图标→启动页的耳机大小跳变 |
+
 ### v2.4.219 / 397 · 启动屏改 storyboard（包里已核到 storyboardc）+ B站切页改纯淡变
 
 | 项 | 值 |
