@@ -152,7 +152,7 @@ actor CoverResolver {
     /// 酷狗的"歌手头像/歌手上传图"（singerimg、softhead、旧 imgessl）一律不要。
     static func lookupKugouCover(song: Song, limit: Int = 10,
                                  timeout: TimeInterval = 5) async -> String? {
-        let keyword = "\(song.name) \(song.singer)".trimmingCharacters(in: .whitespacesAndNewlines)
+        let keyword = song.searchKeyword   // 一套引擎：拼搜索词只许用 Song.searchKeyword
         guard !keyword.isEmpty else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {
             try await KugouSearchAdapter().search(keyword: keyword, limit: limit)
@@ -166,7 +166,7 @@ actor CoverResolver {
     /// 所以这里只要搜一次就有图；华语老歌、国内专辑图命中率高。
     static func lookupNeteaseCover(song: Song, limit: Int = 10,
                                    timeout: TimeInterval = 5) async -> String? {
-        let keyword = "\(song.name) \(song.singer)".trimmingCharacters(in: .whitespacesAndNewlines)
+        let keyword = song.searchKeyword   // 一套引擎：拼搜索词只许用 Song.searchKeyword
         guard !keyword.isEmpty else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {
             try await NeteaseSearchAdapter().search(keyword: keyword, limit: limit)
@@ -196,7 +196,7 @@ actor CoverResolver {
     /// QQ 搜「歌名 歌手」→ 严格匹配（歌名完全相等 + 歌手任一片段相等 + 有封面）
     static func lookupQQCover(song: Song, limit: Int = 10,
                               timeout: TimeInterval = 5) async -> String? {
-        let keyword = "\(song.name) \(song.singer)".trimmingCharacters(in: .whitespacesAndNewlines)
+        let keyword = song.searchKeyword   // 一套引擎：拼搜索词只许用 Song.searchKeyword
         guard !keyword.isEmpty else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {
             try await QQSearchAdapter().search(keyword: keyword, limit: limit)

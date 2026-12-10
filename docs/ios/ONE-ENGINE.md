@@ -1,0 +1,70 @@
+# 一套引擎 · 谁是谁（2026-12-10 老板立的原则）
+
+> 老板原话：「无论何时，我们的搜索，取流，播放等公用可以通用的引擎就用一套，
+> 这样不乱且不会反复出现错误，代码也更简单，这是原则。」
+
+这份文件是**地图**：以后谁要加"一个能放歌的列表"，先在这里找该调哪一个，
+不要再自己写一套。静态闸在 `tools/ios/check_engine_hygiene.py`，已进 CI。
+
+## 一、已经有唯一入口的（照抄调用，不要新写）
+
+| 能力 | 唯一入口 | 说明 |
+|---|---|---|
+| 搜索 | `SearchService.shared.search` / `searchRanked` / `suggest` | 四家并发 + 原唱标注 + 排序 + 去重全在里面；适配器在 `SearchAdapters.swift` |
+| 取流 | `URLResolver` | 全仓库**只有它**引用 `SourceRegistry.all`；换源、身份验收、占位/加密闸都在里面 |
+| 歌词 | `LyricsService.shared.fetch` | 播放、下载、设置清缓存都走它；`LddcLyrics` / `NeteaseLyrics` / `KwLyrics` / `LrclibLyrics` 只是"源" |
+| 封面 | `CoverImageCache.image(for:)` → `CoverResolver` | iTunes 兜底与"这张图是不是这首"的规则在 `CoverFallbackRules` |
+| 播放队列 | `PlaybackRules.QueueScope` + `PlayerEngine.play(queue:startAt:)` | **点列表一行 = 这一列当队列**；只有"行不在当前列表里"才退回单曲（要标 `queue-fallback-ok`） |
+| 榜单/外部条目 → 可播 Song | `TrackSeedResolver`（`Services/TrackSeed.swift`） | 显示身份取榜单、取流身份取真源；解析失败必须报出来，不许静默跳过 |
+| 音质/容器事实 | `StreamVerifier`（网络头）+ `QualityFacts`（档位判定） | 嗅探只有一份 `sniffHead`，不要另写魔数判断 |
+
+## 二、看着像重复、其实是**不同问题**的（不要硬合并）
+
+歌名这一层有 5 套实现。**它们回答的不是同一个问题**，硬合并会悄悄改掉身份行为
+（2026-12-10 盘点结论，合并前必须先有金值断言）：
+
+| 实现 | 回答的问题 | 为什么不能并到 `NameMatch` |
+|---|---|---|
+| `NameMatch`（基准）| 这两条**是不是同一条录音**？（布尔 + 证据等级）| — |
+| `MetadataMatcher.titleScore` | 这条候选**有多像**？（0-1 加权分，写回导入歌的元数据）| 要的是连续分不是布尔；归一化保留括号内容（`(Live)` 要被扣分而不是被剥掉） |
+| `SearchRanker.dedupeKey` | 搜索结果里这几条**要不要并成一条**？ | 用的是"只留 ASCII/CJK"的键，**故意不剥括号**：`《晴天》` 与 `《晴天 (Live)》` 必须留下两条，剥了就少一条版本 |
+| `StudioPick.recordingKey` | 这几条是不是**同一首歌的不同版本**？（归组给"其他版本"用） | 键里刻意剥掉版本类，正好和上一条相反 |
+| `LddcMatch.titleScore` | 网易云歌词候选**配不配这首歌**？（0-100，另一种算法）| 与身份判定无关，是歌词链内部的打分 |
+
+另外两处 `dedupeKey`（`DiscoverMergeRules` / `SearchSuggestRules`）**已经在用
+`NameMatch` 的原语**拼 key，不算新口径。
+
+结论：**底座原语（`normTitle` / `identityKey` / `titleSimilarity` / `singerTokens` /
+`versionClass`）只有 `NameMatch` 一份**；上面 5 处各自的口径是"配置"，不是"重复实现"。
+以后要改"什么算同一首"，改 `NameMatch`；要改别人的分数，改那个文件，并在下面记一笔。
+
+## 三、静态闸拦什么
+
+`python tools/ios/check_engine_hygiene.py`（CI 的 logic-tests 里跑）：
+
+- **R1**：`playSingle(` 只许出现在 `AudioPlayer.swift`（定义）。别处要单曲必须标
+  `// queue-fallback-ok` 并说明为什么只能是单曲。
+- **R2**：`searchRanked(` 只许出现在白名单。要"从候选里挑一条歌"必须走
+  `TrackSeedResolver`；只展示不进白名单就得标 `// search-pool-ok`。
+- **R3**：不许新增"歌名归一化/相似度"函数。真需要新的，加进
+  `NORMALIZER_OK_FILES` 并写清它回答的是哪个问题。
+
+## 四、加一个新模块时的自检（照这个顺序问自己）
+
+1. 我拿到的列表，条目是 `Song` 吗？
+   - 是 → 点行直接 `QueueScope.pair(list, tapped:)` + `player.play(queue:startAt:)`。
+   - 不是 → 先把条目做成 `TrackSeed`，交给 `TrackSeedResolver`；**界面上显示什么，
+     就用什么去搜**，解析结果按"显示取榜单、取流取真源"改写。
+2. 我是不是在拼搜索词？→ 用 `Song.searchKeyword` / `SearchQueryVariants`。
+3. 我是不是在判"是不是同一首"？→ 用 `NameMatch`；不确定就回来看第二节。
+4. 我是不是在拼流地址？→ 用 `URLResolver`，不要直连 CDN。
+5. 我是不是又在某处写了个超时/阈值？→ 先找现成的那个常量。
+6. 跑一遍 `python tools/ios/check_engine_hygiene.py`。
+
+## 五、还没做的（留档，别忘）
+
+- **列表页骨架**：`ArtistDetailView` / `ChartSongsView` / `NeteaseChartSongsView` /
+  `NewSongsView` / `PlaylistDetailView` / `NeteasePlaylistView` / `MyPlaylistViews` /
+  `LibraryView` / `BiliChartView` 各自拼"播放全部 + 随机 + 本页搜索 + 计数"。
+  这是**界面**重复，按"一次只动一类风险"排在网络修复之后的单独一包
+  （改完要验左滑、点击反馈、滚动、吸顶）。

@@ -914,7 +914,7 @@ struct XinghaiKuwoAdapter: StreamSourceAdapter {
             throw APIError.parse("星海酷我：rid 非法")
         }
         let q = quality == .lossless ? "flac" : "320kmp3"
-        let name = "\(song.name) \(song.singer)"
+        let name = song.searchKeyword   // 一套引擎：拼搜索词只许用 Song.searchKeyword
         let url = "https://yy.zddyr.top/lx/api/?source=kw"
             + "&name=\(APIClient.encode(name))&id=\(rid)&quality=\(q)"
         let json = try await APIClient.shared.getJSON(
