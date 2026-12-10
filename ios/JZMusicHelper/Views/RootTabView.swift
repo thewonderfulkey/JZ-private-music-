@@ -183,8 +183,15 @@ struct RootTabView: View {
             PerfProbe.tabCommitted(tab.rawValue)
             return
         }
-        DispatchQueue.main.async {
-            // 这一拍里又切走了就不插（避免"插了又切走"的瞬时构建）
+        // 2026-12-10（老板 21:49：「解决底层栏滑动的问题，向切换到听歌识曲看齐」）：
+        // 首次建页从"下一拍"（16ms）改成"**100ms 之后**"。
+        //
+        // 识曲那一页之所以最顺，是因为它最轻：建页几乎不占主线程，点下去栏在动、页面也在同一拍出现。
+        // 别的页建得慢，这 100ms 的意义是：让底栏的胶囊先把最"重"的那一小段弹簧跑完
+        // （response 0.36s，前 100ms 走掉约 60% 的距离），然后再开始建页 ——
+        // 用户看到的是"栏先滑过去，页面随后出现"，而不是"栏卡住、页面啪地跳出来"。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
+            // 这 100ms 里又切走了就不插（避免"插了又切走"的瞬时构建）
             guard router.tab == tab else { return }
             visited.insert(tab)
             shownTab = tab
@@ -231,9 +238,12 @@ struct RootTabView: View {
                     .navigationTitle("下载")
             }
             .miniPlayerBar(onTap: openPlayer)
-            // 第 42 轮：下载页**不做**首次淡入。
-            // FirstVisitReveal 是 0.22s 的 opacity 动画，重页在动画期间会逐帧重算
-            // （真机 maxGap 676–952ms 里就有一段来自这里）。这一页要的是"点了就在"。
+            // 2026-12-10（老板：「向切换到听歌识曲看齐」）：这一页以前**不做**首次淡入
+            // （第 42 轮的理由：0.22s 的 opacity 动画会让重页逐帧重算）。
+            // 现在建页本身已经延后 100ms、栏的弹簧先跑完大半，再叠这一层 0.18s 淡入，
+            // 动画期间的帧主要花在"已经建好的页重绘"上，不会再拖住底栏。
+            // 这样五页的"第一次切过去"是同一个观感：栏滑 → 页面淡进。
+            .modifier(FirstVisitReveal(duration: 0.18))
 
         case .settings:
             NavigationStack {
@@ -279,7 +289,11 @@ struct RootTabView: View {
 
 /// 第一次插进 ZStack 的 Tab：从 0 淡到 1（后面的切换由外层交叉淡变负责）。
 /// 不套这一层的话，首个渲染就是 opacity 1，"切过去"会显得硬。
+///
+/// `duration` 可调：下载页最重，用 0.18s（比默认 0.22s 短一点），淡入结束后页面已经能交互。
 private struct FirstVisitReveal: ViewModifier {
+
+    var duration: Double = 0.22
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
@@ -291,7 +305,7 @@ private struct FirstVisitReveal: ViewModifier {
                 if reduceMotion {
                     revealed = true
                 } else {
-                    withAnimation(.easeOut(duration: 0.22)) { revealed = true }
+                    withAnimation(.easeOut(duration: duration)) { revealed = true }
                 }
             }
     }

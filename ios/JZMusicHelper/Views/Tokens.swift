@@ -79,8 +79,13 @@ enum Tokens {
 
         // MARK: 第三十二轮（2026-11-18，参照 Light Player 录屏）
 
-        /// 底部栏选中胶囊滑动：位移要"跟手"，落点允许一点点回弹
-        static let tabSwitch = Animation.spring(response: 0.36, dampingFraction: 0.80)
+        /// 底部栏选中胶囊滑动。
+        ///
+        /// 2026-12-10（老板 21:49：「底层栏滑动的问题，向切换到听歌识曲看齐」）：
+        /// damping 从 0.80 收到 0.88 —— 阻尼 0.80 会过冲约 1.5%，**跨的格数越多越明显**
+        /// （从设置切到发现要走 4 格，尾巴那一下的晃动比从识曲切出来大得多）。
+        /// 现在长距离和短距离的观感一致：一口气滑到、只留极轻的收尾，不甩。
+        static let tabSwitch = Animation.spring(response: 0.34, dampingFraction: 0.88)
         /// Tab 内容交叉淡变（新页 0.985 → 1，旧页 1 → 0）
         static let tabContent = Animation.spring(response: 0.26, dampingFraction: 0.94)
         /// 按下：一按就有，不拖泥带水
