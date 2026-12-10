@@ -26,6 +26,8 @@ struct PlaylistSquareView: View {
 
     @State private var source: Source = .kuwo
     @State private var sort: KuwoPlaylist.Sort = .hot
+    /// 内容滑动方向：true = 新的从右边进来（往前走），false = 从左边进来（往回走）
+    @State private var slideForward = true
 
     private var items: [KuwoPlaylist.Summary] {
         sort == .hot ? feed.hot : feed.latest
@@ -62,8 +64,10 @@ struct PlaylistSquareView: View {
                 content
                     .id("\(source.rawValue)-\(sort.rawValue)")
                     .transition(.asymmetric(
-                        insertion: .move(edge: .trailing).combined(with: .opacity),
-                        removal: .move(edge: .leading).combined(with: .opacity)))
+                        insertion: .move(edge: slideForward ? .trailing : .leading)
+                            .combined(with: .opacity),
+                        removal: .move(edge: slideForward ? .leading : .trailing)
+                            .combined(with: .opacity)))
                 MiniPlayerSpacer()
             }
             .padding(.top, Tokens.Spacing.xs)
@@ -112,9 +116,19 @@ struct PlaylistSquareView: View {
     // 改成纯文字标签 + 选中短下划线 + 中间细竖线，整排**居中**。
     private var sourceChips: some View {
         // 切换后的动作统一挂在 `body` 的 `.onChange(of: source)` 上（这里再挂一份会触发两次）
+        //
+        // 2026-12-10（老板 17:15）：滑动方向要跟着"往前走/往回走"变——
+        // 酷我→网易 = 新的从右边进来；网易→酷我 = 新的从左边进来。
         TextSegmentedTabs(options: Source.allCases,
                           title: { $0.title },
-                          selection: $source)
+                          selection: Binding(
+                            get: { source },
+                            set: { newValue in
+                                let oldIdx = Source.allCases.firstIndex(of: source) ?? 0
+                                let newIdx = Source.allCases.firstIndex(of: newValue) ?? 0
+                                slideForward = newIdx >= oldIdx
+                                source = newValue
+                            }))
             .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
@@ -125,6 +139,10 @@ struct PlaylistSquareView: View {
             ForEach(KuwoPlaylist.Sort.allCases) { option in
                 FilterPill(title: option.title, isSelected: sort == option) {
                     guard sort != option else { return }
+                    // 同来源切换：往前（热门→最新）新的从右边进，往回则相反
+                    let oldIdx = KuwoPlaylist.Sort.allCases.firstIndex(of: sort) ?? 0
+                    let newIdx = KuwoPlaylist.Sort.allCases.firstIndex(of: option) ?? 0
+                    slideForward = newIdx >= oldIdx
                     sort = option
                     Task {
                         if option == .new { await feed.loadLatestIfNeeded() }

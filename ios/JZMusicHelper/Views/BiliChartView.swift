@@ -359,23 +359,23 @@ struct BiliChartHomeView: View {
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
 
-            // ① 旧内容滑出
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeIn(duration: 0.15)) {
-                slideX = dir * 90
+            // ① 旧内容整列滑出（滑满一屏，观感和歌单广场一致）
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeInOut(duration: 0.2)) {
+                slideX = dir * 460
             }
             if !reduceMotion {
-                try? await Task.sleep(nanoseconds: 150_000_000)
+                try? await Task.sleep(nanoseconds: 200_000_000)
             }
             guard token == switchToken else { return }
 
             // ② 换数据（此刻列表在屏幕外），把它放到反方向
-            slideX = -dir * 90
+            slideX = -dir * 460
             periods = list
             selected = target
             items = newItems
 
             // ③ 新内容滑入
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeOut(duration: 0.22)) {
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeInOut(duration: 0.26)) {
                 slideX = 0
             }
             prepareChart()

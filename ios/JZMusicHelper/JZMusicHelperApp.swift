@@ -24,6 +24,8 @@ struct JZMusicHelperApp: App {
     /// 开屏动画：只在**这次进程的第一次**显示（App 的 @State 一个进程只初始化一次，
     /// 所以从后台回来不会重播）。时长/曲线见 `Services/SplashTimeline.swift`。
     @State private var showSplash = true
+    /// 开屏退场进度：0 = 纸盖着，1 = 洞完全打开、发现页整页可见
+    @State private var splashReveal: CGFloat = 0
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -78,16 +80,22 @@ struct JZMusicHelperApp: App {
                     // 开屏期间首页既点不到，VoiceOver 也读不到（否则读屏会把底下整页念一遍）
                     .allowsHitTesting(!showSplash)
                     .accessibilityHidden(showSplash)
+                    // 老板 2026-12-10（17:15）：静态开屏 → 退场时"发现页从耳机中间撑开"。
+                    // 页面从 94% 涨到 100%：纯变换，不触发任何布局重算。
+                    .scaleEffect(0.94 + 0.06 * splashReveal)
 
                 if showSplash {
-                    SplashView {
-                        // 自然播完时纸底已经淡到 0，这层 animation 只是给"点击跳过"一个收尾
+                    SplashView(onFinished: {
                         LaunchBreadcrumbs.mark("splash-done")
-                        withAnimation(.easeOut(duration: 0.22)) { showSplash = false }
-                        // 2026-11-27：放行发现页的网络加载（原来它和开屏动画抢主线程 → 时不时顿一下）
-                        LaunchGate.shared.markSplashFinished()
-                    }
-                    .transition(.opacity)
+                        // 耳机放大 + 纸底被"洞"顶开（洞从圆心长到盖住整屏）。
+                        // 全程只有 opacity / scale / mask，都是合成层，不卡。
+                        withAnimation(.easeInOut(duration: 0.62)) { splashReveal = 1 }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.64) {
+                            showSplash = false
+                            // 2026-11-27：放行发现页的网络加载（原来它和开屏动画抢主线程）
+                            LaunchGate.shared.markSplashFinished()
+                        }
+                    }, reveal: splashReveal)
                     .zIndex(1)
                 }
 

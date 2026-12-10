@@ -19,6 +19,9 @@ import SwiftUI
 struct SplashView: View {
 
     var onFinished: () -> Void
+    /// 退场进度 0→1：由外面驱动。
+    /// 0 = 整张纸盖住屏幕；1 = 纸被"耳机中间那块"顶开，底下发现页整页可见。
+    var reveal: CGFloat = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -37,8 +40,9 @@ struct SplashView: View {
 
     /// 显式写 init：结构体里有 `private` 的 @State，合成的逐成员 init 会被降成 private，
     /// 别的文件就 `SplashView { … }` 不进来（编译期直接报 inaccessible）。
-    init(onFinished: @escaping () -> Void) {
+    init(onFinished: @escaping () -> Void, reveal: CGFloat = 0) {
         self.onFinished = onFinished
+        self.reveal = reveal
     }
 
     var body: some View {
@@ -48,9 +52,9 @@ struct SplashView: View {
                 // 外面必须包一层 ZStack：`Group` 上的修饰符是**逐子视图**生效的，
                 // 直接并列两个 view 会让 VoiceOver 把「JZ 音乐」念两遍。
                 ZStack {
-                    paper(opacity: 1)
+                    paper(opacity: 1).mask(revealMask)
                     markShape(SplashTimeline.snapshot(at: 0, reduceMotion: true))
-                        .opacity(reducedOpacity)
+                        .opacity(reducedOpacity * (1 - reveal))
                 }
             } else {
                 TimelineView(.animation) { context in
@@ -58,10 +62,16 @@ struct SplashView: View {
                     let t = start.map { context.date.timeIntervalSince($0) } ?? 0
                     let s = SplashTimeline.snapshot(at: t)
                     ZStack {
+                        // 2026-12-10（老板 17:15）：静态开屏 + "耳机放大、发现页从耳机中间撑开"。
+                        // 纸底被一个**反过来的洞**挖开：洞外还是纸（看不到底下的东西），
+                        // 洞内直接露出已经挂载好的发现页；洞随 reveal 长大到盖住整屏，开屏就退场。
                         paper(opacity: 1 - s.exit)
+                            .mask(revealMask)
                         markShape(s)
                             // 进场柔化：整枚图标从 0 浮起来（0.24s），不是第一帧就硬着出现
-                            .opacity(s.markOpacity * s.entrance)
+                            .opacity(s.markOpacity * s.entrance * (1 - reveal))
+                            // 退场：耳机自己放大（不带任何布局重算，纯变换）
+                            .scaleEffect(1 + reveal * 2.4)
                     }
                 }
             }
@@ -116,6 +126,12 @@ struct SplashView: View {
 
     private func paper(opacity: Double) -> some View {
         Tokens.Palette.paper.opacity(opacity).ignoresSafeArea()
+    }
+
+    /// 退场用的"洞"：`RevealHole` 是"整块矩形 + 中间挖圆"，偶奇填充。
+    private var revealMask: some View {
+        RevealHole(progress: reveal)
+            .fill(style: FillStyle(eoFill: true))
     }
 
     private func markShape(_ s: SplashTimeline.Snapshot) -> some View {
@@ -235,6 +251,24 @@ private struct BandWedge: Shape {
             path.addLine(to: pt)
         }
         path.closeSubpath()
+        return path
+    }
+}
+
+/// 开屏退场的"洞"：矩形减一个圆（偶奇填充 = 中间挖空）。
+/// 圆半径从 0 长到盖住整屏；圆心就取图标所在的屏幕中心。
+private struct RevealHole: Shape {
+
+    var progress: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        let p = max(0, min(1, progress))
+        guard p > 0 else { return path }
+        let maxR = hypot(rect.width, rect.height) * 0.62
+        let r = maxR * p
+        path.addEllipse(in: CGRect(x: rect.midX - r, y: rect.midY - r,
+                                   width: r * 2, height: r * 2))
         return path
     }
 }
