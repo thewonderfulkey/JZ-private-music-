@@ -1,77 +1,21 @@
 {
   "schema": "dsh-evidence/1",
   "round": "2.4.223",
-  "generated_at": "2026-12-11T00:33:27+08:00",
+  "generated_at": "2026-12-11T01:12:47+08:00",
   "generator": "tools/dev/evidence.py",
   "git": {
-    "commit": "748826010ad96a21a85e1629f5e272b56bca0753",
-    "commit_time": "2026-12-11T00:08:04+08:00",
+    "commit": "bea8fd605aa6f14bd7ffd409b3c0dab84205815d",
+    "commit_time": "2026-12-10T17:05:04Z",
     "branch": "main",
     "dirty": true,
     "changed_files": [
       {
         "status": "M",
-        "path": ".gitignore"
-      },
-      {
-        "status": "M",
-        "path": "docs/ios/ONE-ENGINE.md"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/APIClient.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/CoverImageCache.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/DownloadIntegrityRules.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/KwLyrics.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/LddcLyrics.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/LrclibLyrics.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/NeteaseDiscover.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/NeteaseLyrics.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/PlaybackCache.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/PlaylistImport.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/SearchAdapters.swift"
-      },
-      {
-        "status": "M",
-        "path": "ios/JZMusicHelper/Services/SourceAdapters.swift"
-      },
-      {
-        "status": "M",
-        "path": "tools/ios/check_engine_hygiene.py"
+        "path": "tools/dev/evidence.py"
       }
     ],
-    "newest_changed_swift_mtime": "2026-12-11T00:03:51+08:00",
-    "untracked_count": 212,
+    "newest_changed_swift_mtime": null,
+    "untracked_count": 207,
     "untracked_sample": [
       ".tmp_216b/",
       ".tmp_artist/",
@@ -84,7 +28,7 @@
       ".tmp_card_167.txt",
       ".tmp_changelog_entry.md"
     ],
-    "diffstat": ".gitignore                                         | 21 +++++++-----\n docs/ios/ONE-ENGINE.md                             | 10 +++++-\n ios/JZMusicHelper/Services/APIClient.swift         | 20 ++++++++++-\n ios/JZMusicHelper/Services/CoverImageCache.swift   |  2 +-\n .../Services/DownloadIntegrityRules.swift          |  2 +-\n ios/JZMusicHelper/Services/KwLyrics.swift          |  2 +-\n ios/JZMusicHelper/Services/LddcLyrics.swift        |  4 +--\n ios/JZMusicHelper/Services/LrclibLyrics.swift      |  2 +-\n ios/JZMusicHelper/Services/NeteaseDiscover.swift   |  2 +-\n ios/JZMusicHelper/Services/NeteaseLyrics.swift     |  2 +-\n ios/JZMusicHelper/Services/PlaybackCache.swift     |  8 ++---\n ios/JZMusicHelper/Services/PlaylistImport.swift    |  2 +-\n ios/JZMusicHelper/Services/SearchAdapters.swift    |  2 +-\n ios/JZMusicHelper/Services/SourceAdapters.swift    |  4 +--\n tools/ios/check_engine_hygiene.py                  | 39 +++++++++++++++++++++-\n 15 files changed, 94 insertions(+), 28 deletions(-)"
+    "diffstat": "tools/dev/evidence.py | 27 ++++++++++++++++++---------\n 1 file changed, 18 insertions(+), 9 deletions(-)"
   },
   "criteria": [
     {
@@ -121,15 +65,37 @@
     },
     {
       "id": "screenshots",
-      "cmd": "（真机/模拟器截图，放进 evidence/<round>/shots/）",
-      "count": 0,
+      "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
+      "count": 2,
+      "recordings": 1,
       "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
     }
   ],
-  "screenshots": [],
+  "screenshots": [
+    {
+      "path": "evidence/2.4.223/shots/03-ci-launch.png",
+      "bytes": 1053232,
+      "sha256": "55de8b87b77522eae9d52e3cf135b49abfaa05ea5eae37229683fa737901b010",
+      "captured_at": "2026-12-11T01:11:53+08:00"
+    },
+    {
+      "path": "evidence/2.4.223/shots/04-ci-home.png",
+      "bytes": 992190,
+      "sha256": "d20c6aa3fb898fb8ced93952171e629647f2e10e357e72a57c38a140c3621a5e",
+      "captured_at": "2026-12-11T01:11:53+08:00"
+    }
+  ],
+  "recordings": [
+    {
+      "path": "evidence/2.4.223/shots/05-ci-record.mp4",
+      "bytes": 3688146,
+      "sha256": "bbd20b87baa2415eb89a4effeafc17f676fdb3835da2c319a4072cc2df6d957e",
+      "captured_at": "2026-12-11T01:11:53+08:00"
+    }
+  ],
   "declarations": {
     "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
     "text": null
   },
-  "rollback": "git revert 7488260"
+  "rollback": "git revert bea8fd6"
 }

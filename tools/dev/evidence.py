@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BIN = ROOT / ".build/swiftcheck/jz-selftest-run"
 SHOT_EXTS = {".png", ".jpg", ".jpeg"}
+VIDEO_EXTS = {".mp4", ".mov"}
 # 已知失败（环境限制）——和 tools/dev/verify.sh 的 KNOWN_FAIL 保持同一份名单
 KNOWN_FAIL = (
     "zlib 解压底座可用",
@@ -178,21 +179,27 @@ def tests_evidence(log_path: Path | None, typecheck_log: Path | None = None,
     return item
 
 
-def screenshots_evidence(shot_dir: Path | None) -> list[dict]:
+def screenshots_evidence(shot_dir: Path | None) -> tuple[list[dict], list[dict]]:
+    """返回 (截图, 录屏) 两段。录屏也是真证据，但要分开记，别混成截图。"""
+    shots: list[dict] = []
+    videos: list[dict] = []
     if not shot_dir or not shot_dir.exists():
-        return []
-    out = []
+        return shots, videos
     for p in sorted(shot_dir.iterdir()):
-        if p.suffix.lower() not in SHOT_EXTS or not p.is_file():
+        if not p.is_file():
+            continue
+        ext = p.suffix.lower()
+        if ext not in SHOT_EXTS and ext not in VIDEO_EXTS:
             continue
         data = p.read_bytes()
-        out.append({
+        row = {
             "path": p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p.as_posix(),
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
             "captured_at": datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc).astimezone().isoformat(timespec="seconds"),
-        })
-    return out
+        }
+        (shots if ext in SHOT_EXTS else videos).append(row)
+    return shots, videos
 
 
 def main() -> int:
@@ -231,11 +238,12 @@ def main() -> int:
 
     criteria.append(tests_evidence(_abs(args.selftest_log), _abs(args.typecheck_log), _abs(args.build_log)))
 
-    shots = screenshots_evidence(shot_dir)
+    shots, videos = screenshots_evidence(shot_dir)
     criteria.append({
         "id": "screenshots",
-        "cmd": "（真机/模拟器截图，放进 evidence/<round>/shots/）",
+        "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
         "count": len(shots),
+        "recordings": len(videos),
         "note": "本机不判像素；裁判只核对'有/无、是不是这轮'",
     })
 
@@ -247,6 +255,7 @@ def main() -> int:
         "git": gi,
         "criteria": criteria,
         "screenshots": shots,
+        "recordings": videos,
         "declarations": {
             "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
             "text": Path(args.declare).read_text(encoding="utf-8") if args.declare else None,
