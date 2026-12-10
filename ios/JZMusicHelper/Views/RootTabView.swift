@@ -106,6 +106,30 @@ struct RootTabView: View {
                 CarAudioAutoPlay.shared.attach(player: player, feed: discoverFeed, library: library)
             }
         }
+        // 2026-12-10（老板 22:53：「切 tab 非常的卡」）：
+        // 点 tab 之后那一帧被"建页"占住（下载页最重，几百毫秒），底栏的弹簧就被冻住。
+        // 这里在**开屏退场之后、用户还在发现页浏览的时候**，把还没访问过的页逐个建好：
+        // 之后不管切哪一页都是"已建好"路径 —— 不建页、不卡，和识曲完全一样。
+        //
+        // 几个约束：
+        //   · 2.5s 后再开始（开屏 0.54s + 发现页首屏要抢主线程）；
+        //   · 每建一页歇 600ms，把成本摊开，不连续卡；
+        //   · 用户正在切页（`router.tab != shownTab`）时让开，那一拍优先给动画；
+        //   · 只预热其余的页，发现页本来就在。
+        .task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            for tab in AppRouter.Tab.allCases where tab != .discover {
+                guard !Task.isCancelled else { return }
+                if visited.contains(tab) { continue }
+                if router.tab != shownTab {
+                    // 正在切换：让路，稍后再来
+                    try? await Task.sleep(nanoseconds: 800_000_000)
+                    continue
+                }
+                visited.insert(tab)
+                try? await Task.sleep(nanoseconds: 600_000_000)
+            }
+        }
         .onChange(of: router.tab) { _, newValue in
             // tA（第 42 轮打点）：选中态提交，页面还没插 —— "点下去 App 有没有反应"只看这个数
             PerfProbe.tabSelected(newValue.rawValue)
@@ -135,28 +159,10 @@ struct RootTabView: View {
 
     // MARK: 五个 Tab 的页面
 
+    /// 五个页面。**单独抽成 `Equatable` 子视图**，理由见文件末尾 `TabPagesContainer`。
     private var tabPages: some View {
-        ZStack {
-            ForEach(AppRouter.Tab.allCases, id: \.self) { tab in
-                // 第 42 轮：只看 `visited`（页面真的建好了才显示），不再用 `router.tab == tab` 兜底。
-                // 兜底那一句会让"点 Tab 的这一帧"就去建新页 —— 真机 perf.log 里 t0→t1=507–813ms 就是它，
-                // 而且 maxGap 676–952ms 说明这一帧连底部栏的动画都一起被冻住了。
-                if visited.contains(tab) {
-                    page(for: tab)
-                        .opacity(tab == shownTab ? 1 : 0)
-                        .allowsHitTesting(tab == shownTab)
-                        .accessibilityHidden(tab != shownTab)
-                        .zIndex(tab == shownTab ? 1 : 0)
-                }
-            }
-        }
-        // 第 41 轮 P0-1：这里**不再**挂 `.animation(_:value: router.tab)`。
-        //
-        // 原来那句会把"新页插入"也算进切 Tab 的动画事务：下载页有几百上千行，
-        // 必须在动画第一帧之前建好 → 主线程被整页构建占住，底部栏的按压回弹/胶囊滑动
-        // 跟着一起冻住（老板录屏里"点下载那一瞬间按钮变小一下"就是这么来的）。
-        // 现在页面切换是即时的；首次进页的淡入仍由 `FirstVisitReveal` 自己负责（独立、很轻）。
-        // 底部栏的动画在 JZTabBar 内部按 `selection` 值驱动，只作用于栏自身。
+        TabPagesContainer(visited: visited, shownTab: shownTab, onOpenPlayer: openPlayer)
+            .equatable()
     }
 
     /// 第 42 轮：**页面插入推迟一拍**。
@@ -199,58 +205,6 @@ struct RootTabView: View {
             DispatchQueue.main.async {
                 PerfProbe.tabCommitted(tab.rawValue)
             }
-        }
-    }
-
-    @ViewBuilder
-    private func page(for tab: AppRouter.Tab) -> some View {
-        switch tab {
-        case .discover:
-            NavigationStack {
-                DiscoverView()
-                    .paperBackground()
-                    .navigationTitle("发现")
-            }
-            .miniPlayerBar(onTap: openPlayer)
-            .modifier(FirstVisitReveal())
-
-        case .favorites:
-            NavigationStack {
-                FavoritesView()
-                    .paperBackground()
-            }
-            .miniPlayerBar(onTap: openPlayer)
-            .modifier(FirstVisitReveal())
-
-        case .recognize:
-            NavigationStack {
-                RecognizeView()
-                    .paperBackground()
-                    .navigationTitle("识曲")
-            }
-            .miniPlayerBar(onTap: openPlayer)
-            .modifier(FirstVisitReveal())
-
-        case .downloads:
-            NavigationStack {
-                DownloadsTabView()
-                    .paperBackground()
-                    .navigationTitle("下载")
-            }
-            .miniPlayerBar(onTap: openPlayer)
-            // 2026-12-10（老板：「向切换到听歌识曲看齐」）：这一页以前**不做**首次淡入
-            // （第 42 轮的理由：0.22s 的 opacity 动画会让重页逐帧重算）。
-            // 现在建页本身已经延后 100ms、栏的弹簧先跑完大半，再叠这一层 0.18s 淡入，
-            // 动画期间的帧主要花在"已经建好的页重绘"上，不会再拖住底栏。
-            // 这样五页的"第一次切过去"是同一个观感：栏滑 → 页面淡进。
-            .modifier(FirstVisitReveal(duration: 0.18))
-
-        case .settings:
-            NavigationStack {
-                SettingsView()
-            }
-            .miniPlayerBar(onTap: openPlayer)
-            .modifier(FirstVisitReveal())
         }
     }
 
@@ -309,4 +263,97 @@ private struct FirstVisitReveal: ViewModifier {
                 }
             }
     }
+}
+
+// MARK: - 五个 Tab 的页面容器
+
+/// 五个 Tab 的页面。
+///
+/// 2026-12-10（老板 22:53：「切 tab 非常的卡」）：
+/// 这块原来直接写在 `RootTabView.body` 里，而 body 依赖 `router.tab` ——
+/// **点一下底栏，整棵 body 就要重算，5 个页面的视图描述（含 `DiscoverView()` 的 init）全部重建一遍**。
+/// 那一帧被这几百毫秒的活占满，底栏胶囊的弹簧第一帧就被吃掉，
+/// 录屏里表现为"点了之后胶囊 1.36 秒没动，然后页面和胶囊一起跳"。
+///
+/// 抽成独立子视图 + `Equatable`（只认 `visited` / `shownTab`）之后：
+/// 点底栏时 `router.tab` 变了，但这两个输入没变 → SwiftUI 直接跳过这一整棵，
+/// 这一帧只剩底栏自己要重画 → 胶囊立刻开始滑。
+/// 页面内部的 `@State` / `@Environment` 变化仍由各页自己驱动，不受这层比较影响。
+private struct TabPagesContainer: View, Equatable {
+
+    let visited: Set<AppRouter.Tab>
+    let shownTab: AppRouter.Tab
+    let onOpenPlayer: () -> Void
+
+    /// 只比较这两个输入：`onOpenPlayer` 是同义闭包，换了实例也不需要重算
+    static func == (a: Self, b: Self) -> Bool {
+        a.visited == b.visited && a.shownTab == b.shownTab
+    }
+
+    var body: some View {
+        ZStack {
+            ForEach(AppRouter.Tab.allCases, id: \.self) { tab in
+                // 只看 `visited`（页面真的建好了才显示），不再用 `router.tab == tab` 兜底。
+                if visited.contains(tab) {
+                    page(for: tab)
+                        .opacity(tab == shownTab ? 1 : 0)
+                        .allowsHitTesting(tab == shownTab)
+                        .accessibilityHidden(tab != shownTab)
+                        .zIndex(tab == shownTab ? 1 : 0)
+                }
+            }
+        }
+    }
+
+        @ViewBuilder
+        private func page(for tab: AppRouter.Tab) -> some View {
+            switch tab {
+            case .discover:
+                NavigationStack {
+                    DiscoverView()
+                        .paperBackground()
+                        .navigationTitle("发现")
+                }
+                .miniPlayerBar(onTap: onOpenPlayer)
+                .modifier(FirstVisitReveal())
+
+            case .favorites:
+                NavigationStack {
+                    FavoritesView()
+                        .paperBackground()
+                }
+                .miniPlayerBar(onTap: onOpenPlayer)
+                .modifier(FirstVisitReveal())
+
+            case .recognize:
+                NavigationStack {
+                    RecognizeView()
+                        .paperBackground()
+                        .navigationTitle("识曲")
+                }
+                .miniPlayerBar(onTap: onOpenPlayer)
+                .modifier(FirstVisitReveal())
+
+            case .downloads:
+                NavigationStack {
+                    DownloadsTabView()
+                        .paperBackground()
+                        .navigationTitle("下载")
+                }
+                .miniPlayerBar(onTap: onOpenPlayer)
+                // 2026-12-10（老板：「向切换到听歌识曲看齐」）：这一页以前**不做**首次淡入
+                // （第 42 轮的理由：0.22s 的 opacity 动画会让重页逐帧重算）。
+                // 现在建页本身已经延后 100ms、栏的弹簧先跑完大半，再叠这一层 0.18s 淡入，
+                // 动画期间的帧主要花在"已经建好的页重绘"上，不会再拖住底栏。
+                // 这样五页的"第一次切过去"是同一个观感：栏滑 → 页面淡进。
+                .modifier(FirstVisitReveal(duration: 0.18))
+
+            case .settings:
+                NavigationStack {
+                    SettingsView()
+                }
+                .miniPlayerBar(onTap: onOpenPlayer)
+                .modifier(FirstVisitReveal())
+            }
+        }
 }
