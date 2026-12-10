@@ -66,9 +66,9 @@ struct BiliChartHomeView: View {
                     Spacer(minLength: Tokens.Spacing.xs)
                     PlayAllButtons(isEnabled: !visibleItems.isEmpty,
                                    compact: true) {
-                        play(visibleSongs, at: 0)
+                        playAllAction()
                     } onShuffle: {
-                        shufflePlay()
+                        shuffleAction()
                     }
                 }
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
@@ -352,6 +352,26 @@ struct BiliChartHomeView: View {
     private func shufflePlay() {
         guard !visibleSongs.isEmpty else { return }
         player.replaceQueue(visibleSongs, shuffle: true)
+    }
+
+    /// 「播放全部」按钮：预解析还没出第一批时走"先解析再起播"的兜底（同样会打开播放页）
+    private func playAllAction() {
+        if visibleSongs.isEmpty {
+            BiliChartPlayback.play(items: visibleItems,
+                                   startAt: 0,
+                                   shuffle: false) { flash($0) }
+        } else {
+            play(visibleSongs, at: 0)
+        }
+    }
+
+    /// 「随机」按钮：**任何情况下都不打开播放页**（预解析没出结果时踢一下解析，等下一拍）
+    private func shuffleAction() {
+        if visibleSongs.isEmpty {
+            prepareChart()
+            return
+        }
+        shufflePlay()
     }
 
     /// 进页面就把整期后台解析好，这样点播放时队列已经是完整的
