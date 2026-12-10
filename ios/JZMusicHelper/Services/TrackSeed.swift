@@ -137,20 +137,22 @@ enum TrackSeedMatch {
         return best?.song
     }
 
-    /// 把命中的真源改写成「榜单这份身份」。
+    /// 产出可播 Song。
     ///
-    /// **这是"显示与取流同一条"的关键一步**：`platformID`（以及时长）取自真源 =
-    /// 取流、缓存、下载都指向这条真录音；`name/singer/album/封面` 取自榜单 =
-    /// 列表行、播放页、播放列表、下载名显示的是同一份信息。
-    /// 于是「列表上看到的那首歌」和「实际取流的那首歌」在界面上不可能再是两个样子。
+    /// **显示身份一律用"实际取流的那条"**（歌名 / 歌手 / 专辑 / 封面都取它），
+    /// 只有它自己没有封面时才用榜单的图兜底。
     ///
-    /// 封面：榜单有图就用榜单的（用户看到的也是它）；榜单没图才退到真源自己的图。
+    /// 为什么改（2026-12-10 第三次《雨爱》事故：播放出来的和封面/歌名对不上）：
+    /// 前两版是"显示取榜单、取流取候选"。只要候选挑错一条（翻唱/盗版），
+    /// 界面显示的是 B站 的封面对应的那首，耳朵听到的却是另一条——两边永远对不上。
+    /// 现在改成候选说了算：**你看到的就是你听到的那条**；榜单只提供名次/热度/期数。
+    /// 这也让"解析挑错"这件事立刻暴露（列表里会直接显示那条的真名），而不是靠耳朵发现。
     static func rebuild(seed: TrackSeed, candidate: Song) -> Song {
-        let pic = seed.cover.isEmpty ? candidate.picURL : seed.cover
-        return candidate.with(name: seed.title,
-                              singer: seed.singer.isEmpty ? nil : seed.singer,
-                              album: seed.album.isEmpty ? nil : seed.album,
-                              picURL: pic)
+        let ownCover = candidate.picURL ?? ""
+        if ownCover.isEmpty, !seed.cover.isEmpty {
+            return candidate.with(picURL: seed.cover)
+        }
+        return candidate
     }
 }
 

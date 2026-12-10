@@ -130,18 +130,19 @@ let otherSinger = song("勇气", "别的歌手", id: "other")
 check("歌手零交集就拒", TrackSeedMatch.rejectReason(seed: braveSeed, candidate: otherSinger) == .singerMismatch,
       String(describing: TrackSeedMatch.rejectReason(seed: braveSeed, candidate: otherSinger)))
 
-print("— ① 改写成可播 Song：显示=榜单，取流=真源")
+print("— ① 改写：显示必须等于「实际取流的那条」（12-10 第三次《雨爱》）")
 let biliCover = "https://i0.hdslb.com/bfs/music/cover.jpg"
 let seeded = TrackSeed(title: "勇气", singer: "梁静茹", album: "勇气", cover: biliCover)
 let rebuilt = TrackSeedMatch.rebuild(seed: seeded, candidate: clean)
-check("歌名取榜单的（列表/播放页同一份）", rebuilt.name == "勇气", rebuilt.name)
-check("歌手取榜单的", rebuilt.singer == "梁静茹", rebuilt.singer)
-check("专辑取榜单的", rebuilt.album == "勇气", rebuilt.album)
-check("封面取榜单的（列表上看到的就是它）", rebuilt.picURL == biliCover, rebuilt.picURL ?? "nil")
-check("平台与 platformID 仍是真源（取流/缓存/下载都指这条）",
+check("歌名取真源（看到的就是听到的）", rebuilt.name == clean.name, rebuilt.name)
+check("歌手取真源", rebuilt.singer == clean.singer, rebuilt.singer)
+check("专辑取真源", rebuilt.album == clean.album, rebuilt.album)
+check("真源有封面就用真源的（不再拿榜单图顶替）",
+      rebuilt.picURL == clean.picURL, rebuilt.picURL ?? "nil")
+check("平台与 platformID 是真源（取流/缓存/下载都指这条）",
       rebuilt.platform == .qq && rebuilt.platformID == "clean",
       "\(rebuilt.platform.rawValue)_\(rebuilt.platformID)")
-check("真源没封面时退到榜单封面",
+check("真源没封面时才退到榜单封面",
       TrackSeedMatch.rebuild(seed: seeded,
                              candidate: song("勇气", "梁静茹", id: "y", pic: nil)).picURL == biliCover,
       "nil")

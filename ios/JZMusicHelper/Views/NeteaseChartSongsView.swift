@@ -114,16 +114,8 @@ struct NeteaseChartSongsView: View {
     }
 
     private func header(_ page: NeteaseTrackPage) -> some View {
+        // 老板 2026-12-10：导航栏已经居中写了榜单名，这里不再重复；只留两个键。
         HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                Text(page.name.isEmpty ? "网易热歌榜" : page.name)
-                    .font(FontRole.sectionTitle)
-                    .lineLimit(1)
-                Text("\(page.songs.count) 首 · 网易官方榜 · 每日更新")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
             Spacer(minLength: 0)
             PlayAllButtons(isEnabled: !page.songs.isEmpty) {
                 play(visibleSongs, at: 0)

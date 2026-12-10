@@ -173,6 +173,9 @@ struct SongCollectionScaffold<Content: View>: View {
             .songListSurface()
             .readableWidth()
             .scrollIndicators(.hidden)
+            // 页面底色统一在这里上（2026-12-10：老板发现有的榜单页整页变纯黑、有的还是纸色，
+            // 原因是各页自己挂 .background，迁移时漏掉哪个就黑一页）
+            .background(Tokens.Palette.paper.ignoresSafeArea())
             .nowPlayingLocator(locator, current: current, songs: locateSongs, proxy: proxy)
         }
         .onDisappear {

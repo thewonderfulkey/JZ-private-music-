@@ -216,16 +216,16 @@ struct BiliChartHomeView: View {
                     .foregroundStyle(item.rank <= 3 ? Tokens.Palette.vermilion : Color.secondary)
                     .frame(width: 26, alignment: .trailing)
 
-                RemoteArtwork(url: item.cover, size: Tokens.Size.songRowArtwork)
+                RemoteArtwork(url: displayCover(item), size: Tokens.Size.songRowArtwork)
                     .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.artworkSmall,
                                                 style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title)
+                    Text(displayTitle(item))
                         .font(FontRole.songTitle)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
-                    Text(subtitle(item))
+                    Text(displaySubtitle(item))
                         .font(FontRole.songSubtitle)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -440,8 +440,22 @@ struct BiliChartHomeView: View {
 
     // MARK: 小工具
 
-    /// 副行：**第一行歌名、第二行「歌手 · 专辑」，到此为止**
-    /// （老板 2026-12-10："用 · 分割没问题，但后面不要加任何东西"——所以这里不再加任何状态文字）
+    /// 行显示的三件套：**解析出来就用解析结果（看到的 = 听到的），没解析出来先显示榜单信息**
+    private func displayTitle(_ item: BiliChartItem) -> String {
+        resolved[item.id]?.name ?? item.title
+    }
+
+    private func displayCover(_ item: BiliChartItem) -> String {
+        resolved[item.id]?.picURL ?? item.cover
+    }
+
+    private func displaySubtitle(_ item: BiliChartItem) -> String {
+        guard let song = resolved[item.id] else { return subtitle(item) }
+        let text = [song.singer, song.album].filter { !$0.isEmpty }.joined(separator: " · ")
+        return text.isEmpty ? "未知歌手" : text
+    }
+
+    /// 榜单原始的副行（解析完成前用）
     private func subtitle(_ item: BiliChartItem) -> String {
         [item.singer, item.album]
             .filter { !$0.isEmpty }

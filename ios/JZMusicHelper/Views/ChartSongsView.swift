@@ -127,24 +127,16 @@ struct ChartSongsView: View {
     // MARK: 头部
 
     private func header(_ page: KuwoChart.Page) -> some View {
-        VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-            HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                    Text(page.name.isEmpty ? chart.name : page.name)
-                        .font(FontRole.sectionTitle)
-                        .lineLimit(1)
-                    Text(meta(page))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)   // 副行可以省略，按钮文案不能（老板 2026-11-24）
-                }
-                Spacer(minLength: 0)
-                PlayAllButtons(isEnabled: !(page.songs.isEmpty)) {
-                    play(visibleSongs, at: 0)
-                } onShuffle: {
-                    // 抽一首直接起播，不弹播放页（停在榜单页看底部悬浮条）
-                    player.replaceQueue(visibleSongs, shuffle: true)
-                }
+        // 老板 2026-12-10：导航栏顶部已经居中写了榜单名，这里**不再重复一遍名字**；
+        // 只保留"播放全部 / 随机"两个键（HIG：一行里主次分明、可点区域 44pt）。
+        // 榜单的期数/更新时间/首数这些元信息已经由「共 N 首」行和导航栏承担。
+        HStack(alignment: .center, spacing: Tokens.Spacing.s) {
+            Spacer(minLength: 0)
+            PlayAllButtons(isEnabled: !(page.songs.isEmpty)) {
+                play(visibleSongs, at: 0)
+            } onShuffle: {
+                // 抽一首直接起播，不弹播放页（停在榜单页看底部悬浮条）
+                player.replaceQueue(visibleSongs, shuffle: true)
             }
         }
         .padding(.horizontal, Tokens.Spacing.pageMargin)

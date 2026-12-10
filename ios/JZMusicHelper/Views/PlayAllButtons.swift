@@ -42,16 +42,18 @@ struct PlayAllButtons: View {
     private func label(_ title: String, icon: String, primary: Bool) -> some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.footnote.weight(.semibold))
             Text(title)
-                .font(FontRole.button)
+                .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }
-        .frame(minHeight: compact ? 30 : 34)
+        // HIG：可点区域不小于 44pt。紧凑版只是横向收窄，**高度仍然给满 44**（否则一行两个键
+        // 挤在 30pt 里，手指点边缘会打空 —— 2026-12-10 按 HIG 复核后统一）
+        .frame(minHeight: 44)
         .padding(.horizontal, primary
                  ? (compact ? Tokens.Spacing.s : Tokens.Spacing.m)
-                 : (compact ? Tokens.Spacing.xs : Tokens.Spacing.s))
+                 : (compact ? Tokens.Spacing.s : Tokens.Spacing.s))
         .background(
             RoundedRectangle(cornerRadius: Tokens.Radius.card, style: .continuous)
                 .fill(primary ? Tokens.Palette.vermilion : Tokens.Palette.paperElevated)
@@ -61,5 +63,6 @@ struct PlayAllButtons: View {
                 .strokeBorder(Color.primary.opacity(primary ? 0 : 0.10), lineWidth: 0.5)
         )
         .foregroundStyle(primary ? Color.white : Color.primary)
+        .contentShape(Rectangle())
     }
 }
