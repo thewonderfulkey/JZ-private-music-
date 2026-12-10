@@ -91,6 +91,22 @@ check("榜单自己就是 Live → 同样的 Live 候选要收",
       TrackSeedMatch.rejectReason(seed: liveSeed, candidate: liveMarked) == nil,
       String(describing: TrackSeedMatch.rejectReason(seed: liveSeed, candidate: liveMarked)))
 
+print("— ① 男声/高品质翻唱必须被版本闸拦（12-10 酷我第 6 条「雨爱 (高品质男声)」）")
+let maleCover = song("雨爱 (高品质男声)", "杨丞琳", id: "male")
+check("「(高品质男声)」被版本闸拒",
+      TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: maleCover) == .versionGate,
+      String(describing: TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: maleCover)))
+let hqOnly = song("雨爱 (高音质母带)", "杨丞琳", id: "hq")
+check("「(高音质/母带)」被版本闸拒",
+      TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: hqOnly) == .versionGate,
+      String(describing: TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: hqOnly)))
+let cleanYuAi = song("雨爱", "杨丞琳", id: "yuai-clean", album: "雨爱", mark: .original)
+check("干净原唱仍然收", TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: cleanYuAi) == nil,
+      String(describing: TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: cleanYuAi)))
+check("整批里有原唱就绝不会挑到男声版",
+      TrackSeedMatch.pick(from: [maleCover, cleanYuAi], seed: yuAiSeed)?.platformID == "yuai-clean",
+      TrackSeedMatch.pick(from: [maleCover, cleanYuAi], seed: yuAiSeed)?.platformID ?? "nil")
+
 print("— ① 不能把整类歌误杀（繁简 / 大小写 / 韩文译名括号）")
 let seaSeed = TrackSeed(title: "海阔天空", singer: "Beyond", album: "乐与怒")
 let seaCand = song("海阔天空", "BEYOND", id: "sea")

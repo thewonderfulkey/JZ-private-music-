@@ -74,10 +74,10 @@ struct NewSongsView: View {
                     if !releases.isEmpty {
                         SongListHeader(songCount: releases.count,
                                        search: $search,
-                                       showsPlayAll: false,
-                                       shownCount: visibleReleases.count) {
-                            header
-                        }
+                                       shownCount: visibleReleases.count,
+                                       metaText: meta,
+                                       onPlayAll: { play(visibleReleases.map(\.song), at: 0) },
+                                       onShuffle: { player.replaceQueue(visibleReleases.map(\.song), shuffle: true) })
                         .songListRow()
                     }
                 }

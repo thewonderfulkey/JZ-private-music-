@@ -95,10 +95,10 @@ struct NeteaseChartSongsView: View {
                     if let page, !page.songs.isEmpty {
                         SongListHeader(songCount: page.songs.count,
                                        search: $search,
-                                       showsPlayAll: false,
-                                       shownCount: visibleSongs.count) {
-                            header(page)
-                        }
+                                       shownCount: visibleSongs.count,
+                                       metaText: "\(page.songs.count) 首 · 网易官方榜",
+                                       onPlayAll: { play(visibleSongs, at: 0) },
+                                       onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
                     }
                 }
         }
@@ -116,13 +116,14 @@ struct NeteaseChartSongsView: View {
     private func header(_ page: NeteaseTrackPage) -> some View {
         // 老板 2026-12-10：导航栏已经居中写了榜单名，这里不再重复；只留两个键。
         HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            Spacer(minLength: 0)
             PlayAllButtons(isEnabled: !page.songs.isEmpty) {
                 play(visibleSongs, at: 0)
             } onShuffle: {
                 player.replaceQueue(visibleSongs, shuffle: true)
             }
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Tokens.Spacing.pageMargin)
         .padding(.bottom, Tokens.Spacing.s)
     }

@@ -62,8 +62,17 @@ struct ListSearchField: View {
     }
 }
 
-/// 歌曲集合页的统一头部：标题块 → 播放全部/随机 → 搜索框 →（仅筛选时）计数行
-struct SongListHeader<Title: View>: View {
+/// 歌曲集合页的**全局模板**头部：信息块 → 「播放全部 / 随机」（永远靠左）→ 搜索框 →（仅筛选时）计数行
+///
+/// 老板 2026-12-10（第三轮）：「我的歌单中，播放全部按钮前还有信息，且按钮要重新靠左，
+/// 你需要改的是**全局模板**，然后应用到全部，现在依然有部分不是全局生效的」。
+///
+/// 所以这一版把"按钮前面能不能放东西"直接钉死在模板里：
+///   · `extra`   —— 页面自己的信息块（封面/标题/副行/期数说明），**永远渲染在按钮上方**；
+///   · `leading` —— 与按钮**同一行**的前置控件（B站榜的期数胶囊），不参与截断；
+///   · 按钮行只有「播放全部 / 随机」，靠左；`metaText` 靠右（"共 N 首"这类）；
+///   · 页面不再自己拼按钮、不再自己决定按钮左右。
+struct SongListHeader: View {
 
     let songCount: Int
     @Binding var search: ListSearchState
@@ -71,15 +80,25 @@ struct SongListHeader<Title: View>: View {
     var searchPlaceholder: String = "搜索本页歌曲、歌手、专辑"
     /// 过滤后还剩几首（只在已提交关键词时显示计数行）
     var shownCount: Int? = nil
+    /// 按钮行右侧的元信息（"共 20 首" / "100 首 · 网易官方榜"）
+    var metaText: String? = nil
     var onPlayAll: () -> Void = {}
     var onShuffle: () -> Void = {}
-    @ViewBuilder var title: () -> Title
+    /// 页面自己的信息块（渲染在按钮行**上方**）
+    var extra: AnyView? = nil
+    /// 与按钮**同一行**的前置控件（B站榜的期数胶囊）
+    var leading: AnyView? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
+            if let extra {
+                extra
+            }
+
             HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-                title()
-                Spacer(minLength: 0)
+                if let leading {
+                    leading.fixedSize(horizontal: true, vertical: false)
+                }
                 if showsPlayAll {
                     PlayAllButtons(isEnabled: songCount > 0) {
                         onPlayAll()
@@ -87,7 +106,16 @@ struct SongListHeader<Title: View>: View {
                         onShuffle()
                     }
                 }
+                Spacer(minLength: Tokens.Spacing.xs)
+                if let metaText {
+                    Text(metaText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .monospacedDigit()
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             ListSearchField(state: $search, placeholder: searchPlaceholder)
 

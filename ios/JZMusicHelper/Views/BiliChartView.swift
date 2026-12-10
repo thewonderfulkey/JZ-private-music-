@@ -105,20 +105,8 @@ struct BiliChartHomeView: View {
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
                 .songListRow()
 
-            // 老板 2026-12-10：期数筛选和「播放全部 / 随机」必须在**同一行**；
-            // 按钮用紧凑版（只缩内边距与高度，文字完整），左边期数胶囊按需截断。
-            HStack(spacing: Tokens.Spacing.s) {
-                periodPill
-                Spacer(minLength: Tokens.Spacing.xs)
-                PlayAllButtons(isEnabled: !visibleItems.isEmpty,
-                               compact: true) {
-                    playAllAction()
-                } onShuffle: {
-                    shuffleAction()
-                }
-            }
-            .padding(.horizontal, Tokens.Spacing.pageMargin)
-            .songListRow()
+            // 期数胶囊 + 「播放全部 / 随机」已经统一在 `SongListHeader` 的同一行里
+            // （2026-12-10 老板：期数要显示全、且和两个键同一行；模板的 `leading` 槽负责它）
         }
     }
 
@@ -158,13 +146,11 @@ struct BiliChartHomeView: View {
             if !loading && !failed {
                 SongListHeader(songCount: visibleItems.count,
                                search: $search,
-                               showsPlayAll: false,
-                               shownCount: visibleItems.count) {
-                    Text("共 \(items.count) 首")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
+                               shownCount: visibleItems.count,
+                               metaText: "共 \(items.count) 首",
+                               onPlayAll: { playAllAction() },
+                               onShuffle: { shuffleAction() },
+                               leading: AnyView(periodPill))
                 .songListRow()
             }
         }

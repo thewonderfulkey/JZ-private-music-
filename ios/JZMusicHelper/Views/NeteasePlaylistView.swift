@@ -114,10 +114,10 @@ struct NeteasePlaylistView: View {
         if let page, !page.songs.isEmpty {
             SongListHeader(songCount: page.songs.count,
                            search: $search,
-                           showsPlayAll: false,
-                           shownCount: visibleSongs.count) {
-                header(page)
-            }
+                           shownCount: visibleSongs.count,
+                           metaText: "\(page.songs.count) 首 · 网易歌单",
+                           onPlayAll: { play(visibleSongs, at: 0) },
+                           onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
         }
     }
 

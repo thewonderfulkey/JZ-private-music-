@@ -288,10 +288,10 @@ struct MyPlaylistDetailView: View {
                     if let playlist {
                         SongListHeader(songCount: playlist.songs.count,
                                        search: $search,
-                                       showsPlayAll: false,
-                                       shownCount: visibleSongs.count) {
-                            header(playlist)
-                        }
+                                       shownCount: visibleSongs.count,
+                                       metaText: meta(playlist),
+                                       onPlayAll: { play(visibleSongs, at: 0) },
+                                       onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
                         .songListRow()
                     }
                 }

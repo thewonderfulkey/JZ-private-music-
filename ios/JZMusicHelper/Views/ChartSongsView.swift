@@ -81,10 +81,10 @@ struct ChartSongsView: View {
                     if let page {
                         SongListHeader(songCount: page.songs.count,
                                        search: $search,
-                                       showsPlayAll: false,
-                                       shownCount: visibleSongs.count) {
-                            header(page)
-                        }
+                                       shownCount: visibleSongs.count,
+                                       metaText: meta(page),
+                                       onPlayAll: { play(visibleSongs, at: 0) },
+                                       onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
                         .songListRow()
                     }
                 }
@@ -131,14 +131,15 @@ struct ChartSongsView: View {
         // 只保留"播放全部 / 随机"两个键（HIG：一行里主次分明、可点区域 44pt）。
         // 榜单的期数/更新时间/首数这些元信息已经由「共 N 首」行和导航栏承担。
         HStack(alignment: .center, spacing: Tokens.Spacing.s) {
-            Spacer(minLength: 0)
             PlayAllButtons(isEnabled: !(page.songs.isEmpty)) {
                 play(visibleSongs, at: 0)
             } onShuffle: {
                 // 抽一首直接起播，不弹播放页（停在榜单页看底部悬浮条）
                 player.replaceQueue(visibleSongs, shuffle: true)
             }
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Tokens.Spacing.pageMargin)
         .padding(.bottom, Tokens.Spacing.s)
     }

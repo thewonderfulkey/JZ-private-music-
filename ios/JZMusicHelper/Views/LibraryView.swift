@@ -172,9 +172,8 @@ struct FavoritesView: View {
                        search: $search,
                        showsPlayAll: false,
                        searchPlaceholder: "搜歌名 / 歌手 / 专辑",
-                       shownCount: filteredFavorites.count) {
-            header
-        }
+                       shownCount: filteredFavorites.count,
+                       extra: AnyView(header))
     }
 
 

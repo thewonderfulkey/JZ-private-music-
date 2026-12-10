@@ -82,9 +82,8 @@ struct PlaylistDetailView: View {
                     SongListHeader(songCount: detail?.releases.count ?? 0,
                                    search: $search,
                                    showsPlayAll: false,
-                                   shownCount: visibleReleases.count) {
-                        header
-                    }
+                                   shownCount: visibleReleases.count,
+                                   extra: AnyView(header))
                     .songListRow()
                 }
             }
