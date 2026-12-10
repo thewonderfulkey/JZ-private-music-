@@ -374,6 +374,8 @@ jobs:
     name: 模拟器截图（证据）
     runs-on: macos-15
     timeout-minutes: 25
+    permissions:
+      contents: write   # 截图/录屏要提交回仓库，artifact 下载需要登录
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -418,8 +420,14 @@ jobs:
           mkdir -p evidence-shots
           sleep 8
           xcrun simctl io "$DEV" screenshot evidence-shots/01-launch.png || true
-          sleep 6
+          # 录屏：后台起 recordVideo，几秒后 SIGINT 收尾（直接 kill -9 会得到坏文件）
+          xcrun simctl io "$DEV" recordVideo --codec=h264 --mask=ignored evidence-shots/03-record.mp4 &
+          VID_PID=$!
+          sleep 2
           xcrun simctl io "$DEV" screenshot evidence-shots/02-home.png || true
+          sleep 4
+          kill -INT "$VID_PID" 2>/dev/null || true
+          wait "$VID_PID" 2>/dev/null || true
           ls -l evidence-shots/
 
       - name: 上传截图
@@ -429,6 +437,19 @@ jobs:
           path: evidence-shots/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: 把证据提交回仓库（覆盖 latest）
+        run: |
+          set -euo pipefail
+          DEST=evidence/ci-simulator/latest
+          rm -rf "$DEST"; mkdir -p "$DEST"
+          cp evidence-shots/* "$DEST"/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "$DEST"
+          if git diff --cached --quiet; then echo "没有新证据"; exit 0; fi
+          git commit -m "ci: 模拟器证据 run ${GITHUB_RUN_NUMBER} [skip ci]"
+          git push
 
 
 # 要出签名 IPA 时（需要 Apple Developer 账号），在仓库 Secrets 里加：
