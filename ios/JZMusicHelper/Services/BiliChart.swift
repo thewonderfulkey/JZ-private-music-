@@ -257,9 +257,20 @@ enum BiliChartPlayback {
             }
 
             // queue-first-then-append-ok：先播点中的这首（不等整期），其余条目后台解析后 append
-            player.play(queue: [song], startAt: 0)
-            router.showPlayer = true
-            if shuffle { player.setMode(.shuffle) }
+            //
+            // 2026-12-10（老板新包录屏：「点击特效在点击过一次之后，显示不完，播放页就开始提前弹上来」）：
+            // 加了下面的解析缓存以后，点第二遍是**瞬时**完成的，于是 `play` + `showPlayer` 立刻执行，
+            // 把行里的按压高亮当场清掉——表现就是"高亮只闪了一半，播放页已经盖上来了"。
+            // 和其它列表一样，把"会改动全局对象、会让整页重算"的这两步放进 `RowTap.afterHighlight`：
+            // 高亮先演完，再起播 + 开播放页（全局只有这一个延时口径）。
+            let autoShuffle = shuffle
+            let target = song
+            RowTap.afterHighlight {
+                // queue-first-then-append-ok：先只把点中的这首塞进队列（其余马上 append 进来）
+                player.play(queue: [target], startAt: 0)
+                router.showPlayer = true
+                if autoShuffle { player.setMode(.shuffle) }
+            }
 
             var rest = items
             rest.remove(at: index)

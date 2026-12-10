@@ -55,6 +55,10 @@ enum TrackSeedMatch {
         case titleMismatch
         /// 歌手零交集
         case singerMismatch
+        /// 平台明确标成"别人翻唱的录音"（2026-12-10《雨爱》播成盗版翻唱）
+        case coverVersion
+        /// 榜单要的是裸名原唱，候选却是平台标注的 Live / 伴奏 / 节目版
+        case variantVersion
     }
 
     /// 这条候选能不能当成榜单那首歌的真源？
@@ -91,15 +95,38 @@ enum TrackSeedMatch {
            !NameMatch.singerMatches(seed.singer, candidate.singer) {
             return .singerMismatch
         }
+
+        // ④ 平台自己的"原唱/翻唱"标注（2026-12-10《雨爱》播成盗版翻唱）
+        //
+        // 真机事故：二创榜第 03 名《雨爱 / 杨丞琳》播出来是一条**音质很烂、不是杨丞琳唱的**
+        // 所谓"雨爱"——它歌名对得上、歌手字段也被标成杨丞琳，①②③ 三道闸全都放行了。
+        // 唯一能分辨的是平台自己给的标注：真正的原唱，四家至少有一家会标 `original`；
+        // 冒充的翻唱/盗版，标的是 `cover`（别人翻的）或 `variant`（现场/伴奏/节目版）。
+        // 所以这里补一条：**平台说它不是原唱，就不收**（宁可不播，也不放错）。
+        if let mark = candidate.original?.mark {
+            if mark == .cover { return .coverVersion }
+            // variant = Live/伴奏/节目版。榜单条目自己没写版本类（= 要录音室原版）时一律拒。
+            if mark == .variant, seedVersion.isEmpty { return .variantVersion }
+        }
         return nil
     }
 
-    /// 命中等级：0 = 歌手也完全一致，1 = 只共一名歌手。越小越可信（排序用）
+    /// 命中等级（越小越可信）。
+    ///
+    /// 先看歌手是不是完全一致（和以前一样），再看两个**加分项**：
+    ///   · 平台标了它是原唱（`mark == .original`）
+    ///   · 专辑名与榜单给的一致（盗版/翻唱条目这里通常是空的或另一个专辑）
+    ///
+    /// 为什么用"加分"而不是"必须"：榜单的专辑字段是 B站 那份，我们四家的专辑写法未必一样，
+    /// 强制相等会把本来能播的原曲全拒掉（2026-12-10 拍板 A 案就是"宁可严"，但严在该严的地方）。
     static func grade(seed: TrackSeed, candidate: Song) -> Int {
         let a = NameMatch.identityKey(seed.singer)
         let b = NameMatch.identityKey(candidate.singer)
-        guard !a.isEmpty, !b.isEmpty else { return 1 }
-        return a == b ? 0 : 1
+        let singerExact = !a.isEmpty && !b.isEmpty && a == b
+        var bonus = 0
+        if candidate.original?.mark != .original { bonus += 1 }
+        if !NameMatch.albumMatches(seed.album, candidate.album) { bonus += 1 }
+        return (singerExact ? 0 : 4) + bonus
     }
 
     /// 从一批候选里挑一条：先过闸，再按命中等级，等级相同保持搜索名次（稳定）
