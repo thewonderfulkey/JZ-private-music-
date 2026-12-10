@@ -1,3 +1,20 @@
+### v2.4.218 / 396 · B站换回广场同构（不再叠两层）+ 启动图补齐三档 + Banner 解码尺寸
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.4.218 / 396 |
+| 老板（12-10 18:57） | ①B站切换被改坏了；②启动画面依旧有硬空隙；③（追加）BANNER 图片也很模糊 |
+| **根因 ①（B站被改坏）** | 上一版"自己叠两层"的做法在 `List` 的 Section 里叠出了问题 —— 录屏 **24.0s** 那一帧：03 / 05 行只剩编号、04 行的"譬如我"和"小跳蛙"**重叠在一起**。两层各自 `VStack` 的高度不同，ZStack 对齐后错位；行内容也被裁掉一部分。 |
+| 改动 ① | **换结构，不换写法**：B站不再用 `SongCollectionScaffold`（里面是 `List`），改成和广场**完全同构** —— 固定头部 + `ScrollView` 顶层一整块 `.id(shownKind)` + `.transition(.move + .opacity)`。方向仍是"先落 `slideForward`、下一拍再换 `shownKind` 和数据"。头部由"吸顶"变"常驻"（吸顶后本来也一直停在顶部，视觉等价）。 |
+| **根因 ②（启动空隙）** | 上一版 `UIImageName = LaunchMark` 只给了 **3x** 一份。不完整的 scale 会让 `UILaunchScreen` 取不到图，启动屏退回成"只有纸色"—— 也就是从点图标到我们的耳机出现之间那段空白。 |
+| 改动 ② | 补齐 **1x / 2x / 3x × light / dark 六份**（`gen_launch_mark.py` 一次生成）。包内已核：`Assets.car` 里 `LaunchMark-light`、`LaunchMark-dark`、`LaunchMark-light@2x`、`LaunchMark-dark@3x` 都在，`UILaunchScreen = {Paper, LaunchMark, 不避让安全区}`。 |
+| **根因 ③（Banner 模糊）** | `CoverImageCache` 全 App 都按 **300px** 解码 —— 那是"列表里 52pt 封面"的尺寸（52×3=156px，300 有富余）。可 BANNER 是**通栏**：393pt × @3x ≈ **1179px**，用 300px 的图去铺等于放大近 4 倍。 |
+| 改动 ③ | `image(for:)` 加 `maxPixel` 参数（默认仍 300，其它页面不受影响），不同尺寸走不同缓存键（`#px` 后缀，HTTP 不带 fragment 所以服务器收到的 URL 不变）。Banner 用 `BannerRules.maxPixel = 1400`。 |
+| 本机自测 | `swiftc -parse` 9 文件 OK；UI 卫生 40 文件 ✅；pbxproj ✅；包闸：二进制与所有历史包不同 ✅；包内版本 2.4.218 / 396 ✅；六份启动资产在 `Assets.car` 里都搜得到 ✅ |
+| 包文件 | `JZ-Music-v2.4.218-f52320a-r421-ios-unsigned.ipa`（4,653,907 B / sha256 `e1665f1d…`），已归档 `releases/` |
+| 出包 | CI **#421**（main）双绿，19:09 已发群 |
+| 未验 | 启动屏接缝（只能真机）；B站新结构下的滚动/定位/头部常驻；Banner 在 1400px 下的内存（一张约 7MB 解码，轮播 8 张进内存约 56MB —— 若发现内存吃紧，下轮降到 900） |
+
 ### v2.4.217 / 395 · 启动图接上开屏耳机（消除点击到图标的空隙）+ B站切页改双层同步对滑
 
 | 项 | 值 |
