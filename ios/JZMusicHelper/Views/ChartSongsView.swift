@@ -86,7 +86,9 @@ struct ChartSongsView: View {
                             HStack(alignment: .center, spacing: Tokens.Spacing.m) {
                                 ChartPlatformMark(brand: .kuwo)
                                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                                    Text(chart.name)
+                                    // 导航栏已经居中写了「酷我热歌榜」，卡片里只写「热歌榜」：
+                                    // 平台由左边的标说明，不再把全名重复一遍（老板 2026-12-10 第一轮就嫌重复）
+                                    Text(cardTitle)
                                         .font(FontRole.sectionTitle)
                                         .lineLimit(1)
                                     SongHeaderCaption(text: meta(page))
@@ -140,6 +142,12 @@ struct ChartSongsView: View {
     }
 
     // MARK: 头部
+
+    /// 卡片里的榜名：去掉平台前缀（平台由左边的标说明），避免和导航栏标题一字不差地重复
+    private var cardTitle: String {
+        let t = chart.name.replacingOccurrences(of: "酷我", with: "")
+        return t.isEmpty ? chart.name : t
+    }
 
     /// 副行写清楚**来源**：这是酷我单平台的官方榜，不冒充四平台合并的结果。
     /// 2026-12-10（老板）：酷我/网易两页副行要同构，所以统一成

@@ -100,7 +100,8 @@ struct NeteaseChartSongsView: View {
                             HStack(alignment: .center, spacing: Tokens.Spacing.m) {
                                 ChartPlatformMark(brand: .netease)
                                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                                    Text("网易热歌榜")
+                                    // 同酷我页：平台名交给导航栏和左边的标，卡片里只写「热歌榜」
+                                    Text(cardTitle)
                                         .font(FontRole.sectionTitle)
                                         .lineLimit(1)
                                     SongHeaderCaption(text: "共 \(page.songs.count) 首 · 网易官方榜 · 每日更新")
@@ -124,6 +125,16 @@ struct NeteaseChartSongsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load(force: false) }
     }
+
+    // MARK: 头部
+
+    /// 卡片里的榜名：去掉平台前缀（平台由左边的标说明），避免和导航栏标题一字不差地重复
+    private var cardTitle: String {
+        let n = (page?.name ?? "").replacingOccurrences(of: "网易", with: "")
+        return n.isEmpty ? "热歌榜" : n
+    }
+
+    // MARK: 播放
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
