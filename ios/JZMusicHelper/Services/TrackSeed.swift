@@ -55,10 +55,6 @@ enum TrackSeedMatch {
         case titleMismatch
         /// 歌手零交集
         case singerMismatch
-        /// 平台明确标成"别人翻唱的录音"（2026-12-10《雨爱》播成盗版翻唱）
-        case coverVersion
-        /// 榜单要的是裸名原唱，候选却是平台标注的 Live / 伴奏 / 节目版
-        case variantVersion
     }
 
     /// 这条候选能不能当成榜单那首歌的真源？
@@ -67,17 +63,15 @@ enum TrackSeedMatch {
     /// `我乘着风飞过来 (DJ 阿若版)` 的身份键和 `我乘着风飞过来` 是**同一个**，
     /// 只有版本闸能把 DJ 版拦下来）：
     ///   ① 版本闸 —— 候选的版本类必须是榜单版本的子集（老板要的"只放原曲"）
-    ///   ② 歌名   —— 身份键（繁简/全角/括号说明/标点全部折平）必须**完全相等**
+    ///   ② 歌名   —— **走全局 `NameMatch.titleEvidence`**（完全相同 / 短名≥4字被包含 / 相似度≥0.75）
     ///   ③ 歌手   —— 共一名即通过（合唱/独唱差异交给①②兜底）
     ///
-    /// 为什么歌名要求"完全相等"而不是"包含"（2026-12-10 老板拍板 A 案）：
-    /// 老板要的是「封面和歌名以及歌手的信息和用 API 请求取流的歌曲完全对得上」。
-    /// 只有歌名键相等时，"列表上写的名字"和"真源的名字"才真的是同一个；
-    /// 一旦允许包含，《勇气》会落到《勇气-《侠女闯天关》电视剧片尾曲》这种长名上，
-    /// 列表和播放页就又对不上了——正是这次要根治的那个现象。
+    /// 2026-12-10 下午（新包录屏《海阔天空》被判"没找到原曲"）：
+    /// ② 一度被我写成"身份键必须完全相等"，结果四家都有原唱的老歌也搜不到——太窄。
+    /// 现在用回**全局那一套歌名证据**（v2.4.117 定的口径，`NameMatch.titleEvidence`），
+    /// 另外两条硬闸（版本类、歌手）一个字没松；顺序上"先挑原唱、再挑专辑对得上的"由 `grade` 负责。
     static func rejectReason(seed: TrackSeed, candidate: Song) -> Reject? {
-        let key = NameMatch.identityKey(seed.title)
-        guard !key.isEmpty else { return .emptySeed }
+        guard !NameMatch.identityKey(seed.title).isEmpty else { return .emptySeed }
         guard !candidate.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .titleMismatch
         }
@@ -87,46 +81,46 @@ enum TrackSeedMatch {
         let candVersion = NameMatch.versionClass(candidate.name)
         guard candVersion.isSubset(of: seedVersion) else { return .versionGate }
 
-        // ② 歌名身份键
-        guard NameMatch.identityKey(candidate.name) == key else { return .titleMismatch }
+        // ② 歌名证据（全局口径）
+        guard NameMatch.titleEvidence(seed.title, candidate.name) != nil else {
+            return .titleMismatch
+        }
 
         // ③ 歌手
         if !seed.singer.isEmpty,
            !NameMatch.singerMatches(seed.singer, candidate.singer) {
             return .singerMismatch
         }
-
-        // ④ 平台自己的"原唱/翻唱"标注（2026-12-10《雨爱》播成盗版翻唱）
-        //
-        // 真机事故：二创榜第 03 名《雨爱 / 杨丞琳》播出来是一条**音质很烂、不是杨丞琳唱的**
-        // 所谓"雨爱"——它歌名对得上、歌手字段也被标成杨丞琳，①②③ 三道闸全都放行了。
-        // 唯一能分辨的是平台自己给的标注：真正的原唱，四家至少有一家会标 `original`；
-        // 冒充的翻唱/盗版，标的是 `cover`（别人翻的）或 `variant`（现场/伴奏/节目版）。
-        // 所以这里补一条：**平台说它不是原唱，就不收**（宁可不播，也不放错）。
-        if let mark = candidate.original?.mark {
-            if mark == .cover { return .coverVersion }
-            // variant = Live/伴奏/节目版。榜单条目自己没写版本类（= 要录音室原版）时一律拒。
-            if mark == .variant, seedVersion.isEmpty { return .variantVersion }
-        }
         return nil
     }
 
-    /// 命中等级（越小越可信）。
+    /// 命中等级（越小越可信）。**只看排序，不做否决**——这一组信号都可能"平台标错"。
     ///
-    /// 先看歌手是不是完全一致（和以前一样），再看两个**加分项**：
-    ///   · 平台标了它是原唱（`mark == .original`）
-    ///   · 专辑名与榜单给的一致（盗版/翻唱条目这里通常是空的或另一个专辑）
+    /// 三部分组成：
+    ///   · 歌手是否完全一致（0 / +4）
+    ///   · 平台的原唱标注：`original` +0、`variant`（Live/伴奏/节目版）+2、`cover`（别人翻的）+4、没标 +1
+    ///   · 专辑名是否与榜单一致（0 / +1）
     ///
-    /// 为什么用"加分"而不是"必须"：榜单的专辑字段是 B站 那份，我们四家的专辑写法未必一样，
-    /// 强制相等会把本来能播的原曲全拒掉（2026-12-10 拍板 A 案就是"宁可严"，但严在该严的地方）。
+    /// 为什么「翻唱」从"一票否决"改成了"排序垫底"（2026-12-10 下午，新包录屏）：
+    /// 上一版把平台标的 `cover`/`variant` 直接拒收，结果《海阔天空 / Beyond》这种
+    /// 四家都有原唱的歌被判「没找到原曲」——平台的标注会错（把原唱标成翻唱、或指向别的条目）。
+    /// 现在：**优先原唱，实在只有翻唱才用翻唱**；歌名 / 歌手 / 版本类这三道硬闸仍然一个字没松，
+    /// 所以《雨爱》那条盗版翻唱照样排在真原唱后面，不会再被选中。
     static func grade(seed: TrackSeed, candidate: Song) -> Int {
         let a = NameMatch.identityKey(seed.singer)
         let b = NameMatch.identityKey(candidate.singer)
         let singerExact = !a.isEmpty && !b.isEmpty && a == b
-        var bonus = 0
-        if candidate.original?.mark != .original { bonus += 1 }
-        if !NameMatch.albumMatches(seed.album, candidate.album) { bonus += 1 }
-        return (singerExact ? 0 : 4) + bonus
+        var score = singerExact ? 0 : 4
+
+        switch candidate.original?.mark {
+        case .original: score += 0
+        case .variant:  score += 2
+        case .cover:    score += 4
+        default:        score += 1      // 平台没标 = 中性偏一点，排在"明确原唱"后面
+        }
+
+        if !NameMatch.albumMatches(seed.album, candidate.album) { score += 1 }
+        return score
     }
 
     /// 从一批候选里挑一条：先过闸，再按命中等级，等级相同保持搜索名次（稳定）
@@ -174,18 +168,27 @@ enum TrackSeedResolver {
     static let maxQueries = 3
 
     /// 榜单条目 → 可播 Song。返回 nil = **这首歌真的找不到原曲**（调用方必须说出来，不许静默跳过）。
+    ///
+    /// 搜索词分三轮（由宽到窄**倒过来**：先最精确，再降级）：
+    ///   ① `SearchQueryVariants.queries` 给的精确/去括号/括号歌手版本
+    ///   ② 兜底：**只搜歌名**（2026-12-10《海阔天空》——榜单歌手写「Beyond」，
+    ///      但搜索里它常以「BEYOND」「Beyond（黄家驹）」出现，带着歌手反而搜不到；歌手闸仍在，所以不会放宽身份）
     static func song(for seed: TrackSeed) async -> Song? {
         guard !seed.isEmpty else { return nil }
-        let queries = SearchQueryVariants.queries(name: seed.title, singer: seed.singer)
-            .prefix(maxQueries)
+        var queries = Array(SearchQueryVariants.queries(name: seed.title, singer: seed.singer)
+            .prefix(maxQueries))
+        let titleOnly = seed.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !titleOnly.isEmpty, !queries.contains(titleOnly) {
+            queries.append(titleOnly)
+        }
+
         for query in queries {
             let result = await SearchService.shared.searchRanked(keyword: query,
                                                                  limit: candidateLimit)
             if let hit = TrackSeedMatch.pick(from: result.songs, seed: seed) {
                 return TrackSeedMatch.rebuild(seed: seed, candidate: hit)
             }
-            // 搜到候选但全被身份闸拒 = 这一档本来就没有这首歌，换搜索词只会捞回同一批
-            if !result.songs.isEmpty { return nil }
+            // 这一档没有合格的：换下一个搜索词再试（不同措辞会捞出不同候选）
         }
         return nil
     }

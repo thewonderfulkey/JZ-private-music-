@@ -14,6 +14,7 @@ struct BiliChartHomeView: View {
 
     @Environment(PlayerEngine.self) private var player
     @Environment(AppRouter.self) private var router
+    @Environment(LibraryStore.self) private var library
 
     @State private var kind: BiliChartKind = .hot
     @State private var periods: [BiliPeriod] = []
@@ -30,13 +31,13 @@ struct BiliChartHomeView: View {
     ///
     /// 老板 2026-12-10 新包录屏：「明明取流取到了歌曲……为什么要给我自动弹出跳过，关闭了播放页」。
     /// 原来这里挂的是 `.alert(...)`：模态弹窗会打断操作，还会把刚弹出来的播放页顶掉。
-    /// 现在改成和发现页同一个 `ToastView`（1.4 秒自己消失，不吃点击），而且只在
-    /// "点的那首真的没搜到"时用——解析失败的其它条目改成行上标注（`failedIDs`）。
+    /// 现在改成和发现页同一个 `ToastView`（1.4 秒自己消失，不吃点击），
+    /// 而且只在"你点的那一首真的没搜到"时用——其它情况一律不打扰。
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
 
-    /// 整期预解析里"没找到原曲"的条目 id（行上标注，不弹窗）
-    @State private var failedIDs: Set<String> = []
+    /// 整期预解析结果：条目 id → Song（界面据此拼整期队列）
+    @State private var resolved: [String: Song] = [:]
     @State private var prepareTask: Task<Void, Never>?
 
     private var visibleItems: [BiliChartItem] {
@@ -65,9 +66,9 @@ struct BiliChartHomeView: View {
                     Spacer(minLength: Tokens.Spacing.xs)
                     PlayAllButtons(isEnabled: !visibleItems.isEmpty,
                                    compact: true) {
-                        playAll(shuffle: false)
+                        play(visibleSongs, at: 0)
                     } onShuffle: {
-                        playAll(shuffle: true)
+                        shufflePlay()
                     }
                 }
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
@@ -173,7 +174,7 @@ struct BiliChartHomeView: View {
     private func row(_ item: BiliChartItem, index: Int) -> some View {
         Button {
             RowTapFlash.shared.flash(item.id)
-            play(at: index)
+            playRow(item, index: index)
         } label: {
             HStack(spacing: Tokens.Spacing.s) {
                 Text(String(format: "%02d", item.rank))
@@ -296,48 +297,75 @@ struct BiliChartHomeView: View {
         }
     }
 
-    // MARK: 播放
+    // MARK: 播放（逐行对齐酷我 `ChartSongsView` / 网易 `NeteaseChartSongsView`）
 
-    /// 点行：**点了就放，不弹任何东西**（老板 2026-12-10）。
-    /// 队列由 `BiliChartPlayback` 用"已经预解析好的整期"一次组好。
-    private func play(at index: Int) {
-        BiliChartPlayback.play(items: visibleItems,
-                               startAt: index,
-                               shuffle: false,
-                               player: player,
-                               router: router) { message in
-            flash(message)
+    /// 已解析出来的整期队列（按榜单顺序）
+    private var songs: [Song] {
+        items.compactMap { resolved[$0.id] }
+    }
+
+    /// 本页搜索筛过之后的队列（空查询 = 整榜，与两榜同一口径）
+    private var visibleSongs: [Song] {
+        let q = search.committed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return songs }
+        return songs.filter {
+            $0.name.localizedStandardContains(q)
+                || $0.singer.localizedStandardContains(q)
+                || $0.album.localizedStandardContains(q)
         }
     }
 
-    /// 播放全部 / 随机。
-    ///
-    /// 老板 2026-12-10：「酷我和网易榜单都是对的，但是这个 Bilibili 新模块随机还是和播放全部一样」。
-    /// 以前这里两个按钮都传 `startAt: 0`，随机永远从第 1 名开始——现在 `shuffle` 会在整期里
-    /// 随机挑起点（与全局 `replaceQueue(shuffle:)` 同一语义），起播后再切到随机模式。
-    private func playAll(shuffle: Bool) {
-        BiliChartPlayback.play(items: visibleItems,
-                               startAt: 0,
-                               shuffle: shuffle,
-                               player: player,
-                               router: router) { message in
-            flash(message)
+    /// **播放全部 / 点行**：记一次播放 → 起播 → 打开播放页（与两榜逐字一致）
+    private func play(_ list: [Song], at index: Int) {
+        guard list.indices.contains(index) else { return }
+        library.recordPlayed(list[index])
+        RowTap.afterHighlight {
+            player.play(queue: list, startAt: index)
+            router.showPlayer = true
         }
     }
 
-    /// 进页面就把整期后台解析好（有缓存），并把"没找到原曲"的行标出来。
-    ///
-    /// 为什么要在进页面时就做：以前是"点了播放全部才开始解析，先播一首、其余 29 首慢慢补"，
-    /// 那一瞬间播放列表里只有一首——老板看到的就是"读完 30 首却没有歌 / 随机和播放全部一样"。
+    /// 点行：已经预解析好就直接按整榜播；还没解析出来（刚进页面）就单独解析这一首，
+    /// 失败才给一条轻提示（老板：点了歌就放歌，不弹别的东西）。
+    private func playRow(_ item: BiliChartItem, index: Int) {
+        if let song = resolved[item.id],
+           let idx = visibleSongs.firstIndex(where: { $0.id == song.id }) {
+            play(visibleSongs, at: idx)
+            return
+        }
+        Task { @MainActor in
+            guard let song = await BiliSongResolver.song(for: item) else {
+                flash("没搜到《\(item.title)》的原曲")
+                return
+            }
+            resolved[item.id] = song
+            if let idx = visibleSongs.firstIndex(where: { $0.id == song.id }) {
+                play(visibleSongs, at: idx)
+            } else {
+                play([song], at: 0)
+            }
+        }
+    }
+
+    /// 随机：`replaceQueue(shuffle:)`，**不打开播放页**（停在榜单页看底部悬浮条）——
+    /// 这是酷我/网易两榜的既有口径，B站榜照抄，不再自己实现一遍。
+    private func shufflePlay() {
+        guard !visibleSongs.isEmpty else { return }
+        player.replaceQueue(visibleSongs, shuffle: true)
+    }
+
+    /// 进页面就把整期后台解析好，这样点播放时队列已经是完整的
+    /// （以前是"先播一首、其余慢慢补"，那一瞬间播放列表只有一首——
+    ///  老板看到的"读完 30 首却没有歌 / 随机和播放全部一样"就是这个）。
     private func prepareChart() {
         let snapshot = items
-        failedIDs = []
+        resolved = [:]
         prepareTask?.cancel()
         prepareTask = Task { @MainActor in
-            await BiliChartPlayback.prepare(items: snapshot) { failed in
-                // 只标当前这一期还在显示的条目，切期后不串台
+            await BiliChartPlayback.prepare(items: snapshot) { map, _ in
+                // 只认当前这一期，切期后不串台
                 guard self.items.map(\.id) == snapshot.map(\.id) else { return }
-                self.failedIDs = failed
+                self.resolved = map
             }
         }
     }
@@ -358,13 +386,12 @@ struct BiliChartHomeView: View {
 
     // MARK: 小工具
 
-    /// 副行：歌手 · 专辑；**解析失败的行在这里直接标「没找到原曲」（看得见、不弹窗）**
+    /// 副行：**第一行歌名、第二行「歌手 · 专辑」，到此为止**
+    /// （老板 2026-12-10："用 · 分割没问题，但后面不要加任何东西"——所以这里不再加任何状态文字）
     private func subtitle(_ item: BiliChartItem) -> String {
-        let base = [item.singer, item.album]
+        [item.singer, item.album]
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
-        guard failedIDs.contains(item.id) else { return base }
-        return base.isEmpty ? "没找到原曲" : base + " · 没找到原曲"
     }
 
     private static let dateFormatter: DateFormatter = {

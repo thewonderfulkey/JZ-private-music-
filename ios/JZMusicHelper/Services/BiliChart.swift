@@ -241,10 +241,13 @@ enum BiliSongResolver {
 enum BiliChartPlayback {
 
     /// 后台把整期解析好（进页面就调）。
-    /// - Parameter onProgress: 每解析完一批回调一次"到目前为止没找到原曲的条目 id"，
-    ///   界面用它把那些行标出来（**不弹窗**）。
+    ///
+    /// - Parameter onProgress: 每解析完一批回调一次：
+    ///   `[String: Song]` = 已经解析出来的（按榜单条目 id 索引，界面据此拼 `[Song]`），
+    ///   `Set<String>` = 到目前为止没找到原曲的条目 id。
+    ///   界面拿这两个直接照抄酷我/网易热歌榜的播放逻辑，不再自己决定"什么时候补队列"。
     static func prepare(items: [BiliChartItem],
-                        onProgress: @escaping (Set<String>) -> Void) async {
+                        onProgress: @escaping ([String: Song], Set<String>) -> Void) async {
         var failed = Set<String>()
         var cursor = 0
         while cursor < items.count {
@@ -261,7 +264,14 @@ enum BiliChartPlayback {
             for (id, ok) in results where !ok { failed.insert(id) }
             cursor = end
             if Task.isCancelled { return }
-            onProgress(failed)
+
+            var resolved: [String: Song] = [:]
+            for item in items {
+                if let hit = await BiliChartResolveCache.shared.song(for: item.id) {
+                    resolved[item.id] = hit
+                }
+            }
+            onProgress(resolved, failed)
         }
     }
 

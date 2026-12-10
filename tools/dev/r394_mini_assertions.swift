@@ -63,26 +63,33 @@ check("平台标原唱 + 专辑一致 → 命中等级最好",
         < TrackSeedMatch.grade(seed: braveSeed, candidate: clean),
       "\(TrackSeedMatch.grade(seed: braveSeed, candidate: official)) vs \(TrackSeedMatch.grade(seed: braveSeed, candidate: clean))")
 
-print("— ① 冒充原唱的翻唱/盗版必须拒（12-10《雨爱》播成烂音质翻唱）")
+print("— ① 冒充原唱的翻唱只许「垫底」，不许一票否决（12-10《雨爱》/《海阔天空》）")
 let yuAiSeed = TrackSeed(title: "雨爱", singer: "杨丞琳", album: "雨爱")
 let fake = song("雨爱", "杨丞琳", id: "fake", album: "", mark: .cover)
-check("平台标「别人翻唱」→ 直接拒",
-      TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: fake) == .coverVersion,
+let realOne = song("雨爱", "杨丞琳", id: "real", album: "雨爱", mark: .original)
+check("翻唱仍然留在候选里（不因为标注被一票否决）",
+      TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: fake) == nil,
       String(describing: TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: fake)))
+check("翻唱的命中等级一定比真原唱差",
+      TrackSeedMatch.grade(seed: yuAiSeed, candidate: fake)
+        > TrackSeedMatch.grade(seed: yuAiSeed, candidate: realOne),
+      "\(TrackSeedMatch.grade(seed: yuAiSeed, candidate: fake)) vs \(TrackSeedMatch.grade(seed: yuAiSeed, candidate: realOne))")
+check("翻唱排在前面也挑原唱",
+      TrackSeedMatch.pick(from: [fake, realOne], seed: yuAiSeed)?.platformID == "real",
+      TrackSeedMatch.pick(from: [fake, realOne], seed: yuAiSeed)?.platformID ?? "nil")
+check("整期只有一条（哪怕被标翻唱）也照样能播，不再判「没找到原曲」",
+      TrackSeedMatch.pick(from: [fake], seed: yuAiSeed)?.platformID == "fake",
+      TrackSeedMatch.pick(from: [fake], seed: yuAiSeed)?.platformID ?? "nil")
 let liveMarked = song("雨爱", "杨丞琳", id: "live", album: "雨爱", mark: .variant, form: .live)
-check("榜单要裸名原唱、候选是平台标的 Live → 拒",
-      TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: liveMarked) == .variantVersion,
+check("平台标的 Live 也排在本号后面、但不被一票否决",
+      TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: liveMarked) == nil
+        && TrackSeedMatch.grade(seed: yuAiSeed, candidate: liveMarked)
+            > TrackSeedMatch.grade(seed: yuAiSeed, candidate: realOne),
       String(describing: TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: liveMarked)))
 let liveSeed = TrackSeed(title: "雨爱 (Live)", singer: "杨丞琳", album: "雨爱")
 check("榜单自己就是 Live → 同样的 Live 候选要收",
       TrackSeedMatch.rejectReason(seed: liveSeed, candidate: liveMarked) == nil,
       String(describing: TrackSeedMatch.rejectReason(seed: liveSeed, candidate: liveMarked)))
-let realOne = song("雨爱", "杨丞琳", id: "real", album: "雨爱", mark: .original)
-check("真原唱要收", TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: realOne) == nil,
-      String(describing: TrackSeedMatch.rejectReason(seed: yuAiSeed, candidate: realOne)))
-check("翻唱排在前面也挑原唱",
-      TrackSeedMatch.pick(from: [fake, realOne], seed: yuAiSeed)?.platformID == "real",
-      TrackSeedMatch.pick(from: [fake, realOne], seed: yuAiSeed)?.platformID ?? "nil")
 
 print("— ① 不能把整类歌误杀（繁简 / 大小写 / 韩文译名括号）")
 let seaSeed = TrackSeed(title: "海阔天空", singer: "Beyond", album: "乐与怒")
@@ -104,6 +111,20 @@ let noSingerSeed = TrackSeed(title: "小跳蛙", singer: "")
 let wrongSinger = song("小跳蛙", "青蛙乐队", id: "frog")
 check("榜单没歌手时不拿歌手拦", TrackSeedMatch.rejectReason(seed: noSingerSeed, candidate: wrongSinger) == nil,
       String(describing: TrackSeedMatch.rejectReason(seed: noSingerSeed, candidate: wrongSinger)))
+
+print("— ① 歌名判据用全局 titleEvidence（12-10《海阔天空》被判没找到原曲）")
+let oldSongSeed = TrackSeed(title: "手写的从前", singer: "周杰伦")
+let longer = song("手写的从前-优酸乳广告曲", "周杰伦", id: "longer")
+check("长副标题算同一首歌（短名≥4字被包含，v2.4.117 口径）",
+      TrackSeedMatch.rejectReason(seed: oldSongSeed, candidate: longer) == nil,
+      String(describing: TrackSeedMatch.rejectReason(seed: oldSongSeed, candidate: longer)))
+let haiSeed = TrackSeed(title: "海阔天空", singer: "Beyond", album: "乐与怒")
+let hai = song("海阔天空", "BEYOND", id: "hai", album: "乐与怒", mark: .original)
+check("《海阔天空》这种四家都有的老歌必须收", TrackSeedMatch.rejectReason(seed: haiSeed, candidate: hai) == nil,
+      String(describing: TrackSeedMatch.rejectReason(seed: haiSeed, candidate: hai)))
+check("短名（2 字）不靠包含放行：〈勇气〉不会落到长名那条",
+      TrackSeedMatch.rejectReason(seed: braveSeed, candidate: longName) == .titleMismatch,
+      String(describing: TrackSeedMatch.rejectReason(seed: braveSeed, candidate: longName)))
 
 let otherSinger = song("勇气", "别的歌手", id: "other")
 check("歌手零交集就拒", TrackSeedMatch.rejectReason(seed: braveSeed, candidate: otherSinger) == .singerMismatch,
