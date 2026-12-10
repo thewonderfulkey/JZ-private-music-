@@ -57,22 +57,23 @@ struct SplashView: View {
                         .opacity(reducedOpacity * (1 - reveal))
                 }
             } else {
-                TimelineView(.animation) { context in
-                    // start 还没置上（首帧）就按 t=0 画：空白纸 + 一个点都还没落笔
-                    let t = start.map { context.date.timeIntervalSince($0) } ?? 0
-                    let s = SplashTimeline.snapshot(at: t)
-                    ZStack {
-                        // 2026-12-10（老板 17:15）：静态开屏 + "耳机放大、发现页从耳机中间撑开"。
-                        // 纸底被一个**反过来的洞**挖开：洞外还是纸（看不到底下的东西），
-                        // 洞内直接露出已经挂载好的发现页；洞随 reveal 长大到盖住整屏，开屏就退场。
-                        paper(opacity: 1 - s.exit)
-                            .mask(revealMask)
+                // 纸底和"退场变换"都放在 TimelineView **外面**：
+                // 里面的时间轴每帧都在重画，把动画属性放进去容易每帧重启。
+                ZStack {
+                    paper(opacity: 1)
+                        .mask(revealMask)
+
+                    TimelineView(.animation) { context in
+                        // start 还没置上（首帧）就按 t=0 画：空白纸 + 一个点都还没落笔
+                        let t = start.map { context.date.timeIntervalSince($0) } ?? 0
+                        let s = SplashTimeline.snapshot(at: t)
                         markShape(s)
                             // 进场柔化：整枚图标从 0 浮起来（0.24s），不是第一帧就硬着出现
-                            .opacity(s.markOpacity * s.entrance * (1 - reveal))
-                            // 退场：耳机自己放大（不带任何布局重算，纯变换）
-                            .scaleEffect(1 + reveal * 2.4)
+                            .opacity(s.markOpacity * s.entrance)
                     }
+                    // 退场：耳机自己放大、淡出（纯变换，不做布局重算）
+                    .scaleEffect(1 + reveal * 2.4)
+                    .opacity(1 - reveal)
                 }
             }
         }
