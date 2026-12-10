@@ -1,3 +1,20 @@
+### v2.4.219 / 397 · 启动屏改 storyboard（包里已核到 storyboardc）+ B站切页改纯淡变
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.4.219 / 397 |
+| 老板（12-10 19:28） | ①B站切换好丑、"直接找一个适配的动画得了"、切换不齐；②启动依旧有大空隙、和网易云差别很大，要求逐帧比对 |
+| **启动空隙：逐帧比对的结果** | 19:28 录屏 `2.30s` 点图标 → 图标放大到 `2.43s` → **`2.43–2.90s` 全黑 0.47 秒**（mean 15.5，屏幕中心 `icon=0`，一个像素的图形都没有）→ `2.97s` 起变白。**这就是"硬空隙"：启动屏只有底色、没有耳机。** |
+| 为什么前两版没修好 | v2.4.217 只给了 3x；v2.4.218 补齐了 1x/2x/3x 六份 —— 但**两版用的都是 `UILaunchScreen` 的 `UIImageName` 这条路，系统都没吃上图**。这轮不再赌它。 |
+| 改动（启动屏） | 换成 `LaunchScreen.storyboard`：`Paper` 纸底 + `LaunchMark` 耳机 150pt 居中，与 `SplashView` 第一帧同一张画面。pbxproj 挂进 Resources，`Info.plist` 改 `UILaunchStoryboardName = LaunchScreen`。**包内已核：`Payload/JZMusicHelper.app/LaunchScreen.storyboardc/` 真实存在（2 个 nib），`UILaunchStoryboardName` 已生效、旧的 `UILaunchScreen` 已移除。** |
+| **B站动画：踩过的三版** | ①每行各自 `offset + opacity` → 参差；②照抄广场的 `.move` 整块滑 → 这一页行高不齐（有的一行副标题、有的两行），滑动中新旧块高度不同更乱；③自叠两层 → 行直接叠在一起（24s 那帧 03/05 行只剩编号）。 |
+| 改动（B站） | 按老板"直接找一个适配的"：**纯交叉淡变**。只换 `shownKind`，转场是 `.transition(.opacity)` —— 没有任何位移，所有行在同一个 opacity 动画里同步淡出淡入，结构上不可能不齐。 |
+| 本机自测 | `swiftc -parse` 9 文件 OK；UI 卫生 40 文件 ✅；pbxproj 320 对象 ✅；storyboard XML 可解析 ✅；包闸：二进制与所有历史包不同 ✅；包内 launch 产物与版本见上 |
+| 包文件 | `JZ-Music-v2.4.219-891702a-r422-ios-unsigned.ipa`（4,656,346 B / sha256 `12fec222…`），已归档 `releases/` |
+| 出包 | CI **#422**（main）双绿，19:45 已发群 |
+| 备注 | 本轮 GitHub 的 HTTPS 代理节点回了 502，push 推不上去；改用 SSH（`git remote` 已切成 `git@github.com:…`）后正常。后续都走 SSH |
+| 未验 | 启动屏真机接缝；B站淡变手感 |
+
 ### v2.4.218 / 396 · B站换回广场同构（不再叠两层）+ 启动图补齐三档 + Banner 解码尺寸
 
 | 项 | 值 |
