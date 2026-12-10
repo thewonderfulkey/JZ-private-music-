@@ -1,0 +1,43 @@
+{
+  "schema": "feature-map/1",
+  "generated_at": "2026-12-11T01:20:00+08:00",
+  "source": "hand（坐标从 evidence/2.4.223/device/01-home.png 1179×2556 量出来的；以后可用 pymobiledevice3 developer accessibility list-items 刷新）",
+  "coordinate": "归一化 0-1，原点左上，x 向右、y 向下",
+  "device": { "w": 1179, "h": 2556, "model": "iPhone 15（真机）/ iPhone 16（模拟器同比例）" },
+  "tabs": [
+    { "id": "discover",   "name": "发现",     "tap": [0.08, 0.965] },
+    { "id": "favorites",  "name": "我的收藏", "tap": [0.29, 0.965] },
+    { "id": "recognize",  "name": "识曲",     "tap": [0.50, 0.965] },
+    { "id": "downloads",  "name": "下载",     "tap": [0.71, 0.965] },
+    { "id": "settings",   "name": "设置",     "tap": [0.92, 0.965] }
+  ],
+  "screens": [
+    {
+      "id": "discover",
+      "name": "发现",
+      "entry": "底部 Tab 1",
+      "elements": [
+        { "id": "search",       "name": "搜索框",           "tap": [0.50, 0.19] },
+        { "id": "artists-all",  "name": "歌手大全·查看全部", "tap": [0.88, 0.48] },
+        { "id": "recent-all",   "name": "最近播放·查看全部", "tap": [0.88, 0.62] }
+      ]
+    },
+    { "id": "favorites", "name": "我的收藏", "entry": "底部 Tab 2", "elements": [] },
+    { "id": "recognize", "name": "识曲",     "entry": "底部 Tab 3", "elements": [] },
+    { "id": "downloads", "name": "下载",     "entry": "底部 Tab 4", "elements": [] },
+    {
+      "id": "settings",
+      "name": "设置",
+      "entry": "底部 Tab 5",
+      "elements": [
+        { "id": "appearance",    "name": "外观·跟随系统", "tap": [0.23, 0.24] },
+        { "id": "playback-diag", "name": "播放诊断",     "tap": [0.50, 0.53] }
+      ]
+    }
+  ],
+  "paths": [
+    { "id": "all-tabs",     "name": "走一遍五个 Tab",       "steps": ["tab:discover", "tab:favorites", "tab:recognize", "tab:downloads", "tab:settings"] },
+    { "id": "open-settings", "name": "发现 → 设置",         "steps": ["tab:discover", "tab:settings"] },
+    { "id": "open-search",   "name": "发现 → 搜索框",       "steps": ["tab:discover", "element:discover/search"] }
+  ]
+}

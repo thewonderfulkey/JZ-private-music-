@@ -22,6 +22,13 @@ on:
       - "tools/ios/**"
       - "tools/notify/lark.py"
       - ".github/workflows/ios-ipa.yml"
+  # 合并前的闸：PR 只跑 lint + 逻辑自测 + 模拟器截图，不出包、不发群。
+  # 2026-12-11 加：原来只有 push，坏代码进 main 才红，闸变成了事后验尸。
+  pull_request:
+    paths:
+      - "ios/**"
+      - "tools/ios/**"
+      - ".github/workflows/ios-ipa.yml"
 
 # 2026-11-25：GitHub 托管的 macOS 跑测偶发被回收，表现为 job「cancelled」（不是编译失败、
 # 也不发红卡），重推一次通常就过。2026-11-25 05:3x 又连续被取消，继续重试。
@@ -210,6 +217,8 @@ jobs:
 
   build-ipa:
     needs: logic-tests
+    # PR 只验不出包：出包会发群、会占 90 分钟，合并前的闸不需要它。
+    if: github.event_name != 'pull_request'
     name: build unsigned ipa
     runs-on: macos-15
     timeout-minutes: 90
@@ -439,6 +448,8 @@ jobs:
           retention-days: 30
 
       - name: 把证据提交回仓库（覆盖 latest）
+        # PR 上不推：PR 的分支不允许 Actions 直接写回，且证据应跟着合并后的 main 走。
+        if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
           DEST=evidence/ci-simulator/latest

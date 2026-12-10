@@ -174,7 +174,7 @@ def main() -> int:
                 )
 
             # R4 先收集超时字面量（跨文件的统计放到文件循环之后）
-            if name != TIMEOUT_DEF_FILE:
+            if name != TIMEOUT_DEF_FILE and TIMEOUT_DUP_ESCAPE not in nearby:
                 for pat in TIMEOUT_PATTERNS:
                     m = pat.search(code)
                     if m:
