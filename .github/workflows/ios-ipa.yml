@@ -19,6 +19,7 @@ on:
     branches: [main]
     paths:
       - "ios/**"
+      - "tools/ios/**"
       - "tools/notify/lark.py"
       - ".github/workflows/ios-ipa.yml"
 
@@ -26,7 +27,10 @@ on:
 # 也不发红卡），重推一次通常就过。2026-11-25 05:3x 又连续被取消，继续重试。
 concurrency:
   group: ios-ipa
-  cancel-in-progress: false
+  # 2026-12-10：连续三次 push 都没出包，最后查到是这个 false ——
+  # 第一个卡住的 run（macOS runner 被回收、job 又不结束）会**永远挡住后面所有排队**，
+  # 而且群内既没有包也没有失败卡片。改成 true：新 push 直接取消卡住的那个，不再排队。
+  cancel-in-progress: true
 
 jobs:
   # 纯逻辑自测：不碰模拟器、不碰网络，几秒出结果。
