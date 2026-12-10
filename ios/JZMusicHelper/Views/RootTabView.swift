@@ -295,7 +295,10 @@ private struct TabPagesContainer: View, Equatable {
             ForEach(AppRouter.Tab.allCases, id: \.self) { tab in
                 // 只看 `visited`（页面真的建好了才显示），不再用 `router.tab == tab` 兜底。
                 if visited.contains(tab) {
-                    page(for: tab)
+                    // 页面本体再包一层 `Equatable`：`shownTab` 变化时只有"显隐"要改，
+                    // 页面本身（`DiscoverView()` 这些）不需要重新描述 —— 切页那一帧也能省下来。
+                    TabPageBody(tab: tab, onOpenPlayer: onOpenPlayer)
+                        .equatable()
                         .opacity(tab == shownTab ? 1 : 0)
                         .allowsHitTesting(tab == shownTab)
                         .accessibilityHidden(tab != shownTab)
@@ -304,56 +307,70 @@ private struct TabPagesContainer: View, Equatable {
             }
         }
     }
+}
 
-        @ViewBuilder
-        private func page(for tab: AppRouter.Tab) -> some View {
-            switch tab {
-            case .discover:
-                NavigationStack {
-                    DiscoverView()
-                        .paperBackground()
-                        .navigationTitle("发现")
-                }
-                .miniPlayerBar(onTap: onOpenPlayer)
-                .modifier(FirstVisitReveal())
+// MARK: - 单个页面的本体
 
-            case .favorites:
-                NavigationStack {
-                    FavoritesView()
-                        .paperBackground()
-                }
-                .miniPlayerBar(onTap: onOpenPlayer)
-                .modifier(FirstVisitReveal())
+/// 一个 Tab 的页面本体。
+///
+/// 再包一层 `Equatable`（只比较 `tab`）：切页时 `TabPagesContainer` 会重算（`shownTab` 变了），
+/// 但这一层的输入没变 → SwiftUI 跳过它的 `body`，不会重新构造 `DiscoverView()` / `DownloadsTabView()`
+/// 这些页面描述。切页那一帧只剩"改两个修饰符"，胶囊和页面的过渡都不会被打断。
+private struct TabPageBody: View, Equatable {
 
-            case .recognize:
-                NavigationStack {
-                    RecognizeView()
-                        .paperBackground()
-                        .navigationTitle("识曲")
-                }
-                .miniPlayerBar(onTap: onOpenPlayer)
-                .modifier(FirstVisitReveal())
+    let tab: AppRouter.Tab
+    let onOpenPlayer: () -> Void
 
-            case .downloads:
-                NavigationStack {
-                    DownloadsTabView()
-                        .paperBackground()
-                        .navigationTitle("下载")
-                }
-                .miniPlayerBar(onTap: onOpenPlayer)
-                // 2026-12-10（老板：「向切换到听歌识曲看齐」）：这一页以前**不做**首次淡入
-                // （第 42 轮的理由：0.22s 的 opacity 动画会让重页逐帧重算）。
-                // 现在建页本身已经延后 100ms、栏的弹簧先跑完大半，再叠这一层 0.18s 淡入，
-                // 动画期间的帧主要花在"已经建好的页重绘"上，不会再拖住底栏。
-                // 这样五页的"第一次切过去"是同一个观感：栏滑 → 页面淡进。
-                .modifier(FirstVisitReveal(duration: 0.18))
+    static func == (a: Self, b: Self) -> Bool { a.tab == b.tab }
 
-            case .settings:
-                NavigationStack {
-                    SettingsView()
+    var body: some View {
+                switch tab {
+                case .discover:
+                    NavigationStack {
+                        DiscoverView()
+                            .paperBackground()
+                            .navigationTitle("发现")
+                    }
+                    .miniPlayerBar(onTap: onOpenPlayer)
+                    .modifier(FirstVisitReveal())
+
+                case .favorites:
+                    NavigationStack {
+                        FavoritesView()
+                            .paperBackground()
+                    }
+                    .miniPlayerBar(onTap: onOpenPlayer)
+                    .modifier(FirstVisitReveal())
+
+                case .recognize:
+                    NavigationStack {
+                        RecognizeView()
+                            .paperBackground()
+                            .navigationTitle("识曲")
+                    }
+                    .miniPlayerBar(onTap: onOpenPlayer)
+                    .modifier(FirstVisitReveal())
+
+                case .downloads:
+                    NavigationStack {
+                        DownloadsTabView()
+                            .paperBackground()
+                            .navigationTitle("下载")
+                    }
+                    .miniPlayerBar(onTap: onOpenPlayer)
+                    // 2026-12-10（老板：「向切换到听歌识曲看齐」）：这一页以前**不做**首次淡入
+                    // （第 42 轮的理由：0.22s 的 opacity 动画会让重页逐帧重算）。
+                    // 现在建页本身已经延后 100ms、栏的弹簧先跑完大半，再叠这一层 0.18s 淡入，
+                    // 动画期间的帧主要花在"已经建好的页重绘"上，不会再拖住底栏。
+                    // 这样五页的"第一次切过去"是同一个观感：栏滑 → 页面淡进。
+                    .modifier(FirstVisitReveal(duration: 0.18))
+
+                case .settings:
+                    NavigationStack {
+                        SettingsView()
+                    }
+                    .miniPlayerBar(onTap: onOpenPlayer)
+                    .modifier(FirstVisitReveal())
                 }
-                .miniPlayerBar(onTap: onOpenPlayer)
-                .modifier(FirstVisitReveal())
-            }
-        }
+    }
 }
