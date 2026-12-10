@@ -10,6 +10,15 @@ enum BannerRules {
     /// 自动轮播间隔（秒）
     static let autoAdvanceSec: Double = 4
 
+    /// BANNER 图的解码尺寸（最长边，像素）。
+    ///
+    /// 2026-12-10（老板：「BANNER 的图片为什么也这么模糊」）：
+    /// 全 App 的图都走 `CoverImageCache`，而它默认按 **300px** 解码 —— 那是"列表里 52pt 封面"
+    /// 的尺寸（52pt × @3x = 156px，300 有富余）。可 BANNER 是**通栏**：
+    /// 393pt 宽 × @3x ≈ **1179px**，用 300px 的图去铺，等于放大近 4 倍，字和封面全糊。
+    /// 现在 BANNER 单独用这个尺寸解码（缓存键带 `#px` 后缀，不和封面共用一份降采样结果）。
+    static let maxPixel: Int = 1400
+
     /// 0 条就整块不渲染（不留空壳）；1 条也不渲染轮播——一张图自动切来切去看着像闪屏
     static func shouldShow(count: Int) -> Bool { count > 0 }
 

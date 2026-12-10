@@ -19,6 +19,9 @@ struct BiliChartHomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var kind: BiliChartKind = .hot
+    /// 屏幕上**正在显示**的是哪一期（比 `kind` 晚一拍换）。
+    /// 它是内容块的 `.id`：id 一变，`.transition` 才会被触发 —— 和歌单广场同一个机制。
+    @State private var shownKind: BiliChartKind = .hot
     @State private var periods: [BiliPeriod] = []
     @State private var selected: BiliPeriod?
     @State private var items: [BiliChartItem] = []
@@ -29,30 +32,7 @@ struct BiliChartHomeView: View {
     /// 切 tab 的"第几次请求"：连点时只认最后一次回来的结果
     @State private var switchToken = 0
     /// 这一次切页的方向：true = 新的从右边进（往后切），false = 从左边进（往回切）
-
-    // MARK: 切页动画的运行时状态（2026-12-10 18:30 老板："完全按照歌单广场做，整体换"）
-    //
-    // 为什么不再是 `.id` + `.transition`：上一版就是那么写的，但这里的内容在
-    // `List` 的 Section 里（不是广场那种 `ScrollView` 里的一整块），
-    // 懒加载的 Section 内容换身份时不一定走转场 —— 老板看到的仍然是"没换"。
-    // 现在自己叠两层，把两件事在**同一个 withAnimation** 里推：
-    //   · 旧层（快照）从中间滑向一侧并淡出
-    //   · 新层从另一侧滑进来并淡入
-    // 和广场的 `.transition(.move + .opacity)` 是同一个视觉，但不依赖容器对 transition 的支持。
-    /// 切页期间留在屏幕上的旧内容快照；动画结束就置 nil
-    @State private var outgoing: OutgoingChart?
-    @State private var outX: CGFloat = 0
-    @State private var outOpacity: Double = 1
-    @State private var inX: CGFloat = 0
-    @State private var inOpacity: Double = 1
-
-    /// 切页时旧内容的快照（行 + 已经解析出来的歌），保证它滑出去时画面和切换前一致
-    private struct OutgoingChart {
-        let items: [BiliChartItem]
-        let resolved: [String: Song]
-    }
-
-    private static let slideDistance: CGFloat = 480
+    @State private var slideForward = true
 
     @State private var showPeriods = false
 
@@ -85,28 +65,54 @@ struct BiliChartHomeView: View {
     }
 
     var body: some View {
-        // 统一列表骨架（2026-12-10：老板要求 9 个列表页合并成一套）
-        // —— 容器 / 吸顶 / 纸底 / 「定位」按钮 / 离开清搜索 都由它负责
-        SongCollectionScaffold(search: $search,
-                               locator: locator,
-                               locateSongs: locateSongsForLocator,
-                               current: player.currentSong) {
-            listContent
-        }
-        .background(Tokens.Palette.paper.ignoresSafeArea())
-        .navigationTitle("Bilibili全站音乐榜")
-        .navigationBarTitleDisplayMode(.inline)
-        .task { await load(kind: kind) }
-        .onDisappear { prepareTask?.cancel() }
-        .onChange(of: kind) { _, newValue in
-            // 2026-12-10（老板）：切 tab 不再把旧内容清空，改走 `switchKind` 的"留着旧的、新的到了再淡入"
-            search.clear()
-            Task { await switchKind(to: newValue) }
-        }
-        .sheet(isPresented: $showPeriods) { periodSheet }
-        .overlay(alignment: .bottom) {
-            if let toast {
-                ToastView(text: toast)
+        // 2026-12-10（老板：「完全按照歌单广场的切换动画去做，整体换」）：
+        // 这一页不再用共用的 `SongCollectionScaffold`（它里面是 `List`），
+        // 而是照广场的结构自己搭：**固定头部 + ScrollView 里一整块内容**。
+        //
+        // 为什么非要换结构：广场的切页靠的就是"`ScrollView` 顶层一整块挂 `.id` + `.transition`"。
+        // 在 `List` 的 Section 里这招不生效（上一版写在 Section 里，老板看到的是"没换"），
+        // 而"自己叠两层"又会把行叠在一起（再上一版，24s 那帧 03/05 行只剩编号、04 行两首歌重叠）。
+        // 现在结构和广场一致，`.transition` 就是广场那一条。
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                header
+
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        rowsBlock
+                            .id(shownKind)
+                            .transition(.asymmetric(
+                                insertion: .move(edge: slideForward ? .trailing : .leading)
+                                    .combined(with: .opacity),
+                                removal: .move(edge: slideForward ? .leading : .trailing)
+                                    .combined(with: .opacity)))
+
+                        MiniPlayerSpacer()
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+            .background(Tokens.Palette.paper.ignoresSafeArea())
+            .readableWidth()
+            .nowPlayingLocator(locator, current: player.currentSong,
+                               songs: locateSongsForLocator, proxy: proxy)
+            .navigationTitle("Bilibili全站音乐榜")
+            .navigationBarTitleDisplayMode(.inline)
+            .task { await load(kind: kind) }
+            .onDisappear {
+                prepareTask?.cancel()
+                search.clear()
+            }
+            .onChange(of: kind) { _, newValue in
+                // 切 tab 时先清本页搜索词（切过去是另一期，留着上一次的筛选没有意义）
+                search.clear()
+                Task { await switchKind(to: newValue) }
+            }
+            .sheet(isPresented: $showPeriods) { periodSheet }
+            .overlay(alignment: .bottom) {
+                if let toast {
+                    ToastView(text: toast)
+                }
             }
         }
     }
@@ -120,75 +126,25 @@ struct BiliChartHomeView: View {
         return locator.isHighlighted(song)
     }
 
-    /// 列表内容（抽出来单独算：直接写在 body 里会让编译器类型检查超时）
-    /// 列表内容（拆成两段：整段写在一起会让编译器类型推断失败）
-    @ViewBuilder
-    private var listContent: some View {
-        chartTopSection
-        chartRowsSection
-    }
+    // MARK: 头部（常驻）
 
-    @ViewBuilder
-    private var chartTopSection: some View {
-        Section {
+    /// 顶部那一块：tab + 期数 + 播放全部/随机 + 搜索。
+    ///
+    /// 以前它是 `List` 的 Section header（吸顶）。换成 `ScrollView` 之后干脆让它**常驻**——
+    /// 吸顶后本来就是"一直停在顶部"，视觉一样，但结构简单得多（不需要 Section，`.transition` 才能生效）。
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
             TextSegmentedTabs(options: BiliChartKind.allCases,
                               title: { $0.title },
                               selection: $kind)
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
-                .songListRow()
 
-            // 期数胶囊 + 「播放全部 / 随机」在下面 `chartRowsSection` 的吸顶头部里，
-            // 与搜索框一起常驻（2026-12-10 老板：胶囊要完整、且与两个键同一行）。
-        }
-    }
-
-    @ViewBuilder
-    private var chartRowsSection: some View {
-        Section {
-            // 只有"第一次进来、还没有任何内容"才铺骨架；切期/切 tab 时旧内容留着（见 switchKind）
-            if items.isEmpty && (loading || switching) {
-                SkeletonRows(count: 10)
-                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-                    .padding(.top, Tokens.Spacing.xs)
-                    .songListRow()
-            } else if items.isEmpty && failed {
-                EmptyStateView(title: "B站榜单暂时取不到",
-                               systemImage: "chart.bar",
-                               description: "接口可能变了或网络不通，换个网络再试",
-                               actionTitle: "重试") {
-                    Task { await load(kind: kind) }
-                }
-                .padding(.horizontal, Tokens.Spacing.pageMargin)
-                .padding(.top, Tokens.Spacing.xl)
-                .songListRow()
-            } else {
-                // 整块双层：旧层滑出的同时新层滑入（老板 2026-12-10："完全按照歌单广场"）。
-                ZStack(alignment: .top) {
-                    if let out = outgoing {
-                        rowsColumn(out.items, lookup: out.resolved, interactive: false, identified: false)
-                            .offset(x: outX)
-                            .opacity(outOpacity)
-                    }
-                    rowsColumn(visibleItems, lookup: resolved, interactive: true, identified: true)
-                        .offset(x: inX)
-                        .opacity(inOpacity)
-                }
-                // 迷你条的占位**不进切页块**：它只是底部留白，跟着滑会让底边来回抽
-                MiniPlayerSpacer()
-                    .songListRow()
-            }
-        } header: {
-            // 切期 / 切 tab 时**头部一直留着**：以前 `!loading` 一挡，胶囊会瞬间消失再出现，
-            // 这就是"闪"的一半来源。
             if !items.isEmpty {
                 SongHeaderStack {
                     // 老板 2026-12-10（16:20）：「不同期切换按钮放在第一行，播放全部和随机按钮放在第二行」。
-                    // 期数单独一行（左边），两个键另起一行靠左；B站不加平台标。
                     HStack(spacing: Tokens.Spacing.s) {
                         periodPill
-                        // 2026-12-10（老板 17:44）：「B站切换并不需要菊花加载」。
-                        // 这里原来挂了一个 `ProgressView`：切 tab 只是换一份已经在内存里的榜单，
-                        // 转圈既不表示进度、又会在头部闪一下。去掉，切换本身由整列滑动表达。
+                        // 老板 2026-12-10（17:44）：「B站切换并不需要菊花加载」。
                         Spacer(minLength: 0)
                     }
                     SongActionRow(isEnabled: !visibleItems.isEmpty,
@@ -199,7 +155,42 @@ struct BiliChartHomeView: View {
                                      shownCount: visibleItems.count,
                                      totalCount: items.count)
                 }
-                .songListRow()
+            }
+        }
+        .padding(.top, Tokens.Spacing.xs)
+        .padding(.bottom, Tokens.Spacing.xs)
+        // 头部常驻，必须自带纸底：不然滚动时下面的行会从字中间穿过去
+        .background(Tokens.Palette.paper)
+    }
+
+    // MARK: 内容（一整块，切页时整块换）
+
+    @ViewBuilder
+    private var rowsBlock: some View {
+        if items.isEmpty && (loading || switching) {
+            SkeletonRows(count: 10)
+                .padding(.horizontal, Tokens.Spacing.pageMargin)
+                .padding(.top, Tokens.Spacing.xs)
+        } else if items.isEmpty && failed {
+            EmptyStateView(title: "B站榜单暂时取不到",
+                           systemImage: "chart.bar",
+                           description: "接口可能变了或网络不通，换个网络再试",
+                           actionTitle: "重试") {
+                Task { await load(kind: kind) }
+            }
+            .padding(.horizontal, Tokens.Spacing.pageMargin)
+            .padding(.top, Tokens.Spacing.xl)
+        } else {
+            VStack(spacing: 0) {
+                if visibleItems.isEmpty && !search.committed.isEmpty {
+                    ListNoMatchRow(query: search.committed) { search.clear() }
+                }
+                ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                    row(item, index: index)
+                        // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
+                        .locatedFlash(active: isLocated(item))
+                        .id(resolved[item.id]?.id ?? item.id)
+                }
             }
         }
     }
@@ -240,36 +231,7 @@ struct BiliChartHomeView: View {
 
     // MARK: 行（与 SongRow 同一套尺寸 + 全局点击特效；**不显示加载菊花**）
 
-    /// 一列行。
-    ///
-    /// - `lookup`：这一列该用哪份"解析结果"（旧层用自己的快照，才不会在滑出时把标题换掉）
-    /// - `identified`：要不要挂 `.id(Song.id)`（定位按它滚）；旧层不挂，避免两层 id 打架
-    /// - `interactive`：旧层在滑出期间不许点
-    @ViewBuilder
-    private func rowsColumn(_ list: [BiliChartItem],
-                            lookup: [String: Song],
-                            interactive: Bool,
-                            identified: Bool) -> some View {
-        VStack(spacing: 0) {
-            if identified && list.isEmpty && !search.committed.isEmpty {
-                ListNoMatchRow(query: search.committed) { search.clear() }
-                    .songListRow()
-            }
-            ForEach(Array(list.enumerated()), id: \.element.id) { index, item in
-                if identified {
-                    row(item, index: index, lookup: lookup)
-                        // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
-                        .locatedFlash(active: isLocated(item))
-                        .id(lookup[item.id]?.id ?? item.id)
-                } else {
-                    row(item, index: index, lookup: lookup)
-                }
-            }
-        }
-        .allowsHitTesting(interactive)
-    }
-
-    private func row(_ item: BiliChartItem, index: Int, lookup: [String: Song]) -> some View {
+    private func row(_ item: BiliChartItem, index: Int) -> some View {
         Button {
             RowTapFlash.shared.flash(item.id)
             playRow(item, index: index)
@@ -282,16 +244,16 @@ struct BiliChartHomeView: View {
                     .foregroundStyle(item.rank <= 3 ? Tokens.Palette.vermilion : Color.secondary)
                     .frame(width: 26, alignment: .trailing)
 
-                RemoteArtwork(url: displayCover(item, lookup: lookup), size: Tokens.Size.songRowArtwork)
+                RemoteArtwork(url: displayCover(item), size: Tokens.Size.songRowArtwork)
                     .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.artworkSmall,
                                                 style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(displayTitle(item, lookup: lookup))
+                    Text(displayTitle(item))
                         .font(FontRole.songTitle)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
-                    Text(displaySubtitle(item, lookup: lookup))
+                    Text(displaySubtitle(item))
                         .font(FontRole.songSubtitle)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -382,16 +344,14 @@ struct BiliChartHomeView: View {
         }
     }
 
-    /// 切「热歌榜 / 二创榜」：**和歌单广场完全同一套**动作（老板 2026-12-10 18:30：
-    /// "把 Bilibili 的切换动画完全按照歌单广场的切换动画去做，整体换"）。
+    /// 切「热歌榜 / 二创榜」：**和歌单广场同一套动作**（老板 2026-12-10 18:30 / 18:57）。
     ///
-    /// 广场那边是一整块 `LazyVGrid` 挂 `.id` + `.transition(.move + .opacity)`，旧的滑出与新的滑入
-    /// 在同一个动画里发生。这里的难点是内容在 `List` 的 Section 里 —— 上一版照抄成
-    /// `.id(shownKind)` + `.transition` 之后，懒加载的 Section 内容换身份时不一定走转场，
-    /// 所以看到的还是"没换"。现在改成**自己叠两层**，把两件事放进同一个 `withAnimation`：
-    ///   · 旧层（切换前的快照）从 0 滑到 `-dir*480`（或相反）并淡出
-    ///   · 新层从 `dir*480` 滑回 0 并淡入
-    /// 视觉与广场一致，但不依赖容器对 transition 的支持。
+    /// 广场的写法是：`ScrollView` 顶层一整块挂 `.id` + `.transition(.move + .opacity)`，
+    /// 旧的滑出与新的滑入在同一个动画里发生。这一页现在也是这个结构（见 body）：
+    /// - 内容块 `.id(shownKind)`，id 一变就整块换 → `.transition` 触发；
+    /// - 方向 `slideForward` **必须先于内容更新**：`.transition` 的 removal 读的是
+    ///   旧视图**上一次 body 求值时**的配置，同一拍里改方向就来不及了；
+    /// - 所以顺序是：先落方向 → 下一拍再换 `shownKind` + 数据（同一 `withAnimation`）。
     ///
     /// 连点用自增 token 兜住，只认最后一次。
     private func switchKind(to newKind: BiliChartKind) async {
@@ -404,8 +364,6 @@ struct BiliChartHomeView: View {
         let oldIndex = BiliChartKind.allCases.firstIndex(of: kind) ?? 0
         let newIndex = BiliChartKind.allCases.firstIndex(of: newKind) ?? 0
         let forward = newIndex >= oldIndex
-        let dir: CGFloat = forward ? 1 : -1
-        let distance = Self.slideDistance
 
         do {
             let list = try await BiliChartService.shared.periods(newKind)
@@ -417,41 +375,23 @@ struct BiliChartHomeView: View {
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
 
-            // 旧层就位：屏幕上是它（x=0、不透明）；新层先躲到来的那一侧外面、透明。
-            // 快照用 `visibleItems`（屏幕上真正显示的那一列），不是 `items`——
-            // 本页可能有搜索词，存全量会让旧层在滑出时多出几行。
-            outgoing = OutgoingChart(items: visibleItems, resolved: resolved)
-            outX = 0
-            outOpacity = 1
-            inX = dir * distance
-            inOpacity = 0
+            // ① 方向先落地（不带动画）：这一拍 body 只重算一次，内容还是旧的，
+            //    但旧内容的 `.transition` 已经换成这次的方向。
+            slideForward = forward
 
-            // 下一拍再一起动 —— 这一拍让旧层先以静止状态挂上去
+            // ② 下一拍才换内容 —— 旧内容这时才带着**新方向**退场。
             DispatchQueue.main.async {
                 guard token == self.switchToken else { return }
-                let animate = {
-                    // 旧层滑走 + 淡出
-                    self.outX = -dir * distance
-                    self.outOpacity = 0
-                    // 新层滑入 + 淡入
-                    self.inX = 0
-                    self.inOpacity = 1
-                    // 数据在同一时刻换上：新层的内容从第一帧起就是新的一期
+                let swap = {
+                    self.shownKind = newKind
                     self.periods = list
                     self.selected = target
                     self.items = newItems
                 }
                 if reduceMotion {
-                    animate()
+                    swap()
                 } else {
-                    withAnimation(Tokens.Motion.pageSwap) { animate() }
-                }
-                // 旧层用完就摘（0.26s 动画 + 一点余量）
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
-                    guard token == self.switchToken else { return }
-                    self.outgoing = nil
-                    self.outX = 0
-                    self.outOpacity = 1
+                    withAnimation(Tokens.Motion.pageSwap) { swap() }
                 }
                 // 解析和滑入并行跑：缓存命中时它会在画面停稳前就落定
                 prepareChart()
@@ -597,18 +537,17 @@ struct BiliChartHomeView: View {
 
     // MARK: 小工具
 
-    /// 行显示的三件套：**解析出来就用解析结果（看到的 = 听到的），没解析出来先显示榜单信息**。
-    /// `lookup` 由调用方给：当前层用 `resolved`，切页时正在滑走的旧层用它自己的快照。
-    private func displayTitle(_ item: BiliChartItem, lookup: [String: Song]) -> String {
-        lookup[item.id]?.name ?? item.title
+    /// 行显示的三件套：**解析出来就用解析结果（看到的 = 听到的），没解析出来先显示榜单信息**
+    private func displayTitle(_ item: BiliChartItem) -> String {
+        resolved[item.id]?.name ?? item.title
     }
 
-    private func displayCover(_ item: BiliChartItem, lookup: [String: Song]) -> String {
-        lookup[item.id]?.picURL ?? item.cover
+    private func displayCover(_ item: BiliChartItem) -> String {
+        resolved[item.id]?.picURL ?? item.cover
     }
 
-    private func displaySubtitle(_ item: BiliChartItem, lookup: [String: Song]) -> String {
-        guard let song = lookup[item.id] else { return subtitle(item) }
+    private func displaySubtitle(_ item: BiliChartItem) -> String {
+        guard let song = resolved[item.id] else { return subtitle(item) }
         let text = [song.singer, song.album].filter { !$0.isEmpty }.joined(separator: " · ")
         return text.isEmpty ? "未知歌手" : text
     }

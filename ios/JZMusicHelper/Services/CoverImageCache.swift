@@ -88,11 +88,18 @@ final class CoverImageCache: @unchecked Sendable {
     }
 
     /// 取图：内存 → 磁盘 → 网络（同一 URL 并发只下一次）
-    func image(for url: URL) async -> UIImage? {
-        if let hit = cached(url) { return hit }
+    ///
+    /// - Parameter maxPixel: 解码后最长边。默认 `maxDisplayPixel`（列表封面够用）。
+    ///   **整屏大的图（Banner）必须传更大的值**：老板 2026-12-10「BANNER 的图片为什么也这么模糊」——
+    ///   全 App 都在 300px 上解码，而 Banner 光显示宽度就要 1179px（393pt × @3x），
+    ///   等于把 300px 的图拉大四倍，当然糊。
+    ///   不同尺寸走不同的缓存键（`#px` 后缀），互不覆盖；磁盘与网络仍用原始 URL，原图只存一份。
+    func image(for url: URL, maxPixel: Int = CoverImageCache.maxDisplayPixel) async -> UIImage? {
+        let key = Self.keyURL(url, maxPixel: maxPixel)
+        if let hit = cached(key) { return hit }
 
         lock.lock()
-        if let task = inFlight[url] {
+        if let task = inFlight[key] {
             lock.unlock()
             return await task.value
         }
@@ -101,8 +108,8 @@ final class CoverImageCache: @unchecked Sendable {
 
             // ① 磁盘：冷启动就能命中，不用等网络（读出来也降采样，磁盘上可能是原图）
             if let onDisk = await Self.loadFromDisk(url, directory: diskDirectory,
-                                                    maxPixel: Self.maxDisplayPixel) {
-                self.store(onDisk, for: url)
+                                                    maxPixel: maxPixel) {
+                self.store(onDisk, for: key)
                 return onDisk
             }
 
@@ -132,22 +139,30 @@ final class CoverImageCache: @unchecked Sendable {
             guard let (data, response) = try? await URLSession.shared.data(for: request),
                   let http = response as? HTTPURLResponse,
                   (200..<300).contains(http.statusCode),
-                  let image = await Self.decode(data, maxPixel: Self.maxDisplayPixel,
+                  let image = await Self.decode(data, maxPixel: maxPixel,
                                                 tag: url.host ?? "网络") else {
                 return nil
             }
-            self.store(image, for: url)
+            self.store(image, for: key)
             Self.saveToDisk(data, url: url, directory: diskDirectory)
             return image
         }
-        inFlight[url] = task
+        inFlight[key] = task
         lock.unlock()
 
         let result = await task.value
         lock.lock()
-        inFlight[url] = nil
+        inFlight[key] = nil
         lock.unlock()
         return result
+    }
+
+    /// 同一张远程图、不同解码尺寸 → 不同的本地缓存键。
+    /// 用 `#` 片段做后缀：**HTTP 请求不会带 fragment**，所以服务器收到的 URL 不变，
+    /// 只有本地的内存缓存/inFlight 会被区分开。
+    private static func keyURL(_ url: URL, maxPixel: Int) -> URL {
+        guard maxPixel != maxDisplayPixel else { return url }
+        return URL(string: url.absoluteString + "#px\(maxPixel)") ?? url
     }
 
     /// 列表/播放页真正显示的最大边长。所有封面解码到这个尺寸就够，多出来的全是浪费内存。

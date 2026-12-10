@@ -72,7 +72,7 @@ struct DiscoverBannerCarousel: View {
             for banner in banners {
                 guard !Task.isCancelled else { return }
                 guard let url = URL(string: banner.image) else { continue }
-                _ = await CoverImageCache.shared.image(for: url)
+                _ = await CoverImageCache.shared.image(for: url, maxPixel: BannerRules.maxPixel)
             }
         }
     }
@@ -139,7 +139,7 @@ private struct BannerImage: View {
         .clipped()
         .task(id: url) {
             guard !url.isEmpty, let parsed = URL(string: url) else { return }
-            let loaded = await CoverImageCache.shared.image(for: parsed)
+            let loaded = await CoverImageCache.shared.image(for: parsed, maxPixel: BannerRules.maxPixel)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.22)) { image = loaded }
         }

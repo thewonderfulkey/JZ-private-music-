@@ -53,9 +53,9 @@ def load_points(source_text, name):
     return list(zip(nums[0::2], nums[1::2]))
 
 
-def render(band, cup, flank, fill):
+def render(band, cup, flank, fill, pixels=PIXELS):
     """按 SplashMarkPath.path 的口径画：闭合多边形，右侧用 `240 - x` 镜像。"""
-    big = PIXELS * SUPERSAMPLE
+    big = pixels * SUPERSAMPLE
     k = big / DESIGN_UNIT
     im = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -69,15 +69,32 @@ def render(band, cup, flank, fill):
     poly(flank, False)
     poly(cup, True)
     poly(flank, True)
-    return im.resize((PIXELS, PIXELS), Image.LANCZOS)
+    return im.resize((pixels, pixels), Image.LANCZOS)
 
 
 CONTENTS = {
     "images": [
-        {"filename": "LaunchMark-light.png", "idiom": "universal", "scale": "3x"},
+        # 三档 scale 都给：`UILaunchScreen` 的 UIImageName 在没有完整 scale 的
+        # image set 上不一定能取到图（实测只给 3x 时，启动屏仍然是"一张空纸"，
+        # 也就是老板说的"硬空隙"）。这里补齐 1x/2x/3x，各配一份深色变体。
+        {"filename": "LaunchMark-light.png", "idiom": "universal", "scale": "1x"},
+        {"filename": "LaunchMark-light@2x.png", "idiom": "universal", "scale": "2x"},
+        {"filename": "LaunchMark-light@3x.png", "idiom": "universal", "scale": "3x"},
         {
             "appearances": [{"appearance": "luminosity", "value": "dark"}],
             "filename": "LaunchMark-dark.png",
+            "idiom": "universal",
+            "scale": "1x",
+        },
+        {
+            "appearances": [{"appearance": "luminosity", "value": "dark"}],
+            "filename": "LaunchMark-dark@2x.png",
+            "idiom": "universal",
+            "scale": "2x",
+        },
+        {
+            "appearances": [{"appearance": "luminosity", "value": "dark"}],
+            "filename": "LaunchMark-dark@3x.png",
             "idiom": "universal",
             "scale": "3x",
         },
@@ -115,12 +132,16 @@ def main():
     if args.write:
         dst = os.path.join(ASSETS, "LaunchMark.imageset")
         os.makedirs(dst, exist_ok=True)
-        light.save(os.path.join(dst, "LaunchMark-light.png"))
-        dark.save(os.path.join(dst, "LaunchMark-dark.png"))
+        for scale, name in ((1, ""), (2, "@2x"), (3, "@3x")):
+            px = int(POINT_SIZE * scale)
+            render(band, cup, flank, (0, 0, 0, 255), pixels=px).save(
+                os.path.join(dst, "LaunchMark-light%s.png" % name))
+            render(band, cup, flank, (255, 255, 255, 255), pixels=px).save(
+                os.path.join(dst, "LaunchMark-dark%s.png" % name))
         with open(os.path.join(dst, "Contents.json"), "w", encoding="utf-8") as f:
-            json.dump(CONTENTS, f, ensure_ascii=False, indent=2)
+            f.write(json.dumps(CONTENTS, ensure_ascii=False, indent=2))
             f.write("\n")
-        print("写入 %s" % dst)
+        print("写入 %s（1x/2x/3x × light/dark）" % dst)
     else:
         print("预览在 %s（加 --write 才会进资产目录）" % os.path.join(BUILD, "launch_mark_preview"))
 
