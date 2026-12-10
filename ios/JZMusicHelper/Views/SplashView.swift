@@ -261,6 +261,13 @@ private struct RevealHole: Shape {
 
     var progress: CGFloat
 
+    /// 不写这一段，自定义 Shape 的参数**不会参与动画**：洞会一步跳开，
+    /// 而不是随 0.62s 长大（第一版就踩了这个）。
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
     func path(in rect: CGRect) -> Path {
         var path = Path(rect)
         let p = max(0, min(1, progress))
