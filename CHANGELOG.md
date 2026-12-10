@@ -1,3 +1,18 @@
+### v2.4.217 / 395 · 启动图接上开屏耳机（消除点击到图标的空隙）+ B站切页改双层同步对滑
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.4.217 / 395 |
+| 老板（12-10 18:28 / 18:30 两段录屏 + 文字） | ①广场的切换动画"非常完美就是我想要的"；②B站"完全按照歌单广场的切换动画去做，整体换"；③开屏先解决一个：点图标到显示 app 图标之间有**空隙**，网易云没有 |
+| **根因 ③（开屏空隙）** | `Info.plist` 的 `UILaunchScreen` 只有一句 `UIColorName = Paper` —— 系统启动屏是**一张没有耳机的空纸**。于是"点图标"到"我们的耳机画出来"之间有一段什么都没有。网易云没有这段，是因为它启动页本身就是完整的品牌画面（红底 + 音符）。 |
+| 改动 ③ | 加 `UIImageName = LaunchMark`：把开屏那枚耳机按**同一位置、同一大小**画成两份资产（浅色=黑、深色=白，对齐 `Color(.label)`，用 Asset 的 luminosity 变体切换）→ 系统启动屏与 SwiftUI 开屏第一帧是同一张画面。生成脚本 `tools/ios/gen_launch_mark.py`（从 `SplashMarkPath` 的点阵画，4× 超采样抗锯齿，墨量自检 42.4%）。 |
+| **根因 ②（B站）** | 上一版照抄成 `.id` + `.transition`，但这边内容在 **`List` 的 Section 里**（广场是 `ScrollView` 里的一整块），懒加载的 Section 内容换身份时不一定走转场 —— 所以看着"还是没换"。 |
+| 改动 ② | 不再依赖容器对 transition 的支持：自己叠两层。旧层（切换前的快照，**带已解析的歌**，所以滑出时标题不会跳）从 0 滑到一侧并淡出，新层从另一侧滑回 0 并淡入，两件事在**同一个 `withAnimation`** 里（`Tokens.Motion.pageSwap` 0.26s，与广场同一个常量）。同时撤销上一版给 `SongCollectionScaffold` 加的 `scrolls` 开关（回到 `List`，其余 8 页行为不变）。 |
+| 本机自测 | `swiftc -parse` 9 文件 OK；UI 卫生 40 文件 ✅；包闸：二进制与所有历史包不同 ✅；包内 `UILaunchScreen = {Paper, LaunchMark, 不避让安全区}` ✅；`Assets.car` 里 `LaunchMark-light` / `LaunchMark-dark` 都在 ✅ |
+| 包文件 | `JZ-Music-v2.4.217-1a3ada0-r420-ios-unsigned.ipa`（4,621,243 B / sha256 `40e5dac3…`），已归档 `releases/` |
+| 出包 | CI **#420**（main）双绿，18:43 已发群 |
+| 未验 | **启动屏接缝只能在真机上验**（`UILaunchScreen` 的渲染由系统做）；B站双层对滑的手感；两层叠在一起时的列表高度差 |
+
 ### v2.4.216 / 394 · 开屏退场（用时间驱动）+ 广场回上一版幅度只修方向 + B站整块滑
 
 | 项 | 值 |
