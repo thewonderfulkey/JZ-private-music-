@@ -1,25 +1,16 @@
 {
   "schema": "dsh-evidence/1",
   "round": "2.4.223",
-  "generated_at": "2026-12-11T01:18:43+08:00",
+  "generated_at": "2026-12-11T01:21:33+08:00",
   "generator": "tools/dev/evidence.py",
   "git": {
-    "commit": "a92edc2a1e8eb8a58f48297ba63a76291760bc96",
-    "commit_time": "2026-12-11T01:13:48+08:00",
+    "commit": "17315edbdac38e7f33615d4ad8c0b105d5ea8ef2",
+    "commit_time": "2026-12-11T01:18:51+08:00",
     "branch": "main",
     "dirty": true,
-    "changed_files": [
-      {
-        "status": "M",
-        "path": ".github/workflows/ios-ipa.yml"
-      },
-      {
-        "status": "M",
-        "path": "tools/ios/check_engine_hygiene.py"
-      }
-    ],
+    "changed_files": [],
     "newest_changed_swift_mtime": null,
-    "untracked_count": 211,
+    "untracked_count": 207,
     "untracked_sample": [
       ".tmp_216b/",
       ".tmp_artist/",
@@ -32,7 +23,7 @@
       ".tmp_card_167.txt",
       ".tmp_changelog_entry.md"
     ],
-    "diffstat": ".github/workflows/ios-ipa.yml     | 11 +++++++++++\n tools/ios/check_engine_hygiene.py |  2 +-\n 2 files changed, 12 insertions(+), 1 deletion(-)"
+    "diffstat": ""
   },
   "criteria": [
     {
@@ -44,7 +35,7 @@
     {
       "id": "tests",
       "cmd": "bash .build/swiftcheck/run-selftest.sh",
-      "log": "D:\\Projects\\Private_music\\.build\\verify-tests.log",
+      "log": "/mnt/d/Projects/Private_music/.build/verify-tests.log",
       "build_exit": 0,
       "build_exit_source": "build-log",
       "binary": {
@@ -101,5 +92,5 @@
     "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
     "text": null
   },
-  "rollback": "git revert a92edc2"
+  "rollback": "git revert 17315ed"
 }
