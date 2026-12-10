@@ -57,11 +57,19 @@ struct PlaylistSquareView: View {
                 if source == .kuwo {
                     chips
                 }
+                // 老板 2026-12-10（16:44）：切「酷我/网易」「热门/最新」要**滑动**切换，不要渐变。
+                // 这几页是 `LazyVGrid`，给它一个 id + 左右移动的转场，换选择时整块横向滑过去。
                 content
+                    .id("\(source.rawValue)-\(sort.rawValue)")
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)))
                 MiniPlayerSpacer()
             }
             .padding(.top, Tokens.Spacing.xs)
             .readableWidth()
+            .animation(.easeInOut(duration: 0.26), value: source)
+            .animation(.easeInOut(duration: 0.26), value: sort)
         }
         .scrollIndicators(.hidden)
         .background(Tokens.Palette.paper.ignoresSafeArea())

@@ -28,6 +28,8 @@ struct BiliChartHomeView: View {
     @State private var switching = false
     /// 切 tab 的"第几次请求"：连点时只认最后一次回来的结果
     @State private var switchToken = 0
+    /// 切 tab 时整列行的水平偏移（滑出/滑入）
+    @State private var slideX: CGFloat = 0
     @State private var showPeriods = false
 
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
@@ -145,6 +147,8 @@ struct BiliChartHomeView: View {
                         // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
                         .locatedFlash(active: isLocated(item))
                         .id(resolved[item.id]?.id ?? item.id)
+                        // 切 tab 时整列一起平移（滑动切换）
+                        .offset(x: slideX)
                 }
                 MiniPlayerSpacer()
                     .songListRow()
@@ -329,15 +333,22 @@ struct BiliChartHomeView: View {
         }
     }
 
-    /// 切「热歌榜 / 二创榜」：**旧内容一直留在屏幕上**，新数据到了再一次性淡入替换。
-    /// 以前这里先 `items = []` + `loading = true`，整屏立刻变骨架、数据回来再"啪"地出现——就是那下闪。
+    /// 切「热歌榜 / 二创榜」：旧内容**滑出去**、新内容**滑进来**（老板 16:44：要滑动，不要渐变）。
     ///
-    /// 连点两下不能乱：用一个自增 token 标记"最新这次是谁"，回来的旧结果直接丢。
+    /// 为什么不是整页 `TabView` 横滑：这几百行在 `List` 里，换容器会连吸顶头、定位一起重做。
+    /// 这里用"整列一起 offset"的做法：所有行走同一个偏移量，视觉上就是整页在滑。
+    /// 连点用自增 token 兜住，只认最后一次。
     private func switchKind(to newKind: BiliChartKind) async {
         switchToken += 1
         let token = switchToken
         switching = true
         defer { if token == switchToken { switching = false } }
+
+        // 往左还是往右：按 tab 顺序决定方向（往后切 = 内容左移，新的从右边进）
+        let oldIndex = BiliChartKind.allCases.firstIndex(of: kind) ?? 0
+        let newIndex = BiliChartKind.allCases.firstIndex(of: newKind) ?? 0
+        let dir: CGFloat = newIndex >= oldIndex ? 1 : -1
+
         do {
             let list = try await BiliChartService.shared.periods(newKind)
             guard token == switchToken else { return }
@@ -347,15 +358,30 @@ struct BiliChartHomeView: View {
             }
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
-            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.28)) {
-                periods = list
-                selected = target
-                items = newItems
+
+            // ① 旧内容滑出
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeIn(duration: 0.15)) {
+                slideX = dir * 90
+            }
+            if !reduceMotion {
+                try? await Task.sleep(nanoseconds: 150_000_000)
+            }
+            guard token == switchToken else { return }
+
+            // ② 换数据（此刻列表在屏幕外），把它放到反方向
+            slideX = -dir * 90
+            periods = list
+            selected = target
+            items = newItems
+
+            // ③ 新内容滑入
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.12) : .easeOut(duration: 0.22)) {
+                slideX = 0
             }
             prepareChart()
         } catch {
             guard token == switchToken else { return }
-            // 切失败：旧内容还在，别把整页换成错误态，给一句轻提示就够
+            withAnimation(.easeOut(duration: 0.2)) { slideX = 0 }
             flash("这一期暂时取不到，稍后再试")
         }
     }

@@ -1664,6 +1664,8 @@ struct PlayerQueueSheet: View {
 
     @Environment(PlayerEngine.self) private var player
     @Environment(\.dismiss) private var dismiss
+    /// 是否已经落到"正在播放"那一行；落位前列表不显示，避免先看到顶部再跳
+    @State private var positioned = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1677,8 +1679,9 @@ struct PlayerQueueSheet: View {
             if player.queue.isEmpty {
                 emptyState
             } else {
-                // 老板 2026-12-10（16:20 录屏）：点开播放列表时，**直接停在正在播放那一首**，
-                // 不要让人自己划着找。所以这里要有 proxy，进来先滚到当前行（动画滚，让人看清落点）。
+                // 老板 2026-12-10（16:44 录屏）：点开播放列表时，**直接停在正在播放那一首**，
+                // 不要让人自己划着找。这一版连"滚动动画"都不要了（上一版会先滑一小段），
+                // 做法：先瞬间落位，落位完成再显示列表（`positioned`），眼睛看到的第一帧就是居中的。
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: Tokens.Spacing.xxs) {
@@ -1691,7 +1694,8 @@ struct PlayerQueueSheet: View {
                         .padding(.horizontal, Tokens.Spacing.xs)
                     }
                     .scrollIndicators(.hidden)
-                    .onAppear { scrollToCurrent(proxy) }
+                    .opacity(positioned ? 1 : 0)
+                    .onAppear { position(proxy) }
                 }
             }
         }
@@ -1703,16 +1707,18 @@ struct PlayerQueueSheet: View {
 
     // MARK: 头部
 
-    /// 进来先滚到"正在播放"那一行（居中）。等一拍再滚：`LazyVStack` 要先建出目标行，
-    /// 立刻滚会落到空白处。
-    private func scrollToCurrent(_ proxy: ScrollViewProxy) {
-        guard player.queue.indices.contains(player.index) else { return }
+    /// 进来先**瞬间**落到"正在播放"那一行（居中），然后才把列表显示出来。
+    /// 不带动画：老板 16:44 明确说"略微滑了一小段"不行，要"点开就是"。
+    private func position(_ proxy: ScrollViewProxy) {
+        guard player.queue.indices.contains(player.index) else {
+            positioned = true
+            return
+        }
         let target = player.index
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 60_000_000)
-            withAnimation(.easeInOut(duration: 0.28)) {
-                proxy.scrollTo(target, anchor: .center)
-            }
+        DispatchQueue.main.async {
+            proxy.scrollTo(target, anchor: .center)
+            // 落位后再显示；用一点淡入遮掉"落位那一帧"，但不产生位移动画
+            withAnimation(.easeOut(duration: 0.12)) { positioned = true }
         }
     }
 

@@ -66,23 +66,24 @@ struct DiscoverBannerCarousel: View {
                 }
             }
         }
+        // 把整组 banner 图先拉进缓存（同一套 `CoverImageCache`，inFlight 会去重）：
+        // 轮播转一圈回来、以及下次启动，都是直接命中，不会再出现"翻到新图先黑一下"。
+        .task(id: banners.map(\.image).joined(separator: "|")) {
+            for banner in banners {
+                guard !Task.isCancelled else { return }
+                guard let url = URL(string: banner.image) else { continue }
+                _ = await CoverImageCache.shared.image(for: url)
+            }
+        }
     }
 
     private func cell(_ banner: NeteaseBannerItem) -> some View {
         ZStack(alignment: .bottomLeading) {
-            // 图片自己拉：banner 图不在封面缓存里（那是按歌曲走的）
-            AsyncImage(url: URL(string: banner.image), transaction: .init(animation: .easeOut(duration: 0.2))) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().scaledToFill()
-                case .failure:
-                    Tokens.Palette.paperElevated
-                default:
-                    Tokens.Palette.paperElevated
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
+            // 2026-12-10（老板："BANNER 时长会出现黑屏，是不是图片没缓存"）：
+            // 是。以前用 `AsyncImage`，每翻一页都可能重新拉一次；而占位是 `paperElevated`，
+            // 在深色主题下就是一块黑 —— 看起来就是"黑屏闪一下"。
+            // 现在走全 App 同一套 `CoverImageCache`（内存 + 磁盘），并预取相邻几张。
+            BannerImage(url: banner.image)
 
             // 底部压一层暗角：图可能很亮，白字压不住（只在真有文案时才需要）
             if let caption = BannerRules.caption(banner.title) {
@@ -113,5 +114,34 @@ struct DiscoverBannerCarousel: View {
         .padding(.bottom, 8)
         .animation(Tokens.Motion.stateChange, value: index)
         .accessibilityHidden(true)
+    }
+}
+
+/// Banner 图：走全 App 同一套 `CoverImageCache`（内存 + 磁盘），加载完淡入。
+/// 以前用 `AsyncImage`：它是独立的 URLSession 缓存，翻页时经常重新拉，
+/// 深色主题下那块占位底色就是"黑屏"。
+private struct BannerImage: View {
+
+    let url: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Tokens.Palette.paperElevated
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .task(id: url) {
+            guard !url.isEmpty, let parsed = URL(string: url) else { return }
+            let loaded = await CoverImageCache.shared.image(for: parsed)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.22)) { image = loaded }
+        }
     }
 }
