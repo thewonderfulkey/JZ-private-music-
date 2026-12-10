@@ -33,10 +33,9 @@ struct SplashView: View {
     @State private var exitStart: Date?
     @State private var finished = false
 
-    /// 退场时长（秒）：耳机放大 + 纸被洞顶开，与 v2.4.214 的节奏一致
-    static let exitDuration: Double = 0.62
-    /// 耳机放大到几倍后再消失
-    static let exitScale: CGFloat = 2.4
+    /// 退场时长（秒）：耳机退场（前 42%）→ 纸被洞顶开（35%–100%），两个动作串行。
+    /// 比上一版的 0.62s 略短：少了一个"放大"动作，不需要那么长。
+    static let exitDuration: Double = 0.56
 
     /// 图标设计坐标系的边长（与 `SplashMarkPath` 一致）
     private let unit: CGFloat = 240
@@ -108,15 +107,32 @@ struct SplashView: View {
 
     // MARK: - 画面
 
-    /// 退场进度 `p` 下的整层画面：纸被一个从中心长开的洞顶开，耳机同时放大淡出。
+    /// 退场进度 `p` 下的整层画面。
+    ///
+    /// 2026-12-10（老板：「开屏到发现页的过渡体感有些凌乱，有没有更简约高级的」）：
+    /// 上一版是**两个动作同时做** —— 耳机一边放大 3.4 倍一边淡出，纸底一边被洞顶开。
+    /// 两个大运动叠在一起，眼睛不知道该看哪儿，就是"凌乱"。
+    ///
+    /// 现在改成**一前一后**（串行），只有一件事在动：
+    /// · 前 42%：耳机**安安静静地退场**（淡出 + 缩到 0.94，不放大）—— 像把唱片放回封套；
+    /// · 从 35% 起：纸底才被洞顶开，发现页从中心露出来。
+    /// 两个动作有 7% 的重叠（约 40ms），所以不会出现"先停一下再动"的断层。
+    ///
+    /// 为什么去掉"放大"：放大 3.4 倍时耳机边缘会扫过整个屏幕，它比"页面出现"更抢眼，
+    /// 观感就成了"logo 炸开、页面顺带露出来"。缩一点再淡出，注意力自然交给后面的页面。
     private func exitLayer(_ p: CGFloat) -> some View {
         ZStack {
+            // ① 先让耳机退场（0 → 0.42）
+            let markP = min(1, max(0, p / 0.42))
+            // ② 再让纸底被顶开（0.35 → 1.0）
+            let holeP = min(1, max(0, (p - 0.35) / 0.65))
+
             paper(opacity: 1)
-                .mask(revealMask(p))
+                .mask(revealMask(holeP))
 
             markShape(SplashTimeline.still)
-                .scaleEffect(1 + p * Self.exitScale)
-                .opacity(1 - p)
+                .scaleEffect(1 - 0.06 * markP)
+                .opacity(1 - markP)
         }
     }
 
