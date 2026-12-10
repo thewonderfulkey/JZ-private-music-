@@ -359,7 +359,9 @@ struct BiliChartHomeView: View {
         if visibleSongs.isEmpty {
             BiliChartPlayback.play(items: visibleItems,
                                    startAt: 0,
-                                   shuffle: false) { flash($0) }
+                                   shuffle: false,
+                                   player: player,
+                                   router: router) { flash($0) }
         } else {
             play(visibleSongs, at: 0)
         }
