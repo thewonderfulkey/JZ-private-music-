@@ -36,7 +36,7 @@ struct QQSearchAdapter: SearchAdapter {
     /// （外层 8s，第一条一卡第二条只剩 1s）。这次不是"再降 c.y 的超时"，而是把实测更快的
     /// 官方移动入口放第一腿；desktop 端 2026-11 就换过 `search_for_qq_cp`，iOS 一直没搬。
     static let mobileTimeout: TimeInterval = 2
-    static let webTimeout: TimeInterval = 3
+    static let webTimeout: TimeInterval = NetTimeouts.search
 
     func search(keyword: String, limit: Int, page: Int = 1) async throws -> [Song] {
         // 第 1 页走 shc；翻页（page>1）直接走 c.y——shc 的分页没单独验证过，

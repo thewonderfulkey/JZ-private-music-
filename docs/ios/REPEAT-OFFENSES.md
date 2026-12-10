@@ -1,0 +1,45 @@
+# 重复错误清单（判不过就写进这里）
+
+> 规则（照「从零到能自己运行的验证循环」四步图的第 4 步）：
+>
+> 1. **判不过** → 把这条写进本清单（不改判据，不绕闸）；
+> 2. **每条再铸成一道闸**：能静态判的写成 lint，能复现的写成回归测试；
+> 3. **人只签判据**：人决定"什么算通过"，不参与"修 → 再判"的来回；
+> 4. 清单越长，闸越多；同一个现象第二次出现，说明上一道闸没铸对。
+
+| # | 现象（判不过时看到什么） | 根因 | 铸成的闸 | 状态 |
+|---|---|---|---|---|
+| 1 | 同一个网络超时值出现在 2 个以上文件：8 秒被写 7 遍（6 文件）、20 秒 3 遍、15 秒 3 遍、4 秒 2 遍、3 秒 2 遍 | 没有唯一入口，"同一件事"被抄成多份；调一处忘一处，行为会悄悄漂 | `tools/ios/check_engine_hygiene.py` **R4**（超时数值跨文件重复即红） | ✅ 已铸（2026-12-10） |
+
+## 已铸闸的验收口径
+
+| 闸 | 判什么 | 红了怎么办 | 谁能放行 |
+|---|---|---|---|
+| R1 `playSingle` | 点列表一行必须整列当队列 | 改走 `QueueScope`；确实只能单曲 → 标 `// queue-fallback-ok` 写原因 | 评审看原因 |
+| R1b `play(queue: [一首])` | 同上，另一种写法 | 先播它、其余 append → 标 `// queue-first-then-append-ok` | 评审看原因 |
+| R2 `searchRanked` | 从候选里挑歌必须走 `TrackSeedResolver` | 改调 `TrackSeedResolver`；只展示 → 进白名单并标 `// search-pool-ok` | 评审看原因 |
+| R3 归一化函数 | 不许新增"歌名归一化/相似度" | 用 `NameMatch`；另有语义 → 进 `NORMALIZER_OK_FILES` 并写清是哪个问题 | 评审看原因 |
+| R4 超时数值 | 同一个值不许跨 2+ 文件写死 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` | 评审看原因 |
+
+## 已知失败（环境限制，不算判不过；CI 上要真绿）
+
+| 现象 | 为什么 | 谁放行 |
+|---|---|---|
+| 本机自测 4 条 `✗`：zlib 解压底座 / 裸 deflate / 真实 KRC / 合成 KRC | WSL 里 `.build/swiftcheck/mod` 的 zlib 桩 `init` 失败（`run_mini_assertions.sh` 早就记过） | `tools/dev/verify.sh` 里 `KNOWN_FAIL` 白名单；CI 上必须 0 条 |
+
+## 闸自身的缺陷（发现即记，别让它假装在守）
+
+| # | 缺陷 | 影响 | 处理 |
+|---|---|---|---|
+| G1 | `.build/swiftcheck/run-selftest.sh` 的退出码恒为 1：它 `grep "FAIL"`，但日志里用的是 `✗`，grep 永远匹配不到 → 最后一条命令失败 → exit 1 | 这道"闸"红绿都不代表测试结果，谁拿它当判据都会被骗 | `tools/dev/verify.sh` 不再用它的退出码，自己解析日志：编译必须 `BUILD_EXIT=0`，`✗` 只放行白名单 |
+| G2 | 两个验证进程同时跑会互相踩：`run-selftest.sh` 每次 `rm -rf selftest-flat` 重建，另一个进程报 `input file ... was modified during the build` | 并行跑验证会得到假失败 | 一次只跑一个验证；`verify.sh` 开头不加锁（暂以流程约束） |
+| G3 | 日志合并导致失败计数翻倍：`run-selftest.sh` 的 `tail -4` 和程序全文各出现一遍 `✗`，4 条被数成 8 条 | 数字失真，看起来"变差了" | `verify.sh` 用 `sort -u` 去重；`evidence.py` 用 set 去重 |
+
+## 待铸（还没变成闸的）
+
+- **两套判据**：本机 `tools/dev/verify.sh` 和 CI `.github/workflows/ios-ipa.yml` 的
+  logic-tests 各有一份"lint → 测试"命令。CI 跑在 macOS、用真 Compression；本机 WSL 用
+  `.build/swiftcheck/mod` 桩。现在两边靠注释约束"同一份文件清单"，没有机制保证不漂。
+  下一步：让 CI 直接调 `verify.sh`（加环境分支），或反过来本机调 CI 的步骤。
+- 识曲页"只播这一首"曾经绕过队列口径（已在 R1 覆盖，但**没有回归测试**证明它不会复发）。
+- 视图层重复拼「播放全部 / 随机 / 本页搜索 / 计数」9 个页面（`docs/ios/ONE-ENGINE.md` §五），属界面重复，暂无法静态判。

@@ -215,7 +215,7 @@ enum PlaylistImport {
     /// 跟一次重定向，返回最终 URL（`URLSession` 默认就会跟 301/302，`response.url` 是落地地址）
     static func followRedirect(_ url: URL) async -> URL? {
         var request = URLRequest(url: url)
-        request.timeoutInterval = 15
+        request.timeoutInterval = NetTimeouts.media
         request.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse,

@@ -15,7 +15,7 @@ import Foundation
 // 口径与 LDDC 一致：标题/歌手都像（>55 分）、时长差 ≤4 秒、歌词正文不能是另一个版本。
 enum LrclibLyrics {
 
-    private static let timeout: TimeInterval = 8
+    private static let timeout: TimeInterval = NetTimeouts.standard
     private static let minLines = 6
 
     /// 一条候选（只留取词要用的字段）

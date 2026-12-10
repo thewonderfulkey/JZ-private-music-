@@ -9,7 +9,7 @@
   · B站模块在自己文件里另写了一套 `same()`（歌名互相包含就算同一首），
     绕过了 v2.4.117 为《众》放成《侧脸》立的全局身份引擎，于是播成了 DJ 版。
 
-这个脚本只查两件**能静态判定、而且一旦违反就一定出问题**的事：
+这个脚本只查四件**能静态判定、而且一旦违反就一定出问题**的事：
 
 R1 播放范围：`playSingle(` 只许出现在 `Services/AudioPlayer.swift`（定义处）。
    任何"点列表里的一行"都必须走 `QueueScope`（或 `play(queue:startAt:)`）——
@@ -33,6 +33,12 @@ R3 归一化底座：不许再新增一套"歌名归一化 / 相似度"函数。
    `docs/ios/ONE-ENGINE.md` 的对照表），所以没有强行合并；但每多一套，以后调
    "什么算同一首"就要多改一处、漏一处就长出一个 bug。新增必须进白名单并写清
    它回答的是哪个问题。
+
+R4 超时/阈值常量：同一个超时数值不许在 2 个以上文件里各写一遍。
+    2026-12-10 盘点：25 处写死的网络超时里，8 秒被抄了 7 遍（6 个文件），
+    20 秒 3 遍、15 秒 3 遍、4 秒 2 遍、3 秒 2 遍。同一个数出现在两个文件，
+    说明"这件事"没有唯一入口——调一处忘一处，行为就会悄悄漂。
+    统一放 `Services/APIClient.swift` 顶部的 `NetTimeouts`，各处引用名字（值一个字都不许变）。
 
 用法（仓库根目录）：python tools/ios/check_engine_hygiene.py
 退出码 0 = 通过。
@@ -87,6 +93,17 @@ NORMALIZER_RE = re.compile(
     r"|titleSimilarity|identityKey|dedupeKey|recordingKey|titleKey)\s*\("
 )
 
+# R4：唯一允许定义"网络超时数值"的文件。
+# 只认两种写法——`xxx.timeoutInterval = 数字` 和 `static let xxxTimeout[: TimeInterval] = 数字`。
+# `window` / `deadline` / `ttl` 是别的语义（等待窗口、链路截止、缓存寿命），不在此列。
+TIMEOUT_DEF_FILE = "Services/APIClient.swift"
+TIMEOUT_PATTERNS = (
+    re.compile(r"timeoutInterval(?:ForRequest)?\s*=\s*([0-9]+(?:\.[0-9]+)?)"),
+    re.compile(r"static let \w*[Tt]imeout\w*\s*(?::\s*TimeInterval)?\s*=\s*([0-9]+(?:\.[0-9]+)?)"),
+)
+# 确实必须单独一个值的（第三方接口限定、探测 vs 抓取），在行尾或上一行标一句
+TIMEOUT_DUP_ESCAPE = "timeout-dup-ok"
+
 
 def swift_files() -> list[Path]:
     out: list[Path] = []
@@ -113,6 +130,7 @@ def strip_comment_hash(line: str) -> str:
 
 def main() -> int:
     problems: list[str] = []
+    timeout_hits: dict[str, list[str]] = {}
 
     for path in swift_files():
         name = rel(path)
@@ -155,7 +173,26 @@ def main() -> int:
                     f"NORMALIZER_OK_FILES 并写清是哪个问题"
                 )
 
+            # R4 先收集超时字面量（跨文件的统计放到文件循环之后）
+            if name != TIMEOUT_DEF_FILE:
+                for pat in TIMEOUT_PATTERNS:
+                    m = pat.search(code)
+                    if m:
+                        timeout_hits.setdefault(m.group(1), []).append(f"{name}:{lineno}")
+                        break
+
             prev = line
+
+    # R4：同一个超时数值出现在 >=2 个文件 —— 同一个数抄了不止一份
+    for value, hits in sorted(timeout_hits.items(), key=lambda kv: float(kv[0])):
+        files = sorted({h.split(":", 1)[0] for h in hits})
+        if len(files) < 2:
+            continue
+        problems.append(
+            f"R4 超时 {value} 秒被写死在 {len(files)} 个文件（{len(hits)} 处）："
+            + "、".join(hits)
+            + f" —— 同一件事要有唯一入口，改成引用 {TIMEOUT_DEF_FILE} 里的常量"
+        )
 
     # R2 附带：白名单里的文件也要求至少标一次 search-pool-ok / 或本身是引擎
     for allowed in sorted(SEARCH_RANKED_OK_FILES):

@@ -367,6 +367,70 @@ jobs:
           retention-days: 7
 
 
+  # 模拟器截图：给「证据包」自动出图（判据第 3 条）。
+  # 和出包 job 完全分开：它失败不影响 IPA，只影响证据。
+  # 2026-12-11 加：本机 Windows 没有 Xcode，真机又要人插线，所以让免费云 Mac 自己截。
+  simulator-shots:
+    name: 模拟器截图（证据）
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 编译（模拟器 Debug）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild \
+            -project ios/JZMusicHelper.xcodeproj \
+            -target JZMusicHelper \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            SYMROOT="$PWD/build/sim" \
+            OBJROOT="$PWD/build/simobj" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            ONLY_ACTIVE_ARCH=YES \
+            2>&1 | tee build/sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          if ! grep -q "BUILD SUCCEEDED" build/sim-build.log; then
+            echo "::error::模拟器编译失败"
+            grep -E "error:" build/sim-build.log | head -40 || true
+            tail -30 build/sim-build.log
+            exit 1
+          fi
+
+      - name: 启动模拟器 + 安装 + 截图
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "模拟器 $DEV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+          APP=$(find build/sim/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::没找到模拟器 .app"; exit 1; }
+          echo "APP=$APP"
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" com.jz.musichelper || true
+          mkdir -p evidence-shots
+          sleep 8
+          xcrun simctl io "$DEV" screenshot evidence-shots/01-launch.png || true
+          sleep 6
+          xcrun simctl io "$DEV" screenshot evidence-shots/02-home.png || true
+          ls -l evidence-shots/
+
+      - name: 上传截图
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-shots
+          path: evidence-shots/
+          if-no-files-found: warn
+          retention-days: 30
+
+
 # 要出签名 IPA 时（需要 Apple Developer 账号），在仓库 Secrets 里加：
 #   IOS_CERT_P12_BASE64  IOS_CERT_PASSWORD  IOS_PROFILE_BASE64  IOS_TEAM_ID
 # 然后把"编译"换成 xcodebuild archive + -exportArchive（exportOptions.plist 里

@@ -48,6 +48,13 @@
   `TrackSeedResolver`；只展示不进白名单就得标 `// search-pool-ok`。
 - **R3**：不许新增"歌名归一化/相似度"函数。真需要新的，加进
   `NORMALIZER_OK_FILES` 并写清它回答的是哪个问题。
+- **R4**：同一个网络超时数值不许在 2 个以上文件里各写一遍（2026-12-10 盘点：8 秒被
+  写了 7 遍、20 秒 3 遍、15 秒 3 遍）。统一引用 `Services/APIClient.swift` 顶部的
+  `NetTimeouts.standard / api / media / probe / search`；确实要单独值就标
+  `// timeout-dup-ok` 并写清为什么。
+
+判不过的每一次都记进 `docs/ios/REPEAT-OFFENSES.md`：**判不过 → 写进清单 → 铸成新闸**，
+人只签"什么算通过"，不参与修 → 再判的来回。本机一键判据：`bash tools/dev/verify.sh`。
 
 ## 四、加一个新模块时的自检（照这个顺序问自己）
 
@@ -58,7 +65,8 @@
 2. 我是不是在拼搜索词？→ 用 `Song.searchKeyword` / `SearchQueryVariants`。
 3. 我是不是在判"是不是同一首"？→ 用 `NameMatch`；不确定就回来看第二节。
 4. 我是不是在拼流地址？→ 用 `URLResolver`，不要直连 CDN。
-5. 我是不是又在某处写了个超时/阈值？→ 先找现成的那个常量。
+5. 我是不是又在某处写了个超时/阈值？→ 先找现成的那个常量（网络超时统一在
+   `NetTimeouts`，`Services/APIClient.swift` 顶部）。
 6. 跑一遍 `python tools/ios/check_engine_hygiene.py`。
 
 ## 五、还没做的（留档，别忘）

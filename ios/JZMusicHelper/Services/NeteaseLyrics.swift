@@ -12,7 +12,7 @@ import Foundation
 // 分数降序试前 3 个 → 正文过 `commentaryReason` / `contentVersionRejection` 才收。
 enum NeteaseLyrics {
 
-    private static let timeout: TimeInterval = 4
+    private static let timeout: TimeInterval = NetTimeouts.probe
     private static let minLines = 6
 
     /// 网易对"裸请求"（没有浏览器 UA、没有 cookie）经常直接回 405，

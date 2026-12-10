@@ -220,7 +220,7 @@ enum DownloadHeadProbe {
     /// 与音频下载同一套头（部分 CDN 不带 Referer 直接 403）
     private static func request(_ url: URL) -> URLRequest {
         var r = URLRequest(url: url)
-        r.timeoutInterval = 8
+        r.timeoutInterval = NetTimeouts.standard
         r.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
         r.setValue("https://music.qq.com/", forHTTPHeaderField: "Referer")
         r.setValue("bytes=0-262143", forHTTPHeaderField: "Range")

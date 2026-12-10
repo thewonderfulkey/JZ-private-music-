@@ -47,7 +47,7 @@ struct NeteaseTrackPage: Sendable, Equatable {
 enum NeteaseDiscover {
 
     private static let headers = ["Referer": "https://music.163.com/"]
-    private static let timeout: TimeInterval = 8
+    private static let timeout: TimeInterval = NetTimeouts.standard
 
     // MARK: 网络
 

@@ -164,7 +164,7 @@ final class PlaybackCache: @unchecked Sendable {
                           durationSec: nil)
         guard PlaybackCacheRules.enabled, let url = URL(string: source.url) else { return empty }
         var req = URLRequest(url: url)
-        req.timeoutInterval = 8
+        req.timeoutInterval = NetTimeouts.standard
         req.setValue("bytes=0-131071", forHTTPHeaderField: "Range")
         req.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
         req.setValue(StreamVerifier.referer(forHost: url.host), forHTTPHeaderField: "Referer")
@@ -487,7 +487,7 @@ final class CacheSession: NSObject, AVAssetResourceLoaderDelegate, URLSessionDat
         self.totalBytes = source.totalBytes
         super.init()
         let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 20
+        config.timeoutIntervalForRequest = NetTimeouts.api
         config.timeoutIntervalForResource = 600
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         urlSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
@@ -563,7 +563,7 @@ final class CacheSession: NSObject, AVAssetResourceLoaderDelegate, URLSessionDat
         }
         guard let url = URL(string: path) else { fail(); return }
         var req = URLRequest(url: url)
-        req.timeoutInterval = 20
+        req.timeoutInterval = NetTimeouts.api
         req.setValue("bytes=\(frontier)-", forHTTPHeaderField: "Range")
         req.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
         req.setValue(StreamVerifier.referer(forHost: url.host), forHTTPHeaderField: "Referer")
@@ -701,7 +701,7 @@ final class CacheSession: NSObject, AVAssetResourceLoaderDelegate, URLSessionDat
         var newHash: String?
         if let url = URL(string: next.url) {
             var req = URLRequest(url: url)
-            req.timeoutInterval = 8
+            req.timeoutInterval = NetTimeouts.standard
             req.setValue("bytes=0-4095", forHTTPHeaderField: "Range")
             req.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
             req.setValue(StreamVerifier.referer(forHost: url.host), forHTTPHeaderField: "Referer")

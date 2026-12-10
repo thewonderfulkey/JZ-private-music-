@@ -1,6 +1,24 @@
 import CryptoKit
 import Foundation
 
+// MARK: - 网络超时（全仓库唯一一份）
+//
+// 一套引擎闸 R4：同一个超时数值不许在 2 个以上文件里各写一遍。
+// 2026-12-10 盘点：8 秒被抄了 7 遍（6 个文件），20 秒 3 遍、15 秒 3 遍、4 秒 2 遍、3 秒 2 遍。
+// 改这里的值 = 改所有引用它的人；确实需要单独一个值的，在调用处标 `// timeout-dup-ok` 并写清原因。
+enum NetTimeouts {
+    /// 普通 GET：歌词、发现、下载完整性、播放缓存预取（原先 7 处各写 8 秒）
+    static let standard: TimeInterval = 8
+    /// 主 API 会话 / 播放缓存的整体请求（原先 3 处各写 20 秒）
+    static let api: TimeInterval = 20
+    /// 封面 / 歌单导入 / 源适配器握手（原先 3 处各写 15 秒）
+    static let media: TimeInterval = 15
+    /// 探测类 HEAD（原先 2 处各写 4 秒）
+    static let probe: TimeInterval = 4
+    /// 搜索类接口（原先 2 处各写 3 秒）
+    static let search: TimeInterval = 3
+}
+
 // MARK: - 统一 HTTP 客户端
 //
 // 与 Android `ApiClient.kt` 同口径：移动 UA + 默认 Referer + Accept，每类调用可覆盖超时。
@@ -21,7 +39,7 @@ final class APIClient {
 
     private init() {
         let cfg = URLSessionConfiguration.default
-        cfg.timeoutIntervalForRequest = 20
+        cfg.timeoutIntervalForRequest = NetTimeouts.api
         cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: cfg)
     }

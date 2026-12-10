@@ -133,7 +133,7 @@ final class CoverImageCache: @unchecked Sendable {
             defer { CoverFetchGate.shared.release() }
 
             var request = URLRequest(url: url)
-            request.timeoutInterval = 15
+            request.timeoutInterval = NetTimeouts.media
             request.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
             request.setValue("https://music.qq.com/", forHTTPHeaderField: "Referer")
             guard let (data, response) = try? await URLSession.shared.data(for: request),

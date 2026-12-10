@@ -71,7 +71,7 @@ enum LddcLyrics {
     static func lastMiss() -> MissKind { MissKind(rawValue: missBox.get()) ?? .none }
     static func noteKgChannel(_ text: String) { kgChannelBox.set(text) }
     static func lastKgChannel() -> String { kgChannelBox.get() }
-    private static let netTimeout: TimeInterval = 8
+    private static let netTimeout: TimeInterval = NetTimeouts.standard
     /// 单条酷狗取词通道的封顶时间（r77：两条通道并行；每条通道内部 https 失败会再试一次 http）
     static let kgChannelDeadline: TimeInterval = 3.5
     /// 投给单个酷狗请求的时间（r77：以前是 8 秒，一次握手挂掉就能吃光整条链）
@@ -79,7 +79,7 @@ enum LddcLyrics {
     /// 只有"快速失败"（连接/TLS 层就断，<1.2 秒）才值得换 http 再试——超时说明是慢网，换 http 一样慢
     static let kgFastFailureSeconds: TimeInterval = 1.2
     /// 酷狗搜索请求的时间（搜索正常 0.7~2.5 秒）
-    static let kgSearchTimeout: TimeInterval = 3
+    static let kgSearchTimeout: TimeInterval = NetTimeouts.search
     /// 酷狗取词在整条链里的预算（r77：不许把 8 秒总死线吃光，否则 ③④ 永远轮不上）
     static let chainBudgetSeconds: TimeInterval = 5.5
     private static let minScore = LddcMatch.minScore

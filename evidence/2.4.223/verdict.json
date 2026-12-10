@@ -1,0 +1,39 @@
+{
+  "round": "2.4.223",
+  "manifest": "evidence/2.4.223/manifest.json",
+  "judge": {
+    "agent": "judge-r4",
+    "model": "deepseek-flash",
+    "independent": true,
+    "note": "没参与开发，只读 manifest，不读源码（唯一允许的读取是 manifest 本身）"
+  },
+  "final_verdict": "FAIL",
+  "final_reasons": {
+    "lint": "PASS（exit=0）",
+    "tests": "PASS（build-log BUILD_EXIT=0；binary 6970816 bytes / sha256 6864ec51…fb52 / mtime 00:28:38 晚于源码 00:03:51；run_exit=0；passed=323；4 条失败全是已知 zlib 项且有出处）",
+    "screenshots": "FAIL（count=0，一张都没有）"
+  },
+  "blocking": "只剩截图：判据要求至少 1 张，captured_at ≥ commit_time 2026-12-11T00:08:04+08:00",
+  "history": [
+    {
+      "at": "2026-12-11T00:31:00+08:00",
+      "verdict": "FAIL",
+      "caught": "build_exit 来源是 binary-present（推断，不是本轮编译）；run_exit=null；截图 0"
+    },
+    {
+      "at": "2026-12-11T00:40:00+08:00",
+      "verdict": "FAIL",
+      "caught": "typecheck 不能当构建证据；binary=null 无法排除旧产物；4 条失败无法归因"
+    },
+    {
+      "at": "2026-12-11T00:52:00+08:00",
+      "verdict": "FAIL",
+      "caught": "只剩截图；tests 已通过"
+    }
+  ],
+  "lesson": "裁判不是走过场：它三次把证据包的偷懒处逼出来了。第一次抓 binary-present，第二次抓 typecheck 冒充构建，第三次只在截图这一条上卡住。",
+  "next": [
+    "补 1 张本轮真机截图到 evidence/2.4.223/shots/（或 CI 模拟器生成），重新生成 manifest 并重判",
+    "本机编译慢的根因已修：run-selftest.sh 的 swiftc 加 -j 16 后全量编译 51 秒（之前 20 分钟没跑完）"
+  ]
+}

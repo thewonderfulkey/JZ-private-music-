@@ -1,0 +1,135 @@
+{
+  "schema": "dsh-evidence/1",
+  "round": "2.4.223",
+  "generated_at": "2026-12-11T00:33:27+08:00",
+  "generator": "tools/dev/evidence.py",
+  "git": {
+    "commit": "748826010ad96a21a85e1629f5e272b56bca0753",
+    "commit_time": "2026-12-11T00:08:04+08:00",
+    "branch": "main",
+    "dirty": true,
+    "changed_files": [
+      {
+        "status": "M",
+        "path": ".gitignore"
+      },
+      {
+        "status": "M",
+        "path": "docs/ios/ONE-ENGINE.md"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/APIClient.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/CoverImageCache.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/DownloadIntegrityRules.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/KwLyrics.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/LddcLyrics.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/LrclibLyrics.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/NeteaseDiscover.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/NeteaseLyrics.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/PlaybackCache.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/PlaylistImport.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/SearchAdapters.swift"
+      },
+      {
+        "status": "M",
+        "path": "ios/JZMusicHelper/Services/SourceAdapters.swift"
+      },
+      {
+        "status": "M",
+        "path": "tools/ios/check_engine_hygiene.py"
+      }
+    ],
+    "newest_changed_swift_mtime": "2026-12-11T00:03:51+08:00",
+    "untracked_count": 212,
+    "untracked_sample": [
+      ".tmp_216b/",
+      ".tmp_artist/",
+      ".tmp_aud2318/",
+      ".tmp_card_162.txt",
+      ".tmp_card_163.txt",
+      ".tmp_card_164.txt",
+      ".tmp_card_165.txt",
+      ".tmp_card_166.txt",
+      ".tmp_card_167.txt",
+      ".tmp_changelog_entry.md"
+    ],
+    "diffstat": ".gitignore                                         | 21 +++++++-----\n docs/ios/ONE-ENGINE.md                             | 10 +++++-\n ios/JZMusicHelper/Services/APIClient.swift         | 20 ++++++++++-\n ios/JZMusicHelper/Services/CoverImageCache.swift   |  2 +-\n .../Services/DownloadIntegrityRules.swift          |  2 +-\n ios/JZMusicHelper/Services/KwLyrics.swift          |  2 +-\n ios/JZMusicHelper/Services/LddcLyrics.swift        |  4 +--\n ios/JZMusicHelper/Services/LrclibLyrics.swift      |  2 +-\n ios/JZMusicHelper/Services/NeteaseDiscover.swift   |  2 +-\n ios/JZMusicHelper/Services/NeteaseLyrics.swift     |  2 +-\n ios/JZMusicHelper/Services/PlaybackCache.swift     |  8 ++---\n ios/JZMusicHelper/Services/PlaylistImport.swift    |  2 +-\n ios/JZMusicHelper/Services/SearchAdapters.swift    |  2 +-\n ios/JZMusicHelper/Services/SourceAdapters.swift    |  4 +--\n tools/ios/check_engine_hygiene.py                  | 39 +++++++++++++++++++++-\n 15 files changed, 94 insertions(+), 28 deletions(-)"
+  },
+  "criteria": [
+    {
+      "id": "lint",
+      "cmd": "python3 tools/ios/check_engine_hygiene.py",
+      "exit": 0,
+      "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）"
+    },
+    {
+      "id": "tests",
+      "cmd": "bash .build/swiftcheck/run-selftest.sh",
+      "log": "D:\\Projects\\Private_music\\.build\\verify-tests.log",
+      "build_exit": 0,
+      "build_exit_source": "build-log",
+      "binary": {
+        "path": ".build/swiftcheck/jz-selftest-run",
+        "bytes": 6970816,
+        "mtime": "2026-12-11T00:30:55+08:00",
+        "sha256": "ce5e68f7575bc3c38a8f75c1c39d4ca564631036eacb841d6060a1ae1f7a05dd"
+      },
+      "run_exit": 1,
+      "passed": 323,
+      "failed": 4,
+      "failed_items": [
+        "✗ zlib 解压底座可用（zlib 包装）  ← err=init 失败 out=nil",
+        "✗ 合成 KRC 解密成功  ← err=init 失败",
+        "✗ 真实 KRC 解密成功  ← err=init 失败",
+        "✗ 裸 deflate 可用  ← err=init 失败"
+      ],
+      "known_fail_only": true,
+      "build_log": ".build/build.log",
+      "run_exit_note": "run_exit=1 是 SelfTest 里 4 条已知 zlib 失败导致的非零退出，不是进程崩溃——同一份日志里 passed>0 且失败项与已知名单逐条一致。",
+      "known_fail_reference": "docs/ios/REPEAT-OFFENSES.md「已知失败（环境限制）」；.build/swiftcheck/run_mini_assertions.sh 开头注释也记着：本机 WSL 的 zlib 桩跑不通、官方 SelfTest 会在歌词解密那节中止。4 条失败的 err=init 失败是 zlib 桩初始化失败，不是测试进程没起来（同一份日志里 passed>0 即证明进程跑完了）。"
+    },
+    {
+      "id": "screenshots",
+      "cmd": "（真机/模拟器截图，放进 evidence/<round>/shots/）",
+      "count": 0,
+      "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
+    }
+  ],
+  "screenshots": [],
+  "declarations": {
+    "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
+    "text": null
+  },
+  "rollback": "git revert 7488260"
+}

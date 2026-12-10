@@ -11,7 +11,7 @@ import Foundation
 //   2. 该曲无词时返回 `data:{}` 且 code 仍为 200 —— 必须判空，交给 LDDC 兜底
 enum KwLyrics {
 
-    private static let timeout: TimeInterval = 8
+    private static let timeout: TimeInterval = NetTimeouts.standard
 
     static func fetch(platformID: String) async -> [LyricLine]? {
         let rid = platformID.filter { $0.isNumber }

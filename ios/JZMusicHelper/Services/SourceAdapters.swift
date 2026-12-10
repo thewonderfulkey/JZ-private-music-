@@ -70,7 +70,7 @@ enum StreamVerifier {
         // ③ HEAD：最省的一条路（有些 CDN 的 GET 会被风控，HEAD 反而正常）
         var head = URLRequest(url: url)
         head.httpMethod = "HEAD"
-        head.timeoutInterval = 4
+        head.timeoutInterval = NetTimeouts.probe
         head.cachePolicy = .reloadIgnoringLocalCacheData
         head.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
         head.setValue(referer, forHTTPHeaderField: "Referer")
@@ -181,7 +181,7 @@ private final class PeekDelegate: NSObject, URLSessionDataDelegate, @unchecked S
 
     private lazy var session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForRequest = NetTimeouts.media
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         return URLSession(configuration: config, delegate: self, delegateQueue: nil)
     }()
