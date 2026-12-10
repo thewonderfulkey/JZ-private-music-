@@ -48,7 +48,7 @@ struct ArtistDetailView: View {
         // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
         SongCollectionScaffold(search: $search,
                                locator: locator,
-                               locateSongs: visibleSongs,
+                               locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
             // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器（见 `NowPlayingLocate.swift` 文件头）。
                 // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）

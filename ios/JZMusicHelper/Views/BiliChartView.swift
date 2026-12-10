@@ -57,75 +57,9 @@ struct BiliChartHomeView: View {
         // —— 容器 / 吸顶 / 纸底 / 「定位」按钮 / 离开清搜索 都由它负责
         SongCollectionScaffold(search: $search,
                                locator: locator,
-                               locateSongs: visibleSongs,
+                               locateSongs: locateSongsForLocator,
                                current: player.currentSong) {
-            Section {
-                TextSegmentedTabs(options: BiliChartKind.allCases,
-                                  title: { $0.title },
-                                  selection: $kind)
-                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-                    .songListRow()
-
-                // 老板 2026-12-10：期数筛选和「播放全部 / 随机」必须在**同一行**；
-                // 按钮用紧凑版（只缩内边距与高度，文字完整），左边期数胶囊按需截断。
-                HStack(spacing: Tokens.Spacing.s) {
-                    periodPill
-                    Spacer(minLength: Tokens.Spacing.xs)
-                    PlayAllButtons(isEnabled: !visibleItems.isEmpty,
-                                   compact: true) {
-                        playAllAction()
-                    } onShuffle: {
-                        shuffleAction()
-                    }
-                }
-                .padding(.horizontal, Tokens.Spacing.pageMargin)
-                .songListRow()
-            }
-
-            Section {
-                if loading {
-                    SkeletonRows(count: 10)
-                        .padding(.horizontal, Tokens.Spacing.pageMargin)
-                        .padding(.top, Tokens.Spacing.xs)
-                        .songListRow()
-                } else if failed {
-                    EmptyStateView(title: "B站榜单暂时取不到",
-                                   systemImage: "chart.bar",
-                                   description: "接口可能变了或网络不通，换个网络再试",
-                                   actionTitle: "重试") {
-                        Task { await load(kind: kind) }
-                    }
-                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-                    .padding(.top, Tokens.Spacing.xl)
-                    .songListRow()
-                } else {
-                    if visibleItems.isEmpty && !search.committed.isEmpty {
-                        ListNoMatchRow(query: search.committed) { search.clear() }
-                            .songListRow()
-                    }
-                    ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
-                        row(item, index: index)
-                            // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
-                            .locatedFlash(active: resolved[item.id].map { locator.isHighlighted() } ?? false)
-                            .id(resolved[item.id]?.id ?? item.id)
-                    }
-                    MiniPlayerSpacer()
-                        .songListRow()
-                }
-            } header: {
-                if !loading && !failed {
-                    SongListHeader(songCount: visibleItems.count,
-                                   search: $search,
-                                   showsPlayAll: false,
-                                   shownCount: visibleItems.count) {
-                        Text("共 \(items.count) 首")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                    }
-                    .songListRow()
-                }
-            }
+            listContent
         }
         .background(Tokens.Palette.paper.ignoresSafeArea())
         .navigationTitle("Bilibili全站音乐榜")
@@ -141,6 +75,80 @@ struct BiliChartHomeView: View {
         .overlay(alignment: .bottom) {
             if let toast {
                 ToastView(text: toast)
+            }
+        }
+    }
+
+    /// 定位用的歌（显式类型：直接写 `visibleSongs` 会让编译器在泛型参数上类型检查超时）
+    private var locateSongsForLocator: [Song] { visibleSongs }
+
+    /// 列表内容（抽出来单独算：直接写在 body 里会让编译器类型检查超时）
+    private var listContent: some View {
+        Section {
+            TextSegmentedTabs(options: BiliChartKind.allCases,
+                              title: { $0.title },
+                              selection: $kind)
+                .padding(.horizontal, Tokens.Spacing.pageMargin)
+                .songListRow()
+
+            // 老板 2026-12-10：期数筛选和「播放全部 / 随机」必须在**同一行**；
+            // 按钮用紧凑版（只缩内边距与高度，文字完整），左边期数胶囊按需截断。
+            HStack(spacing: Tokens.Spacing.s) {
+                periodPill
+                Spacer(minLength: Tokens.Spacing.xs)
+                PlayAllButtons(isEnabled: !visibleItems.isEmpty,
+                               compact: true) {
+                    playAllAction()
+                } onShuffle: {
+                    shuffleAction()
+                }
+            }
+            .padding(.horizontal, Tokens.Spacing.pageMargin)
+            .songListRow()
+        }
+
+        Section {
+            if loading {
+                SkeletonRows(count: 10)
+                    .padding(.horizontal, Tokens.Spacing.pageMargin)
+                    .padding(.top, Tokens.Spacing.xs)
+                    .songListRow()
+            } else if failed {
+                EmptyStateView(title: "B站榜单暂时取不到",
+                               systemImage: "chart.bar",
+                               description: "接口可能变了或网络不通，换个网络再试",
+                               actionTitle: "重试") {
+                    Task { await load(kind: kind) }
+                }
+                .padding(.horizontal, Tokens.Spacing.pageMargin)
+                .padding(.top, Tokens.Spacing.xl)
+                .songListRow()
+            } else {
+                if visibleItems.isEmpty && !search.committed.isEmpty {
+                    ListNoMatchRow(query: search.committed) { search.clear() }
+                        .songListRow()
+                }
+                ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                    row(item, index: index)
+                        // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
+                        .locatedFlash(active: resolved[item.id].map { locator.isHighlighted(song) } ?? false)
+                        .id(resolved[item.id]?.id ?? item.id)
+                }
+                MiniPlayerSpacer()
+                    .songListRow()
+            }
+        } header: {
+            if !loading && !failed {
+                SongListHeader(songCount: visibleItems.count,
+                               search: $search,
+                               showsPlayAll: false,
+                               shownCount: visibleItems.count) {
+                    Text("共 \(items.count) 首")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                .songListRow()
             }
         }
     }

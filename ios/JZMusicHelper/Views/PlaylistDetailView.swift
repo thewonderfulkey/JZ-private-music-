@@ -47,7 +47,7 @@ struct PlaylistDetailView: View {
         // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
         SongCollectionScaffold(search: $search,
                                locator: locator,
-                               locateSongs: visibleSongs,
+                               locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
             // 第 84 轮（2026-12-09）：`LazyVStack` → `List`。这张歌单 733 首，
             // 老容器上点一次「定位」要把中间几百行全造出来（真机冻 11.6 秒），
