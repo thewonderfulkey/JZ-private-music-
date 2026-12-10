@@ -229,26 +229,60 @@ enum BiliSongResolver {
 //   ② 其余条目后台按 3 路并发解析，解析一批用 `appendToQueue` 补进队列
 //   ③ 随机模式在起播后 `setMode(.shuffle)`，后续追加的歌也照样参与随机
 //
-// 2026-12-10 补的两条（老板："导致找不到歌跳过了"）：
-//   ④ 解析失败**不许静默丢**——但也不能拿模态弹窗挡路（新包录屏："弹出跳过、关闭了播放页"）。
-//      现在只在**整期动作**（播放全部 / 随机）时报告，且由调用方用不挡路的轻提示显示；
-//      单点一首歌时不报（你点的那首播上了，就没有理由弹任何东西）。
+// 2026-12-10 补的三条：
+//   ④ 解析失败**不许静默丢**，也**不许弹窗**（老板："为什么要给我自动弹出跳过，关闭了播放页"）。
+//      现在改成**行上标注**："没找到原曲" 直接写在那一行的副行里，看得见、不打断。
 //   ⑤ 解析本身只走 `TrackSeedResolver`（全局唯一），并且**同一期只解析一次**（见上面的缓存）。
+//   ⑥ 进页面就开始后台预解析整期（`prepare`），点"播放全部 / 随机"时队列已经是完整的——
+//      不再"先播一首、其余慢慢补"，所以不会出现"队列里暂时只有一首/空的"那种过渡态。
+//      随机也才真的随机：候选是整期，不是只有一首。
 
 @MainActor
 enum BiliChartPlayback {
 
-    /// - Parameter reportSkips: 只有"播放全部 / 随机"这种整期动作传 true。
-    ///   单点一首歌传 false —— 老板明确：点了歌就放歌，不要弹"跳过 N 首"。
+    /// 后台把整期解析好（进页面就调）。
+    /// - Parameter onProgress: 每解析完一批回调一次"到目前为止没找到原曲的条目 id"，
+    ///   界面用它把那些行标出来（**不弹窗**）。
+    static func prepare(items: [BiliChartItem],
+                        onProgress: @escaping (Set<String>) -> Void) async {
+        var failed = Set<String>()
+        var cursor = 0
+        while cursor < items.count {
+            let end = min(cursor + 3, items.count)
+            let slice = Array(items[cursor..<end])
+            let results = await withTaskGroup(of: (String, Bool).self) { group -> [(String, Bool)] in
+                for item in slice {
+                    group.addTask { (item.id, await BiliSongResolver.song(for: item) != nil) }
+                }
+                var acc: [(String, Bool)] = []
+                for await r in group { acc.append(r) }
+                return acc
+            }
+            for (id, ok) in results where !ok { failed.insert(id) }
+            cursor = end
+            if Task.isCancelled { return }
+            onProgress(failed)
+        }
+    }
+
+    /// 点行 / 播放全部 / 随机。
+    ///
+    /// - Parameter shuffle: true 时**起点随机**（与全局「随机播放」同一语义：不是永远从第 1 名开始），
+    ///   并在起播后把播放模式切到 `.shuffle`。
     static func play(items: [BiliChartItem],
                      startAt index: Int,
                      shuffle: Bool,
                      player: PlayerEngine,
                      router: AppRouter,
-                     reportSkips: Bool = false,
                      onMessage: @escaping (String) -> Void) {
         guard items.indices.contains(index) else { return }
-        let first = items[index]
+        // 随机：起点在整期里随机（走全局唯一口径 `ShuffleStart`，和收藏/搜索/其它榜单同一套语义：
+        // 不会抽到"正在播的那一首"）；播放全部：从点中的位置（按钮传 0）开始。
+        let start: Int = shuffle
+            ? (ShuffleStart.index(ids: items.map(\.id),
+                                  currentID: player.currentSong?.id) { Int.random(in: $0) } ?? index)
+            : index
+        let first = items[start]
 
         Task {
             guard let song = await BiliSongResolver.song(for: first) else {
@@ -256,31 +290,38 @@ enum BiliChartPlayback {
                 return
             }
 
-            // queue-first-then-append-ok：先播点中的这首（不等整期），其余条目后台解析后 append
-            //
-            // 2026-12-10（老板新包录屏：「点击特效在点击过一次之后，显示不完，播放页就开始提前弹上来」）：
-            // 加了下面的解析缓存以后，点第二遍是**瞬时**完成的，于是 `play` + `showPlayer` 立刻执行，
-            // 把行里的按压高亮当场清掉——表现就是"高亮只闪了一半，播放页已经盖上来了"。
-            // 和其它列表一样，把"会改动全局对象、会让整页重算"的这两步放进 `RowTap.afterHighlight`：
-            // 高亮先演完，再起播 + 开播放页（全局只有这一个延时口径）。
+            // 按"从起点开始的榜单顺序"把**已经解析好**的条目组进队列：
+            // 预解析跑过之后这一步是纯内存操作，队列一次就是整期，
+            // 于是不会出现"播放页弹出来时队列只有一首"的过渡态。
+            var queue: [Song] = [song]
+            var unresolved: [BiliChartItem] = []
+            let order = Array(items[start...]) + Array(items[..<start])
+            for item in order where item.id != first.id {
+                if let hit = await BiliChartResolveCache.shared.song(for: item.id) {
+                    queue.append(hit)
+                } else {
+                    unresolved.append(item)
+                }
+            }
+
+            // 全局唯一的"高亮演完再动全局对象"口径：
+            // 起播 + 开播放页放进 `RowTap.afterHighlight`，否则按压高亮会被当场清掉
+            //（2026-12-10 老板："点击特效显示不完，播放页就开始提前弹上来"）。
             let autoShuffle = shuffle
-            let target = song
+            let built = queue
             RowTap.afterHighlight {
-                // queue-first-then-append-ok：先只把点中的这首塞进队列（其余马上 append 进来）
-                player.play(queue: [target], startAt: 0)
+                // queue-first-then-append-ok：这里先用"已解析的那部分"起播，剩下的一批批 append
+                player.play(queue: built, startAt: 0)
                 router.showPlayer = true
                 if autoShuffle { player.setMode(.shuffle) }
             }
 
-            var rest = items
-            rest.remove(at: index)
-
-            var pending: [Song] = []
-            var skipped = 0
+            // 预解析还没跑到的少数条目：后台补齐，仍然 append 进同一个播放列表
             var cursor = 0
-            while cursor < rest.count {
-                let end = min(cursor + 3, rest.count)
-                let slice = Array(rest[cursor..<end])
+            var pending: [Song] = []
+            while cursor < unresolved.count {
+                let end = min(cursor + 3, unresolved.count)
+                let slice = Array(unresolved[cursor..<end])
                 let found = await withTaskGroup(of: (Int, Song?).self) { group -> [(Int, Song?)] in
                     for (offset, item) in slice.enumerated() {
                         group.addTask { (offset, await BiliSongResolver.song(for: item)) }
@@ -289,7 +330,6 @@ enum BiliChartPlayback {
                     for await pair in group { acc.append(pair) }
                     return acc.sorted { $0.0 < $1.0 }
                 }
-                skipped += found.filter { $0.1 == nil }.count
                 pending.append(contentsOf: found.compactMap { $0.1 })
                 if pending.count >= 5 {
                     player.appendToQueue(pending)
@@ -298,10 +338,6 @@ enum BiliChartPlayback {
                 cursor = end
             }
             if !pending.isEmpty { player.appendToQueue(pending) }
-
-            if reportSkips, skipped > 0, !Task.isCancelled {
-                onMessage("整期 \(items.count) 首里 \(skipped) 首没找到原曲，已跳过")
-            }
         }
     }
 }

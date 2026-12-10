@@ -144,6 +144,15 @@ let emptyPair = QueueScope.pair([], tapped: a)
 check("空列表 → 单曲", emptyPair.songs.count == 1 && emptyPair.index == 0,
       "\(emptyPair.songs.count)/\(emptyPair.index)")
 
+print("— ③ B站榜「随机」必须真的随机（老板 12-10：随机和播放全部一样）")
+let ids = ["i0", "i1", "i2", "i3"]
+let noCurrent = ShuffleStart.index(ids: ids, currentID: nil) { $0.lowerBound }
+check("随机起点取自整期（不再是写死的第 1 名）", noCurrent == 0, "\(noCurrent ?? -1)")
+let laterPick = ShuffleStart.index(ids: ids, currentID: nil) { _ in 2 }
+check("换个随机数就换个起点", laterPick == 2, "\(laterPick ?? -1)")
+let skipCurrent = ShuffleStart.index(ids: ids, currentID: "i0") { $0.lowerBound }
+check("不会抽到正在播的那一首", skipCurrent == 1, "\(skipCurrent ?? -1)")
+
 print("")
 if fail.isEmpty {
     print("✅ 全部通过：\(pass) 条")
