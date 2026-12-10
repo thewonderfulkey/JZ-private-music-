@@ -29,26 +29,22 @@ struct PlaylistSquareView: View {
     @State private var source: Source = .kuwo
     @State private var sort: KuwoPlaylist.Sort = .hot
 
-    // MARK: 切页滑动（2026-12-10 17:44 录屏后重做）
+    // MARK: 切页（2026-12-10 18:10 录屏后回到 v2.4.214 的幅度，只修方向）
     //
-    // 上一版用的是 `.id(...)` + `.transition(.asymmetric(...))`。它有个说不过去的毛病：
-    // SwiftUI 的 **removal 用的是旧视图上一次 body 求值时的 transition**，
-    // 而 `slideForward` 是在这次点击里才改的 —— 所以旧内容永远按"切换前的方向"退场。
-    // 结果：酷我→网易（正着切）正常的"旧的往左退、新的从右进"；
-    //       网易→酷我（反着切）变成 **旧的往左退、新的也从左边进**，两片同向追尾
-    //       ——老板说的"从网易到酷我那一个动画不对"就是这个。
+    // 上一轮我把这里改成"先滑出 430pt、等 180ms、再滑入 430pt"。老板的反馈是
+    // 「每一个切换幅度都太大了，上一版幅度刚好，只是从网易到酷我时网易的歌单消失方向反了」。
+    // 量下来确实如此：滑出 0.18s + 空等 0.18s + 滑入 0.26s = 0.44s（上一版 0.26s），
+    // 而且那 180ms 里内容是全透明的 —— 录屏 71s 那一帧就是：只剩"酷我/网易"和"1,757 张"，
+    // 卡片墙整片空白。所以现在回到 `.transition(.move + .opacity)` 的**同步**过渡。
     //
-    // 现在改成"选中态立即、内容晚一拍"的手动滑动：方向由这次点击自己算，
-    // 旧内容先退、新内容再进，和 B站榜共用 `SlideSwitchMetrics` / `Tokens.Motion.pageOut/pageIn`。
-    /// 屏幕上**正在显示**的那一份（比选中态晚 `holdSeconds` 换）
+    // 上一版唯一的问题是方向：`.transition` 的 removal 读的是**旧视图上一次 body 求值时**的配置，
+    // 而 `slideForward` 是在这次点击里才改的 → 反向切换时旧的还按老方向退。
+    // 解法见 `choose(source:sort:)`：**先改方向、下一拍再换内容**。
+    /// 屏幕上**正在显示**的那一份（比选中态晚一拍换）
     @State private var shownSource: Source = .kuwo
     @State private var shownSort: KuwoPlaylist.Sort = .hot
-    /// 内容横向偏移
-    @State private var slideX: CGFloat = 0
-    /// 内容透明度：换内容的缝隙由它盖住，不做"整块空白"
-    @State private var contentOpacity: Double = 1
-    /// 连点只认最后一次
-    @State private var slideToken = 0
+    /// 这一次切页的方向：true = 新的从右边进（往前走），false = 从左边进（往回走）
+    @State private var slideForward = true
 
     private var items: [KuwoPlaylist.Summary] {
         shownSort == .hot ? feed.hot : feed.latest
@@ -79,21 +75,26 @@ struct PlaylistSquareView: View {
                 sourceChips
                 // 2026-12-10（17:44 录屏）：这一行在网易名下没有内容，原来切过去会**整行消失**，
                 // 下面卡片墙跟着往上跳 40pt —— 一边横滑一边纵向抽一下，就是"切换不对"的一半来源。
-                // 现在它永远占着位置，只跟着**实际显示的内容**淡入淡出（`shownSource` 与内容同步变），
-                // 所以不会出现"标签已经说网易、卡片还是酷我"的那一拍。
+                // 现在它永远占着位置，只跟着**实际显示的内容**淡入淡出。
                 chips
                     .opacity(shownSource == .kuwo ? 1 : 0)
                     .allowsHitTesting(source == .kuwo)
-                    .animation(reduceMotion ? nil : Tokens.Motion.pageIn, value: shownSource)
-                // 老板 2026-12-10（16:44）：切「酷我/网易」「热门/最新」要**滑动**切换，不要渐变。
-                // 位移/透明度由 `slide(to:sort:)` 驱动（见上面的说明：不能用 `.transition`）。
+                // 老板 2026-12-10（16:44 / 18:10）：切「酷我/网易」「热门/最新」要**滑动**换内容，
+                // 幅度与 v2.4.214 一致（0.26s，旧的滑出与新的滑入同时进行）。
+                // 方向由 `slideForward` 决定，它在 `choose(source:sort:)` 里**先于内容**更新。
                 content
-                    .offset(x: slideX)
-                    .opacity(contentOpacity)
+                    .id("\(shownSource.rawValue)-\(shownSort.rawValue)")
+                    .transition(.asymmetric(
+                        insertion: .move(edge: slideForward ? .trailing : .leading)
+                            .combined(with: .opacity),
+                        removal: .move(edge: slideForward ? .leading : .trailing)
+                            .combined(with: .opacity)))
                 MiniPlayerSpacer()
             }
             .padding(.top, Tokens.Spacing.xs)
             .readableWidth()
+            .animation(reduceMotion ? nil : Tokens.Motion.pageSwap, value: shownSource)
+            .animation(reduceMotion ? nil : Tokens.Motion.pageSwap, value: shownSort)
         }
         .scrollIndicators(.hidden)
         .background(Tokens.Palette.paper.ignoresSafeArea())
@@ -135,19 +136,15 @@ struct PlaylistSquareView: View {
     // 只不过需要在中间加个 | ，UI 样式美化一下，切换动画不变"）：
     // 改成纯文字标签 + 选中短下划线 + 中间细竖线，整排**居中**。
     private var sourceChips: some View {
-        // 切换后的动作统一挂在 `body` 的 `.onChange(of: source)` 上（这里再挂一份会触发两次）
-        //
-        // 2026-12-10（老板 17:15）：滑动方向要跟着"往前走/往回走"变——
-        // 酷我→网易 = 新的从右边进来；网易→酷我 = 新的从左边进来。
-        // 2026-12-10（17:44 录屏）：方向本身没错，错在"旧内容退场的方向"是上一次的
-        // （`.transition` 的 removal 读的是旧视图的旧值），所以这里改成显式调 `slide(to:sort:)`。
+        // 切换动作统一走 `choose(source:sort:)`，不直接写 `source`
+        // （那样旧内容会来不及拿到这次的方向，反向切换就退错边）。
         TextSegmentedTabs(options: Source.allCases,
                           title: { $0.title },
                           selection: Binding(
                             get: { source },
                             set: { newValue in
                                 guard newValue != source else { return }
-                                slide(to: newValue, sort: sort)
+                                choose(source: newValue, sort: sort)
                             }))
             .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
@@ -159,8 +156,7 @@ struct PlaylistSquareView: View {
             ForEach(KuwoPlaylist.Sort.allCases) { option in
                 FilterPill(title: option.title, isSelected: sort == option) {
                     guard sort != option else { return }
-                    // 同来源切换：往前（热门→最新）新的从右边进，往回则相反
-                    slide(to: source, sort: option)
+                    choose(source: source, sort: option)
                     Task {
                         if option == .new { await feed.loadLatestIfNeeded() }
                     }
@@ -177,52 +173,46 @@ struct PlaylistSquareView: View {
         .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
-    // MARK: 切页滑动
+    // MARK: 切页
 
-    /// 换「来源 / 排序」，并把这一次的滑动放完。
+    /// 换「来源 / 排序」。
     ///
-    /// 顺序是固定的三步（B站榜 `switchKind` 同一套）：
-    /// ① 选中态**立刻**变（下划线/胶囊先动，手指才有反馈）
-    /// ② 旧内容往"来的反方向"退走并淡出
-    /// ③ 换内容、从另一侧滑回来
+    /// 顺序是固定的三步，**第三步必须晚一拍**：
+    /// ① 先定方向（`slideForward`，不带动画）——这一刻 body 会重算一次，旧内容虽然还在，
+    ///    但它的 `.transition` 已经换成这次的方向；
+    /// ② 选中态立刻变（下划线/胶囊先动，手指才有反馈）；
+    /// ③ 下一拍才换内容 —— 这时旧视图带着**新方向**被移除，新的从反方向进来。
     ///
-    /// 方向只由**这一次点击**决定（`dir` 现算），不存"上一次的方向"——
-    /// 存下来的那个值正是上一版反向切换出错的原因。
-    private func slide(to newSource: Source, sort newSort: KuwoPlaylist.Sort) {
-        let oldSourceIndex = Source.allCases.firstIndex(of: shownSource) ?? 0
-        let newSourceIndex = Source.allCases.firstIndex(of: newSource) ?? 0
-        let oldSortIndex = KuwoPlaylist.Sort.allCases.firstIndex(of: shownSort) ?? 0
-        let newSortIndex = KuwoPlaylist.Sort.allCases.firstIndex(of: newSort) ?? 0
-        // 换了来源就看来源的顺序；只换排序就看排序的顺序
-        let forward = newSource != shownSource
-            ? newSourceIndex >= oldSourceIndex
-            : newSortIndex >= oldSortIndex
-        let dir: CGFloat = forward ? 1 : -1
+    /// 如果把 ①③ 塞进同一拍，`.transition` 的 removal 读到的还是上一次的方向，
+    /// 反向切换（网易→酷我）就会变成"旧的往左退、新的也从左边进"，两片同向追尾。
+    private func choose(source newSource: Source, sort newSort: KuwoPlaylist.Sort) {
+        guard newSource != source || newSort != sort else { return }
 
+        // 换了来源看来源的顺序；只换排序看排序的顺序
+        let forward: Bool
+        if newSource != shownSource {
+            let old = Source.allCases.firstIndex(of: shownSource) ?? 0
+            let new = Source.allCases.firstIndex(of: newSource) ?? 0
+            forward = new >= old
+        } else {
+            let old = KuwoPlaylist.Sort.allCases.firstIndex(of: shownSort) ?? 0
+            let new = KuwoPlaylist.Sort.allCases.firstIndex(of: newSort) ?? 0
+            forward = new >= old
+        }
+
+        slideForward = forward
         source = newSource
         sort = newSort
-        slideToken += 1
-        let token = slideToken
 
-        // ① 旧的退走
-        withAnimation(reduceMotion ? .easeOut(duration: 0.1) : Tokens.Motion.pageOut) {
-            slideX = -dir * SlideSwitchMetrics.pageShift
-            contentOpacity = 0
-        }
-        Task { @MainActor in
-            if !reduceMotion {
-                try? await Task.sleep(nanoseconds: UInt64(SlideSwitchMetrics.holdSeconds * 1_000_000_000))
-            }
-            guard token == slideToken else { return }
-            // ② 换内容，放到反侧（此刻旧的已经透明，看不到这次瞬移）
-            slideX = dir * SlideSwitchMetrics.pageShift
-            contentOpacity = 0
-            shownSource = newSource
-            shownSort = newSort
-            // ③ 新的滑进来
-            withAnimation(reduceMotion ? .easeOut(duration: 0.1) : Tokens.Motion.pageIn) {
-                slideX = 0
-                contentOpacity = 1
+        DispatchQueue.main.async {
+            if reduceMotion {
+                shownSource = newSource
+                shownSort = newSort
+            } else {
+                withAnimation(Tokens.Motion.pageSwap) {
+                    shownSource = newSource
+                    shownSort = newSort
+                }
             }
         }
     }

@@ -21,11 +21,10 @@ struct JZMusicHelperApp: App {
     @State private var biliFeed = MainActor.assumeIsolated { BiliChartFeed() }
     @State private var router = AppRouter()
 
-    /// 开屏动画：只在**这次进程的第一次**显示（App 的 @State 一个进程只初始化一次，
-    /// 所以从后台回来不会重播）。时长/曲线见 `Services/SplashTimeline.swift`。
+    /// 开屏：只在**这次进程的第一次**显示（App 的 @State 一个进程只初始化一次，
+    /// 所以从后台回来不会重播）。静态展示的时长见 `SplashTimeline.stillTotal`，
+    /// 退场（耳机放大 + 洞顶开）由 `SplashView` 自己按时间驱动。
     @State private var showSplash = true
-    /// 开屏退场进度：0 = 纸盖着，1 = 洞完全打开、发现页整页可见
-    @State private var splashReveal: CGFloat = 0
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -80,22 +79,23 @@ struct JZMusicHelperApp: App {
                     // 开屏期间首页既点不到，VoiceOver 也读不到（否则读屏会把底下整页念一遍）
                     .allowsHitTesting(!showSplash)
                     .accessibilityHidden(showSplash)
-                    // 老板 2026-12-10（17:15）：静态开屏 → 退场时"发现页从耳机中间撑开"。
-                    // 页面从 94% 涨到 100%：纯变换，不触发任何布局重算。
-                    .scaleEffect(0.94 + 0.06 * splashReveal)
 
                 if showSplash {
                     SplashView(onFinished: {
                         LaunchBreadcrumbs.mark("splash-done")
-                        // 耳机放大 + 纸底被"洞"顶开（洞从圆心长到盖住整屏）。
-                        // 全程只有 opacity / scale / mask，都是合成层，不卡。
-                        withAnimation(.easeInOut(duration: 0.62)) { splashReveal = 1 }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.64) {
-                            showSplash = false
-                            // 2026-11-27：放行发现页的网络加载（原来它和开屏动画抢主线程）
-                            LaunchGate.shared.markSplashFinished()
-                        }
-                    }, reveal: splashReveal)
+                        // 2026-12-10（18:10 录屏「没有最后耳机放大的过渡」）：
+                        // 退场动画现在**完全在 SplashView 内部**由 `TimelineView` 逐帧驱动，
+                        // 这里只负责把开屏摘掉。
+                        //
+                        // 原来这里还有两句，一起删了：
+                        // ① `withAnimation { splashReveal = 1 }` —— 它每帧要重算整棵 RootTabView，
+                        //    实测中间帧全被丢掉，动画从来没被看见过（见 SplashView 顶部说明）；
+                        // ② `RootTabView().scaleEffect(0.94 + 0.06 * splashReveal)` —— 那个"首页放大"
+                        //    正是拖垮退场的那一笔；"从耳机中间撑开"由洞本身表达，不需要缩放整页。
+                        showSplash = false
+                        // 2026-11-27：放行发现页的网络加载（原来它和开屏动画抢主线程）
+                        LaunchGate.shared.markSplashFinished()
+                    })
                     .zIndex(1)
                 }
 

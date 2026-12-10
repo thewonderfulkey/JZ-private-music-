@@ -19,6 +19,9 @@ struct BiliChartHomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var kind: BiliChartKind = .hot
+    /// 屏幕上**正在显示**的那一期是哪个 tab（比 `kind` 晚一拍换，见 `switchKind`）。
+    /// 它同时是内容块的 `.id`：id 一变就整块换，`.transition` 才会被触发。
+    @State private var shownKind: BiliChartKind = .hot
     @State private var periods: [BiliPeriod] = []
     @State private var selected: BiliPeriod?
     @State private var items: [BiliChartItem] = []
@@ -28,13 +31,9 @@ struct BiliChartHomeView: View {
     @State private var switching = false
     /// 切 tab 的"第几次请求"：连点时只认最后一次回来的结果
     @State private var switchToken = 0
-    /// 切 tab 时整列行的水平偏移（滑出/滑入）
-    @State private var slideX: CGFloat = 0
-    /// 切 tab 时整列行的透明度。
-    /// 2026-12-10（老板 17:44 录屏）：这里原来靠"整列滑出 460pt + 空白 + 滑入"，
-    /// 实测 `List` 会把滑出去的几十行当"离开可视区"回收，屏幕先空 0.15s（那一帧整片黑），
-    /// 观感就是"闪"。现在位移只走 `SlideSwitchMetrics.rowShift`，换内容的缝隙用淡变盖掉。
-    @State private var rowsOpacity: Double = 1
+    /// 这一次切页的方向：true = 新的从右边进（往后切），false = 从左边进（往回切）。
+    /// 必须在**移除旧内容之前**更新，否则 `.transition` 的 removal 会用上一次的方向。
+    @State private var slideForward = true
     @State private var showPeriods = false
 
     /// 本页搜索（与酷我/网易榜单页同一套：只筛这一页，不改队列口径）
@@ -71,7 +70,9 @@ struct BiliChartHomeView: View {
         SongCollectionScaffold(search: $search,
                                locator: locator,
                                locateSongs: locateSongsForLocator,
-                               current: player.currentSong) {
+                               current: player.currentSong,
+                               // B站榜用 ScrollView：切 tab 要**整块**滑（List 会回收滑走的行，见 scaffold）
+                               scrolls: true) {
             listContent
         }
         .background(Tokens.Palette.paper.ignoresSafeArea())
@@ -143,19 +144,29 @@ struct BiliChartHomeView: View {
                 .padding(.top, Tokens.Spacing.xl)
                 .songListRow()
             } else {
-                if visibleItems.isEmpty && !search.committed.isEmpty {
-                    ListNoMatchRow(query: search.committed) { search.clear() }
-                        .songListRow()
+                // 整块内容：`.id(shownKind)` + `.transition` = 换 tab 时**整块**滑进滑出。
+                // 老板 2026-12-10（18:10）：「B站的切换非常不整齐」——上一版是给每一行各自
+                // `offset` + `opacity`，几十行在 List 里各自动画，加上 List 的内边距裁切，
+                // 看起来就是参差地抖一下。现在只有**一块**在动，和歌单广场同一套。
+                VStack(spacing: 0) {
+                    if visibleItems.isEmpty && !search.committed.isEmpty {
+                        ListNoMatchRow(query: search.committed) { search.clear() }
+                            .songListRow()
+                    }
+                    ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                        row(item, index: index)
+                            // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
+                            .locatedFlash(active: isLocated(item))
+                            .id(resolved[item.id]?.id ?? item.id)
+                    }
                 }
-                ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
-                    row(item, index: index)
-                        // 定位命中这一行时闪一下；行 id 用解析出来的 Song.id（定位按它滚）
-                        .locatedFlash(active: isLocated(item))
-                        .id(resolved[item.id]?.id ?? item.id)
-                        // 切 tab 时整列一起平移 + 淡变（滑动切换，见 `switchKind`）
-                        .offset(x: slideX)
-                        .opacity(rowsOpacity)
-                }
+                .id(shownKind)
+                .transition(.asymmetric(
+                    insertion: .move(edge: slideForward ? .trailing : .leading)
+                        .combined(with: .opacity),
+                    removal: .move(edge: slideForward ? .leading : .trailing)
+                        .combined(with: .opacity)))
+                // 迷你条的占位**不进转场块**：它只是底部留白，跟着滑会让底边来回抽
                 MiniPlayerSpacer()
                     .songListRow()
             }
@@ -182,6 +193,9 @@ struct BiliChartHomeView: View {
                                      totalCount: items.count)
                 }
                 .songListRow()
+                // 本页容器是 `ScrollView + LazyVStack`（为了整块切页动画，见 scaffold）：
+                // 吸顶头不会自动有底，不给纸底的话滚动时下面的行会从字中间穿过去
+                .stickySectionBackground()
             }
         }
     }
@@ -335,18 +349,14 @@ struct BiliChartHomeView: View {
         }
     }
 
-    /// 切「热歌榜 / 二创榜」：旧内容**滑出去**、新内容**滑进来**（老板 16:44：要滑动，不要渐变）。
+    /// 切「热歌榜 / 二创榜」：**整块**滑出去、新的**整块**滑进来（老板 18:10：要上一版歌单广场的动画）。
     ///
-    /// 为什么不是整页 `TabView` 横滑：这几百行在 `List` 里，换容器会连吸顶头、定位一起重做。
-    ///
-    /// ── 2026-12-10 17:44 录屏后的三处修正 ─────────────────────────────────────
-    /// ① **方向反了**：`dir` 的定义是"往后切 = 新内容从右边进"，滑出就该是 `-dir`。
-    ///    原来写的是 `+dir`，于是热歌榜→二创榜时旧的往**右**退、新的从**左**边追进来
-    ///    （老板："切换时方向也不对"）。现在向右切（二创→热歌）才从右进，反向自动镜像。
-    /// ② **不能滑满一屏**：`List` 会把滑出可视区的行当"离开可视区"回收，实测 460pt 时
-    ///    滑到一半整片行就没了，屏幕空 0.15s（录屏 25.43s 那一帧全黑）——这就是"闪"。
-    ///    现在只走 `SlideSwitchMetrics.rowShift`，换内容的缝隙由 `rowsOpacity` 盖住。
-    /// ③ **不再显示菊花**（老板："B站切换并不需要菊花加载"），见头部那条注释。
+    /// 三个关键点，少一个就会退回到"不整齐 / 闪 / 方向反"：
+    /// ① **整块**：`.id(shownKind)` 挂在唯一一个 `VStack` 上，不给几十行各自加变换；
+    /// ② **方向先落**：`.transition` 的 removal 读的是旧视图**上一次 body 求值时**的配置，
+    ///    所以 `slideForward` 必须在换内容**之前**更新（先赋值、下一拍再换 `shownKind`/`items`）；
+    /// ③ **不在 `List` 里做**：整列偏移会被 List 当"离开可视区"回收（实测 0.15s 全黑），
+    ///    所以这一页用 `scrolls: true` 的 `ScrollView` 容器（见 `SongCollectionScaffold`）。
     ///
     /// 连点用自增 token 兜住，只认最后一次。
     private func switchKind(to newKind: BiliChartKind) async {
@@ -355,10 +365,10 @@ struct BiliChartHomeView: View {
         switching = true
         defer { if token == switchToken { switching = false } }
 
-        // 往左还是往右：按 tab 顺序决定方向（往后切 = 旧的左移，新的从右边进）
+        // 往后切 = 新的从右边进
         let oldIndex = BiliChartKind.allCases.firstIndex(of: kind) ?? 0
         let newIndex = BiliChartKind.allCases.firstIndex(of: newKind) ?? 0
-        let dir: CGFloat = newIndex >= oldIndex ? 1 : -1
+        let forward = newIndex >= oldIndex
 
         do {
             let list = try await BiliChartService.shared.periods(newKind)
@@ -370,37 +380,28 @@ struct BiliChartHomeView: View {
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
             guard token == switchToken else { return }
 
-            // ① 旧内容往"进化的反方向"退走并淡出（小位移，不触发行回收）
-            withAnimation(reduceMotion ? .easeOut(duration: 0.12) : Tokens.Motion.pageOut) {
-                slideX = -dir * SlideSwitchMetrics.rowShift
-                rowsOpacity = 0
-            }
-            if !reduceMotion {
-                try? await Task.sleep(nanoseconds: UInt64(SlideSwitchMetrics.holdSeconds * 1_000_000_000))
-            }
-            guard token == switchToken else { return }
-
-            // ② 换数据，把新的放到反侧（此刻旧内容已经透明，屏幕上看不到这次瞬移）
-            slideX = dir * SlideSwitchMetrics.rowShift
-            rowsOpacity = 0
-            periods = list
-            selected = target
-            items = newItems
-            // 解析**现在**就开始，和下面 0.26s 的滑入并行跑：
-            // 缓存命中时它会在画面停稳前就落定，用户看不到"标题换了一次"
-            prepareChart()
-
-            // ③ 新内容从反侧滑入
-            withAnimation(reduceMotion ? .easeOut(duration: 0.12) : Tokens.Motion.pageIn) {
-                slideX = 0
-                rowsOpacity = 1
+            // ① 方向先落地（不带动画）：这一拍 body 重算一次，旧内容还在，但它的
+            //    `.transition` 已经换成这次的方向。
+            slideForward = forward
+            // 下一拍再换内容 —— 旧视图这时才带着**新方向**被移除。
+            DispatchQueue.main.async {
+                guard token == self.switchToken else { return }
+                let swap = {
+                    self.shownKind = newKind
+                    self.periods = list
+                    self.selected = target
+                    self.items = newItems
+                }
+                if reduceMotion {
+                    swap()
+                } else {
+                    withAnimation(Tokens.Motion.pageSwap) { swap() }
+                }
+                // 解析和滑入并行跑：缓存命中时它会在画面停稳前就落定
+                prepareChart()
             }
         } catch {
             guard token == switchToken else { return }
-            withAnimation(.easeOut(duration: 0.2)) {
-                slideX = 0
-                rowsOpacity = 1
-            }
             flash("这一期暂时取不到，稍后再试")
         }
     }

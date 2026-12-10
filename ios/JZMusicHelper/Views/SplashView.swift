@@ -1,24 +1,25 @@
 import SwiftUI
 
-// MARK: - 开屏（静态品牌页）
+// MARK: - 开屏（静态品牌页 + 耳机放大退场）
 //
-// 2026-12-10（老板 17:44 录屏）：「开屏动画也还是原样并没有换静态」。
+// 2026-12-10 两轮反馈合起来才看清：
+//   · 17:44「开屏动画也还是原样并没有换静态」—— 进场那套逐帧动画一直没删；
+//   · 18:10「完全就是静态的，没有最后耳机放大的过渡」—— 改成静态后，**退场也没演**。
 //
-// 上一轮说"已换成静态品牌页"，实际只加了**退场**（耳机放大 + 纸底被洞顶开），
-// 进场那套 1.64s 的逐帧动画（落笔 / 耳罩弹入 / 声波 / 轻顶）一行没动 ——
-// 老板在录屏里看到的还是原来那套，所以说"还是原样"。这版是真的静态：
+// 第一版退场是这么做的（v2.4.214 起）：外面 `withAnimation(.easeInOut(0.62)) { splashReveal = 1 }`，
+// 这个值同时驱动 ①开屏的洞 ②耳机的放大淡出 ③**整棵 RootTabView 的 scaleEffect(0.94→1)**。
+// 录屏逐帧量下来（18:10 那份，15fps）：`1.40s` 还是完整耳机页，`1.47s` 就已经是**完全展开的发现页**
+// —— 中间 0 个过渡帧，动画一帧都没走。三条线索指向同一个原因：
+//   1. 同一个值每帧都要给 5 个 NavigationStack 的整棵树做 scaleEffect，一帧的成本就够把主线程打满；
+//   2. 动画的中间帧全被丢掉，等到能渲染时动画已经过期，直接落到终值；
+//   3. 所以"放大/撑开"这两件事从来没被看见过 —— 不是静态化之后才坏的，v2.4.214 也一样。
 //
-//   · 进来就是一枚**已经画完**的耳机标（`SplashTimeline.still`），不做任何逐帧变化
-//   · 停 `stillHold` 秒，然后交棒给退场
-//   · 退场保持上一版：耳机放大 2.4 倍淡出，纸底被一个从中心长开的洞顶开，
-//     底下的发现页同时从 94% 涨到 100% —— 像"从耳机中间被撑开"
-//
-// 为什么不再用 `TimelineView`：静态画面不需要每帧重算，开屏期间主线程可以全留给首屏布局
-// （这也是老板之前说"第一次安装还是卡"的一个可能来源）。
-//
-// `SplashTimeline` 的逐帧时间轴**保留**：它仍是那套曲线的唯一出处，`SelfTest` 有几十条断言钉着。
-// 要恢复动画，把 `markShape(SplashTimeline.still)` 换回 `TimelineView(.animation) { … }`，
-// 并把 `.task` 里的等待换回 `SplashTimeline.total`。
+// 现在的做法：**退场不再经过 `withAnimation`，也不再碰整棵树**。
+//   · 退场进度由 `TimelineView(.animation)` 每帧按"从开始到现在"算出来（时间驱动，不存在"动画事务丢失"）；
+//   · 只重画开屏这一层（一块纸 + 一枚形状），成本极低；
+//   · 整棵 RootTabView 的 scaleEffect **删掉**——"从耳机中间撑开"这件事由洞本身表达，
+//     不再靠缩放首页（那是每帧重绘整树的那一笔）。
+// 进场那套逐帧动画（落笔/耳罩/声波）仍然是静态的，`SplashTimeline` 只提供"画完的那一刻"。
 //
 // 硬约束（没变）：
 //   · 只在**冷启动**出现一次（由 `JZMusicHelperApp` 的 @State 控制，回前台不再播）
@@ -27,11 +28,15 @@ import SwiftUI
 struct SplashView: View {
 
     var onFinished: () -> Void
-    /// 退场进度 0→1：由外面驱动。
-    /// 0 = 整张纸盖住屏幕；1 = 纸被"耳机中间那块"顶开，底下发现页整页可见。
-    var reveal: CGFloat = 0
 
+    /// 退场开始时刻。`nil` = 还在静态展示。
+    @State private var exitStart: Date?
     @State private var finished = false
+
+    /// 退场时长（秒）：耳机放大 + 纸被洞顶开，与 v2.4.214 的节奏一致
+    static let exitDuration: Double = 0.62
+    /// 耳机放大到几倍后再消失
+    static let exitScale: CGFloat = 2.4
 
     /// 图标设计坐标系的边长（与 `SplashMarkPath` 一致）
     private let unit: CGFloat = 240
@@ -40,25 +45,24 @@ struct SplashView: View {
 
     /// 显式写 init：结构体里有 `private` 的 @State，合成的逐成员 init 会被降成 private，
     /// 别的文件就 `SplashView { … }` 不进来（编译期直接报 inaccessible）。
-    init(onFinished: @escaping () -> Void, reveal: CGFloat = 0) {
+    init(onFinished: @escaping () -> Void) {
         self.onFinished = onFinished
-        self.reveal = reveal
     }
 
     var body: some View {
-        ZStack {
-            // 纸底：退场时被"洞"顶开（洞外还是纸，看不到别的东西）
-            paper(opacity: 1)
-                .mask(revealMask)
-
-            // 静态耳机标：整枚图标一起放大淡出
-            markShape(SplashTimeline.still)
-                .scaleEffect(1 + reveal * 2.4)
-                .opacity(1 - reveal)
+        Group {
+            if let start = exitStart {
+                // 时间驱动：每帧按"已经过了多久"算进度，不依赖动画事务。
+                TimelineView(.animation) { context in
+                    exitLayer(Self.progress(at: context.date, since: start))
+                }
+            } else {
+                exitLayer(0)
+            }
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
-        .onTapGesture { finish() }
+        .onTapGesture { beginExit() }
         // 装饰图形对 VoiceOver 没有信息量，但"能跳过"这件事要有：当成一个按钮读出来
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("JZ 音乐")
@@ -72,8 +76,25 @@ struct SplashView: View {
             LaunchBreadcrumbs.reportLastRun()
             LaunchBreadcrumbs.mark("splash-start")
             // 起拍前空一拍：启动那一下的第一帧常常要 100~200ms 才真正呈现，
-            // 这段空白正好把启动抖动藏掉（静态画面看不出，但也不该让状态栏晚出现）。
+            // 这段空白正好把启动抖动藏掉。
             try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.stillTotal * 1_000_000_000))
+            beginExit()
+        }
+    }
+
+    // MARK: - 退场
+
+    private static func progress(at date: Date, since start: Date) -> CGFloat {
+        let t = date.timeIntervalSince(start) / exitDuration
+        return CGFloat(min(1, max(0, t)))
+    }
+
+    /// 开始退场（自然到点 / 点击跳过共用；只开一次）
+    private func beginExit() {
+        guard exitStart == nil else { return }
+        exitStart = Date()
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(Self.exitDuration * 1_000_000_000))
             finish()
         }
     }
@@ -87,13 +108,25 @@ struct SplashView: View {
 
     // MARK: - 画面
 
+    /// 退场进度 `p` 下的整层画面：纸被一个从中心长开的洞顶开，耳机同时放大淡出。
+    private func exitLayer(_ p: CGFloat) -> some View {
+        ZStack {
+            paper(opacity: 1)
+                .mask(revealMask(p))
+
+            markShape(SplashTimeline.still)
+                .scaleEffect(1 + p * Self.exitScale)
+                .opacity(1 - p)
+        }
+    }
+
     private func paper(opacity: Double) -> some View {
         Tokens.Palette.paper.opacity(opacity).ignoresSafeArea()
     }
 
     /// 退场用的"洞"：`RevealHole` 是"整块矩形 + 中间挖圆"，偶奇填充。
-    private var revealMask: some View {
-        RevealHole(progress: reveal)
+    private func revealMask(_ p: CGFloat) -> some View {
+        RevealHole(progress: p)
             .fill(style: FillStyle(eoFill: true))
     }
 

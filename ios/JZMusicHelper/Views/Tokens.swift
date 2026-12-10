@@ -100,32 +100,24 @@ enum Tokens {
 
         // MARK: 整块切页（B站榜热歌/二创、歌单广场酷我/网易/热门/最新）
         //
-        // 2026-12-10（老板 17:44 录屏）：「切换时方向不对」「词条会闪」。
-        // 这三处以前各写一套 `withAnimation(...)`，时长/位移都散在视图里，于是同一件事
-        // 三个页面三种手感。现在时长收在这里，位移收在 `SlideSwitchMetrics`，视图只读。
-        /// 旧内容滑出：短一点，先让人感到"被推走"
-        static let pageOut = Animation.easeInOut(duration: SlideSwitchMetrics.holdSeconds)
-        /// 新内容滑入：比滑出慢半档，落点稳（不做弹簧：切页不是按压，回弹只会显得晃）
-        static let pageIn = Animation.easeInOut(duration: 0.26)
+        // 2026-12-10 两轮：先要"滑动不要渐变"，再要"幅度别太大、上下/左右都得整齐"。
+        // 结论：这几处必须是**同一套**"整块 move + 交叉淡变"，时长也只有一份。
+        /// 旧内容滑出与新内容滑入是**同时**的（不是先出再进——那样中间会空 0.2s，看着像被扫空）
+        static let pageSwap = Animation.easeInOut(duration: SlideSwitchMetrics.duration)
     }
 }
 
-/// 「整块切页」的位移口径。
+/// 「整块切页」的口径（B站榜、歌单广场共用）。
 ///
-/// **为什么有两档**：同一个"滑一屏"在两种容器里后果完全不同。
-/// - `List`（B站榜、9 个列表页）：行在可视区外会被回收。实测 460pt 时滑到一半行就没了，
-///   屏幕上会出现 0.15s 的空白（老板 17:44 录屏里 25.43s 那一帧整片黑）——比不滑还糟。
-///   所以 List 里只能给"一小段带方向的位移"，靠交叉淡变把换内容藏掉。
-/// - `ScrollView`（歌单广场）：卡片墙按需渲染，整屏推走也不回收，可以真滑。
-///
-/// 2026-12-10 立的规矩：**要改切页手感，只改这里的数**，不要在页面里另写一套。
+/// 2026-12-10 18:10 录屏之后定的两条：
+/// 1. **位移交给 `.transition(.move(edge:))`**，不要再手写 `offset` + 等待 —— 上一版广场是先滑出、
+///    等 180ms、再滑入，中间那 180ms 内容是全透明的（录屏 71s 那一帧：只剩标签和"1,757 张"，
+///    卡片墙整片空白），看起来就是"幅度太大、扫空了"。move 是"旧的滑出与新的滑入同时进行"。
+/// 2. **方向必须在移除旧视图之前就定好**：`.transition` 的 removal 读的是旧视图**上一次 body
+///    求值时**的配置，所以先改方向、下一拍再换内容（见 `PlaylistSquareView.choose`）。
 enum SlideSwitchMetrics {
-    /// `List` 内部：带方向的小位移（不要加大——超过约 80pt 就会触发行回收）
-    static let rowShift: CGFloat = 72
-    /// `ScrollView` 内部：整屏推走
-    static let pageShift: CGFloat = 430
-    /// 滑出 → 换内容 → 滑入 之间的等待（与 `Tokens.Motion.pageOut` 时长一致）
-    static let holdSeconds: Double = 0.18
+    /// 一次切页的时长（滑动 + 淡变同步，所以只有一个数）
+    static let duration: Double = 0.26
 }
 
 // MARK: - 语义字体角色
