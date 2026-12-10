@@ -1,17 +1,17 @@
 import AVFoundation
 import Foundation
 
-// MARK: - 识曲的麦克风采集
-//
-// 与 Android `VoiceCapture.kt` 同口径：**从设备原生采样率采**，再降到 8kHz / 单声道 / 16bit 小端。
-// 为什么不像 Android 早期那样直接按 8k 采：不少机型的 HAL 对 8k 是"接受但不给数据"，
-// 采到一段"合法的静音"，然后一直提示"没听到声音"。iOS 这边原生 48k 采、AVAudioConverter 降采样，
-// 信噪比更好，也避开这个坑。
-//
-// 整段 PCM 只留在内存里：不落盘、不进缓存、不上传（除了送给识曲接口的那一份）。
+
+
+
+
+
+
+
+
 final class AudioCapture {
 
-    /// 识曲接口要求的采样率（酷狗 / 网易共用）
+
     static let targetRate: Double = 8_000
 
     enum CaptureError: LocalizedError {
@@ -37,12 +37,12 @@ final class AudioCapture {
 
     private(set) var isRunning = false
 
-    /// 实时电平（0…1，RMS）：界面的呼吸圈用它
+
     var onLevel: ((Float) -> Void)?
 
-    // MARK: 权限
 
-    /// iOS 17 起麦克风权限走 `AVAudioApplication`（`AVAudioSession.requestRecordPermission` 已废弃）
+
+
     func requestPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             AVAudioApplication.requestRecordPermission { granted in
@@ -51,16 +51,16 @@ final class AudioCapture {
         }
     }
 
-    // MARK: 采集
+
 
     func start() throws {
         discardInput()
         let session = AVAudioSession.sharedInstance()
-        // 统一麦克风，不再分"外部/机内"：
-        //   · .record 会独占输入，B站/音乐 App 的后台声会被掐掉 → 录不到；
-        //   · .playAndRecord + .mixWithOthers 让别的 App 继续用扬声器放，我们只听；
-        //   · .measurement 实测会把对方的播放压成没声，所以这里用 .default；
-        //   · .defaultToSpeaker + overrideOutputAudioPort(.speaker) 双保险，别把声音送到听筒。
+
+
+
+
+
         try session.setCategory(.playAndRecord, mode: .default,
                                 options: [.mixWithOthers, .defaultToSpeaker])
         try session.setActive(true, options: [])
@@ -95,7 +95,7 @@ final class AudioCapture {
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
-            // 启动失败也要把会话还回去，别留下一个"录音中"的会话
+
             restorePlaybackSession()
             throw CaptureError.engineFailed(error.localizedDescription)
         }
@@ -103,17 +103,17 @@ final class AudioCapture {
         isRunning = true
     }
 
-    /// 取当前已采到的 PCM 快照（不打断采集）："先问一次酷狗"用
+
     func snapshot() -> (pcm: Data, peak: Float) {
         lock.lock()
         defer { lock.unlock() }
         return (pcm, peak)
     }
 
-    /// 停止采集并把音频会话还给播放（否则识别完播放没声音）
-    ///
-    /// 只有在**真的在录**的时候才动音频会话：没在录却 setActive(false) 会把正在播放的歌掐断
-    /// （老板反馈「切个 Tab 歌就停了」就是这条路径：识曲页 onDisappear → cancel → 这里）。
+
+
+
+
     @discardableResult
     func stop() -> (pcm: Data, peak: Float) {
         let wasRunning = isRunning
@@ -133,7 +133,7 @@ final class AudioCapture {
         _ = stop()
     }
 
-    // MARK: 内部
+
 
     private func discardInput() {
         converter = nil
@@ -188,11 +188,11 @@ final class AudioCapture {
 
     private func restorePlaybackSession() {
         let session = AVAudioSession.sharedInstance()
-        // 注意：这里**不能**先 setActive(false, .notifyOthersOnDeactivation)。
-        // 那一下会把"当前正在播但已暂停"的音频会话整个掐掉，等再 setActive(true) 时
-        // AVPlayer 不会自己恢复——用户看到的就是"切个 Tab/识个曲，歌停了"。
-        // 统一用可混音的 playback：识完不让 B站/音乐 App 停；JZ 真起播时
-        // `NowPlayingCenter.ensurePlaybackSession()` 会再抢回独占。
+
+
+
+
+
         try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true, options: [])
     }

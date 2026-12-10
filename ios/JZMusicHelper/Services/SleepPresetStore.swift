@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-// MARK: - 用户自存的搭配组合
-//
-// 老板要的：「可以让用户自定义命名并自动添加在搭配组合」。
-// 存 UserDefaults（一条组合就几个 id + 音量，不值得上数据库），
-// 顺序按保存时间倒序，新的在前。
+
+
+
+
+
 @MainActor
 @Observable
 final class SleepPresetStore {
@@ -18,7 +18,7 @@ final class SleepPresetStore {
 
     private init() { load() }
 
-    /// 存一条。同名的直接覆盖（避免越存越多）。
+
     @discardableResult
     func save(name: String, mix: [SleepMixItem]) -> SleepPreset? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -39,7 +39,7 @@ final class SleepPresetStore {
         persist()
     }
 
-    // MARK: 落盘
+
 
     private func load() {
         guard let data = UserDefaults.standard.data(forKey: key) else { return }

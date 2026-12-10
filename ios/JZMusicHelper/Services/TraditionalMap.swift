@@ -1,14 +1,14 @@
 import Foundation
 
-// MARK: - 繁 → 简（歌词本地化）
-//
-// 与 Android `TradToSimpMap` 同源同表（zhconv 词典导出的逐字映射，4666 组）。
-// 本文件由 `tools/ios/gen_traditional_map.py` 从
-// `android/app/src/main/java/com/jz/musichelper/network/TraditionalMap.kt` 生成——**不要手改**，
-// 改 Android 那张表后重新生成即可。
-//
-// 为什么需要它：酷我 / 酷狗给的歌词常是繁体（粤语、台版发行），同一首歌在两端显示不一致很难看。
-// 只做逐字映射，不做词组级转换（zhconv 的词组表没带过来），对歌词场景够用。
+
+
+
+
+
+
+
+
+
 enum TradToSimpMap {
 
     private static let trad =         "丟丣並乗乹乾亁亂亙亝亞亱亷亾佇佈佔併來侖侶侷俁係俓俔俠俥俬俻倀倆倈倉個倐們倖倣倫" +
@@ -247,7 +247,7 @@ enum TradToSimpMap {
         "䯃𩧸𩧻𩧼𩧩𩨆𩨉𩨅𩨋𩨍𩧱𩨌𫠌𩨐𩬣𫙂𩯒𩬤𩰰𩲒𩴌𫠏𩽺𩽻𫚎䲞𩽿𩽽𩾄𩾅𫚝𫚟𩾆𫚨𫚩𫚘𫚬𩾎𫠖𫛠" +
         "𪉄𫛧𪉅𪉋𪉉𪉌𪉎𪉐𪉏𫛻𫛹𪉔𪉒𫜂𫛾𪉕𱊜𫜊𫧮𫜓𫜕𫜟𪔭𪚏𪚐𫜯"
 
-    /// 懒加载的逐字映射表（只在第一次用到时建一次）
+
     private static let table: [Character: Character] = {
         var map: [Character: Character] = [:]
         map.reserveCapacity(trad.count)
@@ -259,7 +259,7 @@ enum TradToSimpMap {
 
     static var pairCount: Int { table.count }
 
-    /// 繁体转简体（逐字；表里没有的字原样保留）
+
     static func toSimplified(_ text: String) -> String {
         guard !text.isEmpty else { return text }
         var out = String()

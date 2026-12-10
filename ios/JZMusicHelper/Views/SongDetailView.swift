@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - 音源详情（设计稿 §3.5）
-//
-// 这是个**只读**的信息页：把"这条音源到底怎么来的、是不是真 320k"摊开给用户看。
-// 数据全部来自 PlayerEngine 当前状态（不再自己发起解析），所以不会和播放页出现两个事实源。
+
+
+
+
 struct SourceDetailView: View {
 
     @Environment(PlayerEngine.self) private var player
@@ -22,8 +22,8 @@ struct SourceDetailView: View {
                     }
                 }
 
-                // 2026-11-25《众》播成《侧脸》：把"这条字节到底对应哪条候选"摊开。
-                // 结论只有两种：同一条录音，或者"不是这首歌"（后者要被一眼看见，而不是靠用户听出来）。
+
+
                 Section("匹配身份") {
                     if let song = player.currentSong, let source = player.source {
                         let matchedName = source.matchedName ?? ""
@@ -85,8 +85,8 @@ struct SourceDetailView: View {
                     LabeledContent("逐字", value: player.lyrics.first?.hasWordTiming == true ? "有" : "无")
                 }
 
-                // r66：时长是"歌词对不上、进度先到头"这一族问题的关键证据，
-                // 摊开来给下一轮直接看（老板截图就能定位是元数据短了还是流本身更长）。
+
+
                 Section("时长") {
                     LabeledContent("实际播放时长", value: player.duration > 0
                                    ? NowPlayingView.timeText(player.duration) : "未知")
@@ -103,8 +103,8 @@ struct SourceDetailView: View {
                     }
                 }
 
-                // r68：把"当前高亮那句的词时间"和"播放位置"并排摆出来。
-                // 偏差一直 ≈0 → 词和时间轴是贴的；差几秒 → 就是词源与这条音源不是同一版。
+
+
                 Section("当前歌词行") {
                     if let line = player.currentLyricLine {
                         Text(line.text)
@@ -142,7 +142,7 @@ struct SourceDetailView: View {
         }
     }
 
-    /// 毫秒 → `m:ss.t`（带一位小数，看得出 0.1 秒级的偏差）
+
     private static func tenths(_ ms: Int) -> String {
         let clamped = max(0, ms)
         let total = Double(clamped) / 1000

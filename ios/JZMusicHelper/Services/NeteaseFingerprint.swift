@@ -1,19 +1,19 @@
 import Foundation
 import WebKit
 
-// MARK: - 网易 afp 指纹引擎（WKWebView 承载 wasm）
-//
-// 网易 `audio/match` 不要 key，但只认自家 afp 指纹（把别的算法指纹提交上去会被判 noMatchReason=10），
-// 而算法在 `afp.wasm` 里。Android 用 WebView + `recognizer.html` 承载，iOS 这里换成 WKWebView：
-//
-//   · 资源：Bundle 根下的 recognizer.html / afp_wasm_b64.js / sandbox.bundle.js
-//     （从 android/app/src/main/assets 原样拷来，由 tools/ios/add_pbx_resources.py 登记进 Resources）
-//   · 桥：页面调 `window.AndroidBridge.onResult(kind, payload)`，我们用 WKUserScript 注入一个同名对象，
-//     转发到 `window.webkit.messageHandlers.bridge`
-//   · 取指纹：`evaluateJavaScript("window.__encode('<8k Float32 base64>')")` → 桥回调 'ok'
-//
-// 为什么必须在视图层级里：WKWebView 不挂在窗口上时不保证执行 JS（尤其是 wasm 编译），
-// 所以识曲页用一个 1×1 的宿主视图把它挂起来。
+
+
+
+
+
+
+
+
+
+
+
+
+
 @MainActor
 final class NeteaseFingerprint {
 
@@ -34,9 +34,9 @@ final class NeteaseFingerprint {
 
     private init() {}
 
-    // MARK: 宿主
 
-    /// 由识曲页的宿主视图调用一次（重复调用返回同一个 WKWebView）
+
+
     func hostWebView() -> WKWebView {
         if let webView { return webView }
 
@@ -69,7 +69,7 @@ final class NeteaseFingerprint {
         webView?.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
     }
 
-    // MARK: 就绪
+
 
     func waitReady(timeout: TimeInterval = 6) async -> Bool {
         _ = hostWebView()
@@ -87,9 +87,9 @@ final class NeteaseFingerprint {
 
     var isReady: Bool { state == .ready }
 
-    // MARK: 取指纹
 
-    /// 8k Int16 PCM → 指纹字符串。引擎没就绪 / 超时 / 出错一律返回 nil（调用方跳过网易通道）。
+
+
     func encode(pcm16: Data) async -> String? {
         guard await waitReady() else { return nil }
         guard let base64 = FingerprintPCM.float32Base64(pcm16: pcm16) else { return nil }
@@ -114,9 +114,9 @@ final class NeteaseFingerprint {
         return nil
     }
 
-    // MARK: 桥
 
-    /// 页面里的 `AndroidBridge.onResult(kind, payload)` 由这段脚本转发到原生
+
+
     private static let shim = """
     window.AndroidBridge = {
       onResult: function (kind, payload) {
@@ -144,7 +144,7 @@ final class NeteaseFingerprint {
         }
     }
 
-    /// 桥接（弱引用，避免 WKUserContentController 把单例钉死）
+
     private final class Bridge: NSObject, WKScriptMessageHandler {
         weak var owner: NeteaseFingerprint?
 

@@ -1,17 +1,17 @@
 import Foundation
 
-// MARK: - 发现页目录（Widget「每日三首」的 4 类池子 + 热门种子词）
-//
-// 第三十轮起，App 里的「编辑精选」已经下线（换成歌单广场 + 歌手大全）；
-// 这里剩下的 4 类池子只有**主屏幕 Widget「今日精选」**在用（每天轮一类、取 3 首歌名）——
-// 老板决定 Widget 维持现状，所以数据留着，但 App 界面不再读它。
-// 热门音乐的种子词兜底（`hotSeedWords`）也还在用。
-//
-// 这个文件只放数据，不引 SwiftUI：`accentHex` 是十六进制，转 Color 的事在 View 层做，
-// 这样它也能被 CI 的 logic-tests（只有 Foundation）编译。
+
+
+
+
+
+
+
+
+
 enum DiscoverCatalog {
 
-    /// 池子里的一首歌：只有「歌名 + 歌手」，平台 ID 要等用户点开时再去搜（与 Android 一致）
+
     struct Seed: Hashable {
         let name: String
         let singer: String
@@ -19,13 +19,13 @@ enum DiscoverCatalog {
 
     struct Playlist: Identifiable {
         let title: String
-        /// 类别主题色（卡片描边用）；0xRRGGBB
+
         let accentHex: UInt32
         let seeds: [Seed]
         var id: String { title }
     }
 
-    // MARK: 编辑精选（4 类 × 30 首）
+
 
     static let playlists: [Playlist] = [
         Playlist(title: "华语经典", accentHex: 0xF0B45A, seeds: chineseClassics),
@@ -166,7 +166,7 @@ enum DiscoverCatalog {
         Seed(name: "Shallow", singer: "Lady Gaga  Bradley Cooper"),
     ]
 
-    // MARK: 热门种子词（24 个，与 Android HotMusic.SEED_WORDS 一字不差）
+
 
     static let hotSeedWords: [String] = [
         "晴天 周杰伦", "孤勇者 陈奕迅", "七里香 周杰伦", "海阔天空 Beyond",

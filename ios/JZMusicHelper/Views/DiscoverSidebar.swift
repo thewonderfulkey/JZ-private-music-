@@ -1,12 +1,12 @@
 import SwiftUI
 
-// MARK: - 侧边栏（抽屉）
-//
-// 版式参考网易云「发现」页左上角的三横钮 → 左侧抽屉。
-//
-// 2026-11-25 修：上一版把 `.ignoresSafeArea(edges: .vertical)` 加在了**整块面板**上，
-// 于是标题被顶到状态栏底下、和「00:49」叠在一起。正确做法是
-// **背景铺满（可以 ignore）、内容留在安全区**。这一版用 `.background { ... .ignoresSafeArea() }` 实现。
+
+
+
+
+
+
+
 struct SidebarMenuButton: View {
 
     let action: () -> Void
@@ -28,7 +28,7 @@ struct SidebarMenuButton: View {
 struct SidebarOverlay: View {
 
     @Binding var isOpen: Bool
-    /// 点「助眠模式」
+
     let onSleep: () -> Void
 
     private let panelWidth: CGFloat = 300
@@ -54,7 +54,7 @@ struct SidebarOverlay: View {
 
     private var panel: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.l) {
-            // 顶部：应用名（在安全区内，不再压状态栏）
+
             VStack(alignment: .leading, spacing: 4) {
                 Text("JZ 音乐助手").font(.title3.weight(.bold))
                 Text("把夜里的声音调好").font(FontRole.metadata).foregroundStyle(.secondary)
@@ -82,7 +82,7 @@ struct SidebarOverlay: View {
         }
         .padding(.horizontal, Tokens.Spacing.m)
         .frame(maxHeight: .infinity, alignment: .top)
-        // 背景铺满整条（含状态栏），但**内容**留在安全区
+
         .background {
             Tokens.Palette.paperElevated
                 .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.sheet, style: .continuous))

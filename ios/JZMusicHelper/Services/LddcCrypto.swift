@@ -1,21 +1,21 @@
 import Compression
 import Foundation
 
-// MARK: - zlib 解压
-//
-// 用 Compression 框架的流式接口而不是一次性 `compression_decode_buffer`：
-// 真实 KRC/QRC 解出来的 zlib 流后面跟的是补零（8 字节对齐），一次性接口遇到尾部多余字节会判失败，
-// 流式接口在 COMPRESSION_STATUS_END 处就能干净收尾。
+
+
+
+
+
 enum Zlib {
 
-    /// 上一次失败的阶段（测试里打出来定位用）
+
     static var lastError = ""
 
-    /// 解 zlib 包装的数据（RFC 1950：2 字节头 + deflate + 4 字节 Adler-32）
-    ///
-    /// 实测（Xcode 16.4 / macOS 15 SDK）：Apple 的 `COMPRESSION_ZLIB` 解码器实际只吃**裸 deflate**，
-    /// 直接喂 zlib 包装会立刻返回 COMPRESSION_STATUS_ERROR。所以先剥 2 字节头，
-    /// 剩下的（deflate + adler + 可能存在的补零）交给裸流解码——流结束后多余的字节不会被消费。
+
+
+
+
+
     static func inflate(_ data: Data, maxOutput: Int = 8 * 1024 * 1024) -> Data? {
         if data.count > 2, (data[data.startIndex] & 0x0F) == 0x08 {
             let body = Data(data.dropFirst(2))
@@ -24,7 +24,7 @@ enum Zlib {
         return inflateRaw(data, maxOutput: maxOutput)
     }
 
-    /// 裸 deflate 解压
+
     static func inflateRaw(_ data: Data, maxOutput: Int = 8 * 1024 * 1024) -> Data? {
         inflateStream(data, algorithm: COMPRESSION_ZLIB, maxOutput: maxOutput)
     }
@@ -34,10 +34,10 @@ enum Zlib {
         lastError = ""
         guard !data.isEmpty else { return nil }
 
-        // compression_stream 这个 C 结构体在 Swift 里没有零参 init，必须用指针手动建
+
         let streamPointer = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
         defer { streamPointer.deallocate() }
-        // 分配出来是未初始化内存，compression_stream_init 要求 state 字段为 NULL——必须先清零
+
         memset(streamPointer, 0, MemoryLayout<compression_stream>.size)
         guard compression_stream_init(streamPointer, COMPRESSION_STREAM_DECODE, algorithm)
                 == COMPRESSION_STATUS_OK else { lastError = "init 失败"; return nil }
@@ -65,7 +65,7 @@ enum Zlib {
                         if output.count > maxOutput { lastError = "输出超限"; return nil }
                     }
                     if status == COMPRESSION_STATUS_END { return output }
-                    // 输入耗尽却没产出 → 数据被截断，别死循环
+
                     if streamPointer.pointee.src_size == 0 && produced == 0 {
                         lastError = "输入耗尽（status=\(status.rawValue)）"
                         return nil
@@ -78,21 +78,21 @@ enum Zlib {
         }
     }
 }
-// MARK: - 酷狗 KRC / QQ QRC 解密与逐字解析
-//
-// 算法移植自 chenmozhijin/LDDC（GPL-3.0），与 Android `LddcCrypto.kt` 同一套：
-//   · KRC：跳 4 字节头 + 逐字节 XOR + zlib 解压
-//   · QRC：hex 解码 + **QQ 专用 3DES** 解密 + zlib 解压
-//
-// 为什么 3DES 要自己写：QQ 用的是 QQMusicDecoder 的非标准 DES 变体（S 盒输入位序反转），
-// 与系统 CommonCrypto 的 DESede 不互认（Android 侧用 120 组随机向量验证过双向不一致）。
-// 所以这里是从 LDDC 完整移植的软件实现，**不要**图省事换成 CCCrypt。
-//
-// 验证：`ios/SelfTest` 里有真实酷狗 KRC 样本（4192 字节密文 → 63 行逐字歌词）、
-// 合成的 KRC/QRC 样本，以及 6 组 DES 加解密向量（由 Python 独立实现生成）。
+
+
+
+
+
+
+
+
+
+
+
+
 enum LddcCrypto {
 
-    // MARK: 密钥
+
 
     private static let krcKey: [UInt8] = [
         0x40, 0x47, 0x61, 0x77, 0x5E, 0x32, 0x74, 0x47,
@@ -101,9 +101,9 @@ enum LddcCrypto {
 
     private static let qrcKey: [UInt8] = Array("!@#)(*$%123ZXC!@!@#)(NHL".utf8)
 
-    // MARK: KRC
 
-    /// 解密酷狗 KRC（输入为 lyrics.kugou.com/download 返回 content 的 base64 解码字节）
+
+
     static func krcDecrypt(_ encrypted: [UInt8]) -> String? {
         let body = encrypted.count > 4 ? Array(encrypted[4...]) : encrypted
         guard !body.isEmpty else { return nil }
@@ -115,9 +115,9 @@ enum LddcCrypto {
         return String(data: data, encoding: .utf8)
     }
 
-    // MARK: QRC
 
-    /// 解密 QQ QRC（输入为 hex 字符串，来自 musicu.fcg GetPlayLyricInfo 的 lyric 字段）
+
+
     static func qrcDecrypt(hex: String) -> String? {
         let cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty, cleaned.count % 2 == 0 else { return nil }
@@ -142,13 +142,13 @@ enum LddcCrypto {
         return String(data: data, encoding: .utf8)
     }
 
-    // MARK: 逐字解析
+
 
     private static let krcLine = Pattern.make("^\\[(\\d+),(\\d+)\\](.*)$")
     private static let krcWord = Pattern.make("<(\\d+),(\\d+),\\d+>((?:.(?!\\d+,\\d+,\\d+>))*)")
 
-    /// 明文 KRC → 带逐字时间的行。
-    /// KRC 词条是 `<start,dur,offset>文字`，其中 start 是**行内相对毫秒**，这里换算成绝对时间。
+
+
     static func krcToLines(_ plain: String) -> [LyricLine] {
         var out: [LyricLine] = []
         for raw in plain.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -176,8 +176,8 @@ enum LddcCrypto {
         "<Lyric_1 LyricType=\"1\" LyricContent=\"(.*?)\"/>", options: [.dotMatchesLineSeparators])
     private static let qrcWord = Pattern.make("((?:(?!\\(\\d+,\\d+\\)).)*)\\((\\d+),(\\d+)\\)")
 
-    /// 明文 QRC（`<Lyric_1 LyricContent="..."/>`）→ 带逐字时间的行。
-    /// QQ 的 word start 一般是绝对毫秒，但也见过行内相对的投放；用「首词时间 < 行首时间」自适应。
+
+
     static func qrcToLines(_ plain: String) -> [LyricLine] {
         guard let m = qrcContent.match(plain), m.count >= 1 else { return [] }
         let content = m[0]
@@ -204,7 +204,7 @@ enum LddcCrypto {
         return out.sorted { $0.timeMs < $1.timeMs }
     }
 
-    /// 明文 KRC → 标准 LRC 文本（逐字拼接成整行；逐字解析失败时的兜底）
+
     static func krcToLrc(_ plain: String) -> String {
         var sb = ""
         for raw in plain.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -219,7 +219,7 @@ enum LddcCrypto {
         return sb
     }
 
-    /// 明文 QRC → 标准 LRC 文本
+
     static func qrcToLrc(_ plain: String) -> String {
         guard let m = qrcContent.match(plain), m.count >= 1 else { return "" }
         var sb = ""
@@ -240,7 +240,7 @@ enum LddcCrypto {
         String(format: "[%02d:%02d.%03d]", ms / 60000, (ms % 60000) / 1000, ms % 1000)
     }
 
-    // ==================== QQ 专用 3DES（LDDC tripledes 移植） ====================
+
 
     enum Mode { case encrypt, decrypt }
     private static let encryptMode = 1
@@ -403,15 +403,15 @@ enum LddcCrypto {
         return data
     }
 
-    // MARK: 仅供测试
 
-    /// 单块 3DES 加密（生产用不到，`SelfTest` 用它对照 Python 生成的向量，双向验证实现正确）
+
+
     static func tripledesEncryptBlock(_ block: [UInt8]) -> [UInt8] {
         guard block.count == 8 else { return [] }
         return tripledesCrypt(block, tripledesKeySetup(qrcKey, mode: .encrypt))
     }
 
-    /// 单块 3DES 解密
+
     static func tripledesDecryptBlock(_ block: [UInt8]) -> [UInt8] {
         guard block.count == 8 else { return [] }
         return tripledesCrypt(block, tripledesKeySetup(qrcKey, mode: .decrypt))

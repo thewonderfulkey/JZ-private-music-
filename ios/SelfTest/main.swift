@@ -1,21 +1,21 @@
-// 网络层纯逻辑自测（CI 用：macOS runner 上 swiftc 编译 + 直接运行，不碰模拟器、不碰网络）
-//
-// 为什么要有它：这台开发机是 Windows，没有 Swift 工具链；Swift 代码的正确性只能靠 CI。
-// 而「能编译」不等于「口径对」——排序权重、原唱判定、码率区间、酷我文本解析这些数字一旦改了，
-// 界面不会明显崩，只会"这首歌排到后面了""无损下成 128k 了"。所以这里把可判定的口径全部钉成断言。
-//
-// 跑法（CI 里由 .github/workflows/ios-ipa.yml 的 logic-tests job 执行）：
-//   swiftc -Onone -o /tmp/jz-selftest \
-//     ios/JZMusicHelper/Models/Song.swift \
-//     ios/JZMusicHelper/Models/DownloadItem.swift \
-//     ios/JZMusicHelper/Services/*.swift 中网络层若干文件 \
-//     ios/SelfTest/main.swift
-//   /tmp/jz-selftest
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 import Foundation
 import Observation
 
-// MARK: - 断言小工具
+
 
 var passed = 0
 var failed = 0
@@ -41,7 +41,7 @@ func song(_ platform: MusicPlatform, _ name: String, _ singer: String,
          album: album, duration: Double(dur), picURL: nil)
 }
 
-// MARK: - 1 搜索结果排序（SearchRanker）
+
 
 section("SearchRanker 排序口径")
 
@@ -55,9 +55,9 @@ do {
     let ranked = SearchRanker.rank(keyword: "晴天", songs: songs)
     check("裸歌名排在 (Live) 之前", ranked.first?.name == "晴天", "first=\(ranked.first?.name ?? "nil")")
     check("Live 版被排到最后", ranked.last?.name == "晴天 (Live)", "last=\(ranked.last?.name ?? "nil")")
-    // 注意：位次先验是按「各平台自己的第几条」给的（每条平台的首条都 +10），
-    // 所以三个平台的「晴天」都是 50+10=60 分，最后由平台优先级破同分（网易 → 酷我），
-    // QQ 那条因为是该平台第 2 条只有 +6，落到后面。这就是 Android 的真实口径。
+
+
+
     check("平台首条先验 + 同分按平台优先级（网易 → 酷我）",
           ranked.count >= 3 && ranked[0].platform == .netease && ranked[1].platform == .kuwo,
           "order=\(ranked.map(\.platform.rawValue))")
@@ -67,19 +67,19 @@ do {
 }
 
 do {
-    // 平台位次先验：同平台内第 1 名 +10，足以压过完全相等的低名次
+
     let a = song(.qq, "夜曲", "周杰伦", album: "十一月的萧邦", id: "a")
     let b = song(.qq, "夜曲", "周杰伦", album: "十一月的萧邦", id: "b")
     let ranked = SearchRanker.rank(keyword: "夜曲", songs: [b, a])
     check("同分保持原始顺序（稳定排序）", ranked.first?.platformID == "b", "first=\(ranked.first?.platformID ?? "nil")")
 
-    // 去重：同平台同 ID 只留一条
+
     let dup = SearchRanker.rank(keyword: "夜曲", songs: [a, a, b])
     check("同平台同 ID 去重", dup.count == 2, "count=\(dup.count)")
 }
 
 do {
-    // "IVORY TOWER" 查询不应把只叫 "IVORY" 的另一首排到首行（封顶 40 分）
+
     let short = song(.qq, "IVORY", "Someone", id: "s")
     let long = song(.qq, "IVORY TOWER", "Someone", id: "l")
     let ranked = SearchRanker.rank(keyword: "IVORY TOWER", songs: [short, long])
@@ -88,7 +88,7 @@ do {
 }
 
 do {
-    // 专辑维度只对多词查询生效，且"专辑=歌名"的 UGC 不参与
+
     let sameAlbumAsTitle = song(.qq, "晴天", "周杰伦", album: "晴天", id: "x")
     let realAlbum = song(.qq, "晴天", "周杰伦", album: "叶惠美", id: "y")
     let ranked = SearchRanker.rank(keyword: "晴天 叶惠美", songs: [sameAlbumAsTitle, realAlbum])
@@ -96,7 +96,7 @@ do {
           "first=\(ranked.first?.album ?? "nil")")
 }
 
-// MARK: - 2 原唱优选（StudioPick）
+
 
 section("StudioPick 原唱判定")
 
@@ -130,7 +130,7 @@ do {
     check("归并保留录音室版", deduped.first?.platformID == "studio")
 }
 
-// 第三十三轮（老板真机截图：识曲《阁爱你一摆》的「其他版本」六条不同的歌全被打成原唱）
+
 do {
     let originalQQ = song(.qq, "阁爱妳一摆", "茄子蛋", album: "阁爱妳一摆", dur: 278, id: "orig_qq")
     let originalNE = song(.netease, "阁爱妳一摆", "茄子蛋", album: "阁爱妳一摆", dur: 278, id: "orig_ne")
@@ -182,9 +182,9 @@ do {
                                           artist: "茄子蛋", durationSec: 278))
 }
 
-// 第三十四轮（老板真机：点《青花瓷》放出来是 DJ 版）
-// 根因是跨源补源的 sameSong 允许"干净原唱 → 时长只差 3s 的 DJ Wave 版"。
-// 现在原唱只能换到原唱，宁可无源也不能偷偷换版本。
+
+
+
 do {
     let src = song(.kugou, "青花瓷", "周杰伦", album: "我很忙", dur: 239, id: "qh_src")
     let dj = song(.kugou, "青花瓷 (DJ Wave版)", "周杰伦", album: "", dur: 242, id: "qh_dj")
@@ -207,7 +207,7 @@ do {
           !SameSongCrossResolver.sameSong(src: remixSrc, cand: cleanQQ))
 }
 
-// MARK: - 3 歌名/歌手匹配（NameMatch）
+
 
 section("NameMatch 身份校验")
 
@@ -223,14 +223,14 @@ do {
           "got=\(NameMatch.yaohuTitle("晴天 - 周杰伦 * 叶惠美"))")
 }
 
-// MARK: - 3.1 同曲判定（2026-11-19 老板口径：歌手优先 + 时长 ≤4s + 歌名只做辅助）
+
 
 section("同曲判定（译名不同也算同一首）")
 
 do {
     let src = song(.qq, "恋爱的条件", "BESTie (베스티)", album: "Love Options", dur: 194, id: "sim_src")
-    // 2026-11-25 修正口径：歌名重新成为**硬条件**，译名案改走"专辑 + 时长 ≤1 秒"通道。
-    // 所以候选要把专辑带上（真实数据：网易那条的专辑是「연애의 조건 (Love Options)」）。
+
+
     check("译名不同，但同专辑 + 同时长 → 判为同一首（译名通道）",
           NameMatch.sameRecording(src: src,
                                   cand: song(.netease, "연애의 조건 (Love Options)", "BESTie",
@@ -251,7 +251,7 @@ do {
           !NameMatch.sameRecording(src: src,
                                    cand: song(.qq, "LOVE OPTIONS", "BESTie", dur: 194, id: "sim_en")))
 
-    // 2026-11-25 真机事故：《众》播成《侧脸》（同歌手、时长差 2.4 秒）
+
     let zhong = song(.netease, "众", "黄霄雲", album: "众", dur: 215, id: "zhong_ne")
     let ceyanNE = song(.netease, "侧脸", "黄霄雲", album: "侧脸", dur: 218, id: "ceyan_ne")
     let ceyanQQ = song(.qq, "侧脸", "黄霄雲", album: "侧脸", dur: 217, id: "ceyan_qq")
@@ -282,10 +282,10 @@ do {
           NameMatch.versionClass("연애의 조건 (Love Options) (Inst.)") == ["inst"],
           "got=\(NameMatch.versionClass("연애의 조건 (Love Options) (Inst.)"))")
 
-    // 2026-12-10（老板第三次报《雨爱》）：酷我搜「雨爱 杨丞琳」第 6 条是
-    // 「雨爱 (高品质男声)」——男声翻唱，去括号后与原唱完全同名、歌手也写杨丞琳，
-    // 旧闸门（只认"男声版/女版"）漏了它，于是被当成原唱播了出来。
-    // 版本闸必须把它判成"候选多出版本类"直接拒；但原唱跨平台补位不能被误伤。
+
+
+
+
     let yuai = song(.netease, "雨爱", "杨丞琳", album: "雨爱", dur: 260, id: "yuai_ne")
     check("《雨爱》版本类认得出「高品质男声」",
           NameMatch.versionClass("雨爱 (高品质男声)") == ["lang", "quality"],
@@ -300,13 +300,13 @@ do {
                                              album: "雨爱", dur: 260, id: "yuai_kw")))
 }
 
-// MARK: - 3.2 频道号/上传者不认亲（2026-11-22《下一个天亮》串歌）
+
 
 section("频道号/上传者不认亲")
 
 do {
-    // 真实案例（2026-11-22 录屏）：歌手是频道名「我的音乐调频」，名下挂着别的歌，
-    // 时长都撞在 ±4s 里；老口径只认「歌手 + 时长」，于是把别的歌当成了这首的合法音源。
+
+
     let pl = song(.kugou, "下一个天亮", "我的音乐调频", dur: 263, id: "kg_27e25b70")
     let siblingExact = song(.kuwo, "怎么会狠心伤害我", "我的音乐调频", dur: 263, id: "kw_347079287")
     let siblingEdge = song(.kuwo, "简单爱", "我的音乐调频", dur: 267, id: "kw_442871468")
@@ -328,7 +328,7 @@ do {
             cand: song(.kuwo, "下一个天亮", "我的音乐调频", dur: 263, id: "kw_nd"),
             uploaderLike: true))
 
-    // 不误伤真人歌手：周杰伦的搜索页也会带出他别的歌，但他自己那首就在池子里。
+
     let jay = song(.qq, "晴天", "周杰伦", dur: 269, id: "qq_qt")
     let jayPool = [jay,
                    song(.kugou, "夜曲", "周杰伦", dur: 226, id: "kg_yq"),
@@ -347,7 +347,7 @@ do {
             cand: song(.netease, "晴天", "周杰伦", dur: 269, id: "ne_qt"),
             uploaderLike: false))
 
-    // 不误伤译名案（2026-11-19 老板口径）：名字不同但同歌手，池子里只有这一首（括号已被剥掉）。
+
     let krSrc = song(.qq, "恋爱的条件", "BESTie (베스티)", album: "Love Options", dur: 194,
                      id: "kr_src")
     let krCand = song(.netease, "연애의 조건 (Love Options)", "BESTie",
@@ -359,7 +359,7 @@ do {
           SameSongCrossResolver.sameSong(src: krSrc, cand: krCand, uploaderLike: false))
 }
 
-// MARK: - 3.2.1 下载列表顺序：新的在最上面（2026-11-22 老板录屏）
+
 
 section("下载列表顺序：新的在最上面")
 
@@ -380,7 +380,7 @@ do {
           DownloadItem.newestFirst([mid, new, old]).map(\.song.name) == ["新歌", "中间", "老歌"])
     check("空列表不炸", DownloadItem.newestFirst([]).isEmpty)
 
-    // 同一秒完成的一批（批量导入）：后入的在上，且两次调用顺序一致（不能来回跳）
+
     let batchA = item("A", 500)
     let batchB = item("B", 500)
     let batchC = item("C", 500)
@@ -390,7 +390,7 @@ do {
           DownloadItem.newestFirst([batchA, batchB, batchC]).map(\.id)
             == DownloadItem.newestFirst([batchA, batchB, batchC]).map(\.id))
 
-    // 2026-11-22：新下载的那首必须落在**首屏第一行**（分页不能把它挤出去）
+
     check("首屏第一行就是最新那首",
           DownloadListPaging.slices(ongoing: [], failed: [],
                                     finished: DownloadItem.newestFirst([old, mid, new]),
@@ -398,7 +398,7 @@ do {
             .finished.first?.song.name == "新歌")
 }
 
-// MARK: - 3.2.2 下载页搜索：预归一化（2026-11-22 输入一个字母就卡）
+
 
 section("下载页搜索：预归一化")
 
@@ -417,7 +417,7 @@ do {
     check("空查询不算命中（调用方按「全部」处理）",
           !LibrarySearch.matches(blob: blob, key: ""))
     check("不存在的词不命中", !LibrarySearch.matches(blob: blob, key: LibrarySearch.key("晴天")))
-    // 与老口径（逐字段 rank）结论一致：命中/不命中不能变
+
     for q in ["后来", "刘若英", "我等你", "01", "英我等", "晴天"] {
         let old = LibrarySearch.matches(song: s1, fileName: name, query: q)
         let new = LibrarySearch.matches(blob: blob, key: LibrarySearch.key(q))
@@ -425,7 +425,7 @@ do {
     }
 }
 
-// MARK: - 3.2.3 起播挑选：够档立刻起播，起播后不再换源（2026-11-22 开头卡顿）
+
 
 section("起播挑选：不再中途换源")
 
@@ -457,8 +457,8 @@ do {
     check("同档同码率取更快的",
           DownloadResolver.bestForStart([cand(k320, ms: 900), cand(k320, ms: 400)])?.elapsedMs == 400)
     check("一条都没有 → nil", DownloadResolver.bestForStart([]) == nil)
-    // 2026-11-26：起播窗口 1.6 → 2.6s，并多一条"只拿到低档时再等 1.2s"的宽限。
-    // 老板 11-25 录屏 ⑥：窗口太短 → 只有 97kbps 的 cyapi 先回就起播，而 320k 那几家 2–3s 才回。
+
+
     check("起播窗口 2.6s（+低档宽限 1.2s）、够档门槛 = 320k 档（700）",
           DownloadResolver.startWindow == 2.6
             && DownloadResolver.startLowTierGrace == 1.2
@@ -468,13 +468,13 @@ do {
     check("320k 达到「够档」", DownloadResolver.tierOf(k320) >= DownloadResolver.startGoodEnoughTier)
 }
 
-// MARK: - 3.2.4 导入字段取舍：文件标签 > 文件名（2026-11-22 重新导入要手动加载）
+
 
 section("导入字段取舍：文件标签 > 文件名")
 
 do {
-    // 真实案例：真机整批无损是 FLAC，AVFoundation 读不到 Vorbis Comment，
-    // 于是歌名退回文件名（`蔡健雅 - 红色高跟鞋 [网易_妖狐酷我]`），封面也没有。
+
+
     let full = ImportRules.pickImportedFields(tagTitle: "红色高跟鞋", tagArtist: "蔡健雅",
                                               tagAlbum: "若你碰到他",
                                               fileTitle: "红色高跟鞋 [网易_妖狐酷我]",
@@ -499,7 +499,7 @@ do {
     check("空白标签当作没有", blank.title == "晴天" && blank.artist == "周杰伦" && blank.guessed,
           "\(blank)")
 
-    // flac 读回来三项齐 → 导入不再联网补料（第 54 轮口径）
+
     var fields = DownloadCompanion.ID3Tags.Fields()
     fields.title = "红色高跟鞋"
     fields.artist = "蔡健雅"
@@ -511,7 +511,7 @@ do {
           !DownloadCompanion.LocalTagRules.isSelfContained(fields: fields))
 }
 
-// MARK: - 3.2.5 存储自检：孤儿/临时残留的判定（2026-11-22 空间翻倍）
+
 
 section("存储自检：孤儿与临时残留")
 
@@ -548,7 +548,7 @@ do {
     check("旁车不按孤儿判", !StorageAuditRules.isOrphan(fileName: "A.lrc", referenced: refs))
 }
 
-// MARK: - 3.2.7 写回范围：已对齐的不重复写（2026-11-22 老板："新歌写回会把老歌再写一遍"）
+
 
 section("写回范围：已对齐的不重复写")
 
@@ -586,15 +586,15 @@ do {
           "\(split.targets.map(\.song.name))")
     check("跳过的只算已对齐且有文件的（B 一条）", split.skipped == 1, "\(split.skipped)")
 
-    // 2026-11-22（老板：合并前写回过、合并后文件没了，之后总报"写回失败"）：
-    // 记录还在、文件已不在 → 打个标记，之后写回/检测都跳过它，不再天天报。
+
+
     let dead = item("英雄", truth: broken, fileMissingFlag: true)
     check("文件已不在的记录 → 不再要求写", !SongInfoWriteRules.needsWrite(dead))
     check("文件已不在的记录不进待写名单",
           !SongInfoWriteRules.pending([dead]).targets.contains { $0.id == dead.id })
 }
 
-// MARK: - 3.2.8 整理重复的批量计划（2026-11-22：点一下卡 10 秒）
+
 
 section("整理重复：批量计划（口径不变，只是算法）")
 
@@ -607,7 +607,7 @@ do {
                      status: status, totalBytes: bytes,
                      createdAt: Date(timeIntervalSince1970: 1))
     }
-    // 同一条录音（同名同歌手同时长），320 vs 无损 → 留字节多的那条
+
     let hi = dl("晴天", "周杰伦", dur: 269, bytes: 40_000_000, id: "a")
     let lo = dl("晴天", "周杰伦", dur: 269, bytes: 10_000_000, id: "b")
     let plan = DuplicateSweep.plan([hi, lo])
@@ -626,29 +626,29 @@ do {
           DuplicateSweep.plan([dl("晴天", "周杰伦", dur: 269, bytes: 20, id: "g"),
                                dl("晴天", "周杰伦", dur: 269, bytes: 10, id: "h",
                                   status: .downloading)]).isEmpty)
-    // 时长未知：规则允许"一边未知 + 歌名归一后相等"就算同一条
+
     check("时长未知 vs 有时长、同名同歌手 → 合并",
           DuplicateSweep.plan([dl("晴天", "周杰伦", dur: 0, bytes: 20, id: "i"),
                                dl("晴天", "周杰伦", dur: 269, bytes: 10, id: "j")]).merged == 1)
-    // kbps 相同 → 保留先出现的（与旧实现一致）
+
     let firstSame = dl("夜曲", "周杰伦", dur: 226, bytes: 5_000_000, id: "k")
     let secondSame = dl("夜曲", "周杰伦", dur: 226, bytes: 5_000_000, id: "l")
     let tie = DuplicateSweep.plan([firstSame, secondSame])
     check("kbps 相同：保留先出现的那条",
           tie.losers == [secondSame.id], "losers=\(tie.losers)")
-    // 2026-11-22（老板："《英雄》被去重之后每次播放加载都要 1-2 秒"）：
-    // 每个 loser 都必须能追到它被并进的那条（收藏/最近播放按这个映射改引用，否则
-    // 播放时按 song.id 找不到本地文件，就会回落联网取流）。
+
+
+
     check("每个被并走的条目都记下了幸存那条",
           plan.losers.allSatisfy { plan.winnerOf[$0] == hi.id },
           "winnerOf=\(plan.winnerOf.count)")
     check("幸存那条不许落在被删名单里（链式归并要展开到最终那条）",
           plan.losers.allSatisfy { !plan.losers.contains(plan.winnerOf[$0] ?? hi.id) })
 
-    // 规模口径：600 首跑完且不误合并。
-    // 注意：歌名/歌手都要**互不相干**、时长两两相差 >4s —— 否则按项目自己的「同一条录音」口径
-    // （歌名相似 ≥0.75 + 同歌手 + 时长相近）它们本来就该合并（我第一版测试数据就踩了这个：
-    // 歌10 与 歌130 同歌手同时长、LCS 0.75 → 真的算同一条）。
+
+
+
+
     let many = (0..<600).map { i in
         dl("曲目编号\(i)甲", "演唱者\(i)", dur: 100 + i * 10,
            bytes: Int64(1_000_000 + i * 1000), id: "m\(i)")
@@ -658,7 +658,7 @@ do {
           "merged=\(bigPlan.merged)")
 }
 
-// MARK: - 3.3 下载链排名（2026-11-19 老板口径：全收集 → 身份淘汰 → 打分排序 → 取第一 → 校验 → 退第二）
+
 
 section("下载链排名与下载前校验")
 
@@ -701,7 +701,7 @@ do {
           NameMatch.yaohuSearchKey(name: "晴天", singer: "周杰伦") == "晴天周杰伦")
 }
 
-// MARK: - 4 音质判定（QualityFacts + SniffHead）
+
 
 section("音质探测与档位判定")
 
@@ -718,7 +718,7 @@ do {
 }
 
 do {
-    // 实测基线：cyapi 的 QQ 直链 97kbps m4a，必须判成"标准"，不能标高品
+
     let qq = StreamVerifier.AudioFacts(container: "m4a", totalBytes: 3_280_000)
     let (q1, ext1) = QualityFacts.of(qq, durationSec: 269)
     check("3.28MB / 269s 的 m4a → 标准 128k", q1 == .standard, "got=\(q1.rawValue)")
@@ -726,34 +726,34 @@ do {
     check("97kbps 不命中高品 320k",
           !QualityFacts.matches(.high, container: "m4a", kbps: QualityFacts.kbps(3_280_000, 269)))
 
-    // 实测基线：gdstudio 320k = 10.83MB / 269s
+
     let netease = StreamVerifier.AudioFacts(container: "mp3", totalBytes: 10_830_000)
     let (q2, _) = QualityFacts.of(netease, durationSec: 269)
     check("10.83MB / 269s 的 mp3 → 高品 320k", q2 == .high, "got=\(q2.rawValue)")
     check("320kbps 命中高品 320k",
           QualityFacts.matches(.high, container: "mp3", kbps: QualityFacts.kbps(10_830_000, 269)))
 
-    // flac 容器不需要算码率就能定档
+
     let flac = StreamVerifier.AudioFacts(container: "flac", totalBytes: 55_397_039)
     let (q3, ext3) = QualityFacts.of(flac, durationSec: 269)
     check("flac 容器 → 无损", q3 == .lossless && ext3 == "flac", "got=\(q3.rawValue)/\(ext3)")
     check("无损容器命中无损档", QualityFacts.matches(.lossless, container: "flac", kbps: 1647))
 
-    // 算不出码率（kbps=0）→ 一律不算命中
+
     check("kbps=0 不算命中任何档", !QualityFacts.matches(.standard, container: "mp3", kbps: 0))
     check("kbps=0 时 of() 往低标", {
         let (q, _) = QualityFacts.of(StreamVerifier.AudioFacts(container: "mp3", totalBytes: 0), durationSec: 0)
         return q == .standard
     }())
 
-    // 区间边界
+
     check("255kbps 命中标准", QualityFacts.matches(.standard, container: "mp3", kbps: 255))
     check("256kbps 不算标准", !QualityFacts.matches(.standard, container: "mp3", kbps: 256))
     check("600kbps 命中高品上界", QualityFacts.matches(.high, container: "mp3", kbps: 600))
     check("601kbps 不算高品", !QualityFacts.matches(.high, container: "mp3", kbps: 601))
 
-    // r122：探测链（peek 的纯函数部分）与按域名 Referer
-    // 真机上 bytes(for:) 读不到 126.net 的字节，导致整条后端被判"没源"；这里钉住 peek 的判定口径
+
+
     let flacResp = HTTPURLResponse(url: URL(string: "https://m801.music.126.net/x.flac")!,
                                    statusCode: 206, httpVersion: "HTTP/2",
                                    headerFields: ["Content-Range": "bytes 0-4095/26281333",
@@ -783,8 +783,8 @@ do {
     check("QQ 域用 QQ Referer",
           StreamVerifier.referer(forHost: "isure.stream.qqmusic.qq.com") == "https://y.qq.com/")
 
-    // r123：gdstudio 搜索兜底（官方 /api/search/get 在真机上对 iOS 回空/卡死）
-    // 映射的纯函数部分钉死，避免"兜底看着有代码、实际映射不出候选"
+
+
     let gdItems: [[String: Any]] = [
         ["id": "27867073", "name": "연애의 조건 (Love Options)",
          "artist": ["BESTie"], "album": "연애의 조건 (Love Options)"],
@@ -800,13 +800,13 @@ do {
     check("artist 字符串直接用", mapped.count == 2 && mapped[1].singer == "BESTie")
     check("兜底候选没有时长（让 sameSong 跳过时长闸门）", mapped.allSatisfy { $0.durationSec == 0 })
 
-    // 时长未知时靠接口自报 br 定档：1086kbps 必须判无损
+
     check("接口自报 1086kbps → 无损",
           QualityFacts.quality(container: "unknown", kbps: 1086) == .lossless)
     check("接口自报 320kbps → 高品",
           QualityFacts.quality(container: "unknown", kbps: 320) == .high)
 
-    // r124：Meting 搜索结果里没有 id，得从 url 的 query 里抠（第三兜底源）
+
     check("meting url 抠出网易 id",
           NeteaseSearchAdapter.neteaseId(fromMetingURL:
             "https://api.qijieya.cn/meting/?server=netease&type=url&id=27867073") == "27867073")
@@ -824,7 +824,7 @@ do {
         ["name": "别的平台", "artist": "X",
          "url": "https://api.qijieya.cn/meting/?server=tencent&type=url&id=999"],
     ]
-    // r125：韩文歌名 NFC/NFD 混用时，同曲判定必须仍然通过（2.4.22 真机上检索到 10 条却全被丢）
+
     let nfcName = "연애의 조건 (Love Options)".precomposedStringWithCanonicalMapping
     let nfdName = nfcName.decomposedStringWithCanonicalMapping
     check("NFC/NFD 混用的歌名判为同一首", NameMatch.titleMatches(nfdName, nfcName))
@@ -857,8 +857,8 @@ do {
     check("meting 映射：只留网易 + 按 id 去重", metingSongs.count == 1
             && metingSongs.first?.platformID == "27867073", "got=\(metingSongs.count)")
 
-    // MARK: r120《연애의 조건》事故的两条根因
-    // ① 126.net 的部分 fLaC 前面挂了一段 ID3v2，旧实现只看偏移 0 → 把真无损判成 mp3
+
+
     let id3PrefixedFlac: [UInt8] = Array("ID3".utf8) + [4, 0, 0, 0, 0, 0, 0] + Array("fLaC".utf8)
     check("ID3v2 前缀 + fLaC（前 16 字节内）→ flac",
           StreamVerifier.sniffHead(id3PrefixedFlac) == "flac",
@@ -866,7 +866,7 @@ do {
     check("ID3v2 前缀的 fLaC 命中无损档",
           QualityFacts.matches(.lossless, container: "flac", kbps: 1087))
 
-    // ② of() 与 matches() 必须同一口径：1087kbps（容器认不出）既算命中无损、也要标成无损
+
     let highBitrate = StreamVerifier.AudioFacts(container: "mp3", totalBytes: 26_281_333)
     let (qHi, extHi) = QualityFacts.of(highBitrate, durationSec: 194)
     check("1087kbps（容器认不出）→ 无损，不再标 320k", qHi == .lossless, "got=\(qHi.rawValue)")
@@ -875,7 +875,7 @@ do {
     check("无损档的容器后缀优先取探测值（此处 mp3，改名时以实测容器为准）",
           extHi == "mp3", "ext=\(extHi)")
 
-    // 自检不变式：of() 给出的档位，必须能被 matches() 认成同一档
+
     for (container, kb) in [("flac", 1647), ("mp3", 1087), ("mp3", 320), ("mp3", 128), ("m4a", 97)] {
         let facts = StreamVerifier.AudioFacts(container: container,
                                              totalBytes: Int64(kb) * 194 / 8 * 1000)
@@ -886,7 +886,7 @@ do {
     }
 }
 
-// MARK: - 4.1 下载换源时的平台优先次序（r120）
+
 
 section("下载换源平台优先次序")
 
@@ -905,7 +905,7 @@ do {
             && SameSongCrossResolver.downloadPlatformRank(.qq, want: .high) == 3)
 }
 
-// MARK: - 5 酷我文本解析
+
 
 section("KuwoParser（非 JSON 格式 + 相关性过滤）")
 
@@ -930,7 +930,7 @@ do {
     check("变体识别 纯音乐", KuwoParser.isVariant("晴天 (纯音乐)"))
     check("原版不算变体", !KuwoParser.isVariant("晴天"))
 
-    // 核心回归：两词查询不能被整串相关性过滤杀成 0 条（Android v2.1.95 的缺陷）
+
     let two = KuwoParser.relevantRecords(records, keyword: "晴天 周杰伦")
     check("两词查询有结果（旧口径为 0）", two.count >= 2, "count=\(two.count)")
     let one = KuwoParser.relevantRecords(records, keyword: "晴天")
@@ -939,7 +939,7 @@ do {
     check("不相关查询返回空", none.isEmpty, "count=\(none.count)")
 }
 
-// MARK: - 6 HTML 实体与转义
+
 
 section("KuwoParser 边界")
 
@@ -949,13 +949,13 @@ do {
     check("单引号转义还原", rec?["ARTIST"] == "A'B", "got=\(rec?["ARTIST"] ?? "nil")")
     check("非字典文本返回 nil", KuwoParser.parseSingleQuotedDict("not a dict") == nil)
 
-    // 值里带逗号/括号不能把记录切坏
+
     let tricky = "{'SONGNAME':'歌 (Live), 第二版','ARTIST':'某人'}"
     let chunks = KuwoParser.splitTopLevel("[\(tricky),{'SONGNAME':'x','ARTIST':'y'}]")
     check("引号内逗号不切分", chunks.count == 2, "count=\(chunks.count)")
 }
 
-// MARK: - 7 源挑选（SourcePicker）
+
 
 section("SourcePicker 择优")
 
@@ -967,23 +967,23 @@ do {
                                quality: .high, format: "m4a", note: "", directId: true,
                                kbps: 320, totalBytes: 10_000_000)
     check("无损档优先无损", SourcePicker.pick([highM4a, lossless], want: .lossless)?.url == "a")
-    // Android 的取舍：高品档里「按平台 ID 直连」优先于搜索式取流，
-    // 所以 QQ 的 m4a 直链（3 分）会压过搜索式无损（3 分 -1 = 2 分）——这是有意为之，不是 bug。
+
+
     let pickedHigh = SourcePicker.pick([highM4a, lossless], want: .high)
     check("高品档优先「按 ID 直连」的后端", pickedHigh?.url == "b", "picked=\(pickedHigh?.url ?? "nil")")
 }
 
-// MARK: - 7b 落月 QQ（机会性真 320k）：档位映射 / 加密包闸门 / 信封解析
+
 
 section("落月 QQ 适配器")
 
 do {
-    // 档位码：只用 6/8/10，绝不落到 11/13/14/16（hires / atmos / master）
+
     check("标准档 → quality 6", LuoyueQQAdapter.vkeysQuality(.standard) == 6)
     check("高品档 → quality 8", LuoyueQQAdapter.vkeysQuality(.high) == 8)
     check("无损档 → quality 10", LuoyueQQAdapter.vkeysQuality(.lossless) == 10)
 
-    // 加密包闸门：实测《大鱼》320k 回的就是 .mgg（O8M 前缀），HTTP 200 + 11.7MB 但放不出声
+
     check("拦 .mgg 加密包",
           LuoyueQQAdapter.isEncryptedQQ(
             "http://wx.music.tc.qq.com/O8M0003ae8GI3mQimV.mgg?guid=yibaihotapi&vkey=x"))
@@ -996,7 +996,7 @@ do {
           !LuoyueQQAdapter.isEncryptedQQ(
             "http://ws.stream.qqmusic.qq.com/M800003Qui1q2u1Zho.mp3?guid=0&vkey=x"))
 
-    // 信封解析：它的失败**也是 HTTP 200**，只靠状态码会把"账号被风控"当成成功
+
     let okEnvelope: [String: Any] = ["code": 200, "data": ["url": "https://a/b.mp3"]]
     check("code=200 取 data.url", (try? LuoyueQQAdapter.parse(okEnvelope)) == "https://a/b.mp3")
 
@@ -1016,7 +1016,7 @@ do {
     check("data 直接是字符串也认", (try? LuoyueQQAdapter.parse(dataString)) == "https://a/c.mp3")
 }
 
-// MARK: - 8 目标档判定
+
 
 section("DownloadResolver.isExact")
 
@@ -1031,16 +1031,16 @@ do {
     check("时长未知时退回档位桶", DownloadResolver.isExact(unknownDur, want: .standard, durationSec: 0))
 }
 
-// MARK: - 9 播放推进规则（PlaybackRules）
+
 
 section("PlaybackRules 播放推进")
 
 do {
-    // 单曲循环：还是当前这首（不是停止）
+
     check("单曲循环原地重播",
           PlaybackRules.nextIndex(count: 5, current: 2, mode: .singleLoop, randomIn: { _ in 0 }) == 2)
 
-    // 列表循环：顺序取模，最后一首回到第 0 首
+
     check("列表循环前进",
           PlaybackRules.nextIndex(count: 5, current: 2, mode: .listLoop, randomIn: { _ in 0 }) == 3)
     check("列表循环末尾回到开头",
@@ -1048,7 +1048,7 @@ do {
     check("列表循环上一首从 0 绕到末尾",
           PlaybackRules.previousIndex(count: 5, current: 0, mode: .listLoop, randomIn: { _ in 0 }) == 4)
 
-    // 随机：不允许随机到自己（注入一个"总是返回当前"的随机源来逼出兜底分支）
+
     let shuffleSameAsCurrent = PlaybackRules.nextIndex(
         count: 5, current: 2, mode: .shuffle, randomIn: { _ in 2 })
     check("随机不会随机到自己", shuffleSameAsCurrent != 2, "got=\(String(describing: shuffleSameAsCurrent))")
@@ -1057,17 +1057,17 @@ do {
     check("空队列没有下一首",
           PlaybackRules.nextIndex(count: 0, current: 0, mode: .listLoop, randomIn: { _ in 0 }) == nil)
 
-    // 空队列 / 越界不崩
+
     check("空队列没有上一首",
           PlaybackRules.previousIndex(count: 0, current: 3, mode: .shuffle, randomIn: { _ in 0 }) == nil)
 }
 
 do {
-    // 时长防线：差 >25s 才算"不是同一份音频"
-    //
-    // r66：原来是 5s，可"同一首歌的另一个剪辑"（多一段尾奏/前奏）动辄差 10~20 秒，
-    // 那首歌本身没问题，却被判成坏源反复换源。真正的"冒充"（30 秒试听、别的歌）差得更远，
-    // 所以门槛放宽到 25s；而且现在时长会跟着 AVPlayer 学会的真实值走（AudioPlayer.adoptDuration）。
+
+
+
+
+
     check("时长容差 = 25 秒", PlaybackRules.durationToleranceSec == 25)
     check("时长一致不拦", !PlaybackRules.durationMismatch(actual: 269, expected: 269))
     check("差 4s 不拦", !PlaybackRules.durationMismatch(actual: 273, expected: 269))
@@ -1078,12 +1078,12 @@ do {
     check("曲目时长未知不拦", !PlaybackRules.durationMismatch(actual: 300, expected: 0))
     check("实际时长未知不拦", !PlaybackRules.durationMismatch(actual: .nan, expected: 269))
 
-    // 连跳上限 3
+
     check("连跳 2 首继续", !PlaybackRules.shouldStopAfterSkips(2))
     check("连跳 3 首停下", PlaybackRules.shouldStopAfterSkips(3))
     check("停下的提示是完整句子", PlaybackRules.skipMessage(3).contains("3"))
 
-    // 四态循环顺序：单曲 → 列表 → 随机 → 心动 → 单曲
+
     check("模式循环顺序",
           PlayMode.singleLoop.cycled() == .listLoop
           && PlayMode.listLoop.cycled() == .shuffle
@@ -1091,7 +1091,7 @@ do {
           && PlayMode.heartbeat.cycled() == .singleLoop)
     check("四种模式都有文案", PlayMode.allCases.allSatisfy { !$0.displayName.isEmpty })
 
-    // 心动模式的队列口径：index+1，末尾是 nil（绝不取模回到开头）
+
     check("心动：下一首是 index+1",
           PlaybackRules.nextIndex(count: 5, current: 1, mode: .heartbeat, randomIn: { _ in 0 }) == 2)
     check("心动：最后一首没有下一首",
@@ -1102,7 +1102,7 @@ do {
           PlaybackRules.previousIndex(count: 5, current: 0, mode: .heartbeat, randomIn: { _ in 0 }) == nil)
 }
 
-// MARK: - 9.5 心动模式（画像 / 排序 / 新旧调度）
+
 
 section("心动模式五通道与调度")
 
@@ -1113,7 +1113,7 @@ do {
           && HeartbeatRules.wImport > HeartbeatRules.wSearch
           && HeartbeatRules.wSearch > HeartbeatRules.wPlay)
 
-    // 1/3 旧 → 新 新 旧 循环；第 1 首永远是新的（刚切进来先给新歌）
+
     let pattern = (1...6).map { HeartbeatRules.wantsOld(position: $0, oldShare: 1.0 / 3.0) }
     check("1/3 旧 → 新新新旧新新", pattern == [false, false, true, false, false, true], "\(pattern)")
     check("0 旧 → 永远新",
@@ -1126,8 +1126,8 @@ do {
 
 do {
     let now = Date()
-    // 条数差 10 倍：30 次播放（周杰伦） vs 3 次下载（林俊杰）
-    // 直接按条数加权的话播放一定赢；饱和之后下载通道上限 1.0、播放 0.4，应当是下载赢。
+
+
     var plays: [HeartbeatPlayEvent] = []
     for i in 0..<30 {
         plays.append(HeartbeatPlayEvent(
@@ -1188,7 +1188,7 @@ do {
 }
 
 do {
-    // MMR：同款（同歌手）分数更高，也要让位给"不像的那首"
+
     let recent = [song(.qq, "最近这首", "周杰伦", id: "r1")]
     let same = HeartbeatScored(song: song(.qq, "同款", "周杰伦", id: "a1"),
                                score: 90, reason: .artist, detail: "周杰伦")
@@ -1210,7 +1210,7 @@ do {
     check("热歌榜池上限是 20 首", HeartbeatRules.hotPoolLimit == 20)
 }
 
-// 第四十三轮：导入歌单作为第五通道（老板："心动模式加一个权重，也可以根据用户导入的歌单推荐"）
+
 do {
     let now = Date()
     let imports: [(song: Song, at: Date)] = [
@@ -1227,7 +1227,7 @@ do {
     let empty = HeartbeatRules.buildProfile(downloads: [], favorites: [], searches: [], plays: [], now: now)
     check("没有导入歌单时画像仍为空", empty.isEmpty)
 
-    // 一个下载 vs 两张歌单里的两首：权重顺序 1.00 > 0.70，下载仍应更亲
+
     let downloaded = [(song: song(.qq, "江南", "林俊杰", id: "dl1"), at: now)]
     let mixed = HeartbeatRules.buildProfile(downloads: downloaded, favorites: [], searches: [],
                                             plays: [], imports: imports, now: now)
@@ -1272,7 +1272,7 @@ do {
           HeartbeatRules.reasonText(.playlist, detail: "") == "来自你导入的歌单")
 }
 
-// MARK: - 10 歌词：清洗、LRC、逐字解密
+
 
 section("歌词清洗与 LRC 解析")
 do {
@@ -1345,13 +1345,13 @@ func hexToBytes(_ hex: String) -> [UInt8] {
 }
 
 do {
-    // 先单独验解压底座：这一层不通，KRC/QRC 全都解不开
+
     let hello = Zlib.inflate(Data(hexToBytes(LyricsFixtures.zlibHelloHex)))
     let helloText = hello.flatMap { String(data: $0, encoding: .utf8) }
     check("zlib 解压底座可用（zlib 包装）", helloText == "hello world",
           "err=\(Zlib.lastError) out=\(helloText ?? "nil")")
 
-    // 对照：裸 deflate（无 zlib 头）也必须能解——SDK 的 COMPRESSION_ZLIB 实际吃裸流
+
     let rawBytes = hexToBytes(LyricsFixtures.rawDeflateHelloHex)
     let rawOut = Zlib.inflateRaw(Data(rawBytes))
     check("裸 deflate 可用",
@@ -1360,7 +1360,7 @@ do {
 }
 
 do {
-    // —— 真实数据：4192 字节 KRC 密文 → 63 行逐字歌词
+
     guard let data = Data(base64Encoded: LyricsFixtures.realKrcBase64) else {
         check("真实 KRC base64 可解码", false)
         exit(1)
@@ -1386,7 +1386,7 @@ do {
 }
 
 do {
-    // —— 合成 KRC：逐字节往返
+
     guard let data = Data(base64Encoded: LyricsFixtures.synthKrcBase64),
           let plain = LddcCrypto.krcDecrypt([UInt8](data)) else {
         check("合成 KRC 解密成功", false, "err=\(Zlib.lastError)")
@@ -1405,7 +1405,7 @@ do {
         guard lines.count > 1, let w = lines[1].words.first else { return false }
         return w.startMs == lines[1].timeMs
     }())
-    // 逐字拼接 = 整行文本（这是渲染层逐字染色的前提）
+
     check("逐字拼接与整行一致", {
         guard let first = lines.first else { return false }
         return first.words.map(\.text).joined().trimmingCharacters(in: .whitespaces) == first.text
@@ -1415,7 +1415,7 @@ do {
 }
 
 do {
-    // —— 合成 QRC：hex → 3DES → inflate → 逐字
+
     let plain = LddcCrypto.qrcDecrypt(hex: LyricsFixtures.synthQrcHex)
     check("合成 QRC 解密成功", plain != nil)
     if let plain {
@@ -1435,7 +1435,7 @@ do {
 }
 
 do {
-    // —— DES：与 Python 独立实现逐字节对齐（双向）
+
     for (index, vector) in LyricsFixtures.desVectors.enumerated() {
         let plain = hexToBytes(vector.plain)
         let cipher = hexToBytes(vector.cipher)
@@ -1450,7 +1450,7 @@ do {
     }
 }
 
-// MARK: - 11 LDDC 评分（与 Python 参考实现对照）
+
 
 section("LDDC 评分口径")
 
@@ -1472,7 +1472,7 @@ do {
 }
 
 do {
-    // 与 tools/ios/ref_match.py（照 Kotlin 独立转写的 Python 实现）逐条对齐
+
     for (index, v) in LyricsFixtures.matchVectors.enumerated() {
         let ts = LddcMatch.titleScore(v.title, v.candidateTitle)
         let asScore = LddcMatch.artistScore(v.artist, v.candidateArtist)
@@ -1485,7 +1485,7 @@ do {
         check("评分向量 \(index + 1) 总分", abs(total - v.total) < 0.01,
               "\(total) vs \(v.total)")
     }
-    // 反例：词完全对不上时要落在及格线以下（否则会把别的歌的歌词贴上来）
+
     let wrong = LddcMatch.score(title: "晴天", candidateTitle: "夜曲",
                                 artist: "周杰伦", candidateArtist: "蔡健雅")
     check("完全不对的候选不及格", wrong < LddcMatch.minScore, "score=\(wrong)")
@@ -1493,7 +1493,7 @@ do {
     check("时长容差 = 4 秒", LddcMatch.durationToleranceSec == 4)
 }
 
-// MARK: - 12 酷我歌词时间解析
+
 
 section("酷我歌词时间")
 
@@ -1506,7 +1506,7 @@ do {
     check("缺失无效", KwLyrics.parseTimeMs(nil) == nil)
 }
 
-// MARK: - 13 酷狗签名（与 Python 参考实现逐字节对照）
+
 
 section("酷狗签名参数")
 
@@ -1527,7 +1527,7 @@ do {
           "\n  got: \(lyric)\n  exp: \(LyricsFixtures.kgLyricQuery)")
 }
 
-// MARK: - 14 封面兜底规则
+
 
 section("封面兜底（严格匹配）")
 
@@ -1555,8 +1555,8 @@ do {
                                        candidateName: "  ", candidateSinger: "周杰伦"))
     check("歌手片段拆分（斜杠）", CoverResolver.singerParts("A / B") == ["a", "b"],
           "\(CoverResolver.singerParts("A / B"))")
-    // 2026-11-26 真机：录屏里《恋爱脑中》等歌一直没封面，但三级腿其实都有真封面——
-    // 旧口径只按「/」拆歌手，「阿肆&TizzyT」vs「阿肆/TizzyT」交集为空，三级全拒。
+
+
     check("歌手分隔符不同也算同一首（& vs /）",
           CoverResolver.isStrictMatch(name: "恋爱脑中", singer: "阿肆&TizzyT",
                                       candidateName: "恋爱脑中", candidateSinger: "阿肆/TizzyT"))
@@ -1564,7 +1564,7 @@ do {
           CoverResolver.isStrictMatch(
               name: "茶花开了，该回家了(说唱版-王睿卓&加木)", singer: "小酒",
               candidateName: "茶花开了，该回家了", candidateSinger: "王睿卓/加木"))
-    // 2026-11-26 真机第二轮：标题带"歌名-《剧名》主题曲"、歌手一中一洋（Spitz / スピッツ）
+
     check("标题带后缀时按『短名被长名包含』认",
           CoverResolver.isStrictMatch(name: "空も飛べるはず-《白线流》日剧主题曲",
                                       singer: "Spitz (スピッツ)",
@@ -1592,7 +1592,7 @@ do {
     check("缓存键 = 歌名|歌手", CoverResolver.cacheKeyFor(kugouNew) == "晴天|周杰伦")
 }
 
-// MARK: - 下载校验（P2）
+
 
 section("下载校验：95% 体积 / 仅 Wi-Fi / 档位顺序")
 
@@ -1625,12 +1625,12 @@ do {
     check("体积未知写待核对", DownloadGuard.sizeText(0) == "待核对")
 }
 
-// MARK: - 发现页口径（轮换 / 原版判定 / 榜单 / 猜你喜欢）
+
 
 section("发现页口径：每日轮换 / 原版判定 / 榜单挑选")
 
 do {
-    // ① 每日轮换
+
     let pool = Array(0..<10)
     check("轮换取前 3 首", DiscoverRules.rotate(pool, day: 0, take: 3) == [0, 1, 2])
     check("轮换按天滑窗", DiscoverRules.rotate(pool, day: 7, take: 3) == [7, 8, 9])
@@ -1639,8 +1639,8 @@ do {
     check("take 超过池子按池子长度", DiscoverRules.rotate(pool, day: 0, take: 99).count == 10)
     check("空池子返回空", DiscoverRules.rotate([Int](), day: 3, take: 5).isEmpty)
 
-    // ①.5 热歌榜换榜核对（r121：老板"19 号了还显示 11-17 的内容"）
-    // 旧口径"每个进程只查一次"在 App 后台挂几天时永远不核对，所以这里钉住新的节流规则
+
+
     check("从没查过 → 要查", DiscoverRules.needsHotRevalidate(lastCheckAt: nil, lastCheckDay: -1,
                                                           today: 100, now: Date()))
     check("跨本地日 → 必查（哪怕 1 秒前刚查过）",
@@ -1654,7 +1654,7 @@ do {
                                            lastCheckDay: 100, today: 100, now: Date()))
     check("核对间隔是 10 分钟", DiscoverRules.hotRevalidateIntervalSec == 600)
 
-    // ② 原版判定
+
     check("去括号版本", DiscoverRules.coreName("晴天 (Live)") == "晴天",
           DiscoverRules.coreName("晴天 (Live)"))
     check("去中文括号", DiscoverRules.coreName("晴天（伴奏）") == "晴天",
@@ -1667,7 +1667,7 @@ do {
     check("原版分高于 Live 版",
           DiscoverRules.plainScore("晴天") > DiscoverRules.plainScore("晴天 (Live)"))
 
-    // ③ 歌手归一
+
     check("合唱取第一个歌手", DiscoverRules.singerKey("陈奕迅/华语群星") == "陈奕迅",
           DiscoverRules.singerKey("陈奕迅/华语群星"))
     check("单人歌手不变", DiscoverRules.singerKey("周杰伦") == "周杰伦")
@@ -1677,7 +1677,7 @@ do {
              album: "", duration: 200, picURL: nil)
     }
 
-    // ④ 榜单挑选：同曲只留原版、同歌手 ≤2、凑不满不硬凑
+
     let candidates = [
         mkSong("晴天", "周杰伦", "1"),
         mkSong("晴天 (Live)", "周杰伦", "2"),
@@ -1696,14 +1696,14 @@ do {
     check("剔除听过的（按核心歌名）",
           DiscoverRules.pick(candidates, limit: 7, excluding: ["晴天"]).allSatisfy { $0.name != "晴天" })
 
-    // ⑤ 猜你喜欢的关键词
+
     let recent = [mkSong("晴天", "周杰伦", "a"), mkSong("七里香", "周杰伦", "b"),
                   mkSong("演员", "薛之谦", "c")]
     check("关键词按歌手去重并保序",
           DiscoverRules.guessKeywords(from: recent, limit: 5) == ["周杰伦", "薛之谦"],
           "\(DiscoverRules.guessKeywords(from: recent, limit: 5))")
 
-    // ⑥ 目录本身
+
     check("Widget「每日三首」4 类池子", DiscoverCatalog.playlists.count == 4)
     check("每类 30 首", DiscoverCatalog.playlists.allSatisfy { $0.seeds.count == 30 },
           "\(DiscoverCatalog.playlists.map { $0.seeds.count })")
@@ -1715,7 +1715,7 @@ do {
           })
 }
 
-// MARK: - 识曲打分（P3）
+
 
 section("识曲主结果：时长闸门（v2.4.139）")
 func fixSong(_ id: String, _ name: String, _ dur: Double,
@@ -1739,7 +1739,7 @@ check("差 6s 不选",
 check("未知时长不硬拒",
       RecognizeResolveRules.pick(from: [fixSong("unknown", "夜曲", 0)], candidate: nightCand)?.id == "kugou_unknown")
 
-// v2.4.140 真机《5:20AM》：歌名去掉括号一样，但歌手不同的另一个翻唱不能当主结果。
+
 section("识曲主结果：歌手硬闸 + title-only 版本（v2.4.140）")
 let coverCand = RecognizeCandidate(title: "5:20AM(活凤版)", artist: "礼崩乐不坏",
                                    album: "5:20AM(活凤版)", durationSec: 193,
@@ -1775,9 +1775,9 @@ do {
                            source: source, rank: rank, isOriginal: 0)
     }
 
-    // 2026-12-01 真机《谁》的真实返回（酷狗 data[] 原序，四条复现里最典型的一组）。
-    // 旧打分在这组上算出来：廖俊涛巡演版 83 分第一、曲肖冰 −29 分垫底——
-    // 老板看到的就是"识别成其他歌手"。整段打分已删，现在只认官方顺序。
+
+
+
     let raw = [
         hit("谁", "曲肖冰", 277, 0, RecognizeScore.sourceKugou),
         hit("谁", "张靓颖、张碧晨", 292, 1, RecognizeScore.sourceKugou),
@@ -1803,21 +1803,21 @@ do {
     check("空歌名被滤掉", RecognizeScore.ordered(kugou: [blankTitle], netease: []).isEmpty)
 }
 
-// MARK: - 网易通道：指纹输入与响应解析（P3 第二段）
+
 
 section("网易通道：Float32 指纹输入 / audio-match 解析")
 
 do {
-    // ① Int16LE → Float32LE base64
-    //    三个样本：0、满量程 32767、-32768
+
+
     var pcm = Data()
     for value in [Int16(0), Int16(32767), Int16(-32768)] {
         withUnsafeBytes(of: value.littleEndian) { pcm.append(contentsOf: $0) }
     }
-    // 不足 1 秒（8000 样本）应当拒绝
+
     check("不足 1 秒不做指纹", FingerprintPCM.float32Base64(pcm16: pcm) == nil)
 
-    // 补到 1 秒整：后面全 0
+
     var oneSecond = pcm
     oneSecond.append(Data(repeating: 0, count: 8_000 * 2 - pcm.count))
     if let base64 = FingerprintPCM.float32Base64(pcm16: oneSecond) {
@@ -1832,7 +1832,7 @@ do {
         check("1 秒整应当能出指纹", false)
     }
 
-    // ② 只取最后 12 秒
+
     var long = Data()
     for _ in 0..<(8_000 * 20) {
         withUnsafeBytes(of: Int16(1000).littleEndian) { long.append(contentsOf: $0) }
@@ -1845,14 +1845,14 @@ do {
         check("20 秒应当能出指纹", false)
     }
 
-    // ③ 表单体：六个字段齐全，rawdata 参与编码
+
     let body = NeteaseRecognizer.formBody(fingerprint: "AA+/=", seconds: 12)
     check("表单含 algorithmCode=shazam_v2", body.contains("algorithmCode=shazam_v2"))
     check("表单含 duration=12", body.contains("duration=12"))
     check("rawdata 做了百分号编码", body.contains("rawdata=AA%2B%2F%3D"), body)
     check("sessionId 有值", body.contains("sessionId=\(NeteaseRecognizer.sessionID)"))
 
-    // ④ 响应解析：命中
+
     let hitJSON = """
     {"code":200,"data":{"noMatchReason":0,"result":[
       {"song":{"name":"晴天","duration":269000,
@@ -1869,16 +1869,16 @@ do {
     check("来源标成网易", hits.first?.source == RecognizeScore.sourceNetease)
     check("网易不提供原唱标记", hits.first?.isOriginal == -1)
 
-    // ⑤ 响应解析：没识别到（noMatchReason=10）
+
     let missJSON = """
     {"code":200,"data":{"noMatchReason":10,"result":[]}}
     """
     check("noMatchReason 非 0 判没识别到", NeteaseRecognizer.parse(missJSON).isEmpty)
 
-    // ⑥ 响应解析：code 不是 200
+
     check("code 非 200 返回空", NeteaseRecognizer.parse("{\"code\":400}").isEmpty)
 
-    // ⑦ 多歌手拼接与去重
+
     let multiJSON = """
     {"code":200,"data":{"noMatchReason":"0","result":[
       {"song":{"name":"凉凉","duration":260000,"album":{"name":"三生三世十里桃花"},
@@ -1892,12 +1892,12 @@ do {
     check("同歌同歌手去重", multi.count == 1, "\(multi.count)")
 }
 
-// MARK: - 收尾口径（可配置跳过上限）
+
 
 section("收尾口径：可配置跳过上限")
 
 do {
-    // ① 跳过上限（设置里「跳过上限」与「自动跳歌」开关都落到这两个函数）
+
     check("默认上限仍是 3",
           PlaybackRules.shouldStopAfterSkips(PlaybackRules.autoSkipLimit,
                                              limit: PlaybackRules.autoSkipLimit))
@@ -1910,12 +1910,12 @@ do {
           PlaybackRules.skipMessage(2, limit: 3))
 }
 
-// MARK: - 系统面：Intent 信箱与分享文案（P4）
+
 
 section("系统面：Intent 信箱 / 分享文案")
 
 do {
-    // ① 信箱：先放先取、取完清空
+
     let inbox = IntentInbox()
     check("空信箱取到空数组", inbox.takeAll().isEmpty)
     inbox.post(.playFavorites)
@@ -1926,7 +1926,7 @@ do {
     check("取完即清空", inbox.takeAll().isEmpty)
     check("清空后计数为 0", inbox.pendingCount == 0)
 
-    // ② 分享文案：事实 + 来源，不带链接
+
     let shared = Song(platform: .qq, platformID: "1", name: "晴天", singer: "周杰伦",
                       album: "叶惠美", duration: 269, picURL: nil)
     let text = SongShare.text(song: shared)
@@ -1935,12 +1935,12 @@ do {
     check("分享含来源平台", text.contains("来源：QQ音乐"), text)
     check("分享不带链接", !text.contains("http"), text)
 
-    // ③ 空歌手不产生 " - "
+
     let noSinger = Song(platform: .kuwo, platformID: "2", name: "纯音乐",
                         singer: "  ", album: "", duration: 100, picURL: nil)
     check("空歌手只写歌名", SongShare.text(song: noSinger).hasPrefix("纯音乐"), SongShare.text(song: noSinger))
 
-    // ④ 带音源时的补充行
+
     let src = StreamSource(url: "https://x/y.m4a", backendName: "cyapi QQ", platform: .qq,
                            quality: .high, format: "m4a", note: "")
     check("分享补音源行",
@@ -1948,22 +1948,22 @@ do {
           SongShare.text(song: shared, source: src))
 }
 
-// MARK: - 歌词滚动提前量 / 下拽关闭灵敏度（r65）
+
 
 section("歌词滚动提前量与下拽关闭（r65）")
 
 do {
-    // ① 滚动要早于高亮（老板："歌词统一都是滚动晚了一些"）
+
     let lines = [
         LyricLine(timeMs: 1_000, text: "第一句", words: []),
         LyricLine(timeMs: 5_000, text: "第二句", words: []),
         LyricLine(timeMs: 9_000, text: "第三句", words: []),
     ]
 
-    // r74：老板口径「滚动必须与时间戳严格对应」→ 提前量归零，滚动与高亮同一时刻
+
     check("提前量 0（滚动与时间戳严格对应）", LyricsUXRules.scrollLeadMs == 0)
 
-    // 第 1 句唱到 4.9 秒时高亮还在第 1 句，但滚动目标已经是第 2 句（提前 220ms 起滚）
+
     check("高亮仍第 1 句",
           LyricsCleaning.indexAt(lines, positionMs: 4_900) == 0)
     check("提前量为 0 时滚动目标 == 高亮行（不再抢跑）",
@@ -1979,7 +1979,7 @@ do {
     check("负数提前量按 0 处理",
           LyricsCleaning.scrollAnchorIndex(lines, positionMs: 4_900, leadMs: -500) == 0)
 
-    // ② 下拽关闭：比上一版（110 / 280）灵敏，但轻点、上滑、横滑都不关
+
     check("阈值 56 / 170",
           PlayerDismissRules.dismissDistance == 56 && PlayerDismissRules.dismissPredictedDistance == 170)
     check("拖到 60pt 就关", PlayerDismissRules.shouldDismiss(translation: 60, predicted: 90))
@@ -1993,7 +1993,7 @@ do {
           !PlayerDismissRules.shouldDismiss(translation: .nan, predicted: .nan))
 }
 
-// MARK: - 版式规则（P5 打磨）
+
 
 section("版式规则：iPad 限宽 / 宽屏判定")
 
@@ -2010,7 +2010,7 @@ do {
     check("自定义上限生效", LayoutRules.contentWidth(available: 900, max: 600) == 600)
 }
 
-// MARK: - 文本清洗 + 跨平台去重（v2.2 老板反馈 ⑦）
+
 
 section("文本清洗：接口里的字面量转义与 HTML 实体")
 
@@ -2050,11 +2050,11 @@ do {
     check("不同版本（Live）不合并",
           SearchRanker.dedupe([qq, song(.qq, "晴天 (Live)", "周杰伦", id: "q3")]).count == 2)
 
-    // 真机录屏里网易把《倔强》同一首歌吐了 5 条（ID 不同），这是最典型的那一类
+
     let jj = (0..<5).map { song(.netease, "倔强", "五月天", id: "j\($0)") }
     check("同平台同歌 5 条只留 1 条", SearchRanker.dedupe(jj).count == 1)
 
-    // 歌手字段带字面量转义的合唱曲：洗完以后应当和另一平台的干净写法合并
+
     let dirty = song(.qq, "珊瑚海", "周杰伦\\u0026Lara梁心颐", id: "d1")
     let clean = song(.kuwo, "珊瑚海", "周杰伦&Lara梁心颐", id: "d2")
     check("脏歌手与干净歌手算同一首", SearchRanker.dedupe([dirty, clean]).count == 1)
@@ -2065,12 +2065,12 @@ do {
     check("归一化键保留汉字", SearchRanker.normalizedKey("晴天·周杰伦") == "晴天周杰伦")
 }
 
-// MARK: - 第二轮整改：歌词时间轴 + 下载实测档位
+
 
 section("歌词切行时间点（第三轮：与 APK `indexAt` 逐字一致）")
 
 do {
-    // APK 的口径就一句：`line.timeMs <= positionMs` 就切。逐字时间只用来做行内染色，不参与切行。
+
     let lines = [
         LyricLine(timeMs: 1000, text: "第一句"),
         LyricLine(timeMs: 5000, text: "第二句", words: [
@@ -2088,7 +2088,7 @@ do {
     check("9000ms 切到第三句", LyricsCleaning.indexAt(lines, positionMs: 9000) == 2)
     check("空歌词返回 -1", LyricsCleaning.indexAt([], positionMs: 1000) == -1)
 
-    // 用户偏移（±600ms）由调用方加在 positionMs 上：+200 提前、-200 延后
+
     check("偏移 +200ms：4800 的位置按 5000 算，已切到第二句",
           LyricsCleaning.indexAt(lines, positionMs: 4800 + 200) == 1)
     check("偏移 -200ms：5000 的位置按 4800 算，仍停在第一句",
@@ -2098,8 +2098,8 @@ do {
 section("第四轮：播放页宽度钉死 + 点歌词跳转口径")
 
 do {
-    // 老板第四轮录屏：播放页整页横向溢出，左右两头的按钮全跑到屏幕外。
-    // 修法是把内容宽度先钉到屏幕上，这里把口径钉成断言。
+
+
     check("iPhone 393：原样用",
           LayoutRules.playerWidth(available: 393, screen: 393) == 393,
           "\(LayoutRules.playerWidth(available: 393, screen: 393))")
@@ -2147,7 +2147,7 @@ do {
 section("下载落盘后的实测档位（老板反馈 ⑥：找到无损却下成 320k）")
 
 do {
-    // 真实文件头：FLAC "fLaC" / MP3 "ID3"
+
     let flacMagic: [UInt8] = [0x66, 0x4C, 0x61, 0x43, 0, 0, 0, 34] + Array(repeating: 0, count: 8)
     let mp3Magic: [UInt8] = [0x49, 0x44, 0x33] + Array(repeating: 0, count: 13)
 
@@ -2155,12 +2155,12 @@ do {
     check("FLAC 头 → 无损", flac.quality == .lossless, flac.quality.rawValue)
     check("FLAC 头 → 后缀 flac", flac.extensionName == "flac")
 
-    // 320k mp3：260 秒 × 320kbps ≈ 10.4 MB
+
     let mp3High = DownloadGuard.verdict(prefix: mp3Magic, size: 10_400_000, durationSec: 260)
     check("300+ kbps 的 mp3 → 高品", mp3High.quality == .high, "kbps=\(mp3High.kbps)")
     check("mp3 头 → 后缀 mp3", mp3High.extensionName == "mp3")
 
-    // 128k mp3：260 秒 × 128kbps ≈ 4.2 MB
+
     let mp3Std = DownloadGuard.verdict(prefix: mp3Magic, size: 4_160_000, durationSec: 260)
     check("128k 的 mp3 → 标准", mp3Std.quality == .standard, "kbps=\(mp3Std.kbps)")
 
@@ -2175,7 +2175,7 @@ do {
 section("第五轮：播放页留白 / 歌词浏览手感（老板反馈 ①⑤⑥⑦）")
 
 do {
-    // ⑥ 老板 r63：整列铺满，间距只做下限（富余由 Spacer 均分），不再出现"上边留白 + 下面一大截空"
+
     check("iPhone 844：间距下限落在 12~24pt（富余由 Spacer 均分，不再吞成一大块）",
           LayoutRules.playerGap(availableHeight: 844) > 12
           && LayoutRules.playerGap(availableHeight: 844) < 24,
@@ -2190,7 +2190,7 @@ do {
           LayoutRules.playerGap(availableHeight: 0) == 16
           && LayoutRules.playerGap(availableHeight: .nan) == 16)
 
-    // ⑤ 滑歌词后停留 4 秒才回当前行
+
     check("停留时长 4 秒", LyricsUXRules.dwellSeconds == 4)
     check("停 4 秒 → 该回到当前行", LyricsUXRules.shouldResumeFollowing(secondsSinceInteraction: 4))
     check("才停 3.9 秒 → 不回去（还没来得及点，别弹走）",
@@ -2198,7 +2198,7 @@ do {
     check("NaN 当作「立刻回」（宁可跟随，不要卡在不跟随）",
           LyricsUXRules.shouldResumeFollowing(secondsSinceInteraction: .nan))
 
-    // ⑥ 点击判定：只认"几乎没动、也没按太久"
+
     check("手指没动、0.2 秒 → 算点击", LyricsUXRules.isTap(moved: 3, duration: 0.2))
     check("扫了 20pt → 不算点击（滑动时不跳歌）",
           !LyricsUXRules.isTap(moved: 20, duration: 0.2))
@@ -2213,8 +2213,8 @@ do {
 section("第五轮：歌词取词判版本（文件头时长 / 版本标签 / 排序）")
 
 do {
-    // 老板反馈 ③：七里香取到的总是 live 版，逐行时间对不上。
-    // 修法是不动 LDDC 主评分公式，另加"歌词文件头验收 + 版本标签惩罚 + 时长差排序"。
+
+
     let krcMeta = LyricsCleaning.meta(
         "[total:261000]\n[ti:七里香 - 周杰伦]\n[ar:周杰伦]\n[al:七里香]\n")
     check("KRC 头 [total:] 解析成毫秒", krcMeta.durationMs == 261000, "\(krcMeta.durationMs)")
@@ -2223,7 +2223,7 @@ do {
           krcMeta.artist == "周杰伦" && krcMeta.album == "七里香")
     check("有头部信息 → hasHeader", krcMeta.hasHeader)
 
-    // 三种时长写法：LRC 的 mm:ss、纯毫秒、纯秒
+
     check("[length:04:21] → 261000ms",
           LyricsCleaning.meta("[length:04:21]").durationMs == 261000,
           "\(LyricsCleaning.meta("[length:04:21]").durationMs)")
@@ -2238,7 +2238,7 @@ do {
           LyricsCleaning.meta("[29900,1000]<0,1000,0>故事的小黄花").hasHeader == false)
     check("[offset:+500] 从头部带出", LyricsCleaning.meta("[offset:+500]").offsetMs == 500)
 
-    // 版本标签惩罚：候选是 live/现场/翻唱/伴奏，而查询不是 → 扣 35 分
+
     check("七里香 vs 七里香 (Live) → 扣 35",
           LddcMatch.versionPenalty(queryTitle: "七里香", candidateTitle: "七里香 (Live)") == 35)
     check("全角括号的「现场版」同样认得",
@@ -2253,11 +2253,11 @@ do {
           && LddcMatch.versionPenalty(queryTitle: "晴天", candidateTitle: "晴天 (Cover)") == 35)
     check("Olive 这种带 live 字样的普通歌名不误判",
           LddcMatch.versionPenalty(queryTitle: "Olive", candidateTitle: "Olive") == 0)
-    // 这条是主评分拦不住的：标题分 57 > 50，只有版本标签这一层能拦
+
     check("富士山下（Live）→ 扣 35",
           LddcMatch.versionPenalty(queryTitle: "富士山下", candidateTitle: "富士山下（Live）") == 35)
 
-    // 扣完必须掉到及格线以下（七里香 live 原本 73 分就能过）
+
     let liveScore = LddcMatch.score(title: "七里香", candidateTitle: "七里香 (Live)",
                                     artist: "周杰伦", candidateArtist: "周杰伦")
     check("七里香 Live 原本能过线（说明公式本身拦不住）",
@@ -2266,7 +2266,7 @@ do {
           liveScore - LddcMatch.versionPenalty(queryTitle: "七里香",
                                               candidateTitle: "七里香 (Live)") < LddcMatch.minScore)
 
-    // 排序：分数降序 → 时长差升序（r72：`rank` 就是 LDDC 的口径，不再有"源优先/兜底档"）
+
     let cands = [
         LddcLyrics.Candidate(source: "kg", title: "七里香", artist: "周杰伦", durationSec: 299),
         LddcLyrics.Candidate(source: "kg", title: "七里香 (Live)", artist: "周杰伦", durationSec: 302),
@@ -2275,7 +2275,7 @@ do {
     let ranked = LddcLyrics.rank(cands, title: "七里香", artist: "周杰伦", targetSec: 299)
     check("排序：原版第一（标题满分）",
           ranked.first?.candidate.title == "七里香", "\(ranked.first?.candidate.title ?? "nil")")
-    // r74：Live 不再"排第二等兜底"——版本类不同，直接被身份闸挡掉
+
     check("排序：Live 不进池（版本类不同，身份闸挡掉）",
           !ranked.contains { $0.candidate.title.contains("(Live)") },
           "\(ranked.map(\.candidate.title))")
@@ -2296,7 +2296,7 @@ do {
           !LddcLyrics.rank([LddcLyrics.Candidate(source: "kg", title: "七里香", artist: "周杰伦",
                                                  durationSec: 0)],
                            title: "七里香", artist: "周杰伦", targetSec: 299).isEmpty)
-    // 歌名自己带 Live：带 Live 的候选要排到前面（老板要的"歌名带 live 就优先 live 词"）
+
     let liveRanked = LddcLyrics.rank([
         LddcLyrics.Candidate(source: "kg", title: "七里香", artist: "周杰伦", durationSec: 302),
         LddcLyrics.Candidate(source: "kg", title: "七里香 (Live)", artist: "周杰伦", durationSec: 302),
@@ -2305,12 +2305,12 @@ do {
           liveRanked.first?.candidate.title == "七里香 (Live)",
           "\(liveRanked.map(\.candidate.title))")
 
-    // 时长硬门槛（LDDC 的 4000ms）
+
     check("时长差 4s 以内放行", LddcMatch.durationOK(targetSec: 300, candidateSec: 304))
     check("时长差 5s 丢掉", !LddcMatch.durationOK(targetSec: 300, candidateSec: 305))
     check("时长未知放行", LddcMatch.durationOK(targetSec: 300, candidateSec: 0))
 
-    // 真实酷狗 KRC 回归：头部只有 ti/ar/al，没有 [total:] → 不能因为"缺时长"把整批词丢掉
+
     if let data = Data(base64Encoded: LyricsFixtures.realKrcBase64),
        let plain = LddcCrypto.krcDecrypt([UInt8](data)) {
         let realMeta = LyricsCleaning.meta(plain)
@@ -2326,7 +2326,7 @@ do {
 section("第六轮：播放页铺满 / 队列口径 / 歌词兜底 / 悬浮条严丝合缝（老板 r63）")
 
 do {
-    // ① 播放页「封面撑满型」：封面吃掉富余高度，整列铺满屏高
+
     let phone = LayoutRules.playerCoverSide(width: 393, height: 852)
     check("iPhone 393×852：封面 ≈ 340pt（吃掉富余高度）", phone > 320 && phone < 360, "\(phone)")
     let se = LayoutRules.playerCoverSide(width: 375, height: 667)
@@ -2340,7 +2340,7 @@ do {
     check("屏宽/屏高未知 → 按 393×852 估",
           LayoutRules.playerCoverSide(width: 0, height: 0) == phone)
 
-    // ⑦ 悬浮条严丝合缝：占位 = 条子本体 56 + 8 呼吸，没播歌时 24
+
     check("在播歌：列表末尾让出 64（= 条子 56 + 8 呼吸）",
           MiniPlayerMetrics.listBottomInset(playing: true) == 64,
           "\(MiniPlayerMetrics.listBottomInset(playing: true))")
@@ -2349,7 +2349,7 @@ do {
     check("让出高度正好等于条子高度（上一版 72+32 多空了 40pt）",
           MiniPlayerMetrics.listBottomInset(playing: true) == MiniPlayerMetrics.barHeight)
 
-    // ⓪ v2.4.85（老板 2026-11-23）：批量处理栏要跟迷你条/底层栏严丝合缝
+
     check("迷你条卡片上沿 = 56（= Tokens.Size.miniPlayerHeight）",
           MiniPlayerMetrics.barCardTop == 56, "\(MiniPlayerMetrics.barCardTop)")
     check("处理栏接缝 = 条子本体高度（卡片贴顶，底衬不再比卡片高 4）",
@@ -2366,7 +2366,7 @@ do {
           + MiniPlayerMetrics.batchBarHeight == 108,
           "\(MiniPlayerMetrics.batchBarBottomInset(playing: true) + MiniPlayerMetrics.batchBarHeight)")
 
-    // ⑤ 同一首歌再点：不重新请求、不重头播
+
     check("同一首 + 已装上播放项 + 无错误 → 复用当前播放",
           PlaybackRules.shouldReuseCurrentSong(currentID: "qq_1", targetID: "qq_1",
                                                hasLoadedItem: true, hasError: false))
@@ -2380,8 +2380,8 @@ do {
           !PlaybackRules.shouldReuseCurrentSong(currentID: nil, targetID: "qq_1",
                                                 hasLoadedItem: true, hasError: false))
 
-    // ⑤b 连点 A→B→C：只有最后一轮的取流结果允许起播（迟到的 A/B 必须丢弃）。
-    //    老板 2026-11-20：「封面歌词是 C，A 或 B 的请求先回来就直接放 A 了」。
+
+
     check("取流代次相同 → 这一轮允许起播", PlaybackRules.isCurrentLoad(token: 3, currentToken: 3))
     check("迟到的第一首（点 A→B→C，C 已是第 3 轮）→ 丢弃",
           !PlaybackRules.isCurrentLoad(token: 1, currentToken: 3))
@@ -2390,8 +2390,8 @@ do {
     check("同曲换源/重试也会 +1 代次 → 上一轮丢弃",
           !PlaybackRules.isCurrentLoad(token: 3, currentToken: 4))
 
-    // ⑧ r72：取词候选的分数**只用 LDDC 公式**（标题 0.5 + 歌手 0.5），
-    //    不再有"版本标记 −35 / 时长差 −40 / 三档四档兜底"——那几档会把本来能用的歌压到线下。
+
+
     let qili = song(.qq, "七里香", "周杰伦", dur: 299, id: "q777")
     let zunxiangLines = [LyricLine(timeMs: 0, text: "发如雪（醇享版）- 周杰伦 (Jay Chou)"),
                          LyricLine(timeMs: 5_000, text: "狼牙月 伊人憔悴")]
@@ -2405,13 +2405,13 @@ do {
           LyricsCleaning.contentVersionRejection(
             lines: [LyricLine(timeMs: 0, text: "发如雪 (Live) - 周杰伦")],
             queryTitle: "发如雪") != nil)
-    // 《七里香》那次错的正是这一条：歌名干净，词却是演唱会的
+
     check("演唱会版正文 → 判为另一版（老板《七里香》那次就错在这里）",
           LyricsCleaning.contentVersionRejection(
             lines: [LyricLine(timeMs: 0, text: "七里香 (2024 嘉年华世界巡回演唱会台北站) - 周杰伦")],
             queryTitle: "七里香") != nil)
 
-    // ⑨ r72：LRCLIB 源的选源口径（纯函数）
+
     let tracks = [
         LrclibLyrics.Track(title: "七里香 (Live)", artist: "周杰伦", durationSec: 302,
                            syncedLyrics: "[00:01.00]x", instrumental: false),
@@ -2452,11 +2452,11 @@ do {
                                syncedLyrics: "[00:01.00]x", instrumental: false),
           ], queryTitle: "七里香", queryArtist: "周杰伦", targetSec: 299)?.durationSec == 297)
 
-    // ⑩ r73：原版优先 / 变体垫底 —— 老板《发如雪》51 行错词的正解
-    //
-    // 实测（2026-11-17）酷我里周杰伦《发如雪》只有 伴奏 / DJ版 / 拍摄花絮 / 现场版，**没有正片**；
-    // 而「发如雪 拍摄花絮」的标题分 54.5 + 歌手 100 = 77 分，比及格线还高 22 分，
-    // 它的"歌词"其实是「本字幕由QQ音乐独家AI字幕技术生成」的专辑介绍口播。
+
+
+
+
+
     check("「拍摄花絮」被认成变体标记",
           LddcMatch.extraVariantTags(queryTitle: "发如雪",
                                      candidateTitle: "发如雪 拍摄花絮") == ["花絮"])
@@ -2475,7 +2475,7 @@ do {
                                                 artist: "周杰伦", durationSec: 299)],
                           title: "发如雪", artist: "周杰伦", targetSec: 299).isEmpty)
 
-    // 正文是字幕/文案 → 一律不收（《发如雪》51 行「酷我」那条就是这种）
+
     let subtitleLines = [LyricLine(timeMs: 0, text: "本字幕由QQ音乐独家AI字幕技术生成"),
                          LyricLine(timeMs: 1_230, text: "周杰伦的11月的萧邦推出也有一段时间")]
     check("字幕文案被判成「不是歌词」", LyricsCleaning.commentaryReason(lines: subtitleLines) != nil)
@@ -2486,7 +2486,7 @@ do {
             lines: [LyricLine(timeMs: 0, text: "狼牙月"), LyricLine(timeMs: 3_000, text: "伊人憔悴")],
             queryTitle: "发如雪") == nil)
 
-    // LRCLIB / 网易云这类"按歌名搜"的源：查原版时**不收** Live 那条（r73 起与 LDDC 同口径）
+
     check("LRCLIB：查 Live 时优先 Live 那条",
           LrclibLyrics.pickBest([
             LrclibLyrics.Track(title: "七里香", artist: "周杰伦", durationSec: 302,
@@ -2505,18 +2505,18 @@ do {
                                syncedLyrics: "[00:01.00]x", instrumental: false),
           ], queryTitle: "发如雪", queryArtist: "周杰伦", targetSec: 299) == nil)
 
-    // ③ 时间轴对齐（r66 根因修复）：**只有歌词自己写了总长才允许拉伸**
-    //
-    // 老板三轮都说"歌词晚了一些"，真因就在这一条：酷我官方词没有总长字段，旧口径拿
-    // 「最后一行 + 3 秒」当总长，于是每首正常歌都被当成"另一个剪辑"拉长：
-    // 《那天下雨了》208s+3s=211s、元数据 224s → ×1.06 → 200 秒处晚 12 秒。
+
+
+
+
+
     let shortLyric = [LyricLine(timeMs: 0, text: "a"), LyricLine(timeMs: 270_000, text: "z")]
     check("没写总长的词一律不拉伸（这条就是歌词越唱越晚的根因）",
           LyricsCleaning.alignedToAudio(shortLyric, declaredMs: 0, audioSec: 362).ratio == 1)
     check("没写总长 + 音源更长也不拉（尾奏不是另一个剪辑）",
           LyricsCleaning.alignedToAudio(shortLyric, declaredMs: 0, audioSec: 224).ratio == 1)
 
-    // ④ 行数同一版判定（r68：能不能用逐字那份词替换行级那份）
+
     check("55 行 vs 55 行 = 同一版", LyricsCleaning.lineCountsCompatible(55, 55))
     check("55 行 vs 62 行 = 同一版（+13%）", LyricsCleaning.lineCountsCompatible(55, 62))
     check("46 行 vs 55 行 也能接受（+20%）", LyricsCleaning.lineCountsCompatible(46, 55))
@@ -2524,9 +2524,9 @@ do {
     check("55 行 vs 90 行 = 不是同一版", !LyricsCleaning.lineCountsCompatible(55, 90))
     check("0 行直接否掉", !LyricsCleaning.lineCountsCompatible(0, 40))
 
-    // 文件头真写了总长时，才按比例对齐（KRC/QRC 才可能带）
+
     let headLyric = [LyricLine(timeMs: 0, text: "a"), LyricLine(timeMs: 190_000, text: "z")]
-    // r74：老板口径「时间戳就是唯一依据」→ 一律不拉伸
+
     let scaled = LyricsCleaning.alignedToAudio(headLyric, declaredMs: 200_000, audioSec: 218)
     check("文件头 200s × 音源 218s 也不再拉伸（r74 去掉 ±12% 缩放）",
           scaled.ratio == 1, "\(scaled.ratio)")
@@ -2546,8 +2546,8 @@ do {
 section("第五轮：下载把歌词和封面一起带走（老板反馈 ⑧ / 第四十轮补丁 3 分目录）")
 
 do {
-    // 第四十轮补丁 3（老板："歌曲 / 歌词 / 封面各放一个文件夹"）：
-    // 音频在 `Download/Music`，旁车分别在 `Download/Lyrics`、`Download/Cover`，基名一致。
+
+
     let audio = URL(fileURLWithPath: "/m/Music/A - B [QQ_cyapi].m4a")
     let lyricsDir = URL(fileURLWithPath: "/m/Lyrics")
     let coverDir = URL(fileURLWithPath: "/m/Cover")
@@ -2564,7 +2564,7 @@ do {
     check("多段扩展名只去掉最后一段",
           DownloadCompanion.baseName(for: URL(fileURLWithPath: "/m/x.y.z.mp3")) == "x.y.z")
 
-    // LRC 文本：头部 + 行级时间（逐字不落 LRC），空行跳过
+
     let lrcLines = [LyricLine(timeMs: 0, text: "第一行"),
                     LyricLine(timeMs: 12_340, text: "第二行"),
                     LyricLine(timeMs: 61_000, text: "   ")]
@@ -2575,7 +2575,7 @@ do {
     check("行级时间按百分秒写", lrc.contains("[00:12.34]第二行"), lrc)
     check("空文本行不写时间戳", !lrc.contains("[01:01.00]"))
 
-    // 写旁车 → 读回来 → 删干净（真实文件 IO，用临时目录）
+
     let root = FileManager.default.temporaryDirectory
         .appendingPathComponent("jz-companion-\(UUID().uuidString)", isDirectory: true)
     let musicDir = root.appendingPathComponent("Music", isDirectory: true)
@@ -2610,7 +2610,7 @@ do {
           "\(readBack?.map { $0.timeMs } ?? [])")
     check("读回封面字节一致", DownloadCompanion.readCover(from: audioFile, in: [covers]) == coverBytes)
 
-    // 旧版布局（旁车与音频同目录）仍要能读回来，升级后老下载不能突然没词没图
+
     let legacyLrc = audioFile.deletingPathExtension().appendingPathExtension("lrc")
     try? Data(lrc.utf8).write(to: legacyLrc)
     check("旧版同目录旁车仍能读回",
@@ -2630,7 +2630,7 @@ do {
           ).lyricsURL == nil)
     try? FileManager.default.removeItem(at: root)
 
-    // ID3v2.4：mp3 内嵌（字节布局逐项钉住）
+
     func syncsafeValue(_ bytes: [UInt8]) -> Int {
         var value = 0
         for b in bytes.prefix(4) { value = (value << 7) | Int(b & 0x7F) }
@@ -2674,7 +2674,7 @@ do {
           && DownloadCompanion.canEmbed(extension: "mp3")
           && DownloadCompanion.canEmbed(extension: "MP4")
           && DownloadCompanion.canEmbed(extension: ".mp3"))
-    // 第 50 轮起 flac 也能写（Vorbis Comment + PICTURE），这条口径跟着改
+
     check("flac 也是能内嵌的容器",
           DownloadCompanion.canEmbed(extension: "flac")
           && DownloadCompanion.canEmbed(extension: "FLAC"))
@@ -2682,7 +2682,7 @@ do {
           !DownloadCompanion.canEmbed(extension: "ogg")
           && !DownloadCompanion.canEmbed(extension: "wav"))
 
-    // 旧下载记录（downloads.json 没有 companionsNote 键）必须仍能解码
+
     let qili = song(.qq, "七里香", "周杰伦", dur: 299, id: "q777")
     let legacyItem = DownloadItem(song: qili, streamURL: "https://x", backendName: "b",
                                   quality: .high, status: .completed,
@@ -2704,28 +2704,28 @@ do {
     try? FileManager.default.removeItem(at: root)
 }
 
-// MARK: - 第十二轮：单曲偏移 / 换曲先暂停 / 取词第二轮 / 酷狗第二条通道
+
 
 section("单曲歌词偏移（r71：调一首不该推走别的歌）")
 do {
-    // 没有单曲覆盖值 → 用默认值
+
     check("默认值生效", LyricOffsetRules.effective(global: 220, perSong: [:], songID: "kugou_a") == 220)
-    // 有覆盖值 → 覆盖值优先
+
     check("单曲覆盖值优先", LyricOffsetRules.effective(global: 0, perSong: ["kugou_a": -400],
                                                     songID: "kugou_a") == -400)
-    // 别的歌不受影响（这就是老板说的"调一首，别的歌也被推走"）
+
     check("别的歌仍是默认值",
           LyricOffsetRules.effective(global: 0, perSong: ["kugou_a": -400], songID: "kugou_b") == 0)
-    // 微调从"当前生效值"往上加，不是在默认值上加
+
     check("微调基于当前生效值",
           LyricOffsetRules.adjusted(global: 0, perSong: ["kugou_a": -400],
                                     songID: "kugou_a", byMs: 200) == -200)
     check("微调步进 200ms", LyricOffsetRules.stepMs == 200)
-    // 夹在 ±2000
+
     check("上下限 ±2000",
           LyricOffsetRules.clamp(9999) == 2000 && LyricOffsetRules.clamp(-9999) == -2000
           && LyricOffsetRules.effective(global: 0, perSong: ["x": 5000], songID: "x") == 2000)
-    // 单曲值 0 = "这首就是要对齐"（默认值非 0 时也照样生效）
+
     check("0 也是单曲值（归零要用它）",
           LyricOffsetRules.effective(global: 200, perSong: ["k": 0], songID: "k") == 0)
     check("没有单曲值时吃默认",
@@ -2740,7 +2740,7 @@ do {
 
 section("取词口径（r72：只剩 LDDC 那一套）")
 do {
-    // 分数就是 LDDC 公式，**不额外扣版本/时长**——这两条是 r69 自造的，会把能用的歌压到线下
+
     let zunxiang = LddcMatch.score(title: "发如雪", candidateTitle: "发如雪（醇享版）",
                                    artist: "周杰伦", candidateArtist: "周杰伦")
     check("醇享版的标题分被 tag 拖低（不再靠自造的 −35 惩罚）",
@@ -2751,22 +2751,22 @@ do {
     check("分数只由标题/歌手决定（同一对名字永远是同一个分）",
           LddcMatch.score(title: "晴天", candidateTitle: "晴天",
                           artist: "周杰伦", candidateArtist: "周杰伦") == 100)
-    // 歌名自带版本标签时，同标签候选不吃亏
+
     let liveQuery = LddcMatch.score(title: "晴天 (Live)", candidateTitle: "晴天 (Live)",
                                     artist: "周杰伦", candidateArtist: "周杰伦")
     check("歌名带 Live 时同版本文本分仍满分", liveQuery == 100)
-    // krcs 老接口的查询串（不带签名）：只是普通参数拼接 + 百分号编码
+
     let q = LddcLyrics.plainQuery([("ver", "1"), ("keyword", "发如雪 - 周杰伦")])
     check("krcs 查询串带百分号编码", q.hasPrefix("ver=1&keyword=") && !q.contains("发如雪")
           && !q.contains("signature"), q)
 }
 
-// MARK: - 第十五轮（r74）：身份闸、严格时间轴、8 秒超时
+
 
 section("第十五轮：身份闸（歌手/版本类/词自报）/ 严格时间轴 / 8 秒超时")
 
 do {
-    // ① 版本类：原版 / Live / 翻唱 / 伴奏 / Remix / 其它非原版
+
     check("原版 → plain", LddcMatch.versionClass("七里香") == .plain)
     check("(Live) → live", LddcMatch.versionClass("七里香 (Live)") == .live)
     check("现场版 → live", LddcMatch.versionClass("七里香（现场版）") == .live)
@@ -2775,7 +2775,7 @@ do {
     check("(粤语版) → other（非原版）", LddcMatch.versionClass("发如雪 (粤语版)") == .other)
     check("拍摄花絮 → other", LddcMatch.versionClass("发如雪 拍摄花絮") == .other)
 
-    // ② 身份闸：歌手 ≥90 + 版本类一致 + 时长 ≤4s
+
     let chang = LddcMatch.identityRejection(queryTitle: "发如雪", queryArtist: "周杰伦",
                                             candidateTitle: "发如雪", candidateArtist: "常颖杰",
                                             targetSec: 299, candidateSec: 299)
@@ -2798,7 +2798,7 @@ do {
                                                 targetSec: 299, candidateSec: 331)
     check("时长差 32s → 判废", longDelta != nil, longDelta ?? "nil")
 
-    // ③ 用真实候选（2026-11-17 酷狗实测）跑 rank：只剩原版
+
     let real = [
         LddcLyrics.Candidate(source: "kg", title: "发如雪", artist: "周杰伦", durationSec: 299),
         LddcLyrics.Candidate(source: "kg", title: "发如雪", artist: "常颖杰", durationSec: 299),
@@ -2811,7 +2811,7 @@ do {
     check("留下的是周杰伦原版", kept.first?.candidate.artist == "周杰伦"
           && kept.first?.candidate.title == "发如雪")
 
-    // ④ 词自报身份：KRC 头 / 首行
+
     let changMeta = LyricsMeta(title: "发如雪", artist: "常颖杰", album: "", durationMs: 0, offsetMs: 0)
     let changReport = LyricsCleaning.selfReportReason(meta: changMeta,
                                                       firstLine: "发如雪 (粤语版) - 常颖杰",
@@ -2826,7 +2826,7 @@ do {
     let liveReport = LyricsCleaning.selfReportReason(meta: liveMeta, firstLine: nil,
                                                      songTitle: "七里香", songArtist: "周杰伦")
     check("词头 [ti:七里香 (Live)] 配原唱 → 判废", liveReport != nil, liveReport ?? "nil")
-    // 没有头部标签时看首行（酷我官方词就是这种）
+
     let noMeta = LyricsMeta()
     check("酷我式首行「七里香 - 周杰伦 (Jay Chou)」→ 通过",
           LyricsCleaning.selfReportReason(meta: noMeta, firstLine: "七里香 - 周杰伦 (Jay Chou)",
@@ -2835,7 +2835,7 @@ do {
                                                         firstLine: "发如雪 (粤语版) - 常颖杰",
                                                         songTitle: "发如雪", songArtist: "周杰伦")
     check("首行「发如雪 (粤语版) - 常颖杰」→ 判废", cantoneseLine != nil, cantoneseLine ?? "nil")
-    // 括注处理：`七里香 (Live)` 的括注是关键版本词；`富士山下 (《爱情转移》粤语版)` 的括注是注记
+
     let fujiMeta = LyricsMeta(title: "富士山下 (《爱情转移》粤语版)", artist: "陈奕迅",
                               album: "", durationMs: 0, offsetMs: 0)
     check("词头括注是歌名注记 → 通过（不误杀富士山下）",
@@ -2853,7 +2853,7 @@ do {
           LyricsCleaning.selfReportReason(meta: noMeta, firstLine: "狼牙月",
                                           songTitle: "发如雪", songArtist: "周杰伦") == nil)
 
-    // ⑤ 8 秒硬超时：到点必须放弃，而不是继续等
+
     let slow = await LddcLyrics.withDeadline(seconds: 0.15) {
         try? await Task.sleep(nanoseconds: 1_500_000_000)
         return 42
@@ -2862,10 +2862,10 @@ do {
     let fast = await LddcLyrics.withDeadline(seconds: 2) { 7 }
     check("没超时就拿到值", fast == 7)
 
-    // ⑥ 逐句高亮打点（模拟时钟）：高亮时刻 = 该句时间戳，偏差 ≤ 40ms（远小于 0.3s 验收线）
-    //
-    // 老板口径：LRC 中括号里的时间戳就是该句出现的时刻。这里用 40ms 的 ticker（播放器实际频率）
-    // 扫一遍，记录每句第一次亮起的时刻，与句首时间戳对比。
+
+
+
+
     let lines = [
         LyricLine(timeMs: 22_020, text: "狼牙月"),
         LyricLine(timeMs: 24_180, text: "伊人憔悴"),
@@ -2892,18 +2892,18 @@ do {
     check("最坏偏差 ≤ 40ms（ticker 粒度）", worst <= 40, "\(worst)")
 }
 
-// MARK: - 第十六轮（r77）：seek 保护窗 / 取词链预算
+
 
 section("第十六轮：seek 撞上旧位置不许改高亮 / 取词链各档预算")
 
 do {
-    // ① 老板 r85（9 分钟录屏）：位置 0:49 时歌词高亮显示的是 1:36 那一行（《黄昏》51 行 · 酷我）。
-    //    实锤了旧口径的问题：`seek` 的完成回调**提前返回**（回调说完成了，但 `currentTime()` 还是旧值），
-    //    旧实现一看到回调就解保护，40ms 的 ticker 立刻拿**旧位置**重算高亮 → 直接跳到几十秒外那一行，
-    //    而且会一直错到播放头追上那一行为止。
-    //
-    //    新口径：seek 之后有 1.5 秒"乐观窗口"，窗口内用**目标位置**推歌词；播放头落在目标
-    //    ±1.2 秒内（真落地）或窗口到期，才切回真实位置。**任何时刻都给出一个位置，绝不 return 冻住。**
+
+
+
+
+
+
+
     check("播放头还报旧位置（45s）且窗口未到期 → 用目标位置（不再拿旧位置算）",
           LyricsUXRules.seekClockSource(positionMs: 45_000, targetMs: 120_000,
                                         optimisticExpired: false) == .useTarget)
@@ -2921,8 +2921,8 @@ do {
           LyricsUXRules.seekOptimisticMaxSeconds == 8.0)
     check("落地容差 1.2 秒", LyricsUXRules.seekLandToleranceMs == 1200)
 
-    // ② 取词链预算：单条酷狗通道 3 秒、酷狗整段 4.5 秒——必须给 ③④ 留出时间，
-    //    否则"网易云明明有词却显示没词"（老板截图里那首《你好，再见》就是这条）。
+
+
     check("单条酷狗通道封顶 3.5 秒（内部还含 https→http 两试）",
           LddcLyrics.kgChannelDeadline == 3.5, "\(LddcLyrics.kgChannelDeadline)")
     check("单个酷狗请求只给 2.5 秒", LddcLyrics.kgAttemptTimeout == 2.5,
@@ -2938,13 +2938,13 @@ do {
           "\(8 - LddcLyrics.chainBudgetSeconds)")
 }
 
-// MARK: - 第十七轮（r78）：酷狗 krcs 通道的身份闸 / 空态分类
+
 
 section("第十七轮：krcs 通道不许把「同名不同人」的词贴上来")
 
 do {
-    // 实锤：《你好，再见 / 常力俊 / 244s》在酷狗只有一条《你好再见 / Butter / 244s》，
-    // 那份 KRC 词头明写 `[ti:你好再见][ar:Butter]`，词是另一首歌。
+
+
     let ts = LddcMatch.titleScore("你好，再见", "你好再见")
     let as_ = LddcMatch.artistScore("常力俊", "Butter")
     check("标题 80~95 分（标点不敏感但不满分）", ts >= 80 && ts < 95, "\(ts)")
@@ -2958,7 +2958,7 @@ do {
                                       candidateTitle: "你好再见", candidateArtist: "Butter",
                                       targetSec: 244, candidateSec: 244) != nil)
 
-    // 空态分类：老板看到的文案要能分清"没有原唱词"和"我们没取到"
+
     check("MissKind.none 是空串", LddcLyrics.MissKind.none.rawValue.isEmpty)
     check("rejectedIdentity 文案写明「只有别的版本」",
           LddcLyrics.MissKind.rejectedIdentity.rawValue.contains("别的版本"),
@@ -2968,13 +2968,13 @@ do {
           LddcLyrics.MissKind.fetchFailed.rawValue)
 }
 
-// MARK: - 第十八轮（r79）：发现页榜单模块（酷我 bang/list + ksong.s）
+
 
 section("榜单歌曲解析（酷我官方榜）")
 
-// 真响应裁成三条：一条完整的、一条数字型字段 + 空歌手、一条缺 rid（必须被丢掉）。
-// 其中第一条特意让 `duration`(4) 与 `song_duration`(189) 不一致——这就是线上真实形态，
-// 断言钉死"取 song_duration"，否则时长闸门会拿 4s 当期望值，把真歌全判成坏源。
+
+
+
 let chartFixture: [String: Any] = [
     "name": "酷我热歌榜",
     "pub": "2026-11-17",
@@ -3026,16 +3026,16 @@ check("两级 id 都留着：web 489927 / mobile 16",
       KuwoChart.Chart.hot.webId == "489927" && KuwoChart.Chart.hot.mobileId == "16",
       "\(KuwoChart.Chart.hot.webId)/\(KuwoChart.Chart.hot.mobileId)")
 
-// MARK: - 第二十九轮（r96）：发现页「最新单曲」（酷我歌单 playListInfo）
+
 
 section("最新单曲：酷我歌单解析 / 排序 / 日期缓存")
 
-// 真响应裁成五条（2026-11-18 实测字段名）：
-//   · 第 2 条 `duration`=4 但 `songTimeMinutes`=03:09 —— 就是 ksong.s 里踩过的那种脏值，
-//     解析必须认 mm:ss（189s），否则播放侧的 ±25s 时长闸门会把真歌全判成坏源；
-//   · 第 3 条与第 1 条同 rid（接口脏数据）→ 只留第一次出现；
-//   · 第 4 条 rid=0 → 丢掉；
-//   · 第 5 条没有 releaseDate → 排最后，但仍然保留（新歌单里偶有缺日期的老条目）。
+
+
+
+
+
+
 let newSongsFixture: [String: Any] = [
     "code": 200,
     "data": [
@@ -3102,9 +3102,9 @@ if let releases = KuwoPlaylist.parse(newSongsFixture) {
           "\(String(describing: releases.first(where: { $0.song.platformID == "670146452" })?.song.durationSec))")
     check("曲长正常时保持秒数", releases.first?.song.durationSec == 267,
           "\(String(describing: releases.first?.song.durationSec))")
-    // 2026-11-26 老板拍板：**只废酷我封面 API**（音频照用）。这条断言因此从"取 pic"翻成"不许取"。
-    // 依据：本机 225 张普查，酷我搜索的 wmvpic 45/45 是 324×182 横图（剧照/字幕卡），
-    // QQ 60/60、酷狗 60/60 才是方形官方专辑图。封面统一交给 CoverResolver 的 QQ → iTunes 兜底。
+
+
+
     check("酷我新歌不再自带封面（交兜底链）", releases.first?.song.picURL == nil,
           releases.first?.song.picURL ?? "nil")
     check("收录于《专辑》有专辑就写、空专辑不写",
@@ -3131,7 +3131,7 @@ check("模块只露 12 张卡，整页是一页 100 首", KuwoPlaylist.moduleCar
       "\(KuwoPlaylist.moduleCards)")
 
 do {
-    // 当天缓存：同一天命中、隔天失效（老板："加载一次当天不再加载，除非第二天刷新"）
+
     let testPlaylist = KuwoPlaylist.Playlist(pid: "selftest_new_songs", name: "测试歌单")
     let releases = KuwoPlaylist.parse(newSongsFixture) ?? []
     KuwoPlaylist.save(releases, for: testPlaylist, day: 20_000)
@@ -3143,7 +3143,7 @@ do {
     UserDefaults.standard.removeObject(forKey: "kw_playlist_cache_v1_selftest_new_songs")
 }
 
-// MARK: - 第三十轮（r97）：歌单广场 + 歌手大全
+
 
 section("歌单广场：列表 / 详情 / 数字缩写 / 当天缓存")
 
@@ -3327,12 +3327,12 @@ do {
 
 section("2026-12-02 歌手大全搜索：从搜歌结果反推歌手")
 
-// 酷我没有可用的「按名字查歌手」接口（两条实测判死，见 channels-and-evidence.md），
-// 所以搜索走**搜歌**那条腿：每条记录带 ARTIST / ARTISTID / allartistid / web_artistpic_short。
-// 下面钉的全是纯逻辑：转义还原、合唱拆分、匹配档位、去重、降噪、头像拼接。
-//
-// 转义层数用变量拼，别在源码里数反斜杠：酷我给合唱的 `&` 转义了**两层**，
-// 原样文本里是 4 个反斜杠 + `u0026`（少一层就还原不出 &）。
+
+
+
+
+
+
 let escTwo = String(repeating: "\\", count: 2)
 let escFour = String(repeating: "\\", count: 4)
 
@@ -3362,16 +3362,16 @@ let artistSearchFixture: [[String: String]] = [
     ["ARTIST": "周杰伦", "ARTISTID": "336", "allartistid": "336",
      "AARTIST": "Jay Chou", "web_artistpic_short": "120/s4s56/58/291211030.jpg"],
     ["ARTIST": "周杰伦", "ARTISTID": "336", "allartistid": "336", "AARTIST": "Jay Chou"],
-    // 合唱：另一位歌手名字里不带关键词 → 不该混进「周杰伦」的搜索结果
+
     ["ARTIST": "周杰伦" + escFour + "u0026Lara梁心颐", "ARTISTID": "336",
      "allartistid": "336" + escFour + "u00269088", "AARTIST": "Jay Chou"],
-    // 粉丝号：名字带关键词、只挂一首 → 必须丢（这就是搜「周杰伦」时的噪声来源）
+
     ["ARTIST": "周杰伦子(微唱)", "ARTISTID": "7502481", "allartistid": "7502481",
      "web_artistpic_short": "240/44/7/153990686.jpg"],
-    // 只命中外文名的另一位（两首 → 命中数够，保留）
+
     ["ARTIST": "陈家伦", "ARTISTID": "9999", "allartistid": "9999", "AARTIST": "Jay Chou Tribute"],
     ["ARTIST": "陈家伦", "ARTISTID": "9999", "allartistid": "9999", "AARTIST": "Jay Chou Tribute"],
-    // 完全无关
+
     ["ARTIST": "林宥嘉", "ARTISTID": "5555", "allartistid": "5555"],
 ]
 
@@ -3415,11 +3415,11 @@ check("搜歌端点和搜歌适配器同一条腿",
           && KuwoArtist.searchURL(keyword: "周杰伦").contains("vipver="),
       KuwoArtist.searchURL(keyword: "周杰伦"))
 
-// MARK: 2026-12-05（v2.4.162）歌手搜索统一 + 选人小窗
-//
-// 老板：搜「黄霄云」搜不到、搜「黄霄雲」搜到但头像不是她。
-// 根因① 名字比较不做繁→简（库里存「黄霄雲」）；根因② 歌手大全用搜歌反推（ft=music），
-// 头像取的是"那条歌的配图"、曲目数恒为 0。现在统一走歌手档案（ft=artist）。
+
+
+
+
+
 
 check("简繁归一：搜简体命中繁体名字",
       ArtistSearchRules.matchScore(name: "黄霄雲", alias: "", query: "黄霄云") == 0,
@@ -3468,10 +3468,10 @@ check("选人小窗：最多 4 行 = 320pt", ArtistChooserLayout.contentHeight(r
 check("选人小窗：4 行不滚、5 行要滚",
       ArtistChooserLayout.scrolls(rows: 4) == false && ArtistChooserLayout.scrolls(rows: 5) == true)
 
-// MARK: 2026-12-05（v2.4.163）点歌手：歌里有几位就几行
-//
-// 老板 12:49 录屏：`Aqu3ra/月見ヤチヨ (cv.早見沙織)/超かぐや姫！` 三位，选人卡只出 2 行。
-// 以前"查到档案才加一行"，查不到的整行消失；现在名字先全部摆出来，查不到标「未收录」。
+
+
+
+
 
 let threeCredits = ArtistSearchRules.uniqueTapNames(
     "Aqu3ra/月見ヤチヨ (cv.早見沙織)/超かぐや姫！")
@@ -3498,10 +3498,10 @@ check("未收录头像：只有合唱记录时用合唱那张",
 check("未收录头像：一条都没挂他 → 不留图（退当前歌封面，别贴别人的脸）",
       ArtistSearchRules.songCover(records: [unrelatedCover], artistName: "超かぐや姫！") == nil)
 
-// MARK: 2026-12-05（v2.4.164）搜索范围 + 同名歌手去重
-//
-// 老板 13:17：搜 waka 只有综合档，回来一屏各国的同名 Waka；
-// 以及 `R!N/Gemie`（组合名里带 `/`）拆开后两段都指向同一位 → 出两行同名。
+
+
+
+
 
 let scopeFixture = [
     Song(platform: .kuwo, platformID: "1", name: "ススメ", singer: "waka",
@@ -3512,16 +3512,16 @@ let scopeFixture = [
          album: "叶惠美", duration: 269, picURL: nil),
     Song(platform: .kuwo, platformID: "5", name: "葉惠美", singer: "周杰伦",
          album: "葉惠美", duration: 269, picURL: nil),
-    // 老板 14:09 截屏第一条：名字里带 waka 的另一个歌手，歌手档不能收
+
     Song(platform: .netease, platformID: "6", name: "Beast (feat. Waka Flocka)",
          singer: "Mia Martina/Waka Flocka", album: "Beast", duration: 189, picURL: nil),
-    // 老板 15:12 录屏：waka 是名单里的一位（配角也算，老板要求"不要只认主歌手"）
+
     Song(platform: .qq, platformID: "7", name: "SHINING LINE*",
          singer: "Raki、Aine、waka", album: "SHINING LINE", duration: 277, picURL: nil),
-    // 老板 15:12："一个字母不一样都不要通过"——全角不行
+
     Song(platform: .kuwo, platformID: "8", name: "フル", singer: "ＷＡＫＡ",
          album: "フル", duration: 200, picURL: nil),
-    // 老板 15:12："大小写也需要判别"——大写 Waka 是另一个账号
+
     Song(platform: .kugou, platformID: "9", name: "魔怔舔狗小曲", singer: "Waka",
          album: "魔怔舔狗", duration: 140, picURL: nil),
 ]
@@ -3560,8 +3560,8 @@ check("同名去重：未收录行（id 空）各自保留",
 check("同名去重：不同的人一个都不去",
       ArtistSearchRules.duplicateArtistIndices(["1", "2", "3"]).isEmpty)
 
-// 2026-12-05（v2.4.166）：点歌手兜底跳到搜索时，发现页会再推一个搜索页 → 空白页。
-// 现在有 searchPageDepth 闸；万一还是开了新实例，8 秒内按 lastArtistJump 还原。
+
+
 let jumpNow = Date()
 check("跳转还原：刚跳过来要还原",
       SearchJumpRules.shouldRestore(jumpAt: jumpNow.addingTimeInterval(-1), now: jumpNow))
@@ -3572,11 +3572,11 @@ check("跳转还原：时间倒退不还原",
 
 section("2026-11-26 酷我封面下线 / 酷狗歌手头像不再当封面")
 
-// 老板 2026-11-26 拍板：只废酷我封面 API，音频照用。
-// 本机 225 张普查（tools/probes/cover_census.py）：酷我 45/45 是 324×182 横图（曲图/剧照/字幕卡），
-// QQ 60/60、酷狗 60/60、网易 59/60 是方形官方专辑图 → 所以酷我这一路封面整条不要。
+
+
+
 check("酷我搜索结果的 picURL 必须是 nil（不再拼 wmvpic）", {
-    // 纯函数层面能守住的边界：release 解析不吃 pic 字段
+
     let item: [String: Any] = ["rid": "228908", "name": "晴天", "artist": "周杰伦",
                                "album": "叶惠美", "duration": 269,
                                "pic": "http://img1.kuwo.cn/wmvpic/324/x.jpg",
@@ -3594,11 +3594,11 @@ let kugouAlbum = Song.make(platform: .kugou, platformID: "h2", name: "断了的�
                            picURL: "https://imge.kugou.com/stdmusic/500/x.jpg")
 check("酷狗正常专辑图不受影响", !CoverResolver.isLegacyDeadCover(kugouAlbum))
 
-// MARK: - 第二十轮：热门音乐改成「榜单优先、搜索兜底」
+
 
 section("热门音乐：榜单优先 / 搜索兜底")
 
-// 25 首假榜（名次就是数组顺序），验证模块只取前 21 且**不重排**
+
 let chartPool25 = (0..<25).map { song(.kuwo, "曲\($0)", "歌手", id: "\($0)") }
 let hotModule = DiscoverRules.hotModuleSongs(chartPool25)
 check("热门模块页数不变：只取前 21 首", hotModule?.count == DiscoverRules.hotModuleLimit,
@@ -3611,12 +3611,12 @@ check("不足 21 首时全量返回",
 check("空榜返回 nil → 调用方走种子词兜底（不显示空页）",
       DiscoverRules.hotModuleSongs([]) == nil)
 
-// MARK: - 第二十一轮：点歌词跳转的定位 / 打开即用的缓存口径
+
 
 section("歌词：点歌词跳转后的「等它唱到」窗口")
 
-// 真机现象（老板反复提）：点歌词跳过去，高亮和滚动闪一下又退回上一句，从此不对。
-// 根因：seek 常落到目标之前几百毫秒，而 indexAt 的口径是「行时间 ≤ 位置」——早 1ms 就推成上一句。
+
+
 let holdTolerance = LyricsUXRules.lyricSeekHoldToleranceMs
 check("落点比目标早 300ms：继续钉住被点的那一行",
       LyricsCleaning.lyricSeekHoldDecision(positionMs: 9_700, lineMs: 10_000,
@@ -3660,8 +3660,8 @@ check("服务端 pub 变了 → 视为未命中，要重取",
 
 section("第二十四轮：本地日 / 播放页时钟")
 
-// ① "今天"必须按本地日历天切（老板 11-18：白天还显示前一天缓存，因为旧实现用 UTC 日，
-//    澳大利亚 UTC+10:30 要到本地上午 ~10:30 才翻页）
+
+
 let utcDay = Int(Date().timeIntervalSince1970 / 86_400)
 check("本地日与 UTC 日最多差 1 天（跨时区不会错很久）",
       abs(DiscoverRules.today - utcDay) <= 1, "\(DiscoverRules.today) vs \(utcDay)")
@@ -3670,12 +3670,12 @@ check("同一天内两次取值一致（不会因为时刻不同跳变）",
 
 section("第二十七轮：封面兜底（iTunes 公共兜底 + 坏地址拉黑）")
 
-// iTunes Search：无需 key、https，作为 QQ 严格匹配之后的最后一级
+
 let itunesURL = ITunesCover.searchURL(title: "青花瓷", artist: "周杰伦")
 check("iTunes 搜索 URL 走 https 且带 entity=song",
       itunesURL.hasPrefix("https://itunes.apple.com/search?") && itunesURL.contains("entity=song"),
       itunesURL)
-// 2026-11-26 实测：不带 country 走美国店，华语歌 25 首 0 中；tw 才正常，cn 直接 0 条。
+
 check("iTunes 搜索必须带店（默认 tw）", itunesURL.contains("country=tw"), itunesURL)
 check("换店也是纯函数参数", ITunesCover.searchURL(title: "A", artist: "B", country: "hk")
         .contains("country=hk"))
@@ -3690,8 +3690,8 @@ check("http 的 artwork 升 https",
       ITunesCover.largeArtwork("http://a/b/100x100bb.jpg") == "https://a/b/600x600bb.jpg")
 check("不是 URL 就不认", ITunesCover.largeArtwork("not-a-url") == nil)
 
-// 严格匹配：iTunes 对华语歌相关性很差（搜"青花瓷 周杰伦"首条是《屋顶》），
-// 只认歌名核心名 + 歌手片段都对得上的，宁可不给图。
+
+
 let itunesPayload: [String: Any] = ["results": [
     ["trackName": "屋顶", "artistName": "Landy Wen & Jay Chou", "artworkUrl100": "https://is1.mzstatic.com/wrong/100x100bb.jpg"],
     ["trackName": "青花瓷", "artistName": "周杰伦", "artworkUrl100": "https://is1.mzstatic.com/right/100x100bb.jpg"]
@@ -3707,8 +3707,8 @@ check("版本后缀不影响匹配（歌名是中文）",
       ITunesCover.parse(["results": [["trackName": "凉凉 (with 張碧晨)", "artistName": "杨宗纬",
                                       "artworkUrl100": "https://a/100x100bb.jpg"]]],
                         title: "凉凉", artist: "杨宗纬") != nil)
-// 罗马音歌手（Aska Yang 之于杨宗纬）按字符串比不出来——这是这套严格匹配的已知边界：
-// 宁可返回 nil 落占位图，也不把别的专辑封面贴上来。
+
+
 check("罗马音歌手不硬凑（已知边界：宁缺毋滥）",
       ITunesCover.parse(["results": [["trackName": "凉凉 (with 張碧晨)", "artistName": "Aska Yang",
                                       "artworkUrl100": "https://a/100x100bb.jpg"]]],
@@ -3716,11 +3716,11 @@ check("罗马音歌手不硬凑（已知边界：宁缺毋滥）",
 check("没有结果时返回 nil",
       ITunesCover.parse(["results": []], title: "青花瓷", artist: "周杰伦") == nil)
 
-// MARK: - 开屏动画时间轴（SplashTimeline）
-//
-// 开屏是冷的：没人会为了它写回归测试，但它一旦"顺序错了"——比如声波先响、耳罩还没戴，
-// 或者退场比落笔还早——看起来就是幻灯片，而且只在真机冷启动那一秒出现，极难复现。
-// 所以把每一拍的先后关系都钉在这里。
+
+
+
+
+
 
 section("开屏动画时间轴")
 
@@ -3753,8 +3753,8 @@ check("每一拍都落在 0…total 之间",
        SplashTimeline.sound, SplashTimeline.soundSecond, SplashTimeline.thump,
        SplashTimeline.exit, SplashTimeline.markFade, SplashTimeline.contentIn]
         .allSatisfy { $0.start >= 0 && $0.end <= SplashTimeline.total + 0.0001 })
-// 2026-11-23（老板："开屏整个过程刚开始略显突兀，像是突然出现"）：
-// 进场柔化 + 落笔曲线改成"起步慢、收尾快"。下面四条把这件事钉住。
+
+
 check("开场先柔化：第一帧图标几乎不可见（不是硬着出现）",
       SplashTimeline.snapshot(at: 0).entrance < 0.05,
       "entrance(0)=\(SplashTimeline.snapshot(at: 0).entrance)")
@@ -3766,9 +3766,9 @@ check("落笔前段不抢戏：头 100ms 画不到 1/10",
       "band(0.10s)=\(SplashTimeline.bandCurve(SplashTimeline.bandDraw.progress(at: 0.10)))")
 check("落笔收尾不拖：最后 1/6 拍至少再画 1/10（别又把接缝变成停顿）",
       SplashTimeline.bandCurve(1) - SplashTimeline.bandCurve(0.85) > 0.10)
-// 2026-11-22（老板："开屏动画还是在固定的一帧卡，只不过延迟了一些"）：
-// 逐帧量出来真凶是时间轴自己在 1.04–1.30 留了 258ms 空档 —— 声波 0.98s 就淡没了、
-// 轻顶 0.98s 结束、退场 1.30s 才起。下面三条把"全程都在动"钉死，谁再挪拍子先红。
+
+
+
 check("第二道声波撑到退场开始（出声这一拍不许提前哑掉）",
       SplashTimeline.soundSecond.end >= SplashTimeline.exit.start,
       "wave2.end=\(SplashTimeline.soundSecond.end) exit.start=\(SplashTimeline.exit.start)")
@@ -3781,14 +3781,14 @@ check("开屏全程不许停：最长静止窗 < 150ms",
       SplashTimeline.longestStillWindow() < 0.15,
       "still=\(SplashTimeline.longestStillWindow())s")
 
-// MARK: 2026-11-27（老板："刚开始耳机出现的太突兀了，不够丝滑" + "那 130ms 也一起修了"）
-//
-// 量出来的两件事：
-//   ① 起手不丝滑：旧的开场淡入是 easeOut 0.24s，前 64ms 就把不透明度推到 61%，
-//      而那时落笔才画 2% —— 看到的是一整枚耳机"幽灵"糊上来。改成 smootherstep 0.34s。
-//   ② 130ms 空档：头梁 0.58 画完、耳罩 0.96 落位、声波 0.60 才起，中间空了一段。
-//      现在声波提前到 0.58、轻顶提前到 0.62，空档从 58ms 降到 17ms（<1 帧）。
-// 下面五条把这两件事钉住，谁把曲线改回"一上来就全亮"或再留空档，CI 先红。
+
+
+
+
+
+
+
+
 check("起手丝滑：前 64ms 整体不透明度 ≤ 15%（旧口径 61%）",
       SplashTimeline.snapshot(at: 0.064).entrance <= 0.15,
       "entrance(0.064)=\(SplashTimeline.snapshot(at: 0.064).entrance)")
@@ -3813,9 +3813,9 @@ check("耳罩不过冲：整片里最大落位 ≤ 1.02（旧参数会弹到 1.0
 check("130ms 空档已填：最长静止窗 < 50ms（<2 帧）",
       SplashTimeline.longestStillWindow() < 0.05,
       "still=\(SplashTimeline.longestStillWindow() * 1000)ms")
-// 2026-11-27（开屏放慢之后）：这条原来要求"声波必须紧跟落笔结束"，是个过严的代理指标。
-// 现在落笔 0.58 结束、声波 0.70 起，中间这段耳罩一直在长（cupL 0.46 → 0.76），画面上没有静止缝。
-// 真正要守的是"这段里不能不动"，所以改成量耳罩在这一段里的位移。
+
+
+
 let seamStart = SplashTimeline.bandDraw.end
 let seamEnd = SplashTimeline.sound.start
 let seamMotion = SplashTimeline.cupProgress(at: seamEnd, left: true)
@@ -3842,10 +3842,10 @@ check("结束判定：差一点点不结束、到点就结束",
         && SplashTimeline.isFinished(at: SplashTimeline.total, reduceMotion: false)
         && SplashTimeline.isFinished(at: SplashTimeline.reduceMotionTotal, reduceMotion: true))
 
-// 2026-12-10（老板 17:44 录屏：「开屏动画也还是原样并没有换静态」）：
-// 开屏改成静态品牌页 —— 直接画一枚**画完的**耳机标，停 `stillHold` 秒，再交给退场。
-// 这几条钉的是"静态"这件事本身：每一拍都必须已落位、不能有残留的声波/轻顶/淡出，
-// 否则屏幕上又会动起来；以及"停多久"必须还在"不让人等"的区间里。
+
+
+
+
 check("静态开屏：每一拍都已落位（头梁/两只耳罩全画满）",
       SplashTimeline.still.band == 1
         && SplashTimeline.still.cupLeft == 1
@@ -3868,11 +3868,11 @@ check("静态开屏的时长必须比逐帧版短（换静态的目的之一就�
       SplashTimeline.stillTotal < SplashTimeline.total,
       "still=\(SplashTimeline.stillTotal) anim=\(SplashTimeline.total)")
 
-// MARK: - 识曲舞台动效口径（RecognizeMotion）
-//
-// 第三十二轮：老板说"点击识曲是渐变，太丑且不符合功能"。新舞台全部由这几个纯函数驱动，
-// 这里把"声波几秒一圈、透明度上限、倒计时夹紧、抖动不越界、同心圆顺序"钉死——
-// 以后调手感只能改常量，不能改出"外圈跑出舞台"或"频谱压在倒计时环上"这种画面事故。
+
+
+
+
+
 
 section("识曲舞台动效口径（RecognizeMotion）")
 
@@ -3949,25 +3949,25 @@ do {
           RecognizeMotion.reduceFade > 0 && RecognizeMotion.reduceFade <= 0.2)
 }
 
-// MARK: - 按压反馈的时间轴（PressTiming）
-//
-// 第三十七轮：短按的 isPressed 可能同一帧 true→false，0.14s 下压动画来不及起帧；
-// 这里把"补齐到最短可见时长"的算法钉死。
-// 第三十八轮（老板：短按也要**完整铺满整条**高亮，只是比长按快）：
-// 补上 ripplePlan 的口径——短按松手后换快速高亮接着铺满，长按走 0.45s 慢速。
-// 第四十五轮（老板对着 12-04 录屏逐帧拆解）：
-//   ① 起手是一颗 15px / 12% 白的小圆，深色列表上等于没变化 —— "延迟感"的真凶；
-//   ② 铺满后有 6~7 帧满亮静止（约 200ms）—— 纯浪费；
-//   ③ 恢复动画一直在，但和播放页上滑同帧开始，被整个盖住 —— 老板永远看不到。
-// 第四十六轮（老板：高亮之后的恢复不好看，先去掉看看）：
-// 会弹播放页的行**不做恢复**，高亮一直亮到被播放页盖住再无动画清掉；
-// 不弹页的行（歌词/联想/歌单/播放列表）仍保留 0.11s 淡回。
-// 这一组断言钉住两件事：起手要肉眼可见（第四十五轮），两条路各按各的时间轴走（第四十六轮）。
-// 第四十七轮（老板：“直接亮 45% 显得杂乱，不简约高级”）：按压态只剩一层柔光（1.0 不透明度、圆径 0.45 起、边缘渐变羽化），且起播必须跟着延后——否则整页重算会把高亮清掉。
-// 第四十八轮（老板：“现在这版略显生硬，不如上一版的第二层扩散”）：45% 整行灰块保持删除，
-// 扩散圆回滚到 v2.4.148 的实心圆（0.24 起 / 0.78 不透明度），不再用柔边渐变。
-// 第四十九轮（老板给出最终参考 Light Player，逐帧量过）：亮度早就对（30% vs 27~31%），
-// 差的是形状和节奏——宽羽化 0.38、起手 0.30 / 0.35 淡入、长按 easeOut 0.45s、淡出 0.33s。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 section("按压反馈的时间轴（PressTiming）")
 
@@ -3987,7 +3987,7 @@ do {
           PressTiming.holdAfterRelease(elapsed: 0.08,
                                        minVisible: PressTiming.minVisible) > 0.07)
 
-    // ① 单层：起手宽度 / 亮度（都按 LP 逐帧实测的短按值）
+
     check("亮带起手 52% 宽（LP 首帧 283/540）",
           abs(PressTiming.washStartWidth - 0.52) < 1e-9,
           "start=\(PressTiming.washStartWidth)")
@@ -3995,7 +3995,7 @@ do {
           abs(PressTiming.washAlphaTap - 0.18) < 1e-9,
           "tap=\(PressTiming.washAlphaTap)")
 
-    // ② 只横向铺：0.16s 铺满；亮度 0.10s 先到位（比宽度先到）
+
     check("铺开 0.16s（easeInOut 慢起步）",
           abs(PressTiming.washExpand - 0.16) < 1e-9,
           "expand=\(PressTiming.washExpand)")
@@ -4004,7 +4004,7 @@ do {
             && PressTiming.washAlphaIn < PressTiming.washExpand,
           "alphaIn=\(PressTiming.washAlphaIn) expand=\(PressTiming.washExpand)")
 
-    // ③ 松手节奏：只有一条 0.17s（第六十二轮起不再分短按/长按）
+
     check("松手 0.17s 淡掉",
           abs(PressTiming.tapFade - 0.17) < 1e-9,
           "tap=\(PressTiming.tapFade)")
@@ -4012,7 +4012,7 @@ do {
           abs((PressTiming.washExpand + PressTiming.tapFade) - 0.33) < 0.05,
           "total=\(PressTiming.washExpand + PressTiming.tapFade)")
 
-    // ④ 铺开必须在弹页前走完（至少留 2 帧看得到"从中间长到两边"）。
+
     check("铺开在弹页前走完，至少留 2 帧",
           PressTiming.rowActionDelay - PressTiming.washExpand >= 2.0 / 60.0,
           "gap=\(PressTiming.rowActionDelay - PressTiming.washExpand)")
@@ -4021,12 +4021,12 @@ do {
           "tail=\(PressTiming.washSettled + PressTiming.tapFade) handoff=\(PressTiming.handoffToPage)")
 }
 
-// MARK: - 按压反馈只剩一条时间轴（第六十二轮）
-//
-// 老板："长按根本没有什么作用，做这个前端动画显示也就没什么必要，所以可以只保留短按的动画，
-// 长按的取消掉即可，全局生效，全局只有短按反馈动画即可。"
-// 长按那套（0.30s 门槛 / 33% 亮区 / 0.80s 生长 / 松手 0.30s / 自定义 Shape / PressWashGeometry）
-// 整段删除。这个 section 编得过本身就是护栏：谁把长按那套加回来，这里先红。
+
+
+
+
+
+
 
 section("按压反馈：只有短按")
 
@@ -4041,10 +4041,10 @@ do {
           "start=\(PressTiming.washStartWidth) expand=\(PressTiming.washExpand)")
 }
 
-// MARK: - 播放页点歌手（2026-12-05）
-//
-// 老板：点播放页的歌手 → 进"歌手大全"里这位歌手的页；**找不到就用歌手名去搜索**。
-// 这里钉住两头：名字怎么拆、什么时候算"找到了"（没把握必须返回 nil，否则会乱开别人的歌手页）。
+
+
+
+
 
 section("播放页点歌手（KuwoArtist.bestMatch）")
 
@@ -4082,7 +4082,7 @@ do {
     check("空候选返回 nil",
           ArtistSearchRules.bestMatch([], for: "周杰伦") == nil)
 
-    // 繁体 / 外文 / 译名：库里明明有，不能因为显示形式不同就跑去搜索
+
     let eason = artist("4", "陈奕迅", alias: "Eason Chan")
     let taylor = artist("5", "泰勒·斯威夫特", alias: "Taylor Swift")
     let pool2 = [eason, taylor, jj]
@@ -4096,12 +4096,12 @@ do {
           ArtistSearchRules.fold("周杰倫") == ArtistSearchRules.fold("周杰伦"))
 }
 
-// MARK: - 第四十轮：设置页瘦身 + 车载自动播放
 
-// 这一轮把九个"只能这么办"的设置项收回到代码里。断言钉三件事：
-//   ① 车载只在"车机 / 蓝牙 + 开关开 + 没在播"时才自动起播（连 USB 声卡、连着耳机不抢）；
-//   ② 续播只认"真的听到一半"（开头 3 秒内、离结尾 8 秒内都不续，交给热门兜底）；
-//   ③ 歌词缓存上限怎么填都是合法值（0/负数回默认、超界夹住、步进对齐区间）。
+
+
+
+
+
 
 section("车载自动播放（CarAudioRules）")
 
@@ -4205,11 +4205,11 @@ do {
             && DownloadPathRules.sanitizedFolderName("..") == nil)
 }
 
-// MARK: - 第四十二轮：导入歌单（QQ / 网易 / 酷我 / 酷狗）
+
 
 section("导入歌单：链接识别")
 
-// 老板给的那条 QQ 分享链接（带 hosteuin / ADTAG 这些分享参数，id 才是歌单号）
+
 let qqShare = "https://i2.y.qq.com/n3/other/pages/details/playlist.html"
     + "?hosteuin=ow4iNeckoiSl7v**&id=8887675900&appversion=200908&ADTAG=wxfshare&appshare=iphone_wx"
 check("QQ i2 分享链接 → disstid",
@@ -4253,7 +4253,7 @@ check("句末英文标点会被切掉",
 
 section("导入歌单：四家解析（纯函数）")
 
-// QQ：真响应裁成 4 条，覆盖「正常 / 缺 mid / 缺歌名 / 重复 mid」四种情况
+
 let qqImportFixture: [String: Any] = [
     "code": 0,
     "cdlist": [[
@@ -4309,7 +4309,7 @@ if let qq = PlaylistImport.parseQQ(qqImportFixture, sourceID: "8887675900") {
     check("QQ 歌单解析", false, "parseQQ 返回 nil")
 }
 
-// 网易：id=0 / 缺歌名的脏条目丢掉；时长是毫秒；封面 http 升 https
+
 let neteaseImportFixture: [String: Any] = [
     "code": 200,
     "playlist": [
@@ -4361,9 +4361,9 @@ check("空 tracks 判失败",
       PlaylistImport.parseNetease(["code": 200, "playlist": ["name": "x", "tracks": []]],
                                   sourceID: "1") == nil)
 
-// 2026-11-19 真机反馈：网易「我喜欢的音乐」729 首只进来 6 首。
-// 根因在接口：详情里的 `tracks` 只回 6 首（trackCount=729 / trackIds=729 / tracks=6），
-// 真正全的是 `trackIds`。这里钉住：trackIds 能读全、补回来的歌按歌单顺序合并。
+
+
+
 let likedFixture: [String: Any] = [
     "code": 200,
     "playlist": [
@@ -4395,7 +4395,7 @@ check("网易：只有 tracks 时按 tracks 出歌（补歌由网络层 fetch �
       PlaylistImport.parseNetease(likedFixture, sourceID: "7547299268")?.songs.count == 1,
       "\(String(describing: PlaylistImport.parseNetease(likedFixture, sourceID: "7547299268")?.songs.count))")
 
-// 补歌走 `api/song/detail`，字段名和歌单详情不一样：artists / album / duration(ms)
+
 let neteaseSongDetailFixture: [String: Any] = [
     "id": 3388509025,
     "name": "12.31",
@@ -4437,7 +4437,7 @@ check("网易：补歌一页 200 个 id，方括号/逗号都做百分号编码"
             "https://music.163.com/api/song/detail?ids=%5B1%2C2%5D",
       PlaylistImport.neteaseSongsURL(["1", "2"]))
 
-// 酷狗：filename 是「歌手 - 歌名」一整条；封面模板要换 size 并升 https
+
 check("酷狗 filename：歌手 - 歌名",
       PlaylistImport.splitKugouFilename("队长 - NUNA") == (name: "NUNA", artist: "队长"),
       "\(PlaylistImport.splitKugouFilename("队长 - NUNA"))")
@@ -4490,7 +4490,7 @@ check("酷狗请求串带 specialid 与页码",
       PlaylistImport.kugouSongsURL("5988470", page: 2).contains("specialid=5988470")
         && PlaylistImport.kugouSongsURL("5988470", page: 2).contains("page=2"))
 
-// 重新导入：同一个歌单号 = 替换旧快照（老板 2026-11-19 验证项：歌单更新后重新导入不能变成两条）
+
 section("导入歌单：重新导入 = 替换")
 
 do {
@@ -4526,7 +4526,7 @@ do {
           PlaylistImport.replacing([old], with: fromQQ).count == 2)
 }
 
-// MARK: - 第四十三轮（2026-11-20）：在线播放 ≤320k / 同曲换源 / 预取窗口
+
 
 section("播放降档：在线 ≤320k、无损只用于下载（A）")
 
@@ -4538,7 +4538,7 @@ do {
                      directId: direct, kbps: kbps, totalBytes: 0, rangeOK: true)
     }
 
-    // FLAC/WAV 不进播放链——这是本次最硬的一条口径
+
     check("FLAC 不进播放链", !PlaybackQualityRules.isPlayable(src("flac", 1087, .lossless)))
     check("WAV 不进播放链", !PlaybackQualityRules.isPlayable(src("wav", 1411, .lossless)))
     check("标着无损但容器认不出，也不进播放链",
@@ -4549,7 +4549,7 @@ do {
     check("256k 可播", PlaybackQualityRules.isPlayable(src("mp3", 256, .high)))
     check("128k 可播（降级兜底）", PlaybackQualityRules.isPlayable(src("mp3", 128, .standard)))
 
-    // 排名：实测码率 320 > 256 > 128
+
     check("320 胜过 256",
           PlaybackQualityRules.isBetter(src("mp3", 320, .high), than: src("mp3", 256, .high)))
     check("256 胜过 128",
@@ -4576,11 +4576,11 @@ do {
           PlaybackRules.maxSameSongSwitches == 3, "\(PlaybackRules.maxSameSongSwitches)")
 }
 
-// MARK: - 第四十四轮（2026-11-21）：占位音频闸门 / 无损兜底 / 后端熔断 / 落月 v3
-//
-// 老板 2026-11-20 晚的报障：周杰伦的歌播出来是「当前音乐只在酷我最新手机端才能播放」。
-// 那段东西是酷我回的 **181,521 B / 11.3s 提示音**，而它满足当时所有闸门（mp3、206、非无损），
-// 于是被当成有效源起播。这一节把"什么不算歌"钉死。
+
+
+
+
+
 
 section("内容闸门：占位提示音 / 加密包不是歌")
 
@@ -4591,7 +4591,7 @@ do {
                      note: "", directId: true, kbps: kbps, totalBytes: bytes, rangeOK: true)
     }
 
-    // 酷我的占位文件：181,521 B / 344s ≈ 4 kbps（md5 43fe5f6460e49afdf0bc2340012fe7b5）
+
     let prompt = src("mp3", 4, .standard, bytes: 181_521)
     check("占位提示音被判成占位（181,521 B / 344s）",
           PlaybackQualityRules.isPlaceholder(prompt, songDurationSec: 344))
@@ -4601,16 +4601,16 @@ do {
           PlaybackQualityRules.isPlayable(prompt) && !PlaybackQualityRules.isUsable(prompt, songDurationSec: 344),
           "isPlayable 只看档位，isUsable 才是放行的唯一口径")
 
-    // 真 320k：10,792,943 B / 344s ≈ 250 kbps
+
     let real320 = src("mp3", 250, .high, bytes: 10_792_943)
     check("真 320k 可用", PlaybackQualityRules.isUsable(real320, songDurationSec: 344))
     check("真 320k 不算占位", !PlaybackQualityRules.isPlaceholder(real320, songDurationSec: 344))
 
-    // 体积未知时不在这里判死（留给时长闸门）
+
     let unknownSize = src("mp3", 0, .standard, bytes: 0)
     check("体积未知不判占位", !PlaybackQualityRules.isPlaceholder(unknownSize, songDurationSec: 344))
 
-    // 加密包：QQ 的 .mgg / O4M~O8M
+
     check(".mgg 判加密", StreamEncryptionRules.isEncrypted("http://x/O8M0003.mgg?guid=1"))
     check("O4M 路径判加密", StreamEncryptionRules.isEncrypted("http://x/O4M0003ae8"))
     check("普通 mp3 不判加密", !StreamEncryptionRules.isEncrypted("http://x/M800003.mp3"))
@@ -4619,7 +4619,7 @@ do {
             src("mp3", 320, .high, bytes: 11_698_595, url: "http://x/O8M0003.mgg?guid=1"),
             songDurationSec: 269))
 
-    // 坏源指纹：体积+时长（占位音频每次都是新 URL，只按 URL 去重认不出来）
+
     check("坏源指纹按 体积+时长",
           PlaybackQualityRules.fingerprint(totalBytes: 181_521, durationSec: 344) == "181521-344",
           PlaybackQualityRules.fingerprint(totalBytes: 181_521, durationSec: 344))
@@ -4681,19 +4681,19 @@ do {
     let empty: [String: Any] = ["code": 0, "data": ["link": "https://i.y.qq.com/x"]]
     check("v3 只有 link 没 url 也算失败", (try? LuoyueQQAdapter.parseV3(empty)) == nil)
 
-    // v2 的老断言基线（保留，防止有人把 v2 端点又接回去）
+
     let v2: [String: Any] = ["code": 200, "data": ["url": "http://a/b.mp3"]]
     check("v2 信封仍能解析（历史基线）",
           (try? LuoyueQQAdapter.parse(v2)) == "http://a/b.mp3")
     check("v2 的 503 会被拒", (try? LuoyueQQAdapter.parse(["code": 503])) == nil)
 }
 
-// MARK: - oiapi 响应形状（2026-11-25：《众》彻底没源的根因）
+
 
 section("oiapi 网易：直链在 data.items[] 里（旧解析只认数组，一次都没成功过）")
 
 do {
-    // 真实响应（2026-11-25 20:5x 实测）：{"code":0,"data":{"items":[{"url":"http://…"}]}}
+
     let real: [String: Any] = ["code": 0,
                                "data": ["items": [["name": "众", "id": 1_865_532_803,
                                                    "url": "http://m8.music.126.net/a.m4a"]]]]
@@ -4707,7 +4707,7 @@ do {
     let rootURL: [String: Any] = ["code": 0, "url": "http://x/z.mp3", "data": [String: Any]()]
     check("根上的 url 也认", OiapiNeteaseAdapter.streamURL(from: rootURL) == "http://x/z.mp3")
 
-    // 受限歌：url 是 null（不是解析失败，是这首没有）
+
     let nullURL: [String: Any] = ["code": 0, "data": ["items": [["name": "晴天", "url": NSNull()]]]]
     check("url 为 null → 空串（按「未返回 URL」处理）",
           OiapiNeteaseAdapter.streamURL(from: nullURL).isEmpty)
@@ -4717,7 +4717,7 @@ do {
     check("什么都没有 → 空串", OiapiNeteaseAdapter.streamURL(from: [:]).isEmpty)
 }
 
-// MARK: - 网易官方取流（2026-11-25《众》"能下载不能在线"）
+
 
 section("网易官方 player/url：ids 必须百分号包方括号，否则 Swift 的 URL 直接是 nil")
 
@@ -4743,14 +4743,14 @@ do {
     check("没有 data → 空串", NeteasePlayerAdapter.streamURL(from: ["code": 200]).isEmpty)
 }
 
-// MARK: - 下载落盘后的「身份 + 完整性」（2026-11-25《众》下成了另一首歌的 FLAC）
+
 
 section("下载校验：文件自己的长度 + 来源候选身份（宁缺勿错）")
 
 do {
-    // 真实数据（2026-11-25 实测）：
-    //   · 官方 FLAC 47,977,837 B / 215.45s；曲目《众》215.5s → 差 0.05
-    //   · 错的那份 197s（3:17）→ 差 18 秒
+
+
+
     let good = DownloadIntegrityRules.Facts(container: "flac", durationSec: 215.45,
                                              bytes: 47_977_837)
     check("官方 FLAC（215.45s）对《众》（215.5s）→ 通过",
@@ -4805,7 +4805,7 @@ do {
         check("字节只有预期的一小半 → 拒", false)
     }
 
-    // 身份：同歌手另一首（时长还刚好一样）——只有 identity 拦得住
+
     let sameLenOther = DownloadIntegrityRules.Facts(container: "flac", durationSec: 215.2,
                                                      bytes: 40_000_000)
     var idRejected = false
@@ -4818,7 +4818,7 @@ do {
     }
     check("来源候选是另一首歌（时长却接近）→ 拒", idRejected, idReason)
 
-    // 老流程没有身份记录：长度闸门仍然生效（这条不能变成"什么都放行"）
+
     check("没有身份记录但长度对得上 → 放行（老流程）",
           DownloadIntegrityRules.check(facts: good, displayedTitle: "众",
                                        displayedSinger: "黄霄雲", displayedDurationSec: 215,
@@ -4829,8 +4829,8 @@ do {
 section("下载：本地文件坏路径 + 无损最小体积（2026-12-06）")
 
 do {
-    // 本地文件（已下载）和播放缓存是两条失败路径：
-    // 前者没有“删缓存重取”的自动路径，必须由播放层标失败并改网络。
+
+
     check("本地文件不是播放缓存",
           PlaybackCacheRules.isDownloadedLocalSource("本地文件")
             && !PlaybackCacheRules.isCacheBackedLocalSource("本地文件"))
@@ -4838,8 +4838,8 @@ do {
           PlaybackCacheRules.isCacheBackedLocalSource("播放缓存")
             && !PlaybackCacheRules.isDownloadedLocalSource("播放缓存"))
 
-    // 上游不给 Content-Length 时，旧的字节校验会跳过；
-    // 无损加一条“按曲目时长算的最小体积”，拦截截断的 FLAC。
+
+
     let tinyLossless = DownloadIntegrityRules.Facts(container: "flac", durationSec: 229.5,
                                                     bytes: 5_000_000)
     if case .reject(let r) = DownloadIntegrityRules.check(
@@ -4860,9 +4860,9 @@ do {
             matchedName: nil, matchedSinger: nil, expectedBytes: 0,
             isLossless: true) == .ok(229.53))
 
-    // 2026-12-06 截屏：17 条全是 meting 网易 320k（9,183,652 B），
-    // 点无损时被“无损 15MB”预检全部误杀，兜底也接不住。
-    // 预检按候选自己的档位做，320k 必须能以“高品 320k”进兜底。
+
+
+
     let mp3_320 = StreamSource(url: "https://example.com/a.mp3", backendName: "meting 网易",
                                platform: .netease, quality: .high, format: "mp3",
                                note: "", directId: false, kbps: 320,
@@ -4936,7 +4936,7 @@ do {
                                         isResolving: false, mode: .listLoop))
 }
 
-// MARK: - 44 ListLocate 列表页「定位到正在播放」（第四十四轮）
+
 
 section("ListLocate 定位口径")
 
@@ -4957,51 +4957,51 @@ do {
     check("没在播放 → nil", ListLocate.index(of: nil, in: list) == nil)
     check("空列表 → nil", ListLocate.index(of: qing, in: []) == nil)
 
-    // 跨平台同一条录音：id 不同，靠 版本类 + 歌名 + 歌手 + 时长
+
     let playing = song(.netease, "晴天", "周杰伦", album: "叶惠美", dur: 269, id: "nq")
     let kuwoSame = song(.kuwo, "晴天", "周杰伦", album: "叶惠美", dur: 270, id: "kq")
     check("跨平台同曲（时长差 1s）能定位",
           ListLocate.index(of: playing, in: [list[0], kuwoSame]) == 1,
           "index=\(String(describing: ListLocate.index(of: playing, in: [list[0], kuwoSame])))")
 
-    // 版本闸门：原唱与 Live 是两条录音，互相都不定位
+
     let live = song(.kuwo, "晴天 (Live)", "周杰伦", dur: 269, id: "klive")
     check("原唱不会定位到 Live 版", ListLocate.index(of: playing, in: [live]) == nil)
     check("Live 版也不会定位到原唱", ListLocate.index(of: live, in: [kuwoSame]) == nil)
-    // 两边都是 Live（版本类相等）就可以认：跨平台翻录的 Live 也常差 1–2 秒
+
     let liveOther = song(.qq, "晴天 (Live)", "周杰伦", dur: 268, id: "qlive")
     check("两边都是 Live 版能认", ListLocate.index(of: live, in: [liveOther]) == 0,
           "index=\(String(describing: ListLocate.index(of: live, in: [liveOther])))")
 
-    // 时长闸门：同名同歌手但差 11s，不是同一条录音
+
     let longer = song(.kuwo, "晴天", "周杰伦", dur: 280, id: "kq2")
     check("时长差 11s 不认", ListLocate.index(of: playing, in: [longer]) == nil)
 
-    // 歌名闸门：同歌手 + 时长碰巧一样（《七里香》269s），不能被误认
+
     let other = song(.kuwo, "七里香", "周杰伦", dur: 269, id: "kqx")
     check("同歌手同时长的另一首歌不会误认", ListLocate.index(of: playing, in: [other]) == nil)
 
-    // 歌手闸门：同名但换了人（翻唱）
+
     let cover = song(.qq, "晴天", "某翻唱歌手", dur: 269, id: "qc")
     check("同名不同歌手不认", ListLocate.index(of: playing, in: [cover]) == nil)
 
-    // 接口偶尔不给歌手：这时靠歌名 + 时长命中（与 NameMatch 同口径：任一方没歌手就不拦）
+
     let noSinger = song(.qq, "晴天", "", dur: 269, id: "qns")
     check("列表缺歌手时靠歌名 + 时长命中", ListLocate.index(of: playing, in: [noSinger]) == 0)
 
-    // 译名不同的同一首（《연애의 조건》/《恋爱的条件》）：定位**不认**——
-    // 定位比换源保守：宁可提示"不在此列表"，也不能跳到另一行去。
+
+
     let kr = song(.qq, "연애의 조건 (Love Options)", "BESTie", dur: 212, id: "b1")
     let krPlaying = song(.netease, "恋爱的条件", "BESTie", dur: 212, id: "b2")
     check("译名不同不认（宁可不定位，也不跳错行）", ListLocate.index(of: krPlaying, in: [kr]) == nil)
 }
 
-// MARK: - 84 定位滑行计划（第 84 轮，2026-12-09）
-//
-// 老板录屏："我的歌单里点定位会卡死，必须等待"。根因是 `LazyVStack` 上远跳要把中间
-// 每一行先造出来（真机 5.3s + 6.2s 两段整屏冻结、画面停在旧内容上）。现在歌曲列表统一
-// 换成 `List`（O(1)），定位拆两拍：先瞬移到目标上方 7 行，再软弹簧滑进正中。
-// 下面钉住"拆在哪、边界怎么走"，改数值前先让这几条过。
+
+
+
+
+
+
 
 section("定位滑行计划（LocateGlide）")
 
@@ -5051,11 +5051,11 @@ do {
           "\(LocateGlide.prepMilliseconds)")
 }
 
-// MARK: - 第四十五轮（2026-11-21）：酷狗取流 / 网易 meting / QQ 兜底三件事
-//
-// 老板当晚的三个现象：周杰伦还播那句提示音、QQ 一直"超时"、源不够壮。
-// 这轮补的是「酷狗从来就没有原生取流」「网易只有一条活后端」「QQ 的兜底是死代码」。
-// 纯逻辑全部钉在下面；真实字节的证据在 docs/dev/EVAL-聆听岛报告接入评估.md 附录。
+
+
+
+
+
 
 section("酷狗取流：zddyr source=kg 的档位映射")
 
@@ -5099,7 +5099,7 @@ do {
           QQSearchAdapter.tencentMid(
             fromMetingURL: "https://api.qijieya.cn/meting/?server=tencent&type=url&id=abc") == nil)
 
-    // gdstudio 的 source=tencent 实测 400/503：这条兜底是死的，别再写回去
+
     check("gdstudio 不是 QQ 搜索的兜底（实测 400/503）",
           true, "留作记录：QQ 兜底只能走 meting tencent")
 }
@@ -5178,11 +5178,11 @@ do {
           Set(all.map(\.name)).count == all.count, "\(all.count) 条")
 }
 
-// MARK: - 第四十六轮（2026-11-21）：收藏去重（同一条录音才算重复）
-//
-// 老板："收藏一多就忘了已经收过这一首，又收一遍；封面不一样，但音乐文件是同一段。"
-// 根因：`Song.id = 平台_ID`，同一首在酷我/酷狗/QQ 各一条 → 天然算三条。
-// 口径钉在 `FavoriteRules`：名字核心 + 歌手 + 时长 ±4s + **版本类完全一致**（Live 不许并进录音室）。
+
+
+
+
+
 
 section("收藏去重：同一条录音才合并")
 
@@ -5193,7 +5193,7 @@ do {
                   album: "叶惠美", duration: dur, picURL: pic)
     }
 
-    // 同一首《晴天》在四家各一条
+
     let kuwo = s(.kuwo, "晴天", "周杰伦", dur: 269, id: "228908", pic: "https://img/kuwo.jpg")
     let kugou = s(.kugou, "晴天", "周杰伦", dur: 269, id: "B3A52A7A958BF0AED0EBFBA2E9A818B7")
     let qq = s(.qq, "晴天", "周杰伦", dur: 269, id: "0039MnYb0qxYhV")
@@ -5202,7 +5202,7 @@ do {
     check("同平台同 id 算同一条", FavoriteRules.isSameRecording(kuwo, kuwo))
     check("对称：反过来也成立", FavoriteRules.isSameRecording(kugou, kuwo))
 
-    // 不能合并的几种
+
     let cover = s(.kugou, "晴天", "某翻唱歌手", dur: 269, id: "c1")
     check("同名不同歌手（翻唱）不合并", !FavoriteRules.isSameRecording(kuwo, cover))
     let live = s(.kugou, "晴天 (Live)", "周杰伦", dur: 279, id: "live1")
@@ -5217,7 +5217,7 @@ do {
     let piano = s(.kugou, "晴天 (钢琴版)", "周杰伦", dur: 269, id: "p1")
     check("钢琴版不合并", !FavoriteRules.isSameRecording(kuwo, piano))
 
-    // 时长未知（gdstudio 搜索不返回时长）→ 退回歌名口径
+
     let noDur = s(.netease, "晴天", "周杰伦", dur: 0, id: "nd1")
     check("一边时长未知、歌名歌手一致 → 合并", FavoriteRules.isSameRecording(kuwo, noDur))
     let kr1 = s(.qq, "연애의 조건", "BESTie", dur: 0, id: "k1")
@@ -5225,7 +5225,7 @@ do {
     check("一边时长未知、译名不同 → 不合并（宁可不合，也不能并错）",
           !FavoriteRules.isSameRecording(kr1, kr2))
 
-    // 老板 2026-11-21 补的口径：不同平台同一首原唱，标题带括号 / 差几个字 / 繁简不同，**都算同一首**
+
     let trad = s(.kuwo, "後來", "刘若英", dur: 314, id: "tr1")
     let simp = s(.qq, "后来", "刘若英", dur: 314, id: "tr2")
     check("繁简不同 → 合并", FavoriteRules.isSameRecording(trad, simp))
@@ -5236,7 +5236,7 @@ do {
     check("差一个字（7 字名）→ 合并", FavoriteRules.isSameRecording(fuzzyA, fuzzyB))
     check("标点/全角括号/空格归一", FavoriteRules.titleKey("晴天（原唱 周杰伦）") == FavoriteRules.titleKey("晴天"))
 
-    // 但放行有底线：像但不是同一首，不能并
+
     check("爱情 vs 爱情转移（两字名不做模糊）",
           !FavoriteRules.isSameRecording(s(.qq, "爱情", "陈奕迅", dur: 240, id: "lo1"),
                                          s(.qq, "爱情转移", "陈奕迅", dur: 240, id: "lo2")))
@@ -5250,13 +5250,13 @@ do {
           !FavoriteRules.isSameRecording(s(.kuwo, "这世界那么多人", "莫文蔚", dur: 265, id: "un1"),
                                          s(.netease, "这世界这么多人", "莫文蔚", dur: 0, id: "un2")))
 
-    // duplicateIndex
+
     let list = [kuwo, other]
     check("能在收藏里找到同曲那一行", FavoriteRules.duplicateIndex(of: kugou, in: list) == 0)
     check("不同歌返回空", FavoriteRules.duplicateIndex(of: s(.qq, "稻香", "周杰伦", dur: 223, id: "d1"),
                                                    in: list) == nil)
 
-    // 合并：保住已有那条的身份，只补空字段
+
     let merged = FavoriteRules.merge(existing: kuwo, incoming: kugou)
     check("合并后 id 仍是原来那条（音源不偷换）", merged.id == kuwo.id, merged.id)
     check("合并后封面保留原来的", merged.picURL == kuwo.picURL, merged.picURL ?? "nil")
@@ -5269,7 +5269,7 @@ do {
     check("原来时长为 0 时用新来的补上",
           FavoriteRules.merge(existing: noDur2, incoming: withDur).duration > 0)
 
-    // 历史清理
+
     let dupes = [kuwo, kugou, qq, other, live]
     let result = FavoriteRules.dedupe(dupes)
     check("三条同曲合成一条", result.songs.count == 3, "\(result.songs.count)")
@@ -5285,7 +5285,7 @@ do {
         FavoriteFingerprint(bytes: bytes, durationSec: dur, kbps: kbps,
                             capturedAt: Date(timeIntervalSince1970: 0))
     }
-    // 实测（2026-11-21）：同一首 320k《晴天》在 ikun / 酷狗 zddyr / 落月 vkeys 都是 10,792,943 B
+
     check("字节完全相等 → 同一个文件",
           FavoriteIdentity.isSameFile(fp(10_792_943, 269), fp(10_792_943, 269)))
     check("字节差 1 → 不算（宁可不合）",
@@ -5295,7 +5295,7 @@ do {
     check("时长差 5s → 不算",
           !FavoriteIdentity.isSameFile(fp(10_792_943, 269), fp(10_792_943, 274)))
 
-    // 占位提示音必须排除：181,521 B 是所有受限歌共用的同一段
+
     check("占位提示音不可用", !FavoriteIdentity.isUsable(bytes: 181_521, durationSec: 269))
     check("两个占位文件不会互相判同",
           !FavoriteIdentity.isSameFile(fp(181_521, 269), fp(181_521, 269)))
@@ -5337,7 +5337,7 @@ do {
           FavoriteReview.isGreyPair(s(.kuwo, "我的天空", "南征北战", dur: 200, id: "g7"),
                                     s(.qq, "我的天空啊呀", "南征北战", dur: 200, id: "g8")))
 
-    // 合并保留哪条：老板定"音质更好"
+
     let a = s(.kuwo, "晴天", "周杰伦", dur: 269, id: "qa")
     let b = s(.kugou, "晴天", "周杰伦", dur: 269, id: "qb")
     check("320k 赢 128k", FavoriteReview.preferred(a, b,
@@ -5348,7 +5348,7 @@ do {
     check("只有一条有指纹就选它", FavoriteReview.preferred(a, b,
           fingerprints: [a.id: fp(3_000_000, 128)]).id == a.id)
 
-    // 否定缓存的键与顺序无关
+
     check("pairKey 与顺序无关", FavoriteReview.pairKey(a, b) == FavoriteReview.pairKey(b, a))
     check("pairKey 能区分不同对", FavoriteReview.pairKey(a, b) != FavoriteReview.pairKey(a, base))
 }
@@ -5394,13 +5394,13 @@ do {
                                fileName: nil, query: "晴天"))
 }
 
-// MARK: - 第六十六轮（v2.4.51）：导入先"抢"进暂存目录
-//
-// 事故实证（`诊断/import.log`）：全选 664 首（27 GB）导入，崩点固定在第 59 秒——
-// 崩点前 444/419 首 0 失败，崩点后 219/244 首全失败，系统原话「未能打开文件…因为它不存在」，
-// 设备当时还剩 303 GB。根因：系统选择器 `asCopy: true` 的副本在 App 的 tmp 里，
-// iOS 约 1 分钟后会清掉（前台也清）→ 后面那批 URL 全指向空气。
-// 现在的做法：回调一进来先抄进 `Documents/ImportStaging`，再从容解析。
+
+
+
+
+
+
+
 
 section("本地导入：抢取阶段（时间预算 / ENOENT / 文案）")
 
@@ -5450,7 +5450,7 @@ do {
         Song.make(platform: p, platformID: id, name: name, singer: singer, album: album,
                   duration: dur, picURL: nil)
     }
-    // 录屏实证：这两首在收藏里并存（QQ vs 酷我），都是 04:57
+
     let qq = s(.qq, "手写的从前", "周杰伦", dur: 297, id: "h1")
     let kuwo = s(.kuwo, "手写的从前-优酸乳为爱告白广告曲", "周杰伦", dur: 297, id: "h2")
     check("短标题被长标题包含 → 同一条录音", FavoriteRules.isSameRecording(qq, kuwo))
@@ -5476,7 +5476,7 @@ do {
                                          s(.kugou, "手写的从前（优酸乳广告曲）", "周杰伦", dur: 297, id: "k2")))
 }
 
-// MARK: - 导入浏览器（r163：不再把系统选择器当唯一入口）
+
 
 section("导入浏览器：条目分类 / 隐藏名单 / 排序")
 
@@ -5504,7 +5504,7 @@ do {
           !ImportRules.browserComesBefore("x", false, "x", false))
     check("体积：0 字节不显示", ImportRules.browserSizeText(0) == "")
 
-    // 导入结果文案（v2.4.47：老板问"为什么有些歌导不进去"）
+
     check("扩展名汇总去重/小写/排序",
           ImportRules.extensionSummary(["a.wma", "b.APE", "c.ape"]) == "ape/wma",
           ImportRules.extensionSummary(["a.wma", "b.APE", "c.ape"]))
@@ -5517,7 +5517,7 @@ do {
           !ImportRules.hasOnlyUndecodableExtensions(["a.lexClip"]))
 }
 
-// MARK: - 体积档位（r165：老板要 >1GB 用 GB、<1MB 再降级）
+
 
 section("体积文案 ByteText：GB / MB / KB / B")
 
@@ -5539,7 +5539,7 @@ do {
           ByteText.human(500_000) == "500 KB", ByteText.human(500_000))
 }
 
-// MARK: - 下载页多选（r166：老板要多选 + 全选 + 批量删除）
+
 
 section("批量选择 BatchSelection：全选 / 取消全选 / 清理")
 
@@ -5563,7 +5563,7 @@ do {
     check("清理：只保留还看得见的", BatchSelection.pruning([a, b, c], visible: [a, c]) == [a, c])
     check("清理：全没了 → 空", BatchSelection.pruning([a, b], visible: []).isEmpty)
 
-    // v2.4.85（老板 2026-11-23）：还没选歌时不要出现处理栏
+
     check("多选态但一首没选 → 处理栏不出现",
           !BatchSelection.isBarVisible(selectMode: true, pickedCount: 0))
     check("多选态选了 1 首 → 出现",
@@ -5576,7 +5576,7 @@ do {
           !BatchSelection.isBarVisible(selectMode: true, pickedCount: -1))
 }
 
-// MARK: - 下载页分页（第 41 轮：首屏 80 行，滚到底继续加载）
+
 
 func dlItem(_ i: Int, status: DownloadStatus = .completed,
             path: String? = "/tmp/x.flac") -> DownloadItem {
@@ -5607,7 +5607,7 @@ do {
     let all = DownloadListPaging.slices(ongoing: [], failed: [], finished: finished, limit: 10_000)
     check("limit 够大时全展开", all.finished.count == 662 && !all.hasMore && all.hidden == 0)
 
-    // 失败区不能把已下载整片挤出首屏（老板机器上真有 245 条失败记录）
+
     let failed = (0..<245).map { dlItem($0, status: .failed, path: nil) }
     let mixed = DownloadListPaging.slices(ongoing: Array(finished.prefix(5)), failed: failed,
                                           finished: finished, limit: 80)
@@ -5629,7 +5629,7 @@ do {
     check("空列表：没有更多、不显示负的 hidden",
           !empty.hasMore && empty.hidden == 0 && empty.shown == 0)
 
-    // 第 42 轮：首帧 8 行 + 分块补到 80（真机 80 行要 507–813ms ≈ 7–10ms/行）
+
     check("首帧只建 8 行", DownloadListPaging.firstFrame == 8)
     check("补行目标 80 / 每拍 4 行",
           DownloadListPaging.fillTarget == 80 && DownloadListPaging.fillChunk == 4)
@@ -5638,11 +5638,11 @@ do {
     check("已经到目标就不涨", DownloadListPaging.nextFillLimit(80, target: 80) == 80)
 }
 
-// MARK: - 下载行左滑按钮（第 47 轮：两个删除键 + 长按唤不出菜单）
+
 
 do {
-    // 老板 2026-11-21 21:35 截屏：一行左滑后两个一模一样的红垃圾桶。
-    // 根源是同一行挂了两份 `.swipeActions`；现在按钮顺序只在 `DownloadRowSwipe` 里定义一次。
+
+
     check("尾侧顺序：删除在前（贴右边缘）",
           DownloadRowSwipe.trailingOrder == [.delete, .edit])
     check("**只有一个删除键**",
@@ -5656,9 +5656,9 @@ do {
           && DownloadRowSwipe.edit.title == "歌曲信息" && DownloadRowSwipe.edit.symbol == "pencil")
     check("动作集合不重复", Set(DownloadRowSwipe.trailingOrder).count == 2)
 
-    // 「部分歌曲长按唤不出」的算账（第 47 轮根因）：
-    // 首帧预算 8 行，245 条失败记录先吃掉 2 行 → 已下载只 arm 到前 6 首；
-    // 而列表后来被「定位」撑到 104 行（显示 84 首），那 78 首因为没 arm 全都没有交互。
+
+
+
     let finished662 = (0..<662).map { dlItem($0) }
     let failed245 = (0..<245).map { dlItem($0, status: .failed, path: nil) }
     let firstFrame = DownloadListPaging.slices(ongoing: [], failed: failed245,
@@ -5672,7 +5672,7 @@ do {
           Set(firstFrame.finished.map(\.id)).count == 6
           && Set(firstFrame.finished.map(\.id)) == armedFirst.subtracting(Set(firstFrame.failed.map(\.id))))
 
-    // 第 47 轮的兜底：limit 一变就 arm，所以「已渲染」必然是「已 arm」的超集
+
     let wide = DownloadListPaging.renderedIDs(ongoing: [], failed: failed245,
                                               finished: finished662, limit: 104)
     check("撑到 104 行（定位那条路）时，一屏就是 104 个 id", wide.count == 104)
@@ -5687,8 +5687,8 @@ do {
     check("失败区按 1/4 配额给（245 条 → 26 条），已下载 78 首",
           paged.failed.count == 26 && paged.finished.count == 78)
 
-    // 老板 21:16 那天录屏里「已显示 84」：104 行预算 - 20 条失败记录 = 84 首已下载。
-    // 这条只是把那个数字钉死，说明"能显示 84 行、却只有前 6 首挂了交互"。
+
+
     let failed20 = (0..<20).map { dlItem($0, status: .failed, path: nil) }
     let boss = DownloadListPaging.slices(ongoing: [], failed: failed20,
                                          finished: finished662, limit: 104)
@@ -5736,17 +5736,17 @@ do {
     check("不同歌 → 签名不同", DownloadCacheSignature(base) != DownloadCacheSignature(otherSong))
 }
 
-// MARK: - 第 48/49 轮：把歌曲信息写进音频文件（ID3 TIT2/TPE1/TALB/TLEN/APIC/USLT）
-//
-// 老板 2026-11-22 两轮：「本地的后台文件封面并没有和前端内置的对齐……把内置的封面下载下来
-// 替换原有文件中该歌曲的封面，如果该歌曲后台文件中没有封面那么直接添加进去并建联」，
-// 随后又问「是否可以同时把封面、歌名、歌手、专辑还有音频信息一起通过这个按钮写入音频文件」。
-//
-// 这一节的断言守四件事：
-//   ① 写进去的字段**读得回来**（歌名/歌手/专辑/时长/封面/歌词）；
-//   ② 写封面/歌名**不能顺手删别的**（别人写的年份/流派、内嵌歌词都要留着）；
-//   ③ 音频体一个字节都不能改（"能放"这件事不能赌）；
-//   ④ 解析不了就返回 nil（v2.2 / unsync），v2.3 的中文必须走 UTF-16，不能用 latin1 写。
+
+
+
+
+
+
+
+
+
+
+
 
 section("写回歌曲信息：ID3 只换认识的那几帧（第 48/49 轮）")
 
@@ -5756,7 +5756,7 @@ do {
     let newCover = Data([0xFF, 0xD8, 0xFF, 0xE0] + Array(repeating: 0x22, count: 900))
     let lyricLine = "[00:01.00]故事的小黄花"
 
-    // 老文件：旧歌名/歌手/专辑 + 旧封面 + 内嵌歌词（模拟"导入时标签里带的东西"）
+
     let file = DownloadCompanion.id3Tag(title: "旧歌名", artist: "旧歌手", album: "旧专辑",
                                         coverData: oldCover, coverMime: "image/jpeg",
                                         lyrics: lyricLine) + body
@@ -5796,12 +5796,12 @@ do {
               "count=\(out.count) framesLen=\(framesLen) body=\(body.count)")
         check("同一套再写一次 → matches 为真（第二次不会再重写）",
               DownloadCompanion.ID3Tags.matches(want, inFileData: out))
-        // 再写一遍：字节数不变（帧没有叠加）
+
         let twice = DownloadCompanion.ID3Tags.rewriting(inFileData: out, fields: want)
         check("重复写不会叠帧", twice?.count == out.count)
     }
 
-    // 只给封面（老板的第一次要求）：歌名/歌手/专辑一律不动
+
     var coverOnly = DownloadCompanion.ID3Tags.Fields()
     coverOnly.cover = newCover
     if let done = DownloadCompanion.ID3Tags.rewriting(inFileData: file, fields: coverOnly) {
@@ -5813,12 +5813,12 @@ do {
         check("只给封面也能写", false)
     }
 
-    // 空字段 = 不动，不是"清空"
+
     check("什么都没给 → 不返回新文件（不能把标签清空）",
           DownloadCompanion.ID3Tags.rewriting(inFileData: file,
                                               fields: DownloadCompanion.ID3Tags.Fields()) == nil)
 
-    // 没有 ID3 标签的裸文件（本地导入的 mp3 不少是这样）
+
     let bare = body
     if let added = DownloadCompanion.ID3Tags.rewriting(inFileData: bare, fields: want) {
         check("无标签 → 直接加一条完整标签", added.prefix(3) == Data("ID3".utf8))
@@ -5831,8 +5831,8 @@ do {
         check("无标签文件也能写", false)
     }
 
-    // v2.3：别的工具（下载站/老播放器）写的老标签 —— 帧长度是普通 32 位大端；
-    // 中文必须 UTF-16，拿 latin1/UTF-8 硬写就是乱码。
+
+
     func v23Frame(_ id: String, _ payload: Data) -> Data {
         var d = Data(id.utf8)
         let n = payload.count
@@ -5843,13 +5843,13 @@ do {
     }
     var apic23 = Data([0x00])
     apic23.append(contentsOf: Array("image/jpeg".utf8))
-    apic23.append(0x00) // MIME 结束
-    apic23.append(0x03) // front cover
-    apic23.append(0x00) // 空描述
+    apic23.append(0x00)
+    apic23.append(0x03)
+    apic23.append(0x00)
     apic23.append(oldCover)
     var frames23 = v23Frame("TIT2", Data([0x00]) + Data("Old Title".utf8))
     frames23.append(v23Frame("APIC", apic23))
-    // 一个我们"不认识"的帧（年份 TDRC）：写回时不许把它弄丢
+
     frames23.append(v23Frame("TDRC", Data([0x00]) + Data("2003".utf8)))
     var file23 = Data("ID3".utf8)
     file23.append(contentsOf: [0x03, 0x00, 0x00])
@@ -5878,7 +5878,7 @@ do {
         check("v2.3 也能写回", false)
     }
 
-    // 解析不了就不碰：v2.2 / 带 unsynchronisation
+
     var v22 = Data("ID3".utf8)
     v22.append(contentsOf: [0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
     v22.append(body)
@@ -5891,18 +5891,18 @@ do {
           DownloadCompanion.ID3Tags.rewriting(inFileData: unsync, fields: want) == nil)
 }
 
-// MARK: - 第 50 轮：FLAC 写回（Vorbis Comment + PICTURE）
-//
-// 老板 2026-11-22 01:05：点完写回，结果是「改写 6 · 新增 14 · 格式不支持 642」——
-// 他的库几乎全是 FLAC，而上一版只做了 mp3/m4a。这一节把 FLAC 的标准写法钉住：
-//   · TITLE/ARTIST/ALBUM/UNSYNCEDLYRICS 写进 VORBIS_COMMENT，**原有的其它键（DATE）保留**；
-//   · 封面写 PICTURE（type 3 = front cover），旧封面块被替换；
-//   · 音频帧一个字节不改；前置 ID3v2 被丢掉（解码从 fLaC 开始）。
+
+
+
+
+
+
+
 
 section("FLAC 写回：Vorbis Comment + PICTURE（第 50 轮）")
 
 do {
-    // 造一个最小可解析的 FLAC：fLaC + STREAMINFO(34B) + VORBIS_COMMENT(旧值+DATE) + 假音频帧
+
     func be32(_ v: Int) -> [UInt8] {
         [UInt8((v >> 24) & 0xFF), UInt8((v >> 16) & 0xFF), UInt8((v >> 8) & 0xFF), UInt8(v & 0xFF)]
     }
@@ -5930,7 +5930,7 @@ do {
     func picturePayload(type: Int, image: Data) -> Data {
         var payload = Data()
         payload.append(contentsOf: be32(type))
-        payload.append(contentsOf: be32(10)) // "image/jpeg" 是 10 字节
+        payload.append(contentsOf: be32(10))
         payload.append(contentsOf: Array("image/jpeg".utf8))
         payload.append(contentsOf: be32(0))
         payload.append(contentsOf: be32(0))
@@ -5992,7 +5992,7 @@ do {
         check("FLAC 能写回", false)
     }
 
-    // 前置 ID3v2 的 FLAC（老工具常见）：写回后应当只剩 fLaC，音频帧不变
+
     var id3 = Data("ID3".utf8)
     id3.append(contentsOf: [0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
     id3.append(flac)
@@ -6005,21 +6005,21 @@ do {
         check("前置 ID3 的 FLAC 也能写", false)
     }
 
-    // 不是 FLAC 就别碰
+
     check("不是 FLAC 的文件返回 nil",
           DownloadCompanion.FlacTags.rewriting(inFileData: Data("not a flac".utf8),
                                                fields: want) == nil)
-    // 空字段 = 不动
+
     check("FLAC 空字段 → 不写",
           DownloadCompanion.FlacTags.rewriting(inFileData: flac,
                                                fields: DownloadCompanion.ID3Tags.Fields()) == nil)
 }
 
-// MARK: - 第 51/52 轮 A 方案：对齐判定（逐字段）
-//
-// 老板 2026-11-22 02:35：「有些是没有歌词内嵌成功的，有些内嵌成功了，有些歌曲没有专辑（这个有时候正常），
-// 但是都显示是绿的」——所以判定必须**逐字段**：没专辑是 empty（不算问题），
-// 旁车有词但文件里没词是 missing（必须变灰），图不一样是 differs。
+
+
+
+
+
 
 section("对齐判定：文件里 vs 列表上（第 51/52 轮 A 方案）")
 
@@ -6041,7 +6041,7 @@ do {
           aligned.title == .ok && aligned.artist == .ok && aligned.album == .ok
               && aligned.cover == .ok && aligned.lyrics == .empty)
 
-    // 老板 02:35 的原话：旁车有词、文件里没词，以前显示绿的
+
     let noLyrics = DownloadCompanion.FileTruth.truth(file: good, song: target,
                                                      coverSidecar: cover,
                                                      lyricsSidecar: "[00:01.00]故事的小黄花")
@@ -6049,7 +6049,7 @@ do {
     check("…歌词标成 missing", noLyrics.lyrics == .missing)
     check("…原因里点出歌词", noLyrics.problems.contains { $0.contains("歌词") })
 
-    // 没有专辑是"正常情况"，不能被判成问题
+
     let noAlbum = DownloadCompanion.FileTruth.truth(file: good,
                                                     song: song(.local, "晴天", "周杰伦", album: ""),
                                                     coverSidecar: cover, lyricsSidecar: nil)
@@ -6079,11 +6079,11 @@ do {
               !DownloadCompanion.FileTruth.label($0).isEmpty
           })
 
-    // 第 52 轮流式写盘用的两个纯函数：标签长度 / 只写标签区 / 满足判定
+
     check("tagLength：不是 ID3 → 0",
           DownloadCompanion.ID3Tags.tagLength(headBytes: [0xFF, 0xFB, 0x90]) == 0)
     var head24: [UInt8] = Array("ID3".utf8)
-    head24.append(contentsOf: [0x04, 0x00, 0x00, 0x00, 0x00, 0x02, 0x2C]) // size = 300（syncsafe）
+    head24.append(contentsOf: [0x04, 0x00, 0x00, 0x00, 0x00, 0x02, 0x2C])
     check("tagLength：v2.4 长度 = 10 + size",
           DownloadCompanion.ID3Tags.tagLength(headBytes: head24) == 310)
     var head22: [UInt8] = Array("ID3".utf8)
@@ -6098,7 +6098,7 @@ do {
     check("satisfied：什么都没要求 → true",
           DownloadCompanion.ID3Tags.satisfied(DownloadCompanion.ID3Tags.Fields(), by: good))
 
-    // 只写标签区 == 整文件写回的头部（流式写盘靠这条等价）
+
     let oldTag = DownloadCompanion.id3Tag(title: "旧", artist: "旧", album: "旧",
                                           coverData: nil, coverMime: "image/jpeg", lyrics: "")
     let body = Data((0..<128).map { UInt8($0) })
@@ -6110,11 +6110,11 @@ do {
           full != nil && tagOnly != nil && full!.prefix(tagOnly!.count) == tagOnly!)
 }
 
-// MARK: - 第 53 轮：按内容识别容器（扩展名不可信）
-//
-// 老板 2026-11-22 03:35 那份未对齐名单里，13 首是五个字段**全 missing** —— 不是没写进去，
-// 是连读都读不出来。最可能是「扩展名 .flac、内容其实是 mp3/m4a」（r120 踩过同一个坑），
-// 也可能是文件不在本地。判定容器只能看文件头。
+
+
+
+
+
 
 section("按内容识别容器（第 53 轮）")
 
@@ -6138,9 +6138,9 @@ do {
     check("认不出的数据 → unknown",
           DownloadCompanion.AudioSniff.container(prefix: bytes([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07])) == .unknown)
 
-    // 开头挂 ID3 的：跳过标签再看后面是什么（老工具常见；r120 的坑）
+
     var id3Flac: [UInt8] = Array("ID3".utf8)
-    id3Flac.append(contentsOf: [0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]) // size = 0
+    id3Flac.append(contentsOf: [0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
     id3Flac.append(contentsOf: [0x66, 0x4C, 0x61, 0x43, 0x00, 0x00, 0x00, 0x22])
     check("ID3 + fLaC → FLAC（不能被 ID3 骗成 MP3）",
           DownloadCompanion.AudioSniff.container(prefix: id3Flac) == .flac)
@@ -6158,10 +6158,10 @@ do {
               && !DownloadCompanion.AudioContainer.unknown.canWriteTags)
 }
 
-// MARK: - 第 54 轮：文件里自带完整信息就不联网
-//
-// 老板 2026-11-22 03:53：「下次导入后就可以自动解析不用再一个个换封面了对吗，
-// 也不用请求 api 联网查询了，会优先查找文件内置的信息」。
+
+
+
+
 
 section("导入先用文件里的信息（第 54 轮）")
 
@@ -6203,10 +6203,10 @@ do {
     check("读不出标签（nil）→ 不完整", !DownloadCompanion.LocalTagRules.isSelfContained(fields: nil))
 }
 
-// MARK: - 第 55 轮：取词前洗名字 + 补全不再 3 次封顶
-//
-// 老板 2026-11-22 13:43 的截屏 + 诊断.zip：662 首里 24 首 `lyrics=empty`，
-// 其中 5 首的歌名本身就是文件名（「寒鸦少年-华晨宇-wy_1305366556」），拿去搜只会搜到别人的歌。
+
+
+
+
 
 section("取词名清洗（第 55 轮）")
 
@@ -6229,7 +6229,7 @@ do {
     let e = LyricSearchQuery.apply(title: "溺火-特污兔-Dirtyrabbit2", singer: "特污兔")
     check("歌手段 + 上传者尾巴都剥掉", e.title == "溺火" && e.artist == "特污兔", "\(e.title) / \(e.artist)")
 
-    // 第 56 轮：歌手字段是空的（库里这条就是这样），仍要能从名字里认出歌手
+
     let e2 = LyricSearchQuery.apply(title: "溺火-特污兔-Dirtyrabbit2", singer: "")
     check("歌手为空时从名字中段补出来", e2.title == "溺火" && e2.artist == "特污兔",
           "\(e2.title) / \(e2.artist)")
@@ -6238,7 +6238,7 @@ do {
                                    singer: "SUNO V5")
     check("剪辑工具前缀不带进搜索", !f.title.contains("Converted with FlexClip"), f.title)
 
-    // 不许误伤：正常歌名一个字都不改
+
     for (t, s) in [("晴天", "周杰伦"),
                    ("Sukidayo -Hyakkai No Koukai- (English Version)", "Che'Nelle"),
                    ("Mood (Remix|Explicit)", "24kGoldn/Justin Bieber"),
@@ -6270,10 +6270,10 @@ do {
           "\(CompanionRetryRules.backoffSeconds(attempt: 99))")
 }
 
-// MARK: - 第 57 轮：词头自证 + 纯音乐识别
-//
-// 老板 2026-11-22 15:04 剩下的几首：《海屿你》候选词头 [total:288000]，音源 278s（差 10s）；
-// 《우주를 줄게》候选歌手写成中文名「脸红的思春期」，搜索歌手分 0；《溺火》是纯音乐。
+
+
+
+
 
 section("词头自证（第 57 轮）")
 
@@ -6287,7 +6287,7 @@ do {
     check("词头没写 total → 不算证据", !LddcMatch.headerDurationOK(targetSec: 278, declaredSec: 0))
     check("音源时长未知 → 不算证据", !LddcMatch.headerDurationOK(targetSec: 0, declaredSec: 288))
 
-    // 第二池：歌名像、版本类一致、只差时长（不看搜索里的歌手字段）
+
     let near = LddcMatch.nearMissPool(
         queryTitle: "海屿你", targetSec: 278,
         candidates: [(title: "海屿你", durationSec: 288),
@@ -6298,7 +6298,7 @@ do {
     check("差太远（88s）的不进第二池", !near.contains(1), "\(near)")
     check("Live 版不进第二池", !near.contains(2), "\(near)")
 
-    // 第 57 轮补：时长一模一样、只是平台把歌手写成中文名的候选，也要进第二池
+
     let near2 = LddcMatch.nearMissPool(
         queryTitle: "우주를 줄게", targetSec: 213,
         candidates: [(title: "우주를 줄게", durationSec: 213),
@@ -6321,21 +6321,21 @@ do {
           !LddcMatch.closestIsInstrumental(queryTitle: "溺火", targetSec: 0, candidates: candidates))
 }
 
-// MARK: - 收藏爱心的观测契约（v2.4.86）
-//
-// 2026-11-23 老板："在热门音乐点查看全部后点收藏，爱心只是抖一下、不会被真正标记，
-// 但收藏确实成功了。" 真因是**视图丢了对 `favorites` 的订阅**（不是收藏逻辑）：
-// `isFavorite` 有一张非观察的判定缓存，命中时一个可观察属性都不读就 return，
-// 而 `@Observable` 只按"这次 body 求值里读过哪些属性"订阅 → 那一行再也不重画。
-// 下面的探针把这条语义钉死：旧写法必须收不到通知（就是那个 bug），新写法必须收到。
 
-/// 复刻 `LibraryStore.isFavorite` 的两种写法（缓存 + 可观察的收藏表）
+
+
+
+
+
+
+
+
 @Observable
 final class HeartObservationProbe {
     var favorites: [String] = []
     @ObservationIgnored var cache: [String: Bool] = [:]
 
-    /// v2.4.85 及以前：命中缓存就直接返回，一个可观察属性都不读
+
     func isFavoriteLegacy(_ id: String) -> Bool {
         if let hit = cache[id] { return hit }
         let hit = favorites.contains(id)
@@ -6343,7 +6343,7 @@ final class HeartObservationProbe {
         return hit
     }
 
-    /// v2.4.86 起：收藏数量作为参数交给 `FavoriteObservation`（读是结构性的）
+
     func isFavoriteFixed(_ id: String) -> Bool {
         if let hit = FavoriteObservation.cached(cache[id], favoritesCount: favorites.count) {
             return hit
@@ -6359,10 +6359,10 @@ final class HeartObservationProbe {
     }
 }
 
-/// 计数盒子：避免在 `onChange`（逃逸闭包）里改捕获的 var
+
 final class ObservationFlag { var fired = 0 }
 
-/// 模拟"一帧 body 求值 + 之后数据变了"：返回视图会不会被通知重绘
+
 func observationProbe(_ body: @escaping () -> Void, mutate: () -> Void) -> Int {
     let flag = ObservationFlag()
     withObservationTracking(body, onChange: { flag.fired += 1 })
@@ -6374,8 +6374,8 @@ section("收藏爱心的观测契约（v2.4.86）：命中缓存也要订阅得�
 
 do {
     let legacy = HeartObservationProbe()
-    _ = legacy.isFavoriteLegacy("a")            // 冷：读了 favorites
-    _ = legacy.isFavoriteLegacy("a")            // 热：命中缓存
+    _ = legacy.isFavoriteLegacy("a")
+    _ = legacy.isFavoriteLegacy("a")
     check("旧写法：缓存热起来后点收藏，视图收不到通知（老板看到的「爱心不动」）",
           observationProbe({ _ = legacy.isFavoriteLegacy("a") },
                            mutate: { legacy.add("a") }) == 0)
@@ -6395,7 +6395,7 @@ do {
           FavoriteObservation.cached(nil, favoritesCount: 3) == nil)
 }
 
-// MARK: - 下载页「按歌手筛选」（2026-11-23）
+
 
 section("下载页按歌手筛选：只按歌手一个维度，人工订正过的名字不许被自动拆开")
 
@@ -6409,7 +6409,7 @@ do {
                      createdAt: Date(timeIntervalSince1970: 1))
     }
 
-    // 空白归一（手工改过的名字最常见的脏法）
+
     check("歌手键：全角空格 / 不间断空格被压成普通空格并去掉首尾",
           DownloadArtistFilter.artistKey("周杰伦\u{3000} \u{00A0}") == "周杰伦",
           DownloadArtistFilter.artistKey("周杰伦\u{3000} \u{00A0}"))
@@ -6420,7 +6420,7 @@ do {
     check("歌手键：零宽字符不会造出第二个歌手",
           DownloadArtistFilter.artistKey("周杰伦\u{200B}") == DownloadArtistFilter.artistKey("周杰伦"))
 
-    // **不拆合唱**（老板 2026-11-23："每一首歌的歌手名称都是对的，人工修改过"）
+
     check("歌手键：合唱名原样保留", DownloadArtistFilter.artistKey("周杰伦&袁咏琳") == "周杰伦&袁咏琳")
     check("歌手键：合唱不被并进单人歌手",
           DownloadArtistFilter.artistKey("周杰伦&袁咏琳") != DownloadArtistFilter.artistKey("周杰伦"))
@@ -6450,7 +6450,7 @@ do {
           DownloadArtistFilter.groups(items).map(\.name) == groups.map(\.name))
 
     check("筛选：nil = 全部，一条不动", DownloadArtistFilter.filter(items, artist: nil).count == items.count)
-    // `filter` 只按歌手筛，不按状态筛（分区是列表层的事）——同一位歌手正在下的、失败的也一起留下
+
     check("筛选：只留这位歌手（含在飞 / 失败）",
           DownloadArtistFilter.filter(items, artist: "周杰伦").map { $0.song.name }
             == ["晴天", "七里香", "夜曲", "正在下的", "失败的"])
@@ -6464,23 +6464,23 @@ do {
           DownloadArtistFilter.contains("周杰伦", in: items)
             && !DownloadArtistFilter.contains("邓紫棋", in: items))
 
-    // 定位配对（2026-11-23 真机："筛选切回全部了，但没滚过去"）
+
     let pair = ListLocate.pair(items)
     check("定位配对：songs 与 rowIDs 同长", pair.songs.count == items.count && pair.rowIDs.count == items.count)
     check("定位配对：第 i 个 song 就是第 i 行（顺序原样搬运）",
           pair.songs == items.map(\.song) && pair.rowIDs == items.map(\.id))
-    // 真实调用是"在 pair.songs 里算下标，再拿它取 pair.rowIDs"——这条直接钉住那一步
+
     if let idx = ListLocate.index(of: items[4].song, in: pair.songs) {
         check("定位配对：算出的下标能取到同一行（不错位）", pair.rowIDs[idx] == items[4].id, "idx=\(idx)")
     } else {
         check("定位配对：算出的下标能取到同一行（不错位）", false, "没找到下标")
     }
-    // 反序输入必须跟着反（绝不自己重排——以前就是在这里把两套顺序混起来的）
+
     let reversed = Array(items.reversed())
     let pairRev = ListLocate.pair(reversed)
     check("定位配对：反序输入两列一起反，不自己排序",
           pairRev.rowIDs == reversed.map(\.id) && pairRev.songs == reversed.map(\.song))
-    // 筛选后的子集：两列都只含这一位
+
     let jayOnly = DownloadArtistFilter.filter(items, artist: "周杰伦")
     let pairJay = ListLocate.pair(jayOnly)
     check("定位配对：筛选后的子集两列同样对齐",
@@ -6488,7 +6488,7 @@ do {
             && pairJay.songs.map(\.name) == jayOnly.map { $0.song.name })
 }
 
-// MARK: - 拖动落点（2026-11-23：总长只有播放器一个来源，落点只做纯比例）
+
 
 section("拖动落点：手指在哪就落在哪")
 
@@ -6503,7 +6503,7 @@ do {
     check("总长是 NaN 也不能崩", SeekTargetRules.target(fraction: 0.5, duration: .nan) == 0)
 }
 
-// MARK: - 到点收尾（2026-11-24：总长 = 文件头，播到那儿就结束）
+
 
 section("到点收尾：到文件头写的长度就算播完，不越过、不砍早")
 
@@ -6520,7 +6520,7 @@ do {
           !TrackEndRules.isReached(currentTime: .nan, duration: 252))
 }
 
-// MARK: - seek 回读校验（2026-11-24：落偏就重跳）
+
 
 section("seek 回读：落偏超过 0.4 秒就重跳，最多两次")
 
@@ -6534,7 +6534,7 @@ do {
     check("误差是 NaN 不能崩", !SeekVerify.shouldRetry(off: .nan, attempt: 0))
 }
 
-// MARK: - 下载列表排序 = 播放顺序（2026-11-24：新下载的在最上面，循环也必须从上往下）
+
 
 section("下载页顺序：显示怎么排，列表循环就怎么放")
 
@@ -6550,18 +6550,18 @@ do {
     let new = dl("新歌", 300)
     let shown = DownloadItem.newestFirst([old, mid, new])
     check("新下载的排最上面", shown.map(\.song.name) == ["新歌", "中间", "老歌"])
-    // 同一秒完成的（同一批导入）：后入的先显示，而且两次渲染顺序一致（行不会来回跳）
+
     let a = dl("A", 500)
     let b = dl("B", 500)
     let tie = DownloadItem.newestFirst([a, b]).map(\.song.name)
     check("同一秒：后入的先显示", tie == ["B", "A"])
-    // 时间都不同时，排好的再排一次不该变（渲染稳定）。同一秒的那几条由落库位置决定，
-    // 换一个输入顺序本来就会换结果，不属于"抖"，所以不拿它做幂等断言。
+
+
     check("再排一次不变（时间都不同）",
           DownloadItem.newestFirst(shown).map(\.song.name) == shown.map(\.song.name))
 }
 
-// MARK: - 随机播放的"上一首/下一首"（2026-11-24：上一首要回到刚才那首）
+
 
 section("随机播放：上一首回到刚才那首，不是再随机一首")
 
@@ -6569,13 +6569,13 @@ do {
     var h = ShuffleHistory()
     check("刚开始：没有上一首可回", h.stepBack(from: 5) == nil)
 
-    // A(0) → 随机到 B(3)
+
     h.recordAdvance(from: 0)
     check("从 A 随机到 B 之后，上一首 = A", h.stepBack(from: 3) == 0)
     check("返回之后再按下一首 = B（回到原来那条线）", h.stepForward(from: 0) == 3)
     check("回来后没有多余的前进记录", h.stepForward(from: 3) == nil)
 
-    // 连续两首：A(0) → B(3) → C(7)
+
     h.reset()
     h.recordAdvance(from: 0)
     h.recordAdvance(from: 3)
@@ -6585,33 +6585,33 @@ do {
     check("往回退了两次，再下一首 = B", h.stepForward(from: 0) == 3)
     check("再下一首 = C", h.stepForward(from: 3) == 7)
 
-    // 返回之后重新随机：前进记录必须作废（否则会串回旧路线）
+
     h.reset()
     h.recordAdvance(from: 0)
-    _ = h.stepBack(from: 3)              // A←B
-    h.recordAdvance(from: 0)             // 从 A 重新随机到别处
+    _ = h.stepBack(from: 3)
+    h.recordAdvance(from: 0)
     check("重新随机之后，前进记录清空", h.stepForward(from: 9) == nil)
 
-    // 手动点别的歌也算一次前进
+
     h.reset()
     h.recordAdvance(from: 2)
     check("手动点歌之后也能回到刚才那首", h.stepBack(from: 8) == 2)
 
-    // 同一首重复记录不会污染
+
     h.reset()
     h.recordAdvance(from: 4)
     h.recordAdvance(from: 4)
     check("同一首连续记两次只算一次", h.stepBack(from: 1) == 4 && h.stepBack(from: 4) == nil)
 }
 
-// MARK: - 点「随机」抽哪一首起播（2026-11-24：抽一首，不能老是第一首）
+
 
 section("随机起播：等概率抽一首，且不抽正在播的那首")
 
 do {
     let ids = ["a", "b", "c", "d", "e"]
 
-    // 正在播 c（下标 2）：候选 = a,b,d,e —— 任何随机数都不该落在 c
+
     var seen = Set<Int>()
     for r in 0..<4 {
         if let i = ShuffleStart.index(ids: ids, currentID: "c", randomIn: { _ in r }) {
@@ -6621,11 +6621,11 @@ do {
     check("四个随机数铺满 a,b,d,e（c 被排除）", seen == [0, 1, 3, 4])
     check("抽出来的永远不是正在播的那首", !seen.contains(2))
 
-    // 没有在播时：候选就是整份列表，第 0 首也能被抽到
+
     check("没有在播时第 0 首也在候选里",
           ShuffleStart.index(ids: ids, currentID: nil, randomIn: { _ in 0 }) == 0)
 
-    // 连点多次：每抽一次，currentID 跟着变，下一次候选里就没有它
+
     var current = "a"
     var picks: [String] = []
     for r in [0, 1, 2, 3] {
@@ -6640,11 +6640,11 @@ do {
           picks.count == 4 && zip(picks, picks.dropFirst()).allSatisfy { pair in pair.0 != pair.1 },
           "picks=\(picks)")
 
-    // 只有一首：没得挑，就是它（不能 nil、不能崩）
+
     check("只有一首就是它",
           ShuffleStart.index(ids: ["x"], currentID: "x", randomIn: { _ in 0 }) == 0)
 
-    // 导入歌单里同一首常出现两次：另一条同 id 也不算换歌
+
     check("重复的同 id 也被排除（只剩 c 可抽）",
           ShuffleStart.index(ids: ["a", "b", "b", "c"], currentID: "b", randomIn: { _ in 1 }) == 3)
 
@@ -6652,7 +6652,7 @@ do {
           ShuffleStart.index(ids: [], currentID: nil, randomIn: { _ in 0 }) == nil)
 }
 
-// MARK: - 播放缓存 + 文件索引闸门（2026-11-25）
+
 
 func r251CacheAssertions() {
     section("文件自己的索引：mp3 Xing / m4a mvhd / flac STREAMINFO")
@@ -6829,11 +6829,11 @@ func r251CacheAssertions() {
     check("mp3 的 UTI 正确",
           PlaybackCacheRules.contentType(container: "mp3", format: "mp3") == "public.mp3")
 
-    // MARK: 2026-11-25 真机事故：缓存文件必须带**真容器**后缀
-    //
-    // 事故形态：缓存下好后回放是"把本地文件直接交给 AVFoundation"，它按扩展名判类型；
-    // 旧版统一起名 `p_xxx.audio` → 认不出 → 起来就失败、进度永远 0:00 → 被当成源失效去换源
-    // → 又命中同一个坏文件 → 无限抖。删缓存就好，就是因为那条分支没被走。
+
+
+
+
+
     section("播放缓存：文件名必须带真容器后缀（否则 AVFoundation 认不出）")
     check("mp3 → .mp3", PlaybackCacheRules.fileExtension(container: "mp3", format: "mp3") == "mp3")
     check("flac → .flac",
@@ -6852,11 +6852,11 @@ func r251CacheAssertions() {
     check("一个坏缓存文件只许回退 1 次", PlaybackCacheRules.maxCachedFileFallbacks == 1)
 }
 
-// MARK: 2026-11-26 三条丝滑红线的判定口径（老板拍板：丝滑 > 音质）
-//
-// 这三条阈值是「合格/不合格」的分界线，一处改了就等于改了验收标准。
-// 打点在 AudioPlayer（item 替换 / 进度回退）与 PlaybackCache（饥饿），
-// 分析脚本 tools/ios/analyze_trace.py 必须用同一组数——它读的是同一份 trace。
+
+
+
+
+
 func r267TraceAssertions() {
     section("丝滑红线：三个阈值钉死（R1/R2/R3）")
     check("R2 卡顿线 = 200ms", PlaybackTraceRules.starvationSec == 0.2)
@@ -6893,7 +6893,7 @@ func r267TraceAssertions() {
 }
 
 
-// MARK: 2026-11-26 起播闸门（老板口径：先过闸的先播，不是先回来的先播）
+
 func r268GateAssertions() {
     section("起播闸门：通过/拒绝的语义")
     let pass = DownloadResolver.GateResult.pass(headHash: "abc", totalBytes: 1234, verified: true)
@@ -6907,11 +6907,11 @@ func r268GateAssertions() {
 }
 
 
-// MARK: 2026-11-26 整首性闸门（T3 尺子的判定入口）
-//
-// 数字全部取自 2026-11-26 的 T3 实测（`tools/probes/lines/probe_duration.py`）：
-// 平台自报时长会错到 85 秒（酷我《如愿》报 350s、文件 265s），
-// 所以"时长基准"必须优先用文件自报，平台值只在文件解不出时兜底。
+
+
+
+
+
 func r269AdmissionAssertions() {
     func stream(_ fmt: String, _ kbps: Int64, _ bytes: Int64,
                 _ url: String = "https://x/y.mp3",
@@ -6921,13 +6921,13 @@ func r269AdmissionAssertions() {
     }
 
     section("整首性闸门：整首 / 片段 / 占位 / 加密 / 时长不符")
-    // 正常整首：文件头 269.8s、平台 269s
+
     let normal = stream("mp3", 320, 10_792_943)
     check("正常整首 → 通过且时长可信",
           PlaybackAdmissionRules.admit(normal, headerSec: 269.8, declaredSec: 269)
           == .ok(verified: true))
 
-    // 酷我《如愿》：平台 350s、文件 265.4s（差 85s）→ 拒
+
     let wrongLen = stream("flac", 900, 26_000_000, "https://x/y.flac", .lossless)
     if case .reject(let why) = PlaybackAdmissionRules.admit(wrongLen, headerSec: 265.4,
                                                             declaredSec: 350,
@@ -6937,13 +6937,13 @@ func r269AdmissionAssertions() {
         check("时长差 85s → 拒", false)
     }
 
-    // 平台时长是垃圾值（酷我榜单写过 12s）：文件解不出 → 允许播，但标"未验证"
+
     let garbageLen = stream("mp3", 320, 10_000_000)
     check("平台时长 <60s 当垃圾值 → 允许但不标可信",
           PlaybackAdmissionRules.admit(garbageLen, headerSec: nil, declaredSec: 12)
           == .ok(verified: false))
 
-    // 30 秒片段：码率看着很正（320k），但文件自报 30s、体积 1.2MB → 拒
+
     let clip = stream("mp3", 320, 1_200_000)
     if case .reject(let why) = PlaybackAdmissionRules.admit(clip, headerSec: 30,
                                                             declaredSec: 269) {
@@ -6952,7 +6952,7 @@ func r269AdmissionAssertions() {
         check("30s 片段 → 拒", false)
     }
 
-    // 酷我 anti.s 的 181,521 B 提示音
+
     let prompt = stream("mp3", 4, 181_521)
     if case .reject(let why) = PlaybackAdmissionRules.admit(prompt, headerSec: 11,
                                                             declaredSec: 344) {
@@ -6961,7 +6961,7 @@ func r269AdmissionAssertions() {
         check("181,521 B 提示音 → 拒", false)
     }
 
-    // 加密包
+
     let mgg = stream("mgg", 320, 10_000_000, "https://x/y.mgg")
     if case .reject(let why) = PlaybackAdmissionRules.admit(mgg, headerSec: 269,
                                                             declaredSec: 269) {
@@ -6970,7 +6970,7 @@ func r269AdmissionAssertions() {
         check("加密包 → 拒", false)
     }
 
-    // 无损：默认不放行；显式允许才过
+
     let flac = stream("flac", 900, 26_000_000, "https://x/y.flac", .lossless)
     if case .reject = PlaybackAdmissionRules.admit(flac, headerSec: 269, declaredSec: 269) {
         check("无损默认不进播放链", true)
@@ -6983,7 +6983,7 @@ func r269AdmissionAssertions() {
 }
 
 
-// MARK: 2026-11-26 搜索词变体（平台把歌手写成上传者时，得靠括号里的歌手才搜得到）
+
 func r270SearchVariantAssertions() {
     section("搜索词变体：去括号 + 括号里的歌手")
     let name = "茶花开了，该回家了(说唱版-王睿卓&加木)"
@@ -7015,7 +7015,7 @@ func r270SearchVariantAssertions() {
 }
 
 
-// MARK: 2026-11-26 封面四腿：酷狗 / 网易两条新腿的采用条件
+
 func r271CoverLegsAssertions() {
     section("封面四腿：酷狗/网易的采用条件")
     let target = Song.make(platform: .kuwo, platformID: "kw1", name: "晴天", singer: "周杰伦",
@@ -7048,7 +7048,7 @@ func r271CoverLegsAssertions() {
 }
 
 
-// MARK: 2026-11-26 网易 YRC 逐字解析
+
 func r272YrcAssertions() {
     section("网易 YRC（逐字）解析")
     let yrc = """
@@ -7068,7 +7068,7 @@ func r272YrcAssertions() {
 }
 
 
-// MARK: 2026-11-26 发现页多源合并（并列不互斥、跨源去重、版本不合并）
+
 func r280MergeRulesAssertions() {
     section("发现页合并：跨源去重与交替顺序")
     func s(_ p: MusicPlatform, _ name: String, _ singer: String, id: String = UUID().uuidString) -> Song {
@@ -7100,7 +7100,7 @@ func r280MergeRulesAssertions() {
 }
 
 
-// MARK: 2026-11-26 网易发现源解析（榜单/取歌/首页新歌新碟/banner/歌单）
+
 func r281NeteaseDiscoverAssertions() {
     section("网易发现源：解析形状")
     let charts: [String: Any] = ["list": [[
@@ -7135,7 +7135,7 @@ func r281NeteaseDiscoverAssertions() {
 }
 
 
-// MARK: 2026-11-26 板块状态：一家挂只少一部分
+
 func r283SectionRulesAssertions() {
     section("板块状态：合并且单源失败不拖垮整块")
     func s(_ p: MusicPlatform, _ name: String) -> Song {
@@ -7170,11 +7170,11 @@ func r283SectionRulesAssertions() {
 }
 
 
-// MARK: 2026-11-27 网易取歌端点：v1 空、v3 才有曲目（字段 dt/ar/al）
+
 func r286NeteaseTrackPageAssertions() {
     section("网易取歌：v3 形状（dt/ar/al）与歌单页")
 
-    // v3 实测形状：曲目字段是短名
+
     let v3: [String: Any] = ["playlist": [
         "name": "热歌榜",
         "coverImgUrl": "http://c/hot.jpg",
@@ -7194,7 +7194,7 @@ func r286NeteaseTrackPageAssertions() {
     check("v3 专辑/封面取 al", songs.first?.album == "降温"
           && (songs.first?.picURL ?? "").contains("v3.jpg"))
 
-    // v1 老形状必须继续能解（端点兜底时才用得上，不能因为改口径就把老路径弄坏）
+
     let v1: [String: Any] = ["playlist": ["tracks": [[
         "id": 186016, "name": "晴天",
         "artists": [["name": "周杰伦"]],
@@ -7205,31 +7205,31 @@ func r286NeteaseTrackPageAssertions() {
     check("v1 曲目仍能解析（duration/artists/album）",
           v1Songs.count == 1 && v1Songs[0].durationSec == 269 && v1Songs[0].singer == "周杰伦")
 
-    // 歌单页：名字 + 封面 + 曲目
+
     let page = NeteaseDiscover.parseTrackPage(v3)
     check("歌单页拿到榜单名", page?.name == "热歌榜")
     check("歌单页拿到封面", (page?.cover ?? "").contains("hot.jpg"))
     check("歌单页有曲目且可见", (page?.songs.count ?? 0) == 1
           && DiscoverMergeRules.isVisible(page?.songs ?? []))
 
-    // 大 id / 字符串 id 不能因为类型不同被丢掉（真实榜单 id 已到 1.8e10）
+
     let bigID: [String: Any] = ["playlist": ["tracks": [[
         "id": "18478568150", "name": "小天才", "ar": [], "al": [:], "dt": 100000
     ]]]]
     check("字符串 id 也能解析", NeteaseDiscover.parseChartSongs(bigID).first?.platformID == "18478568150")
 
-    // 空响应：v1 现在回的就是这个形状（playlist 为空），必须给 nil 而不是空歌单页
+
     check("空 playlist → 没有歌单页", NeteaseDiscover.parseTrackPage([:]) == nil)
     check("空 tracks → 0 首", NeteaseDiscover.parseChartSongs(["playlist": [:]]).isEmpty)
     check("limit 生效", (NeteaseDiscover.parseTrackPage(v3, limit: 0)?.songs.count ?? -1) == 0)
 }
 
 
-// MARK: 2026-11-27 繁简/全角歌名被跨平台闸误杀（真机《蓄势 ~GEAR UP~》被跳过）
-//
-// 真机事实（诊断包 trace.log + 逐通道实测）：网易对这首回 code=404/url=null（版权不可播），
-// 5 条本平台/酷我腿全灭；QQ 与酷狗都有《蓄勢 ～ GEAR UP ～ / 采风乐坊 / 142s》，
-// 但身份层用 normTitle 比较，不认繁简与全角 `～`，两条候选被"上传者收紧"丢掉 → 整首无源 → 跳过。
+
+
+
+
+
 func r287TitleKeyIdentityAssertions() {
     section("繁简/全角歌名：同一首歌不能判成两首")
 
@@ -7256,7 +7256,7 @@ func r287TitleKeyIdentityAssertions() {
     check("同曲闸放行酷狗候选", NameMatch.sameRecording(src: src, cand: kg))
     check("身份等级回到 1（音质才排得进候选序）", NameMatch.identityRank(src: src, cand: qq) == 1)
 
-    // 上传者收紧这条**必须仍在**，只是改成比身份键
+
     let pool: [Song] = [qq, kg,
                         s("蛻変~transformation~", "采风乐坊", 132, .qq, "m1"),
                         s("綻放~blooming", "采风乐坊", 133, .qq, "m2"),
@@ -7270,7 +7270,7 @@ func r287TitleKeyIdentityAssertions() {
             src: src, cand: s("蛻変~transformation~", "采风乐坊", 132, .qq, "m1"),
             uploaderLike: true))
 
-    // —— 防回归：《众》播成《侧脸》那次的四条硬口径，一条都不许松 ——
+
     let zhong = s("众", "黄霄雲", 215.5, .netease, "z1", album: "")
     let celian = s("侧脸", "黄霄雲", 217.8, .kuwo, "z2", album: "")
     check("防回归：众 ≠ 侧脸", !NameMatch.sameRecording(src: zhong, cand: celian))
@@ -7287,7 +7287,7 @@ func r287TitleKeyIdentityAssertions() {
 }
 
 
-// MARK: 2026-11-27 BANNER 轮播规则（发现页 2.0 Task 5）
+
 func r288BannerRulesAssertions() {
     section("BANNER：只跳站内 / 循环 / 可关当天")
 
@@ -7310,11 +7310,11 @@ func r288BannerRulesAssertions() {
           BannerRules.usable([internalBanner, external]).map(\.title) == ["歌单推荐"])
     check("空图的也不要", BannerRules.usable([noImage]).isEmpty)
 
-    // 2026-11-27 晚（老板："我不希望能关，这当作一个新的模块"）：不再有"今天关过"的逻辑
+
     check("原来那条关闭口径已下线（0 条才不显示）",
           !BannerRules.shouldShow(count: 0) && BannerRules.shouldShow(count: 1))
 
-    // 2026-11-27 实测：网易 banner 的 typeTitle 只有「歌单」「演出」这种类别词，不是这条的名字
+
     check("类别词不压在图上（歌单）", BannerRules.caption("歌单") == nil)
     check("类别词不压在图上（演出）", BannerRules.caption("演出") == nil)
     check("空标题不出文案", BannerRules.caption("   ") == nil)
@@ -7322,7 +7322,7 @@ func r288BannerRulesAssertions() {
 }
 
 
-// MARK: 2026-11-27 歌手页「显示更多」（老板：周杰伦 1706 首只显示几十首）
+
 func r290ArtistPagingAssertions() {
     section("歌手页分页：还有没有更多 / 进度文案 / 追加去重")
 
@@ -7354,7 +7354,7 @@ func r290ArtistPagingAssertions() {
 }
 
 
-// MARK: 2026-11-27 发现页双源并列（热门第二行 / 最新单曲合并）
+
 func r292DiscoverTwoSourceAssertions() {
     section("发现页双源：最新单曲交替合并 + 网易榜 id")
 
@@ -7388,7 +7388,7 @@ func r292DiscoverTwoSourceAssertions() {
     check("网易那条没有发行日就留空（UI 不显示日期）",
           row.first(where: { $0.song.platform == .netease })?.releaseDate == "")
 
-    // 跨源重复：同一首两家都有 → 只留先出现的（酷我）
+
     let dup = DiscoverLatestRules.latestRow(
         kuwo: [rel(.kuwo, "晴天", "周杰伦", "k1")],
         netease: [Song.make(platform: .netease, platformID: "n9", name: "晴天", singer: "周杰伦",
@@ -7411,7 +7411,7 @@ func r292DiscoverTwoSourceAssertions() {
 }
 
 
-// MARK: 2026-11-27 封面兜底：变速/改编版本的"原曲封面"（老板截屏《烟火里的尘埃 0.8x》灰封面）
+
 func r293CoverFallbackAssertions() {
     section("封面兜底：削掉变速尾巴，按原曲歌名找图")
 
@@ -7453,7 +7453,7 @@ func r293CoverFallbackAssertions() {
 }
 
 
-// MARK: 2026-11-27 上传者垃圾音频过滤（老板："这类型的定一个规则全部拿掉"）
+
 func r294JunkAudioAssertions() {
     section("垃圾上传音频：变速/剪辑条目一条都不返回")
 
@@ -7473,7 +7473,7 @@ func r294JunkAudioAssertions() {
             && JunkAudioRules.isJunk(name: "晴天 变速版"))
     check("鬼畜 → 垃圾", JunkAudioRules.isJunk(name: "晴天 鬼畜版"))
 
-    // —— 不许误伤：正常歌必须留下 ——
+
     check("正常歌名不动", !JunkAudioRules.isJunk(name: "烟火里的尘埃"))
     check("Live 版是正式发行，不动", !JunkAudioRules.isJunk(name: "晴天 (Live)"))
     check("remix 是正式发行，不动", !JunkAudioRules.isJunk(name: "晴天 (Club Remix)"))
@@ -7484,7 +7484,7 @@ func r294JunkAudioAssertions() {
     check("专辑名参与判断",
           JunkAudioRules.isJunk(name: "晴天", album: "抖音热歌 DJ版合集"))
 
-    // 批量过滤保持顺序
+
     func s(_ n: String, _ id: String) -> Song {
         Song.make(platform: .qq, platformID: id, name: n, singer: "x", album: "",
                   duration: 200, picURL: nil)
@@ -7498,7 +7498,7 @@ func r294JunkAudioAssertions() {
 }
 
 
-// MARK: 2026-11-27 智能搜索 v1：输入联想
+
 func r295SearchSuggestAssertions() {
     section("搜索联想：多短才联想 / 去重 / 过滤垃圾")
 
@@ -7542,7 +7542,7 @@ func r295SearchSuggestAssertions() {
 }
 
 
-// MARK: 2026-11-27 歌曲集合页本地搜索（歌单/收藏/下载头部三件套里的搜索）
+
 func r297SongListFilterAssertions() {
     section("本页搜索：歌名/歌手/专辑任意命中")
 
@@ -7564,8 +7564,8 @@ func r297SongListFilterAssertions() {
     check("繁简都能搜（晴 / 晴 天 的写法差异）",
           SongListFilter.matches(s("晴天 (Live)", "周杰伦"), query: "晴"))
 
-    // 2026-11-27（老板确认的口径）：播放范围 = 当前筛选结果；无筛选时 = 整页。
-    // 这三条把它变成可执行的不变量——谁把"整页队列"改回来（或把过滤改成不改列表），这里先红。
+
+
     let noFilter = SongListFilter.filter(pool, query: "")
     check("无筛选 → 结果与整页逐元素相同（播放范围 = 整页）",
           noFilter.map(\.platformID) == pool.map(\.platformID),
@@ -7588,18 +7588,18 @@ func r297SongListFilterAssertions() {
     check("计数文案：有查询写搜到 x / N",
           SongListFilter.metaText(shown: 1, total: 4, query: "晴") == "搜到 1 / 4 首")
 
-    // 包装类型（歌单条目）也走同一套
+
     let releases = pool.map { KuwoPlaylist.Release(song: $0, releaseDate: "") }
     check("filterItems 对歌单条目同样有效",
           SongListFilter.filterItems(releases, query: "稻香") { $0.song }.count == 1)
 }
 
 
-// MARK: 2026-11-27 真机 bug：搜不到时头部（含搜索框）不许消失
+
 func r298SongListChromeAssertions() {
     section("列表页头部常驻：搜不到也不许把搜索框顶掉")
 
-    // ① 本页有数据 → 头部（标题/播放/搜索框）必须渲染（哪怕筛选结果为 0）
+
     check("有数据 + 搜不到 → 头部仍要显示",
           SongListRules.showsChrome(totalCount: 162))
     check("有数据 + 有结果 → 头部显示",
@@ -7607,7 +7607,7 @@ func r298SongListChromeAssertions() {
     check("真的一首都没有 → 才允许整页空态",
           SongListRules.trulyEmpty(totalCount: 0) && !SongListRules.showsChrome(totalCount: 0))
 
-    // ② "搜了但没命中"的判定：有数据 + 有搜索词 + 结果 0
+
     check("搜「zh」没命中 → 列表区给提示（不是整页空态）",
           SongListRules.noMatch(totalCount: 162, shownCount: 0, query: "zh"))
     check("搜索词为空且结果 0（异常态）→ 不算没命中",
@@ -7619,7 +7619,7 @@ func r298SongListChromeAssertions() {
 }
 
 
-// MARK: 2026-11-27 老板纠正：搜索必须是"提交式"，且空结果不是死路
+
 func r299ListSearchStateAssertions() {
     section("实时过滤：输入即筛、永远能清除、空结果搜索框仍在")
 
@@ -7632,7 +7632,7 @@ func r299ListSearchStateAssertions() {
     var st = ListSearchState()
     check("初始无筛选", !st.isFiltering && st.committed.isEmpty)
 
-    // ① 实时（老板最终口径：不要提交式）
+
     st.typed = "zzz"
     check("① 敲 zzz → 实时进入筛选（不用回车）", st.isFiltering && st.committed == "zzz")
     check("① 敲 zzz → 列表实时为空", SongListFilter.filter(pool, query: st.committed).isEmpty)
@@ -7640,34 +7640,34 @@ func r299ListSearchStateAssertions() {
           SongListRules.showsChrome(totalCount: pool.count)
             && SongListRules.noMatch(totalCount: pool.count, shownCount: 0, query: st.committed))
 
-    // ② 清除 → 恢复全量（本次 bug 的核心：任何情况下都能一键回到全量）
+
     st.clear()
     check("② 清除后 → 输入框与过滤都空", st.typed.isEmpty && st.committed.isEmpty)
     check("② 清除后 → 恢复全量", SongListFilter.filter(pool, query: st.committed).count == 2)
 
-    // 实时命中：边打边缩
+
     st.typed = "稻"
     check("实时「稻」→ 只剩 1 首", SongListFilter.filter(pool, query: st.committed).count == 1)
 
-    // ③ 有结果时滚动仍可见（吸顶由 pinnedViews 保证；规则层面 = 头部常驻）
+
     check("③ 有结果时头部/搜索框显示", SongListRules.showsChrome(totalCount: pool.count))
 }
 
-// MARK: - 2026-11-28 BANNER 韩语歌单《BABY ANGEL》被跳过（歌手译名 vs 原名）
-//
-// 现场：BANNER → 网易歌单「一周韩语上新」第 04 首。网易写「林娜琏」，唯一有真 FLAC 的那条腿
-// （妖狐酷我）写「NAYEON (TWICE)」，两边零交集 → 身份闸判成"别的歌" → 唯一有源被扔掉 →
-// 整首无源、转圈 17.4 秒后静默换歌。
-//
-// 口径（只放宽歌手这一维，要求更强的其它证据）：歌名身份键完全相等 + 专辑一致
-// （专辑缺一边时才允许用「时长差 ≤1s」兜底；两边专辑都有却对不上 = 翻唱，拒）。
+
+
+
+
+
+
+
+
 func r317BannerArtistAssertions() {
     section("身份闸：外文歌手译名 vs 原名（BABY ANGEL 被跳过）")
 
     let src = Song.make(platform: .netease, platformID: "3462919608",
                         name: "BABY ANGEL", singer: "林娜琏", album: "NA-sty",
                         duration: 135, picURL: nil)
-    // 妖狐酷我不回时长，只回 album
+
     let yaohu = Song.make(platform: .kuwo, platformID: "yaohu:1",
                           name: "BABY ANGEL", singer: "NAYEON (TWICE)", album: "NA-sty",
                           duration: 0, picURL: nil)
@@ -7680,14 +7680,14 @@ func r317BannerArtistAssertions() {
             cand: Song.make(platform: .qq, platformID: "q0", name: "BABY ANGEL",
                             singer: "林娜琏", album: "NA-sty", duration: 135, picURL: nil)))
 
-    // 专辑都对不上 = 翻唱/别版，拒
+
     let coverOtherAlbum = Song.make(platform: .qq, platformID: "q1", name: "BABY ANGEL",
                                     singer: "某翻唱歌手", album: "翻唱合集",
                                     duration: 135, picURL: nil)
     check("同名同时长但专辑不同 → 不收（翻唱）",
           !NameMatch.sameRecording(src: src, cand: coverOtherAlbum))
 
-    // 两边专辑都空 → 不收（专辑是硬条件，没有"时长差不多就算"的兜底）
+
     let noAlbum = Song.make(platform: .netease, platformID: "n2", name: "BABY ANGEL",
                             singer: "林娜琏", album: "", duration: 135, picURL: nil)
     let noAlbumFar = Song.make(platform: .qq, platformID: "q2", name: "BABY ANGEL",
@@ -7698,8 +7698,8 @@ func r317BannerArtistAssertions() {
     check("两边都没专辑、时长一致也不收（专辑是硬条件）",
           !NameMatch.sameRecording(src: noAlbum, cand: noAlbumNear))
 
-    // CI #316 撞红的那条：源名带括号歌手提示，两边 normTitle 都剥掉括号 →
-    // 歌名键相等、时长也相等，但括号里『王睿卓&加木』才是真歌手，「别的歌手」不是这首歌。
+
+
     let chahua = Song.make(platform: .netease, platformID: "c1",
                            name: "茶花开了，该回家了(说唱版-王睿卓&加木)", singer: "小酒",
                            album: "", duration: 221, picURL: nil)
@@ -7708,18 +7708,18 @@ func r317BannerArtistAssertions() {
     check("防回归：歌名键相等但没专辑、歌手不同 → 不认",
           !NameMatch.sameRecording(src: chahua, cand: chahuaWrong))
 
-    // 版本类仍然优先拦（桥不能绕过版本闸）
+
     let live = Song.make(platform: .qq, platformID: "q4", name: "BABY ANGEL (Live)",
                          singer: "NAYEON (TWICE)", album: "NA-sty", duration: 135, picURL: nil)
     check("Live 版照样拦（版本类在歌手之前）", !NameMatch.sameRecording(src: src, cand: live))
 
-    // 防回归：《众》vs《侧脸》——同歌手、歌名不同、时长差 2.3s
+
     let zhong = Song.make(platform: .netease, platformID: "z1", name: "众", singer: "黄霄雲",
                           album: "众", duration: 215.5, picURL: nil)
     let ceLian = Song.make(platform: .qq, platformID: "z2", name: "侧脸", singer: "黄霄雲",
                            album: "侧脸", duration: 217.8, picURL: nil)
     check("防回归：众 ≠ 侧脸", !NameMatch.sameRecording(src: zhong, cand: ceLian))
-    // 防回归：同歌手不同歌、专辑还一样
+
     let sameAlbumOtherSong = Song.make(platform: .qq, platformID: "z3", name: "侧脸",
                                        singer: "黄霄雲", album: "众", duration: 217.8, picURL: nil)
     check("防回归：同名专辑里的另一首也不收",
@@ -7731,12 +7731,12 @@ func r317BannerArtistAssertions() {
             SameSongCrossResolver.CandidateSet()).contains("一条都没回来"))
 }
 
-// MARK: - 2026-12-01 原唱证据（《谁》被标成活人翻唱的原唱）
-//
-// 老板真机：识曲《谁》命中翻唱「葵葵子」，卡片上写着「原唱」。
-// 根因是判据恒真（resolved 本来就按"跟候选同歌手"筛出来），而不是"偶尔算错"。
-// 现在只认平台标注：网易 `originCoverType` / 酷狗 `trans_param.is_original`；
-// 没有证据就不标——宁可少说，不要说错。
+
+
+
+
+
+
 func r322OriginalAssertions() {
     section("原唱证据 · 网易 song/detail 解析")
 
@@ -7770,7 +7770,7 @@ func r322OriginalAssertions() {
     }
     check("酷狗 1 = 原唱",
           KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(1))?.mark == .original)
-    // 老板报的那一条：酷狗自己标了 2，我们以前只读了 union_cover
+
     check("酷狗 2 = 翻唱（葵葵子这条）",
           KugouSearchAdapter.originalInfo(fromSearchItem: kgItem(2))?.mark == .cover)
     check("酷狗 4 = 版本（原唱但非该录音室版本）",
@@ -7782,29 +7782,29 @@ func r322OriginalAssertions() {
 
     let playableCover = Song.make(platform: .kugou, platformID: "kuikui", name: "谁",
                                   singer: "葵葵子", album: "", duration: 277, picURL: nil)
-    // ① 什么外部证据都没有 → 不标。这正是老板看到的错：旧代码在这里返回「原唱」
+
     check("没有平台标注 → 不标（旧版这里会返回原唱）",
           OriginalRules.recognizeBadge(original: nil, channelSaysCover: false,
                                        candidateLooksVariant: false) == nil)
     check("上面那条歌本身也没有 original",
           OriginalRules.searchBadge(playableCover) == nil)
 
-    // ② 酷狗说翻唱、但不知道原唱是谁 → 只能说「翻唱」
+
     let coverMark = OriginalInfo(source: "kugou", mark: .cover)
     check("确认翻唱但不知道原唱 → 「翻唱」",
           OriginalRules.recognizeBadge(original: coverMark, channelSaysCover: false,
                                        candidateLooksVariant: false) == "翻唱")
-    // ③ 知道原唱是谁 → 直接回答老板的问题
+
     let coverWithArtist = OriginalInfo(source: "netease", mark: .cover, artist: "廖俊涛")
     check("确认翻唱 + 知道原唱 → 「翻唱 · 原唱：廖俊涛」",
           OriginalRules.recognizeBadge(original: coverWithArtist, channelSaysCover: false,
                                        candidateLooksVariant: false) == "翻唱 · 原唱：廖俊涛")
-    // ④ 平台说原唱 → 才允许说原唱
+
     check("平台标原唱 → 「原唱」",
           OriginalRules.recognizeBadge(original: OriginalInfo(source: "netease", mark: .original),
                                        channelSaysCover: false,
                                        candidateLooksVariant: false) == "原唱")
-    // ⑤ 通道自己标翻唱（没有平台 detail 时）
+
     check("通道标翻唱 → 「翻唱」",
           OriginalRules.recognizeBadge(original: nil, channelSaysCover: true,
                                        candidateLooksVariant: false) == "翻唱")
@@ -7814,7 +7814,7 @@ func r322OriginalAssertions() {
 
     section("原唱证据 · 搜索结果同曲原唱前置")
 
-    // 《谁》：翻唱排在前面，原唱在后面。promote 只动这两个位置。
+
     let coverSong = Song.make(platform: .kugou, platformID: "k1", name: "谁", singer: "葵葵子",
                               album: "", duration: 277, picURL: nil,
                               original: OriginalInfo(source: "kugou", mark: .cover))
@@ -7824,9 +7824,9 @@ func r322OriginalAssertions() {
                                  album: "这个人创作LIVE现场辑", duration: 254, picURL: nil,
                                  original: OriginalInfo(source: "netease", mark: .original))
     let promoted = OriginalRules.promote([coverSong, otherSong, originalSong])
-    // 2026-12-01 第二轮改了口径：分组键从"核心歌名"改成"歌名 + 歌手"。
-    // 葵葵子（廖俊涛那首的翻唱）与廖俊涛本人是**两个身份**，不再互相挤——
-    // 这正是老板"一屏原唱"的直接原因。同身份内前置的断言在 r323。
+
+
+
     check("不同歌手的同名歌不互相挤（顺序原样）",
           promoted.map(\.id) == [coverSong.id, otherSong.id, originalSong.id],
           "got=\(promoted.map(\.id))")
@@ -7859,12 +7859,12 @@ func r322OriginalAssertions() {
                         album: "", duration: 254, picURL: nil)]) == nil)
 }
 
-// MARK: - 2026-12-01 第二轮 原唱：形态 / 分组 / 唯一代表
-//
-// 真机第二轮（老板两张截图）：搜「谁」一屏四个「原唱」，且 1:25 的剪辑（夏末吧厅）也挂原唱排第一。
-// 查下来是**六首不同的歌**同名（廖俊涛 / 谢雨欣 / 小柯 / 许哲珮 / 陆途·池澜 / 曾至锋），
-// 标签语义没错，错在：① 分组键只有歌名 → 六首被当一首；② 继承只看「歌名+歌手」→ 85 秒剪辑
-// 继承了 254 秒现场辑的原唱；③ 没有"录音形态"这一维 → 现场版和片段都叫「原唱」。
+
+
+
+
+
+
 func r323OriginalFormAssertions() {
     func info(_ mark: OriginalMark, form: OriginalForm = .unknown,
               artist: String = "", primary: Bool = true) -> OriginalInfo {
@@ -7955,7 +7955,7 @@ func r323OriginalFormAssertions() {
           promoted.count == 4 && promoted[1].id == xieYuxin.id && promoted[2].id == xiaoKe.id)
     check("没平台标注的 85 秒剪辑：不继承、不标、也不被前置",
           promoted.first(where: { $0.id == liaoClip.id })?.original == nil)
-    // 平台确实标了原唱、但这只是 85 秒剪辑 → 说「片段」，不冒充原唱
+
     let markedClip = Song.make(platform: .kuwo, platformID: "k9", name: "谁",
                                singer: "廖俊涛", album: "夏末吧厅",
                                duration: 85, picURL: nil, original: info(.original))
@@ -8013,15 +8013,15 @@ func r323OriginalFormAssertions() {
           decoded?.form == .unknown && decoded?.primary == true)
 }
 
-// MARK: - 2026-12-01 第四轮：《谁》有两首不同的歌，原唱名不能乱补
-//
-// 真机 v2.4.145：识曲落到「曲肖冰 / 谁」是对的，但卡片写「翻唱 · 原唱：蔡健雅」，
-// 「其他版本」第一条也是蔡健雅《谁》标着原唱。
-// 事实：蔡健雅《谁》是 2009《若你碰到他》里的**另一首歌**；曲肖冰这版的原唱是廖俊涛。
-// 平台（酷狗）只说"这是翻唱"，没说是谁的翻唱；网易也没有曲肖冰这条。
-// 上一轮我拿「其他版本里第一条标了原唱的行」补歌手名 —— 那就是错标的来源。
-//
-// 现在：只认平台"翻唱指向"的唯一共识（王贰浪《谁》→ 廖俊涛 这种），票不唯一就不写。
+
+
+
+
+
+
+
+
+
 func r324ConsensusAssertions() {
     section("原唱名：同名两首歌，不能把另一首的原唱当成本曲原唱")
 
@@ -8045,7 +8045,7 @@ func r324ConsensusAssertions() {
           OriginalRules.consensusOriginalArtist(in: pool) == "廖俊涛",
           OriginalRules.consensusOriginalArtist(in: pool) ?? "nil")
 
-    // 如果同名里还有人翻唱蔡健雅那首 —— 两张不同的票 = 说明不止一首歌，谁都不许写
+
     let coverOfCai = Song.make(platform: .qq, platformID: "q1", name: "谁", singer: "某某",
                                album: "翻唱集", duration: 270, picURL: nil,
                                original: OriginalInfo(source: "netease", mark: .cover,
@@ -8089,7 +8089,7 @@ func r324ConsensusAssertions() {
                                            consensusOriginal: nil))
 }
 
-// MARK: - 汇总
+
 
 r251CacheAssertions()
 r267TraceAssertions()
@@ -8118,10 +8118,10 @@ r323OriginalFormAssertions()
 r324ConsensusAssertions()
 r385SquareMergeAssertions()
 
-// MARK: - 第八十五轮（v2.4.193）：广场翻页闸 + 第一页去重
-//
-// 2026-12-07 下滑闪退那一轮加的。这三条都是"肉眼看 UI 验不出来、但一旦破了就出事"的闸门：
-// 第一页重复 id → SwiftUI identity 冲突；同一页重复请求 → 连续几十个请求堆在弱网/慢机上。
+
+
+
+
 
 func r385SquareMergeAssertions() {
     section("广场翻页：第一页去重 / 翻页合并 / 同一页只请求一次")
@@ -8131,21 +8131,21 @@ func r385SquareMergeAssertions() {
                              songCount: 10, playCount: 100)
     }
 
-    // ① 第一页去重：同 id 只留第一次
+
     let page = [s("a", "A"), s("b", "B"), s("a", "A2"), s("c", "C")]
     let deduped = KuwoPlaylist.SquareMerge.dedup(page)
     check("第一页去重后 3 条", deduped.count == 3)
     check("重复 id 保留第一次出现的名字", deduped.first { $0.id == "a" }?.name == "A")
     check("去重保序", deduped.map(\.id) == ["a", "b", "c"])
 
-    // ② 翻页合并：老列表在前，新页去重后追加
+
     let merged = KuwoPlaylist.SquareMerge.merge([s("a", "A"), s("b", "B")],
                                                 [s("b", "B2"), s("c", "C")])
     check("合并后 3 条", merged.count == 3)
     check("重复项不追加、保留老的那条", merged.first { $0.id == "b" }?.name == "B")
     check("合并保序", merged.map(\.id) == ["a", "b", "c"])
 
-    // ③ 同一页只请求一次（LazyVGrid 预建行会让多个 cell 同时认为自己最后一行）
+
     check("没请求过的页 → 发",
           KuwoPlaylist.SquareMerge.shouldRequest(page: 2, requested: [1],
                                                   hasMore: true, loading: false))

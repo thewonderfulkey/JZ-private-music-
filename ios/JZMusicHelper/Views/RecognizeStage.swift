@@ -1,17 +1,17 @@
 import SwiftUI
 
-// MARK: - 识曲舞台（第三十二轮重做）
-//
-// 旧版：一颗 210pt 的圈 + 整页 `.easeInOut(0.6)` 渐变。老板原话："点击识曲是渐变，太丑且不符合功能"。
-// 新版把一个"听音"过程画成三拍（数值口径见 Services/RecognizeMotion.swift，CI 有断言）：
-//
-//   听：三圈声波从麦克风往外扩（错峰 0.42s / 1.5s 一圈），
-//       24 根径向电平条跟着麦克风 level 起伏，
-//       外圈一条 12 秒倒计时进度环（唯一"功能性"装饰——它真的在走）。
-//   认：声波收掉，换雷达弧（1.1s 一圈）+ waveform 变量色图标。
-//   果：一次成功脉冲 + 图标弹一下；没听出来/失败则舞台横向抖 3 下。
-//
-// 所有位移、扩散、抖动在 Reduce Motion 下全部取消，只留 0.15s 淡变与倒计时环。
+
+
+
+
+
+
+
+
+
+
+
+
 struct RecognizeStage: View {
 
     let phase: RecognizeView.Phase
@@ -46,7 +46,7 @@ struct RecognizeStage: View {
         }
     }
 
-    // MARK: 舞台
+
 
     private var stage: some View {
         ZStack {
@@ -85,7 +85,7 @@ struct RecognizeStage: View {
         }
     }
 
-    // MARK: 光晕
+
 
     private var halo: some View {
         Circle()
@@ -118,13 +118,13 @@ struct RecognizeStage: View {
         }
     }
 
-    // MARK: 听：声波 + 电平频谱
+
 
     private var listeningLayer: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
             let elapsed = context.date.timeIntervalSince(listeningStart)
             ZStack {
-                // 先画电平条，再让声波从上面掠过去——反过来的话三圈波会被条子挡掉一半
+
                 spectrum(elapsed: elapsed)
                 ripples(elapsed: elapsed)
             }
@@ -151,18 +151,18 @@ struct RecognizeStage: View {
                 Capsule(style: .continuous)
                     .fill(Tokens.Palette.vermilion.opacity(RecognizeMotion.barOpacity(level: loud)))
                     .frame(width: CGFloat(RecognizeMotion.barWidth), height: CGFloat(length))
-                    // 先沿半径外推，再绕圆心转——每根条子指向圆心外侧
+
                     .offset(y: -CGFloat(RecognizeMotion.barRadius + length / 2))
                     .rotationEffect(.degrees(Double(index) * 360 / Double(RecognizeMotion.barCount)))
             }
         }
     }
 
-    // MARK: 倒计时环（功能反馈）
+
 
     private var countdownRing: some View {
         ZStack {
-            // 底轨：让人知道"一共 12 秒"，不是只有一条越走越长的红弧
+
             Circle()
                 .stroke(Color.primary.opacity(0.08), lineWidth: 2)
                 .frame(width: CGFloat(RecognizeMotion.countdownDiameter),
@@ -181,7 +181,7 @@ struct RecognizeStage: View {
         .accessibilityHidden(true)
     }
 
-    // MARK: 认：雷达扫描
+
 
     private var scanRing: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
@@ -208,7 +208,7 @@ struct RecognizeStage: View {
         .accessibilityHidden(true)
     }
 
-    // MARK: 中心
+
 
     private var core: some View {
         ZStack {
@@ -266,7 +266,7 @@ struct RecognizeStage: View {
         }
     }
 
-    // MARK: 阶段切换的触觉
+
 
     private func handlePhaseChange(_ newPhase: RecognizeView.Phase) {
         switch newPhase {
@@ -284,8 +284,8 @@ struct RecognizeStage: View {
             shakeTrigger += 1
             Haptics.error()
         case .idle:
-            // 取消由 RecognizeView.handleMicTap 补一下 tap，这里不再给——
-            // 切走 Tab 自动取消时不该再响一声。
+
+
             break
         }
     }
@@ -301,14 +301,14 @@ struct RecognizeStage: View {
         }
     }
 
-    // MARK: 失败抖动轨道
+
 
     private struct ShakeValues {
         var x: Double = 0
     }
 }
 
-// MARK: - 成功脉冲
+
 
 private struct SuccessBurst: View {
 

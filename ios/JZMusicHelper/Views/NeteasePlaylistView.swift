@@ -1,13 +1,13 @@
 import SwiftUI
 
-// MARK: - 通用歌单页（2026-11-27，发现页 2.0 Task 5b）
-//
-// 为什么需要它：实测（2026-11-26）网易首页 banner 8 条里 4 条是**歌单**（targetType 1000）、
-// 4 条是演出/外链（3000），**一条单曲都没有**。所以"banner 只跳歌曲"根本跳不了；
-// 要让 banner 点进去真能听歌，落点只能是歌单页。
-//
-// 这一页不只为 banner 存在：网易榜单、以后广场卡片都能复用同一页（同一个接口 `trackPage`）。
-// 曲目来自 `NeteaseDiscover.playlistDetail`（v3 端点，带真实时长），点开就是整页为队列起播。
+
+
+
+
+
+
+
+
 struct NeteasePlaylistView: View {
 
     @Environment(PlayerEngine.self) private var player
@@ -15,26 +15,26 @@ struct NeteasePlaylistView: View {
     @Environment(AppRouter.self) private var router
 
     let playlistID: String
-    /// 进页面时先用 banner 的文案占标题，数据回来再换成歌单真名（避免导航栏空一截）
+
     var fallbackTitle: String = ""
 
     @State private var page: NeteaseTrackPage?
     @State private var loading = false
     @State private var failed = false
-    /// 2026-11-27（老板）：本页搜索——只筛这一页的歌，不打网络
-    /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
-    /// 「定位到正在播放」（2026-12-10 老板：定位是全局功能，有列表就该有）
+
+
+
     @State private var locator = SongLocator()
     @State private var search = ListSearchState()
 
-    /// 播放范围口径（老板 2026-11-27 确认）：**播放全部 / 随机 / 点行起播 都用这一份**——
-    /// 有搜索词时 = 筛选结果；没有搜索词时它 == 整页，所以行为与加搜索之前一致。**不要改回整页。**
-    /// 搜索过滤后的曲目（队列仍是整页，搜索只改显示）
+
+
+
     private var visibleSongs: [Song] {
         SongListFilter.filter(page?.songs ?? [], query: search.committed)
     }
 
-    /// 是否处于"搜了但没命中"（抽成小属性：避免超长表达式让编译器推断超时）
+
     private var isNoMatch: Bool {
         SongListRules.noMatch(totalCount: page?.songs.count ?? 0,
                                  shownCount: visibleSongs.count,
@@ -42,7 +42,7 @@ struct NeteasePlaylistView: View {
     }
 
     var body: some View {
-        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+
         SongCollectionScaffold(search: $search,
                                locator: locator,
                                locateSongs: visibleSongs,
@@ -59,7 +59,7 @@ struct NeteasePlaylistView: View {
         .task { await load(force: false) }
     }
 
-    // MARK: 列表与吸顶头部（拆成小函数：编译器不再卡在超长表达式上，2026-11-27 CI 教训）
+
 
     @ViewBuilder
     private var sectionContent: some View {
@@ -70,7 +70,7 @@ struct NeteasePlaylistView: View {
             }
             ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                 Button {
-                    // 队列 = 当前可见（筛选后）列表；空查询时就是整页
+
                     RowTapFlash.shared.flash(song.id)
                     play(visibleSongs, at: index)
                 } label: {
@@ -113,9 +113,9 @@ struct NeteasePlaylistView: View {
     private var stickyHeader: some View {
         if let page, !page.songs.isEmpty {
             SongHeaderStack {
-                // 本页特色件：歌单名 + 「N 首 · 网易歌单」。
-                // 2026-12-10：这块在 v2.4.209 拆模板时被留成死代码、界面上消失了；
-                // 按「没点名去掉的信息必须保留」补回来（信息在上、按钮在下）。
+
+
+
                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
                     Text(page.name.isEmpty ? navTitle : page.name)
                         .font(FontRole.sectionTitle)
@@ -137,11 +137,11 @@ struct NeteasePlaylistView: View {
         return fallbackTitle.isEmpty ? "歌单" : fallbackTitle
     }
 
-    // MARK: 播放
+
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 与其它列表同口径：先铺行高亮，再起播 / 开播放页
+
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
             player.play(queue: songs, startAt: index)
@@ -149,7 +149,7 @@ struct NeteasePlaylistView: View {
         }
     }
 
-    // MARK: 取数
+
 
     private func load(force: Bool) async {
         if loading { return }
@@ -160,7 +160,7 @@ struct NeteasePlaylistView: View {
         if let result, !result.songs.isEmpty {
             page = result
         } else {
-            // 已经有内容时不清空：刷新失败不把用户正在看的列表抽走
+
             failed = page == nil
         }
         loading = false

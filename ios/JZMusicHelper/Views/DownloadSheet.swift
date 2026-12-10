@@ -1,11 +1,11 @@
 import SwiftUI
 
-// MARK: - 下载弹层（P2）
-//
-// 三段式，和 Android 的下载流程同口径：
-//   选档 → 核对音源（跨平台换源，最多 40s）→ 确认体积/码率后开始下载。
-// 关键点：**降级必须让用户看见**——选无损只拿到 320k 时，标题会写"只有高品 320k"，
-// 把"没有无损"这件事摆在按钮上面，而不是下完再在列表里偷偷标一下。
+
+
+
+
+
+
 struct DownloadSheet: View {
 
     @Environment(DownloadFlow.self) private var flow
@@ -41,7 +41,7 @@ struct DownloadSheet: View {
         .buttonStyle(.press)
     }
 
-    // MARK: 歌头
+
 
     private func header(_ song: Song) -> some View {
         HStack(spacing: Tokens.Spacing.s) {
@@ -65,7 +65,7 @@ struct DownloadSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: 三段内容
+
 
     @ViewBuilder
     private var stageContent: some View {
@@ -175,9 +175,9 @@ struct DownloadSheet: View {
 
                 facts(offer.source)
 
-                // r126：取源留痕。老板口径——「不要再靠猜」：
-                // 网易实际请求 URL（解码后）+ 响应前 3 条 + 妖狐结果，一行一条，**不截断**。
-                // 上一版把这些塞进一句 240 字的 note 里，正好把妖狐那轮切掉，三轮都没定案。
+
+
+
                 if !offer.debug.isEmpty {
                     diagnostics(offer.debug)
                 }
@@ -242,8 +242,8 @@ struct DownloadSheet: View {
         .padding(.vertical, 10)
     }
 
-    /// 取源诊断（不截断，可长按复制）。
-    /// 内容：源曲元数据 / 网易实际请求 URL（解码后）/ 网易响应前 3 条 / 妖狐结果。
+
+
     private func diagnostics(_ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
             Text("取源诊断")
@@ -283,9 +283,9 @@ struct DownloadSheet: View {
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
             Button("去看下载") {
-                // 老板 r116："点了『去看下载』人还停在播放页，虽然底下已经切到下载页了，但播放页没退出。"
-                // 所以这一下要做三件事：关弹层 → 退出播放页 → 切到下载 Tab。
-                // （播放页是盖在根视图上的全屏模态，只关弹层的话人当然还在播放页里。）
+
+
+
                 flow.dismiss()
                 router.showPlayer = false
                 router.tab = .downloads

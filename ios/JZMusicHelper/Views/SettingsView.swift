@@ -1,30 +1,30 @@
 import SwiftUI
 import UIKit
 
-// MARK: - 设置（设计稿 §3.11）
-//
-// 分组顺序照设计稿：外观 / 播放 / 歌词 / 识曲 / 下载 / 数据 / 关于。
-// 键名与 Android 对齐（见 IOS-FEATURE-PARITY §6–§9）；破坏性操作一律二次确认 + 报数量。
-//
-// 第四轮（老板反馈 ③）：这页从"收藏页右上角齿轮"挪成**独立 Tab**（见 RootTabView），
-// 所以标题用大标题、和发现/识曲/下载三个 Tab 保持一致。
-//
-// 第四十轮（2026-11-18，老板："设置页面有些太乱太杂了，有些设置选项是不需要展示的"）：
-// 这一页只留"用户真的要做决定"的项。以下全部下线（行为退回代码里的固定口径，不再可配）：
-//   音质偏好（恒最高档，拿不到自动降档）· 无源自动换源 / 跨平台补源 / 无源自动跳过（恒开）
-//   · 连续跳过上限（恒 3 首）· 逐字动画（有毫秒级词就逐字、没有就整行）
-//   · QQ 歌词源（内置）· 默认偏移 / 清空偏移（播放页按单曲调，默认 0）
-//   · 识别前暂停本机播放（恒暂停）
-// 新上：可缓存歌曲数量（歌词缓存上限）· 车载自动播放 · 下载保存位置可选。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct SettingsView: View {
 
-    /// 导出收藏数据的结果提示（排查去重用）
+
     @State private var exportNote: String?
 
     @Environment(SettingsStore.self) private var settings
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerEngine.self) private var player
-    /// 导入进来的歌单：这里只做入口与计数，歌单本身的展示在发现页「我的歌单」（老板 2026-11-19）
+
     @Environment(MyPlaylistStore.self) private var myPlaylists
     @EnvironmentObject private var downloads: DownloadManager
 
@@ -51,7 +51,7 @@ struct SettingsView: View {
                 Text("连上车载蓝牙或车机后自动开始放：上次没播完的从断开的地方接着放，没有就放热门歌单。App 被系统杀掉之后需要先打开一次。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                // 老板 2026-11-20：播放诊断长期保留在这里（只读、可复制）
+
                 NavigationLink {
                     PlaybackDiagnosticsView()
                 } label: {
@@ -68,7 +68,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            // 老板 2026-11-21：iCloud 备份默认关（几百首几 GB 不该占他的 iCloud）
+
             Section("存储") {
                 Toggle("iCloud 备份", isOn: $settings.iCloudBackup)
                 Text(settings.iCloudBackup
@@ -77,7 +77,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                // 排查用：把收藏 JSON 复制到「诊断/」，从「文件」App 直接发出来
+
                 Button {
                     let ok = LibraryStore.shared.exportDiagnosticsCopy()
                     exportNote = ok
@@ -99,8 +99,8 @@ struct SettingsView: View {
                 }
             }
 
-            // 导入歌单（老板 2026-11-19）：入口只放设置页。导入过以后发现页才会出现「我的歌单」模块，
-            // 没导入时发现页一个像素都不多。歌单整份落盘，之后不再联网。
+
+
             Section("歌单") {
                 NavigationLink {
                     ImportPlaylistView()
@@ -118,8 +118,8 @@ struct SettingsView: View {
                 }
             }
 
-            // 心动模式（第四十一轮）：只暴露"用户真的想调"的那一个量——新旧比例。
-            // 五通道权重（下载 > 收藏 > 导入歌单 > 搜索 > 播放）是产品口径，不给用户拧。
+
+
             Section("心动模式") {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
                     HStack(spacing: Tokens.Spacing.xs) {
@@ -192,10 +192,10 @@ struct SettingsView: View {
                 Toggle("仅 Wi-Fi 下载", isOn: $settings.wifiOnlyDownload)
                 Toggle("后台下载", isOn: $settings.backgroundDownload)
                 LabeledContent("已下载", value: "\(downloads.items.count) 首")
-                // 第四十轮补丁 3（老板录屏修正："点了也没关下去，是我手动关的"）：
-                // 系统选择器的「打开」在这台机器上根本不完成选择，所以那一页不再依赖它，
-                // 改成"列出 App 内的文件夹 → 选中 → 保存"的确定路径（见 `DownloadLocationView`）。
-                // 这一行始终显示**整条面包屑**。
+
+
+
+
                 NavigationLink {
                     DownloadLocationView()
                 } label: {
@@ -264,14 +264,14 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
-    /// 播放缓存用了多少（首数 / MB）
+
     private func refreshPlaybackCacheUsage() {
         let usage = PlaybackCache.shared.usage()
         playbackCacheCount = usage.count
         playbackCacheMB = Int(usage.bytes / 1_000_000)
     }
 
-    /// 把 0~0.6 的旧歌占比翻译成"三首里一首旧"——百分比没人算得过来
+
     private var familiarityText: String {
         let share = settings.heartbeatOldShare
         if share <= 0.001 { return "全是新歌" }
@@ -280,20 +280,20 @@ struct SettingsView: View {
     }
 }
 
-// MARK: - 播放诊断（老板 2026-11-20 拍板：长期保留，只读）
 
-/// 最近 200 条播放打点的只读页。
-///
-/// 每行 = 「时间戳 · App 状态 · 阶段 · 备注」，阶段覆盖：
-/// `didPlayToEnd`（播完）→ `goTo`（换曲）→ `resolve 开始/结束`（取源）→ `item ready` → `play`（出声），
-/// 外加 `预取`/`预取命中`/`同曲换源`/`后台任务`/`回前台自愈` 这些诊断线。
-///
-/// 为什么值得长期留着：后台播完不换歌这类问题，离开"当时是不是已经在后台"这个信息就没法定案——
-/// 而 `UIApplication.shared.applicationState` 只有现场能取到，事后谁也补不出来。
+
+
+
+
+
+
+
+
+
 struct PlaybackDiagnosticsView: View {
 
     @State private var entries: [PlaybackTraceEntry] = []
-    /// 上一次运行最后写下的启动阶段（闪退时这就是"崩在哪"的线索）
+
     private var lastLaunchStage: String {
         let stage = UserDefaults.standard.string(forKey: "launch.lastStage") ?? "—"
         let clean = UserDefaults.standard.bool(forKey: "launch.lastExitClean")
@@ -309,10 +309,10 @@ struct PlaybackDiagnosticsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 LabeledContent("记录条数", value: "\(entries.count) 条")
-                // 2026-11-27（老板）：闪退定位——上次运行停在哪个启动阶段
+
                 LabeledContent("上次启动停在", value: lastLaunchStage)
 
-                // 第二批的验收口径：缓存命中时这个数不涨
+
                 LabeledContent("歌单详情接口", value: "\(KuwoPlaylist.detailNetworkCalls) 次请求")
                 Button(copied ? "已复制" : "复制全部") {
                     UIPasteboard.general.string = entries.map(PlaybackTrace.line).joined(separator: "\n")
@@ -343,7 +343,7 @@ struct PlaybackDiagnosticsView: View {
         }
         .navigationTitle("播放诊断")
         .navigationBarTitleDisplayMode(.inline)
-        // 1 秒刷一次：页面开着时也能看到播放过程（离开页面自动停）
+
         .task {
             while !Task.isCancelled {
                 entries = PlaybackTrace.shared.snapshot()

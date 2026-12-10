@@ -1,14 +1,14 @@
 import SwiftUI
 import UIKit
 
-// MARK: - 发现页新模块的卡片（歌单广场 / 歌手大全）
-//
-// 所有封面都走 `CoverImageCache`（内存 → 磁盘 → 网络）：和歌曲封面同一条链，
-// 只是这里给的是 URL 而不是 Song——所以单独做一个 `RemoteArtwork`，没有第二套缓存。
-//
-// 尺寸口径（390pt 宽）：
-//   · 发现页歌单卡 132×132（一屏露 2.5 张）；广场页双列 171×171
-//   · 发现页歌手头像 64（5 个刚好 352 = 390−32）；大全页 88（三列）
+
+
+
+
+
+
+
+
 struct RemoteArtwork: View {
 
     let url: String
@@ -50,9 +50,9 @@ struct RemoteArtwork: View {
     }
 }
 
-// MARK: - 歌单卡
 
-/// 广场双列用的方形封面：宽度跟容器走（不写死 171，iPad / 分屏也对）
+
+
 struct RemoteSquareArtwork: View {
 
     let url: String
@@ -89,7 +89,7 @@ struct RemoteSquareArtwork: View {
     }
 }
 
-/// 发现页模块里的一张（132 宽）：封面 + 播放量角标 + 两行歌名
+
 struct PlaylistCoverCard: View {
 
     let summary: KuwoPlaylist.Summary
@@ -113,8 +113,8 @@ struct PlaylistCoverCard: View {
     }
 }
 
-/// 与 `PlaylistCoverCard` 同一套版式（封面 + 两行名 + 张数），只是数据来自网易
-/// （`NeteasePlaylistBrief`），点进去落到通用歌单页 `NeteasePlaylistView`。
+
+
 struct NeteasePlaylistCard: View {
 
     let brief: NeteasePlaylistBrief
@@ -140,7 +140,7 @@ struct NeteasePlaylistCard: View {
     }
 }
 
-/// 网易歌单骨架（与 `PlaylistCoverCard` 一样高，避免加载时跳一下）
+
 struct NeteasePlaylistCardSkeleton: View {
 
     var width: CGFloat = 132
@@ -160,8 +160,8 @@ struct NeteasePlaylistCardSkeleton: View {
     }
 }
 
-/// 广场页三列卡：封面 + 角标 + 两行歌名 + 「104 首 · 创建者」
-/// 老板 2026-12-09：广场从一行 2 个改成一行 3 个，标题降一档（`.footnote`）、副行 `.caption2`
+
+
 struct PlaylistGridCard: View {
 
     let summary: KuwoPlaylist.Summary
@@ -192,7 +192,7 @@ struct PlaylistGridCard: View {
     }
 }
 
-/// 广场页三列卡（网易那一档）：与 `PlaylistGridCard` 同一版式，数据来自 `NeteasePlaylistBrief`
+
 struct NeteasePlaylistGridCard: View {
 
     let brief: NeteasePlaylistBrief
@@ -218,7 +218,7 @@ struct NeteasePlaylistGridCard: View {
     }
 }
 
-/// 封面左下的播放量角标：黑 42% 胶囊 + 白字（和最新单曲的深底白字同一套）
+
 struct PlayCountBadge: View {
 
     let count: Int
@@ -240,9 +240,9 @@ struct PlayCountBadge: View {
     }
 }
 
-// MARK: - 歌手卡
 
-/// 发现页模块里的一个歌手（64 圆头像 + 名字 + 粉丝）
+
+
 struct ArtistCircleCell: View {
 
     let artist: KuwoArtist.Artist
@@ -284,12 +284,12 @@ struct ArtistCircleCell: View {
     }
 }
 
-/// 大全页三列里的一个（88 圆头像 + 名字 + 粉丝）
+
 struct ArtistGridCell: View {
 
     let artist: KuwoArtist.Artist
     var avatarSize: CGFloat = 88
-    /// 副标题：`nil` = 粉丝数。搜索结果没有粉丝数（搜歌接口不给），用外文名/「歌手」顶替
+
     var subtitle: String? = nil
 
     var body: some View {
@@ -324,9 +324,9 @@ struct ArtistGridCell: View {
     }
 }
 
-// MARK: - 小工具
 
-/// 发现页歌单广场的骨架（三张卡的位置，不出字）
+
+
 struct SquareSkeletonRow: View {
 
     var body: some View {
@@ -348,7 +348,7 @@ struct SquareSkeletonRow: View {
     }
 }
 
-/// 发现页歌手大全的骨架（五个圆头像的位置）
+
 struct ArtistSkeletonRow: View {
 
     var body: some View {
@@ -372,7 +372,7 @@ struct ArtistSkeletonRow: View {
     }
 }
 
-/// 筛选胶囊（热门/最新、分类）：选中墨色实心，未选中纸卡底
+
 struct FilterPill: View {
 
     let title: String

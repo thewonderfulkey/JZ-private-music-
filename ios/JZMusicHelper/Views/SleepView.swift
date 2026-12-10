@@ -1,12 +1,12 @@
 import Combine
 import SwiftUI
 
-// MARK: - 助眠模式（第一版：声音全部来自 Moodist，按 URL 取）
-//
-// 版式参考 moodist.mvze.net（分类栏 + 图标网格 + 底部正在播放条），
-// 但配色走我们自己的水墨口径：纸底、墨色圆钮、**朱砂只用来标"这一层开着"**。
-//
-// 页面是 **push 进导航栈** 的（不是全屏 cover），所以底部五格栏还在、左上角有系统返回。
+
+
+
+
+
+
 struct SleepView: View {
 
     @Environment(AppRouter.self) private var router
@@ -114,7 +114,7 @@ struct SleepView: View {
         }
     }
 
-    // MARK: 下载 / 存储
+
 
     private var libraryMenu: some View {
         Menu {
@@ -144,7 +144,7 @@ struct SleepView: View {
         .accessibilityLabel("下载与存储")
     }
 
-    // MARK: 定时
+
 
     private var timerButton: some View {
         Button {
@@ -165,7 +165,7 @@ struct SleepView: View {
         }
     }
 
-    // MARK: 搭配组合
+
 
     private var presetStrip: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
@@ -183,8 +183,8 @@ struct SleepView: View {
                             .buttonStyle(.plain)
                     }
                     ForEach(store.custom) { p in
-                        // 第六十二轮：长按菜单下线（全局不要"长按才有"的功能）。
-                        // 组合的删除改成卡片右上角一个 ✕ —— 看得见、点得到。
+
+
                         ZStack(alignment: .topTrailing) {
                             Button { Haptics.success(); engine.apply(p) } label: { presetCard(p) }
                                 .buttonStyle(.plain)
@@ -268,7 +268,7 @@ struct SleepView: View {
         store.save(name: name, mix: mix)
     }
 
-    // MARK: 分类
+
 
     private var categoryStrip: some View {
         ScrollView(.horizontal) {
@@ -298,7 +298,7 @@ struct SleepView: View {
         .scrollIndicators(.hidden)
     }
 
-    // MARK: 网格
+
 
     private var grid: some View {
         LazyVGrid(columns: columns, spacing: Tokens.Spacing.m) {
@@ -329,7 +329,7 @@ struct SleepView: View {
             .padding(.top, Tokens.Spacing.s)
     }
 
-    // MARK: 底部条
+
 
     private var bottomBar: some View {
         HStack(spacing: Tokens.Spacing.s) {
@@ -390,8 +390,8 @@ struct SleepView: View {
     }
 }
 
-/// 迷你音量滑杆：轨道 3pt、圆点 11pt。
-/// 系统 Slider 最小档（`.mini`）的圆点对 74pt 高的卡来说还是太大，所以自绘一个。
+
+
 private struct MiniSlider: View {
 
     let value: Double
@@ -408,7 +408,7 @@ private struct MiniSlider: View {
 
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color.primary.opacity(0.12))   // 只有轨道是淡的，圆点不透明
+                    .fill(Color.primary.opacity(0.12))
                     .frame(height: 3)
                 Capsule()
                     .fill(tint)
@@ -441,10 +441,10 @@ private struct MiniSlider: View {
     }
 }
 
-// MARK: - 单个声音卡
-//
-// 版式照 Moodist 的卡片：左边一块图标、右边名字 + **卡内音量滑杆**。
-// 老板要的「每个声音单独的声音大小配置」就放在卡里，不用长按。
+
+
+
+
 private struct SleepTile: View {
 
     let sound: SleepSound
@@ -455,12 +455,12 @@ private struct SleepTile: View {
     let level: Double
     let onTap: () -> Void
     let onLevel: (Double) -> Void
-    /// 点名字：下载到本地（第六十二轮：原来是长按，长按功能全部下线）
+
     let onDownload: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
-            // 左：图标块（点它开关）
+
             Button {
                 onTap()
             } label: {
@@ -480,7 +480,7 @@ private struct SleepTile: View {
             }
             .buttonStyle(PressFeedbackButtonStyle(scale: 0.94, dim: 0.9))
 
-            // 右：名字 + 音量
+
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(sound.name)
@@ -496,7 +496,7 @@ private struct SleepTile: View {
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
-                // 第六十二轮：长按下线 —— 点名字直接调出下载面板（看得见的入口，不用猜）
+
                 .onTapGesture { onDownload() }
                 HStack(spacing: 5) {
                     Image(systemName: "speaker.fill")
@@ -539,7 +539,7 @@ private struct SleepTile: View {
     }
 }
 
-// MARK: - 单层音量
+
 
 private struct SleepVolumeSheet: View {
 

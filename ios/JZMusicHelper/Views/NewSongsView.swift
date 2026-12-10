@@ -1,12 +1,12 @@
 import SwiftUI
 
-// MARK: - 最新单曲整页（发现页「最新单曲 → 查看全部」的落地页）
-//
-// 与 `ChartSongsView` 同一套骨架（页头 + 播放全部 + 统一 `SongRow`），差别的只有数据来源：
-// 这里是酷我官方歌单「每日最新单曲推荐」（`KuwoPlaylist`，1082685104），一页 100 首、按发行日倒序。
-//
-// 这些歌都带 rid + 封面，点开不用再四平台搜索，所以整页直接进队列；
-// 取流仍由播放引擎按平台适配器走（酷我），失败再跨平台补位。
+
+
+
+
+
+
+
 struct NewSongsView: View {
 
     @Environment(PlayerEngine.self) private var player
@@ -16,18 +16,18 @@ struct NewSongsView: View {
 
     private var releases: [KuwoPlaylist.Release] { feed.newReleases }
 
-    /// 第四十四轮：「定位到正在播放」的状态
+
     @State private var locator = SongLocator()
-    /// 2026-11-27（老板）：本页搜索——只筛这一页，队列仍是整页
-    /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
+
+
     @State private var search = ListSearchState()
-    /// 播放范围口径（老板 2026-11-27 确认）：**播放全部 / 随机 / 点行起播 都用这一份**——
-    /// 有搜索词时 = 筛选结果；没有搜索词时它 == 整页，所以行为与加搜索之前一致。**不要改回整页。**
+
+
     private var visibleReleases: [KuwoPlaylist.Release] {
         SongListFilter.filterItems(releases, query: search.committed) { $0.song }
     }
 
-    /// 是否处于"搜了但没命中"（抽成小属性：避免超长表达式让编译器推断超时）
+
     private var isNoMatch: Bool {
         SongListRules.noMatch(totalCount: releases.count,
                                  shownCount: visibleReleases.count,
@@ -35,13 +35,13 @@ struct NewSongsView: View {
     }
 
     var body: some View {
-        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+
         SongCollectionScaffold(search: $search,
                                locator: locator,
                                locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
-            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器（见 `NowPlayingLocate.swift` 文件头）。
-                // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
+
+
                 Section {
                     if releases.isEmpty {
                         if feed.newState == .loading || feed.newState == .idle {
@@ -66,17 +66,17 @@ struct NewSongsView: View {
                         ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
                             newSongRow(release, index: index)
                         }
-                        // 迷你条是浮层：末尾让出高度
+
                         MiniPlayerSpacer()
                             .songListRow()
                     }
                 } header: {
                     if !releases.isEmpty {
                         SongHeaderStack {
-                            // 本页特色件：标题 + 来源/首数。
-                            // 2026-12-10：这一块在 v2.4.209 拆模板时被留成了死代码（页面里还写着、但没人用），
-                            // 结果标题从界面上消失。按「没点名去掉的信息必须保留」补回来——
-                            // 信息在上、按钮在下，仍然满足"按钮前面不放字"。
+
+
+
+
                             VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
                                 Text("每日最新单曲推荐")
                                     .font(FontRole.sectionTitle)
@@ -97,12 +97,12 @@ struct NewSongsView: View {
         .navigationTitle("最新单曲")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            // 模块已经拉过就当天的数据；这里再核一次只是防"挂着跨过 0 点再点进来"
+
             await feed.loadNewSongsIfNeeded()
         }
     }
 
-    // MARK: 行
+
 
     private func newSongRow(_ release: KuwoPlaylist.Release, index: Int) -> some View {
         Button {
@@ -122,14 +122,14 @@ struct NewSongsView: View {
         }
         .buttonStyle(.plain)
         .tapFlashRow(release.song.id)
-        // 第 84 轮：行 identity 用 `ForEach` 的 id，不再多挂 `.id()`
+
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以这页新歌为队列播放")
         .songListRow()
     }
 
-    /// 副行写清楚来源：这是酷我单平台的官方歌单，不冒充"四平台合并"；
-    /// 日期取这一页里最新的一条（歌单每天加歌，但页内也夹着旧歌，报"最新"比报"更新于今天"准确）。
+
+
     private var meta: String {
         var parts = ["\(releases.count) 首"]
         if let latest = releases.first?.shortDate, !latest.isEmpty {
@@ -139,12 +139,12 @@ struct NewSongsView: View {
         return parts.joined(separator: " · ")
     }
 
-    // MARK: 播放
+
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+
+
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
             player.play(queue: songs, startAt: index)

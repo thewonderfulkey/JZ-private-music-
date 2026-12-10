@@ -1,41 +1,41 @@
 import Foundation
 
-// MARK: - 助眠模式的声音目录
-//
-// 84 条全部来自 Moodist（https://github.com/remvze/moodist，代码 MIT；
-// 音频为 Pixabay Content License / CC0 混放，**未逐文件标注**，商用前需逐条回溯）。
-//
-// 这一版**不打包任何音频**：清单内置，声音按 URL 取。
-// 路径相对 `SleepSound.baseURL`，换成自建 CDN 只改一个常量。
-//
-// 分类顺序 = 页面上分类栏的顺序；`nature` 放最前，因为助眠用得最多。
+
+
+
+
+
+
+
+
+
 struct SleepSound: Identifiable, Hashable, Sendable {
 
     let id: String
-    /// 中文名
+
     let name: String
-    /// 英文原名（搜索 / 无障碍用）
+
     let english: String
     let category: String
     let symbol: String
-    /// 相对路径，形如 `/sounds/nature/river.mp3`
+
     let path: String
 
-    /// 声音服务器。以后搬到自己 CDN 只改这一行。
+
     static let baseURL = "https://moodist.mvze.net"
 
     var url: URL? { URL(string: Self.baseURL + path) }
 
-    /// 源文件扩展名。**必须跟着它存盘**：AVAudioFile 是按扩展名挑解析器的，
-    /// 把 RIFF(WAV) 内容存成 `.mp3` 会直接抛 `dta?`（1685348671）。
-    /// 噪声那三条（白/粉/棕）在 Moodist 上是 .wav，其余 81 条是 .mp3。
+
+
+
     var fileExtension: String {
         let ext = (path as NSString).pathExtension.lowercased()
         return ext.isEmpty ? "mp3" : ext
     }
 
     static let all: [SleepSound] = [
-        // MARK: 自然
+
         SleepSound(id: "river", name: "河流", english: "River", category: "nature",
                    symbol: "water.waves", path: "/sounds/nature/river.mp3"),
         SleepSound(id: "waves", name: "海浪", english: "Waves", category: "nature",
@@ -60,7 +60,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "drop.fill", path: "/sounds/nature/droplets.mp3"),
         SleepSound(id: "jungle", name: "丛林", english: "Jungle", category: "nature",
                    symbol: "tree.fill", path: "/sounds/nature/jungle.mp3"),
-        // MARK: 雨
+
         SleepSound(id: "light-rain", name: "细雨", english: "Light Rain", category: "rain",
                    symbol: "cloud.drizzle.fill", path: "/sounds/rain/light-rain.mp3"),
         SleepSound(id: "heavy-rain", name: "大雨", english: "Heavy Rain", category: "rain",
@@ -77,7 +77,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "tent.fill", path: "/sounds/rain/rain-on-tent.mp3"),
         SleepSound(id: "rain-on-leaves", name: "雨打树叶", english: "Rain on Leaves", category: "rain",
                    symbol: "leaf.fill", path: "/sounds/rain/rain-on-leaves.mp3"),
-        // MARK: 动物
+
         SleepSound(id: "birds", name: "鸟鸣", english: "Birds", category: "animals",
                    symbol: "bird.fill", path: "/sounds/animals/birds.mp3"),
         SleepSound(id: "seagulls", name: "海鸥", english: "Seagulls", category: "animals",
@@ -110,7 +110,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "pawprint.fill", path: "/sounds/animals/cows.mp3"),
         SleepSound(id: "sheep", name: "羊群", english: "Sheep", category: "animals",
                    symbol: "pawprint.fill", path: "/sounds/animals/sheep.mp3"),
-        // MARK: 城市
+
         SleepSound(id: "highway", name: "高速公路", english: "Highway", category: "urban",
                    symbol: "road.lanes", path: "/sounds/urban/highway.mp3"),
         SleepSound(id: "road", name: "马路", english: "Road", category: "urban",
@@ -125,7 +125,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "car.fill", path: "/sounds/urban/traffic.mp3"),
         SleepSound(id: "fireworks", name: "烟花", english: "Fireworks", category: "urban",
                    symbol: "sparkles", path: "/sounds/urban/fireworks.mp3"),
-        // MARK: 场所
+
         SleepSound(id: "cafe", name: "咖啡馆", english: "Cafe", category: "places",
                    symbol: "cup.and.saucer.fill", path: "/sounds/places/cafe.mp3"),
         SleepSound(id: "airport", name: "机场", english: "Airport", category: "places",
@@ -158,7 +158,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "fork.knife", path: "/sounds/places/restaurant.mp3"),
         SleepSound(id: "library", name: "图书馆", english: "Library", category: "places",
                    symbol: "books.vertical.fill", path: "/sounds/places/library.mp3"),
-        // MARK: 交通
+
         SleepSound(id: "train", name: "火车", english: "Train", category: "transport",
                    symbol: "tram.fill", path: "/sounds/transport/train.mp3"),
         SleepSound(id: "inside-a-train", name: "车厢里", english: "Inside a Train", category: "transport",
@@ -171,7 +171,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "sailboat.fill", path: "/sounds/transport/sailboat.mp3"),
         SleepSound(id: "rowing-boat", name: "划船", english: "Rowing Boat", category: "transport",
                    symbol: "oar.2.crossed", path: "/sounds/transport/rowing-boat.mp3"),
-        // MARK: 器物
+
         SleepSound(id: "keyboard", name: "键盘", english: "Keyboard", category: "things",
                    symbol: "keyboard.fill", path: "/sounds/things/keyboard.mp3"),
         SleepSound(id: "typewriter", name: "打字机", english: "Typewriter", category: "things",
@@ -204,7 +204,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
                    symbol: "opticaldisc.fill", path: "/sounds/things/vinyl-effect.mp3"),
         SleepSound(id: "windshield-wipers", name: "雨刷", english: "Windshield Wipers", category: "things",
                    symbol: "rectangle.dashed", path: "/sounds/things/windshield-wipers.mp3"),
-        // MARK: 噪声
+
         SleepSound(id: "white-noise", name: "白噪声", english: "White Noise", category: "noise",
                    symbol: "waveform", path: "/sounds/noise/white-noise.wav"),
         SleepSound(id: "pink-noise", name: "粉噪声", english: "Pink Noise", category: "noise",
@@ -217,7 +217,7 @@ struct SleepSound: Identifiable, Hashable, Sendable {
     static func inCategory(_ cat: String) -> [SleepSound] { all.filter { $0.category == cat } }
 }
 
-// MARK: - 分类
+
 
 struct SleepCategory: Identifiable, Hashable {
     let id: String
@@ -240,9 +240,9 @@ struct SleepCategory: Identifiable, Hashable {
     }
 }
 
-// MARK: - 搭配组合
-//
-// 一条组合 = 若干「声音 + 音量」。内置 6 套，用户还能自己命名存进去（见 SleepPresetStore）。
+
+
+
 struct SleepMixItem: Codable, Hashable, Identifiable {
     let soundID: String
     let volume: Float
@@ -254,10 +254,10 @@ struct SleepPreset: Identifiable, Codable, Hashable {
     let name: String
     let caption: String
     let mix: [SleepMixItem]
-    /// 用户自存的（可以删）
+
     var isCustom: Bool = false
 
-    /// 从当前混音生成一条，名字由用户给
+
     static func make(id: String, name: String, mix: [SleepMixItem]) -> SleepPreset {
         let caption = mix.compactMap { SleepSound.find($0.soundID)?.name }
             .joined(separator: " + ")
@@ -292,9 +292,9 @@ struct SleepPreset: Identifiable, Codable, Hashable {
     ]
 }
 
-// MARK: - 定时关闭
-//
-// 常用四档 + 自定义分钟数，到点 **30 秒淡出**再停。
+
+
+
 enum SleepTimerMinutes: Int, CaseIterable, Identifiable {
     case m15 = 15, m30 = 30, m60 = 60, m90 = 90
 
@@ -303,6 +303,6 @@ enum SleepTimerMinutes: Int, CaseIterable, Identifiable {
 
     static let fadeOutSeconds: Double = 30
 
-    /// 自定义定时的合法范围（分钟）
+
     static let customRange = 1...720
 }

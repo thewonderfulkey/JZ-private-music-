@@ -1,13 +1,13 @@
 import SwiftUI
 
-// MARK: - 存储自检（2026-11-22 老板："空间从 20 多 G 变 40 多 G，我找不到多余的文件"）
-//
-// 这一页只回答三个问题：
-//   ① 磁盘上到底被什么占了（按目录分开列）；
-//   ② 「记录合计」和「磁盘合计」差多少（差出来的就是没被任何记录认领的东西）；
-//   ③ 哪些可以安全删（导入暂存 / 写标签的隐藏临时文件 / 没人认领的音频）。
-//
-// 删除一律要用户点头，且每一类都只动它自己那一类的东西 —— 不做"一键清空容器"这种事。
+
+
+
+
+
+
+
+
 struct StorageAuditSheet: View {
 
     @EnvironmentObject private var downloads: DownloadManager
@@ -90,7 +90,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: 「文件」App 废纸篓（2026-11-22 那 18 GB 的真凶）
+
 
     @ViewBuilder
     private func trashSection(_ r: StorageAuditReport) -> some View {
@@ -125,7 +125,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: 汇总
+
 
     private func summarySection(_ r: StorageAuditReport) -> some View {
         Section {
@@ -157,7 +157,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: 导入暂存
+
 
     @ViewBuilder
     private func stagingSection(_ r: StorageAuditReport) -> some View {
@@ -185,7 +185,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: tmp 里的旧残留
+
 
     @ViewBuilder
     private func tmpSection(_ r: StorageAuditReport) -> some View {
@@ -219,7 +219,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: 写标签的临时文件
+
     @ViewBuilder
     private func tempSection(_ r: StorageAuditReport) -> some View {
         Section {
@@ -250,7 +250,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: 孤儿音频
+
 
     @ViewBuilder
     private func orphanSection(_ r: StorageAuditReport) -> some View {
@@ -285,7 +285,7 @@ struct StorageAuditSheet: View {
         }
     }
 
-    // MARK: 小工具
+
 
     private func row(_ title: String, _ value: String,
                      strong: Bool = false, warn: Bool = false) -> some View {

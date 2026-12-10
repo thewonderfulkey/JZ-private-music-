@@ -1,16 +1,16 @@
 import Foundation
 
-// MARK: - 酷我 r.s 的 Python 风格文本解析
-//
-// 与 Android `KuwoSearchAdapter` 内部的 extractAbsList / splitTopLevel / parseSingleQuotedDict / parseDuration 同口径。
-// 单独拆一个文件的原因是：它是纯函数、不碰网络，可以直接被 CI 的 `ios/SelfTest` 编译进来跑断言
-// （酷我返回的不是 JSON，是 `{'key':'value',...}` 这种单引号文本，格式一改就会整平台静默 0 条，
-//  必须有回归测试盯着——Android 侧曾因此"酷我永远 0 条"）。
-// MARK: - 正则工厂
-//
-// `NSRegularExpression(pattern:options:)` 是 **throws** 的（模式非法会抛），
-// 而 `static let` 的初始化器不允许 throw。这里集中包一层：模式都是写死的常量，
-// 非法就等于写错了代码，直接 fatalError 比静默降级成"不过滤"安全得多。
+
+
+
+
+
+
+
+
+
+
+
 enum Pattern {
     static func make(_ pattern: String,
                      options: NSRegularExpression.Options = []) -> NSRegularExpression {
@@ -23,7 +23,7 @@ enum Pattern {
 }
 enum KuwoParser {
 
-    /// 从整段响应里抽出 abslist 的记录
+
     static func extractAbsList(from text: String) -> [[String: String]] {
         guard let absRange = text.range(of: "'abslist'") else { return [] }
         let rest = String(text[absRange.lowerBound...])
@@ -33,7 +33,7 @@ enum KuwoParser {
         return splitTopLevel(listText).compactMap { parseSingleQuotedDict($0) }
     }
 
-    /// 按顶层逗号切记录：括号照抄进片段，引号内的字符一律当普通文本（不参与层级与切分）
+
     static func splitTopLevel(_ s: String) -> [String] {
         var inner = s
         if inner.hasPrefix("[") { inner.removeFirst() }
@@ -88,7 +88,7 @@ enum KuwoParser {
 
     private static let dictEntry = Pattern.make("'([^']*)':\\s*'((?:[^'\\\\]|\\\\.)*)'")
 
-    /// 解析单引号键值对，并还原 HTML 实体（不还原的话 "IVORY&nbsp;TOWER" 会漏掉相关性比较）
+
     static func parseSingleQuotedDict(_ text: String) -> [String: String]? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.hasPrefix("{"), trimmed.hasSuffix("}") else { return nil }
@@ -116,7 +116,7 @@ enum KuwoParser {
             .replacingOccurrences(of: "&gt;", with: ">")
     }
 
-    /// 时长：v2.1.95 起酷我 r.s 的 DURATION 是**秒数**（262、334…），也兼容 mm:ss / hh:mm:ss
+
     static func parseDuration(_ raw: String) -> Int {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return 0 }
@@ -130,7 +130,7 @@ enum KuwoParser {
         }
     }
 
-    /// 酷我变体标记（匿名搜索头部以 DJ/翻唱/现场为主）
+
     static let variantMarkers: [String] = [
         "伴奏", "ktv", "现场", "dj", "live", "翻唱", "纯音乐", "钢琴",
         "remix", "串烧", "mv版", "合唱", "网友改编", "咚鼓",
@@ -141,7 +141,7 @@ enum KuwoParser {
         return variantMarkers.contains { s.contains($0) }
     }
 
-    /// 相关性比较用的宽松归一化：小写 + 多空白压成一个 + 去首尾
+
     static func loose(_ s: String) -> String {
         s.lowercased()
             .components(separatedBy: .whitespacesAndNewlines)
@@ -149,15 +149,15 @@ enum KuwoParser {
             .joined(separator: " ")
     }
 
-    /// 相关性过滤（**与 Android 不同，这是有意修的缺陷**）
-    ///
-    /// Android v2.1.95 的口径是把整个查询串当成一个子串去比：
-    ///   `loose(name).contains(loose(keyword)) || loose(artist).contains(loose(keyword))`
-    /// 于是「晴天 周杰伦」这种两词查询，歌名里没有「晴天 周杰伦」六个字、歌手也没有 → 全被过滤 → **酷我 0 条**。
-    /// 2026-11-16 实测：`rn=50` 原始返回 50 条，「晴天 周杰伦」旧口径 0 条 / 全词命中 14 条 / 任词命中 50 条。
-    ///
-    /// iOS 口径：先要求**每个词**都能在「歌名 + 歌手」里找到；一条都没有时才退回「任一词命中」；
-    /// 仍然为空才视为不相关。既修掉 0 条，又保留"把无关 UGC 挡在外面"的初衷。
+
+
+
+
+
+
+
+
+
     static func relevantRecords(_ records: [[String: String]], keyword: String) -> [[String: String]] {
         let tokens = loose(keyword).split(separator: " ").map(String.init).filter { !$0.isEmpty }
         guard !tokens.isEmpty else { return records }
@@ -183,7 +183,7 @@ enum KuwoParser {
 }
 
 extension NSRegularExpression {
-    /// 第一个匹配的各捕获组（**不含**整段匹配，索引 0 就是 group 1）
+
     func match(_ s: String) -> [String]? {
         let ns = s as NSString
         guard let m = firstMatch(in: s, range: NSRange(location: 0, length: ns.length)) else { return nil }
@@ -196,7 +196,7 @@ extension NSRegularExpression {
         return out
     }
 
-    /// 所有匹配的各捕获组（同上，不含整段匹配）
+
     func allMatches(_ s: String) -> [[String]] {
         let ns = s as NSString
         let matches = matches(in: s, range: NSRange(location: 0, length: ns.length))

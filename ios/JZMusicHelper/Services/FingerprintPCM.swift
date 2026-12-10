@@ -1,18 +1,18 @@
 import Foundation
 
-// MARK: - 指纹输入：8k / 单声道 / 16bit → Float32 小端 base64
-//
-// 网易的 afp 指纹引擎（wasm）要的是 **Float32** 采样，而酷狗要的是 Int16 裸 PCM。
-// 采集层统一产出 Int16，所以这里做一次转换（纯函数，CI 可断言）。
-//
-// 与 Android `NeteaseFingerprint.to8kFloatB64` 同口径：只取**最后 12 秒**
-// （更靠后的那段才是用户刚听到的），不足 1 秒直接返回 nil。
+
+
+
+
+
+
+
 enum FingerprintPCM {
 
     static let sampleRate = 8_000
     static let windowSeconds = 12
 
-    /// Int16LE PCM → Float32LE 的 base64（值域 −1…1）
+
     static func float32Base64(pcm16: Data,
                               sampleRate: Int = FingerprintPCM.sampleRate,
                               seconds: Int = FingerprintPCM.windowSeconds) -> String? {
@@ -35,12 +35,12 @@ enum FingerprintPCM {
             index += 2
         }
 
-        // 至少 1 秒，太短没有识别价值
+
         guard out.count >= sampleRate * 4 else { return nil }
         return out.base64EncodedString()
     }
 
-    /// 把 base64 解回 Float32 采样（测试与排查用）
+
     static func floats(fromBase64 base64: String) -> [Float] {
         guard let data = Data(base64Encoded: base64) else { return [] }
         return stride(from: 0, to: data.count - 3, by: 4).map { offset in

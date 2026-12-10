@@ -1,13 +1,13 @@
 import SwiftUI
 
-// MARK: - 搜索页（老板反馈 ⑥⑦）
-//
-// ⑥ **不再是 Tab**：从发现页最上方的搜索框 push 进来（`navigationBarBackButtonHidden` 不设，
-//    保留系统返回）。进来自动聚焦键盘，少一次点击。
-// ⑦ **结果按「归一化歌名 + 歌手」跨平台去重**（口径在 `SearchRanker.dedupe`，与 Android v2.1.10 一致）：
-//    同一首《晴天》四家各回一条时只留匹配度最高的一条，不再出现"一屏全是倔强"。
-//
-// 平台状态行（§2.5）在上，结果在下；已确认无源的歌隐藏并可展开；搜过才记历史。
+
+
+
+
+
+
+
+
 struct SearchView: View {
 
     @Environment(PlayerEngine.self) private var player
@@ -22,30 +22,30 @@ struct SearchView: View {
     @State private var searchTask: Task<Void, Never>?
     @State private var showHidden = false
     @FocusState private var fieldFocused: Bool
-    /// 第四十四轮：「定位到正在播放」的状态
+
     @State private var locator = SongLocator()
 
-    // 2026-12-05（老板）：综合 / 歌名 / 歌手 / 专辑。
-    // 四档**长得一样**（同一款歌曲列表），只是筛的字段不同——老板原话：
-    // "只要歌手有 waka 就展示，无论歌名是什么；展示结果和综合的样式一样"。
+
+
+
     @State private var scope: SearchScope = .all
 
-    // r65（老板反馈 ⑦）：搜索只回第一页，底部要能「查看更多结果」。
-    // 翻页时按 `SearchRanker.dedupeKey` 跟已经显示的做去重，翻到"这一页没有新的"就收口。
+
+
     @State private var page = 1
     @State private var isLoadingMore = false
     @State private var canLoadMore = true
     @State private var seenKeys: Set<String> = []
-    // 2026-11-27（智能搜索 v1：输入联想）
+
     @State private var suggestions: [Song] = []
-    /// 联想浮层是否处于激活态（与键盘焦点解耦：上滑收键盘后联想要留着）
+
     @State private var suggestActive = false
     @State private var suggestTask: Task<Void, Never>?
-    /// 当前结果对应的关键词（联想在"输入 != 已提交"时才盖住结果）
+
     @State private var submittedKeyword = ""
     private let pageSize = 20
-    /// 一屏结果最多累到这个数就不再往下翻（2026-11-21：真机上翻到近千行后崩，
-    /// 列表太长时 SwiftUI 的布局/封面加载会把主线程压垮）
+
+
     private let maxRows = 400
 
     private var visibleSongs: [Song] {
@@ -64,8 +64,8 @@ struct SearchView: View {
         VStack(spacing: 0) {
             searchField
             scopeBar
-            // 2026-11-27（老板真机反馈）：联想列表**不许把搜索框往上挤**（原来挤到盖住返回按钮）。
-            // 现在它是盖在结果上的浮层：搜索框位置一帧都不动，联想自己滚自己的。
+
+
             ZStack(alignment: .top) {
                 content
                 if showsSuggestions {
@@ -79,13 +79,13 @@ struct SearchView: View {
         .background(Tokens.Palette.paper.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        // r66（老板反馈 ②）：键盘**等 push 动画走完再弹**。
-        // 原来 `onAppear` 里立刻 fieldFocused = true，键盘要跟导航转场抢同一帧的主线程，
-        // 表现就是"点搜索卡一下"。晚 0.3 秒弹键盘，观感是"页面先到、键盘再上"，反而顺。
+
+
+
         .task {
             try? await Task.sleep(nanoseconds: 300_000_000)
-            // 2026-12-05（老板）：从"点歌手 → 歌手库没有"兜底进来的搜索**不弹键盘**，
-            // 只把结果摆出来；用户点输入框才弹。标志只消费一次。
+
+
             if router.suppressSearchFocus {
                 router.suppressSearchFocus = false
                 return
@@ -95,28 +95,28 @@ struct SearchView: View {
         .onDisappear {
             searchTask?.cancel()
             suggestTask?.cancel()
-            // 栈里少了一个搜索页（被 pop，或者被全屏播放页盖住）
+
             router.searchPageDepth = max(0, router.searchPageDepth - 1)
         }
         .onAppear {
             router.searchPageDepth += 1
         }
-        // App Intent（「搜索歌曲」快捷指令）把词塞进 router，这里消费掉
+
         .onChange(of: router.pendingSearch) { _, _ in consumePendingSearch() }
         .task {
             consumePendingSearch()
             restoreLastJumpIfNeeded()
         }
-        // 2026-11-27（智能搜索第一版）：边打边联想——防抖 280ms，停下才发请求
+
         .onChange(of: keyword) { _, _ in scheduleSuggest() }
     }
 
-    // MARK: 搜索联想（智能搜索 v1）
 
-    /// 联想浮层什么时候显示
-    ///
-    /// 不用 `fieldFocused` 当条件：上滑联想列表会立刻收键盘（老板要求），一收焦点就没了，
-    /// 拿焦点当条件等于"一滑就消失"。改成由输入自己控制（输入变了才更新）。
+
+
+
+
+
     private var showsSuggestions: Bool {
         suggestActive
             && SearchSuggestRules.shouldSuggest(keyword)
@@ -124,7 +124,7 @@ struct SearchView: View {
             && trimmedKeyword != submittedKeyword
     }
 
-    /// 防抖：每次输入都取消上一轮，停了 `debounceMs` 才真发请求
+
     private func scheduleSuggest() {
         suggestTask?.cancel()
         let query = keyword
@@ -139,19 +139,19 @@ struct SearchView: View {
             guard !Task.isCancelled else { return }
             let result = await SearchService.shared.suggest(keyword: query)
             guard !Task.isCancelled else { return }
-            // 结果回来时用户可能已经改了输入：只接受"当前输入"的结果
+
             guard query == keyword else { return }
             suggestions = result
         }
     }
 
-    /// 联想浮层：卡片式、自己可滚、上滑立刻收键盘
+
     private var suggestionPanel: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(suggestions) { song in
                     Button {
-                        // 点一条 = 拿它当关键词直接搜（不是直接播放：用户可能还想看别的平台版本）
+
                         RowTapFlash.shared.flash(song.id)
                         suggestActive = false
                         suggestions = []
@@ -171,7 +171,7 @@ struct SearchView: View {
                 }
             }
         }
-        // 老板要求：手指一滑就收键盘，别让键盘压着联想结果
+
         .scrollDismissesKeyboard(.immediately)
         .frame(maxHeight: 330)
         .background(Tokens.Palette.paper)
@@ -208,7 +208,7 @@ struct SearchView: View {
         .contentShape(Rectangle())
     }
 
-    // MARK: 搜索框
+
 
     private var searchField: some View {
         HStack(spacing: Tokens.Spacing.xs) {
@@ -263,9 +263,9 @@ struct SearchView: View {
         .padding(.vertical, Tokens.Spacing.xs)
     }
 
-    // MARK: 搜索范围（2026-12-05，老板：只有综合搜索，waka 这种名字搜出来全是同名的别人）
 
-    /// 四档：综合 / 歌名 / 歌手 / 专辑。切档就按新范围重搜（词不变）。
+
+
     private var scopeBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Tokens.Spacing.xs) {
@@ -283,13 +283,13 @@ struct SearchView: View {
     private func selectScope(_ next: SearchScope) {
         guard scope != next else { return }
         scope = next
-        // 还没搜过就先只切档；搜过了立刻按新范围重来（老板要的是"切了就变"）
+
         guard !submittedKeyword.isEmpty || !trimmedKeyword.isEmpty else { return }
         if trimmedKeyword.isEmpty { keyword = submittedKeyword }
         runSearch()
     }
 
-    // MARK: 内容
+
 
     @ViewBuilder
     private var content: some View {
@@ -310,13 +310,13 @@ struct SearchView: View {
         }
     }
 
-    /// 收窄后的说明（让用户知道"少"是因为筛了范围，不是没搜到）
+
     private var scopeNote: String {
         switch scope {
         case .title:
             return "只看歌名含「\(submittedKeyword)」的 · \(songs.count) 首"
         case .artist:
-            // 歌手档：任一位歌手名**完全等于**关键词（大小写也算不同），文案说"是"
+
             return "只看歌手是「\(submittedKeyword)」的 · \(songs.count) 首"
         case .album:
             return "只看专辑名含「\(submittedKeyword)」的 · \(songs.count) 首"
@@ -325,7 +325,7 @@ struct SearchView: View {
         }
     }
 
-    // MARK: 初始态（最近搜索）
+
 
     @ViewBuilder
     private var idleView: some View {
@@ -342,8 +342,8 @@ struct SearchView: View {
                     FlowLayout(spacing: Tokens.Spacing.xs) {
                         ForEach(library.searchHistory, id: \.self) { word in
                             Button {
-                                // r63（老板反馈 ⑥）：点历史记录后键盘要自己收回去，
-                                // 不然结果被键盘顶掉一半，还得手动点一下才看得到
+
+
                                 fieldFocused = false
                                 keyword = word
                                 runSearch()
@@ -359,7 +359,7 @@ struct SearchView: View {
                         }
                     }
                     .padding(.horizontal, Tokens.Spacing.pageMargin)
-                    // 最近搜索页同样会被迷你条压住（第五轮反馈 ⑨）：末尾让出高度
+
                     MiniPlayerSpacer()
                 }
                 .padding(.top, Tokens.Spacing.s)
@@ -369,7 +369,7 @@ struct SearchView: View {
         }
     }
 
-    // MARK: 结果
+
 
     private var resultList: some View {
         VStack(spacing: 0) {
@@ -388,15 +388,15 @@ struct SearchView: View {
             }
 
             ScrollViewReader { proxy in
-                // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与其它歌曲列表同一套容器。
-                // 搜索结果能到几百条，定位要跨整张结果；懒加载栈跨多少行就造多少行（真机整屏冻结）。
-                // 详见 `NowPlayingLocate.swift` 文件头。
+
+
+
                 List {
                     ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
                         Button {
-                            // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-                            // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
-                            // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+
+
+
                             RowTapFlash.shared.flash(song.id)
                             library.recordPlayed(song)
                             RowTap.afterHighlight {
@@ -408,13 +408,13 @@ struct SearchView: View {
                                     showsFavorite: true,
                                     isFavorite: library.isFavorite(song),
                                     onFavorite: { library.toggleFavorite(song) },
-                                    // 2026-12-01：原唱/翻唱标签只在有平台证据时出现
+
                                     badge: OriginalRules.searchBadge(song))
                                 .padding(.horizontal, Tokens.Spacing.pageMargin)
                         }
                         .buttonStyle(.plain)
                         .tapFlashRow(song.id)
-                        // 第 84 轮：行 identity 就是 `ForEach` 的 id，不再多挂 `.id()`（下载页第 42 轮）
+
                         .locatedFlash(active: locator.isHighlighted(song))
                         .songListRow()
                     }
@@ -471,13 +471,13 @@ struct SearchView: View {
         .padding(.top, Tokens.Spacing.s)
     }
 
-    // MARK: 搜索
 
-    /// 消费 App Intent / 点歌手兜底留下的搜索词（取走即清空，避免重复触发）
+
+
     private func consumePendingSearch() {
         guard let pending = router.pendingSearch else { return }
         router.pendingSearch = nil
-        // 2026-12-05：点"未收录"歌手进来时带的是歌手档——直接按歌手找，别再落回综合被同名淹掉
+
         if let pendingScope = router.pendingSearchScope {
             router.pendingSearchScope = nil
             scope = pendingScope
@@ -488,9 +488,9 @@ struct SearchView: View {
         runSearch()
     }
 
-    /// 2026-12-05（老板录屏「再次跳转却跳出来了」）：万一程序化 push 还是开了一个新实例，
-    /// 新实例的 @State 是空的——用 router 里刚记下的那次跳转把它还原出来，别停在搜索首页。
-    /// 只在"刚跳过来"（`SearchJumpRules.window` 秒内）才还原，用户自己重新打开搜索不复活旧词。
+
+
+
     private func restoreLastJumpIfNeeded() {
         guard keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         guard let jump = router.lastArtistJump,
@@ -532,7 +532,7 @@ struct SearchView: View {
         }
     }
 
-    // MARK: 查看更多结果（老板 r65 反馈 ⑦）
+
 
     private var moreResultsFooter: some View {
         VStack(spacing: Tokens.Spacing.xs) {
@@ -569,7 +569,7 @@ struct SearchView: View {
         .padding(.bottom, Tokens.Spacing.xs)
     }
 
-    /// 再取一页：四个平台同时翻页，合并排序后只留下没显示过的那些
+
     private func loadMore() {
         guard !isLoadingMore, canLoadMore else { return }
         guard songs.count < maxRows else {
@@ -587,7 +587,7 @@ struct SearchView: View {
             // search-pool-ok：搜索页把结果原样展示，不挑身份
             let result = await SearchService.shared.searchRanked(keyword: trimmed,
                                                                 limit: pageSize, page: next)
-            // 期间又搜了别的词 → 这一页作废
+
             guard trimmedKeyword == trimmed, keyword.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else {
                 return
             }
@@ -605,7 +605,7 @@ struct SearchView: View {
         }
     }
 
-    /// 平台状态行累加各平台已取到的条数
+
     private func merged(_ old: [SearchService.PlatformResult],
                         with new: [SearchService.PlatformResult]) -> [SearchService.PlatformResult] {
         new.map { item in
@@ -618,9 +618,9 @@ struct SearchView: View {
     }
 }
 
-// MARK: - 胶囊流布局（最近搜索）
 
-/// 轻量流式布局：iOS 16 的 `Layout`，不引第三方
+
+
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
 

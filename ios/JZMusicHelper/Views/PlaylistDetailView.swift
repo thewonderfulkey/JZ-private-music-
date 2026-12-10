@@ -1,11 +1,11 @@
 import SwiftUI
 
-// MARK: - 歌单详情（广场点进来的落地页）
-//
-// 与旧「编辑精选歌单页」最大的差别：这里的每首歌**自带 rid + 封面**，进页面就是歌，
-// 不需要逐首四平台搜索（旧页那套"占位行 → 正式行"的替换过程在这里不存在）。
-//
-// 加载：`KuwoPlaylist.fetchDetail` 一次拿元信息 + 第一页 100 首；失败保留头图与"重试"。
+
+
+
+
+
+
 struct PlaylistDetailView: View {
 
     let summary: KuwoPlaylist.Summary
@@ -17,26 +17,26 @@ struct PlaylistDetailView: View {
     @State private var detail: KuwoPlaylist.Detail?
     @State private var loading = false
     @State private var failed = false
-    /// 这份详情是什么时候拿到的（缓存命中就写缓存里的时间）
+
     @State private var updatedAt: Date?
-    /// 第四十四轮：「定位到正在播放」的状态
+
     @State private var locator = SongLocator()
-    /// 2026-11-27（老板）：本页搜索——只筛"这一页的歌"，不打网络
-    /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
+
+
     @State private var search = ListSearchState()
 
     private var songs: [Song] {
         detail?.releases.map(\.song) ?? []
     }
 
-    /// 播放范围口径（老板 2026-11-27 确认）：**播放全部 / 随机 / 点行起播 都用这一份**——
-    /// 有搜索词时 = 筛选结果；没有搜索词时它 == 整页，所以行为与加搜索之前一致。**不要改回整页。**
-    /// 搜索过滤后的行（空查询 = 全部；队列仍是整张歌单，搜索只改显示）
+
+
+
     private var visibleReleases: [KuwoPlaylist.Release] {
         SongListFilter.filterItems(detail?.releases ?? [], query: search.committed) { $0.song }
     }
 
-    /// 是否处于"搜了但没命中"（抽成小属性：避免超长表达式让编译器推断超时）
+
     private var isNoMatch: Bool {
         SongListRules.noMatch(totalCount: detail?.releases.count ?? 0,
                                  shownCount: visibleReleases.count,
@@ -44,15 +44,15 @@ struct PlaylistDetailView: View {
     }
 
     var body: some View {
-        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+
         SongCollectionScaffold(search: $search,
                                locator: locator,
                                locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
-            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`。这张歌单 733 首，
-            // 老容器上点一次「定位」要把中间几百行全造出来（真机冻 11.6 秒），
-            // `List` 是系统表格，跳多远都 O(1)。详见 `NowPlayingLocate.swift` 文件头。
-                // 2026-11-27（老板）：头部三件套——播放全部/随机（原有）+ 搜索（新加），整块吸顶
+
+
+
+
                 Section {
                     if let detail {
                         if isNoMatch {
@@ -91,11 +91,11 @@ struct PlaylistDetailView: View {
         .navigationTitle("歌单")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
-        // 老板 2026-11-20（第二批）：**回前台不自动刷新**，只有下拉才手动更新
+
         .refreshable { await load(force: true) }
     }
 
-    // MARK: 头部
+
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
@@ -121,11 +121,11 @@ struct PlaylistDetailView: View {
             PlayAllButtons(isEnabled: !(songs.isEmpty)) {
                 play(visibleReleases.map(\.song), at: 0)
             } onShuffle: {
-                // 抽一首直接起播，不弹播放页（停在歌单页看底部悬浮条）
+
                 player.replaceQueue(visibleReleases.map(\.song), shuffle: true)
             }
         }
-        // 左右边距由 `SongHeaderStack` 统一给（以前这里是 16 + 外层模板 16 = 双份）
+
         .padding(.bottom, Tokens.Spacing.s)
     }
 
@@ -133,7 +133,7 @@ struct PlaylistDetailView: View {
         detail?.summary.creator.isEmpty == false ? detail!.summary.creator : summary.creator
     }
 
-    /// 副行：首数 + 播放量（接口给的两个数都写实话）+ 上次更新时间（缓存命中时就是缓存时间）
+
     private var meta: String {
         var parts = ["\(detail?.summary.songCount ?? summary.songCount) 首"]
         let plays = detail?.summary.playCount ?? summary.playCount
@@ -152,12 +152,12 @@ struct PlaylistDetailView: View {
         return "\(hours / 24) 天前更新"
     }
 
-    // MARK: 播放
+
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+
+
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
             player.play(queue: songs, startAt: index)
@@ -183,18 +183,18 @@ struct PlaylistDetailView: View {
         }
         .buttonStyle(.plain)
         .tapFlashRow(release.song.id)
-        // 第 84 轮：行 identity 就是 `ForEach` 的 id，不再多挂 `.id()`（下载页第 42 轮）
+
         .locatedFlash(active: locator.isHighlighted(release.song))
         .accessibilityHint("点一下以整张歌单为队列播放")
         .songListRow()
     }
 
-    // MARK: 取数
 
-    /// 读详情：内存 → 磁盘（24h）→ 网络。
-    ///
-    /// 老板 2026-11-20（第二批）：命中缓存时**一个请求都不发**；回前台不自动刷新；
-    /// 只有下拉刷新（`force: true`）才重新拉一次。"上次更新时间"写在页头副行里。
+
+
+
+
+
     private func load(force: Bool = false) async {
         guard !loading else { return }
         if !force, let hit = KuwoPlaylist.cachedDetail(pid: summary.id) {
@@ -202,7 +202,7 @@ struct PlaylistDetailView: View {
             updatedAt = KuwoPlaylist.detailSavedAt(pid: summary.id)
             return
         }
-        // 页面上已经有内容、缓存也没到期：不重取（Tab 保活反复进出时不该再打一次接口）
+
         guard force || detail == nil else { return }
         loading = detail == nil
         failed = false

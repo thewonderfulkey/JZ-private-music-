@@ -1,24 +1,24 @@
 import SwiftUI
 
-// MARK: - 保存位置（第四十轮补丁 3）
-//
-// 老板真机录屏（r112）结论修正：**不是我们没收到结果，是系统选择器右上角「打开」按下去连关都不关**
-// ——那个选择器在这台机器上压根没有完成选择，最后是他自己手动关掉的。也就是说
-// 「从系统选择器里选文件夹」这条路在他这里根本走不通，再修我们的回调也没用。
-//
-// 所以这一页不再依赖系统选择器，改成**确定能成**的两步：
-//   ① 列出「文件 › JZ 音乐」下面已有的文件夹（Music、以及他自己建的），点一下选中；
-//   ② 点 **「保存」** 立刻生效，路径立刻变。
-// 想换新名字就「新建文件夹…」：输名字 → 创建并保存（建在 App 自己的 Documents 下，
-// 永远有写权限，也不会遇到"系统不给我权限"）。「恢复默认」也在这一页。
-//
-// 旧版本存过的安全书签（如果哪台机器真选成了）继续有效：这里会显示它、也能一键恢复默认，
-// 只是不再引导用户去走那个会卡住的选择器。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct DownloadLocationView: View {
 
     @Environment(SettingsStore.self) private var settings
 
-    /// 选中、还没保存的文件夹名（nil = 没动，等于当前生效的那个）
+
     @State private var selection: String?
     @State private var errorMessage: String?
     @State private var savedHint: String?
@@ -122,7 +122,7 @@ struct DownloadLocationView: View {
         }
     }
 
-    // MARK: 目录列表
+
 
     private func reloadFolders() {
         let docs = DownloadLocation.documentsDirectory()
@@ -134,9 +134,9 @@ struct DownloadLocationView: View {
                 if isDir { names.append(url.lastPathComponent) }
             }
         }
-        // 默认的 Download 永远在第一位，其余按名字排。
-        // 旧版下载目录 `Music` 不列出来：它现在只是"老下载的历史文件夹"，
-        // 选它会在里面再套一层 Music/Lyrics/Cover，没有意义（老文件照样在、照样能播）。
+
+
+
         let others = names
             .filter { $0 != DownloadLocation.defaultFolderName && $0 != "Music" }
             .sorted()
@@ -145,7 +145,7 @@ struct DownloadLocationView: View {
     }
 
     private func effectiveName() -> String {
-        // 外部书签优先（老版本存的）；否则看 App 内子文件夹
+
         if DownloadLocation.savedCustomDirectory() != nil { return "" }
         return DownloadLocation.subfolderName() ?? DownloadLocation.defaultFolderName
     }
@@ -156,7 +156,7 @@ struct DownloadLocationView: View {
         return name == selection
     }
 
-    // MARK: 保存
+
 
     private func saveSelection() {
         guard let name = selection else { return }

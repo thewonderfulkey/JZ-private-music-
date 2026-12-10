@@ -1,22 +1,22 @@
 import Foundation
 
-// MARK: - 网易云歌词兜底（r70 / 口径 r73）
-//
-// 为什么加这一条：r70 老板反馈《发如雪》"整首没词"。查下来打分没问题
-// （用酷狗真实返回的 20 条候选跑一遍：`发如雪 / 周杰伦 / 299s` 是满分 100，第一顺位），
-// 真正断掉的是**取词链**——酷狗/QQ 那次一句候选都没回来。一条链抖一下整首歌就没词，
-// 代价太大，所以补一个**独立第三条链**：网易云。
-//
-// r73：选源口径与 LDDC / LRCLIB / 酷我完全统一（`LddcMatch`）：
-// 时长差 ≤4s → 标题×0.5 + 歌手×0.5 > 55 → **查询里没有的版本标记一律不收** →
-// 分数降序试前 3 个 → 正文过 `commentaryReason` / `contentVersionRejection` 才收。
+
+
+
+
+
+
+
+
+
+
 enum NeteaseLyrics {
 
     private static let timeout: TimeInterval = NetTimeouts.probe
     private static let minLines = 6
 
-    /// 网易对"裸请求"（没有浏览器 UA、没有 cookie）经常直接回 405，
-    /// 老板真机上"四个源都没取到词"里的那条 ④ 有一半是这个。r77 补齐。
+
+
     private static let headers: [String: String] = [
         "Referer": "https://music.163.com/",
         "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
@@ -55,7 +55,7 @@ enum NeteaseLyrics {
         for best in pool.prefix(3) {
             guard let lines = await officialLines(platformID: best.platformID),
                   lines.count >= minLines else { continue }
-            // 正文是文案/字幕，或自报是另一个版本 → 换下一个候选
+
             guard LyricsCleaning.foreignVersionReason(lines: lines, queryTitle: song.name) == nil else {
                 continue
             }
@@ -65,10 +65,10 @@ enum NeteaseLyrics {
         return nil
     }
 
-    /// 搜索（**不复用 SearchTab 那个 adapter**）。
-    ///
-    /// 两个原因：adapter 会顺手补封面（多一个请求、多一两秒，取词链只要 id/歌名/歌手/时长）；
-    /// 而且它没有浏览器头。这里主域名不通就换 `interface.music.163.com` 再试一次。
+
+
+
+
     private static func search(_ keyword: String, limit: Int) async -> [Song] {
         for host in ["music.163.com", "interface.music.163.com"] {
             let url = "https://\(host)/api/search/get?s=\(APIClient.encode(keyword))"
@@ -96,11 +96,11 @@ enum NeteaseLyrics {
         return []
     }
 
-    /// 网易**逐字**歌词（YRC）：同一个接口多带一个 `yv=-1`。
-    ///
-    /// 2026-11-26：AMLL 的 `ncm-lyrics/*.yrc` 反证了网易本身有逐字数据。
-    /// 实测 40 首命中 16 首（《众》《演员》《孤勇者》都有；《晴天》这类老歌没有）。
-    /// 返回 nil 就退回 `officialLines`（行级 LRC）——多一条腿，不替换。
+
+
+
+
+
     static func officialWordLines(platformID: String) async -> [LyricLine]? {
         guard let id = Int(platformID), id > 0 else { return nil }
         let url = "https://music.163.com/api/song/lyric?id=\(id)&lv=-1&kv=-1&tv=-1&yv=-1"
@@ -109,18 +109,18 @@ enum NeteaseLyrics {
               let yrc = (json["yrc"] as? [String: Any])?["lyric"] as? String,
               !yrc.isEmpty else { return nil }
         let lines = LyricsCleaning.parseYrc(yrc)
-        // 太短的（只剩两句元信息）当没有
+
         return lines.count >= 5 ? lines : nil
     }
 
-    /// `/api/song/lyric` 返回 `lrc.lyric`（标准 LRC 文本），解析成行级歌词
-    ///
-    /// r79（2026-11-19）：公开给 `LyricsService` 的「①b 平台官方词」用——
-    /// 播放的本来就是网易云那首（`platformID` 是精确的 songId），直接按 id 问官方，
-    /// 不用像下面 `fallback` 那样按「歌名+歌手」重新搜。
-    /// 为什么必须有这条路：周杰伦的歌 2021 年从网易云**搜索索引**下架，
-    /// `search("青花瓷 周杰伦")` 前 15 条全是翻唱、身份闸全拒，可 `/api/song/lyric?id=185811`
-    /// 仍然留着完整歌词（实测 1462 字）——只按搜索走，④ 对这类歌永远取不到词。
+
+
+
+
+
+
+
+
     static func officialLines(platformID: String) async -> [LyricLine]? {
         guard let id = Int(platformID), id > 0 else { return nil }
         let url = "https://music.163.com/api/song/lyric?id=\(id)&lv=-1&kv=-1&tv=-1"

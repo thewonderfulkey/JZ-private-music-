@@ -1,20 +1,20 @@
 import SwiftUI
 import UIKit
 
-// MARK: - 发现（老板反馈 ①②⑥ 的全部改在这里）
-//
-// 结构（2026-11-27 口径，自上而下）：
-//   ① 搜索框：**搜索入口搬到发现页最上方**（不再占一个 Tab）
-//   ② BANNER：网易首页轮播（只跳站内歌单，常驻不可关）
-//   ③ 歌手大全：横滑圆头像（12 个，名字 + 粉丝）
-//   ④ 最近播放：小封面横排（有播放记录才出现）
-//   ⑤ 我的歌单：**导入过歌单才出现**（设置 → 导入歌单），横滑宽卡
-//   ⑥ 最新单曲：酷我「每日最新」+ 网易「新歌榜」交替合并，横滑宽卡
-//   ⑦ 酷我热歌榜 / ⑧ 网易热歌榜：两块并列的官方榜（三行一页，行内带名次）
-//   ⑨ 歌单广场：酷我广场 + 网易歌单两条腿
-//
-// 2026-11-27（老板）：「猜你喜欢」整块下线，推荐只保留播放页「心动模式」那一条线。
-// 第二十九轮起所有数据链都是真数据；第三十轮把「编辑精选」（本地池 + 逐首解析）下线。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct DiscoverView: View {
 
     @Environment(LibraryStore.self) private var library
@@ -22,20 +22,20 @@ struct DiscoverView: View {
     @Environment(DiscoverFeed.self) private var feed
     @Environment(SquareFeed.self) private var squareFeed
     @Environment(ArtistFeed.self) private var artistFeed
-    /// B站「全站音乐榜」模块（老板 2026-12-09；接口失效整块隐藏）
+
     @Environment(BiliChartFeed.self) private var biliFeed
-    /// 导入进来的歌单（本地快照）。没有导入时这一整块不渲染，最近播放直接接最新单曲。
+
     @Environment(MyPlaylistStore.self) private var myPlaylists
     @Environment(AppRouter.self) private var router
-    /// 回到前台时按本地日核对一次（见 body 里的 `.onChange(of: scenePhase)`）
+
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var showSearch = false
-    /// 助眠页（push 进导航栈，不是全屏 cover）
+
     @State private var showSleep = false
-    /// 网易歌单那行：用户点过 ✕ 就不再显示（本次运行内）
+
     @State private var hideNeteaseRow = false
-    /// 轻提示（换一批之后的确认）
+
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
 
@@ -43,7 +43,7 @@ struct DiscoverView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Tokens.Spacing.l) {
                 searchEntry
-                // 发现页 2.0：BANNER 轮播（网易首页取图，只跳站内歌单；老板 2026-11-27：不提供关闭，当作常驻模块）
+
                 if feed.showsBanner {
                     DiscoverBannerCarousel(banners: feed.banners)
                 }
@@ -52,16 +52,16 @@ struct DiscoverView: View {
                 myPlaylistsSection
                 newSongsSection
                 hotSection
-                // 发现页 2.0：热门音乐的第二行（网易官方热歌榜，与酷我榜并列）
+
                 neteaseHotSection
-                // 老板 2026-12-09：B站全站音乐榜放在「网易热歌榜」与「歌单广场」之间；
-                // 接口失效 / 没数据时**整块不渲染**（不留"暂无"占位）
+
+
                 if biliFeed.isVisible {
                     biliSection
                 }
-                // 第三十五轮（老板）：歌单广场放到最下面
+
                 squareSection
-                // 迷你播放条是浮层（第五轮反馈 ⑨：它会压住最后一条），末尾显式让出高度
+
                 MiniPlayerSpacer()
             }
             .padding(.top, Tokens.Spacing.xs)
@@ -74,19 +74,19 @@ struct DiscoverView: View {
             }
         }
         .navigationTitle("发现")
-        // 侧边栏入口（和网易云一样，发现页左上角三横钮）
+
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 SidebarMenuButton { router.showSidebar = true }
             }
         }
-        // 助眠页：进新页面而不是盖全屏，底部五格栏保持可见
+
         .navigationDestination(isPresented: $showSleep) { SleepView() }
         .onChange(of: router.pendingSleep) { _, want in
             guard want else { return }
             router.pendingSleep = false
-            // 注意：这里**不暂停歌**。以前一进页面就把歌停了，但"打开页面"不等于"要放白噪音"。
-            // 真正的互斥放在助眠开口那一刻（SleepAudioEngine.onWillStart → RootTabView）。
+
+
             showSleep = true
         }
         .navigationDestination(isPresented: $showSearch) {
@@ -96,24 +96,24 @@ struct DiscoverView: View {
             await refreshEverything()
         }
         .task {
-            // 第二十一轮（老板 r84："一打开什么都在加载，能不能加载一次就别再加载"）：
-            // 每个模块都有**当天缓存**，feed 的 init 里已经同步读盘，所以这里多数情况下第一帧就有内容。
-            //
-            // 第三十轮：歌单广场 / 歌手大全也并进这一趟——老板要的"同进度、当天只拉一次"，
-            // 就是这一层：一个入口进去，四块酷我数据一起加载 / 一起判缓存。
-            //
-            // 2026-11-27（老板拍板）：**开屏就是开屏**——动画那 1.7 秒里不发任何请求。
-            // 以前首次装包（没有缓存）会跳过这道门，于是开屏期间同时拉 9 路网络 + 解图，
-            // 既是"第一次开更卡"的来源，也是最容易把冷启动拖进看门狗/闪退的时刻。
+
+
+
+
+
+
+
+
+
             await LaunchGate.shared.waitForSplash()
             await loadEverythingStaged()
             openSearchIfIntentAsked()
-            // "当天新上架的歌单立刻能看到"：1KB 探测最新歌单首条 id，变了才重取第一页
+
             Task { await squareFeed.probeNewestIfNeeded() }
         }
-        // App 挂着跨过 0 点（或第二天从后台回来）：TabView 不会重建这一页，
-        // `.task` 也不会再跑，所以回到前台时自己按本地日核对一次——
-        // 当天已加载过的话这里就是几次缓存判断，一个请求都不发。
+
+
+
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task {
@@ -124,11 +124,11 @@ struct DiscoverView: View {
         .onChange(of: router.pendingSearch) { _, _ in openSearchIfIntentAsked() }
     }
 
-    /// 首屏这一趟：热门 + 最新单曲（`feed`）+ 歌单广场 + 歌手大全，四块并发
-    /// 2026-11-27（老板）：**分批请求，且按发现页从上到下的视觉顺序**逐个来。
-    /// 顺序 = 用户眼睛会先看到的先后：BANNER → 歌手大全 → 最新单曲（酷我→网易）→
-    /// 酷我热歌榜 → 网易热歌榜 → 歌单广场（酷我→网易）。
-    /// 最近播放 / 我的歌单是本地数据，不占这一趟。
+
+
+
+
+
     private func loadEverythingStaged() async {
         LaunchBreadcrumbs.mark("discover-load-banner")
         await feed.loadBannersIfNeeded()
@@ -148,7 +148,7 @@ struct DiscoverView: View {
         LaunchBreadcrumbs.mark("discover-load-done")
     }
 
-    /// 下拉刷新：四块一起重取（都强制，不吃缓存）
+
     private func refreshEverything() async {
         async let daily: Void = feed.refreshAll(recent: library.recentSongs)
         async let square: Void = squareFeed.refreshAll()
@@ -157,17 +157,17 @@ struct DiscoverView: View {
         _ = await (daily, square, artists, bili)
     }
 
-    /// 快捷指令「搜索歌曲」把词塞进 router，回到发现页时自动把搜索页推到前台
+
     private func openSearchIfIntentAsked() {
         guard router.pendingSearch != nil else { return }
-        // 2026-12-05（老板录屏）：已经有一个搜索页在栈里就**别再推一个**。
-        // 播放页点歌手兜底时，旧搜索页和这里会同时收到 pendingSearch：
-        // 这里再 push 一个新实例（@State 全空），播放页一收就露出空白搜索页。
+
+
+
         guard router.searchPageDepth == 0 else { return }
         showSearch = true
     }
 
-    /// 轻提示：1.4 秒后自动消失（连点会重置计时，不会提前消失）
+
     private func flash(_ text: String) {
         Haptics.success()
         withAnimation(Tokens.Motion.stateChange) { toast = text }
@@ -179,13 +179,13 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 顶部搜索入口（反馈 ⑥）
 
-    /// r66（老板反馈 ②"点搜索会卡一下非常明显"）：这里从 `Button { showSearch = true }` 改成
-    /// **NavigationLink**。`showSearch` 是发现页自己的 State，一点就整个发现页 body 重算一遍——
-    /// 而这一页里有两组 `TabView(.page)` 分页器（UIKit 背书的翻页容器），跟着重建就会卡一下。
-    /// NavigationLink 由导航栈自己处理 push，发现页的状态不变，也就不重算。
-    /// `showSearch` 只留给快捷指令（App Intent）走"程序化 push"。
+
+
+
+
+
+
     private var searchEntry: some View {
         NavigationLink {
             SearchView()
@@ -204,8 +204,8 @@ struct DiscoverView: View {
             }
             .padding(.horizontal, Tokens.Spacing.s)
             .frame(minHeight: 42)
-            // r78（老板："发现页每一个模块的边框太重，切深色特别丑"）：**去掉描边**，
-            // 只留纸卡底。功能与命中区不变（contentShape 还是整个胶囊）。
+
+
             .background(Capsule().fill(Tokens.Palette.paperElevated))
             .contentShape(Capsule())
         }
@@ -215,7 +215,7 @@ struct DiscoverView: View {
         .accessibilityHint("打开搜索页")
     }
 
-    // MARK: 歌单广场（第三十轮：替换编辑精选）
+
 
     private var squareSection: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
@@ -260,15 +260,15 @@ struct DiscoverView: View {
                 }
             }
 
-            // 2026-11-27（发现页 2.0 Task 7）：歌单广场的第二条腿——网易歌单。
-            // 老板口径是"两家内容都要出现"，所以并列一行；点进去落到通用歌单页。
+
+
             if !hideNeteaseRow {
                 neteasePlaylistRow
             }
         }
     }
 
-    /// 网易歌单取不到时的那一行：一句实话 + 重试 + 关闭（老板 2026-11-27）
+
     private var neteaseFailedRow: some View {
         HStack(spacing: Tokens.Spacing.s) {
             Image(systemName: "exclamationmark.triangle")
@@ -304,7 +304,7 @@ struct DiscoverView: View {
         .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
-    /// 网易歌单那一行（加载中给骨架；失败给「取不到 + 重试 + 关闭」，不许静默消失）
+
     @ViewBuilder
     private var neteasePlaylistRow: some View {
         switch feed.neteasePlaylistState {
@@ -316,7 +316,7 @@ struct DiscoverView: View {
                 .padding(.horizontal, Tokens.Spacing.pageMargin)
             }
         case .failed:
-            // 2026-11-27（老板）：失败不许静默消失——给一句实话 + 重试 + 关闭（✕）
+
             neteaseFailedRow
         case .loaded:
             ScrollView(.horizontal, showsIndicators: false) {
@@ -336,7 +336,7 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 歌手大全（第三十轮：替换编辑精选）
+
 
     private var artistSection: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
@@ -366,7 +366,7 @@ struct DiscoverView: View {
                 case .loaded:
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: Tokens.Spacing.xs) {
-                            // 2026-11-27（老板）：一行只放 5 个太少 → 露 12 个，横滑看，再点「查看全部」
+
                             ForEach(artistFeed.items.prefix(12)) { artist in
                                 NavigationLink {
                                     ArtistDetailView(artist: artist)
@@ -384,15 +384,15 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 最近播放
+
 
     @ViewBuilder
     private var recentSection: some View {
         if !library.recentSongs.isEmpty {
             VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
-                // 第六十五轮（老板："最近播放模块没有查看全部的按钮……说的展示最近50个其实并无法展示"）：
-                // 这一行原来只有标题 + 数量，横滑只露 8 首，剩下 42 首没有任何入口。
-                // 现在和「我的歌单 / 歌手大全」同一套：右边一个「查看全部」。
+
+
+
                 HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
                     Text("最近播放")
                         .font(FontRole.sectionTitle)
@@ -408,8 +408,8 @@ struct DiscoverView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Tokens.Spacing.s) {
-                        // r63（老板反馈 ④）：点最近播放里的一首，**整列最近播放**就是队列——
-                        // 原来只把这一首塞进队列，播完列表循环还是它自己，听着像"永远只有一首"。
+
+
                         ForEach(Array(library.recentSongs.prefix(8).enumerated()),
                                 id: \.element.id) { index, song in
                             MediaCard(title: song.name,
@@ -428,11 +428,11 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 我的歌单（导入过才有；版式对齐「最新单曲」的横滑宽卡）
-    //
-    // 老板 2026-11-19：模块**只在导入过歌单以后存在**。没导入时这里返回 EmptyView，
-    // 最近播放下面直接就是最新单曲——不占位、不留标题、不加"去导入"的引导条。
-    // 入口在设置页（`ImportPlaylistView`），发现页自己不提供导入按钮。
+
+
+
+
+
     @ViewBuilder
     private var myPlaylistsSection: some View {
         if !myPlaylists.playlists.isEmpty {
@@ -452,7 +452,7 @@ struct DiscoverView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: Tokens.Spacing.s) {
-                        // 点歌单是"进去看"，不是"立刻播"——播放动作在详情页的「播放全部」/行点击上
+
                         ForEach(myPlaylists.playlists) { playlist in
                             NavigationLink {
                                 MyPlaylistDetailView(playlistID: playlist.id)
@@ -469,15 +469,15 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 最新单曲（第二十九轮：版式对齐网易云「你关注的艺人新动向」）
-    //
-    // 老板给的参照是飞书开发群那段录屏（网易云「推荐」页）：标题左边一叠圆形头像、
-    // 右边一排**横滑宽卡**——左半是方形封面，右半是同一张封面糊开的底色，卡上依次是
-    // 「新单曲」角标、歌名、歌手、「收录于《专辑》」、右下播放三角。
-    //
-    // 我们没有人家的"关注关系"，所以：
-    //   · 标题左边那叠圆头像用**前三首的封面**代替（都是图，视觉上是同一件事）；
-    //   · 卡片里每一条都是真歌（rid + 封面 + 发行日），点卡就播，队列是这一排新歌。
+
+
+
+
+
+
+
+
+
     private var newSongsSection: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             HStack(spacing: Tokens.Spacing.xs) {
@@ -511,7 +511,7 @@ struct DiscoverView: View {
         }
     }
 
-    /// 标题左边那叠圆头像（网易云是"你关注的艺人"，我们取前三首的封面）
+
     private var newSongsAvatars: some View {
         HStack(spacing: -8) {
             ForEach(newSongs.prefix(3)) { release in
@@ -527,7 +527,7 @@ struct DiscoverView: View {
             LazyHStack(spacing: Tokens.Spacing.s) {
                 ForEach(Array(newSongs.enumerated()), id: \.element.id) { index, release in
                     NewReleaseCard(release: release) {
-                        // 点哪张卡，这一排新歌就是队列（与最近播放同一口径）
+
                         play(newSongs.map(\.song), at: index)
                     }
                 }
@@ -537,24 +537,24 @@ struct DiscoverView: View {
         }
     }
 
-    /// 模块里这一排：接口一页 100 首，只露前 12 张卡
-    ///
-    /// 2026-11-27（发现页 2.0 Task 7）：这里是**酷我 + 网易交替合并**的结果
-    /// （酷我「每日最新单曲推荐」+ 网易「新歌榜」），去重与交替顺序在 `DiscoverLatestRules`。
+
+
+
+
     private var newSongs: [KuwoPlaylist.Release] {
         Array(feed.latestReleases.prefix(KuwoPlaylist.moduleCards))
     }
 
-    // MARK: 酷我热歌榜（榜单优先，种子词兜底；三行一页的分页卡片）
 
-    /// 第二十轮（老板）：数据源改成「酷我热歌榜优先」，原种子词逻辑做兜底；
-    /// **样式和页数一律不动**（3 行一页、共 7 页、行样式 `DiscoverSongRow`），
-    /// 只有「查看全部」进榜单页看完整 100 首。
+
+
+
+
     private var hotSection: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
-                // 2026-11-27（老板）：既然下面已经有「网易热歌榜」，这块就叫「酷我热歌榜」；
-                // 原来那行小字「酷我热歌榜 · 每日更新」整条删掉——名字已经说清楚了，越简洁越好。
+
+
                 Text("酷我热歌榜")
                     .font(FontRole.sectionTitle)
                 Spacer()
@@ -592,18 +592,18 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 网易热歌榜（发现页 2.0 Task 7：热门音乐的第二行，与酷我榜并列）
-    //
-    // 为什么单独一块而不是把两个榜都塞进「热门音乐」：老板认过的是原来那块版式
-    // （3 行一页、7 页），塞两遍会把模块撑成两倍高；并列成"第二行独立模块"更清楚，
-    // 副标题也说实话（这是网易官方榜，不是四平台合并）。
+
+
+
+
+
     private var neteaseHotSection: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
                 Text("网易热歌榜")
                     .font(FontRole.sectionTitle)
-                // 2026-12-10（老板）：这一块和上面的「酷我热歌榜」要**逐项同构**，只差歌曲。
-                // 原来这里多一行「每日更新」小字（酷我那块没有），两块一眼就不一样，删掉。
+
+
                 Spacer()
                 if !feed.neteaseHot.isEmpty {
                     NavigationLink("查看全部") { NeteaseChartSongsView() }
@@ -639,11 +639,11 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: B站全站音乐榜（老板 2026-12-09）
-    //
-    // 位置：网易热歌榜之下、歌单广场之上（代码里歌单广场一直排在最下面）。
-    // 版式照抄上面两块：标题 + 3 行一页 + 查看全部。
-    // 行点击进详情页——匹配取流在详情页里做，发现页里不出现"转圈行"。
+
+
+
+
+
     private var biliSection: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Tokens.Spacing.xs) {
@@ -663,8 +663,8 @@ struct DiscoverView: View {
             .padding(.horizontal, Tokens.Spacing.pageMargin)
 
             songListCard(count: min(biliFeed.items.count, 21)) { index in
-                // 老板 2026-12-10：点行**直接播放**、且播放列表要是整期（不是只有这一首）；
-                // 点下去不显示菊花（播放页会直接弹出）。整个流程走 `BiliChartPlayback`。
+
+
                 Button {
                     playBili(at: index)
                 } label: {
@@ -675,14 +675,14 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: 卡片外壳
 
-    /// 三行一页的列表：分页控件 + 行
-    ///
-    /// r78：去掉 0.5pt 描边。
-    /// r79（老板："我们每个模块后面还带着阴影，不够纯粹，就是纯色的背景"）：
-    /// 连**纸卡底也去掉**——模块直接落在页面纯色背景上，和网易云那种"标题 + 行"的版式一致。
-    /// 分页器、行、点击行为一律不动，行本身仍靠行距和封面来分区。
+
+
+
+
+
+
+
     private func songListCard<Row: View>(count: Int,
                                          @ViewBuilder row: @escaping (Int) -> Row) -> some View {
         PagedRows(count: count, perPage: 3, content: row)
@@ -701,10 +701,10 @@ struct DiscoverView: View {
         .padding(.horizontal, Tokens.Spacing.pageMargin)
     }
 
-    // MARK: 播放
 
-    /// 发现页 B站模块点行：**整期当队列**——先播点中那首，其余后台解析后补进播放列表。
-    /// 统一走 `BiliChartPlayback`，以后接新榜单模块照抄这一套，不许再写"只有一首"的版本。
+
+
+
     private func playBili(at index: Int) {
         BiliChartPlayback.play(items: biliFeed.items,
                                startAt: index,
@@ -718,8 +718,8 @@ struct DiscoverView: View {
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+
+
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
             player.play(queue: songs, startAt: index)
@@ -728,7 +728,7 @@ struct DiscoverView: View {
     }
 }
 
-// MARK: - 区块标题
+
 
 struct DiscoverSectionHeader: View {
     let title: String
@@ -736,7 +736,7 @@ struct DiscoverSectionHeader: View {
     var actionTitle: String?
     var action: (() -> Void)?
 
-    /// 显式 init：可选参数的默认值不依赖 memberwise 的推断，读起来也明确
+
     init(title: String, meta: String? = nil, actionTitle: String? = nil,
          action: (() -> Void)? = nil) {
         self.title = title
@@ -766,24 +766,24 @@ struct DiscoverSectionHeader: View {
     }
 }
 
-// MARK: - 最新单曲卡（网易云「艺人新动向」式横滑宽卡）
-//
-// 版式（对着群里录屏那一帧量的，按 390pt 宽折算）：
-//   · 整卡 ≈ 300×100，圆角 12，卡片间距 12，整排可横滑；
-//   · 左半是 100×100 方形封面（撑满卡高），右半是同一张封面**糊开**当底色 + 黑色 42% 压暗，
-//     保证白字在亮封面上也读得清；
-//   · 卡上：左上「新单曲」角标 → 歌名（白色半粗）→ 歌手（白 72%）→「收录于《专辑》」（白 55%），
-//     右下播放三角。
-//
-// 尺寸用 `@ScaledMetric` 跟着 Dynamic Type 长（宽 = 高 × 3），不写死 pt：
-// AX5 下整卡会变大，但仍然只是"一张大卡"，不会把文字截掉。
+
+
+
+
+
+
+
+
+
+
+
 struct NewReleaseCard: View {
 
     let release: KuwoPlaylist.Release
     let onPlay: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 100
-    /// 封面自己拉一份：卡片右半要用**同一张图**糊成底，`SongArtwork` 拿不到原图
+
     @State private var cover: UIImage?
 
     private var cardWidth: CGFloat { max(cardHeight * 3, 1) }
@@ -818,7 +818,7 @@ struct NewReleaseCard: View {
                     .scaledToFill()
             } else {
                 ZStack {
-                    // 卡片整块是深底白字（照片卡），缺图占位也用深底，别跟着浅色主题变白
+
                     Color.black.opacity(0.55)
                     Image(systemName: "music.note")
                         .font(.footnote)
@@ -860,7 +860,7 @@ struct NewReleaseCard: View {
                 }
             }
             .padding(.leading, Tokens.Spacing.s)
-            // 右下播放三角的位置让出来，长歌名宁可省略也不压到三角上
+
             .padding(.trailing, Tokens.Spacing.xxl)
             .padding(.vertical, Tokens.Spacing.xs)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -874,10 +874,10 @@ struct NewReleaseCard: View {
         .clipped()
     }
 
-    /// 右半的底色：同一张封面糊开 + 压暗；没有封面就用深色兜底（仍然是深底白字）
-    ///
-    /// `scaleEffect(1.2)` 是为了让模糊的软边落到裁切框外——不放大时，blur 会在卡片接缝处
-    /// 透出一条纸色，看起来像卡片裂了。
+
+
+
+
     @ViewBuilder
     private var background: some View {
         if let cover {
@@ -902,7 +902,7 @@ struct NewReleaseCard: View {
     }
 }
 
-/// 卡片骨架：只占位不出字（高度跟随 Dynamic Type，避免 AX5 时和真卡拉不齐）
+
 struct NewReleaseCardSkeleton: View {
 
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 100
@@ -916,14 +916,14 @@ struct NewReleaseCardSkeleton: View {
     }
 }
 
-// MARK: - 列表行（酷我热歌榜 / 网易热歌榜共用）
+
 
 struct DiscoverSongRow: View {
     let song: Song
     var reason: String
-    /// 榜单行：副行只显示歌手（推荐理由那套随「猜你喜欢」一起下线了）
+
     var showReason: Bool
-    /// 榜单名次（从 1 开始）；不需要名次时传 nil
+
     var rank: Int?
 
     init(song: Song, reason: String, showReason: Bool, rank: Int? = nil) {
@@ -971,8 +971,8 @@ struct DiscoverSongRow: View {
                 .foregroundStyle(.tertiary)
         }
         .frame(minHeight: 56)
-        // r79：卡片底撤掉之后，行里那 8pt 内缩会让文字比区块标题多缩 8pt（看着歪），
-        // 所以内缩交给外层统一给 `pageMargin`——发现页和热门榜单两处都对齐标题。
+
+
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
@@ -986,10 +986,10 @@ struct DiscoverSongRow: View {
     }
 }
 
-// MARK: - 三行一页的横向分页列表
 
-/// 与 Android 榜单同一套翻页口径：一页 3 行、左右滑、翻页指示做成一排小胶囊。
-/// 高度必须给死（TabView 的分页容器没有固有高度），所以行高走 `@ScaledMetric` 跟随 Dynamic Type。
+
+
+
 struct PagedRows<Content: View>: View {
 
     let count: Int
@@ -999,8 +999,8 @@ struct PagedRows<Content: View>: View {
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 60
     @State private var page = 0
 
-    /// 显式写 init 而不是靠 memberwise：`@ViewBuilder` 要落到参数上，
-    /// 属性上的 result builder 到底传不传给 memberwise init 这件事，不同 Swift 版本表现不一样。
+
+
     init(count: Int, perPage: Int, @ViewBuilder content: @escaping (Int) -> Content) {
         self.count = count
         self.perPage = perPage
@@ -1055,11 +1055,11 @@ struct PagedRows<Content: View>: View {
     }
 }
 
-// MARK: - 最近播放整页（发现页「最近播放 → 查看全部」）
-//
-// 第六十五轮（老板）：模块里横滑只露 8 首，可库里其实存到 50 首，剩下的一直没有入口。
-// 版式与「搜索结果 / 收藏」一致：整行 SongRow，点一首就把**整份最近播放**当队列从这首起播。
-// 行的短按反馈走全局那一套（`.plain` + 行动作回放），和别的列表同一个观感。
+
+
+
+
+
 struct RecentPlaysView: View {
 
     @Environment(LibraryStore.self) private var library
@@ -1074,9 +1074,9 @@ struct RecentPlaysView: View {
                 ForEach(Array(library.recentSongs.enumerated()), id: \.element.id) { index, song in
                     Button {
                         RowTapFlash.shared.flash(song.id)
-                        // 队列 = 整份最近播放（和发现页那个横滑模块同一口径）。
-                        // 这里**不**调 `recordPlayed`：它会把这首挪到第 1 行，
-                        // 用户刚点的那一行会当场跳走、亮带也跟着跳，看着像点错了。
+
+
+
                         let queue = library.recentSongs
                         RowTap.afterHighlight {
                             player.play(queue: queue, startAt: index)
@@ -1111,11 +1111,11 @@ struct RecentPlaysView: View {
     }
 }
 
-// MARK: - 十六进制色
+
 
 extension Color {
-    /// `Color(hex: 0xF0B45A)`——只给发现页的分类主题色用（设计令牌之外唯一的例外，
-    /// 因为类别色本身是数据，不属于主题）
+
+
     init(hex: UInt32) {
         let r = Double((hex >> 16) & 0xFF) / 255
         let g = Double((hex >> 8) & 0xFF) / 255

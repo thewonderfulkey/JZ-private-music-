@@ -1,33 +1,33 @@
 import Foundation
 import Observation
 
-// MARK: - 助眠声音的本地库
-//
-// 两层，语义不同：
-//
-//  ① **播放缓存**（`Caches/SleepSounds`，200 MB LRU）
-//     点一下就能响，靠它。第一次播放时自动拉，之后本地循环。
-//     ——为什么要缓存：纯流式循环会每圈重新请求一次（2 分钟 3 MB 的文件，
-//     8 层开一夜 ≈ 5 GB 流量）。
-//
-//  ② **用户下载**（`Application Support/SleepSounds`，永不自动清理）
-//     老板要的「自行下载内置」：下过之后**完全不发请求**，飞行模式也能听。
-//     播放优先级：用户下载 > 播放缓存 > 网络。
-//
-// 一个必须注意的坑：Moodist 的服务器把**所有 404 改写成 200 + 首页 HTML**
-// （Caddy `handle_errors`），所以不能只看状态码，必须校验 `Content-Type` 是 `audio/*`，
-// 否则会把 HTML 当音频存下来，后面 AVAudioFile 打不开。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @MainActor
 @Observable
 final class SleepLibrary {
 
     static let shared = SleepLibrary()
 
-    /// 用户已下载（永久保留）
+
     private(set) var downloaded: Set<String> = []
-    /// 正在下载
+
     private(set) var downloading: Set<String> = []
-    /// 最近一次失败原因（UI 顶部提示）
+
     private(set) var lastError: String?
 
     private(set) var cacheBytes: Int64 = 0
@@ -50,7 +50,7 @@ final class SleepLibrary {
         for d in [cacheDir, libraryDir] {
             try? fm.createDirectory(at: d, withIntermediateDirectories: true)
         }
-        // 别让 84 条音频跟着 iCloud 备份跑
+
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var dir = libraryDir
@@ -58,7 +58,7 @@ final class SleepLibrary {
         reload()
     }
 
-    // MARK: 查询
+
 
     func isDownloaded(_ id: String) -> Bool { downloaded.contains(id) }
 
@@ -70,7 +70,7 @@ final class SleepLibrary {
         cacheDir.appendingPathComponent("\(sound.id).\(sound.fileExtension)")
     }
 
-    /// 播放时优先拿哪个文件：用户下载 > 播放缓存 > nil（需要联网）
+
     func localFile(for sound: SleepSound) -> URL? {
         let lib = libraryURL(sound)
         if FileManager.default.fileExists(atPath: lib.path) {
@@ -85,7 +85,7 @@ final class SleepLibrary {
         return nil
     }
 
-    // MARK: 播放前准备（没有就下到缓存）
+
 
     func playableFile(for sound: SleepSound) async throws -> URL {
         if let local = localFile(for: sound) { return local }
@@ -106,7 +106,7 @@ final class SleepLibrary {
         return file
     }
 
-    // MARK: 用户显式下载（永久保留）
+
 
     func download(_ sound: SleepSound) async {
         guard !isDownloaded(sound.id), !downloading.contains(sound.id) else { return }
@@ -118,7 +118,7 @@ final class SleepLibrary {
             let dest = libraryURL(sound)
             try? FileManager.default.removeItem(at: dest)
             try FileManager.default.moveItem(at: tmp, to: dest)
-            // 下到库里之后，播放缓存那份就没用了
+
             try? FileManager.default.removeItem(at: cacheURL(sound))
             reload()
         } catch {
@@ -155,7 +155,7 @@ final class SleepLibrary {
 
     func clearError() { lastError = nil }
 
-    /// 报错只停 4 秒，不常显
+
     private func setError(_ text: String) {
         lastError = text
         errorTask?.cancel()
@@ -166,7 +166,7 @@ final class SleepLibrary {
         }
     }
 
-    // MARK: 内部
+
 
     private static func fetch(sound: SleepSound, from url: URL) async throws -> URL {
         var req = URLRequest(url: url)

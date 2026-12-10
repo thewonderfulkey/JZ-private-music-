@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - 歌手页（歌手大全点进来的落地页）
-//
-// 只做「热门歌曲」：接口有 albumNum / mvNum，但这一轮不铺专辑/MV 页，
-// 避免交付一个只有标题的空页。50 首都是带 rid 的，点开即播。
+
+
+
+
 struct ArtistDetailView: View {
 
     let artist: KuwoArtist.Artist
@@ -15,29 +15,29 @@ struct ArtistDetailView: View {
     @State private var releases: [KuwoPlaylist.Release] = []
     @State private var loading = false
     @State private var failed = false
-    /// 这位歌手一共有多少首（接口 `data.total`；缺失时 0 = 只显示"已显示 N 首"）
+
     @State private var totalSongs = 0
-    /// 已经翻到第几页（首页 = 1）
+
     @State private var loadedPage = 1
-    /// 正在加载下一页
+
     @State private var loadingMore = false
-    /// 下一页失败了（按钮变"重试"，不打断已有列表）
+
     @State private var moreFailed = false
-    /// 第四十四轮：「定位到正在播放」的状态
+
     @State private var locator = SongLocator()
-    /// 2026-11-27（老板）：本页搜索——只筛这一页，队列仍是整位歌手的列表
-    /// 2026-11-27（老板纠正）：搜索改成**提交式**——输入只改文字，回车/键盘「搜索」才过滤
+
+
     @State private var search = ListSearchState()
-    /// 播放范围口径（老板 2026-11-27 确认）：**播放全部 / 随机 / 点行起播 都用这一份**——
-    /// 有搜索词时 = 筛选结果；没有搜索词时它 == 整页，所以行为与加搜索之前一致。**不要改回整页。**
-    /// 搜索过滤后的行（空查询 = 全部）
+
+
+
     private var visibleReleases: [KuwoPlaylist.Release] {
         SongListFilter.filterItems(releases, query: search.committed) { $0.song }
     }
 
     private var songs: [Song] { releases.map(\.song) }
 
-    /// 是否处于"搜了但没命中"（抽成小属性：避免超长表达式让编译器推断超时）
+
     private var isNoMatch: Bool {
         SongListRules.noMatch(totalCount: releases.count,
                                  shownCount: visibleReleases.count,
@@ -45,13 +45,13 @@ struct ArtistDetailView: View {
     }
 
     var body: some View {
-        // 统一列表骨架（2026-12-10）：容器 / 吸顶 / 纸底 / 「定位」/ 离开清搜索 都在里面
+
         SongCollectionScaffold(search: $search,
                                locator: locator,
                                locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
-            // 第 84 轮（2026-12-09）：`LazyVStack` → `List`，与下载页/歌单页同一套容器（见 `NowPlayingLocate.swift` 文件头）。
-                // 2026-11-27（老板）：头部三件套吸顶（播放全部/随机原有 + 本页搜索新加）
+
+
                 Section {
                     if releases.isEmpty {
                         if loading {
@@ -81,9 +81,9 @@ struct ArtistDetailView: View {
                         }
                         ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
                             Button {
-                                // 队列仍是这位歌手的全部歌（搜索只筛显示）
-                                // 队列 = 当前可见（筛选后）列表；空查询时就是这位歌手的全部歌
-                                // 第六十四轮：短按反馈改由动作触发（手指落下不亮 → 滚动不误闪）
+
+
+
                                 RowTapFlash.shared.flash(release.song.id)
                                 play(visibleReleases.map(\.song), at: index)
                             } label: {
@@ -100,12 +100,12 @@ struct ArtistDetailView: View {
                             }
                             .buttonStyle(.plain)
                             .tapFlashRow(release.song.id)
-                            // 第 84 轮：不再挂 `.id()`，行 identity 就是 `ForEach` 的 id（见下载页第 42 轮）
+
                             .locatedFlash(active: locator.isHighlighted(release.song))
                             .accessibilityHint("点一下以这位歌手的歌为队列播放")
                             .songListRow()
                         }
-                        // 2026-11-27（老板）：底部给「显示更多」，接着往下翻、不与上面重复
+
                         moreFooter
                             .songListRow()
                     }
@@ -129,7 +129,7 @@ struct ArtistDetailView: View {
         .task { await load() }
     }
 
-    // MARK: 头部
+
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
@@ -158,7 +158,7 @@ struct ArtistDetailView: View {
             PlayAllButtons(isEnabled: !(songs.isEmpty)) {
                 play(visibleReleases.map(\.song), at: 0)
             } onShuffle: {
-                // 抽一首直接起播，不弹播放页（停在歌手页看底部悬浮条）
+
                 player.replaceQueue(visibleReleases.map(\.song), shuffle: true)
             }
         }
@@ -183,19 +183,19 @@ struct ArtistDetailView: View {
 
     private var meta: String {
         var parts: [String] = []
-        // 搜索出来的歌手没有粉丝数（搜歌接口不给）→ 0 就不写，别显示「0粉丝」
+
         if artist.fans > 0 { parts.append("\(CountFormat.short(artist.fans))粉丝") }
         if artist.songCount > 0 { parts.append("\(artist.songCount) 首") }
         if artist.albumCount > 0 { parts.append("\(artist.albumCount) 张专辑") }
         return parts.joined(separator: " · ")
     }
 
-    // MARK: 播放
+
 
     private func play(_ songs: [Song], at index: Int) {
         guard songs.indices.contains(index) else { return }
-        // 第四十七轮：起播放回延后那一拍——它一执行就让整页重算，行里的按压高亮会被清掉，
-        // 表现就是「一松手高亮就闪没了」。记最近仍然立刻做（它不改当前列表）。
+
+
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
             player.play(queue: songs, startAt: index)
@@ -203,9 +203,9 @@ struct ArtistDetailView: View {
         }
     }
 
-    // MARK: 显示更多（2026-11-27）
 
-    /// 列表底部那一块：进度文案 + 按钮（加载中转圈 / 失败可重试 / 到底了写"已全部加载"）
+
+
     @ViewBuilder
     private var moreFooter: some View {
         let shown = releases.count
@@ -250,7 +250,7 @@ struct ArtistDetailView: View {
         }
     }
 
-    // MARK: 取数
+
 
     private func load() async {
         guard releases.isEmpty, !loading else { return }
@@ -267,7 +267,7 @@ struct ArtistDetailView: View {
         loading = false
     }
 
-    /// 翻下一页：追加到列表底部，**不跳回顶部**（老板明确要求），重复的丢掉
+
     private func loadMore() async {
         guard !loadingMore, !releases.isEmpty else { return }
         loadingMore = true
@@ -276,7 +276,7 @@ struct ArtistDetailView: View {
         do {
             let page = try await KuwoArtist.fetchSongsPage(artistID: artist.id, page: next)
             let merged = ArtistPaging.appendUnique(releases, adding: page.items)
-            // 接口还在给数据但全是旧的 = 已经到底（total 可能偏大，或多个版本指向同一首）
+
             if ArtistPaging.addedNothing(releases, adding: page.items) {
                 moreFailed = false
                 totalSongs = merged.count
