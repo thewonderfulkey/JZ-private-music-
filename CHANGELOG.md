@@ -3,6 +3,10 @@
 | 项 | 值 |
 |---|---|
 | 包内版本 | 2.4.210 / 388 |
+| 包文件 | `JZ-Music-v2.4.210-6b3a2cc-r408-ios-unsigned.ipa`（4,535,251 B / sha256 `30611df1…`），已归档 `releases/` |
+| 主二进制 | 17,280,648 B / sha256 `62e6f584…`，与所有历史包不同 ✅ |
+| 包内证据 | 新符号 `SongActionRow` / `ChartPlatformMark` / `SongHeaderStack` / `SongHeaderCaption` / `SongHeaderSearch` 都在；旧模板参数 `metaText` 已不在 ✅ |
+| 出包 | CI **#408**（main）logic tests + build 双绿，15:42 已发群 |
 | 本机自测 | swiftc -parse 11 文件 OK；mini 断言 **4/4**（雨爱四连）；UI 卫生 40 文件 ✅；一套引擎 135 文件 ✅；pbxproj 318 对象 ✅；CI 编译 **#407**（audit-check 分支，只编译不发群）✅ |
 | 实机验证 | 待老板：①酷我/网易两榜头部是同一张脸，平台标在「播放全部」前、按钮靠左不再空一块 ②B站期数胶囊**完整**且与两键同一行 ③我的歌单：封面 + 歌单名 + 信息完整，两个键也完整 ④《雨爱》播的是杨丞琳原唱，列表里不再出现「(高品质男声)」 |
 
