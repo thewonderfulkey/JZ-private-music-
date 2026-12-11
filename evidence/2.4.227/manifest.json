@@ -1,0 +1,304 @@
+{
+  "schema": "dsh-evidence/1",
+  "round": "2.4.227",
+  "generated_at": "2026-12-12T00:54:58+08:00",
+  "generator": "tools/dev/evidence.py",
+  "git": {
+    "commit": "5d261ea2c7448d7a3e9776ffb6d1c069598048ef",
+    "commit_time": "2026-12-12T00:50:55+08:00",
+    "branch": "main",
+    "dirty": true,
+    "changed_files": [
+      {
+        "status": "M",
+        "path": "docs/ios/SIMULATOR-VERIFY-MATRIX.md"
+      }
+    ],
+    "newest_changed_swift_mtime": null,
+    "untracked_count": 208,
+    "untracked_sample": [
+      ".tmp_216b/",
+      ".tmp_artist/",
+      ".tmp_aud2318/",
+      ".tmp_card_162.txt",
+      ".tmp_card_163.txt",
+      ".tmp_card_164.txt",
+      ".tmp_card_165.txt",
+      ".tmp_card_166.txt",
+      ".tmp_card_167.txt",
+      ".tmp_changelog_entry.md"
+    ],
+    "diffstat": "docs/ios/SIMULATOR-VERIFY-MATRIX.md | 67 +++++++++++++++++++------------------\n 1 file changed, 35 insertions(+), 32 deletions(-)"
+  },
+  "criteria": [
+    {
+      "id": "lint",
+      "cmd": "python3 tools/ios/check_engine_hygiene.py && python3 tools/ios/check_engine_hygiene_test.py",
+      "exit": 0,
+      "steps": [
+        {
+          "name": "gate",
+          "cmd": "python3 tools/ios/check_engine_hygiene.py",
+          "exit": 0,
+          "stdout_tail": "✅ 一套引擎闸门通过（扫描 138 个 Swift 文件）"
+        },
+        {
+          "name": "exam",
+          "cmd": "python3 tools/ios/check_engine_hygiene_test.py",
+          "exit": 0,
+          "stdout_tail": "✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦 / R4 默认参数红·实例常量红·定义文件自身重复红·统一引用绿 / R10 诊断参与判断红 / R11 启动固定延时红·等真信号绿 / R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / R12 起播重置抄两份红·只转调唯一实现绿 / R13 页面改滚动策略红·只在唯一入口设置绿 / R14 睡眠预热红·假 visited 红·按需构建绿 / R15 缓存裸访问红·走加锁访问器绿）"
+        }
+      ],
+      "stdout_tail": "✅ 一套引擎闸门通过（扫描 138 个 Swift 文件）\n✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦 / R4 默认参数红·实例常量红·定义文件自身重复红·统一引用绿 / R10 诊断参与判断红 / R11 启动固定延时红·等真信号绿 / R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / R12 起播重置抄两份红·只转调唯一实现绿 / R13 页面改滚动策略红·只在唯一入口设置绿 / R14 睡眠预热红·假 visited 红·按需构建绿 / R15 缓存裸访问红·走加锁访问器绿）"
+    },
+    {
+      "id": "tests",
+      "cmd": "bash .build/swiftcheck/run-selftest.sh",
+      "log": "/mnt/d/Projects/Private_music/.build/verify-tests.log",
+      "build_exit": 0,
+      "build_exit_source": "build-log",
+      "binary": {
+        "path": ".build/swiftcheck/jz-selftest-run",
+        "bytes": 7038856,
+        "mtime": "2026-12-11T22:35:51+08:00",
+        "sha256": "8436a52119bffba9cc1317820e5047ed5bcf51b2cdd111772c1252c6d044a9f0"
+      },
+      "run_exit": 1,
+      "passed": 1964,
+      "failed": 8,
+      "failed_items": [
+        "✗ Lyric 查询串逐字节一致（签名只含 appid/clientver+业务参数）  ←",
+        "✗ SearchSong 查询串逐字节一致  ←",
+        "✗ zlib 解压底座可用（zlib 包装）  ← err=init 失败 out=nil",
+        "✗ 合成 KRC 解密成功  ← err=init 失败",
+        "✗ 合成 QRC 解密成功",
+        "✗ 真实 KRC 样本能解密",
+        "✗ 真实 KRC 解密成功  ← err=init 失败",
+        "✗ 裸 deflate 可用  ← err=init 失败"
+      ],
+      "known_fail_only": true,
+      "build_log": ".build/build.log",
+      "run_exit_note": "run_exit=1 是 SelfTest 里 8 条已知环境失败导致的非零退出，不是进程崩溃——同一份日志里 passed>0 且失败项与已知名单逐条一致。",
+      "known_fail_reference": "docs/ios/REPEAT-OFFENSES.md「已知失败（环境限制）」；名单只有一份：tools/ios/known_fail.txt（verify.sh 与 evidence.py 都读它）。本机这 8 条由 WSL 的 zlib / CryptoKit 桩造成，不是测试进程没起来（同一份日志里 passed>0 即证明进程跑完了）。"
+    },
+    {
+      "id": "screenshots",
+      "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
+      "count": 34,
+      "recordings": 0,
+      "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "evidence/2.4.227/shots/01-launch.png",
+      "bytes": 1060413,
+      "sha256": "440433566a657f7dab81a85a57c317fa0826d25adde779e8d8891d5d5421c1bf",
+      "captured_at": "2026-12-11T16:49:54+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/02-tab-tab-discover.png",
+      "bytes": 1052620,
+      "sha256": "2aaf2932a52b2700d7f81f0b15892308054bb56e6eb31badd2b85cda8f7bd0c2",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/02-tab-tab-downloads.png",
+      "bytes": 158981,
+      "sha256": "3b9d008110b8dffb61155268e9742228e28d1d96affc13fc33dff14726d0d01b",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/02-tab-tab-favorites.png",
+      "bytes": 125152,
+      "sha256": "c63e5bcc94c0ede90824eab27e1cb26031cbadee803d4fc12d32aff001f3dd40",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/02-tab-tab-recognize.png",
+      "bytes": 178439,
+      "sha256": "e7259d08f30c293e63c47141afa25549878c2801bc2c19188d0c89b6d45ad2e0",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/02-tab-tab-settings.png",
+      "bytes": 268191,
+      "sha256": "ac281bf1dcaa40f93991d9bd8adf2c90cb4035c196e47649884a527fa264527a",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/03-scroll-tab-discover.png",
+      "bytes": 1798254,
+      "sha256": "a4970ac4a3e4e96c7adbab6bd940b51aec59d5bc9b2e19d68fa8dd1fdc746570",
+      "captured_at": "2026-12-11T16:49:54+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/03-scroll-tab-downloads.png",
+      "bytes": 157760,
+      "sha256": "32d828e6a662dc9d77dded50dd6e37bd4c0acf21e45d515027ca0b8a0c5cc2f5",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/03-scroll-tab-favorites.png",
+      "bytes": 123833,
+      "sha256": "3a9ddfdc42a60c16a4d8f1f7e68b3a36258df6ea39a9794d6db4a5043496806e",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/03-scroll-tab-recognize.png",
+      "bytes": 177208,
+      "sha256": "ff50bdc1aee67956422e56b02517169d474bdc5965a51a51f3ee4ae15815e270",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/03-scroll-tab-settings.png",
+      "bytes": 375307,
+      "sha256": "ddd1148effe74de9a45d9e4f40a71f6dc525f1118b2bd750eea784dc2727a89f",
+      "captured_at": "2026-12-11T16:49:54+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/04-empty-search.png",
+      "bytes": 154725,
+      "sha256": "9c1c90be14521c164fabc089fbb5812d363b34ae23f10b7430475bf3f29b45d9",
+      "captured_at": "2026-12-11T16:49:54+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/04b-suggest.png",
+      "bytes": 375871,
+      "sha256": "02e0a5f04a6864524569a3e40e7abc6fe58c245587924dc617801d1fa02346a4",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/05-search-results.png",
+      "bytes": 554561,
+      "sha256": "371bb16a6f60e9b6a7b956827b82a75a7c6374d9b6009e86c702a31e1a1b530e",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/06-player.png",
+      "bytes": 2553140,
+      "sha256": "aa5ce6d4b92658f0bd1299d970f713d4177df88e210666fd7e9ba10ad2fc8e8f",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/07-paused.png",
+      "bytes": 2562302,
+      "sha256": "33b9a239e2ad84ca7da5d03109498da3026227bdfceafacd2e40d51e4034c0e4",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/08-next.png",
+      "bytes": 643454,
+      "sha256": "3d985799029c8b30903b4028b1ef426864d7b0cd3f273787aaed18b997bb9dc7",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/08b-queue.png",
+      "bytes": 1674778,
+      "sha256": "9b5e952d122506814e19616c6af31180c6b75f4da486d6a90637303254d1f2e7",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/08c-lyrics.png",
+      "bytes": 466694,
+      "sha256": "d235e18f153092acf042e0fe33c020aa97a3fa4ab93cf8f271aacdd7b16f1a89",
+      "captured_at": "2026-12-11T16:49:54+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/09-player-closed.png",
+      "bytes": 523759,
+      "sha256": "30a8cbb9ef72f923949c6928aa8caf677140a15492dcaed52d156d2051dc6183",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/10-favorited.png",
+      "bytes": 2562315,
+      "sha256": "a5ee2831ffd737b8c76fd5251627ce4c618431f2d735628beca32b09099b2cc7",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/11-favorites-tab.png",
+      "bytes": 362700,
+      "sha256": "6d650cbf2e89db3de4e8b58791a6a07b75b2e8fe662170e2e86a1a07eb4b19ff",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/12-unfavorited.png",
+      "bytes": 188762,
+      "sha256": "9b071aecfd84bab08cb1e2cad4b3e1ae115e4bf2a5782d54a07b71505aaa9c2f",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/13-settings.png",
+      "bytes": 267456,
+      "sha256": "de2c61f5cf8f32457ac85150812a1def58f40def2bb17fce1bb49849167c1335",
+      "captured_at": "2026-12-11T16:49:54+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/14-dark.png",
+      "bytes": 283516,
+      "sha256": "1ddea8a112badf1ee32bda6d97bd8d669f3e028d44892ab9f5a0620fbed75e67",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/15-light.png",
+      "bytes": 269069,
+      "sha256": "48d9ac40d933da847734c01fc944033528473c1a77b667823f30e8bb0bb46b57",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/15-system.png",
+      "bytes": 267456,
+      "sha256": "de2c61f5cf8f32457ac85150812a1def58f40def2bb17fce1bb49849167c1335",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/15b-toggle.png",
+      "bytes": 266449,
+      "sha256": "19650ce8488b6c335818d7dc8661a0db85fb5662a2c1845f592020bd3e5406c2",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/16-rapid-tabs.png",
+      "bytes": 897395,
+      "sha256": "d25a840287300a3952d9eefc81f115715da816d504ea5f79a47d2fec2990e5b4",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/17-resume.png",
+      "bytes": 597933,
+      "sha256": "9d782cdbcc32a2bc20be92a6b867b6098f6df36dc933e2c5e41879a97d4d78c0",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/18-sidebar.png",
+      "bytes": 779270,
+      "sha256": "6e6723ce3522caccd58489106925174589239d2d89ab3a857720bb54b5c116b7",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/18b-sidebar-closed.png",
+      "bytes": 978775,
+      "sha256": "5e07c1d406be3614e065439a7287c3ef70a12da2cdbbb29532ee7a4eca16eec3",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/19-mini-player.png",
+      "bytes": 569697,
+      "sha256": "00b0e720d5da5cf86ebb4974008884df20aad91524de8c1a4ea1e8f2183f1acd",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    },
+    {
+      "path": "evidence/2.4.227/shots/20-player-from-mini.png",
+      "bytes": 2535559,
+      "sha256": "8c277ee66a4bfef23108aa172954d55bd7e1a969351888c6a408fe90ceac4c73",
+      "captured_at": "2026-12-11T16:49:56+08:00"
+    }
+  ],
+  "recordings": [],
+  "declarations": {
+    "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
+    "text": null
+  },
+  "rollback": "git revert 5d261ea"
+}
