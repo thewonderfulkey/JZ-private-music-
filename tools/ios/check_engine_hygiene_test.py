@@ -121,6 +121,17 @@ struct BiliChartView: View {
 }
 """
 
+BILI_RESOLVED_DISPLAY = """import SwiftUI
+struct BiliChartView: View {
+    private func load(kind: Int) async {
+        self.items = []
+    }
+    private func displayCover(_ item: Item) -> String {
+        resolved[item.id]?.picURL ?? item.cover
+    }
+}
+"""
+
 
 def run_gate(root: Path) -> tuple[int, str]:
     p = subprocess.run([sys.executable, str(GATE)], cwd=str(root),
@@ -262,6 +273,21 @@ def main() -> int:
         if code != 1 or "R8" not in out:
             failures.append(f"R8 没拦住：exit={code}\n{out[:500]}")
 
+    # 11) 榜单行用解析结果覆盖封面 → 必须红（R9：点一下封面就变了）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_RESOLVED_DISPLAY)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 1 or "R9" not in out:
+            failures.append(f"R9 没拦住：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:
@@ -271,7 +297,7 @@ def main() -> int:
         return 1
 
     print("✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / "
-          "R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦）")
+          "R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦）")
     return 0
 
 

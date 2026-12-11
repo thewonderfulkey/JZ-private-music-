@@ -14,6 +14,7 @@
 | 3 | 搜索框的联想面板从屏幕最上面往下滑、盖住搜索框 | 进场用了 `.move(edge: .top)`：先把面板往上挪它自己的高度，于是从屏幕顶开始落 | `check_engine_hygiene.py` **R6**（`SearchTabView` 不许出现 `.move(edge: .top)`） | ✅ 已铸（2026-12-11） |
 | 4 | 开屏先出现"白耳机"、再变黑耳机 | 启动图上的 logo 图带了深/浅两套：系统按手机深浅取图，和 App 里选的主题各走各的 | `check_engine_hygiene.py` **R7**（启动图引用的图必须是资产目录里的单变体图） | ✅ 已铸（2026-12-11） |
 | 5 | 点 Bilibili「查看全部」进列表时，列表往下滑一下才出现 | 首屏数据填充 `load()` 被 `withAnimation` 包住，等于给"首次出现"加了入场动画 | `check_engine_hygiene.py` **R8**（`BiliChartView.load()` 禁 `withAnimation`；切换动画留给 `apply`/`select`） | ✅ 已铸（2026-12-11） |
+| 6 | 二创榜《雨爱》点一下之后封面变了（歌名/歌手也会换） | 榜单行先用榜单那份信息，等解析落地又把展示换成匹配到的歌（`resolved[...]` 覆盖画面） | `check_engine_hygiene.py` **R9**（`BiliChartView` 禁 `resolved[item.id]?.picURL` / `?.name`；展示只认榜单那份） | ✅ 已铸（2026-12-11） |
 
 ## 已铸闸的验收口径
 
@@ -28,6 +29,7 @@
 | R6 联想面板进场 | 不许 `.move(edge: .top)`，参照系是搜索框不是屏幕顶 | 改 `.scale(scale:anchor: .top)` 或纯 `.opacity`；确实要整屏滑落 → 标 `// entry-from-screen-top-ok` 写原因 | 评审看原因 |
 | R7 启动图上的图 | 必须是资产目录里的单变体图（不许有深/浅两套） | 给启动图单独做一套颜色的 imageset（如 `LaunchMarkSolid`），不要复用带 appearance 变体的图 | 无逃逸口（启动图只能有一套颜色） |
 | R8 首屏数据 | `BiliChartView.load()` 不许 `withAnimation` | 首屏直接赋值；切换动画放 `apply` / `select`；确实要入场动画 → 标 `// first-load-animated-ok` 写原因 | 评审看原因 |
+| R9 榜单行展示 | 封面/歌名/歌手只认榜单那一份 | 行里直接用 `item.title` / `item.cover` / `subtitle(item)`；解析结果（`resolved`）只用于播放与定位 | 无逃逸口（老板要求"加载出来始终如一"） |
 
 ## 已知失败（环境限制，不算判不过；CI 上要真绿）
 

@@ -257,16 +257,16 @@ struct BiliChartHomeView: View {
                     .foregroundStyle(item.rank <= 3 ? Tokens.Palette.vermilion : Color.secondary)
                     .frame(width: 26, alignment: .trailing)
 
-                RemoteArtwork(url: displayCover(item), size: Tokens.Size.songRowArtwork)
+                RemoteArtwork(url: item.cover, size: Tokens.Size.songRowArtwork)
                     .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.artworkSmall,
                                                 style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(displayTitle(item))
+                    Text(item.title)
                         .font(FontRole.songTitle)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
-                    Text(displaySubtitle(item))
+                    Text(subtitle(item))
                         .font(FontRole.songSubtitle)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -581,21 +581,6 @@ struct BiliChartHomeView: View {
     }
 
 
-
-
-    private func displayTitle(_ item: BiliChartItem) -> String {
-        resolved[item.id]?.name ?? item.title
-    }
-
-    private func displayCover(_ item: BiliChartItem) -> String {
-        resolved[item.id]?.picURL ?? item.cover
-    }
-
-    private func displaySubtitle(_ item: BiliChartItem) -> String {
-        guard let song = resolved[item.id] else { return subtitle(item) }
-        let text = [song.singer, song.album].filter { !$0.isEmpty }.joined(separator: " · ")
-        return text.isEmpty ? "未知歌手" : text
-    }
 
 
     private func subtitle(_ item: BiliChartItem) -> String {

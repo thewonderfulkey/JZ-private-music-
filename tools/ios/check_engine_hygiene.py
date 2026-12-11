@@ -59,6 +59,11 @@ R8 首屏数据（2026-12-11 加）：`BiliChartView` 的 `load()` 里不许 `wi
     首屏数据套动画，老板的观感是"点查看全部后列表往下滑一下"，他要直接显示。
     「热歌榜/二创榜」切换的动画（`apply` / `select`）不动，那是他认可的。
 
+R9 榜单行展示（2026-12-11 加）：行的封面/歌名/歌手不许用"解析结果"覆盖。
+    老板报「二创榜《雨爱》点击后封面变了」——因为行先用榜单那份信息，等解析落地又换成
+    匹配到的歌（`resolved[...]`）。他要"加载出来显示后始终如一"，所以展示只认榜单那份；
+    解析结果只用于播放。
+
 用法（仓库根目录）：python tools/ios/check_engine_hygiene.py
 退出码 0 = 通过。
 """
@@ -140,6 +145,8 @@ SPLASH_IMAGESET_DIR = ASSETS_DIR
 # R8：首屏数据不许套入场动画
 BILI_VIEW_FILE = ROOT / "Views/BiliChartView.swift"
 BILI_LOAD_ESCAPE = "first-load-animated-ok"
+# R9：榜单行的展示字段只认榜单那一份，不许被解析结果覆盖
+BILI_DISPLAY_BAD = ("resolved[item.id]?.picURL", "resolved[item.id]?.name")
 
 
 def swift_files() -> list[Path]:
@@ -305,6 +312,22 @@ def bili_first_load_problems() -> list[str]:
     return out
 
 
+def bili_display_problems() -> list[str]:
+    """R9：榜单行的封面/歌名/歌手只认榜单那一份，不许被解析结果覆盖。"""
+    out: list[str] = []
+    if not BILI_VIEW_FILE.exists():
+        return out
+    text = read_text(BILI_VIEW_FILE)
+    for bad in BILI_DISPLAY_BAD:
+        if bad in text:
+            out.append(
+                f"Views/BiliChartView.swift  R9 榜单行用了解析结果覆盖展示（{bad}）—— "
+                f"行先用榜单那份、等解析落地再换，就是老板看到的「点一下封面变了」；"
+                f"展示只认 item，解析结果只用于播放"
+            )
+    return out
+
+
 def main() -> int:
     problems: list[str] = []
     timeout_hits: dict[str, list[str]] = {}
@@ -392,6 +415,7 @@ def main() -> int:
     problems.extend(suggest_entry_problems())
     problems.extend(launch_image_problems())
     problems.extend(bili_first_load_problems())
+    problems.extend(bili_display_problems())
 
     if problems:
         print("❌ 一套引擎闸门未通过：")
