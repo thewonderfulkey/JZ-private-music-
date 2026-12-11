@@ -72,7 +72,7 @@ final class JZMusicHelperUITests: XCTestCase {
         }
         app.typeText("zzzzzzzz")
         submitSearch(app)
-        let empty = app.staticTexts.containing(
+        let empty = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS %@", "没有找到")
         ).firstMatch
         XCTAssertTrue(empty.waitForExistence(timeout: 20), "空搜索没有出现「没有找到」文案")
@@ -210,7 +210,8 @@ final class JZMusicHelperUITests: XCTestCase {
         XCTAssertTrue(favoritesTab.waitForExistence(timeout: 8), "找不到收藏 Tab")
         tapElement(favoritesTab)
         sleep(2)
-        guard let favoriteRow = firstRow(app, startingWith: song) else {
+        // 只认「当前屏幕上能点的」行：搜索页那条同名结果还在导航栈里，exists 为真但点不到。
+        guard let favoriteRow = firstHittableRow(app, startingWith: song) else {
             XCTFail("收藏页里没有刚收藏的《\(song)》")
             return
         }
@@ -229,7 +230,7 @@ final class JZMusicHelperUITests: XCTestCase {
         closePlayer(app)
 
         tapElement(tab(app, "tab-favorites", "收藏"))
-        XCTAssertTrue(waitUntil(12) { !songRowExists(app, song) },
+        XCTAssertTrue(waitUntil(12) { !hittableRowExists(app, song) },
                       "取消收藏后收藏页还留着《\(song)》")
         shot(app, "12-unfavorited")
     }
@@ -261,14 +262,15 @@ final class JZMusicHelperUITests: XCTestCase {
 
         let carToggle = app.switches["车载自动播放"]
         XCTAssertTrue(carToggle.waitForExistence(timeout: 8), "设置页没有「车载自动播放」开关")
-        let before = carToggle.value as? String
+        if !carToggle.isHittable { app.swipeUp() }
+        XCTAssertTrue(carToggle.isHittable, "「车载自动播放」不在可点区域")
+        let before = switchState(carToggle)
         carToggle.tap()
-        sleep(1)
-        XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) != before }, "车载开关点了没变化")
+        XCTAssertTrue(waitUntil(8) { switchState(carToggle) != before },
+                      "车载开关点了没变化（当前值 \(before)）")
         shot(app, "15b-toggle")
         carToggle.tap()
-        sleep(1)
-        XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) == before }, "车载开关没切回去")
+        XCTAssertTrue(waitUntil(8) { switchState(carToggle) == before }, "车载开关没切回去")
         XCTAssertEqual(app.state, .runningForeground, "切主题后 App 没在前台")
     }
 
@@ -323,7 +325,8 @@ final class JZMusicHelperUITests: XCTestCase {
         XCTAssertTrue(brand.waitForExistence(timeout: 10), "打开侧边栏后没看到菜单内容")
         shot(app, "18-sidebar")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-        XCTAssertTrue(waitUntil(10) { !brand.exists }, "侧边栏没有关掉")
+        // 侧边栏是 offset 移出屏幕的，视图还在层级里（exists 仍为真），只能用「还能不能点」判断。
+        XCTAssertTrue(waitUntil(10) { !brand.isHittable }, "侧边栏没有关掉（面板还在可点区域）")
         shot(app, "18b-sidebar-closed")
         XCTAssertEqual(app.state, .runningForeground, "侧边栏开关后 App 没在前台")
     }
@@ -481,6 +484,34 @@ final class JZMusicHelperUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", text))
             .firstMatch.exists
+    }
+
+    /// 只找「当前屏幕上能点」的行。切走但还在导航栈里的搜索页也有同名行：
+    /// exists 为真、isHittable 为假，点它会点空（收藏页点行播放失败就是这么来的）。
+    private func firstHittableRow(_ app: XCUIApplication, startingWith text: String) -> XCUIElement? {
+        let predicate = NSPredicate(format: "label BEGINSWITH %@", text)
+        for type in [XCUIElement.ElementType.button, .cell, .other, .staticText] {
+            let query = app.descendants(matching: type).matching(predicate)
+            if !query.firstMatch.waitForExistence(timeout: 6) { continue }
+            for element in query.allElementsBoundByIndex where element.isHittable {
+                return element
+            }
+        }
+        return nil
+    }
+
+    private func hittableRowExists(_ app: XCUIApplication, _ text: String) -> Bool {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", text))
+            .allElementsBoundByIndex
+            .contains { $0.isHittable }
+    }
+
+    /// 开关的值：SwiftUI Toggle 在 XCUITest 里可能是 "1"/"0"，也可能被桥成 NSNumber。
+    private func switchState(_ element: XCUIElement) -> String {
+        if let text = element.value as? String { return text }
+        if let number = element.value as? NSNumber { return number.stringValue }
+        return String(describing: element.value)
     }
 
     /// 轮询等待，直到条件成立或超时（XCUITest 没有「等文案变化」的内建方法）。
