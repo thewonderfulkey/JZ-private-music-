@@ -24,6 +24,7 @@
 | 13 | 播放器两条起播路径（从头播 / 带进度续播）各抄了同一段 20 行状态重置；预取用「已播 ≥ 60 秒」猜时长未知；歌词重试把失败原因丢掉 | 加一个必须重置的状态只改一处，车载续播就带上一首的脏状态（「跳到别处 / 刚播就切」，极难复现）；短歌永远等不到 60 秒、90 秒的歌只剩 30 秒才预取；「明明有词显示暂无」时没人知道是网络、版权还是没词 | `check_engine_hygiene.py` **R12**（两条公开入口只许转调唯一实现 `play(...resumeAt:)`）+ `PrefetchRules.remainingSeconds`（时长未知 = 已播 × 2 估总长，算不出来就 nil）+ 预取重试只在「还有可用后端」时才重试（`DownloadResolver.hasAvailableBackend`）+ `LyricsUXRules.retryDelay/retryAttempts`（1.5 秒、只补一次）+ 最后失败把 `failureReason` 写回 `lyricsFailure` + `SelfTest` 12 条断言 | ✅ 已铸（2026-12-11） |
 | 14 | 界面层三处「费手段」：每个 `SongRow` 挂一个 1×1 view 改 `delaysContentTouches`；每次键盘弹出 DFS 整棵视图树改 `keyboardDismissMode`；歌单广场的 chips 用两个变量分别决定「显示」和「能不能点」 | 全局设置被写成每行反射（长列表滚动/内存都吃亏）；点搜索框的键盘弹起要全树遍历（有卡顿）；切来源的 150ms 里 chips 看得见、点不动 | `check_engine_hygiene.py` **R13**（`delaysContentTouches` / `keyboardDismissMode` 只许在 `ScrollTouchPolicy`）+ 全局策略改成 `UIScrollView.didMoveToWindow` 装一次 + 键盘收起用原生 `.scrollDismissesKeyboard(.interactively)`（写在 `songListSurface()` 一处）+ chips 的显示/可点统一用 `shownSource` | ✅ 已铸（2026-12-11） |
 | 15 | 启动顺序靠「等 N 秒」串；Tab 预热靠「假填 visited」把 5 个页面一起建起来（`sleep 2.5s` 后每 600ms 塞一个） | 冷启动 2.5 秒后 5 个页面的 `.task` / `.onAppear` 一起点火（一波并发请求）；`FirstVisitReveal` 的首见淡入在页面还藏着的时候就放完了 ——「首次进入有淡入」这个设计从此失效；1.4 秒挂车载也是猜的 | `check_engine_hygiene.py` **R14**（`RootTabView` 禁 `Task.sleep`、`visited.insert(` 只许 2 处）+ 车载挂载改等 `LaunchGate` 的真信号；切 Tab 卡的真根因（视图描述整棵重建）已由 `TabPagesContainer: Equatable` 修掉，不靠预热兜底 | ✅ 已铸（2026-12-11） |
+| 16 | 模拟器上封面加载频繁时 App 崩溃（SIGABRT，栈：`CoverImageCache.image → DownloadManager.localCoverURL → localFileURL → Dictionary setter`） | `localFileCache`/`localCoverCache` 是普通 Swift Dictionary：后台封面加载线程走 `localCoverURL→localFileURL` 写它，主线程 `invalidateCachesForChangedItems` 同时删它，并发写坏字典 | `DownloadManager` 把缓存读写收敛到加锁访问器（cachedLocalFile / setLocalFile / cachedLocalCover / setLocalCover / remove*）；`check_engine_hygiene.py` **R15**（裸下标访问超过 4 处就红）+ 考试两个样本 | ✅ 已铸（2026-12-11） |
 
 ## 已铸闸的验收口径
 
@@ -36,6 +37,7 @@
 | R12 起播状态重置 | 从头播 / 带进度续播只许转调唯一实现 `play(...resumeAt:)` | 把重置写回唯一实现，入口只做转发；不许再抄第二份 | 无逃逸口（重置必须一份） |
 | R13 滚动/键盘策略 | `delaysContentTouches` / `keyboardDismissMode` 只许在 `Services/ScrollTouchPolicy.swift` 设置 | 页面里用原生 `.scrollDismissesKeyboard(...)`；按下即时反馈由全局策略装一次 | 无逃逸口（全局策略只许一份） |
 | R14 Tab 预热 | Tab 页面只许真的点开才建：`RootTabView` 禁 `Task.sleep`，`visited.insert(` 只许 2 处 | 删掉预热循环；觉得慢就修「切页时重建视图描述」，不是假造访问 | 无逃逸口（假访问会让首见淡入失效） |
+| R15 缓存加锁 | `DownloadManager` 的 localFileCache/localCoverCache 只许走加锁访问器（cachedLocalFile/setLocalFile/cachedLocalCover/setLocalCover/remove*） | 加读写方法；裸下标一律红 | 无逃逸口（并发写坏字典会直接崩） |
 | R2 `searchRanked` | 从候选里挑歌必须走 `TrackSeedResolver` | 改调 `TrackSeedResolver`；只展示 → 进白名单并标 `// search-pool-ok` | 评审看原因 |
 | R3 归一化函数 | 不许新增"歌名归一化/相似度" | 用 `NameMatch`；另有语义 → 进 `NORMALIZER_OK_FILES` 并写清是哪个问题 | 评审看原因 |
 | R4 超时数值 | 同一个值不许跨 2+ 文件写死；默认参数、非 static 的 `let`、定义文件自己的字面量都算 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` 写清为什么 | 评审看原因 |

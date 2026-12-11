@@ -91,6 +91,44 @@ final class DownloadManager: NSObject, ObservableObject {
 
     private var localCoverCache: [String: String] = [:]
 
+    private let localCacheLock = NSLock()
+
+    private func cachedLocalFile(_ id: String) -> String? {
+        localCacheLock.lock()
+        defer { localCacheLock.unlock() }
+        return localFileCache[id]
+    }
+
+    private func setLocalFile(_ id: String, _ value: String) {
+        localCacheLock.lock()
+        defer { localCacheLock.unlock() }
+        localFileCache[id] = value
+    }
+
+    private func removeLocalFile(_ id: String) {
+        localCacheLock.lock()
+        defer { localCacheLock.unlock() }
+        localFileCache.removeValue(forKey: id)
+    }
+
+    private func cachedLocalCover(_ id: String) -> String? {
+        localCacheLock.lock()
+        defer { localCacheLock.unlock() }
+        return localCoverCache[id]
+    }
+
+    private func setLocalCover(_ id: String, _ value: String) {
+        localCacheLock.lock()
+        defer { localCacheLock.unlock() }
+        localCoverCache[id] = value
+    }
+
+    private func removeLocalCover(_ id: String) {
+        localCacheLock.lock()
+        defer { localCacheLock.unlock() }
+        localCoverCache.removeValue(forKey: id)
+    }
+
 
 
     private var cacheSignatures: [UUID: DownloadCacheSignature] = [:]
@@ -441,30 +479,30 @@ final class DownloadManager: NSObject, ObservableObject {
             return nil
         }
 
-        if let cached = localFileCache[song.id] {
+        if let cached = cachedLocalFile(song.id) {
             guard !cached.isEmpty else { return nil }
             let url = URL(fileURLWithPath: cached)
             DownloadLocation.openScope(forFile: url)
             return url
         }
         guard let idx = items.firstIndex(where: { $0.song.id == song.id && $0.status == .completed }) else {
-            localFileCache[song.id] = ""
+            setLocalFile(song.id, "")
             return nil
         }
         if let path = items[idx].localPath, FileManager.default.fileExists(atPath: path) {
             let url = URL(fileURLWithPath: path)
 
             DownloadLocation.openScope(forFile: url)
-            localFileCache[song.id] = path
+            setLocalFile(song.id, path)
             return url
         }
         guard let found = findExistingAudioFile(for: items[idx]) else {
-            localFileCache[song.id] = ""
+            setLocalFile(song.id, "")
             return nil
         }
         DownloadLocation.openScope(forFile: found)
         items[idx].localPath = found.path
-        localFileCache[song.id] = found.path
+        setLocalFile(song.id, found.path)
         persist()
         return found
     }
@@ -478,7 +516,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
     @MainActor
     func markLocalFileBroken(song: Song, reason: String) {
-        localFileCache.removeValue(forKey: song.id)
+        removeLocalFile(song.id)
         rowFacts.removeValue(forKey: song.id)
         guard let idx = items.firstIndex(where: {
             $0.song.id == song.id && $0.status == .completed
@@ -578,19 +616,19 @@ final class DownloadManager: NSObject, ObservableObject {
             return URL(fileURLWithPath: path)
         }
         if !itemSongIDs.isEmpty, !itemSongIDs.contains(song.id) { return nil }
-        if let cached = localCoverCache[song.id] {
+        if let cached = cachedLocalCover(song.id) {
             guard !cached.isEmpty else { return nil }
             return URL(fileURLWithPath: cached)
         }
         guard let audio = localFileURL(for: song) else {
-            localCoverCache[song.id] = ""
+            setLocalCover(song.id, "")
             return nil
         }
         guard let path = Self.coverPath(forAudio: audio, coverDirectory: coverDirectory) else {
-            localCoverCache[song.id] = ""
+            setLocalCover(song.id, "")
             return nil
         }
-        localCoverCache[song.id] = path
+        setLocalCover(song.id, path)
         return URL(fileURLWithPath: path)
     }
 
@@ -627,16 +665,16 @@ final class DownloadManager: NSObject, ObservableObject {
             let sig = DownloadCacheSignature(item)
             next[item.id] = sig
             if cacheSignatures[item.id] != sig {
-                localFileCache.removeValue(forKey: item.song.id)
-                localCoverCache.removeValue(forKey: item.song.id)
+                removeLocalFile(item.song.id)
+                removeLocalCover(item.song.id)
                 changed = true
             }
         }
 
         for (id, old) in cacheSignatures where next[id] == nil {
             if !songs.contains(old.songID) {
-                localFileCache.removeValue(forKey: old.songID)
-                localCoverCache.removeValue(forKey: old.songID)
+                removeLocalFile(old.songID)
+                removeLocalCover(old.songID)
             }
             changed = true
         }

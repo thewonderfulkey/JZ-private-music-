@@ -484,6 +484,30 @@ def player_play_merge_problems() -> list[str]:
     return out
 
 
+def download_cache_lock_problems() -> list[str]:
+    """R15：DownloadManager 的本地文件/封面缓存只许走加锁访问器。
+
+    2026-12-11 模拟器崩溃：后台封面加载（CoverImageCache）走 localCoverURL→localFileURL，
+    与主线程的 invalidateCachesForChangedItems 并发写 localFileCache，Swift Dictionary 被写坏
+    （SIGABRT / doesNotRecognizeSelector）。缓存必须封在 cachedLocalFile/setLocalFile/
+    cachedLocalCover/setLocalCover/remove* 里，裸下标访问一律禁。
+    """
+    out: list[str] = []
+    path = ROOT / "Services/DownloadManager.swift"
+    if not path.exists():
+        return out
+    text = read_text(path)
+    n = text.count("localFileCache[") + text.count("localCoverCache[")
+    limit = 4
+    if n > limit:
+        out.append(
+            f"Services/DownloadManager.swift  R15 本地文件/封面缓存被裸访问 {n} 处（上限 {limit}）—— "
+            "后台封面加载和主线程失效会并发写坏 Swift Dictionary；只许走 cachedLocalFile / "
+            "setLocalFile / cachedLocalCover / setLocalCover / remove* 这些加锁访问器"
+        )
+    return out
+
+
 def tab_prewarm_problems() -> list[str]:
     """R14：Tab 页面按需构建——不许假造 visited，也不许用睡眠串预热。"""
     out: list[str] = []
@@ -623,6 +647,7 @@ def main() -> int:
     problems.extend(startup_delay_problems())
     problems.extend(player_play_merge_problems())
     problems.extend(tab_prewarm_problems())
+    problems.extend(download_cache_lock_problems())
 
     if problems:
         print("❌ 一套引擎闸门未通过：")
