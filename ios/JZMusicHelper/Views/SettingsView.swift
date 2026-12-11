@@ -44,6 +44,7 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .accessibilityIdentifier("appearance-picker")
             }
 
             Section("播放") {

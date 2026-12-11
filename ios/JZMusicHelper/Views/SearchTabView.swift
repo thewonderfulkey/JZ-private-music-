@@ -224,6 +224,7 @@ struct SearchView: View {
                 .focused($fieldFocused)
                 .onSubmit { runSearch() }
                 .accessibilityLabel("搜索关键词")
+                .accessibilityIdentifier("search-field")
 
             if !keyword.isEmpty {
                 Button {

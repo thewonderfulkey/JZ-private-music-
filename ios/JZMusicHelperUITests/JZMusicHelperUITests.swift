@@ -1,45 +1,250 @@
 import XCTest
 
-/// UI 冒烟：把五个 Tab 走一遍，每步截图 + 全程录屏。
+/// 模拟器上的「用户完整走一遍」：启动、五个 Tab、滚动、搜索、空搜索、播放/暂停/下一首、
+/// 收藏往返、设置主题、快速切 Tab、后台恢复。每步截图；网络类步骤拿不到数据时记 skip，
+/// 不把「接口慢」误判成 App bug。
 ///
-/// 这是「证据包」第 3 条判据的真数据源：CI 上没人能点模拟器，只有 XCTest 能。
-/// 不依赖中文标题：按 tabBars 的索引点，避免改文案就挂。
+/// 定位优先用 accessibilityIdentifier（tab-* / search-field / player-* / favorite-toggle），
+/// 文案只做兜底——改文案不该把走查弄挂。
 final class JZMusicHelperUITests: XCTestCase {
 
     override func setUpWithError() throws {
-        continueAfterFailure = false
+        continueAfterFailure = true
     }
 
-    func testWalkAllTabs() throws {
+    // MARK: - 01 启动 + 五 Tab
+
+    func test01LaunchAndAllTabs() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.buttons["tab-discover"].waitForExistence(timeout: 25), "启动后没看到 TabBar")
+        shot(app, "01-launch")
+
+        for (name, id) in [("收藏", "tab-favorites"), ("识曲", "tab-recognize"),
+                           ("下载", "tab-downloads"), ("设置", "tab-settings"),
+                           ("发现", "tab-discover")] {
+            let tab = app.buttons[id]
+            guard tab.waitForExistence(timeout: 5) else {
+                XCTFail("找不到 Tab \(name)")
+                continue
+            }
+            tab.tap()
+            sleep(2)
+            shot(app, "02-tab-\(id)")
+        }
+        XCTAssertEqual(app.state, .runningForeground, "切完五个 Tab 后 App 没在前台")
+    }
+
+    // MARK: - 02 每个 Tab 滚动
+
+    func test02ScrollEveryTab() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.buttons["tab-discover"].waitForExistence(timeout: 25), "启动后没看到 TabBar")
+        for id in ["tab-discover", "tab-favorites", "tab-recognize", "tab-downloads", "tab-settings"] {
+            guard app.buttons[id].waitForExistence(timeout: 5) else { continue }
+            app.buttons[id].tap()
+            sleep(2)
+            app.swipeUp()
+            app.swipeUp()
+            sleep(1)
+            shot(app, "03-scroll-\(id)")
+        }
+        XCTAssertEqual(app.state, .runningForeground, "滚动后 App 没在前台")
+    }
+
+    // MARK: - 03 空搜索
+
+    func test03EmptySearch() throws {
+        let app = launchApp()
+        focusSearch(app)
+        app.typeText("zzzzzzzz")
+        submitSearch(app)
+        sleep(6)
+        shot(app, "04-empty-search")
+        XCTAssertEqual(app.state, .runningForeground, "空搜索结果把 App 弄没了")
+    }
+
+    // MARK: - 04 搜索 → 播放 → 暂停 → 下一首 → 关闭
+
+    func test04SearchPlayPauseNext() throws {
+        let app = launchApp()
+        focusSearch(app)
+        app.typeText("晴天")
+        submitSearch(app)
+        sleep(4)
+        shot(app, "05-search-results")
+
+        let row = firstRow(app, contains: "晴天")
+        guard let row else { throw XCTSkip("搜索没有返回结果（模拟器网络 / 曲库接口）") }
+        row.tap()
+        sleep(4)
+        shot(app, "06-player")
+
+        let pause = app.buttons["player-playpause"]
+        if pause.waitForExistence(timeout: 15) {
+            pause.tap()
+            sleep(1)
+            shot(app, "07-paused")
+            pause.tap()
+            sleep(1)
+        } else {
+            shot(app, "07-player-not-opened")
+        }
+
+        let next = app.buttons["player-next"].exists
+            ? app.buttons["player-next"]
+            : app.buttons["下一首"]
+        if next.exists {
+            next.tap()
+            sleep(3)
+            shot(app, "08-next")
+        }
+
+        app.swipeDown()
+        app.swipeDown()
+        sleep(2)
+        shot(app, "09-player-closed")
+        XCTAssertEqual(app.state, .runningForeground, "播放页关闭后 App 没在前台")
+    }
+
+    // MARK: - 05 收藏往返（点收藏 → 收藏页 → 取消收藏）
+
+    func test05FavoriteRoundTrip() throws {
+        let app = launchApp()
+        focusSearch(app)
+        app.typeText("晴天")
+        submitSearch(app)
+        sleep(4)
+
+        let fav = app.buttons["favorite-toggle"].firstMatch
+        guard fav.waitForExistence(timeout: 15) else { throw XCTSkip("没有可收藏的行（搜索结果为空）") }
+        fav.tap()
+        sleep(2)
+        shot(app, "10-favorited")
+
+        guard app.buttons["tab-favorites"].waitForExistence(timeout: 5) else {
+            XCTFail("找不到收藏 Tab")
+            return
+        }
+        app.buttons["tab-favorites"].tap()
+        sleep(2)
+        shot(app, "11-favorites-tab")
+
+        let unfav = app.buttons["favorite-toggle"].firstMatch
+        if unfav.waitForExistence(timeout: 5) {
+            unfav.tap()
+            sleep(1)
+            shot(app, "12-unfavorited")
+        }
+    }
+
+    // MARK: - 06 设置：外观三种模式
+
+    func test06SettingsAppearance() throws {
+        let app = launchApp()
+        guard app.buttons["tab-settings"].waitForExistence(timeout: 25) else {
+            XCTFail("找不到设置 Tab")
+            return
+        }
+        app.buttons["tab-settings"].tap()
+        sleep(2)
+        shot(app, "13-settings")
+
+        let picker = app.segmentedControls["appearance-picker"].exists
+            ? app.segmentedControls["appearance-picker"]
+            : app.segmentedControls.firstMatch
+        guard picker.waitForExistence(timeout: 8) else { throw XCTSkip("找不到外观选择器") }
+
+        if picker.buttons["深色"].exists {
+            picker.buttons["深色"].tap()
+            sleep(2)
+            shot(app, "14-dark")
+        }
+        if picker.buttons["浅色"].exists {
+            picker.buttons["浅色"].tap()
+            sleep(2)
+            shot(app, "15-light")
+        }
+        if picker.buttons["跟随系统"].exists {
+            picker.buttons["跟随系统"].tap()
+            sleep(1)
+        }
+        XCTAssertEqual(app.state, .runningForeground, "切主题后 App 没在前台")
+    }
+
+    // MARK: - 07 快速切 Tab（压测转场 + 按需构建）
+
+    func test07RapidTabSwitches() throws {
+        let app = launchApp()
+        let ids = ["tab-favorites", "tab-recognize", "tab-downloads", "tab-settings", "tab-discover"]
+        guard app.buttons["tab-discover"].waitForExistence(timeout: 25) else {
+            XCTFail("TabBar 没出现")
+            return
+        }
+        for _ in 0..<3 {
+            for id in ids where app.buttons[id].exists {
+                app.buttons[id].tap()
+            }
+        }
+        sleep(3)
+        shot(app, "16-rapid-tabs")
+        XCTAssertEqual(app.state, .runningForeground, "快速切 Tab 后 App 没在前台")
+    }
+
+    // MARK: - 08 后台恢复
+
+    func test08BackgroundResume() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.buttons["tab-discover"].waitForExistence(timeout: 25), "启动后没看到 TabBar")
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        app.activate()
+        sleep(3)
+        shot(app, "17-resume")
+        XCTAssertEqual(app.state, .runningForeground, "回前台失败")
+    }
+
+    // MARK: - helpers
+
+    private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launch()
+        _ = app.wait(for: .runningForeground, timeout: 25)
+        sleep(3)
+        return app
+    }
 
-        // 等首屏（启动动画 + 首屏数据）
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "App 没进前台")
-        sleep(4)
-        attach(app, name: "01-launch")
-
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 10), "没有 tabBar")
-
-        let count = min(tabBar.buttons.count, 6)
-        for i in 0..<count {
-            let btn = tabBar.buttons.element(boundBy: i)
-            guard btn.exists else { continue }
-            btn.tap()
-            sleep(2)
-            attach(app, name: String(format: "%02d-tab%d", i + 2, i + 1))
-        }
-
-        // 回到第一个 Tab，确认能回去（不是单向的）
-        if count > 0 {
-            tabBar.buttons.element(boundBy: 0).tap()
-            sleep(1)
-            attach(app, name: "10-back-to-first")
+    private func focusSearch(_ app: XCUIApplication) {
+        let field = app.textFields["search-field"]
+        if field.waitForExistence(timeout: 10) {
+            field.tap()
+        } else {
+            // 兜底：按 placeholder 找
+            let byPlaceholder = app.textFields["搜索歌曲、歌手、专辑"]
+            if byPlaceholder.waitForExistence(timeout: 5) { byPlaceholder.tap() }
         }
     }
 
-    private func attach(_ app: XCUIApplication, name: String) {
+    private func submitSearch(_ app: XCUIApplication) {
+        if app.keyboards.buttons["Search"].exists {
+            app.keyboards.buttons["Search"].tap()
+        } else if app.keyboards.buttons["return"].exists {
+            app.keyboards.buttons["return"].tap()
+        } else {
+            app.typeText("\n")
+        }
+    }
+
+    /// 结果行：SongRow 合并成一个可访问元素，label 形如「晴天，周杰伦，4:29」
+    private func firstRow(_ app: XCUIApplication, contains text: String) -> XCUIElement? {
+        let predicate = NSPredicate(format: "label CONTAINS %@", text)
+        for type in [XCUIElement.ElementType.button, .cell, .other, .staticText] {
+            let match = app.descendants(matching: type).matching(predicate).firstMatch
+            if match.waitForExistence(timeout: 8) { return match }
+        }
+        return nil
+    }
+
+    private func shot(_ app: XCUIApplication, _ name: String) {
         let att = XCTAttachment(screenshot: app.screenshot())
         att.name = name
         att.lifetime = .keepAlways

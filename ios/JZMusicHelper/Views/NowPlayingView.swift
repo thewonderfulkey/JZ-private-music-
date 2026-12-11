@@ -1021,6 +1021,7 @@ struct NowPlayingView: View {
                 player.previousTrack()
                 Haptics.trackChange()
             }
+            .accessibilityIdentifier("player-prev")
             .frame(width: sideWidth, height: 56)
 
             playButton
@@ -1030,6 +1031,7 @@ struct NowPlayingView: View {
                 player.nextTrack()
                 Haptics.trackChange()
             }
+            .accessibilityIdentifier("player-next")
             .frame(width: sideWidth, height: 56)
 
             queueButton
@@ -1119,6 +1121,7 @@ struct NowPlayingView: View {
         }
         .buttonStyle(.press)
         .accessibilityLabel(player.isPlaying ? "暂停" : "播放")
+        .accessibilityIdentifier("player-playpause")
         .disabled(player.isResolving)
     }
 

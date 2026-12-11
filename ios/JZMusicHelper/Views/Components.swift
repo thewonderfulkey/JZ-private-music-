@@ -179,6 +179,7 @@ struct SongRow: View {
                     }
                     .buttonStyle(.press)
                     .accessibilityLabel(isFavorite ? "取消收藏" : "收藏")
+                    .accessibilityIdentifier("favorite-toggle")
                 }
             }
             .lineLimit(1)

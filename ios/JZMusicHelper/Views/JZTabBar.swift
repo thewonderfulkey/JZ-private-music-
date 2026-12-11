@@ -78,6 +78,7 @@ struct JZTabBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressFeedbackButtonStyle(scale: 0.93, dim: 0.70))
+        .accessibilityIdentifier("tab-\(tab.rawValue)")
         .accessibilityLabel(tab.accessibilityTitle)
         .accessibilityValue(tab == .downloads && downloadBadge > 0 ? "\(downloadBadge) 个下载" : "")
         .accessibilityAddTraits(selected ? AccessibilityTraits.isSelected : [])
