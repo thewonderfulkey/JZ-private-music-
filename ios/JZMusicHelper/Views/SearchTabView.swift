@@ -392,7 +392,7 @@ struct SearchView: View {
 
 
                 List {
-                    ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
+                    ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { _, song in
                         Button {
 
 
@@ -400,7 +400,9 @@ struct SearchView: View {
                             RowTapFlash.shared.flash(song.id)
                             library.recordPlayed(song)
                             RowTap.afterHighlight {
-                                player.play(queue: visibleSongs, startAt: index)
+                                guard SongListPlay.play(visibleSongs, tapped: song, on: player) else {
+                                    return
+                                }
                                 router.showPlayer = true
                             }
                         } label: {

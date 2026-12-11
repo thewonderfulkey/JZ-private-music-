@@ -72,7 +72,7 @@ struct FavoritesView: View {
                                 ListNoMatchRow(query: search.committed) { search.clear() }
                                     .songListRow()
                             } else {
-                                ForEach(Array(filteredFavorites.enumerated()), id: \.element.id) { index, song in
+                                ForEach(Array(filteredFavorites.enumerated()), id: \.element.id) { _, song in
                                     Button {
 
 
@@ -83,7 +83,9 @@ struct FavoritesView: View {
 
                                         noteAnchor(song.id)
                                         RowTap.afterHighlight {
-                                            player.play(queue: filteredFavorites, startAt: index)
+                                            guard SongListPlay.play(filteredFavorites,
+                                                                    tapped: song,
+                                                                    on: player) else { return }
                                             router.showPlayer = true
                                         }
                                     } label: {
@@ -229,7 +231,7 @@ struct FavoritesView: View {
 
 
             PlayAllButtons(isEnabled: !library.favorites.isEmpty) {
-                player.play(queue: filteredFavorites, startAt: 0)
+                guard SongListPlay.playAll(filteredFavorites, on: player) else { return }
                 if let first = filteredFavorites.first { library.recordPlayed(first) }
                 router.showPlayer = true
             } onShuffle: {

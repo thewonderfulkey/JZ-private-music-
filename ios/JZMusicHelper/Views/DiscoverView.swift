@@ -722,7 +722,7 @@ struct DiscoverView: View {
 
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
-            player.play(queue: songs, startAt: index)
+            guard SongListPlay.play(songs, tapped: songs[index], on: player) else { return }
             router.showPlayer = true
         }
     }
@@ -1071,7 +1071,7 @@ struct RecentPlaysView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(library.recentSongs.enumerated()), id: \.element.id) { index, song in
+                ForEach(Array(library.recentSongs.enumerated()), id: \.element.id) { _, song in
                     Button {
                         RowTapFlash.shared.flash(song.id)
 
@@ -1079,7 +1079,7 @@ struct RecentPlaysView: View {
 
                         let queue = library.recentSongs
                         RowTap.afterHighlight {
-                            player.play(queue: queue, startAt: index)
+                            guard SongListPlay.play(queue, tapped: song, on: player) else { return }
                             router.showPlayer = true
                         }
                     } label: {

@@ -803,7 +803,7 @@ struct DownloadsTabView: View {
 
     private func fillStep() {
         let target = min(DownloadListPaging.fillTarget, paged.total)
-        guard visibleLimit < target, !PerfProbe.hadLongGap else {
+        guard visibleLimit < target else {
             fillScheduled = false
             return
         }
@@ -1217,12 +1217,9 @@ struct DownloadsTabView: View {
 
             let queue = scopeSongs
             RowTap.afterHighlight {
-                if let index = queue.firstIndex(where: { $0.id == item.song.id }) {
-                    player.play(queue: queue, startAt: index)
-                } else {
-                    // queue-fallback-ok：这一行可能不在本页当前范围里（下载完成后筛选/排序变了），
-
-                    player.playSingle(item.song)   // queue-fallback-ok
+                guard SongListPlay.play(queue, tapped: item.song, on: player) else {
+                    flash("这一行不在当前列表里，下拉刷新后再点")
+                    return
                 }
                 router.showPlayer = true
             }
@@ -1360,7 +1357,7 @@ struct DownloadsTabView: View {
             player.replaceQueue(songs, shuffle: true)
             return
         }
-        player.play(queue: songs, startAt: 0)
+        guard SongListPlay.playAll(songs, on: player) else { return }
         router.showPlayer = true
     }
 

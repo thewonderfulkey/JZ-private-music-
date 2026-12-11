@@ -14,7 +14,7 @@
 | 取流 | `URLResolver` | 全仓库**只有它**引用 `SourceRegistry.all`；换源、身份验收、占位/加密闸都在里面 |
 | 歌词 | `LyricsService.shared.fetch` | 播放、下载、设置清缓存都走它；`LddcLyrics` / `NeteaseLyrics` / `KwLyrics` / `LrclibLyrics` 只是"源" |
 | 封面 | `CoverImageCache.image(for:)` → `CoverResolver` | iTunes 兜底与"这张图是不是这首"的规则在 `CoverFallbackRules` |
-| 播放队列 | `PlaybackRules.QueueScope` + `PlayerEngine.play(queue:startAt:)` | **点列表一行 = 这一列当队列**；只有"行不在当前列表里"才退回单曲（要标 `queue-fallback-ok`） |
+| 播放队列 | `SongListPlay`（内部 `PlaybackRules.QueueScope` + `PlayerEngine.play(queue:startAt:)`） | **点列表一行 = 这一列当队列**；点中的歌不在列表里就返回 false（由页面提示），**不再退回单曲** |
 | 榜单/外部条目 → 可播 Song | `TrackSeedResolver`（`Services/TrackSeed.swift`） | 显示身份取榜单、取流身份取真源；解析失败必须报出来，不许静默跳过 |
 | 音质/容器事实 | `StreamVerifier`（网络头）+ `QualityFacts`（档位判定） | 嗅探只有一份 `sniffHead`，不要另写魔数判断 |
 
@@ -44,22 +44,31 @@
 
 - **R1**：`playSingle(` 只许出现在 `AudioPlayer.swift`（定义）。别处要单曲必须标
   `// queue-fallback-ok` 并说明为什么只能是单曲。
+  （2026-12-11：`playSingle` 本体已删除，最后一个调用点是下载页的兜底，已改成报错。
+  这条规则现在只当绊线用。）
 - **R2**：`searchRanked(` 只许出现在白名单。要"从候选里挑一条歌"必须走
   `TrackSeedResolver`；只展示不进白名单就得标 `// search-pool-ok`。
 - **R3**：不许新增"歌名归一化/相似度"函数。真需要新的，加进
   `NORMALIZER_OK_FILES` 并写清它回答的是哪个问题。
 - **R4**：同一个网络超时数值不许在 2 个以上文件里各写一遍（2026-12-10 盘点：8 秒被
   写了 7 遍、20 秒 3 遍、15 秒 3 遍）。统一引用 `Services/APIClient.swift` 顶部的
-  `NetTimeouts.standard / api / media / probe / search`；确实要单独值就标
-  `// timeout-dup-ok` 并写清为什么。
+  `NetTimeouts.standard / api / media / probe / search / request / cover / sniff /
+  itunes / firstPlayable / backend`；确实要单独值就标 `// timeout-dup-ok` 并写清为什么。
+  2026-12-11 补了三种以前漏掉的写法：默认参数 `timeout: TimeInterval = 15`、非 static 的
+  实例常量 `let timeout: TimeInterval = 5`、以及**定义文件自己的字面量**（以前整文件跳过）。
 
 判不过的每一次都记进 `docs/ios/REPEAT-OFFENSES.md`：**判不过 → 写进清单 → 铸成新闸**，
 人只签"什么算通过"，不参与修 → 再判的来回。本机一键判据：`bash tools/dev/verify.sh`。
 
+除 R1–R4 外还有 R1c/R1d/R5–R11（队列唯一入口、入口画面固定色、联想面板进场、
+启动图单变体、首屏不套动画、榜单行展示只认榜单、诊断不许决定产品行为、启动不许用
+固定延时），逐条判定口径见 `REPEAT-OFFENSES.md` 的「已铸闸的验收口径」表。
+
 ## 四、加一个新模块时的自检（照这个顺序问自己）
 
 1. 我拿到的列表，条目是 `Song` 吗？
-   - 是 → 点行直接 `QueueScope.pair(list, tapped:)` + `player.play(queue:startAt:)`。
+   - 是 → 点行调 `SongListPlay.play(list, tapped:on:)`（整列当队列）；「播放全部」调
+     `SongListPlay.playAll(list, on:)`。**不许自己拼 `player.play(queue:)`**（R1d 会红）。
    - 不是 → 先把条目做成 `TrackSeed`，交给 `TrackSeedResolver`；**界面上显示什么，
      就用什么去搜**，解析结果按"显示取榜单、取流取真源"改写。
 2. 我是不是在拼搜索词？→ 用 `Song.searchKeyword` / `SearchQueryVariants`。

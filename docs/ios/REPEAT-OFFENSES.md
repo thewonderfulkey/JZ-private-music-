@@ -15,6 +15,15 @@
 | 4 | 开屏先出现"白耳机"、再变黑耳机 | 启动图上的 logo 图带了深/浅两套：系统按手机深浅取图，和 App 里选的主题各走各的 | `check_engine_hygiene.py` **R7**（启动图引用的图必须是资产目录里的单变体图） | ✅ 已铸（2026-12-11） |
 | 5 | 点 Bilibili「查看全部」进列表时，列表往下滑一下才出现 | 首屏数据填充 `load()` 被 `withAnimation` 包住，等于给"首次出现"加了入场动画 | `check_engine_hygiene.py` **R8**（`BiliChartView.load()` 禁 `withAnimation`；切换动画留给 `apply`/`select`） | ✅ 已铸（2026-12-11） |
 | 6 | 二创榜《雨爱》点一下之后封面变了（歌名/歌手也会换） | 榜单行先用榜单那份信息，等解析落地又把展示换成匹配到的歌（`resolved[...]` 覆盖画面） | `check_engine_hygiene.py` **R9**（`BiliChartView` 禁 `resolved[item.id]?.picURL` / `?.name`；展示只认榜单那份） | ✅ 已铸（2026-12-11） |
+| 7 | 判据报「断言通过 323 条」并判全过，实际 `main.swift` 有 1943 条断言 / 178 个 section：进程在第 1393 行 `exit(1)` 就退了，后面 6778 行一条不跑（覆盖率 16.6%） | WSL 的 Compression 桩恒 ERROR → `krcDecrypt` 必返回 nil → `guard else` 分支里的 `exit(1)`；而 `verify.sh` 只 `grep '✗'`，不检查进程有没有跑到结果行 | `SelfTest` 两处 `exit(1)` 改成 `if let … else { check }`（跳过，不中止）+ `verify.sh` 三道闸：① 日志里必须有 `================ 结果` ② section ≥ 178 ③ 断言 ≥ 1900 | ✅ 已铸（2026-12-11） |
+| 8 | R4 一直是绿的，但 `APIClient` 自己抄了 6 份 `timeout: TimeInterval = 15`；`CoverResolver` 抄了 5 份 5 秒；`SearchService` / `URLResolver` / `SourceAdapters` 各有一份 8 秒 | R4 只认 `timeoutInterval =` 和 `static let *Timeout =` 两种写法；而且把定义文件 `APIClient.swift` 整个跳过——"唯一入口"自己就能有第二真值源 | `check_engine_hygiene.py` **R4 扩三种写法**（默认参数 / 非 static 实例常量 / 定义文件不再跳过），13 处收敛到 `NetTimeouts`（新增 `request` / `cover` / `sniff` / `itunes` / `firstPlayable` / `backend`）；考试补 4 个样本（默认参数红、实例常量红、定义文件自身重复红、统一引用绿） | ✅ 已铸（2026-12-11） |
+| 9 | 下载列表有时一进来就铺好 80 行、有时只显示前 8 行；同一次启动里也可能变 | `DownloadsTabView.fillStep` 的 guard 里写了 `!PerfProbe.hadLongGap`——主线程只要卡过 >150ms 就不再铺行；而"卡没卡过"由常开的 10Hz 主线程 timer 统计 | `check_engine_hygiene.py` **R10**（`hadLongGap` 全仓禁用，诊断读数不许进 `guard`/`if`）；看门狗改成只在「点下载 Tab → 页面就绪」之间跑、写完摘要就停、10 秒硬上限；`fillStep` 只看 `visibleLimit < target` | ✅ 已铸（2026-12-11） |
+| 10 | 识曲主结果可能选到**最短**的那一版：指纹候选没带时长时，`closest` 的收尾比较是 `a.duration < b.duration`，等于"没有时长证据就按最短挑" | `durationOK` 在任一侧时长未知时 `return true`，于是 ±5s 的时长闸整段失效；而 `closest` 把"距离都一样"的收尾写成了挑短的——v2.4.139「《夜曲》被 1:48 剪辑顶掉」的同一个结果，换「候选缺时长」这条路又会出现 | `SelfTest` 2 条断言：① 候选没时长 → `pick` 返回 nil（不给播放键）② 同距离时保持搜索排序、不挑短的；代码上 `pick` 首行 `guard candidate.durationSec > 0`，`closest` 收尾改 `return false` | ✅ 已铸（2026-12-11） |
+| 11 | 收藏指纹回填「看运气」：App 启动先 `sleep 3 秒`、服务里再 `sleep 5 秒`，每次启动只补 3 首；补到哪没有状态，补不上也没有上限 | 把"一次性迁移"写成了常驻定时任务：300 首没指纹的收藏要 **100 次启动**才补齐，中间用户一直看到重复的收藏；没有完成标记、没有进度、没有失败上限，谁也不知道它到底还差多少 | `check_engine_hygiene.py` **R11**（`JZMusicHelperApp.swift` 禁 `Task.sleep`/`asyncAfter`，启动只许等 `LaunchGate` 的真信号）+ `FavoriteBackfillRules`（待补队列 / 单轮 60 秒预算 / 连续 5 首拿不到先停 / 失败 3 次封顶 / 状态落盘可恢复）+ `SelfTest` 10 条断言 | ✅ 已铸（2026-12-11） |
+| 12 | 「点一行 = 这一列当队列」手抄 16 遍，只有识曲 1 处走 `QueueScope`；而 `QueueScope.pair` 自己找不到时**安静退成单曲队列** `([tapped], 0)` | 闸只认 `playSingle(` 这个字符串：「点一首只播这一首」用完全合规的写法就能达成；识曲主结果键就是这样——`versions` 本来就不含主结果，于是「三个月报 3 次只播一首」；16 个页面还各自决定「队列用筛选前还是筛选后」（搜索页用筛后、歌手页用未筛），下一个人复制哪个模板就继承哪个口径 | `check_engine_hygiene.py` **R1c**（`QueueScope.pair(` 只许在 `SongListPlay`）+ **R1d**（`play(queue:` 只许 4 个白名单文件）+ `pair` 返回可选值（编译器强制处理 nil）+ 唯一入口 `SongListPlay.play/playAll` + `SelfTest` 5 条断言 | ✅ 已铸（2026-12-11） |
+| 13 | 播放器两条起播路径（从头播 / 带进度续播）各抄了同一段 20 行状态重置；预取用「已播 ≥ 60 秒」猜时长未知；歌词重试把失败原因丢掉 | 加一个必须重置的状态只改一处，车载续播就带上一首的脏状态（「跳到别处 / 刚播就切」，极难复现）；短歌永远等不到 60 秒、90 秒的歌只剩 30 秒才预取；「明明有词显示暂无」时没人知道是网络、版权还是没词 | `check_engine_hygiene.py` **R12**（两条公开入口只许转调唯一实现 `play(...resumeAt:)`）+ `PrefetchRules.remainingSeconds`（时长未知 = 已播 × 2 估总长，算不出来就 nil）+ 预取重试只在「还有可用后端」时才重试（`DownloadResolver.hasAvailableBackend`）+ `LyricsUXRules.retryDelay/retryAttempts`（1.5 秒、只补一次）+ 最后失败把 `failureReason` 写回 `lyricsFailure` + `SelfTest` 12 条断言 | ✅ 已铸（2026-12-11） |
+| 14 | 界面层三处「费手段」：每个 `SongRow` 挂一个 1×1 view 改 `delaysContentTouches`；每次键盘弹出 DFS 整棵视图树改 `keyboardDismissMode`；歌单广场的 chips 用两个变量分别决定「显示」和「能不能点」 | 全局设置被写成每行反射（长列表滚动/内存都吃亏）；点搜索框的键盘弹起要全树遍历（有卡顿）；切来源的 150ms 里 chips 看得见、点不动 | `check_engine_hygiene.py` **R13**（`delaysContentTouches` / `keyboardDismissMode` 只许在 `ScrollTouchPolicy`）+ 全局策略改成 `UIScrollView.didMoveToWindow` 装一次 + 键盘收起用原生 `.scrollDismissesKeyboard(.interactively)`（写在 `songListSurface()` 一处）+ chips 的显示/可点统一用 `shownSource` | ✅ 已铸（2026-12-11） |
+| 15 | 启动顺序靠「等 N 秒」串；Tab 预热靠「假填 visited」把 5 个页面一起建起来（`sleep 2.5s` 后每 600ms 塞一个） | 冷启动 2.5 秒后 5 个页面的 `.task` / `.onAppear` 一起点火（一波并发请求）；`FirstVisitReveal` 的首见淡入在页面还藏着的时候就放完了 ——「首次进入有淡入」这个设计从此失效；1.4 秒挂车载也是猜的 | `check_engine_hygiene.py` **R14**（`RootTabView` 禁 `Task.sleep`、`visited.insert(` 只许 2 处）+ 车载挂载改等 `LaunchGate` 的真信号；切 Tab 卡的真根因（视图描述整棵重建）已由 `TabPagesContainer: Equatable` 修掉，不靠预热兜底 | ✅ 已铸（2026-12-11） |
 
 ## 已铸闸的验收口径
 
@@ -22,20 +31,30 @@
 |---|---|---|---|
 | R1 `playSingle` | 点列表一行必须整列当队列 | 改走 `QueueScope`；确实只能单曲 → 标 `// queue-fallback-ok` 写原因 | 评审看原因 |
 | R1b `play(queue: [一首])` | 同上，另一种写法 | 先播它、其余 append → 标 `// queue-first-then-append-ok` | 评审看原因 |
+| R1c `QueueScope.pair` | 只有 `SongListPlay` 能调；找不到歌就返回 `nil`，不许退单曲 | 页面改用 `SongListPlay.play(list, tapped:on:)`；确实要自己算范围 → 进 `QUEUE_PAIR_OK_FILES` 并写清为什么 | 评审看原因 |
+| R1d `play(queue:)` | 「点一列歌」只有一个入口（4 个白名单文件之外一律红） | 改用 `SongListPlay.play` / `playAll`；特殊队列（B 站分批 append / 车载续播）→ 进 `QUEUE_PLAY_OK_FILES` 并写清为什么 | 评审看原因 |
+| R12 起播状态重置 | 从头播 / 带进度续播只许转调唯一实现 `play(...resumeAt:)` | 把重置写回唯一实现，入口只做转发；不许再抄第二份 | 无逃逸口（重置必须一份） |
+| R13 滚动/键盘策略 | `delaysContentTouches` / `keyboardDismissMode` 只许在 `Services/ScrollTouchPolicy.swift` 设置 | 页面里用原生 `.scrollDismissesKeyboard(...)`；按下即时反馈由全局策略装一次 | 无逃逸口（全局策略只许一份） |
+| R14 Tab 预热 | Tab 页面只许真的点开才建：`RootTabView` 禁 `Task.sleep`，`visited.insert(` 只许 2 处 | 删掉预热循环；觉得慢就修「切页时重建视图描述」，不是假造访问 | 无逃逸口（假访问会让首见淡入失效） |
 | R2 `searchRanked` | 从候选里挑歌必须走 `TrackSeedResolver` | 改调 `TrackSeedResolver`；只展示 → 进白名单并标 `// search-pool-ok` | 评审看原因 |
 | R3 归一化函数 | 不许新增"歌名归一化/相似度" | 用 `NameMatch`；另有语义 → 进 `NORMALIZER_OK_FILES` 并写清是哪个问题 | 评审看原因 |
-| R4 超时数值 | 同一个值不许跨 2+ 文件写死 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` | 评审看原因 |
+| R4 超时数值 | 同一个值不许跨 2+ 文件写死；默认参数、非 static 的 `let`、定义文件自己的字面量都算 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` 写清为什么 | 评审看原因 |
 | R5 启动图/开屏颜色 | 启动图（系统画）和开屏（App 画）必须是同一个固定颜色 | 把 colorset 的 dark 变体删掉；开屏改 `splashPaper`；启动图色名与 `splashPaper` 对齐 | 无逃逸口（2026-12-11 老板定：启动图只能固定一种颜色） |
 | R6 联想面板进场 | 不许 `.move(edge: .top)`，参照系是搜索框不是屏幕顶 | 改 `.scale(scale:anchor: .top)` 或纯 `.opacity`；确实要整屏滑落 → 标 `// entry-from-screen-top-ok` 写原因 | 评审看原因 |
 | R7 启动图上的图 | 必须是资产目录里的单变体图（不许有深/浅两套） | 给启动图单独做一套颜色的 imageset（如 `LaunchMarkSolid`），不要复用带 appearance 变体的图 | 无逃逸口（启动图只能有一套颜色） |
 | R8 首屏数据 | `BiliChartView.load()` 不许 `withAnimation` | 首屏直接赋值；切换动画放 `apply` / `select`；确实要入场动画 → 标 `// first-load-animated-ok` 写原因 | 评审看原因 |
 | R9 榜单行展示 | 封面/歌名/歌手只认榜单那一份 | 行里直接用 `item.title` / `item.cover` / `subtitle(item)`；解析结果（`resolved`）只用于播放与定位 | 无逃逸口（老板要求"加载出来始终如一"） |
+| R10 诊断参与判断 | 诊断读数不许出现在 `guard` / `if` 里（`hadLongGap` 直接禁用） | 判断改回只看数据本身；诊断只写日志、只在调试界面显示 | 无逃逸口（诊断不许改行为） |
+| R11 启动固定延时 | `JZMusicHelperApp.swift` 里不许用 `Task.sleep` / `asyncAfter` 排序启动动作 | 改成 `await LaunchGate.shared.waitForSplash()`（等开屏这个真信号）；迁移/回填自己带状态（完成标记 + 进度 + 失败上限） | 无逃逸口（启动顺序不许用秒数猜） |
+| 识曲时长（断言） | 候选没时长 → `pick` 必须返回 nil；同距离时保持搜索排序、不挑短的 | 恢复"按证据选"；确实要放宽，先在 `SelfTest` 改断言并在这里写理由 | 评审看原因 |
+| 收藏指纹迁移（断言） | 待补队列只收「没指纹且失败 < 3 次」的；全部补上或放弃后必须标记完成，不许每次启动都重跑 | 恢复"有状态迁移"；确实要放宽，先在 `SelfTest` 改断言并在这里写理由 | 评审看原因 |
+| 预取剩余时间（断言） | 时长未知时按「已播 × 2」估总长；算不出来就不预取；重试只在还有可用后端时发生 | 恢复"用真时长"；确实要改估算口径，先在 `SelfTest` 改断言并在这里写理由 | 评审看原因 |
 
 ## 已知失败（环境限制，不算判不过；CI 上要真绿）
 
 | 现象 | 为什么 | 谁放行 |
 |---|---|---|
-| 本机自测 4 条 `✗`：zlib 解压底座 / 裸 deflate / 真实 KRC / 合成 KRC | WSL 里 `.build/swiftcheck/mod` 的 zlib 桩 `init` 失败（`run_mini_assertions.sh` 早就记过） | `tools/dev/verify.sh` 里 `KNOWN_FAIL` 白名单；CI 上必须 0 条 |
+| 本机自测 8 条 `✗`：`zlib 解压底座可用` / `裸 deflate 可用` / `真实 KRC 解密成功` / `合成 KRC 解密成功` / `合成 QRC 解密成功` / `真实 KRC 样本能解密` / `SearchSong 查询串逐字节一致` / `Lyric 查询串逐字节一致` | 前 6 条是 WSL 的 `.build/swiftcheck/mod` 里 Compression 桩 `init` 恒失败；后 2 条是 CryptoKit 桩把 MD5 算成 `000…0`（期望 `cfeaa7ca…` / `64b79f29…`） | `tools/dev/verify.sh` 里 `KNOWN_FAIL` 白名单（按精确名字）；**CI 上是真 zlib / 真 CryptoKit，必须 0 条**。这 8 条以前看不见，是因为进程在第 1393 行就 `exit(1)` 了（见上表第 7 条） |
 | Swift 编译**不可复现**：同一份源码编两次 sha256 不同（`204cffc0` vs `298dc11e`） | 编译器/链接器有非确定性；本机 `-j 16` 并行更明显 | **二进制 sha256 不能当判据**。验收改用：编译通过 + 断言全过 + `nm` 符号表逐行一致（删注释那轮 20125 行 diff=0） |
 | WSL 每 15 分钟左右被外部强制关一次（`system.journal corrupted or uncleanly shut down`） | 宿主机内存/电源管理 | 长任务拆开跑；`run-selftest.sh` 加 `-j 16` 后全量编译 51 秒，能在窗口内跑完 |
 | GitHub Actions 的 macOS runner 偶发卡在「检出代码」40+ 分钟（timeout 都不生效） | runner 池故障 | 等它自己超时或重推；这期间改用本地判据（编译+断言+符号表），截图证据挂起 |
@@ -47,9 +66,13 @@
 | G1 | `.build/swiftcheck/run-selftest.sh` 的退出码恒为 1：它 `grep "FAIL"`，但日志里用的是 `✗`，grep 永远匹配不到 → 最后一条命令失败 → exit 1 | 这道"闸"红绿都不代表测试结果，谁拿它当判据都会被骗 | `tools/dev/verify.sh` 不再用它的退出码，自己解析日志：编译必须 `BUILD_EXIT=0`，`✗` 只放行白名单 |
 | G2 | 两个验证进程同时跑会互相踩：`run-selftest.sh` 每次 `rm -rf selftest-flat` 重建，另一个进程报 `input file ... was modified during the build` | 并行跑验证会得到假失败 | 一次只跑一个验证；`verify.sh` 开头不加锁（暂以流程约束） |
 | G3 | 日志合并导致失败计数翻倍：`run-selftest.sh` 的 `tail -4` 和程序全文各出现一遍 `✗`，4 条被数成 8 条 | 数字失真，看起来"变差了" | `verify.sh` 用 `sort -u` 去重；`evidence.py` 用 set 去重 |
+| G4 | `verify.sh` 不检查测试进程有没有跑到底：`exit(1)` 提前退出时，"只跑了 323 条"和"跑完 1943 条"都显示 `✔ 测试`（2026-12-11 发现，实际只跑了 16.6%） | 判据把"没跑"当成"通过"——比没有闸更危险 | 见第 7 条的三道闸（结果行 / section 数 / 断言数） |
 
 ## 待铸（还没变成闸的）
 
+- **调用处直接写 `timeout: 12`**（没有类型标注）逃过 R4：`SourceAdapters.swift` 有 10 / 12 / 15，
+  `SearchAdapters.swift` 有 2 / 3 / 4 / 6。它不产生新常量，但同样让"唯一入口"失效；
+  要统一就得动网络超时数值，属于单独一包（改完要验弱网起播时长）。
 - **两套判据**：本机 `tools/dev/verify.sh` 和 CI `.github/workflows/ios-ipa.yml` 的
   logic-tests 各有一份"lint → 测试"命令。CI 跑在 macOS、用真 Compression；本机 WSL 用
   `.build/swiftcheck/mod` 桩。现在两边靠注释约束"同一份文件清单"，没有机制保证不漂。

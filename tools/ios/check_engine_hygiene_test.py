@@ -288,6 +288,226 @@ def main() -> int:
         if code != 1 or "R9" not in out:
             failures.append(f"R9 没拦住：exit={code}\n{out[:500]}")
 
+    # 12) 默认参数值在两个文件各写一遍 → 必须红（2026-12-11 加：`timeout: TimeInterval = 15`
+    #     这种写法以前完全逃过 R4，APIClient 自己就抄了 6 份 15）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/A.swift", "func a(timeout: TimeInterval = 5) async {}\n")
+        write(root, "Services/B.swift", "func b(timeout: TimeInterval = 5) async {}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R4" not in out:
+            failures.append(f"R4 默认参数样本没红：exit={code}\n{out[:500]}")
+
+    # 13) 非 static 的实例常量在两个文件各写一遍 → 必须红
+    #     （`private let timeout: TimeInterval = 5`，CoverResolver 抄了 5 份）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/A.swift", "final class A { let timeout: TimeInterval = 5 }\n")
+        write(root, "Services/B.swift", "final class B { let timeout: TimeInterval = 5 }\n")
+        code, out = run_gate(root)
+        if code != 1 or "R4" not in out:
+            failures.append(f"R4 实例常量样本没红：exit={code}\n{out[:500]}")
+
+    # 14) 定义文件自己写死同一个值 → 必须红（以前 APIClient.swift 被整个跳过，
+    #     于是"唯一入口"自己可以有 6 个第二真值源）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/APIClient.swift",
+              CONST_DEF + "func fetch(timeout: TimeInterval = 8) async {}\n")
+        write(root, "Services/A.swift", "func a(timeout: TimeInterval = 8) async {}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R4" not in out:
+            failures.append(f"R4 定义文件自己重复没红：exit={code}\n{out[:500]}")
+
+    # 15) 全部引用 NetTimeouts → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/A.swift", "func a(timeout: TimeInterval = NetTimeouts.standard) async {}\n")
+        write(root, "Services/B.swift", "final class B { let timeout: TimeInterval = NetTimeouts.standard }\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R4 统一引用样本没绿：exit={code}\n{out[:500]}")
+
+    # 16) 诊断读数参与产品判断（`hadLongGap`）→ 必须红
+    #     （2026-12-11：DownloadsTabView 曾拿"刚才卡过没有"决定要不要继续铺行）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/DownloadsTabView.swift",
+              "func fillStep() {\n    guard visibleLimit < target, !PerfProbe.hadLongGap else { return }\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R10" not in out:
+            failures.append(f"R10 没拦住：exit={code}\n{out[:500]}")
+
+    # 17) 启动入口用固定延时排序 → 必须红（R11：收藏回填曾经 sleep 3s + 服务里再 5s，
+    #     每次启动只补 3 首，300 首没指纹的收藏要 100 次启动才补齐）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "JZMusicHelperApp.swift",
+              "import SwiftUI\nstruct JZMusicHelperApp {\n    init() {\n"
+              "        Task { try? await Task.sleep(nanoseconds: 3_000_000_000) }\n"
+              "    }\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R11" not in out:
+            failures.append(f"R11 没拦住：exit={code}\n{out[:500]}")
+
+    # 18) 启动等 LaunchGate 的真信号 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "JZMusicHelperApp.swift",
+              "import SwiftUI\nstruct JZMusicHelperApp {\n    init() {\n"
+              "        Task { await LaunchGate.shared.waitForSplash() }\n"
+              "    }\n}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R11 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 19) 页面里直接调 QueueScope.pair → 必须红（R1c：pair 会安静退成单曲队列，
+    #     闸以前只认 playSingle( 这个名字）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SomeView.swift",
+              "func go() {\n    let scope = QueueScope.pair(songs, tapped: song)\n"
+              "    play(queue: scope.songs, startAt: scope.index)\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R1c" not in out:
+            failures.append(f"R1c 没拦住：exit={code}\n{out[:500]}")
+
+    # 20) 页面里自己拼播放队列 → 必须红（R1d：16 个列表页各写一遍，口径各不相同）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SomeView.swift",
+              "func go() {\n    player.play(queue: songs, startAt: 0)\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R1d" not in out:
+            failures.append(f"R1d 没拦住：exit={code}\n{out[:500]}")
+
+    # 21) 页面只调 SongListPlay、pair 只在入口里出现 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/SongListPlay.swift",
+              "enum SongListPlay {\n"
+              "    static func play(_ list: [Song], tapped: Song) -> Bool {\n"
+              "        guard let scope = QueueScope.pair(list, tapped: tapped) else { return false }\n"
+              "        play(queue: scope.songs, startAt: scope.index)\n"
+              "        return true\n    }\n}\n")
+        write(root, "Views/SomeView.swift",
+              "func go() {\n    _ = SongListPlay.play(songs, tapped: song)\n}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R1c/R1d 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 22) 两条起播入口各抄一遍状态重置 → 必须红（R12：车载续播走带进度那条，
+    #     下次加一个必须重置的状态，改一处忘一处就带脏状态起播）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/AudioPlayer.swift",
+              "final class PlayerEngine {\n"
+              "    func play(queue songs: [Song], startAt start: Int) {\n"
+              "        heartbeat.trackEnded(listened: preciseTime, completed: false)\n"
+              "        queue = songs\n    }\n"
+              "    func play(queue songs: [Song], startAt start: Int, positionSeconds: Double) {\n"
+              "        heartbeat.trackEnded(listened: preciseTime, completed: false)\n"
+              "        queue = songs\n    }\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R12" not in out:
+            failures.append(f"R12 没拦住：exit={code}\n{out[:500]}")
+
+    # 23) 两个入口只转调、共用唯一实现 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/AudioPlayer.swift",
+              "final class PlayerEngine {\n"
+              "    func play(queue songs: [Song], startAt start: Int) {\n"
+              "        play(queue: songs, startAt: start, resumeAt: nil)\n    }\n"
+              "    func play(queue songs: [Song], startAt start: Int, positionSeconds: Double) {\n"
+              "        play(queue: songs, startAt: start, resumeAt: positionSeconds)\n    }\n"
+              "    private func play(queue songs: [Song], startAt start: Int, resumeAt: Double?) {\n"
+              "        queue = songs\n    }\n}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R12 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 24) 页面里自己改 UIKit 滚动策略 → 必须红（R13：以前每个 SongRow 挂一个 1×1 view
+    #     去改 delaysContentTouches，长列表里每行一次父链遍历）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SomeView.swift",
+              "func fix(_ scroll: UIScrollView) {\n"
+              "    scroll.delaysContentTouches = false\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R13" not in out:
+            failures.append(f"R13 没拦住：exit={code}\n{out[:500]}")
+
+    # 25) 策略只在唯一入口设置、页面用原生键盘收起 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/ScrollTouchPolicy.swift",
+              "enum ScrollTouchPolicy {\n"
+              "    static func apply(_ scroll: UIScrollView) {\n"
+              "        if scroll.delaysContentTouches { scroll.delaysContentTouches = false }\n"
+              "    }\n}\n")
+        write(root, "Views/SomeView.swift",
+              "func list() -> some View {\n"
+              "    List {}.scrollDismissesKeyboard(.interactively)\n}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R13 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 26) Tab 预热用睡眠串 → 必须红（R14：2.5 秒后把 5 个页面的 .task 一起点火）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/RootTabView.swift",
+              "struct RootTabView: View {\n    var body: some View {\n"
+              "        tabPages.task {\n"
+              "            try? await Task.sleep(nanoseconds: 2_500_000_000)\n"
+              "            visited.insert(.favorites)\n        }\n    }\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R14" not in out:
+            failures.append(f"R14 没拦住（睡眠预热）：exit={code}\n{out[:500]}")
+
+    # 27) 假造 visited（不动睡眠也逃不掉）→ 必须红
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/RootTabView.swift",
+              "struct RootTabView: View {\n"
+              "    func prewarm() {\n"
+              "        visited.insert(.favorites)\n"
+              "        visited.insert(.recognize)\n"
+              "        visited.insert(.downloads)\n"
+              "    }\n"
+              "    func appear() { visited.insert(router.tab) }\n}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R14" not in out:
+            failures.append(f"R14 没拦住（假 visited）：exit={code}\n{out[:500]}")
+
+    # 28) 只有「首次挂载 + 切页」两处插入 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/RootTabView.swift",
+              "struct RootTabView: View {\n"
+              "    func appear() { visited.insert(router.tab) }\n"
+              "    func reveal(_ tab: Tab) { visited.insert(tab) }\n}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R14 合规样本没绿：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:
@@ -297,7 +517,13 @@ def main() -> int:
         return 1
 
     print("✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / "
-          "R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦）")
+          "R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦 / "
+          "R4 默认参数红·实例常量红·定义文件自身重复红·统一引用绿 / "
+          "R10 诊断参与判断红 / R11 启动固定延时红·等真信号绿 / "
+          "R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / "
+          "R12 起播重置抄两份红·只转调唯一实现绿 / "
+          "R13 页面改滚动策略红·只在唯一入口设置绿 / "
+          "R14 睡眠预热红·假 visited 红·按需构建绿）")
     return 0
 
 

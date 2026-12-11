@@ -434,43 +434,10 @@ final class PlayerEngine {
 
 
 
-    func playSingle(_ song: Song) {
-        play(queue: [song], startAt: 0)
-    }
-
-
-
-
 
 
     func play(queue songs: [Song], startAt start: Int) {
-        guard !songs.isEmpty else { return }
-        attachSystemIfNeeded()
-        let target = min(max(start, 0), songs.count - 1)
-        if PlaybackRules.shouldReuseCurrentSong(currentID: currentSong?.id,
-                                                targetID: songs[target].id,
-                                                hasLoadedItem: player.currentItem != nil,
-                                                hasError: errorText != nil) {
-            adoptQueue(songs, at: target)
-            return
-        }
-
-        heartbeat.trackEnded(listened: preciseTime, completed: false)
-        stopCurrentForSwitch()
-        queue = songs
-        index = target
-        currentSong = songs[target]
-        rejectedSourceURLs.removeAll(); rejectedFingerprints.removeAll()
-        consecutiveSkips = 0
-        sameSongSwitches = 0
-        plannedNext = nil
-        prefetchSongID = nil
-        shuffleHistory.reset()
-        resetProgress()
-        prepareLyrics(for: songs[target])
-        syncHeartbeatSeed(songs[target])
-        beginResolveBackgroundTask()
-        beginLoad()
+        play(queue: songs, startAt: start, resumeAt: nil)
     }
 
 
@@ -490,14 +457,39 @@ final class PlayerEngine {
 
 
     func play(queue songs: [Song], startAt start: Int, positionSeconds: Double) {
+        play(queue: songs, startAt: start, resumeAt: positionSeconds)
+    }
+
+
+    private func play(queue songs: [Song], startAt start: Int, resumeAt: Double?) {
         guard !songs.isEmpty else { return }
         attachSystemIfNeeded()
         let target = min(max(start, 0), songs.count - 1)
+        if resumeAt == nil,
+           PlaybackRules.shouldReuseCurrentSong(currentID: currentSong?.id,
+                                                targetID: songs[target].id,
+                                                hasLoadedItem: player.currentItem != nil,
+                                                hasError: errorText != nil) {
+            adoptQueue(songs, at: target)
+            return
+        }
         heartbeat.trackEnded(listened: preciseTime, completed: false)
         stopCurrentForSwitch()
         queue = songs
         index = target
         currentSong = songs[target]
+        resetForNewQueue()
+        if let resumeAt, resumeAt.isFinite, resumeAt > 0 {
+            pendingRestoreSeconds = max(0, resumeAt)
+        }
+        prepareLyrics(for: songs[target])
+        syncHeartbeatSeed(songs[target])
+        beginResolveBackgroundTask()
+        beginLoad()
+    }
+
+
+    private func resetForNewQueue() {
         rejectedSourceURLs.removeAll(); rejectedFingerprints.removeAll()
         consecutiveSkips = 0
         sameSongSwitches = 0
@@ -505,11 +497,6 @@ final class PlayerEngine {
         prefetchSongID = nil
         shuffleHistory.reset()
         resetProgress()
-        pendingRestoreSeconds = positionSeconds.isFinite ? max(0, positionSeconds) : 0
-        prepareLyrics(for: songs[target])
-        syncHeartbeatSeed(songs[target])
-        beginResolveBackgroundTask()
-        beginLoad()
     }
 
 
@@ -918,19 +905,11 @@ final class PlayerEngine {
 
 
     private func maybePrefetchNext() {
-        let remaining = duration - currentTime
-        var should = PrefetchRules.shouldPrefetch(remainingSec: remaining,
+        let remaining = PrefetchRules.remainingSeconds(duration: duration, elapsed: currentTime)
+        let should = PrefetchRules.shouldPrefetch(remainingSec: remaining,
                                                   hasItem: player.currentItem != nil,
                                                   isResolving: isResolving,
                                                   mode: mode)
-
-
-
-        if !should, !(duration > 0), player.currentItem != nil,
-           !isResolving, (mode == .listLoop || mode == .shuffle), currentTime >= 60 {
-            should = true
-            PlaybackTrace.shared.log("预取兜底", "时长未知，已播 \(Int(currentTime))s")
-        }
         guard should else { return }
         let next: Int
         if let planned = plannedNext,
@@ -963,13 +942,17 @@ final class PlayerEngine {
 
         if PlaybackCache.shared.hasComplete(song) { return }
         if pendingStream?.songID == song.id || pendingLocal?.songID == song.id { return }
-        var src = await resolveForPrefetch(song: song)
-        if src == nil, !Task.isCancelled {
-
-
-            try? await Task.sleep(nanoseconds: 5_000_000_000)
-            guard !Task.isCancelled, prefetchSongID == song.id else { return }
+        var src: StreamSource?
+        for attempt in 1...PrefetchRules.maxResolveAttempts {
             src = await resolveForPrefetch(song: song)
+            if src != nil { break }
+            let canRetry = attempt < PrefetchRules.maxResolveAttempts
+                && !Task.isCancelled
+                && prefetchSongID == song.id
+                && DownloadResolver.hasAvailableBackend(for: song)
+            guard canRetry else { break }
+            try? await Task.sleep(nanoseconds: UInt64(PrefetchRules.retryDelaySeconds * 1_000_000_000))
+            guard !Task.isCancelled, prefetchSongID == song.id else { return }
         }
         guard !Task.isCancelled, prefetchSongID == song.id else { return }
         guard let src else {
@@ -2241,20 +2224,21 @@ final class PlayerEngine {
     private func scheduleLyricsRetry(for song: Song, targetSec: Int) {
         lyricsRetryTask?.cancel()
         lyricsRetryTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard let self, !Task.isCancelled else { return }
-            guard self.currentSong?.id == song.id, self.lyrics.isEmpty,
-                  !self.isLoadingLyrics else { return }
-            self.isLoadingLyrics = true
-            let result = await LyricsService.shared.fetch(song, audioSec: targetSec, force: true)
-            guard self.currentSong?.id == song.id else {
-                self.isLoadingLyrics = false
-                return
-            }
-            if let result, !result.lines.isEmpty {
-                self.adoptLyrics(result, for: song)
-                self.lyricsFailure = ""
-            } else {
+            for _ in 0..<LyricsUXRules.retryAttempts {
+                try? await Task.sleep(
+                    nanoseconds: UInt64(LyricsUXRules.retryDelaySeconds * 1_000_000_000))
+                guard let self, !Task.isCancelled else { return }
+                guard self.currentSong?.id == song.id, self.lyrics.isEmpty,
+                      !self.isLoadingLyrics else { return }
+                self.isLoadingLyrics = true
+                let result = await LyricsService.shared.fetch(song, audioSec: targetSec, force: true)
+                guard self.currentSong?.id == song.id else { return }
+                if let result, !result.lines.isEmpty {
+                    self.adoptLyrics(result, for: song)
+                    self.lyricsFailure = ""
+                    return
+                }
+                self.lyricsFailure = await LyricsService.shared.failureReason()
                 self.isLoadingLyrics = false
             }
         }

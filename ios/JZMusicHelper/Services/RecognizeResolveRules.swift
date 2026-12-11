@@ -19,6 +19,7 @@ enum RecognizeResolveRules {
 
 
     static func pick(from songs: [Song], candidate: RecognizeCandidate) -> Song? {
+        guard candidate.durationSec > 0 else { return nil }
         let studio = songs.filter {
             NameMatch.titleMatches(candidate.title, $0.name)
                 && NameMatch.singerMatches(candidate.artist, $0.singer)
@@ -72,7 +73,7 @@ enum RecognizeResolveRules {
             let ca = StudioPick.isCleanTitle(a.name)
             let cb = StudioPick.isCleanTitle(b.name)
             if ca != cb { return ca && !cb }
-            return a.duration < b.duration
+            return false
         }
     }
 

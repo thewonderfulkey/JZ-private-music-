@@ -91,7 +91,7 @@ enum LaunchBreadcrumbs {
     }
 
 
-    private static func snapshotLine() -> String {
+    private static func snapshotParts() -> String {
         lock.lock()
         let page = pageName
         let snapshot = facts
@@ -107,8 +107,13 @@ enum LaunchBreadcrumbs {
         for key in snapshot.keys.sorted() where !["列表", "来源", "翻页"].contains(key) {
             parts.append("\(key)=\(snapshot[key] ?? "")")
         }
-        parts.append("内存=\(String(format: "%.0f", CrashReporter.residentMB()))MB")
-        return "\(CrashReporter.stamp()) · " + parts.joined(separator: " · ") + "\n"
+        return parts.joined(separator: " · ")
+    }
+
+
+    private static func snapshotLine(_ parts: String) -> String {
+        "\(CrashReporter.stamp()) · " + parts
+            + " · 内存=\(String(format: "%.0f", CrashReporter.residentMB()))MB\n"
     }
 
 
@@ -121,12 +126,18 @@ enum LaunchBreadcrumbs {
         guard !snapshotStarted else { return }
         snapshotStarted = true
         Task { @MainActor in
-
-
+            var lastParts = ""
+            var lastWriteAt = Date.distantPast
             while !Task.isCancelled {
-                let line = snapshotLine()
-                writeQueue.async {
-                    CrashReporter.overwrite(line, to: "state.log", in: CrashReporter.directory())
+                let parts = snapshotParts()
+                let now = Date()
+                if parts != lastParts || now.timeIntervalSince(lastWriteAt) >= 60 {
+                    lastParts = parts
+                    lastWriteAt = now
+                    let line = snapshotLine(parts)
+                    writeQueue.async {
+                        CrashReporter.overwrite(line, to: "state.log", in: CrashReporter.directory())
+                    }
                 }
                 do {
                     try await Task.sleep(nanoseconds: 1_000_000_000)

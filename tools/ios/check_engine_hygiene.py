@@ -16,6 +16,8 @@ R1 播放范围：`playSingle(` 只许出现在 `Services/AudioPlayer.swift`（�
    写 `playSingle` 就等于把"点中的那一首"当成整份播放列表。
    兜底确实需要单曲的（例如筛着歌手时行不在当前范围内）在行尾加注释
    `// queue-fallback-ok`，并在旁边写一句为什么这里只能是单曲。
+   2026-12-11：`playSingle` 本体已删除（最后一个调用点是下载页的兜底，已改成报错），
+   这条规则从此是绊线——谁再引出这个名字，闸就红。
 
 R1b 同一类的另一种写法：`play(queue: [` （传一个只有一首的字面量队列）。
    唯一合法的用法是"先播点中的那首、其余后台解析后 append"（榜单类），
@@ -40,6 +42,14 @@ R4 超时/阈值常量：同一个超时数值不许在 2 个以上文件里各�
     说明"这件事"没有唯一入口——调一处忘一处，行为就会悄悄漂。
     统一放 `Services/APIClient.swift` 顶部的 `NetTimeouts`，各处引用名字（值一个字都不许变）。
 
+    2026-12-11 补三种漏网的写法（当时本机判据只跑了 17% 的断言，这些一律看不见）：
+      · 默认参数：`timeout: TimeInterval = 15`（APIClient 自己抄了 6 份 15）
+      · 实例常量：`private let timeout: TimeInterval = 5`（CoverResolver 抄了 5 份）
+      · 定义文件不再整文件跳过：`APIClient.swift` 自己的字面量也要参与统计，
+        否则"唯一入口"自己就有 7 个第二真值源。
+    仍然不查的一种：调用处直接写 `timeout: 12`（没有类型标注）。它不产生新常量，
+    但会绕开唯一入口；这条记在 REPEAT-OFFENSES.md 的"待铸"里。
+
 R5 入口画面（2026-12-11 加）：启动图和开屏必须是**同一个固定颜色**。
     老板当天报障："浅色主题打开先黑再白"——启动图用的是会变色的 `Paper`（有深色版），
     系统按"手机是深色"画了黑启动图；界面却被 `.preferredColorScheme` 强制成浅色。
@@ -63,6 +73,55 @@ R9 榜单行展示（2026-12-11 加）：行的封面/歌名/歌手不许用"解
     老板报「二创榜《雨爱》点击后封面变了」——因为行先用榜单那份信息，等解析落地又换成
     匹配到的歌（`resolved[...]`）。他要"加载出来显示后始终如一"，所以展示只认榜单那份；
     解析结果只用于播放。
+
+R10 诊断不许决定产品行为（2026-12-11 加）：`hadLongGap` 全仓禁用。
+    `DownloadsTabView.fillStep` 曾经写成「卡顿过就不铺行」：主线程只要卡过一次 >150ms，
+    下载列表的预铺就从 80 行掉回 8 行（`DownloadListPaging.fillTarget` / `firstFrame`）。
+    用户看到的是「同一次启动，列表有时铺满、有时只有前几行」，而且取决于刚才卡不卡，
+    没法复现。诊断只能写日志、只能在调试界面里显示，不能参与 `guard` / `if`。
+
+R11 启动顺序不许用固定延时排序（2026-12-11 加）：`JZMusicHelperApp.swift` 里禁用
+    `Task.sleep` / `asyncAfter`。收藏指纹回填曾经写成「启动后 sleep 3 秒 → 服务里再
+    sleep 5 秒 → 每次启动只补 3 首」：300 首没指纹的收藏要 100 次启动才补齐，中间
+    用户一直看到重复的收藏，而且没人知道它补到哪了。启动顺序必须等真事件
+    （`await LaunchGate.shared.waitForSplash()`），迁移自己要有完成状态，不靠秒数猜。
+
+R1c 队列口径的根（2026-12-11 加）：`QueueScope.pair(` 只许出现在
+    `Services/SongListPlay.swift`。`pair` 以前在「点中的歌不在列表里」时**安静地返回
+    单曲队列** `([tapped], 0)`——闸只认 `playSingle(` 这个名字，于是用完全合规的写法
+    就能让「点一行 = 只播一首」。现在 `pair` 返回可选值，`nil` 必须被处理；
+    而处理它的唯一地方就是 `SongListPlay`。
+
+R1d 「点一行 = 这一列当队列」只许有一个入口（2026-12-11 加）：`play(queue:`
+    全仓只许出现在 4 个文件——播放引擎定义（`AudioPlayer`）、唯一入口
+    （`SongListPlay`）、B 站列表的「先播已解析的、其余陆续 append」（`BiliChart`，
+    R1b 白名单同一条）、车载续播/热歌（`CarAudioAutoPlay`）。审计那天 16 个列表页里
+    15 个在各自手写这段队列逻辑：同一个动作在不同页播的列表不一样（搜索页用筛后的、
+    歌手页用未筛的），下一个人复制哪个模板就继承哪个口径。
+    页面里要播一列歌，只有一个写法：`SongListPlay.play(list, tapped:on:)` /
+    `SongListPlay.playAll(list, on:)`。
+
+R12 起播状态重置只许有一份（2026-12-11 加）：`AudioPlayer` 的两条公开入口
+    （从头播 / 带进度续播）只许转调到唯一的私有实现（`resumeAt:`）。审计那天这段
+    20 行状态重置抄了两遍，只差一行 `pendingRestoreSeconds`——下次给播放器加一个
+    「必须重置」的状态，改了一处忘一处，车载续播（走带进度那条）就带着上一首的脏
+    状态起播，表现为「跳到别处 / 刚播就切」，极难复现。
+
+R13 滚动/键盘的 UIKit 策略只有一个入口（2026-12-11 加）：`delaysContentTouches`
+    和 `keyboardDismissMode` 只许在 `Services/ScrollTouchPolicy.swift` 里设置。
+    以前为了让按下立刻高亮，每个 `SongRow` 都挂了一个 1×1 的 `UIViewRepresentable`，
+    在 `updateUIView` 里往上遍历父链改 `delaysContentTouches`（长列表里每行一次）；
+    为了键盘拖动收起，又在每次键盘弹出时 DFS 整棵视图树改 `keyboardDismissMode`。
+    现在改为：前者在 `UIScrollView.didMoveToWindow` 装一次全局策略，后者用原生
+    `.scrollDismissesKeyboard(.interactively)`。页面里再出现这两个属性就是又开了一套。
+
+R14 Tab 页面只许被「真的点开」时才建（2026-12-11 加）：`RootTabView.swift` 里
+    `visited.insert(` 只许 2 处（首次挂载 + `reveal`），且不许再用 `Task.sleep` 串预热。
+    v2.4.223 为修「切 Tab 卡 1.36 秒」加过一段「等 2.5 秒后每 600ms 把一个 Tab 塞进
+    visited」的预热：效果是 5 个页面的 `.task` / `.onAppear` 在冷启动 2.5 秒后一起
+    触发（一波并发请求），而 `FirstVisitReveal` 的淡入在页面还藏着的时候就已经放完
+    ——「首次进入有淡入」这个设计从此失效。切 Tab 卡的真根因是页面视图描述整棵重建，
+    已经用 `TabPagesContainer: Equatable` 修掉了，不需要假造访问。
 
 用法（仓库根目录）：python tools/ios/check_engine_hygiene.py
 退出码 0 = 通过。
@@ -119,12 +178,16 @@ NORMALIZER_RE = re.compile(
 )
 
 # R4：唯一允许定义"网络超时数值"的文件。
-# 只认两种写法——`xxx.timeoutInterval = 数字` 和 `static let xxxTimeout[: TimeInterval] = 数字`。
-# `window` / `deadline` / `ttl` 是别的语义（等待窗口、链路截止、缓存寿命），不在此列。
+# 只认三种写法——`xxx.timeoutInterval = 数字`、`let xxxTimeout: TimeInterval = 数字`
+# （static 也算）和默认参数 `timeout: TimeInterval = 数字`。
+# `window` / `deadline` / `ttl` 是别的语义（等待窗口、链路截止、缓存寿命），只有带
+# `: TimeInterval = 数字` 的默认参数才收（那是"这个函数的超时默认值"）。
 TIMEOUT_DEF_FILE = "Services/APIClient.swift"
 TIMEOUT_PATTERNS = (
     re.compile(r"timeoutInterval(?:ForRequest)?\s*=\s*([0-9]+(?:\.[0-9]+)?)"),
-    re.compile(r"static let \w*[Tt]imeout\w*\s*(?::\s*TimeInterval)?\s*=\s*([0-9]+(?:\.[0-9]+)?)"),
+    re.compile(r"\blet\s+\w*[Tt]imeout\w*\s*(?::\s*TimeInterval)?\s*=\s*([0-9]+(?:\.[0-9]+)?)"),
+    re.compile(r"\b(?:timeout|deadline|window|budget)\s*:\s*TimeInterval\s*=\s*"
+               r"([0-9]+(?:\.[0-9]+)?)"),
 )
 # 确实必须单独一个值的（第三方接口限定、探测 vs 抓取），在行尾或上一行标一句
 TIMEOUT_DUP_ESCAPE = "timeout-dup-ok"
@@ -147,6 +210,33 @@ BILI_VIEW_FILE = ROOT / "Views/BiliChartView.swift"
 BILI_LOAD_ESCAPE = "first-load-animated-ok"
 # R9：榜单行的展示字段只认榜单那一份，不许被解析结果覆盖
 BILI_DISPLAY_BAD = ("resolved[item.id]?.picURL", "resolved[item.id]?.name")
+# R10：诊断不许决定产品行为。`hadLongGap` 曾经直接写在铺行的 guard 里（见文件头）。
+DIAG_LEAK_BAD = "hadLongGap"
+# R11：启动顺序只许等事件（LaunchGate），不许用秒数猜（见文件头）。
+APP_ENTRY_FILE = ROOT / "JZMusicHelperApp.swift"
+STARTUP_DELAY_BAD = ("Task.sleep", "asyncAfter")
+# R1c：`QueueScope.pair` 只有唯一入口自己可以调（它负责处理 nil）。
+QUEUE_PAIR_OK_FILES = {"Services/SongListPlay.swift"}
+# R1d：`play(queue:` 只许出现在这几个文件（见文件头）。
+QUEUE_PLAY_OK_FILES = {
+    "Services/AudioPlayer.swift",
+    "Services/SongListPlay.swift",
+    "Services/BiliChart.swift",
+    "Services/CarAudioAutoPlay.swift",
+}
+# R12：起播状态重置只许有一份（见文件头）。
+PLAYER_FILE = ROOT / "Services/AudioPlayer.swift"
+PLAYER_PLAIN_ENTRY = "func play(queue songs: [Song], startAt start: Int) {"
+PLAYER_RESUME_ENTRY = ("func play(queue songs: [Song], startAt start: Int, "
+                       "positionSeconds: Double) {")
+PLAYER_SINGLE_IMPL = ("private func play(queue songs: [Song], startAt start: Int, "
+                      "resumeAt: Double?)")
+# R13：滚动/键盘的 UIKit 策略只许在唯一入口里设置（见文件头）。
+SCROLL_POLICY_OK_FILES = {"Services/ScrollTouchPolicy.swift"}
+SCROLL_POLICY_BAD = ("delaysContentTouches", "keyboardDismissMode")
+# R14：Tab 页面不许假造访问来预热（见文件头）。
+ROOT_TAB_FILE = ROOT / "Views/RootTabView.swift"
+ROOT_TAB_MAX_VISITS = 2
 
 
 def swift_files() -> list[Path]:
@@ -328,6 +418,94 @@ def bili_display_problems() -> list[str]:
     return out
 
 
+def diagnostics_leak_problems() -> list[str]:
+    """R10：诊断状态不许参与产品判断（`hadLongGap` 这类"读数改行为"一律禁）。"""
+    out: list[str] = []
+    for path in swift_files():
+        name = rel(path)
+        for lineno, line in enumerate(read_text(path).splitlines(), 1):
+            if DIAG_LEAK_BAD in strip_comment_hash(line):
+                out.append(
+                    f"{name}:{lineno}  R10 用 {DIAG_LEAK_BAD} 让诊断决定产品行为 —— "
+                    f"诊断只能写日志；铺行/渲染这类判断必须只看数据本身"
+                )
+    return out
+
+
+def startup_delay_problems() -> list[str]:
+    """R11：启动顺序只许等真事件（LaunchGate），不许用固定延时排序。"""
+    out: list[str] = []
+    if not APP_ENTRY_FILE.exists():
+        return out
+    for lineno, line in enumerate(read_text(APP_ENTRY_FILE).splitlines(), 1):
+        code = strip_comment_hash(line)
+        for bad in STARTUP_DELAY_BAD:
+            if bad in code:
+                out.append(
+                    f"JZMusicHelperApp.swift:{lineno}  R11 启动里用 {bad} 猜等待时间 —— "
+                    f"改成 await LaunchGate.shared.waitForSplash()；迁移要有完成状态，"
+                    f"不许靠「等几秒 + 每次几首」慢慢磨"
+                )
+    return out
+
+
+def player_play_merge_problems() -> list[str]:
+    """R12：从头播 / 带进度续播只许有一个状态重置实现（两个公开入口只许转调）。"""
+    out: list[str] = []
+    text = read_text(PLAYER_FILE)
+    if not text:
+        return out
+    if PLAYER_SINGLE_IMPL not in text:
+        out.append(
+            "Services/AudioPlayer.swift  R12 找不到唯一的起播实现 "
+            "`private func play(queue:startAt:resumeAt:)` —— 两条入口必须共用它，"
+            "否则下次加一个必须重置的状态，只改一处、另一条路径带脏状态"
+        )
+    for entry, must_call in ((PLAYER_PLAIN_ENTRY, "resumeAt: nil"),
+                             (PLAYER_RESUME_ENTRY, "resumeAt: positionSeconds")):
+        idx = text.find(entry)
+        if idx < 0:
+            out.append(
+                f"Services/AudioPlayer.swift  R12 找不到入口 `{entry}` —— "
+                f"起播入口只剩一个实现也不行（调用方要用）"
+            )
+            continue
+        body = balanced_block(text, idx)
+        if must_call not in body:
+            out.append(
+                f"Services/AudioPlayer.swift  R12 入口 `{entry}` 没有转调唯一实现 —— "
+                f"它必须只做 `{must_call}` 的转发；状态重置抄第二份就是审计第 6 条"
+            )
+        if "heartbeat.trackEnded" in body:
+            out.append(
+                f"Services/AudioPlayer.swift  R12 入口 `{entry}` 里又写了一遍状态重置 —— "
+                f"重置只许在唯一实现里"
+            )
+    return out
+
+
+def tab_prewarm_problems() -> list[str]:
+    """R14：Tab 页面按需构建——不许假造 visited，也不许用睡眠串预热。"""
+    out: list[str] = []
+    text = read_text(ROOT_TAB_FILE)
+    if not text:
+        return out
+    if "Task.sleep" in text:
+        out.append(
+            "Views/RootTabView.swift  R14 又用 Task.sleep 串预热 —— Tab 页面要等用户"
+            "真的点开才建（`reveal` 已经不慢了：视图描述整棵重建已由 "
+            "`TabPagesContainer: Equatable` 修掉）"
+        )
+    visits = sum(1 for line in text.splitlines() if "visited.insert(" in strip_comment_hash(line))
+    if visits > ROOT_TAB_MAX_VISITS:
+        out.append(
+            f"Views/RootTabView.swift  R14 `visited.insert(` 出现了 {visits} 次（只该 "
+            f"{ROOT_TAB_MAX_VISITS} 次：首次挂载 + 切页）—— 多出来的那次就是「假造访问」："
+            f"它会把页面的 .task 一起触发、还会把首见淡入提前放完"
+        )
+    return out
+
+
 def main() -> int:
     problems: list[str] = []
     timeout_hits: dict[str, list[str]] = {}
@@ -358,6 +536,31 @@ def main() -> int:
                     f"// {FIRST_THEN_APPEND_ESCAPE}"
                 )
 
+            # R1c QueueScope.pair（唯一入口自己处理 nil）
+            if "QueueScope.pair(" in code and name not in QUEUE_PAIR_OK_FILES:
+                problems.append(
+                    f"{name}:{lineno}  R1c 直接调了 QueueScope.pair —— 它只该由 "
+                    f"Services/SongListPlay.swift 调用；页面里请用 "
+                    f"SongListPlay.play(list, tapped:on:)"
+                )
+
+            # R1d player.play(queue:)（点一列歌只有 SongListPlay 一个入口）
+            if "play(queue:" in code and name not in QUEUE_PLAY_OK_FILES:
+                problems.append(
+                    f"{name}:{lineno}  R1d 自己拼了播放队列 —— 「点一行 = 这一列当队列」只有 "
+                    f"SongListPlay.play / playAll 一个入口（Services/SongListPlay.swift）；"
+                    f"确实要特殊队列，先加进 QUEUE_PLAY_OK_FILES 并写清为什么"
+                )
+
+            # R13 滚动/键盘的 UIKit 策略（只许在 ScrollTouchPolicy 里设）
+            for bad in SCROLL_POLICY_BAD:
+                if bad in code and name not in SCROLL_POLICY_OK_FILES:
+                    problems.append(
+                        f"{name}:{lineno}  R13 在页面里改 UIKit 滚动/键盘策略（{bad}）—— "
+                        f"整个 App 只在 Services/ScrollTouchPolicy.swift 设一次；"
+                        f"键盘收起用原生 .scrollDismissesKeyboard(.interactively)"
+                    )
+
             # R2 searchRanked
             if "searchRanked(" in code and name not in SEARCH_RANKED_OK_FILES:
                 problems.append(
@@ -374,7 +577,7 @@ def main() -> int:
                 )
 
             # R4 先收集超时字面量（跨文件的统计放到文件循环之后）
-            if name != TIMEOUT_DEF_FILE and TIMEOUT_DUP_ESCAPE not in nearby:
+            if TIMEOUT_DUP_ESCAPE not in nearby:
                 for pat in TIMEOUT_PATTERNS:
                     m = pat.search(code)
                     if m:
@@ -416,6 +619,10 @@ def main() -> int:
     problems.extend(launch_image_problems())
     problems.extend(bili_first_load_problems())
     problems.extend(bili_display_problems())
+    problems.extend(diagnostics_leak_problems())
+    problems.extend(startup_delay_problems())
+    problems.extend(player_play_merge_problems())
+    problems.extend(tab_prewarm_problems())
 
     if problems:
         print("❌ 一套引擎闸门未通过：")

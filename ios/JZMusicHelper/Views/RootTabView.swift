@@ -102,34 +102,13 @@ struct RootTabView: View {
 
 
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+            Task { @MainActor in
+                await LaunchGate.shared.waitForSplash()
                 CarAudioAutoPlay.shared.attach(player: player, feed: discoverFeed, library: library)
             }
         }
 
 
-
-
-
-
-
-
-
-
-        .task {
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
-            for tab in AppRouter.Tab.allCases where tab != .discover {
-                guard !Task.isCancelled else { return }
-                if visited.contains(tab) { continue }
-                if router.tab != shownTab {
-
-                    try? await Task.sleep(nanoseconds: 800_000_000)
-                    continue
-                }
-                visited.insert(tab)
-                try? await Task.sleep(nanoseconds: 600_000_000)
-            }
-        }
         .onChange(of: router.tab) { _, newValue in
 
             PerfProbe.tabSelected(newValue.rawValue)

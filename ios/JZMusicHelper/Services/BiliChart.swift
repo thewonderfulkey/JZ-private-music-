@@ -150,7 +150,7 @@ actor BiliChartService {
     private func get(_ string: String) async throws -> Data {
         guard let url = URL(string: string) else { throw BiliChartError.badURL }
         var request = URLRequest(url: url)
-        request.timeoutInterval = 12
+        request.timeoutInterval = NetTimeouts.backend
         request.setValue(APIClient.mobileUA, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 

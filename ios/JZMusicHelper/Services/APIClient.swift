@@ -17,6 +17,18 @@ enum NetTimeouts {
     static let probe: TimeInterval = 4
 
     static let search: TimeInterval = 3
+
+    static let request: TimeInterval = 15
+
+    static let cover: TimeInterval = 5
+
+    static let sniff: TimeInterval = 5
+
+    static let itunes: TimeInterval = 6
+
+    static let firstPlayable: TimeInterval = 6
+
+    static let backend: TimeInterval = 12
 }
 
 
@@ -49,7 +61,7 @@ final class APIClient {
 
     func getString(_ urlString: String,
                    headers: [String: String] = [:],
-                   timeout: TimeInterval = 15) async throws -> String {
+                   timeout: TimeInterval = NetTimeouts.request) async throws -> String {
         let data = try await getData(urlString, headers: headers, timeout: timeout)
 
         if let s = String(data: data, encoding: .utf8) { return s }
@@ -59,7 +71,7 @@ final class APIClient {
 
     func getData(_ urlString: String,
                  headers: [String: String] = [:],
-                 timeout: TimeInterval = 15) async throws -> Data {
+                 timeout: TimeInterval = NetTimeouts.request) async throws -> Data {
         guard let url = URL(string: urlString) else {
             throw APIError.invalidURL(urlString)
         }
@@ -85,7 +97,7 @@ final class APIClient {
 
     func getJSON(_ urlString: String,
                  headers: [String: String] = [:],
-                 timeout: TimeInterval = 15) async throws -> [String: Any] {
+                 timeout: TimeInterval = NetTimeouts.request) async throws -> [String: Any] {
         let text = try await getString(urlString, headers: headers, timeout: timeout)
         guard let data = text.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -97,7 +109,7 @@ final class APIClient {
 
     func getJSONArray(_ urlString: String,
                       headers: [String: String] = [:],
-                      timeout: TimeInterval = 15) async throws -> [Any] {
+                      timeout: TimeInterval = NetTimeouts.request) async throws -> [Any] {
         let text = try await getString(urlString, headers: headers, timeout: timeout)
         guard let data = text.data(using: .utf8),
               let arr = try? JSONSerialization.jsonObject(with: data) as? [Any] else {
@@ -113,7 +125,7 @@ final class APIClient {
                     body: String,
                     contentType: String = "application/json; charset=utf-8",
                     headers: [String: String] = [:],
-                    timeout: TimeInterval = 15) async throws -> String {
+                    timeout: TimeInterval = NetTimeouts.request) async throws -> String {
         guard let url = URL(string: urlString) else { throw APIError.invalidURL(urlString) }
         var request = URLRequest(url: url)
         request.timeoutInterval = timeout
@@ -135,7 +147,7 @@ final class APIClient {
                   body: String,
                   contentType: String = "application/json; charset=utf-8",
                   headers: [String: String] = [:],
-                  timeout: TimeInterval = 15) async throws -> [String: Any] {
+                  timeout: TimeInterval = NetTimeouts.request) async throws -> [String: Any] {
         let text = try await postString(urlString, body: body, contentType: contentType,
                                         headers: headers, timeout: timeout)
         guard let data = text.data(using: .utf8),
@@ -150,7 +162,7 @@ final class APIClient {
                    body: Data,
                    contentType: String,
                    headers: [String: String] = [:],
-                   timeout: TimeInterval = 20) async throws -> String {
+                   timeout: TimeInterval = NetTimeouts.api) async throws -> String {
         guard let url = URL(string: urlString) else { throw APIError.invalidURL(urlString) }
         var request = URLRequest(url: url)
         request.timeoutInterval = timeout

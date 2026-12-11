@@ -639,15 +639,6 @@ private struct PressFeedbackSurface<Content: View>: View {
             }
             .scaleEffect(!isRow && !reduceMotion && shown ? scale : 1)
             .opacity(!isRow && shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
-
-
-
-
-            .background {
-                if isRow {
-                    ScrollTouchFix().frame(width: 1, height: 1)
-                }
-            }
             .onAppear {
                 if isPressed {
                     if isRow {
@@ -840,33 +831,6 @@ extension View {
         modifier(TapFlashRowModifier(id: id))
     }
 }
-
-private struct ScrollTouchFix: UIViewRepresentable {
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView(frame: .zero)
-        view.isUserInteractionEnabled = false
-        view.backgroundColor = .clear
-        DispatchQueue.main.async { apply(from: view) }
-        return view
-    }
-
-    func updateUIView(_ uiView: UIView, context: Context) {
-        apply(from: uiView)
-    }
-
-    private func apply(from view: UIView) {
-        var node = view.superview
-        while let current = node {
-            if let scroll = current as? UIScrollView {
-                if scroll.delaysContentTouches { scroll.delaysContentTouches = false }
-                return
-            }
-            node = current.superview
-        }
-    }
-}
-
 
 
 

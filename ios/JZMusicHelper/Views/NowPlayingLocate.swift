@@ -202,6 +202,7 @@ extension View {
         listStyle(.plain)
             .scrollContentBackground(.hidden)
             .listSectionSeparator(.hidden)
+            .scrollDismissesKeyboard(.interactively)
     }
 }
 

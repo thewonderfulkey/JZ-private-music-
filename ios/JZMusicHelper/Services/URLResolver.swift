@@ -24,7 +24,7 @@ final class URLResolver {
 
     static let shared = URLResolver()
 
-    let perBackendTimeout: TimeInterval = 12
+    let perBackendTimeout: TimeInterval = NetTimeouts.backend
 
     private init() {}
 
@@ -615,7 +615,6 @@ enum DownloadResolver {
 
     static let collectDeadline: TimeInterval = 15
 
-    static let perBackend: TimeInterval = 12
 
     static let playWindow: TimeInterval = 1.8
 
@@ -778,8 +777,13 @@ enum DownloadResolver {
 
 
 
+    static func hasAvailableBackend(for song: Song) -> Bool {
+        primaryJobs(for: song).contains { !BackendHealth.shared.isCoolingDown($0.adapter.name) }
+    }
+
+
     static func firstPlayable(song: Song, want: QualityLevel,
-                              deadline: TimeInterval = 6,
+                              deadline: TimeInterval = NetTimeouts.firstPlayable,
                               allowLossless: Bool = false) async -> Candidate? {
 
         let jobs = primaryJobs(for: song).filter {
@@ -867,7 +871,7 @@ enum DownloadResolver {
 
     static func firstValidated(song: Song, want: QualityLevel,
                                allowLossless: Bool = false,
-                               budget: TimeInterval = 8,
+                               budget: TimeInterval = NetTimeouts.standard,
                                validate: @escaping Validator,
                                log: ((String) -> Void)? = nil) async -> Resolved? {
         let jobs = primaryJobs(for: song).filter {
@@ -950,7 +954,7 @@ enum DownloadResolver {
 
     static func bestValidated(song: Song, want: QualityLevel,
                               allowLossless: Bool = false,
-                              budget: TimeInterval = 8,
+                              budget: TimeInterval = NetTimeouts.standard,
                               validate: @escaping Validator,
                               log: ((String) -> Void)? = nil) async -> Resolved? {
         let jobs = primaryJobs(for: song).filter {

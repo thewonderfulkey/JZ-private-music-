@@ -1361,57 +1361,57 @@ do {
 
 do {
 
-    guard let data = Data(base64Encoded: LyricsFixtures.realKrcBase64) else {
+    if let data = Data(base64Encoded: LyricsFixtures.realKrcBase64) {
+        let plain = LddcCrypto.krcDecrypt([UInt8](data))
+        check("真实 KRC 解密成功", plain != nil, "err=\(Zlib.lastError)")
+        if let plain {
+            check("真实 KRC 明文含歌名", plain.contains(LyricsFixtures.realKrcContains))
+            check("真实 KRC 明文够长", plain.count > 5000, "len=\(plain.count)")
+            let lines = LddcCrypto.krcToLines(plain)
+            check("真实 KRC 行数达到下限", lines.count >= LyricsFixtures.realKrcMinLines,
+                  "lines=\(lines.count)")
+            check("真实 KRC 首行有逐字时间", lines.first?.hasWordTiming == true)
+            check("真实 KRC 逐字时间递增", {
+                guard let first = lines.first, first.words.count > 1 else { return false }
+                return first.words[1].startMs >= first.words[0].startMs
+            }())
+            check("真实 KRC 逐字时间已换算成绝对时间（首行首词≥行首）", {
+                guard let first = lines.first, let w = first.words.first else { return false }
+                return w.startMs >= first.timeMs
+            }())
+        }
+    } else {
         check("真实 KRC base64 可解码", false)
-        exit(1)
-    }
-    let plain = LddcCrypto.krcDecrypt([UInt8](data))
-    check("真实 KRC 解密成功", plain != nil, "err=\(Zlib.lastError)")
-    if let plain {
-        check("真实 KRC 明文含歌名", plain.contains(LyricsFixtures.realKrcContains))
-        check("真实 KRC 明文够长", plain.count > 5000, "len=\(plain.count)")
-        let lines = LddcCrypto.krcToLines(plain)
-        check("真实 KRC 行数达到下限", lines.count >= LyricsFixtures.realKrcMinLines,
-              "lines=\(lines.count)")
-        check("真实 KRC 首行有逐字时间", lines.first?.hasWordTiming == true)
-        check("真实 KRC 逐字时间递增", {
-            guard let first = lines.first, first.words.count > 1 else { return false }
-            return first.words[1].startMs >= first.words[0].startMs
-        }())
-        check("真实 KRC 逐字时间已换算成绝对时间（首行首词≥行首）", {
-            guard let first = lines.first, let w = first.words.first else { return false }
-            return w.startMs >= first.timeMs
-        }())
     }
 }
 
 do {
 
-    guard let data = Data(base64Encoded: LyricsFixtures.synthKrcBase64),
-          let plain = LddcCrypto.krcDecrypt([UInt8](data)) else {
-        check("合成 KRC 解密成功", false, "err=\(Zlib.lastError)")
-        exit(1)
-    }
-    let lines = LddcCrypto.krcToLines(plain)
-    check("合成 KRC 行数", lines.count == LyricsFixtures.synthKrcExpectedLines,
-          "got=\(lines.count)")
-    check("合成 KRC 首行文本", lines.first?.text == LyricsFixtures.synthKrcExpectedFirstText,
-          lines.first?.text ?? "nil")
-    check("合成 KRC 首行时间", lines.first?.timeMs == LyricsFixtures.synthKrcExpectedFirstTimeMs)
-    check("合成 KRC 首行逐字数量", lines.first?.words.count == LyricsFixtures.synthKrcExpectedFirstWords,
-          "got=\(lines.first?.words.count ?? -1)")
-    check("合成 KRC 首词时间 = 行首 + 0", lines.first?.words.first?.startMs == 0)
-    check("合成 KRC 第二行逐字有偏移", {
-        guard lines.count > 1, let w = lines[1].words.first else { return false }
-        return w.startMs == lines[1].timeMs
-    }())
+    if let data = Data(base64Encoded: LyricsFixtures.synthKrcBase64),
+       let plain = LddcCrypto.krcDecrypt([UInt8](data)) {
+        let lines = LddcCrypto.krcToLines(plain)
+        check("合成 KRC 行数", lines.count == LyricsFixtures.synthKrcExpectedLines,
+              "got=\(lines.count)")
+        check("合成 KRC 首行文本", lines.first?.text == LyricsFixtures.synthKrcExpectedFirstText,
+              lines.first?.text ?? "nil")
+        check("合成 KRC 首行时间", lines.first?.timeMs == LyricsFixtures.synthKrcExpectedFirstTimeMs)
+        check("合成 KRC 首行逐字数量", lines.first?.words.count == LyricsFixtures.synthKrcExpectedFirstWords,
+              "got=\(lines.first?.words.count ?? -1)")
+        check("合成 KRC 首词时间 = 行首 + 0", lines.first?.words.first?.startMs == 0)
+        check("合成 KRC 第二行逐字有偏移", {
+            guard lines.count > 1, let w = lines[1].words.first else { return false }
+            return w.startMs == lines[1].timeMs
+        }())
 
-    check("逐字拼接与整行一致", {
-        guard let first = lines.first else { return false }
-        return first.words.map(\.text).joined().trimmingCharacters(in: .whitespaces) == first.text
-    }())
-    check("krcToLrc 兜底能出 LRC", !LddcCrypto.krcToLrc(plain).isEmpty)
-    check("krcToLrc 的行数对得上", LddcCrypto.krcToLrc(plain).split(separator: "\n").count == lines.count)
+        check("逐字拼接与整行一致", {
+            guard let first = lines.first else { return false }
+            return first.words.map(\.text).joined().trimmingCharacters(in: .whitespaces) == first.text
+        }())
+        check("krcToLrc 兜底能出 LRC", !LddcCrypto.krcToLrc(plain).isEmpty)
+        check("krcToLrc 的行数对得上", LddcCrypto.krcToLrc(plain).split(separator: "\n").count == lines.count)
+    } else {
+        check("合成 KRC 解密成功", false, "err=\(Zlib.lastError)")
+    }
 }
 
 do {
@@ -1738,6 +1738,19 @@ check("差 6s 不选",
       RecognizeResolveRules.pick(from: [fixSong("far", "夜曲", 232)], candidate: nightCand) == nil)
 check("未知时长不硬拒",
       RecognizeResolveRules.pick(from: [fixSong("unknown", "夜曲", 0)], candidate: nightCand)?.id == "kugou_unknown")
+
+let noDurCand = RecognizeCandidate(title: "夜曲", artist: "周杰伦",
+                                   album: "十一月的萧邦", durationSec: 0,
+                                   source: RecognizeScore.sourceKugou,
+                                   rank: 0, isOriginal: 1)
+check("候选没时长：不按最短挑，直接不给播放键",
+      RecognizeResolveRules.pick(from: [fixSong("short", "夜曲", 108),
+                                        fixSong("long", "夜曲", 226)],
+                                 candidate: noDurCand) == nil)
+check("同距离时保持搜索排序（不挑短的）",
+      RecognizeResolveRules.pick(from: [fixSong("a230", "夜曲", 230),
+                                        fixSong("b222", "夜曲", 222)],
+                                 candidate: nightCand)?.id == "kugou_a230")
 
 
 section("识曲主结果：歌手硬闸 + title-only 版本（v2.4.140）")
@@ -4936,6 +4949,48 @@ do {
                                         isResolving: false, mode: .listLoop))
 }
 
+section("预取：时长未知也要能算「还剩多少」")
+
+do {
+    check("时长已知：269 秒播到 240 秒 → 剩 29 秒",
+          PrefetchRules.remainingSeconds(duration: 269, elapsed: 240) == 29)
+    check("时长已知：播到 100 秒 → 剩 169 秒（还早，不预取）",
+          !PrefetchRules.shouldPrefetch(
+            remainingSec: PrefetchRules.remainingSeconds(duration: 269, elapsed: 100),
+            hasItem: true, isResolving: false, mode: .listLoop))
+    check("时长未知：按「已播 × 2」估总长，播到 25 秒就准备下一首",
+          PrefetchRules.remainingSeconds(duration: 0, elapsed: 25) == 25
+            && PrefetchRules.shouldPrefetch(
+                remainingSec: PrefetchRules.remainingSeconds(duration: 0, elapsed: 25),
+                hasItem: true, isResolving: false, mode: .listLoop))
+    check("时长未知 + 才播 5 秒 → 还早",
+          !PrefetchRules.shouldPrefetch(
+            remainingSec: PrefetchRules.remainingSeconds(duration: 0, elapsed: 5),
+            hasItem: true, isResolving: false, mode: .listLoop))
+    check("时长是 NaN（还没读到）→ 当未知处理",
+          PrefetchRules.remainingSeconds(duration: .nan, elapsed: 25) == 25)
+    check("已经播过总长（剩余算成 0）→ 不预取",
+          !PrefetchRules.shouldPrefetch(
+            remainingSec: PrefetchRules.remainingSeconds(duration: 200, elapsed: 260),
+            hasItem: true, isResolving: false, mode: .listLoop))
+    check("时间是负的 / NaN → nil（不预取）",
+          PrefetchRules.remainingSeconds(duration: 269, elapsed: -1) == nil
+            && PrefetchRules.remainingSeconds(duration: 269, elapsed: .nan) == nil)
+    check("剩余时间算不出来（nil）→ 不预取",
+          !PrefetchRules.shouldPrefetch(remainingSec: nil, hasItem: true,
+                                        isResolving: false, mode: .listLoop))
+}
+
+section("播放链的重试预算：次数写进规则，失败原因要留下")
+
+do {
+    check("预取解析：首解析 + 只重试一次", PrefetchRules.maxResolveAttempts == 2)
+    check("预取重试间隔有唯一来源", PrefetchRules.retryDelaySeconds > 0)
+    check("歌词只补一次（补完还失败就把原因写回界面）",
+          LyricsUXRules.retryAttempts == 1)
+    check("歌词重试间隔有唯一来源", LyricsUXRules.retryDelaySeconds > 0)
+}
+
 
 
 section("ListLocate 定位口径")
@@ -5302,6 +5357,61 @@ do {
     check("试听残片（171KB）不可用", !FavoriteIdentity.isUsable(bytes: 171_072, durationSec: 11))
     check("真 320k 可用", FavoriteIdentity.isUsable(bytes: 10_792_943, durationSec: 269))
     check("时长为 0 不可用", !FavoriteIdentity.isUsable(bytes: 10_792_943, durationSec: 0))
+}
+
+section("收藏指纹迁移：有状态、可恢复、有上限")
+
+do {
+    func s(_ id: String) -> Song {
+        Song.make(platform: .kuwo, platformID: id, name: "晴天", singer: "周杰伦", album: "",
+                  duration: 269, picURL: nil)
+    }
+    func fp(_ bytes: Int64) -> FavoriteFingerprint {
+        FavoriteFingerprint(bytes: bytes, durationSec: 269, kbps: 320,
+                            capturedAt: Date(timeIntervalSince1970: 0))
+    }
+
+    let a = s("a"), b = s("b"), c = s("c")
+    let favs = [a, b, c]
+    check("没指纹且没失败过 → 待补",
+          FavoriteBackfillRules.pendingSongs(favorites: favs, fingerprints: [:],
+                                             attempts: [:]).map(\.id) == [a.id, b.id, c.id])
+    check("已有指纹的不再补",
+          FavoriteBackfillRules.pendingSongs(favorites: favs,
+                                             fingerprints: [a.id: fp(9_000_000)],
+                                             attempts: [:]).map(\.id) == [b.id, c.id])
+    check("失败 3 次就放弃（上限后的行为：不会永远卡在每次启动里）",
+          FavoriteBackfillRules.pendingSongs(favorites: favs, fingerprints: [:],
+                                             attempts: [a.id: 3]).map(\.id) == [b.id, c.id])
+    check("失败次数会递增并封顶",
+          FavoriteBackfillRules.recordFailure([a.id: 2], songID: a.id)[a.id] == 3
+              && FavoriteBackfillRules.recordFailure([a.id: 3], songID: a.id)[a.id] == 3)
+    check("全部有指纹 → 迁移完成",
+          FavoriteBackfillRules.isComplete(favorites: favs,
+                                           fingerprints: [a.id: fp(1), b.id: fp(2), c.id: fp(3)],
+                                           attempts: [:]))
+    check("有补不上的（失败 3 次）也算完成，不会每次都重跑",
+          FavoriteBackfillRules.isComplete(favorites: favs,
+                                           fingerprints: [b.id: fp(2), c.id: fp(3)],
+                                           attempts: [a.id: 3]))
+    let started = Date(timeIntervalSince1970: 1_000)
+    check("单轮预算 60 秒：59 秒还在跑",
+          !FavoriteBackfillRules.passExpired(startedAt: started,
+                                             now: started.addingTimeInterval(59)))
+    check("单轮预算 60 秒：到点就停（下次启动接着补）",
+          FavoriteBackfillRules.passExpired(startedAt: started,
+                                            now: started.addingTimeInterval(60)))
+    check("连续 5 首拿不到就先停（没网时不把几百首都烧掉）",
+          FavoriteBackfillRules.shouldStop(consecutiveMissing: 5)
+              && !FavoriteBackfillRules.shouldStop(consecutiveMissing: 4))
+
+    let saved = FavoriteBackfillState(attempts: ["a": 1],
+                                      completedAt: Date(timeIntervalSince1970: 2_000),
+                                      lastRunAt: Date(timeIntervalSince1970: 1_500))
+    let round = (try? JSONDecoder().decode(FavoriteBackfillState.self,
+                                           from: JSONEncoder().encode(saved)))
+        ?? FavoriteBackfillState()
+    check("迁移状态能落盘再读回（可恢复）", round == saved)
 }
 
 section("收藏灰区复核：什么才值得让用户看一眼")
@@ -7592,6 +7702,29 @@ func r297SongListFilterAssertions() {
     let releases = pool.map { KuwoPlaylist.Release(song: $0, releaseDate: "") }
     check("filterItems 对歌单条目同样有效",
           SongListFilter.filterItems(releases, query: "稻香") { $0.song }.count == 1)
+}
+
+section("队列口径：点中的歌不在列表里就不播（不再退成单曲）")
+
+do {
+    func s(_ id: String) -> Song {
+        Song.make(platform: .kuwo, platformID: id, name: "晴天", singer: "周杰伦", album: "",
+                  duration: 269, picURL: nil)
+    }
+    let a = s("a"), b = s("b"), c = s("c")
+    let list = [b, a, c]
+
+    let hit = QueueScope.pair(list, tapped: a)
+    check("点中的歌在列表里 → 整列当队列，起点是它那一行",
+          hit?.songs.map(\.id) == [b.id, a.id, c.id] && hit?.index == 1)
+    check("顺序按列表来（不是按点击顺序）", hit?.songs.first?.id == b.id)
+    check("点中的歌不在列表里 → nil（不许安静退成单曲队列）",
+          QueueScope.pair(list, tapped: s("x")) == nil)
+    check("空列表 → nil", QueueScope.pair([], tapped: a) == nil)
+    check("同名不同平台不算同一行（按 id 对，不按歌名）",
+          QueueScope.pair(list, tapped: Song.make(platform: .qq, platformID: "a",
+                                                  name: "晴天", singer: "周杰伦", album: "",
+                                                  duration: 269, picURL: nil)) == nil)
 }
 
 

@@ -19,7 +19,7 @@ enum NeteaseRecognizer {
 
     static func recognize(fingerprint: String,
                           seconds: Int = FingerprintPCM.windowSeconds,
-                          timeout: TimeInterval = 20) async throws -> [RecognizeCandidate] {
+                          timeout: TimeInterval = NetTimeouts.api) async throws -> [RecognizeCandidate] {
         guard !fingerprint.isEmpty else { return [] }
         let text = try await APIClient.shared.postString(
             endpoint,

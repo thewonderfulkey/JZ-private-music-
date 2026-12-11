@@ -18,7 +18,7 @@ final class SearchService {
     private let adapters: [SearchAdapter] = SearchAdapters.all
 
 
-    let perSourceTimeout: TimeInterval = 8
+    let perSourceTimeout: TimeInterval = NetTimeouts.standard
 
     private init() {}
 

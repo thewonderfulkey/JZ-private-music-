@@ -408,14 +408,30 @@ enum PrefetchRules {
 
     static let windowSec: ClosedRange<Double> = 20...30
 
-    static func shouldPrefetch(remainingSec: Double,
+
+    static let retryDelaySeconds: Double = 5
+
+
+    static let maxResolveAttempts = 2
+
+
+    static func remainingSeconds(duration: Double, elapsed: Double) -> Double? {
+        guard elapsed.isFinite, elapsed >= 0 else { return nil }
+
+        if duration.isFinite, duration > 0 {
+            return max(0, duration - elapsed)
+        }
+        return elapsed
+    }
+
+    static func shouldPrefetch(remainingSec: Double?,
                                hasItem: Bool,
                                isResolving: Bool,
                                mode: PlayMode) -> Bool {
 
         guard mode == .listLoop || mode == .shuffle else { return false }
         guard hasItem, !isResolving else { return false }
-        guard remainingSec.isFinite else { return false }
+        guard let remainingSec, remainingSec.isFinite else { return false }
         return windowSec.contains(remainingSec)
     }
 }
@@ -749,11 +765,8 @@ enum PlaybackTraceRules {
 
 enum QueueScope {
 
-
-    static func pair(_ list: [Song], tapped: Song) -> (songs: [Song], index: Int) {
-        if let index = list.firstIndex(where: { $0.id == tapped.id }) {
-            return (list, index)
-        }
-        return ([tapped], 0)
+    static func pair(_ list: [Song], tapped: Song) -> (songs: [Song], index: Int)? {
+        guard let index = list.firstIndex(where: { $0.id == tapped.id }) else { return nil }
+        return (list, index)
     }
 }

@@ -74,7 +74,7 @@ enum ITunesCover {
 
 
 
-    static func fetch(song: Song, timeout: TimeInterval = 6) async -> String? {
+    static func fetch(song: Song, timeout: TimeInterval = NetTimeouts.itunes) async -> String? {
         guard !song.name.isEmpty else { return nil }
         for country in ["tw", "hk"] {
             let url = searchURL(title: song.name, artist: song.singer, country: country)

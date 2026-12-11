@@ -34,18 +34,17 @@ struct JZMusicHelperApp: App {
 
 
         LaunchBreadcrumbs.mark("app-init")
+        ScrollTouchPolicy.install()
 
 
         let excludeFromBackup = !SettingsStore.shared.iCloudBackup
+        FavoriteDedupeService.shared.startLaunchPass()
+
+
+
+
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            FavoriteDedupeService.shared.scheduleLaunchPass()
-        }
-
-
-
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            await LaunchGate.shared.waitForSplash()
             DispatchQueue.global(qos: .utility).async {
                 DownloadLocation.applyBackupExclusion(excludeFromBackup)
             }
@@ -116,8 +115,6 @@ struct JZMusicHelperApp: App {
             .animation(.easeOut(duration: 0.2), value: library.favoriteNotice)
 
 
-
-            .onAppear { KeyboardDismiss.install() }
 
             .onChange(of: scenePhase) { _, phase in
                 switch phase {

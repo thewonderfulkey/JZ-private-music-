@@ -156,6 +156,12 @@ enum LyricsUXRules {
     }
 
 
+    static let retryDelaySeconds: Double = 1.5
+
+
+    static let retryAttempts = 1
+
+
 
 
 

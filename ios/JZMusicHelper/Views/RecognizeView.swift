@@ -265,7 +265,7 @@ struct RecognizeView: View {
                         } else if let resolved {
                             Button {
 
-                                play(resolved, in: versions)
+                                play(resolved, in: [resolved] + versions)
                             } label: {
                                 Image(systemName: "play.circle.fill")
                                     .font(.system(size: 32))
@@ -442,9 +442,8 @@ struct RecognizeView: View {
 
 
         library.recordPlayed(song)
-        let scope = QueueScope.pair(list, tapped: song)
         RowTap.afterHighlight {
-            player.play(queue: scope.songs, startAt: scope.index)
+            guard SongListPlay.play(list, tapped: song, on: player) else { return }
             router.showPlayer = true
         }
     }

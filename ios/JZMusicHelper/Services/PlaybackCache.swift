@@ -96,7 +96,15 @@ final class PlaybackCache: @unchecked Sendable {
         queue.sync {
             guard let e = entries[song.id], e.completed else { return }
             let url = directory.appendingPathComponent(e.fileName)
-            guard FileManager.default.fileExists(atPath: url.path) else { return }
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                entries[song.id] = nil
+                removeOtherFiles(songID: song.id, keeping: "")
+                save()
+                Task { @MainActor in
+                    PlaybackTrace.shared.log("缓存作废", "\(song.name)：文件已经不在了，条目已删")
+                }
+                return
+            }
             guard NameMatch.cacheIdentityOK(displayed: song,
                                             matchedName: e.matchedName,
                                             matchedSinger: e.matchedSinger,

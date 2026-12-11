@@ -182,7 +182,7 @@ enum SearchScope: String, CaseIterable, Identifiable {
 
 enum SearchJumpRules {
 
-    static let window: TimeInterval = 8
+    static let window: TimeInterval = 8  // timeout-dup-ok 搜索排序的时间窗，不是网络超时
 
     static func shouldRestore(jumpAt: Date, now: Date = Date()) -> Bool {
         let age = now.timeIntervalSince(jumpAt)

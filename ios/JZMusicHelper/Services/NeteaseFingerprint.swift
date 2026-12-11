@@ -71,7 +71,7 @@ final class NeteaseFingerprint {
 
 
 
-    func waitReady(timeout: TimeInterval = 6) async -> Bool {
+    func waitReady(timeout: TimeInterval = 6) async -> Bool {  // timeout-dup-ok 等 wasm 引擎编译完，不是网络超时
         _ = hostWebView()
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {

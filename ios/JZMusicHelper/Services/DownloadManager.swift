@@ -225,12 +225,11 @@ final class DownloadManager: NSObject, ObservableObject {
 
 
     private func scheduleLaunchMaintenance() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
+        Task { @MainActor [weak self] in
+            await LaunchGate.shared.waitForSplash()
             guard let self else { return }
             self.migrateLegacyMusicFolderIfNeeded()
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { [weak self] in
-            self?.resumeCompanionBackfill()
+            self.resumeCompanionBackfill()
         }
     }
 
@@ -1270,7 +1269,7 @@ final class DownloadManager: NSObject, ObservableObject {
 
 
 
-    private func fetchCoverData(urlString: String, timeout: TimeInterval = 20) async -> CoverPayload? {
+    private func fetchCoverData(urlString: String, timeout: TimeInterval = NetTimeouts.api) async -> CoverPayload? {
         let raw = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !raw.isEmpty, let url = URL(string: raw) else { return nil }
         var request = URLRequest(url: url)
@@ -1862,6 +1861,8 @@ enum PerfProbe {
         artworkCount = 0
         maxGapMs = 0
         gapCount = 0
+        stopWatchdog()
+        if tab == "downloads" { startWatchdog() }
     }
 
 
@@ -1910,10 +1911,6 @@ enum PerfProbe {
 
 
 
-    static var hadLongGap: Bool { gapCount > 0 }
-
-
-
 
     static func startWatchdog() {
         guard watchdog == nil else { return }
@@ -1931,11 +1928,20 @@ enum PerfProbe {
         }
         timer.resume()
         watchdog = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+            if watchdog === timer { stopWatchdog() }
+        }
+    }
+
+    static func stopWatchdog() {
+        watchdog?.cancel()
+        watchdog = nil
     }
 
 
 
     private static func writeSummary(rows: Int) {
+        stopWatchdog()
         guard let start = tapAt, tapTab == "downloads" else { return }
         let selectedMs = selectedAt.map { ($0 - start) * 1000 } ?? -1
         let bodyMs = bodyAt.map { ($0 - start) * 1000 } ?? -1
@@ -2016,9 +2022,6 @@ enum CrashReporter {
         log("app launched · v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
 
 
-        PerfProbe.startWatchdog()
-
-
 
         let errPath = directory().appendingPathComponent("stderr.log").path
         if let cPath = errPath.cString(using: .utf8) {
@@ -2048,14 +2051,6 @@ enum CrashReporter {
                      UIApplication.willEnterForegroundNotification] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
                 log(name == UIApplication.didEnterBackgroundNotification ? "→ background" : "→ foreground")
-            }
-        }
-        Task { @MainActor in
-            while true {
-
-
-                log("mem \(String(format: "%.0f", residentMB()))MB · done \(coverCount())")
-                try? await Task.sleep(nanoseconds: 10_000_000_000)
             }
         }
     }
@@ -2191,11 +2186,6 @@ enum CrashReporter {
         }
         guard kr == KERN_SUCCESS else { return 0 }
         return Double(info.resident_size) / 1024 / 1024
-    }
-
-    fileprivate static func coverCount() -> Int {
-
-        MainActor.assumeIsolated { DownloadManager.shared.items.filter { $0.status == .completed }.count }
     }
 }
 

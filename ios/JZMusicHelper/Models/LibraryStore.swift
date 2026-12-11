@@ -155,7 +155,7 @@ final class LibraryStore {
         favoriteDates[song.id] = Date()
         persistFavorites()
 
-        Task { @MainActor in FavoriteDedupeService.shared.captureAfterAdd(song) }
+        Task { @MainActor in FavoriteDedupeService.shared.captureAfterAdd() }
         mergeUndo = nil
         refreshDuplicateGroups()
         return .added
@@ -249,7 +249,7 @@ final class LibraryStore {
 
 
 
-    private static func docURL(_ name: String) -> URL {
+    fileprivate static func docURL(_ name: String) -> URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return docs.appendingPathComponent(name)
     }
@@ -610,49 +610,96 @@ final class FavoriteDedupeService {
 
     static let shared = FavoriteDedupeService()
 
+    private var state: FavoriteBackfillState
+    private var passRunning = false
 
-    private let maxPerLaunchPass = 3
-
-    private var running = false
-
-    private init() {}
-
-
-    func captureAfterAdd(_ song: Song) {
-        Task { @MainActor in await capture([song], budget: 1) }
+    private static var stateURL: URL {
+        LibraryStore.docURL("favorite_backfill_state.json")
     }
 
+    private init() {
+        if let data = try? Data(contentsOf: Self.stateURL),
+           let saved = try? JSONDecoder().decode(FavoriteBackfillState.self, from: data) {
+            state = saved
+        } else {
+            state = FavoriteBackfillState()
+        }
+    }
 
-    func scheduleLaunchPass(delaySeconds: Double = 5) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(delaySeconds))
+    func captureAfterAdd() {
+        Task { @MainActor in await runPass() }
+    }
+
+    func startLaunchPass() {
+        Task { @MainActor in await runPass() }
+    }
+
+    private func runPass() async {
+        guard !passRunning else { return }
+        passRunning = true
+        defer { passRunning = false }
+
+        await LaunchGate.shared.waitForSplash()
+        let started = Date()
+        state.lastRunAt = started
+        saveState()
+
+        var consecutiveMissing = 0
+        while true {
             let lib = LibraryStore.shared
-            let todo = lib.favorites
-                .filter { lib.fingerprints[$0.id] == nil }
-                .prefix(maxPerLaunchPass)
-            guard !todo.isEmpty else { return }
-            await capture(Array(todo), budget: maxPerLaunchPass)
+            let pending = FavoriteBackfillRules.pendingSongs(favorites: lib.favorites,
+                                                             fingerprints: lib.fingerprints,
+                                                             attempts: state.attempts)
+            guard let song = pending.first else {
+                if state.completedAt == nil {
+                    state.completedAt = Date()
+                    saveState()
+                    logProgress("指纹补齐完成")
+                }
+                return
+            }
+            if FavoriteBackfillRules.passExpired(startedAt: started, now: Date()) {
+                saveState()
+                logProgress("本轮预算用完")
+                return
+            }
+            if await capture(song) {
+                consecutiveMissing = 0
+                state.attempts.removeValue(forKey: song.id)
+            } else {
+                consecutiveMissing += 1
+                state.attempts = FavoriteBackfillRules.recordFailure(state.attempts, songID: song.id)
+                state.completedAt = nil
+            }
+            saveState()
+            if FavoriteBackfillRules.shouldStop(consecutiveMissing: consecutiveMissing) {
+                logProgress("连续 \(consecutiveMissing) 首拿不到，先停")
+                return
+            }
         }
     }
 
-    private func capture(_ songs: [Song], budget: Int) async {
-        guard !running else { return }
-        running = true
-        defer { running = false }
-
-        var done = 0
-        for song in songs where done < budget {
-
-            guard LibraryStore.shared.isFavorite(song) else { continue }
-
-            guard let cand = await DownloadResolver.firstPlayable(
-                song: song, want: .high, deadline: 8) else { continue }
-            let src = cand.source
-            guard src.totalBytes > 0 else { continue }
-            done += 1
-            let merged = LibraryStore.shared.recordFingerprint(
-                of: song, bytes: src.totalBytes, durationSec: song.durationSec, kbps: src.kbps)
-            if merged { break }
+    private func capture(_ song: Song) async -> Bool {
+        guard LibraryStore.shared.isFavorite(song) else { return false }
+        guard let cand = await DownloadResolver.firstPlayable(song: song, want: .high) else {
+            return false
         }
+        let src = cand.source
+        guard FavoriteIdentity.isUsable(bytes: src.totalBytes, durationSec: song.durationSec) else {
+            return false
+        }
+        LibraryStore.shared.recordFingerprint(of: song, bytes: src.totalBytes,
+                                              durationSec: song.durationSec, kbps: src.kbps)
+        return true
+    }
+
+    private func logProgress(_ reason: String) {
+        let lib = LibraryStore.shared
+        LaunchBreadcrumbs.event("收藏", "\(reason)：指纹 \(lib.fingerprints.count)/\(lib.favorites.count)")
+    }
+
+    private func saveState() {
+        guard let data = try? JSONEncoder().encode(state) else { return }
+        try? data.write(to: Self.stateURL, options: .atomic)
     }
 }

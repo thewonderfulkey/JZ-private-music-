@@ -55,6 +55,9 @@
 		B0000000000000000000002C /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002E /* LibraryView.swift */; };
 		B0000000000000000000002D /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002F /* Components.swift */; };
 		B0000000000000000000002E /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000030 /* LibraryStore.swift */; };
+		B000000000000000000000D7 /* ScrollTouchPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D7 /* ScrollTouchPolicy.swift */; };
+		B000000000000000000000D6 /* SongListPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D6 /* SongListPlay.swift */; };
+		B000000000000000000000D5 /* FavoriteBackfillRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000D5 /* FavoriteBackfillRules.swift */; };
 		B0000000000000000000002F /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000031 /* SettingsStore.swift */; };
 		B00000000000000000000030 /* DownloadGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000032 /* DownloadGuard.swift */; };
 		B0000000000000000000009B /* DownloadIntegrityRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009A /* DownloadIntegrityRules.swift */; };
@@ -206,6 +209,9 @@
 		F0000000000000000000002E /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		F0000000000000000000002F /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		F00000000000000000000030 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
+		F000000000000000000000D7 /* ScrollTouchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTouchPolicy.swift; sourceTree = "<group>"; };
+		F000000000000000000000D6 /* SongListPlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongListPlay.swift; sourceTree = "<group>"; };
+		F000000000000000000000D5 /* FavoriteBackfillRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteBackfillRules.swift; sourceTree = "<group>"; };
 		F00000000000000000000031 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		F00000000000000000000032 /* DownloadGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadGuard.swift; sourceTree = "<group>"; };
 		F0000000000000000000009A /* DownloadIntegrityRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadIntegrityRules.swift; sourceTree = "<group>"; };
@@ -452,6 +458,9 @@
 				F000000000000000000000A6 /* CoverFallbackRules.swift */,
 				F000000000000000000000A7 /* JunkAudioRules.swift */,
 				F000000000000000000000A8 /* SearchSuggestRules.swift */,
+				F000000000000000000000D5 /* FavoriteBackfillRules.swift */,
+				F000000000000000000000D6 /* SongListPlay.swift */,
+				F000000000000000000000D7 /* ScrollTouchPolicy.swift */,
 				F000000000000000000000AA /* SongListFilter.swift */,
 				F000000000000000000000AB /* KeyboardDismiss.swift */,
 				F000000000000000000000AD /* SongListRules.swift */,
@@ -767,6 +776,9 @@
 				B0000000000000000000002D /* Components.swift in Sources */,
 				B00000000000000000000098 /* PlayAllButtons.swift in Sources */,
 				B0000000000000000000002E /* LibraryStore.swift in Sources */,
+				B000000000000000000000D7 /* ScrollTouchPolicy.swift in Sources */,
+				B000000000000000000000D6 /* SongListPlay.swift in Sources */,
+				B000000000000000000000D5 /* FavoriteBackfillRules.swift in Sources */,
 				B0000000000000000000002F /* SettingsStore.swift in Sources */,
 				B00000000000000000000030 /* DownloadGuard.swift in Sources */,
 				B0000000000000000000009B /* DownloadIntegrityRules.swift in Sources */,

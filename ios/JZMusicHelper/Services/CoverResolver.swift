@@ -34,7 +34,7 @@ actor CoverResolver {
     private let cacheKey = "cover_qq_cache"
     private let cacheLimit = 300
     private let maxConcurrent = 3
-    private let timeout: TimeInterval = 5
+    private let timeout: TimeInterval = NetTimeouts.cover
     private let searchLimit = 10
 
     private var memory: [String: String] = [:]
@@ -151,7 +151,7 @@ actor CoverResolver {
 
 
     static func lookupKugouCover(song: Song, limit: Int = 10,
-                                 timeout: TimeInterval = 5) async -> String? {
+                                 timeout: TimeInterval = NetTimeouts.cover) async -> String? {
         let keyword = song.searchKeyword
         guard !keyword.isEmpty else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {
@@ -165,7 +165,7 @@ actor CoverResolver {
 
 
     static func lookupNeteaseCover(song: Song, limit: Int = 10,
-                                   timeout: TimeInterval = 5) async -> String? {
+                                   timeout: TimeInterval = NetTimeouts.cover) async -> String? {
         let keyword = song.searchKeyword
         guard !keyword.isEmpty else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {
@@ -195,7 +195,7 @@ actor CoverResolver {
 
 
     static func lookupQQCover(song: Song, limit: Int = 10,
-                              timeout: TimeInterval = 5) async -> String? {
+                              timeout: TimeInterval = NetTimeouts.cover) async -> String? {
         let keyword = song.searchKeyword
         guard !keyword.isEmpty else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {
@@ -215,7 +215,7 @@ actor CoverResolver {
 
 
     static func lookupQQCoverByBaseTitle(song: Song, limit: Int = 10,
-                                        timeout: TimeInterval = 5) async -> String? {
+                                        timeout: TimeInterval = NetTimeouts.cover) async -> String? {
         let base = CoverFallbackRules.baseTitle(song.name)
         guard !base.isEmpty, base != song.name else { return nil }
         let candidates = await withTimeoutOrNil(timeout) {

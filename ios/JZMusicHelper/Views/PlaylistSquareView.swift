@@ -78,7 +78,7 @@ struct PlaylistSquareView: View {
 
                 chips
                     .opacity(shownSource == .kuwo ? 1 : 0)
-                    .allowsHitTesting(source == .kuwo)
+                    .allowsHitTesting(shownSource == .kuwo)
 
 
 

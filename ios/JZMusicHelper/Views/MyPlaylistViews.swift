@@ -407,7 +407,7 @@ struct MyPlaylistDetailView: View {
 
         library.recordPlayed(songs[index])
         RowTap.afterHighlight {
-            player.play(queue: songs, startAt: index)
+            guard SongListPlay.play(songs, tapped: songs[index], on: player) else { return }
             router.showPlayer = true
         }
     }

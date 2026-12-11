@@ -42,7 +42,7 @@ enum StreamVerifier {
 
 
 
-    static func inspect(_ urlString: String, timeout: TimeInterval = 5) async -> AudioFacts? {
+    static func inspect(_ urlString: String, timeout: TimeInterval = NetTimeouts.sniff) async -> AudioFacts? {
         guard let url = URL(string: urlString) else { return nil }
         let referer = referer(forHost: url.host)
 
@@ -123,7 +123,7 @@ enum StreamVerifier {
         return AudioFacts(container: container, totalBytes: total,
                           rangeOK: code == 206 || !contentRange.isEmpty)
     }
-    static func isAudio(_ urlString: String, timeout: TimeInterval = 8) async -> Bool {
+    static func isAudio(_ urlString: String, timeout: TimeInterval = NetTimeouts.standard) async -> Bool {
         await inspect(urlString, timeout: timeout) != nil
     }
 

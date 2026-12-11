@@ -486,7 +486,7 @@ struct BiliChartHomeView: View {
         guard list.indices.contains(index) else { return }
         library.recordPlayed(list[index])
         RowTap.afterHighlight {
-            player.play(queue: list, startAt: index)
+            guard SongListPlay.play(list, tapped: list[index], on: player) else { return }
             router.showPlayer = true
         }
     }

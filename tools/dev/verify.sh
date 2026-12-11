@@ -13,9 +13,10 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT" || exit 1
 export PATH=/home/zhou/swift/usr/bin:/usr/local/bin:/usr/bin:/bin
 
-# 已知失败：本机 WSL 的 zlib 桩 init 失败（真机/CI 不复现）。
-# 记在 docs/ios/REPEAT-OFFENSES.md；这里只放行这 4 条，其他任何 ✗ 都算判不过。
-KNOWN_FAIL='zlib 解压底座可用|裸 deflate 可用|真实 KRC 解密成功|合成 KRC 解密成功'
+# 已知失败：本机 WSL 的两个桩（Compression 恒 ERROR / CryptoKit 的 MD5 恒全 0），
+# 真机与 CI 不复现。记在 docs/ios/REPEAT-OFFENSES.md；这里只放行这 8 条精确名字，
+# 其他任何 ✗ 都算判不过。新增白名单条目必须同时写清"为什么这台机器上做不到"。
+KNOWN_FAIL='zlib 解压底座可用|裸 deflate 可用|真实 KRC 解密成功|合成 KRC 解密成功|合成 QRC 解密成功|真实 KRC 样本能解密|SearchSong 查询串逐字节一致|Lyric 查询串逐字节一致'
 
 FAIL=0
 step() {
@@ -46,9 +47,25 @@ tests() {
     cat .build/selftest-run.log >> "$log" 2>/dev/null || true
     grep -q 'BUILD_EXIT=0' "$log" || { echo "编译没过（看 $log）"; grep -E 'error:' "$log" | head -10; return 1; }
     grep -q 'RUN_EXIT=' "$log" || { echo "没有 RUN_EXIT，测试进程没跑完（看 $log）"; return 1; }
+
+    # 2026-12-11：判据曾经把"没跑完"报成"全过"。SelfTest 里 krcDecrypt 的 guard 失败就
+    # exit(1)，main.swift 后面 6778 行断言一条都不执行，而这里只 grep ✗，于是 323 条
+    # 通过被当成 1943 条全过（覆盖率 16.6%）。下面三条就是那道缺失的闸：
+    #   ① 必须打印结果行（进程跑到底才会打）
+    #   ② section 数不许少（少一个就是提前退出）
+    #   ③ 断言数不许少（同上，防"跑到一半崩了但没红"）
+    grep -q '================ 结果 ================' "$log" \
+        || { echo "测试没跑到结果行 —— 进程提前退出了，断言只跑了一部分（看 $log）"; return 1; }
+    local sections
+    sections=$(grep -c '^— ' "$log" || true)
+    [ "$sections" -ge 178 ] \
+        || { echo "只跑了 $sections 个 section（应为 178）—— 断言被截断"; return 1; }
+
     local pass
     pass=$(grep -c '✓' "$log" || true)
-    echo "编译通过；断言通过 $pass 条；日志 $log"
+    [ "$pass" -ge 1900 ] \
+        || { echo "断言只跑了 $pass 条（应为 1935 上下）—— 断言被截断"; return 1; }
+    echo "跑了 $sections 个 section；断言通过 $pass 条；日志 $log"
     local bad
     bad=$(grep '✗' "$log" | grep -vE "$KNOWN_FAIL" || true)
     if [ -n "$bad" ]; then
@@ -58,7 +75,7 @@ tests() {
     fi
     local known
     known=$(grep '✗' "$log" | grep -E "$KNOWN_FAIL" | sort -u | wc -l | tr -d ' ')
-    echo "已知失败 $known 条（zlib 桩，见 REPEAT-OFFENSES.md），不算判不过"
+    echo "已知失败 $known 条（WSL 的 zlib / CryptoKit 桩，见 REPEAT-OFFENSES.md），不算判不过"
     return 0
 }
 
