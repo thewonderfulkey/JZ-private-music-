@@ -1,16 +1,21 @@
 {
   "schema": "dsh-evidence/1",
   "round": "2.4.224",
-  "generated_at": "2026-12-11T10:35:37+08:00",
+  "generated_at": "2026-12-11T10:36:21+08:00",
   "generator": "tools/dev/evidence.py",
   "git": {
-    "commit": "1ad72d78ad9a5bcf2bb14c5c5540953795fd136b",
-    "commit_time": "2026-12-11T10:35:06+08:00",
+    "commit": "7c14b51ed53bd578eab44318cea6127c8cc5f153",
+    "commit_time": "2026-12-11T10:36:10+08:00",
     "branch": "main",
     "dirty": true,
-    "changed_files": [],
+    "changed_files": [
+      {
+        "status": "M",
+        "path": "tools/dev/evidence.py"
+      }
+    ],
     "newest_changed_swift_mtime": null,
-    "untracked_count": 208,
+    "untracked_count": 207,
     "untracked_sample": [
       ".tmp_216b/",
       ".tmp_artist/",
@@ -23,14 +28,28 @@
       ".tmp_card_167.txt",
       ".tmp_changelog_entry.md"
     ],
-    "diffstat": ""
+    "diffstat": "tools/dev/evidence.py | 25 +++++++++++++++++++++----\n 1 file changed, 21 insertions(+), 4 deletions(-)"
   },
   "criteria": [
     {
       "id": "lint",
-      "cmd": "python3 tools/ios/check_engine_hygiene.py",
+      "cmd": "python3 tools/ios/check_engine_hygiene.py && python3 tools/ios/check_engine_hygiene_test.py",
       "exit": 0,
-      "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）"
+      "steps": [
+        {
+          "name": "gate",
+          "cmd": "python3 tools/ios/check_engine_hygiene.py",
+          "exit": 0,
+          "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）"
+        },
+        {
+          "name": "exam",
+          "cmd": "python3 tools/ios/check_engine_hygiene_test.py",
+          "exit": 0,
+          "stdout_tail": "✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦）"
+        }
+      ],
+      "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）\n✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦）"
     },
     {
       "id": "tests",
@@ -98,5 +117,5 @@
     "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
     "text": null
   },
-  "rollback": "git revert 1ad72d7"
+  "rollback": "git revert 7c14b51"
 }

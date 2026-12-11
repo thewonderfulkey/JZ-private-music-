@@ -96,12 +96,29 @@ def binary_evidence() -> dict | None:
 
 
 def lint_evidence() -> dict:
-    code, out = run([sys.executable, "tools/ios/check_engine_hygiene.py"])
+    """lint 判据现在有两条命令：闸本身 + 闸的考试。两条都要进证据，缺一条就是缺证据。"""
+    gate_code, gate_out = run([sys.executable, "tools/ios/check_engine_hygiene.py"])
+    exam_code, exam_out = run([sys.executable, "tools/ios/check_engine_hygiene_test.py"])
     return {
         "id": "lint",
-        "cmd": "python3 tools/ios/check_engine_hygiene.py",
-        "exit": code,
-        "stdout_tail": "\n".join(out.strip().splitlines()[-6:]),
+        "cmd": ("python3 tools/ios/check_engine_hygiene.py"
+                " && python3 tools/ios/check_engine_hygiene_test.py"),
+        "exit": 0 if gate_code == 0 and exam_code == 0 else 1,
+        "steps": [
+            {
+                "name": "gate",
+                "cmd": "python3 tools/ios/check_engine_hygiene.py",
+                "exit": gate_code,
+                "stdout_tail": "\n".join(gate_out.strip().splitlines()[-6:]),
+            },
+            {
+                "name": "exam",
+                "cmd": "python3 tools/ios/check_engine_hygiene_test.py",
+                "exit": exam_code,
+                "stdout_tail": "\n".join(exam_out.strip().splitlines()[-6:]),
+            },
+        ],
+        "stdout_tail": "\n".join((gate_out + exam_out).strip().splitlines()[-6:]),
     }
 
 
