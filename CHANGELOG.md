@@ -1,3 +1,18 @@
+### v2.4.226 / 404 · Bili 榜单行"加载时那份"不再被解析结果换掉
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.4.226 / 404 |
+| 老板（12-11 12:00 群内录屏） | 「Bilibili 二创榜《雨爱》为什么点击后封面变了？我希望的结果是封面歌曲信息歌手等从加载出来显示后始终如一」 |
+| **根因** | 榜单行有**两个展示来源**：先用榜单那份（`item.cover/title/singer`），等 `BiliChartPlayback.prepare` 解析出可播原曲后，`displayCover/displayTitle/displaySubtitle` 又把整行换成匹配到的歌（`resolved[item.id]`）。解析要么在他点的那一下触发、要么预取回来 —— 观感就是"点一下封面/歌名/歌手都变了" |
+| 改法（结构，不是特判） | 删掉展示层三个覆盖函数；行里直接用 `item.title` / `item.cover` / `subtitle(item)`。`resolved` 从此只用于**播放**与**定位当前播放**，展示层不存在第二个来源 |
+| lint | 新增 **R9**（`BiliChartView` 禁 `resolved[item.id]?.picURL` / `?.name`）+ 1 个考试样本（违规必须红）；`REPEAT-OFFENSES` 记第 6 条 |
+| 本机判据 | lint（闸 + 考试 R1–R9）✅；断言 **323 通过 / 4 已知 zlib**；`swiftc -parse` BiliChartView ✅；UI 卫生 40 文件 ✅；pbxproj ✅ |
+| 包闸 | 包内二进制与所有历史包不同 ✅；包内 2.4.226 / 404 ✅ |
+| 包文件 | `JZ-Music-v2.4.226-4e0253b-r440-ios-unsigned.ipa`（4,685,225 B / sha256 `c4eaca23…`），已归档 `releases/` |
+| 出包 | CI **#440** 三 job 全绿（logic / build / 模拟器证据）；按新规矩 push 不发群，判据 + 裁判 PASS 后发**唯一最终包** |
+| 未验 | 真机上《雨爱》点下去后行内信息是否真的一动不动（本机判据只覆盖构建/断言/截图/包闸） |
+
 ### v2.4.225 / 403 · 启动图 logo 只做一套黑图 + Bili「查看全部」直接显示
 
 | 项 | 值 |
