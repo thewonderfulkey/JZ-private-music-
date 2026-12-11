@@ -31,7 +31,7 @@ final class JZMusicHelperUITests: XCTestCase {
                 XCTFail("找不到 Tab \(name)")
                 continue
             }
-            button.tap()
+            tapElement(button)
             sleep(2)
             shot(app, "02-tab-\(id)")
         }
@@ -51,7 +51,7 @@ final class JZMusicHelperUITests: XCTestCase {
                            ("设置", "tab-settings")] {
             let button = tab(app, id, name)
             guard button.waitForExistence(timeout: 8) else { continue }
-            button.tap()
+            tapElement(button)
             sleep(2)
             app.swipeUp()
             app.swipeUp()
@@ -98,10 +98,10 @@ final class JZMusicHelperUITests: XCTestCase {
 
         let pause = playerToggle(app)
         if pause.waitForExistence(timeout: 15) {
-            pause.tap()
+            tapElement(pause)
             sleep(1)
             shot(app, "07-paused")
-            pause.tap()
+            tapElement(pause)
             sleep(1)
         } else {
             shot(app, "07-player-not-opened")
@@ -109,13 +109,13 @@ final class JZMusicHelperUITests: XCTestCase {
 
         let next = tab(app, "player-next", "下一首")
         if next.exists {
-            next.tap()
+            tapElement(next)
             sleep(3)
             shot(app, "08-next")
         }
 
         if app.buttons["播放列表"].exists {
-            app.buttons["播放列表"].tap()
+            tapElement(app.buttons["播放列表"])
             sleep(2)
             shot(app, "08b-queue")
             app.swipeDown()
@@ -123,18 +123,18 @@ final class JZMusicHelperUITests: XCTestCase {
         }
 
         if app.buttons["看歌词"].exists {
-            app.buttons["看歌词"].tap()
+            tapElement(app.buttons["看歌词"])
             sleep(2)
             shot(app, "08c-lyrics")
             if app.buttons["回到封面"].exists {
-                app.buttons["回到封面"].tap()
+                tapElement(app.buttons["回到封面"])
                 sleep(1)
             }
         }
 
         let close = app.buttons["收起播放页"]
         if close.exists {
-            close.tap()
+            tapElement(close)
         } else {
             app.swipeDown()
             app.swipeDown()
@@ -164,7 +164,7 @@ final class JZMusicHelperUITests: XCTestCase {
             XCTFail("找不到收藏 Tab")
             return
         }
-        favoritesTab.tap()
+        tapElement(favoritesTab)
         sleep(2)
         shot(app, "11-favorites-tab")
 
@@ -185,7 +185,7 @@ final class JZMusicHelperUITests: XCTestCase {
             XCTFail("找不到设置 Tab")
             return
         }
-        settingsTab.tap()
+        tapElement(settingsTab)
         sleep(2)
         shot(app, "13-settings")
 
@@ -226,6 +226,7 @@ final class JZMusicHelperUITests: XCTestCase {
         let app = launchApp()
         guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
             XCTFail("TabBar 没出现")
+            shot(app, "16-rapid-tabs-missing")
             return
         }
         let tabs = [("收藏", "tab-favorites"), ("识曲", "tab-recognize"),
@@ -234,7 +235,7 @@ final class JZMusicHelperUITests: XCTestCase {
         for _ in 0..<3 {
             for (name, id) in tabs {
                 let button = tab(app, id, name)
-                if button.exists { button.tap() }
+                if button.exists { tapElement(button) }
             }
         }
         sleep(3)
@@ -264,7 +265,7 @@ final class JZMusicHelperUITests: XCTestCase {
         let app = launchApp()
         let menu = app.buttons["打开侧边栏"]
         guard menu.waitForExistence(timeout: 15) else { throw XCTSkip("找不到侧边栏入口") }
-        menu.tap()
+        tapElement(menu)
         sleep(2)
         shot(app, "18-sidebar")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
@@ -288,7 +289,7 @@ final class JZMusicHelperUITests: XCTestCase {
         sleep(4)
         let close = app.buttons["收起播放页"]
         if close.exists {
-            close.tap()
+            tapElement(close)
         } else {
             app.swipeDown()
             app.swipeDown()
@@ -314,9 +315,22 @@ final class JZMusicHelperUITests: XCTestCase {
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launch()
-        _ = app.wait(for: .runningForeground, timeout: 25)
-        sleep(3)
+        if !app.wait(for: .runningForeground, timeout: 25) {
+            app.activate()
+            _ = app.wait(for: .runningForeground, timeout: 15)
+        }
+        sleep(2)
+        // App 会记住上次的 Tab；每个用例先回发现页，保证从同一入口开始（否则搜索/侧边栏找不到）。
+        let discover = tab(app, "tab-discover", "发现")
+        if discover.exists { tapElement(discover) }
+        sleep(2)
         return app
+    }
+
+    /// 自定义 TabBar 的按钮常报 AXScrollToVisible 失败；坐标点击绕过它（手指点击本来就不需要滚动）。
+    private func tapElement(_ element: XCUIElement) {
+        guard element.exists else { return }
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     /// Tab 按钮：identifier 优先，找不到退回中文 label（自定义 TabBar 的两个入口）。
@@ -363,13 +377,8 @@ final class JZMusicHelperUITests: XCTestCase {
     }
 
     private func submitSearch(_ app: XCUIApplication) {
-        if app.keyboards.buttons["Search"].exists {
-            app.keyboards.buttons["Search"].tap()
-        } else if app.keyboards.buttons["return"].exists {
-            app.keyboards.buttons["return"].tap()
-        } else {
-            app.typeText("\n")
-        }
+        // 键盘上的 Search / return 按钮在模拟器上会报 AXScrollToVisible 失败，直接敲回车最稳。
+        app.typeText("\n")
     }
 
     /// 结果行：SongRow 合并成一个可访问元素，label 形如「晴天，周杰伦，4:29」
@@ -389,3 +398,4 @@ final class JZMusicHelperUITests: XCTestCase {
         add(att)
     }
 }
+

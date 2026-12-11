@@ -508,6 +508,37 @@ def main() -> int:
         if code != 0:
             failures.append(f"R14 合规样本没绿：exit={code}\n{out[:500]}")
 
+    # 29) DownloadManager 缓存裸访问 → 必须红（R15：并发写坏 Swift Dictionary 的崩溃根因）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/DownloadManager.swift",
+              "final class DownloadManager {\n"
+              "    private var localFileCache: [String: String] = [:]\n"
+              "    func a() { localFileCache[\"a\"] = \"b\" }\n"
+              "    func b() { localFileCache[\"c\"] = \"d\" }\n"
+              "    func c() { localFileCache[\"e\"] = \"f\" }\n"
+              "    func d() { localFileCache[\"g\"] = \"h\" }\n"
+              "    func e() { localFileCache[\"i\"] = \"j\"] }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R15" not in out:
+            failures.append(f"R15 没拦住（缓存裸访问）：exit={code}\n{out[:500]}")
+
+    # 30) 缓存访问全在访问器里 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/DownloadManager.swift",
+              "final class DownloadManager {\n"
+              "    private var localFileCache: [String: String] = [:]\n"
+              "    private func cachedLocalFile(_ id: String) -> String? { localFileCache[id] }\n"
+              "    private func setLocalFile(_ id: String, _ v: String) { localFileCache[id] = v }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R15 合规样本没绿：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:
@@ -523,7 +554,8 @@ def main() -> int:
           "R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / "
           "R12 起播重置抄两份红·只转调唯一实现绿 / "
           "R13 页面改滚动策略红·只在唯一入口设置绿 / "
-          "R14 睡眠预热红·假 visited 红·按需构建绿）")
+          "R14 睡眠预热红·假 visited 红·按需构建绿 / "
+          "R15 缓存裸访问红·走加锁访问器绿）")
     return 0
 
 
