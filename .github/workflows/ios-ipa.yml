@@ -255,13 +255,24 @@ jobs:
           set -euo pipefail
           xcodebuild -version
           swift --version || true
-          VERSION=$(grep -oE 'versionName[[:space:]]*=[[:space:]]*"[^"]+"' android/app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)"/\1/')
-          CODE=$(grep -oE 'versionCode[[:space:]]*=[[:space:]]*[0-9]+' android/app/build.gradle.kts | head -1 | grep -oE '[0-9]+')
+          # 2026-12-12：原来读的是 android/app/build.gradle.kts 的 versionName——
+          # iOS 包的版本号从 Android 文件读 = 两个真值源。实测 run 472：app 内是 2.4.227，
+          # 包名却叫 v2.4.226。改成只认 iOS 工程本身的 MARKETING_VERSION。
+          SETTINGS=$(xcodebuild -project ios/JZMusicHelper.xcodeproj -target JZMusicHelper \
+            -showBuildSettings 2>/dev/null || true)
+          VERSION=$(printf '%s\n' "$SETTINGS" | awk -F' = ' '/^[[:space:]]*MARKETING_VERSION = /{print $2; exit}')
+          CODE=$(printf '%s\n' "$SETTINGS" | awk -F' = ' '/^[[:space:]]*CURRENT_PROJECT_VERSION = /{print $2; exit}')
+          if [ -z "$VERSION" ] || [ -z "$CODE" ]; then
+            echo "::warning::xcodebuild -showBuildSettings 没读到版本，退回 pbxproj"
+            VERSION=$(grep -oE 'MARKETING_VERSION = [0-9.]+' ios/JZMusicHelper.xcodeproj/project.pbxproj | head -1 | awk '{print $3}' | tr -d ';')
+            CODE=$(grep -oE 'CURRENT_PROJECT_VERSION = [0-9]+' ios/JZMusicHelper.xcodeproj/project.pbxproj | head -1 | awk '{print $3}' | tr -d ';')
+          fi
+          [ -n "$VERSION" ] && [ -n "$CODE" ] || { echo "::error::读不到 iOS 版本号"; exit 1; }
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "CODE=$CODE" >> "$GITHUB_ENV"
-          echo "版本：v${VERSION}（versionCode ${CODE}）"
+          echo "版本：v${VERSION}（build ${CODE}，来源 ios/JZMusicHelper.xcodeproj）"
 
       - name: 编译（未签名，device arm64）
         run: |
@@ -295,11 +306,17 @@ jobs:
           set -euo pipefail
           APP=$(find build/products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
           [ -n "$APP" ] || { echo "::error::没找到 .app 产物"; exit 1; }
+          # 出包闸：包内版本必须等于上面算的版本，堵住「包名一个版本、装上去另一个版本」。
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          APP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          if [ "$APP_VERSION" != "$VERSION" ] || [ "$APP_BUILD" != "$CODE" ]; then
+            echo "::error::包内版本与出包版本不一致：包内 ${APP_VERSION}(${APP_BUILD})，出包 ${VERSION}(${CODE})"
+            exit 1
+          fi
           rm -rf "$ARTIFACT_DIR"
           mkdir -p "$ARTIFACT_DIR/Payload"
           cp -R "$APP" "$ARTIFACT_DIR/Payload/"
-          # 文件名带构建戳：iOS 的版本号是从 Android 的 versionName 读的（2.1.95 要一起改），
-          # 所以纯靠版本号无法区分两次出包——群里两个同名文件，装回旧的都很正常。
+          # 文件名带构建戳：同一版本改代码后重出包也分得清（群里两个同名文件，装回旧的都很正常）。
           STAMP="${GITHUB_SHA:0:7}-r${GITHUB_RUN_NUMBER}"
           IPA="JZ-Music-v${VERSION}-${STAMP}-ios-unsigned.ipa"
           (cd "$ARTIFACT_DIR" && zip -qry "$IPA" Payload)
