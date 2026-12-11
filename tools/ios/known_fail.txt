@@ -1,0 +1,8 @@
+zlib 解压底座可用
+裸 deflate 可用
+真实 KRC 解密成功
+合成 KRC 解密成功
+合成 QRC 解密成功
+真实 KRC 样本能解密
+SearchSong 查询串逐字节一致
+Lyric 查询串逐字节一致

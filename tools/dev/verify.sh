@@ -14,9 +14,9 @@ cd "$ROOT" || exit 1
 export PATH=/home/zhou/swift/usr/bin:/usr/local/bin:/usr/bin:/bin
 
 # 已知失败：本机 WSL 的两个桩（Compression 恒 ERROR / CryptoKit 的 MD5 恒全 0），
-# 真机与 CI 不复现。记在 docs/ios/REPEAT-OFFENSES.md；这里只放行这 8 条精确名字，
+# 真机与 CI 不复现。名单只有一份：tools/ios/known_fail.txt（evidence.py 读同一份）。
 # 其他任何 ✗ 都算判不过。新增白名单条目必须同时写清"为什么这台机器上做不到"。
-KNOWN_FAIL='zlib 解压底座可用|裸 deflate 可用|真实 KRC 解密成功|合成 KRC 解密成功|合成 QRC 解密成功|真实 KRC 样本能解密|SearchSong 查询串逐字节一致|Lyric 查询串逐字节一致'
+KNOWN_FAIL=$(grep -v '^$' tools/ios/known_fail.txt | paste -sd'|' -)
 
 FAIL=0
 step() {

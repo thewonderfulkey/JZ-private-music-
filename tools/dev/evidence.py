@@ -29,13 +29,13 @@ ROOT = Path(__file__).resolve().parents[2]
 BIN = ROOT / ".build/swiftcheck/jz-selftest-run"
 SHOT_EXTS = {".png", ".jpg", ".jpeg"}
 VIDEO_EXTS = {".mp4", ".mov"}
-# 已知失败（环境限制）——和 tools/dev/verify.sh 的 KNOWN_FAIL 保持同一份名单
-KNOWN_FAIL = (
-    "zlib 解压底座可用",
-    "裸 deflate 可用",
-    "真实 KRC 解密成功",
-    "合成 KRC 解密成功",
-)
+# 已知失败（环境限制）——名单只有一份：tools/ios/known_fail.txt（verify.sh 读同一份）
+def known_fail_names() -> tuple[str, ...]:
+    path = ROOT / "tools/ios/known_fail.txt"
+    return tuple(line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+
+
+KNOWN_FAIL = known_fail_names()
 
 
 def run(cmd: list[str], cwd: Path = ROOT) -> tuple[int, str]:
@@ -179,14 +179,14 @@ def tests_evidence(log_path: Path | None, typecheck_log: Path | None = None,
     item["failed_items"] = failed[:20]
     if item["run_exit"] == 1 and failed:
         item["run_exit_note"] = (
-            "run_exit=1 是 SelfTest 里 4 条已知 zlib 失败导致的非零退出，"
+            f"run_exit=1 是 SelfTest 里 {len(KNOWN_FAIL)} 条已知环境失败导致的非零退出，"
             "不是进程崩溃——同一份日志里 passed>0 且失败项与已知名单逐条一致。"
         )
     item["known_fail_only"] = all(any(k in f for k in KNOWN_FAIL) for f in failed) if failed else True
     item["known_fail_reference"] = (
         "docs/ios/REPEAT-OFFENSES.md「已知失败（环境限制）」；"
-        ".build/swiftcheck/run_mini_assertions.sh 开头注释也记着：本机 WSL 的 zlib 桩跑不通、"
-        "官方 SelfTest 会在歌词解密那节中止。4 条失败的 err=init 失败是 zlib 桩初始化失败，"
+        "名单只有一份：tools/ios/known_fail.txt（verify.sh 与 evidence.py 都读它）。"
+        f"本机这 {len(KNOWN_FAIL)} 条由 WSL 的 zlib / CryptoKit 桩造成，"
         "不是测试进程没起来（同一份日志里 passed>0 即证明进程跑完了）。"
     ) if failed else None
     # 裁判 2026-12-11 要求：被执行的那个二进制必须登记清楚，否则无法排除跑的是旧产物
