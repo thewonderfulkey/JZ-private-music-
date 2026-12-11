@@ -62,7 +62,7 @@ final class JZMusicHelperUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "滚动后 App 没在前台")
     }
 
-    // MARK: - 03 空搜索（I12）
+    // MARK: - 03 空结果提示（I12）
 
     func test03EmptySearch() throws {
         let app = launchApp()
@@ -70,14 +70,26 @@ final class JZMusicHelperUITests: XCTestCase {
             XCTFail("找不到搜索框（发现页搜索入口 / 搜索页输入框都定位不到）")
             return
         }
-        app.typeText("qzxvbnmkjhgf")
+        app.typeText("晴天")
         submitSearch(app)
+        // 先确认有结果，再切到「歌手」范围：没有歌手叫「晴天」→ 必然 0 条。
+        // 不能用「乱敲一个关键词」：网易对无匹配关键词会回一批无关热歌（实测 2026-12-11，run 463 截图）。
+        guard firstRow(app, startingWith: "晴天") != nil else {
+            XCTFail("搜「晴天」没有返回结果")
+            return
+        }
+        let artistScope = app.buttons["歌手"]
+        XCTAssertTrue(artistScope.waitForExistence(timeout: 8), "搜索页没有「歌手」范围")
+        artistScope.tap()
+
         let empty = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS %@", "没有找到")
         ).firstMatch
-        XCTAssertTrue(empty.waitForExistence(timeout: 30), "搜索「qzxvbnmkjhgf」没有出现「没有找到」文案")
+        XCTAssertTrue(empty.waitForExistence(timeout: 30),
+                      "切到「歌手」范围后 0 条结果，但没出现「没有找到」提示（白屏）")
         shot(app, "04-empty-search")
-        XCTAssertEqual(app.state, .runningForeground, "空搜索结果把 App 弄没了")
+        XCTAssertTrue(artistScope.exists, "空结果时范围栏不见了（白屏）")
+        XCTAssertEqual(app.state, .runningForeground, "空结果把 App 弄没了")
     }
 
     // MARK: - 04 搜索 → 播放 → 暂停 → 下一首 → 歌词 → 关闭（I03/I04/I05/I06/I14）
@@ -504,7 +516,7 @@ final class JZMusicHelperUITests: XCTestCase {
         for type in [XCUIElement.ElementType.button, .cell, .other, .staticText] {
             let query = app.descendants(matching: type).matching(predicate)
             if !query.firstMatch.waitForExistence(timeout: 6) { continue }
-            for element in query.allElementsBoundByIndex where element.isHittable {
+            for element in query.allElementsBoundByIndex where element.isHittable && isSongRowLabel(element.label) {
                 return element
             }
         }
@@ -515,7 +527,13 @@ final class JZMusicHelperUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", text))
             .allElementsBoundByIndex
-            .contains { $0.isHittable }
+            .contains { $0.isHittable && isSongRowLabel($0.label) }
+    }
+
+    /// 列表行的 label 形如「晴天，周杰伦，4:29」；迷你播放条标题只有「晴天」，
+    /// 不按这个格式过滤会把它当成列表行（取消收藏后误判「还留着」）。
+    private func isSongRowLabel(_ label: String) -> Bool {
+        label.contains("，") && label.range(of: "\\d+:\\d{2}", options: .regularExpression) != nil
     }
 
     /// 开关的值：SwiftUI Toggle 在 XCUITest 里可能是 "1"/"0"，也可能被桥成 NSNumber。
