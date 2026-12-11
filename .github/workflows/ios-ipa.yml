@@ -1,8 +1,9 @@
 name: iOS IPA
 
 # 在 GitHub 的 macOS runner 上把 ios/ 编成未签名 IPA，产物同时：
-#   1) 作为 Actions artifact 留存（私有仓库只有登录者可下载）
-#   2) 上传到飞书群（走 tools/notify/lark.py 的机器人文件消息）
+#   1) 作为 Actions artifact 留存（私有仓库只有登录者可下载）—— push 触发时**只做这一步**
+#   2) 只在 "测试全过 + 裁判 PASS" 后，手动 workflow_dispatch 且 notify=true 才发到飞书群
+#      （老板 2026-12-11：中间过程不往群里发包，只发一个最终包）
 #
 # 为什么是"未签名 IPA"：签名需要 Apple 开发者证书 + provisioning profile，
 # 这两样不在仓库里。未签名包用 Sideloadly / AltStore 自签后即可安装，
@@ -12,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       notify:
-        description: "构建成功后发送到飞书群"
+        description: "把这一包发到飞书群（只在测试全过、准备发最终包时勾）"
         type: boolean
-        default: true
+        default: false
   push:
     branches: [main]
     paths:
@@ -342,8 +343,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: 发到飞书群
-        if: ${{ env.LARK_APP_ID != '' && (github.event_name == 'push' || inputs.notify) }}
+      # 老板 2026-12-11 定：**中间过程不往群里发包**，只在"测试都过了"之后发一次最终包。
+      # 所以发群只认手动触发（workflow_dispatch 且 notify=true）；push 只出包、留 artifact。
+      - name: 发到飞书群（只在手动确认后发最终包）
+        if: ${{ env.LARK_APP_ID != '' && github.event_name == 'workflow_dispatch' && inputs.notify }}
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -354,6 +357,12 @@ jobs:
             --file "out/${{ steps.pkg.outputs.ipa }}" \
             --name "${{ steps.pkg.outputs.ipa }}" \
             --body "$BODY"
+
+      - name: push 时只留 artifact（不发群）
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          echo "::notice::本轮是 push 触发的中间包：只留 artifact，不发飞书群（老板 2026-12-11 定的）。"
+          echo "测试全过、裁判 PASS 之后，用 workflow_dispatch 且 notify=true 发最终包。"
 
       - name: 飞书未配置时的提示
         if: ${{ env.LARK_APP_ID == '' }}
