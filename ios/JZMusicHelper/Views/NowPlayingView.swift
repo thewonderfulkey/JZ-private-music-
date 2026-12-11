@@ -1031,7 +1031,8 @@ struct NowPlayingView: View {
                 .frame(width: 64, height: 64)
 
             transportButton(icon: "forward.fill", label: "下一首") {
-                player.nextTrack()
+                // 变异对照（只在本分支，不进 main）：让「下一首」点了不换歌，
+                // 用来证明模拟器走查真的能抓住「按钮失效」这类用户可见 bug。
                 Haptics.trackChange()
             }
             .accessibilityIdentifier("player-next")
