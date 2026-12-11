@@ -1,19 +1,14 @@
 {
   "schema": "dsh-evidence/1",
   "round": "2.4.224",
-  "generated_at": "2026-12-11T10:36:21+08:00",
+  "generated_at": "2026-12-11T11:07:19+08:00",
   "generator": "tools/dev/evidence.py",
   "git": {
-    "commit": "7c14b51ed53bd578eab44318cea6127c8cc5f153",
-    "commit_time": "2026-12-11T10:36:10+08:00",
+    "commit": "4a4b93f435da3752df2cc7e739ddc82aa523a446",
+    "commit_time": "2026-12-11T02:59:09Z",
     "branch": "main",
     "dirty": true,
-    "changed_files": [
-      {
-        "status": "M",
-        "path": "tools/dev/evidence.py"
-      }
-    ],
+    "changed_files": [],
     "newest_changed_swift_mtime": null,
     "untracked_count": 207,
     "untracked_sample": [
@@ -28,7 +23,7 @@
       ".tmp_card_167.txt",
       ".tmp_changelog_entry.md"
     ],
-    "diffstat": "tools/dev/evidence.py | 25 +++++++++++++++++++++----\n 1 file changed, 21 insertions(+), 4 deletions(-)"
+    "diffstat": ""
   },
   "criteria": [
     {
@@ -60,8 +55,8 @@
       "binary": {
         "path": ".build/swiftcheck/jz-selftest-run",
         "bytes": 6970816,
-        "mtime": "2026-12-11T10:16:22+08:00",
-        "sha256": "14e34d60ed44ac66d083cf4b4bff0cb907e04d6148b72bf67301feac6b2a2625"
+        "mtime": "2026-12-11T11:05:07+08:00",
+        "sha256": "8b17a8acb232e467877edddf3f24403031a977a0969980c48935ccaed74719c2"
       },
       "run_exit": 1,
       "passed": 323,
@@ -80,7 +75,7 @@
     {
       "id": "screenshots",
       "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
-      "count": 3,
+      "count": 2,
       "recordings": 1,
       "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
     }
@@ -88,34 +83,28 @@
   "screenshots": [
     {
       "path": "evidence/2.4.224/shots/01-launch.png",
-      "bytes": 1259921,
-      "sha256": "7c6550c1cfda79736929071e28b4732c9eb8ce01ac58419821822a670eb308c4",
-      "captured_at": "2026-12-11T10:35:06+08:00"
+      "bytes": 1287176,
+      "sha256": "aa95897043810e7077f3b637412d789f07a1fff5b56e206ffb1989eb3b8ce22c",
+      "captured_at": "2026-12-11T11:03:58+08:00"
     },
     {
       "path": "evidence/2.4.224/shots/02-home.png",
-      "bytes": 1285795,
-      "sha256": "b33cd7ee2995e0a6197f778fd76a579c6a1b5adccb41e4e33dc9e1a5d5c70dd5",
-      "captured_at": "2026-12-11T10:35:06+08:00"
-    },
-    {
-      "path": "evidence/2.4.224/shots/157E79CF-60F7-4DF9-8C37-992F5E060F59.png",
-      "bytes": 1111731,
-      "sha256": "c3d9dea4e78aa654b49be0342c1f4171efd87e9f0af9722e89145c14f208400a",
-      "captured_at": "2026-12-11T10:35:06+08:00"
+      "bytes": 1272229,
+      "sha256": "e5e7041fb3d2dba0a0767491b94597bdcac3718fdc8f3b573ec2e9b03fba8739",
+      "captured_at": "2026-12-11T11:03:58+08:00"
     }
   ],
   "recordings": [
     {
       "path": "evidence/2.4.224/shots/03-record.mp4",
-      "bytes": 2957975,
-      "sha256": "7ef6bbea5ba481672f03cc45ab8faf048f546f840ee36701c13b9daa037f4aea",
-      "captured_at": "2026-12-11T10:35:06+08:00"
+      "bytes": 1266338,
+      "sha256": "2e0cd3d0e47832af8cd3366b0ac07aff8c8a2294c1d1d8ad9e011404d1ad8dcf",
+      "captured_at": "2026-12-11T11:03:58+08:00"
     }
   ],
   "declarations": {
     "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
     "text": null
   },
-  "rollback": "git revert 7c14b51"
+  "rollback": "git revert 4a4b93f"
 }
