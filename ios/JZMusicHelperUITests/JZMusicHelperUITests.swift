@@ -98,10 +98,10 @@ final class JZMusicHelperUITests: XCTestCase {
 
         let pause = playerToggle(app)
         if pause.waitForExistence(timeout: 15) {
-            pause.tap()
+            tapElement(pause)
             sleep(1)
             shot(app, "07-paused")
-            pause.tap()
+            tapElement(pause)
             sleep(1)
         } else {
             shot(app, "07-player-not-opened")
@@ -109,13 +109,13 @@ final class JZMusicHelperUITests: XCTestCase {
 
         let next = tab(app, "player-next", "下一首")
         if next.exists {
-            next.tap()
+            tapElement(next)
             sleep(3)
             shot(app, "08-next")
         }
 
         if app.buttons["播放列表"].exists {
-            app.buttons["播放列表"].tap()
+            tapElement(app.buttons["播放列表"])
             sleep(2)
             shot(app, "08b-queue")
             app.swipeDown()
@@ -123,18 +123,18 @@ final class JZMusicHelperUITests: XCTestCase {
         }
 
         if app.buttons["看歌词"].exists {
-            app.buttons["看歌词"].tap()
+            tapElement(app.buttons["看歌词"])
             sleep(2)
             shot(app, "08c-lyrics")
             if app.buttons["回到封面"].exists {
-                app.buttons["回到封面"].tap()
+                tapElement(app.buttons["回到封面"])
                 sleep(1)
             }
         }
 
         let close = app.buttons["收起播放页"]
         if close.exists {
-            close.tap()
+            tapElement(close)
         } else {
             app.swipeDown()
             app.swipeDown()
@@ -265,7 +265,7 @@ final class JZMusicHelperUITests: XCTestCase {
         let app = launchApp()
         let menu = app.buttons["打开侧边栏"]
         guard menu.waitForExistence(timeout: 15) else { throw XCTSkip("找不到侧边栏入口") }
-        menu.tap()
+        tapElement(menu)
         sleep(2)
         shot(app, "18-sidebar")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
@@ -289,7 +289,7 @@ final class JZMusicHelperUITests: XCTestCase {
         sleep(4)
         let close = app.buttons["收起播放页"]
         if close.exists {
-            close.tap()
+            tapElement(close)
         } else {
             app.swipeDown()
             app.swipeDown()
