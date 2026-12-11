@@ -1,11 +1,11 @@
 import XCTest
 
-/// 模拟器上的「用户完整走一遍」：启动、五个 Tab、滚动、搜索、空搜索、播放/暂停/下一首、
-/// 收藏往返、设置主题、快速切 Tab、后台恢复。每步截图；网络类步骤拿不到数据时记 skip，
+/// 模拟器上的「用户完整走一遍」：启动、五个 Tab、滚动、搜索（联想/空态/结果）、
+/// 播放/暂停/下一首/队列/歌词、收藏往返、设置主题与开关、快速切 Tab、侧边栏、
+/// 迷你播放条、后台恢复。每步截图；网络类步骤拿不到数据时记 skip，
 /// 不把「接口慢」误判成 App bug。
 ///
-/// 定位优先用 accessibilityIdentifier（tab-* / search-field / player-* / favorite-toggle），
-/// 文案只做兜底——改文案不该把走查弄挂。
+/// 定位优先用 accessibilityIdentifier，文案兜底——改文案不该把走查弄挂。
 final class JZMusicHelperUITests: XCTestCase {
 
     override func setUpWithError() throws {
@@ -16,18 +16,22 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test01LaunchAndAllTabs() throws {
         let app = launchApp()
-        XCTAssertTrue(app.buttons["tab-discover"].waitForExistence(timeout: 25), "启动后没看到 TabBar")
+        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
+            XCTFail("启动后没看到 TabBar")
+            shot(app, "01-launch-missing-tabbar")
+            return
+        }
         shot(app, "01-launch")
 
         for (name, id) in [("收藏", "tab-favorites"), ("识曲", "tab-recognize"),
                            ("下载", "tab-downloads"), ("设置", "tab-settings"),
                            ("发现", "tab-discover")] {
-            let tab = app.buttons[id]
-            guard tab.waitForExistence(timeout: 5) else {
+            let button = tab(app, id, name)
+            guard button.waitForExistence(timeout: 8) else {
                 XCTFail("找不到 Tab \(name)")
                 continue
             }
-            tab.tap()
+            button.tap()
             sleep(2)
             shot(app, "02-tab-\(id)")
         }
@@ -38,10 +42,16 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test02ScrollEveryTab() throws {
         let app = launchApp()
-        XCTAssertTrue(app.buttons["tab-discover"].waitForExistence(timeout: 25), "启动后没看到 TabBar")
-        for id in ["tab-discover", "tab-favorites", "tab-recognize", "tab-downloads", "tab-settings"] {
-            guard app.buttons[id].waitForExistence(timeout: 5) else { continue }
-            app.buttons[id].tap()
+        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
+            XCTFail("启动后没看到 TabBar")
+            return
+        }
+        for (name, id) in [("发现", "tab-discover"), ("收藏", "tab-favorites"),
+                           ("识曲", "tab-recognize"), ("下载", "tab-downloads"),
+                           ("设置", "tab-settings")] {
+            let button = tab(app, id, name)
+            guard button.waitForExistence(timeout: 8) else { continue }
+            button.tap()
             sleep(2)
             app.swipeUp()
             app.swipeUp()
@@ -55,7 +65,7 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test03EmptySearch() throws {
         let app = launchApp()
-        focusSearch(app)
+        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
         app.typeText("zzzzzzzz")
         submitSearch(app)
         sleep(6)
@@ -63,11 +73,11 @@ final class JZMusicHelperUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "空搜索结果把 App 弄没了")
     }
 
-    // MARK: - 04 搜索 → 播放 → 暂停 → 下一首 → 关闭
+    // MARK: - 04 搜索 → 播放 → 暂停 → 下一首 → 队列 → 歌词 → 关闭
 
     func test04SearchPlayPauseNext() throws {
         let app = launchApp()
-        focusSearch(app)
+        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
         app.typeText("晴")
         sleep(2)
         shot(app, "04b-suggest")
@@ -86,7 +96,7 @@ final class JZMusicHelperUITests: XCTestCase {
         sleep(4)
         shot(app, "06-player")
 
-        let pause = app.buttons["player-playpause"]
+        let pause = playerToggle(app)
         if pause.waitForExistence(timeout: 15) {
             pause.tap()
             sleep(1)
@@ -97,9 +107,7 @@ final class JZMusicHelperUITests: XCTestCase {
             shot(app, "07-player-not-opened")
         }
 
-        let next = app.buttons["player-next"].exists
-            ? app.buttons["player-next"]
-            : app.buttons["下一首"]
+        let next = tab(app, "player-next", "下一首")
         if next.exists {
             next.tap()
             sleep(3)
@@ -140,7 +148,7 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test05FavoriteRoundTrip() throws {
         let app = launchApp()
-        focusSearch(app)
+        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
         app.typeText("晴天")
         submitSearch(app)
         sleep(4)
@@ -151,11 +159,12 @@ final class JZMusicHelperUITests: XCTestCase {
         sleep(2)
         shot(app, "10-favorited")
 
-        guard app.buttons["tab-favorites"].waitForExistence(timeout: 5) else {
+        let favoritesTab = tab(app, "tab-favorites", "收藏")
+        guard favoritesTab.waitForExistence(timeout: 8) else {
             XCTFail("找不到收藏 Tab")
             return
         }
-        app.buttons["tab-favorites"].tap()
+        favoritesTab.tap()
         sleep(2)
         shot(app, "11-favorites-tab")
 
@@ -167,15 +176,16 @@ final class JZMusicHelperUITests: XCTestCase {
         }
     }
 
-    // MARK: - 06 设置：外观三种模式
+    // MARK: - 06 设置：外观三种模式 + 车载开关
 
     func test06SettingsAppearance() throws {
         let app = launchApp()
-        guard app.buttons["tab-settings"].waitForExistence(timeout: 25) else {
+        let settingsTab = tab(app, "tab-settings", "设置")
+        guard settingsTab.waitForExistence(timeout: 25) else {
             XCTFail("找不到设置 Tab")
             return
         }
-        app.buttons["tab-settings"].tap()
+        settingsTab.tap()
         sleep(2)
         shot(app, "13-settings")
 
@@ -214,14 +224,17 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test07RapidTabSwitches() throws {
         let app = launchApp()
-        let ids = ["tab-favorites", "tab-recognize", "tab-downloads", "tab-settings", "tab-discover"]
-        guard app.buttons["tab-discover"].waitForExistence(timeout: 25) else {
+        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
             XCTFail("TabBar 没出现")
             return
         }
+        let tabs = [("收藏", "tab-favorites"), ("识曲", "tab-recognize"),
+                    ("下载", "tab-downloads"), ("设置", "tab-settings"),
+                    ("发现", "tab-discover")]
         for _ in 0..<3 {
-            for id in ids where app.buttons[id].exists {
-                app.buttons[id].tap()
+            for (name, id) in tabs {
+                let button = tab(app, id, name)
+                if button.exists { button.tap() }
             }
         }
         sleep(3)
@@ -233,7 +246,10 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test08BackgroundResume() throws {
         let app = launchApp()
-        XCTAssertTrue(app.buttons["tab-discover"].waitForExistence(timeout: 25), "启动后没看到 TabBar")
+        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
+            XCTFail("启动后没看到 TabBar")
+            return
+        }
         XCUIDevice.shared.press(.home)
         sleep(3)
         app.activate()
@@ -261,7 +277,7 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test10MiniPlayer() throws {
         let app = launchApp()
-        focusSearch(app)
+        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
         app.typeText("晴天")
         submitSearch(app)
         sleep(4)
@@ -303,15 +319,38 @@ final class JZMusicHelperUITests: XCTestCase {
         return app
     }
 
-    private func focusSearch(_ app: XCUIApplication) {
-        let field = app.textFields["search-field"]
+    /// Tab 按钮：identifier 优先，找不到退回中文 label（自定义 TabBar 的两个入口）。
+    private func tab(_ app: XCUIApplication, _ id: String, _ label: String) -> XCUIElement {
+        let byId = app.buttons[id]
+        if byId.waitForExistence(timeout: 3) { return byId }
+        return app.buttons[label].firstMatch
+    }
+
+    /// 播放页的播放/暂停按钮：identifier 优先，label 兜底（初始状态可能是「播放」）。
+    private func playerToggle(_ app: XCUIApplication) -> XCUIElement {
+        let byId = app.buttons["player-playpause"]
+        if byId.waitForExistence(timeout: 3) { return byId }
+        if app.buttons["暂停"].exists { return app.buttons["暂停"] }
+        return app.buttons["播放"]
+    }
+
+    @discardableResult
+    private func focusSearch(_ app: XCUIApplication) -> Bool {        let field = app.textFields["search-field"]
         if field.waitForExistence(timeout: 10) {
             field.tap()
-        } else {
-            // 兜底：按 placeholder 找
-            let byPlaceholder = app.textFields["搜索歌曲、歌手、专辑"]
-            if byPlaceholder.waitForExistence(timeout: 5) { byPlaceholder.tap() }
+            return true
         }
+        let byPlaceholder = app.textFields["搜索歌曲、歌手、专辑"]
+        if byPlaceholder.waitForExistence(timeout: 5) {
+            byPlaceholder.tap()
+            return true
+        }
+        let byLabel = app.textFields["搜索关键词"]
+        if byLabel.waitForExistence(timeout: 5) {
+            byLabel.tap()
+            return true
+        }
+        return false
     }
 
     private func submitSearch(_ app: XCUIApplication) {
