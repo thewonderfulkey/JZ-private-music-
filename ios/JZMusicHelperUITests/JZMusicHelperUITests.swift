@@ -174,6 +174,9 @@ final class JZMusicHelperUITests: XCTestCase {
                           "歌词页 30 秒内既没有歌词、也没有失败原因")
             XCTAssertTrue(waitUntil(10) { !app.staticTexts["正在取歌词…"].exists },
                           "歌词页卡在「正在取歌词…」")
+            // 歌词面板是 withAnimation 换的，文字先出现、转场还没走完；等一拍再截，
+            // 否则截到的是转场中间帧（底层播放页控件会透出来，看着像 UI 坏）。
+            sleep(2)
             shot(app, "08c-lyrics")
             if app.buttons["回到封面"].exists { tapElement(app.buttons["回到封面"]) }
         } else {
