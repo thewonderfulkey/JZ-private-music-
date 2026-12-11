@@ -505,6 +505,13 @@ def download_cache_lock_problems() -> list[str]:
             "后台封面加载和主线程失效会并发写坏 Swift Dictionary；只许走 cachedLocalFile / "
             "setLocalFile / cachedLocalCover / setLocalCover / remove* 这些加锁访问器"
         )
+    lock_ok = (text.count("localCacheLock.lock()") >= 6
+               and text.count("localCacheLock.unlock()") >= 6)
+    if not lock_ok:
+        out.append(
+            "Services/DownloadManager.swift  R15 缓存访问器没有成对加锁 —— 6 个访问器每个都要 "
+            "localCacheLock.lock() + defer/unlock；只有方法没有锁，等于裸访问"
+        )
     return out
 
 

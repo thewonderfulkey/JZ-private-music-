@@ -331,8 +331,10 @@ final class CoverImageCache: @unchecked Sendable {
 
 
     func image(for song: Song) async -> UIImage? {
-        if let local = DownloadManager.shared.localCoverURL(for: song),
-           let img = await image(forFile: local) {
+        let local: URL? = await MainActor.run {
+            DownloadManager.shared.localCoverURL(for: song)
+        }
+        if let local, let img = await image(forFile: local) {
             return img
         }
 

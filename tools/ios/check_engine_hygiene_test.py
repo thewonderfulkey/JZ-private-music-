@@ -525,7 +525,27 @@ def main() -> int:
         if code != 1 or "R15" not in out:
             failures.append(f"R15 没拦住（缓存裸访问）：exit={code}\n{out[:500]}")
 
-    # 30) 缓存访问全在访问器里 → 必须绿
+    # 30) 缓存访问全在访问器里、且访问器成对加锁 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/DownloadManager.swift",
+              "final class DownloadManager {\n"
+              "    private var localFileCache: [String: String] = [:]\n"
+              "    private var localCoverCache: [String: String] = [:]\n"
+              "    private let localCacheLock = NSLock()\n"
+              "    private func cachedLocalFile(_ id: String) -> String? { localCacheLock.lock(); defer { localCacheLock.unlock() }; return localFileCache[id] }\n"
+              "    private func setLocalFile(_ id: String, _ v: String) { localCacheLock.lock(); defer { localCacheLock.unlock() }; localFileCache[id] = v }\n"
+              "    private func removeLocalFile(_ id: String) { localCacheLock.lock(); defer { localCacheLock.unlock() }; localFileCache.removeValue(forKey: id) }\n"
+              "    private func cachedLocalCover(_ id: String) -> String? { localCacheLock.lock(); defer { localCacheLock.unlock() }; return localCoverCache[id] }\n"
+              "    private func setLocalCover(_ id: String, _ v: String) { localCacheLock.lock(); defer { localCacheLock.unlock() }; localCoverCache[id] = v }\n"
+              "    private func removeLocalCover(_ id: String) { localCacheLock.lock(); defer { localCacheLock.unlock() }; localCoverCache.removeValue(forKey: id) }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R15 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 31) 访问器在、但没有锁 → 必须红（只有方法没有锁，等于裸访问）
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         write(root, "Services/APIClient.swift", CONST_DEF)
@@ -536,8 +556,8 @@ def main() -> int:
               "    private func setLocalFile(_ id: String, _ v: String) { localFileCache[id] = v }\n"
               "}\n")
         code, out = run_gate(root)
-        if code != 0:
-            failures.append(f"R15 合规样本没绿：exit={code}\n{out[:500]}")
+        if code != 1 or "R15" not in out:
+            failures.append(f"R15 没拦住（访问器无锁）：exit={code}\n{out[:500]}")
 
     if failures:
         print("❌ 闸的考试没过：")

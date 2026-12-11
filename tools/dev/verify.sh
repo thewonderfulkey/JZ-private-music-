@@ -58,13 +58,13 @@ tests() {
         || { echo "测试没跑到结果行 —— 进程提前退出了，断言只跑了一部分（看 $log）"; return 1; }
     local sections
     sections=$(grep -c '^— ' "$log" || true)
-    [ "$sections" -ge 178 ] \
-        || { echo "只跑了 $sections 个 section（应为 178）—— 断言被截断"; return 1; }
+    [ "$sections" -ge 182 ] \
+        || { echo "只跑了 $sections 个 section（应为 182）—— 断言被截断"; return 1; }
 
     local pass
     pass=$(grep -c '✓' "$log" || true)
-    [ "$pass" -ge 1900 ] \
-        || { echo "断言只跑了 $pass 条（应为 1935 上下）—— 断言被截断"; return 1; }
+    [ "$pass" -ge 1964 ] \
+        || { echo "断言只跑了 $pass 条（应为 1964）—— 断言被截断"; return 1; }
     echo "跑了 $sections 个 section；断言通过 $pass 条；日志 $log"
     local bad
     bad=$(grep '✗' "$log" | grep -vE "$KNOWN_FAIL" || true)

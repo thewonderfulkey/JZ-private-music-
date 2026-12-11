@@ -100,3 +100,5 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | 2026-12-11 | 旧 UI 用例按 `app.tabBars` 找自定义 TabBar，模拟器上空跑 | 没给 TabBar 控件稳定标识，也没验证用例真能点到 | 新 UI 套件 + `tab-*` 标识；G5 要求 XCTest 真跑出用例结果 |
 | 2026-12-11 | `evidence.py` 白名单 4 条 vs `verify.sh` 8 条 | 同一事实两个真值源 | `tools/ios/known_fail.txt` 单一来源 |
 | （待补） |  |  |  |
+| 2026-12-11 | 模拟器封面高频加载时 App 崩溃（8 份 .ips 同一 4 帧路径） | 后台封面线程与主线程并发写 Swift Dictionary；`rowFacts`/`items` 也在后台被读 | R15（裸访问/无锁都红）+ 缓存访问器 + `localFileURL`/`localCoverURL` 改 `@MainActor` + 三个考试样本 |
+| （待补） |  |  |  |
