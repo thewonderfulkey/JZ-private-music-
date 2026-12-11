@@ -1,0 +1,102 @@
+{
+  "schema": "dsh-evidence/1",
+  "round": "2.4.224",
+  "generated_at": "2026-12-11T10:35:37+08:00",
+  "generator": "tools/dev/evidence.py",
+  "git": {
+    "commit": "1ad72d78ad9a5bcf2bb14c5c5540953795fd136b",
+    "commit_time": "2026-12-11T10:35:06+08:00",
+    "branch": "main",
+    "dirty": true,
+    "changed_files": [],
+    "newest_changed_swift_mtime": null,
+    "untracked_count": 208,
+    "untracked_sample": [
+      ".tmp_216b/",
+      ".tmp_artist/",
+      ".tmp_aud2318/",
+      ".tmp_card_162.txt",
+      ".tmp_card_163.txt",
+      ".tmp_card_164.txt",
+      ".tmp_card_165.txt",
+      ".tmp_card_166.txt",
+      ".tmp_card_167.txt",
+      ".tmp_changelog_entry.md"
+    ],
+    "diffstat": ""
+  },
+  "criteria": [
+    {
+      "id": "lint",
+      "cmd": "python3 tools/ios/check_engine_hygiene.py",
+      "exit": 0,
+      "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）"
+    },
+    {
+      "id": "tests",
+      "cmd": "bash .build/swiftcheck/run-selftest.sh",
+      "log": "D:\\Projects\\Private_music\\.build\\verify-tests.log",
+      "build_exit": 0,
+      "build_exit_source": "build-log",
+      "binary": {
+        "path": ".build/swiftcheck/jz-selftest-run",
+        "bytes": 6970816,
+        "mtime": "2026-12-11T10:16:22+08:00",
+        "sha256": "14e34d60ed44ac66d083cf4b4bff0cb907e04d6148b72bf67301feac6b2a2625"
+      },
+      "run_exit": 1,
+      "passed": 323,
+      "failed": 4,
+      "failed_items": [
+        "✗ zlib 解压底座可用（zlib 包装）  ← err=init 失败 out=nil",
+        "✗ 合成 KRC 解密成功  ← err=init 失败",
+        "✗ 真实 KRC 解密成功  ← err=init 失败",
+        "✗ 裸 deflate 可用  ← err=init 失败"
+      ],
+      "known_fail_only": true,
+      "build_log": ".build/build.log",
+      "run_exit_note": "run_exit=1 是 SelfTest 里 4 条已知 zlib 失败导致的非零退出，不是进程崩溃——同一份日志里 passed>0 且失败项与已知名单逐条一致。",
+      "known_fail_reference": "docs/ios/REPEAT-OFFENSES.md「已知失败（环境限制）」；.build/swiftcheck/run_mini_assertions.sh 开头注释也记着：本机 WSL 的 zlib 桩跑不通、官方 SelfTest 会在歌词解密那节中止。4 条失败的 err=init 失败是 zlib 桩初始化失败，不是测试进程没起来（同一份日志里 passed>0 即证明进程跑完了）。"
+    },
+    {
+      "id": "screenshots",
+      "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
+      "count": 3,
+      "recordings": 1,
+      "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "evidence/2.4.224/shots/01-launch.png",
+      "bytes": 1259921,
+      "sha256": "7c6550c1cfda79736929071e28b4732c9eb8ce01ac58419821822a670eb308c4",
+      "captured_at": "2026-12-11T10:35:06+08:00"
+    },
+    {
+      "path": "evidence/2.4.224/shots/02-home.png",
+      "bytes": 1285795,
+      "sha256": "b33cd7ee2995e0a6197f778fd76a579c6a1b5adccb41e4e33dc9e1a5d5c70dd5",
+      "captured_at": "2026-12-11T10:35:06+08:00"
+    },
+    {
+      "path": "evidence/2.4.224/shots/157E79CF-60F7-4DF9-8C37-992F5E060F59.png",
+      "bytes": 1111731,
+      "sha256": "c3d9dea4e78aa654b49be0342c1f4171efd87e9f0af9722e89145c14f208400a",
+      "captured_at": "2026-12-11T10:35:06+08:00"
+    }
+  ],
+  "recordings": [
+    {
+      "path": "evidence/2.4.224/shots/03-record.mp4",
+      "bytes": 2957975,
+      "sha256": "7ef6bbea5ba481672f03cc45ab8faf048f546f840ee36701c13b9daa037f4aea",
+      "captured_at": "2026-12-11T10:35:06+08:00"
+    }
+  ],
+  "declarations": {
+    "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
+    "text": null
+  },
+  "rollback": "git revert 1ad72d7"
+}
