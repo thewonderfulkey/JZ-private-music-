@@ -70,6 +70,11 @@ jobs:
       - name: 检查一套引擎（单曲队列 / 自己挑歌）
         run: python3 tools/ios/check_engine_hygiene.py
 
+      # 闸也要有考试：造违规样本必须红、造合规样本必须绿。
+      # 闸被改坏（正则失效、白名单放宽）时它会红，别让一道永远绿的闸假装在守。
+      - name: 闸的考试（闸自己坏了要红）
+        run: python3 tools/ios/check_engine_hygiene_test.py
+
       # 2026-11-23：老板「点爱心只抖一下、不变红，但收藏真成功了」——视图丢了对
       # `favorites` 的订阅（命中判定缓存就 return，一个可观察属性都没读）。
       - name: 检查收藏爱心的观测契约

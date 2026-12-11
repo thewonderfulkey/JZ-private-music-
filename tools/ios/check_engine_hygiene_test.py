@@ -24,6 +24,56 @@ enum NetTimeouts {
 }
 """
 
+LAUNCH_SB = """<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" targetRuntime="iOS.CocoaTouch" launchScreen="YES" initialViewController="a">
+    <scenes>
+        <view key="view" id="v">
+            <color key="backgroundColor" name="LaunchPaper"/>
+        </view>
+    </scenes>
+</document>
+"""
+
+TOKENS_DEF = """import SwiftUI
+enum Tokens {
+    enum Palette {
+        static let splashPaper = Color("LaunchPaper")
+    }
+}
+"""
+
+SPLASH_DEF = """import SwiftUI
+struct SplashView: View {
+    var body: some View { Tokens.Palette.splashPaper }
+}
+"""
+
+SUGGEST_OK = """import SwiftUI
+struct SearchView: View {
+    var body: some View {
+        panel.transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .top)))
+    }
+}
+"""
+
+COLORSET_FIXED = """{
+  "colors": [
+    {"color": {"color-space": "srgb", "components": {"alpha": "1.000", "blue": "0.953", "green": "0.973", "red": "0.980"}}, "idiom": "universal"}
+  ],
+  "info": {"author": "xcode", "version": 1}
+}
+"""
+
+COLORSET_DYNAMIC = """{
+  "colors": [
+    {"color": {"color-space": "srgb", "components": {"alpha": "1.000", "blue": "0.953", "green": "0.973", "red": "0.980"}}, "idiom": "universal"},
+    {"appearances": [{"appearance": "luminosity", "value": "dark"}],
+     "color": {"color-space": "srgb", "components": {"alpha": "1.000", "blue": "0.043", "green": "0.051", "red": "0.055"}}, "idiom": "universal"}
+  ],
+  "info": {"author": "xcode", "version": 1}
+}
+"""
+
 
 def run_gate(root: Path) -> tuple[int, str]:
     p = subprocess.run([sys.executable, str(GATE)], cwd=str(root),
@@ -78,6 +128,48 @@ def main() -> int:
         if code != 1 or "R1" not in out:
             failures.append(f"R1 没拦住：exit={code}\n{out[:500]}")
 
+    # 5) 启动图用了带 appearance 变体的颜色 → 必须红（R5：浅色主题会先黑再白）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_DYNAMIC)
+        code, out = run_gate(root)
+        if code != 1 or "R5" not in out:
+            failures.append(f"R5 没拦住：exit={code}\n{out[:500]}")
+
+    # 6) 启动图/开屏同色且固定 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R5 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 7) 联想面板从屏幕顶滑下来 → 必须红（R6）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift",
+              "import SwiftUI\nstruct SearchView: View {\n    var body: some View {\n"
+              "        panel.transition(.opacity.combined(with: .move(edge: .top)))\n"
+              "    }\n}\n")
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        code, out = run_gate(root)
+        if code != 1 or "R6" not in out:
+            failures.append(f"R6 没拦住：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:
@@ -86,7 +178,8 @@ def main() -> int:
                 print("     " + line)
         return 1
 
-    print("✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截）")
+    print("✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / "
+          "R5 变色红·固定绿 / R6 拦）")
     return 0
 
 

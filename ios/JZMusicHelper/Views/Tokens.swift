@@ -19,6 +19,10 @@ enum Tokens {
 
         static let paperElevated = Color("PaperElevated")
 
+        static let splashPaper = Color("LaunchPaper")
+
+        static let splashInk = Color("LaunchInk")
+
         static let vermilion = Color("AccentColor")
     }
 

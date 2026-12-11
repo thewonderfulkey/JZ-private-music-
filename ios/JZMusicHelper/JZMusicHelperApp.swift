@@ -25,6 +25,8 @@ struct JZMusicHelperApp: App {
 
 
     @State private var showSplash = true
+
+    @State private var splashExiting = false
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -81,7 +83,9 @@ struct JZMusicHelperApp: App {
                     .accessibilityHidden(showSplash)
 
                 if showSplash {
-                    SplashView(onFinished: {
+                    SplashView(onExitStart: {
+                        splashExiting = true
+                    }, onFinished: {
                         LaunchBreadcrumbs.mark("splash-done")
 
 
@@ -140,7 +144,9 @@ struct JZMusicHelperApp: App {
                          + "（\(local.quality.displayName) · \(local.sizeText)）。")
                 }
             }
-            .preferredColorScheme(settings.appearance.colorScheme)
+            .preferredColorScheme(showSplash && !splashExiting
+                                  ? ColorScheme.light
+                                  : settings.appearance.colorScheme)
             .tint(Tokens.Palette.vermilion)
 
 

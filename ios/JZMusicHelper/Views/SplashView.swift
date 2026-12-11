@@ -27,6 +27,8 @@ import SwiftUI
 
 struct SplashView: View {
 
+    var onExitStart: () -> Void
+
     var onFinished: () -> Void
 
 
@@ -44,7 +46,8 @@ struct SplashView: View {
 
 
 
-    init(onFinished: @escaping () -> Void) {
+    init(onExitStart: @escaping () -> Void = {}, onFinished: @escaping () -> Void) {
+        self.onExitStart = onExitStart
         self.onFinished = onFinished
     }
 
@@ -92,6 +95,7 @@ struct SplashView: View {
     private func beginExit() {
         guard exitStart == nil else { return }
         exitStart = Date()
+        onExitStart()
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(Self.exitDuration * 1_000_000_000))
             finish()
@@ -137,7 +141,7 @@ struct SplashView: View {
     }
 
     private func paper(opacity: Double) -> some View {
-        Tokens.Palette.paper.opacity(opacity).ignoresSafeArea()
+        Tokens.Palette.splashPaper.opacity(opacity).ignoresSafeArea()
     }
 
 
@@ -216,7 +220,7 @@ struct SplashView: View {
 
 
 
-    private var ink: Color { Color(uiColor: .label) }
+    private var ink: Color { Tokens.Palette.splashInk }
 
     private func arcPath(center: CGPoint, radius: CGFloat, from: Double, to: Double) -> Path {
         var path = Path()

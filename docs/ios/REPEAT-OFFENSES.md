@@ -10,6 +10,8 @@
 | # | 现象（判不过时看到什么） | 根因 | 铸成的闸 | 状态 |
 |---|---|---|---|---|
 | 1 | 同一个网络超时值出现在 2 个以上文件：8 秒被写 7 遍（6 文件）、20 秒 3 遍、15 秒 3 遍、4 秒 2 遍、3 秒 2 遍 | 没有唯一入口，"同一件事"被抄成多份；调一处忘一处，行为会悄悄漂 | `tools/ios/check_engine_hygiene.py` **R4**（超时数值跨文件重复即红） | ✅ 已铸（2026-12-10） |
+| 2 | 浅色主题打开 App 先黑再白（启动图黑、界面白） | 两个颜色源：启动图用会变色的 `Paper`，系统按"手机深色"画；界面被 `preferredColorScheme` 强制浅色 | `check_engine_hygiene.py` **R5**（启动图色名必须 == `Tokens.Palette.splashPaper`，且该 colorset 不许有 appearance 变体） | ✅ 已铸（2026-12-11） |
+| 3 | 搜索框的联想面板从屏幕最上面往下滑、盖住搜索框 | 进场用了 `.move(edge: .top)`：先把面板往上挪它自己的高度，于是从屏幕顶开始落 | `check_engine_hygiene.py` **R6**（`SearchTabView` 不许出现 `.move(edge: .top)`） | ✅ 已铸（2026-12-11） |
 
 ## 已铸闸的验收口径
 
@@ -20,6 +22,8 @@
 | R2 `searchRanked` | 从候选里挑歌必须走 `TrackSeedResolver` | 改调 `TrackSeedResolver`；只展示 → 进白名单并标 `// search-pool-ok` | 评审看原因 |
 | R3 归一化函数 | 不许新增"歌名归一化/相似度" | 用 `NameMatch`；另有语义 → 进 `NORMALIZER_OK_FILES` 并写清是哪个问题 | 评审看原因 |
 | R4 超时数值 | 同一个值不许跨 2+ 文件写死 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` | 评审看原因 |
+| R5 启动图/开屏颜色 | 启动图（系统画）和开屏（App 画）必须是同一个固定颜色 | 把 colorset 的 dark 变体删掉；开屏改 `splashPaper`；启动图色名与 `splashPaper` 对齐 | 无逃逸口（2026-12-11 老板定：启动图只能固定一种颜色） |
+| R6 联想面板进场 | 不许 `.move(edge: .top)`，参照系是搜索框不是屏幕顶 | 改 `.scale(scale:anchor: .top)` 或纯 `.opacity`；确实要整屏滑落 → 标 `// entry-from-screen-top-ok` 写原因 | 评审看原因 |
 
 ## 已知失败（环境限制，不算判不过；CI 上要真绿）
 

@@ -40,11 +40,23 @@ R4 超时/阈值常量：同一个超时数值不许在 2 个以上文件里各�
     说明"这件事"没有唯一入口——调一处忘一处，行为就会悄悄漂。
     统一放 `Services/APIClient.swift` 顶部的 `NetTimeouts`，各处引用名字（值一个字都不许变）。
 
+R5 入口画面（2026-12-11 加）：启动图和开屏必须是**同一个固定颜色**。
+    老板当天报障："浅色主题打开先黑再白"——启动图用的是会变色的 `Paper`（有深色版），
+    系统按"手机是深色"画了黑启动图；界面却被 `.preferredColorScheme` 强制成浅色。
+    启动图由系统画、读不到 App 里选的主题，所以它只能固定一种颜色；
+    规矩：storyboard 的背景色名 == `Tokens.Palette.splashPaper` 的颜色名，
+    且该 colorset 不许有 appearance 变体。
+
+R6 搜索联想面板（2026-12-11 加）：进场不许 `.move(edge: .top)`。
+    那会先把面板往上挪"它自己的高度"，于是它从屏幕最上面滑下来、盖住搜索框；
+    参照系是搜索框，不是屏幕——用 `.scale(scale:anchor: .top)` 或纯 `.opacity`。
+
 用法（仓库根目录）：python tools/ios/check_engine_hygiene.py
 退出码 0 = 通过。
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -104,6 +116,17 @@ TIMEOUT_PATTERNS = (
 # 确实必须单独一个值的（第三方接口限定、探测 vs 抓取），在行尾或上一行标一句
 TIMEOUT_DUP_ESCAPE = "timeout-dup-ok"
 
+# R5：启动图 + 开屏必须同一套固定颜色（见文件头）
+LAUNCH_STORYBOARD = Path("ios/JZMusicHelper/LaunchScreen.storyboard")
+ASSETS_DIR = Path("ios/JZMusicHelper/Assets.xcassets")
+TOKENS_FILE = ROOT / "Views/Tokens.swift"
+SPLASH_VIEW_FILE = ROOT / "Views/SplashView.swift"
+SPLASH_TOKEN = "splashPaper"
+
+# R6：联想面板的进场参照系是搜索框，不是屏幕顶
+SUGGEST_VIEW_FILE = ROOT / "Views/SearchTabView.swift"
+SUGGEST_MOVE_ESCAPE = "entry-from-screen-top-ok"
+
 
 def swift_files() -> list[Path]:
     out: list[Path] = []
@@ -126,6 +149,84 @@ def strip_comment_hash(line: str) -> str:
     """去掉行尾 `//` 之后的注释（只用于"这行是否真的在调用"，不做完整词法分析）。"""
     idx = line.find("//")
     return line if idx < 0 else line[:idx]
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def entry_screen_problems() -> list[str]:
+    """R5：启动图（系统画）和开屏（App 画）必须是同一套固定颜色。"""
+    out: list[str] = []
+    if not LAUNCH_STORYBOARD.exists():
+        return out
+    storyboard = read_text(LAUNCH_STORYBOARD)
+    m = re.search(r'key="backgroundColor"[^>]*\bname="([^"]+)"', storyboard)
+    if not m:
+        out.append(
+            "ios/JZMusicHelper/LaunchScreen.storyboard  R5 没有固定背景色 —— "
+            "系统会按手机深浅画启动图，浅色主题打开又会先黑再白"
+        )
+        return out
+    color = m.group(1)
+
+    tokens = read_text(TOKENS_FILE)
+    tm = re.search(r'static let ' + SPLASH_TOKEN + r'\s*=\s*Color\("([^"]+)"\)', tokens)
+    if not tm:
+        out.append(
+            f"Views/Tokens.swift  R5 缺少 `{SPLASH_TOKEN}` —— 开屏必须和启动图用同一个颜色名"
+        )
+    elif tm.group(1) != color:
+        out.append(
+            f"Views/Tokens.swift  R5 开屏用 {tm.group(1)}、启动图用 {color} —— "
+            f"必须是同一个颜色源，否则切主题时两张画面对不上"
+        )
+
+    colorset = ASSETS_DIR / f"{color}.colorset" / "Contents.json"
+    if not colorset.exists():
+        out.append(
+            f"ios/JZMusicHelper/Assets.xcassets  R5 找不到 {color}.colorset —— "
+            f"启动图颜色必须能在 Assets 里核到（否则判断不了它会不会跟着系统变）"
+        )
+    else:
+        try:
+            data = json.loads(read_text(colorset) or "{}")
+        except json.JSONDecodeError:
+            data = {}
+        if any(c.get("appearances") for c in data.get("colors", [])):
+            out.append(
+                f"{color}.colorset  R5 有 appearance 变体 —— 启动图会跟手机深/浅走；"
+                f"浅色主题打开又会先黑再白（启动图只能固定一种颜色）"
+            )
+
+    splash = read_text(SPLASH_VIEW_FILE)
+    if splash and "Palette.paper" in splash:
+        out.append(
+            "Views/SplashView.swift  R5 用了会变色的 Palette.paper —— "
+            "开屏必须用 splashPaper，否则它和启动图会分成两套颜色"
+        )
+    return out
+
+
+def suggest_entry_problems() -> list[str]:
+    """R6：联想面板进场不许从屏幕顶上滑下来（参照系是搜索框）。"""
+    out: list[str] = []
+    if not SUGGEST_VIEW_FILE.exists():
+        return out
+    prev = ""
+    for lineno, line in enumerate(read_text(SUGGEST_VIEW_FILE).splitlines(), 1):
+        code = strip_comment_hash(line)
+        if ".move(edge: .top)" in code and SUGGEST_MOVE_ESCAPE not in (line + "\n" + prev):
+            out.append(
+                f"Views/SearchTabView.swift:{lineno}  R6 联想面板用了 .move(edge: .top) —— "
+                f"它先把面板往上挪自己的高度，于是从屏幕顶往下滑、盖住搜索框；"
+                f"改成 .scale(scale:anchor: .top) 或纯 .opacity"
+            )
+        prev = line
+    return out
 
 
 def main() -> int:
@@ -209,6 +310,10 @@ def main() -> int:
                 f"{allowed}  在白名单里但没有任何 // {SEARCH_RANKED_ESCAPE} 说明；"
                 f"请在该调用处标一句为什么这里只展示、不挑身份"
             )
+
+    # R5 / R6：入口画面 + 联想面板进场（2026-12-11 老板报障的两处）
+    problems.extend(entry_screen_problems())
+    problems.extend(suggest_entry_problems())
 
     if problems:
         print("❌ 一套引擎闸门未通过：")

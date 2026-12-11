@@ -26,7 +26,7 @@
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
-                        <color key="backgroundColor" name="Paper"/>
+                        <color key="backgroundColor" name="LaunchPaper"/>
                         <constraints>
                             <constraint firstItem="Mk1-aa-bb" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="Mk1-cx-ct"/>
                             <constraint firstItem="Mk1-aa-bb" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="Mk1-cy-ct"/>
@@ -40,7 +40,7 @@
     </scenes>
     <resources>
         <image name="LaunchMarkArt" width="150" height="150"/>
-        <namedColor name="Paper">
+        <namedColor name="LaunchPaper">
             <color red="0.98039215686274506" green="0.97254901960784312" blue="0.95294117647058818" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
     </resources>

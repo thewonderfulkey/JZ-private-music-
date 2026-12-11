@@ -70,7 +70,7 @@ struct SearchView: View {
                 content
                 if showsSuggestions {
                     suggestionPanel
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .top)))
                         .zIndex(1)
                 }
             }

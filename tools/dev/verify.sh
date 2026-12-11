@@ -32,7 +32,11 @@ step() {
     fi
 }
 
-lint() { python3 tools/ios/check_engine_hygiene.py; }
+lint() {
+    python3 tools/ios/check_engine_hygiene.py || return 1
+    # 闸自己有考试：违规样本必须红、合规样本必须绿。闸坏了这一条就红。
+    python3 tools/ios/check_engine_hygiene_test.py
+}
 
 tests() {
     # 落盘一份完整日志：run-selftest.sh 的 stdout（含 BUILD_EXIT / RUN_EXIT）
