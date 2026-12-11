@@ -345,10 +345,8 @@ struct BiliChartHomeView: View {
                 return
             }
             let newItems = try await BiliChartService.shared.chart(listID: target.id)
-            withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.26)) {
-                selected = target
-                items = newItems
-            }
+            selected = target
+            items = newItems
             loading = false
             cache[kind] = ChartPayload(periods: list, selected: target,
                                        items: newItems, fetchedAt: Date())

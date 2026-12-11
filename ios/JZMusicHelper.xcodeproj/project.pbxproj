@@ -22,7 +22,6 @@
 		B00000000000000000000011 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000011 /* SettingsView.swift */; };
 		B00000000000000000000012 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000012 /* Assets.xcassets */; };
 		B00000000000000000000049 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000049 /* LaunchScreen.storyboard */; };
-		B0000000000000000000004A /* LaunchMarkArt.png in Resources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004A /* LaunchMarkArt.png */; };
 		B00000000000000000000013 /* SearchRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000015 /* SearchRanker.swift */; };
 		B00000000000000000000014 /* NameMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000016 /* NameMatch.swift */; };
 		B00000000000000000000015 /* StudioPick.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000017 /* StudioPick.swift */; };
@@ -172,7 +171,6 @@
 		F00000000000000000000012 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F00000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F00000000000000000000049 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
-		F0000000000000000000004A /* LaunchMarkArt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = LaunchMarkArt.png; sourceTree = "<group>"; };
 		F00000000000000000000014 /* JZMusicHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JZMusicHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00000000000000000000015 /* SearchRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchRanker.swift; sourceTree = "<group>"; };
 		F00000000000000000000016 /* NameMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameMatch.swift; sourceTree = "<group>"; };
@@ -352,7 +350,6 @@
 				F00000000000000000000001 /* JZMusicHelperApp.swift */,
 				F00000000000000000000012 /* Assets.xcassets */,
 				F00000000000000000000049 /* LaunchScreen.storyboard */,
-				F0000000000000000000004A /* LaunchMarkArt.png */,
 				F00000000000000000000013 /* Info.plist */,
 				G00000000000000000000007 /* Recognizer */,
 			);
@@ -686,7 +683,6 @@
 			files = (
 				B00000000000000000000012 /* Assets.xcassets in Resources */,
 				B00000000000000000000049 /* LaunchScreen.storyboard in Resources */,
-				B0000000000000000000004A /* LaunchMarkArt.png in Resources */,
 				B0000000000000000000003B /* recognizer.html in Resources */,
 				B0000000000000000000003C /* afp_wasm_b64.js in Resources */,
 				B0000000000000000000003D /* sandbox.bundle.js in Resources */,
@@ -1003,7 +999,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 402;
+				CURRENT_PROJECT_VERSION = 403;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1012,7 +1008,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.4.224;
+				MARKETING_VERSION = 2.4.225;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1027,7 +1023,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 402;
+				CURRENT_PROJECT_VERSION = 403;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1036,7 +1032,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.4.224;
+				MARKETING_VERSION = 2.4.225;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1050,7 +1046,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 402;
+				CURRENT_PROJECT_VERSION = 403;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JZWidgets/Info.plist;
@@ -1059,7 +1055,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.4.224;
+				MARKETING_VERSION = 2.4.225;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1074,7 +1070,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 402;
+				CURRENT_PROJECT_VERSION = 403;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JZWidgets/Info.plist;
@@ -1083,7 +1079,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.4.224;
+				MARKETING_VERSION = 2.4.225;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

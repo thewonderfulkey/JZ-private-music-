@@ -74,6 +74,53 @@ COLORSET_DYNAMIC = """{
 }
 """
 
+LAUNCH_SB_IMAGE = """<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" targetRuntime="iOS.CocoaTouch" launchScreen="YES" initialViewController="a">
+    <scenes>
+        <view key="view" id="v">
+            <color key="backgroundColor" name="LaunchPaper"/>
+            <imageView image="LaunchMarkSolid" id="m"/>
+        </view>
+    </scenes>
+</document>
+"""
+
+MARK_SINGLE = """{
+  "images": [
+    {"filename": "LaunchMarkSolid.png", "idiom": "universal", "scale": "1x"}
+  ],
+  "info": {"author": "xcode", "version": 1}
+}
+"""
+
+MARK_DYNAMIC = """{
+  "images": [
+    {"filename": "LaunchMarkSolid.png", "idiom": "universal", "scale": "1x"},
+    {"appearances": [{"appearance": "luminosity", "value": "dark"}],
+     "filename": "LaunchMarkSolid-dark.png", "idiom": "universal", "scale": "1x"}
+  ],
+  "info": {"author": "xcode", "version": 1}
+}
+"""
+
+BILI_ANIMATED = """import SwiftUI
+struct BiliChartView: View {
+    private func load(kind: Int) async {
+        let items = try? await fetch(kind)
+        withAnimation(.easeInOut) { self.items = items ?? [] }
+    }
+}
+"""
+
+BILI_PLAIN = """import SwiftUI
+struct BiliChartView: View {
+    private func load(kind: Int) async {
+        let items = try? await fetch(kind)
+        self.items = items ?? []
+    }
+}
+"""
+
 
 def run_gate(root: Path) -> tuple[int, str]:
     p = subprocess.run([sys.executable, str(GATE)], cwd=str(root),
@@ -170,6 +217,51 @@ def main() -> int:
         if code != 1 or "R6" not in out:
             failures.append(f"R6 没拦住：exit={code}\n{out[:500]}")
 
+    # 8) 启动图的图带深/浅两套 → 必须红（R7：白 logo / 黑 logo 各走各的）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_PLAIN)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_DYNAMIC)
+        code, out = run_gate(root)
+        if code != 1 or "R7" not in out:
+            failures.append(f"R7 没拦住：exit={code}\n{out[:500]}")
+
+    # 9) 启动图的图只有一套 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_PLAIN)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R7 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 10) 首屏数据套 withAnimation → 必须红（R8：会被看成"列表往下滑一下"）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_ANIMATED)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 1 or "R8" not in out:
+            failures.append(f"R8 没拦住：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:
@@ -179,7 +271,7 @@ def main() -> int:
         return 1
 
     print("✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / "
-          "R5 变色红·固定绿 / R6 拦）")
+          "R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦）")
     return 0
 
 

@@ -17,7 +17,7 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchMarkArt" translatesAutoresizingMaskIntoConstraints="NO" id="Mk1-aa-bb">
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchMarkSolid" translatesAutoresizingMaskIntoConstraints="NO" id="Mk1-aa-bb">
                                 <rect key="frame" x="121.5" y="351" width="150" height="150"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="150" id="Mk1-wd-th"/>
@@ -39,7 +39,7 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchMarkArt" width="150" height="150"/>
+        <image name="LaunchMarkSolid" width="150" height="150"/>
         <namedColor name="LaunchPaper">
             <color red="0.98039215686274506" green="0.97254901960784312" blue="0.95294117647058818" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

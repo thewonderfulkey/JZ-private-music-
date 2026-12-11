@@ -12,6 +12,8 @@
 | 1 | 同一个网络超时值出现在 2 个以上文件：8 秒被写 7 遍（6 文件）、20 秒 3 遍、15 秒 3 遍、4 秒 2 遍、3 秒 2 遍 | 没有唯一入口，"同一件事"被抄成多份；调一处忘一处，行为会悄悄漂 | `tools/ios/check_engine_hygiene.py` **R4**（超时数值跨文件重复即红） | ✅ 已铸（2026-12-10） |
 | 2 | 浅色主题打开 App 先黑再白（启动图黑、界面白） | 两个颜色源：启动图用会变色的 `Paper`，系统按"手机深色"画；界面被 `preferredColorScheme` 强制浅色 | `check_engine_hygiene.py` **R5**（启动图色名必须 == `Tokens.Palette.splashPaper`，且该 colorset 不许有 appearance 变体） | ✅ 已铸（2026-12-11） |
 | 3 | 搜索框的联想面板从屏幕最上面往下滑、盖住搜索框 | 进场用了 `.move(edge: .top)`：先把面板往上挪它自己的高度，于是从屏幕顶开始落 | `check_engine_hygiene.py` **R6**（`SearchTabView` 不许出现 `.move(edge: .top)`） | ✅ 已铸（2026-12-11） |
+| 4 | 开屏先出现"白耳机"、再变黑耳机 | 启动图上的 logo 图带了深/浅两套：系统按手机深浅取图，和 App 里选的主题各走各的 | `check_engine_hygiene.py` **R7**（启动图引用的图必须是资产目录里的单变体图） | ✅ 已铸（2026-12-11） |
+| 5 | 点 Bilibili「查看全部」进列表时，列表往下滑一下才出现 | 首屏数据填充 `load()` 被 `withAnimation` 包住，等于给"首次出现"加了入场动画 | `check_engine_hygiene.py` **R8**（`BiliChartView.load()` 禁 `withAnimation`；切换动画留给 `apply`/`select`） | ✅ 已铸（2026-12-11） |
 
 ## 已铸闸的验收口径
 
@@ -24,6 +26,8 @@
 | R4 超时数值 | 同一个值不许跨 2+ 文件写死 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` | 评审看原因 |
 | R5 启动图/开屏颜色 | 启动图（系统画）和开屏（App 画）必须是同一个固定颜色 | 把 colorset 的 dark 变体删掉；开屏改 `splashPaper`；启动图色名与 `splashPaper` 对齐 | 无逃逸口（2026-12-11 老板定：启动图只能固定一种颜色） |
 | R6 联想面板进场 | 不许 `.move(edge: .top)`，参照系是搜索框不是屏幕顶 | 改 `.scale(scale:anchor: .top)` 或纯 `.opacity`；确实要整屏滑落 → 标 `// entry-from-screen-top-ok` 写原因 | 评审看原因 |
+| R7 启动图上的图 | 必须是资产目录里的单变体图（不许有深/浅两套） | 给启动图单独做一套颜色的 imageset（如 `LaunchMarkSolid`），不要复用带 appearance 变体的图 | 无逃逸口（启动图只能有一套颜色） |
+| R8 首屏数据 | `BiliChartView.load()` 不许 `withAnimation` | 首屏直接赋值；切换动画放 `apply` / `select`；确实要入场动画 → 标 `// first-load-animated-ok` 写原因 | 评审看原因 |
 
 ## 已知失败（环境限制，不算判不过；CI 上要真绿）
 

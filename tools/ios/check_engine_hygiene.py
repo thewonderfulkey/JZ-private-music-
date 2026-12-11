@@ -51,6 +51,14 @@ R6 搜索联想面板（2026-12-11 加）：进场不许 `.move(edge: .top)`。
     那会先把面板往上挪"它自己的高度"，于是它从屏幕最上面滑下来、盖住搜索框；
     参照系是搜索框，不是屏幕——用 `.scale(scale:anchor: .top)` 或纯 `.opacity`。
 
+R7 启动图上的图（2026-12-11 加）：必须是 `Assets.xcassets` 里的**单变体**图。
+    老板这轮报"开屏白色耳机变黑色耳机"——启动图阶段的图如果带深/浅两套，
+    系统按手机深浅取图，就会和 App 里选的主题各走各的。启动图只能用一套颜色的图。
+
+R8 首屏数据（2026-12-11 加）：`BiliChartView` 的 `load()` 里不许 `withAnimation`。
+    首屏数据套动画，老板的观感是"点查看全部后列表往下滑一下"，他要直接显示。
+    「热歌榜/二创榜」切换的动画（`apply` / `select`）不动，那是他认可的。
+
 用法（仓库根目录）：python tools/ios/check_engine_hygiene.py
 退出码 0 = 通过。
 """
@@ -126,6 +134,12 @@ SPLASH_TOKEN = "splashPaper"
 # R6：联想面板的进场参照系是搜索框，不是屏幕顶
 SUGGEST_VIEW_FILE = ROOT / "Views/SearchTabView.swift"
 SUGGEST_MOVE_ESCAPE = "entry-from-screen-top-ok"
+
+# R7：启动图上的图必须是资产目录里的单变体图
+SPLASH_IMAGESET_DIR = ASSETS_DIR
+# R8：首屏数据不许套入场动画
+BILI_VIEW_FILE = ROOT / "Views/BiliChartView.swift"
+BILI_LOAD_ESCAPE = "first-load-animated-ok"
 
 
 def swift_files() -> list[Path]:
@@ -229,6 +243,68 @@ def suggest_entry_problems() -> list[str]:
     return out
 
 
+def balanced_block(text: str, start: int) -> str:
+    i = text.find("{", start)
+    if i < 0:
+        return ""
+    depth = 0
+    j = i
+    while j < len(text):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[i:j + 1]
+        j += 1
+    return text[i:]
+
+
+def launch_image_problems() -> list[str]:
+    """R7：启动图上的图必须是资产目录里的单变体图（不跟系统深浅走）。"""
+    out: list[str] = []
+    if not LAUNCH_STORYBOARD.exists():
+        return out
+    storyboard = read_text(LAUNCH_STORYBOARD)
+    for name in sorted(set(re.findall(r'image="([^"]+)"', storyboard))):
+        imageset = ASSETS_DIR / f"{name}.imageset" / "Contents.json"
+        if not imageset.exists():
+            out.append(
+                f"LaunchScreen.storyboard  R7 引用的 {name} 不在 Assets 里 —— "
+                f"启动图的图必须进资产目录，且只做一套颜色（否则系统按手机深浅取图）"
+            )
+            continue
+        try:
+            data = json.loads(read_text(imageset) or "{}")
+        except json.JSONDecodeError:
+            data = {}
+        if any(img.get("appearances") for img in data.get("images", [])):
+            out.append(
+                f"{name}.imageset  R7 有 appearance 变体 —— 启动图会按手机深浅取图，"
+                f"和 App 里选的主题各走各的（白 logo / 黑 logo 两套）"
+            )
+    return out
+
+
+def bili_first_load_problems() -> list[str]:
+    """R8：首屏数据不许套 withAnimation（会被看成"列表往下滑一下"）。"""
+    out: list[str] = []
+    if not BILI_VIEW_FILE.exists():
+        return out
+    text = read_text(BILI_VIEW_FILE)
+    idx = text.find("func load(")
+    if idx < 0:
+        return out
+    body = balanced_block(text, idx)
+    if "withAnimation" in body and BILI_LOAD_ESCAPE not in text:
+        out.append(
+            "Views/BiliChartView.swift  R8 `load()` 里用了 withAnimation —— "
+            "首屏数据套入场动画，观感是「点查看全部后列表往下滑一下」；"
+            "首屏直接赋值，切换动画留给 apply / select"
+        )
+    return out
+
+
 def main() -> int:
     problems: list[str] = []
     timeout_hits: dict[str, list[str]] = {}
@@ -311,9 +387,11 @@ def main() -> int:
                 f"请在该调用处标一句为什么这里只展示、不挑身份"
             )
 
-    # R5 / R6：入口画面 + 联想面板进场（2026-12-11 老板报障的两处）
+    # R5 / R6 / R7 / R8：入口画面 + 联想面板 + 启动图单变体 + 首屏不带动画
     problems.extend(entry_screen_problems())
     problems.extend(suggest_entry_problems())
+    problems.extend(launch_image_problems())
+    problems.extend(bili_first_load_problems())
 
     if problems:
         print("❌ 一套引擎闸门未通过：")
