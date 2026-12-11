@@ -1,21 +1,16 @@
 {
   "schema": "dsh-evidence/1",
   "round": "2.4.227",
-  "generated_at": "2026-12-12T00:54:58+08:00",
+  "generated_at": "2026-12-12T02:18:13+08:00",
   "generator": "tools/dev/evidence.py",
   "git": {
-    "commit": "5d261ea2c7448d7a3e9776ffb6d1c069598048ef",
-    "commit_time": "2026-12-12T00:50:55+08:00",
+    "commit": "f908083a83479b83659fb7a59dc374a403228ed4",
+    "commit_time": "2026-12-12T02:15:23+08:00",
     "branch": "main",
     "dirty": true,
-    "changed_files": [
-      {
-        "status": "M",
-        "path": "docs/ios/SIMULATOR-VERIFY-MATRIX.md"
-      }
-    ],
+    "changed_files": [],
     "newest_changed_swift_mtime": null,
-    "untracked_count": 208,
+    "untracked_count": 207,
     "untracked_sample": [
       ".tmp_216b/",
       ".tmp_artist/",
@@ -28,7 +23,7 @@
       ".tmp_card_167.txt",
       ".tmp_changelog_entry.md"
     ],
-    "diffstat": "docs/ios/SIMULATOR-VERIFY-MATRIX.md | 67 +++++++++++++++++++------------------\n 1 file changed, 35 insertions(+), 32 deletions(-)"
+    "diffstat": ""
   },
   "criteria": [
     {
@@ -60,8 +55,8 @@
       "binary": {
         "path": ".build/swiftcheck/jz-selftest-run",
         "bytes": 7038856,
-        "mtime": "2026-12-11T22:35:51+08:00",
-        "sha256": "8436a52119bffba9cc1317820e5047ed5bcf51b2cdd111772c1252c6d044a9f0"
+        "mtime": "2026-12-12T01:48:15+08:00",
+        "sha256": "786631764a5090357916563758507e8a1f52e1c1555d4709d6efa7beb79c028b"
       },
       "run_exit": 1,
       "passed": 1964,
@@ -85,220 +80,227 @@
       "id": "screenshots",
       "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
       "count": 34,
-      "recordings": 0,
+      "recordings": 1,
       "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
     }
   ],
   "screenshots": [
     {
       "path": "evidence/2.4.227/shots/01-launch.png",
-      "bytes": 1060413,
-      "sha256": "440433566a657f7dab81a85a57c317fa0826d25adde779e8d8891d5d5421c1bf",
-      "captured_at": "2026-12-11T16:49:54+08:00"
+      "bytes": 1060337,
+      "sha256": "7dc442000012ae40421c9a2456e65db363c73496be8b3cbfcfe6035ea68be777",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/02-tab-tab-discover.png",
-      "bytes": 1052620,
-      "sha256": "2aaf2932a52b2700d7f81f0b15892308054bb56e6eb31badd2b85cda8f7bd0c2",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 1051890,
+      "sha256": "e4aac0468078f682f67b312ad91959496464d489e9fd72364fa2ecbd8e03342c",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/02-tab-tab-downloads.png",
-      "bytes": 158981,
-      "sha256": "3b9d008110b8dffb61155268e9742228e28d1d96affc13fc33dff14726d0d01b",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 158399,
+      "sha256": "a3d5fe722118ee2f757c81f3bd07e870eee6c22bf6725353b79e671fedf4b8d6",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/02-tab-tab-favorites.png",
-      "bytes": 125152,
-      "sha256": "c63e5bcc94c0ede90824eab27e1cb26031cbadee803d4fc12d32aff001f3dd40",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 124502,
+      "sha256": "9c3969da187550adac87d64bfc7e615b1d1bcab92979a4bac621722a32fea3e5",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/02-tab-tab-recognize.png",
-      "bytes": 178439,
-      "sha256": "e7259d08f30c293e63c47141afa25549878c2801bc2c19188d0c89b6d45ad2e0",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 177841,
+      "sha256": "b64dc28fc6e639776d0d2b572790a6af4e1d63dd9cccbf5d03a1d2aad6fd94ce",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/02-tab-tab-settings.png",
-      "bytes": 268191,
-      "sha256": "ac281bf1dcaa40f93991d9bd8adf2c90cb4035c196e47649884a527fa264527a",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 267554,
+      "sha256": "f5265491ba6d398d6d2e7852add7452d54c0ee26741f316358bd77849e34b610",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/03-scroll-tab-discover.png",
-      "bytes": 1798254,
-      "sha256": "a4970ac4a3e4e96c7adbab6bd940b51aec59d5bc9b2e19d68fa8dd1fdc746570",
-      "captured_at": "2026-12-11T16:49:54+08:00"
+      "bytes": 1797545,
+      "sha256": "f8e7c30c72c86ee19ad6c9fb1895e638b82d2829e47d33fe2b13ef4dad8275db",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/03-scroll-tab-downloads.png",
-      "bytes": 157760,
-      "sha256": "32d828e6a662dc9d77dded50dd6e37bd4c0acf21e45d515027ca0b8a0c5cc2f5",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 159422,
+      "sha256": "190943e8db7bb8feed03bb23527cb585742b39187cfef86a09f89453fbc19cc8",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/03-scroll-tab-favorites.png",
-      "bytes": 123833,
-      "sha256": "3a9ddfdc42a60c16a4d8f1f7e68b3a36258df6ea39a9794d6db4a5043496806e",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 125770,
+      "sha256": "215d77a5b7d3c97e1ab56966266833ec369f91b2f48509f6b32fcdb65a7cdb00",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/03-scroll-tab-recognize.png",
-      "bytes": 177208,
-      "sha256": "ff50bdc1aee67956422e56b02517169d474bdc5965a51a51f3ee4ae15815e270",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 179011,
+      "sha256": "2dfc7091683d51ced847ba1a4e5dcc37c15f13333bf388aec1c6a7a29d095195",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/03-scroll-tab-settings.png",
-      "bytes": 375307,
-      "sha256": "ddd1148effe74de9a45d9e4f40a71f6dc525f1118b2bd750eea784dc2727a89f",
-      "captured_at": "2026-12-11T16:49:54+08:00"
+      "bytes": 346601,
+      "sha256": "de2c6a7b2e774ac44b9b09fcfdc3c3332419f96e14e5c35a592e1ffb7263a0c3",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/04-empty-search.png",
-      "bytes": 154725,
-      "sha256": "9c1c90be14521c164fabc089fbb5812d363b34ae23f10b7430475bf3f29b45d9",
-      "captured_at": "2026-12-11T16:49:54+08:00"
+      "bytes": 155319,
+      "sha256": "629727ae8acdc46449a183f63afe8380e55ad957383eda5dfd09ebfbe4e4010c",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/04b-suggest.png",
-      "bytes": 375871,
-      "sha256": "02e0a5f04a6864524569a3e40e7abc6fe58c245587924dc617801d1fa02346a4",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 338886,
+      "sha256": "05e08bd33bb67f017bf4fec9025c8c8262efd4a2c6ab99b82ad8a256882e9a15",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/05-search-results.png",
-      "bytes": 554561,
-      "sha256": "371bb16a6f60e9b6a7b956827b82a75a7c6374d9b6009e86c702a31e1a1b530e",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 548700,
+      "sha256": "f2e5be9d073b53089491e33ac26dbef87866d2b3d9e9597ea88ad35eb1df9674",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/06-player.png",
-      "bytes": 2553140,
-      "sha256": "aa5ce6d4b92658f0bd1299d970f713d4177df88e210666fd7e9ba10ad2fc8e8f",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 2560862,
+      "sha256": "611dfc79c74657e6f8ef5a4d6bc51cd199c0157506d35c205bfdee307e8fe84c",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/07-paused.png",
-      "bytes": 2562302,
-      "sha256": "33b9a239e2ad84ca7da5d03109498da3026227bdfceafacd2e40d51e4034c0e4",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 2560206,
+      "sha256": "976bf3d8947b5475bfbd6a83cce5ffea8d6cddb365de86b46baba29bbf42e33a",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/08-next.png",
-      "bytes": 643454,
-      "sha256": "3d985799029c8b30903b4028b1ef426864d7b0cd3f273787aaed18b997bb9dc7",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 636223,
+      "sha256": "3a265123fd413700c343bbe188600028e57947005359461215dd16ef4dfec334",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/08b-queue.png",
-      "bytes": 1674778,
-      "sha256": "9b5e952d122506814e19616c6af31180c6b75f4da486d6a90637303254d1f2e7",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 1667149,
+      "sha256": "d48420ef5c9b829d31f8285aea7e49acffc42d121a56f643a86779e82810acb6",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/08c-lyrics.png",
-      "bytes": 466694,
-      "sha256": "d235e18f153092acf042e0fe33c020aa97a3fa4ab93cf8f271aacdd7b16f1a89",
-      "captured_at": "2026-12-11T16:49:54+08:00"
+      "bytes": 251190,
+      "sha256": "dec2d6c4d0a8001e0b42c68b9643e4e8f856d1811d48c7025ce188a5b3346ac4",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/09-player-closed.png",
-      "bytes": 523759,
-      "sha256": "30a8cbb9ef72f923949c6928aa8caf677140a15492dcaed52d156d2051dc6183",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 517809,
+      "sha256": "440a1f71c35cb171cd6a8efa3037af4276ff45c3e856669a84a12a08563a4313",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/10-favorited.png",
-      "bytes": 2562315,
-      "sha256": "a5ee2831ffd737b8c76fd5251627ce4c618431f2d735628beca32b09099b2cc7",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 2532856,
+      "sha256": "76aa7b37a6eb7e8cb9f4f9b8810d3a9ddda30564db9b3deb0b10b3c86cb59d95",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/11-favorites-tab.png",
-      "bytes": 362700,
-      "sha256": "6d650cbf2e89db3de4e8b58791a6a07b75b2e8fe662170e2e86a1a07eb4b19ff",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 363837,
+      "sha256": "8f6c2591d81973a45e2d6521392633b0fda6c040e271fad9104bf4d0091eac1a",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/12-unfavorited.png",
-      "bytes": 188762,
-      "sha256": "9b071aecfd84bab08cb1e2cad4b3e1ae115e4bf2a5782d54a07b71505aaa9c2f",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 190759,
+      "sha256": "9919911241fa131f81550315255e390c34a32d9fc2da32e029867eb01a73d3d3",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/13-settings.png",
-      "bytes": 267456,
-      "sha256": "de2c61f5cf8f32457ac85150812a1def58f40def2bb17fce1bb49849167c1335",
-      "captured_at": "2026-12-11T16:49:54+08:00"
+      "bytes": 268754,
+      "sha256": "f130f83d17b691261eb9f221c6a3a2bb941caf362201c8bef664e4434624af42",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/14-dark.png",
-      "bytes": 283516,
-      "sha256": "1ddea8a112badf1ee32bda6d97bd8d669f3e028d44892ab9f5a0620fbed75e67",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 284500,
+      "sha256": "97a4209a853007d69c8f371b71981affbb448c220db8fe1733fe8632bb3c193b",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/15-light.png",
-      "bytes": 269069,
-      "sha256": "48d9ac40d933da847734c01fc944033528473c1a77b667823f30e8bb0bb46b57",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 270320,
+      "sha256": "57b374fb1bf6d5d94703d21cf71220d38eb10875f586fdfe83d06bf9ea13c131",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/15-system.png",
-      "bytes": 267456,
-      "sha256": "de2c61f5cf8f32457ac85150812a1def58f40def2bb17fce1bb49849167c1335",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 268754,
+      "sha256": "f130f83d17b691261eb9f221c6a3a2bb941caf362201c8bef664e4434624af42",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/15b-toggle.png",
-      "bytes": 266449,
-      "sha256": "19650ce8488b6c335818d7dc8661a0db85fb5662a2c1845f592020bd3e5406c2",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 268281,
+      "sha256": "cad1a134bdabd0640c878a74b304b3e48f1d878e68c8b73bc0081b87d5298cae",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/16-rapid-tabs.png",
-      "bytes": 897395,
-      "sha256": "d25a840287300a3952d9eefc81f115715da816d504ea5f79a47d2fec2990e5b4",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 897725,
+      "sha256": "c438375d82af9704c227feef32cdd55f161033f3e89ba041225c98115083e0e6",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/17-resume.png",
-      "bytes": 597933,
-      "sha256": "9d782cdbcc32a2bc20be92a6b867b6098f6df36dc933e2c5e41879a97d4d78c0",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 874351,
+      "sha256": "5f125149b56263cc2b476804a7e993ab6017c9da764c1e9b5ffd93134a2bd3a4",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/18-sidebar.png",
-      "bytes": 779270,
-      "sha256": "6e6723ce3522caccd58489106925174589239d2d89ab3a857720bb54b5c116b7",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 779746,
+      "sha256": "9f0b006633049491a1349ec9b2a51134081a430965bbbfffdf44cf67d49de279",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/18b-sidebar-closed.png",
-      "bytes": 978775,
-      "sha256": "5e07c1d406be3614e065439a7287c3ef70a12da2cdbbb29532ee7a4eca16eec3",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 881602,
+      "sha256": "6d7a6a5104cdf98044f0f3c1b7e80e042726fe29eb8740fadec4d6b55c4ce9e3",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/19-mini-player.png",
-      "bytes": 569697,
-      "sha256": "00b0e720d5da5cf86ebb4974008884df20aad91524de8c1a4ea1e8f2183f1acd",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 552557,
+      "sha256": "63003756d9e068b10a3f3c2f43aa03452b704fe5e4d3e35c7e0314e201aadcd5",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     },
     {
       "path": "evidence/2.4.227/shots/20-player-from-mini.png",
-      "bytes": 2535559,
-      "sha256": "8c277ee66a4bfef23108aa172954d55bd7e1a969351888c6a408fe90ceac4c73",
-      "captured_at": "2026-12-11T16:49:56+08:00"
+      "bytes": 2533854,
+      "sha256": "7bc987a8cff8c8e1194e348e60d2468086c192173214cc74e689256873bd9c51",
+      "captured_at": "2026-12-12T02:01:26+08:00"
     }
   ],
-  "recordings": [],
+  "recordings": [
+    {
+      "path": "evidence/2.4.227/shots/03-record.mp4",
+      "bytes": 1242579,
+      "sha256": "c02e2cadcc5a9a119b5d3bbdd0dc7d58c447d8d60c440b7a093f5e20713554d0",
+      "captured_at": "2026-12-12T01:52:30+08:00"
+    }
+  ],
   "declarations": {
     "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
     "text": null
   },
-  "rollback": "git revert 5d261ea"
+  "rollback": "git revert f908083"
 }
