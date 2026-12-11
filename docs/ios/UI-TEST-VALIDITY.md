@@ -60,7 +60,7 @@
 
 每条用例都：`app.launch()` 真启动 → 点 Tab（坐标点，模拟手指）→ 输入框真敲字 → 回车提交 →
 点列表行 → 播放页点播放/暂停/下一首 → 上滑、Home 键、回前台 → 点侧边栏遮罩关闭。
-每步截图：run 468 的 `simulator-shots` artifact 共 **40 个文件** = 34 张 UI 截图 + 启动/首页 2 张手动截图 + 1 段 `03-record.mp4` + 3 个模拟器崩溃日志（`.ips`，本轮 0 个 App 崩溃，是系统的 appintents 日志）；run 472 同构。
+每步截图：run 468 的 `simulator-shots` artifact 共 **40 个文件** = 34 张 UI 截图 + 启动/首页 2 张手动截图 + 1 段 `03-record.mp4` + 3 个系统日志（`.ips`，TypeToSiriWidgetExtension，不是 App 崩溃）；run 472 是 **41 个** = 34 UI + 2 手动 + 1 mp4 + 4 个 `.ips`（其中 `…175216.000.ips` 是同一时间戳副本）。
 
 ## 四、10 条用例 ↔ 边界/评测映射
 
