@@ -2,8 +2,12 @@ import XCTest
 
 /// 模拟器上的「用户完整走一遍」：启动、五个 Tab、滚动、搜索（联想/空态/结果）、
 /// 播放/暂停/下一首/队列/歌词、收藏往返、设置主题与开关、快速切 Tab、侧边栏、
-/// 迷你播放条、后台恢复。每步截图；网络类步骤拿不到数据时记 skip，
-/// 不把「接口慢」误判成 App bug。
+/// 迷你播放条、后台恢复。每步截图。
+///
+/// 判据原则（2026-12-11 补强）：
+/// - 每条用例必须断言**用户看得见的结果**，不能只断言「App 没崩」；
+/// - 拿不到结果就是失败，不是跳过：`XCTSkip` 只用于「控件根本不存在」这种 App 自身的缺陷，
+///   而它同样会被闸判成不过（见 `tools/ios/uitest_gate.py`：0 跳过才放行）。
 ///
 /// 定位优先用 accessibilityIdentifier，文案兜底——改文案不该把走查弄挂。
 final class JZMusicHelperUITests: XCTestCase {
@@ -12,301 +16,350 @@ final class JZMusicHelperUITests: XCTestCase {
         continueAfterFailure = true
     }
 
-    // MARK: - 01 启动 + 五 Tab
+    // MARK: - 01 启动 + 五 Tab（I01 / I02 / I16）
 
     func test01LaunchAndAllTabs() throws {
         let app = launchApp()
-        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
-            XCTFail("启动后没看到 TabBar")
-            shot(app, "01-launch-missing-tabbar")
-            return
-        }
+        let discover = tab(app, "tab-discover", "发现")
+        XCTAssertTrue(discover.waitForExistence(timeout: 25), "启动 25 秒内没看到 TabBar")
+        XCTAssertTrue(discover.isSelected, "启动后默认 Tab 不是「发现」")
         shot(app, "01-launch")
 
         for (name, id) in [("收藏", "tab-favorites"), ("识曲", "tab-recognize"),
                            ("下载", "tab-downloads"), ("设置", "tab-settings"),
                            ("发现", "tab-discover")] {
             let button = tab(app, id, name)
-            guard button.waitForExistence(timeout: 8) else {
-                XCTFail("找不到 Tab \(name)")
-                continue
-            }
+            XCTAssertTrue(button.waitForExistence(timeout: 8), "找不到 Tab \(name)")
             tapElement(button)
-            sleep(2)
+            sleep(1)
+            XCTAssertTrue(button.isSelected, "点了「\(name)」Tab，但选中态没切过去")
             shot(app, "02-tab-\(id)")
         }
         XCTAssertEqual(app.state, .runningForeground, "切完五个 Tab 后 App 没在前台")
     }
 
-    // MARK: - 02 每个 Tab 滚动
+    // MARK: - 02 每个 Tab 滚动（I02 / I17）
 
     func test02ScrollEveryTab() throws {
         let app = launchApp()
-        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
-            XCTFail("启动后没看到 TabBar")
-            return
-        }
+        let discover = tab(app, "tab-discover", "发现")
+        XCTAssertTrue(discover.waitForExistence(timeout: 25), "启动后没看到 TabBar")
+
         for (name, id) in [("发现", "tab-discover"), ("收藏", "tab-favorites"),
                            ("识曲", "tab-recognize"), ("下载", "tab-downloads"),
                            ("设置", "tab-settings")] {
             let button = tab(app, id, name)
-            guard button.waitForExistence(timeout: 8) else { continue }
+            XCTAssertTrue(button.waitForExistence(timeout: 8), "找不到 Tab \(name)")
             tapElement(button)
             sleep(2)
             app.swipeUp()
             app.swipeUp()
             sleep(1)
+            XCTAssertTrue(button.exists, "「\(name)」滚动后 TabBar 不见了")
+            XCTAssertTrue(button.isSelected, "「\(name)」滚动后选中态丢了")
             shot(app, "03-scroll-\(id)")
         }
         XCTAssertEqual(app.state, .runningForeground, "滚动后 App 没在前台")
     }
 
-    // MARK: - 03 空搜索
+    // MARK: - 03 空搜索（I12）
 
     func test03EmptySearch() throws {
         let app = launchApp()
-        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
+        guard focusSearch(app) else {
+            XCTFail("找不到搜索框（发现页搜索入口 / 搜索页输入框都定位不到）")
+            return
+        }
         app.typeText("zzzzzzzz")
         submitSearch(app)
-        sleep(6)
+        let empty = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "没有找到")
+        ).firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: 20), "空搜索没有出现「没有找到」文案")
         shot(app, "04-empty-search")
         XCTAssertEqual(app.state, .runningForeground, "空搜索结果把 App 弄没了")
     }
 
-    // MARK: - 04 搜索 → 播放 → 暂停 → 下一首 → 队列 → 歌词 → 关闭
+    // MARK: - 04 搜索 → 播放 → 暂停 → 下一首 → 歌词 → 关闭（I03/I04/I05/I06/I14）
 
     func test04SearchPlayPauseNext() throws {
         let app = launchApp()
-        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
+        guard focusSearch(app) else {
+            XCTFail("找不到搜索框")
+            return
+        }
         app.typeText("晴")
         sleep(2)
         shot(app, "04b-suggest")
         app.typeText("天")
         submitSearch(app)
-        sleep(4)
+
+        guard let row = firstRow(app, startingWith: "晴天") else {
+            XCTFail("搜「晴天」没有返回结果")
+            return
+        }
+        XCTAssertTrue(row.label.range(of: "\\d+:\\d{2}", options: .regularExpression) != nil,
+                      "结果行没有时长：\(row.label)")
+        let song = row.label.components(separatedBy: "，").first ?? "晴天"
         shot(app, "05-search-results")
 
-        let row = firstRow(app, contains: "晴天")
-        if let row {
-            XCTAssertTrue(row.label.range(of: "\\d+:\\d{2}", options: .regularExpression) != nil,
-                          "结果行没有时长：\(row.label)")
-        }
-        guard let row else { throw XCTSkip("搜索没有返回结果（模拟器网络 / 曲库接口）") }
         row.tap()
-        sleep(4)
+        let title = app.staticTexts["player-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 20), "点了搜索结果，但播放页没打开")
+        XCTAssertTrue(waitUntil(20) { !title.label.isEmpty && title.label != "未在播放" },
+                      "播放页 20 秒还没显示歌名")
+        XCTAssertTrue(title.label.contains(song) || song.contains(title.label),
+                      "播放页歌名「\(title.label)」不是点中的《\(song)》（串歌）")
+
+        let artist = app.buttons["player-artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 10), "播放页没有歌手")
+        XCTAssertFalse(artist.label.isEmpty, "播放页歌手是空的")
         shot(app, "06-player")
 
-        let pause = playerToggle(app)
-        if pause.waitForExistence(timeout: 15) {
-            tapElement(pause)
-            sleep(1)
-            shot(app, "07-paused")
-            tapElement(pause)
-            sleep(1)
-        } else {
-            shot(app, "07-player-not-opened")
-        }
+        // I05：播放/暂停按钮文案必须真的翻转
+        let toggle = app.buttons["player-playpause"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10), "播放页没有播放/暂停按钮")
+        XCTAssertTrue(waitUntil(20) { toggle.isEnabled }, "播放按钮一直不可点（一直解析中）")
+        let before = toggle.label
+        let after = before == "暂停" ? "播放" : "暂停"
+        tapElement(toggle)
+        XCTAssertTrue(waitLabel(toggle, equals: after, timeout: 12),
+                      "点了播放/暂停，按钮文案没从「\(before)」变「\(after)」")
+        shot(app, "07-paused")
+        tapElement(toggle)
+        XCTAssertTrue(waitLabel(toggle, equals: before, timeout: 12), "再点一次没回到「\(before)」")
 
-        let next = tab(app, "player-next", "下一首")
-        if next.exists {
-            tapElement(next)
-            sleep(3)
-            shot(app, "08-next")
-        }
+        // I11 + I06：队列面板能打开、当前项有「正在播放」标记；下一首后当前项必须前进
+        let queueBefore = currentQueueRowLabel(app, shotName: "08b-queue")
+        XCTAssertNotNil(queueBefore, "播放列表没有打开，或里面没有标着「正在播放」的当前项")
 
-        if app.buttons["播放列表"].exists {
-            tapElement(app.buttons["播放列表"])
-            sleep(2)
-            shot(app, "08b-queue")
-            app.swipeDown()
-            sleep(1)
-        }
-
-        if app.buttons["看歌词"].exists {
-            tapElement(app.buttons["看歌词"])
-            sleep(2)
-            shot(app, "08c-lyrics")
-            if app.buttons["回到封面"].exists {
-                tapElement(app.buttons["回到封面"])
-                sleep(1)
+        let nextButton = app.buttons["player-next"]
+        XCTAssertTrue(nextButton.waitForExistence(timeout: 10), "播放页没有「下一首」按钮")
+        tapElement(nextButton)
+        sleep(3)
+        let queueAfter = currentQueueRowLabel(app, shotName: "08-next")
+        XCTAssertNotNil(queueAfter, "点下一首后播放列表打不开了")
+        if let before = queueBefore, let after = queueAfter {
+            XCTAssertNotEqual(after, before, "点了「下一首」，队列当前项没变（还是 \(before)）")
+            // 队列行 label 形如「2 晴天，周杰伦」：去掉序号，取歌名
+            let body = after.split(separator: " ", maxSplits: 1).last.map(String.init) ?? after
+            let nextSong = body.components(separatedBy: "，").first ?? ""
+            if !nextSong.isEmpty {
+                XCTAssertTrue(waitUntil(20) { title.exists && title.label.contains(nextSong) },
+                              "队列换到《\(nextSong)》了，播放页还停在《\(title.label)》")
             }
         }
 
-        let close = app.buttons["收起播放页"]
-        if close.exists {
-            tapElement(close)
+        // I14：歌词要么有词，要么给出原因；不许无限转圈
+        let lyricsButton = app.buttons["看歌词"]
+        if lyricsButton.waitForExistence(timeout: 8) {
+            tapElement(lyricsButton)
+            let emptyText = app.staticTexts["这首歌还没取到歌词"]
+            let loaded = app.staticTexts.matching(
+                NSPredicate(format: "label MATCHES %@", "\\d+ 行 · .*")
+            ).firstMatch
+            XCTAssertTrue(waitUntil(30) { emptyText.exists || loaded.exists },
+                          "歌词页 30 秒内既没有歌词、也没有失败原因")
+            XCTAssertTrue(waitUntil(10) { !app.staticTexts["正在取歌词…"].exists },
+                          "歌词页卡在「正在取歌词…」")
+            shot(app, "08c-lyrics")
+            if app.buttons["回到封面"].exists { tapElement(app.buttons["回到封面"]) }
         } else {
-            app.swipeDown()
-            app.swipeDown()
+            XCTFail("播放页没有「看歌词」按钮")
         }
-        sleep(2)
+
+        closePlayer(app)
+        XCTAssertTrue(waitUntil(10) { !title.exists }, "播放页没收起来")
+        XCTAssertTrue(tab(app, "tab-discover", "发现").waitForExistence(timeout: 10), "收起播放页后 TabBar 不见了")
         shot(app, "09-player-closed")
         XCTAssertEqual(app.state, .runningForeground, "播放页关闭后 App 没在前台")
     }
 
-    // MARK: - 05 收藏往返（点收藏 → 收藏页 → 取消收藏）
+    // MARK: - 05 收藏往返（I07）
 
     func test05FavoriteRoundTrip() throws {
         let app = launchApp()
-        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
-        app.typeText("晴天")
-        submitSearch(app)
-        sleep(4)
-
-        let fav = app.buttons["favorite-toggle"].firstMatch
-        guard fav.waitForExistence(timeout: 15) else { throw XCTSkip("没有可收藏的行（搜索结果为空）") }
-        fav.tap()
-        sleep(2)
-        shot(app, "10-favorited")
-
-        let favoritesTab = tab(app, "tab-favorites", "收藏")
-        guard favoritesTab.waitForExistence(timeout: 8) else {
-            XCTFail("找不到收藏 Tab")
+        guard focusSearch(app) else {
+            XCTFail("找不到搜索框")
             return
         }
+        app.typeText("晴天")
+        submitSearch(app)
+
+        guard let row = firstRow(app, startingWith: "晴天") else {
+            XCTFail("搜「晴天」没有返回结果")
+            return
+        }
+        let song = row.label.components(separatedBy: "，").first ?? "晴天"
+        row.tap()
+
+        let fav = app.buttons["player-favorite"]
+        XCTAssertTrue(fav.waitForExistence(timeout: 20), "播放页没有收藏按钮")
+        // 归零：已经是收藏态就先取消，保证从「未收藏」开始
+        if fav.label == "取消收藏" {
+            tapElement(fav)
+            XCTAssertTrue(waitLabel(fav, equals: "收藏", timeout: 12), "先取消收藏失败")
+        }
+        tapElement(fav)
+        XCTAssertTrue(waitLabel(fav, equals: "取消收藏", timeout: 12),
+                      "点收藏后按钮没变成「取消收藏」")
+        shot(app, "10-favorited")
+
+        closePlayer(app)
+        let favoritesTab = tab(app, "tab-favorites", "收藏")
+        XCTAssertTrue(favoritesTab.waitForExistence(timeout: 8), "找不到收藏 Tab")
         tapElement(favoritesTab)
         sleep(2)
+        guard let favoriteRow = firstRow(app, startingWith: song) else {
+            XCTFail("收藏页里没有刚收藏的《\(song)》")
+            return
+        }
         shot(app, "11-favorites-tab")
 
-        let unfav = app.buttons["favorite-toggle"].firstMatch
-        if unfav.waitForExistence(timeout: 5) {
-            unfav.tap()
-            sleep(1)
-            shot(app, "12-unfavorited")
-        }
+        // 从收藏页点回播放页取消收藏，再回收藏页确认消失
+        favoriteRow.tap()
+        let fav2 = app.buttons["player-favorite"]
+        XCTAssertTrue(fav2.waitForExistence(timeout: 20), "收藏页点行没打开播放页")
+        let favTitle = app.staticTexts["player-title"]
+        XCTAssertTrue(favTitle.waitForExistence(timeout: 10), "收藏页点开的播放页没有标题")
+        XCTAssertTrue(favTitle.label.contains(song) || song.contains(favTitle.label),
+                      "收藏页点开的播放页串歌了：\(favTitle.label)")
+        tapElement(fav2)
+        XCTAssertTrue(waitLabel(fav2, equals: "收藏", timeout: 12), "取消收藏没生效")
+        closePlayer(app)
+
+        tapElement(tab(app, "tab-favorites", "收藏"))
+        XCTAssertTrue(waitUntil(12) { !songRowExists(app, song) },
+                      "取消收藏后收藏页还留着《\(song)》")
+        shot(app, "12-unfavorited")
     }
 
-    // MARK: - 06 设置：外观三种模式 + 车载开关
+    // MARK: - 06 设置：外观三态 + 车载开关（I09）
 
     func test06SettingsAppearance() throws {
         let app = launchApp()
         let settingsTab = tab(app, "tab-settings", "设置")
-        guard settingsTab.waitForExistence(timeout: 25) else {
-            XCTFail("找不到设置 Tab")
-            return
-        }
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 25), "找不到设置 Tab")
         tapElement(settingsTab)
         sleep(2)
+        XCTAssertTrue(settingsTab.isSelected, "点设置 Tab 后没切过去")
         shot(app, "13-settings")
 
         let picker = app.segmentedControls["appearance-picker"].exists
             ? app.segmentedControls["appearance-picker"]
             : app.segmentedControls.firstMatch
-        guard picker.waitForExistence(timeout: 8) else { throw XCTSkip("找不到外观选择器") }
+        XCTAssertTrue(picker.waitForExistence(timeout: 8), "找不到外观选择器")
 
-        if picker.buttons["深色"].exists {
-            picker.buttons["深色"].tap()
+        for (title, name) in [("深色", "14-dark"), ("浅色", "15-light"), ("跟随系统", "15-system")] {
+            let button = picker.buttons[title]
+            XCTAssertTrue(button.exists, "外观选择器没有「\(title)」")
+            button.tap()
             sleep(2)
-            shot(app, "14-dark")
-        }
-        if picker.buttons["浅色"].exists {
-            picker.buttons["浅色"].tap()
-            sleep(2)
-            shot(app, "15-light")
-        }
-        if picker.buttons["跟随系统"].exists {
-            picker.buttons["跟随系统"].tap()
-            sleep(1)
+            XCTAssertTrue(button.isSelected, "点了「\(title)」，但外观没有选中它")
+            shot(app, name)
         }
 
         let carToggle = app.switches["车载自动播放"]
         if carToggle.exists {
+            let before = carToggle.value as? String
             carToggle.tap()
             sleep(1)
-            shot(app, "15b-toggle-off")
+            XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) != before }, "车载开关点了没变化")
+            shot(app, "15b-toggle")
             carToggle.tap()
             sleep(1)
+            XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) == before }, "车载开关没切回去")
         }
         XCTAssertEqual(app.state, .runningForeground, "切主题后 App 没在前台")
     }
 
-    // MARK: - 07 快速切 Tab（压测转场 + 按需构建）
+    // MARK: - 07 快速切 Tab（I10）
 
     func test07RapidTabSwitches() throws {
         let app = launchApp()
-        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
-            XCTFail("TabBar 没出现")
-            shot(app, "16-rapid-tabs-missing")
-            return
-        }
+        let discover = tab(app, "tab-discover", "发现")
+        XCTAssertTrue(discover.waitForExistence(timeout: 25), "TabBar 没出现")
         let tabs = [("收藏", "tab-favorites"), ("识曲", "tab-recognize"),
                     ("下载", "tab-downloads"), ("设置", "tab-settings"),
                     ("发现", "tab-discover")]
         for _ in 0..<3 {
             for (name, id) in tabs {
                 let button = tab(app, id, name)
-                if button.exists { tapElement(button) }
+                XCTAssertTrue(button.exists, "快速切 Tab 时找不到 \(name)")
+                tapElement(button)
             }
         }
         sleep(3)
+        XCTAssertTrue(app.state == .runningForeground, "快速切 Tab 后 App 没在前台")
+        XCTAssertTrue(discover.isSelected, "快速切 Tab 后没停在「发现」")
+        XCTAssertTrue(app.buttons["搜索歌曲、歌手、专辑"].waitForExistence(timeout: 10),
+                      "快速切 Tab 后发现页内容没回来（白屏）")
         shot(app, "16-rapid-tabs")
-        XCTAssertEqual(app.state, .runningForeground, "快速切 Tab 后 App 没在前台")
     }
 
-    // MARK: - 08 后台恢复
+    // MARK: - 08 后台恢复（I11）
 
     func test08BackgroundResume() throws {
         let app = launchApp()
-        guard tab(app, "tab-discover", "发现").waitForExistence(timeout: 25) else {
-            XCTFail("启动后没看到 TabBar")
-            return
-        }
+        let discover = tab(app, "tab-discover", "发现")
+        XCTAssertTrue(discover.waitForExistence(timeout: 25), "启动后没看到 TabBar")
         XCUIDevice.shared.press(.home)
         sleep(3)
         app.activate()
         sleep(3)
+        XCTAssertTrue(discover.waitForExistence(timeout: 15), "回前台后 TabBar 不见了")
+        XCTAssertTrue(discover.isSelected, "回前台后页面不在「发现」")
         shot(app, "17-resume")
         XCTAssertEqual(app.state, .runningForeground, "回前台失败")
     }
 
-    // MARK: - 09 侧边栏
+    // MARK: - 09 侧边栏（E22）
 
     func test09Sidebar() throws {
         let app = launchApp()
         let menu = app.buttons["打开侧边栏"]
-        guard menu.waitForExistence(timeout: 15) else { throw XCTSkip("找不到侧边栏入口") }
+        XCTAssertTrue(menu.waitForExistence(timeout: 15), "找不到侧边栏入口")
         tapElement(menu)
-        sleep(2)
+        let brand = app.staticTexts["JZ 音乐助手"]
+        XCTAssertTrue(brand.waitForExistence(timeout: 10), "打开侧边栏后没看到菜单内容")
         shot(app, "18-sidebar")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-        sleep(1)
+        XCTAssertTrue(waitUntil(10) { !brand.exists }, "侧边栏没有关掉")
         shot(app, "18b-sidebar-closed")
         XCTAssertEqual(app.state, .runningForeground, "侧边栏开关后 App 没在前台")
     }
 
-    // MARK: - 10 迷你播放条
+    // MARK: - 10 迷你播放条（E26）
 
     func test10MiniPlayer() throws {
         let app = launchApp()
-        guard focusSearch(app) else { throw XCTSkip("找不到搜索框") }
+        guard focusSearch(app) else {
+            XCTFail("找不到搜索框")
+            return
+        }
         app.typeText("晴天")
         submitSearch(app)
-        sleep(4)
-        guard let row = firstRow(app, contains: "晴天") else {
-            throw XCTSkip("搜索没有返回结果（模拟器网络 / 曲库接口）")
+        guard let row = firstRow(app, startingWith: "晴天") else {
+            XCTFail("搜「晴天」没有返回结果")
+            return
         }
+        let song = row.label.components(separatedBy: "，").first ?? "晴天"
         row.tap()
-        sleep(4)
-        let close = app.buttons["收起播放页"]
-        if close.exists {
-            tapElement(close)
-        } else {
-            app.swipeDown()
-            app.swipeDown()
-        }
-        sleep(2)
+        XCTAssertTrue(app.staticTexts["player-title"].waitForExistence(timeout: 20), "点行没打开播放页")
+        closePlayer(app)
 
         let mini = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH '正在播放'")
         ).firstMatch
-        guard mini.waitForExistence(timeout: 12) else {
-            XCTFail("播放后没有迷你播放条")
-            shot(app, "19-mini-player-missing")
-            return
-        }
+        XCTAssertTrue(mini.waitForExistence(timeout: 15), "收起播放页后没有迷你播放条")
+        XCTAssertTrue(mini.label.contains(song), "迷你播放条显示的不是《\(song)》：\(mini.label)")
         shot(app, "19-mini-player")
+
         mini.tap()
-        sleep(2)
+        let title = app.staticTexts["player-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "点迷你播放条没回到播放页")
+        XCTAssertTrue(title.label.contains(song) || song.contains(title.label),
+                      "从迷你条回到的播放页串歌了：\(title.label)")
         shot(app, "20-player-from-mini")
     }
 
@@ -333,19 +386,51 @@ final class JZMusicHelperUITests: XCTestCase {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
+    private func closePlayer(_ app: XCUIApplication) {
+        let close = app.buttons["收起播放页"]
+        if close.exists {
+            tapElement(close)
+        } else {
+            app.swipeDown()
+            app.swipeDown()
+        }
+        _ = waitUntil(10) { !app.staticTexts["player-title"].exists }
+    }
+
+    /// 打开播放列表，读出「正在播放/已暂停」那一行的 label（形如「2 晴天，周杰伦」），再关掉面板。
+    /// 队列行的 label 带序号，所以「下一首有没有前进」可以确定性判断，不依赖歌名恰好不同（同名翻唱很多）。
+    private func currentQueueRowLabel(_ app: XCUIApplication, shotName: String? = nil) -> String? {
+        let queueButton = app.buttons["播放列表"]
+        guard queueButton.waitForExistence(timeout: 5) else { return nil }
+        tapElement(queueButton)
+        // 当前行内部有「正在播放」或「已暂停」标记；用 containing 精确取那一行，
+        // 不用 staticTexts["正在播放"]（播放页顶栏也有这四个字，会取错）。
+        let mark = NSPredicate(format: "label == %@ OR label == %@", "正在播放", "已暂停")
+        let row = app.buttons.containing(mark).firstMatch
+        guard row.waitForExistence(timeout: 10) else {
+            dismissQueue(app)
+            return nil
+        }
+        if let shotName { shot(app, shotName) }
+        let label = row.label
+        dismissQueue(app)
+        return label
+    }
+
+    private func dismissQueue(_ app: XCUIApplication) {
+        if app.buttons["关闭播放列表"].exists {
+            tapElement(app.buttons["关闭播放列表"])
+        } else {
+            app.swipeDown()
+        }
+        sleep(1)
+    }
+
     /// Tab 按钮：identifier 优先，找不到退回中文 label（自定义 TabBar 的两个入口）。
     private func tab(_ app: XCUIApplication, _ id: String, _ label: String) -> XCUIElement {
         let byId = app.buttons[id]
         if byId.waitForExistence(timeout: 3) { return byId }
         return app.buttons[label].firstMatch
-    }
-
-    /// 播放页的播放/暂停按钮：identifier 优先，label 兜底（初始状态可能是「播放」）。
-    private func playerToggle(_ app: XCUIApplication) -> XCUIElement {
-        let byId = app.buttons["player-playpause"]
-        if byId.waitForExistence(timeout: 3) { return byId }
-        if app.buttons["暂停"].exists { return app.buttons["暂停"] }
-        return app.buttons["播放"]
     }
 
     @discardableResult
@@ -381,14 +466,36 @@ final class JZMusicHelperUITests: XCTestCase {
         app.typeText("\n")
     }
 
-    /// 结果行：SongRow 合并成一个可访问元素，label 形如「晴天，周杰伦，4:29」
-    private func firstRow(_ app: XCUIApplication, contains text: String) -> XCUIElement? {
-        let predicate = NSPredicate(format: "label CONTAINS %@", text)
+    /// 结果行：SongRow 合并成一个可访问元素，label 形如「晴天，周杰伦，4:29」。
+    /// 用 BEGINSWITH 而不是 CONTAINS：迷你播放条的 label 是「正在播放：晴天，…」，
+    /// CONTAINS 会把它误当成列表行（收藏往返时会误判「取消收藏后还在」）。
+    private func firstRow(_ app: XCUIApplication, startingWith text: String) -> XCUIElement? {
+        let predicate = NSPredicate(format: "label BEGINSWITH %@", text)
         for type in [XCUIElement.ElementType.button, .cell, .other, .staticText] {
             let match = app.descendants(matching: type).matching(predicate).firstMatch
             if match.waitForExistence(timeout: 8) { return match }
         }
         return nil
+    }
+
+    private func songRowExists(_ app: XCUIApplication, _ text: String) -> Bool {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", text))
+            .firstMatch.exists
+    }
+
+    /// 轮询等待，直到条件成立或超时（XCUITest 没有「等文案变化」的内建方法）。
+    private func waitUntil(_ timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if condition() { return true }
+            Thread.sleep(forTimeInterval: 0.3)
+        } while Date() < deadline
+        return condition()
+    }
+
+    private func waitLabel(_ element: XCUIElement, equals expected: String, timeout: TimeInterval) -> Bool {
+        waitUntil(timeout) { element.exists && element.label == expected }
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {
@@ -398,4 +505,3 @@ final class JZMusicHelperUITests: XCTestCase {
         add(att)
     }
 }
-

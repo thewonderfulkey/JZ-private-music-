@@ -710,6 +710,7 @@ struct NowPlayingView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
+                .accessibilityIdentifier("player-title")
 
             Button {
                 openCurrentArtist()
@@ -723,6 +724,7 @@ struct NowPlayingView: View {
             }
             .buttonStyle(.press)
             .disabled((player.currentSong?.singer ?? "").isEmpty || openingArtist)
+            .accessibilityIdentifier("player-artist")
             .accessibilityHint("查看这位歌手的歌曲")
 
             chipsRow(width: width)
@@ -871,6 +873,7 @@ struct NowPlayingView: View {
             }
             .frame(width: itemWidth, height: 52)
             .accessibilityLabel(isFavorite ? "取消收藏" : "收藏")
+            .accessibilityIdentifier("player-favorite")
 
             quickButton(icon: isDownloaded ? "arrow.down.circle.fill" : "arrow.down.circle",
                         label: isDownloaded ? "已下载" : "下载",
