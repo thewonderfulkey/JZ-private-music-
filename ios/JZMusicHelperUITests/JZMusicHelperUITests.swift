@@ -68,12 +68,19 @@ final class JZMusicHelperUITests: XCTestCase {
     func test04SearchPlayPauseNext() throws {
         let app = launchApp()
         focusSearch(app)
-        app.typeText("晴天")
+        app.typeText("晴")
+        sleep(2)
+        shot(app, "04b-suggest")
+        app.typeText("天")
         submitSearch(app)
         sleep(4)
         shot(app, "05-search-results")
 
         let row = firstRow(app, contains: "晴天")
+        if let row {
+            XCTAssertTrue(row.label.range(of: "\\d+:\\d{2}", options: .regularExpression) != nil,
+                          "结果行没有时长：\(row.label)")
+        }
         guard let row else { throw XCTSkip("搜索没有返回结果（模拟器网络 / 曲库接口）") }
         row.tap()
         sleep(4)
@@ -99,8 +106,31 @@ final class JZMusicHelperUITests: XCTestCase {
             shot(app, "08-next")
         }
 
-        app.swipeDown()
-        app.swipeDown()
+        if app.buttons["播放列表"].exists {
+            app.buttons["播放列表"].tap()
+            sleep(2)
+            shot(app, "08b-queue")
+            app.swipeDown()
+            sleep(1)
+        }
+
+        if app.buttons["看歌词"].exists {
+            app.buttons["看歌词"].tap()
+            sleep(2)
+            shot(app, "08c-lyrics")
+            if app.buttons["回到封面"].exists {
+                app.buttons["回到封面"].tap()
+                sleep(1)
+            }
+        }
+
+        let close = app.buttons["收起播放页"]
+        if close.exists {
+            close.tap()
+        } else {
+            app.swipeDown()
+            app.swipeDown()
+        }
         sleep(2)
         shot(app, "09-player-closed")
         XCTAssertEqual(app.state, .runningForeground, "播放页关闭后 App 没在前台")
@@ -168,6 +198,15 @@ final class JZMusicHelperUITests: XCTestCase {
             picker.buttons["跟随系统"].tap()
             sleep(1)
         }
+
+        let carToggle = app.switches["车载自动播放"]
+        if carToggle.exists {
+            carToggle.tap()
+            sleep(1)
+            shot(app, "15b-toggle-off")
+            carToggle.tap()
+            sleep(1)
+        }
         XCTAssertEqual(app.state, .runningForeground, "切主题后 App 没在前台")
     }
 
@@ -201,6 +240,57 @@ final class JZMusicHelperUITests: XCTestCase {
         sleep(3)
         shot(app, "17-resume")
         XCTAssertEqual(app.state, .runningForeground, "回前台失败")
+    }
+
+    // MARK: - 09 侧边栏
+
+    func test09Sidebar() throws {
+        let app = launchApp()
+        let menu = app.buttons["打开侧边栏"]
+        guard menu.waitForExistence(timeout: 15) else { throw XCTSkip("找不到侧边栏入口") }
+        menu.tap()
+        sleep(2)
+        shot(app, "18-sidebar")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        sleep(1)
+        shot(app, "18b-sidebar-closed")
+        XCTAssertEqual(app.state, .runningForeground, "侧边栏开关后 App 没在前台")
+    }
+
+    // MARK: - 10 迷你播放条
+
+    func test10MiniPlayer() throws {
+        let app = launchApp()
+        focusSearch(app)
+        app.typeText("晴天")
+        submitSearch(app)
+        sleep(4)
+        guard let row = firstRow(app, contains: "晴天") else {
+            throw XCTSkip("搜索没有返回结果（模拟器网络 / 曲库接口）")
+        }
+        row.tap()
+        sleep(4)
+        let close = app.buttons["收起播放页"]
+        if close.exists {
+            close.tap()
+        } else {
+            app.swipeDown()
+            app.swipeDown()
+        }
+        sleep(2)
+
+        let mini = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH '正在播放'")
+        ).firstMatch
+        guard mini.waitForExistence(timeout: 12) else {
+            XCTFail("播放后没有迷你播放条")
+            shot(app, "19-mini-player-missing")
+            return
+        }
+        shot(app, "19-mini-player")
+        mini.tap()
+        sleep(2)
+        shot(app, "20-player-from-mini")
     }
 
     // MARK: - helpers
