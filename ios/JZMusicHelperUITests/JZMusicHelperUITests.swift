@@ -335,22 +335,31 @@ final class JZMusicHelperUITests: XCTestCase {
     }
 
     @discardableResult
-    private func focusSearch(_ app: XCUIApplication) -> Bool {        let field = app.textFields["search-field"]
-        if field.waitForExistence(timeout: 10) {
+    private func focusSearch(_ app: XCUIApplication) -> Bool {
+        if let field = visibleSearchField(app) {
             field.tap()
             return true
         }
-        let byPlaceholder = app.textFields["搜索歌曲、歌手、专辑"]
-        if byPlaceholder.waitForExistence(timeout: 5) {
-            byPlaceholder.tap()
-            return true
+        // 发现页的搜索入口是 NavigationLink（label 与搜索框同名），点进去才有 TextField。
+        let entry = app.buttons["搜索歌曲、歌手、专辑"].firstMatch
+        if entry.waitForExistence(timeout: 8) {
+            entry.tap()
+            sleep(2)
         }
-        let byLabel = app.textFields["搜索关键词"]
-        if byLabel.waitForExistence(timeout: 5) {
-            byLabel.tap()
+        if let field = visibleSearchField(app) {
+            field.tap()
             return true
         }
         return false
+    }
+
+    private func visibleSearchField(_ app: XCUIApplication) -> XCUIElement? {
+        for element in [app.textFields["search-field"],
+                        app.textFields["搜索歌曲、歌手、专辑"],
+                        app.textFields["搜索关键词"]] {
+            if element.exists { return element }
+        }
+        return nil
     }
 
     private func submitSearch(_ app: XCUIApplication) {
