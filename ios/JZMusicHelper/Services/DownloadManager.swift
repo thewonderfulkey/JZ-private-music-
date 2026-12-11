@@ -462,7 +462,6 @@ final class DownloadManager: NSObject, ObservableObject {
 
 
 
-    @MainActor
     func localFileURL(for song: Song) -> URL? {
         let started = CFAbsoluteTimeGetCurrent()
         defer { PerfProbe.noteFileLookup(CFAbsoluteTimeGetCurrent() - started) }
@@ -610,7 +609,6 @@ final class DownloadManager: NSObject, ObservableObject {
 
 
 
-    @MainActor
     func localCoverURL(for song: Song) -> URL? {
 
         if let facts = rowFacts[song.id] {
