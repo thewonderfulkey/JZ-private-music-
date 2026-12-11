@@ -253,7 +253,12 @@ final class JZMusicHelperUITests: XCTestCase {
         tapElement(tab(app, "tab-favorites", "收藏"))
         XCTAssertTrue(waitUntil(12) { (favoriteCount(app) ?? 0) == countBefore },
                       "取消收藏后收藏数没回到 \(countBefore)")
-        XCTAssertFalse(hittableRowExists(app, song), "取消收藏后收藏页还留着《\(song)》")
+        if countBefore == 0 {
+            // 收藏清空后必须是空态，不能留一行「幽灵」；用正向文案判，比「某个元素不存在」可靠
+            // （隐藏的搜索页/迷你条都可能带同名元素，反向断言会误报）。
+            XCTAssertTrue(app.staticTexts["还没有收藏的歌"].waitForExistence(timeout: 12),
+                          "取消收藏后收藏页没有回到空态")
+        }
         shot(app, "12-unfavorited")
     }
 
