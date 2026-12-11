@@ -260,16 +260,15 @@ final class JZMusicHelperUITests: XCTestCase {
         }
 
         let carToggle = app.switches["车载自动播放"]
-        if carToggle.exists {
-            let before = carToggle.value as? String
-            carToggle.tap()
-            sleep(1)
-            XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) != before }, "车载开关点了没变化")
-            shot(app, "15b-toggle")
-            carToggle.tap()
-            sleep(1)
-            XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) == before }, "车载开关没切回去")
-        }
+        XCTAssertTrue(carToggle.waitForExistence(timeout: 8), "设置页没有「车载自动播放」开关")
+        let before = carToggle.value as? String
+        carToggle.tap()
+        sleep(1)
+        XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) != before }, "车载开关点了没变化")
+        shot(app, "15b-toggle")
+        carToggle.tap()
+        sleep(1)
+        XCTAssertTrue(waitUntil(8) { (carToggle.value as? String) == before }, "车载开关没切回去")
         XCTAssertEqual(app.state, .runningForeground, "切主题后 App 没在前台")
     }
 
