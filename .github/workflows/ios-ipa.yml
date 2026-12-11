@@ -34,7 +34,11 @@ on:
 # 2026-11-25：GitHub 托管的 macOS 跑测偶发被回收，表现为 job「cancelled」（不是编译失败、
 # 也不发红卡），重推一次通常就过。2026-11-25 05:3x 又连续被取消，继续重试。
 concurrency:
-  group: ios-ipa
+  # 2026-12-11：group 加 ref。原来所有分支共用一个 "ios-ipa"，任何 PR push 都会取消
+  # main 的出包、也会把别的 PR 的模拟器跑测顶掉（同一时间只能有一个 run）。
+  # 加 ref 后：同一分支的新 push 仍然取消旧的（保住下面 cancel-in-progress 的本意），
+  # 不同分支/PR 之间互不干扰。
+  group: ios-ipa-${{ github.ref }}
   # 2026-12-10：连续三次 push 都没出包，最后查到是这个 false ——
   # 第一个卡住的 run（macOS runner 被回收、job 又不结束）会**永远挡住后面所有排队**，
   # 而且群内既没有包也没有失败卡片。改成 true：新 push 直接取消卡住的那个，不再排队。
@@ -75,6 +79,11 @@ jobs:
       # 闸被改坏（正则失效、白名单放宽）时它会红，别让一道永远绿的闸假装在守。
       - name: 闸的考试（闸自己坏了要红）
         run: python3 tools/ios/check_engine_hygiene_test.py
+
+      # 模拟器走查闸的考试：8 个样本必须判对（全过=绿、失败/跳过/没跑/退出码非 0=红）。
+      # 2026-12-11 加：UI 测试原来是软闸（失败只 warning），这道闸把它变硬，先证闸本身可信。
+      - name: 走查闸的考试
+        run: python3 tools/ios/uitest_gate_test.py
 
       # 2026-11-23：老板「点爱心只抖一下、不变红，但收藏真成功了」——视图丢了对
       # `favorites` 的订阅（命中判定缓存就 return，一个可观察属性都没读）。
@@ -397,7 +406,9 @@ jobs:
   simulator-shots:
     name: 模拟器截图（证据）
     runs-on: macos-15
-    timeout-minutes: 25
+    # 2026-12-11：25 分钟不够——编译 ~3.5 分 + 装 App/截图 ~4 分 + UI 测试 ~12 分，
+    # 一旦用例变多就被外层超时杀掉，还拿不到任何用例结果。放宽到 40。
+    timeout-minutes: 40
     permissions:
       contents: write   # 截图/录屏要提交回仓库，artifact 下载需要登录
     steps:
@@ -473,15 +484,21 @@ jobs:
           TEST_EXIT=${PIPESTATUS[0]}
           set -e
           echo "UITEST_EXIT=$TEST_EXIT"
+          echo "UITEST_EXIT=$TEST_EXIT" >> "$GITHUB_ENV"
           # 把 XCTest 附件（每步截图）倒出来
           mkdir -p evidence-shots
           xcrun xcresulttool export attachments --path build/uitest.xcresult \
             --output-path build/uitest-attachments 2>/dev/null || true
           find build/uitest-attachments -name '*.png' -exec cp {} evidence-shots/ \; 2>/dev/null || true
           ls -l evidence-shots/ || true
-          if [ "$TEST_EXIT" != "0" ]; then
-            echo "::warning::UI 测试没过（先不阻塞出包，等路径稳定后再变硬）"
-          fi
+
+      - name: UI 测试闸（0 失败 / 0 跳过 / 10 条都真跑）
+        # 2026-12-11：原来 UI 测试失败只打 warning，job 照样绿，「走查通过」可以什么都没验。
+        # 现在交给闸判：用例没跑到、failed、skipped、退出码非 0，任何一种都让这个 job 红。
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 tools/ios/uitest_gate.py build/uitest.log "${UITEST_EXIT:-missing}"
 
       - name: 收集模拟器崩溃日志
         if: always()
@@ -491,6 +508,7 @@ jobs:
           ls -l evidence-shots/crashlogs || true
 
       - name: 上传截图
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: simulator-shots
@@ -500,12 +518,14 @@ jobs:
 
       - name: 把证据提交回仓库（覆盖 latest）
         # PR 上不推：PR 的分支不允许 Actions 直接写回，且证据应跟着合并后的 main 走。
-        if: github.event_name != 'pull_request'
+        # 2026-12-11：`cp evidence-shots/*` 碰到 crashlogs/ 目录会报错（set -e 直接红），
+        # 所以加了崩溃日志收集之后每次都在这一步失败，main 上的证据一直没更新。改 `cp -R`。
+        if: always() && github.event_name != 'pull_request'
         run: |
           set -euo pipefail
           DEST=evidence/ci-simulator/latest
           rm -rf "$DEST"; mkdir -p "$DEST"
-          cp evidence-shots/* "$DEST"/
+          cp -R evidence-shots/. "$DEST"/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "$DEST"
