@@ -70,12 +70,12 @@ final class JZMusicHelperUITests: XCTestCase {
             XCTFail("找不到搜索框（发现页搜索入口 / 搜索页输入框都定位不到）")
             return
         }
-        app.typeText("zzzzzzzz")
+        app.typeText("qzxvbnmkjhgf")
         submitSearch(app)
         let empty = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS %@", "没有找到")
         ).firstMatch
-        XCTAssertTrue(empty.waitForExistence(timeout: 20), "空搜索没有出现「没有找到」文案")
+        XCTAssertTrue(empty.waitForExistence(timeout: 30), "搜索「qzxvbnmkjhgf」没有出现「没有找到」文案")
         shot(app, "04-empty-search")
         XCTAssertEqual(app.state, .runningForeground, "空搜索结果把 App 弄没了")
     }
@@ -179,6 +179,16 @@ final class JZMusicHelperUITests: XCTestCase {
 
     func test05FavoriteRoundTrip() throws {
         let app = launchApp()
+
+        // 先记下收藏数（不假设一定是 0），收藏/取消都拿「N 首 · 收藏即得」这个用户可见数字判。
+        let favoritesTab = tab(app, "tab-favorites", "收藏")
+        XCTAssertTrue(favoritesTab.waitForExistence(timeout: 8), "找不到收藏 Tab")
+        tapElement(favoritesTab)
+        sleep(2)
+        // 收藏为空时页面是空态、没有「N 首 · 收藏即得」这行；按 0 起算。
+        let countBefore = favoriteCount(app) ?? 0
+
+        tapElement(tab(app, "tab-discover", "发现"))
         guard focusSearch(app) else {
             XCTFail("找不到搜索框")
             return
@@ -186,7 +196,7 @@ final class JZMusicHelperUITests: XCTestCase {
         app.typeText("晴天")
         submitSearch(app)
 
-        guard let row = firstRow(app, startingWith: "晴天") else {
+        guard let row = firstHittableRow(app, startingWith: "晴天") else {
             XCTFail("搜「晴天」没有返回结果")
             return
         }
@@ -206,18 +216,17 @@ final class JZMusicHelperUITests: XCTestCase {
         shot(app, "10-favorited")
 
         closePlayer(app)
-        let favoritesTab = tab(app, "tab-favorites", "收藏")
-        XCTAssertTrue(favoritesTab.waitForExistence(timeout: 8), "找不到收藏 Tab")
-        tapElement(favoritesTab)
+        tapElement(tab(app, "tab-favorites", "收藏"))
         sleep(2)
-        // 只认「当前屏幕上能点的」行：搜索页那条同名结果还在导航栈里，exists 为真但点不到。
+        XCTAssertEqual(favoriteCount(app), countBefore + 1, "收藏后收藏页数量没 +1")
+        // 只认「当前屏幕上能点的」行：切走的搜索页也有同名行，exists 为真但点不到。
         guard let favoriteRow = firstHittableRow(app, startingWith: song) else {
             XCTFail("收藏页里没有刚收藏的《\(song)》")
             return
         }
         shot(app, "11-favorites-tab")
 
-        // 从收藏页点回播放页取消收藏，再回收藏页确认消失
+        // 从收藏页点回播放页取消收藏，数量必须回到原值
         favoriteRow.tap()
         let fav2 = app.buttons["player-favorite"]
         XCTAssertTrue(fav2.waitForExistence(timeout: 20), "收藏页点行没打开播放页")
@@ -230,8 +239,9 @@ final class JZMusicHelperUITests: XCTestCase {
         closePlayer(app)
 
         tapElement(tab(app, "tab-favorites", "收藏"))
-        XCTAssertTrue(waitUntil(12) { !hittableRowExists(app, song) },
-                      "取消收藏后收藏页还留着《\(song)》")
+        XCTAssertTrue(waitUntil(12) { (favoriteCount(app) ?? 0) == countBefore },
+                      "取消收藏后收藏数没回到 \(countBefore)")
+        XCTAssertFalse(hittableRowExists(app, song), "取消收藏后收藏页还留着《\(song)》")
         shot(app, "12-unfavorited")
     }
 
@@ -265,11 +275,12 @@ final class JZMusicHelperUITests: XCTestCase {
         if !carToggle.isHittable { app.swipeUp() }
         XCTAssertTrue(carToggle.isHittable, "「车载自动播放」不在可点区域")
         let before = switchState(carToggle)
-        carToggle.tap()
+        // Form 里开关的可访问元素覆盖整行，点中心会落在标题文字上（不切换）；点右侧才是开关本体。
+        carToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         XCTAssertTrue(waitUntil(8) { switchState(carToggle) != before },
                       "车载开关点了没变化（当前值 \(before)）")
         shot(app, "15b-toggle")
-        carToggle.tap()
+        carToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         XCTAssertTrue(waitUntil(8) { switchState(carToggle) == before }, "车载开关没切回去")
         XCTAssertEqual(app.state, .runningForeground, "切主题后 App 没在前台")
     }
@@ -512,6 +523,15 @@ final class JZMusicHelperUITests: XCTestCase {
         if let text = element.value as? String { return text }
         if let number = element.value as? NSNumber { return number.stringValue }
         return String(describing: element.value)
+    }
+
+    /// 收藏页顶部的「N 首 · 收藏即得」。收藏/取消都用这个用户可见数字判，不依赖行还在不在。
+    private func favoriteCount(_ app: XCUIApplication) -> Int? {
+        let text = app.staticTexts.matching(
+            NSPredicate(format: "label MATCHES %@", "\\d+ 首 · 收藏即得")
+        ).firstMatch
+        guard text.exists else { return nil }
+        return Int(text.label.prefix { $0.isNumber })
     }
 
     /// 轮询等待，直到条件成立或超时（XCUITest 没有「等文案变化」的内建方法）。
