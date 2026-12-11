@@ -319,7 +319,11 @@ final class JZMusicHelperUITests: XCTestCase {
             app.activate()
             _ = app.wait(for: .runningForeground, timeout: 15)
         }
-        sleep(3)
+        sleep(2)
+        // App 会记住上次的 Tab；每个用例先回发现页，保证从同一入口开始（否则搜索/侧边栏找不到）。
+        let discover = tab(app, "tab-discover", "发现")
+        if discover.exists { tapElement(discover) }
+        sleep(2)
         return app
     }
 
