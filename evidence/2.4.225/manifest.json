@@ -1,0 +1,110 @@
+{
+  "schema": "dsh-evidence/1",
+  "round": "2.4.225",
+  "generated_at": "2026-12-11T11:43:40+08:00",
+  "generator": "tools/dev/evidence.py",
+  "git": {
+    "commit": "ee95cd4fff5c236f78cb3bd2644edcd821295bd6",
+    "commit_time": "2026-12-11T03:37:13Z",
+    "branch": "main",
+    "dirty": true,
+    "changed_files": [],
+    "newest_changed_swift_mtime": null,
+    "untracked_count": 208,
+    "untracked_sample": [
+      ".tmp_216b/",
+      ".tmp_artist/",
+      ".tmp_aud2318/",
+      ".tmp_card_162.txt",
+      ".tmp_card_163.txt",
+      ".tmp_card_164.txt",
+      ".tmp_card_165.txt",
+      ".tmp_card_166.txt",
+      ".tmp_card_167.txt",
+      ".tmp_changelog_entry.md"
+    ],
+    "diffstat": ""
+  },
+  "criteria": [
+    {
+      "id": "lint",
+      "cmd": "python3 tools/ios/check_engine_hygiene.py && python3 tools/ios/check_engine_hygiene_test.py",
+      "exit": 0,
+      "steps": [
+        {
+          "name": "gate",
+          "cmd": "python3 tools/ios/check_engine_hygiene.py",
+          "exit": 0,
+          "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）"
+        },
+        {
+          "name": "exam",
+          "cmd": "python3 tools/ios/check_engine_hygiene_test.py",
+          "exit": 0,
+          "stdout_tail": "✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦）"
+        }
+      ],
+      "stdout_tail": "✅ 一套引擎闸门通过（扫描 135 个 Swift 文件）\n✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦）"
+    },
+    {
+      "id": "tests",
+      "cmd": "bash .build/swiftcheck/run-selftest.sh",
+      "log": "D:\\Projects\\Private_music\\.build\\verify-tests.log",
+      "build_exit": 0,
+      "build_exit_source": "build-log",
+      "binary": {
+        "path": ".build/swiftcheck/jz-selftest-run",
+        "bytes": 6970816,
+        "mtime": "2026-12-11T11:41:33+08:00",
+        "sha256": "f74f680788a393f6a872c0267e54cb8901360de4a8d461c369cbeb1737455483"
+      },
+      "run_exit": 1,
+      "passed": 323,
+      "failed": 4,
+      "failed_items": [
+        "✗ zlib 解压底座可用（zlib 包装）  ← err=init 失败 out=nil",
+        "✗ 合成 KRC 解密成功  ← err=init 失败",
+        "✗ 真实 KRC 解密成功  ← err=init 失败",
+        "✗ 裸 deflate 可用  ← err=init 失败"
+      ],
+      "known_fail_only": true,
+      "build_log": ".build/build.log",
+      "run_exit_note": "run_exit=1 是 SelfTest 里 4 条已知 zlib 失败导致的非零退出，不是进程崩溃——同一份日志里 passed>0 且失败项与已知名单逐条一致。",
+      "known_fail_reference": "docs/ios/REPEAT-OFFENSES.md「已知失败（环境限制）」；.build/swiftcheck/run_mini_assertions.sh 开头注释也记着：本机 WSL 的 zlib 桩跑不通、官方 SelfTest 会在歌词解密那节中止。4 条失败的 err=init 失败是 zlib 桩初始化失败，不是测试进程没起来（同一份日志里 passed>0 即证明进程跑完了）。"
+    },
+    {
+      "id": "screenshots",
+      "cmd": "（真机/模拟器截图 + 录屏，放进 evidence/<round>/shots/）",
+      "count": 2,
+      "recordings": 1,
+      "note": "本机不判像素；裁判只核对'有/无、是不是这轮'"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "evidence/2.4.225/shots/01-launch.png",
+      "bytes": 921837,
+      "sha256": "5925a71a54b632cbdd57427e5c73d131348ffc862d2becc00907d55b9561f09c",
+      "captured_at": "2026-12-11T11:38:33+08:00"
+    },
+    {
+      "path": "evidence/2.4.225/shots/02-home.png",
+      "bytes": 921850,
+      "sha256": "54c011bcf2a23469cf3ce5739df8b83d461ecd31d50b0d8d18980a0badd53409",
+      "captured_at": "2026-12-11T11:38:33+08:00"
+    }
+  ],
+  "recordings": [
+    {
+      "path": "evidence/2.4.225/shots/03-record.mp4",
+      "bytes": 745396,
+      "sha256": "4793345b5adbc286d2b154fdcd86efdcd81263736e28d49d8770a11c715cff21",
+      "captured_at": "2026-12-11T11:38:33+08:00"
+    }
+  ],
+  "declarations": {
+    "note": "以下是产出方自述，不是证据；裁判应打折甚至忽略",
+    "text": null
+  },
+  "rollback": "git revert ee95cd4"
+}
