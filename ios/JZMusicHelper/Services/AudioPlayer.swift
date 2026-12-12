@@ -1358,6 +1358,19 @@ final class PlayerEngine {
 
 
 
+    /// 判一条源能不能当这首歌（纯函数、非隔离；三条并行腿共用）。
+    nonisolated private static func usableSource(_ src: StreamSource, song: Song,
+                                                 rejectedURLs: Set<String>,
+                                                 rejectedFP: Set<String>,
+                                                 allowLossless: Bool) -> Bool {
+        if rejectedURLs.contains(src.url) { return false }
+        let fp = PlaybackQualityRules.fingerprint(totalBytes: src.totalBytes,
+                                                  durationSec: song.durationSec)
+        if rejectedFP.contains(fp) { return false }
+        return PlaybackQualityRules.isUsable(src, songDurationSec: song.durationSec,
+                                             allowLossless: allowLossless)
+    }
+
     /// 取流只有这一条管线：主腿 / 跨平台 / 真无损兜底三路**同时**跑，谁先过闸用谁。
     ///
     /// 2026-12-12 真机 trace：旧实现是串行 8s → 8s → 6s，`恋人 / 只对你有感觉 / 小跳蛙 /
@@ -1371,17 +1384,10 @@ final class PlayerEngine {
             return nil
         }
 
+        // 判可用性必须在非隔离上下文里做：三条腿是并行任务，不能为了判一下
+        // 又 await 跳回主线程（那样三条腿会被主线程串起来）。
         let rejectedURLs = (song.id == currentSong?.id) ? rejectedSourceURLs : []
         let rejectedFP = (song.id == currentSong?.id) ? rejectedFingerprints : []
-
-        func usable(_ src: StreamSource, allowLossless: Bool = false) -> Bool {
-            if rejectedURLs.contains(src.url) { return false }
-            let fp = PlaybackQualityRules.fingerprint(totalBytes: src.totalBytes,
-                                                      durationSec: song.durationSec)
-            if rejectedFP.contains(fp) { return false }
-            return PlaybackQualityRules.isUsable(src, songDurationSec: song.durationSec,
-                                                 allowLossless: allowLossless)
-        }
 
         let log: (String) -> Void = { msg in
             Task { @MainActor in PlaybackTrace.shared.log("候选", msg) }
@@ -1428,7 +1434,10 @@ final class PlayerEngine {
             group.addTask {
                 let cross = await SameSongCrossResolver.resolveWithDiagnostic(
                     song: song, quality: want, triedKeys: TriedKeys(), timeout: 10)
-                guard let hit = cross.source, usable(hit) else {
+                guard let hit = cross.source,
+                      Self.usableSource(hit, song: song, rejectedURLs: rejectedURLs,
+                                        rejectedFP: rejectedFP,
+                                        allowLossless: false) else {
                     if cross.source != nil { log("跨平台候选被本地闸拒") }
                     return (.cross, nil)
                 }
@@ -1439,7 +1448,11 @@ final class PlayerEngine {
             group.addTask {
                 guard let hit = await DownloadResolver.firstPlayable(
                     song: song, want: .lossless, allowLossless: true),
-                      usable(hit.source, allowLossless: true) else { return (.lossless, nil) }
+                      Self.usableSource(hit.source, song: song,
+                                        rejectedURLs: rejectedURLs,
+                                        rejectedFP: rejectedFP,
+                                        allowLossless: true)
+                else { return (.lossless, nil) }
                 let gate = await validator(hit.source)
                 guard gate.reason == nil else { return (.lossless, nil) }
                 return (.lossless, DownloadResolver.Resolved(source: hit.source, gate: gate))
