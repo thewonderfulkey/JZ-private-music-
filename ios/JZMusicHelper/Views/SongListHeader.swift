@@ -153,19 +153,29 @@ struct SongHeaderSearch: View {
 
     var totalCount: Int? = nil
 
+    /// 计数行只改文字，不改「有没有这一行」。
+    /// 2026-12-12 真机复现：`if let …, let text = …` 让这一行在第一个字符时被插入，
+    /// List 段头随之重建，TextField 立刻丢第一响应者（键盘收起、后面的字打不进去）。
+    /// 对照：歌手页同样在段头里放搜索框、但没有这行，首字符焦点保持。
+    private var metaText: String? {
+        guard let shownCount, let totalCount else { return nil }
+        return SongListFilter.filteredMetaText(shown: shownCount,
+                                               total: totalCount,
+                                               query: search.committed)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
             ListSearchField(state: $search, placeholder: placeholder)
 
 
-            if let shownCount, let totalCount,
-               let text = SongListFilter.filteredMetaText(shown: shownCount,
-                                                           total: totalCount,
-                                                           query: search.committed) {
-                Text(text)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-            }
+            Text(metaText ?? " ")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+                .opacity(metaText == nil ? 0 : 1)
+                .accessibilityHidden(metaText == nil)
+                .frame(height: metaText == nil ? 0 : nil, alignment: .leading)
+                .clipped()
         }
     }
 }

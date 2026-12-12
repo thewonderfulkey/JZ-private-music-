@@ -453,6 +453,41 @@ def local_search_focus_problems() -> list[str]:
     return out
 
 
+def search_header_shape_problems() -> list[str]:
+    """R20：段头里的搜索区，视图树形状不许随搜索状态变化。
+
+    2026-12-12 真机复现：SongHeaderSearch 的「共 N 首」在第一个字符时被 `if let` 插入，
+    List 段头随之重建，TextField 立刻丢第一响应者（键盘收起、后面的字打不进去）。
+    对照：歌手页在同一个位置放 ListSearchField、但没有这行，首字符焦点保持。
+    计数行必须常驻，只用 opacity/frame 控制显示；段头里一律不许条件插入视图。
+    """
+    path = ROOT / "Views/SongListHeader.swift"
+    if not path.exists():
+        return []
+    text = read_text(path)
+    start = text.find("struct SongHeaderSearch")
+    if start < 0:
+        return ["Views/SongListHeader.swift  R20 找不到 SongHeaderSearch —— 闸的锚点失效"]
+    end = text.find("\nstruct ", start + 10)
+    block = text[start:end if end > 0 else len(text)]
+    out: list[str] = []
+    for line in block.splitlines():
+        code = strip_comment_hash(line)
+        if re.match(r"\s*if\s", code):
+            out.append(
+                "Views/SongListHeader.swift  R20 SongHeaderSearch 里出现条件视图（if …）—— "
+                "搜索状态一变就重建段头，TextField 第一个字符就丢焦点；"
+                "计数行要常驻，只用 .opacity/.frame 控制显示"
+            )
+            break
+    if ".opacity(metaText == nil ? 0 : 1)" not in block:
+        out.append(
+            "Views/SongListHeader.swift  R20 计数行没有常驻的透明度开关 —— "
+            "找不到「.opacity(metaText == nil ? 0 : 1)」，这道闸的写法被绕开了"
+        )
+    return out
+
+
 def playback_resilience_problems() -> list[str]:
     """R16/R17/R18：键盘不被面板收走 + B 站播放身份同源 + 失败不替用户跳歌。"""
     out: list[str] = []
@@ -736,6 +771,7 @@ def main() -> int:
     problems.extend(bili_display_problems())
     problems.extend(playback_resilience_problems())
     problems.extend(local_search_focus_problems())
+    problems.extend(search_header_shape_problems())
     problems.extend(diagnostics_leak_problems())
     problems.extend(startup_delay_problems())
     problems.extend(player_play_merge_problems())

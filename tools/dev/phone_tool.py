@@ -19,11 +19,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import shutil
 import struct
 import subprocess
 import sys
 from pathlib import Path
+
+from phone_lease import PhoneLease
 
 from pymobiledevice3.remote import userspace_tunnel
 from pymobiledevice3.remote.core_device.hid_service import (
@@ -39,6 +42,7 @@ from pymobiledevice3.remote.core_device.screen_capture_service import ScreenCapt
 from pymobiledevice3.remote.core_device.screen_stream import capture_rtp_to_file, depacketize_hevc
 
 SERIAL = "00008120-0014286E36C2601E"
+ROOT = Path(__file__).resolve().parents[2]
 
 EDGES = {
     "none": DIGITIZER_EDGE_NONE,
@@ -273,8 +277,17 @@ def main() -> None:
     p.add_argument("output")
     p.set_defaults(func=cmd_convert)
 
+    parser.add_argument("--lease-wait", type=float, default=600, help="等手机锁最长秒数")
     args = parser.parse_args()
-    asyncio.run(args.func(args))
+
+    # 单动作也排队：一台手机同时只允许一个驱动者（多 Agent 分工时不加锁会互相踩页面）。
+    owner = "phone_tool:" + (os.environ.get("USERNAME") or "agent")
+    lease = PhoneLease(owner, ROOT / ".tmp_phone_lease.json")
+    lease.acquire(args.lease_wait)
+    try:
+        asyncio.run(args.func(args))
+    finally:
+        lease.release()
 
 
 if __name__ == "__main__":

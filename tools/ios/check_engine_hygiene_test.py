@@ -18,6 +18,27 @@ from pathlib import Path
 
 GATE = Path(__file__).resolve().parent / "check_engine_hygiene.py"
 
+# R19/R20 的合规片段：两个结构都得在同一个文件里，闸的锚点才都在。
+HEADER_SEARCH_OK = (
+    "struct SongHeaderSearch: View {\n"
+    "    var body: some View {\n"
+    "        Text(metaText ?? \" \")\n"
+    "            .opacity(metaText == nil ? 0 : 1)\n"
+    "    }\n"
+    "}\n"
+)
+
+LIST_SEARCH_OK = (
+    "import SwiftUI\n"
+    "struct ListSearchField: View {\n"
+    "    var body: some View {\n"
+    "        Button(\"x\") { state.clear() }\n"
+    "            .opacity(state.typed.isEmpty ? 0 : 1)\n"
+    "            .disabled(state.typed.isEmpty)\n"
+    "    }\n"
+    "}\n"
+)
+
 CONST_DEF = """import Foundation
 enum NetTimeouts {
     static let standard: TimeInterval = 8
@@ -650,7 +671,8 @@ def main() -> int:
               "            }\n"
               "        }\n"
               "    }\n"
-              "}\n")
+              "}\n"
+              + HEADER_SEARCH_OK)
         code, out = run_gate(root)
         if code != 1 or "R19" not in out:
             failures.append(f"R19 没拦住（清除按钮条件插入）：exit={code}\n{out[:500]}")
@@ -670,10 +692,50 @@ def main() -> int:
               "                .disabled(state.typed.isEmpty)\n"
               "        }\n"
               "    }\n"
-              "}\n")
+              "}\n"
+              + HEADER_SEARCH_OK)
         code, out = run_gate(root)
         if code != 0:
             failures.append(f"R19 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 38) 段头搜索区的计数行条件插入 → 必须红（R20：首字符时 List 段头重建，焦点丢）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SongListHeader.swift",
+              LIST_SEARCH_OK
+              + "struct SongHeaderSearch: View {\n"
+              "    var body: some View {\n"
+              "        VStack {\n"
+              "            ListSearchField(state: $search)\n"
+              "            if let text = metaText {\n"
+              "                Text(text)\n"
+              "            }\n"
+              "        }\n"
+              "    }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R20" not in out:
+            failures.append(f"R20 没拦住（计数行条件插入）：exit={code}\n{out[:500]}")
+
+    # 39) 计数行常驻、只用透明度 → 必须绿（R20）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SongListHeader.swift",
+              LIST_SEARCH_OK
+              + "struct SongHeaderSearch: View {\n"
+              "    var body: some View {\n"
+              "        VStack {\n"
+              "            ListSearchField(state: $search)\n"
+              "            Text(metaText ?? \" \")\n"
+              "                .opacity(metaText == nil ? 0 : 1)\n"
+              "        }\n"
+              "    }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R20 合规样本没绿：exit={code}\n{out[:500]}")
 
     if failures:
         print("❌ 闸的考试没过：")
@@ -693,7 +755,9 @@ def main() -> int:
           "R14 睡眠预热红·假 visited 红·按需构建绿 / "
           "R15 缓存裸访问红·走加锁访问器绿 / "
           "R16 联想面板立即收键盘红 / R17 B 站展示不同源红 / "
-          "R18 无源直接跳歌红·三合一合规绿）")
+          "R18 无源直接跳歌红·三合一合规绿 / "
+          "R19 清除按钮条件插入红·常驻绿 / "
+          "R20 段头计数行条件插入红·常驻绿）")
     return 0
 
 
