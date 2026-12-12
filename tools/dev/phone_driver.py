@@ -73,6 +73,7 @@ class Driver:
         self.rsd = rsd
         self.outdir = outdir
         self.shots = 0
+        self.lease = None
         self._rec: asyncio.Task | None = None
         self._rec_dump: Path | None = None
         self._rec_out: Path | None = None
@@ -119,6 +120,8 @@ class Driver:
         async with IndigoHIDService(self.rsd) as hid:
             for index, step in enumerate(steps, 1):
                 kind = step.get("t")
+                if self.lease is not None:
+                    self.lease.touch()  # 每一步续期：活得久也不许被别人当过期抢走
                 try:
                     if kind == "tap":
                         await hid.tap(
@@ -193,6 +196,7 @@ async def main_async(args) -> int:
     try:
         rsd = await userspace_tunnel.establish_userspace_rsd(serial=SERIAL)
         driver = Driver(rsd, outdir)
+        driver.lease = lease
         try:
             failures = await driver.run(steps)
         finally:

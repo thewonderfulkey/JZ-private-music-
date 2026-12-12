@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-DEFAULT_TTL_SECONDS = 600.0
+DEFAULT_TTL_SECONDS = 1200.0
 
 
 class PhoneLease:
@@ -39,22 +39,49 @@ class PhoneLease:
                     ).encode(),
                 )
                 os.close(fd)
-                return
+                # 回读确认：创建和写入之间别人可能抢走（读到空文件会误判过期）。
+                # 只有回读到的 owner 是自己，才算真的拿到了。
+                if self._read_owner() == self.owner:
+                    return
             except FileExistsError:
-                holder, age = "?", 0.0
-                try:
-                    info = json.loads(self.path.read_text(encoding="utf-8"))
-                    holder = info.get("owner", "?")
-                    age = time.time() - float(info.get("ts", 0))
-                except Exception:  # noqa: BLE001
-                    age = self.ttl + 1
-                if age > self.ttl:
-                    print(f"lease 过期 {age:.0f}s（{holder}），抢占", file=sys.stderr)
-                    self.path.unlink(missing_ok=True)
-                    continue
-                if time.monotonic() > deadline:
-                    raise TimeoutError(f"手机被 {holder} 占用 {age:.0f}s，等锁超时")
-                time.sleep(2)
+                pass
+            holder, age = self._holder_and_age()
+            if age > self.ttl:
+                print(f"lease 过期 {age:.0f}s（{holder}），抢占", file=sys.stderr)
+                self.path.unlink(missing_ok=True)
+                continue
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"手机被 {holder} 占用 {age:.0f}s，等锁超时")
+            time.sleep(2)
+
+    def _read_owner(self) -> str:
+        try:
+            return json.loads(self.path.read_text(encoding="utf-8")).get("owner", "?")
+        except Exception:  # noqa: BLE001
+            return "?"
+
+    def _holder_and_age(self) -> tuple[str, float]:
+        """持有者与持有时长。年龄取文件 mtime——创建瞬间就有，读不到内容也不会误判。"""
+        try:
+            age = time.time() - self.path.stat().st_mtime
+        except OSError:
+            return "?", 0.0
+        return self._read_owner(), age
+
+    def touch(self) -> None:
+        """持有期间续期：每一步都刷一次 ts，别人就不会把活着的锁当过期抢走。
+
+        2026-12-12 多 Agent 分工时真实踩过：TTL 600s，但一个 Agent 的一批超过 10 分钟，
+        锁被下一个 Agent 抢走，两个进程同时发 HID，截图全被污染。
+        """
+        try:
+            info = json.loads(self.path.read_text(encoding="utf-8"))
+            if info.get("owner") != self.owner:
+                return
+            info["ts"] = time.time()
+            self.path.write_text(json.dumps(info), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
 
     def release(self) -> None:
         try:
