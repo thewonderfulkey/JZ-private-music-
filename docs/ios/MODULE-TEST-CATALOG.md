@@ -210,7 +210,10 @@ python tools/dev/phone_driver.py --outdir .tmp_shots/mtc --lease lead-mtc `
 - B 站榜单页的搜索框**在 List 外面**：`VStack { header; ScrollView { LazyVStack { rows } } }` → 行变化不碰段头，焦点稳定。
 - 收藏页（以及其余 7 个本页搜索页）的搜索框**在 List 的 Section header 里** → 行增删会重新配置段头，第二字符丢焦点。
 - 2.4.232 的实验：把收藏页拆成两个 Section（页头/搜索 = Section 1，歌曲行 = Section 2），行变化只刷新 Section 2。
-  真机复测后：PASS 则推广到其余 7 页；FAIL 则改为「页头移出 List（B 站同款结构）」，那会改变“页头随列表滚走”的视觉，需老板点头。
+  **真机结果（19:08）：失败**——第二字符后键盘仍收（0.006），且键盘弹起时歌曲行不渲染 → 已回退。
+  结论：只要搜索框还在 List 的段头里，就会被重新配置；拆 Section 不够。
+- 2.4.233 的改法：收藏页 `List` → `ScrollView + LazyVStack`（页头/搜索仍是内容第一块、随列表滚走，视觉不变），
+  它不再是 CollectionView 的辅助视图，行增删碰不到它。真机复测通过后，同一结构推广到其余 7 页。
 | I01–I14 | 待执行 | — | — |
 | Q01–Q14 | 待执行 | — | — |
 
