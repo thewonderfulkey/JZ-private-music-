@@ -56,44 +56,39 @@ struct PlaylistDetailView: View {
                                locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
 
-
-
-
-                Section {
-                    if let detail {
-                        if isNoMatch {
-                            ListNoMatchRow(query: search.committed) { search.clear() }
-                                .songListRow()
-                        }
-                        ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
-                            playlistRow(release, index: index)
-                        }
-                    } else if loading {
-                        SkeletonRows(count: 8)
-                            .padding(.top, Tokens.Spacing.s)
-                            .songListRow()
-                    } else if failed {
-                        EmptyStateView(title: "歌单暂时打不开",
-                                       systemImage: "music.note.list",
-                                       description: "换个网络或稍后再试",
-                                       actionTitle: "重试") {
-                            Task { await load() }
-                        }
-                        .padding(.top, Tokens.Spacing.xl)
-                        .songListRow()
-                    }
-                    MiniPlayerSpacer()
-                        .songListRow()
-                } header: {
-                    SongHeaderStack {
-                        header
-                        SongHeaderSearch(search: $search,
-                                         shownCount: visibleReleases.count,
-                                         totalCount: detail?.releases.count ?? 0)
-                    }
-                    .songListRow()
-                }
+            SongHeaderStack {
+                header
+                SongHeaderSearch(search: $search,
+                                 shownCount: visibleReleases.count,
+                                 totalCount: detail?.releases.count ?? 0)
             }
+            .songListRow()
+        } list: {
+            if let detail {
+                if isNoMatch {
+                    ListNoMatchRow(query: search.committed) { search.clear() }
+                        .songListRow()
+                }
+                ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
+                    playlistRow(release, index: index)
+                }
+            } else if loading {
+                SkeletonRows(count: 8)
+                    .padding(.top, Tokens.Spacing.s)
+                    .songListRow()
+            } else if failed {
+                EmptyStateView(title: "歌单暂时打不开",
+                               systemImage: "music.note.list",
+                               description: "换个网络或稍后再试",
+                               actionTitle: "重试") {
+                    Task { await load() }
+                }
+                .padding(.top, Tokens.Spacing.xl)
+                .songListRow()
+            }
+            MiniPlayerSpacer()
+                .songListRow()
+        }
         .navigationTitle("歌单")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

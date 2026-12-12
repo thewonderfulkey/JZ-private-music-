@@ -263,28 +263,8 @@ struct MyPlaylistDetailView: View {
 
 
 
-            List {
-
-                Section {
-                    if let playlist {
-                        if isNoMatch {
-                            ListNoMatchRow(query: search.committed) { search.clear() }
-                                .songListRow()
-                        }
-                        ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
-                            importedRow(song, index: index)
-                        }
-                        MiniPlayerSpacer()
-                            .songListRow()
-                    } else {
-
-                        EmptyStateView(title: "这个歌单已经不在了",
-                                       systemImage: "music.note.list",
-                                       description: "回设置里重新导入一次")
-                            .padding(.top, Tokens.Spacing.xl)
-                            .songListRow()
-                    }
-                } header: {
+            ScrollView {
+                LazyVStack(spacing: 0) {
                     if let playlist {
                         SongHeaderStack {
 
@@ -318,11 +298,31 @@ struct MyPlaylistDetailView: View {
                         }
                         .songListRow()
                     }
+
+                    if let playlist {
+                        if isNoMatch {
+                            ListNoMatchRow(query: search.committed) { search.clear() }
+                                .songListRow()
+                        }
+                        ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
+                            importedRow(song, index: index)
+                        }
+                        MiniPlayerSpacer()
+                            .songListRow()
+                    } else {
+
+                        EmptyStateView(title: "这个歌单已经不在了",
+                                       systemImage: "music.note.list",
+                                       description: "回设置里重新导入一次")
+                            .padding(.top, Tokens.Spacing.xl)
+                            .songListRow()
+                    }
                 }
             }
-            .songListSurface()
             .readableWidth()
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .background(Tokens.Palette.paper.ignoresSafeArea())
             .locateToast(locator.toast)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {

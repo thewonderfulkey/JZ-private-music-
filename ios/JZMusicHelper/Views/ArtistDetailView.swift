@@ -51,79 +51,76 @@ struct ArtistDetailView: View {
                                locateSongs: visibleReleases.map(\.song),
                                current: player.currentSong) {
 
-
-                Section {
-                    if releases.isEmpty {
-                        if loading {
-                            SkeletonRows(count: 8)
-                                .padding(.top, Tokens.Spacing.s)
-                                .songListRow()
-                        } else if failed {
-                            EmptyStateView(title: "歌手的歌暂时取不到",
-                                           systemImage: "person.crop.circle",
-                                           description: "换个网络或稍后再试",
-                                           actionTitle: "重试") {
-                                Task { await load() }
-                            }
-                            .padding(.top, Tokens.Spacing.xl)
-                            .songListRow()
-                        }
-                    } else {
-                        Text("热门歌曲")
-                            .font(FontRole.sectionTitle)
-                            .padding(.horizontal, Tokens.Spacing.pageMargin)
-                            .padding(.top, Tokens.Spacing.s)
-                            .padding(.bottom, Tokens.Spacing.xs)
-                            .songListRow()
-                        if isNoMatch {
-                            ListNoMatchRow(query: search.committed) { search.clear() }
-                                .songListRow()
-                        }
-                        ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
-                            Button {
-
-
-
-                                RowTapFlash.shared.flash(release.song.id)
-                                play(visibleReleases.map(\.song), at: index)
-                            } label: {
-                                SongRow(song: release.song,
-                                        showsFavorite: true,
-                                        isFavorite: library.isFavorite(release.song),
-                                        onFavorite: {
-                                            Haptics.favorite()
-                                            withAnimation(Tokens.Motion.favorite) {
-                                                library.toggleFavorite(release.song)
-                                            }
-                                        })
-                                    .padding(.horizontal, Tokens.Spacing.pageMargin)
-                            }
-                            .buttonStyle(.plain)
-                            .tapFlashRow(release.song.id)
-
-                            .locatedFlash(active: locator.isHighlighted(release.song))
-                            .accessibilityHint("点一下以这位歌手的歌为队列播放")
-                            .songListRow()
-                        }
-
-                        moreFooter
-                            .songListRow()
-                    }
-                    MiniPlayerSpacer()
-                        .songListRow()
-                } header: {
-                    if !releases.isEmpty {
-                        VStack(spacing: Tokens.Spacing.xs) {
-                            header
-                            ListSearchField(state: $search)
-                                .padding(.horizontal, Tokens.Spacing.pageMargin)
-                        }
-                        .padding(.bottom, Tokens.Spacing.xs)
-                        .background(Tokens.Palette.paper)
-                        .songListRow()
-                    }
+            if !releases.isEmpty {
+                VStack(spacing: Tokens.Spacing.xs) {
+                    header
+                    ListSearchField(state: $search)
+                        .padding(.horizontal, Tokens.Spacing.pageMargin)
                 }
+                .padding(.bottom, Tokens.Spacing.xs)
+                .background(Tokens.Palette.paper)
+                .songListRow()
             }
+        } list: {
+            if releases.isEmpty {
+                if loading {
+                    SkeletonRows(count: 8)
+                        .padding(.top, Tokens.Spacing.s)
+                        .songListRow()
+                } else if failed {
+                    EmptyStateView(title: "歌手的歌暂时取不到",
+                                   systemImage: "person.crop.circle",
+                                   description: "换个网络或稍后再试",
+                                   actionTitle: "重试") {
+                        Task { await load() }
+                    }
+                    .padding(.top, Tokens.Spacing.xl)
+                    .songListRow()
+                }
+            } else {
+                Text("热门歌曲")
+                    .font(FontRole.sectionTitle)
+                    .padding(.horizontal, Tokens.Spacing.pageMargin)
+                    .padding(.top, Tokens.Spacing.s)
+                    .padding(.bottom, Tokens.Spacing.xs)
+                    .songListRow()
+                if isNoMatch {
+                    ListNoMatchRow(query: search.committed) { search.clear() }
+                        .songListRow()
+                }
+                ForEach(Array(visibleReleases.enumerated()), id: \.element.id) { index, release in
+                    Button {
+
+
+
+                        RowTapFlash.shared.flash(release.song.id)
+                        play(visibleReleases.map(\.song), at: index)
+                    } label: {
+                        SongRow(song: release.song,
+                                showsFavorite: true,
+                                isFavorite: library.isFavorite(release.song),
+                                onFavorite: {
+                                    Haptics.favorite()
+                                    withAnimation(Tokens.Motion.favorite) {
+                                        library.toggleFavorite(release.song)
+                                    }
+                                })
+                            .padding(.horizontal, Tokens.Spacing.pageMargin)
+                    }
+                    .buttonStyle(.plain)
+                    .tapFlashRow(release.song.id)
+
+                    .locatedFlash(active: locator.isHighlighted(release.song))
+                    .accessibilityHint("点一下以这位歌手的歌为队列播放")
+                    .songListRow()
+                }
+
+                moreFooter
+                    .songListRow()
+            }
+            MiniPlayerSpacer()
+                .songListRow()
+        }
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

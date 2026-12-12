@@ -47,12 +47,10 @@ struct NeteasePlaylistView: View {
                                locator: locator,
                                locateSongs: visibleSongs,
                                current: player.currentSong) {
-            Section {
-                sectionContent
-            } header: {
-                stickyHeader
-                    .songListRow()
-            }
+            stickyHeader
+                .songListRow()
+        } list: {
+            sectionContent
         }
         .navigationTitle(navTitle)
         .navigationBarTitleDisplayMode(.inline)

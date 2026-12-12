@@ -48,64 +48,59 @@ struct ChartSongsView: View {
                                locateSongs: visibleSongs,
                                current: player.currentSong) {
 
+            if let page {
+                SongHeaderStack {
 
 
 
-                Section {
-                    if let page {
-                        if isNoMatch {
-                            ListNoMatchRow(query: search.committed) { search.clear() }
-                                .songListRow()
+                    HStack(alignment: .center, spacing: Tokens.Spacing.m) {
+                        ChartPlatformMark(brand: .kuwo)
+                        VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+
+
+                            Text(cardTitle)
+                                .font(FontRole.sectionTitle)
+                                .lineLimit(1)
+                            SongHeaderCaption(text: meta(page))
                         }
-                        ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
-                            chartRow(song, index: index)
-                        }
-
-                        MiniPlayerSpacer()
-                            .songListRow()
-                    } else if loading {
-                        SkeletonRows(count: 10)
-                            .padding(.top, Tokens.Spacing.xs)
-                            .songListRow()
-                    } else if failed {
-                        EmptyStateView(title: "榜单暂时取不到",
-                                       systemImage: "chart.bar",
-                                       description: "换个网络或稍后再试",
-                                       actionTitle: "重试") {
-                            Task { await load(force: true) }
-                        }
-                        .padding(.top, Tokens.Spacing.xl)
-                        .songListRow()
+                        Spacer(minLength: 0)
                     }
-                } header: {
-                    if let page {
-                        SongHeaderStack {
-
-
-
-                            HStack(alignment: .center, spacing: Tokens.Spacing.m) {
-                                ChartPlatformMark(brand: .kuwo)
-                                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-
-
-                                    Text(cardTitle)
-                                        .font(FontRole.sectionTitle)
-                                        .lineLimit(1)
-                                    SongHeaderCaption(text: meta(page))
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            SongActionRow(isEnabled: !page.songs.isEmpty,
-                                          onPlayAll: { play(visibleSongs, at: 0) },
-                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
-                            SongHeaderSearch(search: $search,
-                                             shownCount: visibleSongs.count,
-                                             totalCount: page.songs.count)
-                        }
-                        .songListRow()
-                    }
+                    SongActionRow(isEnabled: !page.songs.isEmpty,
+                                  onPlayAll: { play(visibleSongs, at: 0) },
+                                  onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+                    SongHeaderSearch(search: $search,
+                                     shownCount: visibleSongs.count,
+                                     totalCount: page.songs.count)
                 }
+                .songListRow()
             }
+        } list: {
+            if let page {
+                if isNoMatch {
+                    ListNoMatchRow(query: search.committed) { search.clear() }
+                        .songListRow()
+                }
+                ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
+                    chartRow(song, index: index)
+                }
+
+                MiniPlayerSpacer()
+                    .songListRow()
+            } else if loading {
+                SkeletonRows(count: 10)
+                    .padding(.top, Tokens.Spacing.xs)
+                    .songListRow()
+            } else if failed {
+                EmptyStateView(title: "榜单暂时取不到",
+                               systemImage: "chart.bar",
+                               description: "换个网络或稍后再试",
+                               actionTitle: "重试") {
+                    Task { await load(force: true) }
+                }
+                .padding(.top, Tokens.Spacing.xl)
+                .songListRow()
+            }
+        }
         .navigationTitle(chart.name)
         .navigationBarTitleDisplayMode(.inline)
         .task {

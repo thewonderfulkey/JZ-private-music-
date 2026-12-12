@@ -405,7 +405,7 @@ extension View {
 
 
 
-struct SongCollectionScaffold<Content: View>: View {
+struct SongCollectionScaffold<Header: View, Content: View>: View {
 
     @Binding var search: ListSearchState
     let locator: SongLocator
@@ -416,19 +416,24 @@ struct SongCollectionScaffold<Content: View>: View {
 
     var clearsSearchOnDisappear: Bool = true
 
+    /// 页头 + 本页搜索：放在滚动内容的**第一块**，随列表滚走。
+    /// 不能放进 List 的段头：段头是 CollectionView 的辅助视图，行一变化就被重新配置，
+    /// TextField 会丢第一响应者（2026-12-12 S02 根因；B 站页已用同款结构，焦点稳定）。
+    @ViewBuilder var header: () -> Header
 
     @ViewBuilder var list: () -> Content
 
     var body: some View {
         ScrollViewReader { proxy in
-            List {
-                list()
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    header()
+                    list()
+                }
             }
-            .songListSurface()
             .readableWidth()
             .scrollIndicators(.hidden)
-
-
+            .scrollDismissesKeyboard(.interactively)
             .background(Tokens.Palette.paper.ignoresSafeArea())
             .nowPlayingLocator(locator, current: current, songs: locateSongs, proxy: proxy)
         }

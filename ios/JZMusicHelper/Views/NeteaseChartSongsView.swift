@@ -45,79 +45,77 @@ struct NeteaseChartSongsView: View {
                                locateSongs: visibleSongs,
                                current: player.currentSong) {
 
-                Section {
-                if let page, !page.songs.isEmpty {
-                    if isNoMatch {
-                        ListNoMatchRow(query: search.committed) { search.clear() }
-                            .songListRow()
-                    }
-                    ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
-                        Button {
+            if let page, !page.songs.isEmpty {
+                SongHeaderStack {
 
-                            RowTapFlash.shared.flash(song.id)
-                            play(visibleSongs, at: index)
-                        } label: {
-                            SongRow(song: song,
-                                    showsFavorite: true,
-                                    isFavorite: library.isFavorite(song),
-                                    onFavorite: {
-                                        Haptics.favorite()
-                                        withAnimation(Tokens.Motion.favorite) {
-                                            library.toggleFavorite(song)
-                                        }
-                                    },
-                                    leadingRank: index + 1)
-                                .padding(.horizontal, Tokens.Spacing.pageMargin)
+
+
+                    HStack(alignment: .center, spacing: Tokens.Spacing.m) {
+                        ChartPlatformMark(brand: .netease)
+                        VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+
+                            Text(cardTitle)
+                                .font(FontRole.sectionTitle)
+                                .lineLimit(1)
+                            SongHeaderCaption(text: "共 \(page.songs.count) 首 · 网易官方榜 · 每日更新")
                         }
-                        .buttonStyle(.plain)
-                        .tapFlashRow(song.id)
-                        .locatedFlash(active: locator.isHighlighted(song))
-                        .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")
-                        .songListRow()
+                        Spacer(minLength: 0)
                     }
-                    MiniPlayerSpacer()
+                    SongActionRow(isEnabled: !page.songs.isEmpty,
+                                  onPlayAll: { play(visibleSongs, at: 0) },
+                                  onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
+                    SongHeaderSearch(search: $search,
+                                     shownCount: visibleSongs.count,
+                                     totalCount: page.songs.count)
+                }
+                .songListRow()
+            }
+        } list: {
+            if let page, !page.songs.isEmpty {
+                if isNoMatch {
+                    ListNoMatchRow(query: search.committed) { search.clear() }
                         .songListRow()
-                } else if loading {
-                    SkeletonRows(count: 10)
-                        .padding(.top, Tokens.Spacing.xs)
-                        .songListRow()
-                } else if failed {
-                    EmptyStateView(title: "榜单暂时取不到",
-                                   systemImage: "chart.bar",
-                                   description: "换个网络或稍后再试",
-                                   actionTitle: "重试") {
-                        Task { await load(force: true) }
+                }
+                ForEach(Array(visibleSongs.enumerated()), id: \.element.id) { index, song in
+                    Button {
+
+                        RowTapFlash.shared.flash(song.id)
+                        play(visibleSongs, at: index)
+                    } label: {
+                        SongRow(song: song,
+                                showsFavorite: true,
+                                isFavorite: library.isFavorite(song),
+                                onFavorite: {
+                                    Haptics.favorite()
+                                    withAnimation(Tokens.Motion.favorite) {
+                                        library.toggleFavorite(song)
+                                    }
+                                },
+                                leadingRank: index + 1)
+                            .padding(.horizontal, Tokens.Spacing.pageMargin)
                     }
-                    .padding(.top, Tokens.Spacing.xl)
+                    .buttonStyle(.plain)
+                    .tapFlashRow(song.id)
+                    .locatedFlash(active: locator.isHighlighted(song))
+                    .accessibilityLabel("第 \(index + 1) 名，\(song.name)，\(song.singer)")
                     .songListRow()
                 }
-                } header: {
-                    if let page, !page.songs.isEmpty {
-                        SongHeaderStack {
-
-
-
-                            HStack(alignment: .center, spacing: Tokens.Spacing.m) {
-                                ChartPlatformMark(brand: .netease)
-                                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-
-                                    Text(cardTitle)
-                                        .font(FontRole.sectionTitle)
-                                        .lineLimit(1)
-                                    SongHeaderCaption(text: "共 \(page.songs.count) 首 · 网易官方榜 · 每日更新")
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            SongActionRow(isEnabled: !page.songs.isEmpty,
-                                          onPlayAll: { play(visibleSongs, at: 0) },
-                                          onShuffle: { player.replaceQueue(visibleSongs, shuffle: true) })
-                            SongHeaderSearch(search: $search,
-                                             shownCount: visibleSongs.count,
-                                             totalCount: page.songs.count)
-                        }
-                        .songListRow()
-                    }
+                MiniPlayerSpacer()
+                    .songListRow()
+            } else if loading {
+                SkeletonRows(count: 10)
+                    .padding(.top, Tokens.Spacing.xs)
+                    .songListRow()
+            } else if failed {
+                EmptyStateView(title: "榜单暂时取不到",
+                               systemImage: "chart.bar",
+                               description: "换个网络或稍后再试",
+                               actionTitle: "重试") {
+                    Task { await load(force: true) }
                 }
+                .padding(.top, Tokens.Spacing.xl)
+                .songListRow()
+            }
         }
 
 
