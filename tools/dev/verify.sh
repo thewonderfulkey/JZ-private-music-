@@ -54,6 +54,13 @@ logic() {
     fi
     local log="build/verify-logic.log"
     mkdir -p build
+    for pkg in ios-v3/Packages/JZCoreKit ios-v3/Packages/JZMusicUI; do
+        if ! swift package dump-package --package-path "$pkg" >/dev/null 2>&1; then
+            echo "✘ Package.swift 清单不可解析：$pkg"
+            swift package dump-package --package-path "$pkg" 2>&1 | head -10 || true
+            return 1
+        fi
+    done
     swift test --package-path ios-v3/Packages/JZCoreKit 2>&1 | tee "$log"
     local test_exit=${PIPESTATUS[0]}
     local executed

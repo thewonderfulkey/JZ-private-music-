@@ -4,7 +4,6 @@ import PackageDescription
 let package = Package(
     name: "JZMusicUI",
     platforms: [.iOS(.v17)],
-    swiftLanguageModes: [.v5],
     products: [
         .library(name: "JZUI", targets: ["JZUI"]),
         .library(name: "JZFeatures", targets: ["JZFeatures"]),
@@ -18,5 +17,6 @@ let package = Package(
         .target(name: "JZNetwork", dependencies: ["JZCore", "JZDomain"]),
         .target(name: "JZPlatform", dependencies: ["JZCore", "JZDomain"]),
         .target(name: "JZAudio", dependencies: ["JZCore", "JZDomain"]),
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
