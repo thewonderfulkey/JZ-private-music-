@@ -1,0 +1,379 @@
+{
+  "schema": "dsh-evidence/1",
+  "round": "2.4.228",
+  "generated_at": "2026-12-12T13:20:49+08:00",
+  "generator": "manual + tools/ios checks (evidence.py 在 partial clone 上会卡 git)",
+  "git": {
+    "commit": "2c635f1447bc17e6d3afa42d375ce5be0a6ae89c",
+    "branch": "main",
+    "dirty": true,
+    "changed_files": [
+      "ios/JZMusicHelper/Services/AudioPlayer.swift"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "lint",
+      "cmd": "python tools/ios/check_engine_hygiene.py",
+      "exit": 0,
+      "stdout_tail": "✅ 一套引擎闸门通过（扫描 139 个 Swift 文件）"
+    },
+    {
+      "id": "lint-exam",
+      "cmd": "python tools/ios/check_engine_hygiene_test.py",
+      "exit": 0,
+      "stdout_tail": "✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦 / R4 默认参数红·实例常量红·定义文件自身重复红·统一引用绿 / R10 诊断参与判断红 / R11 启动固定延时红·等真信号绿 / R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / R12 起播重置抄两份红·只转调唯一实现绿 / R13 页面改滚动策略红·只在唯一入口设置绿 / R14 睡眠预热红·假 visited 红·按需构建绿 / R15 缓存裸访问红·走加锁访问器绿）"
+    },
+    {
+      "id": "selftest",
+      "cmd": "bash .build/swiftcheck/run-selftest.sh",
+      "exit": 0,
+      "summary": "1964 通过 / 8 条已知 zlib 桩",
+      "stdout_tail": "  ✓ 没请求过的页 → 发\n  ✓ 已请求过的页 → 不发\n  ✓ 正在加载 → 不发\n  ✓ 没有更多 → 不发\n\n================ 结果 ================\n通过 1964 / 失败 8\n有断言失败"
+    },
+    {
+      "id": "mini",
+      "cmd": "bash tools/dev/run_mini_assertions.sh tools/dev/r476_mini_assertions.swift",
+      "exit": 0,
+      "summary": "15 / 15",
+      "stdout_tail": "  ✓ 无源 + 自动续播到上限 → 停\n\n结果：通过 15 / 失败 0\nRUN_EXIT=0"
+    },
+    {
+      "id": "ui-hygiene",
+      "cmd": "python tools/ios/check_ui_hygiene.py",
+      "exit": 0,
+      "stdout_tail": "✅ UI 卫生检查通过：40 个界面文件"
+    },
+    {
+      "id": "pbxproj",
+      "cmd": "python tools/ios/check_pbxproj.py",
+      "exit": 0,
+      "stdout_tail": "340 个对象 / 3 个 target"
+    },
+    {
+      "id": "ci-logic",
+      "cmd": "CI run 477 job logic tests (swiftc)",
+      "exit": 0,
+      "summary": "success"
+    },
+    {
+      "id": "ci-ui",
+      "cmd": "CI run 477 job 模拟器截图（证据）",
+      "exit": 0,
+      "summary": "12/12 真跑，0 失败，0 跳过；TEST SUCCEEDED",
+      "stdout_tail": "2026-12-12T05:15:50.3484600Z Terminate orphan process: pid (21093) (DTServiceHub)\n2026-12-12T05:16:01.1407860Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+      "id": "ci-build",
+      "cmd": "CI run 477 job build unsigned ipa",
+      "exit": 0,
+      "summary": "success；包内二进制与所有历史包不同；CODE 406",
+      "stdout_tail": "2026-12-12T05:02:12.7302050Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\n2026-12-12T05:02:12.8138840Z Cleaning up orphan processes\n2026-12-12T05:02:14.2875210Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+      "id": "ipa-identity",
+      "cmd": "python tools/ios/check_ipa_identity.py --new <ipa> --against 'releases/*.ipa'",
+      "exit": 0,
+      "summary": "包内二进制与所有历史包不同"
+    },
+    {
+      "id": "ipa-version",
+      "cmd": "python tools/ios/check_ipa_version.py <unpacked>",
+      "exit": 0,
+      "summary": "bundle com.jz.musichelper / version 2.4.228 / build 406 / minOS 17.0"
+    }
+  ],
+  "ci": {
+    "run": 477,
+    "run_id": 48933473834,
+    "head_sha": "2c635f1",
+    "jobs": {
+      "logic": {
+        "id": 150501116856,
+        "conclusion": "success"
+      },
+      "simulator": {
+        "id": 150501117202,
+        "conclusion": "success"
+      },
+      "build": {
+        "id": 150501619870,
+        "conclusion": "success"
+      }
+    },
+    "artifact": "JZ-Music-v2.4.228-2c635f1-r477-ios-ipa",
+    "artifact_id": 16599860087
+  },
+  "ipa": {
+    "path": "releases/JZ-Music-v2.4.228-2c635f1-r477-ios-unsigned.ipa",
+    "bytes": 4710787,
+    "sha256": "2575346858d41d3eb6e37d2d48bf837945bb58d8bd26bf6f0f42304d2b2f3676",
+    "version": "2.4.228",
+    "build": "406",
+    "binary_sha256": "different from all releases (gate)"
+  },
+  "screenshots": [
+    {
+      "path": "shots/0029577C-9A3D-4F79-A6EE-E10DD5BB1B6A.png",
+      "bytes": 116560,
+      "sha256": "3e849ea9a2544d8fdc107340730983cd36d6ba671f7acc87b7421b8cb4882aa5"
+    },
+    {
+      "path": "shots/01-launch.png",
+      "bytes": 1224138,
+      "sha256": "15bb3a0fc937a6e9c223094babe9bac2f040896690972936de35c1587ddb9aa2"
+    },
+    {
+      "path": "shots/02-home.png",
+      "bytes": 1233378,
+      "sha256": "6ecc9c7726ad0f5fc890098b2f2e5cde7b3517b0a72f8b117eb131ed5a55f97b"
+    },
+    {
+      "path": "shots/03-record.mp4",
+      "bytes": 996570,
+      "sha256": "e778a54cf6143ef00ab7c91b179070b59a13caf9a0441310d29fb95620354594"
+    },
+    {
+      "path": "shots/08CB7477-C97D-4CB9-A122-E2CEB1A9B398.png",
+      "bytes": 2560324,
+      "sha256": "f95d94bb2242324b52e6fb4570fe429c334c243b66bc8abf593c7be7e1f13b31"
+    },
+    {
+      "path": "shots/096609AE-E6DD-43A6-A1D2-880588E641C1.png",
+      "bytes": 268503,
+      "sha256": "0279c24acf312108d072d13a1cfec1da53e4b301191955785bae53fa3fc7cd8d"
+    },
+    {
+      "path": "shots/12626682-8804-4432-8C37-A45A87857758.png",
+      "bytes": 126999,
+      "sha256": "ab46904dc15b3a92d12a832337acaef61128bf12be9f52d5d64de53cc2f137e9"
+    },
+    {
+      "path": "shots/139C0FAB-8E6F-46A4-A563-C47F4B992D09.png",
+      "bytes": 550115,
+      "sha256": "361c8ea42ab61d9904fd7873f371f50acddf77c3a769a8110cfd2f7d737cca69"
+    },
+    {
+      "path": "shots/1441A094-8016-4F62-BFDE-7117681F3AB8.png",
+      "bytes": 2001276,
+      "sha256": "e297a8c8abbf2b83e395450d02e3fe29ddd9142c4c0c34f4519c784985de7705"
+    },
+    {
+      "path": "shots/1D9D677D-16D0-4A40-8475-A7E510B4FA39.png",
+      "bytes": 1661383,
+      "sha256": "55c6eeff68c672f7d86721827393bf76662d70bbefc56f7f0e44e3ef9f941eba"
+    },
+    {
+      "path": "shots/267B7707-E4D0-4690-83AC-448727B2266C.png",
+      "bytes": 268503,
+      "sha256": "0279c24acf312108d072d13a1cfec1da53e4b301191955785bae53fa3fc7cd8d"
+    },
+    {
+      "path": "shots/2B21D90E-4656-4818-B577-F8EABAB4757C.png",
+      "bytes": 539687,
+      "sha256": "6142435e678e34b6f1dcd44d505b408aa2beec3be9e22ab14aa138a0646d24ef"
+    },
+    {
+      "path": "shots/3C5104CE-6659-4EBD-A09D-D76540AA9FE0.png",
+      "bytes": 478018,
+      "sha256": "56f0cd6e499682b60f1502163672dd3bf242b85c83246671c38dd227690e477e"
+    },
+    {
+      "path": "shots/3E8977DF-95E7-4AE8-B329-0760C719ABC3.png",
+      "bytes": 1128038,
+      "sha256": "62c28d0780325851c36cf89e182491b13d76faf4e72668b531ad9691c486c683"
+    },
+    {
+      "path": "shots/3FCB16B0-BF39-406B-9189-B76763AFC0E1.png",
+      "bytes": 2531735,
+      "sha256": "579e8402df709378e4c9a627b40c4cf4b1c41c7480bdb8837c639789515b8ff2"
+    },
+    {
+      "path": "shots/490A5E2E-E7D4-4FDF-BFB9-EDE738DDE0F1.png",
+      "bytes": 2553003,
+      "sha256": "23bba3f17b2b899eec7fedbf5c303d8e1e91b4e68e9ef6d977cd04c9919f2f12"
+    },
+    {
+      "path": "shots/53A40ABB-876B-4CA5-B2C5-E4012BE91463.png",
+      "bytes": 358857,
+      "sha256": "584699ab1715425832aa996b56158186b92a7443db2a5ce65db0bc15c7eb3a2b"
+    },
+    {
+      "path": "shots/568612DE-DEA4-4451-B30F-9BB8FBDAD2EE.png",
+      "bytes": 160538,
+      "sha256": "487ccb3120c851164a8f3d3cdf2598a9ae98b65660cca9db944bb37aacda7d15"
+    },
+    {
+      "path": "shots/6BF15F04-E244-45CA-B9F0-A40EFB2772A5.png",
+      "bytes": 270072,
+      "sha256": "e2be3f10f925e5c296f1fbdf0b2be873f90a9f62c73db76a981b3db7e988087e"
+    },
+    {
+      "path": "shots/707571F1-2DEA-4148-B90A-970275EA2E83.png",
+      "bytes": 998726,
+      "sha256": "c836949b7a629fa5a77dc4acd2f072fabbd9c4b5069ce8911b40b2ff05d830f5"
+    },
+    {
+      "path": "shots/7378626E-339E-43EF-A704-A29DDD321733.png",
+      "bytes": 930656,
+      "sha256": "e9b042db1d13f24787d31e8570122ab554c60251629cdd94df847913ae8c1c28"
+    },
+    {
+      "path": "shots/742E4B18-73CF-4B32-B252-49E524567684.png",
+      "bytes": 361230,
+      "sha256": "243785ef5b85199a59db41cf23a64c3a7ce3f751e0b99440f53628724320a223"
+    },
+    {
+      "path": "shots/75F1AF56-0F05-44B6-9787-2E01173066BE.png",
+      "bytes": 337011,
+      "sha256": "a5aa620d54f6fb6d26a299060e9b845a03b26d34cadebdfe3f6d31b93a250a36"
+    },
+    {
+      "path": "shots/7B95D9D9-5862-4825-93DC-1EF6C7A22D53.png",
+      "bytes": 126999,
+      "sha256": "ab46904dc15b3a92d12a832337acaef61128bf12be9f52d5d64de53cc2f137e9"
+    },
+    {
+      "path": "shots/7FA2F34B-794E-4AD6-991B-838E3E464B4E.png",
+      "bytes": 191775,
+      "sha256": "16241c60d1c5796fa557b08052d5253e390880cd8e2789b4af1c43c8f72b7474"
+    },
+    {
+      "path": "shots/888FE1AC-ABB1-4737-A1A9-65CDC94FCFD0.png",
+      "bytes": 2532909,
+      "sha256": "0d3b0cf1f8dc76c9be6370234b71a9c46b04253beb735642ab810bf65e352b7c"
+    },
+    {
+      "path": "shots/91ECFB04-E5CD-4792-8D32-FCBFEC9D8E53.png",
+      "bytes": 284335,
+      "sha256": "9a8a7e8eec8b512f4093401f4153a51fa128ff2e5b6685a0a2dcaaf5737e51e1"
+    },
+    {
+      "path": "shots/956A260D-B528-40DA-B17E-3EF70300F14D.png",
+      "bytes": 188446,
+      "sha256": "9c5fb8d0dd5f19e9646d50038df182fc65afd9ca3c5eb76e9b0c2168883a6377"
+    },
+    {
+      "path": "shots/A09553A9-2D46-4551-9D58-ADF82C8B2C11.png",
+      "bytes": 160549,
+      "sha256": "6bace96a687dbaa461ba7f3fe0a6d91d5fba051e2b8fd8a882f060b97f2a8930"
+    },
+    {
+      "path": "shots/A6A1A8D4-F7DB-446D-A8CD-FA6C2E0B7188.png",
+      "bytes": 630208,
+      "sha256": "d7f86cbc42d32af7764010525a8af658de5194fae73c13d877ae3768fd22ee64"
+    },
+    {
+      "path": "shots/B4EB300B-BB5E-4813-8C76-D1BE341DDED0.png",
+      "bytes": 771710,
+      "sha256": "91e860754c8eee8c2bd354a27f33901050ac35d644344195e73230a8fc59189c"
+    },
+    {
+      "path": "shots/B704E740-DC01-4CDD-A14F-0AA5F917BF4A.png",
+      "bytes": 180047,
+      "sha256": "a7b12ec7f94fb60bcd0732cab3b155767225b05bfff5df971f0328eca5eedba8"
+    },
+    {
+      "path": "shots/B712D896-F1B3-48FB-BE95-C492FD51FD35.png",
+      "bytes": 267732,
+      "sha256": "753942117b382a71b2b3cc084a28867840f8c43fde79b0f7dc722b25bdb85efd"
+    },
+    {
+      "path": "shots/BBBFDB00-F0F9-47DD-9ACC-B1D66019B221.png",
+      "bytes": 884395,
+      "sha256": "3f1426165fbedbd409f4277ca8419ee4ac6812104c5186a8731e8c2586828858"
+    },
+    {
+      "path": "shots/C5AA6562-D560-4595-8780-15599B3D47D6.png",
+      "bytes": 1823691,
+      "sha256": "1b70ca0e68651b4fde8cad893bc2c2fa3c22937eeeafb969de46d3b4a31e0b52"
+    },
+    {
+      "path": "shots/crashlogs/TypeToSiriWidgetExtension-2026-12-12-050334.ips",
+      "bytes": 10994,
+      "sha256": "3e2900aaee1c7484db7c4ad7512e4825c881d27bdf90d3a9a28df8ce6516919d"
+    },
+    {
+      "path": "shots/crashlogs/TypeToSiriWidgetExtension-2026-12-12-051116.000.ips",
+      "bytes": 11005,
+      "sha256": "b7a6c172c053016e6a1533bd8d2975ca020e0a30c73fc8fb2a7ac37b2359da42"
+    },
+    {
+      "path": "shots/crashlogs/TypeToSiriWidgetExtension-2026-12-12-051116.ips",
+      "bytes": 10997,
+      "sha256": "dc404c0d23a72588a252bd548293f4c87612f562a2f1a8cc2f4b56394264f96b"
+    },
+    {
+      "path": "shots/D01B29A2-33DC-40BB-B86B-0CC4E63A022A.png",
+      "bytes": 877317,
+      "sha256": "cb414b36db6a99b8152cebdc40e18f8d913cb63b927e3fb6c6a13ac48368bbc8"
+    },
+    {
+      "path": "shots/D1AB2C4F-F788-45D3-BC4A-82F92092A955.png",
+      "bytes": 515896,
+      "sha256": "66045259ef61fef337aad68e67f2721cefc0237bc15c453629c0c3a90dd9e23c"
+    },
+    {
+      "path": "shots/D623D868-4D10-4071-8937-F3E760517A02.png",
+      "bytes": 156066,
+      "sha256": "dd674b964213be66c1a19e07d00c1d1736a740bdc5c77c0aa8f09b2e083366b6"
+    },
+    {
+      "path": "shots/D9E57F3B-7772-4227-83CA-D56B639AD9F1.png",
+      "bytes": 180052,
+      "sha256": "8b5f9f9b6482b7b71887de3d120995b820e0338ea9aac1acbb621279297c36ac"
+    },
+    {
+      "path": "shots/DAF59DF0-E526-4043-9B68-42420D069578.png",
+      "bytes": 1081798,
+      "sha256": "85b091a131d03d372fff39af8645fb244b8f3b66f9004c32fdc89752fc7e4eac"
+    },
+    {
+      "path": "shots/E15EAC4C-01C9-46C0-A9DB-493A116C5A98.png",
+      "bytes": 269806,
+      "sha256": "923f995352f45b4bda5a6a7f5730209bb35642f53da0fa5af6938d8c08b9ba26"
+    },
+    {
+      "path": "shots/E823A236-42D9-4E88-8726-C5359673745F.png",
+      "bytes": 251469,
+      "sha256": "c11182f3c126837158688e89e53ab8e10b5b723de19154b52a546d41e261c234"
+    }
+  ],
+  "recordings": [
+    {
+      "path": "tools/notify/inbox/12-12_115635_3988743773.mov.mov",
+      "bytes": 47925682,
+      "sha256": "85bc2837af7a6edd9570a5fca3944075376936205010ca0b7fd3c9ed2133c6f9",
+      "note": "老板 12-12 11:56 群内录屏，182.1s，见 device/recording-analysis.md"
+    }
+  ],
+  "device": [
+    {
+      "path": "device/bili-row-cover.png",
+      "bytes": 42714,
+      "sha256": "306fd9476fda3f15a5a53c89c33e014991dafa5d3005eb608d97a6862f3ee712"
+    },
+    {
+      "path": "device/player-cover.png",
+      "bytes": 643017,
+      "sha256": "920c0aa109d01ad88dfee5255761e22ef819d56bde9630a4a14fd41ff654da91"
+    },
+    {
+      "path": "device/recording-analysis.md",
+      "bytes": 2083,
+      "sha256": "b7df27919e59563c677f6b1b90d9a3ce6feb56da6c474ccf03279f6469458e27"
+    },
+    {
+      "path": "device/trace-2026-12-12.log",
+      "bytes": 9826,
+      "sha256": "376f96c2285910e613ca87ce06d6caf5757b4393b328fcfe9b205282b6bd3d7d"
+    }
+  ],
+  "declarations": [
+    "取流并行管线的“真机 60 秒没网恢复后自动接上同一首”未在真机跑满 60 秒（本机只验规则与构建）。",
+    "B 站封面逐像素对比未做；UI 用例断言的是歌名/歌手同源 + 截图留证，封面同源由 R17 与 displayIdentity 静态守。",
+    "test11 依赖网络把 B 站第 1 名解析成可播源；CI 跑通（26.056s），但弱网下可能变慢。",
+    "SelfTest 的 8 条失败是本机 WSL zlib 桩的已知失败（tools/ios/known_fail.txt），CI logic job 为绿。"
+  ],
+  "rollback": "revert 2c635f1 + b6652db；或装回 v2.4.227（4ff47c7-r475）"
+}

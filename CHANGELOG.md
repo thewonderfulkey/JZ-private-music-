@@ -16,9 +16,10 @@
 | 改法 ⑤（结构） | 「没有找到」只在**真的提交过**且当前词就是提交词时出现；输入中显示「输入完按「搜索」」；清空同时清 `submittedKeyword`；联想面板改 `.interactively`（只认真拖） |
 | 闸（AI 亲手） | 新增 **R16**（联想面板禁 `.immediately`）、**R17**（B 站必须 `displayIdentity`、禁 `store(resolved,`）、**R18**（无源必须走 `shouldAdvanceAfterFailure` + 起播必须有体积/码率闸）；考试加 3 个红样本 + 1 个绿样本 |
 | 本机判据 | lint 闸 ✅（139 文件）+ 考试 ✅（R1–R18）；SelfTest **1964 通过 / 8 条已知 zlib**；mini **15/15**；`swiftc -parse` 7 个改动文件 ✅；UI 卫生 / pbxproj ✅ |
-| 模拟器走查 | UI 用例 **12 条**（新增 `test11BiliRowIdentity`、`test12SearchDoesNotPrefillResult`）；闸的期望清单同步成 12，考试 8 样本全过 |
-| 包闸 | 待 CI（包内二进制与上一版不同 + 包内 2.4.228/406） |
-| 出包 | 待 CI（logic / build / 模拟器证据三 job） |
+| 模拟器走查 | UI 用例 **12 条**（新增 `test11BiliRowIdentity`、`test12SearchDoesNotPrefillResult`）；CI **#477** 12/12 真跑、0 失败、0 跳过（`✅ UI 测试闸通过：12/12 真跑，0 失败，0 跳过`），闸的期望清单同步成 12，考试 8 样本全过 |
+| 包闸 | ✅ CI #477：包内二进制与所有历史包不同；包内 **2.4.228 / 406**（本地 `check_ipa_identity` + `check_ipa_version` 复核） |
+| 出包 | ✅ CI **#477** 三 job 全绿（logic / build / 模拟器证据）；artifact `JZ-Music-v2.4.228-2c635f1-r477-ios-ipa`（4,710,787 B / sha256 `2575346858d41d3e…`），已归档 `releases/` |
+| 真机证据 | `evidence/2.4.228/device/trace-2026-12-12.log`（7 首各 22.0s 无源 + 蓄势 5300kbps 伪源）、`recording-analysis.md`、两张《雨爱》封面 crop |
 | 未验 | 真机上"没网 60 秒后自动接上同一首"的观感；B 站封面逐像素对比（用例只断言歌名/歌手同源 + 截图留证） |
 
 ### v2.4.226 / 404 · Bili 榜单行"加载时那份"不再被解析结果换掉
