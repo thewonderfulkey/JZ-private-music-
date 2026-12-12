@@ -1,0 +1,22 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "tap", "x": 0.12, "y": 0.945, "id": "S09.tab"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "scroll_to", "text": "歌单广场", "max": 8, "id": "S09.locate"},
+  {"t": "tap_text", "text": "车载", "timeout": 8, "id": "S09.enter"},
+  {"t": "sleep", "ms": 2500},
+  {"t": "tap_text_optional", "text": "重试", "timeout": 3, "id": "S09.retry"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "tap_text", "text": "搜索本页", "timeout": 12, "id": "S09.field"},
+  {"t": "sleep", "ms": 1000},
+  {"t": "expect_keyboard", "value": true, "id": "S09.1"},
+  {"t": "tap_key", "letter": "x", "id": "S09.2-tapx"},
+  {"t": "sleep", "ms": 700},
+  {"t": "expect_keyboard", "value": true, "id": "S09.2"},
+  {"t": "shot", "name": "s2_x"},
+  {"t": "tap_key", "letter": "y", "id": "S09.3-tapy"},
+  {"t": "sleep", "ms": 800},
+  {"t": "expect_keyboard", "value": true, "id": "S09.3"},
+  {"t": "shot", "name": "s3_xy"}
+]

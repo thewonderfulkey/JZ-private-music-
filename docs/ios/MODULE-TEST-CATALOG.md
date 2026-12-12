@@ -199,12 +199,22 @@ python tools/dev/phone_driver.py --outdir .tmp_shots/mtc --lease lead-mtc `
 
 | 用例 | 结果 | 证据 | 备注 |
 |---|---|---|---|
-| S01 搜索 Tab | **PASS** | `.tmp_shots/v231/l1_a.png`、`l2_ab.png`（18:30） | 两字符键盘都在、文本 `ab` |
-| S02 收藏 | **FAIL** | `i1_x.png`（x 后键盘在）、`i2_xy.png`、`j2_fu.png`（第二字符后键盘收）；`S02/manifest.json`（OCR+键帽判据：`s3_xy` 键盘占比 0.005） | 首字符已修好；**第二字符仍收键盘**；0 结果（`xy`）与 2 结果（`fu`）都复现；`type z` 注入不进框 → 第一响应者已丢（不是键盘被藏） |
-| S07 B 站榜单 | **PASS** | `.tmp_shots/mtc/S07/s3_xy.png`（18:55） | 两字符键盘都在（占比 0.3154），文本 `xy`、空态正常 |
-| S04 酷我榜单 | **FAIL** | `.tmp_shots/mtc/S04/s3_xy.png`、`S04/manifest.json`（19:04） | 首字符键盘在（0.3061）；第二字符后键盘不在（0.0021）→ 与收藏页同病 |
-| S10 歌手详情 | **FAIL（新）** | `.tmp_shots/mtc/S10_4/5/7/8/12/13/14*`（18:39–18:42） | 搜索框可见，但 tap（`phone_driver` 与 `phone_tool` 两条独立路径）都不进焦点、不弹键盘；`type q` 注入无文本。另：歌手页首载失败一次（「歌手的歌暂时取不到」），点重试后加载成功 |
-| S03–S06、S08–S09、S11–S12 | 待执行 | — | 下一步 |
+| S01 搜索 Tab | **PASS** | `.tmp_shots/v231/l1_a.png`、`l2_ab.png`（18:30） | 两字符键盘都在、文本 `ab`（2.4.231 基线；2.4.234 待复跑） |
+| S02 收藏 | **PASS（2.4.234）** | `.tmp_shots/mtc/S02v234/manifest.json`（9/9） | `x` 后键盘 0.3123、`y` 后 0.3154，文本/计数正确；2.4.231/232 曾 FAIL |
+| S03 我的歌单 | **PASS（2.4.234）** | `.tmp_shots/mtc/S03v234/manifest.json`（8/8） | 经「我的歌单」卡片进入 |
+| S04 酷我榜单 | **PASS（2.4.234）** | `.tmp_shots/mtc/S04v234/manifest.json`（8/8） | 两字符键盘都在 |
+| S05 网易榜单 | **PASS（2.4.234）** | `.tmp_shots/mtc/S05v234/manifest.json`（8/8） | 同上 |
+| S06 网易歌单 | **PASS（2.4.234）** | `.tmp_shots/mtc/S06v234/manifest.json`（8/8） | 发现页 Banner 进入 |
+| S07 B 站榜单 | **PASS** | `.tmp_shots/mtc/S07/s3_xy.png`（18:55） | 本来就是「搜索框在 List 外」的正确结构 |
+| S08 新歌 | **PASS（2.4.234）** | `.tmp_shots/mtc/S08v234/manifest.json`（8/8） | 同上 |
+| S09 歌单详情 | **PASS（2.4.234）** | `.tmp_shots/mtc/S09v234/`（6/6，卡片进入后单独跑） | 酷我歌单 181 首 |
+| S10 歌手详情 | **PASS（2.4.234）** | `.tmp_shots/mtc/S10v234/manifest.json`（9/9） | 2.4.231 时连焦点都进不去；改造后焦点/键盘都正常 |
+| S11 下载页搜索 | 待执行 | — | P1，系统 `.searchable` |
+| S12 搜索联想 | 待执行 | — | P1 |
+
+**根因结论（2.4.233/234 已验证）**：搜索框放在 `List` 的段头里 → 段头是 CollectionView 辅助视图，行一变化就被重新配置，`TextField` 丢第一响应者。
+B 站页把搜索框放在 List 外（`VStack{header; ScrollView{LazyVStack}}`）→ 从来没有这个 bug。
+2.4.230/231（调高度）、2.4.232（拆 Section）都没救；2.4.233 起把 8 个页面统一改成 `ScrollView + LazyVStack`（页头/搜索仍是滚动内容第一块，视觉不变），8 页全绿。
 
 **★ 结构性对照（S02 vs S07，2026-12-12 18:55）**：
 - B 站榜单页的搜索框**在 List 外面**：`VStack { header; ScrollView { LazyVStack { rows } } }` → 行变化不碰段头，焦点稳定。

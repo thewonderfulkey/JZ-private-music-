@@ -120,6 +120,8 @@ class MtcRunner:
                     self.driver._cli_action(step)
                 elif kind == "tap_text":
                     await self.tap_text(hid, step)
+                elif kind == "tap_text_optional":
+                    await self.tap_text(hid, {**step, "optional": True})
                 elif kind == "scroll_to":
                     await self.scroll_to(hid, step)
                 elif kind == "tap_key":
@@ -169,7 +171,10 @@ class MtcRunner:
                 )
                 return
             await asyncio.sleep(0.4)
-        self.record({"id": step.get("id") or f"tap_text:{text}"}, False, f"找不到文字「{text}」")
+        if step.get("optional"):
+            self.record({"id": step.get("id") or f"tap_text:{text}"}, True, f"「{text}」未出现（可忽略）")
+        else:
+            self.record({"id": step.get("id") or f"tap_text:{text}"}, False, f"找不到文字「{text}」")
 
     async def scroll_to(self, hid, step: dict) -> None:
         text = step["text"]
