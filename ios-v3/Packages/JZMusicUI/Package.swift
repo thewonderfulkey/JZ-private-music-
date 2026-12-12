@@ -11,12 +11,30 @@ let package = Package(
         .library(name: "JZPlatform", targets: ["JZPlatform"]),
         .library(name: "JZAudio", targets: ["JZAudio"]),
     ],
+    dependencies: [
+        .package(path: "../JZCoreKit"),
+    ],
     targets: [
-        .target(name: "JZUI", dependencies: ["JZCore"]),
-        .target(name: "JZFeatures", dependencies: ["JZCore", "JZDomain", "JZUI"]),
-        .target(name: "JZNetwork", dependencies: ["JZCore", "JZDomain"]),
-        .target(name: "JZPlatform", dependencies: ["JZCore", "JZDomain"]),
-        .target(name: "JZAudio", dependencies: ["JZCore", "JZDomain"]),
+        .target(name: "JZUI", dependencies: [
+            .product(name: "JZCore", package: "JZCoreKit"),
+        ]),
+        .target(name: "JZFeatures", dependencies: [
+            .product(name: "JZCore", package: "JZCoreKit"),
+            .product(name: "JZDomain", package: "JZCoreKit"),
+            "JZUI",
+        ]),
+        .target(name: "JZNetwork", dependencies: [
+            .product(name: "JZCore", package: "JZCoreKit"),
+            .product(name: "JZDomain", package: "JZCoreKit"),
+        ]),
+        .target(name: "JZPlatform", dependencies: [
+            .product(name: "JZCore", package: "JZCoreKit"),
+            .product(name: "JZDomain", package: "JZCoreKit"),
+        ]),
+        .target(name: "JZAudio", dependencies: [
+            .product(name: "JZCore", package: "JZCoreKit"),
+            .product(name: "JZDomain", package: "JZCoreKit"),
+        ]),
     ],
     swiftLanguageModes: [.v5]
 )
