@@ -259,6 +259,37 @@ def _scenario_git_fallback(failures: list[str]) -> None:
             failures.append(f"⑦ --base HEAD 应绿：exit={code}\n{out[:800]}")
 
 
+def _scenario_git_cjk_doc_ok(failures: list[str]) -> None:
+    """git diff 输出中文路径时必须仍认得出「改了需求文档」。
+
+    真仓库的需求文档就叫 `2026-12-12-iOS重写-需求文档.md`；git 默认把非 ASCII 路径
+    转义成 `"docs/requirements/2026-12-12-iOS\\351\\207\\215..."`，闸若按原始输出
+    解析，就会把"带了需求文档"误判成红（本机 verify 就是这样红的）。
+    """
+    if shutil.which("git") is None:
+        print("   （没有 git，跳过 ⑫ 中文路径）")
+        return
+    with tempfile.TemporaryDirectory() as raw_root:
+        root = Path(raw_root)
+        _write(root, BUSINESS, "import Foundation\nlet value = 1\n")
+        _git(root, "init", "-q")
+        ok, out = _git(root, "add", "-A")
+        ok, out = _git(root, "commit", "-q", "-m", "base")
+        if ok != 0:
+            failures.append(f"⑫ 临时仓库初始提交失败：\n{out[:800]}")
+            return
+        _write(root, BUSINESS, "import Foundation\nlet value = 2\n")
+        _write(root, DOC, "# 需求文档 v2\n")
+        _git(root, "add", "-A")
+        ok, out = _git(root, "commit", "-q", "-m", "business + cjk doc")
+        if ok != 0:
+            failures.append(f"⑫ 临时仓库第二次提交失败：\n{out[:800]}")
+            return
+        code, out = _run(root)
+        if code != 0:
+            failures.append(f"⑫ 带中文名需求文档应绿：exit={code}\n{out[:800]}")
+
+
 def main() -> int:
     _force_utf8()
     failures: list[str] = []
@@ -274,6 +305,7 @@ def main() -> int:
     _scenario_docs_plus_exempt_ok(failures)
     _scenario_glob_semantics(failures)
     _scenario_git_fallback(failures)
+    _scenario_git_cjk_doc_ok(failures)
 
     if failures:
         print("❌ G13 的考试没过：")
@@ -287,7 +319,7 @@ def main() -> int:
           "Package.swift·Tests·Resources·App 基建绿 / 无理由豁免红 / "
           "不命中豁免红 / TRACE-EXEMPT 自身改动不算文档红 / 原有豁免行绿 / "
           "真文档变化绿 / glob `*` 不跨目录·`**` 递归 / "
-          "git HEAD~1 兜底抓到 + --base HEAD 绿）")
+          "git HEAD~1 兜底抓到 + --base HEAD 绿 / 中文路径需求文档绿）")
     return 0
 
 

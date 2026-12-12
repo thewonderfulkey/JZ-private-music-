@@ -58,7 +58,7 @@ REQUIREMENTS_PREFIX = "docs/requirements/"
 def _git(root: Path, *args: str) -> str | None:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(root), *args],
+            ["git", "-C", str(root), "-c", "core.quotepath=false", *args],
             capture_output=True,
             text=True,
             encoding="utf-8",
