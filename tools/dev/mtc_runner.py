@@ -208,12 +208,18 @@ class MtcRunner:
         text = step["text"]
         region = step.get("region")
         path = await self.capture()
-        items = [it for it in mtc_probe.ocr_items(path) if text in mtc_probe._norm(it["text"])]
-        items = [it for it in items if self._in_region(it, region)]
+        if region:
+            items = [it for it in mtc_probe.ocr_region(path, region) if text.replace(" ", "") in mtc_probe._norm(it["text"])]
+        else:
+            items = [it for it in mtc_probe.ocr_items(path) if text in mtc_probe._norm(it["text"])]
+            items = [it for it in items if self._in_region(it, region)]
         hit = bool(items)
         detail = f"屏幕上{'有' if hit else '没有'}「{text}」"
         if hit:
             detail += f"（{items[0]['text']} @{items[0]['center']}）"
+        else:
+            seen = " / ".join(it["text"] for it in (mtc_probe.ocr_region(path, region) if region else mtc_probe.ocr_items(path))[:6])
+            detail += f"；本屏 OCR: {seen}"
         self.record(step, hit == want, detail)
 
 

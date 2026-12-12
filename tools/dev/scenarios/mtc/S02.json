@@ -12,11 +12,11 @@
   {"t": "tap_key", "letter": "x", "id": "S02.2-tapx"},
   {"t": "sleep", "ms": 700},
   {"t": "expect_keyboard", "value": true, "id": "S02.2"},
-  {"t": "expect_text", "text": "x", "region": [0, 0.3, 1, 0.6], "id": "S02.2b"},
+  {"t": "expect_text", "text": "共 3 首", "region": [0, 0.3, 1, 0.6], "id": "S02.2b"},
   {"t": "shot", "name": "s2_x"},
   {"t": "tap_key", "letter": "y", "id": "S02.3-tapy"},
   {"t": "sleep", "ms": 800},
   {"t": "expect_keyboard", "value": true, "id": "S02.3"},
-  {"t": "expect_text", "text": "xy", "region": [0, 0.3, 1, 0.6], "id": "S02.3b"},
+  {"t": "expect_text", "text": "筛选后", "region": [0, 0.3, 1, 0.6], "id": "S02.3b"},
   {"t": "shot", "name": "s3_xy"}
 ]

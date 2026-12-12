@@ -160,6 +160,31 @@ def ocr_items(path: str | Path) -> list[dict]:
     return items
 
 
+def ocr_region(path: str | Path, region: list[float]) -> list[dict]:
+    """只 OCR 指定区域并放大 3 倍：低对比度的小字（计数行、搜索框内容）整屏 OCR 容易漏。
+
+    region 用整图比例 [x1,y1,x2,y2]；返回的 center 仍换算回整图比例。
+    """
+    import numpy as np
+
+    im = _rgb(path)
+    w, h = im.size
+    x1, y1, x2, y2 = region
+    crop = im.crop((int(w * x1), int(h * y1), int(w * x2), int(h * y2)))
+    if crop.width < 10 or crop.height < 10:
+        return []
+    crop = crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS)
+    result, _ = _ocr_engine()(np.array(crop))
+    items: list[dict] = []
+    for box, text, score in result or []:
+        xs = [p[0] for p in box]
+        ys = [p[1] for p in box]
+        cx = (min(xs) + max(xs)) / 2 / crop.width * (x2 - x1) + x1
+        cy = (min(ys) + max(ys)) / 2 / crop.height * (y2 - y1) + y1
+        items.append({"text": text, "score": float(score), "center": [round(cx, 4), round(cy, 4)]})
+    return items
+
+
 def _norm(text: str) -> str:
     return "".join(text.split()).replace("，", ",").replace("。", ".")
 
