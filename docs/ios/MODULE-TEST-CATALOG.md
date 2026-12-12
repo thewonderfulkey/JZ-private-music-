@@ -202,6 +202,7 @@ python tools/dev/phone_driver.py --outdir .tmp_shots/mtc --lease lead-mtc `
 | S01 搜索 Tab | **PASS** | `.tmp_shots/v231/l1_a.png`、`l2_ab.png`（18:30） | 两字符键盘都在、文本 `ab` |
 | S02 收藏 | **FAIL** | `i1_x.png`（x 后键盘在）、`i2_xy.png`、`j2_fu.png`（第二字符后键盘收）；`S02/manifest.json`（OCR+键帽判据：`s3_xy` 键盘占比 0.005） | 首字符已修好；**第二字符仍收键盘**；0 结果（`xy`）与 2 结果（`fu`）都复现；`type z` 注入不进框 → 第一响应者已丢（不是键盘被藏） |
 | S07 B 站榜单 | **PASS** | `.tmp_shots/mtc/S07/s3_xy.png`（18:55） | 两字符键盘都在（占比 0.3154），文本 `xy`、空态正常 |
+| S04 酷我榜单 | **FAIL** | `.tmp_shots/mtc/S04/s3_xy.png`、`S04/manifest.json`（19:04） | 首字符键盘在（0.3061）；第二字符后键盘不在（0.0021）→ 与收藏页同病 |
 | S10 歌手详情 | **FAIL（新）** | `.tmp_shots/mtc/S10_4/5/7/8/12/13/14*`（18:39–18:42） | 搜索框可见，但 tap（`phone_driver` 与 `phone_tool` 两条独立路径）都不进焦点、不弹键盘；`type q` 注入无文本。另：歌手页首载失败一次（「歌手的歌暂时取不到」），点重试后加载成功 |
 | S03–S06、S08–S09、S11–S12 | 待执行 | — | 下一步 |
 
