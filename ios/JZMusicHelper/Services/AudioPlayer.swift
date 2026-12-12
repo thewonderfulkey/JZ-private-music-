@@ -1358,7 +1358,7 @@ final class PlayerEngine {
 
 
 
-    /// 判一条源能不能当这首歌（纯函数、非隔离；三条并行腿共用）。
+
     nonisolated private static func usableSource(_ src: StreamSource, song: Song,
                                                  rejectedURLs: Set<String>,
                                                  rejectedFP: Set<String>,
@@ -1371,11 +1371,11 @@ final class PlayerEngine {
                                              allowLossless: allowLossless)
     }
 
-    /// 取流只有这一条管线：主腿 / 跨平台 / 真无损兜底三路**同时**跑，谁先过闸用谁。
-    ///
-    /// 2026-12-12 真机 trace：旧实现是串行 8s → 8s → 6s，`恋人 / 只对你有感觉 / 小跳蛙 /
-    /// 雨爱…` 连着 7 首各等 22.0s 才说“无源”，然后自动跳下一首；网恢复后同一首 0.8s 就取到了。
-    /// 串行把三份超时叠起来，等于把一次网络抖动放大成 22 秒。
+
+
+
+
+
     private func resolveStream(for song: Song) async -> DownloadResolver.Resolved? {
         if !NetworkReachability.shared.isOnline {
             lastFailureKind = .offline
@@ -1384,8 +1384,8 @@ final class PlayerEngine {
             return nil
         }
 
-        // 判可用性必须在非隔离上下文里做：三条腿是并行任务，不能为了判一下
-        // 又 await 跳回主线程（那样三条腿会被主线程串起来）。
+
+
         let rejectedURLs = (song.id == currentSong?.id) ? rejectedSourceURLs : []
         let rejectedFP = (song.id == currentSong?.id) ? rejectedFingerprints : []
 
@@ -1823,7 +1823,7 @@ final class PlayerEngine {
 
     private var skipLimit: Int { PlaybackRules.autoSkipLimit }
 
-    /// 这一次 load 是不是用户亲手点的（点行/点队列）。用户点的歌失败时不自动跳走。
+
     private var userInitiatedPlay = false
     private var lastFailureKind: PlaybackFailureKind = .noSource
     private var networkRetryAttempt = 0
@@ -1989,7 +1989,7 @@ final class PlayerEngine {
         advanceAfterFailure()
     }
 
-    /// 没网时按 2/5/10/20 秒退避重试同一首；换歌/暂停/开始新歌都会取消。
+
     private func scheduleNetworkRetry() {
         guard networkRetryTask == nil,
               networkRetryAttempt < PlaybackRules.networkRetryDelays.count else { return }

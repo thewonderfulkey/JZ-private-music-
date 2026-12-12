@@ -50,15 +50,6 @@ struct JZMusicHelperApp: App {
                 DownloadLocation.applyBackupExclusion(excludeFromBackup)
             }
         }
-
-
-
-        Task.detached(priority: .utility) {
-            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            try? FileManager.default.removeItem(at: docs.appendingPathComponent("DurationTruth.json"))
-            try? FileManager.default.removeItem(at: docs.appendingPathComponent("DurationBackup",
-                                                                               isDirectory: true))
-        }
     }
 
     var body: some Scene {

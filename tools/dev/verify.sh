@@ -2,7 +2,7 @@
 # 判据（什么算通过）：三行，每行一条命令。
 #
 # 顺序固定（2026-12-10 定，照"从零到能自己运行的验证循环"四步图）：
-#   1) lint 没报错      → 静态闸（一套引擎 R1/R1b/R2/R3/R4）
+#   1) lint 没报错      → 静态闸（一套引擎 R1–R22）+ 注释策略（只许留闸标记）
 #   2) 测试全绿         → 逻辑自测（和 CI 同一份文件清单；编译必须过，失败只放行已知 zlib）
 #   3) 截图对得上       → 证据包（本机无 Xcode，只列待签，不阻塞）
 #
@@ -36,7 +36,11 @@ step() {
 lint() {
     python3 tools/ios/check_engine_hygiene.py || return 1
     # 闸自己有考试：违规样本必须红、合规样本必须绿。闸坏了这一条就红。
-    python3 tools/ios/check_engine_hygiene_test.py
+    python3 tools/ios/check_engine_hygiene_test.py || return 1
+    # 注释只许留闸标记（2026-12-12 加）：这条以前是一次性手术——12-11 删了 11016 处，
+    # 12-12 修 bug 就回流 68 行。没有闸的规矩只能撑一天。
+    python3 tools/dev/strip-comments.py --check || return 1
+    python3 tools/dev/strip_comments_test.py
 }
 
 tests() {

@@ -757,6 +757,39 @@ def main() -> int:
         if code != 1 or "R20" not in out:
             failures.append(f"R20 没拦住（计数行条件高度）：exit={code}\n{out[:500]}")
 
+    # 41) 白名单外的文件写内联超时 → 必须红（R22：R4 看不见的那种写法）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/NewSource.swift",
+              "func f() { _ = APIClient.shared.getJSON(u, timeout: 9) }\n")
+        code, out = run_gate(root)
+        if code != 1 or "R22" not in out:
+            failures.append(f"R22 没拦住（白名单外写内联超时）：exit={code}\n{out[:500]}")
+
+    # 42) 白名单适配器里的内联超时 → 必须绿（R22：每个源自己的等待预算）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Services/SourceAdapters.swift",
+              "func f() { _ = APIClient.shared.getJSON(u, timeout: 12) }\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R22 合规样本没绿：exit={code}\n{out[:500]}")
+
+    # 43) 内联超时总数超过上限 → 必须红（R22：只许降不许涨）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        lines = "func f() {\n"
+        for i in range(40):
+            lines += f"    _ = APIClient.shared.getJSON(u, timeout: {i + 1})\n"
+        lines += "}\n"
+        write(root, "Services/SourceAdapters.swift", lines)
+        code, out = run_gate(root)
+        if code != 1 or "R22" not in out:
+            failures.append(f"R22 没拦住（内联超时总数上涨）：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:
@@ -777,7 +810,8 @@ def main() -> int:
           "R16 联想面板立即收键盘红 / R17 B 站展示不同源红 / "
           "R18 无源直接跳歌红·三合一合规绿 / "
           "R19 清除按钮条件插入红·常驻绿 / "
-          "R20 段头计数行条件插入红·常驻绿）")
+          "R20 段头计数行条件插入红·常驻绿 / "
+          "R22 白名单外内联超标红·适配器内绿·总数上涨红）")
     return 0
 
 

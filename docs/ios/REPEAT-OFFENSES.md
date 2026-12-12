@@ -29,6 +29,10 @@
 | 18 | 连着 7 首各等 **≈22s**（22026–22410ms）说"无源"，然后每首都自动跳下一首；网恢复后同一首 0.8s 就取到（12-12 真机 trace） | 取流串行 8s→8s→6s，把三份超时叠成一次网络抖动；`handleNoSource` 不分「没网/没这首源」，一律 `advanceAfterFailure()`，用户亲手点的歌也被切走 | 取流改一条并行管线（三路同时跑、谁先过闸用谁）+ `NetworkReachability` 离线短路 + `PlaybackRules.shouldAdvanceAfterFailure`（没网/用户点歌不跳）+ `check_engine_hygiene.py` **R18** + `SelfTest`/mini 断言 | ✅ 已铸（2026-12-12） |
 | 19 | 《蓄势 ~ GEAR UP ~》有时跳、有时能播；trace 里 `妖狐酷我 MP3 5300kbps / 94MB / 自称 11843s` 起播 9 秒后断流 | 探针解不出时长 → `unverified` 被当"通过"；`allowLossless` 分支把「kbps ≥ 601」都当无损，5300kbps 的 MP3 也放行 | `PlaybackSourceSanity`（MP3 384 / 有损 400 / 无损 6000 上限，自报码率 + 体积反推两条都查；`isTrueLossless` 只认无损容器/无损档）+ R18 的起播合理性闸 + mini 15 条断言 | ✅ 已铸（2026-12-12） |
 | 20 | 搜索刚敲一个字母、还没回车就先出「没有找到「x」」，键盘一起消失（用户："自己开始搜索了"） | `SearchView.content` 的「没有找到」条件是 `songs.isEmpty`，输入中也会命中；内容从 `idleView` 换成 `ContentUnavailableView` 会收走键盘；联想面板用 `.scrollDismissesKeyboard(.immediately)`，布局偏移也算滑动 | 「没有找到」只在**真提交过**且当前词==提交词时出现；输入中显示「输入完按「搜索」」；清空同时清 `submittedKeyword`；面板改 `.interactively`；`check_engine_hygiene.py` **R16** + UI `test12SearchDoesNotPrefillResult` | ✅ 已铸（2026-12-12） |
+| 21 | 列表页「本页搜索」敲第一个字符，键盘就收起、后面的字打不进去（2026-12-12 报障） | 清除按钮包在 `if !state.typed.isEmpty` 里：首个字符时视图被插入，`HStack` 层级变化、`TextField` 重建，第一响应者丢失 | `check_engine_hygiene.py` **R19**（`ListSearchField` 的清除按钮必须常驻，只许 `.opacity` / `.disabled` 表达，禁 `.transition`）+ 走查 | ✅ 已铸（2026-12-12） |
+| 22 | 同一现象出现在「页头 + 本页搜索」的计数行：第一个字符时整行被插入，List 段头重建，焦点丢（S02 根因） | 段头是 CollectionView 的辅助视图，行一变化就重新配置；`if let …, let text = …` 让这一行时有时无；条件高度同样会重配段头 | `check_engine_hygiene.py` **R20**（`SongHeaderSearch` 里禁条件视图，计数行常驻、只改 opacity，高度恒定）+ 页头放在滚动内容第一块，不进 List 段头 | ✅ 已铸（2026-12-12） |
+| 23 | R4 一直绿，但调用处直接写 `timeout: 12` 的写法它看不见：10 个文件 38 处、12 种取值（2/3/4/5/6/8/10/12/15/18/20/25） | 这种写法不产生常量，绕开"唯一超时入口"；弱网与起播时长实际由这 38 个数字各自决定，改一处不全局生效 | `check_engine_hygiene.py` **R22**（内联超时只许在 10 个适配器白名单里，总数上限 38、只许降）+ 考试三个样本（白名单外红 / 适配器内绿 / 总数上涨红） | ✅ 已铸（2026-12-12，数值统一留单独一包） |
+| 24 | App **每次启动**都无条件删除 `Documents/DurationTruth.json` 和 `DurationBackup/`（2026-11-24 起，跑了约 20 个版本） | 删功能时把"清残留"写成了常驻启动任务：没有完成标记、没有条件，`try?` 吞掉所有错误；2026-12-11 剥注释又把它的说明删了，于是它变成一段无来由的永久删除 | 已整段删除（写入方 v2.4.93 已移除；这 20 个版本里跑过 App 的机器都已经清过）。口径：**一次性清理必须带完成标记，不许常驻** | ✅ 已改（2026-12-12） |
 
 ## 已铸闸的验收口径
 
@@ -45,6 +49,9 @@
 | R16 联想面板收键盘 | `SearchTabView` 只许 `.scrollDismissesKeyboard(.interactively)`；`.immediately` 会把布局偏移也算成滑动 | 改成 `.interactively`；不许给面板加"内容一变就收键盘" | 无逃逸口（键盘在自己搜索是硬伤） |
 | R17 B 站播放身份 | 播放用的 `Song` 展示字段必须来自榜单行（`displayIdentity`）；禁 `store(resolved,` | 在 `BiliSongResolver` 里覆盖展示字段；解析结果只留音频身份 | 无逃逸口（老板要"加载出来始终如一"） |
 | R18 失败不替用户跳歌 | 无源必须走 `shouldAdvanceAfterFailure`（没网/用户点歌不跳）；起播必须有 `PlaybackSourceSanity` | 把 `PlaybackFailureKind` 传进策略；离线走退避重试；伪源在 `isUsable` 里拒 | 无逃逸口（"明明有歌却跳了"是老板原话） |
+| R19 清除按钮 | 本页搜索框的清除按钮必须常驻，只许 `.opacity` / `.disabled`，禁 `.transition` | 改回常驻；条件插入会让 `TextField` 在第一个字符就丢焦点 | 无逃逸口（键盘消失是硬伤） |
+| R20 段头形状 | `SongHeaderSearch` 里不许条件视图：计数行常驻、只改透明度，高度恒定 | 把 `if` 换成 `.opacity`；页头要跟着滚走就放滚动内容第一块 | 无逃逸口（段头一重配就丢焦点） |
+| R22 内联超时 | 调用处 `timeout: 数字` 只许在 10 个适配器白名单里，总数 ≤ 38 | 引用 `NetTimeouts`；确实要单独预算 → 进 `INLINE_TIMEOUT_OK_FILES` 并写清为什么；总数只许降 | 评审看原因 |
 | R2 `searchRanked` | 从候选里挑歌必须走 `TrackSeedResolver` | 改调 `TrackSeedResolver`；只展示 → 进白名单并标 `// search-pool-ok` | 评审看原因 |
 | R3 归一化函数 | 不许新增"歌名归一化/相似度" | 用 `NameMatch`；另有语义 → 进 `NORMALIZER_OK_FILES` 并写清是哪个问题 | 评审看原因 |
 | R4 超时数值 | 同一个值不许跨 2+ 文件写死；默认参数、非 static 的 `let`、定义文件自己的字面量都算 | 引用 `NetTimeouts`（`Services/APIClient.swift` 顶部）；确实要单独值 → 标 `// timeout-dup-ok` 写清为什么 | 评审看原因 |
@@ -79,12 +86,11 @@
 
 ## 待铸（还没变成闸的）
 
-- **调用处直接写 `timeout: 12`**（没有类型标注）逃过 R4：`SourceAdapters.swift` 有 10 / 12 / 15，
-  `SearchAdapters.swift` 有 2 / 3 / 4 / 6。它不产生新常量，但同样让"唯一入口"失效；
-  要统一就得动网络超时数值，属于单独一包（改完要验弱网起播时长）。
-- **两套判据**：本机 `tools/dev/verify.sh` 和 CI `.github/workflows/ios-ipa.yml` 的
-  logic-tests 各有一份"lint → 测试"命令。CI 跑在 macOS、用真 Compression；本机 WSL 用
-  `.build/swiftcheck/mod` 桩。现在两边靠注释约束"同一份文件清单"，没有机制保证不漂。
-  下一步：让 CI 直接调 `verify.sh`（加环境分支），或反过来本机调 CI 的步骤。
+- **两套判据（部分已收口）**：本机 `tools/dev/verify.sh` 和 CI 的 logic-tests 各有一份
+  "lint → 测试"命令；但**文件清单已经机械同源**——`run-selftest.sh` 用
+  `tools/dev/ci_swift_files.py` 直接解析 CI 的 `swiftc` 段（2026-11-27 起；上一版手写漏了
+  3 个新文件，本地绿、CI 红在 `cannot find X in scope`）。仍然重复的是**命令本身**：CI 跑在
+  macOS、用真 Compression，本机 WSL 用 `.build/swiftcheck/mod` 桩，所以还不能直接调
+  `verify.sh`。下一步：给 `verify.sh` 加环境分支，让 CI 只调它。
 - 识曲页"只播这一首"曾经绕过队列口径（已在 R1 覆盖，但**没有回归测试**证明它不会复发）。
 - 视图层重复拼「播放全部 / 随机 / 本页搜索 / 计数」9 个页面（`docs/ios/ONE-ENGINE.md` §五），属界面重复，暂无法静态判。

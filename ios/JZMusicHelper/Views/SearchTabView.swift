@@ -172,9 +172,9 @@ struct SearchView: View {
             }
         }
 
-        // 联想面板只允许「用户真的往下拖」时收键盘；不能用 .immediately——
-        // 面板一出现/一刷新内容，UIScrollView 的内容偏移调整也会被算成一次滑动，
-        // 真机上就是「拼音刚敲一个字母、键盘没了、像自己开始搜索」。
+
+
+
         .scrollDismissesKeyboard(.interactively)
         .frame(maxHeight: 330)
         .background(Tokens.Palette.paper)
@@ -304,9 +304,9 @@ struct SearchView: View {
             SkeletonRows()
                 .frame(maxHeight: .infinity, alignment: .top)
         } else if songs.isEmpty && !submittedKeyword.isEmpty && trimmedKeyword == submittedKeyword {
-            // 只有真的提交过搜索（submittedKeyword 非空）才允许说「没有找到」。
-            // 以前这里是 `songs.isEmpty`：拼音刚敲一个字母、还没回车，就先弹「没有找到「x」」，
-            // 看起来像“自己开始搜索了”，而且这层内容替换会把键盘一起收走。
+
+
+
             let canReset = scope != .all
             EmptyStateView(title: "没有找到「\(submittedKeyword.isEmpty ? trimmedKeyword : submittedKeyword)」",
                            systemImage: "magnifyingglass",
@@ -314,7 +314,7 @@ struct SearchView: View {
                            actionTitle: canReset ? "改用综合搜索" : nil,
                            action: { if canReset { selectScope(.all) } })
         } else if songs.isEmpty {
-            // 输入中、还没提交：保持安静，别闪空结果。
+
             VStack(spacing: Tokens.Spacing.s) {
                 Image(systemName: "text.magnifyingglass")
                     .font(.system(size: 30, weight: .light))

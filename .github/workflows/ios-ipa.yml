@@ -80,6 +80,15 @@ jobs:
       - name: 闸的考试（闸自己坏了要红）
         run: python3 tools/ios/check_engine_hygiene_test.py
 
+      # 2026-12-12 加：注释只许留闸标记。这条以前是一次性手术——12-11 删了 11016 处，
+      # 12-12 修 bug 就回流 68 行；没有闸的规矩只能撑一天。
+      - name: 检查注释只留闸标记
+        run: python3 tools/dev/strip-comments.py --check
+
+      # 剥注释工具自己也要考试：代码里的 "https://" 不是注释（2026-12 被吃掉过一次）。
+      - name: 剥注释工具的考试
+        run: python3 tools/dev/strip_comments_test.py
+
       # 模拟器走查闸的考试：8 个样本必须判对（全过=绿、失败/跳过/没跑/退出码非 0=红）。
       # 2026-12-11 加：UI 测试原来是软闸（失败只 warning），这道闸把它变硬，先证闸本身可信。
       - name: 走查闸的考试

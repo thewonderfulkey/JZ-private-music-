@@ -61,8 +61,8 @@ struct ListSearchField: View {
             }
             .buttonStyle(.press)
             .accessibilityLabel("清除搜索")
-            // 常驻同一位置：首个字符时只变透明度，不插入/移除视图。
-            // 条件插入会让 HStack 重新布局、TextField 被重建，第一次输入就丢焦点（2026-12-12 报障）。
+
+
             .opacity(state.typed.isEmpty ? 0 : 1)
             .disabled(state.typed.isEmpty)
             .accessibilityHidden(state.typed.isEmpty)
@@ -153,10 +153,10 @@ struct SongHeaderSearch: View {
 
     var totalCount: Int? = nil
 
-    /// 计数行只改文字，不改「有没有这一行」。
-    /// 2026-12-12 真机复现：`if let …, let text = …` 让这一行在第一个字符时被插入，
-    /// List 段头随之重建，TextField 立刻丢第一响应者（键盘收起、后面的字打不进去）。
-    /// 对照：歌手页同样在段头里放搜索框、但没有这行，首字符焦点保持。
+
+
+
+
     private var metaText: String? {
         guard let shownCount, let totalCount else { return nil }
         return SongListFilter.filteredMetaText(shown: shownCount,
@@ -416,9 +416,9 @@ struct SongCollectionScaffold<Header: View, Content: View>: View {
 
     var clearsSearchOnDisappear: Bool = true
 
-    /// 页头 + 本页搜索：放在滚动内容的**第一块**，随列表滚走。
-    /// 不能放进 List 的段头：段头是 CollectionView 的辅助视图，行一变化就被重新配置，
-    /// TextField 会丢第一响应者（2026-12-12 S02 根因；B 站页已用同款结构，焦点稳定）。
+
+
+
     @ViewBuilder var header: () -> Header
 
     @ViewBuilder var list: () -> Content

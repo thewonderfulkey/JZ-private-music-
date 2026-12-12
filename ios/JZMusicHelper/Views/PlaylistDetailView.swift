@@ -25,8 +25,8 @@ struct PlaylistDetailView: View {
 
     @State private var search = ListSearchState()
 
-    /// 数据还在路上时用户已经点了「播放全部/随机」：把意图排队，等数据到了再执行。
-    /// 之前按钮在加载窗口里是 disabled，自定义样式看不出禁用，点击被静默吞掉（2026-12-12 报障）。
+
+
     private enum PendingAction { case playAll, shuffle }
     @State private var pendingAction: PendingAction?
     @State private var loadHint: String?
@@ -181,7 +181,7 @@ struct PlaylistDetailView: View {
         }
     }
 
-    /// 记下用户这一下点击，给一句可见的话，并在需要时补一次加载。
+
     private func queuePending(_ action: PendingAction) {
         pendingAction = action
         withAnimation(.easeOut(duration: 0.15)) {
@@ -194,7 +194,7 @@ struct PlaylistDetailView: View {
         }
     }
 
-    /// 数据到了：把排队的那一下真正执行掉。
+
     private func settlePending(with releases: [KuwoPlaylist.Release]) {
         guard let action = pendingAction else { return }
         pendingAction = nil

@@ -48,7 +48,14 @@ R4 超时/阈值常量：同一个超时数值不许在 2 个以上文件里各�
       · 定义文件不再整文件跳过：`APIClient.swift` 自己的字面量也要参与统计，
         否则"唯一入口"自己就有 7 个第二真值源。
     仍然不查的一种：调用处直接写 `timeout: 12`（没有类型标注）。它不产生新常量，
-    但会绕开唯一入口；这条记在 REPEAT-OFFENSES.md 的"待铸"里。
+    但会绕开唯一入口；这一种由 R22 单独管（见下）。
+
+R22 内联超时（2026-12-12 加，接 R4 的漏网写法）：调用处直接写 `timeout: 12` 的，
+    只许出现在「每个源自己的等待预算」这 10 个适配器里，总数不许超过 38。
+    2026-12-12 盘点：10 个文件、38 处、12 种取值（2/3/4/5/6/8/10/12/15/18/20/25）。
+    弱网与起播时长实际由这 38 个数字各自决定，改一处不会全局生效。
+    这轮**不动数值**（统一要单独一包、验弱网起播时长），只把口子收紧：
+    新文件想写内联超时，先改 INLINE_TIMEOUT_OK_FILES 并写清为什么；总数只许降。
 
 R5 入口画面（2026-12-11 加）：启动图和开屏必须是**同一个固定颜色**。
     老板当天报障："浅色主题打开先黑再白"——启动图用的是会变色的 `Paper`（有深色版），
@@ -191,6 +198,23 @@ TIMEOUT_PATTERNS = (
 )
 # 确实必须单独一个值的（第三方接口限定、探测 vs 抓取），在行尾或上一行标一句
 TIMEOUT_DUP_ESCAPE = "timeout-dup-ok"
+
+# R22：内联超时（调用处直接写 `timeout: 12`，没有类型标注）——R4 看不见的那一种。
+# 这 10 个文件是"每个源自己的等待预算"，按现状冻结；新增文件要先进这张表。
+INLINE_TIMEOUT_OK_FILES = {
+    "Services/AudioPlayer.swift",
+    "Services/KuwoArtist.swift",
+    "Services/KuwoChart.swift",
+    "Services/KuwoPlaylist.swift",
+    "Services/LyricsService.swift",
+    "Services/NeteaseDiscover.swift",
+    "Services/PlaylistImport.swift",
+    "Services/SearchAdapters.swift",
+    "Services/SourceAdapters.swift",
+    "Services/URLResolver.swift",
+}
+INLINE_TIMEOUT_RE = re.compile(r"\btimeout:\s*([0-9]+(?:\.[0-9]+)?)")
+INLINE_TIMEOUT_MAX = 38
 
 # R5：启动图 + 开屏必须同一套固定颜色（见文件头）
 LAUNCH_STORYBOARD = Path("ios/JZMusicHelper/LaunchScreen.storyboard")
@@ -665,6 +689,7 @@ def tab_prewarm_problems() -> list[str]:
 def main() -> int:
     problems: list[str] = []
     timeout_hits: dict[str, list[str]] = {}
+    inline_timeout_hits: list[str] = []
 
     for path in swift_files():
         name = rel(path)
@@ -740,7 +765,32 @@ def main() -> int:
                         timeout_hits.setdefault(m.group(1), []).append(f"{name}:{lineno}")
                         break
 
+            # R22 内联超时：白名单外的文件一律不许写 `timeout: 12`
+            if TIMEOUT_DUP_ESCAPE not in nearby:
+                m22 = INLINE_TIMEOUT_RE.search(code)
+                if m22:
+                    inline_timeout_hits.append(f"{name}:{lineno}")
+                    if name not in INLINE_TIMEOUT_OK_FILES:
+                        problems.append(
+                            f"{name}:{lineno}  R22 调用处直接写 timeout: {m22.group(1)} —— "
+                            f"R4 看不见这种写法（不产生常量），但它同样绕开唯一入口；"
+                            f"要单独一个等待预算就进 INLINE_TIMEOUT_OK_FILES 并写清为什么，"
+                            f"否则引用 {TIMEOUT_DEF_FILE} 里的 NetTimeouts"
+                        )
+
             prev = line
+
+    # R22：内联超时总数只许降——涨了就是又开了一个口子
+    if len(inline_timeout_hits) > INLINE_TIMEOUT_MAX:
+        by_file: dict[str, int] = {}
+        for hit in inline_timeout_hits:
+            key = hit.split(":", 1)[0]
+            by_file[key] = by_file.get(key, 0) + 1
+        detail = "、".join(f"{k}×{v}" for k, v in sorted(by_file.items()))
+        problems.append(
+            f"R22 内联超时从 {INLINE_TIMEOUT_MAX} 处涨到 {len(inline_timeout_hits)} 处 —— "
+            f"总数只许降；分布：{detail}"
+        )
 
     # R4：同一个超时数值出现在 >=2 个文件 —— 同一个数抄了不止一份
     for value, hits in sorted(timeout_hits.items(), key=lambda kv: float(kv[0])):
