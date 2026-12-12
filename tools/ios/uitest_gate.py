@@ -33,6 +33,8 @@ EXPECTED_TESTS = (
     "test10MiniPlayer",
     "test11BiliRowIdentity",
     "test12SearchDoesNotPrefillResult",
+    "test13LocalSearchKeepsFocus",
+    "test14PlaylistShuffleWhileLoading",
 )
 
 CASE_RE = re.compile(

@@ -109,6 +109,7 @@ struct PlaylistCoverCard: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(summary.name)，\(summary.songCount) 首，\(CountFormat.short(summary.playCount))播放")
+        .accessibilityIdentifier("playlist-card")
         .accessibilityHint("打开歌单")
     }
 }
