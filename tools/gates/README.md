@@ -1,0 +1,114 @@
+# M0 静态闸（tools/gates）
+
+> **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
+>
+> 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
+> 本目录 M0 只交付 G01 / G02 / G03 / G13 四道闸，G04–G18 按同一模板（规则 + 考试 + 本文件一段）补。
+
+## 四道闸
+
+| 编号 | 闸 | 扫描范围 | 对应需求 |
+|---|---|---|---|
+| G01 | 内联数字 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-007 |
+| G02 | 视图层禁用 API | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**` | NFR-ARCH-005 |
+| G03 | 静默失败 | `.../JZCoreKit/Sources/JZCore/**`、`.../JZCoreKit/Sources/JZDomain/**`、`.../JZMusicUI/Sources/JZNetwork/**` | NFR-REL-001 |
+| G13 | 文档追溯 | 业务源码改动 vs `docs/requirements/**` + 豁免登记 | NFR-ARCH-010 |
+
+统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
+
+## G01 内联数字
+
+- **抓什么**：超时 / 预算 / 上限 / 阈值类的数字字面量出现在 `TimeBudget` 或 `Policies` 之外（旧版 38 处 / 12 种取值的复发点）。
+- **口径（可执行的那一句）**：去注释、去字符串后，`0`/`1` 以外的数字字面量出现在下列任一上下文即红：
+  1. 变量/常量赋值，名字命中关键词表：`let timeout = 8`、`private let maxRetries: Int = 3`；
+  2. 函数默认参数，名字命中：`func fetch(timeout: TimeInterval = 5)`；
+  3. 时间单位调用：`Duration.seconds(8)`、`.milliseconds(2500)`、`TimeInterval = 15`；
+  4. 命名实参，名字命中：`fetch(url, timeout: 12)`、`retry: 2`、`limit: 20`。
+
+  关键词表：`timeout deadline budget interval delay retry retries maxAttempts maxCount maxRetries capacity limit threshold tolerance duration milliseconds seconds ms secs`。名字按 camelCase / 下划线拆词后命中（`maxRetries`、`searchTimeoutSeconds`），或整名命中（`maxCount`）。
+- **允许的位置**：`ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift`（`TimeBudget` 表）、路径含 `/Policies/`、文件名以 `Policies` 开头。
+- **逃逸标记**：`// gate-g01-ok`，**必须与违规同一行**（写上一行不算）。
+- **对应 NFR**：NFR-ARCH-007（阈值集中：超时、上限、步进、重试次数只许引用唯一常量表）。
+- **考试**：`g01_inline_numbers_test.py`。红样本 = 5 种违规写法逐行被抓；绿样本 = Time.swift 预算 / Policies / `0,1` / 注释与字符串里的数字 / 不命中关键词的普通常量 / Tests 目录；另验同行逃逸绿、上一行逃逸仍红。
+
+## G02 视图层禁用 API
+
+- **抓什么**：视图层直接碰网络、文件、系统计时、存储，或 import 实现层（旧版「视图层费手段」的复发点）。
+- **口径（可执行的那一句）**：去注释、去字符串后，`JZFeatures` / `JZUI` 里出现下列任一 token 即红：
+  `import AVFoundation`、`import UIKit`、`import WebKit`、`import JZNetwork`、`import JZPlatform`、`import JZAudio`、`URLSession`、`URL(string:`、`FileManager`、`UserDefaults`、`Timer`（整词匹配，`PlaybackTimer` 这类自定义名字不算）。
+  允许：`import SwiftUI / JZCore / JZDomain / JZUI` —— 视图只调 Domain 的协议与用例。
+- **逃逸标记**：`// gate-g02-ok`，必须与违规同一行。
+- **对应 NFR**：NFR-ARCH-005（视图层不做业务判定）；架构 §2.1 依赖方向、§7.5 禁止清单、§8.8 视图层禁令。
+- **考试**：`g02_view_layer_apis_test.py`。红样本 = `import AVFoundation`、`URL(string:`、`UserDefaults` 分别被抓；绿样本 = 只 import SwiftUI/JZCore/JZDomain/JZUI 的普通视图；范围样本 = JZNetwork 用 URLSession/FileManager/Timer 必须绿（实现层允许碰，闸只管视图层）；另验逃逸标记。
+
+## G03 静默失败
+
+- **抓什么**：把失败吞掉的两种写法 —— `try?` 与空 `catch { }`（旧版 429 处 `try?` 的复发点）。
+- **口径（可执行的那一句）**：去注释、去字符串后，① `try` 后面跟 `?`；② `catch` 的花括号里没有任何语句（`catch {}`、`catch { }`、跨行空 catch）→ 红。
+  允许：`catch { return }`、`catch { throw ... }`、`catch let error { report(error) }` 等有语句的 catch —— 失败必须映射成 `AppFailure` 并向上返回。
+- **逃逸标记**：`// gate-g03-ok`。`try?` 标在同一行；空 catch 标在 catch 起始行到 `}` 之间任一行即可。
+- **对应 NFR**：NFR-REL-001（失败可见，禁止静默与假成功）；架构 §7.5 禁止清单。
+- **考试**：`g03_silent_failure_test.py`。红样本 = `try?` / `catch {}` / `catch { }` / 跨行空 catch 逐行被抓；绿样本 = `try await`、`catch { return }`、`catch { throw ... }`、`catch let error { ... }`；范围样本 = JZUI 里的 `try?` 必须绿；另验两种逃逸标记。
+
+## G13 文档追溯
+
+- **抓什么**：改了业务源码，但同一次变更没改需求文档、也没登记豁免（「代码改了文档没改」，NFR-ARCH-010）。
+- **口径（可执行的那一句）**：
+  - 业务源码 = `ios-v3/Packages/*/Sources/**/*.swift` 与 `ios-v3/App/**/*.swift`；
+    排除 `Package.swift`、`**/Tests/**`、`**/Resources/**`，以及 M0 基建默认豁免
+    `ios-v3/App/JZMusicApp.swift` / `AppDelegate.swift` / `AppContainer.swift`（骨架期入口/组合根不是行为改动）；
+  - 变更清单里只要有业务源码，就必须同时有 `docs/requirements/**` 的变更，或该文件被
+    `docs/requirements/TRACE-EXEMPT.txt` 的某一行 glob 命中；否则每一处未覆盖的业务文件报一条红。
+- **防「闸自己开洞」**：`TRACE-EXEMPT.txt` 自身的改动**不算**「改了需求文档」；本次变更里**新加的豁免行**
+  也不能放行同一笔业务改动 —— 只认基线（`git show <base>:docs/requirements/TRACE-EXEMPT.txt`）里已有、
+  且现在还在的豁免行。取不到基线（临时目录 / 没有 git / 文件在基线不存在）时按**空豁免**处理（保守，不授权）。
+  要新增豁免，先单独提交豁免登记（单独一次变更），再改业务代码。
+- **变更清单怎么来**：
+  - `--changed a,b,c`：显式覆盖（逗号分隔、相对仓库根）—— 考试与临时检查用；
+  - 默认 git：基线 = `--base <rev>`，缺省 `git merge-base HEAD origin/main`，取不到退回 `HEAD~1`；
+    比较 `git diff --name-only <base>...HEAD`（**只看提交**，CI 语义）；
+  - `--worktree`：把工作区已跟踪文件的改动也算进来（本地预检；未 `git add` 的新文件不算）。
+- **`docs/requirements/TRACE-EXEMPT.txt` 格式**：每行 `glob  理由`，`#` 开头的整行是注释。
+  glob 按仓库相对路径匹配：`*`/`?`/`[...]` **不跨 `/`**，`**` 跨目录（`.../JZCore/*.swift` 不豁免
+  `.../JZCore/Sub/Foo.swift`，要递归得写 `.../JZCore/**`）。只写 glob 不写理由 = 红
+  （无理由的豁免三个月后没人敢删，也没人知道它为什么在）。例：
+
+  ```
+  # 纯 M0 基建 / 构建脚本改动，不涉及用户可见行为
+  ios-v3/Packages/JZCoreKit/Sources/JZCore/*.swift  M0 骨架期常量表，行为未定义
+  ```
+- **逃逸标记**：无（豁免只能通过 `TRACE-EXEMPT.txt` 或同一次改 `docs/requirements/**`，保证可追溯）。
+- **对应 NFR**：NFR-ARCH-010（文档即唯一来源）；架构 §11.4 / §11.6。
+- **考试**：`g13_doc_trace_test.py`。① 业务文件 + 豁免命中 → 绿；② 业务文件 + `docs/requirements` 变更 → 绿；③ 业务文件无豁免无文档 → 红且报出具体文件；④ 只改 `Package.swift` / Tests / Resources / App 基建 → 绿；⑤ 豁免只写 glob 不写理由 → 红；⑥ 豁免 glob 不命中 → 红；⑦ 有 git 时验证默认检测（`origin/main` 不存在时退回 `HEAD~1`）能抓到业务改动、`--base HEAD` 为绿；⑧ 业务改动 + 只改 `TRACE-EXEMPT.txt`（新加命中行）→ 红；⑨ 业务改动 + 动过 `TRACE-EXEMPT.txt`、但命中原有豁免行 → 绿；⑩ 业务改动 + `TRACE-EXEMPT.txt` + 真需求文档 → 绿；⑪ 豁免 glob：`*` 不跨 `/`（嵌套文件仍红）、`**` 递归（嵌套文件绿）。
+
+## 怎么跑
+
+```bash
+# 仓库根目录：4 道闸 + 4 场考试，全绿 exit 0
+python tools/gates/run_all.py
+
+# 单道闸（也能独立跑）
+python tools/gates/g01_inline_numbers.py --root <repo>
+python tools/gates/g02_view_layer_apis.py --root <repo>
+python tools/gates/g03_silent_failure.py --root <repo>
+python tools/gates/g13_doc_trace.py --root <repo>
+python tools/gates/g13_doc_trace.py --root <repo> --changed "ios-v3/App/X.swift,docs/requirements/Y.md"
+python tools/gates/g13_doc_trace.py --root <repo> --base origin/main
+python tools/gates/g13_doc_trace.py --root <repo> --worktree
+
+# 单场考试
+python tools/gates/g01_inline_numbers_test.py
+```
+
+- 只用 Python 3 标准库，不联网；考试全部在 `tempfile` 临时目录里造样本，**不写仓库内文件**。
+- 单次全跑约 3 秒（目标 < 10 秒）。
+- 全部脚本 `python -m py_compile` 通过。
+
+## 范围与已知限制（别把闸当编译器）
+
+- **空仓即绿**：`ios-v3/` 还没建或目标目录没有 Swift 文件时，各闸返回绿（没有文件 = 没有违规），这是 M0 早期的预期行为；有文件后按上面的口径判。
+- **G01 是文本级启发式**，不是完整语义分析：它只认上面四种写法 + 关键词命名；`let t = 8` 这类"故意起一个不含关键词的名字"能绕过。真正的第一道防线是 `Deadline` / `TimeBudget` 的 API 不收数字（架构 §5.1），G01 只兜残余。
+- **扫描器支持**：`//`、`/* */`（含 Swift 嵌套块注释）、`"..."`（含 `\` 转义与 `\(...)` 插值）、`"""..."""`。**不支持** raw string（`#"..."#`）—— 遇到时按普通字符串粗判，数字可能漏扫。
+- **G03 的 `Timer` 类误伤不存在**：G02 用整词匹配，`TimerPublisher` / `PlaybackTimer` 不会命中。
+- 闸只认文本，对生成代码 / 注释掉的代码 / `#if` 分支不做区分；确需特例用对应逃逸标记并在旁边写一句原因。
+- 接入 CI：在 M0 的 `verify.sh` / CI job 里加一行 `python tools/gates/run_all.py`；本目录不修改 `.github/`。

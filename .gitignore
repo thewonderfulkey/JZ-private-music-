@@ -78,6 +78,22 @@ evidence/*/shots/
 tools/probes/out/
 .tmp_video*/
 
+# ===== iOS v3（2026-12-13 重写，Q3-A）=====
+ios-v3/.build/
+ios-v3/build/
+ios-v3/**/DerivedData/
+ios-v3/**/.swiftpm/
+ios-v3/**/xcuserdata/
+ios-v3/**/*.xcresult
+ios-v3/**/*.xcresult/
+ios-v3/JZMusicHelper.xcodeproj/project.pbxproj.bak-*
+
+# 重写期间的临时目录（新开的一律不入库；历史遗留的旧临时目录不动）
+.tmp_*/
+
+# 发布 IPA 不进 git（需求 NFR-DELIV-005）；已入库的历史文件不受影响
+releases/*.ipa
+
 # 一次性临时文件/目录（真机截图、探针中间产物），不进仓库
 .tmp_*
 

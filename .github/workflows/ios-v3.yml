@@ -1,0 +1,272 @@
+name: iOS v3
+
+# 新线（ios-v3）的四道闸，做法与旧线不同：
+#   gates     ubuntu：静态闸 + 闸的考试 + pbxproj 离线检查 + 旧线冻结检查（10 分钟封顶）
+#   logic     macos ：JZCoreKit 的 swift test + 测试数基线（Linux/macOS 都能跑的逻辑）
+#   simulator macos ：空壳五 Tab 编译/安装/截图/UI 用例 + A-1 依赖方向演练
+#   ipa       macos ：device Release 未签名包 + 版本单一源闸 + Widget 嵌入闸
+# 中间过程不往飞书群发；M0 只交 artifact（老板 2026-12-11：只在最终包发群）。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "v3/**"]
+    paths:
+      - "ios-v3/**"
+      - "tools/gates/**"
+      - "tools/ios/check_pbxproj_v3.py"
+      - "tools/dev/verify.sh"
+      - "tools/dev/a1_dependency_drill.sh"
+      - "tools/dev/test_baseline.txt"
+      - "docs/requirements/**"
+      - ".github/workflows/ios-v3.yml"
+  pull_request:
+    paths:
+      - "ios-v3/**"
+      - "tools/gates/**"
+      - "tools/ios/check_pbxproj_v3.py"
+      - "tools/dev/verify.sh"
+      - "tools/dev/a1_dependency_drill.sh"
+      - "tools/dev/test_baseline.txt"
+      - "docs/requirements/**"
+      - ".github/workflows/ios-v3.yml"
+
+concurrency:
+  group: ios-v3-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: gates（4 道闸 + 考试 + pbxproj + 旧线冻结）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 静态闸 + 闸的考试
+        run: python3 tools/gates/run_all.py
+
+      - name: pbxproj 离线检查
+        run: python3 tools/ios/check_pbxproj_v3.py
+
+      - name: 旧线冻结（Q2-A：ios/ 只许改 FROZEN.md）
+        run: |
+          set -euo pipefail
+          BASE="$(cat tools/dev/frozen-baseline.txt)"
+          CHANGED="$(git diff --name-only "$BASE" HEAD -- ios/ | grep -v '^ios/FROZEN.md$' || true)"
+          if [ -n "$CHANGED" ]; then
+            echo "::error::ios/ 已冻结（Q2-A），不许改："
+            echo "$CHANGED"
+            exit 1
+          fi
+          echo "✔ ios/ 自冻结基线 $BASE 起没有改动"
+
+      - name: 一条命令自检（本地与 CI 同一脚本，只跑闸）
+        run: bash tools/dev/verify.sh --gates-only
+
+  logic:
+    name: logic（swift test + 测试数基线）
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift 版本
+        run: swift --version
+
+      - name: Core/Domain 断言（执行数不得低于基线）
+        run: bash tools/dev/verify.sh --logic-only
+
+      - name: 失败时附日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-logic-log
+          path: build/verify-logic.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  simulator:
+    name: simulator（空壳五 Tab + A-1 演练）
+    runs-on: macos-15
+    timeout-minutes: 40
+    needs: logic
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选模拟器并启动
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+
+      - name: 编译（模拟器）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/v3-sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/v3-sim-build.log
+
+      - name: A-1 依赖方向演练（越界必须红）
+        run: bash tools/dev/a1_dependency_drill.sh "$DEV"
+
+      - name: 装 App + 截图
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'JZMusicHelper.app' | head -1)
+          test -n "$APP"
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" com.jz.musichelper || true
+          mkdir -p evidence-v3-shots
+          sleep 5
+          xcrun simctl io "$DEV" screenshot evidence-v3-shots/01-launch.png
+          ls -l evidence-v3-shots/
+
+      - name: UI 测试（五个 Tab，0 失败 0 跳过）
+        run: |
+          set -euo pipefail
+          set +e
+          xcodebuild test \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/v3-uitest.log | grep -E "Test Case|error:|TEST (SUCCEEDED|FAILED)" | tail -30
+          TEST_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "UITEST_EXIT=$TEST_EXIT"
+          test "$TEST_EXIT" -eq 0
+          grep -q "TEST SUCCEEDED" build/v3-uitest.log
+          if grep -qE "Test Case .* failed" build/v3-uitest.log; then
+            echo "::error::有 UI 用例失败"
+            exit 1
+          fi
+          if grep -qE "(Executed [0-9]+ tests?, with [1-9][0-9]* failures)" build/v3-uitest.log; then
+            echo "::error::有失败用例"
+            exit 1
+          fi
+          grep -qE "Executed 1 test, with 0 failures" build/v3-uitest.log
+
+      - name: 上传模拟器证据
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-simulator-evidence
+          path: |
+            evidence-v3-shots/
+            build/v3-sim-build.log
+            build/v3-uitest.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  ipa:
+    name: ipa（未签名壳包 + 版本/嵌入闸）
+    runs-on: macos-15
+    timeout-minutes: 60
+    needs: logic
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 版本号（唯一源 Version.xcconfig）
+        run: |
+          set -euo pipefail
+          VERSION=$(grep -E '^MARKETING_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')
+          CODE=$(grep -E '^CURRENT_PROJECT_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')
+          test -n "$VERSION"
+          test -n "$CODE"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          echo "版本：v$VERSION (build $CODE)"
+
+      - name: 编译（device Release，未签名）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -target JZMusicHelper \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build/products" \
+            OBJROOT="$PWD/build/obj" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/v3-ipa-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/v3-ipa-build.log
+
+      - name: 出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致）
+        run: |
+          set -euo pipefail
+          APP=build/products/Release-iphoneos/JZMusicHelper.app
+          test -d "$APP" || { echo "::error::没找到 .app"; exit 1; }
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          APP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          test "$APP_VERSION" = "$VERSION" || { echo "::error::包内版本 $APP_VERSION != $VERSION"; exit 1; }
+          test "$APP_BUILD" = "$CODE" || { echo "::error::包内构建号 $APP_BUILD != $CODE"; exit 1; }
+          test -d "$APP/PlugIns/JZWidgets.appex" || { echo "::error::Widget 没被嵌入"; exit 1; }
+          WIDGET_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/PlugIns/JZWidgets.appex/Info.plist")
+          test "$WIDGET_VERSION" = "$VERSION" || { echo "::error::Widget 版本 $WIDGET_VERSION != $VERSION"; exit 1; }
+          echo "✔ 版本单一源与 Widget 嵌入都通过"
+
+      - name: 打 IPA
+        id: pkg
+        run: |
+          set -euo pipefail
+          APP=build/products/Release-iphoneos/JZMusicHelper.app
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          STAMP="${GITHUB_SHA:0:7}-r${GITHUB_RUN_NUMBER}"
+          IPA="JZ-Music-v${VERSION}-${STAMP}-ios-unsigned.ipa"
+          (cd out && zip -qry "$IPA" Payload)
+          SIZE=$(stat -f%z "out/$IPA")
+          SHA=$(shasum -a 256 "out/$IPA" | cut -d' ' -f1)
+          echo "ipa=$IPA" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          {
+            echo "### iOS v3 M0 IPA（未签名）"
+            echo ""
+            echo "| 项 | 值 |"
+            echo "|---|---|"
+            echo "| 文件 | \`$IPA\` |"
+            echo "| 大小 | $SIZE bytes |"
+            echo "| SHA-256 | \`$SHA\` |"
+            echo "| 版本 | v$VERSION (build $CODE) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 留存 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JZ-Music-v3-m0-ios-ipa
+          path: out/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: 失败时附编译日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-ipa-build-log
+          path: build/v3-ipa-build.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""M0 静态闸总入口：依次跑 4 道闸 + 4 场考试，全绿才 exit 0。
+
+每道闸的规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。
+本脚本只做调度（子进程 + sys.executable），不自己实现任何规则。
+
+用法（仓库根目录）：python tools/gates/run_all.py
+退出码 0 = 全绿；1 = 有红。
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+import unicodedata
+from pathlib import Path
+
+GATE_DIR = Path(__file__).resolve().parent
+DEFAULT_ROOT = GATE_DIR.parent.parent
+
+GATES = (
+    ("G01", "内联数字", "g01_inline_numbers.py"),
+    ("G02", "视图层禁用 API", "g02_view_layer_apis.py"),
+    ("G03", "静默失败", "g03_silent_failure.py"),
+    ("G13", "文档追溯", "g13_doc_trace.py"),
+)
+TESTS = (
+    ("G01", "G01 考试", "g01_inline_numbers_test.py"),
+    ("G02", "G02 考试", "g02_view_layer_apis_test.py"),
+    ("G03", "G03 考试", "g03_silent_failure_test.py"),
+    ("G13", "G13 考试", "g13_doc_trace_test.py"),
+)
+
+
+def _force_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+        except Exception:
+            pass
+
+
+def _display_width(text: str) -> int:
+    width = 0
+    for char in text:
+        width += 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
+    return width
+
+
+def _pad(text: str, width: int) -> str:
+    return text + " " * max(0, width - _display_width(text))
+
+
+def _run(script: str, *args: str) -> tuple[int, str]:
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"  # 别在仓库里留 __pycache__
+    proc = subprocess.run(
+        [sys.executable, str(GATE_DIR / script), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300,
+        env=env,
+    )
+    output = (proc.stdout + proc.stderr).strip()
+    return proc.returncode, output
+
+
+def main() -> int:
+    _force_utf8()
+    parser = argparse.ArgumentParser(description="M0 静态闸总入口")
+    parser.add_argument("--root", default=None, help="仓库根（默认从本文件上溯两级）")
+    args = parser.parse_args()
+    root = Path(args.root).resolve() if args.root else DEFAULT_ROOT
+    if not root.is_dir():
+        print(f"❌ 仓库根不存在：{root}")
+        return 1
+
+    started = time.monotonic()
+    results: list[tuple[str, str, int, str]] = []  # (编号, 名称, exit, 输出)
+
+    for code, title, script in GATES:
+        exit_code, output = _run(script, "--root", str(root))
+        results.append((code, title, exit_code, output))
+    for code, title, script in TESTS:
+        exit_code, output = _run(script)
+        results.append((code, title, exit_code, output))
+
+    elapsed = time.monotonic() - started
+    print("M0 静态闸（4 道闸 + 4 场考试；规则与考试同源：<gate>.py / <gate>_test.py）")
+    label_width = max(_display_width(title) for _, title, _, _ in results) + 2
+    for code, title, exit_code, _output in results:
+        status = "✅ PASS" if exit_code == 0 else f"❌ FAIL（exit {exit_code}）"
+        print(f"  {code:<4} {_pad(title, label_width)} {status}")
+
+    failures = [row for row in results if row[2] != 0]
+    print()
+    if failures:
+        print(f"❌ 未通过 {len(failures)} 项：")
+        for code, title, exit_code, output in failures:
+            print(f"\n── {code} {title}（exit {exit_code}）──")
+            for line in output.splitlines():
+                print("  " + line)
+        print(f"\n共 {len(results)} 项，红 {len(failures)} 项；用时 {elapsed:.1f}s")
+        return 1
+
+    print(f"✅ 全绿：4 道闸 + 4 场考试，共 {len(results)} 项；用时 {elapsed:.1f}s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

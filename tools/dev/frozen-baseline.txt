@@ -1,0 +1,3 @@
+# 旧线冻结基线（Q2-A）：ios/ 自这个提交起只许改 ios/FROZEN.md。
+# 冻结检查在 CI 的 gates job：git diff <这个提交> HEAD -- ios/
+ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34

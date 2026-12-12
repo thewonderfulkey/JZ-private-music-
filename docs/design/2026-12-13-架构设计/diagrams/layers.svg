@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 940" role="img" aria-labelledby="layers-title layers-desc" aria-describedby="layers-desc">
+  <title id="layers-title">iOS 重写架构：分层与依赖方向</title>
+  <desc id="layers-desc">五层架构：App 薄壳、表现层、实现层、领域层、纯核心层；跨层依赖只能向下，表现层看不到实现层。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8A8578"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="940" fill="#FAF8F3"/>
+
+  <text x="56" y="54" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="30" font-weight="700" fill="#262423">iOS 重写架构：分层与依赖方向</text>
+  <text x="56" y="84" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#8A8578">跨层依赖只能向下；同层内 Features → UI 是表现层内部依赖；两条铁律见底部。</text>
+
+  <rect x="40" y="104" width="1360" height="96" rx="8" fill="#FFFDF8" stroke="#E6DFD0"/>
+  <rect x="40" y="232" width="1360" height="136" rx="8" fill="#FFFDF8" stroke="#E6DFD0"/>
+  <rect x="40" y="402" width="1360" height="130" rx="8" fill="#FFFDF8" stroke="#E6DFD0"/>
+  <rect x="40" y="556" width="1360" height="136" rx="8" fill="#FFFDF8" stroke="#E6DFD0"/>
+  <rect x="40" y="716" width="1360" height="108" rx="8" fill="#FFFDF8" stroke="#E6DFD0"/>
+
+  <text x="64" y="152" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">① 组装</text>
+  <text x="64" y="300" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">② 表现</text>
+  <text x="64" y="467" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">③ 实现</text>
+  <text x="64" y="624" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">④ 领域</text>
+  <text x="64" y="770" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">⑤ 核心</text>
+
+  <path d="M600 196 V214 H390 V252" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+  <path d="M720 196 V386 H330 V432" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+  <path d="M700 196 L700 432" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M860 196 V390 H1110 V432" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+  <path d="M600 300 H760" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M180 300 H120 V624 H420" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+  <path d="M330 512 V550 H500 V576" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+  <path d="M720 512 L720 576" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M1110 512 V550 H940 V576" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+  <path d="M720 672 L720 736" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M1180 300 H1330 V770 H970" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)"/>
+
+  <rect x="520" y="124" width="400" height="72" rx="8" fill="#F1EBDF" stroke="#262423" stroke-width="1.5"/>
+  <text x="720" y="154" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">App（薄壳 · 组合根）</text>
+  <text x="720" y="178" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">AppContainer / AppDelegate / Version.xcconfig</text>
+
+  <rect x="180" y="252" width="420" height="96" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="204" y="282" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">JZFeatures · 画面与视图模型</text>
+  <text x="204" y="308" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">17 个模块（Shell / Discover / Search / Player / …）</text>
+  <text x="204" y="330" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">只依赖协议：看不到网络、播放器、文件实现</text>
+
+  <rect x="760" y="252" width="420" height="96" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="784" y="282" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">JZUI · 设计系统</text>
+  <text x="784" y="308" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">纸墨朱砂令牌 / 组件 / 动效 / 无障碍</text>
+  <text x="784" y="330" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">视图只引用角色，写不出魔法值</text>
+
+  <rect x="160" y="432" width="340" height="80" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="330" y="462" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">JZNetwork</text>
+  <text x="330" y="488" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">HTTPClient（Deadline 感知）+ 适配器</text>
+
+  <rect x="550" y="432" width="340" height="80" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="720" y="462" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">JZPlatform</text>
+  <text x="720" y="488" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">JSON 存储 / 图片 / 后台下载 / 系统面</text>
+
+  <rect x="940" y="432" width="340" height="80" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="1110" y="462" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">JZAudio</text>
+  <text x="1110" y="488" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">AVPlayer 单实例 / 音频会话仲裁 / 混音</text>
+
+  <rect x="420" y="576" width="600" height="96" rx="8" fill="#FFF4EF" stroke="#B03A2E" stroke-width="2.5"/>
+  <text x="720" y="608" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#B03A2E">JZDomain · 引擎与用例</text>
+  <text x="720" y="634" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">15 个唯一入口 + 端口协议 + 迁移 / 诊断 / 设置</text>
+  <text x="720" y="656" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">能在本机 WSL（Linux）跑 swift test</text>
+
+  <rect x="470" y="736" width="500" height="76" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="720" y="766" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">JZCore · 纯原语</text>
+  <text x="720" y="790" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">身份原语 / 阈值表 / 3 个 reducer / 失败分类（不碰 UIKit·AV·WebKit）</text>
+
+  <text x="56" y="868" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#5D584F">实线箭头 = 编译期可见的依赖方向；新增一个业务文件不需要改工程文件（业务代码全在包里）。</text>
+  <text x="56" y="896" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#B03A2E">✗ 铁律：表现层 → 实现层没有这条边 —— Features / UI 里写 import AVFoundation 或 import JZPlatform 会直接编译失败。</text>
+</svg>

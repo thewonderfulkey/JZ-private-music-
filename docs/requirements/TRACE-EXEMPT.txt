@@ -1,0 +1,14 @@
+# 文档追溯豁免清单（G13）
+#
+# 每行：glob<空白>理由。没有登记的业务源码改动 = 闸红。
+# 新增条目必须写清「为什么这一处不需要 FR 追溯」；条目只减不增（同 known_fail）。
+# 注意：本文件自身的改动不算「改了需求文档」（G13 不认它当证据）。
+
+# M0 骨架：纯基建，没有用户可见行为（架构文档 §12 M0；判据在后续切片落）
+ios-v3/Packages/JZCoreKit/Sources/JZCore/*.swift    M0 基建：Deadline/TimeBudget/AppFailure（契约 §5.1/§7.4）
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/*.swift  M0 基建：端口协议（§2.1 D1）
+ios-v3/Packages/JZMusicUI/Sources/JZUI/*.swift       M0 基建：设计令牌 + TabBar 外观（G12 在 M4 落）
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/**      M0 基建：空壳五 Tab（FR-APP-002 的 UI 判据在 M8）
+ios-v3/Packages/JZMusicUI/Sources/JZNetwork/*.swift  M0 基建：HTTPTransport 实现（契约 §5.1）
+ios-v3/Packages/JZMusicUI/Sources/JZPlatform/*.swift M0 基建：FileStoreLive / DiagnosticsLive（M1 落）
+ios-v3/Packages/JZMusicUI/Sources/JZAudio/*.swift    M0 基建：AudioPlayerPort 空实现（M3 落）
