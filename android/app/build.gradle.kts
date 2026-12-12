@@ -12,8 +12,8 @@ android {
         applicationId = "com.jz.musichelper"
         minSdk = 26
         targetSdk = 34
-        versionCode = 409
-        versionName = "2.4.231"
+        versionCode = 410
+        versionName = "2.4.232"
     }
 
     buildTypes {

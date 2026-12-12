@@ -66,6 +66,17 @@ struct FavoritesView: View {
 
                     List {
 
+                        // 页头 + 本页搜索单独占一个 Section：歌曲行增删只刷新下面那个 Section，
+                        // 段头不会被重建，TextField 才不会在输入后丢第一响应者（S02，2026-12-12）。
+                        Section {
+                            Color.clear
+                                .frame(height: 0)
+                                .songListRow()
+                        } header: {
+                            stickyListHeader
+                                .songListRow()
+                        }
+
                         Section {
                             if isNoMatch {
 
@@ -110,11 +121,9 @@ struct FavoritesView: View {
 
                             MiniPlayerSpacer()
                                 .songListRow()
-                        } header: {
-                            stickyListHeader
-                                .songListRow()
                         }
                     }
+                    .listSectionSpacing(0)
                     .songListSurface()
                     .readableWidth()
                     .scrollPosition(id: $scrollTarget)

@@ -1,0 +1,19 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "tap", "x": 0.302, "y": 0.945, "id": "diag2.tab"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "swipe", "x1": 0.5, "y1": 0.30, "x2": 0.5, "y2": 0.80, "ms": 500, "id": "diag2.pulltop"},
+  {"t": "sleep", "ms": 900},
+  {"t": "shot", "name": "e0_top"},
+  {"t": "tap_text", "text": "搜歌名", "timeout": 10, "id": "diag2.field"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_keyboard", "value": true, "id": "diag2.kb0"},
+  {"t": "tap_key", "letter": "x", "id": "diag2.x"},
+  {"t": "sleep", "ms": 700},
+  {"t": "expect_keyboard", "value": true, "id": "diag2.kb1"},
+  {"t": "tap_key", "letter": "y", "id": "diag2.y"},
+  {"t": "sleep", "ms": 800},
+  {"t": "expect_keyboard", "value": true, "id": "diag2.kb2"},
+  {"t": "shot", "name": "e1_xy"}
+]

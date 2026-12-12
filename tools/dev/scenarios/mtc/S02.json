@@ -1,0 +1,22 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "tap", "x": 0.302, "y": 0.945, "id": "S02.0-tab-tap"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "expect_text", "text": "我的收藏", "id": "S02.0-tab"},
+  {"t": "shot", "name": "s0_enter"},
+  {"t": "tap_text", "text": "搜歌名", "timeout": 10, "id": "S02.0-field"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_keyboard", "value": true, "id": "S02.1"},
+  {"t": "shot", "name": "s1_kb"},
+  {"t": "tap_key", "letter": "x", "id": "S02.2-tapx"},
+  {"t": "sleep", "ms": 700},
+  {"t": "expect_keyboard", "value": true, "id": "S02.2"},
+  {"t": "expect_text", "text": "x", "region": [0, 0.3, 1, 0.6], "id": "S02.2b"},
+  {"t": "shot", "name": "s2_x"},
+  {"t": "tap_key", "letter": "y", "id": "S02.3-tapy"},
+  {"t": "sleep", "ms": 800},
+  {"t": "expect_keyboard", "value": true, "id": "S02.3"},
+  {"t": "expect_text", "text": "xy", "region": [0, 0.3, 1, 0.6], "id": "S02.3b"},
+  {"t": "shot", "name": "s3_xy"}
+]
