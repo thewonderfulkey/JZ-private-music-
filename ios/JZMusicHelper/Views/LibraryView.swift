@@ -64,24 +64,13 @@ struct FavoritesView: View {
 
 
 
-                    List {
-
-                        // 页头 + 本页搜索单独占一个 Section：歌曲行增删只刷新下面那个 Section，
-                        // 段头不会被重建，TextField 才不会在输入后丢第一响应者（S02，2026-12-12）。
-                        Section {
-                            Color.clear
-                                .frame(height: 0)
-                                .songListRow()
-                        } header: {
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
                             stickyListHeader
-                                .songListRow()
-                        }
 
-                        Section {
                             if isNoMatch {
 
                                 ListNoMatchRow(query: search.committed) { search.clear() }
-                                    .songListRow()
                             } else {
                                 ForEach(Array(filteredFavorites.enumerated()), id: \.element.id) { _, song in
                                     Button {
@@ -115,17 +104,17 @@ struct FavoritesView: View {
                                     .tapFlashRow(song.id)
 
                                     .locatedFlash(active: locator.isHighlighted(song))
-                                    .songListRow()
+                                    .id(song.id)
                                 }
                             }
 
                             MiniPlayerSpacer()
-                                .songListRow()
                         }
+                        .scrollTargetLayout()
                     }
-                    .listSectionSpacing(0)
-                    .songListSurface()
+                    .background(Tokens.Palette.paper.ignoresSafeArea())
                     .readableWidth()
+                    .scrollDismissesKeyboard(.interactively)
                     .scrollPosition(id: $scrollTarget)
                     .onAppear {
 
