@@ -216,6 +216,17 @@ python tools/dev/phone_driver.py --outdir .tmp_shots/mtc --lease lead-mtc `
 B 站页把搜索框放在 List 外（`VStack{header; ScrollView{LazyVStack}}`）→ 从来没有这个 bug。
 2.4.230/231（调高度）、2.4.232（拆 Section）都没救；2.4.233 起把 8 个页面统一改成 `ScrollView + LazyVStack`（页头/搜索仍是滚动内容第一块，视觉不变），8 页全绿。
 
+### C1 身份（2.4.234 首轮）
+
+| 用例 | 结果 | 证据 | 备注 |
+|---|---|---|---|
+| I01 收藏 ↔ 播放页 | **PASS** | `.tmp_shots/mtc/I01/i0_list.png`、`i1_player.png` | 行：晴天 / 周杰伦·叶惠美 / 04:29 / 酷我；播放页：晴天 / 周杰伦 / 04:29 / 酷我；封面同一张《叶惠美》（dHash 29，因缩略图裁切偏移不能作硬判据，以截图为准） |
+| I09 歌词 ↔ 当前歌 | **PASS** | `.tmp_shots/mtc/I09/l1.png` | 晴天 → 歌词页「63 行·酷我·0.1s」、正文“故事的小黄花…” |
+| I14 返回列表不变 | **PASS** | `.tmp_shots/mtc/I01/i2_back.png` | 返回后行仍是 晴天 / 04:29 / 周杰伦·叶惠美 |
+| I02–I08、I10–I13 | 待执行 | — | 下一步（含榜单、B 站、下载、锁屏、同名/live fixture） |
+
+**工具修正**：`keyboard_visible` 之前只按亮度占比，播放页会被封面/大按钮误判为“键盘在”（0.1962）；已加「必须找到键位行」的第二道判据，播放页正确判 False。
+
 **★ 结构性对照（S02 vs S07，2026-12-12 18:55）**：
 - B 站榜单页的搜索框**在 List 外面**：`VStack { header; ScrollView { LazyVStack { rows } } }` → 行变化不碰段头，焦点稳定。
 - 收藏页（以及其余 7 个本页搜索页）的搜索框**在 List 的 Section header 里** → 行增删会重新配置段头，第二字符丢焦点。

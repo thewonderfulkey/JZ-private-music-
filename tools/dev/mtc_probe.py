@@ -36,7 +36,10 @@ def _rgb(path: str | Path) -> Image.Image:
 
 
 def keyboard_visible(path: str | Path) -> tuple[bool, float]:
-    """底部 45% 区域里“键帽灰”像素占比 > 0.12 判键盘在。"""
+    """键盘在不在：底部“键帽灰”占比 > 0.12 **且** 能找到至少一行键盘键位。
+
+    只看亮度会在播放页误判（封面/大按钮也亮）；加一条键位行判据，两种页面都稳。
+    """
     im = _rgb(path)
     w, h = im.size
     top = int(h * 0.55)
@@ -51,7 +54,9 @@ def keyboard_visible(path: str | Path) -> tuple[bool, float]:
             if KEY_CAP_MIN <= (r + g + b) / 3 <= KEY_CAP_MAX:
                 hit += 1
     ratio = hit / total if total else 0.0
-    return ratio >= KEYBOARD_THRESHOLD, round(ratio, 4)
+    if ratio < KEYBOARD_THRESHOLD:
+        return False, round(ratio, 4)
+    return bool(_key_rows(im)), round(ratio, 4)
 
 
 def _segments(im: Image.Image, y: int, threshold: int = 50) -> list[tuple[int, int]]:
