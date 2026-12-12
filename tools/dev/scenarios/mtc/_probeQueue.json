@@ -1,0 +1,16 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.303, "y": 0.923, "id": "PROBE.0-tab"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "expect_text", "text": "我的收藏", "id": "PROBE.0-page"},
+  {"t": "shot", "name": "p0_fav"},
+  {"t": "tap_row", "region": [0, 0.20, 1, 0.86], "index": 1, "var": "p_row2", "skip": ["播放全部", "随机"], "id": "PROBE.1-row2"},
+  {"t": "sleep", "ms": 4200},
+  {"t": "expect_var", "var": "p_row2", "id": "PROBE.2-title"},
+  {"t": "shot", "name": "p1_player"},
+  {"t": "tap_text", "text": "播放列表", "timeout": 8, "id": "PROBE.3-queue"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "shot", "name": "p2_queue"}
+]

@@ -1,0 +1,17 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.12, "y": 0.923, "id": "S12.0-tab"},
+  {"t": "sleep", "ms": 1200},
+  {"t": "tap_text", "text": "搜索歌曲", "timeout": 10, "id": "S12.1-open"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "expect_keyboard", "value": true, "id": "S12.1"},
+  {"t": "mark_region", "region": [0.03, 0.20, 0.97, 0.62], "id": "base"},
+  {"t": "shot", "name": "s1_before"},
+  {"t": "type", "text": "jay"},
+  {"t": "sleep", "ms": 3400},
+  {"t": "expect_keyboard", "value": true, "id": "S12.2"},
+  {"t": "expect_new_rows", "region": [0.03, 0.20, 0.97, 0.62], "against": "base", "min_delta": 2, "id": "S12.3"},
+  {"t": "shot", "name": "s3_suggest"}
+]

@@ -1,0 +1,18 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.701, "y": 0.923, "id": "I06.0-tab"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "expect_text", "text": "甲乙丙丁", "id": "I06.0-row"},
+  {"t": "shot", "name": "i0_list"},
+  {"t": "tap_text", "text": "甲乙丙丁", "timeout": 8, "id": "I06.1-row"},
+  {"t": "sleep", "ms": 4500},
+  {"t": "expect_text", "text": "甲乙丙丁", "id": "I06.2-title"},
+  {"t": "expect_text", "text": "李佳薇", "id": "I06.2-singer"},
+  {"t": "shot", "name": "i1_player"},
+  {"t": "tap", "x": 0.052, "y": 0.098, "id": "I06.3-back"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "expect_text", "text": "甲乙丙丁", "id": "I06.4-row-back"},
+  {"t": "shot", "name": "i2_back"}
+]

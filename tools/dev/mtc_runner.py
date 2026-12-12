@@ -49,6 +49,10 @@ from pymobiledevice3.remote.core_device.hid_service import (
 )
 from pymobiledevice3.remote.core_device.screen_capture_service import ScreenCaptureService
 
+import cv2
+import numpy as np
+from pymobiledevice3.exceptions import ConnectionTerminatedError
+
 import mtc_probe
 from phone_driver import Driver, SERIAL
 from phone_lease import PhoneLease
@@ -66,6 +70,9 @@ class MtcRunner:
         self.files: list[Path] = []
         self._probe_no = 0
         self._keyboard = None  # 最近一次键盘判据，供日志
+        self._marks: dict[str, set[str]] = {}
+        self._vars: dict[str, str] = {}
+        self._scan_state: dict[str, dict] = {}
 
     async def capture(self, name: str | None = None) -> Path:
         async with ScreenCaptureService(self.rsd) as service:
@@ -132,6 +139,22 @@ class MtcRunner:
                     await self.expect_text(step, want=True)
                 elif kind == "expect_no_text":
                     await self.expect_text(step, want=False)
+                elif kind == "ensure_root":
+                    await self.ensure_root(hid, step)
+                elif kind == "mark_region":
+                    await self.mark_region(step)
+                elif kind == "expect_new_rows":
+                    await self.expect_new_rows(step)
+                elif kind == "tap_longest":
+                    await self.tap_longest(hid, step)
+                elif kind == "tap_row":
+                    await self.tap_row(hid, step)
+                elif kind == "expect_var":
+                    await self.expect_var(step)
+                elif kind == "remember_var":
+                    await self.remember_var(step)
+                elif kind == "scan_rows":
+                    await self.scan_rows(hid, step)
                 else:
                     raise ValueError(f"未知步骤 {kind!r}")
 
@@ -151,12 +174,15 @@ class MtcRunner:
             items = [it for it in mtc_probe.ocr_items(path) if text in mtc_probe._norm(it["text"])]
             items = [it for it in items if self._in_region(it, region)]
             if items and step.get("near"):
-                # 同名控件很多时（「查看全部」），选离锚点文字最近的那个
+                # 同名控件很多时（「查看全部」），只认同一条横线上的那个：
+                # 邻段的「查看全部」在 y 上差一大截，不能拿“最近的”凑数。
                 anchors = [it for it in mtc_probe.ocr_items(path) if step["near"] in mtc_probe._norm(it["text"])]
                 if not anchors:
                     await asyncio.sleep(0.4)
                     continue
                 anchor_y = anchors[0]["center"][1]
+                tol = float(step.get("near_tol", 0.06))
+                items = [it for it in items if abs(it["center"][1] - anchor_y) <= tol]
                 items.sort(key=lambda it: abs(it["center"][1] - anchor_y))
             elif items:
                 items.sort(key=lambda it: len(it["text"]))
@@ -181,9 +207,24 @@ class MtcRunner:
         tries = int(step.get("max", 6))
         for i in range(tries):
             path = await self.capture()
-            if any(text in mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(path)):
-                self.record({"id": step.get("id") or f"scroll_to:{text}"}, True, f"第 {i} 屏找到「{text}」")
+            hits = [
+                it for it in mtc_probe.ocr_items(path)
+                if text in mtc_probe._norm(it["text"])
+            ]
+            centered = [it for it in hits if 0.18 <= it["center"][1] <= 0.80]
+            if centered:
+                self.record({"id": step.get("id") or f"scroll_to:{text}"}, True,
+                            f"第 {i} 屏找到「{text}」@y={centered[0]['center'][1]:.2f}")
                 return
+            if hits:
+                # 找到了但贴边（标题被导航栏切掉）：把它拉到屏幕中间，
+                # 否则后面按 near 找「查看全部」会挑到邻段那个。
+                if hits[0]["center"][1] < 0.18:
+                    await hid.drag(0.5, 0.32, 0.5, 0.52, steps=14, duration=0.3, edge=DIGITIZER_EDGE_NONE)
+                else:
+                    await hid.drag(0.5, 0.72, 0.5, 0.52, steps=14, duration=0.3, edge=DIGITIZER_EDGE_NONE)
+                await asyncio.sleep(0.7)
+                continue
             await hid.drag(0.5, 0.75, 0.5, 0.35, steps=18, duration=0.35, edge=DIGITIZER_EDGE_NONE)
             await asyncio.sleep(0.7)
         self.record({"id": step.get("id") or f"scroll_to:{text}"}, False, f"滚 {tries} 屏仍没找到「{text}」")
@@ -209,14 +250,286 @@ class MtcRunner:
         self._keyboard = ok
         self.record(step, ok == want, f"键盘={'在' if ok else '不在'}（键帽占比 {ratio}），期望={'在' if want else '不在'}")
 
+    async def ensure_root(self, hid, step: dict) -> None:
+        """把 App 拉回列表根：播放页（全屏 cover）开着时点左上收起。
+
+        只认播放页独有的「双击封面看歌词」——迷你条上的「正在播放」在列表页也有，
+        拿它当判据会在列表页误点导航区。
+        """
+        for _ in range(3):
+            path = await self.capture()
+            texts = [mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(path)]
+            if any("双击封面看歌词" in t for t in texts):
+                await hid.tap(0.052, 0.098, hold=0.08)
+                await asyncio.sleep(0.9)
+            else:
+                break
+        self.record({"id": step.get("id") or "ensure_root"}, True, "已回到列表根（或本来就在）")
+
+    async def mark_region(self, step: dict) -> None:
+        path = await self.capture()
+        region = step["region"]
+        rows = {
+            mtc_probe._norm(it["text"])
+            for it in mtc_probe.ocr_region(path, region)
+            if len(mtc_probe._norm(it["text"])) >= 2
+        }
+        self._marks[step["id"]] = rows
+        self.record(step, True, f"基线 {len(rows)} 行：{' / '.join(sorted(rows)[:6])}")
+
+    async def expect_new_rows(self, step: dict) -> None:
+        """区域内出现 ≥ min_delta 条基线里没有的文本行（联想面板/空态判据）。"""
+        base = self._marks.get(step["against"], set())
+        region = step["region"]
+        min_delta = int(step.get("min_delta", 2))
+        path = await self.capture()
+        rows = {
+            mtc_probe._norm(it["text"])
+            for it in mtc_probe.ocr_region(path, region)
+            if len(mtc_probe._norm(it["text"])) >= 2
+        }
+        new = sorted(rows - base)
+        self.record(step, len(new) >= min_delta, f"新增 {len(new)} 行（需 ≥{min_delta}）：{' / '.join(new[:8])}")
+
+    def _rows_in(self, path: Path, region: list[float], min_len: int = 2, tol: float = 0.018) -> list[list[dict]]:
+        """把区域内 OCR 结果按 y 聚成“行”，每行按 x 从左到右。"""
+        items = [
+            it for it in mtc_probe.ocr_region(path, region)
+            if len(mtc_probe._norm(it["text"])) >= min_len
+        ]
+        items.sort(key=lambda it: it["center"][1])
+        rows: list[list[dict]] = []
+        for it in items:
+            if rows and abs(it["center"][1] - rows[-1][-1]["center"][1]) < tol:
+                rows[-1].append(it)
+            else:
+                rows.append([it])
+        for row in rows:
+            row.sort(key=lambda it: it["center"][0])
+        return rows
+
+    async def tap_row(self, hid, step: dict) -> None:
+        """点区域内第 index 行（0 起）的标题，并把标题记进变量，供播放页核对。"""
+        region = step["region"]
+        index = int(step.get("index", 0))
+        path = await self.capture()
+        rows = self._rows_in(path, region, int(step.get("min_len", 2)))
+        skip = [mtc_probe._norm(x) for x in step.get("skip", []) if x]
+        if skip:
+            rows = [r for r in rows if not any(s in mtc_probe._norm(it["text"]) for it in r for s in skip)]
+        if index >= len(rows):
+            self.record(step, False, f"区域里只有 {len(rows)} 行，取第 {index + 1} 行失败")
+            return
+        row = rows[index]
+        inside = [it for it in row if 0.26 <= it["center"][0] <= 0.72]
+        cands = inside or [it for it in row if it["center"][0] > 0.12] or row
+        title_item = max(cands, key=lambda it: len(it["text"]))
+        title = title_item["text"]
+        var = step.get("var", "row")
+        self._vars[var] = title
+        self._vars[var + "_all"] = " ".join(it["text"] for it in row)
+        x, y = title_item["center"]
+        await hid.tap(x, y, hold=0.08)
+        self.record(step, True, f"第 {index + 1} 行「{title}」@({x:.3f},{y:.3f})")
+    async def tap_longest(self, hid, step: dict) -> None:
+        """点区域内最长的一段文字（榜单/B 站这类行名不可预知的页面）。"""
+        region = step["region"]
+        exclude = [mtc_probe._norm(x) for x in step.get("exclude", [])]
+        path = await self.capture()
+        items = [
+            it for it in mtc_probe.ocr_region(path, region)
+            if len(mtc_probe._norm(it["text"])) >= int(step.get("min_len", 2))
+            and not any(x and x in mtc_probe._norm(it["text"]) for x in exclude)
+        ]
+        if not items:
+            self.record(step, False, "区域里没有可点的文字")
+            return
+        pick = max(items, key=lambda it: len(mtc_probe._norm(it["text"])))
+        var = step.get("var", "row")
+        self._vars[var] = pick["text"]
+        x, y = pick["center"]
+        await hid.tap(x, y, hold=0.08)
+        self.record(step, True, f"最长行「{pick['text']}」@({x:.3f},{y:.3f})")
+
+    async def remember_var(self, step: dict) -> None:
+        path = await self.capture()
+        rows = self._rows_in(path, step["region"], int(step.get("min_len", 2)))
+        index = int(step.get("index", 0))
+        if index >= len(rows):
+            self.record(step, False, f"区域里只有 {len(rows)} 行")
+            return
+        self._vars[step["var"]] = rows[index][0]["text"]
+        self.record(step, True, f"{step['var']} = {rows[index][0]['text']}")
+
+    async def expect_var(self, step: dict) -> None:
+        var = self._vars.get(step["var"])
+        if not var:
+            self.record(step, False, f"变量 {step['var']} 没有值")
+            return
+        clean = mtc_probe._norm(var)
+        for cut in ("…", "...", "（", "("):
+            clean = clean.split(cut)[0]
+        want = clean[: int(step.get("prefix", 6))]
+        path = await self.capture()
+        items = mtc_probe.ocr_items(path)
+        if step.get("region"):
+            items = items + mtc_probe.ocr_region(path, step["region"])
+        hit = [it["text"] for it in items if want and want in mtc_probe._norm(it["text"])]
+        self.record(step, bool(hit), f"期望「{var}」→ 比「{want}」，{'命中 ' + hit[0] if hit else '本屏没找到'}")
+
+    @staticmethod
+    def _cover_bbox(shot, roi: tuple[int, int, int, int]):
+        """在 ROI 里找封面：封面是画面里唯一“锐利”的大块，背景是模糊/纯色。"""
+        g = cv2.cvtColor(shot, cv2.COLOR_BGR2GRAY)
+        g = cv2.GaussianBlur(g, (3, 3), 0)
+        mag = np.abs(cv2.Laplacian(g, cv2.CV_32F, ksize=3))
+        mag = cv2.blur(mag, (9, 9))
+        mask = (mag > 18).astype(np.uint8) * 255
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        x1, y1, x2, y2 = roi
+        sub = np.zeros_like(mask)
+        sub[y1:y2, x1:x2] = mask[y1:y2, x1:x2]
+        cnts, _ = cv2.findContours(sub, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not cnts:
+            return None
+        x, y, w, h = cv2.boundingRect(max(cnts, key=cv2.contourArea))
+        side = min(w, h)
+        if side < 20:
+            return None
+        return x + (w - side) // 2, y + (h - side) // 2, side, side
+
+    @staticmethod
+    def _cover_score(row_cover, player_shot) -> float | None:
+        """行缩略图 vs 播放页封面：多尺度模板匹配，取最高相关。同图 >0.75，异图 <0.6。"""
+        if row_cover is None or player_shot is None:
+            return None
+        best = 0.0
+        h, w = player_shot.shape[:2]
+        top = int(h * 0.05)
+        for frac in (0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8):
+            size = int(w * frac)
+            if size > h - top - 1:
+                continue
+            tpl = cv2.resize(row_cover, (size, size))
+            res = cv2.matchTemplate(player_shot[top:h, :, :], tpl, cv2.TM_CCOEFF_NORMED)
+            best = max(best, float(res.max()))
+        return round(best, 3) if best else None
+
+    async def scan_rows(self, hid, step: dict) -> None:
+        """逐行扫描：每首点开播放页，比对标题/歌手/封面，回列表继续下一首。
+
+        2026-12-12 老板指出：封面类 bug 只在个别歌上出现（B 站二创榜《雨爱》《恋人》），
+        只点第一行等于没测。这个步骤就是为了把“抽一行”变成“整列逐首”。
+        """
+        region = step["region"]
+        tag = step.get("tag", "scan")
+        skip = [mtc_probe._norm(x) for x in step.get("skip", []) if x]
+        max_rows = int(step.get("max_rows", 20))
+        threshold = float(step.get("cover_threshold", 0.75))
+        state = self._scan_state.setdefault(tag, {"consumed": set(), "done": 0})
+        consumed: set[str] = state["consumed"]
+        done: int = state["done"]
+        dry = 0
+        # 断线重连后步骤会从头跑一遍：先把可能开着的播放页收起，回到列表。
+        path0 = await self.capture()
+        if any("双击封面看歌词" in mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(path0)):
+            await hid.tap(0.052, 0.098, hold=0.08)
+            await asyncio.sleep(1.0)
+        row_tol = float(step.get("row_tol", 0.032))
+        while done < max_rows and dry < 3:
+            list_path = await self.capture(f"{tag}_list_{done:02d}")
+            shot = cv2.imread(str(list_path))
+            if shot is None:
+                self.record({"id": f"{tag}.abort"}, False, "读不到列表截图")
+                return
+            rows = self._rows_in(list_path, region, tol=row_tol)
+            if skip:
+                rows = [r for r in rows if not any(s in mtc_probe._norm(it["text"]) for it in r for s in skip)]
+            pick = None
+            for row in rows:
+                lines = [it for it in row if 0.24 <= it["center"][0] <= 0.78]
+                if not lines:
+                    continue
+                lines.sort(key=lambda it: it["center"][1])
+                title_item = lines[0]
+                singer = lines[1]["text"] if len(lines) > 1 else ""
+                key = mtc_probe._norm(title_item["text"]) + "|" + mtc_probe._norm(singer)
+                if key not in consumed:
+                    pick = (title_item, singer, key)
+                    break
+            if pick is None:
+                await hid.drag(0.5, 0.75, 0.5, 0.45, steps=18, duration=0.35, edge=DIGITIZER_EDGE_NONE)
+                await asyncio.sleep(0.8)
+                dry += 1
+                continue
+
+            title_item, singer, key = pick
+            title = title_item["text"]
+            # OCR 需要 2–3 秒；页面在出现后可能自动滚到“正在播放”那首。
+            # 先让页面静下来，再用刚截到的坐标点，避免点到别的行。
+            await asyncio.sleep(float(step.get("settle", 2000)) / 1000)
+            height, width = shot.shape[:2]
+            yc = int(title_item["center"][1] * height)
+            roi = (0, max(0, yc - int(height * 0.05)), int(width * 0.36), min(height, yc + int(height * 0.07)))
+            bb = self._cover_bbox(shot, roi)
+            row_cover = None
+            if bb:
+                x, y, w, h = bb
+                row_cover = shot[y:y+h, x:x+w]
+                cv2.imwrite(str(self.outdir / f"{tag}_r{done:02d}_row.png"), row_cover)
+
+            opened = False
+            texts: list[str] = []
+            player_path = None
+            tx = float(title_item["center"][0])
+            ty = float(title_item["center"][1])
+            for attempt in range(2):
+                async with IndigoHIDService(self.rsd) as tap_hid:
+                    await tap_hid.tap(tx, ty, hold=0.06)
+                if attempt == 0:
+                    await asyncio.sleep(0.5)
+                    await self.capture(f"{tag}_r{done:02d}_aftertap")
+                await asyncio.sleep(float(step.get("open_wait", 2800)) / 1000)
+                player_path = await self.capture(f"{tag}_r{done:02d}_player")
+                texts = [mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(player_path)]
+                opened = any("双击封面看歌词" in t for t in texts)
+                if opened:
+                    break
+                await asyncio.sleep(0.8)
+            clean = mtc_probe._norm(title)
+            for cut in ("…", "（", "("):
+                clean = clean.split(cut)[0]
+            want_title = clean[:6]
+            title_ok = bool(want_title) and any(want_title in t for t in texts)
+            want_singer = mtc_probe._norm(singer).split("·")[0].split(",")[0][:4]
+            singer_ok = (not want_singer) or any(want_singer in t for t in texts)
+            player_img = cv2.imread(str(player_path)) if player_path else None
+            score = self._cover_score(row_cover, player_img) if opened else None
+            cover_ok = score is None or score >= threshold
+            ok = opened and title_ok and singer_ok and cover_ok
+            self.record(
+                {"id": f"{tag}.{done + 1}"},
+                ok,
+                f"『{title}』/『{singer}』 点({tx:.3f},{ty:.3f}) 打开={opened} 标题={title_ok} 歌手={singer_ok} 封面={score}",
+            )
+            consumed.add(key)
+            done += 1
+            state["done"] = done
+            dry = 0
+            if opened:
+                await hid.tap(0.052, 0.098, hold=0.08)
+                await asyncio.sleep(1.2)
+        self.record({"id": f"{tag}.done"}, done > 0, f"共扫 {done} 行")
+
     async def expect_text(self, step: dict, want: bool) -> None:
         text = step["text"]
         region = step.get("region")
+        needle = text.replace(" ", "").lower()
         path = await self.capture()
         if region:
-            items = [it for it in mtc_probe.ocr_region(path, region) if text.replace(" ", "") in mtc_probe._norm(it["text"])]
+            items = [it for it in mtc_probe.ocr_region(path, region) if needle in mtc_probe._norm(it["text"]).lower()]
         else:
-            items = [it for it in mtc_probe.ocr_items(path) if text in mtc_probe._norm(it["text"])]
+            items = [it for it in mtc_probe.ocr_items(path) if needle in mtc_probe._norm(it["text"]).lower()]
             items = [it for it in items if self._in_region(it, region)]
         hit = bool(items)
         detail = f"屏幕上{'有' if hit else '没有'}「{text}」"
@@ -241,7 +554,16 @@ async def main_async(args) -> int:
         rsd = await userspace_tunnel.establish_userspace_rsd(serial=SERIAL)
         runner = MtcRunner(rsd, outdir, args.case or "MTC")
         try:
-            await runner.run(steps)
+            for attempt in range(3):
+                try:
+                    await runner.run(steps)
+                    break
+                except ConnectionTerminatedError:
+                    print(f"USB 连接断开，第 {attempt + 1} 次重连后从步骤头继续 ...", file=sys.stderr)
+                    await asyncio.sleep(2)
+                    rsd = await userspace_tunnel.establish_userspace_rsd(serial=SERIAL)
+                    runner.rsd = rsd
+                    runner.driver.rsd = rsd
         finally:
             if runner.driver._rec is not None:
                 try:

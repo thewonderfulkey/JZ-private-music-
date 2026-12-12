@@ -1,0 +1,11 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.12, "y": 0.923},
+  {"t": "sleep", "ms": 1500},
+  {"t": "expect_keyboard", "value": true, "id": "probe.kb"},
+  {"t": "type", "text": "周杰"},
+  {"t": "sleep", "ms": 2500},
+  {"t": "shot", "name": "p_after_type"}
+]

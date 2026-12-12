@@ -1,0 +1,22 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.12, "y": 0.923, "id": "I04.0-tab"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "scroll_to", "text": "网易热歌榜", "max": 8, "id": "I04.1-scroll"},
+  {"t": "tap_text", "text": "查看全部", "near": "网易热歌榜", "timeout": 8, "id": "I04.2-seeall"},
+  {"t": "sleep", "ms": 3200},
+  {"t": "expect_text", "text": "网易热歌榜", "id": "I04.2-page"},
+  {"t": "shot", "name": "i0_list"},
+  {"t": "tap_row", "region": [0, 0.40, 1, 0.86], "index": 0, "var": "i04", "skip": ["播放全部","随机","查看全部","共 "], "id": "I04.3-row"},
+  {"t": "sleep", "ms": 4200},
+  {"t": "expect_var", "var": "i04", "id": "I04.4-title"},
+  {"t": "shot", "name": "i1_player"},
+  {"t": "tap", "x": 0.052, "y": 0.098, "id": "I04.5-back"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "expect_var", "var": "i04", "id": "I04.6-row-back"},
+  {"t": "shot", "name": "i2_back"}
+]
+
+

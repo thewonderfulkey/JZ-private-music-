@@ -1,0 +1,21 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.12, "y": 0.923, "id": "L.0-tab"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "scroll_to", "text": "Bilibili全站音乐榜", "max": 8, "id": "L.1-scroll"},
+  {"t": "tap_text", "text": "查看全部", "near": "Bilibili全站音乐榜", "near_tol": 0.05, "timeout": 8, "id": "L.2-seeall"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "tap_text", "text": "二创榜", "timeout": 8, "id": "L.3-tab"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "scroll_to", "text": "恋人", "max": 12, "id": "L.4-find"},
+  {"t": "shot", "name": "l0_list"},
+  {"t": "tap_text", "text": "恋人", "timeout": 8, "id": "L.5-tap"},
+  {"t": "sleep", "ms": 1000},
+  {"t": "shot", "name": "l1_1s"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "l2_3s"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "shot", "name": "l3_6s"}
+]

@@ -1,0 +1,20 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.12, "y": 0.923, "id": "I05.0-tab"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "scroll_to", "text": "Bilibili全站音乐榜", "max": 8, "id": "I05.1-scroll"},
+  {"t": "tap_text", "text": "查看全部", "near": "Bilibili全站音乐榜", "near_tol": 0.05, "timeout": 8, "id": "I05.2-seeall"},
+  {"t": "sleep", "ms": 3200},
+  {"t": "expect_text", "text": "二创榜", "id": "I05.2-page"},
+  {"t": "shot", "name": "i0_list"},
+  {"t": "tap_row", "region": [0, 0.42, 1, 0.86], "index": 0, "var": "i05", "skip": ["播放全部", "随机", "查看全部", "共 ", "搜索本页"], "id": "I05.3-row"},
+  {"t": "sleep", "ms": 4500},
+  {"t": "expect_var", "var": "i05", "id": "I05.4-title"},
+  {"t": "shot", "name": "i1_player"},
+  {"t": "tap", "x": 0.052, "y": 0.098, "id": "I05.5-back"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "expect_var", "var": "i05", "id": "I05.6-row-back"},
+  {"t": "shot", "name": "i2_back"}
+]

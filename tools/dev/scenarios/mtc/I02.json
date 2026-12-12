@@ -1,0 +1,22 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "ensure_root"},
+  {"t": "tap", "x": 0.12, "y": 0.923, "id": "I02.0-tab"},
+  {"t": "sleep", "ms": 1200},
+  {"t": "tap_text", "text": "搜索歌曲", "timeout": 10, "id": "I02.1-open"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "tap_text", "text": "甲乙丙丁", "timeout": 8, "id": "I02.2-chip"},
+  {"t": "sleep", "ms": 3200},
+  {"t": "expect_text", "text": "李佳薇", "id": "I02.2-list-singer"},
+  {"t": "shot", "name": "i0_list"},
+  {"t": "tap_text", "text": "李佳薇", "timeout": 8, "id": "I02.3-row"},
+  {"t": "sleep", "ms": 4000},
+  {"t": "expect_text", "text": "甲乙丙丁", "id": "I02.4-title"},
+  {"t": "expect_text", "text": "李佳薇", "id": "I02.4-singer"},
+  {"t": "shot", "name": "i1_player"},
+  {"t": "tap", "x": 0.052, "y": 0.098, "id": "I02.5-back"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "expect_text", "text": "李佳薇", "id": "I02.6-row-back"},
+  {"t": "shot", "name": "i2_back"}
+]
