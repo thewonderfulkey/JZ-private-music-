@@ -1,14 +1,18 @@
 {
   "schema": "dsh-evidence/1",
   "round": "2.4.228",
-  "generated_at": "2026-12-12T13:20:49+08:00",
+  "generated_at": "2026-12-12T13:35:49+08:00",
   "generator": "manual + tools/ios checks (evidence.py 在 partial clone 上会卡 git)",
   "git": {
-    "commit": "2c635f1447bc17e6d3afa42d375ce5be0a6ae89c",
+    "commit": "dac64b8962a7b4b31a9cc648aa25f8f7f7d25156",
     "branch": "main",
     "dirty": true,
     "changed_files": [
-      "ios/JZMusicHelper/Services/AudioPlayer.swift"
+      "CHANGELOG.md",
+      "docs/ios/REPEAT-OFFENSES.md",
+      "docs/ios/SIMULATOR-VERIFY-MATRIX.md",
+      "evidence/2.4.228/device/recording-analysis.md",
+      "tools/ios/check_engine_hygiene_test.py"
     ]
   },
   "criteria": [
@@ -22,13 +26,13 @@
       "id": "lint-exam",
       "cmd": "python tools/ios/check_engine_hygiene_test.py",
       "exit": 0,
-      "stdout_tail": "✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦 / R4 默认参数红·实例常量红·定义文件自身重复红·统一引用绿 / R10 诊断参与判断红 / R11 启动固定延时红·等真信号绿 / R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / R12 起播重置抄两份红·只转调唯一实现绿 / R13 页面改滚动策略红·只在唯一入口设置绿 / R14 睡眠预热红·假 visited 红·按需构建绿 / R15 缓存裸访问红·走加锁访问器绿）"
+      "stdout_tail": "✅ 闸的考试全过（R4 违规红 / R4 合规绿 / 逃逸口放行 / R1 拦截 / R5 变色红·固定绿 / R6 拦 / R7 双变体红·单套绿 / R8 拦 / R9 拦 / R4 默认参数红·实例常量红·定义文件自身重复红·统一引用绿 / R10 诊断参与判断红 / R11 启动固定延时红·等真信号绿 / R1c 页面直调 pair 红 / R1d 页面自拼队列红·走 SongListPlay 绿 / R12 起播重置抄两份红·只转调唯一实现绿 / R13 页面改滚动策略红·只在唯一入口设置绿 / R14 睡眠预热红·假 visited 红·按需构建绿 / R15 缓存裸访问红·走加锁访问器绿 / R16 联想面板立即收键盘红 / R17 B 站展示不同源红 / R18 无源直接跳歌红·三合一合规绿）"
     },
     {
       "id": "selftest",
       "cmd": "bash .build/swiftcheck/run-selftest.sh",
       "exit": 0,
-      "summary": "1964 通过 / 8 条已知 zlib 桩",
+      "summary": "1964 通过 / 8 条本机平台桩（zlib 6 + CryptoKit MD5 2，见 known_fail.txt）",
       "stdout_tail": "  ✓ 没请求过的页 → 发\n  ✓ 已请求过的页 → 不发\n  ✓ 正在加载 → 不发\n  ✓ 没有更多 → 不发\n\n================ 结果 ================\n通过 1964 / 失败 8\n有断言失败"
     },
     {
@@ -360,8 +364,8 @@
     },
     {
       "path": "device/recording-analysis.md",
-      "bytes": 2083,
-      "sha256": "b7df27919e59563c677f6b1b90d9a3ce6feb56da6c474ccf03279f6469458e27"
+      "bytes": 2166,
+      "sha256": "223aa7d5e52832823bc71a3b67bf39ae9b918c6a1babf272db179194eb609a71"
     },
     {
       "path": "device/trace-2026-12-12.log",
@@ -373,7 +377,7 @@
     "取流并行管线的“真机 60 秒没网恢复后自动接上同一首”未在真机跑满 60 秒（本机只验规则与构建）。",
     "B 站封面逐像素对比未做；UI 用例断言的是歌名/歌手同源 + 截图留证，封面同源由 R17 与 displayIdentity 静态守。",
     "test11 依赖网络把 B 站第 1 名解析成可播源；CI 跑通（26.056s），但弱网下可能变慢。",
-    "SelfTest 的 8 条失败是本机 WSL zlib 桩的已知失败（tools/ios/known_fail.txt），CI logic job 为绿。"
+    "SelfTest 的 8 条失败是本机平台桩：zlib 5 条 + KRC(zlib) 1 条 + CryptoKitStub 的 MD5 全零签名 2 条（SearchSong/Lyric），已逐条匹配 tools/ios/known_fail.txt；CI logic job 为绿。"
   ],
   "rollback": "revert 2c635f1 + b6652db；或装回 v2.4.227（4ff47c7-r475）"
 }
