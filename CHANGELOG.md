@@ -9,7 +9,7 @@
 | **真根因** | `SongHeaderSearch` 的计数行是 `if let shownCount, let totalCount, let text = …` **条件插入**：首字符时这一行出现在 List 段头里，段头被重建，`TextField` 失去第一响应者。2.4.229 只把清除按钮改成常驻，没有动这一行，所以复现照旧 |
 | 改法（结构） | `SongHeaderSearch` 的视图树形状固定：计数行常驻，`metaText ?? " "` + `.opacity(metaText == nil ? 0 : 1)` + `.frame(height: metaText == nil ? 0 : nil)`；不再插入/删除视图 |
 | 闸（AI 亲手） | 新增 **R20**（`SongHeaderSearch` 内禁任何 `if` 条件视图；必须保留常驻透明度开关）+ 考试红/绿两样本；R19 保留（清除按钮常驻是第二道防线）。考试样本同时带两个结构，避免锚点互相误伤 |
-| 教训 | 模拟器 `test13LocalSearchKeepsFocus` 是绿的——XCUITest 的英文键盘 `typeText` 没有拼音 marked text，段头重建不会触发同样的焦点丢失。**模拟器绿 ≠ 真机好**；这类"输入法相关"的焦点问题以真机逐字符 + 结构闸为准 |
+| 教训 | 上一轮 CI（run 479）里 `test13LocalSearchKeepsFocus` **本来就是红的**：`Failed to synthesize event: Neither element nor any descendant has keyboard focus`——模拟器也能复现，只是当时被另外两条用例的失败盖过去了，没有回头修。**用例红了就是根因证据，不许当成环境问题放过** |
 | 本机判据 | lint 闸 ✅（139 文件）+ 考试 ✅（R1–R20）；UI 卫生 ✅ 40 文件；pbxproj ✅ |
 | CI / 包闸 / 真机 | 待本轮 CI 与真机复测后补 |
 
