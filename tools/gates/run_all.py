@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0 静态闸总入口：依次跑 4 道闸 + 4 场考试，全绿才 exit 0。
+"""M0 静态闸总入口：依次跑 5 道闸 + 5 场考试，全绿才 exit 0。
 
 每道闸的规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。
 本脚本只做调度（子进程 + sys.executable），不自己实现任何规则。
@@ -25,12 +25,14 @@ GATES = (
     ("G02", "视图层禁用 API", "g02_view_layer_apis.py"),
     ("G03", "静默失败", "g03_silent_failure.py"),
     ("G13", "文档追溯", "g13_doc_trace.py"),
+    ("G19", "依赖方向", "g19_dependency_direction.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
     ("G02", "G02 考试", "g02_view_layer_apis_test.py"),
     ("G03", "G03 考试", "g03_silent_failure_test.py"),
     ("G13", "G13 考试", "g13_doc_trace_test.py"),
+    ("G19", "G19 考试", "g19_dependency_direction_test.py"),
 )
 
 
@@ -90,7 +92,7 @@ def main() -> int:
         results.append((code, title, exit_code, output))
 
     elapsed = time.monotonic() - started
-    print("M0 静态闸（4 道闸 + 4 场考试；规则与考试同源：<gate>.py / <gate>_test.py）")
+    print("M0 静态闸（5 道闸 + 5 场考试；规则与考试同源：<gate>.py / <gate>_test.py）")
     label_width = max(_display_width(title) for _, title, _, _ in results) + 2
     for code, title, exit_code, _output in results:
         status = "✅ PASS" if exit_code == 0 else f"❌ FAIL（exit {exit_code}）"
@@ -107,7 +109,7 @@ def main() -> int:
         print(f"\n共 {len(results)} 项，红 {len(failures)} 项；用时 {elapsed:.1f}s")
         return 1
 
-    print(f"✅ 全绿：4 道闸 + 4 场考试，共 {len(results)} 项；用时 {elapsed:.1f}s")
+    print(f"✅ 全绿：5 道闸 + 5 场考试，共 {len(results)} 项；用时 {elapsed:.1f}s")
     return 0
 
 

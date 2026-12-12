@@ -87,7 +87,7 @@ def parse_ci(run_json: Path, jobs_json: Path) -> dict:
 
 def collect_screenshots(root: Path, evidence: Path) -> list[dict]:
     shots = []
-    for path in sorted((evidence / "simulator").glob("*.png")):
+    for path in sorted((evidence / "simulator").rglob("*.png")):
         shots.append({"path": str(path.relative_to(root)), "bytes": path.stat().st_size,
                       "sha256": sha256(path), "captured_at": iso(path.stat().st_mtime)})
     return shots
@@ -116,11 +116,15 @@ def main() -> int:
                   [r"✔ 1/2", r"✔ 2/2", r"判据全过"]),
         log_entry(root, evidence, "gates.txt",
                   "python tools/gates/run_all.py && python tools/ios/check_pbxproj_v3.py",
-                  [r"全绿：4 道闸 \+ 4 场考试", r"pbxproj 检查通过"]),
+                  [r"全绿：5 道闸 \+ 5 场考试", r"pbxproj 检查通过"]),
         log_entry(root, evidence, "swift-test.txt",
                   "swift test --package-path ios-v3/Packages/JZCoreKit",
                   [r"Executed [0-9]+ tests?, with 0 failures",
                    r"Test Suite 'All tests' passed"]),
+        log_entry(root, evidence / "simulator", "build/a1-drill-result.log",
+                  "bash tools/dev/a1_dependency_drill.sh（CI simulator job）",
+                  [r"✔ A 跨包", r"✔ B 同包", r"✔ C 同包", r"✔ D 系统框架",
+                   r"A-1 演练通过"]),
     ]
     swift = (evidence / "swift-test.txt")
     if swift.is_file():

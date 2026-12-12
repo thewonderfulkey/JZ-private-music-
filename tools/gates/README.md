@@ -3,7 +3,8 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 只交付 G01 / G02 / G03 / G13 四道闸，G04–G18 按同一模板（规则 + 考试 + 本文件一段）补。
+> 本目录 M0 交付 G01 / G02 / G03 / G13 / G19 五道闸，G04–G18 按同一模板（规则 + 考试 + 本文件一段）补。
+> G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 
 ## 四道闸
 
@@ -12,7 +13,8 @@
 | G01 | 内联数字 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-007 |
 | G02 | 视图层禁用 API | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**` | NFR-ARCH-005 |
 | G03 | 静默失败 | `.../JZCoreKit/Sources/JZCore/**`、`.../JZCoreKit/Sources/JZDomain/**`、`.../JZMusicUI/Sources/JZNetwork/**` | NFR-REL-001 |
-| G13 | 文档追溯 | 业务源码改动 vs `docs/requirements/**` + 豁免登记 | NFR-ARCH-010 |
+| G13 | 文档追溯 | 业务源码改动 vs docs/requirements/** + 豁免登记 | NFR-ARCH-010 |
+| G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -86,7 +88,7 @@
 ## 怎么跑
 
 ```bash
-# 仓库根目录：4 道闸 + 4 场考试，全绿 exit 0
+# 仓库根目录：5 道闸 + 5 场考试，全绿 exit 0
 python tools/gates/run_all.py
 
 # 单道闸（也能独立跑）
@@ -114,3 +116,12 @@ python tools/gates/g01_inline_numbers_test.py
 - **G03 的 `Timer` 类误伤不存在**：G02 用整词匹配，`TimerPublisher` / `PlaybackTimer` 不会命中。
 - 闸只认文本，对生成代码 / 注释掉的代码 / `#if` 分支不做区分；确需特例用对应逃逸标记并在旁边写一句原因。
 - 接入 CI：在 M0 的 `verify.sh` / CI job 里加一行 `python tools/gates/run_all.py`；本目录不修改 `.github/`。
+
+## G19 依赖方向
+
+- **抓什么**：`Sources` 里 import 了本仓库模块（任一 target 名 / product 名）却没在 `Package.swift` 里声明依赖；或 `.product(name:package:)` 用了包级 dependencies 没声明的包。
+- **为什么需要它（证据）**：2026-12-13 A-1 演练（CI run #8，带对照实验）：`JZFeatures import JZNetwork`（跨包未声明）、`Widget import JZUI`（跨包 product 未声明）、`JZAudio import JZNetwork`（同包兄弟）在 **Xcode 打包构建里全部编译通过**；同样写法本机 SwiftPM `swift build` 报 `no such module`。SwiftPM 依赖图在打包链路上不生效 —— 所以"编译器强制边界"不能作为唯一防线。
+- **口径（可执行的那一句）**：解析 `ios-v3/Packages/*/Package.swift` 的 `.package(path:)` / `.target(name:dependencies:)` / `.library(name:targets:)`；每个 target 的允许模块 = 同包 target 依赖 + `.product(...)` 的 product 名；扫 `Sources/<target>/**/*.swift` 的 `import`，import 的若是本仓库模块名且不在允许集合 → 红。系统框架不在本闸范围（归 G02）。
+- **逃逸标记**：`// gate-g19-ok`，必须与 import 同一行。
+- **对应 NFR**：NFR-ARCH-002（依赖方向）/ NFR-ARCH-005（视图层禁令）；架构 §2.1、ADR-16。
+- **考试**：`g19_dependency_direction_test.py`。合规树绿；同包兄弟未声明红；跨包 product 未声明红；缺包级依赖红；同行逃逸绿；系统框架绿；Tests 目录不扫；空仓库 exit 2（不许静默绿）。

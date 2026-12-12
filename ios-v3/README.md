@@ -29,8 +29,9 @@ python3 tools/ios/check_pbxproj_v3.py
 
 ## 铁律（摘自架构文档，违反算红）
 
-1. 依赖只能向下：`App → {Features, UI, Network, Platform, Audio} → Domain → Core`；
-   `JZFeatures` / `JZUI` 不许 import Network / Platform / Audio / AVFoundation / UIKit（G02）。
+1. 依赖只能向下：`App → {Features, UI, Adapters} → Domain → Core`；
+   `JZFeatures` / `JZUI` 不许 import Network / Platform / Audio / AVFoundation / UIKit（G02 + G19）。
+   注意：**Xcode 打包构建不拦 import**（实测），依赖方向由 G19 闸守（见架构 ADR-16）。
 2. 时间只走 `Deadline` + `TimeBudget`，不许写 `timeout:` 数字（G01）。
 3. 不许 `try?`、空 `catch` 吞错（G03）。
 4. 业务代码改动必须能追溯到需求（G13，豁免清单 `docs/requirements/TRACE-EXEMPT.txt`）。

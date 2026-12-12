@@ -40,7 +40,7 @@ permissions:
 
 jobs:
   gates:
-    name: gates（4 道闸 + 考试 + pbxproj + 旧线冻结）
+    name: gates（5 道闸 + 考试 + pbxproj + 旧线冻结）
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -123,8 +123,8 @@ jobs:
           set -e
           grep -q "BUILD SUCCEEDED" build/v3-sim-build.log
 
-      - name: A-1 依赖方向演练（越界必须红）
-        run: bash tools/dev/a1_dependency_drill.sh "$DEV"
+      - name: A-1 依赖方向演练（G19/G02 注入必须红）
+        run: bash tools/dev/a1_dependency_drill.sh | tee build/a1-drill-result.log
 
       - name: 装 App + 截图
         run: |

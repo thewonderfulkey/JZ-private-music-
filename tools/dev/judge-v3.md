@@ -29,7 +29,8 @@
 | 判据项 | 通过条件 | 看 manifest 的哪个字段 |
 |---|---|---|
 | 本机判据 | `local-verify.txt` ok 且含「判据全过」 | `criteria[id=local-verify.txt].ok` |
-| 闸 + 考试 | 4 道闸 + 4 场考试全绿；pbxproj 检查通过 | `criteria[id=gates.txt].ok` |
+| 闸 + 考试 | 5 道闸 + 5 场考试全绿；pbxproj 检查通过 | `criteria[id=gates.txt].ok` |
+| A-1 依赖方向演练 | G19 三注入 + G02 注入全红，且输出「A-1 演练通过」 | `criteria[id=build/a1-drill-result.log].ok` |
 | 核心断言 | `Executed N tests, with 0 failures`、`All tests passed` | `criteria[id=swift-test.txt]` 的 `executed` / `failures` |
 | CI 四 job | `ci.ok=true`，4 个 job 都是 success（gates/logic/simulator/ipa） | `ci.jobs[].conclusion` |
 | 空壳五 Tab | 至少 1 张模拟器截图 | `screenshots[]` 非空 |
