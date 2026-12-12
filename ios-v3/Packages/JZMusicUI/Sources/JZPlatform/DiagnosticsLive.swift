@@ -2,7 +2,7 @@ import Foundation
 import JZCore
 import JZDomain
 
-public actor DiagnosticsLive: DiagnosticsPort {
+public final class DiagnosticsLive: DiagnosticsPort, @unchecked Sendable {
     public struct Entry: Sendable, Equatable {
         public let level: DiagnosticLevel
         public let event: String
@@ -15,6 +15,7 @@ public actor DiagnosticsLive: DiagnosticsPort {
         }
     }
 
+    private let lock = NSLock()
     private let capacity: Int
     private var entries: [Entry] = []
 
@@ -23,13 +24,18 @@ public actor DiagnosticsLive: DiagnosticsPort {
     }
 
     public func record(_ event: String, level: DiagnosticLevel) {
-        entries.append(Entry(level: level, event: event, at: Date()))
+        let entry = Entry(level: level, event: event, at: Date())
+        lock.lock()
+        defer { lock.unlock() }
+        entries.append(entry)
         if entries.count > capacity {
             entries.removeFirst(entries.count - capacity)
         }
     }
 
     public func recent(_ limit: Int) -> [Entry] {
-        Array(entries.suffix(limit))
+        lock.lock()
+        defer { lock.unlock() }
+        return Array(entries.suffix(limit))
     }
 }
