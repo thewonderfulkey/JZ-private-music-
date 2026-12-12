@@ -477,26 +477,24 @@
 		AA0000000000000000000096 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JZMusicHelper.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JZMusicHelper";
+				TEST_TARGET_NAME = JZMusicHelper;
 			};
 			name = Debug;
 		};
 		AA0000000000000000000097 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JZMusicHelper.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/JZMusicHelper";
+				TEST_TARGET_NAME = JZMusicHelper;
 			};
 			name = Release;
 		};
