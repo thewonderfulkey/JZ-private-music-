@@ -71,14 +71,14 @@ logic() {
     min_tests=$(grep -E '^min_tests=' "$BASELINE" | cut -d= -f2)
     min_tests=${min_tests:-1}
     if [ "${executed:-0}" -lt "$min_tests" ]; then
-        echo "✘ 只执行了 ${executed:-0} 条测试，低于基线 $min_tests（测试被删/被跳过）"
+        echo "✘ 只执行了 ${executed:-0} 条测试，低于基线 ${min_tests}（测试被删/被跳过）"
         return 1
     fi
     if grep -q "skipped" "$log"; then
         echo "✘ 出现 skipped 测试（M0 口径：禁 skip）"
         return 1
     fi
-    echo "执行 $executed 条测试（基线 $min_tests），0 失败；日志 $log"
+    echo "执行 ${executed} 条测试（基线 ${min_tests}），0 失败；日志 ${log}"
 }
 
 if [ "$MODE" = "all" ] || [ "$MODE" = "gates" ]; then
