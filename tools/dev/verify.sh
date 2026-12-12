@@ -54,7 +54,7 @@ logic() {
     fi
     local log="build/verify-logic.log"
     mkdir -p build
-    for pkg in ios-v3/Packages/JZCoreKit ios-v3/Packages/JZMusicUI; do
+    for pkg in ios-v3/Packages/JZCoreKit ios-v3/Packages/JZMusicUI ios-v3/Packages/JZMusicAdapters; do
         if ! swift package describe --package-path "$pkg" >/dev/null 2>&1; then
             echo "✘ Package.swift 清单/依赖图不可解析：$pkg"
             swift package describe --package-path "$pkg" 2>&1 | head -10 || true

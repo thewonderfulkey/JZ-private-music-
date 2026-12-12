@@ -96,22 +96,39 @@ def _normalize(raw: str, root: Path) -> str:
     return rel
 
 
-def gather_changed(opts) -> tuple[list[str], str]:
+def gather_changes(opts) -> tuple[list[tuple[str, str]], str]:
+    """返回 [(git status 字母或 R100, 文件路径)]。
+
+    纯重命名（`R100`）单独标出来：移动文件/包拆分不改变行为，不该逼人改需求文档；
+    名字变了还改了内容的（`R<100`）按"改动"处理，照样要追溯。
+
+    - `--changed a,b,c`：全部按 `M` 处理（显式清单没有 rename 概念）；
+    - 否则 git：`git diff --name-status -M`（`--worktree` 时比较工作区）。
+    """
     if opts.changed is not None:
-        changed = [p for p in (_normalize(x, opts.root) for x in opts.changed) if p]
-        return changed, "命令行 --changed"
+        entries = [("M", path) for path in (_normalize(x, opts.root) for x in opts.changed) if path]
+        return entries, "命令行 --changed"
 
     base = opts.base or _default_base(opts.root)
     if not base:
         raise GateError("取不到 git 基线（--base / merge-base HEAD origin/main / HEAD~1 都失败）")
 
     revision = base if opts.worktree else f"{base}...HEAD"
-    out = _git(opts.root, "diff", "--name-only", revision)
+    out = _git(opts.root, "diff", "--name-status", "-M", revision)
     if out is None:
         raise GateError(f"git diff 失败（基线 {base}）")
-    changed = [p for p in (_normalize(x, opts.root) for x in out.splitlines()) if p]
+    entries: list[tuple[str, str]] = []
+    for raw in out.splitlines():
+        fields = raw.split("\t")
+        if len(fields) < 2:
+            continue
+        status = fields[0]
+        if status.startswith("R") and len(fields) >= 3:
+            entries.append((f"R{status[1:]}", _normalize(fields[2], opts.root)))
+            continue
+        entries.append((status[:1], _normalize(fields[1], opts.root)))
     note = f"git 基线 {base[:12]}" + ("（含工作区）" if opts.worktree else "")
-    return changed, note
+    return entries, note
 
 
 # ---------------------------------------------------------------------------
@@ -250,7 +267,7 @@ def _match_exemption(rel: str, patterns: set[str]) -> bool:
 
 def scan(root: Path, opts) -> ScanResult:
     try:
-        changed, note = gather_changed(opts)
+        entries, note = gather_changes(opts)
     except GateError as exc:
         return ScanResult(
             [
@@ -265,12 +282,18 @@ def scan(root: Path, opts) -> ScanResult:
         )
 
     patterns, violations = load_exemptions(root)
-    business = list(dict.fromkeys(p for p in changed if is_business_source(p)))
+    changed = [path for _status, path in entries]
+    moved = [path for status, path in entries if status == "R100"]
+    business = list(dict.fromkeys(
+        path for status, path in entries
+        if status != "R100" and is_business_source(path)
+    ))
 
     if not business:
+        move_note = f"，纯重命名/移动 {len(moved)} 个（不算行为改动）" if moved else ""
         return ScanResult(
             violations,
-            f"{note}，改动 {len(changed)} 个文件，业务源码 0 个",
+            f"{note}，改动 {len(changed)} 个文件，业务源码 0 个{move_note}",
         )
 
     if _requirements_changed(changed):
@@ -307,9 +330,10 @@ def scan(root: Path, opts) -> ScanResult:
             )
         )
 
+    move_note = f"，纯重命名/移动 {len(moved)} 个（不算行为改动）" if moved else ""
     detail = (
         f"{note}，业务源码 {len(business)} 个，"
-        f"豁免 {len(business) - len(uncovered)} 个，未追溯 {len(uncovered)} 个"
+        f"豁免 {len(business) - len(uncovered)} 个，未追溯 {len(uncovered)} 个{move_note}"
     )
     return ScanResult(violations, detail)
 

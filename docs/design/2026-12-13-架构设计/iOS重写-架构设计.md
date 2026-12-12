@@ -61,7 +61,7 @@
 
 | # | 决定 | 是什么 | 它挡掉哪个历史病 | 被否的方案（为什么否） |
 |---|---|---|---|---|
-| **D1** | **分层 + 编译期边界** | 本地 Swift 包 2 个（`JZCoreKit` / `JZMusicUI`）、7 个 target、单向依赖；**Features 编译期看不到 Network / Platform / Audio**（本地模块由依赖图强制）；系统框架（AVFoundation 等）由 G02 闸守（ADR-15） | 视图层做业务判定、每页手抄队列、改一处坏一片【需 NFR-ARCH-002/005】 | ①单 target + 目录约定（靠人和闸，旧版已证明会失守）②每个功能一个包（17 个 target，过度拆分） |
+| **D1** | **分层 + 编译期边界** | 本地 Swift 包 3 个（`JZCoreKit` / `JZMusicUI` / `JZMusicAdapters`）、7 个 target、单向依赖；**Features 编译期看不到 Network / Platform / Audio**（跨包边界，由依赖图强制，A-1 演练验证）；系统框架（AVFoundation 等）由 G02 闸守（ADR-15） | 视图层做业务判定、每页手抄队列、改一处坏一片【需 NFR-ARCH-002/005】 | ①单 target + 目录约定（靠人和闸，旧版已证明会失守）②每个功能一个包（17 个 target，过度拆分） |
 | **D2** | **身份：一份原语 + 五个声明了用途的策略** | `normTitle / identityKey / singerTokens / versionClass / titleSimilarity` 只在 `JZCore` 定义一次；"同录音判定 / 元数据打分 / 搜索去重 / 识曲分组 / 歌词配歌"各自命名、必须写清"回答哪个问题" | B 站播成 DJ 版、雨爱封面/歌名 3 修、歌词串版本【需 NFR-ARCH-004、D-01/02】 | 全部硬合并成一个函数（会悄悄改变身份行为，ONE-ENGINE §二 已论证【码】） |
 | **D3** | **时间是一个绝对预算，不是一个参数** | 所有异步入口收 `Deadline`（绝对时刻）；网络 API **没有 `timeout:` 这个参数**；每个操作预算只从 `TimeBudget` 唯一表取 | 22 秒"无源"、38 处内联超时/12 种取值【需 FR-SRC-002、NFR-ARCH-007】 | 继续用 `NetTimeouts` 常量 + 闸（旧版证明：新数字照样能写进去） |
 | **D4** | **队列只能由唯一工厂造出来** | `PlayQueue` 私有初始化；唯一构造 `QueueFactory.make(visible:tapped:)`；Feature 只有 `QueueStarter.play(from:tapped:origin:)` 一个入口 | "点一行只播一首"3 次复发、16 个页面手抄队列口径【需 FR-PLAY-003、FR-REC-011】 | 静态闸盯 `playSingle(` 字符串（旧版证明：换个合规写法照样能造出单曲队列） |
@@ -80,7 +80,7 @@
 
 | 维度 | 数量 | 说明 |
 |---|---|---|
-| 本地 Swift 包 | **2** | `JZCoreKit`（可在 Linux 测）、`JZMusicUI`（iOS/macOS 编译，模拟器测） |
+| 本地 Swift 包 | **3** | `JZCoreKit`（可在 Linux 测）、`JZMusicUI`（iOS 画面：UI/Features）、`JZMusicAdapters`（iOS 实现：Network/Platform/Audio） |
 | target | **7 + 3** | Core / Domain / Network / Platform / Audio / UI / Features；+ App / Widget / UITests |
 | 功能模块 | **17** | §3.1 总表 |
 | 唯一引擎入口 | **15** | §5，每个能力只有一个入口 |
@@ -144,7 +144,7 @@
 
 | # | 判据 | 怎么验 | 对应 NFR |
 |---|---|---|---|
-| A-1 | 依赖方向：模块靠编译器、系统框架靠 G02 闸 | ①`Features` 里写 `import JZPlatform` / `import JZNetwork` → **编译失败**（SwiftPM 依赖图强制）②`Features` 里写 `import AVFoundation` / `URLSession` → **G02 闸红**（系统框架任何 target 都能 import，编译器挡不住，见 ADR-15）；演练脚本 `tools/dev/a1_dependency_drill.sh` 两条都跑并留日志 | ARCH-002/005 |
+| A-1 | 依赖方向：跨包靠编译器、系统框架靠 G02 闸 | 演练脚本 `tools/dev/a1_dependency_drill.sh` 四步：**A 对照**（故意写类型错误 → 构建必须失败，证明构建真的重编译）；**B 跨包**（`JZFeatures` 里 `import JZNetwork` → **编译失败**，包边界生效，ADR-16）；**C 跨包**（Widget 里 `import JZUI` → 编译失败）；**D 闸**（`JZFeatures` 里 `import AVFoundation` → **G02 闸红**，系统框架任何 target 都能 import，编译器挡不住，ADR-15）。四条都留日志 | ARCH-002/005 |
 | A-2 | 三个"错误写法写不出来" | 分别演练：①单曲队列（无公开 API）②内联超时（无 timeout 参数）③视图拼流地址（看不到 URLResolver 的构造）→ 都写不出或编译错 | ARCH-001/002/007 |
 | A-3 | 核心逻辑无设备可跑 | 本机 WSL `swift test --package-path Packages/JZCoreKit` 全绿；断言数与 section 数达下限 | TEST-001/002 |
 | A-4 | NFR 无空项 | 附录 A：57 条每条有"机制 + 强制手段" | 全部 |
@@ -218,17 +218,18 @@
 |---|---|---|---|---|---|---|
 | `JZCoreKit` | `JZCore` | Swift 6 全平台（含 Linux） | 身份原语、版本类、时长/音质规则、排序去重策略、队列构造、失败分类、`TimeBudget`/`Deadline`、3 个 reducer、格式化 | 仅 Foundation 值类型 | **WSL + macOS** `swift test` | ≤ 6,000 行 |
 | `JZCoreKit` | `JZDomain` | Swift 6 全平台（含 Linux） | 15 个引擎的编排、端口协议、设置模型、迁移计划、诊断缓冲、源健康 | `JZCore` | **WSL + macOS** `swift test` | ≤ 8,000 行 |
-| `JZMusicUI` | `JZNetwork` | iOS / macOS | `HTTPClient`（Deadline 感知）+ 7 类适配器（搜索/取流/歌词/榜单/封面/歌单导入/识曲通道） | `JZCore`, `JZDomain`(协议) | macOS 编译；契约夹具在 Domain 测 | ≤ 6,000 行 |
-| `JZMusicUI` | `JZPlatform` | iOS | 文件存储、图片管线、后台下载会话、系统面（锁屏/远程命令/通知/深链/车载路由）、WebKit 识曲桥 | `JZCore`, `JZDomain`, `JZUI`(图片协议) | 模拟器冒烟 | ≤ 5,000 行 |
-| `JZMusicUI` | `JZAudio` | iOS | `AVPlayer` 端口实现、音频会话仲裁、Now Playing、麦克风采集、助眠混音 | `JZCore`, `JZDomain` | 模拟器冒烟 + 真机 | ≤ 4,000 行 |
+| `JZMusicAdapters` | `JZNetwork` | iOS / macOS | `HTTPClient`（Deadline 感知）+ 7 类适配器（搜索/取流/歌词/榜单/封面/歌单导入/识曲通道） | `JZCore`, `JZDomain`(协议) | macOS 编译；契约夹具在 Domain 测 | ≤ 6,000 行 |
+| `JZMusicAdapters` | `JZPlatform` | iOS | 文件存储、图片管线、后台下载会话、系统面（锁屏/远程命令/通知/深链/车载路由）、WebKit 识曲桥 | `JZCore`, `JZDomain`, `JZUI`(图片协议) | 模拟器冒烟 | ≤ 5,000 行 |
+| `JZMusicAdapters` | `JZAudio` | iOS | `AVPlayer` 端口实现、音频会话仲裁、Now Playing、麦克风采集、助眠混音 | `JZCore`, `JZDomain` | 模拟器冒烟 + 真机 | ≤ 4,000 行 |
 | `JZMusicUI` | `JZUI` | iOS | 设计令牌、共享组件、动效、无障碍修饰、列表模板外观 | `JZCore`（纯值） | 模拟器快照/UI 用例 | ≤ 4,000 行 |
 | `JZMusicUI` | `JZFeatures` | iOS | 17 个模块的画面 + 视图模型 + 路由（按文件夹分模块） | `JZCore`, `JZDomain`, `JZUI` | 视图模型单测 + 模拟器 UI | ≤ 14,000 行 |
 | — | **App** | iOS | `@main`、`AppDelegate`、`AppContainer`（唯一组装点）、资源、Info.plist、`Version.xcconfig` | 全部实现 | 出包 + 真机 | ≤ 1,500 行 |
 | — | **JZWidgets** | iOS | 主屏 Widget（按日轮换 3 首静态池） | `JZCore`（仅数据/格式化） | 出包 + 真机 | ≤ 300 行 |
 | — | **UITests** | iOS | 关键 UI 用例（焦点/键盘、点行整列、Tab 保活、弹层） | App | 模拟器 | ≤ 1,200 行 |
 
-> **为什么是两个包而不是七个**：SwiftPM 的 `swift test` 会构建包内所有 target；把 iOS-only 的 target 与可在 Linux 跑的 target 放同一个包，WSL 就跑不起来。
-> 所以按"能不能在 Linux 编译"切成两个包——这是为了 D7，不是为拆分而拆分。
+> **为什么是三个包而不是七个**：SwiftPM 的 `swift test` 会构建包内所有 target；把 iOS-only 的 target 与可在 Linux 跑的 target 放同一个包，WSL 就跑不起来 —— 所以 `JZCoreKit` 单独一个包（为了 D7）。
+> 视图层（`JZMusicUI`）与实现层（`JZMusicAdapters`）拆成两个包，是为了"Features 看不到 Network/Platform/Audio"成为**跨包 product 边界**（编译器可挡；A-1 演练验证），而不是同包兄弟 target（同包边界 Xcode 打包构建不一定拦，见 ADR-16）。
+> 不按"每个功能一个包"拆（17 个 target）：依赖声明维护成本 > 收益；真边界（视图→实现）已经在包一级挡住（ADR-02）。
 
 ### 2.3 目录树（新工程）
 
@@ -247,10 +248,12 @@ ios-v3/
 │  │  ├─ Sources/JZCore/…
 │  │  ├─ Sources/JZDomain/…
 │  │  └─ Tests/JZCoreTests/…, Tests/JZDomainTests/…
-│  └─ JZMusicUI/                    # iOS：UI / Features / 三实现
+│  ├─ JZMusicUI/                    # iOS：画面层（UI / Features）
+│  │  ├─ Package.swift
+│  │  ├─ Sources/JZUI/…
+│  │  └─ Sources/JZFeatures/…       # 子目录 = 模块（Shell/Discover/Search/Player/…）
+│  └─ JZMusicAdapters/              # iOS：实现层（Network / Platform / Audio）
 │     ├─ Package.swift
-│     ├─ Sources/JZUI/…
-│     ├─ Sources/JZFeatures/…       # 子目录 = 模块（Shell/Discover/Search/Player/…）
 │     ├─ Sources/JZNetwork/…
 │     ├─ Sources/JZPlatform/…
 │     └─ Sources/JZAudio/…
@@ -1309,7 +1312,7 @@ enum HTTPEndpointRegistry {                     // 唯一允许明文 http 的�
 | 项 | 旧版（现状） | 新版（本设计） |
 |---|---|---|
 | 工程文件 | 手写 `project.pbxproj` 1,172 行，每 1.5 提交改一次【码】 | 薄 `.xcodeproj`（3 个 target）+ SwiftPM 包；**新增代码文件不碰工程文件** |
-| 代码组织 | 单 target：`Services` 92 文件 / `Views` 39 文件，靠命名约定【码】 | 2 包 7 target，依赖方向由编译器强制 |
+| 代码组织 | 单 target：`Services` 92 文件 / `Views` 39 文件，靠命名约定【码】 | 3 包 7 target，依赖方向由编译器强制 |
 | 测试 | 自研 SelfTest 8,303 行、**1,982 条 check / 182 section**；CI 用 `swiftc` 白名单编译 65 个文件【码】 | XCTest：Core/Domain 用 `swift test`（WSL + macOS）；UI 用 XCUITest |
 | 依赖 | 零第三方【码】 | 零第三方运行时依赖（C15）；CI 只用官方 action |
 | 版本号 | `project.pbxproj` 里 4 处【码】 | `Version.xcconfig` 单一源，脚本生成，CI 校验 |
@@ -1457,7 +1460,7 @@ evidence/v3-M<n>/
 
 | 片 | 内容 | 退出判据（本片） | 对应需求 | 预估 |
 |---|---|---|---|---|
-| **M0 骨架** | `ios-v3/` 目录、2 包 7 target、薄 app target、`AppContainer`、空壳 5 Tab、`Version.xcconfig`、CI 四 job、闸框架 + 前 4 道闸（G01/G02/G03/G13）+ 考试 | CI 四 job 全绿；空壳 IPA 出包；本机 `verify.sh` 跑通；A-1 演练失败即红（模块 import 由编译器、系统框架由 G02） | 基建 | 1 片 |
+| **M0 骨架** | `ios-v3/` 目录、3 包 7 target、薄 app target、`AppContainer`、空壳 5 Tab、`Version.xcconfig`、CI 四 job、闸框架 + 前 4 道闸（G01/G02/G03/G13）+ 考试 | CI 四 job 全绿；空壳 IPA 出包；本机 `verify.sh` 跑通；A-1 演练失败即红（跨包 import 由编译器、系统框架由 G02） | 基建 | 1 片 |
 | **M1 数据地基** | `FileStore`、`SettingsStore`、`Diagnostics`、`MigrationEngine`（只读演练 + 复制）、`LegacyLayout`、存储自检骨架 | 迁移 dry-run 报告八类计数；杀进程重跑从断点继续；`Data/*.json` 原子写测试；设置单实例 | FR-DATA-001~003、FR-SET-001/002/013/014 | 1 片 |
 | **M2 身份 + 搜索** | `IdentityEngine`、5 策略、4 家搜索适配器、合并/排序、搜索页 + 联想 + 历史 + 焦点 | 搜索 FR 判据；焦点 UI 用例（能红）；四平台并发 8s；断一平台不影响其它 | FR-SRCH-001~015、FR-FAV-005 | 2 片 |
 | **M3 取流 + 播放** | `Deadline`/`TimeBudget`、`StreamVerifier`、三腿并行、坏源/伪源闸、`PlayQueue`、`PlaybackReducer`、`AudioPort`、MiniPlayer、系统面（锁屏/后台） | 点歌→出声 ≤8s（trace）；飞行模式不跳歌；离线短路 ≤1s；队列唯一入口；reducer 全事件表测试；锁屏/后台真机冒烟 | FR-SRC-001~012、FR-PLAY-001~017、FR-SYS-001/002 | 3 片 |
@@ -1663,7 +1666,7 @@ M2 之后 M3–M7 里互不依赖的部分（歌词/发现 与 播放核心）�
 | ADR | 决定 | 被否方案 | 理由 | 重新评估条件 |
 |---|---|---|---|---|
 | ADR-01 | **SwiftUI + `@Observable`**（iOS 17） | UIKit + 手写状态；UIKit 混合 | C1 已用 17-only API；SwiftUI 的声明式更适合"状态投影"；旧版 39 个 View 已全 SwiftUI | 出现 SwiftUI 无法解决的性能/焦点问题（如 1000 行 + 复杂 cell）→ 该屏降 UIKit |
-| ADR-02 | **2 包 7 target**（CoreKit / MusicUI） | 单 target；17 个功能包 | 编译器挡依赖方向；SwiftPM 让新增文件不改工程文件；`swift test` 能在 WSL 跑 | 编译时间明显恶化，或包依赖声明成为负担 → 合并/拆分 |
+| ADR-02 | **3 包 7 target**（CoreKit / MusicUI / MusicAdapters） | 单 target；2 包（UI 与三实现同包）；17 个功能包 | 跨包 product 才能让依赖方向被编译器强制挡住（A-1 演练验证）；SwiftPM 让新增文件不改工程文件；`swift test` 能在 WSL 跑 | 编译时间明显恶化，或包依赖声明成为负担 → 合并/拆分 |
 | ADR-03 | **版本化 JSON 文件** | SwiftData / Core Data / SQLite | 旧格式可直接读（迁移保真）、Linux 可测、原子写/备份可控、回滚安全、零依赖 | 单类 >5 万条、需要跨表查询、真机写盘卡顿（见 §6.6） |
 | ADR-04 | **actor + `@MainActor` + Swift 6（分 target）** | 纯 `DispatchQueue` + 锁；全 Swift 5 | 共享可变状态由编译器守；旧版 8 份同栈崩溃源于共享字典 | 系统框架 Sendable 注解阻塞 → 该 target 暂降 Swift 5 + 登记 |
 | ADR-05 | **三个纯 reducer**（播放/下载/迁移） | 继续 OO + 锁 + 特判；全部功能都 reducer | 只给"并发密集 + 状态多"的三处上 reducer；其余用 `@Observable` 模型，避免过度设计 | 发现其它模块也出现时序类复发 → 补 reducer |
@@ -1676,7 +1679,8 @@ M2 之后 M3–M7 里互不依赖的部分（歌词/发现 与 播放核心）�
 | ADR-12 | **自研图片管线**（内存+磁盘+单飞+身份闸） | Kingfisher/SDWebImage | 需要"死链判死 + 身份闸 + 并发上限"，第三方不覆盖；零依赖 | 同 ADR-11 |
 | ADR-13 | **共享 Feature + 两套外壳**（iPhone / iPad） | iPad 单独一套界面；iPad 用同一外壳拉伸 | 需求"功能不缩水"（FR-IPAD-007）；一套画面两套骨架，避免两份实现 | iPad 交互出现结构性差异（如多窗口编辑）→ 单独外壳内再分 |
 | ADR-14 | **迁移"旧只读、新写新文件"** | 原地升级旧文件格式；一次性清空 | 回滚安全（G-9）、失败不丢数据、幂等可重跑 | 需要"双向同步/合并"时（V1 明确不做） |
-| ADR-15 | **依赖边界分两段守**：本地包之间靠 SwiftPM 依赖图（编译器报 `No such module`）；系统框架（AVFoundation / UIKit / WebKit / URLSession 等）靠 G02 闸 + 考试 | 以为"编译器能挡住一切越界"（A-1 原写法）；靠人审查 | Swift 6.0 没有"按 target 限制 import 系统框架"的能力，任何 target 都能 import AVFoundation；原 A-1 的写法会让人误以为这一层已被编译器覆盖（实际是 G02 在守） | 语言/工具链提供按 target 的 import 限制能力（如 frontend flag）→ 该段改由编译器守，G02 只留考试作回归 |
+| ADR-15 | **依赖边界分两段守**：跨包 product 由 SwiftPM 依赖图强制（编译器报 `No such module`）；系统框架（AVFoundation / UIKit / WebKit / URLSession 等）靠 G02 闸 + 考试 | 以为"编译器能挡住一切越界"（A-1 原写法）；靠人审查 | Swift 6.0 没有"按 target 限制 import 系统框架"的能力，任何 target 都能 import AVFoundation；原 A-1 的写法会让人误以为这一层已被编译器覆盖（实际是 G02 在守） | 语言/工具链提供按 target 的 import 限制能力（如 frontend flag）→ 该段改由编译器守，G02 只留考试作回归 |
+| ADR-16 | **视图层与实现层拆成两个包**（`JZMusicUI` / `JZMusicAdapters`） | 同包兄弟 target（2 包方案）；只靠 G02 闸 | 2026-12-13 A-1 演练发现：把 `JZNetwork` 放同包、`JZFeatures` 不声明依赖直接 `import JZNetwork`，Xcode 打包构建**编译通过**（同包 target 的模块可见性不按依赖图收紧），而本机 SwiftPM `swift build` 会拦。拆成跨包后 C 步（Widget import JZUI）这类跨包越界由编译器挡（A-1 B/C 步实测） | Xcode 版本行为变化、或拆包导致编译时间/依赖声明成本明显上升 → 重新评估；若发现 Xcode 连跨包也不拦，则本 ADR 降级为"G02 是唯一防线"并更正 A-1 |
 
 ---
 

@@ -11,7 +11,8 @@ ios-v3/
 ├─ JZMusicHelper.xcodeproj   # 薄工程：App / Widget / UITests 三个 target
 ├─ App/                      # @main、AppDelegate、AppContainer（唯一组装点）、Version.xcconfig
 ├─ Packages/JZCoreKit/       # JZCore / JZDomain，Linux 可测（swift test）
-├─ Packages/JZMusicUI/       # JZUI / JZFeatures / JZNetwork / JZPlatform / JZAudio
+├─ Packages/JZMusicUI/       # JZUI / JZFeatures（画面与视图模型）
+├─ Packages/JZMusicAdapters/ # JZNetwork / JZPlatform / JZAudio（实现层）
 ├─ Widget/                   # 主屏小部件 target
 └─ UITests/                  # XCUITest
 ```

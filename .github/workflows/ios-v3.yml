@@ -173,6 +173,7 @@ jobs:
             evidence-v3-shots/
             build/v3-sim-build.log
             build/v3-uitest.log
+            build/a1-*.log
           if-no-files-found: warn
           retention-days: 30
 

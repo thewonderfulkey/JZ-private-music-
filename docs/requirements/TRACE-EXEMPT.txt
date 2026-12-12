@@ -12,3 +12,6 @@ ios-v3/Packages/JZMusicUI/Sources/JZFeatures/**      M0 基建：空壳五 Tab�
 ios-v3/Packages/JZMusicUI/Sources/JZNetwork/*.swift  M0 基建：HTTPTransport 实现（契约 §5.1）
 ios-v3/Packages/JZMusicUI/Sources/JZPlatform/*.swift M0 基建：FileStoreLive / DiagnosticsLive（M1 落）
 ios-v3/Packages/JZMusicUI/Sources/JZAudio/*.swift    M0 基建：AudioPlayerPort 空实现（M3 落）
+ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/*.swift  M0 基建：HTTPTransport 实现（契约 §5.1，ADR-16 拆包后位置）
+ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/*.swift M0 基建：FileStoreLive / DiagnosticsLive（M1 落）
+ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/*.swift    M0 基建：AudioPlayerPort 空实现（M3 落）

@@ -290,6 +290,62 @@ def _scenario_git_cjk_doc_ok(failures: list[str]) -> None:
             failures.append(f"⑫ 带中文名需求文档应绿：exit={code}\n{out[:800]}")
 
 
+def _scenario_pure_rename_ok(failures: list[str]) -> None:
+    """纯移动/重命名（R100）不改变行为，不该逼人改需求文档。"""
+    if shutil.which("git") is None:
+        print("   （没有 git，跳过 ⑬ 纯重命名）")
+        return
+    with tempfile.TemporaryDirectory() as raw_root:
+        root = Path(raw_root)
+        _write(root, BUSINESS, "import Foundation\nlet value = 1\n")
+        _git(root, "init", "-q")
+        _git(root, "add", "-A")
+        ok, out = _git(root, "commit", "-q", "-m", "base")
+        if ok != 0:
+            failures.append(f"⑬ 初始提交失败：\n{out[:800]}")
+            return
+        moved = "ios-v3/Packages/JZCoreKit/Sources/JZCore/Moved.swift"
+        ok, out = _git(root, "mv", BUSINESS, moved)
+        if ok != 0:
+            failures.append(f"⑬ git mv 失败：\n{out[:800]}")
+            return
+        _git(root, "add", "-A")
+        ok, out = _git(root, "commit", "-q", "-m", "pure rename")
+        if ok != 0:
+            failures.append(f"⑬ 重命名提交失败：\n{out[:800]}")
+            return
+        code, out = _run(root)
+        if code != 0:
+            failures.append(f"⑬ 纯重命名应绿：exit={code}\n{out[:800]}")
+
+
+def _scenario_rename_with_change_red(failures: list[str]) -> None:
+    """重命名时还改了内容（R<100 或 A+D）仍然要追溯。"""
+    if shutil.which("git") is None:
+        print("   （没有 git，跳过 ⑭ 带改动的重命名）")
+        return
+    with tempfile.TemporaryDirectory() as raw_root:
+        root = Path(raw_root)
+        _write(root, BUSINESS, "import Foundation\nlet value = 1\n")
+        _git(root, "init", "-q")
+        _git(root, "add", "-A")
+        ok, out = _git(root, "commit", "-q", "-m", "base")
+        if ok != 0:
+            failures.append(f"⑭ 初始提交失败：\n{out[:800]}")
+            return
+        moved = "ios-v3/Packages/JZCoreKit/Sources/JZCore/Moved.swift"
+        _git(root, "mv", BUSINESS, moved)
+        _write(root, moved, "import Foundation\nfunc renamedAndChanged() -> Int { 42 }\n")
+        _git(root, "add", "-A")
+        ok, out = _git(root, "commit", "-q", "-m", "rename and change")
+        if ok != 0:
+            failures.append(f"⑭ 提交失败：\n{out[:800]}")
+            return
+        code, out = _run(root)
+        if code != 1 or moved not in out:
+            failures.append(f"⑭ 带改动的重命名应红并报出 {moved}：exit={code}\n{out[:800]}")
+
+
 def main() -> int:
     _force_utf8()
     failures: list[str] = []
@@ -306,6 +362,8 @@ def main() -> int:
     _scenario_glob_semantics(failures)
     _scenario_git_fallback(failures)
     _scenario_git_cjk_doc_ok(failures)
+    _scenario_pure_rename_ok(failures)
+    _scenario_rename_with_change_red(failures)
 
     if failures:
         print("❌ G13 的考试没过：")
@@ -319,7 +377,8 @@ def main() -> int:
           "Package.swift·Tests·Resources·App 基建绿 / 无理由豁免红 / "
           "不命中豁免红 / TRACE-EXEMPT 自身改动不算文档红 / 原有豁免行绿 / "
           "真文档变化绿 / glob `*` 不跨目录·`**` 递归 / "
-          "git HEAD~1 兜底抓到 + --base HEAD 绿 / 中文路径需求文档绿）")
+          "git HEAD~1 兜底抓到 + --base HEAD 绿 / 中文路径需求文档绿 / "
+          "纯重命名绿 / 带改动的重命名红）")
     return 0
 
 

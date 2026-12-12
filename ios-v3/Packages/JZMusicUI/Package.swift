@@ -7,9 +7,6 @@ let package = Package(
     products: [
         .library(name: "JZUI", targets: ["JZUI"]),
         .library(name: "JZFeatures", targets: ["JZFeatures"]),
-        .library(name: "JZNetwork", targets: ["JZNetwork"]),
-        .library(name: "JZPlatform", targets: ["JZPlatform"]),
-        .library(name: "JZAudio", targets: ["JZAudio"]),
     ],
     dependencies: [
         .package(path: "../JZCoreKit"),
@@ -22,18 +19,6 @@ let package = Package(
             .product(name: "JZCore", package: "JZCoreKit"),
             .product(name: "JZDomain", package: "JZCoreKit"),
             "JZUI",
-        ]),
-        .target(name: "JZNetwork", dependencies: [
-            .product(name: "JZCore", package: "JZCoreKit"),
-            .product(name: "JZDomain", package: "JZCoreKit"),
-        ]),
-        .target(name: "JZPlatform", dependencies: [
-            .product(name: "JZCore", package: "JZCoreKit"),
-            .product(name: "JZDomain", package: "JZCoreKit"),
-        ]),
-        .target(name: "JZAudio", dependencies: [
-            .product(name: "JZCore", package: "JZCoreKit"),
-            .product(name: "JZDomain", package: "JZCoreKit"),
         ]),
     ],
     swiftLanguageModes: [.v5]

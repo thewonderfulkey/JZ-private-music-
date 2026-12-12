@@ -267,6 +267,7 @@
 			packageReferences = (
 				AA0000000000000000000080 /* XCLocalSwiftPackageReference "Packages/JZCoreKit" */,
 				AA0000000000000000000081 /* XCLocalSwiftPackageReference "Packages/JZMusicUI" */,
+				AA0000000000000000000089 /* XCLocalSwiftPackageReference "Packages/JZMusicAdapters" */,
 			);
 			productRefGroup = AA0000000000000000000007 /* Products */;
 			projectDirPath = "";
@@ -547,6 +548,10 @@
 		AA0000000000000000000081 /* XCLocalSwiftPackageReference "Packages/JZMusicUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/JZMusicUI;
+		};
+		AA0000000000000000000089 /* XCLocalSwiftPackageReference "Packages/JZMusicAdapters" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/JZMusicAdapters;
 		};
 /* End XCLocalSwiftPackageReference section */
 

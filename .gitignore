@@ -97,3 +97,7 @@ releases/*.ipa
 # 一次性临时文件/目录（真机截图、探针中间产物），不进仓库
 .tmp_*
 
+
+# 飞书群抓下来的附件（inbox_* 目录，含 IPA/录屏，别入库）
+tools/notify/inbox_*/
+
