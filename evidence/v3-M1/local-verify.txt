@@ -18,7 +18,7 @@ M0 静态闸（7 道闸 + 7 场考试；规则与考试同源：<gate>.py / <gat
   G13  G13 考试         ✅ PASS
   G19  G19 考试         ✅ PASS
 
-✅ 全绿：7 道闸 + 7 场考试，共 14 项；用时 9.6s
+✅ 全绿：7 道闸 + 7 场考试，共 14 项；用时 8.5s
 ✅ pbxproj 检查通过：73 个对象，3 个 target
 ✔ 1/2 闸：静态规则 + 考试 + pbxproj
 
@@ -28,93 +28,93 @@ M0 静态闸（7 道闸 + 7 场考试；规则与考试同源：<gate>.py / <gat
 [0/1] Planning build
 Building for debugging...
 [0/4] Write swift-version-11BC6A9FFB9B44F8.txt
-Build complete! (0.80s)
-Test Suite 'All tests' started at 2026-12-13 03:09:56.765
-Test Suite 'debug.xctest' started at 2026-12-13 03:09:56.776
-Test Suite 'FailureTests' started at 2026-12-13 03:09:56.776
-Test Case 'FailureTests.testFailureCasesCombineAssociatedValuesInEquality' started at 2026-12-13 03:09:56.776
+Build complete! (0.72s)
+Test Suite 'All tests' started at 2026-12-13 03:24:32.084
+Test Suite 'debug.xctest' started at 2026-12-13 03:24:32.094
+Test Suite 'FailureTests' started at 2026-12-13 03:24:32.094
+Test Case 'FailureTests.testFailureCasesCombineAssociatedValuesInEquality' started at 2026-12-13 03:24:32.094
 Test Case 'FailureTests.testFailureCasesCombineAssociatedValuesInEquality' passed (0.001 seconds)
-Test Case 'FailureTests.testMusicPlatformCoversTheFourSources' started at 2026-12-13 03:09:56.776
+Test Case 'FailureTests.testMusicPlatformCoversTheFourSources' started at 2026-12-13 03:24:32.095
 Test Case 'FailureTests.testMusicPlatformCoversTheFourSources' passed (0.101 seconds)
-Test Case 'FailureTests.testPlatformRawValuesAreStable' started at 2026-12-13 03:09:56.877
+Test Case 'FailureTests.testPlatformRawValuesAreStable' started at 2026-12-13 03:24:32.196
 Test Case 'FailureTests.testPlatformRawValuesAreStable' passed (0.0 seconds)
-Test Case 'FailureTests.testSimplestFailuresAreDistinct' started at 2026-12-13 03:09:56.877
+Test Case 'FailureTests.testSimplestFailuresAreDistinct' started at 2026-12-13 03:24:32.196
 Test Case 'FailureTests.testSimplestFailuresAreDistinct' passed (0.0 seconds)
-Test Suite 'FailureTests' passed at 2026-12-13 03:09:56.877
-	 Executed 4 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
-Test Suite 'TimeTests' started at 2026-12-13 03:09:56.877
-Test Case 'TimeTests.testCappedTakesTheEarlierDeadline' started at 2026-12-13 03:09:56.877
+Test Suite 'FailureTests' passed at 2026-12-13 03:24:32.196
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'TimeTests' started at 2026-12-13 03:24:32.196
+Test Case 'TimeTests.testCappedTakesTheEarlierDeadline' started at 2026-12-13 03:24:32.196
 Test Case 'TimeTests.testCappedTakesTheEarlierDeadline' passed (0.0 seconds)
-Test Case 'TimeTests.testCheckPassesForFutureDeadline' started at 2026-12-13 03:09:56.878
+Test Case 'TimeTests.testCheckPassesForFutureDeadline' started at 2026-12-13 03:24:32.196
 Test Case 'TimeTests.testCheckPassesForFutureDeadline' passed (0.0 seconds)
-Test Case 'TimeTests.testCheckThrowsTimeoutForPastDeadline' started at 2026-12-13 03:09:56.878
+Test Case 'TimeTests.testCheckThrowsTimeoutForPastDeadline' started at 2026-12-13 03:24:32.196
 Test Case 'TimeTests.testCheckThrowsTimeoutForPastDeadline' passed (0.0 seconds)
-Test Case 'TimeTests.testDeadlineInFutureHasPositiveRemainingInsideBudget' started at 2026-12-13 03:09:56.878
+Test Case 'TimeTests.testDeadlineInFutureHasPositiveRemainingInsideBudget' started at 2026-12-13 03:24:32.196
 Test Case 'TimeTests.testDeadlineInFutureHasPositiveRemainingInsideBudget' passed (0.0 seconds)
-Test Case 'TimeTests.testDeadlinesAreOrdered' started at 2026-12-13 03:09:56.878
+Test Case 'TimeTests.testDeadlinesAreOrdered' started at 2026-12-13 03:24:32.196
 Test Case 'TimeTests.testDeadlinesAreOrdered' passed (0.0 seconds)
-Test Case 'TimeTests.testDurationConvertsToTimeInterval' started at 2026-12-13 03:09:56.878
+Test Case 'TimeTests.testDurationConvertsToTimeInterval' started at 2026-12-13 03:24:32.197
 Test Case 'TimeTests.testDurationConvertsToTimeInterval' passed (0.0 seconds)
-Test Case 'TimeTests.testTimeBudgetMatchesRequirementTable' started at 2026-12-13 03:09:56.878
+Test Case 'TimeTests.testTimeBudgetMatchesRequirementTable' started at 2026-12-13 03:24:32.197
 Test Case 'TimeTests.testTimeBudgetMatchesRequirementTable' passed (0.0 seconds)
-Test Suite 'TimeTests' passed at 2026-12-13 03:09:56.878
+Test Suite 'TimeTests' passed at 2026-12-13 03:24:32.197
 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'JSONFileStoreTests' started at 2026-12-13 03:09:56.878
-Test Case 'JSONFileStoreTests.testCorruptMainAndBackupIsUnrecoverable' started at 2026-12-13 03:09:56.878
-Test Case 'JSONFileStoreTests.testCorruptMainAndBackupIsUnrecoverable' passed (0.002 seconds)
-Test Case 'JSONFileStoreTests.testCorruptMainRecoversFromBackup' started at 2026-12-13 03:09:56.880
-Test Case 'JSONFileStoreTests.testCorruptMainRecoversFromBackup' passed (0.0 seconds)
-Test Case 'JSONFileStoreTests.testFailedMainWriteKeepsPreviousContent' started at 2026-12-13 03:09:56.880
+Test Suite 'JSONFileStoreTests' started at 2026-12-13 03:24:32.197
+Test Case 'JSONFileStoreTests.testCorruptMainAndBackupIsUnrecoverable' started at 2026-12-13 03:24:32.197
+Test Case 'JSONFileStoreTests.testCorruptMainAndBackupIsUnrecoverable' passed (0.004 seconds)
+Test Case 'JSONFileStoreTests.testCorruptMainRecoversFromBackup' started at 2026-12-13 03:24:32.201
+Test Case 'JSONFileStoreTests.testCorruptMainRecoversFromBackup' passed (0.001 seconds)
+Test Case 'JSONFileStoreTests.testFailedMainWriteKeepsPreviousContent' started at 2026-12-13 03:24:32.202
 Test Case 'JSONFileStoreTests.testFailedMainWriteKeepsPreviousContent' passed (0.0 seconds)
-Test Case 'JSONFileStoreTests.testLoadMissingFileIsEmpty' started at 2026-12-13 03:09:56.881
+Test Case 'JSONFileStoreTests.testLoadMissingFileIsEmpty' started at 2026-12-13 03:24:32.202
 Test Case 'JSONFileStoreTests.testLoadMissingFileIsEmpty' passed (0.0 seconds)
-Test Case 'JSONFileStoreTests.testNewerSchemaIsRejected' started at 2026-12-13 03:09:56.881
-Test Case 'JSONFileStoreTests.testNewerSchemaIsRejected' passed (0.101 seconds)
-Test Case 'JSONFileStoreTests.testSaveThenLoadReturnsPayload' started at 2026-12-13 03:09:56.982
+Test Case 'JSONFileStoreTests.testNewerSchemaIsRejected' started at 2026-12-13 03:24:32.202
+Test Case 'JSONFileStoreTests.testNewerSchemaIsRejected' passed (0.0 seconds)
+Test Case 'JSONFileStoreTests.testSaveThenLoadReturnsPayload' started at 2026-12-13 03:24:32.203
 Test Case 'JSONFileStoreTests.testSaveThenLoadReturnsPayload' passed (0.0 seconds)
-Test Suite 'JSONFileStoreTests' passed at 2026-12-13 03:09:56.982
-	 Executed 6 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
-Test Suite 'MigrationEngineTests' started at 2026-12-13 03:09:56.982
-Test Case 'MigrationEngineTests.testDryRunCountsAllNineCategories' started at 2026-12-13 03:09:56.982
-Test Case 'MigrationEngineTests.testDryRunCountsAllNineCategories' passed (0.005 seconds)
-Test Case 'MigrationEngineTests.testLegacyChangeInvalidatesMarker' started at 2026-12-13 03:09:56.987
+Test Suite 'JSONFileStoreTests' passed at 2026-12-13 03:24:32.203
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'MigrationEngineTests' started at 2026-12-13 03:24:32.203
+Test Case 'MigrationEngineTests.testDryRunCountsAllNineCategories' started at 2026-12-13 03:24:32.203
+Test Case 'MigrationEngineTests.testDryRunCountsAllNineCategories' passed (0.004 seconds)
+Test Case 'MigrationEngineTests.testLegacyChangeInvalidatesMarker' started at 2026-12-13 03:24:32.207
 Test Case 'MigrationEngineTests.testLegacyChangeInvalidatesMarker' passed (0.003 seconds)
-Test Case 'MigrationEngineTests.testResumeAfterInterruptionContinuesRemainingCategories' started at 2026-12-13 03:09:56.990
-Test Case 'MigrationEngineTests.testResumeAfterInterruptionContinuesRemainingCategories' passed (0.102 seconds)
-Test Case 'MigrationEngineTests.testRunWritesNewFormatFilesAndMarker' started at 2026-12-13 03:09:57.092
+Test Case 'MigrationEngineTests.testResumeAfterInterruptionContinuesRemainingCategories' started at 2026-12-13 03:24:32.210
+Test Case 'MigrationEngineTests.testResumeAfterInterruptionContinuesRemainingCategories' passed (0.001 seconds)
+Test Case 'MigrationEngineTests.testRunWritesNewFormatFilesAndMarker' started at 2026-12-13 03:24:32.212
 Test Case 'MigrationEngineTests.testRunWritesNewFormatFilesAndMarker' passed (0.002 seconds)
-Test Case 'MigrationEngineTests.testSecondRunIsIdempotentAndSkipsDoneWork' started at 2026-12-13 03:09:57.095
-Test Case 'MigrationEngineTests.testSecondRunIsIdempotentAndSkipsDoneWork' passed (0.102 seconds)
-Test Case 'MigrationEngineTests.testWritesOnlyUnderDataDirectory' started at 2026-12-13 03:09:57.196
-Test Case 'MigrationEngineTests.testWritesOnlyUnderDataDirectory' passed (0.002 seconds)
-Test Suite 'MigrationEngineTests' passed at 2026-12-13 03:09:57.198
-	 Executed 6 tests, with 0 failures (0 unexpected) in 0.216 (0.216) seconds
-Test Suite 'PortsTests' started at 2026-12-13 03:09:57.198
-Test Case 'PortsTests.testDiagnosticLevelRawValues' started at 2026-12-13 03:09:57.198
+Test Case 'MigrationEngineTests.testSecondRunIsIdempotentAndSkipsDoneWork' started at 2026-12-13 03:24:32.213
+Test Case 'MigrationEngineTests.testSecondRunIsIdempotentAndSkipsDoneWork' passed (0.001 seconds)
+Test Case 'MigrationEngineTests.testWritesOnlyUnderDataDirectory' started at 2026-12-13 03:24:32.215
+Test Case 'MigrationEngineTests.testWritesOnlyUnderDataDirectory' passed (0.001 seconds)
+Test Suite 'MigrationEngineTests' passed at 2026-12-13 03:24:32.216
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'PortsTests' started at 2026-12-13 03:24:32.216
+Test Case 'PortsTests.testDiagnosticLevelRawValues' started at 2026-12-13 03:24:32.216
 Test Case 'PortsTests.testDiagnosticLevelRawValues' passed (0.0 seconds)
-Test Case 'PortsTests.testFileStoreRoundTripAndMissingFileFailure' started at 2026-12-13 03:09:57.198
+Test Case 'PortsTests.testFileStoreRoundTripAndMissingFileFailure' started at 2026-12-13 03:24:32.216
 Test Case 'PortsTests.testFileStoreRoundTripAndMissingFileFailure' passed (0.0 seconds)
-Test Case 'PortsTests.testHTTPResponseSuccessRange' started at 2026-12-13 03:09:57.199
+Test Case 'PortsTests.testHTTPResponseSuccessRange' started at 2026-12-13 03:24:32.216
 Test Case 'PortsTests.testHTTPResponseSuccessRange' passed (0.0 seconds)
-Test Case 'PortsTests.testTransportReceivesDeadlineAndReturnsResponse' started at 2026-12-13 03:09:57.199
-Test Case 'PortsTests.testTransportReceivesDeadlineAndReturnsResponse' passed (0.001 seconds)
-Test Suite 'PortsTests' passed at 2026-12-13 03:09:57.200
-	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'SettingsStoreTests' started at 2026-12-13 03:09:57.200
-Test Case 'SettingsStoreTests.testClampingOnSet' started at 2026-12-13 03:09:57.200
-Test Case 'SettingsStoreTests.testClampingOnSet' passed (0.001 seconds)
-Test Case 'SettingsStoreTests.testDefaultsBeforeAnySave' started at 2026-12-13 03:09:57.201
+Test Case 'PortsTests.testTransportReceivesDeadlineAndReturnsResponse' started at 2026-12-13 03:24:32.216
+Test Case 'PortsTests.testTransportReceivesDeadlineAndReturnsResponse' passed (0.0 seconds)
+Test Suite 'PortsTests' passed at 2026-12-13 03:24:32.216
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'SettingsStoreTests' started at 2026-12-13 03:24:32.216
+Test Case 'SettingsStoreTests.testClampingOnSet' started at 2026-12-13 03:24:32.216
+Test Case 'SettingsStoreTests.testClampingOnSet' passed (0.0 seconds)
+Test Case 'SettingsStoreTests.testDefaultsBeforeAnySave' started at 2026-12-13 03:24:32.217
 Test Case 'SettingsStoreTests.testDefaultsBeforeAnySave' passed (0.0 seconds)
-Test Case 'SettingsStoreTests.testSetPersistsAndReloads' started at 2026-12-13 03:09:57.201
-Test Case 'SettingsStoreTests.testSetPersistsAndReloads' passed (0.001 seconds)
-Test Case 'SettingsStoreTests.testTwoConsumersSeeSameValueAndChanges' started at 2026-12-13 03:09:57.202
-Test Case 'SettingsStoreTests.testTwoConsumersSeeSameValueAndChanges' passed (0.001 seconds)
-Test Suite 'SettingsStoreTests' passed at 2026-12-13 03:09:57.203
-	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
-Test Suite 'debug.xctest' passed at 2026-12-13 03:09:57.203
-	 Executed 31 tests, with 0 failures (0 unexpected) in 0.426 (0.426) seconds
-Test Suite 'All tests' passed at 2026-12-13 03:09:57.203
-	 Executed 31 tests, with 0 failures (0 unexpected) in 0.426 (0.426) seconds
+Test Case 'SettingsStoreTests.testSetPersistsAndReloads' started at 2026-12-13 03:24:32.217
+Test Case 'SettingsStoreTests.testSetPersistsAndReloads' passed (0.0 seconds)
+Test Case 'SettingsStoreTests.testTwoConsumersSeeSameValueAndChanges' started at 2026-12-13 03:24:32.217
+Test Case 'SettingsStoreTests.testTwoConsumersSeeSameValueAndChanges' passed (0.0 seconds)
+Test Suite 'SettingsStoreTests' passed at 2026-12-13 03:24:32.218
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'debug.xctest' passed at 2026-12-13 03:24:32.218
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.123 (0.123) seconds
+Test Suite 'All tests' passed at 2026-12-13 03:24:32.218
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.123 (0.123) seconds
 ◇ Test run started.
 ↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
 ✔ Test run with 0 tests passed after 0.001 seconds.
