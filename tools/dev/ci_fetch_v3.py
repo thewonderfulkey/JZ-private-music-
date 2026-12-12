@@ -53,6 +53,33 @@ def request(url: str, auth: str, accept: str = "application/vnd.github+json",
         return response.read()
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        return None
+
+
+def download_artifact_signed(url: str, auth: str) -> bytes:
+    """artifact 下载会 302 到 Azure 签名 URL；签名 URL 不接受 Authorization 头（会 401）。
+
+    所以先拿 302 的 Location，再**不带认证头**去下签名 URL。
+    """
+    opener = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {auth}",
+                                               "Accept": "application/vnd.github+json",
+                                               "User-Agent": "jz-v3-evidence"})
+    try:
+        with opener.open(req, timeout=120) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        if error.code not in (301, 302, 303, 307, 308):
+            raise
+        location = error.headers.get("Location")
+        if not location:
+            raise
+    with urllib.request.urlopen(location, timeout=120) as response:
+        return response.read()
+
+
 def get_json(path: str, auth: str) -> dict:
     return json.loads(request(f"{API}{path}", auth).decode("utf-8"))
 
@@ -125,8 +152,7 @@ def main() -> int:
         else:
             continue
         archive = ci_dir / f"{name}.zip"
-        archive.write_bytes(request(artifact["archive_download_url"], auth,
-                                    accept="application/vnd.github+json", raw=True))
+        archive.write_bytes(download_artifact_signed(artifact["archive_download_url"], auth))
         written = safe_extract(archive, target)
         print(f"  artifact {name} → {target.relative_to(root)}（{written} 个文件）")
 

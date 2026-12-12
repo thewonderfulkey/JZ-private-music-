@@ -101,3 +101,17 @@ releases/*.ipa
 # 飞书群抓下来的附件（inbox_* 目录，含 IPA/录屏，别入库）
 tools/notify/inbox_*/
 
+
+# 证据包：只入库 manifest/日志/截图，CI artifact 原 zip 与 IPA 二进制不入库
+evidence/*/ci/*.zip
+evidence/*/ipa/
+
+
+# 证据包里的日志要入库（裁判/人可核），只忽略 zip/IPA 与 shots/ 大图
+!evidence/**/*.log
+
+
+# 证据包 simulator/build/ 里的 CI 日志要入库（build/ 规则在这里放行）
+!evidence/*/simulator/build/
+!evidence/*/simulator/build/**
+

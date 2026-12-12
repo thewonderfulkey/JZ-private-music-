@@ -129,10 +129,11 @@ def main() -> int:
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")
-        match = re.search(r"Executed (\d+) tests, with (\d+) failures", text)
-        if match:
-            criteria[2]["executed"] = int(match.group(1))
-            criteria[2]["failures"] = int(match.group(2))
+        matches = re.findall(r"Executed (\d+) tests, with (\d+) failures", text)
+        if matches:
+            executed, failures = matches[-1]
+            criteria[2]["executed"] = int(executed)
+            criteria[2]["failures"] = int(failures)
 
     manifest = {
         "round": args.round,

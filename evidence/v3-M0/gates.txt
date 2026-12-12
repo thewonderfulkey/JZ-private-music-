@@ -1,0 +1,14 @@
+M0 静态闸（5 道闸 + 5 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+  G01  内联数字         ✅ PASS
+  G02  视图层禁用 API   ✅ PASS
+  G03  静默失败         ✅ PASS
+  G13  文档追溯         ✅ PASS
+  G19  依赖方向         ✅ PASS
+  G01  G01 考试         ✅ PASS
+  G02  G02 考试         ✅ PASS
+  G03  G03 考试         ✅ PASS
+  G13  G13 考试         ✅ PASS
+  G19  G19 考试         ✅ PASS
+
+✅ 全绿：5 道闸 + 5 场考试，共 10 项；用时 7.3s
+✅ pbxproj 检查通过：73 个对象，3 个 target

@@ -1,0 +1,79 @@
+
+────────────────────────────────────────
+▸ 1/2 闸：静态规则 + 考试 + pbxproj
+────────────────────────────────────────
+M0 静态闸（5 道闸 + 5 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+  G01  内联数字         ✅ PASS
+  G02  视图层禁用 API   ✅ PASS
+  G03  静默失败         ✅ PASS
+  G13  文档追溯         ✅ PASS
+  G19  依赖方向         ✅ PASS
+  G01  G01 考试         ✅ PASS
+  G02  G02 考试         ✅ PASS
+  G03  G03 考试         ✅ PASS
+  G13  G13 考试         ✅ PASS
+  G19  G19 考试         ✅ PASS
+
+✅ 全绿：5 道闸 + 5 场考试，共 10 项；用时 5.7s
+✅ pbxproj 检查通过：73 个对象，3 个 target
+✔ 1/2 闸：静态规则 + 考试 + pbxproj
+
+────────────────────────────────────────
+▸ 2/2 测试：JZCoreKit 断言
+────────────────────────────────────────
+[0/1] Planning build
+Building for debugging...
+[0/2] Write swift-version-11BC6A9FFB9B44F8.txt
+Build complete! (0.83s)
+Test Suite 'All tests' started at 2026-12-13 02:32:09.374
+Test Suite 'debug.xctest' started at 2026-12-13 02:32:09.375
+Test Suite 'PortsTests' started at 2026-12-13 02:32:09.375
+Test Case 'PortsTests.testDiagnosticLevelRawValues' started at 2026-12-13 02:32:09.375
+Test Case 'PortsTests.testDiagnosticLevelRawValues' passed (0.001 seconds)
+Test Case 'PortsTests.testFileStoreRoundTripAndMissingFileFailure' started at 2026-12-13 02:32:09.376
+Test Case 'PortsTests.testFileStoreRoundTripAndMissingFileFailure' passed (0.101 seconds)
+Test Case 'PortsTests.testHTTPResponseSuccessRange' started at 2026-12-13 02:32:09.477
+Test Case 'PortsTests.testHTTPResponseSuccessRange' passed (0.0 seconds)
+Test Case 'PortsTests.testTransportReceivesDeadlineAndReturnsResponse' started at 2026-12-13 02:32:09.477
+Test Case 'PortsTests.testTransportReceivesDeadlineAndReturnsResponse' passed (0.0 seconds)
+Test Suite 'PortsTests' passed at 2026-12-13 02:32:09.477
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
+Test Suite 'FailureTests' started at 2026-12-13 02:32:09.477
+Test Case 'FailureTests.testFailureCasesCombineAssociatedValuesInEquality' started at 2026-12-13 02:32:09.477
+Test Case 'FailureTests.testFailureCasesCombineAssociatedValuesInEquality' passed (0.0 seconds)
+Test Case 'FailureTests.testMusicPlatformCoversTheFourSources' started at 2026-12-13 02:32:09.477
+Test Case 'FailureTests.testMusicPlatformCoversTheFourSources' passed (0.0 seconds)
+Test Case 'FailureTests.testPlatformRawValuesAreStable' started at 2026-12-13 02:32:09.477
+Test Case 'FailureTests.testPlatformRawValuesAreStable' passed (0.0 seconds)
+Test Case 'FailureTests.testSimplestFailuresAreDistinct' started at 2026-12-13 02:32:09.477
+Test Case 'FailureTests.testSimplestFailuresAreDistinct' passed (0.0 seconds)
+Test Suite 'FailureTests' passed at 2026-12-13 02:32:09.477
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'TimeTests' started at 2026-12-13 02:32:09.477
+Test Case 'TimeTests.testCappedTakesTheEarlierDeadline' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testCappedTakesTheEarlierDeadline' passed (0.0 seconds)
+Test Case 'TimeTests.testCheckPassesForFutureDeadline' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testCheckPassesForFutureDeadline' passed (0.0 seconds)
+Test Case 'TimeTests.testCheckThrowsTimeoutForPastDeadline' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testCheckThrowsTimeoutForPastDeadline' passed (0.0 seconds)
+Test Case 'TimeTests.testDeadlineInFutureHasPositiveRemainingInsideBudget' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testDeadlineInFutureHasPositiveRemainingInsideBudget' passed (0.0 seconds)
+Test Case 'TimeTests.testDeadlinesAreOrdered' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testDeadlinesAreOrdered' passed (0.0 seconds)
+Test Case 'TimeTests.testDurationConvertsToTimeInterval' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testDurationConvertsToTimeInterval' passed (0.0 seconds)
+Test Case 'TimeTests.testTimeBudgetMatchesRequirementTable' started at 2026-12-13 02:32:09.478
+Test Case 'TimeTests.testTimeBudgetMatchesRequirementTable' passed (0.0 seconds)
+Test Suite 'TimeTests' passed at 2026-12-13 02:32:09.478
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'debug.xctest' passed at 2026-12-13 02:32:09.478
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.103 (0.103) seconds
+Test Suite 'All tests' passed at 2026-12-13 02:32:09.478
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.103 (0.103) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
+执行 15 条测试（基线 15），0 失败；日志 build/verify-logic.log
+✔ 2/2 测试：JZCoreKit 断言
+
+✅ 判据全过
