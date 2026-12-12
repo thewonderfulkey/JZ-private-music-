@@ -396,6 +396,80 @@ final class JZMusicHelperUITests: XCTestCase {
         shot(app, "20-player-from-mini")
     }
 
+    // MARK: - 11 B 站榜单：点行后播放页身份与行同源（I21）
+
+    func test11BiliRowIdentity() throws {
+        let app = launchApp()
+        let header = app.staticTexts["Bilibili全站音乐榜"]
+        for _ in 0..<8 where !header.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(header.waitForExistence(timeout: 10), "发现页滚不到 Bilibili 全站音乐榜")
+        shot(app, "21-bili-section")
+
+        // 「查看全部」很多个：取和 B 站标题同一行的那个（纵向位置最接近）。
+        let headerY = header.frame.midY
+        let seeAll = app.buttons.matching(NSPredicate(format: "label == %@", "查看全部"))
+            .allElementsBoundByIndex
+            .filter { $0.isHittable }
+            .min { abs($0.frame.midY - headerY) < abs($1.frame.midY - headerY) }
+        guard let seeAll else {
+            XCTFail("B 站模块没有「查看全部」")
+            return
+        }
+        tapElement(seeAll)
+
+        let firstBiliRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "第 1 名"))
+            .firstMatch
+        XCTAssertTrue(firstBiliRow.waitForExistence(timeout: 25), "B 站榜单页没有第 1 名")
+        let parts = firstBiliRow.label.components(separatedBy: "，")
+        XCTAssertGreaterThanOrEqual(parts.count, 3, "B 站行 label 格式不对：\(firstBiliRow.label)")
+        let rowTitle = parts[1]
+        let rowSinger = parts[2]
+        shot(app, "22-bili-list")
+
+        tapElement(firstBiliRow)
+        let title = app.staticTexts["player-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 25), "点了 B 站榜单行，播放页没打开")
+        XCTAssertTrue(waitUntil(20) { !title.label.isEmpty },
+                      "播放页 20 秒还没显示歌名")
+        XCTAssertTrue(title.label == rowTitle || title.label.contains(rowTitle),
+                      "播放页歌名「\(title.label)」和榜单行「\(rowTitle)」不一致（串歌/换了身份）")
+        let artist = app.buttons["player-artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 10), "播放页没有歌手")
+        XCTAssertTrue(artist.label.contains(rowSinger.split(separator: ",").first.map(String.init) ?? rowSinger),
+                      "播放页歌手「\(artist.label)」和榜单行「\(rowSinger)」不一致")
+        shot(app, "23-bili-player")
+    }
+
+    // MARK: - 12 搜索：没提交前不许先出“没有找到”（I22）
+
+    func test12SearchDoesNotPrefillResult() throws {
+        let app = launchApp()
+        guard focusSearch(app) else {
+            XCTFail("找不到搜索框")
+            return
+        }
+        app.typeText("x")
+        sleep(3)
+        let notFound = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "没有找到")
+        ).firstMatch
+        XCTAssertFalse(notFound.exists,
+                       "只输入一个字母、还没按搜索，就先出了「\(notFound.label)」——看起来像自己开始搜索了")
+        XCTAssertTrue(visibleSearchField(app)?.exists == true,
+                      "输入一个字母后搜索框消失了")
+        shot(app, "24-typing-not-submitted")
+
+        // 真提交之后，输入态的提示要退场（进入搜索中/结果/空结果之一）。
+        let hint = app.staticTexts["输入完按「搜索」"]
+        submitSearch(app)
+        XCTAssertTrue(waitUntil(30) { !hint.exists },
+                      "按了搜索还停在“输入完按「搜索」”")
+        shot(app, "25-after-submit")
+    }
+
     // MARK: - helpers
 
     private func launchApp() -> XCUIApplication {

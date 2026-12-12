@@ -1,3 +1,26 @@
+### v2.4.228 / 406 · B 站播放 5 个实测 bug：22 秒无源、自动跳歌、伪源、封面不同源、未提交先出结果
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.4.228 / 406（文件名同源 iOS MARKETING_VERSION） |
+| 老板（12-12 11:56 群内录屏 + 人工实测 5 条） | ①加载太久 ②明明有歌、取流能取到却跳过 ③点播后封面和点播前不一样 ④《蓄势 ~ GEAR UP ~》时跳时能播 ⑤还没输完就自己搜索、键盘退出 |
+| **根因 ①（22 秒）** | 真机 `Documents/诊断/trace.log`：旧实现是串行 8s（主腿）→8s（跨平台）→6s（无损兜底），`恋人 / 只对你有感觉 / 小跳蛙 / 爱人错过 / 雨爱` 连着 7 首各 **22.0s** 才报"无源"；网恢复后同一首 **0.8s** 就取到 cyapi QQ。串行把三份超时叠成一次网络抖动的 22 倍 |
+| **根因 ②（自动跳歌）** | `handleNoSource()` 不分「没网」和「这首没源」，一律 `advanceAfterFailure()`。用户亲手点的歌也被切走，观感就是"明明有歌却跳了" |
+| **根因 ③（伪源/蓄势）** | 11:30 trace：妖狐酷我回 **MP3 5300kbps / 94,744,628B / 自称 11843s**；探针解不出时长 → `unverified` 被当"通过"，`allowLossless` 分支又把「kbps ≥ 601」当无损 → 起播 9 秒后缓存断流。上一次《蓄势》是繁简/全角身份键问题（已修），这次是**源本身不可能存在** |
+| **根因 ④（封面不同源）** | 行用 `item.cover/title/singer`；播放页用解析到的 `Song.picURL/name/singer` —— 同一个事实两个来源。12-11 只修了"行不被解析结果覆盖"，播放页这条腿没修 |
+| **根因 ⑤（未提交先出结果）** | `SearchView.content` 的「没有找到」分支条件是 `songs.isEmpty`：拼音刚敲一个字母、还没回车，就先弹「没有找到「x」」，看起来像自己开始搜索；这层内容替换（`idleView`→`ContentUnavailableView`）还会把键盘一起收走。联想面板又用了 `.scrollDismissesKeyboard(.immediately)`，面板一出现/刷新内容，偏移调整也会被当成滑动 |
+| 改法 ①（结构） | 取流只留**一条管线**：主腿 / 跨平台 / 真无损兜底三路**同时**跑，谁先过闸用谁（`withTaskGroup`，总时长由最长的一条决定，不再相加）；离线时 `NetworkReachability` 直接短路 |
+| 改法 ②（结构） | 新增 `PlaybackFailureKind` + `PlaybackRules.shouldAdvanceAfterFailure`：没网不跳、用户点的那首不跳、只有自动续播且连续没源才跳；没网按 2/5/10/20 秒退避重试同一首，换歌/暂停即取消 |
+| 改法 ③（结构） | 新增 `PlaybackSourceSanity`：MP3 物理上限 384kbps、有损 400、无损 6000；自报码率与"体积÷时长"两条都查；`isUsable(allowLossless:)` 的兜底只认真无损容器/真无损档，MP3 5300 再也不能冒充无损。平台给的 <60s 时长按垃圾值处理，不拿它反推体积 |
+| 改法 ④（结构） | `BiliSongResolver.displayIdentity`：解析结果只提供音频身份（platformID/duration），**展示字段（歌名/歌手/封面）全部由榜单行覆盖**；播放页、迷你条、队列、定位从此都读同一份 |
+| 改法 ⑤（结构） | 「没有找到」只在**真的提交过**且当前词就是提交词时出现；输入中显示「输入完按「搜索」」；清空同时清 `submittedKeyword`；联想面板改 `.interactively`（只认真拖） |
+| 闸（AI 亲手） | 新增 **R16**（联想面板禁 `.immediately`）、**R17**（B 站必须 `displayIdentity`、禁 `store(resolved,`）、**R18**（无源必须走 `shouldAdvanceAfterFailure` + 起播必须有体积/码率闸）；考试加 3 个红样本 + 1 个绿样本 |
+| 本机判据 | lint 闸 ✅（139 文件）+ 考试 ✅（R1–R18）；SelfTest **1964 通过 / 8 条已知 zlib**；mini **15/15**；`swiftc -parse` 7 个改动文件 ✅；UI 卫生 / pbxproj ✅ |
+| 模拟器走查 | UI 用例 **12 条**（新增 `test11BiliRowIdentity`、`test12SearchDoesNotPrefillResult`）；闸的期望清单同步成 12，考试 8 样本全过 |
+| 包闸 | 待 CI（包内二进制与上一版不同 + 包内 2.4.228/406） |
+| 出包 | 待 CI（logic / build / 模拟器证据三 job） |
+| 未验 | 真机上"没网 60 秒后自动接上同一首"的观感；B 站封面逐像素对比（用例只断言歌名/歌手同源 + 截图留证） |
+
 ### v2.4.226 / 404 · Bili 榜单行"加载时那份"不再被解析结果换掉
 
 | 项 | 值 |

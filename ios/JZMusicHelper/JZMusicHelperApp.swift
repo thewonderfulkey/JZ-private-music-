@@ -35,6 +35,7 @@ struct JZMusicHelperApp: App {
 
         LaunchBreadcrumbs.mark("app-init")
         ScrollTouchPolicy.install()
+        NetworkReachability.shared.install()
 
 
         let excludeFromBackup = !SettingsStore.shared.iCloudBackup

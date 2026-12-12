@@ -418,6 +418,55 @@ def bili_display_problems() -> list[str]:
     return out
 
 
+def playback_resilience_problems() -> list[str]:
+    """R16/R17/R18：键盘不被面板收走 + B 站播放身份同源 + 失败不替用户跳歌。"""
+    out: list[str] = []
+
+    # R16：联想面板不许在任何布局/内容变化时收键盘
+    if SUGGEST_VIEW_FILE.exists():
+        text = read_text(SUGGEST_VIEW_FILE)
+        if ".scrollDismissesKeyboard(.immediately)" in text:
+            out.append(
+                "Views/SearchTabView.swift  R16 联想面板用了 "
+                ".scrollDismissesKeyboard(.immediately) —— 面板一出现/刷新内容，滚动视图的"
+                "偏移调整也会被当成一次滑动，真机上就是「刚敲一个字母键盘没了、像自己开始搜索」；"
+                "只允许 .interactively（真的往下拖才收）"
+            )
+
+    # R17：B 站播放的展示字段必须由榜单行覆盖，不能把解析到的原曲直接塞进缓存
+    bili_service = ROOT / "Services/BiliChart.swift"
+    if bili_service.exists():
+        text = read_text(bili_service)
+        if "displayIdentity(" not in text:
+            out.append(
+                "Services/BiliChart.swift  R17 缺少 displayIdentity —— B 站播放必须把"
+                "歌名/歌手/封面覆盖成榜单行那一份，否则播放页封面和行不一致"
+            )
+        if "store(resolved," in text:
+            out.append(
+                "Services/BiliChart.swift  R17 把解析到的原曲直接存进了播放缓存 —— "
+                "展示字段会绕开榜单行，播放页封面又变；必须 store(display, ...)"
+            )
+
+    # R18：失败后是否换歌必须由唯一策略决定；不许回到"无源就 advance"
+    player = ROOT / "Services/AudioPlayer.swift"
+    if player.exists():
+        text = read_text(player)
+        if "func handleNoSource" in text and "shouldAdvanceAfterFailure(" not in text:
+            out.append(
+                "Services/AudioPlayer.swift  R18 无源处理没有走 "
+                "PlaybackRules.shouldAdvanceAfterFailure —— 用户点的那首会被自动跳过，"
+                "真机表现为「明明有歌却跳了」"
+            )
+        if "private func resolveStream" in text and "PlaybackSourceSanity.isPlausible(" not in text:
+            out.append(
+                "Services/AudioPlayer.swift  R18 起播前没有体积/码率合理性闸 —— "
+                "5300kbps 的 MP3 会混进来，播 9 秒卡住再被当成无源"
+            )
+
+    return out
+
+
 def diagnostics_leak_problems() -> list[str]:
     """R10：诊断状态不许参与产品判断（`hadLongGap` 这类"读数改行为"一律禁）。"""
     out: list[str] = []
@@ -650,6 +699,7 @@ def main() -> int:
     problems.extend(launch_image_problems())
     problems.extend(bili_first_load_problems())
     problems.extend(bili_display_problems())
+    problems.extend(playback_resilience_problems())
     problems.extend(diagnostics_leak_problems())
     problems.extend(startup_delay_problems())
     problems.extend(player_play_merge_problems())

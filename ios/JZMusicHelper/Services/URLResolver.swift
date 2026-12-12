@@ -172,8 +172,9 @@ enum SameSongCrossResolver {
 
 
     static func resolveWithDiagnostic(song: Song, quality: QualityLevel,
-                                      triedKeys: TriedKeys) async -> PlayOutcome {
-        await withTimeoutOrNil(totalTimeout) {
+                                      triedKeys: TriedKeys,
+                                      timeout: TimeInterval = totalTimeout) async -> PlayOutcome {
+        await withTimeoutOrNil(timeout) {
             let found = await candidateList(
                 song: song, quality: quality, triedKeys: triedKeys, forDownload: false)
             let candidates = found.songs
@@ -217,7 +218,7 @@ enum SameSongCrossResolver {
             return PlayOutcome(source: nil, diagnostic:
                 "候选 \(candidates.count) 条（搜索有货），但取流腿全空："
                 + failures.joined(separator: "；"))
-        } ?? PlayOutcome(source: nil, diagnostic: "跨平台超时（\(Int(totalTimeout))s）")
+        } ?? PlayOutcome(source: nil, diagnostic: "跨平台超时（\(Int(timeout))s）")
     }
 
 

@@ -1,5 +1,11 @@
 import Foundation
 
+/// 取流失败的两类原因。决定「换下一首」还是「停在这首等网」。
+enum PlaybackFailureKind: Sendable, Equatable {
+    case offline
+    case noSource
+}
+
 
 
 
@@ -142,6 +148,26 @@ enum PlaybackRules {
         consecutiveSkips >= max(1, limit)
     }
 
+    /// 取流失败后到底该不该换下一首。
+    ///
+    /// 2026-12-12 真机：连着 7 首各等 22 秒，然后每首都自动跳到下一首——用户看到的是
+    /// “明明有歌却跳过了”。根因是把「此刻没网」当成「这首歌没源」。
+    /// 规则：
+    /// - 没网：换歌没意义，停在这首等网回来；
+    /// - 用户亲手点的那首：不替他做决定，停在这首并给重试；
+    /// - 只有自动续播、且确实连续多首没源时才跳。
+    static func shouldAdvanceAfterFailure(kind: PlaybackFailureKind,
+                                          userInitiated: Bool,
+                                          consecutiveSkips: Int,
+                                          limit: Int) -> Bool {
+        if kind == .offline { return false }
+        if userInitiated { return false }
+        return !shouldStopAfterSkips(consecutiveSkips, limit: limit)
+    }
+
+    /// 没网/超时时的重试节奏（秒）；次数用完就停，交给用户点播放。
+    static let networkRetryDelays: [TimeInterval] = [2, 5, 10, 20]
+
 
 
 
@@ -250,11 +276,15 @@ enum PlaybackQualityRules {
         guard !src.url.isEmpty else { return false }
         if StreamEncryptionRules.isEncrypted(src.url) { return false }
         if isPlaceholder(src, songDurationSec: songDurationSec) { return false }
+        // 先过「这份文件合不合理」：MP3 不可能 5300kbps、94MB 不可能是 142 秒的歌。
+        // 这条闸以前没有，2026-12-12 真机上 妖狐酷我 MP3 5300kbps/11843s 就是这样混进来的：
+        // 探针解不出时长 → unverified → 直接起播 → 卡 9 秒 → 自动跳下一首。
+        guard PlaybackSourceSanity.isPlausible(src, songDurationSec: songDurationSec) else {
+            return false
+        }
         if isPlayable(src) { return true }
         guard allowLossless, allowsLosslessPlayback else { return false }
-        let fmt = src.format.lowercased()
-        if fmt.contains("flac") || fmt.contains("wav") { return true }
-        return src.quality == .lossless || src.kbps >= losslessFloorKbps
+        return PlaybackSourceSanity.isTrueLossless(src)
     }
 
 
@@ -295,7 +325,64 @@ enum PlaybackQualityRules {
 
 
 
+/// 「这份文件配不配当这首歌」的体积/码率常识闸。
+///
+/// 探针（`PlaybackCache.probe`）解不出时长时会返回 `unverified`，旧代码把 unverified 当成“通过”，
+/// 于是 94MB / 142s（≈5300kbps）的 MP3 也能起播，播 9 秒必卡，然后被当成“这首没源”跳走。
+/// 这里只用两个与网络无关的事实：容器有物理上限、体积反推的平均码率有上限。
+enum PlaybackSourceSanity {
+
+    /// MP3 的物理上限是 320kbps；留 20% 给容器/上报误差。
+    static let mp3MaxKbps: Int64 = 384
+    /// AAC/M4A 常见上限 320kbps，留同样的余量。
+    static let lossyMaxKbps: Int64 = 400
+    /// 无损（FLAC/WAV/ALAC）给到 Hi-Res 的余量。
+    static let losslessMaxKbps: Int64 = 6000
+    /// 无损档最低也要有 500kbps 才像真的（低于这个数的“无损”实际是 320k 冒充）。
+    static let losslessFloorKbps: Int64 = 500
+
+    static func isLosslessContainer(_ format: String) -> Bool {
+        let f = format.lowercased()
+        return f.contains("flac") || f.contains("wav") || f.contains("aiff")
+            || f.contains("alac") || f.contains("ape")
+    }
+
+    static func isMP3(_ format: String) -> Bool {
+        format.lowercased().contains("mp3")
+    }
+
+    /// 该容器下“自报码率”和“体积反推码率”的上限。
+    static func ceilingKbps(format: String, quality: QualityLevel) -> Int64 {
+        if isMP3(format) { return mp3MaxKbps }
+        if isLosslessContainer(format) { return losslessMaxKbps }
+        if quality == .lossless, !format.isEmpty { return losslessMaxKbps }
+        return lossyMaxKbps
+    }
+
+    static func isPlausible(_ src: StreamSource, songDurationSec: Int) -> Bool {
+        let ceiling = ceilingKbps(format: src.format, quality: src.quality)
+        if src.kbps > 0, src.kbps > ceiling { return false }
+        // 平台给的时长 <60s 多半是垃圾值（PlaybackAdmissionRules 也只把它当参考）：
+        // 拿 12s 去反推 10MB 的文件会说 6666kbps，把一首好歌误杀。体积闸只对可信时长生效。
+        guard src.totalBytes > 0, songDurationSec >= 60 else { return true }
+        let implied = src.totalBytes * 8 / Int64(songDurationSec) / 1000
+        return implied <= ceiling
+    }
+
+    /// 真无损：容器必须是能装无损的，且码率落在无损区间（未知码率按“可能是”放行）。
+    static func isTrueLossless(_ src: StreamSource) -> Bool {
+        let format = src.format.lowercased()
+        let containerOK = isLosslessContainer(format)
+            || (src.quality == .lossless && !isMP3(format) && !format.contains("aac")
+                && !format.contains("ogg") && !format.contains("wma"))
+        guard containerOK else { return false }
+        return src.kbps == 0 || (losslessFloorKbps...losslessMaxKbps).contains(src.kbps)
+    }
+}
+
+
 enum StreamEncryptionRules {
+
     static func isEncrypted(_ url: String) -> Bool {
         let lower = url.lowercased()
         if lower.contains(".mgg") { return true }

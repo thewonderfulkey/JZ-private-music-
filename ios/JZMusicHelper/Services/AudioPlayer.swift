@@ -464,6 +464,8 @@ final class PlayerEngine {
     private func play(queue songs: [Song], startAt start: Int, resumeAt: Double?) {
         guard !songs.isEmpty else { return }
         attachSystemIfNeeded()
+        cancelNetworkRetry()
+        userInitiatedPlay = true
         let target = min(max(start, 0), songs.count - 1)
         if resumeAt == nil,
            PlaybackRules.shouldReuseCurrentSong(currentID: currentSong?.id,
@@ -801,8 +803,11 @@ final class PlayerEngine {
 
 
     private func goTo(_ newIndex: Int, localURL: URL? = nil, streamURL: String? = nil,
-                      pauseFirst: Bool = true, recordHistory: Bool = true) {
+                      pauseFirst: Bool = true, recordHistory: Bool = true,
+                      userInitiated: Bool = true) {
         guard queue.indices.contains(newIndex) else { return }
+        cancelNetworkRetry()
+        userInitiatedPlay = userInitiated
 
         if mode == .shuffle, recordHistory, newIndex != index {
             shuffleHistory.recordAdvance(from: index)
@@ -1302,6 +1307,7 @@ final class PlayerEngine {
         self.source = source
         consecutiveSkips = 0
         sameSongSwitches = 0
+        cancelNetworkRetry()
 
         if !PlaybackCacheRules.isCacheBackedLocalSource(source.backendName) {
             cachedFileFallbacks = 0
@@ -1352,7 +1358,18 @@ final class PlayerEngine {
 
 
 
+    /// 取流只有这一条管线：主腿 / 跨平台 / 真无损兜底三路**同时**跑，谁先过闸用谁。
+    ///
+    /// 2026-12-12 真机 trace：旧实现是串行 8s → 8s → 6s，`恋人 / 只对你有感觉 / 小跳蛙 /
+    /// 雨爱…` 连着 7 首各等 22.0s 才说“无源”，然后自动跳下一首；网恢复后同一首 0.8s 就取到了。
+    /// 串行把三份超时叠起来，等于把一次网络抖动放大成 22 秒。
     private func resolveStream(for song: Song) async -> DownloadResolver.Resolved? {
+        if !NetworkReachability.shared.isOnline {
+            lastFailureKind = .offline
+            statusText = "现在没有网络，等网恢复…"
+            PlaybackTrace.shared.log("取流", "离线，停在这首等网")
+            return nil
+        }
 
         let rejectedURLs = (song.id == currentSong?.id) ? rejectedSourceURLs : []
         let rejectedFP = (song.id == currentSong?.id) ? rejectedFingerprints : []
@@ -1382,75 +1399,82 @@ final class PlayerEngine {
             var verified = false
             if case .match = probe.gate { verified = true }
             let total = src.totalBytes > 0 ? src.totalBytes : probe.totalBytes
+            var checked = src
+            checked.totalBytes = total
+            guard PlaybackSourceSanity.isPlausible(checked, songDurationSec: song.durationSec) else {
+                return .reject("体积/码率不像这首歌")
+            }
             return .pass(headHash: probe.headHash, totalBytes: total, verified: verified,
                          durationSec: probe.durationSec)
         }
 
+        let startedAt = Date()
+        let want = PlayerEngine.playbackQuality
 
-
-
-
-
-        var stageBegan = Date()
-        if let hit = await DownloadResolver.firstValidated(
-            song: song, want: PlayerEngine.playbackQuality, budget: 8,
-            validate: validator, log: log) {
-            PlaybackTrace.shared.log("起播阶段", String(
-                format: "首个过闸 %.1fs ← %@ %dkbps",
-                Date().timeIntervalSince(stageBegan), hit.source.backendName, hit.source.kbps))
-            if !PlaybackQualityRules.isTopTier(hit.source) {
-                PlaybackTrace.shared.log("起播低档",
-                    "\(song.name) ← \(hit.source.backendName) \(hit.source.kbps)kbps（先到先用）")
-            }
-            return hit
-        }
-        PlaybackTrace.shared.log("起播阶段", String(
-            format: "主腿全被拒/超时 %.1fs", Date().timeIntervalSince(stageBegan)))
-
-
-
-
-
-
-        stageBegan = Date()
-        let cross = await SameSongCrossResolver.resolveWithDiagnostic(
-            song: song, quality: PlayerEngine.playbackQuality, triedKeys: TriedKeys())
-        if let hit = cross.source, usable(hit) {
-            let gate = await validator(hit)
-            if gate.reason == nil {
-                PlaybackTrace.shared.log("起播阶段", String(
-                    format: "跨平台 %.1fs ← %@", Date().timeIntervalSince(stageBegan),
-                    hit.backendName))
-                return DownloadResolver.Resolved(source: hit, gate: gate)
-            }
-            log("跨平台被拒：\(gate.reason ?? "")")
-        } else {
-
-
-            PlaybackTrace.shared.log("跨平台", cross.source == nil
-                ? cross.diagnostic
-                : "候选被本地闸拒（体积·容器·档位）")
+        enum Leg: String, Sendable {
+            case main = "主腿"
+            case cross = "跨平台"
+            case lossless = "无损兜底"
         }
 
-
-
-
-
-        var losslessMiss = "也没有可用源"
-        if let lossless = await DownloadResolver.firstPlayable(
-            song: song, want: .lossless, allowLossless: true),
-           usable(lossless.source, allowLossless: true) {
-            let gate = await validator(lossless.source)
-            if gate.reason == nil {
-                PlaybackTrace.shared.log("无损兜底", "\(lossless.source.backendName) "
-                    + "\(lossless.source.kbps)kbps")
-                return DownloadResolver.Resolved(source: lossless.source, gate: gate)
+        let resolved = await withTaskGroup(of: (Leg, DownloadResolver.Resolved?).self) { group
+            -> DownloadResolver.Resolved? in
+            group.addTask {
+                let hit = await DownloadResolver.firstValidated(
+                    song: song, want: want, budget: NetTimeouts.standard,
+                    validate: validator, log: log)
+                return (.main, hit)
             }
-            log("无损被拒：\(gate.reason ?? "")")
-            losslessMiss = "候选被拒：\(gate.reason ?? "")"
+            group.addTask {
+                let cross = await SameSongCrossResolver.resolveWithDiagnostic(
+                    song: song, quality: want, triedKeys: TriedKeys(), timeout: 10)
+                guard let hit = cross.source, usable(hit) else {
+                    if cross.source != nil { log("跨平台候选被本地闸拒") }
+                    return (.cross, nil)
+                }
+                let gate = await validator(hit)
+                guard gate.reason == nil else { return (.cross, nil) }
+                return (.cross, DownloadResolver.Resolved(source: hit, gate: gate))
+            }
+            group.addTask {
+                guard let hit = await DownloadResolver.firstPlayable(
+                    song: song, want: .lossless, allowLossless: true),
+                      usable(hit.source, allowLossless: true) else { return (.lossless, nil) }
+                let gate = await validator(hit.source)
+                guard gate.reason == nil else { return (.lossless, nil) }
+                return (.lossless, DownloadResolver.Resolved(source: hit.source, gate: gate))
+            }
+
+            for await (leg, hit) in group {
+                if let hit {
+                    group.cancelAll()
+                    PlaybackTrace.shared.log("取流", String(
+                        format: "%@ 先过闸 %.1fs ← %@ %dkbps", leg.rawValue,
+                        Date().timeIntervalSince(startedAt), hit.source.backendName,
+                        hit.source.kbps))
+                    return hit
+                }
+            }
+            return nil
         }
-        PlaybackTrace.shared.log("无损兜底", losslessMiss)
-        return nil
+
+        guard let resolved else {
+            let offline = !NetworkReachability.shared.isOnline
+            lastFailureKind = offline ? .offline : .noSource
+            PlaybackTrace.shared.log("取流", String(
+                format: "%@（三路并行 %.1fs）",
+                offline ? "没网" : "没有可用源",
+                Date().timeIntervalSince(startedAt)))
+            return nil
+        }
+
+        lastFailureKind = .noSource
+        networkRetryAttempt = 0
+        if !PlaybackQualityRules.isTopTier(resolved.source) {
+            PlaybackTrace.shared.log("起播低档",
+                "\(song.name) ← \(resolved.source.backendName) \(resolved.source.kbps)kbps（先到先用）")
+        }
+        return resolved
     }
 
 
@@ -1662,7 +1686,7 @@ final class PlayerEngine {
         case .listLoop, .shuffle:
             guard let next = plannedNextForAdvance() else { return }
 
-            goTo(next, pauseFirst: false)
+            goTo(next, pauseFirst: false, userInitiated: false)
         case .heartbeat:
 
             heartbeat.trackEnded(listened: duration > 0 ? duration : currentTime, completed: true)
@@ -1700,11 +1724,13 @@ final class PlayerEngine {
     private func playHeartbeat(pick: HeartbeatEngine.Pick) {
         if let existing = queue.firstIndex(where: { $0.id == pick.song.id }) {
             guard existing != index else { return }
-            goTo(existing, localURL: pick.localURL, streamURL: pick.streamURL)
+            goTo(existing, localURL: pick.localURL, streamURL: pick.streamURL,
+                 userInitiated: false)
             return
         }
         queue.append(pick.song)
-        goTo(queue.count - 1, localURL: pick.localURL, streamURL: pick.streamURL)
+        goTo(queue.count - 1, localURL: pick.localURL, streamURL: pick.streamURL,
+             userInitiated: false)
     }
 
 
@@ -1751,7 +1777,7 @@ final class PlayerEngine {
         errorText = nil
         if queue.count > 1 {
             heartbeat.setNotice("暂无新歌，先按列表继续")
-            goTo((index + 1) % queue.count)
+            goTo((index + 1) % queue.count, userInitiated: false)
         } else {
             heartbeat.setNotice("暂无新歌，先重播这首")
             heartbeat.trackEnded(listened: duration > 0 ? duration : currentTime, completed: true)
@@ -1783,6 +1809,13 @@ final class PlayerEngine {
 
 
     private var skipLimit: Int { PlaybackRules.autoSkipLimit }
+
+    /// 这一次 load 是不是用户亲手点的（点行/点队列）。用户点的歌失败时不自动跳走。
+    private var userInitiatedPlay = false
+    private var lastFailureKind: PlaybackFailureKind = .noSource
+    private var networkRetryAttempt = 0
+    private var networkRetryTask: Task<Void, Never>?
+
 
 
 
@@ -1917,15 +1950,55 @@ final class PlayerEngine {
 
 
     private func handleNoSource() {
-        PlaybackTrace.shared.log("无源", currentSong?.name ?? "—")
+        PlaybackTrace.shared.log("无源",
+            "\(currentSong?.name ?? "—") · \(lastFailureKind == .offline ? "没网" : "无源")")
         consecutiveSkips += 1
-        errorText = PlaybackRules.skipMessage(consecutiveSkips, limit: skipLimit)
         isPlaying = false
-        if PlaybackRules.shouldStopAfterSkips(consecutiveSkips, limit: skipLimit) {
+        let userPick = userInitiatedPlay
+        let advance = PlaybackRules.shouldAdvanceAfterFailure(
+            kind: lastFailureKind, userInitiated: userPick,
+            consecutiveSkips: consecutiveSkips, limit: skipLimit)
+
+        if lastFailureKind == .offline {
+            errorText = "现在没有网络，已停在这首；网一回来会自动接着取源。"
+            scheduleNetworkRetry()
+        } else if userPick {
+            errorText = "《\(currentSong?.name ?? "这首")》暂时没取到音源，已停在这首；点播放可重试。"
+        } else {
+            errorText = PlaybackRules.skipMessage(consecutiveSkips, limit: skipLimit)
+        }
+
+        guard advance else {
             endResolveBackgroundTask()
+            updateNowPlaying()
             return
         }
         advanceAfterFailure()
+    }
+
+    /// 没网时按 2/5/10/20 秒退避重试同一首；换歌/暂停/开始新歌都会取消。
+    private func scheduleNetworkRetry() {
+        guard networkRetryTask == nil,
+              networkRetryAttempt < PlaybackRules.networkRetryDelays.count else { return }
+        let attempt = networkRetryAttempt
+        networkRetryAttempt += 1
+        let delay = PlaybackRules.networkRetryDelays[attempt]
+        let expectedSongID = currentSong?.id
+        networkRetryTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard let self, !Task.isCancelled else { return }
+            self.networkRetryTask = nil
+            guard !self.isPlaying,
+                  self.currentSong?.id == expectedSongID else { return }
+            PlaybackTrace.shared.log("网络重试", "第 \(attempt + 1) 次")
+            self.beginLoad()
+        }
+    }
+
+    private func cancelNetworkRetry() {
+        networkRetryTask?.cancel()
+        networkRetryTask = nil
+        networkRetryAttempt = 0
     }
 
 
@@ -1999,7 +2072,7 @@ final class PlayerEngine {
         guard let next = PlaybackRules.nextIndex(
             count: queue.count, current: index, mode: mode,
             randomIn: { Int.random(in: $0) }) else { return }
-        goTo(next)
+        goTo(next, userInitiated: false)
     }
 
 
@@ -2337,3 +2410,4 @@ final class PlayerEngine {
         )
     }
 }
+

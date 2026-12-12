@@ -509,7 +509,7 @@ jobs:
           find build/uitest-attachments -name '*.png' -exec cp {} evidence-shots/ \; 2>/dev/null || true
           ls -l evidence-shots/ || true
 
-      - name: UI 测试闸（0 失败 / 0 跳过 / 10 条都真跑）
+      - name: UI 测试闸（0 失败 / 0 跳过 / 12 条都真跑）
         # 2026-12-11：原来 UI 测试失败只打 warning，job 照样绿，「走查通过」可以什么都没验。
         # 现在交给闸判：用例没跑到、failed、skipped、退出码非 0，任何一种都让这个 job 红。
         if: always()

@@ -559,6 +559,81 @@ def main() -> int:
         if code != 1 or "R15" not in out:
             failures.append(f"R15 没拦住（访问器无锁）：exit={code}\n{out[:500]}")
 
+    # 32) 联想面板用 .immediately 收键盘 → 必须红（R16：刚敲一个字母键盘就没了）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift",
+              "struct SearchView { func f() { panel.scrollDismissesKeyboard(.immediately) } }\n")
+        write(root, "Views/BiliChartView.swift", BILI_PLAIN)
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 1 or "R16" not in out:
+            failures.append(f"R16 没拦住（联想面板立即收键盘）：exit={code}\n{out[:500]}")
+
+    # 33) B 站播放没把展示字段覆盖成榜单行 → 必须红（R17：播放页封面和行不一致）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_PLAIN)
+        write(root, "Services/BiliChart.swift",
+              "enum BiliSongResolver { static func song() { BiliChartResolveCache.shared.store(resolved, for: id) } }\n")
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 1 or "R17" not in out:
+            failures.append(f"R17 没拦住（B 站展示身份不同源）：exit={code}\n{out[:500]}")
+
+    # 34) 无源处理没走唯一策略 → 必须红（R18：用户点的歌被自动跳过）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_PLAIN)
+        write(root, "Services/AudioPlayer.swift",
+              "func handleNoSource() { advanceAfterFailure() }\n")
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 1 or "R18" not in out:
+            failures.append(f"R18 没拦住（无源直接跳歌）：exit={code}\n{out[:500]}")
+
+    # 35) 三条都合规 → 必须绿
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/Tokens.swift", TOKENS_DEF)
+        write(root, "Views/SplashView.swift", SPLASH_DEF)
+        write(root, "Views/SearchTabView.swift", SUGGEST_OK)
+        write(root, "Views/BiliChartView.swift", BILI_PLAIN)
+        write(root, "Services/BiliChart.swift",
+              "enum BiliSongResolver { static func displayIdentity() {} }\n")
+        write(root, "Services/AudioPlayer.swift",
+              "func play(queue songs: [Song], startAt start: Int) { "
+              "play(queue: songs, startAt: start, resumeAt: nil) }\n"
+              "func play(queue songs: [Song], startAt start: Int, positionSeconds: Double) { "
+              "play(queue: songs, startAt: start, resumeAt: positionSeconds) }\n"
+              "private func play(queue songs: [Song], startAt start: Int, resumeAt: Double?) { }\n"
+              "func handleNoSource() { _ = PlaybackRules.shouldAdvanceAfterFailure(); "
+              "_ = PlaybackSourceSanity.isPlausible() }\n")
+        write(root, "LaunchScreen.storyboard", LAUNCH_SB_IMAGE)
+        write(root, "Assets.xcassets/LaunchPaper.colorset/Contents.json", COLORSET_FIXED)
+        write(root, "Assets.xcassets/LaunchMarkSolid.imageset/Contents.json", MARK_SINGLE)
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R16/R17/R18 合规样本没绿：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:

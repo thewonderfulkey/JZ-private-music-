@@ -47,7 +47,7 @@ def main() -> int:
     failures = 0
 
     print("UI 测试闸考试：")
-    if not expect("10 条全过 → 放行", fake_log(all_pass()), "0", True):
+    if not expect("全部用例通过 → 放行", fake_log(all_pass()), "0", True):
         failures += 1
 
     broken = all_pass()
@@ -82,7 +82,7 @@ def main() -> int:
                   "UITEST_EXIT=65"):
         failures += 1
 
-    if not expect("空日志 → 红且 10 条全点名", "", "0", False, "test01LaunchAndAllTabs"):
+    if not expect("空日志 → 红且逐条点名", "", "0", False, "test01LaunchAndAllTabs"):
         failures += 1
 
     print()

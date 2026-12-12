@@ -29,6 +29,8 @@
 | I18 | 浅色主题启动不先黑再白；启动图与开屏同色 | B：启动/首屏截图（R5 闸已静态守） |
 | I19 | 搜索联想面板从搜索框下方展开，不从屏幕顶掉下来 | B：联想截图（R6 闸已静态守） |
 | I20 | 榜单行封面/歌名只认榜单那份，不被解析结果覆盖 | B：点歌返回后榜单截图（R9 闸已静态守） |
+| I21 | B 站点一行后，播放页歌名/歌手/封面与该行同源（不串歌、不换封面） | A：`test11BiliRowIdentity`（行 label 拆出歌名/歌手，播放页逐字对）+ B 截图对照 |
+| I22 | 搜索没提交前不出「没有找到」，键盘不被内容替换收走 | A：`test12SearchDoesNotPrefillResult`（只输 `x` → 不得出现「没有找到」；提交后输入态提示必须退场） |
 
 ## 二、功能地图（Feature Map：入口 → 功能）
 
@@ -78,6 +80,8 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | E26 | 迷你播放条 | 播放后出现，点开播放页 | A | PASS（A，run 468） |
 | E27 | 元数据编辑 | 从行「更多」进入编辑页 | A+B | 未覆盖 |
 | E28 | 下载选择 sheet | 点下载 → sheet 出现 | A+B | 未覆盖 |
+| E29 | B 站整行身份 | 发现页滚到 B 站 → 查看全部 → 点第 1 名 → 播放页歌名/歌手 = 行 | A+B | 待本轮 CI |
+| E30 | 搜索未提交 | 输 `x` 不出现「没有找到」；提交后提示退场 | A+B | 待本轮 CI |
 
 > 说明：状态只认机器断言（A）真跑过；B 类截图只能人工判，标「未断言/人工」。上表 **未覆盖** 的条目（E05/E10/E14/E15/E16/E21/E23–E25/E27/E28）本轮没有机器检查，**不许写成 PASS**。
 
@@ -89,7 +93,7 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | G2 本机逻辑自测 | `bash tools/dev/verify.sh` | 182 section / 1964 断言 / 仅 8 条 WSL 桩 / exit 0 |
 | G3 CI 逻辑测试 | run 的 `logic-tests` job | success |
 | G4 CI 类型编译 + 出包 | run 的 `build unsigned ipa` job | success |
-| G5 CI 模拟器走查 | run 的 `模拟器截图（证据）` job + `tools/ios/uitest_gate.py` | job success 且 10/10 用例真跑、0 失败、0 跳过（failed / skipped / 没跑到 / UITEST_EXIT≠0 都判红） |
+| G5 CI 模拟器走查 | run 的 `模拟器截图（证据）` job + `tools/ios/uitest_gate.py` | job success 且 **12/12** 用例真跑、0 失败、0 跳过（failed / skipped / 没跑到 / UITEST_EXIT≠0 都判红） |
 | G6 截图判据 | `evidence/<版本>/shots/` | 重点路径每张与边界表对照无异常 |
 | G7 裁判 | `manifest.json` + 裁判 Agent | VERDICT=PASS |
 
@@ -99,6 +103,10 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 |---|---|---|---|
 | 2026-12-11 | 旧 UI 用例按 `app.tabBars` 找自定义 TabBar，模拟器上空跑 | 没给 TabBar 控件稳定标识，也没验证用例真能点到 | 新 UI 套件 + `tab-*` 标识；G5 要求 XCTest 真跑出用例结果 |
 | 2026-12-11 | `evidence.py` 白名单 4 条 vs `verify.sh` 8 条 | 同一事实两个真值源 | `tools/ios/known_fail.txt` 单一来源 |
+| 2026-12-12 | B 站点一行，播放页封面/歌名变了 | 行与播放页两个展示来源 | R17 + `test11BiliRowIdentity` |
+| 2026-12-12 | 7 首各等 22s 后自动跳过 | 串行取流 + 失败一律跳歌 | 取流并行管线 + R18 + mini 断言 |
+| 2026-12-12 | 《蓄势》时跳时能播（5300kbps MP3 混入） | unverified 当通过 + 高码率当无损 | `PlaybackSourceSanity` + R18 + mini 断言 |
+| 2026-12-12 | 搜索没输完先出「没有找到」、键盘消失 | 空结果条件用 `songs.isEmpty`；面板 `.immediately` | R16 + `test12SearchDoesNotPrefillResult` |
 | （待补） |  |  |  |
 | 2026-12-11 | 模拟器封面高频加载时 App 崩溃（8 份 .ips 同一 4 帧路径） | 后台封面线程与主线程并发写 Swift Dictionary；`rowFacts`/`items` 也在后台被读 | R15（裸访问/无锁都红）+ 缓存访问器 + `localFileURL`/`localCoverURL` 改 `@MainActor` + 三个考试样本 |
 | 2026-12-11 | UI 测试跑了 10 条、失败了也**不会让 job 红**（只打 warning） | 软闸 + 用例 7/10 只断言「App 还在前台」，两件事叠起来，「走查通过」可以什么都没验 | G5 变硬：`tools/ios/uitest_gate.py`（failed / skipped / 没跑到 / 退出码非 0 都红）+ `uitest_gate_test.py` 8 样本考试 + 10 条用例逐条补用户可见断言 |

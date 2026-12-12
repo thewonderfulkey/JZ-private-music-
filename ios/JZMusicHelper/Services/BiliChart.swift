@@ -211,11 +211,23 @@ actor BiliChartResolveCache {
 
 enum BiliSongResolver {
 
+    /// B 站榜单的展示身份只认榜单这一份：行里显示什么封面/歌名/歌手，播放页就必须是什么。
+    ///
+    /// 2026-12-12 真机：行里是 B 站 MV 封面，点进去播放页换成了解析到的专辑封面——同一个事实两个来源。
+    /// 现在解析结果只提供“音频身份”（platformID/duration），展示字段全部由榜单行覆盖。
+    static func displayIdentity(_ resolved: Song, for item: BiliChartItem) -> Song {
+        resolved.with(name: item.title,
+                      singer: item.singer,
+                      album: item.album,
+                      picURL: item.cover)
+    }
+
     static func song(for item: BiliChartItem) async -> Song? {
         if let hit = await BiliChartResolveCache.shared.song(for: item.id) { return hit }
         guard let resolved = await TrackSeedResolver.song(for: item.seed) else { return nil }
-        await BiliChartResolveCache.shared.store(resolved, for: item.id)
-        return resolved
+        let display = displayIdentity(resolved, for: item)
+        await BiliChartResolveCache.shared.store(display, for: item.id)
+        return display
     }
 }
 

@@ -31,6 +31,8 @@ EXPECTED_TESTS = (
     "test08BackgroundResume",
     "test09Sidebar",
     "test10MiniPlayer",
+    "test11BiliRowIdentity",
+    "test12SearchDoesNotPrefillResult",
 )
 
 CASE_RE = re.compile(
