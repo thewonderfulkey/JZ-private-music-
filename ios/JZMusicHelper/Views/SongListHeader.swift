@@ -174,8 +174,6 @@ struct SongHeaderSearch: View {
                 .foregroundStyle(.tertiary)
                 .opacity(metaText == nil ? 0 : 1)
                 .accessibilityHidden(metaText == nil)
-                .frame(height: metaText == nil ? 0 : nil, alignment: .leading)
-                .clipped()
         }
     }
 }

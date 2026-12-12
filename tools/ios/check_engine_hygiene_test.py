@@ -737,6 +737,26 @@ def main() -> int:
         if code != 0:
             failures.append(f"R20 合规样本没绿：exit={code}\n{out[:500]}")
 
+    # 40) 计数行用条件高度 → 必须红（R20：段头高度一变，List 重配段头，焦点照样丢）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SongListHeader.swift",
+              LIST_SEARCH_OK
+              + "struct SongHeaderSearch: View {\n"
+              "    var body: some View {\n"
+              "        VStack {\n"
+              "            ListSearchField(state: $search)\n"
+              "            Text(metaText ?? \" \")\n"
+              "                .opacity(metaText == nil ? 0 : 1)\n"
+              "                .frame(height: metaText == nil ? 0 : nil)\n"
+              "        }\n"
+              "    }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R20" not in out:
+            failures.append(f"R20 没拦住（计数行条件高度）：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:

@@ -46,13 +46,32 @@ class PhoneLease:
             except FileExistsError:
                 pass
             holder, age = self._holder_and_age()
-            if age > self.ttl:
-                print(f"lease 过期 {age:.0f}s（{holder}），抢占", file=sys.stderr)
+            if age > self.ttl or not self._holder_alive():
+                print(f"lease 过期或持有进程已死（{holder}，{age:.0f}s），抢占", file=sys.stderr)
                 self.path.unlink(missing_ok=True)
                 continue
             if time.monotonic() > deadline:
                 raise TimeoutError(f"手机被 {holder} 占用 {age:.0f}s，等锁超时")
             time.sleep(2)
+
+    def _holder_alive(self) -> bool:
+        """持有者进程还在不在。Agent 被 kill 时会留下锁文件，不能让下一个人白等 20 分钟。"""
+        try:
+            info = json.loads(self.path.read_text(encoding="utf-8"))
+            pid = int(info.get("pid", 0))
+        except Exception:  # noqa: BLE001
+            return True
+        if pid <= 0:
+            return True
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+        except OSError:
+            return False
+        return True
 
     def _read_owner(self) -> str:
         try:

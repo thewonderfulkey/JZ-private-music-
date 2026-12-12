@@ -485,6 +485,12 @@ def search_header_shape_problems() -> list[str]:
             "Views/SongListHeader.swift  R20 计数行没有常驻的透明度开关 —— "
             "找不到「.opacity(metaText == nil ? 0 : 1)」，这道闸的写法被绕开了"
         )
+    if re.search(r"\.frame\(height:\s*metaText == nil \? 0", block):
+        out.append(
+            "Views/SongListHeader.swift  R20 计数行用了条件高度 —— "
+            "段头高度一变，List 会重新配置段头，TextField 照样在第一个字符丢焦点"
+            "（2.4.230 真机实测）；高度必须恒定，只许改透明度"
+        )
     return out
 
 
