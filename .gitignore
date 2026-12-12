@@ -115,3 +115,6 @@ evidence/*/ipa/
 !evidence/*/simulator/build/
 !evidence/*/simulator/build/**
 
+# 真机音乐备份（26GB，只在本机；绝不入库）
+Download_backup/
+

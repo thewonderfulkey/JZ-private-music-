@@ -3,16 +3,19 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G13 / G19 五道闸，G04–G18 按同一模板（规则 + 考试 + 本文件一段）补。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸，G04–G18 其余各道按同一模板（规则 + 考试 + 本文件一段）补。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
+> G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 
-## 四道闸
+## 七道闸
 
 | 编号 | 闸 | 扫描范围 | 对应需求 |
 |---|---|---|---|
 | G01 | 内联数字 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-007 |
 | G02 | 视图层禁用 API | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**` | NFR-ARCH-005 |
 | G03 | 静默失败 | `.../JZCoreKit/Sources/JZCore/**`、`.../JZCoreKit/Sources/JZDomain/**`、`.../JZMusicUI/Sources/JZNetwork/**` | NFR-REL-001 |
+| G05 | 单例白名单 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-013 |
+| G10 | 诊断进判断 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-005 |
 | G13 | 文档追溯 | 业务源码改动 vs docs/requirements/** + 豁免登记 | NFR-ARCH-010 |
 | G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
 
@@ -52,6 +55,27 @@
 - **对应 NFR**：NFR-REL-001（失败可见，禁止静默与假成功）；架构 §7.5 禁止清单。
 - **考试**：`g03_silent_failure_test.py`。红样本 = `try?` / `catch {}` / `catch { }` / 跨行空 catch 逐行被抓；绿样本 = `try await`、`catch { return }`、`catch { throw ... }`、`catch let error { ... }`；范围样本 = JZUI 里的 `try?` 必须绿；另验两种逃逸标记。
 
+## G05 单例白名单
+
+- **抓什么**：新增的全局单例 / 可写全局 —— `public static let shared`、`static var shared`、`nonisolated static let shared`、`static private(set) var shared`、`class var shared`、`static let instance = …`，以及**文件级（花括号深度 0）的 `var`**（例：`var globalSettings = SettingsStore()`）。
+- **为什么编译器管不了**：`static let shared = SettingsStore()` 与「`AppContainer` 构造一次再往下注入」都是合法 Swift，编译结果一模一样；编译器不问这个实例到底有几份。旧版两份 `SettingsStore`（`play_mode` / `quality` 两个真值源）就是第二个 `shared` 长出来的。
+- **口径边界（会抓 / 不抓）**：名字按整词判，`sharedDefaults` / `instanceCount` / `myShared` 不算；`static var` 的其它名字（例：`public static var barItems` 计算属性）、`static let` 普通常量（例：`static let iso8601 = ISO8601DateFormatter()`）、普通实例属性、`@State` / `@Environment` / `@AppStorage` 都不抓 —— 本闸只认「单例命名（shared/instance）」和「文件级可写 `var`」两类。
+- **逃逸标记**：`// singleton-ok`，**必须与违规同一行**；标记后写清「唯一持有者是谁、为什么必须单例」。它只放行同一行的那一个声明，不放行同文件其它行。
+- **对应 NFR**：NFR-ARCH-013（全局状态收敛：核心服务经唯一入口暴露，禁止多处各自持有可写副本）；架构 §5.13、§11.4。
+- **考试**：`g05_singleton_whitelist_test.py`。红样本 = 六种单例写法（含 `private(set)` / `class var`）逐行被抓 + 文件级 `var` 被抓；绿样本 = 注入式写法、`static let` 普通常量、注释/字符串里的写法、`sharedDefaults` 不误伤、类型内部 `var` 不误伤；范围样本 = Widget / Tests 绿（闸只管 Sources 与 App）；另验同行逃逸绿、标记只放行同一行。
+
+## G10 诊断进判断
+
+- **抓什么**：`Diagnostics` 的读 API（`recent` / `export` / `read` / `entries`）出现在诊断实现文件之外 —— 产品逻辑拿诊断读数做判断（旧版「下载列表有时 80 行、有时 8 行」的复发点）。
+- **为什么编译器管不了**：读诊断和写诊断都是合法方法调用，类型系统不会问「这个读值有没有进 `if`」。结构解是端口只写（架构 §5.14 的 `DiagnosticsWriting`），本闸兜文本级残余。
+- **口径（可执行的那一句）**：去注释、去字符串后，① 任何 `.recent(` 都红（这个名字在本仓库唯一指向诊断缓冲，包括 `DiagnosticsLive().recent(`）；② `.export(` / `.read(` / `.entries(` 在**接收者链含 `diagnostic` / `diag` / `export`** 时红（`diagnostics.read(`、`container.diagnostics.export(`、`exporter.export(`），`fileStore.read(at:)` 这类普通读取不误伤。
+- **允许清单**：只有 `ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DiagnosticsLive.swift`（整文件跳过，唯一的合法实现处）。**别往路径白名单里加文件** —— 加多了闸就退化成一张名单。
+- **新增合法读点怎么做（M1 导出页）**：在读取那一行写 `// diagnostics-read-ok`，并写清「给哪个页面/探针用、为什么不会进业务分支」。M1 的 Diagnostics 导出页读 `recent` / `export` 时会红，标了标记即放行；**合法读点 = 文件里的显式标记 + 用途说明，不是路径白名单**。
+- **逃逸标记**：`// diagnostics-read-ok`，必须与读取调用同一行。
+- **对应 NFR**：NFR-ARCH-005（视图不做业务判定；诊断读数不得进入判断分支）；架构 §5.14、§11.4。
+- **考试**：`g10_diagnostics_read_test.py`。红样本 = 视图模型 `diagnostics.recent(`、`exporter.export(`、`container.diagnostics.read(`、`.entries(`、临时构造 `DiagnosticsLive().recent(`；绿样本 = `diagnostics.record(...)`（写）与 `files.read(at:)`（普通读）必须绿 —— 防误伤；白名单文件实现读 API 绿；注释/字符串绿；Widget 越界绿；另验同行逃逸绿、标记写在上一行仍红。
+- **已知限制**：`export` / `read` / `entries` 三个名字太通用，只按接收者判 —— `let p = container.diagnostics; p.entries()` 这种先赋别名再读的写法抓不到（`recent` 不受影响：任何 `.recent(` 都红）。结构解仍是「产品逻辑拿到的端口只有写口」。
+
 ## G13 文档追溯
 
 - **抓什么**：改了业务源码，但同一次变更没改需求文档、也没登记豁免（「代码改了文档没改」，NFR-ARCH-010）。
@@ -88,13 +112,15 @@
 ## 怎么跑
 
 ```bash
-# 仓库根目录：5 道闸 + 5 场考试，全绿 exit 0
+# 仓库根目录：7 道闸 + 7 场考试，全绿 exit 0
 python tools/gates/run_all.py
 
 # 单道闸（也能独立跑）
 python tools/gates/g01_inline_numbers.py --root <repo>
 python tools/gates/g02_view_layer_apis.py --root <repo>
 python tools/gates/g03_silent_failure.py --root <repo>
+python tools/gates/g05_singleton_whitelist.py --root <repo>
+python tools/gates/g10_diagnostics_read.py --root <repo>
 python tools/gates/g13_doc_trace.py --root <repo>
 python tools/gates/g13_doc_trace.py --root <repo> --changed "ios-v3/App/X.swift,docs/requirements/Y.md"
 python tools/gates/g13_doc_trace.py --root <repo> --base origin/main
@@ -102,10 +128,12 @@ python tools/gates/g13_doc_trace.py --root <repo> --worktree
 
 # 单场考试
 python tools/gates/g01_inline_numbers_test.py
+python tools/gates/g05_singleton_whitelist_test.py
+python tools/gates/g10_diagnostics_read_test.py
 ```
 
 - 只用 Python 3 标准库，不联网；考试全部在 `tempfile` 临时目录里造样本，**不写仓库内文件**。
-- 单次全跑约 3 秒（目标 < 10 秒）。
+- 单次全跑约 9–10 秒（14 项，每项一个 Python 子进程；G05/G10 的考试各起 6–8 个红/绿样本子进程）。目标仍是 < 10 秒，变慢先看单项耗时。
 - 全部脚本 `python -m py_compile` 通过。
 
 ## 范围与已知限制（别把闸当编译器）

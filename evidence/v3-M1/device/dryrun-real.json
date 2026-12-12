@@ -1,0 +1,114 @@
+{
+  "categories" : [
+    {
+      "category" : "favorites",
+      "copied" : 0,
+      "filesExpected" : 0,
+      "filesPresent" : 0,
+      "issues" : [
+
+      ],
+      "read" : 252,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "recentPlays",
+      "copied" : 0,
+      "filesExpected" : 0,
+      "filesPresent" : 0,
+      "issues" : [
+
+      ],
+      "read" : 50,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "searchHistory",
+      "copied" : 0,
+      "filesExpected" : 0,
+      "filesPresent" : 0,
+      "issues" : [
+
+      ],
+      "read" : 20,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "recognizeHistory",
+      "copied" : 0,
+      "filesExpected" : 0,
+      "filesPresent" : 0,
+      "issues" : [
+
+      ],
+      "read" : 36,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "importedPlaylists",
+      "copied" : 0,
+      "filesExpected" : 0,
+      "filesPresent" : 0,
+      "issues" : [
+
+      ],
+      "read" : 1,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "downloadRecords",
+      "copied" : 0,
+      "filesExpected" : 688,
+      "filesPresent" : 688,
+      "issues" : [
+
+      ],
+      "read" : 688,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "settings",
+      "copied" : 0,
+      "filesExpected" : 0,
+      "filesPresent" : 0,
+      "issues" : [
+
+      ],
+      "read" : 12,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "companions",
+      "copied" : 0,
+      "filesExpected" : 1359,
+      "filesPresent" : 1359,
+      "issues" : [
+
+      ],
+      "read" : 0,
+      "status" : "ok",
+      "verified" : 0
+    },
+    {
+      "category" : "playbackCache",
+      "copied" : 0,
+      "filesExpected" : 21,
+      "filesPresent" : 21,
+      "issues" : [
+
+      ],
+      "read" : 21,
+      "status" : "ok",
+      "verified" : 0
+    }
+  ],
+  "legacyFingerprint" : "262755ae01a4db5",
+  "mode" : "dry-run"
+}

@@ -13,6 +13,7 @@ final class AppContainer {
     let diagnostics: DiagnosticsPort
     let network: HTTPTransport
     let audio: AudioPlayerPort
+    let settings: SettingsStore
     let features: FeatureFactory
     let rootViewModel: RootViewModel
 
@@ -21,6 +22,7 @@ final class AppContainer {
         diagnostics = DiagnosticsLive()
         network = URLSessionHTTPClient()
         audio = AudioPortLive()
+        settings = SettingsStore(files: files, diagnostics: diagnostics)
         features = FeatureFactory()
         rootViewModel = features.makeRootViewModel()
     }

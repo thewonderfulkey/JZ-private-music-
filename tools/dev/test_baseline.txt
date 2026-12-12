@@ -1,3 +1,4 @@
-# M0 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
+# M1 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
 # verify.sh 的 logic 判据解析 swift test 的 "Executed N tests, with 0 failures"。
-min_tests=15
+# M0 = 15；M1 新增 FileStore/Settings/Migration 断言后 = 31。
+min_tests=31

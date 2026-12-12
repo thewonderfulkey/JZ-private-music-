@@ -40,7 +40,7 @@ permissions:
 
 jobs:
   gates:
-    name: gates（5 道闸 + 考试 + pbxproj + 旧线冻结）
+    name: gates（静态闸 + 考试 + pbxproj + 旧线冻结）
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

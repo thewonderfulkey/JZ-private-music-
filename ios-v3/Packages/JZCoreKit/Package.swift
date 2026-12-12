@@ -11,6 +11,7 @@ let package = Package(
     targets: [
         .target(name: "JZCore"),
         .target(name: "JZDomain", dependencies: ["JZCore"]),
+        .executableTarget(name: "MigrationDryRun", dependencies: ["JZCore", "JZDomain"]),
         .testTarget(name: "JZCoreTests", dependencies: ["JZCore"]),
         .testTarget(name: "JZDomainTests", dependencies: ["JZDomain"]),
     ]

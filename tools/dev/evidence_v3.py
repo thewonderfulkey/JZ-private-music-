@@ -93,6 +93,51 @@ def collect_screenshots(root: Path, evidence: Path) -> list[dict]:
     return shots
 
 
+def device_dryrun_entry(root: Path, evidence: Path) -> dict:
+    path = evidence / "device" / "dryrun-real.json"
+    issues: list[str] = []
+    counts: dict[str, dict] = {}
+    ok = False
+    if not path.is_file():
+        issues.append("缺少 device/dryrun-real.json")
+    else:
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            report = {}
+            issues.append(f"JSON 解析失败：{exc}")
+        categories = report.get("categories", [])
+        names = ["favorites", "recentPlays", "searchHistory", "recognizeHistory",
+                 "importedPlaylists", "downloadRecords", "settings", "companions", "playbackCache"]
+        by_name = {item.get("category"): item for item in categories}
+        for name in names:
+            if name not in by_name:
+                issues.append(f"缺类别 {name}")
+        if len(categories) != len(names):
+            issues.append(f"类别数 {len(categories)} != {len(names)}")
+        if any(item.get("status") != "ok" for item in categories):
+            issues.append("有类别 status != ok")
+        downloads = by_name.get("downloadRecords", {})
+        if downloads.get("filesExpected") != downloads.get("filesPresent"):
+            issues.append("下载记录数 != 实际文件数")
+        counts = {name: {"read": by_name.get(name, {}).get("read", 0),
+                         "filesPresent": by_name.get(name, {}).get("filesPresent", 0),
+                         "filesExpected": by_name.get(name, {}).get("filesExpected", 0)}
+                  for name in names}
+        ok = not issues
+    return {
+        "id": "device/dryrun-real.json",
+        "command": ("swift run --package-path ios-v3/Packages/JZCoreKit MigrationDryRun "
+                    "--root <v2.4.234 真机快照> --listing <真机目录清单> --prefs <真机 UserDefaults plist>"),
+        "ok": ok,
+        "exit_code": 0 if ok else 1,
+        "log": str(path.relative_to(root)) if path.is_file() else None,
+        "sha256": sha256(path) if path.is_file() else None,
+        "counts": counts,
+        "missing_result_lines": issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--round", required=True)
@@ -116,7 +161,7 @@ def main() -> int:
                   [r"✔ 1/2", r"✔ 2/2", r"判据全过"]),
         log_entry(root, evidence, "gates.txt",
                   "python tools/gates/run_all.py && python tools/ios/check_pbxproj_v3.py",
-                  [r"全绿：5 道闸 \+ 5 场考试", r"pbxproj 检查通过"]),
+                  [r"全绿：\d+ 道闸 \+ \d+ 场考试", r"pbxproj 检查通过"]),
         log_entry(root, evidence, "swift-test.txt",
                   "swift test --package-path ios-v3/Packages/JZCoreKit",
                   [r"Executed [0-9]+ tests?, with 0 failures",
@@ -125,6 +170,7 @@ def main() -> int:
                   "bash tools/dev/a1_dependency_drill.sh（CI simulator job）",
                   [r"✔ A 跨包", r"✔ B 同包", r"✔ C 同包", r"✔ D 系统框架",
                    r"A-1 演练通过"]),
+        device_dryrun_entry(root, evidence),
     ]
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
