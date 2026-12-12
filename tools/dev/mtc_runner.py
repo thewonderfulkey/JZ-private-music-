@@ -120,6 +120,8 @@ class MtcRunner:
                     self.driver._cli_action(step)
                 elif kind == "tap_text":
                     await self.tap_text(hid, step)
+                elif kind == "scroll_to":
+                    await self.scroll_to(hid, step)
                 elif kind == "tap_key":
                     await self.tap_key(hid, step)
                 elif kind == "expect_keyboard":
@@ -146,8 +148,17 @@ class MtcRunner:
             path = await self.capture()
             items = [it for it in mtc_probe.ocr_items(path) if text in mtc_probe._norm(it["text"])]
             items = [it for it in items if self._in_region(it, region)]
-            if items:
+            if items and step.get("near"):
+                # 同名控件很多时（「查看全部」），选离锚点文字最近的那个
+                anchors = [it for it in mtc_probe.ocr_items(path) if step["near"] in mtc_probe._norm(it["text"])]
+                if not anchors:
+                    await asyncio.sleep(0.4)
+                    continue
+                anchor_y = anchors[0]["center"][1]
+                items.sort(key=lambda it: abs(it["center"][1] - anchor_y))
+            elif items:
                 items.sort(key=lambda it: len(it["text"]))
+            if items:
                 it = items[0]
                 x, y = it["center"]
                 await hid.tap(x, y, hold=0.08)
@@ -159,6 +170,18 @@ class MtcRunner:
                 return
             await asyncio.sleep(0.4)
         self.record({"id": step.get("id") or f"tap_text:{text}"}, False, f"找不到文字「{text}」")
+
+    async def scroll_to(self, hid, step: dict) -> None:
+        text = step["text"]
+        tries = int(step.get("max", 6))
+        for i in range(tries):
+            path = await self.capture()
+            if any(text in mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(path)):
+                self.record({"id": step.get("id") or f"scroll_to:{text}"}, True, f"第 {i} 屏找到「{text}」")
+                return
+            await hid.drag(0.5, 0.75, 0.5, 0.35, steps=18, duration=0.35, edge=DIGITIZER_EDGE_NONE)
+            await asyncio.sleep(0.7)
+        self.record({"id": step.get("id") or f"scroll_to:{text}"}, False, f"滚 {tries} 屏仍没找到「{text}」")
 
     async def tap_key(self, hid, step: dict) -> None:
         letter = step["letter"]

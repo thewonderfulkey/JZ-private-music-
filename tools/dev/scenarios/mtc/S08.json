@@ -1,0 +1,20 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3000},
+  {"t": "tap", "x": 0.12, "y": 0.945, "id": "S08.tab"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "scroll_to", "text": "最新单曲", "max": 8, "id": "S08.locate"},
+  {"t": "tap_text", "text": "查看全部", "near": "最新单曲", "timeout": 8, "id": "S08.enter"},
+  {"t": "sleep", "ms": 2500},
+  {"t": "tap_text", "text": "搜索本页", "timeout": 10, "id": "S08.field"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_keyboard", "value": true, "id": "S08.1"},
+  {"t": "tap_key", "letter": "x"},
+  {"t": "sleep", "ms": 700},
+  {"t": "expect_keyboard", "value": true, "id": "S08.2"},
+  {"t": "shot", "name": "s2_x"},
+  {"t": "tap_key", "letter": "y"},
+  {"t": "sleep", "ms": 800},
+  {"t": "expect_keyboard", "value": true, "id": "S08.3"},
+  {"t": "shot", "name": "s3_xy"}
+]
