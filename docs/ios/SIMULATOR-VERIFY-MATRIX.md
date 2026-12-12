@@ -1,7 +1,7 @@
 # JZ 模拟器验证矩阵（土豆姐五件套）
 
 > 用法见 skill `jz-simulator-verify`。**这张表是判据本身**：一条不过就是这一轮不过；改完从第 1 条重跑整张表。
-> 最近一轮：2026-12-12 二轮（走查断言补强 + UI 测试闸）。版本 2.4.228 / build 406 / commit 2c635f1（CI run 477）。
+> 最近一轮：2026-12-12 三轮（本页搜索焦点 + 歌单加载窗口随机）。版本 2.4.229 / build 407。完整清单见 `docs/ios/FULL-TEST-CHECKLIST.md`。
 
 ## 一、边界表（invariants：绝对不能坏）
 
@@ -31,6 +31,8 @@
 | I20 | 榜单行封面/歌名只认榜单那份，不被解析结果覆盖 | B：点歌返回后榜单截图（R9 闸已静态守） |
 | I21 | B 站点一行后，播放页歌名/歌手/封面与该行同源（不串歌、不换封面） | A：`test11BiliRowIdentity`（行 label 拆出歌名/歌手，播放页逐字对）+ B 截图对照 |
 | I22 | 搜索没提交前不出「没有找到」，键盘不被内容替换收走 | A：`test12SearchDoesNotPrefillResult`（只输 `x` → 不得出现「没有找到」；提交后输入态提示必须退场） |
+| I23 | 本页搜索框输入第 1 个字符后，键盘必须保持、第 2 个字符能接上 | A：`test13LocalSearchKeepsFocus`；B：录屏 |
+| I24 | 进入歌单的加载窗口内点「随机/播放全部」必须有反馈（起播或「准备中」），不许静默吞掉 | A：`test14PlaylistShuffleWhileLoading`；B：录屏 |
 
 ## 二、功能地图（Feature Map：入口 → 功能）
 
@@ -82,6 +84,8 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | E28 | 下载选择 sheet | 点下载 → sheet 出现 | A+B | 未覆盖 |
 | E29 | B 站整行身份 | 发现页滚到 B 站 → 查看全部 → 点第 1 名 → 播放页歌名/歌手 = 行 | A+B | PASS（A，run 477 test11；B 截图 22/23） |
 | E30 | 搜索未提交 | 输 `x` 不出现「没有找到」；提交后提示退场 | A+B | PASS（A，run 477 test12；B 截图 24/25） |
+| E31 | 本页搜索焦点 | 我的收藏 → 本页搜索 → 输 `x` 再输 `y` → 值必须是 `xy`，键盘保持 | A+B | 本轮新增 |
+| E32 | 歌单加载窗口随机 | 歌单广场 → 进一个未缓存的歌单 → 立刻点随机 → 必须起播或显示「准备中」 | A+B | 本轮新增 |
 
 > 说明：状态只认机器断言（A）真跑过；B 类截图只能人工判，标「未断言/人工」。上表 **未覆盖** 的条目（E05/E10/E14/E15/E16/E21/E23–E25/E27/E28）本轮没有机器检查，**不许写成 PASS**。
 
@@ -93,7 +97,7 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | G2 本机逻辑自测 | `bash tools/dev/verify.sh` | 182 section / 1964 断言 / 仅 8 条 WSL 桩 / exit 0 |
 | G3 CI 逻辑测试 | run 的 `logic-tests` job | success |
 | G4 CI 类型编译 + 出包 | run 的 `build unsigned ipa` job | success |
-| G5 CI 模拟器走查 | run 的 `模拟器截图（证据）` job + `tools/ios/uitest_gate.py` | job success 且 **12/12** 用例真跑、0 失败、0 跳过（failed / skipped / 没跑到 / UITEST_EXIT≠0 都判红） |
+| G5 CI 模拟器走查 | run 的 `模拟器截图（证据）` job + `tools/ios/uitest_gate.py` | job success 且 **14/14** 用例真跑、0 失败、0 跳过（failed / skipped / 没跑到 / UITEST_EXIT≠0 都判红） |
 | G6 截图判据 | `evidence/<版本>/shots/` | 重点路径每张与边界表对照无异常 |
 | G7 裁判 | `manifest.json` + 裁判 Agent | VERDICT=PASS |
 
@@ -107,9 +111,13 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | 2026-12-12 | 7 首各等 ≈22s（22026–22410ms）后自动跳过 | 串行取流 + 失败一律跳歌 | 取流并行管线 + R18 + mini 断言 |
 | 2026-12-12 | 《蓄势》时跳时能播（5300kbps MP3 混入） | unverified 当通过 + 高码率当无损 | `PlaybackSourceSanity` + R18 + mini 断言 |
 | 2026-12-12 | 搜索没输完先出「没有找到」、键盘消失 | 空结果条件用 `songs.isEmpty`；面板 `.immediately` | R16 + `test12SearchDoesNotPrefillResult` |
+| 2026-12-12 | 本页搜索输入第 1 个字符键盘消失/丢焦点 | `ListSearchField` 清除按钮条件插入，HStack 层级变化重建 TextField | R19 + `test13LocalSearchKeepsFocus` |
+| 2026-12-12 | 进歌单加载窗口点「随机」无反应 | 数据未到时按钮 `disabled`，自定义胶囊看不出禁用，点击被静默吞掉 | 队列化意图 + 可见「准备中」+ `test14PlaylistShuffleWhileLoading` |
 | （待补） |  |  |  |
 | 2026-12-11 | 模拟器封面高频加载时 App 崩溃（8 份 .ips 同一 4 帧路径） | 后台封面线程与主线程并发写 Swift Dictionary；`rowFacts`/`items` 也在后台被读 | R15（裸访问/无锁都红）+ 缓存访问器 + `localFileURL`/`localCoverURL` 改 `@MainActor` + 三个考试样本 |
 | 2026-12-11 | UI 测试跑了 10 条、失败了也**不会让 job 红**（只打 warning） | 软闸 + 用例 7/10 只断言「App 还在前台」，两件事叠起来，「走查通过」可以什么都没验 | G5 变硬：`tools/ios/uitest_gate.py`（failed / skipped / 没跑到 / 退出码非 0 都红）+ `uitest_gate_test.py` 8 样本考试 + 10 条用例逐条补用户可见断言 |
 | 2026-12-11 | `main` 上的 `evidence/ci-simulator/latest` 停在 run 444，445–452 的证据再也没进过仓库 | 加了崩溃日志收集后，`cp evidence-shots/*` 碰到 `crashlogs/` 目录报错，`set -e` 让「把证据提交回仓库」每次红 | `cp -R evidence-shots/.`；上传 artifact 改 `always()`（失败也有截图） |
 | 2026-12-11 | 模拟器 job 贴着 25 分钟上限（编译 3.5 + 装 App/截图 4 + UI 测试 12），多一条用例就被超时杀掉、连用例结果都拿不到 | 超时按「最省」设的 | `timeout-minutes: 40` |
 | 2026-12-11 | 任何分支 push 都会取消别的分支/main 正在跑的 run（同一 concurrency group） | group 没带 ref | `group: ios-ipa-${{ github.ref }}`（同分支新 push 仍取消旧的） |
+
+

@@ -634,6 +634,47 @@ def main() -> int:
         if code != 0:
             failures.append(f"R16/R17/R18 合规样本没绿：exit={code}\n{out[:500]}")
 
+    # 36) 清除按钮条件插入（首个字符时重建 TextField）→ 必须红（R19）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SongListHeader.swift",
+              "import SwiftUI\n"
+              "struct ListSearchField: View {\n"
+              "    var body: some View {\n"
+              "        HStack {\n"
+              "            TextField(\"q\", text: $state.typed)\n"
+              "            if !state.typed.isEmpty {\n"
+              "                Button(\"x\") { state.clear() }\n"
+              "                    .transition(.scale(scale: 0.6).combined(with: .opacity))\n"
+              "            }\n"
+              "        }\n"
+              "    }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 1 or "R19" not in out:
+            failures.append(f"R19 没拦住（清除按钮条件插入）：exit={code}\n{out[:500]}")
+
+    # 37) 清除按钮常驻、只用透明度 → 必须绿（R19）
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        write(root, "Services/APIClient.swift", CONST_DEF)
+        write(root, "Views/SongListHeader.swift",
+              "import SwiftUI\n"
+              "struct ListSearchField: View {\n"
+              "    var body: some View {\n"
+              "        HStack {\n"
+              "            TextField(\"q\", text: $state.typed)\n"
+              "            Button(\"x\") { state.clear() }\n"
+              "                .opacity(state.typed.isEmpty ? 0 : 1)\n"
+              "                .disabled(state.typed.isEmpty)\n"
+              "        }\n"
+              "    }\n"
+              "}\n")
+        code, out = run_gate(root)
+        if code != 0:
+            failures.append(f"R19 合规样本没绿：exit={code}\n{out[:500]}")
+
     if failures:
         print("❌ 闸的考试没过：")
         for f in failures:

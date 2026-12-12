@@ -50,21 +50,22 @@ struct ListSearchField: View {
                 .submitLabel(.search)
                 .onSubmit { KeyboardDismiss.dismiss() }
                 .accessibilityLabel(placeholder)
-            if !state.typed.isEmpty || state.isFiltering {
-                Button {
-                    state.clear()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14))
-                        .foregroundStyle(.tertiary)
-                        .frame(width: 28, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.press)
-                .accessibilityLabel("清除搜索")
-
-                .transition(.scale(scale: 0.6).combined(with: .opacity))
+            Button {
+                state.clear()
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 28, height: 32)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.press)
+            .accessibilityLabel("清除搜索")
+            // 常驻同一位置：首个字符时只变透明度，不插入/移除视图。
+            // 条件插入会让 HStack 重新布局、TextField 被重建，第一次输入就丢焦点（2026-12-12 报障）。
+            .opacity(state.typed.isEmpty ? 0 : 1)
+            .disabled(state.typed.isEmpty)
+            .accessibilityHidden(state.typed.isEmpty)
         }
 
         .animation(.easeOut(duration: 0.16), value: state.typed.isEmpty)

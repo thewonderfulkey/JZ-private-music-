@@ -25,6 +25,12 @@ struct PlaylistDetailView: View {
 
     @State private var search = ListSearchState()
 
+    /// 数据还在路上时用户已经点了「播放全部/随机」：把意图排队，等数据到了再执行。
+    /// 之前按钮在加载窗口里是 disabled，自定义样式看不出禁用，点击被静默吞掉（2026-12-12 报障）。
+    private enum PendingAction { case playAll, shuffle }
+    @State private var pendingAction: PendingAction?
+    @State private var loadHint: String?
+
     private var songs: [Song] {
         detail?.releases.map(\.song) ?? []
     }
@@ -118,11 +124,26 @@ struct PlaylistDetailView: View {
                 Spacer(minLength: 0)
             }
 
-            PlayAllButtons(isEnabled: !(songs.isEmpty)) {
+            PlayAllButtons(isEnabled: !songs.isEmpty || summary.songCount > 0) {
+                guard !visibleReleases.isEmpty else {
+                    queuePending(.playAll)
+                    return
+                }
                 play(visibleReleases.map(\.song), at: 0)
             } onShuffle: {
-
+                guard !visibleReleases.isEmpty else {
+                    queuePending(.shuffle)
+                    return
+                }
                 player.replaceQueue(visibleReleases.map(\.song), shuffle: true)
+            }
+
+            if let loadHint {
+                Text(loadHint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("playlist-load-hint")
+                    .transition(.opacity)
             }
         }
 
@@ -165,6 +186,37 @@ struct PlaylistDetailView: View {
         }
     }
 
+    /// 记下用户这一下点击，给一句可见的话，并在需要时补一次加载。
+    private func queuePending(_ action: PendingAction) {
+        pendingAction = action
+        withAnimation(.easeOut(duration: 0.15)) {
+            loadHint = action == .shuffle
+                ? "歌单载入中，马上开始随机播放…"
+                : "歌单载入中，马上开始播放…"
+        }
+        if !loading {
+            Task { await load() }
+        }
+    }
+
+    /// 数据到了：把排队的那一下真正执行掉。
+    private func settlePending(with releases: [KuwoPlaylist.Release]) {
+        guard let action = pendingAction else { return }
+        pendingAction = nil
+        let list = releases.map(\.song)
+        guard !list.isEmpty else {
+            loadHint = "这个歌单没有可播放的歌"
+            return
+        }
+        loadHint = nil
+        switch action {
+        case .playAll:
+            play(list, at: 0)
+        case .shuffle:
+            player.replaceQueue(list, shuffle: true)
+        }
+    }
+
     private func playlistRow(_ release: KuwoPlaylist.Release, index: Int) -> some View {
         Button {
             RowTapFlash.shared.flash(release.song.id)
@@ -200,6 +252,7 @@ struct PlaylistDetailView: View {
         if !force, let hit = KuwoPlaylist.cachedDetail(pid: summary.id) {
             detail = hit
             updatedAt = KuwoPlaylist.detailSavedAt(pid: summary.id)
+            settlePending(with: hit.releases)
             return
         }
 
@@ -211,8 +264,13 @@ struct PlaylistDetailView: View {
             detail = fresh
             KuwoPlaylist.saveDetail(fresh, pid: summary.id)
             updatedAt = Date()
+            settlePending(with: fresh.releases)
         } catch {
             failed = detail == nil
+            if detail == nil {
+                pendingAction = nil
+                loadHint = "歌单没载入成功，稍后再点随机"
+            }
         }
         loading = false
     }

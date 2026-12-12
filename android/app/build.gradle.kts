@@ -12,8 +12,8 @@ android {
         applicationId = "com.jz.musichelper"
         minSdk = 26
         targetSdk = 34
-        versionCode = 406
-        versionName = "2.4.228"
+        versionCode = 407
+        versionName = "2.4.229"
     }
 
     buildTypes {
@@ -72,4 +72,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
 }
+
 

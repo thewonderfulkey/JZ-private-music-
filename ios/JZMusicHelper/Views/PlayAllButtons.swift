@@ -26,17 +26,22 @@ struct PlayAllButtons: View {
             }
             .buttonStyle(.press)
             .disabled(!isEnabled)
+            .accessibilityIdentifier("play-all-button")
 
             Button(action: onShuffle) {
                 label("随机", icon: "shuffle", primary: false)
             }
             .buttonStyle(.press)
             .disabled(!isEnabled)
+            .accessibilityIdentifier("shuffle-button")
             .accessibilityHint("从这份列表里随机挑一首开始播放")
         }
 
         .fixedSize(horizontal: true, vertical: false)
         .layoutPriority(1)
+        // 自定义胶囊不会自己变灰：禁用时明确降透明度，避免「看起来能点、点了没反应」。
+        .opacity(isEnabled ? 1 : 0.5)
+        .accessibilityHint(isEnabled ? "" : "列表还没有可播放的歌")
     }
 
     private func label(_ title: String, icon: String, primary: Bool) -> some View {

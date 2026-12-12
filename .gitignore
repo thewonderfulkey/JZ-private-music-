@@ -77,3 +77,7 @@ evidence/*/shots/
 .tmp_sleep/
 tools/probes/out/
 .tmp_video*/
+
+# 一次性临时文件/目录（真机截图、探针中间产物），不进仓库
+.tmp_*
+

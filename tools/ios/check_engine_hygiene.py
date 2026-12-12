@@ -418,6 +418,41 @@ def bili_display_problems() -> list[str]:
     return out
 
 
+def local_search_focus_problems() -> list[str]:
+    """R19：本页搜索框的清除按钮必须常驻——首个字符时不许插入/移除视图。
+
+    条件插入会让 HStack 层级在第一次输入时变化，TextField 被重建 → 真机表现为
+    「敲一个字母键盘就没了、后面的字全丢」。清除按钮只许用 opacity/disabled 表达。
+    """
+    path = ROOT / "Views/SongListHeader.swift"
+    if not path.exists():
+        return []
+    text = read_text(path)
+    start = text.find("struct ListSearchField")
+    if start < 0:
+        return ["Views/SongListHeader.swift  R19 找不到 ListSearchField —— 闸的锚点失效"]
+    end = text.find("\nstruct ", start + 10)
+    block = text[start:end if end > 0 else len(text)]
+    out: list[str] = []
+    if "if !state.typed.isEmpty" in block or "if !state.isFiltering" in block:
+        out.append(
+            "Views/SongListHeader.swift  R19 清除按钮又被条件插入了 —— "
+            "首个字符时视图层级变化会重建 TextField，键盘/焦点直接丢；"
+            "按钮必须常驻，只用 .opacity/.disabled 表达可见与可点"
+        )
+    if ".opacity(state.typed.isEmpty ? 0 : 1)" not in block:
+        out.append(
+            "Views/SongListHeader.swift  R19 清除按钮没有常驻的透明度开关 —— "
+            "找不到「.opacity(state.typed.isEmpty ? 0 : 1)」，这道闸的写法被绕开了"
+        )
+    if ".transition(" in block:
+        out.append(
+            "Views/SongListHeader.swift  R19 清除按钮用了 .transition —— "
+            "插入/移除动画同样会改变层级；只许透明度变化"
+        )
+    return out
+
+
 def playback_resilience_problems() -> list[str]:
     """R16/R17/R18：键盘不被面板收走 + B 站播放身份同源 + 失败不替用户跳歌。"""
     out: list[str] = []
@@ -700,6 +735,7 @@ def main() -> int:
     problems.extend(bili_first_load_problems())
     problems.extend(bili_display_problems())
     problems.extend(playback_resilience_problems())
+    problems.extend(local_search_focus_problems())
     problems.extend(diagnostics_leak_problems())
     problems.extend(startup_delay_problems())
     problems.extend(player_play_merge_problems())

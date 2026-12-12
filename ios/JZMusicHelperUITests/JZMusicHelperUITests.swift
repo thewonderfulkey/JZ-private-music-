@@ -470,6 +470,78 @@ final class JZMusicHelperUITests: XCTestCase {
         shot(app, "25-after-submit")
     }
 
+    // MARK: - 13 本页搜索：第一个字符之后键盘/焦点不能丢（I23）
+
+    func test13LocalSearchKeepsFocus() throws {
+        let app = launchApp()
+        let favorites = tab(app, "tab-favorites", "收藏")
+        XCTAssertTrue(favorites.waitForExistence(timeout: 10), "找不到收藏 Tab")
+        tapElement(favorites)
+        sleep(2)
+
+        let field = app.textFields["搜歌名 / 歌手 / 专辑"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "收藏页没有本页搜索框")
+        tapElement(field)
+        sleep(1)
+
+        app.typeText("x")
+        sleep(1)
+        let afterFirst = (field.value as? String) ?? ""
+        XCTAssertTrue(afterFirst == "x" || afterFirst == "x ",
+                      "输入第一个字符后搜索框内容变成了「\(afterFirst)」")
+
+        // 关键：不重新点输入框，直接输入第二个字符。焦点丢了的话这一下会落空。
+        app.typeText("y")
+        sleep(1)
+        let afterSecond = (field.value as? String) ?? ""
+        XCTAssertTrue(afterSecond == "xy" || afterSecond == "xy ",
+                      "第一次输入后焦点丢了：期望「xy」，实际「\(afterSecond)」")
+
+        let clear = app.buttons["清除搜索"].firstMatch
+        XCTAssertTrue(clear.exists && clear.isHittable,
+                      "输入后「清除搜索」不可见/不可点")
+        shot(app, "26-local-search-focus")
+    }
+
+    // MARK: - 14 进歌单加载窗口内点随机：必须有反馈并最终起播（I24）
+
+    func test14PlaylistShuffleWhileLoading() throws {
+        let app = launchApp()
+        let square = app.staticTexts["歌单广场"]
+        for _ in 0..<8 where !square.exists { app.swipeUp() }
+        XCTAssertTrue(square.waitForExistence(timeout: 10), "发现页滚不到歌单广场")
+
+        // 取离「歌单广场」标题最近的可点卡片，避免点到上面的「我的歌单」。
+        let headerY = square.frame.midY
+        let card = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "首，", "播放")
+        ).allElementsBoundByIndex
+            .filter { $0.isHittable }
+            .min { abs($0.frame.midY - headerY) < abs($1.frame.midY - headerY) }
+        guard let card else {
+            XCTFail("歌单广场没有可点的歌单卡片")
+            return
+        }
+        let miniBefore = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "正在播放：")
+        ).firstMatch
+        XCTAssertFalse(miniBefore.exists, "测试开始前已经有歌在播，无法判断随机是否生效")
+
+        tapElement(card)
+        let shuffle = app.buttons["shuffle-button"].firstMatch
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 8),
+                      "进了歌单但看不到「随机」按钮")
+        tapElement(shuffle)
+        shot(app, "27-shuffle-tapped")
+
+        let mini = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "正在播放：")
+        ).firstMatch
+        XCTAssertTrue(mini.waitForExistence(timeout: 25),
+                      "进歌单后点「随机」没有起播：按钮把这一下静默吞掉了")
+        shot(app, "28-shuffle-playing")
+    }
+
     // MARK: - helpers
 
     private func launchApp() -> XCUIApplication {
