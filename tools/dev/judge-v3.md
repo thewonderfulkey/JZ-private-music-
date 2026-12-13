@@ -75,6 +75,29 @@ M2 的退出判据原文（架构 §12）：「搜索 FR 判据；焦点 UI 用�
 
 **已知失败**：M0 没有白名单。任何一项不是 success 都判 FAIL。
 
+## 判决标准（M4 歌词 + 播放页）
+
+| 判据项 | 通过条件 | 看 manifest 的哪个字段 |
+|---|---|---|
+| 本机判据 | `local-verify.txt` ok 且含「判据全过」 | `criteria[id=local-verify.txt].ok` |
+| 闸 + 考试 | **13 道闸 + 13 场考试**全绿；pbxproj 检查通过（含 M4 新增 G06 规模 / G12 令牌 / G15 错误文案） | `criteria[id=gates.txt].ok` |
+| A-1 依赖方向演练 | G19 三注入 + G02 注入全红，且输出「A-1 演练通过」 | `criteria[id=build/a1-drill-result.log].ok` |
+| 核心断言 | `Executed N tests, with 0 failures`，`executed` ≥ **323**，`All tests passed` | `criteria[id=swift-test.txt]` |
+| 播放页 UI 用例 | `build/v3-uitest.log` ok：0 失败 + `TEST SUCCEEDED`，且包含播放页用例（`testEveryPanelOpens` / `testLyricsLineSeekAndBackToCurrent`） | `criteria[id=build/v3-uitest.log].ok` |
+| CI 四 job | `ci.ok=true`，4 个 job 都是 success（gates/logic/simulator/ipa） | `ci.jobs[].conclusion` |
+| 模拟器截图 | 至少 2 张（播放页封面态 + 歌词态） | `screenshots[]` |
+| 版本单一源 | CI ipa job = success | `ci.jobs` 里 ipa = success |
+| **真机冒烟** | `device/` 下有本片 commit 之后生成的真机证据，且含「逐字歌 / 普通歌 / 点行 seek 回当前」三条正向结果 | `criteria[id=device/*].ok` 且 `log_mtime ≥ git.commit_time` |
+
+M4 的退出判据原文（架构 §12）：「不串歌硬判据；逐字歌/普通歌；对齐比例可见；播放页无死按钮」。
+判断口径：
+- 「不串歌」看 `swift-test.txt` 里 `LyricsPolicyTests` / `LyricsEngineTests`（身份闸、缓存串版本、`.rejectedByIdentity`）；
+- 「逐字歌 / 普通歌 / 对齐比例」看 `swift-test.txt` 里 `LyricsParsingTests`（真 KRC 63 行）/ `LyricsPolicyTests`（对齐比例）；
+- 「播放页无死按钮」看 `build/v3-uitest.log` 的 `PlayerUITests.testEveryPanelOpens`；
+- 「真机三条」**只能**由 `device/` 证据满足；`declarations` 声称跑过但 `criteria` 没有 `device/*` → FAIL。
+
+**已知失败**：M0 没有白名单。任何一项不是 success 都判 FAIL。
+
 ## 输出格式（只输出这一段，不要解释过程）
 
 ```

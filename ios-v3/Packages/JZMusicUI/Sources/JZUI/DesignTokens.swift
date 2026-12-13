@@ -19,6 +19,8 @@ public enum Typography {
     public static let caption = Font.system(size: 12)
     public static let tabIcon = Font.system(size: 20, weight: .regular)
     public static let heroSymbol = Font.system(size: 40, weight: .light)
+    public static let largeSymbol = Font.system(size: 34, weight: .light)
+    public static let tabSymbol = Font.system(size: 44, weight: .light)
     public static let playerTitle = Font.system(size: 20, weight: .semibold)
     public static let playerArtist = Font.system(size: 13)
 }

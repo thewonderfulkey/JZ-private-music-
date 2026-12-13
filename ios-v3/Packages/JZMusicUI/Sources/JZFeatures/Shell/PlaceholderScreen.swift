@@ -7,7 +7,7 @@ struct PlaceholderScreen: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Image(systemName: tab.systemImage)
-                .font(.system(size: 44, weight: .light))
+                .font(Typography.tabSymbol)
                 .foregroundStyle(Palette.accent)
             Text(tab.title)
                 .font(Typography.title)

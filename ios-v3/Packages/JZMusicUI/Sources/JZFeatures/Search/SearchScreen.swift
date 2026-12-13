@@ -52,7 +52,7 @@ public struct SearchScreen: View {
         if model.history.isEmpty {
             VStack(spacing: Spacing.s) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 34, weight: .light))
+                    .font(Typography.largeSymbol)
                     .foregroundStyle(Palette.accent)
                 Text("搜歌名、歌手或专辑")
                     .font(Typography.body)

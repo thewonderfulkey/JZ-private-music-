@@ -1,4 +1,4 @@
-# M3 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
+# M4 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
 # verify.sh 的 logic 判据解析 swift test 的 "Executed N tests, with 0 failures"。
-# M0 = 15；M1 = 31；M2 = 146；M3 新增取流验真/队列/reducer/取流引擎/播放引擎 = 225。
-min_tests=225
+# M0 = 15；M1 = 31；M2 = 146；M3 = 225；M4 新增歌词内核/引擎/缓存/下载 = 323。
+min_tests=323
