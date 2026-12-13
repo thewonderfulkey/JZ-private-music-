@@ -1,0 +1,180 @@
+import Foundation
+import JZCore
+
+public enum SearchMerge {
+    public struct Merged: Equatable, Sendable {
+        public let songs: [DisplayedTrack]
+        public let alternates: [TrackID: [DisplayedTrack]]
+        public let mergedCount: Int
+        public let dedupedCount: Int
+
+        public init(songs: [DisplayedTrack], alternates: [TrackID: [DisplayedTrack]],
+                    mergedCount: Int, dedupedCount: Int) {
+            self.songs = songs
+            self.alternates = alternates
+            self.mergedCount = mergedCount
+            self.dedupedCount = dedupedCount
+        }
+    }
+
+    public static func merge(results: [PlatformSearchResult], keyword: String,
+                             scope: SearchScope) -> Merged {
+        var candidates: [SearchCandidate] = []
+        var seenIdentity = Set<String>()
+        for result in results {
+            for candidate in result.candidates {
+                let identity = "\(candidate.platform.rawValue)_\(candidate.platformID)"
+                guard seenIdentity.insert(identity).inserted else { continue }
+                candidates.append(candidate)
+            }
+        }
+        let mergedCount = candidates.count
+
+        let filtered = candidates.filter { candidate in
+            SearchScopeFilter.matches(title: candidate.title, artists: candidate.artists,
+                                      album: candidate.album, scope: scope, keyword: keyword)
+        }
+
+        let inputs = filtered.map { candidate in
+            SearchRankInput(title: candidate.title, artists: candidate.artists,
+                            album: candidate.album, platform: candidate.platform,
+                            platformIndex: candidate.platformRank)
+        }
+        let order = SearchRanker.sortedIndices(inputs, keyword: keyword)
+
+        var keyToIndex: [String: Int] = [:]
+        var songs: [DisplayedTrack] = []
+        var alternates: [TrackID: [DisplayedTrack]] = [:]
+        for index in order {
+            let candidate = filtered[index]
+            let key = SearchDedupePolicy.key(title: candidate.title, artists: candidate.artists,
+                                             versionClass: IdentityEngine.classifyVersion(candidate.title))
+            let displayed = candidate.displayedTrack
+            if let keptIndex = keyToIndex[key] {
+                alternates[songs[keptIndex].id, default: []].append(displayed)
+                continue
+            }
+            keyToIndex[key] = songs.count
+            songs.append(displayed)
+        }
+
+        return Merged(songs: songs, alternates: alternates,
+                      mergedCount: mergedCount, dedupedCount: filtered.count - songs.count)
+    }
+}
+
+public actor SearchEngine: SearchServing {
+    private let adapters: [any SearchAdapting]
+    private let history: (any SearchHistoryRecording)?
+    private let budget: Duration
+
+    public init(adapters: [any SearchAdapting],
+                history: (any SearchHistoryRecording)? = nil,
+                budget: Duration = TimeBudget.searchAllPlatforms) {
+        self.adapters = adapters
+        self.history = history
+        self.budget = budget
+    }
+
+    public func search(_ request: SearchRequest) async -> SearchOutcome {
+        let trimmed = request.trimmedText
+        guard !trimmed.isEmpty, !adapters.isEmpty else {
+            return emptyOutcome(for: request)
+        }
+        let normalized = SearchRequest(text: trimmed, scope: request.scope,
+                                       page: request.page, limit: request.limit)
+        let deadline = Deadline.after(budget)
+        let results = await gather(normalized, deadline: deadline, budget: budget)
+        let merged = SearchMerge.merge(results: results, keyword: trimmed, scope: request.scope)
+        let statuses = orderedStatuses(results)
+        if request.page == 1 {
+            await history?.recordSearch(trimmed)
+        }
+        let maxPage = SearchPagingPolicy.maxResults / SearchPagingPolicy.pageSize
+        let hasMore = merged.songs.count >= request.limit && request.page < maxPage
+        return SearchOutcome(request: normalized, songs: merged.songs,
+                             platformStatus: statuses, mergedCount: merged.mergedCount,
+                             dedupedCount: merged.dedupedCount, hasMore: hasMore,
+                             alternates: merged.alternates)
+    }
+
+    public func suggest(_ prefix: String) async -> [Suggestion] {
+        let trimmed = prefix.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !adapters.isEmpty else { return [] }
+        let budget = TimeBudget.suggestion
+        let request = SearchRequest(text: trimmed, scope: .all, page: 1,
+                                    limit: SearchPagingPolicy.suggestionLimit * 2)
+        let deadline = Deadline.after(budget)
+        let results = await gather(request, deadline: deadline, budget: budget)
+        var seen = Set<String>()
+        var out: [Suggestion] = []
+        for result in results where result.failure == nil {
+            for candidate in result.candidates {
+                let key = IdentityEngine.identityKey(title: candidate.title)
+                guard seen.insert(key).inserted else { continue }
+                out.append(Suggestion(text: candidate.title, platform: candidate.platform))
+                if out.count >= SearchPagingPolicy.suggestionLimit { return out }
+            }
+        }
+        return out
+    }
+
+    private func emptyOutcome(for request: SearchRequest) -> SearchOutcome {
+        SearchOutcome(request: request, songs: [], platformStatus: [],
+                      mergedCount: 0, dedupedCount: 0, hasMore: false, alternates: [:])
+    }
+
+    private func gather(_ request: SearchRequest, deadline: Deadline,
+                        budget: Duration) async -> [PlatformSearchResult] {
+        await withTaskGroup(of: PlatformSearchResult.self) { group in
+            for adapter in adapters {
+                group.addTask {
+                    await SearchEngine.race(adapter, request: request, deadline: deadline, budget: budget)
+                }
+            }
+            var out: [PlatformSearchResult] = []
+            for await result in group { out.append(result) }
+            return out
+        }
+    }
+
+    private static func race(_ adapter: any SearchAdapting, request: SearchRequest,
+                             deadline: Deadline, budget: Duration) async -> PlatformSearchResult {
+        let started = ContinuousClock().now
+        let first = await withTaskGroup(of: PlatformSearchResult?.self) { group -> PlatformSearchResult? in
+            group.addTask { await adapter.search(request, before: deadline) }
+            group.addTask {
+                do {
+                    try await ContinuousClock().sleep(until: deadline.instant)
+                } catch {
+                    return nil
+                }
+                return nil
+            }
+            let winner = await group.next() ?? nil
+            group.cancelAll()
+            return winner
+        }
+        let elapsed = started.duration(to: ContinuousClock().now)
+        if let first { return first }
+        return PlatformSearchResult(platform: adapter.platform, candidates: [],
+                                    failure: .timeout, elapsed: elapsed)
+    }
+
+    private func orderedStatuses(_ results: [PlatformSearchResult]) -> [PlatformStatus] {
+        results.map { result in
+            PlatformStatus(platform: result.platform,
+                           resultCount: result.failure == nil ? result.candidates.count : nil,
+                           failure: result.failure, elapsed: result.elapsed)
+        }.sorted { lhs, rhs in order(of: lhs.platform) < order(of: rhs.platform) }
+    }
+
+    private func order(of platform: MusicPlatform) -> Int {
+        switch platform {
+        case .qq: return 0
+        case .netease: return 1
+        case .kuwo: return 2
+        case .kugou: return 3
+        }
+    }
+}

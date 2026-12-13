@@ -8,7 +8,7 @@ struct JZMusicApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootShellView(model: container.rootViewModel)
+            RootShellView(model: container.rootViewModel, searchModel: container.searchModel)
                 .task { await container.settings.load() }
         }
     }

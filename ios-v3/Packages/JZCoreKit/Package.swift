@@ -13,6 +13,7 @@ let package = Package(
         .target(name: "JZDomain", dependencies: ["JZCore"]),
         .executableTarget(name: "MigrationDryRun", dependencies: ["JZCore", "JZDomain"]),
         .testTarget(name: "JZCoreTests", dependencies: ["JZCore"]),
-        .testTarget(name: "JZDomainTests", dependencies: ["JZDomain"]),
+        .testTarget(name: "JZDomainTests", dependencies: ["JZDomain"],
+                    resources: [.copy("Fixtures")]),
     ]
 )

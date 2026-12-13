@@ -1,4 +1,4 @@
-# M1 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
+# M2 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
 # verify.sh 的 logic 判据解析 swift test 的 "Executed N tests, with 0 failures"。
-# M0 = 15；M1 新增 FileStore/Settings/Migration 断言后 = 31。
-min_tests=31
+# M0 = 15；M1 = 31；M2 新增身份引擎/5 策略/搜索规则/四平台解析/搜索引擎/搜索历史 = 146。
+min_tests=146

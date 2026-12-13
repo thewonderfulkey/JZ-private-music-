@@ -1,0 +1,47 @@
+{
+  "query": "晴天",
+  "captured_at": "2026-12-13T04:53:36.639837+00:00",
+  "note": "每个平台 1 次 GET；原始响应字节；sha256 供测试校验夹具未被改动",
+  "entries": [
+    {
+      "platform": "qq",
+      "url": "https://shc.y.qq.com/soso/fcgi-bin/search_for_qq_cp?p=1&n=20&w=%E6%99%B4%E5%A4%A9&format=json&from=android",
+      "referer": "https://y.qq.com/",
+      "status": 200,
+      "content_type": "application/x-javascript;charset=utf-8",
+      "bytes": 18546,
+      "sha256": "6fb94ffc111081c04137edd365663b9d4dc6aa6e879b54664df9dee8f1c88df0",
+      "file": "qq_search.json"
+    },
+    {
+      "platform": "netease",
+      "url": "https://music.163.com/api/search/get?s=%E6%99%B4%E5%A4%A9&type=1&offset=0&limit=20",
+      "referer": "https://music.163.com/",
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "bytes": 15073,
+      "sha256": "6a7200538a0b797468ba1ac496b4d661cd2ede857ccf303acc93bb49f4dc9b07",
+      "file": "netease_search.json"
+    },
+    {
+      "platform": "kuwo",
+      "url": "https://search.kuwo.cn/r.s?all=%E6%99%B4%E5%A4%A9&ft=music&rn=20&pn=1&rformat=json&encoding=utf8&vipver=MUSIC_8.7.8.0_WX",
+      "referer": "https://www.kuwo.cn/",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 51589,
+      "sha256": "e4dd469184e6edeca52eb9fa3fd981c9ed2285722cb9d743b3eb27ddd5322b24",
+      "file": "kuwo_search.json"
+    },
+    {
+      "platform": "kugou",
+      "url": "https://mobiles.kugou.com/api/v3/search/song?format=json&keyword=%E6%99%B4%E5%A4%A9&page=1&pagesize=20&showtype=1",
+      "referer": "https://www.kugou.com/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 41175,
+      "sha256": "2d0b256e7af22294fa10cf78adf22862262012e8b2430174d4e535884848cde8",
+      "file": "kugou_search.json"
+    }
+  ]
+}

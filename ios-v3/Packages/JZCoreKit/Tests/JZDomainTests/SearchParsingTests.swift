@@ -1,0 +1,137 @@
+import XCTest
+import Foundation
+import JZCore
+@testable import JZDomain
+
+final class SearchParsingTests: XCTestCase {
+    private func fixture(_ name: String) throws -> Data {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "json",
+                                                  subdirectory: "Fixtures/Search"),
+                                "缺少夹具 \(name).json")
+        return try Data(contentsOf: url)
+    }
+
+    func testFixtureSizesMatchManifest() throws {
+        let data = try fixture("manifest")
+        let root = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let entries = try XCTUnwrap(root["entries"] as? [[String: Any]])
+        XCTAssertEqual(entries.count, 4)
+        for entry in entries {
+            let file = try XCTUnwrap(entry["file"] as? String)
+            let expected = try XCTUnwrap(entry["bytes"] as? Int)
+            let name = file.replacingOccurrences(of: "_search.json", with: "")
+            let body = try fixture(name + "_search")
+            XCTAssertEqual(body.count, expected, "夹具 \(file) 字节数变了（被改动过）")
+        }
+    }
+
+    func testQQParsesAndFields() throws {
+        let result = QQSearchParser.parse(try fixture("qq_search"))
+        let items = try XCTUnwrap(try? result.get())
+        XCTAssertEqual(items.count, 20)
+        let first = items[0]
+        XCTAssertEqual(first.platform, .qq)
+        XCTAssertEqual(first.title, "晴天")
+        XCTAssertEqual(first.platformID, "0039MnYb0qxYhV")
+        XCTAssertEqual(first.artists, ["周杰伦"])
+        XCTAssertEqual(first.album, "叶惠美")
+        XCTAssertEqual(first.duration, 269)
+        XCTAssertEqual(first.coverURL, "https://y.gtimg.cn/music/photo_new/T002R300x300M000000MkMni19ClKG.jpg")
+        XCTAssertEqual(first.platformRank, 0)
+        XCTAssertEqual(items[19].platformRank, 19)
+    }
+
+    func testNeteaseParsesAndFields() throws {
+        let result = NeteaseSearchParser.parse(try fixture("netease_search"))
+        let items = try XCTUnwrap(try? result.get())
+        XCTAssertEqual(items.count, 20)
+        let first = items[0]
+        XCTAssertEqual(first.platform, .netease)
+        XCTAssertEqual(first.title, "晴天 (原唱 周杰伦)")
+        XCTAssertEqual(first.platformID, "2668397359")
+        XCTAssertEqual(first.artists, ["RyaVocal"])
+        XCTAssertEqual(first.album, "晴天")
+        XCTAssertEqual(first.duration, 270.738, accuracy: 0.001)
+        XCTAssertNil(first.coverURL)
+    }
+
+    func testNeteaseRejectsWrongCode() throws {
+        let body = Data("{\"code\":400,\"result\":{\"songs\":[]}}".utf8)
+        if case .success = NeteaseSearchParser.parse(body) {
+            XCTFail("code 不是 200 时必须失败")
+        }
+    }
+
+    func testKuwoParsesSingleQuotedPayload() throws {
+        let result = KuwoSearchParser.parse(try fixture("kuwo_search"))
+        let items = try XCTUnwrap(try? result.get())
+        XCTAssertEqual(items.count, 20)
+        let first = items[0]
+        XCTAssertEqual(first.platform, .kuwo)
+        XCTAssertEqual(first.title, "晴天 (纯净版) (伴奏)")
+        XCTAssertEqual(first.platformID, "201506960")
+        XCTAssertEqual(first.artists, ["周杰伦"])
+        XCTAssertEqual(first.album, "")
+        XCTAssertEqual(first.duration, 314)
+    }
+
+    func testKuwoEmptyDataFails() {
+        if case .success = KuwoSearchParser.parse(Data()) {
+            XCTFail("空数据必须失败")
+        }
+    }
+
+    func testKugouParsesAndUpgradesCoverScheme() throws {
+        let result = KugouSearchParser.parse(try fixture("kugou_search"))
+        let items = try XCTUnwrap(try? result.get())
+        XCTAssertEqual(items.count, 20)
+        let first = items[0]
+        XCTAssertEqual(first.platform, .kugou)
+        XCTAssertEqual(first.title, "晴天")
+        XCTAssertEqual(first.platformID, "b3a52a7a958bf0aed0ebfba2e9a818b7")
+        XCTAssertEqual(first.artists, ["周杰伦"])
+        XCTAssertEqual(first.album, "叶惠美")
+        XCTAssertEqual(first.duration, 269)
+        let cover = try XCTUnwrap(first.coverURL)
+        XCTAssertTrue(cover.hasPrefix("https:" + "//"), "封面必须升级成 https：\(cover)")
+        XCTAssertFalse(cover.contains("{size}"), "占位符必须被替换")
+    }
+
+    func testKugouRejectsBadStatus() {
+        if case .success = KugouSearchParser.parse(Data("{\"status\":0}".utf8)) {
+            XCTFail("status 不是 1 时必须失败")
+        }
+    }
+
+    func testAllParsersRejectGarbage() {
+        let garbage = Data([0x00, 0xFF, 0x7B, 0x7B, 0x01])
+        let parsers: [(Data) -> Result<[SearchCandidate], AppFailure>] = [
+            QQSearchParser.parse, NeteaseSearchParser.parse,
+            KuwoSearchParser.parse, KugouSearchParser.parse,
+        ]
+        for (index, parse) in parsers.enumerated() {
+            if case .success = parse(garbage) {
+                XCTFail("第 \(index) 个解析器必须拒绝随机字节")
+            }
+        }
+    }
+
+    func testParsersRejectEmptyObject() {
+        let parsers: [(Data) -> Result<[SearchCandidate], AppFailure>] = [
+            QQSearchParser.parse, NeteaseSearchParser.parse,
+            KuwoSearchParser.parse, KugouSearchParser.parse,
+        ]
+        for (index, parse) in parsers.enumerated() {
+            if case .success = parse(Data("{}".utf8)) {
+                XCTFail("第 \(index) 个解析器必须拒绝空对象")
+            }
+        }
+    }
+
+    func testParsedTrackCarriesVersionClass() throws {
+        let items = try XCTUnwrap(try? KuwoSearchParser.parse(try fixture("kuwo_search")).get())
+        XCTAssertEqual(items[0].displayedTrack.versionClass, .instrumental)
+        let qq = try XCTUnwrap(try? QQSearchParser.parse(try fixture("qq_search")).get())
+        XCTAssertEqual(qq[0].displayedTrack.versionClass, .studio)
+    }
+}
