@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-13T10:04:25.648204+00:00",
+  "source": "device HouseArrest: Documents/Data/PlaybackSnapshot.json",
+  "build": "4f721c31 (CI run #19)",
+  "sha256": "6c9d1f007be5392c9555d674c18c6e745035e7738c84dc1e12791ed170178ba6",
+  "bytes": 11853,
+  "index": 3,
+  "position": 15.000192172,
+  "duration": 269.7926530612245,
+  "mode": "repeatAll",
+  "origin": "search",
+  "completedNaturally": false,
+  "queue_size": 54,
+  "current": {
+    "title": "晴天",
+    "artists": [
+      "周杰伦"
+    ],
+    "platform": "qq",
+    "duration": 269
+  },
+  "note": "18:01 点歌 → 18:02 按 Home 进后台时写入 position=15.0；杀进程冷启动后控制中心 0:26 起播、20 秒后 0:47，锁屏页 1:39 → 1:59。设备上其余真实数据（收藏/下载记录/歌单）已从本机证据目录移除。"
+}

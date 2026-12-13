@@ -1,0 +1,2 @@
+❌ [G19] 依赖方向 未通过：1 处（9 个 target / 7 个 product）
+   ios-v3/Packages/JZMusicUI/Sources/JZUI/DesignTokens.swift:1: [G19] target JZUI 没有声明对模块 JZNetwork 的依赖（允许：JZCore）—— Xcode 打包构建不会拦这种 import，必须靠本闸
