@@ -38,6 +38,7 @@ struct SearchHistoryChips: View {
                     } label: {
                         Text(keyword)
                             .font(Typography.caption)
+                            .foregroundStyle(Palette.primaryText)
                             .lineLimit(1)
                             .padding(.horizontal, Spacing.m)
                             .padding(.vertical, Spacing.s)

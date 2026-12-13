@@ -1,0 +1,9 @@
+[
+  {"t": "button", "name": "lock"},
+  {"t": "sleep", "ms": 3500},
+  {"t": "shot", "name": "m3-lock-01-screen"},
+  {"t": "sleep", "ms": 30000},
+  {"t": "button", "name": "lock"},
+  {"t": "sleep", "ms": 800},
+  {"t": "shot", "name": "m3-lock-02-woken"}
+]

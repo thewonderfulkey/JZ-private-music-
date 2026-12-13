@@ -1,0 +1,14 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 4000},
+  {"t": "shot", "name": "m3-play-01-launch"},
+  {"t": "tap", "x": 0.5, "y": 0.15},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m3-play-02-search"},
+  {"t": "tap", "x": 0.138, "y": 0.282},
+  {"t": "sleep", "ms": 11000},
+  {"t": "shot", "name": "m3-play-03-results"},
+  {"t": "tap", "x": 0.4, "y": 0.471},
+  {"t": "sleep", "ms": 13000},
+  {"t": "shot", "name": "m3-play-04-playing"}
+]

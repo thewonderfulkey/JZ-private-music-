@@ -1,0 +1,10 @@
+[
+  {"t": "button", "name": "home"},
+  {"t": "sleep", "ms": 5000},
+  {"t": "shot", "name": "m3-restore-01-home"},
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 7000},
+  {"t": "shot", "name": "m3-restore-02-back"},
+  {"t": "sleep", "ms": 15000},
+  {"t": "shot", "name": "m3-restore-03-15s"}
+]
