@@ -199,14 +199,17 @@ def main() -> int:
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     parser.add_argument("--ci-run-json")
     parser.add_argument("--ci-jobs-json")
+    parser.add_argument("--code-sha", default=None,
+                        help="被验代码的 commit（默认 HEAD）；证据提交在代码之后时用它对齐 ci.head_sha")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
     evidence = root / "evidence" / args.round
     evidence.mkdir(parents=True, exist_ok=True)
 
-    commit = git(root, "rev-parse", "HEAD")
-    commit_time = git(root, "log", "-1", "--format=%cI")
+    head = git(root, "rev-parse", "HEAD")
+    commit = args.code_sha or head
+    commit_time = git(root, "log", "-1", "--format=%cI", commit) if commit else ""
     branch = git(root, "rev-parse", "--abbrev-ref", "HEAD")
     changed = [line for line in git(root, "diff", "--name-only", "origin/main...HEAD").splitlines() if line]
 
