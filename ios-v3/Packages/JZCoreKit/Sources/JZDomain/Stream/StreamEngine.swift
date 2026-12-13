@@ -8,7 +8,7 @@ public protocol CrossPlatformRescuing: Sendable {
 
 /// 取流唯一入口。固定顺序（FR-SRC-001）：
 /// 本地文件 → 播放缓存 → 离线短路 → 本平台多后端并行 → 质量择优 → 跨平台补源 → 验真 → 可用。
-public actor StreamEngine: StreamServing {
+public actor StreamEngine: QualityStreamServing {
     private let adapters: [any StreamAdapting]
     private let transport: any HTTPTransport
     private let cache: any MediaCachePort
@@ -34,6 +34,17 @@ public actor StreamEngine: StreamServing {
 
     public func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                         before deadline: Deadline) async -> StreamResolution {
+        await resolve(target, intent: intent, quality: quality, before: deadline)
+    }
+
+    /// 下载用：只解用户选的那一档（FR-DL-003）。
+    public func resolve(_ target: PlaybackTarget, quality: QualityTier,
+                        before deadline: Deadline) async -> StreamResolution {
+        await resolve(target, intent: .userTap, quality: quality, before: deadline)
+    }
+
+    private func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
+                         quality: QualityTier, before deadline: Deadline) async -> StreamResolution {
         // 1) 本地文件（已下载）—— 断网也能播
         if let url = await local.localURL(for: target.trackID) {
             if let resolved = audio(at: url, origin: .localFile, backend: "localFile",
@@ -66,7 +77,7 @@ public actor StreamEngine: StreamServing {
         // 4) 本平台多后端并行（共享同一个绝对截止时刻，禁止串行叠加，FR-SRC-002）
         let platformAdapters = adapters.filter { $0.capabilities.platforms.contains(target.seed.platform) }
         if let audio = await resolveParallel(target, adapters: platformAdapters,
-                                             before: deadline, intent: intent) {
+                                             quality: quality, before: deadline, intent: intent) {
             return .resolved(audio)
         }
 
@@ -79,7 +90,8 @@ public actor StreamEngine: StreamServing {
                     $0.capabilities.platforms.contains(alternate.seed.platform)
                 }
                 if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
-                                                     before: rescueDeadline, intent: intent) {
+                                                     quality: quality, before: rescueDeadline,
+                                                     intent: intent) {
                     return .resolved(audio)
                 }
             }
@@ -92,10 +104,12 @@ public actor StreamEngine: StreamServing {
     // MARK: - 并行取流 + 择优
 
     private func resolveParallel(_ target: PlaybackTarget, adapters: [any StreamAdapting],
+                                 quality: QualityTier,
                                  before deadline: Deadline,
                                  intent: UserIntentKind) async -> ResolvedAudio? {
         guard !adapters.isEmpty else { return nil }
-        let candidates = await gatherCandidates(target, adapters: adapters, before: deadline)
+        let candidates = await gatherCandidates(target, adapters: adapters,
+                                               quality: quality, before: deadline)
         guard !candidates.isEmpty else { return nil }
 
         // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会
@@ -108,9 +122,9 @@ public actor StreamEngine: StreamServing {
 
     private func gatherCandidates(_ target: PlaybackTarget,
                                   adapters: [any StreamAdapting],
+                                  quality: QualityTier,
                                   before deadline: Deadline) async -> [StreamCandidate] {
         let seed = target.seed
-        let quality = self.quality
         let perBackend = Deadline.after(TimeBudget.streamPerBackend).capped(by: deadline)
         return await withTaskGroup(of: [StreamCandidate].self) { group in
             for adapter in adapters {

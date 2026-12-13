@@ -232,3 +232,10 @@ public protocol StreamServing: Sendable {
     func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                  before deadline: Deadline) async -> StreamResolution
 }
+
+/// 按用户选的档位取流（下载用，FR-DL-002/003：一次只解用户选的这一档）。
+/// 播放走 `StreamServing`（自动择优）；下载走这里——两个入口共用同一个引擎实现，不是两套。
+public protocol QualityStreamServing: StreamServing {
+    func resolve(_ target: PlaybackTarget, quality: QualityTier,
+                 before deadline: Deadline) async -> StreamResolution
+}
