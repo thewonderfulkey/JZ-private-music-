@@ -123,7 +123,7 @@ public enum PlaybackReducer {
             return [.persistSnapshot]
         case .stop:
             state = PlaybackState.idle(mode: state.mode)
-            return [.stopAudio, .persistSnapshot, .updateNowPlaying]
+            return [.stopAudio, .clearSnapshot, .updateNowPlaying]
         }
     }
 

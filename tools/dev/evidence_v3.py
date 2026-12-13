@@ -58,12 +58,22 @@ def log_entry(root: Path, evidence: Path, name: str, command: str, required: lis
         return {"id": name, "command": command, "ok": False,
                 "reason": f"日志不存在：{path.relative_to(root)}"}
     text = path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
     missing = [needle for needle in required if not re.search(needle, text)]
+    matched: list[dict] = []
+    for needle in required:
+        found = re.search(needle, text)
+        if not found:
+            continue
+        lineno = text[:found.start()].count("\n") + 1
+        raw = lines[lineno - 1].strip() if 0 < lineno <= len(lines) else ""
+        matched.append({"pattern": needle, "line": lineno, "text": raw[:200]})
     return {
         "id": name,
         "command": command,
         "ok": not missing,
         "missing_result_lines": missing,
+        "matched_result_lines": matched,
         "log": str(path.relative_to(root)),
         "log_sha256": sha256(path),
         "log_mtime": iso(path.stat().st_mtime),
@@ -87,10 +97,55 @@ def parse_ci(run_json: Path, jobs_json: Path) -> dict:
 
 def collect_screenshots(root: Path, evidence: Path) -> list[dict]:
     shots = []
-    for path in sorted((evidence / "simulator").rglob("*.png")):
-        shots.append({"path": str(path.relative_to(root)), "bytes": path.stat().st_size,
-                      "sha256": sha256(path), "captured_at": iso(path.stat().st_mtime)})
+    roots = [evidence / "simulator", evidence / "device"]
+    for base in roots:
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.png")):
+            shots.append({"path": str(path.relative_to(root)), "bytes": path.stat().st_size,
+                          "sha256": sha256(path), "captured_at": iso(path.stat().st_mtime)})
     return shots
+
+
+def device_smoke_entry(root: Path, evidence: Path) -> dict:
+    """M3 真机冒烟：播放快照摘要 + 至少 3 张真机截图，缺一即红。"""
+    device = evidence / "device"
+    summary = device / "pull" / "snapshot-summary.json"
+    shots_dir = device / "mtc-final"
+    issues: list[str] = []
+    payload: dict = {}
+    if not summary.is_file():
+        issues.append("缺 device/pull/snapshot-summary.json")
+    else:
+        try:
+            payload = json.loads(summary.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"快照摘要 JSON 解析失败：{exc}")
+        if float(payload.get("position") or 0) < 3:
+            issues.append("快照 position < 3s（不满足恢复条件 FR-PLAY-012）")
+        if int(payload.get("queue_size") or 0) < 2:
+            issues.append("快照队列 < 2（不是整列队列 FR-PLAY-003）")
+        if not (payload.get("current") or {}).get("title"):
+            issues.append("快照当前曲标题为空")
+        if not float(payload.get("duration") or 0) > 0:
+            issues.append("快照时长 <= 0")
+    shots = sorted(shots_dir.glob("*.png")) if shots_dir.is_dir() else []
+    if len(shots) < 3:
+        issues.append(f"真机截图少于 3 张（实际 {len(shots)}）")
+    ok = not issues
+    return {
+        "id": "device/pull/snapshot-summary.json",
+        "command": ("python tools/dev/device_m3_evidence.py（HouseArrest 只读）"
+                    " + tools/dev/phone_driver.py（HID 真点击/真截图）"),
+        "ok": ok,
+        "log": str(summary.relative_to(root)) if summary.is_file() else None,
+        "log_sha256": sha256(summary) if summary.is_file() else None,
+        "log_mtime": iso(summary.stat().st_mtime) if summary.is_file() else None,
+        "snapshot": {key: payload.get(key) for key in
+                     ("index", "position", "duration", "mode", "queue_size", "current")},
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "missing_result_lines": issues,
+    }
 
 
 def device_dryrun_entry(root: Path, evidence: Path) -> dict:
@@ -177,7 +232,10 @@ def main() -> int:
     if args.round.startswith("v3-M2") or "log" in uitest:
         criteria.append(uitest)
     if (evidence / "device").is_dir():
-        criteria.append(device_dryrun_entry(root, evidence))
+        if (evidence / "device" / "dryrun-real.json").is_file():
+            criteria.append(device_dryrun_entry(root, evidence))
+        if (evidence / "device" / "pull" / "snapshot-summary.json").is_file():
+            criteria.append(device_smoke_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

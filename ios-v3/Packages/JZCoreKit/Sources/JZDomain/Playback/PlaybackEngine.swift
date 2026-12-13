@@ -108,6 +108,8 @@ public actor PlaybackEngine: PlaybackControlling {
                 prefetchTask = nil
             case .persistSnapshot:
                 await persistSnapshot()
+            case .clearSnapshot:
+                await snapshots.clear()
             case .updateNowPlaying:
                 await pushNowPlaying()
             case .stopAudio:
@@ -221,10 +223,10 @@ public actor PlaybackEngine: PlaybackControlling {
     // MARK: - 快照与锁屏
 
     private func persistSnapshot() async {
-        guard let queue = state.queue, state.currentItem != nil else {
-            await snapshots.clear()
-            return
-        }
+        // 队列还没有（刚冷启动、restore 还没跑完）时**保留旧快照**：
+        // 否则一次后台切换就会把仅有的断点抹掉（真机 2026-12-13 复现过）。
+        // 清空只由用户主动 stop 走 .clearSnapshot。
+        guard let queue = state.queue, state.currentItem != nil else { return }
         let ahead = min(queue.count, state.index + 1 + PlaybackPolicies.snapshotAheadLimit)
         let snapshot = PlaybackSnapshot(items: Array(queue.items.prefix(ahead)),
                                         origin: queue.origin, index: state.index,

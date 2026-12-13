@@ -353,12 +353,15 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertTrue(hasResolve(effects))
     }
 
-    func testStopClearsQueue() {
+    func testStopClearsQueueAndOnlyStopClearsSnapshot() {
         var state = playing()
         let effects = reduce(&state, .command(.stop))
         XCTAssertNil(state.queue)
         XCTAssertEqual(state.phase, .idle)
         XCTAssertTrue(effects.contains(.stopAudio))
+        // 清快照只由 stop 触发；其它事件即使队列为空也不许清（冷启动丢断点的根因）
+        XCTAssertTrue(effects.contains(.clearSnapshot))
+        XCTAssertFalse(effects.contains(.persistSnapshot))
     }
 
     func testSetModeToShuffleBuildsDeterministicOrder() {

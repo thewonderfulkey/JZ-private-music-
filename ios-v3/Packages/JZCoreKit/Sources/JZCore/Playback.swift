@@ -311,6 +311,8 @@ public enum PlaybackEffect: Equatable, Sendable {
     case prefetch(index: Int, deadline: Deadline)
     case cancelPrefetch
     case persistSnapshot
+    /// 只在用户主动停止时清空快照；刚启动、还没恢复队列时**不许**清（否则冷启动一次就丢断点）
+    case clearSnapshot
     case updateNowPlaying
     case stopAudio
     case scheduleTick

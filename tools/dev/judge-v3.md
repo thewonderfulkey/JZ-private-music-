@@ -36,6 +36,26 @@
 | 空壳五 Tab | 至少 1 张模拟器截图 | `screenshots[]` 非空 |
 | 版本单一源 | 由 CI 的 ipa job 判（manifest 的 ci 里能看到该 job 成功） | `ci.jobs` 里 ipa = success |
 
+## 判决标准（M3 取流 + 播放）
+
+| 判据项 | 通过条件 | 看 manifest 的哪个字段 |
+|---|---|---|
+| 本机判据 | `local-verify.txt` ok 且含「判据全过」 | `criteria[id=local-verify.txt].ok` |
+| 闸 + 考试 | **10 道闸 + 10 场考试**全绿；pbxproj 检查通过（含 M3 新增 **G16 队列入口** 与考试） | `criteria[id=gates.txt].ok` |
+| A-1 依赖方向演练 | G19 三注入 + G02 注入全红，且输出「A-1 演练通过」 | `criteria[id=build/a1-drill-result.log].ok` |
+| 核心断言 | `Executed 225 tests, with 0 failures`（`executed` ≥ 225）、`All tests passed` | `criteria[id=swift-test.txt]` |
+| UI 用例 | `build/v3-uitest.log` ok：`Executed N tests, with 0 failures` 且 `TEST SUCCEEDED` | `criteria[id=build/v3-uitest.log].ok` |
+| CI 四 job | `ci.ok=true`，4 个 job 都是 success（gates/logic/simulator/ipa） | `ci.jobs[].conclusion` |
+| 模拟器截图 | 至少 1 张 | `screenshots[]` 非空 |
+| 版本单一源 | CI ipa job = success | `ci.jobs` 里 ipa = success |
+| **真机冒烟** | `device/` 下必须有本片 commit 之后生成的真机证据，且含「锁屏/后台连播」与「断点恢复」两条的正向结果行 | `criteria[id=device/*].ok` 且 `log_mtime ≥ git.commit_time` |
+
+M3 的退出判据原文（架构 §12）：「点歌→出声 ≤8s（trace）；飞行模式不跳歌；离线短路 ≤1s；队列唯一入口；reducer 全事件表测试；锁屏/后台真机冒烟」。
+判断口径：
+- 「队列唯一入口」「reducer 全事件表」看 `gates.txt`（G16）与 `swift-test.txt`（`PlaybackReducerTests` / `PlaybackQueueTests` 必须真实执行且 0 失败）；
+- 「≤8s」「离线 ≤1s」「飞行模式不跳歌」由 `swift-test.txt` 的 `StreamEngineTests` / `PlaybackReducerTests` 覆盖；
+- 「锁屏/后台真机冒烟」**只能**由 `device/` 证据满足，`declarations` 声称跑过但 `criteria` 没有 `device/*` 条目 → 按 FAIL 处理。
+
 ## 判决标准（M2 身份 + 搜索）
 
 | 判据项 | 通过条件 | 看 manifest 的哪个字段 |
