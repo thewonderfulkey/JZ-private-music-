@@ -4,6 +4,8 @@ import JZDomain
 import JZUI
 import JZFeatures
 import JZNetwork
+import JZPlatform
+import JZAudio
 
 @MainActor
 final class AppContainer {
