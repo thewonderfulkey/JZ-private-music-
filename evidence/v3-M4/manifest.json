@@ -1,9 +1,9 @@
 {
   "round": "v3-M4",
-  "generated_at": "2026-12-13T13:38:24+00:00",
+  "generated_at": "2026-12-13T13:58:08+00:00",
   "git": {
-    "commit": "22354227",
-    "commit_time": "2026-12-13T20:48:07+08:00",
+    "commit": "a4391c07",
+    "commit_time": "2026-12-13T21:44:09+08:00",
     "branch": "v3/m4-lyrics",
     "changed_files": [
       ".github/workflows/ios-ipa.yml",
@@ -116,6 +116,91 @@
       "evidence/v3-M3/simulator/build/v3-uitest.log",
       "evidence/v3-M3/simulator/evidence-v3-shots/01-launch.png",
       "evidence/v3-M3/swift-test.txt",
+      "evidence/v3-M4/ci/jobs.json",
+      "evidence/v3-M4/ci/run.json",
+      "evidence/v3-M4/device/README.md",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_01.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_02.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_03.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_04.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_05.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_06.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_07.png",
+      "evidence/v3-M4/device/lyrics/M4EYR_probe_08.png",
+      "evidence/v3-M4/device/lyrics/lyrics-result.json",
+      "evidence/v3-M4/device/lyrics/m4-00-discover.png",
+      "evidence/v3-M4/device/lyrics/m4-01-history.png",
+      "evidence/v3-M4/device/lyrics/m4-02-results.png",
+      "evidence/v3-M4/device/lyrics/m4-03-playing-wordlevel.png",
+      "evidence/v3-M4/device/lyrics/m4-04-player-cover.png",
+      "evidence/v3-M4/device/lyrics/m4-05-lyrics-wordlevel.png",
+      "evidence/v3-M4/device/lyrics/m4-06-seek.png",
+      "evidence/v3-M4/device/lyrics/m4-07-back-to-current.png",
+      "evidence/v3-M4/device/lyrics/m4-08-back-current.png",
+      "evidence/v3-M4/device/lyrics/m4-09-results-again.png",
+      "evidence/v3-M4/device/lyrics/m4-10-playing-plain.png",
+      "evidence/v3-M4/device/lyrics/m4-11-player-cover-plain.png",
+      "evidence/v3-M4/device/lyrics/m4-12-lyrics-plain.png",
+      "evidence/v3-M4/device/lyrics/manifest.json",
+      "evidence/v3-M4/gates.txt",
+      "evidence/v3-M4/local-verify.txt",
+      "evidence/v3-M4/manifest.json",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~2Ssu1J4jNphLtQhYlBy7PDb_uLrmvDse-VdQLLtEInH9weGWPntRcM97YttxD_QlI1Ebm6GNAcMzlgNRu_PSrw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~4VqMqsI5lOfxRppnud6-VDWcNsU8J7VgFCJfW2dXPwOcAkvU-I8Um5yp9n0Zv6nr3VmcxYggaVMDFfR0U_vjKw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~7ly0HCruQ_1P90Ns_PcuLRi-1z38K7dn6yP114jas5I777bz3nKJchCFOtXVXgTU9P8-XNdGXDdK8vnvjCHvDQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~8cyvGabvn4cmWO8OjXEFux-YaJqIvGRWUkQ3xs_0-uN5tWhlUjeHIqk8eB_Q3FfgeIOPUuqsKsm1vgYeht1bJw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~8dLA7zYkjMjAz7GWJoKetoF7seKV0gMOfc4EbvZnoU723VhDgH-q7AuTkj5Zrvj72EU3eD1Zv9COOPSkU5RMlQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~90Ro2zho7GyOJwn_lhzNkuGaZ8kDMnYa1w5KlH9tvQ8ey3eYITz6mZXCKRJkTNPOSjoeAcz066HZsDOeURDxYQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~EK65FwyusdOfCaUJJGUgj0C-VUA59OjJ7ehq_F888YtnZ5kXhBKOi139zv69q_KtqO0J5-oOmI6WyH3dt9uswA==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~Gtqow-_5JzhNB4XQwuxgjQFPpao0Ae9NiCdsZwS2rAPXKtxBJMHJBBjJEPDT5z39TyY2zNSIU1fPR1ekQogp0Q==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~HLqUM0YXRPGNVL5qZC2BiTW5rJZCiSKKQlF8sDeuQd3CbtrGp3WmMugD-aB3vvupgot9UPzIfIgTCM96_JiL0g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~Io1z7tpORPuuZJuLlFH4QE6ch9MVlh5m6IZ9_0tlZo_WoB0uLtgD5ROTigP13PsJ7ovYDzgV0yMGCAzHrXo0-A==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~Jtq_JPgPq7F8JfWLDCvtMojvWBq2RvF-NDihGbvE_hkI7-tp26_S2GZ11-oEzwQuRKFAIoJGGShcE293WM7ZGQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~N2kQI0fFutKw73eteOonAQmWzdpW9xQqQ7EeXXyd8L9ON9ATvG_hvT_9zL7YA0alNP7yaA9cglde8SfJjWqsaQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~NkZizOB0WoVtKBM2N4Nqfks4vIwuyuU0w0DKdUviTF1uFtPO0qNwtrswXj18nxShNHJ2Emd9c1AH9u-RcGandQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~PlMONZ5rib-gHCZzpgoI4eUGZo5K6yJDnEHgn8JepvLR0lj3Hr06r33J9G1zYsJMtmMz57WWhebyDK6ZZ4896g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~R4r5GNh5jaR_tQKCRByFNVgclC8QfDhe-dEr-hlwtE9ooUSQwGw3yk_Yu6CsuB1HtFhjnZPjaf4w3vnkf1rvdA==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~XHA_3oFU8WK2v681yvtGwn2dNCJ30sE-ILscmf2eefPH-K_BYREWOsZbIvZbhSUgoE412K0wAJQWi0BW-2nkbQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~YIN5Ecq050gWG9jenmCfuN1WFfruZH9tntdGjtKiw3SFNHvp-X4on9Fv-5WiiUDdDKNLNWoYhB2jR38BrU3NRg==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~eE_scwCk79UEK0KR0NEKfhg7dmpdailbNXw596Na1YeCLpQPtk9Bf2S4iEXcYnFGhAJQ53R_kEzTNsDGxcSI5g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~i8cs6JPlHxGjt-ci9R4KiU0JJ8cZ32OJIGnJcy1LU-0rxMQTx5WDu5ReG1Ob0JfVXJKIX75AfCQncUrqXvHszQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~m_3oV1WxuLJZG-qaR9rezfHklWg26qOsZE0LNWmcWAJCvWE69mL_KMLCd30DhtXU9Inu5EmRVEVIts628TzSbw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~n4aIaiCqgT6KgFo-UkJELqF_R1zqRD7-oyytvGRfcZlnPm4xINUKJ7a_sONKLz_BWGB125W2gjxU_4SRUgjI5g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~prTrV0g-k6nJ_9itxakjVU7hn3ELOxXRzHTrn92KeDv2IpTnJLMG8HDMFzMzLRfFLKngxYEc7MIAZ9BXAEkQcg==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/data.0~qTGqRBddXVUsLyRsXcmhXLmg3MSqUiaDI9gmGCKp-NveAcCBDAaVGSfGQepKshXWSi4fnbgDyJKqYi-dTgsr0Q==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~2Ssu1J4jNphLtQhYlBy7PDb_uLrmvDse-VdQLLtEInH9weGWPntRcM97YttxD_QlI1Ebm6GNAcMzlgNRu_PSrw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~4VqMqsI5lOfxRppnud6-VDWcNsU8J7VgFCJfW2dXPwOcAkvU-I8Um5yp9n0Zv6nr3VmcxYggaVMDFfR0U_vjKw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~7ly0HCruQ_1P90Ns_PcuLRi-1z38K7dn6yP114jas5I777bz3nKJchCFOtXVXgTU9P8-XNdGXDdK8vnvjCHvDQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~8cyvGabvn4cmWO8OjXEFux-YaJqIvGRWUkQ3xs_0-uN5tWhlUjeHIqk8eB_Q3FfgeIOPUuqsKsm1vgYeht1bJw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~8dLA7zYkjMjAz7GWJoKetoF7seKV0gMOfc4EbvZnoU723VhDgH-q7AuTkj5Zrvj72EU3eD1Zv9COOPSkU5RMlQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~90Ro2zho7GyOJwn_lhzNkuGaZ8kDMnYa1w5KlH9tvQ8ey3eYITz6mZXCKRJkTNPOSjoeAcz066HZsDOeURDxYQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~EK65FwyusdOfCaUJJGUgj0C-VUA59OjJ7ehq_F888YtnZ5kXhBKOi139zv69q_KtqO0J5-oOmI6WyH3dt9uswA==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~Gtqow-_5JzhNB4XQwuxgjQFPpao0Ae9NiCdsZwS2rAPXKtxBJMHJBBjJEPDT5z39TyY2zNSIU1fPR1ekQogp0Q==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~HLqUM0YXRPGNVL5qZC2BiTW5rJZCiSKKQlF8sDeuQd3CbtrGp3WmMugD-aB3vvupgot9UPzIfIgTCM96_JiL0g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~Io1z7tpORPuuZJuLlFH4QE6ch9MVlh5m6IZ9_0tlZo_WoB0uLtgD5ROTigP13PsJ7ovYDzgV0yMGCAzHrXo0-A==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~Jtq_JPgPq7F8JfWLDCvtMojvWBq2RvF-NDihGbvE_hkI7-tp26_S2GZ11-oEzwQuRKFAIoJGGShcE293WM7ZGQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~N2kQI0fFutKw73eteOonAQmWzdpW9xQqQ7EeXXyd8L9ON9ATvG_hvT_9zL7YA0alNP7yaA9cglde8SfJjWqsaQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~NkZizOB0WoVtKBM2N4Nqfks4vIwuyuU0w0DKdUviTF1uFtPO0qNwtrswXj18nxShNHJ2Emd9c1AH9u-RcGandQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~PlMONZ5rib-gHCZzpgoI4eUGZo5K6yJDnEHgn8JepvLR0lj3Hr06r33J9G1zYsJMtmMz57WWhebyDK6ZZ4896g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~R4r5GNh5jaR_tQKCRByFNVgclC8QfDhe-dEr-hlwtE9ooUSQwGw3yk_Yu6CsuB1HtFhjnZPjaf4w3vnkf1rvdA==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~XHA_3oFU8WK2v681yvtGwn2dNCJ30sE-ILscmf2eefPH-K_BYREWOsZbIvZbhSUgoE412K0wAJQWi0BW-2nkbQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~YIN5Ecq050gWG9jenmCfuN1WFfruZH9tntdGjtKiw3SFNHvp-X4on9Fv-5WiiUDdDKNLNWoYhB2jR38BrU3NRg==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~eE_scwCk79UEK0KR0NEKfhg7dmpdailbNXw596Na1YeCLpQPtk9Bf2S4iEXcYnFGhAJQ53R_kEzTNsDGxcSI5g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~i8cs6JPlHxGjt-ci9R4KiU0JJ8cZ32OJIGnJcy1LU-0rxMQTx5WDu5ReG1Ob0JfVXJKIX75AfCQncUrqXvHszQ==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~m_3oV1WxuLJZG-qaR9rezfHklWg26qOsZE0LNWmcWAJCvWE69mL_KMLCd30DhtXU9Inu5EmRVEVIts628TzSbw==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~n4aIaiCqgT6KgFo-UkJELqF_R1zqRD7-oyytvGRfcZlnPm4xINUKJ7a_sONKLz_BWGB125W2gjxU_4SRUgjI5g==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~prTrV0g-k6nJ_9itxakjVU7hn3ELOxXRzHTrn92KeDv2IpTnJLMG8HDMFzMzLRfFLKngxYEc7MIAZ9BXAEkQcg==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Data/refs.0~qTGqRBddXVUsLyRsXcmhXLmg3MSqUiaDI9gmGCKp-NveAcCBDAaVGSfGQepKshXWSi4fnbgDyJKqYi-dTgsr0Q==",
+      "evidence/v3-M4/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult/Info.plist",
+      "evidence/v3-M4/simulator/build/a1-drill-result.log",
+      "evidence/v3-M4/simulator/build/a1-g02.log",
+      "evidence/v3-M4/simulator/build/a1-g19-cross-package.log",
+      "evidence/v3-M4/simulator/build/a1-g19-same-package.log",
+      "evidence/v3-M4/simulator/build/a1-g19-ui.log",
+      "evidence/v3-M4/simulator/build/v3-sim-build.log",
+      "evidence/v3-M4/simulator/build/v3-uitest.log",
+      "evidence/v3-M4/simulator/evidence-v3-shots/01-launch.png",
+      "evidence/v3-M4/swift-test.txt",
       "ios-v3/App/AppContainer.swift",
       "ios-v3/App/AppDelegate.swift",
       "ios-v3/App/JZMusicApp.swift",
@@ -314,6 +399,7 @@
       "tools/dev/device_pull_legacy.py",
       "tools/dev/device_verify_music_hash.py",
       "tools/dev/evidence_v3.py",
+      "tools/dev/extract_artifact_utc.py",
       "tools/dev/frozen-baseline.txt",
       "tools/dev/judge-v3.md",
       "tools/dev/mtc_runner.py",
@@ -328,6 +414,7 @@
       "tools/dev/scenarios/mtc/M3_PLAY.json",
       "tools/dev/scenarios/mtc/M3_RESTORE.json",
       "tools/dev/scenarios/mtc/M4_LYR.json",
+      "tools/dev/scenarios/mtc/M4_LYR_EVIDENCE.json",
       "tools/dev/scenarios/mtc/S01.json",
       "tools/dev/scenarios/mtc/S11.json",
       "tools/dev/scenarios/mtc/S12.json",
@@ -407,8 +494,8 @@
         }
       ],
       "log": "evidence\\v3-M4\\local-verify.txt",
-      "log_sha256": "7f5fc994859b71d86bd8d95d9279000859a84aeabaac2f5f497b5c8e14f60760",
-      "log_mtime": "2026-12-13T13:12:35+00:00"
+      "log_sha256": "fbf2eaa98d07674597e508a88324bdce4f631199af0c2688e979aa7d990c9e89",
+      "log_mtime": "2026-12-13T13:52:46+00:00"
     },
     {
       "id": "gates.txt",
@@ -419,7 +506,7 @@
         {
           "pattern": "全绿：\\d+ 道闸 \\+ \\d+ 场考试",
           "line": 29,
-          "text": "✅ 全绿：13 道闸 + 13 场考试，共 26 项；用时 13.8s"
+          "text": "✅ 全绿：13 道闸 + 13 场考试，共 26 项；用时 13.4s"
         },
         {
           "pattern": "pbxproj 检查通过",
@@ -428,8 +515,8 @@
         }
       ],
       "log": "evidence\\v3-M4\\gates.txt",
-      "log_sha256": "92287bfd41c2ec22694432721d40bd7870fe3c6716f78956a082ae3d7991d4e6",
-      "log_mtime": "2026-12-13T13:21:56+00:00"
+      "log_sha256": "1efa3a8689fd70c71bf34b886ccc7fe8a4e0a644ef24259a966c9c9741f2d9a3",
+      "log_mtime": "2026-12-13T13:53:07+00:00"
     },
     {
       "id": "swift-test.txt",
@@ -440,17 +527,17 @@
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
           "line": 17,
-          "text": "Executed 4 tests, with 0 failures (0 unexpected) in 0.203 (0.203) seconds"
+          "text": "Executed 4 tests, with 0 failures (0 unexpected) in 0.103 (0.103) seconds"
         },
         {
           "pattern": "Test Suite 'All tests' passed",
           "line": 768,
-          "text": "Test Suite 'All tests' passed at 2026-12-13 21:12:35.730"
+          "text": "Test Suite 'All tests' passed at 2026-12-13 21:52:45.977"
         }
       ],
       "log": "evidence\\v3-M4\\swift-test.txt",
-      "log_sha256": "8f28fadc8232c4e88021bab4a14fa3e3576e08d07a01eb2512d21fb8ee507182",
-      "log_mtime": "2026-12-13T13:12:35+00:00",
+      "log_sha256": "0316eb094ae27c5a9ce70eb237d98cf62205463f3833f09d8a9087584fc4451f",
+      "log_mtime": "2026-12-13T13:52:46+00:00",
       "executed": 339,
       "failures": 0
     },
@@ -488,7 +575,7 @@
       ],
       "log": "evidence\\v3-M4\\simulator\\build\\a1-drill-result.log",
       "log_sha256": "2fc8f5fc9cdcf3bce86edd4bea26df717b0fd06850a2239e6b464a25ea1b39f7",
-      "log_mtime": "2026-12-13T04:58:04+00:00"
+      "log_mtime": "2026-12-13T13:51:02+00:00"
     },
     {
       "id": "build/v3-uitest.log",
@@ -498,36 +585,37 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 543,
-          "text": "Executed 1 test, with 0 failures (0 unexpected) in 25.456 (25.457) seconds"
+          "line": 542,
+          "text": "Executed 1 test, with 0 failures (0 unexpected) in 20.238 (20.239) seconds"
         },
         {
           "pattern": "TEST SUCCEEDED",
-          "line": 1099,
+          "line": 1100,
           "text": "** TEST SUCCEEDED **"
         }
       ],
       "log": "evidence\\v3-M4\\simulator\\build\\v3-uitest.log",
-      "log_sha256": "b88f0f9385fb05e4f04dde504119331f9514422e2bac8634966ae642c149a575",
-      "log_mtime": "2026-12-13T05:03:46+00:00"
+      "log_sha256": "a8be0a1a00af6211c963533d9456821e9dbdf2a5cb3987f0b0ed5d446f992ec1",
+      "log_mtime": "2026-12-13T13:55:30+00:00"
     },
     {
       "id": "device/lyrics/lyrics-result.json",
       "command": "python tools/dev/mtc_runner.py --case M4-LYR（HID 真点击 + 截图 + OCR 判据）",
       "ok": true,
       "log": "evidence\\v3-M4\\device\\lyrics\\lyrics-result.json",
-      "log_sha256": "a98bc021a1606b0b79436e1b60b3d571d3529fcf4c4d13a9503698f71db66442",
-      "log_mtime": "2026-12-13T13:38:10+00:00",
+      "log_sha256": "a3dafab32967bff6cbbf91f35ea6f8f07f1d100c7e32467f058c4974d87e3b12",
+      "log_mtime": "2026-12-13T13:51:17+00:00",
       "lyrics": {
         "device": "iPhone15,4 (iPhone 15) UDID 00008120-0014286E36C2601E · iOS 27.2.1 · USB",
         "build": {
           "version": "2.5.0",
-          "commit": "22354227d0820f8866fc51f70c39171176d523c2",
-          "ci_run": 28,
-          "ci_jobs": "gates/logic/simulator/ipa 全 success",
+          "commit": "a4391c07",
+          "installed_app_commit": "22354227",
+          "note": "最终提交 a4391c07 只改 UITests / CI workflow / tools / docs，app target 代码与 22354227 完全相同；设备上装的就是 22354227 的包（ipa 由 CI run #28 产出）。",
+          "ci_run": 29,
           "install": "CI 未签名壳包 → 全能签签名 → pymobiledevice3 apps install --developer"
         },
-        "captured_at": "2026-12-13T21:36:00+08:00",
+        "captured_at": "2026-12-13T21:50:00+08:00",
         "command": "python tools/dev/mtc_runner.py --case M4EYR --steps tools/dev/scenarios/mtc/M4_LYR_EVIDENCE.json --outdir evidence/v3-M4/device/lyrics",
         "runner_verdict": "PASS (8/8 passed)",
         "wordLevel": true,
@@ -536,32 +624,12 @@
         "wordLevelLines": 10,
         "plainLines": 10,
         "cases": {
-          "wordLevel": {
-            "song": "你比从前快乐 · 吴宗宪 · 网易",
-            "source_line": "来源：网易 · 逐字",
-            "screens": [
-              "m4-04-player-cover.png",
-              "m4-05-lyrics-wordlevel.png"
-            ],
-            "ocr_rows": [
-              "作词：方文山",
-              "作曲：周杰伦",
-              "编曲：涂惠源",
-              "走在熙来往的街头",
-              "你不再牵著我的手",
-              "小心翼翼的将你的小指勾",
-              "泪也小心翼翼的流",
-              "有些事情你在瞒著我",
-              "你终于还是开了口",
-              "淡淡一句还是朋友"
-            ]
-          },
           "plain": {
-            "song": "你比从前快乐 (Live) · QQ",
+            "song": "你比从前快乐 (Live) · QQ（陈默之 · 翻唱周杰伦的歌）",
             "source_line": "来源：QQ",
             "screens": [
-              "m4-11-player-cover-plain.png",
-              "m4-12-lyrics-plain.png"
+              "m4-04-player-cover-plain.png",
+              "m4-05-lyrics-plain.png"
             ],
             "ocr_rows": [
               "你比从前快乐（Live)-周杰伦(Jay Chou)",
@@ -576,34 +644,53 @@
               "淡淡一句还是朋友"
             ]
           },
+          "wordLevel": {
+            "song": "你比从前快乐 · 吴宗宪 · 网易",
+            "source_line": "来源：网易 · 逐字",
+            "screens": [
+              "m4-08-player-cover-wordlevel.png",
+              "m4-09-lyrics-wordlevel.png"
+            ],
+            "ocr_rows": [
+              "作词：方文山",
+              "作曲：周杰伦",
+              "编曲：涂惠源",
+              "走在熙来往的街头",
+              "你不再牵著我的手",
+              "小心翼翼的将你的小指勾",
+              "泪也小心翼翼的流",
+              "有些事情你在瞒著我",
+              "你终于还是开了口",
+              "淡淡一句还是朋友"
+            ]
+          },
           "seekBackToCurrent": {
-            "before": "m4-05-lyrics-wordlevel.png（位置 00:14）",
-            "after": "m4-06-seek.png（点「泪也小心翼翼的流」后位置 00:41，该行变当前行）",
-            "back": "m4-07-back-to-current.png（滚开后出现「回到当前」）",
-            "restored": "m4-08-back-current.png（点「回到当前」后回到当前行）"
+            "before": "m4-09-lyrics-wordlevel.png（位置 00:14 附近）",
+            "after": "m4-10-seek.png（点「你不再牵著我的手」后该行变当前行，位置 00:26）",
+            "back": "m4-10-seek.png 右上出现「回到当前」",
+            "restored": "m4-11-back-current.png（点「回到当前」后回当前行）"
           }
         },
         "check_commands": {
+          "plain": "expect_text 来源 → PASS（来源：QQ @[0.4996,0.7361]）；expect_no_text 逐字 → PASS",
           "wordlevel": "expect_text 逐字 → PASS（来源：网易·逐字 @[0.4992,0.7365]）",
-          "seek": "tap_text 泪也小心翼翼的流 → PASS（OCR @(0.243,0.478)，位置 00:14→00:41）",
-          "back": "expect_text 回到当前 → PASS；tap_text 回到当前 → PASS",
-          "plain": "expect_text 来源 → PASS（来源：QQ @[0.4996,0.7361]）；expect_no_text 逐字 → PASS"
+          "seek": "tap (0.35,0.40) 命中歌词行「你不再牵著我的手」→ 该行高亮、位置 00:26",
+          "back": "expect_text 回到当前 → PASS；tap_text 回到当前 → PASS"
         }
       },
       "shots": [
         "evidence\\v3-M4\\device\\lyrics\\m4-00-discover.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-01-history.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-01-search.png",
         "evidence\\v3-M4\\device\\lyrics\\m4-02-results.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-03-playing-wordlevel.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-04-player-cover.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-05-lyrics-wordlevel.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-06-seek.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-07-back-to-current.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-08-back-current.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-09-results-again.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-10-playing-plain.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-11-player-cover-plain.png",
-        "evidence\\v3-M4\\device\\lyrics\\m4-12-lyrics-plain.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-03-playing-plain.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-04-player-cover-plain.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-05-lyrics-plain.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-06-results-again.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-07-playing-wordlevel.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-08-player-cover-wordlevel.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-09-lyrics-wordlevel.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-10-seek.png",
+        "evidence\\v3-M4\\device\\lyrics\\m4-11-back-current.png",
         "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_01.png",
         "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_02.png",
         "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_03.png",
@@ -619,135 +706,141 @@
   "screenshots": [
     {
       "path": "evidence\\v3-M4\\simulator\\evidence-v3-shots\\01-launch.png",
-      "bytes": 134393,
-      "sha256": "e8ad154b989edee085765e480da8582783ee1e9bcaa149b6b125caae4e3548f9",
-      "captured_at": "2026-12-13T04:58:34+00:00"
+      "bytes": 132823,
+      "sha256": "f7cc5255d47e5c2c59e895efa33bb30c011107765408f4335d48d652a99f5bb8",
+      "captured_at": "2026-12-13T13:51:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M4\\simulator\\evidence-v3-shots\\player-cover.png",
+      "bytes": 107154,
+      "sha256": "210cbd25fd6a40adc3ae172c43dfac469ec255def2767d7d127954c7fdffe1c4",
+      "captured_at": "2026-12-13T13:55:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M4\\simulator\\evidence-v3-shots\\player-lyrics.png",
+      "bytes": 203556,
+      "sha256": "4e395b54edb55e889e24ecc76a3ca3651de5c73cdcd9c080f250f94e749adc3d",
+      "captured_at": "2026-12-13T13:55:36+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\m4-00-discover.png",
-      "bytes": 258053,
-      "sha256": "f4050c1e9baf7e7c7570e34f857c9eb69ed2296a15b114620d79cdb9c7e70b48",
-      "captured_at": "2026-12-13T13:35:57+00:00"
+      "bytes": 257549,
+      "sha256": "bdd560ed230a0c42c1f0d05cf5f1da5c281dca0b69fe6a5c7ce7c553fa0ee4ac",
+      "captured_at": "2026-12-13T13:49:29+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-01-history.png",
-      "bytes": 415657,
-      "sha256": "1126885d9f85af4c39a4f2c2d04d39cff72b35936f3dfdc1def09df55695e49a",
-      "captured_at": "2026-12-13T13:36:00+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-01-search.png",
+      "bytes": 413888,
+      "sha256": "d77e8070ff06c220ffb8bae7ea30ecc7c8d998cf85667e6d952784ed7db1845d",
+      "captured_at": "2026-12-13T13:49:32+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\m4-02-results.png",
-      "bytes": 482447,
-      "sha256": "2109d0249fec17b5384e030026fa71e522f106c4ee66c2b2f9db3f1c3dee146c",
-      "captured_at": "2026-12-13T13:36:09+00:00"
+      "bytes": 481205,
+      "sha256": "8bae12363bcd8d59328f5916d8579950d27fee3dbfeb679f09a44b8488e40c16",
+      "captured_at": "2026-12-13T13:49:46+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-03-playing-wordlevel.png",
-      "bytes": 477906,
-      "sha256": "b23f7be3b17433bfb27ac8ea873615cb53d70e3c89d67bc9c53e31b93311af8e",
-      "captured_at": "2026-12-13T13:36:26+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-03-playing-plain.png",
+      "bytes": 479094,
+      "sha256": "9bf43df4243640b7c67a1e9aeac6a5bdde43b324adc3b02ef44f45bb56519329",
+      "captured_at": "2026-12-13T13:50:00+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-04-player-cover.png",
-      "bytes": 207181,
-      "sha256": "bac7280171fd63111a8729ba5e9fa958f2b16369c452e9a2a13b01b52c0e2128",
-      "captured_at": "2026-12-13T13:36:29+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-04-player-cover-plain.png",
+      "bytes": 207837,
+      "sha256": "5f53e049e819de19fafbfa9c718f2626090b2e4c85538e7a95e25fb9e9ca93f9",
+      "captured_at": "2026-12-13T13:50:03+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-05-lyrics-wordlevel.png",
-      "bytes": 383001,
-      "sha256": "27e4a4b33873063b5c5fbae772f7753545f7fa4e341999fe0da193b87318b6fb",
-      "captured_at": "2026-12-13T13:36:32+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-05-lyrics-plain.png",
+      "bytes": 382759,
+      "sha256": "0092ffb2af01252c5576c3a0076b68fda19ad61a45ce134394c4132d769ca17a",
+      "captured_at": "2026-12-13T13:50:07+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-06-seek.png",
-      "bytes": 483169,
-      "sha256": "5457f52013148c2c83d87d6ee153d95394995ebbe5f513a6724b5e1fb5d81894",
-      "captured_at": "2026-12-13T13:36:40+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-06-results-again.png",
+      "bytes": 479094,
+      "sha256": "94c7f3fa08078b44ad5bbd15ed2036b4357622578da0ee15d7c3dc70fc295e52",
+      "captured_at": "2026-12-13T13:50:16+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-07-back-to-current.png",
-      "bytes": 777463,
-      "sha256": "0d6ac4adcb21638df10e83cf45eb56c138ee8a4e4915bb2a2d4fc37647cce3c8",
-      "captured_at": "2026-12-13T13:36:42+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-07-playing-wordlevel.png",
+      "bytes": 476532,
+      "sha256": "60647a97cc2e3489fe2066758f80e3aae941fee6e330b1d45eb523519c16859e",
+      "captured_at": "2026-12-13T13:50:30+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-08-back-current.png",
-      "bytes": 561481,
-      "sha256": "236540ad76644ab713e75206a25f0d77dc05d5563bb79a940787bb466e8a81de",
-      "captured_at": "2026-12-13T13:36:51+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-08-player-cover-wordlevel.png",
+      "bytes": 207399,
+      "sha256": "98e5ff6c68940c6476ab8dbba2fceccb41af188a0e59f2387f7caf7abfd9f5f4",
+      "captured_at": "2026-12-13T13:50:33+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-09-results-again.png",
-      "bytes": 589949,
-      "sha256": "0c70f63d2b854fce8b2c380d25e83d785732d0d0116dda0ce6114dcd9dedaf77",
-      "captured_at": "2026-12-13T13:36:53+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-09-lyrics-wordlevel.png",
+      "bytes": 381818,
+      "sha256": "6342dada58673c346af6c76ae2e7fa44f5f89f89b9f2a437851a8c048108a7d1",
+      "captured_at": "2026-12-13T13:50:37+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-10-playing-plain.png",
-      "bytes": 478898,
-      "sha256": "805f584871eac40e252a0c768c3a9c8953aa504fd5254937afade2ff53c2e47c",
-      "captured_at": "2026-12-13T13:37:07+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-10-seek.png",
+      "bytes": 392192,
+      "sha256": "8534ad17f2effb6471691b1e2688d91ab507a350757a1b88b43980f26b37031f",
+      "captured_at": "2026-12-13T13:50:41+00:00"
     },
     {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-11-player-cover-plain.png",
-      "bytes": 207613,
-      "sha256": "a40a2b045e22eb521919390d66a0e01a2941b562f5e4f46718cfe1e910bcb16e",
-      "captured_at": "2026-12-13T13:37:10+00:00"
-    },
-    {
-      "path": "evidence\\v3-M4\\device\\lyrics\\m4-12-lyrics-plain.png",
-      "bytes": 382547,
-      "sha256": "e1cc96cea3e31dd49123c17bf7a8e064feaeaebb7fd597223d23c6f150bbfd87",
-      "captured_at": "2026-12-13T13:37:14+00:00"
+      "path": "evidence\\v3-M4\\device\\lyrics\\m4-11-back-current.png",
+      "bytes": 396423,
+      "sha256": "3308e890a871ac8407eb9ce0bd6fa1f2395a1f20b88a2ce6eb67483eed2f0ba8",
+      "captured_at": "2026-12-13T13:50:48+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_01.png",
-      "bytes": 482447,
-      "sha256": "2109d0249fec17b5384e030026fa71e522f106c4ee66c2b2f9db3f1c3dee146c",
-      "captured_at": "2026-12-13T13:36:09+00:00"
+      "bytes": 413888,
+      "sha256": "d77e8070ff06c220ffb8bae7ea30ecc7c8d998cf85667e6d952784ed7db1845d",
+      "captured_at": "2026-12-13T13:49:33+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_02.png",
-      "bytes": 382793,
-      "sha256": "2e88f4857257c4c22ba2ee8ecd7cce4826bb7b19091a83a1430740ed8da40397",
-      "captured_at": "2026-12-13T13:36:33+00:00"
+      "bytes": 481205,
+      "sha256": "8bae12363bcd8d59328f5916d8579950d27fee3dbfeb679f09a44b8488e40c16",
+      "captured_at": "2026-12-13T13:49:47+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_03.png",
-      "bytes": 384512,
-      "sha256": "9cf95ddb88e09bc8360b62b7ed6fc7883a715f13d4df1d82454876d9798c9aa5",
-      "captured_at": "2026-12-13T13:36:36+00:00"
+      "bytes": 382706,
+      "sha256": "291b8652ae5717c162bb4b88fcc7e740148756b3829f6f788e5eead9458c9546",
+      "captured_at": "2026-12-13T13:50:08+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_04.png",
-      "bytes": 600604,
-      "sha256": "4d3e1543096c859551134c6725003916cf6be3fec75d499555e7ef64ac33ccca",
-      "captured_at": "2026-12-13T13:36:43+00:00"
+      "bytes": 383128,
+      "sha256": "825c1ee880499d82fd626cbc6a716163e3518e7c15489ef6cb460b7b85ce07c2",
+      "captured_at": "2026-12-13T13:50:10+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_05.png",
-      "bytes": 552376,
-      "sha256": "307dde9c32de0e7a5371b98d9a34142b9c9cde359bc1716a859191e252281564",
-      "captured_at": "2026-12-13T13:36:46+00:00"
+      "bytes": 479095,
+      "sha256": "eeea5ab6e9b061eb212660bea49fb81a363866cfb3f2f7775ec5326b826f63e7",
+      "captured_at": "2026-12-13T13:50:17+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_06.png",
-      "bytes": 589942,
-      "sha256": "b0f3b6a69a0f4da3757c6941fd24c3f61b6bc01c00fb2ed631338a7e205f255b",
-      "captured_at": "2026-12-13T13:36:54+00:00"
+      "bytes": 381842,
+      "sha256": "fa0b3572e7ba341a66ec488307d27e9ec5047d2af81a513ea34ff96f19586b0d",
+      "captured_at": "2026-12-13T13:50:37+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_07.png",
-      "bytes": 382547,
-      "sha256": "e1cc96cea3e31dd49123c17bf7a8e064feaeaebb7fd597223d23c6f150bbfd87",
-      "captured_at": "2026-12-13T13:37:14+00:00"
+      "bytes": 392214,
+      "sha256": "0360482df83c0aba4c705cf8a70519a6f90267fca2b05331408e3b7dea7af019",
+      "captured_at": "2026-12-13T13:50:42+00:00"
     },
     {
       "path": "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_08.png",
-      "bytes": 382923,
-      "sha256": "eff9cbe4de03a1b0fedb7c2f604a09144cb3424e3fd8a838bce65bc3500b1e65",
-      "captured_at": "2026-12-13T13:37:17+00:00"
+      "bytes": 392917,
+      "sha256": "e8189af8d3e9fe0b49a792ac288e7e702cd1ec3ed561ecffd9e1b0b4c49026ad",
+      "captured_at": "2026-12-13T13:50:44+00:00"
     }
   ],
   "declarations": {
@@ -756,38 +849,38 @@
   "ci": {
     "ok": true,
     "workflow": "iOS v3",
-    "run_number": 28,
-    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49111474575",
-    "head_sha": "22354227d0820f8866fc51f70c39171176d523c2",
+    "run_number": 29,
+    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49117100316",
+    "head_sha": "a4391c0789fbb7ea67c104790a3825493944d2d4",
     "conclusion": "success",
     "jobs": [
-      {
-        "name": "logic（swift test + 测试数基线）",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-13T12:49:18Z",
-        "completed_at": "2026-12-13T12:51:16Z"
-      },
       {
         "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-13T12:49:18Z",
-        "completed_at": "2026-12-13T12:49:54Z"
+        "started_at": "2026-12-13T13:44:36Z",
+        "completed_at": "2026-12-13T13:45:09Z"
+      },
+      {
+        "name": "logic（swift test + 测试数基线）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-13T13:44:37Z",
+        "completed_at": "2026-12-13T13:46:04Z"
       },
       {
         "name": "ipa（未签名壳包 + 版本/嵌入闸）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-13T12:51:20Z",
-        "completed_at": "2026-12-13T12:54:03Z"
+        "started_at": "2026-12-13T13:46:06Z",
+        "completed_at": "2026-12-13T13:48:38Z"
       },
       {
         "name": "simulator（空壳五 Tab + A-1 演练）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-13T12:51:20Z",
-        "completed_at": "2026-12-13T13:04:12Z"
+        "started_at": "2026-12-13T13:46:07Z",
+        "completed_at": "2026-12-13T13:55:50Z"
       }
     ]
   }

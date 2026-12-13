@@ -1,52 +1,16 @@
 {
   "case": "M4EYR",
-  "captured_at": "2026-12-13T21:37:22+0800",
+  "captured_at": "2026-12-13T21:50:48+0800",
   "device": "00008120-0014286E36C2601E",
   "verdict": "PASS",
   "results": [
     {
-      "id": "tap-netease-row",
+      "id": "tap-history",
       "step": {
-        "id": "tap-netease-row"
+        "id": "tap-history"
       },
       "ok": true,
-      "detail": "OCR「吴宗宪·吴尽的爱·网易」@(0.209,0.333)"
-    },
-    {
-      "id": "expect-wordlevel",
-      "step": {
-        "t": "expect_text",
-        "text": "逐字",
-        "id": "expect-wordlevel"
-      },
-      "ok": true,
-      "detail": "屏幕上有「逐字」（来源：网易·逐字 @[0.4992, 0.7365]）"
-    },
-    {
-      "id": "tap-lyric-line",
-      "step": {
-        "id": "tap-lyric-line"
-      },
-      "ok": true,
-      "detail": "OCR「泪也小心翼翼的流」@(0.243,0.478)"
-    },
-    {
-      "id": "expect-back",
-      "step": {
-        "t": "expect_text",
-        "text": "回到当前",
-        "id": "expect-back"
-      },
-      "ok": true,
-      "detail": "屏幕上有「回到当前」（过往的欢乐是否褪色想问你怎么舍得、业 回到当前 @[0.4898, 0.6338]）"
-    },
-    {
-      "id": "tap-back",
-      "step": {
-        "id": "tap-back"
-      },
-      "ok": true,
-      "detail": "OCR「过往的欢乐是否褪色想问你怎么舍得，回到当前」@(0.491,0.631)"
+      "detail": "OCR「你比从前快乐」@(0.152,0.287)"
     },
     {
       "id": "tap-qq-row",
@@ -74,30 +38,65 @@
         "id": "expect-no-wordlevel"
       },
       "ok": true,
-      "detail": "屏幕上没有「逐字」；本屏 OCR: 21:37 / 100 / 列表循环 / 歌词 / 封面 / 你比从前快乐（Live)-周杰伦(Jay Chou)"
+      "detail": "屏幕上没有「逐字」；本屏 OCR: 21:50 / 100 / 列表循环 / 歌词 / 封面 / 你比从前快乐（Live)-周杰伦(Jay Chou)"
+    },
+    {
+      "id": "tap-netease-row",
+      "step": {
+        "id": "tap-netease-row"
+      },
+      "ok": true,
+      "detail": "OCR「吴宗宪·吴尽的爱·网易」@(0.209,0.333)"
+    },
+    {
+      "id": "expect-wordlevel",
+      "step": {
+        "t": "expect_text",
+        "text": "逐字",
+        "id": "expect-wordlevel"
+      },
+      "ok": true,
+      "detail": "屏幕上有「逐字」（来源：网易·逐字 @[0.4992, 0.7365]）"
+    },
+    {
+      "id": "expect-back",
+      "step": {
+        "t": "expect_text",
+        "text": "回到当前",
+        "id": "expect-back"
+      },
+      "ok": true,
+      "detail": "屏幕上有「回到当前」（ 回到当前 @[0.8168, 0.6301]）"
+    },
+    {
+      "id": "tap-back",
+      "step": {
+        "id": "tap-back"
+      },
+      "ok": true,
+      "detail": "OCR「 回到当前」@(0.817,0.630)"
     }
   ],
   "files": [
     "evidence\\v3-M4\\device\\lyrics\\m4-00-discover.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-01-history.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-02-results.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-01-search.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_01.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-03-playing-wordlevel.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-04-player-cover.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-05-lyrics-wordlevel.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-02-results.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_02.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-03-playing-plain.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-04-player-cover-plain.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-05-lyrics-plain.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_03.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-06-seek.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-07-back-to-current.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_04.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-06-results-again.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_05.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-08-back-current.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-09-results-again.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-07-playing-wordlevel.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-08-player-cover-wordlevel.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-09-lyrics-wordlevel.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_06.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-10-playing-plain.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-11-player-cover-plain.png",
-    "evidence\\v3-M4\\device\\lyrics\\m4-12-lyrics-plain.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-10-seek.png",
     "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_07.png",
-    "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_08.png"
+    "evidence\\v3-M4\\device\\lyrics\\M4EYR_probe_08.png",
+    "evidence\\v3-M4\\device\\lyrics\\m4-11-back-current.png"
   ]
 }
