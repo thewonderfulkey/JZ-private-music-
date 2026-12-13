@@ -15,13 +15,13 @@ enum DemoMode {
     static let tracks: [DisplayedTrack] = [
         DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-1"),
                        title: "晴天", artists: ["周杰伦"], album: "叶惠美",
-                       duration: 269, coverURL: nil, platform: .qq),
+                       duration: 269, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
         DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-2"),
                        title: "稻香", artists: ["周杰伦"], album: "魔杰座",
-                       duration: 223, coverURL: nil, platform: .qq),
+                       duration: 223, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
         DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-3"),
                        title: "七里香", artists: ["周杰伦"], album: "七里香",
-                       duration: 299, coverURL: nil, platform: .qq),
+                       duration: 299, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
     ]
 }
 
