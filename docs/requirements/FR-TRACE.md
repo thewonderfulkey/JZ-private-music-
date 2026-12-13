@@ -157,15 +157,15 @@
 
 | FR | 判据实现位置 | 证据 | 状态 |
 |---|---|---|---|
-| FR-FAV-001 四处收藏态实时一致、单一状态源 | `LibraryStore` 是唯一写入口 + `FavoriteState` 投影（`FavoriteModel` 只读）；`FavoriteChangesSendsCurrentStateThenEveryWrite`；UI：`FavoritesUITests.testHeartSyncsAcrossPlayerMiniAndFavoritesPage`（播放页 → MiniPlayer → 收藏页 → 取消后回同步）；闸 **G17** 抓第二套收藏 | 本片 `swift-test.txt` / `build/v3-uitest.log` / `gates.txt` | **有判据**（模拟器 + 真机） |
-| FR-FAV-002 收藏页（头图/首数/播放全部/随机/本页搜索/定位/空态） | `FavoritesScreen`（固定 header + 本页过滤 + 定位 + 空态）；`FavoritesUITests.testEmptyFavoritesShowsGuidance` | 同上 | **有判据** |
+| FR-FAV-001 四处收藏态实时一致、单一状态源 | `LibraryStore` 是唯一写入口 + `FavoriteState` 投影（`FavoriteModel` 只读）；`FavoriteChangesSendsCurrentStateThenEveryWrite`；UI：`FavoritesUITests.testHeartSyncsAcrossPlayerMiniAndFavoritesPage`（播放页 → MiniPlayer → 收藏页 → 取消后回同步）；闸 **G17** 抓第二套收藏 | 本片 `swift-test.txt` / `build/v3-uitest.log` / `gates.txt` / [真机记录](../../evidence/v3-M5/device/favorites/README.md) | **已验（真机 2026-12-14）** |
+| FR-FAV-002 收藏页（头图/首数/播放全部/随机/本页搜索/定位/空态） | `FavoritesScreen`（固定 header + 本页过滤 + 定位 + 空态）；`FavoritesUITests.testEmptyFavoritesShowsGuidance` | 同上 + [真机收藏页/空态](../../evidence/v3-M5/device/favorites/a/m5-01-favorites-saved.png) | **已验（真机 2026-12-14）** |
 | FR-FAV-003 疑似重复复核（合并/不是同一首/撤销） | — | — | **未开始**（S 级；登记 M9） |
-| FR-FAV-004 最近播放上限 50 / 整列队列 / 可清空 / 发现页入口 | `LibraryFavoritesTests.testRecentPlaysCapDedupeAndFrontOrder`、`testClearRecentPlaysPersistsEmptyAndReloads`；录入 `RecentPlayRecorder`（`.playing` 才记、同曲连播不重复）；UI：`FavoritesUITests.testRecentPlaysRecordsCurrentSong` + 发现页 `recent.entry` | 同上 | **有判据** |
+| FR-FAV-004 最近播放上限 50 / 整列队列 / 可清空 / 发现页入口 | `LibraryFavoritesTests.testRecentPlaysCapDedupeAndFrontOrder`、`testClearRecentPlaysPersistsEmptyAndReloads`；录入 `RecentPlayRecorder`（`.playing` 才记、同曲连播不重复）；UI：`FavoritesUITests.testRecentPlaysRecordsCurrentSong` + 发现页 `recent.entry` | 同上 + [真机最近播放](../../evidence/v3-M5/device/favorites/a/m5-03-recent.png) | **已验（真机 2026-12-14）** |
 | FR-FAV-005 搜索历史 20 / 去重 / 清空 | 既有 `LibraryStoreTests` + `testSearchHistoryRegressionAndDomainIsolation`（四域互不串） | 同上 | **通过（自动）** |
 | FR-FAV-006 识曲历史上限 50 / 可清空 | `testRecognizeHistoryCapDedupeClearAndReload` | 同上 | **通过（自动）**（UI 待 M7 产出入库） |
-| FR-FAV-007 展示一致性（存快照、不再二次解析） | `testFavoriteStoresFullDisplayedTrackSnapshot`（title/artists/album/duration/coverURL/platform 逐字段） | 同上 | **通过（自动）** |
-| FR-FAV-008 持久化（原子写/杀进程不丢/坏文件降级） | `testFavoritesSurviveNewStoreInstance`、`testCorruptFavoritesFileGivesEmptyStateAndOneDiagnostic`、`testFavoritesRecoverFromBackupWhenMainIsCorrupt`、`testFavoriteSaveFailureRecordsDiagnosticWithoutThrowing`；UI：`testFavoritesSurviveRelaunch` | 同上 + `evidence/v3-M5/device/` | **有判据**（真机杀进程待跑） |
-| FR-SRCH-010 结果行收藏 | `SearchResultRow` → 共用 `SongRow` 心形；UI：`FavoritesUITests.testSearchResultHeartLandsInFavoritesPage` | 同上 | **有判据** |
+| FR-FAV-007 展示一致性（存快照、不再二次解析） | `testFavoriteStoresFullDisplayedTrackSnapshot`（title/artists/album/duration/coverURL/platform 逐字段） | 同上 + 设备 `Favorites.json` 快照（含 coverURL/duration/platform） | **已验（真机·字段快照）** |
+| FR-FAV-008 持久化（原子写/杀进程不丢/坏文件降级） | `testFavoritesSurviveNewStoreInstance`、`testCorruptFavoritesFileGivesEmptyStateAndOneDiagnostic`、`testFavoritesRecoverFromBackupWhenMainIsCorrupt`、`testFavoriteSaveFailureRecordsDiagnosticWithoutThrowing`；UI：`testFavoritesSurviveRelaunch` | 同上 + [真机冷启动后仍在](../../evidence/v3-M5/device/favorites/b/m5-11-favorites-kept.png) | **已验（真机 2026-12-14）** |
+| FR-SRCH-010 结果行收藏 | `SearchResultRow` → 共用 `SongRow` 心形；UI：`FavoritesUITests.testSearchResultHeartLandsInFavoritesPage` | 同上 | **有判据**（模拟器 UI 已过；真机未单测） |
 | FR-SET-002 外观三档（UI 生效） | 设置页本片未做（S4） | — | **未开始**（S4） |
 
 ## M5 新增的可执行闸
