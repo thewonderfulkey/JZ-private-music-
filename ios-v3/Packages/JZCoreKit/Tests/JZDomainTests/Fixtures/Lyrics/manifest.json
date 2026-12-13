@@ -1,0 +1,78 @@
+{
+  "captured_at": "2026-12-13T10:25:19.507699+00:00",
+  "note": "每个源 1 次顺序请求（酷狗链 2 步；酷我第 2 次用于正向样本，总量 7 次）；原始字节；sha256 供测试校验夹具未被改动",
+  "entries": [
+    {
+      "source": "kuwo",
+      "url": "https://www.kuwo.cn/openapi/v1/www/lyric/getlyric?musicId=201506960&httpsStatus=1",
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "bytes": 143,
+      "sha256": "ff049e3cf116015838da42e7ca9ab08706dc9c5c21b8a5713bcb6dc6d93eeb1f",
+      "captured_at": "2026-12-13T10:25:06.019086+00:00",
+      "file": "kuwo.json"
+    },
+    {
+      "source": "netease",
+      "url": "https://music.163.com/api/song/lyric?id=386538&lv=-1&kv=-1&tv=-1&yv=-1",
+      "status": 200,
+      "content_type": "text/plain;charset=UTF-8",
+      "bytes": 10260,
+      "sha256": "843faea02bdc0da965459b195accf990b6b6179f5b4c02db103e8ab76acb12a1",
+      "captured_at": "2026-12-13T10:25:08.613464+00:00",
+      "file": "netease.json"
+    },
+    {
+      "source": "qq",
+      "url": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=0039MnYb0qxYhV&format=json&nobase64=1",
+      "status": 200,
+      "content_type": "text/html;charset=utf-8",
+      "bytes": 2671,
+      "sha256": "36359a4fe52763dbbd351b3909f7dee41b6cb473fdd477992af0cda4ee25567b",
+      "captured_at": "2026-12-13T10:25:11.538237+00:00",
+      "file": "qq.json"
+    },
+    {
+      "source": "kugou-search",
+      "url": "https://lyrics.kugou.com/v1/search?album_audio_id=32100650&appid=3116&clientver=11070&duration=269000&hash=b3a52a7a958bf0aed0ebfba2e9a818b7&keyword=%E5%91%A8%E6%9D%B0%E4%BC%A6%20-%20%E6%99%B4%E5%A4%A9&lrctxt=1&man=no&signature=defbbd093790019ee2becbcd62e736a8",
+      "status": 200,
+      "content_type": "application/json;charset=utf-8",
+      "bytes": 3480,
+      "sha256": "051310db6154ddd6cebe0220b704107e3d7cb3f5d6e8e41082ba838eedc3af90",
+      "captured_at": "2026-12-13T10:25:14.021337+00:00",
+      "file": "kugou-search.json"
+    },
+    {
+      "source": "kugou-download",
+      "url": "https://lyrics.kugou.com/download?accesskey=2A7B35884B3C20E9D3281686BA59A3F8&appid=3116&charset=utf8&client=mobi&clientver=11070&fmt=krc&id=274944371&ver=1&signature=94db687074babc58b59840c743964528",
+      "status": 200,
+      "content_type": "application/json;charset=utf-8",
+      "bytes": 5720,
+      "sha256": "183f8cebcb77bcd1b9ac63f922c933854141b8a9351881e9e0f29b51fcaf3fd6",
+      "captured_at": "2026-12-13T10:25:16.315685+00:00",
+      "file": "kugou-download.json"
+    },
+    {
+      "source": "lrclib",
+      "url": "https://lrclib.net/api/get?artist_name=%E5%91%A8%E6%9D%B0%E4%BC%A6&track_name=%E6%99%B4%E5%A4%A9&album_name=%E5%8F%B6%E6%83%A0%E7%BE%8E&duration=269",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 14113,
+      "sha256": "a0bc0324e4343a2a1d3b11c9da1d6484991680fdd299565ab1b97844cde90795",
+      "captured_at": "2026-12-13T10:25:19.505310+00:00",
+      "file": "lrclib.json"
+    },
+    {
+      "source": "kuwo-song",
+      "url": "https://www.kuwo.cn/openapi/v1/www/lyric/getlyric?musicId=500184293&httpsStatus=1",
+      "status": 200,
+      "content_type": "application/json;charset=UTF-8",
+      "bytes": 3658,
+      "sha256": "c01eb172cd1c8276bede4e96eb84f5e7524df56976d7b859897e4958a57acfc5",
+      "captured_at": "2026-12-13T10:30:00+00:00",
+      "file": "kuwo-song.json",
+      "note": "同一目标第 2 次（共 2 次）：第一次 musicId=201506960 返回空 data，换一个 id 取正向样本"
+    }
+  ],
+  "failures": []
+}
