@@ -48,7 +48,8 @@ final class FavoritesUITests: XCTestCase {
         let field = app.textFields["search.field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10), "搜索页没有输入框")
         field.tap()
-        field.typeText("晴天")
+        // 只输入 ASCII：XCUITest 的 typeText 对中文不可靠；演示搜索在「综合」范围下任意关键词都返回演示队列。
+        field.typeText("demo")
         app.buttons["search.submit"].tap()
 
         let searchRow = app.buttons["search.result.row"].firstMatch
