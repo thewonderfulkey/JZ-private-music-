@@ -109,3 +109,43 @@
 
 - `MigrationEngine` 已实现且判据通过，但**尚未接进 App 启动**：真正跑复制属于 M9「迁移实跑」，本片只交引擎 + 只读演练证据，避免在无 UI 提示时改写用户数据。
 - 设置页（FR-SET-001 的界面）在 M5；本片只交唯一实例与持久化，AppContainer 已注入并加载。
+
+## M4 歌词 + 播放页（2026-12-13）
+
+> 状态口径同 M3：**通过（自动）** = 本机 `swift test` 断言；**有判据** = 判据存在但一半在模拟器/真机。
+
+| FR | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| FR-LYR-001 取词单一入口 / 8s 硬截止 / 并发共享 | `LyricsEngineTests.testConcurrentCallsShareOneNetworkRound`（3 路并发只发 1 次）、`testHardDeadlineCutsHangingSource`（300ms 预算切掉挂死源） | 本片 `swift-test.txt` | **通过（自动）** |
+| FR-LYR-002 每条候选过身份闸 | `LyricsPolicyTests.testIdentityGateRejectsLiveLyricsPastedOntoStudioSong`、`LyricsEngineTests.testIdentityRejectedCandidateNeverBecomesLyrics`、`LyricsAdapterParsingTests.testKugouSearchRejectsLiveCandidateForStudioSong` | 同上 | **通过（自动）** |
+| FR-LYR-003 逐字 / 行级 / Reduce Motion | 解析：`LyricsParsingTests.testRealKrcDecryptsToSixtyThreeLinesWithAbsoluteWordTimes`、`LyricsAdapterParsingTests.testNeteaseYrcProducesWordLevelLines`、`testKugouKrcDownloadDecodesSixtyLinesWithWordLevel`；渲染：`LyricsPane.lineText`（有 words 才逐字，Reduce Motion 跳行） | 同上 + 模拟器截图 | **有判据**（真机待冒烟） |
+| FR-LYR-004 当前行强调 / 点行 seek / 回到当前 | `PlayerUITests.testLyricsLineSeekAndBackToCurrent`（点第 3 行 → 位置变化；滚开 → 回到当前） | `build/v3-uitest.log` | **有判据**（模拟器） |
+| FR-LYR-005 偏移按单曲记忆 | `LyricsOffsetStoreTests.testOffsetIsPerSong`、`testZeroOffsetRemovesTheEntry`、`testOffsetPersistsThroughSettingsReload` | `swift-test.txt` | **通过（自动）** |
+| FR-LYR-006 缓存 4h TTL / 条数可配 / 清空 | `LyricsEngineTests.testCacheHitSkipsEveryAdapter`、`testExpiredCacheIsIgnoredAndRefetched`、`LyricsCacheStoreTests.testLimitEvictsOldestFirst`、`testLimitIsClampedToFiftyThroughThousand`、`testClearEmptiesAndKeepsZeroCount` | 同上 | **通过（自动）**（设置页在 M5） |
+| FR-LYR-007 三态 + 原因 + 重试 | `LyricsEngineTests.testEverySourceTimedOutReturnsFailure`、`testTooFewLinesReturnsEmptyReason`、`testOfflineOutranksTimeoutInFailureClassification`；UI：`FailureCopy.lyricsEmpty` / `message(for:)` + 重试键 | 同上 + 模拟器 | **有判据** |
+| FR-LYR-008 翻译与繁简 | 繁简：`LyricsParsingTests.testLrcFoldsTraditionalChineseAndKeepsPunctuation`（LRCLIB 繁体夹具实测） | `swift-test.txt` | **通过（自动）**（翻译接口未接，登记 M9） |
+| FR-LYR-009 不串歌硬判据 | `LyricsEngineTests.testCacheWithDifferentVersionIsRejected`、`testCacheWithDifferentVersionIsRejected` + 酷狗 Live 拒收 + 缓存条目带 `RecordingRef` | 同上 | **通过（自动）** |
+| FR-LYR-010 对齐按实测时长、比例写入来源 | `LyricsEngineTests.testAlignmentRatioIsRecordedWhenDurationDiffers`、`testNoStretchWithoutDeclaredDuration`、`LyricsPolicyTests.testAlignmentScalesLineAndWordTimesByDeclaredRatio`、`testAlignmentIsSkippedWithoutDeclaredDuration`；UI 来源行显示「已对齐 ×1.02」 | 同上 | **通过（自动）**（UI 行真机未看） |
+| FR-LYR-011 字号三档 | `LyricType`（JZUI 三档令牌）+ `PlayerModel.cycleFont` + UI 键 | 模拟器 | **有判据** |
+| FR-PLAY-016 分享不含直链 | `ShareTextTests`（3 条：字段齐、无 http/直链/封面地址、空专辑不留空段） | `swift-test.txt` | **通过（自动）** |
+| FR-PLAY-017 播放页 9 面板无死按钮 | `PlayerUITests.testEveryPanelOpens`（队列/音源/下载/更多）、`testDownloadSheetShowsThreeTiers`、`testOffsetButtonsChangeOffset` | `build/v3-uitest.log` | **有判据**（模拟器） |
+| FR-SRC-010 音源详情（不暴露直链） | `SourceSheet`（后端/容器/实测码率/体积/解析方式/身份结论）；`ResolvedAudio.url` 只在模型层，视图不引用 | 模拟器截图 | **有判据** |
+| FR-DL-002 三档 + 只拿到低档先问 | `DownloadEngineTests.testPrepareReportsActualQualityAndAsksUserWhenLower`（96kbps m4a → standard + needsConfirmation）、`DownloadSheet` 的「只有 X，还要下载吗」 | `swift-test.txt` | **通过（自动）** |
+| FR-DL-003 下载只解所选档 + 验真 | `testPrepareReportsActualQualityAndAsksUserWhenLower`（`askedQualities == [.lossless]`）、`testCommitRejectsHTMLBody`、`testCommitRejectsPlaceholderSize`、`testCommitRejectsImplausibleBitrate` | 同上 | **通过（自动）** |
+| FR-SRCH-014 播放页点歌手 → 歌手档搜索 | `RootShellView.openArtist`（切发现 Tab + 范围=歌手 + 关键词）；未做程序化 push（需 NavigationPath，M8） | 模拟器 | **有判据**（半程） |
+
+## M4 新增的可执行闸
+
+| 闸 | 抓什么 | 考试 | 证据 |
+|---|---|---|---|
+| G06 | 单文件 >600 行 / 单类型 >400 行 | `g06_size_limit_test.py`（601/401 必红，600/400 必绿） | `gates.txt` |
+| G12 | 视图层写死字号/颜色/`UIColor`/`colorLiteral` | `g12_design_tokens_test.py`（三种红样本必红，令牌/白名单/同行逃逸必绿） | `gates.txt` |
+| G15 | 失败/空态文案写死在视图里（失败/错误/无法/超时/重试/暂无/网络…） | `g15_error_copy_test.py`（写死红，`FailureCopy`/普通文案/注释必绿） | `gates.txt` |
+
+## M4 未接线说明（诚实登记）
+
+- **FR-SRCH-012 无音源置灰 / FR-SRCH-013 定位当前播放**：本片未做。前者要给每行做可用性探测（会变成逐行网络请求，成本与 M9 矩阵重叠），后者是搜索页滚动定位；两项都随 M6 搜索/发现片一起做更合适。FR-TRACE 里记「未开始」，不写成已完成。
+- **收藏心形（FR-FAV 系列）**：播放页暂不摆心形，M5 与 `LibraryStore` 收藏域一起上（避免先摆一个点不动的键）。
+- **翻译接口（FR-LYR-008 后半）**：只做了繁简折叠，翻译行未接；M9 真机矩阵前补。
+- **QQ musicu 名字搜源**：六源里记为「LDDC 本地算法」的酷狗 KRC 链已接；QQ musicu 会话版未接（需要 cookie 会话舞步，风险高于收益），登记 M9。
+- **真机三条（逐字 / 普通 / 点行回当前）**：本片交付时用 iPhone15,4 跑，结果写 `evidence/v3-M4/device/README.md`。
