@@ -1,18 +1,24 @@
 import SwiftUI
+import JZCore
+import JZDomain
 import JZUI
 
 @MainActor
 public struct RootShellView: View {
     @State private var model: RootViewModel
+    @Environment(\.scenePhase) private var scenePhase
     private let searchModel: SearchModel
     private let player: PlayerModel
+    private let engine: (any PlaybackControlling)?
     private let onOpenPlayer: () -> Void
 
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
+                engine: (any PlaybackControlling)? = nil,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
+        self.engine = engine
         self.onOpenPlayer = onOpenPlayer
     }
 
@@ -25,6 +31,20 @@ public struct RootShellView: View {
         }
         .background(Palette.background.ignoresSafeArea())
         .task { await player.observe() }
+        .onChange(of: scenePhase) { _, phase in
+            // 生命周期必须进 reducer：退后台要落断点快照（FR-PLAY-012），回前台不打断播放
+            guard let engine else { return }
+            switch phase {
+            case .background:
+                Task { await engine.send(.enterBackground) }
+            case .active:
+                Task { await engine.send(.enterForeground) }
+            case .inactive:
+                break
+            @unknown default:
+                break
+            }
+        }
     }
 
     @ViewBuilder
