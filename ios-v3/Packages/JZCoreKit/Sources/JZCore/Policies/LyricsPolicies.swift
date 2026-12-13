@@ -26,6 +26,15 @@ public enum LyricsPolicies {
     /// 每条词源本轮的硬截止（并行取词，谁也不许拖住整轮）
     public static let perSource = Duration.milliseconds(2500)
 
+    /// 歌词缓存文件（唯一一份；带身份，复用前复核）
+    public static let cachePath = "Data/LyricsCache.json"
+
+    /// 一条缓存是否还在 TTL 内（FR-LYR-006：4 小时）
+    public static func isFresh(_ savedAt: Date, now: Date = Date()) -> Bool {
+        let age = now.timeIntervalSince(savedAt)
+        return age >= 0 && age < cacheTTL
+    }
+
     public static func minimumLines(for role: LyricsSourceRole) -> Int {
         switch role {
         case .official: return officialMinimumLines

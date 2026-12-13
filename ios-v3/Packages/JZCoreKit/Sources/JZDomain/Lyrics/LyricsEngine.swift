@@ -1,0 +1,122 @@
+import Foundation
+import JZCore
+
+/// 取词唯一入口（FR-LYR-001）：缓存 → 六源并行 → 身份闸/选词/对齐 → 只缓存过了闸的词。
+public actor LyricsEngine: LyricsServing {
+    private let adapters: [any LyricsAdapting]
+    private let cache: any LyricsCachePort
+    private let diagnostics: any DiagnosticsPort
+    private let budget: Duration
+    private var inFlight: [String: Task<LyricsOutcome, Never>] = [:]
+
+    public init(adapters: [any LyricsAdapting], cache: any LyricsCachePort,
+                diagnostics: any DiagnosticsPort, budget: Duration = TimeBudget.lyrics) {
+        self.adapters = adapters
+        self.cache = cache
+        self.diagnostics = diagnostics
+        self.budget = budget
+    }
+
+    public func lyrics(for song: DisplayedTrack, audioDuration: TimeInterval) async -> LyricsOutcome {
+        let key = IdentityEngine.identityKey(song.recordingRef)
+        if let hit = await freshCachedDocument(for: song) {
+            diagnostics.record("lyrics.cache \(song.id.key)", level: .info)
+            return .loaded(hit)
+        }
+        if let running = inFlight[key] {
+            return await running.value
+        }
+        let deadline = Deadline.after(budget)
+        let task = Task { await self.collect(song, audioDuration: audioDuration, before: deadline) }
+        inFlight[key] = task
+        let outcome = await task.value
+        inFlight[key] = nil
+        if case .loaded(let document) = outcome {
+            let entry = LyricsCacheEntry(identity: song.recordingRef, document: document,
+                                         savedAt: Date())
+            await cache.store(entry, for: song.id)
+        }
+        return outcome
+    }
+
+    // MARK: - 缓存
+
+    private func freshCachedDocument(for song: DisplayedTrack) async -> LyricsDocument? {
+        guard let entry = await cache.entry(for: song.id) else { return nil }
+        guard LyricsPolicies.isFresh(entry.savedAt) else {
+            diagnostics.record("lyrics.cache-expired \(song.id.key)", level: .info)
+            return nil
+        }
+        let candidate = LyricsCandidate(document: entry.document, role: .official,
+                                        claimedIdentity: entry.identity)
+        guard LyricsPolicy.admit(candidate, song: song.recordingRef) else {
+            diagnostics.record("lyrics.cache-identity-mismatch \(song.id.key)", level: .warning)
+            return nil
+        }
+        return entry.document
+    }
+
+    // MARK: - 一轮取词
+
+    private func collect(_ song: DisplayedTrack, audioDuration: TimeInterval,
+                         before deadline: Deadline) async -> LyricsOutcome {
+        let results = await gather(song, before: deadline)
+        let candidates = results.flatMap(\.candidates)
+        guard !candidates.isEmpty else { return classify(results) }
+        let outcome = LyricsPolicy.decide(candidates, song: song.recordingRef,
+                                          audioDuration: audioDuration)
+        diagnostics.record("lyrics.outcome \(song.id.key) \(String(describing: outcome))",
+                           level: .info)
+        return outcome
+    }
+
+    /// 六源并行，每条源各自 2.5s 硬截止，整轮再套 8s 硬截止。
+    private func gather(_ song: DisplayedTrack, before deadline: Deadline) async -> [LyricsFetchResult] {
+        guard !adapters.isEmpty else { return [] }
+        let perSource = Deadline.after(LyricsPolicies.perSource).capped(by: deadline)
+        let adapters = self.adapters
+        let expected = adapters.count
+        return await withTaskGroup(of: LyricsFetchResult?.self) { group in
+            for adapter in adapters {
+                group.addTask {
+                    await adapter.candidates(for: song, before: perSource)
+                }
+            }
+            group.addTask {
+                do {
+                    try await ContinuousClock().sleep(until: deadline.instant)
+                } catch {
+                    return nil
+                }
+                return nil
+            }
+            var out: [LyricsFetchResult] = []
+            for await item in group {
+                guard let item else {
+                    group.cancelAll()
+                    continue
+                }
+                out.append(item)
+                if out.count == expected {
+                    group.cancelAll()
+                    break
+                }
+            }
+            return out
+        }
+    }
+
+    private func classify(_ results: [LyricsFetchResult]) -> LyricsOutcome {
+        let failures = results.compactMap { result -> AppFailure? in
+            if case .unavailable(let failure) = result { return failure }
+            return nil
+        }
+        guard !failures.isEmpty else { return .empty(.noCandidate) }
+        guard failures.count == results.count else { return .empty(.noCandidate) }
+        if failures.contains(.offline) { return .failed(.offline) }
+        if failures.allSatisfy({ $0 == .timeout || $0 == .cancelled }) {
+            return .failed(.timeout)
+        }
+        return .failed(failures[0])
+    }
+}
