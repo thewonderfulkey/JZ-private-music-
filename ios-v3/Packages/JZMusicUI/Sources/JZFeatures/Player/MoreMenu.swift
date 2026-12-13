@@ -1,0 +1,113 @@
+import SwiftUI
+import JZCore
+import JZUI
+
+@MainActor
+struct MoreMenu: View {
+    private let model: PlayerModel
+    private let onArtist: (String) -> Void
+    private let onRetryResolve: () -> Void
+    private let onDownload: () -> Void
+    private let onSource: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    init(model: PlayerModel,
+         onArtist: @escaping (String) -> Void,
+         onRetryResolve: @escaping () -> Void,
+         onDownload: @escaping () -> Void,
+         onSource: @escaping () -> Void) {
+        self.model = model
+        self.onArtist = onArtist
+        self.onRetryResolve = onRetryResolve
+        self.onDownload = onDownload
+        self.onSource = onSource
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            header
+            ShareLink(item: model.shareText) {
+                menuLabel(symbol: "square.and.arrow.up", title: "分享")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sheet.more.share")
+
+            Button {
+                onDownload()
+            } label: {
+                menuLabel(symbol: "arrow.down.circle", title: "下载")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sheet.more.download")
+
+            Button {
+                onSource()
+            } label: {
+                menuLabel(symbol: "waveform", title: "音源详情")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sheet.more.source")
+
+            Button {
+                guard let keyword = model.artistKeyword else { return }
+                onArtist(keyword)
+            } label: {
+                menuLabel(symbol: "person.crop.circle", title: "查看歌手")
+            }
+            .buttonStyle(.plain)
+            .disabled(model.artistKeyword == nil)
+            .accessibilityIdentifier("sheet.more.artist")
+
+            Button {
+                dismiss()
+                onRetryResolve()
+            } label: {
+                menuLabel(symbol: "arrow.clockwise", title: "重新解析")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sheet.more.retry")
+
+            Spacer(minLength: 0)
+        }
+        .padding(Spacing.l)
+    }
+
+    private var header: some View {
+        HStack(spacing: Spacing.s) {
+            Text("更多")
+                .font(Typography.title)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("sheet.more")
+            Spacer(minLength: 0)
+            Button {
+                dismiss()
+            } label: {
+                Text("关闭")
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.accent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sheet.more.close")
+        }
+    }
+
+    private func menuLabel(symbol: String, title: String) -> some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: symbol)
+                .font(Typography.body)
+                .foregroundStyle(Palette.accent)
+                .frame(width: MoreMetrics.iconSide, height: MoreMetrics.iconSide)
+            Text(title)
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+        .padding(.vertical, Spacing.xs)
+    }
+}
+
+private enum MoreMetrics {
+    static let iconSide: CGFloat = 28
+}

@@ -8,7 +8,7 @@ public struct MiniPlayerBar: View {
     private let player: PlayerModel
     private let onOpenPlayer: () -> Void
 
-    public init(player: PlayerModel, onOpenPlayer: @escaping () -> Void) {
+    public init(player: PlayerModel, onOpenPlayer: @escaping () -> Void = {}) {
         self.player = player
         self.onOpenPlayer = onOpenPlayer
     }
@@ -34,8 +34,14 @@ public struct MiniPlayerBar: View {
         }
         .background(Palette.surface)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onOpenPlayer)
+        .onTapGesture(perform: open)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("player.mini")
+    }
+
+    private func open() {
+        onOpenPlayer()
+        player.openPlayer()
     }
 
     private var progressLine: some View {
@@ -68,11 +74,18 @@ public struct MiniPlayerBar: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
-            Text(track.artistLine)
+            Text(subtitle(track))
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
         }
+    }
+
+    private func subtitle(_ track: DisplayedTrack) -> String {
+        if case .failed(let failure) = player.state.phase {
+            return FailureCopy.message(for: failure)
+        }
+        return track.artistLine
     }
 
     private var playButton: some View {

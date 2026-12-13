@@ -30,6 +30,9 @@ public struct RootShellView: View {
             JZTabBar(items: AppTab.barItems, selection: tabSelection)
         }
         .background(Palette.background.ignoresSafeArea())
+        .fullScreenCover(isPresented: playerPresentation) {
+            PlayerScreen(model: player, onOpenArtist: openArtist)
+        }
         .task { await player.observe() }
         .onChange(of: scenePhase) { _, phase in
             // 生命周期必须进 reducer：退后台要落断点快照（FR-PLAY-012），回前台不打断播放
@@ -67,5 +70,22 @@ public struct RootShellView: View {
                 model.selectedTab = tab
             }
         )
+    }
+
+    private var playerPresentation: Binding<Bool> {
+        Binding(
+            get: { player.isPresented },
+            set: { presented in
+                if !presented {
+                    player.closePlayer()
+                }
+            }
+        )
+    }
+
+    private func openArtist(_ keyword: String) {
+        model.selectedTab = .discover
+        searchModel.scope = .artist
+        searchModel.input = keyword
     }
 }

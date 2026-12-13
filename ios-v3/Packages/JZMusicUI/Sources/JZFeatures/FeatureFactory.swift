@@ -15,7 +15,11 @@ public struct FeatureFactory {
     }
 
     public func makePlayerModel(engine: any PlaybackControlling,
-                                starter: any QueueStarting) -> PlayerModel {
-        PlayerModel(engine: engine, starter: starter)
+                                starter: any QueueStarting,
+                                lyrics: any LyricsServing,
+                                offsets: any LyricsOffsetStoring,
+                                download: (any DownloadServing)?) -> PlayerModel {
+        PlayerModel(engine: engine, starter: starter, lyrics: lyrics,
+                    offsets: offsets, download: download)
     }
 }
