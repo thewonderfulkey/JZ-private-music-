@@ -33,4 +33,9 @@ public enum LyricsPolicies {
         case .community: return communityMinimumLines
         }
     }
+
+    public static let inflateMaximumOutputBytes = 8 * 1024 * 1024
+    public static let krcHeaderBytes = 4
+    public static let tripleDESBlockBytes = 8
+    public static let tripleDESKeyBytes = 24
 }
