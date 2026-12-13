@@ -1,11 +1,56 @@
 [
-  {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 3000},
-  {"t": "ensure_root"},
-  {"t": "tap", "x": 0.701, "y": 0.923, "id": "SCAN-DL.0-tab"},
-  {"t": "sleep", "ms": 2200},
-  {"t": "expect_text", "text": "我的下载", "id": "SCAN-DL.0-page"},
-  {"t": "scan_rows", "region": [0, 0.40, 1, 0.92], "tag": "DL", "max_rows": 10, "settle": 2500,
-   "skip": ["播放全部", "随机", "已下载", "显示"], "id": "SCAN-DL"},
-  {"t": "ensure_root"}
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "ensure_root"
+  },
+  {
+    "t": "tap",
+    "x": 0.701,
+    "y": 0.923,
+    "id": "SCAN-DL.0-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "expect_text",
+    "text": "我的下载",
+    "id": "SCAN-DL.0-page"
+  },
+  {
+    "t": "scan_rows",
+    "region": [
+      0,
+      0.4,
+      1,
+      0.92
+    ],
+    "tag": "DL",
+    "max_rows": 20,
+    "settle": 2500,
+    "skip": [
+      "播放全部",
+      "随机",
+      "已下载",
+      "显示",
+      "双击封面看歌词"
+    ],
+    "id": "SCAN-DL",
+    "cover_series": [
+      2.5,
+      4,
+      7
+    ]
+  },
+  {
+    "t": "ensure_root"
+  }
 ]

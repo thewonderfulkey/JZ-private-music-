@@ -1,22 +1,95 @@
 [
-  {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 3000},
-  {"t": "ensure_root"},
-  {"t": "tap", "x": 0.12, "y": 0.923, "id": "SCAN-B2.0-tab"},
-  {"t": "sleep", "ms": 1500},
-  {"t": "scroll_to", "text": "Bilibili全站音乐榜", "max": 8, "id": "SCAN-B2.1-scroll"},
-  {"t": "tap_text", "text": "查看全部", "near": "Bilibili全站音乐榜", "near_tol": 0.05, "timeout": 8, "id": "SCAN-B2.2-seeall"},
-  {"t": "sleep", "ms": 3000},
-  {"t": "tap_text", "text": "二创榜", "timeout": 8, "id": "SCAN-B2.3-tab"},
-  {"t": "sleep", "ms": 2600},
-  {"t": "expect_text", "text": "二创榜", "id": "SCAN-B2.3-page"},
-  {"t": "scan_rows", "region": [0, 0.18, 1, 0.95], "tag": "B2", "max_rows": 30, "settle": 2500, "open_wait": 2800,
-   
-   "skip": ["播放全部", "随机", "查看全部", "搜索本页", "二创榜", "热歌榜", "期", "共 "], "id": "SCAN-B2"},
-  {"t": "ensure_root"}
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "ensure_root"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 2,
+    "optional": true,
+    "id": "SCAN-B2.0-close"
+  },
+  {
+    "t": "tap",
+    "x": 0.12,
+    "y": 0.923,
+    "id": "SCAN-B2.0-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "scroll_to",
+    "text": "Bilibili全站音乐榜",
+    "max": 8,
+    "id": "SCAN-B2.1-scroll"
+  },
+  {
+    "t": "tap_text",
+    "text": "查看全部",
+    "near": "Bilibili全站音乐榜",
+    "near_tol": 0.05,
+    "timeout": 8,
+    "id": "SCAN-B2.2-seeall"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "tap_text",
+    "text": "二创榜",
+    "timeout": 8,
+    "id": "SCAN-B2.3-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "expect_text",
+    "text": "二创榜",
+    "id": "SCAN-B2.3-page"
+  },
+  {
+    "t": "scan_rows",
+    "region": [
+      0,
+      0.18,
+      1,
+      0.95
+    ],
+    "tag": "B2",
+    "max_rows": 30,
+    "settle": 2500,
+    "cover_series": [
+      2.5,
+      4,
+      7
+    ],
+    "skip": [
+      "播放全部",
+      "随机",
+      "查看全部",
+      "搜索本页",
+      "二创榜",
+      "热歌榜",
+      "期",
+      "共 ",
+      "双击封面看歌词"
+    ],
+    "id": "SCAN-B2"
+  },
+  {
+    "t": "ensure_root"
+  }
 ]
-
-
-
-
-

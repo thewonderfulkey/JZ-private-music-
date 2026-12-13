@@ -1,11 +1,56 @@
 [
-  {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 3000},
-  {"t": "ensure_root"},
-  {"t": "tap", "x": 0.303, "y": 0.923, "id": "SCAN-FAV.0-tab"},
-  {"t": "sleep", "ms": 2500},
-  {"t": "expect_text", "text": "我的收藏", "id": "SCAN-FAV.0-page"},
-  {"t": "scan_rows", "region": [0, 0.34, 1, 0.92], "tag": "FAV", "max_rows": 12, "settle": 2500,
-   "skip": ["播放全部", "随机", "收藏即得", "搜索本页"], "id": "SCAN-FAV"},
-  {"t": "ensure_root"}
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "ensure_root"
+  },
+  {
+    "t": "tap",
+    "x": 0.303,
+    "y": 0.923,
+    "id": "SCAN-FAV.0-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "expect_text",
+    "text": "我的收藏",
+    "id": "SCAN-FAV.0-page"
+  },
+  {
+    "t": "scan_rows",
+    "region": [
+      0,
+      0.34,
+      1,
+      0.92
+    ],
+    "tag": "FAV",
+    "max_rows": 30,
+    "settle": 2500,
+    "skip": [
+      "播放全部",
+      "随机",
+      "收藏即得",
+      "搜索本页",
+      "双击封面看歌词"
+    ],
+    "id": "SCAN-FAV",
+    "cover_series": [
+      2.5,
+      4,
+      7
+    ]
+  },
+  {
+    "t": "ensure_root"
+  }
 ]

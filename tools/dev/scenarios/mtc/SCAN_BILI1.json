@@ -1,14 +1,78 @@
 [
-  {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 3000},
-  {"t": "ensure_root"},
-  {"t": "tap", "x": 0.12, "y": 0.923, "id": "SCAN-B1.0-tab"},
-  {"t": "sleep", "ms": 1500},
-  {"t": "scroll_to", "text": "Bilibili全站音乐榜", "max": 8, "id": "SCAN-B1.1-scroll"},
-  {"t": "tap_text", "text": "查看全部", "near": "Bilibili全站音乐榜", "near_tol": 0.05, "timeout": 8, "id": "SCAN-B1.2-seeall"},
-  {"t": "sleep", "ms": 3000},
-  {"t": "expect_text", "text": "热歌榜", "id": "SCAN-B1.2-page"},
-  {"t": "scan_rows", "region": [0, 0.18, 1, 0.95], "tag": "B1", "max_rows": 20, "settle": 2500,
-   "skip": ["播放全部", "随机", "查看全部", "搜索本页", "二创榜", "热歌榜", "期", "共 "], "id": "SCAN-B1"},
-  {"t": "ensure_root"}
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "ensure_root"
+  },
+  {
+    "t": "tap",
+    "x": 0.12,
+    "y": 0.923,
+    "id": "SCAN-B1.0-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "scroll_to",
+    "text": "Bilibili全站音乐榜",
+    "max": 8,
+    "id": "SCAN-B1.1-scroll"
+  },
+  {
+    "t": "tap_text",
+    "text": "查看全部",
+    "near": "Bilibili全站音乐榜",
+    "near_tol": 0.05,
+    "timeout": 8,
+    "id": "SCAN-B1.2-seeall"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "expect_text",
+    "text": "热歌榜",
+    "id": "SCAN-B1.2-page"
+  },
+  {
+    "t": "scan_rows",
+    "region": [
+      0,
+      0.18,
+      1,
+      0.95
+    ],
+    "tag": "B1",
+    "max_rows": 30,
+    "settle": 2500,
+    "skip": [
+      "播放全部",
+      "随机",
+      "查看全部",
+      "搜索本页",
+      "二创榜",
+      "热歌榜",
+      "期",
+      "共 ",
+      "双击封面看歌词"
+    ],
+    "id": "SCAN-B1",
+    "cover_series": [
+      2.5,
+      4,
+      7
+    ]
+  },
+  {
+    "t": "ensure_root"
+  }
 ]

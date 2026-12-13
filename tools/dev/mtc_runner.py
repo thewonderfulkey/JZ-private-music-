@@ -155,6 +155,8 @@ class MtcRunner:
                     await self.remember_var(step)
                 elif kind == "scan_rows":
                     await self.scan_rows(hid, step)
+                elif kind == "scan_issues":
+                    await self.scan_issues(hid, step)
                 else:
                     raise ValueError(f"未知步骤 {kind!r}")
 
@@ -415,29 +417,46 @@ class MtcRunner:
             best = max(best, float(res.max()))
         return round(best, 3) if best else None
 
+    @staticmethod
+    def _on_player_page(path: Path) -> bool:
+        # 「双击封面看歌词」固定在播放页 y≈0.50；只 OCR 这一小块，比整屏快 5 倍。
+        return any("双击封面看歌词" in mtc_probe._norm(it["text"])
+                   for it in mtc_probe.ocr_region(path, [0.30, 0.47, 0.70, 0.53]))
+
+    async def _back_to_list(self, hid, tag: str, done: int) -> Path:
+        """确认当前在列表页；若停在播放页（返回按钮偶尔丢点）就先收起再重截。"""
+        for _ in range(3):
+            path = await self.capture(f"{tag}_list_{done:02d}")
+            if not self._on_player_page(path):
+                return path
+            await hid.tap(0.052, 0.098, hold=0.08)
+            await asyncio.sleep(1.0)
+        return await self.capture(f"{tag}_list_{done:02d}")
+
     async def scan_rows(self, hid, step: dict) -> None:
         """逐行扫描：每首点开播放页，比对标题/歌手/封面，回列表继续下一首。
 
         2026-12-12 老板指出：封面类 bug 只在个别歌上出现（B 站二创榜《雨爱》《恋人》），
         只点第一行等于没测。这个步骤就是为了把“抽一行”变成“整列逐首”。
+
+        封面判分按 `cover_series` 秒数连拍多次：解析完成后封面可能被二次覆盖，
+        只看打开后 2.8s 那一张会漏掉“先对后错”。
         """
         region = step["region"]
         tag = step.get("tag", "scan")
         skip = [mtc_probe._norm(x) for x in step.get("skip", []) if x]
         max_rows = int(step.get("max_rows", 20))
         threshold = float(step.get("cover_threshold", 0.75))
+        series = sorted(float(x) for x in step.get("cover_series", []) or [])
         state = self._scan_state.setdefault(tag, {"consumed": set(), "done": 0})
         consumed: set[str] = state["consumed"]
         done: int = state["done"]
         dry = 0
         # 断线重连后步骤会从头跑一遍：先把可能开着的播放页收起，回到列表。
-        path0 = await self.capture()
-        if any("双击封面看歌词" in mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(path0)):
-            await hid.tap(0.052, 0.098, hold=0.08)
-            await asyncio.sleep(1.0)
+        await self._back_to_list(hid, tag, done)
         row_tol = float(step.get("row_tol", 0.032))
         while done < max_rows and dry < 3:
-            list_path = await self.capture(f"{tag}_list_{done:02d}")
+            list_path = await self._back_to_list(hid, tag, done)
             shot = cv2.imread(str(list_path))
             if shot is None:
                 self.record({"id": f"{tag}.abort"}, False, "读不到列表截图")
@@ -481,19 +500,41 @@ class MtcRunner:
             opened = False
             texts: list[str] = []
             player_path = None
+            samples: list[tuple[float, Path]] = []
             tx = float(title_item["center"][0])
             ty = float(title_item["center"][1])
+            timeline = series or [float(step.get("open_wait", 2800)) / 1000]
             for attempt in range(2):
+                samples = []
+                texts = []
                 async with IndigoHIDService(self.rsd) as tap_hid:
                     await tap_hid.tap(tx, ty, hold=0.06)
-                if attempt == 0:
-                    await asyncio.sleep(0.5)
-                    await self.capture(f"{tag}_r{done:02d}_aftertap")
-                await asyncio.sleep(float(step.get("open_wait", 2800)) / 1000)
-                player_path = await self.capture(f"{tag}_r{done:02d}_player")
-                texts = [mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(player_path)]
-                opened = any("双击封面看歌词" in t for t in texts)
+                t_open = time.monotonic()
+                for i, t in enumerate(timeline):
+                    wait = t - (time.monotonic() - t_open)
+                    if wait > 0:
+                        await asyncio.sleep(wait)
+                    p = await self.capture(f"{tag}_r{done:02d}_player_{t:g}s")
+                    samples.append((t, p))
+                    if i > 0:
+                        continue  # 只在第一拍认“有没有打开”，其余时间点只取图
+                    ts = [mtc_probe._norm(it["text"])
+                          for it in mtc_probe.ocr_region(p, [0.0, 0.45, 1.0, 0.70])]
+                    if any("双击封面看歌词" in x for x in ts):
+                        opened = True
+                        texts = ts
+                        player_path = p
+                    else:
+                        break  # 第一拍还没打开：别等完整个时间轴，直接重点一次
                 if opened:
+                    for t in timeline:
+                        if any(t == st for st, _ in samples):
+                            continue
+                        wait = t - (time.monotonic() - t_open)
+                        if wait > 0:
+                            await asyncio.sleep(wait)
+                        p = await self.capture(f"{tag}_r{done:02d}_player_{t:g}s")
+                        samples.append((t, p))
                     break
                 await asyncio.sleep(0.8)
             clean = mtc_probe._norm(title)
@@ -503,14 +544,22 @@ class MtcRunner:
             title_ok = bool(want_title) and any(want_title in t for t in texts)
             want_singer = mtc_probe._norm(singer).split("·")[0].split(",")[0][:4]
             singer_ok = (not want_singer) or any(want_singer in t for t in texts)
-            player_img = cv2.imread(str(player_path)) if player_path else None
-            score = self._cover_score(row_cover, player_img) if opened else None
-            cover_ok = score is None or score >= threshold
+            scores: list[tuple[float, float]] = []
+            if opened and row_cover is not None:
+                for t, p in sorted(samples, key=lambda x: x[0]):
+                    img = cv2.imread(str(p))
+                    s = self._cover_score(row_cover, img) if img is not None else None
+                    if s is not None:
+                        scores.append((t, s))
+            score_txt = "/".join(f"{s:.3f}@{t:g}s" for t, s in scores) if scores else "None"
+            cover_ok = (not scores) or all(s >= threshold for _, s in scores)
+            flip = len(scores) >= 2 and scores[0][1] >= threshold and any(s < threshold for _, s in scores[1:])
+            scores_txt = (" 先对后错!" if flip else "")
             ok = opened and title_ok and singer_ok and cover_ok
             self.record(
                 {"id": f"{tag}.{done + 1}"},
                 ok,
-                f"『{title}』/『{singer}』 点({tx:.3f},{ty:.3f}) 打开={opened} 标题={title_ok} 歌手={singer_ok} 封面={score}",
+                f"『{title}』/『{singer}』 点({tx:.3f},{ty:.3f}) 打开={opened} 标题={title_ok} 歌手={singer_ok} 封面={score_txt}{scores_txt}",
             )
             consumed.add(key)
             done += 1
@@ -520,6 +569,48 @@ class MtcRunner:
                 await hid.tap(0.052, 0.098, hold=0.08)
                 await asyncio.sleep(1.2)
         self.record({"id": f"{tag}.done"}, done > 0, f"共扫 {done} 行")
+
+    async def scan_issues(self, hid, step: dict) -> None:
+        """在往期选择器里逐期查找某段文字（B 站二创榜《恋人》只在旧期出现）。
+
+        每期先在列表里滚 max_scroll 屏 OCR，命中即记 PASS；没命中记 FAIL 并说明扫了几屏。
+        """
+        opener = step.get("opener", "期")
+        text = mtc_probe._norm(step["text"])
+        max_scroll = int(step.get("max_scroll", 4))
+        for label in step["labels"]:
+            for _ in range(4):  # 回到列表顶部，往期入口只在顶部
+                await hid.drag(0.5, 0.32, 0.5, 0.78, steps=18, duration=0.3, edge=DIGITIZER_EDGE_NONE)
+                await asyncio.sleep(0.35)
+            path = await self.capture()
+            entries = [it for it in mtc_probe.ocr_items(path) if opener in mtc_probe._norm(it["text"])]
+            if not entries:
+                self.record({"id": f"{step.get('tag', 'issue')}.{label}"}, False, f"找不到往期入口「{opener}」")
+                continue
+            x, y = entries[0]["center"]
+            await hid.tap(x, y, hold=0.08)
+            await asyncio.sleep(1.0)
+            path = await self.capture()
+            targets = [it for it in mtc_probe.ocr_items(path) if mtc_probe._norm(label) in mtc_probe._norm(it["text"])]
+            if not targets:
+                self.record({"id": f"{step.get('tag', 'issue')}.{label}"}, False, f"往期面板里没有「{label}」")
+                continue
+            x, y = targets[0]["center"]
+            await hid.tap(x, y, hold=0.08)
+            await asyncio.sleep(float(step.get("load_wait", 2600)) / 1000)
+            found = False
+            for screen in range(max_scroll):
+                path = await self.capture()
+                if any(text in mtc_probe._norm(it["text"]) for it in mtc_probe.ocr_items(path)):
+                    found = True
+                    break
+                await hid.drag(0.5, 0.76, 0.5, 0.44, steps=18, duration=0.35, edge=DIGITIZER_EDGE_NONE)
+                await asyncio.sleep(0.7)
+            self.record(
+                {"id": f"{step.get('tag', 'issue')}.{label}"},
+                found,
+                f"{label}：{'找到' if found else '没找到'}{text}（扫 {screen + 1} 屏）",
+            )
 
     async def expect_text(self, step: dict, want: bool) -> None:
         text = step["text"]

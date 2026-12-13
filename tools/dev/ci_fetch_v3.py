@@ -149,6 +149,8 @@ def main() -> int:
             target = evidence / "simulator"
         elif "ios-ipa" in name:
             target = evidence / "ipa"
+        elif name in ("v3-ipa-build-log", "v3-logic-log"):
+            target = evidence / "logs" / name
         else:
             continue
         archive = ci_dir / f"{name}.zip"

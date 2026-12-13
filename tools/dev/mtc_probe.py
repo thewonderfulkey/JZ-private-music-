@@ -178,7 +178,10 @@ def ocr_region(path: str | Path, region: list[float]) -> list[dict]:
     crop = im.crop((int(w * x1), int(h * y1), int(w * x2), int(h * y2)))
     if crop.width < 10 or crop.height < 10:
         return []
-    crop = crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS)
+    # 放大只对“小区域”有意义；整列列表/播放页标题区放 3 倍会变成几千万像素，OCR 慢 5–10 倍。
+    scale = 3 if crop.width * crop.height <= 400_000 else 1
+    if scale > 1:
+        crop = crop.resize((crop.width * scale, crop.height * scale), Image.LANCZOS)
     result, _ = _ocr_engine()(np.array(crop))
     items: list[dict] = []
     for box, text, score in result or []:
