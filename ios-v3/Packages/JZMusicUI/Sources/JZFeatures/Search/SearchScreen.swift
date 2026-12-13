@@ -7,11 +7,14 @@ import JZUI
 public struct SearchScreen: View {
     @State private var model: SearchModel
     @FocusState private var focused: Bool
+    private let favorites: FavoriteModel
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
 
     public init(model: SearchModel,
+                favorites: FavoriteModel,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in }) {
         _model = State(initialValue: model)
+        self.favorites = favorites
         self.onSelect = onSelect
     }
 
@@ -98,7 +101,14 @@ public struct SearchScreen: View {
         List {
             Section {
                 ForEach(model.rows) { row in
-                    SearchResultRow(row: row) { onSelect(model.rows, row.id) }
+                    SearchResultRow(row: row,
+                                    isFavorite: favorites.isFavorite(row.id),
+                                    favoriteIdentifier: "search.result.favorite",
+                                    onToggleFavorite: {
+                                        Task { await favorites.toggle(row) }
+                                    }) {
+                        onSelect(model.rows, row.id)
+                    }
                 }
                 if model.canLoadMore {
                     ProgressView()

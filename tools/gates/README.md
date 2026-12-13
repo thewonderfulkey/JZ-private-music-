@@ -7,7 +7,7 @@
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 
-## 七道闸
+## 闸清单
 
 | 编号 | 闸 | 扫描范围 | 对应需求 |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | G05 | 单例白名单 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-013 |
 | G10 | 诊断进判断 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-005 |
 | G13 | 文档追溯 | 业务源码改动 vs docs/requirements/** + 豁免登记 | NFR-ARCH-010 |
+| G17 | 收藏第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-FAV-001 / NFR-ARCH-001 |
 | G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
@@ -153,3 +154,17 @@ python tools/gates/g10_diagnostics_read_test.py
 - **逃逸标记**：`// gate-g19-ok`，必须与 import 同一行。
 - **对应 NFR**：NFR-ARCH-002（依赖方向）/ NFR-ARCH-005（视图层禁令）；架构 §2.1、ADR-16。
 - **考试**：`g19_dependency_direction_test.py`。合规树绿；同包兄弟未声明红；跨包 product 未声明红；缺包级依赖红；同行逃逸绿；系统框架绿；Tests 目录不扫；空仓库 exit 2（不许静默绿）。
+
+## G17 收藏第二源
+
+- **抓什么**：Features 层自持收藏集合（`var favorites: [Track]` / `@State private var favorites`）、绕过 `MigrationPaths` 直写收藏/最近/识曲历史的文件路径、或在 `JZDomain/Library` 之外另建 `FavoriteStore` 类 —— 旧版「心形四处不同步、两个收藏状态源」的病根。
+- **为什么编译器管不了**：上面全是合法 Swift，编译结果和正确写法一模一样；`@State private var favorites` 与「读 `FavoriteModel` 的投影」在类型系统里没有区别。结构解是 `LibraryStore` 唯一可写 + `FavoriteState` 唯一投影（v3-M5 S1-1，§5.5），本闸兜文本级残余（§11.4）。
+- **口径（可执行的那一句）**：去注释后的代码，下列任一命中即红：
+  1. `JZFeatures/**` 里 `var` / `let` 声明名为收藏集合的属性，名字命中 `favorites` / `favoriteIDs` / `favoriteIds` / `favoriteKeys` / `favoriteSet` / `favoriteEntries`，且不是 `private(set)` → 红。放行：`private(set)`（只读投影），以及显式类型是 `FavoriteModel` / `FavoriteReading` / `any FavoriteReading` 的注入属性（视图拿同一份模型，不是第二份集合）；但 `= FavoriteModel(...)` 现场自建第二份模型仍是红。
+  2. `JZFeatures/**` 里 `@State` / `@Published` 修饰上述名字 → 红（视图自持第二份收藏）。
+  3. `Sources` / `App` 里出现字符串字面量 `Data/Favorites.json` / `Data/RecentPlays.json` / `Data/RecognizeHistory.json` → 红 —— 路径只许来自 `MigrationPaths.newFile(for:)`。允许 `Sources/JZDomain/Library/`（唯一实现处）与声明 `MigrationPaths` 类型本身的文件（路径字面量的唯一定义处，当前是 `JZDomain/MigrationModels.swift`）。
+  4. `Sources` / `App` 里声明类型名命中 `FavoriteStore` / `FavoritesStore` / `FavoriteRepository` / `FavoritesManager` / `FavoriteCache` / `FavoritePersist` → 红 —— 只许出现在 `Sources/JZDomain/Library/`（`LibraryStore` 是唯一可写收藏）。
+- **逃逸标记**：`// gate-g17-ok`，**必须与违规同一行**（写上一行不算）。
+- **对应 NFR**：NFR-ARCH-001（单一真值源）；FR-FAV-001（收藏态任何界面实时一致）；v3-M5 S1-1；架构 §5.5 / §11.4。
+- **考试**：`g17_favorite_second_source_test.py`。红样本 = `var favorites: [FavoriteEntry]` / `let favoriteIDs: Set<TrackID>` / `let favorites: FavoriteModel = FavoriteModel(...)`（自建第二份模型）/ `@State private var favoriteSet` / `@Published var favorites` / 硬编码三条库数据路径 / 非 Library 的 `FavoriteStore` 与 App 里的 `FavoriteCache`，逐条被抓；绿样本 = `FavoriteModel` 的 `private(set) var state / entries / favorites`、视图注入 `private let favorites: FavoriteModel`、`LibraryStore` 自身、`MigrationPaths` 定义文件、注释与块注释里的同样文本、Tests 目录、`favoriteButton` / `favoritesLabel` / `AppTab.favorites` 不误伤；另验同行逃逸绿、上一行逃逸仍红、空仓库/没有 ios-v3/根不存在与既有闸一致（绿/绿/exit 2）。
+- **已知限制**：只认同一行写法（`@State` 与属性名分开两行抓不到）；`let favorites = …` 这类局部临时变量也会红（文本级不区分存储属性与局部变量），确属瞬时局部时同行标 `// gate-g17-ok` 并写清原因。

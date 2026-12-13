@@ -1,0 +1,184 @@
+import XCTest
+
+/// M5 片 1（收藏域）UI 判据：心形四处一致 / 收藏页 / 最近播放 / 杀进程保留。
+final class FavoritesUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launch()
+    }
+
+    // MARK: - 心形四处一致
+
+    func testHeartSyncsAcrossPlayerMiniAndFavoritesPage() {
+        openPlayer()
+        let heart = app.buttons["player.favorite"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "播放页没有收藏心形")
+        setFavorite(heart, on: true)
+        XCTAssertEqual(heart.label, "已收藏", "播放页心形没变成已收藏")
+
+        closePlayer()
+        let miniHeart = app.buttons["player.mini.favorite"]
+        XCTAssertTrue(miniHeart.waitForExistence(timeout: 5), "MiniPlayer 没有收藏心形")
+        XCTAssertEqual(miniHeart.label, "已收藏", "MiniPlayer 心形与播放页不一致")
+
+        openFavorites()
+        XCTAssertTrue(row("favorites.row", containing: "晴天").waitForExistence(timeout: 10),
+                      "收藏页没有刚收藏的歌")
+
+        let listHeart = app.buttons.matching(identifier: "favorites.row.favorite").firstMatch
+        XCTAssertTrue(listHeart.waitForExistence(timeout: 5), "收藏页行没有心形")
+        listHeart.tap()
+        XCTAssertTrue(row("favorites.row", containing: "晴天").waitForNonExistence(timeout: 10),
+                      "取消收藏后收藏页还有这首")
+        XCTAssertEqual(miniHeart.label, "收藏", "收藏页取消后 MiniPlayer 没同步")
+    }
+
+    // MARK: - 搜索结果心形
+
+    func testSearchResultHeartLandsInFavoritesPage() {
+        app.buttons["tab.discover"].tap()
+        let entry = app.buttons["search.entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "发现页没有搜索入口")
+        entry.tap()
+
+        let field = app.textFields["search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "搜索页没有输入框")
+        field.tap()
+        field.typeText("晴天")
+        app.buttons["search.submit"].tap()
+
+        let searchRow = app.buttons["search.result.row"].firstMatch
+        XCTAssertTrue(searchRow.waitForExistence(timeout: 15), "离线演示搜索没有结果")
+
+        let heart = app.buttons["search.result.favorite"].firstMatch
+        XCTAssertTrue(heart.waitForExistence(timeout: 5), "搜索结果行没有心形")
+        setFavorite(heart, on: true)
+
+        openFavorites()
+        XCTAssertTrue(row("favorites.row", containing: "晴天").waitForExistence(timeout: 10),
+                      "搜索结果收藏后没进收藏页")
+    }
+
+    // MARK: - 杀进程保留（FR-FAV-008）
+
+    func testFavoritesSurviveRelaunch() {
+        openPlayer()
+        let heart = app.buttons["player.favorite"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "播放页没有收藏心形")
+        setFavorite(heart, on: true)
+
+        app.terminate()
+        app.launch()
+
+        openFavorites()
+        XCTAssertTrue(row("favorites.row", containing: "晴天").waitForExistence(timeout: 10),
+                      "杀进程重开后收藏丢了")
+    }
+
+    // MARK: - 最近播放（FR-FAV-004）
+
+    func testRecentPlaysRecordsCurrentSong() {
+        app.buttons["tab.discover"].tap()
+        let entry = app.buttons["recent.entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "发现页没有最近播放入口")
+        entry.tap()
+        XCTAssertTrue(row("recent.row", containing: "晴天").waitForExistence(timeout: 20),
+                      "最近播放没有记录刚起播的歌")
+    }
+
+    // MARK: - 空态（FR-FAV-002）
+
+    func testEmptyFavoritesShowsGuidance() {
+        openFavorites()
+        var guardCount = 0
+        while app.buttons.matching(identifier: "favorites.row.favorite").firstMatch.exists,
+              guardCount < 12 {
+            let heart = app.buttons.matching(identifier: "favorites.row.favorite").firstMatch
+            if heart.isHittable {
+                heart.tap()
+            } else {
+                break
+            }
+            guardCount += 1
+            _ = waitUntil(timeout: 3) {
+                !app.buttons.matching(identifier: "favorites.row.favorite").firstMatch.exists
+            }
+        }
+        XCTAssertTrue(element("favorites.empty").waitForExistence(timeout: 5),
+                      "收藏为空时没有引导文案")
+    }
+
+    // MARK: - 帮助方法
+
+    private func openPlayer() {
+        let mini = app.buttons["player.mini"]
+        XCTAssertTrue(mini.waitForExistence(timeout: 20), "演示迷你播放条没出现")
+        mini.tap()
+        if !app.buttons["player.close"].waitForExistence(timeout: 6) {
+            mini.tap()
+        }
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8), "播放页没打开")
+    }
+
+    private func closePlayer() {
+        let close = app.buttons["player.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "没有收起按钮")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 8), "播放页没关掉")
+    }
+
+    private func openFavorites() {
+        let tab = app.buttons["tab.favorites"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 5), "没有收藏 Tab")
+        tab.tap()
+    }
+
+    private func setFavorite(_ heart: XCUIElement, on: Bool) {
+        let target = on ? "已收藏" : "收藏"
+        var attempts = 0
+        while heart.label != target, attempts < 4 {
+            heart.tap()
+            _ = waitUntil(timeout: 5) { heart.label == target }
+            attempts += 1
+        }
+        XCTAssertEqual(heart.label, target, "心形没有切到期望状态")
+    }
+
+    private func row(_ identifier: String, containing text: String) -> XCUIElement {
+        let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                    identifier, text)
+        return app.descendants(matching: .any).matching(predicate).firstMatch
+    }
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() {
+                return true
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
+    }
+}
+
+private extension XCUIElement {
+    func waitForNonExistence(timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if !exists {
+                return true
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return !exists
+    }
+}

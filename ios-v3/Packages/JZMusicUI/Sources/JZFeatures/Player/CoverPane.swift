@@ -5,13 +5,16 @@ import JZUI
 @MainActor
 struct CoverPane: View {
     private let model: PlayerModel
+    private let favorites: FavoriteModel
     private let onArtist: (String) -> Void
     private let onShowLyrics: () -> Void
 
     init(model: PlayerModel,
+         favorites: FavoriteModel,
          onArtist: @escaping (String) -> Void,
          onShowLyrics: @escaping () -> Void) {
         self.model = model
+        self.favorites = favorites
         self.onArtist = onArtist
         self.onShowLyrics = onShowLyrics
     }
@@ -48,18 +51,26 @@ struct CoverPane: View {
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
                 .accessibilityIdentifier("player.title")
-            Button {
-                guard let keyword = model.artistKeyword else { return }
-                onArtist(keyword)
-            } label: {
-                Text(model.current?.artistLine ?? "")
-                    .font(Typography.playerArtist)
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(1)
+            HStack(spacing: Spacing.m) {
+                Button {
+                    guard let keyword = model.artistKeyword else { return }
+                    onArtist(keyword)
+                } label: {
+                    Text(model.current?.artistLine ?? "")
+                        .font(Typography.playerArtist)
+                        .foregroundStyle(Palette.secondaryText)
+                        .lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .disabled(model.artistKeyword == nil)
+                .accessibilityIdentifier("player.artist")
+                if let track = model.current {
+                    FavoriteButton(isFavorite: favorites.isFavorite(track.id),
+                                   identifier: "player.favorite") {
+                        Task { await favorites.toggle(track) }
+                    }
+                }
             }
-            .buttonStyle(.plain)
-            .disabled(model.artistKeyword == nil)
-            .accessibilityIdentifier("player.artist")
         }
     }
 }

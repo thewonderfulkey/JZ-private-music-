@@ -22,4 +22,8 @@ public struct FeatureFactory {
         PlayerModel(engine: engine, starter: starter, lyrics: lyrics,
                     offsets: offsets, download: download)
     }
+
+    public func makeFavoriteModel(store: any FavoriteStoring) -> FavoriteModel {
+        FavoriteModel(store: store)
+    }
 }

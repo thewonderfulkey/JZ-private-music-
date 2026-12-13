@@ -33,6 +33,7 @@ GATES = (
     ("G13", "文档追溯", "g13_doc_trace.py"),
     ("G15", "错误文案", "g15_error_copy.py"),
     ("G16", "队列入口", "g16_queue_entry.py"),
+    ("G17", "收藏第二源", "g17_favorite_second_source.py"),
     ("G19", "依赖方向", "g19_dependency_direction.py"),
 )
 TESTS = (
@@ -48,6 +49,7 @@ TESTS = (
     ("G13", "G13 考试", "g13_doc_trace_test.py"),
     ("G15", "G15 考试", "g15_error_copy_test.py"),
     ("G16", "G16 考试", "g16_queue_entry_test.py"),
+    ("G17", "G17 考试", "g17_favorite_second_source_test.py"),
     ("G19", "G19 考试", "g19_dependency_direction_test.py"),
 )
 

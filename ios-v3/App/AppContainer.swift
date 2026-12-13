@@ -21,6 +21,35 @@ enum DemoMode {
     ]
 }
 
+#if DEBUG
+/// UI 用例专用：离线搜索，只从演示队列里过滤（不发任何网络请求）。
+private struct DemoSearch: SearchServing {
+    private let tracks: [DisplayedTrack]
+
+    init(tracks: [DisplayedTrack] = DemoMode.tracks) {
+        self.tracks = tracks
+    }
+
+    func search(_ request: SearchRequest) async -> SearchOutcome {
+        let keyword = request.trimmedText
+        let matched = tracks.filter {
+            SearchScopeFilter.matches(title: $0.title, artists: $0.artists, album: $0.album,
+                                      scope: request.scope, keyword: keyword)
+        }
+        return SearchOutcome(request: request, songs: matched, platformStatus: [],
+                             mergedCount: matched.count, dedupedCount: 0, hasMore: false)
+    }
+
+    func suggest(_ prefix: String) async -> [Suggestion] {
+        let trimmed = prefix.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+        return tracks
+            .filter { $0.title.localizedCaseInsensitiveContains(trimmed) }
+            .map { Suggestion(text: $0.title, platform: $0.platform) }
+    }
+}
+#endif
+
 @MainActor
 final class AppContainer {
     let files: FileStore
@@ -29,7 +58,7 @@ final class AppContainer {
     let audio: AudioPlayerPort
     let settings: SettingsStore
     let library: LibraryStore
-    let searchEngine: SearchEngine
+    let searchEngine: any SearchServing
     let features: FeatureFactory
     let rootViewModel: RootViewModel
     let searchModel: SearchModel
@@ -43,7 +72,11 @@ final class AppContainer {
     let lyricsOffsets: LyricsOffsetStore
     let lyricsCache: LyricsCacheStore
     let download: DownloadEngine?
+    /// M5：收藏域（唯一写入口是 library）+ 最近播放记录
+    let favorites: FavoriteModel
+    let recentRecorder: RecentPlayRecorder
     let isDemo: Bool
+    private var libraryTasksStarted = false
 
     /// 演示模式只在 DEBUG（UI 用例）里可用；Release 恒 false。
     private static var demoEnabled: Bool {
@@ -71,7 +104,8 @@ final class AppContainer {
 
         let engine = SearchEngine(adapters: SearchAdapterRegistry(transport: network).all,
                                   history: library)
-        self.searchEngine = engine
+        let search = Self.makeSearch(demo: demo, fallback: engine)
+        self.searchEngine = search
 
         // ── M3 取流 + 播放（demo 只换音频与取流，链路仍是同一套）──
         let audio = Self.makeAudio(demo: demo, diagnostics: diagnostics)
@@ -87,7 +121,7 @@ final class AppContainer {
 
         let (qualityStreams, playbackStreams) = Self.makeStreams(
             demo: demo, network: network, cache: mediaCache, networkStatus: networkStatus,
-            local: localAudio, rescue: SearchRescue(search: engine), diagnostics: diagnostics
+            local: localAudio, rescue: SearchRescue(search: search), diagnostics: diagnostics
         )
         self.streamEngine = qualityStreams
 
@@ -127,12 +161,24 @@ final class AppContainer {
         let factory = FeatureFactory()
         self.features = factory
         self.rootViewModel = factory.makeRootViewModel()
-        self.searchModel = factory.makeSearchModel(search: engine, library: library)
+        self.searchModel = factory.makeSearchModel(search: search, library: library)
         self.playerModel = factory.makePlayerModel(
             engine: playback, starter: starter,
             lyrics: Self.makeLyricsServing(demo: demo, fallback: lyricsEngine),
             offsets: offsets, download: downloadEngine
         )
+
+        // ── M5 收藏域 ──
+        self.favorites = factory.makeFavoriteModel(store: library)
+        self.recentRecorder = RecentPlayRecorder(playback: playback, store: library)
+    }
+
+    /// 收藏投影订阅 + 最近播放记录，只启动一次。
+    func startLibraryTasks() async {
+        guard !libraryTasksStarted else { return }
+        libraryTasksStarted = true
+        await favorites.start()
+        Task { await recentRecorder.start() }
     }
 
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
@@ -141,6 +187,13 @@ final class AppContainer {
             return
         }
         await playback.send(.startQueue(queue, index: 0, intent: .userTap))
+    }
+
+    private static func makeSearch(demo: Bool, fallback: any SearchServing) -> any SearchServing {
+        #if DEBUG
+        if demo { return DemoSearch() }
+        #endif
+        return fallback
     }
 
     private static func makeAudio(demo: Bool,

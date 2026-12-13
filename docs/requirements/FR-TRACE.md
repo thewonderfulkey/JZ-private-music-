@@ -150,3 +150,33 @@
 - **QQ musicu 名字搜源**：六源里记为「LDDC 本地算法」的酷狗 KRC 链已接；QQ musicu 会话版未接（需要 cookie 会话舞步，风险高于收益），登记 M9。
 - **QQ QRC 逐字**：本片 QQ 适配器只解析线上返回的 `lyric`（LRC，行级）；QRC 解密/解析有单测（`LyricsCrypto` + 合成夹具），但**没有接进 QQ 取词链**。真机逐字目前由网易 YRC 与酷狗 KRC 提供（`evidence/v3-M4/device/README.md` 实测「来源：网易 · 逐字」）。QQ QRC 线接需 musicu 会话舞步，登记 M9。
 - **真机三条（逐字 / 普通 / 点行回当前）**：本片交付时用 iPhone15,4 跑，结果写 `evidence/v3-M4/device/README.md`。
+
+## M5 收藏 + 下载 + 导入（片 1：收藏域，2026-12-14）
+
+> 状态口径同前：**通过（自动）** = 本机 `swift test` 断言；**有判据** = 判据存在但一半在模拟器/真机。
+
+| FR | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| FR-FAV-001 四处收藏态实时一致、单一状态源 | `LibraryStore` 是唯一写入口 + `FavoriteState` 投影（`FavoriteModel` 只读）；`FavoriteChangesSendsCurrentStateThenEveryWrite`；UI：`FavoritesUITests.testHeartSyncsAcrossPlayerMiniAndFavoritesPage`（播放页 → MiniPlayer → 收藏页 → 取消后回同步）；闸 **G17** 抓第二套收藏 | 本片 `swift-test.txt` / `build/v3-uitest.log` / `gates.txt` | **有判据**（模拟器 + 真机） |
+| FR-FAV-002 收藏页（头图/首数/播放全部/随机/本页搜索/定位/空态） | `FavoritesScreen`（固定 header + 本页过滤 + 定位 + 空态）；`FavoritesUITests.testEmptyFavoritesShowsGuidance` | 同上 | **有判据** |
+| FR-FAV-003 疑似重复复核（合并/不是同一首/撤销） | — | — | **未开始**（S 级；登记 M9） |
+| FR-FAV-004 最近播放上限 50 / 整列队列 / 可清空 / 发现页入口 | `LibraryFavoritesTests.testRecentPlaysCapDedupeAndFrontOrder`、`testClearRecentPlaysPersistsEmptyAndReloads`；录入 `RecentPlayRecorder`（`.playing` 才记、同曲连播不重复）；UI：`FavoritesUITests.testRecentPlaysRecordsCurrentSong` + 发现页 `recent.entry` | 同上 | **有判据** |
+| FR-FAV-005 搜索历史 20 / 去重 / 清空 | 既有 `LibraryStoreTests` + `testSearchHistoryRegressionAndDomainIsolation`（四域互不串） | 同上 | **通过（自动）** |
+| FR-FAV-006 识曲历史上限 50 / 可清空 | `testRecognizeHistoryCapDedupeClearAndReload` | 同上 | **通过（自动）**（UI 待 M7 产出入库） |
+| FR-FAV-007 展示一致性（存快照、不再二次解析） | `testFavoriteStoresFullDisplayedTrackSnapshot`（title/artists/album/duration/coverURL/platform 逐字段） | 同上 | **通过（自动）** |
+| FR-FAV-008 持久化（原子写/杀进程不丢/坏文件降级） | `testFavoritesSurviveNewStoreInstance`、`testCorruptFavoritesFileGivesEmptyStateAndOneDiagnostic`、`testFavoritesRecoverFromBackupWhenMainIsCorrupt`、`testFavoriteSaveFailureRecordsDiagnosticWithoutThrowing`；UI：`testFavoritesSurviveRelaunch` | 同上 + `evidence/v3-M5/device/` | **有判据**（真机杀进程待跑） |
+| FR-SRCH-010 结果行收藏 | `SearchResultRow` → 共用 `SongRow` 心形；UI：`FavoritesUITests.testSearchResultHeartLandsInFavoritesPage` | 同上 | **有判据** |
+| FR-SET-002 外观三档（UI 生效） | 设置页本片未做（S4） | — | **未开始**（S4） |
+
+## M5 新增的可执行闸
+
+| 闸 | 抓什么 | 考试 | 证据 |
+|---|---|---|---|
+| G17 | 收藏第二源：Features 层自持收藏集合 / `@State` 收藏 / 自建收藏存储类型 / 绕开 `MigrationPaths` 直写收藏路径字面量 | `g17_favorite_second_source_test.py`（19 个红/绿样本 + 同行逃逸 + 变异测试） | `gates.txt` |
+
+## M5 未接线说明（诚实登记）
+
+- **片 1 只交收藏域**：下载（FR-DL 系列）、导入/写回（FR-LIB 系列）、设置页（FR-SET 系列）分别在 S2/S3/S4。
+- **FR-FAV-003 疑似重复复核**：S 级，本片未做；需要「高相似 + 同时长」的复核 UI 与撤销栈，登记 M9。
+- **识曲历史 UI**：存储与判据已就绪，写入方（识曲引擎）属 M7，本片只落数据层。
+

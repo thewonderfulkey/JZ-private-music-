@@ -177,6 +177,14 @@ public final class PlayerModel {
         _ = await starter.play(from: visible, tapped: tapped, origin: origin)
     }
 
+    public func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
+        await starter.playAll(visible, origin: origin)
+    }
+
+    public func shuffleAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
+        await starter.shuffleAll(visible, origin: origin)
+    }
+
     public func playRow(at index: Int) async {
         await engine.send(.userTappedRow(index))
     }

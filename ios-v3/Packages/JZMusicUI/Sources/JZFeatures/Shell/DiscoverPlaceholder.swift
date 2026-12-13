@@ -1,21 +1,27 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 @MainActor
 public struct DiscoverPlaceholder: View {
     private let searchModel: SearchModel
     private let player: PlayerModel
+    private let favorites: FavoriteModel
+    private let recent: any RecentPlayRecording
 
-    public init(searchModel: SearchModel, player: PlayerModel) {
+    public init(searchModel: SearchModel, player: PlayerModel,
+                favorites: FavoriteModel, recent: any RecentPlayRecording) {
         self.searchModel = searchModel
         self.player = player
+        self.favorites = favorites
+        self.recent = recent
     }
 
     public var body: some View {
         VStack(spacing: Spacing.l) {
             NavigationLink {
-                SearchScreen(model: searchModel) { visible, tapped in
+                SearchScreen(model: searchModel, favorites: favorites) { visible, tapped in
                     // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
                     Task { await player.play(from: visible, tapped: tapped, origin: .search) }
                 }
@@ -35,6 +41,31 @@ public struct DiscoverPlaceholder: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("search.entry")
+            .padding(.horizontal, Spacing.m)
+
+            NavigationLink {
+                RecentPlaysScreen(store: recent) { visible, tapped in
+                    Task { await player.play(from: visible, tapped: tapped, origin: .recent) }
+                }
+            } label: {
+                HStack(spacing: Spacing.s) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .foregroundStyle(Palette.accent)
+                    Text("最近播放")
+                        .font(Typography.body)
+                        .foregroundStyle(Palette.primaryText)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                }
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.m)
+                .background(Palette.surface)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("recent.entry")
             .padding(.horizontal, Spacing.m)
 
             Spacer()

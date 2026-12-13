@@ -1,0 +1,130 @@
+import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+/// 最近播放页（FR-FAV-004）：头部标题 + 条数 + 清空（二次确认），行复用 `SongRow`。
+/// 数据只从 `RecentPlayRecording` 读；写入由主 Agent 在播放器换歌时接（本页不改播放器）。
+@MainActor
+public struct RecentPlaysScreen: View {
+    private let store: any RecentPlayRecording
+    private let onSelect: ([DisplayedTrack], TrackID) -> Void
+
+    @State private var tracks: [DisplayedTrack] = []
+    @State private var asksClear = false
+
+    public init(store: any RecentPlayRecording,
+                onSelect: @escaping ([DisplayedTrack], TrackID) -> Void) {
+        self.store = store
+        self.onSelect = onSelect
+    }
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            header
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(Palette.background.ignoresSafeArea())
+        .task { await reload() }
+        .alert("清空最近播放？", isPresented: $asksClear) {
+            Button("取消", role: .cancel) {}
+            Button("清空", role: .destructive) {
+                Task { await clear() }
+            }
+        } message: {
+            Text("清空后不能找回这些记录")
+        }
+    }
+
+    // MARK: - 固定 header
+
+    private var header: some View {
+        HStack(spacing: Spacing.s) {
+            Text("最近播放")
+                .font(Typography.title)
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .accessibilityIdentifier("screen.recent")
+            Text("\(tracks.count) 首")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("recent.count")
+            Spacer(minLength: Spacing.s)
+            Button {
+                asksClear = true
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: "trash")
+                    Text("清空")
+                }
+                .font(Typography.caption)
+                .foregroundStyle(Palette.primaryText)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.s)
+                .background(Palette.surface)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(tracks.isEmpty)
+            .opacity(tracks.isEmpty ? 0.4 : 1)
+            .accessibilityLabel("清空")
+            .accessibilityIdentifier("recent.clear")
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.background)
+    }
+
+    // MARK: - 列表 / 空态
+
+    @ViewBuilder
+    private var content: some View {
+        if tracks.isEmpty {
+            emptyState
+        } else {
+            songList
+        }
+    }
+
+    private var songList: some View {
+        let visible = tracks
+        return List {
+            ForEach(visible) { track in
+                SongRow(track: track, identifier: "recent.row") {
+                    onSelect(visible, track.id)
+                }
+                .id(track.id.key)
+            }
+        }
+        .listStyle(.plain)
+        .refreshable { await reload() }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: Spacing.s) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(Typography.largeSymbol)
+                .foregroundStyle(Palette.accent)
+            Text("还没有播放记录")
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("recent.empty")
+            Text("播放一首歌后会出现在这里")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - 数据
+
+    private func reload() async {
+        tracks = await store.recentPlays()
+    }
+
+    private func clear() async {
+        await store.clearRecentPlays()
+        await reload()
+    }
+}

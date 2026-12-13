@@ -5,6 +5,7 @@ import JZUI
 @MainActor
 struct PlayerScreen: View {
     private let model: PlayerModel
+    private let favorites: FavoriteModel
     private let onOpenArtist: (String) -> Void
 
     @State private var showsLyrics = false
@@ -14,8 +15,10 @@ struct PlayerScreen: View {
     @State private var showsMore = false
     @State private var pending: PendingPanel?
 
-    init(model: PlayerModel, onOpenArtist: @escaping (String) -> Void = { _ in }) {
+    init(model: PlayerModel, favorites: FavoriteModel,
+         onOpenArtist: @escaping (String) -> Void = { _ in }) {
         self.model = model
+        self.favorites = favorites
         self.onOpenArtist = onOpenArtist
     }
 
@@ -92,6 +95,7 @@ struct PlayerScreen: View {
             LyricsPane(model: model, onReturnToCover: { showsLyrics = false })
         } else {
             CoverPane(model: model,
+                      favorites: favorites,
                       onArtist: openArtist,
                       onShowLyrics: { showsLyrics = true })
         }

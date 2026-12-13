@@ -9,16 +9,22 @@ public struct RootShellView: View {
     @Environment(\.scenePhase) private var scenePhase
     private let searchModel: SearchModel
     private let player: PlayerModel
+    private let favorites: FavoriteModel
+    private let recent: any RecentPlayRecording
     private let engine: (any PlaybackControlling)?
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
 
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
+                favorites: FavoriteModel,
+                recent: any RecentPlayRecording,
                 engine: (any PlaybackControlling)? = nil,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
+        self.favorites = favorites
+        self.recent = recent
         self.engine = engine
         self.onOpenPlayer = onOpenPlayer
     }
@@ -27,12 +33,12 @@ public struct RootShellView: View {
         VStack(spacing: 0) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            MiniPlayerBar(player: player, onOpenPlayer: openPlayer)
+            MiniPlayerBar(player: player, favorites: favorites, onOpenPlayer: openPlayer)
             JZTabBar(items: AppTab.barItems, selection: tabSelection)
         }
         .background(Palette.background.ignoresSafeArea())
         .fullScreenCover(isPresented: $showsPlayer) {
-            PlayerScreen(model: player, onOpenArtist: openArtist)
+            PlayerScreen(model: player, favorites: favorites, onOpenArtist: openArtist)
         }
         .onChange(of: player.isPresented) { _, presented in
             showsPlayer = presented
@@ -59,7 +65,24 @@ public struct RootShellView: View {
         switch model.selectedTab {
         case .discover:
             NavigationStack {
-                DiscoverPlaceholder(searchModel: searchModel, player: player)
+                DiscoverPlaceholder(searchModel: searchModel, player: player,
+                                    favorites: favorites, recent: recent)
+            }
+        case .favorites:
+            NavigationStack {
+                FavoritesScreen(
+                    model: favorites,
+                    currentTrackID: player.current?.id,
+                    onSelect: { visible, tapped in
+                        Task { await player.play(from: visible, tapped: tapped, origin: .favorites) }
+                    },
+                    onPlayAll: { visible in
+                        Task { await player.playAll(visible, origin: .favorites) }
+                    },
+                    onShuffle: { visible in
+                        Task { await player.shuffleAll(visible, origin: .favorites) }
+                    }
+                )
             }
         default:
             PlaceholderScreen(tab: model.selectedTab)

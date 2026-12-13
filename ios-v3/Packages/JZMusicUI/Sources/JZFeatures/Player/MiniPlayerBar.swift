@@ -6,10 +6,13 @@ import JZUI
 @MainActor
 public struct MiniPlayerBar: View {
     private let player: PlayerModel
+    private let favorites: FavoriteModel
     private let onOpenPlayer: () -> Void
 
-    public init(player: PlayerModel, onOpenPlayer: @escaping () -> Void = {}) {
+    public init(player: PlayerModel, favorites: FavoriteModel,
+                onOpenPlayer: @escaping () -> Void = {}) {
         self.player = player
+        self.favorites = favorites
         self.onOpenPlayer = onOpenPlayer
     }
 
@@ -34,6 +37,10 @@ public struct MiniPlayerBar: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("打开播放页")
                 .accessibilityIdentifier("player.mini")
+                FavoriteButton(isFavorite: favorites.isFavorite(track.id),
+                               identifier: "player.mini.favorite") {
+                    Task { await favorites.toggle(track) }
+                }
                 playButton
                 nextButton
             }
