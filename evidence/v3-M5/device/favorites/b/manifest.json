@@ -1,0 +1,32 @@
+{
+  "case": "M5_FAV_B",
+  "captured_at": "2026-12-14T01:12:50+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.299,0.940)"
+    },
+    {
+      "id": "favorites-after-relaunch",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "favorites-after-relaunch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.2465]）"
+    }
+  ],
+  "files": [
+    ".tmp_shots\\mtc\\M5_FAV_B\\m5-10-relaunch.png",
+    ".tmp_shots\\mtc\\M5_FAV_B\\M5_FAV_B_probe_01.png",
+    ".tmp_shots\\mtc\\M5_FAV_B\\m5-11-favorites-kept.png",
+    ".tmp_shots\\mtc\\M5_FAV_B\\M5_FAV_B_probe_02.png"
+  ]
+}

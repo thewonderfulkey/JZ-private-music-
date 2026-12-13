@@ -57,3 +57,11 @@
 | Swipe/编辑态改坏共享列表 | 收藏页本片不做左滑；左滑只留给 S2 下载页 |
 | 坏文件导致启动崩 | `JSONFileStore` 已有 `.bak` + `unrecoverable` 降级；补坏文件用例 |
 | 识曲历史没有产出方 | 本片只落存储 + 测试，UI 与产出登记 M7 |
+
+## 5 真机走查发现（2026-12-14，iPhone 15 / iOS 27.2.1）
+
+| # | 现象 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | 真机（系统深色模式）下「最近播放 / 收藏 / 搜索结果 / 队列」列表是**黑底**，`Palette.primaryText` 深色字几乎看不见 | `List` 自带系统底色，M2 起就没盖住；模拟器用例只看元素存在、不看对比度 | 新增 `JZUI/jzListBackground()`（`scrollContentBackground(.hidden)` + `Palette.background`），5 处 List 全部接上；`JZMusicApp` 在 S4 外观三档落地前强制 `.preferredColorScheme(.light)`，避免系统深色把弹层/列表底色再翻黑 |
+| 2 | 无 | 首次心脏点击未落盘：真机用固定坐标点 MiniPlayer 心形时，mini 条位置随内容变化，第一版脚本点空（`Favorites.json` 未生成） | 证据脚本改为「最近播放 → 点行起播 → 点 mini 心形」并在点击后用 AFC 读 `Documents/Data/Favorites.json` 复核，不靠截图猜 |
+

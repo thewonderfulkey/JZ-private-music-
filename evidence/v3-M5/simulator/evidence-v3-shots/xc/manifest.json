@@ -1,0 +1,32 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "CC7A5E84-4F20-440B-8F8A-B814581C6E27.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "player-cover_0_72E82F32-186A-41BD-8CDA-EA56F7E8EC69.png",
+        "timestamp" : 1797181458.241
+      }
+    ],
+    "testIdentifier" : "PlayerUITests/testEveryPanelOpens()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/PlayerUITests/testEveryPanelOpens"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "9B529D9A-2B30-4FE4-A231-9771D788CB3E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "player-lyrics_0_901A631F-63ED-4091-B78C-8C8FCB23FD85.png",
+        "timestamp" : 1797181503.757
+      }
+    ],
+    "testIdentifier" : "PlayerUITests/testLyricsLineSeekAndBackToCurrent()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/PlayerUITests/testLyricsLineSeekAndBackToCurrent"
+  }
+]

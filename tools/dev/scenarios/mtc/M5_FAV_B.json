@@ -1,0 +1,9 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6000},
+  {"t": "shot", "name": "m5-10-relaunch"},
+  {"t": "tap_text", "text": "收藏", "region": [0, 0.90, 1, 1], "timeout": 8, "id": "tab-favorites"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5-11-favorites-kept"},
+  {"t": "expect_text", "text": "你比从前快乐", "id": "favorites-after-relaunch"}
+]

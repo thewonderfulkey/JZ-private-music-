@@ -230,6 +230,62 @@ def device_lyrics_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+def device_favorites_entry(root: Path, evidence: Path) -> dict:
+    """M5 片 1 真机收藏冒烟：收藏/取消/重启保留 + 最近播放 + 两份数据文件。"""
+    base = evidence / "device" / "favorites"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    for name, minimum in (("a", 8), ("b", 2)):
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at")}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+    favorites = base / "Favorites.json"
+    recent = base / "RecentPlays.json"
+    for path, label in ((favorites, "Favorites.json"), (recent, "RecentPlays.json")):
+        if not path.is_file():
+            issues.append(f"缺 {label}")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"{label} 解析失败：{exc}")
+            continue
+        items = payload.get("payload") or []
+        if not isinstance(items, list) or not items:
+            issues.append(f"{label} payload 为空")
+    shots = sorted(base.rglob("*.png"))
+    if len(shots) < 4:
+        issues.append(f"真机截图少于 4 张（实际 {len(shots)}）")
+    ok = not issues
+    return {
+        "id": "device/favorites",
+        "command": ("python tools/dev/mtc_runner.py --case M5_FAV_A / M5_FAV_B"
+                    "（HID 真点击 + OCR 判据 + 真截图）；Favorites/RecentPlays 用 HouseArrest 只读 dump"),
+        "ok": ok,
+        "runs": runs,
+        "log": str(favorites.relative_to(root)) if favorites.is_file() else None,
+        "log_sha256": sha256(favorites) if favorites.is_file() else None,
+        "log_mtime": iso(favorites.stat().st_mtime) if favorites.is_file() else None,
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "missing_result_lines": issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--round", required=True)
@@ -278,6 +334,8 @@ def main() -> int:
             criteria.append(device_smoke_entry(root, evidence))
         if (evidence / "device" / "lyrics").is_dir():
             criteria.append(device_lyrics_entry(root, evidence))
+        if (evidence / "device" / "favorites").is_dir():
+            criteria.append(device_favorites_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

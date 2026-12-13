@@ -1,0 +1,118 @@
+{
+  "case": "M5_FAV_A",
+  "captured_at": "2026-12-14T01:12:17+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.299,0.940)"
+    },
+    {
+      "id": "favorites-before-unfavorite",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "favorites-before-unfavorite"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1548, 0.2465]）"
+    },
+    {
+      "id": "favorites-row-gone",
+      "step": {
+        "t": "expect_no_text",
+        "text": "你比从前快乐",
+        "id": "favorites-row-gone"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「你比从前快乐」；本屏 OCR: 01:11 / 我喜欢的音乐 / 0首 / α 随机 / 播放全部 / 1 定位"
+    },
+    {
+      "id": "tab-discover",
+      "step": {
+        "id": "tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "recent-has-song",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "recent-has-song"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1531, 0.1987]）"
+    },
+    {
+      "id": "play-recent-row",
+      "step": {
+        "id": "play-recent-row"
+      },
+      "ok": true,
+      "detail": "OCR「你比从前快乐」@(0.153,0.199)"
+    },
+    {
+      "id": "tab-favorites-again",
+      "step": {
+        "id": "tab-favorites-again"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "favorites-after-favorite",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "favorites-after-favorite"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.2465]）"
+    },
+    {
+      "id": "tab-discover-again",
+      "step": {
+        "id": "tab-discover-again"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "player-has-song",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "player-has-song"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.4992, 0.5675]）"
+    }
+  ],
+  "files": [
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-00-launch.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_01.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-01-favorites-saved.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_02.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-02-favorites-empty.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_03.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_04.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-03-recent.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_05.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_06.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-04-playing.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-05-mini-favorited.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_07.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-06-favorites-with-song.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_08.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_09.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\m5-07-player.png",
+    ".tmp_shots\\mtc\\M5_FAV_A\\M5_FAV_A_probe_10.png"
+  ]
+}
