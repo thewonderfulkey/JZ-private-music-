@@ -54,7 +54,8 @@ final class AppContainer {
         #endif
     }
 
-    init(demo: Bool = AppContainer.demoEnabled) {
+    init(demo requestedDemo: Bool? = nil) {
+        let demo = requestedDemo ?? Self.demoEnabled
         let files: FileStore = FileStoreLive(baseURL: URL.documentsDirectory)
         let diagnostics: DiagnosticsPort = DiagnosticsLive()
         let network: HTTPTransport = URLSessionHTTPClient()
