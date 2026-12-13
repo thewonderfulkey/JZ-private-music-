@@ -8,7 +8,7 @@ import JZDomain
 public final class AudioPortDemo: AudioPlayerPort, @unchecked Sendable {
     private let broadcaster = EventBroadcaster<AudioPlayerEvent>()
     private let lock = NSLock()
-    private let fixedDuration: TimeInterval = 240
+    private let fixedDuration: TimeInterval = 240 // gate-g01-ok 演示数据
     private var position: TimeInterval = 0
     private var ticker: Task<Void, Never>?
 
@@ -57,7 +57,7 @@ public final class AudioPortDemo: AudioPlayerPort, @unchecked Sendable {
         ticker = Task { [weak self] in
             while !Task.isCancelled {
                 do {
-                    try await ContinuousClock().sleep(for: .milliseconds(250))
+                    try await ContinuousClock().sleep(for: .milliseconds(250) // gate-g01-ok 演示节拍)
                 } catch {
                     return
                 }
@@ -97,7 +97,7 @@ public struct DemoStream: QualityStreamServing {
 
     private func resolution(_ target: PlaybackTarget) -> StreamResolution {
         let facts = AudioFacts(container: .mp3, totalBytes: 4_320_000, measuredKbps: 128,
-                               measuredDuration: 240, method: .localFile)
+                               measuredDuration: 240, method: .localFile) // gate-g01-ok 演示数据
         let audio = ResolvedAudio(url: URL(fileURLWithPath: "/tmp/jz-demo.mp3"),
                                   backend: "demo", facts: facts,
                                   identity: .same(.exactTitle), origin: .localFile)
@@ -154,7 +154,7 @@ public struct DemoLyrics: LyricsServing {
             return LyricLine(startMs: start, text: text, words: words)
         }
         return LyricsDocument(lines: lines, source: "demo", alignment: nil,
-                              declaredDuration: 240)
+                              declaredDuration: 240) // gate-g01-ok 演示数据
     }
 }
 #endif
