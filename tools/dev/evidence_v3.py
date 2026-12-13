@@ -345,6 +345,22 @@ def main() -> int:
             criteria[2]["executed"] = int(executed)
             criteria[2]["failures"] = int(failures)
 
+    # 时间顺序铁律：日志晚于被验 commit 才算证据（防 zip DOS 时间被当本地时间，−8h 静默通过）。
+    if commit_time:
+        commit_dt = datetime.fromisoformat(commit_time)
+        for criterion in criteria:
+            stamp = criterion.get("log_mtime")
+            if not stamp:
+                continue
+            try:
+                stamp_dt = datetime.fromisoformat(stamp)
+            except ValueError:
+                continue
+            if stamp_dt < commit_dt:
+                criterion["ok"] = False
+                criterion.setdefault("missing_result_lines", []).append(
+                    f"日志时间 {stamp} 早于 code commit {commit_time}")
+
     manifest = {
         "round": args.round,
         "generated_at": iso(datetime.now(tz=timezone.utc).timestamp()),
