@@ -148,4 +148,5 @@
 - **收藏心形（FR-FAV 系列）**：播放页暂不摆心形，M5 与 `LibraryStore` 收藏域一起上（避免先摆一个点不动的键）。
 - **翻译接口（FR-LYR-008 后半）**：只做了繁简折叠，翻译行未接；M9 真机矩阵前补。
 - **QQ musicu 名字搜源**：六源里记为「LDDC 本地算法」的酷狗 KRC 链已接；QQ musicu 会话版未接（需要 cookie 会话舞步，风险高于收益），登记 M9。
+- **QQ QRC 逐字**：本片 QQ 适配器只解析线上返回的 `lyric`（LRC，行级）；QRC 解密/解析有单测（`LyricsCrypto` + 合成夹具），但**没有接进 QQ 取词链**。真机逐字目前由网易 YRC 与酷狗 KRC 提供（`evidence/v3-M4/device/README.md` 实测「来源：网易 · 逐字」）。QQ QRC 线接需 musicu 会话舞步，登记 M9。
 - **真机三条（逐字 / 普通 / 点行回当前）**：本片交付时用 iPhone15,4 跑，结果写 `evidence/v3-M4/device/README.md`。
