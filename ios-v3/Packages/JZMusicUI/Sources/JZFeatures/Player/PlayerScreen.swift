@@ -31,7 +31,6 @@ struct PlayerScreen: View {
             .padding(.horizontal, Spacing.l)
             .padding(.bottom, Spacing.l)
         }
-        .accessibilityIdentifier("player.screen")
         .sheet(isPresented: $showsQueue) {
             QueueSheet(model: model)
         }

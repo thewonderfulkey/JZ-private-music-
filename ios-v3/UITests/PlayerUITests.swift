@@ -109,7 +109,7 @@ final class PlayerUITests: XCTestCase {
         if app.buttons["player.close"].waitForExistence(timeout: timeout) {
             return true
         }
-        return element("player.screen").exists || element("player.title").exists
+        return element("player.title").exists
     }
 
     private func enterLyrics() {
