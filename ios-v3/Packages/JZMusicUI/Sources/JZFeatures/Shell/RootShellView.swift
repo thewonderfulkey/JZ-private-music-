@@ -11,6 +11,7 @@ public struct RootShellView: View {
     private let player: PlayerModel
     private let engine: (any PlaybackControlling)?
     private let onOpenPlayer: () -> Void
+    @State private var showsPlayer = false
 
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
                 engine: (any PlaybackControlling)? = nil,
@@ -26,12 +27,15 @@ public struct RootShellView: View {
         VStack(spacing: 0) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            MiniPlayerBar(player: player, onOpenPlayer: onOpenPlayer)
+            MiniPlayerBar(player: player, onOpenPlayer: openPlayer)
             JZTabBar(items: AppTab.barItems, selection: tabSelection)
         }
         .background(Palette.background.ignoresSafeArea())
-        .fullScreenCover(isPresented: playerPresentation) {
+        .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, onOpenArtist: openArtist)
+        }
+        .onChange(of: player.isPresented) { _, presented in
+            showsPlayer = presented
         }
         .task { await player.observe() }
         .onChange(of: scenePhase) { _, phase in
@@ -72,15 +76,9 @@ public struct RootShellView: View {
         )
     }
 
-    private var playerPresentation: Binding<Bool> {
-        Binding(
-            get: { player.isPresented },
-            set: { presented in
-                if !presented {
-                    player.closePlayer()
-                }
-            }
-        )
+    private func openPlayer() {
+        player.openPlayer()
+        showsPlayer = true
     }
 
     private func openArtist(_ keyword: String) {

@@ -102,8 +102,8 @@ final class PlayerUITests: XCTestCase {
     private func enterLyrics() {
         let cover = element("player.cover")
         XCTAssertTrue(cover.waitForExistence(timeout: 5), "没有封面")
-        cover.doubleTap()
-        XCTAssertTrue(element("player.lyrics").waitForExistence(timeout: 10), "双击封面后没有歌词面板")
+        cover.tap()
+        XCTAssertTrue(element("player.lyrics").waitForExistence(timeout: 10), "点封面后没有歌词面板")
     }
 
     private func openMore() {
