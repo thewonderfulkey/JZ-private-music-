@@ -200,9 +200,11 @@ public actor StreamEngine: QualityStreamServing {
             }
             switch StreamVerifier.admit(candidate, facts: facts, expectedDuration: expectedDuration) {
             case .admitted(let admitted):
+                var requestHeaders = candidate.headers
+                if let referer = candidate.referer { requestHeaders["Referer"] = referer }
                 return ResolvedAudio(url: candidate.url, backend: candidate.backend,
                                      facts: admitted, identity: .same(.exactTitle),
-                                     origin: .network)
+                                     origin: .network, headers: requestHeaders)
             case .rejected:
                 return nil
             }

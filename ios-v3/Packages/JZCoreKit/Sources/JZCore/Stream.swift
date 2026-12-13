@@ -192,14 +192,18 @@ public struct ResolvedAudio: Equatable, Sendable {
     public let facts: AudioFacts
     public let identity: IdentityVerdict
     public let origin: AudioOrigin
+    /// 取这条音频要带的请求头（CDN 防盗链的 Referer/UA）。只在下载时用，不对外展示。
+    public let headers: [String: String]
 
     public init(url: URL, backend: BackendID, facts: AudioFacts,
-                identity: IdentityVerdict, origin: AudioOrigin) {
+                identity: IdentityVerdict, origin: AudioOrigin,
+                headers: [String: String] = [:]) {
         self.url = url
         self.backend = backend
         self.facts = facts
         self.identity = identity
         self.origin = origin
+        self.headers = headers
     }
 }
 

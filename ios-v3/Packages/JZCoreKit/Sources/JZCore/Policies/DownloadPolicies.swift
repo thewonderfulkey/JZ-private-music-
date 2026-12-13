@@ -12,6 +12,8 @@ public enum DownloadPolicies {
     public static let maxFileBytes: Int64 = 200 * 1024 * 1024
     /// 文件名分隔符：`歌手 - 歌名`
     public static let fileNameSeparator = " - "
+    /// 文件名长度上限（防止超长文件名在文件 App 里打不开）
+    public static let fileNameMaxLength = 120
     /// 文件名里不允许出现的字符（跨平台安全）
     public static let forbiddenFileNameCharacters = CharacterSet(charactersIn: "/\\:*?\"<>|")
 }
