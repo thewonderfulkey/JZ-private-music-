@@ -75,18 +75,18 @@
 | FR-PLAY-005 推进（单曲重播/列表取模/随机不重复/心动末尾不回） | `testRepeatOneKeepsSameIndex`、`testRepeatAllWrapsAround`、`testHeartbeatStopsAtEndInsteadOfWrapping`、`testShufflePlaysEveryTrackExactlyOncePerRound`、`testShuffleReshuffleDoesNotStartWithJustFinishedTrack` | 同上 | **通过（自动）** |
 | FR-PLAY-006 失败不替用户跳歌（自动续播最多连跳 3） | `testUserTappedFailureStaysOnThatSong`、`testAutoNextFailureSkipsButStopsAfterLimit`、`testAutoNextFailureDoesNotSkipPastQueueEnd`、`PlaybackEngineTests.testUserTapFailureKeepsCurrentSong`、`testAutoNextFailureAdvancesUntilLimit` | 同上 | **通过（自动）** |
 | FR-PLAY-007 预取窗口 20–30s、重试 ≤2 | `testPrefetchTriggersInsideTwentyToThirtySecondsWindow`、`testPrefetchDoesNotTriggerOutsideWindow`、`testPrefetchRetriesThenFails` | 同上 | **通过（自动）** |
-| FR-PLAY-008 后台连播接续 ≤1s | — | — | **未开始**（真机，M3 收尾补） |
-| FR-PLAY-009 锁屏/控制中心/耳机键 | `NowPlayingPort` + `NowPlayingCenter`；`PlaybackEngineTests.testRemoteCommandIsForwardedToReducer`（命令转 reducer） | 同上 | **有判据**（真机未验） |
+| FR-PLAY-008 后台连播接续 ≤1s | 真机锁屏：`final-07-lock-woken.png` `1:39` → `final-08-lock-woken2.png` `1:59`（20 秒内继续前进） | [evidence/v3-M3/device](../../evidence/v3-M3/device/README.md) | **已验（真机 2026-12-13）** |
+| FR-PLAY-009 锁屏/控制中心/耳机键 | `NowPlayingPort` + `NowPlayingCenter`；`PlaybackEngineTests.testRemoteCommandIsForwardedToReducer`；真机锁屏页显示封面/歌名/歌手/进度 `1:39 / -2:51` + 暂停键 | 同上 | **已验（真机 2026-12-13）** |
 | FR-PLAY-010 拔耳机/断蓝牙暂停并落盘 | `testHeadphoneUnplugPausesAndPersists`、`PlaybackEngineTests.testHeadphoneUnplugPausesViaAudioEvent` | 同上 | **通过（自动）** |
 | FR-PLAY-011 播放缓存（整首/只存验真/复用复核身份/上限淘汰） | `testCacheIsRejectedWhenIdentityDoesNotMatch`、`testCacheIsUsedWhenIdentityMatches` + `MediaCacheLive`（JZAudio） | 同上 | **有判据**（真机未验） |
-| FR-PLAY-012 断点快照（条件写入 + 恢复三条件） | `testRestoreResumesWhenRulesAllow`、`testRestoreRejectsCompletedOrTooShortSnapshots`、`PlaybackEngineTests.testSnapshotIsRestoredOnStart`、`testCompletedSnapshotIsNotRestored` | 同上 | **通过（自动）** |
+| FR-PLAY-012 断点快照（条件写入 + 恢复三条件） | `testRestoreResumesWhenRulesAllow`、`testRestoreRejectsCompletedOrTooShortSnapshots`、`PlaybackEngineTests.testSnapshotIsRestoredOnStart`、`testCompletedSnapshotIsNotRestored`、`testStopClearsQueueAndOnlyStopClearsSnapshot`；真机：快照 `position=15.0` → 杀进程冷启动 → 控制中心 `0:26`（15 秒 + 启动开销）→ 20 秒后 `0:47` | 同上 | **已验（真机 2026-12-13）** |
 | FR-PLAY-013 起播状态重置只有一份实现 | 结构性：`AudioPlayerPort.load(_:at:)` 是唯一入口（从头播 = `at: 0`）；`PlaybackEngineTests.testStartQueueResolvesLoadsAndPlays` 断言 `loadedPositions == [0]` | 同上 | **有判据（结构性）** |
 | FR-PLAY-014 音频会话（不主动打断别的 App） | `AudioSessionPort` + `AudioSessionLive` | — | **有判据**（真机未验） |
 | FR-PLAY-015 进度/总时长以实测为准 | `AudioFacts.measuredDuration` + `PlaybackReducerTests.testResolveSuccessLoadsAudio`（实测时长覆盖种子时长） | 同上 | **通过（自动）** |
 | FR-PLAY-016 分享不含直链 | — | — | **未开始**（M5/M8） |
 | FR-PLAY-017 播放页可到达 | — | — | **未开始**（M4 播放页） |
-| FR-SYS-001 锁屏显示封面/歌名/进度 | `NowPlayingCenter`（`MPNowPlayingInfoCenter`） | — | **有判据**（真机未验） |
-| FR-SYS-002 后台音频不静默停 | `Info.plist` 后台音频模式；`testEnterBackgroundPersistsSnapshot`（后台不暂停） | — | **有判据**（真机未验） |
+| FR-SYS-001 锁屏显示封面/歌名/进度 | `NowPlayingCenter`（`MPNowPlayingInfoCenter`）；真机锁屏页 + 控制中心均显示封面/歌名/歌手/进度 | [evidence/v3-M3/device](../../evidence/v3-M3/device/README.md) | **已验（真机 2026-12-13）** |
+| FR-SYS-002 后台音频不静默停 | `Info.plist` 后台音频模式；`testEnterBackgroundPersistsSnapshot`；真机锁屏 20 秒后进度 `1:39` → `1:59` | 同上 | **已验（真机 2026-12-13）** |
 
 ## M3 新增的可执行闸
 
@@ -97,7 +97,8 @@
 ## M3 未接线说明（诚实登记）
 
 - 播放页（FR-PLAY-017）、音源详情（FR-SRC-010）、分享（FR-PLAY-016）属 M4/M5 页面，本片只交引擎与数据。
-- 真机项（FR-PLAY-008/009、FR-SYS-001/002、FR-PLAY-011 真机复核）在本片收尾用 USB 真机 iPhone15,4 跑锁屏/后台冒烟，**跑过才改「已验」**。
+- 真机项已在 2026-12-13 用 iPhone15,4（iOS 27.2.1，包 `4f721c31` / CI run #19）跑完：点歌出声、锁屏与控制中心显示、锁屏后台连播（1:39→1:59）、断点恢复（快照 15.0 → 冷启动 0:26 → 0:47）全部通过。**FR-PLAY-011 播放缓存只有单元判据，真机复核留 M9。**
+- 真机走查修掉两个真问题：搜索历史胶囊文字不可见（`f528c0fa`）、断点快照被误清（`4f721c31`）。
 
 ## M2 未接线说明（诚实登记）
 
