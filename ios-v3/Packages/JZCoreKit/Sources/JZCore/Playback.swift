@@ -1,0 +1,318 @@
+import Foundation
+
+/// 队列来源（只用于诊断与"播完放热门"这类分支，不参与队列构造）。
+public enum QueueOrigin: String, Codable, Sendable, CaseIterable, Equatable {
+    case search
+    case chart
+    case playlist
+    case artist
+    case album
+    case favorites
+    case recent
+    case downloads
+    case myPlaylists
+    case discover
+    case recognize
+    case heartbeat
+    case restore
+    case unknown
+}
+
+/// 播放队列：永远是"当前可见的那一列"。
+/// 构造被锁在本文件（D4）：外面拿不到 `PlayQueue`，只能经 `QueueFactory`。
+public struct PlayQueue: Equatable, Sendable {
+    public let items: [DisplayedTrack]
+    public let origin: QueueOrigin
+
+    fileprivate init(items: [DisplayedTrack], origin: QueueOrigin) {
+        self.items = items
+        self.origin = origin
+    }
+
+    public var count: Int { items.count }
+    public var isEmpty: Bool { items.isEmpty }
+    public var first: DisplayedTrack? { items.first }
+
+    public subscript(index: Int) -> DisplayedTrack? {
+        guard index >= 0, index < items.count else { return nil }
+        return items[index]
+    }
+
+    public var trackIDs: [TrackID] { items.map(\.id) }
+
+    public func index(of id: TrackID) -> Int? {
+        items.firstIndex { $0.id == id }
+    }
+}
+
+/// 队列唯一工厂（D4）：`tapped` 不在 `visible` 里就返回 nil，绝不退回单曲。
+public enum QueueFactory {
+    public static func make(visible: [DisplayedTrack], tapped: TrackID,
+                            origin: QueueOrigin) -> PlayQueue? {
+        guard !visible.isEmpty, visible.contains(where: { $0.id == tapped }) else { return nil }
+        return PlayQueue(items: visible, origin: origin)
+    }
+
+    public static func all(_ visible: [DisplayedTrack], origin: QueueOrigin) -> PlayQueue? {
+        guard !visible.isEmpty else { return nil }
+        return PlayQueue(items: visible, origin: origin)
+    }
+
+    /// 随机起播：整列打乱但一首不丢（FR-PLAY-004）。
+    public static func shuffled(_ visible: [DisplayedTrack], origin: QueueOrigin,
+                                seed: UInt64) -> PlayQueue? {
+        guard !visible.isEmpty else { return nil }
+        return PlayQueue(items: PlaybackShuffle.shuffled(visible, seed: seed), origin: origin)
+    }
+
+    /// 心动/识曲这类"追加式"队列：只追加，不改已有顺序（FR-REC-011 / FR-HB）。
+    public static func appended(_ queue: PlayQueue, with items: [DisplayedTrack]) -> PlayQueue {
+        var merged = queue.items
+        var seen = Set(merged.map(\.id))
+        for item in items where seen.insert(item.id).inserted {
+            merged.append(item)
+        }
+        return PlayQueue(items: merged, origin: queue.origin)
+    }
+}
+
+/// Feature 层唯一能碰到的起播入口（D4）。
+public protocol QueueStarting: Sendable {
+    @discardableResult
+    func play(from visible: [DisplayedTrack], tapped: TrackID, origin: QueueOrigin) async -> Bool
+    func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async
+    func shuffleAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async
+}
+
+/// 播放阶段。
+public enum PlaybackPhase: Equatable, Sendable {
+    case idle
+    case resolving
+    case loading
+    case playing
+    case paused
+    case failed(AppFailure)
+
+    public var isActive: Bool {
+        switch self {
+        case .resolving, .loading, .playing: return true
+        case .idle, .paused, .failed: return false
+        }
+    }
+}
+
+/// 四模式，固定顺序（FR-PLAY-002）。
+public enum PlaybackMode: String, Codable, Sendable, CaseIterable, Equatable {
+    case repeatOne
+    case repeatAll
+    case shuffle
+    case heartbeat
+
+    public var cycled: PlaybackMode {
+        let all = PlaybackMode.allCases
+        let index = all.firstIndex(of: self) ?? 0
+        return all[(index + 1) % all.count]
+    }
+
+    public var displayName: String {
+        switch self {
+        case .repeatOne: return "单曲循环"
+        case .repeatAll: return "列表循环"
+        case .shuffle: return "随机播放"
+        case .heartbeat: return "心动模式"
+        }
+    }
+
+    public var symbolName: String {
+        switch self {
+        case .repeatOne: return "repeat.1"
+        case .repeatAll: return "repeat"
+        case .shuffle: return "shuffle"
+        case .heartbeat: return "heart"
+        }
+    }
+}
+
+/// 这次起播是谁要的（决定失败时跳不跳，FR-PLAY-006）。
+public enum UserIntentKind: String, Codable, Sendable, Equatable {
+    case userTap
+    case autoNext
+    case restore
+    case heartbeat
+
+    public var isUserInitiated: Bool { self == .userTap || self == .restore }
+}
+
+/// 音频路由（拔耳机/断蓝牙要暂停并落盘，FR-PLAY-010）。
+public enum AudioRoute: String, Codable, Sendable, Equatable {
+    case builtInSpeaker
+    case headphones
+    case bluetooth
+    case carAudio
+    case usbAudio
+    case airplay
+    case unknown
+
+    /// 只有车机/蓝牙音频才算「车里」（FR-SYS-005）。
+    public var isCarLike: Bool { self == .carAudio || self == .bluetooth }
+}
+
+/// 预取状态（FR-PLAY-007）。
+public struct PrefetchState: Equatable, Sendable {
+    public enum Phase: String, Sendable, Equatable {
+        case idle
+        case resolving
+        case ready
+        case failed
+    }
+
+    public var index: Int?
+    public var phase: Phase
+    public var attempts: Int
+    public var audio: ResolvedAudio?
+
+    public init(index: Int? = nil, phase: Phase = .idle, attempts: Int = 0,
+                audio: ResolvedAudio? = nil) {
+        self.index = index
+        self.phase = phase
+        self.attempts = attempts
+        self.audio = audio
+    }
+}
+
+/// 断点快照（FR-PLAY-012）。
+public struct PlaybackSnapshot: Codable, Equatable, Sendable {
+    public let items: [DisplayedTrack]
+    public let origin: QueueOrigin
+    public let index: Int
+    public let position: TimeInterval
+    public let duration: TimeInterval
+    public let mode: PlaybackMode
+    public let savedAt: Date
+    public let completedNaturally: Bool
+
+    public init(items: [DisplayedTrack], origin: QueueOrigin, index: Int,
+                position: TimeInterval, duration: TimeInterval, mode: PlaybackMode,
+                savedAt: Date, completedNaturally: Bool) {
+        self.items = items
+        self.origin = origin
+        self.index = index
+        self.position = position
+        self.duration = duration
+        self.mode = mode
+        self.savedAt = savedAt
+        self.completedNaturally = completedNaturally
+    }
+}
+
+/// 播放状态（reducer 的唯一输入/输出）。
+public struct PlaybackState: Equatable, Sendable {
+    public var queue: PlayQueue?
+    public var index: Int
+    public var mode: PlaybackMode
+    public var phase: PlaybackPhase
+    public var position: TimeInterval
+    public var duration: TimeInterval
+    public var resolved: ResolvedAudio?
+    public var generation: UInt64
+    public var startIntent: UserIntentKind
+    public var blacklist: SourceBlacklist
+    public var consecutiveNoSource: Int
+    public var prefetch: PrefetchState
+    /// 被来电/其它 App 打断而暂停；系统给"可以继续"信号时才知道要不要恢复。
+    public var interrupted: Bool
+    /// 随机模式的播放顺序（元素是 queue.items 的下标）。
+    public var shuffleOrder: [Int]
+    public var shuffleCursor: Int
+    /// 本次播放因为自动跳歌而连续失败过（用于提示文案与上限）。
+    public var lastFailure: AppFailure?
+
+    public static func idle(mode: PlaybackMode = .repeatAll) -> PlaybackState {
+        PlaybackState(queue: nil, index: -1, mode: mode, phase: .idle, position: 0,
+                      duration: 0, resolved: nil, generation: 0, startIntent: .userTap,
+                      blacklist: SourceBlacklist(), consecutiveNoSource: 0,
+                      prefetch: PrefetchState(), interrupted: false, shuffleOrder: [],
+                      shuffleCursor: -1, lastFailure: nil)
+    }
+
+    public var currentItem: DisplayedTrack? {
+        guard let queue, index >= 0, index < queue.count else { return nil }
+        return queue.items[index]
+    }
+
+    public var currentTrackID: TrackID? {
+        currentItem?.id
+    }
+
+    public init(queue: PlayQueue?, index: Int, mode: PlaybackMode, phase: PlaybackPhase,
+                position: TimeInterval, duration: TimeInterval, resolved: ResolvedAudio?,
+                generation: UInt64, startIntent: UserIntentKind, blacklist: SourceBlacklist,
+                consecutiveNoSource: Int, prefetch: PrefetchState, interrupted: Bool,
+                shuffleOrder: [Int], shuffleCursor: Int, lastFailure: AppFailure?) {
+        self.queue = queue
+        self.index = index
+        self.mode = mode
+        self.phase = phase
+        self.position = position
+        self.duration = duration
+        self.resolved = resolved
+        self.generation = generation
+        self.startIntent = startIntent
+        self.blacklist = blacklist
+        self.consecutiveNoSource = consecutiveNoSource
+        self.prefetch = prefetch
+        self.interrupted = interrupted
+        self.shuffleOrder = shuffleOrder
+        self.shuffleCursor = shuffleCursor
+        self.lastFailure = lastFailure
+    }
+}
+
+/// 播放命令（用户动作）。
+public enum PlaybackCommand: Equatable, Sendable {
+    case play
+    case pause
+    case toggle
+    case next
+    case previous
+    case seek(TimeInterval)
+    case setMode(PlaybackMode)
+    case stop
+}
+
+/// 播放事件（用户命令 + 系统/异步回调，全部带 generation 的过期即丢）。
+public enum PlaybackEvent: Equatable, Sendable {
+    case startQueue(PlayQueue, index: Int, intent: UserIntentKind)
+    case userTappedRow(Int)
+    case command(PlaybackCommand)
+    case resolveSucceeded(UInt64, ResolvedAudio)
+    case resolveFailed(UInt64, AppFailure)
+    case itemReady(UInt64)
+    case itemEnded(UInt64)
+    case tick(UInt64, position: TimeInterval, duration: TimeInterval)
+    case interruption(Bool)
+    case audioRouteChanged(AudioRoute)
+    case audioRouteLost
+    case enterBackground
+    case enterForeground
+    case prefetchReady(Int, ResolvedAudio)
+    case prefetchFailed(Int, AppFailure)
+    case restore(PlaybackSnapshot)
+}
+
+/// reducer 产出的副作用（由 PlaybackEngine / AudioPort 执行）。
+public enum PlaybackEffect: Equatable, Sendable {
+    case resolve(index: Int, deadline: Deadline)
+    case cancelResolve
+    case load(ResolvedAudio, position: TimeInterval, generation: UInt64)
+    case play
+    case pause
+    case seek(TimeInterval)
+    case prefetch(index: Int, deadline: Deadline)
+    case cancelPrefetch
+    case persistSnapshot
+    case updateNowPlaying
+    case stopAudio
+    case scheduleTick
+    case report(AppFailure)
+}

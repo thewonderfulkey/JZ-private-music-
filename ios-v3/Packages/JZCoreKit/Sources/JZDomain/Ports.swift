@@ -57,8 +57,85 @@ public protocol DiagnosticsPort: Sendable {
 }
 
 public protocol AudioPlayerPort: Sendable {
-    func load(_ url: URL) async throws(AppFailure)
+    /// 装载音频；`position` 是一次性的起始位置（续播/换歌都走这一条路径，FR-PLAY-013）
+    func load(_ url: URL, at position: TimeInterval) async throws(AppFailure)
     func play() async
     func pause() async
     func stop() async
+    func seek(to position: TimeInterval) async
+    func duration() async -> TimeInterval
+    func events() async -> AsyncStream<AudioPlayerEvent>
+}
+
+public enum AudioPlayerEvent: Sendable, Equatable {
+    case ready(duration: TimeInterval)
+    case tick(position: TimeInterval, duration: TimeInterval)
+    case ended
+    case failed(AppFailure)
+    case routeChanged(AudioRoute)
+    case routeLost
+    case interrupted(Bool)
+}
+
+/// 已下载到本地文件的歌（FR-SRC-001 第 1 步：本地优先）。
+public protocol LocalAudioLocating: Sendable {
+    func localURL(for track: TrackID) async -> URL?
+}
+
+/// 网络可达性（离线短路 ≤1s，FR-SRC-008）。
+public protocol NetworkStatusPort: Sendable {
+    func isOffline() async -> Bool
+}
+
+/// 播放缓存：整首落盘、只存验真字节、复用前复核身份（FR-PLAY-011）。
+public protocol MediaCachePort: Sendable {
+    func cachedURL(for track: TrackID) async -> URL?
+    func cachedIdentity(for track: TrackID) async -> RecordingRef?
+    func store(_ audio: ResolvedAudio, for target: PlaybackTarget) async
+    func evictIfNeeded() async
+    func clear() async
+}
+
+/// 锁屏/控制中心（FR-SYS-001 / FR-PLAY-009）。
+public protocol NowPlayingPort: Sendable {
+    func update(_ item: NowPlayingItem) async
+    func clear() async
+    func commands() async -> AsyncStream<NowPlayingCommand>
+}
+
+public struct NowPlayingItem: Equatable, Sendable {
+    public let title: String
+    public let artist: String
+    public let album: String
+    public let duration: TimeInterval
+    public let position: TimeInterval
+    public let isPlaying: Bool
+    public let artworkURL: URL?
+
+    public init(title: String, artist: String, album: String, duration: TimeInterval,
+                position: TimeInterval, isPlaying: Bool, artworkURL: URL?) {
+        self.title = title
+        self.artist = artist
+        self.album = album
+        self.duration = duration
+        self.position = position
+        self.isPlaying = isPlaying
+        self.artworkURL = artworkURL
+    }
+}
+
+public enum NowPlayingCommand: Sendable, Equatable {
+    case play
+    case pause
+    case toggle
+    case next
+    case previous
+    case seek(TimeInterval)
+}
+
+/// 音频会话仲裁（FR-PLAY-014）：真正起播才独占，识曲/其它场景可混音。
+public protocol AudioSessionPort: Sendable {
+    func activateForPlayback() async
+    func deactivate() async
+    func allowMixing(_ allowed: Bool) async
 }

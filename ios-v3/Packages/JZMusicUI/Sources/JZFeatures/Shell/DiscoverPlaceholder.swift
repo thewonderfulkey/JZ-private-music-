@@ -1,18 +1,24 @@
 import SwiftUI
+import JZCore
 import JZUI
 
 @MainActor
 public struct DiscoverPlaceholder: View {
     private let searchModel: SearchModel
+    private let player: PlayerModel
 
-    public init(searchModel: SearchModel) {
+    public init(searchModel: SearchModel, player: PlayerModel) {
         self.searchModel = searchModel
+        self.player = player
     }
 
     public var body: some View {
         VStack(spacing: Spacing.l) {
             NavigationLink {
-                SearchScreen(model: searchModel)
+                SearchScreen(model: searchModel) { visible, tapped in
+                    // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
+                    Task { await player.play(from: visible, tapped: tapped, origin: .search) }
+                }
             } label: {
                 HStack(spacing: Spacing.s) {
                     Image(systemName: "magnifyingglass")

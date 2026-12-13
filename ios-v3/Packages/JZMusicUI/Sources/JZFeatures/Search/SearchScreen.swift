@@ -7,9 +7,10 @@ import JZUI
 public struct SearchScreen: View {
     @State private var model: SearchModel
     @FocusState private var focused: Bool
-    private let onSelect: (DisplayedTrack) -> Void
+    private let onSelect: ([DisplayedTrack], TrackID) -> Void
 
-    public init(model: SearchModel, onSelect: @escaping (DisplayedTrack) -> Void = { _ in }) {
+    public init(model: SearchModel,
+                onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in }) {
         _model = State(initialValue: model)
         self.onSelect = onSelect
     }
@@ -97,7 +98,7 @@ public struct SearchScreen: View {
         List {
             Section {
                 ForEach(model.rows) { row in
-                    SearchResultRow(row: row) { onSelect(row) }
+                    SearchResultRow(row: row) { onSelect(model.rows, row.id) }
                 }
                 if model.canLoadMore {
                     ProgressView()

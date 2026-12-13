@@ -34,11 +34,11 @@
 | FR-SRCH-006 联想（300ms 防抖 + 2.5s 预算 + 框下展开） | `SearchEngineTests.testSuggestDeduplicatesCapsAndSkipsFailedPlatforms`（上限 8、去重、失败平台不进）；防抖与面板位置在 `SearchModel` / `SearchHeader`（固定 header 下沿） | 同上；UI 待模拟器截图 | **有判据** |
 | FR-SRCH-007 未提交不出空态 / 清空回未搜索态 | `SearchModel.Phase` 状态机（`input != submitted` 时回 `.typing`；`clearInput` 回 `.idle`）+ `SearchFocusUITests.testClearReturnsToPlaceholder` | 同上 | **有判据** |
 | FR-SRCH-008 搜索历史 20 条去重 / 点胶囊 / 清空 | `LibraryStoreTests.testRecordDedupesAndMovesKeywordToFront`、`testHistoryIsCappedAtTwentyNewestFirst`、`testClearSearchHistoryEmptiesAndPersists`、`testHistorySurvivesNewStoreInstance`、`testLoadTruncatesOversizedStoredHistory` | 同上 | **通过（自动）** |
-| FR-SRCH-009 点行 = 当前结果列整列队列 | — | — | **未开始**（播放引擎 M3） |
+| FR-SRCH-009 点行 = 当前结果列整列队列 | **M3 已接**：`PlaybackQueueTests.testMakeUsesWholeVisibleColumnAsQueue` + `SearchScreen` 回调改为 `([DisplayedTrack], TrackID)` + 闸 G16 | 本片 `swift-test.txt`、`gates.txt` | **通过（自动）**（真机点行待 M3 收尾） |
 | FR-SRCH-010 结果行收藏 | — | — | **未开始**（LibraryStore 收藏在 M5） |
 | FR-SRCH-011 分页（每页 20 / 上限 400 / 到底提示） | `testHasMoreFalseWhenResultsBelowLimit`、`testHasMoreTrueOnFirstPageAndFalseOnLastPage`；「已经到底了」在 `SearchScreen` | 同上 | **有判据** |
-| FR-SRCH-012 无音源置灰 | — | — | **未开始**（取流 M3） |
-| FR-SRCH-013 定位当前播放 | — | — | **未开始**（播放引擎 M3） |
+| FR-SRCH-012 无音源置灰 | — | — | **未开始**（M4 播放页） |
+| FR-SRCH-013 定位当前播放 | — | — | **未开始**（M4 播放页） |
 | FR-SRCH-014 播放页点歌手开歌手档搜索 | — | — | **未开始**（播放页 M4） |
 | FR-SRCH-015 焦点硬判据（逐字符键盘不丢） | 闸 **G07**（TextField 在 List/Form/Section header/if 块必红，带考试）+ `SearchFocusUITests.testKeyboardSurvivesEveryCharacter`（逐字符断言键盘存在） | `gates.txt`；模拟器日志待 CI | **有判据**（真机逐字符待 M9 矩阵） |
 | FR-FAV-005 搜索历史（与 FR-SRCH-008 同） | 同 FR-SRCH-008 | 同上 | **通过（自动）** |
@@ -50,10 +50,58 @@
 | G07 | `TextField` 出现在 `List`/`Form`/`Section(header:)`/`if` 条件块（焦点丢失根因） | `g07_focus_structure_test.py`（三种红样本必红 / 固定 header 必绿 / 同行逃逸） | `gates.txt` |
 | G09 | 白名单外另写 `normTitle`/`identityKey`/`titleSimilarity`/`VersionClass`，或 `lowercased()+contains` 判同曲 | `g09_identity_second_source_test.py`（四种红样本必红 / 调用 IdentityEngine 必绿） | `gates.txt` |
 
+## M3 取流 + 播放（2026-12-13）
+
+> 状态口径：**通过（自动）** = 本机 `swift test` 已断言；**有判据** = 判据存在但还有一半在真机/模拟器；**未开始** = 本片明确不做。
+
+| FR | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| FR-SRC-001 取流顺序固定（本地→缓存→本平台并行→择优→补源→验真） | `StreamEngineTests.testLocalFileWinsOverNetworkWithoutAnyRequest`、`testCacheIsUsedWhenIdentityMatches`、`testCrossPlatformRescueIsUsedWhenOwnPlatformFails`、`testRescueIsNotTriedWhenOwnPlatformSucceeds` | 本片 `swift-test.txt` | **通过（自动）** |
+| FR-SRC-002 禁串行叠加，总预算 ≤8s | `TimeTests.testTimeBudgetMatchesRequirementTable`（8s/3s/4s/2s 常量）+ `StreamEngineTests.testSlowBackendIsCutAtItsDeadlineWithoutBlockingTheRest`（慢腿睡 10s，整轮 <5s 返回） | 同上 | **通过（自动）** |
+| FR-SRC-003 音源可替换（新增后端只改适配器） | 结构性：`StreamAdapting` + `StreamAdapterRegistry`；新增 = 一个实现文件 + 注册一行 | 同上 | **有判据（结构性）** |
+| FR-SRC-004 接口自报不可信，端上验真 | `StreamRulesTests.testSniffRecognizesEverySupportedContainer`、`testSniffFindsContainerBehindLeadingJunk`、`testBitrateIsBytesTimesEightOverDuration` | 同上 | **通过（自动）** |
+| FR-SRC-005 物理合理性闸（伪无损/离谱码率） | `testImplausibleBitrateIsRejectedByContainerCeiling`、`testRejectsFakeLosslessBitrate`、`testDurationMismatchUsesSameRecordingTolerance` | 同上 | **通过（自动）** |
+| FR-SRC-006 占位/加密/假 200 拒收 | `testPlaceholderDetectedOnlyWhenDurationSuggestsRealSong`、`testRejectsPlaceholderAudio`、`testEncryptedPackagesAreRejected`、`testRejectsEncryptedURL`、`testMarkupIsRejected`、`StreamEngineTests.testFakeHTML200IsRejected` | 同上 | **通过（自动）** |
+| FR-SRC-007 坏源黑名单（切歌清空 / 同曲最多 3 条） | `testBlacklistClearsWhenTrackChanges`、`testBlacklistStopsAfterThreeSources`、`testBlacklistDoesNotDuplicateSameURL` | 同上 | **通过（自动）** |
+| FR-SRC-008 离线短路 ≤1s、不换源、不跳歌 | `StreamEngineTests.testOfflineWithoutCacheReturnsOfflineWithoutHittingNetwork`（不发任何请求）、`PlaybackReducerTests.testOfflineNeverSkipsForAnyIntent` | 同上 | **通过（自动）** |
+| FR-SRC-009 失败分类驱动不同行为 | `AppFailure` 枚举 + `PlaybackReducerTests.testUserTappedFailureStaysOnThatSong` / `testAutoNextFailureSkipsButStopsAfterLimit`（两类失败两种行为） | 同上 | **通过（自动）** |
+| FR-SRC-010 音源详情（不暴露直链） | `ResolvedAudio` 不含对外直链字段；详情 UI 在 M4 | — | **未开始**（M4 页面） |
+| FR-SRC-011 音质三档 | `QualityTier` 三档 + `QualityPicker.tier(for:container:)`；档位 UI 在 M5 设置页 | 同上 | **有判据**（UI 未做） |
+| FR-SRC-012 非 https 只许白名单 | 结构性：接口地址集中在 `StreamEndpoints`，一律 https | — | **有判据（结构性）** |
+| FR-PLAY-001 基础控制（播放/暂停/上下首/拖动松手才 seek） | `PlaybackReducerTests.testPauseAndResumeFollowPhase`、`testSeekClampsWithinDuration`、`testNextAndPreviousFollowMode` | 同上 | **通过（自动）** |
+| FR-PLAY-002 四模式固定顺序 + 持久化 | `PlaybackQueueTests.testModeCycleFollowsFixedOrder`、`PlaybackReducerTests.testSetModeToShuffleBuildsDeterministicOrder`、`PlaybackEngineTests`（`settings.savePlaybackMode`） | 同上 | **通过（自动）** |
+| FR-PLAY-003 点行 = 整列队列（唯一入口） | `PlaybackQueueTests.testMakeUsesWholeVisibleColumnAsQueue`、`testMakeReturnsNilWhenTappedTrackIsNotInVisibleColumn`、`testMakeReturnsNilForEmptyColumn`；闸 **G16**（`g16_queue_entry.py` + 考试：手工造 `PlayQueue` / `playSingle` / 只收一首的入口必红） | 同上 + `gates.txt` | **通过（自动）** |
+| FR-PLAY-004 播放全部 / 随机不丢歌 | `testAllKeepsOrderAndOrigin`、`testShuffledLosesNoTrackAndIsDeterministicForSameSeed`、`testShuffledDiffersAcrossSeeds` | 同上 | **通过（自动）** |
+| FR-PLAY-005 推进（单曲重播/列表取模/随机不重复/心动末尾不回） | `testRepeatOneKeepsSameIndex`、`testRepeatAllWrapsAround`、`testHeartbeatStopsAtEndInsteadOfWrapping`、`testShufflePlaysEveryTrackExactlyOncePerRound`、`testShuffleReshuffleDoesNotStartWithJustFinishedTrack` | 同上 | **通过（自动）** |
+| FR-PLAY-006 失败不替用户跳歌（自动续播最多连跳 3） | `testUserTappedFailureStaysOnThatSong`、`testAutoNextFailureSkipsButStopsAfterLimit`、`testAutoNextFailureDoesNotSkipPastQueueEnd`、`PlaybackEngineTests.testUserTapFailureKeepsCurrentSong`、`testAutoNextFailureAdvancesUntilLimit` | 同上 | **通过（自动）** |
+| FR-PLAY-007 预取窗口 20–30s、重试 ≤2 | `testPrefetchTriggersInsideTwentyToThirtySecondsWindow`、`testPrefetchDoesNotTriggerOutsideWindow`、`testPrefetchRetriesThenFails` | 同上 | **通过（自动）** |
+| FR-PLAY-008 后台连播接续 ≤1s | — | — | **未开始**（真机，M3 收尾补） |
+| FR-PLAY-009 锁屏/控制中心/耳机键 | `NowPlayingPort` + `NowPlayingCenter`；`PlaybackEngineTests.testRemoteCommandIsForwardedToReducer`（命令转 reducer） | 同上 | **有判据**（真机未验） |
+| FR-PLAY-010 拔耳机/断蓝牙暂停并落盘 | `testHeadphoneUnplugPausesAndPersists`、`PlaybackEngineTests.testHeadphoneUnplugPausesViaAudioEvent` | 同上 | **通过（自动）** |
+| FR-PLAY-011 播放缓存（整首/只存验真/复用复核身份/上限淘汰） | `testCacheIsRejectedWhenIdentityDoesNotMatch`、`testCacheIsUsedWhenIdentityMatches` + `MediaCacheLive`（JZAudio） | 同上 | **有判据**（真机未验） |
+| FR-PLAY-012 断点快照（条件写入 + 恢复三条件） | `testRestoreResumesWhenRulesAllow`、`testRestoreRejectsCompletedOrTooShortSnapshots`、`PlaybackEngineTests.testSnapshotIsRestoredOnStart`、`testCompletedSnapshotIsNotRestored` | 同上 | **通过（自动）** |
+| FR-PLAY-013 起播状态重置只有一份实现 | 结构性：`AudioPlayerPort.load(_:at:)` 是唯一入口（从头播 = `at: 0`）；`PlaybackEngineTests.testStartQueueResolvesLoadsAndPlays` 断言 `loadedPositions == [0]` | 同上 | **有判据（结构性）** |
+| FR-PLAY-014 音频会话（不主动打断别的 App） | `AudioSessionPort` + `AudioSessionLive` | — | **有判据**（真机未验） |
+| FR-PLAY-015 进度/总时长以实测为准 | `AudioFacts.measuredDuration` + `PlaybackReducerTests.testResolveSuccessLoadsAudio`（实测时长覆盖种子时长） | 同上 | **通过（自动）** |
+| FR-PLAY-016 分享不含直链 | — | — | **未开始**（M5/M8） |
+| FR-PLAY-017 播放页可到达 | — | — | **未开始**（M4 播放页） |
+| FR-SYS-001 锁屏显示封面/歌名/进度 | `NowPlayingCenter`（`MPNowPlayingInfoCenter`） | — | **有判据**（真机未验） |
+| FR-SYS-002 后台音频不静默停 | `Info.plist` 后台音频模式；`testEnterBackgroundPersistsSnapshot`（后台不暂停） | — | **有判据**（真机未验） |
+
+## M3 新增的可执行闸
+
+| 闸 | 抓什么 | 考试 | 证据 |
+|---|---|---|---|
+| G16 | 手工构造 `PlayQueue`（绕过唯一工厂）、`playSingle`/`playOnly` 类辅助、只收单首歌的播放入口 | `g16_queue_entry_test.py`（4 种红样本必红 / 工厂调用·整列入口·白名单·同行逃逸 必绿） | `gates.txt` |
+
+## M3 未接线说明（诚实登记）
+
+- 播放页（FR-PLAY-017）、音源详情（FR-SRC-010）、分享（FR-PLAY-016）属 M4/M5 页面，本片只交引擎与数据。
+- 真机项（FR-PLAY-008/009、FR-SYS-001/002、FR-PLAY-011 真机复核）在本片收尾用 USB 真机 iPhone15,4 跑锁屏/后台冒烟，**跑过才改「已验」**。
+
 ## M2 未接线说明（诚实登记）
 
-- 搜索结果点行暂不播放：`SearchScreen.onSelect` 是注入的闭包，AppContainer 里目前是空实现；播放在 M3 接 `QueueStarting`（避免在 M2 写临时播放器）。
-- 收藏心形、无源置灰、定位当前播放分别依赖 M5/M3/M3，本片不做。
+- 收藏心形、无源置灰、定位当前播放分别依赖 M5/M4，本片不做。
 - 搜索页尚未接进 5 Tab（架构无搜索 Tab）：入口是发现页占位顶部的搜索框（`search.entry`），点进去 push `SearchScreen`。
 
 ## M1 未接线说明（诚实登记）

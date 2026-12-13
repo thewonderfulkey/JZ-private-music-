@@ -1,0 +1,232 @@
+import Foundation
+import JZCore
+
+/// 跨平台补源：本平台全失败时，去其它平台找"同一条录音"（身份闸 + 时长差 ≤12s，D-01）。
+public protocol CrossPlatformRescuing: Sendable {
+    func rescueTargets(for seed: TrackSeed, before deadline: Deadline) async -> [PlaybackTarget]
+}
+
+/// 取流唯一入口。固定顺序（FR-SRC-001）：
+/// 本地文件 → 播放缓存 → 离线短路 → 本平台多后端并行 → 质量择优 → 跨平台补源 → 验真 → 可用。
+public actor StreamEngine: StreamServing {
+    private let adapters: [any StreamAdapting]
+    private let transport: any HTTPTransport
+    private let cache: any MediaCachePort
+    private let network: any NetworkStatusPort
+    private let local: any LocalAudioLocating
+    private let rescue: (any CrossPlatformRescuing)?
+    private let diagnostics: any DiagnosticsPort
+    private let quality: QualityTier
+
+    public init(adapters: [any StreamAdapting], transport: any HTTPTransport,
+                cache: any MediaCachePort, network: any NetworkStatusPort,
+                local: any LocalAudioLocating, rescue: (any CrossPlatformRescuing)? = nil,
+                diagnostics: any DiagnosticsPort, quality: QualityTier = .high) {
+        self.adapters = adapters
+        self.transport = transport
+        self.cache = cache
+        self.network = network
+        self.local = local
+        self.rescue = rescue
+        self.diagnostics = diagnostics
+        self.quality = quality
+    }
+
+    public func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
+                        before deadline: Deadline) async -> StreamResolution {
+        // 1) 本地文件（已下载）—— 断网也能播
+        if let url = await local.localURL(for: target.trackID) {
+            if let resolved = audio(at: url, origin: .localFile, backend: "localFile",
+                                    duration: target.display.duration) {
+                diagnostics.record("stream.local \(target.trackID.key)", level: .info)
+                return .resolved(resolved)
+            }
+        }
+
+        // 2) 播放缓存 —— 复用前复核身份，错歌不播
+        if let url = await cache.cachedURL(for: target.trackID) {
+            let identity = await cache.cachedIdentity(for: target.trackID)
+            let verdict = identity.map {
+                IdentityEngine.verdict(target.seed.recordingRef, $0)
+            } ?? .different
+            if verdict.isSame,
+               let resolved = audio(at: url, origin: .playbackCache, backend: "playbackCache",
+                                    duration: target.display.duration, identity: verdict) {
+                diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
+                return .resolved(resolved)
+            }
+        }
+
+        // 3) 离线短路：不进入换源循环、不跳歌（FR-SRC-008）
+        if await network.isOffline() {
+            diagnostics.record("stream.offline \(target.trackID.key)", level: .warning)
+            return .failed(.offline)
+        }
+
+        // 4) 本平台多后端并行（共享同一个绝对截止时刻，禁止串行叠加，FR-SRC-002）
+        let platformAdapters = adapters.filter { $0.capabilities.platforms.contains(target.seed.platform) }
+        if let audio = await resolveParallel(target, adapters: platformAdapters,
+                                             before: deadline, intent: intent) {
+            return .resolved(audio)
+        }
+
+        // 5) 跨平台补源：必须过身份闸，不过闸不用（§4.6 / D-01）
+        if let rescue {
+            let rescueDeadline = Deadline.after(TimeBudget.crossPlatformRescue).capped(by: deadline)
+            let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
+            for alternate in targets {
+                let alternateAdapters = adapters.filter {
+                    $0.capabilities.platforms.contains(alternate.seed.platform)
+                }
+                if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
+                                                     before: rescueDeadline, intent: intent) {
+                    return .resolved(audio)
+                }
+            }
+        }
+
+        diagnostics.record("stream.nosource \(target.trackID.key)", level: .warning)
+        return .failed(.noSource)
+    }
+
+    // MARK: - 并行取流 + 择优
+
+    private func resolveParallel(_ target: PlaybackTarget, adapters: [any StreamAdapting],
+                                 before deadline: Deadline,
+                                 intent: UserIntentKind) async -> ResolvedAudio? {
+        guard !adapters.isEmpty else { return nil }
+        let candidates = await gatherCandidates(target, adapters: adapters, before: deadline)
+        guard !candidates.isEmpty else { return nil }
+
+        // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会
+        let limit = min(candidates.count, StreamPolicies.maxSameSongSwitches)
+        let verified = await verify(Array(candidates.prefix(limit)), target: target,
+                                    before: deadline)
+        guard !verified.isEmpty else { return nil }
+        return QualityPicker.best(verified, want: quality)
+    }
+
+    private func gatherCandidates(_ target: PlaybackTarget,
+                                  adapters: [any StreamAdapting],
+                                  before deadline: Deadline) async -> [StreamCandidate] {
+        let seed = target.seed
+        let quality = self.quality
+        let perBackend = Deadline.after(TimeBudget.streamPerBackend).capped(by: deadline)
+        return await withTaskGroup(of: [StreamCandidate].self) { group in
+            for adapter in adapters {
+                group.addTask {
+                    // 每腿都套一道硬截止：慢腿到点就丢，绝不让它拖住整轮（FR-SRC-002）
+                    await Self.race(adapter, seed: seed, quality: quality, deadline: perBackend)
+                }
+            }
+            var out: [StreamCandidate] = []
+            for await list in group {
+                out.append(contentsOf: list)
+            }
+            return out
+        }
+    }
+
+    private static func race(_ adapter: any StreamAdapting, seed: TrackSeed,
+                             quality: QualityTier,
+                             deadline: Deadline) async -> [StreamCandidate] {
+        await withTaskGroup(of: [StreamCandidate]?.self) { group in
+            group.addTask {
+                await adapter.candidates(for: seed, quality: quality, before: deadline)
+            }
+            group.addTask {
+                do {
+                    try await ContinuousClock().sleep(until: deadline.instant)
+                } catch {
+                    return nil
+                }
+                return []
+            }
+            let winner = await group.next() ?? []
+            group.cancelAll()
+            return winner ?? []
+        }
+    }
+
+    private func verify(_ candidates: [StreamCandidate], target: PlaybackTarget,
+                        before deadline: Deadline) async -> [ResolvedAudio] {
+        let sniffDeadline = Deadline.after(TimeBudget.streamSniff).capped(by: deadline)
+        let expected = target.display.duration
+        return await withTaskGroup(of: ResolvedAudio?.self) { group in
+            for candidate in candidates {
+                group.addTask {
+                    await self.sniff(candidate, expectedDuration: expected, before: sniffDeadline)
+                }
+            }
+            var out: [ResolvedAudio] = []
+            for await audio in group {
+                if let audio { out.append(audio) }
+            }
+            return out
+        }
+    }
+
+    private func sniff(_ candidate: StreamCandidate, expectedDuration: TimeInterval,
+                       before deadline: Deadline) async -> ResolvedAudio? {
+        guard !StreamVerifier.isEncryptedPackage(url: candidate.url, head: []) else { return nil }
+        var headers = candidate.headers
+        headers["Range"] = "bytes=0-\(StreamPolicies.sniffHeadBytes - 1)"
+        if let referer = candidate.referer { headers["Referer"] = referer }
+        let request = HTTPRequest(method: .get, url: candidate.url, headers: headers)
+        do {
+            let response = try await transport.send(request, before: deadline)
+            guard response.isSuccess else { return nil }
+            let head = [UInt8](response.body.prefix(StreamPolicies.sniffHeadBytes))
+            if StreamVerifier.looksLikeMarkup(head: head) { return nil }
+            guard let facts = StreamVerifier.facts(status: response.status,
+                                                   headers: response.headers, head: head,
+                                                   method: .rangeSniff,
+                                                   declaredDuration: expectedDuration) else {
+                return nil
+            }
+            switch StreamVerifier.admit(candidate, facts: facts, expectedDuration: expectedDuration) {
+            case .admitted(let admitted):
+                return ResolvedAudio(url: candidate.url, backend: candidate.backend,
+                                     facts: admitted, identity: .same(.exactTitle),
+                                     origin: .network)
+            case .rejected:
+                return nil
+            }
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: - 本地/缓存的事实
+
+    private func audio(at url: URL, origin: AudioOrigin, backend: BackendID,
+                       duration: TimeInterval,
+                       identity: IdentityVerdict = .same(.exactTitle)) -> ResolvedAudio? {
+        let bytes: Int64
+        do {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            bytes = Int64(values.fileSize ?? 0)
+        } catch {
+            diagnostics.record("stream.local.stat-failed \(url.lastPathComponent)", level: .error)
+            return nil
+        }
+        guard bytes > 0 else { return nil }
+        let kbps = StreamVerifier.kbps(totalBytes: bytes, duration: duration)
+        let facts = AudioFacts(container: StreamVerifier.sniffContainer(head: headBytes(at: url)),
+                               totalBytes: bytes, measuredKbps: kbps,
+                               measuredDuration: duration > 0 ? duration : nil,
+                               method: .localFile)
+        return ResolvedAudio(url: url, backend: backend, facts: facts,
+                             identity: identity, origin: origin)
+    }
+
+    private func headBytes(at url: URL) -> [UInt8] {
+        do {
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            return [UInt8](data.prefix(16))
+        } catch {
+            diagnostics.record("stream.head-read-failed \(url.lastPathComponent)", level: .warning)
+            return []
+        }
+    }
+}

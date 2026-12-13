@@ -1,0 +1,234 @@
+import Foundation
+
+/// 取流后端标识（QQ 官方 / 洛雪 / 网易 player / 酷我官方 …）。
+/// 用字符串而不是 enum：新增后端只加适配器文件与注册一行，不改业务层（FR-SRC-003）。
+public struct BackendID: RawRepresentable, Hashable, Codable, Sendable,
+                          ExpressibleByStringLiteral, CustomStringConvertible {
+    public let rawValue: String
+
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(_ rawValue: String) { self.rawValue = rawValue }
+    public init(stringLiteral value: String) { self.rawValue = value }
+
+    public var description: String { rawValue }
+}
+
+/// 端上嗅探出的容器（不看接口自报，FR-SRC-004）。
+public enum AudioContainer: String, Codable, Sendable, CaseIterable, Equatable {
+    case mp3
+    case m4a
+    case flac
+    case wav
+    case ape
+    case ogg
+    case aac
+    case unknown
+
+    public var isLossless: Bool {
+        switch self {
+        case .flac, .wav, .ape: return true
+        default: return false
+        }
+    }
+
+    public var fileExtension: String {
+        switch self {
+        case .mp3: return "mp3"
+        case .m4a: return "m4a"
+        case .flac: return "flac"
+        case .wav: return "wav"
+        case .ape: return "ape"
+        case .ogg: return "ogg"
+        case .aac: return "aac"
+        case .unknown: return "bin"
+        }
+    }
+}
+
+/// 这条音频从哪来（决定离线可播性、能否落缓存）。
+public enum AudioOrigin: String, Codable, Sendable, Equatable {
+    case localFile
+    case playbackCache
+    case network
+
+    public var isLocal: Bool {
+        self == .localFile || self == .playbackCache
+    }
+}
+
+/// 音质档位：三档，在线播放与下载口径见需求 §9 D-03（FR-SRC-011）。
+public enum QualityTier: String, Codable, Sendable, CaseIterable, Equatable {
+    case standard
+    case high
+    case lossless
+
+    public var displayName: String {
+        switch self {
+        case .standard: return "标准"
+        case .high: return "高品"
+        case .lossless: return "无损"
+        }
+    }
+}
+
+/// 端上实测得到的音频事实（FR-SRC-004 / FR-PLAY-015）。
+public struct AudioFacts: Equatable, Sendable {
+    public enum Method: String, Codable, Sendable, Equatable {
+        /// Range: bytes=0-4095 + 206/200，既拿头又拿总长
+        case rangeSniff
+        /// HEAD 200，只拿总长
+        case headOnly
+        /// 本地文件直接读
+        case localFile
+        /// 只有接口自报，不可采信（仅作为线索）
+        case declared
+    }
+
+    public let container: AudioContainer
+    public let totalBytes: Int64
+    public let measuredKbps: Int64
+    /// 实测时长；nil = 还没测出来（播放器起播后以播放器为准补齐）
+    public let measuredDuration: TimeInterval?
+    public let method: Method
+
+    public init(container: AudioContainer, totalBytes: Int64, measuredKbps: Int64,
+                measuredDuration: TimeInterval?, method: Method) {
+        self.container = container
+        self.totalBytes = totalBytes
+        self.measuredKbps = measuredKbps
+        self.measuredDuration = measuredDuration
+        self.method = method
+    }
+}
+
+/// 一条待验的取流结果（适配器产出，还没过闸）。
+public struct StreamCandidate: Equatable, Sendable {
+    public let url: URL
+    public let backend: BackendID
+    public let declaredQuality: QualityTier?
+    public let declaredContainer: AudioContainer?
+    public let declaredDuration: TimeInterval?
+    public let referer: String?
+    public let headers: [String: String]
+
+    public init(url: URL, backend: BackendID, declaredQuality: QualityTier? = nil,
+                declaredContainer: AudioContainer? = nil, declaredDuration: TimeInterval? = nil,
+                referer: String? = nil, headers: [String: String] = [:]) {
+        self.url = url
+        self.backend = backend
+        self.declaredQuality = declaredQuality
+        self.declaredContainer = declaredContainer
+        self.declaredDuration = declaredDuration
+        self.referer = referer
+        self.headers = headers
+    }
+}
+
+/// 适配器自报能力（新增后端不改业务层，只注册）。
+public struct StreamCapabilities: Equatable, Sendable {
+    public let platforms: Set<MusicPlatform>
+    public let maxQuality: QualityTier
+
+    public init(platforms: Set<MusicPlatform>, maxQuality: QualityTier) {
+        self.platforms = platforms
+        self.maxQuality = maxQuality
+    }
+}
+
+/// 取流种子：展示身份之外，适配器还需要平台 id 与时长。
+public struct TrackSeed: Equatable, Hashable, Sendable {
+    public let platform: MusicPlatform
+    public let platformID: String
+    public let title: String
+    public let artists: [String]
+    public let album: String
+    public let duration: TimeInterval
+    public let coverURL: String?
+
+    public init(platform: MusicPlatform, platformID: String, title: String,
+                artists: [String], album: String, duration: TimeInterval,
+                coverURL: String?) {
+        self.platform = platform
+        self.platformID = platformID
+        self.title = title
+        self.artists = artists
+        self.album = album
+        self.duration = duration
+        self.coverURL = coverURL
+    }
+
+    public init(display: DisplayedTrack) {
+        self.init(platform: display.platform, platformID: display.id.raw,
+                  title: display.title, artists: display.artists, album: display.album,
+                  duration: display.duration, coverURL: display.coverURL)
+    }
+
+    public var recordingRef: RecordingRef {
+        RecordingRef(title: title, artists: artists, album: album, duration: duration)
+    }
+
+    public var trackID: TrackID {
+        TrackID(platform: platform.rawValue, raw: platformID)
+    }
+}
+
+/// 取流目标：展示身份 + 取流种子。
+public struct PlaybackTarget: Equatable, Sendable {
+    public let display: DisplayedTrack
+    public let seed: TrackSeed
+
+    public init(display: DisplayedTrack, seed: TrackSeed? = nil) {
+        self.display = display
+        self.seed = seed ?? TrackSeed(display: display)
+    }
+
+    public var trackID: TrackID { display.id }
+}
+
+/// 已过闸、可以进播放器的音频。不向 UI 暴露任何直链字段（FR-SRC-010）。
+public struct ResolvedAudio: Equatable, Sendable {
+    public let url: URL
+    public let backend: BackendID
+    public let facts: AudioFacts
+    public let identity: IdentityVerdict
+    public let origin: AudioOrigin
+
+    public init(url: URL, backend: BackendID, facts: AudioFacts,
+                identity: IdentityVerdict, origin: AudioOrigin) {
+        self.url = url
+        self.backend = backend
+        self.facts = facts
+        self.identity = identity
+        self.origin = origin
+    }
+}
+
+/// 取流结果（范式化，避免 `Result` 里带 AppFailure 的泛型噪音）。
+public enum StreamResolution: Equatable, Sendable {
+    case resolved(ResolvedAudio)
+    case failed(AppFailure)
+
+    public var audio: ResolvedAudio? {
+        if case .resolved(let audio) = self { return audio }
+        return nil
+    }
+
+    public var failure: AppFailure? {
+        if case .failed(let failure) = self { return failure }
+        return nil
+    }
+}
+
+/// 一个取流后端（每个平台每家 1~N 个）。新增后端 = 新增一个实现 + 注册一行（FR-SRC-003）。
+public protocol StreamAdapting: Sendable {
+    var backend: BackendID { get }
+    var capabilities: StreamCapabilities { get }
+    func candidates(for seed: TrackSeed, quality: QualityTier,
+                    before deadline: Deadline) async -> [StreamCandidate]
+}
+
+/// 取流唯一入口（顺序与规则写死在 StreamPolicy，不散落）。
+public protocol StreamServing: Sendable {
+    func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
+                 before deadline: Deadline) async -> StreamResolution
+}

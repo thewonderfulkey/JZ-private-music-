@@ -8,8 +8,14 @@ struct JZMusicApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootShellView(model: container.rootViewModel, searchModel: container.searchModel)
-                .task { await container.settings.load() }
+            RootShellView(model: container.rootViewModel,
+                          searchModel: container.searchModel,
+                          player: container.playerModel)
+                .task {
+                    // 顺序不能换：播放引擎启动时要读回上次的播放模式
+                    await container.settings.load()
+                    await container.playback.start()
+                }
         }
     }
 }
