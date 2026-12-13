@@ -29,7 +29,7 @@ public struct JZTabBar: View {
                 } label: {
                     VStack(spacing: Spacing.xs) {
                         Image(systemName: item.systemImage)
-                            .font(.system(size: 20, weight: .regular))
+                            .font(Typography.tabIcon)
                         Text(item.title)
                             .font(Typography.caption)
                     }

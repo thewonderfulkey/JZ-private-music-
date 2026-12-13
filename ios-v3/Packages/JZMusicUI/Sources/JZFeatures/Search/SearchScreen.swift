@@ -137,7 +137,7 @@ public struct SearchScreen: View {
                 .foregroundStyle(Palette.primaryText)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("search.failed")
-            Button("重试") {
+            Button(FailureCopy.retry) {
                 Task { await model.submit() }
             }
             .buttonStyle(.borderedProminent)

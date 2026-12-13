@@ -41,7 +41,7 @@ public struct DiscoverPlaceholder: View {
 
             VStack(spacing: Spacing.s) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 40, weight: .light))
+                    .font(Typography.heroSymbol)
                     .foregroundStyle(Palette.accent)
                 Text("发现")
                     .font(Typography.title)

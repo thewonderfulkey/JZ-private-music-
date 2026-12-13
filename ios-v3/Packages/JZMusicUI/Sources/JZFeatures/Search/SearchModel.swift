@@ -125,7 +125,7 @@ public final class SearchModel {
         }
         let failures = outcome.platformStatus.filter { $0.failure != nil }
         if !outcome.platformStatus.isEmpty, failures.count == outcome.platformStatus.count {
-            phase = .failed("四个平台都没有结果，检查网络后重试")
+            phase = .failed(FailureCopy.allPlatformsFailed)
         } else {
             phase = .empty
         }
@@ -162,10 +162,10 @@ public final class SearchModel {
     private static func statusText(_ outcome: SearchOutcome) -> String {
         let parts = outcome.platformStatus.map { status -> String in
             let name = shortName(status.platform)
-            guard let failure = status.failure else {
+            guard status.failure != nil else {
                 return "\(name) \(status.resultCount ?? 0)"
             }
-            return "\(name) \(failure == .timeout ? "超时" : "失败")"
+            return FailureCopy.platformStatus(name, resultCount: nil)
         }
         let merged = "合并 \(outcome.mergedCount) 条 · 去重 \(outcome.dedupedCount) 条"
         return parts.isEmpty ? merged : parts.joined(separator: " · ") + " · " + merged
