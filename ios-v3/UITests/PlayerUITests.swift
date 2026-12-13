@@ -50,13 +50,13 @@ final class PlayerUITests: XCTestCase {
         if line.isHittable {
             line.tap()
         } else {
-            element("player.lyrics").swipeUp()
+            app.swipeUp()
             line.tap()
         }
         XCTAssertTrue(waitForLabelChange(position, from: before, timeout: 10),
                       "点第 3 行后位置文本没变化")
 
-        element("player.lyrics").swipeUp()
+        app.swipeUp()
         XCTAssertTrue(element("player.lyrics.back").waitForExistence(timeout: 5),
                       "滚开后没有「回到当前」")
     }

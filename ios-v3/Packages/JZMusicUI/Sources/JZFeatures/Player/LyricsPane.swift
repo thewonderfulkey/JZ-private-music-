@@ -32,6 +32,7 @@ struct LyricsPane: View {
             Text("歌词")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("player.lyrics")
             Spacer(minLength: 0)
             Button {
                 onReturnToCover()
@@ -113,7 +114,6 @@ struct LyricsPane: View {
                 }
                 .padding(.vertical, Spacing.l)
             }
-            .accessibilityIdentifier("player.lyrics")
             .simultaneousGesture(
                 DragGesture(minimumDistance: LyricMetrics.dragDistance)
                     .onChanged { _ in manual = true }
