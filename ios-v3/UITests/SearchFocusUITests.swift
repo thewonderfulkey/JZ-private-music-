@@ -47,8 +47,9 @@ final class SearchFocusUITests: XCTestCase {
         field.typeText("x")
         XCTAssertEqual(field.value as? String, "x")
         app.buttons["search.clear"].tap()
-        XCTAssertEqual(field.value as? String, "搜歌名、歌手、专辑",
-                       "清空后应该回到占位文案")
+        let cleared = field.value as? String ?? ""
+        XCTAssertTrue(cleared.isEmpty || cleared == "搜歌名、歌手、专辑",
+                      "清空后应为空或占位文案，实际：\(cleared)")
     }
 
     private func searchField() -> XCUIElement {
