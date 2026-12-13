@@ -57,7 +57,8 @@ public final class AudioPortDemo: AudioPlayerPort, @unchecked Sendable {
         ticker = Task { [weak self] in
             while !Task.isCancelled {
                 do {
-                    try await ContinuousClock().sleep(for: .milliseconds(250) // gate-g01-ok 演示节拍)
+                    let tick = Duration.milliseconds(250) // gate-g01-ok 演示节拍
+                    try await ContinuousClock().sleep(for: tick)
                 } catch {
                     return
                 }
