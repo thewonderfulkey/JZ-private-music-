@@ -1,0 +1,5 @@
+✔ A 跨包：JZFeatures import JZNetwork → G19 红
+✔ B 同包：JZAudio import JZNetwork → G19 红
+✔ C 同包：JZUI import JZNetwork → G19 红
+✔ D 系统框架：JZFeatures import AVFoundation → G02 红
+✅ A-1 演练通过（依赖方向由 G19 守、系统框架由 G02 守；Xcode 打包构建实测不拦 import）

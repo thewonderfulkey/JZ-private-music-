@@ -1,0 +1,66 @@
+{
+  "device": "iPhone15,4 (iPhone 15) UDID 00008120-0014286E36C2601E · iOS 27.2.1 · USB",
+  "build": {
+    "version": "2.5.0",
+    "commit": "22354227d0820f8866fc51f70c39171176d523c2",
+    "ci_run": 28,
+    "ci_jobs": "gates/logic/simulator/ipa 全 success",
+    "install": "CI 未签名壳包 → 全能签签名 → pymobiledevice3 apps install --developer"
+  },
+  "captured_at": "2026-12-13T21:36:00+08:00",
+  "command": "python tools/dev/mtc_runner.py --case M4EYR --steps tools/dev/scenarios/mtc/M4_LYR_EVIDENCE.json --outdir evidence/v3-M4/device/lyrics",
+  "runner_verdict": "PASS (8/8 passed)",
+  "wordLevel": true,
+  "plain": true,
+  "seekBackToCurrent": true,
+  "wordLevelLines": 10,
+  "plainLines": 10,
+  "cases": {
+    "wordLevel": {
+      "song": "你比从前快乐 · 吴宗宪 · 网易",
+      "source_line": "来源：网易 · 逐字",
+      "screens": ["m4-04-player-cover.png", "m4-05-lyrics-wordlevel.png"],
+      "ocr_rows": [
+        "作词：方文山",
+        "作曲：周杰伦",
+        "编曲：涂惠源",
+        "走在熙来往的街头",
+        "你不再牵著我的手",
+        "小心翼翼的将你的小指勾",
+        "泪也小心翼翼的流",
+        "有些事情你在瞒著我",
+        "你终于还是开了口",
+        "淡淡一句还是朋友"
+      ]
+    },
+    "plain": {
+      "song": "你比从前快乐 (Live) · QQ",
+      "source_line": "来源：QQ",
+      "screens": ["m4-11-player-cover-plain.png", "m4-12-lyrics-plain.png"],
+      "ocr_rows": [
+        "你比从前快乐（Live)-周杰伦(Jay Chou)",
+        "词：方文山",
+        "曲：周杰伦",
+        "走在熙来往的街头",
+        "你不再牵着我的手",
+        "小心翼翼的将你的小指勾",
+        "泪也小心翼翼的流",
+        "有些事情你在满着我",
+        "你终于还是开了口",
+        "淡淡一句还是朋友"
+      ]
+    },
+    "seekBackToCurrent": {
+      "before": "m4-05-lyrics-wordlevel.png（位置 00:14）",
+      "after": "m4-06-seek.png（点「泪也小心翼翼的流」后位置 00:41，该行变当前行）",
+      "back": "m4-07-back-to-current.png（滚开后出现「回到当前」）",
+      "restored": "m4-08-back-current.png（点「回到当前」后回到当前行）"
+    }
+  },
+  "check_commands": {
+    "wordlevel": "expect_text 逐字 → PASS（来源：网易·逐字 @[0.4992,0.7365]）",
+    "seek": "tap_text 泪也小心翼翼的流 → PASS（OCR @(0.243,0.478)，位置 00:14→00:41）",
+    "back": "expect_text 回到当前 → PASS；tap_text 回到当前 → PASS",
+    "plain": "expect_text 来源 → PASS（来源：QQ @[0.4996,0.7361]）；expect_no_text 逐字 → PASS"
+  }
+}

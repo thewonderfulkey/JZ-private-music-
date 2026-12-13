@@ -1,0 +1,1101 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project ios-v3/JZMusicHelper.xcodeproj -scheme JZMusicHelper -destination "platform=iOS Simulator,id=159E10C2-4335-4C2A-8EC6-2F0DE672A59D" -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  JZMusicUI: /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI @ local
+  JZMusicAdapters: /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters @ local
+  JZCoreKit: /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZCoreKit @ local
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:159E10C2-4335-4C2A-8EC6-2F0DE672A59D, OS:18.5, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:159E10C2-4335-4C2A-8EC6-2F0DE672A59D, OS:18.5, name:iPhone 16 Pro }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (17 targets)
+    Target 'JZMusicHelperUITests' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZMusicHelper' in project 'JZMusicHelper'
+    Target 'JZMusicHelper' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZWidgets' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZAudio' in project 'JZMusicAdapters'
+    Target 'JZAudio' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZAudio' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZAudio' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZWidgets' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZCore' in project 'JZCoreKit' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/App/Resources/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 9ae1e442aee9e72c2eb98051202203e1
+Build description path: /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/XCBuildData/9ae1e442aee9e72c2eb98051202203e1.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/empty-JZMusicHelperUITests.plist (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/empty-JZMusicHelperUITests.plist
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/ProductTypeInfoPlistAdditions.plist (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_const_extract_protocols.json (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftFileList (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftConstValuesFileList (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.LinkFileList (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-OutputFileMap.json (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.hmap (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyStaticMetadataFileList (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyMetadataFileList (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-target-headers.hmap (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    write-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /bin/mkdir -p /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest
+
+ProcessInfoPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZWidgets.appex/Info.plist /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Widget/Info.plist (in target 'JZWidgets' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-infoPlistUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Widget/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZWidgets.appex/Info.plist
+
+SwiftDriver JZUI normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZUI -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicui -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver JZAudio normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZAudio -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicadapters -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ DesignTokens.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI/Sources/JZUI/DesignTokens.swift (in target 'JZUI' from project 'JZMusicUI')
+
+SwiftCompile normal arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI/Sources/JZUI/DesignTokens.swift (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ JZUI (in target 'JZUI' from project 'JZMusicUI')
+EmitSwiftModule normal arm64 (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ JZAudio (in target 'JZAudio' from project 'JZMusicAdapters')
+EmitSwiftModule normal arm64 (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ AudioPortLive.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioPortLive.swift (in target 'JZAudio' from project 'JZMusicAdapters')
+SwiftCompile normal arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioPortLive.swift (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling DesignTokens.swift (in target 'JZUI' from project 'JZMusicUI')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for JZUI (in target 'JZUI' from project 'JZMusicUI')
+
+SwiftDriver\ Compilation\ Requirements JZUI normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZUI -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicui -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver\ Compilation JZUI normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZUI -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicui -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZUI.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.swiftsourceinfo (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZUI.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZUI.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.abi.json (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZUI.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+SwiftDriver JZFeatures normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZFeatures -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicui -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+ExtractAppIntentsMetadata (in target 'JZUI' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name JZUI --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier jzmusicui.JZUI --output /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZUI.appintents --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZUI.o --dependency-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI_dependency_info.dat --stringsdata-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.SwiftFileList --metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/JZUI.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/JZUI.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZUI.build/Objects-normal/arm64/JZUI.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-13 12:58:52.621 appintentsmetadataprocessor[16398:51551] Starting appintentsmetadataprocessor export
+2026-12-13 12:58:52.770 appintentsmetadataprocessor[16398:51551] Extracted no relevant App Intents symbols, skipping writing output
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for JZAudio (in target 'JZAudio' from project 'JZMusicAdapters')
+
+SwiftDriver\ Compilation\ Requirements JZAudio normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZAudio -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicadapters -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ JZFeatures (in target 'JZFeatures' from project 'JZMusicUI')
+EmitSwiftModule normal arm64 (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZAudio.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.swiftsourceinfo (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZAudio.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftCompile normal arm64 Compiling\ RootShellView.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/RootShellView.swift (in target 'JZFeatures' from project 'JZMusicUI')
+SwiftCompile normal arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/RootShellView.swift (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZAudio.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.abi.json (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZAudio.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+SwiftDriverJobDiscovery normal arm64 Compiling AudioPortLive.swift (in target 'JZAudio' from project 'JZMusicAdapters')
+
+SwiftDriver\ Compilation JZAudio normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZAudio -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicadapters -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+ExtractAppIntentsMetadata (in target 'JZAudio' from project 'JZMusicAdapters')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name JZAudio --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier jzmusicadapters.JZAudio --output /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZAudio.appintents --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZAudio.o --dependency-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio_dependency_info.dat --stringsdata-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.SwiftFileList --metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/JZAudio.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/JZAudio.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicAdapters.build/Debug-iphonesimulator/JZAudio.build/Objects-normal/arm64/JZAudio.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-13 12:58:53.321 appintentsmetadataprocessor[16410:51591] Starting appintentsmetadataprocessor export
+2026-12-13 12:58:53.380 appintentsmetadataprocessor[16410:51591] Extracted no relevant App Intents symbols, skipping writing output
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for JZFeatures (in target 'JZFeatures' from project 'JZMusicUI')
+
+SwiftDriver\ Compilation\ Requirements JZFeatures normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZFeatures -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicui -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZFeatures.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.swiftsourceinfo (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZFeatures.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZFeatures.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.abi.json (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZFeatures.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+SwiftDriver JZMusicHelperUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZMusicHelperUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper-bd78c135387c533020422a394375caf0-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3 -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ JZMusicHelperUITests (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+EmitSwiftModule normal arm64 (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+
+SwiftCompile normal arm64 Compiling\ JZMusicHelperUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/JZMusicHelperUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+SwiftCompile normal arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/JZMusicHelperUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+
+SwiftCompile normal arm64 Compiling\ PlayerUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+SwiftCompile normal arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift:143:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift:177:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftDriverJobDiscovery normal arm64 Compiling RootShellView.swift (in target 'JZFeatures' from project 'JZMusicUI')
+
+SwiftCompile normal arm64 Compiling\ SearchFocusUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SearchFocusUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftCompile normal arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SearchFocusUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for JZMusicHelperUITests (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriver\ Compilation\ Requirements JZMusicHelperUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZMusicHelperUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper-bd78c135387c533020422a394375caf0-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling JZMusicHelperUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriver\ Compilation JZFeatures normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZFeatures -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -package-name jzmusicui -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures_const_extract_protocols.json -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/JZMusicHelperUITests-Swift.h /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-Swift.h (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-Swift.h -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/JZMusicHelperUITests-Swift.h
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftmodule (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftmodule /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftdoc (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftdoc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.abi.json (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftsourceinfo (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+ExtractAppIntentsMetadata (in target 'JZFeatures' from project 'JZMusicUI')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name JZFeatures --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier jzmusicui.JZFeatures --output /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZFeatures.appintents --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZFeatures.o --dependency-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures_dependency_info.dat --stringsdata-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.SwiftFileList --metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/JZFeatures.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/JZFeatures.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicUI.build/Debug-iphonesimulator/JZFeatures.build/Objects-normal/arm64/JZFeatures.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-13 12:59:06.715 appintentsmetadataprocessor[17020:53147] Starting appintentsmetadataprocessor export
+2026-12-13 12:59:06.789 appintentsmetadataprocessor[17020:53147] Extracted no relevant App Intents symbols, skipping writing output
+
+SwiftDriverJobDiscovery normal arm64 Compiling SearchFocusUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriverJobDiscovery normal arm64 Compiling PlayerUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriver\ Compilation JZMusicHelperUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZMusicHelperUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper-bd78c135387c533020422a394375caf0-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3 -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns/JZWidgets.appex /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZWidgets.appex (in target 'JZMusicHelper' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZWidgets.appex /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns
+
+ProcessInfoPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Info.plist /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/App/Resources/Info.plist (in target 'JZMusicHelper' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-infoPlistUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/App/Resources/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns/JZWidgets.appex -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Info.plist
+
+CopySwiftLibs /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app (in target 'JZMusicHelper' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/JZMusicHelper.debug.dylib --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Frameworks --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/SystemExtensions --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ValidateEmbeddedBinary /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns/JZWidgets.appex (in target 'JZMusicHelper' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns/JZWidgets.appex -info-plist-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Info.plist
+
+ProcessInfoPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Info.plist /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/empty-JZMusicHelperUITests.plist (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-infoPlistUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/empty-JZMusicHelperUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Info.plist
+
+Ld /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests normal (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests
+
+CopySwiftLibs /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Frameworks --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/PlugIns --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name JZMusicHelperUITests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.jz.musichelper.uitests --output /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests --dependency-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests_dependency_info.dat --stringsdata-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftFileList --metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/arm64/JZMusicHelperUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-13 12:59:11.209 appintentsmetadataprocessor[17044:53267] Starting appintentsmetadataprocessor export
+2026-12-13 12:59:11.212 appintentsmetadataprocessor[17044:53267] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/ssu --bundle-id com.jz.musichelper.uitests --product-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest --extracted-metadata-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-13 12:59:11.242 appintentsnltrainingprocessor[17045:53268] Parsing options for appintentsnltrainingprocessor
+2026-12-13 12:59:11.243 appintentsnltrainingprocessor[17045:53268] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /bin/mkdir -p /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app
+
+CopyPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Info.plist /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME JZMusicHelperUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.jz.musichelper.uitests.xctrunner --macro-expansion TESTPRODUCTNAME JZMusicHelperUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.jz.musichelper.uitests --copy-value UIDeviceFamily /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Info.plist --outdir /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app -- /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/JZMusicHelperUITests-Runner (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/JZMusicHelperUITests-Runner -extract arm64
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PkgInfo /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-RegisterExecutionPolicyException /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest
+
+Touch /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /usr/bin/touch -c /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest
+
+2026-12-13 12:59:22.683849+0000 JZMusicHelperUITests-Runner[17079:53616] [Default] Running tests...
+2026-12-13 12:59:22.716323+0000 JZMusicHelperUITests-Runner[17079:53703] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-13 12:59:22.762021+0000 JZMusicHelperUITests-Runner[17079:53707] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-13 12:59:33.281.
+Test Suite 'JZMusicHelperUITests.xctest' started at 2026-12-13 12:59:33.281.
+Test Suite 'JZMusicHelperUITests' started at 2026-12-13 12:59:33.282.
+Test Case '-[JZMusicHelperUITests.JZMusicHelperUITests testAllFiveTabsAreReachable]' started.
+    t =     0.00s Start Test at 2026-12-13 12:59:33.282
+    t =     0.74s Set Up
+    t =     0.75s Open com.jz.musichelper
+    t =     0.75s     Launch com.jz.musichelper
+    t =     0.75s         Terminate com.jz.musichelper:15078
+    t =     8.03s         Setting up automation session
+    t =     9.83s         Wait for com.jz.musichelper to idle
+    t =    12.16s Waiting 10.0s for "tab.discover" Button to exist
+    t =    13.21s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.discover" Button`
+    t =    13.21s         Checking existence of `"tab.discover" Button`
+    t =    13.40s Tap "tab.discover" Button
+    t =    13.40s     Wait for com.jz.musichelper to idle
+    t =    13.41s     Find the "tab.discover" Button
+    t =    13.43s     Check for interrupting elements affecting "tab.discover" Button
+    t =    13.53s     Synthesize event
+    t =    13.98s     Wait for com.jz.musichelper to idle
+    t =    13.98s Waiting 5.0s for "screen.discover" StaticText to exist
+    t =    15.01s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.discover" StaticText`
+    t =    15.01s         Checking existence of `"screen.discover" StaticText`
+    t =    15.10s Waiting 10.0s for "tab.favorites" Button to exist
+    t =    16.17s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.favorites" Button`
+    t =    16.17s         Checking existence of `"tab.favorites" Button`
+    t =    16.19s Tap "tab.favorites" Button
+    t =    16.19s     Wait for com.jz.musichelper to idle
+    t =    16.20s     Find the "tab.favorites" Button
+    t =    16.22s     Check for interrupting elements affecting "tab.favorites" Button
+    t =    16.26s     Synthesize event
+    t =    16.60s     Wait for com.jz.musichelper to idle
+    t =    16.61s Waiting 5.0s for "screen.favorites" StaticText to exist
+    t =    17.66s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.favorites" StaticText`
+    t =    17.66s         Checking existence of `"screen.favorites" StaticText`
+    t =    17.68s Waiting 10.0s for "tab.recognize" Button to exist
+    t =    18.71s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.recognize" Button`
+    t =    18.71s         Checking existence of `"tab.recognize" Button`
+    t =    18.73s Tap "tab.recognize" Button
+    t =    18.73s     Wait for com.jz.musichelper to idle
+    t =    18.74s     Find the "tab.recognize" Button
+    t =    18.78s     Check for interrupting elements affecting "tab.recognize" Button
+    t =    18.81s     Synthesize event
+    t =    19.11s     Wait for com.jz.musichelper to idle
+    t =    19.11s Waiting 5.0s for "screen.recognize" StaticText to exist
+    t =    20.17s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.recognize" StaticText`
+    t =    20.17s         Checking existence of `"screen.recognize" StaticText`
+    t =    20.20s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    21.23s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    21.23s         Checking existence of `"tab.downloads" Button`
+    t =    21.26s Tap "tab.downloads" Button
+    t =    21.26s     Wait for com.jz.musichelper to idle
+    t =    21.26s     Find the "tab.downloads" Button
+    t =    21.28s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    21.31s     Synthesize event
+    t =    21.62s     Wait for com.jz.musichelper to idle
+    t =    21.63s Waiting 5.0s for "screen.downloads" StaticText to exist
+    t =    22.68s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.downloads" StaticText`
+    t =    22.68s         Checking existence of `"screen.downloads" StaticText`
+    t =    22.70s Waiting 10.0s for "tab.settings" Button to exist
+    t =    23.75s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.settings" Button`
+    t =    23.75s         Checking existence of `"tab.settings" Button`
+    t =    23.77s Tap "tab.settings" Button
+    t =    23.77s     Wait for com.jz.musichelper to idle
+    t =    23.77s     Find the "tab.settings" Button
+    t =    23.80s     Check for interrupting elements affecting "tab.settings" Button
+    t =    23.83s     Synthesize event
+    t =    24.16s     Wait for com.jz.musichelper to idle
+    t =    24.16s Waiting 5.0s for "screen.settings" StaticText to exist
+    t =    25.18s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.settings" StaticText`
+    t =    25.18s         Checking existence of `"screen.settings" StaticText`
+    t =    25.21s Tear Down
+Test Case '-[JZMusicHelperUITests.JZMusicHelperUITests testAllFiveTabsAreReachable]' passed (25.456 seconds).
+Test Suite 'JZMusicHelperUITests' passed at 2026-12-13 12:59:58.738.
+	 Executed 1 test, with 0 failures (0 unexpected) in 25.456 (25.457) seconds
+Test Suite 'PlayerUITests' started at 2026-12-13 12:59:58.739.
+Test Case '-[JZMusicHelperUITests.PlayerUITests testDownloadSheetShowsThreeTiers]' started.
+    t =     0.00s Start Test at 2026-12-13 12:59:58.740
+    t =     0.04s Set Up
+    t =     0.04s     Open com.jz.musichelper
+    t =     0.04s         Launch com.jz.musichelper
+    t =     0.04s             Terminate com.jz.musichelper:17324
+    t =     2.57s             Setting up automation session
+    t =     4.26s             Wait for com.jz.musichelper to idle
+    t =     5.86s Waiting 0.0s for "player.close" Button to exist
+    t =     5.86s     Checking existence of `"player.close" Button`
+    t =     6.55s Collecting debug information to assist test failure triage
+    t =     6.55s     Requesting snapshot of accessibility hierarchy for app with pid 18308
+    t =     6.62s Checking existence of `"player.title" Any`
+    t =     9.01s Waiting 20.0s for "player.mini" Button to exist
+    t =    10.06s     Checking `Expect predicate `existsNoRetry == 1` for object "player.mini" Button`
+    t =    10.06s         Checking existence of `"player.mini" Button`
+    t =    10.76s Tap "player.mini" Button
+    t =    10.76s     Wait for com.jz.musichelper to idle
+    t =    10.76s     Find the "player.mini" Button
+    t =    11.15s     Check for interrupting elements affecting "player.mini" Button
+    t =    11.20s     Synthesize event
+    t =    11.60s     Wait for com.jz.musichelper to idle
+    t =    11.64s Waiting 6.0s for "player.close" Button to exist
+    t =    12.71s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    12.71s         Checking existence of `"player.close" Button`
+    t =    12.77s Waiting 8.0s for "player.close" Button to exist
+    t =    13.83s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    13.83s         Checking existence of `"player.close" Button`
+    t =    13.86s Waiting 2.0s for "player.close" Button to exist
+    t =    14.91s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    14.91s         Checking existence of `"player.close" Button`
+    t =    15.02s Waiting 5.0s for "player.more" Button to exist
+    t =    16.03s     Checking `Expect predicate `existsNoRetry == 1` for object "player.more" Button`
+    t =    16.03s         Checking existence of `"player.more" Button`
+    t =    16.07s Tap "player.more" Button
+    t =    16.07s     Wait for com.jz.musichelper to idle
+    t =    16.08s     Find the "player.more" Button
+    t =    16.10s     Check for interrupting elements affecting "player.more" Button
+    t =    16.24s     Synthesize event
+    t =    16.64s     Wait for com.jz.musichelper to idle
+    t =    16.76s Waiting 10.0s for "sheet.more" Any to exist
+    t =    17.83s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more" Any`
+    t =    17.84s         Checking existence of `"sheet.more" Any`
+    t =    18.26s Waiting 5.0s for "sheet.more.download" Any to exist
+    t =    19.31s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more.download" Any`
+    t =    19.31s         Checking existence of `"sheet.more.download" Any`
+    t =    19.75s Tap "sheet.more.download" Any
+    t =    19.75s     Wait for com.jz.musichelper to idle
+    t =    19.77s     Find the "sheet.more.download" Any
+    t =    20.02s     Check for interrupting elements affecting "sheet.more.download" Button
+    t =    20.17s     Synthesize event
+    t =    20.50s     Wait for com.jz.musichelper to idle
+    t =    20.87s Waiting 10.0s for "sheet.download" Any to exist
+    t =    21.91s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.download" Any`
+    t =    21.91s         Checking existence of `"sheet.download" Any`
+    t =    22.16s Waiting 5.0s for "sheet.download.tier.standard" Button to exist
+    t =    23.21s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.download.tier.standard" Button`
+    t =    23.21s         Checking existence of `"sheet.download.tier.standard" Button`
+    t =    23.27s Waiting 5.0s for "sheet.download.tier.high" Button to exist
+    t =    24.31s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.download.tier.high" Button`
+    t =    24.31s         Checking existence of `"sheet.download.tier.high" Button`
+    t =    24.36s Waiting 5.0s for "sheet.download.tier.lossless" Button to exist
+    t =    25.41s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.download.tier.lossless" Button`
+    t =    25.41s         Checking existence of `"sheet.download.tier.lossless" Button`
+    t =    25.44s Tear Down
+Test Case '-[JZMusicHelperUITests.PlayerUITests testDownloadSheetShowsThreeTiers]' passed (25.673 seconds).
+Test Case '-[JZMusicHelperUITests.PlayerUITests testEveryPanelOpens]' started.
+    t =     0.00s Start Test at 2026-12-13 13:00:24.413
+    t =     0.03s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:18308
+    t =     2.54s             Setting up automation session
+    t =     8.73s             Wait for com.jz.musichelper to idle
+    t =    10.41s Waiting 0.0s for "player.close" Button to exist
+    t =    10.41s     Checking existence of `"player.close" Button`
+    t =    10.70s Collecting debug information to assist test failure triage
+    t =    10.70s     Requesting snapshot of accessibility hierarchy for app with pid 19198
+    t =    10.75s Checking existence of `"player.title" Any`
+    t =    10.99s Waiting 20.0s for "player.mini" Button to exist
+    t =    11.99s     Checking `Expect predicate `existsNoRetry == 1` for object "player.mini" Button`
+    t =    11.99s         Checking existence of `"player.mini" Button`
+    t =    12.03s Tap "player.mini" Button
+    t =    12.03s     Wait for com.jz.musichelper to idle
+    t =    12.03s     Find the "player.mini" Button
+    t =    12.06s     Check for interrupting elements affecting "player.mini" Button
+    t =    12.10s     Synthesize event
+    t =    12.43s     Wait for com.jz.musichelper to idle
+    t =    12.86s Waiting 6.0s for "player.close" Button to exist
+    t =    13.89s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    13.89s         Checking existence of `"player.close" Button`
+    t =    13.96s Waiting 8.0s for "player.close" Button to exist
+    t =    15.00s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    15.01s         Checking existence of `"player.close" Button`
+    t =    15.06s Waiting 2.0s for "player.close" Button to exist
+    t =    16.08s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    16.08s         Checking existence of `"player.close" Button`
+    t =    16.16s Waiting 5.0s for "player.showQueue" Button to exist
+    t =    17.20s     Checking `Expect predicate `existsNoRetry == 1` for object "player.showQueue" Button`
+    t =    17.20s         Checking existence of `"player.showQueue" Button`
+    t =    17.34s Tap "player.showQueue" Button
+    t =    17.34s     Wait for com.jz.musichelper to idle
+    t =    17.35s     Find the "player.showQueue" Button
+    t =    17.47s     Check for interrupting elements affecting "player.showQueue" Button
+    t =    17.57s     Synthesize event
+    t =    17.96s     Wait for com.jz.musichelper to idle
+    t =    18.10s Waiting 10.0s for "sheet.queue" Any to exist
+    t =    19.15s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.queue" Any`
+    t =    19.16s         Checking existence of `"sheet.queue" Any`
+    t =    19.46s Waiting 5.0s for "sheet.queue.close" Button to exist
+    t =    20.50s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.queue.close" Button`
+    t =    20.50s         Checking existence of `"sheet.queue.close" Button`
+    t =    20.65s Tap "sheet.queue.close" Button
+    t =    20.65s     Wait for com.jz.musichelper to idle
+    t =    20.66s     Find the "sheet.queue.close" Button
+    t =    20.86s     Check for interrupting elements affecting "sheet.queue.close" Button
+    t =    21.00s     Synthesize event
+    t =    21.31s     Wait for com.jz.musichelper to idle
+    t =    22.17s Checking existence of `"sheet.queue" Any`
+    t =    22.68s Waiting 5.0s for "player.more" Button to exist
+    t =    23.73s     Checking `Expect predicate `existsNoRetry == 1` for object "player.more" Button`
+    t =    23.73s         Checking existence of `"player.more" Button`
+    t =    23.81s Tap "player.more" Button
+    t =    23.81s     Wait for com.jz.musichelper to idle
+    t =    23.82s     Find the "player.more" Button
+    t =    24.02s     Check for interrupting elements affecting "player.more" Button
+    t =    24.34s     Synthesize event
+    t =    24.73s     Wait for com.jz.musichelper to idle
+    t =    25.16s Waiting 10.0s for "sheet.more" Any to exist
+    t =    26.21s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more" Any`
+    t =    26.21s         Checking existence of `"sheet.more" Any`
+    t =    27.29s Waiting 5.0s for "sheet.more.source" Any to exist
+    t =    28.33s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more.source" Any`
+    t =    28.34s         Checking existence of `"sheet.more.source" Any`
+    t =    28.99s Tap "sheet.more.source" Any
+    t =    28.99s     Wait for com.jz.musichelper to idle
+    t =    29.00s     Find the "sheet.more.source" Any
+    t =    29.58s     Check for interrupting elements affecting "sheet.more.source" Button
+    t =    29.68s     Synthesize event
+    t =    30.02s     Wait for com.jz.musichelper to idle
+    t =    30.35s Waiting 10.0s for "sheet.source" Any to exist
+    t =    31.41s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.source" Any`
+    t =    31.41s         Checking existence of `"sheet.source" Any`
+    t =    31.99s Waiting 5.0s for "sheet.source.close" Button to exist
+    t =    33.03s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.source.close" Button`
+    t =    33.03s         Checking existence of `"sheet.source.close" Button`
+    t =    33.11s Tap "sheet.source.close" Button
+    t =    33.11s     Wait for com.jz.musichelper to idle
+    t =    33.11s     Find the "sheet.source.close" Button
+    t =    33.15s     Check for interrupting elements affecting "sheet.source.close" Button
+    t =    33.19s     Synthesize event
+    t =    33.49s     Wait for com.jz.musichelper to idle
+    t =    34.36s Checking existence of `"sheet.source" Any`
+    t =    34.54s Waiting 5.0s for "player.more" Button to exist
+    t =    35.59s     Checking `Expect predicate `existsNoRetry == 1` for object "player.more" Button`
+    t =    35.59s         Checking existence of `"player.more" Button`
+    t =    35.62s Tap "player.more" Button
+    t =    35.62s     Wait for com.jz.musichelper to idle
+    t =    35.63s     Find the "player.more" Button
+    t =    35.75s     Check for interrupting elements affecting "player.more" Button
+    t =    35.82s     Synthesize event
+    t =    36.18s     Wait for com.jz.musichelper to idle
+    t =    36.53s Waiting 10.0s for "sheet.more" Any to exist
+    t =    37.55s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more" Any`
+    t =    37.55s         Checking existence of `"sheet.more" Any`
+    t =    38.42s Waiting 5.0s for "sheet.more.download" Any to exist
+    t =    39.42s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more.download" Any`
+    t =    39.42s         Checking existence of `"sheet.more.download" Any`
+    t =    39.55s Tap "sheet.more.download" Any
+    t =    39.55s     Wait for com.jz.musichelper to idle
+    t =    39.55s     Find the "sheet.more.download" Any
+    t =    39.68s     Check for interrupting elements affecting "sheet.more.download" Button
+    t =    39.73s     Synthesize event
+    t =    40.02s     Wait for com.jz.musichelper to idle
+    t =    40.37s Waiting 10.0s for "sheet.download" Any to exist
+    t =    41.45s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.download" Any`
+    t =    41.45s         Checking existence of `"sheet.download" Any`
+    t =    41.67s Waiting 5.0s for "sheet.download.close" Button to exist
+    t =    42.68s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.download.close" Button`
+    t =    42.68s         Checking existence of `"sheet.download.close" Button`
+    t =    42.71s Tap "sheet.download.close" Button
+    t =    42.71s     Wait for com.jz.musichelper to idle
+    t =    42.72s     Find the "sheet.download.close" Button
+    t =    42.76s     Check for interrupting elements affecting "sheet.download.close" Button
+    t =    42.80s     Synthesize event
+    t =    43.11s     Wait for com.jz.musichelper to idle
+    t =    43.97s Checking existence of `"sheet.download" Any`
+    t =    44.26s Waiting 5.0s for "player.more" Button to exist
+    t =    45.30s     Checking `Expect predicate `existsNoRetry == 1` for object "player.more" Button`
+    t =    45.30s         Checking existence of `"player.more" Button`
+    t =    45.33s Tap "player.more" Button
+    t =    45.33s     Wait for com.jz.musichelper to idle
+    t =    45.34s     Find the "player.more" Button
+    t =    45.38s     Check for interrupting elements affecting "player.more" Button
+    t =    45.41s     Synthesize event
+    t =    45.71s     Wait for com.jz.musichelper to idle
+    t =    46.03s Waiting 10.0s for "sheet.more" Any to exist
+    t =    47.07s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more" Any`
+    t =    47.07s         Checking existence of `"sheet.more" Any`
+    t =    47.27s Waiting 5.0s for "sheet.more.close" Button to exist
+    t =    48.31s     Checking `Expect predicate `existsNoRetry == 1` for object "sheet.more.close" Button`
+    t =    48.32s         Checking existence of `"sheet.more.close" Button`
+    t =    48.36s Tap "sheet.more.close" Button
+    t =    48.36s     Wait for com.jz.musichelper to idle
+    t =    48.37s     Find the "sheet.more.close" Button
+    t =    48.42s     Check for interrupting elements affecting "sheet.more.close" Button
+    t =    48.46s     Synthesize event
+    t =    48.77s     Wait for com.jz.musichelper to idle
+    t =    49.72s Checking existence of `"sheet.more" Any`
+    t =    50.12s Tear Down
+Test Case '-[JZMusicHelperUITests.PlayerUITests testEveryPanelOpens]' passed (50.346 seconds).
+Test Case '-[JZMusicHelperUITests.PlayerUITests testLyricsLineSeekAndBackToCurrent]' started.
+    t =     0.00s Start Test at 2026-12-13 13:01:14.761
+    t =     0.05s Set Up
+    t =     0.05s     Open com.jz.musichelper
+    t =     0.05s         Launch com.jz.musichelper
+    t =     0.05s             Terminate com.jz.musichelper:19198
+    t =     3.87s             Setting up automation session
+    t =     4.85s             Wait for com.jz.musichelper to idle
+    t =     6.45s Waiting 0.0s for "player.close" Button to exist
+    t =     6.45s     Checking existence of `"player.close" Button`
+    t =     6.88s Collecting debug information to assist test failure triage
+    t =     6.88s     Requesting snapshot of accessibility hierarchy for app with pid 20924
+    t =     6.96s Checking existence of `"player.title" Any`
+    t =     9.36s Waiting 20.0s for "player.mini" Button to exist
+    t =    10.38s     Checking `Expect predicate `existsNoRetry == 1` for object "player.mini" Button`
+    t =    10.38s         Checking existence of `"player.mini" Button`
+    t =    10.49s Tap "player.mini" Button
+    t =    10.49s     Wait for com.jz.musichelper to idle
+    t =    10.53s     Find the "player.mini" Button
+    t =    10.63s     Check for interrupting elements affecting "player.mini" Button
+    t =    10.69s     Synthesize event
+    t =    11.09s     Wait for com.jz.musichelper to idle
+    t =    11.55s Waiting 6.0s for "player.close" Button to exist
+    t =    12.60s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    12.60s         Checking existence of `"player.close" Button`
+    t =    12.71s Waiting 8.0s for "player.close" Button to exist
+    t =    13.73s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    13.73s         Checking existence of `"player.close" Button`
+    t =    13.79s Waiting 2.0s for "player.close" Button to exist
+    t =    14.85s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    14.85s         Checking existence of `"player.close" Button`
+    t =    14.92s Waiting 5.0s for "player.cover" Any to exist
+    t =    15.93s     Checking `Expect predicate `existsNoRetry == 1` for object "player.cover" Any`
+    t =    15.93s         Checking existence of `"player.cover" Any`
+    t =    16.10s Tap "player.cover" Any
+    t =    16.10s     Wait for com.jz.musichelper to idle
+    t =    16.11s     Find the "player.cover" Any
+    t =    16.64s     Check for interrupting elements affecting "player.cover" Image
+    t =    16.79s     Synthesize event
+    t =    17.20s     Wait for com.jz.musichelper to idle
+    t =    17.61s Waiting 10.0s for "player.lyrics" Any to exist
+    t =    18.65s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics" Any`
+    t =    18.65s         Checking existence of `"player.lyrics" Any`
+    t =    19.13s Waiting 5.0s for "player.position" StaticText to exist
+    t =    20.18s     Checking `Expect predicate `existsNoRetry == 1` for object "player.position" StaticText`
+    t =    20.18s         Checking existence of `"player.position" StaticText`
+    t =    20.31s Find the "player.position" StaticText
+    t =    20.39s Waiting 10.0s for "player.lyricLine.2" Any to exist
+    t =    21.42s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyricLine.2" Any`
+    t =    21.43s         Checking existence of `"player.lyricLine.2" Any`
+    t =    23.59s Find the "player.lyricLine.2" Any
+    t =    25.14s Tap "player.lyricLine.2" Button
+    t =    25.14s     Wait for com.jz.musichelper to idle
+    t =    25.18s     Find the "player.lyricLine.2" Button
+    t =    26.47s     Check for interrupting elements affecting "player.lyricLine.2" Button
+    t =    26.81s     Synthesize event
+    t =    27.14s     Wait for com.jz.musichelper to idle
+    t =    27.17s Checking existence of `"player.position" StaticText`
+    t =    27.28s Find the "player.position" StaticText
+    t =    27.37s Swipe up Target Application 'com.jz.musichelper'
+    t =    27.37s     Wait for com.jz.musichelper to idle
+    t =    27.38s     Find the Target Application 'com.jz.musichelper'
+    t =    27.51s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    27.67s     Synthesize event
+    t =    28.18s     Wait for com.jz.musichelper to idle
+    t =    29.08s Waiting 5.0s for "player.lyrics.back" Any to exist
+    t =    30.14s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics.back" Any`
+    t =    30.14s         Checking existence of `"player.lyrics.back" Any`
+    t =    30.29s Tear Down
+Test Case '-[JZMusicHelperUITests.PlayerUITests testLyricsLineSeekAndBackToCurrent]' passed (30.540 seconds).
+Test Case '-[JZMusicHelperUITests.PlayerUITests testOffsetButtonsChangeOffset]' started.
+    t =     0.00s Start Test at 2026-12-13 13:01:45.301
+    t =     0.06s Set Up
+    t =     0.07s     Open com.jz.musichelper
+    t =     0.07s         Launch com.jz.musichelper
+    t =     0.07s             Terminate com.jz.musichelper:20924
+    t =     3.86s             Setting up automation session
+    t =     5.81s             Wait for com.jz.musichelper to idle
+    t =     7.46s Waiting 0.0s for "player.close" Button to exist
+    t =     7.46s     Checking existence of `"player.close" Button`
+    t =     7.79s Collecting debug information to assist test failure triage
+    t =     7.79s     Requesting snapshot of accessibility hierarchy for app with pid 21935
+    t =     7.88s Checking existence of `"player.title" Any`
+    t =     8.85s Waiting 20.0s for "player.mini" Button to exist
+    t =     9.89s     Checking `Expect predicate `existsNoRetry == 1` for object "player.mini" Button`
+    t =     9.89s         Checking existence of `"player.mini" Button`
+    t =     9.96s Tap "player.mini" Button
+    t =     9.96s     Wait for com.jz.musichelper to idle
+    t =     9.98s     Find the "player.mini" Button
+    t =    10.10s     Check for interrupting elements affecting "player.mini" Button
+    t =    10.27s     Synthesize event
+    t =    10.67s     Wait for com.jz.musichelper to idle
+    t =    11.18s Waiting 6.0s for "player.close" Button to exist
+    t =    12.24s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    12.24s         Checking existence of `"player.close" Button`
+    t =    12.39s Waiting 8.0s for "player.close" Button to exist
+    t =    13.42s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    13.42s         Checking existence of `"player.close" Button`
+    t =    13.49s Waiting 2.0s for "player.close" Button to exist
+    t =    14.52s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =    14.53s         Checking existence of `"player.close" Button`
+    t =    14.61s Waiting 5.0s for "player.cover" Any to exist
+    t =    15.62s     Checking `Expect predicate `existsNoRetry == 1` for object "player.cover" Any`
+    t =    15.62s         Checking existence of `"player.cover" Any`
+    t =    15.79s Tap "player.cover" Any
+    t =    15.79s     Wait for com.jz.musichelper to idle
+    t =    15.80s     Find the "player.cover" Any
+    t =    15.99s     Check for interrupting elements affecting "player.cover" Image
+    t =    16.08s     Synthesize event
+    t =    16.41s     Wait for com.jz.musichelper to idle
+    t =    16.42s Waiting 10.0s for "player.lyrics" Any to exist
+    t =    17.45s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics" Any`
+    t =    17.45s         Checking existence of `"player.lyrics" Any`
+    t =    17.82s Waiting 5.0s for "player.lyrics.offset" StaticText to exist
+    t =    18.87s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics.offset" StaticText`
+    t =    18.87s         Checking existence of `"player.lyrics.offset" StaticText`
+    t =    19.00s Find the "player.lyrics.offset" StaticText
+    t =    19.06s Waiting 5.0s for "player.lyrics.offsetPlus" Any to exist
+    t =    20.08s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics.offsetPlus" Any`
+    t =    20.08s         Checking existence of `"player.lyrics.offsetPlus" Any`
+    t =    20.26s Tap "player.lyrics.offsetPlus" Any
+    t =    20.26s     Wait for com.jz.musichelper to idle
+    t =    20.27s     Find the "player.lyrics.offsetPlus" Any
+    t =    20.50s     Check for interrupting elements affecting "player.lyrics.offsetPlus" Button
+    t =    20.61s     Synthesize event
+    t =    21.00s     Wait for com.jz.musichelper to idle
+    t =    21.01s Checking existence of `"player.lyrics.offset" StaticText`
+    t =    21.13s Find the "player.lyrics.offset" StaticText
+    t =    21.23s Waiting 5.0s for "player.lyrics.offsetMinus" Any to exist
+    t =    22.28s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics.offsetMinus" Any`
+    t =    22.28s         Checking existence of `"player.lyrics.offsetMinus" Any`
+    t =    22.52s Tap "player.lyrics.offsetMinus" Any
+    t =    22.52s     Wait for com.jz.musichelper to idle
+    t =    22.55s     Find the "player.lyrics.offsetMinus" Any
+    t =    22.90s     Check for interrupting elements affecting "player.lyrics.offsetMinus" Button
+    t =    22.99s     Synthesize event
+    t =    23.38s     Wait for com.jz.musichelper to idle
+    t =    23.38s Waiting 5.0s for "player.lyrics.offsetReset" Any to exist
+    t =    24.43s     Checking `Expect predicate `existsNoRetry == 1` for object "player.lyrics.offsetReset" Any`
+    t =    24.43s         Checking existence of `"player.lyrics.offsetReset" Any`
+    t =    24.51s Tap "player.lyrics.offsetReset" Any
+    t =    24.51s     Wait for com.jz.musichelper to idle
+    t =    24.51s     Find the "player.lyrics.offsetReset" Any
+    t =    24.55s     Check for interrupting elements affecting "player.lyrics.offsetReset" Button
+    t =    24.61s     Synthesize event
+    t =    24.93s     Wait for com.jz.musichelper to idle
+    t =    24.94s Checking existence of `"player.lyrics.offset" StaticText`
+    t =    25.02s Find the "player.lyrics.offset" StaticText
+    t =    25.09s Checking existence of `"player.lyrics" Any`
+    t =    25.19s Tear Down
+Test Case '-[JZMusicHelperUITests.PlayerUITests testOffsetButtonsChangeOffset]' passed (25.446 seconds).
+Test Suite 'PlayerUITests' passed at 2026-12-13 13:02:10.746.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 132.005 (132.007) seconds
+Test Suite 'SearchFocusUITests' started at 2026-12-13 13:02:10.747.
+Test Case '-[JZMusicHelperUITests.SearchFocusUITests testClearReturnsToPlaceholder]' started.
+    t =     0.00s Start Test at 2026-12-13 13:02:10.747
+    t =     0.08s Set Up
+    t =     0.09s     Open com.jz.musichelper
+    t =     0.09s         Launch com.jz.musichelper
+    t =     0.09s             Terminate com.jz.musichelper:21935
+    t =     3.05s             Setting up automation session
+    t =     3.98s             Wait for com.jz.musichelper to idle
+    t =     5.46s Waiting 15.0s for "tab.discover" Button to exist
+    t =     6.50s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.discover" Button`
+    t =     6.50s         Checking existence of `"tab.discover" Button`
+    t =     6.63s Tap "tab.discover" Button
+    t =     6.63s     Wait for com.jz.musichelper to idle
+    t =     6.64s     Find the "tab.discover" Button
+    t =     6.67s     Check for interrupting elements affecting "tab.discover" Button
+    t =     6.70s     Synthesize event
+    t =     7.02s     Wait for com.jz.musichelper to idle
+    t =     7.02s Waiting 10.0s for "search.entry" Button to exist
+    t =     8.04s     Checking `Expect predicate `existsNoRetry == 1` for object "search.entry" Button`
+    t =     8.04s         Checking existence of `"search.entry" Button`
+    t =     8.07s Tap "search.entry" Button
+    t =     8.07s     Wait for com.jz.musichelper to idle
+    t =     8.07s     Find the "search.entry" Button
+    t =     8.10s     Check for interrupting elements affecting "search.entry" Button
+    t =     8.14s     Synthesize event
+    t =     8.45s     Wait for com.jz.musichelper to idle
+    t =     8.55s Waiting 10.0s for "搜索" NavigationBar to exist
+    t =     9.55s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索" NavigationBar`
+    t =     9.55s         Checking existence of `"搜索" NavigationBar`
+    t =     9.63s Waiting 10.0s for "search.field" Any to exist
+    t =    10.64s     Checking `Expect predicate `existsNoRetry == 1` for object "search.field" Any`
+    t =    10.64s         Checking existence of `"search.field" Any`
+    t =    10.87s Tap "search.field" Any
+    t =    10.87s     Wait for com.jz.musichelper to idle
+    t =    10.88s     Find the "search.field" Any
+    t =    11.18s     Check for interrupting elements affecting "search.field" TextField
+    t =    11.29s     Synthesize event
+    t =    11.62s     Wait for com.jz.musichelper to idle
+    t =    13.75s Type 'x' into "search.field" TextField
+    t =    13.75s     Wait for com.jz.musichelper to idle
+    t =    14.40s     Find the "search.field" TextField
+    t =    25.39s     Check for interrupting elements affecting "search.field" TextField
+    t =    27.25s     Synthesize event
+    t =    27.58s     Wait for com.jz.musichelper to idle
+    t =    27.58s Find the "search.field" TextField
+    t =    28.91s Tap "search.clear" Button
+    t =    28.91s     Wait for com.jz.musichelper to idle
+    t =    28.91s     Find the "search.clear" Button
+    t =    29.02s     Check for interrupting elements affecting "search.clear" Button
+    t =    29.07s     Synthesize event
+    t =    29.37s     Wait for com.jz.musichelper to idle
+    t =    29.44s Find the "search.field" TextField
+    t =    29.89s Tear Down
+Test Case '-[JZMusicHelperUITests.SearchFocusUITests testClearReturnsToPlaceholder]' passed (30.120 seconds).
+Test Case '-[JZMusicHelperUITests.SearchFocusUITests testKeyboardSurvivesEveryCharacter]' started.
+    t =     0.00s Start Test at 2026-12-13 13:02:40.868
+    t =     0.06s Set Up
+    t =     0.07s     Open com.jz.musichelper
+    t =     0.07s         Launch com.jz.musichelper
+    t =     0.07s             Terminate com.jz.musichelper:22851
+    t =     1.79s             Setting up automation session
+    t =     3.52s             Wait for com.jz.musichelper to idle
+    t =     5.01s Waiting 15.0s for "tab.discover" Button to exist
+    t =     6.05s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.discover" Button`
+    t =     6.05s         Checking existence of `"tab.discover" Button`
+    t =     6.17s Tap "tab.discover" Button
+    t =     6.17s     Wait for com.jz.musichelper to idle
+    t =     6.18s     Find the "tab.discover" Button
+    t =     6.21s     Check for interrupting elements affecting "tab.discover" Button
+    t =     6.25s     Synthesize event
+    t =     6.55s     Wait for com.jz.musichelper to idle
+    t =     6.55s Waiting 10.0s for "search.entry" Button to exist
+    t =     7.58s     Checking `Expect predicate `existsNoRetry == 1` for object "search.entry" Button`
+    t =     7.58s         Checking existence of `"search.entry" Button`
+    t =     7.62s Tap "search.entry" Button
+    t =     7.62s     Wait for com.jz.musichelper to idle
+    t =     7.63s     Find the "search.entry" Button
+    t =     7.66s     Check for interrupting elements affecting "search.entry" Button
+    t =     7.76s     Synthesize event
+    t =     8.07s     Wait for com.jz.musichelper to idle
+    t =     8.58s Waiting 10.0s for "搜索" NavigationBar to exist
+    t =     9.61s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索" NavigationBar`
+    t =     9.61s         Checking existence of `"搜索" NavigationBar`
+    t =     9.68s Waiting 10.0s for "search.field" Any to exist
+    t =    10.73s     Checking `Expect predicate `existsNoRetry == 1` for object "search.field" Any`
+    t =    10.74s         Checking existence of `"search.field" Any`
+    t =    10.98s Tap "search.field" Any
+    t =    10.98s     Wait for com.jz.musichelper to idle
+    t =    10.99s     Find the "search.field" Any
+    t =    11.34s     Check for interrupting elements affecting "search.field" TextField
+    t =    11.42s     Synthesize event
+    t =    11.73s     Wait for com.jz.musichelper to idle
+    t =    12.38s Type 'x' into "search.field" TextField
+    t =    12.38s     Wait for com.jz.musichelper to idle
+    t =    13.02s     Find the "search.field" TextField
+    t =    14.30s     Check for interrupting elements affecting "search.field" TextField
+    t =    14.46s     Synthesize event
+    t =    14.68s     Wait for com.jz.musichelper to idle
+    t =    14.68s Find the "search.field" TextField
+    t =    16.52s Checking existence of `Keyboard (Descendants matching type Keyboard)`
+    t =    16.89s Type 'y' into "search.field" TextField
+    t =    16.89s     Wait for com.jz.musichelper to idle
+    t =    16.95s     Find the "search.field" TextField
+    t =    20.91s     Check for interrupting elements affecting "search.field" TextField
+    t =    21.32s     Synthesize event
+    t =    21.59s     Wait for com.jz.musichelper to idle
+    t =    21.63s Find the "search.field" TextField
+    t =    26.88s Checking existence of `Keyboard (Descendants matching type Keyboard)`
+    t =    27.05s Type 'z' into "search.field" TextField
+    t =    27.05s     Wait for com.jz.musichelper to idle
+    t =    27.06s     Find the "search.field" TextField
+    t =    31.62s     Check for interrupting elements affecting "search.field" TextField
+    t =    33.51s     Synthesize event
+    t =    34.48s     Wait for com.jz.musichelper to idle
+    t =    34.49s Find the "search.field" TextField
+    t =    39.51s Checking existence of `Keyboard (Descendants matching type Keyboard)`
+    t =    39.64s Tear Down
+Test Case '-[JZMusicHelperUITests.SearchFocusUITests testKeyboardSurvivesEveryCharacter]' passed (40.198 seconds).
+Test Case '-[JZMusicHelperUITests.SearchFocusUITests testSubmitShowsStatusOrFailure]' started.
+    t =     0.00s Start Test at 2026-12-13 13:03:21.067
+    t =     0.07s Set Up
+    t =     0.07s     Open com.jz.musichelper
+    t =     0.07s         Launch com.jz.musichelper
+    t =     0.07s             Terminate com.jz.musichelper:23341
+    t =     3.30s             Setting up automation session
+    t =     4.74s             Wait for com.jz.musichelper to idle
+    t =     6.22s Waiting 15.0s for "tab.discover" Button to exist
+    t =     7.26s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.discover" Button`
+    t =     7.26s         Checking existence of `"tab.discover" Button`
+    t =     7.37s Tap "tab.discover" Button
+    t =     7.37s     Wait for com.jz.musichelper to idle
+    t =     7.38s     Find the "tab.discover" Button
+    t =     7.47s     Check for interrupting elements affecting "tab.discover" Button
+    t =     7.50s     Synthesize event
+    t =     7.82s     Wait for com.jz.musichelper to idle
+    t =     7.83s Waiting 10.0s for "search.entry" Button to exist
+    t =     8.89s     Checking `Expect predicate `existsNoRetry == 1` for object "search.entry" Button`
+    t =     8.89s         Checking existence of `"search.entry" Button`
+    t =     8.95s Tap "search.entry" Button
+    t =     8.95s     Wait for com.jz.musichelper to idle
+    t =     8.95s     Find the "search.entry" Button
+    t =     8.98s     Check for interrupting elements affecting "search.entry" Button
+    t =     9.04s     Synthesize event
+    t =     9.39s     Wait for com.jz.musichelper to idle
+    t =     9.43s Waiting 10.0s for "搜索" NavigationBar to exist
+    t =    10.50s     Checking `Expect predicate `existsNoRetry == 1` for object "搜索" NavigationBar`
+    t =    10.50s         Checking existence of `"搜索" NavigationBar`
+    t =    10.55s Waiting 10.0s for "search.field" Any to exist
+    t =    11.59s     Checking `Expect predicate `existsNoRetry == 1` for object "search.field" Any`
+    t =    11.59s         Checking existence of `"search.field" Any`
+    t =    11.73s Tap "search.field" Any
+    t =    11.73s     Wait for com.jz.musichelper to idle
+    t =    11.73s     Find the "search.field" Any
+    t =    11.88s     Check for interrupting elements affecting "search.field" TextField
+    t =    11.94s     Synthesize event
+    t =    12.25s     Wait for com.jz.musichelper to idle
+    t =    12.74s Type 'love' into "search.field" TextField
+    t =    12.74s     Wait for com.jz.musichelper to idle
+    t =    13.76s     Find the "search.field" TextField
+    t =    16.80s     Check for interrupting elements affecting "search.field" TextField
+    t =    17.19s     Synthesize event
+    t =    17.49s     Wait for com.jz.musichelper to idle
+    t =    17.51s Tap "search.submit" Button
+    t =    17.51s     Wait for com.jz.musichelper to idle
+    t =    17.61s     Find the "search.submit" Button
+    t =    17.80s     Check for interrupting elements affecting "search.submit" Button
+    t =    18.02s     Synthesize event
+    t =    18.38s     Wait for com.jz.musichelper to idle
+    t =    18.38s Waiting 25.0s for "search.status" StaticText to exist
+    t =    19.45s     Checking `Expect predicate `existsNoRetry == 1` for object "search.status" StaticText`
+    t =    19.45s         Checking existence of `"search.status" StaticText`
+    t =    19.52s         Capturing element debug description
+    t =    20.47s     Checking `Expect predicate `existsNoRetry == 1` for object "search.status" StaticText`
+    t =    20.48s         Checking existence of `"search.status" StaticText`
+    t =    20.71s Tear Down
+Test Case '-[JZMusicHelperUITests.SearchFocusUITests testSubmitShowsStatusOrFailure]' passed (20.962 seconds).
+Test Suite 'SearchFocusUITests' passed at 2026-12-13 13:03:42.028.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 91.280 (91.281) seconds
+Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-13 13:03:42.029.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 248.741 (248.747) seconds
+Test Suite 'All tests' passed at 2026-12-13 13:03:42.029.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 248.741 (248.748) seconds
+2026-12-13 13:03:45.623 xcodebuild[15733:49800] [MT] IDETestOperationsObserverDebug: 274.219 elapsed -- Testing started completed.
+2026-12-13 13:03:45.638 xcodebuild[15733:49800] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-13 13:03:45.638 xcodebuild[15733:49800] [MT] IDETestOperationsObserverDebug: 274.219 sec, +274.219 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.13_12-58-46-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
