@@ -23,7 +23,6 @@ public struct SearchScreen: View {
         .background(Palette.background.ignoresSafeArea())
         .navigationTitle("搜索")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("screen.search")
         .task { await model.loadHistory() }
     }
 

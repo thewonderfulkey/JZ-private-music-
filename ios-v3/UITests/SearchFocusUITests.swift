@@ -11,7 +11,7 @@ final class SearchFocusUITests: XCTestCase {
 
     func testKeyboardSurvivesEveryCharacter() {
         openSearch()
-        let field = app.textFields["search.field"]
+        let field = searchField()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
         field.tap()
 
@@ -27,10 +27,10 @@ final class SearchFocusUITests: XCTestCase {
 
     func testSubmitShowsStatusOrFailure() {
         openSearch()
-        let field = app.textFields["search.field"]
+        let field = searchField()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
         field.tap()
-        field.typeText("晴天")
+        field.typeText("love")
         app.buttons["search.submit"].tap()
 
         let status = app.staticTexts["search.status"]
@@ -41,7 +41,7 @@ final class SearchFocusUITests: XCTestCase {
 
     func testClearReturnsToPlaceholder() {
         openSearch()
-        let field = app.textFields["search.field"]
+        let field = searchField()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
         field.tap()
         field.typeText("x")
@@ -49,6 +49,10 @@ final class SearchFocusUITests: XCTestCase {
         app.buttons["search.clear"].tap()
         XCTAssertEqual(field.value as? String, "搜歌名、歌手、专辑",
                        "清空后应该回到占位文案")
+    }
+
+    private func searchField() -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "search.field").firstMatch
     }
 
     private func openSearch() {

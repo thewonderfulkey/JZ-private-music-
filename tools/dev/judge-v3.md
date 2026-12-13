@@ -36,6 +36,23 @@
 | 空壳五 Tab | 至少 1 张模拟器截图 | `screenshots[]` 非空 |
 | 版本单一源 | 由 CI 的 ipa job 判（manifest 的 ci 里能看到该 job 成功） | `ci.jobs` 里 ipa = success |
 
+## 判决标准（M2 身份 + 搜索）
+
+| 判据项 | 通过条件 | 看 manifest 的哪个字段 |
+|---|---|---|
+| 本机判据 | `local-verify.txt` ok 且含「判据全过」 | `criteria[id=local-verify.txt].ok` |
+| 闸 + 考试 | **9 道闸 + 9 场考试**全绿；pbxproj 检查通过（含 M2 新增 G07/G09 与两场考试） | `criteria[id=gates.txt].ok` |
+| A-1 依赖方向演练 | G19 三注入 + G02 注入全红，且输出「A-1 演练通过」 | `criteria[id=build/a1-drill-result.log].ok` |
+| 核心断言 | `Executed 146 tests, with 0 failures`（文本里 `executed` ≥ 146）、`All tests passed` | `criteria[id=swift-test.txt]` |
+| **焦点 UI 用例** | `build/v3-uitest.log` ok：`Executed N tests, with 0 failures` 且 `TEST SUCCEEDED`（含 `testKeyboardSurvivesEveryCharacter`） | `criteria[id=build/v3-uitest.log].ok` |
+| CI 四 job | `ci.ok=true`，4 个 job 都是 success（gates/logic/simulator/ipa） | `ci.jobs[].conclusion` |
+| 模拟器截图 | 至少 1 张 | `screenshots[]` 非空 |
+| 版本单一源 | CI ipa job = success | `ci.jobs` 里 ipa = success |
+
+M2 的退出判据原文（架构 §12）：「搜索 FR 判据；焦点 UI 用例（能红）；四平台并发 8s；断一平台不影响其它」。
+判断口径：前两条看 `criteria`；后两条由 `swift-test.txt` 的 `SearchEngineTests` 覆盖（裁判只核「测试执行数 + 0 失败 + 该日志真实存在且晚于 commit」，
+不要求裁判读源码；若 `declarations` 声称覆盖但 criteria 里没有对应日志，按 FAIL 处理）。
+
 **已知失败**：M0 没有白名单。任何一项不是 success 都判 FAIL。
 
 ## 输出格式（只输出这一段，不要解释过程）
