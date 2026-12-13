@@ -193,6 +193,43 @@ def device_dryrun_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+def device_lyrics_entry(root: Path, evidence: Path) -> dict:
+    """M4 真机歌词冒烟：三条正向结果（逐字/普通/点行回当前）+ 至少 3 张截图。"""
+    device = evidence / "device" / "lyrics"
+    summary = device / "lyrics-result.json"
+    issues: list[str] = []
+    payload: dict = {}
+    if not summary.is_file():
+        issues.append("缺 device/lyrics/lyrics-result.json")
+    else:
+        try:
+            payload = json.loads(summary.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"lyrics-result JSON 解析失败：{exc}")
+        for key, label in (("wordLevel", "逐字歌"), ("plain", "普通歌"),
+                           ("seekBackToCurrent", "点行 seek / 回到当前")):
+            if payload.get(key) is not True:
+                issues.append(f"{label} 没有正向结果（{key} != true）")
+        for key in ("wordLevelLines", "plainLines"):
+            if int(payload.get(key) or 0) <= 0:
+                issues.append(f"{key} <= 0（没数到歌词行）")
+    shots = sorted(device.glob("*.png")) if device.is_dir() else []
+    if len(shots) < 3:
+        issues.append(f"真机歌词截图少于 3 张（实际 {len(shots)}）")
+    ok = not issues
+    return {
+        "id": "device/lyrics/lyrics-result.json",
+        "command": ("python tools/dev/mtc_runner.py --case M4-LYR（HID 真点击 + 截图 + OCR 判据）"),
+        "ok": ok,
+        "log": str(summary.relative_to(root)) if summary.is_file() else None,
+        "log_sha256": sha256(summary) if summary.is_file() else None,
+        "log_mtime": iso(summary.stat().st_mtime) if summary.is_file() else None,
+        "lyrics": payload,
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "missing_result_lines": issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--round", required=True)
@@ -239,6 +276,8 @@ def main() -> int:
             criteria.append(device_dryrun_entry(root, evidence))
         if (evidence / "device" / "pull" / "snapshot-summary.json").is_file():
             criteria.append(device_smoke_entry(root, evidence))
+        if (evidence / "device" / "lyrics").is_dir():
+            criteria.append(device_lyrics_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

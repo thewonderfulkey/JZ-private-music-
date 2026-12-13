@@ -16,6 +16,7 @@ struct JZMusicApp: App {
                     // 顺序不能换：播放引擎启动时要读回上次的播放模式
                     await container.settings.load()
                     await container.playback.start()
+                    await container.seedDemoQueueIfNeeded()
                 }
         }
     }
