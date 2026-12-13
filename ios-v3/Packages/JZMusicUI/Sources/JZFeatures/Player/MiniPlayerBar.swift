@@ -23,9 +23,17 @@ public struct MiniPlayerBar: View {
         VStack(spacing: 0) {
             progressLine
             HStack(spacing: Spacing.m) {
-                cover
-                titles(track)
-                Spacer(minLength: Spacing.s)
+                Button(action: open) {
+                    HStack(spacing: Spacing.m) {
+                        cover
+                        titles(track)
+                        Spacer(minLength: Spacing.s)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("打开播放页")
+                .accessibilityIdentifier("player.mini")
                 playButton
                 nextButton
             }
@@ -33,10 +41,6 @@ public struct MiniPlayerBar: View {
             .padding(.vertical, Spacing.s)
         }
         .background(Palette.surface)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: open)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("player.mini")
     }
 
     private func open() {

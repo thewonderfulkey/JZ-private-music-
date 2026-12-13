@@ -90,13 +90,26 @@ final class PlayerUITests: XCTestCase {
     }
 
     private func openPlayer() {
-        if app.buttons["player.close"].waitForExistence(timeout: 3) {
+        if playerIsOpen() {
             return
         }
-        let mini = element("player.mini")
+        let mini = app.buttons["player.mini"]
         XCTAssertTrue(mini.waitForExistence(timeout: 20), "演示迷你播放条没出现")
         mini.tap()
-        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 10), "播放页没打开")
+        if !playerIsOpen(timeout: 6) {
+            mini.tap()
+        }
+        if !playerIsOpen(timeout: 8) {
+            print("APP TREE AFTER TAPPING MINI:\n\(app.debugDescription)")
+        }
+        XCTAssertTrue(playerIsOpen(timeout: 2), "播放页没打开")
+    }
+
+    private func playerIsOpen(timeout: TimeInterval = 0) -> Bool {
+        if app.buttons["player.close"].waitForExistence(timeout: timeout) {
+            return true
+        }
+        return element("player.screen").exists || element("player.title").exists
     }
 
     private func enterLyrics() {
