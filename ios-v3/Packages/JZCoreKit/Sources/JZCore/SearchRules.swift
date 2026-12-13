@@ -1,6 +1,6 @@
 import Foundation
 
-public enum SearchScope: String, Codable, CaseIterable, Equatable, Sendable {
+public enum SearchScope: String, Codable, CaseIterable, Equatable, Hashable, Sendable {
     case all
     case title
     case artist

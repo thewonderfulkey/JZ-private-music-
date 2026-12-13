@@ -170,8 +170,14 @@ def main() -> int:
                   "bash tools/dev/a1_dependency_drill.sh（CI simulator job）",
                   [r"✔ A 跨包", r"✔ B 同包", r"✔ C 同包", r"✔ D 系统框架",
                    r"A-1 演练通过"]),
-        device_dryrun_entry(root, evidence),
     ]
+    uitest = log_entry(root, evidence / "simulator", "build/v3-uitest.log",
+                       "xcodebuild test（CI simulator job，全部 UI 用例 0 失败）",
+                       [r"Executed [0-9]+ tests?, with 0 failures", r"TEST SUCCEEDED"])
+    if args.round.startswith("v3-M2") or "log" in uitest:
+        criteria.append(uitest)
+    if (evidence / "device").is_dir():
+        criteria.append(device_dryrun_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

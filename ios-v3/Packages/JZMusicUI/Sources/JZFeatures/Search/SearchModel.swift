@@ -13,6 +13,13 @@ public final class SearchModel {
         case results
         case empty
         case failed(String)
+
+        var showsOutcome: Bool {
+            switch self {
+            case .results, .empty, .failed: return true
+            case .idle, .typing, .searching: return false
+            }
+        }
     }
 
     public var input: String = "" {
@@ -126,7 +133,7 @@ public final class SearchModel {
 
     private func inputDidChange() {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text != submitted, phase == .results || phase == .empty || phase == .failed {
+        if text != submitted, phase.showsOutcome {
             phase = .typing
         }
         suggestionTask?.cancel()
