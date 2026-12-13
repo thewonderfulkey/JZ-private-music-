@@ -164,6 +164,46 @@ jobs:
           fi
           grep -qE "Executed 1 test, with 0 failures" build/v3-uitest.log
 
+      - name: 导出播放页截图（M4 证据）
+        if: always()
+        run: |
+          set -euo pipefail
+          RESULT=$(ls -d build/DerivedData/Logs/Test/*.xcresult 2>/dev/null | head -1 || true)
+          if [ -z "${RESULT:-}" ]; then
+            echo "没有 xcresult，跳过截图导出"
+            exit 0
+          fi
+          rm -rf evidence-v3-shots/xc
+          xcrun xcresulttool export attachments --path "$RESULT" --output-path evidence-v3-shots/xc || true
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import shutil
+
+          root = pathlib.Path("evidence-v3-shots/xc")
+          manifest = root / "manifest.json"
+          if not manifest.is_file():
+              raise SystemExit("没有 manifest.json，跳过")
+          wanted = ("player-cover", "player-lyrics")
+          data = json.loads(manifest.read_text())
+          exported = 0
+          for test in data:
+              for item in test.get("attachments", []):
+                  name = item.get("suggestedHumanReadableName") or item.get("name") or ""
+                  source = item.get("exportedFileName") or item.get("fileName") or ""
+                  if not source:
+                      continue
+                  for want in wanted:
+                      if want in name:
+                          src = root / source
+                          if src.is_file():
+                              dst = pathlib.Path("evidence-v3-shots") / f"{want}.png"
+                              shutil.copyfile(src, dst)
+                              print(f"shot {dst}")
+                              exported += 1
+          print(f"exported={exported}")
+          PY
+
       - name: 上传模拟器证据
         if: always()
         uses: actions/upload-artifact@v4

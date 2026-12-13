@@ -12,6 +12,7 @@ final class PlayerUITests: XCTestCase {
 
     func testEveryPanelOpens() {
         openPlayer()
+        attachScreen("player-cover")
 
         let queueButton = app.buttons["player.showQueue"]
         XCTAssertTrue(queueButton.waitForExistence(timeout: 5), "没有播放列表按钮")
@@ -40,6 +41,7 @@ final class PlayerUITests: XCTestCase {
     func testLyricsLineSeekAndBackToCurrent() {
         openPlayer()
         enterLyrics()
+        attachScreen("player-lyrics")
 
         let position = app.staticTexts["player.position"]
         XCTAssertTrue(position.waitForExistence(timeout: 5), "没有位置文本")
@@ -141,6 +143,14 @@ final class PlayerUITests: XCTestCase {
 
     private func settle() {
         _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    }
+
+    /// M4 证据：把当前屏幕作为附件留在 xcresult 里，CI 用 xcresulttool 导出成 PNG。
+    private func attachScreen(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     private func tap(_ identifier: String) {
