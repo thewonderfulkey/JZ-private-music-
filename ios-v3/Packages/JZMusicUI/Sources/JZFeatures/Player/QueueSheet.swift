@@ -20,6 +20,7 @@ struct QueueSheet: View {
                 }
             }
             .listStyle(.plain)
+            .jzListBackground()
         }
     }
 

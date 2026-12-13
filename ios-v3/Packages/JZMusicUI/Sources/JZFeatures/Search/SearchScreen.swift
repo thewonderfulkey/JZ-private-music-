@@ -94,6 +94,7 @@ public struct SearchScreen: View {
                 .accessibilityIdentifier("search.suggestion")
             }
             .listStyle(.plain)
+            .jzListBackground()
         }
     }
 
@@ -125,6 +126,7 @@ public struct SearchScreen: View {
             }
         }
         .listStyle(.plain)
+        .jzListBackground()
     }
 
     private var emptyState: some View {

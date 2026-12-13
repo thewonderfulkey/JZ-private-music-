@@ -98,6 +98,7 @@ public struct RecentPlaysScreen: View {
             }
         }
         .listStyle(.plain)
+        .jzListBackground()
         .refreshable { await reload() }
     }
 

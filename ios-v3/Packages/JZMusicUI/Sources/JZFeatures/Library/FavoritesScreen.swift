@@ -146,6 +146,7 @@ public struct FavoritesScreen: View {
             }
         }
         .listStyle(.plain)
+        .jzListBackground()
     }
 
     private var emptyState: some View {
