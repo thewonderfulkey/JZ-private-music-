@@ -15,7 +15,8 @@ import sys
 from pathlib import Path
 
 BUNDLE = "com.jz.musichelper"
-PREFIX = "jzimp-"
+PREFIX = "【AAA】jzimp-"
+OLD_PREFIXES = ("jzimp-", "00-jzimp-", "AAA-jzimp-")
 
 
 async def main_async(args) -> int:
@@ -25,18 +26,28 @@ async def main_async(args) -> int:
     lockdown = await create_using_usbmux()
     svc = await HouseArrestService.create(lockdown, BUNDLE)
     try:
+        clean_dirs = {"/Documents", args.dir}
         if args.clean:
             removed = 0
-            for name in await svc.listdir("/Documents"):
-                if name.startswith(PREFIX):
-                    await svc.rm(f"/Documents/{name}")
-                    removed += 1
+            for target_dir in clean_dirs:
+                try:
+                    names = await svc.listdir(target_dir)
+                except Exception:
+                    continue
+                for name in names:
+                    if name.startswith(PREFIX) or name.startswith(OLD_PREFIXES):
+                        await svc.rm(f"{target_dir}/{name}")
+                        removed += 1
             print(f"removed={removed}")
             return 0
         if args.list:
-            names = sorted(await svc.listdir("/Documents"))
-            for name in names:
-                print(name)
+            for target_dir in clean_dirs:
+                try:
+                    names = sorted(await svc.listdir(target_dir))
+                except Exception:
+                    continue
+                for name in names:
+                    print(f"{target_dir}/{name}")
             return 0
         pushed = 0
         for raw in args.push:
@@ -44,7 +55,7 @@ async def main_async(args) -> int:
             if not local.is_file():
                 print(f"skip missing: {local}", file=sys.stderr)
                 continue
-            remote = f"/Documents/{PREFIX}{local.name}"
+            remote = f"{args.dir}/{PREFIX}{local.name}"
             await svc.push(str(local), remote)
             size = (await svc.stat(remote)).get("st_size")
             print(f"pushed {remote} bytes={size}")
@@ -57,6 +68,8 @@ async def main_async(args) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--dir", default="/Documents/Download/Music",
+                        help="推送到 App 容器的哪个目录（默认 Download/Music：只放下载/导入落盘处，排序靠前）")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--clean", action="store_true")
     parser.add_argument("--push", nargs="*", default=[])

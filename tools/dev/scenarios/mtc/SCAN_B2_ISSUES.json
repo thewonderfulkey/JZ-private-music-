@@ -1,0 +1,83 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "ensure_root"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 2,
+    "optional": true,
+    "id": "ISSUE.0-close"
+  },
+  {
+    "t": "tap",
+    "x": 0.12,
+    "y": 0.923,
+    "id": "ISSUE.0-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "scroll_to",
+    "text": "Bilibili全站音乐榜",
+    "max": 8,
+    "id": "ISSUE.1-scroll"
+  },
+  {
+    "t": "tap_text",
+    "text": "查看全部",
+    "near": "Bilibili全站音乐榜",
+    "near_tol": 0.05,
+    "timeout": 8,
+    "id": "ISSUE.2-seeall"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "tap_text",
+    "text": "二创榜",
+    "timeout": 8,
+    "id": "ISSUE.3-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "scan_issues",
+    "tag": "ISSUE",
+    "text": "恋人",
+    "opener": "期",
+    "max_scroll": 5,
+    "labels": [
+      "第55期",
+      "第54期",
+      "第53期",
+      "第52期",
+      "第51期",
+      "第50期",
+      "第49期",
+      "第48期",
+      "第47期",
+      "第46期",
+      "第45期",
+      "第44期",
+      "第43期",
+      "第42期",
+      "第41期",
+      "第40期"
+    ]
+  }
+]

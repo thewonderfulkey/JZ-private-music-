@@ -1,0 +1,9 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "tap_text", "text": "下载", "region": [0, 0.9, 1, 1], "timeout": 8, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "tap", "x": 0.925, "y": 0.081, "id": "tap-more-icon"},
+  {"t": "sleep", "ms": 1200},
+  {"t": "shot", "name": "probe-imp-menu"}
+]

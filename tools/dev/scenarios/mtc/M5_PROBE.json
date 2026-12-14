@@ -1,0 +1,7 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6000},
+  {"t": "shot", "name": "m5-probe-00-launch"},
+  {"t": "sleep", "ms": 4000},
+  {"t": "shot", "name": "m5-probe-01-after"}
+]

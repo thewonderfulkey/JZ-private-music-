@@ -1,164 +1,34 @@
 [
-  {
-    "t": "launch",
-    "bundle": "com.jz.musichelper"
-  },
-  {
-    "t": "sleep",
-    "ms": 5500
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-00-launch"
-  },
-  {
-    "t": "tap_text",
-    "text": "下载",
-    "region": [
-      0,
-      0.9,
-      1,
-      1
-    ],
-    "timeout": 8,
-    "id": "tab-downloads"
-  },
-  {
-    "t": "sleep",
-    "ms": 1500
-  },
-  {
-    "t": "tap_text",
-    "text": "更多",
-    "timeout": 8,
-    "id": "more-menu"
-  },
-  {
-    "t": "sleep",
-    "ms": 800
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-01-menu"
-  },
-  {
-    "t": "expect_text",
-    "text": "导入本地音乐",
-    "id": "menu-import"
-  },
-  {
-    "t": "tap_text",
-    "text": "导入本地音乐",
-    "timeout": 8,
-    "id": "tap-import"
-  },
-  {
-    "t": "sleep",
-    "ms": 1500
-  },
-  {
-    "t": "expect_text",
-    "text": "选择文件导入",
-    "id": "sheet-file"
-  },
-  {
-    "t": "expect_text",
-    "text": "从 App 目录导入",
-    "id": "sheet-folder"
-  },
-  {
-    "t": "tap_text",
-    "text": "刷新",
-    "timeout": 8,
-    "id": "reload-folder"
-  },
-  {
-    "t": "sleep",
-    "ms": 2000
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-02-folder"
-  },
-  {
-    "t": "expect_text",
-    "text": "jzimp-01",
-    "id": "folder-row-1"
-  },
-  {
-    "t": "tap_text",
-    "text": "jzimp-01",
-    "timeout": 8,
-    "id": "select-row-1"
-  },
-  {
-    "t": "tap_text",
-    "text": "jzimp-02",
-    "timeout": 8,
-    "id": "select-row-2"
-  },
-  {
-    "t": "tap_text",
-    "text": "jzimp-03",
-    "timeout": 8,
-    "id": "select-row-3"
-  },
-  {
-    "t": "tap_text",
-    "text": "jzimp-04",
-    "timeout": 8,
-    "id": "select-row-4"
-  },
-  {
-    "t": "tap_text",
-    "text": "jzimp-05",
-    "timeout": 8,
-    "id": "select-row-5"
-  },
-  {
-    "t": "sleep",
-    "ms": 800
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-03-selected"
-  },
-  {
-    "t": "tap_text",
-    "text": "导入所选",
-    "timeout": 8,
-    "id": "import-selected"
-  },
-  {
-    "t": "sleep",
-    "ms": 4000
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-04-report"
-  },
-  {
-    "t": "expect_text",
-    "text": "导入 5 首",
-    "id": "report-5"
-  },
-  {
-    "t": "tap_text",
-    "text": "关闭",
-    "timeout": 8,
-    "id": "close-sheet"
-  },
-  {
-    "t": "sleep",
-    "ms": 2000
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-05-downloads"
-  },
-  {
-    "t": "expect_text",
-    "text": "导入测试一",
-    "id": "row-import-1"
-  }
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "tap_text", "text": "下载", "region": [0, 0.9, 1, 1], "timeout": 8, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "tap", "x": 0.925, "y": 0.081, "id": "tap-more-icon"},
+  {"t": "sleep", "ms": 1200},
+  {"t": "shot", "name": "m5imp-01-menu"},
+  {"t": "expect_text", "text": "导入本地音乐", "id": "menu-import"},
+  {"t": "tap_text", "text": "导入本地音乐", "timeout": 8, "id": "tap-import"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5imp-02-sheet"},
+  {"t": "expect_text", "text": "选择文件导入", "id": "sheet-file"},
+  {"t": "expect_text", "text": "从 App 目录导入", "id": "sheet-folder"},
+  {"t": "tap_text", "text": "刷新", "timeout": 8, "id": "reload-folder"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5imp-03-folder-list"},
+  {"t": "expect_text", "text": "jzimp-01", "id": "folder-row-1"},
+  {"t": "tap_text", "text": "jzimp-01", "timeout": 8, "id": "select-row-1"},
+  {"t": "tap_text", "text": "jzimp-02", "timeout": 8, "id": "select-row-2"},
+  {"t": "tap_text", "text": "jzimp-03", "timeout": 8, "id": "select-row-3"},
+  {"t": "tap_text", "text": "jzimp-04", "timeout": 8, "id": "select-row-4"},
+  {"t": "tap_text", "text": "jzimp-05", "timeout": 8, "id": "select-row-5"},
+  {"t": "sleep", "ms": 1000},
+  {"t": "shot", "name": "m5imp-04-selected"},
+  {"t": "tap_text", "text": "导入所选", "timeout": 8, "id": "import-selected"},
+  {"t": "sleep", "ms": 5000},
+  {"t": "shot", "name": "m5imp-05-report"},
+  {"t": "expect_text", "text": "导入 5 首", "id": "report-5"},
+  {"t": "tap_text", "text": "关闭", "timeout": 8, "id": "close-sheet"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5imp-06-downloads"},
+  {"t": "expect_text", "text": "导入测试一", "id": "row-import-1"}
 ]

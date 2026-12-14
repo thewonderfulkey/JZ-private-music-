@@ -1,0 +1,8 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "shot", "name": "p3-00-launch"},
+  {"t": "tap_text", "text": "收藏", "region": [0, 0.90, 1, 1], "timeout": 8, "id": "tab-favorites"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "p3-01-favorites"}
+]

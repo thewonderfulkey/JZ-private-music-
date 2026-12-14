@@ -118,9 +118,6 @@ public struct ImportSheet: View {
                     .foregroundStyle(Palette.secondaryText)
                     .accessibilityIdentifier("import.folder.empty")
             } else {
-                ForEach(model.appFolderFiles) { candidate in
-                    folderRow(candidate)
-                }
                 Button {
                     Task { await importSelected() }
                 } label: {
@@ -136,6 +133,10 @@ public struct ImportSheet: View {
                 .buttonStyle(.plain)
                 .disabled(selectedPaths.isEmpty)
                 .accessibilityIdentifier("import.folder.import")
+
+                ForEach(model.appFolderFiles) { candidate in
+                    folderRow(candidate)
+                }
             }
         }
     }
