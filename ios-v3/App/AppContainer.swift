@@ -166,7 +166,7 @@ final class AppContainer {
             lyrics: Self.makeLyricsServing(demo: demo, fallback: lyricsEngine),
             offsets: offsets
         )
-        self.downloads = factory.makeDownloadModel(serving: downloadEngine)
+        self.downloads = factory.makeDownloadModel(serving: downloadService)
 
         // ── M5 收藏域 ──
         self.favorites = factory.makeFavoriteModel(store: library)
