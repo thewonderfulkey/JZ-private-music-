@@ -4,6 +4,15 @@
 > 前置：`evidence/v3-M5/device/import/` 目录；App 为 CI 出的包（`fb45a139` 之后）。
 > 执行顺序固定 A→B→C→D→E→F→G→I（H 去重见「未覆盖」）。
 
+## 真机走查发现（2026-12-14 19:40–20:00）
+
+1. **「⋯」是 SF Symbol 图标**，OCR 读不出「更多」→ 场景改坐标点 (0.925, 0.081)。
+2. **App 目录里有老板几百首真实音频**（旧版遗留，Documents 根），从 App 目录导入 会把它们全列出来；
+   夹具按文件名排序默认排到很后面 → 推夹具到 Documents/Download/Music 并用 【AAA】 前缀（中文标点排序最前），首屏可见。
+3. **「导入所选」按钮原先在长列表末尾**（几百行之后 = 永远够不着）→ 已挪到「从 App 目录导入」标题下方、列表之前（真机实测发现，UI 可用性问题）。
+4. **进度/导入报告原先也在长列表末尾** → 一并挪到 sheet 顶部（进度/报告 → 选择文件 → 目录列表），否则导入完成看不到结果。
+5. **flac 夹具的文件名 OCR 会把 `04` 读成 `0O4`** → A 轮第 4 行改用中文歌名「无损测试一」定位（文件名本身不变）。
+
 ## 0 准备（每轮开始前）
 
 ```powershell
@@ -12,6 +21,7 @@ py -3.14 tools/dev/make_import_fixtures.py
 
 # 2) 推进 App 的「JZ 音乐」目录（Documents）
 py -3.14 tools/dev/device_push_import.py --list
+# 默认推到 Documents/Download/Music（排序靠前、不碰 Documents 根的几百首真实文件）
 py -3.14 tools/dev/device_push_import.py --push tools/dev/import-fixtures/*.mp3 tools/dev/import-fixtures/*.flac tools/dev/import-fixtures/*.wav
 
 # 3) 跑一轮

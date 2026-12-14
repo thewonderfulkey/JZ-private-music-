@@ -25,10 +25,10 @@ public struct ImportSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.l) {
-                    pickerSection
-                    appFolderSection
                     progressSection
                     resultSection
+                    pickerSection
+                    appFolderSection
                 }
                 .padding(Spacing.l)
             }
