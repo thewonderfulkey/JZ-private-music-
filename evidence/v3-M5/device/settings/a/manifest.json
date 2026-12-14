@@ -1,0 +1,515 @@
+{
+  "case": "M5_SET_A",
+  "captured_at": "2026-12-15T02:09:15+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "group-appearance",
+      "step": {
+        "t": "expect_text",
+        "text": "外观",
+        "id": "group-appearance"
+      },
+      "ok": true,
+      "detail": "屏幕上有「外观」（外观 @[0.0708, 0.1371]）"
+    },
+    {
+      "id": "car-auto-play",
+      "step": {
+        "t": "expect_text",
+        "text": "车载自动播放",
+        "id": "car-auto-play"
+      },
+      "ok": true,
+      "detail": "屏幕上有「车载自动播放」（车载自动播放 @[0.1853, 0.3279]）"
+    },
+    {
+      "id": "diagnostics-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "播放诊断",
+        "id": "diagnostics-entry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放诊断」（播放诊断 @[0.1467, 0.385]）"
+    },
+    {
+      "id": "icloud-backup",
+      "step": {
+        "t": "expect_text",
+        "text": "iCloud备份",
+        "id": "icloud-backup"
+      },
+      "ok": true,
+      "detail": "屏幕上有「iCloud备份」（iCloud备份 @[0.1692, 0.5563]）"
+    },
+    {
+      "id": "export-favorites",
+      "step": {
+        "t": "expect_text",
+        "text": "导出收藏数据",
+        "id": "export-favorites"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导出收藏数据」（导出收藏数据 @[0.1866, 0.7234]）"
+    },
+    {
+      "id": "no-quality-setting",
+      "step": {
+        "t": "expect_no_text",
+        "text": "音质偏好",
+        "id": "no-quality-setting"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「音质偏好」；本屏 OCR: 02:06 / 924 / 设置 / 外观 / 外观 / 浅色"
+    },
+    {
+      "id": "no-per-char-toggle",
+      "step": {
+        "t": "expect_no_text",
+        "text": "逐字动画",
+        "id": "no-per-char-toggle"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「逐字动画」；本屏 OCR: 02:06 / 924 / 设置 / 外观 / 外观 / 浅色"
+    },
+    {
+      "id": "no-auto-skip",
+      "step": {
+        "t": "expect_no_text",
+        "text": "无源自动跳过",
+        "id": "no-auto-skip"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「无源自动跳过」；本屏 OCR: 02:07 / 924 / 设置 / 外观 / 外观 / 浅色"
+    },
+    {
+      "id": "scroll-playlist",
+      "step": {
+        "id": "scroll-playlist"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「歌单导入功能上线后可用」@y=0.49"
+    },
+    {
+      "id": "group-playlist",
+      "step": {
+        "t": "expect_text",
+        "text": "歌单",
+        "id": "group-playlist"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌单」（门歌单。App 被杀 @[0.162, 0.0505]）"
+    },
+    {
+      "id": "playlist-note",
+      "step": {
+        "t": "expect_text",
+        "text": "歌单导入功能上线后可用",
+        "id": "playlist-note"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌单导入功能上线后可用」（歌单导入功能上线后可用 @[0.2371, 0.4476]）"
+    },
+    {
+      "id": "group-heartbeat",
+      "step": {
+        "t": "expect_text",
+        "text": "心动模式",
+        "id": "group-heartbeat"
+      },
+      "ok": true,
+      "detail": "屏幕上有「心动模式」（心动模式 @[0.1014, 0.4973]）"
+    },
+    {
+      "id": "heartbeat-row",
+      "step": {
+        "t": "expect_text",
+        "text": "熟悉度",
+        "id": "heartbeat-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「熟悉度」（熟悉度 @[0.1264, 0.5403]）"
+    },
+    {
+      "id": "heartbeat-familiarity-default",
+      "step": {
+        "t": "expect_text",
+        "text": "约3首里1首旧",
+        "id": "heartbeat-familiarity-default"
+      },
+      "ok": true,
+      "detail": "屏幕上有「约3首里1首旧」（约 3 首里 1 首旧 @[0.8168, 0.5399]）"
+    },
+    {
+      "id": "lyric-font-row",
+      "step": {
+        "t": "expect_text",
+        "text": "歌词字号",
+        "id": "lyric-font-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌词字号」（歌词字号 @[0.1463, 0.7234]）"
+    },
+    {
+      "id": "no-dislike-row",
+      "step": {
+        "t": "expect_no_text",
+        "text": "不感兴趣",
+        "id": "no-dislike-row"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「不感兴趣」；本屏 OCR: 连上02载0牙或 / 93分热 / 门歌单。App 被杀 / 在线播放固定 / 「高品320k（必要时无损）」，无损只用于下载。 / 存储"
+    },
+    {
+      "id": "no-auto-switch",
+      "step": {
+        "t": "expect_no_text",
+        "text": "无源自动换源",
+        "id": "no-auto-switch"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「无源自动换源」；本屏 OCR: 连上02载0牙或 / 93分热 / 门歌单。App 被杀 / 在线播放固定 / 「高品320k（必要时无损）」，无损只用于下载。 / 存储"
+    },
+    {
+      "id": "no-default-offset",
+      "step": {
+        "t": "expect_no_text",
+        "text": "默认偏移",
+        "id": "no-default-offset"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「默认偏移」；本屏 OCR: 连上02载0牙或 / 93分热 / 门歌单。App 被杀 / 在线播放固定 / 「高品320k（必要时无损）」，无损只用于下载。 / 存储"
+    },
+    {
+      "id": "scroll-recognize",
+      "step": {
+        "id": "scroll-recognize"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「聆听时长」@y=0.58"
+    },
+    {
+      "id": "group-playback-cache",
+      "step": {
+        "t": "expect_text",
+        "text": "播放缓存",
+        "id": "group-playback-cache"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放缓存」（播放缓存 @[0.1009, 0.2522]）"
+    },
+    {
+      "id": "group-recognize",
+      "step": {
+        "t": "expect_text",
+        "text": "识曲",
+        "id": "group-recognize"
+      },
+      "ok": true,
+      "detail": "屏幕上有「识曲」（识曲 @[0.07, 0.4615]）"
+    },
+    {
+      "id": "recognize-row",
+      "step": {
+        "t": "expect_text",
+        "text": "聆听时长",
+        "id": "recognize-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「聆听时长」（聆听时长 @[0.1463, 0.5037]）"
+    },
+    {
+      "id": "wifi-only",
+      "step": {
+        "t": "expect_text",
+        "text": "仅Wi-Fi下载",
+        "id": "wifi-only"
+      },
+      "ok": true,
+      "detail": "屏幕上有「仅Wi-Fi下载」（仅 Wi-Fi下载 @[0.1849, 0.6778]）"
+    },
+    {
+      "id": "save-location",
+      "step": {
+        "t": "expect_text",
+        "text": "保存位置",
+        "id": "save-location"
+      },
+      "ok": true,
+      "detail": "屏幕上有「保存位置」（保存位置 @[0.1467, 0.8505]）"
+    },
+    {
+      "id": "no-cross-source",
+      "step": {
+        "t": "expect_no_text",
+        "text": "跨平台补源",
+        "id": "no-cross-source"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「跨平台补源」；本屏 OCR: 歌词字号 / 02:08 / 934 / 跟随系统 / 可缓存歌曲数量 / 200首"
+    },
+    {
+      "id": "no-skip-limit",
+      "step": {
+        "t": "expect_no_text",
+        "text": "连续跳过上限",
+        "id": "no-skip-limit"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「连续跳过上限」；本屏 OCR: 歌词字号 / 02:08 / 934 / 跟随系统 / 可缓存歌曲数量 / 200首"
+    },
+    {
+      "id": "no-qq-lyrics-toggle",
+      "step": {
+        "t": "expect_no_text",
+        "text": "QQ歌词源",
+        "id": "no-qq-lyrics-toggle"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「QQ歌词源」；本屏 OCR: 歌词字号 / 02:08 / 934 / 跟随系统 / 可缓存歌曲数量 / 200首"
+    },
+    {
+      "id": "scroll-about",
+      "step": {
+        "id": "scroll-about"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「数据」@y=0.53"
+    },
+    {
+      "id": "group-data",
+      "step": {
+        "t": "expect_text",
+        "text": "数据",
+        "id": "group-data"
+      },
+      "ok": true,
+      "detail": "屏幕上有「数据」（数据 @[0.0708, 0.5311]）"
+    },
+    {
+      "id": "data-search",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索历史",
+        "id": "data-search"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索历史」（搜索历史 @[0.1463, 0.5814]）"
+    },
+    {
+      "id": "data-recent",
+      "step": {
+        "t": "expect_text",
+        "text": "最近播放",
+        "id": "data-recent"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近播放」（最近播放 @[0.1467, 0.6455]）"
+    },
+    {
+      "id": "data-recognize",
+      "step": {
+        "t": "expect_text",
+        "text": "识曲历史",
+        "id": "data-recognize"
+      },
+      "ok": true,
+      "detail": "屏幕上有「识曲历史」（识曲历史 @[0.1467, 0.7101]）"
+    },
+    {
+      "id": "about-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "关于JZ音乐",
+        "id": "about-entry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关于JZ音乐」（关于JZ 音乐 @[0.1794, 0.8376]）"
+    },
+    {
+      "id": "no-clear-offsets",
+      "step": {
+        "t": "expect_no_text",
+        "text": "清空所有偏移",
+        "id": "no-clear-offsets"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「清空所有偏移」；本屏 OCR: 听过02款08首留 / 93折掉 / ?满 / 最早缓存的那首， / 识曲 / 聆听时长"
+    },
+    {
+      "id": "open-about",
+      "step": {
+        "id": "open-about"
+      },
+      "ok": true,
+      "detail": "OCR「关于JZ 音乐」@(0.179,0.838)"
+    },
+    {
+      "id": "about-version-label",
+      "step": {
+        "t": "expect_text",
+        "text": "版本",
+        "id": "about-version-label"
+      },
+      "ok": true,
+      "detail": "屏幕上有「版本」（版本 2.5.0 (1) @[0.4992, 0.286]）"
+    },
+    {
+      "id": "about-version",
+      "step": {
+        "t": "expect_text",
+        "text": "2.5.0",
+        "id": "about-version"
+      },
+      "ok": true,
+      "detail": "屏幕上有「2.5.0」（版本 2.5.0 (1) @[0.4992, 0.286]）"
+    },
+    {
+      "id": "about-retention",
+      "step": {
+        "t": "expect_text",
+        "text": "数据保留规则",
+        "id": "about-retention"
+      },
+      "ok": true,
+      "detail": "屏幕上有「数据保留规则」（数据保留规则 @[0.1315, 0.3218]）"
+    },
+    {
+      "id": "about-retention-install",
+      "step": {
+        "t": "expect_text",
+        "text": "覆盖安装",
+        "id": "about-retention-install"
+      },
+      "ok": true,
+      "detail": "屏幕上有「覆盖安装」（覆盖安装 @[0.1828, 0.3644]）"
+    },
+    {
+      "id": "about-retention-uninstall",
+      "step": {
+        "t": "expect_text",
+        "text": "换新机",
+        "id": "about-retention-uninstall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「换新机」（卸载 App、换签名身份或换新机： @[0.3897, 0.4208]）"
+    },
+    {
+      "id": "about-retention-local",
+      "step": {
+        "t": "expect_text",
+        "text": "数据只在本机",
+        "id": "about-retention-local"
+      },
+      "ok": true,
+      "detail": "屏幕上有「数据只在本机」（不做备份同步，数据只在本机。 @[0.3558, 0.4556]）"
+    },
+    {
+      "id": "about-diagnostics",
+      "step": {
+        "t": "expect_text",
+        "text": "诊断记录",
+        "id": "about-diagnostics"
+      },
+      "ok": true,
+      "detail": "屏幕上有「诊断记录」（诊断记录０条 @[0.1874, 0.5499]）"
+    },
+    {
+      "id": "about-copyright",
+      "step": {
+        "t": "expect_text",
+        "text": "第三方公开接口",
+        "id": "about-copyright"
+      },
+      "ok": true,
+      "detail": "屏幕上有「第三方公开接口」（音乐与歌词来自第三方公开接口（QQ音乐／网易云／酷我／酷狗） @[0.4788, 0.6232]）"
+    },
+    {
+      "id": "no-export-diagnostics-yet",
+      "step": {
+        "t": "expect_no_text",
+        "text": "导出诊断文件",
+        "id": "no-export-diagnostics-yet"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「导出诊断文件」；本屏 OCR: 02:09 / 返回 / 关于 / JZ 音乐 / 版本 2.5.0 (1) / 数据保留规则"
+    },
+    {
+      "id": "back-settings",
+      "step": {
+        "t": "expect_text",
+        "text": "设置",
+        "id": "back-settings"
+      },
+      "ok": true,
+      "detail": "屏幕上有「设置」（设置 @[0.8995, 0.9419]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\a\\m5set-01-settings-top.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\a\\m5set-02-settings-mid1.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_13.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_14.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_15.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_16.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_17.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_18.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_19.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_20.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_21.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_22.png",
+    "evidence\\v3-M5\\device\\settings\\a\\m5set-03-settings-mid2.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_23.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_24.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_25.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_26.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_27.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_28.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_29.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_30.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_31.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_32.png",
+    "evidence\\v3-M5\\device\\settings\\a\\m5set-04-settings-bottom.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_33.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_34.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_35.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_36.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_37.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_38.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_39.png",
+    "evidence\\v3-M5\\device\\settings\\a\\m5set-05-about.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_40.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_41.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_42.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_43.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_44.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_45.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_46.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_47.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_48.png",
+    "evidence\\v3-M5\\device\\settings\\a\\m5set-06-back-to-settings.png",
+    "evidence\\v3-M5\\device\\settings\\a\\M5_SET_A_probe_49.png"
+  ]
+}

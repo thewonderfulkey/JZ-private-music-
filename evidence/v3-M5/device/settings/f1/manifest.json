@@ -1,0 +1,114 @@
+{
+  "case": "M5_SET_F1",
+  "captured_at": "2026-12-15T02:23:35+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.701,0.942)"
+    },
+    {
+      "id": "play-downloaded",
+      "step": {
+        "id": "play-downloaded"
+      },
+      "ok": true,
+      "detail": "OCR「你比从前快乐」@(0.154,0.410)"
+    },
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-diagnostics",
+      "step": {
+        "id": "scroll-diagnostics"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "open-diagnostics",
+      "step": {
+        "id": "open-diagnostics"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "diagnostics-caption",
+      "step": {
+        "t": "expect_text",
+        "text": "记录最近",
+        "id": "diagnostics-caption"
+      },
+      "ok": true,
+      "detail": "屏幕上有「记录最近」（记录最近200条：放歌、切歌、取源与启动阶段，每条带时间 @[0.4869, 0.1561]）"
+    },
+    {
+      "id": "diagnostics-count",
+      "step": {
+        "t": "expect_text",
+        "text": "记录条数",
+        "id": "diagnostics-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「记录条数」（记录条数 2 条 @[0.1858, 0.2058]）"
+    },
+    {
+      "id": "diagnostics-last-launch",
+      "step": {
+        "t": "expect_text",
+        "text": "上次启动停在",
+        "id": "diagnostics-last-launch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「上次启动停在」（上次启动停在： @[0.1997, 0.2416]）"
+    },
+    {
+      "id": "copy-diagnostics",
+      "step": {
+        "id": "copy-diagnostics"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    },
+    {
+      "id": "diagnostics-copied",
+      "step": {
+        "t": "expect_text",
+        "text": "已复制",
+        "id": "diagnostics-copied"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已复制」（V已复制 @[0.198, 0.286]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\m5set-f00a-downloads.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\m5set-f00b-playing.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\m5set-f00-play-group.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\m5set-f01-diagnostics.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\m5set-f02-copied.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\M5_SET_F1_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\f1\\m5set-f03-back-settings.png"
+  ]
+}

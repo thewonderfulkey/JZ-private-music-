@@ -1,0 +1,187 @@
+{
+  "case": "M5_SET_C1",
+  "captured_at": "2026-12-15T01:57:25+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-discover",
+      "step": {
+        "id": "tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "open-search",
+      "step": {
+        "id": "open-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.303,0.155)"
+    },
+    {
+      "id": "pick-candidate",
+      "step": {
+        "id": "pick-candidate"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.076,0.646)"
+    },
+    {
+      "id": "submit-search",
+      "step": {
+        "id": "submit-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索」@(0.907,0.124)"
+    },
+    {
+      "id": "results-summary",
+      "step": {
+        "t": "expect_text",
+        "text": "去重",
+        "region": [
+          0,
+          0.2,
+          1,
+          0.28
+        ],
+        "id": "results-summary"
+      },
+      "ok": true,
+      "detail": "屏幕上有「去重」（］20·合并80 条·去重 @[0.6595, 0.2652]）"
+    },
+    {
+      "id": "results-have-song",
+      "step": {
+        "t": "expect_text",
+        "text": "晴天",
+        "region": [
+          0,
+          0.25,
+          1,
+          0.5
+        ],
+        "id": "results-have-song"
+      },
+      "ok": true,
+      "detail": "屏幕上有「晴天」（晴天 @[0.0785, 0.3091]）"
+    },
+    {
+      "id": "tap-result",
+      "step": {
+        "id": "tap-result"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.078,0.309)"
+    },
+    {
+      "id": "mini-bar-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "晴天",
+        "region": [
+          0,
+          0.48,
+          1,
+          0.57
+        ],
+        "id": "mini-bar-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「晴天」（晴天 @[0.2006, 0.4985]）"
+    },
+    {
+      "id": "open-player",
+      "step": {
+        "id": "open-player"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.200,0.498)"
+    },
+    {
+      "id": "lyrics-pane",
+      "step": {
+        "t": "expect_text",
+        "text": "歌词",
+        "id": "lyrics-pane"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌词」（歌词 @[0.0704, 0.1483]）"
+    },
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-playback-cache",
+      "step": {
+        "id": "scroll-playback-cache"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「清空播放缓存」@y=0.79"
+    },
+    {
+      "id": "playback-cache-group",
+      "step": {
+        "t": "expect_text",
+        "text": "播放缓存",
+        "id": "playback-cache-group"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放缓存」（播放缓存 @[0.1009, 0.5972]）"
+    },
+    {
+      "id": "playback-cache-usage",
+      "step": {
+        "t": "expect_text",
+        "text": "已缓存",
+        "id": "playback-cache-usage"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已缓存」（已缓存 12 首 @[0.1773, 0.5127]）"
+    },
+    {
+      "id": "playback-clear-button",
+      "step": {
+        "t": "expect_text",
+        "text": "清空播放缓存",
+        "id": "playback-clear-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「清空播放缓存」（清空播放缓存 @[0.8066, 0.704]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c00-discover.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c01-pinyin.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c01-typed.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c02-results.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c03-playing.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c03b-player.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c04-lyrics.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c05-back-discover.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_13.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\m5set-c06-playback-cache-before.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_14.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_15.png",
+    "evidence\\v3-M5\\device\\settings\\c1\\M5_SET_C1_probe_16.png"
+  ]
+}

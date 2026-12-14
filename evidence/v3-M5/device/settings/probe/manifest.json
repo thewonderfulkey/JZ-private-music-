@@ -1,0 +1,26 @@
+{
+  "case": "M5_SET_PROBE",
+  "captured_at": "2026-12-15T01:32:25+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p00-launch.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\M5_SET_PROBE_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p01-top.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p02-mid1.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p03-mid2.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p04-bottom.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p05-bottom2.png",
+    "evidence\\v3-M5\\device\\settings\\probe\\m5set-p06-bottom3.png"
+  ]
+}

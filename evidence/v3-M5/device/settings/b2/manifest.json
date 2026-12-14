@@ -1,0 +1,135 @@
+{
+  "case": "M5_SET_B2",
+  "captured_at": "2026-12-15T01:37:50+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "dark-retained-settings",
+      "step": {
+        "t": "expect_text",
+        "text": "外观",
+        "id": "dark-retained-settings"
+      },
+      "ok": true,
+      "detail": "屏幕上有「外观」（外观 @[0.0708, 0.1371]）"
+    },
+    {
+      "id": "tab-discover",
+      "step": {
+        "id": "tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "dark-discover",
+      "step": {
+        "t": "expect_text",
+        "text": "搜歌名",
+        "id": "dark-discover"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜歌名」（搜歌名、歌手、专辑 @[0.3032, 0.1547]）"
+    },
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "dark-favorites",
+      "step": {
+        "t": "expect_text",
+        "text": "收藏",
+        "id": "dark-favorites"
+      },
+      "ok": true,
+      "detail": "屏幕上有「收藏」（收藏 @[0.3003, 0.9401]）"
+    },
+    {
+      "id": "tab-recognize",
+      "step": {
+        "id": "tab-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「识曲」@(0.499,0.941)"
+    },
+    {
+      "id": "dark-recognize",
+      "step": {
+        "t": "expect_text",
+        "text": "识曲",
+        "id": "dark-recognize"
+      },
+      "ok": true,
+      "detail": "屏幕上有「识曲」（识曲 @[0.4987, 0.501]）"
+    },
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.701,0.942)"
+    },
+    {
+      "id": "dark-downloads-row",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "dark-downloads-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1535, 0.4096]）"
+    },
+    {
+      "id": "tab-settings-2",
+      "step": {
+        "id": "tab-settings-2"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "restore-system",
+      "step": {
+        "id": "restore-system"
+      },
+      "ok": true,
+      "detail": "OCR「跟随系统」@(0.213,0.219)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-15-dark-after-relaunch.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-16-dark-discover.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-17-dark-favorites.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-18-dark-recognize.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-19-dark-downloads.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-20-settings-back.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\M5_SET_B2_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\b2\\m5set-21-appearance-system-restored.png"
+  ]
+}

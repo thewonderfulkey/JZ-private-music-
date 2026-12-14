@@ -1,0 +1,318 @@
+{
+  "case": "M5_SET_C2",
+  "captured_at": "2026-12-15T02:06:09+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-discover",
+      "step": {
+        "id": "tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "open-search",
+      "step": {
+        "id": "open-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.303,0.155)"
+    },
+    {
+      "id": "pick-candidate",
+      "step": {
+        "id": "pick-candidate"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.076,0.646)"
+    },
+    {
+      "id": "submit-search",
+      "step": {
+        "id": "submit-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索」@(0.907,0.124)"
+    },
+    {
+      "id": "tap-result",
+      "step": {
+        "id": "tap-result"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.078,0.309)"
+    },
+    {
+      "id": "mini-bar-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "晴天",
+        "region": [
+          0,
+          0.48,
+          1,
+          0.57
+        ],
+        "id": "mini-bar-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「晴天」（晴天 @[0.2006, 0.4985]）"
+    },
+    {
+      "id": "open-player-search",
+      "step": {
+        "id": "open-player-search"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.200,0.498)"
+    },
+    {
+      "id": "player-starts-extraLarge",
+      "step": {
+        "t": "expect_text",
+        "text": "特大",
+        "region": [
+          0.6,
+          0.65,
+          1,
+          0.73
+        ],
+        "id": "player-starts-extraLarge"
+      },
+      "ok": true,
+      "detail": "屏幕上有「特大」（字号·特大 @[0.8818, 0.6954]）"
+    },
+    {
+      "id": "cycle-font-from-player",
+      "step": {
+        "id": "cycle-font-from-player"
+      },
+      "ok": true,
+      "detail": "OCR「字号·特大」@(0.882,0.695)"
+    },
+    {
+      "id": "player-font-system",
+      "step": {
+        "t": "expect_text",
+        "text": "跟随系统",
+        "region": [
+          0.6,
+          0.65,
+          1,
+          0.73
+        ],
+        "id": "player-font-system"
+      },
+      "ok": true,
+      "detail": "屏幕上有「跟随系统」（跟随系统 @[0.8958, 0.6954]）"
+    },
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-lyric-font",
+      "step": {
+        "id": "scroll-lyric-font"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「歌词字号」@y=0.43"
+    },
+    {
+      "id": "pick-font-extraLarge",
+      "step": {
+        "id": "pick-font-extraLarge"
+      },
+      "ok": true,
+      "detail": "OCR「特大」@(0.786,0.380)"
+    },
+    {
+      "id": "open-player-settings",
+      "step": {
+        "id": "open-player-settings"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.200,0.845)"
+    },
+    {
+      "id": "player-font-extraLarge",
+      "step": {
+        "t": "expect_text",
+        "text": "特大",
+        "region": [
+          0.6,
+          0.65,
+          1,
+          0.73
+        ],
+        "id": "player-font-extraLarge"
+      },
+      "ok": true,
+      "detail": "屏幕上有「特大」（字号·特大 @[0.8818, 0.6954]）"
+    },
+    {
+      "id": "cycle-font-back-system",
+      "step": {
+        "id": "cycle-font-back-system"
+      },
+      "ok": true,
+      "detail": "OCR「字号·特大」@(0.882,0.695)"
+    },
+    {
+      "id": "player-font-system-2",
+      "step": {
+        "t": "expect_text",
+        "text": "跟随系统",
+        "region": [
+          0.6,
+          0.65,
+          1,
+          0.73
+        ],
+        "id": "player-font-system-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「跟随系统」（跟随系统 @[0.8958, 0.6954]）"
+    },
+    {
+      "id": "scroll-clear-lyrics",
+      "step": {
+        "id": "scroll-clear-lyrics"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「清空歌词缓存」@y=0.50"
+    },
+    {
+      "id": "lyrics-clear-button",
+      "step": {
+        "t": "expect_text",
+        "text": "清空歌词缓存",
+        "id": "lyrics-clear-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「清空歌词缓存」（清空歌词缓存 @[0.8062, 0.5006]）"
+    },
+    {
+      "id": "tap-clear-lyrics",
+      "step": {
+        "id": "tap-clear-lyrics"
+      },
+      "ok": true,
+      "detail": "OCR「清空歌词缓存」@(0.806,0.501)"
+    },
+    {
+      "id": "lyrics-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "lyrics-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5929, 0.4628]）"
+    },
+    {
+      "id": "confirm-clear-lyrics",
+      "step": {
+        "id": "confirm-clear-lyrics"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.463)"
+    },
+    {
+      "id": "scroll-clear-playback",
+      "step": {
+        "id": "scroll-clear-playback"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「清空播放缓存」@y=0.69"
+    },
+    {
+      "id": "playback-clear-button",
+      "step": {
+        "t": "expect_text",
+        "text": "清空播放缓存",
+        "id": "playback-clear-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「清空播放缓存」（清空播放缓存 @[0.8066, 0.6927]）"
+    },
+    {
+      "id": "tap-clear-playback",
+      "step": {
+        "id": "tap-clear-playback"
+      },
+      "ok": true,
+      "detail": "OCR「清空播放缓存」@(0.807,0.693)"
+    },
+    {
+      "id": "playback-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "playback-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5929, 0.4628]）"
+    },
+    {
+      "id": "confirm-clear-playback",
+      "step": {
+        "id": "confirm-clear-playback"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.463)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c10-results.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c10b-playing.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c11-player-extraLarge.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c12-player-system.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c13-settings.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_13.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c14-lyrics-group.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_14.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c15-font-extraLarge.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_15.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c16-player-lyrics-extraLarge.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_16.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_17.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c17-player-lyrics-system.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_18.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c18-back-settings.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_19.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c19-lyrics-cache-before.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_20.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_21.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c20-lyrics-confirm.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_22.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_23.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c21-lyrics-cache-zero.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_24.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c22-playback-cache-before.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_25.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_26.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c23-playback-confirm.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_27.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\M5_SET_C2_probe_28.png",
+    "evidence\\v3-M5\\device\\settings\\c2\\m5set-c24-playback-cache-zero.png"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "captured_at": "2026-12-14T18:18:31+00:00",
+  "export_name": "favorites-2026-12-14T18-18-15Z.json",
+  "source_exists": true,
+  "export_exists": true,
+  "source": {
+    "bytes": 496,
+    "sha256": "f8ed5892a10a43c2a71a9f819c7dd625543774ae83b2cd583478b5249008caac"
+  },
+  "export": {
+    "bytes": 496,
+    "sha256": "f8ed5892a10a43c2a71a9f819c7dd625543774ae83b2cd583478b5249008caac"
+  },
+  "bytes_equal": true,
+  "sha256_equal": true,
+  "ok": true
+}

@@ -1,6 +1,12 @@
 [
   {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 7000},
+  {"t": "sleep", "ms": 6500},
+  {"t": "tap_text", "text": "下载", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "shot", "name": "m5set-f00a-downloads"},
+  {"t": "tap_text", "text": "你比从前快乐", "region": [0, 0.15, 1, 0.86], "timeout": 10, "id": "play-downloaded"},
+  {"t": "sleep", "ms": 6000},
+  {"t": "shot", "name": "m5set-f00b-playing"},
   {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
   {"t": "sleep", "ms": 1800},
   {"t": "scroll_to", "text": "播放诊断", "max": 10, "id": "scroll-diagnostics"},

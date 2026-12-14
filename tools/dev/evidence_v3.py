@@ -62,13 +62,15 @@ def log_entry(root: Path, evidence: Path, name: str, command: str, required: lis
     missing = [needle for needle in required if not re.search(needle, text)]
     matched: list[dict] = []
     for needle in required:
-        found = re.search(needle, text)
-        if not found:
+        matches = list(re.finditer(needle, text))
+        if not matches:
             continue
+        found = matches[-1]
         lineno = text[:found.start()].count("\n") + 1
         raw = lines[lineno - 1].strip() if 0 < lineno <= len(lines) else ""
         matched.append({"pattern": needle, "line": lineno, "text": raw[:200]})
-    return {
+    executed = re.findall(r"Executed (\d+) tests?, with (\d+) failures", text)
+    result = {
         "id": name,
         "command": command,
         "ok": not missing,
@@ -78,6 +80,10 @@ def log_entry(root: Path, evidence: Path, name: str, command: str, required: lis
         "log_sha256": sha256(path),
         "log_mtime": iso(path.stat().st_mtime),
     }
+    if executed:
+        result["executed"] = int(executed[-1][0])
+        result["failures"] = int(executed[-1][1])
+    return result
 
 
 def parse_ci(run_json: Path, jobs_json: Path) -> dict:
@@ -813,6 +819,17 @@ def device_settings_entry(root: Path, evidence: Path) -> dict:
     pre_fav = fav_titles(pre)
     pre_legacy = pre.get("legacy") or {}
     post_legacy = post.get("legacy") or {}
+    pre_export_names = {
+        str(item.get("name", "")) for item in (pre.get("exports") or [])
+        if isinstance(item, dict) and item.get("name")}
+    e1_export_names = {
+        str(item.get("name", "")) for item in (e1.get("exports") or [])
+        if isinstance(item, dict) and item.get("name")}
+    post_export_names = {
+        str(item.get("name", "")) for item in (post.get("exports") or [])
+        if isinstance(item, dict) and item.get("name")}
+    pre_existing_exports = {
+        name for name in pre_export_names if not name.startswith("favorites-")}
     c1_files = cache_entries(c1)
     checks = {
         "b1_appearance_dark_persisted": values(b1).get("appearance") == "dark",
@@ -824,26 +841,32 @@ def device_settings_entry(root: Path, evidence: Path) -> dict:
         "c1_lyrics_cache_written": (c1.get("lyrics_cache") or {}).get("count", 0) >= 1,
         "c2_playback_cache_cleared": cache_entries(c2) == [],
         "c2_lyrics_cache_cleared": (c2.get("lyrics_cache") or {}).get("count") == 0,
-        "c2_font_restored_system": values(c2).get("lyric_font") == "system",
+        "c2_font_restored_system": values(c2).get("lyricFont") == "system",
         "d1_switches_and_recognize_written": (
-            values(d1).get("car_auto_play") is False
-            and values(d1).get("wifi_only") is False
-            and values(d1).get("bg_download") is False
-            and values(d1).get("rec_seconds") == 20),
+            values(d1).get("carAutoPlay") is False
+            and values(d1).get("wifiOnlyDownload") is False
+            and values(d1).get("backgroundDownload") is False
+            and values(d1).get("recognizeSeconds") == 20),
         "d2_switches_and_recognize_restored": (
-            values(d2).get("car_auto_play") is True
-            and values(d2).get("wifi_only") is True
-            and values(d2).get("bg_download") is True
-            and values(d2).get("rec_seconds") == 12),
+            values(d2).get("carAutoPlay") is True
+            and values(d2).get("wifiOnlyDownload") is True
+            and values(d2).get("backgroundDownload") is True
+            and values(d2).get("recognizeSeconds") == 12),
         "d3_data_cleared": (
             (d3.get("search_history") or {}).get("count") == 0
             and (d3.get("recent_plays") or {}).get("count") == 0
             and (d3.get("recognize_history") or {}).get("count") == 0),
         "d3_favorites_untouched": fav_titles(d3) == pre_fav,
-        "e1_icloud_off_persisted": values(e1).get("icloud_backup") is False,
-        "e1_favorite_added": "你比从前快乐" in fav_titles(e1)
-        and fav_titles(e1) != pre_fav,
-        "e1_export_created": len(e1.get("exports") or []) >= 1,
+        "e1_icloud_off_persisted": values(e1).get("iCloudBackup") is False,
+        "e1_favorite_added": (
+            len(fav_titles(e1)) == len(pre_fav) + 1
+            and all(title in fav_titles(e1) for title in pre_fav)),
+        "e1_export_created": any(
+            str(item.get("name", "")).startswith("favorites-")
+            and str(item.get("name", "")) not in pre_export_names
+            for item in (e1.get("exports") or []) if isinstance(item, dict)),
+        "e1_existing_exports_kept": all(
+            name in e1_export_names for name in pre_existing_exports),
         "e2_favorites_restored": fav_titles(e2) == pre_fav,
         "f1_normal_background_is_clean": launch(f1).get("cleanExit") is True
         and launch(f1).get("stage") == "ready",
@@ -881,15 +904,17 @@ def device_settings_entry(root: Path, evidence: Path) -> dict:
             and (post.get("recognize_history") or {}).get("count") == 0),
         "post_caches_empty": cache_entries(post) == []
         and (post.get("lyrics_cache") or {}).get("count") == 0,
-        "post_exports_cleaned": (post.get("exports") or []) == [],
+        "post_exports_cleaned": all(
+            not name.startswith("favorites-") for name in post_export_names)
+        and post_export_names == pre_existing_exports,
         "post_settings_defaults": (
             values(post).get("appearance") == "system"
-            and values(post).get("lyric_font") == "system"
-            and values(post).get("rec_seconds") == 12
-            and values(post).get("wifi_only") is True
-            and values(post).get("bg_download") is True
-            and values(post).get("car_auto_play") is True
-            and values(post).get("icloud_backup") is False),
+            and values(post).get("lyricFont") == "system"
+            and values(post).get("recognizeSeconds") == 12
+            and values(post).get("wifiOnlyDownload") is True
+            and values(post).get("backgroundDownload") is True
+            and values(post).get("carAutoPlay") is True
+            and values(post).get("iCloudBackup") is False),
         "legacy_downloads_unchanged": (
             pre_legacy.get("downloads_sha256") is not None
             and pre_legacy.get("downloads_sha256") == post_legacy.get("downloads_sha256")),
@@ -916,7 +941,7 @@ def device_settings_entry(root: Path, evidence: Path) -> dict:
         "export_proof": proof,
         "pre": {"favorites": pre_fav, "legacy": pre_legacy,
                 "appearance": values(pre).get("appearance"),
-                "heartbeat_old_share": values(pre).get("heartbeat_old_share")},
+                "heartbeat_old_share": values(pre).get("heartbeatOldShare")},
         "post": {"favorites": fav_titles(post), "legacy": post_legacy,
                  "settings": values(post)},
         "shots": [str(path.relative_to(root)) for path in shots],

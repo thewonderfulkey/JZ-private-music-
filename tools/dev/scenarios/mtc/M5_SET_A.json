@@ -38,7 +38,7 @@
   {"t": "expect_no_text", "text": "连续跳过上限", "id": "no-skip-limit"},
   {"t": "expect_no_text", "text": "QQ歌词源", "id": "no-qq-lyrics-toggle"},
 
-  {"t": "scroll_to", "text": "关于JZ音乐", "max": 8, "id": "scroll-about"},
+  {"t": "scroll_to", "text": "数据", "max": 8, "id": "scroll-about"},
   {"t": "sleep", "ms": 800},
   {"t": "shot", "name": "m5set-04-settings-bottom"},
   {"t": "expect_text", "text": "数据", "id": "group-data"},

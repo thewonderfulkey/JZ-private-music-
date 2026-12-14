@@ -1,0 +1,130 @@
+{
+  "captured_at": "2026-12-14T17:31:51+00:00",
+  "settings": {
+    "exists": false,
+    "raw_bytes": null,
+    "raw_sha256": null,
+    "values": {}
+  },
+  "launch_state": {
+    "exists": true,
+    "payload": {
+      "cleanExit": false,
+      "stage": "ready",
+      "updatedAt": 818962297.657341
+    }
+  },
+  "favorites": {
+    "exists": true,
+    "bytes": 231,
+    "sha256": "cb769f45965ced733245a4c14a79256de0290243a0d4607eeefdc4e56972c552",
+    "count": 1,
+    "titles": [
+      "你比从前快乐"
+    ]
+  },
+  "search_history": {
+    "count": 20,
+    "items": [
+      "周杰伦 晴天",
+      "测试歌手甲 导入测试一",
+      "测试歌手丁 无损测试一",
+      "测试歌手丙 导入测试三",
+      "测试歌手乙 导入测试二",
+      "am eri",
+      "你比从前快乐",
+      "你比从前快乐 程小实",
+      "晴天 周杰伦 稻香 of you藕粉you",
+      "晴天 (Live) 周杰伦",
+      "晴天 周杰伦 shapeshape of you藕粉you",
+      "晴天 周杰伦 shape藕粉you",
+      "晴天 周杰伦",
+      "晴天 (2004第四届全球华语歌曲排行榜颁奖典礼现场) 周杰伦",
+      "晴天 (DJ版) (Live) 周杰伦",
+      "晴天 (2022周杰伦线上歌友会现场) 周杰伦",
+      "晴天 (KTV版伴奏) 周杰伦",
+      "晴天 (降调版伴奏) 周杰伦",
+      "晴天 (纯音乐) 周杰伦",
+      "jay"
+    ]
+  },
+  "recent_plays": {
+    "count": 3,
+    "titles": [
+      "晴天",
+      "你比从前快乐",
+      "你比从前快乐"
+    ]
+  },
+  "recognize_history": {
+    "count": null,
+    "titles": []
+  },
+  "lyrics_cache": {
+    "exists": true,
+    "count": 11
+  },
+  "playback_cache": {
+    "exists": false,
+    "error": "listdir failed: Opcode: READ_DIR failed with status: 8 for file: /Library/Caches/Media (AFC status OBJECT_NOT_FOUND).",
+    "files": []
+  },
+  "legacy": {
+    "downloads_bytes": 1005858,
+    "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
+    "legacy_record_count": 688,
+    "file_counts": {
+      "Download/Music": 689,
+      "Download/Cover": 688,
+      "Download/Lyrics": 671
+    }
+  },
+  "exports": [
+    {
+      "name": "favorite-aliases-2026-11-29T16-55-32Z.json",
+      "bytes": 117,
+      "sha256": "75b2a9666afe62a00e5efa49a05275fb4820f52ca1513f29214a65814802fb73"
+    },
+    {
+      "name": "favorite-aliases-2026-11-29T16-55-35Z.json",
+      "bytes": 117,
+      "sha256": "75b2a9666afe62a00e5efa49a05275fb4820f52ca1513f29214a65814802fb73"
+    },
+    {
+      "name": "favorite-aliases-2026-11-29T16-55-36Z.json",
+      "bytes": 117,
+      "sha256": "75b2a9666afe62a00e5efa49a05275fb4820f52ca1513f29214a65814802fb73"
+    },
+    {
+      "name": "favorite-fingerprints-2026-11-29T16-55-32Z.json",
+      "bytes": 17744,
+      "sha256": "12fab8a62fc143bd0d60dbb20993293b6a7fca8021cde039e06f0396e93e44b1"
+    },
+    {
+      "name": "favorite-fingerprints-2026-11-29T16-55-35Z.json",
+      "bytes": 17744,
+      "sha256": "12fab8a62fc143bd0d60dbb20993293b6a7fca8021cde039e06f0396e93e44b1"
+    },
+    {
+      "name": "favorite-fingerprints-2026-11-29T16-55-36Z.json",
+      "bytes": 17744,
+      "sha256": "12fab8a62fc143bd0d60dbb20993293b6a7fca8021cde039e06f0396e93e44b1"
+    },
+    {
+      "name": "favorites-2026-11-29T16-55-32Z.json",
+      "bytes": 45614,
+      "sha256": "6e0a1cd460b61f0e1c07baa97f2333c52e6e09955b15dcb97b9aa1f03ce31974"
+    },
+    {
+      "name": "favorites-2026-11-29T16-55-35Z.json",
+      "bytes": 45614,
+      "sha256": "6e0a1cd460b61f0e1c07baa97f2333c52e6e09955b15dcb97b9aa1f03ce31974"
+    },
+    {
+      "name": "favorites-2026-11-29T16-55-36Z.json",
+      "bytes": 45614,
+      "sha256": "6e0a1cd460b61f0e1c07baa97f2333c52e6e09955b15dcb97b9aa1f03ce31974"
+    }
+  ],
+  "exports_error": null
+}

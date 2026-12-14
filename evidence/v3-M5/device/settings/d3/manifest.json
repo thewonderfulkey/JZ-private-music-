@@ -1,0 +1,272 @@
+{
+  "case": "M5_SET_D3",
+  "captured_at": "2026-12-15T02:14:14+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-data",
+      "step": {
+        "id": "scroll-data"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「搜索历史」@y=0.71"
+    },
+    {
+      "id": "data-search-row",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索历史",
+        "id": "data-search-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索历史」（搜索历史 @[0.1463, 0.6309]）"
+    },
+    {
+      "id": "data-recent-row",
+      "step": {
+        "t": "expect_text",
+        "text": "最近播放",
+        "id": "data-recent-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近播放」（最近播放 @[0.1467, 0.6948]）"
+    },
+    {
+      "id": "data-recognize-row",
+      "step": {
+        "t": "expect_text",
+        "text": "识曲历史",
+        "id": "data-recognize-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「识曲历史」（识曲历史 @[0.1459, 0.7594]）"
+    },
+    {
+      "id": "data-note",
+      "step": {
+        "t": "expect_text",
+        "text": "清空后不可恢复",
+        "id": "data-note"
+      },
+      "ok": true,
+      "detail": "屏幕上有「清空后不可恢复」（清空后不可恢复 @[0.1497, 0.8087]）"
+    },
+    {
+      "id": "clear-recent",
+      "step": {
+        "id": "clear-recent"
+      },
+      "ok": true,
+      "detail": "OCR「最近播放」@(0.857,0.695)"
+    },
+    {
+      "id": "recent-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "recent-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "cancel-recent",
+      "step": {
+        "id": "cancel-recent"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.367,0.500)"
+    },
+    {
+      "id": "recent-cancel-closed",
+      "step": {
+        "t": "expect_no_text",
+        "text": "确认清空",
+        "id": "recent-cancel-closed"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「确认清空」；本屏 OCR: 巴祥30首 / 播放缓95% / 听过的歌整首留在本地， / 再听直接本地播放， / 断网也能听；满了挤掉 / 最早缓存的那首。"
+    },
+    {
+      "id": "clear-recent-again",
+      "step": {
+        "id": "clear-recent-again"
+      },
+      "ok": true,
+      "detail": "OCR「最近播放」@(0.857,0.695)"
+    },
+    {
+      "id": "recent-confirm-dialog-2",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "recent-confirm-dialog-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "confirm-recent",
+      "step": {
+        "id": "confirm-recent"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "clear-search",
+      "step": {
+        "id": "clear-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索历史」@(0.856,0.631)"
+    },
+    {
+      "id": "search-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "search-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "confirm-search",
+      "step": {
+        "id": "confirm-search"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "clear-recognize",
+      "step": {
+        "id": "clear-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「识曲历史」@(0.856,0.759)"
+    },
+    {
+      "id": "recognize-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "recognize-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "confirm-recognize",
+      "step": {
+        "id": "confirm-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "search-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "0条",
+        "id": "search-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「0条」（0条 @[0.7557, 0.6301]）"
+    },
+    {
+      "id": "recent-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "0首",
+        "id": "recent-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「0首」（巴祥30首 @[0.1696, 0.037]）"
+    },
+    {
+      "id": "tab-discover",
+      "step": {
+        "id": "tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "open-recent",
+      "step": {
+        "id": "open-recent"
+      },
+      "ok": true,
+      "detail": "OCR「最近播放」@(0.207,0.225)"
+    },
+    {
+      "id": "recent-page-empty",
+      "step": {
+        "t": "expect_text",
+        "text": "还没有播放记录",
+        "id": "recent-page-empty"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还没有播放记录」（还没有播放记录 @[0.4987, 0.5456]）"
+    },
+    {
+      "id": "open-search",
+      "step": {
+        "id": "open-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.303,0.155)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d20-data-before.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d21-recent-confirm.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d22-recent-cancelled.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_13.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_14.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_15.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d23-recent-cleared.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_16.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d24-search-confirm.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_17.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_18.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d25-search-cleared.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_19.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d26-recognize-confirm.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_20.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_21.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d27-all-cleared.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_22.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_23.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_24.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d28-discover.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_25.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d29-recent-empty.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_26.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\M5_SET_D3_probe_27.png",
+    "evidence\\v3-M5\\device\\settings\\d3\\m5set-d30-search-no-history.png"
+  ]
+}

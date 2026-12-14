@@ -1,0 +1,114 @@
+{
+  "captured_at": "2026-12-14T18:20:48+00:00",
+  "settings": {
+    "exists": true,
+    "raw_bytes": 816,
+    "raw_sha256": "87e0c0e0ebc737e9afd1638b42024735402060027758c770b9167411acbb8d22",
+    "values": {
+      "appearance": "system",
+      "backgroundDownload": true,
+      "carAutoPlay": true,
+      "downloadFolderBookmark": {
+        "kind": "data",
+        "base64_bytes_len": 0
+      },
+      "downloadFolderName": "",
+      "heartbeatOldShare": 0.3333333333333333,
+      "iCloudBackup": false,
+      "lyricFont": "system",
+      "lyricOffsetBySong": {},
+      "lyricOffsetMs": 0,
+      "lyricsCacheLimit": 200,
+      "playMode": "listLoop",
+      "playbackCacheLimit": 50,
+      "quality": "lossless",
+      "recognizeSeconds": 12,
+      "wifiOnlyDownload": true
+    }
+  },
+  "launch_state": {
+    "exists": true,
+    "payload": {
+      "cleanExit": false,
+      "stage": "ready",
+      "updatedAt": 818965188.105803
+    }
+  },
+  "favorites": {
+    "exists": true,
+    "bytes": 230,
+    "sha256": "8435e8123d80c59262fe595ec5a7973c5bdedc1a4d88e81c05b72e2ee55089b6",
+    "count": 1,
+    "titles": [
+      "你比从前快乐"
+    ]
+  },
+  "search_history": {
+    "count": 0,
+    "items": []
+  },
+  "recent_plays": {
+    "count": 0,
+    "titles": []
+  },
+  "recognize_history": {
+    "count": 0,
+    "titles": []
+  },
+  "lyrics_cache": {
+    "exists": true,
+    "count": 0
+  },
+  "playback_cache": {
+    "exists": true,
+    "files": []
+  },
+  "legacy": {
+    "downloads_bytes": 1005858,
+    "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
+    "legacy_record_count": 688,
+    "file_counts": {
+      "Download/Music": 689,
+      "Download/Cover": 688,
+      "Download/Lyrics": 671
+    }
+  },
+  "exports": [
+    {
+      "name": "favorite-aliases-2026-11-29T16-55-32Z.json",
+      "bytes": 117,
+      "sha256": "75b2a9666afe62a00e5efa49a05275fb4820f52ca1513f29214a65814802fb73"
+    },
+    {
+      "name": "favorite-aliases-2026-11-29T16-55-35Z.json",
+      "bytes": 117,
+      "sha256": "75b2a9666afe62a00e5efa49a05275fb4820f52ca1513f29214a65814802fb73"
+    },
+    {
+      "name": "favorite-aliases-2026-11-29T16-55-36Z.json",
+      "bytes": 117,
+      "sha256": "75b2a9666afe62a00e5efa49a05275fb4820f52ca1513f29214a65814802fb73"
+    },
+    {
+      "name": "favorite-fingerprints-2026-11-29T16-55-32Z.json",
+      "bytes": 17744,
+      "sha256": "12fab8a62fc143bd0d60dbb20993293b6a7fca8021cde039e06f0396e93e44b1"
+    },
+    {
+      "name": "favorite-fingerprints-2026-11-29T16-55-35Z.json",
+      "bytes": 17744,
+      "sha256": "12fab8a62fc143bd0d60dbb20993293b6a7fca8021cde039e06f0396e93e44b1"
+    },
+    {
+      "name": "favorite-fingerprints-2026-11-29T16-55-36Z.json",
+      "bytes": 17744,
+      "sha256": "12fab8a62fc143bd0d60dbb20993293b6a7fca8021cde039e06f0396e93e44b1"
+    },
+    {
+      "name": "favorites-2026-12-14T18-18-15Z.json",
+      "bytes": 496,
+      "sha256": "f8ed5892a10a43c2a71a9f819c7dd625543774ae83b2cd583478b5249008caac"
+    }
+  ],
+  "exports_error": null
+}

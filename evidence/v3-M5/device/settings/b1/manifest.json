@@ -1,0 +1,93 @@
+{
+  "case": "M5_SET_B1",
+  "captured_at": "2026-12-15T01:36:47+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "pick-light",
+      "step": {
+        "id": "pick-light"
+      },
+      "ok": true,
+      "detail": "OCR「浅色」@(0.498,0.218)"
+    },
+    {
+      "id": "light-still-settings",
+      "step": {
+        "t": "expect_text",
+        "text": "外观",
+        "id": "light-still-settings"
+      },
+      "ok": true,
+      "detail": "屏幕上有「外观」（外观 @[0.0704, 0.1363]）"
+    },
+    {
+      "id": "light-still-rows",
+      "step": {
+        "t": "expect_text",
+        "text": "iCloud备份",
+        "id": "light-still-rows"
+      },
+      "ok": true,
+      "detail": "屏幕上有「iCloud备份」（iCloud备份 @[0.1688, 0.5559]）"
+    },
+    {
+      "id": "pick-dark",
+      "step": {
+        "id": "pick-dark"
+      },
+      "ok": true,
+      "detail": "OCR「深色」@(0.786,0.218)"
+    },
+    {
+      "id": "dark-still-settings",
+      "step": {
+        "t": "expect_text",
+        "text": "导出收藏数据",
+        "id": "dark-still-settings"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导出收藏数据」（导出收藏数据 @[0.1866, 0.7234]）"
+    },
+    {
+      "id": "pick-system",
+      "step": {
+        "id": "pick-system"
+      },
+      "ok": true,
+      "detail": "OCR「跟随系统」@(0.213,0.219)"
+    },
+    {
+      "id": "pick-dark-again",
+      "step": {
+        "id": "pick-dark-again"
+      },
+      "ok": true,
+      "detail": "OCR「深色」@(0.786,0.219)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\m5set-10-appearance-before.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\m5set-11-appearance-light.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\m5set-12-appearance-dark.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\m5set-13-appearance-system.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\M5_SET_B1_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\b1\\m5set-14-appearance-dark-again.png"
+  ]
+}

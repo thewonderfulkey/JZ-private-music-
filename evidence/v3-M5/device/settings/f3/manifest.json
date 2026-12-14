@@ -1,0 +1,60 @@
+{
+  "case": "M5_SET_F3",
+  "captured_at": "2026-12-15T02:25:16+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-diagnostics",
+      "step": {
+        "id": "scroll-diagnostics"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "open-diagnostics",
+      "step": {
+        "id": "open-diagnostics"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "diagnostics-last-launch",
+      "step": {
+        "t": "expect_text",
+        "text": "上次启动停在",
+        "id": "diagnostics-last-launch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「上次启动停在」（上次启动停在： @[0.1989, 0.2414]）"
+    },
+    {
+      "id": "last-launch-dirty",
+      "step": {
+        "t": "expect_text",
+        "text": "未正常退出",
+        "id": "last-launch-dirty"
+      },
+      "ok": true,
+      "detail": "屏幕上有「未正常退出」（（未正常退出，可能是 @[0.676, 0.242]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\f3\\M5_SET_F3_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\f3\\M5_SET_F3_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\f3\\M5_SET_F3_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\f3\\m5set-f20-diagnostics-crash.png",
+    "evidence\\v3-M5\\device\\settings\\f3\\M5_SET_F3_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\f3\\M5_SET_F3_probe_05.png"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "case": "M5_SET_D2",
+  "captured_at": "2026-12-15T02:12:17+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "car-autoplay-on",
+      "step": {
+        "id": "car-autoplay-on"
+      },
+      "ok": true,
+      "detail": "OCR「车载自动播放」@(0.875,0.328)"
+    },
+    {
+      "id": "scroll-recognize",
+      "step": {
+        "id": "scroll-recognize"
+      },
+      "ok": true,
+      "detail": "第 3 屏找到「聆听时长」@y=0.49"
+    },
+    {
+      "id": "recognize-12",
+      "step": {
+        "id": "recognize-12"
+      },
+      "ok": true,
+      "detail": "OCR「12 秒」@(0.212,0.574)"
+    },
+    {
+      "id": "scroll-downloads",
+      "step": {
+        "id": "scroll-downloads"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「保存位置」@y=0.51"
+    },
+    {
+      "id": "wifi-only-on",
+      "step": {
+        "id": "wifi-only-on"
+      },
+      "ok": true,
+      "detail": "OCR「仅Wi-Fi下载」@(0.875,0.307)"
+    },
+    {
+      "id": "bg-download-on",
+      "step": {
+        "id": "bg-download-on"
+      },
+      "ok": true,
+      "detail": "OCR「后台下载」@(0.837,0.372)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\m5set-d10-after-relaunch.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\m5set-d11-recognize-20-after-relaunch.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\m5set-d12-recognize-12.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\m5set-d13-downloads-after-relaunch.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\M5_SET_D2_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\d2\\m5set-d14-downloads-restored.png"
+  ]
+}

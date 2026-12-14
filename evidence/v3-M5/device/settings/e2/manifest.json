@@ -1,0 +1,115 @@
+{
+  "case": "M5_SET_E2",
+  "captured_at": "2026-12-15T02:20:42+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "temp-favorite-present",
+      "step": {
+        "t": "expect_text",
+        "text": "晴天",
+        "id": "temp-favorite-present"
+      },
+      "ok": true,
+      "detail": "屏幕上有「晴天」（晴天 @[0.0776, 0.2469]）"
+    },
+    {
+      "id": "pre-favorite-present",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "pre-favorite-present"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1535, 0.3247]）"
+    },
+    {
+      "id": "unfavorite-temp",
+      "step": {
+        "id": "unfavorite-temp"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.908,0.247)"
+    },
+    {
+      "id": "temp-favorite-gone",
+      "step": {
+        "t": "expect_no_text",
+        "text": "晴天",
+        "id": "temp-favorite-gone"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「晴天」；本屏 OCR: 02:20 / 974 / 我喜欢的音乐 / 1首 / 随机 / 播放全部"
+    },
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-data",
+      "step": {
+        "id": "scroll-data"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「搜索历史」@y=0.68"
+    },
+    {
+      "id": "clear-search-history",
+      "step": {
+        "id": "clear-search-history"
+      },
+      "ok": true,
+      "detail": "OCR「搜索历史」@(0.856,0.608)"
+    },
+    {
+      "id": "search-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "search-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "confirm-clear-search",
+      "step": {
+        "id": "confirm-clear-search"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\m5set-e10-favorites-with-temp.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\m5set-e11-temp-removed.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\m5set-e12-data.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\m5set-e13-search-confirm.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\M5_SET_E2_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\e2\\m5set-e14-search-cleared.png"
+  ]
+}

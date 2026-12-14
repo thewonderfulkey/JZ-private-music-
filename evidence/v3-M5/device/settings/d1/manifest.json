@@ -1,0 +1,178 @@
+{
+  "case": "M5_SET_D1",
+  "captured_at": "2026-12-15T02:11:00+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "car-autoplay-off",
+      "step": {
+        "id": "car-autoplay-off"
+      },
+      "ok": true,
+      "detail": "OCR「车载自动播放」@(0.875,0.328)"
+    },
+    {
+      "id": "scroll-heartbeat",
+      "step": {
+        "id": "scroll-heartbeat"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「熟悉度」@y=0.27"
+    },
+    {
+      "id": "scroll-recognize",
+      "step": {
+        "id": "scroll-recognize"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「聆听时长」@y=0.25"
+    },
+    {
+      "id": "recognize-20",
+      "step": {
+        "id": "recognize-20"
+      },
+      "ok": true,
+      "detail": "OCR「20 秒」@(0.785,0.215)"
+    },
+    {
+      "id": "scroll-downloads",
+      "step": {
+        "id": "scroll-downloads"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「保存位置」@y=0.52"
+    },
+    {
+      "id": "wifi-only-row",
+      "step": {
+        "t": "expect_text",
+        "text": "仅Wi-Fi下载",
+        "id": "wifi-only-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「仅Wi-Fi下载」（仅 Wi-Fi下载 @[0.1853, 0.3511]）"
+    },
+    {
+      "id": "bg-download-row",
+      "step": {
+        "t": "expect_text",
+        "text": "后台下载",
+        "id": "bg-download-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「后台下载」（后台下载 @[0.148, 0.4163]）"
+    },
+    {
+      "id": "downloaded-count",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载",
+        "id": "downloaded-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载」（已下载1首 @[0.1662, 0.4736]）"
+    },
+    {
+      "id": "save-location-row",
+      "step": {
+        "t": "expect_text",
+        "text": "保存位置",
+        "id": "save-location-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「保存位置」（保存位置 @[0.1467, 0.5235]）"
+    },
+    {
+      "id": "open-save-location",
+      "step": {
+        "id": "open-save-location"
+      },
+      "ok": true,
+      "detail": "OCR「保存位置」@(0.147,0.523)"
+    },
+    {
+      "id": "sheet-default",
+      "step": {
+        "t": "expect_text",
+        "text": "恢复默认",
+        "id": "sheet-default"
+      },
+      "ok": true,
+      "detail": "屏幕上有「恢复默认」（恢复默认 @[0.4992, 0.7277]）"
+    },
+    {
+      "id": "sheet-new-folder",
+      "step": {
+        "t": "expect_text",
+        "text": "新建文件夹",
+        "id": "sheet-new-folder"
+      },
+      "ok": true,
+      "detail": "屏幕上有「新建文件夹」（新建文件夹 @[0.4996, 0.7854]）"
+    },
+    {
+      "id": "close-save-location",
+      "step": {
+        "id": "close-save-location"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.639)"
+    },
+    {
+      "id": "wifi-only-off",
+      "step": {
+        "id": "wifi-only-off"
+      },
+      "ok": true,
+      "detail": "OCR「仅 Wi-Fi下载」@(0.875,0.351)"
+    },
+    {
+      "id": "bg-download-off",
+      "step": {
+        "id": "bg-download-off"
+      },
+      "ok": true,
+      "detail": "OCR「后台下载」@(0.838,0.416)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d00-top.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d01-car-off.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d02-heartbeat.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d03-recognize.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d04-recognize-20.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d05-downloads-group.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_13.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d06-save-location-sheet.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_14.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_15.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_16.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d07-back-from-sheet.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_17.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d08-wifi-off.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\M5_SET_D1_probe_18.png",
+    "evidence\\v3-M5\\device\\settings\\d1\\m5set-d09-bg-off.png"
+  ]
+}

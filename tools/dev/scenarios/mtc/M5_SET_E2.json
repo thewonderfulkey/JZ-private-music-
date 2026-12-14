@@ -1,8 +1,25 @@
 [
   {"t": "launch", "bundle": "com.jz.musichelper"},
   {"t": "sleep", "ms": 6500},
-  {"t": "shot", "name": "m5set-e10-before-unfavorite"},
-  {"t": "tap", "x": 0.69, "y": 0.865, "id": "favorite-off-mini"},
+  {"t": "tap_text", "text": "收藏", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-favorites"},
   {"t": "sleep", "ms": 1800},
-  {"t": "shot", "name": "m5set-e11-unfavorited"}
+  {"t": "shot", "name": "m5set-e10-favorites-with-temp"},
+  {"t": "expect_text", "text": "晴天", "id": "temp-favorite-present"},
+  {"t": "expect_text", "text": "你比从前快乐", "id": "pre-favorite-present"},
+  {"t": "tap_text", "text": "晴天", "region": [0, 0.15, 1, 0.85], "offset": [0.83, 0], "timeout": 8, "id": "unfavorite-temp"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5set-e11-temp-removed"},
+  {"t": "expect_no_text", "text": "晴天", "id": "temp-favorite-gone"},
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "scroll_to", "text": "搜索历史", "max": 10, "id": "scroll-data"},
+  {"t": "sleep", "ms": 800},
+  {"t": "shot", "name": "m5set-e12-data"},
+  {"t": "tap_text", "text": "搜索历史", "offset": [0.71, 0], "timeout": 8, "id": "clear-search-history"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "shot", "name": "m5set-e13-search-confirm"},
+  {"t": "expect_text", "text": "确认清空", "id": "search-confirm-dialog"},
+  {"t": "tap_text", "text": "确认清空", "timeout": 8, "id": "confirm-clear-search"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5set-e14-search-cleared"}
 ]

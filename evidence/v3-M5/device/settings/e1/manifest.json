@@ -1,0 +1,169 @@
+{
+  "case": "M5_SET_E1",
+  "captured_at": "2026-12-15T02:18:19+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-discover",
+      "step": {
+        "id": "tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "open-search",
+      "step": {
+        "id": "open-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.303,0.155)"
+    },
+    {
+      "id": "pick-candidate",
+      "step": {
+        "id": "pick-candidate"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.075,0.646)"
+    },
+    {
+      "id": "results-summary",
+      "step": {
+        "t": "expect_text",
+        "text": "去重",
+        "region": [
+          0,
+          0.2,
+          1,
+          0.3
+        ],
+        "id": "results-summary"
+      },
+      "ok": true,
+      "detail": "屏幕上有「去重」（20·合并80 条·去重12 条 @[0.7047, 0.2654]）"
+    },
+    {
+      "id": "favorite-from-result",
+      "step": {
+        "id": "favorite-from-result"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.908,0.309)"
+    },
+    {
+      "id": "tab-settings",
+      "step": {
+        "id": "tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "scroll-storage",
+      "step": {
+        "id": "scroll-storage"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「iCloud备份」@y=0.56"
+    },
+    {
+      "id": "export-button",
+      "step": {
+        "t": "expect_text",
+        "text": "导出收藏数据",
+        "id": "export-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导出收藏数据」（导出收藏数据 @[0.187, 0.7234]）"
+    },
+    {
+      "id": "backup-readback-row",
+      "step": {
+        "t": "expect_text",
+        "text": "当前状态",
+        "id": "backup-readback-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「当前状态」（当前状态：下载与导入的音乐不随icloud 备份 @[0.3842, 0.6739]）"
+    },
+    {
+      "id": "icloud-on",
+      "step": {
+        "id": "icloud-on"
+      },
+      "ok": true,
+      "detail": "OCR「iCloud备份」@(0.859,0.556)"
+    },
+    {
+      "id": "icloud-on-copy",
+      "step": {
+        "t": "expect_text",
+        "text": "已开启",
+        "id": "icloud-on-copy"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已开启」（已开启：下载与导入的音乐会随 icloud 备份，换机或重装能恢 @[0.4907, 0.6113]）"
+    },
+    {
+      "id": "icloud-off",
+      "step": {
+        "id": "icloud-off"
+      },
+      "ok": true,
+      "detail": "OCR「iCloud备份」@(0.859,0.556)"
+    },
+    {
+      "id": "icloud-off-copy",
+      "step": {
+        "t": "expect_text",
+        "text": "已关闭",
+        "id": "icloud-off-copy"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已关闭」（已关闭 @[0.1196, 0.6115]）"
+    },
+    {
+      "id": "tap-export",
+      "step": {
+        "id": "tap-export"
+      },
+      "ok": true,
+      "detail": "OCR「导出收藏数据」@(0.187,0.723)"
+    },
+    {
+      "id": "export-note",
+      "step": {
+        "t": "expect_text",
+        "text": "已导出到",
+        "id": "export-note"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已导出到」（已导出到「文件〉JZ 音乐〉诊断』： @[0.3041, 0.7721]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_01.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_02.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_03.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\m5set-e01-results.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_04.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_05.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\m5set-e02-favorite-added.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_06.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_07.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\m5set-e03-storage-top.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_08.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_09.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_10.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\m5set-e04-icloud-on.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_11.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_12.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\m5set-e05-icloud-off.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_13.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_14.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\m5set-e06-export-note.png",
+    "evidence\\v3-M5\\device\\settings\\e1\\M5_SET_E1_probe_15.png"
+  ]
+}
