@@ -464,8 +464,8 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
     base = evidence / "device" / "import"
     issues: list[str] = []
     runs: dict[str, dict] = {}
-    minimums = (("a", 10), ("b", 3), ("c", 5), ("d", 5), ("e", 5),
-                ("f", 2), ("g", 4), ("h", 3), ("i", 4))
+    minimums = (("a", 10), ("b", 3), ("q", 4), ("q2", 2), ("c", 5), ("d", 5), ("e", 5),
+                ("f", 2), ("g", 4), ("h", 3), ("i", 4), ("c2", 10))
     for name, minimum in minimums:
         path = base / name / "manifest.json"
         if not path.is_file():
@@ -524,13 +524,206 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
     shots = sorted(base.rglob("*.png"))
     if len(shots) < 15:
         issues.append(f"真机导入截图少于 15 张（实际 {len(shots)}）")
+
+    # ── 存储自检清理前后（旧版未迁移 688 首不得被误删）──
+    storage: dict = {}
+    before_path = base / "i" / "storage-before.json"
+    after_path = base / "i" / "storage-after.json"
+    if not (before_path.is_file() and after_path.is_file()):
+        issues.append("缺 i/storage-before.json 或 i/storage-after.json")
+    else:
+        try:
+            before = json.loads(before_path.read_text(encoding="utf-8"))
+            after = json.loads(after_path.read_text(encoding="utf-8"))
+            orphan_bytes = 2 * 1024 * 1024
+            checks = {
+                "seeds_before_present": all(before.get("seeds_present", {}).values()),
+                "seeds_after_gone": not any(after.get("seeds_present", {}).values()),
+                "legacy_before_intact": before.get("legacy_files_present") == before.get(
+                    "legacy_record_count") and (before.get("legacy_record_count") or 0) >= 100,
+                "legacy_after_intact": after.get("legacy_files_present") == before.get(
+                    "legacy_record_count"),
+                "new_records_kept": after.get("new_record_count") == before.get(
+                    "new_record_count") and after.get("new_record_titles") == before.get(
+                    "new_record_titles"),
+                "trash_cleared": (before.get("trash_bytes") or 0) > 0 and after.get(
+                    "trash_bytes") == 0,
+                "only_orphan_removed": (before.get("music_file_count", 0) - after.get(
+                    "music_file_count", 0)) == 1,
+                "music_bytes_delta_only_orphan": (
+                    before.get("directory_bytes", {}).get("Download/Music", 0)
+                    - after.get("directory_bytes", {}).get("Download/Music", 0)) == orphan_bytes,
+            }
+            storage = {
+                "checks": checks,
+                "before": {k: before.get(k) for k in
+                           ("music_file_count", "legacy_record_count", "legacy_files_present",
+                            "new_record_count", "trash_bytes")},
+                "after": {k: after.get(k) for k in
+                          ("music_file_count", "legacy_record_count", "legacy_files_present",
+                           "new_record_count", "trash_bytes")},
+                "sha256_before": sha256(before_path),
+                "sha256_after": sha256(after_path),
+            }
+            for name, ok in checks.items():
+                if not ok:
+                    issues.append(f"存储自检安全检查未过：{name}")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"存储自检快照解析失败：{exc}")
+
+    # ── 真歌重新匹配：自动匹配命中 + 手填歌名锁定未被覆盖 ──
+    rematch: dict = {}
+    c2_path = base / "c2" / "after-rematch-record.json"
+    if not c2_path.is_file():
+        issues.append("缺 c2/after-rematch-record.json（真歌重新匹配后的记录）")
+    else:
+        try:
+            record = json.loads(c2_path.read_text(encoding="utf-8"))
+            checks = {
+                "title_locked": record.get("title") == "晴天X",
+                "auto_matched": record.get("source") == "auto-matched",
+                "has_matched_id": bool(record.get("matchedID")),
+                "lock_contains_title": "title" in (record.get("locked") or []),
+                "matched_platform_recognized": record.get("matchedPlatform") in (
+                    "qq", "kugou", "kuwo", "netease"),
+            }
+            rematch = {"checks": checks, "record": record, "sha256": sha256(c2_path)}
+            for name, ok in checks.items():
+                if not ok:
+                    issues.append(f"真歌重新匹配锁定检查未过：{name}")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"c2/after-rematch-record.json 解析失败：{exc}")
+
+    # ── 批量写回两首（G 轮）：两首都被写回且音频体不变 ──
+    batch: list[dict] = []
+    for index in (2, 3):
+        proof_file = base / "g" / f"writeback-proof-{index}.json"
+        if not proof_file.is_file():
+            issues.append(f"缺 g/writeback-proof-{index}.json")
+            continue
+        try:
+            payload = json.loads(proof_file.read_text(encoding="utf-8"))
+            checks = payload.get("checks") or {}
+            body = payload.get("audio_body") or {}
+            ok = (payload.get("verdict") == "PASS"
+                  and checks.get("audio_body_unchanged")
+                  and checks.get("third_party_can_read")
+                  and checks.get("title_matches")
+                  and checks.get("artist_matches")
+                  and body.get("fixture_sha256") != body.get("writeback_sha256"))
+            batch.append({"index": index, "ok": bool(ok), "title": payload.get(
+                "third_party_tags", {}).get("title"), "sha256": sha256(proof_file)})
+            if not ok:
+                issues.append(f"g/writeback-proof-{index}.json 未证明批量写回成功/音频体不变")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"g/writeback-proof-{index}.json 解析失败：{exc}")
+
+    # ── 补全队列真机重启续跑（Q 轮）──
+    completion: dict = {}
+    try:
+        q_before = json.loads((base / "q" / "queue-before.json").read_text(encoding="utf-8"))
+        q_run = json.loads((base / "q" / "queue-after-run.json").read_text(encoding="utf-8"))
+        q_relaunch = json.loads((base / "q" / "queue-after-relaunch.json").read_text(
+            encoding="utf-8"))
+        checks = {
+            "before_5_pending_attempt0": len(q_before) == 5 and all(
+                t.get("stage") == "pending" and t.get("attempts") == 0 for t in q_before),
+            "after_run_5_pending_attempt1": len(q_run) == 5 and all(
+                t.get("stage") == "pending" and t.get("attempts") == 1 for t in q_run),
+            "after_relaunch_persisted": len(q_relaunch) == 5 and all(
+                t.get("stage") == "pending" and t.get("attempts") == 1 for t in q_relaunch),
+        }
+        completion = {"checks": checks,
+                      "sha256_before": sha256(base / "q" / "queue-before.json"),
+                      "sha256_run": sha256(base / "q" / "queue-after-run.json"),
+                      "sha256_relaunch": sha256(base / "q" / "queue-after-relaunch.json")}
+        for name, ok in checks.items():
+            if not ok:
+                issues.append(f"补全队列重启续跑检查未过：{name}")
+    except Exception as exc:  # noqa: BLE001
+        issues.append(f"补全队列快照缺失/解析失败：{exc}")
+
+    # ── C 轮：编辑后记录里锁定已落盘且不再伪造封面旁车 ──
+    edit_lock: dict = {}
+    c_path = base / "c" / "after-edit-record.json"
+    if c_path.is_file():
+        try:
+            record = json.loads(c_path.read_text(encoding="utf-8"))
+            checks = {
+                "title_edited": record.get("title") == "导入测试一X",
+                "title_locked": "title" in (record.get("locked") or []),
+                "cover_not_fabricated": record.get("coverURL") is None,
+            }
+            edit_lock = {"checks": checks, "sha256": sha256(c_path)}
+            for name, ok in checks.items():
+                if not ok:
+                    issues.append(f"编辑/锁定检查未过：{name}")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"c/after-edit-record.json 解析失败：{exc}")
+
+    # ── F 轮：wav 只写旁车 + wav 文件本身 sha256 不变 ──
+    wav_sidecar: dict = {}
+    f_sidecar = base / "f" / "sidecar.json"
+    f_hash = base / "f" / "wav-hash.json"
+    fixture_wav = root / "tools" / "dev" / "import-fixtures" / "jzimp-05-旁车测试一.wav"
+    if not (f_sidecar.is_file() and f_hash.is_file()):
+        issues.append("缺 f/sidecar.json 或 f/wav-hash.json")
+    else:
+        try:
+            sidecar = json.loads(f_sidecar.read_text(encoding="utf-8"))
+            hashes = json.loads(f_hash.read_text(encoding="utf-8"))
+            remote_wav = hashes.get("Download/Music/未知歌手 - 【AAA】jzimp-jzimp-05-旁车测试一.wav") or {}
+            checks = {
+                "sidecar_written": "sidecar-lyric-test" in (sidecar.get("text") or ""),
+                "wav_unchanged": bool(fixture_wav.is_file()
+                                      and remote_wav.get("sha256") == sha256(fixture_wav)),
+            }
+            wav_sidecar = {"checks": checks, "sidecar_sha256": sidecar.get("sha256"),
+                           "remote_wav": remote_wav,
+                           "fixture_wav_sha256": sha256(fixture_wav)
+                           if fixture_wav.is_file() else None}
+            for name, ok in checks.items():
+                if not ok:
+                    issues.append(f"wav 旁车取证未过：{name}")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"wav 旁车取证解析失败：{exc}")
+
+    # ── H 轮：本地与在线同一首去重（已有在线来源的记录，导入同歌被跳过，记录数不变）──
+    dedupe: dict = {}
+    h_records_path = base / "h" / "records-after.json"
+    if not h_records_path.is_file():
+        issues.append("缺 h/records-after.json")
+    else:
+        try:
+            payload = json.loads(h_records_path.read_text(encoding="utf-8"))
+            checks = {
+                "record_count_stays_6": payload.get("count") == 6,
+                "existing_online_song_kept": "你比从前快乐" in (payload.get("titles") or []),
+                "existing_song_is_network_origin": "你比从前快乐" in (
+                    payload.get("network_origin_titles") or []),
+            }
+            dedupe = {"checks": checks, "count": payload.get("count"),
+                      "sha256": sha256(h_records_path)}
+            for name, ok in checks.items():
+                if not ok:
+                    issues.append(f"本地去重取证未过：{name}")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"h/records-after.json 解析失败：{exc}")
+
     return {
         "id": "device/import",
-        "command": ("python tools/dev/mtc_runner.py --case M5_IMP_A/B/C/D/E/F/G/H/I"
-                    "（HID 真点击 + OCR 判据 + 真截图）；写回用 HouseArrest 只读拉回 + 音频体 sha256 比对"),
+        "command": ("python tools/dev/mtc_runner.py --case M5_IMP_A/B/Q/Q2/C/D/E/F/G/H/I/C2"
+                    "（HID 真点击 + OCR 判据 + 真截图）；写回/去重/队列/存储自检用 HouseArrest 只读拉回核对"),
         "ok": not issues,
         "runs": runs,
         "writeback_proof": proof,
+        "batch_writeback_proofs": batch,
+        "storage_audit": storage,
+        "real_song_rematch": rematch,
+        "completion_queue": completion,
+        "edit_lock": edit_lock,
+        "wav_sidecar": wav_sidecar,
+        "dedupe": dedupe,
         "shots": [str(path.relative_to(root)) for path in shots],
         "missing_result_lines": issues,
     }

@@ -96,18 +96,18 @@
 
 | # | 判据 | 判据实现 | FR |
 |---|---|---|---|
-| S3-1 | 导入入口唯一（系统选择器多选 + App 目录浏览）；有进度、可取消、不残留 | `ImportServing` 唯一入口；新闸 **G20 导入第二源**（Features 不许自建导入引擎/标签写入口/第二份列表）；`ImportEngineTests`（取消 → 暂存与记录均不残留；失败不半条）；`ImportUITests`（选 5 个文件出现在下载页） | LIB-001 |
-| S3-2 | 导入后读标签（歌名/歌手/专辑/时长/封面/歌词）；缺失项进补全队列 | `TagReadingPort` 假件 + `ImportEngineTests` 逐字段（全有/全空/部分）；读标失败 → 记录保留 + 进补全，不丢文件 | LIB-002 |
-| S3-3 | 补全队列有状态（pending/processing/done/failed）+ 预算 + 失败上限 + 落盘恢复；不是常驻全量重跑 | `MetadataCompletionQueueTests`：新实例从 pending 续（done 不重跑）、单轮预算上限、单条失败上限 → failed、落盘 `Data/MetadataQueue.json`；重启不从头扫 | LIB-002 |
-| S3-4 | 元数据编辑：歌名必填/歌手/专辑/封面（相册选）；手填锁定不被自动匹配覆盖；保存即时生效 | `MetadataOverrideTests`（锁定字段不被 matched 覆盖、解锁后可覆盖、歌名为空拒绝）；`MetadataEditorUITests` | LIB-003 |
-| S3-5 | 对齐检查：逐字段显示 一致/不一致/缺失/空；「以文件为准」用文件覆盖列表 | `AlignmentCheckerTests`（字段×状态组合表）；`MetadataEditorUITests`（不一致 → 以文件为准后列表更新） | LIB-004 |
-| S3-6 | 写回只替换标签帧、**音频体一字节不改**；失败保留原文件；写完回读校验；自报成功但读回不一致记失败 | `TagWritebackTests`：mp3/flac/m4a fixture 写回前后**音频体 sha256 相同**、回读字段相等、时长不变；注入「读回不一致」→ `.failed`；写失败 → 原文件 sha256 不变；见 §1.6.1 取证口径 | LIB-005 |
-| S3-7 | 不支持的容器（ogg/wav/ape）只写旁车并明确告知，不假装成功 | `TagWritebackTests`（wav → `.sidecarOnly`、不原地写文件、记录写明旁车）；UI 文案 | LIB-006 |
-| S3-8 | 批量写回/批量编辑：进度可见、可停止；停止后已完成项保留 | `WritebackBatchTests` + UI 用例（停止后前半完成、后半未做） | LIB-007 |
-| S3-9 | 本地与在线同一首去重（复用 `NameMatch` 原语，不新造相似度口径） | `LocalDedupeTests`（导入一首已收藏的在线歌 → 不重复成两条；同歌手另一首不误合）；G20 抓第二套相似度 | LIB-008 |
-| S3-10 | 存储自检：各目录占用/孤儿/废纸篓/导入暂存/tmp；安全清理（二次确认），列表歌曲不受影响 | `StorageAuditTests`（假目录树 3 类垃圾）+ `StorageAuditUITests`（清理后列表不变） | DATA-004 |
-| S3-11 | 断言数只增不减、0 skip | `test_baseline.txt` 抬到 S3 实测值 | NFR-TEST-002 |
-| S3-12 | 模拟器 UI 用例全绿 + 真机导入/编辑/写回冒烟（AFC 拉回文件第三方可读、时长不变） | CI simulator job + `evidence/v3-M5/device/import/` | LIB-001/005 |
+| S3-1 | 导入入口唯一（系统选择器多选 + App 目录浏览）；有进度、可取消、不残留 | `ImportServing` 唯一入口；新闸 **G20 导入第二源**；`ImportEngineTests`（11 用例）；UI `ImportMetadataUITests`（入口/关闭）；真机 A 轮（App 目录导入 5 首，17/17）。**缺口**：系统「选择文件」选择器仅模拟器点开入口 | LIB-001 |
+| S3-2 | 导入后读标签（歌名/歌手/专辑/时长/封面/歌词）；缺失项进补全队列 | `ImportEngineTests` 逐字段（全有/全空/部分）+ 读标失败保留；真机 A/D 读标签、缺失进补全 | LIB-002 |
+| S3-3 | 补全队列有状态（pending/processing/done/failed）+ 预算 + 失败上限 + 落盘恢复；不是常驻全量重跑 | `MetadataCompletionQueueTests`（12 用例）；真机 Q/Q2：5 pending attempts 0 → 一轮后 attempts 1/no-match 仍 pending → 重启后仍 5 pending（`MetadataQueue.json` 落盘核对） | LIB-002 |
+| S3-4 | 元数据编辑：歌名必填/歌手/专辑/封面（相册选）；手填锁定不被自动匹配覆盖；保存即时生效 | `MetadataOverridesTests`（12 用例）；真机 C 轮编辑+锁定落盘；真机 C2 轮《晴天》重新匹配**真的命中**（qq matchedID）后锁定歌名仍是`晴天X`。**缺口**：相册选封面未真机点 | LIB-003 |
+| S3-5 | 对齐检查：逐字段显示 一致/不一致/缺失/空；「以文件为准」用文件覆盖列表 | `AlignmentCheckerTests`（11 用例）；真机 D 轮：改 Y → 不一致 → 以文件为准 → 一致/列表回到`导入测试二`；真机发现并修「只改歌名伪造封面旁车」 | LIB-004 |
+| S3-6 | 写回只替换标签帧、**音频体一字节不改**；失败保留原文件；写完回读校验；自报成功但读回不一致记失败 | `TagWritebackTests`（24 用例：mp3/flac/m4a 音频体逐字节相等、stco +delta、回读/失败注入、ffmpeg 真夹具 ID3 UTF-16 回归）；真机 E 轮 `writeback-proof.json`（AFC 拉回：audio body sha256 相等、ffmpeg 读 title=`导入测试一X`、时长不变） | LIB-005 |
+| S3-7 | 不支持的容器（ogg/wav/ape）只写旁车并明确告知，不假装成功 | `TagWritebackTests.testWavIsSidecarOnly`；真机 F 轮：`只写旁车 1 首`，wav sha256 不变，lrc 旁车落盘（`f/sidecar.json`） | LIB-006 |
+| S3-8 | 批量写回/批量编辑：进度可见、可停止；停止后已完成项保留 | `WritebackBatchTests`（4 用例：批量全写 + 停止后已完成保留、不开始下一首）；`BatchWritebackSheet`（进度/停止/结果）；UI `testBatchWritebackEntryOpensSheetAndShowsReport`；真机 G 轮批量写回 2 首（`g/writeback-proof-{2,3}.json`）。**缺口**：小文件瞬间完成，真机截不到进行中态；停止由 Domain 单测证明 | LIB-007 |
+| S3-9 | 本地与在线同一首去重（复用 `NameMatch` 原语，不新造相似度口径） | `LocalDedupeTests`（9 用例）；G20 抓第二套相似度；真机 H 轮：本地文件与在线来源记录《你比从前快乐》同元数据 → `跳过重复 1 首`、记录数仍 6 | LIB-008 |
+| S3-10 | 存储自检：各目录占用/孤儿/废纸篓/导入暂存/tmp；安全清理（二次确认），列表歌曲不受影响 | `StorageAuditRules` + `StorageAuditTests`（8 用例：旧版记录保护、读坏保守跳孤儿、四类判定、隐藏/阈值）；UI `testStorageAuditSheetShowsDirectoriesAndCloses`；真机 I 轮前后快照：四类 5.1MB → 0，旧版 688/688 仍在、新记录 6 不变、只少 2MB 孤儿；`.Trash` 与隐藏 `.jz-tag-*.tmp` 可扫 | DATA-004 |
+| S3-11 | 断言数只增不减、0 skip | `test_baseline.txt` 464 → **477**（实测 477，0 失败） | NFR-TEST-002 |
+| S3-12 | 模拟器 UI 用例全绿 + 真机导入/编辑/写回冒烟（AFC 拉回文件第三方可读、时长不变） | CI simulator job（26 条 UI 用例）+ `evidence/v3-M5/device/import/`（A/B/Q/Q2/C/D/E/F/G/H/I/C2 全 PASS + 只读拉回核对） | LIB-001/005 |
 
 ### 1.6.1 「音频体一字节不改」取证口径（S3-6 的硬定义）
 

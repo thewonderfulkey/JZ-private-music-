@@ -29,6 +29,7 @@ SEEDS = {
     "Download/Music/zz-自检孤儿-可删.mp3": 2 * 1024 * 1024,
     "Cache/ImportStaging/zz-自检暂存-可删.mp3": 128 * 1024,
     "Cache/Audio/zz-自检临时-可删.tmp": 64 * 1024,
+    ".Trash/zz-自检废纸篓-可删.txt": 128 * 1024,
 }
 TEST_MARKERS = ("jzimp", "导入测试", "无损测试", "旁车测试", "zz-自检")
 

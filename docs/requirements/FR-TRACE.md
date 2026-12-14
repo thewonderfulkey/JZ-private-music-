@@ -205,19 +205,29 @@
 
 | FR | 判据实现位置 | 证据 | 状态 |
 |---|---|---|---|
-| FR-LIB-001 导入：选择器多选 + App 目录浏览；有进度、可取消 | `ImportEngineTests`（11 用例：成功 3 个进度 1/3→3/3、暂存必空、不支持/超大/stage 失败三档、重名加序号、中途取消只留已完成、批量插入失败回滚、去重跳过、封面旁车）；UI `ImportMetadataUITests`（下载页「⋯→导入本地音乐」入口）；闸 **G20 导入第二源**（Features 不许造导入引擎/自己拷文件） | 本片 `swift-test.txt` / `build/v3-uitest.log` | **通过（自动）**（真机 A 轮：导入 5 个文件出现在下载页） |
-| FR-LIB-002 读标签 + 补全队列有状态/预算/失败上限/落盘恢复 | `ImportEngineTests`（缺字段仍导入并进补全）、`MetadataCompletionQueueTests`（12 用例：新实例从 pending/processing 续、done 不重跑、同 TrackID 幂等、预算 limit、失败上限 3 次才 failed、超上限先丢最旧 done、读坏降级不崩）、`MetadataMatchingLive`（复用 SearchEngine + IdentityEngine） | `swift-test.txt`、`Data/MetadataQueue.json` | **通过（自动）**（真机 B 轮：杀进程重启后补全从断点继续） |
-| FR-LIB-003 元数据编辑 + 手填锁定不被自动覆盖 | `MetadataOverridesTests`（12 用例：空歌名拒绝、改过的字段入 `TrackMeta.locked`、锁定字段 merge 不被覆盖、解锁后被覆盖、matched 空字段不倒退）；UI `MetadataEditorScreen`（逐字段锁定开关） | `swift-test.txt` / `v3-uitest.log` | **通过（自动）**（真机 C 轮：手改歌名→重新匹配→歌名不变） |
-| FR-LIB-004 对齐检查逐字段 一致/不一致/缺失/空 + 以文件为准 | `AlignmentCheckerTests`（11 用例：字段×状态组合、facts nil/unreadable 全 missing 且不假装一致、以文件为准不覆盖空字段）；UI 编辑器对齐面板 | 同上 | **通过（自动）**（真机 D 轮：改文件标签后显示不一致 → 以文件为准 → 列表更新） |
-| FR-LIB-005 写回只替换标签帧、音频体一字节不改、回读校验、失败保留原文件 | `TagWritebackTests`（23 用例：mp3/flac/m4a faststart/m4a moov-tail 写回前后**音频体逐字节相等**、`mdat` payload 不变、stco 整体 +delta 且 stts/stsc/stsz 不变、回读字段相等、时长不变、幂等、注入回读不一致→failed、注入音频体被改→failed、写失败原文件不变）；`TagWriteback.perform` 三道闸 | `swift-test.txt`、`Fixtures/Tags/*`、`tools/dev/make_tag_fixtures.py` | **通过（自动）**（真机 E 轮：AFC 拉回文件第三方工具可读、时长不变） |
-| FR-LIB-006 不支持容器只写旁车并明确告知 | `TagWritebackTests.testWavIsSidecarOnly`（wav → `.sidecarOnly`、文件不原地改）；`TagWritingLive` 返回 `.sidecarOnly` → `LocalLibrary.writeback` 写 Cover/Lyrics 旁车并计入报告 | 同上 | **通过（自动）**（真机 F 轮：wav 导入→写回提示只写旁车） |
-| FR-LIB-007 批量写回/批量编辑有进度可停止 | `LocalLibrary.writeback(_:)` 逐条广播 `WritebackProgress`、`stopWriteback()` 在条间检查；UI 写回进度条 + 停止按钮 | `v3-uitest.log` | **通过（自动）**（真机 G 轮：10 首批量写回中途停止，已完成的保留） |
-| FR-LIB-008 本地与在线同一首去重（复用身份引擎） | `LocalDedupeTests`（9 用例：同歌手同歌名同时长判重、不同歌手不判重、live/remix 版本类不同不判重、时长差超容差判重拒绝、双向 verdict）；`LocalDedupe` 只用 `IdentityEngine.verdict`（G20 抓第二套相似度） | `swift-test.txt`、`gates.txt` | **通过（自动）**（真机 H 轮：导入一首已收藏在线歌不重复成两条） |
-| FR-DATA-004 存储自检 + 安全清理（二次确认） | `LocalLibrary.storageAudit/cleanStorage`（孤儿/废纸篓/暂存/tmp 四类，孤儿只算 ≥1MB 且不在任何记录路径里，含旁车路径）；UI `StorageAuditSheet`（8 目录占用 + 4 类垃圾 + 二次确认） | `v3-uitest.log` | **通过（自动）**（真机 I 轮：自检列出三类垃圾并清理，列表歌曲不受影响） |
+| FR-LIB-001 导入：选择器多选 + App 目录浏览；有进度、可取消 | `ImportEngineTests`（11 用例：进度 1/3→3/3、暂存必空、不支持/超大/stage 失败三档、重名加序号、中途取消只留已完成、批量插入失败回滚、去重跳过、封面旁车）；UI `ImportMetadataUITests`（入口/关闭）；闸 **G20 导入第二源** | `swift-test.txt`（477/0）、`simulator/build/v3-uitest.log`（26 条）、`device/import/a/manifest.json`（17/17） | **已验（自动 + 真机 A）**：真机从 App 目录导入 5 首，报告`导入 5 首`、下载页 5 首出现、`Cache/ImportStaging` 空。**缺口**：系统「选择文件」选择器只在模拟器点开入口，真机未选文件 |
+| FR-LIB-002 读标签 + 补全队列有状态/预算/失败上限/落盘恢复 | `ImportEngineTests`（缺字段进补全）、`MetadataCompletionQueueTests`（12 用例：pending/processing 续跑、done 不重跑、幂等、预算、失败上限 3 次、超上限先丢旧 done、读坏降级）；`MetadataMatchingLive`（复用 SearchEngine + IdentityEngine） | `swift-test.txt`；Q/Q2 真机：`q/queue-before.json`（5 pending/attempts 0）→ `q/queue-after-run.json`（5 pending/attempts 1/no-match）→ `q/queue-after-relaunch.json`（重启后仍 5 pending/attempts 1）；`q/`、`q2/` manifest + 截图 | **已验（自动 + 真机 Q/Q2）**：队列落盘、跑一轮失败计数、杀进程重启后续跑。**口径**：假夹具在线无命中（no-match），队列状态与重启由 Q/Q2 证；真歌「自动匹配命中」由 C2 证 |
+| FR-LIB-003 元数据编辑 + 手填锁定不被自动覆盖 | `MetadataOverridesTests`（12 用例：空歌名拒绝、改过字段入 locked、锁定字段 merge 不被覆盖、解锁后被覆盖、matched 空字段不倒退）；UI `MetadataEditorScreen` | `swift-test.txt`；真机 C（18/18）：`c/after-edit-record.json`（title=导入测试一X、locked=[title]、coverURL=null）；真机 C2（23/23）：`c2/after-rematch-record.json`（《晴天》重新匹配命中 `source=auto-matched`/`matchedPlatform=qq`/`matchedID=0039MnYb0qxYhV`，锁定后 title 仍 `晴天X`） | **已验（自动 + 真机 C/C2）**：手改保存、锁定落盘、真歌自动匹配命中后仍不被覆盖。**缺口**：相册选封面未真机点（模拟器/单测覆盖） |
+| FR-LIB-004 对齐检查逐字段 一致/不一致/缺失/空 + 以文件为准 | `AlignmentCheckerTests`（11 用例：字段×状态组合、facts nil/unreadable 全 missing 不假装一致、以文件为准不覆盖空字段）；UI 编辑器对齐面板；真机 D 发现并修「只改歌名伪造封面旁车」 | `swift-test.txt`；`device/import/d/manifest.json`（15/15）+ 截图（不一致 → 以文件为准 → 一致）；`WritebackBatchTests.testManualEditWithoutNewCoverDoesNotFabricateCoverURL` | **已验（自动 + 真机 D）**：改「导入测试二」为 Y → 逐字段不一致 → 以文件为准 → 不一致消失、列表回到`导入测试二` |
+| FR-LIB-005 写回只替换标签帧、音频体一字节不改、回读校验、失败保留原文件 | `TagWritebackTests`（24 用例：mp3/flac/m4a faststart/m4a moov-tail 音频体逐字节相等、stco 整体 +delta、回读字段相等、时长不变、幂等、注入回读不一致/音频体被改/failed 保留原文件；含 ffmpeg 真夹具 ID3 UTF-16 回归）；`TagWriteback.perform` 三道闸 | `swift-test.txt`；`device/import/writeback-proof.json`（AFC 拉回 vs fixture：audio body sha256 相等、ffmpeg 读到 title=导入测试一X/artist=测试歌手甲/album=导入专辑、时长 3s）；E 轮 9/9 + 截图 | **已验（自动 + 真机 E）**：真机修掉 ID3 UTF-16 剥尾 0 bug 后写回成功、第三方可读、音频体一字节不改 |
+| FR-LIB-006 不支持容器只写旁车并明确告知 | `TagWritebackTests.testWavIsSidecarOnly`；`TagWritingLive` `.sidecarOnly` → `LocalLibrary.writeback` 写旁车并计入报告；UI 报告`只写旁车` | `swift-test.txt`；真机 F（10/10）：`f/sidecar.json`（lrc 内容 `sidecar-lyric-test`）、`f/wav-hash.json`（wav sha256 == fixture）、截图 m5imp-94 | **已验（自动 + 真机 F）**：wav 写回提示`只写旁车 1 首`，wav 本身字节不变，歌词旁车落盘 |
+| FR-LIB-007 批量写回/批量编辑有进度可停止 | `LocalLibrary.writeback(_:)` 逐条广播 `WritebackProgress`、`stopWriteback()` 条间检查；`WritebackBatchTests`（4 用例：两首全写/报告计数；**停止后已完成保留、不再开始下一首**）；`BatchWritebackSheet`（进度/停止/停止提示/报告）；UI `testBatchWritebackEntryOpensSheetAndShowsReport` | `swift-test.txt`；`simulator/build/v3-uitest.log`；真机 G（10/10）：`g/writeback-proof-2.json`、`g/writeback-proof-3.json`（两首音频体不变、文件字节已变）、截图 a3/a4/a5 | **已验（自动 + 真机 G）**：批量写回 2 首成功、进度/报告弹层正常；**缺口**：2 首小文件瞬间写完，真机截不到进行中态，停止语义由 Domain 单测证明 |
+| FR-LIB-008 本地与在线同一首去重（复用身份引擎） | `LocalDedupeTests`（9 用例：同歌手同歌名同时长判重、不同歌手/版本类/超容差不判重、双向 verdict）；`LocalDedupe` 只用 `IdentityEngine.verdict`（G20 抓第二套相似度） | `swift-test.txt`；真机 H（11/11）：导入与已下载在线歌《你比从前快乐》（origin=network，184s）同元数据的本地 mp3 → `跳过重复 1 首`；`h/records-after.json`（count=6、在线记录仍在） | **已验（自动 + 真机 H）**：本地文件命中在线来源记录，被跳过、不新增第二条 |
+| FR-DATA-004 存储自检 + 安全清理（二次确认） | `StorageAuditRules`（旧版 688 条记录引用保护+读坏保守跳过孤儿；四类判定；隐藏/阈值）+ `StorageAuditTests`（8 用例）；`LocalStorageAuditLive` 不跳过隐藏文件（`.Trash`/`.jz-tag-*.tmp`）、`directoryBytes` 按受检目录归并；UI `StorageAuditSheet`（8 目录 + 4 类 + 二次确认） | `swift-test.txt`；UI `testStorageAuditSheetShowsDirectoriesAndCloses`；真机 I（16/16）：`i/storage-before.json`（四类垃圾均非零、旧版 688/688 在、新记录 6）→ `i/storage-after.json`（四类归零、旧版 688/688 仍在、新记录 6 不变、`Download/Music` 只少 2MB 孤儿、废纸篓清空）；截图 m5imp-80/81/82/83/84 | **已验（自动 + 真机 I）**：真机先验证「旧版未迁移歌曲不会被当孤儿」再清理四类垃圾；列表歌曲不受影响。**备注**：首次 I 轮清理把 `.Trash` 旧版留下的 9 个诊断包（2.9MB）一并清掉；最终轮用自造 `.Trash/zz-自检废纸篓-可删.txt` 取证 |
 
 | 闸 | 抓什么 | 考试 | 证据 |
 |---|---|---|---|
 | **G20** | 导入第二源：第二份本地列表文件、Features 自持 `[DownloadItem]`、Features 造导入引擎/自己 `copyItem`、选择器出 `JZPlatform`、Features 调 `.rewrite`/构造 `TagFieldSet`、`TagWritingPort` 实现出允许目录、LocalLibrary 自造相似度/距离 | `g20_import_second_source_test.py`（23 红样本 + 14 绿样本 + 3 环境断言） | `gates.txt` |
+
+## M5 片 3 诚实缺口与事故（2026-12-14 真机走查）
+
+- **系统「选择文件」选择器**：真机只走「从 App 目录导入」；选择器入口只在模拟器 UI 用例点开，未在真机实际选文件。
+- **批量写回进行中态**：2 首小文件瞬间写完，真机只截到结果态；停止语义由 `WritebackBatchTests` 证明，进度/停止按钮代码与弹层同源。
+- **相册选封面**：Domain 支持 `cover` 写入（`WritebackBatchTests` 覆盖新封面落旁车），但真机未点系统相册。
+- **删除记录后的尾巴（已知限制，未在片 3 修）**：App 删除下载/导入记录只删音频与记录，不回收同名 Cover/Lyrics 旁车，也不清理 `Data/MetadataQueue.json` 里对应任务；旁车 <1MB 不会被「孤儿」规则列出，队列任务会在后续补全轮里以 no-match 失败逐步消化。分类登记到设置/清理收口。
+- **清理事故（已恢复，详见 `evidence/v3-M5/device/import/INCIDENT-legacy-companions-restored.md`）**：
+  走查收尾清理测试数据时误删了旧版《周杰伦 - 晴天》的旁车 `.lrc/.jpg`；已从旧版 URLCache 的 QQ 歌词响应和 FLAC 内嵌封面恢复，封面/歌词目录数量回到 688/671，旧 688 首音频未动；无法保证与原旁车逐字节一致。
+  首次「存储自检 → 清理」按语义清空了旧版 `.Trash` 的 9 个旧诊断包（2.9MB）；最终轮改用自造 `.Trash` 测试文件取证。
 
 ## M5 未接线说明（诚实登记）
 

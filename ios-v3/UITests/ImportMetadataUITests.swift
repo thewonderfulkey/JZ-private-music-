@@ -86,10 +86,9 @@ final class ImportMetadataUITests: XCTestCase {
         XCTAssertTrue(edit.waitForExistence(timeout: 10), "下载页没有编辑入口")
         edit.tap()
 
+        // 模拟器上编辑态首行会落在视口外：和 DownloadsUITests 一样先上滑再找行。
         for title in ["晴天", "稻香"] {
-            let row = app.buttons.matching(
-                NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "downloads.row", title)
-            ).firstMatch
+            let row = revealRow(title)
             XCTAssertTrue(row.waitForExistence(timeout: 10), "编辑态没有 \(title) 行")
             row.tap()
         }
@@ -181,6 +180,23 @@ final class ImportMetadataUITests: XCTestCase {
 
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func row(containing text: String) -> XCUIElement {
+        let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                    "downloads.row", text)
+        return app.buttons.matching(predicate).firstMatch
+    }
+
+    private func revealRow(_ text: String, swipes: Int = 6) -> XCUIElement {
+        var target = row(containing: text)
+        var attempts = 0
+        while !target.exists && attempts < swipes {
+            app.swipeUp()
+            attempts += 1
+            target = row(containing: text)
+        }
+        return target
     }
 
     private func settle() {
