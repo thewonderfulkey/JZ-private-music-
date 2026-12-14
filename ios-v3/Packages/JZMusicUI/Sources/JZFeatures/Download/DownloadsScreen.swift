@@ -150,6 +150,19 @@ public struct DownloadsScreen: View {
                 }
                 .accessibilityIdentifier("downloads.completion")
             }
+
+            if !model.selection.isEmpty {
+                Button {
+                    let targets = model.items
+                        .filter { model.selection.contains($0.id.rawValue.uuidString) }
+                        .map(\.track.id)
+                    Task { await library.writeback(targets) }
+                } label: {
+                    Label("写回所选 \(model.selection.count) 首",
+                          systemImage: "square.and.arrow.down.on.square")
+                }
+                .accessibilityIdentifier("downloads.writebackSelected")
+            }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .font(Typography.body)

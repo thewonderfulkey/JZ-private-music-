@@ -177,6 +177,7 @@ public final class SearchModel {
         case .netease: return "网易"
         case .kuwo: return "酷我"
         case .kugou: return "酷狗"
+        case .local: return "本地"
         }
     }
 }

@@ -115,6 +115,8 @@ public enum LyricsEndpoints {
             return ["Referer": "https://y.qq.com/", "User-Agent": mobileUserAgent]
         case .kugou:
             return ["User-Agent": kugouUserAgent]
+        case .local:
+            return [:]
         }
     }
 
