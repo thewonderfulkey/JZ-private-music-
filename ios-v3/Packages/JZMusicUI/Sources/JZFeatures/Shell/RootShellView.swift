@@ -36,7 +36,7 @@ public struct RootShellView: View {
         VStack(spacing: 0) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .downloadOverlay(model: downloads)
+                .downloadOverlay(model: downloads, isEnabled: !showsPlayer)
             MiniPlayerBar(player: player, favorites: favorites, onOpenPlayer: openPlayer)
             JZTabBar(items: AppTab.barItems, selection: tabSelection)
         }

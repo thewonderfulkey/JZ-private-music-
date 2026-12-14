@@ -7,11 +7,13 @@ import JZUI
 public extension View {
     /// 下载面板覆盖层（ZStack overlay，不是 sheet）：挂在根视图上，四入口共用；
     /// 同时承接保存位置目录选择（`.fileImporter` → `DownloadModel.setSaveLocation`）。
-    func downloadOverlay(model: DownloadModel) -> some View {
-        DownloadOverlayContainer(model: model, content: self)
+    /// `isEnabled=false` 用于「播放页全屏 cover 打开时」：那一层由 player 自己挂，
+    /// 否则同一面板会同时出现在两棵视图树上（XCUITest 会报重复元素）。
+    func downloadOverlay(model: DownloadModel, isEnabled: Bool = true) -> some View {
+        DownloadOverlayContainer(model: model, isEnabled: isEnabled, content: self)
     }
 
-    /// 只有面板、没有目录选择：给全屏 cover 里的页面用（根层 overlay 会被 cover 挡住）。
+    /// 只有面板、没有目录选择：给全屏 cover 里的页面用（根层 overlay 被 cover 挡住）。
     func downloadPanelOverlay(model: DownloadModel) -> some View {
         DownloadPanelContainer(model: model, content: self)
     }
@@ -33,12 +35,13 @@ private struct DownloadPanelContainer<Content: View>: View {
 
 private struct DownloadOverlayContainer<Content: View>: View {
     @Bindable var model: DownloadModel
+    let isEnabled: Bool
     let content: Content
 
     var body: some View {
         content
             .overlay {
-                if model.isPanelPresented {
+                if isEnabled && model.isPanelPresented {
                     DownloadPanelPresentation(model: model)
                 }
             }
