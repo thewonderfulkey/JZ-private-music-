@@ -286,6 +286,133 @@ def device_favorites_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+def device_downloads_entry(root: Path, evidence: Path) -> dict:
+    """M5 片 2 真机下载冒烟：A/B/C/D/E/F/G 七轮 + 删除后文件消失 + 锁屏后台完成时间线。
+
+    - 每轮 manifest 必须 verdict=PASS，判据条数达下限，且没有 ok=false；
+    - F 轮 after-delete.json：左滑删除后文件真的不在了、记录 0 条（判「删除含文件」）；
+    - E 轮 background-progress.json：锁屏期轮询记录。要求「下载中」与「完成」两个样本都
+      落在 shot50（锁屏前的确认弹窗截图）与 shot51（唤醒后的锁屏截图）之间 ——
+      即进度前进与完成发生在锁屏区间内；
+    - G 轮：搜索结果长按 → 下载入口（四入口之一）。
+    """
+    base = evidence / "device" / "downloads"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    for name, minimum in (("a", 12), ("b", 3), ("c", 6), ("d", 8),
+                          ("e", 5), ("f", 3), ("g", 6)):
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at")}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过")
+
+    # F：删除含文件（HouseArrest 只读 dump）
+    after_delete = base / "f" / "after-delete.json"
+    if not after_delete.is_file():
+        issues.append("缺 f/after-delete.json（删除后文件/记录核查）")
+    else:
+        try:
+            payload = json.loads(after_delete.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            payload = {}
+            issues.append(f"f/after-delete.json 解析失败：{exc}")
+        if payload.get("ok") is not True:
+            issues.append("after-delete ok != true")
+        if payload.get("file_exists") is not False:
+            issues.append("删除后文件仍在（file_exists != false）")
+        if payload.get("records_count") != 0:
+            issues.append(f"删除后记录没清空（records_count={payload.get('records_count')}）")
+
+    # E：锁屏期间进度前进 → 完成
+    progress_path = base / "e" / "background-progress.json"
+    shot_before = base / "e" / "m5dl-50-lower-quality-asks.png"
+    shot_after = base / "e" / "m5dl-51-locked-done.png"
+    background: dict = {}
+    if not progress_path.is_file():
+        issues.append("缺 e/background-progress.json（锁屏期进度时间线）")
+    elif not shot_before.is_file() or not shot_after.is_file():
+        issues.append("缺 e 轮锁屏前后截图（m5dl-50 / m5dl-51）")
+    else:
+        try:
+            payload = json.loads(progress_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            payload = {}
+            issues.append(f"e/background-progress.json 解析失败：{exc}")
+        samples = payload.get("samples") or []
+        lower = shot_before.stat().st_mtime
+        upper = shot_after.stat().st_mtime
+        downloading = None
+        completed = None
+        for sample in samples:
+            for record in sample.get("records") or []:
+                if record.get("status") == "downloading" and downloading is None:
+                    downloading = sample
+                if record.get("status") == "completed" and completed is None:
+                    completed = (sample, record)
+        background = {"samples": len(samples),
+                      "lock_shot_before": iso(lower), "lock_shot_after": iso(upper),
+                      "shot_before": str(shot_before.relative_to(root)),
+                      "shot_after": str(shot_after.relative_to(root))}
+        if downloading is None:
+            issues.append("锁屏期时间线里没有「下载中」样本")
+        else:
+            background["downloading_at"] = downloading.get("host_time")
+        if completed is None:
+            issues.append("锁屏期时间线里没有「完成」样本")
+        else:
+            sample, record = completed
+            background["completed_at"] = sample.get("host_time")
+            background["receivedBytes"] = record.get("receivedBytes")
+            background["expectedBytes"] = record.get("expectedBytes")
+            if record.get("receivedBytes") != record.get("expectedBytes"):
+                issues.append("完成样本 receivedBytes != expectedBytes")
+            stamp = datetime.fromisoformat(sample["host_time"]).timestamp()
+            if not (lower <= stamp <= upper):
+                issues.append("完成样本不在锁屏前后两张截图之间（不能证明锁屏期完成）")
+        if downloading is not None and completed is not None:
+            started = datetime.fromisoformat(downloading["host_time"]).timestamp()
+            finished = datetime.fromisoformat(completed[0]["host_time"]).timestamp()
+            if started > finished:
+                issues.append("进度时间线顺序异常：下载中晚于完成")
+
+    shots = sorted(base.rglob("*.png"))
+    if len(shots) < 24:
+        issues.append(f"真机下载截图少于 24 张（实际 {len(shots)}）")
+    ok = not issues
+    favorites = base / "f" / "after-delete.json"
+    return {
+        "id": "device/downloads",
+        "command": ("python tools/dev/mtc_runner.py --case M5_DL_A/B/C/D/E/F/G"
+                    "（HID 真点击 + OCR 判据 + 真截图）；删除后/锁屏期用 HouseArrest 只读 dump"),
+        "ok": ok,
+        "runs": runs,
+        "after_delete": {"json": str(favorites.relative_to(root)) if favorites.is_file() else None,
+                         "sha256": sha256(favorites) if favorites.is_file() else None},
+        "background": background,
+        "notification_observed": False,
+        "notification_note": "锁屏截图未见 App 完成通知；需求口径「通知权限可拒不影响」，"
+                            "完成以记录时间线为准，不因通知缺失判红",
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "missing_result_lines": issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--round", required=True)
@@ -294,6 +421,10 @@ def main() -> int:
     parser.add_argument("--ci-jobs-json")
     parser.add_argument("--code-sha", default=None,
                         help="被验代码的 commit（默认 HEAD）；证据提交在代码之后时用它对齐 ci.head_sha")
+    parser.add_argument("--device-slices", default="",
+                        help="只收这些真机证据子目录（逗号分隔：favorites,downloads）；"
+                             "空 = 全收。片 1 的收藏真机证据已在 judge.md 审过，"
+                             "片 2 证据包只收 downloads，否则时间顺序闸会把它判成旧证据")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -327,15 +458,22 @@ def main() -> int:
                        [r"Executed [0-9]+ tests?, with 0 failures", r"TEST SUCCEEDED"])
     if args.round.startswith("v3-M2") or "log" in uitest:
         criteria.append(uitest)
+    slices = {item.strip() for item in args.device_slices.split(",") if item.strip()}
+
+    def want(slice_name: str) -> bool:
+        return not slices or slice_name in slices
+
     if (evidence / "device").is_dir():
-        if (evidence / "device" / "dryrun-real.json").is_file():
+        if (evidence / "device" / "dryrun-real.json").is_file() and want("dryrun"):
             criteria.append(device_dryrun_entry(root, evidence))
-        if (evidence / "device" / "pull" / "snapshot-summary.json").is_file():
+        if (evidence / "device" / "pull" / "snapshot-summary.json").is_file() and want("smoke"):
             criteria.append(device_smoke_entry(root, evidence))
-        if (evidence / "device" / "lyrics").is_dir():
+        if (evidence / "device" / "lyrics").is_dir() and want("lyrics"):
             criteria.append(device_lyrics_entry(root, evidence))
-        if (evidence / "device" / "favorites").is_dir():
+        if (evidence / "device" / "favorites").is_dir() and want("favorites"):
             criteria.append(device_favorites_entry(root, evidence))
+        if (evidence / "device" / "downloads").is_dir() and want("downloads"):
+            criteria.append(device_downloads_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

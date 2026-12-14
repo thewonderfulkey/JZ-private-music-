@@ -1,0 +1,16 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "tap_text", "text": "下载", "region": [0, 0.90, 1, 1], "timeout": 8, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 2200},
+  {"t": "shot", "name": "m5dl-30-file-missing"},
+  {"t": "expect_text", "text": "文件丢失", "id": "missing-file-marked"},
+  {"t": "expect_text", "text": "重新下载", "id": "missing-row-can-redownload"},
+  {"t": "tap_text", "text": "重新下载", "timeout": 8, "id": "tap-redownload"},
+  {"t": "sleep", "ms": 3500},
+  {"t": "shot", "name": "m5dl-31-redownloading"},
+  {"t": "sleep", "ms": 25000},
+  {"t": "shot", "name": "m5dl-32-redownloaded"},
+  {"t": "expect_text", "text": "已完成", "id": "redownload-completed"},
+  {"t": "expect_no_text", "text": "文件丢失", "id": "missing-mark-cleared"}
+]

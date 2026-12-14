@@ -1,2 +1,2 @@
-❌ [G02] 视图层禁用 API 未通过：1 处（扫描 30 个 Swift 文件）
+❌ [G02] 视图层禁用 API 未通过：1 处（扫描 34 个 Swift 文件）
    ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/RootShellView.swift:1: [G02] import AVFoundation：视图不做业务，音频只在 JZAudio 实现里碰。视图只读模型、只发命令；确需特例在同一行标 // gate-g02-ok

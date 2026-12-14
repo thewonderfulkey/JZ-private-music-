@@ -1,0 +1,11 @@
+{
+  "case": "M5_DL_F",
+  "source": "pymobiledevice3 HouseArrestService（只读 dump）",
+  "checked_at": "2026-12-14T08:16:35+00:00",
+  "deleted_file": "Documents/Download/Music/程小实 - 你比从前快乐.m4a",
+  "file_exists": false,
+  "records_path": "Documents/Data/Downloads.json",
+  "records_count": 0,
+  "records_payload_empty": true,
+  "ok": true
+}

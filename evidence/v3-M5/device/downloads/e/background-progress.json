@@ -1,0 +1,1408 @@
+{
+  "source": "pymobiledevice3 HouseArrestService（每秒只读 Data/Downloads.json）",
+  "started_at": "2026-12-14T08:37:52+00:00",
+  "seconds": 120.0,
+  "interval": 1.0,
+  "samples": [
+    {
+      "host_time": "2026-12-14T08:37:52.652+00:00",
+      "elapsed": 0.0,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:53.677+00:00",
+      "elapsed": 1.03,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:54.694+00:00",
+      "elapsed": 2.04,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:55.719+00:00",
+      "elapsed": 3.07,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:56.732+00:00",
+      "elapsed": 4.08,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:57.744+00:00",
+      "elapsed": 5.09,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:58.765+00:00",
+      "elapsed": 6.11,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:37:59.790+00:00",
+      "elapsed": 7.14,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:00.803+00:00",
+      "elapsed": 8.15,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:01.815+00:00",
+      "elapsed": 9.16,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:02.828+00:00",
+      "elapsed": 10.18,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:03.853+00:00",
+      "elapsed": 11.2,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:04.869+00:00",
+      "elapsed": 12.22,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:05.888+00:00",
+      "elapsed": 13.24,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:07.017+00:00",
+      "elapsed": 14.36,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:08.084+00:00",
+      "elapsed": 15.43,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:09.249+00:00",
+      "elapsed": 16.6,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:10.269+00:00",
+      "elapsed": 17.62,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:11.286+00:00",
+      "elapsed": 18.63,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:12.311+00:00",
+      "elapsed": 19.66,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:13.446+00:00",
+      "elapsed": 20.79,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:14.474+00:00",
+      "elapsed": 21.82,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:15.494+00:00",
+      "elapsed": 22.84,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:16.515+00:00",
+      "elapsed": 23.86,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:17.536+00:00",
+      "elapsed": 24.88,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:18.552+00:00",
+      "elapsed": 25.9,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:19.573+00:00",
+      "elapsed": 26.92,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:20.596+00:00",
+      "elapsed": 27.94,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:21.619+00:00",
+      "elapsed": 28.97,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:22.636+00:00",
+      "elapsed": 29.98,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:23.657+00:00",
+      "elapsed": 31.0,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:24.674+00:00",
+      "elapsed": 32.02,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:25.690+00:00",
+      "elapsed": 33.04,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:26.852+00:00",
+      "elapsed": 34.2,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:27.873+00:00",
+      "elapsed": 35.22,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:28.895+00:00",
+      "elapsed": 36.24,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:29.922+00:00",
+      "elapsed": 37.27,
+      "records": []
+    },
+    {
+      "host_time": "2026-12-14T08:38:31.050+00:00",
+      "elapsed": 38.4,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "resolving",
+          "progress": 0,
+          "receivedBytes": 0,
+          "expectedBytes": null,
+          "fileName": "",
+          "finishedAt": null
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:32.068+00:00",
+      "elapsed": 39.42,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "awaitingConfirmation",
+          "progress": 0,
+          "receivedBytes": 0,
+          "expectedBytes": null,
+          "fileName": "",
+          "finishedAt": null
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:33.083+00:00",
+      "elapsed": 40.43,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "awaitingConfirmation",
+          "progress": 0,
+          "receivedBytes": 0,
+          "expectedBytes": null,
+          "fileName": "",
+          "finishedAt": null
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:34.119+00:00",
+      "elapsed": 41.47,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "awaitingConfirmation",
+          "progress": 0,
+          "receivedBytes": 0,
+          "expectedBytes": null,
+          "fileName": "",
+          "finishedAt": null
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:35.202+00:00",
+      "elapsed": 42.55,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "downloading",
+          "progress": 0.47621171335482915,
+          "receivedBytes": 1073125,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": null
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:36.221+00:00",
+      "elapsed": 43.57,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:37.240+00:00",
+      "elapsed": 44.59,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:38.256+00:00",
+      "elapsed": 45.6,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:39.265+00:00",
+      "elapsed": 46.61,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:40.285+00:00",
+      "elapsed": 47.63,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:41.311+00:00",
+      "elapsed": 48.66,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:42.331+00:00",
+      "elapsed": 49.68,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:43.348+00:00",
+      "elapsed": 50.7,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:44.369+00:00",
+      "elapsed": 51.72,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:45.386+00:00",
+      "elapsed": 52.73,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:46.402+00:00",
+      "elapsed": 53.75,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:47.420+00:00",
+      "elapsed": 54.77,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:48.440+00:00",
+      "elapsed": 55.79,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:49.457+00:00",
+      "elapsed": 56.8,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:50.482+00:00",
+      "elapsed": 57.83,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:51.494+00:00",
+      "elapsed": 58.84,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:52.511+00:00",
+      "elapsed": 59.86,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:53.528+00:00",
+      "elapsed": 60.88,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:54.553+00:00",
+      "elapsed": 61.9,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:55.569+00:00",
+      "elapsed": 62.92,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:56.586+00:00",
+      "elapsed": 63.93,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:57.611+00:00",
+      "elapsed": 64.96,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:58.632+00:00",
+      "elapsed": 65.98,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:38:59.648+00:00",
+      "elapsed": 67.0,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:00.668+00:00",
+      "elapsed": 68.02,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:01.684+00:00",
+      "elapsed": 69.03,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:02.711+00:00",
+      "elapsed": 70.06,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:03.733+00:00",
+      "elapsed": 71.08,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:04.752+00:00",
+      "elapsed": 72.1,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:05.767+00:00",
+      "elapsed": 73.11,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:06.786+00:00",
+      "elapsed": 74.13,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:07.807+00:00",
+      "elapsed": 75.15,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:08.831+00:00",
+      "elapsed": 76.18,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:09.852+00:00",
+      "elapsed": 77.2,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:10.873+00:00",
+      "elapsed": 78.22,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:11.894+00:00",
+      "elapsed": 79.24,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:12.919+00:00",
+      "elapsed": 80.27,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:13.940+00:00",
+      "elapsed": 81.29,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:14.959+00:00",
+      "elapsed": 82.31,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:15.977+00:00",
+      "elapsed": 83.32,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:16.999+00:00",
+      "elapsed": 84.35,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:18.024+00:00",
+      "elapsed": 85.37,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:19.039+00:00",
+      "elapsed": 86.39,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:20.065+00:00",
+      "elapsed": 87.41,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:21.080+00:00",
+      "elapsed": 88.43,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:22.093+00:00",
+      "elapsed": 89.44,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:23.132+00:00",
+      "elapsed": 90.48,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:24.152+00:00",
+      "elapsed": 91.5,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:25.169+00:00",
+      "elapsed": 92.52,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:26.190+00:00",
+      "elapsed": 93.54,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:27.202+00:00",
+      "elapsed": 94.55,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:28.219+00:00",
+      "elapsed": 95.57,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:29.232+00:00",
+      "elapsed": 96.58,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:30.246+00:00",
+      "elapsed": 97.59,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:31.271+00:00",
+      "elapsed": 98.62,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:32.290+00:00",
+      "elapsed": 99.64,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:33.307+00:00",
+      "elapsed": 100.65,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:34.323+00:00",
+      "elapsed": 101.67,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:35.336+00:00",
+      "elapsed": 102.68,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:36.361+00:00",
+      "elapsed": 103.71,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:37.378+00:00",
+      "elapsed": 104.73,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:38.399+00:00",
+      "elapsed": 105.75,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:39.419+00:00",
+      "elapsed": 106.77,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:40.436+00:00",
+      "elapsed": 107.78,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:41.448+00:00",
+      "elapsed": 108.8,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:42.461+00:00",
+      "elapsed": 109.81,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:43.474+00:00",
+      "elapsed": 110.82,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:44.490+00:00",
+      "elapsed": 111.84,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:45.511+00:00",
+      "elapsed": 112.86,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:46.523+00:00",
+      "elapsed": 113.87,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:47.544+00:00",
+      "elapsed": 114.89,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:48.565+00:00",
+      "elapsed": 115.91,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:49.584+00:00",
+      "elapsed": 116.93,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:50.601+00:00",
+      "elapsed": 117.95,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:51.616+00:00",
+      "elapsed": 118.96,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    },
+    {
+      "host_time": "2026-12-14T08:39:52.636+00:00",
+      "elapsed": 119.98,
+      "records": [
+        {
+          "id": "4C5AD4A2-6120-4757-AA51-76E1A64C843C",
+          "status": "completed",
+          "progress": 1,
+          "receivedBytes": 2253462,
+          "expectedBytes": 2253462,
+          "fileName": "程小实 - 你比从前快乐.m4a",
+          "finishedAt": 818930316.248919
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "case": "M5_DL_G",
+  "captured_at": "2026-12-14T16:44:55+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "open-search-page",
+      "step": {
+        "id": "open-search-page"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.302,0.154)"
+    },
+    {
+      "id": "focus-search-field",
+      "step": {
+        "id": "focus-search-field"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.323,0.147)"
+    },
+    {
+      "id": "context-menu-has-download",
+      "step": {
+        "t": "expect_text",
+        "text": "下载",
+        "id": "context-menu-has-download"
+      },
+      "ok": true,
+      "detail": "屏幕上有「下载」（下载 @[0.1539, 0.4112]）"
+    },
+    {
+      "id": "tap-context-download",
+      "step": {
+        "id": "tap-context-download"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.154,0.411)"
+    },
+    {
+      "id": "panel-tiers-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "标准",
+        "id": "panel-tiers-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「标准」（标准 @[0.1476, 0.3644]）"
+    },
+    {
+      "id": "close-panel",
+      "step": {
+        "id": "close-panel"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.887,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\m5dl-70-search-results.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\m5dl-71-context-menu.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_03.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_04.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\m5dl-72-download-panel-from-search.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_05.png",
+    "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_06.png"
+  ]
+}

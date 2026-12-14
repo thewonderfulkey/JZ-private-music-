@@ -5,10 +5,10 @@
         "configurationName" : "Test Scheme Action",
         "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
         "deviceName" : "iPhone 16 Pro",
-        "exportedFileName" : "CC7A5E84-4F20-440B-8F8A-B814581C6E27.png",
+        "exportedFileName" : "A6453682-FABF-4C0D-AAC8-CD111B4FE920.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "player-cover_0_72E82F32-186A-41BD-8CDA-EA56F7E8EC69.png",
-        "timestamp" : 1797181458.241
+        "suggestedHumanReadableName" : "player-cover_0_A71513DC-6475-473B-90CE-652720C7BB75.png",
+        "timestamp" : 1797237368.79
       }
     ],
     "testIdentifier" : "PlayerUITests/testEveryPanelOpens()",
@@ -20,10 +20,10 @@
         "configurationName" : "Test Scheme Action",
         "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
         "deviceName" : "iPhone 16 Pro",
-        "exportedFileName" : "9B529D9A-2B30-4FE4-A231-9771D788CB3E.png",
+        "exportedFileName" : "1F34193A-95DF-4507-AABD-FA2CBA996AA4.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "player-lyrics_0_901A631F-63ED-4091-B78C-8C8FCB23FD85.png",
-        "timestamp" : 1797181503.757
+        "suggestedHumanReadableName" : "player-lyrics_0_882121C3-795D-4536-9E4B-8314F014D920.png",
+        "timestamp" : 1797237425.929
       }
     ],
     "testIdentifier" : "PlayerUITests/testLyricsLineSeekAndBackToCurrent()",

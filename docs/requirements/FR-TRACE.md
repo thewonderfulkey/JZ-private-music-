@@ -173,6 +173,7 @@
 | 闸 | 抓什么 | 考试 | 证据 |
 |---|---|---|---|
 | G17 | 收藏第二源：Features 层自持收藏集合 / `@State` 收藏 / 自建收藏存储类型 / 绕开 `MigrationPaths` 直写收藏路径字面量 | `g17_favorite_second_source_test.py`（19 个红/绿样本 + 同行逃逸 + 变异测试） | `gates.txt` |
+| G18 | 下载第二源：Features 层构造 `DownloadEngine(`/`DownloadRecordStore(`、记录路径字面量/`DownloadPolicies.recordsPath` 出 `JZDomain/Download`、视图层自算进度（`DownloadProgress(` / `.progress =` / 字节除法） | `g18_download_second_source_test.py`（红/绿样本 + 遮蔽样本防假绿） | `gates.txt` |
 
 ## M5 片 2：下载域（2026-12-14）
 
@@ -180,26 +181,25 @@
 
 | FR | 判据实现位置 | 证据 | 状态 |
 |---|---|---|---|
-| FR-DL-001 四处入口唯一 | DownloadModel 是 Feature 侧唯一状态入口（.downloadOverlay 四入口共用同一 DownloadPanel）；DownloadEngine 唯一下载实现；闸 **G18** 抓「Features 造引擎/记录存储」与「进度自算」；UI：DownloadsUITests.testPlayerDownloadEntryOpensUnifiedPanel | 本片 gates.txt / uild/v3-uitest.log | **有判据**（模拟器 + 真机待验） |
-| FR-DL-002 三档 + 只拿到低档先问 | DownloadReducerTests.testLowerQualityStopsAndAsksBeforeTransfer、DownloadEngineTests.testLowerQualityWaitsForUserConfirmation（确认前 	ransport.started 为空） | 同上 | **通过（自动）** |
-| FR-DL-003 只解所选档 + 验真 | DownloadEngineTests.testEnqueueResolvesTransfersVerifiesAndPersists（skedQualities == [.lossless]）、	estShortFileFailsVerificationAndDeletesResidual、	estMarkupBodyIsRejectedAsFakeHTTP200 | 同上 | **通过（自动）** |
-| FR-DL-004 完整性 95% + 容器 + 失败删残 + 不自动重试 | DownloadVerifier（体积比例/假 200/加密包/占位/码率）+ DownloadReducerTests.testVerificationFailureDeletesResidual、	estTransferFailureIsTerminalWithoutRetry、DownloadEngineTests.testTransferFailureMarksFailedAndDoesNotAutoRetry | 同上 | **通过（自动）** |
-| FR-DL-005 后台 + 完成通知 | BackgroundDownloadTransfer（URLSession background + 
-econcile()）+ DownloadNotifierLive（权限被拒不影响）+ AppDelegate 收尾回调；真机锁屏 2 分钟 | 真机记录（本片） | **有判据**（真机待验） |
-| FR-DL-006 仅 Wi-Fi 拦截 | DownloadEngineTests.testCellularIsRejectedWhenWifiOnly（started 为空、.rejected(.cellularBlocked)） | 同上 | **通过（自动）** |
-| FR-DL-007 文件名 + 三目录 + 容器按头 | DownloadFileNaming（歌手 - 歌名.ext）+ DownloadPolicies.musicDirectory = Download/Music（与旧版目录一致）；LegacyLayoutTests.testDownloadDirectoriesMatchRequirement | 同上 + 真机 AFC | **有判据**（真机待验） |
-| FR-DL-008 下载页主体 | DownloadsScreen/DownloadHeader/DownloadRow（首数/体积/路径/播放全部/随机/三组/搜索/歌手筛选）；DownloadQueriesTests.testSearchAndArtistAreAnded、	estGroupsOrderAndSkipEmpty；UI：DownloadsUITests 前 2 条 | 同上 | **有判据**（模拟器） |
-| FR-DL-009 行操作 | 左滑取消/删除/重试 + 编辑多选 + 二次确认；UI：	estRetryFailedRowLeavesFailedGroup、	estSwipeDeleteCompletedRow、	estEditModeMultiDeleteNeedsConfirm | 同上 | **有判据**（模拟器 + 真机待验） |
-| FR-DL-010 点已完成行播本地 | 本地优先在 StreamEngine 既有链路（LocalAudioLocator 读同一份 Data/Downloads.json，已支持相对路径）；真机飞行模式点行起播 | 真机记录（本片） | **有判据**（真机待验） |
-| FR-DL-011 保存位置 | DownloadFileWriter 书签/探针/reset + DownloadEngineTests.testSaveLocationDelegatesAndRejectsUnwritable + 保存位置 sheet | 同上 | **有判据**（模拟器；换目录仅实现层验过） |
-| FR-DL-012 进度条只在下载中 | DownloadRow 仅 .downloading 显示进度；UI：	estProgressOnlyOnDownloadingRow；DownloadReducerTests.testProgressOnlyCountsWhileDownloading | 同上 | **有判据**（模拟器） |
-| FR-DL-013 去重 | DownloadEngineTests.testDoubleTapDoesNotCreateSecondRecord（同 id / alreadyDownloaded / 记录数 1） | 同上 | **通过（自动）** |
-| FR-DL-014 未解决清单 | DownloadQueriesTests.testUnresolvedIncludesFailedAndMissingFiles（含整段文案）+ UI：	estUnresolvedSheetListsFailedAndFileMissing | 同上 | **有判据**（模拟器） |
-| FR-DL-015 记录-文件一致 | DownloadEngineTests.testMissingFileIsMarked + DownloadModel.refreshFilePresence()（进下载页/回前台对账）+ 真机 AFC 删文件后刷新 | 真机记录（本片） | **有判据**（真机待验） |
+| FR-DL-001 四处入口唯一 | `DownloadModel` 是 Feature 侧唯一状态入口（`.downloadOverlay` 四入口共用同一 `DownloadPanel`）；`DownloadEngine` 唯一下载实现；闸 **G18** 抓「Features 造引擎/记录存储」与「进度自算」；UI：`DownloadsUITests.testPlayerDownloadEntryOpensUnifiedPanel` | 本片 `gates.txt` / `build/v3-uitest.log` / 真机 `device/downloads`（A·E 播放页入口、A·D 收藏页入口、G 搜索结果长按入口、A 下载页入口） | **已验（模拟器 + 真机）** |
+| FR-DL-002 三档 + 只拿到低档先问 | `DownloadReducerTests.testLowerQualityStopsAndAsksBeforeTransfer`、`DownloadEngineTests.testLowerQualityWaitsForUserConfirmation`（确认前 `transport.started` 为空）；真机：点无损 → 「只有标准，还要下载吗？」→ 继续下载 | 同上 + 真机 E 轮 | **已验（自动 + 真机）** |
+| FR-DL-003 只解所选档 + 验真 | `DownloadEngineTests.testEnqueueResolvesTransfersVerifiesAndPersists`（`askedQualities == [.lossless]`）、`testShortFileFailsVerificationAndDeletesResidual`、`testMarkupBodyIsRejectedAsFakeHTTP200` | 同上 | **通过（自动）** |
+| FR-DL-004 完整性 95% + 容器 + 失败删残 + 不自动重试 | `DownloadVerifier`（体积比例/假 200/加密包/占位/码率）+ `DownloadReducerTests.testVerificationFailureDeletesResidual`、`testTransferFailureIsTerminalWithoutRetry`、`DownloadEngineTests.testTransferFailureMarksFailedAndDoesNotAutoRetry` | 同上 | **通过（自动）** |
+| FR-DL-005 后台 + 完成通知 | `BackgroundDownloadTransfer`（URLSession background + `reconcile()`）+ `DownloadNotifierLive`（权限被拒不影响）+ AppDelegate 收尾回调；真机：锁屏期间记录从 47.6% 走到 100%（轮询时间线） | 真机 E 轮 `background-progress.json` + 锁屏前后截图 | **已验（真机锁屏完成；完成通知未观察到，权限可拒不影响）** |
+| FR-DL-006 仅 Wi-Fi 拦截 | `DownloadEngineTests.testCellularIsRejectedWhenWifiOnly`（started 为空、`.rejected(.cellularBlocked)`） | 同上 | **通过（自动）** |
+| FR-DL-007 文件名 + 三目录 + 容器按头 | `DownloadFileNaming`（歌手 - 歌名.ext）+ `DownloadPolicies.musicDirectory = Download/Music`（与旧版目录一致）；`LegacyLayoutTests.testDownloadDirectoriesMatchRequirement` | 同上 + 真机 AFC（E 轮文件 `程小实 - 你比从前快乐.m4a` 落在 `Download/Music`） | **已验（自动 + 真机）** |
+| FR-DL-008 下载页主体 | `DownloadsScreen/DownloadHeader/DownloadRow`（首数/体积/路径/播放全部/随机/三组/搜索/歌手筛选）；`DownloadQueriesTests.testSearchAndArtistAreAnded`、`testGroupsOrderAndSkipEmpty`；UI：`DownloadsUITests` 前 2 条 | 同上 + 真机 A/B/C/D | **已验（模拟器 + 真机）** |
+| FR-DL-009 行操作 | 左滑取消/删除/重试 + 编辑多选 + 二次确认；UI：`testRetryFailedRowLeavesFailedGroup`、`testSwipeDeleteCompletedRow`、`testEditModeMultiDeleteNeedsConfirm`；真机：F 轮左滑删除（删后文件与记录都清）、C 轮重新下载 | 同上 + 真机 C/D/F | **已验（模拟器；真机删除/重下已验，编辑多选与左滑重试仅模拟器）** |
+| FR-DL-010 点已完成行播本地 | 本地优先在 `StreamEngine` 既有链路（`LocalAudioLocator` 读同一份 `Data/Downloads.json`，已支持相对路径）；真机 A 轮点已完成行起播、播放位置持续推进 | 真机 A 轮 + 记录 `streamURL` 为空 | **部分验**（真机点播已验；真机断网分支未取证——HID 控制通道经手机网络，切断即失联，如实登记） |
+| FR-DL-011 保存位置 | `DownloadFileWriter` 书签/探针/reset + `DownloadEngineTests.testSaveLocationDelegatesAndRejectsUnwritable` + 保存位置 sheet | 同上 | **有判据**（模拟器；换目录仅实现层验过，真机未测） |
+| FR-DL-012 进度条只在下载中 | `DownloadRow` 仅 `.downloading` 显示进度；UI：`testProgressOnlyOnDownloadingRow`；`DownloadReducerTests.testProgressOnlyCountsWhileDownloading` | 同上 | **已验（模拟器）** |
+| FR-DL-013 去重 | `DownloadEngineTests.testDoubleTapDoesNotCreateSecondRecord`（同 id / alreadyDownloaded / 记录数 1）；真机 D 轮：已下载再点标准 → 面板「下载完成」、下载页仍 1 首 | 同上 + 真机 D 轮 | **已验（自动 + 真机）** |
+| FR-DL-014 未解决清单 | `DownloadQueriesTests.testUnresolvedIncludesFailedAndMissingFiles`（含整段文案）+ UI：`testUnresolvedSheetListsFailedAndFileMissing` | 同上 | **已验（模拟器；真机未测）** |
+| FR-DL-015 记录-文件一致 | `DownloadEngineTests.testMissingFileIsMarked` + `DownloadModel.refreshFilePresence()`（进下载页/回前台对账）；真机 C 轮：AFC 删文件 → 刷新后标「文件丢失」→「重新下载」→ 已完成 | 真机 C 轮 | **已验（自动 + 真机）** |
 
 ## M5 未接线说明（诚实登记）
 
-- **片 1 只交收藏域**：下载（FR-DL 系列）、导入/写回（FR-LIB 系列）、设置页（FR-SET 系列）分别在 S2/S3/S4。
+- **片 1/片 2 已交**：收藏域（FAV 系列）+ 下载域（DL 系列）；导入/写回（FR-LIB 系列）与设置页（FR-SET 系列）分别在 S3/S4。
 - **FR-FAV-003 疑似重复复核**：S 级，本片未做；需要「高相似 + 同时长」的复核 UI 与撤销栈，登记 M9。
 - **识曲历史 UI**：存储与判据已就绪，写入方（识曲引擎）属 M7，本片只落数据层。
 

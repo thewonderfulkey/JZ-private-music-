@@ -1,0 +1,60 @@
+{
+  "case": "M5_DL_E",
+  "captured_at": "2026-12-14T16:39:08+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.299,0.940)"
+    },
+    {
+      "id": "play-from-favorites",
+      "step": {
+        "id": "play-from-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「你比从前快乐」@(0.154,0.246)"
+    },
+    {
+      "id": "open-panel",
+      "step": {
+        "id": "open-panel"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.645,0.924)"
+    },
+    {
+      "id": "choose-lossless",
+      "step": {
+        "id": "choose-lossless"
+      },
+      "ok": true,
+      "detail": "OCR「无损」@(0.149,0.899)"
+    },
+    {
+      "id": "lower-quality-asks-before-transfer",
+      "step": {
+        "t": "expect_text",
+        "text": "还要下载吗",
+        "id": "lower-quality-asks-before-transfer"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还要下载吗」（只有标准，还要下载吗？ @[0.2824, 0.8615]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_03.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_04.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\m5dl-50-lower-quality-asks.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_05.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\m5dl-51-locked-done.png",
+    "evidence\\v3-M5\\device\\downloads\\e\\m5dl-52-locked-later.png"
+  ]
+}

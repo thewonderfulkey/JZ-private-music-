@@ -98,6 +98,27 @@ M4 的退出判据原文（架构 §12）：「不串歌硬判据；逐字歌/�
 
 **已知失败**：M0 没有白名单。任何一项不是 success 都判 FAIL。
 
+## 判决标准（M5 片 2 下载域）
+
+| 判据项 | 通过条件 | 看 manifest 的哪个字段 |
+|---|---|---|
+| 本机判据 | `local-verify.txt` ok 且含「判据全过」 | `criteria[id=local-verify.txt].ok` |
+| 闸 + 考试 | **15 道闸 + 15 场考试**全绿（含本片新增 **G18 下载第二源**）；pbxproj 检查通过 | `criteria[id=gates.txt].ok` |
+| A-1 依赖方向演练 | G19 三注入 + G02 注入全红，且输出「A-1 演练通过」 | `criteria[id=build/a1-drill-result.log].ok` |
+| 核心断言 | `Executed N tests, with 0 failures`，`executed` ≥ **386**（基线），`All tests passed` | `criteria[id=swift-test.txt]` |
+| 下载 UI 用例 | `build/v3-uitest.log` ok：0 失败 + `TEST SUCCEEDED`，且包含 `DownloadsUITests` 8 条全 passed | `criteria[id=build/v3-uitest.log].ok` |
+| CI 四 job | `ci.ok=true`，4 个 job 都是 success（gates/logic/simulator/ipa） | `ci.jobs[].conclusion` |
+| 模拟器截图 | 至少 1 张 | `screenshots[]` 非空 |
+| 版本单一源 | CI ipa job = success | `ci.jobs` 里 ipa = success |
+| **真机下载冒烟** | `device/downloads` ok=true：A/B/C/D/E/F/G 七轮 verdict 全 PASS 且判据数达标；F 轮 `after-delete.json` 证明「删除含文件」；E 轮 `background-progress.json` 证明「锁屏期进度前进→完成」 | `criteria[id=device/downloads].ok` + `.runs` / `.after_delete` / `.background` |
+
+M5 片 2 的退出判据见 `docs/dev/v3-M5-plan.md` §1.5（S2-1…S2-18）。判断口径：
+- 「入口唯一/三档/状态机/完整性/不自动重试/仅 Wi-Fi/文件名/去重/未解决/进度条」看 `gates.txt`（G18）、`swift-test.txt`（`Download*Tests` 真实执行 0 失败）、`build/v3-uitest.log`（`DownloadsUITests` 8 条）；
+- 「后台下载 + 完成通知」看 `device/downloads.background`：下载中样本与完成样本都在锁屏前后两张截图之间；`notification_observed=false` 属**允许**（需求原文「通知权限可拒不影响」），不得据此判 FAIL；
+- 「删除含文件」看 `device/downloads.after_delete`（`file_exists=false` 且 `records_count=0`）；
+- 「行操作真机」由 C（重新下载）/D（去重）/F（左滑删除）三轮覆盖；「断网播本地」这一分支的真机断网**未取证**（本机 HID 控制通道经手机网络，切断即失联），已知口径：`FR-DL-010` 判据取「真机点已完成行能播 + 记录 `streamURL` 为空 + 本地文件存在」，不因缺断网截图判 FAIL，但必须在判决里点名这一未验项；
+- 「保存位置换目录 / 未解决清单弹层」只有模拟器证据，真机未测，同样要在判决里点名。
+
 ## 输出格式（只输出这一段，不要解释过程）
 
 ```

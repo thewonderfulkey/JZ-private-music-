@@ -1,0 +1,22 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "tap_text", "text": "搜歌名", "timeout": 10, "id": "open-search-page"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "tap_text", "text": "搜歌名", "timeout": 10, "id": "focus-search-field"},
+  {"t": "sleep", "ms": 1000},
+  {"t": "type", "text": "ameri", "id": "type-ameri"},
+  {"t": "sleep", "ms": 800},
+  {"t": "tap", "x": 0.90, "y": 0.138, "id": "submit-search"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "shot", "name": "m5dl-70-search-results"},
+  {"t": "tap", "x": 0.30, "y": 0.33, "hold": 0.9, "id": "long-press-result-row"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5dl-71-context-menu"},
+  {"t": "expect_text", "text": "下载", "id": "context-menu-has-download"},
+  {"t": "tap_text", "text": "下载", "timeout": 8, "id": "tap-context-download"},
+  {"t": "sleep", "ms": 2000},
+  {"t": "shot", "name": "m5dl-72-download-panel-from-search"},
+  {"t": "expect_text", "text": "标准", "id": "panel-tiers-visible"},
+  {"t": "tap_text", "text": "关闭", "timeout": 8, "id": "close-panel"}
+]

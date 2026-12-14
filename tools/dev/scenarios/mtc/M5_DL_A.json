@@ -1,0 +1,235 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-00-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-favorites"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-01-favorites"
+  },
+  {
+    "t": "tap_text",
+    "text": "你比从前快乐",
+    "timeout": 10,
+    "id": "play-from-favorites"
+  },
+  {
+    "t": "sleep",
+    "ms": 9000
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-02-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.2,
+    "y": 0.873,
+    "id": "open-player"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-03-player"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.7,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "open-download-panel"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-04-panel"
+  },
+  {
+    "t": "expect_text",
+    "text": "标准",
+    "id": "panel-has-tiers"
+  },
+  {
+    "t": "tap_text",
+    "text": "标准",
+    "timeout": 8,
+    "id": "choose-standard"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-05-downloading"
+  },
+  {
+    "t": "sleep",
+    "ms": 25000
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-06-done"
+  },
+  {
+    "t": "expect_text",
+    "text": "下载完成",
+    "id": "download-completed-in-panel"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 6,
+    "id": "close-panel"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "tap",
+    "x": 0.097,
+    "y": 0.103,
+    "id": "close-player"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-07-back-to-tabs"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-08-downloads"
+  },
+  {
+    "t": "expect_text",
+    "text": "已完成",
+    "id": "downloads-group-completed"
+  },
+  {
+    "t": "expect_text",
+    "text": "你比从前快乐",
+    "id": "downloads-row"
+  },
+  {
+    "t": "tap_text",
+    "text": "你比从前快乐",
+    "region": [
+      0,
+      0.2,
+      1,
+      0.92
+    ],
+    "timeout": 10,
+    "id": "play-local-from-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-09-local-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.2,
+    "y": 0.873,
+    "id": "open-player-local"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-10-player-local"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-11-more"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-12-source"
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-11-player-later"
+  },
+  {
+    "t": "expect_text",
+    "text": "03:05",
+    "id": "local-player-duration"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "shot",
+    "name": "m5dl-12-player-still-playing"
+  }
+]

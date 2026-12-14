@@ -1,0 +1,14 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "tap_text", "text": "下载", "region": [0, 0.90, 1, 1], "timeout": 8, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 2200},
+  {"t": "shot", "name": "m5dl-60-before-delete"},
+  {"t": "swipe", "x1": 0.85, "y1": 0.365, "x2": 0.15, "y2": 0.365, "ms": 400, "id": "swipe-row"},
+  {"t": "sleep", "ms": 1200},
+  {"t": "shot", "name": "m5dl-61-swiped"},
+  {"t": "tap_text", "text": "删除", "timeout": 8, "id": "tap-delete"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5dl-62-deleted"},
+  {"t": "expect_no_text", "text": "你比从前快乐", "id": "row-gone-after-delete"}
+]

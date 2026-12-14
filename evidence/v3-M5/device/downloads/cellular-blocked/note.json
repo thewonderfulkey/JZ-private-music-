@@ -1,0 +1,9 @@
+{
+  "case": "M5_DL_KE",
+  "purpose": "FR-DL-006 仅 Wi-Fi 拦截的真机证据：手机处于蜂窝网络、App 开着「仅 Wi-Fi 下载」时，下载面板给出「仅 Wi-Fi 下载已开启，连上 Wi-Fi 再下」，没有起传输。",
+  "source": "python tools/dev/mtc_runner.py（HID 真点击 + 截图 + OCR）；截图来自 M5_DL_A 在 Wi-Fi 掉线时的重跑，原 run 的其余断言因为下载被拦而失败，本目录只保留这一条有效证据",
+  "screenshot": "evidence/v3-M5/device/downloads/cellular-blocked/m5dl-90-wifi-only-blocks-cellular.png",
+  "observed_text": "仅 Wi-Fi 下载已开启，连上 Wi-Fi 再下",
+  "network_state": "蜂窝（中国移动 5G）在网、Wi-Fi 未连接",
+  "captured_at_local": "2026-12-14T16:56"
+}

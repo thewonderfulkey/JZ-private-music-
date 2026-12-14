@@ -1,0 +1,143 @@
+{
+  "case": "M5_DL_A",
+  "captured_at": "2026-12-14T17:12:15+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "play-from-favorites",
+      "step": {
+        "id": "play-from-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「你比从前快乐」@(0.154,0.246)"
+    },
+    {
+      "id": "open-download-panel",
+      "step": {
+        "id": "open-download-panel"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.645,0.924)"
+    },
+    {
+      "id": "panel-has-tiers",
+      "step": {
+        "t": "expect_text",
+        "text": "标准",
+        "id": "panel-has-tiers"
+      },
+      "ok": true,
+      "detail": "屏幕上有「标准」（标准 @[0.148, 0.7811]）"
+    },
+    {
+      "id": "choose-standard",
+      "step": {
+        "id": "choose-standard"
+      },
+      "ok": true,
+      "detail": "OCR「标准」@(0.148,0.781)"
+    },
+    {
+      "id": "download-completed-in-panel",
+      "step": {
+        "t": "expect_text",
+        "text": "下载完成",
+        "id": "download-completed-in-panel"
+      },
+      "ok": true,
+      "detail": "屏幕上有「下载完成」（下载完成 @[0.1565, 0.8865]）"
+    },
+    {
+      "id": "close-panel",
+      "step": {
+        "id": "close-panel"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.886,0.824)"
+    },
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "downloads-group-completed",
+      "step": {
+        "t": "expect_text",
+        "text": "已完成",
+        "id": "downloads-group-completed"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已完成」（已完成 @[0.0869, 0.3214]）"
+    },
+    {
+      "id": "downloads-row",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "downloads-row"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.3646]）"
+    },
+    {
+      "id": "play-local-from-downloads",
+      "step": {
+        "id": "play-local-from-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「你比从前快乐」@(0.154,0.365)"
+    },
+    {
+      "id": "local-player-duration",
+      "step": {
+        "t": "expect_text",
+        "text": "03:05",
+        "id": "local-player-duration"
+      },
+      "ok": true,
+      "detail": "屏幕上有「03:05」（03:05 @[0.9169, 0.8036]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-00-launch.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-01-favorites.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-02-playing.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-03-player.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_03.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-04-panel.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_04.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_05.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-05-downloading.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-06-done.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_06.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_07.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-07-back-to-tabs.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_08.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-08-downloads.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_09.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_10.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_11.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-09-local-playing.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-10-player-local.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-11-more.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-12-source.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-11-player-later.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_12.png",
+    "evidence\\v3-M5\\device\\downloads\\a\\m5dl-12-player-still-playing.png"
+  ]
+}

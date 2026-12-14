@@ -1,0 +1,88 @@
+{
+  "case": "M5_DL_D",
+  "captured_at": "2026-12-14T16:15:26+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-favorites",
+      "step": {
+        "id": "tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.299,0.940)"
+    },
+    {
+      "id": "play-from-favorites",
+      "step": {
+        "id": "play-from-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「你比从前快乐」@(0.154,0.246)"
+    },
+    {
+      "id": "open-download-panel",
+      "step": {
+        "id": "open-download-panel"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.645,0.924)"
+    },
+    {
+      "id": "choose-standard-again",
+      "step": {
+        "id": "choose-standard-again"
+      },
+      "ok": true,
+      "detail": "OCR「标准」@(0.148,0.781)"
+    },
+    {
+      "id": "panel-shows-completed-not-second-download",
+      "step": {
+        "t": "expect_text",
+        "text": "下载完成",
+        "id": "panel-shows-completed-not-second-download"
+      },
+      "ok": true,
+      "detail": "屏幕上有「下载完成」（下载完成 @[0.1565, 0.8865]）"
+    },
+    {
+      "id": "close-panel",
+      "step": {
+        "id": "close-panel"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.886,0.824)"
+    },
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "only-one-record",
+      "step": {
+        "t": "expect_text",
+        "text": "1 首",
+        "id": "only-one-record"
+      },
+      "ok": true,
+      "detail": "屏幕上有「1 首」（1首 2.1 MB @[0.8736, 0.0986]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_03.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_04.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\m5dl-40-already-downloaded.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_05.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_06.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_07.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\m5dl-41-single-record.png",
+    "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_08.png"
+  ]
+}

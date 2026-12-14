@@ -1,4 +1,4 @@
-M0 静态闸（14 道闸 + 14 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+M0 静态闸（15 道闸 + 15 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
   G01  内联数字         ✅ PASS
   G02  视图层禁用 API   ✅ PASS
   G03  静默失败         ✅ PASS
@@ -12,6 +12,7 @@ M0 静态闸（14 道闸 + 14 场考试；规则与考试同源：<gate>.py / <g
   G15  错误文案         ✅ PASS
   G16  队列入口         ✅ PASS
   G17  收藏第二源       ✅ PASS
+  G18  下载第二源       ✅ PASS
   G19  依赖方向         ✅ PASS
   G01  G01 考试         ✅ PASS
   G02  G02 考试         ✅ PASS
@@ -26,7 +27,9 @@ M0 静态闸（14 道闸 + 14 场考试；规则与考试同源：<gate>.py / <g
   G15  G15 考试         ✅ PASS
   G16  G16 考试         ✅ PASS
   G17  G17 考试         ✅ PASS
+  G18  G18 考试         ✅ PASS
   G19  G19 考试         ✅ PASS
 
-✅ 全绿：14 道闸 + 14 场考试，共 28 项；用时 15.9s
-✅ pbxproj 检查通过：79 个对象，3 个 target
+✅ 全绿：15 道闸 + 15 场考试，共 30 项；用时 17.8s
+
+✅ pbxproj 检查通过：83 个对象，3 个 target

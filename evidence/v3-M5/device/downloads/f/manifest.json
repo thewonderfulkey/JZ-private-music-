@@ -1,0 +1,42 @@
+{
+  "case": "M5_DL_F",
+  "captured_at": "2026-12-14T16:16:05+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "tap-delete",
+      "step": {
+        "id": "tap-delete"
+      },
+      "ok": true,
+      "detail": "OCR「删除」@(0.906,0.386)"
+    },
+    {
+      "id": "row-gone-after-delete",
+      "step": {
+        "t": "expect_no_text",
+        "text": "你比从前快乐",
+        "id": "row-gone-after-delete"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「你比从前快乐」；本屏 OCR: 16:16 / 100 / 下载 / 0首 / 0.0 MB /  JZ 音乐/Download/..."
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\f\\M5_DL_F_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\f\\m5dl-60-before-delete.png",
+    "evidence\\v3-M5\\device\\downloads\\f\\m5dl-61-swiped.png",
+    "evidence\\v3-M5\\device\\downloads\\f\\M5_DL_F_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\f\\m5dl-62-deleted.png",
+    "evidence\\v3-M5\\device\\downloads\\f\\M5_DL_F_probe_03.png"
+  ]
+}

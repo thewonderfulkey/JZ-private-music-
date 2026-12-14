@@ -1,0 +1,75 @@
+{
+  "case": "M5_DL_C",
+  "captured_at": "2026-12-14T16:13:12+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "missing-file-marked",
+      "step": {
+        "t": "expect_text",
+        "text": "文件丢失",
+        "id": "missing-file-marked"
+      },
+      "ok": true,
+      "detail": "屏幕上有「文件丢失」（文件丢失 @[0.1047, 0.4141]）"
+    },
+    {
+      "id": "missing-row-can-redownload",
+      "step": {
+        "t": "expect_text",
+        "text": "重新下载",
+        "id": "missing-row-can-redownload"
+      },
+      "ok": true,
+      "detail": "屏幕上有「重新下载」（重新下载 @[0.2409, 0.4143]）"
+    },
+    {
+      "id": "tap-redownload",
+      "step": {
+        "id": "tap-redownload"
+      },
+      "ok": true,
+      "detail": "OCR「重新下载」@(0.241,0.414)"
+    },
+    {
+      "id": "redownload-completed",
+      "step": {
+        "t": "expect_text",
+        "text": "已完成",
+        "id": "redownload-completed"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已完成」（已完成 @[0.0869, 0.3214]）"
+    },
+    {
+      "id": "missing-mark-cleared",
+      "step": {
+        "t": "expect_no_text",
+        "text": "文件丢失",
+        "id": "missing-mark-cleared"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「文件丢失」；本屏 OCR: 16:13 / 100 / 下载 / 1首 2.1 MB /  JZ 音乐/Download/... / Download/Music"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\m5dl-30-file-missing.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_03.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_04.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\m5dl-31-redownloading.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\m5dl-32-redownloaded.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_05.png",
+    "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_06.png"
+  ]
+}

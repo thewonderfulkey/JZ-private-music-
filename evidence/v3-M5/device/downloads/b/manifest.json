@@ -1,0 +1,42 @@
+{
+  "case": "M5_DL_B",
+  "captured_at": "2026-12-14T17:12:43+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "download-row-survives-relaunch",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "download-row-survives-relaunch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.3646]）"
+    },
+    {
+      "id": "completed-group-after-relaunch",
+      "step": {
+        "t": "expect_text",
+        "text": "已完成",
+        "id": "completed-group-after-relaunch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已完成」（已完成 @[0.0869, 0.3214]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\downloads\\b\\M5_DL_B_probe_01.png",
+    "evidence\\v3-M5\\device\\downloads\\b\\m5dl-20-persist-after-relaunch.png",
+    "evidence\\v3-M5\\device\\downloads\\b\\M5_DL_B_probe_02.png",
+    "evidence\\v3-M5\\device\\downloads\\b\\M5_DL_B_probe_03.png"
+  ]
+}
