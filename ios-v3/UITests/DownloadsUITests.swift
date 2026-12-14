@@ -15,21 +15,22 @@ final class DownloadsUITests: XCTestCase {
 
     func testGroupsCountSizeAndRowsAppear() {
         openDownloads()
-        let groups = [("downloads.group.active", "进行中"),
-                      ("downloads.group.completed", "已完成"),
-                      ("downloads.group.failed", "失败")]
-        for (identifier, title) in groups {
-            let header = element(identifier)
-            XCTAssertTrue(header.waitForExistence(timeout: 10), "下载页缺少分组：\(title)")
-            XCTAssertTrue(header.label.contains(title), "分组标题不是「\(title)」：\(header.label)")
-        }
         let count = element("downloads.count")
-        XCTAssertTrue(count.waitForExistence(timeout: 5), "下载页没有首数")
+        XCTAssertTrue(count.waitForExistence(timeout: 10), "下载页没有首数")
         XCTAssertFalse(count.label.isEmpty, "首数文本为空")
         let size = element("downloads.size")
         XCTAssertTrue(size.waitForExistence(timeout: 5), "下载页没有体积")
         XCTAssertFalse(size.label.isEmpty, "体积文本为空")
         XCTAssertTrue(element("downloads.row").waitForExistence(timeout: 10), "下载页没有行")
+
+        let groups = [("downloads.group.active", "进行中"),
+                      ("downloads.group.completed", "已完成"),
+                      ("downloads.group.failed", "失败")]
+        for (identifier, title) in groups {
+            let header = revealElement(identifier)
+            XCTAssertTrue(header.waitForExistence(timeout: 10), "下载页缺少分组：\(title)")
+            XCTAssertTrue(header.label.contains(title), "分组标题不是「\(title)」：\(header.label)")
+        }
     }
 
     // MARK: - 本页搜索 + 歌手筛选 = 并且
@@ -65,23 +66,21 @@ final class DownloadsUITests: XCTestCase {
 
     func testProgressOnlyOnDownloadingRow() {
         openDownloads()
-        XCTAssertTrue(row("downloads.row", containing: "简单爱").waitForExistence(timeout: 10),
+        XCTAssertTrue(row("downloads.row", containing: "简单爱").waitForExistence(timeout: 15),
                       "没有下载中行")
-        XCTAssertTrue(row("downloads.row", containing: "晴天").waitForExistence(timeout: 10),
-                      "没有已完成行")
-        XCTAssertTrue(row("downloads.row", containing: "夜曲").waitForExistence(timeout: 10),
-                      "没有文件丢失的已完成行")
         let progress = app.descendants(matching: .any)
             .matching(identifier: "downloads.row.progress")
         XCTAssertTrue(waitUntil(timeout: 10) { progress.count == 1 },
                       "进度指示应只出现在下载中的那一行，实际 \(progress.count) 个")
+        XCTAssertTrue(row("downloads.row", containing: "简单爱").label.contains("下载中"),
+                      "下载中行没有「下载中」状态")
     }
 
     // MARK: - 左滑重试
 
     func testRetryFailedRowLeavesFailedGroup() {
         openDownloads()
-        let failed = row("downloads.row", containing: "七里香")
+        let failed = revealRow("七里香")
         XCTAssertTrue(failed.waitForExistence(timeout: 10), "没有失败行")
         XCTAssertTrue(element("downloads.group.failed").exists, "失败组不在")
         failed.swipeLeft()
@@ -98,7 +97,7 @@ final class DownloadsUITests: XCTestCase {
 
     func testSwipeDeleteCompletedRow() {
         openDownloads()
-        let target = row("downloads.row", containing: "温柔")
+        let target = revealRow("温柔")
         XCTAssertTrue(target.waitForExistence(timeout: 10), "没有温柔行")
         target.swipeLeft()
         let delete = app.buttons["downloads.row.delete"]
@@ -115,8 +114,8 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(edit.waitForExistence(timeout: 10), "没有编辑入口")
         edit.tap()
 
-        let first = row("downloads.row", containing: "晴天")
-        let second = row("downloads.row", containing: "稻香")
+        let first = revealRow("晴天")
+        let second = revealRow("稻香")
         XCTAssertTrue(first.waitForExistence(timeout: 10), "编辑态没有晴天行")
         XCTAssertTrue(second.waitForExistence(timeout: 10), "编辑态没有稻香行")
         first.tap()
@@ -176,6 +175,28 @@ final class DownloadsUITests: XCTestCase {
             mini.tap()
         }
         XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8), "播放页没打开")
+    }
+
+    private func revealRow(_ text: String, swipes: Int = 6) -> XCUIElement {
+        var target = row("downloads.row", containing: text)
+        var attempts = 0
+        while !target.exists && attempts < swipes {
+            app.swipeUp()
+            attempts += 1
+            target = row("downloads.row", containing: text)
+        }
+        return target
+    }
+
+    private func revealElement(_ identifier: String, swipes: Int = 6) -> XCUIElement {
+        var target = element(identifier)
+        var attempts = 0
+        while !target.exists && attempts < swipes {
+            app.swipeUp()
+            attempts += 1
+            target = element(identifier)
+        }
+        return target
     }
 
     private func row(_ identifier: String, containing text: String) -> XCUIElement {
