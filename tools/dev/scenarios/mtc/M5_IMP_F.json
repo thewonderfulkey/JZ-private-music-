@@ -1,0 +1,96 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.75,
+    "x2": 0.5,
+    "y2": 0.35,
+    "id": "scroll-to-wav-row"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-90-scrolled"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.62,
+    "hold": 0.9,
+    "id": "long-press-wav-row"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-91-context-menu"
+  },
+  {
+    "t": "tap_text",
+    "text": "编辑信息",
+    "timeout": 8,
+    "id": "tap-edit-wav"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-92-wav-editor"
+  },
+  {
+    "t": "tap_text",
+    "text": "写回文件",
+    "timeout": 8,
+    "id": "tap-writeback-wav"
+  },
+  {
+    "t": "sleep",
+    "ms": 3500
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-93-wav-sidecar-only"
+  },
+  {
+    "t": "expect_text",
+    "text": "只写旁车",
+    "id": "wav-sidecar-only-report"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 8,
+    "id": "close-editor"
+  }
+]

@@ -1,0 +1,84 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap_text",
+    "text": "更多",
+    "timeout": 8,
+    "id": "more-menu"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "存储自检",
+    "timeout": 8,
+    "id": "tap-audit"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-80-storage-audit"
+  },
+  {
+    "t": "expect_text",
+    "text": "目录占用",
+    "id": "audit-directories"
+  },
+  {
+    "t": "expect_text",
+    "text": "可清理的垃圾",
+    "id": "audit-garbage"
+  },
+  {
+    "t": "expect_text",
+    "text": "只删上面四类残留",
+    "id": "audit-clean-scope-note"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 8,
+    "id": "close-audit"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-81-back-to-downloads"
+  },
+  {
+    "t": "expect_text",
+    "text": "导入测试一",
+    "id": "songs-untouched-after-audit"
+  }
+]

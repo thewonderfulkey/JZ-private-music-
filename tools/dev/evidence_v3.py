@@ -453,6 +453,89 @@ def device_downloads_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+def device_import_entry(root: Path, evidence: Path) -> dict:
+    """M5 片 3 真机导入/写回冒烟（FR-LIB-001~008 + FR-DATA-004）。
+
+    - 每轮 manifest 必须 verdict=PASS，判据条数达下限，且没有 ok=false；
+    - writeback-proof.json：真机写回后 AFC 拉回的文件，音频体 sha256 与写回前 fixture
+      **逐字节相等**，且第三方解码器（ffmpeg）能读出写进去的歌名/歌手/专辑；
+    - 截图数量下限（防止只跑判据不留图）。
+    """
+    base = evidence / "device" / "import"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    minimums = (("a", 10), ("b", 3), ("c", 5), ("d", 5), ("e", 5),
+                ("f", 2), ("g", 4), ("h", 3), ("i", 4))
+    for name, minimum in minimums:
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at")}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过")
+
+    proof_path = base / "writeback-proof.json"
+    proof: dict = {}
+    if not proof_path.is_file():
+        issues.append("缺 writeback-proof.json（真机写回后 AFC 拉回的音频体/第三方读标签取证）")
+    else:
+        try:
+            payload = json.loads(proof_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            payload = {}
+            issues.append(f"writeback-proof.json 解析失败：{exc}")
+        checks = payload.get("checks") or {}
+        body = payload.get("audio_body") or {}
+        tags = payload.get("third_party_tags") or {}
+        proof = {
+            "verdict": payload.get("verdict"),
+            "audio_body_unchanged": body.get("unchanged"),
+            "fixture_sha256": body.get("fixture_sha256"),
+            "writeback_sha256": body.get("writeback_sha256"),
+            "third_party_tool": tags.get("tool"),
+            "third_party_title": tags.get("title"),
+            "third_party_artist": tags.get("artist"),
+            "checks": checks,
+            "sha256": sha256(proof_path),
+        }
+        if payload.get("verdict") != "PASS":
+            issues.append("writeback-proof verdict != PASS")
+        if not checks.get("audio_body_unchanged"):
+            issues.append("写回后音频体与写回前不相等")
+        if not checks.get("third_party_can_read"):
+            issues.append("第三方解码器读不了写回后的文件")
+        if not (checks.get("title_matches") and checks.get("artist_matches")):
+            issues.append("第三方读到的歌名/歌手与写回值不一致")
+
+    shots = sorted(base.rglob("*.png"))
+    if len(shots) < 15:
+        issues.append(f"真机导入截图少于 15 张（实际 {len(shots)}）")
+    return {
+        "id": "device/import",
+        "command": ("python tools/dev/mtc_runner.py --case M5_IMP_A/B/C/D/E/F/G/H/I"
+                    "（HID 真点击 + OCR 判据 + 真截图）；写回用 HouseArrest 只读拉回 + 音频体 sha256 比对"),
+        "ok": not issues,
+        "runs": runs,
+        "writeback_proof": proof,
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "missing_result_lines": issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--round", required=True)
@@ -514,6 +597,8 @@ def main() -> int:
             criteria.append(device_favorites_entry(root, evidence))
         if (evidence / "device" / "downloads").is_dir() and want("downloads"):
             criteria.append(device_downloads_entry(root, evidence))
+        if (evidence / "device" / "import").is_dir() and want("import"):
+            criteria.append(device_import_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

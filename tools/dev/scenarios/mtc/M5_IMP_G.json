@@ -1,0 +1,93 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap_text",
+    "text": "编辑",
+    "timeout": 8,
+    "id": "enter-edit-mode"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-a0-edit-mode"
+  },
+  {
+    "t": "tap_text",
+    "text": "导入测试一",
+    "timeout": 8,
+    "id": "select-row-1"
+  },
+  {
+    "t": "tap_text",
+    "text": "导入测试二",
+    "timeout": 8,
+    "id": "select-row-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-a1-selected-two"
+  },
+  {
+    "t": "tap_text",
+    "text": "更多",
+    "timeout": 8,
+    "id": "open-more-menu"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-a2-menu"
+  },
+  {
+    "t": "expect_text",
+    "text": "写回所选",
+    "id": "menu-batch-writeback"
+  },
+  {
+    "t": "tap_text",
+    "text": "写回所选",
+    "timeout": 8,
+    "id": "tap-batch-writeback"
+  },
+  {
+    "t": "sleep",
+    "ms": 4000
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-a3-batch-result"
+  }
+]

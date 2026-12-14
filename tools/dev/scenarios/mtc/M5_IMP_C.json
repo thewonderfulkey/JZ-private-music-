@@ -1,0 +1,159 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.3,
+    "hold": 0.9,
+    "id": "long-press-imported-row"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap_text",
+    "text": "编辑信息",
+    "timeout": 8,
+    "id": "tap-edit"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-60-editor"
+  },
+  {
+    "t": "tap_text",
+    "text": "导入测试一",
+    "timeout": 8,
+    "id": "focus-title-field"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "type",
+    "text": "X",
+    "id": "append-title"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "tap_text",
+    "text": "锁定歌名",
+    "timeout": 8,
+    "id": "toggle-title-lock"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-61-edited-and-locked"
+  },
+  {
+    "t": "tap_text",
+    "text": "保存",
+    "timeout": 8,
+    "id": "save-edit"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 8,
+    "id": "close-editor"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.3,
+    "hold": 0.9,
+    "id": "reopen-editor"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap_text",
+    "text": "编辑信息",
+    "timeout": 8,
+    "id": "tap-edit-again"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-62-reopened"
+  },
+  {
+    "t": "expect_text",
+    "text": "导入测试一X",
+    "id": "manual-title-saved"
+  },
+  {
+    "t": "tap_text",
+    "text": "重新匹配",
+    "timeout": 8,
+    "id": "tap-rematch"
+  },
+  {
+    "t": "sleep",
+    "ms": 4000
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-63-after-rematch"
+  },
+  {
+    "t": "expect_text",
+    "text": "导入测试一X",
+    "id": "locked-title-survives-rematch"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 8,
+    "id": "close-editor-final"
+  }
+]

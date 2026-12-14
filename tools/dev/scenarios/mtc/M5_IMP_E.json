@@ -1,0 +1,99 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-40-downloads-before-writeback"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.3,
+    "hold": 0.9,
+    "id": "long-press-imported-row"
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-41-context-menu"
+  },
+  {
+    "t": "expect_text",
+    "text": "编辑信息",
+    "id": "context-menu-has-edit"
+  },
+  {
+    "t": "tap_text",
+    "text": "编辑信息",
+    "timeout": 8,
+    "id": "tap-edit"
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-42-editor"
+  },
+  {
+    "t": "expect_text",
+    "text": "编辑歌曲信息",
+    "id": "editor-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "对齐检查",
+    "id": "editor-alignment"
+  },
+  {
+    "t": "tap_text",
+    "text": "写回文件",
+    "timeout": 8,
+    "id": "tap-writeback"
+  },
+  {
+    "t": "sleep",
+    "ms": 4000
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-43-writeback-report"
+  },
+  {
+    "t": "expect_text",
+    "text": "写入",
+    "id": "writeback-report-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "timeout": 8,
+    "id": "close-editor"
+  }
+]

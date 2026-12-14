@@ -1,0 +1,40 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0,
+      0.9,
+      1,
+      1
+    ],
+    "timeout": 8,
+    "id": "tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m5imp-20-persist-after-relaunch"
+  },
+  {
+    "t": "expect_text",
+    "text": "导入测试一",
+    "id": "imported-row-survives-relaunch"
+  },
+  {
+    "t": "expect_text",
+    "text": "已完成",
+    "id": "completed-group-after-relaunch"
+  }
+]
