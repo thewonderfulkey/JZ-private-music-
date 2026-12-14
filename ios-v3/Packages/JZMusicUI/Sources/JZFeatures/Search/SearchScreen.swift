@@ -8,13 +8,16 @@ public struct SearchScreen: View {
     @State private var model: SearchModel
     @FocusState private var focused: Bool
     private let favorites: FavoriteModel
+    private let downloads: DownloadModel?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
 
     public init(model: SearchModel,
                 favorites: FavoriteModel,
+                downloads: DownloadModel? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in }) {
         _model = State(initialValue: model)
         self.favorites = favorites
+        self.downloads = downloads
         self.onSelect = onSelect
     }
 
@@ -109,6 +112,12 @@ public struct SearchScreen: View {
                                         Task { await favorites.toggle(row) }
                                     }) {
                         onSelect(model.rows, row.id)
+                    }
+                    .contextMenu {
+                        if let downloads {
+                            Button("下载") { downloads.open(track: row) }
+                                .accessibilityIdentifier("search.result.download")
+                        }
                     }
                 }
                 if model.canLoadMore {

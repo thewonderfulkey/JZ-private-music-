@@ -1,0 +1,330 @@
+import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+/// 下载面板（四入口共用）：三档选择 / 解析中 / 低档确认 / 进度 / 完成 / 失败。
+/// 只读 `DownloadModel` 的推导状态，命令全部回给模型。
+@MainActor
+public struct DownloadPanel: View {
+    private let model: DownloadModel
+
+    public init(model: DownloadModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            header
+            content
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("下载")
+                    .font(Typography.title)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityIdentifier("sheet.download")
+                if let track = model.selectedTrack {
+                    Text("\(track.title) · \(track.artistLine)")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("sheet.download.track")
+                }
+            }
+            Spacer(minLength: Spacing.s)
+            Button {
+                model.closePanel()
+            } label: {
+                Text("关闭")
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.accent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sheet.download.close")
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.panelPhase {
+        case .choosingTier:
+            if let track = model.selectedTrack {
+                tierList(for: track)
+            }
+        case .preparing:
+            status(FailureCopy.downloadPreparing)
+        case .confirming(let item):
+            confirming(item)
+        case .downloading(let item):
+            downloading(item)
+        case .verifying:
+            status(FailureCopy.downloadVerifying)
+        case .completed(let item):
+            completed(item)
+        case .failed(let failure):
+            failed(failure)
+        }
+    }
+
+    private func tierList(for track: DisplayedTrack) -> some View {
+        VStack(spacing: Spacing.s) {
+            ForEach(QualityTier.allCases, id: \.rawValue) { tier in
+                Button {
+                    Task { await model.request(track: track, quality: tier) }
+                } label: {
+                    HStack(spacing: Spacing.s) {
+                        Text(tier.displayName)
+                            .font(Typography.body)
+                            .foregroundStyle(Palette.primaryText)
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.down.circle")
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.accent)
+                    }
+                    .padding(Spacing.m)
+                    .background(Palette.background)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sheet.download.tier.\(tier.rawValue)")
+            }
+        }
+    }
+
+    private func status(_ text: String) -> some View {
+        HStack(spacing: Spacing.s) {
+            ProgressView()
+            Text(text)
+                .font(Typography.body)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("sheet.download.status")
+        }
+    }
+
+    private func confirming(_ item: DownloadItem) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text(FailureCopy.qualityLower(requested: item.requestedQuality,
+                                          actual: item.actualQuality ?? item.requestedQuality))
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("sheet.download.status")
+            HStack(spacing: Spacing.m) {
+                Button {
+                    Task { await model.confirm() }
+                } label: {
+                    Text(FailureCopy.downloadContinue)
+                        .font(Typography.body)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Palette.accent)
+                .accessibilityIdentifier("sheet.download.confirm")
+
+                Button {
+                    Task { await model.decline() }
+                } label: {
+                    Text(FailureCopy.downloadCancel)
+                        .font(Typography.body)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("sheet.download.cancel")
+            }
+        }
+    }
+
+    private func downloading(_ item: DownloadItem) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(spacing: Spacing.s) {
+                ProgressView()
+                Text(FailureCopy.downloadInProgress + " " + progressText(item))
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityIdentifier("sheet.download.status")
+            }
+            ProgressView(value: item.progress.fraction)
+                .tint(Palette.accent)
+                .accessibilityIdentifier("sheet.download.progress")
+            Button {
+                Task { await model.cancelPending() }
+            } label: {
+                Text(FailureCopy.downloadCancel)
+                    .font(Typography.body)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("sheet.download.cancel")
+        }
+    }
+
+    private func completed(_ item: DownloadItem) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(FailureCopy.downloadDone)
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("sheet.download.status")
+            Text(completedDetail(item))
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+        }
+    }
+
+    private func failed(_ failure: AppFailure) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text(FailureCopy.message(for: failure))
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("sheet.download.status")
+            if let track = model.selectedTrack {
+                tierList(for: track)
+            }
+        }
+    }
+
+    private func progressText(_ item: DownloadItem) -> String {
+        let fraction = item.progress.fraction
+        let percent = Int((fraction * 100).rounded())
+        return "\(percent)%"
+    }
+
+    private func completedDetail(_ item: DownloadItem) -> String {
+        let quality = (item.actualQuality ?? item.requestedQuality).displayName
+        return "\(quality) · \(ByteText.megabytes(item.progress.receivedBytes))"
+    }
+}
+
+/// 未解决清单（失败 + 已完成但文件丢失）：整段可选中文本 + 分享（ShareLink 复制）+ 重跑。
+struct DownloadUnresolvedSheet: View {
+    private let model: DownloadModel
+    private let onClose: () -> Void
+
+    init(model: DownloadModel, onClose: @escaping () -> Void) {
+        self.model = model
+        self.onClose = onClose
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            HStack(spacing: Spacing.s) {
+                Text(FailureCopy.downloadUnresolved)
+                    .font(Typography.title)
+                    .foregroundStyle(Palette.primaryText)
+                Spacer(minLength: Spacing.s)
+                Button(action: onClose) {
+                    Text("关闭")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.accent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("downloads.unresolved.close")
+            }
+
+            if model.unresolvedText.isEmpty {
+                Text(FailureCopy.downloadUnresolvedEmpty)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityIdentifier("downloads.unresolved.text")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    Text(model.unresolvedText)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.primaryText)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("downloads.unresolved.text")
+                }
+            }
+
+            HStack(spacing: Spacing.m) {
+                ShareLink(item: model.unresolvedText) {
+                    Label(FailureCopy.downloadUnresolvedCopy, systemImage: "doc.on.doc")
+                        .font(Typography.body)
+                }
+                .disabled(model.unresolvedText.isEmpty)
+                .accessibilityIdentifier("downloads.unresolved.copy")
+
+                Button {
+                    Task { await model.retryUnresolved() }
+                } label: {
+                    Label(FailureCopy.downloadUnresolvedRerun, systemImage: "arrow.clockwise")
+                        .font(Typography.body)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("downloads.unresolved.rerun")
+            }
+        }
+        .padding(Spacing.l)
+        .presentationDetents([.medium, .large])
+        .task { await model.copyUnresolved() }
+    }
+}
+
+/// 保存位置：恢复默认 / 用系统目录选择器换目录（选择动作由入口层 `downloadOverlay` 承接）。
+struct DownloadSaveLocationSheet: View {
+    private let model: DownloadModel
+    private let onClose: () -> Void
+    private let onPick: () -> Void
+
+    init(model: DownloadModel, onClose: @escaping () -> Void, onPick: @escaping () -> Void) {
+        self.model = model
+        self.onClose = onClose
+        self.onPick = onPick
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            HStack(spacing: Spacing.s) {
+                Text(FailureCopy.downloadSaveLocation)
+                    .font(Typography.title)
+                    .foregroundStyle(Palette.primaryText)
+                Spacer(minLength: Spacing.s)
+                Button(action: onClose) {
+                    Text("关闭")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.accent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("downloads.saveLocation.close")
+            }
+
+            Text(model.saveLocation?.path ?? "")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("downloads.saveLocation.current")
+
+            Button {
+                Task { await model.resetSaveLocation() }
+            } label: {
+                Text(FailureCopy.downloadSaveLocationDefault)
+                    .font(Typography.body)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("downloads.saveLocation.default")
+
+            Button(action: onPick) {
+                Text(FailureCopy.downloadSaveLocationNewFolder)
+                    .font(Typography.body)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Palette.accent)
+            .accessibilityIdentifier("downloads.saveLocation.pick")
+
+            if let alert = model.alert, alert == .saveLocationFailed {
+                Text(FailureCopy.downloadSaveLocationFailed)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityIdentifier("downloads.saveLocation.failed")
+            }
+        }
+        .padding(Spacing.l)
+        .presentationDetents([.medium])
+    }
+}

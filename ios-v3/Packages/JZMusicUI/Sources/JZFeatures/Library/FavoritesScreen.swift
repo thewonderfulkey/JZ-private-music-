@@ -10,6 +10,7 @@ import JZUI
 @MainActor
 public struct FavoritesScreen: View {
     private let model: FavoriteModel
+    private let downloads: DownloadModel?
     private let currentTrackID: TrackID?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onPlayAll: ([DisplayedTrack]) -> Void
@@ -19,11 +20,13 @@ public struct FavoritesScreen: View {
     @State private var pendingLocate: TrackID?
 
     public init(model: FavoriteModel,
+                downloads: DownloadModel? = nil,
                 currentTrackID: TrackID? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void,
                 onPlayAll: @escaping ([DisplayedTrack]) -> Void,
                 onShuffle: @escaping ([DisplayedTrack]) -> Void) {
         self.model = model
+        self.downloads = downloads
         self.currentTrackID = currentTrackID
         self.onSelect = onSelect
         self.onPlayAll = onPlayAll
@@ -142,6 +145,12 @@ public struct FavoritesScreen: View {
                         favoriteIdentifier: "favorites.row.favorite",
                         onToggleFavorite: { Task { await model.toggle(track) } },
                         onTap: { onSelect(visible, track.id) })
+                    .contextMenu {
+                        if let downloads {
+                            Button("下载") { downloads.open(track: track) }
+                                .accessibilityIdentifier("favorites.row.download")
+                        }
+                    }
                     .id(track.id.key)
             }
         }

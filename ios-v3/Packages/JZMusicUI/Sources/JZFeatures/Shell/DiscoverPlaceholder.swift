@@ -9,19 +9,22 @@ public struct DiscoverPlaceholder: View {
     private let player: PlayerModel
     private let favorites: FavoriteModel
     private let recent: any RecentPlayRecording
+    private let downloads: DownloadModel?
 
     public init(searchModel: SearchModel, player: PlayerModel,
-                favorites: FavoriteModel, recent: any RecentPlayRecording) {
+                favorites: FavoriteModel, recent: any RecentPlayRecording,
+                downloads: DownloadModel? = nil) {
         self.searchModel = searchModel
         self.player = player
         self.favorites = favorites
         self.recent = recent
+        self.downloads = downloads
     }
 
     public var body: some View {
         VStack(spacing: Spacing.l) {
             NavigationLink {
-                SearchScreen(model: searchModel, favorites: favorites) { visible, tapped in
+                SearchScreen(model: searchModel, favorites: favorites, downloads: downloads) { visible, tapped in
                     // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
                     Task { await player.play(from: visible, tapped: tapped, origin: .search) }
                 }

@@ -1,0 +1,262 @@
+import XCTest
+@testable import JZCore
+
+final class DownloadReducerTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func enqueuedMachine() -> DownloadMachine {
+        var machine = DownloadMachine()
+        _ = machine.reduce(.enqueued(DownloadRequest(track: track(), quality: .standard)), now: now)
+        return machine
+    }
+
+    private func track(_ title: String = "晴天") -> DisplayedTrack {
+        DisplayedTrack(id: TrackID(platform: "qq", raw: "1"), title: title,
+                       artists: ["周杰伦"], album: "叶惠美", duration: 60,
+                       coverURL: nil, platform: .qq)
+    }
+
+    private func audio(kbps: Int64 = 40) -> ResolvedAudio {
+        ResolvedAudio(url: URL(string: "https://cdn.example.com/a.mp3")!,
+                      backend: "qq-official",
+                      facts: AudioFacts(container: .mp3, totalBytes: 300_000,
+                                        measuredKbps: kbps, measuredDuration: 60,
+                                        method: .rangeSniff),
+                      identity: .same(.exactTitle), origin: .network)
+    }
+
+    func testHappyPathTransitionsAndEffects() {
+        var machine = enqueuedMachine()
+        XCTAssertEqual(machine.item?.status, .queued)
+        XCTAssertEqual(machine.reduce(.startRequested, now: now), [.resolve, .persist])
+        XCTAssertEqual(machine.item?.status, .resolving)
+
+        let effects = machine.reduce(.resolveSucceeded(audio()), now: now)
+        XCTAssertEqual(effects, [.startTransfer, .persist])
+        XCTAssertEqual(machine.item?.status, .downloading)
+        XCTAssertEqual(machine.item?.actualQuality, .standard)
+
+        XCTAssertEqual(machine.reduce(.progress(DownloadProgress(receivedBytes: 150_000,
+                                                                expectedBytes: 300_000)),
+                                      now: now), [.persist])
+        XCTAssertEqual(machine.reduce(.transferCompleted(bytes: 300_000), now: now),
+                       [.verify, .persist])
+        XCTAssertEqual(machine.item?.status, .verifying)
+        XCTAssertEqual(machine.reduce(.verifyPassed, now: now), [.persist, .notifyCompleted])
+        XCTAssertEqual(machine.item?.status, .completed)
+        XCTAssertEqual(machine.item?.progress.fraction, 1)
+    }
+
+    func testLowerQualityStopsAndAsksBeforeTransfer() {
+        var machine = DownloadMachine()
+        _ = machine.reduce(.enqueued(DownloadRequest(track: track(), quality: .lossless)), now: now)
+        _ = machine.reduce(.startRequested, now: now)
+        let effects = machine.reduce(.resolveSucceeded(audio(kbps: 96)), now: now)
+        XCTAssertEqual(effects, [.persist], "低档只能先问，不许直接开传")
+        XCTAssertEqual(machine.item?.status, .awaitingConfirmation)
+
+        XCTAssertEqual(machine.reduce(.confirmationAccepted, now: now), [.startTransfer, .persist])
+        XCTAssertEqual(machine.item?.status, .downloading)
+        XCTAssertEqual(machine.item?.confirmedLowerQuality, true)
+    }
+
+    func testDeclineCancels() {
+        var machine = DownloadMachine()
+        _ = machine.reduce(.enqueued(DownloadRequest(track: track(), quality: .lossless)), now: now)
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveSucceeded(audio(kbps: 96)), now: now)
+        _ = machine.reduce(.confirmationDeclined, now: now)
+        XCTAssertEqual(machine.item?.status, .cancelled)
+        XCTAssertEqual(machine.item?.finishedAt, now)
+    }
+
+    func testProgressOnlyCountsWhileDownloading() {
+        var machine = enqueuedMachine()
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveSucceeded(audio()), now: now)
+        _ = machine.reduce(.transferCompleted(bytes: 300_000), now: now)
+        let before = machine.item?.progress
+        XCTAssertEqual(machine.reduce(.progress(DownloadProgress(receivedBytes: 1,
+                                                                expectedBytes: 300_000)),
+                                      now: now), [])
+        XCTAssertEqual(machine.item?.progress, before, "已完成行不许再动进度")
+    }
+
+    func testVerificationFailureDeletesResidual() {
+        var machine = enqueuedMachine()
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveSucceeded(audio()), now: now)
+        _ = machine.reduce(.transferCompleted(bytes: 300_000), now: now)
+        XCTAssertEqual(machine.reduce(.verifyFailed(.verifyFailed), now: now),
+                       [.removeFile, .persist])
+        XCTAssertEqual(machine.item?.status, .failed)
+        XCTAssertEqual(machine.item?.failure, .verifyFailed)
+    }
+
+    func testTransferFailureIsTerminalWithoutRetry() {
+        var machine = enqueuedMachine()
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveSucceeded(audio()), now: now)
+        XCTAssertEqual(machine.reduce(.transferFailed(.offline), now: now),
+                       [.removeFile, .persist])
+        XCTAssertEqual(machine.item?.status, .failed)
+        XCTAssertEqual(machine.item?.failure, .offline)
+        XCTAssertEqual(machine.reduce(.progress(DownloadProgress(receivedBytes: 1,
+                                                                expectedBytes: 10)),
+                                      now: now), [], "失败后不再接受进度")
+    }
+
+    func testCancelIsTerminalAndRemovesFile() {
+        var machine = enqueuedMachine()
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveSucceeded(audio()), now: now)
+        XCTAssertEqual(machine.reduce(.cancelRequested, now: now), [.removeFile, .persist])
+        XCTAssertEqual(machine.item?.status, .cancelled)
+        XCTAssertEqual(machine.reduce(.cancelRequested, now: now).first,
+                       .logIgnored("cancel"), "重复取消只记一条诊断")
+    }
+
+    func testRelaunchMarksInFlightInterrupted() {
+        var machine = enqueuedMachine()
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveSucceeded(audio()), now: now)
+        XCTAssertEqual(machine.reduce(.appRelaunched, now: now), [.persist])
+        XCTAssertEqual(machine.item?.status, .failed)
+        XCTAssertEqual(machine.item?.failure, .interrupted)
+    }
+
+    func testQueuedSurvivesRelaunch() {
+        var machine = enqueuedMachine()
+        XCTAssertEqual(machine.reduce(.appRelaunched, now: now), [], "排队中的任务不该被标失败")
+        XCTAssertEqual(machine.item?.status, .queued)
+    }
+
+    func testRetryResetsFailureAndAllowsCompletedMissingFile() {
+        var machine = enqueuedMachine()
+        _ = machine.reduce(.startRequested, now: now)
+        _ = machine.reduce(.resolveFailed(.noSource), now: now)
+        XCTAssertEqual(machine.item?.status, .failed)
+        XCTAssertEqual(machine.reduce(.retryRequested, now: now), [.persist])
+        XCTAssertEqual(machine.item?.status, .queued)
+        XCTAssertNil(machine.item?.failure)
+
+        var missing = DownloadMachine(item: DownloadItem(track: track(),
+                                                         requestedQuality: .standard,
+                                                         status: .completed,
+                                                         fileMissing: true))
+        XCTAssertEqual(missing.reduce(.retryRequested, now: now), [.persist])
+        XCTAssertEqual(missing.item?.status, .queued, "文件丢失的已完成项可以重下")
+    }
+
+    func testFilePresenceOnlyForCompleted() {
+        var missing = DownloadMachine(item: DownloadItem(track: track(),
+                                                         requestedQuality: .standard,
+                                                         status: .completed))
+        XCTAssertEqual(missing.reduce(.filePresence(missing: true), now: now), [.persist])
+        XCTAssertEqual(missing.item?.fileMissing, true)
+        XCTAssertEqual(missing.reduce(.filePresence(missing: true), now: now), [])
+
+        var active = enqueuedMachine()
+        XCTAssertEqual(active.reduce(.filePresence(missing: true), now: now), [],
+                       "在途条目没有文件可丢")
+    }
+
+    func testUnknownEventIsIgnoredWithReason() {
+        var machine = DownloadMachine()
+        XCTAssertEqual(machine.reduce(.verifyPassed, now: now), [.logIgnored("verify-passed")])
+        XCTAssertNil(machine.item)
+    }
+
+    func testFailureCodeRoundTripsEveryCase() {
+        let cases: [AppFailure] = [
+            .offline, .timeout, .cancelled, .noSource, .identityRejected, .decodeFailed,
+            .placeholderRejected, .encryptedRejected, .fakeHTTP200, .diskFull, .fileMissing,
+            .verifyFailed, .interrupted, .cellularBlocked,
+            .permissionDenied(.files), .platformUnavailable(.kuwo), .httpStatus(503),
+            .unknown("download-start"),
+        ]
+        for failure in cases {
+            let code = AppFailureCode.encode(failure)
+            XCTAssertEqual(AppFailureCode.decode(code), failure, "失败值必须可落盘：\(code)")
+        }
+        XCTAssertNil(AppFailureCode.decode("nonsense"))
+    }
+
+    func testPersistedStatusKeepsLegacyPending() {
+        XCTAssertEqual(DownloadStatus(persisted: "pending"), .queued)
+        XCTAssertEqual(DownloadStatus.queued.persistedValue, "pending")
+        XCTAssertEqual(DownloadStatus(persisted: "downloading"), .downloading)
+        XCTAssertEqual(DownloadStatus(persisted: "what"), .failed)
+    }
+}
+
+final class DownloadQueriesTests: XCTestCase {
+    private func item(_ title: String, artist: String = "周杰伦",
+                      status: DownloadStatus = .completed,
+                      bytes: Int64 = 1_000_000,
+                      fileMissing: Bool = false,
+                      createdAt: TimeInterval = 0) -> DownloadItem {
+        DownloadItem(track: DisplayedTrack(id: TrackID(platform: "qq", raw: title),
+                                           title: title, artists: [artist],
+                                           album: "叶惠美", duration: 60,
+                                           coverURL: nil, platform: .qq),
+                     requestedQuality: .standard,
+                     status: status,
+                     progress: DownloadProgress(receivedBytes: bytes, expectedBytes: bytes),
+                     createdAt: Date(timeIntervalSince1970: createdAt),
+                     fileMissing: fileMissing)
+    }
+
+    func testSearchAndArtistAreAnded() {
+        let items = [item("晴天"), item("稻香"), item("晴天", artist: "五月天")]
+        XCTAssertEqual(DownloadListQuery.visible(items, keyword: "晴天", artist: nil).count, 2)
+        XCTAssertEqual(DownloadListQuery.visible(items, keyword: "晴天", artist: "五月天").count, 1)
+        XCTAssertEqual(DownloadListQuery.visible(items, keyword: "", artist: "五月天").count, 1)
+        XCTAssertEqual(DownloadListQuery.visible(items, keyword: "稻香", artist: "五月天").count, 0)
+    }
+
+    func testSearchCoversAlbumAndArtist() {
+        let items = [item("晴天")]
+        XCTAssertEqual(DownloadListQuery.visible(items, keyword: "叶惠美", artist: nil).count, 1)
+        XCTAssertEqual(DownloadListQuery.visible(items, keyword: "周杰", artist: nil).count, 1)
+    }
+
+    func testGroupsOrderAndSkipEmpty() {
+        let items = [item("失败1", status: .failed), item("完成1"),
+                     item("下载中", status: .downloading), item("取消", status: .cancelled)]
+        let groups = DownloadListQuery.groups(items)
+        XCTAssertEqual(groups.map(\.group), [.active, .completed, .failed])
+        XCTAssertEqual(groups[0].items.first?.track.title, "下载中")
+        XCTAssertFalse(groups.contains { $0.group == .failed && $0.items.isEmpty })
+    }
+
+    func testArtistsDedupedAndSorted() {
+        let items = [item("a", artist: "周杰伦"), item("b", artist: "五月天"),
+                     item("c", artist: "周杰伦")]
+        XCTAssertEqual(DownloadListQuery.artists(items).count, 2)
+    }
+
+    func testCompletedSummary() {
+        let items = [item("a", bytes: 1_000_000), item("b", bytes: 2_000_000),
+                     item("c", status: .failed, bytes: 500)]
+        XCTAssertEqual(DownloadListQuery.completedCount(items), 2)
+        XCTAssertEqual(DownloadListQuery.completedBytes(items), 3_000_000)
+    }
+
+    func testUnresolvedIncludesFailedAndMissingFiles() {
+        let items = [item("失败", status: .failed), item("丢了", fileMissing: true),
+                     item("好的")]
+        let unresolved = DownloadListQuery.unresolved(items)
+        XCTAssertEqual(unresolved.count, 2)
+        let text = DownloadListQuery.unresolvedText(items)
+        XCTAssertTrue(text.contains("周杰伦 - 失败"))
+        XCTAssertTrue(text.contains("文件丢失"))
+        XCTAssertEqual(text.split(separator: "\n").count, 2)
+    }
+
+    func testByteTextUsesPolicyScale() {
+        XCTAssertEqual(ByteText.megabytes(1_048_576), "1.0 MB")
+        XCTAssertEqual(ByteText.megabytes(15_728_640), "15 MB")
+        XCTAssertEqual(ByteText.megabytes(0), "0.0 MB")
+    }
+}

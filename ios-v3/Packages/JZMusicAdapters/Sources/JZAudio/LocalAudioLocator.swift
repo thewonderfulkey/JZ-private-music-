@@ -49,13 +49,23 @@ public struct LocalAudioLocator: LocalAudioLocating {
     private func firstExisting(_ records: [DownloadRecord], track: TrackID) -> URL? {
         let manager = FileManager.default
         for record in records where record.song.id == track {
+            guard record.status == "completed", record.fileMissing != true else { continue }
             guard let localPath = record.localPath, !localPath.isEmpty else { continue }
-            let url = URL(fileURLWithPath: localPath)
+            let url = resolve(localPath)
             guard manager.fileExists(atPath: url.path) else { continue }
-            guard isInsideMusicDirectory(url) else { continue }
             return url
         }
         return nil
+    }
+
+    /// 记录里的路径可能是绝对路径（旧版），也可能是相对 Documents 的路径（新版）。
+    private func resolve(_ path: String) -> URL {
+        if path.hasPrefix("/") {
+            return URL(fileURLWithPath: path)
+        }
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+        return documents.appendingPathComponent(path)
     }
 
     private func locateByFileName(_ track: TrackID) -> URL? {
@@ -88,13 +98,6 @@ public struct LocalAudioLocator: LocalAudioLocating {
             diagnostics?.record("local-audio.directory-read-failed", level: .warning)
             return nil
         }
-    }
-
-    private func isInsideMusicDirectory(_ url: URL) -> Bool {
-        let root = musicDirectory.standardizedFileURL.path
-        let path = url.standardizedFileURL.path
-        let prefix = root.hasSuffix("/") ? root : root + "/"
-        return path == root || path.hasPrefix(prefix)
     }
 
     private static func defaultMusicDirectory() -> URL {

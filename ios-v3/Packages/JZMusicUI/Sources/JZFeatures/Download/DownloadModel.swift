@@ -1,0 +1,323 @@
+import Foundation
+import Observation
+import JZCore
+import JZDomain
+
+/// 下载面板阶段：全部从 `items` + `pendingID` 推导，面板自己不存第二份状态。
+public enum DownloadPanelPhase: Equatable {
+    case choosingTier
+    case preparing
+    case confirming(DownloadItem)
+    case downloading(DownloadItem)
+    case verifying(DownloadItem)
+    case completed(DownloadItem)
+    case failed(AppFailure)
+}
+
+/// 页面横幅提示：文案只来自 `FailureCopy`（G15）。
+public enum DownloadAlert: Equatable {
+    case saveLocationFailed
+    case rejected(AppFailure)
+
+    public var text: String {
+        switch self {
+        case .saveLocationFailed: return FailureCopy.downloadSaveLocationFailed
+        case .rejected(let failure): return FailureCopy.message(for: failure)
+        }
+    }
+
+    public var identifier: String {
+        switch self {
+        case .saveLocationFailed: return "downloads.saveLocation.failed"
+        case .rejected: return "downloads.alert"
+        }
+    }
+}
+
+/// 下载页的一组（三组顺序固定：进行中 → 已完成 → 失败；空组不出现）。
+public struct DownloadListSection: Identifiable, Equatable {
+    public let group: DownloadGroup
+    public let items: [DownloadItem]
+
+    public var id: String { group.rawValue }
+}
+
+/// 下载功能唯一状态入口（FR-DL-001）：播放页 / 结果行 / 收藏页 / 下载页都读这一份。
+@MainActor
+@Observable
+public final class DownloadModel {
+    public private(set) var items: [DownloadItem] = []
+    public private(set) var revision = 0
+
+    public var query = ""
+    public var selectedArtist: String?
+    public var isEditing = false
+    public var selection: Set<String> = []
+    public var alert: DownloadAlert?
+    public var isPickingFolder = false
+
+    public private(set) var selectedTrack: DisplayedTrack?
+    public private(set) var pendingID: DownloadID?
+    public private(set) var saveLocation: DownloadSaveLocation?
+    public private(set) var unresolvedText = ""
+
+    private(set) var isRequesting = false
+    private(set) var requestFailure: AppFailure?
+
+    private let service: any DownloadServing
+
+    @ObservationIgnored private var started = false
+    @ObservationIgnored private var listener: Task<Void, Never>?
+
+    public init(service: any DownloadServing) {
+        self.service = service
+    }
+
+    /// 默认档：跟设置里的音质口径一致（`SettingsPolicies.defaultQuality`）。
+    public nonisolated static var defaultQuality: QualityTier {
+        QualityTier(rawValue: SettingsPolicies.defaultQuality) ?? .lossless
+    }
+
+    // MARK: - 生命周期
+
+    /// 幂等：只订阅一次 `changes()`，重复调用直接返回。
+    public func start() async {
+        guard !started else { return }
+        started = true
+        await refresh()
+        saveLocation = await service.saveLocation()
+        let changes = await service.changes()
+        listener = Task { [weak self] in
+            for await next in changes {
+                guard let self else { return }
+                await self.apply(next)
+            }
+        }
+    }
+
+    public func refresh() async {
+        apply(await service.items())
+    }
+
+    /// 回前台对账文件是否还在（FR-DL-015）。
+    public func refreshFilePresence() async {
+        await service.refreshFilePresence()
+        await refresh()
+    }
+
+    // MARK: - 面板
+
+    public var isPanelPresented: Bool { selectedTrack != nil || pendingID != nil }
+
+    public var panelItem: DownloadItem? {
+        guard let pendingID else { return nil }
+        return items.first { $0.id == pendingID }
+    }
+
+    public var panelPhase: DownloadPanelPhase {
+        if let requestFailure { return .failed(requestFailure) }
+        if isRequesting { return .preparing }
+        guard let item = panelItem else { return .choosingTier }
+        switch item.status {
+        case .queued, .resolving:
+            return .preparing
+        case .awaitingConfirmation:
+            return .confirming(item)
+        case .downloading:
+            return .downloading(item)
+        case .verifying:
+            return .verifying(item)
+        case .completed:
+            return .completed(item)
+        case .failed:
+            return .failed(item.failure ?? .unknown("download-panel"))
+        case .cancelled:
+            return .failed(.cancelled)
+        }
+    }
+
+    /// 四个入口先打开面板（三档选择），用户点档位后再发 `request`。
+    public func open(track: DisplayedTrack) {
+        selectedTrack = track
+        pendingID = nil
+        requestFailure = nil
+        isRequesting = false
+    }
+
+    /// 发下载：档位留空 = 用设置里的默认档；面板跟这一次的 `pendingID` 走，不影响队列里别的下载。
+    public func request(track: DisplayedTrack, quality: QualityTier = DownloadModel.defaultQuality) async {
+        await start()
+        selectedTrack = track
+        pendingID = nil
+        requestFailure = nil
+        isRequesting = true
+        let result = await service.enqueue(track, quality: quality)
+        isRequesting = false
+        switch result {
+        case .queued(let id), .alreadyDownloaded(let id):
+            pendingID = id
+            await refresh()
+        case .rejected(let failure):
+            requestFailure = failure
+        }
+    }
+
+    public func confirm() async {
+        guard let pendingID else { return }
+        await service.confirm(pendingID)
+    }
+
+    public func decline() async {
+        guard let pendingID else { return }
+        await service.decline(pendingID)
+        closePanel()
+    }
+
+    /// 面板里的取消 = 显式取消本次下载并收起面板。
+    public func cancelPending() async {
+        guard let pendingID else {
+            closePanel()
+            return
+        }
+        await service.cancel(pendingID)
+        closePanel()
+    }
+
+    /// 只清面板态（下载继续跑），取消要显式点取消。
+    public func closePanel() {
+        selectedTrack = nil
+        pendingID = nil
+        requestFailure = nil
+        isRequesting = false
+    }
+
+    public func dismissAlert() {
+        alert = nil
+    }
+
+    // MARK: - 行操作
+
+    public func cancel(_ id: DownloadID) async {
+        await service.cancel(id)
+        if pendingID == id {
+            closePanel()
+        }
+    }
+
+    public func delete(_ id: DownloadID) async {
+        await service.delete(id)
+        await refresh()
+    }
+
+    @discardableResult
+    public func retry(_ id: DownloadID) async -> DownloadEnqueueResult {
+        let result = await service.retry(id)
+        if case .rejected(let failure) = result {
+            alert = .rejected(failure)
+        }
+        return result
+    }
+
+    public func retryUnresolved() async {
+        for item in DownloadListQuery.unresolved(items) {
+            _ = await service.retry(item.id)
+        }
+        await refresh()
+        _ = await copyUnresolved()
+    }
+
+    // MARK: - 编辑多选
+
+    public func isSelected(_ id: DownloadID) -> Bool {
+        selection.contains(id.rawValue.uuidString)
+    }
+
+    public func toggleSelection(_ id: DownloadID) {
+        let key = id.rawValue.uuidString
+        if selection.contains(key) {
+            selection.remove(key)
+        } else {
+            selection.insert(key)
+        }
+    }
+
+    public func deleteSelected() async {
+        let ids = selection.compactMap { DownloadID(string: $0) }
+        for id in ids {
+            await service.delete(id)
+        }
+        selection.removeAll()
+        isEditing = false
+        await refresh()
+    }
+
+    // MARK: - 列表查询
+
+    public var visibleItems: [DownloadItem] {
+        DownloadListQuery.visible(items, keyword: query, artist: selectedArtist)
+    }
+
+    public var sections: [DownloadListSection] {
+        DownloadListQuery.groups(visibleItems).map {
+            DownloadListSection(group: $0.group, items: $0.items)
+        }
+    }
+
+    public var artists: [String] {
+        DownloadListQuery.artists(items)
+    }
+
+    /// 播放全部 / 随机 / 点行播放的范围：只看当前筛选里的已完成且文件在的。
+    public var playableTracks: [DisplayedTrack] {
+        DownloadListQuery.sortedAll(visibleItems)
+            .filter { $0.status == .completed && !$0.fileMissing }
+            .map(\.track)
+    }
+
+    public var completedCount: Int {
+        DownloadListQuery.completedCount(items)
+    }
+
+    public var completedBytes: Int64 {
+        DownloadListQuery.completedBytes(items)
+    }
+
+    public var unresolvedCount: Int {
+        DownloadListQuery.unresolved(items).count
+    }
+
+    // MARK: - 保存位置 / 未解决清单
+
+    public func setSaveLocation(url: URL) async {
+        do {
+            saveLocation = try await service.setSaveLocation(url: url)
+            alert = nil
+        } catch {
+            alert = .saveLocationFailed
+        }
+    }
+
+    public func resetSaveLocation() async {
+        await service.resetSaveLocation()
+        saveLocation = await service.saveLocation()
+        alert = nil
+    }
+
+    @discardableResult
+    public func copyUnresolved() async -> String {
+        let text = await service.unresolvedText()
+        unresolvedText = text
+        return text
+    }
+
+    // MARK: - 内部
+
+    private func apply(_ next: [DownloadItem]) {
+        items = next
+        revision += 1
+        let alive = Set(next.map { $0.id.rawValue.uuidString })
+        if !selection.isSubset(of: alive) {
+            selection = selection.intersection(alive)
+        }
+    }
+}

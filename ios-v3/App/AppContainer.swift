@@ -71,7 +71,9 @@ final class AppContainer {
     let lyricsEngine: LyricsEngine
     let lyricsOffsets: LyricsOffsetStore
     let lyricsCache: LyricsCacheStore
-    let download: DownloadEngine?
+    /// M5-S2：下载唯一入口（引擎）与 Feature 侧唯一模型
+    let downloadService: any DownloadServing
+    let downloads: DownloadModel
     /// M5：收藏域（唯一写入口是 library）+ 最近播放记录
     let favorites: FavoriteModel
     let recentRecorder: RecentPlayRecorder
@@ -135,20 +137,11 @@ final class AppContainer {
         self.lyricsEngine = lyricsEngine
         self.lyricsOffsets = offsets
 
-        let downloadEngine: DownloadEngine?
-        if demo {
-            downloadEngine = nil
-        } else {
-            let writer = DownloadFileWriter(
-                directory: URL.documentsDirectory
-                    .appendingPathComponent(DownloadPolicies.directoryName),
-                diagnostics: diagnostics
-            )
-            downloadEngine = DownloadEngine(streams: qualityStreams, transport: network,
-                                            files: writer, recordsFiles: files,
-                                            diagnostics: diagnostics)
-        }
-        self.download = downloadEngine
+        let downloadEngine = Self.makeDownloadService(
+            demo: demo, settings: settings, files: files,
+            streams: qualityStreams, diagnostics: diagnostics
+        )
+        self.downloadService = downloadEngine
 
         let playback = PlaybackEngine(audio: audio, streams: playbackStreams,
                                       nowPlaying: nowPlaying, session: session,
@@ -165,8 +158,9 @@ final class AppContainer {
         self.playerModel = factory.makePlayerModel(
             engine: playback, starter: starter,
             lyrics: Self.makeLyricsServing(demo: demo, fallback: lyricsEngine),
-            offsets: offsets, download: downloadEngine
+            offsets: offsets
         )
+        self.downloads = factory.makeDownloadModel(serving: downloadEngine)
 
         // ── M5 收藏域 ──
         self.favorites = factory.makeFavoriteModel(store: library)
@@ -179,6 +173,11 @@ final class AppContainer {
         libraryTasksStarted = true
         await favorites.start()
         Task { await recentRecorder.start() }
+    }
+
+    /// 下载引擎启动：读回记录、把在途任务标中断、接后台会话、对账文件是否存在。
+    func startDownloadTasks() async {
+        await downloadService.start()
     }
 
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
@@ -194,6 +193,26 @@ final class AppContainer {
         if demo { return DemoSearch() }
         #endif
         return fallback
+    }
+
+    private static func makeDownloadService(demo: Bool, settings: SettingsStore,
+                                            files: any FileStore,
+                                            streams: any QualityStreamServing,
+                                            diagnostics: any DiagnosticsPort) -> any DownloadServing {
+        #if DEBUG
+        if demo { return DemoDownloadServing() }
+        #endif
+        let records = DownloadRecordStore(files: files, diagnostics: diagnostics)
+        return DownloadEngine(
+            streams: streams,
+            transport: BackgroundDownloadTransfer.shared,
+            files: DownloadFileWriter(settings: settings, diagnostics: diagnostics),
+            records: records,
+            network: DownloadNetworkLive(),
+            settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
+            notifier: DownloadNotifierLive(diagnostics: diagnostics),
+            diagnostics: diagnostics
+        )
     }
 
     private static func makeAudio(demo: Bool,

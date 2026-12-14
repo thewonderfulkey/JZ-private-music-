@@ -11,6 +11,7 @@ public struct RootShellView: View {
     private let player: PlayerModel
     private let favorites: FavoriteModel
     private let recent: any RecentPlayRecording
+    private let downloads: DownloadModel
     private let engine: (any PlaybackControlling)?
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
@@ -18,6 +19,7 @@ public struct RootShellView: View {
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
                 favorites: FavoriteModel,
                 recent: any RecentPlayRecording,
+                downloads: DownloadModel,
                 engine: (any PlaybackControlling)? = nil,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
@@ -25,6 +27,7 @@ public struct RootShellView: View {
         self.player = player
         self.favorites = favorites
         self.recent = recent
+        self.downloads = downloads
         self.engine = engine
         self.onOpenPlayer = onOpenPlayer
     }
@@ -33,12 +36,14 @@ public struct RootShellView: View {
         VStack(spacing: 0) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .downloadOverlay(model: downloads)
             MiniPlayerBar(player: player, favorites: favorites, onOpenPlayer: openPlayer)
             JZTabBar(items: AppTab.barItems, selection: tabSelection)
         }
         .background(Palette.background.ignoresSafeArea())
         .fullScreenCover(isPresented: $showsPlayer) {
-            PlayerScreen(model: player, favorites: favorites, onOpenArtist: openArtist)
+            PlayerScreen(model: player, favorites: favorites, downloads: downloads,
+                         onOpenArtist: openArtist)
         }
         .onChange(of: player.isPresented) { _, presented in
             showsPlayer = presented
@@ -66,12 +71,13 @@ public struct RootShellView: View {
         case .discover:
             NavigationStack {
                 DiscoverPlaceholder(searchModel: searchModel, player: player,
-                                    favorites: favorites, recent: recent)
+                                    favorites: favorites, recent: recent, downloads: downloads)
             }
         case .favorites:
             NavigationStack {
                 FavoritesScreen(
                     model: favorites,
+                    downloads: downloads,
                     currentTrackID: player.current?.id,
                     onSelect: { visible, tapped in
                         Task { await player.play(from: visible, tapped: tapped, origin: .favorites) }
@@ -81,6 +87,21 @@ public struct RootShellView: View {
                     },
                     onShuffle: { visible in
                         Task { await player.shuffleAll(visible, origin: .favorites) }
+                    }
+                )
+            }
+        case .downloads:
+            NavigationStack {
+                DownloadsScreen(
+                    model: downloads,
+                    onSelect: { visible, tapped in
+                        Task { await player.play(from: visible, tapped: tapped, origin: .downloads) }
+                    },
+                    onPlayAll: { visible in
+                        Task { await player.playAll(visible, origin: .downloads) }
+                    },
+                    onShuffle: { visible in
+                        Task { await player.shuffleAll(visible, origin: .downloads) }
                     }
                 )
             }

@@ -1,198 +1,412 @@
 import Foundation
 import JZCore
 
-/// 下载唯一入口（FR-DL-001）：两段式——先解析选档（`prepare`），用户确认后才落盘（`commit`）。
+/// 下载唯一入口（FR-DL-001）：状态全在 `DownloadMachine` 里，本类只负责
+/// 「读事件 → 让状态机迁移 → 执行副作用（解析/传输/验真/落盘/通知）」。
 public actor DownloadEngine: DownloadServing {
     private let streams: any QualityStreamServing
-    private let transport: any HTTPTransport
+    private let transport: any DownloadTransporting
     private let files: any DownloadFilePort
-    private let records: JSONFileStore
-    private let recordsPath: String
+    private let records: DownloadRecordStore
+    private let network: any DownloadNetworkPort
+    private let settings: any DownloadSettingsPort
+    private let notifier: any DownloadNotifying
     private let diagnostics: any DiagnosticsPort
 
-    public init(streams: any QualityStreamServing, transport: any HTTPTransport,
-                files: any DownloadFilePort, recordsFiles: any FileStore,
-                recordsPath: String = DownloadPolicies.recordsPath,
+    private var machines: [DownloadID: DownloadMachine] = [:]
+    private var order: [DownloadID] = []
+    private var continuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
+    private var lastProgress: [DownloadID: Double] = [:]
+    private var started = false
+    private var eventTask: Task<Void, Never>?
+
+    public init(streams: any QualityStreamServing,
+                transport: any DownloadTransporting,
+                files: any DownloadFilePort,
+                records: DownloadRecordStore,
+                network: any DownloadNetworkPort,
+                settings: any DownloadSettingsPort,
+                notifier: any DownloadNotifying,
                 diagnostics: any DiagnosticsPort) {
         self.streams = streams
         self.transport = transport
         self.files = files
-        self.records = JSONFileStore(files: recordsFiles)
-        self.recordsPath = recordsPath
+        self.records = records
+        self.network = network
+        self.settings = settings
+        self.notifier = notifier
         self.diagnostics = diagnostics
     }
 
-    // MARK: - 选档
+    // MARK: - 启动与对账
 
-    public func prepare(_ track: DisplayedTrack,
-                        quality: QualityTier) async -> DownloadPreparationResult {
-        let target = PlaybackTarget(display: track)
-        let deadline = Deadline.after(TimeBudget.firstAudio)
-        switch await streams.resolve(target, quality: quality, before: deadline) {
-        case .failed(let failure):
-            diagnostics.record("download.prepare-failed \(track.id.key) \(failure)", level: .warning)
-            return .failed(failure)
-        case .resolved(let audio):
-            let actual = QualityPicker.tier(for: audio.facts.measuredKbps,
-                                            container: audio.facts.container)
-            return .ready(DownloadPreparation(track: track, requestedQuality: quality,
-                                              actualQuality: actual, backend: audio.backend,
-                                              container: audio.facts.container, audio: audio))
+    public func start() async {
+        guard !started else { return }
+        started = true
+        let restored = await records.load()
+        for item in restored {
+            var machine = DownloadMachine(item: item)
+            machines[item.id] = machine
+            order.append(item.id)
+            let effects = machine.reduce(.appRelaunched)
+            machines[item.id] = machine
+            await execute(effects, for: item.id)
+        }
+        subscribeTransport()
+        for event in await transport.reconcile() {
+            await handleTransfer(event)
+        }
+        await refreshFilePresence()
+        await pump()
+        broadcast()
+    }
+
+    private func subscribeTransport() {
+        guard eventTask == nil else { return }
+        eventTask = Task { [weak self] in
+            guard let self else { return }
+            let stream = await self.transport.events()
+            for await event in stream {
+                await self.handleTransfer(event)
+            }
         }
     }
 
-    // MARK: - 落盘
+    // MARK: - 对外命令
 
-    public func commit(_ preparation: DownloadPreparation) async -> DownloadOutcome {
-        if preparation.audio.origin.isLocal {
-            return await adopt(preparation)
+    public func enqueue(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult {
+        await start()
+        if let existing = itemsInternal().first(where: { $0.track.id == track.id }) {
+            switch existing.status {
+            case .completed where !existing.fileMissing:
+                return .alreadyDownloaded(existing.id)
+            case .completed:
+                return await retry(existing.id)
+            case .failed, .cancelled:
+                return await retry(existing.id)
+            default:
+                return .queued(existing.id)
+            }
         }
-        let request = HTTPRequest(method: .get, url: preparation.audio.url,
-                                  headers: preparation.audio.headers)
-        let deadline = Deadline.after(DownloadPolicies.fileBudget)
-        let response: HTTPResponse
+        if await blockedByNetwork() {
+            return .rejected(.cellularBlocked)
+        }
+        let machine = DownloadMachine()
+        var mutable = machine
+        let effects = mutable.reduce(.enqueued(DownloadRequest(track: track, quality: quality)))
+        guard let created = mutable.item else { return .rejected(.unknown("download-create")) }
+        machines[created.id] = mutable
+        order.append(created.id)
+        await execute(effects, for: created.id)
+        await pump()
+        broadcast()
+        return .queued(created.id)
+    }
+
+    public func confirm(_ id: DownloadID) async {
+        guard machines[id] != nil else { return }
+        let effects = reduce(id, .confirmationAccepted)
+        await execute(effects, for: id)
+    }
+
+    public func decline(_ id: DownloadID) async {
+        guard machines[id] != nil else { return }
+        let effects = reduce(id, .confirmationDeclined)
+        await execute(effects, for: id)
+        removeRecord(id)
+    }
+
+    public func cancel(_ id: DownloadID) async {
+        guard machines[id] != nil else { return }
+        await transport.cancel(id)
+        let effects = reduce(id, .cancelRequested)
+        await execute(effects, for: id)
+        removeRecord(id)
+    }
+
+    public func delete(_ id: DownloadID) async {
+        guard let item = machines[id]?.item else { return }
+        if let path = item.localPath {
+            await files.remove(at: path)
+        }
+        removeRecord(id)
+    }
+
+    public func retry(_ id: DownloadID) async -> DownloadEnqueueResult {
+        guard machines[id]?.item != nil else { return .rejected(.fileMissing) }
+        if await blockedByNetwork() { return .rejected(.cellularBlocked) }
+        let effects = reduce(id, .retryRequested)
+        await execute(effects, for: id)
+        if machines[id]?.item?.status == .queued {
+            await pump()
+            broadcast()
+            return .queued(id)
+        }
+        if let status = machines[id]?.item?.status, status.isActive {
+            return .queued(id)
+        }
+        return .rejected(.unknown("download-retry"))
+    }
+
+    // MARK: - 查询
+
+    public func items() async -> [DownloadItem] {
+        await start()
+        return itemsInternal()
+    }
+
+    public func changes() async -> AsyncStream<[DownloadItem]> {
+        await start()
+        let (stream, continuation) = AsyncStream<[DownloadItem]>.makeStream()
+        let id = UUID()
+        continuations[id] = continuation
+        continuation.yield(itemsInternal())
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.dropContinuation(id) }
+        }
+        return stream
+    }
+
+    // MARK: - 状态机
+
+    @discardableResult
+    private func reduce(_ id: DownloadID, _ event: DownloadEvent) -> [DownloadEffect] {
+        guard var machine = machines[id] else { return [] }
+        let effects = machine.reduce(event)
+        machines[id] = machine
+        return effects
+    }
+
+    private func execute(_ effects: [DownloadEffect], for id: DownloadID) async {
+        var needsBroadcast = false
+        for effect in effects {
+            switch effect {
+            case .resolve:
+                needsBroadcast = true
+                Task { await self.runResolve(id) }
+            case .startTransfer:
+                needsBroadcast = true
+                await startTransfer(id)
+            case .verify:
+                needsBroadcast = true
+                Task { await self.runVerify(id) }
+            case .persist:
+                needsBroadcast = true
+                await persistAll()
+            case .removeFile:
+                if let path = machines[id]?.item?.localPath {
+                    await files.remove(at: path)
+                }
+            case .notifyCompleted:
+                if let item = machines[id]?.item {
+                    await notifier.completed(item)
+                }
+            case .logIgnored(let reason):
+                diagnostics.record("download.illegal-transition \(reason) \(id)", level: .warning)
+            }
+        }
+        await pumpIfNeeded()
+        if needsBroadcast { broadcast() }
+    }
+
+    /// 队列推进：解析 + 传输最多 `maxConcurrentTransfers` 条同时跑。
+    private func pump() async {
+        var active = itemsInternal().filter {
+            $0.status == .resolving || $0.status == .downloading || $0.status == .verifying
+        }.count
+        let queued = itemsInternal()
+            .filter { $0.status == .queued }
+            .sorted { lhs, rhs in
+                let left = order.firstIndex(of: lhs.id) ?? order.count
+                let right = order.firstIndex(of: rhs.id) ?? order.count
+                return left < right
+            }
+        for item in queued {
+            guard active < DownloadPolicies.maxConcurrentTransfers else { break }
+            let effects = reduce(item.id, .startRequested)
+            await execute(effects, for: item.id)
+            active += 1
+        }
+    }
+
+    private func pumpIfNeeded() async {
+        let hasQueued = itemsInternal().contains { $0.status == .queued }
+        guard hasQueued else { return }
+        await pump()
+    }
+
+    // MARK: - 解析
+
+    private func runResolve(_ id: DownloadID) async {
+        guard let item = machines[id]?.item else { return }
+        let target = PlaybackTarget(display: item.track)
+        let deadline = Deadline.after(TimeBudget.firstAudio)
+        let outcome = await streams.resolve(target, quality: item.requestedQuality, before: deadline)
+        switch outcome {
+        case .resolved(let audio):
+            resolvedAudio[id] = audio
+            await execute(reduce(id, .resolveSucceeded(audio)), for: id)
+        case .failed(let failure):
+            diagnostics.record("download.resolve-failed \(failure)", level: .warning)
+            await execute(reduce(id, .resolveFailed(failure)), for: id)
+        }
+    }
+
+    // MARK: - 传输
+
+    private func startTransfer(_ id: DownloadID) async {
+        guard var item = machines[id]?.item, item.status == .downloading else { return }
+        guard let audio = resolvedAudio[id] else {
+            await execute(reduce(id, .transferFailed(.noSource)), for: id)
+            return
+        }
+        if audio.origin.isLocal {
+            item.fileName = audio.url.lastPathComponent
+            item.localPath = audio.url.path
+            machines[id]?.item = item
+            await execute(reduce(id, .transferCompleted(bytes: audio.facts.totalBytes)), for: id)
+            return
+        }
+        let container = item.container ?? .unknown
+        let fileName = DownloadFileNaming.fileName(for: item.track, container: container)
+        let path = await files.destinationPath(for: fileName)
+        item.fileName = fileName
+        item.localPath = path
+        machines[id]?.item = item
+        lastProgress[id] = 0
+        let transfer = DownloadTransfer(id: id, url: audio.url,
+                                        headers: audio.headers,
+                                        destinationPath: path)
         do {
-            response = try await transport.send(request, before: deadline)
+            try await transport.start(transfer)
         } catch let failure as AppFailure {
-            diagnostics.record("download.fetch-failed \(failure)", level: .error)
-            return .failed(failure)
+            await execute(reduce(id, .transferFailed(failure)), for: id)
         } catch {
-            return .failed(.unknown("download-transport"))
+            await execute(reduce(id, .transferFailed(.unknown("download-start"))), for: id)
         }
-        guard response.isSuccess else { return .failed(.httpStatus(response.status)) }
+    }
 
-        let body = response.body
-        let totalBytes = Int64(body.count)
-        guard totalBytes > 0, totalBytes <= DownloadPolicies.maxFileBytes else {
-            return .failed(.verifyFailed)
+    private var resolvedAudio: [DownloadID: ResolvedAudio] = [:]
+
+    private func handleTransfer(_ event: DownloadTransferEvent) async {
+        switch event {
+        case .progress(let id, let progress):
+            guard machines[id]?.item?.status == .downloading else { return }
+            let previous = lastProgress[id] ?? 0
+            let delta = progress.fraction - previous
+            guard delta >= DownloadPolicies.progressStep || progress.isFinished else { return }
+            lastProgress[id] = progress.fraction
+            await execute(reduce(id, .progress(progress)), for: id)
+        case .completed(let id, let path, let bytes):
+            if var item = machines[id]?.item, item.localPath == nil {
+                item.localPath = path
+                machines[id]?.item = item
+            }
+            await execute(reduce(id, .transferCompleted(bytes: bytes)), for: id)
+        case .failed(let id, let failure):
+            diagnostics.record("download.transfer-failed \(failure)", level: .error)
+            await execute(reduce(id, .transferFailed(failure)), for: id)
         }
-        let head = [UInt8](body.prefix(StreamPolicies.sniffHeadBytes))
-        guard !StreamVerifier.looksLikeMarkup(head: head) else { return .failed(.fakeHTTP200) }
+    }
 
-        let duration = preparation.track.duration
-        let facts = AudioFacts(container: StreamVerifier.sniffContainer(head: head),
-                               totalBytes: totalBytes,
-                               measuredKbps: StreamVerifier.kbps(totalBytes: totalBytes,
-                                                                duration: duration),
-                               measuredDuration: duration > 0 ? duration : nil,
-                               method: .rangeSniff)
-        let candidate = StreamCandidate(url: preparation.audio.url,
-                                        backend: preparation.backend,
-                                        declaredContainer: preparation.container,
-                                        headers: preparation.audio.headers)
-        switch StreamVerifier.admit(candidate, facts: facts, expectedDuration: duration) {
+    // MARK: - 验真
+
+    private func runVerify(_ id: DownloadID) async {
+        guard let item = machines[id]?.item, let path = item.localPath else {
+            await execute(reduce(id, .verifyFailed(.fileMissing)), for: id)
+            return
+        }
+        guard let size = await files.size(at: path) else {
+            await execute(reduce(id, .verifyFailed(.fileMissing)), for: id)
+            return
+        }
+        let head = await files.head(at: path, bytes: DownloadPolicies.verifyHeadBytes)
+        switch DownloadVerifier.evaluate(item: item, size: size, head: head) {
         case .rejected(let failure):
             diagnostics.record("download.rejected \(failure)", level: .warning)
-            return .failed(failure)
-        case .admitted(let admitted):
-            return await persist(body, preparation: preparation, facts: admitted)
+            await execute(reduce(id, .verifyFailed(failure)), for: id)
+        case .admitted:
+            await execute(reduce(id, .verifyPassed), for: id)
         }
     }
 
-    public func downloadedFile(for id: TrackID) async -> DownloadedFile? {
-        let all = await loadRecords()
-        guard let record = all.first(where: { $0.song.id == id && $0.status == Self.completed }),
-              let path = record.localPath, await files.exists(at: path) else { return nil }
-        return DownloadedFile(trackID: id, url: URL(fileURLWithPath: path),
-                              fileName: record.fileName, bytes: record.receivedBytes,
-                              quality: QualityTier(rawValue: record.quality) ?? .standard,
-                              backend: BackendID(record.backendName),
-                              container: AudioContainer(
-                                  rawValue: (record.fileName as NSString).pathExtension
-                              ) ?? .unknown)
+    // MARK: - 落盘 / 广播
+
+    private func persistAll() async {
+        await records.save(itemsInternal())
     }
 
-    // MARK: - 内部
-
-    private func adopt(_ preparation: DownloadPreparation) async -> DownloadOutcome {
-        let path = preparation.audio.url.path
-        let fileName = preparation.audio.url.lastPathComponent
-        let saved = DownloadedFile(trackID: preparation.track.id, url: preparation.audio.url,
-                                   fileName: fileName, bytes: preparation.audio.facts.totalBytes,
-                                   quality: preparation.actualQuality,
-                                   backend: preparation.backend,
-                                   container: preparation.audio.facts.container)
-        await saveRecord(saved, requested: preparation.requestedQuality)
-        return .saved(saved)
+    private func itemsInternal() -> [DownloadItem] {
+        order.compactMap { machines[$0]?.item }
     }
 
-    private func persist(_ body: Data, preparation: DownloadPreparation,
-                         facts: AudioFacts) async -> DownloadOutcome {
-        let fileName = Self.fileName(for: preparation.track, container: facts.container)
-        let url: URL
-        do {
-            url = try await files.write(body, fileName: fileName)
-        } catch let failure as AppFailure {
-            return .failed(failure)
-        } catch {
-            return .failed(.unknown("download-write"))
-        }
-        let saved = DownloadedFile(trackID: preparation.track.id, url: url, fileName: fileName,
-                                   bytes: facts.totalBytes,
-                                   quality: preparation.actualQuality,
-                                   backend: preparation.backend,
-                                   container: facts.container)
-        await saveRecord(saved, requested: preparation.requestedQuality)
-        diagnostics.record("download.saved \(preparation.track.id.key) \(facts.measuredKbps)kbps",
-                           level: .info)
-        return .saved(saved)
-    }
-
-    private func saveRecord(_ file: DownloadedFile, requested: QualityTier) async {
-        var all = await loadRecords()
-        all.removeAll { $0.song.id == file.trackID }
-        let record = DownloadRecord(
-            id: UUID(),
-            song: Self.legacyTrack(file.trackID, fileName: file.fileName),
-            streamURL: "",
-            backendName: file.backend.rawValue,
-            quality: requested.rawValue,
-            fileName: file.fileName,
-            localPath: file.url.path,
-            status: Self.completed,
-            progress: 1,
-            receivedBytes: file.bytes,
-            totalBytes: file.bytes,
-            createdAt: Date(),
-            finishedAt: Date(),
-            errorMessage: nil,
-            actualNote: file.quality.displayName
-        )
-        all.append(record)
-        do {
-            try await records.save(all, to: recordsPath)
-        } catch {
-            diagnostics.record("download.record-failed", level: .error)
+    private func broadcast() {
+        let snapshot = itemsInternal()
+        for continuation in continuations.values {
+            continuation.yield(snapshot)
         }
     }
 
-    private func loadRecords() async -> [DownloadRecord] {
-        switch await records.load([DownloadRecord].self, from: recordsPath) {
-        case .loaded(let list), .recoveredFromBackup(let list):
-            return list
-        case .empty:
-            return []
-        case .unrecoverable(let failure):
-            diagnostics.record("download.records-unreadable:\(failure)", level: .warning)
-            return []
+    private func dropContinuation(_ id: UUID) {
+        continuations[id] = nil
+    }
+
+    private func removeRecord(_ id: DownloadID) {
+        machines[id] = nil
+        order.removeAll { $0 == id }
+        lastProgress[id] = nil
+        resolvedAudio[id] = nil
+        Task { await self.persistAll() }
+        broadcast()
+    }
+
+    private func blockedByNetwork() async -> Bool {
+        guard await settings.wifiOnlyDownload() else { return false }
+        return await network.isCellular()
+    }
+}
+
+extension DownloadEngine {
+    public func downloadedFile(for trackID: TrackID) async -> DownloadedFile? {
+        await start()
+        guard let item = itemsInternal().first(where: {
+            $0.track.id == trackID && $0.status == .completed && !$0.fileMissing
+        }), let path = item.localPath,
+            let url = await files.url(for: path) else { return nil }
+        let bytes = await files.size(at: path) ?? item.progress.receivedBytes
+        return DownloadedFile(trackID: trackID, url: url,
+                              fileName: item.fileName ?? url.lastPathComponent,
+                              bytes: bytes,
+                              quality: item.actualQuality ?? item.requestedQuality,
+                              backend: item.backend,
+                              container: item.container)
+    }
+
+    public func refreshFilePresence() async {
+        for item in itemsInternal() where item.status == .completed {
+            let exists = await files.exists(at: item.localPath ?? "")
+            let effects = reduce(item.id, .filePresence(missing: !exists))
+            await execute(effects, for: item.id)
         }
     }
 
-    private static let completed = "completed"
-
-    private static func legacyTrack(_ id: TrackID, fileName: String) -> Track {
-        Track(platform: id.platform, platformID: id.raw, name: fileName, singer: "",
-              album: "", duration: 0)
+    public func unresolved() async -> [DownloadItem] {
+        DownloadListQuery.unresolved(await items())
     }
 
-    static func fileName(for track: DisplayedTrack, container: AudioContainer) -> String {
-        let raw = "\(track.artistLine)\(DownloadPolicies.fileNameSeparator)\(track.title)"
-        let cleaned = String(raw.unicodeScalars.map { scalar -> String in
-            DownloadPolicies.forbiddenFileNameCharacters.contains(scalar) ? "_" : String(scalar)
-        }.joined())
-        let trimmed = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = String(trimmed.prefix(DownloadPolicies.fileNameMaxLength))
-        let name = base.isEmpty ? track.id.key : base
-        return "\(name).\(container.fileExtension)"
+    public func unresolvedText() async -> String {
+        DownloadListQuery.unresolvedText(await items())
+    }
+
+    public func saveLocation() async -> DownloadSaveLocation {
+        await files.saveLocation()
+    }
+
+    public func setSaveLocation(url: URL) async throws(AppFailure) -> DownloadSaveLocation {
+        try await files.setSaveLocation(url: url)
+    }
+
+    public func resetSaveLocation() async {
+        await files.resetSaveLocation()
     }
 }

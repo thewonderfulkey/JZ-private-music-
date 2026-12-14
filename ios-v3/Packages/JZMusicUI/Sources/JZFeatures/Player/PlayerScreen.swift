@@ -6,19 +6,20 @@ import JZUI
 struct PlayerScreen: View {
     private let model: PlayerModel
     private let favorites: FavoriteModel
+    private let downloads: DownloadModel
     private let onOpenArtist: (String) -> Void
 
     @State private var showsLyrics = false
     @State private var showsQueue = false
     @State private var showsSource = false
-    @State private var showsDownload = false
     @State private var showsMore = false
     @State private var pending: PendingPanel?
 
-    init(model: PlayerModel, favorites: FavoriteModel,
+    init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
          onOpenArtist: @escaping (String) -> Void = { _ in }) {
         self.model = model
         self.favorites = favorites
+        self.downloads = downloads
         self.onOpenArtist = onOpenArtist
     }
 
@@ -40,9 +41,6 @@ struct PlayerScreen: View {
         .sheet(isPresented: $showsSource) {
             SourceSheet(model: model)
         }
-        .sheet(isPresented: $showsDownload) {
-            DownloadSheet(model: model)
-        }
         .sheet(isPresented: $showsMore, onDismiss: runPending) {
             MoreMenu(model: model,
                      onArtist: { keyword in queue(.artist(keyword)) },
@@ -50,6 +48,7 @@ struct PlayerScreen: View {
                      onDownload: { queue(.download) },
                      onSource: { queue(.source) })
         }
+        .downloadPanelOverlay(model: downloads)
     }
 
     private var topBar: some View {
@@ -105,22 +104,43 @@ struct PlayerScreen: View {
         VStack(spacing: Spacing.m) {
             ProgressPane(model: model)
             ControlPane(model: model)
-            Button {
-                showsQueue = true
-            } label: {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: "list.bullet")
-                    Text("播放列表")
+            HStack(spacing: Spacing.s) {
+                Button {
+                    showsQueue = true
+                } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "list.bullet")
+                        Text("播放列表")
+                    }
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.primaryText)
+                    .padding(.horizontal, Spacing.m)
+                    .padding(.vertical, Spacing.s)
+                    .background(Palette.surface)
+                    .clipShape(Capsule())
                 }
-                .font(Typography.caption)
-                .foregroundStyle(Palette.primaryText)
-                .padding(.horizontal, Spacing.m)
-                .padding(.vertical, Spacing.s)
-                .background(Palette.surface)
-                .clipShape(Capsule())
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("player.showQueue")
+
+                Button {
+                    if let track = model.current {
+                        downloads.open(track: track)
+                    }
+                } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "arrow.down.circle")
+                        Text("下载")
+                    }
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.primaryText)
+                    .padding(.horizontal, Spacing.m)
+                    .padding(.vertical, Spacing.s)
+                    .background(Palette.surface)
+                    .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("player.download")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("player.showQueue")
         }
         .padding(.top, Spacing.s)
     }
@@ -135,7 +155,9 @@ struct PlayerScreen: View {
         pending = nil
         switch panel {
         case .download:
-            showsDownload = true
+            if let track = model.current {
+                downloads.open(track: track)
+            }
         case .source:
             showsSource = true
         case .artist(let keyword):

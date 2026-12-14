@@ -118,6 +118,10 @@ public struct DownloadRecord: Codable, Equatable, Sendable, Identifiable {
     public var matchedPlatformID: String?
     public var matchedDurationSec: Double?
     public var fileDurationSec: Double?
+    public var displayTrack: DisplayedTrack?
+    public var actualQualityRaw: String?
+    public var containerRaw: String?
+    public var confirmedLower: Bool?
 
     public init(id: UUID, song: Track, streamURL: String, backendName: String, quality: String,
                 fileName: String, localPath: String?, status: String, progress: Double,
@@ -130,7 +134,9 @@ public struct DownloadRecord: Codable, Equatable, Sendable, Identifiable {
                 fileTruth: SongFileTruth? = nil, fileMissing: Bool? = nil,
                 matchedName: String? = nil, matchedSinger: String? = nil,
                 matchedPlatformID: String? = nil, matchedDurationSec: Double? = nil,
-                fileDurationSec: Double? = nil) {
+                fileDurationSec: Double? = nil,
+                displayTrack: DisplayedTrack? = nil, actualQualityRaw: String? = nil,
+                containerRaw: String? = nil, confirmedLower: Bool? = nil) {
         self.id = id
         self.song = song
         self.streamURL = streamURL
@@ -162,6 +168,10 @@ public struct DownloadRecord: Codable, Equatable, Sendable, Identifiable {
         self.matchedPlatformID = matchedPlatformID
         self.matchedDurationSec = matchedDurationSec
         self.fileDurationSec = fileDurationSec
+        self.displayTrack = displayTrack
+        self.actualQualityRaw = actualQualityRaw
+        self.containerRaw = containerRaw
+        self.confirmedLower = confirmedLower
     }
 
     public init(from decoder: Decoder) throws {
@@ -198,6 +208,10 @@ public struct DownloadRecord: Codable, Equatable, Sendable, Identifiable {
         matchedPlatformID = try container.decodeIfPresent(String.self, forKey: .matchedPlatformID)
         matchedDurationSec = try container.decodeIfPresent(Double.self, forKey: .matchedDurationSec)
         fileDurationSec = try container.decodeIfPresent(Double.self, forKey: .fileDurationSec)
+        displayTrack = try container.decodeIfPresent(DisplayedTrack.self, forKey: .displayTrack)
+        actualQualityRaw = try container.decodeIfPresent(String.self, forKey: .actualQualityRaw)
+        containerRaw = try container.decodeIfPresent(String.self, forKey: .containerRaw)
+        confirmedLower = try container.decodeIfPresent(Bool.self, forKey: .confirmedLower)
     }
 }
 

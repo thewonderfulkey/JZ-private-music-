@@ -31,15 +31,6 @@ public enum LyricFontChoice: String, CaseIterable, Equatable, Sendable {
     }
 }
 
-public enum DownloadPhase: Equatable, Sendable {
-    case idle
-    case preparing
-    case needsConfirm(DownloadPreparation)
-    case downloading
-    case done(DownloadedFile)
-    case failed(AppFailure)
-}
-
 @MainActor
 @Observable
 public final class PlayerModel {
@@ -51,18 +42,15 @@ public final class PlayerModel {
     public private(set) var currentLyricIndex: Int?
     public private(set) var offsetMs = 0
     public private(set) var fontChoice: LyricFontChoice
-    public private(set) var downloadPhase: DownloadPhase = .idle
 
     private let engine: any PlaybackControlling
     private let starter: any QueueStarting
     private let lyrics: any LyricsServing
     private let offsets: any LyricsOffsetStoring
-    private let download: (any DownloadServing)?
 
     @ObservationIgnored private var observation: Task<Void, Never>?
     @ObservationIgnored private var lyricsTask: Task<Void, Never>?
     @ObservationIgnored private var loadedTrackID: TrackID?
-    @ObservationIgnored private var downloadToken = 0
 
     private static let fontDefaults = UserDefaults.standard // gate-g02-ok
     private static let fontKey = "player.lyricFont"
@@ -72,13 +60,11 @@ public final class PlayerModel {
     public init(engine: any PlaybackControlling,
                 starter: any QueueStarting,
                 lyrics: any LyricsServing,
-                offsets: any LyricsOffsetStoring,
-                download: (any DownloadServing)?) {
+                offsets: any LyricsOffsetStoring) {
         self.engine = engine
         self.starter = starter
         self.lyrics = lyrics
         self.offsets = offsets
-        self.download = download
         self.state = .idle()
         let stored = Self.fontDefaults.string(forKey: Self.fontKey) ?? ""
         self.fontChoice = LyricFontChoice(rawValue: stored) ?? .system
@@ -213,49 +199,6 @@ public final class PlayerModel {
         Self.fontDefaults.set(next.rawValue, forKey: Self.fontKey)
     }
 
-    public func requestDownload(_ quality: QualityTier) async {
-        guard let download, let track = state.currentItem else { return }
-        downloadToken += 1
-        let token = downloadToken
-        downloadPhase = .preparing
-        let result = await download.prepare(track, quality: quality)
-        guard token == downloadToken else { return }
-        switch result {
-        case .failed(let failure):
-            downloadPhase = .failed(failure)
-        case .ready(let preparation):
-            if preparation.needsConfirmation {
-                downloadPhase = .needsConfirm(preparation)
-            } else {
-                await commit(preparation, token: token)
-            }
-        }
-    }
-
-    public func confirmDownload() async {
-        guard case .needsConfirm(let preparation) = downloadPhase else { return }
-        downloadToken += 1
-        await commit(preparation, token: downloadToken)
-    }
-
-    public func cancelDownload() {
-        downloadToken += 1
-        downloadPhase = .idle
-    }
-
-    private func commit(_ preparation: DownloadPreparation, token: Int) async {
-        guard let download else { return }
-        downloadPhase = .downloading
-        let outcome = await download.commit(preparation)
-        guard token == downloadToken else { return }
-        switch outcome {
-        case .saved(let file):
-            downloadPhase = .done(file)
-        case .failed(let failure):
-            downloadPhase = .failed(failure)
-        }
-    }
-
     private func apply(_ next: PlaybackState) {
         state = next
         syncTrack(force: false)
@@ -271,8 +214,6 @@ public final class PlayerModel {
             lyricsPhase = .idle
             currentLyricIndex = nil
             offsetMs = 0
-            downloadToken += 1
-            downloadPhase = .idle
             return
         }
         let changed = loadedTrackID != track.id
@@ -285,8 +226,6 @@ public final class PlayerModel {
         currentLyricIndex = nil
         if changed {
             offsetMs = 0
-            downloadToken += 1
-            downloadPhase = .idle
         }
         startLyricsLoad(track)
     }

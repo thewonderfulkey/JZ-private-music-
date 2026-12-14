@@ -1,0 +1,196 @@
+#if DEBUG
+import Foundation
+import JZCore
+import JZDomain
+
+/// UI 用例专用：离线下载假件（没有任何网络与磁盘副作用）。
+actor DemoDownloadServing: DownloadServing {
+    private var order: [DownloadID] = []
+    private var itemsByID: [DownloadID: DownloadItem] = [:]
+    private var continuations: [UUID: AsyncStream<[DownloadItem]>.Continuation] = [:]
+    private var location = DownloadSaveLocation(displayName: "JZ 音乐/Download/Music",
+                                                path: "Download/Music", isDefault: true)
+
+    init(items: [DownloadItem] = DemoDownloadServing.seed()) {
+        for item in items {
+            itemsByID[item.id] = item
+            order.append(item.id)
+        }
+    }
+
+    static func seed() -> [DownloadItem] {
+        let base = Date(timeIntervalSince1970: 1_800_000_000) // gate-g01-ok 演示数据
+        return [
+            item("晴天", artist: "周杰伦", status: .completed, megabytes: 3.2,
+                 createdAt: base, id: "10000000-0000-0000-0000-000000000001"),
+            item("Yesterday", artist: "The Beatles", status: .completed, megabytes: 2.0,
+                 createdAt: base + 5, id: "10000000-0000-0000-0000-000000000007"),
+            item("稻香", artist: "周杰伦", status: .completed, megabytes: 2.8,
+                 createdAt: base + 10, id: "10000000-0000-0000-0000-000000000002"),
+            item("温柔", artist: "五月天", status: .completed, megabytes: 2.1,
+                 createdAt: base + 20, id: "10000000-0000-0000-0000-000000000003"),
+            item("夜曲", artist: "周杰伦", status: .completed, megabytes: 2.6,
+                 createdAt: base + 30, fileMissing: true,
+                 id: "10000000-0000-0000-0000-000000000004"),
+            item("七里香", artist: "周杰伦", status: .failed, megabytes: 0,
+                 createdAt: base + 40, failure: .noSource,
+                 id: "10000000-0000-0000-0000-000000000005"),
+            item("简单爱", artist: "周杰伦", status: .downloading, megabytes: 3.0,
+                 createdAt: base + 50, progress: 0.42,
+                 id: "10000000-0000-0000-0000-000000000006"),
+        ]
+    }
+
+    private static func item(_ title: String, artist: String, status: DownloadStatus,
+                             megabytes: Double, createdAt: Date,
+                             progress: Double = 1, fileMissing: Bool = false,
+                             failure: AppFailure? = nil, id: String) -> DownloadItem {
+        let bytes = Int64(megabytes * Double(DownloadPolicies.bytesPerMegabyte))
+        return DownloadItem(
+            id: DownloadID(string: id) ?? DownloadID(),
+            track: DisplayedTrack(id: TrackID(platform: "qq", raw: id), title: title,
+                                  artists: [artist], album: "演示专辑", duration: 240, // gate-g01-ok 演示数据
+                                  coverURL: nil, platform: .qq),
+            requestedQuality: .high,
+            actualQuality: status == .failed ? nil : .high,
+            backend: status == .failed ? nil : BackendID("qq-official"),
+            container: status == .failed ? nil : .mp3,
+            status: status,
+            progress: DownloadProgress(receivedBytes: Int64(Double(bytes) * progress),
+                                       expectedBytes: bytes),
+            fileName: "\(artist) - \(title).mp3",
+            localPath: fileMissing ? "Download/Music/\(artist) - \(title).mp3" : nil,
+            failure: failure,
+            createdAt: createdAt,
+            finishedAt: status.isTerminal ? createdAt : nil,
+            fileMissing: fileMissing
+        )
+    }
+
+    func start() async {}
+
+    func enqueue(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult {
+        if let existing = snapshot().first(where: { $0.track.id == track.id }) {
+            if existing.status == .completed, !existing.fileMissing {
+                return .alreadyDownloaded(existing.id)
+            }
+            return .queued(existing.id)
+        }
+        let item = DownloadItem(track: track, requestedQuality: quality,
+                                actualQuality: quality, backend: BackendID("qq-official"),
+                                container: .mp3, status: .downloading,
+                                progress: DownloadProgress(receivedBytes: 1, expectedBytes: 2_000_000),
+                                fileName: "\(track.artistLine) - \(track.title).mp3")
+        itemsByID[item.id] = item
+        order.append(item.id)
+        broadcast()
+        Task { await self.finish(id: item.id) }
+        return .queued(item.id)
+    }
+
+    func confirm(_ id: DownloadID) async {
+        update(id) { item in
+            item.status = .downloading
+            item.confirmedLowerQuality = true
+        }
+    }
+
+    func decline(_ id: DownloadID) async { remove(id) }
+
+    func cancel(_ id: DownloadID) async { remove(id) }
+
+    func delete(_ id: DownloadID) async { remove(id) }
+
+    func retry(_ id: DownloadID) async -> DownloadEnqueueResult {
+        guard var item = itemsByID[id] else { return .rejected(.fileMissing) }
+        item.status = .downloading
+        item.failure = nil
+        item.fileMissing = false
+        item.finishedAt = nil
+        item.progress = DownloadProgress(receivedBytes: 1, expectedBytes: 2_000_000)
+        itemsByID[id] = item
+        broadcast()
+        Task { await self.finish(id: id) }
+        return .queued(id)
+    }
+
+    private func finish(id: DownloadID) async {
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        update(id) { item in
+            item.status = .completed
+            item.failure = nil
+            item.fileMissing = false
+            item.finishedAt = Date()
+            let expected = item.progress.expectedBytes ?? 2_000_000
+            item.progress = DownloadProgress(receivedBytes: expected, expectedBytes: expected)
+        }
+    }
+
+    func items() async -> [DownloadItem] { snapshot() }
+
+    func changes() async -> AsyncStream<[DownloadItem]> {
+        let (stream, continuation) = AsyncStream<[DownloadItem]>.makeStream()
+        let id = UUID()
+        continuations[id] = continuation
+        continuation.yield(snapshot())
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.drop(id) }
+        }
+        return stream
+    }
+
+    func downloadedFile(for id: TrackID) async -> DownloadedFile? { nil }
+
+    func refreshFilePresence() async {}
+
+    func unresolved() async -> [DownloadItem] {
+        DownloadListQuery.unresolved(snapshot())
+    }
+
+    func unresolvedText() async -> String {
+        DownloadListQuery.unresolvedText(snapshot())
+    }
+
+    func saveLocation() async -> DownloadSaveLocation { location }
+
+    func setSaveLocation(url: URL) async throws(AppFailure) -> DownloadSaveLocation {
+        guard url.lastPathComponent != "readonly" else { throw .permissionDenied(.files) }
+        location = DownloadSaveLocation(displayName: url.lastPathComponent,
+                                        path: url.path, isDefault: false)
+        return location
+    }
+
+    func resetSaveLocation() async {
+        location = DownloadSaveLocation(displayName: "JZ 音乐/Download/Music",
+                                        path: "Download/Music", isDefault: true)
+    }
+
+    private func snapshot() -> [DownloadItem] {
+        order.compactMap { itemsByID[$0] }
+    }
+
+    private func update(_ id: DownloadID, _ body: (inout DownloadItem) -> Void) {
+        guard var item = itemsByID[id] else { return }
+        body(&item)
+        itemsByID[id] = item
+        broadcast()
+    }
+
+    private func remove(_ id: DownloadID) {
+        itemsByID[id] = nil
+        order.removeAll { $0 == id }
+        broadcast()
+    }
+
+    private func drop(_ id: UUID) {
+        continuations[id] = nil
+    }
+
+    private func broadcast() {
+        let value = snapshot()
+        for continuation in continuations.values {
+            continuation.yield(value)
+        }
+    }
+}
+#endif

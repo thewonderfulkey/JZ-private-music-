@@ -28,9 +28,10 @@ public enum LegacyLayout {
         favoriteDates, favoriteFingerprints, favoriteAliases, favoriteBackfillState, searchDates,
     ]
 
+    /// 旧记录的绝对路径 → 相对 Documents 的路径（新版记录与文件端口都按这个基准）。
     public static func containerRelativePath(_ path: String) -> String {
-        if let range = path.range(of: "/Documents/") {
-            return String(path[range.lowerBound...].dropFirst())
+        if let range = path.range(of: "Documents/") {
+            return String(path[range.upperBound...])
         }
         return path
     }

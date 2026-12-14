@@ -18,6 +18,7 @@
 | G10 | 诊断进判断 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-005 |
 | G13 | 文档追溯 | 业务源码改动 vs docs/requirements/** + 豁免登记 | NFR-ARCH-010 |
 | G17 | 收藏第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-FAV-001 / NFR-ARCH-001 |
+| G18 | 下载第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③只扫 `**/Sources/JZFeatures/**`） | FR-DL-001 / FR-DL-008 / NFR-ARCH-001 |
 | G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
@@ -168,3 +169,18 @@ python tools/gates/g10_diagnostics_read_test.py
 - **对应 NFR**：NFR-ARCH-001（单一真值源）；FR-FAV-001（收藏态任何界面实时一致）；v3-M5 S1-1；架构 §5.5 / §11.4。
 - **考试**：`g17_favorite_second_source_test.py`。红样本 = `var favorites: [FavoriteEntry]` / `let favoriteIDs: Set<TrackID>` / `let favorites: FavoriteModel = FavoriteModel(...)`（自建第二份模型）/ `@State private var favoriteSet` / `@Published var favorites` / 硬编码三条库数据路径 / 非 Library 的 `FavoriteStore` 与 App 里的 `FavoriteCache`，逐条被抓；绿样本 = `FavoriteModel` 的 `private(set) var state / entries / favorites`、视图注入 `private let favorites: FavoriteModel`、`LibraryStore` 自身、`MigrationPaths` 定义文件、注释与块注释里的同样文本、Tests 目录、`favoriteButton` / `favoritesLabel` / `AppTab.favorites` 不误伤；另验同行逃逸绿、上一行逃逸仍红、空仓库/没有 ios-v3/根不存在与既有闸一致（绿/绿/exit 2）。
 - **已知限制**：只认同一行写法（`@State` 与属性名分开两行抓不到）；`let favorites = …` 这类局部临时变量也会红（文本级不区分存储属性与局部变量），确属瞬时局部时同行标 `// gate-g17-ok` 并写清原因。
+
+## G18 下载第二源
+
+- **抓什么**：下载记录路径被第二处硬编码、视图层现场造下载引擎/记录存储、视图自己算或手改进度、状态字符串在 Domain 之外被当落盘映射 —— 旧版「下载页和播放页各算各的、记录格式两套」的病根。
+- **为什么编译器管不了**：`DownloadEngine(...)`、`"Data/Downloads.json"`、`status: "completed"`、`item.progress = ...` 全是合法 Swift，编译结果和正确写法一模一样；编译器不问「下载记录到底有几个真值源、进度是谁算的」。结构解是 `DownloadServing` 唯一入口 + `DownloadRecordCodec` 唯一落盘映射（v3-M5 S2，§5.10），本闸兜文本级残余（§11.4）。
+- **口径（可执行的那一句）**：去注释后的代码 + 字符串字面量，下列任一命中即红：
+  1. 字符串字面量 `Data/Downloads.json`、代码里的 `DownloadPolicies.recordsPath`，出现在 `Sources/JZDomain/Download/` 之外 → 红。允许两个唯一定义处：`Sources/JZCore/` 里声明 `DownloadPolicies` 的文件（记录路径常量的定义处）与 `Sources/JZDomain/` 里声明 `MigrationPaths` 的文件（迁移类别 → 历史路径的定义处，与 G17 同口径）；同名类型在别处声明（遮蔽）不算定义处，仍红。
+  2. `JZFeatures/**` 里构造 `DownloadEngine(` / `DownloadRecordStore(` → 红（视图只许拿 `DownloadServing` / `DownloadModel`；引擎与记录存储在 `AppContainer` 组合根构造一次）。
+  3. `JZFeatures/**` 里构造 `DownloadProgress(`、手改 `.progress =`、或拿 `receivedBytes` / `expectedBytes` 自己做除法 → 红（进度只有一个产生方 `DownloadMachine`；视图只读 `item.progress.fraction`，体积文案只调 `ByteText`）。
+  4. `Sources` / `App` 里字符串字面量恰为 `completed` / `downloading`，且同一行出现写盘/映射入口 `status:` / `persisted:`（含 `"status":` 字典键）→ 红；`Sources/JZDomain/**` 是唯一允许处（状态编解码与迁移都在 Domain 内）。旧版的 `pending` 不在关键词里 —— 它由 `DownloadStatus(persisted:)` 统一映射。
+- **允许清单（只认这三个定义处，别扩）**：`Sources/JZDomain/Download/`（记录实现唯一处）、`Sources/JZCore/` 里声明 `DownloadPolicies` 的文件（路径常量唯一定义处）、`Sources/JZDomain/` 里声明 `MigrationPaths` 的文件（历史路径唯一定义处）。
+- **逃逸标记**：`// gate-g18-ok`，**必须与违规同一行**（写上一行不算）。
+- **对应 NFR**：NFR-ARCH-001（单一真值源）；FR-DL-001（下载入口唯一）/ FR-DL-008（下载页主体与记录）；v3-M5 S2；架构 §5.10 / §11.4。
+- **考试**：`g18_download_second_source_test.py`。红样本 = `JZFeatures` / `JZPlatform` / `App` 里的记录路径字面量、`JZDomain/Library` 引用 `recordsPath`、`JZFeatures` 里用同名类型遮蔽 `DownloadPolicies` / `MigrationPaths` 再写路径、`JZFeatures` 造 `DownloadEngine` / `DownloadRecordStore`、`JZFeatures` 造 `DownloadProgress` / 手改 `.progress` / 自己除字节、`DownloadRecord(status: "completed")` / `DownloadStatus(persisted: "downloading")` / `["status": "completed"]`，逐条被抓；绿样本 = `JZDomain/Download` 记录实现、`JZCore` 里的 `DownloadPolicies` 声明文件、`JZDomain` 里的 `MigrationPaths` 声明文件、注入 `any DownloadServing` 的视图（读 `fraction` + `ByteText` + `ProgressView`）、JZDomain 里的状态映射、JZPlatform 对旧记录的只读比较、App 组合根造 `DownloadEngine`、注释/块注释、Tests 目录、`status: .completed` 枚举写法、同行逃逸；另验上一行逃逸仍红、空仓库/没有 ios-v3/根不存在与既有闸一致（绿/绿/exit 2）。
+- **已知限制**：字符串按「恰为 `completed` / `downloading`」判，且要求 `status:` / `persisted:` 在同一行 —— `let raw = "completed"; DownloadStatus(persisted: raw)` 这种先赋值再映射抓不到（结构解仍是 `DownloadStatus(persisted:)` 统一入口）。只读比较（`record.status == "completed"`）不算持久化入口、不抓：`JZPlatform/LocalAudioLocator` 现在直接读旧记录的 status 找本地文件，若要收口到 `DownloadRecordCodec` 需改实现层（本闸只管写盘侧的第二套映射）。

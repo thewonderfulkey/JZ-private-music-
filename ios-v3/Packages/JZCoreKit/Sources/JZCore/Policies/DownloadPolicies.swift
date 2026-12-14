@@ -2,8 +2,11 @@ import Foundation
 
 /// 下载规则（数字只在这里出现一次，G01）。
 public enum DownloadPolicies {
-    /// 下载目录（Documents/Downloads，与旧线一致，文件 App 可见）
-    public static let directoryName = "Downloads"
+    /// 下载落盘目录（与旧版一致：`Documents/Download/Music`，文件 App 可见、本地播放器也认这一处）
+    public static let musicDirectory = "Download/Music"
+    /// 旁车目录（封面 / 歌词）
+    public static let coverDirectory = "Download/Cover"
+    public static let lyricsDirectory = "Download/Lyrics"
     /// 下载记录（M1 迁移目标同一路径，唯一一份）
     public static let recordsPath = "Data/Downloads.json"
     /// 单文件前台下载的硬截止
@@ -16,6 +19,29 @@ public enum DownloadPolicies {
     public static let fileNameMaxLength = 120
     /// 文件名里不允许出现的字符（跨平台安全）
     public static let forbiddenFileNameCharacters = CharacterSet(charactersIn: "/\\:*?\"<>|")
+
+    // ── 完整性校验（FR-DL-004）──
+    /// 实收体积必须达到声明体积的这个比例
+    public static let sizeTolerance = 0.95
+    /// 校验回读的文件头字节数
+    public static let verifyHeadBytes = 4096
+
+    // ── 队列与进度（FR-DL-008 / FR-DL-012）──
+    /// 同时进行的传输条数
+    public static let maxConcurrentTransfers = 2
+    /// 进度事件的最小步进（收到进度小于它就不刷 UI，避免每 KB 重绘）
+    public static let progressStep = 0.02
+
+    // ── 后台与通知（FR-DL-005）──
+    /// 后台 URLSession 标识（AppDelegate 恢复会话靠它，改了就接不回旧任务）
+    public static let backgroundSessionIdentifier = "com.jz.musichelper.downloads"
+    /// 完成通知标识前缀（同一条记录只留一条通知）
+    public static let notificationIdentifierPrefix = "jz.download.completed."
+
+    // ── 体积文案（ByteText 专用）──
+    public static let bytesPerMegabyte: Int64 = 1_048_576
+    /// 超过这个 MB 数就不显示小数
+    public static let tenMegabytes = 10.0
 }
 
 public extension QualityTier {

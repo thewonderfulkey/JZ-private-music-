@@ -17,6 +17,8 @@ public enum AppFailure: Error, Equatable, Sendable {
     case diskFull
     case fileMissing
     case verifyFailed
+    case interrupted
+    case cellularBlocked
     case platformUnavailable(MusicPlatform)
     case httpStatus(Int)
     case unknown(String)

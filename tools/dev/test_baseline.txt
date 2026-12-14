@@ -1,4 +1,4 @@
 # M5 测试基线：只增不减（架构文档 §11.2 / NFR-TEST-002）。
 # verify.sh 的 logic 判据解析 swift test 的 "Executed N tests, with 0 failures"。
-# M0 = 15；M1 = 31；M2 = 146；M3 = 225；M4 = 336（实测 339）；M5 片 1 收藏域 = 356。
-min_tests=356
+# M0 = 15；M1 = 31；M2 = 146；M3 = 225；M4 = 336（实测 339）；M5 片 1 收藏域 = 356；M5 片 2 下载 = 386。
+min_tests=386

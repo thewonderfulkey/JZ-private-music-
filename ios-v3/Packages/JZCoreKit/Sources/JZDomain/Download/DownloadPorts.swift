@@ -1,50 +1,18 @@
 import Foundation
 import JZCore
 
-/// 下载选档结果：只解析，不落盘（FR-DL-002：选档后先核实际能拿到什么）。
-public struct DownloadPreparation: Equatable, Sendable {
-    public let track: DisplayedTrack
-    public let requestedQuality: QualityTier
-    public let actualQuality: QualityTier
-    public let backend: BackendID
-    public let container: AudioContainer
-    /// 已过闸的音频。**不向视图暴露直链**（FR-SRC-010）：视图只读 facts / backend。
-    public let audio: ResolvedAudio
-
-    public init(track: DisplayedTrack, requestedQuality: QualityTier,
-                actualQuality: QualityTier, backend: BackendID,
-                container: AudioContainer, audio: ResolvedAudio) {
-        self.track = track
-        self.requestedQuality = requestedQuality
-        self.actualQuality = actualQuality
-        self.backend = backend
-        self.container = container
-        self.audio = audio
-    }
-
-    /// 实际档位低于所选：必须先问用户，不许悄悄降级（FR-DL-002）。
-    public var needsConfirmation: Bool {
-        actualQuality.rank < requestedQuality.rank
-    }
-}
-
-public enum DownloadPreparationResult: Equatable, Sendable {
-    case ready(DownloadPreparation)
-    case failed(AppFailure)
-}
-
-/// 已落盘的文件。
+/// 已落盘的文件（本地播放用；不向视图暴露直链）。
 public struct DownloadedFile: Equatable, Sendable {
     public let trackID: TrackID
     public let url: URL
     public let fileName: String
     public let bytes: Int64
     public let quality: QualityTier
-    public let backend: BackendID
-    public let container: AudioContainer
+    public let backend: BackendID?
+    public let container: AudioContainer?
 
     public init(trackID: TrackID, url: URL, fileName: String, bytes: Int64,
-                quality: QualityTier, backend: BackendID, container: AudioContainer) {
+                quality: QualityTier, backend: BackendID?, container: AudioContainer?) {
         self.trackID = trackID
         self.url = url
         self.fileName = fileName
@@ -55,15 +23,96 @@ public struct DownloadedFile: Equatable, Sendable {
     }
 }
 
-public enum DownloadOutcome: Equatable, Sendable {
-    case saved(DownloadedFile)
-    case failed(AppFailure)
+/// 一次传输（引擎把已过闸的地址交给传输层，传输层只负责把字节搬到位）。
+public struct DownloadTransfer: Equatable, Sendable {
+    public let id: DownloadID
+    public let url: URL
+    public let headers: [String: String]
+    public let destinationPath: String
+
+    public init(id: DownloadID, url: URL, headers: [String: String], destinationPath: String) {
+        self.id = id
+        self.url = url
+        self.headers = headers
+        self.destinationPath = destinationPath
+    }
 }
 
-/// 下载唯一入口（FR-DL-001）：播放页/结果行/收藏页/下载页都调这一个。
-/// 两段式：`prepare` 只解析选档，`commit` 才落盘——"只有低档先问用户"必须发生在两者之间。
+public enum DownloadTransferEvent: Equatable, Sendable {
+    case progress(DownloadID, DownloadProgress)
+    case completed(DownloadID, path: String, bytes: Int64)
+    case failed(DownloadID, AppFailure)
+}
+
+/// 后台传输端口（iOS 实现 = URLSession background；测试 = 假件）。
+public protocol DownloadTransporting: Sendable {
+    func start(_ transfer: DownloadTransfer) async throws(AppFailure)
+    func cancel(_ id: DownloadID) async
+    func events() async -> AsyncStream<DownloadTransferEvent>
+    /// 冷启动对账：后台会话里还在跑/已完成但没交接的任务（没有就返回空）。
+    func reconcile() async -> [DownloadTransferEvent]
+}
+
+/// 文件端口（目录、保存位置、落盘、删除、读头都在实现层）。
+public protocol DownloadFilePort: Sendable {
+    func destinationPath(for fileName: String) async -> String
+    func adopt(tempURL: URL, path: String) async throws(AppFailure) -> String
+    func write(_ data: Data, path: String) async throws(AppFailure) -> String
+    func exists(at path: String) async -> Bool
+    func size(at path: String) async -> Int64?
+    func head(at path: String, bytes: Int) async -> [UInt8]
+    func remove(at path: String) async
+    func url(for path: String) async -> URL?
+    func saveLocation() async -> DownloadSaveLocation
+    func setSaveLocation(url: URL) async throws(AppFailure) -> DownloadSaveLocation
+    func resetSaveLocation() async
+}
+
+/// 完成通知（权限可拒；拒绝不影响下载）。
+public protocol DownloadNotifying: Sendable {
+    func completed(_ item: DownloadItem) async
+}
+
+/// 蜂窝判定（「仅 Wi-Fi」拦截用，与播放的离线判定分开）。
+public protocol DownloadNetworkPort: Sendable {
+    func isCellular() async -> Bool
+}
+
+/// 下载相关设置（仅 Wi-Fi / 后台下载），由 SettingsStore 适配。
+public protocol DownloadSettingsPort: Sendable {
+    func wifiOnlyDownload() async -> Bool
+    func backgroundDownload() async -> Bool
+}
+
+public enum DownloadEnqueueResult: Equatable, Sendable {
+    case queued(DownloadID)
+    case alreadyDownloaded(DownloadID)
+    case rejected(AppFailure)
+
+    public var id: DownloadID? {
+        switch self {
+        case .queued(let id), .alreadyDownloaded(let id): return id
+        case .rejected: return nil
+        }
+    }
+}
+
+/// 下载唯一入口（FR-DL-001）：播放页 / 结果行 / 收藏页 / 下载页都调这一套。
 public protocol DownloadServing: Sendable {
-    func prepare(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadPreparationResult
-    func commit(_ preparation: DownloadPreparation) async -> DownloadOutcome
+    func start() async
+    func enqueue(_ track: DisplayedTrack, quality: QualityTier) async -> DownloadEnqueueResult
+    func confirm(_ id: DownloadID) async
+    func decline(_ id: DownloadID) async
+    func cancel(_ id: DownloadID) async
+    func delete(_ id: DownloadID) async
+    func retry(_ id: DownloadID) async -> DownloadEnqueueResult
+    func items() async -> [DownloadItem]
+    func changes() async -> AsyncStream<[DownloadItem]>
     func downloadedFile(for id: TrackID) async -> DownloadedFile?
+    func refreshFilePresence() async
+    func unresolved() async -> [DownloadItem]
+    func unresolvedText() async -> String
+    func saveLocation() async -> DownloadSaveLocation
+    func setSaveLocation(url: URL) async throws(AppFailure) -> DownloadSaveLocation
+    func resetSaveLocation() async
 }

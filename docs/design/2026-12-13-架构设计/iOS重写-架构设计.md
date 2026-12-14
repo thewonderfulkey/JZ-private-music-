@@ -871,6 +871,10 @@ protocol DownloadServing {                         // Feature 唯一入口
 }
 ```
 
+> **S2 落地补一态（2026-12-14）**：`DownloadState` 增加 `awaitingConfirmation`。原因是 FR-DL-002
+> 要求「只拿到低档必须先问」，这一问必须发生在**提交字节之前**；用七态里的任一态都表达不了
+> 「解析完成、等用户点头」这个可观察暂停点。其余七态与迁移语义不变。
+
 ### 5.11 心动
 
 ```swift

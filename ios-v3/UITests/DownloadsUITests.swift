@@ -1,0 +1,206 @@
+import XCTest
+
+/// M5 片 2（下载域）UI 判据：三组/筛选/范围/左滑/编辑多选/未解决/播放页入口。
+final class DownloadsUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launch()
+    }
+
+    // MARK: - 三组与头图
+
+    func testGroupsCountSizeAndRowsAppear() {
+        openDownloads()
+        let groups = [("downloads.group.active", "进行中"),
+                      ("downloads.group.completed", "已完成"),
+                      ("downloads.group.failed", "失败")]
+        for (identifier, title) in groups {
+            let header = element(identifier)
+            XCTAssertTrue(header.waitForExistence(timeout: 10), "下载页缺少分组：\(title)")
+            XCTAssertTrue(header.label.contains(title), "分组标题不是「\(title)」：\(header.label)")
+        }
+        let count = element("downloads.count")
+        XCTAssertTrue(count.waitForExistence(timeout: 5), "下载页没有首数")
+        XCTAssertFalse(count.label.isEmpty, "首数文本为空")
+        let size = element("downloads.size")
+        XCTAssertTrue(size.waitForExistence(timeout: 5), "下载页没有体积")
+        XCTAssertFalse(size.label.isEmpty, "体积文本为空")
+        XCTAssertTrue(element("downloads.row").waitForExistence(timeout: 10), "下载页没有行")
+    }
+
+    // MARK: - 本页搜索 + 歌手筛选 = 并且
+
+    func testSearchAndArtistFilterAreBothRequired() {
+        openDownloads()
+        let field = app.textFields["downloads.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "下载页没有本页搜索框")
+        field.tap()
+        field.typeText("yest")
+
+        XCTAssertTrue(row("downloads.row", containing: "Yesterday").waitForExistence(timeout: 10),
+                      "搜 yest 后没有 Yesterday")
+        for other in ["晴天", "稻香", "温柔", "七里香", "简单爱", "夜曲"] {
+            XCTAssertTrue(rowGone("downloads.row", containing: other),
+                          "搜 yest 后不该出现：\(other)")
+        }
+
+        let filter = app.buttons["downloads.artistFilter"]
+        XCTAssertTrue(filter.waitForExistence(timeout: 5), "没有歌手筛选")
+        filter.tap()
+        let jay = app.buttons["周杰伦"].firstMatch
+        XCTAssertTrue(jay.waitForExistence(timeout: 5), "歌手筛选里没有周杰伦")
+        jay.tap()
+
+        XCTAssertTrue(element("downloads.search.empty").waitForExistence(timeout: 10),
+                      "搜索 + 歌手筛选无结果时没有空态文案")
+        XCTAssertTrue(rowGone("downloads.row", containing: "Yesterday"),
+                      "搜索与歌手筛选应是并且关系，Yesterday 不该还在")
+    }
+
+    // MARK: - 进度指示只在下载中行
+
+    func testProgressOnlyOnDownloadingRow() {
+        openDownloads()
+        XCTAssertTrue(row("downloads.row", containing: "简单爱").waitForExistence(timeout: 10),
+                      "没有下载中行")
+        XCTAssertTrue(row("downloads.row", containing: "晴天").waitForExistence(timeout: 10),
+                      "没有已完成行")
+        XCTAssertTrue(row("downloads.row", containing: "夜曲").waitForExistence(timeout: 10),
+                      "没有文件丢失的已完成行")
+        let progress = app.descendants(matching: .any)
+            .matching(identifier: "downloads.row.progress")
+        XCTAssertTrue(waitUntil(timeout: 10) { progress.count == 1 },
+                      "进度指示应只出现在下载中的那一行，实际 \(progress.count) 个")
+    }
+
+    // MARK: - 左滑重试
+
+    func testRetryFailedRowLeavesFailedGroup() {
+        openDownloads()
+        let failed = row("downloads.row", containing: "七里香")
+        XCTAssertTrue(failed.waitForExistence(timeout: 10), "没有失败行")
+        XCTAssertTrue(element("downloads.group.failed").exists, "失败组不在")
+        failed.swipeLeft()
+        let retry = app.buttons["downloads.row.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5), "左滑没有重试按钮")
+        retry.tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !element("downloads.group.failed").exists },
+                      "重试后失败组还在")
+        XCTAssertTrue(row("downloads.row", containing: "七里香").waitForExistence(timeout: 10),
+                      "重试后行不见了")
+    }
+
+    // MARK: - 左滑删除
+
+    func testSwipeDeleteCompletedRow() {
+        openDownloads()
+        let target = row("downloads.row", containing: "温柔")
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "没有温柔行")
+        target.swipeLeft()
+        let delete = app.buttons["downloads.row.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "左滑没有删除按钮")
+        delete.tap()
+        XCTAssertTrue(rowGone("downloads.row", containing: "温柔"), "删除后温柔还在")
+    }
+
+    // MARK: - 编辑态多选删除（二次确认）
+
+    func testEditModeMultiDeleteNeedsConfirm() {
+        openDownloads()
+        let edit = app.buttons["downloads.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "没有编辑入口")
+        edit.tap()
+
+        let first = row("downloads.row", containing: "晴天")
+        let second = row("downloads.row", containing: "稻香")
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "编辑态没有晴天行")
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "编辑态没有稻香行")
+        first.tap()
+        second.tap()
+
+        let deleteSelected = element("downloads.deleteSelected")
+        XCTAssertTrue(deleteSelected.waitForExistence(timeout: 5), "编辑态没有删除按钮")
+        deleteSelected.tap()
+        let confirm = element("downloads.deleteConfirm")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "没有二次确认按钮")
+        confirm.tap()
+
+        XCTAssertTrue(rowGone("downloads.row", containing: "晴天"), "晴天没删掉")
+        XCTAssertTrue(rowGone("downloads.row", containing: "稻香"), "稻香没删掉")
+    }
+
+    // MARK: - 未解决清单
+
+    func testUnresolvedSheetListsFailedAndFileMissing() {
+        openDownloads()
+        let unresolved = app.buttons["downloads.unresolved"]
+        XCTAssertTrue(unresolved.waitForExistence(timeout: 10), "没有未解决清单入口")
+        unresolved.tap()
+        let text = element("downloads.unresolved.text")
+        XCTAssertTrue(text.waitForExistence(timeout: 10), "未解决清单没有内容")
+        XCTAssertTrue(text.label.contains("七里香"), "未解决清单缺失败的七里香：\(text.label)")
+        XCTAssertTrue(text.label.contains("夜曲"), "未解决清单缺文件丢失的夜曲：\(text.label)")
+    }
+
+    // MARK: - 播放页下载入口 = 同一面板
+
+    func testPlayerDownloadEntryOpensUnifiedPanel() {
+        openPlayer()
+        let entry = app.buttons["player.download"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "播放页没有下载入口")
+        entry.tap()
+        XCTAssertTrue(element("sheet.download").waitForExistence(timeout: 10), "下载面板没打开")
+        for tier in ["standard", "high", "lossless"] {
+            XCTAssertTrue(app.buttons["sheet.download.tier.\(tier)"].waitForExistence(timeout: 5),
+                          "下载面板缺少档位：\(tier)")
+        }
+    }
+
+    // MARK: - 帮助方法
+
+    private func openDownloads() {
+        let tab = app.buttons["tab.downloads"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "没有下载 Tab")
+        tab.tap()
+    }
+
+    private func openPlayer() {
+        let mini = app.buttons["player.mini"]
+        XCTAssertTrue(mini.waitForExistence(timeout: 20), "演示迷你播放条没出现")
+        mini.tap()
+        if !app.buttons["player.close"].waitForExistence(timeout: 6) {
+            mini.tap()
+        }
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8), "播放页没打开")
+    }
+
+    private func row(_ identifier: String, containing text: String) -> XCUIElement {
+        let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                    identifier, text)
+        return app.buttons.matching(predicate).firstMatch
+    }
+
+    private func rowGone(_ identifier: String, containing text: String,
+                         timeout: TimeInterval = 10) -> Bool {
+        waitUntil(timeout: timeout) { !row(identifier, containing: text).exists }
+    }
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() {
+                return true
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
+    }
+}

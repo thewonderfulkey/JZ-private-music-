@@ -21,7 +21,6 @@
 | **S4 设置页** | 11 组设置页（外观/播放/存储/歌单/心动/歌词/播放缓存/识曲/下载/数据/关于）；外观三档立即生效；歌词/播放缓存条数与清空；下载开关；数据清理二次确认；关于页版本号 + 诊断条数 | Widget/Intents/车载（M8） |
 
 ## 1 S1 退出判据（本片判据表）
-
 | # | 判据 | 判据实现 | FR |
 |---|---|---|---|
 | S1-1 | 收藏只有一个写入口、一个状态源 | `LibraryStore` 是唯一可写收藏；`FavoriteState` 投影；新闸 **G17 收藏第二源**（Features 层自持收藏数组 / 自建 FavoriteStore / 直写收藏文件必红，带考试） | FAV-001 |
@@ -34,6 +33,32 @@
 | S1-8 | 搜索历史仍 20/去重/清空（相邻面回归） | 既有 `LibraryStoreTests` 全绿 | FAV-005 |
 | S1-9 | 断言数只增不减 | `min_tests` 抬到本片实测值；0 skip | NFR-TEST-002 |
 | S1-10 | 模拟器 UI 用例全绿 + 真机收藏冒烟（收藏/取消/收藏页/杀进程保留） | CI simulator job + `evidence/v3-M5/device/` | FAV-001/008 |
+
+## 1.5 S2 退出判据（下载片）
+
+> 架构 §4.11 的状态表补一态 `awaitingConfirmation`：FR-DL-002「只拿到低档必须先问」必须在
+> 提交字节**之前**停住，UI 需要一个可观察的暂停态；其余七态不变。
+
+| # | 判据 | 判据实现 | FR |
+|---|---|---|---|
+| S2-1 | 下载入口唯一（播放页 / 结果行 / 收藏页 / 下载页） | 四入口共用 `DownloadModel` + `DownloadPanel`；新闸 **G18 下载第二源**（Features 不许构造 `DownloadEngine(`、记录路径只许 Domain 写、状态字面量只许 Codec 落盘）+ UI 用例（播放页入口） | DL-001 |
+| S2-2 | 三档 + 只拿到低档先问 | `DownloadReducerTests`（低档 → `awaitingConfirmation`，确认前无传输）+ `DownloadEngineTests`（确认前 `transport.started` 为空）+ UI 三档按钮 | DL-002 |
+| S2-3 | 状态机全事件表 + 状态落盘 | `DownloadReducerTests` 全事件/非法迁移/冷启动；`DownloadEngineTests` 完成后新 store 重载仍 completed | DL-004 |
+| S2-4 | 完整性：实收 ≥ 声明 95%、容器头复核、假 200/加密/占位拒收、失败删残file | `DownloadEngineTests`（短文件、HTML、删残file）+ `DownloadPolicies.sizeTolerance` | DL-004 |
+| S2-5 | 失败不自动重试、左滑手动重试 | `DownloadEngineTests`（failed 后 started 仍为 1；retry 后为 2）+ UI 左滑重试 | DL-004 |
+| S2-6 | 后台下载 + 完成通知（权限可拒不影响） | 后台传输端口 + `DownloadNotifierLive`；真机锁屏 2 分钟进度前进/完成 | DL-005 |
+| S2-7 | 仅 Wi-Fi：蜂窝下拦截且不产生流量 | `DownloadEngineTests`（cellular + wifiOnly → `.rejected(.cellularBlocked)`，started 为空） | DL-006 |
+| S2-8 | 文件名 `歌手 - 歌名.ext` + `Download/Music`、容器按文件头 | `DownloadEngineTests` 文件名；真机 AFC 看目录与扩展名 | DL-007 |
+| S2-9 | 下载页主体：头图（首数/体积/保存路径）+ 播放全部/随机 + 三组 + 搜索 + 歌手筛选（并且） | `DownloadQueriesTests` + `DownloadsUITests`（三组/搜索/歌手） | DL-008 |
+| S2-10 | 行操作：取消（进行中）/删除含文件（已完成）/重试（失败）/编辑多选 + 二次确认 | `DownloadsUITests`（左滑三态、批量删除）+ 真机 | DL-009 |
+| S2-11 | 点已完成行播本地文件，断网可播 | 真机：飞行模式下点已完成行起播 | DL-010 |
+| S2-12 | 保存位置：可选/新建/恢复默认；改位置只影响之后；不可写回默认并提示 | `DownloadEngineTests`（delegate + 只读目录拒绝）+ UI 保存位置 sheet | DL-011 |
+| S2-13 | 进度条只在下载中出现，已完成行永不显示 | `DownloadsUITests`（已完成行无 `downloads.row.progress`） | DL-012 |
+| S2-14 | 去重：已有/正在下载不产生第二条记录 | `DownloadEngineTests`（双击同 id、已完成 → alreadyDownloaded、记录数 1）+ 真机连点 | DL-013 |
+| S2-15 | 未解决清单：可查看、整段复制、只重跑这些 | `DownloadQueriesTests` + `DownloadsUITests`（sheet 含失败与文件丢失） | DL-014 |
+| S2-16 | 记录-文件一致：文件被删/移走标「文件丢失」并可重下 | `DownloadEngineTests`（refreshFilePresence）+ 真机 AFC 删文件后刷新 | DL-015 |
+| S2-17 | 断言数只增不减 | `min_tests` 抬到本片实测值；0 skip | NFR-TEST-002 |
+| S2-18 | 模拟器 UI 用例全绿 + 真机下载冒烟 | CI simulator job + `evidence/v3-M5/device/downloads/` | DL-001/005/007/010 |
 
 ## 2 文件归属（并行写盘不重叠）
 
