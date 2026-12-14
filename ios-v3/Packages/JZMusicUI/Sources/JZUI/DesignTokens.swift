@@ -54,7 +54,7 @@ public extension AppearanceMode {
     }
 }
 
-private func dynamicColor(_ keyPath: KeyPath<AppearancePalette, RGBColor>) -> Color {
+private func dynamicColor(_ keyPath: KeyPath<AppearancePalette, AppearanceColor>) -> Color {
     Color(uiColor: UIColor { traits in
         let palette = AppearanceTheme.palette(for: .system,
                                               systemIsDark: traits.userInterfaceStyle == .dark)

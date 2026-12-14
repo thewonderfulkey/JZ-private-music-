@@ -28,13 +28,13 @@ final class AppearanceThemeTests: XCTestCase {
 
     func testLightPaletteMatchesExistingTokens() {
         let palette = AppearanceTheme.light
-        XCTAssertEqual(palette.background, RGBColor(red: 0.98, green: 0.97, blue: 0.95))
-        XCTAssertEqual(palette.surface, RGBColor(red: 1, green: 1, blue: 1))
-        XCTAssertEqual(palette.primaryText, RGBColor(red: 0.12, green: 0.12, blue: 0.13))
-        XCTAssertEqual(palette.secondaryText, RGBColor(red: 0.42, green: 0.42, blue: 0.45))
-        XCTAssertEqual(palette.accent, RGBColor(red: 0.20, green: 0.55, blue: 0.48))
-        XCTAssertEqual(palette.accentFill, RGBColor(red: 0.16, green: 0.47, blue: 0.41))
-        XCTAssertEqual(palette.onAccent, RGBColor(red: 1, green: 1, blue: 1))
+        XCTAssertEqual(palette.background, AppearanceColor(red: 0.98, green: 0.97, blue: 0.95))
+        XCTAssertEqual(palette.surface, AppearanceColor(red: 1, green: 1, blue: 1))
+        XCTAssertEqual(palette.primaryText, AppearanceColor(red: 0.12, green: 0.12, blue: 0.13))
+        XCTAssertEqual(palette.secondaryText, AppearanceColor(red: 0.42, green: 0.42, blue: 0.45))
+        XCTAssertEqual(palette.accent, AppearanceColor(red: 0.20, green: 0.55, blue: 0.48))
+        XCTAssertEqual(palette.accentFill, AppearanceColor(red: 0.16, green: 0.47, blue: 0.41))
+        XCTAssertEqual(palette.onAccent, AppearanceColor(red: 1, green: 1, blue: 1))
     }
 
     func testLightPaletteMeetsContrastThresholds() {
@@ -50,13 +50,13 @@ final class AppearanceThemeTests: XCTestCase {
 
     func testDarkPaletteMatchesPaperInkVermilionTokens() {
         let palette = AppearanceTheme.dark
-        XCTAssertEqual(palette.background, RGBColor(red: 0.055, green: 0.051, blue: 0.043))
-        XCTAssertEqual(palette.surface, RGBColor(red: 0.106, green: 0.098, blue: 0.086))
-        XCTAssertEqual(palette.primaryText, RGBColor(red: 0.949, green: 0.933, blue: 0.902))
-        XCTAssertEqual(palette.secondaryText, RGBColor(red: 0.718, green: 0.690, blue: 0.643))
-        XCTAssertEqual(palette.accent, RGBColor(red: 1.0, green: 0.541, blue: 0.463))
-        XCTAssertEqual(palette.accentFill, RGBColor(red: 1.0, green: 0.541, blue: 0.463))
-        XCTAssertEqual(palette.onAccent, RGBColor(red: 0.106, green: 0.098, blue: 0.086))
+        XCTAssertEqual(palette.background, AppearanceColor(red: 0.055, green: 0.051, blue: 0.043))
+        XCTAssertEqual(palette.surface, AppearanceColor(red: 0.106, green: 0.098, blue: 0.086))
+        XCTAssertEqual(palette.primaryText, AppearanceColor(red: 0.949, green: 0.933, blue: 0.902))
+        XCTAssertEqual(palette.secondaryText, AppearanceColor(red: 0.718, green: 0.690, blue: 0.643))
+        XCTAssertEqual(palette.accent, AppearanceColor(red: 1.0, green: 0.541, blue: 0.463))
+        XCTAssertEqual(palette.accentFill, AppearanceColor(red: 1.0, green: 0.541, blue: 0.463))
+        XCTAssertEqual(palette.onAccent, AppearanceColor(red: 0.106, green: 0.098, blue: 0.086))
     }
 
     func testDarkPaletteMeetsContrastThresholds() {
@@ -71,8 +71,8 @@ final class AppearanceThemeTests: XCTestCase {
     }
 
     func testContrastRatioBoundaries() {
-        let black = RGBColor(red: 0, green: 0, blue: 0)
-        let white = RGBColor(red: 1, green: 1, blue: 1)
+        let black = AppearanceColor(red: 0, green: 0, blue: 0)
+        let white = AppearanceColor(red: 1, green: 1, blue: 1)
         XCTAssertEqual(AppearanceTheme.relativeLuminance(black), 0, accuracy: 1e-12)
         XCTAssertEqual(AppearanceTheme.relativeLuminance(white), 1, accuracy: 1e-12)
         XCTAssertEqual(AppearanceTheme.contrastRatio(black, white), 21, accuracy: 1e-9)
@@ -86,19 +86,19 @@ final class AppearanceThemeTests: XCTestCase {
         XCTAssertEqual(AppearanceTheme.minimumOnAccentContrast, 4.5)
     }
 
-    private func assertBodyContrast(_ foreground: RGBColor, on background: RGBColor, _ label: String) {
+    private func assertBodyContrast(_ foreground: AppearanceColor, on background: AppearanceColor, _ label: String) {
         let ratio = AppearanceTheme.contrastRatio(foreground, background)
         XCTAssertGreaterThanOrEqual(ratio, AppearanceTheme.minimumBodyContrast,
                                     "\(label) 对比度 \(ratio) 低于 \(AppearanceTheme.minimumBodyContrast)")
     }
 
-    private func assertAccentContrast(_ foreground: RGBColor, on background: RGBColor, _ label: String) {
+    private func assertAccentContrast(_ foreground: AppearanceColor, on background: AppearanceColor, _ label: String) {
         let ratio = AppearanceTheme.contrastRatio(foreground, background)
         XCTAssertGreaterThanOrEqual(ratio, AppearanceTheme.minimumAccentContrast,
                                     "\(label) 对比度 \(ratio) 低于 \(AppearanceTheme.minimumAccentContrast)")
     }
 
-    private func assertOnAccentContrast(_ foreground: RGBColor, on background: RGBColor,
+    private func assertOnAccentContrast(_ foreground: AppearanceColor, on background: AppearanceColor,
                                         _ label: String) {
         let ratio = AppearanceTheme.contrastRatio(foreground, background)
         XCTAssertGreaterThanOrEqual(ratio, AppearanceTheme.minimumOnAccentContrast,
