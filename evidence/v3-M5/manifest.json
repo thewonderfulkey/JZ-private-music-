@@ -1,14 +1,15 @@
 {
   "round": "v3-M5",
-  "generated_at": "2026-12-14T09:24:01+00:00",
+  "generated_at": "2026-12-14T11:33:16+00:00",
   "git": {
-    "commit": "90b75d81c00351b6364d7983fdb39bfe71e05cb9",
-    "commit_time": "2026-12-14T16:11:01+08:00",
+    "commit": "464f544dbfbe26f9f6e4b55ef664ef55d2e2580f",
+    "commit_time": "2026-12-14T18:48:07+08:00",
     "branch": "v3/m5-library",
     "changed_files": [
       ".github/workflows/ios-ipa.yml",
       ".github/workflows/ios-v3.yml",
       ".gitignore",
+      "AGENTS.md",
       "docs/decisions/2026-12-03-否决-播客模块.md",
       "docs/decisions/2026-12-13-重写落地四项拍板.md",
       "docs/design/2026-12-12-原型/README.md",
@@ -38,7 +39,9 @@
       "docs/design/2026-12-13-架构设计/diagrams/playback-flow.png",
       "docs/design/2026-12-13-架构设计/diagrams/playback-flow.svg",
       "docs/design/2026-12-13-架构设计/iOS重写-架构设计.md",
+      "docs/dev/SESSION-LESSONS.md",
       "docs/dev/v3-M4-plan.md",
+      "docs/dev/v3-M5-S3-device-checklist.md",
       "docs/dev/v3-M5-plan.md",
       "docs/ios/MODULE-TEST-CATALOG.md",
       "docs/ios/ONE-ENGINE.md",
@@ -296,6 +299,47 @@
       "evidence/v3-M5/device/downloads/g/m5dl-71-context-menu.png",
       "evidence/v3-M5/device/downloads/g/m5dl-72-download-panel-from-search.png",
       "evidence/v3-M5/device/downloads/g/manifest.json",
+      "evidence/v3-M5/device/downloads/offline-playback/audio.txt",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0001.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0002.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0003.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0004.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0005.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0006.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0007.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0008.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0009.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0010.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0011.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0012.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0013.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0014.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0015.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0016.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0017.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0018.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0019.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0020.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0021.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0022.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0023.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0024.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0025.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0026.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0027.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0028.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0029.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0030.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0031.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0032.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0033.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0034.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0035.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0036.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/frames/f_0037.jpg",
+      "evidence/v3-M5/device/downloads/offline-playback/recording.mov",
+      "evidence/v3-M5/device/downloads/offline-playback/statusbars.png",
+      "evidence/v3-M5/device/downloads/offline-playback/summary.json",
       "evidence/v3-M5/device/favorites/Favorites.json",
       "evidence/v3-M5/device/favorites/README.md",
       "evidence/v3-M5/device/favorites/RecentPlays.json",
@@ -426,6 +470,7 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Failure.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/FailureCopy.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/FileFacts.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Inflate.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/LegacyLayout.swift",
@@ -442,6 +487,7 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/IdentityPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LibraryPolicies.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LocalLibraryPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LyricsPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/PlaybackPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/SearchPolicies.swift",
@@ -464,6 +510,27 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryModels.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryStore.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/RecentPlayRecorder.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/AlignmentChecker.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalDedupe.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalLibrary+Writeback.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalLibrary.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalLibraryModels.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/MetadataCompletionQueue.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/MetadataOverrides.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/FLACTagCodec.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/FLACTagContainer.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/ID3TagCodec.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/MP3TagContainer.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/MP4Atoms.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/MP4TagCodec.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/MP4TagContainer.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/MPEGFrame.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/TagBytes.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/TagContainerEditor.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/TagFileFields.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/TagImage.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagWriteback.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LyricsCacheStore.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LyricsEngine.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LyricsOffsetStore.swift",
@@ -507,6 +574,7 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/ShareTextTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/StreamRulesTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/TimeTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/AlignmentCheckerTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DataFoundationTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadFakes.swift",
@@ -523,12 +591,22 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/manifest.json",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/netease_search.json",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/qq_search.json",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/cover.jpg",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.flac",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.m4a",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.mp3",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.wav",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture_moov_tail.m4a",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/ImportEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/KugouSignatureTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryFavoritesTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryStoreTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LocalDedupeTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LyricsAdapterParsingTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LyricsCacheStoreTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LyricsEngineTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/MetadataCompletionQueueTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/MetadataOverridesTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/MigrationEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackFakes.swift",
@@ -536,6 +614,7 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchParsingTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/TagWritebackTests.swift",
       "ios-v3/Packages/JZMusicAdapters/Package.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioFileExtensions.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioPortLive.swift",
@@ -571,12 +650,19 @@
       "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/BackgroundDownloadTransfer.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DiagnosticsLive.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/FileStoreLive.swift",
+      "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/LocalLibraryLive.swift",
+      "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/MetadataMatchingLive.swift",
+      "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/TagWritingLive.swift",
       "ios-v3/Packages/JZMusicUI/Package.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadEntry.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadModel.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadRow.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+      "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/ImportSheet.swift",
+      "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/LocalLibraryModel.swift",
+      "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/MetadataEditorScreen.swift",
+      "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/StorageAuditSheet.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/FeatureFactory.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteButton.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/FavoriteModel.swift",
@@ -609,6 +695,7 @@
       "ios-v3/README.md",
       "ios-v3/UITests/DownloadsUITests.swift",
       "ios-v3/UITests/FavoritesUITests.swift",
+      "ios-v3/UITests/ImportMetadataUITests.swift",
       "ios-v3/UITests/JZMusicHelperUITests.swift",
       "ios-v3/UITests/PlayerUITests.swift",
       "ios-v3/UITests/SearchFocusUITests.swift",
@@ -632,14 +719,20 @@
       "tools/dev/device_app_files.py",
       "tools/dev/device_copy_music.py",
       "tools/dev/device_m3_evidence.py",
+      "tools/dev/device_offline_recording.py",
       "tools/dev/device_pull_legacy.py",
+      "tools/dev/device_push_import.py",
       "tools/dev/device_verify_music_hash.py",
+      "tools/dev/device_verify_writeback.py",
       "tools/dev/evidence_v3.py",
       "tools/dev/extract_artifact_utc.py",
       "tools/dev/frozen-baseline.txt",
       "tools/dev/judge-v3.md",
+      "tools/dev/make_import_fixtures.py",
+      "tools/dev/make_tag_fixtures.py",
       "tools/dev/mtc_probe.py",
       "tools/dev/mtc_runner.py",
+      "tools/dev/out/session-digest.json",
       "tools/dev/record_search_fixtures.py",
       "tools/dev/scenarios/mtc/I02.json",
       "tools/dev/scenarios/mtc/I03.json",
@@ -661,6 +754,14 @@
       "tools/dev/scenarios/mtc/M5_DL_G.json",
       "tools/dev/scenarios/mtc/M5_FAV_A.json",
       "tools/dev/scenarios/mtc/M5_FAV_B.json",
+      "tools/dev/scenarios/mtc/M5_IMP_A.json",
+      "tools/dev/scenarios/mtc/M5_IMP_B.json",
+      "tools/dev/scenarios/mtc/M5_IMP_C.json",
+      "tools/dev/scenarios/mtc/M5_IMP_D.json",
+      "tools/dev/scenarios/mtc/M5_IMP_E.json",
+      "tools/dev/scenarios/mtc/M5_IMP_F.json",
+      "tools/dev/scenarios/mtc/M5_IMP_G.json",
+      "tools/dev/scenarios/mtc/M5_IMP_I.json",
       "tools/dev/scenarios/mtc/S01.json",
       "tools/dev/scenarios/mtc/S11.json",
       "tools/dev/scenarios/mtc/S12.json",
@@ -713,6 +814,8 @@
       "tools/gates/g18_download_second_source_test.py",
       "tools/gates/g19_dependency_direction.py",
       "tools/gates/g19_dependency_direction_test.py",
+      "tools/gates/g20_import_second_source.py",
+      "tools/gates/g20_import_second_source_test.py",
       "tools/gates/gate_util.py",
       "tools/gates/run_all.py",
       "tools/ios/check_engine_hygiene.py",
@@ -729,23 +832,23 @@
       "matched_result_lines": [
         {
           "pattern": "✔ 1/2",
-          "line": 39,
+          "line": 41,
           "text": "✔ 1/2 闸：静态规则 + 考试 + pbxproj"
         },
         {
           "pattern": "✔ 2/2",
-          "line": 923,
+          "line": 1099,
           "text": "✔ 2/2 测试：JZCoreKit 断言"
         },
         {
           "pattern": "判据全过",
-          "line": 925,
+          "line": 1101,
           "text": "✅ 判据全过"
         }
       ],
       "log": "evidence\\v3-M5\\local-verify.txt",
-      "log_sha256": "f0efdafff78df17b139ce3534b746323deeeace06d6cf03179ef5d3c67918216",
-      "log_mtime": "2026-12-14T08:24:47+00:00"
+      "log_sha256": "4554becfc6d462574134a3522f5d86454209123481638b4145d527eb726f090b",
+      "log_mtime": "2026-12-14T11:32:21+00:00"
     },
     {
       "id": "gates.txt",
@@ -755,18 +858,18 @@
       "matched_result_lines": [
         {
           "pattern": "全绿：\\d+ 道闸 \\+ \\d+ 场考试",
-          "line": 33,
-          "text": "✅ 全绿：15 道闸 + 15 场考试，共 30 项；用时 17.8s"
+          "line": 35,
+          "text": "✅ 全绿：16 道闸 + 16 场考试，共 32 项；用时 22.9s"
         },
         {
           "pattern": "pbxproj 检查通过",
-          "line": 35,
-          "text": "✅ pbxproj 检查通过：83 个对象，3 个 target"
+          "line": 36,
+          "text": "✅ pbxproj 检查通过：85 个对象，3 个 target"
         }
       ],
       "log": "evidence\\v3-M5\\gates.txt",
-      "log_sha256": "f659257b778670c02f96fb30f29f878c399016203d4cfa1fb1e9ae1411f816ab",
-      "log_mtime": "2026-12-14T08:41:52+00:00"
+      "log_sha256": "c31b795b6d28afd5b67f50306785e2b8062b255bf8afeea14006ee37cbf49bdf",
+      "log_mtime": "2026-12-14T11:33:01+00:00"
     },
     {
       "id": "swift-test.txt",
@@ -777,18 +880,18 @@
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
           "line": 23,
-          "text": "Executed 7 tests, with 0 failures (0 unexpected) in 0.111 (0.111) seconds"
+          "text": "Executed 7 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds"
         },
         {
           "pattern": "Test Suite 'All tests' passed",
-          "line": 874,
-          "text": "Test Suite 'All tests' passed at 2026-12-14 16:24:46.984"
+          "line": 1048,
+          "text": "Test Suite 'All tests' passed at 2026-12-14 19:32:36.053"
         }
       ],
       "log": "evidence\\v3-M5\\swift-test.txt",
-      "log_sha256": "2a230863a5517fd91bfe24e187ca453d1319c4801a9d329f6599cec432affd4d",
-      "log_mtime": "2026-12-14T08:24:47+00:00",
-      "executed": 386,
+      "log_sha256": "92352a109e3f28d8ac084b5042b1ffc7ef61454552f33040be9a87a5529a746a",
+      "log_mtime": "2026-12-14T11:32:35+00:00",
+      "executed": 464,
       "failures": 0
     },
     {
@@ -825,7 +928,7 @@
       ],
       "log": "evidence\\v3-M5\\simulator\\build\\a1-drill-result.log",
       "log_sha256": "2fc8f5fc9cdcf3bce86edd4bea26df717b0fd06850a2239e6b464a25ea1b39f7",
-      "log_mtime": "2026-12-14T08:25:46+00:00"
+      "log_mtime": "2026-12-14T11:30:30+00:00"
     },
     {
       "id": "build/v3-uitest.log",
@@ -835,198 +938,44 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 886,
-          "text": "Executed 8 tests, with 0 failures (0 unexpected) in 344.614 (344.619) seconds"
+          "line": 898,
+          "text": "Executed 8 tests, with 0 failures (0 unexpected) in 205.853 (205.880) seconds"
         },
         {
           "pattern": "TEST SUCCEEDED",
-          "line": 1771,
+          "line": 1976,
           "text": "** TEST SUCCEEDED **"
         }
       ],
       "log": "evidence\\v3-M5\\simulator\\build\\v3-uitest.log",
-      "log_sha256": "04ca05fea9e64e1d10bda0fe6dc24b19aef320d8c6b9f5fc14fa103302904c6e",
-      "log_mtime": "2026-12-14T08:38:34+00:00"
-    },
-    {
-      "id": "device/downloads",
-      "command": "python tools/dev/mtc_runner.py --case M5_DL_A/B/C/D/E/F/G（HID 真点击 + OCR 判据 + 真截图）；删除后/锁屏期用 HouseArrest 只读 dump",
-      "ok": true,
-      "runs": {
-        "a": {
-          "verdict": "PASS",
-          "passed": 12,
-          "total": 12,
-          "captured_at": "2026-12-14T17:12:15+0800"
-        },
-        "b": {
-          "verdict": "PASS",
-          "passed": 3,
-          "total": 3,
-          "captured_at": "2026-12-14T17:12:43+0800"
-        },
-        "c": {
-          "verdict": "PASS",
-          "passed": 6,
-          "total": 6,
-          "captured_at": "2026-12-14T16:13:12+0800"
-        },
-        "d": {
-          "verdict": "PASS",
-          "passed": 8,
-          "total": 8,
-          "captured_at": "2026-12-14T16:15:26+0800"
-        },
-        "e": {
-          "verdict": "PASS",
-          "passed": 5,
-          "total": 5,
-          "captured_at": "2026-12-14T16:39:08+0800"
-        },
-        "f": {
-          "verdict": "PASS",
-          "passed": 3,
-          "total": 3,
-          "captured_at": "2026-12-14T16:16:05+0800"
-        },
-        "g": {
-          "verdict": "PASS",
-          "passed": 6,
-          "total": 6,
-          "captured_at": "2026-12-14T16:44:55+0800"
-        }
-      },
-      "after_delete": {
-        "json": "evidence\\v3-M5\\device\\downloads\\f\\after-delete.json",
-        "sha256": "9580bf12c5a741fcb027895c65fb65edde2d39036da61aef079ccf9900c67667"
-      },
-      "background": {
-        "samples": 118,
-        "lock_shot_before": "2026-12-14T08:38:32+00:00",
-        "lock_shot_after": "2026-12-14T08:39:03+00:00",
-        "shot_before": "evidence\\v3-M5\\device\\downloads\\e\\m5dl-50-lower-quality-asks.png",
-        "shot_after": "evidence\\v3-M5\\device\\downloads\\e\\m5dl-51-locked-done.png",
-        "downloading_at": "2026-12-14T08:38:35.202+00:00",
-        "completed_at": "2026-12-14T08:38:36.221+00:00",
-        "receivedBytes": 2253462,
-        "expectedBytes": 2253462
-      },
-      "offline_playback": {
-        "recording": "evidence\\v3-M5\\device\\downloads\\offline-playback\\recording.mov",
-        "recording_sha256": "42b51dae8c1764b81a7899cd093471601e33d2368ca68eb33b9069b6fe82380f",
-        "summary_sha256": "d38cb1c62eba41e857ef8844c5b5e08a440296c27e97a772d6d31f83d58c4006",
-        "duration_seconds": 37.5,
-        "audible_total_seconds": 32.75,
-        "first_audible_seconds": 4.5,
-        "network_state_observed": {
-          "airplane_mode": true,
-          "wifi_connected": false,
-          "cellular": false,
-          "who": "人工查看 statusbars.png（每秒状态栏拼图）：全程 ✈，起始 1 秒有 Wi-Fi 图标、之后无 Wi-Fi/蜂窝图标"
-        },
-        "statusbars_png": "statusbars.png",
-        "how": "tools/dev/device_offline_recording.py 重算：ffmpeg 抽帧 + 8k 单声道 RMS 包络"
-      },
-      "notification_observed": false,
-      "notification_note": "锁屏截图未见 App 完成通知；需求口径「通知权限可拒不影响」，完成以记录时间线为准，不因通知缺失判红",
-      "shots": [
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_04.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_05.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_06.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_07.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_08.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_09.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_10.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_11.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_12.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-00-launch.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-01-favorites.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-02-playing.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-03-player.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-04-panel.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-05-downloading.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-06-done.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-07-back-to-tabs.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-08-downloads.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-09-local-playing.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-10-player-local.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-11-more.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-11-player-later.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-12-player-still-playing.png",
-        "evidence\\v3-M5\\device\\downloads\\a\\m5dl-12-source.png",
-        "evidence\\v3-M5\\device\\downloads\\b\\M5_DL_B_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\b\\M5_DL_B_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\b\\M5_DL_B_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\b\\m5dl-20-persist-after-relaunch.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_04.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_05.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\M5_DL_C_probe_06.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\m5dl-30-file-missing.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\m5dl-31-redownloading.png",
-        "evidence\\v3-M5\\device\\downloads\\c\\m5dl-32-redownloaded.png",
-        "evidence\\v3-M5\\device\\downloads\\cellular-blocked\\m5dl-90-wifi-only-blocks-cellular.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_04.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_05.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_06.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_07.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\M5_DL_D_probe_08.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\m5dl-40-already-downloaded.png",
-        "evidence\\v3-M5\\device\\downloads\\d\\m5dl-41-single-record.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_04.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\M5_DL_E_probe_05.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\m5dl-50-lower-quality-asks.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\m5dl-51-locked-done.png",
-        "evidence\\v3-M5\\device\\downloads\\e\\m5dl-52-locked-later.png",
-        "evidence\\v3-M5\\device\\downloads\\f\\M5_DL_F_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\f\\M5_DL_F_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\f\\M5_DL_F_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\f\\m5dl-60-before-delete.png",
-        "evidence\\v3-M5\\device\\downloads\\f\\m5dl-61-swiped.png",
-        "evidence\\v3-M5\\device\\downloads\\f\\m5dl-62-deleted.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_01.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_02.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_03.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_04.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_05.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\M5_DL_G_probe_06.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\m5dl-70-search-results.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\m5dl-71-context-menu.png",
-        "evidence\\v3-M5\\device\\downloads\\g\\m5dl-72-download-panel-from-search.png",
-        "evidence\\v3-M5\\device\\downloads\\offline-playback\\statusbars.png"
-      ],
-      "missing_result_lines": []
+      "log_sha256": "79b8f7ab533333a7b5862038d9fa431cf77414c8f4704e90ca0cab831346a6f3",
+      "log_mtime": "2026-12-14T11:30:30+00:00"
     }
   ],
   "screenshots": [
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\01-launch.png",
-      "bytes": 145675,
-      "sha256": "4e9f8b552c7099d6bd622e7999d2895c333e051bc0c2d4ce8c4a87d713065680",
-      "captured_at": "2026-12-14T08:26:30+00:00"
+      "bytes": 143730,
+      "sha256": "1cfa68c0bbb779d9bb7644e52c1e9dbe189ccc959006e3a62ad4a4e2c3e8930a",
+      "captured_at": "2026-12-14T11:30:30+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\player-cover.png",
-      "bytes": 114093,
-      "sha256": "750aaf6cfb3c668729a5a0ca93ada4a3a804095aed7a73b9ebf258bbb4902215",
-      "captured_at": "2026-12-14T08:38:42+00:00"
+      "bytes": 113397,
+      "sha256": "3a8f265d79bb4f31674dd99f1739b18f4943ba2d7eb09bb9d99de916d08600ac",
+      "captured_at": "2026-12-14T11:30:30+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\player-lyrics.png",
-      "bytes": 209478,
-      "sha256": "80e8566fe6d38f96140f58fcba875139239ab44b139cf847de91da2b7a298a46",
-      "captured_at": "2026-12-14T08:38:42+00:00"
+      "bytes": 209319,
+      "sha256": "279ef3ab4a51224d322c5d5ffa871aeccb50dd05f5dbeda0df4b2481e36a1cab",
+      "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\17589616-D5DD-4C4A-9A3E-CCF83F5AF72A.png",
+      "bytes": 140394,
+      "sha256": "35c7bf4932b1238ab108217f2a53f9932ec0bba08ee67d86c865d6a5c4060d68",
+      "captured_at": "2026-12-14T11:30:30+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\1F34193A-95DF-4507-AABD-FA2CBA996AA4.png",
@@ -1035,10 +984,46 @@
       "captured_at": "2026-12-14T08:38:42+00:00"
     },
     {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\2751D09F-AB5E-48E6-8650-692DDBFE552F.png",
+      "bytes": 113397,
+      "sha256": "3a8f265d79bb4f31674dd99f1739b18f4943ba2d7eb09bb9d99de916d08600ac",
+      "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\30034D59-8E9D-43E7-9049-81ADA4F3A980.png",
+      "bytes": 244124,
+      "sha256": "52359504a90c8e95a90d1dab401570dd381e927138dabb585d3d630614e782f7",
+      "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\6C4E5FD4-98A1-4A6D-963E-28819CB2D491.png",
+      "bytes": 244852,
+      "sha256": "ef02d66f00073f68a518292ca5b71e6978d68605d6dd1af2140b128e0eaa463e",
+      "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\6F284656-BDB9-466C-86BB-2666D081CB95.png",
+      "bytes": 140930,
+      "sha256": "094071feee27cee439e9b05213ea616dc02df29aec0571ffb657fe20801d0016",
+      "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\8155B143-C960-4D26-AF9A-2A6390A243A6.png",
+      "bytes": 228216,
+      "sha256": "e5132d571c6219024e3ac16c1d43cf133b8bbb7d6a34b88b823c1a6587076be8",
+      "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\A6453682-FABF-4C0D-AAC8-CD111B4FE920.png",
       "bytes": 114093,
       "sha256": "750aaf6cfb3c668729a5a0ca93ada4a3a804095aed7a73b9ebf258bbb4902215",
       "captured_at": "2026-12-14T08:38:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\FCCC1C98-DF52-44FD-9877-AE3E640E3781.png",
+      "bytes": 209319,
+      "sha256": "279ef3ab4a51224d322c5d5ffa871aeccb50dd05f5dbeda0df4b2481e36a1cab",
+      "captured_at": "2026-12-14T11:30:30+00:00"
     },
     {
       "path": "evidence\\v3-M5\\device\\downloads\\a\\M5_DL_A_probe_01.png",
@@ -1557,38 +1542,38 @@
   "ci": {
     "ok": true,
     "workflow": "iOS v3",
-    "run_number": 38,
-    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49241733966",
-    "head_sha": "90b75d81c00351b6364d7983fdb39bfe71e05cb9",
+    "run_number": 43,
+    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49268768238",
+    "head_sha": "464f544dbfbe26f9f6e4b55ef664ef55d2e2580f",
     "conclusion": "success",
     "jobs": [
-      {
-        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-14T08:11:15Z",
-        "completed_at": "2026-12-14T08:11:57Z"
-      },
       {
         "name": "logic（swift test + 测试数基线）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-14T08:16:37Z",
-        "completed_at": "2026-12-14T08:18:31Z"
+        "started_at": "2026-12-14T10:48:21Z",
+        "completed_at": "2026-12-14T10:50:33Z"
       },
       {
-        "name": "simulator（空壳五 Tab + A-1 演练）",
+        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-14T08:18:45Z",
-        "completed_at": "2026-12-14T08:39:02Z"
+        "started_at": "2026-12-14T10:48:20Z",
+        "completed_at": "2026-12-14T10:49:04Z"
       },
       {
         "name": "ipa（未签名壳包 + 版本/嵌入闸）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-14T08:18:45Z",
-        "completed_at": "2026-12-14T08:21:11Z"
+        "started_at": "2026-12-14T10:50:38Z",
+        "completed_at": "2026-12-14T10:54:58Z"
+      },
+      {
+        "name": "simulator（空壳五 Tab + A-1 演练）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-14T10:50:36Z",
+        "completed_at": "2026-12-14T11:11:22Z"
       }
     ]
   }

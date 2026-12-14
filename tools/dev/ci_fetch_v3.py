@@ -22,6 +22,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import http.client
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -46,11 +47,26 @@ def token() -> str:
 
 def request(url: str, auth: str, accept: str = "application/vnd.github+json",
             raw: bool = False) -> bytes:
+    """分块读 + 重试：弱网下一次 read() 400KB 会 IncompleteRead（2026-12-14 实测）。"""
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {auth}",
                                                "Accept": accept,
                                                "User-Agent": "jz-v3-evidence"})
-    with urllib.request.urlopen(req, timeout=120) as response:
-        return response.read()
+    last_error: Exception | None = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as response:
+                chunks = []
+                while True:
+                    chunk = response.read(65536)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                return b"".join(chunks)
+        except (urllib.error.URLError, http.client.IncompleteRead, TimeoutError, OSError) as error:
+            last_error = error
+            time.sleep(2 * (attempt + 1))
+    assert last_error is not None
+    raise last_error
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -86,9 +102,9 @@ def get_json(path: str, auth: str) -> dict:
 
 def find_run(auth: str, sha: str) -> dict | None:
     for _ in range(30):
-        data = get_json(f"/repos/{REPO}/actions/runs?per_page=30", auth)
+        data = get_json(f"/repos/{REPO}/actions/runs?per_page=5", auth)
         for run in data.get("workflow_runs", []):
-            if run.get("head_sha") == sha and run.get("name") == WORKFLOW_NAME:
+            if run.get("head_sha", "").startswith(sha) and run.get("name") == WORKFLOW_NAME:
                 return run
         time.sleep(10)
     return None

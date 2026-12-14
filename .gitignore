@@ -118,3 +118,6 @@ evidence/*/ipa/
 # 真机音乐备份（26GB，只在本机；绝不入库）
 Download_backup/
 
+
+# CI 产物 ipa 的本地副本（真机装包用，别入库；证据只记 sha256）
+evidence/*/ipa/
