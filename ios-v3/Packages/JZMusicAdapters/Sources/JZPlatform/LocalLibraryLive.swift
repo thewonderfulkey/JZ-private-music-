@@ -148,10 +148,12 @@ public actor LocalStorageAuditLive: LocalStorageAuditing {
         var entries: [LocalFileEntry] = []
         for directory in LocalLibraryPolicies.StorageAudit.auditedDirectories {
             let root = baseURL.appendingPathComponent(directory)
+            // 不跳过隐藏文件：`.Trash/` 与写回临时文件 `.jz-tag-*.tmp` 都以点开头，
+            // 跳过就会让「废纸篓 / 临时文件」两类永远扫不到（FR-DATA-004）。
             guard let enumerator = fileManager.enumerator(
                 at: root,
                 includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey],
-                options: [.skipsHiddenFiles]
+                options: [.skipsPackageDescendants]
             ) else { continue }
             for case let url as URL in enumerator {
                 guard let values = try? url.resourceValues(

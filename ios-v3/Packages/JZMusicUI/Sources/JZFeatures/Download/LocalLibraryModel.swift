@@ -160,11 +160,16 @@ public final class LocalLibraryModel {
 
     // MARK: - 写回
 
+    /// 让批量写回弹层先看到「进行中」，避免闪一下上一次的报告。
+    public func prepareWriteback(total: Int) {
+        writebackReport = nil
+        writebackProgress = WritebackProgress(finished: 0, total: total)
+        isWritingBack = true
+    }
+
     public func writeback(_ ids: [TrackID]) async {
         guard !ids.isEmpty else { return }
-        isWritingBack = true
-        writebackReport = nil
-        writebackProgress = WritebackProgress(finished: 0, total: ids.count)
+        prepareWriteback(total: ids.count)
         let report = await service.writeback(ids)
         writebackReport = report
         isWritingBack = false

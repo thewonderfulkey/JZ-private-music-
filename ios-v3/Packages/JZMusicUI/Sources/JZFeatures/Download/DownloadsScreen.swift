@@ -19,6 +19,7 @@ public struct DownloadsScreen: View {
     @State private var pickFolderAfterSheet = false
     @State private var showsImport = false
     @State private var showsStorageAudit = false
+    @State private var showsBatchWriteback = false
     @State private var editingTrack: DisplayedTrack?
 
     public init(model: DownloadModel,
@@ -115,6 +116,13 @@ public struct DownloadsScreen: View {
                 }
             }
         }
+        .sheet(isPresented: $showsBatchWriteback) {
+            if let library {
+                BatchWritebackSheet(model: library) {
+                    showsBatchWriteback = false
+                }
+            }
+        }
         .sheet(item: $editingTrack) { track in
             if let library {
                 MetadataEditorScreen(model: library, track: track) {
@@ -156,6 +164,8 @@ public struct DownloadsScreen: View {
                     let targets = model.items
                         .filter { model.selection.contains($0.id.rawValue.uuidString) }
                         .map(\.track.id)
+                    library.prepareWriteback(total: targets.count)
+                    showsBatchWriteback = true
                     Task { await library.writeback(targets) }
                 } label: {
                     Label("写回所选 \(model.selection.count) 首",

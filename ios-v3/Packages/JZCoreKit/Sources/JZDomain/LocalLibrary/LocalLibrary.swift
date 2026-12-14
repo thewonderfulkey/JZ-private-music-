@@ -101,20 +101,15 @@ public actor LocalLibrary: LocalLibraryServing {
 
     public func storageAudit() async -> StorageAuditReport {
         let entries = await storage.entries()
-        let known = await knownLocalPaths()
+        let (known, includeOrphans) = await auditKnownPaths()
         var items: [StorageAuditItem] = []
         for entry in entries {
-            let path = entry.relativePath
-            if path.hasPrefix(LocalLibraryPolicies.Import.stagingDirectory) {
-                items.append(StorageAuditItem(category: .staging, path: path, bytes: entry.bytes))
-            } else if path.hasSuffix(".tmp") || path.lowercased().contains("/tmp/") {
-                items.append(StorageAuditItem(category: .tmp, path: path, bytes: entry.bytes))
-            } else if path.lowercased().contains("trash") {
-                items.append(StorageAuditItem(category: .trash, path: path, bytes: entry.bytes))
-            } else if isAuditedMediaPath(path), !known.contains(path),
-                      entry.bytes >= LocalLibraryPolicies.StorageAudit.orphanMinBytes {
-                items.append(StorageAuditItem(category: .orphans, path: path, bytes: entry.bytes))
-            }
+            guard let category = StorageAuditRules.category(relativePath: entry.relativePath,
+                                                            bytes: entry.bytes,
+                                                            knownPaths: known,
+                                                            includeOrphans: includeOrphans) else { continue }
+            items.append(StorageAuditItem(category: category, path: entry.relativePath,
+                                          bytes: entry.bytes))
         }
         return StorageAuditReport(directoryBytes: await storage.directoryBytes(), items: items)
     }
@@ -204,21 +199,24 @@ public actor LocalLibrary: LocalLibraryServing {
         return await files.exists(at: path)
     }
 
-    func knownLocalPaths() async -> Set<String> {
-        var known = Set<String>()
-        for item in await records.records() {
-            if let path = item.localPath { known.insert(path) }
-            if let fileName = item.fileName {
-                known.insert(LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName))
-                known.insert(LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: fileName))
+    /// 有人认领的文件（新版记录 + 旧版未迁移记录）以及是否允许判孤儿。
+    ///
+    /// 旧版 `downloads.json` 存在却读不了/解析不了时，无法证明哪些音频没人认领 → 保守跳过孤儿判定，
+    /// 只清暂存/临时/废纸篓，绝不冒误删用户音乐的风险。
+    func auditKnownPaths() async -> (known: Set<String>, includeOrphans: Bool) {
+        var known = StorageAuditRules.recordKnownPaths(await records.records())
+        let legacyPath = LegacyLayout.containerRelativePath(LegacyLayout.downloadRecords)
+        do {
+            let data = try await store.read(at: legacyPath)
+            let references = try StorageAuditRules.legacyReferences(from: data)
+            known.formUnion(StorageAuditRules.legacyKnownPaths(references))
+            return (known, true)
+        } catch let failure {
+            if failure == .fileMissing {
+                return (known, true)
             }
+            diagnostics.record("storage-audit-legacy-unreadable-\(failure)", level: .warning)
+            return (known, false)
         }
-        return known
-    }
-
-    func isAuditedMediaPath(_ path: String) -> Bool {
-        path.hasPrefix(DownloadPolicies.musicDirectory)
-            || path.hasPrefix(DownloadPolicies.coverDirectory)
-            || path.hasPrefix(DownloadPolicies.lyricsDirectory)
     }
 }

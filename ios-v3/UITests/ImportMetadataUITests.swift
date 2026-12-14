@@ -77,7 +77,40 @@ final class ImportMetadataUITests: XCTestCase {
                       "关闭后存储自检还留在页面上")
     }
 
-    // MARK: - d. 空数据：页面上没有「编辑信息」入口、也不崩
+    // MARK: - d. 批量写回：入口 → 进度/报告弹层
+
+    func testBatchWritebackEntryOpensSheetAndShowsReport() {
+        openDownloads()
+
+        let edit = app.buttons["downloads.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "下载页没有编辑入口")
+        edit.tap()
+
+        for title in ["晴天", "稻香"] {
+            let row = app.buttons.matching(
+                NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "downloads.row", title)
+            ).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "编辑态没有 \(title) 行")
+            row.tap()
+        }
+
+        let more = element("downloads.more")
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "下载页没有「⋯」入口")
+        more.tap()
+        let batch = app.buttons["downloads.writebackSelected"].firstMatch
+        XCTAssertTrue(batch.waitForExistence(timeout: 5), "选中两首后菜单里没有「写回所选」")
+        batch.tap()
+
+        XCTAssertTrue(element("batchWriteback.close").waitForExistence(timeout: 10),
+                      "批量写回弹层没有打开")
+        let report = element("batchWriteback.report")
+        XCTAssertTrue(report.waitForExistence(timeout: 15), "批量写回没有出结果")
+        XCTAssertFalse(report.label.isEmpty, "批量写回报告为空")
+        attachScreen("批量写回-报告")
+        element("batchWriteback.close").tap()
+    }
+
+    // MARK: - e. 空数据：页面上没有「编辑信息」入口、也不崩
 
     func testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash() {
         openDownloads()

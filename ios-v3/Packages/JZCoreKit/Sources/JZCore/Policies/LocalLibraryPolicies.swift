@@ -187,7 +187,8 @@ public enum LocalLibraryPolicies {
             "Cache/Cover",
             "Cache/Lyrics",
             "Cache/ImportStaging",
-            "Data/Backup"
+            "Data/Backup",
+            ".Trash"
         ]
         /// 清理前必须二次确认的类型（都不可逆）
         public static let confirmationRequired: [String] = ["orphans", "trash", "staging", "tmp"]

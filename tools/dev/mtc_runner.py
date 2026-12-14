@@ -191,7 +191,12 @@ class MtcRunner:
             if items:
                 it = items[0]
                 x, y = it["center"]
-                await hid.tap(x, y, hold=0.08)
+                # offset：点文字旁边的控件（如「锁定歌名」右侧的开关；文字本身不可点）。
+                dx, dy = step.get("offset", [0, 0])
+                x += float(dx)
+                y += float(dy)
+                # hold：长按唤出行的 contextMenu（默认是普通轻点）。
+                await hid.tap(x, y, hold=float(step.get("hold", 0.08)))
                 self.record(
                     {"id": step.get("id") or f"tap_text:{text}"},
                     True,

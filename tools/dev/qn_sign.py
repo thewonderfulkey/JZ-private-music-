@@ -208,7 +208,9 @@ def install(ipa: Path, bundle: str) -> None:
         ).stdout
         for proc in json.loads(out):
             rel = (proc.get("executableURL") or {}).get("relative", "")
-            if f"/{bundle}.app/{bundle}" in rel:
+            # App 的 bundle id 是 com.jz.musichelper，但可执行文件随 target 命名（JZMusicHelper）；
+            # 只按 bundle id 拼路径匹配会永远找不到进程，安装会一直等 App 退出（实测卡 14 分钟）。
+            if f"/{bundle}.app/{bundle}" in rel or "/JZMusicHelper.app/" in rel:
                 pid = proc.get("processIdentifier")
                 print(f"kill app pid={pid}")
                 subprocess.run(
