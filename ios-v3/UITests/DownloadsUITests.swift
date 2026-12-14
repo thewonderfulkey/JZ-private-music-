@@ -72,8 +72,12 @@ final class DownloadsUITests: XCTestCase {
             .matching(identifier: "downloads.row.progress")
         XCTAssertTrue(waitUntil(timeout: 10) { progress.count == 1 },
                       "进度指示应只出现在下载中的那一行，实际 \(progress.count) 个")
-        XCTAssertTrue(row("downloads.row", containing: "简单爱").label.contains("下载中"),
-                      "下载中行没有「下载中」状态")
+        // 状态行是行按钮的兄弟元素（SongRow 只给标题/副标题），不在行 label 里，要按标识符查。
+        let downloadingStatus = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                        "downloads.row.status", "下载中")).firstMatch
+        XCTAssertTrue(downloadingStatus.waitForExistence(timeout: 10),
+                      "没有「下载中」状态行")
     }
 
     // MARK: - 左滑重试
