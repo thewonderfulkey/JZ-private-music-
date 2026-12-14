@@ -1,0 +1,130 @@
+{
+  "count": 6,
+  "titles": [
+    "你比从前快乐",
+    "导入测试一X",
+    "导入测试二",
+    "导入测试三",
+    "无损测试一",
+    "【AAA】jzimp-jzimp-05-旁车测试一"
+  ],
+  "network_origin_titles": [
+    "你比从前快乐"
+  ],
+  "records": [
+    {
+      "id": "1C728063-DE52-4241-BFC3-9847AD26B5CB",
+      "title": "你比从前快乐",
+      "artists": [
+        "程小实"
+      ],
+      "album": "",
+      "duration": 184,
+      "coverURL": null,
+      "fileName": "程小实 - 你比从前快乐.m4a",
+      "localPath": "Download/Music/程小实 - 你比从前快乐.m4a",
+      "origin": "network",
+      "status": "completed",
+      "locked": [],
+      "source": null,
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "6C09DC7A-E4AA-443E-B7E8-99D009C68700",
+      "title": "导入测试一X",
+      "artists": [
+        "测试歌手甲"
+      ],
+      "album": "导入专辑",
+      "duration": 3.030204081632653,
+      "coverURL": null,
+      "fileName": "测试歌手甲 - 导入测试一.mp3",
+      "localPath": "Download/Music/测试歌手甲 - 导入测试一.mp3",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [
+        "title"
+      ],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "D20F8163-4612-4760-9444-11D106B1C90D",
+      "title": "导入测试二",
+      "artists": [
+        "测试歌手乙"
+      ],
+      "album": "导入专辑",
+      "duration": 3.030204081632653,
+      "coverURL": null,
+      "fileName": "测试歌手乙 - 导入测试二.mp3",
+      "localPath": "Download/Music/测试歌手乙 - 导入测试二.mp3",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [
+        "title"
+      ],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "8DE3739F-02A3-4277-B5A8-9C41E6A55AFD",
+      "title": "导入测试三",
+      "artists": [
+        "测试歌手丙"
+      ],
+      "album": "导入专辑",
+      "duration": 3.030204081632653,
+      "coverURL": null,
+      "fileName": "测试歌手丙 - 导入测试三.mp3",
+      "localPath": "Download/Music/测试歌手丙 - 导入测试三.mp3",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "2BAC42DE-1EAC-4184-A606-DE65EC85587F",
+      "title": "无损测试一",
+      "artists": [
+        "测试歌手丁"
+      ],
+      "album": "无损专辑",
+      "duration": 3,
+      "coverURL": null,
+      "fileName": "测试歌手丁 - 无损测试一.flac",
+      "localPath": "Download/Music/测试歌手丁 - 无损测试一.flac",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "D708FFFD-2E9F-4478-983A-38874D52FB01",
+      "title": "【AAA】jzimp-jzimp-05-旁车测试一",
+      "artists": [
+        "未知歌手"
+      ],
+      "album": "",
+      "duration": 3,
+      "coverURL": null,
+      "fileName": "未知歌手 - 【AAA】jzimp-jzimp-05-旁车测试一.wav",
+      "localPath": "Download/Music/未知歌手 - 【AAA】jzimp-jzimp-05-旁车测试一.wav",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [
+        "lyrics"
+      ],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    }
+  ]
+}

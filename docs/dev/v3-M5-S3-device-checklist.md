@@ -145,11 +145,13 @@ py -3.14 tools/dev/device_push_import.py --clean
 
 ## 未覆盖 / 诚实登记
 
-- **系统「选择文件」选择器**：真机只走了「从 App 目录导入」；文件选择器入口在模拟器 UI 用例里点开过（`ImportMetadataUITests`），未在真机选文件。
+- **系统「选择文件」选择器**：真机只走了「从 App 目录导入」；模拟器 UI 用例只断言入口按钮存在（`import.pickFile`），未实际点开系统选择器/选文件；真机也未选文件。
 - **批量写回的「停止」按钮**：真机 2 首小文件在界面反应过来前已写完，截不到进行中态；
   停止语义（不再开始下一首、已完成保留）由 Domain 单测 `WritebackBatchTests.testStopKeepsCompletedItemsAndDoesNotStartRemaining` 证明；
   进度条/停止按钮的 SwiftUI 投影由同一弹层代码承载，真机只截到结果态。
 - **补全队列的在线自动匹配**：假夹具元数据在线上无命中（Q 轮 5 条 attempts=1/no-match），
   所以 Q 只证明「有状态、重启续跑、落盘」；真歌自动匹配+锁定由 C2 轮单独证明。
+- **相册选封面**：Domain 支持（`WritebackBatchTests` 覆盖新封面落旁车），真机未点系统相册。
 - **通知**：S3 不涉及。
-- 清理测试数据后，App 里只剩老板真实下载《你比从前快乐》；旧版 688 首与 688 个旁车未动。
+- 清理测试数据后，App 里只剩老板真实下载《你比从前快乐》；旧版 688 首音频全在（`legacy 688/688`）；
+  两个旧版旁车曾误删并已恢复（见「清理事故与恢复」）：最终 `Download/Cover=688`、`Download/Lyrics=671`。

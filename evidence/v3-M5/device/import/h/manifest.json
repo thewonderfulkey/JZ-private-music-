@@ -1,0 +1,122 @@
+{
+  "case": "M5_IMP_H",
+  "captured_at": "2026-12-14T22:38:54+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "tap-import",
+      "step": {
+        "id": "tap-import"
+      },
+      "ok": true,
+      "detail": "OCR「导入本地音乐」@(0.633,0.152)"
+    },
+    {
+      "id": "refresh-folder",
+      "step": {
+        "id": "refresh-folder"
+      },
+      "ok": true,
+      "detail": "OCR「刷新」@(0.928,0.353)"
+    },
+    {
+      "id": "scroll-to-dedupe-row",
+      "step": {
+        "id": "scroll-to-dedupe-row"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「你比从前快乐」@y=0.36"
+    },
+    {
+      "id": "select-dedupe-row",
+      "step": {
+        "id": "select-dedupe-row"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-h1-你比从前快乐.mp3」@(0.496,0.282)"
+    },
+    {
+      "id": "dedupe-row-selected",
+      "step": {
+        "t": "expect_text",
+        "text": "导入所选 1 首",
+        "id": "dedupe-row-selected"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入所选 1 首」（导入所选1首 @[0.1942, 0.3928]）"
+    },
+    {
+      "id": "tap-import-selected",
+      "step": {
+        "id": "tap-import-selected"
+      },
+      "ok": true,
+      "detail": "OCR「导入所选1首」@(0.194,0.393)"
+    },
+    {
+      "id": "duplicate-skipped",
+      "step": {
+        "t": "expect_text",
+        "text": "跳过重复 1 首",
+        "id": "duplicate-skipped"
+      },
+      "ok": true,
+      "detail": "屏幕上有「跳过重复 1 首」（跳过重复 1首 @[0.1531, 0.2375]）"
+    },
+    {
+      "id": "close-sheet",
+      "step": {
+        "id": "close-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "record-count-unchanged",
+      "step": {
+        "t": "expect_text",
+        "text": "6 首",
+        "id": "record-count-unchanged"
+      },
+      "ok": true,
+      "detail": "屏幕上有「6 首」（6 首 2.6 MB @[0.869, 0.1438]）"
+    },
+    {
+      "id": "existing-songs-still-there",
+      "step": {
+        "t": "expect_text",
+        "text": "导入测试一",
+        "id": "existing-songs-still-there"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入测试一」（导入测试一X @[0.1514, 0.8071]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\h\\m5imp-b0-dedupe-row.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\h\\m5imp-b0b-dedupe-selected.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\h\\m5imp-b1-dedupe-report.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_10.png",
+    "evidence\\v3-M5\\device\\import\\h\\m5imp-b2-downloads-after-dedupe.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_11.png",
+    "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_12.png"
+  ]
+}

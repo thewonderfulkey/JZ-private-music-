@@ -1,0 +1,115 @@
+{
+  "case": "M5_IMP_E",
+  "captured_at": "2026-12-14T22:35:03+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "long-press-imported-row",
+      "step": {
+        "id": "long-press-imported-row"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试一X」@(0.151,0.807)"
+    },
+    {
+      "id": "context-menu-has-edit",
+      "step": {
+        "t": "expect_text",
+        "text": "编辑信息",
+        "id": "context-menu-has-edit"
+      },
+      "ok": true,
+      "detail": "屏幕上有「编辑信息」（编辑信息 @[0.1964, 0.6794]）"
+    },
+    {
+      "id": "tap-edit",
+      "step": {
+        "id": "tap-edit"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.679)"
+    },
+    {
+      "id": "editor-title",
+      "step": {
+        "t": "expect_text",
+        "text": "编辑歌曲信息",
+        "id": "editor-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「编辑歌曲信息」（编辑歌曲信息 @[0.2854, 0.1757]）"
+    },
+    {
+      "id": "record-vs-file-mismatch-before-writeback",
+      "step": {
+        "t": "expect_text",
+        "text": "不一致",
+        "id": "record-vs-file-mismatch-before-writeback"
+      },
+      "ok": true,
+      "detail": "屏幕上有「不一致」（不一致 @[0.883, 0.436]）"
+    },
+    {
+      "id": "tap-writeback",
+      "step": {
+        "id": "tap-writeback"
+      },
+      "ok": true,
+      "detail": "OCR「写回文件」@(0.157,0.922)"
+    },
+    {
+      "id": "writeback-report-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "写入 1 首",
+        "id": "writeback-report-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「写入 1 首」（写入1首 @[0.1166, 0.9124]）"
+    },
+    {
+      "id": "alignment-equal-after-writeback",
+      "step": {
+        "t": "expect_no_text",
+        "text": "不一致",
+        "id": "alignment-equal-after-writeback"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「不一致」；本屏 OCR: 22:34 / 100 / 关闭 / 编辑歌曲信息 / 保存 / 锁定歌词"
+    },
+    {
+      "id": "close-editor",
+      "step": {
+        "id": "close-editor"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.083,0.115)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\e\\m5imp-40-downloads-before-writeback.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\e\\m5imp-41-context-menu.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\e\\m5imp-42-editor.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\e\\m5imp-42b-before-writeback.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\e\\m5imp-43-writeback-report.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_10.png"
+  ]
+}

@@ -32,6 +32,5 @@ M0 静态闸（16 道闸 + 16 场考试；规则与考试同源：<gate>.py / <g
   G19  G19 考试         ✅ PASS
   G20  G20 考试         ✅ PASS
 
-✅ 全绿：16 道闸 + 16 场考试，共 32 项；用时 22.9s
+✅ 全绿：16 道闸 + 16 场考试，共 32 项；用时 53.2s
 ✅ pbxproj 检查通过：85 个对象，3 个 target
-✅ G20 考试全过（第二份列表路径字面量 / Features 自持 [DownloadItem]·[ImportedRecord…] / Features 造 ImportEngine·LocalLibrary·copyItem / 选择器出 JZPlatform / Features 调 .rewrite·构造 TagFieldSet / TagWritingPort 实现与TagContainerEditor 出允许目录 / LocalLibrary 自造相似度·距离·字段包含 红；LocalLibrary 导入实现·JZPlatform 实现·注入 LocalLibraryServing·只读 facts/report·private(set)+计算属性投影·IdentityEngine 去重·注释·Tests·同行逃逸·集合 contains 绿；上一行逃逸仍红；空仓库/缺目录/根不存在与既有闸一致）

@@ -1,0 +1,114 @@
+{
+  "case": "M5_IMP_G",
+  "captured_at": "2026-12-14T22:37:37+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "enter-edit-mode",
+      "step": {
+        "id": "enter-edit-mode"
+      },
+      "ok": true,
+      "detail": "OCR「8= 编辑」@(0.874,0.182)"
+    },
+    {
+      "id": "select-row-2",
+      "step": {
+        "id": "select-row-2"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试二」@(0.200,0.708)"
+    },
+    {
+      "id": "select-row-3",
+      "step": {
+        "id": "select-row-3"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试三」@(0.200,0.609)"
+    },
+    {
+      "id": "selected-two",
+      "step": {
+        "t": "expect_text",
+        "text": "已选 2 首",
+        "id": "selected-two"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已选 2 首」（已选2首 @[0.1039, 0.8601]）"
+    },
+    {
+      "id": "menu-batch-writeback",
+      "step": {
+        "t": "expect_text",
+        "text": "写回所选 2 首",
+        "id": "menu-batch-writeback"
+      },
+      "ok": true,
+      "detail": "屏幕上有「写回所选 2 首」（写回所选 2 首 @[0.6366, 0.3003]）"
+    },
+    {
+      "id": "tap-batch-writeback",
+      "step": {
+        "id": "tap-batch-writeback"
+      },
+      "ok": true,
+      "detail": "OCR「写回所选 2 首」@(0.637,0.300)"
+    },
+    {
+      "id": "batch-sheet-title",
+      "step": {
+        "t": "expect_text",
+        "text": "批量写回",
+        "id": "batch-sheet-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「批量写回」（批量写回 @[0.2031, 0.1759]）"
+    },
+    {
+      "id": "batch-report-written-2",
+      "step": {
+        "t": "expect_text",
+        "text": "写入 2 首",
+        "id": "batch-report-written-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「写入 2 首」（写入2首 @[0.1183, 0.2377]）"
+    },
+    {
+      "id": "close-batch",
+      "step": {
+        "id": "close-batch"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.083,0.115)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\g\\m5imp-a0-edit-mode.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\g\\m5imp-a1-selected-two.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\g\\m5imp-a2-menu.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\g\\m5imp-a3-batch-sheet.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\g\\m5imp-a4-batch-result.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_10.png",
+    "evidence\\v3-M5\\device\\import\\g\\m5imp-a5-back-to-downloads.png"
+  ]
+}

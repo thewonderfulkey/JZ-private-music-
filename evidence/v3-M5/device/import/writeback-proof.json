@@ -1,0 +1,39 @@
+{
+  "container": {
+    "fixture": "mp3",
+    "writeback": "mp3"
+  },
+  "audio_body": {
+    "fixture_sha256": "21f323e2a9e6acf0f69e208b1d138d089dbac4d109ab2b3d58ae55ee7bf3d733",
+    "writeback_sha256": "21f323e2a9e6acf0f69e208b1d138d089dbac4d109ab2b3d58ae55ee7bf3d733",
+    "fixture_bytes": 36675,
+    "writeback_bytes": 36675,
+    "unchanged": true
+  },
+  "third_party_tags": {
+    "ok": true,
+    "tool": "ffmpeg",
+    "duration": 3.0,
+    "title": "导入测试一X",
+    "artist": "测试歌手甲",
+    "album": "导入专辑"
+  },
+  "expected": {
+    "title": "导入测试一X",
+    "artist": "测试歌手甲",
+    "album": "导入专辑"
+  },
+  "file": {
+    "remote_name": "测试歌手甲 - 导入测试一.mp3",
+    "local_path": null,
+    "bytes": 36778
+  },
+  "checks": {
+    "audio_body_unchanged": true,
+    "third_party_can_read": true,
+    "title_matches": true,
+    "artist_matches": true,
+    "album_matches": true
+  },
+  "verdict": "PASS"
+}

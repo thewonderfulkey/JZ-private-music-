@@ -14,20 +14,18 @@
 > **已补**：FR-DL-010 真机断网分支由机主 37s 录屏取证（飞行模式、无 Wi-Fi/蜂窝，点已完成行后音频连续 32.75s），
 > 见 `evidence/v3-M5/device/downloads/offline-playback/`。
 >
-> 片 3（导入写回）/ 片 4（设置页）未开始。
-
-> **片 3 状态（2026-12-14 19:40）**：实现 + 本机/CI 判据全过；**等真机走查**（需连手机）。
-> 代码 `464f544d`（分支 `v3/m5-library`）；CI run #43 四 job 全绿：gates（16 闸 + 16 考试）、
-> logic（**464 断言 0 失败**，基线 386→464）、simulator（**25 条 UI 用例 0 失败**，含新增 4 条导入/编辑/自检）、
-> ipa（未签名包 2,479,597 B，包内二进制与历史包全不同）。
-> 证据包 `evidence/v3-M5/manifest.json`：本机 5 条 criteria 全 ok + ci ok + 97 张截图；
-> 真机 `device/import` 待走查后补（清单 `docs/dev/v3-M5-S3-device-checklist.md`，A/B/C/D/E/F/G/I 轮）。
-> 判据表 §1.6，文件归属 §1.7；G20 导入第二源闸 + 40 条考试入列。
-> 已完成：`ImportEngine`（导入/取消/重名/回滚/暂存清理）、`LocalLibrary`（唯一入口）、标签容器写回
-> （MP3 ID3v2 / FLAC VorbisComment / MP4 ilst，**音频体逐字节不变**，m4a 处理 stco 位移）、
-> 补全队列（有状态/预算/失败上限/落盘恢复）、对齐检查、去重（复用 IdentityEngine）、元数据锁定、
-> 存储自检、导入/编辑/写回/批量写回/自检 UI。
-> **待做**：真机 A–I 轮 → 补 `device/import` 证据 → 独立裁判 → 交付。
+> **片 3 交付状态（2026-12-14 23:00）**：**PASS**。代码 `b60e9190`（分支 `v3/m5-library`）；CI run #49
+> （id `49302856533`，run_attempt 2）四 job 全绿：gates（16 闸 + 16 考试 + pbxproj）、logic（**477 断言 0 失败**，
+> 基线 464→477，0 skip）、simulator（**26 条 UI 用例 0 失败**，含新增批量写回弹层用例）、ipa（r49 未签名包 2,501,684 B）。
+> 真机走查 12 轮全 PASS：A 17/17、B 3/3、Q 4/4、Q2 2/2、C 18/18、D 15/15、E 10/10、F 10/10、G 10/10、H 11/11、I 16/16、C2 23/23；
+> 证据包 `evidence/v3-M5/manifest.json`（`code-sha b60e9190`，6 条 criteria 全 ok；`device/import` 195 张截图、
+> 222 个证据文件），独立裁判 PASS 见 `evidence/v3-M5/judge-s3.md`；导航 `evidence/v3-M5/S3-EVIDENCE-INDEX.md`。
+> 真机走查中修掉的真问题：导入按钮/报告在长列表末尾够不着、存储自检会误删旧版 688 首未迁移歌曲、
+> `.Trash`/隐藏临时文件扫不到、批量写回缺进度/停止/报告 UI 且弹层宽度 bug、ID3 UTF-16 剥尾 0 导致写回失败、
+> 只改歌名伪造封面旁车。判据表 §1.6，文件归属 §1.7；G20 导入第二源闸 + 40 条考试入列。
+> **诚实缺口**：系统文件选择器未真机选文件；批量写回「停止」进行中态未截到（停止语义由 `WritebackBatchTests` 证明）；
+> 相册选封面未真机点；删除记录不回收旁车/补全队列任务（已知限制）；清理测试数据时误删旧版《晴天》两个旁车已恢复
+> （`device/import/INCIDENT-legacy-companions-restored.md`，不能保证逐字节一致）；首次 I 轮清空旧 `.Trash` 9 个诊断包。
 >
 > 片 4（设置页）未开始。
 
@@ -105,7 +103,7 @@
 | S3-7 | 不支持的容器（ogg/wav/ape）只写旁车并明确告知，不假装成功 | `TagWritebackTests.testWavIsSidecarOnly`；真机 F 轮：`只写旁车 1 首`，wav sha256 不变，lrc 旁车落盘（`f/sidecar.json`） | LIB-006 |
 | S3-8 | 批量写回/批量编辑：进度可见、可停止；停止后已完成项保留 | `WritebackBatchTests`（4 用例：批量全写 + 停止后已完成保留、不开始下一首）；`BatchWritebackSheet`（进度/停止/结果）；UI `testBatchWritebackEntryOpensSheetAndShowsReport`；真机 G 轮批量写回 2 首（`g/writeback-proof-{2,3}.json`）。**缺口**：小文件瞬间完成，真机截不到进行中态；停止由 Domain 单测证明 | LIB-007 |
 | S3-9 | 本地与在线同一首去重（复用 `NameMatch` 原语，不新造相似度口径） | `LocalDedupeTests`（9 用例）；G20 抓第二套相似度；真机 H 轮：本地文件与在线来源记录《你比从前快乐》同元数据 → `跳过重复 1 首`、记录数仍 6 | LIB-008 |
-| S3-10 | 存储自检：各目录占用/孤儿/废纸篓/导入暂存/tmp；安全清理（二次确认），列表歌曲不受影响 | `StorageAuditRules` + `StorageAuditTests`（8 用例：旧版记录保护、读坏保守跳孤儿、四类判定、隐藏/阈值）；UI `testStorageAuditSheetShowsDirectoriesAndCloses`；真机 I 轮前后快照：四类 5.1MB → 0，旧版 688/688 仍在、新记录 6 不变、只少 2MB 孤儿；`.Trash` 与隐藏 `.jz-tag-*.tmp` 可扫 | DATA-004 |
+| S3-10 | 存储自检：各目录占用/孤儿/废纸篓/导入暂存/tmp；安全清理（二次确认），列表歌曲不受影响 | `StorageAuditRules` + `StorageAuditTests`（8 用例：旧版记录保护、读坏保守跳孤儿、四类判定、隐藏/阈值）；UI `testStorageAuditSheetShowsDirectoriesAndCloses`；真机 I 轮前后快照：四类均非零（约 2.3MB）→ 0，旧版 688/688 仍在、新记录 6 不变、只少 2MB 孤儿；`.Trash` 与隐藏 `.jz-tag-*.tmp` 可扫 | DATA-004 |
 | S3-11 | 断言数只增不减、0 skip | `test_baseline.txt` 464 → **477**（实测 477，0 失败） | NFR-TEST-002 |
 | S3-12 | 模拟器 UI 用例全绿 + 真机导入/编辑/写回冒烟（AFC 拉回文件第三方可读、时长不变） | CI simulator job（26 条 UI 用例）+ `evidence/v3-M5/device/import/`（A/B/Q/Q2/C/D/E/F/G/H/I/C2 全 PASS + 只读拉回核对） | LIB-001/005 |
 

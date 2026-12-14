@@ -1,9 +1,9 @@
 {
   "round": "v3-M5",
-  "generated_at": "2026-12-14T11:33:16+00:00",
+  "generated_at": "2026-12-14T14:52:36+00:00",
   "git": {
-    "commit": "464f544dbfbe26f9f6e4b55ef664ef55d2e2580f",
-    "commit_time": "2026-12-14T18:48:07+08:00",
+    "commit": "b60e9190",
+    "commit_time": "2026-12-14T21:56:59+08:00",
     "branch": "v3/m5-library",
     "changed_files": [
       ".github/workflows/ios-ipa.yml",
@@ -355,6 +355,7 @@
       "evidence/v3-M5/device/favorites/b/m5-10-relaunch.png",
       "evidence/v3-M5/device/favorites/b/m5-11-favorites-kept.png",
       "evidence/v3-M5/device/favorites/b/manifest.json",
+      "evidence/v3-M5/device/import/INCIDENT-legacy-companions-restored.md",
       "evidence/v3-M5/gates.txt",
       "evidence/v3-M5/judge-s2.md",
       "evidence/v3-M5/judge.md",
@@ -438,6 +439,102 @@
       "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_08-26-52-+0000.xcresult/Data/refs.0~wN3PZxnHCJ5KYGs9_g4mfOnzAmXwRc6YXcydNshAo3Aw52X7hiLGboaIKaZ3RkRXyTvliuUQuQ7gpyvEyH7IkA==",
       "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_08-26-52-+0000.xcresult/Info.plist",
       "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_08-26-52-+0000.xcresult/database.sqlite3",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~-LTXAA-ElpNlNeV6OyvSrWAd8H2GXxPujJQqGJ9pmu3W_mCJmWgCi-w-ks-m55dO7pB6JaTEZ02Ut5VUg7ReaQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~0ZbKSN960FqW98Imni40gebwpGQe6EJAdKeYqzEytZMPuvGWlFJ9-RXNr1G4HYs3x45G6MilDzXREwylzyZ-PQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~2CWlxFF3nYVTtFOf751xQOKFc14tUhGC6IpWl1hP9lYfjk2tNnZ381oxa12adV-2m5vykoO0vcSD19qrI-2vNw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~2aMhjRmOIPaFzsoe4iaYvVARmTRkcOFxuNeV8wUwZuXMzKMl9O54wKX0kKeBIss2wV4DuE0avUXkSoH3wlmtdQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~4QrmvG9Z__ibH_aB6i2PuTkuFsraZmRacl5-WfyvWDCfrdbwLlY15t-90tEualkTSKHI_JrwOKsAuzmUULq_6w==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~4VqMqsI5lOfxRppnud6-VDWcNsU8J7VgFCJfW2dXPwOcAkvU-I8Um5yp9n0Zv6nr3VmcxYggaVMDFfR0U_vjKw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~4sPS29HgD7z-7QWfdMRE89SjAbrkOYZfXbR9cRiru1VpuesCy3lw5RcUO8XYyoZ1iozdHWoPujqtRqsDl8YV5Q==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~8gnEpTWlSZzI_setUc5QtNrWpUp4LBmqPEtlPI5YUSradIjnhAfuefI2wKdaiOz7zj4sEmJXX4h4QbfKVVdJRQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~8jv4cclMSDqMvpcSwYvpbLe2sT4yGfafqEoo_okrX5mFvIKy8kgIdYpj2TxCY1j2cQI_zYZrspgOsQoip3A2Ag==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~BZnka7DcwNjRj23ztHI8_Fc_enC-VVfOGTW30hkcDa5oWDpuGPfl5YvslVYpvExC5zIXazFvw7YEQAIHU5Rm6A==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~DWgX-uREewZW828iPGE3_Oo48Abp008K5KNMNgKN_97eTcFa6y5m78yKlXkJn1yAkbT3dl57y3WLWvTCxpc11g==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~G-I-7Rs-Vnv8nCd0Jtoi0SDnTG4MjC-i3ETxKOOXsEwUAlZJQFnnXIniv-PSbr9V4hedgrAf8wfVE9jF-PcCQg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~IAbTXL5nUKllA782yDMEJHfGoK-ekcuoncUl2bUk2Nn8HLDuI1Ggx-llyxLhbEcR5tRM_eNQ5uu9DPpbSCplcA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~IVRmEZj-zXpbQm4-LV-uLd7EgB7sZs2L7QKuhuBEBOfB4TcYxpfEKe38hmUXQ93fffQgfjSkPQasjKzMflmivA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~KQttUGj5xtzG4ucTUAQtvJX2V_u_GZMt9oR25cDj31qp2mC8VC31ONP7wOOOzbZn2xYIfkWhcVAoqk9Qc6CTRA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~OMtXRqXOI_6Wa_yq5Q8lHUxfMTLqvxE0awn2xsWBK-Rn_yl5siV6XN0fqVQPqpaBK6MEZlON_YVnf4K1VncGHg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~OXAYjQWzaSUGv_lnbxdfTioMnO8afWMYPzX0BGLqAv1Ykd92vf4YUIma3weJtCdZNJyBVe96MVMVF_preJsGJg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~StlT-A2bl84Ym2Oa7KlczOyP9CGuknFBnAPDBw_hxNNwcH-R7Ld9PAOxN-_EGjH6Mk0iJb5v3V8l-OPub83Sww==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~Uq2J6PvXH1sjIcyFU3EV6MmxzmqcpdM9H1MSNixggaXN_53imbE9ci70D-UgSxXB6EimJvQD0AVToPpbAJ-RDg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~VCDIrtZUutUJVpo6637fCTdzkzhqVWIcfmGQP04tYz8K8nCRhetC1DN2aYTMJ9K0Te6ZvQa1QMpHVf5Reu74VA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~YhKq8d2gwHIyR9YJ_Jb6uxyX2aGoXXC8oYTxNEHaahmEWl7DM9LOg63z0e_fkFbGqRH_j3n-dygM8QtmOkT6qg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~YoKv-WQdW3zeKasNPeHl-EVvbN3kaeA5u4jZrYjI_soy9HJiqgmlFzi41GTtY0U00ULFjU3WuY5NmGe4Zr_Dbg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~Z93aVWHZ5Vfk9VAxKAmiCvk3bnNHr_fUtS0s9Q4oy9dn0bqCqXZRL_RT_eJ3ztj01hW3uBw6yR6OblvhFlbldQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~aLllHdZKU_sovlujC7yerd4rkbAdFKTbq8stYdFZli-V9A2d_FrHIKe9JyxBdsKVUlsLwGic5nAi0ENqb2F_SQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~crpOI8SzlW6yOFOlR8NctwLJVfuuXC9eHxvxADP3N340AsAe0lGTvnDxS6kBJMUbiJ_9C0rYYeq5F8JqJsUvlg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~dEAMRab81pTVnrJmyF2L1GncXWvSScTMK0HNxUEiEzN2DzEoRAh7KX3nIjNrXIO6nR_S6-2y8Cokw5FABAOSzQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~dtaB1l9ZB-fkXkYWlKqfWJYhVBC_ZuHP2EifWgIvtcS7z91D3b7DtisEHO-rPm6UuU5jE_5SdXxEtWNwTC2QnA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~f-L-TRtrmvloCIivlTi0lbXIHfbdaAG-XqHTI1GveQ17qqL1smHtH834tMXMBZHBZsS77AbKEhEzr7OiD60Hfw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~jAyNpRD-DXwmw1xPLOcvfmm518_zpq4u6VyK9Ebt877vgUqwHKajk-XOAmBmsJFLx2zy0Mtai8H-W_atBXlypw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~kV_pYgKW85mywlUwgVmnnU3ijWMqKvXki5klVmQaH9U8FJkAb4TktyLXxzPk8WuSGoHO-GFKG2_pWxnh9eixdQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~lGgQLtb0pkvzhKpfs4V2mIQ6ODgEo0goeptXEiE2Tu4-EW565goiTfDl_A5pIZRqmdjTHCQt-askAUuwjv-B6A==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~mthKgh3DpwGYdnD0d0lyrUszzzzBegkMPnYeqhcOtviJd8bIFzC1ZsN7pjLWlpEvUS5YdXBBIQKvCR86-iByDw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~pUdEtSWkh-nLZynf7k3xpH1d_bniwMr2GULI_tWTSXUr1VGoI2rXDvBOhPS3OEmmD9xDnz9VzZSMrio_Q1YyCg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~qC9hvPbLjVRERHlh2uX5cv1Ro8FRhSeaCPn5O6nkXmyzN-3ffsB3asTZeCvoTiHai8wFYVg3tDb2RzHOfxrmmw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~qbjkSuVNdDP3xBviqIs8897gzBNXl6A6_Yrkw8_mDulYQVNplI1xT5KsHW1yF0iLmMlOlgXRTP8NfQyGHWIukA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~r4JBYAYhknlnspFmA51h-9A4gVzZohEahoZGGvoIH_jV2pzdfn5Wi3rtqgUPpqDxL7T3ICFuXOngIw8XxNLveg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~rm_wiIhP6XxpnIPR9N5lxojWl2EJM0a9DygUUEj1DTrn-3MqnLyUo3T0-wL2GnsCcgMF7ozDZPdMDjEAFOXVzg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~s36NnZuIadaxNSP99lXBDMFchJt0ileM447bLZgpI3DE5Qvgtlh1cFDpE3n2jufQJTIKPzmPDOsY8za1gXFf4w==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~s72neU3n0BT4KY9PPgWodnJnLngHrccCkNsTpEAxu4Edwt49KebkUbsKJngvXOoLP1ddXMjonYg86mX_Fflehg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~sL4WWYTIqhj89QAYFqrx7imyrGpIpfwY6tHsUFPmpwNoZvVVIXoV5UDM88XcTO8phPh6Zt8aLSh9eiMUHDK8UA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~t8GpcC08Sy-jFT6FOjaPxFfm3IKJS8oNDUV6QcHzYYOOAkfH-965y1turtW7FS9kvhyp-sJWivm1CmCZb9CTFQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~uJnw-iq9iHUhvdUVllO2SYpyZoufNyL-yJ7Ej8l15lH0DWH4c2UFPGc3wdZZi5PYVwUzbwIPvb5jyDnFbuyeOg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~uLbCj6XBS5KeC-mLaDZ4KTr8nwOCCFDpIh0HFBxOYwHbK0-LWw6ET-phQaZDO5NCtNoNgBeGtRd1IIGORxFHHA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~wXVs24rqdGoQ8seVds1Pb3lZxeDr7q08FbFe9-1jCJipklMdPSbvitaBYwxEEjDIyt8iCWFpiLBEZ4g_m8bJDg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~worGHjjd_yC8lQ9QsK1-i0pTA-TfSX1gbC8VW56fHocJ4JX3AnM2xQZrG_lj3Qzy4txxhmHAhmn7uUz85MPQOg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~xfToXWnLFDyu7DOlrNFqjWL0G7q-TIjku-VnQDmHx-BoHx3XgMWrN7BZR4cJBwVJjGEj6-5AMLRlegL0mVUegQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/data.0~z1Hj2cqgmVcPvKhTMUblgigYCOav9RPNybOhU0ZCKFXwoMCBWgDNwwQG6483i2bVErEw-oy7FxMaVuXYWymnhg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~-LTXAA-ElpNlNeV6OyvSrWAd8H2GXxPujJQqGJ9pmu3W_mCJmWgCi-w-ks-m55dO7pB6JaTEZ02Ut5VUg7ReaQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~0ZbKSN960FqW98Imni40gebwpGQe6EJAdKeYqzEytZMPuvGWlFJ9-RXNr1G4HYs3x45G6MilDzXREwylzyZ-PQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~2CWlxFF3nYVTtFOf751xQOKFc14tUhGC6IpWl1hP9lYfjk2tNnZ381oxa12adV-2m5vykoO0vcSD19qrI-2vNw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~2aMhjRmOIPaFzsoe4iaYvVARmTRkcOFxuNeV8wUwZuXMzKMl9O54wKX0kKeBIss2wV4DuE0avUXkSoH3wlmtdQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~4QrmvG9Z__ibH_aB6i2PuTkuFsraZmRacl5-WfyvWDCfrdbwLlY15t-90tEualkTSKHI_JrwOKsAuzmUULq_6w==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~4VqMqsI5lOfxRppnud6-VDWcNsU8J7VgFCJfW2dXPwOcAkvU-I8Um5yp9n0Zv6nr3VmcxYggaVMDFfR0U_vjKw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~4sPS29HgD7z-7QWfdMRE89SjAbrkOYZfXbR9cRiru1VpuesCy3lw5RcUO8XYyoZ1iozdHWoPujqtRqsDl8YV5Q==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~8gnEpTWlSZzI_setUc5QtNrWpUp4LBmqPEtlPI5YUSradIjnhAfuefI2wKdaiOz7zj4sEmJXX4h4QbfKVVdJRQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~8jv4cclMSDqMvpcSwYvpbLe2sT4yGfafqEoo_okrX5mFvIKy8kgIdYpj2TxCY1j2cQI_zYZrspgOsQoip3A2Ag==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~BZnka7DcwNjRj23ztHI8_Fc_enC-VVfOGTW30hkcDa5oWDpuGPfl5YvslVYpvExC5zIXazFvw7YEQAIHU5Rm6A==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~DWgX-uREewZW828iPGE3_Oo48Abp008K5KNMNgKN_97eTcFa6y5m78yKlXkJn1yAkbT3dl57y3WLWvTCxpc11g==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~G-I-7Rs-Vnv8nCd0Jtoi0SDnTG4MjC-i3ETxKOOXsEwUAlZJQFnnXIniv-PSbr9V4hedgrAf8wfVE9jF-PcCQg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~IAbTXL5nUKllA782yDMEJHfGoK-ekcuoncUl2bUk2Nn8HLDuI1Ggx-llyxLhbEcR5tRM_eNQ5uu9DPpbSCplcA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~IVRmEZj-zXpbQm4-LV-uLd7EgB7sZs2L7QKuhuBEBOfB4TcYxpfEKe38hmUXQ93fffQgfjSkPQasjKzMflmivA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~KQttUGj5xtzG4ucTUAQtvJX2V_u_GZMt9oR25cDj31qp2mC8VC31ONP7wOOOzbZn2xYIfkWhcVAoqk9Qc6CTRA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~OMtXRqXOI_6Wa_yq5Q8lHUxfMTLqvxE0awn2xsWBK-Rn_yl5siV6XN0fqVQPqpaBK6MEZlON_YVnf4K1VncGHg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~OXAYjQWzaSUGv_lnbxdfTioMnO8afWMYPzX0BGLqAv1Ykd92vf4YUIma3weJtCdZNJyBVe96MVMVF_preJsGJg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~StlT-A2bl84Ym2Oa7KlczOyP9CGuknFBnAPDBw_hxNNwcH-R7Ld9PAOxN-_EGjH6Mk0iJb5v3V8l-OPub83Sww==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~Uq2J6PvXH1sjIcyFU3EV6MmxzmqcpdM9H1MSNixggaXN_53imbE9ci70D-UgSxXB6EimJvQD0AVToPpbAJ-RDg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~VCDIrtZUutUJVpo6637fCTdzkzhqVWIcfmGQP04tYz8K8nCRhetC1DN2aYTMJ9K0Te6ZvQa1QMpHVf5Reu74VA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~YhKq8d2gwHIyR9YJ_Jb6uxyX2aGoXXC8oYTxNEHaahmEWl7DM9LOg63z0e_fkFbGqRH_j3n-dygM8QtmOkT6qg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~YoKv-WQdW3zeKasNPeHl-EVvbN3kaeA5u4jZrYjI_soy9HJiqgmlFzi41GTtY0U00ULFjU3WuY5NmGe4Zr_Dbg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~Z93aVWHZ5Vfk9VAxKAmiCvk3bnNHr_fUtS0s9Q4oy9dn0bqCqXZRL_RT_eJ3ztj01hW3uBw6yR6OblvhFlbldQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~aLllHdZKU_sovlujC7yerd4rkbAdFKTbq8stYdFZli-V9A2d_FrHIKe9JyxBdsKVUlsLwGic5nAi0ENqb2F_SQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~crpOI8SzlW6yOFOlR8NctwLJVfuuXC9eHxvxADP3N340AsAe0lGTvnDxS6kBJMUbiJ_9C0rYYeq5F8JqJsUvlg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~dEAMRab81pTVnrJmyF2L1GncXWvSScTMK0HNxUEiEzN2DzEoRAh7KX3nIjNrXIO6nR_S6-2y8Cokw5FABAOSzQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~dtaB1l9ZB-fkXkYWlKqfWJYhVBC_ZuHP2EifWgIvtcS7z91D3b7DtisEHO-rPm6UuU5jE_5SdXxEtWNwTC2QnA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~f-L-TRtrmvloCIivlTi0lbXIHfbdaAG-XqHTI1GveQ17qqL1smHtH834tMXMBZHBZsS77AbKEhEzr7OiD60Hfw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~jAyNpRD-DXwmw1xPLOcvfmm518_zpq4u6VyK9Ebt877vgUqwHKajk-XOAmBmsJFLx2zy0Mtai8H-W_atBXlypw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~kV_pYgKW85mywlUwgVmnnU3ijWMqKvXki5klVmQaH9U8FJkAb4TktyLXxzPk8WuSGoHO-GFKG2_pWxnh9eixdQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~lGgQLtb0pkvzhKpfs4V2mIQ6ODgEo0goeptXEiE2Tu4-EW565goiTfDl_A5pIZRqmdjTHCQt-askAUuwjv-B6A==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~mthKgh3DpwGYdnD0d0lyrUszzzzBegkMPnYeqhcOtviJd8bIFzC1ZsN7pjLWlpEvUS5YdXBBIQKvCR86-iByDw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~pUdEtSWkh-nLZynf7k3xpH1d_bniwMr2GULI_tWTSXUr1VGoI2rXDvBOhPS3OEmmD9xDnz9VzZSMrio_Q1YyCg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~qC9hvPbLjVRERHlh2uX5cv1Ro8FRhSeaCPn5O6nkXmyzN-3ffsB3asTZeCvoTiHai8wFYVg3tDb2RzHOfxrmmw==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~qbjkSuVNdDP3xBviqIs8897gzBNXl6A6_Yrkw8_mDulYQVNplI1xT5KsHW1yF0iLmMlOlgXRTP8NfQyGHWIukA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~r4JBYAYhknlnspFmA51h-9A4gVzZohEahoZGGvoIH_jV2pzdfn5Wi3rtqgUPpqDxL7T3ICFuXOngIw8XxNLveg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~rm_wiIhP6XxpnIPR9N5lxojWl2EJM0a9DygUUEj1DTrn-3MqnLyUo3T0-wL2GnsCcgMF7ozDZPdMDjEAFOXVzg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~s36NnZuIadaxNSP99lXBDMFchJt0ileM447bLZgpI3DE5Qvgtlh1cFDpE3n2jufQJTIKPzmPDOsY8za1gXFf4w==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~s72neU3n0BT4KY9PPgWodnJnLngHrccCkNsTpEAxu4Edwt49KebkUbsKJngvXOoLP1ddXMjonYg86mX_Fflehg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~sL4WWYTIqhj89QAYFqrx7imyrGpIpfwY6tHsUFPmpwNoZvVVIXoV5UDM88XcTO8phPh6Zt8aLSh9eiMUHDK8UA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~t8GpcC08Sy-jFT6FOjaPxFfm3IKJS8oNDUV6QcHzYYOOAkfH-965y1turtW7FS9kvhyp-sJWivm1CmCZb9CTFQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~uJnw-iq9iHUhvdUVllO2SYpyZoufNyL-yJ7Ej8l15lH0DWH4c2UFPGc3wdZZi5PYVwUzbwIPvb5jyDnFbuyeOg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~uLbCj6XBS5KeC-mLaDZ4KTr8nwOCCFDpIh0HFBxOYwHbK0-LWw6ET-phQaZDO5NCtNoNgBeGtRd1IIGORxFHHA==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~wXVs24rqdGoQ8seVds1Pb3lZxeDr7q08FbFe9-1jCJipklMdPSbvitaBYwxEEjDIyt8iCWFpiLBEZ4g_m8bJDg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~worGHjjd_yC8lQ9QsK1-i0pTA-TfSX1gbC8VW56fHocJ4JX3AnM2xQZrG_lj3Qzy4txxhmHAhmn7uUz85MPQOg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~xfToXWnLFDyu7DOlrNFqjWL0G7q-TIjku-VnQDmHx-BoHx3XgMWrN7BZR4cJBwVJjGEj6-5AMLRlegL0mVUegQ==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Data/refs.0~z1Hj2cqgmVcPvKhTMUblgigYCOav9RPNybOhU0ZCKFXwoMCBWgDNwwQG6483i2bVErEw-oy7FxMaVuXYWymnhg==",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/Info.plist",
+      "evidence/v3-M5/simulator/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.14_11-00-50-+0000.xcresult/database.sqlite3",
       "evidence/v3-M5/simulator/build/a1-drill-result.log",
       "evidence/v3-M5/simulator/build/a1-g02.log",
       "evidence/v3-M5/simulator/build/a1-g19-cross-package.log",
@@ -448,8 +545,15 @@
       "evidence/v3-M5/simulator/evidence-v3-shots/01-launch.png",
       "evidence/v3-M5/simulator/evidence-v3-shots/player-cover.png",
       "evidence/v3-M5/simulator/evidence-v3-shots/player-lyrics.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/17589616-D5DD-4C4A-9A3E-CCF83F5AF72A.png",
       "evidence/v3-M5/simulator/evidence-v3-shots/xc/1F34193A-95DF-4507-AABD-FA2CBA996AA4.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/2751D09F-AB5E-48E6-8650-692DDBFE552F.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/30034D59-8E9D-43E7-9049-81ADA4F3A980.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/6C4E5FD4-98A1-4A6D-963E-28819CB2D491.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/6F284656-BDB9-466C-86BB-2666D081CB95.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/8155B143-C960-4D26-AF9A-2A6390A243A6.png",
       "evidence/v3-M5/simulator/evidence-v3-shots/xc/A6453682-FABF-4C0D-AAC8-CD111B4FE920.png",
+      "evidence/v3-M5/simulator/evidence-v3-shots/xc/FCCC1C98-DF52-44FD-9877-AE3E640E3781.png",
       "evidence/v3-M5/simulator/evidence-v3-shots/xc/manifest.json",
       "evidence/v3-M5/swift-test.txt",
       "ios-v3/App/AppContainer.swift",
@@ -518,6 +622,7 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/LocalLibraryModels.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/MetadataCompletionQueue.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/MetadataOverrides.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/StorageAuditRules.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/FLACTagCodec.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/FLACTagContainer.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/TagContainers/ID3TagCodec.swift",
@@ -592,6 +697,7 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/netease_search.json",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/qq_search.json",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/cover.jpg",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/import_real_01.mp3",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.flac",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.m4a",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.mp3",
@@ -613,8 +719,10 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PortsTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchParsingTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StorageAuditTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/TagWritebackTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/WritebackBatchTests.swift",
       "ios-v3/Packages/JZMusicAdapters/Package.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioFileExtensions.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioPortLive.swift",
@@ -654,6 +762,7 @@
       "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/MetadataMatchingLive.swift",
       "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/TagWritingLive.swift",
       "ios-v3/Packages/JZMusicUI/Package.swift",
+      "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/BatchWritebackSheet.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadEntry.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadModel.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift",
@@ -718,10 +827,12 @@
       "tools/dev/ci_fetch_v3.py",
       "tools/dev/device_app_files.py",
       "tools/dev/device_copy_music.py",
+      "tools/dev/device_import_evidence.py",
       "tools/dev/device_m3_evidence.py",
       "tools/dev/device_offline_recording.py",
       "tools/dev/device_pull_legacy.py",
       "tools/dev/device_push_import.py",
+      "tools/dev/device_storage_audit.py",
       "tools/dev/device_verify_music_hash.py",
       "tools/dev/device_verify_writeback.py",
       "tools/dev/evidence_v3.py",
@@ -733,6 +844,7 @@
       "tools/dev/mtc_probe.py",
       "tools/dev/mtc_runner.py",
       "tools/dev/out/session-digest.json",
+      "tools/dev/qn_sign.py",
       "tools/dev/record_search_fixtures.py",
       "tools/dev/scenarios/mtc/I02.json",
       "tools/dev/scenarios/mtc/I03.json",
@@ -752,31 +864,47 @@
       "tools/dev/scenarios/mtc/M5_DL_E.json",
       "tools/dev/scenarios/mtc/M5_DL_F.json",
       "tools/dev/scenarios/mtc/M5_DL_G.json",
+      "tools/dev/scenarios/mtc/M5_FAV.json",
       "tools/dev/scenarios/mtc/M5_FAV_A.json",
       "tools/dev/scenarios/mtc/M5_FAV_B.json",
+      "tools/dev/scenarios/mtc/M5_FAV_EVIDENCE.json",
       "tools/dev/scenarios/mtc/M5_IMP_A.json",
       "tools/dev/scenarios/mtc/M5_IMP_B.json",
       "tools/dev/scenarios/mtc/M5_IMP_C.json",
+      "tools/dev/scenarios/mtc/M5_IMP_C2.json",
       "tools/dev/scenarios/mtc/M5_IMP_D.json",
       "tools/dev/scenarios/mtc/M5_IMP_E.json",
       "tools/dev/scenarios/mtc/M5_IMP_F.json",
       "tools/dev/scenarios/mtc/M5_IMP_G.json",
+      "tools/dev/scenarios/mtc/M5_IMP_H.json",
       "tools/dev/scenarios/mtc/M5_IMP_I.json",
+      "tools/dev/scenarios/mtc/M5_IMP_Q.json",
+      "tools/dev/scenarios/mtc/M5_IMP_Q2.json",
+      "tools/dev/scenarios/mtc/M5_IMP_cleanup.json",
+      "tools/dev/scenarios/mtc/M5_PROBE.json",
+      "tools/dev/scenarios/mtc/M5_PROBE2.json",
+      "tools/dev/scenarios/mtc/M5_PROBE3.json",
+      "tools/dev/scenarios/mtc/REPRO_BLANK.json",
+      "tools/dev/scenarios/mtc/REPRO_SWITCH.json",
       "tools/dev/scenarios/mtc/S01.json",
       "tools/dev/scenarios/mtc/S11.json",
       "tools/dev/scenarios/mtc/S12.json",
+      "tools/dev/scenarios/mtc/SCAN_B2_ISSUES.json",
       "tools/dev/scenarios/mtc/SCAN_BILI1.json",
       "tools/dev/scenarios/mtc/SCAN_BILI2.json",
       "tools/dev/scenarios/mtc/SCAN_DOWNLOADS.json",
       "tools/dev/scenarios/mtc/SCAN_FAV.json",
       "tools/dev/scenarios/mtc/SCAN_KUWO.json",
       "tools/dev/scenarios/mtc/SCAN_NETEASE.json",
+      "tools/dev/scenarios/mtc/_probeBili2Issue.json",
       "tools/dev/scenarios/mtc/_probeBili2Tap.json",
       "tools/dev/scenarios/mtc/_probeBili2Tap2.json",
       "tools/dev/scenarios/mtc/_probeBili2Tap3.json",
       "tools/dev/scenarios/mtc/_probeCJK.json",
       "tools/dev/scenarios/mtc/_probeLianren.json",
       "tools/dev/scenarios/mtc/_probeQueue.json",
+      "tools/dev/scenarios/mtc/_probe_imp_menu.json",
+      "tools/dev/scenarios/mtc/_probe_imp_scroll.json",
       "tools/dev/strip-comments.py",
       "tools/dev/strip_comments_test.py",
       "tools/dev/test_baseline.txt",
@@ -837,18 +965,18 @@
         },
         {
           "pattern": "✔ 2/2",
-          "line": 1099,
+          "line": 1131,
           "text": "✔ 2/2 测试：JZCoreKit 断言"
         },
         {
           "pattern": "判据全过",
-          "line": 1101,
+          "line": 1133,
           "text": "✅ 判据全过"
         }
       ],
       "log": "evidence\\v3-M5\\local-verify.txt",
-      "log_sha256": "4554becfc6d462574134a3522f5d86454209123481638b4145d527eb726f090b",
-      "log_mtime": "2026-12-14T11:32:21+00:00"
+      "log_sha256": "979e8bc7cfa4c07773eb396fafda4bb7ec9b79be7dd192416ff5cc06a6c41c8b",
+      "log_mtime": "2026-12-14T13:58:50+00:00"
     },
     {
       "id": "gates.txt",
@@ -859,7 +987,7 @@
         {
           "pattern": "全绿：\\d+ 道闸 \\+ \\d+ 场考试",
           "line": 35,
-          "text": "✅ 全绿：16 道闸 + 16 场考试，共 32 项；用时 22.9s"
+          "text": "✅ 全绿：16 道闸 + 16 场考试，共 32 项；用时 53.2s"
         },
         {
           "pattern": "pbxproj 检查通过",
@@ -868,8 +996,8 @@
         }
       ],
       "log": "evidence\\v3-M5\\gates.txt",
-      "log_sha256": "c31b795b6d28afd5b67f50306785e2b8062b255bf8afeea14006ee37cbf49bdf",
-      "log_mtime": "2026-12-14T11:33:01+00:00"
+      "log_sha256": "a408fbcc636124209cc5d710a152b582441b4f7d2f8da52dc6227bd3aa191373",
+      "log_mtime": "2026-12-14T14:00:04+00:00"
     },
     {
       "id": "swift-test.txt",
@@ -880,18 +1008,18 @@
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
           "line": 23,
-          "text": "Executed 7 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds"
+          "text": "Executed 7 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds"
         },
         {
           "pattern": "Test Suite 'All tests' passed",
-          "line": 1048,
-          "text": "Test Suite 'All tests' passed at 2026-12-14 19:32:36.053"
+          "line": 1080,
+          "text": "Test Suite 'All tests' passed at 2026-12-14 22:00:17.424"
         }
       ],
       "log": "evidence\\v3-M5\\swift-test.txt",
-      "log_sha256": "92352a109e3f28d8ac084b5042b1ffc7ef61454552f33040be9a87a5529a746a",
-      "log_mtime": "2026-12-14T11:32:35+00:00",
-      "executed": 464,
+      "log_sha256": "f6ac3802c71cd98c555914c0cd25b949f7e761ef3b91466a9c46f92536a3d583",
+      "log_mtime": "2026-12-14T14:00:16+00:00",
+      "executed": 477,
       "failures": 0
     },
     {
@@ -928,7 +1056,7 @@
       ],
       "log": "evidence\\v3-M5\\simulator\\build\\a1-drill-result.log",
       "log_sha256": "2fc8f5fc9cdcf3bce86edd4bea26df717b0fd06850a2239e6b464a25ea1b39f7",
-      "log_mtime": "2026-12-14T11:30:30+00:00"
+      "log_mtime": "2026-12-14T14:25:23+00:00"
     },
     {
       "id": "build/v3-uitest.log",
@@ -938,44 +1066,464 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 898,
-          "text": "Executed 8 tests, with 0 failures (0 unexpected) in 205.853 (205.880) seconds"
+          "line": 892,
+          "text": "Executed 8 tests, with 0 failures (0 unexpected) in 150.421 (150.426) seconds"
         },
         {
           "pattern": "TEST SUCCEEDED",
-          "line": 1976,
+          "line": 2057,
           "text": "** TEST SUCCEEDED **"
         }
       ],
       "log": "evidence\\v3-M5\\simulator\\build\\v3-uitest.log",
-      "log_sha256": "79b8f7ab533333a7b5862038d9fa431cf77414c8f4704e90ca0cab831346a6f3",
-      "log_mtime": "2026-12-14T11:30:30+00:00"
+      "log_sha256": "101eae79336ebe97c02f3fe1e164cdac799da9e36ed0e1ff59827732b0c3541b",
+      "log_mtime": "2026-12-14T14:25:23+00:00"
+    },
+    {
+      "id": "device/import",
+      "command": "python tools/dev/mtc_runner.py --case M5_IMP_A/B/Q/Q2/C/D/E/F/G/H/I/C2（HID 真点击 + OCR 判据 + 真截图）；写回/去重/队列/存储自检用 HouseArrest 只读拉回核对",
+      "ok": true,
+      "runs": {
+        "a": {
+          "verdict": "PASS",
+          "passed": 17,
+          "total": 17,
+          "captured_at": "2026-12-14T22:27:17+0800"
+        },
+        "b": {
+          "verdict": "PASS",
+          "passed": 3,
+          "total": 3,
+          "captured_at": "2026-12-14T22:27:56+0800"
+        },
+        "q": {
+          "verdict": "PASS",
+          "passed": 4,
+          "total": 4,
+          "captured_at": "2026-12-14T22:29:13+0800"
+        },
+        "q2": {
+          "verdict": "PASS",
+          "passed": 2,
+          "total": 2,
+          "captured_at": "2026-12-14T22:29:50+0800"
+        },
+        "c": {
+          "verdict": "PASS",
+          "passed": 18,
+          "total": 18,
+          "captured_at": "2026-12-14T22:31:43+0800"
+        },
+        "d": {
+          "verdict": "PASS",
+          "passed": 15,
+          "total": 15,
+          "captured_at": "2026-12-14T22:33:15+0800"
+        },
+        "e": {
+          "verdict": "PASS",
+          "passed": 10,
+          "total": 10,
+          "captured_at": "2026-12-14T22:35:03+0800"
+        },
+        "f": {
+          "verdict": "PASS",
+          "passed": 10,
+          "total": 10,
+          "captured_at": "2026-12-14T22:36:32+0800"
+        },
+        "g": {
+          "verdict": "PASS",
+          "passed": 10,
+          "total": 10,
+          "captured_at": "2026-12-14T22:37:37+0800"
+        },
+        "h": {
+          "verdict": "PASS",
+          "passed": 11,
+          "total": 11,
+          "captured_at": "2026-12-14T22:38:54+0800"
+        },
+        "i": {
+          "verdict": "PASS",
+          "passed": 16,
+          "total": 16,
+          "captured_at": "2026-12-14T22:40:16+0800"
+        },
+        "c2": {
+          "verdict": "PASS",
+          "passed": 23,
+          "total": 23,
+          "captured_at": "2026-12-14T22:48:39+0800"
+        }
+      },
+      "import_staging": {
+        "staging_files": 0,
+        "ok": true,
+        "sha256": "4c9da0386432234bf0f8254f22793e8d00479bd2e7495c29fcf1d30c753a68b0"
+      },
+      "writeback_proof": {
+        "verdict": "PASS",
+        "audio_body_unchanged": true,
+        "fixture_sha256": "21f323e2a9e6acf0f69e208b1d138d089dbac4d109ab2b3d58ae55ee7bf3d733",
+        "writeback_sha256": "21f323e2a9e6acf0f69e208b1d138d089dbac4d109ab2b3d58ae55ee7bf3d733",
+        "third_party_tool": "ffmpeg",
+        "third_party_title": "导入测试一X",
+        "third_party_artist": "测试歌手甲",
+        "checks": {
+          "audio_body_unchanged": true,
+          "third_party_can_read": true,
+          "title_matches": true,
+          "artist_matches": true,
+          "album_matches": true
+        },
+        "sha256": "8c4d70d6daf27091294217ede8baa03b3767470fdd7956afa3c7f5c8218db9eb"
+      },
+      "batch_writeback_proofs": [
+        {
+          "index": 2,
+          "ok": true,
+          "title": "导入测试二",
+          "fixture_bytes": 36797,
+          "writeback_bytes": 36776,
+          "sha256": "b5266070938c0e543d1f2438aac1c3ed5e8b62a3273afab308c3a349e5943619"
+        },
+        {
+          "index": 3,
+          "ok": true,
+          "title": "导入测试三",
+          "fixture_bytes": 36797,
+          "writeback_bytes": 36776,
+          "sha256": "42c8fe0580f17fa1268c0ce05c8ab7ab8e27ee138e25fcdbcbd9d233e41e31ac"
+        }
+      ],
+      "storage_audit": {
+        "checks": {
+          "seeds_before_present": true,
+          "seeds_after_gone": true,
+          "legacy_before_intact": true,
+          "legacy_after_intact": true,
+          "new_records_kept": true,
+          "trash_cleared": true,
+          "only_orphan_removed": true,
+          "music_bytes_delta_only_orphan": true
+        },
+        "before": {
+          "music_file_count": 701,
+          "legacy_record_count": 688,
+          "legacy_files_present": 688,
+          "new_record_count": 6,
+          "trash_bytes": 131072
+        },
+        "after": {
+          "music_file_count": 700,
+          "legacy_record_count": 688,
+          "legacy_files_present": 688,
+          "new_record_count": 6,
+          "trash_bytes": 0
+        },
+        "sha256_before": "391786e3c12f75bbf32617c98c003df33dc1755a9149400e9fb40207b8773c94",
+        "sha256_after": "15b8828fac45dec9c51870713303b892a84fb9f46a97366820dd3abc8dc76c39"
+      },
+      "real_song_rematch": {
+        "checks": {
+          "title_locked": true,
+          "auto_matched": true,
+          "has_matched_id": true,
+          "lock_contains_title": true,
+          "matched_platform_recognized": true
+        },
+        "record": {
+          "id": "55C91059-E75F-470B-B07A-15A647B680DC",
+          "title": "晴天X",
+          "artists": [
+            "周杰伦"
+          ],
+          "album": "叶惠美",
+          "duration": 269,
+          "coverURL": "https://y.gtimg.cn/music/photo_new/T002R300x300M000000MkMni19ClKG.jpg",
+          "fileName": "周杰伦 - 晴天.mp3",
+          "localPath": "Download/Music/周杰伦 - 晴天.mp3",
+          "origin": "localFile",
+          "status": "completed",
+          "locked": [
+            "title"
+          ],
+          "source": "auto-matched",
+          "matchedPlatform": "qq",
+          "matchedID": "0039MnYb0qxYhV"
+        },
+        "sha256": "8ebf173b9eaa047a292733a8753dd6d596215bfa82021442ce9e977011886511"
+      },
+      "completion_queue": {
+        "checks": {
+          "before_5_pending_attempt0": true,
+          "after_run_5_pending_attempt1": true,
+          "after_relaunch_persisted": true
+        },
+        "sha256_before": "8ee600c4410e84ecf59fd91d07dc10e24464de645373e381793420e048dd1898",
+        "sha256_run": "8d9d11900b80f6d5421980e1fd0430971fdf25ebd9ed9ff97d942b89eede1b4c",
+        "sha256_relaunch": "8d9d11900b80f6d5421980e1fd0430971fdf25ebd9ed9ff97d942b89eede1b4c"
+      },
+      "edit_lock": {
+        "checks": {
+          "title_edited": true,
+          "title_locked": true,
+          "cover_not_fabricated": true
+        },
+        "sha256": "284fd9f9cd4d2b9eec5a70948b70a619113331f8f9f601405d00808782f507af"
+      },
+      "wav_sidecar": {
+        "checks": {
+          "sidecar_written": true,
+          "wav_unchanged": true
+        },
+        "sidecar_sha256": "17e6edf50f9c5687bdbff32ff3b4f5f538affa665f005f8aa8e7df7bd796532a",
+        "remote_wav": {
+          "sha256": "0c8a148335880336df17a244863df7bcd322cdc9272a967ff53e881679900121",
+          "bytes": 264748
+        },
+        "fixture_wav_sha256": "0c8a148335880336df17a244863df7bcd322cdc9272a967ff53e881679900121"
+      },
+      "dedupe": {
+        "checks": {
+          "record_count_stays_6": true,
+          "existing_online_song_kept": true,
+          "existing_song_is_network_origin": true
+        },
+        "count": 6,
+        "sha256": "fb63a10e62a04f4c1284c0e1691fd3546c44246322c80664d6678f252eccd3b0"
+      },
+      "shots": [
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_11.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_12.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_13.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_14.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_15.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_16.png",
+        "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_17.png",
+        "evidence\\v3-M5\\device\\import\\a\\m5imp-01-menu.png",
+        "evidence\\v3-M5\\device\\import\\a\\m5imp-02-sheet.png",
+        "evidence\\v3-M5\\device\\import\\a\\m5imp-03-folder-list.png",
+        "evidence\\v3-M5\\device\\import\\a\\m5imp-04-selected.png",
+        "evidence\\v3-M5\\device\\import\\a\\m5imp-05-report.png",
+        "evidence\\v3-M5\\device\\import\\a\\m5imp-06-downloads.png",
+        "evidence\\v3-M5\\device\\import\\b\\M5_IMP_B_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\b\\M5_IMP_B_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\b\\M5_IMP_B_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\b\\m5imp-20-persist-after-relaunch.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_11.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_12.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_13.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_14.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_15.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_16.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_17.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_18.png",
+        "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_19.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-60-editor.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-61-edited-and-locked.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-62-after-save.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-63-reopened.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-64-alignment-panel.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-65-after-rematch.png",
+        "evidence\\v3-M5\\device\\import\\c\\m5imp-66-after-rematch-reopen.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_11.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_12.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_13.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_14.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_15.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_16.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_17.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_18.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_19.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_20.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_21.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_22.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_23.png",
+        "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_24.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c20-imported.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c21-menu.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c22-editor.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c23-title-x.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c24-before-rematch.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c25-after-rematch.png",
+        "evidence\\v3-M5\\device\\import\\c2\\m5imp-c26-after-rematch-reopen.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_11.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_12.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_13.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_14.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_15.png",
+        "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_16.png",
+        "evidence\\v3-M5\\device\\import\\d\\m5imp-70-alignment-mismatch.png",
+        "evidence\\v3-M5\\device\\import\\d\\m5imp-71-after-adopt.png",
+        "evidence\\v3-M5\\device\\import\\d\\m5imp-72-downloads-after-adopt.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\e\\m5imp-40-downloads-before-writeback.png",
+        "evidence\\v3-M5\\device\\import\\e\\m5imp-41-context-menu.png",
+        "evidence\\v3-M5\\device\\import\\e\\m5imp-42-editor.png",
+        "evidence\\v3-M5\\device\\import\\e\\m5imp-42b-before-writeback.png",
+        "evidence\\v3-M5\\device\\import\\e\\m5imp-43-writeback-report.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\f\\m5imp-90-wav-menu.png",
+        "evidence\\v3-M5\\device\\import\\f\\m5imp-91-wav-editor.png",
+        "evidence\\v3-M5\\device\\import\\f\\m5imp-92-wav-editor-lyrics.png",
+        "evidence\\v3-M5\\device\\import\\f\\m5imp-93-wav-alignment.png",
+        "evidence\\v3-M5\\device\\import\\f\\m5imp-94-wav-sidecar-only.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\g\\m5imp-a0-edit-mode.png",
+        "evidence\\v3-M5\\device\\import\\g\\m5imp-a1-selected-two.png",
+        "evidence\\v3-M5\\device\\import\\g\\m5imp-a2-menu.png",
+        "evidence\\v3-M5\\device\\import\\g\\m5imp-a3-batch-sheet.png",
+        "evidence\\v3-M5\\device\\import\\g\\m5imp-a4-batch-result.png",
+        "evidence\\v3-M5\\device\\import\\g\\m5imp-a5-back-to-downloads.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_11.png",
+        "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_12.png",
+        "evidence\\v3-M5\\device\\import\\h\\m5imp-b0-dedupe-row.png",
+        "evidence\\v3-M5\\device\\import\\h\\m5imp-b0b-dedupe-selected.png",
+        "evidence\\v3-M5\\device\\import\\h\\m5imp-b1-dedupe-report.png",
+        "evidence\\v3-M5\\device\\import\\h\\m5imp-b2-downloads-after-dedupe.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_05.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_06.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_07.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_08.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_09.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_10.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_11.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_12.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_13.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_14.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_15.png",
+        "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_16.png",
+        "evidence\\v3-M5\\device\\import\\i\\m5imp-80-storage-audit-top.png",
+        "evidence\\v3-M5\\device\\import\\i\\m5imp-81-storage-audit-garbage.png",
+        "evidence\\v3-M5\\device\\import\\i\\m5imp-82-clean-confirm.png",
+        "evidence\\v3-M5\\device\\import\\i\\m5imp-83-after-clean.png",
+        "evidence\\v3-M5\\device\\import\\i\\m5imp-84-back-to-downloads.png",
+        "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_03.png",
+        "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_04.png",
+        "evidence\\v3-M5\\device\\import\\q\\m5imp-q0-queue-before-run.png",
+        "evidence\\v3-M5\\device\\import\\q\\m5imp-q1-queue-after-failed-attempt.png",
+        "evidence\\v3-M5\\device\\import\\q2\\M5_IMP_Q2_probe_01.png",
+        "evidence\\v3-M5\\device\\import\\q2\\M5_IMP_Q2_probe_02.png",
+        "evidence\\v3-M5\\device\\import\\q2\\m5imp-q2-queue-after-relaunch.png"
+      ],
+      "missing_result_lines": []
     }
   ],
   "screenshots": [
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\01-launch.png",
-      "bytes": 143730,
-      "sha256": "1cfa68c0bbb779d9bb7644e52c1e9dbe189ccc959006e3a62ad4a4e2c3e8930a",
-      "captured_at": "2026-12-14T11:30:30+00:00"
+      "bytes": 145440,
+      "sha256": "f6ba725fd7ae16feb81498033134f516d4c044fb3c65eaeece179fa6ebcda2e2",
+      "captured_at": "2026-12-14T14:25:23+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\player-cover.png",
-      "bytes": 113397,
-      "sha256": "3a8f265d79bb4f31674dd99f1739b18f4943ba2d7eb09bb9d99de916d08600ac",
-      "captured_at": "2026-12-14T11:30:30+00:00"
+      "bytes": 113294,
+      "sha256": "7f1e53085a95b2bcaae7df9cd6d7abf2543489127aa15c077ba7783fec688a2e",
+      "captured_at": "2026-12-14T14:25:23+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\player-lyrics.png",
-      "bytes": 209319,
-      "sha256": "279ef3ab4a51224d322c5d5ffa871aeccb50dd05f5dbeda0df4b2481e36a1cab",
-      "captured_at": "2026-12-14T11:30:30+00:00"
+      "bytes": 208493,
+      "sha256": "24fd92886bc95dde16e8f243e4f296c72ac736e843243d37edc68cc89bf0a5c6",
+      "captured_at": "2026-12-14T14:25:23+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\17589616-D5DD-4C4A-9A3E-CCF83F5AF72A.png",
       "bytes": 140394,
       "sha256": "35c7bf4932b1238ab108217f2a53f9932ec0bba08ee67d86c865d6a5c4060d68",
       "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\17C65A32-E47D-457E-A4A6-911BCC7A4C03.png",
+      "bytes": 140296,
+      "sha256": "2ea9b79ac8a7da3114b1dda93879c21e5c5da3ddfbcf8c3fed930ebf4da54727",
+      "captured_at": "2026-12-14T14:25:23+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\1F34193A-95DF-4507-AABD-FA2CBA996AA4.png",
@@ -996,10 +1544,34 @@
       "captured_at": "2026-12-14T11:30:30+00:00"
     },
     {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\434113E1-AA58-470B-ADF5-4539AF97554C.png",
+      "bytes": 113294,
+      "sha256": "7f1e53085a95b2bcaae7df9cd6d7abf2543489127aa15c077ba7783fec688a2e",
+      "captured_at": "2026-12-14T14:25:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\4A982AF5-4924-4855-9E4E-D4AC184DDB44.png",
+      "bytes": 226163,
+      "sha256": "c77c6012386b951bbd3d41c1860a18703c9338cd982b19db1765882c9f36bcce",
+      "captured_at": "2026-12-14T14:25:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\4D6CE72C-BB96-4F13-AB75-2AC96F9A0068.png",
+      "bytes": 141332,
+      "sha256": "0a512d4643b1f69664da2e6cae03e59965439d7896b4bc3f56dbfe497cd93ff3",
+      "captured_at": "2026-12-14T14:25:23+00:00"
+    },
+    {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\6C4E5FD4-98A1-4A6D-963E-28819CB2D491.png",
       "bytes": 244852,
       "sha256": "ef02d66f00073f68a518292ca5b71e6978d68605d6dd1af2140b128e0eaa463e",
       "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\6E49CB83-A824-4734-8FCF-881C1C5FA2B3.png",
+      "bytes": 243524,
+      "sha256": "528e63aefa2e8ffa5dc6b65bbaec2c316bd6a2919e104c940c3a766da6dd4d4a",
+      "captured_at": "2026-12-14T14:25:23+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\6F284656-BDB9-466C-86BB-2666D081CB95.png",
@@ -1012,6 +1584,24 @@
       "bytes": 228216,
       "sha256": "e5132d571c6219024e3ac16c1d43cf133b8bbb7d6a34b88b823c1a6587076be8",
       "captured_at": "2026-12-14T11:30:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\90C32E19-08BD-4B21-A192-029854BECA06.png",
+      "bytes": 244091,
+      "sha256": "ceaba799761d07efb7f6d6c0a1932f5b5d584060345350be0003c97d219c1ff2",
+      "captured_at": "2026-12-14T14:25:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\97792355-A39C-431C-9D19-6E27EB9E3625.png",
+      "bytes": 208493,
+      "sha256": "24fd92886bc95dde16e8f243e4f296c72ac736e843243d37edc68cc89bf0a5c6",
+      "captured_at": "2026-12-14T14:25:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\9F366DFC-EB92-4248-AB09-8A373E39E5EE.png",
+      "bytes": 86099,
+      "sha256": "199651fc0ddb9103488be3db8049bcba8b62fb29bcce0b1bcc77e3ddb2e1d3ab",
+      "captured_at": "2026-12-14T14:25:23+00:00"
     },
     {
       "path": "evidence\\v3-M5\\simulator\\evidence-v3-shots\\xc\\A6453682-FABF-4C0D-AAC8-CD111B4FE920.png",
@@ -1534,6 +2124,1176 @@
       "bytes": 302102,
       "sha256": "546a032e9ed584bfbe569325ddfc24e57042b544b1ed7ed112ce0f192e5f5554",
       "captured_at": "2026-12-13T17:12:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_01.png",
+      "bytes": 284367,
+      "sha256": "2676d9926dbe6d55bcbfa16bab38555a5491e32298ee8d7401801f9eac025920",
+      "captured_at": "2026-12-14T14:26:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_02.png",
+      "bytes": 629008,
+      "sha256": "c5cb46a310c8354fbf979ce437e48f81e41df6e0f9ef401dc2d90f724e2b5479",
+      "captured_at": "2026-12-14T14:26:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_03.png",
+      "bytes": 629008,
+      "sha256": "c5cb46a310c8354fbf979ce437e48f81e41df6e0f9ef401dc2d90f724e2b5479",
+      "captured_at": "2026-12-14T14:26:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_04.png",
+      "bytes": 594792,
+      "sha256": "85472c357c6d0b8269aab12badbff00cf23bf4c2fbc3908508e7e20d56ff744b",
+      "captured_at": "2026-12-14T14:26:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_05.png",
+      "bytes": 594792,
+      "sha256": "85472c357c6d0b8269aab12badbff00cf23bf4c2fbc3908508e7e20d56ff744b",
+      "captured_at": "2026-12-14T14:26:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_06.png",
+      "bytes": 594792,
+      "sha256": "85472c357c6d0b8269aab12badbff00cf23bf4c2fbc3908508e7e20d56ff744b",
+      "captured_at": "2026-12-14T14:26:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_07.png",
+      "bytes": 594792,
+      "sha256": "85472c357c6d0b8269aab12badbff00cf23bf4c2fbc3908508e7e20d56ff744b",
+      "captured_at": "2026-12-14T14:26:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_08.png",
+      "bytes": 494473,
+      "sha256": "63031284f2b9d505d2db0a955fac849e69586a79a1e1e2343241b13fc5925c02",
+      "captured_at": "2026-12-14T14:26:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_09.png",
+      "bytes": 494473,
+      "sha256": "63031284f2b9d505d2db0a955fac849e69586a79a1e1e2343241b13fc5925c02",
+      "captured_at": "2026-12-14T14:26:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_10.png",
+      "bytes": 496588,
+      "sha256": "07c72565355240eeeb492d852118598c42dbfac9a83e98d5da7ef8d571167441",
+      "captured_at": "2026-12-14T14:26:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_11.png",
+      "bytes": 497252,
+      "sha256": "87f2233ebeb2d38fab7880165682da209782feef3ddb4b08997edd5d341c7497",
+      "captured_at": "2026-12-14T14:26:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_12.png",
+      "bytes": 497583,
+      "sha256": "bf0a43a7257b21e44dcbdeeaf6f7de5495ed0fe86831359bc6605693a9b7f377",
+      "captured_at": "2026-12-14T14:26:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_13.png",
+      "bytes": 496895,
+      "sha256": "4b3dd831cda493b803b82de3820644ebebc8a1ed158714a8dfd939a7b1e39e10",
+      "captured_at": "2026-12-14T14:26:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_14.png",
+      "bytes": 496895,
+      "sha256": "4b3dd831cda493b803b82de3820644ebebc8a1ed158714a8dfd939a7b1e39e10",
+      "captured_at": "2026-12-14T14:26:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_15.png",
+      "bytes": 496782,
+      "sha256": "270f65dfa9c393c85b47c27a8f87fa1b143a72050159ac1420f25dc88857c294",
+      "captured_at": "2026-12-14T14:27:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_16.png",
+      "bytes": 496782,
+      "sha256": "270f65dfa9c393c85b47c27a8f87fa1b143a72050159ac1420f25dc88857c294",
+      "captured_at": "2026-12-14T14:27:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_17.png",
+      "bytes": 503519,
+      "sha256": "7b08afbb36935dfdf1d1b7cec960907cbe40385f66f12720ed6b0b5b47cbe6d0",
+      "captured_at": "2026-12-14T14:27:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\m5imp-01-menu.png",
+      "bytes": 629008,
+      "sha256": "c5cb46a310c8354fbf979ce437e48f81e41df6e0f9ef401dc2d90f724e2b5479",
+      "captured_at": "2026-12-14T14:26:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\m5imp-02-sheet.png",
+      "bytes": 594792,
+      "sha256": "85472c357c6d0b8269aab12badbff00cf23bf4c2fbc3908508e7e20d56ff744b",
+      "captured_at": "2026-12-14T14:26:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\m5imp-03-folder-list.png",
+      "bytes": 594792,
+      "sha256": "85472c357c6d0b8269aab12badbff00cf23bf4c2fbc3908508e7e20d56ff744b",
+      "captured_at": "2026-12-14T14:26:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\m5imp-04-selected.png",
+      "bytes": 496895,
+      "sha256": "4b3dd831cda493b803b82de3820644ebebc8a1ed158714a8dfd939a7b1e39e10",
+      "captured_at": "2026-12-14T14:26:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\m5imp-05-report.png",
+      "bytes": 496782,
+      "sha256": "270f65dfa9c393c85b47c27a8f87fa1b143a72050159ac1420f25dc88857c294",
+      "captured_at": "2026-12-14T14:27:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\a\\m5imp-06-downloads.png",
+      "bytes": 503519,
+      "sha256": "7b08afbb36935dfdf1d1b7cec960907cbe40385f66f12720ed6b0b5b47cbe6d0",
+      "captured_at": "2026-12-14T14:27:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\b\\M5_IMP_B_probe_01.png",
+      "bytes": 282397,
+      "sha256": "5a27b17c7d9e63d976b0a9147ea43c6dbcaa193311142a00f2a6f6ca3fc237ca",
+      "captured_at": "2026-12-14T14:27:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\b\\M5_IMP_B_probe_02.png",
+      "bytes": 597810,
+      "sha256": "d7f710f602f934271e1c287d7977728c19ee38b5a315d27d1ce81c5d8d454f52",
+      "captured_at": "2026-12-14T14:27:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\b\\M5_IMP_B_probe_03.png",
+      "bytes": 503519,
+      "sha256": "7b08afbb36935dfdf1d1b7cec960907cbe40385f66f12720ed6b0b5b47cbe6d0",
+      "captured_at": "2026-12-14T14:27:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\b\\m5imp-20-persist-after-relaunch.png",
+      "bytes": 597810,
+      "sha256": "d7f710f602f934271e1c287d7977728c19ee38b5a315d27d1ce81c5d8d454f52",
+      "captured_at": "2026-12-14T14:27:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_01.png",
+      "bytes": 284741,
+      "sha256": "4a7e9e3a9371baade392f077ae821da4fe46f78d6964f0dce92e3a509d434f02",
+      "captured_at": "2026-12-14T14:30:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_02.png",
+      "bytes": 599755,
+      "sha256": "89be4a9f6e2f5141364e6f1e73a7980f463b238999f3d57cbd9912ccaa92b3b0",
+      "captured_at": "2026-12-14T14:30:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_03.png",
+      "bytes": 996610,
+      "sha256": "64611708fea6e3fc9cb744b9ed57e3a9bb821d69c3e6c41af09bee8c93c851a6",
+      "captured_at": "2026-12-14T14:30:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_04.png",
+      "bytes": 431528,
+      "sha256": "e4aa0a8efce3088388f5c2995aa42456ff78603d133953b842132ff290759c4a",
+      "captured_at": "2026-12-14T14:30:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_05.png",
+      "bytes": 527377,
+      "sha256": "26eec89e23c305ce84bf6d7cb767a455a8ece7f1015d881c2fa831e77246b24d",
+      "captured_at": "2026-12-14T14:30:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_06.png",
+      "bytes": 737324,
+      "sha256": "924fc605e1c557621c32fc8ed736e54120685f122ba2e5d82924576635b2c1d4",
+      "captured_at": "2026-12-14T14:30:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_07.png",
+      "bytes": 736912,
+      "sha256": "7c2f9f0573f899d2307ee72b77026eb5aeeb0fbf7937749e49cda75e802727a7",
+      "captured_at": "2026-12-14T14:30:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_08.png",
+      "bytes": 737343,
+      "sha256": "f58017165d48168dc9f5891b6c9e2c05a44ce41807bf834f24907be98f0f8679",
+      "captured_at": "2026-12-14T14:30:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_09.png",
+      "bytes": 601090,
+      "sha256": "fdc175aa0067a6aea4c720c118a66dedcf8746ad992226cc59223dddfc49c069",
+      "captured_at": "2026-12-14T14:30:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_10.png",
+      "bytes": 997111,
+      "sha256": "9a76b0892a061ae6323e1692eed38686aa5e0aec93df3645429223ef5f01fa67",
+      "captured_at": "2026-12-14T14:31:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_11.png",
+      "bytes": 432580,
+      "sha256": "06ff8f9ae3961b95506112e858c6a66ea1244cbf8860a6f2798ecbe9130e734d",
+      "captured_at": "2026-12-14T14:31:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_12.png",
+      "bytes": 432580,
+      "sha256": "06ff8f9ae3961b95506112e858c6a66ea1244cbf8860a6f2798ecbe9130e734d",
+      "captured_at": "2026-12-14T14:31:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_13.png",
+      "bytes": 503470,
+      "sha256": "92e24f40eb41c99b1652f66147a48b19ff44493a2261c70744d5b82e54da3ad5",
+      "captured_at": "2026-12-14T14:31:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_14.png",
+      "bytes": 501251,
+      "sha256": "924d1b71c855b8944aeaa4b55be6fb0a51e9a45b47332f6de77b13a59146e750",
+      "captured_at": "2026-12-14T14:31:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_15.png",
+      "bytes": 552097,
+      "sha256": "81770f7c079f6e21c2e416d56fe17224ed35d237c00409af7402555c30840ff6",
+      "captured_at": "2026-12-14T14:31:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_16.png",
+      "bytes": 505413,
+      "sha256": "117e6f0e04f8d9a9c42a2d8937690297835aa5d2077dc44e6a159bbe71c0fd42",
+      "captured_at": "2026-12-14T14:31:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_17.png",
+      "bytes": 997111,
+      "sha256": "9a76b0892a061ae6323e1692eed38686aa5e0aec93df3645429223ef5f01fa67",
+      "captured_at": "2026-12-14T14:31:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_18.png",
+      "bytes": 432580,
+      "sha256": "06ff8f9ae3961b95506112e858c6a66ea1244cbf8860a6f2798ecbe9130e734d",
+      "captured_at": "2026-12-14T14:31:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_19.png",
+      "bytes": 432580,
+      "sha256": "06ff8f9ae3961b95506112e858c6a66ea1244cbf8860a6f2798ecbe9130e734d",
+      "captured_at": "2026-12-14T14:31:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-60-editor.png",
+      "bytes": 431528,
+      "sha256": "e4aa0a8efce3088388f5c2995aa42456ff78603d133953b842132ff290759c4a",
+      "captured_at": "2026-12-14T14:30:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-61-edited-and-locked.png",
+      "bytes": 745450,
+      "sha256": "bbeaaa40e6cf67f828bbddec272bc00db07df33ffbfe9ae8d5f48386e1d42bc5",
+      "captured_at": "2026-12-14T14:30:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-62-after-save.png",
+      "bytes": 737324,
+      "sha256": "924fc605e1c557621c32fc8ed736e54120685f122ba2e5d82924576635b2c1d4",
+      "captured_at": "2026-12-14T14:30:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-63-reopened.png",
+      "bytes": 432580,
+      "sha256": "06ff8f9ae3961b95506112e858c6a66ea1244cbf8860a6f2798ecbe9130e734d",
+      "captured_at": "2026-12-14T14:31:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-64-alignment-panel.png",
+      "bytes": 501251,
+      "sha256": "924d1b71c855b8944aeaa4b55be6fb0a51e9a45b47332f6de77b13a59146e750",
+      "captured_at": "2026-12-14T14:31:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-65-after-rematch.png",
+      "bytes": 552097,
+      "sha256": "81770f7c079f6e21c2e416d56fe17224ed35d237c00409af7402555c30840ff6",
+      "captured_at": "2026-12-14T14:31:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c\\m5imp-66-after-rematch-reopen.png",
+      "bytes": 432580,
+      "sha256": "06ff8f9ae3961b95506112e858c6a66ea1244cbf8860a6f2798ecbe9130e734d",
+      "captured_at": "2026-12-14T14:31:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_01.png",
+      "bytes": 283739,
+      "sha256": "015978e3d246ba9c353ddbbb8556c1389e291d34a0b76f9f4d477e5c030adc1f",
+      "captured_at": "2026-12-14T14:46:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_02.png",
+      "bytes": 954869,
+      "sha256": "85ecb7754038411afedfa2ff4e8f7613aec4000cf090b5806647ac0f4495dbc3",
+      "captured_at": "2026-12-14T14:46:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_03.png",
+      "bytes": 594529,
+      "sha256": "9a544039b394f7cdf057ad27bb4e8bee63d91e0fefc8d7e5770089871fffc924",
+      "captured_at": "2026-12-14T14:46:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_04.png",
+      "bytes": 594529,
+      "sha256": "9a544039b394f7cdf057ad27bb4e8bee63d91e0fefc8d7e5770089871fffc924",
+      "captured_at": "2026-12-14T14:46:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_05.png",
+      "bytes": 737269,
+      "sha256": "8ee13167e596c22ebc0516ef9040c608d9e77fb9c10ff849ef251ee32de9ee9a",
+      "captured_at": "2026-12-14T14:46:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_06.png",
+      "bytes": 813081,
+      "sha256": "ac2cc016f1d2a78be23841f369fc8d25214d324602cfd59995cb15e59edaa35a",
+      "captured_at": "2026-12-14T14:46:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_07.png",
+      "bytes": 495939,
+      "sha256": "80bbd5e36adad600a32185681745306796b6c13fe20c8cd828a5a2f0a643d1de",
+      "captured_at": "2026-12-14T14:47:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_08.png",
+      "bytes": 495460,
+      "sha256": "ab27846f99bfe7df04ff36ce1be7262bf627b5016612ed58d8e88efa8cd54781",
+      "captured_at": "2026-12-14T14:47:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_09.png",
+      "bytes": 495406,
+      "sha256": "7b1433d0796485f00ef8e38a3bac4fad7f25b95351297de733447cc50b4d6b74",
+      "captured_at": "2026-12-14T14:47:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_10.png",
+      "bytes": 495406,
+      "sha256": "7b1433d0796485f00ef8e38a3bac4fad7f25b95351297de733447cc50b4d6b74",
+      "captured_at": "2026-12-14T14:47:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_11.png",
+      "bytes": 496931,
+      "sha256": "67627126db2e3785e249b94d596e42c87fcb86f0f78ac5752b29bbe26cb0ba05",
+      "captured_at": "2026-12-14T14:47:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_12.png",
+      "bytes": 1027913,
+      "sha256": "ee5b89f7654b02bb29a7fc50ce25815633fd1e873070b4be830346ad15361ca8",
+      "captured_at": "2026-12-14T14:47:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_13.png",
+      "bytes": 417536,
+      "sha256": "28957b62894a1fcb325a0e50838fd5482a6393d39619cc7602790ae2b93166cd",
+      "captured_at": "2026-12-14T14:47:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_14.png",
+      "bytes": 724095,
+      "sha256": "34d8820ac1749cbea528238cbe6004053836ad4d3032ce24bb58aae448a195fd",
+      "captured_at": "2026-12-14T14:47:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_15.png",
+      "bytes": 724718,
+      "sha256": "76f5597621e0114c394f53eef41f9af14618119eae0b5df73fdd1fdd36cd1d32",
+      "captured_at": "2026-12-14T14:47:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_16.png",
+      "bytes": 591912,
+      "sha256": "251402dd3fa0e59a954c7820bc8b03d61a5be49e2f36e2dffa8cf3aa034bd875",
+      "captured_at": "2026-12-14T14:47:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_17.png",
+      "bytes": 1030434,
+      "sha256": "fd9c67044a970b11449ecea81b59a9284121d7318d089bf78c0ccde9d02d3bb9",
+      "captured_at": "2026-12-14T14:47:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_18.png",
+      "bytes": 422094,
+      "sha256": "c54d291d21aa89e59f510985a13bb361719406214625bfdecf8952c9fc852ff6",
+      "captured_at": "2026-12-14T14:48:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_19.png",
+      "bytes": 503393,
+      "sha256": "811f0be551d0033565902388bc6fab9e4c7c350ff1de4f37e31ef0b708210d3e",
+      "captured_at": "2026-12-14T14:48:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_20.png",
+      "bytes": 552304,
+      "sha256": "6e6a9d0f80563fc7bd4bf9e1e19b9ff47a6a1457aa9007576bd56478cd0e7148",
+      "captured_at": "2026-12-14T14:48:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_21.png",
+      "bytes": 499841,
+      "sha256": "3398e0585deb9687da740c3e7fe9a4f33c292281e1bbda22809a3aa3b21bd6bd",
+      "captured_at": "2026-12-14T14:48:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_22.png",
+      "bytes": 1033237,
+      "sha256": "793649aebba4deab8a05431583c525b265129e546a568e5d04a173cb0e8c59eb",
+      "captured_at": "2026-12-14T14:48:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_23.png",
+      "bytes": 422094,
+      "sha256": "c54d291d21aa89e59f510985a13bb361719406214625bfdecf8952c9fc852ff6",
+      "captured_at": "2026-12-14T14:48:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_24.png",
+      "bytes": 422094,
+      "sha256": "c54d291d21aa89e59f510985a13bb361719406214625bfdecf8952c9fc852ff6",
+      "captured_at": "2026-12-14T14:48:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c20-imported.png",
+      "bytes": 495406,
+      "sha256": "7b1433d0796485f00ef8e38a3bac4fad7f25b95351297de733447cc50b4d6b74",
+      "captured_at": "2026-12-14T14:47:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c21-menu.png",
+      "bytes": 1027913,
+      "sha256": "ee5b89f7654b02bb29a7fc50ce25815633fd1e873070b4be830346ad15361ca8",
+      "captured_at": "2026-12-14T14:47:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c22-editor.png",
+      "bytes": 417536,
+      "sha256": "28957b62894a1fcb325a0e50838fd5482a6393d39619cc7602790ae2b93166cd",
+      "captured_at": "2026-12-14T14:47:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c23-title-x.png",
+      "bytes": 520334,
+      "sha256": "da59e6aaa5e5a76953839f3b0a8be13a0bc3bb34ce5f4e96fdd3f69c2331f430",
+      "captured_at": "2026-12-14T14:47:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c24-before-rematch.png",
+      "bytes": 503647,
+      "sha256": "26eb3dfa07aa259d9453e48dfc4859ea4eba9289b0767f7ff7ae45f10f5b3920",
+      "captured_at": "2026-12-14T14:48:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c25-after-rematch.png",
+      "bytes": 552304,
+      "sha256": "6e6a9d0f80563fc7bd4bf9e1e19b9ff47a6a1457aa9007576bd56478cd0e7148",
+      "captured_at": "2026-12-14T14:48:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\c2\\m5imp-c26-after-rematch-reopen.png",
+      "bytes": 422094,
+      "sha256": "c54d291d21aa89e59f510985a13bb361719406214625bfdecf8952c9fc852ff6",
+      "captured_at": "2026-12-14T14:48:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_01.png",
+      "bytes": 284330,
+      "sha256": "7d9a2d962a0198f6802b94375de6ee4f9ae5e7dd42e6c3aa7af12d5d1331964b",
+      "captured_at": "2026-12-14T14:32:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_02.png",
+      "bytes": 600945,
+      "sha256": "3916a1937799e1e61081e0444eedcfca630baa2674780a8c57323d332dfcab1e",
+      "captured_at": "2026-12-14T14:32:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_03.png",
+      "bytes": 1001215,
+      "sha256": "6fa1a6a8647dfb50a031d20bfb8e7b65272152c2b99e2c2a51f057484629dbfa",
+      "captured_at": "2026-12-14T14:32:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_04.png",
+      "bytes": 432129,
+      "sha256": "ca7e1f5317dd338ca4cae1e87d144cf6b94aa17fd6f42bf1d9a1f953b07f508e",
+      "captured_at": "2026-12-14T14:32:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_05.png",
+      "bytes": 524245,
+      "sha256": "e8a8ecfae8e2be80c0608c2939e9faeb046fe72a87e2de1acfec5c6f0c34e75c",
+      "captured_at": "2026-12-14T14:32:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_06.png",
+      "bytes": 734303,
+      "sha256": "d2d9ca91f3149fba413321610f5840227d1e634b0125a52b57ed8ae2748dcf1f",
+      "captured_at": "2026-12-14T14:32:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_07.png",
+      "bytes": 602026,
+      "sha256": "0ff4d98b3f3e5a53c94676d948c7a312acf3a3de1e874699c34c661c0bc583da",
+      "captured_at": "2026-12-14T14:32:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_08.png",
+      "bytes": 1002051,
+      "sha256": "8a0ffb00ababe26158db2682aa6e9502d6ea725d72d4155bf5b12f94a129e27f",
+      "captured_at": "2026-12-14T14:32:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_09.png",
+      "bytes": 434070,
+      "sha256": "f25d0e80ec60fbaeb3c885a99ff4cb001b0983907be9263826a5d9a36228fb21",
+      "captured_at": "2026-12-14T14:32:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_10.png",
+      "bytes": 504535,
+      "sha256": "fdd521350ebd4f6e39f317bd98a58bff9ee700944f3ce298ed35a737151b6516",
+      "captured_at": "2026-12-14T14:32:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_11.png",
+      "bytes": 502299,
+      "sha256": "1378bbdcd07f65b9680e86edd722876d0097fe7abb44297a4002ebe136e5dc3f",
+      "captured_at": "2026-12-14T14:32:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_12.png",
+      "bytes": 502299,
+      "sha256": "1378bbdcd07f65b9680e86edd722876d0097fe7abb44297a4002ebe136e5dc3f",
+      "captured_at": "2026-12-14T14:32:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_13.png",
+      "bytes": 551507,
+      "sha256": "8fbaf99cf0867eea5c85e504aa7ff3f082c3c48c41e7fba921a2bfc94133d814",
+      "captured_at": "2026-12-14T14:33:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_14.png",
+      "bytes": 551507,
+      "sha256": "8fbaf99cf0867eea5c85e504aa7ff3f082c3c48c41e7fba921a2bfc94133d814",
+      "captured_at": "2026-12-14T14:33:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_15.png",
+      "bytes": 551507,
+      "sha256": "8fbaf99cf0867eea5c85e504aa7ff3f082c3c48c41e7fba921a2bfc94133d814",
+      "captured_at": "2026-12-14T14:33:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_16.png",
+      "bytes": 507144,
+      "sha256": "056592e9fc22bf536b83a9b680eae96082cf7f5b8de182019e2fd6683e0cff1d",
+      "captured_at": "2026-12-14T14:33:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\m5imp-70-alignment-mismatch.png",
+      "bytes": 502299,
+      "sha256": "1378bbdcd07f65b9680e86edd722876d0097fe7abb44297a4002ebe136e5dc3f",
+      "captured_at": "2026-12-14T14:32:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\m5imp-71-after-adopt.png",
+      "bytes": 551507,
+      "sha256": "8fbaf99cf0867eea5c85e504aa7ff3f082c3c48c41e7fba921a2bfc94133d814",
+      "captured_at": "2026-12-14T14:33:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\d\\m5imp-72-downloads-after-adopt.png",
+      "bytes": 507144,
+      "sha256": "056592e9fc22bf536b83a9b680eae96082cf7f5b8de182019e2fd6683e0cff1d",
+      "captured_at": "2026-12-14T14:33:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_01.png",
+      "bytes": 283256,
+      "sha256": "711031be0600213cf48ab1a9ca4864bf0fd6888b26349592f651a261295e32c3",
+      "captured_at": "2026-12-14T14:34:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_02.png",
+      "bytes": 600235,
+      "sha256": "8d99322cd095a497a8eb4aeb28ee4aeb905f90d73fa4a6d300d71105c69b10d2",
+      "captured_at": "2026-12-14T14:34:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_03.png",
+      "bytes": 998554,
+      "sha256": "1f978d807723871763bebdbabcbef1f0d61072058794f09d48fffce795e322fd",
+      "captured_at": "2026-12-14T14:34:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_04.png",
+      "bytes": 998554,
+      "sha256": "1f978d807723871763bebdbabcbef1f0d61072058794f09d48fffce795e322fd",
+      "captured_at": "2026-12-14T14:34:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_05.png",
+      "bytes": 433357,
+      "sha256": "ed67290a5a2b71f605fe864faa7e230b772d6adecff4b420ab3b39f898041176",
+      "captured_at": "2026-12-14T14:34:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_06.png",
+      "bytes": 503806,
+      "sha256": "cffde2a72a3d8e73a8e119f35c93c7acb3ef5dbf24924820744d6480c374d5e2",
+      "captured_at": "2026-12-14T14:34:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_07.png",
+      "bytes": 501874,
+      "sha256": "3ad34c5da213e93d8f1e63c2ed229e77935ddc3bb832f8eff56559ff206950e1",
+      "captured_at": "2026-12-14T14:34:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_08.png",
+      "bytes": 557037,
+      "sha256": "d97a57d48c800269b1ece4dcdcb7aee18a68c33a0726098bbc658bb62908bdac",
+      "captured_at": "2026-12-14T14:34:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_09.png",
+      "bytes": 557037,
+      "sha256": "d97a57d48c800269b1ece4dcdcb7aee18a68c33a0726098bbc658bb62908bdac",
+      "captured_at": "2026-12-14T14:34:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\M5_IMP_E_probe_10.png",
+      "bytes": 557368,
+      "sha256": "b64529a42183e7232afcab3b314a1d1c753ad52d21e8599ff27fd5351fbfd464",
+      "captured_at": "2026-12-14T14:35:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\m5imp-40-downloads-before-writeback.png",
+      "bytes": 600235,
+      "sha256": "8d99322cd095a497a8eb4aeb28ee4aeb905f90d73fa4a6d300d71105c69b10d2",
+      "captured_at": "2026-12-14T14:34:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\m5imp-41-context-menu.png",
+      "bytes": 998554,
+      "sha256": "1f978d807723871763bebdbabcbef1f0d61072058794f09d48fffce795e322fd",
+      "captured_at": "2026-12-14T14:34:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\m5imp-42-editor.png",
+      "bytes": 433357,
+      "sha256": "ed67290a5a2b71f605fe864faa7e230b772d6adecff4b420ab3b39f898041176",
+      "captured_at": "2026-12-14T14:34:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\m5imp-42b-before-writeback.png",
+      "bytes": 503203,
+      "sha256": "78e76b62089508d8256a99b758eb640596ca02beafe17630467b38f1430c4b83",
+      "captured_at": "2026-12-14T14:34:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\e\\m5imp-43-writeback-report.png",
+      "bytes": 557037,
+      "sha256": "d97a57d48c800269b1ece4dcdcb7aee18a68c33a0726098bbc658bb62908bdac",
+      "captured_at": "2026-12-14T14:34:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_01.png",
+      "bytes": 284268,
+      "sha256": "eb39227a5a3029ef1c9c0a7e24a90d00d8ad841eee9a428eaee1e8bfb03b4cd0",
+      "captured_at": "2026-12-14T14:35:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_02.png",
+      "bytes": 600906,
+      "sha256": "29649974f84f88073c4e81993375511d89ed138eb2b34c6226e4dc7d49d83c14",
+      "captured_at": "2026-12-14T14:35:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_03.png",
+      "bytes": 1034002,
+      "sha256": "8dde153f3d0ea0dc176a7f238162a59ea4beb8a7f2e4a860bd845a4c002efb46",
+      "captured_at": "2026-12-14T14:35:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_04.png",
+      "bytes": 878756,
+      "sha256": "4734bfcfa874c9f79a02ea596b636ec38b44c309a2cf3bdf17775dce6c7fc8ef",
+      "captured_at": "2026-12-14T14:35:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_05.png",
+      "bytes": 898519,
+      "sha256": "f7aea92687e2f07d2568679cdd0af6c7be5b1e273f9a8f268925788643d55acb",
+      "captured_at": "2026-12-14T14:36:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_06.png",
+      "bytes": 601516,
+      "sha256": "cb0ebcdd206f4400eec42a37d76527c174787df18499bd0dfda15a34c067f897",
+      "captured_at": "2026-12-14T14:36:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_07.png",
+      "bytes": 1034763,
+      "sha256": "a8fa32a5ace64a25ebfbb81f7ce14be17474eb947e7a010150ae378475eb711f",
+      "captured_at": "2026-12-14T14:36:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_08.png",
+      "bytes": 502711,
+      "sha256": "83742978de30dc8129ed364ab104680c0a358eea8fc638d5e25874d876d7aca7",
+      "captured_at": "2026-12-14T14:36:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_09.png",
+      "bytes": 510031,
+      "sha256": "7fd817e24d56a272b8b9b406f958cc7f630811d464d24bb9c42e76b51325fe95",
+      "captured_at": "2026-12-14T14:36:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_10.png",
+      "bytes": 510031,
+      "sha256": "7fd817e24d56a272b8b9b406f958cc7f630811d464d24bb9c42e76b51325fe95",
+      "captured_at": "2026-12-14T14:36:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\m5imp-90-wav-menu.png",
+      "bytes": 1034002,
+      "sha256": "8dde153f3d0ea0dc176a7f238162a59ea4beb8a7f2e4a860bd845a4c002efb46",
+      "captured_at": "2026-12-14T14:35:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\m5imp-91-wav-editor.png",
+      "bytes": 435248,
+      "sha256": "a1636795be6f3629711431882e5ed13dfe65d0511026b77d9dd3ff920474914f",
+      "captured_at": "2026-12-14T14:35:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\m5imp-92-wav-editor-lyrics.png",
+      "bytes": 774275,
+      "sha256": "8a929a382349677d5e2034b539ea9df59037b9ce652e5a08560ac27cc0ebc3f7",
+      "captured_at": "2026-12-14T14:35:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\m5imp-93-wav-alignment.png",
+      "bytes": 503563,
+      "sha256": "00a47de9208f002ed65a40d5d5b95ca8b54d252d1677a29d4669e633888b25a3",
+      "captured_at": "2026-12-14T14:36:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\f\\m5imp-94-wav-sidecar-only.png",
+      "bytes": 510031,
+      "sha256": "7fd817e24d56a272b8b9b406f958cc7f630811d464d24bb9c42e76b51325fe95",
+      "captured_at": "2026-12-14T14:36:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_01.png",
+      "bytes": 285597,
+      "sha256": "bdd034bd9a1ef097bcfb0a321515b1df303618801123dc815e823acbacc2519f",
+      "captured_at": "2026-12-14T14:36:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_02.png",
+      "bytes": 600492,
+      "sha256": "9a4b2175d2eb7a69449781eba1192833ce77a30c519d758d6dc1a158336c65a5",
+      "captured_at": "2026-12-14T14:37:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_03.png",
+      "bytes": 511765,
+      "sha256": "d861272bad1dbfa02aa6e0ee7062af8b1e544fbe8d7b53f59c1ac7a805f5c83c",
+      "captured_at": "2026-12-14T14:37:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_04.png",
+      "bytes": 513922,
+      "sha256": "f967c8596eb50ca1355463a5df16af1287bb2b993d25a8f343492926f990324c",
+      "captured_at": "2026-12-14T14:37:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_05.png",
+      "bytes": 516424,
+      "sha256": "85ffe26c2f2d2a4a0c02628933b2af82ccd0fea8a91ac7018b8f27048f4b1432",
+      "captured_at": "2026-12-14T14:37:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_06.png",
+      "bytes": 1005313,
+      "sha256": "f9fa1beae233ea6fb8cabb03af2b97d9fd732e6ff0a0b2ef4f9ad308dcbf73d3",
+      "captured_at": "2026-12-14T14:37:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_07.png",
+      "bytes": 1005313,
+      "sha256": "f9fa1beae233ea6fb8cabb03af2b97d9fd732e6ff0a0b2ef4f9ad308dcbf73d3",
+      "captured_at": "2026-12-14T14:37:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_08.png",
+      "bytes": 191323,
+      "sha256": "918e9e2e01b90ddf077ff4ac8c0e9ddcb771bc31e3d6155b854c2ed6d7976390",
+      "captured_at": "2026-12-14T14:37:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_09.png",
+      "bytes": 191234,
+      "sha256": "b3c9c600f6e0327cfaaaff74e1dd906a876331d38b7aa5eaf1068a1c84e6eb74",
+      "captured_at": "2026-12-14T14:37:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\M5_IMP_G_probe_10.png",
+      "bytes": 191234,
+      "sha256": "b3c9c600f6e0327cfaaaff74e1dd906a876331d38b7aa5eaf1068a1c84e6eb74",
+      "captured_at": "2026-12-14T14:37:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\m5imp-a0-edit-mode.png",
+      "bytes": 511765,
+      "sha256": "d861272bad1dbfa02aa6e0ee7062af8b1e544fbe8d7b53f59c1ac7a805f5c83c",
+      "captured_at": "2026-12-14T14:37:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\m5imp-a1-selected-two.png",
+      "bytes": 516424,
+      "sha256": "85ffe26c2f2d2a4a0c02628933b2af82ccd0fea8a91ac7018b8f27048f4b1432",
+      "captured_at": "2026-12-14T14:37:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\m5imp-a2-menu.png",
+      "bytes": 1005313,
+      "sha256": "f9fa1beae233ea6fb8cabb03af2b97d9fd732e6ff0a0b2ef4f9ad308dcbf73d3",
+      "captured_at": "2026-12-14T14:37:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\m5imp-a3-batch-sheet.png",
+      "bytes": 190924,
+      "sha256": "6c99a36bade2018fc2592f590d2f2dbfa3c69dfbb617b4841a14a37ffaa8ba2d",
+      "captured_at": "2026-12-14T14:37:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\m5imp-a4-batch-result.png",
+      "bytes": 191234,
+      "sha256": "b3c9c600f6e0327cfaaaff74e1dd906a876331d38b7aa5eaf1068a1c84e6eb74",
+      "captured_at": "2026-12-14T14:37:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\g\\m5imp-a5-back-to-downloads.png",
+      "bytes": 612235,
+      "sha256": "b6be4a94d08dd47ef8eedeea246ec5675461819054507cb2db1d6d811f9c7104",
+      "captured_at": "2026-12-14T14:37:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_01.png",
+      "bytes": 283514,
+      "sha256": "d13b7f38b08c21e59df45fa431dbd9f18d201795c7d188a3d013ea646db85b0a",
+      "captured_at": "2026-12-14T14:37:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_02.png",
+      "bytes": 957618,
+      "sha256": "c21573c67cb44f1f1880d5f0bd6291b113dbed7e5c8382da8b77950bdb82f48f",
+      "captured_at": "2026-12-14T14:38:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_03.png",
+      "bytes": 595551,
+      "sha256": "e86a7a528d091850d44bf2bf0752462af4162feb41113855d7db80b1eb4bf12e",
+      "captured_at": "2026-12-14T14:38:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_04.png",
+      "bytes": 595551,
+      "sha256": "e86a7a528d091850d44bf2bf0752462af4162feb41113855d7db80b1eb4bf12e",
+      "captured_at": "2026-12-14T14:38:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_05.png",
+      "bytes": 754134,
+      "sha256": "4fcd2afa9e538560a39cb1a40335647ce039a260f2684d7562a7cda128dfa202",
+      "captured_at": "2026-12-14T14:38:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_06.png",
+      "bytes": 820734,
+      "sha256": "38e9bb1fa602d69ccd5e3df047694ff58ec8846baf2905095a532f65126627d9",
+      "captured_at": "2026-12-14T14:38:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_07.png",
+      "bytes": 498207,
+      "sha256": "2d1ad66a65947b3aef72c3ebb991f1d5f25db6e28a1474daa9b0d28a615b0179",
+      "captured_at": "2026-12-14T14:38:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_08.png",
+      "bytes": 497813,
+      "sha256": "60dedc90fe287432d0ba3186bf76645d2a69e834b2c0f829bbc2e7501a53ebeb",
+      "captured_at": "2026-12-14T14:38:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_09.png",
+      "bytes": 504473,
+      "sha256": "7352eb7eefd70b3845cc0b792b6d0d9766f886ea94da52daedf3937f49cabadc",
+      "captured_at": "2026-12-14T14:38:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_10.png",
+      "bytes": 504473,
+      "sha256": "7352eb7eefd70b3845cc0b792b6d0d9766f886ea94da52daedf3937f49cabadc",
+      "captured_at": "2026-12-14T14:38:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_11.png",
+      "bytes": 507355,
+      "sha256": "ee09164d5a8c62e1941536ea66b3a5eb8bafdcb66a3c1d071cf070c48fc4b894",
+      "captured_at": "2026-12-14T14:38:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\M5_IMP_H_probe_12.png",
+      "bytes": 507355,
+      "sha256": "ee09164d5a8c62e1941536ea66b3a5eb8bafdcb66a3c1d071cf070c48fc4b894",
+      "captured_at": "2026-12-14T14:38:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\m5imp-b0-dedupe-row.png",
+      "bytes": 820734,
+      "sha256": "38e9bb1fa602d69ccd5e3df047694ff58ec8846baf2905095a532f65126627d9",
+      "captured_at": "2026-12-14T14:38:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\m5imp-b0b-dedupe-selected.png",
+      "bytes": 498207,
+      "sha256": "2d1ad66a65947b3aef72c3ebb991f1d5f25db6e28a1474daa9b0d28a615b0179",
+      "captured_at": "2026-12-14T14:38:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\m5imp-b1-dedupe-report.png",
+      "bytes": 504473,
+      "sha256": "7352eb7eefd70b3845cc0b792b6d0d9766f886ea94da52daedf3937f49cabadc",
+      "captured_at": "2026-12-14T14:38:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\h\\m5imp-b2-downloads-after-dedupe.png",
+      "bytes": 507355,
+      "sha256": "ee09164d5a8c62e1941536ea66b3a5eb8bafdcb66a3c1d071cf070c48fc4b894",
+      "captured_at": "2026-12-14T14:38:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_01.png",
+      "bytes": 285449,
+      "sha256": "4b70c605efc9e7d5bfaa41565a2399306531d0a674779162ff4ae2855940315d",
+      "captured_at": "2026-12-14T14:39:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_02.png",
+      "bytes": 957049,
+      "sha256": "5bb08e7d1dac85683de48a0a3d1706040e6081bb313e100dc8b08a6bd89590f4",
+      "captured_at": "2026-12-14T14:39:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_03.png",
+      "bytes": 491881,
+      "sha256": "c97d2acd26c95e3075cee5c9a21c52ed9ea37382cc83067c254cab15781944d3",
+      "captured_at": "2026-12-14T14:39:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_04.png",
+      "bytes": 491881,
+      "sha256": "c97d2acd26c95e3075cee5c9a21c52ed9ea37382cc83067c254cab15781944d3",
+      "captured_at": "2026-12-14T14:39:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_05.png",
+      "bytes": 491881,
+      "sha256": "c97d2acd26c95e3075cee5c9a21c52ed9ea37382cc83067c254cab15781944d3",
+      "captured_at": "2026-12-14T14:39:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_06.png",
+      "bytes": 510677,
+      "sha256": "169f17559a30f0bbf46679e67b89d0c55325aadc10c693d24a1fe015f0a1b123",
+      "captured_at": "2026-12-14T14:39:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_07.png",
+      "bytes": 578942,
+      "sha256": "debed5c9b2c88dc2fd0640656e183650b19ae0b91f996ffaf2290be69ade7f75",
+      "captured_at": "2026-12-14T14:39:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_08.png",
+      "bytes": 578942,
+      "sha256": "debed5c9b2c88dc2fd0640656e183650b19ae0b91f996ffaf2290be69ade7f75",
+      "captured_at": "2026-12-14T14:39:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_09.png",
+      "bytes": 578942,
+      "sha256": "debed5c9b2c88dc2fd0640656e183650b19ae0b91f996ffaf2290be69ade7f75",
+      "captured_at": "2026-12-14T14:39:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_10.png",
+      "bytes": 578942,
+      "sha256": "debed5c9b2c88dc2fd0640656e183650b19ae0b91f996ffaf2290be69ade7f75",
+      "captured_at": "2026-12-14T14:39:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_11.png",
+      "bytes": 967634,
+      "sha256": "51f81a58979cfce263326f479a7339c297eb23842670ad06cbde54da0995617c",
+      "captured_at": "2026-12-14T14:39:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_12.png",
+      "bytes": 967634,
+      "sha256": "51f81a58979cfce263326f479a7339c297eb23842670ad06cbde54da0995617c",
+      "captured_at": "2026-12-14T14:39:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_13.png",
+      "bytes": 574234,
+      "sha256": "1687ad839c8e1fdc43de169d2a6d8377fc17fd5cf03deb434789243f8c0522b5",
+      "captured_at": "2026-12-14T14:40:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_14.png",
+      "bytes": 574234,
+      "sha256": "1687ad839c8e1fdc43de169d2a6d8377fc17fd5cf03deb434789243f8c0522b5",
+      "captured_at": "2026-12-14T14:40:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_15.png",
+      "bytes": 505687,
+      "sha256": "fa783e3e02d93c5c9d1cfb524e10e9ec9237dcd214b670101d8776ec21945f5d",
+      "captured_at": "2026-12-14T14:40:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\M5_IMP_I_probe_16.png",
+      "bytes": 505687,
+      "sha256": "fa783e3e02d93c5c9d1cfb524e10e9ec9237dcd214b670101d8776ec21945f5d",
+      "captured_at": "2026-12-14T14:40:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\m5imp-80-storage-audit-top.png",
+      "bytes": 491881,
+      "sha256": "c97d2acd26c95e3075cee5c9a21c52ed9ea37382cc83067c254cab15781944d3",
+      "captured_at": "2026-12-14T14:39:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\m5imp-81-storage-audit-garbage.png",
+      "bytes": 510677,
+      "sha256": "169f17559a30f0bbf46679e67b89d0c55325aadc10c693d24a1fe015f0a1b123",
+      "captured_at": "2026-12-14T14:39:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\m5imp-82-clean-confirm.png",
+      "bytes": 967634,
+      "sha256": "51f81a58979cfce263326f479a7339c297eb23842670ad06cbde54da0995617c",
+      "captured_at": "2026-12-14T14:39:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\m5imp-83-after-clean.png",
+      "bytes": 574234,
+      "sha256": "1687ad839c8e1fdc43de169d2a6d8377fc17fd5cf03deb434789243f8c0522b5",
+      "captured_at": "2026-12-14T14:40:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\i\\m5imp-84-back-to-downloads.png",
+      "bytes": 505687,
+      "sha256": "fa783e3e02d93c5c9d1cfb524e10e9ec9237dcd214b670101d8776ec21945f5d",
+      "captured_at": "2026-12-14T14:40:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_01.png",
+      "bytes": 284770,
+      "sha256": "fe31a3618bc25153b80bea7085c5ccebe463d9653a5f74a6b144bb66d9364ed5",
+      "captured_at": "2026-12-14T14:28:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_02.png",
+      "bytes": 954048,
+      "sha256": "f6d4a84b0b0fb67b677bbdec69f249662a5ced9e7985d94e2a15f9681387e962",
+      "captured_at": "2026-12-14T14:28:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_03.png",
+      "bytes": 954048,
+      "sha256": "f6d4a84b0b0fb67b677bbdec69f249662a5ced9e7985d94e2a15f9681387e962",
+      "captured_at": "2026-12-14T14:28:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_04.png",
+      "bytes": 953594,
+      "sha256": "e14563267aa6915bc1f1f98963dbd3ad22d8488bfc2aaf40d615f368d0e9bcf3",
+      "captured_at": "2026-12-14T14:29:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q\\m5imp-q0-queue-before-run.png",
+      "bytes": 954048,
+      "sha256": "f6d4a84b0b0fb67b677bbdec69f249662a5ced9e7985d94e2a15f9681387e962",
+      "captured_at": "2026-12-14T14:28:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q\\m5imp-q1-queue-after-failed-attempt.png",
+      "bytes": 953594,
+      "sha256": "e14563267aa6915bc1f1f98963dbd3ad22d8488bfc2aaf40d615f368d0e9bcf3",
+      "captured_at": "2026-12-14T14:29:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q2\\M5_IMP_Q2_probe_01.png",
+      "bytes": 284489,
+      "sha256": "27e0f9079959faee268634482c82133a0558a2efa131cb947651554289515b63",
+      "captured_at": "2026-12-14T14:29:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q2\\M5_IMP_Q2_probe_02.png",
+      "bytes": 953594,
+      "sha256": "e14563267aa6915bc1f1f98963dbd3ad22d8488bfc2aaf40d615f368d0e9bcf3",
+      "captured_at": "2026-12-14T14:29:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M5\\device\\import\\q2\\m5imp-q2-queue-after-relaunch.png",
+      "bytes": 953594,
+      "sha256": "e14563267aa6915bc1f1f98963dbd3ad22d8488bfc2aaf40d615f368d0e9bcf3",
+      "captured_at": "2026-12-14T14:29:47+00:00"
     }
   ],
   "declarations": {
@@ -1542,38 +3302,38 @@
   "ci": {
     "ok": true,
     "workflow": "iOS v3",
-    "run_number": 43,
-    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49268768238",
-    "head_sha": "464f544dbfbe26f9f6e4b55ef664ef55d2e2580f",
+    "run_number": 49,
+    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49302856533",
+    "head_sha": "b60e91903199767776937b81b53d4e6916d584ef",
     "conclusion": "success",
     "jobs": [
-      {
-        "name": "logic（swift test + 测试数基线）",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-14T10:48:21Z",
-        "completed_at": "2026-12-14T10:50:33Z"
-      },
-      {
-        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-14T10:48:20Z",
-        "completed_at": "2026-12-14T10:49:04Z"
-      },
       {
         "name": "ipa（未签名壳包 + 版本/嵌入闸）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-14T10:50:38Z",
-        "completed_at": "2026-12-14T10:54:58Z"
+        "started_at": "2026-12-14T14:19:21Z",
+        "completed_at": "2026-12-14T14:21:29Z"
       },
       {
         "name": "simulator（空壳五 Tab + A-1 演练）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-14T10:50:36Z",
-        "completed_at": "2026-12-14T11:11:22Z"
+        "started_at": "2026-12-14T14:00:05Z",
+        "completed_at": "2026-12-14T14:18:58Z"
+      },
+      {
+        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-14T13:58:38Z",
+        "completed_at": "2026-12-14T13:59:47Z"
+      },
+      {
+        "name": "logic（swift test + 测试数基线）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-14T13:58:38Z",
+        "completed_at": "2026-12-14T13:59:57Z"
       }
     ]
   }

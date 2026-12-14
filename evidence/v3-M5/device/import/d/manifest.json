@@ -1,0 +1,157 @@
+{
+  "case": "M5_IMP_D",
+  "captured_at": "2026-12-14T22:33:15+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "long-press-row-2",
+      "step": {
+        "id": "long-press-row-2"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试二」@(0.135,0.708)"
+    },
+    {
+      "id": "open-editor",
+      "step": {
+        "id": "open-editor"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.580)"
+    },
+    {
+      "id": "focus-title",
+      "step": {
+        "id": "focus-title"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试二」@(0.715,0.283)"
+    },
+    {
+      "id": "save-edit",
+      "step": {
+        "id": "save-edit"
+      },
+      "ok": true,
+      "detail": "OCR「保存」@(0.916,0.115)"
+    },
+    {
+      "id": "close-editor",
+      "step": {
+        "id": "close-editor"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "long-press-edited-row",
+      "step": {
+        "id": "long-press-edited-row"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试二Y」@(0.151,0.708)"
+    },
+    {
+      "id": "open-alignment",
+      "step": {
+        "id": "open-alignment"
+      },
+      "ok": true,
+      "detail": "OCR「对齐检查」@(0.197,0.629)"
+    },
+    {
+      "id": "scroll-to-alignment",
+      "step": {
+        "id": "scroll-to-alignment"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「以文件为准」@y=0.39"
+    },
+    {
+      "id": "mismatch-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "不一致",
+        "id": "mismatch-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「不一致」（不一致 @[0.883, 0.436]）"
+    },
+    {
+      "id": "tap-adopt",
+      "step": {
+        "id": "tap-adopt"
+      },
+      "ok": true,
+      "detail": "OCR「以文件为准」@(0.743,0.391)"
+    },
+    {
+      "id": "mismatch-cleared",
+      "step": {
+        "t": "expect_no_text",
+        "text": "不一致",
+        "id": "mismatch-cleared"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「不一致」；本屏 OCR: 22:33 / 100 / 关闭 / 编辑歌曲信息 / 保存 / 锁定歌词"
+    },
+    {
+      "id": "alignment-equal-after-adopt",
+      "step": {
+        "t": "expect_text",
+        "text": "一致",
+        "id": "alignment-equal-after-adopt"
+      },
+      "ok": true,
+      "detail": "屏幕上有「一致」（一致 @[0.8991, 0.4358]）"
+    },
+    {
+      "id": "close-editor-final",
+      "step": {
+        "id": "close-editor-final"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.083,0.115)"
+    },
+    {
+      "id": "row-updated-to-file-truth",
+      "step": {
+        "t": "expect_text",
+        "text": "导入测试二",
+        "id": "row-updated-to-file-truth"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入测试二」（导入测试二 @[0.1349, 0.7079]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_10.png",
+    "evidence\\v3-M5\\device\\import\\d\\m5imp-70-alignment-mismatch.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_11.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_12.png",
+    "evidence\\v3-M5\\device\\import\\d\\m5imp-71-after-adopt.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_13.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_14.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_15.png",
+    "evidence\\v3-M5\\device\\import\\d\\m5imp-72-downloads-after-adopt.png",
+    "evidence\\v3-M5\\device\\import\\d\\M5_IMP_D_probe_16.png"
+  ]
+}

@@ -48,7 +48,7 @@
   {"t": "sleep", "ms": 900},
   {"t": "shot", "name": "m5imp-c24-before-rematch"},
   {"t": "tap_text", "text": "重新匹配", "timeout": 8, "id": "tap-rematch"},
-  {"t": "sleep", "ms": 9000},
+  {"t": "sleep", "ms": 12000},
   {"t": "shot", "name": "m5imp-c25-after-rematch"},
   {"t": "tap_text", "text": "关闭", "timeout": 8, "id": "close-after-rematch"},
   {"t": "sleep", "ms": 1800},

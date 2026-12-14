@@ -1,0 +1,183 @@
+{
+  "case": "M5_IMP_A",
+  "captured_at": "2026-12-14T22:27:17+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "menu-import",
+      "step": {
+        "t": "expect_text",
+        "text": "导入本地音乐",
+        "id": "menu-import"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入本地音乐」（导入本地音乐 @[0.6336, 0.152]）"
+    },
+    {
+      "id": "tap-import",
+      "step": {
+        "id": "tap-import"
+      },
+      "ok": true,
+      "detail": "OCR「导入本地音乐」@(0.634,0.152)"
+    },
+    {
+      "id": "sheet-file",
+      "step": {
+        "t": "expect_text",
+        "text": "选择文件导入",
+        "id": "sheet-file"
+      },
+      "ok": true,
+      "detail": "屏幕上有「选择文件导入」（选择文件导入 @[0.1544, 0.2375]）"
+    },
+    {
+      "id": "sheet-folder",
+      "step": {
+        "t": "expect_text",
+        "text": "从 App 目录导入",
+        "id": "sheet-folder"
+      },
+      "ok": true,
+      "detail": "屏幕上有「从 App 目录导入」（从 App 目录导入 @[0.1807, 0.3535]）"
+    },
+    {
+      "id": "reload-folder",
+      "step": {
+        "id": "reload-folder"
+      },
+      "ok": true,
+      "detail": "OCR「刷新」@(0.928,0.353)"
+    },
+    {
+      "id": "folder-row-1",
+      "step": {
+        "t": "expect_text",
+        "text": "jzimp-01",
+        "id": "folder-row-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「jzimp-01」（【AAA】jzimp-jzimp-01-导入测试一.mp3 @[0.4775, 0.6076]）"
+    },
+    {
+      "id": "select-row-1",
+      "step": {
+        "id": "select-row-1"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-01-导入测试一.mp3」@(0.477,0.608)"
+    },
+    {
+      "id": "select-row-2",
+      "step": {
+        "id": "select-row-2"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-02-导入测试二.mp3」@(0.481,0.688)"
+    },
+    {
+      "id": "select-row-3",
+      "step": {
+        "id": "select-row-3"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-03-导入测试三.mp3」@(0.481,0.768)"
+    },
+    {
+      "id": "select-row-4",
+      "step": {
+        "id": "select-row-4"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-0O4-无损测试一.flac」@(0.474,0.848)"
+    },
+    {
+      "id": "select-row-5",
+      "step": {
+        "id": "select-row-5"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-05-旁车测试一.wav」@(0.476,0.928)"
+    },
+    {
+      "id": "selected-5",
+      "step": {
+        "t": "expect_text",
+        "text": "导入所选 5 首",
+        "id": "selected-5"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入所选 5 首」（导入所选5首 @[0.198, 0.393]）"
+    },
+    {
+      "id": "import-selected",
+      "step": {
+        "id": "import-selected"
+      },
+      "ok": true,
+      "detail": "OCR「导入所选5首」@(0.198,0.393)"
+    },
+    {
+      "id": "report-5",
+      "step": {
+        "t": "expect_text",
+        "text": "导入 5 首",
+        "id": "report-5"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入 5 首」（导入 5 首 @[0.1192, 0.2375]）"
+    },
+    {
+      "id": "close-sheet",
+      "step": {
+        "id": "close-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "row-import-1",
+      "step": {
+        "t": "expect_text",
+        "text": "导入测试一",
+        "id": "row-import-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入测试一」（导入测试一 @[0.1361, 0.8073]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\a\\m5imp-01-menu.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\a\\m5imp-02-sheet.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\a\\m5imp-03-folder-list.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_10.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_11.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_12.png",
+    "evidence\\v3-M5\\device\\import\\a\\m5imp-04-selected.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_13.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_14.png",
+    "evidence\\v3-M5\\device\\import\\a\\m5imp-05-report.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_15.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_16.png",
+    "evidence\\v3-M5\\device\\import\\a\\m5imp-06-downloads.png",
+    "evidence\\v3-M5\\device\\import\\a\\M5_IMP_A_probe_17.png"
+  ]
+}

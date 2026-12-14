@@ -596,6 +596,7 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
 
     # ── 批量写回两首（G 轮）：两首都被写回且音频体不变 ──
     batch: list[dict] = []
+    batch_fixtures = {2: "jzimp-02-导入测试二.mp3", 3: "jzimp-03-导入测试三.mp3"}
     for index in (2, 3):
         proof_file = base / "g" / f"writeback-proof-{index}.json"
         if not proof_file.is_file():
@@ -604,17 +605,22 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
         try:
             payload = json.loads(proof_file.read_text(encoding="utf-8"))
             checks = payload.get("checks") or {}
-            body = payload.get("audio_body") or {}
+            fixture_path = root / "tools" / "dev" / "import-fixtures" / batch_fixtures[index]
+            fixture_size = fixture_path.stat().st_size if fixture_path.is_file() else 0
+            remote_size = (payload.get("file") or {}).get("bytes") or 0
+            file_rewritten = fixture_size > 0 and remote_size > 0 and remote_size != fixture_size
             ok = (payload.get("verdict") == "PASS"
                   and checks.get("audio_body_unchanged")
                   and checks.get("third_party_can_read")
                   and checks.get("title_matches")
                   and checks.get("artist_matches")
-                  and body.get("fixture_sha256") != body.get("writeback_sha256"))
+                  and checks.get("album_matches")
+                  and file_rewritten)
             batch.append({"index": index, "ok": bool(ok), "title": payload.get(
-                "third_party_tags", {}).get("title"), "sha256": sha256(proof_file)})
+                "third_party_tags", {}).get("title"), "fixture_bytes": fixture_size,
+                "writeback_bytes": remote_size, "sha256": sha256(proof_file)})
             if not ok:
-                issues.append(f"g/writeback-proof-{index}.json 未证明批量写回成功/音频体不变")
+                issues.append(f"g/writeback-proof-{index}.json 未证明批量写回成功/音频体不变/文件已重写")
         except Exception as exc:  # noqa: BLE001
             issues.append(f"g/writeback-proof-{index}.json 解析失败：{exc}")
 
@@ -710,12 +716,27 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
         except Exception as exc:  # noqa: BLE001
             issues.append(f"h/records-after.json 解析失败：{exc}")
 
+    # ── A 轮：导入后暂存目录为空（不残留）──
+    staging_clean: dict = {}
+    a_snap = base / "a" / "after-import.json"
+    if a_snap.is_file():
+        try:
+            snap = json.loads(a_snap.read_text(encoding="utf-8"))
+            ok = snap.get("directory_files", {}).get("Cache/ImportStaging") == 0
+            staging_clean = {"staging_files": snap.get("directory_files", {}).get(
+                "Cache/ImportStaging"), "ok": ok, "sha256": sha256(a_snap)}
+            if not ok:
+                issues.append("A 轮导入后 Cache/ImportStaging 仍有残留")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"a/after-import.json 解析失败：{exc}")
+
     return {
         "id": "device/import",
         "command": ("python tools/dev/mtc_runner.py --case M5_IMP_A/B/Q/Q2/C/D/E/F/G/H/I/C2"
                     "（HID 真点击 + OCR 判据 + 真截图）；写回/去重/队列/存储自检用 HouseArrest 只读拉回核对"),
         "ok": not issues,
         "runs": runs,
+        "import_staging": staging_clean,
         "writeback_proof": proof,
         "batch_writeback_proofs": batch,
         "storage_audit": storage,

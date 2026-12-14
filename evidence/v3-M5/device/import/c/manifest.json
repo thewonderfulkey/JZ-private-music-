@@ -1,0 +1,186 @@
+{
+  "case": "M5_IMP_C",
+  "captured_at": "2026-12-14T22:31:43+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "long-press-imported-row",
+      "step": {
+        "id": "long-press-imported-row"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试一」@(0.136,0.807)"
+    },
+    {
+      "id": "tap-edit",
+      "step": {
+        "id": "tap-edit"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.679)"
+    },
+    {
+      "id": "focus-title-field",
+      "step": {
+        "id": "focus-title-field"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试一」@(0.717,0.284)"
+    },
+    {
+      "id": "toggle-title-lock",
+      "step": {
+        "id": "toggle-title-lock"
+      },
+      "ok": true,
+      "detail": "OCR「锁定歌名」@(0.851,0.341)"
+    },
+    {
+      "id": "title-edited-with-x",
+      "step": {
+        "t": "expect_text",
+        "text": "导入测试一X",
+        "id": "title-edited-with-x"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入测试一X」（导入测试一X @[0.1832, 0.2838]）"
+    },
+    {
+      "id": "save-edit",
+      "step": {
+        "id": "save-edit"
+      },
+      "ok": true,
+      "detail": "OCR「保存」@(0.916,0.115)"
+    },
+    {
+      "id": "close-editor",
+      "step": {
+        "id": "close-editor"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "reopen-editor",
+      "step": {
+        "id": "reopen-editor"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试一X」@(0.151,0.807)"
+    },
+    {
+      "id": "tap-edit-again",
+      "step": {
+        "id": "tap-edit-again"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.679)"
+    },
+    {
+      "id": "manual-title-saved",
+      "step": {
+        "t": "expect_text",
+        "text": "导入测试一X",
+        "id": "manual-title-saved"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入测试一X」（导入测试一X @[0.1819, 0.2833]）"
+    },
+    {
+      "id": "scroll-to-rematch",
+      "step": {
+        "id": "scroll-to-rematch"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「重新匹配」@y=0.39"
+    },
+    {
+      "id": "tap-rematch",
+      "step": {
+        "id": "tap-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「重新匹配」@(0.896,0.391)"
+    },
+    {
+      "id": "close-editor-final",
+      "step": {
+        "id": "close-editor-final"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.083,0.115)"
+    },
+    {
+      "id": "reopen-after-rematch",
+      "step": {
+        "id": "reopen-after-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「导入测试一X」@(0.151,0.807)"
+    },
+    {
+      "id": "tap-edit-after-rematch",
+      "step": {
+        "id": "tap-edit-after-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.679)"
+    },
+    {
+      "id": "locked-title-survives-rematch",
+      "step": {
+        "t": "expect_text",
+        "text": "导入测试一X",
+        "id": "locked-title-survives-rematch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入测试一X」（导入测试一X @[0.1819, 0.2833]）"
+    },
+    {
+      "id": "close-editor-done",
+      "step": {
+        "id": "close-editor-done"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-60-editor.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-61-edited-and-locked.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-62-after-save.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_10.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-63-reopened.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_11.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_12.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_13.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-64-alignment-panel.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_14.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-65-after-rematch.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_15.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_16.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_17.png",
+    "evidence\\v3-M5\\device\\import\\c\\m5imp-66-after-rematch-reopen.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_18.png",
+    "evidence\\v3-M5\\device\\import\\c\\M5_IMP_C_probe_19.png"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "case": "M5_IMP_F",
+  "captured_at": "2026-12-14T22:36:32+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "long-press-wav-row",
+      "step": {
+        "id": "long-press-wav-row"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-05-旁车测试一」@(0.341,0.410)"
+    },
+    {
+      "id": "tap-edit-wav",
+      "step": {
+        "id": "tap-edit-wav"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.533)"
+    },
+    {
+      "id": "save-lyrics",
+      "step": {
+        "id": "save-lyrics"
+      },
+      "ok": true,
+      "detail": "OCR「保存」@(0.916,0.115)"
+    },
+    {
+      "id": "close-editor",
+      "step": {
+        "id": "close-editor"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "long-press-wav-again",
+      "step": {
+        "id": "long-press-wav-again"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-05-旁车测试一」@(0.341,0.410)"
+    },
+    {
+      "id": "tap-edit-wav-again",
+      "step": {
+        "id": "tap-edit-wav-again"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.533)"
+    },
+    {
+      "id": "tap-writeback-wav",
+      "step": {
+        "id": "tap-writeback-wav"
+      },
+      "ok": true,
+      "detail": "OCR「写回文件」@(0.157,0.922)"
+    },
+    {
+      "id": "wav-sidecar-only-report",
+      "step": {
+        "t": "expect_text",
+        "text": "只写旁车 1 首",
+        "id": "wav-sidecar-only-report"
+      },
+      "ok": true,
+      "detail": "屏幕上有「只写旁车 1 首」（只写旁车1首 @[0.1539, 0.912]）"
+    },
+    {
+      "id": "close-editor-final",
+      "step": {
+        "id": "close-editor-final"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.083,0.115)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\f\\m5imp-90-wav-menu.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\f\\m5imp-91-wav-editor.png",
+    "evidence\\v3-M5\\device\\import\\f\\m5imp-92-wav-editor-lyrics.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\f\\m5imp-93-wav-alignment.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\f\\m5imp-94-wav-sidecar-only.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\f\\M5_IMP_F_probe_10.png"
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "case": "M5_IMP_C2",
+  "captured_at": "2026-12-14T22:48:39+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "tap-import",
+      "step": {
+        "id": "tap-import"
+      },
+      "ok": true,
+      "detail": "OCR「导入本地音乐」@(0.633,0.152)"
+    },
+    {
+      "id": "refresh-folder",
+      "step": {
+        "id": "refresh-folder"
+      },
+      "ok": true,
+      "detail": "OCR「刷新」@(0.928,0.353)"
+    },
+    {
+      "id": "scroll-to-real-match-row",
+      "step": {
+        "id": "scroll-to-real-match-row"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「晴天匹配」@y=0.36"
+    },
+    {
+      "id": "select-real-match-row",
+      "step": {
+        "id": "select-real-match-row"
+      },
+      "ok": true,
+      "detail": "OCR「【AAA】jzimp-jzimp-c2-晴天匹配.mp3」@(0.461,0.286)"
+    },
+    {
+      "id": "real-song-selected",
+      "step": {
+        "t": "expect_text",
+        "text": "导入所选 1 首",
+        "id": "real-song-selected"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入所选 1 首」（导入所选1首 @[0.1942, 0.3928]）"
+    },
+    {
+      "id": "import-real-song",
+      "step": {
+        "id": "import-real-song"
+      },
+      "ok": true,
+      "detail": "OCR「导入所选1首」@(0.194,0.393)"
+    },
+    {
+      "id": "real-song-imported",
+      "step": {
+        "t": "expect_text",
+        "text": "导入 1 首",
+        "id": "real-song-imported"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导入 1 首」（导入 1首 @[0.1162, 0.2375]）"
+    },
+    {
+      "id": "close-sheet",
+      "step": {
+        "id": "close-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "long-press-real-song",
+      "step": {
+        "id": "long-press-real-song"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.078,0.410)"
+    },
+    {
+      "id": "edit-real-song",
+      "step": {
+        "id": "edit-real-song"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.533)"
+    },
+    {
+      "id": "focus-title",
+      "step": {
+        "id": "focus-title"
+      },
+      "ok": true,
+      "detail": "OCR「晴天」@(0.659,0.284)"
+    },
+    {
+      "id": "save-title-x",
+      "step": {
+        "id": "save-title-x"
+      },
+      "ok": true,
+      "detail": "OCR「保存」@(0.916,0.115)"
+    },
+    {
+      "id": "close-editor",
+      "step": {
+        "id": "close-editor"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    },
+    {
+      "id": "reopen-real-song",
+      "step": {
+        "id": "reopen-real-song"
+      },
+      "ok": true,
+      "detail": "OCR「晴天X」@(0.094,0.410)"
+    },
+    {
+      "id": "edit-real-song-again",
+      "step": {
+        "id": "edit-real-song-again"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.533)"
+    },
+    {
+      "id": "manual-title-saved",
+      "step": {
+        "t": "expect_text",
+        "text": "晴天X",
+        "id": "manual-title-saved"
+      },
+      "ok": true,
+      "detail": "屏幕上有「晴天X」（晴天X @[0.1247, 0.2838]）"
+    },
+    {
+      "id": "tap-rematch",
+      "step": {
+        "id": "tap-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「重新匹配」@(0.896,0.391)"
+    },
+    {
+      "id": "close-after-rematch",
+      "step": {
+        "id": "close-after-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.083,0.115)"
+    },
+    {
+      "id": "reopen-after-rematch",
+      "step": {
+        "id": "reopen-after-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「晴天X」@(0.094,0.410)"
+    },
+    {
+      "id": "edit-after-rematch",
+      "step": {
+        "id": "edit-after-rematch"
+      },
+      "ok": true,
+      "detail": "OCR「编辑信息」@(0.196,0.533)"
+    },
+    {
+      "id": "locked-title-survives-real-rematch",
+      "step": {
+        "t": "expect_text",
+        "text": "晴天X",
+        "id": "locked-title-survives-real-rematch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「晴天X」（晴天X @[0.1247, 0.2838]）"
+    },
+    {
+      "id": "close-final",
+      "step": {
+        "id": "close-final"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.084,0.115)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_04.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_05.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_06.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_07.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_08.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c20-imported.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_09.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_10.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_11.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c21-menu.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_12.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c22-editor.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_13.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c23-title-x.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_14.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_15.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_16.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_17.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_18.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c24-before-rematch.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_19.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c25-after-rematch.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_20.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_21.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_22.png",
+    "evidence\\v3-M5\\device\\import\\c2\\m5imp-c26-after-rematch-reopen.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_23.png",
+    "evidence\\v3-M5\\device\\import\\c2\\M5_IMP_C2_probe_24.png"
+  ]
+}

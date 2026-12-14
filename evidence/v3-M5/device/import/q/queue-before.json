@@ -1,0 +1,47 @@
+[
+  {
+    "attempts": 0,
+    "stage": "pending",
+    "trackID": {
+      "platform": "local",
+      "raw": "测试歌手甲 - 导入测试一.mp3"
+    },
+    "updatedAt": 818951220.969217
+  },
+  {
+    "attempts": 0,
+    "stage": "pending",
+    "trackID": {
+      "platform": "local",
+      "raw": "测试歌手乙 - 导入测试二.mp3"
+    },
+    "updatedAt": 818951220.969217
+  },
+  {
+    "attempts": 0,
+    "stage": "pending",
+    "trackID": {
+      "platform": "local",
+      "raw": "测试歌手丙 - 导入测试三.mp3"
+    },
+    "updatedAt": 818951220.969217
+  },
+  {
+    "attempts": 0,
+    "stage": "pending",
+    "trackID": {
+      "platform": "local",
+      "raw": "测试歌手丁 - 无损测试一.flac"
+    },
+    "updatedAt": 818951220.969217
+  },
+  {
+    "attempts": 0,
+    "stage": "pending",
+    "trackID": {
+      "platform": "local",
+      "raw": "未知歌手 - 【AAA】jzimp-jzimp-05-旁车测试一.wav"
+    },
+    "updatedAt": 818951220.969217
+  }
+]

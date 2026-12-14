@@ -1,0 +1,52 @@
+{
+  "case": "M5_IMP_Q",
+  "captured_at": "2026-12-14T22:29:13+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads",
+      "step": {
+        "id": "tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "queue-pending-5-before-run",
+      "step": {
+        "t": "expect_text",
+        "text": "补全进度 5",
+        "id": "queue-pending-5-before-run"
+      },
+      "ok": true,
+      "detail": "屏幕上有「补全进度 5」（补全进度 5 @[0.6098, 0.2506]）"
+    },
+    {
+      "id": "run-completion",
+      "step": {
+        "id": "run-completion"
+      },
+      "ok": true,
+      "detail": "OCR「补全进度 5」@(0.610,0.251)"
+    },
+    {
+      "id": "queue-still-5-after-one-attempt",
+      "step": {
+        "t": "expect_text",
+        "text": "补全进度 5",
+        "id": "queue-still-5-after-one-attempt"
+      },
+      "ok": true,
+      "detail": "屏幕上有「补全进度 5」（补全进度 5 @[0.6098, 0.2506]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\q\\m5imp-q0-queue-before-run.png",
+    "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_02.png",
+    "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_03.png",
+    "evidence\\v3-M5\\device\\import\\q\\m5imp-q1-queue-after-failed-attempt.png",
+    "evidence\\v3-M5\\device\\import\\q\\M5_IMP_Q_probe_04.png"
+  ]
+}

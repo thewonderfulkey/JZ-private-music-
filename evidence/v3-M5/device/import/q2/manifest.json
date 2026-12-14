@@ -1,0 +1,31 @@
+{
+  "case": "M5_IMP_Q2",
+  "captured_at": "2026-12-14T22:29:50+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "tab-downloads-again",
+      "step": {
+        "id": "tab-downloads-again"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.942)"
+    },
+    {
+      "id": "queue-survives-relaunch",
+      "step": {
+        "t": "expect_text",
+        "text": "补全进度 5",
+        "id": "queue-survives-relaunch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「补全进度 5」（补全进度 5 @[0.6098, 0.2506]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M5\\device\\import\\q2\\M5_IMP_Q2_probe_01.png",
+    "evidence\\v3-M5\\device\\import\\q2\\m5imp-q2-queue-after-relaunch.png",
+    "evidence\\v3-M5\\device\\import\\q2\\M5_IMP_Q2_probe_02.png"
+  ]
+}
