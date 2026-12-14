@@ -190,7 +190,7 @@
 | FR-DL-007 文件名 + 三目录 + 容器按头 | `DownloadFileNaming`（歌手 - 歌名.ext）+ `DownloadPolicies.musicDirectory = Download/Music`（与旧版目录一致）；`LegacyLayoutTests.testDownloadDirectoriesMatchRequirement` | 同上 + 真机 AFC（E 轮文件 `程小实 - 你比从前快乐.m4a` 落在 `Download/Music`） | **已验（自动 + 真机）** |
 | FR-DL-008 下载页主体 | `DownloadsScreen/DownloadHeader/DownloadRow`（首数/体积/路径/播放全部/随机/三组/搜索/歌手筛选）；`DownloadQueriesTests.testSearchAndArtistAreAnded`、`testGroupsOrderAndSkipEmpty`；UI：`DownloadsUITests` 前 2 条 | 同上 + 真机 A/B/C/D | **已验（模拟器 + 真机）** |
 | FR-DL-009 行操作 | 左滑取消/删除/重试 + 编辑多选 + 二次确认；UI：`testRetryFailedRowLeavesFailedGroup`、`testSwipeDeleteCompletedRow`、`testEditModeMultiDeleteNeedsConfirm`；真机：F 轮左滑删除（删后文件与记录都清）、C 轮重新下载 | 同上 + 真机 C/D/F | **已验（模拟器；真机删除/重下已验，编辑多选与左滑重试仅模拟器）** |
-| FR-DL-010 点已完成行播本地 | 本地优先在 `StreamEngine` 既有链路（`LocalAudioLocator` 读同一份 `Data/Downloads.json`，已支持相对路径）；真机 A 轮点已完成行起播、播放位置持续推进 | 真机 A 轮 + 记录 `streamURL` 为空 | **部分验**（真机点播已验；真机断网分支未取证——HID 控制通道经手机网络，切断即失联，如实登记） |
+| FR-DL-010 点已完成行播本地 | 本地优先在 `StreamEngine` 既有链路（`LocalAudioLocator` 读同一份 `Data/Downloads.json`，已支持相对路径）；真机 A 轮点已完成行起播、播放位置持续推进；**机主录屏**：飞行模式（无 Wi-Fi/蜂窝）下点已完成行，音频连续 32.75s | 真机 A 轮 + 记录 `streamURL` 为空 + `device/downloads/offline-playback/`（录屏重算的音频包络 + 状态栏拼图） | **已验（真机，含断网）** |
 | FR-DL-011 保存位置 | `DownloadFileWriter` 书签/探针/reset + `DownloadEngineTests.testSaveLocationDelegatesAndRejectsUnwritable` + 保存位置 sheet | 同上 | **有判据**（模拟器；换目录仅实现层验过，真机未测） |
 | FR-DL-012 进度条只在下载中 | `DownloadRow` 仅 `.downloading` 显示进度；UI：`testProgressOnlyOnDownloadingRow`；`DownloadReducerTests.testProgressOnlyCountsWhileDownloading` | 同上 | **已验（模拟器）** |
 | FR-DL-013 去重 | `DownloadEngineTests.testDoubleTapDoesNotCreateSecondRecord`（同 id / alreadyDownloaded / 记录数 1）；真机 D 轮：已下载再点标准 → 面板「下载完成」、下载页仍 1 首 | 同上 + 真机 D 轮 | **已验（自动 + 真机）** |

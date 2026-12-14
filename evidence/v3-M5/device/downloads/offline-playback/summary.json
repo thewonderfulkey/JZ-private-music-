@@ -1,0 +1,44 @@
+{
+  "source_recording": "D:\\Projects\\Private_music\\evidence\\v3-M5\\device\\downloads\\offline-playback\\recording.mov",
+  "source_sha256": "42b51dae8c1764b81a7899cd093471601e33d2368ca68eb33b9069b6fe82380f",
+  "duration_seconds": 37.5,
+  "frames_1fps": 37,
+  "level_threshold_dbfs": -60.0,
+  "audible_segments": [
+    {
+      "start": 4.5,
+      "end": 37.25
+    }
+  ],
+  "first_audible_seconds": 4.5,
+  "audible_total_seconds": 32.75,
+  "statusbars_png": "statusbars.png",
+  "statusbar_frames": [
+    "f_0001.jpg",
+    "f_0003.jpg",
+    "f_0005.jpg",
+    "f_0007.jpg",
+    "f_0009.jpg",
+    "f_0011.jpg",
+    "f_0014.jpg",
+    "f_0017.jpg",
+    "f_0020.jpg",
+    "f_0025.jpg",
+    "f_0030.jpg",
+    "f_0033.jpg",
+    "f_0037.jpg"
+  ],
+  "network_state_observed": {
+    "airplane_mode": true,
+    "wifi_connected": false,
+    "cellular": false,
+    "who": "人工查看 statusbars.png（每秒状态栏拼图）：全程 ✈，起始 1 秒有 Wi-Fi 图标、之后无 Wi-Fi/蜂窝图标"
+  },
+  "key_frames": [
+    "frames/f_0003.jpg",
+    "frames/f_0007.jpg",
+    "frames/f_0020.jpg",
+    "frames/f_0033.jpg"
+  ],
+  "ok": true
+}

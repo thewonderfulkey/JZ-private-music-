@@ -322,6 +322,45 @@ def device_downloads_entry(root: Path, evidence: Path) -> dict:
         if failed:
             issues.append(f"{name} 轮有 {len(failed)} 条判据没过")
 
+    # 断网播本地：机主录屏（飞行模式 + 无 Wi-Fi/蜂窝，音频连续 30s+）
+    offline_dir = base / "offline-playback"
+    offline: dict = {}
+    if not offline_dir.is_dir():
+        issues.append("缺 offline-playback/（真机断网播本地录屏证据）")
+    else:
+        summary_path = offline_dir / "summary.json"
+        recording = offline_dir / "recording.mov"
+        if not summary_path.is_file():
+            issues.append("缺 offline-playback/summary.json")
+        elif not recording.is_file():
+            issues.append("缺 offline-playback/recording.mov")
+        else:
+            try:
+                payload = json.loads(summary_path.read_text(encoding="utf-8"))
+            except Exception as exc:  # noqa: BLE001
+                payload = {}
+                issues.append(f"offline-playback/summary.json 解析失败：{exc}")
+            network = payload.get("network_state_observed") or {}
+            offline = {
+                "recording": str(recording.relative_to(root)),
+                "recording_sha256": sha256(recording),
+                "summary_sha256": sha256(summary_path),
+                "duration_seconds": payload.get("duration_seconds"),
+                "audible_total_seconds": payload.get("audible_total_seconds"),
+                "first_audible_seconds": payload.get("first_audible_seconds"),
+                "network_state_observed": network,
+                "statusbars_png": payload.get("statusbars_png"),
+                "how": "tools/dev/device_offline_recording.py 重算：ffmpeg 抽帧 + 8k 单声道 RMS 包络",
+            }
+            if payload.get("ok") is not True:
+                issues.append("offline-playback summary ok != true")
+            if sha256(recording) != payload.get("source_sha256"):
+                issues.append("offline-playback 录屏 sha256 与 summary 不符")
+            if float(payload.get("audible_total_seconds") or 0) < 20.0:
+                issues.append("offline-playback 有声总时长 < 20s")
+            if network.get("airplane_mode") is not True:
+                issues.append("offline-playback 未见飞行模式")
+
     # F：删除含文件（HouseArrest 只读 dump）
     after_delete = base / "f" / "after-delete.json"
     if not after_delete.is_file():
@@ -405,6 +444,7 @@ def device_downloads_entry(root: Path, evidence: Path) -> dict:
         "after_delete": {"json": str(favorites.relative_to(root)) if favorites.is_file() else None,
                          "sha256": sha256(favorites) if favorites.is_file() else None},
         "background": background,
+        "offline_playback": offline,
         "notification_observed": False,
         "notification_note": "锁屏截图未见 App 完成通知；需求口径「通知权限可拒不影响」，"
                             "完成以记录时间线为准，不因通知缺失判红",
