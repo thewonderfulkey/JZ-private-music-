@@ -82,9 +82,20 @@ private actor WBRecords: LocalRecordWriting {
 
     func insertImported(_ drafts: [ImportedRecordDraft]) async -> [DownloadID] { [] }
 
-    func updateTrack(_ id: TrackID, track: DisplayedTrack) async {}
+    func updateTrack(_ id: TrackID, track: DisplayedTrack) async {
+        guard let index = items.firstIndex(where: { $0.track.id == id }) else { return }
+        items[index].track = track
+    }
 
-    func updateLocalState(_ id: TrackID, meta: TrackMeta?, facts: LocalFileFacts?) async {}
+    func updateLocalState(_ id: TrackID, meta: TrackMeta?, facts: LocalFileFacts?) async {
+        guard let index = items.firstIndex(where: { $0.track.id == id }) else { return }
+        if let meta { items[index].trackMeta = meta }
+        if let facts { items[index].fileFacts = facts }
+    }
+
+    func item(for id: TrackID) -> DownloadItem? {
+        items.first { $0.track.id == id }
+    }
 }
 
 private actor WBFiles: DownloadFilePort {
@@ -214,5 +225,38 @@ final class WritebackBatchTests: XCTestCase {
         let paths = await writer.writtenPaths
         XCTAssertEqual(paths.count, 1)
         XCTAssertEqual(paths.first, items[0].localPath.map { "/tmp/wb/" + $0 })
+    }
+
+    // MARK: - 编辑不伪造封面旁车（真机 D 轮发现：只改歌名导致封面记录值变 has）
+
+    func testManualEditWithoutNewCoverDoesNotFabricateCoverURL() async {
+        let harness = await WBHarness(writer: WBWriter(), count: 1)
+        let item = wbItem(1)
+        XCTAssertNil(item.track.coverURL)
+
+        _ = await harness.library.editMetadata(for: item.track.id, title: "新歌名",
+                                                artist: "歌手", album: "专辑",
+                                                lyrics: nil, cover: nil)
+
+        let stored = await harness.records.item(for: item.track.id)
+        XCTAssertEqual(stored?.track.title, "新歌名")
+        XCTAssertNil(stored?.track.coverURL, "没写新封面却落旁车路径，会让对齐把封面判成缺失")
+        XCTAssertEqual(stored?.trackMeta?.locked, ["title"], "改过的字段自动锁定")
+    }
+
+    func testManualEditWithNewCoverWritesSidecarAndSetsCoverURL() async throws {
+        let harness = await WBHarness(writer: WBWriter(), count: 1)
+        let item = wbItem(1)
+        let cover = Data([0xFF, 0xD8, 0xFF, 0xD9])
+
+        _ = await harness.library.editMetadata(for: item.track.id, title: "歌1",
+                                                artist: "歌手", album: "专辑",
+                                                lyrics: nil, cover: cover)
+
+        let stored = await harness.records.item(for: item.track.id)
+        let expectedCover = LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: "歌手 - 歌1.mp3")
+        XCTAssertEqual(stored?.track.coverURL, expectedCover)
+        let exists = await harness.files.exists(at: expectedCover)
+        XCTAssertTrue(exists, "写了新封面但旁车文件不存在")
     }
 }

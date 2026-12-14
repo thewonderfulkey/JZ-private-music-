@@ -188,11 +188,6 @@ public actor LocalLibrary: LocalLibraryServing {
         }
     }
 
-    func coverURL(for item: DownloadItem) -> String? {
-        guard let fileName = item.fileName else { return item.track.coverURL }
-        return LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName)
-    }
-
     func hasCoverSidecar(for item: DownloadItem) async -> Bool {
         guard let fileName = item.fileName else { return false }
         let path = LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName)

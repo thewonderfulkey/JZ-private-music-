@@ -121,10 +121,18 @@ extension LocalLibrary {
                 diagnostics.record("local-lyrics-sidecar-write-\(failure)", level: .warning)
             }
         }
+        // 只有这次真的写入了新封面才落旁车路径；否则沿用原 coverURL（没有就保持 nil）。
+        // 曾经无条件指向旁车路径，导致「只改歌名」也会把封面记录值伪造成 has（对齐误报缺失）。
+        let nextCoverURL: String?
+        if cover != nil, let fileName = item.fileName {
+            nextCoverURL = LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName)
+        } else {
+            nextCoverURL = item.track.coverURL
+        }
         let nextTrack = DisplayedTrack(id: edited.track.id, title: edited.track.title,
                                        artists: edited.track.artists, album: edited.track.album,
                                        duration: edited.track.duration,
-                                       coverURL: coverURL(for: item), platform: edited.track.platform)
+                                       coverURL: nextCoverURL, platform: edited.track.platform)
         await records.updateTrack(trackID, track: nextTrack)
         await records.updateLocalState(trackID, meta: edited.meta, facts: item.fileFacts)
         return AlignmentChecker.report(track: nextTrack, facts: item.fileFacts,

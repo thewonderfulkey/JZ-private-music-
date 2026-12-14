@@ -166,7 +166,12 @@ enum ID3TagCodec {
     }
 
     private static func decodeUTF16(_ content: Data, bigEndianHint: Bool) -> String? {
-        let bytes = stripZeroBytes(content)
+        var bytes = Array(content)
+        // 只剥完整的 16-bit NUL 码元（00 00）。按单字节剥会把以 ASCII 结尾的文本最后一个
+        // 字符的高位 0 删掉（例：`…一X` → 回读成 `…一`），回读校验就会误判写回失败。
+        while bytes.count >= 2, bytes[bytes.count - 1] == 0, bytes[bytes.count - 2] == 0 {
+            bytes.removeLast(2)
+        }
         if bytes.count >= 2, bytes[0] == 0xFF, bytes[1] == 0xFE {
             return String(bytes: bytes.dropFirst(2), encoding: .utf16LittleEndian)
         }

@@ -80,6 +80,28 @@ final class TagWritebackTests: XCTestCase {
         }
     }
 
+    // MARK: - 真机导入夹具（ffmpeg 生成的 ID3v2.4 + 中文标签）写回
+
+    func testRealImportMP3WritebackRoundTripsAndKeepsAudioBody() throws {
+        let original = try fixture("import_real_01", "mp3")
+        let input = TagFieldSet(title: "导入测试一X", artist: "测试歌手甲", album: "导入专辑",
+                                container: .mp3, duration: 3)
+        switch TagWriteback.write(original, fields: input) {
+        case .rewritten(let output):
+            let before = try XCTUnwrap(body(original, .mp3))
+            let after = try XCTUnwrap(body(output, .mp3))
+            XCTAssertEqual(before, after, "真机导入的 mp3 写回改动了音频体")
+            let facts = TagContainerEditor.readFacts(output)
+            XCTAssertEqual(facts.title, "导入测试一X")
+            XCTAssertEqual(facts.artist, "测试歌手甲")
+            XCTAssertEqual(facts.album, "导入专辑")
+        case .failed(let reason):
+            XCTFail("真机导入夹具写回失败：\(reason)")
+        case .sidecarOnly:
+            XCTFail("mp3 应原地写，实际 sidecarOnly")
+        }
+    }
+
     // MARK: - 音频体一字节不改
 
     func testMP3RewriteKeepsAudioBody() throws {
