@@ -170,9 +170,16 @@ public actor LocalStorageAuditLive: LocalStorageAuditing {
     public func directoryBytes() async -> [String: Int64] {
         let entries = await entries()
         var totals: [String: Int64] = [:]
+        // 按「受检目录」归并，而不是机械取路径前两段：`.Trash` 只有一层，
+        // 取两段会得到 `.Trash/诊断.zip` 这种逐文件键，UI 上 .Trash 永远显示 0.0 MB。
+        let directories = LocalLibraryPolicies.StorageAudit.auditedDirectories
+            .sorted { $0.count > $1.count }
         for entry in entries {
-            let top = entry.relativePath.split(separator: "/").prefix(2).joined(separator: "/")
-            totals[top, default: 0] += entry.bytes
+            if let match = directories.first(where: {
+                entry.relativePath == $0 || entry.relativePath.hasPrefix($0 + "/")
+            }) {
+                totals[match, default: 0] += entry.bytes
+            }
         }
         return totals
     }

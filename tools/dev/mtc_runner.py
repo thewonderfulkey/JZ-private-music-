@@ -171,9 +171,11 @@ class MtcRunner:
         text = step["text"]
         region = step.get("region")
         deadline = time.monotonic() + float(step.get("timeout", 8))
+        needle = text.replace(" ", "").lower()
         while time.monotonic() < deadline:
             path = await self.capture()
-            items = [it for it in mtc_probe.ocr_items(path) if text in mtc_probe._norm(it["text"])]
+            items = [it for it in mtc_probe.ocr_items(path)
+                     if needle in mtc_probe._norm(it["text"]).lower()]
             items = [it for it in items if self._in_region(it, region)]
             if items and step.get("near"):
                 # 同名控件很多时（「查看全部」），只认同一条横线上的那个：

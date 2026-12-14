@@ -1,86 +1,35 @@
 [
-  {
-    "t": "launch",
-    "bundle": "com.jz.musichelper"
-  },
-  {
-    "t": "sleep",
-    "ms": 5500
-  },
-  {
-    "t": "tap_text",
-    "text": "下载",
-    "region": [
-      0,
-      0.9,
-      1,
-      1
-    ],
-    "timeout": 8,
-    "id": "tab-downloads"
-  },
-  {
-    "t": "sleep",
-    "ms": 2200
-  },
-  {
-    "t": "tap",
-    "x": 0.3,
-    "y": 0.3,
-    "hold": 0.9,
-    "id": "long-press-imported-row"
-  },
-  {
-    "t": "sleep",
-    "ms": 1800
-  },
-  {
-    "t": "tap_text",
-    "text": "对齐检查",
-    "timeout": 8,
-    "id": "tap-alignment"
-  },
-  {
-    "t": "sleep",
-    "ms": 2500
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-70-alignment"
-  },
-  {
-    "t": "expect_text",
-    "text": "对齐检查",
-    "id": "alignment-section"
-  },
-  {
-    "t": "expect_text",
-    "text": "一致",
-    "id": "alignment-equal-visible"
-  },
-  {
-    "t": "tap_text",
-    "text": "以文件为准",
-    "timeout": 8,
-    "id": "tap-adopt"
-  },
-  {
-    "t": "sleep",
-    "ms": 2500
-  },
-  {
-    "t": "shot",
-    "name": "m5imp-71-after-adopt"
-  },
-  {
-    "t": "expect_text",
-    "text": "一致",
-    "id": "alignment-still-equal-after-adopt"
-  },
-  {
-    "t": "tap_text",
-    "text": "关闭",
-    "timeout": 8,
-    "id": "close-editor"
-  }
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 5500},
+  {"t": "tap_text", "text": "下载", "region": [0, 0.9, 1, 1], "timeout": 8, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 2200},
+  {"t": "tap_text", "text": "导入测试二", "hold": 0.9, "timeout": 8, "id": "long-press-row-2"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "tap_text", "text": "编辑信息", "timeout": 8, "id": "open-editor"},
+  {"t": "sleep", "ms": 2200},
+  {"t": "tap_text", "text": "导入测试二", "offset": [0.55, 0], "timeout": 8, "id": "focus-title"},
+  {"t": "sleep", "ms": 900},
+  {"t": "type", "text": "Y", "id": "append-title-y"},
+  {"t": "sleep", "ms": 700},
+  {"t": "tap_text", "text": "保存", "timeout": 8, "id": "save-edit"},
+  {"t": "sleep", "ms": 2300},
+  {"t": "tap_text", "text": "关闭", "timeout": 8, "id": "close-editor"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "tap_text", "text": "导入测试二", "hold": 0.9, "timeout": 8, "id": "long-press-edited-row"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "tap_text", "text": "对齐检查", "timeout": 8, "id": "open-alignment"},
+  {"t": "sleep", "ms": 2500},
+  {"t": "scroll_to", "text": "以文件为准", "max": 6, "id": "scroll-to-alignment"},
+  {"t": "sleep", "ms": 600},
+  {"t": "shot", "name": "m5imp-70-alignment-mismatch"},
+  {"t": "expect_text", "text": "不一致", "id": "mismatch-visible"},
+  {"t": "tap_text", "text": "以文件为准", "timeout": 8, "id": "tap-adopt"},
+  {"t": "sleep", "ms": 2500},
+  {"t": "shot", "name": "m5imp-71-after-adopt"},
+  {"t": "expect_no_text", "text": "不一致", "id": "mismatch-cleared"},
+  {"t": "expect_text", "text": "一致", "id": "alignment-equal-after-adopt"},
+  {"t": "tap_text", "text": "关闭", "timeout": 8, "id": "close-editor-final"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5imp-72-downloads-after-adopt"},
+  {"t": "expect_text", "text": "导入测试二", "id": "row-updated-to-file-truth"}
 ]

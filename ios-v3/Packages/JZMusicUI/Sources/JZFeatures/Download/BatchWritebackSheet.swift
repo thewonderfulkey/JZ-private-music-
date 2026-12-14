@@ -26,8 +26,10 @@ public struct BatchWritebackSheet: View {
                         progressSection
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Spacing.l)
             }
+            .frame(maxWidth: .infinity)
             .background(Palette.background.ignoresSafeArea())
             .navigationTitle("批量写回")
             .toolbar {
