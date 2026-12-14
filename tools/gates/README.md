@@ -3,7 +3,7 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸，G04–G18 其余各道按同一模板（规则 + 考试 + 本文件一段）补。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21，现共 17 道闸。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 
@@ -15,12 +15,19 @@
 | G02 | 视图层禁用 API | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**` | NFR-ARCH-005 |
 | G03 | 静默失败 | `.../JZCoreKit/Sources/JZCore/**`、`.../JZCoreKit/Sources/JZDomain/**`、`.../JZMusicUI/Sources/JZNetwork/**` | NFR-REL-001 |
 | G05 | 单例白名单 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-013 |
+| G06 | 规模上限 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-011 |
+| G07 | 焦点结构 | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**` | FR-SRCH-015 |
+| G09 | 第二套身份 | `ios-v3/Packages/*/Sources/**`（不含 App） | NFR-ARCH-001 / NFR-ARCH-002 |
 | G10 | 诊断进判断 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift` | NFR-ARCH-005 |
+| G12 | 设计令牌 | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**`（`DesignTokens.swift` 除外） | NFR-UI-002 / NFR-UI-005 |
 | G13 | 文档追溯 | 业务源码改动 vs docs/requirements/** + 豁免登记 | NFR-ARCH-010 |
+| G15 | 错误文案 | `.../JZMusicUI/Sources/JZFeatures/**`、`.../JZMusicUI/Sources/JZUI/**` | NFR-MULTI-007 |
+| G16 | 队列入口 | `ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift`（`Playback.swift` 除外） | FR-PLAY-003 |
 | G17 | 收藏第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-FAV-001 / NFR-ARCH-001 |
 | G18 | 下载第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③只扫 `**/Sources/JZFeatures/**`） | FR-DL-001 / FR-DL-008 / NFR-ARCH-001 |
 | G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
 | G20 | 导入第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③④部分只扫 `**/Sources/JZFeatures/**` / `**/Sources/JZDomain/LocalLibrary/**`） | FR-LIB-001 / FR-LIB-002 / FR-LIB-005 / FR-LIB-008 |
+| G21 | 设置第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-SET-013 / NFR-ARCH-013 / NFR-ARCH-001 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -69,15 +76,15 @@
 
 ## G10 诊断进判断
 
-- **抓什么**：`Diagnostics` 的读 API（`recent` / `export` / `read` / `entries`）出现在诊断实现文件之外 —— 产品逻辑拿诊断读数做判断（旧版「下载列表有时 80 行、有时 8 行」的复发点）。
+- **抓什么**：`Diagnostics` 的读 API（`recent` / `recentEntries` / `export` / `read` / `entries`）出现在诊断实现文件之外 —— 产品逻辑拿诊断读数做判断（旧版「下载列表有时 80 行、有时 8 行」的复发点）。
 - **为什么编译器管不了**：读诊断和写诊断都是合法方法调用，类型系统不会问「这个读值有没有进 `if`」。结构解是端口只写（架构 §5.14 的 `DiagnosticsWriting`），本闸兜文本级残余。
-- **口径（可执行的那一句）**：去注释、去字符串后，① 任何 `.recent(` 都红（这个名字在本仓库唯一指向诊断缓冲，包括 `DiagnosticsLive().recent(`）；② `.export(` / `.read(` / `.entries(` 在**接收者链含 `diagnostic` / `diag` / `export`** 时红（`diagnostics.read(`、`container.diagnostics.export(`、`exporter.export(`），`fileStore.read(at:)` 这类普通读取不误伤。
+- **口径（可执行的那一句）**：去注释、去字符串后，① 任何 `.recent(` 与 `.recentEntries(` 都红（这两个名字在本仓库唯一指向诊断缓冲，包括 `DiagnosticsLive().recent(`、`reader.recentEntries(`、`source.recentEntries(`）；② `.export(` / `.read(` / `.entries(` 在**接收者链含 `diagnostic` / `diag` / `export`** 时红（`diagnostics.read(`、`container.diagnostics.export(`、`exporter.export(`），`fileStore.read(at:)` 这类普通读取不误伤。
 - **允许清单**：只有 `ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DiagnosticsLive.swift`（整文件跳过，唯一的合法实现处）。**别往路径白名单里加文件** —— 加多了闸就退化成一张名单。
-- **新增合法读点怎么做（M1 导出页）**：在读取那一行写 `// diagnostics-read-ok`，并写清「给哪个页面/探针用、为什么不会进业务分支」。M1 的 Diagnostics 导出页读 `recent` / `export` 时会红，标了标记即放行；**合法读点 = 文件里的显式标记 + 用途说明，不是路径白名单**。
+- **新增合法读点怎么做（M1 导出页 / M5-S4 播放诊断页）**：在读取那一行写 `// diagnostics-read-ok`，并写清「给哪个页面/探针用、为什么不会进业务分支」。M1 的 Diagnostics 导出页读 `recent` / `export` 时会红，标了标记即放行；M5-S4 新增的 `recentEntries`（`DiagnosticsReading.recentEntries(limit:)`，给播放诊断页/关于页展示）当前合法读点是 `JZFeatures/Settings/PlaybackDiagnosticsModel.swift` 的刷新行（同行标 `// diagnostics-read-ok 播放诊断页只展示，不进任何业务分支`）；**合法读点 = 文件里的显式标记 + 用途说明，不是路径白名单**。
 - **逃逸标记**：`// diagnostics-read-ok`，必须与读取调用同一行。
 - **对应 NFR**：NFR-ARCH-005（视图不做业务判定；诊断读数不得进入判断分支）；架构 §5.14、§11.4。
-- **考试**：`g10_diagnostics_read_test.py`。红样本 = 视图模型 `diagnostics.recent(`、`exporter.export(`、`container.diagnostics.read(`、`.entries(`、临时构造 `DiagnosticsLive().recent(`；绿样本 = `diagnostics.record(...)`（写）与 `files.read(at:)`（普通读）必须绿 —— 防误伤；白名单文件实现读 API 绿；注释/字符串绿；Widget 越界绿；另验同行逃逸绿、标记写在上一行仍红。
-- **已知限制**：`export` / `read` / `entries` 三个名字太通用，只按接收者判 —— `let p = container.diagnostics; p.entries()` 这种先赋别名再读的写法抓不到（`recent` 不受影响：任何 `.recent(` 都红）。结构解仍是「产品逻辑拿到的端口只有写口」。
+- **考试**：`g10_diagnostics_read_test.py`。红样本 = 视图模型 `diagnostics.recent(`、`exporter.export(`、`container.diagnostics.read(`、`.entries(`、临时构造 `DiagnosticsLive().recent(`、无标记的 `reader.recentEntries(` 与任意接收者 `buffer.recentEntries(`（含标记写在上一行仍红）；绿样本 = `diagnostics.record(...)`（写）与 `files.read(at:)`（普通读）必须绿 —— 防误伤；同行标记的 `reader.recentEntries(` 与 `DiagnosticsReading` 协议声明绿；白名单文件实现 `recent` / `recentEntries` 绿；注释/字符串绿；Widget 越界绿；另验同行逃逸绿、标记写在上一行仍红。
+- **已知限制**：`export` / `read` / `entries` 三个名字太通用，只按接收者判 —— `let p = container.diagnostics; p.entries()` 这种先赋别名再读的写法抓不到（`recent` / `recentEntries` 不受影响：任何 `.recent(` / `.recentEntries(` 都红）。结构解仍是「产品逻辑拿到的端口只有写口」。
 
 ## G13 文档追溯
 
@@ -115,7 +122,7 @@
 ## 怎么跑
 
 ```bash
-# 仓库根目录：7 道闸 + 7 场考试，全绿 exit 0
+# 仓库根目录：17 道闸 + 17 场考试，全绿 exit 0
 python tools/gates/run_all.py
 
 # 单道闸（也能独立跑）
@@ -128,15 +135,17 @@ python tools/gates/g13_doc_trace.py --root <repo>
 python tools/gates/g13_doc_trace.py --root <repo> --changed "ios-v3/App/X.swift,docs/requirements/Y.md"
 python tools/gates/g13_doc_trace.py --root <repo> --base origin/main
 python tools/gates/g13_doc_trace.py --root <repo> --worktree
+python tools/gates/g21_settings_second_source.py --root <repo>
 
 # 单场考试
 python tools/gates/g01_inline_numbers_test.py
 python tools/gates/g05_singleton_whitelist_test.py
 python tools/gates/g10_diagnostics_read_test.py
+python tools/gates/g21_settings_second_source_test.py
 ```
 
 - 只用 Python 3 标准库，不联网；考试全部在 `tempfile` 临时目录里造样本，**不写仓库内文件**。
-- 单次全跑约 9–10 秒（14 项，每项一个 Python 子进程；G05/G10 的考试各起 6–8 个红/绿样本子进程）。目标仍是 < 10 秒，变慢先看单项耗时。
+- 单次全跑约 25–35 秒（34 项，每项一个 Python 子进程；G17/G18/G20/G21 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
 - 全部脚本 `python -m py_compile` 通过。
 
 ## 范围与已知限制（别把闸当编译器）
@@ -199,3 +208,28 @@ python tools/gates/g10_diagnostics_read_test.py
 - **考试**：`g20_import_second_source_test.py`（23 条红样本 + 14 条绿样本 + 3 条环境断言）。
 - **已知限制**：多行写法（`@State` 与属性名分行、`.rewrite` 与 `(` 分行）抓不到；`let f = editor.rewrite` 这类别名绕过抓不到；
   第二列表文件名只认四个已知病根名；规则 ④ 的 `.contains` 只在接收者名字是元数据字段时抓，先赋别名抓不到。
+
+## G21 设置第二源
+
+- **抓什么**：设置长出第二份真值源 —— `JZFeatures/**` 绕过 `SettingsStore` 自存偏好（`UserDefaults` / `@AppStorage`）、在组合根之外自建 `SettingsStore`、在别处硬编码 `Data/Settings.json` 或旧版/私设设置键（`player.lyricFont` 等）—— 旧版「两份 `SettingsStore` 导致开关看起来没生效」与「播放页字号自带 `UserDefaults` 第二源」的病根。
+- **为什么编译器管不了**：`UserDefaults.standard`、`@AppStorage`、`SettingsStore(...)`、`"Data/Settings.json"`、`"play_mode"` 全是合法 Swift，编译结果和正确写法一模一样；编译器不问「这份设置到底有几个真值源、键字面量从哪来」。结构解是 `SettingsStore` 唯一实例（只在 `AppContainer` 组合根构造一次）+ 类型化 `SettingKey` / `SettingsPolicies`（v3-M5 S4，§5.13），本闸兜文本级残余（§11.4）。
+- **口径（可执行的那一句）**：去注释、去字符串后的代码 + 字符串字面量，下列任一命中即红：
+  1. `JZFeatures/**` 出现 `UserDefaults` 或 `@AppStorage` → 红（设置只许经 `SettingsStore` / `SettingKey`；`// gate-g02-ok` 不放行 G21）。
+  2. `JZFeatures/**` 构造 `SettingsStore(`（含 `SettingsStore.init(`）→ 红（唯一实例只在 `AppContainer` 组合根构造一次；Feature 层只经模型读写）。
+  3. 字符串字面量恰为 `Data/Settings.json`，且所在文件没有声明 `enum MigrationPaths` → 红（设置文件路径只许来自 `MigrationPaths.settings`；定义处按「文件里声明 `enum MigrationPaths`」识别，不写死路径白名单；只在注释里写 `enum MigrationPaths` 或用 `struct` 都不算定义处）。
+  4. 字符串字面量恰为 17 个旧版/私设键之一：`appearance` / `lyrics_font` / `rec_seconds` / `wifi_only` / `bg_download` / `icloud_backup` / `lyrics_cache_limit` / `playback_cache_limit` / `car_auto_play` / `heartbeat_old_share` / `lyric_offset_by_song` / `lyric_offset_ms` / `play_mode` / `quality` / `download_folder_name` / `download_folder_bookmark` / `player.lyricFont` → 红；键只许来自 `SettingKey` / `SettingsPolicies.legacyKey(for:)`。
+- **允许集合（写明理由，别扩）**：
+  - `ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/SettingsPolicies.swift` 的 `legacyKey(for:)` 函数体：旧版 key → `SettingKey` 的唯一映射表；只放行 16 个旧版键的映射，`player.lyricFont` 是 v3 私设键，即使写进 legacyKey 也红。
+  - `ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/**` 里的 `"quality"`：上游 HTTP 请求体 JSON 字段名（协议字段，不是设置键；当前出现在 `Stream/StreamEndpoints.swift` 的 3 处请求体）。`quality` 在其它目录仍红；`JZNetwork` 里其它 16 个键也红。
+  - `Data/Settings.json` 的定义处：按「文件里声明 `enum MigrationPaths`」识别（当前 `JZDomain/MigrationModels.swift`），不写死路径白名单。
+  - 扫描范围：`ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift`（规则 ①② 只扫 `JZFeatures/**`；Tests 不扫）。
+- **逃逸标记**：`// gate-g21-ok`，**必须与违规同一行**，且标记后必须写理由（如 `// gate-g21-ok 迁移期临时兼容，S4 收口删除`）；写上一行不算，只写标记不写理由不算，写在字符串里的同形文本不算注释逃逸，`gate-g02-ok` 不能放行 G21。
+- **对应 NFR**：FR-SET-013（设置唯一实例）/ NFR-ARCH-013（全局状态收敛）/ NFR-ARCH-001（单一真值源）；v3-M5 S4；架构 §5.13 / §11.4。
+- **考试**：`g21_settings_second_source_test.py`（23 组红样本 + 11 组绿样本 + 3 条环境断言；其中 17 个键字面量在 Features 与 JZDomain 各逐键断言，共 34 个键样本）。红样本 = `UserDefaults`（含带 `gate-g02-ok` 仍红）/ `@AppStorage`（含带 `gate-g02-ok`）/ Features 造 `SettingsStore(` 与 `SettingsStore.init(` / `Data/Settings.json` 在 Features·JZPlatform·JZDomain·App / 只在注释里写 `enum MigrationPaths` / `struct MigrationPaths` 冒充定义处 / 17 个键在 Features 与 JZDomain 非定义处 / legacyKey 表外写键 / `player.lyricFont` 在 Feature 与 legacyKey 表内 / `quality` 出 JZNetwork / JZNetwork 里非 quality 键 / App 里键 / 字符串里的 `// gate-g21-ok` 标记；绿样本 = `SettingsStore` 实现文件、`AppContainer` 组合根、`MigrationPaths` 声明文件（故意换目录，证明不是路径白名单）、`SettingsPolicies` legacyKey 表（16 个旧版键 + quality）、`SettingsModel` 用枚举键 + 注入、修好后的 `PlayerModel` 注入 `SettingsStore`、注释/块注释/非 key 字符串/普通中文文案、Tests、JZNetwork 的 `quality` 协议字段、同行逃逸（Features 四规则 + JZDomain 旧键）；另验上一行逃逸仍红、裸标记仍红、空仓库/没有 ios-v3/根不存在与既有闸一致（绿/绿/exit 2）。
+- **已知限制**：
+  - 字面量按「恰等」判：`"Data/" + "Settings.json"`、`"\(base)/Data/Settings.json"`、`"appear" + "ance"`、`"player.lyricFont"` 拆段拼接、`UserDefaults` 与 `.standard` 分行等抓不到；
+  - 规则 ①② 只扫 `JZFeatures/**`：`JZDomain` / `JZPlatform` / `App` 若另建 `SettingsStore` 或直接碰 `UserDefaults` 不归本闸（单例归 G05，组合根纪律靠评审/测试）；
+  - 别处重新声明同名 `enum MigrationPaths` 并写路径字面量会被当作定义处放行（与 G17/G18 同口径）；
+  - `legacyKey` 允许处按 `SettingsPolicies.swift` 的固定路径 + 函数体定位；若该文件迁移，本闸会立刻在自身报红（需同步改闸，不会静默放行）；
+  - 键字面量只认 17 个已知旧版/私设 key；新造键名（如 `"foo_bar"`）、`@AppStorage` 之外的属性包装器（自建 `@SettingsBacked`）与别名绕过抓不到；
+  - raw string（`#"..."#`）与正则字面量不做完整 Swift 词法（同 `gate_util` 扫描器口径）。

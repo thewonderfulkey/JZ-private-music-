@@ -98,8 +98,7 @@ struct LyricsPane: View {
             Text(FailureCopy.retry)
                 .font(Typography.body)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Palette.accent)
+        .jzPrimaryButton()
         .accessibilityIdentifier("player.lyrics.retry")
     }
 

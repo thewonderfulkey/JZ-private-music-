@@ -123,8 +123,7 @@ public struct DownloadPanel: View {
                     Text(FailureCopy.downloadContinue)
                         .font(Typography.body)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Palette.accent)
+                .jzPrimaryButton()
                 .accessibilityIdentifier("sheet.download.confirm")
 
                 Button {
@@ -313,8 +312,7 @@ struct DownloadSaveLocationSheet: View {
                     .font(Typography.body)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .jzPrimaryButton()
             .accessibilityIdentifier("downloads.saveLocation.pick")
 
             if let alert = model.alert, alert == .saveLocationFailed {

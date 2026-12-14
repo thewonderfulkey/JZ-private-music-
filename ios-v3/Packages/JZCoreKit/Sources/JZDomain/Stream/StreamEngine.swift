@@ -34,17 +34,20 @@ public actor StreamEngine: QualityStreamServing {
 
     public func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                         before deadline: Deadline) async -> StreamResolution {
-        await resolve(target, intent: intent, quality: quality, before: deadline)
+        await resolve(target, intent: intent, quality: quality, before: deadline,
+                      cacheAfterResolve: true)
     }
 
-    /// 下载用：只解用户选的那一档（FR-DL-003）。
+    /// 下载用：只解用户选的那一档（FR-DL-003）；下载自己落盘，不写播放缓存。
     public func resolve(_ target: PlaybackTarget, quality: QualityTier,
                         before deadline: Deadline) async -> StreamResolution {
-        await resolve(target, intent: .userTap, quality: quality, before: deadline)
+        await resolve(target, intent: .userTap, quality: quality, before: deadline,
+                      cacheAfterResolve: false)
     }
 
     private func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
-                         quality: QualityTier, before deadline: Deadline) async -> StreamResolution {
+                         quality: QualityTier, before deadline: Deadline,
+                         cacheAfterResolve: Bool) async -> StreamResolution {
         // 1) 本地文件（已下载）—— 断网也能播
         if let url = await local.localURL(for: target.trackID) {
             if let resolved = audio(at: url, origin: .localFile, backend: "localFile",
@@ -78,7 +81,7 @@ public actor StreamEngine: QualityStreamServing {
         let platformAdapters = adapters.filter { $0.capabilities.platforms.contains(target.seed.platform) }
         if let audio = await resolveParallel(target, adapters: platformAdapters,
                                              quality: quality, before: deadline, intent: intent) {
-            return .resolved(audio)
+            return resolved(audio, target: target, cacheAfterResolve: cacheAfterResolve)
         }
 
         // 5) 跨平台补源：必须过身份闸，不过闸不用（§4.6 / D-01）
@@ -92,13 +95,26 @@ public actor StreamEngine: QualityStreamServing {
                 if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
                                                      quality: quality, before: rescueDeadline,
                                                      intent: intent) {
-                    return .resolved(audio)
+                    return resolved(audio, target: target, cacheAfterResolve: cacheAfterResolve)
                 }
             }
         }
 
         diagnostics.record("stream.nosource \(target.trackID.key)", level: .warning)
         return .failed(.noSource)
+    }
+
+    /// 播放解析成功后把整首已验真音频异步落播放缓存（FR-PLAY-011）：
+    /// 不阻塞起播；下载入口不走这里；无容器/非网络的音频不进缓存。
+    private func resolved(_ audio: ResolvedAudio, target: PlaybackTarget,
+                          cacheAfterResolve: Bool) -> StreamResolution {
+        if cacheAfterResolve, audio.origin == .network,
+           StreamPolicies.playableContainers.contains(audio.facts.container) {
+            Task { [cache] in
+                await cache.store(audio, for: target)
+            }
+        }
+        return .resolved(audio)
     }
 
     // MARK: - 并行取流 + 择优

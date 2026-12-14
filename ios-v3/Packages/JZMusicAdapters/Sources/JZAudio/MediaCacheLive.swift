@@ -6,7 +6,7 @@ import JZCore
 import JZDomain
 
 /// 播放缓存：整首落盘 + 身份侧车 + LRU 淘汰（FR-PLAY-011）。只有这一份实现。
-public actor MediaCacheLive: MediaCachePort {
+public actor MediaCacheLive: MediaCachePort, MediaCacheAdmin {
     private let settings: SettingsStore
     private let diagnostics: (any DiagnosticsPort)?
     private let fileManager: FileManager
@@ -42,7 +42,8 @@ public actor MediaCacheLive: MediaCachePort {
         do {
             try ensureDirectory()
             let destination = directory.appendingPathComponent(fileName)
-            try await transfer(from: audio.url, to: destination)
+            try await transfer(from: audio.url, headers: audio.headers, to: destination)
+            try validateDownloaded(at: destination, expected: audio.facts)
             try writeSidecar(MediaCacheSidecar(recording: target.seed.recordingRef), forKey: key)
             removeStaleAudio(forKey: key, keeping: destination)
             await evictIfNeeded()
@@ -104,6 +105,30 @@ public actor MediaCacheLive: MediaCachePort {
         }
     }
 
+    // MARK: - MediaCacheAdmin（FR-SET-004）
+
+    public func usage() async -> MediaCacheUsage {
+        guard fileManager.fileExists(atPath: directory.path) else {
+            return MediaCacheUsage(count: 0, bytes: 0)
+        }
+        guard let files = directoryContents() else {
+            return MediaCacheUsage(count: 0, bytes: 0)
+        }
+        var entries: [MediaCacheUsageRules.FileEntry] = []
+        var sidecarKeys = Set<String>()
+        for file in files {
+            let key = file.deletingPathExtension().lastPathComponent
+            if file.pathExtension.lowercased() == MediaCacheFileNames.sidecarExtension {
+                sidecarKeys.insert(key)
+                continue
+            }
+            guard let bytes = fileSize(of: file) else { continue }
+            entries.append(MediaCacheUsageRules.FileEntry(fileName: file.lastPathComponent, bytes: bytes))
+        }
+        let usage = MediaCacheUsageRules.usage(files: entries, sidecarKeys: sidecarKeys)
+        return MediaCacheUsage(count: usage.count, bytes: usage.bytes)
+    }
+
     // MARK: - 落盘
 
     private func ensureDirectory() throws(AppFailure) {
@@ -115,7 +140,8 @@ public actor MediaCacheLive: MediaCachePort {
         }
     }
 
-    private func transfer(from source: URL, to destination: URL) async throws(AppFailure) {
+    private func transfer(from source: URL, headers: [String: String],
+                          to destination: URL) async throws(AppFailure) {
         if fileManager.fileExists(atPath: destination.path) {
             do {
                 try fileManager.removeItem(at: destination)
@@ -131,11 +157,19 @@ public actor MediaCacheLive: MediaCachePort {
             }
             return
         }
+        var request = URLRequest(url: source)
+        for (name, value) in headers {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
         let temporary: URL
+        let response: URLResponse
         do {
-            (temporary, _) = try await URLSession.shared.download(from: source)
+            (temporary, response) = try await URLSession.shared.download(for: request)
         } catch {
             throw AppFailure.unknown("media-cache-download")
+        }
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw AppFailure.unknown("media-cache-http-\(http.statusCode)")
         }
         do {
             try fileManager.moveItem(at: temporary, to: destination)
@@ -146,6 +180,70 @@ public actor MediaCacheLive: MediaCachePort {
                 throw AppFailure.unknown("media-cache-move")
             }
             remove(temporary, reason: "media-cache-temp-remove-failed")
+        }
+    }
+
+    /// 整首落盘后再验一次（FR-PLAY-011「只缓存验真通过的字节」）：
+    /// 体积与嗅探时读到的一致（嗅探没拿到总体积时只要求非空）、不是 HTML/加密包、
+    /// 容器与验真结果吻合；任何一项不过就删掉残留文件并抛错（不写侧车、不进缓存索引）。
+    private func validateDownloaded(at url: URL, expected: AudioFacts) throws(AppFailure) {
+        let size: Int64
+        do {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            size = Int64(values.fileSize ?? 0)
+        } catch {
+            remove(url, reason: "media-cache-size-failed")
+            throw AppFailure.unknown("media-cache-size")
+        }
+        guard size > 0 else {
+            remove(url, reason: "media-cache-empty")
+            throw AppFailure.verifyFailed
+        }
+        if expected.totalBytes > Int64(StreamPolicies.sniffHeadBytes), size != expected.totalBytes {
+            remove(url, reason: "media-cache-size-mismatch")
+            diagnostics?.record("media-cache.size-mismatch:\(size)!=\(expected.totalBytes)",
+                                level: .warning)
+            throw AppFailure.verifyFailed
+        }
+        let head = headBytes(at: url)
+        if StreamVerifier.looksLikeMarkup(head: head)
+            || StreamVerifier.isEncryptedPackage(url: url, head: head) {
+            remove(url, reason: "media-cache-rejected-head")
+            throw AppFailure.verifyFailed
+        }
+        let sniffed = StreamVerifier.sniffContainer(head: head)
+        let playable = StreamPolicies.playableContainers
+        let containerOK = sniffed == expected.container
+            || (sniffed == .unknown && playable.contains(expected.container))
+            || (expected.container == .unknown && playable.contains(sniffed))
+            || (sniffed == .unknown && expected.container == .unknown)
+        guard containerOK else {
+            remove(url, reason: "media-cache-rejected-container")
+            throw AppFailure.verifyFailed
+        }
+    }
+
+    private func headBytes(at url: URL) -> [UInt8] {
+        let handle: FileHandle
+        do {
+            handle = try FileHandle(forReadingFrom: url)
+        } catch {
+            diagnostics?.record("media-cache.head-open-failed", level: .warning)
+            return []
+        }
+        defer {
+            do {
+                try handle.close()
+            } catch {
+                diagnostics?.record("media-cache.head-close-failed", level: .warning)
+            }
+        }
+        do {
+            let data = try handle.read(upToCount: StreamPolicies.sniffHeadBytes) ?? Data()
+            return [UInt8](data)
+        } catch {
+            diagnostics?.record("media-cache.head-read-failed", level: .warning)
+            return []
         }
     }
 
@@ -236,6 +334,16 @@ public actor MediaCacheLive: MediaCachePort {
             )
         } catch {
             diagnostics?.record("media-cache.list-failed", level: .warning)
+            return nil
+        }
+    }
+
+    private func fileSize(of url: URL) -> Int64? {
+        do {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            return Int64(values.fileSize ?? 0)
+        } catch {
+            diagnostics?.record("media-cache.size-failed", level: .warning)
             return nil
         }
     }

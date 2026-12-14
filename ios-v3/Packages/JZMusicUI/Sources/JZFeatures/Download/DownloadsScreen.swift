@@ -406,8 +406,7 @@ struct DownloadDeleteConfirm: View {
                         .accessibilityIdentifier("downloads.deleteCancel")
 
                     Button(FailureCopy.downloadDelete, action: onConfirm)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Palette.accent)
+                        .jzPrimaryButton()
                         .accessibilityIdentifier("downloads.deleteConfirm")
                 }
             }

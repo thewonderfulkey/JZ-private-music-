@@ -32,6 +32,12 @@ public enum FailureCopy {
     public static let downloadWifiOnly = "仅 Wi-Fi 下载已开启"
     public static let downloadDeleteConfirm = "删除后文件一起删掉，确定吗？"
     public static let downloadBatchDelete = "删除所选"
+    public static let exportFavoritesEmpty = "还没有收藏数据，先收藏几首歌再导出"
+    public static let exportFavoritesFailed = "导出失败，稍后再试"
+
+    public static func exportFavoritesDone(_ fileName: String) -> String {
+        "已导出到「文件 › JZ 音乐 › 诊断」：\(fileName)"
+    }
 
     public static func platformStatus(_ name: String, resultCount: Int?) -> String {
         guard let resultCount else { return "\(name) \(failed)" }

@@ -1,0 +1,226 @@
+import Foundation
+import Observation
+import JZCore
+import JZDomain
+
+@MainActor
+@Observable
+public final class SettingsModel {
+    public private(set) var revision = 0
+    public private(set) var lyricsCacheCount = 0
+    public private(set) var playbackCacheUsage = MediaCacheUsage(count: 0, bytes: 0)
+    public private(set) var dataSearchCount = 0
+    public private(set) var dataRecentCount = 0
+    public private(set) var dataRecognizeCount = 0
+    public private(set) var backupReadback: Bool?
+    public private(set) var appVersion = AppVersion(version: "—", build: "—")
+    public private(set) var exportNote: String?
+
+    private let settings: SettingsStore
+    private let lyricsCache: any LyricsCachePort
+    private let mediaCache: any MediaCacheAdmin
+    private let library: any LibraryDataAdmin
+    private let exporter: any FavoritesExporting
+    private let appVersionReader: any AppVersionReading
+    private let backup: any BackupExclusionPort
+
+    @ObservationIgnored private var started = false
+    @ObservationIgnored private var changeTask: Task<Void, Never>?
+
+    public init(settings: SettingsStore,
+                lyricsCache: any LyricsCachePort,
+                mediaCache: any MediaCacheAdmin,
+                library: any LibraryDataAdmin,
+                exporter: any FavoritesExporting,
+                appVersion: any AppVersionReading,
+                backup: any BackupExclusionPort) {
+        self.settings = settings
+        self.lyricsCache = lyricsCache
+        self.mediaCache = mediaCache
+        self.library = library
+        self.exporter = exporter
+        self.appVersionReader = appVersion
+        self.backup = backup
+    }
+
+    public var appearance: AppearanceMode {
+        _ = revision
+        return AppearanceMode(rawValue: settings.string(.appearance)) ?? .system
+    }
+
+    public var lyricFont: LyricFontChoice {
+        _ = revision
+        return LyricFontChoice(rawValue: settings.string(.lyricFont)) ?? .system
+    }
+
+    public var iCloudBackup: Bool {
+        _ = revision
+        return settings.bool(.iCloudBackup)
+    }
+
+    public var wifiOnlyDownload: Bool {
+        _ = revision
+        return settings.bool(.wifiOnlyDownload)
+    }
+
+    public var backgroundDownload: Bool {
+        _ = revision
+        return settings.bool(.backgroundDownload)
+    }
+
+    public var carAutoPlay: Bool {
+        _ = revision
+        return settings.bool(.carAutoPlay)
+    }
+
+    public var recognizeSeconds: Int {
+        _ = revision
+        return settings.int(.recognizeSeconds)
+    }
+
+    public var heartbeatOldShare: Double {
+        _ = revision
+        return settings.double(.heartbeatOldShare)
+    }
+
+    public var heartbeatFamiliarityText: String {
+        SettingsPolicies.familiarityText(oldShare: heartbeatOldShare)
+    }
+
+    public var lyricsCacheLimit: Int {
+        _ = revision
+        return settings.int(.lyricsCacheLimit)
+    }
+
+    public var playbackCacheLimit: Int {
+        _ = revision
+        return settings.int(.playbackCacheLimit)
+    }
+
+    public func start() async {
+        guard !started else { return }
+        started = true
+        let stream = settings.changes()
+        changeTask = Task { [weak self] in
+            for await change in stream {
+                guard !Task.isCancelled else { return }
+                self?.apply(change)
+            }
+        }
+        let expectedExcluded = !settings.bool(.iCloudBackup)
+        let currentExcluded = await backup.readExcludedFromBackup()
+        if currentExcluded != expectedExcluded {
+            _ = await backup.applyExcludedFromBackup(expectedExcluded)
+        }
+        await refresh()
+    }
+
+    public func refresh() async {
+        lyricsCacheCount = await lyricsCache.count()
+        playbackCacheUsage = await mediaCache.usage()
+        dataSearchCount = await library.searchHistoryCount()
+        dataRecentCount = await library.recentPlayCount()
+        dataRecognizeCount = await library.recognizeHistoryCount()
+        appVersion = await appVersionReader.appVersion()
+        backupReadback = await backup.readExcludedFromBackup()
+        revision += 1
+    }
+
+    public func setAppearance(_ value: AppearanceMode) {
+        settings.set(.appearance, .string(value.rawValue))
+        revision += 1
+    }
+
+    public func setLyricFont(_ value: LyricFontChoice) {
+        settings.set(.lyricFont, .string(value.rawValue))
+        revision += 1
+    }
+
+    public func setICloudBackup(_ enabled: Bool) async {
+        settings.set(.iCloudBackup, .bool(enabled))
+        revision += 1
+        _ = await backup.applyExcludedFromBackup(!enabled)
+        backupReadback = await backup.readExcludedFromBackup()
+    }
+
+    public func setWifiOnlyDownload(_ enabled: Bool) {
+        settings.set(.wifiOnlyDownload, .bool(enabled))
+        revision += 1
+    }
+
+    public func setBackgroundDownload(_ enabled: Bool) {
+        settings.set(.backgroundDownload, .bool(enabled))
+        revision += 1
+    }
+
+    public func setCarAutoPlay(_ enabled: Bool) {
+        settings.set(.carAutoPlay, .bool(enabled))
+        revision += 1
+    }
+
+    public func setRecognizeSeconds(_ seconds: Int) {
+        settings.set(.recognizeSeconds, .int(seconds))
+        revision += 1
+    }
+
+    public func setHeartbeatOldShare(_ share: Double) {
+        settings.set(.heartbeatOldShare, .double(share))
+        revision += 1
+    }
+
+    public func setLyricsCacheLimit(_ limit: Int) {
+        settings.set(.lyricsCacheLimit, .int(limit))
+        revision += 1
+    }
+
+    public func setPlaybackCacheLimit(_ limit: Int) {
+        settings.set(.playbackCacheLimit, .int(limit))
+        revision += 1
+    }
+
+    public func clearLyricsCache() async {
+        await lyricsCache.clear()
+        lyricsCacheCount = await lyricsCache.count()
+        revision += 1
+    }
+
+    public func clearPlaybackCache() async {
+        await mediaCache.clear()
+        playbackCacheUsage = await mediaCache.usage()
+        revision += 1
+    }
+
+    public func clearSearchHistory() async {
+        await library.clearSearchHistory()
+        dataSearchCount = await library.searchHistoryCount()
+        revision += 1
+    }
+
+    public func clearRecentPlays() async {
+        await library.clearRecentPlays()
+        dataRecentCount = await library.recentPlayCount()
+        revision += 1
+    }
+
+    public func clearRecognizeHistory() async {
+        await library.clearRecognizeHistory()
+        dataRecognizeCount = await library.recognizeHistoryCount()
+        revision += 1
+    }
+
+    public func exportFavorites() async {
+        do {
+            let result = try await exporter.exportFavorites()
+            exportNote = FailureCopy.exportFavoritesDone(result.fileName)
+        } catch {
+            let failure = error as? AppFailure
+            exportNote = failure == .fileMissing
+                ? FailureCopy.exportFavoritesEmpty
+                : FailureCopy.exportFavoritesFailed
+        }
+    }
+
+    private func apply(_ change: SettingsChange) {
+        revision += 1
+    }
+}

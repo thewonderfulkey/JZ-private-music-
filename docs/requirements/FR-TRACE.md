@@ -11,9 +11,9 @@
 | FR-DATA-001 旧数据全量迁移（九类枚举；需求原文「八类」= 除播放缓存外的八类必须无损） | `MigrationEngineTests.testDryRunCountsAllNineCategories`（九类计数）；真机用 v2.4.234 数据跑 dry-run：收藏 252 / 最近 50 / 搜索 20 / 识曲 36 / 歌单 1 / 下载记录 688（文件 688/688 在）/ 设置 12 键 / 旁车 1359 / 播放缓存 21 | [dryrun-real.json](../../evidence/v3-M1/device/dryrun-real.json)、[device/README.md](../../evidence/v3-M1/device/README.md) | **有判据**（复制比对留 M9 真机迁移实跑） |
 | FR-DATA-002 幂等 / 完成标记 / 断点续跑 / 失败不丢原数据 | `testSecondRunIsIdempotentAndSkipsDoneWork`、`testResumeAfterInterruptionContinuesRemainingCategories`、`testWritesOnlyUnderDataDirectory` | [swift-test.txt](../../evidence/v3-M1/swift-test.txt) | **通过（自动）** |
 | FR-DATA-003 回滚安全（旧文件永不改写，只写新目录） | `testWritesOnlyUnderDataDirectory`（写入路径全在 `Data/` 下）+ `LegacySource` 协议无写方法（结构性：编译器挡住写旧文件） | [swift-test.txt](../../evidence/v3-M1/swift-test.txt) | **通过（自动）** |
-| FR-SET-001 设置分组/键集合（M1 只落存储层，页面在 M5） | `SettingsStoreTests.testDefaultsBeforeAnySave`（16 个类型化 key 的默认值） | [swift-test.txt](../../evidence/v3-M1/swift-test.txt) | **有判据**（页面未做） |
-| FR-SET-002 外观三档切换立即生效、重启保留 | `testSetPersistsAndReloads`（写入→重载仍是新值）、`testClampingOnSet`（非法值回默认） | [swift-test.txt](../../evidence/v3-M1/swift-test.txt) | **通过（自动）**（UI 生效在 M5） |
-| FR-SET-013 设置唯一实例（禁止第二份 SettingsStore） | `testTwoConsumersSeeSameValueAndChanges`（同一实例两个消费者都收到变更）+ 闸 G05（禁止 `static let shared`，含考试） | [gates.txt](../../evidence/v3-M1/gates.txt) | **通过（自动）** |
+| FR-SET-001 设置分组/键集合（M1 只落存储层，页面在 M5） | `SettingsStoreTests.testDefaultsBeforeAnySave`（16 个类型化 key 的默认值） | [swift-test.txt](../../evidence/v3-M1/swift-test.txt) | **通过（自动）**（11 组页面见 M5 片 4） |
+| FR-SET-002 外观三档切换立即生效、重启保留 | `testSetPersistsAndReloads`（写入→重载仍是新值）、`testClampingOnSet`（非法值回默认） | [swift-test.txt](../../evidence/v3-M1/swift-test.txt) | **通过（自动）**（三档 UI / 重启保留见 M5 片 4） |
+| FR-SET-013 设置唯一实例（禁止第二份 SettingsStore） | `testTwoConsumersSeeSameValueAndChanges`（同一实例两个消费者都收到变更）+ 闸 G05（禁止 `static let shared`）+ 闸 **G21 设置第二源**（Feature 层 UserDefaults/@AppStorage、自建 SettingsStore、设置文件/键字面量，见 M5 片 4） | [gates.txt](../../evidence/v3-M1/gates.txt) | **通过（自动）** |
 
 ## M1 新增的可执行闸
 
@@ -78,7 +78,7 @@
 | FR-PLAY-008 后台连播接续 ≤1s | 真机锁屏：`final-07-lock-woken.png` `1:39` → `final-08-lock-woken2.png` `1:59`（20 秒内继续前进） | [evidence/v3-M3/device](../../evidence/v3-M3/device/README.md) | **已验（真机 2026-12-13）** |
 | FR-PLAY-009 锁屏/控制中心/耳机键 | `NowPlayingPort` + `NowPlayingCenter`；`PlaybackEngineTests.testRemoteCommandIsForwardedToReducer`；真机锁屏页显示封面/歌名/歌手/进度 `1:39 / -2:51` + 暂停键 | 同上 | **已验（真机 2026-12-13）** |
 | FR-PLAY-010 拔耳机/断蓝牙暂停并落盘 | `testHeadphoneUnplugPausesAndPersists`、`PlaybackEngineTests.testHeadphoneUnplugPausesViaAudioEvent` | 同上 | **通过（自动）** |
-| FR-PLAY-011 播放缓存（整首/只存验真/复用复核身份/上限淘汰） | `testCacheIsRejectedWhenIdentityDoesNotMatch`、`testCacheIsUsedWhenIdentityMatches` + `MediaCacheLive`（JZAudio） | 同上 | **有判据**（真机未验） |
+| FR-PLAY-011 播放缓存（整首/只存验真/复用复核身份/上限淘汰） | 读/复核：`testCacheIsRejectedWhenIdentityDoesNotMatch`、`testCacheIsUsedWhenIdentityMatches`；**写入接线（M5 S4 补，原 M3 缺口）**：`StreamEngine.resolve` 播放解析成功后异步 `cache.store`（下载档位入口不写、本地/缓存源不写）；`MediaCacheLive.store` 带请求头整首下载 + 落盘后再验（体积/容器/非 HTML/非加密）+ 侧车；测试 `testPlaybackResolveStoresVerifiedNetworkAudioInCache`、`testDownloadQualityResolveDoesNotWritePlaybackCache`、`testLocalFileResolveDoesNotWritePlaybackCache`；设置页统计/清空见 M5 片 4 | 本片 `swift-test.txt` + 真机 `device/settings/`（播在线歌→已缓存 1 首→清空归零） | **有判据**（写入+统计 + 真机；离线播已缓存留 M9） |
 | FR-PLAY-012 断点快照（条件写入 + 恢复三条件） | `testRestoreResumesWhenRulesAllow`、`testRestoreRejectsCompletedOrTooShortSnapshots`、`PlaybackEngineTests.testSnapshotIsRestoredOnStart`、`testCompletedSnapshotIsNotRestored`、`testStopClearsQueueAndOnlyStopClearsSnapshot`；真机：快照 `position=15.0` → 杀进程冷启动 → 控制中心 `0:26`（15 秒 + 启动开销）→ 20 秒后 `0:47` | 同上 | **已验（真机 2026-12-13）** |
 | FR-PLAY-013 起播状态重置只有一份实现 | 结构性：`AudioPlayerPort.load(_:at:)` 是唯一入口（从头播 = `at: 0`）；`PlaybackEngineTests.testStartQueueResolvesLoadsAndPlays` 断言 `loadedPositions == [0]` | 同上 | **有判据（结构性）** |
 | FR-PLAY-014 音频会话（不主动打断别的 App） | `AudioSessionPort` + `AudioSessionLive` | — | **有判据**（真机未验） |
@@ -166,7 +166,7 @@
 | FR-FAV-007 展示一致性（存快照、不再二次解析） | `testFavoriteStoresFullDisplayedTrackSnapshot`（title/artists/album/duration/coverURL/platform 逐字段） | 同上 + 设备 `Favorites.json` 快照（含 coverURL/duration/platform） | **已验（真机·字段快照）** |
 | FR-FAV-008 持久化（原子写/杀进程不丢/坏文件降级） | `testFavoritesSurviveNewStoreInstance`、`testCorruptFavoritesFileGivesEmptyStateAndOneDiagnostic`、`testFavoritesRecoverFromBackupWhenMainIsCorrupt`、`testFavoriteSaveFailureRecordsDiagnosticWithoutThrowing`；UI：`testFavoritesSurviveRelaunch` | 同上 + [真机冷启动后仍在](../../evidence/v3-M5/device/favorites/b/m5-11-favorites-kept.png) | **已验（真机 2026-12-14）** |
 | FR-SRCH-010 结果行收藏 | `SearchResultRow` → 共用 `SongRow` 心形；UI：`FavoritesUITests.testSearchResultHeartLandsInFavoritesPage` | 同上 | **有判据**（模拟器 UI 已过；真机未单测） |
-| FR-SET-002 外观三档（UI 生效） | 设置页本片未做（S4） | — | **未开始**（S4） |
+| FR-SET-002 外观三档（UI 生效） | 见「M5 片 4 设置页」（S4） | — | 见 M5 片 4 |
 
 ## M5 新增的可执行闸
 
@@ -174,6 +174,7 @@
 |---|---|---|---|
 | G17 | 收藏第二源：Features 层自持收藏集合 / `@State` 收藏 / 自建收藏存储类型 / 绕开 `MigrationPaths` 直写收藏路径字面量 | `g17_favorite_second_source_test.py`（19 个红/绿样本 + 同行逃逸 + 变异测试） | `gates.txt` |
 | G18 | 下载第二源：Features 层构造 `DownloadEngine(`/`DownloadRecordStore(`、记录路径字面量/`DownloadPolicies.recordsPath` 出 `JZDomain/Download`、视图层自算进度（`DownloadProgress(` / `.progress =` / 字节除法） | `g18_download_second_source_test.py`（红/绿样本 + 遮蔽样本防假绿） | `gates.txt` |
+| G21 | 设置第二源：Features 层 `UserDefaults`/`@AppStorage`（`gate-g02-ok` 不放行）、Features 构造 `SettingsStore(`、`Data/Settings.json` 字面量（`MigrationPaths` 定义处除外）、17 个旧版/私设设置键字面量（`SettingsPolicies.legacyKey` 表除外；`player.lyricFont` 任何处都红）；逃逸 `// gate-g21-ok` 必须同行且写理由 | `g21_settings_second_source_test.py`（23 组红样本 + 11 组绿样本 + 3 环境断言 = 37 子进程；17 键逐键） | `gates.txt` |
 
 ## M5 片 2：下载域（2026-12-14）
 
@@ -229,9 +230,50 @@
   走查收尾清理测试数据时误删了旧版《周杰伦 - 晴天》的旁车 `.lrc/.jpg`；已从旧版 URLCache 的 QQ 歌词响应和 FLAC 内嵌封面恢复，封面/歌词目录数量回到 688/671，旧 688 首音频未动；无法保证与原旁车逐字节一致。
   首次「存储自检 → 清理」按语义清空了旧版 `.Trash` 的 9 个旧诊断包（2.9MB）；最终轮改用自造 `.Trash` 测试文件取证。
 
+## M5 片 4 设置页（2026-12-15）
+
+> 范围口径（老板 2026-12-15 拍板）：11 组全落；歌单组只放说明行（IMP 后续片，不放占位入口）；心动模式组只做熟悉度滑杆
+> （不感兴趣计数/恢复等 M7）；关于页做版本/构建号/版权声明/数据保留规则/诊断条数（完整一键导出诊断 FR-MULTI-004 与
+> 关于页四项 FR-MULTI-006 留 M8）；存储组保留 iCloud 备份开关（FR-SET-010，控制系统 iCloud 备份是否含下载/导入文件），
+> 不做 App 级备份/同步/多档案（FR-SET-014 / D-23）。
+> **真机前补的缺口（老板拍板本轮接上）**：`MediaCacheLive` 有 `store` 实现、`StreamEngine` 只读缓存，全仓没有任何地方调
+> `cache.store` —— 播放缓存写入在 M3 未接线；S4 补「播放解析成功后异步整首落缓存（带请求头、落盘再验、下载入口不写）」+
+> 3 条测试，并在真机播在线歌验证「已缓存 N 首 · X MB → 清空归零」。
+
+| FR | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| FR-SET-001 11 组设置页 | `SettingsScreen` + `SettingsSection*.swift`（卡片分组：外观/播放/存储/歌单/心动模式/歌词/播放缓存/识曲/下载/数据/关于）；UI `SettingsUITests.testSettingsShowsElevenGroupsAndNoRetiredEntries`（11 组标题 + 各组控件/说明 + 9 项下线短语 0 命中 + 开关集合恰 4 个） | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/settings/a/` | **有判据（待真机）** |
+| FR-SET-002 外观三档立即生效 + 重启保留 | `AppearanceTheme`（明/暗纸墨朱砂令牌 + 对比度数学）+ `DesignTokens` 动态色 + `RootShellView.preferredColorScheme` + `SettingsModel.setAppearance`；`AppearanceThemeTests`（9 条：正文 ≥4.5、onAccent/accentFill ≥4.5、accent ≥3、令牌锁值、黑白=21）；UI `testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable`；真机三档截图 + 重启保留 + 深色下五 Tab | `device/settings/b/` | **有判据（待真机）** |
+| FR-SET-003 歌词缓存 + FR-LYR-011 歌词字号 | 字号唯一源 `.lyricFont`（`PlayerModel` 去掉 UserDefaults 第二源；`SettingsModel.setLyricFont`）；缓存上限 Stepper（50–1000 步进 50）；`LyricsCachePort.count/clear`；`SettingsPoliciesTests`（步进/范围/换算）+ `LyricsCacheStoreTests` 回归；UI `testLyricsFontPersistsAndCacheClearNeedsConfirm` + `PlayerUITests.testFontSizeSyncsBetweenSettingsAndPlayer`；真机：设置改字号→播放页生效；清空后 0 首 | `device/settings/c/` | **有判据（待真机）** |
+| FR-SET-004 播放缓存 + FR-PLAY-011 写入 | `SettingsPolicies`（5–300 步进 5 默认 50）+ `MediaCacheUsageRules`（有效条目=音频+侧车；字节只算音频）+ `MediaCacheLive.usage/clear`；`SettingsModel` 上限/清空；`StreamEngineTests`（播放写缓存/下载不写/本地不写）；UI `testPlaybackCacheClearNeedsConfirmAndZeroesUsage`；真机：播在线歌→已缓存 1 首·MB→清空归零→`Cache/Audio` 空 | `device/settings/c/` | **有判据（待真机）** |
+| FR-SET-005 识曲聆听时长 | 12/15/20 分段写 `.recognizeSeconds`；`SettingsPoliciesTests`；UI `testDownloadAndRecognizeSettingsPersistAcrossRelaunch`（20 秒→重启保留→12 秒）；消费方（识曲倒计时）在 M7 | `device/settings/d/` | **有判据（待真机；消费在 M7）** |
+| FR-SET-006 下载组 | 仅 Wi-Fi / 后台下载 Toggle 写设置（`DownloadSettingsAdapter` 每次读设置无缓存；`DownloadEngineTests` 既有 Wi-Fi/后台回归）；已下载数（`DownloadModel.completedCount`）；保存位置入口复用下载页同一 `DownloadSaveLocationSheet` + 同一 `DownloadModel`；UI `testSaveLocationOpensSharedSheetAndCloses`；真机入口/sheet/开关落盘 | `device/settings/d/` | **有判据（待真机）** |
+| FR-SET-007 数据清理 | `LibraryDataAdmin`（3 count + 3 clear，复用 `LibraryStore` 懒加载；`LibraryDataAdminTests` 8 条：计数/清空/收藏原字节不动）；`SettingsDataSection` 三行 + 二次确认；UI `testDataClearActionsZeroCounts`；真机：清空后计数 0、搜索页无历史、最近播放页空 | `device/settings/d/` | **有判据（待真机）** |
+| FR-SET-008 心动模式滑杆 | `SettingsPolicies.heartbeatOldShareRange/Step` + `familiarityText`；`SettingsHeartbeatSection` Slider + 换算文案；`SettingsPoliciesTests`；UI 组 1 断言；真机拖动滑杆→文案/设置值变化 | `device/settings/d/` | **有判据（待真机；不感兴趣 M7）** |
+| FR-SET-009 播放组 + 播放诊断 + FR-APP-011 | 车载自动播放 Toggle（值落盘；消费在 M8）+ 说明；播放诊断页：`DiagnosticsReading.recentEntries(limit: 200)`（G10 读口 + 同行标记）+ `LaunchStateStore`（`Data/LaunchState.json`，阶段/正常切后台/未正常退出/回前台重置）+ `PlaybackDiagnosticsModel` 复制（`ClipboardWriting`）；`LaunchStateStoreTests`（12 条）；UI `testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy`；真机：杀进程重开显示未正常退出、切后台后显示正常、复制显示已复制 | `device/settings/f*/` | **有判据（待真机）** |
+| FR-SET-010 存储组 | iCloud 备份开关（写 `.iCloudBackup`）+ `BackupExclusionLive`（`Documents/Download` 递归 `isExcludedFromBackup` + 读回；`BackupPoliciesTests`）+ 后果文案随开关变化；导出收藏数据（`FavoritesExporter` 原样字节→`诊断/favorites-<stamp>.json`；`FavoritesExporterTests` 8 条）；UI `testStorageBackupReadbackAndExportNote`；真机：读回随开关变化、拉回导出文件与 `Data/Favorites.json` 逐字节相等 | `device/settings/e/` | **有判据（待真机）** |
+| FR-SET-011 关于 + FR-MULTI-002 数据保留规则 | `AboutScreen`（版本+构建号来自 `BundleVersionLive`→Info.plist 单一源；版权声明；数据保留三句；诊断条数）；`AppVersionTests`；UI `testAboutShowsVersionCopyrightRetentionAndDiagnostics`；真机截图核对包内版本 `2.5.0 (1)` | `device/settings/d/` | **有判据（待真机）** |
+| FR-SET-012 9 项下线行为 | 设置页不出现：音质偏好/无源自动换源/跨平台补源/无源自动跳过/连续跳过上限/逐字动画/QQ 歌词源/默认偏移/清空所有偏移；UI `testSettingsShowsElevenGroupsAndNoRetiredEntries` 逐屏断言 0 命中；真机 OCR 逐屏 `expect_no_text` | `device/settings/a/` | **有判据（待真机）** |
+| FR-SET-013 设置唯一实例 | 唯一 `SettingsStore` 在 `AppContainer` 构造并注入；Feature 全部经 `SettingsModel`/`PlayerModel` 读写；**G21 设置第二源**（23 红 + 11 绿 + 3 环境，17 键逐键；HEAD 修复前 `PlayerModel.swift:55/56` 先红留档）；G05 回归；`SettingsStoreTests` 回归 | `gates.txt` | **通过（自动）** + 真机设置落盘 |
+| FR-SET-014 无备份/同步/多档案 | 设置页只有 11 组；无 App 级备份/同步/多档案入口（iCloud 备份开关属 FR-SET-010 系统备份控制）；UI 开关集合恰 4 个（车载/iCloud/Wi-Fi/后台下载）；真机 11 组截图核对 | `device/settings/a/` | **有判据（待真机）** |
+| FR-DATA-005 / FR-LYR-006 计数归零 | 歌词/播放缓存上限与清空后计数归零；`SettingsPoliciesTests` + `MediaCacheUsageRulesTests` + UI 用例 3/4 | `swift-test.txt`、UI | **有判据** |
+| FR-MULTI-004 / FR-MULTI-006 关于页四项与一键导出诊断 | —（M8） | — | **未开始**（M8；本片存储组只做「导出收藏数据」，关于页做版本/版权/留存规则/诊断条数） |
+
+### M5 片 4 诚实缺口（登记）
+
+- **歌单组**：歌单导入（IMP 系列）是后续片，本轮只放「导入歌单 · 歌单导入功能上线后可用」说明行，**不放占位入口**（老板拍板）。
+- **心动模式「不感兴趣」计数 / 一键恢复**：属 M7 心跳引擎；本轮只做熟悉度滑杆（写 `.heartbeatOldShare` + 换算文案），不显示假 0 首（老板拍板）。
+- **识曲聆听时长消费**：值已落盘可配；倒计时消费在 M7 识曲引擎。
+- **车载自动播放消费**：开关值已落盘；车载续播规则在 M8。
+- **完整一键导出诊断（FR-MULTI-004）/ 关于页四项（FR-MULTI-006）**：留 M8；本片只做存储组「导出收藏数据（排查用）」（FR-SET-010）。
+- **FR-PLAY-011 离线播已缓存歌**：本片真机验「播放缓存写入/统计/清空」；飞行模式播已缓存歌留 M9 真机矩阵。
+- **自定义保存位置的 iCloud 备份排除**：`BackupExclusionLive` 只对 `Documents/Download` 生效；自选外部目录不受 App 备份控制（系统文件 App 管理）。
+
 ## M5 未接线说明（诚实登记）
 
-- **片 1/片 2 已交**：收藏域（FAV 系列）+ 下载域（DL 系列）；导入/写回（FR-LIB 系列）与设置页（FR-SET 系列）分别在 S3/S4。
+- **片 1/片 2/片 3/片 4 已交**：收藏域（FAV 系列）+ 下载域（DL 系列）+ 导入/写回（FR-LIB 系列）+ 设置页（FR-SET 系列，见上）。
 - **FR-FAV-003 疑似重复复核**：S 级，本片未做；需要「高相似 + 同时长」的复核 UI 与撤销栈，登记 M9。
 - **识曲历史 UI**：存储与判据已就绪，写入方（识曲引擎）属 M7，本片只落数据层。
+- **歌单导入（IMP 系列）**：设置页歌单组只有说明行；引擎/适配器/我的歌单 UI 登记后续片。
+- **关于页四项 / 一键导出诊断**：M8。
 

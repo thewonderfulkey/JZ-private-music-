@@ -81,6 +81,11 @@ final class AppContainer {
     /// M5：收藏域（唯一写入口是 library）+ 最近播放记录
     let favorites: FavoriteModel
     let recentRecorder: RecentPlayRecorder
+    /// M5-S4：设置页唯一模型 + 播放诊断模型 + 启动阶段持久化
+    let mediaCache: MediaCacheLive
+    let launchState: LaunchStateStore
+    let settingsModel: SettingsModel
+    let diagnosticsModel: PlaybackDiagnosticsModel
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -96,7 +101,8 @@ final class AppContainer {
     init(demo requestedDemo: Bool? = nil) {
         let demo = requestedDemo ?? Self.demoEnabled
         let files: FileStore = FileStoreLive(baseURL: URL.documentsDirectory)
-        let diagnostics: DiagnosticsPort = DiagnosticsLive()
+        let diagnosticsLive = DiagnosticsLive()
+        let diagnostics: DiagnosticsPort = diagnosticsLive
         let network: HTTPTransport = URLSessionHTTPClient()
         self.files = files
         self.diagnostics = diagnostics
@@ -105,8 +111,10 @@ final class AppContainer {
 
         let settings = SettingsStore(files: files, diagnostics: diagnostics)
         let library = LibraryStore(files: files, diagnostics: diagnostics)
+        let launchState = LaunchStateStore(files: files, diagnostics: diagnostics)
         self.settings = settings
         self.library = library
+        self.launchState = launchState
 
         let engine = SearchEngine(adapters: SearchAdapterRegistry(transport: network).all,
                                   history: library)
@@ -121,6 +129,7 @@ final class AppContainer {
         let playbackSettings = PlaybackSettingsAdapter(settings: settings,
                                                        diagnostics: diagnostics)
         let mediaCache = MediaCacheLive(settings: settings, diagnostics: diagnostics)
+        self.mediaCache = mediaCache
         let localAudio = LocalAudioLocator(files: files, diagnostics: diagnostics)
         let networkStatus = NetworkStatusLive()
         self.audio = audio
@@ -164,7 +173,8 @@ final class AppContainer {
         self.playerModel = factory.makePlayerModel(
             engine: playback, starter: starter,
             lyrics: Self.makeLyricsServing(demo: demo, fallback: lyricsEngine),
-            offsets: offsets
+            offsets: offsets,
+            settings: settings
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService)
 
@@ -188,6 +198,28 @@ final class AppContainer {
         )
         self.localLibraryService = localLibraryService
         self.localLibrary = factory.makeLocalLibraryModel(serving: localLibraryService)
+
+        // ── M5-S4 设置页（唯一 SettingsStore + 各域管理端口）──
+        let settingsModel = factory.makeSettingsModel(
+            settings: settings,
+            lyricsCache: lyricsCache,
+            mediaCache: mediaCache,
+            library: library,
+            exporter: FavoritesExporter(files: files),
+            appVersion: BundleVersionLive(),
+            backup: BackupExclusionLive(diagnostics: diagnostics)
+        )
+        self.settingsModel = settingsModel
+        self.diagnosticsModel = factory.makePlaybackDiagnosticsModel(
+            reader: diagnosticsLive,
+            launchState: launchState,
+            clipboard: PasteboardClipboardLive()
+        )
+    }
+
+    /// 设置加载完成后把歌词字号同步进播放模型（唯一来源是 SettingsStore）。
+    func syncPlayerSettings() async {
+        playerModel.syncSettings()
     }
 
     /// 收藏投影订阅 + 最近播放记录，只启动一次。

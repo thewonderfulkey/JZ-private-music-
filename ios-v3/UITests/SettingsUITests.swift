@@ -1,0 +1,877 @@
+import XCTest
+import CoreGraphics
+
+/// M5 片 4（设置页 11 组）UI 判据：分组/无下线开关、外观重启保留与深色下五 Tab、
+/// 歌词字号与两处缓存清空二次确认、数据清理、iCloud 读回与导出提示、关于页、播放诊断、
+/// 保存位置复用弹层、下载/识曲开关重启保留。
+final class SettingsUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private var cachedTop: CGFloat?
+
+    private let groups: [(id: String, title: String)] = [
+        ("settings.section.appearance", "外观"),
+        ("settings.section.play", "播放"),
+        ("settings.section.storage", "存储"),
+        ("settings.section.playlist", "歌单"),
+        ("settings.section.heartbeat", "心动模式"),
+        ("settings.section.lyrics", "歌词"),
+        ("settings.section.playbackCache", "播放缓存"),
+        ("settings.section.recognize", "识曲"),
+        ("settings.section.downloads", "下载"),
+        ("settings.section.data", "数据"),
+        ("settings.section.about", "关于")
+    ]
+
+    private let retiredPhrases = [
+        "音质偏好", "无源自动换源", "跨平台补源", "无源自动跳过", "连续跳过上限",
+        "逐字动画", "QQ 歌词源", "默认偏移", "清空所有偏移"
+    ]
+
+    private let switchIdentifiers = [
+        "settings.carAutoPlay", "settings.icloudBackup",
+        "settings.wifiOnlyDownload", "settings.backgroundDownload"
+    ]
+
+    override func setUp() {
+        continueAfterFailure = false
+        cachedTop = nil
+        app = XCUIApplication()
+        app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launch()
+    }
+
+    override func tearDown() {
+        app = nil
+        super.tearDown()
+    }
+
+    // MARK: - 1. 11 组 + 歌单说明 + 心动滑杆 + 无下线项
+
+    func testSettingsShowsElevenGroupsAndNoRetiredEntries() {
+        openSettings()
+        XCTAssertTrue(element("screen.settings").waitForExistence(timeout: 10), "设置页没打开")
+
+        var seenSwitches = Set<String>()
+        var sawPlaylistNote = false
+        var sawHeartbeatSlider = false
+
+        for group in groups {
+            let header = reveal(group.id)
+            XCTAssertTrue(header.exists, "设置页缺少分组：\(group.title)（\(group.id)）")
+            XCTAssertTrue(header.label.contains(group.title),
+                          "分组标题不对：期望含「\(group.title)」，实际「\(header.label)」")
+            switch group.id {
+            case "settings.section.appearance":
+                assertSegmentPresent(picker: "settings.appearance",
+                                     option: "settings.appearance.system",
+                                     label: "跟随系统",
+                                     anchor: "settings.section.appearance")
+            case "settings.section.play":
+                XCTAssertTrue(reveal("settings.carAutoPlay").exists, "播放组没有车载自动播放开关")
+                collectSwitches(into: &seenSwitches)
+                XCTAssertTrue(reveal("settings.diagnostics").exists, "播放组没有播放诊断入口")
+                XCTAssertTrue(reveal("settings.carAutoPlay.note").exists, "播放组缺少车载自动播放说明")
+                XCTAssertTrue(reveal("settings.play.note").exists, "播放组缺少在线音质固定口径说明")
+            case "settings.section.storage":
+                XCTAssertTrue(reveal("settings.icloudBackup").exists, "存储组没有 iCloud 备份开关")
+                collectSwitches(into: &seenSwitches)
+                XCTAssertTrue(reveal("settings.backupReadback").exists, "存储组没有读回状态行")
+                XCTAssertTrue(reveal("settings.exportFavorites").exists, "存储组没有导出收藏数据按钮")
+            case "settings.section.playlist":
+                let note = reveal("settings.playlistNote")
+                XCTAssertTrue(note.exists, "歌单组没有说明行 settings.playlistNote")
+                XCTAssertTrue(note.label.contains("上线后可用"),
+                              "歌单说明文案应表示待上线，实际：\(note.label)")
+                let importEntries = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "导入歌单"))
+                XCTAssertEqual(importEntries.count, 0, "歌单组只放说明行，不应有入口按钮")
+                sawPlaylistNote = true
+            case "settings.section.heartbeat":
+                let familiarity = reveal("settings.heartbeat.familiarity")
+                XCTAssertTrue(familiarity.exists, "心动模式组没有熟悉度文案")
+                XCTAssertTrue(familiarity.label == "全是新歌" || familiarity.label.contains("首里 1 首旧"),
+                              "熟悉度文案不对：\(familiarity.label)")
+                let slider = reveal("settings.heartbeat.slider")
+                XCTAssertTrue(slider.exists, "心动模式组没有熟悉度滑杆")
+                XCTAssertFalse(hasText(containing: "不感兴趣"),
+                               "心动模式组不应出现不感兴趣计数/恢复（留 M7）")
+                XCTAssertTrue(reveal("settings.heartbeat.note").exists, "心动模式组缺少说明")
+                sawHeartbeatSlider = true
+            case "settings.section.lyrics":
+                assertSegmentPresent(picker: "settings.lyricFont",
+                                     option: "settings.lyricFont.system",
+                                     label: "跟随系统",
+                                     anchor: "settings.section.lyrics")
+                XCTAssertTrue(reveal("settings.lyrics.limit").exists, "歌词组没有缓存上限 Stepper")
+                XCTAssertTrue(reveal("settings.lyrics.count").exists, "歌词组没有已缓存首数")
+                XCTAssertTrue(reveal("settings.lyrics.clear").exists, "歌词组没有清空按钮")
+            case "settings.section.playbackCache":
+                XCTAssertTrue(reveal("settings.playbackCache.limit").exists, "播放缓存组没有上限 Stepper")
+                XCTAssertTrue(reveal("settings.playbackCache.usage").exists, "播放缓存组没有已缓存首数/体积")
+                XCTAssertTrue(reveal("settings.playbackCache.clear").exists, "播放缓存组没有清空按钮")
+            case "settings.section.recognize":
+                assertSegmentPresent(picker: "settings.recognize",
+                                     option: "settings.recognize.12",
+                                     label: "12 秒",
+                                     anchor: "settings.section.recognize")
+            case "settings.section.downloads":
+                XCTAssertTrue(reveal("settings.wifiOnlyDownload").exists, "下载组没有仅 Wi-Fi 下载开关")
+                XCTAssertTrue(reveal("settings.backgroundDownload").exists, "下载组没有后台下载开关")
+                collectSwitches(into: &seenSwitches)
+                let count = reveal("settings.downloadedCount")
+                XCTAssertTrue(count.exists, "下载组没有已下载数")
+                XCTAssertTrue(count.label.contains("已下载") && count.label.contains("首"),
+                              "已下载数文案不对：\(count.label)")
+                let location = reveal("settings.saveLocation")
+                XCTAssertTrue(location.exists, "下载组没有保存位置入口")
+                XCTAssertTrue(location.label.contains("保存位置"), "保存位置行文案不对：\(location.label)")
+            case "settings.section.data":
+                let search = reveal("settings.data.searchCount")
+                XCTAssertTrue(search.exists, "数据组没有搜索历史条数")
+                let recent = reveal("settings.data.recentCount")
+                XCTAssertTrue(recent.exists, "数据组没有最近播放条数")
+                let recognize = reveal("settings.data.recognizeCount")
+                XCTAssertTrue(recognize.exists, "数据组没有识曲历史条数")
+                XCTAssertTrue(search.label.hasSuffix("条"), "搜索历史条数格式不对：\(search.label)")
+                XCTAssertTrue(recent.label.hasSuffix("首"), "最近播放条数格式不对：\(recent.label)")
+                XCTAssertTrue(recognize.label.hasSuffix("首"), "识曲历史条数格式不对：\(recognize.label)")
+                for clearID in ["settings.data.clearSearch", "settings.data.clearRecent",
+                                "settings.data.clearRecognize"] {
+                    XCTAssertTrue(reveal(clearID).exists, "数据组缺少清空按钮：\(clearID)")
+                }
+                let note = reveal("settings.data.note")
+                XCTAssertTrue(note.exists && note.label.contains("不可恢复"),
+                              "数据组缺少「清空后不可恢复」说明：\(note.label)")
+            case "settings.section.about":
+                XCTAssertTrue(reveal("settings.about").exists, "关于组没有入口")
+            default:
+                break
+            }
+            assertNoRetiredEntries()
+            collectSwitches(into: &seenSwitches)
+        }
+        collectSwitches(into: &seenSwitches)
+
+        XCTAssertTrue(sawPlaylistNote, "没检查到歌单说明行")
+        XCTAssertTrue(sawHeartbeatSlider, "没检查到心动模式滑杆")
+        XCTAssertEqual(seenSwitches, Set(switchIdentifiers),
+                       "设置页开关集合不对（只应有车载/iCloud/仅 Wi-Fi/后台下载）：\(seenSwitches.sorted())")
+        attachScreen("设置页-底部")
+    }
+
+    // MARK: - 2. 外观三档：深色重启保留 + 深色下五 Tab
+
+    func testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable() {
+        openSettings()
+        selectSegment(picker: "settings.appearance",
+                      option: "settings.appearance.dark",
+                      label: "深色",
+                      anchor: "settings.section.appearance")
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.segmentSelected(picker: "settings.appearance",
+                                 option: "settings.appearance.dark",
+                                 label: "深色",
+                                 anchor: "settings.section.appearance")
+        }, "切「深色」后外观没有选中深色")
+        attachScreen("设置-深色")
+
+        relaunch()
+        openSettings()
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.segmentSelected(picker: "settings.appearance",
+                                 option: "settings.appearance.dark",
+                                 label: "深色",
+                                 anchor: "settings.section.appearance")
+        }, "重启后外观没有保留「深色」")
+
+        let tabs: [(tab: String, screen: String)] = [
+            ("discover", "screen.discover"),
+            ("favorites", "screen.favorites"),
+            ("recognize", "screen.recognize"),
+            ("downloads", "screen.downloads"),
+            ("settings", "screen.settings")
+        ]
+        for item in tabs {
+            let button = app.buttons["tab.\(item.tab)"]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), "缺少 Tab：\(item.tab)")
+            button.tap()
+            XCTAssertTrue(element(item.screen).waitForExistence(timeout: 10),
+                          "深色下切到 \(item.tab) 后没有 \(item.screen)")
+        }
+        attachScreen("深色-设置")
+
+        selectSegment(picker: "settings.appearance",
+                      option: "settings.appearance.system",
+                      label: "跟随系统",
+                      anchor: "settings.section.appearance")
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.segmentSelected(picker: "settings.appearance",
+                                 option: "settings.appearance.system",
+                                 label: "跟随系统",
+                                 anchor: "settings.section.appearance")
+        }, "恢复「跟随系统」后外观没有选中跟随系统")
+    }
+
+    // MARK: - 3. 歌词字号重启保留 + 缓存上限步进 + 清空二次确认归零
+
+    func testLyricsFontPersistsAndCacheClearNeedsConfirm() {
+        openSettings()
+        selectSegment(picker: "settings.lyricFont",
+                      option: "settings.lyricFont.extraLarge",
+                      label: "特大",
+                      anchor: "settings.section.lyrics")
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.segmentSelected(picker: "settings.lyricFont",
+                                 option: "settings.lyricFont.extraLarge",
+                                 label: "特大",
+                                 anchor: "settings.section.lyrics")
+        }, "选「特大」后歌词字号没有选中")
+
+        relaunch()
+        openSettings()
+        ensureSegmentVisible(picker: "settings.lyricFont",
+                             option: "settings.lyricFont.extraLarge",
+                             label: "特大",
+                             anchor: "settings.section.lyrics")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.segmentSelected(picker: "settings.lyricFont",
+                                 option: "settings.lyricFont.extraLarge",
+                                 label: "特大",
+                                 anchor: "settings.section.lyrics")
+        }, "重启后歌词字号没有保留「特大」")
+
+        let limit = reveal("settings.lyrics.limit")
+        XCTAssertTrue(limit.exists, "歌词组没有缓存上限 Stepper")
+        let limitValue = reveal("settings.lyrics.limitValue")
+        XCTAssertTrue(limitValue.exists && limitValue.label.contains("首"),
+                      "歌词上限当前值文案不对：\(limitValue.label)")
+        stepLimitOnce(stepper: "settings.lyrics.limit", value: "settings.lyrics.limitValue")
+
+        let count = reveal("settings.lyrics.count")
+        XCTAssertTrue(count.exists, "歌词组没有已缓存首数")
+        XCTAssertTrue(count.label.contains("已缓存") && count.label.contains("首"),
+                      "已缓存首数文案不对：\(count.label)")
+        let before = count.label
+
+        let clear = reveal("settings.lyrics.clear")
+        XCTAssertTrue(clear.exists, "歌词组没有清空按钮")
+        clear.tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空歌词缓存没有二次确认")
+        let confirmTitle = element("settings.confirm.title")
+        XCTAssertTrue(confirmTitle.exists && confirmTitle.label.contains("清空")
+                      && confirmTitle.label.contains("歌词缓存"),
+                      "确认标题没写清对象：\(confirmTitle.label)")
+        attachScreen("设置-清空歌词缓存确认")
+        element("settings.confirm.cancel").tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "取消后确认弹层还在")
+        XCTAssertEqual(element("settings.lyrics.count").label, before, "取消清空后已缓存首数变了")
+
+        _ = reveal("settings.lyrics.clear")
+        element("settings.lyrics.clear").tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "第二次清空没有二次确认")
+        element("settings.confirm").tap()
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("settings.lyrics.count").label == "已缓存 0 首"
+        }, "清空后已缓存首数没归零：\(element("settings.lyrics.count").label)")
+        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "确认后弹层还在")
+
+        scrollToTop()
+        selectSegment(picker: "settings.lyricFont",
+                      option: "settings.lyricFont.system",
+                      label: "跟随系统",
+                      anchor: "settings.section.lyrics")
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.segmentSelected(picker: "settings.lyricFont",
+                                 option: "settings.lyricFont.system",
+                                 label: "跟随系统",
+                                 anchor: "settings.section.lyrics")
+        }, "恢复「跟随系统」后歌词字号没有选中")
+    }
+
+    // MARK: - 4. 播放缓存清空二次确认 + 归零
+
+    func testPlaybackCacheClearNeedsConfirmAndZeroesUsage() {
+        openSettings()
+        let limit = reveal("settings.playbackCache.limit")
+        XCTAssertTrue(limit.exists, "播放缓存组没有上限 Stepper")
+        let usage = reveal("settings.playbackCache.usage")
+        XCTAssertTrue(usage.exists, "播放缓存组没有已缓存首数/体积")
+        XCTAssertTrue(usage.label.contains("已缓存") && usage.label.contains("首")
+                      && usage.label.contains("MB"),
+                      "播放缓存已缓存文案不对：\(usage.label)")
+        let before = usage.label
+
+        let clear = reveal("settings.playbackCache.clear")
+        XCTAssertTrue(clear.exists, "播放缓存组没有清空按钮")
+        clear.tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空播放缓存没有二次确认")
+        let confirmTitle = element("settings.confirm.title")
+        XCTAssertTrue(confirmTitle.exists && confirmTitle.label.contains("清空")
+                      && confirmTitle.label.contains("播放缓存"),
+                      "确认标题没写清对象：\(confirmTitle.label)")
+        element("settings.confirm.cancel").tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "取消后弹层还在")
+        XCTAssertEqual(element("settings.playbackCache.usage").label, before, "取消清空后播放缓存文案变了")
+
+        _ = reveal("settings.playbackCache.clear")
+        element("settings.playbackCache.clear").tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "第二次清空没有二次确认")
+        element("settings.confirm").tap()
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("settings.playbackCache.usage").label == "已缓存 0 首 · 0.0 MB"
+        }, "清空后播放缓存没归零：\(element("settings.playbackCache.usage").label)")
+    }
+
+    // MARK: - 5. 数据清理：二次确认 + 三行归零
+
+    func testDataClearActionsZeroCounts() {
+        openSettings()
+        let search = reveal("settings.data.searchCount")
+        XCTAssertTrue(search.exists, "数据组没有搜索历史条数")
+        let recent = reveal("settings.data.recentCount")
+        XCTAssertTrue(recent.exists, "数据组没有最近播放条数")
+        let recognize = reveal("settings.data.recognizeCount")
+        XCTAssertTrue(recognize.exists, "数据组没有识曲历史条数")
+        XCTAssertTrue(search.label.hasSuffix("条"), "搜索历史条数格式不对：\(search.label)")
+        XCTAssertTrue(recent.label.hasSuffix("首"), "最近播放条数格式不对：\(recent.label)")
+        XCTAssertTrue(recognize.label.hasSuffix("首"), "识曲历史条数格式不对：\(recognize.label)")
+        let recentBefore = recent.label
+
+        _ = reveal("settings.data.clearRecent")
+        element("settings.data.clearRecent").tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空最近播放没有二次确认")
+        let recentTitle = element("settings.confirm.title")
+        XCTAssertTrue(recentTitle.exists && recentTitle.label.contains("清空")
+                      && recentTitle.label.contains("最近播放"),
+                      "确认标题没写清对象：\(recentTitle.label)")
+        element("settings.confirm.cancel").tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "取消后弹层还在")
+        XCTAssertEqual(element("settings.data.recentCount").label, recentBefore, "取消清空后最近播放条数变了")
+
+        _ = reveal("settings.data.clearRecent")
+        element("settings.data.clearRecent").tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "第二次清空最近播放没有二次确认")
+        element("settings.confirm").tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("settings.data.recentCount").label == "0 首" },
+                      "清空后最近播放没归零：\(element("settings.data.recentCount").label)")
+
+        _ = reveal("settings.data.clearSearch")
+        element("settings.data.clearSearch").tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空搜索历史没有二次确认")
+        XCTAssertTrue(element("settings.confirm.title").label.contains("搜索历史"),
+                      "确认标题没写清对象：\(element("settings.confirm.title").label)")
+        element("settings.confirm").tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("settings.data.searchCount").label == "0 条" },
+                      "清空后搜索历史没归零：\(element("settings.data.searchCount").label)")
+
+        _ = reveal("settings.data.clearRecognize")
+        element("settings.data.clearRecognize").tap()
+        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空识曲历史没有二次确认")
+        XCTAssertTrue(element("settings.confirm.title").label.contains("识曲历史"),
+                      "确认标题没写清对象：\(element("settings.confirm.title").label)")
+        element("settings.confirm").tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("settings.data.recognizeCount").label == "0 首" },
+                      "清空后识曲历史没归零：\(element("settings.data.recognizeCount").label)")
+
+        let note = reveal("settings.data.note")
+        XCTAssertTrue(note.exists && note.label.contains("不可恢复"),
+                      "数据组缺少「清空后不可恢复」说明：\(note.label)")
+        attachScreen("设置-数据已清空")
+    }
+
+    // MARK: - 6. iCloud 备份开关 + 读回状态 + 导出收藏提示
+
+    func testStorageBackupReadbackAndExportNote() {
+        openSettings()
+        let toggle = reveal("settings.icloudBackup")
+        XCTAssertTrue(toggle.exists, "存储组没有 iCloud 备份开关")
+        let note = reveal("settings.icloudBackup.note")
+        XCTAssertTrue(note.exists, "存储组没有 iCloud 备份后果文案")
+        let readback = reveal("settings.backupReadback")
+        XCTAssertTrue(readback.exists, "存储组没有读回状态行")
+
+        let offReadback = "当前状态：下载与导入的音乐不随 iCloud 备份"
+        let onReadback = "当前状态：下载与导入的音乐随 iCloud 备份"
+        XCTAssertTrue([offReadback, onReadback, "当前状态：尚未生效"].contains(readback.label),
+                      "读回状态文案不在约定集合：\(readback.label)")
+
+        setSwitch("settings.icloudBackup", on: true)
+        _ = reveal("settings.backupReadback")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("settings.backupReadback").label == onReadback
+        }, "开启 iCloud 备份后读回状态没变成随 iCloud 备份：\(element("settings.backupReadback").label)")
+        let noteOn = reveal("settings.icloudBackup.note")
+        XCTAssertTrue(noteOn.label.contains("已开启"), "开启后后果文案不对：\(noteOn.label)")
+
+        setSwitch("settings.icloudBackup", on: false)
+        _ = reveal("settings.backupReadback")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("settings.backupReadback").label == offReadback
+        }, "关闭 iCloud 备份后读回状态没变成不随 iCloud 备份：\(element("settings.backupReadback").label)")
+        let noteOff = reveal("settings.icloudBackup.note")
+        XCTAssertTrue(noteOff.label.contains("已关闭"), "关闭后后果文案不对：\(noteOff.label)")
+
+        _ = reveal("settings.exportFavorites")
+        element("settings.exportFavorites").tap()
+        let exportNote = reveal("settings.exportNote")
+        XCTAssertTrue(exportNote.exists, "点导出收藏数据后没有导出提示")
+        XCTAssertFalse(exportNote.label.isEmpty, "导出提示为空")
+        attachScreen("设置-导出收藏数据")
+    }
+
+    // MARK: - 7. 关于页
+
+    func testAboutShowsVersionCopyrightRetentionAndDiagnostics() {
+        openSettings()
+        let about = reveal("settings.about")
+        XCTAssertTrue(about.exists, "设置页没有关于入口")
+        about.tap()
+
+        let screen = element("screen.about")
+        XCTAssertTrue(screen.waitForExistence(timeout: 10), "关于页没打开")
+        XCTAssertTrue(screen.label.contains("JZ 音乐"), "关于页没有应用名：\(screen.label)")
+
+        let version = reveal("about.version")
+        XCTAssertTrue(version.exists, "关于页没有版本号")
+        XCTAssertTrue(waitUntil(timeout: 10) { version.label.contains("2.5.0 (1)") },
+                      "关于页版本号不含 2.5.0 (1)：\(version.label)")
+
+        let install = reveal("about.retention.install")
+        XCTAssertTrue(install.exists && install.label.contains("覆盖安装"), "数据保留规则缺少覆盖安装一句")
+        let uninstall = reveal("about.retention.uninstall")
+        XCTAssertTrue(uninstall.exists && uninstall.label.contains("换新机"),
+                      "数据保留规则缺少卸载/换签名/换新机一句：\(uninstall.label)")
+        let local = reveal("about.retention.local")
+        XCTAssertTrue(local.exists && local.label.contains("数据只在本机"),
+                      "数据保留规则缺少只在本机一句：\(local.label)")
+
+        let diagnostics = reveal("about.diagnostics")
+        XCTAssertTrue(diagnostics.exists, "关于页没有诊断条数")
+        XCTAssertTrue(diagnostics.label.contains("诊断记录") && diagnostics.label.contains("条"),
+                      "诊断条数文案不对：\(diagnostics.label)")
+
+        let copyright = reveal("about.copyright")
+        XCTAssertTrue(copyright.exists, "关于页没有版权声明")
+        XCTAssertTrue(copyright.label.contains("第三方公开接口")
+                      && copyright.label.contains("版权归各平台所有"),
+                      "版权声明文案不对：\(copyright.label)")
+        attachScreen("关于页")
+
+        goBack()
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.element("screen.about").exists }, "返回后关于页还在")
+        XCTAssertTrue(element("settings.about").waitForExistence(timeout: 10), "返回后没回到设置页")
+    }
+
+    // MARK: - 8. 播放诊断页
+
+    func testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy() {
+        openSettings()
+        let entry = reveal("settings.diagnostics")
+        XCTAssertTrue(entry.exists, "播放组没有播放诊断入口")
+        entry.tap()
+
+        let screen = element("screen.playbackDiagnostics")
+        XCTAssertTrue(screen.waitForExistence(timeout: 10), "播放诊断页没打开")
+        XCTAssertTrue(screen.label.contains("记录最近 200 条"), "播放诊断说明不对：\(screen.label)")
+        settle(1.0)
+
+        let count = element("diagnostics.count")
+        XCTAssertTrue(count.waitForExistence(timeout: 10), "播放诊断页没有记录条数")
+        XCTAssertTrue(count.label.contains("记录条数") && count.label.contains("条"),
+                      "记录条数文案不对：\(count.label)")
+        let lastLaunch = element("diagnostics.lastLaunch")
+        XCTAssertTrue(lastLaunch.waitForExistence(timeout: 5), "播放诊断页没有上次启动")
+        XCTAssertTrue(lastLaunch.label.contains("上次启动"), "上次启动文案不对：\(lastLaunch.label)")
+
+        let copy = element("diagnostics.copy")
+        XCTAssertTrue(copy.waitForExistence(timeout: 5), "播放诊断页没有复制全部按钮")
+        if copy.isEnabled {
+            copy.tap()
+            XCTAssertTrue(waitUntil(timeout: 5) {
+                self.element("diagnostics.copy").label.contains("已复制")
+            }, "点了复制全部后没有显示已复制：\(element("diagnostics.copy").label)")
+            _ = reveal("diagnostics.section.entries")
+            let entries = app.descendants(matching: .any).matching(identifier: "diagnostics.entry")
+            XCTAssertGreaterThan(entries.count, 0, "有记录可复制但没有 diagnostics.entry 行")
+        } else {
+            let empty = element("diagnostics.empty")
+            XCTAssertTrue(empty.waitForExistence(timeout: 5), "复制按钮禁用时没有空态文案")
+            XCTAssertTrue(empty.label.contains("还没有记录"), "空态文案不对：\(empty.label)")
+        }
+        attachScreen("播放诊断页")
+
+        goBack()
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.element("screen.playbackDiagnostics").exists },
+                      "返回后播放诊断页还在")
+        XCTAssertTrue(element("settings.diagnostics").waitForExistence(timeout: 10), "返回后没回到设置页")
+    }
+
+    // MARK: - 9. 保存位置复用下载页同一弹层
+
+    func testSaveLocationOpensSharedSheetAndCloses() {
+        openSettings()
+        let count = reveal("settings.downloadedCount")
+        XCTAssertTrue(count.exists, "下载组没有已下载数")
+        XCTAssertTrue(count.label.contains("已下载") && count.label.contains("首"),
+                      "已下载数文案不对：\(count.label)")
+        let location = reveal("settings.saveLocation")
+        XCTAssertTrue(location.exists, "下载组没有保存位置入口")
+        XCTAssertTrue(location.label.contains("保存位置"), "保存位置行文案不对：\(location.label)")
+        XCTAssertGreaterThan(location.label.count, "保存位置".count, "保存位置行没有显示当前目录名")
+
+        location.tap()
+        XCTAssertTrue(element("downloads.saveLocation.close").waitForExistence(timeout: 10),
+                      "保存位置弹层没打开")
+        XCTAssertTrue(element("downloads.saveLocation.pick").exists, "保存位置弹层缺少新建文件夹按钮")
+        XCTAssertTrue(element("downloads.saveLocation.default").exists, "保存位置弹层缺少恢复默认按钮")
+        attachScreen("设置-保存位置弹层")
+        element("downloads.saveLocation.close").tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.element("downloads.saveLocation.close").exists },
+                      "关闭后保存位置弹层还在")
+        XCTAssertTrue(element("settings.saveLocation").waitForExistence(timeout: 5), "关闭弹层后没回到设置页")
+    }
+
+    // MARK: - 10. 车载/下载开关 + 识曲聆听时长重启保留并恢复默认
+
+    func testDownloadAndRecognizeSettingsPersistAcrossRelaunch() {
+        openSettings()
+        XCTAssertTrue(reveal("settings.carAutoPlay").exists, "播放组没有车载自动播放开关")
+        setSwitch("settings.carAutoPlay", on: false)
+        XCTAssertEqual(switchState("settings.carAutoPlay"), false, "车载自动播放没关掉")
+
+        selectSegment(picker: "settings.recognize",
+                      option: "settings.recognize.20",
+                      label: "20 秒",
+                      anchor: "settings.section.recognize")
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.segmentSelected(picker: "settings.recognize",
+                                 option: "settings.recognize.20",
+                                 label: "20 秒",
+                                 anchor: "settings.section.recognize")
+        }, "选「20 秒」后没有选中")
+
+        _ = reveal("settings.wifiOnlyDownload")
+        setSwitch("settings.wifiOnlyDownload", on: false)
+        _ = reveal("settings.backgroundDownload")
+        setSwitch("settings.backgroundDownload", on: false)
+        XCTAssertEqual(switchState("settings.wifiOnlyDownload"), false, "仅 Wi-Fi 下载没关掉")
+        XCTAssertEqual(switchState("settings.backgroundDownload"), false, "后台下载没关掉")
+
+        relaunch()
+        openSettings()
+        XCTAssertTrue(reveal("settings.carAutoPlay").exists, "重启后找不到车载自动播放开关")
+        XCTAssertEqual(switchState("settings.carAutoPlay"), false, "重启后车载自动播放没有保留关闭")
+        ensureSegmentVisible(picker: "settings.recognize",
+                             option: "settings.recognize.20",
+                             label: "20 秒",
+                             anchor: "settings.section.recognize")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.segmentSelected(picker: "settings.recognize",
+                                 option: "settings.recognize.20",
+                                 label: "20 秒",
+                                 anchor: "settings.section.recognize")
+        }, "重启后识曲聆听时长没有保留 20 秒")
+        _ = reveal("settings.wifiOnlyDownload")
+        XCTAssertEqual(switchState("settings.wifiOnlyDownload"), false, "重启后仅 Wi-Fi 下载没有保留关闭")
+        _ = reveal("settings.backgroundDownload")
+        XCTAssertEqual(switchState("settings.backgroundDownload"), false, "重启后后台下载没有保留关闭")
+
+        setSwitch("settings.wifiOnlyDownload", on: true)
+        setSwitch("settings.backgroundDownload", on: true)
+        scrollToTop()
+        setSwitch("settings.carAutoPlay", on: true)
+        selectSegment(picker: "settings.recognize",
+                      option: "settings.recognize.12",
+                      label: "12 秒",
+                      anchor: "settings.section.recognize")
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.segmentSelected(picker: "settings.recognize",
+                                 option: "settings.recognize.12",
+                                 label: "12 秒",
+                                 anchor: "settings.section.recognize")
+        }, "恢复 12 秒后没有选中")
+    }
+
+    // MARK: - 滚动与元素
+
+    private var visibleTop: CGFloat {
+        if let cachedTop = cachedTop { return cachedTop }
+        var top = app.frame.minY + 70
+        let statusBar = app.statusBars.firstMatch
+        if statusBar.exists {
+            let frame = statusBar.frame
+            if frame.height >= 10, frame.height <= 120 {
+                top = frame.maxY + 8
+            }
+        }
+        cachedTop = top
+        return top
+    }
+
+    private var visibleBottom: CGFloat { app.frame.maxY - 170 }
+
+    private func openSettings() {
+        let tab = app.buttons["tab.settings"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15), "没有设置 Tab")
+        tab.tap()
+        XCTAssertTrue(element("screen.settings").waitForExistence(timeout: 10), "设置页没打开")
+    }
+
+    private func relaunch() {
+        settle(0.8)
+        app.terminate()
+        app.launch()
+    }
+
+    private func goBack() {
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "没有返回按钮")
+        back.tap()
+        settle()
+    }
+
+    private func reveal(_ identifier: String, maxScrolls: Int = 16) -> XCUIElement {
+        let target = element(identifier)
+        var scrolls = 0
+        while scrolls < maxScrolls {
+            if target.exists {
+                let frame = target.frame
+                if frame.width > 0, frame.height > 0 {
+                    if frame.midY >= visibleTop && frame.midY <= visibleBottom {
+                        return target
+                    }
+                    if frame.midY < visibleTop {
+                        scrollDown()
+                    } else {
+                        scrollUp()
+                    }
+                    scrolls += 1
+                    continue
+                }
+            }
+            scrollUp()
+            scrolls += 1
+        }
+        return target
+    }
+
+    private func isInViewport(_ target: XCUIElement) -> Bool {
+        guard target.exists else { return false }
+        let frame = target.frame
+        guard frame.width > 0, frame.height > 0 else { return false }
+        return frame.midY >= visibleTop && frame.midY <= visibleBottom
+    }
+
+    private func scrollUp() {
+        drag(fromY: 0.70, toY: 0.28)
+    }
+
+    private func scrollDown() {
+        drag(fromY: 0.30, toY: 0.72)
+    }
+
+    private func scrollToTop(steps: Int = 6) {
+        for _ in 0..<steps {
+            scrollDown()
+        }
+    }
+
+    private func drag(fromY: CGFloat, toY: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: fromY))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: toY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        settle()
+    }
+
+    // MARK: - 分段 Picker
+
+    private func selectSegment(picker: String, option: String, label: String, anchor: String,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        ensureSegmentVisible(picker: picker, option: option, label: label, anchor: anchor)
+        guard let target = visibleSegmentTarget(picker: picker, option: option,
+                                                label: label, anchor: anchor) else {
+            XCTFail("找不到分段选项「\(label)」（\(option)）", file: file, line: line)
+            return
+        }
+        target.tap()
+        settle()
+    }
+
+    private func ensureSegmentVisible(picker: String, option: String, label: String, anchor: String) {
+        let section = reveal(anchor)
+        XCTAssertTrue(section.exists, "找不到设置分组：\(anchor)")
+        if visibleSegmentTarget(picker: picker, option: option, label: label, anchor: anchor) != nil {
+            return
+        }
+        scrollUp()
+        if visibleSegmentTarget(picker: picker, option: option, label: label, anchor: anchor) != nil {
+            return
+        }
+        scrollDown()
+    }
+
+    private func assertSegmentPresent(picker: String, option: String, label: String, anchor: String,
+                                      file: StaticString = #filePath, line: UInt = #line) {
+        ensureSegmentVisible(picker: picker, option: option, label: label, anchor: anchor)
+        let control = app.segmentedControls[picker]
+        let byOption = element(option)
+        let anchored = anchoredButton(label: label, anchor: anchor)
+        XCTAssertTrue(control.exists || byOption.exists || (anchored?.exists ?? false),
+                      "找不到分段控件：\(picker)（\(label)）", file: file, line: line)
+    }
+
+    private func visibleSegmentTarget(picker: String, option: String, label: String,
+                                      anchor: String) -> XCUIElement? {
+        segmentCandidates(picker: picker, option: option, label: label, anchor: anchor)
+            .first(where: { isInViewport($0) })
+    }
+
+    private func segmentCandidates(picker: String, option: String, label: String,
+                                   anchor: String) -> [XCUIElement] {
+        let predicate = NSPredicate(format: "label == %@", label)
+        let control = app.segmentedControls[picker]
+        var candidates: [XCUIElement] = []
+        if control.exists {
+            candidates.append(control.buttons[label].firstMatch)
+            candidates.append(control.descendants(matching: .any).matching(predicate).firstMatch)
+        }
+        candidates.append(element(option))
+        if let byAnchor = anchoredButton(label: label, anchor: anchor) {
+            candidates.append(byAnchor)
+        }
+        candidates.append(app.buttons.matching(predicate).firstMatch)
+        return candidates
+    }
+
+    private func anchoredButton(label: String, anchor: String) -> XCUIElement? {
+        let anchorElement = element(anchor)
+        guard anchorElement.exists, anchorElement.frame.height > 0 else { return nil }
+        let predicate = NSPredicate(format: "label == %@", label)
+        let matches = app.buttons.matching(predicate).allElementsBoundByIndex
+            .filter { $0.exists }
+            .sorted { $0.frame.minY < $1.frame.minY }
+        let anchorY = anchorElement.frame.minY
+        return matches.first { $0.frame.minY >= anchorY - 4 }
+    }
+
+    private func segmentSelected(picker: String, option: String, label: String, anchor: String) -> Bool {
+        let control = app.segmentedControls[picker]
+        if control.exists {
+            if let value = control.value as? String, value == label { return true }
+            let segment = control.buttons[label].firstMatch
+            if segment.exists, isSelectedSegment(segment, label: label) { return true }
+        }
+        let byOption = element(option)
+        if byOption.exists, isSelectedSegment(byOption, label: label) { return true }
+        if let byAnchor = anchoredButton(label: label, anchor: anchor), byAnchor.exists,
+           isSelectedSegment(byAnchor, label: label) {
+            return true
+        }
+        return false
+    }
+
+    private func isSelectedSegment(_ target: XCUIElement, label: String) -> Bool {
+        if target.isSelected { return true }
+        if let value = target.value as? String {
+            return value == "1" || value == label || value.lowercased() == "selected"
+        }
+        return false
+    }
+
+    // MARK: - 开关 / 步进
+
+    private func switchElement(_ identifier: String) -> XCUIElement {
+        let sw = app.switches[identifier].firstMatch
+        return sw.exists ? sw : element(identifier)
+    }
+
+    private func switchState(_ identifier: String) -> Bool? {
+        let sw = switchElement(identifier)
+        guard sw.exists else { return nil }
+        if let raw = sw.value as? String {
+            if raw == "1" { return true }
+            if raw == "0" { return false }
+        }
+        if let number = sw.value as? NSNumber { return number.boolValue }
+        return nil
+    }
+
+    private func setSwitch(_ identifier: String, on: Bool,
+                           file: StaticString = #filePath, line: UInt = #line) {
+        let sw = reveal(identifier)
+        XCTAssertTrue(sw.exists, "找不到开关：\(identifier)", file: file, line: line)
+        for _ in 0..<4 {
+            if switchState(identifier) == on { return }
+            switchElement(identifier)
+                .coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+                .tap()
+            settle(0.5)
+        }
+        XCTAssertEqual(switchState(identifier), on,
+                       "开关 \(identifier) 没切到 \(on ? "开" : "关")", file: file, line: line)
+    }
+
+    private func stepLimitOnce(stepper stepperID: String, value valueID: String) {
+        let stepper = reveal(stepperID)
+        XCTAssertTrue(stepper.exists, "找不到步进控件：\(stepperID)")
+        let valueLabel = element(valueID)
+        XCTAssertTrue(valueLabel.exists, "找不到步进当前值：\(valueID)")
+        let buttonCount = stepper.buttons.count
+        guard buttonCount >= 2 else { return }
+        let before = valueLabel.label
+        stepper.buttons.element(boundBy: buttonCount - 1).tap()
+        XCTAssertTrue(waitUntil(timeout: 3) { valueLabel.label != before },
+                      "点步进 + 后当前值没变（点前 \(before)，点后 \(valueLabel.label)）")
+        stepper.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(waitUntil(timeout: 3) { valueLabel.label == before },
+                      "点步进 - 后当前值没回到 \(before)（当前 \(valueLabel.label)）")
+    }
+
+    private func collectSwitches(into set: inout Set<String>) {
+        for sw in app.switches.allElementsBoundByIndex {
+            let identifier = sw.identifier
+            if !identifier.isEmpty { set.insert(identifier) }
+        }
+    }
+
+    // MARK: - 文案检查
+
+    private func hasText(containing text: String) -> Bool {
+        let predicate = NSPredicate(format: "label CONTAINS %@", text)
+        return app.descendants(matching: .any).matching(predicate).count > 0
+    }
+
+    private func assertNoRetiredEntries(file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@ OR label CONTAINS %@",
+                                    argumentArray: retiredPhrases)
+        let hits = app.descendants(matching: .any).matching(predicate)
+        XCTAssertEqual(hits.count, 0,
+                       "设置页出现了已下线项：\(hits.allElementsBoundByIndex.map(\.label))",
+                       file: file, line: line)
+    }
+
+    // MARK: - 通用
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func settle(_ seconds: TimeInterval = 0.4) {
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
+    }
+
+    private func attachScreen(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

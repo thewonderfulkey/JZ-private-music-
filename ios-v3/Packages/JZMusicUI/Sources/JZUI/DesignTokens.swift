@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit // gate-g02-ok 仅供动态颜色令牌（UIColor(dynamicProvider:)），不做业务/网络/文件
+import JZCore
 
 public enum Spacing {
     public static let xs: CGFloat = 4
@@ -33,9 +35,31 @@ public enum LyricType {
 }
 
 public enum Palette {
-    public static let background = Color(red: 0.98, green: 0.97, blue: 0.95)
-    public static let surface = Color.white
-    public static let primaryText = Color(red: 0.12, green: 0.12, blue: 0.13)
-    public static let secondaryText = Color(red: 0.45, green: 0.45, blue: 0.48)
-    public static let accent = Color(red: 0.20, green: 0.55, blue: 0.48)
+    public static let background = dynamicColor(\.background)
+    public static let surface = dynamicColor(\.surface)
+    public static let primaryText = dynamicColor(\.primaryText)
+    public static let secondaryText = dynamicColor(\.secondaryText)
+    public static let accent = dynamicColor(\.accent)
+    public static let accentFill = dynamicColor(\.accentFill)
+    public static let onAccent = dynamicColor(\.onAccent)
+}
+
+public extension AppearanceMode {
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+private func dynamicColor(_ keyPath: KeyPath<AppearancePalette, RGBColor>) -> Color {
+    Color(uiColor: UIColor { traits in
+        let palette = AppearanceTheme.palette(for: .system,
+                                              systemIsDark: traits.userInterfaceStyle == .dark)
+        let rgb = palette[keyPath: keyPath]
+        return UIColor(red: CGFloat(rgb.red), green: CGFloat(rgb.green),
+                       blue: CGFloat(rgb.blue), alpha: 1)
+    })
 }

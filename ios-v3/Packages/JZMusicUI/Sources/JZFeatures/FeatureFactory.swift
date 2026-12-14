@@ -17,9 +17,28 @@ public struct FeatureFactory {
     public func makePlayerModel(engine: any PlaybackControlling,
                                 starter: any QueueStarting,
                                 lyrics: any LyricsServing,
-                                offsets: any LyricsOffsetStoring) -> PlayerModel {
+                                offsets: any LyricsOffsetStoring,
+                                settings: SettingsStore) -> PlayerModel {
         PlayerModel(engine: engine, starter: starter, lyrics: lyrics,
-                    offsets: offsets)
+                    offsets: offsets, settings: settings)
+    }
+
+    public func makeSettingsModel(settings: SettingsStore,
+                                  lyricsCache: any LyricsCachePort,
+                                  mediaCache: any MediaCacheAdmin,
+                                  library: any LibraryDataAdmin,
+                                  exporter: any FavoritesExporting,
+                                  appVersion: any AppVersionReading,
+                                  backup: any BackupExclusionPort) -> SettingsModel {
+        SettingsModel(settings: settings, lyricsCache: lyricsCache, mediaCache: mediaCache,
+                      library: library, exporter: exporter, appVersion: appVersion, backup: backup)
+    }
+
+    public func makePlaybackDiagnosticsModel(reader: any DiagnosticsReading,
+                                             launchState: any LaunchStateReading,
+                                             clipboard: any ClipboardWriting)
+        -> PlaybackDiagnosticsModel {
+        PlaybackDiagnosticsModel(reader: reader, launchState: launchState, clipboard: clipboard)
     }
 
     public func makeFavoriteModel(store: any FavoriteStoring) -> FavoriteModel {

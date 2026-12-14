@@ -14,6 +14,8 @@ public struct RootShellView: View {
     private let downloads: DownloadModel
     private let localLibrary: LocalLibraryModel?
     private let engine: (any PlaybackControlling)?
+    private let settingsModel: SettingsModel
+    private let diagnosticsModel: PlaybackDiagnosticsModel
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
 
@@ -23,6 +25,8 @@ public struct RootShellView: View {
                 downloads: DownloadModel,
                 localLibrary: LocalLibraryModel? = nil,
                 engine: (any PlaybackControlling)? = nil,
+                settingsModel: SettingsModel,
+                diagnosticsModel: PlaybackDiagnosticsModel,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
@@ -32,6 +36,8 @@ public struct RootShellView: View {
         self.downloads = downloads
         self.localLibrary = localLibrary
         self.engine = engine
+        self.settingsModel = settingsModel
+        self.diagnosticsModel = diagnosticsModel
         self.onOpenPlayer = onOpenPlayer
     }
 
@@ -44,6 +50,7 @@ public struct RootShellView: View {
             JZTabBar(items: AppTab.barItems, selection: tabSelection)
         }
         .background(Palette.background.ignoresSafeArea())
+        .preferredColorScheme(settingsModel.appearance.colorScheme)
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads,
                          onOpenArtist: openArtist)
@@ -108,6 +115,11 @@ public struct RootShellView: View {
                         Task { await player.shuffleAll(visible, origin: .downloads) }
                     }
                 )
+            }
+        case .settings:
+            NavigationStack {
+                SettingsScreen(model: settingsModel, diagnostics: diagnosticsModel,
+                               downloads: downloads)
             }
         default:
             PlaceholderScreen(tab: model.selectedTab)

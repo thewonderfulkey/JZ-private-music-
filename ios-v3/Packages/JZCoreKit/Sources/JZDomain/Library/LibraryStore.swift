@@ -8,7 +8,8 @@ import JZCore
 /// 收藏不另存第二份状态，任何界面都只读同一份 `FavoriteState`（FR-FAV-001）。
 /// 读坏 → 空数据 + 一条诊断，不崩；写坏 → 诊断记录，不抛不崩。
 public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
-                           RecentPlayRecording, RecognizeHistoryRecording {
+                           RecentPlayRecording, RecognizeHistoryRecording,
+                           LibraryDataAdmin {
     private let store: JSONFileStore
     private let searchHistoryPath: String
     private let favoritesPath: String
@@ -185,6 +186,23 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
         await ensureRecognizeHistoryLoaded()
         recognizedTracks = []
         await persistRecognizeHistory()
+    }
+
+    // MARK: - 设置页数据清理（FR-SET-007）：计数复用各域懒加载状态
+
+    public func searchHistoryCount() async -> Int {
+        await ensureSearchHistoryLoaded()
+        return searchKeywords.count
+    }
+
+    public func recentPlayCount() async -> Int {
+        await ensureRecentPlaysLoaded()
+        return recentTracks.count
+    }
+
+    public func recognizeHistoryCount() async -> Int {
+        await ensureRecognizeHistoryLoaded()
+        return recognizedTracks.count
     }
 
     // MARK: - 懒加载（每个域首次访问读盘；读坏 → 空 + 诊断，不崩）

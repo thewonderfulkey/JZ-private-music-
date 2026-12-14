@@ -5,8 +5,10 @@
   · 红样本：视图模型里 `diagnostics.recent(...)` 被抓（旧版"诊断读数决定行为"的形状）；
   · 红样本：`exporter.export(` / `container.diagnostics.read(` / `.entries(` 被抓；
   · 红样本：临时构造 `DiagnosticsLive().recent(` 也要被抓（名字唯一，不依赖接收者）；
+  · 红样本：`recentEntries` 无标记也要红（诊断接收者与任意接收者都红；标记写在上一行仍红）；
+  · 绿样本：`reader.recentEntries(...)` 同行 `// diagnostics-read-ok` → 绿；协议声明与实现文件绿；
   · 绿样本：`diagnostics.record(...)`（写）与 `files.read(at:)`（普通文件读）必须绿 —— 防误伤；
-  · 白名单：`.../JZPlatform/DiagnosticsLive.swift` 里实现 `recent` 必须绿；
+  · 白名单：`.../JZPlatform/DiagnosticsLive.swift` 里实现 `recent` / `recentEntries` 必须绿；
   · 逃逸标记：同一行 `// diagnostics-read-ok` → 绿；写在上一行不算；
   · 注释与字符串里的写法不算；
   · 范围样本：Widget 里的读诊断必须绿（闸只管 Sources 与 App）。
@@ -95,6 +97,31 @@ func peek(_ diagnostics: DiagnosticsPort) -> Int {
 }
 """
 
+RED_RECENT_ENTRIES = """import Foundation
+import JZDomain
+
+func refresh(_ reader: any DiagnosticsReading) async -> Int {
+    await reader.recentEntries(limit: 200).count
+}
+"""
+
+RED_RECENT_ENTRIES_ANY_RECEIVER = """import Foundation
+
+func peek(_ buffer: Buffer) -> Int {
+    let rows = buffer.recentEntries(limit: 2)
+    return rows.count
+}
+"""
+
+RED_RECENT_ENTRIES_WRONG_LINE = """import Foundation
+import JZDomain
+
+func peek(_ reader: any DiagnosticsReading) async -> Int {
+    // diagnostics-read-ok 标记写在上一行不算
+    await reader.recentEntries(limit: 2).count
+}
+"""
+
 GREEN_WRITE_ONLY = """import Foundation
 import JZPlatform
 
@@ -114,16 +141,43 @@ WHITELIST_SAMPLE = """import Foundation
 import JZCore
 import JZDomain
 
-public final class DiagnosticsLive: DiagnosticsPort {
-    private var entries: [String] = []
+public final class DiagnosticsLive: DiagnosticsPort, DiagnosticsReading {
+    private var entries: [Entry] = []
 
-    public func record(_ event: String) {
-        entries.append(event)
+    public func record(_ event: String, level: DiagnosticLevel) {
+        entries.append(Entry(level: level, event: event, at: Date()))
     }
 
-    public func recent(_ limit: Int) -> [String] {
+    public func recent(_ limit: Int) -> [Entry] {
         Array(entries.suffix(limit))
     }
+
+    public func recentEntries(_ limit: Int) async -> [Entry] {
+        Array(entries.suffix(limit))
+    }
+}
+"""
+
+GREEN_RECENT_ENTRIES_MARKED = """import Foundation
+import JZDomain
+
+@MainActor
+final class PlaybackDiagnosticsModel {
+    private let reader: any DiagnosticsReading
+    private var entries: [DiagnosticEntry] = []
+
+    init(reader: any DiagnosticsReading) { self.reader = reader }
+
+    func refresh() async {
+        entries = await reader.recentEntries(limit: 200) // diagnostics-read-ok 播放诊断页只展示，不进任何业务分支
+    }
+}
+"""
+
+GREEN_RECENT_ENTRIES_PROTOCOL = """import Foundation
+
+public protocol DiagnosticsReading: Sendable {
+    func recentEntries(limit: Int) async -> [DiagnosticEntry]
 }
 """
 
@@ -206,6 +260,27 @@ def main() -> int:
         elif "Peek.swift:5: [G10]" not in out:
             failures.append(f"没抓到第 5 行\n{out[:800]}")
 
+    # 3b) recentEntries：无标记红（诊断接收者 / 任意接收者）；标记写上一行仍红
+    with tempfile.TemporaryDirectory() as raw_root:
+        root = Path(raw_root)
+        _write(root, "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Settings/BadDiagnosticsModel.swift",
+               RED_RECENT_ENTRIES)
+        _write(root, "ios-v3/App/PeekEntries.swift", RED_RECENT_ENTRIES_ANY_RECEIVER)
+        _write(root, "ios-v3/App/WrongLineEntries.swift", RED_RECENT_ENTRIES_WRONG_LINE)
+        code, out = _run(root)
+        if code != 1:
+            failures.append(f"recentEntries 没红：exit={code}\n{out[:800]}")
+        else:
+            for needle in (
+                "BadDiagnosticsModel.swift:5: [G10]",
+                "PeekEntries.swift:4: [G10]",
+                "WrongLineEntries.swift:6: [G10]",
+            ):
+                if needle not in out:
+                    failures.append(f"没抓到 {needle}\n{out[:800]}")
+            if "recentEntries" not in out:
+                failures.append(f"违规消息没点出 recentEntries\n{out[:800]}")
+
     # 4) 写诊断 + 普通文件读 → 必须绿（防误伤）
     with tempfile.TemporaryDirectory() as raw_root:
         root = Path(raw_root)
@@ -230,6 +305,18 @@ def main() -> int:
         code, out = _run(root)
         if code != 0:
             failures.append(f"逃逸标记没生效：exit={code}\n{out[:800]}")
+
+    # 6b) recentEntries 同行标记（播放诊断页合法读点）+ 协议声明 → 绿
+    with tempfile.TemporaryDirectory() as raw_root:
+        root = Path(raw_root)
+        _write(root,
+               "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Settings/PlaybackDiagnosticsModel.swift",
+               GREEN_RECENT_ENTRIES_MARKED)
+        _write(root, "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/SettingsAdminPorts.swift",
+               GREEN_RECENT_ENTRIES_PROTOCOL)
+        code, out = _run(root)
+        if code != 0:
+            failures.append(f"同行标记的 recentEntries/协议声明被误判：exit={code}\n{out[:800]}")
 
     # 7) 注释 / 字符串里的写法 → 绿
     with tempfile.TemporaryDirectory() as raw_root:
@@ -256,8 +343,9 @@ def main() -> int:
                 print("     " + line)
         return 1
 
-    print("✅ G10 考试全过（recent/export/read/entries 红 / 写诊断·普通读取 绿 / "
-          "白名单文件 绿 / 注释与字符串 绿 / Widget 越界绿 / 逃逸标记绿）")
+    print("✅ G10 考试全过（recent/recentEntries/export/read/entries 红 / 写诊断·普通读取 绿 / "
+          "白名单文件 绿 / 注释与字符串 绿 / Widget 越界绿 / 同行逃逸绿 / recentEntries "
+          "同行标记与协议声明绿）")
     return 0
 
 

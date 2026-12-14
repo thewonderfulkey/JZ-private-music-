@@ -47,27 +47,28 @@ public final class PlayerModel {
     private let starter: any QueueStarting
     private let lyrics: any LyricsServing
     private let offsets: any LyricsOffsetStoring
+    private let settings: SettingsStore
 
     @ObservationIgnored private var observation: Task<Void, Never>?
+    @ObservationIgnored private var settingsObservation: Task<Void, Never>?
     @ObservationIgnored private var lyricsTask: Task<Void, Never>?
     @ObservationIgnored private var loadedTrackID: TrackID?
 
-    private static let fontDefaults = UserDefaults.standard // gate-g02-ok
-    private static let fontKey = "player.lyricFont"
     private static let offsetFloor = -5_000
     private static let offsetCeiling = 5_000
 
     public init(engine: any PlaybackControlling,
                 starter: any QueueStarting,
                 lyrics: any LyricsServing,
-                offsets: any LyricsOffsetStoring) {
+                offsets: any LyricsOffsetStoring,
+                settings: SettingsStore) {
         self.engine = engine
         self.starter = starter
         self.lyrics = lyrics
         self.offsets = offsets
+        self.settings = settings
         self.state = .idle()
-        let stored = Self.fontDefaults.string(forKey: Self.fontKey) ?? ""
-        self.fontChoice = LyricFontChoice(rawValue: stored) ?? .system
+        self.fontChoice = LyricFontChoice(rawValue: settings.string(.lyricFont)) ?? .system
     }
 
     public var current: DisplayedTrack? { state.currentItem }
@@ -125,6 +126,18 @@ public final class PlayerModel {
                 self.apply(next)
             }
         }
+        let settingsChanges = settings.changes()
+        settingsObservation = Task { [weak self] in
+            for await change in settingsChanges {
+                guard let self else { return }
+                self.applySettingsChange(change)
+            }
+        }
+        syncSettings()
+    }
+
+    public func syncSettings() {
+        applyFont(settings.string(.lyricFont))
     }
 
     public func openPlayer() {
@@ -195,8 +208,19 @@ public final class PlayerModel {
 
     public func cycleFont() {
         let next = fontChoice.cycled
+        settings.set(.lyricFont, .string(next.rawValue))
         fontChoice = next
-        Self.fontDefaults.set(next.rawValue, forKey: Self.fontKey)
+    }
+
+    private func applySettingsChange(_ change: SettingsChange) {
+        guard change.key == .lyricFont else { return }
+        syncSettings()
+    }
+
+    private func applyFont(_ raw: String) {
+        let choice = LyricFontChoice(rawValue: raw) ?? .system
+        guard choice != fontChoice else { return }
+        fontChoice = choice
     }
 
     private func apply(_ next: PlaybackState) {

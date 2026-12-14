@@ -22,12 +22,15 @@
 > 222 个证据文件），独立裁判 PASS 见 `evidence/v3-M5/judge-s3.md`；导航 `evidence/v3-M5/S3-EVIDENCE-INDEX.md`。
 > 真机走查中修掉的真问题：导入按钮/报告在长列表末尾够不着、存储自检会误删旧版 688 首未迁移歌曲、
 > `.Trash`/隐藏临时文件扫不到、批量写回缺进度/停止/报告 UI 且弹层宽度 bug、ID3 UTF-16 剥尾 0 导致写回失败、
-> 只改歌名伪造封面旁车。判据表 §1.6，文件归属 §1.7；G20 导入第二源闸 + 40 条考试入列。
+> 只改歌名伪造封面旁车。判据表 §1.6，文件归属 §1.9；G20 导入第二源闸 + 40 条考试入列。
 > **诚实缺口**：系统文件选择器未真机选文件；批量写回「停止」进行中态未截到（停止语义由 `WritebackBatchTests` 证明）；
 > 相册选封面未真机点；删除记录不回收旁车/补全队列任务（已知限制）；清理测试数据时误删旧版《晴天》两个旁车已恢复
 > （`device/import/INCIDENT-legacy-companions-restored.md`，不能保证逐字节一致）；首次 I 轮清空旧 `.Trash` 9 个诊断包。
 >
-> 片 4（设置页）未开始。
+> **片 4（设置页，11 组）状态（2026-12-14 23:45 起）**：**进行中**——判据已落 §1.7，实现/本机判据/CI/真机走查/裁判逐项补记；
+> 老板 2026-12-14 拍板范围：歌单组只放说明行（歌单导入 IMP 是后续片，不放占位入口）；心动模式组只做熟悉度滑杆
+> （不感兴趣计数/恢复等 M7 心跳引擎）；关于页本轮做版本/构建号/版权声明/数据保留规则/诊断条数，
+> 完整「一键导出诊断」（FR-MULTI-004）与关于页四项（FR-MULTI-006）仍留 M8。
 
 > 依据：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md` §12 M5 行（预估 3 片）、§4.10–4.12、§5.5、
 > 需求 §5.8/§5.9/§5.10/§5.14；判据口径同 M4（每片：判据先红 → 实现 → 本片判据 + 相邻面回归 → 证据包 + 独立裁判 PASS）。
@@ -119,7 +122,46 @@
 > fixture：`tools/dev/make_tag_fixtures.py` 用 ffmpeg 生成 1 秒正弦波（mp3/flac/m4a/wav 各 <80KB）提交进仓库，
 > 测试与证据生成器共用同一份，不靠「现场下载」。
 
-## 1.7 S3 文件归属（并行写盘不重叠）
+## 1.7 S4 退出判据（设置页，11 组）
+
+> 口径来源：需求 §5.14 FR-SET-001~014、FR-APP-011、FR-LYR-011、FR-DATA-005、FR-MULTI-002；架构 §4.16、§5.13、§6.2。
+> 老板 2026-12-14 拍板（本轮范围）：**歌单组只放说明行**（歌单导入 IMP 是后续片，不放占位入口）；**心动模式组只做熟悉度滑杆**
+> （不感兴趣计数/恢复等 M7 心跳引擎）；关于页本轮做版本/构建号/版权声明/数据保留规则/诊断条数，完整「一键导出诊断」
+> （FR-MULTI-004）与关于页四项（FR-MULTI-006）仍留 M8；存储组保留 iCloud 备份开关（FR-SET-010，控制系统 iCloud 备份是否
+> 包含下载/导入文件），不做 App 级备份/同步/多档案（FR-SET-014 / D-23）。
+> 已有能力复用：歌词缓存 `LyricsCacheStore`、播放缓存 `MediaCacheLive`、收藏/最近/搜索/识曲历史 `LibraryStore`、
+> 下载 `DownloadModel`、诊断 `DiagnosticsLive`（只写端口 + 展示读口）、设置 `SettingsStore`（唯一写实例）。
+> **缺口登记**：歌单导入（IMP 后续片）；心动不感兴趣计数/恢复（M7）；识曲聆听时长消费（M7）；车载自动播放消费（M8）；
+> 完整导出诊断文件与关于页四项（M8）。
+
+| # | 判据 | 判据实现 | FR |
+|---|---|---|---|
+| S4-1 | 11 组齐全且顺序固定（外观/播放/存储/歌单/心动模式/歌词/播放缓存/识曲/下载/数据/关于）；无 9 项下线开关；无 App 级备份/同步/多档案入口 | `SettingsUITests`（11 组标题、歌单说明、9 项下线文案不出现）+ 新闸 **G21 设置第二源**（Feature 层 UserDefaults/@AppStorage、自建 SettingsStore、直写 Settings.json、设置键字面量必红，带考试） | SET-001/012/014 |
+| S4-2 | 外观三档立即生效 + 重启保留；明/暗两套纸墨朱砂令牌，正文对比度 ≥4.5:1；深色下 5 个 Tab 与弹层可读 | `AppearanceThemeTests`（明/暗对比度、三档映射）+ UI 用例（切深色/浅色/跟随系统、重启保留、深色下五 Tab 可达）+ 真机三档截图 + 重启保留 | SET-002、NFR-UI-002/003/005 |
+| S4-3 | 歌词：字号三档与播放页同一真值源（立即同步、重启保留）；缓存首数 50–1000 步进 50 默认 200；已缓存首数；清空二次确认→归零 | `SettingsPoliciesTests`（范围/步进/换算）+ `LyricsCacheStoreTests` 回归 + UI 用例（字号、步进、清空确认）+ 真机：设置改字号→播放页生效；清空后已缓存 0 首 | SET-003、LYR-006/011、SET-013 |
+| S4-4 | 播放缓存：首数 5–300 步进 5 默认 50；已缓存首数+MB（唯一文案 `ByteText`）；清空二次确认→归零；**写入接线**：播放解析成功后异步整首落缓存（下载入口不缓存；落盘后再验体积/容器/非 HTML/非加密）；**写入缺口登记**：M3 只接了读缓存，`StreamEngine` 从未调 `cache.store`（S4 真机前发现，老板 2026-12-15 拍板本轮接上） | `MediaCacheUsageRulesTests`（口径：有音频+侧车的有效条目计数；字节只算音频本体）+ `StreamEngineTests`（播放解析写缓存 / 下载档位解析不写 / 本地文件不写）+ UI 用例 + 真机：播一首在线歌→已缓存 1 首·MB→清空归零→`Cache/Audio` 空 | SET-004、PLAY-011 |
+| S4-5 | 识曲聆听时长 12/15/20 分段：立即写入设置、重启保留 | `SettingsPoliciesTests` + UI 用例（切换后重开仍是所选项） | SET-005 |
+| S4-6 | 下载：仅 Wi-Fi / 后台下载开关写入设置并被下载引擎即时读取（`DownloadSettingsAdapter` 每次读设置，无缓存）；已下载数；保存位置入口复用下载页同一 sheet + 同一 `DownloadModel` | `DownloadEngineTests`（已有 Wi-Fi/后台回归）+ UI 用例（开关+保存位置 sheet）+ 真机保存位置 sheet 与开关落盘 | SET-006、SET-013 |
+| S4-7 | 数据清理：清空搜索历史/最近播放/识曲历史，显示条数，二次确认；清空后计数归零、对应页面为空；不影响收藏 | `LibraryDataAdminTests`（计数/清空/收藏不受影响）+ UI 用例（确认弹窗、归零）+ 真机清空后搜索页/最近播放页为空 | SET-007 |
+| S4-8 | 心动模式：熟悉度滑杆写 `.heartbeatOldShare`（0–0.6 步进 0.05 默认 1:3）并显示「约 N 首里 1 首旧」 | `SettingsPoliciesTests`（clamp/换算）+ UI 用例（滑杆存在、换算文案）+ 真机设置落盘 | SET-008 |
+| S4-9 | 播放：车载自动播放开关+说明文案（值落盘）；播放诊断页：最近 200 条、可复制、显示上次启动阶段（`Data/LaunchState.json` 持久化，区分正常切后台/未正常退出） | `LaunchStateStoreTests`（记录/重启/上一轮/干净退出/坏文件）+ `DiagnosticsReadingTests` + UI 用例（打开诊断页、复制、条数、上次启动）+ 真机：杀进程重开显示未正常退出、切后台后显示正常 | SET-009 |
+| S4-10 | 存储：iCloud 备份开关真实作用于 `Documents/Download`（`isExcludedFromBackup`）并可读回；后果文案随开关变化；导出收藏数据到 `诊断/favorites-*.json`（文件 App 可见，内容与 `Data/Favorites.json` 一致） | `BackupPoliciesTests` + `FavoritesExporterTests`（导出内容一致/缺源报错/文件名）+ UI 用例（开关、导出提示）+ 真机：读回状态与开关一致、拉回导出文件逐字节相等 | SET-010 |
+| S4-11 | 关于：版本号 + 构建号（`2.5.0 (1)`，来自 Info.plist 单一源）+ 版权声明 + 数据保留规则三句 + 诊断条数 | `AppVersionTests`（格式化）+ UI 用例（关于页文案）+ 真机截图核对包内版本 | SET-011、MULTI-002 |
+| S4-12 | 设置唯一实例：全 App 只有 `AppContainer` 构造的一份 `SettingsStore`；Feature 层经模型读写；播放页字号无 UserDefaults 第二源 | G05（已有）+ **G21 设置第二源**（20+ 红/绿样本考试）+ `SettingsStoreTests` 回归 + `PlayerModel` 字号由设置驱动 | SET-013、NFR-ARCH-013 |
+| S4-13 | 断言数只增不减、0 skip | `test_baseline.txt` 477 → 本片实测值（新增 Domain/Core 用例） | NFR-TEST-002 |
+| S4-14 | 模拟器 UI 用例全绿 + 真机设置页走查（11 组/外观/歌词/缓存/下载/数据/关于/诊断/导出/备份/保存位置）+ 相邻面回归（深色下 5 Tab、播放/搜索/收藏/下载页） | CI simulator job（新增 `SettingsUITests`）+ `evidence/v3-M5/device/settings/` | SET-001~014 |
+
+## 1.8 S4 文件归属（并行写盘不重叠）
+
+| 线 | 拥有文件 | 包 |
+|---|---|---|
+| 契约 + 集成（主 Agent） | `JZCore/Policies/SettingsPolicies.swift`（步进/换算）、`JZCore/Policies/LaunchPolicies.swift`、`ExportPolicies.swift`、`BackupPolicies.swift`、`JZCore/FailureCopy.swift`、`JZDomain/Settings/SettingsAdminPorts.swift`、`JZDomain/Settings/LaunchStateStore.swift`、`App/AppContainer.swift`、`FeatureFactory.swift`、`JZMusicApp.swift`、`RootShellView.swift`、`project.pbxproj`、`test_baseline.txt`、`docs/**`、`tools/dev/evidence_v3.py`、`tools/dev/device_settings_evidence.py`、`tools/dev/scenarios/mtc/M5_SET_*.json` | — |
+| A 域与平台端口 | `JZCore/MediaCacheUsageRules.swift`、`JZDomain/Settings/FavoritesExporter.swift`、`JZDomain/Library/LibraryModels.swift` + `LibraryStore.swift`（`LibraryDataAdmin`）、`Tests/JZDomainTests/SettingsAdminTests.swift` + `LaunchStateStoreTests.swift` + `FavoritesExporterTests.swift` + `MediaCacheUsageRulesTests.swift` + `LibraryDataAdminTests.swift`、`JZMusicAdapters/Sources/JZPlatform/DiagnosticsLive.swift`、`BundleVersionLive.swift`、`PasteboardClipboardLive.swift`、`BackupExclusionLive.swift`、`JZMusicAdapters/Sources/JZAudio/MediaCacheLive.swift` | JZCoreKit + JZMusicAdapters |
+| B 设置页 UI | `JZFeatures/Settings/**`（`SettingsModel`、`SettingsScreen`、`PlaybackDiagnosticsModel`、`PlaybackDiagnosticsScreen`、`AboutScreen`）、`UITests/SettingsUITests.swift` | JZMusicUI |
+| C 外观 + 字号统一 | `JZCore/Policies/AppearancePolicies.swift`、`Tests/JZCoreTests/AppearanceThemeTests.swift`、`JZUI/DesignTokens.swift`、`JZFeatures/Player/PlayerModel.swift`、`UITests/PlayerUITests.swift`（字号同步用例） | JZCoreKit + JZMusicUI |
+| D 闸 | `tools/gates/g21_settings_second_source.py` + `_test.py`、`g10_diagnostics_read.py`（读 API 名单 + 考试）、`tools/gates/run_all.py`、`tools/gates/README.md` | — |
+
+## 1.9 S3 文件归属（并行写盘不重叠）
 
 | 线 | 拥有文件 | 包 |
 |---|---|---|

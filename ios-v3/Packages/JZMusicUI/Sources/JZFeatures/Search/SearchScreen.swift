@@ -161,8 +161,7 @@ public struct SearchScreen: View {
             Button(FailureCopy.retry) {
                 Task { await model.submit() }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .jzPrimaryButton()
             .accessibilityIdentifier("search.retry")
         }
         .padding(Spacing.l)

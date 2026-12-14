@@ -202,4 +202,63 @@ final class StreamEngineTests: XCTestCase {
         let calls = await rescue.calls
         XCTAssertEqual(calls, 0)
     }
+
+    // MARK: - 播放缓存写入（FR-PLAY-011 / FR-SET-004）
+
+    private func networkEngine(cache: FakeCache) async -> StreamEngine {
+        let url = "https://x.example/cache-me.mp3"
+        let transport = FakeTransport()
+        let (body, headers) = remoteResponse()
+        await transport.set(url, status: 206, headers: headers, body: body)
+        let adapter = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in
+            [StreamCandidate(url: URL(string: url)!, backend: "qq")]
+        }
+        return makeEngine(adapters: [adapter], transport: transport, cache: cache)
+    }
+
+    private func waitForStored(_ cache: FakeCache, count: Int = 1,
+                               timeout: TimeInterval = 2) async -> [String] {
+        let deadline = ContinuousClock().now + .seconds(timeout)
+        while ContinuousClock().now < deadline {
+            let stored = await cache.stored
+            if stored.count >= count { return stored }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return await cache.stored
+    }
+
+    func testPlaybackResolveStoresVerifiedNetworkAudioInCache() async {
+        let cache = FakeCache()
+        let engine = await networkEngine(cache: cache)
+        let target = Fixture.target()
+        let result = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.origin, .network)
+        let stored = await waitForStored(cache)
+        XCTAssertEqual(stored, [target.trackID.key], "播放解析成功后应异步写播放缓存")
+    }
+
+    func testDownloadQualityResolveDoesNotWritePlaybackCache() async {
+        let cache = FakeCache()
+        let engine = await networkEngine(cache: cache)
+        let result = await engine.resolve(Fixture.target(), quality: .high,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertNotNil(result.audio)
+        try? await Task.sleep(for: .milliseconds(150))
+        let stored = await cache.stored
+        XCTAssertTrue(stored.isEmpty, "下载入口自己落盘，不得写播放缓存")
+    }
+
+    func testLocalFileResolveDoesNotWritePlaybackCache() async throws {
+        let file = try makeFile("local-no-cache.mp3")
+        let local = FakeLocal()
+        let target = Fixture.target()
+        await local.set(file, for: target.trackID)
+        let cache = FakeCache()
+        let engine = makeEngine(adapters: [], transport: FakeTransport(), cache: cache, local: local)
+        _ = await engine.resolve(target, intent: .userTap, before: Deadline.after(.seconds(8)))
+        try? await Task.sleep(for: .milliseconds(100))
+        let stored = await cache.stored
+        XCTAssertTrue(stored.isEmpty, "本地文件已经在本地，不需要再写播放缓存")
+    }
 }

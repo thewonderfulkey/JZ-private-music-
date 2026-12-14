@@ -140,6 +140,16 @@ public enum SettingsPolicies {
     public static let defaultQuality = "lossless"
     public static let appearanceValues = ["system", "light", "dark"]
     public static let lyricFontValues = ["system", "large", "extraLarge"]
+    public static let lyricsCacheLimitStep = 50
+    public static let playbackCacheLimitStep = 5
+    public static let heartbeatOldShareStep = 0.05
+    public static let familiarityMinPer = 2
+
+    public static func familiarityText(oldShare: Double) -> String {
+        if oldShare <= 0.001 { return "全是新歌" }
+        let per = max(familiarityMinPer, Int((1.0 / oldShare).rounded()))
+        return "约 \(per) 首里 1 首旧"
+    }
 
     public static func legacyKey(for key: SettingKey) -> String {
         switch key {

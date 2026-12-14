@@ -1,10 +1,12 @@
 import SwiftUI
+import JZCore
 import JZFeatures
 
 @main
 struct JZMusicApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var container = AppContainer()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -15,17 +17,33 @@ struct JZMusicApp: App {
                           recent: container.library,
                           downloads: container.downloads,
                           localLibrary: container.localLibrary,
-                          engine: container.playback)
-                // 外观口径：S1 只有浅色令牌，强制浅色以免系统深色模式把 List/弹层的底色
-                // 变成黑色（M5 真机走查发现）。S4 外观三档会把这里换成设置驱动。
-                .preferredColorScheme(.light)
+                          engine: container.playback,
+                          settingsModel: container.settingsModel,
+                          diagnosticsModel: container.diagnosticsModel)
                 .task {
-                    // 顺序不能换：播放引擎启动时要读回上次的播放模式
+                    await container.launchState.begin()
                     await container.settings.load()
+                    await container.syncPlayerSettings()
+                    await container.settingsModel.start()
+                    await container.launchState.record(.settingsLoaded)
                     await container.playback.start()
+                    await container.launchState.record(.playbackStarted)
                     await container.startLibraryTasks()
+                    await container.launchState.record(.libraryStarted)
                     await container.startDownloadTasks()
+                    await container.launchState.record(.downloadsStarted)
                     await container.seedDemoQueueIfNeeded()
+                    await container.launchState.record(.ready)
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    switch phase {
+                    case .background:
+                        Task { await container.launchState.markCleanExit() }
+                    case .active:
+                        Task { await container.launchState.markForeground() }
+                    default:
+                        break
+                    }
                 }
         }
     }
