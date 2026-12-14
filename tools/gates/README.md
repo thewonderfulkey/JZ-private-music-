@@ -20,6 +20,7 @@
 | G17 | 收藏第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-FAV-001 / NFR-ARCH-001 |
 | G18 | 下载第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③只扫 `**/Sources/JZFeatures/**`） | FR-DL-001 / FR-DL-008 / NFR-ARCH-001 |
 | G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
+| G20 | 导入第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③④部分只扫 `**/Sources/JZFeatures/**` / `**/Sources/JZDomain/LocalLibrary/**`） | FR-LIB-001 / FR-LIB-002 / FR-LIB-005 / FR-LIB-008 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -184,3 +185,17 @@ python tools/gates/g10_diagnostics_read_test.py
 - **对应 NFR**：NFR-ARCH-001（单一真值源）；FR-DL-001（下载入口唯一）/ FR-DL-008（下载页主体与记录）；v3-M5 S2；架构 §5.10 / §11.4。
 - **考试**：`g18_download_second_source_test.py`。红样本 = `JZFeatures` / `JZPlatform` / `App` 里的记录路径字面量、`JZDomain/Library` 引用 `recordsPath`、`JZFeatures` 里用同名类型遮蔽 `DownloadPolicies` / `MigrationPaths` 再写路径、`JZFeatures` 造 `DownloadEngine` / `DownloadRecordStore`、`JZFeatures` 造 `DownloadProgress` / 手改 `.progress` / 自己除字节、`DownloadRecord(status: "completed")` / `DownloadStatus(persisted: "downloading")` / `["status": "completed"]`，逐条被抓；绿样本 = `JZDomain/Download` 记录实现、`JZCore` 里的 `DownloadPolicies` 声明文件、`JZDomain` 里的 `MigrationPaths` 声明文件、注入 `any DownloadServing` 的视图（读 `fraction` + `ByteText` + `ProgressView`）、JZDomain 里的状态映射、JZPlatform 对旧记录的只读比较、App 组合根造 `DownloadEngine`、注释/块注释、Tests 目录、`status: .completed` 枚举写法、同行逃逸；另验上一行逃逸仍红、空仓库/没有 ios-v3/根不存在与既有闸一致（绿/绿/exit 2）。
 - **已知限制**：字符串按「恰为 `completed` / `downloading`」判，且要求 `status:` / `persisted:` 在同一行 —— `let raw = "completed"; DownloadStatus(persisted: raw)` 这种先赋值再映射抓不到（结构解仍是 `DownloadStatus(persisted:)` 统一入口）。只读比较（`record.status == "completed"`）不算持久化入口、不抓：`JZPlatform/LocalAudioLocator` 现在直接读旧记录的 status 找本地文件，若要收口到 `DownloadRecordCodec` 需改实现层（本闸只管写盘侧的第二套映射）。
+
+## G20 导入第二源
+
+- **规则**：`g20_import_second_source.py`。抓四类「本地导入出现第二套」的病根：
+  1. **列表第二源**：字符串字面量 `LocalLibrary.json` / `Import(s).json` / `LocalTracks.json` / `LocalMusic.json`（带不带 `Data/` 前缀都算）→ 红
+     （本地文件列表唯一真值源是 `Data/Downloads.json`）；`JZFeatures/**` 自持 `[DownloadItem]`/`[ImportedRecord…]` 存储属性（`private(set)`/计算属性/只读投影放行）→ 红。
+  2. **导入第二套**：`JZFeatures/**` 构造 `…ImportEngine(` / `…LocalLibrary…(` / 自己 `copyItem(` → 红；`UIDocumentPickerViewController` 只许在 `Sources/JZPlatform/`。
+  3. **标签写入口唯一**：`TagWritingPort` 的实现/conformance 与 `TagContainerEditor` 的类型声明只许在 `Sources/JZDomain/LocalLibrary/`（含 `TagContainers/`）与 `Sources/JZPlatform/`；
+     `JZFeatures/**` 出现 `.rewrite(` 或构造 `TagFieldSet(` → 红（UI 只许调 `LocalLibraryServing.writeback`）。
+  4. **同一首判定**（只在 `JZDomain/LocalLibrary/`）：自造 `similarity`/`levenshtein`/`…distance(`/元数据字段 `.contains(` → 红，同一行出现 `IdentityEngine` 放行（FR-LIB-008 必须复用身份引擎）。
+- **逃逸标记**：`// gate-g20-ok`，必须与违规同一行。
+- **考试**：`g20_import_second_source_test.py`（23 条红样本 + 14 条绿样本 + 3 条环境断言）。
+- **已知限制**：多行写法（`@State` 与属性名分行、`.rewrite` 与 `(` 分行）抓不到；`let f = editor.rewrite` 这类别名绕过抓不到；
+  第二列表文件名只认四个已知病根名；规则 ④ 的 `.contains` 只在接收者名字是元数据字段时抓，先赋别名抓不到。
