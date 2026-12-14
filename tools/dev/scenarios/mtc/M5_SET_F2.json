@@ -1,0 +1,15 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 7000},
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "scroll_to", "text": "播放诊断", "max": 10, "id": "scroll-diagnostics"},
+  {"t": "sleep", "ms": 800},
+  {"t": "tap_text", "text": "播放诊断", "timeout": 8, "id": "open-diagnostics"},
+  {"t": "sleep", "ms": 2200},
+  {"t": "shot", "name": "m5set-f10-diagnostics-normal"},
+  {"t": "expect_text", "text": "上次启动停在", "id": "diagnostics-last-launch"},
+  {"t": "expect_text", "text": "正常切后台", "id": "last-launch-clean"},
+  {"t": "tap", "x": 0.055, "y": 0.098, "id": "back-from-diagnostics"},
+  {"t": "sleep", "ms": 1500}
+]

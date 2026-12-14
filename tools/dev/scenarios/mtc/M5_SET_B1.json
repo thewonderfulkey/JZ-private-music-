@@ -1,0 +1,28 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6500},
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5set-10-appearance-before"},
+  {"t": "tap_text", "text": "浅色", "timeout": 8, "id": "pick-light"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "shot", "name": "m5set-11-appearance-light"},
+  {"t": "expect_text", "text": "外观", "id": "light-still-settings"},
+  {"t": "expect_text", "text": "iCloud备份", "id": "light-still-rows"},
+
+  {"t": "tap_text", "text": "深色", "timeout": 8, "id": "pick-dark"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "shot", "name": "m5set-12-appearance-dark"},
+  {"t": "expect_text", "text": "导出收藏数据", "id": "dark-still-settings"},
+
+  {"t": "tap_text", "text": "跟随系统", "timeout": 8, "id": "pick-system"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "shot", "name": "m5set-13-appearance-system"},
+
+  {"t": "tap_text", "text": "深色", "timeout": 8, "id": "pick-dark-again"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "shot", "name": "m5set-14-appearance-dark-again"},
+
+  {"t": "button", "name": "home"},
+  {"t": "sleep", "ms": 2500}
+]

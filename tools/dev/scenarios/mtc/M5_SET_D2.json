@@ -1,0 +1,25 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 7000},
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5set-d10-after-relaunch"},
+  {"t": "tap_text", "text": "车载自动播放", "offset": [0.69, 0], "timeout": 8, "id": "car-autoplay-on"},
+  {"t": "sleep", "ms": 1300},
+
+  {"t": "scroll_to", "text": "聆听时长", "max": 8, "id": "scroll-recognize"},
+  {"t": "sleep", "ms": 800},
+  {"t": "shot", "name": "m5set-d11-recognize-20-after-relaunch"},
+  {"t": "tap_text", "text": "12秒", "timeout": 8, "id": "recognize-12"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "shot", "name": "m5set-d12-recognize-12"},
+
+  {"t": "scroll_to", "text": "保存位置", "max": 8, "id": "scroll-downloads"},
+  {"t": "sleep", "ms": 800},
+  {"t": "shot", "name": "m5set-d13-downloads-after-relaunch"},
+  {"t": "tap_text", "text": "Wi-Fi", "offset": [0.69, 0], "timeout": 8, "id": "wifi-only-on"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "tap_text", "text": "后台下载", "offset": [0.69, 0], "timeout": 8, "id": "bg-download-on"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "shot", "name": "m5set-d14-downloads-restored"}
+]

@@ -1,0 +1,23 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6500},
+  {"t": "shot", "name": "m5set-p00-launch"},
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5set-p01-top"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30},
+  {"t": "sleep", "ms": 900},
+  {"t": "shot", "name": "m5set-p02-mid1"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30},
+  {"t": "sleep", "ms": 900},
+  {"t": "shot", "name": "m5set-p03-mid2"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30},
+  {"t": "sleep", "ms": 900},
+  {"t": "shot", "name": "m5set-p04-bottom"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30},
+  {"t": "sleep", "ms": 900},
+  {"t": "shot", "name": "m5set-p05-bottom2"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30},
+  {"t": "sleep", "ms": 900},
+  {"t": "shot", "name": "m5set-p06-bottom3"}
+]

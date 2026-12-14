@@ -1,0 +1,8 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6500},
+  {"t": "shot", "name": "m5set-e10-before-unfavorite"},
+  {"t": "tap", "x": 0.69, "y": 0.865, "id": "favorite-off-mini"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5set-e11-unfavorited"}
+]

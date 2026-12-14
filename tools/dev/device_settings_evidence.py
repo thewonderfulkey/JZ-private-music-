@@ -75,6 +75,16 @@ def flatten_settings(payload) -> dict:
     return out
 
 
+def favorite_titles(payload) -> list[str]:
+    titles: list[str] = []
+    for item in payload or []:
+        if not isinstance(item, dict):
+            continue
+        track = item.get("track") if isinstance(item.get("track"), dict) else item
+        titles.append(str(track.get("title", "")))
+    return titles
+
+
 def track_titles(items) -> list[str]:
     titles: list[str] = []
     for item in items or []:
@@ -146,6 +156,7 @@ async def snapshot(svc) -> dict:
             "bytes": None if favorites_raw is None else len(favorites_raw),
             "sha256": None if favorites_raw is None else hashlib.sha256(favorites_raw).hexdigest(),
             "count": len(favorites_payload) if isinstance(favorites_payload, list) else None,
+            "titles": favorite_titles(favorites_payload),
         },
         "search_history": {
             "count": len(search_payload) if isinstance(search_payload, list) else None,
@@ -167,6 +178,23 @@ async def snapshot(svc) -> dict:
         "exports": exports,
         "exports_error": export_error,
     }
+
+
+async def clean_exports(svc) -> list[str]:
+    """只清掉本次走查导出的 favorites-*.json（测试产物）；`诊断` 里其它文件不动。"""
+    try:
+        names = sorted(str(n) for n in await _call(svc.listdir("/Documents/诊断")))
+    except Exception:  # noqa: BLE001 - 目录不存在/不可读都按无导出处理
+        return []
+    removed: list[str] = []
+    for name in names:
+        if name.startswith("favorites-") and name.lower().endswith(".json"):
+            try:
+                await _call(svc.rm("/Documents/诊断/" + name))
+                removed.append(name)
+            except Exception:  # noqa: BLE001 - 单文件删失败不影响其余
+                pass
+    return removed
 
 
 async def export_proof(svc, export_name: str) -> dict:
@@ -208,6 +236,9 @@ async def main_async(args) -> int:
             proof = await export_proof(svc, args.export_name)
             _write(args.export_proof_json, proof)
             return 0 if proof["ok"] else 1
+        if args.clean_exports:
+            removed = await clean_exports(svc)
+            _write(args.clean_exports, {"removed": removed})
         return 0
     finally:
         await svc.close()
@@ -225,6 +256,7 @@ def main() -> int:
     parser.add_argument("--snapshot-json")
     parser.add_argument("--export-proof-json")
     parser.add_argument("--export-name")
+    parser.add_argument("--clean-exports", help="清掉诊断目录里本次导出的 favorites-*.json，写入清理报告 JSON")
     args = parser.parse_args()
     return asyncio.run(main_async(args))
 

@@ -1,0 +1,35 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 7000},
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 10, "id": "tab-settings"},
+  {"t": "sleep", "ms": 1800},
+  {"t": "shot", "name": "m5set-15-dark-after-relaunch"},
+  {"t": "expect_text", "text": "外观", "id": "dark-retained-settings"},
+
+  {"t": "tap_text", "text": "发现", "region": [0, 0.88, 1, 1], "timeout": 8, "id": "tab-discover"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "shot", "name": "m5set-16-dark-discover"},
+  {"t": "expect_text", "text": "搜歌名", "id": "dark-discover"},
+
+  {"t": "tap_text", "text": "收藏", "region": [0, 0.88, 1, 1], "timeout": 8, "id": "tab-favorites"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "shot", "name": "m5set-17-dark-favorites"},
+  {"t": "expect_text", "text": "收藏", "id": "dark-favorites"},
+
+  {"t": "tap_text", "text": "识曲", "region": [0, 0.88, 1, 1], "timeout": 8, "id": "tab-recognize"},
+  {"t": "sleep", "ms": 1300},
+  {"t": "shot", "name": "m5set-18-dark-recognize"},
+  {"t": "expect_text", "text": "识曲", "id": "dark-recognize"},
+
+  {"t": "tap_text", "text": "下载", "region": [0, 0.88, 1, 1], "timeout": 8, "id": "tab-downloads"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "shot", "name": "m5set-19-dark-downloads"},
+  {"t": "expect_text", "text": "你比从前快乐", "id": "dark-downloads-row"},
+
+  {"t": "tap_text", "text": "设置", "region": [0, 0.88, 1, 1], "timeout": 8, "id": "tab-settings-2"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "shot", "name": "m5set-20-settings-back"},
+  {"t": "tap_text", "text": "跟随系统", "timeout": 8, "id": "restore-system"},
+  {"t": "sleep", "ms": 1500},
+  {"t": "shot", "name": "m5set-21-appearance-system-restored"}
+]
