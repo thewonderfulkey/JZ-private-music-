@@ -750,6 +750,179 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+def device_settings_entry(root: Path, evidence: Path) -> dict:
+    """M5 片 4 真机设置页走查（FR-SET-001~014 / FR-APP-011 / FR-PLAY-011 / FR-SET-004）。"""
+    base = evidence / "device" / "settings"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    minimums = (("a", 30), ("b1", 8), ("b2", 8), ("c1", 6), ("c2", 14),
+                ("d1", 15), ("d2", 3), ("d3", 12), ("e1", 10), ("e2", 1),
+                ("f1", 6), ("f2", 4), ("f3", 4))
+    for name, minimum in minimums:
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at")}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过")
+
+    def snap(name: str) -> dict:
+        path = base / name / "snapshot.json"
+        if not path.is_file():
+            issues.append(f"缺 {name}/snapshot.json")
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"{name}/snapshot.json 解析失败：{exc}")
+            return {}
+
+    def values(snapshot: dict) -> dict:
+        return ((snapshot.get("settings") or {}).get("values") or {})
+
+    def launch(snapshot: dict) -> dict:
+        return ((snapshot.get("launch_state") or {}).get("payload") or {})
+
+    def fav_titles(snapshot: dict) -> list[str]:
+        return sorted((snapshot.get("favorites") or {}).get("titles") or [])
+
+    def cache_entries(snapshot: dict) -> list[str]:
+        return ((snapshot.get("playback_cache") or {}).get("files") or [])
+
+    pre, post = snap("pre"), snap("post")
+    b1, b2 = snap("b1"), snap("b2")
+    c1, c2 = snap("c1"), snap("c2")
+    d1, d2, d3 = snap("d1"), snap("d2"), snap("d3")
+    e1, e2 = snap("e1"), snap("e2")
+    f1, f2 = snap("f1"), snap("f2")
+
+    pre_fav = fav_titles(pre)
+    pre_legacy = pre.get("legacy") or {}
+    post_legacy = post.get("legacy") or {}
+    c1_files = cache_entries(c1)
+    checks = {
+        "b1_appearance_dark_persisted": values(b1).get("appearance") == "dark",
+        "b1_home_is_clean": launch(b1).get("cleanExit") is True
+        and launch(b1).get("stage") == "ready",
+        "b2_appearance_system_restored": values(b2).get("appearance") == "system",
+        "c1_playback_cache_written": len([f for f in c1_files if not f.endswith(".json")]) >= 1
+        and len([f for f in c1_files if f.endswith(".json")]) >= 1,
+        "c1_lyrics_cache_written": (c1.get("lyrics_cache") or {}).get("count", 0) >= 1,
+        "c2_playback_cache_cleared": cache_entries(c2) == [],
+        "c2_lyrics_cache_cleared": (c2.get("lyrics_cache") or {}).get("count") == 0,
+        "c2_font_restored_system": values(c2).get("lyric_font") == "system",
+        "d1_switches_and_recognize_written": (
+            values(d1).get("car_auto_play") is False
+            and values(d1).get("wifi_only") is False
+            and values(d1).get("bg_download") is False
+            and values(d1).get("rec_seconds") == 20),
+        "d2_switches_and_recognize_restored": (
+            values(d2).get("car_auto_play") is True
+            and values(d2).get("wifi_only") is True
+            and values(d2).get("bg_download") is True
+            and values(d2).get("rec_seconds") == 12),
+        "d3_data_cleared": (
+            (d3.get("search_history") or {}).get("count") == 0
+            and (d3.get("recent_plays") or {}).get("count") == 0
+            and (d3.get("recognize_history") or {}).get("count") == 0),
+        "d3_favorites_untouched": fav_titles(d3) == pre_fav,
+        "e1_icloud_off_persisted": values(e1).get("icloud_backup") is False,
+        "e1_favorite_added": "你比从前快乐" in fav_titles(e1)
+        and fav_titles(e1) != pre_fav,
+        "e1_export_created": len(e1.get("exports") or []) >= 1,
+        "e2_favorites_restored": fav_titles(e2) == pre_fav,
+        "f1_normal_background_is_clean": launch(f1).get("cleanExit") is True
+        and launch(f1).get("stage") == "ready",
+        "f2_after_relaunch_is_not_clean": launch(f2).get("cleanExit") is False
+        and launch(f2).get("stage") == "ready",
+    }
+    for name, ok in checks.items():
+        if not ok:
+            issues.append(f"设置页真机检查未过：{name}")
+
+    proof_path = base / "e1" / "export-proof.json"
+    proof: dict = {}
+    if not proof_path.is_file():
+        issues.append("缺 e1/export-proof.json（导出收藏 vs Data/Favorites.json 逐字节核对）")
+    else:
+        try:
+            payload = json.loads(proof_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            payload = {}
+            issues.append(f"e1/export-proof.json 解析失败：{exc}")
+        proof = {"ok": payload.get("ok"), "export_name": payload.get("export_name"),
+                 "bytes_equal": payload.get("bytes_equal"),
+                 "sha256_equal": payload.get("sha256_equal"),
+                 "source": payload.get("source"), "export": payload.get("export"),
+                 "sha256": sha256(proof_path)}
+        if not (payload.get("ok") and payload.get("bytes_equal")
+                and payload.get("sha256_equal")):
+            issues.append("导出收藏数据与 Data/Favorites.json 不是逐字节相等")
+
+    cleanup_checks = {
+        "post_favorites_restored": fav_titles(post) == pre_fav,
+        "post_search_recent_recognize_zero": (
+            (post.get("search_history") or {}).get("count") == 0
+            and (post.get("recent_plays") or {}).get("count") == 0
+            and (post.get("recognize_history") or {}).get("count") == 0),
+        "post_caches_empty": cache_entries(post) == []
+        and (post.get("lyrics_cache") or {}).get("count") == 0,
+        "post_exports_cleaned": (post.get("exports") or []) == [],
+        "post_settings_defaults": (
+            values(post).get("appearance") == "system"
+            and values(post).get("lyric_font") == "system"
+            and values(post).get("rec_seconds") == 12
+            and values(post).get("wifi_only") is True
+            and values(post).get("bg_download") is True
+            and values(post).get("car_auto_play") is True
+            and values(post).get("icloud_backup") is False),
+        "legacy_downloads_unchanged": (
+            pre_legacy.get("downloads_sha256") is not None
+            and pre_legacy.get("downloads_sha256") == post_legacy.get("downloads_sha256")),
+        "legacy_files_unchanged": (
+            (pre_legacy.get("file_counts") or {}).get("Download/Music")
+            == (post_legacy.get("file_counts") or {}).get("Download/Music")
+            and ((pre_legacy.get("file_counts") or {}).get("Download/Music") or 0) >= 100),
+    }
+    for name, ok in cleanup_checks.items():
+        if not ok:
+            issues.append(f"走查清理/旧数据安全未过：{name}")
+
+    shots = sorted(base.rglob("*.png"))
+    if len(shots) < 20:
+        issues.append(f"真机设置页截图少于 20 张（实际 {len(shots)}）")
+
+    return {
+        "id": "device/settings",
+        "command": "tools/dev/mtc_runner.py（M5_SET_*）+ device_settings_evidence.py（HouseArrest 只读）",
+        "ok": not issues,
+        "issues": issues,
+        "runs": runs,
+        "checks": {**checks, **cleanup_checks},
+        "export_proof": proof,
+        "pre": {"favorites": pre_fav, "legacy": pre_legacy,
+                "appearance": values(pre).get("appearance"),
+                "heartbeat_old_share": values(pre).get("heartbeat_old_share")},
+        "post": {"favorites": fav_titles(post), "legacy": post_legacy,
+                 "settings": values(post)},
+        "shots": [str(path.relative_to(root)) for path in shots],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--round", required=True)
@@ -813,6 +986,8 @@ def main() -> int:
             criteria.append(device_downloads_entry(root, evidence))
         if (evidence / "device" / "import").is_dir() and want("import"):
             criteria.append(device_import_entry(root, evidence))
+        if (evidence / "device" / "settings").is_dir() and want("settings"):
+            criteria.append(device_settings_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

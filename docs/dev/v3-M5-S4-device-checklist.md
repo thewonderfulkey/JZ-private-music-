@@ -2,7 +2,7 @@
 
 > 目标：用一台真机把 §1.7 判据表里「必须真机」的条目逐条取证。每轮 = 一个 mtc 场景 JSON + 截图 + 机器判据 + 只读拉回核对。
 > 真机：iPhone 15（iOS 27.2.1）；被验包 = 最终代码 commit 的 CI 未签名包（`evidence/v3-M5/ipa/`）。
-> 走查轮次顺序固定 **PROBE → A → B1 → B2 → C → D1 → D2 → D3 → E1 → E2 → F1 → F2 → F3 → cleanup**（B2 依赖 B1 的深色、D2 依赖 D1 的开关、E2 依赖 E1 的收藏/导出、F2/F3 依赖上一轮退出方式）。
+> 走查轮次顺序固定 **PROBE → A → B1 → B2 → C1 → C2 → D1 → D2 → D3 → E1 → E2 → F1 → F2 → F3 → cleanup**（B2 依赖 B1 的深色、C2 依赖 C1 落的缓存、D2 依赖 D1 的开关、E2 依赖 E1 的收藏/导出、F2/F3 依赖上一轮退出方式）。
 > 设备操作串行：全部用 `--lease lead-mtc` 排队；同一时间只跑一个 mtc_runner。
 
 ## 0 准备
@@ -28,7 +28,8 @@ py -3.14 tools/dev/device_settings_evidence.py --snapshot-json evidence/v3-M5/de
 | **A 11 组总览** | SET-001/012/014：11 组齐全、歌单说明、无 9 项下线项、关于页（版本/版权/留存规则/诊断条数） | `M5_SET_A.json` | 11 组标题 + 歌单说明 + 9 项下线短语 `expect_no_text` + 关于页 4 项；`2.5.0`、`数据只在本机` 等 | `a/*.png` 5+ 张；`a/snapshot.json`（默认设置） |
 | **B1 外观立即生效** | SET-002：三档切换立即生效（浅/深/跟随系统） | `M5_SET_B1.json` | 3 张截图（浅→深→跟随系统），页面元素仍在；最后切回深色并 home | `b1/snapshot.json`：`settings.values.appearance == "dark"`、`launch_state.payload.cleanExit == true` |
 | **B2 重启保留 + 深色五 Tab** | SET-002、NFR-UI-003：重启仍是深色；深色下发现/收藏/识曲/下载/设置可读可点 | `M5_SET_B2.json` | 重启首屏深色截图；五 Tab 各 1 张 + 文案；恢复「跟随系统」 | `b2/snapshot.json`：`appearance == "system"` |
-| **C 缓存 + 字号同步** | SET-003/004 + LYR-011 + PLAY-011：在线播《晴天》→ 播放缓存/歌词缓存落盘；设置改字号「特大」→ 播放页 `字号 · 特大`；播放页点字号→设置页回到「跟随系统」；清空歌词/播放缓存二次确认→0 首 | `M5_SET_C.json` | 确认弹层（`确认清空`）、`已缓存0首`、`0.0MB`、`特大`/`跟随系统`；`c/snapshot.json`：`playback_cache.files` 清空前有 1 音频+1 侧车、清空后空；`lyrics_cache.count` 清空后 0 | 截图 c00–c16；`Cache/Audio` 与 `Data/LyricsCache.json` 只读核对 |
+| **C1 在线播歌落缓存** | SET-004 + PLAY-011：搜索《晴天》→ 点行在线播放 → 打开歌词（加载词源）→ 回设置看播放缓存已缓存数字 | `M5_SET_C1.json` | 播放缓存组截图（`已缓存 N 首 · X MB`）；搜索/播放/歌词 UI 正常 | `c1/snapshot.json`：`playback_cache.files` 至少有 1 音频 + 1 侧车；`lyrics_cache.count >= 1`（晴天有词）；`favorites` 不变；截图 c00–c06 |
+| **C2 字号同步 + 清空缓存** | SET-003/004 + LYR-011：设置改字号「特大」→ 播放页 `字号 · 特大`；播放页点字号→设置页回到「跟随系统」；清空歌词/播放缓存二次确认→0 首 | `M5_SET_C2.json` | 确认弹层（`确认清空`）、`已缓存0首`、`0.0MB`、`特大`/`跟随系统` | `c2/snapshot.json`：`playback_cache.files == []`、`lyrics_cache.count == 0`、`settings.values.lyric_font == "system"`；截图 c10–c21 |
 | **D1 开关/时长/保存位置** | SET-005/006/008：车载关、仅 Wi-Fi 关、后台下载关、识曲 20 秒、保存位置 sheet 打开/关闭、心动默认文案 | `M5_SET_D1.json` | 保存位置 sheet（恢复默认/新建文件夹/关闭）；20 秒选中；关闭 sheet 回设置 | `d1/snapshot.json`：`car_auto_play=false`、`wifi_only=false`、`bg_download=false`、`rec_seconds=20` |
 | **D2 重启保留 + 恢复默认** | SET-005/006/008：重启后开关仍关、识曲仍 20 秒（截图+设置值）；恢复车载开/Wi-Fi 开/后台开/12 秒 | `M5_SET_D2.json` | 重启截图（开关关、20 秒选中）；恢复后截图 | `d2/snapshot.json`：`car_auto_play=true`、`wifi_only=true`、`bg_download=true`、`rec_seconds=12` |
 | **D3 数据清理** | SET-007：搜索历史/最近播放/识曲历史条数、二次确认（取消不改）、确认后 0；最近播放页空态；搜索页无历史胶囊 | `M5_SET_D3.json` | 确认弹层、取消后 `expect_no_text 确认清空`、`0条`/`0首`、`还没有播放记录` | `d3/snapshot.json`：`search_history.count=0`、`recent_plays.count=0`、`recognize_history.count=0`；截图 d20–d30 |
@@ -74,7 +75,7 @@ py -3.14 tools/dev/device_settings_evidence.py --snapshot-json evidence/v3-M5/de
 
 - 设置恢复默认：外观=跟随系统、歌词字号=跟随系统、识曲=12 秒、仅 Wi-Fi=开、后台下载=开、车载=开、iCloud 备份=关、歌词缓存上限=200、播放缓存上限=50。
 - 心动熟悉度：滑杆拖动后无法精确回到默认 1/3（步进 0.05）；现场按最接近 1/3 的值（0.35 或 0.30，文案仍是「约 3 首里 1 首旧」）并记录在 `post/snapshot.json` 的 `heartbeat_old_share`。
-- 走查产生的数据：`Data/SearchHistory.json`、`Data/RecentPlays.json`、`Data/RecognizeHistory.json` 已被 D3 清空；`Data/Favorites.json` 按 E2 复原；`Cache/Audio`（`Library/Caches/Media`）与 `Data/LyricsCache.json` 已被 C 清空；`Data/LaunchState.json` 保留最后一轮；`Data/Settings.json` 保留恢复后的默认值。
+- 走查产生的数据：`Data/SearchHistory.json`、`Data/RecentPlays.json`、`Data/RecognizeHistory.json` 已被 D3 清空；`Data/Favorites.json` 按 E2 复原；`Library/Caches/Media`（播放缓存）与 `Data/LyricsCache.json` 已被 C2 清空；`Data/LaunchState.json` 保留最后一轮；`Data/Settings.json` 保留恢复后的默认值。
 - 不碰旧版 688 首音频/旧 `downloads.json`；不动旧版旁车（本轮无需旁车操作）。
 
 ## 4 诚实登记（未覆盖 / 已知限制）

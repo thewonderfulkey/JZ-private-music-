@@ -96,6 +96,30 @@ def track_titles(items) -> list[str]:
     return titles
 
 
+async def legacy_state(svc) -> dict:
+    """旧版数据只读核对：旧 downloads.json 的哈希 + 旧版三个目录的文件数（走查不得动它们）。"""
+    raw = await pull_bytes(svc, "downloads.json")
+    counts: dict[str, int | None] = {}
+    for name in ("Download/Music", "Download/Cover", "Download/Lyrics"):
+        try:
+            counts[name] = len(list(await _call(svc.listdir("/Documents/" + name))))
+        except Exception:  # noqa: BLE001 - 目录不可读就记 None，不伪造
+            counts[name] = None
+    legacy_count = None
+    if raw is not None:
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+            legacy_count = len(payload) if isinstance(payload, list) else None
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            legacy_count = None
+    return {
+        "downloads_bytes": None if raw is None else len(raw),
+        "downloads_sha256": None if raw is None else hashlib.sha256(raw).hexdigest(),
+        "legacy_record_count": legacy_count,
+        "file_counts": counts,
+    }
+
+
 async def media_cache_listing(svc) -> dict:
     try:
         names = sorted(str(n) for n in await _call(svc.listdir("/Library/Caches/Media")))
@@ -132,6 +156,7 @@ async def snapshot(svc) -> dict:
     lyrics_cache_raw = await pull_bytes(svc, "Data/LyricsCache.json")
     exports, export_error = await export_files(svc)
     media_cache = await media_cache_listing(svc)
+    legacy = await legacy_state(svc)
 
     search_payload = payload_of(search_raw)
     recent_payload = payload_of(recent_raw)
@@ -175,6 +200,7 @@ async def snapshot(svc) -> dict:
             "count": len(lyrics_payload) if isinstance(lyrics_payload, dict) else None,
         },
         "playback_cache": media_cache,
+        "legacy": legacy,
         "exports": exports,
         "exports_error": export_error,
     }
