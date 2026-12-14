@@ -18,8 +18,11 @@ final class FailureTests: XCTestCase {
         XCTAssertNotEqual(AppFailure.fakeHTTP200, AppFailure.decodeFailed)
     }
 
-    func testMusicPlatformCoversTheFourSources() {
-        XCTAssertEqual(MusicPlatform.allCases, [.netease, .qq, .kuwo, .kugou])
+    func testMusicPlatformCoversOnlineSourcesPlusLocalFiles() {
+        XCTAssertEqual(MusicPlatform.allCases, [.netease, .qq, .kuwo, .kugou, .local])
+        XCTAssertEqual(MusicPlatform.onlineCases, [.netease, .qq, .kuwo, .kugou])
+        XCTAssertFalse(MusicPlatform.local.isOnline)
+        XCTAssertTrue(MusicPlatform.qq.isOnline)
     }
 
     func testPlatformRawValuesAreStable() {
@@ -27,5 +30,6 @@ final class FailureTests: XCTestCase {
         XCTAssertEqual(MusicPlatform.qq.rawValue, "qq")
         XCTAssertEqual(MusicPlatform.kuwo.rawValue, "kuwo")
         XCTAssertEqual(MusicPlatform.kugou.rawValue, "kugou")
+        XCTAssertEqual(MusicPlatform.local.rawValue, "local")
     }
 }

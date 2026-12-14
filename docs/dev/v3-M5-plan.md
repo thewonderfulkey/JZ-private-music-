@@ -71,6 +71,54 @@
 | S2-17 | 断言数只增不减 | `min_tests` 抬到本片实测值；0 skip | NFR-TEST-002 |
 | S2-18 | 模拟器 UI 用例全绿 + 真机下载冒烟 | CI simulator job + `evidence/v3-M5/device/downloads/` | DL-001/005/007/010 |
 
+## 1.6 S3 退出判据（导入/写回片）
+
+> 口径来源：架构 §4.12（本地导入与写回）、§4.13 不含（歌单导入留后）、§6.2（`Data/MetadataQueue.json` 是补全队列唯一落盘）；
+> 需求 §5.10 FR-LIB-001~008 + FR-DATA-004（存储自检）。
+> **列表口径**：导入的曲目进 `Data/Downloads.json`（下载记录是「本地文件列表」唯一真值源，S2 已定）——
+> 导入不新建第二份列表文件；`LocalLibrary` 只负责标签/补全/编辑/写回/对齐，不持列表。
+> **写回口径**：`TagWriterPort` 只替换标签帧，音频体字节不变；纯逻辑（容器解析/重建）放可测层，平台层只做文件 I/O 与时长探测。
+
+| # | 判据 | 判据实现 | FR |
+|---|---|---|---|
+| S3-1 | 导入入口唯一（系统选择器多选 + App 目录浏览）；有进度、可取消、不残留 | `ImportServing` 唯一入口；新闸 **G20 导入第二源**（Features 不许自建导入引擎/标签写入口/第二份列表）；`ImportEngineTests`（取消 → 暂存与记录均不残留；失败不半条）；`ImportUITests`（选 5 个文件出现在下载页） | LIB-001 |
+| S3-2 | 导入后读标签（歌名/歌手/专辑/时长/封面/歌词）；缺失项进补全队列 | `TagReadingPort` 假件 + `ImportEngineTests` 逐字段（全有/全空/部分）；读标失败 → 记录保留 + 进补全，不丢文件 | LIB-002 |
+| S3-3 | 补全队列有状态（pending/processing/done/failed）+ 预算 + 失败上限 + 落盘恢复；不是常驻全量重跑 | `MetadataCompletionQueueTests`：新实例从 pending 续（done 不重跑）、单轮预算上限、单条失败上限 → failed、落盘 `Data/MetadataQueue.json`；重启不从头扫 | LIB-002 |
+| S3-4 | 元数据编辑：歌名必填/歌手/专辑/封面（相册选）；手填锁定不被自动匹配覆盖；保存即时生效 | `MetadataOverrideTests`（锁定字段不被 matched 覆盖、解锁后可覆盖、歌名为空拒绝）；`MetadataEditorUITests` | LIB-003 |
+| S3-5 | 对齐检查：逐字段显示 一致/不一致/缺失/空；「以文件为准」用文件覆盖列表 | `AlignmentCheckerTests`（字段×状态组合表）；`MetadataEditorUITests`（不一致 → 以文件为准后列表更新） | LIB-004 |
+| S3-6 | 写回只替换标签帧、**音频体一字节不改**；失败保留原文件；写完回读校验；自报成功但读回不一致记失败 | `TagWritebackTests`：mp3/flac/m4a fixture 写回前后**音频体 sha256 相同**、回读字段相等、时长不变；注入「读回不一致」→ `.failed`；写失败 → 原文件 sha256 不变；见 §1.6.1 取证口径 | LIB-005 |
+| S3-7 | 不支持的容器（ogg/wav/ape）只写旁车并明确告知，不假装成功 | `TagWritebackTests`（wav → `.sidecarOnly`、不原地写文件、记录写明旁车）；UI 文案 | LIB-006 |
+| S3-8 | 批量写回/批量编辑：进度可见、可停止；停止后已完成项保留 | `WritebackBatchTests` + UI 用例（停止后前半完成、后半未做） | LIB-007 |
+| S3-9 | 本地与在线同一首去重（复用 `NameMatch` 原语，不新造相似度口径） | `LocalDedupeTests`（导入一首已收藏的在线歌 → 不重复成两条；同歌手另一首不误合）；G20 抓第二套相似度 | LIB-008 |
+| S3-10 | 存储自检：各目录占用/孤儿/废纸篓/导入暂存/tmp；安全清理（二次确认），列表歌曲不受影响 | `StorageAuditTests`（假目录树 3 类垃圾）+ `StorageAuditUITests`（清理后列表不变） | DATA-004 |
+| S3-11 | 断言数只增不减、0 skip | `test_baseline.txt` 抬到 S3 实测值 | NFR-TEST-002 |
+| S3-12 | 模拟器 UI 用例全绿 + 真机导入/编辑/写回冒烟（AFC 拉回文件第三方可读、时长不变） | CI simulator job + `evidence/v3-M5/device/import/` | LIB-001/005 |
+
+### 1.6.1 「音频体一字节不改」取证口径（S3-6 的硬定义）
+
+| 容器 | 音频体定义 | 断言 |
+|---|---|---|
+| mp3 | 去掉 ID3v2 头 + 尾部 ID3v1 后的全部字节 | 写回前后 audio body sha256 相等 |
+| flac | `metadata` 块链结束（最后一个 block 的 last-flag）之后的全部字节 | 同上；另 `STREAMINFO` 帧不变 |
+| m4a | `mdat` atom 的 payload 全部字节 | 同上；另 `stts/stsc/stsz` 逐字节不变；`stco/co64` **只允许每个偏移整体 +同一个 delta**（moov 变长导致 mdat 位移，这是容器结构位移，不是音频数据变化），delta 必须等于新 mdat payload 起点 − 旧起点 |
+| wav/ogg/ape | 不支持原地写 → 只写旁车，文件本身 sha256 不变 | 文件 sha256 相等 + `sidecarOnly` |
+
+> fixture：`tools/dev/make_tag_fixtures.py` 用 ffmpeg 生成 1 秒正弦波（mp3/flac/m4a/wav 各 <80KB）提交进仓库，
+> 测试与证据生成器共用同一份，不靠「现场下载」。
+
+## 1.7 S3 文件归属（并行写盘不重叠）
+
+| 线 | 拥有文件 | 包 |
+|---|---|---|
+| 契约（主 Agent，先落） | `JZCore/Policies/LocalLibraryPolicies.swift`、`JZDomain/LocalLibrary/LocalLibraryModels.swift`（含端口）、`JZCore/Download.swift` 的 `DownloadItem` 元数据字段、`JZDomain/Download/DownloadModels.swift` 的 Codec 映射、`JZDomain/LocalLibrary/LocalIndex.swift` | JZCoreKit |
+| A 导入 | `JZDomain/LocalLibrary/ImportEngine.swift`、`Tests/JZDomainTests/ImportEngineTests.swift` | JZCoreKit |
+| B 补全/对齐/去重 | `JZDomain/LocalLibrary/MetadataCompletionQueue.swift`、`AlignmentChecker.swift`、`LocalDedupe.swift`、`MetadataOverrides.swift` + 对应 Tests | JZCoreKit |
+| C 写回纯逻辑 | `JZDomain/LocalLibrary/TagContainers/*.swift`（ID3/FLAC/MP4 解析重建）、`TagWriteback.swift`、`Tests/JZDomainTests/TagWritebackTests.swift`、`tools/dev/make_tag_fixtures.py`、`Fixtures/Tags/*` | JZCoreKit |
+| D 平台 | `JZPlatform/LocalLibraryLive.swift`（文件 I/O/目录扫描/读标）、`JZPlatform/TagWriterLive.swift`（移植写入口）、`JZPlatform/StorageAuditLive.swift` | JZMusicAdapters |
+| E UI | `JZFeatures/Downloads/ImportSheet.swift`、`MetadataEditorScreen.swift`、`WritebackSheet.swift`、`StorageAuditSheet.swift`、`AlignmentList.swift`、`UITests/ImportMetadataUITests.swift` | JZMusicUI |
+| F 闸 | `tools/gates/g20_import_second_source.py` + `_test.py`、`tools/gates/run_all.py` 一行 | — |
+| 集成（主 Agent） | `AppContainer.swift`、`FeatureFactory.swift`、`DownloadsScreen.swift` 入口、`project.pbxproj`、`test_baseline.txt`、`docs/**` | — |
+
 ## 2 文件归属（并行写盘不重叠）
 
 | 线 | 拥有文件 | 包 |

@@ -251,6 +251,7 @@ final class DownloadEngineTests: XCTestCase {
         _ = await DownloadTestSupport.waitStatus(engine, id, .failed)
         let result = await engine.retry(id)
         XCTAssertEqual(result, .queued(id))
+        await DownloadTestSupport.wait { await transport.started.count == 2 }
         let starts = await transport.started
         XCTAssertEqual(starts.count, 2, "手动重试要重新走一次传输")
     }

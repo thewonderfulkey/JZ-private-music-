@@ -12,6 +12,7 @@ public struct RootShellView: View {
     private let favorites: FavoriteModel
     private let recent: any RecentPlayRecording
     private let downloads: DownloadModel
+    private let localLibrary: LocalLibraryModel?
     private let engine: (any PlaybackControlling)?
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
@@ -20,6 +21,7 @@ public struct RootShellView: View {
                 favorites: FavoriteModel,
                 recent: any RecentPlayRecording,
                 downloads: DownloadModel,
+                localLibrary: LocalLibraryModel? = nil,
                 engine: (any PlaybackControlling)? = nil,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
@@ -28,6 +30,7 @@ public struct RootShellView: View {
         self.favorites = favorites
         self.recent = recent
         self.downloads = downloads
+        self.localLibrary = localLibrary
         self.engine = engine
         self.onOpenPlayer = onOpenPlayer
     }
@@ -94,6 +97,7 @@ public struct RootShellView: View {
             NavigationStack {
                 DownloadsScreen(
                     model: downloads,
+                    library: localLibrary,
                     onSelect: { visible, tapped in
                         Task { await player.play(from: visible, tapped: tapped, origin: .downloads) }
                     },

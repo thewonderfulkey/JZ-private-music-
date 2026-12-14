@@ -17,6 +17,7 @@ public enum ShareText {
         case .netease: return "网易云音乐"
         case .kuwo: return "酷我音乐"
         case .kugou: return "酷狗音乐"
+        case .local: return "本地文件"
         }
     }
 }

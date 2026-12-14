@@ -17,6 +17,7 @@
 		AA000000000000000000009B /* PlayerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009A /* PlayerUITests.swift */; };
 		AA000000000000000000009D /* FavoritesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009C /* FavoritesUITests.swift */; };
 		AA00000000000000000000A1 /* DownloadsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A0 /* DownloadsUITests.swift */; };
+		AA00000000000000000000A4 /* ImportMetadataUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A3 /* ImportMetadataUITests.swift */; };
 		AA0000000000000000000099 /* SearchFocusUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000098 /* SearchFocusUITests.swift */; };
 		AA0000000000000000000030 /* JZCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000082 /* JZCore */; };
 		AA0000000000000000000031 /* JZDomain in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000083 /* JZDomain */; };
@@ -77,6 +78,7 @@
 		AA000000000000000000009A /* PlayerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000000009C /* FavoritesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A0 /* DownloadsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsUITests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A3 /* ImportMetadataUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportMetadataUITests.swift; sourceTree = "<group>"; };
 		AA0000000000000000000098 /* SearchFocusUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFocusUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -161,6 +163,7 @@
 				AA000000000000000000009A /* PlayerUITests.swift */,
 				AA000000000000000000009C /* FavoritesUITests.swift */,
 				AA00000000000000000000A0 /* DownloadsUITests.swift */,
+				AA00000000000000000000A3 /* ImportMetadataUITests.swift */,
 				AA0000000000000000000098 /* SearchFocusUITests.swift */,
 			);
 			path = UITests;
@@ -348,6 +351,7 @@
 				AA000000000000000000009B /* PlayerUITests.swift in Sources */,
 				AA000000000000000000009D /* FavoritesUITests.swift in Sources */,
 				AA00000000000000000000A1 /* DownloadsUITests.swift in Sources */,
+				AA00000000000000000000A4 /* ImportMetadataUITests.swift in Sources */,
 				AA0000000000000000000099 /* SearchFocusUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -175,6 +175,7 @@ public actor SearchEngine: SearchServing {
         case .netease: return 1
         case .kuwo: return 2
         case .kugou: return 3
+        case .local: return 4
         }
     }
 }

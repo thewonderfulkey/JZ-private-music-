@@ -36,6 +36,7 @@ GATES = (
     ("G17", "收藏第二源", "g17_favorite_second_source.py"),
     ("G18", "下载第二源", "g18_download_second_source.py"),
     ("G19", "依赖方向", "g19_dependency_direction.py"),
+    ("G20", "导入第二源", "g20_import_second_source.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -53,6 +54,7 @@ TESTS = (
     ("G17", "G17 考试", "g17_favorite_second_source_test.py"),
     ("G18", "G18 考试", "g18_download_second_source_test.py"),
     ("G19", "G19 考试", "g19_dependency_direction_test.py"),
+    ("G20", "G20 考试", "g20_import_second_source_test.py"),
 )
 
 

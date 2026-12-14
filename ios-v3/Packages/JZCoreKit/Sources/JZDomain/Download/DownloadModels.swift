@@ -13,7 +13,8 @@ public enum DownloadRecordCodec {
                         singer: item.track.artists.joined(separator: "/"),
                         album: item.track.album,
                         duration: item.track.duration,
-                        picURL: item.track.coverURL),
+                        picURL: item.track.coverURL,
+                        meta: item.trackMeta),
             streamURL: "",
             backendName: item.backend?.rawValue ?? "",
             quality: item.requestedQuality.rawValue,
@@ -29,7 +30,9 @@ public enum DownloadRecordCodec {
             errorMessage: item.failure.map(AppFailureCode.encode),
             actualNote: item.actualQuality?.displayName,
             origin: item.origin?.rawValue,
+            fileTruth: item.fileFacts.map(fileTruth(from:)),
             fileMissing: item.fileMissing,
+            fileDurationSec: item.fileFacts?.duration,
             displayTrack: item.track,
             actualQualityRaw: item.actualQuality?.rawValue,
             containerRaw: item.container?.rawValue,
@@ -57,8 +60,48 @@ public enum DownloadRecordCodec {
             finishedAt: record.finishedAt,
             confirmedLowerQuality: record.confirmedLower ?? false,
             fileMissing: record.fileMissing ?? false,
-            origin: record.origin.flatMap(AudioOrigin.init(rawValue:))
+            origin: record.origin.flatMap(AudioOrigin.init(rawValue:)),
+            trackMeta: record.song.meta,
+            fileFacts: localFacts(from: record)
         )
+    }
+
+    /// 文件真值 → 旧记录字段（`SongFileTruth` 是旧版格式，空值记 `empty`）。
+    public static func fileTruth(from facts: LocalFileFacts) -> SongFileTruth {
+        SongFileTruth(title: facts.title ?? "empty",
+                      artist: facts.artist ?? "empty",
+                      album: facts.album ?? "empty",
+                      cover: facts.hasCover ? "has" : "empty",
+                      lyrics: facts.lyrics ?? "empty",
+                      hasCoverSidecar: facts.hasCover,
+                      hasLyricsSidecar: !(facts.lyrics ?? "").isEmpty,
+                      unsupported: false,
+                      note: facts.unreadable ? "unreadable" : nil)
+    }
+
+    /// 旧记录字段 → 文件真值（读不到就 nil，不猜）。
+    public static func localFacts(from record: DownloadRecord) -> LocalFileFacts? {
+        let container = record.containerRaw.flatMap(AudioContainer.init(rawValue:))
+        let duration = record.fileDurationSec
+        guard let truth = record.fileTruth else {
+            guard let duration, duration > 0 else { return nil }
+            return LocalFileFacts(duration: duration, container: container)
+        }
+        return LocalFileFacts(
+            title: emptyToNil(truth.title),
+            artist: emptyToNil(truth.artist),
+            album: emptyToNil(truth.album),
+            lyrics: emptyToNil(truth.lyrics),
+            duration: duration,
+            hasCover: truth.hasCoverSidecar || emptyToNil(truth.cover) != nil,
+            container: container,
+            unreadable: truth.note == "unreadable"
+        )
+    }
+
+    private static func emptyToNil(_ raw: String?) -> String? {
+        guard let raw, raw != "empty", !raw.isEmpty else { return nil }
+        return raw
     }
 
     /// 旧记录没有 `displayTrack`（M4 及更早写的），从 `Track` 还原展示字段。

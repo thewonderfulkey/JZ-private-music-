@@ -1,0 +1,167 @@
+import XCTest
+
+/// M5 片 3（导入 / 编辑 / 写回）UI 判据：
+/// 下载页右上角「⋯」里的导入与存储自检入口、弹层开关、空数据下不崩。
+///
+/// 用例都要能在模拟器数据为空的情况下过：只断言入口/弹层结构，不断言具体歌曲条数。
+final class ImportMetadataUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launch()
+    }
+
+    // MARK: - a. 导入入口 → 导入弹层
+
+    func testDownloadMoreMenuShowsImportEntryAndOpensSheet() {
+        openDownloads()
+        openMoreMenu()
+        tapMenuEntry(identifier: "downloads.import", label: "导入本地音乐")
+
+        XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
+                      "导入弹层没有「选择文件导入」")
+        XCTAssertTrue(element("import.pickFile").waitForExistence(timeout: 5),
+                      "导入弹层没有选择文件按钮")
+        XCTAssertTrue(element("import.section.folder").waitForExistence(timeout: 5),
+                      "导入弹层没有「从 App 目录导入」")
+        attachScreen("导入弹层")
+    }
+
+    // MARK: - b. 取消/关闭导入弹层 → 回到下载页
+
+    func testClosingImportSheetReturnsToDownloadsPage() {
+        openDownloads()
+        openMoreMenu()
+        tapMenuEntry(identifier: "downloads.import", label: "导入本地音乐")
+
+        let close = app.buttons["import.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10), "导入弹层没有关闭按钮")
+        attachScreen("导入弹层-关闭前")
+        close.tap()
+        settle()
+
+        XCTAssertTrue(waitUntil(timeout: 10) { !element("import.close").exists },
+                      "关闭后导入弹层还留在页面上")
+        XCTAssertTrue(element("screen.downloads").waitForExistence(timeout: 10),
+                      "关闭导入弹层后没回到下载页")
+        attachScreen("回到下载页")
+    }
+
+    // MARK: - c. 存储自检：目录占用 + 四类垃圾 + 关闭
+
+    func testStorageAuditSheetShowsDirectoriesAndCloses() {
+        openDownloads()
+        openMoreMenu()
+        tapMenuEntry(identifier: "downloads.storageAudit", label: "存储自检")
+
+        XCTAssertTrue(element("audit.section.directories").waitForExistence(timeout: 10),
+                      "存储自检没有目录占用区")
+        XCTAssertTrue(element("audit.section.garbage").waitForExistence(timeout: 5),
+                      "存储自检没有垃圾区")
+        let directoryRows = app.descendants(matching: .any).matching(identifier: "audit.directory")
+        XCTAssertGreaterThan(directoryRows.count, 0, "存储自检没有目录占用行")
+        for category in ["orphans", "trash", "staging", "tmp"] {
+            XCTAssertTrue(element("audit.category." + category).waitForExistence(timeout: 5),
+                          "存储自检缺少垃圾类别行：\(category)")
+        }
+        attachScreen("存储自检")
+
+        let close = app.buttons["audit.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "存储自检没有关闭按钮")
+        close.tap()
+        settle()
+        XCTAssertTrue(waitUntil(timeout: 10) { !element("audit.close").exists },
+                      "关闭后存储自检还留在页面上")
+    }
+
+    // MARK: - d. 空数据：页面上没有「编辑信息」入口、也不崩
+
+    func testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash() {
+        openDownloads()
+        XCTAssertTrue(element("screen.downloads").waitForExistence(timeout: 10), "下载页没打开")
+
+        // 行菜单里的入口必须点开才能用：没长按行时不该出现在页面上（数据为空更不该出现）。
+        XCTAssertFalse(app.buttons["downloads.row.edit"].exists,
+                       "没打开行菜单时页面上不该有「编辑信息」入口")
+        XCTAssertFalse(app.buttons["downloads.row.alignment"].exists,
+                       "没打开行菜单时页面上不该有「对齐检查」入口")
+
+        // 数据为空时页面要么是空态、要么是列表；只要求两者之一存在（不按数据条数断言）。
+        let emptyState = element("downloads.empty")
+        let searchField = app.textFields["downloads.search"]
+        XCTAssertTrue(emptyState.exists || searchField.exists,
+                      "下载页既没有空态也没有搜索框（页面可能已经崩了）")
+        attachScreen("下载页-无行菜单入口")
+    }
+
+    // MARK: - 帮助方法
+
+    private func openDownloads() {
+        let tab = app.buttons["tab.downloads"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "没有下载 Tab")
+        tab.tap()
+    }
+
+    private func openMoreMenu() {
+        let more = element("downloads.more")
+        if more.waitForExistence(timeout: 10) {
+            more.tap()
+            settle()
+            return
+        }
+        let fallback = app.buttons["更多"].firstMatch
+        XCTAssertTrue(fallback.waitForExistence(timeout: 5),
+                      "下载页没有「⋯」入口（集成时需把 LocalLibraryModel 传进 DownloadsScreen）")
+        fallback.tap()
+        settle()
+    }
+
+    private func tapMenuEntry(identifier: String, label: String) {
+        let byID = app.buttons[identifier].firstMatch
+        if byID.waitForExistence(timeout: 3) {
+            byID.tap()
+            settle()
+            return
+        }
+        let byLabel = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
+        if byLabel.waitForExistence(timeout: 5) {
+            byLabel.tap()
+            settle()
+            return
+        }
+        let anyByLabel = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", label)).firstMatch
+        XCTAssertTrue(anyByLabel.waitForExistence(timeout: 5), "更多菜单里没有「\(label)」")
+        anyByLabel.tap()
+        settle()
+    }
+
+    private func attachScreen(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func settle() {
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() {
+                return true
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
+    }
+}

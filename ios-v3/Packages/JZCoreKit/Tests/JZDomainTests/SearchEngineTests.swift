@@ -94,7 +94,7 @@ final class SearchEngineTests: XCTestCase {
         XCTAssertEqual(TimeBudget.searchAllPlatforms, .seconds(8))
 
         let recorder = CallRecorder()
-        let adapters: [any SearchAdapting] = MusicPlatform.allCases.map { platform in
+        let adapters: [any SearchAdapting] = MusicPlatform.onlineCases.map { platform in
             StubAdapter(platform: platform,
                         candidates: [makeCandidate(platform, id: "one", title: "晴天")],
                         recorder: recorder) as any SearchAdapting

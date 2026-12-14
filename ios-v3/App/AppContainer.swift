@@ -74,6 +74,10 @@ final class AppContainer {
     /// M5-S2：下载唯一入口（引擎）与 Feature 侧唯一模型
     let downloadService: any DownloadServing
     let downloads: DownloadModel
+    /// M5-S3：下载文件端口（下载与导入共用一份）+ 本地导入/写回唯一入口
+    let downloadFiles: DownloadFileWriter
+    let localLibraryService: any LocalLibraryServing
+    let localLibrary: LocalLibraryModel
     /// M5：收藏域（唯一写入口是 library）+ 最近播放记录
     let favorites: FavoriteModel
     let recentRecorder: RecentPlayRecorder
@@ -137,11 +141,13 @@ final class AppContainer {
         self.lyricsEngine = lyricsEngine
         self.lyricsOffsets = offsets
 
-        let downloadEngine = Self.makeDownloadService(
-            demo: demo, settings: settings, files: files,
+        let downloadFiles = DownloadFileWriter(settings: settings, diagnostics: diagnostics)
+        self.downloadFiles = downloadFiles
+        let (downloadService, downloadRecords) = Self.makeDownloadService(
+            demo: demo, settings: settings, files: files, downloadFiles: downloadFiles,
             streams: qualityStreams, diagnostics: diagnostics
         )
-        self.downloadService = downloadEngine
+        self.downloadService = downloadService
 
         let playback = PlaybackEngine(audio: audio, streams: playbackStreams,
                                       nowPlaying: nowPlaying, session: session,
@@ -165,6 +171,23 @@ final class AppContainer {
         // ── M5 收藏域 ──
         self.favorites = factory.makeFavoriteModel(store: library)
         self.recentRecorder = RecentPlayRecorder(playback: playback, store: library)
+
+        // ── M5-S3 本地导入/写回/补全/存储自检 ──
+        let localLibraryService = LocalLibrary(
+            source: LocalImportSourceLive(),
+            tags: TagReadingLive(),
+            writer: TagWritingLive(diagnostics: diagnostics),
+            store: files,
+            files: downloadFiles,
+            records: downloadRecords,
+            queue: MetadataCompletionQueue(files: files, diagnostics: diagnostics),
+            duplicates: LocalDedupe(),
+            matching: MetadataMatchingLive(search: search, diagnostics: diagnostics),
+            storage: LocalStorageAuditLive(),
+            diagnostics: diagnostics
+        )
+        self.localLibraryService = localLibraryService
+        self.localLibrary = factory.makeLocalLibraryModel(serving: localLibraryService)
     }
 
     /// 收藏投影订阅 + 最近播放记录，只启动一次。
@@ -178,6 +201,7 @@ final class AppContainer {
     /// 下载引擎启动：读回记录、把在途任务标中断、接后台会话、对账文件是否存在。
     func startDownloadTasks() async {
         await downloadService.start()
+        await localLibraryService.start()
     }
 
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
@@ -197,22 +221,28 @@ final class AppContainer {
 
     private static func makeDownloadService(demo: Bool, settings: SettingsStore,
                                             files: any FileStore,
+                                            downloadFiles: DownloadFileWriter,
                                             streams: any QualityStreamServing,
-                                            diagnostics: any DiagnosticsPort) -> any DownloadServing {
+                                            diagnostics: any DiagnosticsPort)
+        -> (any DownloadServing, any LocalRecordWriting) {
         #if DEBUG
-        if demo { return DemoDownloadServing() }
+        if demo {
+            let demoService = DemoDownloadServing()
+            return (demoService, demoService)
+        }
         #endif
         let records = DownloadRecordStore(files: files, diagnostics: diagnostics)
-        return DownloadEngine(
+        let engine = DownloadEngine(
             streams: streams,
             transport: BackgroundDownloadTransfer.shared,
-            files: DownloadFileWriter(settings: settings, diagnostics: diagnostics),
+            files: downloadFiles,
             records: records,
             network: DownloadNetworkLive(),
             settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
             notifier: DownloadNotifierLive(diagnostics: diagnostics),
             diagnostics: diagnostics
         )
+        return (engine, engine)
     }
 
     private static func makeAudio(demo: Bool,

@@ -118,6 +118,10 @@ public struct DownloadItem: Identifiable, Equatable, Sendable {
     public var confirmedLowerQuality: Bool
     public var fileMissing: Bool
     public var origin: AudioOrigin?
+    /// 元数据来源 / 手填锁定字段（M5-S3：导入与编辑共用，落盘经 `DownloadRecordCodec` 映射到记录里的 `song.meta`）
+    public var trackMeta: TrackMeta?
+    /// 文件里此刻真实有什么（M5-S3：对齐检查与「以文件为准」的唯一依据）
+    public var fileFacts: LocalFileFacts?
 
     public init(id: DownloadID = DownloadID(), track: DisplayedTrack,
                 requestedQuality: QualityTier,
@@ -133,7 +137,9 @@ public struct DownloadItem: Identifiable, Equatable, Sendable {
                 finishedAt: Date? = nil,
                 confirmedLowerQuality: Bool = false,
                 fileMissing: Bool = false,
-                origin: AudioOrigin? = nil) {
+                origin: AudioOrigin? = nil,
+                trackMeta: TrackMeta? = nil,
+                fileFacts: LocalFileFacts? = nil) {
         self.id = id
         self.track = track
         self.requestedQuality = requestedQuality
@@ -150,6 +156,16 @@ public struct DownloadItem: Identifiable, Equatable, Sendable {
         self.confirmedLowerQuality = confirmedLowerQuality
         self.fileMissing = fileMissing
         self.origin = origin
+        self.trackMeta = trackMeta
+        self.fileFacts = fileFacts
+    }
+
+    /// 导入/编辑后要改的字段都在这里（不改状态机、不动进度）。
+    public mutating func applyLocalEdit(track: DisplayedTrack, meta: TrackMeta?,
+                                        facts: LocalFileFacts?) {
+        self.track = track
+        if let meta { self.trackMeta = meta }
+        if let facts { self.fileFacts = facts }
     }
 
     /// 已完成但文件不在了：行上标「文件丢失」，可重新下载（FR-DL-015）。

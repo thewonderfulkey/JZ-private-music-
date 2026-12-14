@@ -410,3 +410,69 @@ extension DownloadEngine {
         await files.resetSaveLocation()
     }
 }
+
+// MARK: - 本地导入记录（M5-S3）
+
+/// 导入的本地曲目也进这一份下载记录（列表唯一真值源；FR-LIB-001 要求出现在下载页），
+/// 不另建列表文件。导入只借这条路写「一条已完成的本地文件记录」，不走状态机。
+extension DownloadEngine: LocalRecordWriting {
+    public func records() async -> [DownloadItem] {
+        await items()
+    }
+
+    public func record(for id: TrackID) async -> DownloadItem? {
+        await start()
+        return itemsInternal().first { $0.track.id == id }
+    }
+
+    public func insertImported(_ drafts: [ImportedRecordDraft]) async -> [DownloadID] {
+        await start()
+        var ids: [DownloadID] = []
+        for draft in drafts {
+            let item = DownloadItem(
+                track: draft.track,
+                requestedQuality: .standard,
+                container: draft.container,
+                status: .completed,
+                progress: DownloadProgress(receivedBytes: draft.bytes,
+                                           expectedBytes: draft.bytes),
+                fileName: draft.fileName,
+                localPath: draft.localPath,
+                createdAt: Date(),
+                finishedAt: Date(),
+                origin: .localFile,
+                trackMeta: draft.meta ?? TrackMeta(source: "local-import"),
+                fileFacts: draft.facts
+            )
+            machines[item.id] = DownloadMachine(item: item)
+            order.append(item.id)
+            ids.append(item.id)
+        }
+        await persistAll()
+        broadcast()
+        return ids
+    }
+
+    public func updateTrack(_ id: TrackID, track: DisplayedTrack) async {
+        await start()
+        guard let target = itemsInternal().first(where: { $0.track.id == id }),
+              var machine = machines[target.id], var item = machine.item else { return }
+        item.track = track
+        machine.item = item
+        machines[target.id] = machine
+        await persistAll()
+        broadcast()
+    }
+
+    public func updateLocalState(_ id: TrackID, meta: TrackMeta?, facts: LocalFileFacts?) async {
+        await start()
+        guard let target = itemsInternal().first(where: { $0.track.id == id }),
+              var machine = machines[target.id], var item = machine.item else { return }
+        if let meta { item.trackMeta = meta }
+        if let facts { item.fileFacts = facts }
+        machine.item = item
+        machines[target.id] = machine
+        await persistAll()
+        broadcast()
+    }
+}

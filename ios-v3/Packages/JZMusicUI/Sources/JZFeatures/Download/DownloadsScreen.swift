@@ -8,6 +8,7 @@ import JZUI
 @MainActor
 public struct DownloadsScreen: View {
     private let model: DownloadModel
+    private let library: LocalLibraryModel?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onPlayAll: ([DisplayedTrack]) -> Void
     private let onShuffle: ([DisplayedTrack]) -> Void
@@ -16,12 +17,17 @@ public struct DownloadsScreen: View {
     @State private var showsSaveLocation = false
     @State private var asksDelete = false
     @State private var pickFolderAfterSheet = false
+    @State private var showsImport = false
+    @State private var showsStorageAudit = false
+    @State private var editingTrack: DisplayedTrack?
 
     public init(model: DownloadModel,
+                library: LocalLibraryModel? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in },
                 onPlayAll: @escaping ([DisplayedTrack]) -> Void = { _ in },
                 onShuffle: @escaping ([DisplayedTrack]) -> Void = { _ in }) {
         self.model = model
+        self.library = library
         self.onSelect = onSelect
         self.onPlayAll = onPlayAll
         self.onShuffle = onShuffle
@@ -61,6 +67,7 @@ public struct DownloadsScreen: View {
         .task {
             await model.start()
             await model.refreshFilePresence()
+            await library?.start()
         }
         .overlay {
             if asksDelete {
@@ -87,6 +94,69 @@ public struct DownloadsScreen: View {
                 showsSaveLocation = false
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if let library {
+                    moreMenu(library, pendingCompletion: library.completion.pending)
+                }
+            }
+        }
+        .sheet(isPresented: $showsImport) {
+            if let library {
+                ImportSheet(model: library) {
+                    showsImport = false
+                }
+            }
+        }
+        .sheet(isPresented: $showsStorageAudit) {
+            if let library {
+                StorageAuditSheet(model: library) {
+                    showsStorageAudit = false
+                }
+            }
+        }
+        .sheet(item: $editingTrack) { track in
+            if let library {
+                MetadataEditorScreen(model: library, track: track) {
+                    editingTrack = nil
+                }
+            }
+        }
+    }
+
+    /// 右上角「⋯」：导入 / 存储自检 / 补全进度（没有补全任务时这一行不出现）。
+    private func moreMenu(_ library: LocalLibraryModel,
+                          pendingCompletion: Int) -> some View {
+        Menu {
+            Button {
+                showsImport = true
+            } label: {
+                Label("导入本地音乐", systemImage: "square.and.arrow.down")
+            }
+            .accessibilityIdentifier("downloads.import")
+
+            Button {
+                showsStorageAudit = true
+            } label: {
+                Label("存储自检", systemImage: "externaldrive")
+            }
+            .accessibilityIdentifier("downloads.storageAudit")
+
+            if pendingCompletion > 0 {
+                Button {
+                    Task { await library.runCompletion() }
+                } label: {
+                    Label("补全进度 \(pendingCompletion)", systemImage: "wand.and.stars")
+                }
+                .accessibilityIdentifier("downloads.completion")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+        }
+        .accessibilityIdentifier("downloads.more")
+        .accessibilityLabel("更多")
     }
 
     @ViewBuilder
@@ -114,6 +184,9 @@ public struct DownloadsScreen: View {
                             onDelete: { Task { await model.delete(item.id) } },
                             onRetry: { Task { _ = await model.retry(item.id) } }
                         )
+                        .contextMenu {
+                            rowMenu(item)
+                        }
                         .id(item.id.rawValue)
                     }
                 } header: {
@@ -133,6 +206,24 @@ public struct DownloadsScreen: View {
         case .active: return "downloads.group.active"
         case .completed: return "downloads.group.completed"
         case .failed: return "downloads.group.failed"
+        }
+    }
+
+    /// 已完成行右键菜单：编辑信息 / 对齐检查（同一屏，第二个入口直接落到对齐区）。
+    @ViewBuilder
+    private func rowMenu(_ item: DownloadItem) -> some View {
+        if let library, item.status == .completed {
+            Button("编辑信息") {
+                library.beginEditing(item.track.id)
+                editingTrack = item.track
+            }
+            .accessibilityIdentifier("downloads.row.edit")
+
+            Button("对齐检查") {
+                library.beginEditing(item.track.id)
+                editingTrack = item.track
+            }
+            .accessibilityIdentifier("downloads.row.alignment")
         }
     }
 

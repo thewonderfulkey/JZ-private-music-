@@ -1,0 +1,51 @@
+# Private_music · 项目规则（每个会话开场先读这一份）
+
+> 工作流细节不在这里重复：读 skill `jz-dev-workflow`（判据→证据包→裁判）、`jz-ipa-bugfix`（读群→根因→出包→真机）、
+> `jz-simulator-verify`（土豆姐五件套）。全局规矩见 `~/.dsh/AGENTS.md`。
+
+## 0 硬规则：每个对话开场必须交代「本轮目标」（老板 2026-12-14 立）
+
+一个对话做不完整个项目。每次对话的**第一条正式回复**必须先写这三行，让老板知道这次在推进哪一段：
+
+```
+本轮目标：M5 片 3（导入/写回）——FR-LIB-001~008 + FR-DATA-004 存储自检
+本轮不做：M5 片 4（设置页）、M6 发现页、歌单导入（IMP 系列）
+下一轮：M5 片 4（设置页 11 组）→ 之后 M6
+```
+
+- 目标变了（例如老板中途换优先级）→ 第一句写「⚠ 本轮目标变更：从 X 改为 Y」。
+- 收尾汇报第一段（结论）里再重复一次本轮目标与完成度（哪几条判据过了 / 哪几条没做）。
+- 交接时（会话要断）把「停在哪、下一轮从哪继续」写进 `docs/dev/v3-M*-plan.md` 的状态行。
+
+## 1 里程碑地图（判断这次对话属于哪一段）
+
+| 里程碑 | 内容 | 状态 | 计划文档 |
+|---|---|---|---|
+| M0 骨架 | 3 包 7 target、CI 四 job、闸框架 | PASS | — |
+| M1 数据地基 | FileStore/Settings/Migration/LegacyLayout | PASS | `docs/dev/v3-M1-plan.md`（历史） |
+| M2 身份+搜索 | IdentityEngine、4 家适配器、搜索页 | PASS | — |
+| M3 取流+播放 | StreamVerifier、播放 reducer、系统面 | PASS | — |
+| M4 歌词+播放页 | 六源歌词、播放页 9 面板 | PASS | `docs/dev/v3-M4-plan.md` |
+| **M5 收藏+下载+导入** | 4 片：片1 收藏 PASS / 片2 下载 PASS / **片3 导入写回（当前）** / 片4 设置页 | 进行中 | `docs/dev/v3-M5-plan.md` |
+| M6 发现页 | DiscoverFeedEngine、10 模块、每日缓存 | 未开始 | — |
+| M7 识曲+心动+助眠 | RecognizeEngine、HeartbeatEngine、SleepEngine | 未开始 | — |
+| M8 iPad+系统面+多人 | PadShell、Widget、Intents、车载、导出诊断 | 未开始 | — |
+| M9 迁移实跑+真机矩阵+V1 验收 | 真机迁移、G-1~G-12、裁判 | 未开始 | — |
+
+## 2 文档坐标（改行为前先看唯一源）
+
+- 需求（行为唯一源）：`docs/requirements/2026-12-12-iOS重写-需求文档.md`；追溯表 `docs/requirements/FR-TRACE.md`
+- 架构（结构唯一源）：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md`
+- 计划（每片判据与状态）：`docs/dev/v3-M5-plan.md`（当前）；历史 M4 计划
+- 历史教训：`docs/dev/SESSION-LESSONS.md`（`python tools/dev/session_digest.py` 刷新）
+- 旧版 `ios/` 已冻结只读（CI 有旧线冻结闸），只抄交互/算法，不把旧架构带回来
+
+## 3 每片固定仪式（从架构 §12，不许省）
+
+1. 开工前列「允许改 / 不许动 / 影响面」三张单子；
+2. **判据先写（红）→ 再实现（绿）**；
+3. 跑本片判据 + 相邻面回归（共享组件波及的页面）；
+4. 证据包（`evidence/`）+ 独立裁判盲审 PASS；
+5. 更新 FR 追溯表 + 计划状态行。
+
+交付口径：**判据全过 + 裁判 PASS 就算交付完毕**，不列待办、不要老板实机验证、不写教学卡。

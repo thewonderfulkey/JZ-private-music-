@@ -14,6 +14,7 @@ struct JZMusicApp: App {
                           favorites: container.favorites,
                           recent: container.library,
                           downloads: container.downloads,
+                          localLibrary: container.localLibrary,
                           engine: container.playback)
                 // 外观口径：S1 只有浅色令牌，强制浅色以免系统深色模式把 List/弹层的底色
                 // 变成黑色（M5 真机走查发现）。S4 外观三档会把这里换成设置驱动。

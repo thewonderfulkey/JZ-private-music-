@@ -29,4 +29,9 @@ public struct FeatureFactory {
     public func makeDownloadModel(serving: any DownloadServing) -> DownloadModel {
         DownloadModel(service: serving)
     }
+
+    /// 本地导入 / 编辑 / 写回 / 补全 / 存储自检的唯一状态入口（M5-S3）。
+    public func makeLocalLibraryModel(serving: any LocalLibraryServing) -> LocalLibraryModel {
+        LocalLibraryModel(service: serving) // gate-g20-ok 这里造的是视图状态模型，不是导入实现（实现只由 App 组合根构造）
+    }
 }

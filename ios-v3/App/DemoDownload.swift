@@ -193,4 +193,56 @@ actor DemoDownloadServing: DownloadServing {
         }
     }
 }
+
+// MARK: - 本地导入记录（M5-S3；UI 用例专用，全部在内存里，不碰磁盘）
+
+extension DemoDownloadServing: LocalRecordWriting {
+    func records() async -> [DownloadItem] {
+        snapshot()
+    }
+
+    func record(for id: TrackID) async -> DownloadItem? {
+        snapshot().first { $0.track.id == id }
+    }
+
+    func insertImported(_ drafts: [ImportedRecordDraft]) async -> [DownloadID] {
+        var ids: [DownloadID] = []
+        for draft in drafts {
+            let item = DownloadItem(
+                track: draft.track,
+                requestedQuality: .standard,
+                container: draft.container,
+                status: .completed,
+                progress: DownloadProgress(receivedBytes: draft.bytes, expectedBytes: draft.bytes),
+                fileName: draft.fileName,
+                localPath: draft.localPath,
+                createdAt: Date(),
+                finishedAt: Date(),
+                origin: .localFile,
+                trackMeta: draft.meta,
+                fileFacts: draft.facts
+            )
+            itemsByID[item.id] = item
+            order.append(item.id)
+            ids.append(item.id)
+        }
+        broadcast()
+        return ids
+    }
+
+    func updateTrack(_ id: TrackID, track: DisplayedTrack) async {
+        guard let downloadID = snapshot().first(where: { $0.track.id == id })?.id else { return }
+        update(downloadID) { item in
+            item.track = track
+        }
+    }
+
+    func updateLocalState(_ id: TrackID, meta: TrackMeta?, facts: LocalFileFacts?) async {
+        guard let downloadID = snapshot().first(where: { $0.track.id == id })?.id else { return }
+        update(downloadID) { item in
+            if let meta { item.trackMeta = meta }
+            if let facts { item.fileFacts = facts }
+        }
+    }
+}
 #endif
