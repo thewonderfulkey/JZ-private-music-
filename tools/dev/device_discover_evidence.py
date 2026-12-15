@@ -8,8 +8,10 @@
 写操作只有两类（都是**测试缓存**，不碰用户数据）：
   --rewrite-cache-day YYYY-MM-DD  只把 `Library/Caches/Discover/section-*.json` 的 `day` 改成指定值
                                   （跨天注入；payload/savedAt 不变；用于 D5 跨天重取）；
-  --clean-cache                   删除 `Library/Caches/Discover/*.json` 与 `Library/Caches/Images/*`
+  --clean-cache                   删除 `Library/Caches/Discover/*.json`、`Library/Caches/Images/*`，
+                                  以及 URLSession/URLCache 的 `Cache.db*` + `fsCachedData/*`
                                   （D1 前清缓存 / 走查收尾复原；写 report 列出删了哪些）。
+                                  缺了最后一项时，断网首启仍可能由 HTTP 缓存回放接口响应。
 
 另提供 `--order-compare-json`（本机文件对比，不碰设备）：把源接口原始响应与 App 缓存里的
 顺序逐项比较（酷我热歌官方名次 / 最新单曲发行日稳定排序），输出 expected/actual/mismatch。
@@ -37,6 +39,10 @@ from pathlib import Path
 BUNDLE = "com.jz.musichelper"
 CACHE_DIR = "/Library/Caches/Discover"
 IMAGE_DIR = "/Library/Caches/Images"
+# URLSession.shared（AppContainer.network）的 HTTP 响应缓存：CFNetwork 的 URLCache。
+# 只清 Discover 不会清掉这里，断网启动仍可能从该处回放接口响应并重新写出 Discover 缓存。
+URL_CACHE_DIR = f"/Library/Caches/{BUNDLE}"
+URL_CACHE_DATA_DIR = f"{URL_CACHE_DIR}/fsCachedData"
 SECTION_KEYS = ("artists", "newReleases", "kuwoHot", "playlistSquare")
 SECTION_FILES = {
     "artists": "section-artists.json",
@@ -111,6 +117,17 @@ def payload_shape(name: str, envelope: dict) -> dict:
             body = payload.get("payload")
         else:
             body = payload
+        # section 信封是 {kind: "...", payload: {<kind>: 内容}}；把 kind 那一层也拆开。
+        if isinstance(body, dict):
+            kind = out["kind"]
+            if kind and isinstance(body.get(kind), (dict, list)):
+                body = body[kind]
+            else:
+                wrappers = [key for key, value in body.items()
+                            if isinstance(value, (dict, list))
+                            and key not in ("publishedDate", "total", "totalSongCount")]
+                if len(wrappers) == 1:
+                    body = body[wrappers[0]]
         if isinstance(body, dict):
             items = body.get("items")
             if not isinstance(items, list):
@@ -178,6 +195,12 @@ async def snapshot(svc) -> dict:
                 image_bytes += int(stat.get("st_size", 0))
             except Exception:
                 pass
+
+    url_cache_dir_names = await listdir(svc, URL_CACHE_DIR) or []
+    url_cache_db_names = [n for n in url_cache_dir_names
+                          if n == "Cache.db" or n.startswith("Cache.db-")]
+    url_cache_data_names = await listdir(svc, URL_CACHE_DATA_DIR) or []
+    url_cache_exists = bool(url_cache_db_names or url_cache_data_names)
 
     settings_raw = await pull_bytes(svc, "/Documents/Data/Settings.json")
     settings_payload = None
@@ -255,6 +278,13 @@ async def snapshot(svc) -> dict:
             "file_count": len(image_names or []),
             "total_bytes": image_bytes,
         },
+        "url_cache": {
+            "directory": URL_CACHE_DIR,
+            "exists": url_cache_exists,
+            "db_files": url_cache_db_names,
+            "data_directory": URL_CACHE_DATA_DIR,
+            "data_file_count": len(url_cache_data_names),
+        },
         "data": {
             "favorites": {"exists": favorites_raw is not None,
                           "count": len(favorites_payload) if isinstance(favorites_payload, list) else None,
@@ -318,7 +348,8 @@ async def rewrite_cache_day(svc, new_day: str) -> dict:
 
 
 async def clean_cache(svc) -> dict:
-    """只删发现页测试缓存（Discover/*.json、Images/*）；不碰 Documents/Data 与旧版数据。"""
+    """只删发现页测试缓存（Discover/*.json、Images/*、URLSession 的 Cache.db* 与
+    fsCachedData/*）；不碰 Documents/Data 与旧版数据。"""
     removed: list[str] = []
     for directory, suffix in ((CACHE_DIR, ".json"), (IMAGE_DIR, "")):
         names = await listdir(svc, directory) or []
@@ -330,6 +361,20 @@ async def clean_cache(svc) -> dict:
                 removed.append(f"{directory}/{name}")
             except Exception as exc:  # noqa: BLE001 - 单个失败写入报告
                 removed.append(f"!failed {directory}/{name}: {exc}")
+    for name in (await listdir(svc, URL_CACHE_DIR) or []):
+        if not (name == "Cache.db" or name.startswith("Cache.db-")):
+            continue
+        try:
+            await _call(svc.rm(f"{URL_CACHE_DIR}/{name}"))
+            removed.append(f"{URL_CACHE_DIR}/{name}")
+        except Exception as exc:  # noqa: BLE001
+            removed.append(f"!failed {URL_CACHE_DIR}/{name}: {exc}")
+    for name in (await listdir(svc, URL_CACHE_DATA_DIR) or []):
+        try:
+            await _call(svc.rm(f"{URL_CACHE_DATA_DIR}/{name}"))
+            removed.append(f"{URL_CACHE_DATA_DIR}/{name}")
+        except Exception as exc:  # noqa: BLE001
+            removed.append(f"!failed {URL_CACHE_DATA_DIR}/{name}: {exc}")
     return {"captured_at": _iso_now(), "removed": removed,
             "ok": all(not item.startswith("!failed") for item in removed)}
 
@@ -348,12 +393,18 @@ def compare_order(kind: str, source_raw: bytes, cache_raw: bytes) -> dict:
     source = json.loads(source_raw.decode("utf-8"))
     cache = json.loads(cache_raw.decode("utf-8"))
     cache_body = ((cache.get("payload") or {}).get("payload") or {})
-    cache_songs = cache_body.get("songs") or []
+    if kind == "kuwoHot":
+        cache_songs = ((cache_body.get("kuwoHot") or {}).get("songs") or [])
+    else:
+        cache_songs = (cache_body.get("newReleases") or [])
 
     def cache_ids(songs):
         out = []
         for song in songs:
-            tid = song.get("id") if isinstance(song, dict) else None
+            item = song if isinstance(song, dict) else {}
+            if kind == "latest" and isinstance(item.get("track"), dict):
+                item = item["track"]
+            tid = item.get("id")
             out.append(_raw_text(tid.get("raw") if isinstance(tid, dict) else tid))
         return out
 
@@ -454,7 +505,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--snapshot-json")
     parser.add_argument("--rewrite-cache-day", help="YYYY-MM-DD：只改 section-*.json 的 day（跨天注入）")
-    parser.add_argument("--clean-cache", action="store_true", help="清 Discover/*.json 与 Images/*（测试缓存）")
+    parser.add_argument("--clean-cache", action="store_true",
+                        help="清 Discover/*.json、Images/* 与 URLSession 的 Cache.db*/fsCachedData（测试缓存）")
     parser.add_argument("--report-json", help="--rewrite-cache-day / --clean-cache 的报告输出")
     parser.add_argument("--order-compare-json", help="源顺序 vs 缓存顺序对比输出")
     parser.add_argument("--kind", choices=("kuwoHot", "latest"))

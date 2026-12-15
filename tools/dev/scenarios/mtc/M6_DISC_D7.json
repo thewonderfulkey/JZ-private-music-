@@ -20,6 +20,8 @@
   {"t": "sleep", "ms": 1300},
   {"t": "tap", "x": 0.107, "y": 0.104, "id": "d7-close-player"},
   {"t": "sleep", "ms": 1400},
+  {"t": "tap", "x": 0.12, "y": 0.03, "id": "d7-scroll-top-statusbar"},
+  {"t": "sleep", "ms": 1100},
   {"t": "scroll_to", "text": "最新单曲", "max": 6, "id": "d7-scroll-new-again"},
   {"t": "sleep", "ms": 700},
   {"t": "tap_text", "text": "查看全部", "near": "最新单曲", "timeout": 10, "id": "d7-open-page"},

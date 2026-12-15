@@ -845,16 +845,19 @@ final class DiscoverUITests: XCTestCase {
     }
 
     /// `ignoringRecent`：本地最近播放（D-15 允许离线显示，来自本机播放记录）里的歌名不算「假数据」。
-    /// 同一模拟器里前面用例播过的夹具歌会留在最近播放里（如 Demo 新歌 001），故按 identifier 排除 recent 卡片/行。
+    /// 同一模拟器里前面用例播过的夹具歌会留在最近播放里（如 Demo 新歌 001），且卡片内部还会暴露
+    /// 无 identifier 的 StaticText；所以按「全屏命中数 − 最近播放 section 子树命中数」判，而不是看 identifier。
     private func hasText(containing text: String, ignoringRecent: Bool = false) -> Bool {
         let predicate = NSPredicate(format: "label CONTAINS %@", text)
-        let query = app.descendants(matching: .any).matching(predicate)
-        if !ignoringRecent {
-            return query.count > 0
+        let all = app.descendants(matching: .any).matching(predicate)
+        let total = all.count
+        if !ignoringRecent || total == 0 {
+            return total > 0
         }
-        return query.allElementsBoundByIndex.contains { element in
-            !element.identifier.hasPrefix("discover.recent") && !element.identifier.hasPrefix("recent.")
-        }
+        let recentSection = element("discover.section.recentPlays")
+        guard recentSection.exists else { return true }
+        let recentMatches = recentSection.descendants(matching: .any).matching(predicate).count
+        return total > recentMatches
     }
 
     private func waitForText(containing text: String, timeout: TimeInterval = 8) -> Bool {

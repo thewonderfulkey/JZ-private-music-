@@ -842,6 +842,9 @@ def device_discover_entry(root: Path, evidence: Path) -> dict:
     def images(s: dict) -> dict:
         return s.get("images_cache") or {}
 
+    def url_cache(s: dict) -> dict:
+        return s.get("url_cache") or {}
+
     def data(s: dict) -> dict:
         return s.get("data") or {}
 
@@ -886,11 +889,13 @@ def device_discover_entry(root: Path, evidence: Path) -> dict:
         # 基线
         "pre_no_discover_cache": pre and not cache(pre).get("exists"),
         "pre_no_image_cache": pre and not images(pre).get("exists"),
+        "pre_no_url_cache": pre and not url_cache(pre).get("exists"),
         # D1 断网无缓存：不写缓存、不造假数据、旧数据未动
         "d1_no_cache_written": bool(d1) and not cache(d1).get("exists")
         and not images(d1).get("exists"),
         "d1_data_unchanged": bool(d1) and fav(d1) == pre_fav
         and recent_count(d1) == 0 and search_count(d1) == 0,
+        "d1_no_url_cache": bool(d1) and not url_cache(d1).get("exists"),
         "d1_legacy_unchanged": bool(d1) and legacy(d1) == pre_legacy,
         # D2 在线首载：四块今日缓存 + 真实条数 + 图片落盘
         "d2_all_sections_today": bool(d2) and cache(d2).get("all_sections_today") is True,
@@ -899,6 +904,7 @@ def device_discover_entry(root: Path, evidence: Path) -> dict:
         and sec_count(d2, "artists") == 30
         and sec_count(d2, "playlistSquare") == 30,
         "d2_images_loaded": bool(d2) and (images(d2).get("file_count") or 0) > 0,
+        "d2_no_url_cache": bool(d2) and not url_cache(d2).get("exists"),
         "d2_data_unchanged": bool(d2) and fav(d2) == pre_fav
         and legacy(d2) == pre_legacy,
         # D3 同日第二启：缓存没被重写（零请求）

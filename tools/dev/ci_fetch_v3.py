@@ -119,10 +119,15 @@ def safe_extract(archive: Path, target: Path) -> int:
             if name.endswith("/") or ".." in parts:
                 continue
             destination = target / Path(*parts)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            with bundle.open(name) as source:
-                destination.write_bytes(source.read())
-            count += 1
+            try:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with bundle.open(name) as source:
+                    destination.write_bytes(source.read())
+                count += 1
+            except OSError as exc:
+                # Windows 长路径（xcresult 里 Test Scheme Action 深目录）无法落盘：跳过该文件继续解压。
+                # 判据需要的文件（build/*.log、evidence-v3-shots/*.png）在 zip 里排在前面，已先落盘。
+                print(f"  skip {name[-70:]}（{type(exc).__name__}）")
     return count
 
 
