@@ -1,0 +1,39 @@
+{
+  "captured_at": "2026-12-15T08:22:18+00:00",
+  "new_day": "2026-12-14",
+  "files": [
+    {
+      "name": "section-artists.json",
+      "ok": true,
+      "old_day": "2026-12-15",
+      "new_day": "2026-12-14",
+      "new_sha256": "8ff3f552cc13ab62dad6015397a96fda52eb69ffd368ae8caf402b27baf85314",
+      "bytes": 5378
+    },
+    {
+      "name": "section-kuwoHot.json",
+      "ok": true,
+      "old_day": "2026-12-15",
+      "new_day": "2026-12-14",
+      "new_sha256": "e5ed84cab1023898e614eb27ca1770475908256227703f814567a6992a3abf6e",
+      "bytes": 15527
+    },
+    {
+      "name": "section-newReleases.json",
+      "ok": true,
+      "old_day": "2026-12-15",
+      "new_day": "2026-12-14",
+      "new_sha256": "80e556a8c5a7235956fdeb29e4c97759e733f74b352c836633a204080aa7795b",
+      "bytes": 28622
+    },
+    {
+      "name": "section-playlistSquare.json",
+      "ok": true,
+      "old_day": "2026-12-15",
+      "new_day": "2026-12-14",
+      "new_sha256": "b1410174e0cf5c6d3e627c950c566ffeb29b4ccbb076546e10c8aaa6979a8e7b",
+      "bytes": 6756
+    }
+  ],
+  "ok": true
+}

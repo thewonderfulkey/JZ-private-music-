@@ -1,0 +1,66 @@
+{
+  "case": "M6_DISC_D4",
+  "captured_at": "2026-12-15T16:17:59+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d4-before-content",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d4-before-content"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d4-after-content",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d4-after-content"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d4-no-fail",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d4-no-fail"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 16:17 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d4-scroll-hot",
+      "step": {
+        "id": "d4-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「酷我热歌榜」@y=0.64"
+    },
+    {
+      "id": "d4-hot-still",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d4-hot-still"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1539, 0.6356]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d4\\M6_DISC_D4_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\m6-d4-01-before.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\m6-d4-02-after-refresh.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\M6_DISC_D4_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\M6_DISC_D4_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\M6_DISC_D4_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\M6_DISC_D4_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d4\\m6-d4-03-hot-after.png"
+  ]
+}

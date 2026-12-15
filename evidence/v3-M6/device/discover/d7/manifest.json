@@ -1,0 +1,125 @@
+{
+  "case": "M6_DISC_D7",
+  "captured_at": "2026-12-15T16:34:31+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d7-scroll-new",
+      "step": {
+        "id": "d7-scroll-new"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最新单曲」@y=0.68"
+    },
+    {
+      "id": "d7-new-module",
+      "step": {
+        "t": "expect_text",
+        "text": "最新单曲",
+        "id": "d7-new-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新单曲」（最新单曲 @[0.131, 0.6837]）"
+    },
+    {
+      "id": "d7-new-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我每日新歌",
+        "id": "d7-new-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我每日新歌」（酷我每日新歌·每日更新 @[0.2087, 0.7048]）"
+    },
+    {
+      "id": "d7-tap-card",
+      "step": {
+        "id": "d7-tap-card"
+      },
+      "ok": true,
+      "detail": "OCR「新单曲」@(0.377,0.747)"
+    },
+    {
+      "id": "d7-open-queue",
+      "step": {
+        "id": "d7-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.404,0.924)"
+    },
+    {
+      "id": "d7-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自发现",
+        "id": "d7-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自发现」（来自发现 @[0.335, 0.116]）"
+    },
+    {
+      "id": "d7-close-queue",
+      "step": {
+        "id": "d7-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d7-scroll-new-again",
+      "step": {
+        "id": "d7-scroll-new-again"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最新单曲」@y=0.68"
+    },
+    {
+      "id": "d7-open-page",
+      "step": {
+        "id": "d7-open-page"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.692)"
+    },
+    {
+      "id": "d7-page-count",
+      "step": {
+        "t": "expect_text",
+        "text": "共 100 首",
+        "id": "d7-page-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「共 100 首」（共100首·酷我每日新歌·每日更新 @[0.2892, 0.1684]）"
+    },
+    {
+      "id": "d7-page-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我每日新歌",
+        "id": "d7-page-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我每日新歌」（共100首·酷我每日新歌·每日更新 @[0.2892, 0.1684]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\m6-d7-01-module.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\m6-d7-02-after-tap.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\m6-d7-03-player.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\m6-d7-04-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\m6-d7-05-new-page.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\M6_DISC_D7_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d7\\m6-d7-06-back-discover.png"
+  ]
+}

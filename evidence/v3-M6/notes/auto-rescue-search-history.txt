@@ -1,0 +1,11 @@
+M6-S1 真机观察：自动补搜污染搜索历史（M2/M3 遗留，非本片判据）
+现场拉取 Documents/Data/SearchHistory.json（D8 后）：
+  {"payload": ["如愿 王菲"], "savedAt": 819016245.099399, "schema": 1}
+  savedAt 819016245.099399（Apple 参考纪元）= 2026-12-15T16:30:45.099399+08:00（Asia/Shanghai），与 PROBE 轮播放《如愿》时间吻合。
+来源：
+  - ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift:19 —— rescueTargets 用 '歌名 歌手' 构造 SearchRequest 并调 search.search(request)
+  - ios-v3/App/AppContainer.swift:144 —— SearchRescue(search: search)，search 是带 history: library 的同一个 SearchEngine
+  - ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchEngine.swift:91 —— page==1 时 history?.recordSearch(trimmed)
+影响：播放取流兜底时自动把「歌名 歌手」写进用户搜索历史（本轮 D8 快照 search_history.count=1 即此条）。
+本轮处理：D10 前在设置→数据清空搜索历史（0 条），D10 搜索结果后 search_history.count=1（'love'），CLEANUP 后 0。
+建议（不在 M6-S1 本轮改）：结构解 = 自动补搜不得写用户历史（如 SearchEngine 注入不带 history 的实例，或 search 加 recordHistory 参数），并补单测。

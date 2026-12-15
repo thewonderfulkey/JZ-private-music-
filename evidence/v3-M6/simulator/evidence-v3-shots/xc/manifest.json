@@ -1,0 +1,608 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C581D9A4-D3DB-4103-8904-F6E682A66171.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手页-队列70_0_7698B6E3-1DC5-446D-9CBE-436539896B87.png",
+        "timestamp" : 1797319271.434
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "FFE2A3FB-5515-4641-BBAD-D2F3DCB3F991.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手页-全部加载_0_A7501F42-0B76-4156-923B-552D818C0246.png",
+        "timestamp" : 1797319224.269
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testArtistDetailLoadsMoreAndPlays()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testArtistDetailLoadsMoreAndPlays"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "B0AEE49F-2EB7-404B-9B29-1B85E52B48E9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-到底_0_E02FD095-6E25-40AD-A3AE-BAC8CAC4093F.png",
+        "timestamp" : 1797319305.383
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testArtistDirectoryLoadsMoreAndOpensArtist()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testArtistDirectoryLoadsMoreAndOpensArtist"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "1DC4641C-90BF-4C3F-804D-B3A707CCFF11.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手页-Z_0_905B4B00-A60F-4A10-A7F9-D41C6A327E47.png",
+        "timestamp" : 1797319417.11
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "EFFF2CD3-185D-494D-AD7D-1579341CAE74.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-分类6_0_66DF2C97-0658-434F-871F-FDD6AEAD7328.png",
+        "timestamp" : 1797319402.538
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "A5967F3F-0044-4807-98AD-174D4B24AB54.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-分类5_0_F8B2C30E-C614-4D5E-9EE3-8432118B724E.png",
+        "timestamp" : 1797319387.729
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "A8D4F5CA-191B-4947-9453-5120FFB90814.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-分类4_0_74248EA7-193D-44B7-B137-D85CFE0B8815.png",
+        "timestamp" : 1797319374.048
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "41637AC8-9D41-4F08-BBEB-8DB8544E5B59.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-分类12_0_8637D497-2459-44D5-BF66-4A3506615BBE.png",
+        "timestamp" : 1797319359.067
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "12C7D72C-EBD2-4A31-A6BD-E4A520875D7E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-分类13_0_05E015AD-447F-4A36-A94F-DEE486A99BFD.png",
+        "timestamp" : 1797319344.278
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "4C61F868-5BFE-412A-9BC3-D4494612E7E5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌手大全-分类11_0_1A901E2A-D116-4D92-AB8E-949FE963EBA0.png",
+        "timestamp" : 1797319329.907
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testArtistDirectorySwitchesCategoriesAndLetter()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testArtistDirectorySwitchesCategoriesAndLetter"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "3305C88C-4338-4E6D-8564-2A83F5FC07DD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-缓存滚动到底_0_CCAE4C65-C063-4D37-9FCC-CAC259C68769.png",
+        "timestamp" : 1797319436.371
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "41E56F23-1BAC-49F6-B0AA-54D35C3D4306.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-缓存首帧_0_AE00A44D-FA52-4976-B599-7DC68D525AD5.png",
+        "timestamp" : 1797319427.597
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testCachedFirstFrameHasContentNoSkeleton()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testCachedFirstFrameHasContentNoSkeleton"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "F12BBFDA-9F92-4A61-BE0A-91C8036B079B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-酷我热歌榜-搜索005_0_35A07547-A78B-4447-A72C-B79C3EC93A3F.png",
+        "timestamp" : 1797319471.867
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testChartSearchKeepsOfficialRank()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testChartSearchKeepsOfficialRank"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "2C8097E4-F68D-49C3-B971-93A72DAF5725.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-酷我热歌榜整页_0_68566C61-7F88-4D8D-9584-C95E3B316BDC.png",
+        "timestamp" : 1797319524.48
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testChartShowsOfficialRankAndOrder()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testChartShowsOfficialRankAndOrder"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "5601BF68-B045-4350-BEC9-61ACA9A2B53B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-最新单曲-队列12_0_37452462-39B6-4029-906A-0576FF4B0299.png",
+        "timestamp" : 1797319566.879
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testLatestSongsShowDateDescendingOrder()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testLatestSongsShowDateDescendingOrder"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C007B7C1-B041-4048-AA91-639D86B9E95F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-模块顺序_0_25E22FE4-DEEF-4637-AB3D-AD4E79B0E4BC.png",
+        "timestamp" : 1797319591.327
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testModulesAppearInD09Order()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testModulesAppearInD09Order"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "55C5560F-A3EB-47E3-AAFE-B23DDCC75428.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-离线失败行_0_669485A7-5CF2-481D-967F-1FE0D3F62EDD.png",
+        "timestamp" : 1797319607.845
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testOfflineShowsFailureRowsAndNoFakeRows()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testOfflineShowsFailureRowsAndNoFakeRows"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C92ED1A8-0AB3-41C0-ABE9-A92C2B65A2D1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌单详情-搜索050-队列1_0_A764A438-0FD0-4DD6-AD62-37EDC46151FC.png",
+        "timestamp" : 1797319656.681
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testPlaylistDetailSearchAndQueue()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testPlaylistDetailSearchAndQueue"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "4E7A31F7-3DB2-4C90-9F26-5E8794A6D50A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌单详情_0_6DF7F467-6BB1-410A-A977-A98EA47B50C1.png",
+        "timestamp" : 1797319706.68
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testPlaylistDetailShowsLoadedCountAndActions()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testPlaylistDetailShowsLoadedCountAndActions"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C0DE5747-F75B-45F7-9E16-C00176979838.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-最近播放已清空_0_2252AAFF-BA54-48C5-9729-75A18FD59AFC.png",
+        "timestamp" : 1797319732.816
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "66AB2C6E-4662-4DB6-87FC-DCB1E53BA380.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-最近播放模块_0_F6271A0E-8779-4637-9E88-AF2A8EDF7466.png",
+        "timestamp" : 1797319716.616
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testRecentModuleAppearsAfterPlayAndHidesAfterClear()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testRecentModuleAppearsAfterPlayAndHidesAfterClear"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "9D4E7862-1652-4447-A8A2-100AB2AF499F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-重试恢复_0_3AFCE0DF-2007-4BD8-B364-98343F84E774.png",
+        "timestamp" : 1797319770.383
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "5BA3448E-0215-4C65-92F9-80A5736054E6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-单块失败_0_A1C26586-989D-47E4-BE0F-F006785C5D6A.png",
+        "timestamp" : 1797319746.86
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testSingleSectionFailureRetriesAndRecovers()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testSingleSectionFailureRetriesAndRecovers"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C2D5400D-4049-42FD-9C9B-439888460947.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-歌单广场-最新到底_0_7CDC1760-EBFD-48A3-A956-7D708B7F0D1F.png",
+        "timestamp" : 1797319832.053
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testSquareSwitchSortAndLoadToEnd()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testSquareSwitchSortAndLoadToEnd"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "695019EC-7E3F-4372-AFE8-69B01678EA16.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-酷我热歌-队列21_0_061C1E1F-97AE-4618-A406-DD2837F95D78.png",
+        "timestamp" : 1797319893.021
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testTappingKuwoRowQueuesWholeColumn()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testTappingKuwoRowQueuesWholeColumn"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "08A98B07-C2C4-4DCA-BD6E-486E6B4E9D08.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "发现-最近播放-队列2_0_3E5DEAB7-AFA2-4E22-A544-E8EEA4186C04.png",
+        "timestamp" : 1797319982.872
+      }
+    ],
+    "testIdentifier" : "DiscoverUITests/testTappingRecentCardQueuesAllRecent()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/DiscoverUITests/testTappingRecentCardQueuesAllRecent"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "71E7268F-7BE6-48EC-B146-9791521659A8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "批量写回-报告_0_50181E29-5A3B-4FC4-869D-9862EEA26375.png",
+        "timestamp" : 1797320212.391
+      }
+    ],
+    "testIdentifier" : "ImportMetadataUITests/testBatchWritebackEntryOpensSheetAndShowsReport()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/ImportMetadataUITests/testBatchWritebackEntryOpensSheetAndShowsReport"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "57334910-8D41-4377-8AD6-36B1DA9819B8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "回到下载页_0_695615E6-0929-49EB-99FE-E86B37A2401E.png",
+        "timestamp" : 1797320228.711
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "3B8AF149-B98C-4BF8-B1CC-465CE9CDF445.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "导入弹层-关闭前_0_98AA0F3C-FDB9-4470-BCFB-C8BA259EA6B2.png",
+        "timestamp" : 1797320225.743
+      }
+    ],
+    "testIdentifier" : "ImportMetadataUITests/testClosingImportSheetReturnsToDownloadsPage()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/ImportMetadataUITests/testClosingImportSheetReturnsToDownloadsPage"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "55540726-F37B-4DCB-B134-E0FF7DD00898.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "导入弹层_0_A1A5D571-C5BC-47CE-B857-DA196AD23DFD.png",
+        "timestamp" : 1797320244.782
+      }
+    ],
+    "testIdentifier" : "ImportMetadataUITests/testDownloadMoreMenuShowsImportEntryAndOpensSheet()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/ImportMetadataUITests/testDownloadMoreMenuShowsImportEntryAndOpensSheet"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "5307BB65-59ED-49AF-8AB9-F09636A11B8B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "下载页-无行菜单入口_0_D8B90F4A-8890-4AFF-97A5-D4E3FC4183CB.png",
+        "timestamp" : 1797320259.164
+      }
+    ],
+    "testIdentifier" : "ImportMetadataUITests/testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/ImportMetadataUITests/testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "C0074152-D731-480A-84A7-B7D7E62CFCF8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "存储自检_0_E8D67CD2-DD76-4666-92C4-41CE93A920A7.png",
+        "timestamp" : 1797320284.702
+      }
+    ],
+    "testIdentifier" : "ImportMetadataUITests/testStorageAuditSheetShowsDirectoriesAndCloses()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/ImportMetadataUITests/testStorageAuditSheetShowsDirectoriesAndCloses"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "7D08EA53-CFEF-4696-B80E-5091A9FF7E3A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "player-cover_0_F6546800-B3D9-4073-9A0F-C5CBBE6FFD3C.png",
+        "timestamp" : 1797320344.587
+      }
+    ],
+    "testIdentifier" : "PlayerUITests/testEveryPanelOpens()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/PlayerUITests/testEveryPanelOpens"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "4B7C26B6-9171-4DA3-B994-B8EC117F12FF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "settings-lyric-font-system_0_6F6340BC-5BFA-4901-A71A-F53288848E7A.png",
+        "timestamp" : 1797320426.005
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "883097EF-77AD-4A22-BEC5-E8DF29CC2963.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "player-lyrics-font-extraLarge_0_D5D89401-3B4B-4907-A5BD-C9C6A945C9BA.png",
+        "timestamp" : 1797320416.228
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "E1C037B7-142B-447D-A145-06F373B22CD0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "settings-lyric-font-extraLarge_0_37402121-8B6A-4DAC-A2B7-DCAC7BFF6403.png",
+        "timestamp" : 1797320404.682
+      }
+    ],
+    "testIdentifier" : "PlayerUITests/testFontSizeSyncsBetweenSettingsAndPlayer()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/PlayerUITests/testFontSizeSyncsBetweenSettingsAndPlayer"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "F99D24C3-89EE-4EA4-810E-C04B2564A774.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "player-lyrics_0_583867AA-22C9-4DD8-B6A9-01E9F1CEA887.png",
+        "timestamp" : 1797320445.254
+      }
+    ],
+    "testIdentifier" : "PlayerUITests/testLyricsLineSeekAndBackToCurrent()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/PlayerUITests/testLyricsLineSeekAndBackToCurrent"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "BB681B74-5954-4F53-BCFC-AF32B4317C5F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "关于页_0_5A73C2EF-40B6-4806-91E5-8A319614C901.png",
+        "timestamp" : 1797320555.901
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testAboutShowsVersionCopyrightRetentionAndDiagnostics()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testAboutShowsVersionCopyrightRetentionAndDiagnostics"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "1C8C58CC-A74E-45B6-932A-2CC3738DC165.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "深色-设置_0_BA6AD0BE-DE47-4B6F-AF39-0510DEBBBF74.png",
+        "timestamp" : 1797320595.52
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "BDB8E992-98D9-47CF-856E-F044B9BD9E67.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "设置-深色_0_1598C849-C1B3-4248-A060-60D9F1E2C9FA.png",
+        "timestamp" : 1797320572.401
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "E497796C-5A0E-43F0-AE23-8162562C7C41.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "设置-数据已清空_0_25FBD77D-9EC5-4386-830D-114E1A3D348B.png",
+        "timestamp" : 1797320645.328
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testDataClearActionsZeroCounts()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testDataClearActionsZeroCounts"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "26DD1992-F025-477E-A4AC-42CB1E591BCA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "设置-清空歌词缓存确认_0_DBDC7633-6250-44BC-8DF1-715CC1F8EA1D.png",
+        "timestamp" : 1797320783.034
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testLyricsFontPersistsAndCacheClearNeedsConfirm()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testLyricsFontPersistsAndCacheClearNeedsConfirm"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "ADC34518-B806-4991-A2F1-51B4EF019714.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "播放诊断页_0_09E48A68-D2DF-4BA5-95B1-BEFEFD6BA9E6.png",
+        "timestamp" : 1797320846.421
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "FE24DDF6-31C6-4D19-8456-2F20F44C78D5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "设置-保存位置弹层_0_B797B449-9F7F-47F9-AC69-27C6CB7D544E.png",
+        "timestamp" : 1797320878.316
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testSaveLocationOpensSharedSheetAndCloses()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testSaveLocationOpensSharedSheetAndCloses"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "9B237CFE-0734-4B06-A707-AECE54C3301E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "设置页-底部_0_8944D370-CA46-49CB-8CF8-6191EBE517D9.png",
+        "timestamp" : 1797320948.819
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testSettingsShowsElevenGroupsAndNoRetiredEntries()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testSettingsShowsElevenGroupsAndNoRetiredEntries"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "159E10C2-4335-4C2A-8EC6-2F0DE672A59D",
+        "deviceName" : "iPhone 16 Pro",
+        "exportedFileName" : "0D587513-F9BC-4146-A4A3-F28B909CA57C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "设置-导出收藏数据_0_09B23553-1846-4C8C-9F38-E65EA8A4DB24.png",
+        "timestamp" : 1797320968.367
+      }
+    ],
+    "testIdentifier" : "SettingsUITests/testStorageBackupReadbackAndExportNote()",
+    "testIdentifierURL" : "test://com.apple.xcode/JZMusicHelper/JZMusicHelperUITests/SettingsUITests/testStorageBackupReadbackAndExportNote"
+  }
+]

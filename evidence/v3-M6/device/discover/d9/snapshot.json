@@ -1,0 +1,294 @@
+{
+  "captured_at": "2026-12-15T08:42:55+00:00",
+  "host_today": "2026-12-15",
+  "discover_cache": {
+    "directory": "/Library/Caches/Discover",
+    "exists": true,
+    "files": [
+      {
+        "name": "artist-1062-p1.json",
+        "bytes": 4746,
+        "sha256": "4d41d741292d68cf9860f4ae474c464af503ab844f004ee1e7881b1ac0cd06f4",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:28:43+00:00",
+        "kind": null,
+        "count": 20,
+        "total": null
+      },
+      {
+        "name": "artist-896-p1.json",
+        "bytes": 4858,
+        "sha256": "f372fb297f213dbb95c65035a046470ce87de5e0f0b9805f574c13dcbabbb6f4",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:42:35+00:00",
+        "kind": null,
+        "count": 20,
+        "total": null
+      },
+      {
+        "name": "artists-11-hot-p1.json",
+        "bytes": 5576,
+        "sha256": "9afc278231dd093fb37ea37896c71651e643c82ec8ec3698498e4e66ce98873d",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:40:26+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "artists-12-hot-p1.json",
+        "bytes": 5506,
+        "sha256": "e9372a9e16312bb449f7e39c9ccdc3d366b3f026b41917e69785e0c0f46381e2",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:40:36+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "artists-13-hot-p1.json",
+        "bytes": 5723,
+        "sha256": "955aa8fbcc857a928b1c834f62c9dfa9a25376988e0276f2a25fcb7641a3be23",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:40:31+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "artists-4-hot-p1.json",
+        "bytes": 5471,
+        "sha256": "1e03005974ce5690cac1f792a8e621157bfb7af0cfc677aac688b4ac1f58bd84",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:40:43+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "artists-5-hot-p1.json",
+        "bytes": 5575,
+        "sha256": "6f812105143dc15a19b774237f8102b0545f0128d95392307dfbad958208c7f8",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:40:47+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "artists-all-Z-p1.json",
+        "bytes": 5550,
+        "sha256": "779e4039619cf845e79c357e50d230f5bebbc39daaa3100c86ba835b30d3a1ae",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:42:29+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "artists-all-hot-p1.json",
+        "bytes": 5576,
+        "sha256": "21010c164782c286f2d87105a2f8b1ed7893936bfb79ac9c948ce8b633fd614c",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:28:30+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      },
+      {
+        "name": "playlist-3454802498.json",
+        "bytes": 4230,
+        "sha256": "dc7b9d413ad85aa7d9ed9badb057008a69bfe7569625d71348024c5ead5490b6",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:36:24+00:00",
+        "kind": null,
+        "count": 16,
+        "total": null
+      },
+      {
+        "name": "section-artists.json",
+        "bytes": 5615,
+        "sha256": "81f701f44458e908dabe8e4ab61944e217aede776020c8d76b3b4dfd7cf64436",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:49+00:00",
+        "kind": "artists",
+        "count": 30,
+        "total": 8712
+      },
+      {
+        "name": "section-kuwoHot.json",
+        "bytes": 15526,
+        "sha256": "8cd13919b2f0fcabcfa9297ddcc39b4a05f15d1bd2695502a9e8d65bc78346a8",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:49+00:00",
+        "kind": "kuwoHot",
+        "count": 100,
+        "total": null
+      },
+      {
+        "name": "section-newReleases.json",
+        "bytes": 29421,
+        "sha256": "4ac0f01596939dbfdcbe283366cb4cd152a30a2f1afb270b19754d9648014c82",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:50+00:00",
+        "kind": "newReleases",
+        "count": 100,
+        "total": null
+      },
+      {
+        "name": "section-playlistSquare.json",
+        "bytes": 6964,
+        "sha256": "5699ed0f96b2d1a580c2497d655eb44412f47d5daef8cd31e5f706089869710e",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:50+00:00",
+        "kind": "playlistSquare",
+        "count": 30,
+        "total": 1758
+      },
+      {
+        "name": "square-new-p1.json",
+        "bytes": 6833,
+        "sha256": "4108c3b10d2db6ddf350f6130e49186f58a6d93f9a6dec17201e68a4dffee98a",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:35:42+00:00",
+        "kind": null,
+        "count": 30,
+        "total": null
+      }
+    ],
+    "section_days": {
+      "artists": "2026-12-15",
+      "newReleases": "2026-12-15",
+      "kuwoHot": "2026-12-15",
+      "playlistSquare": "2026-12-15"
+    },
+    "all_sections_present": true,
+    "all_sections_today": true,
+    "total_bytes": 117170
+  },
+  "sections": {
+    "artists": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 30,
+      "total": 8712,
+      "bytes": 5615,
+      "sha256": "81f701f44458e908dabe8e4ab61944e217aede776020c8d76b3b4dfd7cf64436",
+      "saved_at": "2026-12-15T08:26:49+00:00"
+    },
+    "newReleases": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 100,
+      "total": null,
+      "bytes": 29421,
+      "sha256": "4ac0f01596939dbfdcbe283366cb4cd152a30a2f1afb270b19754d9648014c82",
+      "saved_at": "2026-12-15T08:26:50+00:00"
+    },
+    "kuwoHot": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 100,
+      "total": null,
+      "bytes": 15526,
+      "sha256": "8cd13919b2f0fcabcfa9297ddcc39b4a05f15d1bd2695502a9e8d65bc78346a8",
+      "saved_at": "2026-12-15T08:26:49+00:00"
+    },
+    "playlistSquare": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 30,
+      "total": 1758,
+      "bytes": 6964,
+      "sha256": "5699ed0f96b2d1a580c2497d655eb44412f47d5daef8cd31e5f706089869710e",
+      "saved_at": "2026-12-15T08:26:50+00:00"
+    }
+  },
+  "images_cache": {
+    "directory": "/Library/Caches/Images",
+    "exists": true,
+    "file_count": 263,
+    "total_bytes": 11524892
+  },
+  "url_cache": {
+    "directory": "/Library/Caches/com.jz.musichelper",
+    "exists": true,
+    "db_files": [
+      "Cache.db",
+      "Cache.db-shm",
+      "Cache.db-wal"
+    ],
+    "data_directory": "/Library/Caches/com.jz.musichelper/fsCachedData",
+    "data_file_count": 3
+  },
+  "data": {
+    "favorites": {
+      "exists": true,
+      "count": 1,
+      "titles": [
+        "你比从前快乐"
+      ]
+    },
+    "recent_plays": {
+      "exists": true,
+      "count": 6,
+      "titles": [
+        "美人鱼",
+        "comethru",
+        "TOGETHER",
+        "人生路漫漫",
+        "如愿",
+        "修炼爱情"
+      ]
+    },
+    "search_history": {
+      "exists": true,
+      "count": 1
+    },
+    "downloads": {
+      "exists": true,
+      "count": 1
+    },
+    "appearance": "system"
+  },
+  "legacy": {
+    "downloads_bytes": 1005858,
+    "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
+    "legacy_record_count": 688,
+    "file_counts": {
+      "Download/Music": 689,
+      "Download/Cover": 688,
+      "Download/Lyrics": 671
+    }
+  }
+}

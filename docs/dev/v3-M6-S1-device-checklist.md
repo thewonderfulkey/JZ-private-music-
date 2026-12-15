@@ -104,3 +104,7 @@ py -3.14 tools/dev/device_discover_evidence.py --snapshot-json evidence/v3-M6/de
 - **歌手页每页实际 20 首**：酷我 `artistMusic` 请求 `rn=50`，真机实测每页返回 20 首（进度 20/1223 → 显示更多 → 40/1223）；需求 FR-HOME-011 只要求分页加载；计划里「50/页」是请求值，真机条数以 20 为准（已改计划 §5）。
 - **D9 字母胶囊 OCR 不可读**：A–Z 胶囊的字很小，整屏/裁剪 OCR 都认不出；脚本横滑字母行 6 次到底后按坐标 (0.902,0.249) 点选 `Z`，截图可见 Z 变橙色高亮；判据用 `artists-all-Z-p1.json` 的 30 个名字核对（周/张/郑/卓/甄/曾/张… 拼音首字母 Z + Zyboy忠宇），并故意设在「热门歌手页—显示更多—播放/队列」之后，避免 Z 歌手歌少导致没有「显示更多」。
 - **OCR 易错字**：`0` 常被读成全角 `０`（D8 计数行改用 `筛选后`）；`M0 骨架` 常读成 `MO 骨架`（D11 立判据改用 `骨架`）。
+- **最终被验包**：`6f5251e4`（CI run #56 四 job 全绿，53 条 UI 用例 0 失败）；签名包 `JZ 音乐_2.5.0_20261215155532.ipa`。旧包 f5837e5d 的首轮轮次已移到 `work/m6-archive/`，不作最终证据。
+- **手动轮也给 manifest**：`discover_manual_verify.py` 现在会把录像/expect/forbid 结果写成与 mtc_runner 同结构的 `<轮>/manifest.json`（D1 14 条、D3B 6 条、D4B 5 条、D5 离线 5 条），证据检查器一视同仁。
+- **发现（非本片判据，登记）**：① 自动补搜污染搜索历史：`SearchRescue` 复用带 history 的 `SearchEngine`，播放取流兜底会把「歌名 歌手」写进搜索历史（本轮实测「如愿 王菲」，16:30:45；`notes/auto-rescue-search-history.txt`），D10 前已清；② 播放后 `Cache.db` 再出现，但只有 NowPlayingCenter 的 3 条专辑封面（`URLSession.shared`），不含发现接口（`notes/cache-db-after-playback.txt`）；发现页网络层 D2 快照 `url_cache.exists=false` 已验证不写 HTTP 缓存。
+- **最终轮结果**：pre 快照三类缓存全空；D1–D11 + CLEANUP 16 轮全 PASS；d6/d7 `order_equal` 100/100；D2 四块今日 30/100/100/30、images=32、`url_cache=false`；跨天后 day 改昨日→离线保持→在线回今日（savedAt/sha 全变）；post 快照缓存全空、收藏/旧版未动、外观 system、最近/搜索 0。

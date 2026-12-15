@@ -1,0 +1,65 @@
+{
+  "case": "M6_DISC_D5_ONLINE",
+  "captured_at": "2026-12-15T16:27:17+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d5n-content",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d5n-content"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d5n-no-notice",
+      "step": {
+        "t": "expect_no_text",
+        "text": "刚才没刷新成功",
+        "id": "d5n-no-notice"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「刚才没刷新成功」；本屏 OCR: 16:27 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d5n-no-fail",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d5n-no-fail"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 16:27 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d5n-scroll-hot",
+      "step": {
+        "id": "d5n-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「酷我热歌榜」@y=0.64"
+    },
+    {
+      "id": "d5n-hot",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d5n-hot"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1539, 0.6356]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d5_online\\m6-d5-online-01-top.png",
+    "evidence\\v3-M6\\device\\discover\\d5_online\\M6_DISC_D5_ONLINE_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d5_online\\M6_DISC_D5_ONLINE_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d5_online\\M6_DISC_D5_ONLINE_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d5_online\\M6_DISC_D5_ONLINE_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d5_online\\M6_DISC_D5_ONLINE_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d5_online\\m6-d5-online-02-hot.png"
+  ]
+}

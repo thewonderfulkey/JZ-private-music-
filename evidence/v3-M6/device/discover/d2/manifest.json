@@ -1,0 +1,186 @@
+{
+  "case": "M6_DISC_D2",
+  "captured_at": "2026-12-15T16:09:37+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d2-artists-module",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d2-artists-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d2-artists-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我歌手",
+        "id": "d2-artists-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我歌手」（8712位·酷我歌手 @[0.1709, 0.2424]）"
+    },
+    {
+      "id": "d2-viewall",
+      "step": {
+        "t": "expect_text",
+        "text": "查看全部",
+        "id": "d2-viewall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「查看全部」（查看全部 @[0.894, 0.2295]）"
+    },
+    {
+      "id": "d2-no-guess",
+      "step": {
+        "t": "expect_no_text",
+        "text": "猜你喜欢",
+        "id": "d2-no-guess"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「猜你喜欢」；本屏 OCR: 16:08 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d2-no-bili",
+      "step": {
+        "t": "expect_no_text",
+        "text": "Bilibili",
+        "id": "d2-no-bili"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「Bilibili」；本屏 OCR: 16:08 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d2-no-netease",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网易热歌",
+        "id": "d2-no-netease"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网易热歌」；本屏 OCR: 16:08 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d2-no-myplaylist",
+      "step": {
+        "t": "expect_no_text",
+        "text": "我的歌单",
+        "id": "d2-no-myplaylist"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「我的歌单」；本屏 OCR: 16:08 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d2-scroll-new",
+      "step": {
+        "id": "d2-scroll-new"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最新单曲」@y=0.43"
+    },
+    {
+      "id": "d2-new-module",
+      "step": {
+        "t": "expect_text",
+        "text": "最新单曲",
+        "id": "d2-new-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新单曲」（最新单曲 @[0.131, 0.429]）"
+    },
+    {
+      "id": "d2-new-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我每日新歌",
+        "id": "d2-new-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我每日新歌」（酷我每日新歌·每日更新 @[0.2087, 0.4501]）"
+    },
+    {
+      "id": "d2-scroll-hot",
+      "step": {
+        "id": "d2-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「酷我热歌榜」@y=0.64"
+    },
+    {
+      "id": "d2-hot-module",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d2-hot-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1539, 0.6356]）"
+    },
+    {
+      "id": "d2-hot-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我官方榜",
+        "id": "d2-hot-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我官方榜」（酷我官方榜·每日更新 @[0.193, 0.6567]）"
+    },
+    {
+      "id": "d2-scroll-square",
+      "step": {
+        "id": "d2-scroll-square"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「歌单广场」@y=0.72"
+    },
+    {
+      "id": "d2-square-module",
+      "step": {
+        "t": "expect_text",
+        "text": "歌单广场",
+        "id": "d2-square-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌单广场」（歌单广场 @[0.131, 0.6432]）"
+    },
+    {
+      "id": "d2-square-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我歌单",
+        "id": "d2-square-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我歌单」（1758张·酷我歌单 @[0.1713, 0.6645]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d2\\m6-d2-01-top.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\m6-d2-02-new.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\m6-d2-03-hot.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\m6-d2-04-square.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d2\\M6_DISC_D2_probe_18.png"
+  ]
+}

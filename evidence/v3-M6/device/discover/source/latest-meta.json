@@ -1,0 +1,12 @@
+{
+  "name": "latest",
+  "url": "https://wapi.kuwo.cn/api/www/playlist/playListInfo?pid=1082685104&pn=0&rn=100&httpsStatus=1",
+  "started_at": "2026-12-15T08:31:29+00:00",
+  "ok": true,
+  "status": 200,
+  "content_type": "application/json;charset=UTF-8",
+  "bytes": 116749,
+  "sha256": "b0d192d271310c157f93ccc50a1e48cb2a9eaf5b0cacb9f56f9a01294e516d31",
+  "elapsed_sec": 0.57,
+  "finished_at": "2026-12-15T08:31:30+00:00"
+}

@@ -1,0 +1,12 @@
+M6-S1 真机观察：播放歌曲后 Library/Caches/com.jz.musichelper/Cache.db 出现的内容
+抓取时间：2026-12-15 16:38（D8 之后；D2 拍快照时该目录不存在，见 d2/snapshot.json url_cache.exists=false）
+
+Cache.db（含复制来的 -wal/-shm）cfurl_cache_response=3 条：
+  https://img2.kuwo.cn/star/albumcover/500/s4s41/32/3108252268.jpg
+  https://img2.kuwo.cn/star/albumcover/500/s4s45/71/2227590941.jpg
+  https://img4.kuwo.cn/star/albumcover/120/95/98/377962709.jpg
+
+判读：全部是 img*.kuwo.cn/star/albumcover 专辑封面图（NowPlayingCenter 用 URLSession.shared 为锁屏/播放页取图）；
+不含发现接口（ksong.s / artistInfo / playListInfo / getRcmPlayList）响应。发现页网络层 URLSessionHTTPClient
+已改为 ephemeral + urlCache=nil + reloadIgnoringLocalCacheData，D2 快照验证 url_cache.exists=false。
+播放子系统使用 URLSession.shared（NowPlayingCenter/MediaCacheLive）不在 M6-S1 范围；登记后续统一。

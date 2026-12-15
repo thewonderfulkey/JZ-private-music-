@@ -1,0 +1,350 @@
+{
+  "case": "M6_DISC_D9",
+  "captured_at": "2026-12-15T16:42:47+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d9-scroll-artists",
+      "step": {
+        "id": "d9-scroll-artists"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「歌手大全」@y=0.22"
+    },
+    {
+      "id": "d9-open-directory",
+      "step": {
+        "id": "d9-open-directory"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.230)"
+    },
+    {
+      "id": "d9-directory-title",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d9-directory-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.1472, 0.1405]）"
+    },
+    {
+      "id": "d9-cat-all",
+      "step": {
+        "t": "expect_text",
+        "text": "全部",
+        "id": "d9-cat-all"
+      },
+      "ok": true,
+      "detail": "屏幕上有「全部」（全部 @[0.1018, 0.1905]）"
+    },
+    {
+      "id": "d9-cat-huayu",
+      "step": {
+        "t": "expect_text",
+        "text": "华语",
+        "id": "d9-cat-huayu"
+      },
+      "ok": true,
+      "detail": "屏幕上有「华语」（华语 @[0.2443, 0.1907]）"
+    },
+    {
+      "id": "d9-cat-oumei",
+      "step": {
+        "t": "expect_text",
+        "text": "欧美",
+        "id": "d9-cat-oumei"
+      },
+      "ok": true,
+      "detail": "屏幕上有「欧美」（欧美 @[0.3859, 0.1905]）"
+    },
+    {
+      "id": "d9-tap-huayu",
+      "step": {
+        "id": "d9-tap-huayu"
+      },
+      "ok": true,
+      "detail": "OCR「华语」@(0.244,0.191)"
+    },
+    {
+      "id": "d9-tap-oumei",
+      "step": {
+        "id": "d9-tap-oumei"
+      },
+      "ok": true,
+      "detail": "OCR「欧美」@(0.386,0.191)"
+    },
+    {
+      "id": "d9-tap-zuhe",
+      "step": {
+        "id": "d9-tap-zuhe"
+      },
+      "ok": true,
+      "detail": "OCR「组合」@(0.528,0.191)"
+    },
+    {
+      "id": "d9-tap-rh-nan",
+      "step": {
+        "id": "d9-tap-rh-nan"
+      },
+      "ok": true,
+      "detail": "OCR「日韩男」@(0.507,0.191)"
+    },
+    {
+      "id": "d9-tap-rh-nv",
+      "step": {
+        "id": "d9-tap-rh-nv"
+      },
+      "ok": true,
+      "detail": "OCR「日韩女」@(0.680,0.191)"
+    },
+    {
+      "id": "d9-tap-all-again",
+      "step": {
+        "id": "d9-tap-all-again"
+      },
+      "ok": true,
+      "detail": "OCR「全部」@(0.101,0.191)"
+    },
+    {
+      "id": "d9-open-hot-artist",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.36,
+          1.0,
+          0.86
+        ],
+        "index": 0,
+        "min_len": 2,
+        "skip": [
+          "热门",
+          "歌手大全",
+          "发现"
+        ],
+        "var": "hotartist",
+        "id": "d9-open-hot-artist"
+      },
+      "ok": true,
+      "detail": "第 1 行「林俊杰」@(0.499,0.414)"
+    },
+    {
+      "id": "d9-artist-title-match",
+      "step": {
+        "t": "expect_var",
+        "var": "hotartist",
+        "prefix": 4,
+        "id": "d9-artist-title-match"
+      },
+      "ok": true,
+      "detail": "期望「林俊杰」→ 比「林俊杰」，命中 林俊杰"
+    },
+    {
+      "id": "d9-artist-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d9-artist-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1679, 0.2629]）"
+    },
+    {
+      "id": "d9-artist-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机",
+        "id": "d9-artist-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机」（随机 @[0.3931, 0.2631]）"
+    },
+    {
+      "id": "d9-artist-locate",
+      "step": {
+        "t": "expect_text",
+        "text": "定位",
+        "id": "d9-artist-locate"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定位」（定位 @[0.8974, 0.2633]）"
+    },
+    {
+      "id": "d9-more-button",
+      "step": {
+        "t": "expect_text",
+        "text": "显示更多",
+        "id": "d9-more-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「显示更多」（显示更多 @[0.4996, 0.8378]）"
+    },
+    {
+      "id": "d9-progress-before",
+      "step": {
+        "t": "expect_text",
+        "text": "已显示",
+        "id": "d9-progress-before"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已显示」（已显示20／1223 @[0.5017, 0.794]）"
+    },
+    {
+      "id": "d9-tap-more",
+      "step": {
+        "id": "d9-tap-more"
+      },
+      "ok": true,
+      "detail": "OCR「显示更多」@(0.500,0.838)"
+    },
+    {
+      "id": "d9-scroll-progress-after",
+      "step": {
+        "id": "d9-scroll-progress-after"
+      },
+      "ok": true,
+      "detail": "第 3 屏找到「已显示」@y=0.79"
+    },
+    {
+      "id": "d9-progress-after",
+      "step": {
+        "t": "expect_text",
+        "text": "已显示",
+        "id": "d9-progress-after"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已显示」（已显示40／1223 @[0.5013, 0.794]）"
+    },
+    {
+      "id": "d9-artist-playall-tap",
+      "step": {
+        "id": "d9-artist-playall-tap"
+      },
+      "ok": true,
+      "detail": "OCR「播放全部」@(0.168,0.263)"
+    },
+    {
+      "id": "d9-open-queue",
+      "step": {
+        "id": "d9-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.404,0.924)"
+    },
+    {
+      "id": "d9-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自歌手",
+        "id": "d9-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自歌手」（来自歌手 @[0.3342, 0.1156]）"
+    },
+    {
+      "id": "d9-close-queue",
+      "step": {
+        "id": "d9-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d9-open-artist",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.36,
+          1.0,
+          0.86
+        ],
+        "index": 0,
+        "min_len": 2,
+        "skip": [
+          "热门",
+          "歌手大全",
+          "发现"
+        ],
+        "var": "zartist",
+        "id": "d9-open-artist"
+      },
+      "ok": true,
+      "detail": "第 1 行「张学友」@(0.499,0.414)"
+    },
+    {
+      "id": "d9-z-artist-title-match",
+      "step": {
+        "t": "expect_var",
+        "var": "zartist",
+        "prefix": 4,
+        "id": "d9-z-artist-title-match"
+      },
+      "ok": true,
+      "detail": "期望「张学友」→ 比「张学友」，命中 张学友"
+    },
+    {
+      "id": "d9-z-artist-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d9-z-artist-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1679, 0.2629]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-01-directory.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-02-cat-huayu.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-03-cat-zuhe.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-04-cat-scrolled.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-05-cat-rh-nv.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-05b-cat-all-again.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-08-artist-page.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-09-before-more.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-10-after-more.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-11-player.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-12-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-12b-directory-again.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-06-letters-scrolled.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-07-letter-Z.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_30.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-08b-artist-z.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_31.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\M6_DISC_D9_probe_32.png",
+    "evidence\\v3-M6\\device\\discover\\d9\\m6-d9-13-back-discover.png"
+  ]
+}

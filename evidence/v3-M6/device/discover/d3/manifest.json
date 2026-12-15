@@ -1,0 +1,65 @@
+{
+  "case": "M6_DISC_D3",
+  "captured_at": "2026-12-15T16:10:29+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d3-first-frame-content",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d3-first-frame-content"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d3-no-fail",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d3-no-fail"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 16:10 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d3-no-notice",
+      "step": {
+        "t": "expect_no_text",
+        "text": "刚才没刷新成功",
+        "id": "d3-no-notice"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「刚才没刷新成功」；本屏 OCR: 16:10 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d3-scroll-hot",
+      "step": {
+        "id": "d3-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「酷我热歌榜」@y=0.64"
+    },
+    {
+      "id": "d3-hot",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d3-hot"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1539, 0.6356]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d3\\m6-d3-01-first.png",
+    "evidence\\v3-M6\\device\\discover\\d3\\M6_DISC_D3_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d3\\M6_DISC_D3_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d3\\M6_DISC_D3_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d3\\M6_DISC_D3_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d3\\M6_DISC_D3_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d3\\m6-d3-02-hot.png"
+  ]
+}

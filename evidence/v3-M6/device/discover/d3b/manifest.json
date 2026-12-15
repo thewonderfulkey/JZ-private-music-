@@ -1,0 +1,41 @@
+{
+  "case": "M6_DISC_D3B_MANUAL",
+  "captured_at": "2026-12-15T08:52:10+00:00",
+  "device": "",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "manual.video",
+      "ok": true,
+      "detail": "28 帧 / 41.4s"
+    },
+    {
+      "id": "manual.expect:歌手大全",
+      "ok": true,
+      "detail": "8 帧命中：t0150.png/t0165.png/t0180.png"
+    },
+    {
+      "id": "manual.expect:酷我热歌榜",
+      "ok": true,
+      "detail": "10 帧命中：t0150.png/t0165.png/t0180.png"
+    },
+    {
+      "id": "manual.expect:歌单广场",
+      "ok": true,
+      "detail": "7 帧命中：t0315.png/t0330.png/t0345.png"
+    },
+    {
+      "id": "manual.forbid:网络不可用",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:刚才没刷新成功",
+      "ok": true,
+      "detail": "0 帧命中"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\manual\\D3B.mp4"
+  ]
+}

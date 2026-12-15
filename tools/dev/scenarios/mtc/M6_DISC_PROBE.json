@@ -28,7 +28,7 @@
   {"t": "scroll_to", "text": "酷我热歌榜", "max": 8, "id": "probe-scroll-hot"},
   {"t": "sleep", "ms": 800},
   {"t": "shot", "name": "m6-probe-07-hot-module"},
-  {"t": "tap_row", "region": [0.05, 0.32, 0.95, 0.86], "index": 0, "skip": ["酷我热歌榜", "查看全部", "每日更新"], "id": "probe-tap-row0"},
+  {"t": "tap_row", "region": [0.05, 0.67, 0.95, 0.85], "index": 0, "skip": ["酷我热歌榜", "查看全部", "每日更新"], "id": "probe-tap-row0"},
   {"t": "sleep", "ms": 3500},
   {"t": "shot", "name": "m6-probe-08-after-tap"},
   {"t": "tap", "x": 0.30, "y": 0.84, "id": "probe-mini"},

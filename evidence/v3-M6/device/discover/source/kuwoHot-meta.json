@@ -1,0 +1,12 @@
+{
+  "name": "kuwoHot",
+  "url": "https://kbangserver.kuwo.cn/ksong.s?from=pc&type=bang&id=16&pn=0&rn=100",
+  "started_at": "2026-12-15T08:31:10+00:00",
+  "ok": true,
+  "status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "bytes": 123754,
+  "sha256": "325963a6c7e8e2dd5f2f3ce15f4db85632688e8bc826be80acaa76ab29546057",
+  "elapsed_sec": 19.43,
+  "finished_at": "2026-12-15T08:31:29+00:00"
+}

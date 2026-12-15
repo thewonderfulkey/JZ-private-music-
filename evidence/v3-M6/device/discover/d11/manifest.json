@@ -1,0 +1,192 @@
+{
+  "case": "M6_DISC_D11",
+  "captured_at": "2026-12-15T16:47:59+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d11-tab-settings",
+      "step": {
+        "id": "d11-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "d11-scroll-appearance",
+      "step": {
+        "id": "d11-scroll-appearance"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「外观」@y=0.18"
+    },
+    {
+      "id": "d11-tap-dark",
+      "step": {
+        "id": "d11-tap-dark"
+      },
+      "ok": true,
+      "detail": "OCR「深色」@(0.786,0.219)"
+    },
+    {
+      "id": "d11-tab-discover",
+      "step": {
+        "id": "d11-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d11-dark-discover-title",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "d11-dark-discover-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.0937, 0.0955]）"
+    },
+    {
+      "id": "d11-dark-artists",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d11-dark-artists"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d11-scroll-hot",
+      "step": {
+        "id": "d11-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「酷我热歌榜」@y=0.64"
+    },
+    {
+      "id": "d11-dark-hot",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d11-dark-hot"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1539, 0.6356]）"
+    },
+    {
+      "id": "d11-tab-favorites",
+      "step": {
+        "id": "d11-tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d11-favorites-title",
+      "step": {
+        "t": "expect_text",
+        "text": "我喜欢的音乐",
+        "id": "d11-favorites-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「我喜欢的音乐」（我喜欢的音乐 @[0.2002, 0.0951]）"
+    },
+    {
+      "id": "d11-favorites-kept",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "d11-favorites-kept"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1535, 0.2465]）"
+    },
+    {
+      "id": "d11-tab-recognize",
+      "step": {
+        "id": "d11-tab-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「识曲」@(0.499,0.942)"
+    },
+    {
+      "id": "d11-recognize-placeholder",
+      "step": {
+        "t": "expect_text",
+        "text": "骨架",
+        "id": "d11-recognize-placeholder"
+      },
+      "ok": true,
+      "detail": "屏幕上有「骨架」（MO 骨架 @[0.4992, 0.5456]）"
+    },
+    {
+      "id": "d11-tab-downloads",
+      "step": {
+        "id": "d11-tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.941)"
+    },
+    {
+      "id": "d11-tab-settings-2",
+      "step": {
+        "id": "d11-tab-settings-2"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "d11-scroll-appearance-2",
+      "step": {
+        "id": "d11-scroll-appearance-2"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「外观」@y=0.18"
+    },
+    {
+      "id": "d11-restore-system",
+      "step": {
+        "id": "d11-restore-system"
+      },
+      "ok": true,
+      "detail": "OCR「跟随系统」@(0.213,0.219)"
+    },
+    {
+      "id": "d11-tab-discover-2",
+      "step": {
+        "id": "d11-tab-discover-2"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-01-settings-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-02-discover-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-03-hot-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-04-favorites-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-05-recognize-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-06-downloads-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-07-appearance-restored.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\M6_DISC_D11_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d11\\m6-d11-08-discover-light.png"
+  ]
+}

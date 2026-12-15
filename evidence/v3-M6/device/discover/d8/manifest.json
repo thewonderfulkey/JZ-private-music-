@@ -1,0 +1,380 @@
+{
+  "case": "M6_DISC_D8",
+  "captured_at": "2026-12-15T16:37:26+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d8-scroll-square",
+      "step": {
+        "id": "d8-scroll-square"
+      },
+      "ok": true,
+      "detail": "第 3 屏找到「歌单广场」@y=0.62"
+    },
+    {
+      "id": "d8-open-square",
+      "step": {
+        "id": "d8-open-square"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.630)"
+    },
+    {
+      "id": "d8-hot-chip",
+      "step": {
+        "t": "expect_text",
+        "text": "热门",
+        "id": "d8-hot-chip"
+      },
+      "ok": true,
+      "detail": "屏幕上有「热门」（热门 @[0.1018, 0.1907]）"
+    },
+    {
+      "id": "d8-new-chip",
+      "step": {
+        "t": "expect_text",
+        "text": "最新",
+        "id": "d8-new-chip"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新」（最新 @[0.2443, 0.1907]）"
+    },
+    {
+      "id": "d8-source-meta",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我歌单",
+        "id": "d8-source-meta"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我歌单」（1758张·酷我歌单 @[0.8282, 0.1442]）"
+    },
+    {
+      "id": "d8-switch-new",
+      "step": {
+        "id": "d8-switch-new"
+      },
+      "ok": true,
+      "detail": "OCR「最新」@(0.244,0.191)"
+    },
+    {
+      "id": "d8-new-selected",
+      "step": {
+        "t": "expect_text",
+        "text": "最新",
+        "id": "d8-new-selected"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新」（最新 @[0.2447, 0.1907]）"
+    },
+    {
+      "id": "d8-grid-before",
+      "step": {
+        "t": "mark_region",
+        "id": "d8-grid-before",
+        "region": [
+          0.0,
+          0.24,
+          1.0,
+          0.86
+        ]
+      },
+      "ok": true,
+      "detail": "基线 38 行：1.6万播放 / 1.9万播放 / 101首 / 150.8万播放 / 181首 / 226首"
+    },
+    {
+      "id": "d8-grid-new-rows",
+      "step": {
+        "t": "expect_new_rows",
+        "id": "d8-grid-new-rows",
+        "against": "d8-grid-before",
+        "region": [
+          0.0,
+          0.24,
+          1.0,
+          0.86
+        ],
+        "min_delta": 2
+      },
+      "ok": true,
+      "detail": "新增 40 行（需 ≥2）：11.0万播放 / 12.7万播放 / 13.5万播放 / 13首 / 15.3万播放 / 16首 / 19首 / 20首"
+    },
+    {
+      "id": "d8-no-genre-filter",
+      "step": {
+        "t": "expect_no_text",
+        "text": "曲风",
+        "id": "d8-no-genre-filter"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「曲风」；本屏 OCR: 16:36 / 100 / 返回 / 歌单广场 / 9095张·酷我歌单 / 热门"
+    },
+    {
+      "id": "d8-still-square",
+      "step": {
+        "t": "expect_text",
+        "text": "歌单广场",
+        "id": "d8-still-square"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌单广场」（歌单广场 @[0.1472, 0.1403]）"
+    },
+    {
+      "id": "d8-open-playlist",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.28,
+          1.0,
+          0.86
+        ],
+        "index": 0,
+        "min_len": 3,
+        "skip": [
+          "热门",
+          "最新",
+          "酷我歌单",
+          "歌单广场",
+          "返回",
+          "播放"
+        ],
+        "var": "pl",
+        "id": "d8-open-playlist"
+      },
+      "ok": true,
+      "detail": "第 1 行「欧式摆烂日常：恰」@(0.488,0.304)"
+    },
+    {
+      "id": "d8-detail-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d8-detail-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1692, 0.2913]）"
+    },
+    {
+      "id": "d8-detail-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机",
+        "id": "d8-detail-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机」（随机 @[0.3927, 0.2913]）"
+    },
+    {
+      "id": "d8-detail-locate",
+      "step": {
+        "t": "expect_text",
+        "text": "定位",
+        "id": "d8-detail-locate"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定位」（定位 @[0.8969, 0.2913]）"
+    },
+    {
+      "id": "d8-detail-count-note",
+      "step": {
+        "t": "expect_text",
+        "text": "首",
+        "id": "d8-detail-count-note"
+      },
+      "ok": true,
+      "detail": "屏幕上有「首」（16首·酷我歌单·楸沫 @[0.5157, 0.1991]）"
+    },
+    {
+      "id": "d8-detail-playcount",
+      "step": {
+        "t": "expect_text",
+        "text": "次播放",
+        "id": "d8-detail-playcount"
+      },
+      "ok": true,
+      "detail": "屏幕上有「次播放」（8.4万次播放 @[0.4453, 0.221]）"
+    },
+    {
+      "id": "d8-tap-locate",
+      "step": {
+        "id": "d8-tap-locate"
+      },
+      "ok": true,
+      "detail": "OCR「定位」@(0.897,0.291)"
+    },
+    {
+      "id": "d8-playall",
+      "step": {
+        "id": "d8-playall"
+      },
+      "ok": true,
+      "detail": "OCR「播放全部」@(0.169,0.291)"
+    },
+    {
+      "id": "d8-player-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "region": [
+          0.0,
+          0.68,
+          0.65,
+          0.95
+        ],
+        "id": "d8-player-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.4043, 0.9236]）"
+    },
+    {
+      "id": "d8-open-queue",
+      "step": {
+        "id": "d8-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.405,0.924)"
+    },
+    {
+      "id": "d8-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自歌单",
+        "id": "d8-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自歌单」（来自歌单 @[0.3338, 0.1156]）"
+    },
+    {
+      "id": "d8-close-queue",
+      "step": {
+        "id": "d8-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d8-focus-search",
+      "step": {
+        "id": "d8-focus-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索本页歌曲、歌手、专辑」@(0.357,0.349)"
+    },
+    {
+      "id": "d8-keyboard",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d8-keyboard"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3071），期望=在"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:x",
+      "step": {
+        "id": "tap_key:x"
+      },
+      "ok": true,
+      "detail": "键 x @(0.303,0.828)"
+    },
+    {
+      "id": "d8-nomatch",
+      "step": {
+        "t": "expect_text",
+        "text": "没有匹配",
+        "id": "d8-nomatch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「没有匹配」（没有匹配 @[0.3834, 0.4351]）"
+    },
+    {
+      "id": "d8-count-filtered",
+      "step": {
+        "t": "expect_text",
+        "text": "筛选后",
+        "region": [
+          0.0,
+          0.3,
+          1.0,
+          0.36
+        ],
+        "id": "d8-count-filtered"
+      },
+      "ok": true,
+      "detail": "屏幕上有「筛选后」（共０首（筛选后 @[0.1456, 0.3271]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-01-square-hot.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-02-square-new.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-03-square-scrolled.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-04-playlist-detail.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-05-locate.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-06-after-playall.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-07-player.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-08-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_30.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_31.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_32.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-09-search-nomatch.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_33.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\M6_DISC_D8_probe_34.png",
+    "evidence\\v3-M6\\device\\discover\\d8\\m6-d8-10-back-discover.png"
+  ]
+}

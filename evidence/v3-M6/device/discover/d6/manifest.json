@@ -1,0 +1,153 @@
+{
+  "case": "M6_DISC_D6",
+  "captured_at": "2026-12-15T16:33:10+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d6-scroll-hot",
+      "step": {
+        "id": "d6-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「酷我热歌榜」@y=0.23"
+    },
+    {
+      "id": "d6-tap-row5",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.05,
+          0.3,
+          0.95,
+          0.86
+        ],
+        "index": 4,
+        "skip": [
+          "酷我热歌榜",
+          "查看全部",
+          "每日更新"
+        ],
+        "var": "row5",
+        "id": "d6-tap-row5"
+      },
+      "ok": true,
+      "detail": "第 5 行「人生路漫漫」@(0.239,0.585)"
+    },
+    {
+      "id": "d6-current-is-row5",
+      "step": {
+        "t": "expect_var",
+        "var": "row5",
+        "prefix": 6,
+        "id": "d6-current-is-row5"
+      },
+      "ok": true,
+      "detail": "期望「人生路漫漫」→ 比「人生路漫漫」，命中 人生路漫漫"
+    },
+    {
+      "id": "d6-open-queue",
+      "step": {
+        "id": "d6-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.405,0.924)"
+    },
+    {
+      "id": "d6-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自榜单",
+        "id": "d6-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自榜单」（来自榜单 @[0.335, 0.116]）"
+    },
+    {
+      "id": "d6-queue-title",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "id": "d6-queue-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（播放列表 @[0.1476, 0.1166]）"
+    },
+    {
+      "id": "d6-close-queue",
+      "step": {
+        "id": "d6-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d6-scroll-hot-again",
+      "step": {
+        "id": "d6-scroll-hot-again"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「酷我热歌榜」@y=0.24"
+    },
+    {
+      "id": "d6-open-chart",
+      "step": {
+        "id": "d6-open-chart"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.174)"
+    },
+    {
+      "id": "d6-chart-count",
+      "step": {
+        "t": "expect_text",
+        "text": "共 100 首",
+        "id": "d6-chart-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「共 100 首」（共100首·酷我官方榜·每日更新 @[0.2735, 0.1684]）"
+    },
+    {
+      "id": "d6-chart-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我官方榜",
+        "id": "d6-chart-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我官方榜」（共100首·酷我官方榜·每日更新 @[0.2735, 0.1684]）"
+    },
+    {
+      "id": "d6-chart-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d6-chart-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1684, 0.2117]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\m6-d6-01-module-rows.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\m6-d6-02-after-tap.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\m6-d6-03-player.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\m6-d6-04-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\m6-d6-05-chart-page.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\M6_DISC_D6_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d6\\m6-d6-06-back-discover.png"
+  ]
+}

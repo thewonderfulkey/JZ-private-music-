@@ -1,0 +1,203 @@
+{
+  "case": "M6_DISC_D10",
+  "captured_at": "2026-12-15T16:46:24+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d10-scroll-recent",
+      "step": {
+        "id": "d10-scroll-recent"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最近播放」@y=0.43"
+    },
+    {
+      "id": "d10-recent-module",
+      "step": {
+        "t": "expect_text",
+        "text": "最近播放",
+        "id": "d10-recent-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近播放」（最近播放 @[0.1315, 0.4292]）"
+    },
+    {
+      "id": "d10-recent-viewall",
+      "step": {
+        "t": "expect_text",
+        "text": "查看全部",
+        "id": "d10-recent-viewall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「查看全部」（查看全部 @[0.894, 0.2295]）"
+    },
+    {
+      "id": "d10-open-recent",
+      "step": {
+        "id": "d10-open-recent"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.893,0.438)"
+    },
+    {
+      "id": "d10-recent-page-title",
+      "step": {
+        "t": "expect_text",
+        "text": "最近播放",
+        "id": "d10-recent-page-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近播放」（最近播放 @[0.1476, 0.1436]）"
+    },
+    {
+      "id": "d10-recent-count",
+      "step": {
+        "t": "expect_text",
+        "text": "首",
+        "id": "d10-recent-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「首」（6首 @[0.3032, 0.1428]）"
+    },
+    {
+      "id": "d10-tap-clear",
+      "step": {
+        "id": "d10-tap-clear"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.896,0.143)"
+    },
+    {
+      "id": "d10-confirm-title",
+      "step": {
+        "t": "expect_text",
+        "text": "清空最近播放",
+        "id": "d10-confirm-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「清空最近播放」（清空最近播放？ @[0.5008, 0.4773]）"
+    },
+    {
+      "id": "d10-confirm-clear",
+      "step": {
+        "id": "d10-confirm-clear"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.673,0.563)"
+    },
+    {
+      "id": "d10-recent-empty",
+      "step": {
+        "t": "expect_text",
+        "text": "还没有播放记录",
+        "id": "d10-recent-empty"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还没有播放记录」（还没有播放记录 @[0.4987, 0.5456]）"
+    },
+    {
+      "id": "d10-top-content",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d10-top-content"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.131, 0.2212]）"
+    },
+    {
+      "id": "d10-recent-module-gone",
+      "step": {
+        "t": "expect_no_text",
+        "text": "最近播放",
+        "id": "d10-recent-module-gone"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「最近播放」；本屏 OCR: 16:45 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 歌手大全 / 查看全部"
+    },
+    {
+      "id": "d10-open-search",
+      "step": {
+        "id": "d10-open-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索歌曲、歌手、专辑」@(0.325,0.150)"
+    },
+    {
+      "id": "d10-focus-search",
+      "step": {
+        "id": "d10-focus-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.326,0.147)"
+    },
+    {
+      "id": "d10-keyboard",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d10-keyboard"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3071），期望=在"
+    },
+    {
+      "id": "d10-keyboard-after-typing",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d10-keyboard-after-typing"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3157），期望=在"
+    },
+    {
+      "id": "d10-submit-search",
+      "step": {
+        "id": "d10-submit-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索」@(0.908,0.147)"
+    },
+    {
+      "id": "d10-search-status",
+      "step": {
+        "t": "expect_text",
+        "text": "合并",
+        "id": "d10-search-status"
+      },
+      "ok": true,
+      "detail": "屏幕上有「合并」（QQ20·网易20·酷我20·酷狗20·合并80条·去重9条 @[0.4648, 0.2655]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-01-recent-module.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-02-recent-page.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-03-confirm.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-04-recent-empty.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-05-recent-gone.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-06-search-page.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-07-search-typed.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-08-search-result.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\M6_DISC_D10_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d10\\m6-d10-09-back-discover.png"
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "captured_at": "2026-12-15T08:27:24+00:00",
+  "host_today": "2026-12-15",
+  "discover_cache": {
+    "directory": "/Library/Caches/Discover",
+    "exists": true,
+    "files": [
+      {
+        "name": "section-artists.json",
+        "bytes": 5615,
+        "sha256": "81f701f44458e908dabe8e4ab61944e217aede776020c8d76b3b4dfd7cf64436",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:49+00:00",
+        "kind": "artists",
+        "count": 30,
+        "total": 8712
+      },
+      {
+        "name": "section-kuwoHot.json",
+        "bytes": 15526,
+        "sha256": "8cd13919b2f0fcabcfa9297ddcc39b4a05f15d1bd2695502a9e8d65bc78346a8",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:49+00:00",
+        "kind": "kuwoHot",
+        "count": 100,
+        "total": null
+      },
+      {
+        "name": "section-newReleases.json",
+        "bytes": 29421,
+        "sha256": "4ac0f01596939dbfdcbe283366cb4cd152a30a2f1afb270b19754d9648014c82",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:50+00:00",
+        "kind": "newReleases",
+        "count": 100,
+        "total": null
+      },
+      {
+        "name": "section-playlistSquare.json",
+        "bytes": 6964,
+        "sha256": "5699ed0f96b2d1a580c2497d655eb44412f47d5daef8cd31e5f706089869710e",
+        "parse_error": null,
+        "day": "2026-12-15",
+        "schema": 1,
+        "saved_at": "2026-12-15T08:26:50+00:00",
+        "kind": "playlistSquare",
+        "count": 30,
+        "total": 1758
+      }
+    ],
+    "section_days": {
+      "artists": "2026-12-15",
+      "newReleases": "2026-12-15",
+      "kuwoHot": "2026-12-15",
+      "playlistSquare": "2026-12-15"
+    },
+    "all_sections_present": true,
+    "all_sections_today": true,
+    "total_bytes": 57526
+  },
+  "sections": {
+    "artists": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 30,
+      "total": 8712,
+      "bytes": 5615,
+      "sha256": "81f701f44458e908dabe8e4ab61944e217aede776020c8d76b3b4dfd7cf64436",
+      "saved_at": "2026-12-15T08:26:49+00:00"
+    },
+    "newReleases": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 100,
+      "total": null,
+      "bytes": 29421,
+      "sha256": "4ac0f01596939dbfdcbe283366cb4cd152a30a2f1afb270b19754d9648014c82",
+      "saved_at": "2026-12-15T08:26:50+00:00"
+    },
+    "kuwoHot": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 100,
+      "total": null,
+      "bytes": 15526,
+      "sha256": "8cd13919b2f0fcabcfa9297ddcc39b4a05f15d1bd2695502a9e8d65bc78346a8",
+      "saved_at": "2026-12-15T08:26:49+00:00"
+    },
+    "playlistSquare": {
+      "present": true,
+      "day": "2026-12-15",
+      "count": 30,
+      "total": 1758,
+      "bytes": 6964,
+      "sha256": "5699ed0f96b2d1a580c2497d655eb44412f47d5daef8cd31e5f706089869710e",
+      "saved_at": "2026-12-15T08:26:50+00:00"
+    }
+  },
+  "images_cache": {
+    "directory": "/Library/Caches/Images",
+    "exists": true,
+    "file_count": 32,
+    "total_bytes": 1657610
+  },
+  "url_cache": {
+    "directory": "/Library/Caches/com.jz.musichelper",
+    "exists": false,
+    "db_files": [],
+    "data_directory": "/Library/Caches/com.jz.musichelper/fsCachedData",
+    "data_file_count": 0
+  },
+  "data": {
+    "favorites": {
+      "exists": true,
+      "count": 1,
+      "titles": [
+        "你比从前快乐"
+      ]
+    },
+    "recent_plays": {
+      "exists": true,
+      "count": 0,
+      "titles": []
+    },
+    "search_history": {
+      "exists": true,
+      "count": 0
+    },
+    "downloads": {
+      "exists": true,
+      "count": 1
+    },
+    "appearance": "system"
+  },
+  "legacy": {
+    "downloads_bytes": 1005858,
+    "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
+    "legacy_record_count": 688,
+    "file_counts": {
+      "Download/Music": 689,
+      "Download/Cover": 688,
+      "Download/Lyrics": 671
+    }
+  }
+}

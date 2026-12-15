@@ -1,0 +1,109 @@
+{
+  "case": "M6_DISC_PROBE",
+  "captured_at": "2026-12-15T16:30:57+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "probe-scroll-square",
+      "step": {
+        "id": "probe-scroll-square"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「歌单广场」@y=0.62"
+    },
+    {
+      "id": "probe-square-viewall",
+      "step": {
+        "id": "probe-square-viewall"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.630)"
+    },
+    {
+      "id": "probe-scroll-artists",
+      "step": {
+        "id": "probe-scroll-artists"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「歌手大全」@y=0.22"
+    },
+    {
+      "id": "probe-artists-viewall",
+      "step": {
+        "id": "probe-artists-viewall"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.230)"
+    },
+    {
+      "id": "probe-scroll-hot",
+      "step": {
+        "id": "probe-scroll-hot"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「酷我热歌榜」@y=0.22"
+    },
+    {
+      "id": "probe-tap-row0",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.05,
+          0.67,
+          0.95,
+          0.85
+        ],
+        "index": 0,
+        "skip": [
+          "酷我热歌榜",
+          "查看全部",
+          "每日更新"
+        ],
+        "id": "probe-tap-row0"
+      },
+      "ok": true,
+      "detail": "第 1 行「王菲」@(0.173,0.694)"
+    },
+    {
+      "id": "probe-queue-open",
+      "step": {
+        "id": "probe-queue-open"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.404,0.924)"
+    },
+    {
+      "id": "probe-queue-close",
+      "step": {
+        "id": "probe-queue-close"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-01-top.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-02-mid.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-03-square-module.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-04-square-page.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-05-artists-module.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-06-artists-page.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-07-hot-module.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-08-after-tap.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-09-player.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-10-queue.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\M6_DISC_PROBE_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\probe\\m6-probe-11-after-close.png"
+  ]
+}

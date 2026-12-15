@@ -1,6 +1,6 @@
 # v3-M6 施工计划：发现页
 
-> **片 1（发现页内核 + 酷我/本地纵切 + 最小图片管线）状态（2026-12-15）**：**进行中**——判据见 §1、契约见 §2、写盘归属见 §3。被验代码与证据待落码后回填。
+> **片 1（发现页内核 + 酷我/本地纵切 + 最小图片管线）状态（2026-12-15）**：**PASS** —— 被验代码 `6f5251e4`（CI run #56 四 job 全绿、53 条 UI 0 失败）；本机判据全过（18 闸 + 18 考试 + 673 tests 0 失败）；真机 D1–D11 + CLEANUP 16 轮全 PASS（`evidence/v3-M6/manifest.json` criteria 全 ok、device/discover 39 项 checks 全 true）；独立裁判 PASS（`evidence/v3-M6/judge-s1.md`，MUST_FIX 无）；证据索引 `evidence/v3-M6/S1-EVIDENCE-INDEX.md`。判据见 §1、契约见 §2、写盘归属见 §3；诚实缺口/发现见 §4/§5 与 FR-TRACE M6 段。
 > **片 2（Banner/网易/B 站/我的歌单 + 10 模块收口）状态**：**未开始**——判据草案见 §1.1。
 >
 > 依据：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md` §4.3/§4.5/§6/§12（M6 行）、
@@ -222,3 +222,10 @@
 - **离线轮手动操作要点**：开飞行模式后等 10 秒再开 App（首轮 13:43 切飞行 3 秒后开 App，无线电未断干净，内容其实联网取得）；录屏前不要在线打开 App；见走查清单顶部。
 - **歌手页每页实际 20 首**：酷我 `artistMusic` 请求 `rn=50`，真机实测每页返回 20 首（林俊杰：已显示 20/1223 → 显示更多 → 40/1223）；需求 FR-HOME-011 只要求分页加载，计划「50/页」是请求值（S1-12/D8 已注）。另：A–Z 字母胶囊 OCR 不可读，D9 脚本改为横滑到底后坐标点选 `Z`；Z 列表 30 个名字全是拼音 Z 首字母（周/张/郑/卓/甄/曾等）+ `Zyboy忠宇`，截图见 Z 橙色高亮。
 - **走查期间勿扰**：15:17 演练时一条 10086 短信横幅盖住队列顶部「来自歌单」，造成一次 OCR 误判；真机轮次前请开勿扰/专注并临时关闭通知横幅（走查清单顶部已写）。
+- **最终试跑（被验包 6f5251e4 / CI run #56）**：CI 四 job 全绿（simulator 53 tests 0 failures，含修复后的 `testOfflineShowsFailureRowsAndNoFakeRows`）；真机 D1–D11 + CLEANUP 共 16 轮全 PASS（D1/D3B/D4B/D5 离线为机主飞行模式录屏 + `discover_manual_verify.py` 抽帧 OCR）；证据 `evidence/v3-M6/manifest.json` 全部 criteria ok（device/discover checks 全 true、436 张截图）；索引 `evidence/v3-M6/S1-EVIDENCE-INDEX.md`；独立裁判 `evidence/v3-M6/judge-s1.md`。
+- **手动轮 manifest**：`discover_manual_verify.py` 增加 `--manifest-json/--case`，把 expect/forbid 结果写成 mtc_runner 同结构 `manifest.json`（`manual.video` / `manual.expect:*` / `manual.forbid:*`）：D1 14 条、D3B 6 条、D4B 5 条、D5 离线 5 条。
+- **播放后 `Cache.db` 的来源**：D2 快照 `url_cache.exists=false`；D6–D9 播放后 `Cache.db` 再出现，内容只有 `NowPlayingCenter` 用 `URLSession.shared` 取到的 3 条专辑封面（`notes/cache-db-after-playback.txt`），**不含发现接口响应**。属播放子系统（不在 M6-S1 范围），登记后续统一。
+- **自动补搜污染搜索历史（M2/M3 遗留，非本片判据）**：`SearchRescue` 复用带 `history` 的 `SearchEngine`，播放取流兜底时 `SearchEngine.search` 把「歌名 歌手」写进搜索历史（本轮 16:30:45「如愿 王菲」；`notes/auto-rescue-search-history.txt`）。D10 前在设置清空搜索历史，D10 后搜索历史只剩 'love' 1 条，CLEANUP 后 0。**本轮不改代码**（改了要重新出包+全部重跑）；建议后续片结构解：自动补搜不得写用户历史（SearchEngine 注入不带 history 的实例或 search 加 recordHistory 参数）并补单测。
+- **D9 细节**：字母胶囊 OCR 不可读；脚本横滑字母行 6 次到底后坐标点选 Z（截图橙色高亮）；`z-prefix-check.json` 用 pypinyin 核对 30 个名字全是拼音 Z（含姓氏「曾」= zeng）或 `Zyboy忠宇`；「显示更多」放在热门歌手页（林俊杰 1223 首，20→40）验证，Z 歌手页只验进页（避免遇到歌少的 Z 歌手）。
+- **D10 细节**：全局搜索用 HID `type love` 注入（中文拼音键盘逐键点会因候选条/动画丢键）；提交按钮小字靠 `mtc_runner.tap_text` 对带 `region` 的步骤改为区域放大 OCR 才能稳定找到。
+- **D5 跨天**：4 个 section 的 `day` 改为 `2026-12-14`（payload/savedAt 不变）；离线后 day/sha 保持（离线录屏 OCR 命中提示+旧内容）、在线重取后回 `2026-12-15` 且 savedAt/sha 全变、提示消失。
