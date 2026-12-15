@@ -844,9 +844,17 @@ final class DiscoverUITests: XCTestCase {
         return app.descendants(matching: .any).matching(predicate).firstMatch
     }
 
-    private func hasText(containing text: String) -> Bool {
+    /// `ignoringRecent`：本地最近播放（D-15 允许离线显示，来自本机播放记录）里的歌名不算「假数据」。
+    /// 同一模拟器里前面用例播过的夹具歌会留在最近播放里（如 Demo 新歌 001），故按 identifier 排除 recent 卡片/行。
+    private func hasText(containing text: String, ignoringRecent: Bool = false) -> Bool {
         let predicate = NSPredicate(format: "label CONTAINS %@", text)
-        return app.descendants(matching: .any).matching(predicate).count > 0
+        let query = app.descendants(matching: .any).matching(predicate)
+        if !ignoringRecent {
+            return query.count > 0
+        }
+        return query.allElementsBoundByIndex.contains { element in
+            !element.identifier.hasPrefix("discover.recent") && !element.identifier.hasPrefix("recent.")
+        }
     }
 
     private func waitForText(containing text: String, timeout: TimeInterval = 8) -> Bool {
@@ -1150,8 +1158,8 @@ final class DiscoverUITests: XCTestCase {
     private func assertNoFixtureFakeRows(file: StaticString = #filePath, line: UInt = #line) {
         for fake in ["Demo 热歌", "Demo 新歌", "Demo 全部歌手", "Demo 华语歌手",
                      "Demo 热门歌单", "Demo 最新歌单", "Demo 歌单曲", "Demo 歌曲"] {
-            XCTAssertFalse(hasText(containing: fake),
-                           "离线场景出现了夹具假数据：\(fake)", file: file, line: line)
+            XCTAssertFalse(hasText(containing: fake, ignoringRecent: true),
+                           "离线场景出现了夹具假数据：\(fake)（仅排除本地最近播放）", file: file, line: line)
         }
     }
 

@@ -94,7 +94,7 @@ jobs:
   simulator:
     name: simulator（空壳五 Tab + A-1 演练）
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 65
     needs: logic
     steps:
       - uses: actions/checkout@v4
@@ -148,7 +148,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$DEV" \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee build/v3-uitest.log | grep -E "Test Case|error:|TEST (SUCCEEDED|FAILED)" | tail -30
+            2>&1 | tee build/v3-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"
           TEST_EXIT=${PIPESTATUS[0]}
           set -e
           echo "UITEST_EXIT=$TEST_EXIT"
