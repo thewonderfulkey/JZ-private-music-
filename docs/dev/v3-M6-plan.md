@@ -317,7 +317,7 @@
 | 代码 commit/push | ✅ `c384d56f`（S2 主体）+ `003cd408`（pbxproj 引号修复 + 检查器规则）；branch `v3/m5-library` |
 | 工作区干净（S2 范围） | ✅ S2 源/测试/工具/文档/场景已提交；仅历史遗留未跟踪文件（archive/probes/work 等，赛前既有，不属 S2）未入库 |
 | `verify.sh` 本机全绿 | ✅ 19 闸 + 19 考试（含 G23）+ pbxproj 95 对象/3 target + `swift test` **790 / 0 failures**（基线 790，0 skip）；证据 `evidence/v3-M6/{local-verify,gates,swift-test}.txt` |
-| G23 变异演练 | ✅ M1–M5 预期红；副本 `build/g23-drill`；日志 `evidence/v3-M6/g23-identity-drill.log`（HEAD=`c384d56f`） |
+| G23 变异演练 | ✅ M1–M5 预期红；副本 `build/g23-drill`；日志 `evidence/v3-M6/g23-identity-drill.log`（HEAD=`71e212c8`，173.4s；最终代码重跑） |
 | 全量改动 Swift 语法 | ✅ `swiftc -parse` 0 错（含 UI/Demo/UITests；本机无 Xcode，UI 首次编译以 CI 为准） |
 | CI 四 job（run #60，`71e212c8`，id `49561339968`） | ✅ **四 job 全 success**：gates（19 闸+19 考试+pbxproj 95 对象+旧线冻结）/ logic（790 tests ≥ 基线 790）/ simulator（build + A-1 + 74 UI 0 失败 0 跳过 + 16 张关键截图）/ ipa（`JZ-Music-v2.5.0-71e212c8-r60-ios-unsigned.ipa`，2.5.0(1)） |
 | 真机准备 | ✅ `docs/dev/v3-M6-S2-device-checklist.md` v1.0（仅余 10 项坐标/区域 TBD 待 PROBE/D12 校准）；12 个 `M6_DISC_*.json` 场景；`evidence_v3.py` S2 entry（71 必选 + 可选共 80 checks 自测通过；真实 S1 entry 仍 ok 39 checks/16 runs）；`device_discover_evidence.py` S2 命令自测（banner 4/netease 9/playlists/detail/bili 20+30 等）；`discover_source_snapshot.py --sources`（7 GET 计划，未联网）；`judge-v3.md` M6-S2 段 |

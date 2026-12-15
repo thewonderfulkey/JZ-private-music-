@@ -13,7 +13,8 @@
 | CI #59 修复 commit | `71e212c8`（未解析用例 identifier 改回整页 `discover.bili.row`、网易子行改 `scrollToHittable`；workflow 只导出关键截图/日志、去 xcresult/录屏） |
 | pbxproj 修复 commit | `003cd408`（`AppContainer+Discover.swift` 路径加引号 + `check_pbxproj_v3.py` 未引号特殊字符规则） |
 | 被验代码（最终） | `71e212c8`（= `c384d56f` + `003cd408` + `cd4b2e7f` + `71e212c8`；**不含**后续仅证据/文档/工具的提交） |
-| CI（iOS v3） | run **#60**（`71e212c8`，run id `49561339968`）：**四 job 全 success**（gates/logic/simulator/ipa）；`v3-uitest.log` **74 tests / 0 failures / 0 skipped**；`ci/run.json` / `ci/jobs.json` 真机阶段 `ci_fetch_v3.py` 取回后落盘 |
+| 证据/文档提交 | `9d88b4c2`（`[skip ci]`；被验代码仍 `71e212c8`；本轮 CI run #60 已取回本目录） |
+| CI（iOS v3） | run **#60**（`71e212c8`，run id `49561339968`）：**四 job 全 success**（gates/logic/simulator/ipa）；`v3-uitest.log` **74 tests / 0 failures / 0 skipped**；`ci/run.json` / `ci/jobs.json` 已落盘（本提交） |
 | 本机判据 | `local-verify.txt`（`bash tools/dev/verify.sh` 全绿，最终代码重跑）、`gates.txt`（19 闸 + 19 考试 + pbxproj 95 对象/3 target）、`swift-test.txt`（**790 tests / 0 failures**，基线 `test_baseline.txt` = 790） |
 | G23 变异演练 | `g23-identity-drill.log`（本机 WSL，HEAD=`71e212c8`，副本 `build/g23-drill`；M1 `case bilibili`→R1a 红；M2 `.local`→`.kuwo`→R2a+单测红；M3 去 seed→R3e+单测红；M4 seed 重建 DisplayedTrack→R2e+单测红；M5 Feature `resolvedRows`→R4 红） |
 | 断言基线 | `min_tests=790`（S1 673 → S2 790；增量 117） |
