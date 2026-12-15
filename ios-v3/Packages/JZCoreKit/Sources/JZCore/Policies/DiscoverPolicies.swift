@@ -540,6 +540,12 @@ public enum DiscoverCopy {
         "第\(period)期 · \(dateText)"
     }
 
+    /// B 站往期 sheet 年份分组头：`2026 年`（不分组千分位；视图必须用 `Text(verbatim:)` 渲染，
+    /// 否则 SwiftUI `LocalizedStringKey` 的 Int 插值会把 2026 格式化成 `2,026`；UI 用例钉「2026 年」）。
+    public static func biliPeriodYear(_ year: Int) -> String {
+        "\(year) 年"
+    }
+
     public static func biliChartMeta(_ count: Int) -> String {
         "共 \(count) 首 · \(bilibiliChartSource)"
     }

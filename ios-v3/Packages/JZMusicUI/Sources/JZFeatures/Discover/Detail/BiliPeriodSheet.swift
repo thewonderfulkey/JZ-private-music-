@@ -29,9 +29,12 @@ struct BiliPeriodSheet: View {
                             row(period)
                         }
                     } header: {
-                        Text("\(section.year) 年")
+                        // 用 `Text(verbatim:)`：SwiftUI `LocalizedStringKey` 的 Int 插值会给 2026 加千分位
+                        // （显示成「2,026 年」，UI 用例按「2026 年」断言；S2 首跑实测踩过）。
+                        Text(verbatim: DiscoverCopy.biliPeriodYear(section.year))
                             .font(Typography.caption)
                             .foregroundStyle(Palette.secondaryText)
+                            .accessibilityLabel(Text(verbatim: DiscoverCopy.biliPeriodYear(section.year)))
                             .accessibilityIdentifier("discover.bili.periods.year.\(section.year)")
                     }
                 }

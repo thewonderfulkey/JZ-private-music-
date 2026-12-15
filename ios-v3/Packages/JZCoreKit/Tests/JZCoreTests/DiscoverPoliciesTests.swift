@@ -328,6 +328,8 @@ final class DiscoverPoliciesTests: XCTestCase {
                        "第56期 · 12月8日更新")
         XCTAssertEqual(DiscoverCopy.biliPeriodRow(period: 56, dateText: "12月8日"),
                        "第56期 · 12月8日")
+        XCTAssertEqual(DiscoverCopy.biliPeriodYear(2026), "2026 年", "年份分组头不得带千分位（2,026）")
+        XCTAssertEqual(DiscoverCopy.biliPeriodYear(2025), "2025 年")
         XCTAssertEqual(DiscoverCopy.biliChartMeta(20), "共 20 首 · Bilibili全站音乐榜")
         XCTAssertEqual(DiscoverCopy.biliHeatText(64_000), "6.4万热")
         XCTAssertEqual(DiscoverCopy.biliHeatText(9_999), "9999热")

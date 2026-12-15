@@ -94,7 +94,9 @@ jobs:
   simulator:
     name: simulator（空壳五 Tab + A-1 演练）
     runs-on: macos-15
-    timeout-minutes: 65
+    # S2：Discover UITests 16→37 条；run #58 实测 Discover 套件 42.7min + 其余套件约 15min + 构建约 9min，
+    # 65min 上限在第 54/74 条迟到被取消（不是失败）。抬到 100min 覆盖全量 74 条 + 余量。
+    timeout-minutes: 100
     needs: logic
     steps:
       - uses: actions/checkout@v4

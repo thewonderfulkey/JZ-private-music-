@@ -1,7 +1,7 @@
 # v3-M6 施工计划：发现页
 
 > **片 1（发现页内核 + 酷我/本地纵切 + 最小图片管线）状态（2026-12-15）**：**PASS** —— 被验代码 `6f5251e4`（CI run #56 四 job 全绿、53 条 UI 0 失败）；本机判据全过（18 闸 + 18 考试 + 673 tests 0 失败）；真机 D1–D11 + CLEANUP 16 轮全 PASS（`evidence/v3-M6/manifest.json` criteria 全 ok、device/discover 39 项 checks 全 true）；独立裁判 PASS（`evidence/v3-M6/judge-s1.md`，MUST_FIX 无）；证据索引 `evidence/v3-M6/S1-EVIDENCE-INDEX.md`。判据见 §1、契约见 §2、写盘归属见 §3；诚实缺口/发现见 §4/§5 与 FR-TRACE M6 段。
-> **片 2（Banner/网易/B 站/我的歌单 + 10 模块收口）状态（2026-12-15）**：**进行中**——判据定稿见 §1.1、S2 口径见 §0.2、文件归属见 §3.1；**真机前停止线**见 §6（代码/本机/CI 全绿 + 清单场景就绪即停，等机主接手机做真机与证据包）。
+> **片 2（Banner/网易/B 站/我的歌单 + 10 模块收口）状态（2026-12-15，真机前）**：**代码/本机判据完成，CI 复跑中**——代码 `c384d56f` + pbxproj 修复 `003cd408`（CI run #57 暴露 `path = AppContainer+Discover.swift` 未加引号被 Xcode 旧式 plist 拒绝 → 已加引号并给 `check_pbxproj_v3.py` 补规则）；本机 `verify.sh` 全绿（19 闸 + 19 考试、790 tests/0 失败、pbxproj 95 对象）；G23 变异演练 M1–M5 红证（`evidence/v3-M6/g23-identity-drill.log`，HEAD=c384d56f）；`DiscoverUITests` 16→37（UI 53→74）；真机清单 v1.0 + 28 场景 + evidence S2 checks 就绪。**按老板指令停在真机前**：CI 四 job 全绿后报告，真机 D12–D18 / 证据包 / 独立裁判等机主接手机后下一段做。判据见 §1.1、口径见 §0.2、归属见 §3.1、发现见 §5.1、停止线见 §6。
 >
 > 依据：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md` §4.3/§4.5/§6/§12（M6 行）、
 > 需求 §5.2 FR-HOME-001~014、§9 D-09/D-11/D-12/D-14/D-15/D-22、§10 验收与回归矩阵；
@@ -262,6 +262,12 @@
 
 ### 5.1 S2 发现与落地记录（2026-12-15，真机前）
 
+- **CI run #57（`c384d56f`）暴露并修掉的一处真坑**：gates/logic 绿；ipa/simulator 红在 `xcodebuild: Unable to read project ... missing semicolon in dictionary on line 78` —— `pbxproj` 里 `path = AppContainer+Discover.swift;` 未加引号，Xcode 旧式 plist 解析器不认 `+`。**结构修**：`003cd408` 把 path 改为 `"AppContainer+Discover.swift"`，并给 `tools/ios/check_pbxproj_v3.py` 新增 `check_unquoted_paths`（未加引号的 `path =` 只允许 `[A-Za-z0-9_./-]`；先红后绿实证：旧行被新检查器判红 → 加引号后 95 对象通过），以后这类错误在本地/CI gates 就红、不再等 Xcode。
+- **CI run #58（`003cd408`）**：gates ✅ / logic ✅ / ipa ✅（pbxproj 引号修复生效，device Release 编译+出包闸通过）；**simulator 红** = 65min 上限到点被取消 + 3 条 UI 用例失败（跑完 Discover 37 条 + 其余 17 条，第 54/74 条被取消；Discover 套件实测 42.7min、全量 UI 预估约 60min、job 约 72min）。修复（CI run #59 复跑）：
+  1. **`testBilibiliPeriodSheetSwitchesPeriod` 失败（「2026 年」缺失）**：SwiftUI `Text("\(section.year) 年")` 走 `LocalizedStringKey` 的 Int 插值，把 2026 格式化成 `2,026 年` → 年份分组头结构化：`DiscoverCopy.biliPeriodYear(_:)`（文案唯一处 + 单测钉 `2026 年`）+ `BiliPeriodSheet` 改用 `Text(verbatim:)` + 显式 `accessibilityLabel`；UI 用例仍按「2026 年 / 2025 年」断言。
+  2. **`testModulesAppearInD09Order` 失败（Failed to get matching snapshot）**：`frameOrderedSections` 先 `.exists` 再取 `.frame`，Banner `TabView` 自动轮播/懒加载刷新树时出现快照竞态 → 改为**一次** `app.snapshot()` 遍历 identifier/frame（不再逐元素查询）。
+  3. **`testBilibiliUnresolvedSeedKeepsRowAndMessage` 失败（首行 20s 未出现，紧随上一条失败之后；失败行/页头均为否，疑似前一条带 sheet 失败后的级联/负载抖动）**：首行等待 20→30s，失败信息带失败行/页头/计数诊断；待 run #59 观察是否复现（若复现再查页面实际态）。
+  4. **simulator `timeout-minutes` 65→100**（`.github/workflows/ios-v3.yml`；S2 Discover 37 条长页滚动实测 42.7min，65min 不够；100min 覆盖全量 74 条 + 余量）。
 - **G23「B站展示身份」铸闸 + 变异演练**：独立 G23（`tools/gates/g23_bili_identity.py` + 考试；闸数 18→19、考试 18→19；G22 经 `gate_util` 共享件重构后行为不变）。规则 R1 `MusicPlatform` 封闭 5 case / R2 B 站行展示身份（`.local`+榜单字段+合成 id、禁回写助手、provider/Playback/Player/Features/App 不得造 B 站行）/ R3 取流种子唯一通道（Feature/Network 禁构造；Playback/Download 必须注入 `TrackSeedProviding` 且 `PlaybackTarget` 带非 nil seed）/ R4 Feature 的 Discover 层不得持有 `resolved*/seed*`/`unresolved*`/`visibleSongs` 等 / R5 B 站 seed 不自造同曲判定（走 `IdentityEngine`）。变异演练（本机 WSL，副本 `build/g23-drill/`，不动工作树）：M1 `case bilibili` → R1a 红；M2 B 站行 `.local`→`.kuwo` → R2a + `BiliPeriodRulesTests` 红；M3 `PlaybackTarget(display:)` 去 seed → R3e + `PlaybackEngineTests` 红；M4 用 seed 重建 `DisplayedTrack` → R2e + 同单测红（display/封面/trackID 被覆盖）；M5 Feature 注入 `resolvedRows` → R4 红；日志 `build/g23-identity-drill.log`（commit 后重跑对齐 sha）。
 - **拆类型满足 G06**：`AppContainer` 448 行 → 发现装配拆 `ios-v3/App/AppContainer+Discover.swift`（extension，独立计行；pbxproj 登记：95 对象/3 target）；`DiscoverFeedEngine` 487 行 → 子行状态机拆 `JZDomain/Discover/DiscoverSubRowTracker.swift`（独立类型，引擎委托）。`DemoDiscover.swift` 592 行（<600）；S2 夹具在 `ios-v3/App/DemoDiscoverS2.swift`（pbxproj 登记）。
 - **子行（网易歌单）**：引擎 `DiscoverSubRowLoader`/`DiscoverSubRowSnapshot`/`DiscoverSubRowDisplayPolicy`；`DiscoverScreen` 把子行作为 `playlistSquare` 之后的**平行兄弟块**渲染（酷我内容/失败/骨架都显示，`FAIL=all` 时失败行也出现）；`dismissSubRow` 允许 `.failed` 与空数据失败行（`.loaded([])`/`.stale([])`，策略都映射失败行），关闭仅本次会话、不持久化、不刷新复活、不影响酷我与广场网易来源。
@@ -297,3 +303,17 @@
 6. 停在真机前，向老板报告：CI run 号、本机判据、真机清单入口、需要老板做什么（装包/飞行模式/录屏）+ 未验项。
 
 **本轮不做（下一段/后续）**：真机 D12–D18 执行与录屏/截图/快照、证据包 `evidence/v3-M6/` 的 S2 轮次与 manifest、独立裁判、最终包发群；IMP 歌单导入；`FR-SRCH-012/013`；iPad/M7。
+
+### 6.1 真机前自检（2026-12-15，结果）
+
+| 项 | 结果 |
+|---|---|
+| 代码 commit/push | ✅ `c384d56f`（S2 主体）+ `003cd408`（pbxproj 引号修复 + 检查器规则）；branch `v3/m5-library` |
+| 工作区干净（S2 范围） | ✅ S2 源/测试/工具/文档/场景已提交；仅历史遗留未跟踪文件（archive/probes/work 等，赛前既有，不属 S2）未入库 |
+| `verify.sh` 本机全绿 | ✅ 19 闸 + 19 考试（含 G23）+ pbxproj 95 对象/3 target + `swift test` **790 / 0 failures**（基线 790，0 skip）；证据 `evidence/v3-M6/{local-verify,gates,swift-test}.txt` |
+| G23 变异演练 | ✅ M1–M5 预期红；副本 `build/g23-drill`；日志 `evidence/v3-M6/g23-identity-drill.log`（HEAD=`c384d56f`） |
+| 全量改动 Swift 语法 | ✅ `swiftc -parse` 0 错（含 UI/Demo/UITests；本机无 Xcode，UI 首次编译以 CI 为准） |
+| CI 四 job（run #58，`003cd408`） | gates ✅；logic（macOS runner 排队中）→ simulator → ipa；**CI 全绿后本行回填** |
+| 真机准备 | ✅ `docs/dev/v3-M6-S2-device-checklist.md` v1.0（仅余 10 项坐标/区域 TBD 待 PROBE/D12 校准）；12 个 `M6_DISC_*.json` 场景；`evidence_v3.py` S2 entry（71 必选 + 可选共 80 checks 自测通过；真实 S1 entry 仍 ok 39 checks/16 runs）；`device_discover_evidence.py` S2 命令自测（banner 4/netease 9/playlists/detail/bili 20+30 等）；`discover_source_snapshot.py --sources`（7 GET 计划，未联网）；`judge-v3.md` M6-S2 段 |
+| 文档/归档 | ✅ 计划 §0.2/§1.1/§5.1/§6、`FR-TRACE` M6 片 2 段、`evidence/v3-M6/S2-EVIDENCE-INDEX.md`（真机前草稿）、`s1-archive/`（S1 关键元数据 + README） |
+| 已知未验 | ⏳ CI 全绿（本次报告前确认）；真机 D12–D18、S2 manifest、独立裁判（下一段，等机主接手机） |

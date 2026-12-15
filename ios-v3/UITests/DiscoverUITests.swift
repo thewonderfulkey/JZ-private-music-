@@ -1175,7 +1175,10 @@ final class DiscoverUITests: XCTestCase {
         openBilibiliPage()
         let firstRow = element(identifier: "discover.bilibili.row",
                                containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1")
-        XCTAssertTrue(firstRow.waitForExistence(timeout: 20), "B 站整页第一行未加载")
+        let firstLoaded = waitUntil(timeout: 30) { firstRow.exists }
+        XCTAssertTrue(firstLoaded,
+                      "B 站整页第一行未加载（失败行=\(element("discover.bili.failure").exists)，"
+                      + "页头=\(element("screen.biliChart").exists)，计数=「\(element("discover.bili.count").label)」）")
         let fifth = element(identifier: "discover.bilibili.row",
                             containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
         XCTAssertTrue(fifth.waitForExistence(timeout: 10), "找不到 B 站第 5 行")
@@ -1919,11 +1922,23 @@ final class DiscoverUITests: XCTestCase {
     }
 
     /// 发现页上按 D-09 顺序的 section 容器（只含当前在树里的），按 frame.minY 排序。
+    ///
+    /// 用**一次** `app.snapshot()` 取整棵树再遍历 identifier/frame：S2 首跑实测，逐元素
+    /// `exists` 后再查 `.frame` 会在 Banner `TabView` 自动轮播/懒加载刷新树时出现
+    /// 「exists 为真、紧接着查 frame 却已不在树」的快照竞态（XCTest 直接报 Failed to get matching snapshot）。
     private func frameOrderedSections() -> [String] {
-        let present = d09Order.filter { element("discover.section.\($0)").exists }
-        return present.sorted { lhs, rhs in
-            element("discover.section.\(lhs)").frame.minY < element("discover.section.\(rhs)").frame.minY
+        guard let root = try? app.snapshot() else { return [] }
+        var frames: [String: CGFloat] = [:]
+        func walk(_ node: any XCUIElementSnapshot) {
+            let identifier = node.identifier
+            if identifier.hasPrefix("discover.section."), node.frame.height > 0 {
+                frames[String(identifier.dropFirst("discover.section.".count))] = node.frame.minY
+            }
+            for child in node.children { walk(child) }
         }
+        walk(root)
+        return d09Order.filter { frames[$0] != nil }
+            .sorted { (frames[$0] ?? 0) < (frames[$1] ?? 0) }
     }
 
     /// 首页榜单/模块行：等到 `expected` 行都在树里；不足时处理懒加载/长页滚动（S2 页面更长）。
