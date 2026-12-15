@@ -166,7 +166,7 @@ jobs:
           fi
           grep -qE "Executed 1 test, with 0 failures" build/v3-uitest.log
 
-      - name: 导出播放页截图（M4 证据）
+      - name: 导出关键截图（M4 播放页 + S2 发现页；xcresult/录屏不进 artifact）
         if: always()
         run: |
           set -euo pipefail
@@ -181,29 +181,67 @@ jobs:
           import json
           import pathlib
           import shutil
+          import subprocess
 
           root = pathlib.Path("evidence-v3-shots/xc")
           manifest = root / "manifest.json"
           if not manifest.is_file():
-              raise SystemExit("没有 manifest.json，跳过")
-          wanted = ("player-cover", "player-lyrics")
+              print("没有 manifest.json，跳过截图导出")
+              raise SystemExit(0)
+          out = pathlib.Path("evidence-v3-shots")
+          discover = out / "discover"
+          discover.mkdir(parents=True, exist_ok=True)
+          player_wanted = ("player-cover", "player-lyrics")
+          # S2：选关键发现页截图（attachScreen 名→英文 slug）；xcresult/录屏（run #59 实测 549MB）不随 artifact/仓库提交。
+          discover_wanted = {
+              "发现-Banner轮播": "banner-rotation",
+              "发现-Banner-网易歌单详情": "banner-netease-detail",
+              "发现-网易热歌整页-搜索005": "netease-hot-search",
+              "发现-网易热歌-重试恢复": "netease-hot-retry",
+              "发现-网易歌单-详情动作与搜索": "netease-playlist-detail",
+              "发现-网易子行-重试恢复": "netease-subrow-retry",
+              "发现-广场网易来源": "square-netease-source",
+              "发现-B站热歌-展示身份-队列20": "bilibili-identity-queue",
+              "发现-B站-解析失败保留行": "bilibili-unresolved-seed",
+              "发现-B站整页-二创榜": "bilibili-creation",
+              "发现-B站整页-往期185": "bilibili-period-185",
+              "发现-stale旧内容与提示": "stale-content",
+              "发现-离线失败行": "offline-failure-rows",
+              "发现-深色-S2模块": "dark-s2",
+              "发现-模块顺序": "modules-order",
+              "发现-缓存首帧": "cached-first-frame",
+          }
           data = json.loads(manifest.read_text())
           exported = 0
           for test in data:
               for item in test.get("attachments", []):
-                  name = item.get("suggestedHumanReadableName") or item.get("name") or ""
+                  name = (item.get("suggestedHumanReadableName") or item.get("name") or "").strip()
                   source = item.get("exportedFileName") or item.get("fileName") or ""
                   if not source:
                       continue
-                  for want in wanted:
+                  src = root / source
+                  if not src.is_file():
+                      continue
+                  for want in player_wanted:
                       if want in name:
-                          src = root / source
-                          if src.is_file():
-                              dst = pathlib.Path("evidence-v3-shots") / f"{want}.png"
-                              shutil.copyfile(src, dst)
-                              print(f"shot {dst}")
-                              exported += 1
+                          dst = out / f"{want}.png"
+                          shutil.copyfile(src, dst)
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in discover_wanted.items():
+                      if want in name:
+                          dst = discover / f"{slug}.png"
+                          shutil.copyfile(src, dst)
+                          # 长边压到 1400px（证据可读即可，控 artifact/仓库体积）；sips 失败不致命。
+                          try:
+                              subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
+                          except Exception as exc:  # noqa: BLE001
+                              print(f"sips skip {dst}: {exc}")
+                          print(f"shot {dst}")
+                          exported += 1
           print(f"exported={exported}")
+          # 录屏/整份 xcresult 附件删掉：只留选中的关键截图；失败用例的录屏不再随 artifact 上传。
+          shutil.rmtree(root, ignore_errors=True)
           PY
 
       - name: 上传模拟器证据
@@ -216,7 +254,6 @@ jobs:
             build/v3-sim-build.log
             build/v3-uitest.log
             build/a1-*.log
-            build/DerivedData/Logs/Test/*.xcresult
           if-no-files-found: warn
           retention-days: 30
 

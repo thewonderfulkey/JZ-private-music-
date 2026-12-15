@@ -1173,13 +1173,14 @@ final class DiscoverUITests: XCTestCase {
     func testBilibiliUnresolvedSeedKeepsRowAndMessage() {
         launch(["JZ_DISCOVER_BILI_UNRESOLVED": "1"])
         openBilibiliPage()
-        let firstRow = element(identifier: "discover.bilibili.row",
+        // 整页行 identifier 是 `discover.bili.row`（`discover.bilibili.row` 是首页模块行，别混）。
+        let firstRow = element(identifier: "discover.bili.row",
                                containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1")
         let firstLoaded = waitUntil(timeout: 30) { firstRow.exists }
         XCTAssertTrue(firstLoaded,
                       "B 站整页第一行未加载（失败行=\(element("discover.bili.failure").exists)，"
                       + "页头=\(element("screen.biliChart").exists)，计数=「\(element("discover.bili.count").label)」）")
-        let fifth = element(identifier: "discover.bilibili.row",
+        let fifth = element(identifier: "discover.bili.row",
                             containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
         XCTAssertTrue(fifth.waitForExistence(timeout: 10), "找不到 B 站第 5 行")
         revealAndTap(fifth, maxSwipes: 10)
@@ -1200,7 +1201,7 @@ final class DiscoverUITests: XCTestCase {
                          origin: "来自榜单")
         closeQueueSheet()
         closePlayer()
-        XCTAssertTrue(element(identifier: "discover.bilibili.row",
+        XCTAssertTrue(element(identifier: "discover.bili.row",
                               containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5").waitForExistence(timeout: 10),
                       "解析失败后榜单行应保留（不删行）")
         attachScreen("发现-B站-解析失败保留行")
@@ -1460,7 +1461,10 @@ final class DiscoverUITests: XCTestCase {
                       "歌单广场后没有网易歌单子行卡")
         let cards = elements("discover.neteasePlaylist.card")
         XCTAssertEqual(cards.count, 8, "首页网易歌单子行应显示 8 张卡，实际 \(cards.count)")
-        let firstCard = hittableElement("discover.neteasePlaylist.card", containing: "Demo 网易歌单 001", timeout: 15)
+        // 子行紧跟歌单广场之后，可能刚到屏外/被 TabBar 挡住：滚到「可点」再断言（run #59 曾因只等不滚而偶发红）。
+        let firstCard = scrollToHittable("discover.neteasePlaylist.card",
+                                         containing: "Demo 网易歌单 001",
+                                         maxSwipes: 10, timeout: 15)
         XCTAssertTrue(firstCard.exists && firstCard.isHittable, "子行没有可点的第一张卡")
         XCTAssertEqual(firstCard.label, "Demo 网易歌单 001 55 首", "子行卡 label 应为「名称 N 首」")
         XCTAssertTrue(hasText(containing: "55 首"), "子行卡应显示首数「55 首」")
