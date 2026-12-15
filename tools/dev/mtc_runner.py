@@ -174,8 +174,13 @@ class MtcRunner:
         needle = text.replace(" ", "").lower()
         while time.monotonic() < deadline:
             path = await self.capture()
-            items = [it for it in mtc_probe.ocr_items(path)
-                     if needle in mtc_probe._norm(it["text"]).lower()]
+            # 指定 region 时按区域放大 OCR：小字（搜索按钮、计数行）整屏 OCR 容易漏认。
+            if region:
+                items = [it for it in mtc_probe.ocr_region(path, region)
+                         if needle in mtc_probe._norm(it["text"]).lower()]
+            else:
+                items = [it for it in mtc_probe.ocr_items(path)
+                         if needle in mtc_probe._norm(it["text"]).lower()]
             items = [it for it in items if self._in_region(it, region)]
             if items and step.get("near"):
                 # 同名控件很多时（「查看全部」），只认同一条横线上的那个：

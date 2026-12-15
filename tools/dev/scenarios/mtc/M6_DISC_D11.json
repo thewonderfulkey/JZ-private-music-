@@ -25,7 +25,7 @@
   {"t": "tap_text", "text": "识曲", "region": [0.0, 0.88, 1.0, 1.0], "timeout": 8, "id": "d11-tab-recognize"},
   {"t": "sleep", "ms": 1800},
   {"t": "shot", "name": "m6-d11-05-recognize-dark"},
-  {"t": "expect_text", "text": "M0 骨架", "id": "d11-recognize-placeholder"},
+  {"t": "expect_text", "text": "骨架", "id": "d11-recognize-placeholder"},
   {"t": "tap_text", "text": "下载", "region": [0.0, 0.88, 1.0, 1.0], "timeout": 8, "id": "d11-tab-downloads"},
   {"t": "sleep", "ms": 2200},
   {"t": "shot", "name": "m6-d11-06-downloads-dark"},

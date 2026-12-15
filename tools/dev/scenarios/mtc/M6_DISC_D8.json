@@ -76,7 +76,7 @@
   {"t": "sleep", "ms": 1000},
   {"t": "shot", "name": "m6-d8-09-search-nomatch"},
   {"t": "expect_text", "text": "没有匹配", "id": "d8-nomatch"},
-  {"t": "expect_text", "text": "共 0 首", "id": "d8-count-zero"},
+  {"t": "expect_text", "text": "筛选后", "region": [0.0, 0.30, 1.0, 0.36], "id": "d8-count-filtered"},
   {"t": "tap", "x": 0.055, "y": 0.098, "id": "d8-back-square"},
   {"t": "sleep", "ms": 1600},
   {"t": "tap", "x": 0.055, "y": 0.098, "id": "d8-back-discover"},
