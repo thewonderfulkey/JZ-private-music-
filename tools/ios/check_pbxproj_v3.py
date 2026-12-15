@@ -7,7 +7,8 @@
   ④ 本地 Swift 包相对路径存在且带 Package.swift；product 依赖名与包内 products 对得上；
   ⑤ Widget appex 被 App 的 Embed 阶段嵌入、Widget target 被 App 依赖；
   ⑥ Info.plist 能解析且版本引用单一源（Version.xcconfig），pbxproj 里不写死版本号；
-  ⑦ 引用的源码/plist/资源文件真实存在；目录里的 .swift 都挂了编译。
+  ⑦ 引用的源码/plist/资源文件真实存在；目录里的 .swift 都挂了编译；
+  ⑧ 未加引号的 `path = ...;` 只允许 `[A-Za-z0-9_./-]`（`+`/空格等必须加双引号，否则 Xcode 旧式 plist 解析失败）。
 
 用法：python tools/ios/check_pbxproj_v3.py [--root .]
 退出码 0 = 通过。
@@ -132,7 +133,25 @@ def parse(root: Path) -> tuple[str, list[str]]:
 
     problems.extend(check_files(root, src))
     problems.extend(check_versions(root, src))
+    problems.extend(check_unquoted_paths(src))
     return src, problems
+
+
+def check_unquoted_paths(src: str) -> list[str]:
+    """pbxproj 是旧式 plist：未加引号的 path 只允许安全字符集；`+`/空格等会让 Xcode 报
+    `missing semicolon in dictionary`（CI run #57 实际踩过：`AppContainer+Discover.swift`）。
+    本地检查器必须与 Xcode 解析口径一致：特殊字符路径必须加双引号。"""
+    problems: list[str] = []
+    pattern = re.compile(r"isa = PBX(?:FileReference|Group|VariantGroup);[^\n]*?\bpath = ([^;]+);")
+    for match in pattern.finditer(src):
+        raw = match.group(1).strip()
+        if raw.startswith('"') and raw.endswith('"'):
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9_./-]+", raw):
+            problems.append(
+                f"pbxproj 未加引号的 path 含特殊字符：{raw} —— 旧式 plist 会解析失败"
+                "（Xcode: missing semicolon in dictionary）；请写成 path = \"...\" 或改用安全文件名")
+    return problems
 
 
 def product_dependencies(src: str) -> list[str]:

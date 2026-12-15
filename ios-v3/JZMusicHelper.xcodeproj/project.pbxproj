@@ -75,7 +75,7 @@
 		AA0000000000000000000015 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* DemoDiscover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDiscover.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AD /* DemoDiscoverS2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDiscoverS2.swift; sourceTree = "<group>"; };
-		AA00000000000000000000AB /* AppContainer+Discover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer+Discover.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AB /* AppContainer+Discover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Discover.swift"; sourceTree = "<group>"; };
 		AA000000000000000000009E /* DemoDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDownload.swift; sourceTree = "<group>"; };
 		AA0000000000000000000016 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		AA0000000000000000000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
