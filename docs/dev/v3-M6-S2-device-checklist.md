@@ -2,7 +2,7 @@
 
 > 状态：**v1.0 定稿（2026-12-15）**——C 线（ui-recon）最终 identifiers/copy 表（`work/m6-s2-ui-plan.md` §9）已对齐；场景 JSON 落盘；`evidence_v3.py`/`device_discover_evidence.py` 的 checks/关键词已同步。**仅剩真机坐标/区域待 PROBE/D12 校准**（见 §5 末尾 TBD 列表）；真机 D 轮/证据包/独立裁判在下一段（机主接手机后）。
 > 目标：按 `docs/dev/v3-M6-plan.md` §0.2 E1–E8、§1.1 S2-1~S2-12，用一台真机把必须真机的条目逐条取证。
-> 真机：iPhone 15（iOS 27.2.1）；被验包 = S2 最终代码 `<S2-sha>` 的 CI 未签名包（`evidence/v3-M6/ipa/JZ-Music-v2.5.0-<sha>-r<N>-ios-unsigned.ipa`），全能签签名后安装（**版本仍 2.5.0 (1)**；保留 S1 收尾后的数据）。
+> 真机：iPhone 15（iOS 27.2.1）；被验包 = S2 最终代码 `71e212c8` 的 CI 未签名包（`evidence/v3-M6/ipa/JZ-Music-v2.5.0-71e212c8-r60-ios-unsigned.ipa`，CI run #60），全能签签名后安装（**版本仍 2.5.0 (1)**；保留 S1 收尾后的数据）。
 > 设备操作串行：全部 `--lease lead-mtc`；同一时间只跑一个 mtc_runner；每轮先 `device_kill_app.py`。
 > **离线轮（D15a/D15b/[D15c/D15d]）**：本机 iPhone 一开飞行模式就断 USB（usbmux `[]`），由机主手动操作+录屏；Agent 负责 USB 在线时的清/改缓存、拍快照、抽帧 OCR 核对（`discover_manual_verify.py`）。开飞行后**等 10 秒**再开 App；录屏前不要在线打开 App；走查期间开勿扰/关通知横幅。
 > **证据目录**：同一 `evidence/v3-M6/` 续写（S1 的 `pre/d1..d11/post/source` **不动**）；S2 轮次 `device/discover/{s2_pre,s2-source,d12,d13a,d13b,d13c,d14a,d14b,d15a,d15b,[d15c],[d15d],d16,[d16b],d17,d18,s2_cleanup,s2_post}`；manifest `criteria` 保留 `device/discover`（S1）+ 新增 `device/discover-s2`（+ 可选 `g23-identity-drill.log`）；S1 关键文件归档 `evidence/v3-M6/s1-archive/`（真机前做）。
@@ -13,7 +13,7 @@
 
 ```powershell
 # 0) 取 S2 最终包（CI 四 job 全绿）→ 签名 → 安装（保留旧数据）
-py -3.14 tools/dev/ci_fetch_v3.py --sha <S2-sha> --round v3-M6 --require-success
+py -3.14 tools/dev/ci_fetch_v3.py --sha 71e212c8 --round v3-M6 --require-success
 py -3.14 tools/dev/qn_sign.py pipeline "evidence/v3-M6/ipa/<ipa 文件名>" --out build/signed
 
 # 1) S2 基线快照（S1 CLEANUP 后应无 Discover/Images/URL 缓存；记录收藏/最近/搜索/旧版）
@@ -260,5 +260,5 @@ py -3.14 tools/dev/device_discover_evidence.py --snapshot-json evidence/v3-M6/de
 - [x] `discover_source_snapshot.py`：`--sources`（默认 S1 两源）、7 GET 预算、B 站 all_period→music_list、`--netease-playlist-id`；夹具自测通过。
 - [x] `tools/dev/judge-v3.md` M6 片 2 段（19+19、G23/演练、`executed ≥ 790`、UI ≥ 74、S1 不退化、`device/discover-s2`、时间链口径、诚实缺口；真机数据占位）。
 - [x] `test_baseline.txt` = **790**（主 Agent 已写；`verify.sh` 全绿实测 790）；UI 预计 74（37 既有 + 37 Discover；21 新增见 §6/`judge-v3`）。
-- [ ] 真机阶段：PROBE/D12 校准 §5 TBD 坐标 → 替换场景占位 → 跑 D 轮/源快照/对照/bili-identity/banner-rotation → `evidence_v3.py --round v3-M6 --code-sha <S2-sha> --device-slices discover ...` → S2 索引/裁判请求/裁判。
+- [ ] 真机阶段：PROBE/D12 校准 §5 TBD 坐标 → 替换场景占位 → 跑 D 轮/源快照/对照/bili-identity/banner-rotation → `evidence_v3.py --round v3-M6 --code-sha 71e212c8 --device-slices discover ...` → S2 索引/裁判请求/裁判。
 - [ ] S2 代码 commit 后：在干净工作树重跑 `g23_identity_drill.py`（日志 sha 对齐最终 commit）→ 复制 `build/g23-identity-drill.log` 到 `evidence/v3-M6/g23-identity-drill.log`（主 Agent 通知/执行）。

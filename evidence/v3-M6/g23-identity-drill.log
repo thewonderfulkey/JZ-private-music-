@@ -1,0 +1,75 @@
+# G23 变异演练 2026-12-15T15:41:11+00:00
+仓库：/mnt/d/Projects/Private_music
+HEAD：71e212c8  branch=v3/m5-library
+Python：3.12.3  swift：/home/zhou/swift/usr/bin/swift
+模式：G23 + 目标单测
+副本：/mnt/d/Projects/Private_music/build/g23-drill（不碰真实工作树；其他 Agent 可继续写）
+说明：变异只发生在副本里；每个变异后还原并校验副本内 sha；日志写回 build/。
+
+── M1 给 MusicPlatform 加 case bilibili ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZCore/Platform.swift（副本；原 sha d1fd9d0f8a88…）
+    已注入变异（383→401 字节）
+    ✔ G23 红（exit=1；命中 MusicPlatform / bilibili）
+      ios-v3/Packages/JZCoreKit/Sources/JZCore/Platform.swift:8: [G23] MusicPlatform 不得新增 case `bilibili` —— 枚举固定为 netease/qq/kuwo/kugou/local；B 站榜是搜索种子、不是播放源，不新增 `MusicPlatform.bilibili`（FR-HOME-009 / 计划 E5 / BILI-REQ §5）；确需特例请在同一行标 // gate-g23-ok 并写理由
+    ↺ 已还原（sha d1fd9d0f8a88… 一致）
+  ✔ M1 给 MusicPlatform 加 case bilibili：预期红成立
+
+── M2 B 站行映射 platform: .local → .kuwo ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/BiliSeedRules.swift（副本；原 sha 8f4e0bc2b66d…）
+    已注入变异（8328→8327 字节）
+    ✔ G23 红（exit=1；命中 .local / .kuwo / B 站榜行）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/BiliSeedRules.swift:151: [G23] B 站榜行 `platform` 必须是 `.local`，实际是 `.kuwo` —— 不得用 `.kuwo`/`.netease` 等在线平台冒充（FR-HOME-009 / 计划 E5）；确需特例请在同一行标 // gate-g23-ok 并写理由
+    · 跑单测红：swift test --filter BiliPeriodRulesTests（期望 testRowMappingFromHotFirstRow 失败）
+    ✔ 单测红（exit=1；testRowMappingFromHotFirstRow 失败）
+      Test Case 'BiliPeriodRulesTests.testRowMappingFromHotFirstRow' started at 2026-12-15 23:42:54.316
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/BiliPeriodRulesTests.swift:163: error: BiliPeriodRulesTests.testRowMappingFromHotFirstRow : XCTAssertEqual failed: ("kuwo") is not equal to ("local") - 合成行身份只用 .local 占位（不新增 MusicPlatform）
+      Test Case 'BiliPeriodRulesTests.testRowMappingFromHotFirstRow' failed (0.009 seconds)
+      Executed 15 tests, with 1 failure (0 unexpected) in 0.244 (0.244) seconds
+      Executed 15 tests, with 1 failure (0 unexpected) in 0.244 (0.244) seconds
+    ↺ 已还原（sha 8f4e0bc2b66d… 一致）
+  ✔ M2 B 站行映射 platform: .local → .kuwo：预期红成立
+
+── M3 PlaybackEngine 去掉 seed 注入（PlaybackTarget(display: display)） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift（副本；原 sha 3bc4c5f14532…）
+    已注入变异（11225→11213 字节）
+    ✔ G23 红（exit=1；命中 seed: / TrackSeedProviding）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift:158: [G23] Playback/Download 构造 `PlaybackTarget(` 必须带 `seed:` —— 不得退回 `TrackSeed(display:)` 绕过 `TrackSeedProviding`（B 站行会取流失败/身份错位）（FR-HOME-009 / 计划 E5）；确需特例请在同一行标 // gate-g23-ok 并写理由
+    · 跑单测红：swift test --filter PlaybackEngineTests（期望 testBiliRowSeedResolvedWithoutRewritingDisplayIdentity 失败）
+    ✔ 单测红（exit=1；testBiliRowSeedResolvedWithoutRewritingDisplayIdentity 失败）
+      Test Case 'PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity' started at 2026-12-15 23:43:25.811
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift:233: error: PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity : XCTAssertEqual failed: ("TrackSeed(platform: JZCore.MusicPlatform.local, platformID: "MA1001", title: "雨爱", artists: ["杨丞琳"], album: "Rainie & Love", duration: 0.0, coverURL: Optional("https://img.example/bili-rainie.jpg"))") is not equal to ("TrackSeed(platform: JZCore.MusicPlatform.kuwo, platformID: "kw-9", title: "雨爱", artists: ["杨丞琳"], album: "Rainie & Love", duration: 240.0, coverURL: Optional("https://img.example/resolved-cover.jpg"))") - 解析结果只进取流 seed
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift:234: error: PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity : XCTAssertNotEqual failed: ("Optional("https://img.example/bili-rainie.jpg")") is equal to ("Optional("https://img.example/bili-rainie.jpg")") - 解析候选封面没回写展示身份（历史「雨爱」病根）
+      Test Case 'PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity' failed (0.012 seconds)
+      Executed 11 tests, with 2 failures (0 unexpected) in 0.23 (0.23) seconds
+      Executed 11 tests, with 2 failures (0 unexpected) in 0.23 (0.23) seconds
+    ↺ 已还原（sha 3bc4c5f14532… 一致）
+  ✔ M3 PlaybackEngine 去掉 seed 注入（PlaybackTarget(display: display)）：预期红成立
+
+── M4 PlaybackEngine 用 seed 重建展示行（展示字段改成解析结果） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift（副本；原 sha 3bc4c5f14532…）
+    已注入变异（11225→11386 字节）
+    ✔ G23 红（exit=1；命中 DisplayedTrack / 播放）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift:158: [G23] 播放/播放器层不得构造 `DisplayedTrack(...)` —— 播放页/队列/MiniPlayer 的展示身份只能来自 `queue.items[index]` / `PlaybackState.currentItem`，解析结果只进 seed（FR-HOME-009 / 计划 E5）；确需特例请在同一行标 // gate-g23-ok 并写理由
+    · 跑单测红：swift test --filter PlaybackEngineTests（期望 testBiliRowSeedResolvedWithoutRewritingDisplayIdentity 失败）
+    ✔ 单测红（exit=1；testBiliRowSeedResolvedWithoutRewritingDisplayIdentity 失败）
+      Test Case 'PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity' started at 2026-12-15 23:43:57.770
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift:229: error: PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity : XCTAssertEqual failed: ("DisplayedTrack(id: JZCore.TrackID(platform: "kuwo", raw: "kw-9"), title: "雨爱", artists: ["杨丞琳"], album: "Rainie & Love", duration: 240.0, coverURL: Optional("https://img.example/resolved-cover.jpg"), platform: JZCore.MusicPlatform.kuwo)") is not equal to ("DisplayedTrack(id: JZCore.TrackID(platform: "bilibili", raw: "MA1001"), title: "雨爱", artists: ["杨丞琳"], album: "Rainie & Love", duration: 0.0, coverURL: Optional("https://img.example/bili-rainie.jpg"), platform: JZCore.MusicPlatform.local)") - display 原样=榜单行（歌名/歌手/专辑/封面不被解析覆盖）
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift:232: error: PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity : XCTAssertEqual failed: ("Optional("https://img.example/resolved-cover.jpg")") is not equal to ("Optional("https://img.example/bili-rainie.jpg")") -
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift:234: error: PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity : XCTAssertNotEqual failed: ("Optional("https://img.example/resolved-cover.jpg")") is equal to ("Optional("https://img.example/resolved-cover.jpg")") - 解析候选封面没回写展示身份（历史「雨爱」病根）
+      /mnt/d/Projects/Private_music/build/g23-drill/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackEngineTests.swift:236: error: PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity : XCTAssertEqual failed: ("TrackID(platform: "kuwo", raw: "kw-9")") is not equal to ("TrackID(platform: "bilibili", raw: "MA1001")") - 目标身份=行身份（缓存/下载/本地定位对齐行）
+      Test Case 'PlaybackEngineTests.testBiliRowSeedResolvedWithoutRewritingDisplayIdentity' failed (0.012 seconds)
+      Executed 11 tests, with 5 failures (0 unexpected) in 0.219 (0.219) seconds
+      Executed 11 tests, with 5 failures (0 unexpected) in 0.219 (0.219) seconds
+    ↺ 已还原（sha 3bc4c5f14532… 一致）
+  ✔ M4 PlaybackEngine 用 seed 重建展示行（展示字段改成解析结果）：预期红成立
+
+── M5 Feature 发现层注入 resolvedRows（按解析结果筛队列的写法） ──
+    目标：ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Home/DiscoverBilibiliSection.swift（副本；原 sha 52c65e3bc998…）
+    已注入变异（3262→3306 字节）
+    ✔ G23 红（exit=1；命中 resolvedRows / Feature 发现层）
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Home/DiscoverBilibiliSection.swift:15: [G23] Feature 发现层出现 `resolvedRows` —— UI 不得持有/读取解析结果或取流种子：行/播放页/队列/搜索/定位都只认榜单行 `DisplayedTrack`，解析在 Domain 的 `TrackSeedProviding` 里完成、失败只在播放侧呈现；队列必须是展示整列（FR-HOME-009 / FR-HOME-007 / 计划 E5）；确需特例请在同一行标 // gate-g23-ok 并写理由
+    ↺ 已还原（sha 52c65e3bc998… 一致）
+  ✔ M5 Feature 发现层注入 resolvedRows（按解析结果筛队列的写法）：预期红成立
+
+✅ G23 变异演练通过（M1,M2,M3,M4,M5 预期红；用时 173.4s）
+说明：M1 无单测（编译层）；M2/M3/M4 的 G23 红 + 目标单测红均已验证；M5 只验 G23（UI 红由 DiscoverUITests 设计保证，不在本演练执行）。
