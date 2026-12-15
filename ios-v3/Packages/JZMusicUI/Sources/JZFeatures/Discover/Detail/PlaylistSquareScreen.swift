@@ -102,35 +102,48 @@ public struct PlaylistSquareScreen: View {
     private var grid: some View {
         ScrollView {
             LazyVStack(spacing: Spacing.m) {
-                LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
-                    ForEach(model.items) { item in
-                        NavigationLink {
-                            PlaylistDetailScreen(summary: item,
-                                                 repository: repository,
-                                                 player: player,
-                                                 favorites: favorites)
-                        } label: {
-                            PlaylistSquareCard(item: item)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(PlaylistSquareCard.accessibilityLabel(for: item))
-                        .accessibilityIdentifier("discover.square.card")
-                    }
-                }
-                .padding(.horizontal, Spacing.l)
-                DiscoverLoadMoreFooter(
-                    failureText: model.loadMoreFailure.map(FailureCopy.message(for:)),
-                    isLoadingMore: model.isLoadingMore,
-                    hasMore: model.hasMore,
-                    endText: model.hasMore ? nil : DiscoverCopy.squareEnd,
-                    endIdentifier: "discover.square.end",
-                    onMore: { Task { await model.loadMore() } },
-                    onRetry: { Task { await model.retryLoadMore() } }
-                )
+                squareGrid
+                footer
             }
             .padding(.vertical, Spacing.s)
         }
         .refreshable { await model.refresh() }
         .background(Palette.background)
+    }
+
+    /// 拆成独立属性/函数：单表达式过大时 Swift 类型检查会超时（CI ipa 首编译实测）。
+    private var squareGrid: some View {
+        LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
+            ForEach(model.items) { item in
+                squareLink(item)
+            }
+        }
+        .padding(.horizontal, Spacing.l)
+    }
+
+    private func squareLink(_ item: PlaylistSummary) -> some View {
+        NavigationLink {
+            PlaylistDetailScreen(summary: item,
+                                 repository: repository,
+                                 player: player,
+                                 favorites: favorites)
+        } label: {
+            PlaylistSquareCard(item: item)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(PlaylistSquareCard.accessibilityLabel(for: item))
+        .accessibilityIdentifier("discover.square.card")
+    }
+
+    private var footer: some View {
+        DiscoverLoadMoreFooter(
+            failureText: model.loadMoreFailure.map(FailureCopy.message(for:)),
+            isLoadingMore: model.isLoadingMore,
+            hasMore: model.hasMore,
+            endText: model.hasMore ? nil : DiscoverCopy.squareEnd,
+            endIdentifier: "discover.square.end",
+            onMore: { Task { await model.loadMore() } },
+            onRetry: { Task { await model.retryLoadMore() } }
+        )
     }
 }

@@ -138,35 +138,48 @@ public struct ArtistDirectoryScreen: View {
     private var grid: some View {
         ScrollView {
             LazyVStack(spacing: Spacing.m) {
-                LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
-                    ForEach(model.items) { artist in
-                        NavigationLink {
-                            ArtistDetailScreen(artist: artist,
-                                               repository: repository,
-                                               player: player,
-                                               favorites: favorites)
-                        } label: {
-                            ArtistDirectoryCard(artist: artist)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(ArtistDirectoryCard.accessibilityLabel(for: artist))
-                        .accessibilityIdentifier("discover.artists.card")
-                    }
-                }
-                .padding(.horizontal, Spacing.l)
-                DiscoverLoadMoreFooter(
-                    failureText: model.loadMoreFailure.map(FailureCopy.message(for:)),
-                    isLoadingMore: model.isLoadingMore,
-                    hasMore: model.hasMore,
-                    endText: model.hasMore ? nil : DiscoverCopy.artistsEnd,
-                    endIdentifier: "discover.artists.end",
-                    onMore: { Task { await model.loadMore() } },
-                    onRetry: { Task { await model.retryLoadMore() } }
-                )
+                artistGrid
+                footer
             }
             .padding(.vertical, Spacing.s)
         }
         .refreshable { await model.refresh() }
         .background(Palette.background)
+    }
+
+    /// 拆成独立属性/函数：单表达式过大时 Swift 类型检查会超时（CI ipa 首编译实测）。
+    private var artistGrid: some View {
+        LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
+            ForEach(model.items) { artist in
+                artistLink(artist)
+            }
+        }
+        .padding(.horizontal, Spacing.l)
+    }
+
+    private func artistLink(_ artist: ArtistSummary) -> some View {
+        NavigationLink {
+            ArtistDetailScreen(artist: artist,
+                               repository: repository,
+                               player: player,
+                               favorites: favorites)
+        } label: {
+            ArtistDirectoryCard(artist: artist)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(ArtistDirectoryCard.accessibilityLabel(for: artist))
+        .accessibilityIdentifier("discover.artists.card")
+    }
+
+    private var footer: some View {
+        DiscoverLoadMoreFooter(
+            failureText: model.loadMoreFailure.map(FailureCopy.message(for:)),
+            isLoadingMore: model.isLoadingMore,
+            hasMore: model.hasMore,
+            endText: model.hasMore ? nil : DiscoverCopy.artistsEnd,
+            endIdentifier: "discover.artists.end",
+            onMore: { Task { await model.loadMore() } },
+            onRetry: { Task { await model.retryLoadMore() } }
+        )
     }
 }

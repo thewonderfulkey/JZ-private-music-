@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 歌单广场 3 列卡片：1:1 封面（左下播放量角标）+ 名称 2 行 + 首数；不写创建者（信息让给封面）。

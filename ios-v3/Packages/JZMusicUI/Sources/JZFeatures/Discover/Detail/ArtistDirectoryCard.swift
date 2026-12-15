@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 歌手大全 3 列头像墙卡片：88 圆头像 + 名字 1 行 + 粉丝（万/亿缩写）；点卡进歌手页。

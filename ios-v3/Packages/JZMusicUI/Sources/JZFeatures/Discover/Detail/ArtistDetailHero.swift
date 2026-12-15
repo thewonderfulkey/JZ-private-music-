@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 歌手页固定 header 的头部：88 圆头像 + 名称（`screen.artist`）+ 别名（非空才显示）+ `DiscoverCopy.artistMeta`（>0 才显示）。
