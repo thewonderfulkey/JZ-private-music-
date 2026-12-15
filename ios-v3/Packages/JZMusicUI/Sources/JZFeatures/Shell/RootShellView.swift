@@ -16,6 +16,8 @@ public struct RootShellView: View {
     private let engine: (any PlaybackControlling)?
     private let settingsModel: SettingsModel
     private let diagnosticsModel: PlaybackDiagnosticsModel
+    private let discoverModel: DiscoverModel
+    private let discoverRepository: DiscoverRepository
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
 
@@ -27,6 +29,8 @@ public struct RootShellView: View {
                 engine: (any PlaybackControlling)? = nil,
                 settingsModel: SettingsModel,
                 diagnosticsModel: PlaybackDiagnosticsModel,
+                discoverModel: DiscoverModel,
+                discoverRepository: DiscoverRepository,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
@@ -38,6 +42,8 @@ public struct RootShellView: View {
         self.engine = engine
         self.settingsModel = settingsModel
         self.diagnosticsModel = diagnosticsModel
+        self.discoverModel = discoverModel
+        self.discoverRepository = discoverRepository
         self.onOpenPlayer = onOpenPlayer
     }
 
@@ -80,8 +86,13 @@ public struct RootShellView: View {
         switch model.selectedTab {
         case .discover:
             NavigationStack {
-                DiscoverPlaceholder(searchModel: searchModel, player: player,
-                                    favorites: favorites, recent: recent, downloads: downloads)
+                DiscoverScreen(model: discoverModel,
+                               searchModel: searchModel,
+                               player: player,
+                               favorites: favorites,
+                               downloads: downloads,
+                               recent: recent,
+                               repository: discoverRepository)
             }
         case .favorites:
             NavigationStack {

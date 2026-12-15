@@ -1,0 +1,135 @@
+import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+/// 发现页主屏（FR-HOME-001~014）。
+///
+/// - 首帧先出「发现」标题与搜索入口，不等网络；各模块由 `model.sections` 按 D-09 顺序给出。
+/// - 三态只渲染快照里的 `display`（`.skeleton` / `.failure` / `.content`），本屏不自判空/显隐/失败。
+/// - 下拉刷新走 `model.refresh()`；回前台在 `.active` 时走 `model.handleForeground()`。
+@MainActor
+public struct DiscoverScreen: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var model: DiscoverModel
+    private let searchModel: SearchModel
+    private let player: PlayerModel
+    private let favorites: FavoriteModel
+    private let downloads: DownloadModel
+    private let recent: any RecentPlayRecording
+    private let repository: DiscoverRepository
+
+    public init(model: DiscoverModel, searchModel: SearchModel, player: PlayerModel,
+                favorites: FavoriteModel, downloads: DownloadModel,
+                recent: any RecentPlayRecording, repository: DiscoverRepository) {
+        _model = State(initialValue: model)
+        self.searchModel = searchModel
+        self.player = player
+        self.favorites = favorites
+        self.downloads = downloads
+        self.recent = recent
+        self.repository = repository
+    }
+
+    public var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Spacing.xl) {
+                topBlock
+                ForEach(model.sections) { section in
+                    sectionView(section)
+                }
+            }
+            .padding(.top, Spacing.s)
+            .padding(.bottom, Spacing.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Palette.background.ignoresSafeArea())
+        .refreshable { await model.refresh() }
+        .task { await model.start() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await model.handleForeground() }
+        }
+    }
+
+    // MARK: - 标题 + 搜索入口（首帧即有，不等网络）
+
+    private var topBlock: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text("发现")
+                .font(Typography.title)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("screen.discover")
+            searchEntry
+        }
+        .padding(.horizontal, Spacing.l)
+    }
+
+    private var searchEntry: some View {
+        NavigationLink {
+            SearchScreen(model: searchModel, favorites: favorites, downloads: downloads) { visible, tapped in
+                // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
+                Task { await player.play(from: visible, tapped: tapped, origin: .search) }
+            }
+        } label: {
+            HStack(spacing: Spacing.s) {
+                Image(systemName: "magnifyingglass")
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.secondaryText)
+                Text(DiscoverCopy.searchPlaceholder)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: 44)
+            .background(Palette.surface)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("search.entry")
+    }
+
+    // MARK: - 模块渲染（只读快照给出的 display）
+
+    @ViewBuilder
+    private func sectionView(_ section: DiscoverSectionSnapshot) -> some View {
+        switch section.display {
+        case .skeleton:
+            DiscoverSkeletonBlock(sectionID: section.sectionID)
+        case .failure(let reason):
+            DiscoverHomeFailureRow(sectionID: section.sectionID, reason: reason) {
+                Task { await model.retry(section.sectionID) }
+            }
+        case .content(let notice):
+            contentBlock(section, notice: notice)
+        default:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func contentBlock(_ section: DiscoverSectionSnapshot, notice: String?) -> some View {
+        if let content = section.content {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                if let notice {
+                    DiscoverHomeNoticeRow(sectionID: section.sectionID, message: notice) {
+                        Task { await model.retry(section.sectionID) }
+                    }
+                }
+                DiscoverHomeModuleView(content: content, player: player, favorites: favorites,
+                                       recent: recent, repository: repository,
+                                       onRecentCleared: {
+                    // 清空最近播放后立即重读本块（不靠 pop 时 `.task` 是否重跑；不轮询）
+                    Task { await model.retry(.recentPlays) }
+                })
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("discover.section.\(section.sectionID.rawValue)")
+        }
+    }
+}

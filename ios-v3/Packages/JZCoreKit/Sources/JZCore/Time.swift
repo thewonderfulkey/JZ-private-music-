@@ -39,6 +39,7 @@ public enum TimeBudget {
     public static let streamSniff = Duration.seconds(2)
     public static let recognizeChannel = Duration.seconds(6)
     public static let download = Duration.seconds(120)
+    public static let discoverRequest = Duration.seconds(20)
 }
 
 public extension Duration {

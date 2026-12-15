@@ -1,0 +1,13 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6000},
+  {"t": "shot", "name": "m6-d5-offline-01-top"},
+  {"t": "expect_text", "text": "刚才没刷新成功", "id": "d5o-stale-notice"},
+  {"t": "expect_text", "text": "歌手大全", "id": "d5o-old-content"},
+  {"t": "expect_no_text", "text": "网络不可用", "id": "d5o-not-no-cache-fail"},
+  {"t": "scroll_to", "text": "酷我热歌榜", "max": 6, "id": "d5o-scroll-hot"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_text", "text": "酷我热歌榜", "id": "d5o-hot-kept"},
+  {"t": "expect_text", "text": "刚才没刷新成功", "id": "d5o-stale-notice-hot"},
+  {"t": "shot", "name": "m6-d5-offline-02-hot"}
+]

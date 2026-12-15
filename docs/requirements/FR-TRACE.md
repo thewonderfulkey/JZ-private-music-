@@ -278,3 +278,45 @@
 - **歌单导入（IMP 系列）**：设置页歌单组只有说明行；引擎/适配器/我的歌单 UI 登记后续片。
 - **关于页四项 / 一键导出诊断**：M8。
 
+## M6 发现页 · 片 1（发现页内核 + 酷我/本地纵切 + 图片管线，2026-12-15）
+
+> 范围：`docs/dev/v3-M6-plan.md` §1（S1-1~S1-17）；本片交付 6 个模块（搜索入口、歌手大全、最近播放、最新单曲、酷我热歌、歌单广场-酷我）+ 6 个整页/详情 + 每日缓存 + 三态/刷新 + 图片管线 + G22。
+> 未实现的 Banner / 我的歌单 / 网易热歌 / 网易歌单 / B 站榜留 **S2**（§1.1），本表对应行标「S2 待做」/「缺口」。
+> 被验代码与证据在片 1 交付时回填（见 `evidence/v3-M6/`、`evidence/v3-M6/judge-s1.md`、`docs/dev/v3-M6-S1-device-checklist.md`）。
+
+| FR | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| FR-HOME-001 10 模块与顺序（S1 相对顺序） | `DiscoverSectionID`/`DiscoverPolicies`（D-09 唯一顺序源）；`DiscoverPoliciesTests.testSectionOrderMatchesD09`、`DiscoverFeedEngineTests.testRendersOnlyLoadedSectionsInD09Order`；UI `DiscoverUITests.testModulesAppearInD09Order`（5 个已实现 section 顺序 + 未实现模块无标题/占位）；真机 D2 截图/OCR + D1 无未实现标题 | 本片 `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/discover/d1`、`d2` | **有判据（待 CI + 真机）**（完整 10 模块顺序在 S2 收口） |
+| FR-HOME-002 每模块三态；失败不清空已有内容 | `DiscoverPolicies` 规则表 + `DiscoverDisplayPolicy.display`（`DiscoverPoliciesTests.testRuleTableCoversEverySection` / `testDisplayPolicyMatrix` / `testStaleKeepsContentWithNoticeForEveryContentType`）；引擎 `DiscoverFeedEngineTests`（失败隔离/旧内容 stale/空→策略/单块重试）；UI `testOfflineShowsFailureRowsAndNoFakeRows`、`testSingleSectionFailureRetriesAndRecovers`；真机 D1（无缓存失败行）、D4B/D5（旧内容+提示）；G22 R3 | `swift-test.txt`、`gates.txt`、`simulator/build/v3-uitest.log`、`device/discover/` | **有判据（待 CI + 真机）** |
+| FR-HOME-003 数据不造假；副标题真实来源 | `DiscoverCopy`（来源文案唯一处）+ `DiscoverPoliciesTests.testCopyTruthfulness`；无种子兜底/猜你喜欢（G22 R4/R5）；引擎 `testFailureDoesNotFakeContent`；UI `testOfflineShowsFailureRowsAndNoFakeRows`（夹具歌名 0 命中）；真机 D1（断网无假列表、无未实现模块标题）、D2（来源 meta 真实） | 同上 + `device/discover/d1`、`d2` | **有判据（待 CI + 真机）** |
+| FR-HOME-004 下拉刷新强制重取；刷新中不闪白/不清空；失败保留旧内容+提示 | 引擎 `testRefreshAllRefetchesEverySection`、`testRefreshFailureKeepsOldContentAndNotice`、`testRetryRecoversSection`；UI 刷新失败/保留旧内容由引擎 + 真机 D4/D4B 覆盖（模拟器下拉手势未单独写 UI 用例，登记）；真机 D4（四块 savedAt 均变、内容仍在）、D4B（离线刷新旧内容+提示、缓存未重写）；G22 R3 | `swift-test.txt`、`device/discover/d4`、`d4b` | **有判据（待 CI + 真机）**（U 层下拉手势未自动化，由真机+引擎单测覆盖） |
+| FR-HOME-005 按本地日缓存；当天只取一次；跨天/回前台再取；缓存首帧无骨架 | `LocalDay` + `DiscoverPoliciesTests.testLocalDayBoundaries`；`DiscoverCacheTests`（round-trip/按日/损坏/写失败）；引擎 `testSameDayCacheSkipsFetchAndPrimes`、`testOldDayCacheRefetchesAndKeepsContentOnFailure`、`testForegroundSameDayNoFetchCrossDayFetch`、`testFailureNotCached`；UI `testCachedFirstFrameHasContentNoSkeleton`；真机 D3（同日缓存 sha 不变 + 录屏首帧）、D3B（离线仍显示缓存）、D4/D5（刷新/跨天） | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/discover/d3`、`d3b`、`d5` | **有判据（待 CI + 真机）** |
+| FR-HOME-006 榜单保持官方名次、不重排不删行 | `KuwoChartParser`（保序、不 Junk、`song_duration` 优先、空→失败）+ `DiscoverParsingTests.testChart…`；`DiscoverListScaffold`/`ChartSongsModel`（官方 rank 映射，搜索后仍显示官方名次）；UI `testChartShowsOfficialRankAndOrder`、`testChartSearchKeepsOfficialRank`；真机 D6：源快照 vs 缓存顺序 `order_equal`、整页 100、`共 100 首` | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/discover/d6`（`source-compare-kuwoHot.json`） | **有判据（待 CI + 真机）** |
+| FR-HOME-007 模块点行 = 当前展示整列队列 | 全部经 `PlayerModel.play/playAll/shuffleAll`（G16）；UI `testTappingKuwoRowQueuesWholeColumn`（第 5 行→队列 21/当前 4）、`testLatestSongsShowDateDescendingOrder`（12）、`testTappingRecentCardQueuesAllRecent`（整份最近）、`testArtistDetailLoadsMoreAndPlays`（70）、`testPlaylistDetailSearchAndQueue`（筛选后可见列）；真机 D6（第 5 行→播放页标题一致 + 队列来源「来自榜单」+ 截图）、D7/D8/D9（来源：发现/歌单/歌手）；G16 回归 | `simulator/build/v3-uitest.log`、`device/discover/d6`~`d9` | **有判据（待 CI + 真机）** |
+| FR-HOME-008 最新单曲按发行日倒序（同日保原序、缺日期最后） | `DiscoverLatestRules.ordered` + `KuwoPlaylistParser.parseLatest`（`DiscoverParsingTests.testLatest…`、`DiscoverRulesTests`）；UI `testLatestSongsShowDateDescendingOrder`；真机 D7：源顺序按同规则重算 vs 缓存 `order_equal`、整页 100 | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/discover/d7` | **有判据（待 CI + 真机）** |
+| FR-HOME-009 B 站榜展示身份取榜单行 | —（B 站榜属 S2 片 2） | — | **S2 待做** |
+| FR-HOME-010 歌单广场（热门/最新、按页、到底、无曲风假筛选） | `KuwoPlaylistParser`（square）、`DiscoverSquarePaging`（`DiscoverParsingTests`/`DiscoverRulesTests`）；`PlaylistSquareScreen`（3 列、30/页、到底 `没有更多了`）；UI `testSquareSwitchSortAndLoadToEnd`、`testPlaylistDetailShowsLoadedCountAndActions`、`testPlaylistDetailSearchAndQueue`；真机 D8（切最新、滚到底、无「曲风」、点卡详情、已载入/共 N 首、播放全部、搜索、定位、来源「来自歌单」）；**网易来源/网易歌单留 S2** | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/discover/d8` | **有判据（待 CI + 真机）**（网易来源 S2） |
+| FR-HOME-011 歌手大全（分类+A–Z+三列、点歌手进页、分页） | `KuwoArtistParser`（directory/songs）、`DiscoverArtistPaging`；`ArtistDirectoryScreen`（7 分类 + 热门+A–Z + 三列 + 30/页 + 到底）+ `ArtistDetailScreen`（50/页手动显示更多 + 进度 + 到头）；UI `testArtistDirectorySwitchesCategoriesAndLetter`、`testArtistDirectoryLoadsMoreAndOpensArtist`、`testArtistDetailLoadsMoreAndPlays`；真机 D9（7 分类落缓存、`artists-all-Z-p1.json`、歌手页/显示更多/播放全部）；**搜索歌手不做（登记缺口）** | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/discover/d9` | **有判据（待 CI + 真机）**（搜索歌手缺口） |
+| FR-HOME-012 我的歌单仅导入后渲染 | 策略表 `myPlaylists`（空/加载/失败→隐藏）；S1 未接 IMP（不渲染、不占位、无标题——UI `testModulesAppearInD09Order` 断言无「我的歌单」；真机 D1/D2 `expect_no_text 我的歌单`）；「导入后出现」待 IMP | `gates.txt`、`simulator/build/v3-uitest.log`、`device/discover/d2` | **缺口（部分）**：未导入隐藏已验；导入后出现依赖 IMP 后续片（S2 视排片接入） |
+| FR-HOME-013 最近播放（横滑+整页、≤50、点卡整列、空隐藏、清空消失） | 既有 `LibraryStore`/`RecentPlayRecorder`（M5 回归）+ `RecentPlayRecorder(onRecorded:)` 通知发现页重读 + `RecentPlaysScreen(onCleared:)`；UI `testRecentModuleAppearsAfterPlayAndHidesAfterClear`、`testTappingRecentCardQueuesAllRecent`、既有 `FavoritesUITests.testRecentPlaysRecordsCurrentSong`；真机 D10（出现→最近页→清空→空态→返回模块消失、`recent_plays.count==0`） | `simulator/build/v3-uitest.log`、`device/discover/d10` | **有判据（待 CI + 真机）** |
+| FR-HOME-014 模块显隐/空数据规则集中定义 | `DiscoverPolicies` 规则表 + `DiscoverDisplayPolicy`（9 section 穷举）；G22 R3 禁 Home 自写显隐/判空/引策略；引擎 `visibleSections`；UI 离线/单块失败/缓存场景 | `gates.txt`、`swift-test.txt`、`simulator/build/v3-uitest.log` | **有判据（待 CI + 真机）** |
+
+### M6 片 1 新增的可执行闸
+
+| 闸 | 抓什么 | 考试 | 证据 |
+|---|---|---|---|
+| G22 发现第二源 | R1 `JZFeatures/**` 出现 DiscoverCache* 6 token；R2 `JZNetwork/**` 同 6 token；R3 `JZFeatures/Discover/Home/**` 出现策略/状态类型 5 个或 `.hidden`/`.stale`/`.failed`/`isEmpty`；R4 三个 Discover 目录出现 `hotSeedWords`/`DiscoverCatalog`/`guessKeywords`/`guessSignature`；R5 产品包出现 `DemoDiscover*`/`JZ_DISCOVER_*`/`JZ_DEMO*` | `g22_discover_second_source_test.py`（18 红 + 13 绿 + 3 环境；逃逸/注释/跨行/多行字符串） | `gates.txt` |
+
+### M6 片 1 诚实缺口（登记）
+
+- **Banner / 网易热歌 / 网易歌单（子行+广场来源+详情）/ B 站榜 / 我的歌单**：S2 片 2 交付；S1 不渲染、不占位（D1/D2 真机断言无标题）。
+- **FR-HOME-012「导入后出现」**：依赖歌单导入（IMP 系列，后续片）；S1 只验未导入隐藏；不读迁移文件、不造假 store。
+- **FR-HOME-009（B 站展示身份）**：S2；需把播放页/MiniPlayer 封面接 `RemoteImage` 后逐字段/封面核对（历史「雨爱」3 修）。
+- **FR-HOME-004 模拟器下拉手势**：未单独写 UI 用例（G 线未触发 `.refreshable` 手势）；由引擎单测（refreshAll/失败保留）+ 真机 D4/D4B 覆盖；登记不冒充 U 层判据。
+- **FR-SRCH-012 无音源置灰 / FR-SRCH-013 搜索定位当前播放**：不属 M6 发现页范围（FR-HOME）；仍**未开始**，留 M9 搜索收口（更正 M2/M4 追溯注「随 M6 一起做」的旧判断）。
+- **搜索歌手**（旧版 2026-12-02 能力）：FR-HOME-011/A.2 未列；S1 不做、无占位；登记后续片。
+- **旧版能力不继承**（口径见 `docs/dev/v3-M6-plan.md` §0.1）：最新单曲网易新歌补位、酷我热歌 24 种子词兜底、`JunkAudioRules` 删行过滤、`pub`/`rn=1` 10 分钟探测、`rid_pic` 封面兜底、`DiscoverCatalog` 冷启动种子、猜你喜欢/编辑精选。
+- **播放页 / MiniPlayer 封面仍占位**（`CoverPane`/`MiniPlayerBar` 未接图片管线）：S2 接 B 站封面身份时一起接并回归；本片图片管线只服务发现页新 UI。
+- **浅色 accent 与旧设计朱砂不一致**（M5 已交付现状：浅色 accent 青绿、暗色朱砂）：本轮不改全局外观令牌（避免动 M5 已验收面），登记建议单独立项。
+- **网易/Banner/B 站/我的歌单的真机取证**、**FR-PLAY-011 飞行模式播缓存**、**AX5/VoiceOver 全量**、**iPad** 留 S2/M8/M9。
+

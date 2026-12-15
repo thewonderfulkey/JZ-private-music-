@@ -9,13 +9,16 @@ import JZUI
 public struct RecentPlaysScreen: View {
     private let store: any RecentPlayRecording
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
+    private let onCleared: (() -> Void)?
 
     @State private var tracks: [DisplayedTrack] = []
     @State private var asksClear = false
 
     public init(store: any RecentPlayRecording,
+                onCleared: (() -> Void)? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void) {
         self.store = store
+        self.onCleared = onCleared
         self.onSelect = onSelect
     }
 
@@ -127,5 +130,6 @@ public struct RecentPlaysScreen: View {
     private func clear() async {
         await store.clearRecentPlays()
         await reload()
+        onCleared?()
     }
 }

@@ -26,7 +26,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -756,6 +756,237 @@ def device_import_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+DISCOVER_SECTION_FILES = {
+    "artists": "section-artists.json",
+    "newReleases": "section-newReleases.json",
+    "kuwoHot": "section-kuwoHot.json",
+    "playlistSquare": "section-playlistSquare.json",
+}
+
+
+def device_discover_entry(root: Path, evidence: Path) -> dict:
+    """M6 片 1 发现页真机走查（FR-HOME-001~014 的 S1 部分 / S1-1~S1-14 / S1-17）。"""
+    base = evidence / "device" / "discover"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    minimums = {
+        "probe": 0, "d1": 8, "d2": 8, "d3": 5, "d3b": 5, "d4": 5, "d4b": 5,
+        "d5_offline": 5, "d5_online": 5, "d6": 6, "d7": 6, "d8": 10, "d9": 10,
+        "d10": 8, "d11": 7, "cleanup": 4,
+    }
+    for name, minimum in minimums.items():
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at")}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过：{failed[0].get('id')}")
+
+    def snap(relative: str) -> dict:
+        path = base / relative
+        if not path.is_file():
+            issues.append(f"缺 device/discover/{relative}")
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"device/discover/{relative} 解析失败：{exc}")
+            return {}
+
+    pre = snap("pre/snapshot.json")
+    d1 = snap("d1/snapshot.json")
+    d2 = snap("d2/snapshot.json")
+    d3 = snap("d3/snapshot.json")
+    d3b = snap("d3b/snapshot.json")
+    d4_before = snap("d4/before.json")
+    d4_after = snap("d4/after.json")
+    d4b = snap("d4b/snapshot.json")
+    rewrite = snap("d5/rewrite.json")
+    d5_offline = snap("d5_offline/snapshot.json")
+    d5_online = snap("d5_online/snapshot.json")
+    d6_cmp = snap("d6/source-compare-kuwoHot.json")
+    d7_cmp = snap("d7/source-compare-latest.json")
+    kuwo_meta = snap("source/kuwoHot-meta.json")
+    latest_meta = snap("source/latest-meta.json")
+    d8 = snap("d8/snapshot.json")
+    d9 = snap("d9/snapshot.json")
+    d10 = snap("d10/snapshot.json")
+    d11 = snap("d11/snapshot.json")
+    cleanup = snap("cleanup/clean-cache.json")
+    post = snap("post/snapshot.json")
+
+    def cache(s: dict) -> dict:
+        return s.get("discover_cache") or {}
+
+    def sections(s: dict) -> dict:
+        return s.get("sections") or {}
+
+    def section(s: dict, key: str) -> dict:
+        item = sections(s).get(key)
+        return item if isinstance(item, dict) else {}
+
+    def images(s: dict) -> dict:
+        return s.get("images_cache") or {}
+
+    def data(s: dict) -> dict:
+        return s.get("data") or {}
+
+    def fav(s: dict) -> list[str]:
+        return sorted(((data(s).get("favorites") or {}).get("titles") or []))
+
+    def recent_count(s: dict):
+        return (data(s).get("recent_plays") or {}).get("count")
+
+    def search_count(s: dict):
+        return (data(s).get("search_history") or {}).get("count")
+
+    def appearance(s: dict):
+        return data(s).get("appearance")
+
+    def legacy(s: dict) -> dict:
+        return s.get("legacy") or {}
+
+    def sec_sha(s: dict, key: str):
+        return section(s, key).get("sha256")
+
+    def sec_saved(s: dict, key: str):
+        return section(s, key).get("saved_at")
+
+    def sec_day(s: dict, key: str):
+        return section(s, key).get("day")
+
+    def sec_count(s: dict, key: str):
+        return section(s, key).get("count")
+
+    keys = tuple(DISCOVER_SECTION_FILES.keys())
+    pre_fav = fav(pre)
+    pre_legacy = legacy(pre)
+    files_d8 = [str(f.get("name", "")) for f in (cache(d8).get("files") or []) if isinstance(f, dict)]
+    files_d9 = [str(f.get("name", "")) for f in (cache(d9).get("files") or []) if isinstance(f, dict)]
+    today = str(d5_offline.get("host_today") or d5_online.get("host_today") or "")
+    yesterday = (date.fromisoformat(today) - timedelta(days=1)).isoformat() if today else ""
+    rewrite_shas = {str(item.get("name")): item.get("new_sha256")
+                    for item in (rewrite.get("files") or []) if isinstance(item, dict)}
+
+    checks = {
+        # 基线
+        "pre_no_discover_cache": pre and not cache(pre).get("exists"),
+        "pre_no_image_cache": pre and not images(pre).get("exists"),
+        # D1 断网无缓存：不写缓存、不造假数据、旧数据未动
+        "d1_no_cache_written": bool(d1) and not cache(d1).get("exists")
+        and not images(d1).get("exists"),
+        "d1_data_unchanged": bool(d1) and fav(d1) == pre_fav
+        and recent_count(d1) == 0 and search_count(d1) == 0,
+        "d1_legacy_unchanged": bool(d1) and legacy(d1) == pre_legacy,
+        # D2 在线首载：四块今日缓存 + 真实条数 + 图片落盘
+        "d2_all_sections_today": bool(d2) and cache(d2).get("all_sections_today") is True,
+        "d2_counts": bool(d2) and sec_count(d2, "kuwoHot") == 100
+        and sec_count(d2, "newReleases") == 100
+        and sec_count(d2, "artists") == 30
+        and sec_count(d2, "playlistSquare") == 30,
+        "d2_images_loaded": bool(d2) and (images(d2).get("file_count") or 0) > 0,
+        "d2_data_unchanged": bool(d2) and fav(d2) == pre_fav
+        and legacy(d2) == pre_legacy,
+        # D3 同日第二启：缓存没被重写（零请求）
+        "d3_sections_not_rewritten": bool(d3) and all(
+            sec_sha(d3, key) == sec_sha(d2, key) and sec_saved(d3, key) == sec_saved(d2, key)
+            for key in keys),
+        "d3_all_sections_today": bool(d3) and cache(d3).get("all_sections_today") is True,
+        # D3B 同日离线第二启：仍用缓存、不重写
+        "d3b_offline_uses_cache": bool(d3b) and cache(d3b).get("all_sections_today") is True
+        and all(sec_sha(d3b, key) == sec_sha(d2, key) for key in keys),
+        # D4 下拉刷新：强制重取（四块 savedAt 均变）、条数稳定
+        "d4_refresh_rewrote_all": bool(d4_before) and bool(d4_after) and all(
+            sec_saved(d4_after, key) != sec_saved(d4_before, key) for key in keys),
+        "d4_counts_stable": bool(d4_before) and bool(d4_after) and all(
+            sec_count(d4_after, key) == sec_count(d4_before, key) for key in keys),
+        # D4B 离线刷新失败：失败不重写缓存
+        "d4b_failure_kept_cache": bool(d4b) and all(
+            sec_sha(d4b, key) == sec_sha(d4_after, key) for key in keys),
+        # D5 跨天：旧日缓存注入 → 离线保留旧内容（day 仍昨日、sha 未变）→ 在线重取回今日
+        "d5_rewrite_ok": bool(rewrite.get("ok")) and rewrite.get("new_day") == yesterday
+        and yesterday != "",
+        "d5_offline_old_day": bool(d5_offline) and all(
+            sec_day(d5_offline, key) == yesterday
+            and sec_sha(d5_offline, key) == rewrite_shas.get(DISCOVER_SECTION_FILES[key])
+            for key in keys),
+        "d5_online_refetched": bool(d5_online) and cache(d5_online).get("all_sections_today") is True
+        and all(sec_saved(d5_online, key) != sec_saved(d5_offline, key) for key in keys),
+        # D6/D7 源顺序对照
+        "source_meta_ok": bool(kuwo_meta.get("ok")) and bool(latest_meta.get("ok")),
+        "d6_kuwo_order_equal": bool(d6_cmp.get("order_equal"))
+        and (d6_cmp.get("compared") or 0) >= 21 and (d6_cmp.get("actual_count") or 0) == 100,
+        "d7_latest_order_equal": bool(d7_cmp.get("order_equal"))
+        and (d7_cmp.get("compared") or 0) >= 21 and (d7_cmp.get("actual_count") or 0) == 100,
+        # D8/D9 详情缓存
+        "d8_detail_cache": any(name.startswith("playlist-") for name in files_d8)
+        and any(name.startswith("square-new") for name in files_d8)
+        and cache(d8).get("all_sections_today") is True,
+        "d9_artist_caches": any(name.startswith("artists-") for name in files_d9)
+        and any(name.startswith("artist-") for name in files_d9),
+        "d9_category_caches": len([
+            name for name in files_d9
+            if name.startswith("artists-") and name.endswith("-hot-p1.json")
+            and name not in ("artists-all-hot-p1.json",)]) >= 5,
+        "d9_z_prefix_cache": "artists-all-Z-p1.json" in files_d9,
+        # D10/D11 最近清空、搜索历史、外观复原
+        "d10_recent_cleared": bool(d10) and recent_count(d10) == 0,
+        "d10_search_recorded": bool(d10) and (search_count(d10) or 0) >= 1,
+        "d10_favorites_unchanged": bool(d10) and fav(d10) == pre_fav,
+        "d11_appearance_system": bool(d11) and appearance(d11) == "system",
+        # 清理与收尾
+        "cleanup_cache_removed": bool(cleanup.get("ok")),
+        "post_cache_absent": bool(post) and not cache(post).get("exists")
+        and not images(post).get("exists"),
+        "post_recent_clear": bool(post) and recent_count(post) == 0,
+        "post_search_clear": bool(post) and search_count(post) == 0,
+        "post_favorites_unchanged": bool(post) and fav(post) == pre_fav,
+        "post_legacy_unchanged": bool(post) and legacy(post) == pre_legacy,
+        "post_appearance_system": bool(post) and appearance(post) == "system",
+    }
+    for name, ok in checks.items():
+        if not ok:
+            issues.append(f"发现页真机检查未过：{name}")
+
+    shots = sorted(base.rglob("*.png"))
+    if len(shots) < 40:
+        issues.append(f"真机发现页截图少于 40 张（实际 {len(shots)}）")
+
+    captured = [run["captured_at"] for run in runs.values() if run.get("captured_at")]
+    return {
+        "id": "device/discover",
+        "command": "tools/dev/mtc_runner.py（M6_DISC_*）+ device_discover_evidence.py（HouseArrest 只读/受控全缓存）",
+        "ok": not issues,
+        "issues": issues,
+        "runs": runs,
+        "checks": checks,
+        "source_compare": {"kuwoHot": d6_cmp, "latest": d7_cmp},
+        "source_meta": {"kuwoHot": kuwo_meta, "latest": latest_meta},
+        "cache": {"d2": cache(d2), "d3": cache(d3), "d5_online": cache(d5_online)},
+        "pre": {"favorites": pre_fav, "legacy": pre_legacy, "host_today": today},
+        "post": {"favorites": fav(post), "legacy": legacy(post),
+                 "recent": recent_count(post), "search": search_count(post),
+                 "appearance": appearance(post)},
+        "first_captured_at": min(captured) if captured else None,
+        "last_captured_at": max(captured) if captured else None,
+        "shots": [str(path.relative_to(root)) for path in shots],
+    }
+
+
 def device_settings_entry(root: Path, evidence: Path) -> dict:
     """M5 片 4 真机设置页走查（FR-SET-001~014 / FR-APP-011 / FR-PLAY-011 / FR-SET-004）。"""
     base = evidence / "device" / "settings"
@@ -1013,6 +1244,8 @@ def main() -> int:
             criteria.append(device_import_entry(root, evidence))
         if (evidence / "device" / "settings").is_dir() and want("settings"):
             criteria.append(device_settings_entry(root, evidence))
+        if (evidence / "device" / "discover").is_dir() and want("discover"):
+            criteria.append(device_discover_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

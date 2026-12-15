@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0 静态闸总入口：依次跑 17 道闸 + 17 场考试，全绿才 exit 0。
+"""M0 静态闸总入口：依次跑 18 道闸 + 18 场考试，全绿才 exit 0。
 
 每道闸的规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。
 本脚本只做调度（子进程 + sys.executable），不自己实现任何规则。
@@ -38,6 +38,7 @@ GATES = (
     ("G19", "依赖方向", "g19_dependency_direction.py"),
     ("G20", "导入第二源", "g20_import_second_source.py"),
     ("G21", "设置第二源", "g21_settings_second_source.py"),
+    ("G22", "发现第二源", "g22_discover_second_source.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -57,6 +58,7 @@ TESTS = (
     ("G19", "G19 考试", "g19_dependency_direction_test.py"),
     ("G20", "G20 考试", "g20_import_second_source_test.py"),
     ("G21", "G21 考试", "g21_settings_second_source_test.py"),
+    ("G22", "G22 考试", "g22_discover_second_source_test.py"),
 )
 
 

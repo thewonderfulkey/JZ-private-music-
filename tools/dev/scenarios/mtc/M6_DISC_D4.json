@@ -1,0 +1,15 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 7000},
+  {"t": "expect_text", "text": "歌手大全", "id": "d4-before-content"},
+  {"t": "shot", "name": "m6-d4-01-before"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.30, "x2": 0.5, "y2": 0.82, "ms": 900, "steps": 30},
+  {"t": "sleep", "ms": 7000},
+  {"t": "shot", "name": "m6-d4-02-after-refresh"},
+  {"t": "expect_text", "text": "歌手大全", "id": "d4-after-content"},
+  {"t": "expect_no_text", "text": "网络不可用", "id": "d4-no-fail"},
+  {"t": "scroll_to", "text": "酷我热歌榜", "max": 6, "id": "d4-scroll-hot"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_text", "text": "酷我热歌榜", "id": "d4-hot-still"},
+  {"t": "shot", "name": "m6-d4-03-hot-after"}
+]

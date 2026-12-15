@@ -1,0 +1,16 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 6000},
+  {"t": "expect_text", "text": "歌手大全", "id": "d4b-before-content"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.30, "x2": 0.5, "y2": 0.82, "ms": 900, "steps": 30},
+  {"t": "sleep", "ms": 8000},
+  {"t": "shot", "name": "m6-d4b-01-offline-refresh"},
+  {"t": "expect_text", "text": "刚才没刷新成功", "id": "d4b-stale-notice"},
+  {"t": "expect_text", "text": "歌手大全", "id": "d4b-content-kept"},
+  {"t": "expect_no_text", "text": "网络不可用", "id": "d4b-not-no-cache-fail"},
+  {"t": "scroll_to", "text": "酷我热歌榜", "max": 6, "id": "d4b-scroll-hot"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_text", "text": "酷我热歌榜", "id": "d4b-hot-kept"},
+  {"t": "expect_text", "text": "刚才没刷新成功", "id": "d4b-stale-notice-hot"},
+  {"t": "shot", "name": "m6-d4b-02-hot-stale"}
+]

@@ -1,0 +1,119 @@
+import Foundation
+import JZCore
+
+/// 最新单曲排序（FR-HOME-008）：
+/// - `releaseDate` 倒序（`yyyy-MM-dd` 可直接字典序比较）；
+/// - 同日保持接口原序（稳定排序）；
+/// - 缺日期/空日期排最后；
+/// - 同 `TrackID` 去重（保留首次出现）。
+public enum DiscoverLatestRules {
+    public static func ordered(_ releases: [DiscoverRelease]) -> [DiscoverRelease] {
+        var seen = Set<TrackID>()
+        let unique = releases.filter { seen.insert($0.track.id).inserted }
+        let indexed = Array(unique.enumerated())
+        let sorted = indexed.sorted { lhs, rhs in
+            let left = dateKey(lhs.element.releaseDate)
+            let right = dateKey(rhs.element.releaseDate)
+            if left != right {
+                if left.isEmpty { return false }
+                if right.isEmpty { return true }
+                return left > right
+            }
+            return lhs.offset < rhs.offset
+        }
+        return sorted.map(\.element)
+    }
+
+    private static func dateKey(_ raw: String?) -> String {
+        (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+/// 分页「还有没有下一页」的唯一口径：`loaded < total`（`loadedCount < total`）。
+/// `total` 未知/为 0 或 `loadedCount` 非法时收敛为 false，避免无限翻页。
+enum DiscoverPagingRule {
+    static func hasMore(loadedCount: Int, total: Int) -> Bool {
+        guard loadedCount >= 0, total > 0 else { return false }
+        return loadedCount < total
+    }
+}
+
+/// 歌单广场分页规则（FR-HOME-010）：
+/// 按 id 去重合并、`hasMore = loaded < total`、同页不重发、失败后由调用方移除 requested 允许重试。
+public enum DiscoverSquarePaging {
+    /// `loadedCount < total`；`total <= 0` 或 `loadedCount < 0` → false。
+    public static func hasMore(loadedCount: Int, total: Int) -> Bool {
+        DiscoverPagingRule.hasMore(loadedCount: loadedCount, total: total)
+    }
+
+    /// 按 `id` 去重合并：先 `existing`（自身也去重、保序），再追加 `incoming` 里新出现的 id（保序）。
+    public static func merge(existing: [PlaylistSummary],
+                             incoming: [PlaylistSummary]) -> [PlaylistSummary] {
+        var seen = Set<String>()
+        var out: [PlaylistSummary] = []
+        out.reserveCapacity(existing.count + incoming.count)
+        for item in existing where seen.insert(item.id).inserted {
+            out.append(item)
+        }
+        for item in incoming where seen.insert(item.id).inserted {
+            out.append(item)
+        }
+        return out
+    }
+
+    /// 是否应发起该页请求：
+    /// - `page >= 1` 且该页不在 `requested` 里（同页不重发）；
+    /// - 首屏 `page == 1` 且 `loadedCount == 0` 时即使 `total` 还未知也允许请求；
+    /// - 其余情况要求 `hasMore(loadedCount:total:)`。
+    /// 调用方：发请求前把 `page` 插入 `requested`；请求失败时移除，即可重试。
+    public static func shouldRequest(page: Int, requested: Set<Int>,
+                                     loadedCount: Int, total: Int) -> Bool {
+        guard page >= 1, !requested.contains(page) else { return false }
+        if loadedCount == 0 && page == 1 { return true }
+        return hasMore(loadedCount: loadedCount, total: total)
+    }
+}
+
+/// 歌手目录 / 歌手页分页规则（FR-HOME-011）：
+/// 按 id（目录）或 `TrackID`（歌曲）去重追加、`hasMore = loaded < total`；
+/// `added == 0` 时由调用方把 `total` 收敛为 `items.count` 以结束翻页。
+public enum DiscoverArtistPaging {
+    /// 按歌手 `id` 去重追加；`existing` 自身也去重（保序）；`added` = 实际追加的 incoming 条数。
+    public static func appendArtists(existing: [ArtistSummary],
+                                     incoming: [ArtistSummary]) -> (items: [ArtistSummary], added: Int) {
+        var seen = Set<String>()
+        var out: [ArtistSummary] = []
+        out.reserveCapacity(existing.count + incoming.count)
+        for item in existing where seen.insert(item.id).inserted {
+            out.append(item)
+        }
+        var added = 0
+        for item in incoming where seen.insert(item.id).inserted {
+            out.append(item)
+            added += 1
+        }
+        return (out, added)
+    }
+
+    /// 按 `TrackID`（`DisplayedTrack.id`）去重追加；`existing` 自身也去重（保序）；`added` = 实际追加条数。
+    public static func appendTracks(existing: [DisplayedTrack],
+                                    incoming: [DisplayedTrack]) -> (items: [DisplayedTrack], added: Int) {
+        var seen = Set<TrackID>()
+        var out: [DisplayedTrack] = []
+        out.reserveCapacity(existing.count + incoming.count)
+        for item in existing where seen.insert(item.id).inserted {
+            out.append(item)
+        }
+        var added = 0
+        for item in incoming where seen.insert(item.id).inserted {
+            out.append(item)
+            added += 1
+        }
+        return (out, added)
+    }
+
+    /// `loadedCount < total`；`total <= 0` 或 `loadedCount < 0` → false。
+    public static func hasMore(loadedCount: Int, total: Int) -> Bool {
+        DiscoverPagingRule.hasMore(loadedCount: loadedCount, total: total)
+    }
+}

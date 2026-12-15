@@ -1,0 +1,213 @@
+import Foundation
+import JZCore
+
+/// 发现页仓库：本地日缓存 + 网络 + 失败降级（FR-HOME-005；plan §2.1/§2.2）。
+///
+/// 口径：
+/// - 本地日 = `LocalDay.today(now: now(), calendar: calendar)`；读缓存**只在 `!force` 且 `day == today` 时命中**。
+/// - 成功且内容非空才写缓存；空/失败不写；旧日缓存文件保留（不删、不覆写失败结果）。
+/// - `force == true`（下拉刷新/重试）绕过读，但成功仍写新缓存。
+/// - 写缓存失败只记诊断，不影响本次返回（`DiscoverCacheCodec.write` 不抛错）。
+/// - 详情 p1 按日缓存；p≥2 与歌手页/广场后续页直接打 source，不落盘。
+public actor DiscoverRepository: DiscoverRepositoryProtocol {
+    private let source: any DiscoverRemoteSourcing
+    private let codec: DiscoverCacheCodec
+    private let now: @Sendable () -> Date
+    private let calendar: Calendar
+
+    public init(source: any DiscoverRemoteSourcing,
+                backing: any DiscoverCacheBacking,
+                diagnostics: any DiagnosticsPort,
+                now: @escaping @Sendable () -> Date = Date.init,
+                calendar: Calendar = .current) {
+        self.source = source
+        self.codec = DiscoverCacheCodec(backing: backing, diagnostics: diagnostics, now: now)
+        self.now = now
+        self.calendar = calendar
+    }
+
+    // MARK: - 首页 section
+
+    public func loadSection(_ id: DiscoverSectionID, force: Bool) async
+        -> Result<DiscoverSectionContent, AppFailure> {
+        let day = today()
+        switch id {
+        case .artists:
+            if let cached = cachedSection(.artists, day: day, force: force) { return .success(cached) }
+            let result = await source.artists(category: DiscoverArtistDirectory.allCategoryID,
+                                              prefix: "", page: 1)
+            return await finishSection(result.map { DiscoverSectionContent.artists($0) },
+                                       id: .artists, day: day)
+        case .newReleases:
+            if let cached = cachedSection(.newReleases, day: day, force: force) {
+                return .success(cached)
+            }
+            let result = await source.latestReleases(limit: DiscoverLimits.latestPage)
+            return await finishSection(result.map { DiscoverSectionContent.newReleases($0) },
+                                       id: .newReleases, day: day)
+        case .kuwoHot:
+            if let cached = cachedSection(.kuwoHot, day: day, force: force) { return .success(cached) }
+            let result = await source.kuwoHotChart(limit: DiscoverLimits.kuwoHotPage)
+            return await finishSection(result.map { DiscoverSectionContent.kuwoHot($0) },
+                                       id: .kuwoHot, day: day)
+        case .playlistSquare:
+            if let cached = cachedSection(.playlistSquare, day: day, force: force) {
+                return .success(cached)
+            }
+            let result = await source.playlistSquare(sort: .hot, page: 1)
+            return await finishSection(result.map { DiscoverSectionContent.playlistSquare($0) },
+                                       id: .playlistSquare, day: day)
+        case .recentPlays, .myPlaylists, .banner, .neteaseHot, .bilibiliChart:
+            return .failure(.unknown("discover-not-remote"))
+        }
+    }
+
+    /// 酷我热歌整页：与首页模块共用 `section-kuwoHot` 缓存（整页 100 首）。
+    public func loadChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure> {
+        switch await loadSection(.kuwoHot, force: force) {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(.kuwoHot(let chart)):
+            return .success(chart.songs)
+        case .success:
+            return .failure(.unknown("discover-section-mismatch"))
+        }
+    }
+
+    /// 最新单曲整页：与首页模块共用 `section-newReleases` 缓存（整页 100 首）。
+    public func loadLatestSongs(force: Bool) async -> Result<[DiscoverRelease], AppFailure> {
+        switch await loadSection(.newReleases, force: force) {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(.newReleases(let releases)):
+            return .success(releases)
+        case .success:
+            return .failure(.unknown("discover-section-mismatch"))
+        }
+    }
+
+    // MARK: - 歌单广场 / 详情
+
+    public func loadSquarePage(sort: PlaylistSquareSort, page: Int, force: Bool) async
+        -> Result<PlaylistSquarePage, AppFailure> {
+        let pageNumber = clampPage(page)
+        let day = today()
+        // hot p1 与首页歌单广场模块是同一份数据：复用 section 键（section-playlistSquare）。
+        if pageNumber == 1, sort == .hot {
+            switch await loadSection(.playlistSquare, force: force) {
+            case .success(.playlistSquare(let squarePage)):
+                return .success(squarePage)
+            case .success:
+                return .failure(.unknown("discover-section-mismatch"))
+            case .failure(let failure):
+                return .failure(failure)
+            }
+        }
+        if pageNumber == 1 {
+            let key = DiscoverCacheKey.squarePage(sort, page: pageNumber)
+            if !force, let envelope = codec.read(PlaylistSquarePage.self, key: key),
+               envelope.day == day {
+                return .success(envelope.payload)
+            }
+            let result = await source.playlistSquare(sort: sort, page: pageNumber)
+            if case .success(let content) = result, !content.items.isEmpty {
+                await codec.write(content, key: key, day: day)
+            }
+            return result
+        }
+        // 第 2 页起不进磁盘（分页在页面模型内存里，随页面销毁）。
+        return await source.playlistSquare(sort: sort, page: pageNumber)
+    }
+
+    public func loadPlaylistDetail(id: String, force: Bool) async
+        -> Result<KuwoPlaylistDetail, AppFailure> {
+        let day = today()
+        let key = DiscoverCacheKey.playlistDetail(id)
+        if !force, let envelope = codec.read(KuwoPlaylistDetail.self, key: key),
+           envelope.day == day {
+            return .success(envelope.payload)
+        }
+        let result = await source.playlistDetail(id: id, limit: DiscoverLimits.playlistDetailPage)
+        if case .success(let detail) = result, !detail.songs.isEmpty {
+            await codec.write(detail, key: key, day: day)
+        }
+        return result
+    }
+
+    // MARK: - 歌手大全 / 歌手页
+
+    /// 只缓存第 1 页；第 2 页起直接打 source（30/页自动加载不进磁盘）。
+    public func loadArtistDirectory(category: Int, prefix: String, page: Int, force: Bool) async
+        -> Result<ArtistPage, AppFailure> {
+        let pageNumber = clampPage(page)
+        let day = today()
+        guard pageNumber == 1 else {
+            return await source.artists(category: category, prefix: prefix, page: pageNumber)
+        }
+        let key = DiscoverCacheKey.artistDirectory(category: category, prefix: prefix,
+                                                   page: pageNumber)
+        if !force, let envelope = codec.read(ArtistPage.self, key: key), envelope.day == day {
+            return .success(envelope.payload)
+        }
+        let result = await source.artists(category: category, prefix: prefix, page: pageNumber)
+        if case .success(let content) = result, !content.items.isEmpty {
+            await codec.write(content, key: key, day: day)
+        }
+        return result
+    }
+
+    /// 只缓存第 1 页（50/页手动「显示更多」的后续页直接打 source）。
+    public func loadArtistSongs(artistID: String, page: Int, force: Bool) async
+        -> Result<ArtistSongPage, AppFailure> {
+        let pageNumber = clampPage(page)
+        let day = today()
+        guard pageNumber == 1 else {
+            return await source.artistSongs(artistID: artistID, page: pageNumber)
+        }
+        let key = DiscoverCacheKey.artistSongs(artistID: artistID, page: pageNumber)
+        if !force, let envelope = codec.read(ArtistSongPage.self, key: key), envelope.day == day {
+            return .success(envelope.payload)
+        }
+        let result = await source.artistSongs(artistID: artistID, page: pageNumber)
+        if case .success(let content) = result, !content.items.isEmpty {
+            await codec.write(content, key: key, day: day)
+        }
+        return result
+    }
+
+    // MARK: - 内部
+
+    private func today() -> LocalDay {
+        LocalDay.today(now: now(), calendar: calendar)
+    }
+
+    private func clampPage(_ page: Int) -> Int {
+        page < 1 ? 1 : page
+    }
+
+    private func cachedSection(_ id: DiscoverSectionID, day: LocalDay,
+                               force: Bool) -> DiscoverSectionContent? {
+        guard !force else { return nil }
+        guard let envelope = codec.read(DiscoverSectionContent.self, key: .section(id)),
+              envelope.day == day,
+              envelope.payload.sectionID == id else { return nil }
+        return envelope.payload
+    }
+
+    private func finishSection(_ result: Result<DiscoverSectionContent, AppFailure>,
+                               id: DiscoverSectionID, day: LocalDay) async
+        -> Result<DiscoverSectionContent, AppFailure> {
+        switch result {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(let content):
+            guard content.sectionID == id else {
+                return .failure(.unknown("discover-section-mismatch"))
+            }
+            if !content.isEmpty {
+                await codec.write(content, key: .section(id), day: day)
+            }
+            return .success(content)
+        }
+    }
+}

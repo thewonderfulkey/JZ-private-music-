@@ -1,0 +1,311 @@
+import SwiftUI
+import JZCore
+import JZUI
+
+/// 发现页详情列表的共享骨架（酷我热歌整页 / 最新单曲整页 / 歌单详情 / 歌手页共用一套）：
+/// 固定 header（hero + 播放全部/随机/定位 + 本页搜索 + 计数 + 提示）→ 内容（骨架 / 失败 / 空 / 无匹配 / 行列表）。
+///
+/// 约定：
+/// - 输入框只在固定 header 里（`searchField` 是 header 的直接子视图，不进 List / 条件块 / Section header，G07）；
+/// - 本页搜索只走 `DiscoverListFilter`（底层 `DiscoverListSearchPolicy`），不发请求；
+/// - 点行 / 播放全部 / 随机全部走 `PlayerModel`（`play(from:tapped:origin:)` / `playAll` / `shuffleAll`），队列 = 当前可见列；
+/// - 官方 rank 由 `ranks` 传入，搜索后仍显示原值（模型里按原始序号建映射）；
+/// - 失败/空态文案只来自 `FailureCopy`，动作文案只来自 `DiscoverCopy`（G15）。
+@MainActor
+public struct DiscoverListScaffold<Hero: View>: View {
+    private let hero: Hero
+    private let phase: DiscoverListPhase
+    private let tracks: [DisplayedTrack]
+    private let ranks: [TrackID: Int]
+    private let notice: String?
+    private let rowIdentifier: String
+    private let favoriteIdentifier: String
+    private let favorites: FavoriteModel
+    private let player: PlayerModel
+    private let origin: QueueOrigin
+    private let footer: AnyView?
+    private let onRetry: () -> Void
+    private let onRefresh: () async -> Void
+
+    @State private var query = ""
+    @State private var locateNotice: String?
+
+    public init(hero: Hero,
+                phase: DiscoverListPhase,
+                tracks: [DisplayedTrack],
+                ranks: [TrackID: Int] = [:],
+                notice: String? = nil,
+                rowIdentifier: String,
+                favoriteIdentifier: String,
+                favorites: FavoriteModel,
+                player: PlayerModel,
+                origin: QueueOrigin,
+                footer: AnyView? = nil,
+                onRetry: @escaping () -> Void,
+                onRefresh: @escaping () async -> Void) {
+        self.hero = hero
+        self.phase = phase
+        self.tracks = tracks
+        self.ranks = ranks
+        self.notice = notice
+        self.rowIdentifier = rowIdentifier
+        self.favoriteIdentifier = favoriteIdentifier
+        self.favorites = favorites
+        self.player = player
+        self.origin = origin
+        self.footer = footer
+        self.onRetry = onRetry
+        self.onRefresh = onRefresh
+    }
+
+    public var body: some View {
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                header(proxy: proxy)
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .background(Palette.background.ignoresSafeArea())
+            .onChange(of: query) { _, _ in
+                locateNotice = nil
+            }
+        }
+    }
+
+    // MARK: - 固定 header
+
+    private func header(proxy: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            hero
+            actionRow(proxy: proxy)
+            searchField
+            countRow
+            noticeRow
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.l)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.background)
+    }
+
+    private func actionRow(proxy: ScrollViewProxy) -> some View {
+        HStack(spacing: Spacing.s) {
+            DiscoverActionButton(title: DiscoverCopy.playAll,
+                                 symbol: "play.fill",
+                                 identifier: "discover.list.playAll",
+                                 style: .primary,
+                                 isEnabled: !visible.isEmpty) {
+                playAll()
+            }
+            DiscoverActionButton(title: DiscoverCopy.shuffle,
+                                 symbol: "shuffle",
+                                 identifier: "discover.list.shuffle",
+                                 style: .secondary,
+                                 isEnabled: !visible.isEmpty) {
+                shuffle()
+            }
+            Spacer(minLength: Spacing.s)
+            DiscoverActionButton(title: DiscoverCopy.locate,
+                                 symbol: "location.fill",
+                                 identifier: "discover.list.locate",
+                                 style: .secondary) {
+                locate(proxy: proxy)
+            }
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "magnifyingglass")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            TextField(DiscoverCopy.listSearchPlaceholder, text: $query)
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("discover.list.search")
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+
+    private var countRow: some View {
+        HStack(spacing: Spacing.s) {
+            Text(DiscoverCopy.listCount(shown: visible.count, total: tracks.count))
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .accessibilityIdentifier("discover.list.count")
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: Spacing.l)
+    }
+
+    @ViewBuilder
+    private var noticeRow: some View {
+        if let message = locateNotice ?? notice {
+            DiscoverListNoticeRow(message: message,
+                                  showsRetry: locateNotice == nil && notice != nil) {
+                onRetry()
+            }
+        }
+    }
+
+    // MARK: - 内容
+
+    @ViewBuilder
+    private var content: some View {
+        switch phase {
+        case .loading:
+            loadingSkeleton
+        case .failed(let failure):
+            DiscoverListFailureView(reason: FailureCopy.message(for: failure)) {
+                onRetry()
+            }
+        case .empty:
+            DiscoverListFailureView(reason: FailureCopy.discoverEmpty, symbol: "tray") {
+                onRetry()
+            }
+        case .ready:
+            if tracks.isEmpty {
+                DiscoverListFailureView(reason: FailureCopy.discoverEmpty, symbol: "tray") {
+                    onRetry()
+                }
+            } else if visible.isEmpty {
+                noMatchView
+            } else {
+                songList(visible: visible)
+            }
+        }
+    }
+
+    private func songList(visible: [DisplayedTrack]) -> some View {
+        List {
+            ForEach(Array(visible.enumerated()), id: \.offset) { _, track in
+                SongRow(track: track,
+                        identifier: rowIdentifier,
+                        isFavorite: favorites.isFavorite(track.id),
+                        favoriteIdentifier: favoriteIdentifier,
+                        onToggleFavorite: {
+                            Task { await favorites.toggle(track) }
+                        },
+                        onTap: {
+                            Task { await player.play(from: visible, tapped: track.id, origin: origin) }
+                        },
+                        rank: ranks[track.id],
+                        artworkURL: track.coverURL)
+                    .id(track.id.key)
+            }
+            if let footer {
+                footer
+            }
+        }
+        .listStyle(.plain)
+        .jzListBackground()
+        .refreshable { await onRefresh() }
+    }
+
+    private var loadingSkeleton: some View {
+        List {
+            ForEach(0..<DiscoverListMetrics.skeletonRowCount, id: \.self) { _ in
+                HStack(spacing: Spacing.m) {
+                    RoundedRectangle(cornerRadius: Radius.row)
+                        .fill(skeletonFill)
+                        .frame(width: DiscoverListMetrics.artworkSide,
+                               height: DiscoverListMetrics.artworkSide)
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        RoundedRectangle(cornerRadius: Spacing.xs)
+                            .fill(skeletonFill)
+                            .frame(height: DiscoverListMetrics.skeletonBarHeight)
+                        RoundedRectangle(cornerRadius: Spacing.xs)
+                            .fill(skeletonFill)
+                            .frame(width: DiscoverListMetrics.skeletonSubtitleWidth,
+                                   height: DiscoverListMetrics.skeletonBarThinHeight)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, Spacing.xs)
+                .accessibilityHidden(true)
+            }
+        }
+        .listStyle(.plain)
+        .jzListBackground()
+    }
+
+    /// 骨架块填充：与 Home 骨架同一观感（secondaryText 16%），浅/深色都可见。
+    private var skeletonFill: Color {
+        Palette.secondaryText.opacity(DiscoverListMetrics.skeletonFillOpacity)
+    }
+
+    private var noMatchView: some View {
+        VStack(spacing: Spacing.m) {
+            Image(systemName: "magnifyingglass")
+                .font(Typography.largeSymbol)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(DiscoverCopy.noMatch(trimmedQuery))
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("discover.list.noMatch")
+            Button {
+                query = ""
+                locateNotice = nil
+            } label: {
+                Text(DiscoverCopy.clearSearch)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.vertical, Spacing.s)
+                    .background(Palette.accentFill)
+                    .clipShape(Capsule())
+                    .frame(minHeight: DiscoverListMetrics.minimumHitSide)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("discover.list.clearSearch")
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - 本页搜索 / 定位 / 起播
+
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// 当前可见列：空关键词 = 原列；否则只按 `DiscoverListSearchPolicy` 过滤（过滤后队列/计数都跟它）。
+    private var visible: [DisplayedTrack] {
+        DiscoverListFilter.filter(tracks, query: query)
+    }
+
+    private func locate(proxy: ScrollViewProxy) {
+        switch DiscoverListLocate.resolve(all: tracks, visible: visible, current: player.current) {
+        case .scroll(let id):
+            locateNotice = nil
+            withAnimation {
+                proxy.scrollTo(id.key, anchor: .center)
+            }
+        case .message(let text):
+            locateNotice = text
+        }
+    }
+
+    private func playAll() {
+        let target = visible
+        guard !target.isEmpty else { return }
+        Task { await player.playAll(target, origin: origin) }
+    }
+
+    private func shuffle() {
+        let target = visible
+        guard !target.isEmpty else { return }
+        Task { await player.shuffleAll(target, origin: origin) }
+    }
+}

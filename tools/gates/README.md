@@ -3,9 +3,10 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21，现共 17 道闸。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22，现共 18 道闸。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
+> G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
 
 ## 闸清单
 
@@ -28,6 +29,7 @@
 | G19 | 依赖方向 | ios-v3/Packages/*/Sources/** 的 import vs Package.swift 依赖图 | NFR-ARCH-002/005 |
 | G20 | 导入第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③④部分只扫 `**/Sources/JZFeatures/**` / `**/Sources/JZDomain/LocalLibrary/**`） | FR-LIB-001 / FR-LIB-002 / FR-LIB-005 / FR-LIB-008 |
 | G21 | 设置第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-SET-013 / NFR-ARCH-013 / NFR-ARCH-001 |
+| G22 | 发现第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 只扫 `**/Sources/JZFeatures/**`、R2 只扫 `**/Sources/JZNetwork/**`、R3 只扫 `**/Sources/JZFeatures/Discover/Home/**`、R4 只扫 `**/Sources/{JZDomain,JZNetwork,JZFeatures}/Discover/**`、R5 只扫 `ios-v3/Packages/*/Sources/**`） | FR-HOME-003 / FR-HOME-005 / FR-HOME-014 / NFR-ARCH-001 / NFR-ARCH-005 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -122,7 +124,7 @@
 ## 怎么跑
 
 ```bash
-# 仓库根目录：17 道闸 + 17 场考试，全绿 exit 0
+# 仓库根目录：18 道闸 + 18 场考试，全绿 exit 0
 python tools/gates/run_all.py
 
 # 单道闸（也能独立跑）
@@ -136,16 +138,18 @@ python tools/gates/g13_doc_trace.py --root <repo> --changed "ios-v3/App/X.swift,
 python tools/gates/g13_doc_trace.py --root <repo> --base origin/main
 python tools/gates/g13_doc_trace.py --root <repo> --worktree
 python tools/gates/g21_settings_second_source.py --root <repo>
+python tools/gates/g22_discover_second_source.py --root <repo>
 
 # 单场考试
 python tools/gates/g01_inline_numbers_test.py
 python tools/gates/g05_singleton_whitelist_test.py
 python tools/gates/g10_diagnostics_read_test.py
 python tools/gates/g21_settings_second_source_test.py
+python tools/gates/g22_discover_second_source_test.py
 ```
 
 - 只用 Python 3 标准库，不联网；考试全部在 `tempfile` 临时目录里造样本，**不写仓库内文件**。
-- 单次全跑约 25–35 秒（34 项，每项一个 Python 子进程；G17/G18/G20/G21 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
+- 单次全跑约 35–45 秒（36 项，每项一个 Python 子进程；G17/G18/G20/G21/G22 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
 - 全部脚本 `python -m py_compile` 通过。
 
 ## 范围与已知限制（别把闸当编译器）
@@ -233,3 +237,39 @@ python tools/gates/g21_settings_second_source_test.py
   - `legacyKey` 允许处按 `SettingsPolicies.swift` 的固定路径 + 函数体定位；若该文件迁移，本闸会立刻在自身报红（需同步改闸，不会静默放行）；
   - 键字面量只认 17 个已知旧版/私设 key；新造键名（如 `"foo_bar"`）、`@AppStorage` 之外的属性包装器（自建 `@SettingsBacked`）与别名绕过抓不到；
   - raw string（`#"..."#`）与正则字面量不做完整 Swift 词法（同 `gate_util` 扫描器口径）。
+
+## G22 发现第二源
+
+- **抓什么**：发现页长出第二份真值源 / 第二套判定 / 假数据兜底 —— `JZFeatures` 自持或构造发现缓存（`DiscoverCache*`）、`JZNetwork` 适配器顺手读写缓存、`JZFeatures/Discover/Home` 自写显隐/空/失败判定（`DiscoverPolicies` / `DiscoverDisplayPolicy` / `.hidden` / `.stale` / `.failed` / `isEmpty`）、发现代码继承旧版种子词兜底/猜你喜欢/内置目录（`hotSeedWords` / `DiscoverCatalog` / `guessKeywords` / `guessSignature`）、demo 夹具与调试环境变量（`DemoDiscover*` / `JZ_DISCOVER_*` / `JZ_DEMO*`）渗进产品包 —— 旧版「视图管缓存、热歌失败拿种子词凑、Home 自己判空/判隐藏」的病根。
+- **为什么编译器管不了**：`DiscoverCache(...)`、`DiscoverPolicies.rule(for:)`、`display == .hidden`、`items.isEmpty`、`hotSeedWords`、`environment["JZ_DISCOVER_FAIL"]` 全是合法 Swift，编译结果和正确写法一模一样；编译器不问「发现缓存有几个读写口、显隐/空/失败由谁判、失败时会不会偷偷造内容、demo 开关会不会进 Release」。结构解是缓存只经 `DiscoverCacheBacking`（JZDomain 引擎读写、JZPlatform 唯一 live 实现）、策略唯一在 `DiscoverPolicies` / `DiscoverDisplayPolicy`（JZCore，§2.3）、失败走失败行/隐藏而不造假（§0.1 D3/D6/D14）、demo 只放 App/UITests（§2.8），本闸兜文本级残余（§11.4）。
+- **口径（可执行的那一句）**：R1–R4 判去注释、去字符串后的代码；R5 判去注释后的代码 + 字符串字面量（环境变量名在 Swift 里就是字符串）。下列任一命中即红：
+  1. **R1** `JZFeatures/**` 出现 `DiscoverCache` / `DiscoverCacheLive` / `DiscoverCacheBacking` / `DiscoverCacheEnvelope` / `DiscoverCacheKey` / `DiscoverCacheCodec`（整词）→ 红（发现缓存只许 Domain 引擎经注入端口读写；Feature 只读模型）。`DiscoverCacheCodec` 是实际落盘代码里的缓存编解码入口（`JZDomain/Discover/DiscoverCache.swift`，M6-S1 接入时确认）：约定的 5 个 token 不含它，但 Feature/Network 一旦引用就能绕过读写端口，故一并纳入；`DiscoverCacheLocation` 只是路径常量（不读写缓存），不纳入。
+  2. **R2** `JZNetwork/**` 出现同一组 6 个 token（整词）→ 红（网络适配器只取数，不读写发现缓存）。
+  3. **R3** `JZFeatures/Discover/Home/**` 出现 `DiscoverDisplayPolicy` / `DiscoverPolicies` / `DiscoverSectionRule` / `DiscoverSectionRuntime` / `DiscoverSectionState`（整词），或 `.hidden` / `.stale` / `.failed` / `isEmpty` → 红（Home 只渲染 `DiscoverSectionDisplay`：`.skeleton` / `.content` / `.failure`；隐藏块已由 `visibleSections` 过滤，显隐/空/失败判定唯一在 JZCore 策略表；注意 `.failure` 不红、`DiscoverSectionDisplay` 本身不红）。
+  4. **R4** `JZDomain/Discover/**`、`JZNetwork/Discover/**`、`JZFeatures/Discover/**` 出现 `hotSeedWords` / `DiscoverCatalog` / `guessKeywords` / `guessSignature`（按词根前缀/子串判：`DiscoverCatalogEntry`、`hotSeedWordsV2`、`LegacyDiscoverCatalog` 等变体也红）→ 红（不继承种子词兜底/猜你喜欢/内置目录；失败走失败行+重试，FR-HOME-003）。
+  5. **R5** `ios-v3/Packages/*/Sources/**`（全部产品包：JZCore / JZDomain / JZNetwork / JZPlatform / JZAudio / JZUI / JZFeatures）出现 `DemoDiscover`、`JZ_DISCOVER_`、`JZ_DEMO` 词根 → 红（测试夹具/调试环境变量只许放 `ios-v3/App` 与 `ios-v3/UITests`；`#if DEBUG` 也不放行产品层）。R5 同时判代码标识符与字符串字面量；按词根前缀/子串判（覆盖 `DemoDiscoverServing`、`LegacyDemoDiscoverView`、`JZ_DISCOVER_FAIL_ONCE` 等）；`DemoPorts` / `DemoLyrics` / `DemoDownload` 不命中（词根是 `DemoDiscover`）。
+- **允许与不查（写明理由，别扩）**：
+  - **R1 只扫 `JZFeatures/**`**：`JZDomain/Discover/**` 的 `DiscoverCache` / `DiscoverCacheEnvelope` / `DiscoverCacheKey` / `DiscoverCacheCodec` 与 `JZPlatform/DiscoverCacheLive.swift` 是缓存实现与唯一 live 实现，合法；`App` 组合根也不扫。
+  - **R2 只扫 `JZNetwork/**`**：`JZPlatform` 的 `DiscoverCacheLive` 不红；普通 HTTP 适配器（`URLRequest` / `HTTPClient` / 解析）不红。
+  - **R3 只扫 `JZFeatures/Discover/Home/**`**：`JZFeatures/Discover/Detail/**`、`JZFeatures/Discover/Shared/**`、`JZUI`、`JZCore` 可正常使用 `.hidden` / `.stale` / `.failed` / `isEmpty` 与策略表；`JZCore/Policies/DiscoverPolicies.swift` 是策略表唯一源，不红。Home 里 `.failure`（`DiscoverSectionDisplay.failure`）与 `.skeleton` / `.content` 不红。
+  - **R4 只扫三个 Discover 目录**：JZCore 策略表（`DiscoverPolicies` 等）不红；不跨目录把普通 `contains` 等误判成种子词；按词根前缀/子串判，`DiscoverCatalogEntry` 等变体也红，但改成不含这四个词根的新名字（如 `BakedPickList`）抓不到。
+  - **R5 只扫 `ios-v3/Packages/*/Sources/**`**：`ios-v3/App`（含 `AppContainer.swift` 的 `JZ_DEMO` 与 `DemoDiscover.swift`）、`ios-v3/UITests`、`**/Tests/**` 不扫；只认 `DemoDiscover` 前缀，`JZAudio/DemoPorts.swift` 的 `DemoLyrics` / `DemoPorts` 不误伤。`JZ_DEMO` 只查 Packages Sources，不查 App。
+  - **扫描范围**：`ios-v3/Packages/*/Sources/**/*.swift`、`ios-v3/App/**/*.swift`（Tests 不扫）。
+- **逃逸标记**：`// gate-g22-ok`，**必须与违规同一行**，且标记后必须写理由（如 `// gate-g22-ok 验收探针，M6 收口删除`）；写上一行不算，只写标记不写理由不算，写在字符串 / 多行字符串 / 块注释里的同形文本不算注释逃逸，其它闸的逃逸标记（`gate-g02-ok` 等）不放行 G22。
+- **对应 FR / NFR**：FR-HOME-003（数据不造假，无种子/猜你喜欢/内置目录兜底）/ FR-HOME-005（每日缓存单一入口）/ FR-HOME-014（显隐/空/失败策略集中，Home 只渲染 display）/ NFR-ARCH-001（单一真值源）/ NFR-ARCH-005（视图不做业务判定）；v3-M6 S1；架构 §4.3 / §4.5 / §11.4；计划 §0.1 D3/D6/D7/D14、§2.1–§2.3、§2.8、§3 D 行。
+- **考试**：`g22_discover_second_source_test.py`（18 组红样本 + 13 组绿样本 + 3 条环境断言；R5 全 7 包一次 7 文件、R5 绿树 6 文件）。红样本 = R1 JZFeatures 六个缓存 token 一次计数 6（整词不重复命中）/ R2 JZNetwork 同六 token / R3 Home 5 个策略状态类型 + `.hidden`·`.stale`·`.failed`·`isEmpty` 一次计数 9 / R4 三个 Discover 目录逐 token + 前缀变体（`hotSeedWordsV2` / `DiscoverCatalogEntry` / `guessKeywordsFor` / `guessSignatureFor`）/ R5 全部 7 个产品包（代码与字符串两种形态，含 `DemoDiscoverServing` / `LegacyDemoDiscoverView` 变体）+ JZDomain 环境变量字符串 + JZFeatures `JZ_DISCOVER_SLOW`/`JZ_DEMO` 字符串 / 裸标记（五规则各一条）/ 上一行标记带理由 / 字符串、多行字符串与块注释里的 `// gate-g22-ok 理由` / `gate-g02-ok` 其它闸标记；绿样本 = JZDomain 缓存实现（含 `DiscoverCacheCodec`）与解析器、JZPlatform `DiscoverCacheLive`、JZNetwork 普通 HTTP 适配器、JZFeatures 注入 repository 的模型、Home 正常 switch `DiscoverSectionDisplay`（`.skeleton`/`.content`/`.failure`，`.failure` 不红）、Detail 正常用 `.hidden`/`.stale`/`.failed`/`isEmpty` 与策略表、JZCore 策略表、注释/块注释/字符串/多行字符串里的 R1–R4 同形词、App（`AppContainer`/`DemoDiscover`）/UITests/`JZAudio/DemoPorts`/Tests 不扫、Domain 注释里的 demo 词、同行逃逸（Home 五规则 + Network + Domain 环境变量）；另验空仓库/没有 ios-v3/根不存在与既有闸一致（绿/绿/exit 2）。
+- **真实边界与误报处理（2026-12-15 接入）**：
+  - 接入时当前仓库（`python tools/gates/g22_discover_second_source.py --root .`）0 命中、未加任何豁免；`JZDomain/Discover` 里的 `DiscoverCacheBacking` / `DiscoverCacheEnvelope` / `DiscoverCacheCodec` / `DiscoverSectionState`、`JZCore/Policies` 的 `DiscoverPolicies` / `DiscoverDisplayPolicy` 均为允许位置。
+  - **R1/R2 的 `DiscoverCacheCodec` 是接入时按落盘代码补的**：约定 5 个 token 里没有它，而实际落盘的缓存编解码入口叫 `DiscoverCacheCodec`（`JZDomain/Discover/DiscoverCache.swift`）；不补则 Feature/Network 可直接 `DiscoverCacheCodec(backing:…)` 绕过端口，规则等于失效。补后全仓 0 误报（`DiscoverCacheCodec` 只出现在 `JZDomain/Discover`、`App/AppContainer.swift` 组合根、`JZPlatform` 注释与 `Tests`，均不在 R1/R2 射程；`JZFeatures` / `JZNetwork` 为 0）；`DiscoverCacheLocation` 只是路径/上限常量，未纳入。
+  - `JZFeatures/Discover/Home/**` 若用 `switch display` 显式枚举 `case .hidden: EmptyView()`，会命中 R3 的 `.hidden`（口径要求 Home 用 `visibleSections`、不枚举隐藏态）；改用 `if case` 链或 `default` 即可，确需保留时同行标 `// gate-g22-ok` 写理由。`.failure` 不是 `.failed`，不红。
+  - `JZFeatures/Discover/Home/**` 里 SwiftUI 的 `.hidden()` 视图修饰器也会被 `.hidden` 规则命中（当前发现 Home 未使用）；如确需，同行逃逸并写理由。
+  - R5 的 `JZ_DEMO` 只查 Packages Sources：`App/AppContainer.swift` 与 `App/DemoDiscover.swift` 的 `JZ_DEMO` / `DemoDiscoverServing` 合法；若把 demo 夹具挪进任何产品包（哪怕 `#if DEBUG`），R5 立即红。
+  - Home 里用 `isEmpty` 判文案（如 `notice.isEmpty`）同样会被 R3 拦下；按计划 §2.3 文案空值用 `if let notice` 表达，不在 Home 判空。
+- **已知限制**：
+  - 多行/别名绕过抓不到（先把类型或策略表赋给别名、字符串拼接出的环境变量名 `"JZ_DISCOVER_" + "FAIL"` 等）；
+  - R1/R2 只认列出的 6 个整词：新造名字（`DiscoverCacheStore`、`DiscoverCacheReader`、`MyDiscoverCache`）不在此列，抓不到；`DiscoverCacheLocation` 是路径常量、不在规则内（结构解仍是缓存只在 Domain/Platform 存在）；
+  - R4 按词根前缀/子串判；改成不含 `hotSeedWords` / `DiscoverCatalog` / `guessKeywords` / `guessSignature` 的新名字（如 `BakedPickList`、`seedTracks`）抓不到（结构解是不提供种子兜底数据源）；
+  - R3 只扫 Home 目录：`JZFeatures/Discover/Detail/**` / `Shared/**` 里的判定不受 R3 约束（属详情页自身逻辑，由测试/评审与 G15/G16 等约束）；
+  - R1–R4 判去注释/去字符串后的代码：`\(...)` 插值里的表达式会被 `gate_util` 扫描器按字符串内容去掉，R1–R4 抓不到（R5 的字符串规则能看到插值文本）；raw string（`#"..."#`）与正则字面量不做完整 Swift 词法（同 gate_util 口径）；
+  - R5 匹配含 `DemoDiscover` / `JZ_DISCOVER_` / `JZ_DEMO` 词根的标识符/字符串（`LegacyDemoDiscoverView`、`JZ_DEMO_MODE` 也红）；不含这些词根的自定义开关名（如 `isDemoMode`）抓不到；
+  - 闸只认文本，不区分 `#if DEBUG` / Release 分支（R5 因此有意把 `#if DEBUG` 里的 demo 夹具也判红，需同行逃逸并写理由）。

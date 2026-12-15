@@ -34,6 +34,9 @@ public enum FailureCopy {
     public static let downloadBatchDelete = "删除所选"
     public static let exportFavoritesEmpty = "还没有收藏数据，先收藏几首歌再导出"
     public static let exportFavoritesFailed = "导出失败，稍后再试"
+    public static let discoverEmpty = "这里暂时没有内容，稍后重试"
+    public static let discoverStaleNotice = "刚才没刷新成功，先显示上次的内容"
+    public static let discoverImageFailed = "图片暂时取不到"
 
     public static func exportFavoritesDone(_ fileName: String) -> String {
         "已导出到「文件 › JZ 音乐 › 诊断」：\(fileName)"

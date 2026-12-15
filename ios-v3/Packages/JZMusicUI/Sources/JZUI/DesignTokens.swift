@@ -25,6 +25,11 @@ public enum Typography {
     public static let tabSymbol = Font.system(size: 44, weight: .light)
     public static let playerTitle = Font.system(size: 20, weight: .semibold)
     public static let playerArtist = Font.system(size: 13)
+    public static let sectionTitle = Font.system(size: 18, weight: .semibold)
+    public static let cardTitle = Font.system(size: 13, weight: .medium)
+    public static let subtitle = Font.system(size: 13)
+    public static let micro = Font.system(size: 11)
+    public static let badge = Font.system(size: 11, weight: .semibold)
 }
 
 /// 播放页歌词字号三档（FR-LYR-011：跟随系统 / 大 / 特大，不覆盖系统动态字体）。

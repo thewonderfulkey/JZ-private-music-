@@ -86,6 +86,11 @@ final class AppContainer {
     let launchState: LaunchStateStore
     let settingsModel: SettingsModel
     let diagnosticsModel: PlaybackDiagnosticsModel
+    /// M6-S1：发现页（缓存/仓库/引擎/主屏模型）+ 图片管线
+    let imageLoader: RemoteImageLoaderLive
+    let discoverRepository: DiscoverRepository
+    let discoverEngine: DiscoverFeedEngine
+    let discoverModel: DiscoverModel
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -166,6 +171,54 @@ final class AppContainer {
         let starter = QueueStarter(engine: playback)
         self.queueStarter = starter
 
+        // ── M6-S1 发现页：图片管线 + 缓存 + 仓库 + 引擎（首帧 prime 在 FeatureFactory 之前算出）──
+        let imageLoader = RemoteImageLoaderLive(transport: network, diagnostics: diagnostics)
+        self.imageLoader = imageLoader
+        // UI 用例（JZ_DEMO）：发现页缓存用内存实现（每次启动空缓存，避免同一模拟器跨用例残留今日缓存）；
+        // 真实磁盘缓存由 DiscoverCacheTests + 真机证据验证；Release 恒走磁盘 DiscoverCacheLive。
+        let discoverBacking: any DiscoverCacheBacking
+        #if DEBUG
+        discoverBacking = demo ? DemoDiscoverMemoryCache() : DiscoverCacheLive()
+        #else
+        discoverBacking = DiscoverCacheLive()
+        #endif
+        let discoverSource = Self.makeDiscoverSource(demo: demo, network: network)
+        let discoverRepository = DiscoverRepository(source: discoverSource,
+                                                    backing: discoverBacking,
+                                                    diagnostics: diagnostics)
+        self.discoverRepository = discoverRepository
+        let loaderIDs = Self.discoverLoaderIDs
+        let discoverPrimed: DiscoverPrimedCache
+        let discoverLoaders: [DiscoverSectionLoader]
+        #if DEBUG
+        let cachedDemoScenario = demo
+            && ProcessInfo.processInfo.environment["JZ_DISCOVER_CACHED"] == "1"
+        #else
+        let cachedDemoScenario = false
+        #endif
+        if cachedDemoScenario {
+            #if DEBUG
+            discoverPrimed = DemoDiscoverFixtures.primedContent(day: LocalDay.today())
+            discoverLoaders = loaderIDs.map { id in
+                DiscoverSectionLoader(id: id) { _ in await Self.holdDiscoverLoad() }
+            }
+            #else
+            discoverPrimed = [:]
+            discoverLoaders = []
+            #endif
+        } else {
+            let codec = DiscoverCacheCodec(backing: discoverBacking, diagnostics: diagnostics)
+            discoverPrimed = codec.primeSections()
+            discoverLoaders = Self.makeDiscoverLoaders(loaderIDs: loaderIDs,
+                                                       repository: discoverRepository,
+                                                       recent: library)
+        }
+        let discoverEngine = DiscoverFeedEngine(loaders: discoverLoaders, primed: discoverPrimed)
+        self.discoverEngine = discoverEngine
+        let initialDiscover = DiscoverFeedEngine.initialSnapshot(loaderIDs: loaderIDs,
+                                                                 primed: discoverPrimed)
+            .visibleSections
+
         let factory = FeatureFactory()
         self.features = factory
         self.rootViewModel = factory.makeRootViewModel()
@@ -180,7 +233,7 @@ final class AppContainer {
 
         // ── M5 收藏域 ──
         self.favorites = factory.makeFavoriteModel(store: library)
-        self.recentRecorder = RecentPlayRecorder(playback: playback, store: library)
+        // recentRecorder 在 discoverModel 之后创建（M6：最近播放写入后触发发现页最近模块重读）
 
         // ── M5-S3 本地导入/写回/补全/存储自检 ──
         let localLibraryService = LocalLibrary(
@@ -215,6 +268,58 @@ final class AppContainer {
             launchState: launchState,
             clipboard: PasteboardClipboardLive()
         )
+        self.discoverModel = factory.makeDiscoverModel(engine: discoverEngine,
+                                                       initial: initialDiscover)
+
+        // M6-S1：真的开始播一首 → 最近播放落盘后，通知发现页最近模块重读（FR-HOME-013）。
+        // 不轮询、不在视图里定时器：回调在 recordPlay 完成之后触发，避免「播了但模块没出现」的竞态。
+        let discoverModel = self.discoverModel
+        self.recentRecorder = RecentPlayRecorder(playback: playback, store: library,
+                                                 onRecorded: {
+            Task { @MainActor in
+                await discoverModel.retry(.recentPlays)
+            }
+        })
+    }
+
+    // MARK: - M6-S1 发现页装配
+
+    private static let discoverLoaderIDs: [DiscoverSectionID] = [
+        .artists, .recentPlays, .newReleases, .kuwoHot, .playlistSquare,
+    ]
+
+    private static func makeDiscoverSource(demo: Bool,
+                                           network: any HTTPTransport) -> any DiscoverRemoteSourcing {
+        #if DEBUG
+        if demo { return DemoDiscoverSource() }
+        #endif
+        return DiscoverAdapterRegistry(transport: network).source
+    }
+
+    private static func makeDiscoverLoaders(loaderIDs: [DiscoverSectionID],
+                                            repository: DiscoverRepository,
+                                            recent: any RecentPlayRecording) -> [DiscoverSectionLoader] {
+        loaderIDs.map { id in
+            if id == .recentPlays {
+                return DiscoverSectionLoader(id: id) { _ in
+                    let tracks = await recent.recentPlays()
+                    return .success(.recentPlays(tracks))
+                }
+            }
+            return DiscoverSectionLoader(id: id) { force in
+                await repository.loadSection(id, force: force)
+            }
+        }
+    }
+
+    /// cached 首帧场景（仅 DEBUG + JZ_DISCOVER_CACHED=1）：挂起 loader，只靠 prime 内容渲染。
+    private static func holdDiscoverLoad() async -> Result<DiscoverSectionContent, AppFailure> {
+        do {
+            try await Task.sleep(for: .seconds(3600)) // gate-g01-ok 仅 DEBUG cached UI 用例挂起 loader：页面由 prime 缓存渲染，不参与产品时序
+        } catch {
+            return .failure(.cancelled)
+        }
+        return .failure(.timeout)
     }
 
     /// 设置加载完成后把歌词字号同步进播放模型（唯一来源是 SettingsStore）。

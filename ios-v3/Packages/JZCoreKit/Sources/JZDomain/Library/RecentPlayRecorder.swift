@@ -6,12 +6,16 @@ import JZCore
 public actor RecentPlayRecorder {
     private let playback: any PlaybackControlling
     private let store: any RecentPlayRecording
+    private let onRecorded: (@Sendable () -> Void)?
     private var running = false
     private var lastRecorded: TrackID?
 
-    public init(playback: any PlaybackControlling, store: any RecentPlayRecording) {
+    /// `onRecorded`：在 `recordPlay` 落盘**之后**回调（M6：通知发现页最近模块重读；不轮询）。
+    public init(playback: any PlaybackControlling, store: any RecentPlayRecording,
+                onRecorded: (@Sendable () -> Void)? = nil) {
         self.playback = playback
         self.store = store
+        self.onRecorded = onRecorded
     }
 
     public func start() async {
@@ -27,5 +31,6 @@ public actor RecentPlayRecorder {
         guard track.id != lastRecorded else { return }
         lastRecorded = track.id
         await store.recordPlay(track)
+        onRecorded?()
     }
 }

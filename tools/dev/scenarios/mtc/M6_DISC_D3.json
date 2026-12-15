@@ -1,0 +1,14 @@
+[
+  {"t": "rec_start", "name": "m6-d3-launch", "max_seconds": 12},
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 3400},
+  {"t": "rec_stop"},
+  {"t": "shot", "name": "m6-d3-01-first"},
+  {"t": "expect_text", "text": "歌手大全", "id": "d3-first-frame-content"},
+  {"t": "expect_no_text", "text": "网络不可用", "id": "d3-no-fail"},
+  {"t": "expect_no_text", "text": "刚才没刷新成功", "id": "d3-no-notice"},
+  {"t": "scroll_to", "text": "酷我热歌榜", "max": 6, "id": "d3-scroll-hot"},
+  {"t": "sleep", "ms": 900},
+  {"t": "expect_text", "text": "酷我热歌榜", "id": "d3-hot"},
+  {"t": "shot", "name": "m6-d3-02-hot"}
+]

@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZUI
 import JZFeatures
 
 @main
@@ -19,7 +20,10 @@ struct JZMusicApp: App {
                           localLibrary: container.localLibrary,
                           engine: container.playback,
                           settingsModel: container.settingsModel,
-                          diagnosticsModel: container.diagnosticsModel)
+                          diagnosticsModel: container.diagnosticsModel,
+                          discoverModel: container.discoverModel,
+                          discoverRepository: container.discoverRepository)
+                .remoteImageLoader(container.imageLoader)
                 .task {
                     await container.launchState.begin()
                     await container.settings.load()

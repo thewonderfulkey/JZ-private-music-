@@ -14,6 +14,12 @@ public struct FeatureFactory {
         SearchModel(search: search, library: library)
     }
 
+    /// M6-S1 发现页主屏模型：首帧初值由 AppContainer 用缓存 prime 同步算出。
+    public func makeDiscoverModel(engine: DiscoverFeedEngine,
+                                  initial: [DiscoverSectionSnapshot]) -> DiscoverModel {
+        DiscoverModel(engine: engine, initial: initial)
+    }
+
     public func makePlayerModel(engine: any PlaybackControlling,
                                 starter: any QueueStarting,
                                 lyrics: any LyricsServing,
