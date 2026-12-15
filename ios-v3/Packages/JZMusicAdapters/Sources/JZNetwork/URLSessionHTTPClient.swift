@@ -8,8 +8,19 @@ import JZDomain
 public struct URLSessionHTTPClient: HTTPTransport {
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
-        self.session = session
+    /// 默认用无 HTTP 缓存的会话：发现页日缓存/图片缓存是唯一缓存来源。
+    /// URLSession 默认 URLCache 会把接口响应与图片留在 `Library/Caches/<bundle>/Cache.db`，
+    /// 在「无本地日缓存 + 断网」或「跨天重取」时回放旧响应（真机走查实测），形成第二真值源。
+    /// 即使调用方注入自定义 session，`send` 也强制 `reloadIgnoringLocalCacheData` 不让缓存参与。
+    public init(session: URLSession? = nil) {
+        if let session {
+            self.session = session
+            return
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        self.session = URLSession(configuration: configuration)
     }
 
     public func send(_ request: HTTPRequest, before deadline: Deadline) async throws(AppFailure) -> HTTPResponse {
@@ -21,6 +32,7 @@ public struct URLSessionHTTPClient: HTTPTransport {
         urlRequest.allHTTPHeaderFields = request.headers
         urlRequest.httpBody = request.body
         urlRequest.timeoutInterval = remaining
+        urlRequest.cachePolicy = .reloadIgnoringLocalCacheData
         do {
             let (data, response) = try await session.data(for: urlRequest)
             guard let http = response as? HTTPURLResponse else {
