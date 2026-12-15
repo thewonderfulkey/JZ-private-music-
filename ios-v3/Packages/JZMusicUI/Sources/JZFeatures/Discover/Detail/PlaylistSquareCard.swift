@@ -55,3 +55,42 @@ struct PlaylistSquareCard: View {
         "\(item.name) \(item.songCount) 首 \(DiscoverCopy.shortCount(item.playCount)) 播放"
     }
 }
+
+/// 歌单广场 3 列 · 网易来源卡（S2）：1:1 封面 + 名称 2 行 + `N 首` / `网易歌单`。
+/// 网易列表无播放量/创建者（哨兵 `playCount == 0`、`creator == ""`）→ **不显示播放量角标**，不伪造 0 播放。
+struct NeteasePlaylistGridCard: View {
+    let item: PlaylistSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            cover
+            Text(item.name)
+                .font(Typography.cardTitle)
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(DiscoverCopy.neteasePlaylistCardMeta(item.songCount))
+                .font(Typography.micro)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var cover: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Radius.row)
+                .fill(Palette.surface)
+            RemoteImage(urlString: item.coverURL, contentMode: .fill)
+        }
+        .frame(maxWidth: .infinity)
+        .aspectRatio(1, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+
+    /// 卡片朗读/用例定位：名称 + `N 首` / `网易歌单`（如 "Demo 网易歌单 001 55 首"；0 首不写假 0）。
+    static func accessibilityLabel(for item: PlaylistSummary) -> String {
+        "\(item.name) \(DiscoverCopy.neteasePlaylistCardMeta(item.songCount))"
+    }
+}

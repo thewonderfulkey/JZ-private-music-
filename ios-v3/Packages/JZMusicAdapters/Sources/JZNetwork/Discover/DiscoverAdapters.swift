@@ -2,27 +2,34 @@ import Foundation
 import JZCore
 import JZDomain
 
-/// 发现页酷我请求头：Referer `https://www.kuwo.cn/`，UA/Accept 复用搜索适配器的同一份
+/// 发现页请求头：Referer 按源区分，UA/Accept 复用搜索适配器的同一份
 /// （`SearchHTTP`，同一 JZNetwork 模块内唯一一份 UA 常量，避免第二套 header 口径）。
 enum DiscoverHTTP {
     static let kuwoReferer = "https://www.kuwo.cn/"
+    static let neteaseReferer = "https://music.163.com/"
 
     static func kuwoHeaders() -> [String: String] {
         SearchHTTP.headers(referer: kuwoReferer)
+    }
+
+    static func neteaseHeaders() -> [String: String] {
+        SearchHTTP.headers(referer: neteaseReferer)
     }
 }
 
 /// 发现页适配器共用执行器：URL → GET → `HTTPTransport` + `Deadline` → 非 2xx 映射 `.httpStatus`；
 /// transport 抛出的 `AppFailure` 原样透传；2xx 交解析器（解析器返回 `Result<_, AppFailure>`）。
+/// `before` 可由调用方传入共享 deadline（如网易 v3→v1 回退共用 20s）；nil 时按 `TimeBudget.discoverRequest`。
 enum DiscoverAdapterRunner {
     static func fetch<T>(_ url: URL?, headers: [String: String],
                          transport: any HTTPTransport, label: String,
+                         before deadline: Deadline? = nil,
                          parse: (Data) -> Result<T, AppFailure>) async -> Result<T, AppFailure> {
         guard let url else { return .failure(.unknown("\(label)-url")) }
         let request = HTTPRequest(method: .get, url: url, headers: headers)
-        let deadline = Deadline.after(TimeBudget.discoverRequest)
+        let effectiveDeadline = deadline ?? Deadline.after(TimeBudget.discoverRequest)
         do {
-            let response = try await transport.send(request, before: deadline)
+            let response = try await transport.send(request, before: effectiveDeadline)
             guard response.isSuccess else { return .failure(.httpStatus(response.status)) }
             return parse(response.body)
         } catch let failure as AppFailure {
@@ -35,7 +42,7 @@ enum DiscoverAdapterRunner {
 
 /// 酷我发现页适配器（酷我热歌 / 最新单曲 / 歌单广场 / 歌单详情 / 歌手目录 / 歌手歌曲）。
 /// 只负责取数与失败映射；解析/排序/分页规则全在 JZDomain（`Kuwo*Parser`、`DiscoverLatestRules`）。
-public struct KuwoDiscoverAdapter: DiscoverRemoteSourcing {
+public struct KuwoDiscoverAdapter: KuwoDiscoverSourcing {
     private let transport: any HTTPTransport
 
     public init(transport: any HTTPTransport) {
@@ -112,6 +119,75 @@ public struct KuwoDiscoverAdapter: DiscoverRemoteSourcing {
     }
 }
 
+/// 组合发现数据源：把酷我/网易/B 站三个适配器聚合成仓库需要的 `DiscoverRemoteSourcing`。
+/// 各源只实现自己的子协议（`KuwoDiscoverSourcing`/`NeteaseDiscoverSourcing`/`BiliDiscoverSourcing`），
+/// 这里做唯一转发；仓库/引擎看不到具体适配器类型。
+private struct CombinedDiscoverSource: DiscoverRemoteSourcing {
+    private let kuwo: KuwoDiscoverAdapter
+    private let netease: NeteaseDiscoverAdapter
+    private let bili: BiliDiscoverAdapter
+
+    init(transport: any HTTPTransport) {
+        self.kuwo = KuwoDiscoverAdapter(transport: transport)
+        self.netease = NeteaseDiscoverAdapter(transport: transport)
+        self.bili = BiliDiscoverAdapter(transport: transport)
+    }
+
+    // MARK: 酷我
+
+    func kuwoHotChart(limit: Int) async -> Result<KuwoChartPage, AppFailure> {
+        await kuwo.kuwoHotChart(limit: limit)
+    }
+
+    func latestReleases(limit: Int) async -> Result<[DiscoverRelease], AppFailure> {
+        await kuwo.latestReleases(limit: limit)
+    }
+
+    func playlistSquare(sort: PlaylistSquareSort, page: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        await kuwo.playlistSquare(sort: sort, page: page)
+    }
+
+    func playlistDetail(id: String, limit: Int) async -> Result<KuwoPlaylistDetail, AppFailure> {
+        await kuwo.playlistDetail(id: id, limit: limit)
+    }
+
+    func artists(category: Int, prefix: String, page: Int) async -> Result<ArtistPage, AppFailure> {
+        await kuwo.artists(category: category, prefix: prefix, page: page)
+    }
+
+    func artistSongs(artistID: String, page: Int) async -> Result<ArtistSongPage, AppFailure> {
+        await kuwo.artistSongs(artistID: artistID, page: page)
+    }
+
+    // MARK: 网易 / Banner
+
+    func banners() async -> Result<[BannerItem], AppFailure> {
+        await netease.banners()
+    }
+
+    func neteaseHotChart(limit: Int) async -> Result<NeteaseChartPage, AppFailure> {
+        await netease.neteaseHotChart(limit: limit)
+    }
+
+    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        await netease.neteasePlaylists(limit: limit)
+    }
+
+    func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure> {
+        await netease.neteasePlaylistDetail(id: id, limit: limit)
+    }
+
+    // MARK: B 站
+
+    func biliPeriods(kind: BiliChartKind) async -> Result<[BiliPeriod], AppFailure> {
+        await bili.biliPeriods(kind: kind)
+    }
+
+    func biliChart(listID: Int) async -> Result<[BiliChartItem], AppFailure> {
+        await bili.biliChart(listID: listID)
+    }
+}
+
 /// 发现页数据源注册表（组合根 `AppContainer` 用 `DiscoverAdapterRegistry(transport: network).source` 注入）。
 public struct DiscoverAdapterRegistry: Sendable {
     private let transport: any HTTPTransport
@@ -121,6 +197,6 @@ public struct DiscoverAdapterRegistry: Sendable {
     }
 
     public var source: any DiscoverRemoteSourcing {
-        KuwoDiscoverAdapter(transport: transport)
+        CombinedDiscoverSource(transport: transport)
     }
 }

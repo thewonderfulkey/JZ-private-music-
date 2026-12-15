@@ -17,6 +17,13 @@ enum DiscoverHomeMetrics {
     static let chartCoverSide: CGFloat = 44
     static let chartRowHeight: CGFloat = 56
     static let chartRankWidth: CGFloat = 28
+    /// Banner 卡高（旧版基线 148；148–150 区间）。
+    static let bannerHeight: CGFloat = 148
+    /// Banner 页码点：当前页宽/圆点宽/高（仅视觉，不参与业务阈值）。
+    static let bannerDotCurrentWidth: CGFloat = 14
+    static let bannerDotWidth: CGFloat = 5
+    static let bannerDotHeight: CGFloat = 5
+    static let bannerDotSpacing: CGFloat = 5
     static let skeletonTitleWidth: CGFloat = 120
     static let skeletonTitleHeight: CGFloat = 18
     static let skeletonLineHeight: CGFloat = 12
@@ -176,11 +183,19 @@ struct DiscoverHomeNewReleaseCard: View {
     }
 }
 
-/// 酷我热歌榜模块行：官方 rank（原序，不重排）+ 封面（接口有图才显示）+ 歌名 + 歌手。
+/// 酷我热歌榜 / 网易热歌榜 / B 站榜模块行：官方 rank（原序，不重排）+ 封面（有图才显示）+ 歌名 + 歌手；
+/// `trailingText` 可选（B 站模块传热度 `215.6万热`；酷我/网易不传，行为与 S1 逐字一致）。
 @MainActor
 struct DiscoverHomeChartRow: View {
     let rank: Int
     let track: DisplayedTrack
+    let trailingText: String?
+
+    init(rank: Int, track: DisplayedTrack, trailingText: String? = nil) {
+        self.rank = rank
+        self.track = track
+        self.trailingText = trailingText
+    }
 
     var body: some View {
         HStack(spacing: Spacing.m) {
@@ -207,6 +222,13 @@ struct DiscoverHomeChartRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
+            if let trailingText {
+                Text(trailingText)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: DiscoverHomeMetrics.chartRowHeight,
                alignment: .leading)

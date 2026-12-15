@@ -28,16 +28,20 @@ public struct RemoteImage: View {
     private let urlString: String?
     private let identifier: String?
     private let contentMode: ContentMode
+    private let maxPixel: Int
 
     @Environment(\.remoteImageLoader) private var loader
     @State private var state: LoadState = .idle
 
+    /// `maxPixel` 默认沿用 `ImagePolicy.defaultMaxPixel`；Banner 传 `BannerRules.maxPixel`（1400）。
     public init(urlString: String?,
                 identifier: String? = nil,
-                contentMode: ContentMode = .fill) {
+                contentMode: ContentMode = .fill,
+                maxPixel: Int = ImagePolicy.defaultMaxPixel) {
         self.urlString = urlString
         self.identifier = identifier
         self.contentMode = contentMode
+        self.maxPixel = maxPixel
     }
 
     public var body: some View {
@@ -93,8 +97,7 @@ public struct RemoteImage: View {
             return
         }
         state = .loading
-        let result = await loader.load(urlString: normalized,
-                                       maxPixel: ImagePolicy.defaultMaxPixel)
+        let result = await loader.load(urlString: normalized, maxPixel: maxPixel)
         guard !Task.isCancelled else { return }
         switch result {
         case .data(let data):

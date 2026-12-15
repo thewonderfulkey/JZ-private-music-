@@ -57,7 +57,28 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
             let result = await source.playlistSquare(sort: .hot, page: 1)
             return await finishSection(result.map { DiscoverSectionContent.playlistSquare($0) },
                                        id: .playlistSquare, day: day)
-        case .recentPlays, .myPlaylists, .banner, .neteaseHot, .bilibiliChart:
+        case .banner:
+            if let cached = cachedSection(.banner, day: day, force: force) { return .success(cached) }
+            let result = await source.banners()
+            switch result {
+            case .failure(let failure):
+                return .failure(failure)
+            case .success(let items):
+                // 只收「有图 + 歌单目标」（BannerRules 唯一过滤口径）；全被滤掉 → 空内容（策略表 → 隐藏、不写缓存）。
+                return await finishSection(.success(.banner(BannerRules.usable(items))),
+                                           id: .banner, day: day)
+            }
+        case .neteaseHot:
+            if let cached = cachedSection(.neteaseHot, day: day, force: force) { return .success(cached) }
+            let result = await source.neteaseHotChart(limit: DiscoverLimits.neteaseHotPage)
+            return await finishSection(result.map { DiscoverSectionContent.neteaseHot($0) },
+                                       id: .neteaseHot, day: day)
+        case .bilibiliChart:
+            if let cached = cachedSection(.bilibiliChart, day: day, force: force) { return .success(cached) }
+            let result = await loadBiliChartPage(kind: .hot, listID: nil, force: force)
+            return await finishSection(result.map { DiscoverSectionContent.bilibiliChart($0) },
+                                       id: .bilibiliChart, day: day)
+        case .recentPlays, .myPlaylists:
             return .failure(.unknown("discover-not-remote"))
         }
     }
@@ -154,6 +175,113 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
             await codec.write(content, key: key, day: day)
         }
         return result
+    }
+
+    // MARK: - S2 网易 / B 站 / 子行
+
+    /// 网易热歌整页：与首页模块共用 `section-neteaseHot`（100 首日缓存），模块取前 21。
+    public func loadNeteaseChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure> {
+        switch await loadSection(.neteaseHot, force: force) {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(.neteaseHot(let page)):
+            return .success(page.songs)
+        case .success:
+            return .failure(.unknown("discover-section-mismatch"))
+        }
+    }
+
+    /// 网易歌单广场（来源=网易；仅 p1）：与首页网易歌单子行共用 `square-netease-p1.json` 日缓存/请求。
+    /// 网易接口无 total/分页 → `total = items.count`、`hasMore = false`；空 → 由解析器判 failure。
+    public func loadNeteasePlaylistSquare(page: Int, force: Bool) async
+        -> Result<PlaylistSquarePage, AppFailure> {
+        let pageNumber = clampPage(page)
+        guard pageNumber == 1 else {
+            return .failure(.unknown("netease-square-page-unsupported"))
+        }
+        let day = today()
+        let key = DiscoverCacheKey.neteaseSquare(page: pageNumber)
+        if !force, let envelope = codec.read(PlaylistSquarePage.self, key: key), envelope.day == day {
+            return .success(envelope.payload)
+        }
+        let result = await source.neteasePlaylists(limit: DiscoverLimits.neteasePlaylistLimit)
+        if case .success(let content) = result, !content.items.isEmpty {
+            await codec.write(content, key: key, day: day)
+        }
+        return result
+    }
+
+    /// 网易歌单详情（`netease-playlist-<id>` 本地日缓存；≤100 首；空/失败不写缓存）。
+    public func loadNeteasePlaylistDetail(id: String, force: Bool) async
+        -> Result<PlaylistDetail, AppFailure> {
+        let trimmedID = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty else { return .failure(.unknown("netease-detail-id-empty")) }
+        let day = today()
+        let key = DiscoverCacheKey.neteasePlaylistDetail(trimmedID)
+        if !force, let envelope = codec.read(PlaylistDetail.self, key: key), envelope.day == day {
+            return .success(envelope.payload)
+        }
+        let result = await source.neteasePlaylistDetail(id: trimmedID,
+                                                        limit: DiscoverLimits.playlistDetailPage)
+        if case .success(let detail) = result, !detail.songs.isEmpty {
+            await codec.write(detail, key: key, day: day)
+        }
+        return result
+    }
+
+    /// B 站期数索引：`bili-periods-<kind>` 本地日缓存（跨日/下拉刷新才重查 `all_period` → 新期自动换）。
+    public func loadBiliPeriods(kind: BiliChartKind, force: Bool) async
+        -> Result<[BiliPeriod], AppFailure> {
+        let day = today()
+        let key = DiscoverCacheKey.biliPeriods(kind)
+        if !force, let envelope = codec.read([BiliPeriod].self, key: key), envelope.day == day {
+            return .success(envelope.payload)
+        }
+        let result = await source.biliPeriods(kind: kind)
+        if case .success(let periods) = result, !periods.isEmpty {
+            await codec.write(periods, key: key, day: day)
+        }
+        return result
+    }
+
+    /// B 站某一期榜单：`listID == nil` = 最新期；期数索引按本地日、榜单行按期 `bili-chart-<listID>` 缓存
+    /// （同一期内容不变，跨日不重取；`force` 同时绕过期数索引与榜单缓存 → 下拉刷新可换新期）。
+    public func loadBiliChartPage(kind: BiliChartKind, listID: Int?, force: Bool) async
+        -> Result<BiliChartPage, AppFailure> {
+        let periods: [BiliPeriod]
+        switch await loadBiliPeriods(kind: kind, force: force) {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(let list):
+            periods = list
+        }
+        let target: BiliPeriod?
+        if let listID {
+            target = periods.first { $0.listID == listID }
+        } else {
+            target = periods.first
+        }
+        guard let target else { return .failure(.unknown("bili-period-missing")) }
+        let targetIndex = periods.firstIndex(of: target) ?? 0
+        let previousPublishedAt = targetIndex + 1 < periods.count
+            ? periods[targetIndex + 1].publishedAt : nil
+
+        let key = DiscoverCacheKey.biliChart(listID: target.listID)
+        if !force, let envelope = codec.read([BiliChartItem].self, key: key),
+           !envelope.payload.isEmpty {
+            return .success(BiliChartPage(kind: kind, period: target, items: envelope.payload,
+                                          previousPublishedAt: previousPublishedAt))
+        }
+        let result = await source.biliChart(listID: target.listID)
+        switch result {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(let items):
+            guard !items.isEmpty else { return .failure(.unknown("bili-chart-empty")) }
+            await codec.write(items, key: key, day: today())
+            return .success(BiliChartPage(kind: kind, period: target, items: items,
+                                          previousPublishedAt: previousPublishedAt))
+        }
     }
 
     /// 只缓存第 1 页（50/页手动「显示更多」的后续页直接打 source）。

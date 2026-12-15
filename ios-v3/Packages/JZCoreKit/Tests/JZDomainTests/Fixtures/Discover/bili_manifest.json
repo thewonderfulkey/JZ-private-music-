@@ -1,0 +1,66 @@
+{
+  "source": "work/bili-music-chart/（2026-12-09 只读实测采集；本次原样拷贝，未联网重取）",
+  "note": "真实抓取文件原样拷贝；bili_all_period_hot_next.json 为派生夹具（derived:true）。sha256 供测试校验夹具未被改动；B 站接口非官方文档，字段实测见 work/bili-music-chart/report.md",
+  "entries": [
+    {
+      "file": "bili_all_period_hot.json",
+      "source_file": "all_period_type1.json",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/all_period?list_type=1&web_location=333.934",
+      "captured_at": "2026-12-09",
+      "bytes": 11386,
+      "sha256": "1eefe1d50d6cf08ca48feab52fade9607b045f4974e4e8febaf210ed6d54563a",
+      "derived": false,
+      "note": "hot 全站音乐榜 234 期（2022-2026，最新 ID=455 / priod=234 / 2026-12-04 18:00:01 东八区周五）"
+    },
+    {
+      "file": "bili_all_period_creation.json",
+      "source_file": "all_period_type3.json",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/all_period?list_type=3&web_location=333.934",
+      "captured_at": "2026-12-09",
+      "bytes": 2748,
+      "sha256": "e83d55ede0b85d7fb97dc6b876cc0012ac2cc615273f364ed22a6087679c80d2",
+      "derived": false,
+      "note": "二创榜 56 期（2025 7 期 + 2026 49 期，最新 ID=456 / priod=56 / 2026-12-08 18:00:00 东八区周二；344→347 跳号）"
+    },
+    {
+      "file": "bili_music_list_455.json",
+      "source_file": "music_list_455.json",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/music_list?list_id=455&web_location=333.934",
+      "captured_at": "2026-12-09",
+      "bytes": 18640,
+      "sha256": "b5dae1b9f95618e178746ebf0b1ee41e4170417e67280bc56258d21a54dd0c67",
+      "derived": false,
+      "note": "全站榜第 234 期 20 行（官方 rank 1-20；4 行 http mv_cover；can_listen 3/20；creation_duration=250 等）"
+    },
+    {
+      "file": "bili_music_list_456.json",
+      "source_file": "music_list_456.json",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/music_list?list_id=456&web_location=333.934",
+      "captured_at": "2026-12-09",
+      "bytes": 65273,
+      "sha256": "a31757a16f557fa1a845361952f71616d3558100fdd659f58a48c74fb542e57e",
+      "derived": false,
+      "note": "二创榜第 56 期 30 行（官方 rank 1-30；5 行 http mv_cover；creation_cover 全空；arc_list 30x5 不读）"
+    },
+    {
+      "file": "bili_music_list_344.json",
+      "source_file": "music_list_344.json",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/music_list?list_id=344&web_location=333.934",
+      "captured_at": "2026-12-09",
+      "bytes": 65439,
+      "sha256": "7f377a3e282b3e815820d6a32161bc82ab859f23f3c5e36a008d811baadbcc85",
+      "derived": false,
+      "note": "二创榜第 1 期 30 行（2025-11-18；第 18 名 蒲公英的约定 mv_cover/creation_cover 均空；arc_list 29x5+1x4 不读）"
+    },
+    {
+      "file": "bili_all_period_hot_next.json",
+      "source_file": "derived: all_period_type1.json + {ID:457, priod:235, publish_time:1796983201}",
+      "url": "derived (2026-12-11 18:00:01 东八区周五)",
+      "captured_at": "2026-12-15",
+      "bytes": 11435,
+      "sha256": "69eac7cef1480854453da56028131691fed5b5bc1aa885816b7a4ff4e6ccd8af",
+      "derived": true,
+      "note": "派生夹具：模拟全站榜新期 457/235 上线（非实测响应；仅追加 1 行）"
+    }
+  ]
+}

@@ -117,3 +117,45 @@ public enum DiscoverArtistPaging {
         DiscoverPagingRule.hasMore(loadedCount: loadedCount, total: total)
     }
 }
+
+/// Banner 规则（S2；唯一源）：真实网易首页 Banner 的可用性过滤、标题清洗与轮播节奏。
+/// - 只收「有图 + 有歌单目标」的条目（`targetType == 1000` 且 `targetId` 非空 → 解析器产出 `playlistID`）；
+/// - 标题走 `DiscoverCopy.neteaseBannerCaption`（空/泛化词/≤2 字 → 不显示假文案，无障碍用「推荐歌单」）；
+/// - 4s 自动轮播：只有多张才轮播（单张不动）；Reduce Motion 由视图层停自动位移（这里只给节奏与索引规则）。
+public enum BannerRules {
+    public static let autoAdvanceSec: Double = 4
+    public static let maxPixel: Int = 1400
+
+    public static func shouldShow(count: Int) -> Bool { count > 0 }
+
+    public static func shouldAutoAdvance(count: Int) -> Bool { count > 1 }
+
+    /// 归一化当前页（越界/负数取模回绕；空列表 → 0）。
+    public static func nextIndex(current: Int, count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        let value = current % count
+        return value < 0 ? value + count : value
+    }
+
+    /// 自动轮播的下一张：单张不轮播（恒 0），多张循环前进。
+    public static func advanced(from current: Int, count: Int) -> Int {
+        guard shouldAutoAdvance(count: count) else { return 0 }
+        return nextIndex(current: current + 1, count: count)
+    }
+
+    /// 可用 Banner：图非空 + 歌单目标非空（空/失败 → 上层隐藏，不造内容）。
+    public static func usable(_ items: [BannerItem]) -> [BannerItem] {
+        items.filter { item in
+            let image = item.imageURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !image.isEmpty else { return false }
+            guard let target = item.playlistID?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !target.isEmpty else { return false }
+            return true
+        }
+    }
+
+    /// 用户可见标题：空/泛化词 → nil（视图不显示假文案，无障碍回退「推荐歌单」）。
+    public static func caption(_ item: BannerItem) -> String? {
+        DiscoverCopy.neteaseBannerCaption(item.title)
+    }
+}

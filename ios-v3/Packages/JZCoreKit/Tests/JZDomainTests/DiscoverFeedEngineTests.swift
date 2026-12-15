@@ -960,4 +960,273 @@ final class DiscoverFeedEngineTests: XCTestCase {
         XCTAssertEqual(snapshot.sections.map(\.sectionID), DiscoverPolicies.ordered(ids))
         XCTAssertEqual(snapshot.sections.count, 8)
     }
+
+    // MARK: - S2：全模块顺序 / Banner / 网易 / B 站 / 子行
+
+    private var allS2IDs: [DiscoverSectionID] {
+        [.banner, .artists, .recentPlays, .newReleases, .kuwoHot,
+         .neteaseHot, .bilibiliChart, .playlistSquare]
+    }
+
+    func testFullD09OrderWithS2LoadersAndMyPlaylistsAbsent() async {
+        let clock = DiscoverTestClock(day1)
+        let log = DiscoverCallLog()
+        let loaders = allS2IDs.reversed().map { id in
+            makeLoader(id, log: log) { _ in discoverTestLoaderResult(id) }
+        }
+        let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+                                        calendar: calendar)
+        let output = await engine.loaderIDs
+        XCTAssertEqual(output, allS2IDs, "S2 全量 section 按 D-09 输出（我的歌单无 IMP 无 loader）")
+        await engine.loadIfNeeded()
+        let snapshot = await engine.snapshot()
+        XCTAssertEqual(snapshot.sections.map(\.sectionID), allS2IDs)
+        XCTAssertEqual(snapshot.visibleSections.map(\.sectionID), allS2IDs)
+        XCTAssertFalse(snapshot.sections.contains { $0.sectionID == .myPlaylists },
+                       "我的歌单无 IMP：不出现、不占位、无标题")
+        XCTAssertEqual(DiscoverPolicies.ordered(allS2IDs + [.myPlaylists]),
+                       DiscoverSectionID.allCases,
+                       "若未来接 IMP：唯一顺序仍由 D-09 策略表给出（我的歌单位于最近之后/最新之前）")
+    }
+
+    func testBannerEmptyOrFailureHiddenAndStaleKeepsContent() async {
+        let clock = DiscoverTestClock(day1)
+        let log = DiscoverCallLog()
+
+        let emptyLoader = makeLoader(.banner, log: log) { _ in .success(.banner([])) }
+        let emptyEngine = DiscoverFeedEngine(loaders: [emptyLoader], primed: [:],
+                                             now: { clock.now }, calendar: calendar)
+        await emptyEngine.loadIfNeeded()
+        let emptySnap = await emptyEngine.snapshot()
+        XCTAssertEqual(emptySnap.sections.first?.display, .hidden, "Banner 空 → 隐藏（不占位、不造假）")
+        XCTAssertTrue(emptySnap.visibleSections.isEmpty)
+
+        let failing = makeLoader(.banner, log: log) { _ in .failure(.offline) }
+        let failEngine = DiscoverFeedEngine(loaders: [failing], primed: [:],
+                                            now: { clock.now }, calendar: calendar)
+        await failEngine.loadIfNeeded()
+        let failSnap = await failEngine.snapshot()
+        XCTAssertEqual(failSnap.sections.first?.display, .hidden, "Banner 无缓存失败 → 隐藏（不露失败行）")
+        XCTAssertTrue(failSnap.visibleSections.isEmpty)
+
+        // 有旧 Banner：跨日刷新失败 → 旧 Banner + 提示（不清空）
+        let oldBanner = discoverTestBannerItems(count: 2)
+        let primed: DiscoverPrimedCache = [
+            .banner: DiscoverPrimedSection(day: day1Key, content: .banner(oldBanner)),
+        ]
+        let clock2 = DiscoverTestClock(day2)
+        let staleEngine = DiscoverFeedEngine(loaders: [failing], primed: primed,
+                                             now: { clock2.now }, calendar: calendar)
+        await staleEngine.loadIfNeeded()
+        let staleSnap = await staleEngine.snapshot()
+        XCTAssertEqual(staleSnap.sections.first?.state, .stale(.banner(oldBanner), .offline))
+        XCTAssertEqual(staleSnap.sections.first?.display,
+                       .content(notice: FailureCopy.discoverStaleNotice))
+    }
+
+    func testBiliHiddenOnNoCacheFailureAndStaleKeepsOldContent() async {
+        let clock = DiscoverTestClock(day1)
+        let log = DiscoverCallLog()
+        let failing = makeLoader(.bilibiliChart, log: log) { _ in .failure(.offline) }
+
+        // 加载中隐藏（D-14：不露骨架）
+        let loadingEngine = DiscoverFeedEngine(loaders: [failing], primed: [:],
+                                               now: { clock.now }, calendar: calendar)
+        let loadingSnap = await loadingEngine.snapshot()
+        XCTAssertEqual(loadingSnap.sections.first?.display, .hidden, "B 站加载中隐藏")
+
+        // 无缓存失败 → 整块隐藏（D-14；无失败行/无标题/无占位）
+        await loadingEngine.loadIfNeeded()
+        let failSnap = await loadingEngine.snapshot()
+        XCTAssertEqual(failSnap.sections.first?.state, .failed(.offline))
+        XCTAssertEqual(failSnap.sections.first?.display, .hidden, "B 站无缓存失败整块隐藏")
+        XCTAssertTrue(failSnap.visibleSections.isEmpty)
+
+        // 有旧内容 + 跨日刷新失败 → 保留旧块 + 提示（FR-HOME-002/004；不露失败行）
+        let oldPage = discoverTestBiliPage(count: 4)
+        let primed: DiscoverPrimedCache = [
+            .bilibiliChart: DiscoverPrimedSection(day: day1Key, content: .bilibiliChart(oldPage)),
+        ]
+        let clock2 = DiscoverTestClock(day2)
+        let staleEngine = DiscoverFeedEngine(loaders: [failing], primed: primed,
+                                             now: { clock2.now }, calendar: calendar)
+        let initial = await staleEngine.snapshot()
+        XCTAssertEqual(initial.sections.first?.display, .content(notice: nil), "首帧旧缓存先显示")
+        await staleEngine.loadIfNeeded()
+        let staleSnap = await staleEngine.snapshot()
+        XCTAssertEqual(staleSnap.sections.first?.state, .stale(.bilibiliChart(oldPage), .offline))
+        XCTAssertEqual(staleSnap.sections.first?.display,
+                       .content(notice: FailureCopy.discoverStaleNotice),
+                       "B 站有缓存刷新失败：旧块 + 提示，不清空")
+        XCTAssertEqual(staleSnap.visibleSections.first?.content, .bilibiliChart(oldPage))
+    }
+
+    private func makeSubRowLoader(_ box: DiscoverTestBox<Int>,
+                                  result: @escaping @Sendable (Int) -> Result<[PlaylistSummary], AppFailure>)
+        -> DiscoverSubRowLoader {
+        DiscoverSubRowLoader(id: .neteasePlaylists) { force in
+            box.current += 1
+            return result(force ? 1 : 0)
+        }
+    }
+
+    func testSubRowLoadsSameDaySkipsAndRefreshForces() async {
+        let clock = DiscoverTestClock(day1)
+        let forces = DiscoverTestBox<[Bool]>([])
+        let loader = DiscoverSubRowLoader(id: .neteasePlaylists) { force in
+            forces.current.append(force)
+            return .success(discoverTestNeteaseSquarePage(count: 2).items)
+        }
+        let engine = DiscoverFeedEngine(loaders: [], primed: [:], subRowLoaders: [loader],
+                                        now: { clock.now }, calendar: calendar)
+        let initial = await engine.snapshot()
+        XCTAssertEqual(initial.subRows.first?.display, .skeleton, "子行首帧骨架")
+        XCTAssertEqual(initial.visibleSubRows.map(\.subRowID), [.neteasePlaylists])
+
+        await engine.loadIfNeeded()
+        var snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display, .content(notice: nil))
+        XCTAssertEqual(snap.subRows.first?.items, discoverTestNeteaseSquarePage(count: 2).items)
+        XCTAssertEqual(forces.current, [false])
+
+        // 同日自动加载/回前台 → 零请求
+        await engine.loadIfNeeded()
+        await engine.handleForeground()
+        XCTAssertEqual(forces.current, [false])
+
+        // 下拉刷新 → force=true，其它 section 不受影响
+        await engine.refreshAll()
+        XCTAssertEqual(forces.current, [false, true])
+        snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display, .content(notice: nil))
+    }
+
+    func testSubRowPrimeFirstFrameAndOldDayStale() async {
+        let clock = DiscoverTestClock(day2)
+        let items = discoverTestNeteaseSquarePage(count: 2).items
+        let primedSubRows: DiscoverPrimedSubRows = [
+            .neteasePlaylists: DiscoverPrimedSubRow(day: day1Key, items: items),
+        ]
+        let failing = DiscoverSubRowLoader(id: .neteasePlaylists) { _ in .failure(.offline) }
+        let engine = DiscoverFeedEngine(loaders: [], primed: [:],
+                                        subRowLoaders: [failing], primedSubRows: primedSubRows,
+                                        now: { clock.now }, calendar: calendar)
+        // 首帧同步初值：旧日子行也先显示内容（不闪骨架）
+        let initial = DiscoverFeedEngine.initialSnapshot(
+            loaderIDs: [], primed: [:], subRowIDs: [.neteasePlaylists],
+            primedSubRows: primedSubRows)
+        XCTAssertEqual(initial.subRows.first?.display, .content(notice: nil))
+        XCTAssertEqual(initial.subRows.first?.items, items)
+        let engineInitial = await engine.snapshot()
+        XCTAssertEqual(engineInitial, initial)
+
+        // 跨日自动加载失败 → 旧子行内容 + 提示（不消失）
+        await engine.loadIfNeeded()
+        let stale = await engine.snapshot()
+        XCTAssertEqual(stale.subRows.first?.display, .content(notice: FailureCopy.discoverStaleNotice))
+        XCTAssertEqual(stale.subRows.first?.items, items)
+
+        // 当日 prime → 自动加载零请求、内容不变
+        let forces = DiscoverTestBox<Int>(0)
+        let todayLoader = DiscoverSubRowLoader(id: .neteasePlaylists) { _ in
+            forces.current += 1
+            return .success(items)
+        }
+        let todayPrimed: DiscoverPrimedSubRows = [
+            .neteasePlaylists: DiscoverPrimedSubRow(day: day2Key, items: items),
+        ]
+        let todayEngine = DiscoverFeedEngine(loaders: [], primed: [:],
+                                             subRowLoaders: [todayLoader],
+                                             primedSubRows: todayPrimed,
+                                             now: { clock.now }, calendar: calendar)
+        await todayEngine.loadIfNeeded()
+        XCTAssertEqual(forces.current, 0, "当日缓存命中 → 子行零请求")
+        let todaySnap = await todayEngine.snapshot()
+        XCTAssertEqual(todaySnap.subRows.first?.display, .content(notice: nil))
+    }
+
+    func testSubRowFailureDismissOnlyFromFailureAndSessionScoped() async {
+        let clock = DiscoverTestClock(day1)
+        let calls = DiscoverTestBox<Int>(0)
+        let loader = DiscoverSubRowLoader(id: .neteasePlaylists) { _ in
+            calls.current += 1
+            return .failure(.offline)
+        }
+        let engine = DiscoverFeedEngine(loaders: [], primed: [:], subRowLoaders: [loader],
+                                        now: { clock.now }, calendar: calendar)
+
+        // 加载中（非失败行）不能关闭
+        await engine.dismissSubRow(.neteasePlaylists)
+        var snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display, .skeleton, "非失败行关闭无效")
+
+        // 失败 → 失败行可见（含重试/关闭）
+        await engine.loadIfNeeded()
+        snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display,
+                       .failure(reason: FailureCopy.discoverNeteasePlaylistReason(.offline)))
+        XCTAssertEqual(snap.visibleSubRows.count, 1)
+
+        // 关闭 → 本次会话隐藏
+        await engine.dismissSubRow(.neteasePlaylists)
+        snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display, .hidden)
+        XCTAssertTrue(snap.visibleSubRows.isEmpty, "关闭后子行隐藏")
+
+        // 关闭后：刷新/重试/回前台都不复活、也不再请求
+        let callsBefore = calls.current
+        await engine.refreshAll()
+        await engine.retrySubRow(.neteasePlaylists)
+        await engine.loadIfNeeded()
+        await engine.handleForeground()
+        snap = await engine.snapshot()
+        XCTAssertTrue(snap.visibleSubRows.isEmpty, "关闭仅本次会话：刷新/重试/回前台不复活")
+        XCTAssertEqual(calls.current, callsBefore, "关闭后不再请求该子行")
+
+        // 新引擎（= App 重启，新会话）不再关闭：失败行重新可见（不持久化）
+        let engine2 = DiscoverFeedEngine(loaders: [], primed: [:], subRowLoaders: [loader],
+                                         now: { clock.now }, calendar: calendar)
+        await engine2.loadIfNeeded()
+        let snap2 = await engine2.snapshot()
+        XCTAssertEqual(snap2.visibleSubRows.count, 1, "关闭不持久化 → 新会话重新显示失败行")
+    }
+
+    func testSubRowRetryRecoversFromFailure() async {
+        let clock = DiscoverTestClock(day1)
+        let calls = DiscoverTestBox<Int>(0)
+        let loader = DiscoverSubRowLoader(id: .neteasePlaylists) { _ in
+            calls.current += 1
+            if calls.current == 1 { return .failure(.offline) }
+            return .success(discoverTestNeteaseSquarePage(count: 2).items)
+        }
+        let engine = DiscoverFeedEngine(loaders: [], primed: [:], subRowLoaders: [loader],
+                                        now: { clock.now }, calendar: calendar)
+        await engine.loadIfNeeded()
+        var snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display,
+                       .failure(reason: FailureCopy.discoverNeteasePlaylistReason(.offline)))
+        await engine.retrySubRow(.neteasePlaylists)
+        snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display, .content(notice: nil), "重试成功恢复内容")
+        XCTAssertEqual(calls.current, 2)
+    }
+
+    func testSubRowEmptyLoadedIsFailureRowAndDismissible() async {
+        let clock = DiscoverTestClock(day1)
+        let loader = DiscoverSubRowLoader(id: .neteasePlaylists) { _ in .success([]) }
+        let engine = DiscoverFeedEngine(loaders: [], primed: [:], subRowLoaders: [loader],
+                                        now: { clock.now }, calendar: calendar)
+        await engine.loadIfNeeded()
+        var snap = await engine.snapshot()
+        XCTAssertEqual(snap.subRows.first?.display,
+                       .failure(reason: FailureCopy.discoverNeteasePlaylistUnavailable),
+                       "空数据 → 失败行（可重试/关闭）")
+        XCTAssertEqual(snap.visibleSubRows.count, 1)
+
+        // 空数据失败行同样可关闭（关闭按钮有效）
+        await engine.dismissSubRow(.neteasePlaylists)
+        snap = await engine.snapshot()
+        XCTAssertTrue(snap.visibleSubRows.isEmpty, "空数据失败行可关闭")
+        XCTAssertEqual(snap.subRows.first?.display, .hidden)
+    }
 }

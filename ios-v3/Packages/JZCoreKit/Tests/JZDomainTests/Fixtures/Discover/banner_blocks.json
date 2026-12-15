@@ -1,0 +1,32 @@
+{
+  "code": 200,
+  "data": {
+    "blocks": [
+      {
+        "blockCode": "HOMEPAGE_BANNER",
+        "extInfo": {
+          "banners": [
+            {"pic": "http://p1.music.126.net/b1.jpg", "targetType": 1000, "targetId": 18428485896, "typeTitle": "一周欧美上新", "mainTitle": "ignored"},
+            {"pic": "https://p1.music.126.net/b2.jpg", "targetType": "1000", "targetId": "3778678", "typeTitle": "歌单", "mainTitle": "深夜emo歌单"},
+            {"pic": "http://p1.music.126.net/b3.jpg", "targetType": 1000, "targetId": 3778678, "typeTitle": "", "mainTitle": "夜间模式"},
+            {"pic": "http://p1.music.126.net/b4.jpg", "targetType": 1000, "targetId": "0", "typeTitle": "零目标"},
+            {"pic": "http://p1.music.126.net/b5.jpg", "targetType": 1000, "targetId": "", "typeTitle": "空目标"},
+            {"pic": "http://p1.music.126.net/b6.jpg", "targetType": 1000, "typeTitle": "缺目标"},
+            {"pic": "http://p1.music.126.net/b7.jpg", "targetType": 1001, "targetId": 999, "typeTitle": "外链"},
+            {"pic": "", "targetType": 1000, "targetId": 123, "typeTitle": "空图"},
+            {"pic": "not a url", "targetType": 1000, "targetId": 123, "typeTitle": "坏图"},
+            {"pic": "http://p1.music.126.net/b8.jpg", "targetType": 1000, "targetId": 3778679, "mainTitle": "短标题"}
+          ]
+        }
+      },
+      {
+        "blockCode": "OTHER",
+        "extInfo": {
+          "banners": [
+            {"pic": "http://p1.music.126.net/b9.jpg", "targetType": 1000, "targetId": 8888, "typeTitle": "别的块"}
+          ]
+        }
+      }
+    ]
+  }
+}

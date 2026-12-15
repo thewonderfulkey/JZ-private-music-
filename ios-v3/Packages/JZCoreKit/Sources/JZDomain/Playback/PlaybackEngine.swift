@@ -10,6 +10,8 @@ public actor PlaybackEngine: PlaybackControlling {
     private let snapshots: any PlaybackSnapshotStoring
     private let settings: any PlaybackSettingsReading
     private let diagnostics: any DiagnosticsPort
+    /// 取流种子来源（S2：B 站榜行经此解析四平台 seed；普通记录走默认 `IdentityTrackSeedProvider`）。
+    private let seeds: any TrackSeedProviding
 
     private var state: PlaybackState
     private var continuations: [UUID: AsyncStream<PlaybackState>.Continuation] = [:]
@@ -23,7 +25,8 @@ public actor PlaybackEngine: PlaybackControlling {
     public init(audio: any AudioPlayerPort, streams: any StreamServing,
                 nowPlaying: any NowPlayingPort, session: any AudioSessionPort,
                 snapshots: any PlaybackSnapshotStoring, settings: any PlaybackSettingsReading,
-                diagnostics: any DiagnosticsPort) {
+                diagnostics: any DiagnosticsPort,
+                seeds: any TrackSeedProviding = IdentityTrackSeedProvider()) {
         self.audio = audio
         self.streams = streams
         self.nowPlaying = nowPlaying
@@ -31,6 +34,7 @@ public actor PlaybackEngine: PlaybackControlling {
         self.snapshots = snapshots
         self.settings = settings
         self.diagnostics = diagnostics
+        self.seeds = seeds
         self.state = .idle()
     }
 
@@ -126,14 +130,33 @@ public actor PlaybackEngine: PlaybackControlling {
     }
 
     private func beginResolve(index: Int, deadline: Deadline) {
-        guard let target = makeTarget(index) else { return }
+        guard let display = display(at: index) else { return }
         let intent = state.startIntent
         let generation = state.generation
         resolveTask?.cancel()
         resolveTask = Task { [weak self] in
             guard let self else { return }
-            let result = await streams.resolve(target, intent: intent, before: deadline)
+            let result = await Self.resolveTarget(display: display, seeds: seeds, streams: streams,
+                                                  intent: intent, deadline: deadline)
+            guard !Task.isCancelled else { return }
             await self.completeResolve(result, generation: generation)
+        }
+    }
+
+    /// 先解析取流种子（普通记录即时；B 站榜行经 `TrackSeedProviding` 解析四平台 seed），
+    /// 再以同一总截止时刻取流。**展示身份 `display` 原样进 `PlaybackTarget`，解析结果只进 seed**
+    /// （FR-HOME-009：歌名/歌手/封面永远不会被解析结果覆盖）。
+    private static func resolveTarget(display: DisplayedTrack, seeds: any TrackSeedProviding,
+                                      streams: any StreamServing, intent: UserIntentKind,
+                                      deadline: Deadline) async -> StreamResolution {
+        let seedResult = await seeds.seed(for: display, before: deadline)
+        guard !Task.isCancelled else { return .failed(.cancelled) }
+        switch seedResult {
+        case .failure(let failure):
+            return .failed(failure)
+        case .success(let seed):
+            return await streams.resolve(PlaybackTarget(display: display, seed: seed),
+                                         intent: intent, before: deadline)
         }
     }
 
@@ -147,11 +170,13 @@ public actor PlaybackEngine: PlaybackControlling {
     }
 
     private func beginPrefetch(index: Int, deadline: Deadline) {
-        guard let target = makeTarget(index) else { return }
+        guard let display = display(at: index) else { return }
         prefetchTask?.cancel()
         prefetchTask = Task { [weak self] in
             guard let self else { return }
-            let result = await streams.resolve(target, intent: .autoNext, before: deadline)
+            let result = await Self.resolveTarget(display: display, seeds: seeds, streams: streams,
+                                                  intent: .autoNext, deadline: deadline)
+            guard !Task.isCancelled else { return }
             switch result {
             case .resolved(let audio):
                 await self.send(.prefetchReady(index, audio))
@@ -161,9 +186,9 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
-    private func makeTarget(_ index: Int) -> PlaybackTarget? {
+    private func display(at index: Int) -> DisplayedTrack? {
         guard let queue = state.queue, index >= 0, index < queue.count else { return nil }
-        return PlaybackTarget(display: queue.items[index])
+        return queue.items[index]
     }
 
     // MARK: - 系统事件订阅

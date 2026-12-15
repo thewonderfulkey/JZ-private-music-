@@ -1,7 +1,7 @@
 # v3-M6 施工计划：发现页
 
 > **片 1（发现页内核 + 酷我/本地纵切 + 最小图片管线）状态（2026-12-15）**：**PASS** —— 被验代码 `6f5251e4`（CI run #56 四 job 全绿、53 条 UI 0 失败）；本机判据全过（18 闸 + 18 考试 + 673 tests 0 失败）；真机 D1–D11 + CLEANUP 16 轮全 PASS（`evidence/v3-M6/manifest.json` criteria 全 ok、device/discover 39 项 checks 全 true）；独立裁判 PASS（`evidence/v3-M6/judge-s1.md`，MUST_FIX 无）；证据索引 `evidence/v3-M6/S1-EVIDENCE-INDEX.md`。判据见 §1、契约见 §2、写盘归属见 §3；诚实缺口/发现见 §4/§5 与 FR-TRACE M6 段。
-> **片 2（Banner/网易/B 站/我的歌单 + 10 模块收口）状态**：**未开始**——判据草案见 §1.1。
+> **片 2（Banner/网易/B 站/我的歌单 + 10 模块收口）状态（2026-12-15）**：**进行中**——判据定稿见 §1.1、S2 口径见 §0.2、文件归属见 §3.1；**真机前停止线**见 §6（代码/本机/CI 全绿 + 清单场景就绪即停，等机主接手机做真机与证据包）。
 >
 > 依据：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md` §4.3/§4.5/§6/§12（M6 行）、
 > 需求 §5.2 FR-HOME-001~014、§9 D-09/D-11/D-12/D-14/D-15/D-22、§10 验收与回归矩阵；
@@ -65,20 +65,38 @@
 | **S1-16** | 断言只增不减、0 skip；静态闸 + 考试（18 闸 + 18 考试，含 G22）；G13 文档追溯；旧线冻结；pbxproj 通过 | `test_baseline.txt` 555 → 实测值；`run_all.py` 全绿；`verify.sh` 全绿；`local-verify.txt`/`gates.txt`/`swift-test.txt` | NFR-TEST-002 |
 | **S1-17** | 模拟器 UI 全绿 + 真机走查 + 证据包 + 独立裁判 PASS | CI 四 job（gates/logic/simulator/ipa）；真机轮次（PROBE→离线→在线→缓存第二启→跨天/刷新→榜单→队列→最新→广场→歌手→最近→相邻/深色→cleanup）；`evidence/v3-M6/` manifest（`device/discover` 切片 ok）；`judge-s1.md` PASS；FR-TRACE M6 段；计划状态行 | FR-HOME（本片） |
 
-### 1.1 S2 退出判据（草案，下轮再定稿）
+### 0.2 S2 口径裁决（2026-12-15 定稿；全部以需求原文为第一依据，冲突显式登记）
 
-| # | 判据 | FR |
-|---|---|---|
-| S2-1 | Banner：真实网易首页 Banner 图/标题（过滤规则沿用 `BannerRules` 语义：有图 + 歌单目标 + 标题清洗）；4s 自动轮播（单张不轮播、Reduce Motion 不自动位移）；点卡 → 网易歌单详情；空/失败隐藏、无假文案 | HOME-001/002/003/014 |
-| S2-2 | 网易热歌榜：模块 21 / 整页 100、官方顺序/rank、不重排不删行；失败行+重试；本地日缓存（模块与整页共用 100 首缓存）；来源 meta 真实 | HOME-006/007/005/003 |
-| S2-3 | 网易歌单子行 + 歌单广场来源（酷我/网易）+ 网易歌单详情（≤100、播放全部/随机/本页搜索/定位/心形、本地日缓存）；失败行+重试；关闭网易行（仅失败行、本次会话、不持久化、不影响酷我/广场网易来源） | HOME-010/014；A.2 L1152/L1166 |
-| S2-4 | B 站榜模块：全站榜（实际条数按接口）、标题「Bilibili全站音乐榜」+ 期数、官方 rank；无缓存失败整块隐藏（D-14）；有缓存刷新失败保留旧块+提示；不造假 | HOME-009/002/006/014；D-14 |
-| S2-5 | B 站榜整页：热歌榜/二创榜切换（默认热歌榜=已上线代码；如需改默认值先登记）、往期期数（`all_period` 平铺或按年登记）、官方 rank、本页搜索、失败态+重试、本地日/按期缓存、下拉刷新强制绕过缓存 | HOME-006/010（B 站）；BILI 设计 |
-| S2-6 | **B 站展示身份（FR-HOME-009）**：解析只用于取流；行/播放页/队列/MiniPlayer 的歌名/歌手/封面全部取榜单行；队列=整列（解析后台补齐，不丢行）；解析失败保留行并提示；不新增 `MusicPlatform.bilibili`；解析缓存键含 `(music_id, list_id)` 或读时重套展示字段；真机逐字段/封面比对（历史「雨爱」样例） | HOME-009/007 |
-| S2-7 | 我的歌单：无 IMP → 隐藏（不占位）；IMP 就绪则接模块/整页/详情（零网络）；未就绪在 FR-TRACE 记缺口、不造假 | HOME-012 |
-| S2-8 | 10 模块收口：D-09 完整顺序、无假模块/占位；`FR-HOME-001~014` 逐条追溯 | HOME-001~014 |
-| S2-9 | 跨片回归（S1 全量 + 相邻面 + 深色/AX/Reduce Motion）+ 真机全量 + 证据包 + 独立裁判 PASS | 全 |
-| S2-10 | 文档/FR-TRACE/计划/证据索引/缺口登记齐全 | NFR-ARCH-010 |
+| # | 事项 | 本计划口径 | 依据 / 登记 |
+|---|---|---|---|
+| E1 | Banner 来源与显隐 | 真实网易首页块 `/api/homepage/block/page` → `HOMEPAGE_BANNER`；**只收有图 + 歌单目标（`targetType==1000` 且 `targetId` 非空）**；标题取 `typeTitle ?? mainTitle` 走 `DiscoverCopy.neteaseBannerCaption`；空/失败/无可用项 → 隐藏（无假文案、无占位）；有旧内容刷新失败 → 旧 Banner + `discoverStaleNotice` 提示；落地：Banner 图走 `RemoteImage`，`BannerRules.maxPixel=1400`、4s 自动轮播（>1 张；Reduce Motion 不自动位移）；点卡只去「网易歌单详情」 | FR-HOME-001/002/003/014；旧 `DiscoverBanner.swift`/`BannerRules.swift`/`DISCOVER §2.1`；B-09 沿用"网络失败不露假图"；失败行规格：Banner 是可选编辑内容，无缓存失败隐藏（策略表 `.banner` 已定） |
+| E2 | 网易热歌榜 | 单源 `id=3778678`；`/api/v3/playlist/detail?id=3778678&n=100`，v3 失败/空回退 v1 `/api/playlist/detail?id=3778678`；解析 `playlist.tracks[]`（`artists|ar`、`album|al`、`duration|dt` 毫秒→秒、`album.picUrl`）；**不过 Junk、不重排、不删行**（D4 同口径）；rank=原序下标+1；空/坏/非 2xx → failure；模块 21 / 整页 100 **共用 `section-neteaseHot` 一份 100 首日缓存**；来源 meta「共 N 首 · 网易官方榜 · 每日更新」；点行队列=当前可见整列 | FR-HOME-003/005/006/007/014；旧 `NeteaseDiscover.swift`；D4 |
+| E3 | 网易歌单 / 歌单广场来源 | ① 首页「歌单广场」模块在酷我卡片下方增加**网易歌单子行**：`/api/playlist/list?cat=全部&limit=30&offset=0` 前 8 张卡；独立 sub-row 状态（骨架/失败行含重试+关闭/旧内容+提示）；**关闭只作用于失败行（`.failed` 或空数据失败行）、仅本次会话、不持久化、不影响酷我卡片与广场网易来源**；子行渲染为歌单广场 section 之后的**平行块**（酷我内容/骨架/失败时都渲染，`FAIL=all` 时子行失败行也出现；沿用旧版「酷我失败仍露网易行」）；② 歌单广场整页来源 chips「酷我/网易」：酷我时显示排序 chips（热门/最新，原样）；网易时**隐藏排序 chips**（旧版行为）、3 列 30 张卡、无分页（网易只一页；底部 `已显示 30 张 · 网易歌单` = `DiscoverCopy.squareNeteaseShown`，不声称「没有更多了」；酷我保持「没有更多了」）、失败行+重试、点卡进网易歌单详情；③ 网易歌单详情：`playlist/detail`（v3→v1 回退，同 E2），≤100 首、头图/名称/创建者/首数、播放全部/随机/本页搜索/定位/心形、失败+重试、下拉刷新、本地日缓存；详情行**不显示 rank**（对齐酷我详情）；`creator` 有则显示、`playCount > 0` 才显示、`totalSongCount > 已载入` 才显示「已载入 N / 共 M 首」；④ 首页子行与广场网易来源**共用同一请求/缓存** `square-netease-p1.json`（一次成功两份可用；失败各自重试互不影响展示）；⑤ 网易列表复用 `PlaylistSummary`（`creator=""`、`playCount=0`、`songCount=0` 哨兵；卡片只显示 `N 首`/`网易歌单`，不显示 0 播放/空创建者，不伪造 total）；解析：`artists` 按 `ar/artists` 逐项保留（不劈 `A&B`）、时长精确 `/1000`、`playCount`/`updateTime` 有则解析 | FR-HOME-010/014；A.2 L1152/L1166；旧 `PlaylistSquareView`/`NeteasePlaylistView`/`DiscoverView.neteasePlaylistRow`；C6/G3 拍板：A 纳入 |
+| E4 | B 站数据与默认榜 | `all_period?list_type=1|3&web_location=333.934` + `music_list?list_id=&web_location=333.934`；**默认热歌榜（list_type=1，全站音乐榜）= 旧线上代码**；设计稿"默认二创"未批准，登记不改；整页实际条数按接口**全量不截断**（全站 20 / 二创 30）；模块 = 全站榜最新期前 21（实际 20）；**不 ±1/不奇偶/不写死 list_id**；期数副标题「第N期 · 每周X更新」由最新期 `publish_time` 推导（固定东八区，避免 CI 时区漂移；`BiliChartPage.previousPublishedAt` 由仓库从 `all_period` 相邻项填；两期间隔 7±1 天 → 每周；否则/单期退化为「第N期 · M月D日更新」）；往期按 `all_period` 年份 key 分组（降序）、当前期打勾；`music_list` 按 `list_id` 缓存（同日不重复取；`force` 同 listID 也重取）；`all_period` 本地日缓存；跨日/下拉强制刷新后查询新期，**新期上线自动换**；主屏无缓存失败隐藏（D-14，无额外入口）；有旧内容刷新失败 → 旧块+`discoverStaleNotice` 提示（FR-HOME-004 优先；不露失败行）；整页失败态+重试、空 chart 也按失败态+重试（`bili-chart-empty`）；下拉刷新强制绕过；热度显示 `heat`（复用 `shortCount` → `6.4万热`/`9999热`），榜行素材**只取 `mv_cover`**（http→https；`creation_cover` 是二创视频封面，不兜底；空→nil 占位）；整页/切榜/切期/刷新失败保留旧内容+提示 | FR-HOME-006/009/002/014；D-09/D-13/D-14；BILI-REQ §3；BILI-REPORT §4–§9；旧 `BiliChart.swift`/`BiliChartFeed.swift` |
+| E5 | **B 站展示身份与取流种子（S2 核心结构）** | ① 不新增 `MusicPlatform.bilibili`；B 站榜行在队列/收藏/最近/下载里用**合成行身份** `DisplayedTrack`（唯一构造点 `JZDomain/Discover/BiliSeedRules.swift` 的 `BiliRowRules.track(from:)`）：`id = TrackID(platform: "bilibili", raw: music_id)`、`platform = .local`（仅表示"非四平台直连身份"；展示来源由 `track.isBilibiliChartRow` 判「B站」）、`artists = [singer 原串]`（`artistLine` 与榜单行逐字一致；身份匹配仍走 `IdentityEngine.singerTokens` 拆分）、`duration = 0`（`creation_duration` 是视频时长，不能当歌长）、`title/album/coverURL` 原样（cover 升 https）；② 队列 = 当前可见**整列**（含未解析行，不丢行），当前项=点中行；③ 解析只用于取流：`PlaybackTarget(display:seed:)` 的 seed 由 `TrackSeedProviding` 解析（`BilibiliSeedResolver`：复用 `SearchEngine` + `IdentityEngine`/`BiliSeedPolicies`，版本闸/歌手/歌名证据，B 站无时长不做时长闸；查询变体最多 4 条、累积候选 + 完美早停、每条查询与子预算 `TimeBudget.externalSeedResolve`（4s，从 8s 首播预算切出）竞速；**不写搜索历史**；**seed 取候选身份**（platform/id/title/artists/album/duration/cover 取通过闸的候选；展示仍取行）；缓存只存 seed、按行身份 key（`musicID|title|singer|album`）、单飞、失败不缓存、上限 400、进程内不落盘；**本地/缓存早退**：已下载/已缓存 B 站行断网也能播；展示字段永不从解析结果回写（结构上解析器拿不到展示字段的写入口 + G23 闸）；④ 播放页/MiniPlayer/队列/收藏/最近/下载展示全部取行快照（`CoverPane`/`MiniPlayerBar` 封面接 `RemoteImage(row.coverURL)`，保留 `player.cover` 标识）；解析失败：用户点播停在当前首显示 `FailureCopy`「没搜到这首歌的原曲，稍后再试」、行仍在列表/队列（自动续播按 reducer 跳过规则，连跳上限归既有策略）；⑤ 下载走同一 seed（`DownloadEngine` 注入）；B 站行下载记录 `Track.platform` 用 `id.platform`（"bilibili"）保证本地回放定位；下载验真时长 0 缺口登记；⑥ **歌词=缺口**：不接 `PlayerModel`（G23 R2e 保持绿）；B 站行仅 Lrclib 名字源可能命中、官方/逐字词跳过、首载时长 0 不对齐 → FR-TRACE 登记；⑦ 真机逐字段/封面比对（历史「雨爱」样例）：行 vs 播放页/队列/MiniPlayer；⑧ 闸 G23「B站展示身份」（19 闸 + 19 考试）+ 本机变异演练红证 | FR-HOME-009/007/006；NFR-ARCH-004；旧 `BiliSongResolver.displayIdentity` 语义；`work/m6-s2-bili-identity.md` |
+| E6 | 我的歌单 | M6 不读迁移文件/不建只读假 store；无 IMP → 恒隐藏（不占位、无标题）；`FR-HOME-012`「导入后出现」登记 S 级缺口（IMP 另立片）；10 模块收口按「搜索 + 9 数据 section（我的歌单按策略隐藏）、D-09 顺序」验收 | FR-HOME-012/D-15；D7 |
+| E7 | 自动补搜不写用户搜索历史（M2/M3 遗留） | `SearchRequest.recordHistory: Bool = true`；`SearchEngine` 只在 true 时写历史；`SearchRescue`、B 站 seed 解析、`MetadataMatchingLive` 自动补全传 `false`；UI 搜索默认 true；补单测；真机快照验证播放/解析后 `search_history` 不增长 | S1 §5 发现 #4；本轮结构修 |
+| E8 | 网易新歌补位最新单曲 | 不继承（D2 不变）；S2 不补 | FR-HOME-008；D2 |
+
+### 1.1 S2 退出判据（**定稿** 2026-12-15）
+
+> 判据类型：**L** = JZCoreKit 单测；**G** = 静态闸/考试；**U** = 模拟器 XCUITest（离线 demo，确定性）；**D** = 必须真机。
+> S2 终点 = **真机前停止线**（§6）：L/G/U 与 CI 四 job 全绿 + 代码提交推送 + 真机清单/场景就绪；**D 轮次、证据包、独立裁判在机主接手机后由下一段会话完成**（判据保留在本表，不因本轮未跑而改口径）。
+
+| # | 判据 | 判据实现 | FR |
+|---|---|---|---|
+| **S2-1** | Banner：真实网易首页图/标题/歌单目标；`BannerRules` 过滤（有图 + `targetType==1000` + `targetId` 非空）+ 标题清洗；4s 自动轮播（>1 张；单张不轮播；Reduce Motion 不自动位移）；点卡→网易歌单详情；空/失败隐藏、无假文案；有旧内容刷新失败→旧 Banner+提示；本地日缓存 | L：`NeteaseDiscoverParsingTests`（Banner 过滤/标题/空）、`BannerRulesTests`（±轮播/nextIndex/usable/caption/自动）、`DiscoverRepositoryTests`（banner 日缓存/空不写）、`DiscoverFeedEngineTests`（空/失败→hidden、stale→content+notice）；U：Banner 真图/点卡进网易歌单、失败隐藏；G22；D：D12/D16 | HOME-001/002/003/014 |
+| **S2-2** | 网易热歌榜：模块 21 / 整页 100、官方序/rank、不重排不删行；v3→v1 回退；失败行+重试；本地日缓存（模块与整页共用 100 首）；来源 meta 真实；点行队列=21/100；本页搜索保持官方 rank；整页定位/播放全部/随机/心形 | L：`NeteaseDiscoverParsingTests`（保序/不删非原唱/rank/毫秒/回退/空/坏包）、`DiscoverRepositoryTests`（共用缓存/日缓存/失败不写）、`DiscoverFeedEngineTests`（失败行/stale）；U：网易热歌模块顺序/点行队列/整页/本页搜索；D：D13 | HOME-003/005/006/007/014 |
+| **S2-3** | 网易歌单子行（8 卡、骨架、失败行+重试+关闭仅失败行/本次会话/不持久化/不影响酷我与广场网易来源、stale 提示）；广场来源 chips 酷我/网易（网易隐藏排序 chips、30 卡 3 列、失败+重试、点卡进详情）；网易歌单详情（≤100、头图/名称/创建者/首数、播放全部/随机/本页搜索/定位/心形、失败+重试、下拉刷新、本地日缓存、与酷我/广场共用 `playlist/detail` 解析口径） | L：`NeteaseDiscoverParsingTests`（列表/详情/边界）、`DiscoverRepositoryTests`（`square-netease-p1` 日缓存/`netease-playlist-<id>` 日缓存/共享）、`DiscoverFeedEngineTests`（子行成功/失败/关闭会话内/刷新/重试/首帧 prime）、`DiscoverPoliciesTests`（子行策略表）；U：网易子行成功/失败关闭+重试、广场来源切换+网易 30 卡+点卡详情、详情动作；D：D13/D17 | HOME-010/014；A.2 L1152/L1166 |
+| **S2-4** | B 站榜模块：无缓存失败整块隐藏（D-14）；有旧内容刷新失败→旧块+提示；期数副标题（东八区推导，不写死）；官方 rank；全站榜前 21（实际 20）；本地日缓存；不造假 | L：`BiliChartParsingTests`（all_period 年份/排序/期数、music_list rank/heat/https/空/坏）、`DiscoverFeedEngineTests`（无失败隐藏/有旧内容 stale/顺序）、`DiscoverRepositoryTests`（日缓存/新旧期自动换/按期缓存）；U：模块出现/无缓存失败隐藏/老缓存刷新失败保留；D：D12/D15 | HOME-002/003/006/009/014；D-14 |
+| **S2-5** | B 站整页：热歌榜/二创榜切换（默认热歌榜）、往期期数按年分组+当前打勾+切期、官方 rank、本页搜索、播放全部/随机/定位/心形、失败态+重试、空态、下拉刷新强制绕过缓存、按期缓存、新期自动换 | L：`BiliChartParsingTests`（两榜/往期跨年）、`DiscoverRepositoryTests`（按 listID 缓存/新期/force 绕过/失败保留）、`BiliPeriodRules`（分组/标签/东八区）；U：切榜/往期 sheet/切期/失败重试/搜索/队列；D：D14 | HOME-006/010（B 站）/005 |
+| **S2-6** | **B 站展示身份（FR-HOME-009）**：展示身份取榜单行（行/播放页/队列/MiniPlayer/收藏/最近/下载）；解析只用于取流；队列=整列（未解析行不丢）；解析失败保留行并提示；不新增 `MusicPlatform.bilibili`；解析缓存只存 seed、按行身份、失败不缓存、不写搜索历史；下载走同一 seed + 本地回放定位；G23 + 考试 + 变异红证 | L：`BiliSeedPoliciesTests`（查询变体/版本闸/歌手/歌名证据/择优）、`BiliSeedResolverTests`（缓存/单飞/失败不缓存/不写历史/非 B 站透传）、`PlaybackEngineTests`（display 永不回写、seed 注入、解析失败停当前首、自动续播跳过、整列队列）、`DownloadEngineTests`（B 站行走 seed/记录 round-trip/本地定位）、`SearchEngineTests`（recordHistory）、`ShareTextTests`/`SongRow` 来源标签；G：G23 红绿样本 + 考试；U：点 B 站行→播放页 title/artist=行、队列整列；D：D14（行 vs 播放页/队列/MiniPlayer 逐字段+封面） | HOME-009/007 |
+| **S2-7** | 我的歌单：无 IMP → 隐藏（不占位、无标题、无引导）；不读迁移文件、不造假；FR-TRACE 记缺口 | L：`DiscoverFeedEngineTests`/`DiscoverPoliciesTests`（无 loader 不出现 + 策略 hidden）；U：发现页无「我的歌单」；D：D17 | HOME-012/D-15 |
+| **S2-8** | 10 模块收口：D-09 完整顺序（搜索 + Banner/歌手/最近/我的歌单(隐)/最新/酷我/网易/B 站/广场）；无假模块/占位；`FR-HOME-001~014` 逐条追溯 | L：`DiscoverPoliciesTests.testSectionOrderMatchesD09`、`DiscoverFeedEngineTests.testFullD09OrderWithS2Loaders`；U：10 模块顺序/我的歌单不出现；D：D12/D17 全页；G13 | HOME-001~014 |
+| **S2-9** | 跨片回归：S1 全部判据不退化 + 相邻面（搜索/收藏/最近/下载/播放页/设置/五 Tab）+ 深色 + Reduce Motion + 既有 37 条 UI 用例全绿（S1 断言按 S2 新模块口径更新，不削弱） | CI 四 job；`run_all.py` 全绿；`verify.sh` 全绿；U 全量；D：D18 | 全 / NFR-TEST |
+| **S2-10** | 断言只增不减、0 skip；静态闸+考试（新增 G23 后闸/考试数同步）；G13 文档追溯；旧线冻结；pbxproj；`test_baseline.txt` 抬高；A-1 演练 | `local-verify.txt`/`gates.txt`/`swift-test.txt`/`test_baseline.txt` | NFR-TEST-002 |
+| **S2-11** | 自动补搜不写用户搜索历史（E7）：`SearchRescue`/B 站解析 `recordHistory=false`，UI 搜索仍写；单测 + 真机快照 | L：`SearchEngineTests`（默认写/false 不写）、`SearchRescue`/`BiliSeedResolverTests` 不写；D：D12/D14 快照 `search_history` 不因播放/解析增长 | M2/M3 遗留；S1 §5 #4 |
+| **S2-12** | 文档/FR-TRACE/计划/证据索引/缺口登记/真机清单与场景就绪（真机前停止线 §6） | 计划状态行、`FR-TRACE` M6 段、`docs/dev/v3-M6-S2-device-checklist.md`、`tools/dev/scenarios/mtc/M6_DISC_*.json`、`evidence_v3.py`/`device_discover_evidence.py` 更新 | NFR-ARCH-010 |
 
 ## 2 关键契约（S1 先落，后并行）
 
@@ -197,6 +215,18 @@
 
 **共享文件纪律**：`DiscoverPolicies.swift`/`DiscoverModels.swift`/`DiscoverPorts.swift`/`FailureCopy.swift`/`DesignTokens.swift`/`AppContainer.swift`/`FeatureFactory.swift`/`RootShellView.swift`/`JZMusicApp.swift`/`project.pbxproj`/`test_baseline.txt`/`docs/**` 只有主 Agent 写；其他线需要改契约先告知主 Agent。`SongRow.swift` 只 F 线写；E 线不写。F 线的共享组件命名/签名先落，E 线按需引用（或 E 线自持 Home 专用卡片，避免交叉依赖）。解析/规则只 A 线写；仓库/引擎只 B 线写；图片只 C 线写；G22 只 D 线写。
 
+### 3.1 S2 文件归属（并行写盘不重叠；2026-12-15）
+
+| 线 | 拥有文件 | 包/路径 |
+|---|---|---|
+| **契约 + 集成（主 Agent，先落）** | `JZCore/Policies/DiscoverPolicies.swift`（S2 文案/上限/来源 id/`DiscoverSubRowID`/`DiscoverSubRowRuntime`/`DiscoverSubRowDisplayPolicy`/`isBilibiliChartRow`）；`JZCore/Stream.swift`（`TrackSeedProviding` + `IdentityTrackSeedProvider`）；`JZCore/DisplayedTrack.swift`（如需要）；`JZCore/ShareText.swift`；`JZCore/FailureCopy.swift`；`JZDomain/Discover/DiscoverModels.swift`、`DiscoverPorts.swift`、`DiscoverEndpoints.swift`、`DiscoverRules.swift`（`BannerRules`）、`DiscoverCache.swift`、`DiscoverRepository.swift`、`DiscoverFeedEngine.swift`；`JZDomain/Playback/PlaybackEngine.swift`（seed 注入）；`JZDomain/Download/DownloadEngine.swift`、`DownloadModels.swift`（seed + 记录平台）；`JZDomain/Search/SearchModels.swift`、`SearchEngine.swift`、`JZDomain/Stream/SearchRescue.swift`（recordHistory）；`JZCoreKit/Tests/JZCoreTests/DiscoverPoliciesTests.swift`、`JZCoreTests/ShareTextTests.swift`、`JZDomainTests/Discover*Tests.swift`、`PlaybackEngineTests.swift`、`DownloadEngineTests.swift`、`SearchEngineTests.swift` 等既有测试更新；`ios-v3/App/AppContainer.swift`；`JZFeatures/FeatureFactory.swift`、`Shell/RootShellView.swift`（仅按需）；`JZFeatures/Player/PlayerModel.swift`（B 站歌词 seed 解析，若落地）；`project.pbxproj`；`test_baseline.txt`；`docs/**`；`tools/dev/evidence_v3.py`（与 verify 线协调） | — |
+| **A 网易 + Banner 数据层** | `JZDomain/Discover/Parsing/NeteaseDiscoverParser.swift`、`BannerParser.swift`（新）；`JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift`（新）；`JZDomainTests/NeteaseDiscoverParsingTests.swift`、`BannerRulesTests.swift`（新）+ `Fixtures/Discover/` 下网易/Banner 夹具；`work/m6-s2-netease-banner.md`（`DiscoverAdapters.swift` 的注册表由主 Agent 写） | JZCoreKit + JZMusicAdapters |
+| **B B 站数据层 + 种子解析** | `JZCore/Policies/BiliSeedPolicies.swift`（新：查询变体/候选闸/择优纯函数）；`JZDomain/Discover/Parsing/BiliChartParser.swift`（新）；`JZDomain/Discover/BiliSeedRules.swift`（新：期数标签/年份分组/行映射）；`JZDomain/Discover/BiliSeedResolver.swift`（新）；`JZMusicAdapters/Sources/JZNetwork/Discover/BiliDiscoverAdapter.swift`（新）；`JZDomainTests/BiliChartParsingTests.swift`、`BiliSeedPoliciesTests.swift`、`BiliSeedResolverTests.swift`（新）+ `Fixtures/Discover/bili_*.json`；`work/m6-s2-bili-identity.md` | JZCoreKit + JZMusicAdapters |
+| **C UI + Demo + UI 用例** | `JZFeatures/Discover/**`（Home/Detail/Shared 新增/修改）；`JZFeatures/Library/SongRow.swift`（可选 `sourceLabel`/`trailingText` 默认不变）；`ios-v3/App/DemoDiscover.swift`（S2 夹具/场景/`DemoBiliSeedProvider`）；`ios-v3/UITests/DiscoverUITests.swift`；`work/m6-s2-ui-plan.md` | JZMusicUI + App + UITests |
+| **D 闸/证据/真机清单** | `tools/gates/g23_*`（新，或 G22 扩展）+ `_test.py`；`tools/gates/run_all.py`、`README.md`；`tools/dev/device_discover_evidence.py`、`discover_source_snapshot.py`、`discover_manual_verify.py`（按需）；`tools/dev/scenarios/mtc/M6_DISC_*.json`（S2 新增）；`docs/dev/v3-M6-S2-device-checklist.md`；`tools/dev/evidence_v3.py`（与主 Agent 协调：S2 criteria/rounds）；`work/m6-s2-verify-plan.md` | — |
+
+**共享文件纪律（S2）**：上表主 Agent 行的文件只有主 Agent 写；A/B/C 各自只写自己行的文件；需要改共享契约（类型/方法/文案）先回报主 Agent，由主 Agent 落。跨线文件（`DiscoverAdapters.swift`、`DemoDiscover.swift`、`AppContainer.swift`）由主 Agent 在集成阶段收口，C 的 Demo 改动需与主 Agent 契约一致后才能编译（本地 WSL 无法编译 UI/Demo，CI 才是第一道完整编译闸）。
+
 ## 4 风险与缺口
 
 | # | 风险/缺口 | 处置 |
@@ -229,3 +259,41 @@
 - **D9 细节**：字母胶囊 OCR 不可读；脚本横滑字母行 6 次到底后坐标点选 Z（截图橙色高亮）；`z-prefix-check.json` 用 pypinyin 核对 30 个名字全是拼音 Z（含姓氏「曾」= zeng）或 `Zyboy忠宇`；「显示更多」放在热门歌手页（林俊杰 1223 首，20→40）验证，Z 歌手页只验进页（避免遇到歌少的 Z 歌手）。
 - **D10 细节**：全局搜索用 HID `type love` 注入（中文拼音键盘逐键点会因候选条/动画丢键）；提交按钮小字靠 `mtc_runner.tap_text` 对带 `region` 的步骤改为区域放大 OCR 才能稳定找到。
 - **D5 跨天**：4 个 section 的 `day` 改为 `2026-12-14`（payload/savedAt 不变）；离线后 day/sha 保持（离线录屏 OCR 命中提示+旧内容）、在线重取后回 `2026-12-15` 且 savedAt/sha 全变、提示消失。
+
+### 5.1 S2 发现与落地记录（2026-12-15，真机前）
+
+- **G23「B站展示身份」铸闸 + 变异演练**：独立 G23（`tools/gates/g23_bili_identity.py` + 考试；闸数 18→19、考试 18→19；G22 经 `gate_util` 共享件重构后行为不变）。规则 R1 `MusicPlatform` 封闭 5 case / R2 B 站行展示身份（`.local`+榜单字段+合成 id、禁回写助手、provider/Playback/Player/Features/App 不得造 B 站行）/ R3 取流种子唯一通道（Feature/Network 禁构造；Playback/Download 必须注入 `TrackSeedProviding` 且 `PlaybackTarget` 带非 nil seed）/ R4 Feature 的 Discover 层不得持有 `resolved*/seed*`/`unresolved*`/`visibleSongs` 等 / R5 B 站 seed 不自造同曲判定（走 `IdentityEngine`）。变异演练（本机 WSL，副本 `build/g23-drill/`，不动工作树）：M1 `case bilibili` → R1a 红；M2 B 站行 `.local`→`.kuwo` → R2a + `BiliPeriodRulesTests` 红；M3 `PlaybackTarget(display:)` 去 seed → R3e + `PlaybackEngineTests` 红；M4 用 seed 重建 `DisplayedTrack` → R2e + 同单测红（display/封面/trackID 被覆盖）；M5 Feature 注入 `resolvedRows` → R4 红；日志 `build/g23-identity-drill.log`（commit 后重跑对齐 sha）。
+- **拆类型满足 G06**：`AppContainer` 448 行 → 发现装配拆 `ios-v3/App/AppContainer+Discover.swift`（extension，独立计行；pbxproj 登记：95 对象/3 target）；`DiscoverFeedEngine` 487 行 → 子行状态机拆 `JZDomain/Discover/DiscoverSubRowTracker.swift`（独立类型，引擎委托）。`DemoDiscover.swift` 592 行（<600）；S2 夹具在 `ios-v3/App/DemoDiscoverS2.swift`（pbxproj 登记）。
+- **子行（网易歌单）**：引擎 `DiscoverSubRowLoader`/`DiscoverSubRowSnapshot`/`DiscoverSubRowDisplayPolicy`；`DiscoverScreen` 把子行作为 `playlistSquare` 之后的**平行兄弟块**渲染（酷我内容/失败/骨架都显示，`FAIL=all` 时失败行也出现）；`dismissSubRow` 允许 `.failed` 与空数据失败行（`.loaded([])`/`.stale([])`，策略都映射失败行），关闭仅本次会话、不持久化、不刷新复活、不影响酷我与广场网易来源。
+- **网易/Banner**：v3→v1 回退（`NeteaseDetailFallback`，两次请求共享 20s deadline；`.offline/.cancelled` 不回退；硬失败优先）；Banner 解析器只产可用项（图+歌单目标；空→`netease-banner-empty`），`BannerRules.usable` 幂等再滤；`artists` 按 `ar/artists` 逐项保留；时长精确 `/1000`；`playCount`/`updateTime` 有则解析（0 播放不显示）；网易列表 `creator=""`/`playCount=0`/`songCount=0` 哨兵（卡片只显示 `N 首`/`网易歌单`，不伪造 total）；网易来源底部 `已显示 N 张 · 网易歌单`（不声称「没有更多了」）。
+- **B 站**：`BiliChartPage.previousPublishedAt`（`all_period` 相邻项）→ 模块副标题 7±1 天（东八区日历日）→ `每周X更新`，否则/单期 → `第N期 · M月D日更新`；整页全量不截断（全站 20 / 二创 30）；`mv_cover` 唯一封面（不拿 `creation_cover` 视频封面冒充）；`BiliRowRules.track(from:)` 唯一行映射（`id.platform="bilibili"`、`platform=.local`、`artists=[singer]`、`duration=0`）；`BilibiliSeedResolver`（候选身份 seed；`IdentityEngine` 闸 + 版本/歌手/题名/专辑择优；累积候选+完美早停；逐 query 与 4s 子预算竞速；本地/缓存早退；LRU 400 单飞；失败不缓存；不写历史）；`StreamEngine.expectedDuration` 用 seed 时长（占位/码率/时长语义）；`DownloadRecordCodec.makeRecord` 的 `Track.platform` 用 `id.platform`（B 站行下载记录可被 `LocalAudioLocator` 定位）。
+- **自动补搜不写用户搜索历史（E7 结构修）**：`SearchRequest.recordHistory: Bool = true`；`SearchEngine` 只在 true 时写；`SearchRescue`、B 站 seed 解析、`MetadataMatchingLive` 传 `false`；UI 搜索默认 true；单测覆盖（`SearchEngineTests.testRecordHistoryFalseDoesNotPolluteUserHistory`、解析/补源不写）。
+- **封面身份**：`CoverPane`/`MiniPlayerBar` 接 `RemoteImage(row.coverURL)`（保留 `player.cover`，新增 `player.mini.cover`），S2-6 真机可逐字段/封面比对；`RemoteImage` 增 `maxPixel:`（Banner 用 `BannerRules.maxPixel=1400`）。
+- **本机判据（真机前）**：`bash tools/dev/verify.sh` 全绿 = 19 闸 + 19 考试 + `swift test` **790 tests / 0 failures**（基线 `test_baseline.txt` 673→790；S2 增量 117）；`check_pbxproj_v3.py` 95 对象/3 target；全量改动 Swift 文件 `swiftc -parse` 0 错；`JZNetwork` target 本地构建通过（B 站/网易适配器 + 组合源）。
+- **UI 用例**：`DiscoverUITests` 16→37（16 条 S1 按 S2 口径更新 + 21 条新增）；既有 37 条相邻面 UI 用例保持；UI 总数 53→74（CI simulator 实测为准）。新场景：`JZ_DISCOVER_STALE=1`（昨日 prime + 全失败 → 旧内容+notice）、`JZ_DISCOVER_BANNER_SINGLE=1`、`JZ_DISCOVER_BILI_UNRESOLVED=1`；`JZ_DISCOVER_FAIL/FAIL_ONCE/CACHED/SLOW` 扩到 banner/netease/bili 键。
+- **S2 诚实缺口/风险（真机前登记；真机后回填）**：
+  1. **B 站行歌词**：不接 `PlayerModel`（G23 R2e 保持绿）；仅 Lrclib 名字源可能命中，四平台官方/逐字词跳过、首载时长 0 不对齐 → 登记缺口。
+  2. **下载验真时长 0**：`DownloadVerifier` 用 `item.track.duration`（B 站行=0）→ 占位/码率时长闸失效（大小/HTML/加密/容器仍验）。
+  3. **解析期无时长闸**：B 站无原曲时长；版本闸+歌手+题名+专辑+引擎顺序已挡 DJ/翻唱/Live/伴奏，同歌手无词不同录音仍可能错配（D-01 ±25s 未在解析期落地）。
+  4. **新期当天不自动出现**：本地日缓存 + 无定时器（FR-HOME-005）；周五 18:00 后 App 常驻不自动换，下拉刷新/跨日/回前台才换（真机 D14 验证下拉刷新换期）。
+  5. **B 站 seed 缓存进程内**（不落盘）；冷启动首次点行需解析（≤4s 子预算，q1 通常 <1s）；已下载/已缓存可离线早退。
+  6. **定位不跨源**：B 站行 `bilibili_<musicID>`，从搜索播放同曲（`kuwo_…`）后在 B 站榜定位不到（D-22 提示「不在列表里」）。
+  7. **首帧时长 0**：B 站行首载 `state.duration=0`（首次 tick 后正常）；`artistKeyword` 多人原串（播放页点歌手按整串搜）。
+  8. **网易新歌补位最新单曲**：仍不继承（D2）。
+  9. **真机/证据/裁判未做**：本轮停在真机前；D12–D18、证据包、独立裁判由下一段完成；S2 证据索引/裁判请求为草稿（真机后填数值）。
+  10. **UI 模拟器首跑风险**：本机无 Xcode，UI/Demo 只经 `swiftc -parse` + 契约符号人工核对；首次 CI simulator 编译/用例可能有报错或超时（Discover 16→37 条，simulator 预估 +12–15min，job 上限 65min；必要时按 C 线优先级砍非必选用例或抬超时）。
+
+## 6 真机前停止线（S2 本轮终点，2026-12-15 老板指令）
+
+> 老板：「继续 session-66668946 后面的任务，**需要用到真机实测的时候停下来叫我**。」
+> 所以 S2 拆成两段：**本轮**（真机前）与**下一段**（机主接手机后：真机 + 证据包 + 独立裁判）。
+
+**本轮（真机前）必须做到**：
+1. S2 全部代码落地（契约/数据层/种子与播放接线/UI/Demo/测试），工作区干净、commit 并 push；
+2. 本机判据全过：`bash tools/dev/verify.sh`（WSL）全绿 = 静态闸+考试（含新增 G23）+ `swift test` 断言数 ≥ `test_baseline.txt` + 0 skip；`tools/ios/check_pbxproj_v3.py`；
+3. CI 四 job 全绿：gates / logic / simulator（含新增/更新的 `DiscoverUITests` 全过）/ ipa（出未签名包）；
+4. 真机准备就绪：`docs/dev/v3-M6-S2-device-checklist.md`（轮次/场景/机器判据/快照/诚实限制）、S2 场景 JSON、`device_discover_evidence.py` S2 checks、`discover_source_snapshot.py` 网易/B 站只读源对照、无待拍板歧义；
+5. 文档回填：本计划 §5 S2 发现、FR-TRACE M6 段（S2 状态/缺口）、真机前状态行；
+6. 停在真机前，向老板报告：CI run 号、本机判据、真机清单入口、需要老板做什么（装包/飞行模式/录屏）+ 未验项。
+
+**本轮不做（下一段/后续）**：真机 D12–D18 执行与录屏/截图/快照、证据包 `evidence/v3-M6/` 的 S2 轮次与 manifest、独立裁判、最终包发群；IMP 歌单导入；`FR-SRCH-012/013`；iPad/M7。

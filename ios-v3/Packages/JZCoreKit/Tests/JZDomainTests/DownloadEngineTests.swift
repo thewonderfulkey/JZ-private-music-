@@ -10,14 +10,31 @@ final class DownloadEngineTests: XCTestCase {
                             store: MemoryDownloadFileStore = MemoryDownloadFileStore(),
                             network: FakeDownloadNetwork = FakeDownloadNetwork(),
                             settings: FakeDownloadSettings = FakeDownloadSettings(),
-                            notifier: FakeDownloadNotifier = FakeDownloadNotifier())
+                            notifier: FakeDownloadNotifier = FakeDownloadNotifier(),
+                            seeds: (any TrackSeedProviding)? = nil)
         -> (DownloadEngine, FakeDownloadTransport, FakeDownloadFiles, FakeDownloadNotifier,
             MemoryDownloadFileStore) {
         let records = DownloadRecordStore(files: store, diagnostics: FakeLyricsDiagnostics())
-        let engine = DownloadEngine(streams: stream, transport: transport, files: files,
+        let engine: DownloadEngine
+        if let seeds {
+            engine = DownloadEngine(streams: stream, transport: transport, files: files,
+                                    records: records, network: network, settings: settings,
+                                    notifier: notifier, diagnostics: FakeLyricsDiagnostics(),
+                                    seeds: seeds)
+        } else {
+            engine = DownloadEngine(streams: stream, transport: transport, files: files,
                                     records: records, network: network, settings: settings,
                                     notifier: notifier, diagnostics: FakeLyricsDiagnostics())
+        }
         return (engine, transport, files, notifier, store)
+    }
+
+    private func biliDownloadRow() -> DisplayedTrack {
+        DisplayedTrack(id: TrackID(platform: DiscoverSourceIDs.bilibiliTrackPlatform,
+                                   raw: "MA1001"),
+                       title: "雨爱", artists: ["杨丞琳"], album: "Rainie & Love",
+                       duration: 0, coverURL: "https://img.example/bili-rainie.jpg",
+                       platform: .local)
     }
 
     private func finishTransfer(_ engine: DownloadEngine, _ transport: FakeDownloadTransport,
@@ -283,6 +300,63 @@ final class DownloadEngineTests: XCTestCase {
         await engine.resetSaveLocation()
         let reset = await engine.saveLocation()
         XCTAssertTrue(reset.isDefault)
+    }
+
+    // MARK: - S2：B 站榜行下载走同一 seed 解析、展示身份原样、记录按行身份 round-trip
+
+    func testBiliRowDownloadResolvesSeedAndKeepsDisplayIdentity() async {
+        let row = biliDownloadRow()
+        let stream = FakeQualityStream(audio: resolvedAudio())
+        let seeds = FakeSeedProvider()
+        let seed = TrackSeed(platform: .qq, platformID: "qq-77", title: "雨爱",
+                             artists: ["杨丞琳"], album: "Rainie & Love", duration: 240,
+                             coverURL: "https://img.example/seed.jpg")
+        await seeds.set(.success(seed), for: row.id.key)
+        let (engine, transport, files, _, store) = makeEngine(stream: stream, seeds: seeds)
+
+        let result = await engine.enqueue(row, quality: .standard)
+        guard case .queued(let id) = result else { return XCTFail("应入队，实际 \(result)") }
+        await finishTransfer(engine, transport, files, id: id)
+        let done = await DownloadTestSupport.waitStatus(engine, id, .completed)
+        XCTAssertTrue(done, "B 站行下载应完成")
+
+        let targets = await stream.targets
+        XCTAssertEqual(targets.count, 1)
+        XCTAssertEqual(targets[0].display, row, "下载 target.display 原样=榜单行")
+        XCTAssertEqual(targets[0].seed, seed, "取流 seed 来自 TrackSeedProviding")
+        XCTAssertEqual(targets[0].trackID, row.id)
+        let requested = await seeds.requestedKeys
+        XCTAssertEqual(requested, [row.id.key])
+
+        // 落盘记录：展示身份 round-trip 原样；song.platform 用行身份平台（"bilibili"），便于本地回放定位
+        let loadedOutcome = await JSONFileStore(files: store).load([DownloadRecord].self,
+                                                                   from: DownloadPolicies.recordsPath)
+        guard case .loaded(let records) = loadedOutcome else {
+            return XCTFail("记录应可读，实际 \(loadedOutcome)")
+        }
+        XCTAssertEqual(records.first?.displayTrack, row)
+        XCTAssertEqual(records.first?.song.platform, DiscoverSourceIDs.bilibiliTrackPlatform)
+        XCTAssertEqual(records.first?.song.id, row.id,
+                       "本地定位按 record.song.id == track 对齐行身份")
+        let reloaded = await DownloadRecordStore(files: store).load()
+        XCTAssertEqual(reloaded.first?.track, row, "重新读盘展示身份不变（不被解析结果回写）")
+        XCTAssertEqual(reloaded.first?.track.coverURL, "https://img.example/bili-rainie.jpg")
+    }
+
+    func testBiliRowDownloadSeedFailureMarksFailedWithoutStreaming() async {
+        let row = biliDownloadRow()
+        let stream = FakeQualityStream(audio: resolvedAudio())
+        let seeds = FakeSeedProvider()
+        await seeds.set(.failure(.unknown(BiliSeedFailure.unresolved)), for: row.id.key)
+        let (engine, _, _, _, _) = makeEngine(stream: stream, seeds: seeds)
+        let result = await engine.enqueue(row, quality: .standard)
+        guard case .queued(let id) = result else { return XCTFail("应入队，实际 \(result)") }
+        let failed = await DownloadTestSupport.waitStatus(engine, id, .failed)
+        XCTAssertTrue(failed, "解析失败应标失败（不静默丢、不重试循环）")
+        let calls = await stream.targets
+        XCTAssertTrue(calls.isEmpty, "解析失败不进 stream 取流")
+        let item = await engine.items().first { $0.id == id }
+        XCTAssertEqual(item?.failure, .unknown(BiliSeedFailure.unresolved))
     }
 
     private func AssertThrows(_ body: () async throws -> Void) async -> AppFailure? {

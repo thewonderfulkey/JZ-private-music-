@@ -12,10 +12,13 @@ struct DiscoverSkeletonBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            RoundedRectangle(cornerRadius: Radius.row)
-                .fill(blockFill)
-                .frame(width: DiscoverHomeMetrics.skeletonTitleWidth,
-                       height: DiscoverHomeMetrics.skeletonTitleHeight)
+            // Banner 无模块标题（标题来自图片上的真实 caption）→ 不画标题占位条，只画 148 高卡骨架。
+            if sectionID != .banner {
+                RoundedRectangle(cornerRadius: Radius.row)
+                    .fill(blockFill)
+                    .frame(width: DiscoverHomeMetrics.skeletonTitleWidth,
+                           height: DiscoverHomeMetrics.skeletonTitleHeight)
+            }
             shape
         }
         .padding(.horizontal, Spacing.l)
@@ -63,7 +66,11 @@ struct DiscoverSkeletonBlock: View {
                 .fill(blockFill)
                 .frame(width: DiscoverHomeMetrics.newCardWidth,
                        height: DiscoverHomeMetrics.newCardHeight)
-        case .kuwoHot:
+        case .banner:
+            RoundedRectangle(cornerRadius: Radius.card)
+                .fill(blockFill)
+                .frame(height: DiscoverHomeMetrics.bannerHeight)
+        case .kuwoHot, .neteaseHot:
             VStack(spacing: Spacing.s) {
                 ForEach(0..<4, id: \.self) { _ in
                     HStack(spacing: Spacing.m) {

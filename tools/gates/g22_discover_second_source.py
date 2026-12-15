@@ -90,11 +90,13 @@ from pathlib import Path
 from gate_util import (
     ScanResult,
     Violation,
+    comment_tails,
     iter_swift_files,
     line_of,
     main_gate,
     read_text,
     relative,
+    string_literals,
     strip_comments_and_strings,
 )
 
@@ -157,93 +159,6 @@ _DEMO_TOKEN = re.compile(
     r"(?:DemoDiscover|JZ_DISCOVER_|JZ_DEMO)[A-Za-z0-9_]*")
 
 
-def _comment_tails(raw: str) -> list[str]:
-    """逐行提取真正的 `//` 注释尾巴（字符串、多行字符串与块注释里的同形文本都不算）。
-
-    比 G21 的逐行 `_comment_tail` 多看一层跨行状态：`\"\"\"...\"\"\"` 多行字符串与
-    `/* ... */` 块注释里的 `// gate-g22-ok 理由` 不算注释逃逸。
-    """
-    tails = [""] * len(raw.splitlines())
-    length = len(raw)
-    index = 0
-    line = 1
-    state = "code"  # code / block / string / multiline
-    depth = 0
-    while index < length:
-        char = raw[index]
-        if state == "code":
-            if char == "/" and index + 1 < length and raw[index + 1] == "/":
-                end = raw.find("\n", index)
-                end = length if end < 0 else end
-                if 1 <= line <= len(tails):
-                    tails[line - 1] = raw[index:end]
-                index = end
-                continue
-            if char == "/" and index + 1 < length and raw[index + 1] == "*":
-                state, depth = "block", 1
-                index += 2
-                continue
-            if char == '"':
-                if raw.startswith('"""', index):
-                    state = "multiline"
-                    index += 3
-                    continue
-                state = "string"
-                index += 1
-                continue
-            if char == "\n":
-                line += 1
-            index += 1
-            continue
-        if state == "block":
-            if char == "/" and index + 1 < length and raw[index + 1] == "*":
-                depth += 1
-                index += 2
-                continue
-            if char == "*" and index + 1 < length and raw[index + 1] == "/":
-                depth -= 1
-                index += 2
-                if depth == 0:
-                    state = "code"
-                continue
-            if char == "\n":
-                line += 1
-            index += 1
-            continue
-        if state == "multiline":
-            if char == "\\" and index + 1 < length:
-                if raw[index + 1] == "\n":
-                    line += 1
-                index += 2
-                continue
-            if raw.startswith('"""', index):
-                state = "code"
-                index += 3
-                continue
-            if char == "\n":
-                line += 1
-            index += 1
-            continue
-        # state == "string"
-        if char == "\\" and index + 1 < length:
-            if raw[index + 1] == "\n":
-                line += 1
-            index += 2
-            continue
-        if char == '"':
-            state = "code"
-            index += 1
-            continue
-        if char == "\n":
-            # 未闭合的单行字符串：别吞掉后面所有行（同 strip_comments_and_strings 口径）
-            state = "code"
-            line += 1
-            index += 1
-            continue
-        index += 1
-    return tails
-
-
 def _escaped(comment_tails: list[str], line: int) -> bool:
     """同行 `// gate-g22-ok` 且后面有理由才算逃逸；只写标记不写理由、字符串里的同形文本都不算。"""
     tail = comment_tails[line - 1] if 0 <= line - 1 < len(comment_tails) else ""
@@ -257,64 +172,6 @@ def _report(violations: list[Violation], comment_tails: list[str], rel: str, cod
     if _escaped(comment_tails, line):
         return
     violations.append(Violation(path=rel, line=line, rule=GATE_ID, message=message))
-
-
-def _string_literals(raw: str):
-    """产出 (起始行号, 字面量内容)：跳过注释，支持 `\\` 转义与 `\"\"\"`。
-
-    口径同 G17/G18/G20/G21：只看字符串字面量本身；raw string（`#"..."#`）与 `\\(...)`
-    插值里的表达式不细分（R5 的 token 出现在插值文本里时仍按字符串内容判）。
-    """
-    index = 0
-    length = len(raw)
-    line = 1
-    while index < length:
-        char = raw[index]
-        if char == "\n":
-            line += 1
-            index += 1
-            continue
-        if char == "/" and index + 1 < length and raw[index + 1] == "/":
-            end = raw.find("\n", index)
-            index = length if end < 0 else end
-            continue
-        if char == "/" and index + 1 < length and raw[index + 1] == "*":
-            depth = 1
-            index += 2
-            while index < length and depth:
-                if raw.startswith("/*", index):
-                    depth += 1
-                    index += 2
-                elif raw.startswith("*/", index):
-                    depth -= 1
-                    index += 2
-                else:
-                    if raw[index] == "\n":
-                        line += 1
-                    index += 1
-            continue
-        if char == '"':
-            triple = raw.startswith('"""', index)
-            quote = '"""' if triple else '"'
-            start_line = line
-            cursor = index + len(quote)
-            buffer: list[str] = []
-            while cursor < length:
-                if triple and raw.startswith('"""', cursor):
-                    break
-                if not triple and raw[cursor] == '"':
-                    break
-                if raw[cursor] == "\\" and cursor + 1 < length:
-                    cursor += 2
-                    continue
-                if raw[cursor] == "\n":
-                    line += 1
-                buffer.append(raw[cursor])
-                cursor += 1
-            yield start_line, "".join(buffer)
-            index = cursor + len(quote)
-            continue
-        index += 1
 
 
 def _scan_cache_tokens(violations: list[Violation], comment_tails: list[str], rel: str,
@@ -383,7 +240,7 @@ def _scan_demo_tokens(violations: list[Violation], comment_tails: list[str], rel
     for match in _DEMO_TOKEN.finditer(code):
         _report(violations, comment_tails, rel, code, match.start(),
                 _demo_message(match.group(0)))
-    for start_line, text in _string_literals(raw):
+    for start_line, text in string_literals(raw):
         for match in _DEMO_TOKEN.finditer(text):
             line = start_line + text.count("\n", 0, match.start())
             if _escaped(comment_tails, line):
@@ -407,19 +264,19 @@ def scan(root: Path, _opts) -> ScanResult:
         in_home = DISCOVER_HOME_DIR_MARK in posix
         in_discover = any(mark in posix for mark in DISCOVER_DIR_MARKS)
         in_packages = rel.startswith(PACKAGES_SOURCES_PREFIX)
-        comment_tails = _comment_tails(raw)
+        tails = comment_tails(raw)
         code = strip_comments_and_strings(raw)
 
         if in_features:
-            _scan_cache_tokens(violations, comment_tails, rel, code, "features")
+            _scan_cache_tokens(violations, tails, rel, code, "features")
         if in_network:
-            _scan_cache_tokens(violations, comment_tails, rel, code, "network")
+            _scan_cache_tokens(violations, tails, rel, code, "network")
         if in_home:
-            _scan_home_policy(violations, comment_tails, rel, code)
+            _scan_home_policy(violations, tails, rel, code)
         if in_discover:
-            _scan_legacy_discover(violations, comment_tails, rel, code)
+            _scan_legacy_discover(violations, tails, rel, code)
         if in_packages:
-            _scan_demo_tokens(violations, comment_tails, rel, raw, code)
+            _scan_demo_tokens(violations, tails, rel, raw, code)
 
     violations.sort(key=lambda item: (item.path, item.line))
     return ScanResult(violations, f"扫描 {len(files)} 个 Swift 文件")

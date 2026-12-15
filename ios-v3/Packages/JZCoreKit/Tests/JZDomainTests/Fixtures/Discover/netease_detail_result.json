@@ -1,0 +1,8 @@
+{
+  "result": {
+    "name": "结果包装",
+    "tracks": [
+      {"id": "3001", "name": "Result 歌", "ar": [{"name": "歌手R"}], "al": {"name": "专辑R"}, "dt": 180000}
+    ]
+  }
+}

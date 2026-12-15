@@ -993,6 +993,510 @@ def device_discover_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+DISCOVER_S2_SECTION_FILES = {
+    "banner": "section-banner.json",
+    "artists": "section-artists.json",
+    "newReleases": "section-newReleases.json",
+    "kuwoHot": "section-kuwoHot.json",
+    "neteaseHot": "section-neteaseHot.json",
+    "bilibiliChart": "section-bilibiliChart.json",
+    "playlistSquare": "section-playlistSquare.json",
+}
+# 必选轮最小判据条数（场景定稿后按实际锁定，只增不减）。
+DISCOVER_S2_ROUND_MINIMUMS = {
+    "d12": 8, "d13a": 8, "d13b": 8, "d13c": 8, "d14a": 10, "d14b": 8,
+    "d15a": 8, "d15b": 8, "d16": 8, "d17": 10, "d18": 10, "s2_cleanup": 4,
+}
+# 可选轮：目录存在才校验（D15c/D15d 单源失败替代、D16b Reduce Motion、probe2 校准）。
+DISCOVER_S2_OPTIONAL_MINIMUMS = {"d15c": 8, "d15d": 6, "d16b": 2, "probe2": 0}
+DISCOVER_S2_SOURCE_METAS = ("neteaseHot", "neteasePlaylists", "banner", "biliHot", "biliCreation")
+DISCOVER_S2_REQUIRED_FILES = (
+    "s2_pre/snapshot.json", "s2_post/snapshot.json", "s2_cleanup/clean-cache.json",
+    "d15a/manual-report.json", "d15b/manual-report.json",
+    "d14b/bili-identity.json", "d16/banner-rotation.json", "d16/banner-identity.json",
+    "d12/source-compare-neteaseHot.json", "d12/source-compare-neteasePlaylists.json",
+    "d12/source-compare-banner.json", "d14a/source-compare-biliHot.json",
+    "d14a/source-compare-biliCreation.json",
+    "s2-source/neteaseHot-meta.json", "s2-source/neteasePlaylists-meta.json",
+    "s2-source/banner-meta.json", "s2-source/biliHot-meta.json",
+    "s2-source/biliCreation-meta.json",
+)
+# S2 轮次目录里要求有截图的子集（只数这些目录，避免把 S1 的 387 张算进来）。
+DISCOVER_S2_SHOT_ROUNDS = ("d12", "d13a", "d13b", "d13c", "d14a", "d14b",
+                           "d15a", "d15b", "d16", "d17", "d18", "d15c", "d15d", "d16b")
+
+
+def device_discover_s2_entry(root: Path, evidence: Path) -> dict:
+    """M6 片 2 发现页真机走查（FR-HOME-001~014 的 S2 部分 / S2-1~S2-12 / §6）。
+
+    与 S1 `device/discover` 并存：S1 的 `pre/d1..d11/post/source` 不动；S2 轮次在
+    `device/discover/{s2_pre,s2-source,d12,d13a/b/c,d14a/b,d15a/b,[d15c/d15d],d16,[d16b],d17,d18,s2_cleanup,s2_post}`。
+    """
+    base = evidence / "device" / "discover"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    manifests: dict[str, dict] = {}
+    round_names = list(DISCOVER_S2_ROUND_MINIMUMS) + list(DISCOVER_S2_OPTIONAL_MINIMUMS)
+    for name in round_names:
+        minimum = DISCOVER_S2_ROUND_MINIMUMS.get(name, DISCOVER_S2_OPTIONAL_MINIMUMS.get(name, 0))
+        optional = name in DISCOVER_S2_OPTIONAL_MINIMUMS
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            if not optional:
+                issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        manifests[name] = payload
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at")}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过：{failed[0].get('id')}")
+
+    def snap(relative: str) -> dict:
+        path = base / relative
+        if not path.is_file():
+            issues.append(f"缺 device/discover/{relative}")
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"device/discover/{relative} 解析失败：{exc}")
+            return {}
+
+    def snap_file(relative: str) -> dict:
+        """可选文件：不存在返回 None（不记 issues）；存在则解析并要求由调用方纳入 checks。"""
+        path = base / relative
+        if not path.is_file():
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"device/discover/{relative} 解析失败：{exc}")
+            return {}
+
+    required_files = {relative: snap(relative) for relative in DISCOVER_S2_REQUIRED_FILES}
+
+    pre = required_files["s2_pre/snapshot.json"]
+    post = required_files["s2_post/snapshot.json"]
+    cleanup = required_files["s2_cleanup/clean-cache.json"]
+    d15a = snap_file("d15a/snapshot.json")
+    d12 = snap_file("d12/snapshot.json")
+    d13a = snap_file("d13a/snapshot.json")
+    d13b = snap_file("d13b/snapshot.json")
+    d13c = snap_file("d13c/snapshot.json")
+    d14a = snap_file("d14a/snapshot.json")
+    d14b = snap_file("d14b/snapshot.json")
+    d15b_before = snap_file("d15b/before.json")
+    d15b = snap_file("d15b/snapshot.json")
+    d16 = snap_file("d16/snapshot.json")
+    d16b = snap_file("d16b/snapshot.json")
+    d17 = snap_file("d17/snapshot.json")
+    d18 = snap_file("d18/snapshot.json")
+    d15c = snap_file("d15c/snapshot.json")
+    d15d = snap_file("d15d/snapshot.json")
+    bili_identity = required_files["d14b/bili-identity.json"]
+    banner_identity = required_files["d16/banner-identity.json"]
+    banner_rotation = required_files["d16/banner-rotation.json"]
+    banner_rotation_rm = snap_file("d16b/banner-rotation.json")
+    d15c_before = snap_file("d15c/before.json")
+    d15d_before = snap_file("d15d/before.json")
+    source_meta = {name: required_files[f"s2-source/{name}-meta.json"]
+                   for name in DISCOVER_S2_SOURCE_METAS}
+    compare = {
+        "neteaseHot": required_files["d12/source-compare-neteaseHot.json"],
+        "neteasePlaylists": required_files["d12/source-compare-neteasePlaylists.json"],
+        "banner": required_files["d12/source-compare-banner.json"],
+        "biliHot": required_files["d14a/source-compare-biliHot.json"],
+        "biliCreation": required_files["d14a/source-compare-biliCreation.json"],
+    }
+    def cache(s: dict) -> dict:
+        return s.get("discover_cache") or {}
+
+    def files(s: dict) -> list[dict]:
+        return [item for item in (cache(s).get("files") or []) if isinstance(item, dict)]
+
+    def file_entry(s: dict, name: str) -> dict:
+        for item in files(s):
+            if item.get("name") == name:
+                return item
+        return {}
+
+    def files_by_prefix(s: dict, prefix: str) -> list[dict]:
+        return [item for item in files(s) if str(item.get("name", "")).startswith(prefix)]
+
+    def sections(s: dict) -> dict:
+        return s.get("sections") or {}
+
+    def section(s: dict, key: str) -> dict:
+        item = sections(s).get(key)
+        return item if isinstance(item, dict) else {}
+
+    def images(s: dict) -> dict:
+        return s.get("images_cache") or {}
+
+    def url_cache(s: dict) -> dict:
+        return s.get("url_cache") or {}
+
+    def data(s: dict) -> dict:
+        return s.get("data") or {}
+
+    def fav(s: dict) -> list[str]:
+        return sorted(((data(s).get("favorites") or {}).get("titles") or []))
+
+    def recent_count(s: dict):
+        return (data(s).get("recent_plays") or {}).get("count")
+
+    def search_count(s: dict):
+        return (data(s).get("search_history") or {}).get("count")
+
+    def appearance(s: dict):
+        return data(s).get("appearance")
+
+    def legacy(s: dict) -> dict:
+        return s.get("legacy") or {}
+
+    def sec_sha(s: dict, key: str):
+        return section(s, key).get("sha256")
+
+    def sec_saved(s: dict, key: str):
+        return section(s, key).get("saved_at")
+
+    def sec_day(s: dict, key: str):
+        return section(s, key).get("day")
+
+    def sec_count(s: dict, key: str):
+        return section(s, key).get("count")
+
+    def caches_empty(s: dict) -> bool:
+        return (bool(s) and not cache(s).get("exists") and not images(s).get("exists")
+                and not url_cache(s).get("exists"))
+
+    def res_ok(round_name: str, result_id: str) -> bool:
+        payload = manifests.get(round_name) or {}
+        for row in payload.get("results", []):
+            if row.get("id") == result_id:
+                return bool(row.get("ok"))
+        return False
+
+    def res_detail(round_name: str, result_id: str) -> str:
+        payload = manifests.get(round_name) or {}
+        for row in payload.get("results", []):
+            if row.get("id") == result_id:
+                return str(row.get("detail") or "")
+        return ""
+
+    keys = tuple(DISCOVER_S2_SECTION_FILES.keys())
+    today = str(d12.get("host_today") or pre.get("host_today") or "")
+    pre_fav = fav(pre)
+    pre_legacy = legacy(pre)
+    bili_section_list_id = section(d12, "bilibiliChart").get("list_id")
+    bili_section_period = section(d12, "bilibiliChart").get("period")
+    bili_hot_periods = file_entry(d12, "bili-periods-hot.json")
+    bili_hot_chart_expected = f"bili-chart-{bili_section_list_id}.json" if bili_section_list_id else ""
+    bili_hot_chart = file_entry(d12, bili_hot_chart_expected) if bili_hot_chart_expected else {}
+    creation_periods = file_entry(d14a, "bili-periods-creation.json")
+    creation_list_id = creation_periods.get("latest_list_id")
+    creation_chart_expected = f"bili-chart-{creation_list_id}.json" if creation_list_id else ""
+    creation_chart = file_entry(d14a, creation_chart_expected) if creation_chart_expected else {}
+    bili_identity_ok_payload = bool(bili_identity.get("ok"))
+    bili_identity_rows = bili_identity.get("rows") or []
+    bili_identity_queue = bili_identity.get("queue") or {}
+    bili_identity_mini = bili_identity.get("mini") or {}
+    pre_search = search_count(pre)
+    pre_recent = recent_count(pre)
+    # 可选 D15C/D15D 在 D16 之后（清单顺序：D16→[D16B]→D17→D18→[D15C/D15D]→cleanup）；
+    # 数据不变以最近一轮已完成快照为基准（D18→D17→D16），避免把 D13/D14 的 recent 增量误判成变化。
+    optional_base = d18 or d17 or d16
+
+    def detail_files(s: dict) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for item in files(s):
+            name = str(item.get("name", ""))
+            if (name.startswith("bili-") or name.startswith("netease-playlist-")
+                    or name.startswith("square-netease-")):
+                out[name] = str(item.get("sha256") or "")
+        return out
+
+    def sections_not_rewritten_against(s: dict, baseline: dict) -> bool:
+        return bool(s) and bool(baseline) and all(
+            sec_sha(s, key) == sec_sha(baseline, key) for key in keys)
+
+    checks: dict[str, bool] = {
+        # ── pre（S1 收尾后基线；确认无 S2 缓存） ─────────────────────────────
+        "s2_pre_no_cache": caches_empty(pre) and not files(pre),
+        "s2_pre_baseline_recorded": bool(pre) and pre_fav != [] and pre_legacy != {},
+        # ── D15a 离线无缓存（机主录屏；无缓存写入、数据未动） ────────────────
+        "d15a_no_cache_written": caches_empty(d15a),
+        "d15a_data_unchanged": bool(d15a) and fav(d15a) == pre_fav
+        and recent_count(d15a) == pre_recent and search_count(d15a) == pre_search
+        and legacy(d15a) == pre_legacy,
+        # D15A 手动 OCR：子行失败行（紧跟 playlistSquare 失败行）+ 关闭这一行；Banner/B 站隐藏（forbid）。
+        "d15a_subrow_failure_row": res_ok("d15a", "manual.expect:网易歌单暂时取不到")
+        and res_ok("d15a", "manual.expect:关闭这一行")
+        and res_ok("d15a", "manual.forbid:Bilibili")
+        and res_ok("d15a", "manual.forbid:网易热歌"),
+        # ── D12 在线首载（7 section 今日 + 计数 + S2 缓存 + 源对照） ───────────
+        "d12_all_sections_today": bool(d12) and cache(d12).get("all_sections_today") is True,
+        "d12_counts": bool(d12) and (sec_count(d12, "banner") or 0) >= 1
+        and sec_count(d12, "artists") == 30 and sec_count(d12, "newReleases") == 100
+        and sec_count(d12, "kuwoHot") == 100 and sec_count(d12, "neteaseHot") == 100
+        and (sec_count(d12, "bilibiliChart") or 0) >= 20
+        and sec_count(d12, "playlistSquare") == 30,
+        "d12_bili_period_matches_chart": bool(d12) and sec_day(d12, "bilibiliChart") == today
+        and section(d12, "bilibiliChart").get("chart_kind") == 1
+        and bili_section_list_id is not None and bili_section_period is not None
+        and bool(bili_hot_periods) and bili_hot_periods.get("day") == today
+        and bili_hot_periods.get("latest_list_id") == bili_section_list_id
+        and bili_hot_periods.get("latest_period") == bili_section_period
+        and bool(bili_hot_chart) and bili_hot_chart.get("day") == today
+        and bili_hot_chart.get("list_id") == bili_section_list_id
+        and bili_hot_chart.get("count") == sec_count(d12, "bilibiliChart"),
+        "d12_netease_playlists_cache": bool(d12)
+        and file_entry(d12, "square-netease-p1.json").get("day") == today
+        and file_entry(d12, "square-netease-p1.json").get("count") == 30,
+        "d12_images_loaded": bool(d12) and (images(d12).get("file_count") or 0) > 0,
+        "d12_no_url_cache": bool(d12) and not url_cache(d12).get("exists"),
+        "d12_data_unchanged": bool(d12) and fav(d12) == pre_fav and legacy(d12) == pre_legacy
+        and recent_count(d12) == pre_recent and search_count(d12) == pre_search,
+        "d12_source_meta_ok": all(
+            bool(source_meta[name].get("ok")) for name in DISCOVER_S2_SOURCE_METAS),
+        "d12_netease_order_equal": bool(compare["neteaseHot"].get("order_equal"))
+        and (compare["neteaseHot"].get("compared") or 0) >= 21
+        and compare["neteaseHot"].get("actual_count") == 100
+        and (compare["neteaseHot"].get("mismatch_count") or 0) == 0,
+        "d12_netease_playlists_order_equal": bool(compare["neteasePlaylists"].get("order_equal"))
+        and (compare["neteasePlaylists"].get("compared") or 0) >= 21
+        and compare["neteasePlaylists"].get("actual_count") == 30,
+        "d12_banner_identity_ok": bool(compare["banner"].get("ok"))
+        and (compare["banner"].get("cache_count") or 0) >= 1
+        and (compare["banner"].get("source_usable_count") or 0) >= 1,
+        # ── D13a 网易热歌整页 ────────────────────────────────────────────────
+        "d13a_netease_cache_intact": bool(d13a) and sec_day(d13a, "neteaseHot") == today
+        and sec_sha(d13a, "neteaseHot") == sec_sha(d12, "neteaseHot"),
+        "d13a_source_compare": bool(compare["neteaseHot"].get("order_equal"))
+        and compare["neteaseHot"].get("actual_count") == 100,
+        "d13a_recent_added": bool(d13a) and (recent_count(d13a) or 0) >= 1,
+        "d13a_search_history_unchanged": bool(d13a) and search_count(d13a) == pre_search,
+        "d13a_favorites_unchanged": bool(d13a) and fav(d13a) == pre_fav,
+        # ── D13b 网易歌单详情 ────────────────────────────────────────────────
+        "d13b_detail_cache": bool(d13b) and any(
+            item.get("day") == today and 1 <= (item.get("count") or 0) <= 100
+            and item.get("playlist_id") is not None
+            for item in files_by_prefix(d13b, "netease-playlist-")),
+        "d13b_recent_added": bool(d13b) and (recent_count(d13b) or 0) >= 1,
+        "d13b_favorites_unchanged": bool(d13b) and fav(d13b) == pre_fav,
+        "d13b_search_history_unchanged": bool(d13b) and search_count(d13b) == pre_search,
+        # ── D13c 广场来源切换 ────────────────────────────────────────────────
+        "d13c_square_netease_intact": bool(d13c)
+        and file_entry(d13c, "square-netease-p1.json").get("sha256")
+        == file_entry(d12, "square-netease-p1.json").get("sha256"),
+        "d13c_square_kuwo_intact": bool(d13c)
+        and sec_sha(d13c, "playlistSquare") == sec_sha(d12, "playlistSquare"),
+        "d13c_recent_added": bool(d13c) and (recent_count(d13c) or 0) >= 1,
+        "d13c_favorites_unchanged": bool(d13c) and fav(d13c) == pre_fav,
+        "d13c_search_history_unchanged": bool(d13c) and search_count(d13c) == pre_search,
+        # ── D14a B 站整页（热歌/二创/往期/心形） ─────────────────────────────
+        "d14a_creation_cache": bool(d14a) and bool(creation_periods)
+        and creation_periods.get("day") == today
+        and creation_periods.get("latest_list_id") is not None
+        and bool(creation_chart) and creation_chart.get("day") == today
+        and (creation_chart.get("count") or 0) >= 20
+        and sec_sha(d14a, "bilibiliChart") == sec_sha(d12, "bilibiliChart"),
+        "d14a_bili_hot_order_equal": bool(compare["biliHot"].get("order_equal"))
+        and bool(compare["biliHot"].get("fields_equal"))
+        and (compare["biliHot"].get("compared") or 0) >= 20
+        and (compare["biliHot"].get("actual_count") or 0) >= 20,
+        "d14a_bili_creation_order_equal": bool(compare["biliCreation"].get("order_equal"))
+        and bool(compare["biliCreation"].get("fields_equal"))
+        and (compare["biliCreation"].get("compared") or 0) >= 20
+        and (compare["biliCreation"].get("actual_count") or 0) >= 20,
+        "d14a_period_switch_cache": bool(d14a)
+        and len(files_by_prefix(d14a, "bili-chart-")) >= 3,
+        "d14a_recent_added": bool(d14a) and (recent_count(d14a) or 0) >= 1,
+        "d14a_search_history_unchanged": bool(d14a) and search_count(d14a) == pre_search,
+        # D14a 末尾点心形（收藏 +1，B 站行 TrackID platform="bilibili" 可落盘）；D14b 开头取消并复原。
+        "d14a_favorite_roundtrip": bool(d14a) and bool(d14b)
+        and len(fav(d14a)) == len(pre_fav) + 1
+        and all(t in fav(d14a) for t in pre_fav)
+        and any(t not in pre_fav for t in fav(d14a))
+        and fav(d14b) == pre_fav,
+        # ── D14b B 站展示身份（行/播放页/队列/MiniPlayer 对照 + E7） ──────────
+        "d14b_identity_ok": bool(bili_identity.get("ok"))
+        and (bili_identity.get("rows_checked") or 0) >= 3
+        and (bili_identity.get("cover_scored_rows") or 0) >= 2
+        and bool(bili_identity.get("all_title_match"))
+        and bool(bili_identity.get("all_singer_match"))
+        and bool(bili_identity.get("all_cover_ok"))
+        and (bili_identity.get("flip_count") or 0) == 0
+        and bool(bili_identity_queue.get("origin_ok"))
+        and bool(bili_identity_queue.get("current_title_ok"))
+        and bool(bili_identity_mini.get("title_ok")),
+        "d14b_no_search_history_growth": bool(d14b) and search_count(d14b) == pre_search,
+        "d14b_recent_added": bool(d14b) and (recent_count(d14b) or 0) >= 1,
+        "d14b_favorites_unchanged": bool(d14b) and fav(d14b) == pre_fav,
+        "d14b_sections_not_rewritten": sections_not_rewritten_against(d14b, d12),
+        # ── D15b 离线刷新失败：旧内容+提示、不重写缓存 ──────────────────────
+        "d15b_sections_not_rewritten": sections_not_rewritten_against(d15b, d15b_before),
+        "d15b_detail_caches_intact": bool(d15b) and bool(d15b_before)
+        and detail_files(d15b) == detail_files(d15b_before),
+        "d15b_data_unchanged": bool(d15b) and bool(d15b_before)
+        and fav(d15b) == fav(d15b_before) and recent_count(d15b) == recent_count(d15b_before)
+        and search_count(d15b) == search_count(d15b_before)
+        and legacy(d15b) == legacy(d15b_before),
+        # D15B 手动 OCR：旧块保留 + 提示；子行 stale 无「关闭这一行」；不是无缓存失败文案。
+        "d15b_stale_notice": res_ok("d15b", "manual.expect:刚才没刷新成功")
+        and res_ok("d15b", "manual.expect:Bilibili全站音乐榜")
+        and res_ok("d15b", "manual.forbid:网络不可用")
+        and res_ok("d15b", "manual.forbid:关闭这一行"),
+        # ── D16 Banner（轮播/点卡→网易歌单详情） ──────────────────────────────
+        "d16_banner_rotation": bool(banner_rotation.get("ok"))
+        and banner_rotation.get("banner_count") == sec_count(d12, "banner"),
+        "d16_banner_identity_ok": bool(banner_identity.get("ok"))
+        and banner_identity.get("cache_count") == sec_count(d12, "banner"),
+        "d16_netease_detail_cache": bool(d16) and any(
+            item.get("day") == today for item in files_by_prefix(d16, "netease-playlist-")),
+        "d16_sections_not_rewritten": sections_not_rewritten_against(d16, d12),
+        "d16_favorites_unchanged": bool(d16) and fav(d16) == pre_fav,
+        "d16_search_history_unchanged": bool(d16) and search_count(d16) == pre_search,
+        # ── D17 10 模块顺序 + 我的歌单不出现（D-09；同日零请求） ──────────────
+        "d17_order_sequence": all(res_ok("d17", rid) for rid in (
+            "d17-order-artists", "d17-order-recent", "d17-order-new",
+            "d17-order-kuwoHot", "d17-order-neteaseHot", "d17-order-bilibili",
+            "d17-order-square")),
+        "d17_recent_present": res_ok("d17", "d17-recent-module")
+        and bool(d17) and (recent_count(d17) or 0) >= 1,
+        "d17_my_playlists_absent": all(res_ok("d17", rid) for rid in (
+            "d17-no-myplaylists", "d17-no-myplaylists-top", "d17-no-myplaylists-mid",
+            "d17-no-guess", "d17-no-guess-top", "d17-no-editor", "d17-no-editor-top"))
+        and bool(d17) and not file_entry(d17, "section-myPlaylists.json")
+        and "myPlaylists" not in sections(d17),
+        "d17_sections_not_rewritten": sections_not_rewritten_against(d17, d12),
+        "d17_favorites_unchanged": bool(d17) and fav(d17) == pre_fav,
+        "d17_search_history_unchanged": bool(d17) and search_count(d17) == pre_search,
+        # ── D18 深色 + 相邻面 + 搜索键盘 ──────────────────────────────────────
+        "d18_appearance_system": bool(d18) and appearance(d18) == "system",
+        "d18_favorites_unchanged": bool(d18) and fav(d18) == pre_fav,
+        "d18_search_recorded": bool(d18) and (search_count(d18) or 0) >= 1,
+        "d18_recent_present": bool(d18) and (recent_count(d18) or 0) >= 1,
+        "d18_legacy_unchanged": bool(d18) and legacy(d18) == pre_legacy,
+        # ── cleanup / post（复原） ────────────────────────────────────────────
+        "s2_cleanup_cache_removed": bool(cleanup.get("ok")),
+        "s2_post_cache_absent": caches_empty(post),
+        "s2_post_recent_clear": bool(post) and recent_count(post) == 0,
+        "s2_post_search_clear": bool(post) and search_count(post) == 0,
+        "s2_post_favorites_unchanged": bool(post) and fav(post) == pre_fav,
+        "s2_post_legacy_unchanged": bool(post) and legacy(post) == pre_legacy,
+        "s2_post_appearance_system": bool(post) and appearance(post) == "system",
+    }
+
+    # 可选轮 checks：只有目录存在才纳入（不要求机主一定做）。
+    if "d16b" in runs:
+        checks["d16b_banner_rotation"] = bool(banner_rotation_rm.get("ok")) \
+            and banner_rotation_rm.get("reduce_motion") is True \
+            and banner_rotation_rm.get("changed") is False \
+            and (banner_rotation_rm.get("banner_count") or 0) >= 2
+        checks["d16b_sections_not_rewritten"] = sections_not_rewritten_against(d16b, d12)
+        checks["d16b_data_unchanged"] = bool(d16b) and fav(d16b) == pre_fav \
+            and search_count(d16b) == pre_search
+    if "d15c" in runs:
+        # D15c：删 section-bilibiliChart + bili-* + square-netease-p1（其他 section 保留）→ 离线：
+        # B 站模块隐藏（无缓存失败）、网易子行失败行+重试+关闭；失败不写缓存。
+        checks["d15c_no_fake_cache"] = bool(d15c) \
+            and not files_by_prefix(d15c, "bili-chart-") \
+            and not files_by_prefix(d15c, "bili-periods-") \
+            and not file_entry(d15c, "square-netease-p1.json") \
+            and not section(d15c, "bilibiliChart") \
+            and bool(section(d15c, "playlistSquare"))
+        checks["d15c_subrow_close"] = res_ok("d15c", "manual.expect:网易歌单暂时取不到") \
+            and res_ok("d15c", "manual.expect:关闭这一行") \
+            and res_ok("d15c", "manual.forbid:Bilibili")
+        checks["d15c_data_unchanged"] = bool(d15c) and bool(optional_base) \
+            and fav(d15c) == pre_fav \
+            and recent_count(d15c) == recent_count(optional_base) \
+            and search_count(d15c) == search_count(optional_base) \
+            and legacy(d15c) == pre_legacy
+    if "d15d" in runs:
+        checks["d15d_no_fake_cache"] = bool(d15d) \
+            and not files_by_prefix(d15d, "bili-chart-") \
+            and not files_by_prefix(d15d, "bili-periods-") \
+            and bool(section(d15d, "bilibiliChart"))
+        checks["d15d_page_failure"] = res_ok("d15d", "manual.expect:重试") \
+            and res_ok("d15d", "manual.expect:Bilibili全站音乐榜") \
+            and res_ok("d15d", "manual.forbid:我的歌单")
+        checks["d15d_data_unchanged"] = bool(d15d) and bool(optional_base) \
+            and fav(d15d) == pre_fav \
+            and recent_count(d15d) == recent_count(optional_base) \
+            and search_count(d15d) == search_count(optional_base) \
+            and legacy(d15d) == pre_legacy
+
+    # S2 轮次截图数（只数 S2 目录；S1 的 387 张不算）
+    s2_shots: list[Path] = []
+    for name in DISCOVER_S2_SHOT_ROUNDS:
+        directory = base / name
+        if directory.is_dir():
+            s2_shots.extend(sorted(directory.rglob("*.png")))
+    checks["s2_shots_present"] = len(s2_shots) >= 50
+
+    for name, ok in checks.items():
+        if not ok:
+            issues.append(f"发现页 S2 真机检查未过：{name}")
+    if len(s2_shots) < 50:
+        issues.append(f"S2 真机截图少于 50 张（实际 {len(s2_shots)}）")
+
+    captured = [run["captured_at"] for run in runs.values() if run.get("captured_at")]
+    optional_ran = {name: True for name in DISCOVER_S2_OPTIONAL_MINIMUMS if name in manifests}
+    skipped = [name for name in DISCOVER_S2_OPTIONAL_MINIMUMS if name not in manifests]
+    return {
+        "id": "device/discover-s2",
+        "command": ("tools/dev/mtc_runner.py（M6_DISC_D12…D18 / S2_CLEANUP）+ "
+                    "tools/dev/discover_manual_verify.py（D15A/D15B/[D15C/D15D] 机主录屏）+ "
+                    "tools/dev/device_discover_evidence.py（快照/对照/bili-identity/banner-rotation/定向清缓存）+ "
+                    "tools/dev/discover_source_snapshot.py（s2-source 7 GET 顺序只读）"),
+        "ok": not issues,
+        "issues": issues,
+        "runs": runs,
+        "optional_rounds": {"ran": sorted(optional_ran), "skipped": skipped},
+        "checks": checks,
+        "source_compare": compare,
+        "source_meta": source_meta,
+        "bili_identity": {"ok": bool(bili_identity.get("ok")),
+                          "rows_checked": bili_identity.get("rows_checked"),
+                          "cover_scored_rows": bili_identity.get("cover_scored_rows"),
+                          "flip_count": bili_identity.get("flip_count"),
+                          "scanned_titles": bili_identity.get("scanned_titles"),
+                          "historical_sample_present": bili_identity.get("historical_sample_present"),
+                          "queue": bili_identity.get("queue"),
+                          "mini": bili_identity.get("mini")},
+        "banner": {"identity": {"ok": banner_identity.get("ok"),
+                                "cache_count": banner_identity.get("cache_count"),
+                                "source_usable_count": banner_identity.get("source_usable_count"),
+                                "cache_titles": banner_identity.get("cache_titles")},
+                   "rotation": banner_rotation},
+        "cache": {"d12": cache(d12), "d14a": cache(d14a), "d16": cache(d16),
+                  "d15b_before": cache(d15b_before), "d15b": cache(d15b)},
+        "pre": {"favorites": pre_fav, "legacy": pre_legacy,
+                "host_today": pre.get("host_today")},
+        "post": {"favorites": fav(post), "legacy": legacy(post),
+                 "recent": recent_count(post), "search": search_count(post),
+                 "appearance": appearance(post)},
+        "first_captured_at": min(captured) if captured else None,
+        "last_captured_at": max(captured) if captured else None,
+        "shots": [str(path.relative_to(root)) for path in s2_shots],
+        "s2_optional_ran": sorted(optional_ran),
+    }
+
+
 def device_settings_entry(root: Path, evidence: Path) -> dict:
     """M5 片 4 真机设置页走查（FR-SET-001~014 / FR-APP-011 / FR-PLAY-011 / FR-SET-004）。"""
     base = evidence / "device" / "settings"
@@ -1194,9 +1698,10 @@ def main() -> int:
     parser.add_argument("--code-sha", default=None,
                         help="被验代码的 commit（默认 HEAD）；证据提交在代码之后时用它对齐 ci.head_sha")
     parser.add_argument("--device-slices", default="",
-                        help="只收这些真机证据子目录（逗号分隔：favorites,downloads）；"
-                             "空 = 全收。片 1 的收藏真机证据已在 judge.md 审过，"
-                             "片 2 证据包只收 downloads，否则时间顺序闸会把它判成旧证据")
+                        help="只收这些真机证据子目录（逗号分隔：favorites,downloads,discover,discover-s2）；"
+                             "空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + 若存在 device/discover/d12 "
+                             "则追加 device/discover-s2；也可只给 discover-s2）。片 1 的收藏真机证据已在 "
+                             "judge.md 审过，片 2 证据包只收 downloads，否则时间顺序闸会把它判成旧证据")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -1230,6 +1735,12 @@ def main() -> int:
                        [r"Executed [0-9]+ tests?, with 0 failures", r"TEST SUCCEEDED"])
     if args.round.startswith("v3-M2") or "log" in uitest:
         criteria.append(uitest)
+    # G23 变异演练（本机 WSL 跑；日志若已放进 evidence 则作为 criteria；不接 CI、不需要 swift 在 CI）。
+    if (evidence / "g23-identity-drill.log").is_file():
+        criteria.append(log_entry(
+            root, evidence, "g23-identity-drill.log",
+            "python3 tools/dev/g23_identity_drill.py（本机 WSL；变异 M1–M4 预期红）",
+            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G23 变异演练通过"]))
     slices = {item.strip() for item in args.device_slices.split(",") if item.strip()}
 
     def want(slice_name: str) -> bool:
@@ -1250,8 +1761,13 @@ def main() -> int:
             criteria.append(device_import_entry(root, evidence))
         if (evidence / "device" / "settings").is_dir() and want("settings"):
             criteria.append(device_settings_entry(root, evidence))
-        if (evidence / "device" / "discover").is_dir() and want("discover"):
-            criteria.append(device_discover_entry(root, evidence))
+        discover_dir = evidence / "device" / "discover"
+        if discover_dir.is_dir() and (want("discover") or want("discover-s2")):
+            if want("discover"):
+                criteria.append(device_discover_entry(root, evidence))
+            # S2 轮次在同一 evidence/v3-M6 下续写：d12 存在才追加 device/discover-s2（S1 重生成不误报）。
+            if (discover_dir / "d12").is_dir():
+                criteria.append(device_discover_s2_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

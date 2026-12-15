@@ -8,6 +8,7 @@ struct SquareCall: Equatable, Sendable { let sort: PlaylistSquareSort; let page:
 struct DetailCall: Equatable, Sendable { let id: String; let limit: Int }
 struct ArtistCall: Equatable, Sendable { let category: Int; let prefix: String; let page: Int }
 struct ArtistSongCall: Equatable, Sendable { let artistID: String; let page: Int }
+struct BiliCall: Equatable, Sendable { let kind: BiliChartKind; let listID: Int }
 
 actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     private(set) var kuwoHotLimits: [Int] = []
@@ -16,6 +17,13 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     private(set) var detailCalls: [DetailCall] = []
     private(set) var artistCalls: [ArtistCall] = []
     private(set) var artistSongCalls: [ArtistSongCall] = []
+    // S2
+    private(set) var bannerCalls: Int = 0
+    private(set) var neteaseHotLimits: [Int] = []
+    private(set) var neteasePlaylistCalls: [Int] = []
+    private(set) var neteaseDetailCalls: [DetailCall] = []
+    private(set) var biliPeriodCalls: [BiliChartKind] = []
+    private(set) var biliChartCalls: [Int] = []
 
     private var kuwoHot: Result<KuwoChartPage, AppFailure>
     private var latest: Result<[DiscoverRelease], AppFailure>
@@ -23,19 +31,39 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     private var detail: Result<KuwoPlaylistDetail, AppFailure>
     private var artists: Result<ArtistPage, AppFailure>
     private var artistSongs: Result<ArtistSongPage, AppFailure>
+    // S2
+    private var banner: Result<[BannerItem], AppFailure>
+    private var neteaseHot: Result<NeteaseChartPage, AppFailure>
+    private var neteasePlaylists: Result<PlaylistSquarePage, AppFailure>
+    private var neteaseDetail: Result<PlaylistDetail, AppFailure>
+    /// nil = 按请求的 kind 返回内置夹具（hot 455 / creation 456）。
+    private var biliPeriods: Result<[BiliPeriod], AppFailure>?
+    private var biliChart: Result<[BiliChartItem], AppFailure>
 
     init(kuwoHot: Result<KuwoChartPage, AppFailure> = .success(discoverTestKuwoChartPage()),
          latest: Result<[DiscoverRelease], AppFailure> = .success(discoverTestLatestReleases()),
          square: Result<PlaylistSquarePage, AppFailure> = .success(discoverTestSquarePage()),
          detail: Result<KuwoPlaylistDetail, AppFailure> = .success(discoverTestPlaylistDetail()),
          artists: Result<ArtistPage, AppFailure> = .success(discoverTestArtistsPage()),
-         artistSongs: Result<ArtistSongPage, AppFailure> = .success(discoverTestArtistSongs())) {
+         artistSongs: Result<ArtistSongPage, AppFailure> = .success(discoverTestArtistSongs()),
+         banner: Result<[BannerItem], AppFailure> = .success(discoverTestBannerItems()),
+         neteaseHot: Result<NeteaseChartPage, AppFailure> = .success(discoverTestNeteaseHotPage()),
+         neteasePlaylists: Result<PlaylistSquarePage, AppFailure> = .success(discoverTestNeteaseSquarePage()),
+         neteaseDetail: Result<PlaylistDetail, AppFailure> = .success(discoverTestNeteasePlaylistDetail()),
+         biliPeriods: Result<[BiliPeriod], AppFailure>? = nil,
+         biliChart: Result<[BiliChartItem], AppFailure> = .success(discoverTestBiliItems())) {
         self.kuwoHot = kuwoHot
         self.latest = latest
         self.square = square
         self.detail = detail
         self.artists = artists
         self.artistSongs = artistSongs
+        self.banner = banner
+        self.neteaseHot = neteaseHot
+        self.neteasePlaylists = neteasePlaylists
+        self.neteaseDetail = neteaseDetail
+        self.biliPeriods = biliPeriods
+        self.biliChart = biliChart
     }
 
     func setKuwoHot(_ result: Result<KuwoChartPage, AppFailure>) { kuwoHot = result }
@@ -44,10 +72,51 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     func setDetail(_ result: Result<KuwoPlaylistDetail, AppFailure>) { detail = result }
     func setArtists(_ result: Result<ArtistPage, AppFailure>) { artists = result }
     func setArtistSongs(_ result: Result<ArtistSongPage, AppFailure>) { artistSongs = result }
+    func setBanner(_ result: Result<[BannerItem], AppFailure>) { banner = result }
+    func setNeteaseHot(_ result: Result<NeteaseChartPage, AppFailure>) { neteaseHot = result }
+    func setNeteasePlaylists(_ result: Result<PlaylistSquarePage, AppFailure>) { neteasePlaylists = result }
+    func setNeteaseDetail(_ result: Result<PlaylistDetail, AppFailure>) { neteaseDetail = result }
+    func setBiliPeriods(_ result: Result<[BiliPeriod], AppFailure>) { biliPeriods = result }
+    func setBiliChart(_ result: Result<[BiliChartItem], AppFailure>) { biliChart = result }
 
     var totalCalls: Int {
         kuwoHotLimits.count + latestLimits.count + squareCalls.count
             + detailCalls.count + artistCalls.count + artistSongCalls.count
+            + bannerCalls + neteaseHotLimits.count + neteasePlaylistCalls.count
+            + neteaseDetailCalls.count + biliPeriodCalls.count + biliChartCalls.count
+    }
+
+    // S2 数据源方法
+
+    func banners() async -> Result<[BannerItem], AppFailure> {
+        bannerCalls += 1
+        return banner
+    }
+
+    func neteaseHotChart(limit: Int) async -> Result<NeteaseChartPage, AppFailure> {
+        neteaseHotLimits.append(limit)
+        return neteaseHot
+    }
+
+    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        neteasePlaylistCalls.append(limit)
+        return neteasePlaylists
+    }
+
+    func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure> {
+        neteaseDetailCalls.append(DetailCall(id: id, limit: limit))
+        return neteaseDetail
+    }
+
+    func biliPeriods(kind: BiliChartKind) async -> Result<[BiliPeriod], AppFailure> {
+        biliPeriodCalls.append(kind)
+        if let override = biliPeriods { return override }
+        return .success(discoverTestBiliPeriods(kind: kind))
+    }
+
+    func biliChart(listID: Int) async -> Result<[BiliChartItem], AppFailure> {
+        biliChartCalls.append(listID)
+        return biliChart
     }
 
     func kuwoHotChart(limit: Int) async -> Result<KuwoChartPage, AppFailure> {
@@ -177,6 +246,34 @@ final class DiscoverRepositoryTests: XCTestCase {
         XCTAssertEqual(successValue(result, file: file, line: line), expected, file: file, line: line)
     }
 
+    private func expectSquareNetease(_ repo: DiscoverRepository, _ expected: PlaylistSquarePage,
+                                     force: Bool = false,
+                                     file: StaticString = #filePath, line: UInt = #line) async {
+        let result = await repo.loadNeteasePlaylistSquare(page: 1, force: force)
+        XCTAssertEqual(successValue(result, file: file, line: line), expected, file: file, line: line)
+    }
+
+    private func expectNeteaseDetail(_ repo: DiscoverRepository, id: String,
+                                     _ expected: PlaylistDetail, force: Bool = false,
+                                     file: StaticString = #filePath, line: UInt = #line) async {
+        let result = await repo.loadNeteasePlaylistDetail(id: id, force: force)
+        XCTAssertEqual(successValue(result, file: file, line: line), expected, file: file, line: line)
+    }
+
+    /// 取 B 站某一期并断言元信息与条数；`requireChartCall` 仅用于语义说明（请求计数由调用方断言）。
+    private func expectBiliPage(_ repo: DiscoverRepository, kind: BiliChartKind, listID: Int?,
+                                expectedPeriod: Int, expectedListID: Int,
+                                force: Bool = false, requireChartCall: Bool = true,
+                                file: StaticString = #filePath, line: UInt = #line) async {
+        _ = requireChartCall
+        let result = await repo.loadBiliChartPage(kind: kind, listID: listID, force: force)
+        guard let page = successValue(result, file: file, line: line) else { return }
+        XCTAssertEqual(page.kind, kind, file: file, line: line)
+        XCTAssertEqual(page.period, expectedPeriod, file: file, line: line)
+        XCTAssertEqual(page.listID, expectedListID, file: file, line: line)
+        XCTAssertEqual(page.items, discoverTestBiliItems(), file: file, line: line)
+    }
+
     // MARK: 首页 section
 
     func testSameDaySectionCacheSkipsSourceOnSecondColdStart() async {
@@ -286,9 +383,20 @@ final class DiscoverRepositoryTests: XCTestCase {
         let calls = await source.totalCalls
         XCTAssertEqual(calls, 4)
 
-        let nonRemote: [DiscoverSectionID] = [
-            .recentPlays, .myPlaylists, .banner, .neteaseHot, .bilibiliChart,
-        ]
+        // S2：banner / neteaseHot / bilibiliChart 成为远程 section（日缓存落盘；B 站 = periods + chart 两次请求）。
+        await expectSection(repo, .banner, .banner(discoverTestBannerItems()))
+        await expectSection(repo, .neteaseHot, .neteaseHot(discoverTestNeteaseHotPage()))
+        await expectSection(repo, .bilibiliChart, .bilibiliChart(discoverTestBiliPage()))
+        let callsAfterS2 = await source.totalCalls
+        XCTAssertEqual(callsAfterS2, 8, "banner 1 + neteaseHot 1 + bili periods/chart 2")
+        XCTAssertNotNil(backing.storedData("section-banner.json"))
+        XCTAssertNotNil(backing.storedData("section-neteaseHot.json"))
+        XCTAssertNotNil(backing.storedData("section-bilibiliChart.json"))
+        XCTAssertNotNil(backing.storedData("bili-periods-hot.json"))
+        XCTAssertNotNil(backing.storedData("bili-chart-455.json"))
+
+        // 仅「最近播放 / 我的歌单」非远程（我的歌单依赖 IMP，未就绪不注册 loader）。
+        let nonRemote: [DiscoverSectionID] = [.recentPlays, .myPlaylists]
         for id in nonRemote {
             assertFailure(await repo.loadSection(id, force: false),
                           .unknown("discover-not-remote"))
@@ -296,9 +404,212 @@ final class DiscoverRepositoryTests: XCTestCase {
                           .unknown("discover-not-remote"))
         }
         let callsAfter = await source.totalCalls
-        XCTAssertEqual(callsAfter, 4, "非远程 section 不许打 source")
-        XCTAssertEqual(backing.fileNames.count, 4, "非远程 section 不写缓存")
+        XCTAssertEqual(callsAfter, 8, "非远程 section 不许打 source")
         XCTAssertNotNil(backing.storedData("section-artists.json"))
+    }
+
+    // MARK: - S2 Banner / 网易 / B 站 / 子行
+
+    func testBannerSectionFiltersUnusableAndDoesNotCacheEmpty() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+
+        let unusableNoTarget = BannerItem(imageURL: "https://img.example/b1.jpg",
+                                          title: "无目标", playlistID: nil)
+        let unusableNoImage = BannerItem(imageURL: "  ", title: "无图", playlistID: "pl-2")
+        let usable = BannerItem(imageURL: "https://img.example/b2.jpg",
+                                title: "真实横幅", playlistID: "pl-3")
+        await source.setBanner(.success([unusableNoTarget, usable, unusableNoImage]))
+
+        await expectSection(repo, .banner, .banner([usable]))
+        let firstCalls = await source.bannerCalls
+        XCTAssertEqual(firstCalls, 1)
+        XCTAssertNotNil(backing.storedData("section-banner.json"))
+        // 同日再取走缓存，零请求
+        await expectSection(repo, .banner, .banner([usable]))
+        let cacheCalls = await source.bannerCalls
+        XCTAssertEqual(cacheCalls, 1)
+
+        // 全是不可用项 → 空内容、不写缓存（策略表 → 隐藏、不造假）
+        let backing2 = DiscoverMemoryBacking(); let diagnostics2 = DiscoverTestDiagnostics()
+        let source2 = DiscoverFakeRemoteSource()
+        let repo2 = makeRepo(source2, backing2, diagnostics2, DiscoverTestClock(day1))
+        await source2.setBanner(.success([unusableNoTarget, unusableNoImage]))
+        await expectSection(repo2, .banner, .banner([]))
+        XCTAssertNil(backing2.storedData("section-banner.json"))
+        _ = await repo2.loadSection(.banner, force: false)
+        let emptyCalls = await source2.bannerCalls
+        XCTAssertEqual(emptyCalls, 2, "空结果不缓存 → 下次仍取")
+
+        // 失败 → 原样 failure；不写缓存
+        await source2.setBanner(.failure(.offline))
+        assertFailure(await repo2.loadSection(.banner, force: true), .offline)
+        XCTAssertNil(backing2.storedData("section-banner.json"))
+    }
+
+    func testNeteaseHotSectionSharedCacheBetweenModuleAndPage() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+
+        let page = discoverTestNeteaseHotPage(count: 100)
+        await source.setNeteaseHot(.success(page))
+        await expectSection(repo, .neteaseHot, .neteaseHot(page))
+        let calls = await source.neteaseHotLimits
+        XCTAssertEqual(calls, [DiscoverLimits.neteaseHotPage], "请求 100 首（模块取前 21）")
+
+        // 整页与首页共用同一份 100 首缓存 → 零追加请求
+        let songs = successValue(await repo.loadNeteaseChartSongs(force: false)) ?? []
+        XCTAssertEqual(songs.count, 100)
+        XCTAssertEqual(Array(songs.prefix(DiscoverLimits.neteaseHotModule)), Array(page.songs.prefix(21)))
+        let callsAfterPage = await source.neteaseHotLimits
+        XCTAssertEqual(callsAfterPage.count, 1, "模块与整页共用缓存")
+        XCTAssertNotNil(backing.storedData("section-neteaseHot.json"))
+    }
+
+    func testNeteaseSquareAndDetailCacheDaily() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+
+        // 网易歌单广场：仅 p1，日缓存
+        await expectSquareNetease(repo, discoverTestNeteaseSquarePage())
+        let squareCalls = await source.neteasePlaylistCalls
+        XCTAssertEqual(squareCalls, [DiscoverLimits.neteasePlaylistLimit])
+        XCTAssertNotNil(backing.storedData("square-netease-p1.json"))
+        await expectSquareNetease(repo, discoverTestNeteaseSquarePage())
+        let squareCallsAfter = await source.neteasePlaylistCalls
+        XCTAssertEqual(squareCallsAfter.count, 1, "同日命中缓存")
+        assertFailure(await repo.loadNeteasePlaylistSquare(page: 2, force: false),
+                      .unknown("netease-square-page-unsupported"))
+
+        // 网易歌单详情：日缓存
+        await expectNeteaseDetail(repo, id: "ne-1", discoverTestNeteasePlaylistDetail(id: "ne-1"))
+        let detailCalls = await source.neteaseDetailCalls
+        XCTAssertEqual(detailCalls, [DetailCall(id: "ne-1", limit: DiscoverLimits.playlistDetailPage)])
+        XCTAssertNotNil(backing.storedData("netease-playlist-ne-1.json"))
+        await expectNeteaseDetail(repo, id: "ne-1", discoverTestNeteasePlaylistDetail(id: "ne-1"))
+        let detailCallsAfter = await source.neteaseDetailCalls
+        XCTAssertEqual(detailCallsAfter.count, 1, "同日命中缓存")
+
+        // 跨日：广场/详情重取（新的一天新缓存）
+        let repo2 = makeRepo(source, backing, diagnostics, DiscoverTestClock(day2))
+        await expectSquareNetease(repo2, discoverTestNeteaseSquarePage())
+        await expectNeteaseDetail(repo2, id: "ne-1", discoverTestNeteasePlaylistDetail(id: "ne-1"))
+        let squareCallsDay2 = await source.neteasePlaylistCalls
+        let detailCallsDay2 = await source.neteaseDetailCalls
+        XCTAssertEqual(squareCallsDay2.count, 2)
+        XCTAssertEqual(detailCallsDay2.count, 2)
+
+        // 空 id → failure（不打 source）
+        assertFailure(await repo2.loadNeteasePlaylistDetail(id: "  ", force: false),
+                      .unknown("netease-detail-id-empty"))
+        let detailCallsEmptyID = await source.neteaseDetailCalls
+        XCTAssertEqual(detailCallsEmptyID.count, 2)
+    }
+
+    func testBiliChartNewPeriodAutoSwitchesAndCachesByListID() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+
+        // 首日：全站榜最新期 455 / 第 234 期；期数索引 + 榜单各一次请求，按 listID 落盘
+        await expectSection(repo, .bilibiliChart, .bilibiliChart(discoverTestBiliPage()))
+        let periodCalls1 = await source.biliPeriodCalls
+        let chartCalls1 = await source.biliChartCalls
+        XCTAssertEqual(periodCalls1, [.hot])
+        XCTAssertEqual(chartCalls1, [455])
+        XCTAssertEqual(backing.storedData("bili-periods-hot.json") != nil, true)
+        XCTAssertEqual(backing.storedData("bili-chart-455.json") != nil, true)
+
+        // 同日再取：section 日缓存命中 → 零请求
+        await expectSection(repo, .bilibiliChart, .bilibiliChart(discoverTestBiliPage()))
+        let periodCalls2 = await source.biliPeriodCalls
+        let chartCalls2 = await source.biliChartCalls
+        XCTAssertEqual(periodCalls2.count, 1)
+        XCTAssertEqual(chartCalls2.count, 1)
+
+        // 二创榜：独立期数索引 + 按 listID 缓存（456）
+        await expectBiliPage(repo, kind: .creation, listID: nil, expectedPeriod: 56,
+                             expectedListID: 456)
+        let periodCalls3 = await source.biliPeriodCalls
+        let chartCalls3 = await source.biliChartCalls
+        XCTAssertEqual(periodCalls3, [.hot, .creation])
+        XCTAssertEqual(chartCalls3, [455, 456])
+        XCTAssertEqual(backing.storedData("bili-chart-456.json") != nil, true)
+
+        // 跨日 + 新期上线（全站 457 / 第 235 期）：自动换新期；旧期 455 仍按 listID 命中缓存
+        let newPeriod = BiliPeriod(listID: 457, period: 235,
+                                   publishedAt: discoverTestDate(2026, 12, 11, hour: 18),
+                                   year: 2026)
+        let oldPeriod = discoverTestBiliPeriods(kind: .hot)[0]
+        await source.setBiliPeriods(.success([newPeriod, oldPeriod]))
+        let repo2 = makeRepo(source, backing, diagnostics, DiscoverTestClock(day2))
+        await expectSection(repo2, .bilibiliChart,
+                            .bilibiliChart(BiliChartPage(kind: .hot, period: newPeriod,
+                                                         items: discoverTestBiliItems(),
+                                                         previousPublishedAt: oldPeriod.publishedAt)))
+        let periodCalls4 = await source.biliPeriodCalls
+        let chartCalls4 = await source.biliChartCalls
+        XCTAssertEqual(periodCalls4.count, 3, "跨日重查 all_period 发现新期")
+        XCTAssertEqual(chartCalls4, [455, 456, 457], "新期才取 music_list")
+        XCTAssertEqual(backing.storedData("bili-chart-457.json") != nil, true)
+
+        // 旧期 455：期数索引覆盖全部期 → 按 listID 命中缓存，不重取榜单
+        await expectBiliPage(repo2, kind: .hot, listID: 455, expectedPeriod: 234,
+                             expectedListID: 455, requireChartCall: false)
+        let chartCalls5 = await source.biliChartCalls
+        XCTAssertEqual(chartCalls5, [455, 456, 457], "旧期按 listID 命中缓存")
+
+        // 未知 listID → failure（不打 source）
+        assertFailure(await repo2.loadBiliChartPage(kind: .hot, listID: 999, force: false),
+                      .unknown("bili-period-missing"))
+        let chartCalls6 = await source.biliChartCalls
+        XCTAssertEqual(chartCalls6.count, 3)
+
+        // 下拉刷新（force）：期数索引与榜单都绕过缓存强制重取
+        _ = await repo2.loadBiliChartPage(kind: .hot, listID: nil, force: true)
+        let periodCalls7 = await source.biliPeriodCalls
+        let chartCalls7 = await source.biliChartCalls
+        XCTAssertEqual(periodCalls7.count, 4)
+        XCTAssertEqual(chartCalls7, [455, 456, 457, 457])
+    }
+
+    func testBiliChartFailureNotCachedAndOldDayKept() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+        await expectSection(repo, .bilibiliChart, .bilibiliChart(discoverTestBiliPage()))
+
+        // 跨日 + 期数索引失败：返回 failure；旧日缓存（section/bili-periods/bili-chart）保留不动
+        await source.setBiliPeriods(.failure(.offline))
+        let repo2 = makeRepo(source, backing, diagnostics, DiscoverTestClock(day2))
+        assertFailure(await repo2.loadSection(.bilibiliChart, force: false), .offline)
+        let codec = cache(backing, diagnostics)
+        XCTAssertEqual(codec.read(DiscoverSectionContent.self, key: .section(.bilibiliChart))?.day,
+                       day1Key, "失败不覆盖旧日 section 缓存")
+        XCTAssertEqual(backing.storedData("bili-chart-455.json") != nil, true)
+
+        // 期数索引成功但榜单失败：不写榜单缓存（旧 listID 缓存仍在）
+        await source.setBiliPeriods(.success(discoverTestBiliPeriods(kind: .hot)))
+        await source.setBiliChart(.failure(.timeout))
+        // force 绕过 section 缓存，进入 periods(成功)→chart(失败)
+        assertFailure(await repo2.loadSection(.bilibiliChart, force: true), .timeout)
+        XCTAssertEqual(backing.storedData("bili-chart-455.json") != nil, true)
+    }
+
+    func testPrimeSubRowsReadsSharedNeteaseSquareCache() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+        await expectSquareNetease(repo, discoverTestNeteaseSquarePage())
+
+        let codec = cache(backing, diagnostics)
+        let primed = codec.primeSubRows()
+        XCTAssertEqual(primed[.neteasePlaylists]?.day, day1Key)
+        XCTAssertEqual(primed[.neteasePlaylists]?.items.count, 2,
+                       "首页子行与广场网易来源共用 square-netease-p1")
     }
 
     // MARK: 歌单广场

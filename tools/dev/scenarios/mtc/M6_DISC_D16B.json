@@ -1,0 +1,9 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 8000},
+  {"t": "shot", "name": "m6-d16b-01-banner-a"},
+  {"t": "sleep", "ms": 5200},
+  {"t": "shot", "name": "m6-d16b-02-banner-b"},
+  {"t": "expect_text", "text": "发现", "id": "d16b-top-title"},
+  {"t": "expect_text", "text": "歌手大全", "id": "d16b-top-artists"}
+]

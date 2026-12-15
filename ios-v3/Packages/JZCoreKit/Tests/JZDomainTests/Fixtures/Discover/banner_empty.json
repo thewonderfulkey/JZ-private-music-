@@ -1,0 +1,8 @@
+{
+  "code": 200,
+  "data": {
+    "blocks": [
+      {"blockCode": "HOMEPAGE_BANNER", "extInfo": {"banners": []}}
+    ]
+  }
+}

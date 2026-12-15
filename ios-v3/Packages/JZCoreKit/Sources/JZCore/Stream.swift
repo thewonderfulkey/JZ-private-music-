@@ -172,6 +172,23 @@ public struct TrackSeed: Equatable, Hashable, Sendable {
     }
 }
 
+/// 取流种子来源端口（FR-HOME-009 / NFR-ARCH-004）：普通四平台记录 = 展示身份即种子；
+/// 外部榜单行（B 站榜）展示身份来自榜单行，解析只用于取流种子（seed），展示字段永不从解析结果回写。
+/// `deadline` 是本次起播的总截止时刻（FR-SRC-002：点歌→第一声 ≤8 秒，禁止两级 8 秒超时串联）：
+/// 外部解析必须从总预算里切出子预算（`TimeBudget.externalSeedResolve`），不得吃掉流媒体验真/取流的时间。
+public protocol TrackSeedProviding: Sendable {
+    func seed(for display: DisplayedTrack, before deadline: Deadline) async -> Result<TrackSeed, AppFailure>
+}
+
+/// 默认实现：展示身份与取流身份相同（四平台普通记录 / 本地文件）。
+public struct IdentityTrackSeedProvider: TrackSeedProviding {
+    public init() {}
+
+    public func seed(for display: DisplayedTrack, before deadline: Deadline) async -> Result<TrackSeed, AppFailure> {
+        .success(TrackSeed(display: display))
+    }
+}
+
 /// 取流目标：展示身份 + 取流种子。
 public struct PlaybackTarget: Equatable, Sendable {
     public let display: DisplayedTrack

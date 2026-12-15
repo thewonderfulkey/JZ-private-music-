@@ -21,35 +21,6 @@ enum DemoMode {
     ]
 }
 
-#if DEBUG
-/// UI 用例专用：离线搜索，只从演示队列里过滤（不发任何网络请求）。
-private struct DemoSearch: SearchServing {
-    private let tracks: [DisplayedTrack]
-
-    init(tracks: [DisplayedTrack] = DemoMode.tracks) {
-        self.tracks = tracks
-    }
-
-    func search(_ request: SearchRequest) async -> SearchOutcome {
-        let keyword = request.trimmedText
-        let matched = tracks.filter {
-            SearchScopeFilter.matches(title: $0.title, artists: $0.artists, album: $0.album,
-                                      scope: request.scope, keyword: keyword)
-        }
-        return SearchOutcome(request: request, songs: matched, platformStatus: [],
-                             mergedCount: matched.count, dedupedCount: 0, hasMore: false)
-    }
-
-    func suggest(_ prefix: String) async -> [Suggestion] {
-        let trimmed = prefix.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return [] }
-        return tracks
-            .filter { $0.title.localizedCaseInsensitiveContains(trimmed) }
-            .map { Suggestion(text: $0.title, platform: $0.platform) }
-    }
-}
-#endif
-
 @MainActor
 final class AppContainer {
     let files: FileStore
@@ -139,6 +110,21 @@ final class AppContainer {
         let networkStatus = NetworkStatusLive()
         self.audio = audio
 
+        // ── M6-S2 取流种子解析（B 站榜行 → 四平台 seed；普通记录透传；demo 用确定性假 seed）──
+        // 注入 local/cache 早退：已下载/已缓存的 B 站行断网也能播（不因 seed 解析失败卡在离线）。
+        let seedProvider: any TrackSeedProviding
+        #if DEBUG
+        if demo {
+            seedProvider = DemoBiliSeedProvider()
+        } else {
+            seedProvider = BilibiliSeedResolver(search: search, diagnostics: diagnostics,
+                                               local: localAudio, cache: mediaCache)
+        }
+        #else
+        seedProvider = BilibiliSeedResolver(search: search, diagnostics: diagnostics,
+                                           local: localAudio, cache: mediaCache)
+        #endif
+
         let (qualityStreams, playbackStreams) = Self.makeStreams(
             demo: demo, network: network, cache: mediaCache, networkStatus: networkStatus,
             local: localAudio, rescue: SearchRescue(search: search), diagnostics: diagnostics
@@ -159,14 +145,14 @@ final class AppContainer {
         self.downloadFiles = downloadFiles
         let (downloadService, downloadRecords) = Self.makeDownloadService(
             demo: demo, settings: settings, files: files, downloadFiles: downloadFiles,
-            streams: qualityStreams, diagnostics: diagnostics
+            streams: qualityStreams, diagnostics: diagnostics, seeds: seedProvider
         )
         self.downloadService = downloadService
 
         let playback = PlaybackEngine(audio: audio, streams: playbackStreams,
                                       nowPlaying: nowPlaying, session: session,
                                       snapshots: snapshots, settings: playbackSettings,
-                                      diagnostics: diagnostics)
+                                      diagnostics: diagnostics, seeds: seedProvider)
         self.playback = playback
         let starter = QueueStarter(engine: playback)
         self.queueStarter = starter
@@ -188,36 +174,73 @@ final class AppContainer {
                                                     diagnostics: diagnostics)
         self.discoverRepository = discoverRepository
         let loaderIDs = Self.discoverLoaderIDs
+        let subRowLoaders = Self.makeDiscoverSubRowLoaders(repository: discoverRepository)
         let discoverPrimed: DiscoverPrimedCache
         let discoverLoaders: [DiscoverSectionLoader]
+        let primedSubRows: DiscoverPrimedSubRows
+        let effectiveSubRowLoaders: [DiscoverSubRowLoader]
         #if DEBUG
         let cachedDemoScenario = demo
             && ProcessInfo.processInfo.environment["JZ_DISCOVER_CACHED"] == "1"
+        let staleDemoScenario = demo
+            && ProcessInfo.processInfo.environment["JZ_DISCOVER_STALE"] == "1"
         #else
         let cachedDemoScenario = false
+        let staleDemoScenario = false
         #endif
-        if cachedDemoScenario {
+        if staleDemoScenario {
+            #if DEBUG
+            // 旧日缓存 + 全部 loader 失败：首帧先显示旧内容，自动取数失败后 → 旧内容 + stale 提示（不切骨架/不清空）。
+            let yesterday = LocalDay.today(now: Date().addingTimeInterval(-86_400))
+            discoverPrimed = DemoDiscoverFixtures.primedContent(day: yesterday)
+            discoverLoaders = loaderIDs.map { id in
+                DiscoverSectionLoader(id: id) { _ in .failure(.offline) }
+            }
+            primedSubRows = DemoDiscoverFixtures.primedSubRows(day: yesterday)
+            effectiveSubRowLoaders = subRowLoaders.map { loader in
+                DiscoverSubRowLoader(id: loader.id) { _ in .failure(.offline) }
+            }
+            #else
+            discoverPrimed = [:]
+            discoverLoaders = []
+            primedSubRows = [:]
+            effectiveSubRowLoaders = []
+            #endif
+        } else if cachedDemoScenario {
             #if DEBUG
             discoverPrimed = DemoDiscoverFixtures.primedContent(day: LocalDay.today())
             discoverLoaders = loaderIDs.map { id in
                 DiscoverSectionLoader(id: id) { _ in await Self.holdDiscoverLoad() }
             }
+            primedSubRows = DemoDiscoverFixtures.primedSubRows(day: LocalDay.today())
+            effectiveSubRowLoaders = subRowLoaders.map { loader in
+                DiscoverSubRowLoader(id: loader.id) { _ in await Self.holdDiscoverSubRowLoad() }
+            }
             #else
             discoverPrimed = [:]
             discoverLoaders = []
+            primedSubRows = [:]
+            effectiveSubRowLoaders = []
             #endif
         } else {
             let codec = DiscoverCacheCodec(backing: discoverBacking, diagnostics: diagnostics)
             discoverPrimed = codec.primeSections()
+            primedSubRows = codec.primeSubRows()
+            effectiveSubRowLoaders = subRowLoaders
             discoverLoaders = Self.makeDiscoverLoaders(loaderIDs: loaderIDs,
                                                        repository: discoverRepository,
                                                        recent: library)
         }
-        let discoverEngine = DiscoverFeedEngine(loaders: discoverLoaders, primed: discoverPrimed)
+        let discoverEngine = DiscoverFeedEngine(loaders: discoverLoaders, primed: discoverPrimed,
+                                                subRowLoaders: effectiveSubRowLoaders,
+                                                primedSubRows: primedSubRows)
         self.discoverEngine = discoverEngine
-        let initialDiscover = DiscoverFeedEngine.initialSnapshot(loaderIDs: loaderIDs,
-                                                                 primed: discoverPrimed)
-            .visibleSections
+        let initialFeed = DiscoverFeedEngine.initialSnapshot(loaderIDs: loaderIDs,
+                                                             primed: discoverPrimed,
+                                                             subRowIDs: effectiveSubRowLoaders.map(\.id),
+                                                             primedSubRows: primedSubRows)
+        let initialDiscover = initialFeed.visibleSections
+        let initialDiscoverSubRows = initialFeed.visibleSubRows
 
         let factory = FeatureFactory()
         self.features = factory
@@ -269,7 +292,8 @@ final class AppContainer {
             clipboard: PasteboardClipboardLive()
         )
         self.discoverModel = factory.makeDiscoverModel(engine: discoverEngine,
-                                                       initial: initialDiscover)
+                                                       initial: initialDiscover,
+                                                       initialSubRows: initialDiscoverSubRows)
 
         // M6-S1：真的开始播一首 → 最近播放落盘后，通知发现页最近模块重读（FR-HOME-013）。
         // 不轮询、不在视图里定时器：回调在 recordPlay 完成之后触发，避免「播了但模块没出现」的竞态。
@@ -282,45 +306,9 @@ final class AppContainer {
         })
     }
 
-    // MARK: - M6-S1 发现页装配
-
-    private static let discoverLoaderIDs: [DiscoverSectionID] = [
-        .artists, .recentPlays, .newReleases, .kuwoHot, .playlistSquare,
-    ]
-
-    private static func makeDiscoverSource(demo: Bool,
-                                           network: any HTTPTransport) -> any DiscoverRemoteSourcing {
-        #if DEBUG
-        if demo { return DemoDiscoverSource() }
-        #endif
-        return DiscoverAdapterRegistry(transport: network).source
-    }
-
-    private static func makeDiscoverLoaders(loaderIDs: [DiscoverSectionID],
-                                            repository: DiscoverRepository,
-                                            recent: any RecentPlayRecording) -> [DiscoverSectionLoader] {
-        loaderIDs.map { id in
-            if id == .recentPlays {
-                return DiscoverSectionLoader(id: id) { _ in
-                    let tracks = await recent.recentPlays()
-                    return .success(.recentPlays(tracks))
-                }
-            }
-            return DiscoverSectionLoader(id: id) { force in
-                await repository.loadSection(id, force: force)
-            }
-        }
-    }
-
-    /// cached 首帧场景（仅 DEBUG + JZ_DISCOVER_CACHED=1）：挂起 loader，只靠 prime 内容渲染。
-    private static func holdDiscoverLoad() async -> Result<DiscoverSectionContent, AppFailure> {
-        do {
-            try await Task.sleep(for: .seconds(3600)) // gate-g01-ok 仅 DEBUG cached UI 用例挂起 loader：页面由 prime 缓存渲染，不参与产品时序
-        } catch {
-            return .failure(.cancelled)
-        }
-        return .failure(.timeout)
-    }
+    // M6-S1/S2 发现页装配（discoverLoaderIDs / makeDiscoverSource / makeDiscoverLoaders /
+    // makeDiscoverSubRowLoaders / holdDiscoverLoad / makeSearch）拆到 `AppContainer+Discover.swift`，
+    // 以满足 G06 单类型 ≤400 行；组合根仍唯一在 App 层。
 
     /// 设置加载完成后把歌词字号同步进播放模型（唯一来源是 SettingsStore）。
     func syncPlayerSettings() async {
@@ -349,18 +337,12 @@ final class AppContainer {
         await playback.send(.startQueue(queue, index: 0, intent: .userTap))
     }
 
-    private static func makeSearch(demo: Bool, fallback: any SearchServing) -> any SearchServing {
-        #if DEBUG
-        if demo { return DemoSearch() }
-        #endif
-        return fallback
-    }
-
     private static func makeDownloadService(demo: Bool, settings: SettingsStore,
                                             files: any FileStore,
                                             downloadFiles: DownloadFileWriter,
                                             streams: any QualityStreamServing,
-                                            diagnostics: any DiagnosticsPort)
+                                            diagnostics: any DiagnosticsPort,
+                                            seeds: any TrackSeedProviding)
         -> (any DownloadServing, any LocalRecordWriting) {
         #if DEBUG
         if demo {
@@ -377,7 +359,8 @@ final class AppContainer {
             network: DownloadNetworkLive(),
             settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
             notifier: DownloadNotifierLive(diagnostics: diagnostics),
-            diagnostics: diagnostics
+            diagnostics: diagnostics,
+            seeds: seeds
         )
         return (engine, engine)
     }

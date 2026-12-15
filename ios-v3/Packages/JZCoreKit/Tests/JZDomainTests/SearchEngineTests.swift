@@ -352,6 +352,29 @@ final class SearchEngineTests: XCTestCase {
         XCTAssertEqual(keywords, ["晴天"])
     }
 
+    /// S2 E7：自动补搜/榜单种子解析不写用户搜索历史；用户主动搜索（默认）仍写。
+    func testRecordHistoryFalseDoesNotPolluteUserHistory() async {
+        let history = RecordingHistory()
+        let adapter = StubAdapter(platform: .qq, candidates: [makeCandidate(.qq, id: "q1", title: "晴天")])
+        let engine = SearchEngine(adapters: [adapter as any SearchAdapting], history: history)
+
+        // 默认 = 用户主动搜索 → 写历史
+        _ = await engine.search(SearchRequest(text: "晴天"))
+        let initialHistory = await history.keywords()
+        XCTAssertEqual(initialHistory, ["晴天"])
+
+        // 自动补搜 / B 站种子解析：recordHistory=false → 结果照常返回、历史不增
+        let outcome = await engine.search(SearchRequest(text: "晴天 周杰伦", recordHistory: false))
+        XCTAssertEqual(outcome.songs.map(\.title), ["晴天"])
+        let afterAuto = await history.keywords()
+        XCTAssertEqual(afterAuto, ["晴天"], "自动补搜不写搜索历史")
+
+        // 非首页请求本来就不写
+        _ = await engine.search(SearchRequest(text: "稻香", page: 2, recordHistory: true))
+        let afterPage2 = await history.keywords()
+        XCTAssertEqual(afterPage2, ["晴天"])
+    }
+
     func testSuggestDeduplicatesCapsAndSkipsFailedPlatforms() async {
         let qqTitles = ["歌1", "歌2", "歌3", "歌4", "歌5"]
         let neteaseTitles = ["歌1", "歌6", "歌7", "歌8", "歌9"]

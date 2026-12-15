@@ -92,6 +92,72 @@ public enum DiscoverSectionDisplay: Equatable, Sendable {
     case hidden
 }
 
+/// B 站榜行展示身份来源标签（FR-HOME-009）：B 站榜行不是四平台在线记录，
+/// `DisplayedTrack.platform` 复用 `.local` 只表示「非四平台直连身份」；
+/// 是否有在线取流身份看 `id.platform == DiscoverSourceIDs.bilibiliTrackPlatform`。
+public extension DisplayedTrack {
+    var isBilibiliChartRow: Bool {
+        id.platform == DiscoverSourceIDs.bilibiliTrackPlatform
+    }
+}
+
+/// 网易歌单子行（歌单广场模块下）的状态策略（S2；与 section 同一套 `DiscoverDisplayPolicy` 语义）。
+/// 仅这些状态由策略表算好，Home/广场页只渲染 `DiscoverSectionDisplay`（FR-HOME-014）。
+public enum DiscoverSubRowID: String, CaseIterable, Codable, Sendable {
+    case neteasePlaylists
+}
+
+public enum DiscoverSubRowRuntime: Equatable, Sendable {
+    case loading
+    case loaded(isEmpty: Bool)
+    case stale(isEmpty: Bool)
+    case failed(AppFailure)
+    case dismissed
+}
+
+/// 子行策略表（唯一源）：
+/// - 网易歌单子行：骨架 → 内容 / 失败行+重试 / 旧内容+提示；**关闭只作用于失败行、仅本次会话**（`dismissed` → 隐藏）。
+public enum DiscoverSubRowDisplayPolicy {
+    public static func rule(for id: DiscoverSubRowID) -> DiscoverSectionRule {
+        switch id {
+        case .neteasePlaylists:
+            return DiscoverSectionRule(loading: .skeleton, empty: .failureRow, failure: .failureRow,
+                                       cachesDaily: true)
+        }
+    }
+
+    public static func display(runtime: DiscoverSubRowRuntime,
+                               rule: DiscoverSectionRule) -> DiscoverSectionDisplay {
+        switch runtime {
+        case .loading:
+            return rule.loading == .skeleton ? .skeleton : .hidden
+        case .loaded(let isEmpty):
+            guard !isEmpty else {
+                return rule.empty == .failureRow
+                    ? .failure(reason: FailureCopy.discoverNeteasePlaylistUnavailable) : .hidden
+            }
+            return .content(notice: nil)
+        case .stale(let isEmpty):
+            guard !isEmpty else {
+                return rule.empty == .failureRow
+                    ? .failure(reason: FailureCopy.discoverNeteasePlaylistUnavailable) : .hidden
+            }
+            return .content(notice: FailureCopy.discoverStaleNotice)
+        case .failed(let failure):
+            guard rule.failure == .failureRow else { return .hidden }
+            return .failure(reason: FailureCopy.discoverNeteasePlaylistReason(failure))
+        case .dismissed:
+            return .hidden
+        }
+    }
+}
+
+/// B 站取流种子解析失败的失败码（`AppFailure.unknown` 的 code；`FailureCopy` 按它给专属文案）。
+/// 展示身份不因解析失败改变：行保留、点击的当前首停住并提示（FR-HOME-009 / FR-PLAY-006）。
+public enum BiliSeedFailure {
+    public static let unresolved = "bili-seed-unresolved"
+}
+
 public enum DiscoverPolicies {
     public static let sectionOrder: [DiscoverSectionID] = DiscoverSectionID.allCases
 
@@ -181,6 +247,8 @@ public enum DiscoverLimits {
     public static let bilibiliModule = 21
     public static let bilibiliDefaultPageSize = 30
     public static let myPlaylistCoverSide = 96.0
+    /// B 站 seed 解析缓存上限（进程内；按行身份 key；仅存取流 seed，不存展示字段）。
+    public static let biliSeedCacheLimit = 400
 }
 
 /// 发现页外部数据源配置（唯一来源；改接口只改这里/适配器）。
@@ -191,6 +259,9 @@ public enum DiscoverSourceIDs {
     public static let neteaseHotChartID = "3778678"
     public static let neteaseNewChartID = "3779629"
     public static let bilibiliWebLocation = "333.934"
+    /// B 站榜行的合成身份平台（`TrackID.platform` / `id.platform`），**不是** `MusicPlatform` case
+    /// （不新增 `MusicPlatform.bilibili`；B 站榜行展示身份来自榜单行，取流身份由 `TrackSeedProviding` 解析）。
+    public static let bilibiliTrackPlatform = "bilibili"
 }
 
 public enum DiscoverCacheLocation {
@@ -280,6 +351,24 @@ public enum DiscoverCopy {
     public static let neteaseHotSource = "网易官方榜 · 每日更新"
     public static let artistsSource = "酷我歌手"
     public static let squareSource = "酷我歌单"
+
+    // S2：Banner / 网易歌单 / B 站 / 来源标签（正常文案唯一出处）
+    public static let bannerAccessibilityLabel = "推荐歌单"
+    public static let neteasePlaylistLabel = "网易歌单"
+    public static let squareSourceKuwo = "酷我"
+    public static let squareSourceNetease = "网易"
+    public static let neteaseSquareMetaSuffix = "网易歌单"
+    public static let biliHotTab = "热歌榜"
+    public static let biliCreationTab = "二创榜"
+    public static let biliPeriods = "往期"
+    public static let biliPeriodsTitle = "往期期数"
+    public static let biliPeriodPlaceholder = "选择期数"
+    public static let biliClose = "关闭"
+    public static let neteasePlaylistDismiss = "关闭这一行"
+    public static let biliSourceShort = "B站"
+    /// 网易热歌整页 / 网易歌单详情 / B 站整页共用的来源后缀。
+    public static let neteaseHotPageSource = "网易官方榜"
+    public static let bilibiliChartSource = "Bilibili全站音乐榜"
 
     public static let newBadge = "新单曲"
     public static let squareHot = "热门"
@@ -397,5 +486,70 @@ public enum DiscoverCopy {
         if generic.contains(title) { return nil }
         if title.count <= 2 { return nil }
         return title
+    }
+
+    // MARK: - S2 新增文案（正常态；失败/空/提示仍只在 FailureCopy）
+
+    public static func neteasePlaylistCardMeta(_ songCount: Int) -> String {
+        songCount > 0 ? "\(songCount) 首" : neteasePlaylistLabel
+    }
+
+    public static func neteasePlaylistMeta(songCount: Int, creator: String) -> String {
+        var parts = ["\(songCount) 首", neteasePlaylistLabel]
+        if !creator.isEmpty { parts.append(creator) }
+        return parts.joined(separator: " · ")
+    }
+
+    public static func squareNeteaseMeta(_ count: Int) -> String {
+        "\(count) 张 · \(neteaseSquareMetaSuffix)"
+    }
+
+    /// 网易来源歌单广场底部：无 total/不分页 → 只声明「已显示 N 张」，不声称「没有更多了」。
+    public static func squareNeteaseShown(_ count: Int) -> String {
+        "已显示 \(count) 张 · \(neteaseSquareMetaSuffix)"
+    }
+
+    /// Banner 页码朗读：`第 2 张，共 3 张`（VoiceOver/UI 用例读数）。
+    public static func bannerPageLabel(current: Int, count: Int) -> String {
+        "第 \(current + 1) 张，共 \(count) 张"
+    }
+
+    /// Banner 卡片朗读：有真实标题用标题，空/泛化标题回退「推荐歌单」（不造标题）。
+    public static func bannerCardLabel(caption: String?, index: Int, count: Int) -> String {
+        "\(caption ?? bannerAccessibilityLabel)，第 \(index + 1) 张，共 \(count) 张"
+    }
+
+    public static func neteaseChartRowLabel(rank: Int, title: String, artist: String) -> String {
+        "第 \(rank) 名 \(title) \(artist)"
+    }
+
+    /// B 站模块副标题：`第N期 · 每周X更新`（`weekdayText` 形如「每周五」，由 `BiliPeriodRules` 推导，不写死）。
+    public static func biliModuleMeta(period: Int, weekdayText: String?) -> String {
+        let base = "第\(period)期"
+        guard let weekdayText, !weekdayText.isEmpty else { return base }
+        return "\(base) · \(weekdayText)更新"
+    }
+
+    /// B 站整页当前期 pill：`第N期 · M月D日更新`。
+    public static func biliPeriodPill(period: Int, dateText: String) -> String {
+        "第\(period)期 · \(dateText)更新"
+    }
+
+    /// B 站往期 sheet 行：`第N期 · M月D日`。
+    public static func biliPeriodRow(period: Int, dateText: String) -> String {
+        "第\(period)期 · \(dateText)"
+    }
+
+    public static func biliChartMeta(_ count: Int) -> String {
+        "共 \(count) 首 · \(bilibiliChartSource)"
+    }
+
+    /// B 站行热度：`6.4万热` / `1234热`（复用 `shortCount` 唯一数字口径；榜单行真实 `heat`，0 也如实显示不删行）。
+    public static func biliHeatText(_ heat: Int) -> String {
+        "\(shortCount(max(heat, 0)))热"
+    }
+
+    public static func biliRowLabel(rank: Int, title: String, artist: String, heat: Int) -> String {
+        "第 \(rank) 名 \(title) \(artist) \(biliHeatText(heat))"
     }
 }

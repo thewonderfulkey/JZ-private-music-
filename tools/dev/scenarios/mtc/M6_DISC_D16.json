@@ -1,0 +1,23 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 8000},
+  {"t": "shot", "name": "m6-d16-01-banner-a"},
+  {"t": "sleep", "ms": 5200},
+  {"t": "shot", "name": "m6-d16-02-banner-b"},
+  {"t": "expect_text", "text": "发现", "id": "d16-top-title"},
+  {"t": "expect_text", "text": "歌手大全", "id": "d16-top-artists"},
+  {"t": "expect_no_text", "text": "我的歌单", "id": "d16-no-myplaylists"},
+  {"t": "expect_no_text", "text": "猜你喜欢", "id": "d16-no-guess"},
+  {"t": "expect_no_text", "text": "网络不可用", "id": "d16-no-failure"},
+  {"t": "expect_no_text", "text": "刚才没刷新成功", "id": "d16-no-stale"},
+  {"t": "tap", "x": 0.5, "y": 0.22, "id": "d16-tap-banner"},
+  {"t": "sleep", "ms": 3800},
+  {"t": "shot", "name": "m6-d16-03-banner-detail"},
+  {"t": "expect_text", "text": "播放全部", "id": "d16-detail-playall"},
+  {"t": "expect_text", "text": "随机", "id": "d16-detail-shuffle"},
+  {"t": "expect_text", "text": "首", "id": "d16-detail-count"},
+  {"t": "expect_text", "text": "网易歌单", "id": "d16-detail-source"},
+  {"t": "tap", "x": 0.055, "y": 0.098, "id": "d16-back-discover"},
+  {"t": "sleep", "ms": 1600},
+  {"t": "shot", "name": "m6-d16-04-back-discover"}
+]

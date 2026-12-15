@@ -82,12 +82,14 @@ public actor SearchEngine: SearchServing {
             return emptyOutcome(for: request)
         }
         let normalized = SearchRequest(text: trimmed, scope: request.scope,
-                                       page: request.page, limit: request.limit)
+                                       page: request.page, limit: request.limit,
+                                       recordHistory: request.recordHistory)
         let deadline = Deadline.after(budget)
         let results = await gather(normalized, deadline: deadline, budget: budget)
         let merged = SearchMerge.merge(results: results, keyword: trimmed, scope: request.scope)
         let statuses = orderedStatuses(results)
-        if request.page == 1 {
+        // 自动补搜 / 榜单种子解析不得污染用户搜索历史（S2 E7）：只有用户主动搜索才写。
+        if request.page == 1, request.recordHistory {
             await history?.recordSearch(trimmed)
         }
         let maxPage = SearchPagingPolicy.maxResults / SearchPagingPolicy.pageSize

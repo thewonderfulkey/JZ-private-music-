@@ -10,6 +10,15 @@ public enum DiscoverCacheKey: Hashable, Sendable {
     case playlistDetail(String)
     case artistDirectory(category: Int, prefix: String, page: Int)
     case artistSongs(artistID: String, page: Int)
+    // S2
+    /// 网易歌单广场（来源=网易；仅 p1；与首页网易歌单子行共用同一份缓存/请求）。
+    case neteaseSquare(page: Int)
+    /// 网易歌单详情（`netease-playlist-<id>.json`，本地日）。
+    case neteasePlaylistDetail(String)
+    /// B 站期数索引（`bili-periods-<hot|creation>.json`，本地日）。
+    case biliPeriods(BiliChartKind)
+    /// B 站某一期榜单（`bili-chart-<listID>.json`，按期缓存；跨日仍可用，新期由 `all_period` 发现）。
+    case biliChart(listID: Int)
 
     public static let fileExtension = ".json"
 
@@ -30,6 +39,14 @@ public enum DiscoverCacheKey: Hashable, Sendable {
                 + Self.fileExtension
         case .artistSongs(let artistID, let page):
             return "artist-\(Self.sanitize(artistID))-p\(page)\(Self.fileExtension)"
+        case .neteaseSquare(let page):
+            return "square-netease-p\(page)\(Self.fileExtension)"
+        case .neteasePlaylistDetail(let id):
+            return "netease-playlist-\(Self.sanitize(id))\(Self.fileExtension)"
+        case .biliPeriods(let kind):
+            return "bili-periods-\(kind.key)\(Self.fileExtension)"
+        case .biliChart(let listID):
+            return "bili-chart-\(listID)\(Self.fileExtension)"
         }
     }
 
@@ -40,7 +57,8 @@ public enum DiscoverCacheKey: Hashable, Sendable {
             return true
         case .squarePage(let sort, let page):
             return sort == .hot && page == 1
-        case .playlistDetail, .artistDirectory, .artistSongs:
+        case .playlistDetail, .artistDirectory, .artistSongs,
+             .neteaseSquare, .neteasePlaylistDetail, .biliPeriods, .biliChart:
             return false
         }
     }
@@ -175,6 +193,18 @@ public struct DiscoverCacheCodec: Sendable {
                 continue
             }
             primed[id] = DiscoverPrimedSection(day: envelope.day, content: envelope.payload)
+        }
+        return primed
+    }
+
+    /// 同步预读子行缓存（S2：网易歌单子行 = `square-netease-p1.json` 的 items；含旧日，供引擎判断零请求/先旧后取）。
+    public func primeSubRows() -> DiscoverPrimedSubRows {
+        var primed: DiscoverPrimedSubRows = [:]
+        let key = DiscoverCacheKey.neteaseSquare(page: 1)
+        if let envelope = Self.readEnvelope(PlaylistSquarePage.self, key: key,
+                                            backing: backing, diagnostics: diagnostics) {
+            primed[.neteasePlaylists] = DiscoverPrimedSubRow(day: envelope.day,
+                                                              items: envelope.payload.items)
         }
         return primed
     }

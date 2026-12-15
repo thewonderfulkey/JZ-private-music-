@@ -7,7 +7,10 @@ public enum ShareText {
         if !track.album.isEmpty {
             parts.append(track.album)
         }
-        parts.append("来自\(displayName(track.platform))")
+        // B 站榜行展示身份来自榜单行（FR-HOME-009）：来源写「B站」，不写被复用的 `.local` 占位。
+        let source = track.isBilibiliChartRow ? DiscoverCopy.biliSourceShort
+            : displayName(track.platform)
+        parts.append("来自\(source)")
         return parts.joined(separator: " · ")
     }
 

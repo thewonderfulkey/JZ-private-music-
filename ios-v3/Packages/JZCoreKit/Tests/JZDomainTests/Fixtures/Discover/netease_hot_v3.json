@@ -1,0 +1,25 @@
+{
+  "code": 200,
+  "playlist": {
+    "id": "3778678",
+    "name": "热歌榜",
+    "coverImgUrl": "http://p1.music.126.net/hot.jpg",
+    "creator": {"nickname": "网易云音乐", "userId": 1},
+    "trackCount": 200,
+    "updateTime": 1700000000000,
+    "tracks": [
+      {"id": 3453304463, "name": "降温", "ar": [{"name": "Zzh"}], "al": {"name": "降温", "picUrl": "http://p/v3.jpg"}, "dt": 199229},
+      {"id": "18478568150", "name": "小天才", "ar": [], "al": {}, "dt": 100000},
+      {"id": "2001", "name": "夜曲 (DJ版)", "ar": [{"name": "周杰伦"}], "al": {"name": "十一月的萧邦", "picUrl": "https://p1.music.126.net/dj.jpg"}, "dt": 198000},
+      {"id": "2002", "name": "稻香 (0.8x 变速)", "ar": [{"name": "周杰伦"}], "al": {"name": "魔杰座"}, "dt": 181000},
+      {"id": "2003", "name": "A&B 合唱", "ar": [{"name": "A&B"}, {"name": "C"}], "al": {"name": "专辑 & 合辑", "picUrl": "http://p1.music.126.net/amp.jpg"}, "dt": 200000},
+      {"id": "2004", "name": "只有 duration", "ar": [{"name": "歌手D"}], "al": {"name": ""}, "duration": 269000},
+      {"id": "2005", "name": "dt 为 0 回退", "ar": [{"name": "歌手E"}], "al": {"name": ""}, "dt": 0, "duration": 200000},
+      {"id": "2006", "name": "无时长", "ar": [{"name": "歌手F"}], "al": {"name": ""}},
+      {"id": 0, "name": "id=0 丢掉", "ar": [], "dt": 1000},
+      {"id": "2007", "name": "", "ar": [{"name": "G"}]},
+      {"name": "缺 id", "ar": [], "dt": 1000},
+      {"id": "2008", "name": "HTML &amp; 实体", "ar": [{"name": "歌手H"}], "al": {"name": "专辑"}, "dt": 123456}
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "code": 200,
+  "playlist": {
+    "name": "热歌榜",
+    "coverImgUrl": "http://p1.music.126.net/x.jpg",
+    "creator": {"nickname": "网易云音乐"},
+    "trackCount": 3,
+    "tracks": [
+      {
+        "id": 3460493895,
+        "name": "冬天又来临",
+        "dt": 169384,
+        "ar": [{"name": "罗言"}],
+        "al": {"name": "冬天又来临", "picUrl": "http://p3.music.126.net/x.jpg"}
+      },
+      {"id": 0, "name": "没有 id 的歌"},
+      {"id": 123, "name": "老歌", "dt": 200000, "ar": [{"name": "A"}, {"name": "B"}], "al": {"name": ""}}
+    ]
+  }
+}

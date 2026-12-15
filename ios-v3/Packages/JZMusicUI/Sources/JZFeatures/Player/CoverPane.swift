@@ -29,19 +29,21 @@ struct CoverPane: View {
         .padding(.top, Spacing.l)
     }
 
+    /// 封面：统一走 `RemoteImage`（B 站榜行/普通行都取 `model.current?.coverURL`，展示身份=队列行快照；
+    /// 加载/失败占位由 `RemoteImage` 自带）。保留 `player.cover` 标识（外层可点区域），点封面进歌词面板。
     private var cover: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Radius.card)
                 .fill(Palette.surface)
-            Image(systemName: "music.note")
-                .font(Typography.heroSymbol)
-                .foregroundStyle(Palette.accent)
-                .accessibilityIdentifier("player.cover")
+            RemoteImage(urlString: model.current?.coverURL, contentMode: .fill)
         }
-        .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: CoverMetrics.maxSide)
+        .frame(width: CoverMetrics.maxSide, height: CoverMetrics.maxSide)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .contentShape(Rectangle())
         .onTapGesture(perform: onShowLyrics)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("封面")
+        .accessibilityIdentifier("player.cover")
     }
 
     private var titles: some View {

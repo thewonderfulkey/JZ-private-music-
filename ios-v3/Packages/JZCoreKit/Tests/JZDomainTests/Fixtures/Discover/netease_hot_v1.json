@@ -1,0 +1,10 @@
+{
+  "playlist": {
+    "name": "热歌榜",
+    "tracks": [
+      {"id": 186016, "name": "晴天", "artists": [{"name": "周杰伦"}], "album": {"name": "叶惠美", "picUrl": "http://p/1.jpg"}, "duration": 269000},
+      {"id": 123, "name": "老歌", "artists": [{"name": "A"}, {"name": "B"}], "album": {"name": "", "picUrl": "http://p2.music.126.net/x.jpg"}, "duration": 200000},
+      {"id": 124, "name": "无歌手", "album": {"name": "专辑"}, "duration": 180000}
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "code": 404,
+  "playlist": {
+    "name": "不存在",
+    "tracks": [
+      {"id": "1", "name": "x"}
+    ]
+  }
+}

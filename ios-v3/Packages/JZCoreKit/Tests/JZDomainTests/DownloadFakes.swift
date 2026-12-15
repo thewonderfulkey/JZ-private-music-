@@ -7,6 +7,8 @@ actor FakeQualityStream: QualityStreamServing {
     private let audio: ResolvedAudio?
     private let failure: AppFailure?
     private(set) var askedQualities: [QualityTier] = []
+    /// 实际交给取流引擎的 target（S2：B 站行下载经 seed 解析，展示身份原样保留）。
+    private(set) var targets: [PlaybackTarget] = []
 
     init(audio: ResolvedAudio) {
         self.audio = audio
@@ -20,12 +22,14 @@ actor FakeQualityStream: QualityStreamServing {
 
     func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                  before deadline: Deadline) async -> StreamResolution {
+        targets.append(target)
         guard let audio else { return .failed(failure ?? .noSource) }
         return .resolved(audio)
     }
 
     func resolve(_ target: PlaybackTarget, quality: QualityTier,
                  before deadline: Deadline) async -> StreamResolution {
+        targets.append(target)
         askedQualities.append(quality)
         guard let audio else { return .failed(failure ?? .noSource) }
         return .resolved(audio)

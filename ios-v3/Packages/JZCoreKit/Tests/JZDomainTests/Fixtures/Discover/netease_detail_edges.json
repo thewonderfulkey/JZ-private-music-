@@ -1,0 +1,26 @@
+{
+  "code": 200,
+  "playlist": {
+    "id": "777",
+    "name": "",
+    "coverImgUrl": "",
+    "creator": {"userId": 12345},
+    "playCount": 4321,
+    "tracks": [
+      {
+        "id": 1,
+        "name": "A",
+        "artists": [{"name": "旧字段歌手"}],
+        "album": {"name": "旧专辑", "picUrl": "http://p1.music.126.net/e.jpg"},
+        "duration": 200000
+      },
+      {
+        "id": "2",
+        "name": "B",
+        "ar": [{"name": "新字段歌手"}],
+        "al": {"name": "新专辑"},
+        "dt": 300000
+      }
+    ]
+  }
+}

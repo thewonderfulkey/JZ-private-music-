@@ -37,6 +37,19 @@ public struct DiscoverScreen: View {
                 topBlock
                 ForEach(model.sections) { section in
                     sectionView(section)
+                    // 网易歌单子行（S2）：作为「歌单广场」的平行兄弟块紧跟其后；酷我内容/失败/骨架三种状态都显示。
+                    // 显隐/关闭已由引擎 `visibleSubRows` 过滤（dismissed → nil），这里只按 `display` 渲染，不自判。
+                    if section.sectionID == .playlistSquare,
+                       let subRow = model.subRow(.neteasePlaylists) {
+                        DiscoverHomeNeteasePlaylistSubRow(
+                            subRow: subRow,
+                            repository: repository,
+                            player: player,
+                            favorites: favorites,
+                            onRetry: { Task { await model.retrySubRow(.neteasePlaylists) } },
+                            onDismiss: { Task { await model.dismissSubRow(.neteasePlaylists) } }
+                        )
+                    }
                 }
             }
             .padding(.top, Spacing.s)

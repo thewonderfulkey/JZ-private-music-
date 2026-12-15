@@ -37,6 +37,12 @@ public enum FailureCopy {
     public static let discoverEmpty = "这里暂时没有内容，稍后重试"
     public static let discoverStaleNotice = "刚才没刷新成功，先显示上次的内容"
     public static let discoverImageFailed = "图片暂时取不到"
+    /// S2 网易歌单子行失败行标题（原因由 `discoverNeteasePlaylistReason` 拼真实失败原因；不造假）。
+    public static let discoverNeteasePlaylistUnavailable = "网易歌单暂时取不到"
+
+    public static func discoverNeteasePlaylistReason(_ failure: AppFailure) -> String {
+        "\(discoverNeteasePlaylistUnavailable)：\(message(for: failure))"
+    }
 
     public static func exportFavoritesDone(_ fileName: String) -> String {
         "已导出到「文件 › JZ 音乐 › 诊断」：\(fileName)"
@@ -74,7 +80,9 @@ public enum FailureCopy {
         case .cellularBlocked: return "仅 Wi-Fi 下载已开启，连上 Wi-Fi 再下"
         case .platformUnavailable(let platform): return "\(platform.rawValue) 暂不可用"
         case .httpStatus(let code): return "服务器返回 \(code)"
-        case .unknown: return "出了点问题，重试一次"
+        case .unknown(let code):
+            if code == BiliSeedFailure.unresolved { return "没搜到这首歌的原曲，稍后再试" }
+            return "出了点问题，重试一次"
         }
     }
 

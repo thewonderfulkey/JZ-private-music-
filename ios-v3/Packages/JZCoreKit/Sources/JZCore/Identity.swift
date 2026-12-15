@@ -217,7 +217,8 @@ public enum IdentityEngine {
         return .albumDuration
     }
 
-    static func albumMatches(_ a: String, _ b: String) -> Bool {
+    /// 专辑包含匹配（唯一口径；B 站 seed 择优复用，不另写一套相似度）。
+    public static func albumMatches(_ a: String, _ b: String) -> Bool {
         let x = identityKey(title: a)
         let y = identityKey(title: b)
         guard !x.isEmpty, !y.isEmpty else { return false }

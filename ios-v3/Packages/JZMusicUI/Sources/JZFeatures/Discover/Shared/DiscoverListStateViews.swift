@@ -2,17 +2,21 @@ import SwiftUI
 import JZCore
 import JZUI
 
-/// 列表页统一失败/空态（文字只来自 `FailureCopy`；重试按钮标识 `discover.list.retry`）。
+/// 列表页统一失败/空态（文字只来自 `FailureCopy`；重试按钮默认标识 `discover.list.retry`）。
+/// `identifierPrefix` 默认 `"discover.list"`（S1 页面不变）；B 站整页传 `"discover.bili"` → `discover.bili.failure` / `.retry`。
 public struct DiscoverListFailureView: View {
     private let reason: String
     private let symbol: String
+    private let identifierPrefix: String
     private let onRetry: () -> Void
 
     public init(reason: String,
                 symbol: String = "exclamationmark.triangle",
+                identifierPrefix: String = "discover.list",
                 onRetry: @escaping () -> Void) {
         self.reason = reason
         self.symbol = symbol
+        self.identifierPrefix = identifierPrefix
         self.onRetry = onRetry
     }
 
@@ -26,30 +30,35 @@ public struct DiscoverListFailureView: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .multilineTextAlignment(.center)
-                .accessibilityIdentifier("discover.list.failure")
+                .accessibilityIdentifier("\(identifierPrefix).failure")
             Button(FailureCopy.retry) {
                 onRetry()
             }
             .jzPrimaryButton()
-            .accessibilityIdentifier("discover.list.retry")
+            .accessibilityIdentifier("\(identifierPrefix).retry")
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-/// 行内非阻塞提示（刷新失败保留旧内容 / 定位反馈）：文案只来自 `FailureCopy` / `DiscoverCopy`；
-/// 只有刷新失败提示才带重试按钮（`discover.list.retry`），定位提示不带。
+/// 行内非阻塞提示（刷新失败保留旧内容 / 定位反馈 / 子行 stale）：文案只来自 `FailureCopy` / `DiscoverCopy`；
+/// 只有刷新失败提示才带重试按钮（默认 `discover.list.retry`），定位提示不带。
+/// `identifierPrefix` 默认 `"discover.list"`（S1/详情页不变）；B 站整页传 `"discover.bili"`；
+/// 网易歌单子行传 `"discover.neteasePlaylist"`（notice / retry）。
 public struct DiscoverListNoticeRow: View {
     private let message: String
     private let showsRetry: Bool
+    private let identifierPrefix: String
     private let onRetry: () -> Void
 
     public init(message: String,
                 showsRetry: Bool = false,
+                identifierPrefix: String = "discover.list",
                 onRetry: @escaping () -> Void = {}) {
         self.message = message
         self.showsRetry = showsRetry
+        self.identifierPrefix = identifierPrefix
         self.onRetry = onRetry
     }
 
@@ -63,7 +72,7 @@ public struct DiscoverListNoticeRow: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(2)
-                .accessibilityIdentifier("discover.list.notice")
+                .accessibilityIdentifier("\(identifierPrefix).notice")
             Spacer(minLength: Spacing.s)
             if showsRetry {
                 retryButton
@@ -88,7 +97,7 @@ public struct DiscoverListNoticeRow: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("discover.list.retry")
+        .accessibilityIdentifier("\(identifierPrefix).retry")
     }
 }
 

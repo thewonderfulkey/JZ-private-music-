@@ -174,6 +174,29 @@ actor FakeNowPlaying: NowPlayingPort {
     func clear() async { cleared += 1 }
 }
 
+/// 取流种子假件（S2）：按 `display.id.key` 预设结果；未预设走 `defaultSeed`。
+/// 记录被请求的 key，验证「解析失败不进 stream」「展示身份不被改写」。
+actor FakeSeedProvider: TrackSeedProviding {
+    private var results: [String: Result<TrackSeed, AppFailure>] = [:]
+    private(set) var requestedKeys: [String] = []
+    private let defaultSeed: @Sendable (DisplayedTrack) -> TrackSeed
+
+    init(defaultSeed: @escaping @Sendable (DisplayedTrack) -> TrackSeed = { TrackSeed(display: $0) }) {
+        self.defaultSeed = defaultSeed
+    }
+
+    func set(_ result: Result<TrackSeed, AppFailure>, for key: String) {
+        results[key] = result
+    }
+
+    func seed(for display: DisplayedTrack, before deadline: Deadline) async
+        -> Result<TrackSeed, AppFailure> {
+        requestedKeys.append(display.id.key)
+        if let result = results[display.id.key] { return result }
+        return .success(defaultSeed(display))
+    }
+}
+
 actor FakeSession: AudioSessionPort {
     private(set) var activations = 0
     func activateForPlayback() async { activations += 1 }

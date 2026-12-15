@@ -6,13 +6,16 @@ public struct SearchRequest: Equatable, Sendable {
     public let scope: SearchScope
     public let page: Int
     public let limit: Int
+    /// 是否把关键词写进用户搜索历史：**用户主动搜索=true（默认）；自动补搜/榜单种子解析=false**（S2 E7）。
+    public let recordHistory: Bool
 
     public init(text: String, scope: SearchScope = .all, page: Int = 1,
-                limit: Int = SearchPagingPolicy.pageSize) {
+                limit: Int = SearchPagingPolicy.pageSize, recordHistory: Bool = true) {
         self.text = text
         self.scope = scope
         self.page = page
         self.limit = limit
+        self.recordHistory = recordHistory
     }
 
     public var trimmedText: String {

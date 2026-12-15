@@ -1,0 +1,19 @@
+[
+  {"t": "launch", "bundle": "com.jz.musichelper"},
+  {"t": "sleep", "ms": 9000},
+  {"t": "shot", "name": "m6-s2-probe-01-top"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.76, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
+  {"t": "sleep", "ms": 700},
+  {"t": "shot", "name": "m6-s2-probe-02-mid"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.76, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
+  {"t": "sleep", "ms": 700},
+  {"t": "shot", "name": "m6-s2-probe-03-mid2"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.76, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
+  {"t": "sleep", "ms": 700},
+  {"t": "shot", "name": "m6-s2-probe-04-mid3"},
+  {"t": "swipe", "x1": 0.5, "y1": 0.76, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
+  {"t": "sleep", "ms": 700},
+  {"t": "shot", "name": "m6-s2-probe-05-bottom"},
+  {"t": "button", "name": "home"},
+  {"t": "sleep", "ms": 1000}
+]

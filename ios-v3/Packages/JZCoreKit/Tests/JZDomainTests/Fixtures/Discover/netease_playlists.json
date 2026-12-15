@@ -1,0 +1,13 @@
+{
+  "code": 200,
+  "playlists": [
+    {"id": 18428485896, "name": "日语歌单", "coverImgUrl": "http://c/2.jpg", "trackCount": 68},
+    {"id": "3575766446", "name": "欧美emo独享｜破碎感深夜伤感旋律", "coverImgUrl": "https://p1.music.126.net/p2.jpg", "trackCount": 41},
+    {"id": 9001, "name": "网易歌单无封面", "coverImgUrl": "", "trackCount": 0},
+    {"id": 9002, "name": "网易歌单缺首数"},
+    {"id": 9005, "name": "网易歌单字符串首数", "trackCount": "120"},
+    {"id": 0, "name": "无 id"},
+    {"id": 9003, "name": ""},
+    {"name": "缺 id"}
+  ]
+}

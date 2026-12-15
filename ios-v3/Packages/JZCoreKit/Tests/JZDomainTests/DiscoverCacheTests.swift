@@ -172,9 +172,80 @@ func discoverTestArtistSongs(artistID: String = "42", count: Int = 2) -> ArtistS
     ArtistSongPage(total: count, items: (0 ..< count).map { discoverTestTrack($0) })
 }
 
-/// S1 已实现 section 的载荷夹具；未实现 section（banner/myPlaylists/neteaseHot/bilibiliChart）返回 nil。
+// MARK: - S2 夹具（Banner / 网易 / B 站）
+
+func discoverTestBannerItems(count: Int = 2) -> [BannerItem] {
+    (0 ..< count).map { index in
+        BannerItem(imageURL: "https://img.example/banner-\(index).jpg",
+                   title: "测试横幅 \(index)", playlistID: "banner-pl-\(index)")
+    }
+}
+
+func discoverTestNeteaseHotPage(count: Int = 3) -> NeteaseChartPage {
+    NeteaseChartPage(songs: (0 ..< count).map { discoverTestTrack($0, platform: .netease) },
+                     updateTime: 1_700_000_000_000)
+}
+
+func discoverTestNeteaseSquarePage(count: Int = 2) -> PlaylistSquarePage {
+    let items = (0 ..< count).map { index in
+        PlaylistSummary(id: "netease-square-\(index)", name: "测试网易歌单 \(index)",
+                        coverURL: "https://img.example/netease-square-\(index).jpg",
+                        creator: "", songCount: 20 + index, playCount: 0)
+    }
+    return PlaylistSquarePage(total: count, items: items)
+}
+
+func discoverTestNeteasePlaylistDetail(id: String = "ne-1", songCount: Int = 3) -> PlaylistDetail {
+    PlaylistDetail(id: id, name: "测试网易歌单",
+                   coverURL: "https://img.example/ne-cover.jpg",
+                   creator: "测试用户", totalSongCount: songCount, playCount: 0,
+                   songs: (0 ..< songCount).map { discoverTestTrack($0, platform: .netease) })
+}
+
+func discoverTestBiliPeriods(kind: BiliChartKind = .hot) -> [BiliPeriod] {
+    switch kind {
+    case .hot:
+        return [
+            BiliPeriod(listID: 455, period: 234,
+                       publishedAt: discoverTestDate(2026, 12, 4, hour: 18), year: 2026),
+            BiliPeriod(listID: 453, period: 233,
+                       publishedAt: discoverTestDate(2026, 11, 27, hour: 18), year: 2026),
+            BiliPeriod(listID: 1, period: 1,
+                       publishedAt: discoverTestDate(2022, 1, 7, hour: 18), year: 2022),
+        ]
+    case .creation:
+        return [
+            BiliPeriod(listID: 456, period: 56,
+                       publishedAt: discoverTestDate(2026, 12, 8, hour: 18), year: 2026),
+            BiliPeriod(listID: 454, period: 55,
+                       publishedAt: discoverTestDate(2026, 12, 1, hour: 18), year: 2026),
+            BiliPeriod(listID: 344, period: 1,
+                       publishedAt: discoverTestDate(2025, 11, 25, hour: 18), year: 2025),
+        ]
+    }
+}
+
+func discoverTestBiliItems(count: Int = 3) -> [BiliChartItem] {
+    (0 ..< count).map { index in
+        BiliChartItem(musicID: "MA\(1000 + index)", title: "测试B站歌 \(index)",
+                      singer: "测试B站歌手 \(index)", album: "测试B站专辑",
+                      heat: 123_456 - index * 1000, rank: index + 1,
+                      coverURL: "https://img.example/bili-\(index).jpg")
+    }
+}
+
+func discoverTestBiliPage(count: Int = 3, kind: BiliChartKind = .hot) -> BiliChartPage {
+    let periods = discoverTestBiliPeriods(kind: kind)
+    let previous = periods.count > 1 ? periods[1].publishedAt : nil
+    return BiliChartPage(kind: kind, period: periods[0], items: discoverTestBiliItems(count: count),
+                         previousPublishedAt: previous)
+}
+
+/// 已实现 section 的载荷夹具（S2 起 banner/neteaseHot/bilibiliChart 有；`myPlaylists` 依赖 IMP → nil）。
 func discoverTestContent(_ id: DiscoverSectionID, count: Int = 2) -> DiscoverSectionContent? {
     switch id {
+    case .banner:
+        return .banner(discoverTestBannerItems(count: count))
     case .artists:
         return .artists(discoverTestArtistsPage(count: count))
     case .recentPlays:
@@ -183,9 +254,13 @@ func discoverTestContent(_ id: DiscoverSectionID, count: Int = 2) -> DiscoverSec
         return .newReleases(discoverTestLatestReleases(count: count))
     case .kuwoHot:
         return .kuwoHot(discoverTestKuwoChartPage(count: count))
+    case .neteaseHot:
+        return .neteaseHot(discoverTestNeteaseHotPage(count: count))
+    case .bilibiliChart:
+        return .bilibiliChart(discoverTestBiliPage(count: count))
     case .playlistSquare:
         return .playlistSquare(discoverTestSquarePage(count: count, total: count))
-    case .banner, .myPlaylists, .neteaseHot, .bilibiliChart:
+    case .myPlaylists:
         return nil
     }
 }
@@ -529,5 +604,76 @@ final class DiscoverCacheTests: XCTestCase {
         let empty = DiscoverCacheCodec(backing: DiscoverMemoryBacking(),
                                        diagnostics: DiscoverTestDiagnostics()).primeSections()
         XCTAssertTrue(empty.isEmpty)
+    }
+
+    // MARK: - S2 缓存键 / 新载荷 round-trip / 子行 prime
+
+    func testS2CacheKeyFileNamesAndLimits() {
+        XCTAssertEqual(DiscoverCacheKey.neteaseSquare(page: 1).fileName, "square-netease-p1.json")
+        XCTAssertEqual(DiscoverCacheKey.neteasePlaylistDetail("9988").fileName,
+                       "netease-playlist-9988.json")
+        XCTAssertEqual(DiscoverCacheKey.neteasePlaylistDetail("ab/cd").fileName,
+                       "netease-playlist-ab_cd.json")
+        XCTAssertEqual(DiscoverCacheKey.biliPeriods(.hot).fileName, "bili-periods-hot.json")
+        XCTAssertEqual(DiscoverCacheKey.biliPeriods(.creation).fileName, "bili-periods-creation.json")
+        XCTAssertEqual(DiscoverCacheKey.biliChart(listID: 455).fileName, "bili-chart-455.json")
+        for key in [DiscoverCacheKey.neteaseSquare(page: 1), .neteasePlaylistDetail("1"),
+                    .biliPeriods(.hot), .biliChart(listID: 1)] {
+            XCTAssertFalse(key.isSection)
+            XCTAssertEqual(key.maxBytes, DiscoverCacheLocation.maxDetailFileBytes)
+        }
+        // S2 新 section 文件名沿用 section-<rawValue>.json（证据脚本按前缀识别）
+        XCTAssertEqual(DiscoverCacheKey.section(.banner).fileName, "section-banner.json")
+        XCTAssertEqual(DiscoverCacheKey.section(.neteaseHot).fileName, "section-neteaseHot.json")
+        XCTAssertEqual(DiscoverCacheKey.section(.bilibiliChart).fileName, "section-bilibiliChart.json")
+    }
+
+    func testS2PayloadRoundTripAndPrimeSubRows() async throws {
+        let backing = DiscoverMemoryBacking()
+        let diagnostics = DiscoverTestDiagnostics()
+        let codec = fixedCodec(backing, diagnostics)
+
+        // 新 section 载荷 round-trip（含 banner / neteaseHot / bilibiliChart）
+        let banner = DiscoverSectionContent.banner(discoverTestBannerItems(count: 2))
+        let netease = DiscoverSectionContent.neteaseHot(discoverTestNeteaseHotPage(count: 3))
+        let bili = DiscoverSectionContent.bilibiliChart(discoverTestBiliPage(count: 3))
+        _ = await codec.write(banner, key: .section(.banner), day: day)
+        _ = await codec.write(netease, key: .section(.neteaseHot), day: day)
+        _ = await codec.write(bili, key: .section(.bilibiliChart), day: oldDay)
+
+        let primed = codec.primeSections()
+        XCTAssertEqual(primed[.banner]?.content, banner)
+        XCTAssertEqual(primed[.neteaseHot]?.content, netease)
+        XCTAssertEqual(primed[.bilibiliChart]?.content, bili)
+        XCTAssertEqual(primed[.bilibiliChart]?.day, oldDay)
+
+        // 详情类新键 round-trip（期数索引 / 榜单按期 / 网易详情 / 网易广场）
+        let periods = discoverTestBiliPeriods(kind: .hot)
+        _ = await codec.write(periods, key: .biliPeriods(.hot), day: day)
+        let biliItems = discoverTestBiliItems()
+        _ = await codec.write(biliItems, key: .biliChart(listID: 455), day: day)
+        XCTAssertEqual(codec.read([BiliPeriod].self, key: .biliPeriods(.hot))?.payload, periods)
+        XCTAssertEqual(codec.read([BiliChartItem].self, key: .biliChart(listID: 455))?.payload,
+                       biliItems)
+
+        let neDetail = discoverTestNeteasePlaylistDetail(id: "ne-1")
+        _ = await codec.write(neDetail, key: .neteasePlaylistDetail("ne-1"), day: day)
+        XCTAssertEqual(codec.read(PlaylistDetail.self, key: .neteasePlaylistDetail("ne-1"))?.payload,
+                       neDetail)
+
+        let neSquare = discoverTestNeteaseSquarePage(count: 2)
+        _ = await codec.write(neSquare, key: .neteaseSquare(page: 1), day: day)
+        XCTAssertEqual(codec.read(PlaylistSquarePage.self, key: .neteaseSquare(page: 1))?.payload,
+                       neSquare)
+
+        // 子行 prime：只读 square-netease-p1（酷我广场 section 不误读）
+        _ = await codec.write(discoverTestSquarePage(count: 4, total: 4),
+                              key: .squarePage(.hot, page: 1), day: oldDay)
+        let primedSubRows = codec.primeSubRows()
+        XCTAssertEqual(Set(primedSubRows.keys), [.neteasePlaylists])
+        XCTAssertEqual(primedSubRows[.neteasePlaylists],
+                       DiscoverPrimedSubRow(day: day, items: neSquare.items))
+        XCTAssertTrue(DiscoverCacheCodec(backing: DiscoverMemoryBacking(),
+                                         diagnostics: DiscoverTestDiagnostics()).primeSubRows().isEmpty)
     }
 }

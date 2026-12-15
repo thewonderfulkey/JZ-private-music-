@@ -16,7 +16,9 @@ public struct SearchRescue: CrossPlatformRescuing {
         let keyword = seed.artists.first.map { "\(seed.title) \($0)" } ?? seed.title
         let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
-        let request = SearchRequest(text: trimmed, scope: .all, page: 1, limit: limit)
+        // 自动补搜不是用户搜索：不写搜索历史（S2 E7；S1 真机发现播放后历史里多出「如愿 王菲」）。
+        let request = SearchRequest(text: trimmed, scope: .all, page: 1, limit: limit,
+                                    recordHistory: false)
         let outcome = await search.search(request)
         let expected = seed.recordingRef
         var out: [PlaybackTarget] = []

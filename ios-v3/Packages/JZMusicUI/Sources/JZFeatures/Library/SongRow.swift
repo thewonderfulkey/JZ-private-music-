@@ -17,7 +17,13 @@ public struct SongRow: View {
     private let onTap: () -> Void
     private let rank: Int?
     private let artworkURL: String?
+    private let trailingText: String?
+    private let accessibilityLabelOverride: String?
 
+    /// 说明：`trailingText` / `accessibilityLabel` 是 M6-S2 新增的可选参数（默认 nil）：
+    /// - `trailingText`：行尾附加文本（B 站整页热度 `215.6万热`），提供时替代时长显示；
+    /// - `accessibilityLabel`：行朗读覆盖（B 站整页含热度），nil 时沿用原有「第 N 名 标题 歌手 / 标题 歌手」口径。
+    /// 既有收藏/搜索/最近/下载/其他发现列表调用点省略这两个参数 → 行为逐字不变。
     public init(track: DisplayedTrack,
                 identifier: String,
                 isFavorite: Bool = false,
@@ -25,7 +31,9 @@ public struct SongRow: View {
                 onToggleFavorite: (() -> Void)? = nil,
                 onTap: @escaping () -> Void,
                 rank: Int? = nil,
-                artworkURL: String? = nil) {
+                artworkURL: String? = nil,
+                trailingText: String? = nil,
+                accessibilityLabel: String? = nil) {
         self.track = track
         self.identifier = identifier
         self.isFavorite = isFavorite
@@ -34,6 +42,8 @@ public struct SongRow: View {
         self.onTap = onTap
         self.rank = rank
         self.artworkURL = artworkURL
+        self.trailingText = trailingText
+        self.accessibilityLabelOverride = accessibilityLabel
     }
 
     public var body: some View {
@@ -48,9 +58,7 @@ public struct SongRow: View {
                     }
                     titles
                     Spacer(minLength: Spacing.s)
-                    Text(durationText)
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
+                    trailing
                 }
                 .contentShape(Rectangle())
                 .padding(.vertical, Spacing.xs)
@@ -101,9 +109,29 @@ public struct SongRow: View {
         }
     }
 
-    /// 行朗读 label：榜单行「第 N 名 标题 歌手」（`DiscoverCopy.chartRowLabel`），其余「标题 歌手」。
+    /// 行尾：有 `trailingText`（B 站热度）时替代时长；否则既有 `mm:ss` / `--:--` 行为不变。
+    @ViewBuilder
+    private var trailing: some View {
+        if let trailingText {
+            Text(trailingText)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .monospacedDigit()
+                .lineLimit(1)
+        } else {
+            Text(durationText)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+        }
+    }
+
+    /// 行朗读 label：B 站整页用调用方传入的 `accessibilityLabel`（含热度）；否则榜单行
+    /// 「第 N 名 标题 歌手」（`DiscoverCopy.chartRowLabel`），其余「标题 歌手」。
     /// 显式合并后，UI 用例可按 identifier + label CONTAINS 定位（既有收藏/最近/下载行的 label 仍含标题）。
     private var rowAccessibilityLabel: String {
+        if let accessibilityLabelOverride {
+            return accessibilityLabelOverride
+        }
         if let rank {
             return DiscoverCopy.chartRowLabel(rank: rank, title: track.title, artist: track.artistLine)
         }
@@ -111,12 +139,17 @@ public struct SongRow: View {
     }
 
     /// 副标题 = 歌手 · 专辑 · 平台简称（平台简称复用 `SearchModel.shortName`，不另写一份映射）。
+    /// B 站榜行（合成行身份 `id.platform == "bilibili"`、`platform == .local`）来源写「B站」
+    /// （`DiscoverCopy.biliSourceShort`），不显示被复用的 `.local` 占位；其他行不变。
     private var subtitle: String {
         var parts = [track.artistLine]
         if !track.album.isEmpty {
             parts.append(track.album)
         }
-        parts.append(SearchModel.shortName(track.platform))
+        let source = track.isBilibiliChartRow
+            ? DiscoverCopy.biliSourceShort
+            : SearchModel.shortName(track.platform)
+        parts.append(source)
         return parts.joined(separator: " · ")
     }
 

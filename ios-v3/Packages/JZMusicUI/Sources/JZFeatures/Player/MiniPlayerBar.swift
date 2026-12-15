@@ -68,15 +68,17 @@ public struct MiniPlayerBar: View {
         .frame(height: MiniPlayerMetrics.progressHeight)
     }
 
+    /// 封面：统一走 `RemoteImage`（展示身份=当前队列行的 `coverURL`；占位由 RemoteImage 自带）。
     private var cover: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Radius.row)
                 .fill(Palette.background)
-            Image(systemName: "music.note")
-                .font(Typography.body)
-                .foregroundStyle(Palette.accent)
+            RemoteImage(urlString: player.current?.coverURL,
+                        identifier: "player.mini.cover",
+                        contentMode: .fill)
         }
         .frame(width: MiniPlayerMetrics.coverSide, height: MiniPlayerMetrics.coverSide)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
     }
 
     private func titles(_ track: DisplayedTrack) -> some View {

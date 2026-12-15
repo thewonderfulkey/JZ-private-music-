@@ -33,6 +33,8 @@ public enum TimeBudget {
     public static let firstAudio = Duration.seconds(8)
     public static let streamPerBackend = Duration.seconds(3)
     public static let crossPlatformRescue = Duration.seconds(4)
+    /// 外部榜单行（B 站榜）取流种子解析子预算：从 `firstAudio` 里切出，给取流/验真留时间（FR-SRC-002）。
+    public static let externalSeedResolve = Duration.seconds(4)
     public static let lyrics = Duration.seconds(8)
     public static let suggestion = Duration.milliseconds(2500)
     public static let image = Duration.seconds(10)

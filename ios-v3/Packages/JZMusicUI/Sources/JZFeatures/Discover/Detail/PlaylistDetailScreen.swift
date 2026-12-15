@@ -23,11 +23,14 @@ public struct PlaylistDetailScreen: View {
     public var body: some View {
         DiscoverListScaffold(
             hero: PlaylistDetailHero(name: model.title,
-                                     creator: model.creator,
+                                     metaText: DiscoverCopy.playlistMeta(songCount: model.totalSongCount,
+                                                                        creator: model.creator),
                                      coverURL: model.coverURL,
-                                     totalSongCount: model.totalSongCount,
-                                     playCount: model.playCount,
-                                     loadedNote: model.loadedNote),
+                                     playCountText: "\(DiscoverCopy.shortCount(model.playCount)) 次播放",
+                                     loadedNote: model.loadedNote,
+                                     screenIdentifier: "screen.playlist",
+                                     playCountIdentifier: "discover.playlist.playCount",
+                                     loadedIdentifier: "discover.playlist.loaded"),
             phase: model.phase,
             tracks: model.tracks,
             notice: model.notice,

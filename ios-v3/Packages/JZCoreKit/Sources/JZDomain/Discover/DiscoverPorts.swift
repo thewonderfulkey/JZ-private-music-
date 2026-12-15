@@ -1,8 +1,8 @@
 import Foundation
 import JZCore
 
-/// 发现页外部数据源（酷我/网易/B 站统一由适配器实现；S2 扩展 banner/netease/bilibili）。
-public protocol DiscoverRemoteSourcing: Sendable {
+/// 酷我发现页数据源（S1；酷我适配器只实现这一组，不替别的源背桩）。
+public protocol KuwoDiscoverSourcing: Sendable {
     func kuwoHotChart(limit: Int) async -> Result<KuwoChartPage, AppFailure>
     func latestReleases(limit: Int) async -> Result<[DiscoverRelease], AppFailure>
     func playlistSquare(sort: PlaylistSquareSort, page: Int) async -> Result<PlaylistSquarePage, AppFailure>
@@ -10,6 +10,29 @@ public protocol DiscoverRemoteSourcing: Sendable {
     func artists(category: Int, prefix: String, page: Int) async -> Result<ArtistPage, AppFailure>
     func artistSongs(artistID: String, page: Int) async -> Result<ArtistSongPage, AppFailure>
 }
+
+/// 网易 / Banner 发现数据源（S2）。
+public protocol NeteaseDiscoverSourcing: Sendable {
+    /// 网易首页 Banner 块（原始条目；可用性过滤在 `BannerRules.usable`，空/失败 → 隐藏）。
+    func banners() async -> Result<[BannerItem], AppFailure>
+    /// 网易热歌榜（`id=3778678`，v3 失败/空回退 v1；≤100 首官方原序）。
+    func neteaseHotChart(limit: Int) async -> Result<NeteaseChartPage, AppFailure>
+    /// 网易歌单列表（`/api/playlist/list`，广场网易来源与首页子行共用）。
+    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure>
+    /// 网易歌单详情（`playlist/detail`，v3→v1 回退；≤100 首）。
+    func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure>
+}
+
+/// B 站发现数据源（S2）。
+public protocol BiliDiscoverSourcing: Sendable {
+    /// B 站榜期数索引（`all_period`，按 `priod` 降序；含年份 key 与 `publish_time`）。
+    func biliPeriods(kind: BiliChartKind) async -> Result<[BiliPeriod], AppFailure>
+    /// B 站某一期榜单行（`music_list?list_id=`，接口原序；rank 缺省按下标+1）。
+    func biliChart(listID: Int) async -> Result<[BiliChartItem], AppFailure>
+}
+
+/// 发现页外部数据源（组合协议：酷我/网易/B 站统一由 `DiscoverAdapterRegistry` 聚合注入仓库）。
+public protocol DiscoverRemoteSourcing: KuwoDiscoverSourcing, NeteaseDiscoverSourcing, BiliDiscoverSourcing {}
 
 /// 发现页缓存文件端口（同步读用于首帧 prime；异步写；失败不阻塞 UI）。
 public protocol DiscoverCacheBacking: Sendable {
@@ -32,6 +55,18 @@ public struct DiscoverSectionLoader: Sendable {
     }
 }
 
+/// 一个子行（S2：歌单广场模块下的网易歌单子行）的加载器：与 section 同一套缓存/日键/显隐策略语义。
+public struct DiscoverSubRowLoader: Sendable {
+    public let id: DiscoverSubRowID
+    public let load: @Sendable (_ force: Bool) async -> Result<[PlaylistSummary], AppFailure>
+
+    public init(id: DiscoverSubRowID,
+                load: @escaping @Sendable (_ force: Bool) async -> Result<[PlaylistSummary], AppFailure>) {
+        self.id = id
+        self.load = load
+    }
+}
+
 /// 发现页仓库（缓存 + 网络 + 本地日）；首页引擎与各详情页共用同一份缓存口径。
 public protocol DiscoverRepositoryProtocol: Sendable {
     func loadSection(_ id: DiscoverSectionID, force: Bool) async -> Result<DiscoverSectionContent, AppFailure>
@@ -41,4 +76,15 @@ public protocol DiscoverRepositoryProtocol: Sendable {
     func loadArtistSongs(artistID: String, page: Int, force: Bool) async -> Result<ArtistSongPage, AppFailure>
     func loadChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure>
     func loadLatestSongs(force: Bool) async -> Result<[DiscoverRelease], AppFailure>
+    // S2 网易 / B 站 / 子行
+    /// 网易热歌整页：与首页模块共用 `section-neteaseHot`（100 首日缓存）。
+    func loadNeteaseChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure>
+    /// 网易歌单广场（来源=网易，仅 p1；与首页网易歌单子行共用 `square-netease-p1` 日缓存）。
+    func loadNeteasePlaylistSquare(page: Int, force: Bool) async -> Result<PlaylistSquarePage, AppFailure>
+    /// 网易歌单详情（`netease-playlist-<id>` 日缓存；≤100 首）。
+    func loadNeteasePlaylistDetail(id: String, force: Bool) async -> Result<PlaylistDetail, AppFailure>
+    /// B 站期数索引（`bili-periods-<kind>` 本地日缓存）。
+    func loadBiliPeriods(kind: BiliChartKind, force: Bool) async -> Result<[BiliPeriod], AppFailure>
+    /// B 站某一期榜单（`listID == nil` = 最新期；`bili-chart-<listID>` 按期缓存，`force` 绕过期数与榜单缓存）。
+    func loadBiliChartPage(kind: BiliChartKind, listID: Int?, force: Bool) async -> Result<BiliChartPage, AppFailure>
 }

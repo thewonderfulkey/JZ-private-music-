@@ -3,6 +3,23 @@ import Observation
 import JZCore
 import JZDomain
 
+/// 歌单广场来源（S2）：酷我（热门/最新两排序、30/页、到底「没有更多了」）/ 网易（单页 30 张、
+/// 无排序参数、无分页、无「没有更多了」）。标识符 `discover.square.source.<rawValue>`。
+public enum PlaylistSquareSource: String, CaseIterable, Identifiable, Sendable {
+    case kuwo
+    case netease
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        self == .kuwo ? DiscoverCopy.squareSourceKuwo : DiscoverCopy.squareSourceNetease
+    }
+
+    public var chipIdentifier: String {
+        "discover.square.source.\(rawValue)"
+    }
+}
+
 /// 歌单广场整页（S1-9）：酷我热门/最新两排序、3 列、30/页、滚动到底自动加载、到底「没有更多了」。
 ///
 /// - 分页规则唯一走 `DiscoverSquarePaging`（去重合并 / 是否还有更多 / 同页不重发）；

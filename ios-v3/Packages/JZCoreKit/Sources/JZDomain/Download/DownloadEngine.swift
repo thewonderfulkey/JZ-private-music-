@@ -12,6 +12,8 @@ public actor DownloadEngine: DownloadServing {
     private let settings: any DownloadSettingsPort
     private let notifier: any DownloadNotifying
     private let diagnostics: any DiagnosticsPort
+    /// 取流种子来源（S2：B 站榜行下载经同一 `TrackSeedProviding` 解析四平台 seed；普通记录走默认实现）。
+    private let seeds: any TrackSeedProviding
 
     private var machines: [DownloadID: DownloadMachine] = [:]
     private var order: [DownloadID] = []
@@ -27,7 +29,8 @@ public actor DownloadEngine: DownloadServing {
                 network: any DownloadNetworkPort,
                 settings: any DownloadSettingsPort,
                 notifier: any DownloadNotifying,
-                diagnostics: any DiagnosticsPort) {
+                diagnostics: any DiagnosticsPort,
+                seeds: any TrackSeedProviding = IdentityTrackSeedProvider()) {
         self.streams = streams
         self.transport = transport
         self.files = files
@@ -36,6 +39,7 @@ public actor DownloadEngine: DownloadServing {
         self.settings = settings
         self.notifier = notifier
         self.diagnostics = diagnostics
+        self.seeds = seeds
     }
 
     // MARK: - 启动与对账
@@ -239,8 +243,17 @@ public actor DownloadEngine: DownloadServing {
 
     private func runResolve(_ id: DownloadID) async {
         guard let item = machines[id]?.item else { return }
-        let target = PlaybackTarget(display: item.track)
         let deadline = Deadline.after(TimeBudget.firstAudio)
+        let target: PlaybackTarget
+        switch await seeds.seed(for: item.track, before: deadline) {
+        case .failure(let failure):
+            diagnostics.record("download.seed-failed \(failure)", level: .warning)
+            await execute(reduce(id, .resolveFailed(failure)), for: id)
+            return
+        case .success(let seed):
+            // 展示身份原样进 target，解析结果只进 seed（FR-HOME-009）。
+            target = PlaybackTarget(display: item.track, seed: seed)
+        }
         let outcome = await streams.resolve(target, quality: item.requestedQuality, before: deadline)
         switch outcome {
         case .resolved(let audio):

@@ -37,6 +37,129 @@ public struct KuwoChartPage: Codable, Equatable, Sendable {
     }
 }
 
+// MARK: - S2 模型（Banner / 网易 / B 站）
+
+/// Banner 条目（网易首页 `HOMEPAGE_BANNER` 块；真实图/标题/歌单目标；空/失败不造内容 → 隐藏）。
+public struct BannerItem: Codable, Equatable, Hashable, Sendable, Identifiable {
+    public let imageURL: String
+    public let title: String
+    public let playlistID: String?
+
+    public init(imageURL: String, title: String, playlistID: String?) {
+        self.imageURL = imageURL
+        self.title = title
+        self.playlistID = playlistID
+    }
+
+    public var id: String { "\(playlistID ?? "-")|\(imageURL)" }
+}
+
+/// 网易热歌榜（`/api/v3/playlist/detail?id=3778678`，回退 v1）：官方原序（rank=下标+1）。
+public struct NeteaseChartPage: Codable, Equatable, Sendable {
+    public let songs: [DisplayedTrack]
+    public let updateTime: Int?
+
+    public init(songs: [DisplayedTrack], updateTime: Int? = nil) {
+        self.songs = songs
+        self.updateTime = updateTime
+    }
+}
+
+/// B 站榜类型：`all_period?list_type=1` 全站音乐榜（热歌榜）/ `list_type=3` 二创榜。
+/// 默认热歌榜（旧线上代码口径；设计稿"默认二创"未批准，见计划 E4）。
+public enum BiliChartKind: Int, CaseIterable, Codable, Sendable, Equatable, Identifiable {
+    case hot = 1
+    case creation = 3
+
+    public var id: Int { rawValue }
+
+    public var title: String {
+        switch self {
+        case .hot: return DiscoverCopy.biliHotTab
+        case .creation: return DiscoverCopy.biliCreationTab
+        }
+    }
+
+    /// 缓存文件名/证据键用的稳定片段（`hot` / `creation`）。
+    public var key: String {
+        switch self {
+        case .hot: return "hot"
+        case .creation: return "creation"
+        }
+    }
+}
+
+/// B 站榜一期（`all_period` 一行）：`list_id` 就是期号指针；`year` 来自响应年份 key（往期按年分组）。
+public struct BiliPeriod: Codable, Equatable, Hashable, Sendable, Identifiable {
+    public let listID: Int
+    public let period: Int
+    public let publishedAt: Date
+    public let year: Int
+
+    public init(listID: Int, period: Int, publishedAt: Date, year: Int) {
+        self.listID = listID
+        self.period = period
+        self.publishedAt = publishedAt
+        self.year = year
+    }
+
+    public var id: Int { listID }
+}
+
+/// B 站榜单行（展示身份来源）：歌名/歌手/专辑/封面/热度/官方名次全部取接口原字段；
+/// 解析得到的四平台记录只进 `TrackSeed`（`PlaybackTarget(display:seed:)`），不回写这些字段（FR-HOME-009）。
+public struct BiliChartItem: Codable, Equatable, Hashable, Sendable, Identifiable {
+    public let musicID: String
+    public let title: String
+    /// 榜单行 `singer` 原串（多人以逗号/顿号分隔；展示 `artistLine` 必须与之逐字一致）。
+    public let singer: String
+    public let album: String
+    public let heat: Int
+    public let rank: Int
+    public let coverURL: String?
+
+    public init(musicID: String, title: String, singer: String, album: String,
+                heat: Int, rank: Int, coverURL: String?) {
+        self.musicID = musicID
+        self.title = title
+        self.singer = singer
+        self.album = album
+        self.heat = heat
+        self.rank = rank
+        self.coverURL = coverURL
+    }
+
+    public var id: String { musicID }
+}
+
+/// B 站整页/模块的一期榜单（期信息 + 原序行）。
+/// `previousPublishedAt` = 上一期发布时间（仓库从 `all_period` 列表相邻项填；仅用于模块副标题「每周X更新」的
+/// 7 天间隔判定，两期不满足 7 天时退化为「第N期 · M月D日更新」；可选 → 旧缓存 JSON 缺失也能解码）。
+public struct BiliChartPage: Codable, Equatable, Sendable {
+    public let kind: BiliChartKind
+    public let listID: Int
+    public let period: Int
+    public let publishedAt: Date
+    public let year: Int
+    public let items: [BiliChartItem]
+    public let previousPublishedAt: Date?
+
+    public init(kind: BiliChartKind, period: BiliPeriod, items: [BiliChartItem],
+                previousPublishedAt: Date? = nil) {
+        self.kind = kind
+        self.listID = period.listID
+        self.period = period.period
+        self.publishedAt = period.publishedAt
+        self.year = period.year
+        self.items = items
+        self.previousPublishedAt = previousPublishedAt
+    }
+
+    public var periodValue: BiliPeriod {
+        BiliPeriod(listID: listID, period: period, publishedAt: publishedAt, year: year)
+    }
+}
+
 public struct ArtistSummary: Codable, Equatable, Hashable, Sendable, Identifiable {
     public let id: String
     public let name: String
@@ -128,21 +251,31 @@ public struct KuwoPlaylistDetail: Codable, Equatable, Sendable {
     }
 }
 
-/// S1 已实现 section 的载荷（S2 追加 banner/myPlaylists/neteaseHot/bilibiliChart）。
+/// 通用歌单详情类型（酷我/网易共用同一形状）：S1 名为 `KuwoPlaylistDetail`，S2 起网易详情同型。
+public typealias PlaylistDetail = KuwoPlaylistDetail
+
+/// 发现页 section 载荷（S1：artists/recentPlays/newReleases/kuwoHot/playlistSquare；
+/// S2 追加 banner/neteaseHot/bilibiliChart；`myPlaylists` 依赖 IMP，未就绪时不注册 loader）。
 /// 缓存 JSON 形状固定为 `{"kind":"<section>","payload":{...}}`（可读、可版本化、便于证据脚本数条目）。
 public enum DiscoverSectionContent: Equatable, Sendable {
+    case banner([BannerItem])
     case artists(ArtistPage)
     case recentPlays([DisplayedTrack])
     case newReleases([DiscoverRelease])
     case kuwoHot(KuwoChartPage)
+    case neteaseHot(NeteaseChartPage)
+    case bilibiliChart(BiliChartPage)
     case playlistSquare(PlaylistSquarePage)
 
     public var sectionID: DiscoverSectionID {
         switch self {
+        case .banner: return .banner
         case .artists: return .artists
         case .recentPlays: return .recentPlays
         case .newReleases: return .newReleases
         case .kuwoHot: return .kuwoHot
+        case .neteaseHot: return .neteaseHot
+        case .bilibiliChart: return .bilibiliChart
         case .playlistSquare: return .playlistSquare
         }
     }
@@ -151,10 +284,13 @@ public enum DiscoverSectionContent: Equatable, Sendable {
 
     public var isEmpty: Bool {
         switch self {
+        case .banner(let items): return items.isEmpty
         case .artists(let page): return page.items.isEmpty
         case .recentPlays(let tracks): return tracks.isEmpty
         case .newReleases(let releases): return releases.isEmpty
         case .kuwoHot(let page): return page.songs.isEmpty
+        case .neteaseHot(let page): return page.songs.isEmpty
+        case .bilibiliChart(let page): return page.items.isEmpty
         case .playlistSquare(let page): return page.items.isEmpty
         }
     }
@@ -167,10 +303,13 @@ extension DiscoverSectionContent: Codable {
     }
 
     private struct AnyPayload: Codable {
+        let banner: [BannerItem]?
         let artists: ArtistPage?
         let recentPlays: [DisplayedTrack]?
         let newReleases: [DiscoverRelease]?
         let kuwoHot: KuwoChartPage?
+        let neteaseHot: NeteaseChartPage?
+        let bilibiliChart: BiliChartPage?
         let playlistSquare: PlaylistSquarePage?
     }
 
@@ -179,6 +318,18 @@ extension DiscoverSectionContent: Codable {
         let kind = try container.decode(String.self, forKey: .kind)
         let payload = try container.decode(AnyPayload.self, forKey: .payload)
         switch kind {
+        case DiscoverSectionID.banner.rawValue:
+            guard let value = payload.banner else { throw DecodingError.dataCorruptedError(
+                forKey: .payload, in: container, debugDescription: "banner payload missing") }
+            self = .banner(value)
+        case DiscoverSectionID.neteaseHot.rawValue:
+            guard let value = payload.neteaseHot else { throw DecodingError.dataCorruptedError(
+                forKey: .payload, in: container, debugDescription: "neteaseHot payload missing") }
+            self = .neteaseHot(value)
+        case DiscoverSectionID.bilibiliChart.rawValue:
+            guard let value = payload.bilibiliChart else { throw DecodingError.dataCorruptedError(
+                forKey: .payload, in: container, debugDescription: "bilibiliChart payload missing") }
+            self = .bilibiliChart(value)
         case DiscoverSectionID.artists.rawValue:
             guard let value = payload.artists else { throw DecodingError.dataCorruptedError(
                 forKey: .payload, in: container, debugDescription: "artists payload missing") }
@@ -209,21 +360,38 @@ extension DiscoverSectionContent: Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(kind, forKey: .kind)
         switch self {
+        case .banner(let items):
+            try container.encode(AnyPayload(banner: items, artists: nil, recentPlays: nil,
+                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
+                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
         case .artists(let page):
-            try container.encode(AnyPayload(artists: page, recentPlays: nil, newReleases: nil,
-                                            kuwoHot: nil, playlistSquare: nil), forKey: .payload)
+            try container.encode(AnyPayload(banner: nil, artists: page, recentPlays: nil,
+                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
+                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
         case .recentPlays(let tracks):
-            try container.encode(AnyPayload(artists: nil, recentPlays: tracks, newReleases: nil,
-                                            kuwoHot: nil, playlistSquare: nil), forKey: .payload)
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: tracks,
+                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
+                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
         case .newReleases(let releases):
-            try container.encode(AnyPayload(artists: nil, recentPlays: nil, newReleases: releases,
-                                            kuwoHot: nil, playlistSquare: nil), forKey: .payload)
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
+                                            newReleases: releases, kuwoHot: nil, neteaseHot: nil,
+                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
         case .kuwoHot(let page):
-            try container.encode(AnyPayload(artists: nil, recentPlays: nil, newReleases: nil,
-                                            kuwoHot: page, playlistSquare: nil), forKey: .payload)
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
+                                            newReleases: nil, kuwoHot: page, neteaseHot: nil,
+                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+        case .neteaseHot(let page):
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
+                                            newReleases: nil, kuwoHot: nil, neteaseHot: page,
+                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+        case .bilibiliChart(let page):
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
+                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
+                                            bilibiliChart: page, playlistSquare: nil), forKey: .payload)
         case .playlistSquare(let page):
-            try container.encode(AnyPayload(artists: nil, recentPlays: nil, newReleases: nil,
-                                            kuwoHot: nil, playlistSquare: page), forKey: .payload)
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
+                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
+                                            bilibiliChart: nil, playlistSquare: page), forKey: .payload)
         }
     }
 }
@@ -273,11 +441,31 @@ public struct DiscoverSectionSnapshot: Equatable, Sendable, Identifiable {
     }
 }
 
+/// 子行快照（S2：歌单广场模块下的网易歌单子行）：`display` 已由 `DiscoverSubRowDisplayPolicy` 算好。
+public struct DiscoverSubRowSnapshot: Equatable, Sendable, Identifiable {
+    public let subRowID: DiscoverSubRowID
+    /// 仅在 `.content` 时有值（骨架/失败/旧内容+提示时为空数组）。
+    public let items: [PlaylistSummary]
+    public let display: DiscoverSectionDisplay
+
+    public var id: DiscoverSubRowID { subRowID }
+
+    public init(subRowID: DiscoverSubRowID, items: [PlaylistSummary],
+                display: DiscoverSectionDisplay) {
+        self.subRowID = subRowID
+        self.items = items
+        self.display = display
+    }
+}
+
 public struct DiscoverFeedSnapshot: Equatable, Sendable {
     public let sections: [DiscoverSectionSnapshot]
+    public let subRows: [DiscoverSubRowSnapshot]
 
-    public init(sections: [DiscoverSectionSnapshot]) {
+    public init(sections: [DiscoverSectionSnapshot],
+                subRows: [DiscoverSubRowSnapshot] = []) {
         self.sections = sections
+        self.subRows = subRows
     }
 
     /// 只保留策略表判为可见的 section（`.hidden` 不进 Feature 层：FR-HOME-014）。
@@ -285,7 +473,12 @@ public struct DiscoverFeedSnapshot: Equatable, Sendable {
         sections.filter { $0.display != .hidden }
     }
 
-    public static let empty = DiscoverFeedSnapshot(sections: [])
+    /// 只保留策略表判为可见的子行（关闭/隐藏不进 Feature 层）。
+    public var visibleSubRows: [DiscoverSubRowSnapshot] {
+        subRows.filter { $0.display != .hidden }
+    }
+
+    public static let empty = DiscoverFeedSnapshot(sections: [], subRows: [])
 }
 
 /// 首帧同步预读的缓存条目：某 section 的缓存日 + 已解码内容。
@@ -300,6 +493,19 @@ public struct DiscoverPrimedSection: Equatable, Sendable {
 }
 
 public typealias DiscoverPrimedCache = [DiscoverSectionID: DiscoverPrimedSection]
+
+/// 首帧同步预读的子行缓存条目（S2：网易歌单子行与广场网易来源共用 `square-netease-p1` 缓存）。
+public struct DiscoverPrimedSubRow: Equatable, Sendable {
+    public let day: LocalDay
+    public let items: [PlaylistSummary]
+
+    public init(day: LocalDay, items: [PlaylistSummary]) {
+        self.day = day
+        self.items = items
+    }
+}
+
+public typealias DiscoverPrimedSubRows = [DiscoverSubRowID: DiscoverPrimedSubRow]
 
 public struct DiscoverCacheEnvelope<Payload: Codable & Sendable & Equatable>: Codable, Equatable, Sendable {
     public static var currentSchema: Int { 1 }

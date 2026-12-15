@@ -282,4 +282,96 @@ final class DiscoverPoliciesTests: XCTestCase {
         XCTAssertNil(DiscoverCopy.neteaseBannerCaption("AB"))
         XCTAssertEqual(DiscoverCopy.neteaseBannerCaption("  夜跑慢歌清单  "), "夜跑慢歌清单")
     }
+
+    // MARK: - S2 子行策略 / 文案 / 来源标签
+
+    func testSubRowPolicyCoversNeteasePlaylists() {
+        XCTAssertEqual(DiscoverSubRowID.allCases, [.neteasePlaylists])
+        let rule = DiscoverSubRowDisplayPolicy.rule(for: .neteasePlaylists)
+        XCTAssertEqual(rule.loading, .skeleton)
+        XCTAssertEqual(rule.empty, .failureRow)
+        XCTAssertEqual(rule.failure, .failureRow)
+        XCTAssertTrue(rule.cachesDaily)
+
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .loading, rule: rule), .skeleton)
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .loaded(isEmpty: false), rule: rule),
+                       .content(notice: nil))
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .loaded(isEmpty: true), rule: rule),
+                       .failure(reason: FailureCopy.discoverNeteasePlaylistUnavailable),
+                       "空数据按失败行（不静默消失）")
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .stale(isEmpty: false), rule: rule),
+                       .content(notice: FailureCopy.discoverStaleNotice), "有旧内容刷新失败=旧内容+提示")
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .stale(isEmpty: true), rule: rule),
+                       .failure(reason: FailureCopy.discoverNeteasePlaylistUnavailable))
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .failed(.offline), rule: rule),
+                       .failure(reason: FailureCopy.discoverNeteasePlaylistReason(.offline)),
+                       "失败原因只来 FailureCopy（标题+真实原因）")
+        XCTAssertEqual(FailureCopy.discoverNeteasePlaylistReason(.offline),
+                       "网易歌单暂时取不到：网络不可用，等网恢复后重试")
+        XCTAssertEqual(DiscoverSubRowDisplayPolicy.display(runtime: .dismissed, rule: rule), .hidden,
+                       "关闭仅隐藏本子行，不影响其它块")
+    }
+
+    func testS2CopyFormats() {
+        XCTAssertEqual(DiscoverCopy.neteasePlaylistCardMeta(0), "网易歌单")
+        XCTAssertEqual(DiscoverCopy.neteasePlaylistCardMeta(20), "20 首")
+        XCTAssertEqual(DiscoverCopy.neteasePlaylistMeta(songCount: 3, creator: "小明"),
+                       "3 首 · 网易歌单 · 小明")
+        XCTAssertEqual(DiscoverCopy.neteasePlaylistMeta(songCount: 3, creator: ""),
+                       "3 首 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.squareNeteaseMeta(30), "30 张 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.biliModuleMeta(period: 234, weekdayText: "每周五"),
+                       "第234期 · 每周五更新")
+        XCTAssertEqual(DiscoverCopy.biliModuleMeta(period: 234, weekdayText: nil), "第234期")
+        XCTAssertEqual(DiscoverCopy.biliModuleMeta(period: 234, weekdayText: ""), "第234期")
+        XCTAssertEqual(DiscoverCopy.biliPeriodPill(period: 56, dateText: "12月8日"),
+                       "第56期 · 12月8日更新")
+        XCTAssertEqual(DiscoverCopy.biliPeriodRow(period: 56, dateText: "12月8日"),
+                       "第56期 · 12月8日")
+        XCTAssertEqual(DiscoverCopy.biliChartMeta(20), "共 20 首 · Bilibili全站音乐榜")
+        XCTAssertEqual(DiscoverCopy.biliHeatText(64_000), "6.4万热")
+        XCTAssertEqual(DiscoverCopy.biliHeatText(9_999), "9999热")
+        XCTAssertEqual(DiscoverCopy.biliHeatText(0), "0热")
+        XCTAssertEqual(DiscoverCopy.biliHeatText(-5), "0热")
+        XCTAssertEqual(DiscoverCopy.biliRowLabel(rank: 1, title: "雨爱", artist: "杨丞琳", heat: 64_000),
+                       "第 1 名 雨爱 杨丞琳 6.4万热")
+        XCTAssertEqual(DiscoverCopy.biliHotTab, "热歌榜")
+        XCTAssertEqual(DiscoverCopy.biliCreationTab, "二创榜")
+        XCTAssertEqual(DiscoverCopy.biliPeriods, "往期")
+        XCTAssertEqual(DiscoverCopy.squareSourceKuwo, "酷我")
+        XCTAssertEqual(DiscoverCopy.squareSourceNetease, "网易")
+        XCTAssertEqual(DiscoverCopy.squareNeteaseShown(30), "已显示 30 张 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.bannerPageLabel(current: 0, count: 3), "第 1 张，共 3 张")
+        XCTAssertEqual(DiscoverCopy.bannerPageLabel(current: 2, count: 3), "第 3 张，共 3 张")
+        XCTAssertEqual(DiscoverCopy.bannerCardLabel(caption: "夜跑慢歌清单", index: 1, count: 3),
+                       "夜跑慢歌清单，第 2 张，共 3 张")
+        XCTAssertEqual(DiscoverCopy.bannerCardLabel(caption: nil, index: 0, count: 2),
+                       "推荐歌单，第 1 张，共 2 张", "无真实标题时回退通用无障碍文案，不造标题")
+        XCTAssertEqual(DiscoverCopy.biliClose, "关闭")
+        XCTAssertEqual(DiscoverCopy.biliPeriodPlaceholder, "选择期数")
+        XCTAssertEqual(DiscoverCopy.neteasePlaylistDismiss, "关闭这一行")
+        XCTAssertEqual(DiscoverCopy.biliPeriodsTitle, "往期期数")
+    }
+
+    func testBiliRowIdentitySourceLabelsAndSeedFailureCopy() {
+        let biliRow = DisplayedTrack(
+            id: TrackID(platform: DiscoverSourceIDs.bilibiliTrackPlatform, raw: "MA1001"),
+            title: "雨爱", artists: ["杨丞琳"], album: "Rainie & Love", duration: 0,
+            coverURL: "https://img.example/bili.jpg", platform: .local)
+        XCTAssertTrue(biliRow.isBilibiliChartRow, "B 站榜行由合成 id 平台识别，不新增 MusicPlatform")
+        XCTAssertEqual(ShareText.make(biliRow),
+                       "《雨爱》 · 杨丞琳 · Rainie & Love · 来自B站",
+                       "B 站行不写被复用的 .local 占位（不出现「来自本地文件」）")
+
+        let normal = DisplayedTrack(id: TrackID(platform: "kuwo", raw: "1"),
+                                    title: "晴天", artists: ["周杰伦"], album: "叶惠美",
+                                    duration: 269, coverURL: nil, platform: .kuwo)
+        XCTAssertFalse(normal.isBilibiliChartRow)
+        XCTAssertTrue(ShareText.make(normal).hasSuffix("来自酷我音乐"), "普通记录分享文案不变")
+
+        // 解析失败专属文案（展示身份不会因此变化；行保留、当前首停住提示）
+        XCTAssertEqual(FailureCopy.message(for: .unknown(BiliSeedFailure.unresolved)),
+                       "没搜到这首歌的原曲，稍后再试")
+        XCTAssertEqual(FailureCopy.message(for: .unknown("whatever")), "出了点问题，重试一次")
+    }
 }

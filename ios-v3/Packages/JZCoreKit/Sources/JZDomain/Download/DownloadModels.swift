@@ -7,7 +7,9 @@ public enum DownloadRecordCodec {
     public static func makeRecord(from item: DownloadItem) -> DownloadRecord {
         DownloadRecord(
             id: item.id.rawValue,
-            song: Track(platform: item.track.platform.rawValue,
+            // 平台写 `id.platform`（普通记录与 `platform.rawValue` 相同；B 站榜行合成 id = "bilibili"），
+            // 这样 `LocalAudioLocator` 用 `record.song.id == track` 能定位到本地文件（展示字段另有 displayTrack）。
+            song: Track(platform: item.track.id.platform,
                         platformID: item.track.id.raw,
                         name: item.track.title,
                         singer: item.track.artists.joined(separator: "/"),

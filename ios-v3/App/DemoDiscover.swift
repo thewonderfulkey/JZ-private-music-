@@ -36,17 +36,32 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
         static let artists = "artists"
         static let playlistDetail = "playlistdetail"
         static let artistSongs = "artistsongs"
+        // S2 场景键（与 `JZ_DISCOVER_FAIL` / `JZ_DISCOVER_FAIL_ONCE` 值匹配前 lowercased）
+        static let banner = "banner"
+        static let neteaseHot = "neteasehot"
+        static let neteasePlaylists = "neteaseplaylists"
+        static let neteasePlaylistDetail = "neteaseplaylistdetail"
+        /// Home B 站 section（periods + chart 都受它管）：`FAIL=bilibiliChart` → 模块隐藏（D-14）。
+        static let bilibiliChart = "bilibilichart"
+        /// 仅整页端点（periods + chart）：配合 `JZ_DISCOVER_CACHED=1` 做「Home 有缓存、整页失败」场景。
+        static let biliDetail = "bilidetail"
+        static let biliPeriods = "biliperiods"
+        static let biliChart = "bilichart"
+        static let biliHot = "bilihot"
+        static let biliCreation = "bilicreation"
     }
 
     private let failKeys: Set<String>
     private let failOnceKeys: Set<String>
     private let slowMode: Bool
+    private let bannerSingle: Bool
     private var failOnceCounts: [String: Int] = [:]
 
     init(environment: [String: String] = ProcessInfo.processInfo.environment) {
         self.failKeys = Self.keySet(environment["JZ_DISCOVER_FAIL"])
         self.failOnceKeys = Self.keySet(environment["JZ_DISCOVER_FAIL_ONCE"])
         self.slowMode = Self.flag(environment["JZ_DISCOVER_SLOW"])
+        self.bannerSingle = Self.flag(environment["JZ_DISCOVER_BANNER_SINGLE"])
     }
 
     // MARK: - DiscoverRemoteSourcing
@@ -99,10 +114,82 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
         return .success(DemoDiscoverFixtures.artistSongPage(artistID: artistID, page: page))
     }
 
+    // MARK: - S2 网易 / Banner / B 站（场景键见 SectionKey）
+
+    func banners() async -> Result<[BannerItem], AppFailure> {
+        if let failure = await gate(section: SectionKey.banner, call: "banners") {
+            return .failure(failure)
+        }
+        return .success(DemoDiscoverFixturesS2.banners(single: bannerSingle))
+    }
+
+    func neteaseHotChart(limit: Int) async -> Result<NeteaseChartPage, AppFailure> {
+        let call = "neteaseHotChart:\(limit)"
+        if let failure = await gate(section: SectionKey.neteaseHot, call: call) {
+            return .failure(failure)
+        }
+        return .success(DemoDiscoverFixturesS2.neteaseHotPage(limit: limit))
+    }
+
+    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        let call = "neteasePlaylists:\(limit)"
+        if let failure = await gate(section: SectionKey.neteasePlaylists, call: call) {
+            return .failure(failure)
+        }
+        return .success(DemoDiscoverFixturesS2.neteasePlaylistsPage(limit: limit))
+    }
+
+    func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure> {
+        let call = "neteasePlaylistDetail:\(id):\(limit)"
+        if let failure = await gate(section: SectionKey.neteasePlaylistDetail, call: call) {
+            return .failure(failure)
+        }
+        return .success(DemoDiscoverFixturesS2.neteasePlaylistDetail(id: id, limit: limit))
+    }
+
+    func biliPeriods(kind: BiliChartKind) async -> Result<[BiliPeriod], AppFailure> {
+        let keys = biliKeys(kind: kind, extra: SectionKey.biliPeriods)
+        if let failure = await gate(sections: keys, call: "biliPeriods:\(kind.key)") {
+            return .failure(failure)
+        }
+        return .success(DemoDiscoverFixturesS2.biliPeriods(kind: kind))
+    }
+
+    func biliChart(listID: Int) async -> Result<[BiliChartItem], AppFailure> {
+        guard let kind = DemoDiscoverFixturesS2.biliKind(forListID: listID) else {
+            return .failure(.unknown("demo-bili-unknown-list"))
+        }
+        let keys = biliKeys(kind: kind, extra: SectionKey.biliChart)
+        if let failure = await gate(sections: keys, call: "biliChart:\(listID)") {
+            return .failure(failure)
+        }
+        guard let items = DemoDiscoverFixturesS2.biliChart(kind: kind, listID: listID) else {
+            return .failure(.unknown("demo-bili-unknown-list"))
+        }
+        return .success(items)
+    }
+
+    /// B 站 gate 公共键：`bilibiliChart`（整模块/整页）/ `biliDetail`（整页端点）/ `biliHot`|`biliCreation`（按榜）+ 端点键。
+    private func biliKeys(kind: BiliChartKind, extra: String) -> [String] {
+        [
+            SectionKey.bilibiliChart,
+            SectionKey.biliDetail,
+            kind == .hot ? SectionKey.biliHot : SectionKey.biliCreation,
+            extra,
+        ]
+    }
+
     // MARK: - 场景闸（延迟 / 常失败 / 首次失败）
 
     /// 返回非 nil 表示本次调用应失败（先延迟再判定；取消时返回 `.cancelled`）。
     private func gate(section: String, call: String) async -> AppFailure? {
+        await gate(sections: [section], call: call)
+    }
+
+    /// 多键版：任一键命中（或 `all`）即失败；`FAIL_ONCE` 按「调用串」首次失败、之后成功。
+    /// 注：`biliDetail`/`biliHot`/`biliCreation` 等同时管多个端点时，`FAIL_ONCE` 仍是每个调用串各自首次；
+    /// 整页失败→重试恢复请用 `JZ_DISCOVER_CACHED=1` + `JZ_DISCOVER_FAIL_ONCE=biliChart`（periods 成功、chart 首败）。
+    private func gate(sections: [String], call: String) async -> AppFailure? {
         if slowMode {
             do {
                 try await Task.sleep(for: .nanoseconds(DemoDiscoverFixtures.slowNanoseconds))
@@ -110,11 +197,11 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
                 return .cancelled
             }
         }
-        let key = section.lowercased()
-        if failKeys.contains(SectionKey.all) || failKeys.contains(key) {
+        let keys = sections.map { $0.lowercased() }
+        if failKeys.contains(SectionKey.all) || keys.contains(where: { failKeys.contains($0) }) {
             return .offline
         }
-        if failOnceKeys.contains(SectionKey.all) || failOnceKeys.contains(key) {
+        if failOnceKeys.contains(SectionKey.all) || keys.contains(where: { failOnceKeys.contains($0) }) {
             let seen = (failOnceCounts[call] ?? 0) + 1
             failOnceCounts[call] = seen
             if seen == 1 {
@@ -200,11 +287,15 @@ enum DemoDiscoverFixtures {
 
     // MARK: - 今日缓存（`JZ_DISCOVER_CACHED=1` 由 AppContainer 使用）
 
-    /// 预置今日缓存：S1 五个数据 section 的完整内容（`recentPlays` 为空 → 隐藏）。
+    /// 预置今日缓存：S1 五个数据 section + S2 三个 section（Banner/网易热歌/B 站；`recentPlays` 为空 → 隐藏）。
     /// key 与 `DiscoverSectionID` 一致；`kuwoHot`/`newReleases` 为 100 首，`artists` 45/30 条，
-    /// `playlistSquare` hot total 75 / 30 条。
+    /// `playlistSquare` hot total 75 / 30 条；`neteaseHot` 100 首；`bilibiliChart` 最新热歌期 20 行。
+    /// 子行由 `DemoDiscoverFixturesS2.primedSubRows(day:)` 单独预置（`AppContainer` 传入引擎）。
     static func primedContent(day: LocalDay) -> DiscoverPrimedCache {
         var primed: DiscoverPrimedCache = [:]
+        primed[.banner] = DiscoverPrimedSection(
+            day: day,
+            content: .banner(DemoDiscoverFixturesS2.banners()))
         primed[.artists] = DiscoverPrimedSection(
             day: day,
             content: .artists(artistPage(category: DiscoverArtistDirectory.allCategoryID,
@@ -216,10 +307,31 @@ enum DemoDiscoverFixtures {
         primed[.kuwoHot] = DiscoverPrimedSection(
             day: day,
             content: .kuwoHot(kuwoHotPage(limit: kuwoHotCount)))
+        primed[.neteaseHot] = DiscoverPrimedSection(
+            day: day,
+            content: .neteaseHot(DemoDiscoverFixturesS2.neteaseHotPage(
+                limit: DemoDiscoverFixturesS2.neteaseHotCount)))
+        primed[.bilibiliChart] = DiscoverPrimedSection(
+            day: day,
+            content: .bilibiliChart(DemoDiscoverFixturesS2.biliPage(kind: .hot)))
         primed[.playlistSquare] = DiscoverPrimedSection(
             day: day,
             content: .playlistSquare(squarePage(sort: .hot, page: 1)))
         return primed
+    }
+
+    /// 统一展示行构造（S2 网易夹具用；`DemoDiscoverS2.swift` 不直接写 `DisplayedTrack(`，
+    /// 避免与 `DemoBiliSeedProvider: TrackSeedProviding` 同文件触发 G23 R2d）。
+    static func makeTrack(platform: MusicPlatform, id: String, title: String,
+                          artists: [String], album: String, duration: TimeInterval,
+                          coverURL: String?) -> DisplayedTrack {
+        DisplayedTrack(id: TrackID(platform: platform.rawValue, raw: id),
+                       title: title,
+                       artists: artists,
+                       album: album,
+                       duration: duration,
+                       coverURL: coverURL,
+                       platform: platform)
     }
 
     // MARK: - 酷我热歌（100 首，官方顺序 = 001..100）

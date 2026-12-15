@@ -45,13 +45,20 @@ public actor StreamEngine: QualityStreamServing {
                       cacheAfterResolve: false)
     }
 
+    /// 验真/本地事实用的期望时长：优先取流 seed 的时长（B 站榜行 display.duration=0，解析 seed 带候选时长，
+    /// 否则占位/码率闸会因 expected=0 全部失效）；seed 无时长时退回展示时长（普通行两者相同）。
+    private func expectedDuration(for target: PlaybackTarget) -> TimeInterval {
+        target.seed.duration > 0 ? target.seed.duration : target.display.duration
+    }
+
     private func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                          quality: QualityTier, before deadline: Deadline,
                          cacheAfterResolve: Bool) async -> StreamResolution {
+        let expected = expectedDuration(for: target)
         // 1) 本地文件（已下载）—— 断网也能播
         if let url = await local.localURL(for: target.trackID) {
             if let resolved = audio(at: url, origin: .localFile, backend: "localFile",
-                                    duration: target.display.duration) {
+                                    duration: expected) {
                 diagnostics.record("stream.local \(target.trackID.key)", level: .info)
                 return .resolved(resolved)
             }
@@ -65,7 +72,7 @@ public actor StreamEngine: QualityStreamServing {
             } ?? .different
             if verdict.isSame,
                let resolved = audio(at: url, origin: .playbackCache, backend: "playbackCache",
-                                    duration: target.display.duration, identity: verdict) {
+                                    duration: expected, identity: verdict) {
                 diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
                 return .resolved(resolved)
             }
@@ -181,7 +188,7 @@ public actor StreamEngine: QualityStreamServing {
     private func verify(_ candidates: [StreamCandidate], target: PlaybackTarget,
                         before deadline: Deadline) async -> [ResolvedAudio] {
         let sniffDeadline = Deadline.after(TimeBudget.streamSniff).capped(by: deadline)
-        let expected = target.display.duration
+        let expected = expectedDuration(for: target)
         return await withTaskGroup(of: ResolvedAudio?.self) { group in
             for candidate in candidates {
                 group.addTask {

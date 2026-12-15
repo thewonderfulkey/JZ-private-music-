@@ -20,6 +20,9 @@ struct DiscoverHomeModuleView: View {
     @ViewBuilder
     private var module: some View {
         switch content {
+        case .banner(let items):
+            DiscoverHomeBannerSection(items: items, repository: repository,
+                                      player: player, favorites: favorites)
         case .artists(let page):
             DiscoverHomeArtistsSection(page: page, repository: repository,
                                        player: player, favorites: favorites)
@@ -30,8 +33,33 @@ struct DiscoverHomeModuleView: View {
             DiscoverHomeNewReleasesSection(releases: releases, repository: repository,
                                            player: player, favorites: favorites)
         case .kuwoHot(let page):
-            DiscoverHomeKuwoHotSection(page: page, repository: repository,
-                                       player: player, favorites: favorites)
+            DiscoverHomeChartSection(
+                title: DiscoverCopy.kuwoHotTitle,
+                meta: DiscoverCopy.kuwoHotSource,
+                viewAllIdentifier: "discover.viewAll.kuwoHot",
+                rowIdentifier: "discover.kuwoHot.row",
+                songs: page.songs,
+                limit: DiscoverLimits.kuwoHotModule,
+                player: player
+            ) {
+                ChartSongsScreen(repository: repository, player: player, favorites: favorites)
+            }
+        case .neteaseHot(let page):
+            DiscoverHomeChartSection(
+                title: DiscoverCopy.neteaseHotTitle,
+                meta: DiscoverCopy.neteaseHotSource,
+                viewAllIdentifier: "discover.viewAll.neteaseHot",
+                rowIdentifier: "discover.neteaseHot.row",
+                songs: page.songs,
+                limit: DiscoverLimits.neteaseHotModule,
+                player: player
+            ) {
+                ChartSongsScreen(repository: repository, source: .netease,
+                                 player: player, favorites: favorites)
+            }
+        case .bilibiliChart(let page):
+            DiscoverHomeBilibiliSection(page: page, repository: repository,
+                                        player: player, favorites: favorites)
         case .playlistSquare(let page):
             DiscoverHomePlaylistSquareSection(page: page, repository: repository,
                                               player: player, favorites: favorites)
@@ -175,26 +203,48 @@ struct DiscoverHomeNewReleasesSection: View {
     }
 }
 
-// MARK: - 酷我热歌榜（FR-HOME-006）
+// MARK: - 榜单模块（酷我热歌 / 网易热歌共用一套组件，FR-HOME-006）
 
-/// 21 行 = 接口原序前 `DiscoverLimits.kuwoHotModule` 首，官方 rank 原样；点行队列 = 这 21 首。
+/// 榜单模块共用组件：标题 + 真实来源 meta + 「查看全部」目标 + 21 行官方 rank（原序，rank=index+1）+
+/// 点行整列队列（`origin: .chart`）。酷我/网易只换 title/meta/identifier/destination，不复制两套。
 @MainActor
-struct DiscoverHomeKuwoHotSection: View {
-    let page: KuwoChartPage
-    let repository: DiscoverRepository
+struct DiscoverHomeChartSection<Destination: View>: View {
+    let title: String
+    let meta: String
+    let viewAllIdentifier: String
+    let rowIdentifier: String
+    let songs: [DisplayedTrack]
+    let limit: Int
     let player: PlayerModel
-    let favorites: FavoriteModel
+    private let destination: () -> Destination
+
+    init(title: String,
+         meta: String,
+         viewAllIdentifier: String,
+         rowIdentifier: String,
+         songs: [DisplayedTrack],
+         limit: Int,
+         player: PlayerModel,
+         @ViewBuilder destination: @escaping () -> Destination) {
+        self.title = title
+        self.meta = meta
+        self.viewAllIdentifier = viewAllIdentifier
+        self.rowIdentifier = rowIdentifier
+        self.songs = songs
+        self.limit = limit
+        self.player = player
+        self.destination = destination
+    }
 
     private var shown: [DisplayedTrack] {
-        Array(page.songs.prefix(DiscoverLimits.kuwoHotModule))
+        Array(songs.prefix(limit))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            DiscoverHomeHeader(title: DiscoverCopy.kuwoHotTitle,
-                               meta: DiscoverCopy.kuwoHotSource,
-                               viewAllIdentifier: "discover.viewAll.kuwoHot") {
-                ChartSongsScreen(repository: repository, player: player, favorites: favorites)
+            DiscoverHomeHeader(title: title, meta: meta,
+                               viewAllIdentifier: viewAllIdentifier) {
+                destination()
             }
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.offset) { index, track in
@@ -204,7 +254,7 @@ struct DiscoverHomeKuwoHotSection: View {
                         DiscoverHomeChartRow(rank: index + 1, track: track)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityIdentifier("discover.kuwoHot.row")
+                    .accessibilityIdentifier(rowIdentifier)
                     .accessibilityLabel(DiscoverCopy.chartRowLabel(rank: index + 1,
                                                                    title: track.title,
                                                                    artist: track.artistLine))

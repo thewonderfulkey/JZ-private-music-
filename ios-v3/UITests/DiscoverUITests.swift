@@ -15,7 +15,10 @@ import CoreGraphics
 final class DiscoverUITests: XCTestCase {
     private var app: XCUIApplication!
 
-    private let d09Order = ["artists", "recentPlays", "newReleases", "kuwoHot", "playlistSquare"]
+    /// D-09 数据 section 顺序（搜索入口是 UI 固定第一块，不在数据 section 内；我的歌单无 IMP → 恒隐藏、不出现）。
+    /// S2：Banner / 网易热歌 / B 站榜已实现；10 模块 = 搜索 + 以下 8 个可见数据 section（我的歌单隐藏）。
+    private let d09Order = ["banner", "artists", "recentPlays", "newReleases",
+                            "kuwoHot", "neteaseHot", "bilibiliChart", "playlistSquare"]
 
     override func setUp() {
         continueAfterFailure = false
@@ -50,11 +53,14 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(recentEntry.waitForExistence(timeout: 20),
                       "发现页没有 recent.entry（最近播放模块没出现）")
 
-        assertNoLegacyOrUnimplementedModules()
+        // S2：Banner 真实卡（首屏，S1 的“未实现不出现”断言已按 10 模块口径反转）。
+        XCTAssertTrue(element("discover.banner.card").waitForExistence(timeout: 15),
+                      "发现页没有 Banner 卡（S2 已实现，不应再隐藏）")
+        assertNoForbiddenModules()
 
         // 从顶到底滚动：记录各 section 首次出现顺序；同屏时按 frame.minY 断言 D-09 顺序。
         var appearance: [String] = []
-        for _ in 0..<24 {
+        for _ in 0..<44 {
             let byFrame = frameOrderedSections()
             let expected = d09Order.filter { byFrame.contains($0) }
             XCTAssertEqual(byFrame, expected,
@@ -69,10 +75,16 @@ final class DiscoverUITests: XCTestCase {
             settle(0.45)
         }
         XCTAssertEqual(appearance, d09Order,
-                       "发现页 sections 首次出现顺序应为 D-09（搜索 → 歌手大全 → 最近播放 → 最新单曲 → 酷我热歌 → 歌单广场），实际：\(appearance)")
+                       "发现页数据 section 首次出现顺序应为 D-09（Banner → 歌手大全 → 最近播放 → 最新单曲 → 酷我热歌 → 网易热歌 → B 站榜 → 歌单广场），实际：\(appearance)")
 
-        // 滚到底后再确认一次：未实现模块（Banner/我的歌单/网易热歌/B 站榜）无标题、无占位。
-        assertNoLegacyOrUnimplementedModules()
+        // 滚到底后再确认一次：已实现的 S2 模块出现；「我的歌单」无 IMP 恒隐藏（无标题/无占位/无 section）；
+        // 猜你喜欢/编辑精选等已下线模块不出现。
+        assertNoForbiddenModules()
+        XCTAssertTrue(appearance.contains("bilibiliChart"), "发现页缺少 B 站榜模块（appearance 未含 bilibiliChart）")
+        XCTAssertTrue(appearance.contains("neteaseHot"), "发现页缺少网易热歌模块（appearance 未含 neteaseHot）")
+        XCTAssertTrue(appearance.contains("banner"), "发现页缺少 Banner 模块（appearance 未含 banner）")
+        XCTAssertFalse(hasText(containing: "我的歌单"), "无 IMP 时不应出现「我的歌单」标题/占位")
+        XCTAssertFalse(element("discover.section.myPlaylists").exists, "无 IMP 时不应出现 myPlaylists section")
         attachScreen("发现-模块顺序")
     }
 
@@ -81,33 +93,64 @@ final class DiscoverUITests: XCTestCase {
     func testCachedFirstFrameHasContentNoSkeleton() {
         launch(["JZ_DISCOVER_CACHED": "1"])
 
-        // 预置今日缓存 + hold loaders：首帧直接是 content，不该先闪骨架/失败行。
+        // 预置今日缓存（S1 5 个 + S2 Banner/网易热歌/B 站 + 网易子行）+ hold loaders：
+        // 首帧直接是 content，不该先闪骨架/失败行。
+        XCTAssertTrue(element("discover.section.banner").waitForExistence(timeout: 5),
+                      "缓存首帧没有 Banner 内容 section（可能先闪了骨架，或缓存没 prime 到首帧）")
+        XCTAssertTrue(element("discover.banner.card").waitForExistence(timeout: 5),
+                      "缓存首帧没有 Banner 卡")
         XCTAssertTrue(element("discover.section.artists").waitForExistence(timeout: 5),
                       "缓存首帧没有歌手大全内容 section（可能先闪了骨架，或缓存没 prime 到首帧）")
-        XCTAssertTrue(element("discover.section.newReleases").waitForExistence(timeout: 5),
-                      "缓存首帧没有最新单曲内容 section")
         assertNoSkeletonOrFailure()
         XCTAssertTrue(waitForText(containing: "Demo 全部歌手 001", timeout: 5),
                       "缓存首帧没有夹具歌手 Demo 全部歌手 001")
+        // S2 Banner 把最新单曲下移：首屏未进树时滚到该块再断言（仍不得闪骨架/失败）。
+        if !element("discover.section.newReleases").exists {
+            _ = scrollToHomeElement("discover.section.newReleases", maxSwipes: 6)
+        }
+        XCTAssertTrue(element("discover.section.newReleases").exists,
+                      "缓存首帧没有最新单曲内容 section")
         XCTAssertTrue(waitForText(containing: "Demo 新歌 001", timeout: 5),
                       "缓存首帧没有夹具新歌 Demo 新歌 001")
+        assertNoSkeletonOrFailure()
         attachScreen("发现-缓存首帧")
 
         // 酷我热歌：缓存里也应是内容（loader 被 hold；无缓存的话会一直是骨架）。
         if !element("discover.section.kuwoHot").exists {
-            _ = scrollToHomeElement("discover.section.kuwoHot", maxSwipes: 8)
+            _ = scrollToHomeElement("discover.section.kuwoHot", maxSwipes: 12)
         }
         XCTAssertTrue(element("discover.section.kuwoHot").exists, "缓存场景滚动后没有酷我热歌内容 section")
         XCTAssertTrue(waitForText(containing: "Demo 热歌 001", timeout: 8),
                       "缓存内容里没有 Demo 热歌 001")
         assertNoSkeletonOrFailure()
 
-        // 歌单广场：同样应是内容，无骨架/失败。
-        _ = scrollToHomeElement("discover.section.playlistSquare", maxSwipes: 16)
+        // 网易热歌（S2）：缓存内容，无骨架/失败。
+        _ = scrollToHomeElement("discover.section.neteaseHot", maxSwipes: 24)
+        XCTAssertTrue(element("discover.section.neteaseHot").exists,
+                      "缓存场景滚动后没有网易热歌内容 section")
+        XCTAssertTrue(waitForText(containing: "Demo 网易热歌 001", timeout: 8),
+                      "缓存内容里没有 Demo 网易热歌 001")
+        assertNoSkeletonOrFailure()
+
+        // B 站榜（S2）：缓存内容，无骨架/失败。
+        _ = scrollToHomeElement("discover.section.bilibiliChart", maxSwipes: 28)
+        XCTAssertTrue(element("discover.section.bilibiliChart").exists,
+                      "缓存场景滚动后没有 B 站榜内容 section")
+        XCTAssertTrue(waitForText(containing: "Demo B站热歌 001", timeout: 8),
+                      "缓存内容里没有 Demo B站热歌 001")
+        assertNoSkeletonOrFailure()
+
+        // 歌单广场（酷我）+ 网易子行：同样应是内容，无骨架/失败。
+        _ = scrollToHomeElement("discover.section.playlistSquare", maxSwipes: 18)
         XCTAssertTrue(element("discover.section.playlistSquare").exists,
                       "缓存场景滚动后没有歌单广场内容 section")
         XCTAssertTrue(waitForText(containing: "Demo 热门歌单 001", timeout: 8),
                       "缓存内容里没有 Demo 热门歌单 001")
+        _ = scrollToHomeElement("discover.neteasePlaylist.card", maxSwipes: 10)
+        XCTAssertTrue(element("discover.neteasePlaylist.card").waitForExistence(timeout: 8),
+                      "缓存场景没有网易歌单子行卡（primeSubRows 未生效？）")
+        XCTAssertTrue(waitForText(containing: "Demo 网易歌单 001", timeout: 8),
+                      "缓存内容里没有 Demo 网易歌单 001")
         assertNoSkeletonOrFailure()
         attachScreen("发现-缓存滚动到底")
     }
@@ -120,18 +163,29 @@ final class DiscoverUITests: XCTestCase {
         // 顶部两块：失败行 + 重试（文案来自 FailureCopy.message(for: .offline)）。
         for id in ["artists", "newReleases"] {
             let failure = element("discover.failure.\(id)")
-            XCTAssertTrue(failure.waitForExistence(timeout: 20), "离线场景缺少失败行 discover.failure.\(id)")
+            if !failure.waitForExistence(timeout: 12) {
+                _ = scrollToHomeElement("discover.failure.\(id)", maxSwipes: 6)
+            }
+            XCTAssertTrue(failure.exists, "离线场景缺少失败行 discover.failure.\(id)")
             XCTAssertTrue(failure.label.contains("网络不可用"),
                           "离线失败行文案应来自 FailureCopy（网络不可用…），实际：\(failure.label)")
             XCTAssertTrue(element("discover.retry.\(id)").exists, "离线场景缺少重试按钮 discover.retry.\(id)")
             XCTAssertFalse(element("discover.section.\(id)").exists, "离线全失败时不应出现内容 section：\(id)")
         }
         assertNoFixtureFakeRows()
-        // 下方两块：滚到失败行（懒加载 section 滚到附近才实例化）。
-        for id in ["kuwoHot", "playlistSquare"] {
+        // Banner：无缓存失败 → 整块隐藏（D-15；无标题/占位/失败行）。
+        XCTAssertFalse(element("discover.section.banner").exists, "离线全失败时 Banner 应整块隐藏")
+        XCTAssertFalse(element("discover.banner.card").exists, "离线全失败时不应出现 Banner 卡")
+        XCTAssertFalse(element("discover.banner.page").exists, "离线全失败时不应出现 Banner 页码")
+        XCTAssertFalse(element("discover.failure.banner").exists, "Banner 无缓存失败不应露失败行")
+        XCTAssertFalse(hasText(containing: "Demo 网易精选", ignoringRecent: true), "离线不应出现 Banner 假标题")
+        XCTAssertFalse(hasText(containing: "推荐歌单"), "离线不应出现 Banner 占位文案")
+
+        // 下方内容型模块（含 S2 网易热歌）：滚到失败行（懒加载 section 滚到附近才实例化）。
+        for id in ["kuwoHot", "neteaseHot", "playlistSquare"] {
             let failure = element("discover.failure.\(id)")
             if !failure.exists {
-                _ = scrollToHomeElement("discover.failure.\(id)", maxSwipes: 10)
+                _ = scrollToHomeElement("discover.failure.\(id)", maxSwipes: 14)
             }
             XCTAssertTrue(failure.exists, "离线场景缺少失败行 discover.failure.\(id)")
             if failure.exists {
@@ -141,7 +195,27 @@ final class DiscoverUITests: XCTestCase {
             XCTAssertTrue(element("discover.retry.\(id)").exists, "离线场景缺少重试按钮 discover.retry.\(id)")
             XCTAssertFalse(element("discover.section.\(id)").exists, "离线全失败时不应出现内容 section：\(id)")
         }
+        // 网易歌单子行（S2，平行兄弟块）：全失败时也出现失败行（标题+真实原因+重试+关闭）。
+        let subFailure = element("discover.failure.neteasePlaylists")
+        if !subFailure.exists {
+            _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 10)
+        }
+        XCTAssertTrue(subFailure.waitForExistence(timeout: 10), "离线场景缺少网易子行失败行 discover.failure.neteasePlaylists")
+        XCTAssertTrue(subFailure.label.contains("网易歌单暂时取不到"),
+                      "子行失败行应含「网易歌单暂时取不到」，实际：\(subFailure.label)")
+        XCTAssertTrue(element("discover.neteasePlaylist.retry").exists, "子行失败行缺少重试")
+        XCTAssertTrue(element("discover.neteasePlaylist.close").exists, "子行失败行缺少关闭")
+        XCTAssertFalse(element("discover.neteasePlaylist.card").exists, "子行失败时不应出现卡")
         XCTAssertTrue(hasText(containing: "重试"), "离线失败行没有重试文案")
+
+        // B 站榜：无缓存失败 → 整块隐藏（D-14：无标题/行/查看全部/失败行/骨架）。
+        XCTAssertFalse(element("discover.section.bilibiliChart").exists, "离线全失败时 B 站榜应整块隐藏（D-14）")
+        XCTAssertFalse(element("discover.bilibili.row").exists, "离线全失败时不应出现 B 站行")
+        XCTAssertFalse(element("discover.viewAll.bilibiliChart").exists, "离线全失败时不应出现 B 站查看全部")
+        XCTAssertFalse(element("discover.failure.bilibiliChart").exists, "B 站无缓存失败不应露失败行（D-14）")
+        XCTAssertFalse(element("discover.skeleton.bilibiliChart").exists, "B 站无缓存失败不应露骨架")
+        XCTAssertFalse(hasText(containing: "Bilibili全站音乐榜"), "离线全失败时不应出现 B 站榜标题")
+        XCTAssertFalse(hasText(containing: "我的歌单"), "无 IMP 时不应出现「我的歌单」")
 
         // 无假数据：夹具歌名一个都不能出现。
         assertNoFixtureFakeRows()
@@ -175,7 +249,7 @@ final class DiscoverUITests: XCTestCase {
         // 酷我热歌：先失败行 + 重试，且此时没有热歌行/内容 section。
         let failure = element("discover.failure.kuwoHot")
         if !failure.waitForExistence(timeout: 6) {
-            _ = scrollToHomeElement("discover.failure.kuwoHot", maxSwipes: 10)
+            _ = scrollToHomeElement("discover.failure.kuwoHot", maxSwipes: 16)
         }
         XCTAssertTrue(failure.exists, "首次取数失败后没有酷我热歌失败行")
         XCTAssertTrue(element("discover.retry.kuwoHot").waitForExistence(timeout: 8),
@@ -183,16 +257,20 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertFalse(element("discover.section.kuwoHot").exists,
                        "酷我热歌失败时不应出现内容 section")
         XCTAssertFalse(element("discover.kuwoHot.row").exists, "酷我热歌失败时不应出现行")
-        // 歌单广场（单块失败不影响其它内容块）：此时内容块仍应存在。
-        if !element("discover.section.playlistSquare").exists {
-            _ = scrollToHomeElement("discover.section.playlistSquare", maxSwipes: 8)
+        // 单块失败不影响其它内容块：下一块网易热歌（S2 新模块）仍应正常出现内容。
+        if !element("discover.section.neteaseHot").exists {
+            _ = scrollToHomeElement("discover.section.neteaseHot", maxSwipes: 12)
         }
-        XCTAssertTrue(element("discover.section.playlistSquare").exists,
-                      "单块失败不应影响歌单广场内容")
+        XCTAssertTrue(element("discover.section.neteaseHot").exists,
+                      "单块失败不应影响网易热歌内容")
 
-        // 回到失败行，点重试。
+        // 回到失败行（可能在当前可视区上方），点重试。
         let retry = element("discover.retry.kuwoHot")
-        XCTAssertTrue(reveal(retry, maxSwipes: 12), "重试按钮滚不到可见区域")
+        for _ in 0..<12 where !retry.exists {
+            app.swipeDown()
+            settle(0.35)
+        }
+        XCTAssertTrue(reveal(retry, maxSwipes: 18), "重试按钮滚不到可见区域")
         attachScreen("发现-单块失败")
         retry.tap()
 
@@ -228,7 +306,7 @@ final class DiscoverUITests: XCTestCase {
         let fifth = element(identifier: "discover.kuwoHot.row",
                             containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
         XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到官方第 5 名行")
-        revealAndTap(fifth, maxSwipes: 12)
+        revealAndTap(fifth, maxSwipes: 16)
 
         // 播放页当前项 = 第 5 首；打开队列：21 行、当前 index 4、来源“来自榜单”。
         openPlayerAndAssertTitle("Demo 热歌 005")
@@ -247,7 +325,7 @@ final class DiscoverUITests: XCTestCase {
     func testLatestSongsShowDateDescendingOrder() {
         launch()
         if !element("discover.new.card").exists {
-            _ = scrollToHomeElement("discover.new.card", maxSwipes: 10)
+            _ = scrollToHomeElement("discover.new.card", maxSwipes: 14)
         }
         XCTAssertTrue(element("discover.new.card").waitForExistence(timeout: 20),
                       "发现页没有最新单曲卡片")
@@ -283,10 +361,10 @@ final class DiscoverUITests: XCTestCase {
         launch()
         let viewAll = element("discover.viewAll.playlistSquare")
         if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 18)
+            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
         }
         XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 14)
+        revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
         // 默认热门：第一页第一张 Demo 热门歌单 001（只认可点卡：推入后根页隐藏卡不算）。
@@ -337,10 +415,10 @@ final class DiscoverUITests: XCTestCase {
         launch()
         let viewAll = element("discover.viewAll.playlistSquare")
         if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 18)
+            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
         }
         XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 14)
+        revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
         // 点第一张卡（默认热门 → Demo 热门歌单 001）→ 歌单详情（只认可点卡，避开 Home 隐藏卡）。
@@ -386,8 +464,12 @@ final class DiscoverUITests: XCTestCase {
     func testArtistDirectorySwitchesCategoriesAndLetter() {
         launch()
         let viewAll = element("discover.viewAll.artists")
-        XCTAssertTrue(viewAll.waitForExistence(timeout: 20), "发现页没有歌手大全查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 8)
+        if !viewAll.waitForExistence(timeout: 20) {
+            // S2 Banner 把歌手大全下移：未进首屏时先滚到入口再断言。
+            _ = scrollToHomeElement("discover.viewAll.artists", maxSwipes: 8)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有歌手大全查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 12)
         XCTAssertTrue(element("screen.artists").waitForExistence(timeout: 15), "歌手大全整页没打开")
 
         // 默认“全部”分类：第一页第一张 Demo 全部歌手 001（只认可点卡，避开 Home 隐藏卡）；总数 45 位。
@@ -455,8 +537,12 @@ final class DiscoverUITests: XCTestCase {
     func testArtistDetailLoadsMoreAndPlays() {
         launch()
         let viewAll = element("discover.viewAll.artists")
-        XCTAssertTrue(viewAll.waitForExistence(timeout: 20), "发现页没有歌手大全查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 8)
+        if !viewAll.waitForExistence(timeout: 20) {
+            // S2 Banner 把歌手大全下移：未进首屏时先滚到入口再断言。
+            _ = scrollToHomeElement("discover.viewAll.artists", maxSwipes: 8)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有歌手大全查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 12)
         XCTAssertTrue(element("screen.artists").waitForExistence(timeout: 15), "歌手大全整页没打开")
 
         // 点默认分类第一位歌手（Demo 全部歌手 001）→ 歌手页（只认可点卡，避开 Home 隐藏卡）。
@@ -522,8 +608,12 @@ final class DiscoverUITests: XCTestCase {
     func testArtistDirectoryLoadsMoreAndOpensArtist() {
         launch()
         let viewAll = element("discover.viewAll.artists")
-        XCTAssertTrue(viewAll.waitForExistence(timeout: 20), "发现页没有歌手大全查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 8)
+        if !viewAll.waitForExistence(timeout: 20) {
+            // S2 Banner 把歌手大全下移：未进首屏时先滚到入口再断言。
+            _ = scrollToHomeElement("discover.viewAll.artists", maxSwipes: 8)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有歌手大全查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 12)
         XCTAssertTrue(element("screen.artists").waitForExistence(timeout: 15), "歌手大全整页没打开")
         let firstCard = hittableElement("discover.artists.card", containing: "Demo 全部歌手 001", timeout: 20)
         XCTAssertTrue(firstCard.exists && firstCard.isHittable,
@@ -572,7 +662,11 @@ final class DiscoverUITests: XCTestCase {
             settle(0.6)
             app.buttons["tab.discover"].tap()
         }
-        XCTAssertTrue(entry.waitForExistence(timeout: 20), "发现页没有 recent.entry（最近播放模块没出现）")
+        if !entry.exists {
+            // S2 Banner 把最近播放模块下移：首屏未进树时滚到入口。
+            _ = scrollToHomeElement("recent.entry", maxSwipes: 6)
+        }
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "发现页没有 recent.entry（最近播放模块没出现）")
         XCTAssertTrue(element("discover.section.recentPlays").exists,
                       "最近播放非空时应出现 discover.section.recentPlays")
         XCTAssertTrue(hasText(containing: "最近播放"), "发现页没有最近播放模块标题")
@@ -623,7 +717,7 @@ final class DiscoverUITests: XCTestCase {
 
         // 回发现页顶部：最近播放模块第一张卡 = 刚播的 Demo 热歌 005。
         let recentCard = element(identifier: "discover.recent.card", containing: "Demo 热歌 005")
-        for _ in 0..<10 where !recentCard.exists {
+        for _ in 0..<14 where !recentCard.exists {
             app.swipeDown()
             settle(0.4)
         }
@@ -725,10 +819,10 @@ final class DiscoverUITests: XCTestCase {
         launch()
         let viewAll = element("discover.viewAll.playlistSquare")
         if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 18)
+            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
         }
         XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 14)
+        revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
         let firstCard = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 20)
@@ -764,6 +858,849 @@ final class DiscoverUITests: XCTestCase {
                          currentTitle: "Demo 歌单曲 050",
                          origin: "来自歌单")
         attachScreen("发现-歌单详情-搜索050-队列1")
+    }
+
+    // MARK: - 16. Banner：多张 4s 自动轮播 + 单张不轮播（S2-1；FR-HOME-001/002）
+
+    func testBannerAutoAdvancesAndSingleStays() {
+        launch()
+        XCTAssertTrue(element("discover.section.banner").waitForExistence(timeout: 15),
+                      "发现页没有 Banner 区块")
+        let page = element("discover.banner.page")
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "多张 Banner 应有页码点 discover.banner.page")
+        let first = page.label
+        let firstNumber = bannerPageNumber(first)
+        XCTAssertNotNil(firstNumber, "Banner 页码 label 格式应含「第 N 张，共 M 张」，实际：\(first)")
+        XCTAssertTrue(first.contains("共 3 张"), "多张 Banner 页码应声明共 3 张，实际：\(first)")
+        XCTAssertTrue(waitUntil(timeout: 14) { page.exists && page.label != first },
+                      "Banner 4s 自动轮播未生效（页码一直停在 \(first)）")
+        let nextNumber = bannerPageNumber(page.label)
+        XCTAssertNotNil(nextNumber, "轮播后页码 label 格式异常：\(page.label)")
+        XCTAssertNotEqual(nextNumber, firstNumber, "自动轮播后页码应变化，实际仍为 \(page.label)")
+        XCTAssertTrue(page.label.contains("共 3 张"), "轮播后页码应仍声明共 3 张，实际：\(page.label)")
+        XCTAssertTrue(element("discover.banner.card").exists, "Banner 卡不存在")
+        attachScreen("发现-Banner轮播")
+
+        // 单张：不显示 page dots、不自动轮播（4s 间隔后仍第 1 张，共 1 张）。
+        app.terminate()
+        settle(0.6)
+        launch(["JZ_DISCOVER_BANNER_SINGLE": "1"])
+        let card = element("discover.banner.card")
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "单张 Banner 未显示")
+        XCTAssertFalse(element("discover.banner.page").exists, "单张 Banner 不应显示页码点")
+        let label = card.label
+        XCTAssertTrue(label.contains("第 1 张，共 1 张"), "单张 Banner 卡 label 应含「第 1 张，共 1 张」，实际：\(label)")
+        settle(5.5)
+        XCTAssertTrue(element("discover.banner.card").label.contains("第 1 张，共 1 张"),
+                      "单张 Banner 不应自动轮播，实际：\(element("discover.banner.card").label)")
+    }
+
+    // MARK: - 17. Banner 点卡 → 网易歌单详情（S2-1/S2-3；FR-HOME-001/003/010）
+
+    func testBannerCardOpensNeteasePlaylist() {
+        launch()
+        XCTAssertTrue(element("discover.banner.card").waitForExistence(timeout: 15), "发现页没有 Banner 卡")
+        // 4s 轮播可能已切页：取当前可点卡（不限定元素类型），按其 label 的真实标题编号推期望详情名。
+        let visible = app.descendants(matching: .any).matching(identifier: "discover.banner.card")
+            .allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+            ?? element("discover.banner.card")
+        let label = visible.label
+        guard let number = bannerFixtureNumber(label) else {
+            XCTFail("Banner 卡 label 不含真实标题编号：\(label)")
+            return
+        }
+        visible.tap()
+        settle(0.8)
+        XCTAssertTrue(element("screen.neteasePlaylist").waitForExistence(timeout: 20),
+                      "点 Banner 卡没进网易歌单详情")
+        let expected = "Demo 网易歌单 \(number)"
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("screen.neteasePlaylist").label == expected },
+                      "Banner 卡（\(label)）应打开「\(expected)」，实际「\(element("screen.neteasePlaylist").label)」")
+        XCTAssertTrue(element("discover.neteasePlaylist.row").waitForExistence(timeout: 15),
+                      "Banner 打开的网易歌单没有行")
+        attachScreen("发现-Banner-网易歌单详情")
+        goBack()
+        XCTAssertTrue(element("discover.section.banner").waitForExistence(timeout: 10),
+                      "从网易歌单详情返回后 Banner 不见了")
+    }
+
+    // MARK: - 18. Banner 无缓存失败整块隐藏（S2-1；FR-HOME-002/003/014；D-15）
+
+    func testBannerHiddenOnFailure() {
+        launch(["JZ_DISCOVER_FAIL": "banner"])
+        XCTAssertTrue(element("discover.section.artists").waitForExistence(timeout: 20),
+                      "Banner 单源失败不应影响其它块")
+        settle(1.0)
+        XCTAssertFalse(element("discover.section.banner").exists, "Banner 失败时应整块隐藏（无占位）")
+        XCTAssertFalse(element("discover.banner.card").exists, "Banner 失败时不应出现卡")
+        XCTAssertFalse(element("discover.banner.page").exists, "Banner 失败时不应出现页码")
+        XCTAssertFalse(element("discover.failure.banner").exists, "Banner 无缓存失败不应露失败行")
+        XCTAssertFalse(hasText(containing: "Demo 网易精选"), "Banner 失败时不应出现假标题")
+        XCTAssertFalse(hasText(containing: "推荐歌单"), "Banner 失败时不应出现占位文案")
+        XCTAssertTrue(element("discover.banner.page").waitForNonExistence(timeout: 2))
+    }
+
+    // MARK: - 19. 网易热歌模块：21 行官方序 + 点行整列队列（S2-2；FR-HOME-006/007/003）
+
+    func testNeteaseHotModuleQueuesWholeColumn() {
+        launch()
+        _ = scrollToHomeElement("discover.viewAll.neteaseHot", maxSwipes: 28)
+        XCTAssertTrue(element("discover.viewAll.neteaseHot").exists, "发现页没有网易热歌查看全部入口")
+        XCTAssertTrue(waitForText(containing: "网易热歌榜", timeout: 10), "发现页没有网易热歌模块标题")
+        XCTAssertTrue(waitForText(containing: "网易官方榜 · 每日更新", timeout: 10),
+                      "网易热歌模块 meta 应写真实来源「网易官方榜 · 每日更新」")
+        let rows = waitForHomeRows("discover.neteaseHot.row", expected: 21, timeout: 40)
+        XCTAssertEqual(rows.count, 21, "网易热歌模块应有 21 行，实际 \(rows.count)")
+        for (index, row) in rows.enumerated() {
+            let expected = "第 \(index + 1) 名 Demo 网易热歌 \(pad3(index + 1)) Demo 网易歌手 \(index + 1)"
+            XCTAssertEqual(row.label, expected, "网易热歌第 \(index + 1) 行不是官方第 \(index + 1) 名")
+        }
+        let fifth = element(identifier: "discover.neteaseHot.row",
+                            containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5")
+        XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到网易热歌官方第 5 名行")
+        revealAndTap(fifth, maxSwipes: 12)
+        openPlayerAndAssertTitle("Demo 网易热歌 005")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 21,
+                         firstTitle: "Demo 网易热歌 001",
+                         lastTitle: "Demo 网易热歌 021",
+                         currentIndex: 4,
+                         currentTitle: "Demo 网易热歌 005",
+                         origin: "来自榜单")
+        attachScreen("发现-网易热歌-队列21")
+    }
+
+    // MARK: - 20. 网易热歌整页：100 首官方 rank + 本页搜索 + 心形（S2-2；FR-HOME-006/003/005）
+
+    func testNeteaseHotPageRankSearchAndHeart() {
+        launch()
+        _ = scrollToHomeElement("discover.viewAll.neteaseHot", maxSwipes: 28)
+        let viewAll = element("discover.viewAll.neteaseHot")
+        XCTAssertTrue(viewAll.exists, "发现页没有网易热歌查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 16)
+        XCTAssertTrue(element("screen.neteaseChart").waitForExistence(timeout: 15), "网易热歌整页没打开")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("screen.neteaseChart").label == "网易热歌榜" },
+                      "网易热歌整页标题应为「网易热歌榜」，实际「\(element("screen.neteaseChart").label)」")
+
+        let row1 = element(identifier: "discover.neteaseChart.row",
+                           containing: "第 1 名 Demo 网易热歌 001 Demo 网易歌手 1")
+        XCTAssertTrue(row1.waitForExistence(timeout: 20), "网易热歌整页第一行不是官方第 1 名")
+        XCTAssertEqual(row1.label, "第 1 名 Demo 网易热歌 001 Demo 网易歌手 1")
+        let row2 = element(identifier: "discover.neteaseChart.row",
+                           containing: "第 2 名 Demo 网易热歌 002 Demo 网易歌手 2")
+        XCTAssertTrue(row2.waitForExistence(timeout: 10), "网易热歌整页第二行不是官方第 2 名")
+        let row3 = element(identifier: "discover.neteaseChart.row",
+                           containing: "第 3 名 Demo 网易热歌 003 Demo 网易歌手 3")
+        if row3.waitForExistence(timeout: 5) {
+            XCTAssertLessThan(row1.frame.minY, row2.frame.minY, "第 1 名应在第 2 名上方")
+            XCTAssertLessThan(row2.frame.minY, row3.frame.minY, "第 2 名应在第 3 名上方")
+        }
+        let count = element("discover.list.count")
+        XCTAssertTrue(waitUntil(timeout: 10) { count.exists && count.label == "共 100 首" },
+                      "网易热歌整页计数应为「共 100 首」，实际「\(count.label)」")
+        XCTAssertTrue(waitForText(containing: "共 100 首 · 网易官方榜 · 每日更新", timeout: 10),
+                      "网易热歌整页 meta 应写真实来源与首数")
+        ensureFavorite("discover.neteaseChart.row.favorite")
+
+        // 本页搜索 "005"：只剩 1 行，官方 rank 仍第 5 名。
+        let field = app.textFields["discover.list.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "网易热歌整页没有本页搜索框")
+        field.tap()
+        field.typeText("005")
+        let filtered = element(identifier: "discover.neteaseChart.row",
+                               containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5")
+        XCTAssertTrue(filtered.waitForExistence(timeout: 12), "搜索 005 后没有官方第 5 名行")
+        XCTAssertEqual(filtered.label, "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5",
+                       "搜索后 rank 不是官方第 5 名：\(filtered.label)")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.elements("discover.neteaseChart.row").count == 1 },
+                      "搜索 005 后应只剩 1 行，实际 \(elements("discover.neteaseChart.row").count) 行")
+        XCTAssertTrue(waitUntil(timeout: 8) { count.label == "共 1 首（筛选后 · 全部 100 首）" },
+                      "搜索后计数应为「共 1 首（筛选后 · 全部 100 首）」，实际「\(count.label)」")
+        XCTAssertFalse(element("discover.list.noMatch").exists, "搜索 005 不应出现无匹配提示")
+        attachScreen("发现-网易热歌整页-搜索005")
+    }
+
+    // MARK: - 21. 网易热歌失败行 + 重试恢复（S2-2；FR-HOME-002/014）
+
+    func testNeteaseHotFailureRowRetries() {
+        launch(["JZ_DISCOVER_FAIL_ONCE": "neteaseHot"])
+        XCTAssertTrue(element("discover.section.artists").waitForExistence(timeout: 20),
+                      "单块失败不应影响歌手大全")
+        if !element("discover.section.newReleases").exists {
+            _ = scrollToHomeElement("discover.section.newReleases", maxSwipes: 6)
+        }
+        XCTAssertTrue(element("discover.section.newReleases").exists,
+                      "单块失败不应影响最新单曲")
+        let failure = element("discover.failure.neteaseHot")
+        if !failure.waitForExistence(timeout: 8) {
+            _ = scrollToHomeElement("discover.failure.neteaseHot", maxSwipes: 24)
+        }
+        XCTAssertTrue(failure.exists, "首次取数失败后没有网易热歌失败行")
+        XCTAssertTrue(failure.label.contains("网络不可用"),
+                      "网易热歌失败行文案应来自 FailureCopy（网络不可用…），实际：\(failure.label)")
+        XCTAssertTrue(element("discover.retry.neteaseHot").waitForExistence(timeout: 8),
+                      "网易热歌失败行没有重试按钮")
+        XCTAssertFalse(element("discover.neteaseHot.row").exists, "网易热歌失败时不应出现行")
+        let retry = element("discover.retry.neteaseHot")
+        XCTAssertTrue(reveal(retry, maxSwipes: 16), "网易热歌重试按钮滚不到可见区域")
+        retry.tap()
+        XCTAssertTrue(failure.waitForNonExistence(timeout: 20), "点重试后网易热歌失败行没消失")
+        let rows = waitForHomeRows("discover.neteaseHot.row", expected: 21, timeout: 40)
+        XCTAssertEqual(rows.count, 21, "重试恢复后网易热歌应有 21 行，实际 \(rows.count)")
+        XCTAssertTrue(element("discover.section.neteaseHot").waitForExistence(timeout: 10),
+                      "重试恢复后没有网易热歌内容 section")
+        XCTAssertTrue(element(identifier: "discover.neteaseHot.row",
+                              containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5").exists,
+                      "重试恢复后没有官方第 5 名行")
+        attachScreen("发现-网易热歌-重试恢复")
+    }
+
+    // MARK: - 22. B 站模块：展示身份=榜单行 + 整列 20 队列 + 非候选（S2-4/S2-6；FR-HOME-009/007）
+
+    func testBilibiliModuleDisplayIdentityAndQueue() {
+        launch()
+        _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 36)
+        XCTAssertTrue(element("discover.viewAll.bilibiliChart").exists, "发现页没有 B 站榜查看全部入口")
+        XCTAssertTrue(waitForText(containing: "Bilibili全站音乐榜", timeout: 10), "发现页没有 B 站榜标题")
+        XCTAssertTrue(waitForText(containing: "第234期 · 每周五更新", timeout: 10),
+                      "B 站模块副标题应为「第234期 · 每周五更新」（不写死/不造假）")
+        let rows = waitForHomeRows("discover.bilibili.row", expected: 20, timeout: 45)
+        XCTAssertEqual(rows.count, 20, "B 站模块（全站榜）应有 20 行，实际 \(rows.count)")
+        for (index, row) in rows.enumerated() {
+            let number = index + 1
+            let heat: Int = number == 20 ? 1234 : 2_155_817 - (number - 1) * 100_000
+            let heatText = number == 20 ? "1234热" : String(format: "%.1f万热", Double(heat) / 10_000)
+            let expected = "第 \(number) 名 Demo B站热歌 \(pad3(number)) Demo B站歌手 \(number) \(heatText)"
+            XCTAssertEqual(row.label, expected, "B 站模块第 \(number) 行 label / 官方 rank / 热度不对")
+        }
+        let fifth = element(identifier: "discover.bilibili.row",
+                            containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
+        XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到 B 站官方第 5 名行")
+        revealAndTap(fifth, maxSwipes: 12)
+        openPlayerAndAssertTitle("Demo B站热歌 005")
+        let artist = element("player.artist")
+        XCTAssertTrue(waitUntil(timeout: 8) { artist.exists && artist.label == "Demo B站歌手 5" },
+                      "播放页歌手应为榜单行歌手「Demo B站歌手 5」（不是解析候选），实际「\(artist.label)」")
+        XCTAssertFalse(hasText(containing: "Demo 候选原曲"), "播放页不应出现解析候选歌名（展示身份=榜单行）")
+        XCTAssertFalse(hasText(containing: "Demo 候选歌手"), "播放页不应出现解析候选歌手（展示身份=榜单行）")
+        openQueueFromPlayer()
+        XCTAssertFalse(hasText(containing: "Demo 候选原曲"), "队列不应出现解析候选歌名")
+        assertQueueCount(expected: 20,
+                         firstTitle: "Demo B站热歌 001",
+                         lastTitle: "Demo B站热歌 020",
+                         currentIndex: 4,
+                         currentTitle: "Demo B站热歌 005",
+                         origin: "来自榜单")
+        attachScreen("发现-B站热歌-展示身份-队列20")
+    }
+
+    // MARK: - 23. B 站无缓存失败整块隐藏（S2-4；FR-HOME-014/D-14）
+
+    func testBilibiliHiddenOnFailure() {
+        launch(["JZ_DISCOVER_FAIL": "bilibiliChart"])
+        XCTAssertTrue(element("discover.section.artists").waitForExistence(timeout: 20),
+                      "B 站单源失败不应影响其它块")
+        _ = scrollToHomeElement("discover.viewAll.neteaseHot", maxSwipes: 24)
+        XCTAssertTrue(element("discover.viewAll.neteaseHot").exists, "B 站失败不应影响网易热歌")
+        XCTAssertFalse(element("discover.section.bilibiliChart").exists, "B 站无缓存失败应整块隐藏（D-14）")
+        XCTAssertFalse(element("discover.bilibili.row").exists, "B 站失败时不应出现行")
+        XCTAssertFalse(element("discover.viewAll.bilibiliChart").exists, "B 站失败时不应出现查看全部（无入口）")
+        XCTAssertFalse(element("discover.failure.bilibiliChart").exists, "B 站无缓存失败不应露失败行（D-14）")
+        XCTAssertFalse(element("discover.skeleton.bilibiliChart").exists, "B 站无缓存失败不应露骨架")
+        XCTAssertFalse(hasText(containing: "Bilibili全站音乐榜"), "B 站失败时不应出现标题")
+        // 滚过原 B 站位置到歌单广场：仍无 B 站块/行，歌单广场正常出现。
+        _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 16)
+        XCTAssertTrue(element("discover.viewAll.playlistSquare").exists,
+                      "B 站失败不应影响歌单广场（未出现歌单广场查看全部）")
+        XCTAssertFalse(element("discover.section.bilibiliChart").exists, "继续滚动后仍不应出现 B 站 section")
+        XCTAssertFalse(element("discover.bilibili.row").exists, "继续滚动后仍不应出现 B 站行")
+        XCTAssertFalse(hasText(containing: "Bilibili全站音乐榜"), "继续滚动后仍不应出现 B 站标题")
+        attachScreen("发现-B站失败隐藏")
+    }
+
+    // MARK: - 24. 有旧内容刷新失败：旧块保留 + notice（S2-4/S2-3/S2-1；FR-HOME-004；D6）
+
+    func testStaleContentKeepsBlocksWithNotice() {
+        launch(["JZ_DISCOVER_STALE": "1"])
+        let stale = "刚才没刷新成功，先显示上次的内容"
+
+        // Banner：旧卡 + notice；不露失败行。
+        XCTAssertTrue(element("discover.section.banner").waitForExistence(timeout: 15),
+                      "stale 应保留旧 Banner 区块")
+        XCTAssertTrue(element("discover.banner.card").exists, "stale 应保留旧 Banner 卡")
+        let bannerNotice = element("discover.notice.banner")
+        XCTAssertTrue(bannerNotice.waitForExistence(timeout: 15), "stale 应显示 Banner 提示行")
+        XCTAssertEqual(bannerNotice.label, stale, "Banner stale 提示文案应来自 FailureCopy")
+        XCTAssertFalse(element("discover.failure.banner").exists, "stale 不应露 Banner 失败行")
+
+        // 网易热歌：旧 21 行 + notice。
+        _ = scrollToHomeElement("discover.notice.neteaseHot", maxSwipes: 32)
+        XCTAssertTrue(element("discover.section.neteaseHot").exists, "stale 应保留旧网易热歌块")
+        XCTAssertTrue(element("discover.neteaseHot.row").exists, "stale 应保留旧网易热歌行")
+        XCTAssertTrue(element("discover.notice.neteaseHot").exists, "stale 应显示网易热歌提示行")
+        XCTAssertFalse(element("discover.failure.neteaseHot").exists, "stale 不应露网易热歌失败行")
+
+        // B 站：旧块 + 20 行 + notice；不露失败行。
+        _ = scrollToHomeElement("discover.notice.bilibiliChart", maxSwipes: 30)
+        XCTAssertTrue(element("discover.section.bilibiliChart").exists, "stale 应保留旧 B 站块")
+        XCTAssertTrue(element("discover.bilibili.row").exists, "stale 应保留旧 B 站行")
+        let biliNotice = element("discover.notice.bilibiliChart")
+        XCTAssertTrue(biliNotice.waitForExistence(timeout: 10), "stale 应显示 B 站提示行")
+        XCTAssertEqual(biliNotice.label, stale, "B 站 stale 提示文案应来自 FailureCopy")
+        XCTAssertFalse(element("discover.failure.bilibiliChart").exists, "stale 不应露 B 站失败行")
+
+        // 歌单广场 + 网易子行：旧酷我卡 + 旧 8 卡 + 子行 notice；子行不露失败行。
+        _ = scrollToHomeElement("discover.neteasePlaylist.notice", maxSwipes: 28)
+        XCTAssertTrue(element("discover.section.playlistSquare").exists, "stale 应保留酷我歌单广场")
+        XCTAssertTrue(element("discover.square.card").exists, "stale 应保留酷我首歌单卡")
+        XCTAssertTrue(element("discover.neteasePlaylist.card").exists, "stale 应保留子行旧卡")
+        let subNotice = element("discover.neteasePlaylist.notice")
+        XCTAssertTrue(subNotice.waitForExistence(timeout: 10), "stale 应显示子行提示行")
+        XCTAssertEqual(subNotice.label, stale, "子行 stale 提示文案应来自 FailureCopy")
+        XCTAssertFalse(element("discover.failure.neteasePlaylists").exists, "stale 不应露子行失败行")
+        XCTAssertFalse(element("discover.neteasePlaylist.close").exists, "stale 不应出现子行关闭按钮")
+
+        // 本屏附近无失败行/骨架；刷新期间旧内容不闪骨架。
+        let failures = elements(prefix: "discover.failure.").map(\.identifier)
+        XCTAssertTrue(failures.isEmpty, "stale 场景不应出现失败行：\(failures)")
+        let skeletons = elements(prefix: "discover.skeleton.").map(\.identifier)
+        XCTAssertTrue(skeletons.isEmpty, "stale 场景不应闪骨架：\(skeletons)")
+        attachScreen("发现-stale旧内容与提示")
+    }
+
+    // MARK: - 25. B 站解析失败：保留行 + 提示 + 展示身份不变（S2-6；FR-HOME-009）
+
+    func testBilibiliUnresolvedSeedKeepsRowAndMessage() {
+        launch(["JZ_DISCOVER_BILI_UNRESOLVED": "1"])
+        openBilibiliPage()
+        let firstRow = element(identifier: "discover.bilibili.row",
+                               containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1")
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 20), "B 站整页第一行未加载")
+        let fifth = element(identifier: "discover.bilibili.row",
+                            containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
+        XCTAssertTrue(fifth.waitForExistence(timeout: 10), "找不到 B 站第 5 行")
+        revealAndTap(fifth, maxSwipes: 10)
+        openPlayerAndAssertTitle("Demo B站热歌 005")
+        let artist = element("player.artist")
+        XCTAssertTrue(waitUntil(timeout: 8) { artist.exists && artist.label == "Demo B站歌手 5" },
+                      "解析失败后播放页歌手仍应为榜单行，实际「\(artist.label)」")
+        let failure = element("player.failure")
+        XCTAssertTrue(failure.waitForExistence(timeout: 12), "解析失败后播放页应显示失败原因")
+        XCTAssertEqual(failure.label, "没搜到这首歌的原曲，稍后再试",
+                       "解析失败文案应来自 FailureCopy（BiliSeedFailure.unresolved）")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 20,
+                         firstTitle: "Demo B站热歌 001",
+                         lastTitle: "Demo B站热歌 020",
+                         currentIndex: 4,
+                         currentTitle: "Demo B站热歌 005",
+                         origin: "来自榜单")
+        closeQueueSheet()
+        closePlayer()
+        XCTAssertTrue(element(identifier: "discover.bilibili.row",
+                              containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5").waitForExistence(timeout: 10),
+                      "解析失败后榜单行应保留（不删行）")
+        attachScreen("发现-B站-解析失败保留行")
+    }
+
+    // MARK: - 26. B 站整页：切榜 + 播放全部/队列 + 心形（S2-5；FR-HOME-006/007/009）
+
+    func testBilibiliPageKindSwitchPlayAllAndHeart() {
+        launch()
+        openBilibiliPage()
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("screen.biliChart").label == "Bilibili全站音乐榜" },
+                      "B 站整页标题应为「Bilibili全站音乐榜」，实际「\(element("screen.biliChart").label)」")
+        let pill = element("discover.bili.period.pill")
+        XCTAssertTrue(pill.waitForExistence(timeout: 15), "B 站整页没有期数 pill")
+        XCTAssertTrue(waitUntil(timeout: 12) { pill.label == "第234期 · 12月4日更新" },
+                      "默认热歌榜 pill 应为「第234期 · 12月4日更新」，实际「\(pill.label)」")
+        let hot = app.buttons["discover.bili.kind.hot"]
+        let creation = app.buttons["discover.bili.kind.creation"]
+        XCTAssertTrue(hot.waitForExistence(timeout: 10), "没有热歌榜按钮")
+        XCTAssertTrue(creation.waitForExistence(timeout: 10), "没有二创榜按钮")
+        XCTAssertTrue(isChosen(hot), "默认应选中热歌榜")
+        let count = element("discover.bili.count")
+        XCTAssertTrue(waitUntil(timeout: 12) { count.exists && count.label == "共 20 首" },
+                      "热歌榜计数应为「共 20 首」，实际「\(count.label)」")
+        let row1 = element(identifier: "discover.bili.row",
+                           containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1 215.6万热")
+        XCTAssertTrue(row1.waitForExistence(timeout: 20), "热歌榜第一行不是官方第 1 名（含热度）")
+
+        // 心形（幂等置为已收藏）。
+        ensureFavorite("discover.bili.row.favorite")
+
+        // 播放全部 → 整列 20 首、当前第 1 首、来源来自榜单。
+        let playAll = app.buttons["discover.bili.playAll"]
+        XCTAssertTrue(playAll.waitForExistence(timeout: 10), "B 站整页没有播放全部按钮")
+        playAll.tap()
+        openPlayerAndAssertTitle("Demo B站热歌 001")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 20,
+                         firstTitle: "Demo B站热歌 001",
+                         lastTitle: "Demo B站热歌 020",
+                         currentIndex: 0,
+                         currentTitle: "Demo B站热歌 001",
+                         origin: "来自榜单")
+        closeQueueSheet()
+        closePlayer()
+
+        // 切二创榜：30 行、pill/计数/内容都换；tab 选中态与行同源。
+        XCTAssertTrue(creation.waitForExistence(timeout: 10), "切榜前找不到二创榜按钮")
+        creation.tap()
+        XCTAssertTrue(waitUntil(timeout: 20) { self.isChosen(self.app.buttons["discover.bili.kind.creation"]) },
+                      "切二创榜后 tab 未选中")
+        let creationRow1 = element(identifier: "discover.bili.row",
+                                   containing: "第 1 名 Demo B站二创 001 Demo B站二创歌手 1 645.4万热")
+        XCTAssertTrue(creationRow1.waitForExistence(timeout: 20), "切二创榜后没有官方第 1 名行")
+        XCTAssertTrue(waitUntil(timeout: 12) { pill.label == "第56期 · 12月8日更新" },
+                      "二创榜 pill 应为「第56期 · 12月8日更新」，实际「\(pill.label)」")
+        XCTAssertTrue(waitUntil(timeout: 10) { count.label == "共 30 首" },
+                      "二创榜计数应为「共 30 首」，实际「\(count.label)」")
+        // List 懒加载：滚到底确认第 30 行存在（共 30 行，不落行）。
+        let creationLast = scrollToHittable("discover.bili.row", containing: "第 30 名 Demo B站二创 030",
+                                            maxSwipes: 24, timeout: 20)
+        XCTAssertTrue(creationLast.exists, "二创榜滚到底应有第 30 名（共 30 行）")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            !self.element(identifier: "discover.bili.row", containing: "Demo B站热歌 001").exists
+        }, "切二创榜后仍残留热歌行")
+        attachScreen("发现-B站整页-二创榜")
+
+        // 切回热歌榜（tabs 固定 header，滚动后仍可点）：第一行热歌、pill 234。
+        app.buttons["discover.bili.kind.hot"].tap()
+        XCTAssertTrue(waitUntil(timeout: 20) { self.isChosen(self.app.buttons["discover.bili.kind.hot"]) },
+                      "切回热歌榜后 tab 未选中")
+        XCTAssertTrue(element(identifier: "discover.bili.row",
+                              containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1").waitForExistence(timeout: 20),
+                      "切回热歌榜后没有热歌行")
+        XCTAssertTrue(waitUntil(timeout: 12) { pill.label == "第234期 · 12月4日更新" },
+                      "切回热歌榜 pill 应为第234期，实际「\(pill.label)」")
+    }
+
+    // MARK: - 27. B 站切榜失败：保留旧榜 + notice + tab 回退（commit-on-success；S2-5/S2-6）
+
+    func testBilibiliKindSwitchFailureKeepsOldContent() {
+        launch(["JZ_DISCOVER_FAIL": "biliCreation"])
+        openBilibiliPage()
+        let hotRow = element(identifier: "discover.bili.row",
+                             containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1")
+        XCTAssertTrue(hotRow.waitForExistence(timeout: 20), "热歌榜首行未加载")
+        let creation = app.buttons["discover.bili.kind.creation"]
+        XCTAssertTrue(creation.waitForExistence(timeout: 10), "没有二创榜按钮")
+        creation.tap()
+        let notice = element("discover.bili.notice")
+        XCTAssertTrue(notice.waitForExistence(timeout: 20), "切二创失败且已有旧内容时应保留旧榜并提示 stale")
+        XCTAssertEqual(notice.label, "刚才没刷新成功，先显示上次的内容",
+                       "切榜失败提示文案应来自 FailureCopy")
+        XCTAssertTrue(isChosen(app.buttons["discover.bili.kind.hot"]), "切榜失败后 tab 应回退/保持热歌榜")
+        XCTAssertFalse(isChosen(app.buttons["discover.bili.kind.creation"]), "切榜失败后二创 tab 不应保持选中")
+        XCTAssertTrue(element(identifier: "discover.bili.row",
+                              containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1").exists,
+                      "切榜失败后旧热歌行应保留")
+        XCTAssertFalse(element("discover.bili.failure").exists, "已有旧内容时切榜失败不应显示整页失败态")
+        attachScreen("发现-B站-切榜失败保留旧榜")
+    }
+
+    // MARK: - 28. B 站整页：本页搜索保留官方 rank（S2-5；FR-HOME-006）
+
+    func testBilibiliPageSearchKeepsOfficialRank() {
+        launch()
+        openBilibiliPage()
+        XCTAssertTrue(element("discover.bili.row").waitForExistence(timeout: 20), "B 站整页没有行")
+        let field = app.textFields["discover.bili.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "B 站整页没有本页搜索框")
+        field.tap()
+        field.typeText("005")
+        let filtered = element(identifier: "discover.bili.row",
+                               containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5 175.6万热")
+        XCTAssertTrue(filtered.waitForExistence(timeout: 12), "搜索 005 后没有官方第 5 名行")
+        XCTAssertEqual(filtered.label, "第 5 名 Demo B站热歌 005 Demo B站歌手 5 175.6万热",
+                       "搜索后 rank/热度不是官方第 5 名：\(filtered.label)")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.elements("discover.bili.row").count == 1 },
+                      "搜索 005 后应只剩 1 行，实际 \(elements("discover.bili.row").count) 行")
+        let count = element("discover.bili.count")
+        XCTAssertTrue(waitUntil(timeout: 8) { count.label == "共 1 首（筛选后 · 全部 20 首）" },
+                      "搜索后计数应为「共 1 首（筛选后 · 全部 20 首）」，实际「\(count.label)」")
+        XCTAssertFalse(element("discover.bili.noMatch").exists, "搜索 005 不应出现无匹配提示")
+
+        // 点筛选后的唯一行 → 队列 = 当前可见列（1 首），当前 = 第 5 名。
+        revealAndTap(filtered, maxSwipes: 6)
+        openPlayerAndAssertTitle("Demo B站热歌 005")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 1,
+                         firstTitle: "Demo B站热歌 005",
+                         lastTitle: "Demo B站热歌 005",
+                         currentIndex: 0,
+                         currentTitle: "Demo B站热歌 005",
+                         origin: "来自榜单")
+        attachScreen("发现-B站整页-搜索005-队列1")
+    }
+
+    // MARK: - 29. B 站整页：本页搜索无匹配（`discover.bili.noMatch`；S2-5）
+
+    func testBilibiliPageSearchNoMatch() {
+        launch()
+        openBilibiliPage()
+        XCTAssertTrue(element("discover.bili.row").waitForExistence(timeout: 20), "B 站整页没有行")
+        let field = app.textFields["discover.bili.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "B 站整页没有本页搜索框")
+        field.tap()
+        field.typeText("zzzx")
+        let noMatch = element("discover.bili.noMatch")
+        XCTAssertTrue(noMatch.waitForExistence(timeout: 12), "无匹配时应出现 discover.bili.noMatch")
+        XCTAssertEqual(noMatch.label, "没有匹配「zzzx」的歌", "无匹配文案应来自 DiscoverCopy.noMatch")
+        let count = element("discover.bili.count")
+        XCTAssertTrue(waitUntil(timeout: 8) { count.label == "共 0 首（筛选后 · 全部 20 首）" },
+                      "无匹配计数应为「共 0 首（筛选后 · 全部 20 首）」，实际「\(count.label)」")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.elements("discover.bili.row").count == 0 },
+                      "无匹配时不应有行")
+        XCTAssertTrue(element("discover.bili.clearSearch").exists, "无匹配态应有清除搜索按钮")
+        attachScreen("发现-B站整页-无匹配")
+    }
+
+    // MARK: - 30. B 站往期 sheet：按年分组 + 当前打勾 + 切期（S2-5；BILI 设计）
+
+    func testBilibiliPeriodSheetSwitchesPeriod() {
+        launch()
+        openBilibiliPage()
+        let pill = element("discover.bili.period.pill")
+        XCTAssertTrue(pill.waitForExistence(timeout: 15), "B 站整页没有期数 pill")
+        XCTAssertTrue(waitUntil(timeout: 12) { pill.label == "第234期 · 12月4日更新" },
+                      "默认 pill 应为「第234期 · 12月4日更新」，实际「\(pill.label)」")
+        let periodsButton = app.buttons["discover.bili.periods"]
+        XCTAssertTrue(periodsButton.waitForExistence(timeout: 10), "B 站整页没有「往期」按钮")
+        periodsButton.tap()
+
+        let row234 = element(identifier: "discover.bili.periods.row", containing: "第234期 · 12月4日")
+        XCTAssertTrue(row234.waitForExistence(timeout: 10), "往期 sheet 没打开或缺少第234期")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.isChosen(row234) }, "当前期（234）应打勾/选中")
+        XCTAssertTrue(hasText(containing: "2026 年"), "往期应按年份分组（缺 2026 年）")
+        XCTAssertTrue(hasText(containing: "2025 年"), "往期应按年份分组（缺 2025 年）")
+        let row233 = element(identifier: "discover.bili.periods.row", containing: "第233期 · 11月27日")
+        XCTAssertTrue(row233.waitForExistence(timeout: 8), "往期 sheet 缺少第233期")
+        row233.tap()
+        settle(0.8)
+
+        // 切期：sheet 关闭、pill 与行同源更新、旧期行消失。
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.element("discover.bili.periods.row").exists },
+                      "选期后往期 sheet 没关闭")
+        XCTAssertTrue(waitUntil(timeout: 20) { pill.label == "第233期 · 11月27日更新" },
+                      "切到第233期后 pill 应为「第233期 · 11月27日更新」，实际「\(pill.label)」")
+        let row233Chart = element(identifier: "discover.bili.row",
+                                  containing: "第 1 名 Demo B站热歌 233-001 Demo B站歌手 233-1")
+        XCTAssertTrue(row233Chart.waitForExistence(timeout: 20), "切到第233期后行没换")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            !self.element(identifier: "discover.bili.row", containing: "第 1 名 Demo B站热歌 001 ").exists
+        }, "切期后仍残留最新期行")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.bili.count").label == "共 20 首" },
+                      "第233期计数应为「共 20 首」")
+
+        // 再开 sheet：233 选中、234 未选中；选 2025 期（第185期）。
+        periodsButton.tap()
+        let row233b = element(identifier: "discover.bili.periods.row", containing: "第233期 · 11月27日")
+        let row234b = element(identifier: "discover.bili.periods.row", containing: "第234期 · 12月4日")
+        XCTAssertTrue(row233b.waitForExistence(timeout: 10), "再开往期 sheet 缺少第233期")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.isChosen(row233b) && !self.isChosen(row234b) },
+                      "再开 sheet 应只有 233 选中")
+        let row185 = element(identifier: "discover.bili.periods.row", containing: "第185期 · 12月26日")
+        XCTAssertTrue(row185.waitForExistence(timeout: 8), "往期 sheet 缺少 2025 第185期")
+        row185.tap()
+        settle(0.8)
+        XCTAssertTrue(waitUntil(timeout: 20) { pill.label == "第185期 · 12月26日更新" },
+                      "切到第185期后 pill 应为「第185期 · 12月26日更新」，实际「\(pill.label)」")
+        XCTAssertTrue(element(identifier: "discover.bili.row",
+                              containing: "第 1 名 Demo B站热歌 185-001 Demo B站歌手 185-1")
+                        .waitForExistence(timeout: 20), "切到第185期后行没换")
+        attachScreen("发现-B站整页-往期185")
+    }
+
+    // MARK: - 31. B 站整页失败态 + 重试（S2-5；FR-HOME-002/014；D-14 整页失败+重试）
+
+    func testBilibiliPageFailureRetries() {
+        // Home 由缓存渲染（有 B 站查看全部）；整页端点首次 chart 失败 → 失败态+重试 → 重试成功。
+        launch(["JZ_DISCOVER_CACHED": "1", "JZ_DISCOVER_FAIL_ONCE": "biliChart"])
+        let viewAll = element("discover.viewAll.bilibiliChart")
+        if !viewAll.exists {
+            _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 36)
+        }
+        XCTAssertTrue(viewAll.exists, "缓存场景发现页没有 B 站查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 18)
+        XCTAssertTrue(element("screen.biliChart").waitForExistence(timeout: 15), "B 站整页没打开")
+        let failure = element("discover.bili.failure")
+        XCTAssertTrue(failure.waitForExistence(timeout: 20), "B 站整页首次失败应显示失败态")
+        XCTAssertTrue(failure.label.contains("网络不可用"),
+                      "B 站整页失败文案应来自 FailureCopy（网络不可用…），实际：\(failure.label)")
+        let retry = app.buttons["discover.bili.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 8), "B 站整页失败态没有重试按钮")
+        XCTAssertFalse(element("discover.bili.row").exists, "失败态不应出现行")
+        retry.tap()
+        XCTAssertTrue(failure.waitForNonExistence(timeout: 20), "重试后 B 站整页失败态未消失")
+        XCTAssertTrue(element(identifier: "discover.bili.row",
+                              containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1 215.6万热")
+                        .waitForExistence(timeout: 20), "重试后没有热歌榜第一行")
+        XCTAssertTrue(waitUntil(timeout: 12) { self.element("discover.bili.count").label == "共 20 首" },
+                      "重试后计数应为「共 20 首」")
+        XCTAssertTrue(waitUntil(timeout: 12) { self.element("discover.bili.period.pill").label == "第234期 · 12月4日更新" },
+                      "重试后 pill 应恢复第234期")
+        attachScreen("发现-B站整页-重试恢复")
+    }
+
+    // MARK: - 32. 网易歌单子行 8 卡 + 点卡进详情 + 详情动作（S2-3；FR-HOME-010）
+
+    func testNeteaseSubRowCardsAndDetailActions() {
+        launch()
+        // 先到歌单广场（酷我）确认其内容仍在，再继续滚到其后的网易子行（平行兄弟块）。
+        _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 36)
+        XCTAssertTrue(element("discover.section.playlistSquare").exists, "发现页没有歌单广场")
+        XCTAssertTrue(element("discover.square.card").exists, "网易子行存在时酷我卡片仍应保留")
+        _ = scrollToHomeElement("discover.neteasePlaylist.card", maxSwipes: 14)
+        XCTAssertTrue(element("discover.neteasePlaylist.card").waitForExistence(timeout: 8),
+                      "歌单广场后没有网易歌单子行卡")
+        let cards = elements("discover.neteasePlaylist.card")
+        XCTAssertEqual(cards.count, 8, "首页网易歌单子行应显示 8 张卡，实际 \(cards.count)")
+        let firstCard = hittableElement("discover.neteasePlaylist.card", containing: "Demo 网易歌单 001", timeout: 15)
+        XCTAssertTrue(firstCard.exists && firstCard.isHittable, "子行没有可点的第一张卡")
+        XCTAssertEqual(firstCard.label, "Demo 网易歌单 001 55 首", "子行卡 label 应为「名称 N 首」")
+        XCTAssertTrue(hasText(containing: "55 首"), "子行卡应显示首数「55 首」")
+        revealAndTap(firstCard, maxSwipes: 8)
+
+        XCTAssertTrue(element("screen.neteasePlaylist").waitForExistence(timeout: 20), "网易歌单详情没打开")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("screen.neteasePlaylist").label == "Demo 网易歌单 001" },
+                      "网易歌单详情名称应为「Demo 网易歌单 001」，实际「\(element("screen.neteasePlaylist").label)」")
+        XCTAssertTrue(waitForText(containing: "120 首 · 网易歌单 · Demo 网易用户", timeout: 10),
+                      "网易歌单详情 meta 应含「120 首 · 网易歌单 · Demo 网易用户」")
+        let loaded = element("discover.neteasePlaylist.loaded")
+        XCTAssertTrue(loaded.waitForExistence(timeout: 20), "网易歌单详情没有「已载入 / 共 N 首」说明")
+        XCTAssertTrue(waitUntil(timeout: 8) { loaded.label == "已载入 100 首 / 共 120 首" },
+                      "网易歌单已载入说明应为「已载入 100 首 / 共 120 首」，实际：\(loaded.label)")
+        let playCount = element("discover.neteasePlaylist.playCount")
+        XCTAssertTrue(playCount.waitForExistence(timeout: 10), "网易歌单详情没有播放量（>0 才显示）")
+        XCTAssertEqual(playCount.label, "5.4万 次播放", "网易歌单播放量格式应为「5.4万 次播放」")
+        let count = element("discover.list.count")
+        XCTAssertTrue(waitUntil(timeout: 10) { count.exists && count.label == "共 100 首" },
+                      "网易歌单详情计数应为「共 100 首」，实际「\(count.label)」")
+        XCTAssertTrue(element(identifier: "discover.neteasePlaylist.row",
+                              containing: "Demo 网易歌单曲 001 Demo 网易歌手 1")
+                        .waitForExistence(timeout: 15), "网易歌单详情没有第一行 Demo 网易歌单曲 001")
+
+        // 心形 + 播放全部 → 当前第 1 首、来源来自歌单。
+        ensureFavorite("discover.neteasePlaylist.row.favorite")
+        let playAll = app.buttons["discover.list.playAll"]
+        XCTAssertTrue(playAll.waitForExistence(timeout: 10), "网易歌单详情没有播放全部按钮")
+        playAll.tap()
+        openPlayerAndAssertTitle("Demo 网易歌单曲 001")
+        openQueueFromPlayer()
+        XCTAssertTrue(waitForText(containing: "来自歌单", timeout: 6), "网易歌单详情队列来源应为「来自歌单」")
+        closeQueueSheet()
+        closePlayer()
+
+        // 本页搜索 "050" → 仅 1 行；点行 → 队列=可见列 1 首、来源来自歌单。
+        let field = app.textFields["discover.list.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "网易歌单详情没有本页搜索框")
+        field.tap()
+        field.typeText("050")
+        let row = element(identifier: "discover.neteasePlaylist.row",
+                          containing: "Demo 网易歌单曲 050 Demo 网易歌手 50")
+        XCTAssertTrue(row.waitForExistence(timeout: 12), "搜索 050 后没有 Demo 网易歌单曲 050")
+        XCTAssertTrue(waitUntil(timeout: 8) { count.label == "共 1 首（筛选后 · 全部 100 首）" },
+                      "搜索后计数应为「共 1 首（筛选后 · 全部 100 首）」，实际「\(count.label)」")
+        revealAndTap(row, maxSwipes: 6)
+        openPlayerAndAssertTitle("Demo 网易歌单曲 050")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 1,
+                         firstTitle: "Demo 网易歌单曲 050",
+                         lastTitle: "Demo 网易歌单曲 050",
+                         currentIndex: 0,
+                         currentTitle: "Demo 网易歌单曲 050",
+                         origin: "来自歌单")
+        attachScreen("发现-网易歌单-详情动作与搜索")
+    }
+
+    // MARK: - 33. 网易子行失败行 + 重试恢复（S2-3；FR-HOME-010/014；A.2 失败重试）
+
+    func testNeteaseSubRowFailureRetries() {
+        launch(["JZ_DISCOVER_FAIL_ONCE": "neteasePlaylists"])
+        // 酷我广场内容先正常出现（子行失败不应影响酷我卡片），再去其后的子行失败行。
+        _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
+        XCTAssertTrue(element("discover.square.card").exists, "子行失败不应影响酷我卡片")
+        let failure = element("discover.failure.neteasePlaylists")
+        if !failure.waitForExistence(timeout: 10) {
+            _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
+        }
+        XCTAssertTrue(failure.exists, "网易子行首次失败应显示失败行")
+        XCTAssertTrue(failure.label.contains("网易歌单暂时取不到"),
+                      "子行失败行应含「网易歌单暂时取不到」，实际：\(failure.label)")
+        XCTAssertTrue(failure.label.contains("网络不可用"),
+                      "子行失败行应拼真实失败原因（网络不可用…），实际：\(failure.label)")
+        XCTAssertTrue(element("discover.neteasePlaylist.retry").exists, "子行失败行缺少重试")
+        XCTAssertTrue(element("discover.neteasePlaylist.close").exists, "子行失败行缺少关闭")
+        XCTAssertFalse(element("discover.neteasePlaylist.card").exists, "子行失败时不应出现卡")
+
+        let retry = app.buttons["discover.neteasePlaylist.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 8), "找不到子行重试按钮")
+        retry.tap()
+        XCTAssertTrue(failure.waitForNonExistence(timeout: 20), "点重试后子行失败行没消失")
+        XCTAssertTrue(waitUntil(timeout: 20) { self.elements("discover.neteasePlaylist.card").count == 8 },
+                      "重试成功后应显示 8 张子行卡，实际 \(elements("discover.neteasePlaylist.card").count)")
+        XCTAssertTrue(element(identifier: "discover.neteasePlaylist.card", containing: "Demo 网易歌单 001")
+                        .waitForExistence(timeout: 10), "重试成功后缺少第一张子行卡")
+        XCTAssertFalse(element("discover.failure.neteasePlaylists").exists, "重试成功后仍残留失败行")
+        attachScreen("发现-网易子行-重试恢复")
+    }
+
+    // MARK: - 34. 网易子行关闭（仅会话/不影响酷我与广场网易来源）+ 广场网易 30 卡（S2-3；A.2 关闭网易行）
+
+    func testNeteaseSubRowCloseKeepsSquareNeteaseSource() {
+        launch(["JZ_DISCOVER_FAIL_ONCE": "neteasePlaylists"])
+        _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
+        XCTAssertTrue(element("discover.square.card").exists, "子行失败不应影响酷我卡片")
+        let failure = element("discover.failure.neteasePlaylists")
+        if !failure.waitForExistence(timeout: 10) {
+            _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
+        }
+        XCTAssertTrue(failure.exists, "网易子行首次失败应显示失败行")
+        let close = app.buttons["discover.neteasePlaylist.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 8), "子行失败行缺少关闭按钮")
+        close.tap()
+        XCTAssertTrue(failure.waitForNonExistence(timeout: 10), "点关闭后子行失败行没消失")
+        XCTAssertFalse(element("discover.neteasePlaylist.card").exists, "关闭后本次会话不应再出现子行卡")
+
+        // 进歌单广场：切网易来源（子行已消费首次失败 → 广场网易第 2 次取数成功 → 30 卡）。
+        let viewAll = element("discover.viewAll.playlistSquare")
+        for _ in 0..<10 where !(viewAll.exists && element("discover.square.card").exists) {
+            app.swipeDown()
+            settle(0.35)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
+        XCTAssertTrue(element("discover.square.card").exists, "关闭子行不应影响酷我卡片")
+        revealAndTap(viewAll, maxSwipes: 18)
+        XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
+        let neteaseChip = app.buttons["discover.square.source.netease"]
+        XCTAssertTrue(neteaseChip.waitForExistence(timeout: 10), "歌单广场没有网易来源 chip")
+        neteaseChip.tap()
+        let firstCard = hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 20)
+        XCTAssertTrue(firstCard.exists && firstCard.isHittable,
+                      "关闭子行后广场网易来源不可用（应独立于子行、30 卡）")
+        XCTAssertEqual(firstCard.label, "Demo 网易歌单 001 55 首", "网易广场卡 label 应为「名称 N 首」")
+        XCTAssertFalse(element("discover.square.sort.hot").exists, "网易来源应隐藏热门排序 chip")
+        XCTAssertFalse(element("discover.square.sort.new").exists, "网易来源应隐藏最新排序 chip")
+        XCTAssertFalse(element("discover.square.end").exists, "网易来源不应显示酷我式「没有更多了」")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "30 张 · 网易歌单" },
+                      "网易来源 meta 应为「30 张 · 网易歌单」，实际「\(element("discover.list.count").label)」")
+        attachScreen("发现-广场网易来源")
+
+        // 点第一张卡 → 网易歌单详情；返回后滚到底：诚实汇总「已显示 30 张 · 网易歌单」+ 最后一张 030。
+        revealAndTap(firstCard, maxSwipes: 8)
+        XCTAssertTrue(element("screen.neteasePlaylist").waitForExistence(timeout: 20), "点网易广场卡没进详情")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("screen.neteasePlaylist").label == "Demo 网易歌单 001" },
+                      "网易广场卡应打开 Demo 网易歌单 001")
+        goBack()
+        XCTAssertTrue(element("screen.square").waitForExistence(timeout: 10), "返回后没回到歌单广场")
+        let end = element("discover.square.netease.end")
+        var swipes = 0
+        while !end.exists && swipes < 28 {
+            app.swipeUp()
+            settle(0.35)
+            swipes += 1
+        }
+        XCTAssertTrue(end.waitForExistence(timeout: 12), "网易来源滚到底没有诚实汇总 discover.square.netease.end")
+        if end.exists {
+            XCTAssertTrue(end.label == "已显示 30 张 · 网易歌单",
+                          "网易来源底部应为「已显示 30 张 · 网易歌单」，实际：\(end.label)")
+        }
+        let lastCard = scrollToHittable("discover.square.netease.card", containing: "Demo 网易歌单 030",
+                                        maxSwipes: 8, timeout: 12)
+        XCTAssertTrue(lastCard.exists && lastCard.isHittable, "网易来源到底没有最后一张 Demo 网易歌单 030")
+        XCTAssertTrue(hasText(containing: "没有更多了") == false, "网易来源不应出现「没有更多了」")
+        attachScreen("发现-广场网易到底")
+    }
+
+    // MARK: - 35. 歌单广场来源切换（酷我↔网易；状态保持/隐藏排序；S2-3；FR-HOME-010）
+
+    func testSquareSourceSwitchKuwoNetease() {
+        launch()
+        let viewAll = element("discover.viewAll.playlistSquare")
+        if !viewAll.exists {
+            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 20)
+        XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
+
+        // 默认酷我：来源 chip 选中 + 排序 chips + 酷我卡。
+        let kuwoChip = app.buttons["discover.square.source.kuwo"]
+        let neteaseChip = app.buttons["discover.square.source.netease"]
+        XCTAssertTrue(kuwoChip.waitForExistence(timeout: 10), "没有酷我来源 chip")
+        XCTAssertTrue(neteaseChip.waitForExistence(timeout: 10), "没有网易来源 chip")
+        XCTAssertTrue(isChosen(kuwoChip), "默认应选中酷我来源")
+        XCTAssertTrue(app.buttons["discover.square.sort.hot"].waitForExistence(timeout: 8), "酷我来源应显示热门排序 chip")
+        XCTAssertTrue(app.buttons["discover.square.sort.new"].waitForExistence(timeout: 8), "酷我来源应显示最新排序 chip")
+        XCTAssertTrue(element("discover.square.card").waitForExistence(timeout: 20), "酷我来源没有卡片")
+
+        // 切网易：排序 chips 不渲染；30 卡；meta。
+        neteaseChip.tap()
+        let firstNetease = hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 20)
+        XCTAssertTrue(firstNetease.exists && firstNetease.isHittable, "切网易来源后没有可点的 Demo 网易歌单 001")
+        XCTAssertFalse(element("discover.square.sort.hot").exists, "网易来源应隐藏热门排序 chip")
+        XCTAssertFalse(element("discover.square.sort.new").exists, "网易来源应隐藏最新排序 chip")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "30 张 · 网易歌单" },
+                      "网易来源 meta 应为「30 张 · 网易歌单」")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.elements("discover.square.netease.card").count > 0 },
+                      "网易来源没有卡")
+
+        // 切回酷我：排序 chips 回来、酷我卡仍在（状态保持）。
+        kuwoChip.tap()
+        XCTAssertTrue(waitUntil(timeout: 12) { self.element("discover.square.sort.hot").exists },
+                      "切回酷我后排序 chips 没恢复")
+        XCTAssertTrue(element("discover.square.sort.new").exists, "切回酷我后最新排序 chip 没恢复")
+        XCTAssertTrue(hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 15).exists,
+                      "切回酷我后酷我卡丢失（状态未保持）")
+        XCTAssertFalse(element("discover.square.netease.card").exists, "切回酷我后不应残留网易卡")
+
+        // 再切网易：仍直接有卡（状态保持、不重新变骨架/丢数据）。
+        neteaseChip.tap()
+        XCTAssertTrue(hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 15).exists,
+                      "再次切网易后卡片丢失")
+        XCTAssertFalse(element("discover.square.sort.hot").exists, "再次切网易后排序 chips 仍应隐藏")
+        attachScreen("发现-广场来源切换")
+    }
+
+    // MARK: - 36. 深色外观下 S2 模块可读/可点（S2-9；NFR-UI）
+
+    func testDarkAppearanceDiscoverS2Readable() {
+        launch()
+        app.buttons["tab.settings"].tap()
+        XCTAssertTrue(element("screen.settings").waitForExistence(timeout: 10), "设置页没打开")
+        setAppearance(label: "深色", option: "settings.appearance.dark")
+        app.buttons["tab.discover"].tap()
+        XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 10), "深色下发现页没打开")
+
+        var bannerOK = false
+        var neteaseOK = false
+        var biliOK = false
+        var subRowOK = false
+        bannerOK = element("discover.banner.card").waitForExistence(timeout: 12)
+        if !element("discover.neteaseHot.row").exists {
+            _ = scrollToHomeElement("discover.neteaseHot.row", maxSwipes: 28)
+        }
+        neteaseOK = element("discover.neteaseHot.row").exists
+        if !element("discover.bilibili.row").exists {
+            _ = scrollToHomeElement("discover.bilibili.row", maxSwipes: 28)
+        }
+        biliOK = element("discover.bilibili.row").exists
+        if !element("discover.neteasePlaylist.card").exists {
+            _ = scrollToHomeElement("discover.neteasePlaylist.card", maxSwipes: 28)
+        }
+        subRowOK = element("discover.neteasePlaylist.card").exists
+        attachScreen("发现-深色-S2模块")
+
+        // 先复位外观（避免中途断言失败把深色留给后续用例），再断言。
+        app.buttons["tab.settings"].tap()
+        XCTAssertTrue(element("screen.settings").waitForExistence(timeout: 10), "设置页没打开（复位）")
+        setAppearance(label: "跟随系统", option: "settings.appearance.system")
+        XCTAssertTrue(bannerOK, "深色下 Banner 卡不可见")
+        XCTAssertTrue(neteaseOK, "深色下网易热歌行不可见")
+        XCTAssertTrue(biliOK, "深色下 B 站行不可见")
+        XCTAssertTrue(subRowOK, "深色下网易歌单子行卡不可见")
     }
 
     // MARK: - 启动
@@ -989,15 +1926,15 @@ final class DiscoverUITests: XCTestCase {
         }
     }
 
-    /// 酷我热歌行：等到 `expected` 行都在树里；不足时处理懒加载/重试。
+    /// 首页榜单/模块行：等到 `expected` 行都在树里；不足时处理懒加载/长页滚动（S2 页面更长）。
     private func waitForHomeRows(_ identifier: String, expected: Int,
-                                 timeout: TimeInterval = 30) -> [XCUIElement] {
+                                 timeout: TimeInterval = 35) -> [XCUIElement] {
         let deadline = Date().addingTimeInterval(timeout)
         var swipes = 0
         while Date() < deadline {
             let rows = sortedElements(identifier)
             if rows.count >= expected { return rows }
-            if rows.isEmpty || swipes < 12 {
+            if rows.isEmpty || swipes < 20 {
                 app.swipeUp()
                 swipes += 1
             }
@@ -1137,10 +2074,10 @@ final class DiscoverUITests: XCTestCase {
     private func openChartPage() {
         let viewAll = element("discover.viewAll.kuwoHot")
         if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.kuwoHot", maxSwipes: 16)
+            _ = scrollToHomeElement("discover.viewAll.kuwoHot", maxSwipes: 20)
         }
         XCTAssertTrue(viewAll.exists, "发现页没有酷我热歌榜查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 12)
+        revealAndTap(viewAll, maxSwipes: 16)
         XCTAssertTrue(element("screen.chart").waitForExistence(timeout: 15), "酷我热歌榜整页没打开")
     }
 
@@ -1151,16 +2088,21 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(failures.isEmpty, "缓存命中不应出现失败行：\(failures)", file: file, line: line)
     }
 
-    private func assertNoLegacyOrUnimplementedModules(file: StaticString = #filePath, line: UInt = #line) {
-        for forbidden in ["猜你喜欢", "编辑精选", "Bilibili全站音乐榜", "网易热歌榜", "我的歌单"] {
+    /// 已下线 / 无 IMP 恒隐藏模块：任何场景都不应出现。
+    /// 注意：S2 已实现 Banner / 网易热歌 / B 站榜 / 网易歌单，不再禁用；「我的歌单」无 IMP 时恒隐藏。
+    private func assertNoForbiddenModules(file: StaticString = #filePath, line: UInt = #line) {
+        for forbidden in ["猜你喜欢", "编辑精选", "我的歌单"] {
             XCTAssertFalse(hasText(containing: forbidden),
-                           "发现页出现了已下线/本片未实现模块的文案：\(forbidden)", file: file, line: line)
+                           "发现页出现了已下线/未就绪模块的文案：\(forbidden)", file: file, line: line)
         }
+        XCTAssertFalse(element("discover.section.myPlaylists").exists,
+                       "无 IMP 时不应出现 myPlaylists section", file: file, line: line)
     }
 
     private func assertNoFixtureFakeRows(file: StaticString = #filePath, line: UInt = #line) {
         for fake in ["Demo 热歌", "Demo 新歌", "Demo 全部歌手", "Demo 华语歌手",
-                     "Demo 热门歌单", "Demo 最新歌单", "Demo 歌单曲", "Demo 歌曲"] {
+                     "Demo 热门歌单", "Demo 最新歌单", "Demo 歌单曲", "Demo 歌曲",
+                     "Demo 网易", "Demo B站", "Demo 候选"] {
             XCTAssertFalse(hasText(containing: fake, ignoringRecent: true),
                            "离线场景出现了夹具假数据：\(fake)（仅排除本地最近播放）", file: file, line: line)
         }
@@ -1237,6 +2179,82 @@ final class DiscoverUITests: XCTestCase {
             return
         }
         XCTFail("点清空最近播放后没有出现二次确认", file: file, line: line)
+    }
+
+    // MARK: - S2 专用
+
+    /// 从 Banner 卡/页码 label 取页号（如 "Demo 网易精选 001，第 1 张，共 3 张" → 1；"第 2 张，共 3 张" → 2）。
+    private func bannerPageNumber(_ label: String) -> Int? {
+        guard let first = label.range(of: "第 "), let end = label.range(of: " 张", range: first.upperBound..<label.endIndex) else {
+            return nil
+        }
+        return Int(label[first.upperBound..<end.lowerBound])
+    }
+
+    /// 从当前可点的 Banner 卡 label 取夹具编号（"Demo 网易精选 001…" → "001"）。
+    private func bannerFixtureNumber(_ label: String) -> String? {
+        guard let range = label.range(of: "Demo 网易精选 ") else { return nil }
+        let tail = label[range.upperBound...].prefix { $0.isNumber }
+        return tail.count == 3 ? String(tail) : nil
+    }
+
+    /// 打开 B 站整页：滚到模块「查看全部」→ 点 → 等 `screen.biliChart`。
+    private func openBilibiliPage(file: StaticString = #filePath, line: UInt = #line) {
+        let viewAll = element("discover.viewAll.bilibiliChart")
+        if !viewAll.exists {
+            _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 32)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有 B 站榜查看全部入口", file: file, line: line)
+        revealAndTap(viewAll, maxSwipes: 18)
+        XCTAssertTrue(element("screen.biliChart").waitForExistence(timeout: 15),
+                      "B 站榜整页没打开", file: file, line: line)
+    }
+
+    /// 心形幂等置为「已收藏」：同模拟器先前用例可能已收藏同一首，直接点会反向。
+    private func ensureFavorite(_ identifier: String,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons[identifier].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "找不到心形 \(identifier)",
+                      file: file, line: line)
+        if button.label != "已收藏" {
+            button.tap()
+            settle(0.5)
+        }
+        XCTAssertTrue(waitUntil(timeout: 8) { self.app.buttons[identifier].firstMatch.label == "已收藏" },
+                      "心形 \(identifier) 未置为已收藏", file: file, line: line)
+    }
+
+    /// 分段/tab/期数行选中判定：兼容 `.isSelected` trait 与 value（"当前"/"1"/"selected"）。
+    private func isChosen(_ target: XCUIElement) -> Bool {
+        guard target.exists else { return false }
+        if target.isSelected { return true }
+        if let value = target.value as? String {
+            return value == "当前" || value == "1" || value.lowercased() == "selected"
+        }
+        return false
+    }
+
+    /// 设置页 · 外观选择（深色/跟随系统）：分段控件优先；找不到时滚动设置页；兼容 option identifier。
+    private func setAppearance(label: String, option: String,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        let control = app.segmentedControls["settings.appearance"]
+        let byLabel = control.buttons[label]
+        let byOption = element(option)
+        if !byLabel.waitForExistence(timeout: 2) {
+            for _ in 0..<8 where !byLabel.exists && !byOption.exists {
+                app.swipeUp()
+                settle(0.3)
+            }
+        }
+        if byLabel.waitForExistence(timeout: 3) {
+            byLabel.tap()
+        } else if byOption.waitForExistence(timeout: 3) {
+            byOption.tap()
+        } else {
+            XCTFail("设置页找不到外观选项「\(label)」（\(option)）", file: file, line: line)
+            return
+        }
+        settle(0.8)
     }
 
     private func pad3(_ number: Int) -> String {

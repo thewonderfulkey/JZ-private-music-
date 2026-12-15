@@ -18,8 +18,10 @@ public struct MetadataMatchingLive: MetadataMatching {
         guard !title.isEmpty else { return nil }
         let artists = LocalLibraryPolicies.Import.splitArtists(facts.artist)
         let query = artists.isEmpty ? title : "\(artists.joined(separator: " ")) \(title)"
+        // 自动补全不是用户搜索：不写用户搜索历史（S2 E7 结构修：全部自动搜索 recordHistory=false）。
         let request = SearchRequest(text: query, scope: .all, page: 1,
-                                    limit: LocalLibraryPolicies.Completion.matchCandidateLimit)
+                                    limit: LocalLibraryPolicies.Completion.matchCandidateLimit,
+                                    recordHistory: false)
         let outcome = await search.search(request)
         let source = RecordingRef(title: title, artists: artists, album: facts.album ?? "",
                                   duration: facts.duration)

@@ -1,0 +1,15 @@
+{
+  "note": "M6-S2 网易/Banner 夹具清单。真实摘录来自旧 SelfTest/调研；其余为合成边界行（字段依据见 source）。本次未联网重采。",
+  "entries": [
+    {"file": "netease_hot_v3.json", "bytes": 1605, "synthetic": true, "source": "真实摘录：ios/SelfTest/main.swift:7284-7335（r286 v3 形状《降温》3453304463 dt199229 ar Zzh al picUrl http；大 id 18478568150《小天才》ar[] dt100000）；其余行（DJ/变速/A&B/只有 duration/dt0 回退/无时长/无效行/HTML 实体/updateTime）为合成边界行"},
+    {"file": "netease_hot_v1.json", "bytes": 481, "synthetic": true, "source": "真实摘录：ios/SelfTest/main.swift:7308-7317（v1 形状《晴天》186016 artists/album/duration269000 picUrl http）；其余行为合成（多歌手/缺 artists）"},
+    {"file": "netease_detail_result.json", "bytes": 185, "synthetic": true, "source": "合成；结构依据旧 NeteaseDiscover.parseTrackPage 的 playlist ?? result 兼容"},
+    {"file": "netease_playlist_detail.json", "bytes": 581, "synthetic": false, "source": "旧 SelfTest 导入夹具原文结构：ios/SelfTest/main.swift:4326-4354（字段形状来自真实 playlist/detail；非本次联网样本）"},
+    {"file": "netease_detail_edges.json", "bytes": 548, "synthetic": true, "source": "合成；字段依据：creator.userId 回退、playCount、缺 trackCount、空 name/cover、v1/v3 字段混用"},
+    {"file": "netease_hot_v3_empty.json", "bytes": 81, "synthetic": true, "source": "合成空边界：v3 形状 tracks[]"},
+    {"file": "netease_detail_code_404.json", "bytes": 117, "synthetic": true, "source": "合成业务码边界：code=404"},
+    {"file": "netease_playlists.json", "bytes": 593, "synthetic": true, "source": "真实摘录：ios/SelfTest/main.swift:7238-7242（r281《日语歌单》18428485896 trackCount68）；其余行合成（探针样本名 tools/probes/lines/out/summary.md:42 仅名字；字段合成；含 0 首/缺首数/字符串首数/无效行）"},
+    {"file": "banner_blocks.json", "bytes": 1618, "synthetic": true, "source": "合成；字段依据 NeteaseDiscover.parseBanners L144-160、BannerRules、m6-legacy-research.md §3 N4/§4.2.4/§6.2；仓库无原始 Banner 响应"},
+    {"file": "banner_empty.json", "bytes": 124, "synthetic": true, "source": "合成空边界：HOMEPAGE_BANNER 无 banners"}
+  ]
+}

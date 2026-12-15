@@ -10,7 +10,10 @@ import JZUI
 /// - 本页搜索只走 `DiscoverListFilter`（底层 `DiscoverListSearchPolicy`），不发请求；
 /// - 点行 / 播放全部 / 随机全部走 `PlayerModel`（`play(from:tapped:origin:)` / `playAll` / `shuffleAll`），队列 = 当前可见列；
 /// - 官方 rank 由 `ranks` 传入，搜索后仍显示原值（模型里按原始序号建映射）；
-/// - 失败/空态文案只来自 `FailureCopy`，动作文案只来自 `DiscoverCopy`（G15）。
+/// - 失败/空态文案只来自 `FailureCopy`，动作文案只来自 `DiscoverCopy`（G15）；
+/// - `identifierPrefix` 默认 `"discover.list"`（S1 页面 identifier 逐字不变）；B 站整页传 `"discover.bili"`
+///   → `discover.bili.search/playAll/shuffle/locate/count/noMatch/clearSearch/failure/retry/notice`；
+/// - `rowTrailingText` / `rowAccessibilityLabel` 默认 nil（既有页面不变）：B 站整页用热度/含热度朗读。
 @MainActor
 public struct DiscoverListScaffold<Hero: View>: View {
     private let hero: Hero
@@ -23,6 +26,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
     private let favorites: FavoriteModel
     private let player: PlayerModel
     private let origin: QueueOrigin
+    private let identifierPrefix: String
+    private let rowTrailingText: ((DisplayedTrack) -> String?)?
+    private let rowAccessibilityLabel: ((DisplayedTrack, Int?) -> String?)?
     private let footer: AnyView?
     private let onRetry: () -> Void
     private let onRefresh: () async -> Void
@@ -40,6 +46,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 favorites: FavoriteModel,
                 player: PlayerModel,
                 origin: QueueOrigin,
+                identifierPrefix: String = "discover.list",
+                rowTrailingText: ((DisplayedTrack) -> String?)? = nil,
+                rowAccessibilityLabel: ((DisplayedTrack, Int?) -> String?)? = nil,
                 footer: AnyView? = nil,
                 onRetry: @escaping () -> Void,
                 onRefresh: @escaping () async -> Void) {
@@ -53,6 +62,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
         self.favorites = favorites
         self.player = player
         self.origin = origin
+        self.identifierPrefix = identifierPrefix
+        self.rowTrailingText = rowTrailingText
+        self.rowAccessibilityLabel = rowAccessibilityLabel
         self.footer = footer
         self.onRetry = onRetry
         self.onRefresh = onRefresh
@@ -92,14 +104,14 @@ public struct DiscoverListScaffold<Hero: View>: View {
         HStack(spacing: Spacing.s) {
             DiscoverActionButton(title: DiscoverCopy.playAll,
                                  symbol: "play.fill",
-                                 identifier: "discover.list.playAll",
+                                 identifier: "\(identifierPrefix).playAll",
                                  style: .primary,
                                  isEnabled: !visible.isEmpty) {
                 playAll()
             }
             DiscoverActionButton(title: DiscoverCopy.shuffle,
                                  symbol: "shuffle",
-                                 identifier: "discover.list.shuffle",
+                                 identifier: "\(identifierPrefix).shuffle",
                                  style: .secondary,
                                  isEnabled: !visible.isEmpty) {
                 shuffle()
@@ -107,7 +119,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
             Spacer(minLength: Spacing.s)
             DiscoverActionButton(title: DiscoverCopy.locate,
                                  symbol: "location.fill",
-                                 identifier: "discover.list.locate",
+                                 identifier: "\(identifierPrefix).locate",
                                  style: .secondary) {
                 locate(proxy: proxy)
             }
@@ -126,7 +138,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
-                .accessibilityIdentifier("discover.list.search")
+                .accessibilityIdentifier("\(identifierPrefix).search")
         }
         .padding(.horizontal, Spacing.m)
         .padding(.vertical, Spacing.s)
@@ -140,7 +152,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
-                .accessibilityIdentifier("discover.list.count")
+                .accessibilityIdentifier("\(identifierPrefix).count")
             Spacer(minLength: 0)
         }
         .frame(minHeight: Spacing.l)
@@ -150,7 +162,8 @@ public struct DiscoverListScaffold<Hero: View>: View {
     private var noticeRow: some View {
         if let message = locateNotice ?? notice {
             DiscoverListNoticeRow(message: message,
-                                  showsRetry: locateNotice == nil && notice != nil) {
+                                  showsRetry: locateNotice == nil && notice != nil,
+                                  identifierPrefix: identifierPrefix) {
                 onRetry()
             }
         }
@@ -164,16 +177,19 @@ public struct DiscoverListScaffold<Hero: View>: View {
         case .loading:
             loadingSkeleton
         case .failed(let failure):
-            DiscoverListFailureView(reason: FailureCopy.message(for: failure)) {
+            DiscoverListFailureView(reason: FailureCopy.message(for: failure),
+                                    identifierPrefix: identifierPrefix) {
                 onRetry()
             }
         case .empty:
-            DiscoverListFailureView(reason: FailureCopy.discoverEmpty, symbol: "tray") {
+            DiscoverListFailureView(reason: FailureCopy.discoverEmpty, symbol: "tray",
+                                    identifierPrefix: identifierPrefix) {
                 onRetry()
             }
         case .ready:
             if tracks.isEmpty {
-                DiscoverListFailureView(reason: FailureCopy.discoverEmpty, symbol: "tray") {
+                DiscoverListFailureView(reason: FailureCopy.discoverEmpty, symbol: "tray",
+                                        identifierPrefix: identifierPrefix) {
                     onRetry()
                 }
             } else if visible.isEmpty {
@@ -198,7 +214,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
                             Task { await player.play(from: visible, tapped: track.id, origin: origin) }
                         },
                         rank: ranks[track.id],
-                        artworkURL: track.coverURL)
+                        artworkURL: track.coverURL,
+                        trailingText: rowTrailingText?(track),
+                        accessibilityLabel: rowAccessibilityLabel?(track, ranks[track.id]))
                     .id(track.id.key)
             }
             if let footer {
@@ -252,7 +270,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .multilineTextAlignment(.center)
-                .accessibilityIdentifier("discover.list.noMatch")
+                .accessibilityIdentifier("\(identifierPrefix).noMatch")
             Button {
                 query = ""
                 locateNotice = nil
@@ -268,7 +286,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("discover.list.clearSearch")
+            .accessibilityIdentifier("\(identifierPrefix).clearSearch")
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

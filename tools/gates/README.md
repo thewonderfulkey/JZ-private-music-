@@ -3,10 +3,11 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22，现共 18 道闸。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23，现共 19 道闸。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 > G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
+> G23 是 2026-12-15 给 M6 S2 B 站榜补的：B 站行展示身份被解析结果回写/冒充、取流种子绕过 `TrackSeedProviding`、Feature 持有解析结果、B 站 seed 自造身份判定都是合法 Swift，编译器不管（FR-HOME-009 历史复发 3 次）。
 
 ## 闸清单
 
@@ -30,6 +31,7 @@
 | G20 | 导入第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（②③④部分只扫 `**/Sources/JZFeatures/**` / `**/Sources/JZDomain/LocalLibrary/**`） | FR-LIB-001 / FR-LIB-002 / FR-LIB-005 / FR-LIB-008 |
 | G21 | 设置第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-SET-013 / NFR-ARCH-013 / NFR-ARCH-001 |
 | G22 | 发现第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 只扫 `**/Sources/JZFeatures/**`、R2 只扫 `**/Sources/JZNetwork/**`、R3 只扫 `**/Sources/JZFeatures/Discover/Home/**`、R4 只扫 `**/Sources/{JZDomain,JZNetwork,JZFeatures}/Discover/**`、R5 只扫 `ios-v3/Packages/*/Sources/**`） | FR-HOME-003 / FR-HOME-005 / FR-HOME-014 / NFR-ARCH-001 / NFR-ARCH-005 |
+| G23 | B站展示身份 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 Platform.swift + 全仓引用；R2 全仓，R2e 只扫 `JZDomain/Playback/**`、`JZFeatures/Player/**`；R3a 只扫 `JZFeatures/**`、R3b 只扫 `JZNetwork/**`、R3c/R3d/R3e 只扫产品包 Sources；R4 只扫 `JZFeatures/Discover/**`；R5 只扫产品包里路径含 `bili`+`seed` 或 provider 实现文件） | FR-HOME-009 / FR-HOME-007 / NFR-ARCH-001 / NFR-ARCH-004 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -124,7 +126,7 @@
 ## 怎么跑
 
 ```bash
-# 仓库根目录：18 道闸 + 18 场考试，全绿 exit 0
+# 仓库根目录：19 道闸 + 19 场考试，全绿 exit 0
 python tools/gates/run_all.py
 
 # 单道闸（也能独立跑）
@@ -139,6 +141,7 @@ python tools/gates/g13_doc_trace.py --root <repo> --base origin/main
 python tools/gates/g13_doc_trace.py --root <repo> --worktree
 python tools/gates/g21_settings_second_source.py --root <repo>
 python tools/gates/g22_discover_second_source.py --root <repo>
+python tools/gates/g23_bili_identity.py --root <repo>
 
 # 单场考试
 python tools/gates/g01_inline_numbers_test.py
@@ -146,10 +149,11 @@ python tools/gates/g05_singleton_whitelist_test.py
 python tools/gates/g10_diagnostics_read_test.py
 python tools/gates/g21_settings_second_source_test.py
 python tools/gates/g22_discover_second_source_test.py
+python tools/gates/g23_bili_identity_test.py
 ```
 
 - 只用 Python 3 标准库，不联网；考试全部在 `tempfile` 临时目录里造样本，**不写仓库内文件**。
-- 单次全跑约 35–45 秒（36 项，每项一个 Python 子进程；G17/G18/G20/G21/G22 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
+- 单次全跑约 40–60 秒（38 项，每项一个 Python 子进程；G17/G18/G20/G21/G22/G23 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
 - 全部脚本 `python -m py_compile` 通过。
 
 ## 范围与已知限制（别把闸当编译器）
@@ -273,3 +277,38 @@ python tools/gates/g22_discover_second_source_test.py
   - R1–R4 判去注释/去字符串后的代码：`\(...)` 插值里的表达式会被 `gate_util` 扫描器按字符串内容去掉，R1–R4 抓不到（R5 的字符串规则能看到插值文本）；raw string（`#"..."#`）与正则字面量不做完整 Swift 词法（同 gate_util 口径）；
   - R5 匹配含 `DemoDiscover` / `JZ_DISCOVER_` / `JZ_DEMO` 词根的标识符/字符串（`LegacyDemoDiscoverView`、`JZ_DEMO_MODE` 也红）；不含这些词根的自定义开关名（如 `isDemoMode`）抓不到；
   - 闸只认文本，不区分 `#if DEBUG` / Release 分支（R5 因此有意把 `#if DEBUG` 里的 demo 夹具也判红，需同行逃逸并写理由）。
+
+## G23 B站展示身份
+
+- **抓什么**：B 站榜「展示身份」被解析结果回写/冒名、取流种子绕过唯一通道、Feature 持有解析结果、B 站 seed 自造身份判定 —— 旧版 `BiliChartResolveCache` 只按 `music_id` 缓存展示字段、`displayIdentity(resolved, for: item)` 覆盖行、播放页显示解析后的歌名/封面（历史 R9/R17、「雨爱」样例）的病根。
+- **为什么编译器管不了**：`platform: .kuwo`、`DisplayedTrack(title: resolved.title, ...)`、`TrackSeed(...)`、`PlaybackTarget(display:)`、`resolvedRows.filter`、`title.lowercased().contains(...)` 全是合法 Swift，编译结果和正确写法一模一样；编译器不问「B 站行的展示身份从哪来、取流种子经谁解析、播放/队列/下载的 display 是不是行快照、Feature 有没有拿到解析结果」。
+- **结构解（M6-S2 计划 E5，2026-12-15 定稿）**：B 站行 = 合成行身份 `DisplayedTrack`（`id = TrackID(platform: "bilibili", raw: music_id)`、`platform = .local`、`artists = [singer 原串]`、`duration = 0`、`title/album/coverURL` 原样）；唯一映射 `JZDomain/Discover/BiliSeedRules.swift` 的 **`BiliRowRules.track(from:)`**（另有 `BiliChartItem.displayedTrack` 计算属性；计划早期写的 `BiliChartRules.displayedTrack(for:)` 未采用，G23 口径不依赖 helper 名）；解析只用于取流：`TrackSeedProviding`（实际 **`BilibiliSeedResolver`**）→ `PlaybackTarget(display: seed:)`，展示字段永不从解析结果回写；队列=当前可见整列（Feature 拿不到解析结果）；下载走同一 seed；B 站行歌词不做（缺口登记）。
+- **口径（可执行的那一句）**：R1–R5 判去注释、去字符串后的代码（R2 用只去注释代码定位并解析 `DisplayedTrack(`/`PlaybackTarget(` 参数）。下列任一命中即红：
+  1. **R1 `MusicPlatform` 封闭**：R1a `JZCore/Platform.swift` 的 `enum MusicPlatform` 的 `case` 名单必须恰为 `{netease, qq, kuwo, kugou, local}`（多/少/改名/新增，含 `bilibili`/`bili`/`bstation` → 红）；R1b `Platform.swift` 的 enum 体之外任何含 `bili` 的标识符 → 红（防 `extension MusicPlatform { static let bilibili ... }`）；R1c 全产品源码（含 `ios-v3/App`）整词 `case bilibili`/`case bili` 或 `MusicPlatform.bilibili`/`MusicPlatform.bili` → 红（`case bilibiliChart` 不匹配）。
+  2. **R2 展示身份**：B 站行构造 = `DisplayedTrack(` 参数含 `bili*`/`musicID`/`isBilibiliChartRow`/`BiliChartItem`，或文件路径含 `bili`。R2a B 站行 `platform:` 必须 `.local` 或 `MusicPlatform.local`（`.kuwo`/`.netease`/`.qq`/`.kugou`/`resolved.platform`/`row.platform`/缺失 → 红，即「B 站行用 `.kuwo` 冒充」）；R2b 展示字段 `title/artists/album/coverURL/duration` 不得取 `resolved*`/`seed*`/`candidate*`/`matched*`/`SearchCandidate`/`TrackSeed`/`searchResult*`；`id:` 不得取解析候选或四平台在线字面量（`kuwo`/`netease`/`qq`/`kugou`）；R2c 产品源码出现 `displayIdentity`/`overwriteDisplay*`/`applyDisplay*`/`withDisplay*`/`copyDisplay*`/`displayOverride*`/`resolvedDisplay*` 回写助手 → 红；R2d 声明 `TrackSeedProviding` conformance 的 provider 实现文件出现 `DisplayedTrack(` 构造 → 红；R2e `JZDomain/Playback/**`、`JZFeatures/Player/**` 出现 `DisplayedTrack(` 构造 → 红；R2f `JZFeatures/**`、`ios-v3/App/**` 不得自造 B 站行 `DisplayedTrack(`（即使 `.local` 合规也要走 `BiliRowRules.track(from:)` / `BiliChartItem.displayedTrack` 唯一映射）→ 红。
+  3. **R3 取流种子**：R3a `JZFeatures/**` 不得构造 `TrackSeed(`/`PlaybackTarget(`/`BiliSeedResolver(`/`BilibiliSeedResolver(`/`IdentityTrackSeedProvider(`；R3b `JZNetwork/**` 同样 → 红；R3c 产品包 Sources：`TrackSeed(` 只允许 `JZCore/Stream.swift` 或声明 `TrackSeedProviding` conformance 的文件（如 `BiliSeedResolver.swift`），`PlaybackTarget(` 只允许 `JZCore/Stream.swift`、`JZDomain/Playback/**`、`JZDomain/Download/**`、`JZDomain/Stream/**` 或 provider 实现文件（`JZFeatures/**`/`JZNetwork/**` 由 R3a/R3b 报，不重复）；R3d `PlaybackEngine.swift`/`DownloadEngine.swift` 必须含 `TrackSeedProviding`（注入依赖）；R3e `JZDomain/Playback/**`、`JZDomain/Download/**` 每个 `PlaybackTarget(` 必须带 `seed:` 且不得为 `nil`（`SearchRescue` 在 `JZDomain/Stream/**` 豁免）。
+  4. **R4 Feature 发现层**：`JZFeatures/Discover/**` 出现 `resolved*`/`unresolved*`/`seed*`，或 `resolvedRows|resolvedSongs|resolvedItems|resolvedMap|visibleSongs|playableRows|playableItems|playableTracks` → 红（Feature 拿不到解析结果 ⇒ 队列只能是展示整列；解析失败只在播放侧呈现）。
+  5. **R5 B 站 seed 身份判定**：产品包内路径含 `bili`+`seed` 或 provider 实现（`func seed(for`）的文件出现 `.lowercased(`/`.folding(`、`levenshtein|jaroWinkler|jaro|editDistance|diceCoefficient|tokenSimilarity|stringSimilarity`、元数据字段（`title/name/singer/artist/album/track`）点调用 `.contains(`（同行有 `IdentityEngine`/`IdentityPolicies` 放行）→ 红；其它归一化/相似度函数定义由 G09 自动覆盖（G09 扫全产品包，白名单不含 Bili 文件）。
+- **允许与不查（写明理由，别扩）**：
+  - `DiscoverSourceIDs.bilibiliTrackPlatform = "bilibili"`（字符串，不是 `MusicPlatform` case）、`TrackID(platform: "bilibili", raw:)` 合成行身份、`DiscoverSectionID.bilibiliChart`/`DiscoverSectionContent.bilibiliChart`、`isBilibiliChartRow`、`DiscoverCopy.bili*`、`BiliChartKind` 的 `hot/creation`；
+  - `JZDomain/Discover/BiliSeedRules.swift` 的唯一映射（实际实现 `BiliRowRules.track(from:)` / `BiliChartItem.displayedTrack`；计划早期写过的 `BiliChartRules.displayedTrack(for:)` 也按同一口径接受；规则只认 `.local` + 榜单字段 + `bilibiliTrackPlatform` 合成 id）；非 B 站 `DisplayedTrack(`（酷我/网易/新歌/歌手）不误伤；
+  - `JZCore/Stream.swift` 的 `TrackSeedProviding`/`IdentityTrackSeedProvider`/`TrackSeed(display:)`/`PlaybackTarget(display:seed:)`；`BiliSeedResolver.swift`（`BilibiliSeedResolver`）内 `TrackSeed(` + `IdentityEngine`；
+  - `JZDomain/Playback/**`、`JZDomain/Download/**` 的 `PlaybackTarget(display:..., seed:...)`；`SearchRescue` 的 `PlaybackTarget(display: song)`；`DownloadModels` 由持久化记录重建 `DisplayedTrack`（不在 R2e 范围）；
+  - `ios-v3/App/DemoDiscover.swift` / `DemoDiscoverS2.swift` 的 `DemoBiliSeedProvider` 构造 `TrackSeed`（App 不在 R3c 范围），但 Demo 的 B 站行也必须经 `BiliRowRules.track(from:)`（R2f 仍管 App；`DemoDiscover.swift` 用 `makeTrack(...)` 统一构造、S2 文件不写 `DisplayedTrack(`，避免与 provider 同文件触发 R2d）；
+  - `JZFeatures/Player/**` 读 `currentItem`/`queue`、`ShareText`/`SongRow` 用 `isBilibiliChartRow` 显示来源「B站」；Home 只渲染 `DiscoverSectionDisplay`；`JZFeatures/Discover/**` 合法变量 `visible`/`rows`/`filtered`/`matches`；
+  - 注释/块注释/字符串/多行字符串里的同形文本（R1–R5 判去注释/去字符串后的代码；R2 参数解析保留字符串但字符串里的 `DisplayedTrack(` 不当作构造）。
+- **逃逸标记**：`// gate-g23-ok`，**必须与违规同一行**，且标记后必须写理由（如 `// gate-g23-ok 验收探针，S2 收口删除`）；写上一行不算，只写标记不写理由不算，写在字符串/多行字符串/块注释里的同形文本不算注释逃逸，其它闸的逃逸标记（`gate-g02-ok` 等）不放行 G23。
+- **对应 FR / NFR**：FR-HOME-009（B 站展示身份取榜单行、解析只用于取流、不新增 `MusicPlatform.bilibili`）/ FR-HOME-007（点行整列队列）；NFR-ARCH-001（单一真值源）/ NFR-ARCH-004（取流种子唯一通道）；v3-M6 S2；架构 §4.3/§4.5/§11.4；计划 §0.2 E5、§1.1 S2-6。
+- **考试**：`g23_bili_identity_test.py`（约 40 条红样本 + 18 组绿样本 + 3 条环境断言）。红样本 = R1 `case bilibili`/`case bili = "bilibili"`/新 `case bstation`/缺 case/扩展 `static let bilibili`/全仓 `MusicPlatform.bilibili`/别的枚举 `case bilibili`；R2 B 站行 `platform: .kuwo/.netease/resolved.platform/row.platform`、展示字段取 resolved（4 条）、`duration: candidate.duration`、`id: candidate.trackID`、`id: TrackID(platform: MusicPlatform.kuwo.rawValue, ...)`、`displayIdentity(`、`withDisplay(`、provider 造 `DisplayedTrack(`、Playback/Player 造 `DisplayedTrack(`、Feature 自造 B 站行（含 `.local` 合规行与 `.kuwo` 双命中样本）；R3 Feature `TrackSeed(`/`PlaybackTarget(`/`BiliSeedResolver(`、Network `TrackSeed(`、Playback/Download 直接造 `TrackSeed(`、缺 `TrackSeedProviding`、`PlaybackTarget(display:)`、`seed: nil`；R4 `resolvedRows`/`seedCache`/`visibleSongs`；R5 `lowercased()`/`folding(`/`singer.contains(`/`levenshtein(`/组合写法；逃逸：裸标记（R1/R5）、上一行标记、字符串/块注释里的标记、`gate-g02-ok`；绿样本 = 现状 Platform、合规 B 站行、非 B 站 `DisplayedTrack(`、`BiliSeedResolver`、`Stream`、`PlaybackEngine`/`DownloadEngine`、`SearchRescue`、Feature 只读、`PlayerModel`、Home Banner、App Demo、Policies/Models（`case bilibiliChart`）、注释/字符串、同行逃逸（R1/R2a/R3a/R3e/R4/R5）；另验空仓库/没有 ios-v3/根不存在（绿/绿/exit 2）。
+- **真实边界与误报处理（2026-12-15 接入）**：
+  - 共用件：`comment_tails` / `string_literals` / `strip_comments_only` 已上提至 `gate_util.py`；G22 同步改用（行为不变，G22 考试重跑通过）。
+  - 接入时当前仓库（`python tools/gates/g23_bili_identity.py --root .`）**0 命中**；`AppContainer.swift` 的 `DemoMode.tracks` 是酷我/QQ 的 S1 演示队列（非 B 站行），**不归 R2d**（R2d 只认声明 `TrackSeedProviding` conformance 的 provider 实现文件，不是组合根里的 `any TrackSeedProviding` 引用）——接入时第一版把「含 `TrackSeedProviding`」当 provider，曾误报 `AppContainer.swift` 3 行，已修正为 conformance 判定（`struct/class/actor/enum/extension X: ... TrackSeedProviding`）。
+  - `BiliSeedRules.swift` / `BiliSeedResolver.swift` 落地后若与上述口径有差异（如改用常量平台、helper 落点不同），先把实际写法给 verify 线核对；**不要先放宽规则**，优先保持 E5 结构（`.local` 字面量、`BiliRowRules.track(from:)` 唯一映射）。实际落地：`BiliRowRules.track(from:)`/`BiliChartItem.displayedTrack`、`BilibiliSeedResolver`、`DemoDiscoverS2.swift`（S2 夹具 + `DemoBiliSeedProvider`）；G23 扫描真实仓库 0 命中。
+- **已知限制**：
+  - 文本级，不是语义：`typealias DT = DisplayedTrack; DT(...)`、`let make = DisplayedTrack.init; make(...)`、`let p = PlaybackTarget.self` 等别名/反射绕过抓不到；raw string（`#"..."#`）与正则字面量不做完整 Swift 词法；
+  - R2 的「B 站行构造」依赖参数标记或文件名含 `bili`：把映射放进非 Bili 命名文件且参数不带 `bili*`/`musicID`/`isBilibiliChartRow`/`BiliChartItem` 的通用 helper 抓不到（结构解：唯一入口 `BiliRowRules.track(from:)` + 单测 + 真机 D14b）；
+  - R2a 只认 `.local`/`MusicPlatform.local` 字面量；R2c 只认列出的旧版回写助手名，换新名字（如 `applyRowIdentity`）抓不到（结构解：`DisplayedTrack` 全 `let` + R2d/R2e + 单测）；
+  - R3d 只查 `PlaybackEngine.swift`/`DownloadEngine.swift` 路径与 `TrackSeedProviding` 字样：保留依赖却绕过（`seed: nil` 由 R3e、`TrackSeed(display:)` 由 R3c 抓）；引擎文件改名/挪位置需同步改 `PLAYBACK_ENGINE_FILE`/`DOWNLOAD_ENGINE_FILE`；
+  - R4 只扫 `JZFeatures/Discover/**`（`JZFeatures/Player/**` 允许未来歌词用 seed，按计划 E5⑥ 登记缺口）；`playableRows` 等显式 token 是启发式，合法命名可同行逃逸写理由；
+  - R5 只扫 B 站 seed 文件（`bili`+`seed` 路径或 provider 实现）：身份逻辑拆到别处由 G09 兜底；只认列出的归一化/相似度/元数据 `.contains(` 写法；
+  - 闸只认文本，不区分 `#if DEBUG` / Release 分支（与 G22 同口径）。
