@@ -22,12 +22,50 @@ enum RecognizeFixture {
                        coverURL: nil, platform: platform)
     }
 
+    /// 交替 ±amplitude 的方波 PCM（8k 单声道 Int16；AC-RMS = amplitude）。
     static func pcm(seconds: Int = 12, fill: UInt8 = 0x11) -> Data {
-        Data(repeating: fill, count: seconds * RecognizePolicies.sampleRate * 2)
+        // fill 当幅度用：0x11 → 4369（≈0.133）、0x22 → 8738（≈0.267）、0x33 → 13005（≈0.397）。
+        let amplitude = Int16(clamping: Int(fill) * 257)
+        return pcm(seconds: seconds, amplitude: Double(amplitude) / 32768.0)
+    }
+
+    static func pcm(seconds: Int = 12, amplitude: Double) -> Data {
+        let count = max(0, seconds * RecognizePolicies.sampleRate)
+        let value = Int16(clamping: Int((min(max(amplitude, 0), 1) * 32767.0).rounded()))
+        var samples = [Int16](repeating: 0, count: count)
+        for index in 0..<count {
+            samples[index] = index.isMultiple(of: 2) ? value : -value
+        }
+        return samples.withUnsafeBytes { Data($0) }
+    }
+
+    /// 近静音底噪 + 指定时段突发（模拟 click/瞬态或短促有声）。
+    static func pcm(seconds: Int = 12, base: Double = 0.0005,
+                    burstAt: Double, burstSeconds: Double, burstAmplitude: Double = 0.4) -> Data {
+        let rate = RecognizePolicies.sampleRate
+        let count = max(0, seconds * rate)
+        let baseValue = Int16(clamping: Int((max(base, 0) * 32767.0).rounded()))
+        let burstValue = Int16(clamping: Int((min(max(burstAmplitude, 0), 1) * 32767.0).rounded()))
+        let start = max(0, Int(burstAt * Double(rate)))
+        let end = min(count, start + max(0, Int(burstSeconds * Double(rate))))
+        var samples = [Int16](repeating: 0, count: count)
+        for index in 0..<count {
+            let value = (index >= start && index < end) ? burstValue : baseValue
+            samples[index] = index.isMultiple(of: 2) ? value : -value
+        }
+        return samples.withUnsafeBytes { Data($0) }
     }
 
     static func snapshot(seconds: Int = 12, peak: Float = 0.5, fill: UInt8 = 0x11) -> RecognizeCaptureSnapshot {
         RecognizeCaptureSnapshot(pcm: pcm(seconds: seconds, fill: fill), peak: peak)
+    }
+
+    static func snapshot(seconds: Int = 12, amplitude: Double) -> RecognizeCaptureSnapshot {
+        RecognizeCaptureSnapshot(pcm: pcm(seconds: seconds, amplitude: amplitude), peak: Float(amplitude))
+    }
+
+    static func quietSnapshot(seconds: Int = 12) -> RecognizeCaptureSnapshot {
+        RecognizeCaptureSnapshot(pcm: pcm(seconds: seconds, amplitude: 0.0005), peak: 0.0005)
     }
 
     /// 记录调用顺序（播放暂停 vs 采集启动等跨 fake 顺序断言）。

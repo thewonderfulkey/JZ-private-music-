@@ -39,7 +39,15 @@ public enum RecognizePolicies {
     public static let minimumCaptureBytes = sampleRate * 2 * minimumCaptureSeconds
     public static let minimumNeteaseCaptureSeconds = 11
     public static let minimumNeteaseCaptureBytes = sampleRate * 2 * minimumNeteaseCaptureSeconds
-    public static let silencePeakThreshold: Float = 0.008
+
+    /// 静音判定（FR-REC-009；`RecognizeSilenceRule` 用）：不用「整段单个最响样本」——
+    /// 窗 200ms、首尾各裁 0.5s 后按窗算 AC-RMS（去直流）；窗 RMS ≥ 0.004（约 -48dBFS，
+    /// 旧安卓实测「真静音」线：正常外放/说话 RMS 多在 0.02~0.25）记有效；
+    /// 有效累计不足 1s → 「几乎没听到声音」。单个 click 只占一两个窗，不会再把静音送去通道。
+    public static let silenceWindowSeconds: TimeInterval = 0.2
+    public static let silenceEdgeTrimSeconds: TimeInterval = 0.5
+    public static let silenceWindowRMSThreshold: Float = 0.004
+    public static let silenceMinimumActiveSeconds: TimeInterval = 1
     /// 电平映射：`clamp01(rms * levelGain)`，再按 `levelSmoothing` 做一阶平滑。
     public static let levelGain = 5.5
     public static let levelSmoothing = 0.45

@@ -9,7 +9,9 @@ import JZCore
 ///
 /// 诊断（真机 grep；`recognize.channel.*` 由 adapter 唯一负责，engine 不重复记）：
 /// `recognize.start:seconds=N`、`recognize.permission.denied`、`recognize.capture.failed:<reason>`、
-/// `recognize.early.kugou:hit=N|miss`、`recognize.resolve:main=1|0,others=N`（超时再记 `recognize.resolve:timeout`）、
+/// `recognize.capture:peak=…,rms=…,active=…`（录满后的响度画像，只内存 ring）、
+/// `recognize.early.kugou:hit=N|miss`、`recognize.early.kugou:skip-silent`（6s 静音不发请求，继续录满）、
+/// `recognize.resolve:main=1|0,others=N`（超时再记 `recognize.resolve:timeout`）、
 /// `recognize.cancel`、`recognize.fail:<permissionDenied|captureUnavailable|tooQuiet|channelFailed>`、
 /// `recognize.history:written`。
 public actor RecognizeEngine: RecognizeControlling {
@@ -212,21 +214,26 @@ public actor RecognizeEngine: RecognizeControlling {
             if tick == RecognizePolicies.earlyAskSeconds {
                 let snapshot = await capture.snapshot()
                 guard isCurrent(runGeneration), !Task.isCancelled else { return }
-                let outcome = await kugou.identify(
-                    pcm: snapshot.pcm, before: Deadline.after(TimeBudget.recognizeChannel))
-                guard isCurrent(runGeneration), !Task.isCancelled else { return }
-                switch outcome {
-                case .success(let candidates):
-                    if !candidates.isEmpty {
-                        diagnostics?.record("recognize.early.kugou:hit=\(candidates.count)", level: .info)
-                        earlyCandidates = candidates
-                    } else {
+                // 静音不白问通道：门槛与录满后同一套；继续录满，晚起播的声源还能在满时长那轮被识别。
+                if RecognizeSilenceRule.analyze(pcm: snapshot.pcm).isTooQuiet {
+                    diagnostics?.record("recognize.early.kugou:skip-silent", level: .info)
+                } else {
+                    let outcome = await kugou.identify(
+                        pcm: snapshot.pcm, before: Deadline.after(TimeBudget.recognizeChannel))
+                    guard isCurrent(runGeneration), !Task.isCancelled else { return }
+                    switch outcome {
+                    case .success(let candidates):
+                        if !candidates.isEmpty {
+                            diagnostics?.record("recognize.early.kugou:hit=\(candidates.count)", level: .info)
+                            earlyCandidates = candidates
+                        } else {
+                            diagnostics?.record("recognize.early.kugou:miss", level: .info)
+                        }
+                    case .failure:
                         diagnostics?.record("recognize.early.kugou:miss", level: .info)
                     }
-                case .failure:
-                    diagnostics?.record("recognize.early.kugou:miss", level: .info)
+                    if earlyCandidates != nil { break }
                 }
-                if earlyCandidates != nil { break }
             }
         }
 
@@ -249,7 +256,12 @@ public actor RecognizeEngine: RecognizeControlling {
             emitFailure(.captureUnavailable, generation: runGeneration)
             return
         }
-        if final.peak < RecognizePolicies.silencePeakThreshold {
+        let level = RecognizeSilenceRule.analyze(pcm: final.pcm)
+        diagnostics?.record(
+            String(format: "recognize.capture:peak=%.4f,rms=%.4f,active=%.2f",
+                   final.peak, level.rms, level.activeSeconds),
+            level: .info)
+        if level.isTooQuiet {
             emitFailure(.tooQuiet, generation: runGeneration)
             return
         }

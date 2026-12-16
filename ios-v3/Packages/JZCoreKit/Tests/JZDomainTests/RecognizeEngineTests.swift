@@ -355,10 +355,12 @@ final class RecognizeEngineTests: XCTestCase {
     }
 
     func testTooQuietFailsAndThresholdBoundaryPasses() async {
-        let quiet = Fixture.snapshot(seconds: 12, peak: 0.007)
+        let quietEarly = RecognizeFixture.quietSnapshot(seconds: 2)
+        let quiet = RecognizeFixture.quietSnapshot(seconds: 12)
         let harness = RecognizeHarnessFactory.make(
+            earlySnapshot: quietEarly,
             finalSnapshot: quiet,
-            kugouResults: [.success([]), .success([])],
+            kugouResults: [.success([])],
             neteaseResults: [.success([])])
         await harness.engine.start(seconds: 12)
         let state = await harness.engine.state()
@@ -366,21 +368,70 @@ final class RecognizeEngineTests: XCTestCase {
         let kugouCalls = await harness.kugou.callCount
         let neteaseCalls = await harness.netease.callCount
         let texts = await harness.search.requestTexts()
-        XCTAssertEqual(kugouCalls, 1)
+        XCTAssertEqual(kugouCalls, 0, "静音连 6s 早问都不发；不再拿静音白问通道")
         XCTAssertEqual(neteaseCalls, 0)
         XCTAssertTrue(texts.isEmpty)
         let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.early.kugou:skip-silent"))
         XCTAssertTrue(events.contains("recognize.fail:tooQuiet"))
+        XCTAssertTrue(events.contains { $0.hasPrefix("recognize.capture:peak=") },
+                      "诊断页应记录捕获出的 peak/rms/active，供真机标定")
         XCTAssertFalse(events.contains("recognize.capture.failed:short"))
 
-        // 峰值恰好等于阈值（0.008）→ 不算太小声，继续走通道（全空 → noMatch）。
-        let boundary = RecognizeHarnessFactory.make(
-            finalSnapshot: Fixture.snapshot(seconds: 12, peak: RecognizePolicies.silencePeakThreshold),
-            kugouResults: [.success([]), .success([])],
+        // 窗 RMS 刚过门槛（量化后 132/32767 ≈ 0.00403）且持续 12s → 不算太小声，满时长走双通道（全空 → noMatch）。
+        let boundary = RecognizeFixture.snapshot(seconds: 12, amplitude: Double(132) / 32767.0)
+        let boundaryHarness = RecognizeHarnessFactory.make(
+            earlySnapshot: quietEarly,
+            finalSnapshot: boundary,
+            kugouResults: [.success([])],
             neteaseResults: [.success([])])
-        await boundary.engine.start(seconds: 12)
-        let boundaryState = await boundary.engine.state()
+        await boundaryHarness.engine.start(seconds: 12)
+        let boundaryState = await boundaryHarness.engine.state()
         XCTAssertEqual(boundaryState, .noMatch)
+        let boundaryKugou = await boundaryHarness.kugou.callCount
+        let boundaryNetease = await boundaryHarness.netease.callCount
+        XCTAssertEqual(boundaryKugou, 1)
+        XCTAssertEqual(boundaryNetease, 1)
+    }
+
+    func testSingleClickDoesNotUnlockChannels() async {
+        let quietEarly = RecognizeFixture.quietSnapshot(seconds: 2)
+        let click = RecognizeCaptureSnapshot(
+            pcm: RecognizeFixture.pcm(seconds: 12, base: 0.0005,
+                                      burstAt: 5.0, burstSeconds: 0.1, burstAmplitude: 0.4),
+            peak: 0.4)
+        let harness = RecognizeHarnessFactory.make(
+            earlySnapshot: quietEarly,
+            finalSnapshot: click,
+            kugouResults: [.success([])],
+            neteaseResults: [.success([])])
+        await harness.engine.start(seconds: 12)
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.tooQuiet), "安静底噪 + 单次瞬态仍是太小声，不能送通道")
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        XCTAssertEqual(kugouCalls, 0)
+        XCTAssertEqual(neteaseCalls, 0)
+    }
+
+    func testQuietEarlySnapshotSkipsAskButAudibleFullStillQueriesBoth() async {
+        let quietEarly = RecognizeFixture.quietSnapshot(seconds: 2)
+        let audibleFinal = RecognizeFixture.snapshot(seconds: 12)
+        let harness = RecognizeHarnessFactory.make(
+            earlySnapshot: quietEarly,
+            finalSnapshot: audibleFinal,
+            kugouResults: [.success([])],
+            neteaseResults: [.success([])])
+        await harness.engine.start(seconds: 12)
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .noMatch)
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        XCTAssertEqual(kugouCalls, 1, "6s 静音没有早问；满时长有声才问一次")
+        XCTAssertEqual(neteaseCalls, 1)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.early.kugou:skip-silent"))
+        XCTAssertFalse(events.contains("recognize.early.kugou:miss"))
     }
 
     // MARK: - 剪辑 / 翻唱 / Live / 同名不同歌手

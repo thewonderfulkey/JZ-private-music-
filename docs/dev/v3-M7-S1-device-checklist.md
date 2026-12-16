@@ -35,6 +35,14 @@ py -3.14 tools/dev/device_recognize_evidence.py --snapshot-json evidence/v3-M7/d
 
 > 工具只是只读；清理/复原只走 App 设置页（`M7_REC_CLEANUP.json`）与 `device_discover_evidence.py --clean-cache`（只删发现页测试缓存）。
 
+**真机首跑发现（2026-12-16；已回填场景/工具，均不改产品代码）**：
+1. **自动续播会污染「最近播放=0」**：App 启动会按 `Documents/Data/PlaybackSnapshot.json` 自动续播；清空「最近播放」后若后台切歌，会把新歌再写进 `RecentPlays.json`（首跑 pre 曾因此 recent=1「于是」）。→ `M7_REC_CLEANUP.json` 启动后先点 MiniPlayer 暂停 `(0.772,0.855)`（`cleanup-pause-playback`）再清数据；pre/post 快照前 `device_kill_app.py`。实测重跑 cleanup 25/25 PASS、pre recent=0。
+2. **旧版 v2 遗留缓存不是识曲录音**：容器内 `/Library/Caches/Heartbeat`（6 个，mtime 2026-12-12）与 `/Library/Caches/SleepSounds`（3 个，mtime 2026-11-25）是旧版心动/助眠缓存，早于 v3 识曲代码，原先会被 `audio_files.unexpected` 误收。→ `device_recognize_evidence.py` 把这两个目录加入 `known_audio`（单列计数、仍查录音专属扩展名）并跳过递归；`unexpected` 其余口径不变（`pre/r1/...` 仍要求 `unexpected==[]`、`recording_only_in_known==[]`、`scan_errors==[]`）；`--selftest` 15→17 PASS 覆盖该归类。
+3. **`device_recognize_evidence.py` 默认图标差分区收紧**：PROBE 实测暂停/播放图标位于 `x≈0.756–0.786,y≈0.848–0.868`；旧宽松区 `0.76,0.84,0.87,0.92` 的 `changed_ratio=0.0184 < 0.02` 会误红。→ 默认区改为 `0.756,0.846,0.790,0.874`（PROBE 播放→暂停实测 ratio 0.182；r7 用同一区域）。
+4. **`Scene` 滚动/OCR 口径校正**：`scroll_to 识曲历史` 后原场景再向下拖会把页面甩回顶部（r6b/cleanup 首跑红）→ 去掉该多余下拉；`scroll_to 聆听时长` 后原额外上滑同理会甩过 → 去掉（tap 12 秒 仍可用）；「其他版本」两行标题需上滑两次后取 `x≥0.12` 的括号版本名（`(铃声版)`/`(伴奏)`），因 OCR 会把「晴天」与括号版本拆成两个框；`_norm` 统一全/半角括号，便于 MiniPlayer/播放页/队列对照。
+5. **诊断页会被 `lyrics.outcome` 大条目顶到屏外**：r1 播放「晴天」后，`播放诊断` 顶部是整段歌词序列化的 `lyrics.outcome`，`recognize.*` 在下方。→ r1/r5 在期望 `recognize.*` 前加 `scroll_to "recognize."`；r1 重跑 28/28 PASS。
+6. **R1 首跑时序**：`tap_text_optional "允许"` 在无系统弹窗时白等 4s，加 `sleep 2200` 把 `r1-listening` 检查推到 tap 后约 9s（已进「正在辨认」）→ 改为 `allow-mic timeout 0.8s`、前后 sleep 0.4s/0.6s；`r1-listening` 检查落在 tap 后约 3s。`r1-allow-mic` 记录「允许未出现」：**首次弹窗未观测（装包前已授权）**，如实登记。
+
 ### 0.2 外部声源（必须；本机播放不能当声源）
 
 FR-REC-002/R3 要求**采集前暂停本机播放**，所以不能用本机放歌当声源。准备：
@@ -43,6 +51,7 @@ FR-REC-002/R3 要求**采集前暂停本机播放**，所以不能用本机放�
 - 点击麦克风前外部声源**已在播放**（r1/r2/r6a/dark）；**r5 例外**：先点麦克风，约 **3 秒后**再在外部设备起播（让 6s 早问酷狗未命中 → 录满 20s → 酷狗+网易都请求）；
 - r3a 用**非音乐声**：外放一段说话声/播客/白噪声（中等音量，1 米内）——**不要纯安静**（纯安静会落「几乎没听到声音」= r3b，不是「这次没听出来」）；r3b 暂停外部声源并用手掌**完全盖住**手机底部麦克风。
 - 声源设备/音量/实际播放歌曲每次记进 §8（识别结果不写死歌名，只要求结果卡=播放页=队列当前项一致）。
+- **本次实际外放**（2026-12-16）：PC 本机 Realtek 扬声器（系统音量 80%），手机与 PC 同桌面 USB 连接；《晴天》《稻香》用 `Download_backup` 原曲从 15s 起的 90s 片段（循环），r3a 用 50s 白噪声；PC 扬声器输出已用 Realtek 麦克风回录 4s 验证（mean -28.2dB / peak -0.5dB）。脚本 `work/m7_audio_play.py` / `work/m7_audio_runner.py`（r5 由 `[PASS] r5-tap-mic` 触发 +3.2s 起播，见 §0.5）。
 
 ### 0.3 勿扰 / 通知 / 静音
 
@@ -99,7 +108,7 @@ FR-REC-002/R3 要求**采集前暂停本机播放**，所以不能用本机放�
 | 1 | `r1` | 自动 + 外部声源（已播） | **早命中成功链**：进识曲→点麦克风（首次弹窗允许）→聆听→结果卡（标题/歌手/识别依据/徽标/其他版本）→点「播放这首歌」→MiniPlayer/播放页同源；历史+1；诊断页 `recognize.channel.kugou` + `recognize.early.kugou`（早命中→无 netease） | 权限已授予（或首次弹窗由 `r1-allow-mic` 点允许）；外部声源已播主歌 | `M7_REC_R1.json` | **27 条**（≥24）：`r1-tab`/`r1-title`/`r1-idle-copy`/`r1-allow-mic`/`r1-listening`/`r1-result-title`/`r1-result-evidence`/`r1-result-versions`/`r1-early-hit`/`r1-play-visible`/`r1-no-nomatch`/`r1-no-channelfail`/`r1-no-silent`/`r1-remember-title`/`r1-remember-artist`/`r1-tap-play`/`r1-mini-title`/`r1-mini-artist`/`r1-player-open`/`r1-player-title`/`r1-player-artist`/`r1-tab-settings`/`r1-scroll-diag`/`r1-open-diag`/`r1-diag-kugou`/`r1-diag-early`/`r1-diag-no-netease` | `r1/snapshot.json`：历史 ≥1（首条=主结果；probe 已写过则允许去重=1）、搜索/收藏/旧版不变、无意外音频；11 张截图（idle/权限或聆听/聆听/中途/结果/结果稳定/MiniPlayer/播放页/回结果/诊断） | 识别结果由官方序/曲库决定，不写死歌名；徽标只在有平台证据时出现（截图人工核对，不硬判必有）；早命中/无其他版本失败时换备选歌重试至多 1 次（旧 manifest 改名 `manifest-attempt1.json` 留档）；若 r1 未早命中 → `r1-early-hit`/`r1-diag-no-netease` 红，按 §0.5 处理 |
 | 2 | `r2` | 自动 + 外部声源（已播） | **队列链**：结果卡记标题/歌手→点「播放这首歌」→MiniPlayer→播放页标题/歌手=卡片→`播放列表`：`来自识曲`、首行=主、当前=主（高亮/喇叭截图）；返回结果→`其他版本`：记第 1/第 2 个其他版本行→点第 2 行→MiniPlayer/播放页/队列=`其他版本`整列、当前=所点、首行=第 1 个其他版本 | 外部声源已播（同主歌）；权限已授予；r1 已建立历史 | `M7_REC_R2.json` | **28 条**（≥24）：`r2-tab`/`r2-idle-copy`/`r2-listening`/`r2-result-title`/`r2-result-evidence`/`r2-no-nomatch`/`r2-no-channelfail`/`r2-remember-title`/`r2-remember-artist`/`r2-tap-play`/`r2-mini-primary`/`r2-player-open`/`r2-player-title`/`r2-player-artist`/`r2-open-queue`/`r2-queue-origin`/`r2-queue-primary`/`r2-close-queue`/`r2-scroll-others`/`r2-other-section`/`r2-remember-other-first`/`r2-remember-other-second`/`r2-mini-other`/`r2-alt-player-title`/`r2-alt-open-queue`/`r2-alt-queue-origin`/`r2-alt-queue-current`/`r2-alt-queue-first` | `r2/snapshot.json`：历史与 r1 相等（同曲去重）或 +1（不同曲）、收藏/搜索/旧版不变、无意外音频；16 张截图（含 `m7-r2-08-queue-primary.png`、`-08b-queue-primary-bottom.png`、`-14-queue-others.png`、`-14b-queue-others-bottom.png`） | 队列行数 = 1+其他版本数、首末行：**OCR 不数行**，由截图人工核对 + UI 用例/单测钉（`testMainPlayQueuesMainPlusOtherVersions`/`testOtherVersionRowQueuesOtherVersions`）；当前项高亮/喇叭图标不可 OCR → 以「播放页标题=卡片标题=队列首行」+ 截图为准。**当轮无其他版本**：首跑会红在 `r2-other-section` → 旧 manifest 改名 `manifest-attempt1.json`，换备选歌重跑一次（记录）；仍无 → 停并登记，不硬造 |
 | 3a | `r3a_nomatch` | 自动 + 非音乐声 | **没听出来**（独立态）：非音乐声→录满 12s→`这次没听出来` + `再听一次` + 提示「确认声源还在放」；无结果卡/无播放键/无失败态文案；历史不增、无录音 | 外部声源改放**说话声/白噪声**（中等音量、1 米内；不纯安静） | `M7_REC_R3A.json` | **11 条**（≥10）：`r3a-tab`/`r3a-idle-copy`/`r3a-listening`/`r3a-no-match`/`r3a-retry-visible`/`r3a-detail`/`r3a-no-result-title`/`r3a-no-evidence`/`r3a-no-play`/`r3a-no-channelfail`/`r3a-no-silent` | `r3a_nomatch/snapshot.json`：历史 == r2、收藏/搜索/旧版不变、无意外音频；6 张截图 | 不点「再听一次」（避免多消耗请求）；重试恢复由 UI `testNoMatchShowsRetry` + r4 手动链路覆盖。纯安静会落 tooQuiet（→ r3b 文案）；若现场非音乐声被某通道识别/失败 → 记录实际并换声源重试一次 |
-| 3b | `r3b_silent` | 自动（遮麦） | **几乎没听到声音**：暂停外部声源，手掌完全遮住底部麦克风/极小声→点麦克风→录满 12s 后校验 `peak < 0.008` → `几乎没听到声音` + `再试一次`；无结果卡/无播放键；历史不增、无录音、**0 通道请求** | 外部声源停；安静环境；遮麦 | `M7_REC_R3B.json` | **11 条**（≥10）：`r3b-tab`/`r3b-idle-copy`/`r3b-listening`/`r3b-silent`/`r3b-retry-visible`/`r3b-detail`/`r3b-no-result-title`/`r3b-no-evidence`/`r3b-no-play`/`r3b-no-channelfail`/`r3b-no-nomatch` | `r3b_silent/snapshot.json`：历史 == r2、数据不变、无意外音频；5 张截图 | `tooQuiet` 在录满后判定（引擎在 `stopCapture` 后检查 `peak`）；遮麦不彻底（仍录到外放声）会走识别 → 按实际记录并重新遮严重试一次；若落「这次没听出来」说明录到了环境声 → 换更安静处/遮严 |
+| 3b | `r3b_silent` | 自动（遮麦） | **几乎没听到声音**：暂停外部声源，手掌完全遮住底部麦克风/极小声→点麦克风→录满 12s 后 `RecognizeSilenceRule` 判静音（200ms 窗 AC-RMS ≥0.004 的有效时长 <1s；首尾各裁 0.5s）→ `几乎没听到声音` + `再试一次`；无结果卡/无播放键；历史不增、无录音、**0 通道请求**（6s 早问前同一判据，静音则 `recognize.early.kugou:skip-silent`、继续录满） | 外部声源停；安静环境；遮麦 | `M7_REC_R3B.json` | **11 条**（≥10）：`r3b-tab`/`r3b-idle-copy`/`r3b-listening`/`r3b-silent`/`r3b-retry-visible`/`r3b-detail`/`r3b-no-result-title`/`r3b-no-evidence`/`r3b-no-play`/`r3b-no-channelfail`/`r3b-no-nomatch` | `r3b_silent/snapshot.json`：历史 == r2、数据不变、无意外音频；5 张截图 | `tooQuiet` 在 6s 早问前与录满后都判（`RecognizeSilenceRule`；`0.008` 全域 peak 旧判据已删）；诊断页记 `recognize.capture:peak=…,rms=…,active=…` 供标定；遮麦不彻底（仍录到外放声）会走识别 → 按实际记录并重新遮严重试一次；若落「这次没听出来」说明录到了环境声 → 换更安静处/遮严 |
 | 3c | `r3c_offline` | **机主手动录屏**（飞行模式） | **通道失败**：飞行模式→识曲→点麦克风→录满 12s→`识别没成功` + 原因（`酷狗通道：…；网易通道：…`）+ `再试一次`；无假结果/无播放键；历史不增、无录音 | USB 在线拍 `before` 不必；飞行模式一开断 USB（M6 实测）；机主录屏 | 无 mtc 场景（手动录屏；见 §2.1） | **手动 manifest 10 条**（≥8）：`manual.video` + `manual.expect:识别没成功`/`酷狗通道`/`网易通道`/`检查网络`/`再试一次` + `manual.forbid:听出来了`/`识别依据`/`其他版本`/`播放这首歌` | `r3c_offline/manual-report.json`（`ok=true`）、`r3c_offline/manifest.json`、`r3c_offline/frames/*.png`；恢复 USB 后拍 `r3c_offline/snapshot.json`：历史 == r2、数据不变、无意外音频 | 离线整机失败；单通道定向失败真机难触发 → UI `testChannelFailureShowsReason`/`testNeteaseUnavailableDegradesToKugou` + 单测；原因文案按 `FailureCopy`（离线通常 `网络不可用，等网恢复后重试`；断言用 `酷狗通道`/`网易通道`/`检查网络` 保稳，实际原因看截图/报告）；开飞行后等 10 秒再操作；录屏前不要在线打开 App |
 | 4 | `r4` | 自动（无权限）+ **机主录屏**（开启后恢复） | **无权限引导 + 去设置**：系统设置关麦克风→点麦克风→`需要麦克风权限` + 引导（「设置 → JZ 音乐 → 麦克风」）+ 可见 `去设置` + `再试一次`；点 `去设置`→系统设置页（可见 `麦克风`）；**开启→回 App→再点→识别成功**（机主录屏） | 机主先在 设置→JZ 音乐→麦克风 **关**；外部声源已播（录屏恢复段用） | `M7_REC_R4.json` + 手动录屏（§2.2） | **自动 10 条**（≥9）：`r4-tab`/`r4-idle-copy`/`r4-permission-title`/`r4-open-settings-visible`/`r4-retry-visible`/`r4-permission-detail`/`r4-not-listening`/`r4-no-result`/`r4-tap-open-settings`/`r4-system-settings-mic`；**手动报告 9 条**：expect `需要麦克风权限`/`去设置`/`麦克风`/`听出来了`/`识别依据` + forbid `识别没成功`/`这次没听出来`/`几乎没听到声音` | `r4/manifest.json`（自动）、`r4/manual-report.json`（机主录屏）、`r4/manual-manifest.json`（可选留档）、`r4/frames/*.png`、`r4/snapshot.json`：历史 ∈ {r2, r2+1}、收藏/搜索/旧版不变、无意外音频；5 张自动截图 | 「去设置」打开的是 App 专属系统设置页；系统 UI HID 不稳 → 引导/跳转由自动轮，**开启→回 App 可识别**由机主录屏（`再试一次`/点舞台→结果）；首次弹窗在 r1 记录；若首次弹窗未观测到 → §8 如实记；手动录屏 expect 里 `麦克风` 同时命中引导文案与系统设置行 |
 | 5 | `r5` | 自动 + **外部声源晚 3 秒起播** | **时长消费 + 满时长双通道**：设置→识曲→`20 秒`→回识曲：右上 `听 20 秒`、倒计时 20；先点麦克风 → 约 3 秒后外部声源起播 → 6s 早问未命中 → 录满 20s → 酷狗+网易均请求 → 结果；恢复 12 秒（`听 12 秒`） | 外部声源**先暂停**、待命；操作者见 `[PASS] r5:r5-tap-mic` 后约 3 秒起播；在线 | `M7_REC_R5.json` | **24 条**（≥21）：`r5-tab-settings`/`r5-scroll-recognize`/`r5-settings-recognize`/`r5-tap-20`/`r5-tab-recognize`/`r5-duration-label`/`r5-idle-copy`/`r5-listening`/`r5-result-evidence`/`r5-result-title`/`r5-no-early`/`r5-no-nomatch`/`r5-no-channelfail`/`r5-remember-title`/`r5-tab-settings-2`/`r5-scroll-diag`/`r5-open-diag`/`r5-diag-early`/`r5-diag-kugou`/`r5-diag-netease`/`r5-scroll-recognize-restore`/`r5-tap-12`/`r5-tab-recognize-2`/`r5-restored-12` | `r5/snapshot.json`：`settings.recognizeSeconds == 12`（已恢复）、历史 ∈ {r4, r4+1}、收藏/搜索/旧版不变、无意外音频；13 张截图（含 `m7-r5-03-recognize-20.png`、`-04-listening-2s.png`、`-06-capture-end.png`、`-08-result.png`、`-09-diagnostics.png`、`-12-recognize-restored.png`） | 倒计时 20 的机器判据 = `听 20 秒` 按钮 + `正在聆听` + 截图（起始 20/进度环人工核对；精确秒数由 `RecognizePoliciesTests`/`RecognizeEngineTests` 钉）；早问/12s 窗的精确秒数也由单测钉，真机只验现象（`早命中` 不出现 + 两条通道都有请求）；若 3 秒延迟仍早命中（无 `recognize.channel.netease`）→ 加大延迟到 4–5 秒重试一次（记录实际延迟）；若结果无 `其他版本` 不要求 |
@@ -344,6 +353,21 @@ py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 099da8fb `
 | `r5` 数据/识曲设置滚动 | `scroll_to 聆听时长` 后小滑 `0.66→0.52` | r5/r8/cleanup | 防止「聆听时长」贴底导致分段控件在屏外 |
 | 诊断页条数/行高 | 全屏 OCR `recognize.*`；必要时 `region [0.0, 0.15, 1.0, 0.80]` | r1/r5/d16 | 诊断条目等宽小字；整屏 OCR 应可读；若漏字 → 对 `m7-r5-09-diagnostics.png` 加 region 放大重跑该 expect（或看截图人工核对，但 `r5-diag-*` 不降级） |
 
+### 4.2.1 真机 PROBE / 首跑实测定标（2026-12-16；坐标均为 1179×2556 归一化中心）
+
+| 项 | 实测 | 落地 |
+|---|---|---|
+| 识曲舞台（麦克风） | 整块中心 `(0.5,0.33)` 可点；PROBE 进入聆听，r1/r3a 同 | 维持 |
+| 结果卡标题 / 歌手 | 标题「晴天」`y=0.5456,x=0.340`；歌手「周杰伦」`y=0.5753`；专辑「叶惠美」`y=0.5974`；「原唱」徽标 `x=0.456,y=0.549` | r1/r2/r5/r6a 原 region（`[0.27,0.53,0.97,0.575]` / `[0.27,0.568,0.97,0.615]`）实测取到 `晴天` / `周杰伦`（`_rows_in` 按 y 分行，徽标/专辑不抢 `rows[0]`） |
+| 其他版本（两轮上滑 `0.74→0.42`，各 380ms/20 步） | 标题「其他版本」`y=0.236`；第 1 行标题 `y=0.279`（`(铃声版)`），第 2 行 `y=0.340`（`(伴奏)`），第 3 行 `y=0.402`（`(Live)`）；副标题比标题低约 0.024 | r2 去掉 `scroll_to`，固定两次上滑；`otherfirst` region `[0.12,0.255,0.60,0.305]`→`(铃声版)`，`otherrow` `[0.12,0.315,0.60,0.365]`→`(伴奏)`；`tap_row` 点第 2 行标题（`x≈0.176,y≈0.339`）；`_norm` 统一全/半角括号，使 `(伴奏)` 可在 MiniPlayer/播放页/队列命中 |
+| 收藏第 1 行 / MiniPlayer | 行标题「你比从前快乐」`y=0.247`；点 `(0.30,0.247)` 起播；MiniPlayer 标题 `y=0.845`；点 `(0.30,0.845)` 开播放页；暂停/播放图标 `x≈0.765–0.778,y≈0.855` | r7/r8 原坐标可用；r7 图标差分区改为 `0.756,0.846,0.790,0.874`（PROBE 播放→暂停 ratio 0.182） |
+| 播放页模式按钮 | 循环图标中心 `(0.225,0.860)`；原估 `(0.14,0.86)` 点空（4 次都停在「列表循环」）；`(0.225,0.86)` 实测 `列表循环→随机播放→心动模式→单曲循环→列表循环` | r8 4 处 tap 改 `(0.225,0.86)`；模式文本在顶部居中 `y=0.105`，region `[0.2,0.05,0.8,0.16]` 命中 |
+| 播放页收起 / 诊断返回 | 收起 `(0.107,0.104)` 实测回到结果页；诊断返回 `(0.08,0.09)` 实测回设置 | 维持 |
+| 诊断页 | `播放诊断` 入口 `y≈0.39`；进入后若此前播过歌，顶部是 `lyrics.outcome` 大条目（整段歌词），`recognize.*` 在下方；`scroll_to "recognize."` 后 `recognize.channel.kugou:ok=5`/`recognize.early.kugou:hit=5` 可 OCR | r1/r5 在诊断期望前加 `scroll_to "recognize."` + 截图；实测 r1 命中 |
+| 最近识过（idle 1 条） | 标题 `y=0.555`；第 1 条标题「晴天」`y=0.597`，歌手 `y=0.621` | r6a `oldtitle` region `[0.03,0.58,0.72,0.66]`→`晴天` |
+| 最近识过（结果页滚到底，1 条） | 标题 `y=0.705`；第 1 条标题 `y=0.747`、歌手 `y=0.770`；MiniPlayer 标题 `y=0.845` | 推断 2 条时滚到底：标题≈0.643、第 1 条≈0.685、第 2 条（旧首条）≈0.747；r6a `tap_row` region `[0.03,0.715,0.72,0.775]` 取第 2 条标题（避开第 1 条副标题与 MiniPlayer）；若现场布局偏移，按 `m7-r6a-07-history.png` 校正 |
+| 时长/数据设置滚动 | `scroll_to 聆听时长` 后可 `tap_text "12 秒"`（cleanup 实测 `12 秒 @y=0.604`）；`scroll_to 识曲历史` 直接可见数据三行，**不要再向下拖**（会甩回顶部） | r5/r8/cleanup 去掉多余上滑；r6b/cleanup 去掉 `scroll_to 识曲历史` 后的下拉 |
+
 ### 4.3 标识/文案与计划 §2.3 的差异（以实际代码为准；真机 OCR 用右侧实际值）
 
 | 项 | 计划 §2.3 | 实际代码（`RecognizeCopy`/`FailureCopy`/UI） | 处理 |
@@ -441,6 +465,80 @@ py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 099da8fb `
 - [x] **CI 四 job**：run #66（https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49774895469）；gates/logic/ipa success；simulator 首次排队 15 分钟被 GitHub 取消（未开始）→ `rerun-failed-jobs` 后 success；**UI 86 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（既有 74 + `RecognizeUITests` 12 全过）；logic success（本机 `swift-test.txt` 实测 `Executed 917 / 0 failures`）；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa`（4,149,913B；**IPA 预检**：三资产在 `Payload/JZMusicHelper.app/` 根、sha256 与源码一致；Info.plist 2.5.0(1)/麦克风文案/audio 后台/文件共享齐全）；识曲 6 张截图 `simulator/evidence-v3-shots/recognize/{listening,result,versions,no-match,no-permission,history}.png`（+ 既有 player/discover；workflow `recognize_wanted` 生效）。
 - [ ] 真机：按 §0–§3 执行；`evidence/v3-M7/device/recognize/**` 落盘；`py -3.14 tools/dev/m7_evidence_selftest.py` 绿（真实 v3-M7 项）；`evidence_v3.py --round v3-M7 --code-sha 099da8fb --device-slices recognize` 生成 `manifest.json` → `device/recognize` ok=true、38/40 checks 全 true、`first_captured_at ≥ commit_time`；冻结证据 → `S1-EVIDENCE-INDEX.md` / `judge-s1-request.md` → 独立裁判 → `judge-s1.md`。
 
-## 8 真机执行结果与新增发现（待下一段回填）
+## 8 真机执行结果与新增发现（2026-12-16；sweep 完成；仅 r3b 判红=软件缺陷，其余全部 PASS）
 
-> 回填内容：实际执行顺序/跳过项、每条判据证据（`manifest.device/recognize.checks` 计数：计划 38 含 probe；若做 dark/d16 → 40）、实际歌名/通道/徽标、早命中/双通道现象与延迟、`r1`/`r2` 重试次数与原因、请求预算实际消耗（完整识别次数/通道请求数）、`probe/NOTES.md` 坐标回填、首弹窗是否观测、`r7` 图标差分 `changed_ratio`、快照关键值（pre/r1/r6a/r6b/post 的历史、搜索、收藏、旧版、音频扫描）、发现与判据更正（不改口径才叫更正）、诚实缺口最终清单。
+### 8.1 已跑轮次（按实际执行顺序；被验产品代码 `099da8fb` 未改）
+
+| 轮次 | 结果 | 关键事实 / 证据 |
+|---|---|---|
+| 装包 | ✅ | CI #66 未签名包 `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa`（4,149,913B）→ 全能签局域网签名 `build/signed/JZ 音乐_2.5.0_20261216204511.ipa`（4,280,485B）→ `apps install` 成功；旧数据保留（旧版 `downloads.json` sha `cd4827913fb8…`、`Download/Music` 689 文件、收藏 `["你比从前快乐"]`） |
+| pre | ✅ | `13:07:39Z`：recognize 0 / search 0 / recent 0 / 12 秒 / system / 收藏 `你比从前快乐` / legacy `cd4827…` / 缓存全空 / `audio_files.present=false`、`unexpected=[]`；`known_audio` 单列旧版 `Heartbeat` 6、`SleepSounds` 3、`playback_cache_media` 0、`download_music` 689。基线清理用 `M7_REC_CLEANUP`（含 `cleanup-pause-playback`）在临时目录跑 25/25 PASS 后清发现页缓存再拍。 |
+| probe | ✅ 7/7 | 外部声源 = PC Realtek 扬声器（80%）循环播放《晴天》（15s 起 90s 片段）；识别 **晴天 / 周杰伦 / 叶惠美 / 原唱**；识别依据含「早命中」；诊断 `recognize.channel.kugou:ok=5`、`recognize.early.kugou:hit=5`、`recognize.resolve:main=1,others=10`，**无 netease**；历史 1（晴天）；「其他版本」10 个（铃声版/伴奏/Live/清柚/史詩版/吴雨霏/舟子/R&B版/抖音Remix/张信哲）；14 张截图；`probe_snapshot` 历史 1、audio clean。 |
+| r1 | ✅ 28/28（第 2 跑） | **attempt1**（24/27，留档 `r1/attempt1/`）：`r1-listening` 因 `allow-mic` 白等 4s + sleep 2.2s 被推到 tap+9s（已进「正在辨认」）；`r1-diag-*` 被 `lyrics.outcome` 大条目顶到屏外。→ 改场景时序（allow 0.8s、0.4s/0.6s）并加 `scroll_to "recognize."`。**attempt2**：`r1-listening` PASS；结果 `听出来了`/`识别依据`/早命中/`其他版本`/`播放这首歌`；`rectitle=晴天`、`recartist=周杰伦`；播放后 MiniPlayer=播放页=`晴天/周杰伦`；诊断 `recognize.channel.kugou:ok=5`、`recognize.early.kugou:hit=5`、无 netease；历史 1；`r1-allow-mic` 记「允许未出现」→ **首次弹窗未观测（装包前已授权）**；audio clean。 |
+| r2 | ✅ 29/29（第 3 跑） | **attempt1**（24/28，留档 `r2/attempt1/`）：两次固定上滑甩过头 + 括号版本名被 `expect_var` 截断。→ `scroll_to "其他版本" target_y=0.24±0.025`、`otherfirst=(铃声版)`/`otherrow=(伴奏)`、`expect_var` 加 `keep_suffix`。**attempt2**（28/29，留档 `r2/attempt2/`）：仅 `r2-alt-player-title` 全屏 OCR 把「晴天 (伴奏)」吞右括号（截图/队列/MiniPlayer 都正确）。→ 给该步补标题区 `region [0.20,0.50,0.85,0.62]`。**第 3 跑前清空识曲历史**（0 请求，恢复 `[晴天]` 状态）；**attempt3：29/29 PASS**；`otherfirst=(铃声版)`、`otherrow=(伴奏)`；主结果→MiniPlayer/播放页/队列首行+当前=主；点第 2 个其他版本（`tap_row` `(伴奏)` @0.181,0.336）→ MiniPlayer `晴天 (伴奏)`、播放页 `晴天 (伴奏)`、队列当前 `晴天 (伴奏)`、队列首行 `(铃声版)`；历史 1；search 0；收藏/旧版不变；audio clean。 |
+| r3a | ✅ 11/11 | 白噪声（50s 循环，amplitude 0.35）外放；`这次没听出来` + `再听一次` + `确认声源还在放`；无结果卡/无播放键/无通道失败/无太小声；历史仍 1（晴天）；search 0；收藏/旧版不变；audio clean；6 张截图。 |
+| r3b | ❌ 真机失败（4 次；软件问题） | 第 1 次 21:43 环境 VLF 污染（历史写入 VLF；已清历史 + 重跑 r2 恢复）；第 2/3/4 次均落「这次没听出来」（`noMatch`）而非「几乎没听到声音」。第 4 次：预暂停本机（a11y 确认 paused）、媒体音量 0、勿扰、PC 静音、手机放关闭抽屉+毛巾；PC 麦克风全程回录 mean -60.0dB / max -35.2dB；仍 `noMatch`（peak ≥ 0.008 → 走通道 → 无候选；历史保持 `[晴天]`、audio clean）。详见 `evidence/v3-M7/device/recognize/r3b_silent/FINDING-too-quiet.md` 与 §8.5。 |
+| r3c_offline | ✅ 手动录屏（手动 expect 全中） | 录屏 `manual/R3C.mov`（12-16 22:35，12,225,084B，86.2s）→ 58 帧；`识别没成功`/`酷狗通道`/`网易通道`/`检查网络`/`再试一次` 各 7 帧全中，forbid 0；实际原因 = `酷狗通道：网络不可用，等网恢复后重试；网易通道：网络不可用，等网恢复后重试。`；无假结果/无播放键/无假播放；`r3c_offline/snapshot.json` 历史 1 `[晴天]`、search 0、收藏/旧版不变、audio clean。1 次尝试（预算 12/15）。 |
+| r4 | ✅ 自动 10/10 + 手动 expect 全中 | 自动轮 `M7_REC_R4`（机主先关 设置→JZ 音乐→麦克风）：`需要麦克风权限`+`去设置`+`再试一次`+详情，不进入聆听/无结果；点 `去设置` → 系统设置页「JZ 音乐」/「麦克风」（截图 `m7-r4-01..04`）。机主录屏 `manual/R4.mov`（22:46，5,560,871B，51.1s）→ 35 帧：`需要麦克风权限`/`去设置`/`麦克风`/`听出来了`/`识别依据` 全中，forbid 0（无 识别没成功/这次没听出来/几乎没听到声音）；结果帧 晴天/原唱/周杰伦/叶惠美，识别依据 `酷狗·早命中`。`r4/snapshot.json` 历史 1（同曲去重）`[晴天]`、search 0、收藏/旧版不变、audio clean。1 次尝试（预算 13/15）。 |
+| r5 | ✅ 25/25 | 设置 20 秒 → 识曲 `听 20 秒`；`[PASS] r5-tap-mic` 后 3.2s PC 外放《晴天》→ 6s 早问未中：诊断 `recognize.early.kugou:miss`、`recognize.channel.kugou:ok=3`、`recognize.channel.netease:ok=3`；结果 `听出来了`/无`早命中`；恢复 12 秒；`r5/snapshot.json` `recognizeSeconds=12`、历史 1 `[晴天]`、search 0、收藏/旧版不变、audio clean。1 次尝试（预算 14/15）。 |
+| r6a | ✅ 19/19（第 2 跑） | **attempt1**（17/19，留档 `r6a_history/attempt1/`）：识别《稻香》成功、历史 `[晴天]→[稻香,晴天]`（+1），但固定 region 的 `tap_row` 点到了「最近识过」标题（实际起播第 1 条稻香），`r6a-mini-history`/`r6a-player-history` 红——判为**场景点击落点**问题（点第 2 条历史行对照：MiniPlayer 切「晴天」）。→ 给 `mtc_runner` 加 `tap_var`（按记住的 `oldtitle` 精确匹配行），`M7_REC_R6A.json` 改用它；**attempt2**（批准 16 后）：`oldtitle=稻香`、识别《七里香》、`tap_var` 点中「稻香」@(0.078,0.759)；MiniPlayer/播放页=稻香；队列=历史整列（`来自识曲`、首行=七里香）；历史 `[七里香,稻香,晴天]`（before 2 → after 3，+1）；search 0、收藏/旧版不变、audio clean。预算 +2（attempt1+2，合计 16/16）。 |
+| r6b_clear | ✅ 15/15 | 设置→数据 `识曲历史` 清空→`确认清空`（弹层 `清空 3 首识曲历史？`）→ `0 首`；回识曲空态 `第一次用？`+3 条提示；`r6b_clear/snapshot.json` 历史 0、search 0、收藏/旧版不变、audio clean。0 次尝试。 |
+| r7 | ✅ 27/27 + 2 diff | 收藏《你比从前快乐》起播→进识曲点麦克风→本机播放暂停（`mini-toggle-pause` changed_ratio 0.182）；取消/切 Tab/开播放页三次都在 ~2s 内回 idle、无结果；回收藏再播（`mini-toggle-resume` 0.182）；`r7/snapshot.json` 历史 0、search 0、收藏/旧版不变、audio clean。0 次尝试（均 <6s 取消）。 |
+| r8 | ✅ 38/38（第 2 跑） | **attempt1**（37/38，留档 `r8/attempt1/`）：`r8-settings-recognize` 红——`scroll_to 聆听时长` 的 OCR 看到 y=0.23，但设置长页惯性继续滚，1.3s 后截屏已到播放缓存区（场景时序，不是产品）；→ 该 `scroll_to` 改 `target_y=0.5,tol=0.08`。**attempt2**：五 Tab、深色/跟随系统、无旧占位、播放页四模式 `列表循环→随机播放→心动模式→单曲循环→列表循环`、设置 `聆听时长 12 秒`、数据 `识曲历史 0 首`；`r8/snapshot.json` appearance system、12 秒、历史 0、search 0、收藏/旧版不变、audio clean。0 次尝试。 |
+| cleanup | ✅ 25/25 | `cleanup-pause-playback`→设置：跟随系统、清空播放缓存（确认）、识曲 12 秒、清空识曲历史/最近播放/搜索历史（各确认）→ `0 首`/`0 条`；回识曲空态；`device_discover_evidence.py --clean-cache` → `cleanup/clean-cache.json` ok=true。0 次尝试。 |
+| post | ✅ | `post/snapshot.json` 与 `pre` 一致：appearance system、recognizeSeconds 12、识曲历史 0、搜索 0、最近 0、收藏 `["你比从前快乐"]`、legacy sha `cd4827…`、文件数 `{Download/Music:689, Download/Cover:688, Download/Lyrics:671}`、`audio_files.present=false`、unexpected/recording_only_in_known/scan_errors 全空、发现页/图片/URL 缓存全空。 |
+
+**请求预算（实际，最终）**：完整识别尝试 **16/16** = probe 1、r1 2、r2 3（含 2 次场景/OCR 校正重跑 + 1 次清历史后恢复）、r3a 1、r3b 4（1 次环境污染 + 3 次 noMatch；均发了通道请求）、r3c 1、r4 1、r5 1、r6a 2（attempt1 误靶 + attempt2）。`dark`/`d16` 不做（skipped）。老板批准 14 → 15 →（r6a 误靶后）16。**全部剩余轮次已跑完，0 次新增识别请求；不再外发。**
+
+### 8.2 当前停点（真机 sweep 完成；下一步=修 r3b 的新 build 轮次）
+
+- 真机 sweep 已跑完（除可选 `dark`/`d16` skipped）：`pre → probe → r1(第2跑) → r2(第3跑) → r3a → r3b(4 次，红) → r3c(手动) → r4(自动+手动) → r5 → r6a(第2跑) → r6b → r7 → r8(第2跑) → cleanup → post`；预算 16/16 用尽。
+- **本 build（099da8fb）不能绿交付**：唯一产品缺陷 = r3b `tooQuiet` 不可达（§8.5）；其余轮次全 PASS、`post == pre`、无录音、无假结果、搜索/收藏/旧版未动。
+- **未生成最终 manifest/未送裁判**：`m7_evidence_selftest.py` 合成测试全 PASS（真实 v3-M7 入口预期红：r3b 轮非 PASS + `r3_silent_copy`；另有 `r6_history_tap_play` —— r6a 当前 `before.json` count=2（attempt1 副产物）≠ r5 count=1，属本 build 证据链副作用，行级判据 attempt2 19/19 全绿；新 build 重跑可恢复干净链）。`evidence/v3-M7/manifest.json` 尚未生成/未冻结，等修复后的新 build 重跑。
+- **下一轮（新 build）**：`tooQuiet` 修复已落码（见 §8.6：`RecognizeSilenceRule` + 6s 静音不发请求 + 诊断 + 单测；本机 `swift test` 927/0、20 闸 + 20 考试全绿）→ 待 commit/push/CI/新包 → **按时间链规矩（所有真机证据 `captured_at ≥ code commit_time`），新代码 commit 后本 build 全部真机证据失效，需在新包上重跑整套真机轮次（含 r3c/r4 手动录屏；预计至少 16 次识别尝试，需老板另批预算）** → manifest → 独立裁判。
+- 本 build 真机阶段**未改产品代码**；只改取证工具/场景：`mtc_runner.tap_var`（+ `m7_evidence_selftest.RECORDING_TYPES` 纳入 `tap_var`）、`M7_REC_R6A.json`（tap_row→tap_var）、`M7_REC_R8.json`（scroll_to 改 `target_y=0.5,tol=0.08`）；更早的校正见 §8.3。
+
+### 8.3 真机发现 / 判据校正（均不改产品代码，已同步 §0.1/§4.2.1）
+
+1. 自动续播污染 recent → cleanup 加暂停；pre/post 前杀 App。
+2. 旧版 `Heartbeat`/`SleepSounds` 缓存被 `audio_files` 误收 → 归类 `known_audio`；`unexpected` 口径不变。
+3. `r7` 图标差分默认区过宽（ratio 0.0184 < 0.02）→ 收紧到 `0.756,0.846,0.790,0.874`（PROBE ratio 0.182）。
+4. 场景滚动/OCR：去掉 r6b/cleanup 的 `scroll_to 识曲历史` 后下拉与 r5/r8/cleanup 的额外上滑；r2 改用 `target_y` 精确定位；`_norm` 统一全/半角括号；`expect_var` 支持 `keep_suffix`（默认行为不变）。
+5. 诊断页 `lyrics.outcome` 顶屏 → r1/r5 加 `scroll_to "recognize."`。
+6. R1 时序：allow-mic 由 4s→0.8s、前后 sleep 缩短；首次弹窗未观测（装包前已授权）。
+7. 系统当前为深色（`跟随系统` 渲染为深色）；浅色结果卡/其他版本/历史有模拟器 6 张截图互补；r8 的「深色」显式选择与「跟随系统」设备上同为深色外观——未另切系统浅色（避免新增手工项），登记在诚实限制。
+8. **r3b 场景改「预暂停、不 launch」**：实测 App 启动会按 `PlaybackSnapshot` 自动续播，且 `launch` 会把已暂停的播放重新拉起（a11y 从「播放, 按钮」变回「暂停, 按钮」）；故 `M7_REC_R3B.json` 去掉开头 `launch + sleep 8000`，改为外部先启动并暂停本机、a11y 确认 `播放, 按钮` 后从识曲 Tab 开始。该改动只影响 r3b 场景（判据 id 不变）；第 4 次实测通过该方式排除了本机播放。
+9. **r6a 点击落点漂移（场景问题，非产品）**：滚到底后固定 region（0.715–0.775）落在「最近识过」标题而非第 2 条历史行 → 起播第 1 条（稻香），2 条红。**对照**：无识别请求下直接点「晴天」行，MiniPlayer 立即切「晴天」，确认点行=历史整列起播有效。→ 新增 `tap_var` 步骤（按记住的 `oldtitle` 精确匹配行、按 y 取 index），`M7_REC_R6A.json` 改用它；`m7_evidence_selftest.RECORDING_TYPES` 纳入 `tap_var`；实跑点到「稻香」行并起播。
+10. **r8 设置页 `scroll_to` 惯性**：`scroll_to 聆听时长` OCR 命中（y=0.23）后长页惯性继续滚，1.3s 后截屏变成播放缓存区 → 场景时序问题。→ `target_y=0.5`、`tol=0.08` 慢速短拖固定；重跑 38/38。
+11. **r5 外部声源晚 3.2s**：`m7_audio_runner.py --trigger r5-tap-mic --delay 3.2`，实测 `recognize.early.kugou:miss`、酷狗/网易均请求（ok=3/ok=3），无「早命中」。
+12. **r3c/r4 录屏解析**：`manual/R3C.mov`（58 帧）与 `manual/R4.mov`（35 帧）由 `discover_manual_verify.py` 抽帧，报告 `ok=true`；实际失败原因/结果帧按 §8.1 记录。
+13. **r6a attempt1 副作用（证据链）**：attempt1 成功识别《稻香》使历史从 1 变 2，attempt2 的 `before.json` count=2 ≠ r5 count=1 → `evidence_v3` 的 `r6_history_tap_play` 在本 build 红；功能判据（history +1、点第 2 条=整列、队列/当前）在 attempt2 全绿。**未改证据判据**；等新 build 重跑恢复干净链（`r6a_history/attempt1/` 留档）。
+
+### 8.4 诚实缺口（截至 23:20）
+
+- **r3b 真机失败（软件问题；已落码修复，待新 build 复测）**：`tooQuiet`（几乎没听到声音）在真机安静房间/遮麦下无法触发；4 次尝试均未通过。修复见 §8.6；**本片不能以当前 `099da8fb` 包全绿交付，修后需新 build 整套真机重跑。**
+- **本 build 证据链**：`r6a_history/before.json` count=2（r6a attempt1 副产物）≠ r5 count=1 → `r6_history_tap_play` 证据检查红；行级判据 attempt2 19/19 全绿。未改证据判据；新 build 重跑恢复。最终 manifest 未生成/未冻结。
+- 首次麦克风权限弹窗**未观测**（装包前已授权；r4 只覆盖「关闭→去设置→开启」）。
+- 识别成功率不做统计门；本片为链路/闸/可解释失败取证。
+- 未做 `dark`（预算）与 `d16`（需降级包）；`dark` 缺省登记 skipped；深色结果卡/其他版本/历史仅模拟器覆盖。
+- 系统深色导致 r8 无「浅色→深色」对照（模拟器浅色互补）；r8 idle/空态深色已截图。
+- 未做：最终证据包/独立裁判（等修复后新 build 重跑）。
+- r1/r2/r6a/r8 attempt 留档在各自 `attempt*/`；r3b 4 次留档（其中第 3 次截图被第 4 次覆盖）。
+
+### 8.5 r3b 真机失败：`tooQuiet` 不可达（软件缺陷；已修，见 §8.6）
+
+- **现象**：安静房间 + 遮麦/抽屉毛巾 + 预暂停本机 + 媒体音量 0 + 勿扰 + PC 静音，r3b 仍显示「这次没听出来 / 确认声源还在放…音量别太小」，而不是「几乎没听到声音 / 再试一次」。
+- **代码事实**：`RecognizeAudioCaptureLive` 对整段采集取 `peak = max(|sample|)`；`RecognizeEngine` 仅当 `final.peak < RecognizePolicies.silencePeakThreshold`（`0.008`，约 -41.9dBFS）才 `tooQuiet`；否则送两通道，无候选 → `noMatch`。
+- **证据**：第 4 次（22:19）本机已暂停（a11y 确认）、媒体 0、勿扰、PC 音量为 0、抽屉+毛巾；PC 麦克风 100s 回录 `mean -60.0dB / max -35.2dB`（单次瞬态已高于 -41.9dB 阈值）→ 仍 `noMatch`；历史保持 `[晴天]`、audio clean、无假结果。第 2/3 次亦为 `noMatch`；第 1 次为环境 VLF 污染（识别成 `VLF / DeeJay Rave`，后清历史重跑 r2 恢复）。
+- **推断**：全局 peak 对单次瞬态（引擎启停 click、布/抽屉摩擦、环境单响、底噪/AGC、本机暂停尾音）过于敏感；`tooQuiet` 在真实安静房间事实上不可达，静音场景却给出「音量别太小/确认声源还在放」的误导文案。模拟器 `quiet` 用合成 PCM（peak 0.001）掩盖了该问题。
+- **建议修复（下一轮，未在真机阶段改码）**：改用稳健能量判据（忽略首尾瞬态 + RMS/超阈帧占比，或合理抬高阈值并实测标定）；诊断记录 `capture peak/rms`；单测补「安静+单次瞬态→tooQuiet」「小音量语音→不误判」；重建/CI/出包后重跑 r3b 及受影响证据。
+- **留档**：`evidence/v3-M7/device/recognize/r3b_silent/{manifest.json,m7-r3b-*.png,run.log,snapshot.json,room-monitor.txt,FINDING-too-quiet.md}`；`attempt1-polluted/`、`attempt2-nomatch/`；第 3 次截图被第 4 次覆盖（见 FINDING）。
+
+### 8.6 r3b 修复（2026-12-16；代码已落码，待新 build 真机复测）
+
+- **判据**（JZCore `RecognizeSilenceRule`，`Sources/JZCore/RecognizeSilence.swift`）：200ms 窗去直流 AC-RMS；窗 RMS ≥ `silenceWindowRMSThreshold=0.004`（-48dBFS，旧安卓实测线）记有效窗；首尾各裁 `silenceEdgeTrimSeconds=0.5`；有效窗累计（按窗数）< `silenceMinimumActiveSeconds=1` → tooQuiet。**删除** `silencePeakThreshold=0.008` 单一 peak 判据（一次瞬态不再解锁通道）。整段 AC-RMS / 有效时长供诊断。
+- **6s 早问门卫**：`RecognizeEngine` 在 6s 用同一判据；静音 → `recognize.early.kugou:skip-silent`、不请求、继续录满（晚起播声源仍能在满时长那轮识别；r3b 静音真正 **0 通道请求**——旧实现 6s 必发 1 次酷狗请求）。录满后记 `recognize.capture:peak=…,rms=…,active=…`（内存 ring，不落盘）再判 tooQuiet。
+- **测试**：新增 `RecognizeSilenceTests`（8 条：静音/单次瞬态/首尾瞬态/持续小音量/阈值边界/直流/过短/3s 有声）；`RecognizeEngineTests` 改 `testTooQuietFailsAndThresholdBoundaryPasses`（静音 0 请求 + 边界走通道）、增 `testSingleClickDoesNotUnlockChannels`、`testQuietEarlySnapshotSkipsAskButAudibleFullStillQueriesBoth`；测试夹具 PCM 改为交替 AC 方波（旧常量字节是直流，AC-RMS=0）。`testRecognizePoliciesNormalizeAndConstants` 断言新策略值。**本机 `swift test` 927 / 0 failures（基线 917→927，0 skip）；20 闸 + 20 考试全绿（含 G24）**。
+- **影响面**：只动识曲静音判定与 6s 早问是否发请求；采集/通道/结果闸/UI/文案/其它模块未动；demo `quiet`（PCM 幅度 16/32768）仍判太小声。
+- **待**：commit/push → CI 四 job → 取新包签名 → **新包整套真机轮次（含 r3c/r4 手动录屏；需老板新批预算）**。旧 `r3b_silent/` 第 4 次留档先复制到 `attempt4-nomatch/` 再重跑。
+
