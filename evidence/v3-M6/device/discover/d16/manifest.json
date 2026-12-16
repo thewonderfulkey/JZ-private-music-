@@ -1,0 +1,136 @@
+{
+  "case": "M6_DISC_D16",
+  "captured_at": "2026-12-16T11:52:32+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d16-top-title",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "d16-top-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.0941, 0.0955]）"
+    },
+    {
+      "id": "d16-top-artists",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d16-top-artists"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.1315, 0.4231]）"
+    },
+    {
+      "id": "d16-no-myplaylists",
+      "step": {
+        "t": "expect_no_text",
+        "text": "我的歌单",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d16-no-myplaylists"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「我的歌单」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d16-no-guess",
+      "step": {
+        "t": "expect_no_text",
+        "text": "猜你喜欢",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d16-no-guess"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「猜你喜欢」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d16-no-failure",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d16-no-failure"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 11:52 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 编辑精选最新J-POP热歌，每周更新 / 一周日语上新→"
+    },
+    {
+      "id": "d16-no-stale",
+      "step": {
+        "t": "expect_no_text",
+        "text": "刚才没刷新成功",
+        "id": "d16-no-stale"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「刚才没刷新成功」；本屏 OCR: 11:52 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 优质华语新歌，每周精选推荐 / 华语速爆新歌→"
+    },
+    {
+      "id": "d16-detail-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d16-detail-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1692, 0.2913]）"
+    },
+    {
+      "id": "d16-detail-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机",
+        "id": "d16-detail-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机」（随机 @[0.3927, 0.2913]）"
+    },
+    {
+      "id": "d16-detail-count",
+      "step": {
+        "t": "expect_text",
+        "text": "首",
+        "id": "d16-detail-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「首」（20首·网易歌单·云音乐官方歌单 @[0.5925, 0.1993]）"
+    },
+    {
+      "id": "d16-detail-source",
+      "step": {
+        "t": "expect_text",
+        "text": "网易歌单",
+        "id": "d16-detail-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易歌单」（20首·网易歌单·云音乐官方歌单 @[0.5925, 0.1993]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d16\\m6-d16-01-banner-a.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\m6-d16-02-banner-b.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\m6-d16-03-banner-detail.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\M6_DISC_D16_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\m6-d16-04-back-discover.png"
+  ]
+}

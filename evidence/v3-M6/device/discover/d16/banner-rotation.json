@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-16T03:52:42+00:00",
+  "shots": [
+    "evidence\\v3-M6\\device\\discover\\d16\\m6-d16-01-banner-a.png",
+    "evidence\\v3-M6\\device\\discover\\d16\\m6-d16-02-banner-b.png"
+  ],
+  "region": [
+    0.0,
+    0.1,
+    1.0,
+    0.4
+  ],
+  "banner_count": 4,
+  "reduce_motion": false,
+  "expected_auto_advance": true,
+  "single_banner": false,
+  "changed": true,
+  "changed_pixel_ratio": 0.3494,
+  "mean_abs_diff": 19.98
+}

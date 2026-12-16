@@ -1,0 +1,70 @@
+{
+  "kind": "banner",
+  "captured_at": "2026-12-16T03:52:41+00:00",
+  "source_sha256": "ec9eeb94029a60e7b8dc593472524468490fec955681564dc07bc8a264d01e65",
+  "cache_sha256": "292ff1eed76563d12b5ee1b3fd6e642b79e2b13b15e99838bc4bafa42cded16b",
+  "cache_count": 4,
+  "source_usable_count": 4,
+  "count_match": true,
+  "titles_match": true,
+  "image_urls_match": true,
+  "playlist_ids_match": true,
+  "first_mismatch": null,
+  "ok": true,
+  "cache_titles": [
+    "歌单",
+    "歌单",
+    "歌单",
+    "歌单"
+  ],
+  "source_titles": [
+    "歌单",
+    "歌单",
+    "歌单",
+    "歌单"
+  ],
+  "cache_head": [
+    {
+      "imageURL": "https://p1.music.126.net/pLEjZFv9gtUOT3leBiQVEg==/109951169664487705.jpg",
+      "title": "歌单",
+      "playlistID": "2819914042"
+    },
+    {
+      "imageURL": "https://p1.music.126.net/uE3Plj0H0aniKkKffs7bjg==/109951169664464851.jpg",
+      "title": "歌单",
+      "playlistID": "924680166"
+    },
+    {
+      "imageURL": "https://p1.music.126.net/EalTjz-0BADuEDYFMghUfA==/109951169664482782.jpg",
+      "title": "歌单",
+      "playlistID": "2859291447"
+    },
+    {
+      "imageURL": "https://p1.music.126.net/oRND1RziUgkrYBuSFgz5yQ==/109951169664471894.jpg",
+      "title": "歌单",
+      "playlistID": "2859214503"
+    }
+  ],
+  "source_head": [
+    {
+      "imageURL": "https://p1.music.126.net/pLEjZFv9gtUOT3leBiQVEg==/109951169664487705.jpg",
+      "title": "歌单",
+      "playlistID": "2819914042"
+    },
+    {
+      "imageURL": "https://p1.music.126.net/uE3Plj0H0aniKkKffs7bjg==/109951169664464851.jpg",
+      "title": "歌单",
+      "playlistID": "924680166"
+    },
+    {
+      "imageURL": "https://p1.music.126.net/EalTjz-0BADuEDYFMghUfA==/109951169664482782.jpg",
+      "title": "歌单",
+      "playlistID": "2859291447"
+    },
+    {
+      "imageURL": "https://p1.music.126.net/oRND1RziUgkrYBuSFgz5yQ==/109951169664471894.jpg",
+      "title": "歌单",
+      "playlistID": "2859214503"
+    }
+  ]
+}
