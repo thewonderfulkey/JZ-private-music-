@@ -1,0 +1,294 @@
+{
+  "case": "M6_DISC_D17",
+  "captured_at": "2026-12-16T11:55:09+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d17-title",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "d17-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.0941, 0.0955]）"
+    },
+    {
+      "id": "d17-search-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索歌曲",
+        "id": "d17-search-entry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3253, 0.1498]）"
+    },
+    {
+      "id": "d17-no-myplaylists-top",
+      "step": {
+        "t": "expect_no_text",
+        "text": "我的歌单",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d17-no-myplaylists-top"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「我的歌单」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d17-no-guess-top",
+      "step": {
+        "t": "expect_no_text",
+        "text": "猜你喜欢",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d17-no-guess-top"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「猜你喜欢」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d17-no-editor-top",
+      "step": {
+        "t": "expect_no_text",
+        "text": "编辑精选",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d17-no-editor-top"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「编辑精选」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d17-order-artists",
+      "step": {
+        "id": "d17-order-artists"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「歌手大全」@y=0.42"
+    },
+    {
+      "id": "d17-artists-module",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d17-artists-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.1315, 0.4231]）"
+    },
+    {
+      "id": "d17-order-recent",
+      "step": {
+        "id": "d17-order-recent"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最近播放」@y=0.63"
+    },
+    {
+      "id": "d17-recent-module",
+      "step": {
+        "t": "expect_text",
+        "text": "最近播放",
+        "id": "d17-recent-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近播放」（最近播放 @[0.131, 0.6311]）"
+    },
+    {
+      "id": "d17-no-myplaylists-mid",
+      "step": {
+        "t": "expect_no_text",
+        "text": "我的歌单",
+        "id": "d17-no-myplaylists-mid"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「我的歌单」；本屏 OCR: 11:53 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 编辑精选最新欧美热歌，每周更新 / 一周欧美上新→"
+    },
+    {
+      "id": "d17-order-new",
+      "step": {
+        "id": "d17-order-new"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「最新单曲」@y=0.20"
+    },
+    {
+      "id": "d17-new-module",
+      "step": {
+        "t": "expect_text",
+        "text": "最新单曲",
+        "id": "d17-new-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新单曲」（最新单曲 @[0.131, 0.1117]）"
+    },
+    {
+      "id": "d17-order-kuwoHot",
+      "step": {
+        "id": "d17-order-kuwoHot"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「酷我热歌榜」@y=0.32"
+    },
+    {
+      "id": "d17-kuwo-module",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d17-kuwo-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1522, 0.3185]）"
+    },
+    {
+      "id": "d17-order-neteaseHot",
+      "step": {
+        "id": "d17-order-neteaseHot"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「网易热歌榜」@y=0.36"
+    },
+    {
+      "id": "d17-netease-module",
+      "step": {
+        "t": "expect_text",
+        "text": "网易热歌榜",
+        "id": "d17-netease-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易热歌榜」（网易热歌榜 @[0.1544, 0.2883]）"
+    },
+    {
+      "id": "d17-order-bilibili",
+      "step": {
+        "id": "d17-order-bilibili"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「Bilibili全站音乐榜」@y=0.32"
+    },
+    {
+      "id": "d17-bili-module",
+      "step": {
+        "t": "expect_text",
+        "text": "Bilibili全站音乐榜",
+        "id": "d17-bili-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「Bilibili全站音乐榜」（Bilibili全站音乐榜 @[0.2201, 0.2277]）"
+    },
+    {
+      "id": "d17-order-square",
+      "step": {
+        "id": "d17-order-square"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「歌单广场」@y=0.38"
+    },
+    {
+      "id": "d17-square-module",
+      "step": {
+        "t": "expect_text",
+        "text": "歌单广场",
+        "id": "d17-square-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌单广场」（歌单广场 @[0.1315, 0.377]）"
+    },
+    {
+      "id": "d17-square-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我歌单",
+        "id": "d17-square-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我歌单」（1758张·酷我歌单 @[0.1713, 0.3981]）"
+    },
+    {
+      "id": "d17-no-myplaylists",
+      "step": {
+        "t": "expect_no_text",
+        "text": "我的歌单",
+        "id": "d17-no-myplaylists"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「我的歌单」；本屏 OCR: 100 / 爱错 / 17 / 44.1万热 / 王力宏 / 恋人"
+    },
+    {
+      "id": "d17-no-guess",
+      "step": {
+        "t": "expect_no_text",
+        "text": "猜你喜欢",
+        "id": "d17-no-guess"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「猜你喜欢」；本屏 OCR: 100 / 爱错 / 17 / 44.1万热 / 王力宏 / 恋人"
+    },
+    {
+      "id": "d17-no-editor",
+      "step": {
+        "t": "expect_no_text",
+        "text": "编辑精选",
+        "id": "d17-no-editor"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「编辑精选」；本屏 OCR: 100 / 爱错 / 17 / 44.1万热 / 王力宏 / 恋人"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-01-top.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-02-artists.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-03-recent.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-04-new.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-05-kuwo.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-06-netease.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-07-bili.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-08-square.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_30.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\M6_DISC_D17_probe_31.png",
+    "evidence\\v3-M6\\device\\discover\\d17\\m6-d17-09-bottom.png"
+  ]
+}
