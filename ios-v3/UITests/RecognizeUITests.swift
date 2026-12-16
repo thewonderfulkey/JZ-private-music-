@@ -41,8 +41,8 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 1. 倒计时 / 取消 / 切离 Tab 自动停 / 听 N 秒菜单（ok；S1-1、S1-9）
 
     func testRecognizeStartsCountdownAndCancels() {
-        // tick 放慢到 1s：让「还能听 20 秒 / 12 秒」可稳定读取；取消发生在早问之前。
-        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "1000"])
+        // tick 放慢到 8s：XCUITest 查询/截图有 2–4s 开销，仍能稳定读到「还能听 20 秒」与首值 20；取消发生在早问之前。
+        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "8000"])
 
         // 舞台状态容器 + 单按钮语义（idle：开始）
         XCTAssertTrue(element("recognize.stage.state").waitForExistence(timeout: 8),
@@ -109,6 +109,7 @@ final class RecognizeUITests: XCTestCase {
 
     func testMainPlayQueuesMainPlusOtherVersions() {
         launch(scenario: "ok")
+        tapStage()
         XCTAssertTrue(waitForResultCard(), "识曲没有出结果卡")
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.resultTitle),
                       "结果态标题应为「听出来了」，实际：\(element("recognize.status.title").label)")
@@ -165,6 +166,7 @@ final class RecognizeUITests: XCTestCase {
 
     func testOtherVersionRowQueuesOtherVersions() {
         launch(scenario: "ok")
+        tapStage()
         XCTAssertTrue(waitForResultCard(), "识曲没有出结果卡")
 
         let count = reveal("recognize.other.count")
@@ -199,6 +201,7 @@ final class RecognizeUITests: XCTestCase {
 
     func testClipIsNotChosenAsMain() {
         launch(scenario: "clip")
+        tapStage()
         XCTAssertTrue(waitForResultCard(), "clip 场景没有出结果卡")
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.resultTitle),
                       "clip 场景结果态标题不对：\(element("recognize.status.title").label)")
@@ -231,6 +234,7 @@ final class RecognizeUITests: XCTestCase {
 
     func testCoverFallsBackToPlatformOriginal() {
         launch(scenario: "cover")
+        tapStage()
         XCTAssertTrue(waitForResultCard(), "cover 场景没有出结果卡")
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.resultTitle),
                       "cover 场景结果态标题不对：\(element("recognize.status.title").label)")
@@ -265,6 +269,7 @@ final class RecognizeUITests: XCTestCase {
 
     func testSameNameOtherSingerDoesNotAutoplay() {
         launch(scenario: "singer")
+        tapStage()
         XCTAssertTrue(waitForResultCard(), "singer 场景没有出结果卡")
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.resultTitle),
                       "singer 场景结果态标题不对：\(element("recognize.status.title").label)")
@@ -311,7 +316,8 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 7. 没听出来：独立态 + 再听一次（nomatch；S1-3/S1-10）
 
     func testNoMatchShowsRetry() {
-        launch(scenario: "nomatch")
+        // tick 0.7s：首次 12 拍约 8.4s 出「没听出来」；重试后留 8.4s 窗口给「再点舞台取消」（XCUITest 查询有 2–4s 开销）。
+        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "700"])
         tapStage()
         XCTAssertTrue(waitForStatusTitle("这次没听出来", timeout: 14),
                       "没听出来态标题不对，实际：\(element("recognize.status.title").label)")
@@ -438,6 +444,7 @@ final class RecognizeUITests: XCTestCase {
     func testHistoryAppearsPlaysAndClears() {
         // 启动清一次历史（仍走真实 LibraryStore），让「第 0 行 = 刚识别的主结果」确定。
         launch(scenario: "ok", extra: ["JZ_RECOGNIZE_RESET_HISTORY": "1"])
+        tapStage()
         XCTAssertTrue(waitForResultCard(), "识曲没有出结果卡")
         XCTAssertTrue(waitForStatusTitle(RecognizeUITests.resultTitle),
                       "结果态标题不对：\(element("recognize.status.title").label)")
