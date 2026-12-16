@@ -267,12 +267,15 @@
   {
     "t": "scroll_to",
     "text": "其他版本",
-    "max": 4,
-    "id": "r2-scroll-others"
+    "max": 10,
+    "target_y": 0.24,
+    "tol": 0.025,
+    "id": "r2-scroll-others",
+    "note": "真机校准：两轮固定上滑动量不稳（第 1 跑甩到 (伴奏) 行）；改为把「其他版本」标题滚到 y=0.24±0.025，使第 1/2 行稳定落在 y≈0.282/0.344"
   },
   {
     "t": "sleep",
-    "ms": 1000
+    "ms": 600
   },
   {
     "t": "shot",
@@ -286,38 +289,49 @@
   {
     "t": "remember_var",
     "region": [
-      0.04,
-      0.55,
-      0.96,
-      0.63
+      0.12,
+      0.255,
+      0.6,
+      0.31
     ],
     "index": 0,
     "min_len": 2,
     "var": "otherfirst",
-    "id": "r2-remember-other-first"
+    "id": "r2-remember-other-first",
+    "note": "PROBE 校准：两次上滑后「其他版本」标题在 y≈0.236，第 1 行标题 y≈0.279；取 x≥0.12 只记括号版本名，避开共用歌名「晴天」"
   },
   {
     "t": "remember_var",
     "region": [
-      0.04,
-      0.63,
-      0.96,
-      0.71
+      0.12,
+      0.315,
+      0.6,
+      0.372
     ],
     "index": 0,
     "min_len": 2,
     "var": "otherrow",
-    "id": "r2-remember-other-second"
+    "id": "r2-remember-other-second",
+    "note": "PROBE 校准：第 2 行标题 y≈0.340"
   },
   {
     "t": "shot",
     "name": "m7-r2-11-others-before-tap"
   },
   {
-    "t": "tap",
-    "x": 0.3,
-    "y": 0.67,
-    "note": "TBD 坐标：第 2 个其他版本行（点行起播其他版本整列；PROBE/r2 截图校准）"
+    "t": "tap_row",
+    "region": [
+      0.12,
+      0.315,
+      0.6,
+      0.372
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "othertap",
+    "pick": "title",
+    "id": "r2-tap-other",
+    "note": "PROBE 校准：tap_row 点第 2 个其他版本行标题（y≈0.341）"
   },
   {
     "t": "sleep",
@@ -336,7 +350,9 @@
       0.8,
       0.96
     ],
-    "id": "r2-mini-other"
+    "id": "r2-mini-other",
+    "keep_suffix": true,
+    "note": "变量为括号版本名（(伴奏)/(铃声版)）；keep_suffix 保留后缀做全名包含比对（默认 expect_var 会切掉括号后缀，两行都退化成「晴天」）"
   },
   {
     "t": "tap",
@@ -355,7 +371,15 @@
   {
     "t": "expect_var",
     "var": "otherrow",
-    "id": "r2-alt-player-title"
+    "id": "r2-alt-player-title",
+    "keep_suffix": true,
+    "note": "真机校准：全屏 OCR 把播放页标题读成「晴天」+「(伴奏」（吞右括号）；按标题区放大 OCR 实测读到完整「晴天 (伴奏)」",
+    "region": [
+      0.2,
+      0.5,
+      0.85,
+      0.62
+    ]
   },
   {
     "t": "tap_text",
@@ -391,7 +415,9 @@
       1.0,
       0.92
     ],
-    "id": "r2-alt-queue-current"
+    "id": "r2-alt-queue-current",
+    "keep_suffix": true,
+    "note": "变量为括号版本名（(伴奏)/(铃声版)）；keep_suffix 保留后缀做全名包含比对（默认 expect_var 会切掉括号后缀，两行都退化成「晴天」）"
   },
   {
     "t": "expect_var",
@@ -402,7 +428,9 @@
       1.0,
       0.92
     ],
-    "id": "r2-alt-queue-first"
+    "id": "r2-alt-queue-first",
+    "keep_suffix": true,
+    "note": "变量为括号版本名（(伴奏)/(铃声版)）；keep_suffix 保留后缀做全名包含比对（默认 expect_var 会切掉括号后缀，两行都退化成「晴天」）"
   },
   {
     "t": "swipe",

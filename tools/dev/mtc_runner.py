@@ -109,6 +109,8 @@ class MtcRunner:
                 kind = step.get("t")
                 if kind == "tap":
                     await hid.tap(float(step["x"]), float(step["y"]), hold=float(step.get("hold", 0.06)))
+                    if step.get("id"):
+                        print(f"[PASS] {step['id']}: tap ({float(step['x']):.3f},{float(step['y']):.3f})", flush=True)
                 elif kind == "swipe":
                     await hid.drag(
                         float(step["x1"]), float(step["y1"]), float(step["x2"]), float(step["y2"]),
@@ -154,6 +156,8 @@ class MtcRunner:
                     await self.expect_var(step)
                 elif kind == "remember_var":
                     await self.remember_var(step)
+                elif kind == "tap_var":
+                    await self.tap_var(hid, step)
                 elif kind == "scan_rows":
                     await self.scan_rows(hid, step)
                 elif kind == "scan_issues":
@@ -220,12 +224,37 @@ class MtcRunner:
     async def scroll_to(self, hid, step: dict) -> None:
         text = step["text"]
         tries = int(step.get("max", 6))
+        target_y = step.get("target_y")
+        tol = float(step.get("tol", 0.05))
         for i in range(tries):
             path = await self.capture()
             hits = [
                 it for it in mtc_probe.ocr_items(path)
                 if text in mtc_probe._norm(it["text"])
             ]
+            if target_y is not None:
+                # 精确定位模式：把目标文字滚到 target_y（±tol）。慢速短拖，避免动量甩过头。
+                if hits:
+                    hit = min(hits, key=lambda it: abs(it["center"][1] - target_y))
+                    y = hit["center"][1]
+                    if abs(y - target_y) <= tol:
+                        self.record({"id": step.get("id") or f"scroll_to:{text}"}, True,
+                                    f"第 {i} 屏找到「{text}」@y={y:.2f}（目标 {target_y:.2f}±{tol:.2f}）")
+                        return
+                    delta = y - target_y
+                    if delta > 0:
+                        dist = min(max(delta * 0.9, 0.05), 0.28)
+                        await hid.drag(0.5, 0.62, 0.5, 0.62 - dist, steps=24, duration=0.65,
+                                       edge=DIGITIZER_EDGE_NONE)
+                    else:
+                        dist = min(max(-delta * 0.9, 0.05), 0.28)
+                        await hid.drag(0.5, 0.42, 0.5, 0.42 + dist, steps=24, duration=0.65,
+                                       edge=DIGITIZER_EDGE_NONE)
+                    await asyncio.sleep(0.8)
+                    continue
+                await hid.drag(0.5, 0.72, 0.5, 0.38, steps=24, duration=0.65, edge=DIGITIZER_EDGE_NONE)
+                await asyncio.sleep(0.8)
+                continue
             centered = [it for it in hits if 0.18 <= it["center"][1] <= 0.80]
             if centered:
                 self.record({"id": step.get("id") or f"scroll_to:{text}"}, True,
@@ -379,14 +408,49 @@ class MtcRunner:
         self._vars[step["var"]] = rows[index][0]["text"]
         self.record(step, True, f"{step['var']} = {rows[index][0]['text']}")
 
+    async def tap_var(self, hid, step: dict) -> None:
+        """点屏幕上与已记住变量同名的文字（如历史行）；按 y 从上到下取 index。"""
+        name = step.get("var", "")
+        value = self._vars.get(name)
+        if not value:
+            self.record(step, False, f"变量 {name} 没有值")
+            return
+        want = mtc_probe._norm(value)
+        if not step.get("keep_suffix"):
+            for cut in ("…", "...", "（", "("):
+                want = want.split(cut)[0]
+        region = step.get("region")
+        path = await self.capture()
+        items = mtc_probe.ocr_region(path, region) if region else mtc_probe.ocr_items(path)
+        hits = []
+        for it in items:
+            text = mtc_probe._norm(it["text"])
+            if not self._in_region(it, region):
+                continue
+            if (text == want) if step.get("exact", True) else (want in text):
+                hits.append(it)
+        skip = [mtc_probe._norm(x) for x in step.get("skip", []) if x]
+        if skip:
+            hits = [it for it in hits if not any(s in mtc_probe._norm(it["text"]) for s in skip)]
+        hits.sort(key=lambda it: it["center"][1])
+        index = int(step.get("index", 0))
+        if index >= len(hits):
+            self.record(step, False, f"屏幕上与「{value}」相同的文字有 {len(hits)} 处，取第 {index + 1} 处失败")
+            return
+        it = hits[index]
+        x, y = it["center"]
+        await hid.tap(x, y, hold=0.08)
+        self.record(step, True, f"点「{it['text']}」@({x:.3f},{y:.3f})")
+
     async def expect_var(self, step: dict) -> None:
         var = self._vars.get(step["var"])
         if not var:
             self.record(step, False, f"变量 {step['var']} 没有值")
             return
         clean = mtc_probe._norm(var)
-        for cut in ("…", "...", "（", "("):
-            clean = clean.split(cut)[0]
+        if not step.get("keep_suffix"):
+            for cut in ("…", "...", "（", "("):
+                clean = clean.split(cut)[0]
         want = clean[: int(step.get("prefix", 6))]
         path = await self.capture()
         items = mtc_probe.ocr_items(path)

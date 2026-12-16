@@ -1,27 +1,121 @@
 [
-  {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 8000},
-  {"t": "tap_text", "text": "识曲", "region": [0.0, 0.88, 1.0, 1.0], "timeout": 10, "id": "r3b-tab"},
-  {"t": "sleep", "ms": 1800},
-  {"t": "shot", "name": "m7-r3b-01-idle"},
-  {"t": "expect_text", "text": "点一下麦克风", "id": "r3b-idle-copy"},
-  {"t": "tap", "x": 0.5, "y": 0.33, "note": "TBD 坐标：识曲舞台中心。操作者：暂停外部声源；用手掌完全盖住手机底部麦克风（或保持极小声）再点"},
-  {"t": "sleep", "ms": 2500},
-  {"t": "shot", "name": "m7-r3b-02-listening"},
-  {"t": "expect_text", "text": "正在聆听", "id": "r3b-listening"},
-  {"t": "sleep", "ms": 12000},
-  {"t": "shot", "name": "m7-r3b-03-capture-end"},
-  {"t": "sleep", "ms": 8000},
-  {"t": "shot", "name": "m7-r3b-04-silent"},
-  {"t": "expect_text", "text": "几乎没听到声音", "region": [0.0, 0.40, 1.0, 0.60], "id": "r3b-silent"},
-  {"t": "expect_text", "text": "再试一次", "id": "r3b-retry-visible"},
-  {"t": "expect_text", "text": "确认声源还在放", "id": "r3b-detail"},
-  {"t": "expect_no_text", "text": "听出来了", "id": "r3b-no-result-title"},
-  {"t": "expect_no_text", "text": "识别依据", "id": "r3b-no-evidence"},
-  {"t": "expect_no_text", "text": "播放这首歌", "id": "r3b-no-play"},
-  {"t": "expect_no_text", "text": "识别没成功", "id": "r3b-no-channelfail"},
-  {"t": "expect_no_text", "text": "这次没听出来", "id": "r3b-no-nomatch"},
-  {"t": "shot", "name": "m7-r3b-05-too-quiet"},
-  {"t": "button", "name": "home"},
-  {"t": "sleep", "ms": 1000}
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r3b-tab",
+    "note": "真机校准：r3b 必须在「本机已暂停」状态下开始；App 启动会自动续播，launch 会再次恢复播放，因此预启动+暂停由外部 prep 完成，本场景不再 launch（见 checklist §8.2）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r3b-01-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r3b-idle-copy"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台中心。操作者：暂停外部声源；用手掌完全盖住手机底部麦克风（或保持极小声）再点"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "shot",
+    "name": "m7-r3b-02-listening"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在聆听",
+    "id": "r3b-listening"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r3b-03-capture-end"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r3b-04-silent"
+  },
+  {
+    "t": "expect_text",
+    "text": "几乎没听到声音",
+    "region": [
+      0.0,
+      0.4,
+      1.0,
+      0.6
+    ],
+    "id": "r3b-silent"
+  },
+  {
+    "t": "expect_text",
+    "text": "再试一次",
+    "id": "r3b-retry-visible"
+  },
+  {
+    "t": "expect_text",
+    "text": "确认声源还在放",
+    "id": "r3b-detail"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "听出来了",
+    "id": "r3b-no-result-title"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "识别依据",
+    "id": "r3b-no-evidence"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "播放这首歌",
+    "id": "r3b-no-play"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "识别没成功",
+    "id": "r3b-no-channelfail"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "这次没听出来",
+    "id": "r3b-no-nomatch"
+  },
+  {
+    "t": "shot",
+    "name": "m7-r3b-05-too-quiet"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
 ]

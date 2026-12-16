@@ -1,51 +1,300 @@
 [
-  {"t": "launch", "bundle": "com.jz.musichelper"},
-  {"t": "sleep", "ms": 8000},
-  {"t": "tap_text", "text": "识曲", "region": [0.0, 0.88, 1.0, 1.0], "timeout": 10, "id": "r6a-tab"},
-  {"t": "sleep", "ms": 1800},
-  {"t": "shot", "name": "m7-r6a-01-idle-history"},
-  {"t": "expect_text", "text": "最近识过", "id": "r6a-history-section-before"},
-  {"t": "expect_no_text", "text": "第一次用", "id": "r6a-history-not-empty"},
-  {"t": "remember_var", "region": [0.03, 0.58, 0.72, 0.66], "index": 0, "min_len": 2, "var": "oldtitle", "id": "r6a-remember-old-first"},
-  {"t": "tap", "x": 0.5, "y": 0.33, "note": "TBD 坐标：识曲舞台中心。操作者：外部声源换【第 2 首不同的歌】（不在历史现有标题里、歌名前 6 字与已有条目不同），点击前已开始播放"},
-  {"t": "sleep", "ms": 2500},
-  {"t": "shot", "name": "m7-r6a-02-listening"},
-  {"t": "expect_text", "text": "正在聆听", "id": "r6a-listening"},
-  {"t": "sleep", "ms": 12000},
-  {"t": "shot", "name": "m7-r6a-03-mid"},
-  {"t": "sleep", "ms": 12000},
-  {"t": "shot", "name": "m7-r6a-04-mid2"},
-  {"t": "sleep", "ms": 14000},
-  {"t": "shot", "name": "m7-r6a-05-result"},
-  {"t": "expect_text", "text": "听出来了", "region": [0.0, 0.40, 1.0, 0.56], "id": "r6a-result-title"},
-  {"t": "expect_text", "text": "识别依据", "id": "r6a-result-evidence"},
-  {"t": "expect_no_text", "text": "这次没听出来", "id": "r6a-no-nomatch"},
-  {"t": "expect_no_text", "text": "识别没成功", "id": "r6a-no-channelfail"},
-  {"t": "remember_var", "region": [0.27, 0.53, 0.97, 0.575], "index": 0, "min_len": 2, "var": "newtitle", "id": "r6a-remember-title"},
-  {"t": "shot", "name": "m7-r6a-06-result-full"},
-  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
-  {"t": "sleep", "ms": 600},
-  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
-  {"t": "sleep", "ms": 600},
-  {"t": "swipe", "x1": 0.5, "y1": 0.80, "x2": 0.5, "y2": 0.30, "ms": 380, "steps": 20},
-  {"t": "sleep", "ms": 900},
-  {"t": "shot", "name": "m7-r6a-07-history"},
-  {"t": "expect_text", "text": "最近识过", "id": "r6a-history-section"},
-  {"t": "expect_var", "var": "newtitle", "region": [0.03, 0.55, 0.97, 0.90], "id": "r6a-history-first"},
-  {"t": "tap_row", "region": [0.03, 0.55, 0.97, 0.90], "index": 2, "min_len": 2, "var": "histrow", "pick": "title", "id": "r6a-tap-history-second", "note": "TBD：滚到底后区域行序 = [最近识过, 第1条, 第2条]；index=2 点第 2 条历史行（点行=历史整列起播）；按 m7-r6a-07-history.png 校准"},
-  {"t": "sleep", "ms": 2400},
-  {"t": "shot", "name": "m7-r6a-08-mini"},
-  {"t": "expect_var", "var": "oldtitle", "region": [0.0, 0.80, 0.80, 0.96], "id": "r6a-mini-history"},
-  {"t": "tap", "x": 0.30, "y": 0.84, "note": "TBD 坐标：MiniPlayer 标题区（点开播放页）"},
-  {"t": "sleep", "ms": 2600},
-  {"t": "shot", "name": "m7-r6a-09-player"},
-  {"t": "expect_var", "var": "oldtitle", "id": "r6a-player-history"},
-  {"t": "tap_text", "text": "播放列表", "region": [0.0, 0.62, 0.65, 1.0], "timeout": 8, "id": "r6a-open-queue"},
-  {"t": "sleep", "ms": 1600},
-  {"t": "shot", "name": "m7-r6a-10-queue"},
-  {"t": "expect_text", "text": "来自识曲", "id": "r6a-queue-origin"},
-  {"t": "expect_var", "var": "newtitle", "region": [0.0, 0.16, 1.0, 0.92], "id": "r6a-queue-first"},
-  {"t": "expect_var", "var": "oldtitle", "region": [0.0, 0.16, 1.0, 0.92], "id": "r6a-queue-current"},
-  {"t": "button", "name": "home"},
-  {"t": "sleep", "ms": 1000}
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r6a-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-01-idle-history"
+  },
+  {
+    "t": "expect_text",
+    "text": "最近识过",
+    "id": "r6a-history-section-before"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "第一次用",
+    "id": "r6a-history-not-empty"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.58,
+      0.72,
+      0.66
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "oldtitle",
+    "id": "r6a-remember-old-first"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台中心。操作者：外部声源换【第 2 首不同的歌】（不在历史现有标题里、歌名前 6 字与已有条目不同），点击前已开始播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-02-listening"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在聆听",
+    "id": "r6a-listening"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-03-mid"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-04-mid2"
+  },
+  {
+    "t": "sleep",
+    "ms": 14000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-05-result"
+  },
+  {
+    "t": "expect_text",
+    "text": "听出来了",
+    "region": [
+      0.0,
+      0.4,
+      1.0,
+      0.56
+    ],
+    "id": "r6a-result-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "识别依据",
+    "id": "r6a-result-evidence"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "这次没听出来",
+    "id": "r6a-no-nomatch"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "识别没成功",
+    "id": "r6a-no-channelfail"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.27,
+      0.53,
+      0.97,
+      0.575
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "newtitle",
+    "id": "r6a-remember-title"
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-06-result-full"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.8,
+    "x2": 0.5,
+    "y2": 0.3,
+    "ms": 380,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.8,
+    "x2": 0.5,
+    "y2": 0.3,
+    "ms": 380,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.8,
+    "x2": 0.5,
+    "y2": 0.3,
+    "ms": 380,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-07-history"
+  },
+  {
+    "t": "expect_text",
+    "text": "最近识过",
+    "id": "r6a-history-section"
+  },
+  {
+    "t": "expect_var",
+    "var": "newtitle",
+    "region": [
+      0.03,
+      0.6,
+      0.97,
+      0.75
+    ],
+    "id": "r6a-history-first",
+    "note": "滚到底后第 1 条标题（新结果）约 y=0.685"
+  },
+  {
+    "t": "tap_var",
+    "var": "oldtitle",
+    "exact": true,
+    "index": 0,
+    "id": "r6a-tap-history-second",
+    "note": "真机 attempt1 校准：滚动到底后固定 region 会随其他版本数量/历史条数漂移（r6a attempt1 落在「最近识过」标题）；改为按变量 oldtitle 精确匹配历史行标题（屏幕上同名只在历史行；若 MiniPlayer 同名，历史行 y 更靠上，index=0 取它）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-08-mini"
+  },
+  {
+    "t": "expect_var",
+    "var": "oldtitle",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r6a-mini-history"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer 标题区（点开播放页）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-09-player"
+  },
+  {
+    "t": "expect_var",
+    "var": "oldtitle",
+    "id": "r6a-player-history"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "region": [
+      0.0,
+      0.62,
+      0.65,
+      1.0
+    ],
+    "timeout": 8,
+    "id": "r6a-open-queue"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6a-10-queue"
+  },
+  {
+    "t": "expect_text",
+    "text": "来自识曲",
+    "id": "r6a-queue-origin"
+  },
+  {
+    "t": "expect_var",
+    "var": "newtitle",
+    "region": [
+      0.0,
+      0.16,
+      1.0,
+      0.92
+    ],
+    "id": "r6a-queue-first"
+  },
+  {
+    "t": "expect_var",
+    "var": "oldtitle",
+    "region": [
+      0.0,
+      0.16,
+      1.0,
+      0.92
+    ],
+    "id": "r6a-queue-current"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
 ]

@@ -194,7 +194,9 @@ def ocr_region(path: str | Path, region: list[float]) -> list[dict]:
 
 
 def _norm(text: str) -> str:
-    return "".join(text.split()).replace("，", ",").replace("。", ".")
+    return ("".join(text.split())
+            .replace("，", ",").replace("。", ".")
+            .replace("（", "(").replace("）", ")"))
 
 
 def find_text(path: str | Path, needle: str) -> dict | None:

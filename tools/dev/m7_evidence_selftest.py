@@ -39,7 +39,7 @@ SCENARIOS = ROOT / "tools" / "dev" / "scenarios" / "mtc"
 EVIDENCE_REL = "evidence/v3-M7"
 RECORDING_TYPES = {
     "tap_text", "tap_text_optional", "scroll_to", "expect_text", "expect_no_text",
-    "expect_var", "remember_var", "tap_row", "tap_longest", "scan_rows",
+    "expect_var", "remember_var", "tap_row", "tap_var", "tap_longest", "scan_rows",
     "scan_issues", "mark_region", "expect_new_rows", "expect_keyboard", "tap_key",
 }
 ROUND_SCENARIOS = {
@@ -444,7 +444,7 @@ def main() -> int:
               and result["first_captured_at"] <= result["last_captured_at"]
               and result["log_mtime"] == result["first_captured_at"])
         check("synthetic-run-counts",
-              result["runs"]["r1"]["passed"] == 27 and result["runs"]["r8"]["passed"] == 38
+              result["runs"]["r1"]["passed"] == 28 and result["runs"]["r8"]["passed"] == 38
               and result["runs"]["cleanup"]["passed"] == 25,
               f"r1={result['runs']['r1']['passed']} r8={result['runs']['r8']['passed']} "
               f"cleanup={result['runs']['cleanup']['passed']}")

@@ -15,7 +15,9 @@
 - 扫描根：`/Documents`、`/tmp`、`/Library/Caches`（递归，深度 ≤6）。
 - 已知合法音频目录（**不是识曲录音**）从「意外音频」里排除，并单列 `known_audio`：
   `Documents/Download/Music`（下载/导入）、`Documents/Music`（旧版）、`Documents/Cache/ImportStaging`
-  （导入暂存）、`Library/Caches/Media`（播放缓存；播放后会增长，是正常缓存不是录音）。
+  （导入暂存）、`Library/Caches/Media`（播放缓存；播放后会增长，是正常缓存不是录音）、
+  `Library/Caches/Heartbeat` 与 `Library/Caches/SleepSounds`（旧版 v2 心动/助眠遗留缓存；
+  容器内 mtime 2026-11-25 / 2026-12-12，早于 v3 识曲代码，非识曲录音）。
 - 已知缓存/数据目录跳过递归：`Library/Caches/{Discover,Images,com.jz.musichelper}`、
   `Documents/{Data,诊断,Diagnostics,.Trash,Cache/Audio,Cache/Cover,Cache/Lyrics,Download/Cover,Download/Lyrics}`。
 - 音频扩展名：`.pcm/.wav/.caf/.m4a/.mp3/.flac/.aac/.aif/.aiff/.opus/.ogg/.ape`。
@@ -52,11 +54,15 @@ RECORDING_ONLY_EXTENSIONS = (".pcm", ".caf", ".aif", ".aiff")
 # 扫描根（HouseArrest 容器根 = App 容器根；与 device_discover_evidence 访问 /Library/Caches 同口径）
 SCAN_ROOTS = ("/Documents", "/tmp", "/Library/Caches")
 # 已知合法音频目录（从意外音频里排除；单列 known_audio）
+# legacy_heartbeat_cache / legacy_sleep_cache：旧版 v2 集成遗留的「心动/助眠」缓存
+# （容器内 mtime 2026-11-25 / 2026-12-12，早于 v3 识曲代码；不是识曲录音）。
 KNOWN_AUDIO_DIRS = {
     "download_music": "/Documents/Download/Music",
     "legacy_music": "/Documents/Music",
     "import_staging": "/Documents/Cache/ImportStaging",
     "playback_cache_media": "/Library/Caches/Media",
+    "legacy_heartbeat_cache": "/Library/Caches/Heartbeat",
+    "legacy_sleep_cache": "/Library/Caches/SleepSounds",
 }
 # 已知非录音目录/缓存：跳过递归（不当作「意外音频」来源；也不当录音扫描盲区，见 known_audio 单列）
 EXCLUDED_PREFIXES = (
@@ -73,6 +79,8 @@ EXCLUDED_PREFIXES = (
     "/Documents/Diagnostics",
     "/Documents/.Trash",
     "/Library/Caches/Media",
+    "/Library/Caches/Heartbeat",
+    "/Library/Caches/SleepSounds",
     "/Library/Caches/Discover",
     "/Library/Caches/Images",
     f"/Library/Caches/{BUNDLE}",
@@ -537,6 +545,17 @@ def _selftest() -> int:
     check("audio-new-dedup", audio_new_paths(dirty, dirty) == [])
     noisy = audio_payload([], [{"root": "/tmp", "error": "listdir-failed"}])
     check("audio-scan-errors-visible", noisy["audio_files"]["scan_errors"] != [])
+    check("legacy-cache-known",
+          _is_under_known_audio("/Library/Caches/Heartbeat/hb_kuwo118983.flac")
+          and _is_under_known_audio("/Library/Caches/SleepSounds/white-noise.mp3")
+          and "legacy_heartbeat_cache" in KNOWN_AUDIO_DIRS
+          and "legacy_sleep_cache" in KNOWN_AUDIO_DIRS,
+          "旧版 v2 心动/助眠缓存单列 known_audio，不算识曲录音")
+    check("legacy-cache-excluded",
+          _is_excluded("/Library/Caches/Heartbeat")
+          and _is_excluded("/Library/Caches/Heartbeat/hb_kuwo118983.flac")
+          and _is_excluded("/Library/Caches/SleepSounds/white-noise.mp3"),
+          "扫描递归跳过旧版缓存；其余未知音频仍归 unexpected")
 
     # 3) UI 区域差分（合成的两块图：区域内变 / 不变 / 区域外变不算）
     with tempfile.TemporaryDirectory() as raw:
@@ -619,7 +638,7 @@ def main() -> int:
     parser.add_argument("--ui-diff-json", help="两张截图的区域差分（r7 MiniPlayer 图标态）")
     parser.add_argument("--shot-a")
     parser.add_argument("--shot-b")
-    parser.add_argument("--region", default="0.76,0.84,0.87,0.92", help="UI 差分区域 x1,y1,x2,y2（0..1；默认 MiniPlayer 播放/暂停按钮，PROBE 校准）")
+    parser.add_argument("--region", default="0.756,0.846,0.790,0.874", help="UI 差分区域 x1,y1,x2,y2（0..1；默认 MiniPlayer 播放/暂停按钮，PROBE 校准：图标 x≈0.765–0.778,y≈0.855；旧宽松区 0.76,0.84,0.87,0.92 的 changed_ratio 仅 0.0184 < 0.02）")
     parser.add_argument("--threshold", type=float, default=0.02, help="UI 差分判定阈值（changed_ratio ≥ 阈值）")
     parser.add_argument("--note", default="", help="写进 ui-diff JSON 的说明（如：MiniPlayer 播放→采集暂停）")
     parser.add_argument("--selftest", action="store_true", help="纯函数自测（不连手机）")
