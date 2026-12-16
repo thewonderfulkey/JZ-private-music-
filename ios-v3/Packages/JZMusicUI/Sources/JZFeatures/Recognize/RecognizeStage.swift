@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 舞台阶段（与 `RecognizeState` 一一对应；`recognize.stage.state` 的值就是 rawValue）。
@@ -186,7 +187,7 @@ struct RecognizeStage: View {
                 .frame(width: CGFloat(RecognizeMotion.countdownDiameter),
                        height: CGFloat(RecognizeMotion.countdownDiameter))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: RecognizePolicies.tickSeconds), value: remaining)
+                .animation(.linear(duration: RecognizePolicies.tickInterval.timeInterval), value: remaining)
         }
         .accessibilityHidden(true)
     }
