@@ -69,7 +69,12 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertTrue(detail.exists, "聆听态缺少状态说明")
         XCTAssertTrue(detail.label.contains(expectedListening), "聆听说明没带「\(expectedListening)」：\(detail.label)")
         XCTAssertTrue(detail.label.contains("再点一下可取消"), "聆听说明没写可取消：\(detail.label)")
-        XCTAssertTrue(waitForMenuDisabled(true), "聆听中「听 N 秒」菜单应禁用")
+        // 聆听中不可改时长（S1-9）：先看真实按钮的 AX isEnabled（标识可能挂在 wrapper 上），
+        // 若 AX 未暴露禁用再验行为——点菜单坐标后不应弹出 12/15 秒选项；且状态仍在聆听。
+        XCTAssertTrue(menuIsDisabledWhileListening(),
+                      "聆听中「听 N 秒」菜单应禁用：按钮不可点/点菜单不应弹出 12/15 秒选项")
+        XCTAssertTrue(waitForStatusTitle(RecognizeUITests.listeningTitle, timeout: 5),
+                      "点禁用菜单后应仍在聆听")
         attachScreen("识曲-聆听")
 
         // 再点一下取消 → 回 idle，不出结果
@@ -650,11 +655,27 @@ final class RecognizeUITests: XCTestCase {
         }
     }
 
-    private func waitForMenuDisabled(_ disabled: Bool, timeout: TimeInterval = 5) -> Bool {
-        waitUntil(timeout: timeout) {
-            let menu = self.menuButton()
-            return menu.exists && (menu.isEnabled != disabled)
+    /// 聆听中菜单应禁用（S1-9）：SwiftUI `Menu` 的 `.disabled` 可能只落在真实按钮上、而 identifier 落在
+    /// wrapper（`element()` 的 isEnabled 不一定可靠）。先查真实按钮（`app.buttons`）的 AX `isEnabled`；
+    /// 若 AX 仍报可用，再验用户可见行为：点菜单坐标，1.2s 内不应弹出 12/15 秒选项。
+    private func menuIsDisabledWhileListening() -> Bool {
+        let byIdButton = app.buttons.matching(identifier: "recognize.duration.menu").firstMatch
+        if byIdButton.exists, !byIdButton.isEnabled { return true }
+        let byLabelButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "听 ")).firstMatch
+        if byLabelButton.exists, !byLabelButton.isEnabled { return true }
+
+        let menu = menuButton()
+        guard menu.waitForExistence(timeout: 8) else { return false }
+        menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let option12 = app.buttons.matching(NSPredicate(format: "label == %@", "听 12 秒")).firstMatch
+        let option15 = app.buttons.matching(NSPredicate(format: "label == %@", "听 15 秒")).firstMatch
+        let byId12 = element("recognize.duration.12")
+        let deadline = Date().addingTimeInterval(1.2)
+        while Date() < deadline {
+            if option12.exists || option15.exists || byId12.exists { return false }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.15))
         }
+        return true
     }
 
     private func chooseDuration(_ seconds: Int) {

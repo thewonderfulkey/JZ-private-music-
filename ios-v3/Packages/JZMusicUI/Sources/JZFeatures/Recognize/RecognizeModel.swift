@@ -49,6 +49,9 @@ public final class RecognizeModel {
     }
 
     public func setRecognizeSeconds(_ seconds: Int) {
+        // 聆听/辨认中不可改时长（FR-REC-001 / FR-SET-005）：菜单已 `.disabled`，模型侧再守住状态不变量
+        // （即使系统放行点击，也不接受中途改时长；下一次开始才生效）。
+        guard !isBusy else { return }
         settings.set(.recognizeSeconds, .int(RecognizePolicies.normalizedSeconds(seconds)))
         revision += 1
     }
