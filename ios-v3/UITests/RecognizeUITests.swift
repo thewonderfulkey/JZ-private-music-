@@ -460,7 +460,8 @@ final class RecognizeUITests: XCTestCase {
                       "点历史行后播放页当前曲应为刚识别的主结果，实际：\(playerTitle.label)")
         openQueue()
         assertQueue(expected: 1, origin: "来自识曲", currentIndex: 0,
-                    currentTitle: "Demo 识曲 原唱", firstTitle: "Demo 识曲 原唱")
+                    currentTitle: "Demo 识曲 原唱", firstTitle: "Demo 识曲 原唱",
+                    lastTitle: "Demo 识曲 原唱")
         closeQueue()
         closePlayer()
         scrollToTop()
