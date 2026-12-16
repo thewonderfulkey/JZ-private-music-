@@ -111,6 +111,81 @@
     "name": "m7-r3b-05-too-quiet"
   },
   {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r3b-diag-tab-settings"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "max": 6,
+    "id": "r3b-diag-scroll"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "timeout": 10,
+    "id": "r3b-diag-open"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "recognize.",
+    "max": 10,
+    "id": "r3b-diag-scroll-events"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-r3b-06-diagnostics"
+  },
+  {
+    "t": "expect_text",
+    "text": "recognize.capture",
+    "id": "r3b-diag-capture"
+  },
+  {
+    "t": "expect_text",
+    "text": "recognize.early.kugou",
+    "id": "r3b-diag-early"
+  },
+  {
+    "t": "expect_text",
+    "text": "skip-silent",
+    "id": "r3b-diag-skip-silent"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "recognize.channel.kugou",
+    "id": "r3b-diag-no-kugou"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "recognize.channel.netease",
+    "id": "r3b-diag-no-netease"
+  },
+  {
     "t": "button",
     "name": "home"
   },

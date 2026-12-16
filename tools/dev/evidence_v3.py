@@ -1833,7 +1833,12 @@ def device_recognize_entry(root: Path, evidence: Path) -> dict:
         and res_ok("r3b_silent", "r3b-no-result-title")
         and res_ok("r3b_silent", "r3b-no-evidence") and res_ok("r3b_silent", "r3b-no-play")
         and res_ok("r3b_silent", "r3b-no-channelfail")
-        and res_ok("r3b_silent", "r3b-no-nomatch"),
+        and res_ok("r3b_silent", "r3b-no-nomatch")
+        and res_ok("r3b_silent", "r3b-diag-capture")
+        and res_ok("r3b_silent", "r3b-diag-early")
+        and res_ok("r3b_silent", "r3b-diag-skip-silent")
+        and res_ok("r3b_silent", "r3b-diag-no-kugou")
+        and res_ok("r3b_silent", "r3b-diag-no-netease"),
         "r3_no_fake_result": res_ok("r3a_nomatch", "r3a-no-result-title")
         and res_ok("r3a_nomatch", "r3a-no-evidence")
         and res_ok("r3a_nomatch", "r3a-no-play")
