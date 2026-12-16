@@ -1,0 +1,141 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-15T17:45:07+00:00",
+  "tag": "BILI",
+  "chart_cache": "evidence\\v3-M6\\device\\discover\\d14b\\cache-bili-chart.json",
+  "chart_rows": 30,
+  "rows_checked": 3,
+  "cover_scored_rows": 3,
+  "all_opened": true,
+  "all_title_ok": true,
+  "all_singer_ok": true,
+  "all_title_match": true,
+  "all_singer_match": true,
+  "all_cover_ok": true,
+  "flip_count": 0,
+  "historical_sample_present": true,
+  "scanned_titles": [
+    "要抱抱",
+    "雨爱",
+    "Ghost Train"
+  ],
+  "row_cover_pngs": [],
+  "rows": [
+    {
+      "result_id": "BILI.1",
+      "parsed": true,
+      "ocr_title": "要抱抱",
+      "ocr_singer": "王蓉·要抱抱·B站",
+      "chart_music_id": "MA508417859718793626",
+      "chart_title": "要抱抱",
+      "chart_singer": "王蓉",
+      "chart_rank": 2,
+      "chart_cover": "https://i0.hdslb.com/bfs/station_src/music_metadata/91a2b42571cd4b23777ccd7c7420646c.jpg",
+      "title_match": true,
+      "singer_match": true,
+      "opened": true,
+      "title_ok": true,
+      "singer_ok": true,
+      "cover_scores": [
+        {
+          "t": 2.5,
+          "score": 0.856
+        },
+        {
+          "t": 4.0,
+          "score": 0.856
+        },
+        {
+          "t": 7.0,
+          "score": 0.856
+        }
+      ],
+      "cover_scored": true,
+      "cover_ok": true,
+      "flip": false
+    },
+    {
+      "result_id": "BILI.2",
+      "parsed": true,
+      "ocr_title": "雨爱",
+      "ocr_singer": "杨丞琳·思绪回到那.",
+      "chart_music_id": "MA640033680777043825",
+      "chart_title": "雨爱",
+      "chart_singer": "杨丞琳",
+      "chart_rank": 4,
+      "chart_cover": "https://i0.hdslb.com/bfs/station_src/music_metadata/670c2c5de34749f3bd3ac0adae41b105.jpg",
+      "title_match": true,
+      "singer_match": true,
+      "opened": true,
+      "title_ok": true,
+      "singer_ok": true,
+      "cover_scores": [
+        {
+          "t": 2.5,
+          "score": 0.806
+        },
+        {
+          "t": 4.0,
+          "score": 0.806
+        },
+        {
+          "t": 7.0,
+          "score": 0.806
+        }
+      ],
+      "cover_scored": true,
+      "cover_ok": true,
+      "flip": false
+    },
+    {
+      "result_id": "BILI.3",
+      "parsed": true,
+      "ocr_title": "Ghost Train",
+      "ocr_singer": "TRAP CHICK · Ghost...",
+      "chart_music_id": "MA649433976477378902",
+      "chart_title": "Ghost Train",
+      "chart_singer": "TRAP CHICK",
+      "chart_rank": 7,
+      "chart_cover": "https://i0.hdslb.com/bfs/station_src/music_metadata/1fa253fe6a3e3b4e8fcc96b5c1641919.jpg",
+      "title_match": true,
+      "singer_match": true,
+      "opened": true,
+      "title_ok": true,
+      "singer_ok": true,
+      "cover_scores": [
+        {
+          "t": 2.5,
+          "score": 0.847
+        },
+        {
+          "t": 4.0,
+          "score": 0.847
+        },
+        {
+          "t": 7.0,
+          "score": 0.847
+        }
+      ],
+      "cover_scored": true,
+      "cover_ok": true,
+      "flip": false
+    }
+  ],
+  "queue": {
+    "origin_ok": true,
+    "origin_detail": "屏幕上有「来自榜单」（来自榜单 @[0.335, 0.116]）",
+    "current_title_ok": true,
+    "current_title_detail": "期望「Ghost Train」→ 比「GhostT」，命中 Ghost Train",
+    "rows_include_current": true,
+    "tap_row_title": null
+  },
+  "mini": {
+    "title_ok": true,
+    "detail": "期望「Ghost Train」→ 比「GhostT」，命中 Ghost Train"
+  },
+  "player": {
+    "title_ok": true,
+    "detail": "期望「Ghost Train」→ 比「GhostT」，命中 Ghost Train"
+  },
+  "manifest": "evidence\\v3-M6\\device\\discover\\d14b\\manifest.json"
+}

@@ -1,0 +1,239 @@
+{
+  "case": "M6_DISC_D14B",
+  "captured_at": "2026-12-16T01:44:39+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d14b-scroll-bili",
+      "step": {
+        "id": "d14b-scroll-bili"
+      },
+      "ok": true,
+      "detail": "第 6 屏找到「Bilibili全站音乐榜」@y=0.38"
+    },
+    {
+      "id": "d14b-open-page",
+      "step": {
+        "id": "d14b-open-page"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.428)"
+    },
+    {
+      "id": "d14b-switch-creation",
+      "step": {
+        "id": "d14b-switch-creation"
+      },
+      "ok": true,
+      "detail": "OCR「二创榜」@(0.735,0.212)"
+    },
+    {
+      "id": "d14b-creation-selected",
+      "step": {
+        "t": "expect_text",
+        "text": "二创榜",
+        "id": "d14b-creation-selected"
+      },
+      "ok": true,
+      "detail": "屏幕上有「二创榜」（二创榜 @[0.7354, 0.2117]）"
+    },
+    {
+      "id": "d14b-no-failure",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d14b-no-failure"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 01:42 / 844 / 返回 / Bilibili全站音乐榜 / 共30首·Bilibili全站音乐榜 / 热歌榜"
+    },
+    {
+      "id": "BILI.1",
+      "step": {
+        "id": "BILI.1"
+      },
+      "ok": true,
+      "detail": "『要抱抱』/『王蓉·要抱抱·B站』 点(0.327,0.572) 打开=True 标题=True 歌手=True 封面=0.856@2.5s/0.856@4s/0.856@7s"
+    },
+    {
+      "id": "BILI.2",
+      "step": {
+        "id": "BILI.2"
+      },
+      "ok": true,
+      "detail": "『雨爱』/『杨丞琳·思绪回到那.』 点(0.307,0.746) 打开=True 标题=True 歌手=True 封面=0.806@2.5s/0.806@4s/0.806@7s"
+    },
+    {
+      "id": "BILI.3",
+      "step": {
+        "id": "BILI.3"
+      },
+      "ok": true,
+      "detail": "『Ghost Train』/『TRAP CHICK · Ghost...』 点(0.371,0.478) 打开=True 标题=True 歌手=True 封面=0.847@2.5s/0.847@4s/0.847@7s"
+    },
+    {
+      "id": "BILI.done",
+      "step": {
+        "id": "BILI.done"
+      },
+      "ok": true,
+      "detail": "共扫 3 行"
+    },
+    {
+      "id": "d14b-tap-row",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.3,
+          1.0,
+          0.86
+        ],
+        "index": 0,
+        "min_len": 2,
+        "var": "bilirow",
+        "pick": "title",
+        "skip": [
+          "热歌榜",
+          "二创榜",
+          "往期",
+          "播放全部",
+          "随机",
+          "定位",
+          "搜索本页",
+          "共 ",
+          "第",
+          "Bilibili",
+          "枕头",
+          "臂如",
+          "譬如",
+          "我乘",
+          "熊心",
+          "要抱抱",
+          "收藏",
+          "下载"
+        ],
+        "id": "d14b-tap-row"
+      },
+      "ok": true,
+      "detail": "第 1 行「Ghost Train」@(0.370,0.477)"
+    },
+    {
+      "id": "d14b-player-title",
+      "step": {
+        "t": "expect_var",
+        "var": "bilirow",
+        "region": [
+          0.0,
+          0.12,
+          1.0,
+          0.55
+        ],
+        "id": "d14b-player-title"
+      },
+      "ok": true,
+      "detail": "期望「Ghost Train」→ 比「GhostT」，命中 Ghost Train"
+    },
+    {
+      "id": "d14b-open-queue",
+      "step": {
+        "id": "d14b-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.405,0.924)"
+    },
+    {
+      "id": "d14b-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自榜单",
+        "id": "d14b-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自榜单」（来自榜单 @[0.335, 0.116]）"
+    },
+    {
+      "id": "d14b-queue-title",
+      "step": {
+        "t": "expect_var",
+        "var": "bilirow",
+        "id": "d14b-queue-title"
+      },
+      "ok": true,
+      "detail": "期望「Ghost Train」→ 比「GhostT」，命中 Ghost Train"
+    },
+    {
+      "id": "d14b-close-queue",
+      "step": {
+        "id": "d14b-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d14b-mini-title",
+      "step": {
+        "t": "expect_var",
+        "var": "bilirow",
+        "region": [
+          0.0,
+          0.8,
+          1.0,
+          0.95
+        ],
+        "id": "d14b-mini-title"
+      },
+      "ok": true,
+      "detail": "期望「Ghost Train」→ 比「GhostT」，命中 Ghost Train"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-01-heart-off.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-02-creation.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_list_00.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r00_aftertap_0.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r00_aftermini_0.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r00_player_2.5s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r00_player_4s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r00_player_7s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_list_01.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r01_aftertap_0.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r01_aftermini_0.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r01_player_2.5s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r01_player_4s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r01_player_7s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_list_02.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r02_aftertap_0.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r02_aftermini_0.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r02_player_2.5s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r02_player_4s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_r02_player_7s.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\BILI_list_03.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-03-after-scan.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-04-after-tap.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-05-player.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-06-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-07-back-list.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\M6_DISC_D14B_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-08-mini.png",
+    "evidence\\v3-M6\\device\\discover\\d14b\\m6-d14b-09-back-discover.png"
+  ]
+}
