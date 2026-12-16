@@ -1,0 +1,261 @@
+{
+  "case": "M6_DISC_D13B",
+  "captured_at": "2026-12-16T01:12:55+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d13b-scroll-square",
+      "step": {
+        "id": "d13b-scroll-square"
+      },
+      "ok": true,
+      "detail": "第 7 屏找到「歌单广场」@y=0.42"
+    },
+    {
+      "id": "d13b-open-detail",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.64,
+          1.0,
+          0.88
+        ],
+        "index": 0,
+        "min_len": 2,
+        "var": "npl",
+        "pick": "title",
+        "skip": [
+          "歌单广场",
+          "酷我歌单",
+          "查看全部",
+          "热门",
+          "最新",
+          "首",
+          "网易歌单"
+        ],
+        "id": "d13b-open-detail"
+      },
+      "ok": true,
+      "detail": "第 1 行「欧美R&BI随节奏缓缓」@(0.570,0.814)"
+    },
+    {
+      "id": "d13b-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d13b-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1684, 0.2909]）"
+    },
+    {
+      "id": "d13b-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机",
+        "id": "d13b-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机」（随机 @[0.3927, 0.2913]）"
+    },
+    {
+      "id": "d13b-locate",
+      "step": {
+        "t": "expect_text",
+        "text": "定位",
+        "id": "d13b-locate"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定位」（定位 @[0.8969, 0.2913]）"
+    },
+    {
+      "id": "d13b-count-note",
+      "step": {
+        "t": "expect_text",
+        "text": "首",
+        "id": "d13b-count-note"
+      },
+      "ok": true,
+      "detail": "屏幕上有「首」（107首·网易歌单·Buradarrr @[0.5623, 0.1993]）"
+    },
+    {
+      "id": "d13b-source",
+      "step": {
+        "t": "expect_text",
+        "text": "网易歌单",
+        "id": "d13b-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易歌单」（107首·网易歌单·Buradarrr @[0.5623, 0.1993]）"
+    },
+    {
+      "id": "d13b-no-failure",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d13b-no-failure"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 01:12 / 71 / 返回 / 欧美R&BI随节奏缓缓 / 沦陷旋律 / 107首·网易歌单·Buradarrr"
+    },
+    {
+      "id": "d13b-tap-locate",
+      "step": {
+        "id": "d13b-tap-locate"
+      },
+      "ok": true,
+      "detail": "OCR「定位」@(0.897,0.291)"
+    },
+    {
+      "id": "d13b-tap-playall",
+      "step": {
+        "id": "d13b-tap-playall"
+      },
+      "ok": true,
+      "detail": "OCR「播放全部」@(0.169,0.291)"
+    },
+    {
+      "id": "d13b-player-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "region": [
+          0.0,
+          0.68,
+          0.65,
+          0.95
+        ],
+        "id": "d13b-player-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.4043, 0.9236]）"
+    },
+    {
+      "id": "d13b-open-queue",
+      "step": {
+        "id": "d13b-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.404,0.924)"
+    },
+    {
+      "id": "d13b-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自歌单",
+        "id": "d13b-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自歌单」（来自歌单 @[0.3346, 0.1158]）"
+    },
+    {
+      "id": "d13b-close-queue",
+      "step": {
+        "id": "d13b-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d13b-focus-search",
+      "step": {
+        "id": "d13b-focus-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索本页歌曲、歌手、专辑」@(0.355,0.349)"
+    },
+    {
+      "id": "d13b-keyboard",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d13b-keyboard"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3071），期望=在"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:x",
+      "step": {
+        "id": "tap_key:x"
+      },
+      "ok": true,
+      "detail": "键 x @(0.303,0.828)"
+    },
+    {
+      "id": "d13b-nomatch",
+      "step": {
+        "t": "expect_text",
+        "text": "没有匹配",
+        "id": "d13b-nomatch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「没有匹配」（没有匹配 @[0.3821, 0.4347]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-01-subrow.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-02-detail.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-03-locate.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-04-after-playall.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-05-player.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-06-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-07-back-detail.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-08-nomatch.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\M6_DISC_D13B_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d13b\\m6-d13b-09-back-discover.png"
+  ]
+}
