@@ -1,0 +1,276 @@
+{
+  "case": "M6_DISC_D18",
+  "captured_at": "2026-12-16T12:01:13+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d18-tab-settings",
+      "step": {
+        "id": "d18-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "d18-scroll-appearance",
+      "step": {
+        "id": "d18-scroll-appearance"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「外观」@y=0.18"
+    },
+    {
+      "id": "d18-tap-dark",
+      "step": {
+        "id": "d18-tap-dark"
+      },
+      "ok": true,
+      "detail": "OCR「深色」@(0.786,0.219)"
+    },
+    {
+      "id": "d18-tab-discover",
+      "step": {
+        "id": "d18-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d18-dark-title",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "d18-dark-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.0941, 0.0955]）"
+    },
+    {
+      "id": "d18-dark-artists",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d18-dark-artists"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.1315, 0.4231]）"
+    },
+    {
+      "id": "d18-scroll-netease",
+      "step": {
+        "id": "d18-scroll-netease"
+      },
+      "ok": true,
+      "detail": "第 3 屏找到「网易热歌榜」@y=0.40"
+    },
+    {
+      "id": "d18-dark-netease",
+      "step": {
+        "t": "expect_text",
+        "text": "网易热歌榜",
+        "id": "d18-dark-netease"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易热歌榜」（网易热歌榜 @[0.1539, 0.3153]）"
+    },
+    {
+      "id": "d18-scroll-bili",
+      "step": {
+        "id": "d18-scroll-bili"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「Bilibili全站音乐榜」@y=0.37"
+    },
+    {
+      "id": "d18-dark-bili",
+      "step": {
+        "t": "expect_text",
+        "text": "Bilibili全站音乐榜",
+        "id": "d18-dark-bili"
+      },
+      "ok": true,
+      "detail": "屏幕上有「Bilibili全站音乐榜」（Bilibili全站音乐榜 @[0.2193, 0.2926]）"
+    },
+    {
+      "id": "d18-tab-favorites",
+      "step": {
+        "id": "d18-tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.299,0.940)"
+    },
+    {
+      "id": "d18-fav-title",
+      "step": {
+        "t": "expect_text",
+        "text": "我喜欢的音乐",
+        "id": "d18-fav-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「我喜欢的音乐」（我喜欢的音乐 @[0.2002, 0.0951]）"
+    },
+    {
+      "id": "d18-fav-kept",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "d18-fav-kept"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1535, 0.2465]）"
+    },
+    {
+      "id": "d18-tab-recognize",
+      "step": {
+        "id": "d18-tab-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「识曲」@(0.499,0.942)"
+    },
+    {
+      "id": "d18-tab-downloads",
+      "step": {
+        "id": "d18-tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.941)"
+    },
+    {
+      "id": "d18-tab-settings-2",
+      "step": {
+        "id": "d18-tab-settings-2"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "d18-scroll-appearance-2",
+      "step": {
+        "id": "d18-scroll-appearance-2"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「外观」@y=0.18"
+    },
+    {
+      "id": "d18-restore-system",
+      "step": {
+        "id": "d18-restore-system"
+      },
+      "ok": true,
+      "detail": "OCR「跟随系统」@(0.213,0.219)"
+    },
+    {
+      "id": "d18-tab-discover-2",
+      "step": {
+        "id": "d18-tab-discover-2"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d18-open-search",
+      "step": {
+        "id": "d18-open-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索歌曲、歌手、专辑」@(0.324,0.150)"
+    },
+    {
+      "id": "d18-focus-search",
+      "step": {
+        "id": "d18-focus-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜歌名、歌手、专辑」@(0.326,0.147)"
+    },
+    {
+      "id": "d18-keyboard",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d18-keyboard"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3071），期望=在"
+    },
+    {
+      "id": "d18-keyboard-after-typing",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d18-keyboard-after-typing"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3158），期望=在"
+    },
+    {
+      "id": "d18-submit-search",
+      "step": {
+        "id": "d18-submit-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索」@(0.908,0.147)"
+    },
+    {
+      "id": "d18-search-status",
+      "step": {
+        "t": "expect_text",
+        "text": "合并",
+        "region": [
+          0.0,
+          0.25,
+          1.0,
+          0.3
+        ],
+        "id": "d18-search-status"
+      },
+      "ok": true,
+      "detail": "屏幕上有「合并」（QQ20·网易 20·酸我 20·酷狗20·合并 80条·去重11条 @[0.5, 0.275]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-01-settings-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-02-discover-dark-top.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-03-netease-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-04-bili-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-05-favorites-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-06-recognize-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-07-downloads-dark.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-08-appearance-restored.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-09-search-page.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-10-search-typed.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-11-search-result.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\M6_DISC_D18_probe_30.png",
+    "evidence\\v3-M6\\device\\discover\\d18\\m6-d18-12-back-discover.png"
+  ]
+}
