@@ -1,0 +1,44 @@
+M0 静态闸（20 道闸 + 20 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+  G01  内联数字          ✅ PASS
+  G02  视图层禁用 API    ✅ PASS
+  G03  静默失败          ✅ PASS
+  G05  单例白名单        ✅ PASS
+  G06  规模上限          ✅ PASS
+  G07  焦点结构          ✅ PASS
+  G09  第二套身份        ✅ PASS
+  G10  诊断进判断        ✅ PASS
+  G12  设计令牌          ✅ PASS
+  G13  文档追溯          ✅ PASS
+  G15  错误文案          ✅ PASS
+  G16  队列入口          ✅ PASS
+  G17  收藏第二源        ✅ PASS
+  G18  下载第二源        ✅ PASS
+  G19  依赖方向          ✅ PASS
+  G20  导入第二源        ✅ PASS
+  G21  设置第二源        ✅ PASS
+  G22  发现第二源        ✅ PASS
+  G23  B站展示身份       ✅ PASS
+  G24  识曲第二源/隐私   ✅ PASS
+  G01  G01 考试          ✅ PASS
+  G02  G02 考试          ✅ PASS
+  G03  G03 考试          ✅ PASS
+  G05  G05 考试          ✅ PASS
+  G06  G06 考试          ✅ PASS
+  G07  G07 考试          ✅ PASS
+  G09  G09 考试          ✅ PASS
+  G10  G10 考试          ✅ PASS
+  G12  G12 考试          ✅ PASS
+  G13  G13 考试          ✅ PASS
+  G15  G15 考试          ✅ PASS
+  G16  G16 考试          ✅ PASS
+  G17  G17 考试          ✅ PASS
+  G18  G18 考试          ✅ PASS
+  G19  G19 考试          ✅ PASS
+  G20  G20 考试          ✅ PASS
+  G21  G21 考试          ✅ PASS
+  G22  G22 考试          ✅ PASS
+  G23  G23 考试          ✅ PASS
+  G24  G24 考试          ✅ PASS
+
+✅ 全绿：20 道闸 + 20 场考试，共 40 项；用时 48.0s
+✅ pbxproj 检查通过：108 个对象，3 个 target

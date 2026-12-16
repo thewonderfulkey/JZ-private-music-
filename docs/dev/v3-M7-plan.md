@@ -1,6 +1,6 @@
 # v3-M7 施工计划：识曲 + 心动 + 助眠
 
-> **片 1（识曲 REC）状态（2026-12-16）**：**进行中（真机前）**。本轮范围 = 识曲全链（FR-REC-001~011、FR-PLAY-014 的 music↔recognize、FR-SET-005 消费、FR-FAV-006 历史写入/UI、D-01/D-04/D-16/D-24、NFR-PRIV-002、E7）+ 新闸 G24 + 真机前停止线。被验代码/判据/CI/真机证据在真机段完成后回填。
+> **片 1（识曲 REC）状态（2026-12-16，真机前）**：**代码/本机判据/CI/真机准备全部完成，停在真机前**。被验代码 `099da8fb`；本机 `verify.sh` 全绿（**20 闸 + 20 考试**、`swift test` **917 / 0 failures**、`test_baseline=917`、pbxproj **108 对象 / 3 target**）；CI **run #66 四 job 全绿**（gates/logic/simulator/ipa success；simulator 首次排队被取消后 rerun 通过；**UI 86 tests / 0 failures / 0 skipped**、识曲 12 条全过；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa` 已出并预检）；G24 变异演练 M1–M4 预期红 +「G24 变异演练通过」（`evidence/v3-M7/g24-recognize-drill.log`）；真机前清单 `docs/dev/v3-M7-S1-device-checklist.md` v1.0、14 个 `M7_REC_*.json` 场景、`device_recognize_evidence.py`、`evidence_v3.py` `device/recognize` 38/40 checks、`m7_evidence_selftest.py` 33 PASS 就绪。**真机 D-REC 轮次、`evidence/v3-M7/manifest.json`、独立裁判 `judge-s1.md` 在下一段（机主接手机）完成并回填 §6 与 checklist §8。** 本轮范围 = 识曲全链（FR-REC-001~011、FR-PLAY-014 的 music↔recognize、FR-SET-005 消费、FR-FAV-006 历史写入/UI、D-01/D-04/D-16/D-24、NFR-PRIV-002、E7）+ 新闸 G24 + 真机前停止线。
 > **片 2（心动）状态**：未开始；口径与判据在 S2 开工时定稿（本文件 §1.1 为草案；调研 `work/m7-hb-context.md`）。
 > **片 3（助眠）状态**：未开始；口径与判据在 S3 开工时定稿（调研 `work/m7-sleep-context.md`；含完整三 owner `AudioSessionArbiter`）。
 > **切片调整登记**：架构预估 M7 = 2 片；实拆 3 片（识曲 / 心动 / 助眠），理由见 §0。
@@ -109,7 +109,7 @@
 
 ### 2.2 允许改 / 不许动 / 影响面（S1）
 - **允许改**：上表列出的新文件 + `Identity.swift`（只增 `baseTitle`）+ `FailureCopy.swift`（只增识曲文案）+ `AudioSessionLive.swift`（只增采集会话方法，不改播放行为）+ `AppContainer.swift`/`JZMusicApp.swift`/`FeatureFactory.swift`/`RootShellView.swift`（只加识曲接线，recognize Tab 替换占位）+ `project.pbxproj`（App/UITests 新文件 + 三个资产）+ `test_baseline.txt` + 闸/工具/文档/测试/场景。
-- **不许动**：既有搜索/播放/收藏/最近/下载/导入/发现/设置/歌词的行为与文案；既有 790 条单测与 74 条 UI 用例（只增不改，除 `test_baseline.txt` 抬高）；`ios/` 旧线（冻结）；不新增 `MusicPlatform` case；不引入第三方依赖；不造第二套身份/搜索/历史/队列/错误文案。
+- **不许动**：既有搜索/播放/收藏/最近/下载/导入/发现/设置/歌词的行为与文案；既有 790 条单测（S1 后基线 917）与 74 条 UI 用例（只增不改，除 `test_baseline.txt` 抬高）；`ios/` 旧线（冻结）；不新增 `MusicPlatform` case；不引入第三方依赖；不造第二套身份/搜索/历史/队列/错误文案。
 - **影响面**：音频会话共享（播放/采集互斥）；`RootShellView` 识曲 Tab 由占位变真实页（既有 `testAllFiveTabsAreReachable` 仍断言 `screen.recognize`）；`SettingsStore.recognizeSeconds` 新增消费方；`LibraryStore` 识曲历史新增写/读/播；`SearchEngine` 新增自动调用方（必须 `recordHistory:false`）；`AppContainer` 增加服务；App 包体 +~397KB 资源；UI 测试时长 +~8-10 条。
 
 ### 2.3 识曲标识与文案（UI 测试/真机 OCR 共用）
@@ -180,3 +180,15 @@
 
 ## 7 历史停止线
 - S2/S3 开工前：等上一片真机 + 证据 + 独立裁判 PASS 后再进；S2 口径/判据届时定稿并回填 §0.2/§1.1；S3 回填 §0.3/§1.2。每片独立 commit/CI/出包/真机/证据/裁判。
+
+### 7.1 真机前状态自检（2026-12-16，结果）
+| 项 | 结果 |
+|---|---|
+| 代码 commit/push | ✅ `099da8fb`（branch `v3/m5-library`）：`d6540eb6` 主体 78 文件 +18,970/−388 → `56feebeb` 舞台编译修 → `1444c77a` UI 测试编译修 → `5859276b` UI 用例补 `tapStage()` + 节拍 → `cbabb5b7` noMatch 节拍/超时 → `099da8fb` 菜单禁用改验行为 + 模型忙碌守卫 |
+| 工作区干净（M7 范围） | ✅ M7 代码/测试/工具/文档/资源已提交；仅历史未跟踪文件（archive/work/probes 等赛前既有）不在库 |
+| `verify.sh` 本机全绿 | ✅ 20 闸 + 20 考试（40 项）+ `swift test` **917 / 0 failures**（基线 917，0 skip）+ pbxproj 108 对象/3 target；证据 `evidence/v3-M7/{local-verify,gates,swift-test}.txt` |
+| G24 + 演练 | ✅ 62 红 + 12 绿 + 3 环境考试全过；真实仓库扫描 0 命中；`g24-recognize-drill.log`（HEAD=`099da8fb`，mtime 18:31）M1–M4 预期红 +「G24 变异演练通过」（161.9s，副本 `build/g24-drill`；M1 含 G24 R2e + `RecognizeRulesTests` 红） |
+| 全量改动 Swift 语法 | ✅ `swiftc -parse` 0 错；CI 模拟器 + Device Release 编译均通过（#66）；本机无 Xcode，SwiftUI/UI 实际编译/执行以 CI 为准 |
+| CI 四 job（run #66，`099da8fb`） | ✅ gates/logic/simulator/ipa 全 success（run https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49774895469；simulator 首次排队 15 分钟被 GitHub 取消、`rerun-failed-jobs` 后 success）；**UI 86 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（识曲 12 条全过；既有 74 条全过）；logic success（本机 `swift-test.txt` 实测 917 / 0）；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa`（4,149,913B；三资产在包/Info.plist 预检通过）；识曲 6 张截图 + 既有 player/discover。历史：#61（`d6540eb6`）ipa 编译红 → `56feebeb`；#62（`56feebeb`）simulator UI 测试编译红 → `1444c77a`；#63（`1444c77a`）86 tests / 8 failures（既有 74 条全过；7 条漏 `tapStage()` + 倒计时/重试取消时序）→ `5859276b` → `cbabb5b7`；#64 被 #65 取消；#65（`cbabb5b7`）86 tests / 1 failure（菜单禁用断言；11/12 识曲过、既有 74 条过）→ `099da8fb` |
+| 真机准备 | ✅ checklist v1.0（445 行；轮次/场景/机器判据/快照/手动轮/诚实限制）；14 个 `M7_REC_*.json`（268 唯一 id）；`device_recognize_evidence.py` selftest 15 PASS；`evidence_v3.py` `device/recognize` 38 checks（+dark/d16=40）；`m7_evidence_selftest.py` 33 PASS + 1 SKIP（真实真机证据未落盘）；`judge-v3.md` M7-S1 段（CI/真机占位已标）；`judge-s1` 待真机段 |
+| 已知未验 | 真机 D-REC 全轮、真机权限弹窗、网易 wasm 挂载、真实双通道、音频会话、独立裁判（下一段）；缺口见 §3/§5 |

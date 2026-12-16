@@ -2,7 +2,7 @@
 
 > 状态：**v1.0 真机前定稿（2026-12-16；待机主接手机，真机轮次由下一段会话执行）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §1 S1-14、§6 草案）拆成可直接照跑的轮次、场景、快照与机器判据；`tools/dev/evidence_v3.py` 的 `device/recognize` entry 逐项核本清单 §5 的 checks。**真机执行结果回填 §8**。
 > 目标：按 `docs/dev/v3-M7-plan.md` §0.1 R1–R16、§1 S1-1~S1-14，用一台真机把识曲全链逐条取证（FR-REC-001~011、FR-PLAY-014、FR-SET-005、FR-FAV-006、NFR-PRIV-002、E7、D-01/D-04/D-16/D-24）。
-> 真机：iPhone 15（iOS 27.2.1）；被验包 = S1 最终代码（`git commit` 待真机前 CI 回填：`<code-sha>`）的 CI 未签名包（`evidence/v3-M7/ipa/JZ-Music-v2.5.0-<code-sha>-r<run>-ios-unsigned.ipa`；**版本仍 2.5.0 (1)**），全能签签名后安装（保留旧数据）。
+> 真机：iPhone 15（iOS 27.2.1）；被验包 = S1 最终代码`099da8fb`（CI run #66）的 CI 未签名包（`evidence/v3-M7/ipa/JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa`；**版本仍 2.5.0 (1)**），全能签签名后安装（保留旧数据）。
 > 设备操作串行：全部 `--lease lead-mtc`；同一时间只跑一个 `mtc_runner`；每轮先 `device_kill_app.py`（同时清诊断内存 ring，防止上一轮事件串进本轮）。
 > **证据目录**：`evidence/v3-M7/device/recognize/<轮>/`（下表轮次名即目录名）。`manifest.json` 的 `criteria` 含 `device/recognize`（`--device-slices recognize` 只收本片，不混 S2/M6 旧证据）。
 > **时间链**：代码 commit/push → CI 四 job 绿 → 取包签名装真机 → 跑轮次；**所有轮次/快照/报告/diff 的 `captured_at` 必须 ≥ 被验代码 `git.commit_time`**。`device_recognize_entry` 把全部 `captured_at` 的最早时间挂到 `log_mtime`，由 `evidence_v3.main()` 的时间顺序铁律强制（早于 commit → 整条 `device/recognize` 判红）；`manifest` 里同时输出 `first_captured_at` / `last_captured_at` 供裁判核对。证据提交在代码之后。
@@ -15,7 +15,7 @@
 
 ```powershell
 # 0) 取 S1 最终包（CI 四 job 全绿）→ 签名 → 安装（保留旧数据）
-py -3.14 tools/dev/ci_fetch_v3.py --sha <code-sha> --round v3-M7 --require-success
+py -3.14 tools/dev/ci_fetch_v3.py --sha 099da8fb --round v3-M7 --require-success
 py -3.14 tools/dev/qn_sign.py pipeline "evidence/v3-M7/ipa/<ipa 文件名>" --out build/signed
 
 # 1) 杀 App（确保无内存诊断残留）→ pre 基线快照
@@ -302,7 +302,7 @@ py -3.14 tools/dev/device_recognize_evidence.py --snapshot-json evidence/v3-M7/d
 # 1) 证据自测（合成夹具；不碰真机/不写 evidence）
 py -3.14 tools/dev/m7_evidence_selftest.py
 # 2) 生成 manifest（--code-sha = 被验代码 commit；--device-slices recognize 只收本片）
-py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha <code-sha> `
+py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 099da8fb `
   --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json `
   --device-slices recognize
 ```
@@ -434,12 +434,12 @@ py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha <code-sha> `
 
 - [x] `docs/dev/v3-M7-S1-device-checklist.md` **v1.0 真机前定稿**（轮次/场景/check↔字段表/手动轮命令/TBD 表/诚实限制；坐标 TBD 待 PROBE 回填）。
 - [x] 场景 JSON：`M7_REC_PROBE/R1/R2/R3A/R3B/R4/R5/R6A/R6B/R7/R8/CLEANUP/DARK/D16` 共 14 个；全部 `json.load` 通过、**268 个 id 全局唯一**；每个轮次的判据 id 与 `evidence_v3` 一一对应（selftest 直接从场景生成 manifest 验证）。
-- [x] `tools/dev/device_recognize_evidence.py`：`--snapshot-json`（settings/recognize_history/search/favorites/recent/legacy/audio_files/caches）、`--audio-scan-json`、`--ui-diff-json`、`--selftest`（14 项全 PASS）；只读（listdir/stat/pull）。
+- [x] `tools/dev/device_recognize_evidence.py`：`--snapshot-json`（settings/recognize_history/search/favorites/recent/legacy/audio_files/caches）、`--audio-scan-json`、`--ui-diff-json`、`--selftest`（15 项全 PASS）；只读（listdir/stat/pull）。
 - [x] `tools/dev/evidence_v3.py`：新增 `device_recognize_entry` + `main()` append 切片（`--device-slices recognize`）与 **G24 变异演练可选 criteria**（G23 之后、device 切片之前，仅 append；`criteria[2]` 回填不受影响）；既有 entry 未改；`m7_evidence_selftest.py` **33 PASS + 1 SKIP（真实 v3-M7 尚未落盘）**：合成 38 checks 全 true（可选 dark+d16 → 40）；18 个坏例全红；`main()` 合成 manifest ok（criteria = 4 固定 + uitest + g24 + device，`criteria[2]` 仍 swift-test、executed=900）；时间链早于 commit → 红；真实 `g24-recognize-drill.log` ok；真实 M6 S1 39 checks / S2 77 checks 仍 ok。
 - [x] `tools/dev/device_recognize_evidence.py --selftest`：**15 PASS**（信封/显式 present/损坏/拉取失败不静默/音频 diff/UI 区域差分/尺寸不一致）。
-- [x] **本机判据（实测，2026-12-16）**：`bash tools/dev/verify.sh` = **20 道闸 + 20 场考试**；`swift test` = **917 / 0 failures**、0 skip；`test_baseline.txt` `min_tests=917`；`check_pbxproj_v3.py` 通过（**108 对象 / 3 target**）；G24 + G24 考试（62 红 + 12 绿 + 3 环境）；`g24-recognize-drill.log`（mtime 14:34；`✔ M1`…`✔ M4` + `✅ G24 变异演练通过`）→ `evidence_v3.main()` 已按文件存在追加该可选 criteria，selftest 真仓库校验 ok。
-- [ ] **CI 四 job（待回填）**：run #___；gates/logic/simulator/ipa 全 success；UI 条数预期 **86**（74 + `RecognizeUITests` 12；CI 实测回填）；CI `Executed` 实测回填；IPA 名 `JZ-Music-v2.5.0-<code-sha>-r<run>-ios-unsigned.ipa`；模拟器识曲截图 `simulator/evidence-v3-shots/recognize/{listening,result,versions,no-match,no-permission,history}.png`（workflow `recognize_wanted` 已配）。
-- [ ] 真机：按 §0–§3 执行；`evidence/v3-M7/device/recognize/**` 落盘；`py -3.14 tools/dev/m7_evidence_selftest.py` 绿（真实 v3-M7 项）；`evidence_v3.py --round v3-M7 --code-sha <code-sha> --device-slices recognize` 生成 `manifest.json` → `device/recognize` ok=true、38/40 checks 全 true、`first_captured_at ≥ commit_time`；冻结证据 → `S1-EVIDENCE-INDEX.md` / `judge-s1-request.md` → 独立裁判 → `judge-s1.md`。
+- [x] **本机判据（实测，2026-12-16）**：`bash tools/dev/verify.sh` = **20 道闸 + 20 场考试**；`swift test` = **917 / 0 failures**、0 skip；`test_baseline.txt` `min_tests=917`；`check_pbxproj_v3.py` 通过（**108 对象 / 3 target**）；G24 + G24 考试（62 红 + 12 绿 + 3 环境）；`g24-recognize-drill.log`（HEAD=`099da8fb`，mtime 15:28；`✔ M1`…`✔ M4` + `✅ G24 变异演练通过`，153.0s）→ `evidence_v3.main()` 已按文件存在追加该可选 criteria，selftest 真仓库校验 ok。
+- [x] **CI 四 job**：run #66（https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49774895469）；gates/logic/ipa success；simulator 首次排队 15 分钟被 GitHub 取消（未开始）→ `rerun-failed-jobs` 后 success；**UI 86 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（既有 74 + `RecognizeUITests` 12 全过）；logic success（本机 `swift-test.txt` 实测 `Executed 917 / 0 failures`）；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa`（4,149,913B；**IPA 预检**：三资产在 `Payload/JZMusicHelper.app/` 根、sha256 与源码一致；Info.plist 2.5.0(1)/麦克风文案/audio 后台/文件共享齐全）；识曲 6 张截图 `simulator/evidence-v3-shots/recognize/{listening,result,versions,no-match,no-permission,history}.png`（+ 既有 player/discover；workflow `recognize_wanted` 生效）。
+- [ ] 真机：按 §0–§3 执行；`evidence/v3-M7/device/recognize/**` 落盘；`py -3.14 tools/dev/m7_evidence_selftest.py` 绿（真实 v3-M7 项）；`evidence_v3.py --round v3-M7 --code-sha 099da8fb --device-slices recognize` 生成 `manifest.json` → `device/recognize` ok=true、38/40 checks 全 true、`first_captured_at ≥ commit_time`；冻结证据 → `S1-EVIDENCE-INDEX.md` / `judge-s1-request.md` → 独立裁判 → `judge-s1.md`。
 
 ## 8 真机执行结果与新增发现（待下一段回填）
 

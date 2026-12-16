@@ -374,7 +374,7 @@
 ## M7 识曲 + 心动 + 助眠 · 片 1（识曲，2026-12-16）
 
 > 范围：`docs/dev/v3-M7-plan.md` §0.1 R1–R16、§1 S1-1~S1-14；交付识曲全链（采集/双通道/结果闸/其它版本/历史/UI/音频会话/去设置）、G24、真机前清单/场景/证据工具。
-> **状态（真机前，2026-12-16）**：本机 `verify.sh` 全绿（**20 闸 + 20 考试**、`swift test` **917 / 0 failures**、`test_baseline=917`、pbxproj 108 对象/3 target）；G24 变异演练 M1–M4（M1 的 G24 红成立；目标单测环境问题见 `g24-recognize-drill.log` 与真机段复核）；CI 四 job 与真机 D-REC 轮次、证据包、独立裁判在下一段完成；**涉及真机的 FR 当前一律写「有判据」，不写「已验」**。
+> **状态（真机前，2026-12-16）**：被验代码 **`099da8fb`**（主体 `d6540eb6` → `56feebeb` → `1444c77a` → `5859276b` → `cbabb5b7` → `099da8fb`；后五笔为 CI 编译/UI 用例/时序修复，详见 `evidence/v3-M7/S1-EVIDENCE-INDEX.md` §1）；本机 `verify.sh` 全绿（**20 闸 + 20 考试**、`swift test` **917 / 0 failures**、`test_baseline=917`、pbxproj **108 对象 / 3 target**）；G24 变异演练 **M1–M4 预期红 +「G24 变异演练通过」**（HEAD=`099da8fb`；M1 含 G24 R2e + `RecognizeRulesTests` 红；`evidence/v3-M7/g24-recognize-drill.log`）；**CI run #66 四 job 全绿**（gates/logic/simulator/ipa success；**UI 86 tests / 0 failures / 0 skipped**、识曲 12 条全过；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa` 已出并预检）；本机证据 `evidence/v3-M7/{local-verify,gates,swift-test}.txt`（均在 `099da8fb` 之后重生成）；真机 D-REC 轮次、`manifest.json`、独立裁判 `judge-s1.md` 在下一段（机主接手机）完成；**涉及真机的 FR 当前一律写「有判据」，不写「已验」**。
 
 | FR | 判据实现位置 | 本机/CI + 真机证据（待真机段回填） | 状态 |
 |---|---|---|---|
