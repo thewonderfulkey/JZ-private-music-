@@ -1,0 +1,349 @@
+{
+  "case": "M6_DISC_D14A",
+  "captured_at": "2026-12-16T01:24:29+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d14a-scroll-bili",
+      "step": {
+        "id": "d14a-scroll-bili"
+      },
+      "ok": true,
+      "detail": "第 5 屏找到「Bilibili全站音乐榜」@y=0.39"
+    },
+    {
+      "id": "d14a-open-page",
+      "step": {
+        "id": "d14a-open-page"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.893,0.322)"
+    },
+    {
+      "id": "d14a-tab-hot",
+      "step": {
+        "t": "expect_text",
+        "text": "热歌榜",
+        "id": "d14a-tab-hot"
+      },
+      "ok": true,
+      "detail": "屏幕上有「热歌榜」（热歌榜 @[0.2642, 0.2119]）"
+    },
+    {
+      "id": "d14a-tab-creation",
+      "step": {
+        "t": "expect_text",
+        "text": "二创榜",
+        "id": "d14a-tab-creation"
+      },
+      "ok": true,
+      "detail": "屏幕上有「二创榜」（二创榜 @[0.7345, 0.2119]）"
+    },
+    {
+      "id": "d14a-periods-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "往期",
+        "id": "d14a-periods-entry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「往期」（往期 @[0.905, 0.2731]）"
+    },
+    {
+      "id": "d14a-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d14a-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1692, 0.3343]）"
+    },
+    {
+      "id": "d14a-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机",
+        "id": "d14a-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机」（× 随机 @[0.3685, 0.3341]）"
+    },
+    {
+      "id": "d14a-locate",
+      "step": {
+        "t": "expect_text",
+        "text": "定位",
+        "id": "d14a-locate"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定位」（定位 @[0.8969, 0.3345]）"
+    },
+    {
+      "id": "d14a-no-failure",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d14a-no-failure"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 01:23 / 791 / 返回 / Bilibili全站音乐榜 / 共 20 首·Bilibili全站音乐榜 / 热歌榜"
+    },
+    {
+      "id": "d14a-switch-creation",
+      "step": {
+        "id": "d14a-switch-creation"
+      },
+      "ok": true,
+      "detail": "OCR「二创榜」@(0.735,0.212)"
+    },
+    {
+      "id": "d14a-creation-selected",
+      "step": {
+        "t": "expect_text",
+        "text": "二创榜",
+        "id": "d14a-creation-selected"
+      },
+      "ok": true,
+      "detail": "屏幕上有「二创榜」（二创榜 @[0.7354, 0.2117]）"
+    },
+    {
+      "id": "d14a-creation-count",
+      "step": {
+        "t": "expect_text",
+        "text": "共 ",
+        "id": "d14a-creation-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「共 」（共30首·Bilibili全站音乐榜 @[0.2341, 0.1684]）"
+    },
+    {
+      "id": "d14a-open-periods",
+      "step": {
+        "id": "d14a-open-periods"
+      },
+      "ok": true,
+      "detail": "OCR「往期」@(0.905,0.273)"
+    },
+    {
+      "id": "d14a-periods-title",
+      "step": {
+        "t": "expect_text",
+        "text": "往期期数",
+        "id": "d14a-periods-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「往期期数」（往期期数 @[0.4992, 0.1146]）"
+    },
+    {
+      "id": "d14a-pick-older-period",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.3,
+          1.0,
+          0.92
+        ],
+        "index": 1,
+        "min_len": 3,
+        "var": "period",
+        "skip": [
+          "往期期数",
+          "关闭",
+          "年"
+        ],
+        "id": "d14a-pick-older-period"
+      },
+      "ok": true,
+      "detail": "第 2 行「第55期·12月1日」@(0.192,0.398)"
+    },
+    {
+      "id": "d14a-older-creation",
+      "step": {
+        "t": "expect_text",
+        "text": "二创榜",
+        "id": "d14a-older-creation"
+      },
+      "ok": true,
+      "detail": "屏幕上有「二创榜」（二创榜 @[0.7354, 0.2117]）"
+    },
+    {
+      "id": "d14a-back-hot",
+      "step": {
+        "id": "d14a-back-hot"
+      },
+      "ok": true,
+      "detail": "OCR「热歌榜」@(0.264,0.212)"
+    },
+    {
+      "id": "d14a-tap-playall",
+      "step": {
+        "id": "d14a-tap-playall"
+      },
+      "ok": true,
+      "detail": "OCR「播放全部」@(0.169,0.334)"
+    },
+    {
+      "id": "d14a-player-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "region": [
+          0.0,
+          0.68,
+          0.65,
+          0.95
+        ],
+        "id": "d14a-player-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.4043, 0.9236]）"
+    },
+    {
+      "id": "d14a-open-queue",
+      "step": {
+        "id": "d14a-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.404,0.924)"
+    },
+    {
+      "id": "d14a-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自榜单",
+        "id": "d14a-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自榜单」（来自榜单 @[0.3342, 0.1156]）"
+    },
+    {
+      "id": "d14a-close-queue",
+      "step": {
+        "id": "d14a-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d14a-tap-locate",
+      "step": {
+        "id": "d14a-tap-locate"
+      },
+      "ok": true,
+      "detail": "OCR「定位」@(0.897,0.335)"
+    },
+    {
+      "id": "d14a-focus-search",
+      "step": {
+        "id": "d14a-focus-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索本页歌曲、歌手、专辑」@(0.355,0.392)"
+    },
+    {
+      "id": "d14a-keyboard",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d14a-keyboard"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3071），期望=在"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:x",
+      "step": {
+        "id": "tap_key:x"
+      },
+      "ok": true,
+      "detail": "键 x @(0.303,0.828)"
+    },
+    {
+      "id": "d14a-nomatch",
+      "step": {
+        "t": "expect_text",
+        "text": "没有匹配",
+        "id": "d14a-nomatch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「没有匹配」（没有匹配 @[0.383, 0.4568]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-01-hot.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-02-creation.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-03-periods-sheet.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-04-older-period.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-05-hot-again.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-06-after-playall.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-07-player.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-08-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-09-back-hot.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-10-locate.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-11-heart-on.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_30.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_31.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_32.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_33.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_34.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-12-nomatch.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\M6_DISC_D14A_probe_35.png",
+    "evidence\\v3-M6\\device\\discover\\d14a\\m6-d14a-13-back-discover.png"
+  ]
+}
