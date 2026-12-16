@@ -1,0 +1,46 @@
+{
+  "case": "M6_DISC_S2_D15D",
+  "captured_at": "2026-12-16T04:12:46+00:00",
+  "device": "",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "manual.video",
+      "ok": true,
+      "detail": "40 帧 / 69.7s"
+    },
+    {
+      "id": "manual.expect:Bilibili全站音乐榜",
+      "ok": true,
+      "detail": "20 帧命中：t0285.png/t0300.png/t0315.png"
+    },
+    {
+      "id": "manual.expect:网络不可用",
+      "ok": true,
+      "detail": "15 帧命中：t0375.png/t0390.png/t0405.png"
+    },
+    {
+      "id": "manual.expect:重试",
+      "ok": true,
+      "detail": "15 帧命中：t0375.png/t0390.png/t0405.png"
+    },
+    {
+      "id": "manual.forbid:我的歌单",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:来自榜单",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:播放全部",
+      "ok": true,
+      "detail": "0 帧命中"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\manual\\D15D.mov"
+  ]
+}

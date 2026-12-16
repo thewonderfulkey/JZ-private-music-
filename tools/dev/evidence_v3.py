@@ -1241,9 +1241,12 @@ def device_discover_s2_entry(root: Path, evidence: Path) -> dict:
         "d15a_data_unchanged": bool(d15a) and fav(d15a) == pre_fav
         and recent_count(d15a) == pre_recent and search_count(d15a) == pre_search
         and legacy(d15a) == pre_legacy,
-        # D15A 手动 OCR：子行失败行（紧跟 playlistSquare 失败行）+ 关闭这一行；Banner/B 站隐藏（forbid）。
+        # D15A 手动 OCR：子行失败行出现（紧跟 playlistSquare 失败行）+ 点 × 后消失；Banner/B 站隐藏。
+        # 关闭按钮可见为 ×，a11y 文案「关闭这一行」不可 OCR；用 vanish/keep-after 验证关闭生效。
         "d15a_subrow_failure_row": res_ok("d15a", "manual.expect:网易歌单暂时取不到")
-        and res_ok("d15a", "manual.expect:关闭这一行")
+        and res_ok("d15a", "manual.expect:重试")
+        and res_ok("d15a", "manual.vanish:网易歌单暂时取不到")
+        and res_ok("d15a", "manual.keep_after:网络不可用")
         and res_ok("d15a", "manual.forbid:Bilibili")
         and res_ok("d15a", "manual.forbid:网易热歌"),
         # ── D12 在线首载（7 section 今日 + 计数 + S2 缓存 + 源对照） ───────────
@@ -1354,11 +1357,12 @@ def device_discover_s2_entry(root: Path, evidence: Path) -> dict:
         and fav(d15b) == fav(d15b_before) and recent_count(d15b) == recent_count(d15b_before)
         and search_count(d15b) == search_count(d15b_before)
         and legacy(d15b) == legacy(d15b_before),
-        # D15B 手动 OCR：旧块保留 + 提示；子行 stale 无「关闭这一行」；不是无缓存失败文案。
+        # D15B 手动 OCR：旧块保留 + 提示；不是无缓存失败文案。子行 stale 的「无 ×」由帧
+        # 人工核对 + UI testStaleContentKeepsBlocksWithNotice（discover.neteasePlaylist.close 不存在）覆盖。
         "d15b_stale_notice": res_ok("d15b", "manual.expect:刚才没刷新成功")
         and res_ok("d15b", "manual.expect:Bilibili全站音乐榜")
         and res_ok("d15b", "manual.forbid:网络不可用")
-        and res_ok("d15b", "manual.forbid:关闭这一行"),
+        and res_ok("d15b", "manual.forbid:网易歌单暂时取不到"),
         # ── D16 Banner（轮播/点卡→网易歌单详情） ──────────────────────────────
         "d16_banner_rotation": bool(banner_rotation.get("ok"))
         and banner_rotation.get("banner_count") == sec_count(d12, "banner"),
@@ -1416,11 +1420,17 @@ def device_discover_s2_entry(root: Path, evidence: Path) -> dict:
             and not files_by_prefix(d15c, "bili-chart-") \
             and not files_by_prefix(d15c, "bili-periods-") \
             and not file_entry(d15c, "square-netease-p1.json") \
-            and not section(d15c, "bilibiliChart") \
-            and bool(section(d15c, "playlistSquare"))
-        checks["d15c_subrow_close"] = res_ok("d15c", "manual.expect:网易歌单暂时取不到") \
-            and res_ok("d15c", "manual.expect:关闭这一行") \
-            and res_ok("d15c", "manual.forbid:Bilibili")
+            and not section(d15c, "bilibiliChart").get("present") \
+            and bool(section(d15c, "playlistSquare").get("present"))
+        # 关闭可见为 ×（a11y「关闭这一行」不可 OCR）：失败行消失且歌单广场仍在（不是滚走）。
+        checks["d15c_subrow_close"] = res_ok("d15c", "manual.expect:酷我热歌榜") \
+            and res_ok("d15c", "manual.expect:网易歌单暂时取不到") \
+            and res_ok("d15c", "manual.expect:重试") \
+            and res_ok("d15c", "manual.vanish:网易歌单暂时取不到") \
+            and res_ok("d15c", "manual.keep_after:歌单广场") \
+            and res_ok("d15c", "manual.forbid:Bilibili") \
+            and res_ok("d15c", "manual.forbid:我的歌单") \
+            and res_ok("d15c", "manual.forbid:猜你喜欢")
         checks["d15c_data_unchanged"] = bool(d15c) and bool(optional_base) \
             and fav(d15c) == pre_fav \
             and recent_count(d15c) == recent_count(optional_base) \

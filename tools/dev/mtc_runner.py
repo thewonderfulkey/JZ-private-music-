@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -337,7 +338,10 @@ class MtcRunner:
         row = rows[index]
         inside = [it for it in row if 0.26 <= it["center"][0] <= 0.72]
         cands = inside or [it for it in row if it["center"][0] > 0.12] or row
-        title_item = max(cands, key=lambda it: len(it["text"]))
+        if step.get("pick") == "title":
+            title_item = min(cands, key=lambda it: (it["center"][1], it["center"][0]))
+        else:
+            title_item = max(cands, key=lambda it: len(it["text"]))
         title = title_item["text"]
         var = step.get("var", "row")
         self._vars[var] = title
@@ -420,7 +424,7 @@ class MtcRunner:
         best = 0.0
         h, w = player_shot.shape[:2]
         top = int(h * 0.05)
-        for frac in (0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8):
+        for frac in (0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95):
             size = int(w * frac)
             if size > h - top - 1:
                 continue
@@ -431,9 +435,14 @@ class MtcRunner:
 
     @staticmethod
     def _on_player_page(path: Path) -> bool:
-        # 「双击封面看歌词」固定在播放页 y≈0.50；只 OCR 这一小块，比整屏快 5 倍。
-        return any("双击封面看歌词" in mtc_probe._norm(it["text"])
-                   for it in mtc_probe.ocr_region(path, [0.30, 0.47, 0.70, 0.53]))
+        # 真机播放页：顶部有播放模式（列表循环/单曲循环…）且底部有「播放列表」；列表页只有 MiniPlayer。
+        top = [mtc_probe._norm(it["text"])
+               for it in mtc_probe.ocr_region(path, [0.34, 0.075, 0.66, 0.14])]
+        if any(any(k in t for k in ("列表循环", "单曲循环", "随机播放", "顺序播放")) for t in top):
+            return True
+        bottom = [mtc_probe._norm(it["text"])
+                  for it in mtc_probe.ocr_region(path, [0.20, 0.88, 0.62, 0.97])]
+        return any("播放列表" in t for t in bottom)
 
     async def _back_to_list(self, hid, tag: str, done: int) -> Path:
         """确认当前在列表页；若停在播放页（返回按钮偶尔丢点）就先收起再重截。"""
@@ -441,9 +450,15 @@ class MtcRunner:
             path = await self.capture(f"{tag}_list_{done:02d}")
             if not self._on_player_page(path):
                 return path
-            await hid.tap(0.052, 0.098, hold=0.08)
+            await hid.tap(0.107, 0.104, hold=0.08)
             await asyncio.sleep(1.0)
         return await self.capture(f"{tag}_list_{done:02d}")
+
+    async def _list_to_top(self, hid) -> None:
+        """把当前列表滚回顶部（返回列表后系统可能停在别的行，逐行扫描要确定顺序）。"""
+        for _ in range(2):
+            await hid.drag(0.5, 0.38, 0.5, 0.72, steps=16, duration=0.3, edge=DIGITIZER_EDGE_NONE)
+            await asyncio.sleep(0.35)
 
     async def scan_rows(self, hid, step: dict) -> None:
         """逐行扫描：每首点开播放页，比对标题/歌手/封面，回列表继续下一首。
@@ -469,6 +484,8 @@ class MtcRunner:
         row_tol = float(step.get("row_tol", 0.032))
         while done < max_rows and dry < 3:
             list_path = await self._back_to_list(hid, tag, done)
+            await self._list_to_top(hid)
+            list_path = await self._back_to_list(hid, tag, done)
             shot = cv2.imread(str(list_path))
             if shot is None:
                 self.record({"id": f"{tag}.abort"}, False, "读不到列表截图")
@@ -478,7 +495,9 @@ class MtcRunner:
                 rows = [r for r in rows if not any(s in mtc_probe._norm(it["text"]) for it in r for s in skip)]
             pick = None
             for row in rows:
-                lines = [it for it in row if 0.24 <= it["center"][0] <= 0.78]
+                lines = [it for it in row
+                         if 0.24 <= it["center"][0] <= 0.78
+                         and not re.search(r"\d+(?:\.\d+)?万?热$", mtc_probe._norm(it["text"]))]
                 if not lines:
                     continue
                 lines.sort(key=lambda it: it["center"][1])
@@ -511,42 +530,35 @@ class MtcRunner:
 
             opened = False
             texts: list[str] = []
-            player_path = None
             samples: list[tuple[float, Path]] = []
             tx = float(title_item["center"][0])
             ty = float(title_item["center"][1])
             timeline = series or [float(step.get("open_wait", 2800)) / 1000]
             for attempt in range(2):
                 samples = []
-                texts = []
                 async with IndigoHIDService(self.rsd) as tap_hid:
                     await tap_hid.tap(tx, ty, hold=0.06)
-                t_open = time.monotonic()
-                for i, t in enumerate(timeline):
-                    wait = t - (time.monotonic() - t_open)
-                    if wait > 0:
-                        await asyncio.sleep(wait)
-                    p = await self.capture(f"{tag}_r{done:02d}_player_{t:g}s")
-                    samples.append((t, p))
-                    if i > 0:
-                        continue  # 只在第一拍认“有没有打开”，其余时间点只取图
-                    ts = [mtc_probe._norm(it["text"])
-                          for it in mtc_probe.ocr_region(p, [0.0, 0.45, 1.0, 0.70])]
-                    if any("双击封面看歌词" in x for x in ts):
-                        opened = True
-                        texts = ts
-                        player_path = p
-                    else:
-                        break  # 第一拍还没打开：别等完整个时间轴，直接重点一次
-                if opened:
+                await asyncio.sleep(1.2)
+                probe = await self.capture(f"{tag}_r{done:02d}_aftertap_{attempt}")
+                if not self._on_player_page(probe):
+                    # 点行只起播并显示 MiniPlayer（与 UI 用例一致）；点 MiniPlayer 才打开播放页。
+                    async with IndigoHIDService(self.rsd) as tap_hid:
+                        await tap_hid.tap(0.30, 0.84, hold=0.06)
+                    await asyncio.sleep(1.6)
+                    probe = await self.capture(f"{tag}_r{done:02d}_aftermini_{attempt}")
+                if self._on_player_page(probe):
+                    opened = True
+                    t_open = time.monotonic()
                     for t in timeline:
-                        if any(t == st for st, _ in samples):
-                            continue
                         wait = t - (time.monotonic() - t_open)
                         if wait > 0:
                             await asyncio.sleep(wait)
                         p = await self.capture(f"{tag}_r{done:02d}_player_{t:g}s")
                         samples.append((t, p))
+                    # 标题/歌手以首个封面拍为准（播放页可能稍后完成标题渲染）。
+                    if samples:
+                        texts = [mtc_probe._norm(it["text"])
+                                 for it in mtc_probe.ocr_region(samples[0][1], [0.0, 0.42, 1.0, 0.70])]
                     break
                 await asyncio.sleep(0.8)
             clean = mtc_probe._norm(title)
@@ -578,8 +590,10 @@ class MtcRunner:
             state["done"] = done
             dry = 0
             if opened:
-                await hid.tap(0.052, 0.098, hold=0.08)
+                await hid.tap(0.107, 0.104, hold=0.08)
                 await asyncio.sleep(1.2)
+        await self._back_to_list(hid, tag, done)
+        await self._list_to_top(hid)
         self.record({"id": f"{tag}.done"}, done > 0, f"共扫 {done} 行")
 
     async def scan_issues(self, hid, step: dict) -> None:

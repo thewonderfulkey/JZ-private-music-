@@ -1,0 +1,43 @@
+{
+  "name": "biliCreation",
+  "started_at": "2026-12-15T16:38:28+00:00",
+  "list_type": 3,
+  "requests": [
+    {
+      "role": "all_period",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/all_period?list_type=3&web_location=333.934",
+      "started_at": "2026-12-15T16:38:28+00:00",
+      "finished_at": "2026-12-15T16:38:28+00:00",
+      "elapsed_sec": 0.22,
+      "ok": true,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "error": null,
+      "raw_file": "evidence\\v3-M6\\device\\discover\\s2-source\\biliCreation-periods-raw.json",
+      "bytes": 2796,
+      "sha256": "c7d52f7e65b220fd57aba4bcc9289a32b130ac77be01368aeb3d61961d08a283"
+    },
+    {
+      "role": "music_list",
+      "url": "https://api.bilibili.com/x/copyright-music-publicity/toplist/music_list?list_id=458&web_location=333.934",
+      "started_at": "2026-12-15T16:38:28+00:00",
+      "finished_at": "2026-12-15T16:38:29+00:00",
+      "elapsed_sec": 0.4,
+      "ok": true,
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "error": null,
+      "raw_file": "evidence\\v3-M6\\device\\discover\\s2-source\\biliCreation-raw.json",
+      "bytes": 65131,
+      "sha256": "1c2ddf7bd03b2f6b852b3b8d3c5b0063913473bee94c6246e3beabba113c06bf"
+    }
+  ],
+  "ok": true,
+  "list_id": 458,
+  "period": 57,
+  "finished_at": "2026-12-15T16:38:29+00:00",
+  "status": 200,
+  "raw_file": "evidence\\v3-M6\\device\\discover\\s2-source\\biliCreation-raw.json",
+  "bytes": 65131,
+  "sha256": "1c2ddf7bd03b2f6b852b3b8d3c5b0063913473bee94c6246e3beabba113c06bf"
+}

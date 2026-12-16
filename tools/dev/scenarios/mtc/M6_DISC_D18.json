@@ -56,7 +56,7 @@
   {"t": "tap_text", "text": "搜索", "region": [0.72, 0.08, 1.0, 0.32], "timeout": 8, "id": "d18-submit-search"},
   {"t": "sleep", "ms": 8000},
   {"t": "shot", "name": "m6-d18-11-search-result"},
-  {"t": "expect_text", "text": "合并", "id": "d18-search-status"},
+  {"t": "expect_text", "text": "合并", "region": [0.0, 0.25, 1.0, 0.3], "id": "d18-search-status"},
   {"t": "tap", "x": 0.055, "y": 0.098, "id": "d18-back-discover"},
   {"t": "sleep", "ms": 1500},
   {"t": "shot", "name": "m6-d18-12-back-discover"}

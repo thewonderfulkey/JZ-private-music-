@@ -1,0 +1,96 @@
+{
+  "case": "M6_DISC_S2_D15A",
+  "captured_at": "2026-12-16T04:30:03+00:00",
+  "device": "",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "manual.video",
+      "ok": true,
+      "detail": "46 帧 / 67.8s"
+    },
+    {
+      "id": "manual.expect:发现",
+      "ok": true,
+      "detail": "37 帧命中：t0135.png/t0150.png/t0165.png"
+    },
+    {
+      "id": "manual.expect:搜索歌曲",
+      "ok": true,
+      "detail": "36 帧命中：t0135.png/t0150.png/t0165.png"
+    },
+    {
+      "id": "manual.expect:网络不可用",
+      "ok": true,
+      "detail": "37 帧命中：t0135.png/t0150.png/t0165.png"
+    },
+    {
+      "id": "manual.expect:重试",
+      "ok": true,
+      "detail": "37 帧命中：t0135.png/t0150.png/t0165.png"
+    },
+    {
+      "id": "manual.expect:网易歌单暂时取不到",
+      "ok": true,
+      "detail": "30 帧命中：t0135.png/t0150.png/t0165.png"
+    },
+    {
+      "id": "manual.forbid:Bilibili",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:我的歌单",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:猜你喜欢",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:编辑精选",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:酷我热歌榜",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:最新单曲",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:歌手大全",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:歌单广场",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:网易热歌",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.vanish:网易歌单暂时取不到",
+      "ok": true,
+      "detail": "最后命中 t0570.png，之后 7 帧未再出现：t0585.png/t0600.png/t0615.png"
+    },
+    {
+      "id": "manual.keep_after:网络不可用",
+      "ok": true,
+      "detail": "7 帧命中：t0585.png/t0600.png/t0615.png"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\manual\\D15A.mov"
+  ]
+}

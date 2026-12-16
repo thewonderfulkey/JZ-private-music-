@@ -1,0 +1,56 @@
+{
+  "case": "M6_DISC_S2_D15C",
+  "captured_at": "2026-12-16T04:21:33+00:00",
+  "device": "",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "manual.video",
+      "ok": true,
+      "detail": "52 帧 / 77.2s"
+    },
+    {
+      "id": "manual.expect:酷我热歌榜",
+      "ok": true,
+      "detail": "6 帧命中：t0225.png/t0240.png/t0705.png"
+    },
+    {
+      "id": "manual.expect:网易歌单暂时取不到",
+      "ok": true,
+      "detail": "17 帧命中：t0315.png/t0330.png/t0345.png"
+    },
+    {
+      "id": "manual.expect:重试",
+      "ok": true,
+      "detail": "18 帧命中：t0120.png/t0315.png/t0330.png"
+    },
+    {
+      "id": "manual.forbid:Bilibili",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:我的歌单",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.forbid:猜你喜欢",
+      "ok": true,
+      "detail": "0 帧命中"
+    },
+    {
+      "id": "manual.vanish:网易歌单暂时取不到",
+      "ok": true,
+      "detail": "最后命中 t0555.png，之后 14 帧未再出现：t0570.png/t0585.png/t0600.png"
+    },
+    {
+      "id": "manual.keep_after:歌单广场",
+      "ok": true,
+      "detail": "6 帧命中：t0570.png/t0585.png/t0600.png"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\manual\\D15C.mov"
+  ]
+}

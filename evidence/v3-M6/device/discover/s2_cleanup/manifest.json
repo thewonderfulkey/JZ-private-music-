@@ -1,0 +1,177 @@
+{
+  "case": "M6_DISC_S2_CLEANUP",
+  "captured_at": "2026-12-16T12:25:15+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "s2-cleanup-scroll-recent",
+      "step": {
+        "id": "s2-cleanup-scroll-recent"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最近播放」@y=0.63"
+    },
+    {
+      "id": "s2-cleanup-open-recent",
+      "step": {
+        "id": "s2-cleanup-open-recent"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.893,0.639)"
+    },
+    {
+      "id": "s2-cleanup-recent-page",
+      "step": {
+        "t": "expect_text",
+        "text": "最近播放",
+        "id": "s2-cleanup-recent-page"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近播放」（最近播放 @[0.148, 0.1436]）"
+    },
+    {
+      "id": "s2-cleanup-tap-clear",
+      "step": {
+        "id": "s2-cleanup-tap-clear"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.896,0.143)"
+    },
+    {
+      "id": "s2-cleanup-confirm-title",
+      "step": {
+        "t": "expect_text",
+        "text": "清空最近播放",
+        "id": "s2-cleanup-confirm-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「清空最近播放」（清空最近播放？ @[0.5008, 0.4773]）"
+    },
+    {
+      "id": "s2-cleanup-confirm-clear",
+      "step": {
+        "id": "s2-cleanup-confirm-clear"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.673,0.563)"
+    },
+    {
+      "id": "s2-cleanup-recent-empty",
+      "step": {
+        "t": "expect_text",
+        "text": "还没有播放记录",
+        "id": "s2-cleanup-recent-empty"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还没有播放记录」（还没有播放记录 @[0.4987, 0.5456]）"
+    },
+    {
+      "id": "s2-cleanup-tab-settings",
+      "step": {
+        "id": "s2-cleanup-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "s2-cleanup-scroll-data",
+      "step": {
+        "id": "s2-cleanup-scroll-data"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「搜索历史」@y=0.69"
+    },
+    {
+      "id": "s2-cleanup-tap-clear-search",
+      "step": {
+        "id": "s2-cleanup-tap-clear-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索历史」@(0.856,0.619)"
+    },
+    {
+      "id": "s2-cleanup-confirm-dialog",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "s2-cleanup-confirm-dialog"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "s2-cleanup-confirm-search",
+      "step": {
+        "id": "s2-cleanup-confirm-search"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "s2-cleanup-search-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "0条",
+        "id": "s2-cleanup-search-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「0条」（0条 @[0.7557, 0.6183]）"
+    },
+    {
+      "id": "s2-cleanup-recent-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "0首",
+        "id": "s2-cleanup-recent-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「0首」（0首 @[0.7561, 0.6827]）"
+    },
+    {
+      "id": "s2-cleanup-tab-discover",
+      "step": {
+        "id": "s2-cleanup-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "s2-cleanup-discover-title",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "s2-cleanup-discover-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.0937, 0.0955]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-01-recent-page.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-02-confirm.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-03-recent-empty.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-04-settings-before.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-05-confirm.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-06-search-cleared.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\m6-s2-cleanup-07-discover.png",
+    "evidence\\v3-M6\\device\\discover\\s2_cleanup\\M6_DISC_S2_CLEANUP_probe_18.png"
+  ]
+}

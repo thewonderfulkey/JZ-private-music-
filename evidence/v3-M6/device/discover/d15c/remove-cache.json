@@ -1,0 +1,13 @@
+{
+  "captured_at": "2026-12-16T04:13:16+00:00",
+  "prefixes": [
+    "bili-",
+    "section-bilibiliChart",
+    "square-netease"
+  ],
+  "removed": [
+    "/Library/Caches/Discover/section-bilibiliChart.json",
+    "/Library/Caches/Discover/square-netease-p1.json"
+  ],
+  "ok": true
+}

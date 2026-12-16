@@ -1,0 +1,101 @@
+{
+  "captured_at": "2026-12-16T04:25:30+00:00",
+  "host_today": "2026-12-16",
+  "s2_files": [],
+  "s2_cache": {
+    "bili_periods": {
+      "hot": {
+        "latest_period": null,
+        "latest_list_id": null
+      },
+      "creation": {
+        "latest_period": null,
+        "latest_list_id": null
+      }
+    },
+    "bili_charts": [],
+    "netease_playlists": {
+      "count": null,
+      "total": null,
+      "day": null
+    }
+  },
+  "discover_cache": {
+    "directory": "/Library/Caches/Discover",
+    "exists": false,
+    "files": [],
+    "section_days": {},
+    "all_sections_present": false,
+    "all_sections_today": false,
+    "total_bytes": 0
+  },
+  "sections": {
+    "banner": {
+      "present": false
+    },
+    "artists": {
+      "present": false
+    },
+    "newReleases": {
+      "present": false
+    },
+    "kuwoHot": {
+      "present": false
+    },
+    "neteaseHot": {
+      "present": false
+    },
+    "bilibiliChart": {
+      "present": false
+    },
+    "playlistSquare": {
+      "present": false
+    }
+  },
+  "images_cache": {
+    "directory": "/Library/Caches/Images",
+    "exists": false,
+    "file_count": 0,
+    "total_bytes": 0
+  },
+  "url_cache": {
+    "directory": "/Library/Caches/com.jz.musichelper",
+    "exists": false,
+    "db_files": [],
+    "data_directory": "/Library/Caches/com.jz.musichelper/fsCachedData",
+    "data_file_count": 0
+  },
+  "data": {
+    "favorites": {
+      "exists": true,
+      "count": 1,
+      "titles": [
+        "你比从前快乐"
+      ]
+    },
+    "recent_plays": {
+      "exists": true,
+      "count": 0,
+      "titles": []
+    },
+    "search_history": {
+      "exists": true,
+      "count": 0
+    },
+    "downloads": {
+      "exists": true,
+      "count": 1
+    },
+    "appearance": "system"
+  },
+  "legacy": {
+    "downloads_bytes": 1005858,
+    "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
+    "legacy_record_count": 688,
+    "file_counts": {
+      "Download/Music": 689,
+      "Download/Cover": 688,
+      "Download/Lyrics": 671
+    }
+  }
+}

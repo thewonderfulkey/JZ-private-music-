@@ -1,0 +1,13 @@
+{
+  "name": "neteasePlaylists",
+  "url": "https://music.163.com/api/playlist/list?cat=%E5%85%A8%E9%83%A8&limit=30&offset=0",
+  "started_at": "2026-12-15T16:38:27+00:00",
+  "finished_at": "2026-12-15T16:38:27+00:00",
+  "elapsed_sec": 0.23,
+  "ok": true,
+  "status": 200,
+  "content_type": "application/json;charset=UTF-8",
+  "raw_file": "evidence\\v3-M6\\device\\discover\\s2-source\\neteasePlaylists-raw.json",
+  "bytes": 101245,
+  "sha256": "302e118308228a5b5762f581143179fdc078b46a9e3f43610bce58c787888e0b"
+}

@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-12-16T04:08:40+00:00",
+  "prefixes": [
+    "bili-"
+  ],
+  "removed": [
+    "/Library/Caches/Discover/bili-chart-454.json",
+    "/Library/Caches/Discover/bili-chart-457.json",
+    "/Library/Caches/Discover/bili-chart-458.json",
+    "/Library/Caches/Discover/bili-periods-creation.json",
+    "/Library/Caches/Discover/bili-periods-hot.json"
+  ],
+  "ok": true
+}

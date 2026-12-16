@@ -1,0 +1,54 @@
+{
+  "captured_at": "2026-12-15T16:38:29+00:00",
+  "sources": [
+    "neteaseHot",
+    "neteasePlaylists",
+    "banner",
+    "biliHot",
+    "biliCreation"
+  ],
+  "request_count": 7,
+  "ok": true,
+  "results": [
+    {
+      "name": "neteaseHot",
+      "ok": true,
+      "status": 200,
+      "bytes": 258576,
+      "list_id": null,
+      "period": null
+    },
+    {
+      "name": "neteasePlaylists",
+      "ok": true,
+      "status": 200,
+      "bytes": 101245,
+      "list_id": null,
+      "period": null
+    },
+    {
+      "name": "banner",
+      "ok": true,
+      "status": 200,
+      "bytes": 418928,
+      "list_id": null,
+      "period": null
+    },
+    {
+      "name": "biliHot",
+      "ok": true,
+      "status": 200,
+      "bytes": 18632,
+      "list_id": 457,
+      "period": 235
+    },
+    {
+      "name": "biliCreation",
+      "ok": true,
+      "status": 200,
+      "bytes": 65131,
+      "list_id": 458,
+      "period": 57
+    }
+  ]
+}
