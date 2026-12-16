@@ -1,0 +1,286 @@
+{
+  "case": "M6_DISC_D13A",
+  "captured_at": "2026-12-16T01:01:01+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d13a-scroll-netease",
+      "step": {
+        "id": "d13a-scroll-netease"
+      },
+      "ok": true,
+      "detail": "第 3 屏找到「网易热歌榜」@y=0.42"
+    },
+    {
+      "id": "d13a-open-page",
+      "step": {
+        "id": "d13a-open-page"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.893,0.347)"
+    },
+    {
+      "id": "d13a-page-title",
+      "step": {
+        "t": "expect_text",
+        "text": "网易热歌榜",
+        "id": "d13a-page-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易热歌榜」（网易热歌榜 @[0.1735, 0.1406]）"
+    },
+    {
+      "id": "d13a-count",
+      "step": {
+        "t": "expect_text",
+        "text": "共 100 首",
+        "id": "d13a-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「共 100 首」（共100 首·网易官方榜·每日更新 @[0.2735, 0.1682]）"
+    },
+    {
+      "id": "d13a-source-meta",
+      "step": {
+        "t": "expect_text",
+        "text": "网易官方榜",
+        "id": "d13a-source-meta"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易官方榜」（共100 首·网易官方榜·每日更新 @[0.2735, 0.1682]）"
+    },
+    {
+      "id": "d13a-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d13a-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1684, 0.2117]）"
+    },
+    {
+      "id": "d13a-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机",
+        "id": "d13a-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机」（随机 @[0.3927, 0.2122]）"
+    },
+    {
+      "id": "d13a-locate",
+      "step": {
+        "t": "expect_text",
+        "text": "定位",
+        "id": "d13a-locate"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定位」（定位 @[0.8978, 0.2124]）"
+    },
+    {
+      "id": "d13a-no-failure",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d13a-no-failure"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 01:00 / 61 / 返回 / 网易热歌榜 / 共100 首·网易官方榜·每日更新 / 播放全部"
+    },
+    {
+      "id": "d13a-tap-row5",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.3,
+          1.0,
+          0.92
+        ],
+        "index": 4,
+        "min_len": 2,
+        "var": "d13row",
+        "pick": "title",
+        "skip": [
+          "播放全部",
+          "随机",
+          "定位",
+          "网易热歌榜",
+          "共 ",
+          "搜索本页",
+          "第 "
+        ],
+        "id": "d13a-tap-row5"
+      },
+      "ok": true,
+      "detail": "第 5 行「成全」@(0.307,0.710)"
+    },
+    {
+      "id": "d13a-player-title",
+      "step": {
+        "t": "expect_var",
+        "var": "d13row",
+        "region": [
+          0.0,
+          0.12,
+          1.0,
+          0.55
+        ],
+        "id": "d13a-player-title"
+      },
+      "ok": true,
+      "detail": "期望「成全」→ 比「成全」，命中 成全"
+    },
+    {
+      "id": "d13a-open-queue",
+      "step": {
+        "id": "d13a-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.405,0.924)"
+    },
+    {
+      "id": "d13a-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自榜单",
+        "id": "d13a-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自榜单」（来自榜单 @[0.335, 0.116]）"
+    },
+    {
+      "id": "d13a-queue-title",
+      "step": {
+        "t": "expect_var",
+        "var": "d13row",
+        "id": "d13a-queue-title"
+      },
+      "ok": true,
+      "detail": "期望「成全」→ 比「成全」，命中 成全"
+    },
+    {
+      "id": "d13a-close-queue",
+      "step": {
+        "id": "d13a-close-queue"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.928,0.115)"
+    },
+    {
+      "id": "d13a-focus-search",
+      "step": {
+        "id": "d13a-focus-search"
+      },
+      "ok": true,
+      "detail": "OCR「搜索本页歌曲、歌手、专辑」@(0.356,0.269)"
+    },
+    {
+      "id": "d13a-keyboard",
+      "step": {
+        "t": "expect_keyboard",
+        "value": true,
+        "id": "d13a-keyboard"
+      },
+      "ok": true,
+      "detail": "键盘=在（键帽占比 0.3071），期望=在"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:z",
+      "step": {
+        "id": "tap_key:z"
+      },
+      "ok": true,
+      "detail": "键 z @(0.205,0.828)"
+    },
+    {
+      "id": "tap_key:x",
+      "step": {
+        "id": "tap_key:x"
+      },
+      "ok": true,
+      "detail": "键 x @(0.303,0.828)"
+    },
+    {
+      "id": "d13a-nomatch",
+      "step": {
+        "t": "expect_text",
+        "text": "没有匹配",
+        "id": "d13a-nomatch"
+      },
+      "ok": true,
+      "detail": "屏幕上有「没有匹配」（没有匹配 @[0.383, 0.3955]）"
+    },
+    {
+      "id": "d13a-count-filtered",
+      "step": {
+        "t": "expect_text",
+        "text": "筛选后",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.34
+        ],
+        "id": "d13a-count-filtered"
+      },
+      "ok": true,
+      "detail": "屏幕上有「筛选后」（共0 首（筛选后·全部100 首) @[0.2501, 0.2875]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-01-module.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-02-page.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-03-after-tap.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-04-player.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-05-queue.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-06-back-page.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-07-nomatch.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\M6_DISC_D13A_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d13a\\m6-d13a-08-back-discover.png"
+  ]
+}
