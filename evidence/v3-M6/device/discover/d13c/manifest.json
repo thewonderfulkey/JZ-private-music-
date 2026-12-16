@@ -1,0 +1,316 @@
+{
+  "case": "M6_DISC_D13C",
+  "captured_at": "2026-12-16T01:16:23+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d13c-scroll-square",
+      "step": {
+        "id": "d13c-scroll-square"
+      },
+      "ok": true,
+      "detail": "第 7 屏找到「歌单广场」@y=0.38"
+    },
+    {
+      "id": "d13c-open-square",
+      "step": {
+        "id": "d13c-open-square"
+      },
+      "ok": true,
+      "detail": "OCR「查看全部」@(0.894,0.386)"
+    },
+    {
+      "id": "d13c-source-kuwo",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我",
+        "id": "d13c-source-kuwo"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我」（1758张·酷我歌单 @[0.8282, 0.1442]）"
+    },
+    {
+      "id": "d13c-source-netease",
+      "step": {
+        "t": "expect_text",
+        "text": "网易",
+        "id": "d13c-source-netease"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易」（网易 @[0.2434, 0.1907]）"
+    },
+    {
+      "id": "d13c-sort-kuwo-hot",
+      "step": {
+        "t": "expect_text",
+        "text": "热门",
+        "region": [
+          0.0,
+          0.12,
+          0.65,
+          0.42
+        ],
+        "id": "d13c-sort-kuwo-hot"
+      },
+      "ok": true,
+      "detail": "屏幕上有「热门」（热门 @[0.1018, 0.2522]）"
+    },
+    {
+      "id": "d13c-sort-kuwo-new",
+      "step": {
+        "t": "expect_text",
+        "text": "最新",
+        "region": [
+          0.0,
+          0.12,
+          0.65,
+          0.42
+        ],
+        "id": "d13c-sort-kuwo-new"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新」（最新 @[0.244, 0.2524]）"
+    },
+    {
+      "id": "d13c-no-failure-kuwo",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d13c-no-failure-kuwo"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 01:15 / 74 / 返回 / 歌单广场 / 1758张·酷我歌单 / 酷我"
+    },
+    {
+      "id": "d13c-switch-netease",
+      "step": {
+        "id": "d13c-switch-netease"
+      },
+      "ok": true,
+      "detail": "OCR「网易」@(0.243,0.191)"
+    },
+    {
+      "id": "d13c-netease-meta",
+      "step": {
+        "t": "expect_text",
+        "text": "网易歌单",
+        "id": "d13c-netease-meta"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易歌单」（30张·网易歌单 @[0.8431, 0.1442]）"
+    },
+    {
+      "id": "d13c-netease-count-meta",
+      "step": {
+        "t": "expect_text",
+        "text": "张",
+        "region": [
+          0.0,
+          0.1,
+          1.0,
+          0.34
+        ],
+        "id": "d13c-netease-count-meta"
+      },
+      "ok": true,
+      "detail": "屏幕上有「张」（30张·网易歌单 @[0.8431, 0.1442]）"
+    },
+    {
+      "id": "d13c-no-genre",
+      "step": {
+        "t": "expect_no_text",
+        "text": "曲风",
+        "id": "d13c-no-genre"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「曲风」；本屏 OCR: 01:15 / 74 / 返回 / 歌单广场 / 30张·网易歌单 / 酷我"
+    },
+    {
+      "id": "d13c-no-kuwo-end",
+      "step": {
+        "t": "expect_no_text",
+        "text": "没有更多了",
+        "id": "d13c-no-kuwo-end"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「没有更多了」；本屏 OCR: 01:15 / 74 / 返回 / 歌单广场 / 30张·网易歌单 / 酷我"
+    },
+    {
+      "id": "d13c-grid-before",
+      "step": {
+        "t": "mark_region",
+        "id": "d13c-grid-before",
+        "region": [
+          0.0,
+          0.24,
+          1.0,
+          0.86
+        ]
+      },
+      "ok": true,
+      "detail": "基线 30 行：(含文 / 107首 / 168首 / 24首 / 44首 / 53首"
+    },
+    {
+      "id": "d13c-netease-end",
+      "step": {
+        "t": "expect_text",
+        "text": "已显示",
+        "id": "d13c-netease-end"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已显示」（已显示30张·网易歌单 @[0.5, 0.8576]）"
+    },
+    {
+      "id": "d13c-netease-end-meta",
+      "step": {
+        "t": "expect_text",
+        "text": "网易歌单",
+        "region": [
+          0.0,
+          0.65,
+          1.0,
+          0.98
+        ],
+        "id": "d13c-netease-end-meta"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易歌单」（已显示30张·网易歌单 @[0.4996, 0.8577]）"
+    },
+    {
+      "id": "d13c-no-kuwo-end-bottom",
+      "step": {
+        "t": "expect_no_text",
+        "text": "没有更多了",
+        "id": "d13c-no-kuwo-end-bottom"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「没有更多了」；本屏 OCR: 01:15 / 74 / 返回 / 歌单广场 / 30张·网易歌单 / 酷我"
+    },
+    {
+      "id": "d13c-open-netease-card",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.86
+        ],
+        "index": 0,
+        "min_len": 3,
+        "var": "sqn",
+        "skip": [
+          "已显示",
+          "没有更多了",
+          "歌单广场",
+          "返回",
+          "热门",
+          "最新",
+          "曲风"
+        ],
+        "id": "d13c-open-netease-card"
+      },
+      "ok": true,
+      "detail": "第 1 行「欧美R&BＩ随节奏」@(0.487,0.381)"
+    },
+    {
+      "id": "d13c-detail-source",
+      "step": {
+        "t": "expect_text",
+        "text": "网易歌单",
+        "id": "d13c-detail-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易歌单」（107首·网易歌单·Buradarrr @[0.5623, 0.1993]）"
+    },
+    {
+      "id": "d13c-detail-playall",
+      "step": {
+        "t": "expect_text",
+        "text": "播放全部",
+        "id": "d13c-detail-playall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放全部」（播放全部 @[0.1684, 0.2909]）"
+    },
+    {
+      "id": "d13c-switch-kuwo",
+      "step": {
+        "id": "d13c-switch-kuwo"
+      },
+      "ok": true,
+      "detail": "OCR「酷我」@(0.101,0.191)"
+    },
+    {
+      "id": "d13c-sort-kuwo-back-hot",
+      "step": {
+        "t": "expect_text",
+        "text": "热门",
+        "region": [
+          0.0,
+          0.12,
+          0.65,
+          0.42
+        ],
+        "id": "d13c-sort-kuwo-back-hot"
+      },
+      "ok": true,
+      "detail": "屏幕上有「热门」（热门 @[0.1018, 0.2522]）"
+    },
+    {
+      "id": "d13c-sort-kuwo-back-new",
+      "step": {
+        "t": "expect_text",
+        "text": "最新",
+        "region": [
+          0.0,
+          0.12,
+          0.65,
+          0.42
+        ],
+        "id": "d13c-sort-kuwo-back-new"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新」（最新 @[0.244, 0.2524]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-01-square-kuwo.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-02-square-netease.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-03-square-netease-bottom.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-04-detail.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-05-back-square.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-06-square-kuwo-back.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\M6_DISC_D13C_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d13c\\m6-d13c-07-back-discover.png"
+  ]
+}
