@@ -10,6 +10,8 @@
 		AA0000000000000000000020 /* JZMusicApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000013 /* JZMusicApp.swift */; };
 		AA0000000000000000000021 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* AppDelegate.swift */; };
 		AA0000000000000000000022 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* AppContainer.swift */; };
+		AA00000000000000000000B2 /* DemoRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B1 /* DemoRecognize.swift */; };
+		AA00000000000000000000B0 /* AppContainerRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AF /* AppContainerRecognize.swift */; };
 		AA00000000000000000000A8 /* DemoDiscover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* DemoDiscover.swift */; };
 		AA00000000000000000000AE /* DemoDiscoverS2.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AD /* DemoDiscoverS2.swift */; };
 		AA00000000000000000000AC /* AppContainer+Discover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AB /* AppContainer+Discover.swift */; };
@@ -17,6 +19,7 @@
 		AA0000000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* Assets.xcassets */; };
 		AA0000000000000000000024 /* JZWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* JZWidgets.swift */; };
 		AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* JZMusicHelperUITests.swift */; };
+		AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B3 /* RecognizeUITests.swift */; };
 		AA00000000000000000000AA /* DiscoverUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* DiscoverUITests.swift */; };
 		AA000000000000000000009B /* PlayerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009A /* PlayerUITests.swift */; };
 		AA000000000000000000009D /* FavoritesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009C /* FavoritesUITests.swift */; };
@@ -33,6 +36,9 @@
 		AA0000000000000000000036 /* JZAudio in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000088 /* JZAudio */; };
 		AA0000000000000000000037 /* JZCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000082 /* JZCore */; };
 		AA0000000000000000000038 /* JZWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000011 /* JZWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA00000000000000000000B8 /* afp_wasm_b64.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B5 /* afp_wasm_b64.js */; };
+		AA00000000000000000000B9 /* recognizer.html in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B6 /* recognizer.html */; };
+		AA00000000000000000000BA /* sandbox.bundle.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B7 /* sandbox.bundle.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +79,8 @@
 		AA0000000000000000000013 /* JZMusicApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicApp.swift; sourceTree = "<group>"; };
 		AA0000000000000000000014 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AA0000000000000000000015 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
+		AA00000000000000000000B1 /* DemoRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecognize.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AF /* AppContainerRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainerRecognize.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* DemoDiscover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDiscover.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AD /* DemoDiscoverS2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDiscoverS2.swift; sourceTree = "<group>"; };
 		AA00000000000000000000AB /* AppContainer+Discover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Discover.swift"; sourceTree = "<group>"; };
@@ -83,6 +91,7 @@
 		AA0000000000000000000019 /* JZWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZWidgets.swift; sourceTree = "<group>"; };
 		AA000000000000000000001A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000000000000000000001B /* JZMusicHelperUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicHelperUITests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000B3 /* RecognizeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizeUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A9 /* DiscoverUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000000009A /* PlayerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000000009C /* FavoritesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesUITests.swift; sourceTree = "<group>"; };
@@ -90,6 +99,9 @@
 		AA00000000000000000000A3 /* ImportMetadataUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportMetadataUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A5 /* SettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsUITests.swift; sourceTree = "<group>"; };
 		AA0000000000000000000098 /* SearchFocusUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFocusUITests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000B5 /* afp_wasm_b64.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = afp_wasm_b64.js; sourceTree = "<group>"; };
+		AA00000000000000000000B6 /* recognizer.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = recognizer.html; sourceTree = "<group>"; };
+		AA00000000000000000000B7 /* sandbox.bundle.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = sandbox.bundle.js; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,6 +153,8 @@
 				AA0000000000000000000013 /* JZMusicApp.swift */,
 				AA0000000000000000000014 /* AppDelegate.swift */,
 				AA0000000000000000000015 /* AppContainer.swift */,
+				AA00000000000000000000B1 /* DemoRecognize.swift */,
+				AA00000000000000000000AF /* AppContainerRecognize.swift */,
 				AA00000000000000000000A7 /* DemoDiscover.swift */,
 				AA00000000000000000000AD /* DemoDiscoverS2.swift */,
 				AA00000000000000000000AB /* AppContainer+Discover.swift */,
@@ -156,6 +170,7 @@
 			children = (
 				AA0000000000000000000017 /* Info.plist */,
 				AA0000000000000000000018 /* Assets.xcassets */,
+				AA00000000000000000000BB /* Recognizer */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -173,6 +188,7 @@
 			isa = PBXGroup;
 			children = (
 				AA000000000000000000001B /* JZMusicHelperUITests.swift */,
+				AA00000000000000000000B3 /* RecognizeUITests.swift */,
 				AA00000000000000000000A9 /* DiscoverUITests.swift */,
 				AA000000000000000000009A /* PlayerUITests.swift */,
 				AA000000000000000000009C /* FavoritesUITests.swift */,
@@ -192,6 +208,16 @@
 				AA0000000000000000000012 /* JZMusicHelperUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AA00000000000000000000BB /* Recognizer */ = {
+			isa = PBXGroup;
+			children = (
+				AA00000000000000000000B5 /* afp_wasm_b64.js */,
+				AA00000000000000000000B6 /* recognizer.html */,
+				AA00000000000000000000B7 /* sandbox.bundle.js */,
+			);
+			path = Recognizer;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -319,6 +345,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000023 /* Assets.xcassets in Resources */,
+				AA00000000000000000000B8 /* afp_wasm_b64.js in Resources */,
+				AA00000000000000000000B9 /* recognizer.html in Resources */,
+				AA00000000000000000000BA /* sandbox.bundle.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -346,6 +375,8 @@
 				AA0000000000000000000020 /* JZMusicApp.swift in Sources */,
 				AA0000000000000000000021 /* AppDelegate.swift in Sources */,
 				AA0000000000000000000022 /* AppContainer.swift in Sources */,
+				AA00000000000000000000B2 /* DemoRecognize.swift in Sources */,
+				AA00000000000000000000B0 /* AppContainerRecognize.swift in Sources */,
 				AA00000000000000000000A8 /* DemoDiscover.swift in Sources */,
 				AA00000000000000000000AE /* DemoDiscoverS2.swift in Sources */,
 				AA00000000000000000000AC /* AppContainer+Discover.swift in Sources */,
@@ -366,6 +397,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */,
+				AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */,
 				AA00000000000000000000AA /* DiscoverUITests.swift in Sources */,
 				AA000000000000000000009B /* PlayerUITests.swift in Sources */,
 				AA000000000000000000009D /* FavoritesUITests.swift in Sources */,

@@ -1,0 +1,145 @@
+import SwiftUI
+import JZCore
+import JZUI
+
+/// 识曲结果卡（FR-REC-006/007）：卡面 = 将要播放的那条（`result.main`）；
+/// 无 `main` 时显示听到的候选 + 提示、不显示播放键（不给单曲/不给错歌入口）。
+///
+/// 标题/歌手/专辑/封面/播放键全部取 `RecognizeResult.main`（与播放页/队列/MiniPlayer 同源）；
+/// 徽标只用 `result.mainBadge`（平台证据，字面量在 JZCore）；证据整行取 `result.evidence`。
+@MainActor
+struct RecognizeResultCard: View {
+    let result: RecognizeResult
+    let onPlay: () -> Void
+
+    private var title: String { result.main?.title ?? result.heard.title }
+    private var artist: String { result.main?.artistLine ?? result.heard.artistLine }
+    private var album: String { result.main?.album ?? result.heard.album }
+    private var coverURL: String? { result.main?.coverURL }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(alignment: .top, spacing: Spacing.m) {
+                artwork
+                info
+            }
+            Text(result.evidence)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("recognize.result.evidence")
+            if result.main != nil {
+                playButton
+            } else {
+                noPlayNote
+            }
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("recognize.result.card")
+    }
+
+    // MARK: - 封面（无 main / 无封面时 RemoteImage 自己的占位）
+
+    private var artwork: some View {
+        RemoteImage(urlString: coverURL)
+            .frame(width: RecognizeCardStyle.artworkSide,
+                   height: RecognizeCardStyle.artworkSide)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    // MARK: - 文本：标题 + 徽标 + 歌手 + 专辑（空则不显示）
+
+    private var info: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Text(title)
+                    .font(Typography.sectionTitle)
+                    .foregroundStyle(Palette.primaryText)
+                    .lineLimit(2)
+                    .accessibilityIdentifier("recognize.result.title")
+                if let badge = result.mainBadge, !badge.isEmpty {
+                    badgeView(badge)
+                }
+            }
+            if !artist.isEmpty {
+                Text(artist)
+                    .font(Typography.subtitle)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("recognize.result.artist")
+            }
+            if !album.isEmpty {
+                Text(album)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("recognize.result.album")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func badgeView(_ badge: String) -> some View {
+        Text(badge)
+            .font(Typography.badge)
+            .foregroundStyle(Palette.accent)
+            .fixedSize()
+            .padding(.horizontal, Spacing.s)
+            .padding(.vertical, Spacing.xs)
+            .overlay(
+                Capsule().strokeBorder(Palette.accent.opacity(RecognizeRowStyle.badgeBorderOpacity),
+                                       lineWidth: RecognizeRowStyle.badgeLineWidth)
+            )
+            .accessibilityIdentifier("recognize.result.badge")
+    }
+
+    // MARK: - 播放键（仅 main != nil）
+
+    private var playButton: some View {
+        Button(action: onPlay) {
+            HStack(spacing: Spacing.s) {
+                Image(systemName: "play.circle.fill")
+                    .font(Typography.body)
+                Text(RecognizeCopy.playAccessibility)
+                    .font(Typography.subtitle.weight(.semibold))
+            }
+            .foregroundStyle(Palette.onAccent)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.m)
+            .background(Palette.accentFill)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(RecognizeCopy.playAccessibility)
+        .accessibilityIdentifier("recognize.result.play")
+    }
+
+    /// 无过闸结果：显示提示，不显示播放键（FR-REC-005/006）。
+    private var noPlayNote: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            Image(systemName: "play.slash")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(RecognizeCopy.noPlayableHint)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("recognize.result.hint")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Spacing.xs)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("recognize.result.noplay")
+    }
+}
+
+private enum RecognizeCardStyle {
+    static let artworkSide: CGFloat = 72
+}

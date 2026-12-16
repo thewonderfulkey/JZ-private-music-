@@ -1,0 +1,364 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r7-tab-favorites"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-01-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "r7-favorites-title"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.21,
+      0.72,
+      0.3
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "favsong",
+    "id": "r7-remember-song"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行标题区（点行起播；按 m7-r7-01-favorites.png PROBE 校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-02-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "favsong",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r7-mini-before"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r7-tab-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-03-recognize-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r7-idle-copy"
+  },
+  {
+    "t": "expect_var",
+    "var": "favsong",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r7-mini-idle"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台中心（点后开始采集，本机播放应自动暂停）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-04-listening-paused"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在聆听",
+    "id": "r7-listening-1"
+  },
+  {
+    "t": "expect_var",
+    "var": "favsong",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r7-mini-listening"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：再点舞台 = 取消（listening/resolving 时单按钮为取消）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-05-cancelled"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r7-cancelled-idle"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在聆听",
+    "id": "r7-cancel-no-listening"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在辨认",
+    "id": "r7-cancel-no-resolving"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "听出来了",
+    "id": "r7-cancel-no-result"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台中心（第 2 次开始；随后切 Tab 离开）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在聆听",
+    "id": "r7-listening-2"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r7-tap-leave-fav"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-06-left-favorites"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r7-tab-recognize-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-07-back-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r7-leave-idle"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在聆听",
+    "id": "r7-leave-no-listening"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在辨认",
+    "id": "r7-leave-no-resolving"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "听出来了",
+    "id": "r7-leave-no-result"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台中心（第 3 次开始；随后点 MiniPlayer 打开播放页）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在聆听",
+    "id": "r7-listening-3"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer 标题区（打开播放页 → 离开识曲应自动停）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-08-player-opened"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "r7-player-open"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-09-back-from-player"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r7-player-return-idle"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在聆听",
+    "id": "r7-player-return-no-listening"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "听出来了",
+    "id": "r7-player-return-no-result"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r7-tab-favorites-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行标题区（点行起播；按 m7-r7-01-favorites.png PROBE 校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-10-playing-again"
+  },
+  {
+    "t": "expect_var",
+    "var": "favsong",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r7-mini-again"
+  },
+  {
+    "t": "shot",
+    "name": "m7-r7-11-playing-again-2s"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
+]

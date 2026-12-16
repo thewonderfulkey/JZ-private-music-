@@ -3,11 +3,12 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23，现共 19 道闸。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24，现共 20 道闸。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 > G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
 > G23 是 2026-12-15 给 M6 S2 B 站榜补的：B 站行展示身份被解析结果回写/冒充、取流种子绕过 `TrackSeedProviding`、Feature 持有解析结果、B 站 seed 自造身份判定都是合法 Swift，编译器不管（FR-HOME-009 历史复发 3 次）。
+> G24 是 2026-12-16 给 M7 S1 识曲补的：识曲自造打分/选序、UI 自己搜/造引擎、引擎造展示行/单元素队列、采集/WebKit/去设置使用点出圈、录音落盘/第二份历史、视图 sleep/引擎吞错、原唱字面量散落、Demo 词根渗进产品包都是合法 Swift，编译器不管（识曲主结果错 2 次、「只播一首」3 次、录音不落盘是隐私承诺）。
 
 ## 闸清单
 
@@ -32,6 +33,7 @@
 | G21 | 设置第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（①②只扫 `**/Sources/JZFeatures/**`） | FR-SET-013 / NFR-ARCH-013 / NFR-ARCH-001 |
 | G22 | 发现第二源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 只扫 `**/Sources/JZFeatures/**`、R2 只扫 `**/Sources/JZNetwork/**`、R3 只扫 `**/Sources/JZFeatures/Discover/Home/**`、R4 只扫 `**/Sources/{JZDomain,JZNetwork,JZFeatures}/Discover/**`、R5 只扫 `ios-v3/Packages/*/Sources/**`） | FR-HOME-003 / FR-HOME-005 / FR-HOME-014 / NFR-ARCH-001 / NFR-ARCH-005 |
 | G23 | B站展示身份 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 Platform.swift + 全仓引用；R2 全仓，R2e 只扫 `JZDomain/Playback/**`、`JZFeatures/Player/**`；R3a 只扫 `JZFeatures/**`、R3b 只扫 `JZNetwork/**`、R3c/R3d/R3e 只扫产品包 Sources；R4 只扫 `JZFeatures/Discover/**`；R5 只扫产品包里路径含 `bili`+`seed` 或 provider 实现文件） | FR-HOME-009 / FR-HOME-007 / NFR-ARCH-001 / NFR-ARCH-004 |
+| G24 | 识曲第二源/隐私 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 只扫识曲源码；R2a 只扫 `JZFeatures/Recognize/**`；R2b/R2c/R2d-Domain 只扫 `JZDomain/Recognize/**`（R2d 另含 Features）；R2e 扫 JZCore 识曲文件；R3 全仓；R4a 只扫 `JZAudio/**/Recognize*`、`JZPlatform/Recognize/**`、`JZDomain/Recognize/**`、`JZFeatures/Recognize/**`；R4b 扫全部识曲文件；R5a 只扫 `JZFeatures/Recognize/**`，R5b 只扫 Domain/Audio/Platform 识曲文件；R6 扫 Domain/Features/Adapter 识曲文件；R7 扫全部 `ios-v3/Packages/*/Sources/**`） | FR-REC-003 / FR-REC-004 / FR-REC-005 / FR-REC-006 / FR-REC-007 / FR-REC-010 / FR-REC-011 / NFR-PRIV-002 / NFR-ARCH-001 / NFR-ARCH-005 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -126,7 +128,7 @@
 ## 怎么跑
 
 ```bash
-# 仓库根目录：19 道闸 + 19 场考试，全绿 exit 0
+# 仓库根目录：20 道闸 + 20 场考试，全绿 exit 0
 python tools/gates/run_all.py
 
 # 单道闸（也能独立跑）
@@ -142,6 +144,7 @@ python tools/gates/g13_doc_trace.py --root <repo> --worktree
 python tools/gates/g21_settings_second_source.py --root <repo>
 python tools/gates/g22_discover_second_source.py --root <repo>
 python tools/gates/g23_bili_identity.py --root <repo>
+python tools/gates/g24_recognize_second_source.py --root <repo>
 
 # 单场考试
 python tools/gates/g01_inline_numbers_test.py
@@ -150,10 +153,11 @@ python tools/gates/g10_diagnostics_read_test.py
 python tools/gates/g21_settings_second_source_test.py
 python tools/gates/g22_discover_second_source_test.py
 python tools/gates/g23_bili_identity_test.py
+python tools/gates/g24_recognize_second_source_test.py
 ```
 
 - 只用 Python 3 标准库，不联网；考试全部在 `tempfile` 临时目录里造样本，**不写仓库内文件**。
-- 单次全跑约 40–60 秒（38 项，每项一个 Python 子进程；G17/G18/G20/G21/G22/G23 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
+- 单次全跑约 60–90 秒（40 项，每项一个 Python 子进程；G17/G18/G20/G21/G22/G23/G24 的考试各起多组红/绿样本子进程，G13 走 git）。变慢先看单项耗时。
 - 全部脚本 `python -m py_compile` 通过。
 
 ## 范围与已知限制（别把闸当编译器）
@@ -312,3 +316,57 @@ python tools/gates/g23_bili_identity_test.py
   - R4 只扫 `JZFeatures/Discover/**`（`JZFeatures/Player/**` 允许未来歌词用 seed，按计划 E5⑥ 登记缺口）；`playableRows` 等显式 token 是启发式，合法命名可同行逃逸写理由；
   - R5 只扫 B 站 seed 文件（`bili`+`seed` 路径或 provider 实现）：身份逻辑拆到别处由 G09 兜底；只认列出的归一化/相似度/元数据 `.contains(` 写法；
   - 闸只认文本，不区分 `#if DEBUG` / Release 分支（与 G22 同口径）。
+
+## G24 识曲第二源与隐私
+
+- **抓什么**：识曲链上长出第二份真值 / 第二套判定 / 隐私承诺被写盘 / demo 夹具渗进产品层 —— 自造打分或重排（`memberScore` / `RecognizeScore` / `fuse*` / `score`…，旧版 8 因子把《谁》的正确答案排走）、UI 自己搜索/解析/造引擎、引擎造 `DisplayedTrack`/`PlayQueue`/`QueueFactory`、单元素数组起播（`play(from: [main])`，「只播一首」3 次）、采集/WebKit 指纹/去设置使用点出圈、录音写文件/第二份历史（`AVAudioFile`/`FileManager`/`UserDefaults`/`Data/RecognizeHistory.json`）、视图 sleep（G04 缺位：`Task.sleep`/`asyncAfter`/`Timer`）、识曲 Domain/Adapter 吞错（`try?`/空 `catch`）、「原唱」字面量散落、`DemoRecognize`/`JZ_RECOGNIZE_*` 渗进产品包（G22 R5 不覆盖这两个词根）。
+- **为什么编译器管不了**：`memberScore`、`SearchEngine(...)`、`SearchRequest(text:)`（默认 `recordHistory: true`）、`play(from: [main])`、`AVAudioEngine()`、`FileManager.default`、`try?`、`"原唱"`、`DemoRecognize` 全是合法 Swift，编译结果和正确写法一模一样；编译器不问「选序有没有打分、UI 有没有自己搜、展示行谁造、队列是不是整列、录音有没有落盘、字面量从哪来、demo 有没有进 Release」。
+- **结构解（M7-S1，2026-12-16 计划 S1-11 + rec-research §4.7-2 校准）**：双通道结果只按官方序 `RecognizeRules.orderedCandidates`（酷狗非空用酷狗、否则网易；不重排/不打分）；过闸只经 `RecognizeRules.resolve` / `fallbackOriginal`（`IdentityEngine.verdict` + `DurationTolerance.recognizePrimary` + 歌手硬闸，`JZCore/RecognizeRules.swift` 唯一规则源）；解析只经注入的 `SearchServing`（`SearchEngine` 只在 App 组合根构造；所有 `SearchRequest` 显式 `recordHistory: false`，E7）；Feature 只读 `RecognizeResult` / `history`，起播走 `QueueStarting` 整列（点主结果 `[main] + others`、点其它版本 `others`、点历史 `history`）；麦克风采集只 `JZAudio`、WKWebView 指纹桥与「去设置」只 `JZPlatform`；录音 PCM 只内存、历史唯一源 `LibraryStore`；倒计时/早问在引擎（经注入 `RecognizeTicking`），视图不 sleep；徽标字面量只在 JZCore（`RecognizeCopy`/`FailureCopy`/`RecognizeRules`）；demo 只在 App/UITests/Tests。
+- **口径（可执行的那一句）**：扫描 `ios-v3/Packages/*/Sources/**/*.swift` 与 `ios-v3/App/**/*.swift`；Tests/UITests 不扫。**R1–R5 判去注释、去字符串后的代码**；R2 的 `SearchRequest(` 用只去注释代码解析实参；R4 历史路径与 R6 读字符串字面量；R7 判去注释代码 + 字符串。下列任一命中即红：
+  1. **R1 免打分/官方序**：识曲源码（`JZCore/**/Recognize*`、`JZDomain/Recognize/**`、`JZFeatures/Recognize/**`、适配器 `JZAudio|JZPlatform|JZNetwork` 的 `*/Recognize/**` 或 `Recognize*` 文件）出现整词 `memberScore` / `RecognizeScore` / `fuseCandidates` / `fuse` / `candidateScore` / `scoreWeight` / `rankingScore` / `reRank` / `rerank` / `rescore` / `score` / `scores` → 红。`rank`（候选官方序字段）不命中；`RecognizePolicies.durationTolerance` 等策略名不命中；官方顺序由 `RecognizeRules.orderedCandidates` + 单测守（闸不证明排序语义）。
+  2. **R2 主结果同源 / 不重搜 / 整列队列**：
+     - **R2a `JZFeatures/Recognize/**`** 出现 `SearchServing` / `SearchEngine` / `SearchRequest` / `IdentityEngine` / `QueueFactory` / `PlayQueue(` / `RecognizeEngine` / `AudioCaptureLive`（含 `RecognizeAudioCaptureLive`）/ `NeteaseFingerprintLive` / `RecognizeRules.` → 红（UI 只读 `RecognizeResult`，只调 `RecognizeControlling`/`QueueStarting`/`SettingsStore`/`SystemSettingsOpening`）；
+     - **R2b `JZDomain/Recognize/**`** 出现 `SearchEngine`（具体实现，只在 App 组合根构造）/ 旧 `RecognizeRules.pick` / `IdentityEngine.<非 baseTitle>`（`verdict`/`singerMatches`/`identityKey`…；身份判定只许在 `RecognizeRules.resolve`/`fallbackOriginal`）/ `PlayQueue(` / `QueueFactory.` / `DisplayedTrack(` → 红；`SearchServing`、`SearchRequest`、其它 `RecognizeRules.*`（实际落盘：`orderedCandidates`/`resolve`/`fallbackOriginal`/`otherVersions`/`mainBadge`/`badge`/`evidence`/`broadSearchText`/`searchText(for:)`）、`IdentityEngine.baseTitle` 允许；
+     - **R2c `JZDomain/Recognize/**` 的每个 `SearchRequest(`** 必须显式传 `recordHistory: false`（缺省=默认 true、`true`、变量/常量等非字面量 `false` → 红；E7 不写搜索历史）；
+     - **R2d 单元素数组起播**：`JZFeatures/Recognize/**` 与 `JZDomain/Recognize/**` 出现 `play(from: [标识符])`（`[` 后单个表达式、无逗号、闭 `]` 后紧跟 `,` 或 `)`）→ 红；`play(from: [main] + others, ...)`、`play(from: others.map(\.track), ...)`、`play(from: history, ...)`、`play(from: [first, second], ...)` 不红；
+     - **R2e 规则文件双闸**：JZCore 有识曲模块时，规则文件（JZCore 内文件名以 `Recognize` 开头且含 `func resolve(` 的文件；没有则含 `func fallbackOriginal(` 的；再没有则 `RecognizeRules.swift`；拆文件时以含 `resolve`/`fallbackOriginal` 的文件为准）必须同时含 `IdentityEngine` 与 5s 时长闸 `DurationTolerance.recognizePrimary`——实际实现经别名 `RecognizePolicies.durationTolerance` 引用时，要求 `JZCore/Policies/RecognizePolicies.swift` 把 `durationTolerance` 绑定为 `DurationTolerance.recognizePrimary`；`JZCore` 有识曲文件却找不到规则文件、缺任一闸、别名未绑定 → 红。
+  3. **R3 采集/指纹/开设置使用点唯一（全产品源码 + App）**：`AVAudioApplication`（含 `.requestRecordPermission`）/ `requestRecordPermission` / `AVAudioEngine(` / `installTap(` 只许 `JZMusicAdapters/Sources/JZAudio/**`；`import WebKit` / `WKWebView(` / `WKUserContentController` 只许 `JZMusicAdapters/Sources/JZPlatform/**`；`openSettingsURLString` / `UIApplication.shared.open` 只许 `JZPlatform/**`；出圈 → 红。`AVAudioSession` 不在 R3 禁表（`AudioSessionLive.swift` 仍是唯一会话配置点）。
+  4. **R4 录音只内存 / 唯一历史**：R4a 识曲相关文件（`JZAudio/**/Recognize*`、`JZPlatform/Recognize/**`、`JZDomain/Recognize/**`、`JZFeatures/Recognize/**`）出现 `AVAudioFile(` / `AVAudioRecorder` / `FileManager` / `FileStore` / `writeAtomically` / `Data(contentsOf:` / `.write(to:` / `UserDefaults` / `@AppStorage` → 红（内存 `Data()` 缓冲允许）；R4b 任何识曲文件（R1 范围）的字符串字面量出现 `Data/RecognizeHistory.json` → 红（唯一源=`LibraryStore`）。
+  5. **R5 禁延时 / 禁吞错（识曲范围）**：R5a `JZFeatures/Recognize/**` 出现 `Task.sleep` / `asyncAfter` / `Timer` / `ContinuousClock` → 红（倒计时/早问在引擎经 `RecognizeTicking`）；R5b `JZDomain/Recognize/**`、`JZAudio/**/Recognize*`、`JZPlatform/Recognize/**` 出现 `try?` 或空 `catch {}`（含多行）→ 红（`try await` 不算；`JZPlatform/Recognize` 的 `Task.sleep` 允许——ticker/指纹桥等待）。
+  6. **R6 原唱字面量只在 JZCore**：`JZDomain/Recognize/**`、`JZFeatures/Recognize/**`、适配器识曲文件（含 `JZNetwork/Recognize/**`）出现字符串字面量含 `原唱` → 红（徽标/文案只许来自 JZCore `RecognizeCopy`/`FailureCopy`/`RecognizeRules`；`JZCore` 内可直写 `"原唱"` 或引用 `RecognizeCopy.badgeOriginal`）；多行字符串按 `原唱` 实际所在行报。
+  7. **R7 demo 隔离**：`ios-v3/Packages/*/Sources/**` 代码或字符串出现 `DemoRecognize` / `JZ_RECOGNIZE_` → 红（App / UITests / Tests 允许；`#if DEBUG` 也不放行产品层；补齐 G22 R5 盲区）。
+- **允许与不查（写明理由，别扩）**：
+  - 注释、块注释、字符串、多行字符串里的 R1–R5 同形文本不红（判去注释/去字符串的代码）；注释里的「原唱」/`DemoRecognize` 也不红（R6 只读字符串字面量、R7 判去注释代码）；但 Features/Domain 的**字符串**里写「原唱」、产品包**字符串**里写 `DemoRecognize`/`JZ_RECOGNIZE_` 会红（这正是 R6/R7 要抓的散落/渗入形态）；
+  - `JZAudio/Recognize/RecognizeAudioCaptureLive.swift` 的 `AVAudioApplication.requestRecordPermission` / `AVAudioEngine()` / `installTap(...)` / 内存 `Data()`；`JZAudio/AudioSessionLive.swift` 的 `AVAudioSession`；非识曲 `JZAudio/DemoPorts.swift`；
+  - `JZPlatform/Recognize/NeteaseFingerprintLive.swift` 的 `import WebKit` / `WKWebView(` / `WKUserContentController` / `Task.sleep`、`SystemSettingsOpeningLive.swift` 的 `openSettingsURLString` / `UIApplication.shared.open`、`RecognizeTickerLive.swift` 的 `Task.sleep` + 非空 `catch`；
+  - `JZDomain/Recognize/RecognizeEngine.swift` 注入 `any SearchServing`、构造 `SearchRequest(..., recordHistory: false)`、调 `RecognizeRules.orderedCandidates/resolve/fallbackOriginal/...` 与 `IdentityEngine.baseTitle(...)`、非空 `catch`、`[DisplayedTrack]` 类型标注；
+  - `JZCore/RecognizeRules.swift`（含 `IdentityEngine` + 时长闸）、`RecognizeCopy.swift`（`"原唱"`/`"原唱(Live)"`）、`RecognizeModels.swift`（`rank` 字段）、`Policies/RecognizePolicies.swift`（`durationTolerance = DurationTolerance.recognizePrimary`）；
+  - `JZFeatures/Recognize/**` 只读 `RecognizeResult` / `history`、调 `RecognizeControlling`/`QueueStarting`/`SettingsStore`/`SystemSettingsOpening`、`play(from: [main] + others, ...)`/`play(from: others.map(\.track), ...)`/`play(from: history, ...)`；
+  - `ios-v3/App` 的 `DemoRecognize.swift`、`AppContainerRecognize.swift`（`DemoRecognize`/`JZ_RECOGNIZE_*`、`SearchEngine(`/`RecognizeEngine(`/`RecognizeAudioCaptureLive(`/`NeteaseFingerprintLive(` 构造只在组合根）；`ios-v3/UITests/**`、`**/Tests/**` 不扫；
+  - `ios-v3/Packages/JZCoreKit/Sources/JZDomain/Library/LibraryStore.swift`、`MigrationModels.swift` 里的 `"Data/RecognizeHistory.json"`：历史唯一源的实现，不是识曲文件，不归 R4b。
+- **逃逸标记**：`// gate-g24-ok`，**必须与违规同一行**，且标记后必须写理由（如 `// gate-g24-ok 验收探针，M7 收口删除`）；写上一行不算，只写标记不写理由不算，写在字符串/多行字符串/块注释里的同形文本不算注释逃逸，其它闸的逃逸标记（`gate-g22-ok` 等）不放行 G24；多行字符串按实际行号，R2e 文件级缺失报在第 1 行（逃逸也写第 1 行）。
+- **对应 FR / NFR**：FR-REC-003（双通道官方序、不重排/不打分）/ FR-REC-004（结果闸：身份+5s 时长+歌手+版本）/ FR-REC-005（标签只认平台证据）/ FR-REC-006（结果卡同源）/ FR-REC-007（原唱字面量只在 JZCore）/ FR-REC-010（历史唯一源）/ FR-REC-011（整列队列）；NFR-PRIV-002（录音只内存、不落盘）/ NFR-ARCH-001（单一真值源）/ NFR-ARCH-002 / NFR-005（视图层禁令）；v3-M7 S1；计划 §0.1 R1–R16、§1 S1-11、§2.1–§2.4；rec-context §4.7-2。
+- **考试**：`g24_recognize_second_source_test.py`（62 组红样本 + 12 组绿样本 + 3 条环境断言）。红样本 = R1 12 个 token 一次计数 12 + Domain `score`；R2 Features 9 类（`SearchEngine(`/`RecognizeEngine(`/`SearchServing`/`SearchRequest`/`RecognizeRules.`/`IdentityEngine`/`RecognizeAudioCaptureLive(`+`NeteaseFingerprintLive(`/`QueueFactory`+`PlayQueue(`/单元素起播）、Domain（`PlayQueue(`/`QueueFactory.`/`DisplayedTrack(`/`SearchEngine`/旧 `RecognizeRules.pick`/`IdentityEngine.singerMatches`/`IdentityEngine.verdict`/`SearchRequest` 缺省·`true`·变量/单元素起播）、R2e（缺 `IdentityEngine`/缺时长闸/规则文件不存在/别名未绑定）；R3（`AVAudioApplication.requestRecordPermission` 在 Features、`AVAudioEngine()` 在 Domain、`import WebKit`+`WKWebView(` 在 JZNetwork、`openSettingsURLString`+`UIApplication.shared.open` 在 Features）；R4（`AVAudioFile(`/`FileManager`/`FileStore`/历史路径字符串/`UserDefaults`/`@AppStorage`/`Data(contentsOf:)`/`.write(to:)`）；R5（Features `Task.sleep`+`asyncAfter`+`Timer`+`ContinuousClock` 一次 4 条、Domain `try?`/`catch {}`/多行空 catch、Platform 空 catch、Audio `try?`）；R6（Features/Domain/Network adapter `"原唱"` + 多行字符串实际行）；R7（`DemoRecognize` 在 Domain/Features、`JZ_RECOGNIZE_` 在 JZCore 字符串/Audio 字符串）；逃逸（裸标记/上一行/字符串/块注释/`gate-g22-ok` 各规则）。绿样本 = 规则别名+策略绑定树、字面量 `DurationTolerance.recognizePrimary`、拆文件 `RecognizeOrdering.swift`、合规 Domain 引擎、合规 Features（`[main] + others`/`others.map(\.track)`/`[first, second]`/`history`）、合规采集、合规平台指纹桥+开设置+ticker、App demo+组合根、UITests/Tests 不扫、注释/字符串/多行字符串、同行逃逸（R1/R2/R3/R4/R5/R6/R7 共 5 文件）、完整合规树；另验空仓库/没有 ios-v3/根不存在（绿/绿/exit 2）。
+- **真实边界与误报处理（2026-12-16 接入）**：
+  - **R2 Domain 作用域按 rec-context §4.7-2 校准**：`RecognizeEngine` 必须注入 `SearchServing` 并构造 `SearchRequest(recordHistory:false)` 才能解析候选/宽搜；因此 Domain **允许** `SearchServing`、`SearchRequest`（但 R2c 强制 `recordHistory: false`）、`RecognizeRules.orderedCandidates/resolve/fallbackOriginal/otherVersions/badge/evidence` 与 `IdentityEngine.baseTitle`（title-only 宽搜词）；**禁** `SearchEngine`（具体实现，只在 App 组合根构造）、旧 `RecognizeRules.pick`、`IdentityEngine` 其它成员（`verdict`/`singerMatches`/`identityKey`…，防引擎自做身份判定绕过 `resolve`）、`DisplayedTrack(`、`PlayQueue(`、`QueueFactory.`。计划早期草案写「Features 与 Domain 都禁 `SearchServing|SearchEngine|SearchRequest|IdentityEngine|RecognizeRules.pick`」，会误伤引擎，已按校准版落地；`JZFeatures/Recognize/**` 仍整表禁。
+  - **R2e 接受策略别名**：实际 `RecognizeRules.resolve` 写的是 `tolerance: RecognizePolicies.durationTolerance`（`RecognizePolicies.swift` 绑定 `= DurationTolerance.recognizePrimary`），没有字面写 `DurationTolerance.recognizePrimary`；闸按「解析文件含 `DurationTolerance.recognizePrimary` **或** 含 `RecognizePolicies.durationTolerance` 且 `RecognizePolicies.swift` 中 `durationTolerance = DurationTolerance.recognizePrimary`」判绿；把策略改成 15s 或删绑定会红（考试 `R2ResolverAliasUnbound` 钉住）。规则文件拆多文件时取 JZCore 内 `Recognize*` 且含 `func resolve(` / `func fallbackOriginal(` 的文件（`Stream.swift` 也有 `func resolve(`，不误认）。
+  - **实际落盘补充**：`RecognizeEngine+Resolve.swift` 用 `RecognizeRules.broadSearchText(heard:)` / `RecognizeRules.searchText(for:)` 做宽搜/候选搜索词（JZCore 内用 `IdentityEngine.baseTitle`），Domain 不直接调 `IdentityEngine`；`RecognizeRules.*` 的新函数全部放行，只禁旧 `pick`。两个 `SearchRequest(... recordHistory: false)` 构造都是多行实参，R2c 的 `_calls` 解析已覆盖（真实仓库 0 命中）。
+  - **连续时钟不在 R5a**：`RecognizeEngine+Resolve.swift` 用 `try await ContinuousClock().sleep(until:)` 做截止竞速/超时；R5a 的 `ContinuousClock` 禁令只扫 `JZFeatures/Recognize/**`（视图不 sleep），引擎侧不算违规（倒计时仍经注入 `RecognizeTicking`）。
+  - **R1 只禁打分/重排标识符**：`rank` 是候选官方序字段，必须放行（绿样本含 `let rank = candidate.rank`）；`score`/`scores` 整词禁（真库当前无合法出现，未加豁免）。若未来须合法使用，同行 `// gate-g24-ok` 写理由或按 README 改口径（不要放宽成只禁打分配对而失去「8 因子」拦截）。
+  - **R3 的音频 token 合并计数**：`AVAudioApplication.requestRecordPermission` 记为 1 处（不是 2 处）；`AVAudioSession` 不在 R3 禁表：会话唯一配置点仍在 `JZAudio/AudioSessionLive.swift`，R3 只抓「权限/引擎/tap」出圈、WebKit 出圈、开设置出圈。
+  - **R4 内存 vs 落盘**：`RecognizeAudioCaptureLive` 的 `Data()`/`Data(bytes:count:)` 内存缓冲合法；`Data(contentsOf:)`/`FileManager`/`.write(to:)`/`FileStore`/`UserDefaults`/`@AppStorage` 红。`LibraryStore.swift`/`MigrationModels.swift` 的 `"Data/RecognizeHistory.json"` 是唯一历史源实现（非识曲文件），R4b 不误报；识曲文件（含 JZCore/Adapter）出现该字符串才红。
+  - **R5 平台层允许 `Task.sleep`**：`RecognizeTickerLive`（1s 一 tick）与 `NeteaseFingerprintLive`（等待信号/截止）必须 sleep，R5a 只扫 `JZFeatures/Recognize/**`；R5b 只抓 Domain/Audio/Platform 识曲文件的 `try?`/空 `catch`（`catch is CancellationError`/有语句的 `catch` 不算）。
+  - **R6 Scope**：JZCore 允许 `"原唱"`/`"原唱(Live)"`（`RecognizeCopy`）与 `RecognizeRules` 内直写；Domain/Features/Adapter（含 `JZNetwork/Recognize`）只许引用 `RecognizeCopy.badge*`。App（`DemoRecognize`/UI）不在 R6 范围。
+  - **R7 补齐 G22 R5 盲区**：G22 R5 只扫 `DemoDiscover`/`JZ_DISCOVER_`/`JZ_DEMO`；G24 R7 扫 `DemoRecognize`/`JZ_RECOGNIZE_`（全部产品包 Sources，含 JZCoreKit/JZMusicAdapters/JZMusicUI），App/UITests/Tests 允许。
+  - 接入时真实仓库（`python tools/gates/g24_recognize_second_source.py --root .`）**0 命中**、未加任何豁免（2026-12-16 14:35 最终复扫 289 个 Swift 文件；`run_all.py` 20 闸 + 20 场考试全绿）；`RecognizeRules.swift` 命中过「缺时长闸」的红，按上面「策略别名」边界收窄后绿（不是放宽到失效：未绑定策略仍红）。
+  - **变异演练（本机 WSL，不进 CI）**：`tools/dev/g24_recognize_drill.py` → 日志 `evidence/v3-M7/g24-recognize-drill.log`（副本 `build/g24-drill/`，不碰真实工作树；`.build` 不拷贝；每个变异后还原并校验 sha）。2026-12-16 14:34 通过：**M1** 去掉 `RecognizeRules.passesGate` 的 `IdentityEngine.verdict` 身份/版本闸 + 把 `RecognizePolicies.durationTolerance` 改为 `DurationTolerance.sameRecording`（等价去掉 5s 时长闸）→ G24 R2e 红 + `RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds` 红（56 tests/6 failures）；**M2** Features 构造 `SearchEngine` → G24 R2 红；**M3** capture 写 `AVAudioFile(` → G24 R4 红；**M4** `JZDomain/Recognize` 混入 `DemoRecognize` → G24 R7 红；**日志末行** `✅ G24 变异演练通过（M1,M2,M3,M4 预期红）`（`evidence_v3.py` 的 required 行 `✔ M1`…`✔ M4` + `G24 变异演练通过` 均命中）。提示：WSL 里多个 Agent 同时 `swift test` 时可能瞬时 `could not build C module 'Dispatch'`（环境，不是规则/变异失效），重跑即可；`--gate-only` 可只跑闸（跳过单测红）。
+  - **真实仓库当前结果（2026-12-16 14:35）**：`g24_recognize_second_source.py --root .` 0 命中（289 个 Swift 文件）；`g24_recognize_second_source_test.py` 62 红 + 12 绿 + 3 环境全过；`run_all.py` = 20 道闸 + 20 场考试全绿；`check_pbxproj_v3.py` 通过（108 对象 / 3 target）。接入过程中 G24 未报出产品代码违规；唯一一次红是 R2e 对 `RecognizeRules` 缺字面 `DurationTolerance.recognizePrimary` 的「规则误伤」，按上面策略别名边界收窄后绿。
+- **已知限制**：
+  - 文本级，不是语义：`typealias SE = SearchEngine; SE(...)`、`let f = RecognizeRules.pick`、动态拼接、`registerDefaults` 代替 `UserDefaults.standard` 等别名/绕过抓不到；不能证明官方顺序真的没重排、队列真是整列、卡面字段真取 `main`（由 `RecognizeRulesTests`/`RecognizeEngineTests` 单测 + UI + 真机 D-REC 钉住）；不能证明录音真的没上传第三方（R4 只证无文件写入 + 采集/指纹使用点唯一；上传协议靠网络层评审/真机预算核对）；
+  - R4a 只扫列出的四个识曲目录：`JZNetwork/Recognize/**` 适配器写文件抓不到（适配器只解析 HTTP，仍靠评审/测试）；`JZAudio/AudioSessionLive.swift` 不在 R4a；
+  - R5a 只禁 `JZFeatures/Recognize/**` 的 sleep：`App` 启动/组合根的 sleep 不归 G24（G04 仍缺位，infra 已登记缺口）；`RecognizeEngine` 自身直接 `Task.sleep` 不被 R5b 抓（R5b 只抓吞错；引擎倒计时经注入 ticker，靠设计与单测）；`ContinuousClock` 在 Domain 截止竞速里允许（真库 `RecognizeEngine+Resolve.swift` 使用）；
+  - R5b 空 `catch` 只认 `catch {}` / `catch { }`（含换行）：`catch let e { }`、`catch where ... { }` 等变体抓不到；`try?` 只认 `try ?`（`try!` 不归本闸）；
+  - R6 只认字符串字面量里的 `原唱`：`"原" + "唱"`、拼接/变量、raw string 插值表达式抓不到；注释里的「原唱」不算；App 文案不在 R6 范围；
+  - R7 按词根判 `DemoRecognize` / `JZ_RECOGNIZE_`：改名的 demo 开关（如 `isDemoMode`）抓不到；不区分 `#if DEBUG`/Release（产品包内即使 `#if DEBUG` 也判红，需同行逃逸并写理由）；
+  - R2e 规则文件识别依赖 JZCore 内 `func resolve(` / `func fallbackOriginal(` 或 `RecognizeRules.swift`：若把 `resolve` 定义在别处且 `RecognizeRules.swift` 只是空壳，需同步改闸（README 此处已写清）；R2c 只认字面量 `recordHistory: false`（先建变量再传默认 `true` 会红；用常量/非字面量写法需同行逃逸并写理由）；
+  - raw string（`#"..."#`）与正则字面量不做完整 Swift 词法（同 `gate_util` 口径）；闸只认文本，不区分 `#if DEBUG` / Release 分支（与 G22/G23 同口径）。

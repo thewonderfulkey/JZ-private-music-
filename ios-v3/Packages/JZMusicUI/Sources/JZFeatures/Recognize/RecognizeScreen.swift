@@ -1,0 +1,228 @@
+import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+/// 识曲页（FR-REC-001/002/006/008/009/010/011；M7-S1）。
+///
+/// - 页面骨架：`ScrollView` + `VStack`；顶部 `Text("识曲")` 带 `screen.recognize`（既有
+///   `testAllFiveTabsAreReachable` 断言它是 staticText）；右上「听 N 秒」菜单与设置页写同一 `SettingsStore`。
+/// - 单按钮舞台：idle/result/noMatch/failed 点 = 开始；listening/resolving 点 = 取消（FR-REC-002）。
+/// - 状态文案全部来自 `RecognizeModel`（字面量只在 `RecognizeCopy` / `FailureCopy`，G15/G24）。
+/// - 结果卡/其它版本/历史只读模型快照；起播只经 `RecognizeModel` 调唯一队列入口（G16/G24 R2）。
+@MainActor
+public struct RecognizeScreen: View {
+    private let model: RecognizeModel
+
+    public init(model: RecognizeModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.l) {
+                header
+                stageBlock
+                statusBlock
+                resultSlot
+                otherVersionsSlot
+                RecognizeHistorySection(history: model.history) { id in
+                    Task { await model.playHistory(id) }
+                }
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.top, Spacing.s)
+            .padding(.bottom, Spacing.xl)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollIndicators(.hidden)
+        .background(Palette.background.ignoresSafeArea())
+        .navigationTitle("识曲")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // 标题用页面内 `Text("识曲")`（`screen.recognize` 必须是 staticText）；导航栏只用右侧时长菜单。
+            ToolbarItem(placement: .principal) {
+                Color.clear
+                    .frame(width: Spacing.xs, height: Spacing.xs)
+                    .accessibilityHidden(true)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                durationMenu
+            }
+        }
+        .task { await model.startObserving() }
+        .onAppear { Task { await model.loadHistory() } }
+    }
+
+    // MARK: - 顶部标题
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            Text("识曲")
+                .font(Typography.title)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("screen.recognize")
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: - 听 N 秒（FR-REC-001 / FR-SET-005；听中/辨认中禁用）
+
+    private var durationMenu: some View {
+        Menu {
+            ForEach(SettingsPolicies.recognizeSecondsChoices, id: \.self) { seconds in
+                Button {
+                    model.setRecognizeSeconds(seconds)
+                } label: {
+                    if model.recognizeSeconds == seconds {
+                        Label(RecognizeCopy.durationMenu(seconds), systemImage: "checkmark")
+                    } else {
+                        Text(RecognizeCopy.durationMenu(seconds))
+                    }
+                }
+                .accessibilityIdentifier("recognize.duration.\(seconds)")
+            }
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(RecognizeCopy.durationMenu(model.recognizeSeconds))
+                    .font(Typography.subtitle)
+                Image(systemName: "chevron.down")
+                    .font(Typography.micro)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Palette.accent)
+        }
+        .accessibilityIdentifier("recognize.duration.menu")
+        .disabled(model.isBusy)
+    }
+
+    // MARK: - 舞台
+
+    private var stageBlock: some View {
+        RecognizeStage(phase: RecognizeStagePhase(state: model.state),
+                       level: model.level,
+                       remaining: model.remainingSeconds ?? model.recognizeSeconds,
+                       totalSeconds: model.totalSeconds,
+                       onTap: handleStageTap)
+    }
+
+    private func handleStageTap() {
+        switch model.state {
+        case .listening, .resolving:
+            Task { await model.cancel() }
+        case .idle, .result, .noMatch, .failed:
+            Task { await model.start() }
+        }
+    }
+
+    // MARK: - 状态文案 + 重试/去设置
+
+    private var statusBlock: some View {
+        VStack(spacing: Spacing.s) {
+            Text(model.statusTitle)
+                .font(Typography.sectionTitle)
+                .foregroundStyle(Palette.primaryText)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("recognize.status.title")
+            if let detail = statusDetailText {
+                Text(detail)
+                    .font(Typography.subtitle)
+                    .foregroundStyle(Palette.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier(statusDetailIdentifier)
+            }
+            if let retryTitle = model.retryButtonTitle {
+                HStack(spacing: Spacing.s) {
+                    if model.showsOpenSettings {
+                        actionPill(FailureCopy.recognizeOpenSettings, primary: true,
+                                   identifier: "recognize.openSettings") {
+                            Task { await model.openSettings() }
+                        }
+                    }
+                    actionPill(retryTitle, primary: !model.showsOpenSettings,
+                               identifier: "recognize.retry") {
+                        Task { await model.start() }
+                    }
+                }
+                .padding(.top, Spacing.xs)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// 失败态说明用 `recognize.failure.text`；其它态用 `recognize.status.detail`（两者互斥）。
+    private var statusDetailText: String? {
+        switch model.state {
+        case .failed:
+            return model.failedDetail
+        case .result:
+            return nil
+        default:
+            return model.statusDetail.isEmpty ? nil : model.statusDetail
+        }
+    }
+
+    private var statusDetailIdentifier: String {
+        if case .failed = model.state { return "recognize.failure.text" }
+        return "recognize.status.detail"
+    }
+
+    private func actionPill(_ title: String, primary: Bool, identifier: String,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typography.subtitle.weight(.semibold))
+                .foregroundStyle(primary ? Palette.onAccent : Palette.primaryText)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .background(primary ? Palette.accentFill : Palette.surface)
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    // MARK: - 结果槽（结果卡 / 无结果提示都在卡里）
+
+    @ViewBuilder
+    private var resultSlot: some View {
+        if let result = model.result {
+            RecognizeResultCard(result: result) {
+                Task { await model.playMain() }
+            }
+        }
+    }
+
+    // MARK: - 其他版本（点行 = 其它版本整列起播）
+
+    @ViewBuilder
+    private var otherVersionsSlot: some View {
+        if let result = model.result, !result.others.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                    Text(RecognizeCopy.otherVersionsTitle)
+                        .font(Typography.sectionTitle)
+                        .foregroundStyle(Palette.primaryText)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("recognize.other.section")
+                    Spacer(minLength: Spacing.s)
+                    Text(RecognizeCopy.otherVersionsCount(result.others.count))
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("recognize.other.count")
+                }
+                VStack(spacing: 0) {
+                    ForEach(Array(result.others.enumerated()), id: \.offset) { index, row in
+                        RecognizeVersionRowView(index: index, row: row) {
+                            Task { await model.playOther(row.track.id) }
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}

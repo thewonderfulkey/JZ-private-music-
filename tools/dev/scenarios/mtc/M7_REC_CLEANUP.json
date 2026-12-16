@@ -1,0 +1,335 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "cleanup-tab-settings"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap_text",
+    "text": "跟随系统",
+    "region": [
+      0.0,
+      0.08,
+      1.0,
+      0.38
+    ],
+    "timeout": 8,
+    "id": "cleanup-appearance-system"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "scroll_to",
+    "text": "清空播放缓存",
+    "max": 8,
+    "id": "cleanup-scroll-playback-cache"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.66,
+    "x2": 0.5,
+    "y2": 0.52,
+    "ms": 280,
+    "steps": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-01-playback-cache"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空播放缓存",
+    "timeout": 8,
+    "id": "cleanup-tap-clear-cache"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-cache-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "timeout": 8,
+    "id": "cleanup-confirm-cache"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "scroll_to",
+    "text": "聆听时长",
+    "max": 8,
+    "id": "cleanup-scroll-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.66,
+    "x2": 0.5,
+    "y2": 0.52,
+    "ms": 280,
+    "steps": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "tap_text",
+    "text": "12 秒",
+    "timeout": 8,
+    "id": "cleanup-tap-12"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-02-recognize-12"
+  },
+  {
+    "t": "expect_text",
+    "text": "12 秒",
+    "id": "cleanup-expect-12"
+  },
+  {
+    "t": "scroll_to",
+    "text": "识曲历史",
+    "max": 8,
+    "id": "cleanup-scroll-data"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.42,
+    "x2": 0.5,
+    "y2": 0.58,
+    "ms": 300,
+    "steps": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-03-data-before"
+  },
+  {
+    "t": "expect_text",
+    "text": "识曲历史",
+    "id": "cleanup-settings-data"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "near": "识曲历史",
+    "near_tol": 0.045,
+    "region": [
+      0.68,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "timeout": 8,
+    "id": "cleanup-tap-clear-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-recognize-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "timeout": 8,
+    "id": "cleanup-confirm-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "near": "最近播放",
+    "near_tol": 0.045,
+    "region": [
+      0.68,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "timeout": 8,
+    "id": "cleanup-tap-clear-recent"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-recent-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "timeout": 8,
+    "id": "cleanup-confirm-recent"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "near": "搜索历史",
+    "near_tol": 0.045,
+    "region": [
+      0.68,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "timeout": 8,
+    "id": "cleanup-tap-clear-search"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-search-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "timeout": 8,
+    "id": "cleanup-confirm-search"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-04-data-cleared"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 条",
+    "region": [
+      0.55,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "id": "cleanup-zero-search"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "region": [
+      0.55,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "id": "cleanup-zero-tracks"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "cleanup-tab-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-05-recognize-clean"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "cleanup-recognize-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "第一次用",
+    "id": "cleanup-history-empty"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
+]

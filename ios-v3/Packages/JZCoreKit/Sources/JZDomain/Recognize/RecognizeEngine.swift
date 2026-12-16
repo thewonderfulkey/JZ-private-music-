@@ -1,0 +1,321 @@
+import Foundation
+import JZCore
+
+/// 识曲引擎（M7-S1 / FR-REC-001~011）：显式状态机 + 6s 早问酷狗 + 满时长双通道并行 + 结果闸/兜底/其它版本 + 历史。
+///
+/// 状态机（NFR-ARCH-006）：`idle → listening(remaining,total) → resolving → result/noMatch/failed`；
+/// 活跃期（listening/resolving，含权限/启动阶段）可 `cancel()` → `idle`；终态（result/noMatch/failed/idle）
+/// 的 `cancel()` 是 no-op（保留结果）；`start(seconds:)` 从任意态重新开始（先取消旧活跃 run）。
+///
+/// 诊断（真机 grep；`recognize.channel.*` 由 adapter 唯一负责，engine 不重复记）：
+/// `recognize.start:seconds=N`、`recognize.permission.denied`、`recognize.capture.failed:<reason>`、
+/// `recognize.early.kugou:hit=N|miss`、`recognize.resolve:main=1|0,others=N`（超时再记 `recognize.resolve:timeout`）、
+/// `recognize.cancel`、`recognize.fail:<permissionDenied|captureUnavailable|tooQuiet|channelFailed>`、
+/// `recognize.history:written`。
+public actor RecognizeEngine: RecognizeControlling {
+    // MARK: 依赖
+
+    private let capture: any RecognizeAudioCapturePort
+    private let kugou: any RecognizeChannelPort
+    private let netease: any RecognizeChannelPort
+    private let clock: any RecognizeTicking
+    private let playback: any RecognizePlaybackPausing
+    // 同模块 `RecognizeEngine+Resolve` 需要（模块内可见；对外只暴露 `RecognizeControlling`）
+    let search: any SearchServing
+    let history: any RecognizeHistoryRecording
+    let diagnostics: (any DiagnosticsPort)?
+    let resolveBudget: Duration
+
+    // MARK: 运行态
+
+    private var currentState: RecognizeState = .idle
+    private var generation: UInt64 = 0
+    private var continuations: [UUID: AsyncStream<RecognizeState>.Continuation] = [:]
+    private var runTask: Task<Void, Never>?
+    private var captureActive = false
+
+    public init(capture: any RecognizeAudioCapturePort,
+                kugou: any RecognizeChannelPort,
+                netease: any RecognizeChannelPort,
+                search: any SearchServing,
+                history: any RecognizeHistoryRecording,
+                clock: any RecognizeTicking,
+                playback: any RecognizePlaybackPausing,
+                diagnostics: (any DiagnosticsPort)? = nil,
+                resolveBudget: Duration = TimeBudget.recognizeResolve) {
+        self.capture = capture
+        self.kugou = kugou
+        self.netease = netease
+        self.search = search
+        self.history = history
+        self.clock = clock
+        self.playback = playback
+        self.diagnostics = diagnostics
+        self.resolveBudget = resolveBudget
+    }
+
+    // MARK: - RecognizeControlling
+
+    public func state() async -> RecognizeState { currentState }
+
+    /// 订阅：先收到当前状态，之后每次变化再收到一次（UI 只需订一次）。
+    public func updates() async -> AsyncStream<RecognizeState> {
+        let current = currentState
+        return AsyncStream { continuation in
+            let id = UUID()
+            continuations[id] = continuation
+            continuation.yield(current)
+            continuation.onTermination = { [weak self] _ in
+                Task { await self?.removeContinuation(id) }
+            }
+        }
+    }
+
+    /// 电平只转发 capture；engine 不缓存/不订阅（capture 在 stop/cancel 时结束旧 stream，每次 start 重订）。
+    public func levels() async -> AsyncStream<Float> {
+        await capture.levels()
+    }
+
+    public func history() async -> [DisplayedTrack] {
+        await history.recognizeHistory()
+    }
+
+    /// 只转发 `LibraryStore.clearRecognizeHistory()`（设置页清空仍走 SettingsModel 既有入口）。
+    public func clearHistory() async {
+        await history.clearRecognizeHistory()
+    }
+
+    /// 开始一轮识别：先取消旧活跃 run，再从头开始；`await` 整轮直到终态才返回。
+    /// 时长归一化到 12/15/20（非法回默认 12）。
+    public func start(seconds: Int) async {
+        await cancel()
+        let totalSeconds = RecognizePolicies.normalizedSeconds(seconds)
+        generation &+= 1
+        let runGeneration = generation
+        let task = Task<Void, Never> { [weak self] in
+            guard let self else { return }
+            await self.run(generation: runGeneration, totalSeconds: totalSeconds)
+        }
+        runTask = task
+        await task.value
+        if isCurrent(runGeneration) { runTask = nil }
+    }
+
+    /// 取消：只在活跃期（listening/resolving 或仍有活跃 run）生效 → 停采集、取消 task、清运行态、回 idle；
+    /// 终态（result/noMatch/failed/idle）是 no-op（保留结果；`leave()` 不会清掉已出结果）。
+    public func cancel() async {
+        let hasActiveRun = runTask != nil
+        let isTransient: Bool
+        switch currentState {
+        case .listening, .resolving: isTransient = true
+        default: isTransient = false
+        }
+        guard hasActiveRun || isTransient else { return }
+        generation &+= 1
+        let task = runTask
+        runTask = nil
+        task?.cancel()
+        if captureActive {
+            captureActive = false
+            await capture.cancelCapture()
+        }
+        diagnostics?.record("recognize.cancel", level: .info)
+        setState(.idle)
+    }
+
+    // MARK: - 状态与诊断（内部）
+
+    func removeContinuation(_ id: UUID) {
+        continuations[id] = nil
+    }
+
+    func setState(_ next: RecognizeState) {
+        currentState = next
+        for continuation in continuations.values {
+            continuation.yield(next)
+        }
+    }
+
+    func isCurrent(_ value: UInt64) -> Bool {
+        generation == value
+    }
+
+    private func emitFailure(_ failure: RecognizeFailure, generation runGeneration: UInt64) {
+        guard isCurrent(runGeneration), !Task.isCancelled else { return }
+        diagnostics?.record("recognize.fail:\(failureKind(failure))", level: .warning)
+        setState(.failed(failure))
+    }
+
+    private func failureKind(_ failure: RecognizeFailure) -> String {
+        switch failure {
+        case .permissionDenied: return "permissionDenied"
+        case .captureUnavailable: return "captureUnavailable"
+        case .tooQuiet: return "tooQuiet"
+        case .channelFailed: return "channelFailed"
+        }
+    }
+
+    private func captureFailureReason(_ failure: AppFailure) -> String {
+        if case .unknown(let code) = failure { return code }
+        return "\(failure)"
+    }
+
+    // MARK: - 一轮流程
+
+    private func run(generation runGeneration: UInt64, totalSeconds: Int) async {
+        guard isCurrent(runGeneration), !Task.isCancelled else { return }
+        diagnostics?.record("recognize.start:seconds=\(totalSeconds)", level: .info)
+
+        // 1) 权限：拒绝 → 不暂停播放、不启动采集。
+        let granted = await capture.requestPermission()
+        guard isCurrent(runGeneration), !Task.isCancelled else { return }
+        guard granted else {
+            diagnostics?.record("recognize.permission.denied", level: .warning)
+            emitFailure(.permissionDenied, generation: runGeneration)
+            return
+        }
+
+        // 2) 采集前先暂停本机播放（不自动恢复）。
+        await playback.pauseForRecognition()
+        guard isCurrent(runGeneration), !Task.isCancelled else { return }
+
+        // 3) 启动采集；失败 → captureUnavailable（不进入 listening）。
+        do {
+            try await capture.startCapture()
+        } catch {
+            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            diagnostics?.record("recognize.capture.failed:\(captureFailureReason(error))", level: .error)
+            emitFailure(.captureUnavailable, generation: runGeneration)
+            return
+        }
+        captureActive = true
+        guard isCurrent(runGeneration), !Task.isCancelled else {
+            captureActive = false
+            await capture.cancelCapture()
+            return
+        }
+
+        // 4) listening：每秒一跳；第 earlyAskSeconds 秒只问酷狗，命中即提前收工。
+        setState(.listening(remainingSeconds: totalSeconds, totalSeconds: totalSeconds))
+        var tick = 0
+        var earlyCandidates: [RecognizeCandidate]?
+        while tick < totalSeconds {
+            do {
+                try await clock.tick()
+            } catch {
+                if Task.isCancelled || !isCurrent(runGeneration) { return }
+                break
+            }
+            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            tick += 1
+            setState(.listening(remainingSeconds: max(0, totalSeconds - tick), totalSeconds: totalSeconds))
+            if tick == RecognizePolicies.earlyAskSeconds {
+                let snapshot = await capture.snapshot()
+                guard isCurrent(runGeneration), !Task.isCancelled else { return }
+                let outcome = await kugou.identify(
+                    pcm: snapshot.pcm, before: Deadline.after(TimeBudget.recognizeChannel))
+                guard isCurrent(runGeneration), !Task.isCancelled else { return }
+                switch outcome {
+                case .success(let candidates):
+                    if !candidates.isEmpty {
+                        diagnostics?.record("recognize.early.kugou:hit=\(candidates.count)", level: .info)
+                        earlyCandidates = candidates
+                    } else {
+                        diagnostics?.record("recognize.early.kugou:miss", level: .info)
+                    }
+                case .failure:
+                    diagnostics?.record("recognize.early.kugou:miss", level: .info)
+                }
+                if earlyCandidates != nil { break }
+            }
+        }
+
+        // 5) 早命中：停采集（丢弃返回），不再问网易，直接解析。
+        if let earlyCandidates {
+            _ = await capture.stopCapture()
+            captureActive = false
+            guard isCurrent(runGeneration), !Task.isCancelled else { return }
+            setState(.resolving)
+            await resolve(candidates: earlyCandidates, earlyHit: true, generation: runGeneration)
+            return
+        }
+
+        // 6) 录满：停采集 → 无输入 / 几乎没声音检查。
+        let final = await capture.stopCapture()
+        captureActive = false
+        guard isCurrent(runGeneration), !Task.isCancelled else { return }
+        if final.pcm.count < RecognizePolicies.minimumCaptureBytes {
+            diagnostics?.record("recognize.capture.failed:short", level: .error)
+            emitFailure(.captureUnavailable, generation: runGeneration)
+            return
+        }
+        if final.peak < RecognizePolicies.silencePeakThreshold {
+            emitFailure(.tooQuiet, generation: runGeneration)
+            return
+        }
+
+        // 7) 满时长酷狗 + 网易并行（各 15s 预算；`before` 由 adapter 遵守）。
+        setState(.resolving)
+        let outcomes = await queryChannels(pcm: final.pcm)
+        guard isCurrent(runGeneration), !Task.isCancelled else { return }
+        let ordered = RecognizeRules.orderedCandidates(kugou: outcomes.kugouCandidates,
+                                                      netease: outcomes.neteaseCandidates)
+        if ordered.isEmpty {
+            var reasons: [String] = []
+            if let failure = outcomes.kugouFailure {
+                reasons.append(FailureCopy.recognizeChannelFailure(
+                    RecognizeCopy.channelName(.kugou), failure))
+            }
+            if let failure = outcomes.neteaseFailure {
+                reasons.append(FailureCopy.recognizeChannelFailure(
+                    RecognizeCopy.channelName(.netease), failure))
+            }
+            if reasons.isEmpty {
+                setState(.noMatch)
+            } else {
+                emitFailure(.channelFailed(reason: reasons.joined(separator: "；")),
+                            generation: runGeneration)
+            }
+            return
+        }
+        await resolve(candidates: ordered, earlyHit: false, generation: runGeneration)
+    }
+
+    // MARK: - 满时长双通道
+
+    private struct ChannelOutcomes: Sendable {
+        let kugouCandidates: [RecognizeCandidate]
+        let neteaseCandidates: [RecognizeCandidate]
+        let kugouFailure: AppFailure?
+        let neteaseFailure: AppFailure?
+    }
+
+    private func queryChannels(pcm: Data) async -> ChannelOutcomes {
+        let kugouPort = kugou
+        let neteasePort = netease
+        async let kugouOutcome = kugouPort.identify(
+            pcm: pcm, before: Deadline.after(TimeBudget.recognizeFinalChannel))
+        async let neteaseOutcome = neteasePort.identify(
+            pcm: pcm, before: Deadline.after(TimeBudget.recognizeFinalChannel))
+        let (kugouResult, neteaseResult) = await (kugouOutcome, neteaseOutcome)
+        return ChannelOutcomes(
+            kugouCandidates: Self.candidates(from: kugouResult),
+            neteaseCandidates: Self.candidates(from: neteaseResult),
+            kugouFailure: Self.failure(from: kugouResult),
+            neteaseFailure: Self.failure(from: neteaseResult))
+    }
+
+    private static func candidates(from result: Result<[RecognizeCandidate], AppFailure>) -> [RecognizeCandidate] {
+        switch result {
+        case .success(let candidates): return candidates
+        case .failure: return []
+        }
+    }
+
+    private static func failure(from result: Result<[RecognizeCandidate], AppFailure>) -> AppFailure? {
+        switch result {
+        case .success: return nil
+        case .failure(let failure): return failure
+        }
+    }
+}

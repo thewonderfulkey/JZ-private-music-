@@ -134,6 +134,7 @@ def parse(root: Path) -> tuple[str, list[str]]:
     problems.extend(check_files(root, src))
     problems.extend(check_versions(root, src))
     problems.extend(check_unquoted_paths(src))
+    problems.extend(check_recognizer_resources(root, src))
     return src, problems
 
 
@@ -196,6 +197,35 @@ def check_files(root: Path, src: str) -> list[str]:
             problems.append(f"{plist} 的版本没有引用 $(MARKETING_VERSION)")
         if data.get("CFBundleVersion") != "$(CURRENT_PROJECT_VERSION)":
             problems.append(f"{plist} 的构建号没有引用 $(CURRENT_PROJECT_VERSION)")
+    return problems
+
+
+RECOGNIZER_ASSETS = ("afp_wasm_b64.js", "recognizer.html", "sandbox.bundle.js")
+
+
+def check_recognizer_resources(root: Path, src: str) -> list[str]:
+    """识曲指纹资产必须真进 App 包：三个文件存在、pbxproj 有文件引用、进了 Resources 构建阶段。
+
+    为什么单独查：`Bundle.main.url(forResource: "recognizer", ...)` 缺失时不是编译错误，而是
+    运行时回 nil（旧线 `IOS-RECOGNIZE.md` 已踩过）；D-16 降级能兜底，但包缺资产必须在这里先红。
+    """
+    problems: list[str] = []
+    base = root / "ios-v3/App/Resources/Recognizer"
+    phase = re.search(r"/\* Begin PBXResourcesBuildPhase section \*/(.*?)/\* End PBXResourcesBuildPhase section \*/",
+                      src, flags=re.S)
+    phase_text = phase.group(1) if phase else ""
+    if "/* Recognizer */ = {" not in src or "path = Recognizer;" not in src:
+        problems.append("pbxproj 缺少 Recognizer 资源分组（App/Resources/Recognizer）")
+    for name in RECOGNIZER_ASSETS:
+        if not (base / name).is_file():
+            problems.append(f"缺识曲指纹资产：ios-v3/App/Resources/Recognizer/{name}")
+            continue
+        if f"/* {name} */" not in src:
+            problems.append(f"{name} 没有登记进 pbxproj（PBXFileReference）")
+        if f"/* {name} in Resources */" not in src:
+            problems.append(f"{name} 没有挂进 pbxproj 的 Resources 构建阶段（Bundle.main 会取不到）")
+        if phase_text and f"/* {name} in Resources */" not in phase_text:
+            problems.append(f"{name} 不在 App 的 PBXResourcesBuildPhase 里（运行时 Bundle.main 取不到）")
     return problems
 
 

@@ -22,7 +22,8 @@ struct JZMusicApp: App {
                           settingsModel: container.settingsModel,
                           diagnosticsModel: container.diagnosticsModel,
                           discoverModel: container.discoverModel,
-                          discoverRepository: container.discoverRepository)
+                          discoverRepository: container.discoverRepository,
+                          recognizeModel: container.recognizeModel)
                 .remoteImageLoader(container.imageLoader)
                 .task {
                     await container.launchState.begin()

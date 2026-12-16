@@ -1,0 +1,432 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r2-tab"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-01-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r2-idle-copy"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台中心；PROBE 校准"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-02-listening"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在聆听",
+    "id": "r2-listening"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-03-mid"
+  },
+  {
+    "t": "sleep",
+    "ms": 14000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-04-result-mid"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-05-result"
+  },
+  {
+    "t": "expect_text",
+    "text": "听出来了",
+    "region": [
+      0.0,
+      0.4,
+      1.0,
+      0.56
+    ],
+    "id": "r2-result-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "识别依据",
+    "id": "r2-result-evidence"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "这次没听出来",
+    "id": "r2-no-nomatch"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "识别没成功",
+    "id": "r2-no-channelfail"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.27,
+      0.53,
+      0.97,
+      0.575
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "rectitle",
+    "id": "r2-remember-title"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.27,
+      0.568,
+      0.97,
+      0.615
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "recartist",
+    "id": "r2-remember-artist"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放这首歌",
+    "timeout": 8,
+    "id": "r2-tap-play"
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-06-mini"
+  },
+  {
+    "t": "expect_var",
+    "var": "rectitle",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r2-mini-primary"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer 标题区（点开播放页）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-07-player"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "r2-player-open"
+  },
+  {
+    "t": "expect_var",
+    "var": "rectitle",
+    "id": "r2-player-title"
+  },
+  {
+    "t": "expect_var",
+    "var": "recartist",
+    "id": "r2-player-artist"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "region": [
+      0.0,
+      0.62,
+      0.65,
+      1.0
+    ],
+    "timeout": 8,
+    "id": "r2-open-queue"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-08-queue-primary"
+  },
+  {
+    "t": "expect_text",
+    "text": "来自识曲",
+    "id": "r2-queue-origin"
+  },
+  {
+    "t": "expect_var",
+    "var": "rectitle",
+    "region": [
+      0.0,
+      0.16,
+      1.0,
+      0.92
+    ],
+    "id": "r2-queue-primary"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.74,
+    "x2": 0.5,
+    "y2": 0.42,
+    "ms": 360,
+    "steps": 18
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-08b-queue-primary-bottom"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "region": [
+      0.55,
+      0.0,
+      1.0,
+      0.25
+    ],
+    "timeout": 8,
+    "id": "r2-close-queue"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-09-back-result"
+  },
+  {
+    "t": "scroll_to",
+    "text": "其他版本",
+    "max": 4,
+    "id": "r2-scroll-others"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-10-others"
+  },
+  {
+    "t": "expect_text",
+    "text": "其他版本",
+    "id": "r2-other-section"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.04,
+      0.55,
+      0.96,
+      0.63
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "otherfirst",
+    "id": "r2-remember-other-first"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.04,
+      0.63,
+      0.96,
+      0.71
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "otherrow",
+    "id": "r2-remember-other-second"
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-11-others-before-tap"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.67,
+    "note": "TBD 坐标：第 2 个其他版本行（点行起播其他版本整列；PROBE/r2 截图校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-12-mini-other"
+  },
+  {
+    "t": "expect_var",
+    "var": "otherrow",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r2-mini-other"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer 标题区（点开播放页）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-13-player-other"
+  },
+  {
+    "t": "expect_var",
+    "var": "otherrow",
+    "id": "r2-alt-player-title"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "region": [
+      0.0,
+      0.62,
+      0.65,
+      1.0
+    ],
+    "timeout": 8,
+    "id": "r2-alt-open-queue"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-14-queue-others"
+  },
+  {
+    "t": "expect_text",
+    "text": "来自识曲",
+    "id": "r2-alt-queue-origin"
+  },
+  {
+    "t": "expect_var",
+    "var": "otherrow",
+    "region": [
+      0.0,
+      0.16,
+      1.0,
+      0.92
+    ],
+    "id": "r2-alt-queue-current"
+  },
+  {
+    "t": "expect_var",
+    "var": "otherfirst",
+    "region": [
+      0.0,
+      0.16,
+      1.0,
+      0.92
+    ],
+    "id": "r2-alt-queue-first"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.74,
+    "x2": 0.5,
+    "y2": 0.42,
+    "ms": 360,
+    "steps": 18
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r2-14b-queue-others-bottom"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
+]

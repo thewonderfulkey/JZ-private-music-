@@ -89,4 +89,55 @@ public enum FailureCopy {
     public static func qualityLower(requested: QualityTier, actual: QualityTier) -> String {
         "只有\(actual.displayName)，还要下载吗？"
     }
+
+    // MARK: - 识曲（FR-REC-009；字面量只在 JZCore，Features 只引用）
+
+    public static let recognizeOpenSettings = "去设置"
+    public static let recognizeNoPermissionTitle = "需要麦克风权限"
+    public static let recognizeNoPermissionDetail = "到「设置 → JZ 音乐 → 麦克风」里打开再试。"
+    public static let recognizeNoCaptureTitle = "没采到声音"
+    public static let recognizeNoCaptureDetail = "麦克风可能被别的 App 占着，再试一次。"
+    public static let recognizeTooQuietTitle = "几乎没听到声音"
+    public static let recognizeTooQuietDetail = "确认声源还在放、手机是外放（没戴耳机）、音量别太小。"
+    public static let recognizeNoMatchTitle = "这次没听出来"
+    public static let recognizeNoMatchDetail = "确认声源还在放、手机是外放（没戴耳机）、音量别太小。"
+    public static let recognizeChannelFailedTitle = "识别没成功"
+    public static let recognizeRetryListen = "再听一次"
+    public static let recognizeRetryAgain = "再试一次"
+
+    /// 通道失败详情：直接把可看原因放进去，再给下一步指引。
+    public static func recognizeChannelFailedDetail(_ reason: String) -> String {
+        let cleaned = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        if cleaned.isEmpty { return "通道暂时连不上，检查网络后再试一次。" }
+        return "\(cleaned)。检查网络后再试一次。"
+    }
+
+    /// 单通道失败的用户可读原因（引擎拼 `"酷狗通道：…；网易通道：…"` 用；原始 token 只进诊断）。
+    public static func recognizeFailureReason(_ failure: AppFailure) -> String {
+        if case .unknown(let code) = failure {
+            switch code {
+            case "recognize-fingerprint-missing": return "指纹组件缺失"
+            case "recognize-fingerprint-empty": return "指纹为空"
+            case "recognize-fingerprint-failed": return "指纹生成失败"
+            case "recognize-fingerprint-timeout": return "指纹超时"
+            case "recognize-no-input": return "没有麦克风输入"
+            case "recognize-converter": return "音频转换失败"
+            case "recognize-engine": return "麦克风启动失败"
+            case "recognize-capture-session": return "采集会话失败"
+            case "audio-session-recognize-category": return "采集会话配置失败"
+            case "audio-session-active": return "采集会话启动失败"
+            case "recognize-kugou-short": return "录音太短"
+            case "recognize-kugou-url": return "请求地址无效"
+            case "recognize-kugou": return "酷狗请求失败"
+            case "recognize-netease": return "网易请求失败"
+            default: return message(for: failure)
+            }
+        }
+        return message(for: failure)
+    }
+
+    /// 通道失败原因段：`酷狗通道：请求超时，稍后重试`。
+    public static func recognizeChannelFailure(_ name: String, _ failure: AppFailure) -> String {
+        "\(name)通道：\(recognizeFailureReason(failure))"
+    }
 }

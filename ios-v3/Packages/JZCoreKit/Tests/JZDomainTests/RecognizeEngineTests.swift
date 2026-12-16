@@ -1,0 +1,830 @@
+import XCTest
+import Foundation
+import JZCore
+@testable import JZDomain
+
+/// 识曲引擎（M7-S1）：状态机/取消/暂停顺序/早命中/双通道/闸与兜底/其他版本/历史/预算/诊断。
+final class RecognizeEngineTests: XCTestCase {
+    private typealias Fixture = RecognizeFixture
+
+    private func collectUntilTerminal(_ stream: AsyncStream<RecognizeState>) -> Task<[RecognizeState], Never> {
+        Task {
+            var seen: [RecognizeState] = []
+            for await state in stream {
+                seen.append(state)
+                if RecognizeHarnessFactory.isTerminal(state) { break }
+            }
+            return seen
+        }
+    }
+
+    private func hours(_ deadline: Deadline) -> Double {
+        deadline.remaining.timeInterval
+    }
+
+    // MARK: - 权限 / 暂停 / 采集失败
+
+    func testPermissionDeniedFailsWithoutPausingOrStartingCapture() async {
+        let harness = RecognizeHarnessFactory.make(permissionGranted: false)
+        let stream = await harness.engine.updates()
+        let collector = collectUntilTerminal(stream)
+        await harness.engine.start(seconds: 12)
+        let states = await collector.value
+
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.permissionDenied))
+        XCTAssertEqual(states, [.idle, .failed(.permissionDenied)])
+
+        let permissionRequests = await harness.capture.permissionRequests
+        let starts = await harness.capture.starts
+        let snapshots = await harness.capture.snapshots
+        let pauses = await harness.pauser.pauses
+        let log = harness.log.all
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let texts = await harness.search.requestTexts()
+        let recorded = await harness.history.recorded
+
+        XCTAssertEqual(permissionRequests, 1)
+        XCTAssertEqual(starts, 0)
+        XCTAssertEqual(snapshots, 0)
+        XCTAssertEqual(pauses, 0)
+        XCTAssertEqual(log, ["capture.requestPermission"])
+        XCTAssertEqual(kugouCalls, 0)
+        XCTAssertEqual(neteaseCalls, 0)
+        XCTAssertTrue(texts.isEmpty)
+        XCTAssertTrue(recorded.isEmpty)
+
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.start:seconds=12"))
+        XCTAssertTrue(events.contains("recognize.permission.denied"))
+        XCTAssertTrue(events.contains("recognize.fail:permissionDenied"))
+        XCTAssertFalse(events.contains("recognize.cancel"))
+    }
+
+    func testPausePlaybackBeforeStartingCapture() async {
+        let heard = Fixture.candidate("晴天", duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]])
+        await harness.engine.start(seconds: 12)
+        let log = harness.log.all
+        let pause = log.firstIndex(of: "playback.pause")
+        let start = log.firstIndex(of: "capture.start")
+        let permission = log.firstIndex(of: "capture.requestPermission")
+        XCTAssertNotNil(pause)
+        XCTAssertNotNil(start)
+        XCTAssertNotNil(permission)
+        if let pause, let start, let permission {
+            XCTAssertLessThan(permission, pause)
+            XCTAssertLessThan(pause, start, "必须先暂停本机播放再启动采集")
+        }
+        let pauses = await harness.pauser.pauses
+        XCTAssertEqual(pauses, 1)
+    }
+
+    func testCaptureStartFailureFailsWithCaptureUnavailable() async {
+        let harness = RecognizeHarnessFactory.make(startFailure: .unknown("recognize-no-input"))
+        await harness.engine.start(seconds: 12)
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.captureUnavailable))
+        let log = harness.log.all
+        XCTAssertEqual(log, ["capture.requestPermission", "playback.pause", "capture.start"])
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.capture.failed:recognize-no-input"))
+        XCTAssertTrue(events.contains("recognize.fail:captureUnavailable"))
+        let snapshots = await harness.capture.snapshots
+        let kugouCalls = await harness.kugou.callCount
+        XCTAssertEqual(snapshots, 0)
+        XCTAssertEqual(kugouCalls, 0)
+    }
+
+    // MARK: - 早命中 / 满时长双通道
+
+    func testEarlyKugouHitStopsAtSixSecondsAndSkipsNetease() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", artists: ["周杰伦"], duration: 269)
+        let early = Fixture.snapshot(seconds: 2, fill: 0x22)
+        let clock = AutoRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(
+            earlySnapshot: early,
+            kugouResults: [.success([heard])],
+            neteaseDefault: .success([Fixture.candidate("网易候选", channel: .netease, rank: 0)]),
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]],
+            clockOverride: clock)
+        let stream = await harness.engine.updates()
+        let collector = collectUntilTerminal(stream)
+        await harness.engine.start(seconds: 12)
+        let states = await collector.value
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, main)
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.mainBadge, "原唱")
+        XCTAssertTrue(result.others.isEmpty)
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 269s · 早命中")
+
+        let ticks = await clock.ticks
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let snapshots = await harness.capture.snapshots
+        let stops = await harness.capture.stops
+        let cancels = await harness.capture.cancels
+        let receivedPCMs = await harness.kugou.receivedPCMs
+        let recorded = await harness.history.recorded
+
+        XCTAssertEqual(ticks, 6, "早命中应在第 6 秒收工，不录满 12 秒")
+        XCTAssertEqual(kugouCalls, 1)
+        XCTAssertEqual(neteaseCalls, 0, "早命中不再请求网易")
+        XCTAssertEqual(snapshots, 1)
+        XCTAssertEqual(stops, 1)
+        XCTAssertEqual(cancels, 0)
+        XCTAssertEqual(receivedPCMs, [early.pcm])
+        XCTAssertEqual(recorded, [main])
+
+        // 状态序列：idle → listening(12..6) → resolving → result（没有 listening(5)）。
+        let expectedListening = (0...6).map {
+            RecognizeState.listening(remainingSeconds: 12 - $0, totalSeconds: 12)
+        }
+        XCTAssertEqual(states.first, .idle)
+        XCTAssertEqual(Array(states.dropFirst().prefix(7)), expectedListening)
+        XCTAssertEqual(states.count, 10)
+        XCTAssertEqual(states[8], .resolving)
+        XCTAssertEqual(states.last, .result(result))
+
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.start:seconds=12"))
+        XCTAssertTrue(events.contains("recognize.early.kugou:hit=1"))
+        XCTAssertTrue(events.contains("recognize.resolve:main=1,others=0"))
+        XCTAssertTrue(events.contains("recognize.history:written"))
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.channel.") },
+                       "channel 事件归 adapter；engine 不重复记")
+
+        let requests = await harness.search.requests
+        XCTAssertEqual(requests.count, 2)
+        XCTAssertEqual(Set(requests.map(\.text)), ["晴天 周杰伦", "晴天"])
+        XCTAssertTrue(requests.allSatisfy { !$0.recordHistory })
+        XCTAssertTrue(requests.allSatisfy { $0.scope == .all && $0.page == 1 })
+        let byText = Dictionary(uniqueKeysWithValues: requests.map { ($0.text, $0.limit) })
+        XCTAssertEqual(byText["晴天 周杰伦"] ?? 0, RecognizePolicies.candidateSearchLimit)
+        XCTAssertEqual(byText["晴天"] ?? 0, RecognizePolicies.titleSearchLimit)
+    }
+
+    func testEarlyMissThenFullRunQueriesBothChannels() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", artists: ["周杰伦"], duration: 269)
+        let live = Fixture.track("l1", "晴天 (Live)", artists: ["周杰伦"], duration: 300)
+        let early = Fixture.snapshot(seconds: 2, fill: 0x22)
+        let full = Fixture.snapshot(seconds: 12, fill: 0x33)
+        let clock = AutoRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(
+            earlySnapshot: early, finalSnapshot: full,
+            kugouResults: [.success([]), .success([heard])],
+            neteaseResults: [.success([])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main, live]],
+            clockOverride: clock)
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, main)
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.mainBadge, "原唱")
+        XCTAssertEqual(result.others.map(\.track), [live])
+        XCTAssertEqual(result.others.first?.badge, "版本")
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 269s",
+                       "早问未命中后录满解析 → 不标早命中")
+
+        let ticks = await clock.ticks
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let kugouPCMs = await harness.kugou.receivedPCMs
+        let neteasePCMs = await harness.netease.receivedPCMs
+        let kugouDeadlines = await harness.kugou.deadlines
+        let neteaseDeadlines = await harness.netease.deadlines
+        let snapshots = await harness.capture.snapshots
+        let stops = await harness.capture.stops
+
+        XCTAssertEqual(ticks, 12)
+        XCTAssertEqual(kugouCalls, 2, "6s 早问一次 + 满时长一次")
+        XCTAssertEqual(neteaseCalls, 1)
+        XCTAssertEqual(snapshots, 1)
+        XCTAssertEqual(stops, 1)
+        XCTAssertEqual(kugouPCMs, [early.pcm, full.pcm])
+        XCTAssertEqual(neteasePCMs, [full.pcm])
+        // 早问用 6s 预算，满时长两通道各 15s 预算（各传 Deadline）。
+        XCTAssertEqual(kugouDeadlines.count, 2)
+        XCTAssertLessThanOrEqual(hours(kugouDeadlines[0]), TimeBudget.recognizeChannel.timeInterval + 0.5)
+        XCTAssertGreaterThan(hours(kugouDeadlines[0]), 0)
+        XCTAssertLessThanOrEqual(hours(kugouDeadlines[1]), TimeBudget.recognizeFinalChannel.timeInterval + 0.5)
+        XCTAssertLessThanOrEqual(hours(neteaseDeadlines[0]), TimeBudget.recognizeFinalChannel.timeInterval + 0.5)
+
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.early.kugou:miss"))
+        XCTAssertTrue(events.contains("recognize.resolve:main=1,others=1"))
+        XCTAssertTrue(events.contains("recognize.history:written"))
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [main])
+    }
+
+    func testKugouFailureNeteaseSuccessUsesNetease() async {
+        let neteaseCand = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269,
+                                            channel: .netease, rank: 0, mark: .unknown)
+        let main = Fixture.track("m1", "晴天", artists: ["周杰伦"], duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .failure(.timeout)],
+            neteaseResults: [.success([neteaseCand])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, main)
+        XCTAssertEqual(result.heard, neteaseCand)
+        XCTAssertEqual(result.heard.channel, .netease)
+        XCTAssertNil(result.mainBadge, "网易无原唱证据 → 不得标原唱")
+        XCTAssertEqual(result.evidence, "识别依据：网易 · 听到《晴天》周杰伦 · 时长 269s")
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [main])
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.resolve:main=1,others=0"))
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.fail") })
+    }
+
+    func testNeteaseFailureKugouSuccessUsesKugou() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", artists: ["周杰伦"], duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .success([heard])],
+            neteaseResults: [.failure(.unknown("recognize-fingerprint-missing"))],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, main)
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.mainBadge, "原唱")
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 269s")
+        let events = harness.diagnostics.recorded
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.fail") })
+        XCTAssertTrue(events.contains("recognize.resolve:main=1,others=0"))
+    }
+
+    func testBothChannelsFailProducesChannelFailedWithReadableReason() async {
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .failure(.timeout)],
+            neteaseResults: [.failure(.unknown("recognize-fingerprint-missing"))])
+        await harness.engine.start(seconds: 12)
+
+        let expectedReason = "酷狗通道：请求超时，稍后重试；网易通道：指纹组件缺失"
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.channelFailed(reason: expectedReason)))
+        let detail = FailureCopy.recognizeChannelFailedDetail(expectedReason)
+        XCTAssertTrue(detail.contains("酷狗通道"))
+        XCTAssertTrue(detail.contains("网易通道"))
+        XCTAssertTrue(detail.contains("再试一次"))
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.fail:channelFailed"))
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.resolve") })
+        let texts = await harness.search.requestTexts()
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(texts.isEmpty)
+        XCTAssertTrue(recorded.isEmpty)
+    }
+
+    func testOneChannelFailsOtherEmptyGivesChannelFailedWithFailedChannelOnly() async {
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .failure(.offline)],
+            neteaseResults: [.success([])])
+        await harness.engine.start(seconds: 12)
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.channelFailed(reason: "酷狗通道：网络不可用，等网恢复后重试")))
+    }
+
+    func testBothChannelsEmptyIsNoMatch() async {
+        let clock = AutoRecognizeClock()
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([]), .success([])],
+            neteaseResults: [.success([])],
+            clockOverride: clock)
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .noMatch)
+        let ticks = await clock.ticks
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let texts = await harness.search.requestTexts()
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(ticks, 12)
+        XCTAssertEqual(kugouCalls, 2)
+        XCTAssertEqual(neteaseCalls, 1)
+        XCTAssertTrue(texts.isEmpty)
+        XCTAssertTrue(recorded.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.fail") })
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.resolve") })
+    }
+
+    // MARK: - 没采到声音 / 几乎没声音
+
+    func testNoCapturedPCMFailsWithCaptureUnavailable() async {
+        let short = RecognizeCaptureSnapshot(pcm: Data(repeating: 0x11, count: 8_000), peak: 0.5)
+        let harness = RecognizeHarnessFactory.make(
+            finalSnapshot: short,
+            kugouResults: [.success([])],
+            neteaseDefault: .success([]))
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.captureUnavailable))
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let texts = await harness.search.requestTexts()
+        XCTAssertEqual(kugouCalls, 1, "只做了 6s 早问；满时长不再请求")
+        XCTAssertEqual(neteaseCalls, 0)
+        XCTAssertTrue(texts.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.capture.failed:short"))
+        XCTAssertTrue(events.contains("recognize.fail:captureUnavailable"))
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(recorded.isEmpty)
+    }
+
+    func testTooQuietFailsAndThresholdBoundaryPasses() async {
+        let quiet = Fixture.snapshot(seconds: 12, peak: 0.007)
+        let harness = RecognizeHarnessFactory.make(
+            finalSnapshot: quiet,
+            kugouResults: [.success([]), .success([])],
+            neteaseResults: [.success([])])
+        await harness.engine.start(seconds: 12)
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.tooQuiet))
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        let texts = await harness.search.requestTexts()
+        XCTAssertEqual(kugouCalls, 1)
+        XCTAssertEqual(neteaseCalls, 0)
+        XCTAssertTrue(texts.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.fail:tooQuiet"))
+        XCTAssertFalse(events.contains("recognize.capture.failed:short"))
+
+        // 峰值恰好等于阈值（0.008）→ 不算太小声，继续走通道（全空 → noMatch）。
+        let boundary = RecognizeHarnessFactory.make(
+            finalSnapshot: Fixture.snapshot(seconds: 12, peak: RecognizePolicies.silencePeakThreshold),
+            kugouResults: [.success([]), .success([])],
+            neteaseResults: [.success([])])
+        await boundary.engine.start(seconds: 12)
+        let boundaryState = await boundary.engine.state()
+        XCTAssertEqual(boundaryState, .noMatch)
+    }
+
+    // MARK: - 剪辑 / 翻唱 / Live / 同名不同歌手
+
+    func testClipCandidateDoesNotBecomeMainAndStudioWins() async {
+        let clipCandidate = Fixture.candidate("晴天 (片段)", artists: ["周杰伦"], duration: 108,
+                                              rank: 0, mark: .original)
+        let studioCandidate = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 240,
+                                                rank: 1, mark: .original)
+        let main = Fixture.track("m240", "晴天", artists: ["周杰伦"], duration: 240)
+        let clip = Fixture.track("c108", "晴天 (片段)", artists: ["周杰伦"], duration: 108)
+        let live = Fixture.track("l250", "晴天 (Live)", artists: ["周杰伦"], duration: 250)
+        let hits = [main, clip, live]
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([clipCandidate, studioCandidate])],
+            searchResponses: [
+                "晴天 (片段) 周杰伦": hits,
+                "晴天 周杰伦": hits,
+                "晴天": hits,
+            ])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, main, "1:48 片段候选不得当主结果；studio 240 才是主结果")
+        XCTAssertEqual(result.heard, studioCandidate)
+        XCTAssertEqual(result.mainBadge, "原唱")
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 240s · 早命中")
+        XCTAssertEqual(result.others.map(\.track), [clip, live])
+        XCTAssertEqual(result.others.map(\.badge), ["片段", "版本"])
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [main])
+    }
+
+    func testLiveCoverAndRemixDoNotBecomeMainForUnknownMark() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .unknown)
+        let live = Fixture.track("l1", "晴天 (Live)", artists: ["周杰伦"], duration: 269)
+        let cover = Fixture.track("c1", "晴天 (Cover)", artists: ["林俊杰"], duration: 269)
+        let remix = Fixture.track("r1", "晴天 (DJ版)", artists: ["周杰伦"], duration: 269)
+        let hits = [live, cover, remix]
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": hits, "晴天": hits])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertNil(result.main, "Live/翻唱/Remix 都不过闸；无平台原唱证据 → 不给播放键")
+        XCTAssertNil(result.mainBadge)
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 269s · 早命中")
+        XCTAssertEqual(result.others.count, 3)
+        XCTAssertEqual(result.others.map(\.badge), ["版本", "版本", "版本"])
+        XCTAssertFalse(result.others.map(\.badge).contains("原唱"))
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(recorded.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.resolve:main=0,others=3"))
+        XCTAssertFalse(events.contains("recognize.history:written"))
+    }
+
+    func testStudioResultWinsOverLiveAndCoverWhenAvailable() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .original)
+        let studio = Fixture.track("s1", "晴天", artists: ["周杰伦"], duration: 269)
+        let live = Fixture.track("l1", "晴天 (Live)", artists: ["周杰伦"], duration: 269)
+        let cover = Fixture.track("c1", "晴天 (Cover)", artists: ["林俊杰"], duration: 269)
+        let hits = [live, cover, studio]
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": hits, "晴天": hits])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, studio)
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.mainBadge, "原唱")
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [studio])
+    }
+
+    func testSameTitleDifferentSingerDoesNotAutoplay() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 200, mark: .unknown)
+        let otherSinger = Fixture.track("other", "晴天", artists: ["林俊杰"], duration: 202)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [otherSinger], "晴天": [otherSinger]])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertNil(result.main)
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.others.map(\.track), [otherSinger])
+        XCTAssertNil(result.others.first?.badge)
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 200s · 早命中")
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(recorded.isEmpty)
+
+        // 平台标原唱也不能跨歌手兜底（歌手硬闸）。
+        let originalHeard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 200, mark: .original)
+        let originalHarness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([originalHeard])],
+            searchResponses: ["晴天 周杰伦": [otherSinger], "晴天": [otherSinger]])
+        await originalHarness.engine.start(seconds: 12)
+        let originalState = await originalHarness.engine.state()
+        guard case .result(let originalResult) = originalState else {
+            return XCTFail("应出结果，实际 \(originalState)")
+        }
+        XCTAssertNil(originalResult.main, "同名不同歌手不自动播，也不兜底")
+        let originalRecorded = await originalHarness.history.recorded
+        XCTAssertTrue(originalRecorded.isEmpty)
+    }
+
+    // MARK: - 兜底 / 无主结果
+
+    func testFallbackToPlatformOriginalWhenNoCandidatePassesGate() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 240, mark: .original)
+        let fallbackTrack = Fixture.track("f232", "晴天", artists: ["周杰伦"], duration: 232)
+        let live = Fixture.track("l250", "晴天 (Live)", artists: ["周杰伦"], duration: 250)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [fallbackTrack, live], "晴天": [fallbackTrack, live]])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertEqual(result.main, fallbackTrack)
+        XCTAssertEqual(result.heard, heard, "fallback 时 heard = 平台原唱候选")
+        XCTAssertEqual(result.mainBadge, "原唱")
+        XCTAssertEqual(result.evidence,
+                       "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 240s · 播放《晴天》周杰伦 · 早命中")
+        XCTAssertEqual(result.others.map(\.track), [live])
+        XCTAssertEqual(result.others.first?.badge, "版本")
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [fallbackTrack])
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.resolve:main=1,others=1"))
+        XCTAssertTrue(events.contains("recognize.history:written"))
+    }
+
+    func testNoPassAndNoPlatformOriginalGivesMainNilAndOthersFromBroad() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 240, mark: .unknown)
+        let slow = Fixture.track("s232", "晴天", artists: ["周杰伦"], duration: 232)
+        let live = Fixture.track("l250", "晴天 (Live)", artists: ["周杰伦"], duration: 250)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [slow], "晴天": [slow, live]])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出结果，实际 \(state)") }
+        XCTAssertNil(result.main)
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.others.map(\.track), [slow, live])
+        XCTAssertEqual(result.others.map(\.badge), [nil, "版本"])
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 240s · 早命中")
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(recorded.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.resolve:main=0,others=2"))
+    }
+
+    // MARK: - 历史 / 重试 / 取消
+
+    func testHistoryReadWriteAndClearForwarding() async {
+        let harness = RecognizeHarnessFactory.make()
+        let first = Fixture.track("h1", "晴天", duration: 269)
+        let second = Fixture.track("h2", "稻香", duration: 220)
+        await harness.history.seed([first, second])
+        let listed = await harness.engine.history()
+        XCTAssertEqual(listed, [first, second])
+        await harness.engine.clearHistory()
+        let cleared = await harness.engine.history()
+        XCTAssertTrue(cleared.isEmpty)
+        let clearCalls = await harness.history.clearCalls
+        XCTAssertEqual(clearCalls, 1)
+    }
+
+    func testRestartFromResultStartsFreshAndWritesNewHistory() async {
+        let candidateA = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269,
+                                           rank: 0, mark: .original)
+        let candidateB = Fixture.candidate("稻香", artists: ["周杰伦"], duration: 220,
+                                           rank: 0, mark: .original)
+        let trackA = Fixture.track("a", "晴天", duration: 269)
+        let trackB = Fixture.track("b", "稻香", duration: 220)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([candidateA]), .success([candidateB])],
+            searchResponses: [
+                "晴天 周杰伦": [trackA], "晴天": [trackA],
+                "稻香 周杰伦": [trackB], "稻香": [trackB],
+            ])
+        await harness.engine.start(seconds: 12)
+        let firstState = await harness.engine.state()
+        guard case .result(let first) = firstState else { return XCTFail("首轮应出结果") }
+        XCTAssertEqual(first.main, trackA)
+
+        await harness.engine.start(seconds: 12)
+        let secondState = await harness.engine.state()
+        guard case .result(let second) = secondState else { return XCTFail("次轮应出结果") }
+        XCTAssertEqual(second.main, trackB, "再次 start 清空旧结果并产出新结果")
+        XCTAssertEqual(second.heard, candidateB)
+
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [trackA, trackB])
+        let events = harness.diagnostics.recorded
+        XCTAssertEqual(events.filter { $0 == "recognize.cancel" }.count, 0,
+                       "result 态 cancel 是 no-op，不记 cancel")
+        XCTAssertEqual(events.filter { $0 == "recognize.resolve:main=1,others=0" }.count, 2)
+        XCTAssertEqual(events.filter { $0 == "recognize.history:written" }.count, 2)
+    }
+
+    func testCancelWhileListeningStopsCaptureAndReturnsIdle() async {
+        let clock = GatedRecognizeClock()
+        let heard = Fixture.candidate("晴天", duration: 269, mark: .original)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            clockOverride: clock)
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await clock.waitUntilTicking(1)
+        let listening = await harness.engine.state()
+        XCTAssertEqual(listening, .listening(remainingSeconds: 12, totalSeconds: 12))
+
+        await harness.engine.cancel()
+        let afterCancel = await harness.engine.state()
+        XCTAssertEqual(afterCancel, .idle)
+
+        await clock.releaseAll()
+        await startTask.value
+
+        let finalState = await harness.engine.state()
+        XCTAssertEqual(finalState, .idle)
+        let cancels = await harness.capture.cancels
+        let stops = await harness.capture.stops
+        let kugouCalls = await harness.kugou.callCount
+        let texts = await harness.search.requestTexts()
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(cancels, 1, "取消要停采集")
+        XCTAssertEqual(stops, 0)
+        XCTAssertEqual(kugouCalls, 0)
+        XCTAssertTrue(texts.isEmpty)
+        XCTAssertTrue(recorded.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertEqual(events.filter { $0 == "recognize.cancel" }.count, 1)
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.resolve") })
+
+        // 幂等：再 cancel 一次不重复记事件。
+        await harness.engine.cancel()
+        let again = harness.diagnostics.recorded
+        XCTAssertEqual(again.filter { $0 == "recognize.cancel" }.count, 1)
+    }
+
+    func testCancelWhileResolvingDoesNotEmitLateResultOrWriteHistory() async {
+        let heard = Fixture.candidate("晴天", duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]])
+        await harness.search.hold("晴天 周杰伦")
+        let startTask = Task { await harness.engine.start(seconds: 12) }
+        await harness.search.waitForRequests(1)
+        let resolving = await harness.engine.state()
+        XCTAssertEqual(resolving, .resolving)
+
+        await harness.engine.cancel()
+        let afterCancel = await harness.engine.state()
+        XCTAssertEqual(afterCancel, .idle)
+        await harness.search.releaseAll()
+        await startTask.value
+
+        let finalState = await harness.engine.state()
+        XCTAssertEqual(finalState, .idle, "解析中取消后不得晚到覆盖")
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(recorded.isEmpty, "取消后不写历史")
+        let events = harness.diagnostics.recorded
+        XCTAssertEqual(events.filter { $0 == "recognize.cancel" }.count, 1)
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.resolve") },
+                       "取消后不得 emission resolve 事件")
+        XCTAssertFalse(events.contains("recognize.history:written"))
+    }
+
+    func testCancelInTerminalStatesIsNoOpAndPreservesResult() async {
+        let heard = Fixture.candidate("晴天", duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [main], "晴天": [main]])
+        await harness.engine.start(seconds: 12)
+        let before = await harness.engine.state()
+        await harness.engine.cancel()
+        let after = await harness.engine.state()
+        XCTAssertEqual(after, before, "result 态 cancel no-op，保留结果")
+        guard case .result = after else { return XCTFail("应保留 result") }
+        let events = harness.diagnostics.recorded
+        XCTAssertFalse(events.contains("recognize.cancel"))
+
+        let denied = RecognizeHarnessFactory.make(permissionGranted: false)
+        await denied.engine.start(seconds: 12)
+        await denied.engine.cancel()
+        let deniedState = await denied.engine.state()
+        XCTAssertEqual(deniedState, .failed(.permissionDenied), "failed 态 cancel no-op")
+        let deniedEvents = denied.diagnostics.recorded
+        XCTAssertFalse(deniedEvents.contains("recognize.cancel"))
+
+        let idle = RecognizeHarnessFactory.make()
+        await idle.engine.cancel()
+        let idleState = await idle.engine.state()
+        XCTAssertEqual(idleState, .idle)
+        let idleEvents = idle.diagnostics.recorded
+        XCTAssertTrue(idleEvents.isEmpty)
+    }
+
+    // MARK: - 预算（到点不挂死）
+
+    func testSearchTimeoutReturnsResultWithoutHanging() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .original)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            resolveBudget: .milliseconds(120))
+        await harness.search.neverReturn("晴天 周杰伦")
+        let started = ContinuousClock().now
+        await harness.engine.start(seconds: 12)
+        let elapsed = started.duration(to: ContinuousClock().now)
+
+        XCTAssertLessThan(elapsed, .seconds(3), "搜索永不返回也必须在预算内出结果")
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出 result，实际 \(state)") }
+        XCTAssertNil(result.main)
+        XCTAssertNil(result.mainBadge)
+        XCTAssertTrue(result.others.isEmpty)
+        XCTAssertEqual(result.heard, heard, "超时 heard = 第一个候选")
+        XCTAssertEqual(result.evidence, "识别依据：酷狗 · 听到《晴天》周杰伦 · 时长 269s · 早命中")
+        let recorded = await harness.history.recorded
+        XCTAssertTrue(recorded.isEmpty)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.resolve:timeout"))
+        XCTAssertTrue(events.contains("recognize.resolve:main=0,others=0"))
+        XCTAssertFalse(events.contains("recognize.history:written"))
+    }
+
+    func testBroadSearchTimeoutKeepsResolvedMain() async {
+        let heard = Fixture.candidate("晴天", artists: ["周杰伦"], duration: 269, mark: .original)
+        let main = Fixture.track("m1", "晴天", artists: ["周杰伦"], duration: 269)
+        let harness = RecognizeHarnessFactory.make(
+            kugouResults: [.success([heard])],
+            searchResponses: ["晴天 周杰伦": [main]],
+            resolveBudget: .milliseconds(140))
+        await harness.search.neverReturn("晴天")
+        let started = ContinuousClock().now
+        await harness.engine.start(seconds: 12)
+        let elapsed = started.duration(to: ContinuousClock().now)
+
+        XCTAssertLessThan(elapsed, .seconds(3))
+        let state = await harness.engine.state()
+        guard case .result(let result) = state else { return XCTFail("应出 result，实际 \(state)") }
+        XCTAssertEqual(result.main, main, "候选已解析出主结果时，宽搜超时不丢主结果")
+        XCTAssertEqual(result.heard, heard)
+        XCTAssertEqual(result.mainBadge, "原唱")
+        XCTAssertTrue(result.others.isEmpty)
+        let recorded = await harness.history.recorded
+        XCTAssertEqual(recorded, [main])
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.resolve:timeout"))
+        XCTAssertTrue(events.contains("recognize.resolve:main=1,others=0"))
+        XCTAssertTrue(events.contains("recognize.history:written"))
+    }
+
+    // MARK: - 时长归一化 / 订阅 / 电平 / 暂停器
+
+    func testDurationNormalizationDrivesCountdownAndTotal() async {
+        let cases: [(Int, Int)] = [(12, 12), (15, 15), (20, 20), (99, 12), (13, 12), (-5, 12)]
+        for (requested, expected) in cases {
+            let clock = AutoRecognizeClock()
+            let harness = RecognizeHarnessFactory.make(clockOverride: clock)
+            let stream = await harness.engine.updates()
+            let collector = Task { () -> [RecognizeState] in
+                var seen: [RecognizeState] = []
+                for await state in stream {
+                    seen.append(state)
+                    if RecognizeHarnessFactory.isTerminal(state) { break }
+                }
+                return seen
+            }
+            await harness.engine.start(seconds: requested)
+            let states = await collector.value
+            let ticks = await clock.ticks
+            let state = await harness.engine.state()
+
+            XCTAssertEqual(state, .noMatch, "requested=\(requested)")
+            XCTAssertEqual(ticks, expected, "requested=\(requested)")
+            XCTAssertEqual(states.first, .idle)
+            XCTAssertEqual(states.dropFirst().first,
+                           .listening(remainingSeconds: expected, totalSeconds: expected))
+            XCTAssertTrue(states.contains(.listening(remainingSeconds: 0, totalSeconds: expected)))
+            let listeningCount = states.filter {
+                if case .listening = $0 { return true }
+                return false
+            }.count
+            XCTAssertEqual(listeningCount, expected + 1)
+            XCTAssertEqual(states.last, .noMatch)
+            let events = harness.diagnostics.recorded
+            XCTAssertTrue(events.contains("recognize.start:seconds=\(expected)"))
+            XCTAssertFalse(events.contains { $0.hasPrefix("recognize.resolve") })
+        }
+    }
+
+    func testUpdatesYieldsCurrentStateOnSubscribe() async {
+        let harness = RecognizeHarnessFactory.make(permissionGranted: false)
+        await harness.engine.start(seconds: 12)
+        let stream = await harness.engine.updates()
+        var iterator = stream.makeAsyncIterator()
+        let first = await iterator.next()
+        XCTAssertEqual(first, .failed(.permissionDenied), "订阅先得到当前状态")
+    }
+
+    func testLevelsForwardsCaptureStream() async {
+        let harness = RecognizeHarnessFactory.make()
+        let stream = await harness.engine.levels()
+        var values: [Float] = []
+        for await value in stream { values.append(value) }
+        XCTAssertEqual(values, [0.25])
+        let calls = await harness.capture.levelsCalls
+        XCTAssertEqual(calls, 1)
+    }
+
+    func testPauserPausesOnlyActivePlaybackAndDoesNotResume() async {
+        let activePhases: [PlaybackPhase] = [.playing, .loading, .resolving]
+        for phase in activePhases {
+            let playback = FakePlaybackControl(phase: phase)
+            let pauser = PlaybackRecognizePauser(playback: playback)
+            await pauser.pauseForRecognition()
+            let sent = await playback.sent
+            let snapshot = await playback.snapshot()
+            XCTAssertEqual(sent, [PlaybackEvent.command(.pause)], "phase=\(phase)")
+            XCTAssertEqual(snapshot.phase, .paused)
+        }
+        let inactivePhases: [PlaybackPhase] = [.paused, .idle, .failed(.timeout)]
+        for phase in inactivePhases {
+            let playback = FakePlaybackControl(phase: phase)
+            let pauser = PlaybackRecognizePauser(playback: playback)
+            await pauser.pauseForRecognition()
+            let sent = await playback.sent
+            let snapshot = await playback.snapshot()
+            XCTAssertTrue(sent.isEmpty, "phase=\(phase) 不应被打断")
+            XCTAssertEqual(snapshot.phase, phase)
+        }
+    }
+}

@@ -166,7 +166,7 @@ jobs:
           fi
           grep -qE "Executed 1 test, with 0 failures" build/v3-uitest.log
 
-      - name: 导出关键截图（M4 播放页 + S2 发现页；xcresult/录屏不进 artifact）
+      - name: 导出关键截图（M4 播放页 + S2 发现页 + M7 识曲；xcresult/录屏不进 artifact）
         if: always()
         run: |
           set -euo pipefail
@@ -191,7 +191,18 @@ jobs:
           out = pathlib.Path("evidence-v3-shots")
           discover = out / "discover"
           discover.mkdir(parents=True, exist_ok=True)
+          recognize = out / "recognize"
+          recognize.mkdir(parents=True, exist_ok=True)
           player_wanted = ("player-cover", "player-lyrics")
+          # M7-S1 识曲：结果卡/其它版本/无匹配/无权限/历史/聆听（attachScreen 名→英文 slug）。
+          recognize_wanted = {
+              "识曲-聆听": "listening",
+              "识曲-结果卡": "result",
+              "识曲-其他版本": "versions",
+              "识曲-无匹配": "no-match",
+              "识曲-无权限": "no-permission",
+              "识曲-历史": "history",
+          }
           # S2：选关键发现页截图（attachScreen 名→英文 slug）；xcresult/录屏（run #59 实测 549MB）不随 artifact/仓库提交。
           discover_wanted = {
               "发现-Banner轮播": "banner-rotation",
@@ -233,6 +244,16 @@ jobs:
                           dst = discover / f"{slug}.png"
                           shutil.copyfile(src, dst)
                           # 长边压到 1400px（证据可读即可，控 artifact/仓库体积）；sips 失败不致命。
+                          try:
+                              subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
+                          except Exception as exc:  # noqa: BLE001
+                              print(f"sips skip {dst}: {exc}")
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in recognize_wanted.items():
+                      if want in name:
+                          dst = recognize / f"{slug}.png"
+                          shutil.copyfile(src, dst)
                           try:
                               subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
                           except Exception as exc:  # noqa: BLE001

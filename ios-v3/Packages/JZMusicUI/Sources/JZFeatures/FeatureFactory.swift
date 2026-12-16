@@ -56,6 +56,15 @@ public struct FeatureFactory {
         DownloadModel(service: serving)
     }
 
+    /// M7-S1 识曲页模型：引擎 / 唯一队列入口 / 设置 / 「去设置」端口全部由 AppContainer 组合根注入。
+    public func makeRecognizeModel(engine: any RecognizeControlling,
+                                   starter: any QueueStarting,
+                                   settings: SettingsStore,
+                                   settingsOpener: any SystemSettingsOpening) -> RecognizeModel {
+        RecognizeModel(engine: engine, starter: starter, settings: settings,
+                       settingsOpener: settingsOpener)
+    }
+
     /// 本地导入 / 编辑 / 写回 / 补全 / 存储自检的唯一状态入口（M5-S3）。
     public func makeLocalLibraryModel(serving: any LocalLibraryServing) -> LocalLibraryModel {
         LocalLibraryModel(service: serving) // gate-g20-ok 这里造的是视图状态模型，不是导入实现（实现只由 App 组合根构造）

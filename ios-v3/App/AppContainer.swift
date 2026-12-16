@@ -62,6 +62,9 @@ final class AppContainer {
     let discoverRepository: DiscoverRepository
     let discoverEngine: DiscoverFeedEngine
     let discoverModel: DiscoverModel
+    /// M7-S1：识曲（引擎 + 唯一视图模型）
+    let recognizeEngine: any RecognizeControlling
+    let recognizeModel: RecognizeModel
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -253,6 +256,14 @@ final class AppContainer {
             settings: settings
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService)
+
+        // ── M7-S1 识曲（装配在 AppContainerRecognize；demo 只换采集/通道/搜索/节拍）──
+        let recognize = Self.makeRecognizeServices(
+            demo: demo, settings: settings, library: library, search: search,
+            network: network, session: session, playback: playback, starter: starter,
+            diagnostics: diagnostics, factory: factory)
+        self.recognizeEngine = recognize.engine
+        self.recognizeModel = recognize.model
 
         // ── M5 收藏域 ──
         self.favorites = factory.makeFavoriteModel(store: library)

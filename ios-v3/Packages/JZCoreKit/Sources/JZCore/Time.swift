@@ -39,7 +39,12 @@ public enum TimeBudget {
     public static let suggestion = Duration.milliseconds(2500)
     public static let image = Duration.seconds(10)
     public static let streamSniff = Duration.seconds(2)
+    /// 识曲 6 秒早问（只问酷狗）的单次请求预算（FR-REC-003）。
     public static let recognizeChannel = Duration.seconds(6)
+    /// 识曲录满后酷狗/网易并行请求的每通道预算（比早问宽：含网易首次 wasm 指纹编译）。
+    public static let recognizeFinalChannel = Duration.seconds(15)
+    /// 识曲结果解析（候选搜索 + 同歌宽搜）的总预算；到点不再转圈（FR-REC-009）。
+    public static let recognizeResolve = Duration.seconds(10)
     public static let download = Duration.seconds(120)
     public static let discoverRequest = Duration.seconds(20)
 }

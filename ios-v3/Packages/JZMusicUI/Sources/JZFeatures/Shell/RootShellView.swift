@@ -18,6 +18,7 @@ public struct RootShellView: View {
     private let diagnosticsModel: PlaybackDiagnosticsModel
     private let discoverModel: DiscoverModel
     private let discoverRepository: DiscoverRepository
+    private let recognizeModel: RecognizeModel
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
 
@@ -31,6 +32,7 @@ public struct RootShellView: View {
                 diagnosticsModel: PlaybackDiagnosticsModel,
                 discoverModel: DiscoverModel,
                 discoverRepository: DiscoverRepository,
+                recognizeModel: RecognizeModel,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
@@ -44,6 +46,7 @@ public struct RootShellView: View {
         self.diagnosticsModel = diagnosticsModel
         self.discoverModel = discoverModel
         self.discoverRepository = discoverRepository
+        self.recognizeModel = recognizeModel
         self.onOpenPlayer = onOpenPlayer
     }
 
@@ -63,6 +66,18 @@ public struct RootShellView: View {
         }
         .onChange(of: player.isPresented) { _, presented in
             showsPlayer = presented
+        }
+        .onChange(of: model.selectedTab) { old, new in
+            // 切离识曲 Tab：只取消进行中的聆听/辨认（FR-REC-002）；已出的结果保留。
+            if old == .recognize, new != .recognize {
+                Task { await recognizeModel.leave() }
+            }
+        }
+        .onChange(of: showsPlayer) { _, showing in
+            // 打开播放页：只取消进行中的聆听/辨认；结果态为空操作（不把结果清掉）。
+            if showing {
+                Task { await recognizeModel.leave() }
+            }
         }
         .task { await player.observe() }
         .onChange(of: scenePhase) { _, phase in
@@ -127,13 +142,15 @@ public struct RootShellView: View {
                     }
                 )
             }
+        case .recognize:
+            NavigationStack {
+                RecognizeScreen(model: recognizeModel)
+            }
         case .settings:
             NavigationStack {
                 SettingsScreen(model: settingsModel, diagnostics: diagnosticsModel,
                                downloads: downloads)
             }
-        default:
-            PlaceholderScreen(tab: model.selectedTab)
         }
     }
 

@@ -274,4 +274,75 @@ final class IdentityEngineTests: XCTestCase {
         XCTAssertFalse(IdentityVerdict.different.isSame)
         XCTAssertNil(IdentityVerdict.different.evidence)
     }
+
+    // MARK: - baseTitle（识曲同歌分组用：剥括号 + 版本后缀；保留正常标点空格）
+
+    func testBaseTitleStripsBracketContent() {
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 (Live)"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天（Live）"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("5:20AM(活凤版)"), "5:20AM")
+        XCTAssertEqual(IdentityEngine.baseTitle("潮汐 (Natural)"), "潮汐")
+        XCTAssertEqual(IdentityEngine.baseTitle("【华语】晴天"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("A（B【C】D）E"), "AE")
+        XCTAssertEqual(IdentityEngine.baseTitle("Hello (Live) World"), "Hello World")
+        XCTAssertEqual(IdentityEngine.baseTitle("「晴天 (Live)」"), "晴天")
+    }
+
+    func testBaseTitleKeepsNormalPunctuationAndSpaces() {
+        XCTAssertEqual(IdentityEngine.baseTitle("夜曲 - A35"), "夜曲 - A35")
+        XCTAssertEqual(IdentityEngine.baseTitle("5:20AM"), "5:20AM")
+        XCTAssertEqual(IdentityEngine.baseTitle("Hello - World"), "Hello - World")
+        XCTAssertEqual(IdentityEngine.baseTitle(" 晴天 "), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天  晴天"), "晴天 晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("《晴天》"), "《晴天》")
+        XCTAssertEqual(IdentityEngine.baseTitle("!!!"), "!!!")
+        XCTAssertEqual(IdentityEngine.baseTitle("「晴天」"), "晴天")
+    }
+
+    func testBaseTitleIsSafeForEmptyAndBracketOnlyTitles() {
+        XCTAssertEqual(IdentityEngine.baseTitle(""), "")
+        XCTAssertEqual(IdentityEngine.baseTitle("   "), "")
+        XCTAssertEqual(IdentityEngine.baseTitle("（Live）"), "")
+        XCTAssertEqual(IdentityEngine.baseTitle("【】"), "")
+        XCTAssertEqual(IdentityEngine.baseTitle("（晴天"), "")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天）"), "晴天）")
+        XCTAssertEqual(IdentityEngine.baseTitle("-"), "-")
+    }
+
+    func testBaseTitleStripsVersionSuffixes() {
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 - Live"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 - Live 2024"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 Live"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天Live"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 Live版"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 现场版"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 现场伴奏"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 翻唱"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 伴奏"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 钢琴版"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 片段"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 剪辑"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 加速版"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 降速"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 Remix"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 DJ版"), "晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 - A35 (Live)"), "晴天 - A35")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 官方版"), "晴天 官方版")
+        // 版本词只在尾部截断：正常词中的 live/cover 不误伤。
+        XCTAssertEqual(IdentityEngine.baseTitle("Alive"), "Alive")
+        XCTAssertEqual(IdentityEngine.baseTitle("Delivery"), "Delivery")
+        XCTAssertEqual(IdentityEngine.baseTitle("Discover"), "Discover")
+        XCTAssertEqual(IdentityEngine.baseTitle("Live"), "Live")
+        XCTAssertEqual(IdentityEngine.baseTitle("Live 晴天"), "Live 晴天")
+        XCTAssertEqual(IdentityEngine.baseTitle("晴天 - "), "晴天")
+    }
+
+    func testBaseTitleFeedsIdentityKeyForSameSongGrouping() {
+        XCTAssertEqual(IdentityEngine.identityKey(title: IdentityEngine.baseTitle("晴天 (Live)")), "晴天")
+        XCTAssertEqual(IdentityEngine.identityKey(title: IdentityEngine.baseTitle("晴天 (Live)")),
+                       IdentityEngine.identityKey(title: IdentityEngine.baseTitle("晴天 现场版")))
+        XCTAssertEqual(IdentityEngine.identityKey(title: IdentityEngine.baseTitle("5:20AM(活凤版)")), "520am")
+        XCTAssertEqual(IdentityEngine.identityKey(title: IdentityEngine.baseTitle("夜曲 - A35")), "夜曲a35")
+        XCTAssertEqual(IdentityEngine.identityKey(title: IdentityEngine.baseTitle("夜曲")), "夜曲")
+    }
 }

@@ -1,0 +1,187 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r6b-tab-settings"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "识曲历史",
+    "max": 8,
+    "id": "r6b-scroll-data"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.42,
+    "x2": 0.5,
+    "y2": 0.58,
+    "ms": 300,
+    "steps": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6b-01-settings-data-before"
+  },
+  {
+    "t": "expect_text",
+    "text": "识曲历史",
+    "id": "r6b-settings-data"
+  },
+  {
+    "t": "expect_text",
+    "text": "首",
+    "region": [
+      0.55,
+      0.2,
+      1.0,
+      0.85
+    ],
+    "id": "r6b-count-unit"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "near": "识曲历史",
+    "near_tol": 0.045,
+    "region": [
+      0.68,
+      0.18,
+      1.0,
+      0.86
+    ],
+    "timeout": 8,
+    "id": "r6b-tap-clear-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6b-02-confirm"
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "r6b-confirm-visible"
+  },
+  {
+    "t": "expect_text",
+    "text": "首识曲历史",
+    "id": "r6b-confirm-title"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "timeout": 8,
+    "id": "r6b-tap-confirm"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6b-03-cleared"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "region": [
+      0.55,
+      0.2,
+      1.0,
+      0.86
+    ],
+    "id": "r6b-zero"
+  },
+  {
+    "t": "expect_text",
+    "text": "识曲历史",
+    "id": "r6b-still-listed"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r6b-tab-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6b-04-recognize-empty"
+  },
+  {
+    "t": "expect_text",
+    "text": "最近识过",
+    "id": "r6b-history-section"
+  },
+  {
+    "t": "expect_text",
+    "text": "第一次用",
+    "id": "r6b-history-empty-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "外放不用开到最大",
+    "id": "r6b-history-tip"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "听出来了",
+    "id": "r6b-no-result"
+  },
+  {
+    "t": "shot",
+    "name": "m7-r6b-05-empty-state"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
+]

@@ -1,0 +1,509 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-01-discover"
+  },
+  {
+    "t": "expect_text",
+    "text": "发现",
+    "id": "r8-tab-discover"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-favorites"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "r8-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放全部",
+    "id": "r8-favorites-playall"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-downloads"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-03-downloads"
+  },
+  {
+    "t": "expect_text",
+    "text": "下载",
+    "id": "r8-downloads-tab"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-04-recognize-light"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r8-recognize-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "最近识过",
+    "id": "r8-history-section"
+  },
+  {
+    "t": "expect_text",
+    "text": "第一次用",
+    "id": "r8-history-empty"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "M0 骨架",
+    "id": "r8-no-m0"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "更多入口陆续搬进来",
+    "id": "r8-no-placeholder"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-settings"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap_text",
+    "text": "深色",
+    "region": [
+      0.0,
+      0.08,
+      1.0,
+      0.38
+    ],
+    "timeout": 8,
+    "id": "r8-dark-select"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-05-settings-dark"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-recognize-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-06-recognize-dark"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "r8-dark-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "最近识过",
+    "id": "r8-dark-history"
+  },
+  {
+    "t": "expect_text",
+    "text": "听 12 秒",
+    "id": "r8-dark-duration"
+  },
+  {
+    "t": "expect_text",
+    "text": "第一次用",
+    "id": "r8-dark-empty"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-settings-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap_text",
+    "text": "跟随系统",
+    "region": [
+      0.0,
+      0.08,
+      1.0,
+      0.38
+    ],
+    "timeout": 8,
+    "id": "r8-restore-appearance"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-07-settings-restored"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-favorites-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.21,
+      0.72,
+      0.3
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "favsong",
+    "id": "r8-remember-song"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行标题区（点行起播；按 m7-r7-01-favorites.png PROBE 校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-08-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "favsong",
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ],
+    "id": "r8-mini"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer 标题区（打开播放页）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-09-player"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "r8-player-open"
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ],
+    "id": "r8-mode-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.14,
+    "y": 0.86,
+    "note": "TBD 坐标：播放页模式按钮（用 r1/r2 播放页截图定位；控制行 y≈0.86）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "expect_text",
+    "text": "随机播放",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ],
+    "id": "r8-mode-2"
+  },
+  {
+    "t": "tap",
+    "x": 0.14,
+    "y": 0.86,
+    "note": "TBD 坐标：播放页模式按钮"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ],
+    "id": "r8-mode-3"
+  },
+  {
+    "t": "tap",
+    "x": 0.14,
+    "y": 0.86,
+    "note": "TBD 坐标：播放页模式按钮"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "expect_text",
+    "text": "单曲循环",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ],
+    "id": "r8-mode-4"
+  },
+  {
+    "t": "tap",
+    "x": 0.14,
+    "y": 0.86,
+    "note": "TBD 坐标：播放页模式按钮（切回列表循环）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ],
+    "id": "r8-mode-restored"
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-10-player-modes"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-11-back-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "r8-back-favorites"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "r8-tab-settings-3"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "聆听时长",
+    "max": 8,
+    "id": "r8-scroll-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.66,
+    "x2": 0.5,
+    "y2": 0.52,
+    "ms": 280,
+    "steps": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "expect_text",
+    "text": "聆听时长",
+    "id": "r8-settings-recognize"
+  },
+  {
+    "t": "expect_text",
+    "text": "12 秒",
+    "id": "r8-settings-12"
+  },
+  {
+    "t": "scroll_to",
+    "text": "识曲历史",
+    "max": 8,
+    "id": "r8-scroll-data"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-r8-12-settings-data"
+  },
+  {
+    "t": "expect_text",
+    "text": "识曲历史",
+    "id": "r8-settings-data"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "region": [
+      0.55,
+      0.2,
+      1.0,
+      0.86
+    ],
+    "id": "r8-settings-zero"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
+]

@@ -1507,6 +1507,622 @@ def device_discover_s2_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+# ── M7 片 1 识曲真机证据（device/recognize） ─────────────────────────────────────
+# 轮次/目录与清单 `docs/dev/v3-M7-S1-device-checklist.md` §1/§5 一一对应：
+#   pre → probe? → r1 → r2 → r3a_nomatch → r3b_silent → r3c_offline(手动) → r4 → r5
+#   → r6a_history → r6b_clear → r7 → r8 → cleanup → post；可选 dark / d16。
+# 必选轮最小结果条数（场景定稿后锁定；只增不减；全部结果必须 ok=True）。
+RECOGNIZE_ROUND_MINIMUMS = {
+    "r1": 24, "r2": 24, "r3a_nomatch": 10, "r3b_silent": 10, "r3c_offline": 8,
+    "r4": 9, "r5": 21, "r6a_history": 16, "r6b_clear": 12,
+    "r7": 22, "r8": 32, "cleanup": 20,
+}
+# 可选轮：目录存在即算 ran（须有 manifest 且 PASS）；不存在算 skipped。
+RECOGNIZE_OPTIONAL_MINIMUMS = {"probe": 6, "dark": 10, "d16": 12}
+# 必选快照（全部含 captured_at；音频扫描字段 `audio_files` 显式 present）。
+RECOGNIZE_REQUIRED_SNAPSHOTS = (
+    "pre/snapshot.json", "r1/snapshot.json", "r2/snapshot.json",
+    "r3a_nomatch/snapshot.json", "r3b_silent/snapshot.json", "r3c_offline/snapshot.json",
+    "r4/snapshot.json", "r5/snapshot.json", "r6a_history/before.json", "r6a_history/snapshot.json",
+    "r6b_clear/snapshot.json", "r7/snapshot.json", "r8/snapshot.json", "post/snapshot.json",
+)
+RECOGNIZE_REQUIRED_REPORTS = ("r3c_offline/manual-report.json", "r4/manual-report.json")
+RECOGNIZE_REQUIRED_DIFFS = ("r7/mini-toggle-pause.json", "r7/mini-toggle-resume.json")
+RECOGNIZE_REQUIRED_OTHER = ("cleanup/clean-cache.json",)
+# 真机截图下限（含 probe / 手动轮 frames / 可选轮；只数 device/recognize 下 PNG）。
+RECOGNIZE_MIN_SHOTS = 50
+
+# r3c 离线（机主录屏）expect/forbid 关键词；r4 手动部分同理。改关键词必须同步清单 §2。
+R3C_EXPECTS = ("识别没成功", "酷狗通道", "网易通道", "检查网络", "再试一次")
+R3C_FORBIDS = ("听出来了", "识别依据", "其他版本", "播放这首歌")
+R4_MANUAL_EXPECTS = ("需要麦克风权限", "去设置", "麦克风", "听出来了", "识别依据")
+R4_MANUAL_FORBIDS = ("识别没成功", "这次没听出来", "几乎没听到声音")
+
+
+def _norm_title(text) -> str:
+    """OCR 标题 / 历史标题归一：去空格、标点，截断省略号；用于宽松相等（识别结果不写死歌名）。"""
+    value = str(text or "")
+    for cut in ("…", "..."):
+        value = value.split(cut)[0]
+    for ch in " \t\r\n\u3000《》「」『』\"'“”‘’,，。.、·-—_:：;；!！?？()（）[]【】":
+        value = value.replace(ch, "")
+    return value.lower()
+
+
+def _titles_match(ocr_title, actual_title) -> bool:
+    """OCR 读到的标题与落盘标题是否同一首（双向包含；容忍 OCR 截断/丢空格标点）。"""
+    left, right = _norm_title(ocr_title), _norm_title(actual_title)
+    if len(left) < 2 or len(right) < 2:
+        return False
+    return left in right or right in left
+
+
+def _parse_captured(value):
+    """解析 ISO8601 captured_at（mtc 用 +0800、快照用 +00:00；统一转 UTC 比较）。"""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def device_recognize_entry(root: Path, evidence: Path) -> dict:
+    """M7 片 1 识曲真机走查（FR-REC-001~011 / S1-14 / §6；清单 `v3-M7-S1-device-checklist.md`）。
+
+    轮次在 `device/recognize/{pre,probe?,r1,r2,r3a_nomatch,r3b_silent,r3c_offline,r4,r5,
+    r6a_history,r6b_clear,r7,r8,cleanup,post,[dark],[d16]}`；checks 名与清单 §1/§5 一一对应。
+    时间链：`first_captured_at`（全部轮次/快照/报告/manifest/diff 的最早 captured_at）同时挂到
+    `log_mtime`，由 `main()` 的时间顺序铁律强制要求 ≥ code commit_time。
+    """
+    base = evidence / "device" / "recognize"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    manifests: dict[str, dict] = {}
+    required_rounds = list(RECOGNIZE_ROUND_MINIMUMS)
+    optional_rounds = list(RECOGNIZE_OPTIONAL_MINIMUMS)
+
+    for name in required_rounds + optional_rounds:
+        optional = name in RECOGNIZE_OPTIONAL_MINIMUMS
+        minimum = RECOGNIZE_ROUND_MINIMUMS.get(name, RECOGNIZE_OPTIONAL_MINIMUMS.get(name, 0))
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            if optional:
+                if (base / name).is_dir():
+                    issues.append(f"可选轮 {name} 目录存在但缺 manifest.json（ran/skipped 须与目录一致）")
+                continue
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        manifests[name] = payload
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at"),
+                      "optional": optional}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过：{failed[0].get('id')}")
+        if _parse_captured(payload.get("captured_at")) is None:
+            issues.append(f"{name}/manifest.json 缺可解析的 captured_at")
+
+    def snap_file(relative: str, required: bool = True) -> dict:
+        path = base / relative
+        if not path.is_file():
+            if required:
+                issues.append(f"缺 device/recognize/{relative}")
+            return {}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"device/recognize/{relative} 解析失败：{exc}")
+            return {}
+        if required and _parse_captured(payload.get("captured_at")) is None:
+            issues.append(f"device/recognize/{relative} 缺可解析的 captured_at")
+        return payload
+
+    required_snaps = {relative: snap_file(relative) for relative in RECOGNIZE_REQUIRED_SNAPSHOTS}
+    probe_manifest = "probe" in manifests
+    probe_snap = snap_file("probe/snapshot.json", required=False)
+    if probe_manifest and not probe_snap:
+        issues.append("probe 轮已做（manifest 存在）但缺 probe/snapshot.json（无法解释 r1 历史去重）")
+    dark_manifest = "dark" in manifests
+    dark_snap = snap_file("dark/snapshot.json", required=dark_manifest)
+    d16_manifest = "d16" in manifests
+    d16_snap = snap_file("d16/snapshot.json", required=d16_manifest)
+
+    reports = {relative: snap_file(relative) for relative in RECOGNIZE_REQUIRED_REPORTS}
+    diffs = {relative: snap_file(relative) for relative in RECOGNIZE_REQUIRED_DIFFS}
+    other_files = {relative: snap_file(relative) for relative in RECOGNIZE_REQUIRED_OTHER}
+    r3c_report = reports["r3c_offline/manual-report.json"]
+    r4_report = reports["r4/manual-report.json"]
+    pause_diff = diffs["r7/mini-toggle-pause.json"]
+    resume_diff = diffs["r7/mini-toggle-resume.json"]
+    clean_cache = other_files["cleanup/clean-cache.json"]
+
+    pre = required_snaps["pre/snapshot.json"]
+    r1 = required_snaps["r1/snapshot.json"]
+    r2 = required_snaps["r2/snapshot.json"]
+    r3a = required_snaps["r3a_nomatch/snapshot.json"]
+    r3b = required_snaps["r3b_silent/snapshot.json"]
+    r3c = required_snaps["r3c_offline/snapshot.json"]
+    r4 = required_snaps["r4/snapshot.json"]
+    r5 = required_snaps["r5/snapshot.json"]
+    r6a_before = required_snaps["r6a_history/before.json"]
+    r6a = required_snaps["r6a_history/snapshot.json"]
+    r6b = required_snaps["r6b_clear/snapshot.json"]
+    r7 = required_snaps["r7/snapshot.json"]
+    r8 = required_snaps["r8/snapshot.json"]
+    post = required_snaps["post/snapshot.json"]
+
+    def res_ok(round_name: str, result_id: str) -> bool:
+        payload = manifests.get(round_name) or {}
+        for row in payload.get("results", []):
+            if row.get("id") == result_id:
+                return bool(row.get("ok"))
+        return False
+
+    def res_detail(round_name: str, result_id: str) -> str:
+        payload = manifests.get(round_name) or {}
+        for row in payload.get("results", []):
+            if row.get("id") == result_id:
+                return str(row.get("detail") or "")
+        return ""
+
+    def record_title(round_name: str, result_id: str) -> str:
+        """`remember_var` 结果 detail 形如 `rectitle = 晴天`；取回 OCR 标题。"""
+        detail = res_detail(round_name, result_id)
+        return detail.split(" = ", 1)[1].strip() if " = " in detail else ""
+
+    def setting(snapshot: dict, key: str):
+        return ((snapshot.get("settings") or {}).get("values") or {}).get(key)
+
+    def audio(snapshot: dict) -> dict:
+        return snapshot.get("audio_files") or {}
+
+    def audio_paths(snapshot: dict) -> set[str]:
+        return {str(item.get("path")) for item in (audio(snapshot).get("unexpected") or [])
+                if isinstance(item, dict) and item.get("path")}
+
+    def audio_clean(snapshot: dict) -> bool:
+        """无意外音频、无录音专属扩展名落入已知目录、扫描无失败（显式 present，不靠 dict 真值）。"""
+        section = audio(snapshot)
+        return (bool(snapshot) and section.get("present") is False
+                and not (section.get("unexpected") or [])
+                and int(section.get("unexpected_count") or 0) == 0
+                and not (section.get("recording_only_in_known") or [])
+                and not (section.get("scan_errors") or []))
+
+    def section_errors(snapshot: dict) -> list[str]:
+        """关键数据文件解析/拉取失败清单（`parse_error` 非空即不健康；不静默当「空/0」）。"""
+        out: list[str] = []
+        for key in ("settings", "recognize_history", "search_history",
+                    "favorites", "recent_plays", "legacy"):
+            error = (snapshot.get(key) or {}).get("parse_error")
+            if error:
+                out.append(f"{key}:{error}")
+        return out
+
+    def rec_healthy(snapshot: dict) -> bool:
+        return (snapshot.get("recognize_history") or {}).get("parse_error") is None
+
+    def rec_count(snapshot: dict):
+        return (snapshot.get("recognize_history") or {}).get("count")
+
+    def rec_titles(snapshot: dict) -> list[str]:
+        return list((snapshot.get("recognize_history") or {}).get("titles") or [])
+
+    def rec_present(snapshot: dict) -> bool:
+        return (snapshot.get("recognize_history") or {}).get("present") is True
+
+    def fav(snapshot: dict) -> list[str]:
+        return sorted((snapshot.get("favorites") or {}).get("titles") or [])
+
+    def search_keywords(snapshot: dict) -> list[str]:
+        return list((snapshot.get("search_history") or {}).get("keywords") or [])
+
+    def search_count(snapshot: dict):
+        return (snapshot.get("search_history") or {}).get("count")
+
+    def recent_count(snapshot: dict):
+        return (snapshot.get("recent_plays") or {}).get("count")
+
+    def legacy(snapshot: dict) -> dict:
+        return snapshot.get("legacy") or {}
+
+    def report_ok(report: dict, expects: tuple[str, ...], forbids: tuple[str, ...]) -> bool:
+        """机主录屏报告（discover_manual_verify.py）：ok=true 且 expect 命中 / forbid 0 命中。"""
+        if not report or report.get("ok") is not True:
+            return False
+        exp = report.get("expect") or {}
+        forb = report.get("forbid") or {}
+        return (all(bool(exp.get(text)) for text in expects)
+                and all(text in forb and not forb.get(text) for text in forbids))
+
+    pre_fav = fav(pre)
+    pre_search = search_keywords(pre)
+    pre_search_count = search_count(pre)
+    pre_recent = recent_count(pre)
+    pre_legacy = legacy(pre)
+    pre_count = rec_count(pre)
+    pre_seconds = setting(pre, "recognizeSeconds")
+    pre_appearance = setting(pre, "appearance")
+    pre_paths = audio_paths(pre)
+    probe_count = rec_count(probe_snap) if probe_snap else 0
+
+    r1_title = record_title("r1", "r1-remember-title")
+    r1_count = rec_count(r1)
+    r2_count = rec_count(r2)
+    r6_new_title = record_title("r6a_history", "r6a-remember-title")
+    r6a_count = rec_count(r6a)
+    r6a_before_count = rec_count(r6a_before)
+    r6a_titles = rec_titles(r6a)
+
+    checks: dict[str, bool] = {
+        # ── pre：基线（识曲历史 0 / 最近 0 / 搜索 0 / 12 秒 / system / 收藏+旧版已记） ──
+        "pre_baseline": bool(pre) and not section_errors(pre)
+        and pre_count == 0 and search_count(pre) == 0
+        and recent_count(pre) == 0 and pre_seconds == 12 and pre_appearance == "system"
+        and (pre.get("settings") or {}).get("present") is True
+        and pre_fav != [] and bool(pre_legacy.get("downloads_sha256")),
+        "pre_no_audio_files": audio_clean(pre),
+        # ── r1：成功识别 / 结果卡 / 播放同源 / 早命中（只酷狗）/ 历史+1 / 搜索不增 / 数据不变 ──
+        "r1_result_card": res_ok("r1", "r1-result-title")
+        and res_ok("r1", "r1-result-evidence") and res_ok("r1", "r1-result-versions")
+        and res_ok("r1", "r1-play-visible") and res_ok("r1", "r1-remember-title")
+        and res_ok("r1", "r1-remember-artist") and res_ok("r1", "r1-no-nomatch")
+        and res_ok("r1", "r1-no-channelfail") and res_ok("r1", "r1-no-silent"),
+        "r1_playback_consistent": res_ok("r1", "r1-tap-play")
+        and res_ok("r1", "r1-mini-title") and res_ok("r1", "r1-mini-artist")
+        and res_ok("r1", "r1-player-open") and res_ok("r1", "r1-player-title")
+        and res_ok("r1", "r1-player-artist"),
+        "r1_early_hit": res_ok("r1", "r1-early-hit") and res_ok("r1", "r1-diag-early"),
+        "r1_diag_kugou": res_ok("r1", "r1-diag-kugou")
+        and res_ok("r1", "r1-diag-no-netease"),
+        "r1_history_added": bool(r1) and rec_healthy(r1) and res_ok("r1", "r1-remember-title")
+        and pre_count == 0 and r1_count is not None and r1_count >= 1
+        and r1_count >= probe_count and r1_count <= probe_count + 1
+        and bool(rec_titles(r1)) and _titles_match(r1_title, rec_titles(r1)[0]),
+        "r1_no_audio_files": audio_clean(r1) and not (audio_paths(r1) - pre_paths),
+        "r1_search_history_unchanged": bool(r1)
+        and (r1.get("search_history") or {}).get("parse_error") is None
+        and search_count(r1) == pre_search_count and search_keywords(r1) == pre_search,
+        "r1_data_unchanged": bool(r1) and not section_errors(r1) and not section_errors(pre)
+        and fav(r1) == pre_fav and legacy(r1) == pre_legacy,
+        # ── r2：主结果队列=主+其它版本（当前=主）/ 点其它版本行=其它版本整列 ──────────
+        "r2_queue_origin": res_ok("r2", "r2-tap-play")
+        and res_ok("r2", "r2-mini-primary") and res_ok("r2", "r2-open-queue")
+        and res_ok("r2", "r2-queue-origin") and res_ok("r2", "r2-queue-primary"),
+        "r2_current_is_primary": res_ok("r2", "r2-player-open")
+        and res_ok("r2", "r2-player-title") and res_ok("r2", "r2-player-artist")
+        and res_ok("r2", "r2-queue-primary") and res_ok("r2", "r2-mini-primary"),
+        "r2_alternatives_queue": res_ok("r2", "r2-other-section")
+        and res_ok("r2", "r2-remember-other-first")
+        and res_ok("r2", "r2-remember-other-second")
+        and res_ok("r2", "r2-mini-other") and res_ok("r2", "r2-alt-player-title")
+        and res_ok("r2", "r2-alt-open-queue") and res_ok("r2", "r2-alt-queue-origin")
+        and res_ok("r2", "r2-alt-queue-current") and res_ok("r2", "r2-alt-queue-first"),
+        "r2_history_sane": bool(r1) and bool(r2) and rec_healthy(r1) and rec_healthy(r2)
+        and r2_count is not None
+        and r1_count is not None and r2_count in (r1_count, r1_count + 1)
+        and bool(rec_titles(r1)) and bool(rec_titles(r2))
+        and rec_titles(r1)[0] in rec_titles(r2),
+        "r2_data_unchanged": bool(r2) and not section_errors(r2) and fav(r2) == pre_fav
+        and search_keywords(r2) == pre_search and legacy(r2) == pre_legacy
+        and audio_clean(r2),
+        # ── r3a 非音乐声→没听出来 / r3b 遮麦→几乎没听到声音 / r3c 离线→通道失败 ──
+        "r3_no_match_no_play": res_ok("r3a_nomatch", "r3a-no-match")
+        and res_ok("r3a_nomatch", "r3a-retry-visible") and res_ok("r3a_nomatch", "r3a-detail")
+        and res_ok("r3a_nomatch", "r3a-no-result-title")
+        and res_ok("r3a_nomatch", "r3a-no-evidence") and res_ok("r3a_nomatch", "r3a-no-play")
+        and res_ok("r3a_nomatch", "r3a-no-channelfail")
+        and res_ok("r3a_nomatch", "r3a-no-silent"),
+        "r3_silent_copy": res_ok("r3b_silent", "r3b-silent")
+        and res_ok("r3b_silent", "r3b-retry-visible") and res_ok("r3b_silent", "r3b-detail")
+        and res_ok("r3b_silent", "r3b-no-result-title")
+        and res_ok("r3b_silent", "r3b-no-evidence") and res_ok("r3b_silent", "r3b-no-play")
+        and res_ok("r3b_silent", "r3b-no-channelfail")
+        and res_ok("r3b_silent", "r3b-no-nomatch"),
+        "r3_no_fake_result": res_ok("r3a_nomatch", "r3a-no-result-title")
+        and res_ok("r3a_nomatch", "r3a-no-evidence")
+        and res_ok("r3a_nomatch", "r3a-no-play")
+        and res_ok("r3b_silent", "r3b-no-result-title")
+        and res_ok("r3b_silent", "r3b-no-evidence")
+        and res_ok("r3b_silent", "r3b-no-play")
+        and res_ok("r3c_offline", "manual.forbid:听出来了")
+        and res_ok("r3c_offline", "manual.forbid:识别依据")
+        and res_ok("r3c_offline", "manual.forbid:其他版本")
+        and res_ok("r3c_offline", "manual.forbid:播放这首歌"),
+        "r3_offline_failure_copy": report_ok(r3c_report, R3C_EXPECTS, R3C_FORBIDS)
+        and all(res_ok("r3c_offline", f"manual.expect:{text}") for text in R3C_EXPECTS)
+        and all(res_ok("r3c_offline", f"manual.forbid:{text}") for text in R3C_FORBIDS)
+        and bool(r3c) and rec_healthy(r3c) and rec_count(r3c) == r2_count,
+        "r3_data_unchanged": bool(r2) and bool(r3a) and bool(r3b) and bool(r3c)
+        and not section_errors(r2) and not section_errors(r3a)
+        and not section_errors(r3b) and not section_errors(r3c)
+        and rec_count(r3a) == r2_count and rec_count(r3b) == r2_count
+        and rec_count(r3c) == r2_count
+        and fav(r3a) == pre_fav and fav(r3b) == pre_fav and fav(r3c) == pre_fav
+        and search_keywords(r3a) == pre_search and search_keywords(r3b) == pre_search
+        and search_keywords(r3c) == pre_search
+        and legacy(r3a) == pre_legacy and legacy(r3b) == pre_legacy
+        and legacy(r3c) == pre_legacy
+        and audio_clean(r3a) and audio_clean(r3b) and audio_clean(r3c),
+        # ── r4：无权限引导 + 去设置（自动）+ 开启后回 App 可识别（机主录屏） ──────
+        "r4_permission_guidance": res_ok("r4", "r4-tab")
+        and res_ok("r4", "r4-idle-copy") and res_ok("r4", "r4-permission-title")
+        and res_ok("r4", "r4-open-settings-visible") and res_ok("r4", "r4-retry-visible")
+        and res_ok("r4", "r4-permission-detail") and res_ok("r4", "r4-not-listening")
+        and res_ok("r4", "r4-no-result") and res_ok("r4", "r4-tap-open-settings")
+        and res_ok("r4", "r4-system-settings-mic")
+        and bool(r4_report) and r4_report.get("ok") is True
+        and all(bool((r4_report.get("expect") or {}).get(text))
+                for text in ("需要麦克风权限", "去设置", "麦克风")),
+        "r4_manual_recovered": report_ok(r4_report, R4_MANUAL_EXPECTS, R4_MANUAL_FORBIDS),
+        "r4_data_unchanged": bool(r4) and bool(r2) and not section_errors(r4)
+        and fav(r4) == pre_fav
+        and search_keywords(r4) == pre_search and legacy(r4) == pre_legacy
+        and audio_clean(r4) and rec_count(r4) is not None and r2_count is not None
+        and r2_count <= rec_count(r4) <= r2_count + 1,
+        # ── r5：设置 20 秒→听 20 秒；外部声源晚 3s→早问未中→满 20s→酷狗+网易都请求 ──
+        "r5_countdown_20": res_ok("r5", "r5-settings-recognize")
+        and res_ok("r5", "r5-tap-20") and res_ok("r5", "r5-idle-copy")
+        and res_ok("r5", "r5-duration-label") and res_ok("r5", "r5-listening"),
+        "r5_dual_channels": res_ok("r5", "r5-result-title")
+        and res_ok("r5", "r5-result-evidence") and res_ok("r5", "r5-no-early")
+        and res_ok("r5", "r5-no-nomatch") and res_ok("r5", "r5-no-channelfail")
+        and res_ok("r5", "r5-remember-title")
+        and res_ok("r5", "r5-diag-early") and res_ok("r5", "r5-diag-kugou")
+        and res_ok("r5", "r5-diag-netease"),
+        "r5_duration_restored": res_ok("r5", "r5-tap-12")
+        and res_ok("r5", "r5-restored-12")
+        and bool(r5) and setting(r5, "recognizeSeconds") == 12,
+        "r5_data_unchanged": bool(r5) and bool(r4) and not section_errors(r5)
+        and fav(r5) == pre_fav
+        and search_keywords(r5) == pre_search and legacy(r5) == pre_legacy
+        and audio_clean(r5) and rec_count(r5) is not None and rec_count(r4) is not None
+        and rec_count(r4) <= rec_count(r5) <= rec_count(r4) + 1,
+        # ── r6a：识曲历史 +1（换第 2 首）/ 首条=最新 / 点第 2 条→队列=历史整列 ──
+        "r6_history_tap_play": res_ok("r6a_history", "r6a-history-section-before")
+        and res_ok("r6a_history", "r6a-history-not-empty")
+        and res_ok("r6a_history", "r6a-remember-old-first")
+        and res_ok("r6a_history", "r6a-result-title")
+        and res_ok("r6a_history", "r6a-result-evidence")
+        and res_ok("r6a_history", "r6a-remember-title")
+        and res_ok("r6a_history", "r6a-history-section")
+        and res_ok("r6a_history", "r6a-history-first")
+        and res_ok("r6a_history", "r6a-tap-history-second")
+        and res_ok("r6a_history", "r6a-mini-history")
+        and res_ok("r6a_history", "r6a-player-history")
+        and res_ok("r6a_history", "r6a-open-queue")
+        and res_ok("r6a_history", "r6a-queue-origin")
+        and res_ok("r6a_history", "r6a-queue-first")
+        and res_ok("r6a_history", "r6a-queue-current")
+        and bool(r6a) and bool(r6a_before) and bool(r6b) and bool(r5)
+        and rec_healthy(r6a) and rec_healthy(r6a_before) and rec_healthy(r5)
+        and r6a_before_count == rec_count(r5)
+        and r6a_count is not None and r6a_before_count is not None
+        and r6a_count == r6a_before_count + 1 and r6a_count >= 2
+        and bool(r6a_titles) and _titles_match(r6_new_title, r6a_titles[0])
+        and fav(r6a) == pre_fav and search_keywords(r6a) == pre_search
+        and legacy(r6a) == pre_legacy and audio_clean(r6a),
+        # ── r6b：设置→数据 清空识曲历史→0 首 + 识曲页空态 ──────────────────────────
+        "r6_history_cleared": res_ok("r6b_clear", "r6b-tap-clear-recognize")
+        and res_ok("r6b_clear", "r6b-confirm-title")
+        and res_ok("r6b_clear", "r6b-tap-confirm")
+        and res_ok("r6b_clear", "r6b-zero")
+        and res_ok("r6b_clear", "r6b-still-listed")
+        and res_ok("r6b_clear", "r6b-history-section")
+        and res_ok("r6b_clear", "r6b-history-empty-title")
+        and res_ok("r6b_clear", "r6b-history-tip")
+        and res_ok("r6b_clear", "r6b-no-result")
+        and bool(r6b) and rec_healthy(r6b) and rec_count(r6b) == 0
+        and not section_errors(r6b)
+        and fav(r6b) == pre_fav and search_keywords(r6b) == pre_search
+        and legacy(r6b) == pre_legacy and audio_clean(r6b),
+        # ── r7：播放中进识曲自动暂停 / 取消·切 Tab·开播放页自动停 / 恢复后可再播 ──────
+        "r7_paused": res_ok("r7", "r7-favorites-title")
+        and res_ok("r7", "r7-remember-song") and res_ok("r7", "r7-mini-before")
+        and res_ok("r7", "r7-idle-copy") and res_ok("r7", "r7-mini-idle")
+        and res_ok("r7", "r7-listening-1") and res_ok("r7", "r7-mini-listening")
+        and bool(pause_diff) and pause_diff.get("ok") is True
+        and pause_diff.get("changed") is True,
+        "r7_leave_stops": res_ok("r7", "r7-listening-1")
+        and res_ok("r7", "r7-cancelled-idle") and res_ok("r7", "r7-cancel-no-listening")
+        and res_ok("r7", "r7-cancel-no-resolving") and res_ok("r7", "r7-cancel-no-result")
+        and res_ok("r7", "r7-listening-2") and res_ok("r7", "r7-tap-leave-fav")
+        and res_ok("r7", "r7-leave-idle") and res_ok("r7", "r7-leave-no-listening")
+        and res_ok("r7", "r7-leave-no-resolving") and res_ok("r7", "r7-leave-no-result")
+        and res_ok("r7", "r7-listening-3") and res_ok("r7", "r7-player-open")
+        and res_ok("r7", "r7-player-return-idle")
+        and res_ok("r7", "r7-player-return-no-listening")
+        and res_ok("r7", "r7-player-return-no-result")
+        and bool(r7) and rec_healthy(r7) and rec_count(r7) == rec_count(r6b)
+        and not section_errors(r7)
+        and fav(r7) == pre_fav and search_keywords(r7) == pre_search
+        and legacy(r7) == pre_legacy and audio_clean(r7),
+        "r7_resumed": res_ok("r7", "r7-tab-favorites-2")
+        and res_ok("r7", "r7-mini-again")
+        and bool(resume_diff) and resume_diff.get("ok") is True
+        and resume_diff.get("changed") is True,
+        # ── r8：深色可读 / 五 Tab / 收藏·播放页·设置冒烟 / 四模式 / 无旧占位 ─────────
+        "r8_regression": all(res_ok("r8", rid) for rid in (
+            "r8-tab-discover", "r8-tab-favorites", "r8-favorites", "r8-favorites-playall",
+            "r8-tab-downloads", "r8-downloads-tab", "r8-tab-recognize",
+            "r8-recognize-idle", "r8-history-section", "r8-history-empty",
+            "r8-no-m0", "r8-no-placeholder", "r8-dark-select",
+            "r8-tab-recognize-2", "r8-dark-idle", "r8-dark-history",
+            "r8-dark-duration", "r8-dark-empty", "r8-restore-appearance",
+            "r8-tab-favorites-2", "r8-remember-song", "r8-mini",
+            "r8-player-open", "r8-mode-1", "r8-mode-2", "r8-mode-3",
+            "r8-mode-4", "r8-mode-restored", "r8-back-favorites",
+            "r8-tab-settings-3", "r8-settings-recognize", "r8-settings-12",
+            "r8-settings-data", "r8-settings-zero",
+        )),
+        "r8_data_unchanged": bool(r8) and not section_errors(r8) and fav(r8) == pre_fav
+        and search_keywords(r8) == pre_search and legacy(r8) == pre_legacy
+        and rec_count(r8) == 0 and setting(r8, "recognizeSeconds") == 12
+        and setting(r8, "appearance") == "system" and audio_clean(r8),
+        # ── cleanup / post：清历史·清最近·清搜索·清播放缓存·恢复 12/system → 与 pre 对照 ──
+        "cleanup_actions": all(res_ok("cleanup", rid) for rid in (
+            "cleanup-appearance-system", "cleanup-tap-clear-cache",
+            "cleanup-confirm-cache", "cleanup-tap-12", "cleanup-expect-12",
+            "cleanup-tap-clear-recognize", "cleanup-confirm-recognize",
+            "cleanup-tap-clear-recent", "cleanup-confirm-recent",
+            "cleanup-tap-clear-search", "cleanup-confirm-search",
+            "cleanup-zero-search", "cleanup-zero-tracks",
+            "cleanup-recognize-idle", "cleanup-history-empty",
+        )),
+        "cleanup_post_equal_pre": bool(post) and bool(pre)
+        and not section_errors(post) and not section_errors(pre)
+        and rec_count(post) == 0 and pre_count == 0
+        and setting(post, "recognizeSeconds") == pre_seconds == 12
+        and setting(post, "appearance") == pre_appearance == "system"
+        and fav(post) == pre_fav and legacy(post) == pre_legacy
+        and search_count(post) == pre_search_count == 0
+        and search_keywords(post) == pre_search
+        and recent_count(post) == pre_recent == 0
+        and audio_clean(post) and not (audio_paths(post) - pre_paths)
+        and clean_cache.get("ok") is True
+        and not (post.get("caches") or {}).get("discover", {}).get("present")
+        and not (post.get("caches") or {}).get("images", {}).get("present")
+        and not (post.get("caches") or {}).get("url_cache", {}).get("present"),
+    }
+
+    # 可选轮 checks：只有该轮 ran（目录/manifest 存在）才纳入；未做写入 optional_rounds.skipped。
+    if probe_manifest:
+        checks["probe_no_audio_files"] = audio_clean(probe_snap)
+    if dark_manifest:
+        checks["dark_readable"] = all(res_ok("dark", rid) for rid in (
+            "dark-select", "dark-tab-recognize", "dark-idle", "dark-listening",
+            "dark-result-evidence", "dark-result-title", "dark-result-versions",
+            "dark-no-nomatch", "dark-no-channelfail", "dark-restore-appearance",
+        )) and bool(dark_snap) and setting(dark_snap, "appearance") == "system" \
+            and audio_clean(dark_snap) and fav(dark_snap) == pre_fav \
+            and search_keywords(dark_snap) == pre_search and legacy(dark_snap) == pre_legacy
+    if d16_manifest:
+        checks["d16_single_channel_degraded"] = all(res_ok("d16", rid) for rid in (
+            "d16-tab", "d16-listening", "d16-result-title", "d16-result-evidence",
+            "d16-play-visible", "d16-no-channelfail", "d16-no-nomatch",
+            "d16-diag-kugou", "d16-diag-netease", "d16-diag-fingerprint",
+        )) and bool(d16_snap) and audio_clean(d16_snap) \
+            and fav(d16_snap) == pre_fav and search_keywords(d16_snap) == pre_search \
+            and legacy(d16_snap) == pre_legacy and rec_count(d16_snap) is not None \
+            and rec_count(d16_snap) >= 1
+
+    # 截图：device/recognize 下全部 PNG（含手动轮 frames / probe / 可选轮）。
+    shots: list[Path] = []
+    if base.is_dir():
+        shots = sorted(base.rglob("*.png"))
+    checks["recognize_shots_present"] = len(shots) >= RECOGNIZE_MIN_SHOTS
+
+    for name, ok in checks.items():
+        if not ok:
+            issues.append(f"识曲真机检查未过：{name}")
+    if len(shots) < RECOGNIZE_MIN_SHOTS:
+        issues.append(f"识曲真机截图少于 {RECOGNIZE_MIN_SHOTS} 张（实际 {len(shots)}）")
+
+    # 时间链：收集所有轮次 manifest / 快照 / 报告 / diff / cache 的 captured_at；最早时间挂 log_mtime
+    # （main 的时间顺序铁律要求它 ≥ code commit_time），并输出 first/last_captured_at 供裁判核对。
+    captured_all: list[datetime] = []
+    for payload in list(manifests.values()) + list(required_snaps.values()):
+        stamp = _parse_captured(payload.get("captured_at"))
+        if stamp is not None:
+            captured_all.append(stamp)
+    for payload in list(reports.values()) + list(diffs.values()) + list(other_files.values()) \
+            + [probe_snap, dark_snap, d16_snap]:
+        stamp = _parse_captured(payload.get("captured_at"))
+        if stamp is not None:
+            captured_all.append(stamp)
+    first_captured = min(captured_all).isoformat(timespec="seconds") if captured_all else None
+    last_captured = max(captured_all).isoformat(timespec="seconds") if captured_all else None
+
+    optional_ran = sorted(set(manifests) & set(RECOGNIZE_OPTIONAL_MINIMUMS))
+    optional_skipped = sorted(set(RECOGNIZE_OPTIONAL_MINIMUMS) - set(manifests))
+
+    def snapshot_brief(snapshot: dict) -> dict:
+        section = audio(snapshot)
+        return {
+            "captured_at": snapshot.get("captured_at"),
+            "recognize_history": {
+                "present": rec_present(snapshot),
+                "count": rec_count(snapshot),
+                "titles": rec_titles(snapshot),
+            },
+            "settings": {"recognize_seconds": setting(snapshot, "recognizeSeconds"),
+                         "appearance": setting(snapshot, "appearance")},
+            "favorites": fav(snapshot),
+            "search_history": {"count": search_count(snapshot), "keywords": search_keywords(snapshot)},
+            "recent_plays": {"count": recent_count(snapshot)},
+            "legacy": legacy(snapshot),
+            "audio_files": {
+                "present": section.get("present"),
+                "unexpected_count": section.get("unexpected_count"),
+                "unexpected": section.get("unexpected") or [],
+                "recording_only_in_known": section.get("recording_only_in_known") or [],
+                "scan_errors": section.get("scan_errors") or [],
+            },
+            "caches": snapshot.get("caches") or {},
+        }
+
+    audio_scan = {
+        name: {
+            "present": audio(snapshot).get("present"),
+            "unexpected_count": audio(snapshot).get("unexpected_count"),
+            "recording_only_in_known": audio(snapshot).get("recording_only_in_known") or [],
+            "scan_errors": audio(snapshot).get("scan_errors") or [],
+        }
+        for name, snapshot in (("pre", pre), ("r1", r1), ("r2", r2), ("r3a", r3a),
+                               ("r3b", r3b), ("r3c", r3c), ("r4", r4), ("r5", r5),
+                               ("r6a", r6a), ("r6b", r6b), ("r7", r7), ("r8", r8),
+                               ("post", post))
+        if snapshot
+    }
+
+    return {
+        "id": "device/recognize",
+        "command": ("tools/dev/mtc_runner.py（M7_REC_PROBE/R1/R2/R3A/R3B/R4/R5/R6A/R6B/R7/R8/CLEANUP"
+                    "/[DARK]/[D16]）+ tools/dev/discover_manual_verify.py（R3C 离线 / R4 机主录屏）"
+                    " + tools/dev/device_recognize_evidence.py（--snapshot-json / --ui-diff-json）"
+                    " + tools/dev/device_discover_evidence.py --clean-cache（cleanup）"),
+        "ok": not issues and all(checks.values()),
+        "issues": issues,
+        "runs": runs,
+        "optional_rounds": {"ran": optional_ran, "skipped": optional_skipped},
+        "checks": checks,
+        "pre": snapshot_brief(pre),
+        "post": snapshot_brief(post),
+        "audio_scan": audio_scan,
+        "r7_diffs": {"pause": pause_diff, "resume": resume_diff},
+        "reports": {
+            "r3c_offline": {"ok": r3c_report.get("ok"), "expect": sorted((r3c_report.get("expect") or {}).keys()),
+                            "forbid": sorted((r3c_report.get("forbid") or {}).keys())},
+            "r4_manual": {"ok": r4_report.get("ok"), "expect": sorted((r4_report.get("expect") or {}).keys()),
+                          "forbid": sorted((r4_report.get("forbid") or {}).keys())},
+        },
+        "cleanup": {"clean_cache_ok": clean_cache.get("ok"),
+                    "removed": clean_cache.get("removed") or []},
+        "screenshots_count": len(shots),
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "first_captured_at": first_captured,
+        "last_captured_at": last_captured,
+        # main() 的时间顺序铁律只看 `log_mtime`：这里挂「最早 captured_at」→ 任何一轮早于
+        # code commit_time 都会让整条 device/recognize 判红（不需要 main 为识曲写特例）。
+        "log_mtime": first_captured,
+    }
+
+
 def device_settings_entry(root: Path, evidence: Path) -> dict:
     """M5 片 4 真机设置页走查（FR-SET-001~014 / FR-APP-011 / FR-PLAY-011 / FR-SET-004）。"""
     base = evidence / "device" / "settings"
@@ -1708,10 +2324,12 @@ def main() -> int:
     parser.add_argument("--code-sha", default=None,
                         help="被验代码的 commit（默认 HEAD）；证据提交在代码之后时用它对齐 ci.head_sha")
     parser.add_argument("--device-slices", default="",
-                        help="只收这些真机证据子目录（逗号分隔：favorites,downloads,discover,discover-s2）；"
-                             "空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + 若存在 device/discover/d12 "
-                             "则追加 device/discover-s2；也可只给 discover-s2）。片 1 的收藏真机证据已在 "
-                             "judge.md 审过，片 2 证据包只收 downloads，否则时间顺序闸会把它判成旧证据")
+                        help="只收这些真机证据子目录（逗号分隔：favorites,downloads,discover,discover-s2,"
+                             "settings,recognize）；空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + "
+                             "若存在 device/discover/d12 则追加 device/discover-s2；也可只给 discover-s2）。"
+                             "M7-S1 用 recognize（只收 device/recognize，不混 heartbeat/sleep）；片 1 的收藏/"
+                             "下载/发现真机证据已在 judge*.md 审过，新片证据包只收本片切片，否则时间顺序闸会把"
+                             "旧证据判成旧证据")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -1751,6 +2369,12 @@ def main() -> int:
             root, evidence, "g23-identity-drill.log",
             "python3 tools/dev/g23_identity_drill.py（本机 WSL；变异 M1–M4 预期红）",
             [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G23 变异演练通过"]))
+    # G24 变异演练（M7-S1 识曲第二源/隐私；本机 WSL 跑；日志在 evidence 才算 criteria）。
+    if (evidence / "g24-recognize-drill.log").is_file():
+        criteria.append(log_entry(
+            root, evidence, "g24-recognize-drill.log",
+            "python3 tools/dev/g24_recognize_drill.py（本机 WSL；变异 M1–M4 预期红）",
+            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G24 变异演练通过"]))
     slices = {item.strip() for item in args.device_slices.split(",") if item.strip()}
 
     def want(slice_name: str) -> bool:
@@ -1778,6 +2402,10 @@ def main() -> int:
             # S2 轮次在同一 evidence/v3-M6 下续写：d12 存在才追加 device/discover-s2（S1 重生成不误报）。
             if (discover_dir / "d12").is_dir():
                 criteria.append(device_discover_s2_entry(root, evidence))
+        # M7-S1 识曲真机切片：`--device-slices recognize`（或空 = 全收）。只 append，不影响
+        # 既有 criteria 下标（criteria[2] 被下方回填 executed/failures）。
+        if (evidence / "device" / "recognize").is_dir() and want("recognize"):
+            criteria.append(device_recognize_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

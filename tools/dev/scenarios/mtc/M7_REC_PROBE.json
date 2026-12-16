@@ -1,0 +1,220 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-01-discover"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "probe-tab-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-02-recognize-idle"
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.33,
+    "note": "TBD 坐标：识曲舞台整块可点（预估中心 0.5,0.33；PROBE 校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-03-listening"
+  },
+  {
+    "t": "sleep",
+    "ms": 14000
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-04-mid"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-05-result"
+  },
+  {
+    "t": "sleep",
+    "ms": 12000
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-06-result-settled"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.74,
+    "x2": 0.5,
+    "y2": 0.42,
+    "ms": 380,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-07-result-others"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.74,
+    "x2": 0.5,
+    "y2": 0.42,
+    "ms": 380,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-08-result-history"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "probe-tab-settings"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-09-settings-top"
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "max": 6,
+    "id": "probe-scroll-diag"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-10-settings-play"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "timeout": 10,
+    "id": "probe-open-diag"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-11-diagnostics"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.09,
+    "note": "TBD 坐标：导航栏左上返回（播放诊断 → 设置）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "scroll_to",
+    "text": "聆听时长",
+    "max": 8,
+    "id": "probe-scroll-recognize"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-12-settings-recognize"
+  },
+  {
+    "t": "scroll_to",
+    "text": "识曲历史",
+    "max": 8,
+    "id": "probe-scroll-data"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-13-settings-data"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ],
+    "timeout": 10,
+    "id": "probe-tab-recognize-2"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-probe-14-recognize-with-history"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  }
+]
