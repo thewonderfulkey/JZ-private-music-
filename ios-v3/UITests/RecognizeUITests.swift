@@ -316,10 +316,10 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 7. 没听出来：独立态 + 再听一次（nomatch；S1-3/S1-10）
 
     func testNoMatchShowsRetry() {
-        // tick 0.7s：首次 12 拍约 8.4s 出「没听出来」；重试后留 8.4s 窗口给「再点舞台取消」（XCUITest 查询有 2–4s 开销）。
-        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "700"])
+        // tick 1s：首次 12 拍约 12s 出「没听出来」；重试后留 12s 窗口给「再点舞台取消」（XCUITest 的 tap 等动画收尾约 3–4s）。
+        launch(scenario: "nomatch", extra: ["JZ_RECOGNIZE_TICK_MS": "1000"])
         tapStage()
-        XCTAssertTrue(waitForStatusTitle("这次没听出来", timeout: 14),
+        XCTAssertTrue(waitForStatusTitle("这次没听出来", timeout: 16),
                       "没听出来态标题不对，实际：\(element("recognize.status.title").label)")
         attachScreen("识曲-无匹配")
 
