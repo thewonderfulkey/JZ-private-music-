@@ -1,9 +1,9 @@
 {
   "round": "v3-M7",
-  "generated_at": "2026-12-16T12:29:03+00:00",
+  "generated_at": "2026-12-16T17:07:37+00:00",
   "git": {
-    "commit": "099da8fb",
-    "commit_time": "2026-12-16T18:26:27+08:00",
+    "commit": "2391140b",
+    "commit_time": "2026-12-16T23:39:10+08:00",
     "branch": "v3/m5-library",
     "changed_files": [
       ".github/workflows/ios-ipa.yml",
@@ -2625,7 +2625,47 @@
       "evidence/v3-M6/simulator/evidence-v3-shots/player-cover.png",
       "evidence/v3-M6/simulator/evidence-v3-shots/player-lyrics.png",
       "evidence/v3-M6/swift-test.txt",
+      "evidence/v3-M7/S1-EVIDENCE-INDEX.md",
+      "evidence/v3-M7/ci/jobs.json",
+      "evidence/v3-M7/ci/run.json",
       "evidence/v3-M7/g24-recognize-drill.log",
+      "evidence/v3-M7/gates.txt",
+      "evidence/v3-M7/judge-s1-request.md",
+      "evidence/v3-M7/local-verify.txt",
+      "evidence/v3-M7/manifest-pre-device.json",
+      "evidence/v3-M7/simulator/build/a1-drill-result.log",
+      "evidence/v3-M7/simulator/build/a1-g02.log",
+      "evidence/v3-M7/simulator/build/a1-g19-cross-package.log",
+      "evidence/v3-M7/simulator/build/a1-g19-same-package.log",
+      "evidence/v3-M7/simulator/build/a1-g19-ui.log",
+      "evidence/v3-M7/simulator/build/v3-sim-build.log",
+      "evidence/v3-M7/simulator/build/v3-uitest.log",
+      "evidence/v3-M7/simulator/evidence-v3-shots/01-launch.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/banner-netease-detail.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/banner-rotation.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/bilibili-creation.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/bilibili-identity-queue.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/bilibili-period-185.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/bilibili-unresolved-seed.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/cached-first-frame.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/dark-s2.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/modules-order.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/netease-hot-retry.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/netease-hot-search.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/netease-playlist-detail.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/netease-subrow-retry.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/offline-failure-rows.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/square-netease-source.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/discover/stale-content.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/player-cover.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/player-lyrics.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/recognize/history.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/recognize/listening.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/recognize/no-match.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/recognize/no-permission.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/recognize/result.png",
+      "evidence/v3-M7/simulator/evidence-v3-shots/recognize/versions.png",
+      "evidence/v3-M7/swift-test.txt",
       "ios-v3/App/AppContainer+Discover.swift",
       "ios-v3/App/AppContainer.swift",
       "ios-v3/App/AppContainerRecognize.swift",
@@ -2688,6 +2728,7 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeCopy.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeModels.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeRules.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeSilence.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/SearchRules.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/ShareText.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Stream.swift",
@@ -2800,6 +2841,7 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/PlaybackReducerTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeMotionTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeRulesTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeSilenceTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/SearchRulesTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/SettingsPoliciesTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/ShareTextTests.swift",
@@ -3274,19 +3316,19 @@
         },
         {
           "pattern": "✔ 2/2",
-          "line": 2118,
+          "line": 2141,
           "text": "✔ 2/2 测试：JZCoreKit 断言"
         },
         {
           "pattern": "判据全过",
-          "line": 2120,
+          "line": 2143,
           "text": "✅ 判据全过"
         }
       ],
       "log": "evidence\\v3-M7\\local-verify.txt",
-      "log_sha256": "d8163875aa289bb6c01cfe5d922391a4bba0143995b996533a4ed03ee9efda7c",
-      "log_mtime": "2026-12-16T10:32:34+00:00",
-      "executed": 917,
+      "log_sha256": "f71b2fab86c4a47f71d48315edbf8bae42f6caea851193793b764aefbfea2fc2",
+      "log_mtime": "2026-12-16T15:45:03+00:00",
+      "executed": 927,
       "failures": 0
     },
     {
@@ -3298,7 +3340,7 @@
         {
           "pattern": "全绿：\\d+ 道闸 \\+ \\d+ 场考试",
           "line": 43,
-          "text": "✅ 全绿：20 道闸 + 20 场考试，共 40 项；用时 48.0s"
+          "text": "✅ 全绿：20 道闸 + 20 场考试，共 40 项；用时 163.6s"
         },
         {
           "pattern": "pbxproj 检查通过",
@@ -3307,8 +3349,8 @@
         }
       ],
       "log": "evidence\\v3-M7\\gates.txt",
-      "log_sha256": "c2480b6dce3dca4538053f84968a5e4375ecd99c99ed47d6a86d30d651eaef4a",
-      "log_mtime": "2026-12-16T10:33:25+00:00"
+      "log_sha256": "84d584a6c7fa0aafa35034533cc5571764c3a8bc6c0c821032907b508f11192d",
+      "log_mtime": "2026-12-16T15:47:47+00:00"
     },
     {
       "id": "swift-test.txt",
@@ -3318,19 +3360,19 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 2060,
-          "text": "Executed 917 tests, with 0 failures (0 unexpected) in 13.221 (13.221) seconds"
+          "line": 2083,
+          "text": "Executed 927 tests, with 0 failures (0 unexpected) in 12.78 (12.78) seconds"
         },
         {
           "pattern": "Test Suite 'All tests' passed",
-          "line": 2059,
-          "text": "Test Suite 'All tests' passed at 2026-12-16 18:32:35.118"
+          "line": 2082,
+          "text": "Test Suite 'All tests' passed at 2026-12-16 23:45:03.377"
         }
       ],
       "log": "evidence\\v3-M7\\swift-test.txt",
-      "log_sha256": "66accc986bfd56d74bd5f2fa0b6b8360b22cd9092e765e0aad5491d6a5834420",
-      "log_mtime": "2026-12-16T10:32:34+00:00",
-      "executed": 917,
+      "log_sha256": "bbbda449efd9c40ecee7f6265c85dbca74ff814f062f0160432b27a61b8376e0",
+      "log_mtime": "2026-12-16T15:45:03+00:00",
+      "executed": 927,
       "failures": 0
     },
     {
@@ -3367,7 +3409,7 @@
       ],
       "log": "evidence\\v3-M7\\simulator\\build\\a1-drill-result.log",
       "log_sha256": "2fc8f5fc9cdcf3bce86edd4bea26df717b0fd06850a2239e6b464a25ea1b39f7",
-      "log_mtime": "2026-12-16T12:28:46+00:00"
+      "log_mtime": "2026-12-16T17:06:03+00:00"
     },
     {
       "id": "build/v3-uitest.log",
@@ -3377,18 +3419,18 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 12724,
-          "text": "Executed 86 tests, with 0 failures (0 unexpected) in 4344.767 (4344.878) seconds"
+          "line": 12912,
+          "text": "Executed 86 tests, with 0 failures (0 unexpected) in 3745.643 (3745.731) seconds"
         },
         {
           "pattern": "TEST SUCCEEDED",
-          "line": 12732,
+          "line": 12920,
           "text": "** TEST SUCCEEDED **"
         }
       ],
       "log": "evidence\\v3-M7\\simulator\\build\\v3-uitest.log",
-      "log_sha256": "e9185880a32a6e49022530b1b098bea16e82609d512c9680f031c63a16f72d3c",
-      "log_mtime": "2026-12-16T12:28:46+00:00",
+      "log_sha256": "7038d8b7451c62656f7accab5cd70e1e943d988304b9e5037a1c28c972e71cdd",
+      "log_mtime": "2026-12-16T17:06:03+00:00",
       "executed": 86,
       "failures": 0
     },
@@ -3421,12 +3463,12 @@
         {
           "pattern": "G24 变异演练通过",
           "line": 55,
-          "text": "✅ G24 变异演练通过（M1,M2,M3,M4 预期红；用时 161.9s）"
+          "text": "✅ G24 变异演练通过（M1,M2,M3,M4 预期红；用时 169.5s）"
         }
       ],
       "log": "evidence\\v3-M7\\g24-recognize-drill.log",
-      "log_sha256": "34fcf60bdf4fcc29b81f7199f565956c14ae24c816853259b052b25bdad23ae1",
-      "log_mtime": "2026-12-16T10:29:34+00:00",
+      "log_sha256": "85fdc9657587630bbd9d95f7b3c1e0ba3f1465424647d8259e251dc3b7992410",
+      "log_mtime": "2026-12-16T15:54:15+00:00",
       "executed": 64,
       "failures": 6
     }
@@ -3434,153 +3476,4101 @@
   "screenshots": [
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\01-launch.png",
-      "bytes": 1213034,
-      "sha256": "c7a69bf4cf4ee1ecf9a4b232faffe51d58a61180f0cae989b9d7e91aba48e488",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 1212806,
+      "sha256": "2a39a0558e9df385d1d9c085a137a9a1271089540436327a28015acbd276a9fd",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\banner-netease-detail.png",
-      "bytes": 196535,
-      "sha256": "0c4cc8f5b46143df895e187793e70b75a61720fcb3b4fe5b856309c9dc11eb37",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 195869,
+      "sha256": "ffccb99813d86424dc709741dbe0a038a73fd17f90354fe387398692a1cded8a",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\banner-rotation.png",
-      "bytes": 192196,
-      "sha256": "577b3535fe7647be3966df6130fd63fabc52fdcab44dc5e4e305ab3b3b1c8ade",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 192602,
+      "sha256": "c5e383c77c1ce755d38b9aff7316fcdeb9e5a77611385a68cba1784cfb536017",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-creation.png",
-      "bytes": 172585,
-      "sha256": "e36fd9084535158ae987f2273e84ce37fc7bc718bdc84032205ec2eebc0fe3e2",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 172679,
+      "sha256": "7f003aee60bed5cce04673260d140e4bf0905517e0b806b22265a349341fb90c",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-identity-queue.png",
-      "bytes": 145202,
-      "sha256": "4edc2671bf503d59d1d9a64f717f20fec227bd5d3b051d0455d775a93cdca69f",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 145629,
+      "sha256": "2921ed4cb5074219bbda7eab5b3e3c9955261c7528c9d4cbe47e56c7abd13139",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-period-185.png",
-      "bytes": 168745,
-      "sha256": "8b58a86cb0a065e32bf001f72b89f944a557f04af2fd8598492b9468b5f41667",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 168767,
+      "sha256": "4bc9fa2e48c7f00e029c76dec8aa6ecffbc4e2ccc258d5995a6b3486a70685fa",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-unresolved-seed.png",
-      "bytes": 176179,
-      "sha256": "975aba01e348968da2a694ddf71723fbd929d2481b865a90bbf197933dcca8d0",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 175948,
+      "sha256": "e86908e018e4b722b87b304dec6208ed5a4bb5bf809895bfa040c6c196fe520c",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\cached-first-frame.png",
-      "bytes": 204292,
-      "sha256": "c6fb2188430ceb84d1825f0cfc86c8635bc7daa3d55f300f4a0bad9c231449b4",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 204311,
+      "sha256": "104c3a2b560f8333c657900ef1b44e719dd23ca2530e4e73e7c4615bbe89d02d",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\dark-s2.png",
-      "bytes": 200657,
-      "sha256": "0790cfa470eed85df7e3850ab1dab8353da9ee576bede690376b210e1dc3b959",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 201042,
+      "sha256": "f010fe1ce8476d0b8e820de8c9a10a3f143747e6c1c73e7599d44982b4406d16",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\modules-order.png",
-      "bytes": 195135,
-      "sha256": "18c4a6ad67f3aa8421b3923b3bb32464ec6a27a60014acf9607b0c2ff4108e43",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 195665,
+      "sha256": "9e5f09699a0cb9d2514b85e83e8dfabcf50ab011202f16fff4e8f7e743c9f0d2",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-hot-retry.png",
-      "bytes": 215281,
-      "sha256": "28eff51109316dee53cf8a96a1bffe398100f26004e2a6b7b6d394ab76569c3b",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 220159,
+      "sha256": "c1089d3f12608426faf49479b5ab1a1c6cd5d2bc51a86a5422b4d2f69ffec8d2",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-hot-search.png",
-      "bytes": 154887,
-      "sha256": "faf6ed4d780e05c9ef61f986572912b0db8877b4e11ff07c41b0a337ca3b3394",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 154610,
+      "sha256": "4c3dce974774cddd01ab617e384003e400304263008761e348f1dd54c89a3981",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-playlist-detail.png",
-      "bytes": 51532,
-      "sha256": "f18ce89635e4005b3cbbaaab7eb5345e281036bea4df6629dd1fe7f2c9d838cd",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 51578,
+      "sha256": "df771c4bfc5c9a14543923f0318769f4dedfc57e1b4eaa258261f5af98469c07",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-subrow-retry.png",
-      "bytes": 204760,
-      "sha256": "c358acbcabc9217ef597a488cb9a43445113a53ff50b3723f38b9c12fe3d6a96",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 209953,
+      "sha256": "243f08735fd06a1e07ee9ce2a310a0b65c6840ddb1fd6d3c23fed4edaffd5837",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\offline-failure-rows.png",
-      "bytes": 170079,
-      "sha256": "ef366214f7b1f216112fe74cf361141723da5797f93c97cb1b9b1f845196a6ac",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 170543,
+      "sha256": "568b1e2e3d5c40c48499365288cbccc0db00929289fbb8b16d68cfbeea7f2aad",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\square-netease-source.png",
-      "bytes": 146636,
-      "sha256": "68a383d1a0923ccce53248fa4a4b5b73e8bf8b566a412d8730b0da3f20c43929",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 146653,
+      "sha256": "604d424d46070288fb724911daea345976aace7b8a17cea1f0a5f6719a330c41",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\stale-content.png",
-      "bytes": 177112,
-      "sha256": "aaab054b8bd878cf599d4e2a5bb3247e2be27edb04a8c62b63a432c2d3e19e23",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 175648,
+      "sha256": "173875b2ff7dba42b2aba762c2ac73ffae4b2c977bcf7a43beb976dc6aafc117",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\player-cover.png",
-      "bytes": 110926,
-      "sha256": "3283184442dba3b09050f7136fd762d4ffcc2d079e22b43ce17a7bf1ebacb3e0",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 111060,
+      "sha256": "1a27c54de9b10995a293dec2b57fa13ca35718defb313fd362ccc120c4901129",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\player-lyrics.png",
-      "bytes": 208036,
-      "sha256": "519955b5b9cf9bad6512e36a43dc4622198bb730757477fbbfc1b02c54a41186",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 207865,
+      "sha256": "4d10fee934316cb172621b17cfb5005428490256d56c9b65cf854cf1dd4497a7",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\history.png",
-      "bytes": 244024,
-      "sha256": "742d9754f626d05c0eda5c62d66e6bf72782610a78ca3296bec930b30b89871d",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 244133,
+      "sha256": "df113a9cbb62f798abedb9ee5d054ac3a5c9e9f0a6fb639c1a39ac447ade628e",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\listening.png",
-      "bytes": 144743,
-      "sha256": "dfe2470c552c18413b58e1e9a79ecb48a3012516d1ecd273e89a7e391a611380",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 149341,
+      "sha256": "5027162d3820efebfaed485c6ddc4ff16da844fe2c1ddd806cf3972ade19f435",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\no-match.png",
-      "bytes": 106942,
-      "sha256": "77a607090726a449d2ab3470901a47cd561d12ddad99281bcc7c4d09e3209b72",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 107176,
+      "sha256": "71990506e24bee4bf36864d33874ccad8bed8ce6218a1dafe372888b9715a832",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\no-permission.png",
-      "bytes": 110646,
-      "sha256": "cb448f8048c36b37cf294ee748a727dd9b8b599ff273648fba59405f75678619",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 110832,
+      "sha256": "e327e4301d57c2feb4070f7af1818c8f305079825d27c482014c7a59b602f296",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\result.png",
-      "bytes": 127931,
-      "sha256": "903adb26a23b65de6533708372abd381eda37441d1d476ef8076308856fd2900",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 130173,
+      "sha256": "6a2a5315e14b769a0afe550bb59f5ffd0d07294e8f1887d6d782b97fc32f8330",
+      "captured_at": "2026-12-16T17:06:03+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\versions.png",
-      "bytes": 243996,
-      "sha256": "c4208f21c77d05864b120ce8a101c76e3df63b57d326be01cdfcd10ae671fc19",
-      "captured_at": "2026-12-16T12:28:46+00:00"
+      "bytes": 244060,
+      "sha256": "c8e056d1cc1843c14a16b2a4d0a03cfb2b0c155c81f3f7d2964f710db4351616",
+      "captured_at": "2026-12-16T17:06:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-01-playback-cache.png",
+      "bytes": 599834,
+      "sha256": "347f55fcde25658bacaaf619928bdefa2cc45b46292f4d80597b47a7ccba6f98",
+      "captured_at": "2026-12-16T15:17:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-02-recognize-12.png",
+      "bytes": 574208,
+      "sha256": "b9b0370a0a65ea72ff3ca7bda00ffe26b3e2379669153ef7781b8ead6e95da0e",
+      "captured_at": "2026-12-16T15:18:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-03-data-before.png",
+      "bytes": 450600,
+      "sha256": "3b651806d7e0c99c99fd9219d288dea19c418230b70a9bff053dce6b1f95d775",
+      "captured_at": "2026-12-16T15:18:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-04-data-cleared.png",
+      "bytes": 450665,
+      "sha256": "232cd2e36497a746c7f6466d8602b4a80e20ba8140c326f2a5ba2d381b55d87f",
+      "captured_at": "2026-12-16T15:19:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-05-recognize-clean.png",
+      "bytes": 402370,
+      "sha256": "3f16b14e18071a69880ae8588ca6991f37326aa01a6544f55781b5753c249ef3",
+      "captured_at": "2026-12-16T15:19:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_01.png",
+      "bytes": 3048024,
+      "sha256": "7166c5994110b253bdcdfad5e685998d35171225e2eae05ab7e22dd83f92545c",
+      "captured_at": "2026-12-16T15:17:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_02.png",
+      "bytes": 717923,
+      "sha256": "2858a27e0ad8d5e0f78608864a63ff17dfb04eac8a29d18c7a85f7060dc1e78c",
+      "captured_at": "2026-12-16T15:17:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_03.png",
+      "bytes": 600213,
+      "sha256": "adba2d219ea6506320cbf7ff6ecb92e1ecede2ca4dd35516a51d6aef897f84bf",
+      "captured_at": "2026-12-16T15:17:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_04.png",
+      "bytes": 555855,
+      "sha256": "1e38a092c2d772c2e302d0f1d4320663574ffd0281dd8c26980865ace6837319",
+      "captured_at": "2026-12-16T15:17:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_05.png",
+      "bytes": 599834,
+      "sha256": "347f55fcde25658bacaaf619928bdefa2cc45b46292f4d80597b47a7ccba6f98",
+      "captured_at": "2026-12-16T15:17:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_06.png",
+      "bytes": 593241,
+      "sha256": "90a524871fe895c8e36f608e9f252e177d4c70631719d6c314761374d974701d",
+      "captured_at": "2026-12-16T15:17:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_07.png",
+      "bytes": 593241,
+      "sha256": "90a524871fe895c8e36f608e9f252e177d4c70631719d6c314761374d974701d",
+      "captured_at": "2026-12-16T15:17:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_08.png",
+      "bytes": 597749,
+      "sha256": "0611115fedf4f02ff0af30093003a6222e3ea2e1153f78d2acfa659113f26470",
+      "captured_at": "2026-12-16T15:17:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_09.png",
+      "bytes": 516848,
+      "sha256": "38e439462729a0f1ba00a0a366e40c9935e38b5fffd84e51d9837f8982af4b7d",
+      "captured_at": "2026-12-16T15:18:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_10.png",
+      "bytes": 451187,
+      "sha256": "fa9a6ce45bff3b976bbaa09fc675f45c25621450b1cc654aadd1dc3adb880531",
+      "captured_at": "2026-12-16T15:18:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_11.png",
+      "bytes": 558851,
+      "sha256": "a174c2b680e48d13e300c194c5189afb3d1a843317f86f831ccc611e2a5d1886",
+      "captured_at": "2026-12-16T15:18:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_12.png",
+      "bytes": 574208,
+      "sha256": "b9b0370a0a65ea72ff3ca7bda00ffe26b3e2379669153ef7781b8ead6e95da0e",
+      "captured_at": "2026-12-16T15:18:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_13.png",
+      "bytes": 574208,
+      "sha256": "b9b0370a0a65ea72ff3ca7bda00ffe26b3e2379669153ef7781b8ead6e95da0e",
+      "captured_at": "2026-12-16T15:18:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_14.png",
+      "bytes": 574208,
+      "sha256": "b9b0370a0a65ea72ff3ca7bda00ffe26b3e2379669153ef7781b8ead6e95da0e",
+      "captured_at": "2026-12-16T15:18:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_15.png",
+      "bytes": 451479,
+      "sha256": "c8dc3f9378945f4c85cfff62634f65fded770377190356ac1e27cf7a466896f9",
+      "captured_at": "2026-12-16T15:18:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_16.png",
+      "bytes": 450600,
+      "sha256": "3b651806d7e0c99c99fd9219d288dea19c418230b70a9bff053dce6b1f95d775",
+      "captured_at": "2026-12-16T15:18:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_17.png",
+      "bytes": 450600,
+      "sha256": "3b651806d7e0c99c99fd9219d288dea19c418230b70a9bff053dce6b1f95d775",
+      "captured_at": "2026-12-16T15:18:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_18.png",
+      "bytes": 461621,
+      "sha256": "e38d4ca84162ce0c085ca91bf940b05e072d8804e6e70d6445f6b2235d5fec35",
+      "captured_at": "2026-12-16T15:18:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_19.png",
+      "bytes": 461621,
+      "sha256": "e38d4ca84162ce0c085ca91bf940b05e072d8804e6e70d6445f6b2235d5fec35",
+      "captured_at": "2026-12-16T15:18:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_20.png",
+      "bytes": 450600,
+      "sha256": "3b651806d7e0c99c99fd9219d288dea19c418230b70a9bff053dce6b1f95d775",
+      "captured_at": "2026-12-16T15:18:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_21.png",
+      "bytes": 465901,
+      "sha256": "38722ca5605af36e5603717293a93e514d09ea21aa57b8854885c9ce19ff221f",
+      "captured_at": "2026-12-16T15:18:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_22.png",
+      "bytes": 465901,
+      "sha256": "38722ca5605af36e5603717293a93e514d09ea21aa57b8854885c9ce19ff221f",
+      "captured_at": "2026-12-16T15:18:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_23.png",
+      "bytes": 450466,
+      "sha256": "c23fdee667748465f0e9aad75c1253f8ef0a767158df33d30101d993163252cd",
+      "captured_at": "2026-12-16T15:18:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_24.png",
+      "bytes": 466227,
+      "sha256": "3383f539bdd1114f3cc37fafbd6861e69cbef2f589d9a9e6bd3652f52d5fa965",
+      "captured_at": "2026-12-16T15:18:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_25.png",
+      "bytes": 466227,
+      "sha256": "3383f539bdd1114f3cc37fafbd6861e69cbef2f589d9a9e6bd3652f52d5fa965",
+      "captured_at": "2026-12-16T15:18:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_26.png",
+      "bytes": 450665,
+      "sha256": "232cd2e36497a746c7f6466d8602b4a80e20ba8140c326f2a5ba2d381b55d87f",
+      "captured_at": "2026-12-16T15:19:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_27.png",
+      "bytes": 450665,
+      "sha256": "232cd2e36497a746c7f6466d8602b4a80e20ba8140c326f2a5ba2d381b55d87f",
+      "captured_at": "2026-12-16T15:19:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_28.png",
+      "bytes": 450665,
+      "sha256": "232cd2e36497a746c7f6466d8602b4a80e20ba8140c326f2a5ba2d381b55d87f",
+      "captured_at": "2026-12-16T15:19:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_29.png",
+      "bytes": 402370,
+      "sha256": "3f16b14e18071a69880ae8588ca6991f37326aa01a6544f55781b5753c249ef3",
+      "captured_at": "2026-12-16T15:19:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_30.png",
+      "bytes": 402370,
+      "sha256": "3f16b14e18071a69880ae8588ca6991f37326aa01a6544f55781b5753c249ef3",
+      "captured_at": "2026-12-16T15:19:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-01-discover.png",
+      "bytes": 1789222,
+      "sha256": "d253a8997c3b7780dc11fc19be72fb1f086d35cfb6f0e804e485f756fa21fd00",
+      "captured_at": "2026-12-16T13:08:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-02-recognize-idle.png",
+      "bytes": 476446,
+      "sha256": "82669fe32a4b2b0fa3a4c7bea54ca8e4f66a6ded1edb087f81e08c6476e093aa",
+      "captured_at": "2026-12-16T13:08:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-03-listening.png",
+      "bytes": 498969,
+      "sha256": "7b939074d5e6d2eb9f111cb10ece7430d9396eb21d2a16ed5a60891968e51b17",
+      "captured_at": "2026-12-16T13:08:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-04-mid.png",
+      "bytes": 620751,
+      "sha256": "ade8084334db68d1e2a41ee0647cc539d2b41569b76a7f3b57a055d5bf78d163",
+      "captured_at": "2026-12-16T13:09:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-05-result.png",
+      "bytes": 620751,
+      "sha256": "ade8084334db68d1e2a41ee0647cc539d2b41569b76a7f3b57a055d5bf78d163",
+      "captured_at": "2026-12-16T13:09:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-06-result-settled.png",
+      "bytes": 620751,
+      "sha256": "ade8084334db68d1e2a41ee0647cc539d2b41569b76a7f3b57a055d5bf78d163",
+      "captured_at": "2026-12-16T13:09:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-07-result-others.png",
+      "bytes": 1053216,
+      "sha256": "52f8c05109e275d5f35c488b0c32014cd632595f8d0c4ef06549c0d53e929aa7",
+      "captured_at": "2026-12-16T13:09:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-08-result-history.png",
+      "bytes": 986164,
+      "sha256": "a4fec153725ae37ee9868e6dab5e5b647a67cf6746a99e879f7fe96b2fd52dcb",
+      "captured_at": "2026-12-16T13:09:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-09-settings-top.png",
+      "bytes": 594478,
+      "sha256": "a59364c62ea7bfb8dd02f01b72bcf72e1a4bde9e6c0ee519b733be2e2bc7a149",
+      "captured_at": "2026-12-16T13:09:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-10-settings-play.png",
+      "bytes": 594478,
+      "sha256": "a59364c62ea7bfb8dd02f01b72bcf72e1a4bde9e6c0ee519b733be2e2bc7a149",
+      "captured_at": "2026-12-16T13:09:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-11-diagnostics.png",
+      "bytes": 516303,
+      "sha256": "754eeb048fee0be066a817e66edbb127ae150fd6cbf4c5013d2d4ffa2b5616dc",
+      "captured_at": "2026-12-16T13:09:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-12-settings-recognize.png",
+      "bytes": 512231,
+      "sha256": "27fb00338361f450360ac9559a61136c51f769bfb9675c1905b3bec87b4b9780",
+      "captured_at": "2026-12-16T13:10:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-13-settings-data.png",
+      "bytes": 512231,
+      "sha256": "27fb00338361f450360ac9559a61136c51f769bfb9675c1905b3bec87b4b9780",
+      "captured_at": "2026-12-16T13:10:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\m7-probe-14-recognize-with-history.png",
+      "bytes": 618427,
+      "sha256": "38602c1a299a3571a11dc062cae0f92818d0e2ebd2e63fba73bca9b043a87d20",
+      "captured_at": "2026-12-16T13:10:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_01.png",
+      "bytes": 1898927,
+      "sha256": "0473b0e7c67a96775cce129bdab8df2bb0a0fa5176fb273030a077e40ef7f45b",
+      "captured_at": "2026-12-16T13:08:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_02.png",
+      "bytes": 986164,
+      "sha256": "a4fec153725ae37ee9868e6dab5e5b647a67cf6746a99e879f7fe96b2fd52dcb",
+      "captured_at": "2026-12-16T13:09:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_03.png",
+      "bytes": 594478,
+      "sha256": "a59364c62ea7bfb8dd02f01b72bcf72e1a4bde9e6c0ee519b733be2e2bc7a149",
+      "captured_at": "2026-12-16T13:09:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_04.png",
+      "bytes": 594478,
+      "sha256": "a59364c62ea7bfb8dd02f01b72bcf72e1a4bde9e6c0ee519b733be2e2bc7a149",
+      "captured_at": "2026-12-16T13:09:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_05.png",
+      "bytes": 594478,
+      "sha256": "a59364c62ea7bfb8dd02f01b72bcf72e1a4bde9e6c0ee519b733be2e2bc7a149",
+      "captured_at": "2026-12-16T13:09:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_06.png",
+      "bytes": 569313,
+      "sha256": "52e818f194c98ea7ddcd161e0fb3a40d998b481852fbe9de982608558feb12bf",
+      "captured_at": "2026-12-16T13:09:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_07.png",
+      "bytes": 520778,
+      "sha256": "1aa18c3b9b89f15b4c6e0934a0b1dc77db4f75195cfe4d8c58fa18f101a0fc7c",
+      "captured_at": "2026-12-16T13:09:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_08.png",
+      "bytes": 512231,
+      "sha256": "27fb00338361f450360ac9559a61136c51f769bfb9675c1905b3bec87b4b9780",
+      "captured_at": "2026-12-16T13:10:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\probe\\M7_REC_PROBE_probe_09.png",
+      "bytes": 512231,
+      "sha256": "27fb00338361f450360ac9559a61136c51f769bfb9675c1905b3bec87b4b9780",
+      "captured_at": "2026-12-16T13:10:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-01-idle.png",
+      "bytes": 418704,
+      "sha256": "3a210911bbe8bae6b2ef94f4b0676fd649bdb6f0d9d36116a2d3b1c83e02d5cc",
+      "captured_at": "2026-12-16T13:18:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-02-permission-or-listening.png",
+      "bytes": 445091,
+      "sha256": "d0058900c00bda7ccef9428d3fc3aa8eeabd459875b84ccb0be92237228fa6ba",
+      "captured_at": "2026-12-16T13:18:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-03-listening.png",
+      "bytes": 185854,
+      "sha256": "edd669b13fc5c18440acc6bbb51669de0192c3379a787675f26c4b3f9ad51d1b",
+      "captured_at": "2026-12-16T13:18:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-04-mid.png",
+      "bytes": 627179,
+      "sha256": "82b9b209a42d8027af45e8fec2e698ff588f32b23262f38e3fca5bea175f2c91",
+      "captured_at": "2026-12-16T13:18:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-05-result.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-06-result-settled.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-07-mini.png",
+      "bytes": 686462,
+      "sha256": "49b6231edeb40b38e498b4716406aa01b325dfde1bbf7177ab7c8b604364a337",
+      "captured_at": "2026-12-16T13:19:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-08-player.png",
+      "bytes": 3387882,
+      "sha256": "ddf4a9689fc5b9077655b8200a288b437478c05dc5cef637f941d543f2e9224a",
+      "captured_at": "2026-12-16T13:20:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-09-back-result.png",
+      "bytes": 687701,
+      "sha256": "0cf2fe14d0fc4abdabd2839adc51e41d81ac51eab404082f984594ae15c252b3",
+      "captured_at": "2026-12-16T13:20:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-10-diagnostics.png",
+      "bytes": 999696,
+      "sha256": "42e40558a3a8cc3fe18e927c09c826950029af45b93662da11e1fa6b5fab97f3",
+      "captured_at": "2026-12-16T13:20:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\m7-r1-11-diagnostics-full.png",
+      "bytes": 999693,
+      "sha256": "74b9460cc14ea1514e555a68073f2a143521e6c77b9eadcf38ddd0bd88c20eb0",
+      "captured_at": "2026-12-16T13:20:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_01.png",
+      "bytes": 2255356,
+      "sha256": "7d35419f2ed473518e4084b738fab5663932d72d5e442b7cd4e7f57159540312",
+      "captured_at": "2026-12-16T13:18:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_02.png",
+      "bytes": 418702,
+      "sha256": "15151c9bc1819447cd6d575e81ce1e2c97dc5d0d11aff58ac96432d8f8cbfa8c",
+      "captured_at": "2026-12-16T13:18:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_03.png",
+      "bytes": 344695,
+      "sha256": "9322fdbf73484108e27db624ceceb63a8c3a28b940281dc78765169a9a0c7f5c",
+      "captured_at": "2026-12-16T13:18:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_04.png",
+      "bytes": 459225,
+      "sha256": "9fa91eb7553975fc872e64aaa51c34baf445db7e63ce2040b497ad273598b56b",
+      "captured_at": "2026-12-16T13:18:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_05.png",
+      "bytes": 445457,
+      "sha256": "c0d498d530801a70a2a3053201f550e1085bf2674fc7137d6c6aeda2a0310ce8",
+      "captured_at": "2026-12-16T13:18:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_06.png",
+      "bytes": 341777,
+      "sha256": "587d988098cdc23fe3dacea89d341a285784820659c2c9da43fde0e8a20308a6",
+      "captured_at": "2026-12-16T13:18:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_07.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_08.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_09.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_10.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_11.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_12.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_13.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_14.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_15.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_16.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_17.png",
+      "bytes": 626983,
+      "sha256": "0b46579b972db1953a60dd324ed187072b454e19498cfc068b5cdff713916c59",
+      "captured_at": "2026-12-16T13:19:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_18.png",
+      "bytes": 686462,
+      "sha256": "49b6231edeb40b38e498b4716406aa01b325dfde1bbf7177ab7c8b604364a337",
+      "captured_at": "2026-12-16T13:19:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_19.png",
+      "bytes": 686460,
+      "sha256": "fa1ffde055d4160c8764a1482c1b96ac148db725d23e54fe143104336ff699da",
+      "captured_at": "2026-12-16T13:19:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_20.png",
+      "bytes": 3387461,
+      "sha256": "476809611182adc3d92d179c030633e91085833146838d6f9cb8052be5dd7590",
+      "captured_at": "2026-12-16T13:20:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_21.png",
+      "bytes": 3387878,
+      "sha256": "bbd6f412ed51d1754ee1b2001db418a0d6c04c8faf99da58bea8231aa464c211",
+      "captured_at": "2026-12-16T13:20:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_22.png",
+      "bytes": 3388517,
+      "sha256": "df5ecbb5f760e11e1eafa1fdb4d03c35f6a9da375d8732d7e428d89a619b2927",
+      "captured_at": "2026-12-16T13:20:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_23.png",
+      "bytes": 687704,
+      "sha256": "4279e4204bba4405b80adf6d55a94f85a631a7d8fa212a006cf395d8b80dfaf4",
+      "captured_at": "2026-12-16T13:20:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_24.png",
+      "bytes": 661400,
+      "sha256": "a7a0e65b599ab9a2f2382e7bbe95c4e2d01ec6028e49c84ead3db80edf72fc2e",
+      "captured_at": "2026-12-16T13:20:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_25.png",
+      "bytes": 661395,
+      "sha256": "fe6a1507aaa83cdcdc5ff261470d034dc5a00f59a801746c0a335a0f4372704b",
+      "captured_at": "2026-12-16T13:20:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_26.png",
+      "bytes": 999699,
+      "sha256": "f379cf885831bcd6f364ef37bdc915e28a2b7609f7edb74cad0952fafdc97c3e",
+      "captured_at": "2026-12-16T13:20:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_27.png",
+      "bytes": 999696,
+      "sha256": "a1463025d80fbc84a2b0eefb17c0bf50153245d62cca390da3ccae63486d0b72",
+      "captured_at": "2026-12-16T13:20:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\attempt1\\M7_REC_R1_probe_28.png",
+      "bytes": 999711,
+      "sha256": "5470fa1f4dda14bcfc423e62ddc59f52905e72263f15e114e9d7d6506613e609",
+      "captured_at": "2026-12-16T13:20:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-01-idle.png",
+      "bytes": 489731,
+      "sha256": "f47499c397dbe95301f11e5257d046c7bc3789982330e9ee918549f6b21c41e8",
+      "captured_at": "2026-12-16T13:22:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-02-permission-or-listening.png",
+      "bytes": 406473,
+      "sha256": "f7e65da39b410e064613ff804815630c6fa335086331be5c2e52429b1786e522",
+      "captured_at": "2026-12-16T13:22:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-03-listening.png",
+      "bytes": 498922,
+      "sha256": "e53a7c91c242046960a3b54f94cfd749e55ca2b8721288cc431f4fd7119cab44",
+      "captured_at": "2026-12-16T13:22:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-04-mid.png",
+      "bytes": 687586,
+      "sha256": "c505f1b53805f3f278a36adbdcaf7d92762d3168f4e65bf12621d5a90fd3da74",
+      "captured_at": "2026-12-16T13:22:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-05-result.png",
+      "bytes": 687586,
+      "sha256": "c505f1b53805f3f278a36adbdcaf7d92762d3168f4e65bf12621d5a90fd3da74",
+      "captured_at": "2026-12-16T13:22:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-06-result-settled.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:22:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-07-mini.png",
+      "bytes": 687659,
+      "sha256": "06fe47d69e706ea35e5de1f8fa2bdfdde6ffaf7aa890634bae13c4bd1af40ff8",
+      "captured_at": "2026-12-16T13:23:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-08-player.png",
+      "bytes": 3387917,
+      "sha256": "daa0b74701de4e08995a5a5cfeea16b3c8a12a2f10ebf06bcefd15cda78b543e",
+      "captured_at": "2026-12-16T13:23:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-09-back-result.png",
+      "bytes": 687670,
+      "sha256": "2860a4bc1d97d4032b19bf0b94b782d3dfe0b3a08bf59f68dd56b5487d1c6e75",
+      "captured_at": "2026-12-16T13:23:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-10-diagnostics.png",
+      "bytes": 591259,
+      "sha256": "d1e6702a304666ed431426593b68f617d5f1fea888e95412953a02b0ad640a45",
+      "captured_at": "2026-12-16T13:24:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-11-diagnostics-full.png",
+      "bytes": 591259,
+      "sha256": "316831eff6cd1e881688fe4ce4602664bdeaafa6ed3863cc2373ae694a3b6204",
+      "captured_at": "2026-12-16T13:24:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_01.png",
+      "bytes": 2860242,
+      "sha256": "3cf458d3650f5638c5bd1c5fad35b792ebf97aa8e2529085f61f9b7f6681b388",
+      "captured_at": "2026-12-16T13:22:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_02.png",
+      "bytes": 489736,
+      "sha256": "7ae713360a2b79526f22fe6c84ba70294c1fe9552aaa0306d75f1ac3fc8ae591",
+      "captured_at": "2026-12-16T13:22:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_03.png",
+      "bytes": 406159,
+      "sha256": "08876f251287e68ac3dd00960d36d8584c9d275c6006f8f6cc67778769a419f0",
+      "captured_at": "2026-12-16T13:22:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_04.png",
+      "bytes": 506524,
+      "sha256": "87e522b29036d392ce5df6a64ba3483671f6d014fd92b87b6a3fdd233063c76b",
+      "captured_at": "2026-12-16T13:22:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_05.png",
+      "bytes": 512906,
+      "sha256": "8b5106e3a0312fe1bc6647b8e8f111b1cd7ba2ea04360b1d6054ed75ff294af2",
+      "captured_at": "2026-12-16T13:22:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_06.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_07.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_08.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_09.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_10.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_11.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_12.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_13.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_14.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_15.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_16.png",
+      "bytes": 688295,
+      "sha256": "11ad06ce12b7fe999bb7fd8889c916aca35f9eaf8a468b41e74abd2ea6b8898f",
+      "captured_at": "2026-12-16T13:23:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_17.png",
+      "bytes": 687655,
+      "sha256": "6b64d6d12f67a446790b55aad95968a0f6b0f63daec20413c8a6580334f8346f",
+      "captured_at": "2026-12-16T13:23:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_18.png",
+      "bytes": 687674,
+      "sha256": "1de4e9d80d5527c6fda9f0d8756f0468f3dd6b8a9a016b77049b88350e027174",
+      "captured_at": "2026-12-16T13:23:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_19.png",
+      "bytes": 3388465,
+      "sha256": "4b584188e8e5caab0e59ab8bf16b1c603240fab0537acd1f84e8819e97923185",
+      "captured_at": "2026-12-16T13:23:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_20.png",
+      "bytes": 3388482,
+      "sha256": "b8d576ade47c3b7ae4833cb9836f57127a150ab08590bdd126475998e0f58507",
+      "captured_at": "2026-12-16T13:23:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_21.png",
+      "bytes": 3387822,
+      "sha256": "8b57419a04f2b8937fcf3935ed7505f499bc2a314ab89c9fd128de6be0660e3d",
+      "captured_at": "2026-12-16T13:23:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_22.png",
+      "bytes": 687667,
+      "sha256": "3c0c99d6dbce7ccf0306dd53418fe187d93363ffa6f5cd3df80aff90579df0b3",
+      "captured_at": "2026-12-16T13:23:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_23.png",
+      "bytes": 660635,
+      "sha256": "3764e7c1bd0792f2415e824ffe0f9cfd02890a9e62c51073ec1f87e1cdebca05",
+      "captured_at": "2026-12-16T13:23:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_24.png",
+      "bytes": 660571,
+      "sha256": "9a423331cbd29541491b2c38706f0de83d4bc9233416100cd29b1d57a8665249",
+      "captured_at": "2026-12-16T13:24:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_25.png",
+      "bytes": 591262,
+      "sha256": "0c7960bdba0159b996f42e33053ae0b6913eeb66ed86f8aa69a77dcf5b90f1cf",
+      "captured_at": "2026-12-16T13:24:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_26.png",
+      "bytes": 591259,
+      "sha256": "d1e6702a304666ed431426593b68f617d5f1fea888e95412953a02b0ad640a45",
+      "captured_at": "2026-12-16T13:24:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_27.png",
+      "bytes": 591239,
+      "sha256": "2c4cbedca2b084dbcd6028a3d76e63a77cc65c5a1c4ae0af0acad71c1f962515",
+      "captured_at": "2026-12-16T13:24:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_28.png",
+      "bytes": 591259,
+      "sha256": "3ddfb02350d0a04764b7bdfa06b38f3135ae892b9c25c9de813bad81ad8bc179",
+      "captured_at": "2026-12-16T13:24:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-01-idle.png",
+      "bytes": 490642,
+      "sha256": "3341c62f36387e9612ce9f06f825e588de472336e96b2554ea4de6c61ff5cfec",
+      "captured_at": "2026-12-16T13:25:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-02-listening.png",
+      "bytes": 513574,
+      "sha256": "2cc8e4095678bfd0067a409395a697fe748db44cc3117a7f2bc9f7b01ab9498c",
+      "captured_at": "2026-12-16T13:25:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-03-mid.png",
+      "bytes": 688244,
+      "sha256": "a9fef39f9a08ec7566bceaa5c8ae3724a1f0bc8e989efea7d996b24999b4b602",
+      "captured_at": "2026-12-16T13:25:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-04-result-mid.png",
+      "bytes": 688244,
+      "sha256": "a9fef39f9a08ec7566bceaa5c8ae3724a1f0bc8e989efea7d996b24999b4b602",
+      "captured_at": "2026-12-16T13:25:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-05-result.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-06-mini.png",
+      "bytes": 687932,
+      "sha256": "0e7194d3de240eaac626a93906451fc06801ce6c62dceccc11e6a5b4d77ba6c7",
+      "captured_at": "2026-12-16T13:26:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-07-player.png",
+      "bytes": 3387083,
+      "sha256": "a6115626f569410afd31e6a0ba4650cb65edd1ec3b707a5695bab1674a0ca050",
+      "captured_at": "2026-12-16T13:26:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-08-queue-primary.png",
+      "bytes": 357894,
+      "sha256": "48a078f7c3e05424d4004ac436baae3704eb6b009dd39a78e3728e3d1cd32172",
+      "captured_at": "2026-12-16T13:26:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-08b-queue-primary-bottom.png",
+      "bytes": 352809,
+      "sha256": "c3a79f52c4a371fcb00d96142784419677796c799767db1cc7b75408b91a5e2a",
+      "captured_at": "2026-12-16T13:27:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-09-back-result.png",
+      "bytes": 686416,
+      "sha256": "5de58eab0ffaf520981f7cedf5434e39ade575213b6def35251634f0b5a7f0e5",
+      "captured_at": "2026-12-16T13:27:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-10-others.png",
+      "bytes": 1044236,
+      "sha256": "56c94db8828ee820b0b69685a268a914a5240d27b90e1e30310fa851d9d77221",
+      "captured_at": "2026-12-16T13:27:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-11-others-before-tap.png",
+      "bytes": 1044236,
+      "sha256": "114b59dff73d5adb9c673a9f6197aa22da8f9abfee922228c84572635570a8c9",
+      "captured_at": "2026-12-16T13:27:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-12-mini-other.png",
+      "bytes": 1056003,
+      "sha256": "b79ae235905f1b6c0382d5165a8f8b7781db52e45425e06faa40b1c598ff3c6b",
+      "captured_at": "2026-12-16T13:27:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-13-player-other.png",
+      "bytes": 3438851,
+      "sha256": "55427065ec91aeabc2e485e58fa5114c4a366f7ad4fe350cd900484867d47c0c",
+      "captured_at": "2026-12-16T13:27:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-14-queue-others.png",
+      "bytes": 345110,
+      "sha256": "c2b826d303cc5dd1f678d69841ec7981c0e37eddf5acde5c881df9b8312402d5",
+      "captured_at": "2026-12-16T13:27:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\m7-r2-14b-queue-others-bottom.png",
+      "bytes": 345110,
+      "sha256": "c2b826d303cc5dd1f678d69841ec7981c0e37eddf5acde5c881df9b8312402d5",
+      "captured_at": "2026-12-16T13:27:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_01.png",
+      "bytes": 2900728,
+      "sha256": "4581685260eb89026b104f0eb20ea2ebfd7ad39e1dd535a61792e4b16ba8cbe5",
+      "captured_at": "2026-12-16T13:25:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_02.png",
+      "bytes": 490651,
+      "sha256": "9407111c3c9e7cf4dd6222ebe6d987fc6292b3775e2f5fb4027b593ae3399628",
+      "captured_at": "2026-12-16T13:25:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_03.png",
+      "bytes": 504769,
+      "sha256": "f7280f5d603f5c51f4afba9b77f92bf5a9653db9fd007847df048dd2342eb5a7",
+      "captured_at": "2026-12-16T13:25:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_04.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_05.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_06.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_07.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_08.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_09.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_10.png",
+      "bytes": 688571,
+      "sha256": "6a6a43b67740075979adabea00a73b27cfcc245d4d565f552ebe3e3f8bcc4dcd",
+      "captured_at": "2026-12-16T13:26:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_11.png",
+      "bytes": 687927,
+      "sha256": "57b15b07d29cacf911d7c1fd5d502aa6fa8080a79fcc92c1d364315c5d7f5685",
+      "captured_at": "2026-12-16T13:26:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_12.png",
+      "bytes": 3387046,
+      "sha256": "c1429cb3fe271976c42e686047715c878774a773aa04d5999032f2483ec4c6ec",
+      "captured_at": "2026-12-16T13:26:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_13.png",
+      "bytes": 3387162,
+      "sha256": "645d6c26ec6db2479ac8b069be57c96c8445231d45a76e04b2a40f7ec55c3875",
+      "captured_at": "2026-12-16T13:26:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_14.png",
+      "bytes": 3388669,
+      "sha256": "1d983bdee48a0bde1af2bb8b8fbe366b17e044f8039a8e20f1523011ee15ec49",
+      "captured_at": "2026-12-16T13:26:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_15.png",
+      "bytes": 3388515,
+      "sha256": "d6d03174e5fc5d624cb8dd78817143a89e588112c1886e78159930e799a4d053",
+      "captured_at": "2026-12-16T13:26:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_16.png",
+      "bytes": 357894,
+      "sha256": "48a078f7c3e05424d4004ac436baae3704eb6b009dd39a78e3728e3d1cd32172",
+      "captured_at": "2026-12-16T13:26:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_17.png",
+      "bytes": 357894,
+      "sha256": "48a078f7c3e05424d4004ac436baae3704eb6b009dd39a78e3728e3d1cd32172",
+      "captured_at": "2026-12-16T13:26:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_18.png",
+      "bytes": 352809,
+      "sha256": "c3a79f52c4a371fcb00d96142784419677796c799767db1cc7b75408b91a5e2a",
+      "captured_at": "2026-12-16T13:27:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_19.png",
+      "bytes": 1044308,
+      "sha256": "fb94544fd6e5d699ef0b5ec1d336b18995ea7fb2102c4159c4b8435113ec1c56",
+      "captured_at": "2026-12-16T13:27:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_20.png",
+      "bytes": 1044322,
+      "sha256": "faebc9f95907aaffa729e6ab96aa202f62d2808df9fca88e3270ba735cc84ff8",
+      "captured_at": "2026-12-16T13:27:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_21.png",
+      "bytes": 1044255,
+      "sha256": "764f5449507bbd23dac2490ec8314e31a21493e1e14b888b6c9c5a98bedb64e1",
+      "captured_at": "2026-12-16T13:27:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_22.png",
+      "bytes": 1044236,
+      "sha256": "114b59dff73d5adb9c673a9f6197aa22da8f9abfee922228c84572635570a8c9",
+      "captured_at": "2026-12-16T13:27:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_23.png",
+      "bytes": 1056003,
+      "sha256": "b79ae235905f1b6c0382d5165a8f8b7781db52e45425e06faa40b1c598ff3c6b",
+      "captured_at": "2026-12-16T13:27:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_24.png",
+      "bytes": 3438851,
+      "sha256": "55427065ec91aeabc2e485e58fa5114c4a366f7ad4fe350cd900484867d47c0c",
+      "captured_at": "2026-12-16T13:27:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_25.png",
+      "bytes": 3438021,
+      "sha256": "a35ae5a68a65a7e8eedfd1b3dae7c7e04f0b09940809bba02e6381ff33ce4cf3",
+      "captured_at": "2026-12-16T13:27:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_26.png",
+      "bytes": 345110,
+      "sha256": "c2b826d303cc5dd1f678d69841ec7981c0e37eddf5acde5c881df9b8312402d5",
+      "captured_at": "2026-12-16T13:27:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_27.png",
+      "bytes": 345110,
+      "sha256": "c2b826d303cc5dd1f678d69841ec7981c0e37eddf5acde5c881df9b8312402d5",
+      "captured_at": "2026-12-16T13:27:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt1\\M7_REC_R2_probe_28.png",
+      "bytes": 345110,
+      "sha256": "c2b826d303cc5dd1f678d69841ec7981c0e37eddf5acde5c881df9b8312402d5",
+      "captured_at": "2026-12-16T13:27:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-01-idle.png",
+      "bytes": 505438,
+      "sha256": "74db31c8a17445ee9c8cc8092e65e5a47cd8947e62fe92cfcc6405b09d953e69",
+      "captured_at": "2026-12-16T13:30:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-02-listening.png",
+      "bytes": 519645,
+      "sha256": "9cb5156b8348803ba0e70f890d2dabfac7c67ba583e85944ebde15c5a0b14149",
+      "captured_at": "2026-12-16T13:30:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-03-mid.png",
+      "bytes": 699711,
+      "sha256": "0fe0b5fd0cc92bc535415a4079ecfe0a995fda4234af5d9b2a4a919a62378c35",
+      "captured_at": "2026-12-16T13:30:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-04-result-mid.png",
+      "bytes": 699711,
+      "sha256": "0fe0b5fd0cc92bc535415a4079ecfe0a995fda4234af5d9b2a4a919a62378c35",
+      "captured_at": "2026-12-16T13:30:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-05-result.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:30:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-06-mini.png",
+      "bytes": 686651,
+      "sha256": "aef21f072cf244f4b2c6df14b7c0bd08199aff5e72649c287b9a793cf2b29c59",
+      "captured_at": "2026-12-16T13:31:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-07-player.png",
+      "bytes": 3386487,
+      "sha256": "9e1871c138e3535b821413949bc056fe8420c3292315994ff11bd97734c114f5",
+      "captured_at": "2026-12-16T13:31:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-08-queue-primary.png",
+      "bytes": 355148,
+      "sha256": "7fb2698e29b87de7a8f57c034a1e979f81b5538dad303b6f8c5456ff03d078b7",
+      "captured_at": "2026-12-16T13:31:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-08b-queue-primary-bottom.png",
+      "bytes": 352309,
+      "sha256": "03b22890da8146f95a5bdee73e6723a58106cd582620352ba257e86d66bfaae8",
+      "captured_at": "2026-12-16T13:31:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-09-back-result.png",
+      "bytes": 686638,
+      "sha256": "035cec52f2a5ddec82a7b75fd87492ffa2b543a765c382de036dc3e200b43267",
+      "captured_at": "2026-12-16T13:31:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-10-others.png",
+      "bytes": 1108908,
+      "sha256": "e675997cc87cec27359055ba68580919d7acdb33fdadb15c0ef3e19e16391647",
+      "captured_at": "2026-12-16T13:32:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-11-others-before-tap.png",
+      "bytes": 1108837,
+      "sha256": "6c0267cd3ad867b2988473d0b4ee18561718e156bd6d3a48f12ee479d2c3408c",
+      "captured_at": "2026-12-16T13:32:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-12-mini-other.png",
+      "bytes": 1048058,
+      "sha256": "e2f0b916e5192e0a5d46915555a9480afa91e2c866a57f4cadfa7882306b6c00",
+      "captured_at": "2026-12-16T13:32:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-13-player-other.png",
+      "bytes": 223963,
+      "sha256": "ff772096aa2f1f3860fd5e75f02cc53007d370cf9bbe6453f2f3e3d3fefe60e3",
+      "captured_at": "2026-12-16T13:32:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-14-queue-others.png",
+      "bytes": 346806,
+      "sha256": "3beb5530809910f48e243759f153ee65d02e2b42f45f21e7be9a21b674b7300c",
+      "captured_at": "2026-12-16T13:32:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\m7-r2-14b-queue-others-bottom.png",
+      "bytes": 346806,
+      "sha256": "3beb5530809910f48e243759f153ee65d02e2b42f45f21e7be9a21b674b7300c",
+      "captured_at": "2026-12-16T13:32:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_01.png",
+      "bytes": 3042816,
+      "sha256": "6ba3ec8a8c72ee9581d7540b84623311b65c2efa86d6ccd1e44d9bd65f597243",
+      "captured_at": "2026-12-16T13:30:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_02.png",
+      "bytes": 505440,
+      "sha256": "921384c3afaa6d4cd2064dca4025f1712e8c72959f8fd2c44a9d2ead1873e022",
+      "captured_at": "2026-12-16T13:30:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_03.png",
+      "bytes": 519758,
+      "sha256": "ddc8dac25431058d0afac674070d5bbe15caffa89eb065cc2e756a09d08776a2",
+      "captured_at": "2026-12-16T13:30:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_04.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_05.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_06.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_07.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_08.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_09.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_10.png",
+      "bytes": 697848,
+      "sha256": "f74398853bf04aa676287f6f361d4362e342fd172f546f91f94fbe1add278f65",
+      "captured_at": "2026-12-16T13:31:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_11.png",
+      "bytes": 686646,
+      "sha256": "3b51711b261768a969407a1e29cf236dbffb480ff4e58c0cf9ae8ef4ae37d6b2",
+      "captured_at": "2026-12-16T13:31:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_12.png",
+      "bytes": 3385916,
+      "sha256": "1ff0fd41cf2a06388b953c55932f8820b2e82f05ab7c28ac73af95a3a6218f8f",
+      "captured_at": "2026-12-16T13:31:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_13.png",
+      "bytes": 3386029,
+      "sha256": "0bd3c7dd2527384b6d51e7fe3bc83bd1ca0651a1f86fb54d609b6d9b7034a35f",
+      "captured_at": "2026-12-16T13:31:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_14.png",
+      "bytes": 3387628,
+      "sha256": "2e0259e66993f0dea91b2dfe9100a485d549f6f5aa96273c9bd4358419b49ea4",
+      "captured_at": "2026-12-16T13:31:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_15.png",
+      "bytes": 3387633,
+      "sha256": "29b8826e655f37ec51e36beddbf43431ee88485eef27d0f6c016ee470fce5835",
+      "captured_at": "2026-12-16T13:31:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_16.png",
+      "bytes": 355148,
+      "sha256": "7fb2698e29b87de7a8f57c034a1e979f81b5538dad303b6f8c5456ff03d078b7",
+      "captured_at": "2026-12-16T13:31:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_17.png",
+      "bytes": 355148,
+      "sha256": "7fb2698e29b87de7a8f57c034a1e979f81b5538dad303b6f8c5456ff03d078b7",
+      "captured_at": "2026-12-16T13:31:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_18.png",
+      "bytes": 352309,
+      "sha256": "03b22890da8146f95a5bdee73e6723a58106cd582620352ba257e86d66bfaae8",
+      "captured_at": "2026-12-16T13:31:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_19.png",
+      "bytes": 686676,
+      "sha256": "4a881ca12a9a156303c850b481b2fac2a0789ccf66ccbf936b6eb3a63133a349",
+      "captured_at": "2026-12-16T13:31:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_20.png",
+      "bytes": 1224787,
+      "sha256": "6558640f1c9ab97f2bd90fbb05fc23e5b7998d000f6d0fe9e627b0f9437de367",
+      "captured_at": "2026-12-16T13:32:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_21.png",
+      "bytes": 1108827,
+      "sha256": "17d6e498d0dead8580ef3a2c4220f7ca1ea87f4e345074d03a4a37081ad17801",
+      "captured_at": "2026-12-16T13:32:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_22.png",
+      "bytes": 1108909,
+      "sha256": "9370ccdbd5df4e3aad98b1206a3a2e99bcb9e9acca6b35f6cf721095a32e7f81",
+      "captured_at": "2026-12-16T13:32:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_23.png",
+      "bytes": 1108898,
+      "sha256": "e514821a797f50460fdb0ade7e4294424ef0d19784568b297ae51c37dddffa38",
+      "captured_at": "2026-12-16T13:32:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_24.png",
+      "bytes": 1108910,
+      "sha256": "4684697d45392fc4959f06bcbc1f533a8cc63e7605dba30eef8f5aee244c5936",
+      "captured_at": "2026-12-16T13:32:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_25.png",
+      "bytes": 1108895,
+      "sha256": "be68ec4378d8040f8c8bfde9b9b48262eab8dac2775f6089120d32f77efef447",
+      "captured_at": "2026-12-16T13:32:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_26.png",
+      "bytes": 1048058,
+      "sha256": "e2f0b916e5192e0a5d46915555a9480afa91e2c866a57f4cadfa7882306b6c00",
+      "captured_at": "2026-12-16T13:32:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_27.png",
+      "bytes": 223961,
+      "sha256": "4a250d22be11bf61370e8bcdef42a1cb2565bab13532add06ce35405acdf3d23",
+      "captured_at": "2026-12-16T13:32:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_28.png",
+      "bytes": 224948,
+      "sha256": "e24953df0a7409b7899e77c38d12c2919be36a6216009e0ae3f10f68e843304b",
+      "captured_at": "2026-12-16T13:32:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_29.png",
+      "bytes": 346806,
+      "sha256": "3beb5530809910f48e243759f153ee65d02e2b42f45f21e7be9a21b674b7300c",
+      "captured_at": "2026-12-16T13:32:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_30.png",
+      "bytes": 346806,
+      "sha256": "3beb5530809910f48e243759f153ee65d02e2b42f45f21e7be9a21b674b7300c",
+      "captured_at": "2026-12-16T13:32:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\attempt2\\M7_REC_R2_probe_31.png",
+      "bytes": 346806,
+      "sha256": "3beb5530809910f48e243759f153ee65d02e2b42f45f21e7be9a21b674b7300c",
+      "captured_at": "2026-12-16T13:32:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-01-idle.png",
+      "bytes": 453336,
+      "sha256": "981c03862a1b1938b8a0dc8fc2df4d34a2d0e57851898d18a796ccd14392e340",
+      "captured_at": "2026-12-16T13:50:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-02-listening.png",
+      "bytes": 475481,
+      "sha256": "0491268ca28c0e69088a7a6df3a800ca0f67aed0c3ee5b86ac9e9890002edff5",
+      "captured_at": "2026-12-16T13:50:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-03-mid.png",
+      "bytes": 642340,
+      "sha256": "d093dd44770f1265cc4ea162edef3e8668743dc647c5836877a4baf568a2b7a5",
+      "captured_at": "2026-12-16T13:50:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-04-result-mid.png",
+      "bytes": 642340,
+      "sha256": "d093dd44770f1265cc4ea162edef3e8668743dc647c5836877a4baf568a2b7a5",
+      "captured_at": "2026-12-16T13:50:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-05-result.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-06-mini.png",
+      "bytes": 686251,
+      "sha256": "e390dcf2fbf35b7343d77895d1d8b225d1c802655e7de1782d2fd75f905bb15f",
+      "captured_at": "2026-12-16T13:51:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-07-player.png",
+      "bytes": 3385465,
+      "sha256": "dd492bc8f248b043f8b2f895e4c5b614357b96c985fc767d52e29d37d3ac365c",
+      "captured_at": "2026-12-16T13:51:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-08-queue-primary.png",
+      "bytes": 354889,
+      "sha256": "6a99118477a6422bd30f1a3a1c281b4cecc70d44c628221f9c1902f74acb02c1",
+      "captured_at": "2026-12-16T13:51:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-08b-queue-primary-bottom.png",
+      "bytes": 354131,
+      "sha256": "ed4e09e04627d39fafd380977e68967d67208b362aee741f9d5c95d7b58877fe",
+      "captured_at": "2026-12-16T13:52:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-09-back-result.png",
+      "bytes": 687456,
+      "sha256": "9d0ace6f9582ef09178f17b7b77d841c7dbca46c4a26770dfb241bcd5713ef17",
+      "captured_at": "2026-12-16T13:52:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-10-others.png",
+      "bytes": 1097333,
+      "sha256": "c792fce7a6367bbfd2d37952a6339f054c60fc6753b36f353fe577b18e209be7",
+      "captured_at": "2026-12-16T13:52:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-11-others-before-tap.png",
+      "bytes": 1097386,
+      "sha256": "9b2d8e0ad60ae352f4c1e51edd92d83c52b2188c9d413f304544bec480e598d6",
+      "captured_at": "2026-12-16T13:52:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-12-mini-other.png",
+      "bytes": 1036736,
+      "sha256": "e869b67459573580e5e936355162c032bbf1c1f9abe160d3420893ca29244b12",
+      "captured_at": "2026-12-16T13:52:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-13-player-other.png",
+      "bytes": 222916,
+      "sha256": "cbcca501d5201695d30327bcec444d7a2982ac0b0031fb4f4839d9c4eaffce2d",
+      "captured_at": "2026-12-16T13:52:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-14-queue-others.png",
+      "bytes": 346198,
+      "sha256": "db1b6cffbaf89685212deacf9391ce8d991bd876cfd077cc9cb8029db9cbfa09",
+      "captured_at": "2026-12-16T13:52:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-14b-queue-others-bottom.png",
+      "bytes": 346793,
+      "sha256": "e449dd95b6824837ceff1f528e1a9059b5490fb3696725d8d3dbb7fbd4f58b18",
+      "captured_at": "2026-12-16T13:53:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_01.png",
+      "bytes": 2929043,
+      "sha256": "3208c11a09316a5395d5c17d7737ac6e63a8780b67d74b698266378fc21c8efb",
+      "captured_at": "2026-12-16T13:50:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_02.png",
+      "bytes": 453336,
+      "sha256": "981c03862a1b1938b8a0dc8fc2df4d34a2d0e57851898d18a796ccd14392e340",
+      "captured_at": "2026-12-16T13:50:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_03.png",
+      "bytes": 495602,
+      "sha256": "aa36ae3c924ae7578bcf9fe29e9cc68ab33b70814316246a2e461f2a443ed686",
+      "captured_at": "2026-12-16T13:50:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_04.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_05.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_06.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_07.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_08.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_09.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_10.png",
+      "bytes": 640664,
+      "sha256": "478d48a16c86116a8c2e64365164d237a55f23f7e2a2be10104526acafff9581",
+      "captured_at": "2026-12-16T13:51:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_11.png",
+      "bytes": 686247,
+      "sha256": "8d1a75dd42e732dcf61aa921673c76845b8a35c7ac10e09ac0ccb3169a35930c",
+      "captured_at": "2026-12-16T13:51:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_12.png",
+      "bytes": 3385430,
+      "sha256": "722f7025af93b8e86cabb3178273abbce9ff5113e16ac371db89df553eef527b",
+      "captured_at": "2026-12-16T13:51:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_13.png",
+      "bytes": 3385546,
+      "sha256": "f2a9f352a48a7d2b9d287fd1e37612d2c5facd8fd0c11d4b74c98a0a60330a52",
+      "captured_at": "2026-12-16T13:51:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_14.png",
+      "bytes": 3387123,
+      "sha256": "37100d656f979481855f7299bfea4fb579c6acb74f8928cca80afd804076b7bf",
+      "captured_at": "2026-12-16T13:51:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_15.png",
+      "bytes": 3387157,
+      "sha256": "9d4b6cbfd0505b8625f3f476ee08afabaf5ee5281880ddf7c6849b53ac9a6bc0",
+      "captured_at": "2026-12-16T13:51:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_16.png",
+      "bytes": 354889,
+      "sha256": "6a99118477a6422bd30f1a3a1c281b4cecc70d44c628221f9c1902f74acb02c1",
+      "captured_at": "2026-12-16T13:51:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_17.png",
+      "bytes": 354889,
+      "sha256": "6a99118477a6422bd30f1a3a1c281b4cecc70d44c628221f9c1902f74acb02c1",
+      "captured_at": "2026-12-16T13:51:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_18.png",
+      "bytes": 354131,
+      "sha256": "ed4e09e04627d39fafd380977e68967d67208b362aee741f9d5c95d7b58877fe",
+      "captured_at": "2026-12-16T13:52:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_19.png",
+      "bytes": 687479,
+      "sha256": "22cbadf6437172547ba8f10d2fc120cdace619edbaf4ab81b0374046048283d2",
+      "captured_at": "2026-12-16T13:52:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_20.png",
+      "bytes": 1227557,
+      "sha256": "6b5673251e7ea252b247811483b5f2653519b67a0d9d6a93b4ff494803af5b73",
+      "captured_at": "2026-12-16T13:52:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_21.png",
+      "bytes": 1097407,
+      "sha256": "99f650d68a737ba298c823e061ad5653f6f0b1ae5336101ffff06181f9c474fe",
+      "captured_at": "2026-12-16T13:52:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_22.png",
+      "bytes": 1097385,
+      "sha256": "e4df2059e7d24142b128a34948c843dad169c7a2f2568d7ba9a3e56170aa294d",
+      "captured_at": "2026-12-16T13:52:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_23.png",
+      "bytes": 1097425,
+      "sha256": "1a48dfcc1a51e5015cde23f51ac17b8128b9846d935b77d83126d3132f79d139",
+      "captured_at": "2026-12-16T13:52:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_24.png",
+      "bytes": 1097402,
+      "sha256": "49c88c4926ae94230d37cc95d407249523b8a17a6162d94500d40020a82af4d4",
+      "captured_at": "2026-12-16T13:52:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_25.png",
+      "bytes": 1097378,
+      "sha256": "d9ec6a45b6250a4fb1e720d1c81891e63a966e8615fcbc366f4d6b94b5bf3b57",
+      "captured_at": "2026-12-16T13:52:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_26.png",
+      "bytes": 1036734,
+      "sha256": "0636ba7fa6e40ddaaa7cb91581d674c2e677f8b12cf85a846cd24f9b112dd8e8",
+      "captured_at": "2026-12-16T13:52:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_27.png",
+      "bytes": 222257,
+      "sha256": "ab7493df14180c6ed492592211621065fd7478b8005fd31c2f4f78e365e6a5a2",
+      "captured_at": "2026-12-16T13:52:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_28.png",
+      "bytes": 223810,
+      "sha256": "142f941e2e30537246c60af0f5ec99d5f5c1dc6bce4c744137578ba6206fc141",
+      "captured_at": "2026-12-16T13:52:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_29.png",
+      "bytes": 346198,
+      "sha256": "db1b6cffbaf89685212deacf9391ce8d991bd876cfd077cc9cb8029db9cbfa09",
+      "captured_at": "2026-12-16T13:52:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_30.png",
+      "bytes": 346198,
+      "sha256": "db1b6cffbaf89685212deacf9391ce8d991bd876cfd077cc9cb8029db9cbfa09",
+      "captured_at": "2026-12-16T13:52:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_31.png",
+      "bytes": 346198,
+      "sha256": "db1b6cffbaf89685212deacf9391ce8d991bd876cfd077cc9cb8029db9cbfa09",
+      "captured_at": "2026-12-16T13:52:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-01-idle.png",
+      "bytes": 389415,
+      "sha256": "4ddb2ced1f41ab369d5ef2283ee82c6f4dcd09099e2090efab610acafff80273",
+      "captured_at": "2026-12-16T13:36:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-02-listening.png",
+      "bytes": 424702,
+      "sha256": "cff2100e0901a77c97973be0eba28ad1f7ff80adfca36087c3fe362d4941d173",
+      "captured_at": "2026-12-16T13:36:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-03-mid.png",
+      "bytes": 319030,
+      "sha256": "b02354c362fbf01b6c67abc9461d160a366ef2dc702950d087a085dc098566fc",
+      "captured_at": "2026-12-16T13:36:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-04-result.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-05-result-settled.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-06-no-match.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_01.png",
+      "bytes": 2930654,
+      "sha256": "22df9839b6b5b9aa43f297a08870a763d3d484de74917c73a691975808050ed9",
+      "captured_at": "2026-12-16T13:36:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_02.png",
+      "bytes": 389415,
+      "sha256": "4ddb2ced1f41ab369d5ef2283ee82c6f4dcd09099e2090efab610acafff80273",
+      "captured_at": "2026-12-16T13:36:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_03.png",
+      "bytes": 441843,
+      "sha256": "0577bca788945a0d730a1238472b57d0863f4411b199a4f40ad397f19f739b4f",
+      "captured_at": "2026-12-16T13:36:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_04.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_05.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_06.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_07.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_08.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_09.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_10.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_11.png",
+      "bytes": 324932,
+      "sha256": "977732c97db5535a247f23367305c31ee0172edc4be0d2f47799e9fb8bb445cf",
+      "captured_at": "2026-12-16T13:37:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\m7-r3b-01-idle.png",
+      "bytes": 387134,
+      "sha256": "ec3ffbc20c297e99368d973735774eb614f340b15fa317950e7945d3c9f627a5",
+      "captured_at": "2026-12-16T13:43:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\m7-r3b-02-listening.png",
+      "bytes": 414868,
+      "sha256": "7afefeef4a5b5785143ffded971da1a6b6cc674708e08b3cad5498f2062120c0",
+      "captured_at": "2026-12-16T13:43:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\m7-r3b-03-capture-end.png",
+      "bytes": 545394,
+      "sha256": "2ac9b3cf1bf66952f713b323f692bb0259130374f29f43e0b63762ecd2c4d786",
+      "captured_at": "2026-12-16T13:43:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\m7-r3b-04-silent.png",
+      "bytes": 657613,
+      "sha256": "0fe69b00803c769f283a8c4b098a22360f04d24851bb3e6c1bd93084a3f5c12f",
+      "captured_at": "2026-12-16T13:43:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\m7-r3b-05-too-quiet.png",
+      "bytes": 543773,
+      "sha256": "ea839e0906b3f9f86e96b535fa9fa414b72aa07f41c38efdb04ff77cc8a61271",
+      "captured_at": "2026-12-16T13:44:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_01.png",
+      "bytes": 2928771,
+      "sha256": "9dc3ed2fb7636cf610360b051d2a2dc21daac67a6be435afee5d408fc2157f3d",
+      "captured_at": "2026-12-16T13:43:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_02.png",
+      "bytes": 387134,
+      "sha256": "ec3ffbc20c297e99368d973735774eb614f340b15fa317950e7945d3c9f627a5",
+      "captured_at": "2026-12-16T13:43:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_03.png",
+      "bytes": 436797,
+      "sha256": "4c189995f43b6a0175193397b463072f20ddffa4a6b51e1f02f000e8196bfb9e",
+      "captured_at": "2026-12-16T13:43:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_04.png",
+      "bytes": 657613,
+      "sha256": "0fe69b00803c769f283a8c4b098a22360f04d24851bb3e6c1bd93084a3f5c12f",
+      "captured_at": "2026-12-16T13:43:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_05.png",
+      "bytes": 657892,
+      "sha256": "a3f6a004b2c81d9fa4dcac8a117febea006f39f27039a484a79a541e121693e6",
+      "captured_at": "2026-12-16T13:43:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_06.png",
+      "bytes": 545269,
+      "sha256": "fc289c9892fbc08dd1a63190b0d6fd55ede3f71b0020e508207bf750221a9bed",
+      "captured_at": "2026-12-16T13:43:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_07.png",
+      "bytes": 545269,
+      "sha256": "fc289c9892fbc08dd1a63190b0d6fd55ede3f71b0020e508207bf750221a9bed",
+      "captured_at": "2026-12-16T13:43:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_08.png",
+      "bytes": 545269,
+      "sha256": "fc289c9892fbc08dd1a63190b0d6fd55ede3f71b0020e508207bf750221a9bed",
+      "captured_at": "2026-12-16T13:43:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_09.png",
+      "bytes": 545269,
+      "sha256": "fc289c9892fbc08dd1a63190b0d6fd55ede3f71b0020e508207bf750221a9bed",
+      "captured_at": "2026-12-16T13:43:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_10.png",
+      "bytes": 545269,
+      "sha256": "fc289c9892fbc08dd1a63190b0d6fd55ede3f71b0020e508207bf750221a9bed",
+      "captured_at": "2026-12-16T13:43:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-polluted\\M7_REC_R3B_probe_11.png",
+      "bytes": 543773,
+      "sha256": "ea839e0906b3f9f86e96b535fa9fa414b72aa07f41c38efdb04ff77cc8a61271",
+      "captured_at": "2026-12-16T13:44:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\m7-r3b-01-idle.png",
+      "bytes": 420649,
+      "sha256": "7870e9223b26dc61c65f0c672be51c952958c144fa77e85247de310009268bc1",
+      "captured_at": "2026-12-16T13:59:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\m7-r3b-02-listening.png",
+      "bytes": 454664,
+      "sha256": "83b61392a52716ab9391c4e7fefe27d9685ad473a41e8f080ac924b878742a8f",
+      "captured_at": "2026-12-16T13:59:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\m7-r3b-03-capture-end.png",
+      "bytes": 347688,
+      "sha256": "8b7e3bdaacf3fbecbcebf0e925c68daa94d4e63c265c6d65bc890efc4362d440",
+      "captured_at": "2026-12-16T13:59:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\m7-r3b-04-silent.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\m7-r3b-05-too-quiet.png",
+      "bytes": 354952,
+      "sha256": "0570c84612e0b7c5a6f7b35da936da854a897a7721a47d960616cf57ffeba840",
+      "captured_at": "2026-12-16T14:00:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_01.png",
+      "bytes": 2948982,
+      "sha256": "a1ccc2f10114f80a8dc43a368187d29916ef009d1b2ca52900319514a3209608",
+      "captured_at": "2026-12-16T13:59:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_02.png",
+      "bytes": 420606,
+      "sha256": "e71d1cd3f50a6864d00f0673225e928c47721653332435b7237b765b60422461",
+      "captured_at": "2026-12-16T13:59:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_03.png",
+      "bytes": 462870,
+      "sha256": "c0de4ffe9faab63235bc2f3cc531483fd51fbf346622cc69b92bf2876bb504c1",
+      "captured_at": "2026-12-16T13:59:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_04.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_05.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_06.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_07.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_08.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_09.png",
+      "bytes": 354826,
+      "sha256": "42d5a1d3247d067762a4b3bae732a46fc0f50ce6877dbe1c7aa5f1709841ac19",
+      "captured_at": "2026-12-16T13:59:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_10.png",
+      "bytes": 354952,
+      "sha256": "0570c84612e0b7c5a6f7b35da936da854a897a7721a47d960616cf57ffeba840",
+      "captured_at": "2026-12-16T14:00:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt2-nomatch\\M7_REC_R3B_probe_11.png",
+      "bytes": 354952,
+      "sha256": "0570c84612e0b7c5a6f7b35da936da854a897a7721a47d960616cf57ffeba840",
+      "captured_at": "2026-12-16T14:00:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt4-nomatch\\m7-r3b-01-idle.png",
+      "bytes": 390106,
+      "sha256": "9831341794b3021a2cd68cf14aeec3c6fccef48930128ab6c70cca1b81e1e33c",
+      "captured_at": "2026-12-16T14:19:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt4-nomatch\\m7-r3b-02-listening.png",
+      "bytes": 491485,
+      "sha256": "ab345d22b8929209200e0d8b420062b81d6f16295303cb5044064a36f8e40f43",
+      "captured_at": "2026-12-16T14:19:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt4-nomatch\\m7-r3b-03-capture-end.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt4-nomatch\\m7-r3b-04-silent.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt4-nomatch\\m7-r3b-05-too-quiet.png",
+      "bytes": 397650,
+      "sha256": "a99d34755a618721a682e54707185b9861486f073edcb54b6f60b7cf64832e89",
+      "captured_at": "2026-12-16T14:20:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-01-idle.png",
+      "bytes": 390106,
+      "sha256": "9831341794b3021a2cd68cf14aeec3c6fccef48930128ab6c70cca1b81e1e33c",
+      "captured_at": "2026-12-16T14:19:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-02-listening.png",
+      "bytes": 491485,
+      "sha256": "ab345d22b8929209200e0d8b420062b81d6f16295303cb5044064a36f8e40f43",
+      "captured_at": "2026-12-16T14:19:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-03-capture-end.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-04-silent.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-05-too-quiet.png",
+      "bytes": 397650,
+      "sha256": "a99d34755a618721a682e54707185b9861486f073edcb54b6f60b7cf64832e89",
+      "captured_at": "2026-12-16T14:20:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_01.png",
+      "bytes": 1319278,
+      "sha256": "366f6c7690c4bc80599296ad41c238586f471904d4f7aa0030d611213dc40293",
+      "captured_at": "2026-12-16T14:19:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_02.png",
+      "bytes": 390106,
+      "sha256": "9831341794b3021a2cd68cf14aeec3c6fccef48930128ab6c70cca1b81e1e33c",
+      "captured_at": "2026-12-16T14:19:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_03.png",
+      "bytes": 493409,
+      "sha256": "75364600554e980f10ada8125c3cbfd718ace226604219ab2dd3ee0109ea917c",
+      "captured_at": "2026-12-16T14:19:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_04.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_05.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_06.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_07.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_08.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_09.png",
+      "bytes": 397449,
+      "sha256": "f489dacdac35d8a6892f1a2402d4ad5a433909789d253d7e39366922da6a6b4e",
+      "captured_at": "2026-12-16T14:19:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_10.png",
+      "bytes": 397650,
+      "sha256": "a99d34755a618721a682e54707185b9861486f073edcb54b6f60b7cf64832e89",
+      "captured_at": "2026-12-16T14:20:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_11.png",
+      "bytes": 397650,
+      "sha256": "a99d34755a618721a682e54707185b9861486f073edcb54b6f60b7cf64832e89",
+      "captured_at": "2026-12-16T14:20:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0000.png",
+      "bytes": 454694,
+      "sha256": "35df50cdcb26b8e5bea8835d2aaf4ba0a90e2bf30210f023331b368667dcbb87",
+      "captured_at": "2026-12-16T14:37:32+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0015.png",
+      "bytes": 438220,
+      "sha256": "919c05a2b945ae29fd53b1958272f0d925ec814696750cd4316c527837279054",
+      "captured_at": "2026-12-16T14:37:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0030.png",
+      "bytes": 438113,
+      "sha256": "f88c3d36c5f5e365100700085873ebf2ddb31b2eb7ee4b5cef2c1e657af95f39",
+      "captured_at": "2026-12-16T14:37:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0045.png",
+      "bytes": 442084,
+      "sha256": "7524c258c1ecf8640bf189a7e9de252bcc8bbb6f790e6823a9d9bffddde833df",
+      "captured_at": "2026-12-16T14:37:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0060.png",
+      "bytes": 444389,
+      "sha256": "052c27fa971a58928717c08430ab9651b66bfd97ba757f0aeccbb33e0bc7851b",
+      "captured_at": "2026-12-16T14:37:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0075.png",
+      "bytes": 455993,
+      "sha256": "33fc371028e80d1bc931ce7e7d5acab74e9fbc990c28741d0f313323156e8f74",
+      "captured_at": "2026-12-16T14:37:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0090.png",
+      "bytes": 456471,
+      "sha256": "958ed4deb2849274f88e3578f8782ad9ec3b3000df4260871ea27595912dfd7f",
+      "captured_at": "2026-12-16T14:37:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0105.png",
+      "bytes": 456049,
+      "sha256": "724e4edcd1816afd15b318607bb4b0375c20f27e1264de577f80105a06e79aec",
+      "captured_at": "2026-12-16T14:37:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0120.png",
+      "bytes": 600064,
+      "sha256": "6eb4b2f00f2f9906f6396d09b4c6b175891d3d30949d6007bb67229485316341",
+      "captured_at": "2026-12-16T14:37:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0135.png",
+      "bytes": 609689,
+      "sha256": "37a57d9ca0401bfa164f098b5c1b9006bc10942aa35fc8959df5b9b661b1e7d6",
+      "captured_at": "2026-12-16T14:37:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0150.png",
+      "bytes": 738080,
+      "sha256": "75bc0888c02099258276489c2261716902f533b89be48e5b667215698052e510",
+      "captured_at": "2026-12-16T14:37:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0165.png",
+      "bytes": 126969,
+      "sha256": "8bd93c186422f03ee9da89e7e7ffbb726d83cd3f3282a609c425fa8c934694ce",
+      "captured_at": "2026-12-16T14:37:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0180.png",
+      "bytes": 435312,
+      "sha256": "c8b390e58c8899975bdc8232dbf63a317508e82e04a931b253ce59fe7440882d",
+      "captured_at": "2026-12-16T14:37:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0195.png",
+      "bytes": 410516,
+      "sha256": "4d4a3d031300b4310e7aa2e56f8e0de20d1368e9d369009c1378883344cb8dfa",
+      "captured_at": "2026-12-16T14:37:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0210.png",
+      "bytes": 112675,
+      "sha256": "9700ca866b69a40411e22f381d72d1b56eff5742f3e7fef8eefff3ef6171199c",
+      "captured_at": "2026-12-16T14:38:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0225.png",
+      "bytes": 107421,
+      "sha256": "69806eaf3f8ff562c5d4eeda851284004ab95d1555b5163db821755dc730cff9",
+      "captured_at": "2026-12-16T14:38:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0240.png",
+      "bytes": 437928,
+      "sha256": "c1e552c34f6be3bf0051ac1c4f270701ee3c2a35a4d43e945e55bbd094b4b2b5",
+      "captured_at": "2026-12-16T14:38:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0255.png",
+      "bytes": 454025,
+      "sha256": "9601367f1fb05fd41d65320ab6dac19f97fdfd520459f99e95ca412c41f359c4",
+      "captured_at": "2026-12-16T14:38:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0270.png",
+      "bytes": 446670,
+      "sha256": "2ec142068926a5629883f51e426e52d15b7ed7b1a80ac831ed301e31abfcce4d",
+      "captured_at": "2026-12-16T14:38:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0285.png",
+      "bytes": 448491,
+      "sha256": "1d67a11c89d889eb414bee5cecbd1f7f5dda3e234da8378baf343afacd3e805d",
+      "captured_at": "2026-12-16T14:38:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0300.png",
+      "bytes": 435115,
+      "sha256": "03ecd428d62ad070981f2ba404b1cd55bc9ef7307d02f71824769fbe622bdd7e",
+      "captured_at": "2026-12-16T14:38:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0315.png",
+      "bytes": 142850,
+      "sha256": "089527acf8950bd8c50056544e388e43d7e57252ca8128aa434e3600bc15bff4",
+      "captured_at": "2026-12-16T14:38:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0330.png",
+      "bytes": 143124,
+      "sha256": "ceedf77debf06277a781f4ccb3473b89554618bc40d43019fecba788b6e6fb11",
+      "captured_at": "2026-12-16T14:38:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0345.png",
+      "bytes": 143044,
+      "sha256": "78e4acc1b46594aaf2de7b951dfa14709aa5057734f66e0fff61015faf27dc57",
+      "captured_at": "2026-12-16T14:38:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0360.png",
+      "bytes": 143152,
+      "sha256": "3c9890a47337fefbc8c5e6f5ab8c9bb4c0de1f8e6a889115e53c28a2a40a34f8",
+      "captured_at": "2026-12-16T14:38:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0375.png",
+      "bytes": 143031,
+      "sha256": "b522badab82b0362cce22864ef0126790e69758ade56ff9a58135d39bc4d1e1f",
+      "captured_at": "2026-12-16T14:38:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0390.png",
+      "bytes": 143059,
+      "sha256": "b32e0f3df779b2feb486e81bf083b943ffdc3f9ad90f7f645564a19b53cdaebc",
+      "captured_at": "2026-12-16T14:38:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0405.png",
+      "bytes": 143122,
+      "sha256": "cff8d25cd2f11fbdb00aba487af6b8cfe2cc37920336d8b686ce3baebe6f149c",
+      "captured_at": "2026-12-16T14:38:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0420.png",
+      "bytes": 143234,
+      "sha256": "72bd71b0f01be33f897d35ca46883e2170a45aeb115fa47d8c2dc270b014ec4e",
+      "captured_at": "2026-12-16T14:38:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0435.png",
+      "bytes": 143141,
+      "sha256": "062034e7caee5140f703f49f010525f3209cca1646768151eb6f0a09e7b0af95",
+      "captured_at": "2026-12-16T14:38:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0450.png",
+      "bytes": 143199,
+      "sha256": "00066d33d8c6a81509b1d585ebda577414925a059d3e8847a512beecf893224c",
+      "captured_at": "2026-12-16T14:38:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0465.png",
+      "bytes": 143130,
+      "sha256": "3931fe5b07ff40334b9a7532c4d58b70941fc3eb0dc05026e2f3b68b3e8fc837",
+      "captured_at": "2026-12-16T14:38:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0480.png",
+      "bytes": 143195,
+      "sha256": "3a14837ccf533748c66ef516e565b686a69fa3166fc8783f7d793b17702ce534",
+      "captured_at": "2026-12-16T14:38:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0495.png",
+      "bytes": 143026,
+      "sha256": "d7d0b1337dacc79544166dd68b1440e2f88744962999b9c06aed2fa8a769d54a",
+      "captured_at": "2026-12-16T14:38:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0510.png",
+      "bytes": 143124,
+      "sha256": "6f94e9831026c5843b80feabc93a3c26a172c9ff7e5e8efda7ae01d2ef402693",
+      "captured_at": "2026-12-16T14:38:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0525.png",
+      "bytes": 143054,
+      "sha256": "dc009c2b9b7068f20b09ae5911988107f8e6994d68e0ed29887cfa0526e7ca1e",
+      "captured_at": "2026-12-16T14:38:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0540.png",
+      "bytes": 143115,
+      "sha256": "bd93708e567d73980e480d04a2e3b5ce69888c6366166e5787249854f7f9e55c",
+      "captured_at": "2026-12-16T14:38:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0555.png",
+      "bytes": 142936,
+      "sha256": "6b005dc1e9e03881285398fc9e43e21bd3cebd5400b8706b030f7c810af3822f",
+      "captured_at": "2026-12-16T14:38:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0570.png",
+      "bytes": 143107,
+      "sha256": "be8ee360f88c874b84eb04caeb773c50942f52f7eb77e7ea75ff69fb63a208a5",
+      "captured_at": "2026-12-16T14:38:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0585.png",
+      "bytes": 142984,
+      "sha256": "489e58ac3ecb7f49539c630a20e64d9b14f1a0fed4d42555f7597ea81ad082c8",
+      "captured_at": "2026-12-16T14:38:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0600.png",
+      "bytes": 143086,
+      "sha256": "4ec76292c7bf519274e788e1e6bd3f35d93b238fdbc96b7ed99791f7bb2127a6",
+      "captured_at": "2026-12-16T14:38:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0615.png",
+      "bytes": 142920,
+      "sha256": "e8dbf72244a3003ce193e7ca1b54e1bc35e3b4dd8f89b298d6a8c6fa7a3c9031",
+      "captured_at": "2026-12-16T14:38:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0630.png",
+      "bytes": 177474,
+      "sha256": "18054595f6d6e6c83e8215d9194815458962a3a2aa9669bf9e81b545b4670e06",
+      "captured_at": "2026-12-16T14:38:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0645.png",
+      "bytes": 183188,
+      "sha256": "ab4c438bc8a1f528a672de61f7873e609c688db0c97d137c1ec671e68311f4a6",
+      "captured_at": "2026-12-16T14:39:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0660.png",
+      "bytes": 175311,
+      "sha256": "0a6ee5328bc36ec761359177511babfa01d516a1865c56dc5fd7ce76d01b0f2f",
+      "captured_at": "2026-12-16T14:39:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0675.png",
+      "bytes": 183461,
+      "sha256": "48b7c6d257a7314b3269e8051ecc6beffe7c2c9ec50f2e72c0587099a850289f",
+      "captured_at": "2026-12-16T14:39:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0690.png",
+      "bytes": 181647,
+      "sha256": "4f8d444a647bd19d4e48c9c4fb51dc2f44b7df33191bdcf94ee5a1bfe4048ffa",
+      "captured_at": "2026-12-16T14:39:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0705.png",
+      "bytes": 186009,
+      "sha256": "35a177343d76a7af4dbe1a54b6659a88716c5bb86637bc9c1898e824f4077de7",
+      "captured_at": "2026-12-16T14:39:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0720.png",
+      "bytes": 184701,
+      "sha256": "967a9b77e630c7ceeeb0e0cea3a309bfdec3f25dad2f40a26fcca25923e91561",
+      "captured_at": "2026-12-16T14:39:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0735.png",
+      "bytes": 188419,
+      "sha256": "f759e6b52c067a88138a8f6fa7c68650ae85e9b10f5858ee2fa3943dcb9be39e",
+      "captured_at": "2026-12-16T14:39:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0750.png",
+      "bytes": 186840,
+      "sha256": "c726ff4e8d81b204db36d291d03f159547835ad6e6d2f36146a5931be5628996",
+      "captured_at": "2026-12-16T14:39:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0765.png",
+      "bytes": 162110,
+      "sha256": "eab5cdff24132a872fecb72db11eed0343dfd003d0673a01369ad78be17ce4be",
+      "captured_at": "2026-12-16T14:39:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0780.png",
+      "bytes": 162109,
+      "sha256": "cd0ee56fe5b3963639f824bdfdad102d909b2d2f6474dc896b4eb031e18b6af6",
+      "captured_at": "2026-12-16T14:39:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0795.png",
+      "bytes": 161898,
+      "sha256": "e423d50561df8a9fe5807015be100ea2d5e59aad155a91a080f710a74f6dd394",
+      "captured_at": "2026-12-16T14:39:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0810.png",
+      "bytes": 161868,
+      "sha256": "1718b4475510fcd13c87649059665b08c450a7bdd414ffdafc717046d4b58ef4",
+      "captured_at": "2026-12-16T14:39:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0825.png",
+      "bytes": 161746,
+      "sha256": "e93d73087dec4418a1f672f0714446adcf5563cb38d3e537e8f9dd6b77e8444b",
+      "captured_at": "2026-12-16T14:39:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0840.png",
+      "bytes": 161949,
+      "sha256": "e4a33e1db87ed10049c5ab7114b2ef8a7b6501d2eaada15893755045c06e28ee",
+      "captured_at": "2026-12-16T14:39:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0855.png",
+      "bytes": 161926,
+      "sha256": "b64b1defb79eb16e7c618107a14083487edfdafb84be6d215b029f33784015fe",
+      "captured_at": "2026-12-16T14:39:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0000.png",
+      "bytes": 279745,
+      "sha256": "33c2ef8d744009adadf4a81087be60905ef0335d611e330172e2f9074a4ff6ac",
+      "captured_at": "2026-12-16T14:47:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0015.png",
+      "bytes": 282342,
+      "sha256": "4a81c764630ec67e2f63370b59f23dfa3353ff196dd2acfd408324a64c29153c",
+      "captured_at": "2026-12-16T14:47:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0030.png",
+      "bytes": 144018,
+      "sha256": "df98c7748584b090708446d39de987a53d782d22151fb787d47d57bf639a1ca0",
+      "captured_at": "2026-12-16T14:47:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0045.png",
+      "bytes": 122303,
+      "sha256": "d12cf951295e204c1d979914a2890c60d2724a0376b39aac1395fe37b87221ad",
+      "captured_at": "2026-12-16T14:47:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0060.png",
+      "bytes": 120487,
+      "sha256": "5e22727914ad3dec540f953700e9094d4f63df39821f4abd0a668c5efc66585b",
+      "captured_at": "2026-12-16T14:47:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0075.png",
+      "bytes": 120531,
+      "sha256": "11094eba4d36b3071160663c97cc9dc8223e41a408ca5ca3b36bc3ec3119329f",
+      "captured_at": "2026-12-16T14:47:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0090.png",
+      "bytes": 135480,
+      "sha256": "244d204826612758b22f77d7a194d9ff8822b5bc29a7d74d2c57b1bea4fea069",
+      "captured_at": "2026-12-16T14:47:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0105.png",
+      "bytes": 135239,
+      "sha256": "c73b7e1c5507b0a73aeec1ada02cd6a8cbb1fc8932d3f83c823c83cab520a688",
+      "captured_at": "2026-12-16T14:47:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0120.png",
+      "bytes": 136722,
+      "sha256": "2cbd346769678b2fa79c5221636bd361af2d72cb09b0ad6081af56d0e52fc0dc",
+      "captured_at": "2026-12-16T14:47:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0135.png",
+      "bytes": 464069,
+      "sha256": "944b3c2e4ff0907c75d937d44bd31e98c8fd817e52addb19bf7608c20cbdd3be",
+      "captured_at": "2026-12-16T14:47:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0150.png",
+      "bytes": 428896,
+      "sha256": "f60697e284e56e4900e121df23aa4c31f7b7d453c10989fa33380941ee129b3d",
+      "captured_at": "2026-12-16T14:47:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0165.png",
+      "bytes": 428656,
+      "sha256": "1d76eef3436e6c10b5f8d514d3bbbeaaede5a671456d795b52e9e7f82fba14fe",
+      "captured_at": "2026-12-16T14:47:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0180.png",
+      "bytes": 118944,
+      "sha256": "68d7f5ceb35cacd69d73f9662d04ead7f7fc543b4bfeefca5d9b959cd0e115c0",
+      "captured_at": "2026-12-16T14:47:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0195.png",
+      "bytes": 118932,
+      "sha256": "7d03f45acd8fd077d62baa1c3781a27c6749a8dc94a78afae6b0a0aa3bb134d1",
+      "captured_at": "2026-12-16T14:47:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0210.png",
+      "bytes": 118963,
+      "sha256": "9741c49709dcaae51d9bedccfa78faf28544b5d0ca314eda05d5b55ed1ec8074",
+      "captured_at": "2026-12-16T14:47:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0225.png",
+      "bytes": 118987,
+      "sha256": "57ba92dfdfa05c6fd6aa33c74b4e72e0db54f98e9dca287697cb5b1ac33fd58b",
+      "captured_at": "2026-12-16T14:47:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0240.png",
+      "bytes": 118916,
+      "sha256": "bbedba496878ebbe917662bafce95e604c9590872a66b663f4c127dd069e0e55",
+      "captured_at": "2026-12-16T14:47:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0255.png",
+      "bytes": 119029,
+      "sha256": "a36e7b7026b7d5bf50c61051efdd5c05a43dd72f28bc1c4e91025660f935c2b5",
+      "captured_at": "2026-12-16T14:47:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0270.png",
+      "bytes": 155297,
+      "sha256": "f542211cc18d78eb6383c3b6c92e449b4d6a5474ca6d58ceadba11edf4593dfa",
+      "captured_at": "2026-12-16T14:47:52+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0285.png",
+      "bytes": 159906,
+      "sha256": "a53567cf016da2dc3b9378a53f7cf24f89aa659a0bd1b5c3550d897ae8d4d4cc",
+      "captured_at": "2026-12-16T14:47:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0300.png",
+      "bytes": 156452,
+      "sha256": "2abc39aa96790bbaf3924d760da0cf6283bddeecf530ce9059f8866e523c76c8",
+      "captured_at": "2026-12-16T14:47:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0315.png",
+      "bytes": 161712,
+      "sha256": "7a82b8613d6b43b1af2e88e6cf86cff21fe0f1431359bcbd86b35e7df9843a09",
+      "captured_at": "2026-12-16T14:47:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0330.png",
+      "bytes": 160372,
+      "sha256": "898f0a29311b9801972233ed3587b4122493cbadbe858398b701051836db7a0b",
+      "captured_at": "2026-12-16T14:48:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0345.png",
+      "bytes": 165389,
+      "sha256": "edace8311173ee0f4dd501d32186278c85c5afdf97c26856ff3be6630e4aa8d6",
+      "captured_at": "2026-12-16T14:48:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0360.png",
+      "bytes": 107268,
+      "sha256": "56ae721b6788b80c733e563c6c4412e1c9edc498a7a52d635ad0c89ccf5133b4",
+      "captured_at": "2026-12-16T14:48:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0375.png",
+      "bytes": 215456,
+      "sha256": "4e53e33904aba91be7fc9c03b2751ef40b42b49f77eebc03e3739e5957e14b48",
+      "captured_at": "2026-12-16T14:48:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0390.png",
+      "bytes": 195340,
+      "sha256": "cc9016a2f8dc57c1f533fd89c44209bf548c56c7c8054e80571b7f6623eaaa1c",
+      "captured_at": "2026-12-16T14:48:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0405.png",
+      "bytes": 195333,
+      "sha256": "04337c989a0125763967c9ee6ee7afab2f497fca805a9cc83e91d288cf6fbc26",
+      "captured_at": "2026-12-16T14:48:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0420.png",
+      "bytes": 195322,
+      "sha256": "673d5007dc5ba6a87f408707257a93dcbaadfb8ca6aae943e05526e301b84f60",
+      "captured_at": "2026-12-16T14:48:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0435.png",
+      "bytes": 195261,
+      "sha256": "a4d9772f92b4dbd9c879595c65e5a9da63ba4c56aff5d53da106378ea9ac37b0",
+      "captured_at": "2026-12-16T14:48:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0450.png",
+      "bytes": 195376,
+      "sha256": "0b4e77414a6600fdfd211f85886745642a4e9bdc03ec356418e3f2c4a1884983",
+      "captured_at": "2026-12-16T14:48:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0465.png",
+      "bytes": 195395,
+      "sha256": "f30caa8a02e72d7a8d53b43ec4d51e7ff02542b51aeac9aab9ea7ac50569a52a",
+      "captured_at": "2026-12-16T14:48:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0480.png",
+      "bytes": 195481,
+      "sha256": "ff05ec73d5df74b9d329678ad16b412a5b6cb04c28ee22bb3a448b1519919d62",
+      "captured_at": "2026-12-16T14:48:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0495.png",
+      "bytes": 195423,
+      "sha256": "6ec7ff8299f862b7ab377b972cef94ee3905f5ca6013bc77b13a3622c2008419",
+      "captured_at": "2026-12-16T14:48:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0510.png",
+      "bytes": 193385,
+      "sha256": "5a3cc6fae8324912d84045994c5d02acab20a558e2b0a84fb1523f48f58dc1e4",
+      "captured_at": "2026-12-16T14:48:25+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-01-idle.png",
+      "bytes": 388767,
+      "sha256": "f70f3381ced421265c6c09e664b50da9b7c55c01ad370df3be0aed28dd891a27",
+      "captured_at": "2026-12-16T14:43:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-02-no-permission.png",
+      "bytes": 397765,
+      "sha256": "56f13f40070ca7d794350a6993de98488c0a7a06423c1596226875f11a0eafe1",
+      "captured_at": "2026-12-16T14:43:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-02b-no-permission-full.png",
+      "bytes": 326839,
+      "sha256": "6cbe16200c3344915b9e781cce07768adfa4a6f0fadbc9b117a55ebcb3a5464f",
+      "captured_at": "2026-12-16T14:43:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-03-system-settings.png",
+      "bytes": 472268,
+      "sha256": "b88dff546316fbf895a7b17ef89178294efe2b658727b87e2353a1234ba1f798",
+      "captured_at": "2026-12-16T14:43:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-04-system-settings-full.png",
+      "bytes": 472268,
+      "sha256": "b88dff546316fbf895a7b17ef89178294efe2b658727b87e2353a1234ba1f798",
+      "captured_at": "2026-12-16T14:43:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_01.png",
+      "bytes": 2791099,
+      "sha256": "24ab58941120d8db988699f51ea5a57726363525d2b38dc5502f8495770cc7a7",
+      "captured_at": "2026-12-16T14:43:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_02.png",
+      "bytes": 388767,
+      "sha256": "f70f3381ced421265c6c09e664b50da9b7c55c01ad370df3be0aed28dd891a27",
+      "captured_at": "2026-12-16T14:43:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_03.png",
+      "bytes": 397765,
+      "sha256": "56f13f40070ca7d794350a6993de98488c0a7a06423c1596226875f11a0eafe1",
+      "captured_at": "2026-12-16T14:43:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_04.png",
+      "bytes": 397765,
+      "sha256": "56f13f40070ca7d794350a6993de98488c0a7a06423c1596226875f11a0eafe1",
+      "captured_at": "2026-12-16T14:43:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_05.png",
+      "bytes": 397765,
+      "sha256": "56f13f40070ca7d794350a6993de98488c0a7a06423c1596226875f11a0eafe1",
+      "captured_at": "2026-12-16T14:43:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_06.png",
+      "bytes": 326839,
+      "sha256": "6cbe16200c3344915b9e781cce07768adfa4a6f0fadbc9b117a55ebcb3a5464f",
+      "captured_at": "2026-12-16T14:43:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_07.png",
+      "bytes": 326839,
+      "sha256": "6cbe16200c3344915b9e781cce07768adfa4a6f0fadbc9b117a55ebcb3a5464f",
+      "captured_at": "2026-12-16T14:43:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_08.png",
+      "bytes": 326839,
+      "sha256": "6cbe16200c3344915b9e781cce07768adfa4a6f0fadbc9b117a55ebcb3a5464f",
+      "captured_at": "2026-12-16T14:43:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_09.png",
+      "bytes": 326839,
+      "sha256": "6cbe16200c3344915b9e781cce07768adfa4a6f0fadbc9b117a55ebcb3a5464f",
+      "captured_at": "2026-12-16T14:43:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_10.png",
+      "bytes": 472268,
+      "sha256": "b88dff546316fbf895a7b17ef89178294efe2b658727b87e2353a1234ba1f798",
+      "captured_at": "2026-12-16T14:43:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-01-settings-recognize.png",
+      "bytes": 508563,
+      "sha256": "06d7f95e66314438acceb77f0c4d0421033f773953d2831740eb01f85a9cb028",
+      "captured_at": "2026-12-16T14:49:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-02-settings-20.png",
+      "bytes": 508162,
+      "sha256": "3f360df9b65da39b92043c3e93c56d40bd30b62cccea05ec00676572dd9938bb",
+      "captured_at": "2026-12-16T14:49:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-03-recognize-20.png",
+      "bytes": 320853,
+      "sha256": "f58f7b2769f8737606cf1fafb535f394a4b51b26cf367838d60adbe79eccf9b5",
+      "captured_at": "2026-12-16T14:49:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-04-listening-2s.png",
+      "bytes": 426372,
+      "sha256": "83b8fe03238ff6a8edfff1ccbe015436e60b0392d0420d214829d2f48d9567b0",
+      "captured_at": "2026-12-16T14:49:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-05-listening-3s.png",
+      "bytes": 420620,
+      "sha256": "98e565afcf732d60d2c8d5a8d0a934b1301df31a41312fd85cb56290bc04fe11",
+      "captured_at": "2026-12-16T14:49:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-06-capture-end.png",
+      "bytes": 679045,
+      "sha256": "0bd532d96db75b764c33caca529909d7b20f30b7e50ce8b71c4281de3dfb4482",
+      "captured_at": "2026-12-16T14:50:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-07-mid.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-08-result.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-08b-result-full.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-09-diagnostics.png",
+      "bytes": 524452,
+      "sha256": "458fca2e52cda9feb5ad9e18b5d7564fe2a85a65fa394b6a713085ccc7c361ad",
+      "captured_at": "2026-12-16T14:51:10+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-10-diagnostics-full.png",
+      "bytes": 524452,
+      "sha256": "458fca2e52cda9feb5ad9e18b5d7564fe2a85a65fa394b6a713085ccc7c361ad",
+      "captured_at": "2026-12-16T14:51:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-11-settings-12.png",
+      "bytes": 506092,
+      "sha256": "5dae79d98d9f5b8950ad1d161fa80f5a14fb44ca4f35d667847f437bd332e7fe",
+      "captured_at": "2026-12-16T14:51:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-12-recognize-restored.png",
+      "bytes": 638882,
+      "sha256": "20ea066d31f48ab3d3bbd3755aedebdb87f53d68fa8ecb11760be50bc53eb775",
+      "captured_at": "2026-12-16T14:51:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_01.png",
+      "bytes": 2287968,
+      "sha256": "1ea1e437911ce102fb8beff2ddfbbe5714f6abf158a736a2df225cc6512f22f8",
+      "captured_at": "2026-12-16T14:49:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_02.png",
+      "bytes": 604783,
+      "sha256": "14afcbddb593a819f478d7339ef124ace05a5b1c05f7c80adec5a7383c5cd341",
+      "captured_at": "2026-12-16T14:49:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_03.png",
+      "bytes": 613143,
+      "sha256": "e0d439b8c29e8e8c8cfaeceec50c8652916798b29aba88d369e5e75c9262316e",
+      "captured_at": "2026-12-16T14:49:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_04.png",
+      "bytes": 525318,
+      "sha256": "a6cec32d368e328a20e34a32e537ff3b2b822210b6a3c3e6e33f933c6f3534a3",
+      "captured_at": "2026-12-16T14:49:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_05.png",
+      "bytes": 508563,
+      "sha256": "06d7f95e66314438acceb77f0c4d0421033f773953d2831740eb01f85a9cb028",
+      "captured_at": "2026-12-16T14:49:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_06.png",
+      "bytes": 508563,
+      "sha256": "06d7f95e66314438acceb77f0c4d0421033f773953d2831740eb01f85a9cb028",
+      "captured_at": "2026-12-16T14:49:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_07.png",
+      "bytes": 508162,
+      "sha256": "3f360df9b65da39b92043c3e93c56d40bd30b62cccea05ec00676572dd9938bb",
+      "captured_at": "2026-12-16T14:49:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_08.png",
+      "bytes": 320853,
+      "sha256": "f58f7b2769f8737606cf1fafb535f394a4b51b26cf367838d60adbe79eccf9b5",
+      "captured_at": "2026-12-16T14:49:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_09.png",
+      "bytes": 320853,
+      "sha256": "f58f7b2769f8737606cf1fafb535f394a4b51b26cf367838d60adbe79eccf9b5",
+      "captured_at": "2026-12-16T14:49:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_10.png",
+      "bytes": 425530,
+      "sha256": "42c5a0f70ef23336efa4dc5f6f28744921ff92f2579121437ddf06a244351058",
+      "captured_at": "2026-12-16T14:49:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_11.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_12.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_13.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_14.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_15.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_16.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_17.png",
+      "bytes": 641626,
+      "sha256": "5f72b91ce018fb420747dbef2eac2caf5aba5ea9eaa38628087b52195e9f02b2",
+      "captured_at": "2026-12-16T14:50:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_18.png",
+      "bytes": 604679,
+      "sha256": "3dd98e2cdd8497280cdddd948131cf1612b83a1d157b41598bd64804acef3d35",
+      "captured_at": "2026-12-16T14:50:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_19.png",
+      "bytes": 602768,
+      "sha256": "5a961ca70139bf98d1e1b0812a27c717c7e806c7f69441e834c887f8f1da1161",
+      "captured_at": "2026-12-16T14:51:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_20.png",
+      "bytes": 524452,
+      "sha256": "458fca2e52cda9feb5ad9e18b5d7564fe2a85a65fa394b6a713085ccc7c361ad",
+      "captured_at": "2026-12-16T14:51:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_21.png",
+      "bytes": 524452,
+      "sha256": "458fca2e52cda9feb5ad9e18b5d7564fe2a85a65fa394b6a713085ccc7c361ad",
+      "captured_at": "2026-12-16T14:51:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_22.png",
+      "bytes": 524452,
+      "sha256": "458fca2e52cda9feb5ad9e18b5d7564fe2a85a65fa394b6a713085ccc7c361ad",
+      "captured_at": "2026-12-16T14:51:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_23.png",
+      "bytes": 524452,
+      "sha256": "458fca2e52cda9feb5ad9e18b5d7564fe2a85a65fa394b6a713085ccc7c361ad",
+      "captured_at": "2026-12-16T14:51:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_24.png",
+      "bytes": 602768,
+      "sha256": "5a961ca70139bf98d1e1b0812a27c717c7e806c7f69441e834c887f8f1da1161",
+      "captured_at": "2026-12-16T14:51:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_25.png",
+      "bytes": 623234,
+      "sha256": "0ebb0e95a5a591fbd76cfe9ddd483dde68343edc6cc6f9e8d01e60c32392b7d3",
+      "captured_at": "2026-12-16T14:51:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_26.png",
+      "bytes": 517552,
+      "sha256": "d012613afda2f713fce30bcb4378d1093bf443bcaf0c89e1e8b8ed799c1c255f",
+      "captured_at": "2026-12-16T14:51:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_27.png",
+      "bytes": 505707,
+      "sha256": "ddf775a1b372c1a4a2cbd12df955edccba1bed669dfd600d2951e30bc3a76844",
+      "captured_at": "2026-12-16T14:51:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_28.png",
+      "bytes": 506092,
+      "sha256": "5dae79d98d9f5b8950ad1d161fa80f5a14fb44ca4f35d667847f437bd332e7fe",
+      "captured_at": "2026-12-16T14:51:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_29.png",
+      "bytes": 638882,
+      "sha256": "20ea066d31f48ab3d3bbd3755aedebdb87f53d68fa8ecb11760be50bc53eb775",
+      "captured_at": "2026-12-16T14:51:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-01-idle-history.png",
+      "bytes": 388890,
+      "sha256": "e6465711eaa18c5044694f775af8e497b0d5be74f18a0dac094fa099b71a2115",
+      "captured_at": "2026-12-16T14:52:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-02-listening.png",
+      "bytes": 431880,
+      "sha256": "8330e3da6f19edb994972d00bb6bc5b53a28e34f6358ecd4ae36ff09205636ff",
+      "captured_at": "2026-12-16T14:52:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-03-mid.png",
+      "bytes": 628045,
+      "sha256": "44440466679f357ba5f713eb0d061163253129d2f700be28a90a93f2f7f19c86",
+      "captured_at": "2026-12-16T14:52:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-04-mid2.png",
+      "bytes": 628348,
+      "sha256": "6f3294245d9c1b07547320c2326ff8d6401a548d3bae69714ddfc189def3c56e",
+      "captured_at": "2026-12-16T14:53:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-05-result.png",
+      "bytes": 628348,
+      "sha256": "6f3294245d9c1b07547320c2326ff8d6401a548d3bae69714ddfc189def3c56e",
+      "captured_at": "2026-12-16T14:53:21+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-06-result-full.png",
+      "bytes": 628348,
+      "sha256": "6f3294245d9c1b07547320c2326ff8d6401a548d3bae69714ddfc189def3c56e",
+      "captured_at": "2026-12-16T14:53:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-07-history.png",
+      "bytes": 1102657,
+      "sha256": "5f01882b1d58795dbdcd89f2caf16e271733d5504333db33c8821682bf8393d4",
+      "captured_at": "2026-12-16T14:53:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-08-mini.png",
+      "bytes": 1176929,
+      "sha256": "2f45c79254751651702f2a20e5ae5aca6fe1a1185015a5f8a977eac6ec7c928e",
+      "captured_at": "2026-12-16T14:53:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-09-player.png",
+      "bytes": 3544226,
+      "sha256": "0faae3b0152b82bdd1de0b167598e1e38a8c7513c071ffd9b6ea263dcaba1be8",
+      "captured_at": "2026-12-16T14:54:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\attempt1\\m7-r6a-10-queue.png",
+      "bytes": 188191,
+      "sha256": "bffa53bddf20cd490193cf910f67b843f7435c1ae3a7a119cb95cbd84d8ebfd2",
+      "captured_at": "2026-12-16T14:54:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-01-idle-history.png",
+      "bytes": 408993,
+      "sha256": "f5ad150de8d1f4a2770f465d3d67772d1f84b24611e794dbeba4672def4994e4",
+      "captured_at": "2026-12-16T15:04:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-02-listening.png",
+      "bytes": 428191,
+      "sha256": "9f9f2b5731aa0affd1c1ab407d217ef78c415fb173a2ce94b70fc1f018aea6a5",
+      "captured_at": "2026-12-16T15:04:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-03-mid.png",
+      "bytes": 651283,
+      "sha256": "5e40623e4e25f2eece003b892f64c8a5575e2f9be4239dcc91470735b263d10c",
+      "captured_at": "2026-12-16T15:04:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-04-mid2.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-05-result.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-06-result-full.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-07-history.png",
+      "bytes": 1049231,
+      "sha256": "14f58ddd36648773b9edf92766d7cab3f8c9732f971d5c8abc8dbbd885d79208",
+      "captured_at": "2026-12-16T15:05:44+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-08-mini.png",
+      "bytes": 1122321,
+      "sha256": "f0e5f5c03016f9dcca34e8d0c0e4346385bfd4cdeddd8680b0a482470bfc8924",
+      "captured_at": "2026-12-16T15:05:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-09-player.png",
+      "bytes": 3544751,
+      "sha256": "d79ad4aceea02f5889decd1c3f424a40a41dcec4e0725d998c47759af1e2b1a6",
+      "captured_at": "2026-12-16T15:06:05+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-10-queue.png",
+      "bytes": 201525,
+      "sha256": "854c43f8a829ef509149ccd4af4ac3b81f6bd82cf897ac25b61e1da8f109b65c",
+      "captured_at": "2026-12-16T15:06:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_01.png",
+      "bytes": 3158881,
+      "sha256": "4e18f245ddd5a0db7f549dd99200c7b0b7789c931868dbe08fc76630fb0ed167",
+      "captured_at": "2026-12-16T15:04:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_02.png",
+      "bytes": 408993,
+      "sha256": "f5ad150de8d1f4a2770f465d3d67772d1f84b24611e794dbeba4672def4994e4",
+      "captured_at": "2026-12-16T15:04:30+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_03.png",
+      "bytes": 337781,
+      "sha256": "846bc780ae974485ec2e1f0239c8343e4f2cf90b987efecd2a5a0a06e9e7d460",
+      "captured_at": "2026-12-16T15:04:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_04.png",
+      "bytes": 337781,
+      "sha256": "846bc780ae974485ec2e1f0239c8343e4f2cf90b987efecd2a5a0a06e9e7d460",
+      "captured_at": "2026-12-16T15:04:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_05.png",
+      "bytes": 454647,
+      "sha256": "b16a5f06eaff0860960dc093082a5e99af7ca414f2f9dd73f51e168d86e29e7a",
+      "captured_at": "2026-12-16T15:04:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_06.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_07.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_08.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_09.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_10.png",
+      "bytes": 651333,
+      "sha256": "18a3211bdc4d95d242d0571d31cf1fc222c462cad793a2e69ede365161e96773",
+      "captured_at": "2026-12-16T15:05:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_11.png",
+      "bytes": 1049231,
+      "sha256": "14f58ddd36648773b9edf92766d7cab3f8c9732f971d5c8abc8dbbd885d79208",
+      "captured_at": "2026-12-16T15:05:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_12.png",
+      "bytes": 1049231,
+      "sha256": "14f58ddd36648773b9edf92766d7cab3f8c9732f971d5c8abc8dbbd885d79208",
+      "captured_at": "2026-12-16T15:05:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_13.png",
+      "bytes": 1049231,
+      "sha256": "14f58ddd36648773b9edf92766d7cab3f8c9732f971d5c8abc8dbbd885d79208",
+      "captured_at": "2026-12-16T15:05:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_14.png",
+      "bytes": 1122313,
+      "sha256": "d7e2ed0e08b5c90e356c8ee63aa33e502baef98cb8a752eb1576581d2c383a44",
+      "captured_at": "2026-12-16T15:05:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_15.png",
+      "bytes": 3544683,
+      "sha256": "3b52ab7090e8cb1ff665fa4d164a11a45cfb0f8e1dd3a6784fcf4b6a2322d53b",
+      "captured_at": "2026-12-16T15:06:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_16.png",
+      "bytes": 3544484,
+      "sha256": "634dc8899c1424a6d51988c2661eb6e3fd3cd3edfdbd7efa41a52c268c22ea13",
+      "captured_at": "2026-12-16T15:06:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_17.png",
+      "bytes": 201525,
+      "sha256": "854c43f8a829ef509149ccd4af4ac3b81f6bd82cf897ac25b61e1da8f109b65c",
+      "captured_at": "2026-12-16T15:06:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_18.png",
+      "bytes": 201525,
+      "sha256": "854c43f8a829ef509149ccd4af4ac3b81f6bd82cf897ac25b61e1da8f109b65c",
+      "captured_at": "2026-12-16T15:06:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_19.png",
+      "bytes": 201525,
+      "sha256": "854c43f8a829ef509149ccd4af4ac3b81f6bd82cf897ac25b61e1da8f109b65c",
+      "captured_at": "2026-12-16T15:06:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-01-settings-data-before.png",
+      "bytes": 581452,
+      "sha256": "f5941772a3410c2ed1c9b465865e4318ee54748941145384fc6508afd1d8a95f",
+      "captured_at": "2026-12-16T15:07:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-02-confirm.png",
+      "bytes": 585427,
+      "sha256": "036626bd83e3433da1e6d80c9e3be1f763df3dcf028eba60be1f2d2eca9a3519",
+      "captured_at": "2026-12-16T15:07:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-03-cleared.png",
+      "bytes": 581463,
+      "sha256": "1a22ca2bc350ec461d3dd8971ab48cc92241b0f6330fac0fdc62c29fc6f42737",
+      "captured_at": "2026-12-16T15:07:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-04-recognize-empty.png",
+      "bytes": 463846,
+      "sha256": "12983778350a7e85022dd0b266c9d82eaf13f95c7ad7f177fa08fe16c114c75b",
+      "captured_at": "2026-12-16T15:07:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-05-empty-state.png",
+      "bytes": 465562,
+      "sha256": "a3ce2ba9542e529e822adddd735053b4a3bef0a62adef12909b3932ec3e557b8",
+      "captured_at": "2026-12-16T15:08:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_01.png",
+      "bytes": 3240920,
+      "sha256": "dac96e00f3738c16f136ef71e3759f074d23b95de7d0c06cd277434587005f6c",
+      "captured_at": "2026-12-16T15:07:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_02.png",
+      "bytes": 792300,
+      "sha256": "9b27c058adbddb5ed32600164bb056ccb2dbd410b2015fb9cb2b4bb4dc01f393",
+      "captured_at": "2026-12-16T15:07:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_03.png",
+      "bytes": 656477,
+      "sha256": "0dce73ec28b3126827bb81fa4528af4cfa65581ba562f4002dae92b55afa011a",
+      "captured_at": "2026-12-16T15:07:14+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_04.png",
+      "bytes": 599577,
+      "sha256": "f87015b8555829f34e5b1c91ea1235c4000c638e9c8ed3615bb8a3c53187f563",
+      "captured_at": "2026-12-16T15:07:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_05.png",
+      "bytes": 581473,
+      "sha256": "6d3dc6f1edb088ae617e3b72d43c7fa4c98cc2e98db7acf616d165a3d203aec6",
+      "captured_at": "2026-12-16T15:07:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_06.png",
+      "bytes": 581462,
+      "sha256": "d7ef52ffcd0052da5293da399bccbab41b5430ec70e36855bdd6a9950583938b",
+      "captured_at": "2026-12-16T15:07:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_07.png",
+      "bytes": 581454,
+      "sha256": "6a0df5c9e0ebbced546fa174256dd47f7b29bdeeea9ffbbe004f6103632cc8c0",
+      "captured_at": "2026-12-16T15:07:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_08.png",
+      "bytes": 585358,
+      "sha256": "93cd052760d1caea63c7627dcf4b11ed8dba7347f8e1ee98b0889ba925366e83",
+      "captured_at": "2026-12-16T15:07:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_09.png",
+      "bytes": 585424,
+      "sha256": "2c8e1a4d5d00a3ebd2c1fab240523c1c63486c0a2e96e39b66dbae18fe372f58",
+      "captured_at": "2026-12-16T15:07:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_10.png",
+      "bytes": 585425,
+      "sha256": "6f6c575e6fede3eb1b49b7fd86e8bb28d8b7d6457c774d5cb5bc18dfe47702b9",
+      "captured_at": "2026-12-16T15:07:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_11.png",
+      "bytes": 581463,
+      "sha256": "1a22ca2bc350ec461d3dd8971ab48cc92241b0f6330fac0fdc62c29fc6f42737",
+      "captured_at": "2026-12-16T15:07:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_12.png",
+      "bytes": 581378,
+      "sha256": "bd88302002e50bd64236c65c99d033b130268485e067237a9b92642206b20404",
+      "captured_at": "2026-12-16T15:07:47+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_13.png",
+      "bytes": 581460,
+      "sha256": "017c5e092a1cecde743a4445c1122d0d7f07df7ff4ca5787ad3b316af5a61a6d",
+      "captured_at": "2026-12-16T15:07:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_14.png",
+      "bytes": 463857,
+      "sha256": "ca415f25275d49e7e3e8e7b0b4a24bea12253be95eda96ec862765033329ad58",
+      "captured_at": "2026-12-16T15:07:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_15.png",
+      "bytes": 463873,
+      "sha256": "60ffcc6917f35b910e34d31f65957afcc50a194a71414e3546ae1533fbf220d2",
+      "captured_at": "2026-12-16T15:07:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_16.png",
+      "bytes": 463855,
+      "sha256": "fc7a8e587430d16862baf783816512b7f42829873406ea84c95bd3e5d0af0d83",
+      "captured_at": "2026-12-16T15:07:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_17.png",
+      "bytes": 465578,
+      "sha256": "e78fceb87d3942edbba6fc123a1524ba15075c9515ee91f4037fbab26c931325",
+      "captured_at": "2026-12-16T15:08:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-01-favorites.png",
+      "bytes": 446509,
+      "sha256": "a55a8f5275750ca88b75901a1257e90da578315a3efd8812e3194fbb1cf9ebfb",
+      "captured_at": "2026-12-16T15:08:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-02-playing.png",
+      "bytes": 305115,
+      "sha256": "d22741ea2df9e97d7896583f457789d1dbc1074db665eff5a4bd124b4d5ce66a",
+      "captured_at": "2026-12-16T15:08:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-03-recognize-idle.png",
+      "bytes": 404170,
+      "sha256": "9b90f0b71ba494e59f21145cf0322d847256a0f096fc5c0d971a540e2796176a",
+      "captured_at": "2026-12-16T15:08:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-04-listening-paused.png",
+      "bytes": 505719,
+      "sha256": "d7d993a8a5639549eabad07d4a40dfbca5ca9ce517086d60f25821986f8e860b",
+      "captured_at": "2026-12-16T15:09:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-05-cancelled.png",
+      "bytes": 488322,
+      "sha256": "35a3ffe20408b766ac47769d22cfa50dbf69873619485b11bb9298715a0aa119",
+      "captured_at": "2026-12-16T15:09:17+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-06-left-favorites.png",
+      "bytes": 305479,
+      "sha256": "1d775bf94fc446a9a8e47657ee9c6ce997f26edda72bf0f7d33b0d3a3418ca27",
+      "captured_at": "2026-12-16T15:09:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-07-back-idle.png",
+      "bytes": 404444,
+      "sha256": "c85e3578c4e7e373be501232030479af984a8646213f02c21c7fa8ef83547ffb",
+      "captured_at": "2026-12-16T15:09:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-08-player-opened.png",
+      "bytes": 227519,
+      "sha256": "ee4210303030fb14d8e79f1afc502d42dc769e369dd1b375620b6414201f72f6",
+      "captured_at": "2026-12-16T15:10:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-09-back-from-player.png",
+      "bytes": 402247,
+      "sha256": "b6dd9843a10def99b9978efa8d24c8a97efc4db80191574c87416a508945bd80",
+      "captured_at": "2026-12-16T15:10:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-10-playing-again.png",
+      "bytes": 303206,
+      "sha256": "81a280e52a4a84c21df632efa11baa58d05e2e418fd4888a63e4af5c688462be",
+      "captured_at": "2026-12-16T15:10:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-11-playing-again-2s.png",
+      "bytes": 371221,
+      "sha256": "7f2d8519b885b2f92c75c15dc1eff65ab27d9e84e43df5223803cff774514fbc",
+      "captured_at": "2026-12-16T15:10:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_01.png",
+      "bytes": 3242364,
+      "sha256": "302030ec43da9d01127b5f97cd6eb1be7883f8ab4707f527de3af95fd41180e9",
+      "captured_at": "2026-12-16T15:08:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_02.png",
+      "bytes": 446573,
+      "sha256": "5a927a7bcb5b7d1c4455cf3dec361e9b41944fb1653ae0461711158ff391720b",
+      "captured_at": "2026-12-16T15:08:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_03.png",
+      "bytes": 366156,
+      "sha256": "d6cd81e58f125fbf93077f89052306df1351cc900c48655ba2cf8d40f677da08",
+      "captured_at": "2026-12-16T15:08:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_04.png",
+      "bytes": 305114,
+      "sha256": "dfdd3c353261559daf63d600b81ae01f61126890ef0a7048cb4acbf9062d8707",
+      "captured_at": "2026-12-16T15:08:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_05.png",
+      "bytes": 305101,
+      "sha256": "0e78561aba85622a98e5287f1d3e6040ed3de59780ca81af919f8fdad55fe1ad",
+      "captured_at": "2026-12-16T15:08:56+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_06.png",
+      "bytes": 404177,
+      "sha256": "4ebbe85a3f133202b7812c60be530dc37e52366a943828274b322adb71e4b769",
+      "captured_at": "2026-12-16T15:08:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_07.png",
+      "bytes": 404292,
+      "sha256": "ff5abc43a8ba662ea40a6594e16863e2b1712c6f6a44ba30e99b9d4d1d6d5a67",
+      "captured_at": "2026-12-16T15:09:02+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_08.png",
+      "bytes": 514743,
+      "sha256": "070544249e838b487968d167cc371e3a5ffef97549ff373b02fc045bf2075554",
+      "captured_at": "2026-12-16T15:09:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_09.png",
+      "bytes": 666628,
+      "sha256": "1402c4d184aed4ee22f4fad21d5a3356ec483c95ef0cfbdcc3c78e9b0dd1de86",
+      "captured_at": "2026-12-16T15:09:12+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_10.png",
+      "bytes": 488317,
+      "sha256": "330884f6eb3be3ef1fd67b83c59c8c55c92c6fe5ed450c85046e00b6a4009d2d",
+      "captured_at": "2026-12-16T15:09:18+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_11.png",
+      "bytes": 488317,
+      "sha256": "330884f6eb3be3ef1fd67b83c59c8c55c92c6fe5ed450c85046e00b6a4009d2d",
+      "captured_at": "2026-12-16T15:09:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_12.png",
+      "bytes": 488317,
+      "sha256": "330884f6eb3be3ef1fd67b83c59c8c55c92c6fe5ed450c85046e00b6a4009d2d",
+      "captured_at": "2026-12-16T15:09:24+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_13.png",
+      "bytes": 404444,
+      "sha256": "c85e3578c4e7e373be501232030479af984a8646213f02c21c7fa8ef83547ffb",
+      "captured_at": "2026-12-16T15:09:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_14.png",
+      "bytes": 504470,
+      "sha256": "74c3ecb25bd6323c90c619b7c3df0c553a73f47b55954aead13801a762b550d9",
+      "captured_at": "2026-12-16T15:09:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_15.png",
+      "bytes": 511210,
+      "sha256": "ca3ea9e0ce1c2c05a8f14c19624ccbe71c3c0254e3633c161f39fc742b839cad",
+      "captured_at": "2026-12-16T15:09:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_16.png",
+      "bytes": 305452,
+      "sha256": "c706547920d9ddb0098c3c6aacb6cb6838ad60fc91db1ecbbe75c0523fcb6f84",
+      "captured_at": "2026-12-16T15:09:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_17.png",
+      "bytes": 404444,
+      "sha256": "c85e3578c4e7e373be501232030479af984a8646213f02c21c7fa8ef83547ffb",
+      "captured_at": "2026-12-16T15:09:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_18.png",
+      "bytes": 404444,
+      "sha256": "c85e3578c4e7e373be501232030479af984a8646213f02c21c7fa8ef83547ffb",
+      "captured_at": "2026-12-16T15:09:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_19.png",
+      "bytes": 404444,
+      "sha256": "c85e3578c4e7e373be501232030479af984a8646213f02c21c7fa8ef83547ffb",
+      "captured_at": "2026-12-16T15:09:49+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_20.png",
+      "bytes": 404444,
+      "sha256": "c85e3578c4e7e373be501232030479af984a8646213f02c21c7fa8ef83547ffb",
+      "captured_at": "2026-12-16T15:09:54+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_21.png",
+      "bytes": 495308,
+      "sha256": "706b7470d76114c3839ad516290378541c99c39e434c717c92ab46685b9f094f",
+      "captured_at": "2026-12-16T15:10:00+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_22.png",
+      "bytes": 227519,
+      "sha256": "ee4210303030fb14d8e79f1afc502d42dc769e369dd1b375620b6414201f72f6",
+      "captured_at": "2026-12-16T15:10:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_23.png",
+      "bytes": 402247,
+      "sha256": "b6dd9843a10def99b9978efa8d24c8a97efc4db80191574c87416a508945bd80",
+      "captured_at": "2026-12-16T15:10:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_24.png",
+      "bytes": 402247,
+      "sha256": "b6dd9843a10def99b9978efa8d24c8a97efc4db80191574c87416a508945bd80",
+      "captured_at": "2026-12-16T15:10:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_25.png",
+      "bytes": 402247,
+      "sha256": "b6dd9843a10def99b9978efa8d24c8a97efc4db80191574c87416a508945bd80",
+      "captured_at": "2026-12-16T15:10:15+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_26.png",
+      "bytes": 402247,
+      "sha256": "b6dd9843a10def99b9978efa8d24c8a97efc4db80191574c87416a508945bd80",
+      "captured_at": "2026-12-16T15:10:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_27.png",
+      "bytes": 303206,
+      "sha256": "81a280e52a4a84c21df632efa11baa58d05e2e418fd4888a63e4af5c688462be",
+      "captured_at": "2026-12-16T15:10:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-01-discover.png",
+      "bytes": 2931873,
+      "sha256": "302b63a9e1dc7b6a8d001c2d76790cc6c66c808323bdbadd446dcdf3d5705475",
+      "captured_at": "2026-12-16T15:11:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-02-favorites.png",
+      "bytes": 301615,
+      "sha256": "ac42273b5425aa937aff70b94a5c6f5f2f67f1b1b40357fa45f08021463d7b3d",
+      "captured_at": "2026-12-16T15:11:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-03-downloads.png",
+      "bytes": 374268,
+      "sha256": "c4116e3e5cfadd2f0f925f4730699bf2673835267e2705e778081fd75722f4dd",
+      "captured_at": "2026-12-16T15:11:34+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-04-recognize-light.png",
+      "bytes": 400544,
+      "sha256": "a85f5b2c4119c6917808caec8814e67251a149b94ccfe47b987179d547b6e142",
+      "captured_at": "2026-12-16T15:11:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-05-settings-dark.png",
+      "bytes": 602020,
+      "sha256": "96d70a08da45b1c490c2cbfdbca9aa972832fcb0bcea21728b8ba7a95a1b737e",
+      "captured_at": "2026-12-16T15:12:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-06-recognize-dark.png",
+      "bytes": 401615,
+      "sha256": "0ad8bce260d5fb974d306068dee8e2b48716409cacd9d0f734f5c6865eb0f2b8",
+      "captured_at": "2026-12-16T15:12:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-07-settings-restored.png",
+      "bytes": 600487,
+      "sha256": "d14a91b1f5a218cef74550b190053f4ba429595c98306655115c3fdf72193bc4",
+      "captured_at": "2026-12-16T15:12:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-08-playing.png",
+      "bytes": 302724,
+      "sha256": "6b89508b5c530fc84ba3d7566731c7c27b5370c87961f91f10201a12454ba02d",
+      "captured_at": "2026-12-16T15:12:28+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-09-player.png",
+      "bytes": 224725,
+      "sha256": "c4ad3b99ea4150e0e1eb0c7a930db2ea1d5d6619b1b0518e9b73db1cd27fdc75",
+      "captured_at": "2026-12-16T15:12:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-10-player-modes.png",
+      "bytes": 224792,
+      "sha256": "5c3ceedc3774028d27dfe2368e79dedd407789ebb96c37f6d4f6358987ead7d7",
+      "captured_at": "2026-12-16T15:12:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-11-back-favorites.png",
+      "bytes": 302726,
+      "sha256": "3e6bca8091751c618169db5de26c408bc3f0e5d18e2f061402b463a35b287686",
+      "captured_at": "2026-12-16T15:12:48+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\attempt1\\m7-r8-12-settings-data.png",
+      "bytes": 523078,
+      "sha256": "88cd20ed3e9ff022d8f450c092ae16d3154f50b05a4d740c9206f585e2b0f0b4",
+      "captured_at": "2026-12-16T15:13:19+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-01-discover.png",
+      "bytes": 2924563,
+      "sha256": "5147b9e75839b37b3449b100f3bb9f534f8ba79119212fbc3fabf803ffb1b93c",
+      "captured_at": "2026-12-16T15:14:39+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-02-favorites.png",
+      "bytes": 302351,
+      "sha256": "c7a7076481ade2be40fcc4a3947bb6e7eb497b6117c269687dd2845e0c04723d",
+      "captured_at": "2026-12-16T15:14:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-03-downloads.png",
+      "bytes": 375028,
+      "sha256": "bc2bca9c9634785f3468ceaca03b2e6f59e501d3663a021b5199477fc05952b9",
+      "captured_at": "2026-12-16T15:14:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-04-recognize-light.png",
+      "bytes": 402040,
+      "sha256": "c30c496e7ff466b7ece1ecc5b3ef5124a9c4fda67207ad81144991ddde27b96b",
+      "captured_at": "2026-12-16T15:15:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-05-settings-dark.png",
+      "bytes": 602767,
+      "sha256": "98665dad2b184a1a09ad61a6fdd6883ef85c303b67deb6b9ee9cb75f2be1f795",
+      "captured_at": "2026-12-16T15:15:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-06-recognize-dark.png",
+      "bytes": 402010,
+      "sha256": "679ebb5fc3166d177be7f7340f23b3268e359f807ba123398f1c09114fa7c98f",
+      "captured_at": "2026-12-16T15:15:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-07-settings-restored.png",
+      "bytes": 601205,
+      "sha256": "2f65b3d217cd139027c7f19288e843dcfbe719b0cdc2033bc45f07a400a54a34",
+      "captured_at": "2026-12-16T15:15:42+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-08-playing.png",
+      "bytes": 303196,
+      "sha256": "fbee4aea59ea936d398b2c77db6b7ebff96bbe9e957ee30478c3e36b85338ef9",
+      "captured_at": "2026-12-16T15:15:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-09-player.png",
+      "bytes": 225257,
+      "sha256": "eaf9a5d1b3c409fe025bd339488bcdc78911128fa1ac4827bfdbc43773a93a80",
+      "captured_at": "2026-12-16T15:15:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-10-player-modes.png",
+      "bytes": 226056,
+      "sha256": "ad554c7e36dd5cfc5f633b3fd987125b8ca449e70be6eafdf315b1d6c7f4347f",
+      "captured_at": "2026-12-16T15:16:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-11-back-favorites.png",
+      "bytes": 303726,
+      "sha256": "b723ffc993845f8f81d662822179b973c0a10418566434e0f6c8946eb22134b5",
+      "captured_at": "2026-12-16T15:16:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-12-settings-data.png",
+      "bytes": 450766,
+      "sha256": "0b59f4b922ec5363e553949498e1b93b46fc9ca90c814f8f26fd7f8cdcc554b0",
+      "captured_at": "2026-12-16T15:16:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_01.png",
+      "bytes": 3047364,
+      "sha256": "5f2f8a8f05e17d931675c41421d7d47cce1d3937250f41c9a8263511b1de5fc7",
+      "captured_at": "2026-12-16T15:14:40+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_02.png",
+      "bytes": 2875064,
+      "sha256": "1bbb2d325b233ae2a8665baa2e08390895cf52649422a2ee74d4c8f07f130bf7",
+      "captured_at": "2026-12-16T15:14:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_03.png",
+      "bytes": 302348,
+      "sha256": "3a7a227e6ff950c9a861f912f6ec64a2ec2aab762ab5ad3823c418e166c7f1aa",
+      "captured_at": "2026-12-16T15:14:50+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_04.png",
+      "bytes": 302349,
+      "sha256": "4e044c73dfa80f05023ee7c6417f22e4fff291b3ef96b8ed043b763f8d74b706",
+      "captured_at": "2026-12-16T15:14:53+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_05.png",
+      "bytes": 302341,
+      "sha256": "ccf7363edcc828eaffd46c57638abcb8bc5d35124cb06a0cc3cd4c62a4b3ef7a",
+      "captured_at": "2026-12-16T15:14:55+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_06.png",
+      "bytes": 374985,
+      "sha256": "4aa4104a5e8b40e46ddc572c2821a50ea4e76ea0e22808fe78d224cb47584692",
+      "captured_at": "2026-12-16T15:14:58+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_07.png",
+      "bytes": 375989,
+      "sha256": "ea877f88d1c329e51e6aa7a968887171bb99e5f4bc54d7ecff99596d3e6120ad",
+      "captured_at": "2026-12-16T15:15:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_08.png",
+      "bytes": 402040,
+      "sha256": "c30c496e7ff466b7ece1ecc5b3ef5124a9c4fda67207ad81144991ddde27b96b",
+      "captured_at": "2026-12-16T15:15:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_09.png",
+      "bytes": 402054,
+      "sha256": "3e31a12b074fb4f4aaebcdc670864a85c444989b5e3af7457e1d08ad06b63f26",
+      "captured_at": "2026-12-16T15:15:07+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_10.png",
+      "bytes": 402041,
+      "sha256": "574e156e1ab6d1ae0489f128334b9eb9902c37b653635be63f530a467c2b3660",
+      "captured_at": "2026-12-16T15:15:09+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_11.png",
+      "bytes": 402036,
+      "sha256": "a3c035c1b318d0ef3503f2b410abe284e777402a9a3aa952ed0e053dc277623d",
+      "captured_at": "2026-12-16T15:15:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_12.png",
+      "bytes": 402043,
+      "sha256": "dd9beebc4729889158aea5a1588db625d29459a0eb726688bbe2a1a8d1a0aac9",
+      "captured_at": "2026-12-16T15:15:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_13.png",
+      "bytes": 402052,
+      "sha256": "85d87e2d2a20f903dd44fdf8d0e2603b1071abbae972c00c1fab33dbd824a673",
+      "captured_at": "2026-12-16T15:15:20+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_14.png",
+      "bytes": 601200,
+      "sha256": "df631d26bfe8c697609cad2958cd4a3215afbafd8b1ea76e9494126161564d86",
+      "captured_at": "2026-12-16T15:15:23+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_15.png",
+      "bytes": 602784,
+      "sha256": "9ccc1d8466fcbf485a1403cd8b57453358fe5c065e9434de2813671f06c2fe6f",
+      "captured_at": "2026-12-16T15:15:26+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_16.png",
+      "bytes": 402010,
+      "sha256": "679ebb5fc3166d177be7f7340f23b3268e359f807ba123398f1c09114fa7c98f",
+      "captured_at": "2026-12-16T15:15:29+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_17.png",
+      "bytes": 402006,
+      "sha256": "44dadfffa9fad204cb8ec5f7558d2a94e73daf028cea6d9e9863f5c165feaef7",
+      "captured_at": "2026-12-16T15:15:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_18.png",
+      "bytes": 402021,
+      "sha256": "e7c14fa085c70fa6ed46e7d2a46384f6ac016b8e39ea6363ba9f32987e88c9e0",
+      "captured_at": "2026-12-16T15:15:33+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_19.png",
+      "bytes": 402008,
+      "sha256": "30625a139b8daab4f11677c66b9593e9fe3d12e4a59ea8d93604f4ff9d78c743",
+      "captured_at": "2026-12-16T15:15:36+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_20.png",
+      "bytes": 402018,
+      "sha256": "5968487473678642037f29f0befc1addefcb3f1c7fc2758de2ad97ff38b493c3",
+      "captured_at": "2026-12-16T15:15:38+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_21.png",
+      "bytes": 602782,
+      "sha256": "7e363307513eb995b74402514ca0b116fb36cedd546411047887bdfd9a89795a",
+      "captured_at": "2026-12-16T15:15:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_22.png",
+      "bytes": 601188,
+      "sha256": "03012dc865633a407907fd8929aa38dd6ce7881290a6e1da181cf7ed2bd271cd",
+      "captured_at": "2026-12-16T15:15:43+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_23.png",
+      "bytes": 303195,
+      "sha256": "fe80743d629614cdab96e71ccf755e236641eee50d439e89920c386c9d488f8c",
+      "captured_at": "2026-12-16T15:15:46+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_24.png",
+      "bytes": 303197,
+      "sha256": "856001f4f824e8630456c93c34c0773c119497ee74635c64bfb12862c76daa7c",
+      "captured_at": "2026-12-16T15:15:51+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_25.png",
+      "bytes": 224610,
+      "sha256": "295f000b8832a511c11cd4e9e6098b45ca6a9bd796a7a6f22ce97069a8f6acfd",
+      "captured_at": "2026-12-16T15:15:59+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_26.png",
+      "bytes": 225422,
+      "sha256": "182e687215f9bdc8c27337e5084a88640af94b0967d5b456e0beadff7ad62631",
+      "captured_at": "2026-12-16T15:16:01+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_27.png",
+      "bytes": 228390,
+      "sha256": "6ee33d6da319393941e8721c7af9ec42378d2b8a8388e029f83819af9b84471f",
+      "captured_at": "2026-12-16T15:16:03+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_28.png",
+      "bytes": 228368,
+      "sha256": "d6ab4cf18e1092443847a9831fa78266632dff25cc8db04ff0e1b6251373360e",
+      "captured_at": "2026-12-16T15:16:04+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_29.png",
+      "bytes": 225107,
+      "sha256": "3082b707b1cdae40e9a3b123bd568ac82cd8fdf11d49a9e5a2241dffe7cd863f",
+      "captured_at": "2026-12-16T15:16:06+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_30.png",
+      "bytes": 225880,
+      "sha256": "ac36d2c860ba7a7b0e06b916610c760aa4c470a4ad07ecad9579ed9192b9f44f",
+      "captured_at": "2026-12-16T15:16:08+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_31.png",
+      "bytes": 303741,
+      "sha256": "5334e7452a853b4bc7eb2d41b47ea79ffddd529290b3f7b88b177dd04b397ad9",
+      "captured_at": "2026-12-16T15:16:11+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_32.png",
+      "bytes": 303722,
+      "sha256": "4ff211270c6a4c86a415b133461a86f2e53d4679ce487ee6a273444337b9218e",
+      "captured_at": "2026-12-16T15:16:13+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_33.png",
+      "bytes": 602027,
+      "sha256": "d6fd863125f92fe64b9646617e5c6a5ae818d375d06b75fc1e5c4281762055c6",
+      "captured_at": "2026-12-16T15:16:16+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_34.png",
+      "bytes": 618061,
+      "sha256": "42b3227c6de74aefa093c019864774a6b97ca7b97b60cda021d3c1204ec8d836",
+      "captured_at": "2026-12-16T15:16:22+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_35.png",
+      "bytes": 574070,
+      "sha256": "6bba224e08c2f37fbc78237e2aa7329d7205f059d0471e731881322fb8086089",
+      "captured_at": "2026-12-16T15:16:27+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_36.png",
+      "bytes": 568494,
+      "sha256": "5b00d26ef9e657f18bc3e72b79001d5b8e354587bf34035db3f0bbbae343400c",
+      "captured_at": "2026-12-16T15:16:31+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_37.png",
+      "bytes": 568448,
+      "sha256": "b2e025a59434c5eee739389298922ec31ed1a72c48d55b0e0164b7a969069b2a",
+      "captured_at": "2026-12-16T15:16:35+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_38.png",
+      "bytes": 568508,
+      "sha256": "3eace024ffbff7cb31b97d4240b33bd5acf286b59a56160018b958a1a34334b1",
+      "captured_at": "2026-12-16T15:16:37+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_39.png",
+      "bytes": 453217,
+      "sha256": "7cdb354591c4268275ff62afd37ef5366a80e5bdd45aec68dfafe49f80dda4b2",
+      "captured_at": "2026-12-16T15:16:41+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_40.png",
+      "bytes": 450766,
+      "sha256": "0b59f4b922ec5363e553949498e1b93b46fc9ca90c814f8f26fd7f8cdcc554b0",
+      "captured_at": "2026-12-16T15:16:45+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_41.png",
+      "bytes": 450691,
+      "sha256": "97bda8e9c769ecaa0373724df39b541c02fe3ec9d0860e87792576a2e28fedef",
+      "captured_at": "2026-12-16T15:16:47+00:00"
     }
   ],
   "declarations": {
@@ -3589,38 +7579,38 @@
   "ci": {
     "ok": true,
     "workflow": "iOS v3",
-    "run_number": 66,
-    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49774895469",
-    "head_sha": "099da8fb159dcfd29ff4945a22a8b0ddaa195535",
+    "run_number": 67,
+    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49835533045",
+    "head_sha": "2391140b9872d4ee65447cbb3af55d6dd3944d2a",
     "conclusion": "success",
     "jobs": [
       {
-        "name": "simulator（空壳五 Tab + A-1 演练）",
+        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-16T10:46:58Z",
-        "completed_at": "2026-12-16T12:10:38Z"
-      },
-      {
-        "name": "ipa（未签名壳包 + 版本/嵌入闸）",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-16T10:30:59Z",
-        "completed_at": "2026-12-16T10:36:25Z"
+        "started_at": "2026-12-16T15:39:30Z",
+        "completed_at": "2026-12-16T15:41:03Z"
       },
       {
         "name": "logic（swift test + 测试数基线）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-16T10:26:41Z",
-        "completed_at": "2026-12-16T10:30:53Z"
+        "started_at": "2026-12-16T15:44:31Z",
+        "completed_at": "2026-12-16T15:47:39Z"
       },
       {
-        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
+        "name": "ipa（未签名壳包 + 版本/嵌入闸）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-16T10:26:41Z",
-        "completed_at": "2026-12-16T10:28:30Z"
+        "started_at": "2026-12-16T15:47:42Z",
+        "completed_at": "2026-12-16T15:52:55Z"
+      },
+      {
+        "name": "simulator（空壳五 Tab + A-1 演练）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-16T15:47:42Z",
+        "completed_at": "2026-12-16T17:02:44Z"
       }
     ]
   }
