@@ -1,0 +1,314 @@
+{
+  "case": "M6_DISC_D12",
+  "captured_at": "2026-12-16T00:47:02+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d12-title",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "d12-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.0941, 0.0955]）"
+    },
+    {
+      "id": "d12-search-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索歌曲",
+        "id": "d12-search-entry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3253, 0.1498]）"
+    },
+    {
+      "id": "d12-artists",
+      "step": {
+        "t": "expect_text",
+        "text": "歌手大全",
+        "id": "d12-artists"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌手大全」（歌手大全 @[0.1315, 0.4231]）"
+    },
+    {
+      "id": "d12-artists-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我歌手",
+        "id": "d12-artists-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我歌手」（8712位·酷我歌手 @[0.1705, 0.4442]）"
+    },
+    {
+      "id": "d12-no-myplaylists",
+      "step": {
+        "t": "expect_no_text",
+        "text": "我的歌单",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d12-no-myplaylists"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「我的歌单」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d12-no-guess",
+      "step": {
+        "t": "expect_no_text",
+        "text": "猜你喜欢",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d12-no-guess"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「猜你喜欢」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d12-no-editor",
+      "step": {
+        "t": "expect_no_text",
+        "text": "编辑精选",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d12-no-editor"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「编辑精选」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d12-no-recent",
+      "step": {
+        "t": "expect_no_text",
+        "text": "最近播放",
+        "region": [
+          0.0,
+          0.4,
+          1.0,
+          1.0
+        ],
+        "id": "d12-no-recent"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「最近播放」；本屏 OCR: 歌手大全 / 查看全部 / 8712位·酷我歌手 / 林俊杰 / 周杰伦 / 梁静茹"
+    },
+    {
+      "id": "d12-no-failure",
+      "step": {
+        "t": "expect_no_text",
+        "text": "网络不可用",
+        "id": "d12-no-failure"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「网络不可用」；本屏 OCR: 00:45 / 484 / 发现 / 搜索歌曲、歌手、专辑 / 编辑精选最新k-pop热歌，每周更新 / 一周韩语上新→"
+    },
+    {
+      "id": "d12-no-stale",
+      "step": {
+        "t": "expect_no_text",
+        "text": "刚才没刷新成功",
+        "id": "d12-no-stale"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「刚才没刷新成功」；本屏 OCR: 00:45 / 484 / 发现 / 搜索歌曲、歌手、专辑 / 编辑精选最新欧美热歌，每周更新 / 一周欧美上新→"
+    },
+    {
+      "id": "d12-scroll-new",
+      "step": {
+        "id": "d12-scroll-new"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「最新单曲」@y=0.63"
+    },
+    {
+      "id": "d12-new-module",
+      "step": {
+        "t": "expect_text",
+        "text": "最新单曲",
+        "id": "d12-new-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最新单曲」（最新单曲 @[0.1306, 0.6309]）"
+    },
+    {
+      "id": "d12-new-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我每日新歌",
+        "id": "d12-new-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我每日新歌」（酷我每日新歌·每日更新 @[0.2082, 0.652]）"
+    },
+    {
+      "id": "d12-scroll-kuwo",
+      "step": {
+        "id": "d12-scroll-kuwo"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「酷我热歌榜」@y=0.47"
+    },
+    {
+      "id": "d12-kuwo-module",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我热歌榜",
+        "id": "d12-kuwo-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我热歌榜」（酷我热歌榜 @[0.1539, 0.4304]）"
+    },
+    {
+      "id": "d12-kuwo-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我官方榜",
+        "id": "d12-kuwo-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我官方榜」（酷我官方榜·每日更新 @[0.1934, 0.4517]）"
+    },
+    {
+      "id": "d12-scroll-netease",
+      "step": {
+        "id": "d12-scroll-netease"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「网易热歌榜」@y=0.52"
+    },
+    {
+      "id": "d12-netease-module",
+      "step": {
+        "t": "expect_text",
+        "text": "网易热歌榜",
+        "id": "d12-netease-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易热歌榜」（网易热歌榜 @[0.1548, 0.4482]）"
+    },
+    {
+      "id": "d12-netease-source",
+      "step": {
+        "t": "expect_text",
+        "text": "网易官方榜",
+        "id": "d12-netease-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「网易官方榜」（网易官方榜·每日更新 @[0.1934, 0.4693]）"
+    },
+    {
+      "id": "d12-scroll-bili",
+      "step": {
+        "id": "d12-scroll-bili"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「Bilibili全站音乐榜」@y=0.49"
+    },
+    {
+      "id": "d12-bili-module",
+      "step": {
+        "t": "expect_text",
+        "text": "Bilibili全站音乐榜",
+        "id": "d12-bili-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「Bilibili全站音乐榜」（Bilibili全站音乐榜 @[0.2201, 0.4014]）"
+    },
+    {
+      "id": "d12-bili-viewall",
+      "step": {
+        "t": "expect_text",
+        "text": "查看全部",
+        "id": "d12-bili-viewall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「查看全部」（查看全部 @[0.8936, 0.4102]）"
+    },
+    {
+      "id": "d12-scroll-square",
+      "step": {
+        "id": "d12-scroll-square"
+      },
+      "ok": true,
+      "detail": "第 2 屏找到「歌单广场」@y=0.44"
+    },
+    {
+      "id": "d12-square-module",
+      "step": {
+        "t": "expect_text",
+        "text": "歌单广场",
+        "id": "d12-square-module"
+      },
+      "ok": true,
+      "detail": "屏幕上有「歌单广场」（歌单广场 @[0.1315, 0.377]）"
+    },
+    {
+      "id": "d12-square-source",
+      "step": {
+        "t": "expect_text",
+        "text": "酷我歌单",
+        "id": "d12-square-source"
+      },
+      "ok": true,
+      "detail": "屏幕上有「酷我歌单」（1758张·酷我歌单 @[0.1713, 0.3981]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-01-top.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_01.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_02.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_03.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_04.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_05.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_06.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_07.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_08.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_09.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_10.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_11.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-02-new.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_12.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_13.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_14.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_15.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-03-kuwo.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_16.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_17.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_18.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_19.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_20.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-04-netease.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_21.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_22.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_23.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_24.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_25.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-05-bili.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_26.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_27.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_28.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_29.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_30.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-06-square.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_31.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\M6_DISC_D12_probe_32.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-07-netease-subrow.png",
+    "evidence\\v3-M6\\device\\discover\\d12\\m6-d12-08-bottom.png"
+  ]
+}
