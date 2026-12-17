@@ -161,6 +161,12 @@ final class RecognizeEngineTests: XCTestCase {
         XCTAssertTrue(events.contains("recognize.history:written"))
         XCTAssertFalse(events.contains { $0.hasPrefix("recognize.channel.") },
                        "channel 事件归 adapter；engine 不重复记")
+        let earlyCapture = events.first { $0.hasPrefix("recognize.capture.early:peak=") }
+        XCTAssertNotNil(earlyCapture, "6s 早问前记录捕获画像（有声样本，供真机标定）")
+        XCTAssertTrue(earlyCapture?.contains("active=1.00") ?? false,
+                      "6s 快照（2s 采集裁首尾后 1s）在新门槛下全有效：\(earlyCapture ?? "nil")")
+        XCTAssertFalse(events.contains { $0.hasPrefix("recognize.capture:") },
+                       "早命中不录满、不记满时长画像")
 
         let requests = await harness.search.requests
         XCTAssertEqual(requests.count, 2)
@@ -375,11 +381,16 @@ final class RecognizeEngineTests: XCTestCase {
         XCTAssertTrue(events.contains("recognize.early.kugou:skip-silent"))
         XCTAssertTrue(events.contains("recognize.fail:tooQuiet"))
         XCTAssertTrue(events.contains { $0.hasPrefix("recognize.capture:peak=") },
-                      "诊断页应记录捕获出的 peak/rms/active，供真机标定")
+                      "诊断页应记录捕获出的 peak/rms/active/wmed/wmax/探针秒数，供真机标定")
+        XCTAssertTrue(events.contains { $0.hasPrefix("recognize.capture.early:peak=") },
+                      "6s 早问前的同一套画像也要记（安静时同样可标定）")
         XCTAssertFalse(events.contains("recognize.capture.failed:short"))
 
-        // 窗 RMS 刚过门槛（量化后 132/32767 ≈ 0.00403）且持续 12s → 不算太小声，满时长走双通道（全空 → noMatch）。
-        let boundary = RecognizeFixture.snapshot(seconds: 12, amplitude: Double(132) / 32767.0)
+        // 窗 RMS 刚过门槛（量化：门槛×32767 向下取整 +1，新门槛 0.010 下即 328/32767 ≈ 0.01001）且持续 12s
+        // → 不算太小声，满时长走双通道（全空 → noMatch）。
+        let boundarySteps = Int((Double(RecognizePolicies.silenceWindowRMSThreshold) * 32767.0).rounded(.down)) + 1
+        let boundaryAmplitude = Double(boundarySteps) / 32767.0
+        let boundary = RecognizeFixture.snapshot(seconds: 12, amplitude: boundaryAmplitude)
         let boundaryHarness = RecognizeHarnessFactory.make(
             earlySnapshot: quietEarly,
             finalSnapshot: boundary,
@@ -432,6 +443,43 @@ final class RecognizeEngineTests: XCTestCase {
         let events = harness.diagnostics.recorded
         XCTAssertTrue(events.contains("recognize.early.kugou:skip-silent"))
         XCTAssertFalse(events.contains("recognize.early.kugou:miss"))
+    }
+
+    /// 真机 r3b 二次标定的回归画像：安静房间实测底噪 rms≈0.0052（旧门槛 0.004 时 active=11.63s、peak=0.0196）。
+    /// 新门槛 0.010 下：6s 与 12s 都判静音 → 不发任何通道请求；两套诊断画像都带窗口分布与多门槛有效秒数。
+    func testQuietRoomCalibrationProfileSkipsChannelsAndRecordsDistribution() async {
+        let early = RecognizeFixture.snapshot(seconds: 2, amplitude: 0.0052)
+        let full = RecognizeFixture.snapshot(seconds: 12, amplitude: 0.0052)
+        let harness = RecognizeHarnessFactory.make(
+            earlySnapshot: early,
+            finalSnapshot: full,
+            kugouResults: [.success([])],
+            neteaseResults: [.success([])])
+        await harness.engine.start(seconds: 12)
+
+        let state = await harness.engine.state()
+        XCTAssertEqual(state, .failed(.tooQuiet))
+        let kugouCalls = await harness.kugou.callCount
+        let neteaseCalls = await harness.netease.callCount
+        XCTAssertEqual(kugouCalls, 0, "安静底噪连 6s 早问都不发")
+        XCTAssertEqual(neteaseCalls, 0)
+        let events = harness.diagnostics.recorded
+        XCTAssertTrue(events.contains("recognize.early.kugou:skip-silent"))
+        let earlyCapture = events.first { $0.hasPrefix("recognize.capture.early:") }
+        let fullCapture = events.first { $0.hasPrefix("recognize.capture:") }
+        guard let earlyCapture, let fullCapture else {
+            return XCTFail("应记录 6s 与满时长两套捕获画像")
+        }
+        XCTAssertTrue(earlyCapture.contains("act0.004=1.00"),
+                      "6s 快照（裁首尾后 1s）在旧线下全有效：\(earlyCapture)")
+        XCTAssertTrue(earlyCapture.contains("act0.010=0.00"),
+                      "6s 快照在新线下 0 有效：\(earlyCapture)")
+        XCTAssertTrue(fullCapture.contains("rms=0.0052"), "满时长整段 rms：\(fullCapture)")
+        XCTAssertTrue(fullCapture.contains("wmed=0.0052") && fullCapture.contains("wmax=0.0052"),
+                      "底噪窗口分布：\(fullCapture)")
+        XCTAssertTrue(fullCapture.contains("active=0.00"), "新门槛下满时长 0 有效：\(fullCapture)")
+        XCTAssertTrue(fullCapture.contains("act0.004=11.00"), "旧线下裁首尾后 11s 全有效：\(fullCapture)")
+        XCTAssertTrue(fullCapture.contains("act0.020=0.00"), "0.020 探针下 0 有效：\(fullCapture)")
     }
 
     // MARK: - 剪辑 / 翻唱 / Live / 同名不同歌手

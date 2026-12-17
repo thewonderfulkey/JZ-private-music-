@@ -9,7 +9,8 @@ import JZCore
 ///
 /// 诊断（真机 grep；`recognize.channel.*` 由 adapter 唯一负责，engine 不重复记）：
 /// `recognize.start:seconds=N`、`recognize.permission.denied`、`recognize.capture.failed:<reason>`、
-/// `recognize.capture:peak=…,rms=…,active=…`（录满后的响度画像，只内存 ring）、
+/// `recognize.capture:peak=…,rms=…,active=…,wmed=…,wmax=…,act0.004=…,act0.010=…,act0.020=…`（录满后的响度画像，只内存 ring）、
+/// `recognize.capture.early:…`（6s 早问前的同一套画像，只内存 ring）、
 /// `recognize.early.kugou:hit=N|miss`、`recognize.early.kugou:skip-silent`（6s 静音不发请求，继续录满）、
 /// `recognize.resolve:main=1|0,others=N`（超时再记 `recognize.resolve:timeout`）、
 /// `recognize.cancel`、`recognize.fail:<permissionDenied|captureUnavailable|tooQuiet|channelFailed>`、
@@ -214,8 +215,12 @@ public actor RecognizeEngine: RecognizeControlling {
             if tick == RecognizePolicies.earlyAskSeconds {
                 let snapshot = await capture.snapshot()
                 guard isCurrent(runGeneration), !Task.isCancelled else { return }
+                let earlyLevel = RecognizeSilenceRule.analyze(pcm: snapshot.pcm)
+                diagnostics?.record(
+                    "recognize.capture.early:" + earlyLevel.diagnosticFields(peak: snapshot.peak),
+                    level: .info)
                 // 静音不白问通道：门槛与录满后同一套；继续录满，晚起播的声源还能在满时长那轮被识别。
-                if RecognizeSilenceRule.analyze(pcm: snapshot.pcm).isTooQuiet {
+                if earlyLevel.isTooQuiet {
                     diagnostics?.record("recognize.early.kugou:skip-silent", level: .info)
                 } else {
                     let outcome = await kugou.identify(
@@ -258,8 +263,7 @@ public actor RecognizeEngine: RecognizeControlling {
         }
         let level = RecognizeSilenceRule.analyze(pcm: final.pcm)
         diagnostics?.record(
-            String(format: "recognize.capture:peak=%.4f,rms=%.4f,active=%.2f",
-                   final.peak, level.rms, level.activeSeconds),
+            "recognize.capture:" + level.diagnosticFields(peak: final.peak),
             level: .info)
         if level.isTooQuiet {
             emitFailure(.tooQuiet, generation: runGeneration)

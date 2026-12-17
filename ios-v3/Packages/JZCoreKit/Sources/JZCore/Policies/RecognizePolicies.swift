@@ -41,13 +41,17 @@ public enum RecognizePolicies {
     public static let minimumNeteaseCaptureBytes = sampleRate * 2 * minimumNeteaseCaptureSeconds
 
     /// 静音判定（FR-REC-009；`RecognizeSilenceRule` 用）：不用「整段单个最响样本」——
-    /// 窗 200ms、首尾各裁 0.5s 后按窗算 AC-RMS（去直流）；窗 RMS ≥ 0.004（约 -48dBFS，
-    /// 旧安卓实测「真静音」线：正常外放/说话 RMS 多在 0.02~0.25）记有效；
+    /// 窗 200ms、首尾各裁 0.5s 后按窗算 AC-RMS（去直流）；窗 RMS ≥ 0.010（约 -40dBFS）记有效；
     /// 有效累计不足 1s → 「几乎没听到声音」。单个 click 只占一两个窗，不会再把静音送去通道。
+    /// 2026-12-17 真机二次标定：iPhone 安静房间实测底噪 rms≈0.0052（约 -45.7dBFS），旧线 0.004
+    /// （-48dBFS，旧安卓线）低于底噪 → 调到 0.010（-40dBFS）；实测数字见 checklist §8.7。
     public static let silenceWindowSeconds: TimeInterval = 0.2
     public static let silenceEdgeTrimSeconds: TimeInterval = 0.5
-    public static let silenceWindowRMSThreshold: Float = 0.004
+    public static let silenceWindowRMSThreshold: Float = 0.010
     public static let silenceMinimumActiveSeconds: TimeInterval = 1
+    /// 诊断标定探针门槛（只给 `recognize.capture*` 诊断行算「各门槛下的有效秒数」，不参与判定）：
+    /// 旧线 0.004 / 当前 0.010 / 候选 0.020；下次真机标定直接看实测落在哪两档之间。
+    public static let silenceCalibrationThresholds: [Float] = [0.004, 0.010, 0.020]
     /// 电平映射：`clamp01(rms * levelGain)`，再按 `levelSmoothing` 做一阶平滑。
     public static let levelGain = 5.5
     public static let levelSmoothing = 0.45
