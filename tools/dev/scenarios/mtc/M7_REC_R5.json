@@ -228,9 +228,12 @@
   },
   {
     "t": "scroll_to",
-    "text": "recognize.",
+    "text": "recognize.early.kugou",
+    "target_y": 0.6,
+    "tol": 0.08,
     "max": 10,
-    "id": "m7-r5-09-scroll-diag-events"
+    "id": "m7-r5-09-scroll-diag-events",
+    "note": "2026-12-17 二次标定：诊断加长（capture 3 行 + capture.early 3 行）把 6s 早问行顶到屏外 → 用 target_y 慢滚把「recognize.early.kugou:miss」定在 y≈0.60；上方 channel.kugou/netEase 仍同屏（原 scroll_to 'recognize.' 在首屏即命中不再滚动）"
   },
   {
     "t": "sleep",
