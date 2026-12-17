@@ -707,18 +707,24 @@ class MtcRunner:
         region = step.get("region")
         needle = text.replace(" ", "").lower()
         path = await self.capture()
-        if region:
-            items = [it for it in mtc_probe.ocr_region(path, region) if needle in mtc_probe._norm(it["text"]).lower()]
-        else:
-            items = [it for it in mtc_probe.ocr_items(path) if needle in mtc_probe._norm(it["text"]).lower()]
+        all_items = mtc_probe.ocr_region(path, region) if region else mtc_probe.ocr_items(path)
+        items = [it for it in all_items if needle in mtc_probe._norm(it["text"]).lower()]
+        if not region:
             items = [it for it in items if self._in_region(it, region)]
         hit = bool(items)
         detail = f"屏幕上{'有' if hit else '没有'}「{text}」"
         if hit:
             detail += f"（{items[0]['text']} @{items[0]['center']}）"
         else:
-            seen = " / ".join(it["text"] for it in (mtc_probe.ocr_region(path, region) if region else mtc_probe.ocr_items(path))[:6])
-            detail += f"；本屏 OCR: {seen}"
+            # 诊断页长事件会按行宽折行（如 `22:01:56 [info] recognize.early.kugou:skip-` / `silent`）：
+            # 单条 OCR 命中不到时，按屏上阅读顺序拼接后再找一次（跨行匹配），不把折行误判成缺失。
+            joined = "".join(mtc_probe._norm(it["text"]).lower() for it in all_items)
+            if needle in joined:
+                hit = True
+                detail = f"屏幕上有「{text}」（跨行匹配）"
+            else:
+                seen = " / ".join(it["text"] for it in all_items[:6])
+                detail += f"；本屏 OCR: {seen}"
         self.record(step, hit == want, detail)
 
 
