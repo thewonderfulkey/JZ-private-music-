@@ -1,0 +1,548 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "h2-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "h2-favorites-title"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.21,
+      0.72,
+      0.3
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "fav0",
+    "id": "h2-remember-fav0"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行标题（点行起播；M5 实测 0.30,0.24）"
+  },
+  {
+    "t": "sleep",
+    "ms": 11000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-03-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "fav0",
+    "id": "h2-mini-fav0",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-04-player-listloop"
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h2-mode-listloop",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮 → 随机播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "随机播放",
+    "id": "h2-mode-shuffle",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮 → 心动模式（激活：队列=收藏整列；plannedCount=0）"
+  },
+  {
+    "t": "sleep",
+    "ms": 4200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-05-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h2-mode-heartbeat",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h2-strip-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "id": "h2-open-queue-1",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.84,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-06-queue"
+  },
+  {
+    "t": "expect_text",
+    "text": "即将播放 · 心动模式",
+    "id": "h2-upcoming-header"
+  },
+  {
+    "t": "expect_text",
+    "text": "来自收藏",
+    "id": "h2-queue-origin"
+  },
+  {
+    "t": "expect_var",
+    "var": "fav0",
+    "id": "h2-queue-played",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.18,
+      1.0,
+      0.96
+    ]
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.06,
+      0.128,
+      0.68,
+      0.172
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "up1",
+    "id": "h2-remember-upcoming"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放",
+    "id": "h2-upcoming-play-visible",
+    "region": [
+      0.68,
+      0.13,
+      0.82,
+      0.2
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-07-queue-upcoming"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放",
+    "id": "h2-tap-play-upcoming",
+    "timeout": 8,
+    "region": [
+      0.68,
+      0.13,
+      0.82,
+      0.2
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-08-played-upcoming"
+  },
+  {
+    "t": "expect_var",
+    "var": "up1",
+    "id": "h2-current-is-upcoming",
+    "prefix": 6,
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "id": "h2-open-queue-2",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.84,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-09-queue-after-play"
+  },
+  {
+    "t": "expect_text",
+    "text": "即将播放 · 心动模式",
+    "id": "h2-upcoming-header-2"
+  },
+  {
+    "t": "expect_var",
+    "var": "fav0",
+    "id": "h2-queue-played-row",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.18,
+      1.0,
+      0.96
+    ]
+  },
+  {
+    "t": "expect_var",
+    "var": "up1",
+    "id": "h2-queue-current-row",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.18,
+      1.0,
+      0.96
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "id": "h2-close-queue",
+    "timeout": 8,
+    "region": [
+      0.55,
+      0.0,
+      1.0,
+      0.25
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-10-before-prev"
+  },
+  {
+    "t": "tap",
+    "x": 0.397,
+    "y": 0.86,
+    "note": "TBD 坐标：播放页上一首（S1 截图实测 0.397,0.86）"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-11-after-prev"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "prevtitle",
+    "id": "h2-prev-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h2-mode-after-prev",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起（S1 实测 0.107,0.104）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h2-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "h2-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "h2-open-diag",
+    "timeout": 10
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "heartbeat.pick",
+    "id": "h2-scroll-diag-pick",
+    "max": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-diag-1"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-diag-2"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-diag-3"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-diag-4"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.09,
+    "note": "TBD 坐标：导航栏左上返回（诊断 → 设置；S1 实测 0.08,0.09）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：设置页 MiniPlayer → 播放页"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "退出心动：心动模式 → 单曲循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "单曲循环",
+    "id": "h2-mode-exit-single",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "单曲循环 → 列表循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h2-mode-exit-list",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-h2-12-listloop"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

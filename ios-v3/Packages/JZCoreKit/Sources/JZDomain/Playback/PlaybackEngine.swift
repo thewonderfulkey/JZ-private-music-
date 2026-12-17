@@ -21,6 +21,11 @@ public actor PlaybackEngine: PlaybackControlling {
     private var prefetchTask: Task<Void, Never>?
     private var subscriptions: [Task<Void, Never>] = []
     private var started = false
+    /// 心动「下一首」端口（T11）：App 启动后经 `setHeartbeatNext` 接线；nil = 不接心动接续。
+    private var heartbeatNext: (any HeartbeatNextProviding)?
+    /// 用户主动改播放态的动作序号（FR-PLAY-006 用户意图优先）：
+    /// 心动 provider 等待期间若有这类动作，迟到的 pick / 回退一律作废，不覆盖用户刚点的歌。
+    private var userActionSeq: UInt64 = 0
 
     public init(audio: any AudioPlayerPort, streams: any StreamServing,
                 nowPlaying: any NowPlayingPort, session: any AudioSessionPort,
@@ -63,10 +68,64 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
+    /// 接线心动「下一首」端口（T11）；启动后调用即可生效，传 nil 卸下。非心动模式不会询问它。
+    public func setHeartbeatNext(_ provider: (any HeartbeatNextProviding)?) async {
+        heartbeatNext = provider
+    }
+
     public func send(_ event: PlaybackEvent) async {
+        // 心动模式下的「下一首」（按钮/锁屏/耳机）先问心动引擎；拿不到再走原列表推进（T11）。
+        // 注意：provider 返回后必须回到 `dispatch`（不递归进入 `send`），否则 nil 回退会再次命中本分支。
+        if case .command(.next) = event, state.mode == .heartbeat, let provider = heartbeatNext {
+            let seq = userActionSeq
+            let entryGeneration = state.generation
+            let track = await provider.nextTrackForPlayback(reason: .userNext)
+            // provider 等待期间用户主动改了播放态（点歌/换队列/切模式/上一首/seek/停止/暂停）：
+            // 迟到 pick 与 nil 回退都作废，不覆盖用户刚点的歌（FR-PLAY-006）。
+            guard userActionSeq == seq else {
+                // 若是切模式（且用户没换曲/没换队列、generation 未变）：按新模式执行原 next，不卡住。
+                if state.mode != .heartbeat, state.generation == entryGeneration {
+                    await dispatch(event)
+                }
+                return
+            }
+            if let track {
+                await dispatch(.heartbeatAdvance(track))
+            } else {
+                await dispatch(event)
+            }
+            return
+        }
+        await dispatch(event)
+    }
+
+    /// 事件唯一落点：reduce → publish → perform。
+    /// 心动接续先 `await` provider，拿到结果后回到这里统一推进（不递归进入 `send`）。
+    private func dispatch(_ event: PlaybackEvent) async {
+        noteUserAction(event)
         let effects = reduce(&state, event, now: Date())
         await publish()
         await perform(effects)
+    }
+
+    /// 只有「用户主动改播放态」的动作才推进 `userActionSeq`：
+    /// 点歌/新队列/停止/切模式/上一首/seek，以及**明确的暂停**（`.pause`；`.toggle` 仅 playing→暂停时）。
+    /// `.command(.next)` 不推进（重叠 next 双消费）；`.heartbeatAdvance` 不推进（它是接续结果本身）；
+    /// `.command(.play)` 与 paused 态的 `.toggle` 不推进（用户要播，接续结果照常生效）。
+    private func noteUserAction(_ event: PlaybackEvent) {
+        switch event {
+        case .startQueue, .userTappedRow:
+            userActionSeq &+= 1
+        case .command(.stop), .command(.setMode), .command(.previous), .command(.seek),
+             .command(.pause):
+            userActionSeq &+= 1
+        case .command(.toggle):
+            // 递增前 state.phase 是旧值：playing 时 toggle 等价于暂停（用户要停）；
+            // paused 时 toggle 等价于播放（用户要播），不取消接续。
+            if state.phase == .playing { userActionSeq &+= 1 }
+        default:
+            break
+        }
     }
 
     // MARK: - 观察者
@@ -222,7 +281,7 @@ public actor PlaybackEngine: PlaybackControlling {
         case .tick(let position, let duration):
             await send(.tick(activeGeneration, position: position, duration: duration))
         case .ended:
-            await send(.itemEnded(activeGeneration))
+            await handleEnded()
         case .failed(let failure):
             await send(.resolveFailed(activeGeneration, failure))
         case .routeChanged(let route):
@@ -245,9 +304,40 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
+    /// 曲终：心动模式先问心动引擎（reason=.trackEnded）；拿不到再走原 `itemEnded`（列表下一首/末尾停住）。
+    private func handleEnded() async {
+        if state.mode == .heartbeat, let provider = heartbeatNext {
+            // 先记下动作序号与这一代音频：等待期间用户主动改播放态 → 本次曲终结果作废（不覆盖用户意图）；
+            // 回退的 itemEnded 必须带旧代，由 reducer 的 generation 校验丢弃，避免误推进新曲。
+            let seq = userActionSeq
+            let endedGeneration = activeGeneration
+            let track = await provider.nextTrackForPlayback(reason: .trackEnded)
+            guard userActionSeq == seq else {
+                // 切模式（用户没点歌/停止）→ 按新模式推进原 itemEnded，不卡在「playing + 已播完」；
+                // 若用户点歌换了 generation，itemEnded 会被 reducer 丢弃，不会误推进用户新曲。
+                if state.mode != .heartbeat {
+                    await dispatch(.itemEnded(endedGeneration))
+                }
+                return
+            }
+            if let track {
+                await dispatch(.heartbeatAdvance(track))
+            } else {
+                await dispatch(.itemEnded(endedGeneration))
+            }
+            return
+        }
+        await dispatch(.itemEnded(activeGeneration))
+    }
+
     // MARK: - 快照与锁屏
 
     private func persistSnapshot() async {
+        // 模式与快照分开持久化（R13）：无队列/无当前曲也要同步 .playMode（切模式不落盘会重启丢失）。
+        let savedMode = await settings.playbackMode()
+        if state.mode != savedMode {
+            await settings.savePlaybackMode(state.mode)
+        }
         // 队列还没有（刚冷启动、restore 还没跑完）时**保留旧快照**：
         // 否则一次后台切换就会把仅有的断点抹掉（真机 2026-12-13 复现过）。
         // 清空只由用户主动 stop 走 .clearSnapshot。
@@ -259,10 +349,6 @@ public actor PlaybackEngine: PlaybackControlling {
                                         mode: state.mode, savedAt: Date(),
                                         completedNaturally: false)
         await snapshots.save(snapshot)
-        let savedMode = await settings.playbackMode()
-        if state.mode != savedMode {
-            await settings.savePlaybackMode(state.mode)
-        }
     }
 
     private func pushNowPlaying() async {

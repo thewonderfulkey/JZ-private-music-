@@ -1,0 +1,404 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 7000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-01-launch"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页（重启恢复：列表循环 + 暂停点位置）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-02-player-listloop"
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h3-mode-listloop",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮 → 随机播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "随机播放",
+    "id": "h3-mode-shuffle",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮 → 心动模式（种子=当前曲；plannedCount=0）"
+  },
+  {
+    "t": "sleep",
+    "ms": 4500
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-03-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h3-mode-heartbeat",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h3-strip-dislike-visible"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t0",
+    "id": "h3-before-strip"
+  },
+  {
+    "t": "tap_text",
+    "text": "不感兴趣",
+    "id": "h3-strip-dislike",
+    "timeout": 8,
+    "region": [
+      0.68,
+      0.11,
+      1.0,
+      0.21
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-04-after-strip-dislike"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t1",
+    "id": "h3-after-strip"
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h3-strip-still"
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：右上角「更多」ellipsis（topBar；约 0.90,0.10）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-05-more-menu"
+  },
+  {
+    "t": "expect_text",
+    "text": "更多",
+    "id": "h3-more-title",
+    "region": [
+      0.0,
+      0.05,
+      0.7,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h3-more-dislike-visible",
+    "region": [
+      0.0,
+      0.32,
+      1.0,
+      0.75
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "不感兴趣",
+    "id": "h3-more-dislike",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.32,
+      1.0,
+      0.75
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-06-after-more-dislike"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t2",
+    "id": "h3-after-more"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "id": "h3-open-queue",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.84,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-07-queue"
+  },
+  {
+    "t": "expect_text",
+    "text": "即将播放 · 心动模式",
+    "id": "h3-upcoming-header"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.06,
+      0.128,
+      0.68,
+      0.172
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "u0",
+    "id": "h3-upcoming-first"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放",
+    "id": "h3-upcoming-play-visible",
+    "region": [
+      0.68,
+      0.13,
+      0.82,
+      0.2
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.883,
+    "y": 0.155,
+    "note": "TBD 坐标：即将播放第 1 行 ✕（纯图标；x≈0.883,y≈0.155；PROBE 按截图校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-08-queue-after-x"
+  },
+  {
+    "t": "expect_text",
+    "text": "即将播放 · 心动模式",
+    "id": "h3-upcoming-still"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.06,
+      0.128,
+      0.68,
+      0.172
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "u1",
+    "id": "h3-upcoming-after"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "id": "h3-close-queue",
+    "timeout": 8,
+    "region": [
+      0.55,
+      0.0,
+      1.0,
+      0.25
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-09-player-after-x"
+  },
+  {
+    "t": "expect_var",
+    "var": "t2",
+    "id": "h3-current-kept",
+    "prefix": 6,
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h3-strip-after-x"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h3-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "熟悉度",
+    "id": "h3-scroll-heartbeat",
+    "max": 8,
+    "target_y": 0.42,
+    "tol": 0.06
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3-10-settings-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h3-settings-group"
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h3-settings-label"
+  },
+  {
+    "t": "expect_text",
+    "text": "3 首",
+    "id": "h3-settings-count",
+    "region": [
+      0.7,
+      0.46,
+      1.0,
+      0.57
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "恢复被减少推荐的歌",
+    "id": "h3-settings-restore-visible"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

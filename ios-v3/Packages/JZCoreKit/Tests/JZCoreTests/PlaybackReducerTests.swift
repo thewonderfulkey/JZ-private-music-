@@ -36,14 +36,24 @@ final class PlaybackReducerTests: XCTestCase {
         effects.contains { if case .persistSnapshot = $0 { return true } else { return false } }
     }
 
+    private func resolveIndex(_ effects: [PlaybackEffect]) -> Int? {
+        for effect in effects {
+            if case .resolve(let index, _) = effect { return index }
+        }
+        return nil
+    }
+
     private func started(_ count: Int = 5, index: Int = 0) -> PlaybackState {
         var state = PlaybackState.idle()
         _ = reduce(&state, .startQueue(queue(count), index: index, intent: .userTap))
         return state
     }
 
-    private func playing(_ count: Int = 5, index: Int = 0) -> PlaybackState {
+    /// 默认 `.repeatAll`：既有预取窗口用例（20–30s）保持绿（FR-PLAY-007）。
+    private func playing(_ count: Int = 5, index: Int = 0,
+                         mode: PlaybackMode = .repeatAll) -> PlaybackState {
         var state = started(count, index: index)
+        state.mode = mode
         _ = reduce(&state, .resolveSucceeded(state.generation, audio()))
         _ = reduce(&state, .itemReady(state.generation))
         return state
@@ -158,6 +168,101 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertEqual(state.index, 3)
     }
 
+    // MARK: - 心动追加与起播（M7-S2 FR-HB-007 / T1）
+
+    func testHeartbeatAdvanceAppendsAndPlaysWithHeartbeatIntent() {
+        var state = playing(3, index: 2, mode: .heartbeat)
+        let oldItems = state.queue!.items
+        let oldGeneration = state.generation
+        state.consecutiveNoSource = 2
+        state.prefetch = PrefetchState(index: 2, phase: .resolving, attempts: 1)
+        let added = track("hb-1")
+
+        let effects = reduce(&state, .heartbeatAdvance(added))
+
+        XCTAssertEqual(state.queue?.items.count, 4, "只追加一首")
+        XCTAssertEqual(Array(state.queue!.items.prefix(3)), oldItems, "旧前缀逐项不变")
+        XCTAssertEqual(state.queue?.items.last, added)
+        XCTAssertEqual(state.index, 3, "跳到新尾")
+        XCTAssertEqual(state.startIntent, .heartbeat)
+        XCTAssertEqual(state.phase, .resolving)
+        XCTAssertEqual(state.position, 0)
+        XCTAssertEqual(state.generation, oldGeneration + 1, "generation 递增（旧回调作废）")
+        XCTAssertEqual(state.consecutiveNoSource, 0)
+        XCTAssertEqual(state.prefetch, PrefetchState(), "清掉上一首的预取状态")
+        XCTAssertTrue(effects.contains(.cancelPrefetch))
+        XCTAssertEqual(resolveIndex(effects), 3)
+        XCTAssertTrue(hasPersist(effects))
+        XCTAssertTrue(effects.contains(.updateNowPlaying))
+    }
+
+    func testHeartbeatAdvanceJumpsToExistingIndexWithoutDuplicateAppend() {
+        var state = playing(3, index: 2, mode: .heartbeat)
+        let existing = state.queue!.items[1]
+        let oldItems = state.queue!.items
+        let oldGeneration = state.generation
+
+        let effects = reduce(&state, .heartbeatAdvance(existing))
+
+        XCTAssertEqual(state.queue?.items, oldItems, "已在队列 → 不重复 append、不改顺序")
+        XCTAssertEqual(state.index, 1, "跳到已有下标")
+        XCTAssertEqual(state.startIntent, .heartbeat)
+        XCTAssertEqual(state.generation, oldGeneration + 1)
+        XCTAssertEqual(resolveIndex(effects), 1)
+        XCTAssertTrue(hasPersist(effects))
+    }
+
+    func testHeartbeatAdvanceRepeatedTrackAppendsOnlyOnce() {
+        var state = playing(2, index: 1, mode: .heartbeat)
+        let added = track("hb-repeat")
+        _ = reduce(&state, .heartbeatAdvance(added))
+        XCTAssertEqual(state.queue?.items.count, 3)
+        XCTAssertEqual(state.index, 2)
+        let queueAfterFirst = state.queue
+
+        _ = reduce(&state, .heartbeatAdvance(added))
+
+        XCTAssertEqual(state.queue, queueAfterFirst, "同一首再次推进不重复 append")
+        XCTAssertEqual(state.index, 2)
+    }
+
+    func testHeartbeatAdvanceCreatesHeartbeatQueueWhenNoQueue() {
+        var state = PlaybackState.idle(mode: .heartbeat)
+        let added = track("hb-first")
+
+        let effects = reduce(&state, .heartbeatAdvance(added))
+
+        XCTAssertEqual(state.queue?.items, [added])
+        XCTAssertEqual(state.queue?.origin, .heartbeat, "无队列时以心动来源建队列")
+        XCTAssertEqual(state.index, 0)
+        XCTAssertEqual(state.startIntent, .heartbeat)
+        XCTAssertEqual(state.generation, 1)
+        XCTAssertEqual(resolveIndex(effects), 0)
+        XCTAssertTrue(hasPersist(effects))
+    }
+
+    func testItemEndedAtTailAfterHeartbeatAdvanceStillStops() {
+        var state = playing(2, index: 1, mode: .heartbeat)
+        _ = reduce(&state, .heartbeatAdvance(track("hb-1")))
+        let tailIndex = state.index
+        let effects = reduce(&state, .itemEnded(state.generation))
+        XCTAssertEqual(state.index, tailIndex, "追加后的末尾仍不回绕")
+        XCTAssertEqual(state.phase, .paused)
+        XCTAssertFalse(hasResolve(effects))
+    }
+
+    func testHeartbeatPreviousMovesBack() {
+        var state = playing(4, index: 2, mode: .heartbeat)
+        _ = reduce(&state, .command(.previous))
+        XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.startIntent, .userTap)
+
+        state = playing(3, index: 0, mode: .heartbeat)
+        let effects = reduce(&state, .command(.previous))
+        XCTAssertEqual(state.index, 0, "第一首再上一首：停在当前")
+        XCTAssertFalse(hasResolve(effects))
+    }
+
     // MARK: - 失败不替用户跳歌（FR-PLAY-006 / FR-SRC-008）
 
     func testUserTappedFailureStaysOnThatSong() {
@@ -255,6 +360,25 @@ final class PlaybackReducerTests: XCTestCase {
         effects = reduce(&state, .prefetchFailed(index, .timeout))
         XCTAssertFalse(hasPrefetch(effects))
         XCTAssertEqual(state.prefetch.phase, .failed)
+    }
+
+    /// FR-PLAY-007：通用预取只在列表循环 / 随机触发；心动（HB 自己预取）与单曲循环不触发。
+    func testPrefetchSkippedInHeartbeatAndRepeatOne() {
+        for mode in [PlaybackMode.heartbeat, .repeatOne] {
+            var state = playing(3, index: 0, mode: mode)
+            let effects = reduce(&state, .tick(state.generation, position: 175, duration: 200))
+            XCTAssertFalse(hasPrefetch(effects), "\(mode) 不触发通用预取")
+            XCTAssertEqual(state.prefetch, PrefetchState(), "\(mode) 预取状态保持 idle")
+        }
+    }
+
+    func testPrefetchTriggersInRepeatAllAndShuffle() {
+        for mode in [PlaybackMode.repeatAll, .shuffle] {
+            var state = playing(3, index: 0, mode: mode)
+            let effects = reduce(&state, .tick(state.generation, position: 175, duration: 200))
+            XCTAssertTrue(hasPrefetch(effects), "\(mode) 在 20–30s 窗口触发通用预取")
+            XCTAssertEqual(state.prefetch.index, 1)
+        }
     }
 
     // MARK: - 系统面（FR-PLAY-010 / FR-SYS-002）
@@ -387,6 +511,7 @@ final class PlaybackReducerTests: XCTestCase {
             .audioRouteChanged(.bluetooth), .audioRouteLost,
             .enterBackground, .enterForeground,
             .prefetchReady(1, audio()), .prefetchFailed(1, .timeout),
+            .heartbeatAdvance(track("hb-event")),
         ]
         var state = PlaybackState.idle()
         for event in events {
@@ -396,4 +521,38 @@ final class PlaybackReducerTests: XCTestCase {
     }
 
     private var state0Generation: UInt64 { 1 }
+}
+
+/// 预取窗口/模式纯规则（FR-PLAY-007；M7-S2 S2-10）。
+final class PrefetchRulesTests: XCTestCase {
+    func testPrefetchOnlyRepeatAllAndShuffle() {
+        for mode in [PlaybackMode.repeatAll, .shuffle] {
+            XCTAssertTrue(PrefetchRules.shouldPrefetch(remaining: 25, index: 0,
+                                                       queueCount: 2, mode: mode),
+                          "\(mode) 在窗口内应预取")
+        }
+        for mode in [PlaybackMode.heartbeat, .repeatOne] {
+            XCTAssertFalse(PrefetchRules.shouldPrefetch(remaining: 25, index: 0,
+                                                        queueCount: 2, mode: mode),
+                           "\(mode) 不触发通用预取")
+        }
+    }
+
+    func testPrefetchWindowIsTwentyToThirtySecondsInclusive() {
+        XCTAssertTrue(PrefetchRules.shouldPrefetch(remaining: 30, index: 0,
+                                                   queueCount: 2, mode: .repeatAll))
+        XCTAssertTrue(PrefetchRules.shouldPrefetch(remaining: 20, index: 0,
+                                                   queueCount: 2, mode: .repeatAll))
+        XCTAssertFalse(PrefetchRules.shouldPrefetch(remaining: 30.1, index: 0,
+                                                    queueCount: 2, mode: .repeatAll))
+        XCTAssertFalse(PrefetchRules.shouldPrefetch(remaining: 19.9, index: 0,
+                                                    queueCount: 2, mode: .repeatAll))
+        XCTAssertFalse(PrefetchRules.shouldPrefetch(remaining: 10, index: 0,
+                                                    queueCount: 2, mode: .repeatAll))
+        XCTAssertFalse(PrefetchRules.shouldPrefetch(remaining: 25, index: 1,
+                                                    queueCount: 2, mode: .repeatAll),
+                       "最后一首没有下一首可预取")
+        XCTAssertFalse(PrefetchRules.shouldPrefetch(remaining: 25, index: 0,
+                                                    queueCount: 1, mode: .shuffle))
+    }
 }

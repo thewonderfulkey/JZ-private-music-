@@ -76,7 +76,8 @@ struct SettingsHeartbeatSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            SettingsGroup(title: "心动模式", identifier: "settings.section.heartbeat") {
+            SettingsGroup(title: HeartbeatCopy.settingsGroupTitle,
+                          identifier: "settings.section.heartbeat") {
                 SettingsRow {
                     VStack(alignment: .leading, spacing: Spacing.s) {
                         HStack(spacing: Spacing.s) {
@@ -101,9 +102,38 @@ struct SettingsHeartbeatSection: View {
                         .accessibilityIdentifier("settings.heartbeat.slider")
                     }
                 }
+                SettingsDivider()
+                SettingsRow {
+                    HStack(spacing: Spacing.s) {
+                        Text(HeartbeatCopy.settingsDislikedLabel)
+                            .font(Typography.body)
+                            .foregroundStyle(Palette.primaryText)
+                        Spacer(minLength: Spacing.s)
+                        Text(HeartbeatCopy.settingsDislikedCount(model.heartbeatDislikedCount))
+                            .font(Typography.body)
+                            .foregroundStyle(Palette.secondaryText)
+                            .monospacedDigit()
+                            .accessibilityIdentifier("settings.heartbeat.dislikedCount")
+                    }
+                }
+                SettingsDivider()
+                SettingsRow {
+                    Button {
+                        Task { await model.restoreHeartbeatDislikes() }
+                    } label: {
+                        Text(HeartbeatCopy.settingsRestoreButton)
+                            .font(Typography.body)
+                            .foregroundStyle(model.heartbeatDislikedCount == 0
+                                             ? Palette.secondaryText : Palette.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.heartbeatDislikedCount == 0)
+                    .accessibilityIdentifier("settings.heartbeat.restore")
+                }
             }
-            SettingsNote("向左更多没听过的新歌，向右更多收藏/下载过的歌；播放页切到心动模式后生效。",
-                         identifier: "settings.heartbeat.note")
+            SettingsNote(HeartbeatCopy.settingsNote, identifier: "settings.heartbeat.note")
         }
     }
 }

@@ -1,0 +1,764 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h4a-tab-settings-1",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "熟悉度",
+    "id": "h4a-scroll-heartbeat-1",
+    "max": 8,
+    "target_y": 0.42,
+    "tol": 0.06
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-02-settings-heartbeat"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.9,
+    "y1": 0.46,
+    "x2": 0.04,
+    "y2": 0.46,
+    "ms": 600,
+    "steps": 24
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-03-slider-left"
+  },
+  {
+    "t": "expect_text",
+    "text": "全是新歌",
+    "id": "h4a-slider-text-left"
+  },
+  {
+    "t": "tap_text",
+    "text": "发现",
+    "id": "h4a-tab-discover-1",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "搜索歌曲",
+    "id": "h4a-open-search",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.1,
+      1.0,
+      0.36
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-04-search-history"
+  },
+  {
+    "t": "tap_text",
+    "text": "钢琴",
+    "id": "h4a-tap-history-chip",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.1,
+      1.0,
+      0.62
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 10000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-05-results"
+  },
+  {
+    "t": "expect_text",
+    "text": "合并",
+    "id": "h4a-results"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.28,
+      0.75,
+      0.36
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "qtitle",
+    "id": "h4a-row1-title"
+  },
+  {
+    "t": "tap",
+    "x": 0.25,
+    "y": 0.31,
+    "note": "TBD 坐标：搜索结果第 1 行标题（点行起播；PROBE 校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 11000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-06-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "qtitle",
+    "id": "h4a-mini-seed",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-07-player-listloop"
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h4a-mode-listloop",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮 → 随机播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "随机播放",
+    "id": "h4a-mode-shuffle",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮 → 心动模式（激活：plannedCount=0）"
+  },
+  {
+    "t": "sleep",
+    "ms": 4200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-08-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h4a-mode-heartbeat",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h4a-strip-visible"
+  },
+  {
+    "t": "tap",
+    "x": 0.766,
+    "y": 0.86,
+    "note": "TBD 坐标：下一首（播放页控制行；S1 实测 0.766,0.86）→ 第 1 首"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-09-pick1"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t1",
+    "id": "h4a-title-1"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 1,
+    "min_len": 1,
+    "var": "a1",
+    "id": "h4a-artist-1"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.135,
+      0.7,
+      0.2
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r1",
+    "id": "h4a-reason-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.766,
+    "y": 0.86,
+    "note": "TBD 坐标：下一首（播放页控制行；S1 实测 0.766,0.86）→ 第 2 首"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-10-pick2"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t2",
+    "id": "h4a-title-2"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 1,
+    "min_len": 1,
+    "var": "a2",
+    "id": "h4a-artist-2"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.135,
+      0.7,
+      0.2
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r2",
+    "id": "h4a-reason-2"
+  },
+  {
+    "t": "tap",
+    "x": 0.766,
+    "y": 0.86,
+    "note": "TBD 坐标：下一首（播放页控制行；S1 实测 0.766,0.86）→ 第 3 首"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-11-pick3"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t3",
+    "id": "h4a-title-3"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 1,
+    "min_len": 1,
+    "var": "a3",
+    "id": "h4a-artist-3"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.135,
+      0.7,
+      0.2
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r3",
+    "id": "h4a-reason-3"
+  },
+  {
+    "t": "tap",
+    "x": 0.766,
+    "y": 0.86,
+    "note": "TBD 坐标：下一首（播放页控制行；S1 实测 0.766,0.86）→ 第 4 首"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-12-pick4"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t4",
+    "id": "h4a-title-4"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 1,
+    "min_len": 1,
+    "var": "a4",
+    "id": "h4a-artist-4"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.135,
+      0.7,
+      0.2
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r4",
+    "id": "h4a-reason-4"
+  },
+  {
+    "t": "tap",
+    "x": 0.766,
+    "y": 0.86,
+    "note": "TBD 坐标：下一首（播放页控制行；S1 实测 0.766,0.86）→ 第 5 首"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-13-pick5"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t5",
+    "id": "h4a-title-5"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 1,
+    "min_len": 1,
+    "var": "a5",
+    "id": "h4a-artist-5"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.135,
+      0.7,
+      0.2
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r5",
+    "id": "h4a-reason-5"
+  },
+  {
+    "t": "tap",
+    "x": 0.766,
+    "y": 0.86,
+    "note": "TBD 坐标：下一首（播放页控制行；S1 实测 0.766,0.86）→ 第 6 首"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-14-pick6"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 0,
+    "min_len": 1,
+    "var": "t6",
+    "id": "h4a-title-6"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.6,
+      0.88,
+      0.72
+    ],
+    "index": 1,
+    "min_len": 1,
+    "var": "a6",
+    "id": "h4a-artist-6"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.12,
+      0.135,
+      0.7,
+      0.2
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r6",
+    "id": "h4a-reason-6"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起（S1 实测 0.107,0.104）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h4a-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "h4a-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "h4a-open-diag",
+    "timeout": 10
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "heartbeat.pick",
+    "id": "h4a-scroll-diag-pick",
+    "max": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-diag-1"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-diag-2"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-diag-3"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-diag-4"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-diag-5"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.09,
+    "note": "TBD 坐标：导航栏左上返回（诊断 → 设置；S1 实测 0.08,0.09）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：设置页 MiniPlayer → 播放页"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "退出心动：心动模式 → 单曲循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "单曲循环",
+    "id": "h4a-mode-exit-single",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "单曲循环 → 列表循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h4a-mode-exit-list",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-h4a-20-listloop"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

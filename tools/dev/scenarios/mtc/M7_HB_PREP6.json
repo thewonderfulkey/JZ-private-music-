@@ -1,0 +1,187 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "搜索歌曲",
+    "id": "prep6-open-search",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.1,
+      1.0,
+      0.36
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-02-search-page"
+  },
+  {
+    "t": "tap_text",
+    "text": "搜歌名",
+    "id": "prep6-focus-search",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.08,
+      1.0,
+      0.34
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "type",
+    "text": "演员",
+    "char_delay": 0.08
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-03-typed"
+  },
+  {
+    "t": "tap_text",
+    "text": "搜索",
+    "id": "prep6-submit",
+    "timeout": 8,
+    "region": [
+      0.72,
+      0.08,
+      1.0,
+      0.32
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 10000
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-04-results"
+  },
+  {
+    "t": "expect_text",
+    "text": "合并",
+    "id": "prep6-results"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.28,
+      0.75,
+      0.36
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r1",
+    "id": "prep6-row1-title"
+  },
+  {
+    "t": "tap_text",
+    "text": "演员",
+    "id": "prep6-longpress-row",
+    "timeout": 8,
+    "region": [
+      0.03,
+      0.28,
+      0.75,
+      0.36
+    ],
+    "hold": 0.75
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-05-contextmenu"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "id": "prep6-tap-download",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.15,
+      1.0,
+      0.62
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-06-panel"
+  },
+  {
+    "t": "tap_text",
+    "text": "标准",
+    "id": "prep6-tier-standard",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-07-downloading"
+  },
+  {
+    "t": "sleep",
+    "ms": 30000
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep6-08-download-done"
+  },
+  {
+    "t": "expect_text",
+    "text": "下载完成",
+    "id": "prep6-download-done"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "id": "prep6-close-panel",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

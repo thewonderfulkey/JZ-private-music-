@@ -1,0 +1,163 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起（S1 实测 0.107,0.104）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h5-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "h5-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "h5-open-diag",
+    "timeout": 10
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "scroll_to",
+    "text": "heartbeat.pick",
+    "id": "h5-scroll-diag-pick",
+    "max": 12
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-diag-1"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-diag-2"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-diag-3"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-diag-4"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-diag-5"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.72,
+    "x2": 0.5,
+    "y2": 0.36,
+    "ms": 420,
+    "steps": 20
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-diag-6"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

@@ -21,13 +21,15 @@ public struct FeatureFactory {
         DiscoverModel(engine: engine, initial: initial, initialSubRows: initialSubRows)
     }
 
+    /// M7-S2：`heartbeat` 放参数末尾默认 nil，既有调用/旧用例保持可编译；App 组合根注入引擎。
     public func makePlayerModel(engine: any PlaybackControlling,
                                 starter: any QueueStarting,
                                 lyrics: any LyricsServing,
                                 offsets: any LyricsOffsetStoring,
-                                settings: SettingsStore) -> PlayerModel {
+                                settings: SettingsStore,
+                                heartbeat: (any HeartbeatServing)? = nil) -> PlayerModel {
         PlayerModel(engine: engine, starter: starter, lyrics: lyrics,
-                    offsets: offsets, settings: settings)
+                    offsets: offsets, settings: settings, heartbeat: heartbeat)
     }
 
     public func makeSettingsModel(settings: SettingsStore,
@@ -36,9 +38,11 @@ public struct FeatureFactory {
                                   library: any LibraryDataAdmin,
                                   exporter: any FavoritesExporting,
                                   appVersion: any AppVersionReading,
-                                  backup: any BackupExclusionPort) -> SettingsModel {
+                                  backup: any BackupExclusionPort,
+                                  heartbeat: (any HeartbeatAdmin)? = nil) -> SettingsModel {
         SettingsModel(settings: settings, lyricsCache: lyricsCache, mediaCache: mediaCache,
-                      library: library, exporter: exporter, appVersion: appVersion, backup: backup)
+                      library: library, exporter: exporter, appVersion: appVersion,
+                      backup: backup, heartbeat: heartbeat)
     }
 
     public func makePlaybackDiagnosticsModel(reader: any DiagnosticsReading,

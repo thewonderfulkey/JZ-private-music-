@@ -28,6 +28,10 @@ struct PlayerScreen: View {
             Palette.background.ignoresSafeArea()
             VStack(spacing: 0) {
                 topBar
+                if model.mode == .heartbeat {
+                    HeartbeatStrip(model: model)
+                        .padding(.bottom, Spacing.s)
+                }
                 pane
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 bottomBar
@@ -46,7 +50,8 @@ struct PlayerScreen: View {
                      onArtist: { keyword in queue(.artist(keyword)) },
                      onRetryResolve: retryResolve,
                      onDownload: { queue(.download) },
-                     onSource: { queue(.source) })
+                     onSource: { queue(.source) },
+                     onDislike: { Task { await model.dislikeCurrent() } })
         }
         .downloadPanelOverlay(model: downloads)
     }

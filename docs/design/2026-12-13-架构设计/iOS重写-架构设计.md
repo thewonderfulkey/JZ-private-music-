@@ -566,7 +566,8 @@ System/Data ────────► NowPlayingPort / IntentInbox / Migration
   2. 理由：取最强证据（下载/收藏/导入/搜索/常听歌手/同风格），文案与证据一致（FR-HB-003）。
   3. 去重与惩罚：本会话已播/不感兴趣/已在队列不选；同歌手连播与最近听过降权。
   4. 接续：提前算下一首并预取；失败降级（等 ≤10s → 现场算 → 列表顺序 + 提示），**不静默停**（FR-HB-006）。
-  5. 队列只追加、末尾不回开头（FR-HB-007）。
+  5. 队列只追加、末尾不回开头（FR-HB-007）；落码走 `PlaybackEvent.heartbeatAdvance` + `PlaybackEngine` 的 `HeartbeatNextProviding`（T1/T11）。
+  6. 状态：`Data/HeartbeatState.json`（播放事件 ≤600 + 不感兴趣）；第五路导入信号只读 `Data/ImportedPlaylists.json`（IMP 未落地→空）；播放事件由 `HeartbeatPlayRecorder` 订阅播放状态近似记录（T7）；不建 `Caches/Heartbeat`（整首缓存复用 `MediaCache`，D-06 不升档）。
 - **为什么**：旧版设计稿与实现两套参数（D-05）；新架构参数进唯一表 + 断言钉住；推荐是纯函数，可采样验证。
 - **被否**：后台升档（D-06 不做）；协同过滤（W）。
 - **依赖**：`HeartbeatEngine`、`LibraryStore`（信号）、`PlaybackEngine`（追加）、`StreamEngine`（预取）。
@@ -878,14 +879,33 @@ protocol DownloadServing {                         // Feature 唯一入口
 ### 5.11 心动
 
 ```swift
-struct HeartbeatRecommendation { let track: DisplayedTrack; let reason: RecommendationReason; let score: Double }
-protocol HeartbeatServing {
-    func next(after context: PlaybackContext) async -> HeartbeatRecommendation?
-    func markNotInterested(_ artist: ArtistRef)
-    func restoreNotInterested()
+// 落码口径（M7-S2，2026-12-17；唯一契约见 JZCore/Heartbeat.swift + JZDomain/Heartbeat/HeartbeatPorts.swift）
+struct HeartbeatPick {                 // 架构名 HeartbeatRecommendation = typealias HeartbeatPick
+    let track: DisplayedTrack
+    let reason: RecommendationReason   // download/favorite/playlist/search/artist/seed/explore/hot
+    let detail: String                 // 歌手/歌单名/关键词/seed 歌名/榜位
+    let score: Double
+    let channel: HeartbeatChannel      // recall/oldLove/playlist/hot/library（测试/诊断用）
+    let chartRank: Int?                // 热榜官方原序名次（T9）
+}
+protocol HeartbeatServing {            // Feature 只读/命令
+    func snapshot() async -> HeartbeatSnapshot          // currentPick/upcoming/notice/isPlanning/dislikedCount
+    func updates() async -> AsyncStream<HeartbeatSnapshot>
+    func dislikeCurrent() async                         // 记不感兴趣 + 走下一首（provider）
+    func dislikeUpcoming(_ id: TrackID) async           // 只移出 upcoming + 记不感兴趣
+    func playNowUpcoming(_ id: TrackID) async           // 移出 upcoming + heartbeatAdvance
+}
+protocol HeartbeatAdmin {              // 设置页
+    func dislikedCount() async -> Int
+    func restoreNotInterested() async
+}
+protocol HeartbeatNextProviding {      // PlaybackEngine 问「下一首是什么」
+    func nextTrackForPlayback(reason: HeartbeatNextReason) async -> DisplayedTrack?
 }
 ```
-规则：五路信号 + 时间衰减；熟悉度默认 1:3（D-05）；去重/惩罚/同歌手降权；预取失败降级"等 ≤10s → 现场算 → 列表顺序 + 提示"，不静默停。
+规则：五路信号 + 时间衰减；熟悉度默认 1:3（= oldShare 1/3，D-05/T5）；去重/惩罚/同歌手降权（全通道统一，T4）；预取失败降级"等 ≤10s → 现场算 → 列表顺序 + 提示"，不静默停（T2）。
+队列：保留原队列 + 推荐只 `PlaybackEvent.heartbeatAdvance(DisplayedTrack)` 追加并跳新尾，`upcoming` 独立于队列；`PlaybackEngine` 曲终/下一首/锁屏下一首先问 `HeartbeatNextProviding`；末尾不回开头（T1/T11）。
+存储：`Data/HeartbeatState.json`（播放事件 ≤600 + 不感兴趣歌曲/歌手；唯一写者 `HeartbeatSignalStore`）；播放事件由 `HeartbeatPlayRecorder` 订阅播放状态近似记录（T7）；不建 `Caches/Heartbeat`（整首缓存复用 `MediaCache`）。
 
 ### 5.12 助眠 + 音频会话仲裁
 
@@ -954,13 +974,14 @@ protocol Migrating {
 |---|---|---|---|---|---|
 | 收藏 | `LibraryStore` | `Data/Favorites.json` | 用户操作即时（去抖 0.3s） | 2,000 首 × ~250B ≈ 0.5MB | **不可丢**（要重新收藏） |
 | 最近播放 | `LibraryStore` | `Data/RecentPlays.json` | 换歌（去抖 2s） | 50 × ~300B | 可丢（降级） |
-| 搜索历史 | `LibraryStore` | `Data/SearchHistory.json` | 提交搜索 | 20 × ~60B | 可丢 |
+| 搜索历史 | `LibraryStore` | `Data/SearchHistory.json` | 提交搜索 | 20 × ~80B（关键词 + recordedAt；M7-S2 起，兼容旧 `[String]` 回填） | 可丢 |
 | 识曲历史 | `LibraryStore` | `Data/RecognizeHistory.json` | 识别成功 | 50 × ~300B | 可丢 |
 | 导入歌单快照 | `PlaylistImportEngine` | `Data/ImportedPlaylists.json` | 导入/删除 | ≤20 × 1,000 × ~200B ≈ 4MB | **不可丢**（要重新导入） |
 | 下载记录 | `DownloadEngine` | `Data/Downloads.json` | 下载状态变化 | ≤2,000 × ~400B ≈ 0.8MB | **不可丢**（文件还在但列表丢） |
 | 设置 | `SettingsStore` | `Data/Settings.json` | 改设置 | < 10KB | **不可丢**（要重新配） |
 | 本地补全队列 | `MetadataCompletionQueue` | `Data/MetadataQueue.json` | 导入后 | 至多几百条 | 可丢（重扫） |
 | 播放快照 | `PlaybackEngine` | `Data/PlaybackSnapshot.json` | 10s / 事件 | < 3KB | 可丢 |
+| 心动状态（播放事件 + 不感兴趣） | `HeartbeatSignalStore` / `HeartbeatEngine` | `Data/HeartbeatState.json` | 换曲/不感兴趣/恢复 | ≤600 事件 × ~300B + 少量 id ≈ 0.2MB | 可丢（降级冷启动/无 dislike；T7） |
 | 迁移标记 | `MigrationEngine` | `Data/Migration.json` | 一次 | < 5KB | **必须**（否则重跑） |
 | 播放缓存 | `PlaybackCache` | `Cache/Audio/…` | 听完/预取 | 由设置上限控制 | 可丢 |
 | 封面/歌词缓存 | `ImagePipeline` / `LyricsEngine` | `Cache/Cover|Lyrics` | 取用 | 由设置上限控制 | 可丢 |

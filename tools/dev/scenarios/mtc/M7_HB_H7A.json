@@ -1,0 +1,151 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "h7a-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "h7a-favorites-title"
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.259,
+    "note": "TBD 坐标：收藏第 1 行心形（取消收藏；M5 实测 0.902,0.259；PROBE 校准）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-03-unfavorited"
+  },
+  {
+    "t": "expect_text",
+    "text": "还没有收藏",
+    "id": "h7a-favorites-empty"
+  },
+  {
+    "t": "tap_text",
+    "text": "发现",
+    "id": "h7a-tab-discover",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-04-discover"
+  },
+  {
+    "t": "scroll_to",
+    "text": "酷我热歌榜",
+    "id": "h7a-scroll-hot",
+    "max": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.62,
+    "x2": 0.5,
+    "y2": 0.42,
+    "ms": 350,
+    "steps": 16
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-05-chart-rows"
+  },
+  {
+    "t": "tap_row",
+    "region": [
+      0.05,
+      0.3,
+      0.95,
+      0.86
+    ],
+    "index": 4,
+    "var": "seed",
+    "id": "h7a-tap-row",
+    "pick": "title",
+    "skip": [
+      "酷我热歌榜",
+      "查看全部",
+      "每日更新"
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 5200
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-06-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "seed",
+    "id": "h7a-mini",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ]
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

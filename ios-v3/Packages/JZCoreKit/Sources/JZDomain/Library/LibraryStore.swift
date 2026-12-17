@@ -7,7 +7,7 @@ import JZCore
 /// 写：统一走 `JSONFileStore.save`（原子写 + 上一份留存为 `.bak`）；
 /// 收藏不另存第二份状态，任何界面都只读同一份 `FavoriteState`（FR-FAV-001）。
 /// 读坏 → 空数据 + 一条诊断，不崩；写坏 → 诊断记录，不抛不崩。
-public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
+public actor LibraryStore: SearchHistoryRecording, SearchHistoryEntryReading, FavoriteStoring,
                            RecentPlayRecording, RecognizeHistoryRecording,
                            LibraryDataAdmin {
     private let store: JSONFileStore
@@ -16,8 +16,10 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
     private let recentPlaysPath: String
     private let recognizeHistoryPath: String
     private let diagnostics: DiagnosticsPort?
+    private let now: @Sendable () -> Date
 
-    private var searchKeywords: [String] = []
+    /// 搜索历史带日期（M7-S2）：新载荷 `[SearchHistoryEntry]`；旧 `[String]` 读入时按列表序回填。
+    private var searchEntries: [SearchHistoryEntry] = []
     private var searchHistoryLoaded = false
 
     private var favoriteEntries: [FavoriteEntry] = []
@@ -32,13 +34,15 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
     private var recognizeHistoryLoaded = false
 
     /// 既有调用点只传 `files:path:`；其余路径按迁移后的默认位置补齐（M5-S1 向后兼容）。
+    /// `now` 可注入（M7-S2：搜索日期/旧 `[String]` 回填用），默认 `Date.init`。
     public init(
         files: FileStore,
         path: String = MigrationPaths.newFile(for: .searchHistory) ?? "Data/SearchHistory.json",
         favoritesPath: String = MigrationPaths.newFile(for: .favorites) ?? "Data/Favorites.json",
         recentPath: String = MigrationPaths.newFile(for: .recentPlays) ?? "Data/RecentPlays.json",
         recognizePath: String = MigrationPaths.newFile(for: .recognizeHistory) ?? "Data/RecognizeHistory.json",
-        diagnostics: DiagnosticsPort? = nil
+        diagnostics: DiagnosticsPort? = nil,
+        now: @escaping @Sendable () -> Date = Date.init
     ) {
         self.store = JSONFileStore(files: files)
         self.searchHistoryPath = path
@@ -46,9 +50,10 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
         self.recentPlaysPath = recentPath
         self.recognizeHistoryPath = recognizePath
         self.diagnostics = diagnostics
+        self.now = now
     }
 
-    // MARK: - 搜索历史（既有行为不变，FR-FAV-005）
+    // MARK: - 搜索历史（既有行为不变，FR-FAV-005；M7-S2 起带日期，旧 [String] 兼容）
 
     /// 预热搜索历史；其它域仍按首次访问懒加载。
     public func load() async {
@@ -59,22 +64,24 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
         await ensureSearchHistoryLoaded()
         let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        searchKeywords.removeAll { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
-        searchKeywords.insert(trimmed, at: 0)
-        if searchKeywords.count > SearchPagingPolicy.historyLimit {
-            searchKeywords = Array(searchKeywords.prefix(SearchPagingPolicy.historyLimit))
-        }
+        searchEntries = LibraryRules.upsertSearchHistory(searchEntries, keyword: trimmed, at: now())
         await persistSearchHistory()
     }
 
     public func searchHistory() async -> [String] {
         await ensureSearchHistoryLoaded()
-        return searchKeywords
+        return searchEntries.map(\.keyword)
+    }
+
+    /// 心动信号用的带日期搜索历史（最新在前；旧 `[String]` 已按列表序回填）。
+    public func searchHistoryEntries() async -> [SearchHistoryEntry] {
+        await ensureSearchHistoryLoaded()
+        return searchEntries
     }
 
     public func clearSearchHistory() async {
         await ensureSearchHistoryLoaded()
-        searchKeywords = []
+        searchEntries = []
         await persistSearchHistory()
     }
 
@@ -192,7 +199,7 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
 
     public func searchHistoryCount() async -> Int {
         await ensureSearchHistoryLoaded()
-        return searchKeywords.count
+        return searchEntries.count
     }
 
     public func recentPlayCount() async -> Int {
@@ -213,19 +220,57 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
 
     private func ensureSearchHistoryLoaded() async {
         guard !searchHistoryLoaded else { return }
-        let outcome = await store.load([String].self, from: searchHistoryPath)
+        let outcome = await loadSearchHistory()
         guard !searchHistoryLoaded else { return }
         switch outcome {
-        case .loaded(let stored), .recoveredFromBackup(let stored):
-            searchKeywords = Array(stored.prefix(SearchPagingPolicy.historyLimit))
+        case .entries(let stored):
+            searchEntries = Array(stored.prefix(SearchPagingPolicy.historyLimit))
+        case .keywords(let stored):
+            // 旧 `[String]`（迁移器/旧版）：按列表序回填日期（最新 = now，越旧每项 -1.5 天，封顶 30 天）。
+            let keywords = Array(stored.prefix(SearchPagingPolicy.historyLimit))
+            searchEntries = LibraryRules.backfilledSearchHistory(keywords, now: now())
         case .empty:
-            searchKeywords = []
+            searchEntries = []
         case .unrecoverable(let failure):
-            searchKeywords = []
+            searchEntries = []
             // 既有诊断文案沿用 M1 口径（既有测试与日志按它匹配），不随新域改名。
             diagnostics?.record("search-history-load-failed-\(failure)", level: .warning)
         }
         searchHistoryLoaded = true
+    }
+
+    private enum SearchHistoryLoadOutcome: Sendable {
+        case entries([SearchHistoryEntry])
+        case keywords([String])
+        case empty
+        case unrecoverable(AppFailure)
+    }
+
+    /// 新载荷 `[SearchHistoryEntry]` 优先；旧 `[String]`（`MigrationEngine`/旧版）仍可读并回填日期。
+    private func loadSearchHistory() async -> SearchHistoryLoadOutcome {
+        let modern = await store.load([SearchHistoryEntry].self, from: searchHistoryPath)
+        switch modern {
+        case .loaded(let entries), .recoveredFromBackup(let entries):
+            return .entries(entries)
+        case .unrecoverable(let failure):
+            return await loadLegacySearchHistory(after: failure)
+        case .empty:
+            return await loadLegacySearchHistory(after: nil)
+        }
+    }
+
+    private func loadLegacySearchHistory(after modernFailure: AppFailure?) async -> SearchHistoryLoadOutcome {
+        let legacy = await store.load([String].self, from: searchHistoryPath)
+        switch legacy {
+        case .loaded(let keywords), .recoveredFromBackup(let keywords):
+            return .keywords(keywords)
+        case .empty:
+            // 新格式解不开、旧格式又没有 → 保留新格式的失败原因作为诊断。
+            if let modernFailure { return .unrecoverable(modernFailure) }
+            return .empty
+        case .unrecoverable(let failure):
+            return .unrecoverable(failure)
+        }
     }
 
     private func ensureFavoritesLoaded() async {
@@ -291,7 +336,7 @@ public actor LibraryStore: SearchHistoryRecording, FavoriteStoring,
 
     private func persistSearchHistory() async {
         do {
-            try await store.save(searchKeywords, to: searchHistoryPath)
+            try await store.save(searchEntries, to: searchHistoryPath)
         } catch {
             diagnostics?.record("search-history-save-failed", level: .warning)
         }

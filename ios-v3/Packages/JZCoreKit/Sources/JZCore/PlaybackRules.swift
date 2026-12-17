@@ -89,10 +89,17 @@ public enum PlaybackAdvance {
     }
 }
 
-/// 预取窗口判定（FR-PLAY-007）。
+/// 预取窗口判定（FR-PLAY-007）：通用预取只在列表循环 / 随机触发；
+/// 心动由心动引擎自己预取、单曲循环没有下一首可预取。
 public enum PrefetchRules {
     public static func shouldPrefetch(remaining: TimeInterval, index: Int,
-                                      queueCount: Int) -> Bool {
+                                      queueCount: Int, mode: PlaybackMode) -> Bool {
+        switch mode {
+        case .repeatAll, .shuffle:
+            break
+        case .repeatOne, .heartbeat:
+            return false
+        }
         guard index + 1 < queueCount else { return false }
         return PlaybackPolicies.prefetchWindowSeconds.contains(remaining)
     }

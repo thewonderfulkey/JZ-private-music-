@@ -93,6 +93,9 @@ public enum PlaybackReducer {
 
         case .restore(let snapshot):
             return restore(&state, snapshot: snapshot)
+
+        case .heartbeatAdvance(let track):
+            return heartbeatAdvance(track, &state)
         }
     }
 
@@ -220,6 +223,25 @@ public enum PlaybackReducer {
         return start(&state, queue: queue, index: target, intent: intent, position: 0)
     }
 
+    // MARK: - 心动接续（FR-HB-007 / T1）
+
+    /// 心动下一首：只往队尾追加（去重），跳到该曲起播；已在队列则跳到已有下标、不重复 append。
+    /// 不改 `advance` 的末尾分支（到末尾不回绕仍由 `itemEnded` 的 `nil` 分支负责）；
+    /// 心动不是随机模式，`start` 默认 `resetShuffle: false` 时 `syncShuffle` 也会清空随机顺序。
+    private static func heartbeatAdvance(_ track: DisplayedTrack,
+                                         _ state: inout PlaybackState) -> [PlaybackEffect] {
+        let merged: PlayQueue
+        if let queue = state.queue {
+            merged = QueueFactory.appended(queue, with: [track])
+        } else {
+            guard let created = QueueFactory.all([track], origin: .heartbeat) else { return [] }
+            merged = created
+        }
+        guard let target = merged.index(of: track.id) else { return [] }
+        state.consecutiveNoSource = 0
+        return start(&state, queue: merged, index: target, intent: .heartbeat, position: 0)
+    }
+
     /// 随机顺序只在队列/模式变化时重算；自动推进时沿用同一轮顺序（否则永远走不完一轮）。
     private static func syncShuffle(_ state: inout PlaybackState, reset: Bool) {
         guard state.mode == .shuffle, let queue = state.queue, !queue.isEmpty else {
@@ -307,7 +329,8 @@ public enum PlaybackReducer {
               let queue = state.queue else { return [] }
         guard PrefetchRules.shouldPrefetch(remaining: state.duration - state.position,
                                            index: state.index,
-                                           queueCount: queue.count) else { return [] }
+                                           queueCount: queue.count,
+                                           mode: state.mode) else { return [] }
         state.prefetch = PrefetchState(index: state.index + 1, phase: .resolving)
         return [.prefetch(index: state.index + 1,
                           deadline: Deadline.after(TimeBudget.firstAudio))]

@@ -42,15 +42,19 @@ public final class PlayerModel {
     public private(set) var currentLyricIndex: Int?
     public private(set) var offsetMs = 0
     public private(set) var fontChoice: LyricFontChoice
+    /// M7-S2 心动模式只读投影（由 `HeartbeatServing` 推送；未注入时恒为 `.idle`，旧构造/旧用例不受影响）。
+    public private(set) var heartbeatSnapshot: HeartbeatSnapshot = .idle
 
     private let engine: any PlaybackControlling
     private let starter: any QueueStarting
     private let lyrics: any LyricsServing
     private let offsets: any LyricsOffsetStoring
     private let settings: SettingsStore
+    private let heartbeat: (any HeartbeatServing)?
 
     @ObservationIgnored private var observation: Task<Void, Never>?
     @ObservationIgnored private var settingsObservation: Task<Void, Never>?
+    @ObservationIgnored private var heartbeatObservation: Task<Void, Never>?
     @ObservationIgnored private var lyricsTask: Task<Void, Never>?
     @ObservationIgnored private var loadedTrackID: TrackID?
 
@@ -61,12 +65,14 @@ public final class PlayerModel {
                 starter: any QueueStarting,
                 lyrics: any LyricsServing,
                 offsets: any LyricsOffsetStoring,
-                settings: SettingsStore) {
+                settings: SettingsStore,
+                heartbeat: (any HeartbeatServing)? = nil) {
         self.engine = engine
         self.starter = starter
         self.lyrics = lyrics
         self.offsets = offsets
         self.settings = settings
+        self.heartbeat = heartbeat
         self.state = .idle()
         self.fontChoice = LyricFontChoice(rawValue: settings.string(.lyricFont)) ?? .system
     }
@@ -100,9 +106,26 @@ public final class PlayerModel {
 
     public var hasNext: Bool {
         guard let queue = state.queue, !queue.isEmpty else { return false }
-        if state.mode == .heartbeat { return state.index + 1 < queue.count }
+        if state.mode == .heartbeat {
+            return state.index + 1 < queue.count
+                || !heartbeatUpcoming.isEmpty
+                || isHeartbeatPlanning
+        }
         return true
     }
+
+    // MARK: - 心动模式投影（T11：理由/提示/规划中/即将播放全部来自引擎快照，视图不拼文案）
+
+    public var heartbeatReasonText: String? { heartbeatSnapshot.currentReasonText }
+
+    public var heartbeatNotice: String? {
+        guard let notice = heartbeatSnapshot.notice, !notice.isEmpty else { return nil }
+        return notice
+    }
+
+    public var isHeartbeatPlanning: Bool { heartbeatSnapshot.isPlanning }
+
+    public var heartbeatUpcoming: [HeartbeatPick] { heartbeatSnapshot.upcoming }
 
     public var shareText: String {
         guard let track = current else { return "" }
@@ -134,6 +157,21 @@ public final class PlayerModel {
             }
         }
         syncSettings()
+        await observeHeartbeat()
+    }
+
+    /// 心动投影：先取一次快照，再订阅增量（顺序固定，避免先订阅后快照的覆盖竞态）。
+    private func observeHeartbeat() async {
+        guard let heartbeat, heartbeatObservation == nil else { return }
+        let initial = await heartbeat.snapshot()
+        heartbeatSnapshot = initial
+        let updates = await heartbeat.updates()
+        heartbeatObservation = Task { [weak self] in
+            for await next in updates {
+                guard let self else { return }
+                self.heartbeatSnapshot = next
+            }
+        }
     }
 
     public func syncSettings() {
@@ -161,6 +199,23 @@ public final class PlayerModel {
 
     public func previous() async {
         await engine.send(.command(.previous))
+    }
+
+    // MARK: - 心动命令（T11：不感兴趣/点播即将播放都走引擎，UI 不自己拼 next）
+
+    public func dislikeCurrent() async {
+        guard let heartbeat else { return }
+        await heartbeat.dislikeCurrent()
+    }
+
+    public func dislikeUpcoming(_ id: TrackID) async {
+        guard let heartbeat else { return }
+        await heartbeat.dislikeUpcoming(id)
+    }
+
+    public func playUpcoming(_ id: TrackID) async {
+        guard let heartbeat else { return }
+        await heartbeat.playNowUpcoming(id)
     }
 
     public func seek(to position: TimeInterval) async {

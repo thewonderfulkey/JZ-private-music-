@@ -65,6 +65,7 @@ final class AppContainer {
     /// M7-S1：识曲（引擎 + 唯一视图模型）
     let recognizeEngine: any RecognizeControlling
     let recognizeModel: RecognizeModel
+    let heartbeat: HeartbeatServices // M7-S2 心动引擎 + 事件记录器（装配见 AppContainer+Heartbeat.swift）
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -245,6 +246,12 @@ final class AppContainer {
         let initialDiscover = initialFeed.visibleSections
         let initialDiscoverSubRows = initialFeed.visibleSubRows
 
+        let heartbeat = Self.makeHeartbeatServices(
+            demo: demo, files: files, library: library, downloads: downloadService,
+            search: search, hot: discoverRepository, streams: playbackStreams,
+            settings: settings, playback: playback, diagnostics: diagnostics)
+        self.heartbeat = heartbeat
+
         let factory = FeatureFactory()
         self.features = factory
         self.rootViewModel = factory.makeRootViewModel()
@@ -253,7 +260,7 @@ final class AppContainer {
             engine: playback, starter: starter,
             lyrics: Self.makeLyricsServing(demo: demo, fallback: lyricsEngine),
             offsets: offsets,
-            settings: settings
+            settings: settings, heartbeat: heartbeat.engine
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService)
 
@@ -294,7 +301,8 @@ final class AppContainer {
             library: library,
             exporter: FavoritesExporter(files: files),
             appVersion: BundleVersionLive(),
-            backup: BackupExclusionLive(diagnostics: diagnostics)
+            backup: BackupExclusionLive(diagnostics: diagnostics),
+            heartbeat: heartbeat.engine
         )
         self.settingsModel = settingsModel
         self.diagnosticsModel = factory.makePlaybackDiagnosticsModel(

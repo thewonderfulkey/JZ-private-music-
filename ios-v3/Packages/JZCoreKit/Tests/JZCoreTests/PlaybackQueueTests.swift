@@ -68,4 +68,12 @@ final class PlaybackQueueTests: XCTestCase {
         XCTAssertEqual(PlaybackMode.allCases.map(\.rawValue),
                        ["repeatOne", "repeatAll", "shuffle", "heartbeat"])
     }
+
+    /// T8：心动图标用 `sparkles`，不与收藏心形混淆（只改 `PlaybackMode.symbolName` 一处）。
+    func testHeartbeatModeUsesSparklesSymbol() {
+        XCTAssertEqual(PlaybackMode.heartbeat.symbolName, "sparkles")
+        XCTAssertEqual(PlaybackMode.repeatOne.symbolName, "repeat.1")
+        XCTAssertEqual(PlaybackMode.repeatAll.symbolName, "repeat")
+        XCTAssertEqual(PlaybackMode.shuffle.symbolName, "shuffle")
+    }
 }

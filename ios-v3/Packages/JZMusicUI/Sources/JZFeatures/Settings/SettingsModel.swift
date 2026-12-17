@@ -12,6 +12,7 @@ public final class SettingsModel {
     public private(set) var dataSearchCount = 0
     public private(set) var dataRecentCount = 0
     public private(set) var dataRecognizeCount = 0
+    public private(set) var heartbeatDislikedCount = 0
     public private(set) var backupReadback: Bool?
     public private(set) var appVersion = AppVersion(version: "—", build: "—")
     public private(set) var exportNote: String?
@@ -23,6 +24,8 @@ public final class SettingsModel {
     private let exporter: any FavoritesExporting
     private let appVersionReader: any AppVersionReading
     private let backup: any BackupExclusionPort
+    /// M7-S2：心动「不感兴趣」计数只读 + 一键恢复（Feature 不碰信号存储）。
+    private let heartbeat: (any HeartbeatAdmin)?
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var changeTask: Task<Void, Never>?
@@ -33,7 +36,8 @@ public final class SettingsModel {
                 library: any LibraryDataAdmin,
                 exporter: any FavoritesExporting,
                 appVersion: any AppVersionReading,
-                backup: any BackupExclusionPort) {
+                backup: any BackupExclusionPort,
+                heartbeat: (any HeartbeatAdmin)? = nil) {
         self.settings = settings
         self.lyricsCache = lyricsCache
         self.mediaCache = mediaCache
@@ -41,6 +45,7 @@ public final class SettingsModel {
         self.exporter = exporter
         self.appVersionReader = appVersion
         self.backup = backup
+        self.heartbeat = heartbeat
     }
 
     public var appearance: AppearanceMode {
@@ -121,6 +126,7 @@ public final class SettingsModel {
         dataSearchCount = await library.searchHistoryCount()
         dataRecentCount = await library.recentPlayCount()
         dataRecognizeCount = await library.recognizeHistoryCount()
+        heartbeatDislikedCount = await heartbeat?.dislikedCount() ?? 0
         appVersion = await appVersionReader.appVersion()
         backupReadback = await backup.readExcludedFromBackup()
         revision += 1
@@ -165,6 +171,14 @@ public final class SettingsModel {
 
     public func setHeartbeatOldShare(_ share: Double) {
         settings.set(.heartbeatOldShare, .double(share))
+        revision += 1
+    }
+
+    /// 一键恢复被减少推荐的歌：走引擎唯一入口，随后重读计数（按钮 disabled 由 count==0 决定）。
+    public func restoreHeartbeatDislikes() async {
+        guard let heartbeat else { return }
+        await heartbeat.restoreNotInterested()
+        heartbeatDislikedCount = await heartbeat.dislikedCount()
         revision += 1
     }
 

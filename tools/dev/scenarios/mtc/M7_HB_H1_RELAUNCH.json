@@ -1,0 +1,113 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h1r-01-relaunch"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页（重启恢复后应仍在播）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h1r-02-player"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h1r-mode-kept",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h1r-strip-visible"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "h1r-player-open"
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮：心动模式 → 单曲循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "单曲循环",
+    "id": "h1r-mode-single",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "单曲循环 → 列表循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h1r-mode-list",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-h1r-03-listloop"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

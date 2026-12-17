@@ -38,11 +38,4 @@ public actor QueueStarter: QueueStarting {
     public func playRow(_ index: Int) async {
         await engine.send(.userTappedRow(index))
     }
-
-    public func append(_ items: [DisplayedTrack]) async {
-        let state = await engine.snapshot()
-        guard let queue = state.queue else { return }
-        let merged = QueueFactory.appended(queue, with: items)
-        await engine.send(.startQueue(merged, index: state.index, intent: state.startIntent))
-    }
 }

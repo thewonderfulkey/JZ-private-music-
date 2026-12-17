@@ -226,9 +226,56 @@ actor FakeSnapshots: PlaybackSnapshotStoring {
 
 actor FakeSettings: PlaybackSettingsReading {
     private var mode: PlaybackMode
+    private(set) var savedModes: [PlaybackMode] = []
     init(mode: PlaybackMode = .repeatAll) { self.mode = mode }
     func playbackMode() async -> PlaybackMode { mode }
-    func savePlaybackMode(_ mode: PlaybackMode) async { self.mode = mode }
+    func savePlaybackMode(_ mode: PlaybackMode) async {
+        self.mode = mode
+        savedModes.append(mode)
+    }
+}
+
+/// 心动接续假件（S2）：记录 `PlaybackEngine` 询问下一首的原因与可切换的返回曲；
+/// `enqueue` 按调用顺序逐条返回（快速连点/曲终与点下一首重叠时各拿一首不同曲）。
+actor FakeHeartbeatNext: HeartbeatNextProviding {
+    private var result: DisplayedTrack?
+    private var queued: [DisplayedTrack?] = []
+    private(set) var reasons: [HeartbeatNextReason] = []
+
+    init(result: DisplayedTrack? = nil) { self.result = result }
+
+    func setResult(_ track: DisplayedTrack?) { result = track }
+
+    func enqueue(_ track: DisplayedTrack?) { queued.append(track) }
+
+    func nextTrackForPlayback(reason: HeartbeatNextReason) async -> DisplayedTrack? {
+        reasons.append(reason)
+        if !queued.isEmpty { return queued.removeFirst() }
+        return result
+    }
+}
+
+/// 可门控的心动接续假件（S2 重入/顺序测试）：询问会挂起，直到 `release()` 才返回结果。
+actor GatedHeartbeatNext: HeartbeatNextProviding {
+    private let result: DisplayedTrack?
+    private var continuation: CheckedContinuation<DisplayedTrack?, Never>?
+    private(set) var reasons: [HeartbeatNextReason] = []
+
+    init(result: DisplayedTrack?) { self.result = result }
+
+    var isWaiting: Bool { continuation != nil }
+
+    func nextTrackForPlayback(reason: HeartbeatNextReason) async -> DisplayedTrack? {
+        reasons.append(reason)
+        return await withCheckedContinuation { continuation in
+            self.continuation = continuation
+        }
+    }
+
+    func release() {
+        continuation?.resume(returning: result)
+        continuation = nil
+    }
 }
 
 // MARK: - 公共构造

@@ -37,6 +37,7 @@ struct JZMusicApp: App {
                     await container.launchState.record(.libraryStarted)
                     await container.startDownloadTasks()
                     await container.launchState.record(.downloadsStarted)
+                    await container.startHeartbeatTasks()
                     await container.seedDemoQueueIfNeeded()
                     await container.launchState.record(.ready)
                 }

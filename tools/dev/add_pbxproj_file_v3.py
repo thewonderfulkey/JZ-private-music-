@@ -71,10 +71,12 @@ def main() -> int:
     )
     if ref_anchor not in text:
         raise SystemExit(f"PBXFileReference 行与预期格式不符：{args.anchor}")
+    # pbxproj 是旧式 plist：path 含 `+`/空格等特殊字符必须加引号（2026-12-17：AppContainer+Heartbeat.swift 实测）。
+    quoted = args.file if re.fullmatch(r"[A-Za-z0-9_.-]+", args.file) else f'"{args.file}"'
     ref_line = (
         f"\t\t{file_ref} /* {args.file} */ = "
         f"{{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; "
-        f"path = {args.file}; sourceTree = \"<group>\"; }};"
+        f"path = {quoted}; sourceTree = \"<group>\"; }};"
     )
     text = text.replace(ref_anchor, ref_anchor + newline + ref_line, 1)
 

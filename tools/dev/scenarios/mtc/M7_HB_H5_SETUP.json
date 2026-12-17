@@ -1,0 +1,185 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 7000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "h5-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "h5-favorites-title"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.21,
+      0.72,
+      0.3
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "fav0",
+    "id": "h5-remember-fav0"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行标题（点行起播；队列入心动时保留整列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 11000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-03-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "fav0",
+    "id": "h5-mini-fav0",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-04-player-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h5-mode-heartbeat",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h5-strip-visible"
+  },
+  {
+    "t": "sleep",
+    "ms": 7000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-05-planned"
+  },
+  {
+    "t": "tap_text",
+    "text": "播放列表",
+    "id": "h5-open-queue",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.84,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-06-queue-upcoming"
+  },
+  {
+    "t": "expect_text",
+    "text": "即将播放 · 心动模式",
+    "id": "h5-upcoming-header"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.06,
+      0.128,
+      0.68,
+      0.172
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "up1",
+    "id": "h5-remember-upcoming"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放",
+    "id": "h5-upcoming-play-visible",
+    "region": [
+      0.68,
+      0.13,
+      0.82,
+      0.2
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭",
+    "id": "h5-close-queue",
+    "timeout": 8,
+    "region": [
+      0.55,
+      0.0,
+      1.0,
+      0.25
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-h5-07-recording-ready"
+  }
+]

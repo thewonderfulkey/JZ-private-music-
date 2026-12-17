@@ -18,4 +18,9 @@
 # 2026-12-17 真机 r3b 二次标定（安静底噪 0.0052 > 旧线 0.004 → 门槛 0.010；窗口 RMS 分布/多门槛诊断；
 # 6s 早问前也记画像）= 933（实测 933：RecognizeSilenceTests 9→13（安静底噪+0.02 瞬态 / 2s 小音量人声 /
 # 分布与探针 / 诊断字段）+ 引擎「安静房间标定画像 0 请求 + 两套画像」1；0 skip）。
-min_tests=933
+# M7 片 2 心动（HB-001~008 + 播放契约/搜索日期/G25）= 1092（实测 1092；S2 增量 159：
+# JZCore 纯逻辑 45（Profile 12 / Rank 21 / Mix 3 / Copy 5 / Policies 4）
+# + Domain 心动 74（Engine 38 / 真实 PlaybackEngine 端到端 8 / Recorder 10 / Store 6 / Collector 4
+#   + LibraryStore 搜索日期 7 + LibraryDataAdmin 1）
+# + 播放契约 40（PlaybackEngine +29 含用户意图/乱序竞态 12 条 / PlaybackReducer +8 / PlaybackQueue +1 / PrefetchRules 2）；0 skip。
+min_tests=1092

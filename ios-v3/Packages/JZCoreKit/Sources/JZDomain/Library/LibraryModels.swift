@@ -58,6 +58,23 @@ public protocol RecognizeHistoryRecording: Sendable {
     func clearRecognizeHistory() async
 }
 
+/// 一条带日期的搜索历史（M7-S2 心动搜索通道的时间信号；`Data/SearchHistory.json` 载荷，
+/// 唯一写入口仍是 `LibraryStore`）。
+public struct SearchHistoryEntry: Codable, Equatable, Sendable {
+    public let keyword: String
+    public let recordedAt: Date
+
+    public init(keyword: String, recordedAt: Date) {
+        self.keyword = keyword
+        self.recordedAt = recordedAt
+    }
+}
+
+/// 心动搜索信号读取口（窄端口；`LibraryStore` 唯一实现）。
+public protocol SearchHistoryEntryReading: Sendable {
+    func searchHistoryEntries() async -> [SearchHistoryEntry]
+}
+
 /// 收藏 / 最近 / 识曲历史的纯规则：去重键统一用 `TrackID`，顺序统一「最新在前」。
 public enum LibraryRules {
     public static func upsertFavorite(_ entries: [FavoriteEntry], with track: DisplayedTrack,
@@ -94,5 +111,27 @@ public enum LibraryRules {
             unique.append(item)
         }
         return Array(unique.prefix(limit))
+    }
+
+    // MARK: - 搜索历史（带日期；旧 `[String]` 兼容回填，M7-S2）
+
+    /// 写入一条搜索：大小写不敏感去重、最新在前、不超过 `SearchPagingPolicy.historyLimit`。
+    public static func upsertSearchHistory(_ entries: [SearchHistoryEntry],
+                                           keyword: String, at date: Date) -> [SearchHistoryEntry] {
+        var next = entries.filter { $0.keyword.caseInsensitiveCompare(keyword) != .orderedSame }
+        next.insert(SearchHistoryEntry(keyword: keyword, recordedAt: date), at: 0)
+        return Array(next.prefix(SearchPagingPolicy.historyLimit))
+    }
+
+    /// 旧 `[String]` 载荷没有日期：按列表序回填（最新 = `now`，越旧每项 -`searchBackfillStepDays` 天，
+    /// 封顶 `searchBackfillMaxDays` 天；旧 `LibraryStore.backfillMissingDates` 口径，计划 §8.6）。
+    public static func backfilledSearchHistory(_ keywords: [String],
+                                               now: Date) -> [SearchHistoryEntry] {
+        keywords.enumerated().map { index, keyword in
+            let elapsedDays = min(Double(index) * HeartbeatPolicies.searchBackfillStepDays,
+                                  HeartbeatPolicies.searchBackfillMaxDays)
+            let recordedAt = now.addingTimeInterval(-elapsedDays * HeartbeatPolicies.secondsPerDay)
+            return SearchHistoryEntry(keyword: keyword, recordedAt: recordedAt)
+        }
     }
 }

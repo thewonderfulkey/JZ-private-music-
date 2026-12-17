@@ -2128,6 +2128,1108 @@ def device_recognize_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+# ── M7 片 2 心动真机证据（device/heartbeat） ────────────────────────────────────────
+# 轮次/目录与清单 `docs/dev/v3-M7-S2-device-checklist.md` §1/§5 一一对应（执行顺序，h7 冷启动在 prep 之前）：
+#   pre → h7_cold（h7_cold/prep + before.json + h7_cold + diag）→ prep（p1..p6 + snapshot）
+#   → h4/b（0.6）→ h4/a（0）→ h1（+ h1/relaunch）→ h2 → h3（+ restart/restore/restart2）
+#   → h5（setup + 机主锁屏录屏 + diag + gap + manual）→ h6（setup + 机主飞行模式录屏 + diag + manual）
+#   → h8 → cleanup → post；手动录屏在 `device/heartbeat/manual/{H5,H6}.mov`。
+# 必选轮最小结果条数（场景定稿后锁定；只增不减；全部结果必须 ok=True）。
+HEARTBEAT_ROUND_MINIMUMS = {
+    "h7_cold/prep": 6, "h7_cold": 26,
+    "prep/p1": 6, "prep/p2": 10, "prep/p3": 6, "prep/p4": 6, "prep/p5": 10, "prep/p6": 9,
+    "h4/b": 36, "h4/a": 34,
+    "h1": 30, "h1/relaunch": 5,
+    "h2": 26,
+    "h3": 24, "h3/restart": 5, "h3/restore": 4, "h3/restart2": 5,
+    "h5/setup": 9, "h5/diag": 3,
+    "h6/setup": 14, "h6/diag": 3,
+    "h8": 28, "cleanup": 30,
+}
+# 可选轮：probe 默认跳过（本片首跑用 h7a/h7 截图校准坐标，见清单 §4.2/§0.8）。
+HEARTBEAT_OPTIONAL_MINIMUMS = {"probe": 4}
+# 必选快照（全部含 captured_at；带显式 parse_error / audio_files.present）。
+HEARTBEAT_REQUIRED_SNAPSHOTS = (
+    "pre/snapshot.json",
+    "h7_cold/before.json", "h7_cold/snapshot.json",
+    "prep/snapshot.json",
+    "h4/b/snapshot.json", "h4/a/snapshot.json",
+    "h1/snapshot.json", "h1/relaunch/snapshot.json",
+    "h2/snapshot.json",
+    "h3/snapshot.json", "h3/restart/snapshot.json", "h3/restore/snapshot.json",
+    "h3/restart2/snapshot.json",
+    "h5/setup/snapshot.json", "h5/snapshot.json",
+    "h6/before.json", "h6/snapshot.json",
+    "h8/snapshot.json",
+    "post/snapshot.json",
+)
+# 必选诊断 OCR / 手动报告 / gap / 清理报告。
+HEARTBEAT_REQUIRED_DIAGS = (
+    "h7_cold/diag-ocr.json", "h4/b/diag-ocr.json", "h4/a/diag-ocr.json",
+    "h1/diag-ocr.json", "h5/diag-ocr.json", "h6/diag-ocr.json",
+)
+HEARTBEAT_REQUIRED_REPORTS = ("h5/manual-report.json", "h6/manual-report.json")
+HEARTBEAT_REQUIRED_GAPS = ("h5/gap-report.json", "h6/gap-report.json")
+HEARTBEAT_REQUIRED_OTHER = ("cleanup/clean-cache.json",)
+HEARTBEAT_REQUIRED_VIDEOS = ("manual/H5.mov", "manual/H6.mov")
+# 真机截图下限（device/heartbeat 下 PNG；场景计划 ~200 张）。
+HEARTBEAT_MIN_SHOTS = 120
+
+# h5 手动录屏：锁屏歌名 OCR（至少 4/6 首命中；≥5 个 expect 键）；h6 手动录屏 expect/forbid（必须全中/0 命中）。
+H6_MANUAL_EXPECTS = ("暂时没有新歌了", "已停在最后一首", "心动模式")
+H6_MANUAL_FORBIDS = ("暂无新歌", "暂时选不出下一首", "先按列表继续")
+H5_MIN_TITLE_EXPECTS = 5
+H5_MIN_TITLE_HITS = 4
+# 锁屏连听 gap 口径（T2 正常路径）：曲终接续 ≤2s；降级（h6）另由手动提示 + 诊断证据，不按 gap 判。
+H5_MAX_GAP_SECONDS = 2.0
+H5_MIN_GAPS = 5
+H5_MIN_SEGMENTS = 6
+H5_MIN_AUDIBLE_SECONDS = 120.0
+# h6 飞行模式：预取 2 首；录音应覆盖「当前曲尾段 + 2 首预取」= ≥3 个有声段。
+H6_MIN_SEGMENTS = 3
+H6_MIN_AUDIBLE_SECONDS = 10.0
+H6_MIN_MEDIA_CACHE = 3  # 当前曲 1 + 预取 2（清缓存后）
+# 清理后回填到「约 3 首里 1 首旧」的最近可达档（步进 0.05 无法精确回 1/3；0.30/0.35 文案一致）。
+HEARTBEAT_RESTORE_SHARE_CHOICES = (0.30, 0.35)
+HEARTBEAT_PRE_SHARE = 1.0 / 3.0
+
+_HEARTBEAT_PRIMARY_SEPARATORS = ("/", "&", "、", ",", "，", "；", ";", "·")
+
+
+def _hb_primary_artist(artists) -> str:
+    """主歌手（与旧版/引擎 `primarySinger` 同口径的首个歌手段；仅用于证据比对）。"""
+    if isinstance(artists, str):
+        artists = [artists]
+    for raw in artists or []:
+        text = str(raw or "").strip()
+        if not text:
+            continue
+        for sep in _HEARTBEAT_PRIMARY_SEPARATORS:
+            text = text.split(sep)[0].strip()
+        if text:
+            return text
+    return ""
+
+
+def _hb_observed(artists) -> list[str]:
+    """歌手字段里所有可见名字（拆分 `/`、`&`、`、` 等）；用于「歌手覆盖」比对。"""
+    if isinstance(artists, str):
+        artists = [artists]
+    out: list[str] = []
+    for raw in artists or []:
+        for sep in _HEARTBEAT_PRIMARY_SEPARATORS:
+            raw = str(raw or "").replace(sep, "\u0000")
+        for part in str(raw).split("\u0000"):
+            part = part.strip()
+            if part:
+                out.append(part)
+    return out
+
+
+def _hb_norm(text) -> str:
+    return _norm_title(text)
+
+
+def _hb_track_id_by_title(items: list[dict], title: str) -> str | None:
+    for item in items or []:
+        if _titles_match(title, item.get("title", "")):
+            return str(item.get("id", ""))
+    return None
+
+
+def _hb_diag_unknown_picks(payload: dict) -> int:
+    return sum(1 for pick in payload.get("picks") or [] if pick.get("reason") in (None, "", "unknown"))
+
+
+def _hb_pick_titles(snapshot: dict, limit: int) -> list[dict]:
+    """recent_plays 最新在前；取前 limit 条（= 最近 limit 首起播）。"""
+    return list((snapshot.get("recent_plays") or {}).get("items") or [])[:limit]
+
+
+def _hb_consecutive_three_same_artist(chronological: list[dict]) -> list[str]:
+    """返回出现「连续 3 首同主歌手」的歌手名（应为空）。"""
+    offenders: list[str] = []
+    artists = [_hb_primary_artist(item.get("artists")) for item in chronological]
+    for index in range(len(artists) - 2):
+        window = artists[index:index + 3]
+        if all(window) and len(set(window)) == 1:
+            offenders.append(window[0])
+    return offenders
+
+
+def _hb_new_events(before: dict, after: dict) -> list[dict]:
+    events = list((after.get("heartbeat") or {}).get("events") or [])
+    return events[len((before.get("heartbeat") or {}).get("events") or []):]
+
+
+def _hb_eligible_old_candidates(snapshot: dict) -> list[dict]:
+    """旧爱池资格预检（证据侧复算）：收藏 ∪ 下载里、近 48h 未被播放事件播过的曲目。
+
+    正式判定在引擎（`HeartbeatRanker.isEligibleForOldLove`，lastPlayed 为空或 >48h）；
+    这里用快照的 events.startedAt（epoch）近似 lastPlayed，仅用于 prep 数据前提校验。
+    """
+    hb = snapshot.get("heartbeat") or {}
+    played: dict[str, float] = {}
+    for event in hb.get("events") or []:
+        track_id = str(event.get("track_id", ""))
+        epoch = event.get("started_at_epoch")
+        if track_id and isinstance(epoch, (int, float)):
+            played[track_id] = max(played.get(track_id, 0.0), float(epoch))
+    captured = _parse_captured(snapshot.get("captured_at"))
+    captured_epoch = captured.timestamp() if captured else 0.0
+    seen: set[str] = set()
+    out: list[dict] = []
+    for section in ("favorites", "downloads"):
+        items = (snapshot.get(section) or {}).get("items") or []
+        for item in items:
+            if section == "downloads" and item.get("status") != "completed":
+                continue
+            track_id = str(item.get("id", ""))
+            if not track_id or track_id in seen:
+                continue
+            seen.add(track_id)
+            last = played.get(track_id)
+            if last is not None and captured_epoch and (captured_epoch - last) < 48.0 * 3600.0:
+                continue
+            out.append(item)
+    return out
+
+
+def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
+    """M7 片 2 心动真机走查（FR-HB-001~008 / FR-PLAY-005/007 / FR-SET-008 / D-06 / S2-14）。
+
+    轮次在 `device/heartbeat/`（清单 §1/§5 一一对应）。checks 名与清单 §5 一一对应；
+    `first_captured_at`（全部轮次/快照/报告/diag/gap/手动报告的最早 captured_at）挂到 `log_mtime`，
+    由 `main()` 时间顺序铁律强制 ≥ code commit_time。
+    """
+    base = evidence / "device" / "heartbeat"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    manifests: dict[str, dict] = {}
+
+    for name, minimum in list(HEARTBEAT_ROUND_MINIMUMS.items()) + list(HEARTBEAT_OPTIONAL_MINIMUMS.items()):
+        optional = name in HEARTBEAT_OPTIONAL_MINIMUMS
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            if optional:
+                if (base / name).is_dir():
+                    issues.append(f"可选轮 {name} 目录存在但缺 manifest.json")
+                continue
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        manifests[name] = payload
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at"), "optional": optional}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过：{failed[0].get('id')}")
+        if _parse_captured(payload.get("captured_at")) is None:
+            issues.append(f"{name}/manifest.json 缺可解析的 captured_at")
+
+    def json_file(relative: str, *, required: bool = True, kind: str = "文件") -> dict:
+        path = base / relative
+        if not path.is_file():
+            if required:
+                issues.append(f"缺 device/heartbeat/{relative}（{kind}）")
+            return {}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"device/heartbeat/{relative} 解析失败：{exc}")
+            return {}
+        if required and _parse_captured(payload.get("captured_at")) is None:
+            issues.append(f"device/heartbeat/{relative} 缺可解析的 captured_at")
+        return payload
+
+    required_snaps = {relative: json_file(relative, kind="快照")
+                      for relative in HEARTBEAT_REQUIRED_SNAPSHOTS}
+    diags = {relative: json_file(relative, kind="诊断 OCR") for relative in HEARTBEAT_REQUIRED_DIAGS}
+    reports = {relative: json_file(relative, kind="手动报告") for relative in HEARTBEAT_REQUIRED_REPORTS}
+    gaps = {relative: json_file(relative, kind="gap 报告") for relative in HEARTBEAT_REQUIRED_GAPS}
+    other_files = {relative: json_file(relative, kind="清理报告") for relative in HEARTBEAT_REQUIRED_OTHER}
+    probe_manifest = "probe" in manifests
+    probe_snap = json_file("probe/snapshot.json", required=False, kind="快照")
+
+    pre = required_snaps["pre/snapshot.json"]
+    h7_before = required_snaps["h7_cold/before.json"]
+    h7_after = required_snaps["h7_cold/snapshot.json"]
+    prep = required_snaps["prep/snapshot.json"]
+    h4b = required_snaps["h4/b/snapshot.json"]
+    h4a = required_snaps["h4/a/snapshot.json"]
+    h1 = required_snaps["h1/snapshot.json"]
+    h1r = required_snaps["h1/relaunch/snapshot.json"]
+    h2 = required_snaps["h2/snapshot.json"]
+    h3 = required_snaps["h3/snapshot.json"]
+    h3r = required_snaps["h3/restart/snapshot.json"]
+    h3restore = required_snaps["h3/restore/snapshot.json"]
+    h3r2 = required_snaps["h3/restart2/snapshot.json"]
+    h5_setup = required_snaps["h5/setup/snapshot.json"]
+    h5 = required_snaps["h5/snapshot.json"]
+    h6_before = required_snaps["h6/before.json"]
+    h6 = required_snaps["h6/snapshot.json"]
+    h8 = required_snaps["h8/snapshot.json"]
+    post = required_snaps["post/snapshot.json"]
+
+    d_h7 = diags["h7_cold/diag-ocr.json"]
+    d_h4b = diags["h4/b/diag-ocr.json"]
+    d_h4a = diags["h4/a/diag-ocr.json"]
+    d_h1 = diags["h1/diag-ocr.json"]
+    d_h5 = diags["h5/diag-ocr.json"]
+    d_h6 = diags["h6/diag-ocr.json"]
+    r_h5 = reports["h5/manual-report.json"]
+    r_h6 = reports["h6/manual-report.json"]
+    g_h5 = gaps["h5/gap-report.json"]
+    g_h6 = gaps["h6/gap-report.json"]
+    clean_cache = other_files["cleanup/clean-cache.json"]
+
+    def res_ok(round_name: str, result_id: str) -> bool:
+        payload = manifests.get(round_name) or {}
+        for row in payload.get("results", []):
+            if row.get("id") == result_id:
+                return bool(row.get("ok"))
+        return False
+
+    def res_detail(round_name: str, result_id: str) -> str:
+        payload = manifests.get(round_name) or {}
+        for row in payload.get("results", []):
+            if row.get("id") == result_id:
+                return str(row.get("detail") or "")
+        return ""
+
+    def rec_var(round_name: str, result_id: str) -> str:
+        """`remember_var` 结果 detail 形如 `var = 文本`；取回 OCR 文本。"""
+        detail = res_detail(round_name, result_id)
+        return detail.split(" = ", 1)[1].strip() if " = " in detail else ""
+
+    def setting(snapshot: dict, key: str):
+        return ((snapshot.get("settings") or {}).get("values") or {}).get(key)
+
+    def section_errors(snapshot: dict) -> list[str]:
+        out: list[str] = []
+        for key in ("settings", "heartbeat", "favorites", "downloads", "search_history",
+                    "recent_plays", "recognize_history", "imports", "playback_snapshot", "legacy"):
+            error = (snapshot.get(key) or {}).get("parse_error")
+            if error:
+                out.append(f"{key}:{error}")
+        return out
+
+    def healthy(snapshot: dict) -> bool:
+        return bool(snapshot) and not section_errors(snapshot)
+
+    def audio(snapshot: dict) -> dict:
+        return snapshot.get("audio_files") or {}
+
+    def audio_paths(snapshot: dict) -> set[str]:
+        return {str(item.get("path")) for item in (audio(snapshot).get("unexpected") or [])
+                if isinstance(item, dict) and item.get("path")}
+
+    def audio_clean(snapshot: dict) -> bool:
+        section = audio(snapshot)
+        return (bool(snapshot) and section.get("present") is False
+                and not (section.get("unexpected") or [])
+                and int(section.get("unexpected_count") or 0) == 0
+                and not (section.get("recording_only_in_known") or [])
+                and not (section.get("scan_errors") or []))
+
+    def fav_titles(snapshot: dict) -> list[str]:
+        return [str(title) for title in ((snapshot.get("favorites") or {}).get("titles") or [])]
+
+    def fav_items(snapshot: dict) -> list[dict]:
+        return list((snapshot.get("favorites") or {}).get("items") or [])
+
+    def downloads(snapshot: dict) -> dict:
+        return snapshot.get("downloads") or {}
+
+    def search(snapshot: dict) -> dict:
+        return snapshot.get("search_history") or {}
+
+    def recent(snapshot: dict) -> dict:
+        return snapshot.get("recent_plays") or {}
+
+    def hb(snapshot: dict) -> dict:
+        return snapshot.get("heartbeat") or {}
+
+    def playback(snapshot: dict) -> dict:
+        return snapshot.get("playback_snapshot") or {}
+
+    def legacy(snapshot: dict) -> dict:
+        return snapshot.get("legacy") or {}
+
+    def legacy_key(snapshot: dict) -> tuple:
+        raw = legacy(snapshot)
+        counts = raw.get("file_counts") or {}
+        return (raw.get("downloads_sha256"), raw.get("legacy_record_count"),
+                tuple(sorted(counts.items())))
+
+    def caches(snapshot: dict) -> dict:
+        return snapshot.get("caches") or {}
+
+    def share(snapshot: dict):
+        value = setting(snapshot, "heartbeatOldShare")
+        return float(value) if isinstance(value, (int, float)) else None
+
+    def near(value, target: float, tol: float = 0.005) -> bool:
+        return isinstance(value, (int, float)) and abs(float(value) - target) <= tol
+
+    def titles_of(items: list[dict]) -> list[str]:
+        return [str(item.get("title", "")) for item in items or []]
+
+    def title_in(items: list[dict], title: str) -> bool:
+        return any(_titles_match(title, item.get("title", "")) for item in items or [])
+
+    def diag_counts(payload: dict) -> dict:
+        return payload.get("pick_counts") or {}
+
+    def diag_fallbacks(payload: dict) -> dict:
+        return payload.get("fallbacks") or {}
+
+    def diag_coldstart(payload: dict) -> dict:
+        return payload.get("coldstart") or {}
+
+    def manual_report_ok(report: dict, expects: tuple[str, ...], forbids: tuple[str, ...]) -> bool:
+        if not report or report.get("ok") is not True:
+            return False
+        exp = report.get("expect") or {}
+        forb = report.get("forbid") or {}
+        return (all(bool(exp.get(text)) for text in expects)
+                and all(text in forb and not forb.get(text) for text in forbids))
+
+    # ── 时间链：所有轮次 manifest / 快照 / 诊断 / 报告 / gap / 清理 + 录屏 mtime ──────────────
+    captured_all: list[datetime] = []
+    for payload in list(manifests.values()) + list(required_snaps.values()) \
+            + list(diags.values()) + list(reports.values()) + list(gaps.values()) \
+            + list(other_files.values()) + [probe_snap]:
+        stamp = _parse_captured(payload.get("captured_at"))
+        if stamp is not None:
+            captured_all.append(stamp)
+    for video_name in HEARTBEAT_REQUIRED_VIDEOS:
+        video_path = base / video_name
+        if video_path.is_file():
+            captured_all.append(datetime.fromtimestamp(video_path.stat().st_mtime, tz=timezone.utc))
+    # 仅当所有必需文件都在时，时间链才完整；缺失时由 issues 报红。
+    first_captured = min(captured_all).isoformat(timespec="seconds") if captured_all else None
+    last_captured = max(captured_all).isoformat(timespec="seconds") if captured_all else None
+
+    # ── 各轮数据准备 ──────────────────────────────────────────────────────────────
+    pre_fav = fav_titles(pre)
+    pre_legacy_key = legacy_key(pre)
+    pre_audio_paths = audio_paths(pre)
+    pre_share = share(pre)
+    pre_search_count = search(pre).get("count")
+    pre_recent_count = recent(pre).get("count")
+
+    # h7：冷启动
+    h7_before_hb = hb(h7_before)
+    h7_after_hb = hb(h7_after)
+    h7_new_events = _hb_new_events(h7_before, h7_after)
+    h7_pick_items = _hb_pick_titles(h7_after, 5)  # 最新在前：p5..p1
+    h7_pick_titles = titles_of(h7_pick_items)
+    h7_pick_ids = [str(item.get("id", "")) for item in h7_pick_items]
+    h7_pick_chrono = list(reversed(h7_pick_items))  # p1..p5（时间顺序）
+    h7_cold_on = diag_coldstart(d_h7).get("on", 0)
+    h7_cold_off = diag_coldstart(d_h7).get("off", 0)
+    h7_hot_picks = diag_counts(d_h7).get("hot", 0)
+    h7_reason_1 = rec_var("h7_cold", "h7-reason-1")
+    h7_reason_2 = rec_var("h7_cold", "h7-reason-2")
+    h7_reason_5 = rec_var("h7_cold", "h7-reason-5")
+    h7_upcoming_title = rec_var("h7_cold", "h7-remember-upcoming")
+    h7_diag_fallback = int(d_h7.get("fallback_total") or 0)
+    h7_seed_title = rec_var("h7_cold/prep", "h7a-tap-row")
+
+    # prep：数据准备
+    prep_hb = hb(prep)
+    prep_events = list(prep_hb.get("events") or [])
+    prep_old = _hb_eligible_old_candidates(prep)
+    prep_old_artists = sorted({_hb_primary_artist(item.get("artists")) for item in prep_old} - {""})
+    prep_fav_items = fav_items(prep)
+    prep_fav_artists = sorted({_hb_primary_artist(item.get("artists")) for item in prep_fav_items} - {""})
+    prep_search_items = list(search(prep).get("items") or [])
+    prep_search_keywords = list(search(prep).get("keywords") or [])
+    prep_search_dated = all(isinstance(item.get("recorded_at"), str) and item.get("recorded_at")
+                            for item in prep_search_items)
+    prep_dl = downloads(prep)
+
+    # h4b：0.6 → 3 首 oldLove
+    h4b_diag = d_h4b
+    # 诊断页「新的在上」→ OCR 截图按从上到下顺序拼接；`picks` 为「新→旧」，这里翻成时间顺序。
+    # 注意：6 次「下一首」期间 lookahead 还会补 0–2 首未播预取（第 7/8 首），所以 `picks_total` 通常为 6–8；
+    # **比例只按前 6 首（已播）判**，之后的为 upcoming 预取，不参与 oldLove 计数（第 7 位本身是 old 位）。
+    h4b_picks = list(reversed(d_h4b.get("picks") or []))
+    h4b_played = h4b_picks[:6]
+    h4b_counts = diag_counts(h4b_diag)
+    h4b_pick_items = _hb_pick_titles(h4b, 6)
+    h4b_pick_ids = [str(item.get("id", "")) for item in h4b_pick_items]
+    h4b_reasons = [rec_var("h4/b", f"h4b-reason-{i}") for i in range(1, 7)]
+    h4b_old_reason_prefixes = ("你下载过", "你收藏过", "来自你导入的")
+    h4b_old_reason_ok = all(
+        any(prefix in (h4b_reasons[i - 1] or "") for prefix in h4b_old_reason_prefixes)
+        for i in (2, 4, 5)
+    )
+
+    # h4a：0 → 0 首 oldLove
+    h4a_diag = d_h4a
+    h4a_picks = list(reversed(d_h4a.get("picks") or []))  # 新→旧 翻成时间顺序
+    h4a_played = h4a_picks[:6]
+    h4a_counts = diag_counts(h4a_diag)
+    h4a_pick_items = _hb_pick_titles(h4a, 6)
+    h4a_pick_ids = [str(item.get("id", "")) for item in h4a_pick_items]
+
+    # h1：连听 6 首 + 理由 + 模式持久化
+    h1_diag = d_h1
+    h1_counts = diag_counts(h1_diag)
+    h1_picks = list(reversed(h1_diag.get("picks") or []))  # 新→旧 翻成时间顺序
+    h1_played = h1_picks[:6]
+    h1_pick_items = _hb_pick_titles(h1, 6)
+    h1_pick_ids = [str(item.get("id", "")) for item in h1_pick_items]
+    h1_pick_titles = titles_of(h1_pick_items)
+    h1_pick_chrono = list(reversed(h1_pick_items))
+    h1_reasons = [rec_var("h1", f"h1-reason-{i}") for i in range(1, 7)]
+    h1_titles_ocr = [rec_var("h1", f"h1-title-{i}") for i in range(1, 7)]
+    h1_titles_match = all(
+        any(_titles_match(ocr, actual) for actual in h1_pick_titles if actual)
+        for ocr in h1_titles_ocr if ocr
+    ) and all(bool(ocr) for ocr in h1_titles_ocr)
+
+    # h2：队列（已播 + 即将播放 / 点播 / 上一首 / 只追加）
+    h2_fav0 = rec_var("h2", "h2-remember-fav0")
+    h2_up1 = rec_var("h2", "h2-remember-upcoming")
+    h2_prev_title = rec_var("h2", "h2-prev-title")
+    h2_pb = playback(h2)
+    h2_fav_titles = fav_titles(h2)
+    h2_queue_titles = [str(title) for title in (h2_pb.get("titles") or [])]
+    h2_prefix_ok = bool(h2_fav_titles) and h2_queue_titles[:len(h2_fav_titles)] == h2_fav_titles
+    h2_prev_matches = any(_titles_match(h2_prev_title, fav) for fav in h2_fav_titles)
+    h2_prev_index = h2_pb.get("index")
+    h2_prev_expected_index = len(h2_fav_titles) - 1  # 上一首 → 队列中「你比从前快乐」= 收藏第 5 行 index 4
+
+    # h3：不感兴趣三入口 + 计数/恢复/重启保留
+    h3_t0 = rec_var("h3", "h3-before-strip")
+    h3_t1 = rec_var("h3", "h3-after-strip")
+    h3_t2 = rec_var("h3", "h3-after-more")
+    h3_u0 = rec_var("h3", "h3-upcoming-first")
+    h3_u1 = rec_var("h3", "h3-upcoming-after")
+    h3_recent_items = list(recent(h3).get("items") or [])
+    h3_disliked = list(hb(h3).get("disliked_songs") or [])
+    h3_disliked_artists = list(hb(h3).get("disliked_artists") or [])
+    h3_t0_id = _hb_track_id_by_title(h3_recent_items, h3_t0)
+    h3_t1_id = _hb_track_id_by_title(h3_recent_items, h3_t1)
+    h3_t2_id = _hb_track_id_by_title(h3_recent_items, h3_t2)
+    h3_recent_delta = int(recent(h3).get("count") or 0) - int(recent(h2).get("count") or 0)
+    h3_events_delta = len(hb(h3).get("events") or []) - len(hb(h2).get("events") or [])
+
+    # h5：锁屏连听 6 首（录屏 gap + 事件/队列只追加 + 诊断）
+    h5_setup_pb = playback(h5_setup)
+    h5_pb = playback(h5)
+    h5_new_events = _hb_new_events(h5_setup, h5)
+    h5_new_completed = sum(1 for event in h5_new_events if event.get("completed"))
+    h5_recent_delta = int(recent(h5).get("count") or 0) - int(recent(h5_setup).get("count") or 0)
+    h5_queue_before = [str(title) for title in (h5_setup_pb.get("titles") or [])]
+    h5_queue_after = [str(title) for title in (h5_pb.get("titles") or [])]
+    h5_append_ok = bool(h5_queue_before) and h5_queue_after[:len(h5_queue_before)] == h5_queue_before
+    h5_gap_ok = (g_h5.get("ok") is True
+                 and int(g_h5.get("gaps_count") or 0) >= H5_MIN_GAPS
+                 and int(g_h5.get("audible_segments") or 0) >= H5_MIN_SEGMENTS
+                 and isinstance(g_h5.get("max_gap_seconds"), (int, float))
+                 and float(g_h5.get("max_gap_seconds")) <= H5_MAX_GAP_SECONDS
+                 and float(g_h5.get("audible_total_seconds") or 0) >= H5_MIN_AUDIBLE_SECONDS
+                 and float(g_h5.get("duration_seconds") or 0) >= 180.0)
+    h5_expect = r_h5.get("expect") or {}
+    h5_title_keys = [key for key in h5_expect if key]
+    h5_title_hits = [key for key in h5_title_keys if h5_expect.get(key)]
+    h5_manual_ok = (bool(r_h5) and _parse_captured(r_h5.get("captured_at")) is not None
+                    and len(h5_title_keys) >= H5_MIN_TITLE_EXPECTS
+                    and len(h5_title_hits) >= H5_MIN_TITLE_HITS
+                    and float(r_h5.get("duration_sec") or 0) >= 180.0)
+
+    # h6：飞行模式（已预取可接 + 无缓存降级提示不装死 + 末尾不回）
+    h6_setup_pb = playback(h6_before)
+    h6_pb = playback(h6)
+    h6_new_events = _hb_new_events(h6_before, h6)
+    h6_new_titles = [str(event.get("title", "")) for event in h6_new_events]
+    h6_recent_delta = int(recent(h6).get("count") or 0) - int(recent(h6_before).get("count") or 0)
+    h6_up1 = rec_var("h6/setup", "h6-remember-upcoming-1")
+    h6_up2 = rec_var("h6/setup", "h6-remember-upcoming-2")
+    h6_setup_fav = rec_var("h6/setup", "h6-remember-fav0")
+    h6_diag_fb = diag_fallbacks(d_h6)
+    h6_diag_picks = int(d_h6.get("picks_total") or 0)
+    h6_diag_unknown = _hb_diag_unknown_picks(d_h6)
+    h6_media = (caches(h6_before).get("media") or {}).get("file_count")
+    h6_queue_before = [str(title) for title in (h6_setup_pb.get("titles") or [])]
+    h6_queue_after = [str(title) for title in (h6_pb.get("titles") or [])]
+    h6_prefix_ok = bool(h6_queue_before) and h6_queue_after[:len(h6_queue_before)] == h6_queue_before
+    h6_index = h6_pb.get("index")
+    h6_item_count = h6_pb.get("item_count")
+    h6_position = h6_pb.get("position")
+    h6_duration = h6_pb.get("duration")
+    h6_at_tail = (isinstance(h6_index, int) and isinstance(h6_item_count, int)
+                  and h6_index == h6_item_count - 1
+                  and isinstance(h6_position, (int, float)) and isinstance(h6_duration, (int, float))
+                  and h6_duration > 0 and float(h6_position) >= float(h6_duration) - 0.6)
+    h6_last_title = h6_queue_after[-1] if h6_queue_after else ""
+    h6_first_title = h6_queue_after[0] if h6_queue_after else ""
+    h6_not_wrapped = bool(h6_last_title) and not _titles_match(h6_last_title, h6_first_title) \
+        and _titles_match(h6_last_title, h6_up2 or "___")
+    # up1 被 next2 关闭 → 进 events；up2 是当前曲（末尾停住/杀 App 时 open 事件不落盘）→ 进 recent。
+    h6_prefetch_events_ok = (bool(h6_up1) and bool(h6_up2) and not _titles_match(h6_up1, h6_up2)
+                             and title_in(h6_new_events, h6_up1)
+                             and title_in(list(recent(h6).get("items") or []), h6_up1)
+                             and title_in(list(recent(h6).get("items") or []), h6_up2))
+    h6_manual_ok = manual_report_ok(r_h6, H6_MANUAL_EXPECTS, H6_MANUAL_FORBIDS)
+    h6_gap_ok = (g_h6.get("ok") is True
+                 and int(g_h6.get("audible_segments") or 0) >= H6_MIN_SEGMENTS
+                 and float(g_h6.get("audible_total_seconds") or 0) >= H6_MIN_AUDIBLE_SECONDS)
+
+    # h8：回归
+    h8_manifest_ok = all(res_ok("h8", rid) for rid in (
+        "h8-discover-search-entry", "h8-favorites-title", "h8-favorites-count",
+        "h8-player-open", "h8-mode-heartbeat", "h8-strip-visible",
+        "h8-mode-single", "h8-mode-list", "h8-mode-shuffle", "h8-mode-heartbeat-2",
+        "h8-mode-single-2", "h8-mode-list-2",
+        "h8-downloads-completed", "h8-recognize-idle", "h8-recognize-history",
+        "h8-search-title", "h8-search-history-chip",
+        "h8-settings-group", "h8-settings-dislike-label", "h8-settings-count-zero",
+        "h8-settings-restore-visible", "h8-settings-familiarity",
+    ))
+    h8_pb = playback(h8)
+
+    # cleanup / post
+    cleanup_manifest_ok = all(res_ok("cleanup", rid) for rid in (
+        "cleanup-tab-favorites", "cleanup-favorites-keep-visible", "cleanup-favorites-one",
+        "cleanup-favorites-count", "cleanup-downloads-before",
+        "cleanup-tap-delete-1", "cleanup-tap-delete-2", "cleanup-tap-delete-3",
+        "cleanup-downloads-empty", "cleanup-appearance-system",
+        "cleanup-tap-clear-cache", "cleanup-confirm-cache",
+        "cleanup-slider-default-text", "cleanup-heartbeat-zero",
+        "cleanup-heartbeat-restore-visible",
+        "cleanup-tap-clear-recognize", "cleanup-confirm-recognize",
+        "cleanup-tap-clear-recent", "cleanup-confirm-recent",
+        "cleanup-tap-clear-search", "cleanup-confirm-search",
+        "cleanup-zero-search", "cleanup-zero-tracks",
+        "cleanup-recognize-idle", "cleanup-history-empty",
+    ))
+    post_caches = caches(post)
+    post_share = share(post)
+    post_fav = fav_titles(post)
+    post_hb = hb(post)
+
+    # 截图：device/heartbeat 下全部 PNG（含手动轮 frames）。
+    shots: list[Path] = []
+    if base.is_dir():
+        shots = sorted(base.rglob("*.png"))
+    videos_ok = all((base / name).is_file() and (base / name).stat().st_size >= 1_000_000
+                    for name in HEARTBEAT_REQUIRED_VIDEOS)
+    # 录屏完整性（坏 sha 必红）：gap 报告里的 video_sha256 必须等于 manual/*.mov 的真实 sha256；
+    # manual-report 的 video_bytes 若记录则须等于文件大小。
+    video_rows: dict[str, dict] = {}
+    video_integrity_ok = True
+    for video_name, gap_payload, manual_payload in (
+            ("manual/H5.mov", g_h5, r_h5), ("manual/H6.mov", g_h6, r_h6)):
+        video_path = base / video_name
+        if not video_path.is_file():
+            video_integrity_ok = False
+            continue
+        actual_sha = sha256(video_path)
+        actual_bytes = video_path.stat().st_size
+        report_bytes = manual_payload.get("video_bytes")
+        row_ok = (gap_payload.get("video_sha256") == actual_sha
+                  and report_bytes in (None, actual_bytes))
+        video_rows[video_name] = {"bytes": actual_bytes, "sha256": actual_sha,
+                                  "gap_video_sha256": gap_payload.get("video_sha256"),
+                                  "manual_video_bytes": report_bytes, "ok": row_ok}
+        video_integrity_ok = video_integrity_ok and row_ok
+
+    checks: dict[str, bool] = {
+        # ── pre：S1 收尾基线（1 收藏 / 0 下载 / 0 搜索 / 0 最近 / 0 事件 / 列表循环 / 滑杆默认 1/3 / 旧版在） ──
+        "pre_baseline": healthy(pre)
+        and setting(pre, "playMode") == "listLoop"
+        and near(pre_share, HEARTBEAT_PRE_SHARE, 0.002)
+        and setting(pre, "recognizeSeconds") == 12
+        and setting(pre, "appearance") == "system"
+        and (pre.get("settings") or {}).get("present") is True
+        and fav_titles(pre) == ["你比从前快乐"]
+        and downloads(pre).get("completed_count") == 0
+        and search(pre).get("count") == 0
+        and recent(pre).get("count") == 0
+        and hb(pre).get("events_count") == 0
+        and hb(pre).get("disliked_songs_count") == 0
+        and (pre.get("imports") or {}).get("count") == 0
+        and (pre.get("recognize_history") or {}).get("count") == 0
+        and bool(legacy(pre).get("downloads_sha256"))
+        and bool(re.fullmatch(r"[0-9a-f]{64}", str(legacy(pre).get("downloads_sha256") or "")))
+        and int(legacy(pre).get("legacy_record_count") or 0) > 0
+        and int((legacy(pre).get("file_counts") or {}).get("Download/Music") or 0) > 0,
+        "pre_no_audio_files": audio_clean(pre),
+        # ── h7：冷启动前提（无收藏/下载/导入/搜索，已关闭播放事件 <3） ─────────────────────────
+        "h7_cold_precondition": healthy(h7_before) and audio_clean(h7_before)
+        and (h7_before.get("favorites") or {}).get("count") == 0
+        and downloads(h7_before).get("completed_count") == 0
+        and search(h7_before).get("count") == 0
+        and (h7_before.get("imports") or {}).get("count") == 0
+        and int(h7_before_hb.get("events_count") or 0) <= 2
+        and int(h7_before_hb.get("disliked_songs_count") or 0) == 0
+        and int(recent(h7_before).get("count") or 0) >= 1
+        and fav_titles(h7_after) == []
+        and downloads(h7_after).get("completed_count") == 0
+        and search(h7_after).get("count") == 0,
+        "h7_hot_cache_ready": "section-kuwoHot.json" in list((caches(h7_before).get("discover") or {}).get("files") or [])
+        and res_ok("h7_cold/prep", "h7a-tap-row")
+        and res_ok("h7_cold/prep", "h7a-mini")
+        and res_ok("h7_cold/prep", "h7a-favorites-empty"),
+        "h7_hot_first": res_ok("h7_cold", "h7-upcoming-header")
+        and res_ok("h7_cold", "h7-upcoming-hot-reason")
+        and res_ok("h7_cold", "h7-remember-upcoming")
+        and res_ok("h7_cold", "h7-pick1-hot")
+        and res_ok("h7_cold", "h7-pick2-hot")
+        and "热歌榜第" in h7_reason_1 and "热歌榜第" in h7_reason_2
+        and bool(h7_upcoming_title),
+        "h7_takeover": res_ok("h7_cold", "h7-pick5-not-hot")
+        and res_ok("h7_cold", "h7-strip-after-takeover")
+        and bool(h7_reason_5)
+        and "热歌榜第" not in h7_reason_5
+        and not any(word in h7_reason_5 for word in ("暂无新歌", "暂时没有新歌", "选不出下一首", "正在按你的口味"))
+        and h7_cold_on >= 2 and h7_cold_off >= 1 and h7_hot_picks >= 2
+        and int(d_h7.get("picks_total") or 0) >= 5,
+        "h7_no_fallback": h7_diag_fallback == 0
+        and res_ok("h7_cold", "h7-mode-heartbeat")
+        and res_ok("h7_cold", "h7-strip-dislike-visible"),
+        "h7_tracks_unique_diverse": healthy(h7_after) and len(h7_pick_items) >= 5
+        and len(h7_pick_ids) == 5 and len(set(h7_pick_ids)) == 5
+        and not _hb_consecutive_three_same_artist(h7_pick_chrono)
+        and all(bool(rec_var("h7_cold", f"h7-title-{i}")) for i in range(1, 6))
+        and len(h7_new_events) >= 4,
+        # ── prep：真实五路数据（收藏 5 / 下载 3 / 搜索 6 带日期 / 播放事件 / 旧爱候选 ≥5 不重复歌手） ──
+        "prep_runs": all(
+            f"prep/p{i}" in manifests
+            and (manifests[f"prep/p{i}"].get("verdict") == "PASS")
+            for i in range(1, 7)
+        ),
+        "prep_data_ready": healthy(prep) and audio_clean(prep)
+        and int((prep.get("favorites") or {}).get("count") or 0) >= 5
+        and len(prep_fav_artists) >= 4
+        and int(prep_dl.get("completed_count") or 0) >= 2
+        and int(search(prep).get("count") or 0) >= 6
+        and int(recent(prep).get("count") or 0) >= 4
+        and len(prep_events) >= 4,
+        "prep_search_dated": bool(prep_search_items) and prep_search_dated
+        and len(set(prep_search_keywords)) >= 5,
+        "prep_old_pool": len(prep_old) >= 5 and len(prep_old_artists) >= 5
+        and len(prep_fav_items) >= 5
+        and len(prep_events) >= 4,
+        # ── h4b：滑杆 0.6（右端）→ 6 首里 3 首 oldLove；第 1 首永远新；6 首不重复/不连 3 同歌手 ──
+        "h4b_slider_right": near(share(h4b), 0.6, 0.005)
+        and res_ok("h4/b", "h4b-slider-text-right")
+        and res_ok("h4/b", "h4b-tab-settings-1"),
+        "h4b_old_love_three": len(h4b_picks) >= 6 and len(h4b_played) == 6
+        and sum(1 for pick in h4b_played if pick.get("channel") == "oldLove") == 3
+        and h4b_played[0].get("channel") != "oldLove"
+        and len(h4b_picks) - 6 <= 2
+        and _hb_diag_unknown_picks(h4b_diag) == 0
+        and h4b_old_reason_ok
+        and not any(word in reason for reason in h4b_reasons
+                    for word in ("暂无新歌", "暂时没有新歌", "选不出下一首"))
+        and all(bool(reason) for reason in h4b_reasons),
+        "h4b_six_unique_diverse": healthy(h4b) and len(h4b_pick_items) >= 6
+        and len(h4b_pick_ids) == 6 and len(set(h4b_pick_ids)) == 6
+        and not _hb_consecutive_three_same_artist(list(reversed(h4b_pick_items))),
+        "h4b_no_fallback": int(h4b_diag.get("fallback_total") or 0) == 0
+        and res_ok("h4/b", "h4b-mode-heartbeat") and res_ok("h4/b", "h4b-strip-visible")
+        and res_ok("h4/b", "h4b-mode-exit-list"),
+        # ── h4a：滑杆 0（左端）→ 6 首全来自新通道（oldLove = 0） ─────────────────────────────
+        "h4a_slider_left": near(share(h4a), 0.0, 0.005)
+        and res_ok("h4/a", "h4a-slider-text-left")
+        and res_ok("h4/a", "h4a-tab-settings-1"),
+        "h4a_no_old_love": len(h4a_picks) >= 6 and len(h4a_played) == 6
+        and sum(1 for pick in h4a_played if pick.get("channel") == "oldLove") == 0
+        and len(h4a_picks) - 6 <= 2
+        and _hb_diag_unknown_picks(h4a_diag) == 0
+        and int(h4a_diag.get("fallback_total") or 0) == 0,
+        "h4a_six_unique_diverse": healthy(h4a) and len(h4a_pick_items) >= 6
+        and len(h4a_pick_ids) == 6 and len(set(h4a_pick_ids)) == 6
+        and not _hb_consecutive_three_same_artist(list(reversed(h4a_pick_items))),
+        "h4a_modes": res_ok("h4/a", "h4a-mode-listloop") and res_ok("h4/a", "h4a-mode-shuffle")
+        and res_ok("h4/a", "h4a-mode-heartbeat") and res_ok("h4/a", "h4a-mode-exit-list"),
+        # ── h1：切模式 + 每首有理由 + 连听 6 首不重复/不连 3 同歌手 + 杀进程重开仍心动模式 ──────
+        "h1_mode_and_reason": res_ok("h1", "h1-mode-listloop")
+        and res_ok("h1", "h1-mode-shuffle") and res_ok("h1", "h1-mode-heartbeat")
+        and res_ok("h1", "h1-strip-visible")
+        and len(h1_picks) >= 6 and len(h1_played) == 6
+        and _hb_diag_unknown_picks(h1_diag) == 0
+        and int(h1_diag.get("fallback_total") or 0) == 0
+        and all(bool(reason) for reason in h1_reasons)
+        and not any(word in reason for reason in h1_reasons
+                    for word in ("暂无新歌", "暂时没有新歌", "选不出下一首", "正在按你的口味")),
+        "h1_six_unique_diverse": healthy(h1) and len(h1_pick_items) >= 6
+        and len(h1_pick_ids) == 6 and len(set(h1_pick_ids)) == 6
+        and not _hb_consecutive_three_same_artist(h1_pick_chrono)
+        and h1_titles_match,
+        "h1_mode_persisted": healthy(h1) and setting(h1, "playMode") == "heartbeat"
+        and playback(h1).get("mode") == "heartbeat"
+        and isinstance(playback(h1).get("position"), (int, float))
+        and float(playback(h1).get("position")) >= 3.0
+        and res_ok("h1/relaunch", "h1r-mode-kept")
+        and res_ok("h1/relaunch", "h1r-strip-visible")
+        and res_ok("h1/relaunch", "h1r-player-open")
+        and set(manifests) >= {"h1/relaunch"}
+        and setting(h1r, "playMode") == "listLoop",
+        # ── h2：队列弹层（已播+即将播放）/ 点 upcoming 播放 / 上一首 / 只追加前缀不变 ──────────
+        "h2_queue_view": res_ok("h2", "h2-favorites-title")
+        and res_ok("h2", "h2-mode-heartbeat") and res_ok("h2", "h2-strip-visible")
+        and res_ok("h2", "h2-open-queue-1") and res_ok("h2", "h2-upcoming-header")
+        and res_ok("h2", "h2-queue-origin") and res_ok("h2", "h2-queue-played")
+        and res_ok("h2", "h2-remember-upcoming")
+        and res_ok("h2", "h2-upcoming-play-visible") and res_ok("h2", "h2-tap-play-upcoming")
+        and res_ok("h2", "h2-current-is-upcoming") and res_ok("h2", "h2-open-queue-2")
+        and res_ok("h2", "h2-upcoming-header-2") and res_ok("h2", "h2-queue-played-row")
+        and res_ok("h2", "h2-queue-current-row")
+        and bool(h2_fav0) and bool(h2_up1) and not _titles_match(h2_fav0, h2_up1),
+        "h2_previous": res_ok("h2", "h2-prev-title") and res_ok("h2", "h2-mode-after-prev")
+        and bool(h2_prev_title) and h2_prev_matches
+        and not _titles_match(h2_prev_title, h2_up1)
+        and h2_prev_index == h2_prev_expected_index,
+        "h2_append_only": healthy(h2) and h2_prefix_ok
+        and len(h2_queue_titles) >= len(h2_fav_titles) + 1
+        and h2_pb.get("origin") == "favorites"
+        and _titles_match(h2_queue_titles[len(h2_fav_titles)], h2_up1),
+        "h2_data_sane": healthy(h2) and audio_clean(h2)
+        and fav_titles(h2) == fav_titles(prep)
+        and downloads(h2).get("completed_count") == 3
+        and legacy_key(h2) == pre_legacy_key
+        and setting(h2, "playMode") == "listLoop",
+        # ── h3：不感兴趣三入口（理由条 / 更多菜单 / 即将播放 ✕）+ 计数 3 首 + 重启保留 + 恢复 + 重启 ──
+        "h3_strip_dislike": res_ok("h3", "h3-strip-dislike")
+        and res_ok("h3", "h3-before-strip") and res_ok("h3", "h3-after-strip")
+        and res_ok("h3", "h3-strip-still")
+        and bool(h3_t0) and bool(h3_t1) and not _titles_match(h3_t0, h3_t1),
+        "h3_more_menu_dislike": res_ok("h3", "h3-more-title")
+        and res_ok("h3", "h3-more-dislike-visible") and res_ok("h3", "h3-more-dislike")
+        and res_ok("h3", "h3-after-more")
+        and bool(h3_t2) and not _titles_match(h3_t1, h3_t2)
+        and not _titles_match(h3_t0, h3_t2),
+        "h3_upcoming_dislike": res_ok("h3", "h3-open-queue")
+        and res_ok("h3", "h3-upcoming-header") and res_ok("h3", "h3-upcoming-first")
+        and res_ok("h3", "h3-upcoming-play-visible")
+        and res_ok("h3", "h3-upcoming-still") and res_ok("h3", "h3-upcoming-after")
+        and res_ok("h3", "h3-current-kept")
+        and res_ok("h3", "h3-strip-after-x")
+        and bool(h3_u0) and bool(h3_u1) and not _titles_match(h3_u0, h3_u1)
+        and int(hb(h3).get("disliked_songs_count") or 0) == 3,
+        "h3_disliked_songs_match": len(h3_disliked) == 3
+        and bool(h3_t0_id) and bool(h3_t1_id) and bool(h3_t2_id)
+        and h3_t0_id in h3_disliked and h3_t1_id in h3_disliked
+        and h3_t2_id not in h3_disliked
+        and len(set(h3_disliked)) == 3,
+        "h3_artists_penalized": len(h3_disliked_artists) >= 2
+        and len({_hb_primary_artist(item.get("artists")) for item in h3_recent_items[:3]} - {""}) >= 2,
+        "h3_state_deltas": h3_events_delta == 2 and h3_recent_delta == 2,
+        "h3_settings_count": res_ok("h3", "h3-settings-group")
+        and res_ok("h3", "h3-settings-label") and res_ok("h3", "h3-settings-count")
+        and res_ok("h3", "h3-settings-restore-visible")
+        and int(hb(h3).get("disliked_songs_count") or 0) == 3,
+        "h3_restart_keeps": res_ok("h3/restart", "h3restart-settings-group")
+        and res_ok("h3/restart", "h3restart-settings-count")
+        and res_ok("h3/restart", "h3restart-settings-restore-visible")
+        and sorted(hb(h3r).get("disliked_songs") or []) == sorted(h3_disliked)
+        and sorted(hb(h3r).get("disliked_artists") or []) == sorted(h3_disliked_artists),
+        "h3_restore_clears": res_ok("h3/restore", "h3restore-settings-count-before")
+        and res_ok("h3/restore", "h3restore-tap-restore")
+        and res_ok("h3/restore", "h3restore-settings-count-after")
+        and hb(h3restore).get("disliked_songs_count") == 0
+        and hb(h3restore).get("disliked_artists_count") == 0,
+        "h3_restart_after_restore": res_ok("h3/restart2", "h3restart2-settings-count")
+        and hb(h3r2).get("disliked_songs_count") == 0
+        and hb(h3r2).get("disliked_artists_count") == 0,
+        # ── h5：锁屏连听 6 首（音频 gap ≤2s / 歌名切歌 / 事件与队列只追加 / 诊断无 fallback） ──────
+        "h5_gap_normal": h5_gap_ok,
+        "h5_manual_titles": h5_manual_ok,
+        "h5_events_and_append": healthy(h5) and audio_clean(h5) and audio_clean(h5_setup)
+        and len(h5_new_events) >= 6 and h5_new_completed >= 5
+        and h5_recent_delta >= 6
+        and h5_append_ok
+        and int(h5_pb.get("item_count") or 0) >= len(h5_queue_before) + 6
+        and int(h5_pb.get("index") or 0) >= int(h5_setup_pb.get("index") or 0) + 6
+        and h5_pb.get("mode") == "heartbeat"
+        and h5_pb.get("origin") == h5_setup_pb.get("origin")
+        and legacy_key(h5) == pre_legacy_key
+        and fav_titles(h5) == fav_titles(prep),
+        "h5_diag": int(d_h5.get("picks_total") or 0) >= 6
+        and int(d_h5.get("fallback_total") or 0) == 0
+        and _hb_diag_unknown_picks(d_h5) == 0
+        and diag_coldstart(d_h5).get("off", 0) >= 1
+        and diag_fallbacks(d_h5).get("end", 0) == 0,
+        "h5_data_sane": healthy(h5) and fav_titles(h5) == fav_titles(prep)
+        and downloads(h5).get("completed_count") == 3
+        and near(share(h5), 0.0, 0.005)
+        and legacy_key(h5) == pre_legacy_key,
+        # ── h6：飞行模式（已预取 2 首可接 / 末尾不回 + 提示不装死 / 诊断 fallback:end） ──────────
+        "h6_prefetch_ready": healthy(h6_before) and audio_clean(h6_before)
+        and res_ok("h6/setup", "h6-mode-heartbeat")
+        and res_ok("h6/setup", "h6-upcoming-header")
+        and res_ok("h6/setup", "h6-remember-upcoming-1")
+        and res_ok("h6/setup", "h6-remember-upcoming-2")
+        and res_ok("h6/setup", "h6-upcoming-play-visible")
+        and res_ok("h6/setup", "h6-confirm-cache")
+        and isinstance(h6_media, int) and h6_media >= H6_MIN_MEDIA_CACHE
+        and bool(h6_up1) and bool(h6_up2) and not _titles_match(h6_up1, h6_up2)
+        and h6_setup_pb.get("origin") == "favorites"
+        and h6_setup_pb.get("mode") == "heartbeat",
+        "h6_manual_fallback_notice": h6_manual_ok,
+        "h6_offline_prefetch_played": healthy(h6) and audio_clean(h6)
+        and h6_prefetch_events_ok
+        and len(h6_new_events) >= 2 and h6_recent_delta >= 2
+        and title_in(list(recent(h6).get("items") or []), h6_up1)
+        and title_in(list(recent(h6).get("items") or []), h6_up2),
+        "h6_tail_no_wrap": h6_at_tail and h6_prefix_ok and h6_not_wrapped
+        and int(h6_pb.get("item_count") or 0) >= len(h6_queue_before) + 2
+        and h6_pb.get("mode") == "heartbeat"
+        and h6_pb.get("origin") == "favorites"
+        and _titles_match(h6_first_title, h6_setup_fav or "___"),
+        "h6_diag_fallback": h6_diag_picks >= 2
+        and int(h6_diag_fb.get("end", 0)) >= 1
+        and int(h6_diag_fb.get("list", 0)) == 0
+        and int(h6_diag_fb.get("replay", 0)) == 0
+        and int(h6_diag_fb.get("none", 0)) == 0
+        and h6_diag_unknown == 0,
+        "h6_gap_audible": h6_gap_ok,
+        "h6_data_sane": healthy(h6) and fav_titles(h6) == fav_titles(prep)
+        and downloads(h6).get("completed_count") == 3
+        and near(share(h6), 0.0, 0.005)
+        and legacy_key(h6) == pre_legacy_key,
+        # ── h8：回归（五 Tab / 四模式 / 收藏·下载·搜索·设置·识曲冒烟 / 数据不污染） ─────────────
+        "h8_regression": h8_manifest_ok,
+        "h8_data_sane": healthy(h8) and audio_clean(h8)
+        and setting(h8, "playMode") == "listLoop"
+        and near(share(h8), 0.0, 0.005)
+        and setting(h8, "appearance") == "system"
+        and fav_titles(h8) == fav_titles(prep)
+        and downloads(h8).get("completed_count") == 3
+        and int((h8.get("recognize_history") or {}).get("count") or 0) == 0
+        and h8_pb.get("mode") == "listLoop"
+        and isinstance(h8_pb.get("position"), (int, float))
+        and float(h8_pb.get("position")) >= 3.0
+        and legacy_key(h8) == pre_legacy_key,
+        # ── cleanup / post：复原（收藏回 1 首 / 下载 0 / 搜索·最近·识曲 0 / 外观 system / 滑杆 0.35 / 缓存空） ──
+        "cleanup_actions": cleanup_manifest_ok,
+        "cleanup_post_restored": healthy(post) and audio_clean(post)
+        and post_fav == pre_fav
+        and downloads(post).get("completed_count") == 0
+        and int(downloads(post).get("count") or 0) == 0
+        and search(post).get("count") == 0 == pre_search_count
+        and recent(post).get("count") == 0 == pre_recent_count
+        and (post.get("recognize_history") or {}).get("count") == 0
+        and setting(post, "appearance") == setting(pre, "appearance") == "system"
+        and setting(post, "recognizeSeconds") == setting(pre, "recognizeSeconds") == 12
+        and setting(post, "playMode") == setting(pre, "playMode") == "listLoop"
+        and isinstance(post_share, (int, float))
+        and any(abs(float(post_share) - choice) <= 0.006 for choice in HEARTBEAT_RESTORE_SHARE_CHOICES)
+        and res_ok("cleanup", "cleanup-slider-default-text")
+        and post_hb.get("disliked_songs_count") == 0
+        and post_hb.get("disliked_artists_count") == 0
+        and post_hb.get("parse_error") is None
+        and int(post_hb.get("events_count") or 0) >= int(hb(pre).get("events_count") or 0) + 10
+        and legacy_key(post) == pre_legacy_key
+        and not (audio_paths(post) - pre_audio_paths)
+        and not (post_caches.get("discover") or {}).get("present")
+        and not (post_caches.get("images") or {}).get("present")
+        and not (post_caches.get("url_cache") or {}).get("present")
+        and int((post_caches.get("media") or {}).get("file_count") or 0) == 0
+        and clean_cache.get("ok") is True,
+        "manual_videos_present": videos_ok,
+        "manual_video_integrity": video_integrity_ok,
+        "heartbeat_shots_present": len(shots) >= HEARTBEAT_MIN_SHOTS,
+    }
+    if probe_manifest:
+        checks["probe_data_ready"] = healthy(probe_snap)
+
+    for name, ok in checks.items():
+        if not ok:
+            issues.append(f"心动真机检查未过：{name}")
+    if len(shots) < HEARTBEAT_MIN_SHOTS:
+        issues.append(f"心动真机截图少于 {HEARTBEAT_MIN_SHOTS} 张（实际 {len(shots)}）")
+
+    optional_ran = sorted(set(manifests) & set(HEARTBEAT_OPTIONAL_MINIMUMS))
+    optional_skipped = sorted(set(HEARTBEAT_OPTIONAL_MINIMUMS) - set(manifests))
+
+    def snapshot_brief(snapshot: dict) -> dict:
+        hb_section = hb(snapshot)
+        return {
+            "captured_at": snapshot.get("captured_at"),
+            "settings": {"play_mode": setting(snapshot, "playMode"),
+                         "heartbeat_old_share": share(snapshot),
+                         "recognize_seconds": setting(snapshot, "recognizeSeconds"),
+                         "appearance": setting(snapshot, "appearance")},
+            "favorites": {"count": (snapshot.get("favorites") or {}).get("count"),
+                          "titles": fav_titles(snapshot)},
+            "downloads": {"count": downloads(snapshot).get("count"),
+                          "completed_count": downloads(snapshot).get("completed_count"),
+                          "completed_titles": downloads(snapshot).get("completed_titles") or []},
+            "search_history": {"count": search(snapshot).get("count"),
+                               "keywords": search(snapshot).get("keywords") or []},
+            "recent_plays": {"count": recent(snapshot).get("count"),
+                             "titles": recent(snapshot).get("titles") or []},
+            "recognize_history": {"count": (snapshot.get("recognize_history") or {}).get("count")},
+            "imports": {"present": (snapshot.get("imports") or {}).get("present"),
+                        "count": (snapshot.get("imports") or {}).get("count")},
+            "heartbeat": {
+                "present": hb_section.get("present"),
+                "events_count": hb_section.get("events_count"),
+                "events_completed_count": hb_section.get("events_completed_count"),
+                "disliked_songs": hb_section.get("disliked_songs") or [],
+                "disliked_artists": hb_section.get("disliked_artists") or [],
+                "recent_event_titles": [str(event.get("title", "")) for event in
+                                        (hb_section.get("events") or [])[-12:]],
+            },
+            "playback_snapshot": {
+                "present": (snapshot.get("playback_snapshot") or {}).get("present"),
+                "mode": playback(snapshot).get("mode"),
+                "origin": playback(snapshot).get("origin"),
+                "index": playback(snapshot).get("index"),
+                "item_count": playback(snapshot).get("item_count"),
+                "position": playback(snapshot).get("position"),
+                "duration": playback(snapshot).get("duration"),
+            },
+            "legacy": legacy(snapshot),
+            "caches": {
+                name: {"present": (caches(snapshot).get(name) or {}).get("present"),
+                       "file_count": (caches(snapshot).get(name) or {}).get("file_count")}
+                for name in ("discover", "images", "media", "url_cache")
+            },
+            "audio_files": {
+                "present": audio(snapshot).get("present"),
+                "unexpected_count": audio(snapshot).get("unexpected_count"),
+            },
+        }
+
+    return {
+        "id": "device/heartbeat",
+        "command": ("tools/dev/mtc_runner.py（M7_HB_H7A/H7/PREP1..6/H4B/H4A/H1/H1_RELAUNCH/H2/H3"
+                    "/H3_RESTART/H3_RESTORE/H3_RESTART2/H5_SETUP/H5_DIAG/H6_SETUP/H6_DIAG/H8/CLEANUP）"
+                    " + tools/dev/device_heartbeat_evidence.py（--snapshot-json / --diag-ocr-json / --gap-json）"
+                    " + tools/dev/discover_manual_verify.py（h5/h6 机主录屏）"
+                    " + tools/dev/phone_latest_recording.py（取录屏）"
+                    " + tools/dev/device_discover_evidence.py --clean-cache（cleanup）"),
+        "ok": not issues and all(checks.values()),
+        "issues": issues,
+        "runs": runs,
+        "optional_rounds": {"ran": optional_ran, "skipped": optional_skipped},
+        "checks": checks,
+        "pre": snapshot_brief(pre),
+        "post": snapshot_brief(post),
+        "h7": {"before": snapshot_brief(h7_before), "after": snapshot_brief(h7_after),
+               "seed_title": h7_seed_title,
+               "picks": [{"title": item.get("title"), "track_id": item.get("id"),
+                          "artists": item.get("artists")} for item in h7_pick_chrono],
+               "reasons_ocr": {"pick1": h7_reason_1, "pick2": h7_reason_2, "pick5": h7_reason_5},
+               "diag": {"picks_total": d_h7.get("picks_total"),
+                        "pick_counts": d_h7.get("pick_counts"),
+                        "coldstart": d_h7.get("coldstart"),
+                        "fallbacks": d_h7.get("fallbacks")}},
+        "prep": {"favorites": {"count": (prep.get("favorites") or {}).get("count"),
+                               "titles": fav_titles(prep),
+                               "artists": prep_fav_artists},
+                 "downloads": {"completed_count": prep_dl.get("completed_count"),
+                               "completed_titles": prep_dl.get("completed_titles") or []},
+                 "search": {"count": search(prep).get("count"),
+                            "keywords": prep_search_keywords,
+                            "all_dated": prep_search_dated},
+                 "recent_count": recent(prep).get("count"),
+                 "events_count": len(prep_events),
+                 "eligible_old_candidates": [item.get("title") for item in prep_old],
+                 "eligible_old_artists": prep_old_artists},
+        "h4b": {"share": share(h4b), "picks_total": d_h4b.get("picks_total"),
+                "played_count": len(h4b_played),
+                "upcoming_planned": max(0, len(h4b_picks) - 6),
+                "played_channels": [pick.get("channel") for pick in h4b_played],
+                "pick_counts": h4b_counts,
+                "picks": [{"channel": pick.get("channel"), "reason": pick.get("reason"),
+                           "track": pick.get("track")} for pick in h4b_picks],
+                "reasons_ocr": h4b_reasons,
+                "tracks": [{"title": item.get("title"), "track_id": item.get("id"),
+                            "artists": item.get("artists")} for item in h4b_pick_items]},
+        "h4a": {"share": share(h4a), "picks_total": d_h4a.get("picks_total"),
+                "played_count": len(h4a_played),
+                "upcoming_planned": max(0, len(h4a_picks) - 6),
+                "played_channels": [pick.get("channel") for pick in h4a_played],
+                "pick_counts": h4a_counts,
+                "picks": [{"channel": pick.get("channel"), "reason": pick.get("reason"),
+                           "track": pick.get("track")} for pick in h4a_picks],
+                "tracks": [{"title": item.get("title"), "track_id": item.get("id"),
+                            "artists": item.get("artists")} for item in h4a_pick_items]},
+        "h1": {"picks_total": d_h1.get("picks_total"),
+               "played_count": len(h1_played),
+               "upcoming_planned": max(0, len(h1_picks) - 6),
+               "played_channels": [pick.get("channel") for pick in h1_played],
+               "pick_counts": h1_counts,
+               "reasons": [{"channel": pick.get("channel"), "reason": pick.get("reason"),
+                            "track": pick.get("track")} for pick in h1_picks],
+               "titles_ocr": h1_titles_ocr, "reasons_ocr": h1_reasons,
+               "tracks": [{"title": item.get("title"), "track_id": item.get("id"),
+                           "artists": item.get("artists")} for item in h1_pick_chrono]},
+        "h2": {"fav0": h2_fav0, "upcoming": h2_up1, "prev_title": h2_prev_title,
+               "queue_titles": h2_queue_titles, "index": h2_pb.get("index"),
+               "origin": h2_pb.get("origin")},
+        "h3": {"t0": h3_t0, "t1": h3_t1, "t2": h3_t2, "upcoming_tap": h3_u0,
+               "upcoming_after": h3_u1,
+               "disliked_songs": h3_disliked, "disliked_artists": h3_disliked_artists,
+               "restart_same": {"songs": hb(h3r).get("disliked_songs"),
+                                "artists": hb(h3r).get("disliked_artists")},
+               "after_restore": {"songs": hb(h3restore).get("disliked_songs"),
+                                 "artists": hb(h3restore).get("disliked_artists")}},
+        "h5": {"gap": {"ok": g_h5.get("ok"), "gaps_count": g_h5.get("gaps_count"),
+                       "max_gap_seconds": g_h5.get("max_gap_seconds"),
+                       "audible_segments": g_h5.get("audible_segments"),
+                       "audible_total_seconds": g_h5.get("audible_total_seconds"),
+                       "duration_seconds": g_h5.get("duration_seconds"),
+                       "gaps": g_h5.get("gaps") or []},
+               "manual": {"ok": r_h5.get("ok"), "duration_sec": r_h5.get("duration_sec"),
+                          "frames": r_h5.get("frames"),
+                          "expect_keys": h5_title_keys, "expect_hits": h5_title_hits},
+               "events_delta": len(h5_new_events), "completed_delta": h5_new_completed,
+               "recent_delta": h5_recent_delta,
+               "queue_before": len(h5_queue_before), "queue_after": len(h5_queue_after),
+               "diag": {"picks_total": d_h5.get("picks_total"),
+                        "pick_counts": d_h5.get("pick_counts"),
+                        "fallbacks": d_h5.get("fallbacks"),
+                        "coldstart": d_h5.get("coldstart")}},
+        "h6": {"manual": {"ok": r_h6.get("ok"), "duration_sec": r_h6.get("duration_sec"),
+                          "frames": r_h6.get("frames"),
+                          "expect": r_h6.get("expect"), "forbid": r_h6.get("forbid")},
+               "gap": {"ok": g_h6.get("ok"), "audible_segments": g_h6.get("audible_segments"),
+                       "audible_total_seconds": g_h6.get("audible_total_seconds"),
+                       "gaps": g_h6.get("gaps") or []},
+               "upcoming": [h6_up1, h6_up2], "fav0": h6_setup_fav,
+               "media_cache_before": h6_media,
+               "events_delta": len(h6_new_events), "recent_delta": h6_recent_delta,
+               "queue_before": len(h6_queue_before), "queue_after": len(h6_queue_after),
+               "playback": {"index": h6_index, "item_count": h6_item_count,
+                            "position": h6_position, "duration": h6_duration},
+               "diag": {"picks_total": h6_diag_picks, "pick_counts": d_h6.get("pick_counts"),
+                        "fallbacks": d_h6.get("fallbacks")}},
+        "h8": {"picks": h8_manifest_ok, "playback": {"mode": h8_pb.get("mode"),
+                                                     "position": h8_pb.get("position")}},
+        "cleanup": {"clean_cache_ok": clean_cache.get("ok"),
+                    "removed": len(clean_cache.get("removed") or []),
+                    "post_share": post_share},
+        "manual_videos": video_rows,
+        "screenshots_count": len(shots),
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "first_captured_at": first_captured,
+        "last_captured_at": last_captured,
+        # main() 时间顺序铁律只看 `log_mtime`：挂最早 captured_at → 任一轮早于 code commit_time 整条判红。
+        "log_mtime": first_captured,
+    }
+
+
 def device_settings_entry(root: Path, evidence: Path) -> dict:
     """M5 片 4 真机设置页走查（FR-SET-001~014 / FR-APP-011 / FR-PLAY-011 / FR-SET-004）。"""
     base = evidence / "device" / "settings"
@@ -2330,9 +3432,10 @@ def main() -> int:
                         help="被验代码的 commit（默认 HEAD）；证据提交在代码之后时用它对齐 ci.head_sha")
     parser.add_argument("--device-slices", default="",
                         help="只收这些真机证据子目录（逗号分隔：favorites,downloads,discover,discover-s2,"
-                             "settings,recognize）；空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + "
+                             "settings,recognize,heartbeat）；空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + "
                              "若存在 device/discover/d12 则追加 device/discover-s2；也可只给 discover-s2）。"
-                             "M7-S1 用 recognize（只收 device/recognize，不混 heartbeat/sleep）；片 1 的收藏/"
+                             "M7-S1 用 recognize（只收 device/recognize，不混 heartbeat/sleep）；M7-S2 用 heartbeat"
+                             "（只收 device/heartbeat + 本片 g25 演练位，不混 recognize/discover）；片 1 的收藏/"
                              "下载/发现真机证据已在 judge*.md 审过，新片证据包只收本片切片，否则时间顺序闸会把"
                              "旧证据判成旧证据")
     args = parser.parse_args()
@@ -2385,6 +3488,24 @@ def main() -> int:
     def want(slice_name: str) -> bool:
         return not slices or slice_name in slices
 
+    # G25 变异演练（M7-S2 心动第二源；本机 WSL 跑；日志在 evidence 才算 criteria——同 S1 g24 写法）。
+    # S2 收尾（--device-slices heartbeat / 空且存在 device/heartbeat）时若日志尚未生成 → 留一条红占位
+    # `g25-heartbeat-drill.log`（待生成），不静默跳过；不污染 S1/M6 切片（want("heartbeat") 为假）。
+    heartbeat_dir = evidence / "device" / "heartbeat"
+    if (evidence / "g25-heartbeat-drill.log").is_file():
+        criteria.append(log_entry(
+            root, evidence, "g25-heartbeat-drill.log",
+            "python3 tools/dev/g25_heartbeat_drill.py（本机 WSL；变异 M1–M4 预期红）",
+            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G25 变异演练通过"]))
+    elif want("heartbeat") and heartbeat_dir.is_dir():
+        criteria.append({
+            "id": "g25-heartbeat-drill.log",
+            "command": "python3 tools/dev/g25_heartbeat_drill.py（本机 WSL；变异 M1–M4 预期红）",
+            "ok": False,
+            "reason": "缺 evidence/v3-M7/g25-heartbeat-drill.log（G25 变异演练日志待生成）",
+            "missing_result_lines": [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G25 变异演练通过"],
+        })
+
     if (evidence / "device").is_dir():
         if (evidence / "device" / "dryrun-real.json").is_file() and want("dryrun"):
             criteria.append(device_dryrun_entry(root, evidence))
@@ -2411,6 +3532,9 @@ def main() -> int:
         # 既有 criteria 下标（criteria[2] 被下方回填 executed/failures）。
         if (evidence / "device" / "recognize").is_dir() and want("recognize"):
             criteria.append(device_recognize_entry(root, evidence))
+        # M7-S2 心动真机切片：`--device-slices heartbeat`（或空 = 全收）。只 append，不影响既有 criteria 下标。
+        if heartbeat_dir.is_dir() and want("heartbeat"):
+            criteria.append(device_heartbeat_entry(root, evidence))
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

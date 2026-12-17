@@ -1,0 +1,469 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-01-discover"
+  },
+  {
+    "t": "expect_text",
+    "text": "搜索歌曲",
+    "id": "h8-discover-search-entry"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "h8-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "h8-favorites-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "5 首",
+    "id": "h8-favorites-count",
+    "region": [
+      0.8,
+      0.05,
+      1.0,
+      0.14
+    ]
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.21,
+      0.72,
+      0.3
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "fav0",
+    "id": "h8-remember-fav0"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行标题（点行起播；模式=心动 → 激活）"
+  },
+  {
+    "t": "sleep",
+    "ms": 11000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-03-playing"
+  },
+  {
+    "t": "expect_var",
+    "var": "fav0",
+    "id": "h8-mini-fav0",
+    "prefix": 6,
+    "region": [
+      0.0,
+      0.8,
+      0.8,
+      0.96
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-04-player-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "h8-player-open"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h8-mode-heartbeat",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h8-strip-visible"
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮：心动模式 → 单曲循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "单曲循环",
+    "id": "h8-mode-single",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "单曲循环 → 列表循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h8-mode-list",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "列表循环 → 随机播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "随机播放",
+    "id": "h8-mode-shuffle",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "随机播放 → 心动模式"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h8-mode-heartbeat-2",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-05-modes-heartbeat"
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "模式按钮：心动模式 → 单曲循环"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "单曲循环",
+    "id": "h8-mode-single-2",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.225,
+    "y": 0.86,
+    "note": "单曲循环 → 列表循环（留在列表循环）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "列表循环",
+    "id": "h8-mode-list-2",
+    "region": [
+      0.2,
+      0.05,
+      0.8,
+      0.16
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "tap",
+    "x": 0.573,
+    "y": 0.86,
+    "note": "TBD 坐标：播放/暂停（暂停以保存断点位置 >3s；cleanup 启动可恢复后先暂停）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-06-paused-listloop"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "id": "h8-tab-downloads",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-07-downloads"
+  },
+  {
+    "t": "expect_text",
+    "text": "已完成",
+    "id": "h8-downloads-completed"
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "id": "h8-tab-recognize",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-08-recognize"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "h8-recognize-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "最近识过",
+    "id": "h8-recognize-history"
+  },
+  {
+    "t": "tap_text",
+    "text": "发现",
+    "id": "h8-tab-discover-2",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap_text",
+    "text": "搜索歌曲",
+    "id": "h8-open-search",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.1,
+      1.0,
+      0.36
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-09-search-history"
+  },
+  {
+    "t": "expect_text",
+    "text": "搜索",
+    "id": "h8-search-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "钢琴",
+    "id": "h8-search-history-chip"
+  },
+  {
+    "t": "tap",
+    "x": 0.055,
+    "y": 0.098,
+    "note": "TBD 坐标：搜索页左上返回（M6 实测 0.055,0.098）；不提交新搜索，避免外部请求"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h8-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "熟悉度",
+    "id": "h8-scroll-heartbeat",
+    "max": 8,
+    "target_y": 0.42,
+    "tol": 0.06
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h8-10-settings-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h8-settings-group"
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h8-settings-dislike-label"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "id": "h8-settings-count-zero",
+    "region": [
+      0.7,
+      0.46,
+      1.0,
+      0.57
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "恢复被减少推荐的歌",
+    "id": "h8-settings-restore-visible"
+  },
+  {
+    "t": "expect_text",
+    "text": "全是新歌",
+    "id": "h8-settings-familiarity"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

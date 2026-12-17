@@ -1,0 +1,80 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3restart2-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h3restart2-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "熟悉度",
+    "id": "h3restart2-scroll-heartbeat",
+    "max": 8,
+    "target_y": 0.42,
+    "tol": 0.06
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3restart2-02-settings-heartbeat"
+  },
+  {
+    "t": "expect_text",
+    "text": "心动模式",
+    "id": "h3restart2-settings-group"
+  },
+  {
+    "t": "expect_text",
+    "text": "不感兴趣",
+    "id": "h3restart2-settings-label"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "id": "h3restart2-settings-count",
+    "region": [
+      0.7,
+      0.46,
+      1.0,
+      0.57
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "恢复被减少推荐的歌",
+    "id": "h3restart2-settings-restore-visible"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

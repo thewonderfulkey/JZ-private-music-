@@ -9,6 +9,7 @@ struct MoreMenu: View {
     private let onRetryResolve: () -> Void
     private let onDownload: () -> Void
     private let onSource: () -> Void
+    private let onDislike: () -> Void
 
     @Environment(\.dismiss) private var dismiss
 
@@ -16,12 +17,14 @@ struct MoreMenu: View {
          onArtist: @escaping (String) -> Void,
          onRetryResolve: @escaping () -> Void,
          onDownload: @escaping () -> Void,
-         onSource: @escaping () -> Void) {
+         onSource: @escaping () -> Void,
+         onDislike: @escaping () -> Void = {}) {
         self.model = model
         self.onArtist = onArtist
         self.onRetryResolve = onRetryResolve
         self.onDownload = onDownload
         self.onSource = onSource
+        self.onDislike = onDislike
     }
 
     var body: some View {
@@ -67,6 +70,19 @@ struct MoreMenu: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("sheet.more.retry")
+
+            // FR-PLAY-017：不感兴趣只在心动模式（且当前有曲）出现；其余模式菜单保持原样。
+            if model.mode == .heartbeat, model.current != nil {
+                Button(role: .destructive) {
+                    dismiss()
+                    onDislike()
+                } label: {
+                    menuLabel(symbol: "hand.thumbsdown",
+                              title: HeartbeatCopy.moreMenuDislike)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sheet.more.dislike")
+            }
 
             Spacer(minLength: 0)
         }

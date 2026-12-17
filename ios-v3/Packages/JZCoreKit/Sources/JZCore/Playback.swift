@@ -128,7 +128,7 @@ public enum PlaybackMode: String, Codable, Sendable, CaseIterable, Equatable {
         case .repeatOne: return "repeat.1"
         case .repeatAll: return "repeat"
         case .shuffle: return "shuffle"
-        case .heartbeat: return "heart"
+        case .heartbeat: return "sparkles"
         }
     }
 }
@@ -298,6 +298,9 @@ public enum PlaybackEvent: Equatable, Sendable {
     case prefetchReady(Int, ResolvedAudio)
     case prefetchFailed(Int, AppFailure)
     case restore(PlaybackSnapshot)
+    /// 心动接续（M7-S2）：队尾追加（去重）并立即起播，旧前缀不变（FR-HB-007）。
+    /// 到末尾不回绕仍由 `itemEnded` 的末尾分支负责，不改变 `PlaybackAdvance.nextIndex(.heartbeat)` 语义。
+    case heartbeatAdvance(DisplayedTrack)
 }
 
 /// reducer 产出的副作用（由 PlaybackEngine / AudioPort 执行）。

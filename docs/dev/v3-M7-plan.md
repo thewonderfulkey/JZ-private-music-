@@ -1,7 +1,8 @@
 # v3-M7 施工计划：识曲 + 心动 + 助眠
 
 > **片 1（识曲 REC）状态（2026-12-16，真机前）**：**代码/本机判据/CI/真机准备全部完成，停在真机前**。被验代码 `099da8fb`；本机 `verify.sh` 全绿（**20 闸 + 20 考试**、`swift test` **917 / 0 failures**、`test_baseline=917`、pbxproj **108 对象 / 3 target**）；CI **run #66 四 job 全绿**（gates/logic/simulator/ipa success；simulator 首次排队被取消后 rerun 通过；**UI 86 tests / 0 failures / 0 skipped**、识曲 12 条全过；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa` 已出并预检）；G24 变异演练 M1–M4 预期红 +「G24 变异演练通过」（`evidence/v3-M7/g24-recognize-drill.log`）；真机前清单 `docs/dev/v3-M7-S1-device-checklist.md` v1.0、14 个 `M7_REC_*.json` 场景、`device_recognize_evidence.py`、`evidence_v3.py` `device/recognize` 38/40 checks、`m7_evidence_selftest.py` 33 PASS 就绪。**真机 D-REC 轮次、`evidence/v3-M7/manifest.json`、独立裁判 `judge-s1.md` 在下一段（机主接手机）完成并回填 §6 与 checklist §8。** 本轮范围 = 识曲全链（FR-REC-001~011、FR-PLAY-014 的 music↔recognize、FR-SET-005 消费、FR-FAV-006 历史写入/UI、D-01/D-04/D-16/D-24、NFR-PRIV-002、E7）+ 新闸 G24 + 真机前停止线。
-> **片 2（心动）状态**：未开始；口径与判据在 S2 开工时定稿（本文件 §1.1 为草案；调研 `work/m7-hb-context.md`）。
+> **片 2（心动）状态（2026-12-17 开工；2026-12-18 00:10 本机实现完成）**：老板已拍板 T1–T11 全 A（§0.2）；判据已定稿（§1.1）；施工契约/文件归属/G25/缺口/停止线见 §8。**本轮先做全部不需要真机的部分（判据先红 → 落码 → 闸/单测/UI → 本机 verify → CI 四 job → 真机清单/场景/证据工具），到真机前停下叫机主接手机**；真机轮次、证据包 manifest、独立裁判 `judge-s2.md` 在下一段。调研 `work/m7-hb-context.md`；前序记录 `work/m7-hb-contracts.md`（如建）。
+> **本机实现状态（2026-12-18 00:10）**：S2 落码完成（6 条并行线：hb-core/hb-playback/hb-domain/hb-ui/hb-gate/hb-evidence）；本机 `verify.sh` 全绿 = **21 闸 + 21 考试（G01–G25 + G25 考试）** + `swift test` **1092 / 0 failures**（基线 933→1092，0 skip）+ pbxproj 114 对象/3 target；G25 真实仓库 0 命中、考试 56 红+29 绿+3 环境、演练 M1–M4 预期红（`evidence/v3-M7/g25-heartbeat-drill.log`）；新增 `HeartbeatUITests` 8 条 + `SettingsUITests` 1 条（待 CI 真编译/运行）。CI 四 job / 被验 commit / 真机 / 裁判待下一段回填（§8.7）。
 > **片 3（助眠）状态**：未开始；口径与判据在 S3 开工时定稿（调研 `work/m7-sleep-context.md`；含完整三 owner `AudioSessionArbiter`）。
 > **切片调整登记**：架构预估 M7 = 2 片；实拆 3 片（识曲 / 心动 / 助眠），理由见 §0。
 >
@@ -42,6 +43,24 @@
 | R15 | 识曲页 UI/交互 | 5 Tab 保持（`AppTab.recognize` 变真实页面，保留 `screen.recognize`）；单按钮舞台：idle 提示 / listening 涟漪+电平条+倒计时环（再点取消）/ resolving 雷达弧 / result 成功脉冲+结果卡 / noMatch & failed 抖动+文案；Reduce Motion 时去掉位移/循环动画只保留淡入与倒计时；「听 N 秒」菜单（听中/辨认中禁用）；「最近识过」空态给 3 条使用提示；深色可读；MiniPlayer 不被遮挡；令牌只用 `Palette/Typography/Spacing`（G12）；**结果播放不自动弹播放页**（起播后 MiniPlayer 更新，用户点 MiniPlayer 进播放页；与 Discover/收藏一致；旧版会自动开播放页，本轮按 v3 现状改，已拍板）；`leave()` 只取消进行中的聆听/辨认、**保留已出结果**（切 Tab/开播放页都调它）；`testAllFiveTabsAreReachable` 不设 `JZ_DEMO` 启动：识曲页首帧不弹权限、不建 WebKit、不等网络 | FR-REC-001/002/009；NFR-UI；旧版 `RecognizeStage/RecognizeView`；原型 `10-recognize-result.png`；G12/G15 |
 | R16 | 无权限 → 去设置 | 无权限态显示 `FailureCopy.recognizeNoPermissionTitle/Detail` + **可见**按钮「去设置」（`recognize.openSettings`），经 `SystemSettingsOpening` 端口（JZPlatform `SystemSettingsOpeningLive`：`UIApplication.openSettingsURLString`）打开系统设置；Features 不碰 `URL(string:)`/`UIKit`（G02）；UI demo 用 no-op；真机手动轮验「去设置」跳转；不重复弹系统权限框 | FR-REC-009/A.2「无权限去设置」；C4；G02/G24 |
 
+## 0.2 S2 口径裁决（2026-12-17 老板拍板：T1–T11 全部按调研推荐 A）
+
+> 来源：`work/m7-hb-context.md` §5.3 T1–T11；老板 2026-12-17 选「全部按推荐 A」。下面是落码必须遵守的唯一口径；与旧版行为有差异的，以本表为准（D-05「以实现口径为准」的延续）。
+
+| # | 口径（A） | 落地约束（可执行） |
+|---|---|---|
+| **T1** | 队列：进入心动**保留原队列+原 index**；推荐只 `append` 到队尾并跳到新尾；`upcoming` 独立于队列；回退按列表 `index+1`（存在才走）；多曲到末→停+提示、**不回绕**；单曲队列→重播当前+提示；退出保留队列；手动点歌 `adoptSeed`（清 upcoming、重规划、seed=该曲）；重进心动 seed=当前曲 | 不改 `PlaybackAdvance.nextIndex(.heartbeat)` 与 `itemEnded` 无下一项分支（`testHeartbeatStopsAtEndInsteadOfWrapping` 保持绿）；新增 `PlaybackEvent.heartbeatAdvance(DisplayedTrack)`；`QueueStarter.append` 无调用方→删除；不预 append |
+| **T2** | 接续时间：**正常路径（预取命中）≤2s**；**降级路径**最多等 `fallbackWait=10s` → 现场算 → 回列表顺序+提示（允许 >2s 且必有提示）；真机按两条分别取证 | `HeartbeatTiming.standard.fallbackWait=10s`；等待用事件驱动（continuation/deadline），不轮询；需求 FR-HB-006 字面矛盾按本行解释并写进 FR-TRACE |
+| **T3** | 冷启动：**无收藏/下载/导入/搜索 且 已关闭播放事件 <3** → 先热歌榜（理由=官方名次）；达标后画像接管；热榜空/离线→资料库/回退+提示；热榜复用发现页当日缓存 | `HeartbeatPolicies.coldStartPlayThreshold=3`；`isColdStart` 纯函数可测；只调 `DiscoverRepository.loadChartSongs(force:false)` |
+| **T4** | 去重/惩罚：**硬排除**=本会话已播+已在队列+不感兴趣歌曲；最近 2 首同主歌手→排除；最近 1 首同主歌手→×0.30；最近 20 首中同主歌手 ≥3→排除；近 7 天听过→×0.15；不感兴趣歌手→×0.15（**全部候选通道统一**）；与最近 5 首标签完全不相交→×0.55；持久化 recent 50 不做硬过滤；MMR 22 分 | `recentArtistWindow=20`、`recentArtistLastWindow=2`、`recentTagWindow=5`；`penalty` 在旧爱/歌单/热榜/资料库同样应用；`sessionPlayed` 只记本 app 会话起播（不从持久化 recent 灌）。**池新鲜度沿用旧口径（C12）**：旧爱/歌单池 48h 内听过不入选、热榜 7 天内听过不入选（属入池资格，不是 penalty）；其余通道 seen7d 走 ×0.15 |
+| **T5** | 「默认 1:3」= 已交付滑杆 `oldShare=1/3` =「约 3 首里 1 首旧」（旧:新=1:2）；不改 M5 已验收默认值/文案/测试 | 每首规划时读 `SettingsStore.double(.heartbeatOldShare)`（不缓存）；`wantsOld` 用 Bresenham；D-05 注记进 FR-TRACE |
+| **T6** | 身份/版本只复用 `IdentityEngine`/`TextFold`：`primarySinger=artists.first`（trim+简繁折叠）；候选只留 `classifyVersion == .studio`；搜索词命中用显式 `searchKeywordMatches`（关键词命中，**不是同曲身份**）；不复制 `DiscoverRules.pick`/`SearchRanker` | G09 绿；G25 守；歌手上限 ≤2/不邻接只是 HB 候选池排序（`poolFilter`），不做身份判定 |
+| **T7** | 播放事件由 `HeartbeatPlayRecorder` 订阅 `PlaybackControlling.updates()` 近似记录（开始/听了多久/是否播完），落 `Data/HeartbeatState.json`（单文件、上限 600）；**不改播放核心** | 换曲/曲终/退出时关闭事件；`completed = ended || position >= duration - 0.5`；坏文件→空+诊断不崩 |
+| **T8** | 心动图标改 `sparkles`（避免与收藏心形混） | 只改 `PlaybackMode.symbolName` 一处；`PlaybackQueueTests` 补断言 |
+| **T9** | 热榜理由名次=**官方原序名次**（`songs.firstIndex+1`，过滤前），与发现页一致 | `HeartbeatPick.chartRank`/`detail=String(rank)`；单测钉住「过滤掉前 N 行后仍用原始名次」 |
+| **T10** | 设置心动组：滑杆 + 「不感兴趣 N 首」（歌曲数）+「恢复被减少推荐的歌」（0 首 disabled）+ 五通道说明；更新 M5 留的「不出现不感兴趣」断言 | `HeartbeatAdmin` 端口；`SettingsModel.heartbeatDislikedCount/restoreHeartbeatDislikes`；identifier `settings.heartbeat.dislikedCount/restore` |
+| **T11** | 「即将播放」点播统一走 engine（置顶/移出 upcoming + `heartbeatAdvance`）；曲终/用户下一首/锁屏下一首全部经 `HeartbeatNextProviding`；失败/空→置提示+回退；`MoreMenu` 不感兴趣仅心动出现 | `PlaybackEngine.setHeartbeatNext`；`HeartbeatServing.playNowUpcoming`；观察 `.failed`/paused 置提示/重规划；不静默停、不无限转圈 |
+
 ## 1 S1 退出判据（识曲）
 
 > 判据类型：**L** = JZCoreKit 单测（WSL/Linux 可跑）；**G** = 静态闸/考试；**U** = 模拟器 XCUITest（离线 demo，确定性）；**D** = 必须真机（机主接手机，下一段）。
@@ -63,17 +82,26 @@
 | **S1-13** | 真机前停止线：本机判据全绿 + 代码 commit/push + CI 四 job 全绿 + 真机清单/场景/证据工具/裁判模板就绪 + 文档回填；**停在真机前** | 计划状态行、`v3-M7-S1-device-checklist.md`、`M7_REC_*.json`、`evidence_v3.py` S1 entry 自测、`judge-v3.md` M7-S1 段 | NFR-ARCH-010 |
 | **S1-14** | 真机 真机轮次（下一段）：在线真实歌曲识别（早命中/满时长双通道）、结果卡同源、主+其它版本队列、其它版本队列、历史落盘/点播/清空、暂停音乐、无音频文件、搜索历史不变、安静环境、离线通道失败、取消/离开自动停、深色 | `evidence/v3-M7/` manifest `device/recognize` checks；`judge-s1.md` | REC-001~011 |
 
-## 1.1 S2 心动退出判据（草案；S2 开工时定稿）
+## 1.1 S2 心动退出判据（2026-12-17 定稿；口径见 §0.2，契约见 §8.3）
 
-> 初稿，依据 `work/m7-hb-context.md`（五通道/半衰期/D-05/理由/惩罚/预取接续/队列/不感兴趣/信号缺口/11 项待拍板 T）；开工时先逐项拍板并回填 §0.2，再按本表落判据。G24 已被识曲占用；心动新闸建议从 **G25** 起号（是否铸由 S2 开工评估）。
+> 类型：**L** = JZCoreKit 单测（WSL/Linux 可跑）；**G** = 静态闸/考试；**U** = 模拟器 XCUITest（离线 Demo）；**D** = 真机（下一段，机主接手机）。基线 `min_tests` 按 S2 实测抬升；0 skip。
 
-| # | 判据 | 类型 |
-|---|---|---|
-| **S2-1** | 心动：第 4 播放模式；五路信号（下载/收藏/导入歌单/搜索/播放）按时间衰减；D-05 参数唯一表（五通道、种子 0.06、默认 1:3、不感兴趣 ×0.15 直到一键恢复）；理由取最强证据且文案与证据一致 | L/G/U/D |
-| **S2-2** | 心动：去重/惩罚（本会话已播、不感兴趣、已在队列；同歌手连播降权、最近听过降权）；连听 6 首不重复、不连 3 首同歌手；冷启动无画像先热歌榜并标理由 | L/U/D |
-| **S2-3** | 心动：预取与接续（提前算下一首并预取；失败降级：等 ≤10s → 现场算 → 回列表顺序 + 提示，不静默停）；队列只追加、末尾不回开头；上一首/队列可用；不感兴趣入口 + 设置计数/一键恢复；播放页理由条 | L/U/D |
-| **S2-4** | 心动：信号缺口按拍板落地（搜索历史日期/播放事件/导入歌单只读/不感兴趣持久化），不造第二套书签/历史；`SettingsUITests` 留位断言按 M7 口径更新；相邻面回归 | L/G/U/D |
-| **S2-5** | 心动：真机（连听不重复/接续/锁屏/不感兴趣/恢复）+ 证据 + 独立裁判 PASS；FR-HB-001~008 追溯；断言只增不减 | 全 |
+| # | 判据 | 判据实现 | FR |
+|---|---|---|---|
+| **S2-1** | 第 4 模式：固定顺序/持久化（含**无队列改模式也落盘** R13）/图标 `sparkles`；每首推荐曲有理由且理由条可见、非空、来自 `HeartbeatCopy` | L：`PlaybackQueueTests` 回归 + `HeartbeatPoliciesTests.testModeOrderIconAndPersistenceValues` + `PlaybackEngineTests.testModePersistsWithoutQueue`；U：`HeartbeatUITests.testSwitchToHeartbeatShowsReasonAndMode`；D：杀进程重开仍心动（顶栏模式 + `Data/Settings.json` `playMode=heartbeat`）/连听 ≥3 首逐首理由；**锁屏副标题「心动模式」未实现（`NowPlayingItem` 无字段；非 FR 要求）→ 真机 h5 改验锁屏歌名/歌手切换 + gap + 事件，登记缺口** | HB-001、PLAY-002 |
+| **S2-2** | 五路信号画像：下载/收藏/导入/搜索/播放五通道权重+软饱和（下载>收藏>导入>搜索>播放）+时间衰减半衰期（60/45/30/10/14 天）+播放质量 clamp+搜索转化 1.0/0.5；搜索词命中走 `IdentityEngine`/`TextFold`（不是第二套身份）；熟悉度滑杆 0/1/3/0.6 各听 6 首，新旧比例符合文案（第 1 首永远新）；import 通道纯逻辑 fixture + 生产只读 `Data/ImportedPlaylists.json` | L：`HeartbeatProfileTests`（权重顺序/五通道/半衰期/quality/search 转化/关键词命中/seen7d）、`HeartbeatMixTests`（wantsOld 图案/第 1 首新）、`HeartbeatEngineTests.testSixPicksAtSliderEndsMatchShare`；`HeartbeatSignalCollectorTests`（五路真实映射：收藏 `addedAt`/下载 `createdAt`/搜索日期/导入 `importedAt`/播放事件）；`LibraryStoreTests` 搜索日期兼容/清空；U：滑杆即时生效用例；D：滑杆两端各 6 首核对（导入通道真机缺口登记） | HB-002、SET-008、D-05 |
+| **S2-3** | 理由取最强证据：优先级 下载>收藏>导入>搜索(≥0.12)>常听歌手(≥35)>种子(≥70)>探索；热榜理由=**官方原序名次**；无证据不出现对应理由；文案唯一表 | L：`HeartbeatRankTests`（优先级/阈值边界/不撒谎/热榜名次）、`HeartbeatCopyTests`（8 类文案/空 detail 回退/热榜官方名次）；U：理由条与 upcoming 理由；D：抽 10 首核对理由与真实历史（收藏/下载/搜索/常听/同风格/导入或登记缺口） | HB-003 |
+| **S2-4** | 去重/惩罚/多样性：本会话已播/不感兴趣曲/已在队列硬排除；最近 2 首同歌手排除、最近 1 首 ×0.30、最近 20 首同歌手 ≥3 排除；seen7d ×0.15；不感兴趣歌手 ×0.15；标签断裂 ×0.55；MMR 22；**全部通道统一生效**；连听 6 首不重复、不连 3 首同歌手 | L：`HeartbeatRankTests`（各因子/MMR/窗口边界）、`HeartbeatEngineTests`（6 首不重复/不连 3 同歌手/惩罚覆盖旧爱+歌单+热榜+资料库）；D：连听 6 首 + 队列截图核对 | HB-004 |
+| **S2-5** | 不感兴趣：播放页理由条、更多菜单（仅心动出现）、队列 upcoming ✕ 三处可点；点当前曲→立即换下一首；upcoming ✕→只移出 upcoming 不打断当前；歌手 ×0.15；设置显示「不感兴趣 N 首」（歌曲数）+ 一键恢复→0 首且按钮 disabled；持久化/坏文件恢复；重启保留 | L：`HeartbeatSignalStoreTests`（持久化/坏文件/计数按歌曲）、`HeartbeatEngineTests`（dislike/歌手降权/恢复/计数）、`HeartbeatPlaybackTests`（dislikeCurrent 走 provider）；U：`HeartbeatUITests`（三入口 + upcoming 行消失）、`SettingsUITests`（count/restore）；D：点 2 次不感兴趣→后续同类变少→恢复→计数 0→重启保留 | HB-005、PLAY-017、SET-008 |
+| **S2-6** | 预取与接续：起播后延迟规划（`planDelay`）→ `ensureLookahead(2)` → 候选经 `StreamServing.resolve`（真链 `StreamEngine`/`MediaCache`）预取；正常路径曲终≤2s 接上；降级路径等 ≤10s→现场算→回列表顺序+提示；末尾不回绕；单曲重播+提示；离线/无源必提示不装死；**D-06 不升档** | L：`HeartbeatEngineTests`（起播后规划/预取/upcoming/短名单试流失败换下一个/无候选提示）、`HeartbeatPlaybackTests`（ended 消费 ready pick/等待有上限/现场算/回列表/末尾停/不 wrap）、`HeartbeatPlaybackTests`（只调 `StreamServing.resolve` 非 `QualityStreamServing`）；U：`testFallbackNoticeWhenPlanFails`；D：锁屏连听 6 首 gap 分析（正常 ≤2s、降级 ≤10s+提示）、断网已预取可接/无缓存提示 | HB-006、PLAY-007、D-06 |
+| **S2-7** | 队列语义：只追加（旧前缀逐项不变）；upcoming 不占队列；上一首/队列弹层（已播+当前+「即将播放 · 心动模式」）可用；点 upcoming 播放=当前切到该曲；手动点歌 adoptSeed（旧队列保留、未播尾巴跳过、下一首仍推荐）；退出/重进（seed=当前曲）；到末尾不回到开头 | L：`PlaybackQueueTests.testAppendedSkipsDuplicates`、`HeartbeatPlaybackTests`（append-only/前缀不变/previous/manual tap/leave-reenter/末尾不 wrap）、`PlaybackReducerTests.testHeartbeatStopsAtEndInsteadOfWrapping` 回归；U：`HeartbeatUITests`（队列已播+即将播放/点 upcoming/上一首）；D：队列截图+末尾行为+手动点歌 | HB-007、PLAY-003/005 |
+| **S2-8** | 冷启动：无收藏/下载/导入/搜索且已关闭播放事件 <3 → 先热歌榜（官方名次）；达到阈值后画像接管；热榜只经 `DiscoverRepository.loadChartSongs(force:false)` 复用当日缓存；热榜失败/离线→资料库/回退+提示、不造假热歌 | L：`HeartbeatEngineTests`（冷启动热榜/阈值接管/热榜唯一来源/离线回退/seed 不带偏）、`HeartbeatCopyTests`（官方名次）；U：`testColdStartShowsHotReason`；D：清数据→播 1 首→切心动→下一首理由「热歌榜第 N 名」→连听 3–5 首接管；离线无热榜提示 | HB-008 |
+| **S2-9** | 新闸 **G25 心动第二源** + 考试（R1–R7，见 §8.5）；`run_all.py` 21 闸 + 21 考试；红色样本必红、绿色样本必绿、逃逸标记带理由 | `tools/gates/g25_heartbeat_second_source.py` + `_test.py`；`gates.txt` 含 G25 与 G25 考试 PASS；G25 变异演练（M1–M4 预期红） | NFR-ARCH-001/002/005 |
+| **S2-10** | 相邻面回归：非心动模式/队列/播放页/设置/搜索/收藏/下载/识曲/发现不退化；通用预取**仅列表/随机**（`heartbeat`/`repeatOne` 不触发）；不新增身份/设置/收藏/下载/历史第二源；`Data/HeartbeatState.json` 唯一写者；`SettingsUITests` 占位断言按 M7 口径更新 | L：`PlaybackReducerTests`/`PlaybackQueueTests`/`PlaybackEngineTests`/`PrefetchRulesTests`（仅 repeatAll/shuffle）；G：G01/G02/G03/G05/G06/G09/G12/G15/G16/G17/G18/G19/G21/G22/G23/G24 全绿；U：既有 86 条 + 新增全绿 | 全 / PLAY-007 |
+| **S2-11** | 断言只增不减、0 skip | `tools/dev/test_baseline.txt` 933 → S2 实测值（`verify.sh` 校验）；CI logic 0 skip | NFR-TEST-002 |
+| **S2-12** | 模拟器 UI 全绿 + CI 四 job 全绿；新增 `HeartbeatUITests`；`SettingsUITests`/`PlayerUITests` 相邻断言更新；ipa 出包 | CI gates/logic/simulator/ipa；`build/v3-uitest.log`；IPA 取回 | HB-001~008 |
+| **S2-13** | 真机前停止线：本机 verify 全绿 + commit/push + CI 四 job 全绿 + `v3-M7-S2-device-checklist.md`/`M7_HB_*.json`/`device_heartbeat_evidence.py`/`evidence_v3.py` S2 entry/`judge-v3.md` S2 段就绪 + 文档回填；**停在真机前叫机主接手机** | 计划 §8.7、checklist、`m7_s2_evidence_selftest.py`、`judge-s2-request.md` | NFR-ARCH-010 |
+| **S2-14** | 真机（下一段）：切模式/理由/连听 6 首不重复不连 3 同歌手/锁屏 6 首 gap/降级/不感兴趣三入口+恢复/滑杆两端/冷启动/队列末尾/手动点歌/重启保留；证据包 `manifest.json` `device/heartbeat` checks 全 true + `judge-s2.md` PASS | `evidence/v3-M7/`、`judge-s2.md` | HB-001~008 |
 
 ## 1.2 S3 助眠退出判据（草案；S3 开工时定稿）
 
@@ -197,3 +225,99 @@
 | CI 四 job（run #66，`099da8fb`） | ✅ gates/logic/simulator/ipa 全 success（run https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49774895469；simulator 首次排队 15 分钟被 GitHub 取消、`rerun-failed-jobs` 后 success）；**UI 86 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（识曲 12 条全过；既有 74 条全过）；logic success（本机 `swift-test.txt` 实测 917 / 0）；IPA `JZ-Music-v2.5.0-099da8f-r66-ios-unsigned.ipa`（4,149,913B；三资产在包/Info.plist 预检通过）；识曲 6 张截图 + 既有 player/discover。历史：#61（`d6540eb6`）ipa 编译红 → `56feebeb`；#62（`56feebeb`）simulator UI 测试编译红 → `1444c77a`；#63（`1444c77a`）86 tests / 8 failures（既有 74 条全过；7 条漏 `tapStage()` + 倒计时/重试取消时序）→ `5859276b` → `cbabb5b7`；#64 被 #65 取消；#65（`cbabb5b7`）86 tests / 1 failure（菜单禁用断言；11/12 识曲过、既有 74 条过）→ `099da8fb` |
 | 真机准备 | ✅ checklist v1.0（445 行；轮次/场景/机器判据/快照/手动轮/诚实限制）；14 个 `M7_REC_*.json`（268 唯一 id）；`device_recognize_evidence.py` selftest 15 PASS；`evidence_v3.py` `device/recognize` 38 checks（+dark/d16=40）；`m7_evidence_selftest.py` 33 PASS + 1 SKIP（真实真机证据未落盘）；`judge-v3.md` M7-S1 段（CI/真机占位已标）；`judge-s1` 待真机段 |
 | 已知未验 | 真机 D-REC 全轮、真机权限弹窗、网易 wasm 挂载、真实双通道、音频会话、独立裁判（下一段）；缺口见 §3/§5 |
+
+## 8 S2 心动施工定稿（2026-12-17 开工；口径 §0.2 / 判据 §1.1）
+
+> 老板 2026-12-17 指示：**先做全部不需要真机的部分，到真机前停下叫机主接手机**。本段目标 = 判据先红 → 落码 → 闸/单测/UI → 本机 verify 全绿 → CI 四 job 全绿 → 真机清单/场景/证据工具/裁判模板就绪（§8.7 停止线）；真机轮次/证据包/裁判在下一段。
+
+### 8.1 契约（先落；`JZCore/Heartbeat.swift`、`Policies/HeartbeatPolicies.swift`、`Policies/HeartbeatCopy.swift`、`JZDomain/Heartbeat/HeartbeatPorts.swift` 已由 lead 冻结）
+
+- **JZCore 纯逻辑**（无 I/O、无 `Date()` 默认值、无 `try?`）：
+  - `Heartbeat.swift`：`HeartbeatPlayEvent`/`DatedTrack`/`DatedKeyword`/`HeartbeatImportSignal`/`HeartbeatSignals`/`HeartbeatSearchHint`/`HeartbeatProfile`/`RecommendationReason`(8)/`HeartbeatChannel`(5)/`HeartbeatScored`/`HeartbeatPick`(=`HeartbeatRecommendation`)/`HeartbeatHotEntry`/`HeartbeatRankContext`/`HeartbeatSnapshot`/`HeartbeatNextReason`
+  - `HeartbeatProfileRules.swift`：`buildProfile(_:)`、`decay`、`playQuality`、`searchQuality`、`features`、`tags`、`languageTag`、`primarySinger`、`cosine`、`searchKeywordMatches`、`bestSearchHint`、`isPlayableCandidate`、`stalenessBonus`
+  - `HeartbeatRankRules.swift`：`HeartbeatRanker.score/penalty/diversify/reason/poolFilter/hotPool`、`HeartbeatMix.wantsOld/oldShareSchedule`、`HeartbeatColdStart.isColdStart`
+  - `HeartbeatPolicies.swift`：全部数字 + `HeartbeatTiming.standard/.demo`；`HeartbeatCopy.swift`：全部理由/提示/降级/菜单/设置/队列文案
+- **JZDomain**：
+  - `Heartbeat/HeartbeatSignalStore.swift`（actor，`Data/HeartbeatState.json` 唯一写者：events≤600 + dislikedSongs + dislikedArtists）
+  - `Heartbeat/HeartbeatSignalCollector.swift`（五路真实信号；搜索日期来自 `LibraryStore.searchHistoryEntries()`；导入经 `ImportedPlaylistSnapshotReader` 只读 `Data/ImportedPlaylists.json`）
+  - `Heartbeat/HeartbeatPlayRecorder.swift`（订阅 `PlaybackControlling.updates()` 近似记录事件，T7）
+  - `Heartbeat/HeartbeatEngine*.swift`（`HeartbeatEngine: HeartbeatServing, HeartbeatAdmin, HeartbeatNextProviding`；`start()` 读 store+初始 state+订阅 updates；规划/召回/候选梯子/试流/upcoming/降级/提示/计数；诊断只写 `heartbeat.*`）
+  - `Stream/HeartbeatStreamResolver.swift`（`PlaybackTarget(` 唯一桥；只调 `StreamServing.resolve(..., intent: .heartbeat, before:)`；不升档）
+  - `Playback/PlaybackEngine.swift`：`setHeartbeatNext`；`.command(.next)` 与 `.ended` 在心动模式先问 provider；无 provider/nil → 原逻辑；`persistSnapshot` 先同步 `.playMode`（无队列也落盘 R13）
+  - `Library/LibraryStore.swift` + `LibraryModels.swift`：搜索历史带日期（`SearchHistoryEntry(keyword, recordedAt)`；载荷兼容旧 `[String]` 回填；`searchHistory()` 仍 `[String]`；`recordSearch` 写 now；`clearSearchHistory` 清空；`searchHistoryEntries()` 供信号）
+- **JZCore 播放契约**：`PlaybackEvent.heartbeatAdvance(DisplayedTrack)`；`PlaybackMode.heartbeat.symbolName = "sparkles"`；reducer 处理 `.heartbeatAdvance`（append 去重 + 跳新尾 + `start(intent:.heartbeat)`，不改 `itemEnded` 末尾分支）；`PrefetchRules.shouldPrefetch(remaining:index:queueCount:mode:)` 仅 `.repeatAll/.shuffle`；`QueueStarter.append` 删除
+- **Features**：`PlayerModel` 注入 `heartbeat: (any HeartbeatServing)?`（默认 nil 兼容旧测试）；`PlayerScreen` 顶栏下 `HeartbeatStrip`；`MoreMenu` 仅心动出现 `sheet.more.dislike`；`QueueSheet` 「即将播放 · 心动模式」段；`SettingsModel` 注入 `heartbeat: (any HeartbeatAdmin)?` + 计数/恢复；`SettingsHeartbeatSection` 计数行+恢复按钮+五通道说明；`FeatureFactory` 签名加可选 `heartbeat`；`DemoHeartbeat` 只换外部端口、跑真实引擎
+- **App**：`AppContainer+Heartbeat.swift`（装配 + `startHeartbeatTasks`：`playback.setHeartbeatNext(heartbeat)`、`recorder.start()`、`heartbeat.start()`）；`JZMusicApp` `.task` 在 downloads 之后调用；`AppContainer` 新增存储属性；Demo timing 仅 `JZ_HEARTBEAT_FAST=1`
+
+### 8.2 文件归属（并行写盘不重叠；共享文件单写）
+
+| 线 | 写盘范围 | 交付 |
+|---|---|---|
+| **lead** | `JZCore/Heartbeat.swift`、`Policies/HeartbeatPolicies.swift`、`Policies/HeartbeatCopy.swift`、`JZDomain/Heartbeat/HeartbeatPorts.swift`、`project.pbxproj`、`test_baseline.txt`、`docs/dev/v3-M7-plan.md`、`docs/requirements/FR-TRACE.md`、`docs/design/.../iOS重写-架构设计.md`、集成/CI/提交 | 契约、基线、文档、集成、CI、真机/证据/裁判收尾 |
+| **hb-core** | `JZCore/HeartbeatProfileRules.swift`、`JZCore/HeartbeatRankRules.swift`、`Tests/JZCoreTests/HeartbeatProfileTests.swift`、`HeartbeatRankTests.swift`、`HeartbeatMixTests.swift`、`HeartbeatCopyTests.swift`、`HeartbeatPoliciesTests.swift` | 纯逻辑 + 单测（先红后绿） |
+| **hb-playback** | `JZCore/Playback.swift`、`PlaybackReducer.swift`、`PlaybackRules.swift`、`JZDomain/Playback/PlaybackEngine.swift`、`QueueStarter.swift`、`JZDomain/Stream/HeartbeatStreamResolver.swift`、`Tests/JZCoreTests/Playback*Tests.swift`、`Tests/JZDomainTests/Playback*Tests.swift`、`Tests/JZDomainTests/PlaybackFakes.swift` | 事件/reducer/预取收口/provider/mode 落盘/桥 + 测试 |
+| **hb-domain** | `JZDomain/Heartbeat/**`（除 `HeartbeatPorts.swift`）、`JZDomain/Library/LibraryStore.swift` + `LibraryModels.swift`（搜索日期）、`Tests/JZDomainTests/Heartbeat*Tests.swift`、`LibraryStoreTests.swift`、`LibraryDataAdminTests.swift`、`HeartbeatFakes.swift` | 引擎/信号存储/采集/播放事件/搜索日期 + 测试 |
+| **hb-ui** | `JZFeatures/Player/**`、`JZFeatures/Settings/**`、`JZFeatures/FeatureFactory.swift`、`App/AppContainer.swift`、`App/AppContainer+Heartbeat.swift`、`App/DemoHeartbeat.swift`、`App/JZMusicApp.swift`、`UITests/HeartbeatUITests.swift`、`UITests/SettingsUITests.swift` | 播放页/设置/队列/更多菜单/Demo/App 接线/UI 用例 |
+| **hb-gate** | `tools/gates/g25_heartbeat_second_source.py`、`g25_heartbeat_second_source_test.py`、`run_all.py`、`README.md` | G25 + 考试 + 注册 |
+| **hb-evidence** | `docs/dev/v3-M7-S2-device-checklist.md`、`tools/dev/device_heartbeat_evidence.py`、`tools/dev/scenarios/mtc/M7_HB_*.json`、`tools/dev/evidence_v3.py`（S2 entry）、`tools/dev/judge-v3.md`（S2 段）、`tools/dev/m7_s2_evidence_selftest.py` | 真机清单/场景/取证工具/裁判模板 |
+
+**共享文件纪律**：`AppContainer.swift`/`JZMusicApp.swift`/`FeatureFactory.swift` 只 hb-ui 写；`Playback*.swift` 只 hb-playback 写；`JZDomain/Heartbeat/**` 只 hb-domain 写；`tools/gates/**` 只 hb-gate 写；`evidence_v3.py`/`judge-v3.md` 只 hb-evidence 写；`project.pbxproj`/`test_baseline.txt`/`docs/dev/v3-M7-plan.md`/`FR-TRACE.md`/架构文档只 lead 写。契约四文件冻结，改动先找 lead。
+
+### 8.3 标识 / 文案 / 诊断 / Demo 开关（UI、场景、证据共用）
+
+- **UI identifier**：`player.heartbeat.strip`（理由条容器）、`player.heartbeat.reason`（当前理由/规划中/默认文案）、`player.heartbeat.notice`（降级/失败提示；仅非空时渲染）、`player.heartbeat.dislike`（当前曲不感兴趣）、`player.heartbeat.planning`（规划中 ProgressView，可省）；`sheet.more.dislike`；`sheet.queue.upcoming`（段标题）、`sheet.queue.upcoming.row.N`、`sheet.queue.upcoming.play.N`、`sheet.queue.upcoming.dislike.N`；`settings.heartbeat.dislikedCount`、`settings.heartbeat.restore`；既有 `settings.heartbeat.slider`/`settings.heartbeat.familiarity`/`settings.heartbeat.note` 保留。
+- **文案唯一来源**：`HeartbeatCopy`（理由 8 类/`planning`/`stripDefault`/降级 4 条/`dislike`/队列段/设置组/`settingsNote`）；UI 不写理由/降级字面量（G25 R3），错误词不写（G15）。
+- **诊断（只写，不参与判断，G10）**：`heartbeat.pick:channel=<c>,reason=<r>,score=<s>,track=<id>`、`heartbeat.plan:start|done|empty`、`heartbeat.prefetch:ok|failed`、`heartbeat.fallback:list|end|replay|none`、`heartbeat.dislike:track=<id>`、`heartbeat.restore:count=<n>`、`heartbeat.coldstart:on|off`、`heartbeat.mode:on|off`。
+- **Demo 开关（仅 DEBUG + `JZ_DEMO=1`）**：`JZ_HEARTBEAT_SIGNALS=seeded|cold`（默认 seeded）、`JZ_HEARTBEAT_PLAN=ok|fail|slow`（默认 ok）、`JZ_HEARTBEAT_FAST=1`（用 `HeartbeatTiming.demo`）、`JZ_HEARTBEAT_RESET=1`（UI 用例启动复位：经真实端口清不感兴趣 + 播放模式回列表循环，避免同模拟器跨用例残留）；`DemoHeartbeatSignals`/`DemoHeartbeatSearch` 只替换外部端口，推荐/队列/播放仍走真实 `HeartbeatEngine`+`PlaybackEngine`+`PlayerModel`。产品/Release 不认这些开关（仅 `#if DEBUG` + demo）。
+- **seeded fixture 约定**（UI 断言用；Demo 文件为准）：当前 Demo 队列 3 首（`晴天/稻香/七里香`，周杰伦）；候选池 `Demo 心动 001..030`（歌手 `Demo 歌手 ((N-1)%6+1)`，id `demo-hb-N`，时长 200s；`DemoHeartbeatSearch` 对任何查询返回同一固定序 `001..030`）。**信号与候选共用 TrackID**（否则下载/收藏理由只会在第 3 首旧爱位出现）：下载 `Demo 心动 001`（歌手1，now-1d）；收藏 `Demo 心动 002`（歌手2，now-0.5d）、`003`（歌手3，now-10d）、`004`（歌手4，now-20d）；导入 1 歌单「Demo 歌单」含 `Demo 心动 005/006`（歌手5/6，now-5d）；搜索 2 词「心动」（now-1d）、「歌手」（now-2d）；播放事件 4 条 `Demo 播放 001..004`（歌手2..5，now-1..4d，listened 200s/completed）。预期：第 1 首 = `Demo 心动 001`，理由「你下载过 Demo 歌手 1 的歌」；第 2 首 = `Demo 心动 002`，理由「你收藏过 Demo 歌手 2」；第 3 首（wantOld）= `Demo 心动 003`（oldLove，收藏理由）。`cold`：信号全空 → 热榜 `Demo 热歌 001`，理由「热歌榜第 1 名」（当前曲 晴天 不在热榜）。`JZ_HEARTBEAT_PLAN=fail`：信号空 + 搜索空 + 热榜返回 failure → 规划失败走回退（队列有下一项 → `HeartbeatCopy.fallbackListOrder` + 播下一首；末尾 → `fallbackAtEnd` + 停）。UI 用例可断言首条下载理由、next 后理由变收藏、cold 热榜第 1 名；若实现与 fixture 有出入以实际为准并同步本表。
+- **诊断/证据判定**：真机清单将用 OCR 抓 `player.heartbeat.reason`/`notice` 文案与设置计数；`heartbeat.pick` 诊断供交叉核对（写-only）。
+
+### 8.4 新闸 G25「心动第二源」（与 rec-gate 对齐；`run_all.py` 21 闸 + 21 考试）
+
+- **范围**：`ios-v3/Packages/*/Sources/**/*.swift` + `ios-v3/App/**/*.swift`（Tests/UITests 不扫；去注释/去字符串判代码；文案类读字符串字面量）。
+- **R1 第二引擎/第二存储**：`HeartbeatEngine(` / `HeartbeatSignalStore(` / `HeartbeatSignalCollector(` / `HeartbeatProfileRules.buildProfile(` / `HeartbeatRanker.` / `HeartbeatMix.` 只许出现在 `JZCore/Heartbeat*`、`JZCore/Policies/Heartbeat*`、`JZDomain/Heartbeat/**`、`JZDomain/Stream/HeartbeatStreamResolver.swift`、`App/**`（组合根）；出圈红。
+- **R2 Feature 不读信号/不自算**：`JZFeatures/Player/**`、`JZFeatures/Settings/**` 禁 `HeartbeatEngine(`/`HeartbeatSignalStore(`/`HeartbeatSignalCollector(`/`HeartbeatProfileRules.`/`HeartbeatRanker.`/`HeartbeatMix.`/`HeartbeatColdStart.`/`SearchServing`/`SearchEngine`/`DiscoverRepository`/`DownloadServing`/`LibraryStore`；只许 `HeartbeatServing`/`HeartbeatAdmin`/`HeartbeatSnapshot`/`HeartbeatPick`/`HeartbeatCopy`/`SettingsStore`/`LibraryDataAdmin` 等。
+- **R3 理由/提示/降级/设置文案只在 JZCore**：`JZFeatures/Player/**`、`JZFeatures/Settings/**`、`JZDomain/Heartbeat/**`、`JZDomain/Stream/HeartbeatStreamResolver.swift` 的字符串字面量不得含：`你下载过`、`你收藏过`、`来自你导入的`、`搜过「`、`因为你常听`、`你常听的歌手`、`和《`、`同风格`、`为你探索`、`热歌榜第`、`大家都在听`、`暂无新歌`、`正在按你的口味`、`已停在最后一首`、`选不出下一首`、`已减少《`、`恢复被减少`、`向左更多没听过`；文案只许引用 `HeartbeatCopy.*`/`FailureCopy.*`。
+- **R4 无第二存储/缓存**：HB 相关文件（`JZCore/Heartbeat*`、`JZCore/Policies/Heartbeat*`、`JZDomain/Heartbeat/**`、`JZDomain/Stream/HeartbeatStreamResolver.swift`、`JZFeatures/Player/**`、`JZFeatures/Settings/**`）禁 `UserDefaults`/`@AppStorage`/`heartbeat_disliked`/`heartbeat_events`/`Caches/Heartbeat`/`hb_` 缓存前缀；字符串 `Data/HeartbeatState.json` 只许 `JZCore/Policies/HeartbeatPolicies.swift` 与 `JZDomain/Heartbeat/HeartbeatSignalStore.swift`。
+- **R5 取流/落盘/升档**：`JZDomain/Heartbeat/**` + `JZDomain/Stream/HeartbeatStreamResolver.swift` 禁 `URLSession`/`FileManager`/`MediaCache`/`cache.store`/`QualityStreamServing`/`resolve(quality`/`DownloadEngine`/`DownloadResolver`/`AVAudio`；候选只经 `HeartbeatStreamResolving`→`StreamServing.resolve`；不新建 `Caches/Heartbeat`。
+- **R6 纯逻辑/不睡**：`JZCore/Heartbeat*.swift` 禁 `Date()`（无参数构造）、`Task.sleep`、`URLSession`、`FileManager`、`JSONFileStore`；`JZDomain/Heartbeat/**` 禁 `Task.sleep`（等待用 `ContinuousClock().sleep(until:)`/Deadline）；`JZDomain/Heartbeat/**` 禁 `try?` 与空 `catch`（与 G03 一致，引擎/存储不得吞错；G03 已兜，G25 补 `Catch` 只在 `Heartbeat` 范围语义同 G03）。
+- **R7 队列入口**：`JZDomain/Heartbeat/**` 禁 `.startQueue(`/`QueueFactory.`/`PlayQueue(`/`QueueStarter`（只许 `PlaybackEvent.heartbeatAdvance` 经 `PlaybackControlling.send`）；`JZFeatures` 不直接 `send(.heartbeatAdvance`（走 `HeartbeatServing`/`PlayerModel`）。
+- **R8 Demo 隔离**：产品包 `Sources/**` 禁 `DemoHeartbeat`/`JZ_HEARTBEAT_`（App/UITests/Tests 允许；`#if DEBUG` 也不放行产品层）。
+- **逃逸**：`// gate-g25-ok` 同行 + 非空理由；其它闸标记不放行。**考试**：每规则红样本/绿样本/逃逸样本/环境断言；README 规则与限制作实。真实仓库必须 0 命中（误报走「收窄规则/结构解」，不放宽到失效）。**变异演练**（本机 WSL，不进 CI）：M1 去掉 `penalty` 全通道（HeatbeatRankTests 红）/ M2 Player 自己调 `SearchServing`（G25 R2 红）/ M3 引擎写 `UserDefaults`（R4 红）/ M4 产品包混入 `DemoHeartbeat`（R8 红）→ 预期红日志 `evidence/v3-M7/g25-heartbeat-drill.log`。
+
+### 8.5 相邻面与既有测试要改的地方（明示，不算放松）
+
+- `SettingsUITests` 95-96 行「不应出现不感兴趣」→ 改为断言 `settings.heartbeat.dislikedCount` 存在且默认「0 首」、`settings.heartbeat.restore` 存在且 disabled；新增计数/恢复/滑杆两端用例（或独立 `testHeartbeatFamiliaritySliderAndDislikeCount`）。
+- `PlaybackQueueTests.testModeCycleFollowsFixedOrder` 保留；新增图标断言；`PlaybackReducerTests` 新增 prefetch 模式用例；既有 `testPrefetchTriggersInsideTwentyToThirtySecondsWindow` 用 `.repeatAll` helper 保持绿（`playing()` 默认 `.repeatAll`）。
+- `PlaybackEngineTests` 既有用例补 `setHeartbeatNext` 默认 nil 行为不变；新增无队列改模式落盘（R13）。
+- `PlayerModel` 现有 `hasNext` 心动分支改为 `index+1 < count || !upcoming.isEmpty || isPlanning`；`PlayerUITests` 既有 5 条按默认模式（listLoop）路径不变。
+- `LibraryStoreTests` 搜索历史既有断言（20/去重/清空/重载）保持；新增日期兼容/回填/清空用例；`MigrationEngineTests` 写 `[String]` 仍可读（兼容）。
+- `SettingsModel` 既有构造/测试补 `heartbeat` 可选；`FeatureFactory` 默认参数保持旧调用可编译。
+- G01：新增数字全部进 `HeartbeatPolicies`/`HeartbeatTiming`；Demo 延迟用 `HeartbeatTiming.demo`；`// gate-g01-ok` 只留真正演示数据。
+- G06：`HeartbeatEngine` 拆扩展文件（每个类型/扩展 ≤400 行、文件 ≤600）；`AppContainer` 新装配进 `AppContainer+Heartbeat.swift`；`PlayerModel`/`SettingsModel` 留在 400 行内。
+
+### 8.6 诚实缺口（S2 开工登记；真机后回填）
+
+1. **导入歌单通道真机**：IMP 未落地；生产只读 `Data/ImportedPlaylists.json`（迁移才会写）；真机无法造真实导入信号 → 第五通道由单测 fixture + UI demo 证明，真机核对导入理由登记缺口（M9/IMP 后补）。
+2. **旧心动数据迁移**：旧 `heartbeat_events.json`/`UserDefaults` dislikes/`favorite_dates`/`search_dates` 不在 `LegacyLayout`；M9 迁移对齐（不写第二份旧文件读取）。旧用户升级后口味/搜索日期从零开始。
+3. **搜索历史日期回填**：旧 `[String]` 按列表序回填（最新=now，每旧一项 -1.5 天，封顶 30 天）；不是真实日期，旧数据衰减为近似。
+4. **播放事件近似**：`completed` 由 position/duration 近似（≥98% 或距尾 ≤0.5s），非系统精确 ended；T7 口径。
+5. **首曲理由**：手点/种子曲（非推荐）不造假理由；strip 显示规划中/模式名；推荐曲才有理由。
+6. **曲终接续 gap**：`StreamEngine` 的整首缓存是 fire-and-forget；正常路径 ≤2s 需真机录屏量；若缓存未落盘则重解析可能 >2s（按 T2 记为降级或登记）。
+7. **`SettingsUITests` 占位断言更新**：属范围推进（M7 补计数/恢复），不是放松。
+8. **`Info.plist` 识曲文案冲突、r6a `\u0026` 转义**：S1 遗留，不属 S2；不在此片改。
+9. **锁屏副标题「心动模式」未实现**（2026-12-17 发现）：`NowPlayingItem` 只有 title/artist/album/duration/position/isPlaying/artworkURL，`NowPlayingSystem` 不写副标题；FR-HB-001/FR-PLAY-009 均未要求锁屏显示模式名。**本轮不改 M3 共享契约**；真机 h5 改验「锁屏歌名/歌手随 6 首切换 + 音频 gap + 已关闭事件 + 重开顶栏=心动模式 + `Settings.playMode=heartbeat`」，缺口登记。
+10. **真机轮次/证据包/独立裁判**：下一段（机主接手机）。
+
+### 8.7 真机前停止线（本轮终点；到点停下叫机主接手机）
+
+1. S2 代码/测试/闸全部落地（判据先红后绿）；工作区（S2 范围）干净、commit 并 push；
+2. 本机 `bash tools/dev/verify.sh` 全绿：**21 闸 + 21 考试** + `swift test` 断言数 ≥ 新基线、0 skip + `check_pbxproj_v3.py` 通过；
+3. CI 四 job 全绿：gates / logic / simulator（既有 86 + 新增 `HeartbeatUITests` 0 失败）/ ipa；
+4. 真机准备就绪：`docs/dev/v3-M7-S2-device-checklist.md`、`tools/dev/scenarios/mtc/M7_HB_*.json`、`tools/dev/device_heartbeat_evidence.py` + `evidence_v3.py` S2 entry、`m7_s2_evidence_selftest.py`、`judge-v3.md` S2 段、`judge-s2-request.md`（预设备）；
+5. 文档回填：计划状态行、FR-TRACE M7-S2 段、架构 §4.14/§5.11/§6.2、S2 证据索引草稿；
+6. 停下向老板报告：CI run 号、本机判据、真机清单入口、需要机主做什么、未验项。
+
+### 8.8 关键锚点（旧版只读）
+- `ios/JZMusicHelper/Services/HeartbeatRules.swift`（571 行：参数/画像/打分/惩罚/MMR/理由/文案）；`HeartbeatEngine.swift`（859 行：召回/候选梯子/预取/降级/事件/不感兴趣）；`PlaybackRules.swift`（预取仅列表/随机）；`AudioPlayer.swift`（`heartbeatStartIndex`/`takeNext`/`planAndPlayHeartbeat`/`fallbackFromQueue`/`dislikeCurrentSong`）；`NowPlayingView.swift`（理由条/菜单/队列即将播放）；`SettingsView.swift`（滑杆/计数/恢复）。
+- 调研口径：`work/m7-hb-context.md` §2.2–2.15、§3、§4.2–4.12、§5.3。

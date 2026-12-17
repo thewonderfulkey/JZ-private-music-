@@ -1,0 +1,90 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3restore-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "h3restore-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "scroll_to",
+    "text": "熟悉度",
+    "id": "h3restore-scroll-heartbeat",
+    "max": 8,
+    "target_y": 0.42,
+    "tol": 0.06
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3restore-02-settings-before"
+  },
+  {
+    "t": "expect_text",
+    "text": "3 首",
+    "id": "h3restore-settings-count-before",
+    "region": [
+      0.7,
+      0.46,
+      1.0,
+      0.57
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "恢复被减少推荐的歌",
+    "id": "h3restore-tap-restore",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h3restore-03-settings-after"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "id": "h3restore-settings-count-after",
+    "region": [
+      0.7,
+      0.46,
+      1.0,
+      0.57
+    ]
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

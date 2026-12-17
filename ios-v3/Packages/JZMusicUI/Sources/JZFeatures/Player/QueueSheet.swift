@@ -14,6 +14,9 @@ struct QueueSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if showsUpcoming {
+                upcomingSection
+            }
             List {
                 ForEach(Array(model.queue.enumerated()), id: \.offset) { index, track in
                     row(index: index, track: track)
@@ -22,6 +25,96 @@ struct QueueSheet: View {
             .listStyle(.plain)
             .jzListBackground()
         }
+    }
+
+    // MARK: - 即将播放 · 心动模式（T11：点播/移出都走引擎命令，不自己改队列）
+
+    private var showsUpcoming: Bool {
+        model.mode == .heartbeat
+            && (!model.heartbeatUpcoming.isEmpty || model.isHeartbeatPlanning)
+    }
+
+    private var upcomingSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(HeartbeatCopy.queueUpcomingHeader)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("sheet.queue.upcoming")
+            if model.heartbeatUpcoming.isEmpty {
+                HStack(spacing: Spacing.s) {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .tint(Palette.accent)
+                    Text(HeartbeatCopy.queueUpcomingEmpty)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("sheet.queue.upcoming.empty")
+                }
+                .padding(.horizontal, Spacing.s)
+                .padding(.vertical, Spacing.xs)
+            } else {
+                ForEach(Array(model.heartbeatUpcoming.enumerated()),
+                        id: \.element.track.id) { index, pick in
+                    upcomingRow(index: index, pick: pick)
+                }
+            }
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.bottom, Spacing.s)
+    }
+
+    private func upcomingRow(index: Int, pick: HeartbeatPick) -> some View {
+        HStack(spacing: Spacing.s) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(pick.track.title)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                    .lineLimit(1)
+                Text(pick.reasonText)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("sheet.queue.upcoming.row.\(index)")
+
+            Button {
+                Task {
+                    await model.playUpcoming(pick.track.id)
+                    dismiss()
+                }
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: "play.fill")
+                    Text(HeartbeatCopy.queuePlayNow)
+                }
+                .font(Typography.caption)
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, Spacing.s)
+                .frame(minHeight: QueueMetrics.hitSide)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(HeartbeatCopy.queuePlayNow)
+            .accessibilityIdentifier("sheet.queue.upcoming.play.\(index)")
+
+            Button {
+                Task { await model.dislikeUpcoming(pick.track.id) }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .frame(width: QueueMetrics.hitSide, height: QueueMetrics.hitSide)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(HeartbeatCopy.dislikeAccessibility(pick.track.title))
+            .accessibilityIdentifier("sheet.queue.upcoming.dislike.\(index)")
+        }
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, Spacing.xs)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
     }
 
     private var header: some View {
@@ -105,4 +198,8 @@ struct QueueSheet: View {
         case .unknown: return "来源未知"
         }
     }
+}
+
+private enum QueueMetrics {
+    static let hitSide: CGFloat = 44
 }

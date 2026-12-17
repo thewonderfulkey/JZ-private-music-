@@ -1,0 +1,528 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-01-launch"
+  },
+  {
+    "t": "tap",
+    "x": 0.765,
+    "y": 0.855,
+    "note": "TBD 坐标：MiniPlayer 暂停（S1 cleanup 用 0.772,0.855；先暂停避免清最近后后台切歌再写回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "cleanup-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "你比从前快乐",
+    "id": "cleanup-favorites-keep-visible"
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.259,
+    "note": "TBD 坐标：收藏第 1 行心形（取消收藏；重复 4 次删除 prep 多加的 4 首；M5 实测 0.902,0.259）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.259,
+    "note": "TBD 坐标：收藏第 1 行心形（取消收藏；重复 4 次删除 prep 多加的 4 首；M5 实测 0.902,0.259）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.259,
+    "note": "TBD 坐标：收藏第 1 行心形（取消收藏；重复 4 次删除 prep 多加的 4 首；M5 实测 0.902,0.259）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.259,
+    "note": "TBD 坐标：收藏第 1 行心形（取消收藏；重复 4 次删除 prep 多加的 4 首；M5 实测 0.902,0.259）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-03-favorites-restored"
+  },
+  {
+    "t": "expect_text",
+    "text": "你比从前快乐",
+    "id": "cleanup-favorites-one"
+  },
+  {
+    "t": "expect_text",
+    "text": "1 首",
+    "id": "cleanup-favorites-count",
+    "region": [
+      0.8,
+      0.05,
+      1.0,
+      0.14
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "id": "cleanup-tab-downloads",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-04-downloads"
+  },
+  {
+    "t": "expect_text",
+    "text": "已完成",
+    "id": "cleanup-downloads-before"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.85,
+    "y1": 0.365,
+    "x2": 0.15,
+    "y2": 0.365,
+    "ms": 420,
+    "steps": 18
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-05-swiped-1"
+  },
+  {
+    "t": "tap_text",
+    "text": "删除",
+    "id": "cleanup-tap-delete-1",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "swipe",
+    "x1": 0.85,
+    "y1": 0.365,
+    "x2": 0.15,
+    "y2": 0.365,
+    "ms": 420,
+    "steps": 18
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-05-swiped-2"
+  },
+  {
+    "t": "tap_text",
+    "text": "删除",
+    "id": "cleanup-tap-delete-2",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "swipe",
+    "x1": 0.85,
+    "y1": 0.365,
+    "x2": 0.15,
+    "y2": 0.365,
+    "ms": 420,
+    "steps": 18
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-05-swiped-3"
+  },
+  {
+    "t": "tap_text",
+    "text": "删除",
+    "id": "cleanup-tap-delete-3",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-06-downloads-empty"
+  },
+  {
+    "t": "expect_text",
+    "text": "还没有下载的歌",
+    "id": "cleanup-downloads-empty"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "cleanup-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.88,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "tap_text",
+    "text": "跟随系统",
+    "id": "cleanup-appearance-system",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.08,
+      1.0,
+      0.38
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "scroll_to",
+    "text": "清空播放缓存",
+    "id": "cleanup-scroll-cache",
+    "max": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-07-cache"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空播放缓存",
+    "id": "cleanup-tap-clear-cache",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-cache-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-cache",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "scroll_to",
+    "text": "熟悉度",
+    "id": "cleanup-scroll-heartbeat",
+    "max": 8,
+    "target_y": 0.42,
+    "tol": 0.06
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-08-heartbeat-before"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.08,
+    "y1": 0.46,
+    "x2": 0.57,
+    "y2": 0.46,
+    "ms": 650,
+    "steps": 26
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-09-heartbeat-restored"
+  },
+  {
+    "t": "expect_text",
+    "text": "约 3 首里 1 首旧",
+    "id": "cleanup-slider-default-text"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "id": "cleanup-heartbeat-zero",
+    "region": [
+      0.7,
+      0.46,
+      1.0,
+      0.57
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "恢复被减少推荐的歌",
+    "id": "cleanup-heartbeat-restore-visible"
+  },
+  {
+    "t": "scroll_to",
+    "text": "识曲历史",
+    "id": "cleanup-scroll-data",
+    "max": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-10-data-before"
+  },
+  {
+    "t": "expect_text",
+    "text": "识曲历史",
+    "id": "cleanup-settings-data"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "id": "cleanup-tap-clear-recognize",
+    "timeout": 8,
+    "region": [
+      0.68,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "near": "识曲历史"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-recognize-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-recognize",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "id": "cleanup-tap-clear-recent",
+    "timeout": 8,
+    "region": [
+      0.68,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "near": "最近播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-recent-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-recent",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "id": "cleanup-tap-clear-search",
+    "timeout": 8,
+    "region": [
+      0.68,
+      0.15,
+      1.0,
+      0.88
+    ],
+    "near": "搜索历史"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-search-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "cleanup-confirm-search",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-11-data-cleared"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 条",
+    "id": "cleanup-zero-search",
+    "region": [
+      0.55,
+      0.15,
+      1.0,
+      0.88
+    ]
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "id": "cleanup-zero-tracks",
+    "region": [
+      0.55,
+      0.15,
+      1.0,
+      0.88
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "识曲",
+    "id": "cleanup-tab-recognize",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-cleanup-12-recognize-clean"
+  },
+  {
+    "t": "expect_text",
+    "text": "点一下麦克风",
+    "id": "cleanup-recognize-idle"
+  },
+  {
+    "t": "expect_text",
+    "text": "第一次用",
+    "id": "cleanup-history-empty"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

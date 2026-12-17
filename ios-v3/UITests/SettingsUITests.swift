@@ -37,6 +37,8 @@ final class SettingsUITests: XCTestCase {
         cachedTop = nil
         app = XCUIApplication()
         app.launchEnvironment["JZ_DEMO"] = "1"
+        // M7-S2：心跳演示状态复位（清空不感兴趣 + 播放模式回列表循环），避免前置套件残留影响「0 首」断言。
+        app.launchEnvironment["JZ_HEARTBEAT_RESET"] = "1"
         app.launch()
     }
 
@@ -92,9 +94,21 @@ final class SettingsUITests: XCTestCase {
                               "熟悉度文案不对：\(familiarity.label)")
                 let slider = reveal("settings.heartbeat.slider")
                 XCTAssertTrue(slider.exists, "心动模式组没有熟悉度滑杆")
-                XCTAssertFalse(hasText(containing: "不感兴趣"),
-                               "心动模式组不应出现不感兴趣计数/恢复（留 M7）")
-                XCTAssertTrue(reveal("settings.heartbeat.note").exists, "心动模式组缺少说明")
+                // M7-S2 T10：心动组新增「不感兴趣 N 首」+ 一键恢复（默认 0 首 / disabled）；不再断言「不出现不感兴趣」。
+                let disliked = reveal("settings.heartbeat.dislikedCount")
+                XCTAssertTrue(disliked.exists, "心动模式组缺少不感兴趣计数 settings.heartbeat.dislikedCount")
+                XCTAssertEqual(disliked.label, "0 首",
+                               "心动模式不感兴趣计数默认应为「0 首」，实际：\(disliked.label)")
+                let restore = reveal("settings.heartbeat.restore")
+                XCTAssertTrue(restore.exists, "心动模式组缺少恢复按钮 settings.heartbeat.restore")
+                XCTAssertFalse(restoreButtonEnabled(),
+                               "不感兴趣为 0 首时「恢复被减少推荐的歌」应 disabled")
+                XCTAssertTrue(hasText(containing: "恢复被减少推荐的歌"),
+                              "心动模式组缺少可见文案「恢复被减少推荐的歌」")
+                let note = reveal("settings.heartbeat.note")
+                XCTAssertTrue(note.exists, "心动模式组缺少说明")
+                XCTAssertTrue(note.label.contains("也会参考你导入的歌单"),
+                              "心动模式说明应包含五通道口径，实际：\(note.label)")
                 sawHeartbeatSlider = true
             case "settings.section.lyrics":
                 assertSegmentPresent(picker: "settings.lyricFont",
@@ -591,6 +605,48 @@ final class SettingsUITests: XCTestCase {
         }, "恢复 12 秒后没有选中")
     }
 
+    // MARK: - 11. 心动：熟悉度滑杆两端 + 不感兴趣计数/恢复入口（M7-S2 T10；S2-2/S2-5）
+
+    func testHeartbeatFamiliaritySliderAndDislikeCount() {
+        openSettings()
+        let familiarity = reveal("settings.heartbeat.familiarity")
+        XCTAssertTrue(familiarity.exists, "心动模式组没有熟悉度文案")
+        XCTAssertTrue(familiarity.label == "全是新歌" || familiarity.label.contains("首里 1 首旧"),
+                      "熟悉度初始文案不对：\(familiarity.label)")
+
+        let slider = reveal("settings.heartbeat.slider")
+        XCTAssertTrue(slider.exists, "心动模式组没有熟悉度滑杆")
+
+        // 最左：全是新歌（0 旧）
+        moveSlider("settings.heartbeat.slider", toNormalized: 0.0)
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.element("settings.heartbeat.familiarity").label == "全是新歌"
+        }, "滑杆拖到最左后熟悉度应为「全是新歌」，实际：\(element("settings.heartbeat.familiarity").label)")
+        attachScreen("设置-心动-全是新歌")
+
+        // 最右：约 2 首里 1 首旧（0.6）
+        moveSlider("settings.heartbeat.slider", toNormalized: 1.0)
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.element("settings.heartbeat.familiarity").label.contains("2 首里 1 首旧")
+        }, "滑杆拖到最右后熟悉度应为「约 2 首里 1 首旧」，实际：\(element("settings.heartbeat.familiarity").label)")
+        attachScreen("设置-心动-约2首里1首旧")
+
+        // 还原到默认档（1/3 附近；滑杆值为 0.3~0.4 时均折算为「约 3 首里 1 首旧」）
+        moveSlider("settings.heartbeat.slider", toNormalized: 0.55)
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            self.element("settings.heartbeat.familiarity").label.contains("3 首里 1 首旧")
+        }, "滑杆拖回默认档后熟悉度应为「约 3 首里 1 首旧」，实际：\(element("settings.heartbeat.familiarity").label)")
+
+        // 不感兴趣计数默认 0 首 + 恢复按钮 disabled（setUp 已复位演示状态）
+        let disliked = reveal("settings.heartbeat.dislikedCount")
+        XCTAssertTrue(disliked.exists, "缺少不感兴趣计数 settings.heartbeat.dislikedCount")
+        XCTAssertEqual(disliked.label, "0 首", "默认不感兴趣计数应为「0 首」，实际：\(disliked.label)")
+        XCTAssertTrue(hasText(containing: "不感兴趣"), "设置页缺少可见文案「不感兴趣」")
+        XCTAssertTrue(hasText(containing: "恢复被减少推荐的歌"), "设置页缺少可见文案「恢复被减少推荐的歌」")
+        XCTAssertFalse(restoreButtonEnabled(), "0 首时恢复按钮应 disabled")
+        attachScreen("设置-心动-计数与恢复")
+    }
+
     // MARK: - 滚动与元素
 
     private var visibleTop: CGFloat {
@@ -831,6 +887,30 @@ final class SettingsUITests: XCTestCase {
             let identifier = sw.identifier
             if !identifier.isEmpty { set.insert(identifier) }
         }
+    }
+
+    // MARK: - 心动滑杆 / 恢复按钮（M7-S2）
+
+    private func restoreButtonEnabled() -> Bool {
+        let button = app.buttons.matching(identifier: "settings.heartbeat.restore").firstMatch
+        if button.exists { return button.isEnabled }
+        return element("settings.heartbeat.restore").isEnabled
+    }
+
+    /// 把滑杆移到归一化位置（0=最左，1=最右）：AX 为 slider 时先 `adjust`，再补一次轨迹拖动兜底
+    /// （SwiftUI Slider 两种事件路径都覆盖；拖动起点在中部，UIKit 滑杆会把拇指跳到触点再跟随）。
+    private func moveSlider(_ identifier: String, toNormalized fraction: CGFloat) {
+        let target = reveal(identifier)
+        XCTAssertTrue(target.exists, "找不到滑杆：\(identifier)")
+        let slider = app.sliders.matching(identifier: identifier).firstMatch
+        if slider.exists {
+            slider.adjust(toNormalizedSliderPosition: fraction)
+            settle(0.3)
+        }
+        let start = target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = target.coordinate(withNormalizedOffset: CGVector(dx: fraction, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        settle(0.5)
     }
 
     // MARK: - 文案检查

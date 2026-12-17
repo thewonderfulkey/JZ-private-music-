@@ -330,4 +330,36 @@ final class LibraryDataAdminTests: XCTestCase {
         XCTAssertEqual(events.first?.message, "library-recent-unreadable:decodeFailed")
         XCTAssertEqual(events.first?.level, DiagnosticLevel.warning)
     }
+
+    /// 搜索历史带日期（M7-S2）：设置页计数/清空/重载在带日期载荷下不变。
+    func testDatedSearchHistoryCountClearAndReload() async {
+        let files = AdminMemoryFiles()
+        let fixedNow = Date(timeIntervalSince1970: 1_800_000_000)
+        let store = LibraryStore(files: files, path: adminSearchPath,
+                                 favoritesPath: adminFavoritesPath, recentPath: adminRecentPath,
+                                 recognizePath: adminRecognizePath, now: { fixedNow })
+        await store.recordSearch("晴天")
+        await store.recordSearch("稻香")
+        let count = await store.searchHistoryCount()
+        let entries = await store.searchHistoryEntries()
+        let history = await store.searchHistory()
+        XCTAssertEqual(count, 2)
+        XCTAssertEqual(history, ["稻香", "晴天"])
+        XCTAssertEqual(entries.map(\.keyword), ["稻香", "晴天"])
+        XCTAssertEqual(entries.map(\.recordedAt), [fixedNow, fixedNow])
+
+        await store.clearSearchHistory()
+        let clearedCount = await store.searchHistoryCount()
+        let clearedEntries = await store.searchHistoryEntries()
+        XCTAssertEqual(clearedCount, 0)
+        XCTAssertTrue(clearedEntries.isEmpty)
+
+        let reloaded = LibraryStore(files: files, path: adminSearchPath,
+                                    favoritesPath: adminFavoritesPath, recentPath: adminRecentPath,
+                                    recognizePath: adminRecognizePath, now: { fixedNow })
+        let reloadedCount = await reloaded.searchHistoryCount()
+        let reloadedEntries = await reloaded.searchHistoryEntries()
+        XCTAssertEqual(reloadedCount, 0)
+        XCTAssertTrue(reloadedEntries.isEmpty)
+    }
 }

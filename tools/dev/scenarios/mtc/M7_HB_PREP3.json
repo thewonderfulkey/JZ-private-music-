@@ -1,0 +1,148 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8000
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep3-01-launch"
+  },
+  {
+    "t": "tap_text",
+    "text": "搜索歌曲",
+    "id": "prep3-open-search",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.1,
+      1.0,
+      0.36
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep3-02-search-page"
+  },
+  {
+    "t": "tap_text",
+    "text": "搜歌名",
+    "id": "prep3-focus-search",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.08,
+      1.0,
+      0.34
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "type",
+    "text": "光年之外",
+    "char_delay": 0.08
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep3-03-typed"
+  },
+  {
+    "t": "tap_text",
+    "text": "搜索",
+    "id": "prep3-submit",
+    "timeout": 8,
+    "region": [
+      0.72,
+      0.08,
+      1.0,
+      0.32
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 10000
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep3-04-results"
+  },
+  {
+    "t": "expect_text",
+    "text": "合并",
+    "id": "prep3-results"
+  },
+  {
+    "t": "remember_var",
+    "region": [
+      0.03,
+      0.28,
+      0.75,
+      0.36
+    ],
+    "index": 0,
+    "min_len": 2,
+    "var": "r1",
+    "id": "prep3-row1-title"
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.315,
+    "note": "TBD 坐标：搜索结果第 1 行心形（x≈0.902,y≈0.315；D10 截图校准，PROBE 复核）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep3-09-favorited"
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "prep3-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-prep3-10-favorites-page"
+  },
+  {
+    "t": "expect_text",
+    "text": "光年之外",
+    "id": "prep3-favorited-visible"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]
