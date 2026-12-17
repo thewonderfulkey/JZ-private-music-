@@ -374,7 +374,7 @@
 ## M7 识曲 + 心动 + 助眠 · 片 1（识曲，2026-12-16）
 
 > 范围：`docs/dev/v3-M7-plan.md` §0.1 R1–R16、§1 S1-1~S1-14；交付识曲全链（采集/双通道/结果闸/其它版本/历史/UI/音频会话/去设置）、G24、真机前清单/场景/证据工具。
-> **状态（真机修复链，2026-12-17）**：代码链 **`099da8fb`**（主体 `d6540eb6` → … → `099da8fb`；CI #66 四 job 全绿、917/0）→ 真机 sweep 暴露 r3b `tooQuiet` 不可达 → 修复 **`2391140b`**（200ms 窗 AC-RMS + 有效时长判静音、6s 静音不发早问、诊断 `peak/rms/active`；CI #67 四 job 全绿、`swift test` 927/0）→ 该 build 真机自动轮 `r1 28/28`、`r2 29/29`、`r3a 11/11` 全 PASS，但 r3b 两次仍落 `noMatch`（安静底噪 rms 0.0052 > 旧门槛 0.004）→ **2026-12-17 二次标定**：阈值 `0.004→0.010`（-40dBFS）、窗口 RMS 分布/多门槛探针、6s 早问也记画像、`swift test` **933 / 0**、20 闸 + 20 考试全绿、CI #68 四 job 全绿（详见 `evidence/v3-M7/S1-EVIDENCE-INDEX.md`、checklist §8.7）；**2026-12-17 21:26–22:38 新 build 整套真机重跑完成**：`r1 28/28`、`r2 29/29`、`r3a 11/11`、**`r3b 20/20`**（遮麦→`几乎没听到声音`、`act0.004=2.54` 旧线会误判 / `act0.010=0.00` 新线正确、0 通道请求）、`r3c 10/10`、`r4 10/10`+机主录屏、`r5 25/25`、`r6a 19/19`、`r6b 15/15`、`r7 27/27`+2 diff、`r8 38/38`、`cleanup 25/25` → `post==pre`；`manifest.json` 8 criteria + ci **全绿**、`device/recognize` **37 checks 全 true**、`issues=[]`；预算 **9/12**（`probe`/`dark`/`d16` skipped）；**独立裁判 `judge-s1.md` 待送审/落盘**；**涉及真机的 FR 当前一律写「有判据」，不写「已验」**。
+> **状态（真机修复链，2026-12-17）**：代码链 **`099da8fb`**（主体 `d6540eb6` → … → `099da8fb`；CI #66 四 job 全绿、917/0）→ 真机 sweep 暴露 r3b `tooQuiet` 不可达 → 修复 **`2391140b`**（200ms 窗 AC-RMS + 有效时长判静音、6s 静音不发早问、诊断 `peak/rms/active`；CI #67 四 job 全绿、`swift test` 927/0）→ 该 build 真机自动轮 `r1 28/28`、`r2 29/29`、`r3a 11/11` 全 PASS，但 r3b 两次仍落 `noMatch`（安静底噪 rms 0.0052 > 旧门槛 0.004）→ **2026-12-17 二次标定**：阈值 `0.004→0.010`（-40dBFS）、窗口 RMS 分布/多门槛探针、6s 早问也记画像、`swift test` **933 / 0**、20 闸 + 20 考试全绿、CI #68 四 job 全绿（详见 `evidence/v3-M7/S1-EVIDENCE-INDEX.md`、checklist §8.7）；**2026-12-17 21:26–22:38 新 build 整套真机重跑完成**：`r1 28/28`、`r2 29/29`、`r3a 11/11`、**`r3b 20/20`**（遮麦→`几乎没听到声音`、`act0.004=2.54` 旧线会误判 / `act0.010=0.00` 新线正确、0 通道请求）、`r3c 10/10`、`r4 10/10`+机主录屏、`r5 25/25`、`r6a 19/19`、`r6b 15/15`、`r7 27/27`+2 diff、`r8 38/38`、`cleanup 25/25` → `post==pre`；`manifest.json` **7 criteria**（6 预设备 + `device/recognize`）+ ci **全绿**、`device/recognize` **37 checks 全 true**、`issues=[]`；预算 **10/12**（`probe`/`dark`/`d16` skipped）；**独立裁判 `judge-s1.md`：PASS（无阻断项）**；**涉及真机的 FR 当前一律写「有判据」，不写「已验」**。
 
 | FR | 判据实现位置 | 本机/CI + 真机证据（2026-12-17 回填） | 状态 |
 |---|---|---|---|
@@ -414,4 +414,4 @@
 - **App Intents「听歌识曲」自动开录**：M8/FR-SYS-004；本片不做。
 - **心动（S2）/助眠（S3）未开始**：设置页「不感兴趣计数/恢复」、侧栏入口/助眠均未做；`AudioSessionArbiter` 三 owner 仲裁未落（S1 只有 music↔recognize 的暂停+采集会话切换）。
 - **`Track.OriginalInfo.mark` 与 `RecognizeOriginalMark` 两套 mark**：本轮识曲独立枚举（不碰旧 `Track.OriginalInfo`）；长期统一登记技术债。
-- **证据包/独立裁判**：新 build 整套真机重跑后生成 `manifest.json` → 独立裁判 `judge-s1.md`；此前 manifest 未冻结。
+- **证据包/独立裁判（已完成，2026-12-17）**：`manifest.json`（`22:37:56` 生成，7 criteria + ci 全绿、`device/recognize` 37 checks 全 true、`issues=[]`）→ 独立裁判 `judge-s1.md` **VERDICT: PASS**（无阻断项；7 条非阻断文档/口径建议已在判决后回填；`manifest.json` 冻结后未动）；`m7_evidence_selftest.py` 全 PASS。

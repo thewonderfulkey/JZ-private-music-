@@ -218,7 +218,7 @@ M5 片 2 的退出判据见 `docs/dev/v3-M5-plan.md` §1.5（S2-1…S2-18）。�
 **待回填项（主 Agent 在 CI/真机后填，裁判按实际值核对）**：
 1. ~~CI run / 四 job / IPA 名 / UI 实测条数~~ **已回填（`efc6607c`/CI #68）**：run **#68**（run id 49975067562）；gates/logic/ipa success；simulator success；IPA `JZ-Music-v2.5.0-efc6607-r68-ios-unsigned.ipa`；UI **86 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（识曲 12 条全过、既有 74 条全过）；logic success（本机/`swift-test.txt` 实测 933 / 0 failures）；pbxproj 108 对象/3 target；G24 演练 HEAD=`efc6607c` 116.6s。
 2. ~~模拟器识曲截图~~ **已回填**：6 张 `recognize/{listening,result,versions,no-match,no-permission,history}.png`（+ 既有 player/discover）。
-3. 真机：`device/recognize` checks 数（38/40）、`optional_rounds.ran/skipped`（probe/dark/d16）、实际完整识别尝试次数/通道请求数、`r1`/`r2` 重试与最终歌名/通道/徽标、`r7` 图标差分 `changed_ratio`、`r3c` 实际原因文案、首弹窗是否观测、pre/post 关键快照值、`probe` 坐标回填。
+3. ~~真机~~ **已回填（2026-12-17，`efc6607c`）**：`device/recognize` ok、**37 checks** 全 true（20 必选 + 17 附加；`optional_rounds={"ran":[],"skipped":["d16","dark","probe"]}`）；12 轮 runs 全 PASS（r1 28/28、r2 29/29、r3a 11/11、r3b 20/20、r3c 10/10、r4 10/10、r5 25/25、r6a 19/19、r6b 15/15、r7 27/27、r8 38/38、cleanup 25/25）；完整识别 **10/12**、通道请求尝试约 15（含 r3c 离线失败 3）；r1 早命中「晴天/周杰伦」仅酷狗 ok=5、无 netease；r2 主+其它版本队列（otherrow=加速挑战版）；r3b 遮麦 `几乎没听到声音`、诊断 `rms=0.0036,wmed=0.0037,wmax=0.0044,act0.004=2.54,act0.010=0.00`（旧线 0.004 会误判）、`recognize.early.kugou:skip-silent`、0 通道请求；r3c 实际原因「网络不可用，等网恢复后重试」（49.4s/33 帧）；r4 系统设置 JZ 音乐页「麦克风」+录屏（53.0s/36 帧）；r7 diff 均 changed=true ratio=0.182292（region 0.756,0.846,0.79,0.874）；首弹窗未观测；pre/post 全等（0/0/0/12 秒/system/收藏 你比从前快乐/旧版未变/音频干净/缓存空）；环境波折 5 次（PC 音量 22%/26% 误判 ×2、USB 瞬断 ×1、OCR 折行 ×1、系统设置偶发落 App 列表 ×1）均归档重跑，详见 checklist §8.7；**独立裁判 `judge-s1.md`：PASS（无阻断项）**。
 
 ## 输出格式（只输出这一段，不要解释过程）
 
