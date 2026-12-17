@@ -1,9 +1,9 @@
 {
   "round": "v3-M7",
-  "generated_at": "2026-12-17T14:37:56+00:00",
+  "generated_at": "2026-12-17T18:20:12+00:00",
   "git": {
-    "commit": "efc6607c",
-    "commit_time": "2026-12-17T12:21:37+08:00",
+    "commit": "0ce2b1c2",
+    "commit_time": "2026-12-18T00:37:12+08:00",
     "branch": "v3/m5-library",
     "changed_files": [
       ".github/workflows/ios-ipa.yml",
@@ -48,6 +48,7 @@
       "docs/dev/v3-M6-S2-device-checklist.md",
       "docs/dev/v3-M6-plan.md",
       "docs/dev/v3-M7-S1-device-checklist.md",
+      "docs/dev/v3-M7-S2-device-checklist.md",
       "docs/dev/v3-M7-plan.md",
       "docs/ios/MODULE-TEST-CATALOG.md",
       "docs/ios/ONE-ENGINE.md",
@@ -2626,15 +2627,19 @@
       "evidence/v3-M6/simulator/evidence-v3-shots/player-lyrics.png",
       "evidence/v3-M6/swift-test.txt",
       "evidence/v3-M7/S1-EVIDENCE-INDEX.md",
+      "evidence/v3-M7/S2-EVIDENCE-INDEX.md",
       "evidence/v3-M7/ci/jobs.json",
       "evidence/v3-M7/ci/run.json",
       "evidence/v3-M7/g24-recognize-drill.log",
       "evidence/v3-M7/gates.txt",
       "evidence/v3-M7/judge-s1-request.md",
+      "evidence/v3-M7/judge-s1.md",
+      "evidence/v3-M7/judge-s2-request.md",
       "evidence/v3-M7/local-verify.txt",
       "evidence/v3-M7/manifest-pre-device-099da8fb.json",
       "evidence/v3-M7/manifest-pre-device-2391140b.json",
       "evidence/v3-M7/manifest-pre-device.json",
+      "evidence/v3-M7/manifest.json",
       "evidence/v3-M7/simulator/build/a1-drill-result.log",
       "evidence/v3-M7/simulator/build/a1-g02.log",
       "evidence/v3-M7/simulator/build/a1-g19-cross-package.log",
@@ -2669,12 +2674,14 @@
       "evidence/v3-M7/simulator/evidence-v3-shots/recognize/versions.png",
       "evidence/v3-M7/swift-test.txt",
       "ios-v3/App/AppContainer+Discover.swift",
+      "ios-v3/App/AppContainer+Heartbeat.swift",
       "ios-v3/App/AppContainer.swift",
       "ios-v3/App/AppContainerRecognize.swift",
       "ios-v3/App/AppDelegate.swift",
       "ios-v3/App/DemoDiscover.swift",
       "ios-v3/App/DemoDiscoverS2.swift",
       "ios-v3/App/DemoDownload.swift",
+      "ios-v3/App/DemoHeartbeat.swift",
       "ios-v3/App/DemoRecognize.swift",
       "ios-v3/App/JZMusicApp.swift",
       "ios-v3/App/Resources/Assets.xcassets/AccentColor.colorset/Contents.json",
@@ -2695,6 +2702,9 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Failure.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/FailureCopy.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/FileFacts.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/Heartbeat.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/HeartbeatProfileRules.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/HeartbeatRankRules.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Identity.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Inflate.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/LegacyLayout.swift",
@@ -2715,6 +2725,8 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DiscoverPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/ExportPolicies.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/HeartbeatCopy.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/HeartbeatPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/IdentityPolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/ImagePolicies.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/LaunchPolicies.swift",
@@ -2759,6 +2771,14 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadModels.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadPorts.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadVerification.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatEngine+Candidates.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatEngine+Plan.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatEngine+Playback.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatEngine.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatPlayRecorder.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatPorts.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalCollector.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/JSONFileStore.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LegacyModels.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/LegacySource.swift",
@@ -2823,6 +2843,7 @@
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/LaunchStateStore.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/SettingsAdminPorts.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/SettingsStore.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/HeartbeatStreamResolver.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
       "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
       "ios-v3/Packages/JZCoreKit/Sources/MigrationDryRun/main.swift",
@@ -2831,6 +2852,11 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadReducerTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/FailureTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/Fixtures/LyricsTestVectors.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatCopyTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatMixTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatPoliciesTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatProfileTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatRankTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/IdentityEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/IdentityPoliciesTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/ImagePolicyTests.swift",
@@ -2903,6 +2929,10 @@
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.mp3",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture.wav",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Tags/tag_fixture_moov_tail.m4a",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/HeartbeatEngineTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/HeartbeatFakes.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/HeartbeatPlaybackTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/HeartbeatSignalStoreTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/ImportEngineTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/KugouSignatureTests.swift",
       "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LaunchStateStoreTests.swift",
@@ -3038,6 +3068,7 @@
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/SongRow.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/ControlPane.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/CoverPane.swift",
+      "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/HeartbeatStrip.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsPane.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/MiniPlayerBar.swift",
       "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/MoreMenu.swift",
@@ -3080,6 +3111,7 @@
       "ios-v3/UITests/DiscoverUITests.swift",
       "ios-v3/UITests/DownloadsUITests.swift",
       "ios-v3/UITests/FavoritesUITests.swift",
+      "ios-v3/UITests/HeartbeatUITests.swift",
       "ios-v3/UITests/ImportMetadataUITests.swift",
       "ios-v3/UITests/JZMusicHelperUITests.swift",
       "ios-v3/UITests/PlayerUITests.swift",
@@ -3106,6 +3138,7 @@
       "tools/dev/device_app_files.py",
       "tools/dev/device_copy_music.py",
       "tools/dev/device_discover_evidence.py",
+      "tools/dev/device_heartbeat_evidence.py",
       "tools/dev/device_import_evidence.py",
       "tools/dev/device_kill_app.py",
       "tools/dev/device_m3_evidence.py",
@@ -3124,9 +3157,11 @@
       "tools/dev/frozen-baseline.txt",
       "tools/dev/g23_identity_drill.py",
       "tools/dev/g24_recognize_drill.py",
+      "tools/dev/g25_heartbeat_drill.py",
       "tools/dev/judge-v3.md",
       "tools/dev/m6_s2_evidence_selftest.py",
       "tools/dev/m7_evidence_selftest.py",
+      "tools/dev/m7_s2_evidence_selftest.py",
       "tools/dev/make_import_fixtures.py",
       "tools/dev/make_tag_fixtures.py",
       "tools/dev/mtc_probe.py",
@@ -3215,6 +3250,29 @@
       "tools/dev/scenarios/mtc/M6_DISC_PROBE.json",
       "tools/dev/scenarios/mtc/M6_DISC_S2_CLEANUP.json",
       "tools/dev/scenarios/mtc/M6_DISC_S2_PROBE.json",
+      "tools/dev/scenarios/mtc/M7_HB_CLEANUP.json",
+      "tools/dev/scenarios/mtc/M7_HB_H1.json",
+      "tools/dev/scenarios/mtc/M7_HB_H1_RELAUNCH.json",
+      "tools/dev/scenarios/mtc/M7_HB_H2.json",
+      "tools/dev/scenarios/mtc/M7_HB_H3.json",
+      "tools/dev/scenarios/mtc/M7_HB_H3_RESTART.json",
+      "tools/dev/scenarios/mtc/M7_HB_H3_RESTART2.json",
+      "tools/dev/scenarios/mtc/M7_HB_H3_RESTORE.json",
+      "tools/dev/scenarios/mtc/M7_HB_H4A.json",
+      "tools/dev/scenarios/mtc/M7_HB_H4B.json",
+      "tools/dev/scenarios/mtc/M7_HB_H5_DIAG.json",
+      "tools/dev/scenarios/mtc/M7_HB_H5_SETUP.json",
+      "tools/dev/scenarios/mtc/M7_HB_H6_DIAG.json",
+      "tools/dev/scenarios/mtc/M7_HB_H6_SETUP.json",
+      "tools/dev/scenarios/mtc/M7_HB_H7.json",
+      "tools/dev/scenarios/mtc/M7_HB_H7A.json",
+      "tools/dev/scenarios/mtc/M7_HB_H8.json",
+      "tools/dev/scenarios/mtc/M7_HB_PREP1.json",
+      "tools/dev/scenarios/mtc/M7_HB_PREP2.json",
+      "tools/dev/scenarios/mtc/M7_HB_PREP3.json",
+      "tools/dev/scenarios/mtc/M7_HB_PREP4.json",
+      "tools/dev/scenarios/mtc/M7_HB_PREP5.json",
+      "tools/dev/scenarios/mtc/M7_HB_PREP6.json",
       "tools/dev/scenarios/mtc/M7_REC_CLEANUP.json",
       "tools/dev/scenarios/mtc/M7_REC_D16.json",
       "tools/dev/scenarios/mtc/M7_REC_DARK.json",
@@ -3297,6 +3355,8 @@
       "tools/gates/g23_bili_identity_test.py",
       "tools/gates/g24_recognize_second_source.py",
       "tools/gates/g24_recognize_second_source_test.py",
+      "tools/gates/g25_heartbeat_second_source.py",
+      "tools/gates/g25_heartbeat_second_source_test.py",
       "tools/gates/gate_util.py",
       "tools/gates/run_all.py",
       "tools/ios/check_engine_hygiene.py",
@@ -3313,24 +3373,24 @@
       "matched_result_lines": [
         {
           "pattern": "✔ 1/2",
-          "line": 49,
+          "line": 51,
           "text": "✔ 1/2 闸：静态规则 + 考试 + pbxproj"
         },
         {
           "pattern": "✔ 2/2",
-          "line": 2153,
+          "line": 2508,
           "text": "✔ 2/2 测试：JZCoreKit 断言"
         },
         {
           "pattern": "判据全过",
-          "line": 2155,
+          "line": 2510,
           "text": "✅ 判据全过"
         }
       ],
       "log": "evidence\\v3-M7\\local-verify.txt",
-      "log_sha256": "859dfb8c936641f35e5d2e15f3d1b15d66ccfe23a9f5ecda95f9e32695863cbc",
-      "log_mtime": "2026-12-17T04:27:19+00:00",
-      "executed": 933,
+      "log_sha256": "a5ba6eeeb0cc22c761af5ce05344cbe65567e64bcc82d67b8db93891009cff6d",
+      "log_mtime": "2026-12-17T16:41:27+00:00",
+      "executed": 1093,
       "failures": 0
     },
     {
@@ -3341,18 +3401,18 @@
       "matched_result_lines": [
         {
           "pattern": "全绿：\\d+ 道闸 \\+ \\d+ 场考试",
-          "line": 43,
-          "text": "✅ 全绿：20 道闸 + 20 场考试，共 40 项；用时 159.2s"
+          "line": 45,
+          "text": "✅ 全绿：21 道闸 + 21 场考试，共 42 项；用时 158.9s"
         },
         {
           "pattern": "pbxproj 检查通过",
-          "line": 44,
-          "text": "✅ pbxproj 检查通过：108 个对象，3 个 target"
+          "line": 46,
+          "text": "✅ pbxproj 检查通过：114 个对象，3 个 target"
         }
       ],
       "log": "evidence\\v3-M7\\gates.txt",
-      "log_sha256": "7b68c406186f11996270319f9a977054942858318c5c19a5e1c26c0ac63acb24",
-      "log_mtime": "2026-12-17T04:30:03+00:00"
+      "log_sha256": "080554c61df9f089d08aa2a1435cdc53a10cedd7263226049f16a2f0aa015c2e",
+      "log_mtime": "2026-12-17T16:44:14+00:00"
     },
     {
       "id": "swift-test.txt",
@@ -3362,19 +3422,19 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 2095,
-          "text": "Executed 933 tests, with 0 failures (0 unexpected) in 13.925 (13.925) seconds"
+          "line": 2448,
+          "text": "Executed 1093 tests, with 0 failures (0 unexpected) in 22.313 (22.313) seconds"
         },
         {
           "pattern": "Test Suite 'All tests' passed",
-          "line": 2094,
-          "text": "Test Suite 'All tests' passed at 2026-12-17 12:27:19.979"
+          "line": 2447,
+          "text": "Test Suite 'All tests' passed at 2026-12-18 00:44:55.230"
         }
       ],
       "log": "evidence\\v3-M7\\swift-test.txt",
-      "log_sha256": "3bffbc277a876bdef17e7784b72aecd707eec47f428cfa6c9bf953d1dedf754c",
-      "log_mtime": "2026-12-17T04:27:19+00:00",
-      "executed": 933,
+      "log_sha256": "c540db3fb0db02c220c94a285f2a8ec7019ef22a5ae8a4026d7aee9fffd21b98",
+      "log_mtime": "2026-12-17T16:44:56+00:00",
+      "executed": 1093,
       "failures": 0
     },
     {
@@ -3411,7 +3471,7 @@
       ],
       "log": "evidence\\v3-M7\\simulator\\build\\a1-drill-result.log",
       "log_sha256": "2fc8f5fc9cdcf3bce86edd4bea26df717b0fd06850a2239e6b464a25ea1b39f7",
-      "log_mtime": "2026-12-17T05:37:41+00:00"
+      "log_mtime": "2026-12-17T18:19:57+00:00"
     },
     {
       "id": "build/v3-uitest.log",
@@ -3421,19 +3481,19 @@
       "matched_result_lines": [
         {
           "pattern": "Executed [0-9]+ tests?, with 0 failures",
-          "line": 12900,
-          "text": "Executed 86 tests, with 0 failures (0 unexpected) in 3627.956 (3628.034) seconds"
+          "line": 14311,
+          "text": "Executed 95 tests, with 0 failures (0 unexpected) in 4685.970 (4686.074) seconds"
         },
         {
           "pattern": "TEST SUCCEEDED",
-          "line": 12908,
+          "line": 14319,
           "text": "** TEST SUCCEEDED **"
         }
       ],
       "log": "evidence\\v3-M7\\simulator\\build\\v3-uitest.log",
-      "log_sha256": "c9ac912d8c483ff864ce1faf720930d30e6ea43658d26f92416921a7ae8946e7",
-      "log_mtime": "2026-12-17T05:37:41+00:00",
-      "executed": 86,
+      "log_sha256": "e6817386d6769435276a1ce4049244bd9a51eb7c39030a15fa9daa52d63bead7",
+      "log_mtime": "2026-12-17T18:19:57+00:00",
+      "executed": 95,
       "failures": 0
     },
     {
@@ -3465,1250 +3525,300 @@
         {
           "pattern": "G24 变异演练通过",
           "line": 55,
-          "text": "✅ G24 变异演练通过（M1,M2,M3,M4 预期红；用时 116.6s）"
+          "text": "✅ G24 变异演练通过（M1,M2,M3,M4 预期红；用时 129.4s）"
         }
       ],
       "log": "evidence\\v3-M7\\g24-recognize-drill.log",
-      "log_sha256": "aada909c780efff3035ea06d20bd29d6e32e1d0f83dc3f79c3c04e7b9e76954c",
-      "log_mtime": "2026-12-17T04:32:03+00:00",
+      "log_sha256": "0c5102e7efa05811db25412f05f19f4240188562e459c4bc293f6c6b1fb3ed03",
+      "log_mtime": "2026-12-17T16:47:11+00:00",
       "executed": 64,
       "failures": 6
     },
     {
-      "id": "device/recognize",
-      "command": "tools/dev/mtc_runner.py（M7_REC_PROBE/R1/R2/R3A/R3B/R4/R5/R6A/R6B/R7/R8/CLEANUP/[DARK]/[D16]）+ tools/dev/discover_manual_verify.py（R3C 离线 / R4 机主录屏） + tools/dev/device_recognize_evidence.py（--snapshot-json / --ui-diff-json） + tools/dev/device_discover_evidence.py --clean-cache（cleanup）",
+      "id": "g25-heartbeat-drill.log",
+      "command": "python3 tools/dev/g25_heartbeat_drill.py（本机 WSL；变异 M1–M4 预期红）",
       "ok": true,
-      "issues": [],
-      "runs": {
-        "r1": {
-          "verdict": "PASS",
-          "passed": 28,
-          "total": 28,
-          "captured_at": "2026-12-17T21:46:17+0800",
-          "optional": false
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "✔ M1",
+          "line": 22,
+          "text": "✔ M1 HeartbeatRanker.penalty 恒返回 1.0（去掉惩罚/硬排除）：预期红成立"
         },
-        "r2": {
-          "verdict": "PASS",
-          "passed": 29,
-          "total": 29,
-          "captured_at": "2026-12-17T21:53:54+0800",
-          "optional": false
+        {
+          "pattern": "✔ M2",
+          "line": 30,
+          "text": "✔ M2 PlayerModel 持有 SearchServing（UI 自己读搜索信号）：预期红成立"
         },
-        "r3a_nomatch": {
-          "verdict": "PASS",
-          "passed": 11,
-          "total": 11,
-          "captured_at": "2026-12-17T21:58:33+0800",
-          "optional": false
+        {
+          "pattern": "✔ M3",
+          "line": 38,
+          "text": "✔ M3 HeartbeatSignalStore 追加 UserDefaults（第二存储）：预期红成立"
         },
-        "r3b_silent": {
-          "verdict": "PASS",
-          "passed": 20,
-          "total": 20,
-          "captured_at": "2026-12-17T22:06:23+0800",
-          "optional": false
+        {
+          "pattern": "✔ M4",
+          "line": 46,
+          "text": "✔ M4 JZDomain/Heartbeat 混入 DemoHeartbeat（demo 渗进产品层）：预期红成立"
         },
-        "r3c_offline": {
-          "verdict": "PASS",
-          "passed": 10,
-          "total": 10,
-          "captured_at": "2026-12-17T14:13:43+00:00",
-          "optional": false
-        },
-        "r4": {
-          "verdict": "PASS",
-          "passed": 10,
-          "total": 10,
-          "captured_at": "2026-12-17T22:18:49+0800",
-          "optional": false
-        },
-        "r5": {
-          "verdict": "PASS",
-          "passed": 25,
-          "total": 25,
-          "captured_at": "2026-12-17T22:26:12+0800",
-          "optional": false
-        },
-        "r6a_history": {
-          "verdict": "PASS",
-          "passed": 19,
-          "total": 19,
-          "captured_at": "2026-12-17T22:28:50+0800",
-          "optional": false
-        },
-        "r6b_clear": {
-          "verdict": "PASS",
-          "passed": 15,
-          "total": 15,
-          "captured_at": "2026-12-17T22:30:19+0800",
-          "optional": false
-        },
-        "r7": {
-          "verdict": "PASS",
-          "passed": 27,
-          "total": 27,
-          "captured_at": "2026-12-17T22:32:30+0800",
-          "optional": false
-        },
-        "r8": {
-          "verdict": "PASS",
-          "passed": 38,
-          "total": 38,
-          "captured_at": "2026-12-17T22:35:15+0800",
-          "optional": false
-        },
-        "cleanup": {
-          "verdict": "PASS",
-          "passed": 25,
-          "total": 25,
-          "captured_at": "2026-12-17T22:37:33+0800",
-          "optional": false
+        {
+          "pattern": "G25 变异演练通过",
+          "line": 49,
+          "text": "✅ G25 变异演练通过（M1,M2,M3,M4 预期红；用时 114.9s）"
         }
-      },
-      "optional_rounds": {
-        "ran": [],
-        "skipped": [
-          "d16",
-          "dark",
-          "probe"
-        ]
-      },
-      "checks": {
-        "pre_baseline": true,
-        "pre_no_audio_files": true,
-        "r1_result_card": true,
-        "r1_playback_consistent": true,
-        "r1_early_hit": true,
-        "r1_diag_kugou": true,
-        "r1_history_added": true,
-        "r1_no_audio_files": true,
-        "r1_search_history_unchanged": true,
-        "r1_data_unchanged": true,
-        "r2_queue_origin": true,
-        "r2_current_is_primary": true,
-        "r2_alternatives_queue": true,
-        "r2_history_sane": true,
-        "r2_data_unchanged": true,
-        "r3_no_match_no_play": true,
-        "r3_silent_copy": true,
-        "r3_no_fake_result": true,
-        "r3_offline_failure_copy": true,
-        "r3_data_unchanged": true,
-        "r4_permission_guidance": true,
-        "r4_manual_recovered": true,
-        "r4_data_unchanged": true,
-        "r5_countdown_20": true,
-        "r5_dual_channels": true,
-        "r5_duration_restored": true,
-        "r5_data_unchanged": true,
-        "r6_history_tap_play": true,
-        "r6_history_cleared": true,
-        "r7_paused": true,
-        "r7_leave_stops": true,
-        "r7_resumed": true,
-        "r8_regression": true,
-        "r8_data_unchanged": true,
-        "cleanup_actions": true,
-        "cleanup_post_equal_pre": true,
-        "recognize_shots_present": true
-      },
-      "pre": {
-        "captured_at": "2026-12-17T13:29:40+00:00",
-        "recognize_history": {
-          "present": true,
-          "count": 0,
-          "titles": []
-        },
-        "settings": {
-          "recognize_seconds": 12,
-          "appearance": "system"
-        },
-        "favorites": [
-          "你比从前快乐"
-        ],
-        "search_history": {
-          "count": 0,
-          "keywords": []
-        },
-        "recent_plays": {
-          "count": 0
-        },
-        "legacy": {
-          "downloads_present": true,
-          "downloads_bytes": 1005858,
-          "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
-          "legacy_record_count": 688,
-          "file_counts": {
-            "Download/Music": 689,
-            "Download/Cover": 688,
-            "Download/Lyrics": 671
-          },
-          "parse_error": null
-        },
-        "audio_files": {
-          "present": false,
-          "unexpected_count": 0,
-          "unexpected": [],
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "caches": {
-          "discover": {
-            "path": "/Library/Caches/Discover",
-            "present": false,
-            "file_count": 0
-          },
-          "images": {
-            "path": "/Library/Caches/Images",
-            "present": false,
-            "file_count": 0
-          },
-          "media": {
-            "path": "/Library/Caches/Media",
-            "present": false,
-            "file_count": 0
-          },
-          "url_cache": {
-            "path": "/Library/Caches/com.jz.musichelper",
-            "present": false,
-            "db_files": [],
-            "data_file_count": 0
-          }
-        }
-      },
-      "post": {
-        "captured_at": "2026-12-17T14:37:49+00:00",
-        "recognize_history": {
-          "present": true,
-          "count": 0,
-          "titles": []
-        },
-        "settings": {
-          "recognize_seconds": 12,
-          "appearance": "system"
-        },
-        "favorites": [
-          "你比从前快乐"
-        ],
-        "search_history": {
-          "count": 0,
-          "keywords": []
-        },
-        "recent_plays": {
-          "count": 0
-        },
-        "legacy": {
-          "downloads_present": true,
-          "downloads_bytes": 1005858,
-          "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
-          "legacy_record_count": 688,
-          "file_counts": {
-            "Download/Music": 689,
-            "Download/Cover": 688,
-            "Download/Lyrics": 671
-          },
-          "parse_error": null
-        },
-        "audio_files": {
-          "present": false,
-          "unexpected_count": 0,
-          "unexpected": [],
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "caches": {
-          "discover": {
-            "path": "/Library/Caches/Discover",
-            "present": false,
-            "file_count": 0
-          },
-          "images": {
-            "path": "/Library/Caches/Images",
-            "present": false,
-            "file_count": 0
-          },
-          "media": {
-            "path": "/Library/Caches/Media",
-            "present": false,
-            "file_count": 0
-          },
-          "url_cache": {
-            "path": "/Library/Caches/com.jz.musichelper",
-            "present": false,
-            "db_files": [],
-            "data_file_count": 0
-          }
-        }
-      },
-      "audio_scan": {
-        "pre": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r1": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r2": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r3a": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r3b": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r3c": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r4": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r5": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r6a": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r6b": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r7": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "r8": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        },
-        "post": {
-          "present": false,
-          "unexpected_count": 0,
-          "recording_only_in_known": [],
-          "scan_errors": []
-        }
-      },
-      "r7_diffs": {
-        "pause": {
-          "kind": "ui-diff",
-          "ok": true,
-          "changed": true,
-          "changed_ratio": 0.182292,
-          "changed_pixels": 525,
-          "total_pixels": 2880,
-          "mean_abs_diff": 32.939,
-          "threshold": 0.02,
-          "region": [
-            0.756,
-            0.846,
-            0.79,
-            0.874
-          ],
-          "shot_a": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-02-playing.png",
-          "shot_b": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-04-listening-paused.png",
-          "size": [
-            1179,
-            2556
-          ],
-          "note": "MiniPlayer 播放/暂停图标区：播放中→采集暂停（暂停图标→播放图标）",
-          "captured_at": "2026-12-17T14:32:35+00:00"
-        },
-        "resume": {
-          "kind": "ui-diff",
-          "ok": true,
-          "changed": true,
-          "changed_ratio": 0.182292,
-          "changed_pixels": 525,
-          "total_pixels": 2880,
-          "mean_abs_diff": 32.939,
-          "threshold": 0.02,
-          "region": [
-            0.756,
-            0.846,
-            0.79,
-            0.874
-          ],
-          "shot_a": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-04-listening-paused.png",
-          "shot_b": "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-10-playing-again.png",
-          "size": [
-            1179,
-            2556
-          ],
-          "note": "MiniPlayer 图标区：采集取消后→再播（播放图标→暂停图标）",
-          "captured_at": "2026-12-17T14:32:36+00:00"
-        }
-      },
-      "reports": {
-        "r3c_offline": {
-          "ok": true,
-          "expect": [
-            "再试一次",
-            "检查网络",
-            "网易通道",
-            "识别没成功",
-            "酷狗通道"
-          ],
-          "forbid": [
-            "其他版本",
-            "听出来了",
-            "播放这首歌",
-            "识别依据"
-          ]
-        },
-        "r4_manual": {
-          "ok": true,
-          "expect": [
-            "去设置",
-            "听出来了",
-            "识别依据",
-            "需要麦克风权限",
-            "麦克风"
-          ],
-          "forbid": [
-            "几乎没听到声音",
-            "识别没成功",
-            "这次没听出来"
-          ]
-        }
-      },
-      "cleanup": {
-        "clean_cache_ok": true,
-        "removed": [
-          "/Library/Caches/Discover/bili-chart-457.json",
-          "/Library/Caches/Discover/bili-periods-hot.json",
-          "/Library/Caches/Discover/section-artists.json",
-          "/Library/Caches/Discover/section-banner.json",
-          "/Library/Caches/Discover/section-bilibiliChart.json",
-          "/Library/Caches/Discover/section-kuwoHot.json",
-          "/Library/Caches/Discover/section-neteaseHot.json",
-          "/Library/Caches/Discover/section-newReleases.json",
-          "/Library/Caches/Discover/section-playlistSquare.json",
-          "/Library/Caches/Discover/square-netease-p1.json",
-          "/Library/Caches/Images/00a6c1f5080e22a8f292332fd69dab5d",
-          "/Library/Caches/Images/01f1063a21c742c2ecf32d097e414046",
-          "/Library/Caches/Images/032221cea1b22575fdd6d30a76f65813",
-          "/Library/Caches/Images/0a2ec81dbdcef3dcdc62a334564032f3",
-          "/Library/Caches/Images/0a7b74652f7c0b8f4ddbd271c25846b1",
-          "/Library/Caches/Images/0d34e2bc1afe6d958485e92b5a9607ee",
-          "/Library/Caches/Images/0f7c1e4de1358b273fbc17bcaace15fb",
-          "/Library/Caches/Images/0fe5320237ee8abbc194163d490c4fd7",
-          "/Library/Caches/Images/1218b94602294b9c566f341d6a41e68f",
-          "/Library/Caches/Images/1745158841b491e9dd690160ffcd1c62",
-          "/Library/Caches/Images/1835eaac52e792ab6f71c5198a94600b",
-          "/Library/Caches/Images/18a9f63be231138724e3788ea17a2e2c",
-          "/Library/Caches/Images/1d361854d62797df31f0c0e2f79563d5",
-          "/Library/Caches/Images/2e329785c04fdb64a662cb10adcaed9d",
-          "/Library/Caches/Images/301af39a0d5da4f47bc66f36d220fd10",
-          "/Library/Caches/Images/31c12e0eaf936ae79abfbff5348d6723",
-          "/Library/Caches/Images/3b45636304f3e92b10b9535233dd9eea",
-          "/Library/Caches/Images/3db638b57244565cfa78a799769708db",
-          "/Library/Caches/Images/40429f10a9f6103372fe456ad119941e",
-          "/Library/Caches/Images/425b8a122af042f270ab8e05e8249a7b",
-          "/Library/Caches/Images/44afb836a83f8cc3eb7274b545668723",
-          "/Library/Caches/Images/45996520e3060f445086d2488bd6a06a",
-          "/Library/Caches/Images/46ab0db350cee0c9e7c9eabf676e900e",
-          "/Library/Caches/Images/4747d8735032e5fbd152236386a5c239",
-          "/Library/Caches/Images/4acc666a0d9c3746cc7944be4fa8f0cc",
-          "/Library/Caches/Images/4c1f97d66a5d25ac19e697315803960f",
-          "/Library/Caches/Images/57259135b56502407c3ca5c2c705bf25",
-          "/Library/Caches/Images/5aa4a29dce012a97cec46d6987f4cab8",
-          "/Library/Caches/Images/61db272c4b745845ae4853a9cab9faef",
-          "/Library/Caches/Images/6465aef3c6c043272447c84abaa26a32",
-          "/Library/Caches/Images/64c8e32ed2e8f6ca1f917e560d5ffe7b",
-          "/Library/Caches/Images/679b2809782d9f28ed386b9f27554ee9",
-          "/Library/Caches/Images/69f5b00d174e0c9bc8311a32d5fbe28a",
-          "/Library/Caches/Images/6a889fca621eca2c2872898590173205",
-          "/Library/Caches/Images/6b49462602ba8a730aa00b2a155a153d",
-          "/Library/Caches/Images/6d4a1f61dc1d3719bda6b9e2251e2c82",
-          "/Library/Caches/Images/6f671bfa43fe7f22d6a2bebe23fc4282",
-          "/Library/Caches/Images/71eb89fd0f95ab977f7ec3528bdf4d3a",
-          "/Library/Caches/Images/72e033fef3934a8f47c775af44f404e3",
-          "/Library/Caches/Images/7811c664a774bdaf1f090651580dfd57",
-          "/Library/Caches/Images/78b05b166211a86b3abbfcdfe5d53809",
-          "/Library/Caches/Images/7b895d44c6ce884d8d566dcd439cc1b6",
-          "/Library/Caches/Images/7ddf17a2a6a54abe52c10485baf35f94",
-          "/Library/Caches/Images/7f0c3549e2891437ea40c1125f132630",
-          "/Library/Caches/Images/83652ea2d0e7f0078df8a863b2739374",
-          "/Library/Caches/Images/83aedc406876f7b1e32bd9e40337076f",
-          "/Library/Caches/Images/87d0f5e9e605571b079ee72a2eeb2baa",
-          "/Library/Caches/Images/897cde3d921914d2ed7034cb6cf584f5",
-          "/Library/Caches/Images/8b45ebeff376548881ac0b6e60e70e73",
-          "/Library/Caches/Images/8f7865afb1929705ce1e092f083c5fc1",
-          "/Library/Caches/Images/90f1502f5fb848bbd47f039efec05f87",
-          "/Library/Caches/Images/927017e1437d79d5af21e9b9e52b5d2c",
-          "/Library/Caches/Images/972b8de7bf4edd79c7e59ac2d638da56",
-          "/Library/Caches/Images/98b8aa1ebd50ab83e8b771409f7d7071",
-          "/Library/Caches/Images/9cb77457bb76f8c97a8d3347223fe8a5",
-          "/Library/Caches/Images/9f7fbbad2edaad14b597821d88ed5e36",
-          "/Library/Caches/Images/a0c5833825747b141f5305679395caa3",
-          "/Library/Caches/Images/a1e59d03090cd582959b31914dcf48e5",
-          "/Library/Caches/Images/a38169028b2298ff14b07c72eab8dc4e",
-          "/Library/Caches/Images/a4d003ceae3ac4c67979b9d4b76b7884",
-          "/Library/Caches/Images/a604833b80c611949b4e01954bad8faf",
-          "/Library/Caches/Images/a77150ceda1ac5beaac93d9039e48e8b",
-          "/Library/Caches/Images/a83cc32f6129c2db3d7e94afcc6ec31d",
-          "/Library/Caches/Images/aa5bef7e771d2bcd1dc44539eeb39b6e",
-          "/Library/Caches/Images/ae4bef8ff7290bb5aa099866687ffff0",
-          "/Library/Caches/Images/b4839c17538ecbd9589c2ccce162ec06",
-          "/Library/Caches/Images/b499e702bddb98f209798d5c4ff21387",
-          "/Library/Caches/Images/bce4d3b33ce4ee7e82c68e0f8f255f74",
-          "/Library/Caches/Images/bf2ee5f8e86d347781350b6ad93cf4d8",
-          "/Library/Caches/Images/bfbbb6b428ea59c7e7649df3848168c4",
-          "/Library/Caches/Images/c17af7effd15ff2159f517109cd72e04",
-          "/Library/Caches/Images/c4eca1029b1017e61b82b34c7c608c66",
-          "/Library/Caches/Images/c9ad6aec7b68c0cd21f8c1bfeec16641",
-          "/Library/Caches/Images/cb745523d12db89711bb538e35899284",
-          "/Library/Caches/Images/ceb5a3813abf1cd69c3fadd573ef6547",
-          "/Library/Caches/Images/d1e18c2264393cf3c42559ddc3ebabdd",
-          "/Library/Caches/Images/da24aa64ac84317e019822450e224bd9",
-          "/Library/Caches/Images/dbcfaf50c110251d62c35203718bed43",
-          "/Library/Caches/Images/de45639086fbd24ae79c461cbdcd9906",
-          "/Library/Caches/Images/def0cb28f3ec63b8531a75438fa290ad",
-          "/Library/Caches/Images/df7886403ca4825249b020b165389047",
-          "/Library/Caches/Images/e6dcf9ed03007de9e61d3f4db4ce789e",
-          "/Library/Caches/Images/eb5bb110a7d9e4c7b2a296dda5e19859",
-          "/Library/Caches/Images/f2355e0dda55150fdbc05cd4cf6d29ed",
-          "/Library/Caches/Images/fa3fbf0b3db392432baa6b7179948de9",
-          "/Library/Caches/Images/fb8a11c87c9557862376401b46750536",
-          "/Library/Caches/Images/fd89f449cc3a979d28d5be19f822241f",
-          "/Library/Caches/com.jz.musichelper/Cache.db",
-          "/Library/Caches/com.jz.musichelper/Cache.db-shm",
-          "/Library/Caches/com.jz.musichelper/Cache.db-wal",
-          "/Library/Caches/com.jz.musichelper/fsCachedData/A587FC18-D4DE-4DBF-A212-221E69338BA2"
-        ]
-      },
-      "screenshots_count": 542,
-      "shots": [
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-01-playback-cache.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-02-recognize-12.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-03-data-before.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-04-data-cleared.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-05-recognize-clean.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_28.png",
-        "evidence\\v3-M7\\device\\recognize\\cleanup\\M7_REC_CLEANUP_probe_29.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-02-permission-or-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-03-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-04-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-05-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-06-result-settled.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-07-mini.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-08-player.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-09-back-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-10-diagnostics.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\m7-r1-11-diagnostics-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_28.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_29.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_30.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt1-lowvol\\M7_REC_R1_probe_31.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\m7-r1-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\m7-r1-02-permission-or-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\m7-r1-03-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\m7-r1-04-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\M7_REC_R1_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\M7_REC_R1_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\M7_REC_R1_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\M7_REC_R1_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\attempt2-usbdrop\\M7_REC_R1_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-02-permission-or-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-03-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-04-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-05-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-06-result-settled.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-07-mini.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-08-player.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-09-back-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-10-diagnostics.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\m7-r1-11-diagnostics-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\r1\\M7_REC_R1_probe_28.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-02-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-03-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-04-result-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-05-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-06-mini.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-07-player.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-08-queue-primary.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-08b-queue-primary-bottom.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-09-back-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-10-others.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-11-others-before-tap.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-12-mini-other.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-13-player-other.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-14-queue-others.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\m7-r2-14b-queue-others-bottom.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_28.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_29.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_30.png",
-        "evidence\\v3-M7\\device\\recognize\\r2\\M7_REC_R2_probe_31.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\m7-r3a-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\m7-r3a-02-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\m7-r3a-03-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\m7-r3a-04-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\m7-r3a-05-result-settled.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\m7-r3a-06-no-match.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\attempt1-lowvol\\M7_REC_R3A_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-02-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-03-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-04-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-05-result-settled.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\m7-r3a-06-no-match.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r3a_nomatch\\M7_REC_R3A_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\m7-r3b-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\m7-r3b-02-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\m7-r3b-03-capture-end.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\m7-r3b-04-silent.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\m7-r3b-05-too-quiet.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\m7-r3b-06-diagnostics.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\attempt1-ocrwrap\\M7_REC_R3B_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-02-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-03-capture-end.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-04-silent.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-05-too-quiet.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\m7-r3b-06-diagnostics.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r3b_silent\\M7_REC_R3B_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0000.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0015.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0030.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0045.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0060.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0075.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0090.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0105.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0120.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0135.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0150.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0165.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0180.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0195.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0210.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0225.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0240.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0255.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0270.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0285.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0300.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0315.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0330.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0345.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0360.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0375.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0390.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0405.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0420.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0435.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0450.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0465.png",
-        "evidence\\v3-M7\\device\\recognize\\r3c_offline\\frames\\t0480.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\m7-r4-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\m7-r4-02-no-permission.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\m7-r4-02b-no-permission-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\m7-r4-03-system-settings.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\m7-r4-04-system-settings-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\attempt1-settings-applist\\M7_REC_R4_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0000.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0015.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0030.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0045.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0060.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0075.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0090.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0105.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0120.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0135.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0150.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0165.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0180.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0195.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0210.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0225.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0240.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0255.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0270.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0285.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0300.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0315.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0330.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0345.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0360.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0375.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0390.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0405.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0420.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0435.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0450.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0465.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0480.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0495.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0510.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\frames\\t0525.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-01-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-02-no-permission.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-02b-no-permission-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-03-system-settings.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\m7-r4-04-system-settings-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r4\\M7_REC_R4_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-01-settings-recognize.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-02-settings-20.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-03-recognize-20.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-04-listening-2s.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-05-listening-3s.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-06-capture-end.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-07-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-08-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-08b-result-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-09-diagnostics.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-10-diagnostics-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-11-settings-12.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\m7-r5-12-recognize-restored.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_28.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_29.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_30.png",
-        "evidence\\v3-M7\\device\\recognize\\r5\\M7_REC_R5_probe_31.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-01-idle-history.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-02-listening.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-03-mid.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-04-mid2.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-05-result.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-06-result-full.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-07-history.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-08-mini.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-09-player.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\m7-r6a-10-queue.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r6a_history\\M7_REC_R6A_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-01-settings-data-before.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-02-confirm.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-03-cleared.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-04-recognize-empty.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\m7-r6b-05-empty-state.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r6b_clear\\M7_REC_R6B_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-01-favorites.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-02-playing.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-03-recognize-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-04-listening-paused.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-05-cancelled.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-06-left-favorites.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-07-back-idle.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-08-player-opened.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-09-back-from-player.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-10-playing-again.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\m7-r7-11-playing-again-2s.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\r7\\M7_REC_R7_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-01-discover.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-02-favorites.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-03-downloads.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-04-recognize-light.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-05-settings-dark.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-06-recognize-dark.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-07-settings-restored.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-08-playing.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-09-player.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-10-player-modes.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-11-back-favorites.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\m7-r8-12-settings-data.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_01.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_02.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_03.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_04.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_05.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_06.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_07.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_08.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_09.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_10.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_11.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_12.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_13.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_14.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_15.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_16.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_17.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_18.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_19.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_20.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_21.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_22.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_23.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_24.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_25.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_26.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_27.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_28.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_29.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_30.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_31.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_32.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_33.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_34.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_35.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_36.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_37.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_38.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_39.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_40.png",
-        "evidence\\v3-M7\\device\\recognize\\r8\\M7_REC_R8_probe_41.png"
       ],
-      "first_captured_at": "2026-12-17T13:29:40+00:00",
-      "last_captured_at": "2026-12-17T14:37:49+00:00",
-      "log_mtime": "2026-12-17T13:29:40+00:00"
+      "log": "evidence\\v3-M7\\g25-heartbeat-drill.log",
+      "log_sha256": "49e9e05808a8bdad578880d1167d66bfdb2a981146e448b4b0759f8a56a24242",
+      "log_mtime": "2026-12-17T16:49:10+00:00",
+      "executed": 21,
+      "failures": 25
     }
   ],
   "screenshots": [
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\01-launch.png",
-      "bytes": 1198865,
-      "sha256": "aa9813bf6abc3948a9eddd24a484f8b9c502d703ddb3e08931c0fc5f6ea95fed",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 1023715,
+      "sha256": "2300f6c39c7a40cda9cff3e786ae2f63b85111ef3fbb6f1a77ac6d09a9996808",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\banner-netease-detail.png",
-      "bytes": 195870,
-      "sha256": "e52a095aea8def89c1090625879a3e888574252aa432fc2e07b019c60306c3b9",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 196747,
+      "sha256": "142be7350a7a5e736d8bdff59ae2dd1eab62c56aa2d852eddb696788ae137192",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\banner-rotation.png",
-      "bytes": 194326,
-      "sha256": "8605acb6530353f04d671e40890c3a875bfa6c0049ccaab31f60d3c1eb9bab23",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 192594,
+      "sha256": "8989e9cec39b5012cc57885114755a70b3da1602a6bfdf569911ef15ec2579a9",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-creation.png",
-      "bytes": 172372,
-      "sha256": "f89e40e892c6e1be1c3634dec3a51a4a04ab1b7ca0062a9288eac0284f8b21d3",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 172315,
+      "sha256": "0b9365ed12779cf93611c439e7ae1daae5ca2f68f97c0a19d1d570056874482a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-identity-queue.png",
-      "bytes": 144914,
-      "sha256": "d791cd9682aaeaac84984fe5650e5ea64886bda0b418c0a084996c9008ce3ebd",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 145349,
+      "sha256": "3e778981aff33de34435e905438370ece2daa076233da7e67bc80fab5098d806",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-period-185.png",
-      "bytes": 168920,
-      "sha256": "18f33841c40dd6b1e1cea562edaf1b30ed7f492febfd1ccffde022109761f8af",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 168808,
+      "sha256": "820b4c3e0c0fcdcb6997144feee9d4a96e36a90e79725f99c9b3a365c4e7dc11",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\bilibili-unresolved-seed.png",
-      "bytes": 176621,
-      "sha256": "ad160315a75bb842184336c4b3d8041f97e5238aa7595d72268b2e33f0597d5d",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 176295,
+      "sha256": "bedbaf0d08f731e377f6101a390cdf79de687d79ff62fb31af7868deb0e945a6",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\cached-first-frame.png",
-      "bytes": 204813,
-      "sha256": "c76801af8069c7d0f1247cc6df345bebde04e34de2de805b5515be3c98dfbee8",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 204624,
+      "sha256": "ea40fc5448b9b76767071ddda4bac1fb9f0e4893f61d82c2ba31447c97f7121c",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\dark-s2.png",
-      "bytes": 201358,
-      "sha256": "59861824581c4eaeccc00b814fbbd4ca3373478de6a22e02ec821340951010cf",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 201269,
+      "sha256": "347fc585f055f81b20ea34b377a07cd690fdb942bd00319ea27fed213dd99e19",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\modules-order.png",
-      "bytes": 205970,
-      "sha256": "e1b9becfefcec6260e1237ec5a9af120796c493732b0a225a0046e639e342863",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 257217,
+      "sha256": "97d8c4d78b0ac185466afb698b92335f3ce802f90d423c06d0d7fd5eef4da2d1",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-hot-retry.png",
-      "bytes": 219336,
-      "sha256": "2d70af9930cbb69abd07bc798bc4e91841fcf830c321d223a4bcfbf06d4a77a2",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 212595,
+      "sha256": "df2b3d55a30e3d0f229c4ee7181a348d8409047eab704ca49b80d5a207f0fd44",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-hot-search.png",
-      "bytes": 155500,
-      "sha256": "c1432b4f906fc5904e3d9a5f7ab4375973228fc8c357b6e8bc476ddd791856ff",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 155578,
+      "sha256": "620a32a7a0a86d58c3ae89ab63e4d1399ccd231e517f2cf4cdd8e9223e3fd17f",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-playlist-detail.png",
-      "bytes": 51832,
-      "sha256": "75bf20e274a8ab19f65eb55527767788112efec79b0cd28e47b7ef0174c0a0d4",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 51652,
+      "sha256": "167adba90b93054b27f22056e060bf8b1410a483c892f107a3b85ae9e3cd12b8",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\netease-subrow-retry.png",
-      "bytes": 204704,
-      "sha256": "c31a5f53d3ac32d4726939b55d796abe2f5c427e5d599550c6435631b57bc8b5",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 204830,
+      "sha256": "1c1798db3a5ff048668bdd091614a0e36eff4cbcccfe3870e5ee787c9bb7489a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\offline-failure-rows.png",
-      "bytes": 170715,
-      "sha256": "440938e155ee9a31f90fe6f6460da650232626bd4edd4ba40b73c76232133035",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 170653,
+      "sha256": "7292f10b06b8ef80d6305edf397a41b12a8e6724e1031894c6f17e219bce524a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\square-netease-source.png",
-      "bytes": 146733,
-      "sha256": "90fe148bfd4aa9657547f5708dcddbdedff6c791ec384b4ca216f8c13aa6e956",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 147152,
+      "sha256": "5b9c36d80dc5f73ef96a4297dce21133340c4584ba423d24b9153ba44e335b68",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\discover\\stale-content.png",
-      "bytes": 175837,
-      "sha256": "74a1d9afd56b97a6ed3c3d4ea1f43220ef48f59e7f85d66b8afbc8f2bce3b35c",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 175974,
+      "sha256": "5e4f1939b3c3f8817fb670c859d736fb87ff6db3eff9a5c46791cbcea45a188a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\cold-start-reason.png",
+      "bytes": 75326,
+      "sha256": "de9e8a0ccc11f9841c3a92273ed1c6aed73575bf3371a3c7b83212548b539f46",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\dislike-twice.png",
+      "bytes": 76366,
+      "sha256": "6704277c5a54be203d5cd0fe1c9064079460ddd48de869461b59abf8d765b2c9",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\mode-switch.png",
+      "bytes": 66549,
+      "sha256": "a4a48ec0918ace8c186c61f227456308d26be482ac66aff1186ff88347b1bd7a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\more-menu-dislike.png",
+      "bytes": 57333,
+      "sha256": "e3050734f6a1c08b8ab0988157ef91c51ff9797dedc0a055a8f0b581dc6a2e22",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\plan-failure-notice.png",
+      "bytes": 72974,
+      "sha256": "776ed8f6ec150763dde6c1e1bf7ff5add76150004d74c253b49cab402e56874c",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\queue-upcoming.png",
+      "bytes": 81332,
+      "sha256": "06a1e5bd3fb46e68aea2dc49573abad3f16fe47eb6abb94d190de3ec3be5ae77",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\reason-first.png",
+      "bytes": 76457,
+      "sha256": "01ac356cadc1564969455e6a781985a8f8d7a51c1a4f4d0b77ef0b850ece434a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\reason-second.png",
+      "bytes": 76382,
+      "sha256": "af9f2b1bb3b9fbfed67cbec0038b919c919eec053afb9f411323b6b73983138e",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\settings-count-0.png",
+      "bytes": 178890,
+      "sha256": "35e2a5eb66645d0cef83d245ee05b7688c254a5983963376843237e18f2cf722",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\settings-count-2.png",
+      "bytes": 180518,
+      "sha256": "0e222bf1f3f46e574bf941500a2fdc0c315523886f900876666ee6f2545ef92e",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\settings-count-restore.png",
+      "bytes": 200708,
+      "sha256": "b7aaaafbac6576fdbaf0e3328943e08ea1e7053a91766cba55efea0b9c0fb4c7",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\settings-familiarity-new.png",
+      "bytes": 199806,
+      "sha256": "57f7361de4d3844bb0dbd28261a61732f5e452e5815eebba543640d794d9be55",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\settings-familiarity-old.png",
+      "bytes": 200521,
+      "sha256": "84aabad849d9b409a8eb538ab3c44ee13fd923231cfe1b059e0dd6486fcd6a55",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\tail-stop.png",
+      "bytes": 73126,
+      "sha256": "5b10847d6e463cd5301b235723551c3b57fec6c86771c012143ca2cac318615a",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\upcoming-after-remove.png",
+      "bytes": 80550,
+      "sha256": "19095fd50d7cc8373812c59c2d746b05942b00e19dd51474437e613edcef367d",
+      "captured_at": "2026-12-17T18:19:57+00:00"
+    },
+    {
+      "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\heartbeat\\upcoming-before-remove.png",
+      "bytes": 80932,
+      "sha256": "7e652d3dfc4dfa9fa1489985e566e33fdc3e787bac927783a048fe3c38eccc14",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\player-cover.png",
-      "bytes": 111714,
-      "sha256": "f59d7faab74cee127744870deb88ec19bbd6a0f114d203e00a5a2c2131321851",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 111967,
+      "sha256": "db20757ae69baf9a703e873dfe156636dca012cdf8197cc256462249baefff6b",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\player-lyrics.png",
-      "bytes": 210070,
-      "sha256": "1aa7a928ea2e00a634cf7688ca8b61223b8df2652edab62c0ad2f08d41139738",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 209580,
+      "sha256": "0d6f8d10e3127f86264ffcaf03b664de2db814c61e6d7e85b4c54966628b14fb",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\history.png",
-      "bytes": 243633,
-      "sha256": "e5f08294b9954ca479a0d9582b65f4b50172a2524b3e799c1720556cdd666aa3",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 244241,
+      "sha256": "4c9ea1e7b528a96bf9cdb3a2ec89b5cfbde6b033d106ea9d25a465456c7e2630",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\listening.png",
-      "bytes": 147104,
-      "sha256": "eafad70369288c879101bdff6e773ca2826f6e88e8a7a0d2a0f575fce284de22",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 145487,
+      "sha256": "27dbf496e961d93ef5521b7e74d8e88214352f9f8db8ba9e42208bb7004e32da",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\no-match.png",
-      "bytes": 107083,
-      "sha256": "5c56770543d59f9ddcfb71121f9485f6280ee4c6a04807331ce7ef3f0885d943",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 107503,
+      "sha256": "2afcd30ddf5533a04b35267fbe486b723052314d8d982e859fe922446227c421",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\no-permission.png",
-      "bytes": 110789,
-      "sha256": "aa52896c724d0a5d308265450f9db9a60001ecc04eec702a9e11195fcf36c603",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 111210,
+      "sha256": "846d15f5a31648599c47832f95ebc175fb3d5240fb5e5487a4b89e41b4076c22",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\result.png",
-      "bytes": 130526,
-      "sha256": "acc1228ce9ad059e53dc25cf332e8c4f28ec6938e56ec64b08f98de19d052b86",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 127874,
+      "sha256": "9bc6e1e559c55c14cc866371f7aaa893d60d4f4b6f7eb7dc55f94f2285bf3217",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\simulator\\evidence-v3-shots\\recognize\\versions.png",
-      "bytes": 244175,
-      "sha256": "95e9a32f13f8a4d8fe7df6020ef044c12c7643f61ed0f33c61544512851e6bf5",
-      "captured_at": "2026-12-17T05:37:41+00:00"
+      "bytes": 243848,
+      "sha256": "b8a1da66c327c932fb97a141387bd4948116ae97bbafa813451b9445345d3f37",
+      "captured_at": "2026-12-17T18:19:57+00:00"
     },
     {
       "path": "evidence\\v3-M7\\device\\recognize\\cleanup\\m7-cleanup-01-playback-cache.png",
@@ -12937,38 +12047,38 @@
   "ci": {
     "ok": true,
     "workflow": "iOS v3",
-    "run_number": 68,
-    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/49975067562",
-    "head_sha": "efc6607c002c98df9ebd0d0f1134d432606b26ea",
+    "run_number": 71,
+    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50103250900",
+    "head_sha": "0ce2b1c2f3c89c141a1281f08b585359fbec8d0e",
     "conclusion": "success",
     "jobs": [
-      {
-        "name": "logic（swift test + 测试数基线）",
-        "status": "completed",
-        "conclusion": "success",
-        "started_at": "2026-12-17T04:21:49Z",
-        "completed_at": "2026-12-17T04:24:11Z"
-      },
       {
         "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-17T04:21:49Z",
-        "completed_at": "2026-12-17T04:23:18Z"
+        "started_at": "2026-12-17T16:37:24Z",
+        "completed_at": "2026-12-17T16:39:09Z"
       },
       {
-        "name": "ipa（未签名壳包 + 版本/嵌入闸）",
+        "name": "logic（swift test + 测试数基线）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-17T04:24:15Z",
-        "completed_at": "2026-12-17T04:29:12Z"
+        "started_at": "2026-12-17T16:37:31Z",
+        "completed_at": "2026-12-17T16:42:00Z"
       },
       {
         "name": "simulator（空壳五 Tab + A-1 演练）",
         "status": "completed",
         "conclusion": "success",
-        "started_at": "2026-12-17T04:24:14Z",
-        "completed_at": "2026-12-17T05:37:09Z"
+        "started_at": "2026-12-17T16:47:04Z",
+        "completed_at": "2026-12-17T18:18:20Z"
+      },
+      {
+        "name": "ipa（未签名壳包 + 版本/嵌入闸）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-17T16:47:03Z",
+        "completed_at": "2026-12-17T16:52:23Z"
       }
     ]
   }

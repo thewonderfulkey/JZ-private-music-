@@ -1,0 +1,49 @@
+# G25 变异演练 2026-12-17T16:47:11+00:00
+仓库：/mnt/d/Projects/Private_music
+HEAD：0ce2b1c2  branch=v3/m5-library
+Python：3.12.3  swift：/home/zhou/swift/usr/bin/swift
+模式：G25 + 目标单测
+副本：/mnt/d/Projects/Private_music/build/g25-drill（不碰真实工作树；其他 Agent 可继续写）
+说明：变异只发生在副本里；每个变异后还原并校验副本内 sha；日志写回仓库 evidence/。
+
+── M1 HeartbeatRanker.penalty 恒返回 1.0（去掉惩罚/硬排除） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZCore/HeartbeatRankRules.swift（副本；原 sha 6b110bf6802f…）
+    已注入变异（12226→12276 字节）
+    ◌ 本变异由目标单测红证明（G25 只守第二源/隐私结构，不负责打分语义）
+    · 跑单测红：swift test --filter HeartbeatRankTests（期望 testSameArtistAsLastOnePenalized 失败）
+    ✔ 单测红（exit=1；testSameArtistAsLastOnePenalized 失败）
+      Test Case 'HeartbeatRankTests.testSameArtistAsLastOnePenalized' started at 2026-12-18 00:48:43.254
+      /mnt/d/Projects/Private_music/build/g25-drill/ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatRankTests.swift:585: error: HeartbeatRankTests.testSameArtistAsLastOnePenalized : XCTAssertEqual failed: ("1.0") is not equal to ("0.3") +/- ("1e-12") -
+      /mnt/d/Projects/Private_music/build/g25-drill/ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/HeartbeatRankTests.swift:588: error: HeartbeatRankTests.testSameArtistAsLastOnePenalized : XCTAssertEqual failed: ("1.0") is not equal to ("0.3") +/- ("1e-12") -
+      Test Case 'HeartbeatRankTests.testSameArtistAsLastOnePenalized' failed (0.0 seconds)
+      Executed 21 tests, with 25 failures (0 unexpected) in 0.028 (0.028) seconds
+      Executed 21 tests, with 25 failures (0 unexpected) in 0.028 (0.028) seconds
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZCore/HeartbeatRankRules.swift（sha 6b110bf6802f… 一致）
+  ✔ M1 HeartbeatRanker.penalty 恒返回 1.0（去掉惩罚/硬排除）：预期红成立
+
+── M2 PlayerModel 持有 SearchServing（UI 自己读搜索信号） ──
+    目标：ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift（副本；原 sha 81f90cea7a7f…）
+    已注入变异（11631→11725 字节）
+    ✔ G25 红（exit=1；命中 G25 R2 / SearchServing）
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift:366: [G25] JZFeatures Player/Settings 出现 `SearchServing`（信号源/搜索/发现/下载/资料库实现或端口）—— Feature 只经 `HeartbeatServing`/`HeartbeatAdmin`/`HeartbeatSnapshot`/`HeartbeatPick`/`HeartbeatCopy` 与 `SettingsStore`/`LibraryDataAdmin` 交互；不得读信号源（搜索/发现/下载/资料库/信号端口）、构造引擎/存储/采集/记录器/取流桥，或自算画像/打分/理由/冷启动（FR-HB-001/003/004/008 / NFR-ARCH-005 / G25 R2）；确需特例请在同一行标 // gate-g25-ok 并写理由
+    ↺ 已还原 ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift（sha 81f90cea7a7f… 一致）
+  ✔ M2 PlayerModel 持有 SearchServing（UI 自己读搜索信号）：预期红成立
+
+── M3 HeartbeatSignalStore 追加 UserDefaults（第二存储） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift（副本；原 sha 4096b73be99d…）
+    已注入变异（4592→4719 字节）
+    ✔ G25 红（exit=1；命中 G25 R4 / UserDefaults）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift:149: [G25] 心动相关文件出现第二存储/缓存写法 `UserDefaults` —— 播放事件/不感兴趣唯一落盘是 `HeartbeatSignalStore`（`Data/HeartbeatState.json`，经 `JSONFileStore`）；旧版 `heartbeat_disliked`/`heartbeat_events`/`Caches/Heartbeat`/`hb_*` 缓存与 `UserDefaults`/`@AppStorage` 一律不得复用或另建（FR-HB-002/005 / T7 / NFR-ARCH-001 / G25 R4）；确需特例请在同一行标 // gate-g25-ok 并写理由
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift（sha 4096b73be99d… 一致）
+  ✔ M3 HeartbeatSignalStore 追加 UserDefaults（第二存储）：预期红成立
+
+── M4 JZDomain/Heartbeat 混入 DemoHeartbeat（demo 渗进产品层） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift（副本；原 sha 4096b73be99d…）
+    已注入变异（4592→4648 字节）
+    ✔ G25 红（exit=1；命中 G25 R8 / DemoHeartbeat）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift:148: [G25] 产品包内出现 demo/调试词根 `DemoHeartbeat` —— 心动测试夹具与调试环境变量（`DemoHeartbeat*` / `JZ_HEARTBEAT_*`）只许放 `ios-v3/App`、`ios-v3/UITests`、`**/Tests/**`；即使 `#if DEBUG` 也不许渗进产品层（计划 §8.4 / G25 R8）；确需特例请在同一行标 // gate-g25-ok 并写理由
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Heartbeat/HeartbeatSignalStore.swift（sha 4096b73be99d… 一致）
+  ✔ M4 JZDomain/Heartbeat 混入 DemoHeartbeat（demo 渗进产品层）：预期红成立
+
+说明：M1 的 HeartbeatRankTests 红已由单测验证；M2/M3/M4 只验 G25（UI 不读信号/唯一存储/夹具隔离的其余行为层由 HeartbeatEngineTests、HeartbeatUITests 与真机 h1–h8 保证，不在本演练执行）。
+✅ G25 变异演练通过（M1,M2,M3,M4 预期红；用时 114.9s）

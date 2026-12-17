@@ -538,9 +538,9 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 
 | 项 | 真机前状态（2026-12-17） | 证据 |
 |---|---|---|
-| 被验代码 / CI / IPA | **待回填**：`<被验 commit>` / CI run `#?` / IPA 名 `JZ-Music-v2.5.0-?` | `ci/run.json`、`ci/jobs.json` |
-| 本机判据 | **待回填**：21 闸 + 21 考试；`swift test` 实测 `? / 0 failures`；`HeartbeatUITests` 8 条 + `SettingsUITests` 新增 2 条；UI 总条数 ? | `local-verify.txt`、`gates.txt`、`swift-test.txt`、`simulator/build/v3-uitest.log` |
-| G25 演练 | **待回填**：`g25-heartbeat-drill.log` 生成（HEAD/时间/`✔ M1..M4`/`G25 变异演练通过`） | `evidence/v3-M7/g25-heartbeat-drill.log` |
+| 被验代码 / CI / IPA | **被验代码 `0ce2b1c2`**（`9ee0b97e` 产品代码 + 仅 workflow 截图导出；commit_time 2026-12-18 00:37:12 +0800）；CI run **#71**（id `50103250900`）**四 job 全绿**：gates / logic / simulator（91.3min）/ ipa；IPA `JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa`（4,511,112 B；sha256 `1A18D838…C9E286`） | `ci/run.json`、`ci/jobs.json`、`ipa/` |
+| 本机判据 | 21 闸 + 21 考试全绿；`swift test` **1093 / 0 failures**（基线 1093，0 skip）；**UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（4686s；`HeartbeatUITests` 8 条全过、`SettingsUITests` 11 条含新增滑杆+计数用例）；16 张 `heartbeat/` 模拟器截图；pbxproj 114 对象/3 target；预设备 `manifest-pre-device-0ce2b1c2.json` 7 criteria 全 ok、ci ok | `local-verify.txt`、`gates.txt`、`swift-test.txt`、`simulator/build/v3-uitest.log`、`simulator/evidence-v3-shots/heartbeat/` |
+| G25 演练 | `g25-heartbeat-drill.log`：HEAD=`0ce2b1c2`；考试 56 红+29 绿+3 环境全过；演练 M1–M4 预期红 +「G25 变异演练通过」（114.9s） | `evidence/v3-M7/g25-heartbeat-drill.log` |
 | 真机前就绪（本段） | checklist v1.0；23 个 `M7_HB_*.json`（385 个唯一 check id）；`device_heartbeat_evidence.py`（`--selftest` **29 PASS**）；`evidence_v3.py` `device/heartbeat`（**56 checks**）+ g25 位 + `--device-slices heartbeat`；`m7_s2_evidence_selftest.py`（**62 PASS**）；`judge-v3.md` M7-S2 段；`evidence/v3-M7/judge-s2-request.md`（预设备）；`evidence/v3-M7/S2-EVIDENCE-INDEX.md`（草稿） | 本段文件 |
 | 真机证据 / manifest / 裁判 | **未生成**（下一段）：`device/heartbeat/**`、`manifest.json`、`judge-s2.md` | — |
 

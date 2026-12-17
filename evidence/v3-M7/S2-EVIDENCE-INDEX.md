@@ -1,7 +1,7 @@
 # M7 片 2（心动模式）证据索引（**草稿 · 真机前**；真机后回填）
 
 > 状态：**真机前草稿（2026-12-17）**——S2 的代码/闸/单测/UI/真机清单/场景/取证工具/entry/selftest 已就绪；**真机轮次、`manifest.json`、`judge-s2.md` 在下一段（机主接手机）完成并回填**。本文件只建 S2 索引草稿，**不动 S1 证据**（`S1-EVIDENCE-INDEX.md`、`judge-s1*.md`、`manifest.json` 属 S1，S2 不覆盖）。
-> 被验代码：**待回填**（`<被验 commit>`；分支 `v3/m5-library`；CI run 待回填）。
+> 被验代码：**`0ce2b1c2`**（分支 `v3/m5-library`；`9ee0b97e` S2 代码 + `0ce2b1c2` 仅 CI 截图导出；CI run `#71` 待回填）。被验 commit 后 `git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 应为空（证据提交只在 docs/tools/evidence）。
 > 判据：`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8；真机清单 `docs/dev/v3-M7-S2-device-checklist.md`（v1.0 真机前定稿；真机后 §8 回填）；判决标准 `tools/dev/judge-v3.md`「判决标准（M7 片 2 心动…）」段；裁判请求 `judge-s2-request.md`（预设备）；追溯 `docs/requirements/FR-TRACE.md` M7 片 2 段（由 lead 回填）。
 > 真机证据目录：`evidence/v3-M7/device/heartbeat/{pre,h7_cold,prep,h4,h1,h2,h3,h5,h6,h8,cleanup,post,manual}/`；g25 日志 `evidence/v3-M7/g25-heartbeat-drill.log`；成品 `manifest.json` 由真机段生成（`--code-sha <被验 commit> --device-slices heartbeat`）。
 
@@ -9,9 +9,10 @@
 
 | 项 | 真机前（2026-12-17） | 真机后（待回填） |
 |---|---|---|
-| 本机 `verify.sh` | **全绿**：21 闸 + 21 考试；`swift test` **1092 / 0 failures**（基线 `tools/dev/test_baseline.txt` 933→1092，0 skip）；pbxproj **114 对象 / 3 target**（`evidence/v3-M7/{local-verify,gates,swift-test}.txt`，被验 commit 后重生成） | 冻结 |
+| 本机 `verify.sh` | **全绿**：21 闸 + 21 考试；`swift test` **1093 / 0 failures**（基线 `tools/dev/test_baseline.txt` 933→1093，0 skip）；pbxproj **114 对象 / 3 target**（`evidence/v3-M7/{local-verify,gates,swift-test}.txt`，被验 commit `0ce2b1c2` 后重生成） | 冻结 |
 | G25 闸 + 考试 + 变异演练 | 真实仓库 **0 命中**（307 Swift 文件）；考试 **56 红 + 29 绿 + 3 环境**全过；演练 **M1–M4 预期红**（`evidence/v3-M7/g25-heartbeat-drill.log`，HEAD=被验 commit 后重跑） | 冻结 |
-| CI | 待回填：run `#?` 四 job（gates/logic/simulator/ipa）；UI 实测条数（`HeartbeatUITests` 8 条 + `SettingsUITests` 更新）；IPA 名/大小/预检 | |
+| CI | **run #71 四 job 全绿**（id `50103250900`，head `0ce2b1c2`，run https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50103250900）：gates ✅ / logic ✅（1093/0，基线 1093，0 skip）/ simulator ✅（**UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**，4686s；`HeartbeatUITests` 8 条全过、`SettingsUITests` 11 条含新增滑杆+计数用例；16 张 `heartbeat/` 模拟器关键截图）/ ipa ✅（`JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa`，4,511,112 B；sha256 `1A18D838…C9E286`；包内 13 条、含 `JZMusicHelper`/Widget/Info.plist，testzip 无坏项） | `ci/run.json`、`ci/jobs.json`、`simulator/build/v3-uitest.log`、`simulator/evidence-v3-shots/heartbeat/`、`ipa/`、`manifest-pre-device-0ce2b1c2.json` |
+| CI 过程（诚实留档） | **#69**（`fa0d47c8`）：gates 绿 / logic **红**（macOS 暴露 `HeartbeatPlayRecorder` stop 与在途更新竞态）→ 修 `9ee0b97e`（started 守卫 + 确定性回归，1093/0）→ **#70** gates/logic 绿（为补心动模拟器截图导出改 workflow，被并发组取消）→ **#71**（`0ce2b1c2`）四 job 全绿。 | `ci/jobs.json`、`evidence/v3-M7/logs/`（#69 失败日志） |
 | 真机前就绪（本段） | checklist v1.0；23 个 `M7_HB_*.json`（385 唯一 check id）；`device_heartbeat_evidence.py`（`--selftest` 29 PASS）；`evidence_v3.py` `device/heartbeat`（56 checks）+ g25 位 + `--device-slices heartbeat`；`m7_s2_evidence_selftest.py`（62 PASS）；`judge-v3.md` M7-S2 段；`judge-s2-request.md`（预设备）；本文件 | 冻结 |
 | 真机 D-HB（23 轮 + 2 录屏） | — | 待回填：`pre → h7_cold → prep → h4/b → h4/a → h1(+relaunch) → h2 → h3(+restart/restore/restart2) → h5 → h6 → h8 → cleanup → post`；`device/heartbeat` ok、56 checks 全 true、`issues=[]`；预算实际轮次；429/403 记录 |
 | 独立裁判 | — | 待回填：`judge-s2.md` 结论（PASS/FAIL + 非阻断建议） |

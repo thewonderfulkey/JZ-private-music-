@@ -1,13 +1,13 @@
 # M7 片 2（心动模式）独立裁判请求（**预设备**；真机后定稿）
 
-> 状态：**预设备（2026-12-17；真机前）**——被验代码/CI/真机/`manifest.json`/`g25-heartbeat-drill.log` 均**待下一段真机执行后回填**（本文件里的 `<被验 commit>`、`<CI run>`、`<实测>` 等占位在真机段由主 Agent 替换）。裁判只读证据、盲审并给出 `VERDICT / REASONS / MUST_FIX`；**不要读产品源码、不要改任何文件、不要相信 `declarations` 自述**，只核对 manifest 的 facts、CI、日志/截图/字节证据互证。
+> 状态：**真机前定稿（2026-12-18 02:20；被验 commit / CI #71 / 本机判据 / G25 / 模拟器证据已回填；真机轮次、`device/heartbeat`、`manifest.json` 8 条、`judge-s2.md` 待下一段真机执行后回填）**——`<真机事实>`、`<环境波折/归档>`、`<裁判结论>` 占位在真机段由主 Agent 替换。裁判只读证据、盲审并给出 `VERDICT / REASONS / MUST_FIX`；**不要读产品源码、不要改任何文件、不要相信 `declarations` 自述**，只核对 manifest 的 facts、CI、日志/截图/字节证据互证。
 > 证据位置：`D:\Projects\Private_music\evidence\v3-M7\`（真机原始证据 `device/heartbeat/**` 为本机未提交目录；`manifest.json` 记录每个引用文件的 sha256，可按 manifest 核对；成品 `manifest.json` 由真机段生成，**本预设备不生成/不冻结 manifest**）。
 > 判据：`docs/dev/v3-M7-plan.md` §0.2（T1–T11 全 A）、§1.1 S2-1~S2-14、§8（契约/标识/诊断/Demo 开关/缺口/停止线）；真机清单 `docs/dev/v3-M7-S2-device-checklist.md`（v1.0 真机前定稿；真机后 §8 回填）；判决标准 `tools/dev/judge-v3.md`「判决标准（M7 片 2 心动…）」段；需求 FR-HB-001~008、FR-PLAY-005/007、FR-SET-008、D-06。
 
 ## 1 被验对象（真机后回填）
 
-- **被验代码**：`<被验 commit>`（分支 `v3/m5-library`；`manifest.git.commit = <被验 commit>`，`git.commit_time = <待回填>`）。其后只应有工具/证据/文档提交，**无产品代码**：`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 应为空（裁判可核对）。
-- **证据包**：`evidence/v3-M7/manifest.json`（命令：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha <被验 commit> --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json --device-slices heartbeat`；criteria：`local-verify.txt` / `gates.txt` / `swift-test.txt` / `build/a1-drill-result.log` / `build/v3-uitest.log` / `g24-recognize-drill.log` / `g25-heartbeat-drill.log` / `device/heartbeat`（**8 条**；`criteria[2]` 仍是 `swift-test.txt`））。
+- **被验代码**：**`0ce2b1c2`**（分支 `v3/m5-library`；`manifest.git.commit = 0ce2b1c2`，`git.commit_time = 2026-12-18 00:37:12 +0800`）。构成：`9ee0b97e`（S2 全部产品代码+测试+文档）+ `0ce2b1c2`（仅 `.github/workflows/ios-v3.yml` 导出心动模拟器关键截图，产品代码零改动）。其后只应有工具/证据/文档提交，**无产品代码**：`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 应为空（裁判可核对）。
+- **证据包**：`evidence/v3-M7/manifest.json`（命令：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 0ce2b1c2 --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json --device-slices heartbeat`；criteria：`local-verify.txt` / `gates.txt` / `swift-test.txt` / `build/a1-drill-result.log` / `build/v3-uitest.log` / `g24-recognize-drill.log` / `g25-heartbeat-drill.log` / `device/heartbeat`（**8 条**；`criteria[2]` 仍是 `swift-test.txt`）。**真机前预设备** `manifest-pre-device-0ce2b1c2.json` 为 7 条（无 `device/heartbeat`，`--device-slices none`），仅供施工核对，不用于判决）。
 - **真机轮次**（`device/heartbeat/`；执行顺序）：`pre` → `h7_cold`（`h7_cold/prep` + `h7_cold`）→ `prep`（`p1..p6`）→ `h4/b` → `h4/a` → `h1` + `h1/relaunch` → `h2` → `h3` + `h3/{restart,restore,restart2}` → `h5`（`setup` + `diag` + `manual/H5.mov`）→ `h6`（`setup` + `diag` + `manual/H6.mov`）→ `h8` → `cleanup` → `post`；手动录屏 `manual/{H5,H6}.mov`。
 - **可核对材料（只读）**：`manifest.json`、`ci/run.json`、`ci/jobs.json`、`ipa/<IPA 名>`、`local-verify.txt`、`gates.txt`、`swift-test.txt`、`g25-heartbeat-drill.log`、`simulator/build/v3-uitest.log`、`simulator/build/a1-drill-result.log`、`simulator/evidence-v3-shots/heartbeat/**`、`device/heartbeat/**`、`S2-EVIDENCE-INDEX.md`、`docs/dev/v3-M7-plan.md`、`docs/dev/v3-M7-S2-device-checklist.md`、`docs/requirements/FR-TRACE.md`；S1/M6 旧证据（`device/recognize/**`、`device/discover/**` 等）不用于本 manifest（`--device-slices heartbeat` 只收本片）。
 
@@ -15,8 +15,8 @@
 
 > `device/heartbeat` 的 56 项 checks 与清单 §5 一一对应；**`checks` 全 true 且 `issues=[]` 才可判过**；`declarations` 不算数。
 
-1. **本机判据 / 闸 / G25**：`local-verify.txt` ok 且含「判据全过」；`gates.txt` ok：**21 道闸 + 21 场考试**全绿（含 **G25 心动第二源** + G25 考试；G01/G02/G03/G06/G09/G10/G15/G16/G19/G21/G24 等回归）、`pbxproj 检查通过`；`swift-test.txt`：`executed ≥ <新基线>`、`failures=0`、0 skip（心动套件真实执行：`HeartbeatProfileTests`/`HeartbeatRankTests`/`HeartbeatMixTests`/`HeartbeatCopyTests`/`HeartbeatPoliciesTests`/`HeartbeatEngineTests`/`HeartbeatSignalStoreTests`/`HeartbeatPlayRecorderTests`/`PlaybackEngineTests`/`PlaybackReducerTests`/`PlaybackQueueTests`/`LibraryStoreTests`）；`g25-heartbeat-drill.log` ok：HEAD=`<被验 commit>`，M1–M4 预期红 +「G25 变异演练通过」；**日志缺失时 `main()` 留红占位 → FAIL**。
-2. **CI**：`ci.ok=true`；`ci.head_sha == manifest.git.commit`；四 job（gates/logic/simulator/ipa）`conclusion=success`；`simulator/build/v3-uitest.log`：0 failures / 0 skipped / `TEST SUCCEEDED`，条数 ≥ 实测；`HeartbeatUITests` 8 条 + `SettingsUITests` 心动组断言点名通过；`ipa` 出 `<IPA 名>` 且本机预检（可回填）；`ci.jobs[].conclusion` 全 success。
+1. **本机判据 / 闸 / G25**：`local-verify.txt` ok 且含「判据全过」；`gates.txt` ok：**21 道闸 + 21 场考试**全绿（含 **G25 心动第二源** + G25 考试；G01/G02/G03/G06/G09/G10/G15/G16/G19/G21/G24 等回归）、`pbxproj 检查通过`；`swift-test.txt`：`executed ≥ 1093`、`failures=0`、0 skip（心动套件真实执行：`HeartbeatProfileTests` 12 / `HeartbeatRankTests` 21 / `HeartbeatMixTests` 3 / `HeartbeatCopyTests` 5 / `HeartbeatPoliciesTests` 4 / `HeartbeatEngineTests` 38 / `HeartbeatPlaybackTests` 8 / `HeartbeatSignalStoreTests` 6 / `HeartbeatSignalCollectorTests` 4 / `HeartbeatPlayRecorderTests` 11 / `PlaybackEngineTests` 40 / `PlaybackReducerTests` 41 / `PlaybackQueueTests` 9 / `PrefetchRulesTests` 2 / `LibraryStoreTests` 15）；`g25-heartbeat-drill.log` ok：HEAD=`0ce2b1c2`，M1–M4 预期红 +「G25 变异演练通过」（M1 `HeartbeatRankTests` 红 / M2 R2 / M3 R4 / M4 R8）；**日志缺失时 `main()` 留红占位 → FAIL**。
+2. **CI**：`ci.ok=true`；`ci.head_sha == manifest.git.commit`（`0ce2b1c2`）；四 job（gates/logic/simulator/ipa）`conclusion=success`；`simulator/build/v3-uitest.log`：0 failures / 0 skipped / `TEST SUCCEEDED`，条数 ≥ 实测；`HeartbeatUITests` 8 条 + `SettingsUITests` 心动组断言点名通过；`ipa` 出 `<IPA 名>` 且本机预检（可回填）；`ci.jobs[].conclusion` 全 success。**CI 历史**：run #69（`fa0d47c8`）logic macOS 暴露 `HeartbeatPlayRecorder` stop/在途更新竞态（红）→ 修 `9ee0b97e`（1093/0）→ #70 gates/logic 绿但为补心动模拟器截图导出改为 `0ce2b1c2` → #71 为最终运行（#70 被并发组取消）。
 3. **时间链**：`git.commit_time` < 全部轮次/快照/诊断 OCR/手动报告/gap/清理报告 `captured_at` 与录屏 mtime；`device/heartbeat.first_captured_at ≥ git.commit_time`、`log_mtime == first_captured_at`；`--code-sha` 对齐 `head_sha`；证据提交在代码之后；送判期间证据冻结。
 4. **真机 `pre`/`post`**：`pre_baseline`（S1 收尾干净：1 收藏 `你比从前快乐`/0 下载/0 搜索/0 最近/0 事件/列表循环/滑杆 1/3/12 秒/system/旧版 sha 64hex 且记录>0）；`pre_no_audio_files`；`cleanup_actions`（25 判据）+ `cleanup_post_restored`（post==pre；滑杆 ∈{0.30,0.35}；disliked 0；`HeartbeatState` events ≥ pre+10 且可解析；旧版 sha/记录数/file_counts == pre；音频无新增；发现/图片/URL 缓存空、media 0；`clean-cache.ok`）。
 5. **冷启动（FR-HB-008 / S2-3）**：`h7_cold_precondition`（before：无收藏/下载/导入/搜索、事件 ≤2、disliked 0、recent ≥1；after 仍无收藏/下载/搜索）、`h7_hot_cache_ready`（`section-kuwoHot.json` 在发现页缓存；h7a 判据 ok）、`h7_hot_first`（upcoming 段与第 1/2 首理由含 `热歌榜第`）、`h7_takeover`（第 5 首非热榜；`coldstart.on ≥2`、`off ≥1`、`hot ≥2`、`picks ≥5`）、`h7_no_fallback`、`h7_tracks_unique_diverse`；核对 `h7` 里 `picks`/`reasons_ocr`/`diag`，注意 `E0 ∈{0,1,2}`（热榜只硬判 p1/p2、接管硬判 p5）。
@@ -59,9 +59,9 @@
 
 | 占位 | 回填内容（真机后） |
 |---|---|
-| `<被验 commit>` | 被验代码 commit / 分支 / `commit_time` |
-| `<CI run>` | CI run 号 / 四 job 结论 / IPA 名与大小 / UI 实测条数 / `swift test` 实测 / 闸与考试数 / pbxproj |
-| `<G25 演练>` | HEAD / 时间 / M1–M4 预期红 / 总耗时 |
+| `<被验 commit>` | **已回填**：`0ce2b1c2`（`9ee0b97e` 产品代码 + workflow 截图导出）/ 分支 `v3/m5-library` / `commit_time 2026-12-18 00:37:12 +0800` |
+| `<CI run>` | **已回填**：run **#71**（id `50103250900`，head `0ce2b1c2`，四 job success）：HTTP URL 见 `ci/run.json`；**UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（4686s；`HeartbeatUITests` 8 条全过 + `SettingsUITests` 11 条含新增滑杆/计数用例）；**IPA `JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa`（4,511,112 B；sha256 `1A18D838D2D40E7185395DC77B4426670C6CBAD0C4129D2001D20405A2C9E286`）**；`swift test` 1093/0；21 闸+21 考试；pbxproj 114 对象/3 target；`heartbeat/` 16 张 + 既有 player/discover/recognize 模拟器截图 |
+| `<G25 演练>` | **已回填**：HEAD=`0ce2b1c2`；2026-12-18 00:49（本地）；M1–M4 预期红；114.9s；考试 56 红+29 绿+3 环境；真实仓库 0 命中（307 文件） |
 | `<真机事实>` | 23 轮 runs、56 checks、`optional_rounds`、`first/last_captured_at`、截图数、录屏 sha；h7 E0/热榜/接管；prep；h4b/h4a；h1；h2；h3；h5 gap/歌名/events；h6 media/fallback/末尾；h8；cleanup/post；预算与 429/403 记录 |
 | `<环境波折/归档>` | 重试/attempt/归档/曲内静音/OCR 漏读处理等 |
 | `<裁判结论>` | `judge-s2.md` 判决（PASS/FAIL + 非阻断建议）与回填 |
