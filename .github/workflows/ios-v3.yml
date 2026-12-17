@@ -193,6 +193,8 @@ jobs:
           discover.mkdir(parents=True, exist_ok=True)
           recognize = out / "recognize"
           recognize.mkdir(parents=True, exist_ok=True)
+          heartbeat = out / "heartbeat"
+          heartbeat.mkdir(parents=True, exist_ok=True)
           player_wanted = ("player-cover", "player-lyrics")
           # M7-S1 识曲：结果卡/其它版本/无匹配/无权限/历史/聆听（attachScreen 名→英文 slug）。
           recognize_wanted = {
@@ -221,6 +223,25 @@ jobs:
               "发现-深色-S2模块": "dark-s2",
               "发现-模块顺序": "modules-order",
               "发现-缓存首帧": "cached-first-frame",
+          }
+          # M7-S2 心动：理由条/队列即将播放/不感兴趣/设置心动组/冷启动热榜/降级提示（attachScreen 名→英文 slug）。
+          heartbeat_wanted = {
+              "心动-切入模式": "mode-switch",
+              "心动-首推荐理由": "reason-first",
+              "心动-第二首理由": "reason-second",
+              "心动-队列即将播放": "queue-upcoming",
+              "心动-队列upcoming-移出前": "upcoming-before-remove",
+              "心动-队列upcoming-移出后": "upcoming-after-remove",
+              "心动-更多菜单不感兴趣": "more-menu-dislike",
+              "心动-冷启动热榜理由": "cold-start-reason",
+              "心动-规划失败提示": "plan-failure-notice",
+              "心动-队尾停住": "tail-stop",
+              "心动-两次不感兴趣": "dislike-twice",
+              "设置-心动-重启后2首": "settings-count-2",
+              "设置-心动-恢复后0首": "settings-count-0",
+              "设置-心动-全是新歌": "settings-familiarity-new",
+              "设置-心动-约2首里1首旧": "settings-familiarity-old",
+              "设置-心动-计数与恢复": "settings-count-restore",
           }
           data = json.loads(manifest.read_text())
           exported = 0
@@ -253,6 +274,16 @@ jobs:
                   for want, slug in recognize_wanted.items():
                       if want in name:
                           dst = recognize / f"{slug}.png"
+                          shutil.copyfile(src, dst)
+                          try:
+                              subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
+                          except Exception as exc:  # noqa: BLE001
+                              print(f"sips skip {dst}: {exc}")
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in heartbeat_wanted.items():
+                      if want in name:
+                          dst = heartbeat / f"{slug}.png"
                           shutil.copyfile(src, dst)
                           try:
                               subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
