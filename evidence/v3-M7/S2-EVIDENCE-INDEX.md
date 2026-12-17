@@ -1,7 +1,7 @@
 # M7 片 2（心动模式）证据索引（**草稿 · 真机前**；真机后回填）
 
 > 状态：**真机前草稿（2026-12-17）**——S2 的代码/闸/单测/UI/真机清单/场景/取证工具/entry/selftest 已就绪；**真机轮次、`manifest.json`、`judge-s2.md` 在下一段（机主接手机）完成并回填**。本文件只建 S2 索引草稿，**不动 S1 证据**（`S1-EVIDENCE-INDEX.md`、`judge-s1*.md`、`manifest.json` 属 S1，S2 不覆盖）。
-> 被验代码：**`0ce2b1c2`**（分支 `v3/m5-library`；`9ee0b97e` S2 代码 + `0ce2b1c2` 仅 CI 截图导出；CI run `#71` 待回填）。被验 commit 后 `git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 应为空（证据提交只在 docs/tools/evidence）。
+> 被验代码：**`0ce2b1c2`**（分支 `v3/m5-library`；`9ee0b97e` S2 代码 + `0ce2b1c2` 仅 CI 截图导出；CI run `#71` 四 job 全绿）。被验 commit 后 `git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（真机前证据提交 `d140e83d` 只在 docs/tools/evidence）。**真机前证据提交：`d140e83d`（2026-12-18 02:20）**；真机段追加提交（device/heartbeat、最终 manifest、judge-s2）在其后，送判期间冻结。
 > 判据：`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8；真机清单 `docs/dev/v3-M7-S2-device-checklist.md`（v1.0 真机前定稿；真机后 §8 回填）；判决标准 `tools/dev/judge-v3.md`「判决标准（M7 片 2 心动…）」段；裁判请求 `judge-s2-request.md`（预设备）；追溯 `docs/requirements/FR-TRACE.md` M7 片 2 段（由 lead 回填）。
 > 真机证据目录：`evidence/v3-M7/device/heartbeat/{pre,h7_cold,prep,h4,h1,h2,h3,h5,h6,h8,cleanup,post,manual}/`；g25 日志 `evidence/v3-M7/g25-heartbeat-drill.log`；成品 `manifest.json` 由真机段生成（`--code-sha <被验 commit> --device-slices heartbeat`）。
 
