@@ -310,14 +310,16 @@
 9. **锁屏副标题「心动模式」未实现**（2026-12-17 发现）：`NowPlayingItem` 只有 title/artist/album/duration/position/isPlaying/artworkURL，`NowPlayingSystem` 不写副标题；FR-HB-001/FR-PLAY-009 均未要求锁屏显示模式名。**本轮不改 M3 共享契约**；真机 h5 改验「锁屏歌名/歌手随 6 首切换 + 音频 gap + 已关闭事件 + 重开顶栏=心动模式 + `Settings.playMode=heartbeat`」，缺口登记。
 10. **真机轮次/证据包/独立裁判**：下一段（机主接手机）。
 
-### 8.7 真机前停止线（本轮终点；到点停下叫机主接手机）
+### 8.7 真机前停止线（本轮终点；到点停下叫机主接手机）——**2026-12-18 02:20 已达成**
 
-1. S2 代码/测试/闸全部落地（判据先红后绿）；工作区（S2 范围）干净、commit 并 push；
-2. 本机 `bash tools/dev/verify.sh` 全绿：**21 闸 + 21 考试** + `swift test` 断言数 ≥ 新基线、0 skip + `check_pbxproj_v3.py` 通过；
-3. CI 四 job 全绿：gates / logic / simulator（既有 86 + 新增 `HeartbeatUITests` 0 失败）/ ipa；
-4. 真机准备就绪：`docs/dev/v3-M7-S2-device-checklist.md`、`tools/dev/scenarios/mtc/M7_HB_*.json`、`tools/dev/device_heartbeat_evidence.py` + `evidence_v3.py` S2 entry、`m7_s2_evidence_selftest.py`、`judge-v3.md` S2 段、`judge-s2-request.md`（预设备）；
-5. 文档回填：计划状态行、FR-TRACE M7-S2 段、架构 §4.14/§5.11/§6.2、S2 证据索引草稿；
-6. 停下向老板报告：CI run 号、本机判据、真机清单入口、需要机主做什么、未验项。
+1. ✅ S2 代码/测试/闸落地（判据先红后绿）：`fa0d47c8`（S2 全链）→ `9ee0b97e`（CI #69 recorder 竞态修复）→ `0ce2b1c2`（仅 workflow 截图导出，**被验代码**）；工作区 S2 范围干净、已 push；
+2. ✅ `bash tools/dev/verify.sh` 全绿：**21 闸 + 21 考试** + `swift test` **1093 / 0**（基线 933→1093，0 skip）+ pbxproj 114 对象/3 target；`evidence/v3-M7/{local-verify,gates,swift-test}.txt` 于被验 commit 后重生成；
+3. ✅ CI **#71**（`0ce2b1c2`，id `50103250900`）四 job 全绿：gates / logic（1093/0）/ simulator（**UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**，4686s；`HeartbeatUITests` 8 + `SettingsUITests` 11；16 张 `heartbeat/` 截图）/ ipa（`JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa` 4,511,112 B）；
+4. ✅ 真机准备就绪：`docs/dev/v3-M7-S2-device-checklist.md` v1.0、23 个 `M7_HB_*.json`（385 check id）、`device_heartbeat_evidence.py`（selftest 29 PASS）+ `evidence_v3.py` `device/heartbeat`（56 checks）+ `m7_s2_evidence_selftest.py`（62 PASS）、`judge-v3.md` S2 段、`judge-s2-request.md`（真机前定稿）；
+5. ✅ 文档回填：计划状态/§8、FR-TRACE M7-S2 段（8 行状态已回填 CI #71）、架构 §4.14/§5.11/§6.2、`S2-EVIDENCE-INDEX.md`、`manifest-pre-device-0ce2b1c2.json`（7 criteria 全 ok / ci ok）；证据提交 `d140e83d`、`911e5bf4`、`503078be`；
+6. ✅ 已停下向老板报告（02:20）：CI run 号/本机判据/清单入口/需要机主做什么/未验项；**等机主接手机**。
+
+**真机段入口（下一段）**：被验 `0ce2b1c2`；按 `v3-M7-S2-device-checklist.md` §1 顺序 `pre → h7_cold → prep(p1..p6) → h4/b → h4/a → h1(+relaunch) → h2 → h3(+restart/restore/restart2) → h5 → h6 → h8 → cleanup → post` → `evidence_v3.py --code-sha 0ce2b1c2 --device-slices heartbeat`（8 条 criteria）→ 填 `judge-s2-request.md`/索引 → 独立裁判 `judge-s2.md`；预算 ≤120 外部请求轮次；机主手动 4 类见 checklist §0.3（h5 锁屏录屏 ~22–28min、h6 飞行录屏 ~4–5min、清数据确认、prep 可选协助）。
 
 ### 8.8 关键锚点（旧版只读）
 - `ios/JZMusicHelper/Services/HeartbeatRules.swift`（571 行：参数/画像/打分/惩罚/MMR/理由/文案）；`HeartbeatEngine.swift`（859 行：召回/候选梯子/预取/降级/事件/不感兴趣）；`PlaybackRules.swift`（预取仅列表/随机）；`AudioPlayer.swift`（`heartbeatStartIndex`/`takeNext`/`planAndPlayHeartbeat`/`fallbackFromQueue`/`dislikeCurrentSong`）；`NowPlayingView.swift`（理由条/菜单/队列即将播放）；`SettingsView.swift`（滑杆/计数/恢复）。
