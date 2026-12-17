@@ -23,4 +23,6 @@
 # + Domain 心动 74（Engine 38 / 真实 PlaybackEngine 端到端 8 / Recorder 10 / Store 6 / Collector 4
 #   + LibraryStore 搜索日期 7 + LibraryDataAdmin 1）
 # + 播放契约 40（PlaybackEngine +29 含用户意图/乱序竞态 12 条 / PlaybackReducer +8 / PlaybackQueue +1 / PrefetchRules 2）；0 skip。
-min_tests=1092
+# 2026-12-18 CI #69 logic macOS 实测 HeartbeatPlayRecorder stop 与在途 handle 交错（stop 后迟到更新重开 open）：
+# 修 `handle`/`start` 的 started 守卫 + 确定性回归 `testStopDuringInFlightRecordDoesNotReopenOpenEvent` = 1093（实测 1093）。
+min_tests=1093

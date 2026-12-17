@@ -688,5 +688,79 @@ final class HeartbeatPlayRecorderTests: XCTestCase {
         XCTAssertEqual(events[0].listenedSeconds, 100)
         await recorder.stop()
     }
+
+    /// 回归（2026-12-18 CI logic macOS 实测）：stop 与在途 handle 交错时，迟到更新不得重新开 open 事件
+    /// （否则 stop 后 hasOpenEvent 恒真，后续更新还会多写一条事件）。用挂起 append 把竞态变成确定性窗口。
+    func testStopDuringInFlightRecordDoesNotReopenOpenEvent() async {
+        let a = HeartbeatFixtures.track("ga", duration: 200)
+        let b = HeartbeatFixtures.track("gb", duration: 200)
+        let playback = FakeHeartbeatPlayback(queue: [a, b], index: 0, mode: .repeatAll)
+        let base = HeartbeatSignalStore(files: HeartbeatMemoryFiles())
+        let gated = GatedHeartbeatStore(base: base)
+        let recorder = HeartbeatPlayRecorder(playback: playback, store: gated,
+                                             clock: { HeartbeatFixtures.baseNow })
+        await recorder.start()
+        _ = await hasOpen(recorder)
+        await playback.tick(40, duration: 200)
+        await playback.update(phase: .playing, position: 40, duration: 200)
+        _ = await waitUntil { await recorder.openPosition == 40 }
+
+        // 切曲：handle 先关旧事件 → append 被闸住；此时 stop 并放行。
+        await playback.send(.command(.next))
+        let entered = await waitUntil { await gated.appendEntered }
+        XCTAssertTrue(entered, "换曲关闭事件未进入 append")
+        await recorder.stop()
+        await gated.releaseAppend()
+        try? await Task.sleep(for: .milliseconds(80))
+
+        let events = await base.events()
+        XCTAssertEqual(events.count, 1, "只应有关闭的那一条")
+        let open = await recorder.hasOpenEvent
+        XCTAssertFalse(open, "stop 后迟到更新不得重新开事件")
+        await recorder.stop()
+    }
+}
+
+/// 测试用：让第一次 `append` 在挂起处等待，制造「stop 与在途记录交错」的确定性窗口。
+private actor GatedHeartbeatStore: HeartbeatSignalStoring {
+    private let base: HeartbeatSignalStore
+    private var gateArmed = true
+    private var released = false
+    private var releaseWaiter: CheckedContinuation<Void, Never>?
+    private(set) var appendEntered = false
+
+    init(base: HeartbeatSignalStore) { self.base = base }
+
+    func append(_ event: HeartbeatPlayEvent) async {
+        if gateArmed {
+            gateArmed = false
+            appendEntered = true
+            if !released {
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                    if released {
+                        continuation.resume()
+                    } else {
+                        releaseWaiter = continuation
+                    }
+                }
+            }
+        }
+        await base.append(event)
+    }
+
+    func releaseAppend() {
+        released = true
+        releaseWaiter?.resume()
+        releaseWaiter = nil
+    }
+
+    func events() async -> [HeartbeatPlayEvent] { await base.events() }
+    func dislikedSongs() async -> Set<TrackID> { await base.dislikedSongs() }
+    func dislikedArtists() async -> Set<String> { await base.dislikedArtists() }
+    func dislike(track: TrackID, artist: String?) async {
+        await base.dislike(track: track, artist: artist)
+    }
+    func restoreDislikes() async { await base.restoreDislikes() }
+    func dislikedCount() async -> Int { await base.dislikedCount() }
 }
 

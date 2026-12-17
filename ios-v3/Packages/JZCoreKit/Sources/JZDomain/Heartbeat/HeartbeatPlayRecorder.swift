@@ -45,6 +45,8 @@ public actor HeartbeatPlayRecorder {
         let initial = await playback.snapshot()
         await handle(initial)
         let stream = await playback.updates()
+        // stop 可能在 start 的 await 期间被调用：已停就不再挂订阅（否则 stop 后仍会被更新重新开事件）。
+        guard started else { return }
         subscription = Task { [weak self] in
             for await state in stream {
                 guard let self else { return }
@@ -71,6 +73,9 @@ public actor HeartbeatPlayRecorder {
     // MARK: - 状态折叠
 
     private func handle(_ state: PlaybackState) async {
+        // 已 stop：取消订阅后仍可能有一条在途/缓冲的更新抵达——忽略，绝不在 stop 后重新开事件
+        // （2026-12-18 CI logic macOS 实测：stop 与在途 handle 交错，open 被重新置回导致 hasOpenEvent 恒真）。
+        guard started else { return }
         switch state.phase {
         case .idle, .failed:
             // 停止/失败：关闭当前事件（未播完）。
@@ -91,6 +96,7 @@ public actor HeartbeatPlayRecorder {
             if existing.track.id != current.id {
                 // 换曲：按上一首的观测关闭，再为当前曲开新事件。
                 await closeOpen(completed: Self.completion(of: existing))
+                guard started else { return }
                 open = Self.makeOpen(track: current, position: position, duration: duration,
                                      at: clock())
                 return
@@ -98,6 +104,7 @@ public actor HeartbeatPlayRecorder {
             if Self.isRestart(phase: state.phase, position: position, existing: existing) {
                 // 同曲重新起播（单曲循环 / 手动重播）：上一事件结束，开新事件。
                 await closeOpen(completed: Self.completion(of: existing))
+                guard started else { return }
                 open = Self.makeOpen(track: current, position: position, duration: duration,
                                      at: clock())
                 return
