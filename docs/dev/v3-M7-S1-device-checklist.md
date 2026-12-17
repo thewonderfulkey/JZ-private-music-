@@ -268,11 +268,11 @@ py -3.14 tools/dev/mtc_runner.py --outdir evidence/v3-M7/device/recognize/r7 `
 py -3.14 tools/dev/device_recognize_evidence.py --ui-diff-json evidence/v3-M7/device/recognize/r7/mini-toggle-pause.json `
   --shot-a evidence/v3-M7/device/recognize/r7/m7-r7-02-playing.png `
   --shot-b evidence/v3-M7/device/recognize/r7/m7-r7-04-listening-paused.png `
-  --region 0.76,0.84,0.87,0.92 --note "MiniPlayer 播放/暂停图标区：播放中→采集暂停（暂停图标→播放图标）"
+  --region 0.756,0.846,0.790,0.874 --note "MiniPlayer 播放/暂停图标区：播放中→采集暂停（暂停图标→播放图标）"
 py -3.14 tools/dev/device_recognize_evidence.py --ui-diff-json evidence/v3-M7/device/recognize/r7/mini-toggle-resume.json `
   --shot-a evidence/v3-M7/device/recognize/r7/m7-r7-04-listening-paused.png `
   --shot-b evidence/v3-M7/device/recognize/r7/m7-r7-10-playing-again.png `
-  --region 0.76,0.84,0.87,0.92 --note "MiniPlayer 图标区：采集取消后→再播（播放图标→暂停图标）"
+  --region 0.756,0.846,0.790,0.874 --note "MiniPlayer 图标区：采集取消后→再播（播放图标→暂停图标）"
 py -3.14 tools/dev/device_kill_app.py
 py -3.14 tools/dev/device_recognize_evidence.py --snapshot-json evidence/v3-M7/device/recognize/r7/snapshot.json
 
@@ -349,7 +349,7 @@ py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 099da8fb `
 | 播放页模式按钮坐标 | `tap (0.14, 0.86)` | r8 四模式循环 | 看 `m7-r1-08-player.png`；控制行在底部「播放列表」按钮上方 |
 | 播放页/诊断/导航返回 | `(0.107, 0.104)`（播放页收起，M6 实测）；`(0.08, 0.09)`（导航栏左上返回） | r1/r2/r7/r8/r5 | 截图校准；若播放页收起用 `(0.107,0.104)` 不稳，改 `tap_text` 不可行（图标）→ 坐标微调 |
 | MiniPlayer 区域 | `expect_var region [0.0, 0.80, 0.80, 0.96]`；打开播放页 `tap (0.30, 0.84)` | r1/r2/r6a/r7/r8 | M6 D14b 实测 0.30,0.84；MiniPlayer 在 Tab 栏上方 |
-| r7 图标区 region | `--region 0.76,0.84,0.87,0.92`（阈值 0.02；默认值） | r7 两份 ui-diff | 看 `m7-r7-02-playing.png`/`-04-listening-paused.png`；只圈 MiniPlayer 右边播放/暂停按钮（**别包含顶部进度条/最右下一首**，进度条在动会污染差分）；`changed_ratio` 应远大于 0.02；若图标位置随机型/布局偏 → 按截图回填 region |
+| r7 图标区 region | `--region 0.756,0.846,0.790,0.874`（阈值 0.02；工具默认值已收紧） | r7 两份 ui-diff | 看 `m7-r7-02-playing.png`/`-04-listening-paused.png`；只圈 MiniPlayer 右边播放/暂停按钮（**别包含顶部进度条/最右下一首**，进度条在动会污染差分）；`changed_ratio` 应远大于 0.02；若图标位置随机型/布局偏 → 按截图回填 region |
 | 队列行区域 | `expect_var region [0.0, 0.16, 1.0, 0.92]` | r2/r6a | 队列 sheet 列表在 header 下方；全屏 OCR 也会命中 |
 | `r5` 数据/识曲设置滚动 | `scroll_to 聆听时长` 后小滑 `0.66→0.52` | r5/r8/cleanup | 防止「聆听时长」贴底导致分段控件在屏外 |
 | 诊断页条数/行高 | 全屏 OCR `recognize.*`；必要时 `region [0.0, 0.15, 1.0, 0.80]` | r1/r5/d16 | 诊断条目等宽小字；整屏 OCR 应可读；若漏字 → 对 `m7-r5-09-diagnostics.png` 加 region 放大重跑该 expect（或看截图人工核对，但 `r5-diag-*` 不降级） |
@@ -546,7 +546,7 @@ py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 099da8fb `
 - **提交/CI（2026-12-17 00:40）**：产品修复 `2391140b`；工具校准 `14377c35`、`e8f7ffa3`（tap_var / r8 target_y / r3b 诊断页 expect）；`local-verify/gates/swift-test`（927/0、20 闸+20 考试）与 G24 演练（HEAD=`2391140b`，169.5s）已按新 commit 重生成；CI #67（head=`2391140b`）gates/logic/ipa success，simulator UI 测试运行中（已知慢 ~65-80min）。
 - **待**：CI simulator 绿 → 取新包签名 → **新包整套真机轮次（含 r3c/r4 手动录屏；需老板新批预算）** → manifest → 独立裁判。旧 `r3b_silent/` 第 4 次留档已复制到 `attempt4-nomatch/` 再重跑；r3b 场景已加诊断页 5 条 expect（`r3b-diag-capture`/`r3b-diag-early`/`r3b-diag-skip-silent`/`r3b-diag-no-kugou`/`r3b-diag-no-netease`）→ 新 build 真机直接证明「静音 0 通道请求 + capture 统计入诊断」。
 
-### 8.7 r3b 二次标定与修复（2026-12-17；被验代码待回填）
+### 8.7 r3b 二次标定与修复（2026-12-17；被验代码 `efc6607c`）
 
 **2391140b 真机自动轮（2026-12-17 01:33–01:45）**：新包 `JZ 音乐_2.5.0_20261217013314.ipa`（CI #67 未签名包签名）装好、基线干净（`pre`：识曲历史 0/搜索 0/最近 0/12 秒/system/收藏 `你比从前快乐`/旧版未变/音频干净）；自动轮 **r1 28/28**（早命中 `晴天/周杰伦`、仅酷狗、历史 `[晴天]`）、**r2 29/29**（主结果/其它版本队列）、**r3a 11/11**（白噪声→`这次没听出来`）全 PASS；完整识别 3 次。
 
@@ -559,6 +559,7 @@ py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 099da8fb `
 - **诊断标定行**：`recognize.capture:`（录满）与新增 `recognize.capture.early:`（6s 早问前）都记 `peak=…,rms=…,active=…,wmed=…,wmax=…,act0.004=…,act0.010=…,act0.020=…`（探针门槛在 `RecognizePolicies.silenceCalibrationThresholds`，只用于诊断、不参与判定）；全部字段进内存 ring、不落盘。下次真机直接看 `wmed/wmax` 与各 `act*` 落在哪两档之间；早问画像让 r1/r2（早命中）也能读到真实外放数字。
 - **单测（判据先红 → 绿）**：`RecognizeSilenceTests` 9→13（新增：安静底噪+0.02 级瞬态仍太小声[复刻 r3b 实测画像]、2s 小音量人声不误判、窗口分布/多门槛分离、诊断字段固定且自包含；阈值断言改 0.010）；`RecognizeEngineTests` +1（`testQuietRoomCalibrationProfileSkipsChannelsAndRecordsDistribution`：0.0052 底噪 → 6s/12s 均静音、0 通道请求、两套画像 `act0.004=11.00`/`act0.010=0.00`）；`testEarlyKugouHitStopsAtSixSecondsAndSkipsNetease`/`testTooQuietFailsAndThresholdBoundaryPasses` 补早问/满时长画像断言；`RecognizeRulesTests` 钉 `silenceCalibrationThresholds`。基线 927→933。
 - **影响面**：只动识曲静音判定与诊断；采集/通道/结果闸/队列/历史/UI/文案/其它模块未动；demo `quiet`（幅度 16/32768≈0.0005）仍判太小声、`normal`（0.25）仍可识别；r3b 场景 JSON 未改（20 条判据不变）。
-- **提交/CI**：待回填（本轮产品 commit、CI run、IPA）。
-- **新 build 真机**：待回填（老板批新 build 完整识别预算 **12 次**；r3b 静音预期 **0 通道请求** + 两套画像；`dark`/`d16` 仍 skipped；整套重跑含 r3c/r4 手动录屏）。
+- **工具校准（不改产品代码）**：`32fc03b3`——`M7_REC_R5.json` 的 `m7-r5-09-scroll-diag-events` 由 `scroll_to "recognize."` 改为 `scroll_to "recognize.early.kugou"` + `target_y=0.60,tol=0.08`：诊断行加长后（`capture` 3 行 + `capture.early` 3 行）6s 早问行被顶到屏外，原 `scroll_to "recognize."` 在首屏即命中不再滚动；判据 id/条数不变。
+- **提交/CI（2026-12-17）**：产品 commit **`efc6607c`**（branch `v3/m5-library`，12:21:37+08:00）；本机证据按新 commit 重生成：`local-verify.txt` 12:27（`swift test` 933/0、基线 933、20 闸 + 20 考试、判据全过）、`gates.txt` 12:30（40 项 159.2s + pbxproj 108 对象/3 target）、`swift-test.txt` 12:27、`g24-recognize-drill.log` 12:32（HEAD=`efc6607c`，116.6s，M1–M4 预期红 +「G24 变异演练通过」）；**CI #68**（run id 49975067562，head=`efc6607c`）：**四 job 全 success**（gates / logic / simulator / ipa；simulator 13:37 完成）；UI **86 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（3628.0s）；IPA `JZ-Music-v2.5.0-efc6607-r68-ios-unsigned.ipa`（4,162,462B，2.5.0(1)）已取回 `evidence/v3-M7/ipa/`；6 张识曲截图在 `simulator/evidence-v3-shots/recognize/`；`manifest-pre-device.json` 的 6 criteria + ci 全绿。
+- **新 build 真机**：待回填（老板批新 build 完整识别预算 **12 次**；r3b 静音预期 **0 通道请求** + 两套画像；`dark`/`d16` 仍 skipped；整套重跑含 r3c/r4 手动录屏）。旧 build `2391140b` 真机证据已归档 `evidence/v3-M7/device/recognize-2391140b/`（不再作为新 build 证据）。
 

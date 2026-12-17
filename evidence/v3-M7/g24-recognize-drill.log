@@ -1,30 +1,30 @@
-# G24 变异演练 2026-12-16T15:51:26+00:00
-仓库：/mnt/d/Projects/Private_music_drill
-HEAD：2391140b  branch=HEAD
+# G24 变异演练 2026-12-17T04:30:04+00:00
+仓库：/mnt/d/Projects/Private_music
+HEAD：efc6607c  branch=v3/m5-library
 Python：3.12.3  swift：/home/zhou/swift/usr/bin/swift
 模式：G24 + 目标单测
-副本：/mnt/d/Projects/Private_music_drill/build/g24-drill（不碰真实工作树；其他 Agent 可继续写）
+副本：/mnt/d/Projects/Private_music/build/g24-drill（不碰真实工作树；其他 Agent 可继续写）
 说明：变异只发生在副本里；每个变异后还原并校验副本内 sha；日志写回仓库 evidence/。
 
 ── M1 RecognizeRules 去掉身份/版本闸 + RecognizePolicies 去掉 5s 时长闸绑定 ──
     目标：ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeRules.swift（副本；原 sha 66cb8ee2ef6c…）
     已注入变异（22267→22088 字节）
-    目标：ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RecognizePolicies.swift（副本；原 sha df6be0c1dcbd…）
-    已注入变异（2508→2543 字节）
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RecognizePolicies.swift（副本；原 sha 01948e5cbf89…）
+    已注入变异（2814→2849 字节）
     ✔ G24 红（exit=1；命中 G24 / 5s 时长闸 / DurationTolerance.recognizePrimary / R2e）
       ❌ [G24] 识曲第二源与隐私 未通过：1 处（扫描 290 个 Swift 文件）
       ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeRules.swift:1: [G24] 识曲规则文件缺少 5s 时长闸 —— 必须含 `DurationTolerance.recognizePrimary`，或经 `RecognizePolicies.durationTolerance` 引用且该策略在 `JZCore/Policies/RecognizePolicies.swift` 中绑定为 `DurationTolerance.recognizePrimary`；不得放宽或绕过时长闸（FR-REC-004 / D-01 / G24 R2e）；确需特例请在第 1 行标 // gate-g24-ok 并写理由
     · 跑单测红：swift test --filter RecognizeRulesTests（期望 testResolveDurationGateBoundaryAtFiveSeconds 失败）
     ✔ 单测红（exit=1；testResolveDurationGateBoundaryAtFiveSeconds 失败）
-      Executed 8 tests, with 0 failures (0 unexpected) in 0.081 (0.081) seconds
-      Test Case 'RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds' started at 2026-12-16 23:53:46.746
-      /mnt/d/Projects/Private_music_drill/build/g24-drill/ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeRulesTests.swift:125: error: RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds : XCTAssertEqual failed: ("nil") is not equal to ("Optional(JZCore.DisplayedTrack(id: JZCore.TrackID(platform: "qq", raw: "t1"), title: "晴天", artists: ["周杰伦"], album: "", duration: 274.0, coverURL: nil, platform: JZCore.MusicPlatform.qq))") -
-      /mnt/d/Projects/Private_music_drill/build/g24-drill/ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeRulesTests.swift:130: error: RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds : XCTAssertEqual failed: ("nil") is not equal to ("Optional(JZCore.DisplayedTrack(id: JZCore.TrackID(platform: "qq", raw: "t1"), title: "晴天", artists: ["周杰伦"], album: "", duration: 264.0, coverURL: nil, platform: JZCore.MusicPlatform.qq))") -
-      Test Case 'RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds' failed (0.002 seconds)
-      Executed 56 tests, with 6 failures (0 unexpected) in 0.146 (0.146) seconds
-      Executed 64 tests, with 6 failures (0 unexpected) in 0.227 (0.227) seconds
+      Executed 8 tests, with 0 failures (0 unexpected) in 0.095 (0.095) seconds
+      Test Case 'RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds' started at 2026-12-17 12:31:35.028
+      /mnt/d/Projects/Private_music/build/g24-drill/ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeRulesTests.swift:125: error: RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds : XCTAssertEqual failed: ("nil") is not equal to ("Optional(JZCore.DisplayedTrack(id: JZCore.TrackID(platform: "qq", raw: "t1"), title: "晴天", artists: ["周杰伦"], album: "", duration: 274.0, coverURL: nil, platform: JZCore.MusicPlatform.qq))") -
+      /mnt/d/Projects/Private_music/build/g24-drill/ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RecognizeRulesTests.swift:130: error: RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds : XCTAssertEqual failed: ("nil") is not equal to ("Optional(JZCore.DisplayedTrack(id: JZCore.TrackID(platform: "qq", raw: "t1"), title: "晴天", artists: ["周杰伦"], album: "", duration: 264.0, coverURL: nil, platform: JZCore.MusicPlatform.qq))") -
+      Test Case 'RecognizeRulesTests.testResolveDurationGateBoundaryAtFiveSeconds' failed (0.001 seconds)
+      Executed 56 tests, with 6 failures (0 unexpected) in 0.044 (0.044) seconds
+      Executed 64 tests, with 6 failures (0 unexpected) in 0.138 (0.138) seconds
     ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZCore/RecognizeRules.swift（sha 66cb8ee2ef6c… 一致）
-    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RecognizePolicies.swift（sha df6be0c1dcbd… 一致）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RecognizePolicies.swift（sha 01948e5cbf89… 一致）
   ✔ M1 RecognizeRules 去掉身份/版本闸 + RecognizePolicies 去掉 5s 时长闸绑定：预期红成立
 
 ── M2 Features 直接构造 SearchEngine（UI 自己搜索） ──
@@ -44,12 +44,12 @@ Python：3.12.3  swift：/home/zhou/swift/usr/bin/swift
   ✔ M3 采集写入 AVAudioFile（录音落盘）：预期红成立
 
 ── M4 JZDomain/Recognize 混入 DemoRecognize（demo 渗进产品层） ──
-    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine.swift（副本；原 sha cf3ac3d92242…）
-    已注入变异（13457→13519 字节）
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine.swift（副本；原 sha c440d5e854fe…）
+    已注入变异（13708→13770 字节）
     ✔ G24 红（exit=1；命中 DemoRecognize / G24 R7）
-      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine.swift:336: [G24] 产品包内出现 demo/调试词根 `DemoRecognize` —— 识曲测试夹具与调试环境变量只许放 `ios-v3/App`、`ios-v3/UITests`、`**/Tests/**`（`DemoRecognize` / `JZ_RECOGNIZE_*`）；即使 `#if DEBUG` 也不许渗进产品层（计划 S1-11 / G24 R7）；确需特例请在同一行标 // gate-g24-ok 并写理由
-    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine.swift（sha cf3ac3d92242… 一致）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine.swift:340: [G24] 产品包内出现 demo/调试词根 `DemoRecognize` —— 识曲测试夹具与调试环境变量只许放 `ios-v3/App`、`ios-v3/UITests`、`**/Tests/**`（`DemoRecognize` / `JZ_RECOGNIZE_*`）；即使 `#if DEBUG` 也不许渗进产品层（计划 S1-11 / G24 R7）；确需特例请在同一行标 // gate-g24-ok 并写理由
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/RecognizeEngine.swift（sha c440d5e854fe… 一致）
   ✔ M4 JZDomain/Recognize 混入 DemoRecognize（demo 渗进产品层）：预期红成立
 
 说明：M1 的 G24 R2e 红 + RecognizeRulesTests 红均已验证；M2/M3/M4 只验 G24（UI/隐私/夹具的其余行为层由 RecognizeRulesTests、RecognizeUITests 与真机 D-REC 保证，不在本演练执行）。
-✅ G24 变异演练通过（M1,M2,M3,M4 预期红；用时 169.5s）
+✅ G24 变异演练通过（M1,M2,M3,M4 预期红；用时 116.6s）
