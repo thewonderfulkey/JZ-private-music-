@@ -3310,6 +3310,1251 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     }
 
 
+# ════════════════════════════════════════════════════════════════════════════════════
+# M7 片 3 助眠真机（D-S01..D-S11；FR-SLEEP-001~008；S3-13）
+# ════════════════════════════════════════════════════════════════════════════════════
+
+SLEEP_ROUND_MINIMUMS = {
+    "pre": 1,
+    "d_s01": 12,
+    "d_s02": 20,
+    "d_s03": 13,
+    "d_s03_relaunch": 8,
+    "d_s04": 38,
+    "d_s04_lock/setup": 10,
+    "d_s04_lock/diag": 5,
+    "d_s05": 15,
+    "d_s05_clean": 18,
+    "d_s06": 14,
+    "d_s06_lock/setup": 8,
+    "d_s06_lock/diag": 5,
+    "d_s07": 16,
+    "d_s07/lock_diag": 12,
+    "d_s08/setup": 8,
+    "d_s08/diag": 6,
+    "d_s10": 10,
+    "d_s11": 30,
+    "d_s11/lock_diag": 2,
+    "cleanup": 26,
+}
+# 可选轮：D-S09（U13 源可达性/许可探针；默认**不做**——需老板先批预算，不联网/不默认执行）。
+SLEEP_OPTIONAL_MINIMUMS = {"d_s09": 1}
+
+# 必选快照（全部含 captured_at；带显式 parse_error / sleep_assets 可读性）。
+SLEEP_REQUIRED_SNAPSHOTS = (
+    "pre/snapshot.json", "pre/snapshot_after.json",
+    "d_s03/snapshot.json", "d_s03_relaunch/snapshot.json",
+    "d_s05/snapshot.json", "d_s05_clean/snapshot.json",
+    "d_s06/snapshot.json", "d_s06_lock/snapshot.json",
+    "d_s08/before.json", "d_s08/snapshot.json",
+    "d_s10/snapshot.json", "d_s11/snapshot.json",
+    "post/snapshot.json",
+)
+# 必选诊断（截图 OCR 或诊断页「复制全部」精确文本；`diag-ocr.json` 文件名沿用 S2 口径，
+# 内部 `source` 字段区分 `mtc_probe.ocr_items` / `clipboard(复制全部)`）。
+SLEEP_REQUIRED_DIAGS = (
+    "d_s02/diag-ocr.json",
+    "d_s03/diag-ocr.json",
+    "d_s03_relaunch/diag-ocr.json",
+    "d_s04/diag-ocr.json",
+    "d_s04_lock/diag/diag-ocr.json",
+    "d_s05/diag-ocr.json",
+    "d_s05_clean/diag-ocr.json",
+    "d_s06/diag-ocr.json",
+    "d_s06_lock/diag/diag-ocr.json",
+    "d_s07/lock_diag/diag-ocr.json",
+    "d_s08/diag/diag-ocr.json",
+    "d_s10/diag-ocr.json",
+)
+# 机主/操作者手动报告：`{captured_at, case, operator, checks:[{id, ok, detail}]}`。
+SLEEP_REPORT_SPECS = {
+    "d_s02/manual-report.json": ("three_layers_audible", "per_layer_volume_audible",
+                                 "close_one_others_continue", "no_pops"),
+    "d_s04/manual-report.json": ("fade_gradual_30s", "stop_then_retained",
+                                 "paused_timer_no_fade"),
+    "d_s04_lock/manual-report.json": ("lock_fade_gradual_30s", "lock_ended_stopped"),
+    "d_s06/manual-report.json": ("no_overlap_music_then_sleep", "no_overlap_sleep_then_music",
+                                 "paused_resume_by_new_layer"),
+    "d_s06_lock/manual-report.json": ("lock_shows_sleep_owner",
+                                      "remote_playpause_controls_sleep",
+                                      "remote_next_prev_seek_ignored",
+                                      "no_overlap_sleep_owner",
+                                      "old_24110_no_music_restart"),
+    "d_s07/manual-report.json": ("background_continues", "lock_continues", "pause_retains"),
+    "d_s08/manual-report.json": ("downloaded_audible_in_airplane",
+                                 "undownloaded_offline_notice"),
+    "d_s10/manual-report.json": ("mp3_loop_no_click", "wav_loop_no_click",
+                                 "no_dropout_or_stop", "four_min_each"),
+    "d_s11/manual-report.json": ("music_owner_lock_shows_song", "remote_playpause_music_ok"),
+}
+SLEEP_REQUIRED_VIDEOS = ("manual/DS02.mov", "manual/DS04.mov", "manual/DS10.mov")
+SLEEP_AUDIO_SCAN_ROUNDS = ("d_s02", "d_s04", "d_s10")
+SLEEP_MIN_SHOTS = 60
+
+# 助眠 84 条里的分组（与 `SleepCatalog` 同源；证据侧只读核对）
+_SLEEP_RAIN_FILES = ("light-rain.mp3", "heavy-rain.mp3", "thunder.mp3", "rain-on-window.mp3",
+                     "rain-on-car-roof.mp3", "rain-on-umbrella.mp3", "rain-on-tent.mp3",
+                     "rain-on-leaves.mp3")
+_SLEEP_WAV_FILES = ("white-noise.wav", "pink-noise.wav", "brown-noise.wav")
+_SLEEP_BAD_KEYS = ("parse_error",)
+
+
+def _sleep_sha_ok(value) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def _sleep_share_ok(value) -> bool:
+    return isinstance(value, (int, float)) and (
+        abs(float(value) - 0.35) <= 0.006 or abs(float(value) - 0.30) <= 0.006)
+
+
+def _sleep_playback_quiesced(snapshot: dict) -> bool:
+    """断言启动不会自动续播：`position < 3s` / 无断点 / 已自然播完。"""
+    pb = snapshot.get("playback_snapshot") or {}
+    if pb.get("present") is False:
+        return True
+    position = pb.get("position")
+    if position is None:
+        return True
+    if pb.get("completed_naturally") is True:
+        return True
+    try:
+        return float(position) < 3.0
+    except (TypeError, ValueError):
+        return False
+
+
+def _sleep_data_unchanged(before: dict, after: dict) -> dict:
+    """对比音乐侧数据（收藏 / 下载记录 / 搜索 / 最近 / 识曲 / 心跳事件 / 旧版 / 播放位置）。
+
+    返回各项布尔；调用方按「睡眠轮次」或「回归轮次」选择要用的项。
+    """
+    def fav(s):
+        return (s.get("favorites") or {}).get("titles") or []
+
+    def music_dl(s):
+        section = s.get("downloads") or {}
+        return section.get("count"), section.get("completed_count")
+
+    def legacy_key(s):
+        section = s.get("legacy") or {}
+        return (section.get("downloads_sha256"), section.get("legacy_record_count"),
+                tuple(sorted((section.get("file_counts") or {}).items())))
+
+    return {
+        "favorites": fav(before) == fav(after),
+        "downloads": music_dl(before) == music_dl(after),
+        "search": (before.get("search_history") or {}).get("count")
+                  == (after.get("search_history") or {}).get("count"),
+        "recent": (before.get("recent_plays") or {}).get("count")
+                  == (after.get("recent_plays") or {}).get("count"),
+        "recognize": (before.get("recognize_history") or {}).get("count")
+                     == (after.get("recognize_history") or {}).get("count"),
+        "legacy": legacy_key(before) == legacy_key(after),
+        "disliked": ((before.get("heartbeat") or {}).get("disliked_songs_count"),
+                     (before.get("heartbeat") or {}).get("disliked_artists_count"))
+                    == ((after.get("heartbeat") or {}).get("disliked_songs_count"),
+                        (after.get("heartbeat") or {}).get("disliked_artists_count")),
+    }
+
+
+def device_sleep_entry(root: Path, evidence: Path) -> dict:
+    """M7 片 3 助眠真机走查（FR-SLEEP-001~008 / S3-13；D-S01..D-S11）。
+
+    轮次在 `device/sleep/`（清单 §1/§5 一一对应）。checks 名与清单 §5 一一对应；
+    `first_captured_at`（全部轮次/快照/诊断/手动报告/audio-scan 的最早 captured_at）挂到 `log_mtime`，
+    由 `main()` 时间顺序铁律强制 ≥ code commit_time。S3 未跑/缺文件时 `main()` 留红占位（不假绿）。
+    """
+    base = evidence / "device" / "sleep"
+    issues: list[str] = []
+    runs: dict[str, dict] = {}
+    manifests: dict[str, dict] = {}
+
+    for name, minimum in list(SLEEP_ROUND_MINIMUMS.items()) + list(SLEEP_OPTIONAL_MINIMUMS.items()):
+        optional = name in SLEEP_OPTIONAL_MINIMUMS
+        path = base / name / "manifest.json"
+        if not path.is_file():
+            if optional:
+                if (base / name).is_dir():
+                    issues.append(f"可选轮 {name} 目录存在但缺 manifest.json")
+                continue
+            issues.append(f"缺 {name}/manifest.json")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001 - 坏文件要报红，不静默
+            issues.append(f"{name}/manifest.json 解析失败：{exc}")
+            continue
+        manifests[name] = payload
+        results = payload.get("results", [])
+        failed = [row for row in results if not row.get("ok")]
+        runs[name] = {"verdict": payload.get("verdict"),
+                      "passed": len(results) - len(failed), "total": len(results),
+                      "captured_at": payload.get("captured_at"), "optional": optional}
+        if payload.get("verdict") != "PASS":
+            issues.append(f"{name} 轮 verdict != PASS")
+        if len(results) < minimum:
+            issues.append(f"{name} 轮判据少于 {minimum} 条（实际 {len(results)}）")
+        if failed:
+            issues.append(f"{name} 轮有 {len(failed)} 条判据没过：{failed[0].get('id')}")
+        if _parse_captured(payload.get("captured_at")) is None:
+            issues.append(f"{name}/manifest.json 缺可解析的 captured_at")
+
+    def json_file(relative: str, *, required: bool = True, kind: str = "文件") -> dict:
+        path = base / relative
+        if not path.is_file():
+            if required:
+                issues.append(f"缺 device/sleep/{relative}（{kind}）")
+            return {}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"device/sleep/{relative} 解析失败：{exc}")
+            return {}
+        if required and _parse_captured(payload.get("captured_at")) is None:
+            issues.append(f"device/sleep/{relative} 缺可解析的 captured_at")
+        return payload
+
+    snaps = {relative: json_file(relative, kind="快照") for relative in SLEEP_REQUIRED_SNAPSHOTS}
+    diags = {relative: json_file(relative, kind="诊断") for relative in SLEEP_REQUIRED_DIAGS}
+    reports = {relative: json_file(relative, kind="手动报告") for relative in SLEEP_REPORT_SPECS}
+    audio_scans = {f"{round_name}/audio-scan.json": json_file(f"{round_name}/audio-scan.json",
+                                                              kind="音频能量报告")
+                   for round_name in SLEEP_AUDIO_SCAN_ROUNDS}
+    clean_cache = json_file("cleanup/clean-cache.json", kind="清理报告")
+    optional_ran: list[str] = []
+    optional_skipped: list[str] = []
+    if "d_s09" in manifests:
+        optional_ran.append("d_s09")
+    else:
+        optional_skipped.append("d_s09")
+
+    def snap(relative: str) -> dict:
+        return snaps.get(relative) or {}
+
+    def diag(relative: str) -> dict:
+        return diags.get(relative) or {}
+
+    def sdiag(relative: str) -> dict:
+        return diag(relative).get("sleep") or {}
+
+    def owner(relative: str) -> dict:
+        return diag(relative).get("owner") or {}
+
+    def manifest_rows(name: str) -> dict[str, dict]:
+        payload = manifests.get(name) or {}
+        return {row.get("id"): row for row in payload.get("results", []) if isinstance(row, dict)}
+
+    def rows_ok(name: str, ids) -> bool:
+        rows = manifest_rows(name)
+        return bool(ids) and all(rows.get(rid, {}).get("ok") is True for rid in ids)
+
+    def rows_failed(name: str, ids) -> list[str]:
+        rows = manifest_rows(name)
+        return [rid for rid in ids if rows.get(rid, {}).get("ok") is not True]
+
+    def report(relative: str):
+        required = SLEEP_REPORT_SPECS[relative]
+        payload = reports.get(relative) or {}
+        rows = {}
+        for row in payload.get("checks") or []:
+            if isinstance(row, dict) and row.get("id"):
+                rows[row["id"]] = row
+        missing = [rid for rid in required if rid not in rows]
+        failed = [rid for rid in required if rid in rows and rows[rid].get("ok") is not True]
+        ok = not missing and not failed and payload.get("ok", True) is not False
+        return ok, missing, failed, payload
+
+    def report_ok(relative: str) -> bool:
+        return report(relative)[0]
+
+    def file_sha(relative: str):
+        path = base / relative
+        return sha256(path) if path.is_file() else None
+
+    def file_size(relative: str):
+        path = base / relative
+        return path.stat().st_size if path.is_file() else None
+
+    checks: dict[str, bool] = {}
+
+    def add(name: str, ok: bool) -> None:
+        checks[name] = bool(ok)
+
+    # ── 通用摘要 ─────────────────────────────────────────────────────────────────────
+    pre = snap("pre/snapshot.json")
+    pre_after = snap("pre/snapshot_after.json")
+    post = snap("post/snapshot.json")
+
+    def settings(s: dict) -> dict:
+        return s.get("settings") or {}
+
+    def values(s: dict) -> dict:
+        return settings(s).get("values") or {}
+
+    def sleep_assets(s: dict, area: str) -> dict:
+        return ((s.get("sleep_assets") or {}).get(area) or {})
+
+    def sleep_presets(s: dict) -> dict:
+        return s.get("sleep_presets") or {}
+
+    def heartbeat(s: dict) -> dict:
+        return s.get("heartbeat") or {}
+
+    def legacy(s: dict) -> dict:
+        return s.get("legacy") or {}
+
+    def playback(s: dict) -> dict:
+        return s.get("playback_snapshot") or {}
+
+    def caches(s: dict) -> dict:
+        return s.get("caches") or {}
+
+    # 静默后的参照基线：PRE 轮会把 S2 收尾的暂停断点自动续播（known side effect）→ 可能多 1 条心跳事件 /
+    # 1 条最近播放；随后纯助眠轮次以 `pre/snapshot_after.json` 为「音乐侧不变」参照（收藏/下载/旧版/搜索/识曲与 pre 相同）。
+    pre_ref = pre_after if pre_after.get("captured_at") else pre
+    pre_ref_hb = heartbeat(pre_ref)
+
+    # ── pre：S2 收尾干净基线 / 旧缓存记录 / 静默（不自动续播） ─────────────────────────
+    pre_settings = settings(pre)
+    pre_values = values(pre)
+    pre_favs = pre.get("favorites") or {}
+    pre_dl = pre.get("downloads") or {}
+    pre_hb = heartbeat(pre)
+    pre_legacy = legacy(pre)
+    pre_assets_dl = sleep_assets(pre, "downloads")
+    pre_assets_cache = sleep_assets(pre, "cache")
+    pre_caches = caches(pre)
+    pre_share = pre_values.get("heartbeatOldShare")
+
+    pre_baseline_ok = (
+        pre_settings.get("parse_error") is None
+        and pre_values.get("playMode") == "listLoop"
+        and pre_values.get("appearance") == "system"
+        and pre_values.get("recognizeSeconds") == 12
+        and _sleep_share_ok(pre_share)
+        and pre_favs.get("count") == 1 and pre_favs.get("titles") == ["你比从前快乐"]
+        and pre_dl.get("completed_count") == 0 and pre_dl.get("parse_error") is None
+        and (pre.get("search_history") or {}).get("count") == 0
+        and (pre.get("recent_plays") or {}).get("count") == 0
+        and (pre.get("recognize_history") or {}).get("count") == 0
+        and pre_hb.get("parse_error") is None and pre_hb.get("disliked_songs_count") == 0
+        and pre_hb.get("disliked_artists_count") == 0
+        and _sleep_sha_ok(pre_legacy.get("downloads_sha256"))
+        and (pre_legacy.get("legacy_record_count") or 0) > 0
+        and ((pre_legacy.get("file_counts") or {}).get("Download/Music") or 0) > 0
+        and pre_legacy.get("parse_error") is None
+        and all((pre.get(key) or {}).get("parse_error") is None for key in (
+            "settings", "favorites", "downloads", "search_history", "recent_plays",
+            "recognize_history", "heartbeat", "playback_snapshot", "sleep_presets",
+            "sleep_presets_backup", "legacy"))
+    )
+    add("pre_baseline", pre_baseline_ok)
+
+    pre_cache_ok = (
+        (pre_caches.get("discover") or {}).get("file_count") == 0
+        and (pre_caches.get("images") or {}).get("file_count") == 0
+        and (pre_caches.get("media") or {}).get("file_count") == 0
+        and (pre_caches.get("url_cache") or {}).get("present") is False
+    )
+    pre_sleep_clean = (
+        (sleep_presets(pre).get("count") == 0 and sleep_presets(pre).get("custom_count") == 0
+         and sleep_presets(pre).get("parse_error") is None
+         and (pre.get("sleep_presets_backup") or {}).get("parse_error") is None)
+        and not pre_assets_dl.get("unreadable") and not pre_assets_cache.get("unreadable")
+        and pre_assets_dl.get("stat_errors") == [] and pre_assets_cache.get("stat_errors") == []
+        and pre_assets_dl.get("audio_count") == 0
+        # 旧 `Caches/SleepSounds` 遗留缓存允许文件名不在 84 条目录里（旧版历史缓存；只记录、不据此判红；
+        # D-S05「清理播放缓存」会清掉，post 要求 0）；但读失败/stat 错要红。
+        and pre_assets_cache.get("stat_errors") == []
+        and pre_cache_ok
+    )
+    add("pre_sleep_clean", pre_sleep_clean)
+    pre_quiesced = (
+        _sleep_playback_quiesced(pre_after)
+        and _parse_captured(pre_after.get("captured_at")) is not None
+        and (settings(pre_after).get("values") or {}).get("playMode") == "listLoop"
+        and (pre_after.get("favorites") or {}).get("titles") == pre_favs.get("titles")
+        and (pre_after.get("sleep_presets") or {}).get("count") == 0
+        and (pre_after.get("heartbeat") or {}).get("disliked_songs_count") == 0
+        and rows_ok("pre", ("pre-discover",))
+    )
+    add("pre_quiesced", pre_quiesced)
+
+    # ── D-S01：入口 / 侧栏无占位 / 月亮入口 / 返回 ─────────────────────────────────────
+    d_s01_req = ("d_s01-sidebar-brand", "d_s01-sidebar-entry", "d_s01-sidebar-subtitle",
+                 "d_s01-tap-sleep-entry", "d_s01-sleep-presets", "d_s01-sleep-title",
+                 "d_s01-sleep-category-rain", "d_s01-sleep-card-nature",
+                 "d_s01-back-discover", "d_s01-moon-sleep", "d_s01-back2-discover")
+    add("d_s01_sidebar_entry", rows_ok("d_s01", d_s01_req))
+    add("d_s01_no_placeholder", rows_ok("d_s01", ("d_s01-no-placeholder-1",
+                                                   "d_s01-no-placeholder-2",
+                                                   "d_s01-no-placeholder-3")))
+
+    # ── D-S02：三层混音 / 单层音量（卡内+弹层）/ 关一层 / 全关 / 诊断 ───────────────────
+    d_s02 = sdiag("d_s02/diag-ocr.json")
+    d_s02_owner = owner("d_s02/diag-ocr.json")
+    d_s02_prepare = d_s02.get("prepare") or {}
+    d_s02_playable = d_s02.get("playable") or {}
+    d_s02_toggle = d_s02.get("toggle") or {}
+    add("d_s02_three_layers",
+        rows_ok("d_s02", ("d_s02-rain-category", "d_s02-playing-1", "d_s02-playing-2",
+                          "d_s02-playing-3", "d_s02-summary-3")))
+    add("d_s02_sheet_volume",
+        rows_ok("d_s02", ("d_s02-open-big-rain-sheet", "d_s02-sheet-volume-70",
+                          "d_s02-sheet-turnoff-label", "d_s02-sheet-download-button",
+                          "d_s02-sheet-done-button", "d_s02-sheet-volume-changed",
+                          "d_s02-sheet-done", "d_s02-open-thunder-sheet",
+                          "d_s02-thunder-sheet-volume-label",
+                          "d_s02-thunder-volume-changed", "d_s02-thunder-sheet-done")))
+    add("d_s02_close_one_layer",
+        rows_ok("d_s02", ("d_s02-playing-2-after-close", "d_s02-summary-2")))
+    add("d_s02_all_off", rows_ok("d_s02", ("d_s02-all-off",)))
+    d_s02_ok = (
+        set(("heavy-rain", "thunder", "rain-on-window")).issubset(set(d_s02_prepare.get("ok_ids") or []))
+        and d_s02_prepare.get("failed") == 0
+        and (d_s02_toggle.get("on") or 0) >= 3 and (d_s02_toggle.get("off") or 0) >= 3
+        and d_s02_playable.get("failed") == 0 and (d_s02_playable.get("total") or 0) >= 3
+        and (d_s02_owner.get("acquire") or {}).get("sleep", 0) >= 1
+        and (d_s02_owner.get("release") or {}).get("sleep", 0) >= 1
+        and (d_s02.get("mixer") or {}).get("total") == 0
+        and (d_s02.get("file") or {}).get("total") == 0
+    )
+    add("d_s02_diag", d_s02_ok)
+    ds02_video = "manual/DS02.mov"
+    ds02_audio = audio_scans.get("d_s02/audio-scan.json") or {}
+    ds02_env = ds02_audio.get("envelope") or {}
+    d_s02_recording = (
+        (base / ds02_video).is_file() and (file_size(ds02_video) or 0) >= 500_000
+        and ds02_audio.get("video_sha256") == file_sha(ds02_video)
+        and ds02_audio.get("video_bytes") == file_size(ds02_video)
+        and (ds02_env.get("audible_total_seconds") or 0) >= 12.0
+        and (ds02_env.get("audible_segments") or 0) >= 1
+    )
+    add("d_s02_recording", d_s02_recording)
+    add("d_s02_manual_ear", report_ok("d_s02/manual-report.json"))
+
+    # ── D-S03：内置组合 / 保存自定义（落盘）/ 重开应用 / 删除 ──────────────────────────
+    d_s03 = sdiag("d_s03/diag-ocr.json")
+    d_s03r = sdiag("d_s03_relaunch/diag-ocr.json")
+    d_s03_snap = snap("d_s03/snapshot.json")
+    d_s03r_snap = snap("d_s03_relaunch/snapshot.json")
+    s03_prepare = d_s03.get("prepare") or {}
+    s03_presets = sleep_presets(d_s03_snap)
+    s03r_presets = sleep_presets(d_s03r_snap)
+    s03_rainy_mix = (s03_presets.get("presets") or [{}])[0].get("mix") if s03_presets.get("presets") else []
+    s03_mix_expected = {"heavy-rain": 0.70, "thunder": 0.25, "rain-on-window": 0.45}
+    s03_mix_ok = (
+        isinstance(s03_rainy_mix, list) and len(s03_rainy_mix) == 3
+        and all(
+            any(abs(float(item.get("volume") or -1) - expected) <= 0.001
+                and item.get("sound_id") == sound_id for item in s03_rainy_mix if isinstance(item, dict))
+            for sound_id, expected in s03_mix_expected.items())
+    )
+    add("d_s03_builtin",
+        rows_ok("d_s03", ("d_s03-builtin-rainy-night", "d_s03-builtin-seaside",
+                          "d_s03-apply-rainy-night", "d_s03-builtin-playing-3",
+                          "d_s03-builtin-summary"))
+        and set(("heavy-rain", "thunder", "rain-on-window")).issubset(
+            set(s03_prepare.get("ok_ids") or []))
+        and (d_s03.get("mixer") or {}).get("total") == 0)
+    add("d_s03_saved",
+        rows_ok("d_s03", ("d_s03-tap-save-card", "d_s03-save-dialog-title",
+                          "d_s03-save-dialog-placeholder", "d_s03-tap-save-field",
+                          "d_s03-name-typed", "d_s03-save-confirm",
+                          "d_s03-custom-visible"))
+        and s03_presets.get("count") == 1 and s03_presets.get("custom_count") == 1
+        and [str(name).lower() for name in (s03_presets.get("names") or [])] == ["raintest"]
+        and s03_presets.get("parse_error") is None and s03_mix_ok
+        and (s03_presets.get("presets") or [{}])[0].get("valid") is True
+        and s03_presets.get("non_custom_ids") == []
+        and (d_s03.get("preset") or {}).get("save", 0) >= 1)
+    add("d_s03_persisted_applied",
+        rows_ok("d_s03_relaunch", ("d_s03r-custom-persisted", "d_s03r-tap-custom",
+                                   "d_s03r-custom-playing-3", "d_s03r-custom-summary")))
+    add("d_s03_deleted",
+        rows_ok("d_s03_relaunch", ("d_s03r-deleted", "d_s03r-builtin-remains"))
+        and s03r_presets.get("custom_count") == 0 and s03r_presets.get("count") == 0
+        and s03r_presets.get("parse_error") is None
+        and (d_s03r.get("preset") or {}).get("delete", 0) >= 1)
+
+    # ── D-S04：定时 1 分钟 30s 淡出（前台 + 暂停 + 取消）与锁屏版 ───────────────────────
+    d_s04 = sdiag("d_s04/diag-ocr.json")
+    d_s04_owner = owner("d_s04/diag-ocr.json")
+    d_s04_timer = d_s04.get("timer") or {}
+    d_s04_fade = d_s04.get("fade") or {}
+    d_s04_stop = d_s04.get("stop") or {}
+    d_s04_playable = d_s04.get("playable") or {}
+    add("d_s04_timer_menu_cancel",
+        rows_ok("d_s04", ("ds04a-open-timer-menu", "ds04a-timer-menu-title",
+                          "ds04a-timer-choice-15", "ds04a-timer-choice-custom",
+                          "ds04a-tap-custom-timer", "ds04a-custom-dialog-title",
+                          "ds04a-custom-hint-valid", "ds04a-custom-confirm",
+                          "d_s04-timer-close-item", "d_s04-timer-cancelled",
+                          "d_s04-timer-label-back"))
+        and 1 in (d_s04_timer.get("minutes") or [])
+        and (d_s04_timer.get("cancel") or 0) >= 1)
+    d_s04_audio = audio_scans.get("d_s04/audio-scan.json") or {}
+    d_s04_fade_audio = d_s04_audio.get("fade") or {}
+    d_s04_env = d_s04_audio.get("envelope") or {}
+    ds04_video = "manual/DS04.mov"
+    d_s04_recording = (
+        (base / ds04_video).is_file() and (file_size(ds04_video) or 0) >= 500_000
+        and d_s04_audio.get("video_sha256") == file_sha(ds04_video)
+        and d_s04_audio.get("video_bytes") == file_size(ds04_video)
+        and (d_s04_env.get("audible_total_seconds") or 0) >= 55.0
+        and (d_s04_env.get("duration_seconds") or 0) >= 80.0
+    )
+    add("d_s04_recording", d_s04_recording)
+    add("d_s04_fade_foreground",
+        rows_ok("d_s04", ("d_s04-apply-rainy-night", "d_s04-playing-3",
+                          "ds04b-custom-hint-valid", "ds04b-custom-confirm",
+                          "d_s04-fading-visible", "d_s04-retained-visible",
+                          "d_s04-retained-count", "d_s04-retained-no-playing"))
+        and (d_s04_timer.get("set") or 0) >= 2
+        and (d_s04_timer.get("fired") or 0) >= 2
+        and (d_s04_fade.get("start") or 0) == 1 and (d_s04_fade.get("done") or 0) == 1
+        and (d_s04_stop.get("retained") or 0) >= 1
+        and d_s04_fade_audio.get("ok") is True
+        and (d_s04_fade_audio.get("drop_db") or 0) >= 6.0
+        and d_s04_fade_audio.get("monotonic") is True
+        and d_s04_fade_audio.get("halves_declining") is True
+        and d_s04_fade_audio.get("post_silent") is True
+        and (d_s04_fade_audio.get("candidate_count") or 0) >= 1
+        and (d_s04_fade_audio.get("pre_audible") is True)
+        and (d_s04.get("mixer") or {}).get("total") == 0
+        and (d_s04.get("file") or {}).get("total") == 0)
+    add("d_s04_retained_recover",
+        rows_ok("d_s04", ("d_s04-apply-preset-after-retained",
+                          "d_s04-preset-after-retained")))
+    add("d_s04_paused_timer",
+        rows_ok("d_s04", ("d_s04-paused", "d_s04-paused-still",
+                          "d_s04-paused-not-retained", "d_s04-paused-timer-cleared",
+                          "ds04c-custom-confirm"))
+        and (d_s04_timer.get("fired") or 0) >= 2
+        and (d_s04_fade.get("start") or 0) == 1
+        and (d_s04_fade.get("done") or 0) == 1
+        and (d_s04_stop.get("retained") or 0) >= 1
+        and (d_s04_stop.get("idle") or 0) == 0)
+    d_s04_manual = report("d_s04/manual-report.json")
+    add("d_s04_manual_ear", d_s04_manual[0])
+
+    d_s04l = sdiag("d_s04_lock/diag/diag-ocr.json")
+    d_s04l_owner = owner("d_s04_lock/diag/diag-ocr.json")
+    d_s04l_timer = d_s04l.get("timer") or {}
+    d_s04l_fade = d_s04l.get("fade") or {}
+    d_s04l_stop = d_s04l.get("stop") or {}
+    d_s04l_reconcile = d_s04l.get("reconcile") or {}
+    d_s04l_manual = report("d_s04_lock/manual-report.json")
+    d_s04l_timer_fired_or_reconciled = (
+        (d_s04l_timer.get("fired") or 0) >= 1 or (d_s04l_reconcile.get("count") or 0) >= 1)
+    add("d_s04_lock_setup",
+        rows_ok("d_s04_lock/setup", ("d_s04l-apply-rainy-night", "d_s04l-playing-3",
+                                     "ds04l-custom-hint-valid", "ds04l-custom-confirm")))
+    add("d_s04_lock", (
+        rows_ok("d_s04_lock/diag", ("d_s04l-retained", "d_s04l-retained-count",
+                                    "d_s04l-timer-cleared"))
+        and (d_s04l_stop.get("retained") or 0) >= 1
+        and d_s04l_timer_fired_or_reconciled
+        and ((d_s04l_fade.get("start") or 0) == 0
+             or (d_s04l_fade.get("start") or 0) == (d_s04l_fade.get("done") or 0))
+        and (d_s04l.get("mixer") or {}).get("total") == 0
+        and d_s04l_manual[0]))
+    add("d_s04_lock_manual", d_s04l_manual[0])
+
+    # ── D-S05：整类下载 / 单条 wav / 清缓存 / 删全部 / 落盘核对 / 不污染音乐 ─────────────
+    d_s05 = sdiag("d_s05/diag-ocr.json")
+    d_s05_clean = sdiag("d_s05_clean/diag-ocr.json")
+    d_s05_snap = snap("d_s05/snapshot.json")
+    d_s05_clean_snap = snap("d_s05_clean/snapshot.json")
+    d_s05_dl = sleep_assets(d_s05_snap, "downloads")
+    d_s05_cache = sleep_assets(d_s05_snap, "cache")
+    d_s05_dl_names = set(d_s05_dl.get("audio_names") or [])
+    d_s05_expected_names = set(_SLEEP_RAIN_FILES) | {"white-noise.wav"}
+    d_s05_cat = d_s05.get("category") or {}
+    d_s05_download = d_s05.get("download") or {}
+    d_s05_playable = d_s05.get("playable") or {}
+    add("d_s05_download_category",
+        rows_ok("d_s05", ("d_s05-rain-category", "d_s05-menu-visible",
+                          "d_s05-tap-download-category", "d_s05-downloaded-8"))
+        and d_s05_dl.get("audio_count") == 9
+        and d_s05_dl_names == d_s05_expected_names
+        and d_s05_dl.get("unknown_audio") == [] and d_s05_dl.get("other_files") == []
+        and d_s05_dl.get("stat_errors") == [] and not d_s05_dl.get("unreadable")
+        and all((item.get("bytes") or 0) > 500 for item in (d_s05_dl.get("files") or []))
+        and any(call.get("ok") == 8 and call.get("failed") == 0
+                for call in (d_s05_cat.get("calls") or []))
+        and (d_s05_download.get("ok_count") or 0) >= 9
+        and d_s05_download.get("failed") == 0
+        and d_s05_playable.get("failed") == 0
+        and (d_s05.get("mixer") or {}).get("total") == 0
+        and (d_s05.get("file") or {}).get("total") == 0)
+    add("d_s05_single_wav_playable",
+        rows_ok("d_s05", ("d_s05-noise-category", "d_s05-open-white-noise-sheet",
+                          "d_s05-wav-not-downloaded", "d_s05-tap-wav-download",
+                          "d_s05-wav-downloaded", "d_s05-wav-delete-button",
+                          "d_s05-wav-toggle-on", "d_s05-wav-playing",
+                          "d_s05-downloaded-9"))
+        and "white-noise.wav" in d_s05_dl_names
+        and any(item.get("name") == "white-noise.wav" and item.get("ext") == ".wav"
+                for item in (d_s05_dl.get("files") or []))
+        and (d_s05_playable.get("download") or 0) >= 1
+        and ((d_s05.get("toggle") or {}).get("by_sound") or {}).get(
+            "white-noise", {}).get("on", 0) >= 1)
+    add("d_s05_clean_actions", (
+        rows_ok("d_s05_clean", ("d_s05c-footer-9", "d_s05c-footer-8", "d_s05c-footer-0",
+                                "d_s05c-cache-zero", "d_s05c-downloads-kept",
+                                "d_s05c-remove-all-item", "d_s05c-no-9"))
+        and (d_s05_clean.get("cache") or {}).get("cleared", 0) >= 1
+        and (d_s05_clean.get("downloads_removed") or 0) >= 2
+        and (d_s05_clean.get("mixer") or {}).get("total") == 0
+        and (d_s05_clean.get("file") or {}).get("total") == 0
+        and d_s05_clean_snap.get("captured_at") is not None
+    ))
+
+    def music_side_ok(snapshot: dict, *, reference: dict | None = None,
+                      require_recent_unchanged: bool = True) -> bool:
+        """音乐侧未被助眠污染。`reference` 为该轮之前的快照（默认 `pre_ref`）：
+        D-S06/D-S11 播过音乐后 `recent`/`events` 已增长，故 D-S08/D-S10 以对应轮前快照为参照
+        （D-S08 用 `before.json`；D-S10 用 `d_s08/snapshot.json`），收藏/下载/搜索/识曲/旧版仍对 `pre_ref`。"""
+        ref = reference or pre_ref
+        unchanged = _sleep_data_unchanged(ref, snapshot)
+        ref_legacy_ok = _sleep_data_unchanged(pre_ref, snapshot)
+        ok = (ref_legacy_ok["favorites"] and ref_legacy_ok["downloads"]
+              and ref_legacy_ok["search"] and ref_legacy_ok["recognize"]
+              and ref_legacy_ok["legacy"] and ref_legacy_ok["disliked"])
+        if require_recent_unchanged:
+            ok = ok and unchanged["recent"]
+        ok = ok and _sleep_playback_quiesced(snapshot)
+        ok = ok and (heartbeat(snapshot).get("events_count") or 0) == (heartbeat(ref).get("events_count") or 0)
+        ok = ok and sleep_presets(snapshot).get("custom_count") == 0
+        # 助眠下载不写进音乐下载目录/记录：Download/Music 计数 == pre
+        ok = ok and ((legacy(snapshot).get("file_counts") or {}).get("Download/Music")
+                     == (pre_legacy.get("file_counts") or {}).get("Download/Music"))
+        return ok
+
+    add("d_s05_no_music_pollution", music_side_ok(d_s05_snap))
+    add("d_s05_clean_no_music_pollution", music_side_ok(d_s05_clean_snap))
+    add("d_s05_clean_deleted_files", (
+        sleep_assets(d_s05_clean_snap, "downloads").get("audio_count") == 0
+        and sleep_assets(d_s05_clean_snap, "downloads").get("audio_bytes") == 0
+        and sleep_assets(d_s05_clean_snap, "cache").get("audio_count") == 0
+        and sleep_assets(d_s05_clean_snap, "cache").get("audio_bytes") == 0
+        and sleep_assets(d_s05_clean_snap, "downloads").get("unknown_audio") == []
+        and sleep_assets(d_s05_clean_snap, "cache").get("unknown_audio") == []
+    ))
+
+    # ── D-S06：双向互斥 + 迷你条显隐 + 再进助眠点新层恢复 + 锁屏 owner 路由 ──────────────
+    d_s06 = sdiag("d_s06/diag-ocr.json")
+    d_s06_owner = owner("d_s06/diag-ocr.json")
+    d_s06_yields = d_s06_owner.get("yield") or {}
+    d_s06_acq = d_s06_owner.get("acquire") or {}
+    d_s06_rels = d_s06_owner.get("release") or {}
+    d_s06_prepare = d_s06.get("prepare") or {}
+    add("d_s06_music_to_sleep",
+        rows_ok("d_s06", ("d_s06-tab-favorites", "d_s06-music-title", "d_s06-sleep-page",
+                          "d_s06-rain-category", "d_s06-sleep-playing-1"))
+        and (d_s06_acq.get("music", 0) or 0) >= 1
+        and (d_s06_acq.get("sleep", 0) or 0) >= 1
+        and (d_s06_yields.get("music->sleep", 0) or 0) >= 1
+        and set(("rain-on-window",)).issubset(set(d_s06_prepare.get("ok_ids") or []))
+        and (d_s06.get("mixer") or {}).get("total") == 0
+        and (d_s06.get("file") or {}).get("total") == 0)
+    add("d_s06_sleep_to_music",
+        rows_ok("d_s06", ("d_s06-tab-favorites-2", "d_s06-music-resumed",
+                          "d_s06-mini-restored"))
+        and (d_s06_yields.get("sleep->music", 0) or 0) >= 1
+        and ((d_s06.get("yield") or {}).get("music") or 0) >= 1)
+    add("d_s06_reenter_paused_resume",
+        rows_ok("d_s06", ("d_s06-tab-discover-2", "d_s06-paused-after-music",
+                          "d_s06-rain-category-2", "d_s06-layer-restarts"))
+        and (d_s06_yields.get("music->sleep", 0) or 0) >= 2
+        and (d_s06_acq.get("sleep", 0) or 0) >= 2)
+    add("d_s06_mini_hidden_restored",
+        rows_ok("d_s06", ("d_s06-mini-hidden-on-sleep", "d_s06-mini-restored")))
+    d_s06_manual = report("d_s06/manual-report.json")
+    add("d_s06_manual_no_overlap", d_s06_manual[0])
+    d_s06_snap = snap("d_s06/snapshot.json")
+    add("d_s06_clean_quiet", (
+        (d_s06_owner.get("stale_release") or {}).get("sleep", 0) == 0
+        and (d_s06.get("mixer") or {}).get("total") == 0
+        and _sleep_playback_quiesced(d_s06_snap)
+        and _sleep_data_unchanged(pre, d_s06_snap)["favorites"]
+        and _sleep_data_unchanged(pre, d_s06_snap)["downloads"]
+        and _sleep_data_unchanged(pre, d_s06_snap)["legacy"]
+        and _sleep_data_unchanged(pre, d_s06_snap)["disliked"]
+        and sleep_presets(d_s06_snap).get("custom_count") == 0
+        and sleep_assets(d_s06_snap, "downloads").get("audio_count") == 0
+    ))
+
+    d_s06l = sdiag("d_s06_lock/diag/diag-ocr.json")
+    d_s06l_owner = owner("d_s06_lock/diag/diag-ocr.json")
+    d_s06l_yields = d_s06l_owner.get("yield") or {}
+    d_s06l_acq = d_s06l_owner.get("acquire") or {}
+    d_s06l_manual = report("d_s06_lock/manual-report.json")
+    d_s06l_snap = snap("d_s06_lock/snapshot.json")
+    d_s06l_ok = (
+        rows_ok("d_s06_lock/setup", ("d_s06l-tab-favorites", "d_s06l-music-playing",
+                                     "d_s06l-rain-category", "d_s06l-playing-1",
+                                     "d_s06l-playing-2", "d_s06l-tap-15",
+                                     "d_s06l-timer-shown"))
+        and rows_ok("d_s06_lock/diag", ("d_s06l-still-playing", "d_s06l-timer-still",
+                                        "d_s06l-music-mini-not-started",
+                                        "d_s06l-player-page"))
+        and (d_s06l_acq.get("sleep", 0) or 0) >= 1
+        and (d_s06l_yields.get("music->sleep", 0) or 0) == 1
+        and (d_s06l_yields.get("sleep->music", 0) or 0) == 0
+        and ((d_s06l.get("yield") or {}).get("music") or 0) == 0
+        and (d_s06l.get("mixer") or {}).get("total") == 0
+        and (d_s06l.get("file") or {}).get("total") == 0
+        and (d_s06l_owner.get("stale_release") or {}).get("sleep", 0) == 0
+        and _sleep_playback_quiesced(d_s06l_snap)
+        and _sleep_data_unchanged(pre, d_s06l_snap)["favorites"]
+        and _sleep_data_unchanged(pre, d_s06l_snap)["downloads"]
+        and _sleep_data_unchanged(pre, d_s06l_snap)["legacy"]
+        and sleep_assets(d_s06l_snap, "downloads").get("audio_count") == 0
+        and d_s06l_manual[0]
+    )
+    add("d_s06_lock_owner", d_s06l_ok)
+    add("d_s06_lock_manual", d_s06l_manual[0])
+
+    # ── D-S07：离页/切 Tab/后台/暂停保留/锁屏/重置保留定时/取消定时 ─────────────────────
+    d_s07_owner = owner("d_s07/lock_diag/diag-ocr.json")
+    d_s07 = sdiag("d_s07/lock_diag/diag-ocr.json")
+    d_s07_timer = d_s07.get("timer") or {}
+    d_s07_fade = d_s07.get("fade") or {}
+    d_s07_toggle = d_s07.get("toggle") or {}
+    d_s07_prepare = d_s07.get("prepare") or {}
+    d_s07_playable = d_s07.get("playable") or {}
+    d_s07_manual = report("d_s07/manual-report.json")
+    add("d_s07_leave_tab",
+        rows_ok("d_s07", ("d_s07-playing-2", "d_s07-open-timer-menu", "d_s07-tap-15",
+                          "d_s07-tab-settings", "d_s07-settings-visible",
+                          "d_s07-tab-discover", "d_s07-return-sleep-tab",
+                          "d_s07-tab-playing", "d_s07-tab-timer", "ds07-cancel-tab")))
+    add("d_s07_background",
+        rows_ok("d_s07", ("d_s07-background-playing", "d_s07-background-timer",
+                          "ds07-cancel-background")))
+    add("d_s07_pause_retains",
+        rows_ok("d_s07", ("d_s07-paused", "d_s07-paused-retained",
+                          "d_s07-paused-timer", "d_s07-resumed", "ds07-cancel-paused")))
+    add("d_s07_lock", (
+        rows_ok("d_s07/lock_diag", ("d_s07l-lock-playing", "d_s07l-lock-timer",
+                                    "d_s07l-cancel-lock-timer"))
+        and d_s07_manual[0]
+        and (d_s07_owner.get("acquire") or {}).get("sleep", 0) >= 1
+        and (d_s07_owner.get("stale_release") or {}).get("sleep", 0) == 0
+        and (d_s07.get("mixer") or {}).get("total") == 0
+        and (d_s07.get("file") or {}).get("total") == 0
+    ))
+    add("d_s07_reset_keeps_timer", (
+        rows_ok("d_s07/lock_diag", ("d_s07l-reset-no-playing", "d_s07l-reset-no-paused",
+                                    "d_s07l-reset-timer-kept", "d_s07l-timer-cancel",
+                                    "d_s07l-timer-cleared"))
+        and (d_s07_timer.get("cancel") or 0) >= 1
+        and (d_s07_fade.get("start") or 0) == 0
+        and (d_s07_timer.get("fired") or 0) == 0
+        and (d_s07_prepare.get("failed") or 0) == 0
+        and set(("heavy-rain", "thunder")).issubset(set(d_s07_prepare.get("ok_ids") or []))
+        and (d_s07_toggle.get("on") or 0) >= 2
+        and (d_s07_playable.get("failed") or 0) == 0
+    ))
+    add("d_s07_manual", d_s07_manual[0])
+
+    # ── D-S08：飞行模式离线（已下载可播 / 未下载明确提示 / 提示持续不自动消失） ────────────
+    d_s08 = sdiag("d_s08/diag/diag-ocr.json")
+    d_s08_playable = d_s08.get("playable") or {}
+    d_s08_notice = d_s08.get("notice") or {}
+    d_s08_before = snap("d_s08/before.json")
+    d_s08_snap = snap("d_s08/snapshot.json")
+    d_s08_before_dl = sleep_assets(d_s08_before, "downloads")
+    d_s08_before_cache = sleep_assets(d_s08_before, "cache")
+    d_s08_manual = report("d_s08/manual-report.json")
+    add("d_s08_setup",
+        rows_ok("d_s08/setup", ("d_s08-rain-category", "d_s08-tap-clear-cache",
+                                "d_s08-cache-zero", "d_s08-open-rain-on-window-sheet",
+                                "d_s08-wav-not-downloaded", "d_s08-tap-download",
+                                "d_s08-downloaded", "d_s08-sheet-done",
+                                "d_s08-footer-1", "d_s08-playing-download"))
+        and d_s08_before_dl.get("audio_names") == ["rain-on-window.mp3"]
+        and d_s08_before_dl.get("audio_count") == 1
+        and d_s08_before_cache.get("audio_count") == 0)
+    add("d_s08_manual", d_s08_manual[0])
+    add("d_s08_diag_offline", (
+        rows_ok("d_s08/diag", ("d_s08-notice-persistent", "d_s08-still-playing",
+                               "d_s08-dismiss-notice", "d_s08-notice-dismissed"))
+        and (d_s08_playable.get("download") or 0) >= 1
+        and (d_s08_playable.get("offline") or 0) >= 1
+        and (d_s08_playable.get("remote") or 0) == 0
+        and (d_s08_playable.get("failed") or 0) == 0
+        and ((d_s08_notice.get("counts") or {}).get("offline") or 0) >= 1
+        and (d_s08.get("download") or {}).get("failed") == 0
+        and (d_s08.get("mixer") or {}).get("total") == 0
+        and (d_s08.get("file") or {}).get("total") == 0
+    ))
+    add("d_s08_notice_persistent_clean", (
+        rows_ok("d_s08/diag", ("d_s08-notice-persistent", "d_s08-notice-dismissed"))
+        and sleep_assets(d_s08_snap, "downloads").get("audio_names") == ["rain-on-window.mp3"]
+        and sleep_assets(d_s08_snap, "downloads").get("audio_count") == 1
+        and sleep_assets(d_s08_snap, "cache").get("audio_count") == 0
+        and music_side_ok(d_s08_snap, reference=d_s08_before)
+    ))
+
+    # ── D-S09（可选；U13 源可达性/许可；默认不做——需老板批预算） ─────────────────────────
+    if "d_s09" in manifests:
+        probe = json_file("d_s09/source-probe.json", kind="U13 探针结果")
+        probe_rows = [row for row in (probe.get("probe") or []) if isinstance(row, dict)]
+        add("d_s09_source_probe", (
+            probe.get("ok") is True and len(probe_rows) >= 8
+            and all(row.get("ok") is True for row in probe_rows)
+            and bool(str(probe.get("license", {}).get("conclusion", "")).strip())
+            and probe.get("network") is not None
+        ))
+
+    # ── D-S10：接缝长播（mp3 4 分钟 + wav 4 分钟；录屏/外录 + 耳听） ─────────────────────
+    d_s10 = sdiag("d_s10/diag-ocr.json")
+    d_s10_prepare = d_s10.get("prepare") or {}
+    d_s10_playable = d_s10.get("playable") or {}
+    d_s10_snap = snap("d_s10/snapshot.json")
+    d_s10_cache = sleep_assets(d_s10_snap, "cache")
+    d_s10_dl = sleep_assets(d_s10_snap, "downloads")
+    d_s10_cache_names = set(d_s10_cache.get("audio_names") or [])
+    d_s10_audio = audio_scans.get("d_s10/audio-scan.json") or {}
+    d_s10_env = d_s10_audio.get("envelope") or {}
+    ds10_video = "manual/DS10.mov"
+    d_s10_audio_ok = (
+        (base / ds10_video).is_file() and (file_size(ds10_video) or 0) >= 1_000_000
+        and d_s10_audio.get("video_sha256") == file_sha(ds10_video)
+        and d_s10_audio.get("video_bytes") == file_size(ds10_video)
+        and (d_s10_env.get("audible_total_seconds") or 0) >= 430.0
+        and (d_s10_env.get("duration_seconds") or 0) >= 470.0
+        and (d_s10_env.get("audible_segments") or 0) >= 2
+    )
+    add("d_s10_long_play", (
+        rows_ok("d_s10", ("d_s10-rain-category", "d_s10-playing-mp3",
+                          "d_s10-mp3-still-playing", "d_s10-mp3-stopped",
+                          "d_s10-noise-category", "d_s10-playing-wav",
+                          "d_s10-wav-still-playing", "d_s10-all-off"))
+        and {"heavy-rain.mp3", "brown-noise.wav"}.issubset(d_s10_cache_names)
+        and d_s10_cache.get("audio_count", 0) >= 2
+        and set(("heavy-rain", "brown-noise")).issubset(set(d_s10_prepare.get("ok_ids") or []))
+        and (d_s10_playable.get("failed") or 0) == 0
+        and (d_s10.get("mixer") or {}).get("total") == 0
+        and (d_s10.get("file") or {}).get("total") == 0
+        and d_s10_dl.get("audio_names") == ["rain-on-window.mp3"]
+        and d_s10_audio_ok
+    ))
+    add("d_s10_seam_ear", report_ok("d_s10/manual-report.json"))
+    # D-S10 在 D-S06/D-S08 音乐播放之后 → 以「D-S08 后快照」为轮前参照（收藏/下载/搜索/识曲/旧版仍对 pre_ref）。
+    add("d_s10_data_sane", music_side_ok(d_s10_snap, reference=d_s08_snap))
+
+    # ── D-S11：相邻回归（音乐/队列/播放页/发现/设置/识曲/心动入口）+ 音乐 owner 锁屏 ───────
+    d_s11_snap = snap("d_s11/snapshot.json")
+    d_s11_manual = report("d_s11/manual-report.json")
+    d_s11_req = ("d_s11-tab-favorites", "d_s11-fav-title", "d_s11-fav-count",
+                 "d_s11-remember-song", "d_s11-playing", "d_s11-player",
+                 "d_s11-mode-list", "d_s11-open-queue", "d_s11-queue-origin",
+                 "d_s11-queue-row", "d_s11-queue-close", "d_s11-mode-single",
+                 "d_s11-mode-list2", "d_s11-mode-shuffle", "d_s11-mode-heartbeat",
+                 "d_s11-mode-single2", "d_s11-mode-list3", "d_s11-tab-downloads",
+                 "d_s11-downloads-empty", "d_s11-tab-recognize", "d_s11-recognize-idle",
+                 "d_s11-recognize-history", "d_s11-tab-settings",
+                 "d_s11-scroll-heartbeat", "d_s11-settings-heartbeat",
+                 "d_s11-settings-dislike", "d_s11-settings-zero",
+                 "d_s11-settings-restore", "d_s11-settings-no-sleep",
+                 "d_s11-tab-discover", "d_s11-discover-search",
+                 "d_s11-tab-favorites-2", "d_s11-player-again")
+    add("d_s11_regression", rows_ok("d_s11", d_s11_req))
+    add("d_s11_data_sane", (
+        _sleep_data_unchanged(pre, d_s11_snap)["favorites"]
+        and _sleep_data_unchanged(pre, d_s11_snap)["downloads"]
+        and _sleep_data_unchanged(pre, d_s11_snap)["search"]
+        and _sleep_data_unchanged(pre, d_s11_snap)["recognize"]
+        and _sleep_data_unchanged(pre, d_s11_snap)["legacy"]
+        and _sleep_data_unchanged(pre, d_s11_snap)["disliked"]
+        and _sleep_playback_quiesced(d_s11_snap)
+        and settings(d_s11_snap).get("values", {}).get("playMode") == "listLoop"
+        and _sleep_share_ok(values(d_s11_snap).get("heartbeatOldShare"))
+        and (heartbeat(d_s11_snap).get("events_count") or 0) >= (pre_ref_hb.get("events_count") or 0)
+        and sleep_presets(d_s11_snap).get("custom_count") == 0
+        and sleep_assets(d_s11_snap, "downloads").get("audio_count") == 1
+    ))
+    add("d_s11_lock_diag", rows_ok("d_s11/lock_diag", ("d_s11l-player-page",
+                                                       "d_s11l-mode-listloop")))
+    add("d_s11_manual", d_s11_manual[0])
+
+    # ── cleanup + post：复原（post==pre，除预期差异：旧缓存放行、事件增长、播放断点静默） ───
+    cleanup_required = ("cleanup-rain-category", "cleanup-footer-1", "cleanup-tap-remove-all",
+                        "cleanup-downloads-zero", "cleanup-tap-clear-cache",
+                        "cleanup-cache-zero", "cleanup-no-custom", "cleanup-builtin-visible",
+                        "cleanup-tab-settings", "cleanup-scroll-playback-cache",
+                        "cleanup-tap-playback-cache", "cleanup-confirm-playback-cache-visible",
+                        "cleanup-confirm-playback-cache", "cleanup-scroll-data",
+                        "cleanup-settings-data", "cleanup-tap-clear-recognize",
+                        "cleanup-confirm-recognize-visible", "cleanup-confirm-recognize",
+                        "cleanup-tap-clear-recent", "cleanup-confirm-recent-visible",
+                        "cleanup-confirm-recent", "cleanup-tap-clear-search",
+                        "cleanup-confirm-search-visible", "cleanup-confirm-search",
+                        "cleanup-zero-search", "cleanup-zero-tracks",
+                        "cleanup-tab-recognize", "cleanup-recognize-idle",
+                        "cleanup-history-empty")
+    add("cleanup_actions", rows_ok("cleanup", cleanup_required))
+    post_settings = settings(post)
+    post_values = values(post)
+    post_hb = heartbeat(post)
+    post_legacy = legacy(post)
+    post_assets_dl = sleep_assets(post, "downloads")
+    post_assets_cache = sleep_assets(post, "cache")
+    post_caches = caches(post)
+    post_restored = (
+        post_settings.get("parse_error") is None
+        and post_values.get("playMode") == "listLoop"
+        and post_values.get("appearance") == "system"
+        and post_values.get("recognizeSeconds") == 12
+        and _sleep_share_ok(post_values.get("heartbeatOldShare"))
+        and (post.get("favorites") or {}).get("count") == 1
+        and (post.get("favorites") or {}).get("titles") == ["你比从前快乐"]
+        and (post.get("downloads") or {}).get("completed_count") == 0
+        and (post.get("search_history") or {}).get("count") == 0
+        and (post.get("recent_plays") or {}).get("count") == 0
+        and (post.get("recognize_history") or {}).get("count") == 0
+        and post_hb.get("parse_error") is None
+        and post_hb.get("disliked_songs_count") == 0 and post_hb.get("disliked_artists_count") == 0
+        and (post_hb.get("events_count") or 0) >= (pre_hb.get("events_count") or 0)
+        and post_legacy.get("downloads_sha256") == pre_legacy.get("downloads_sha256")
+        and post_legacy.get("legacy_record_count") == pre_legacy.get("legacy_record_count")
+        and (post_legacy.get("file_counts") or {}).get("Download/Music")
+            == (pre_legacy.get("file_counts") or {}).get("Download/Music")
+        and (post_legacy.get("file_counts") or {}).get("Download/Cover")
+            == (pre_legacy.get("file_counts") or {}).get("Download/Cover")
+        and (post_legacy.get("file_counts") or {}).get("Download/Lyrics")
+            == (pre_legacy.get("file_counts") or {}).get("Download/Lyrics")
+        and sleep_presets(post).get("count") == 0
+        and sleep_presets(post).get("custom_count") == 0
+        and post_assets_dl.get("audio_count") == 0 and post_assets_dl.get("audio_bytes") == 0
+        and post_assets_cache.get("audio_count") == 0 and post_assets_cache.get("audio_bytes") == 0
+        and post_assets_dl.get("unknown_audio") == [] and post_assets_cache.get("unknown_audio") == []
+        and (post_caches.get("discover") or {}).get("file_count") == 0
+        and (post_caches.get("images") or {}).get("file_count") == 0
+        and (post_caches.get("media") or {}).get("file_count") == 0
+        and (post_caches.get("url_cache") or {}).get("present") is False
+        and clean_cache.get("ok") is True
+        and _sleep_playback_quiesced(post)
+        and all((post.get(key) or {}).get("parse_error") is None for key in (
+            "settings", "favorites", "downloads", "search_history", "recent_plays",
+            "recognize_history", "heartbeat", "playback_snapshot", "sleep_presets",
+            "sleep_presets_backup", "legacy"))
+    )
+    add("cleanup_post_restored", post_restored)
+
+    # ── 录屏完整性 / 截图下限 ───────────────────────────────────────────────────────────
+    video_rows: dict[str, dict] = {}
+    for video in SLEEP_REQUIRED_VIDEOS:
+        path = base / video
+        size = file_size(video)
+        min_bytes = 1_000_000 if video == "manual/DS10.mov" else 500_000
+        scan_for_video = next((audio_scans.get(f"{round_name}/audio-scan.json") or {}
+                               for round_name in SLEEP_AUDIO_SCAN_ROUNDS
+                               if (audio_scans.get(f"{round_name}/audio-scan.json") or {}).get("video_sha256")
+                               == file_sha(video)), None)
+        video_rows[video] = {
+            "path": video,
+            "present": path.is_file(), "bytes": size,
+            "sha256": file_sha(video),
+            "min_bytes": min_bytes,
+            "matches_audio_scan": bool(scan_for_video) and scan_for_video.get("video_bytes") == size,
+            "ok": bool(path.is_file() and size is not None and size >= min_bytes
+                       and bool(scan_for_video) and scan_for_video.get("video_bytes") == size),
+        }
+    shots = sorted((base).rglob("*.png")) if base.is_dir() else []
+    add("sleep_videos_present", all(row["present"] for row in video_rows.values()))
+    add("sleep_video_integrity", all(row["ok"] for row in video_rows.values()))
+    add("sleep_shots_present", len(shots) >= SLEEP_MIN_SHOTS)
+
+    # ── 时间链 / 未验项 / 返回 ─────────────────────────────────────────────────────────
+    stamps: list[str] = []
+    for name, payload in manifests.items():
+        parsed = _parse_captured(payload.get("captured_at"))
+        if parsed:
+            stamps.append(parsed.isoformat())
+    for collection in (snaps, diags, reports, audio_scans):
+        for payload in collection.values():
+            if not isinstance(payload, dict):
+                continue
+            parsed = _parse_captured(payload.get("captured_at"))
+            if parsed:
+                stamps.append(parsed.isoformat())
+    if isinstance(clean_cache, dict):
+        parsed = _parse_captured(clean_cache.get("captured_at"))
+        if parsed:
+            stamps.append(parsed.isoformat())
+    for row in video_rows.values():
+        if row.get("sha256") is None:
+            continue
+        path = base / row["path"]
+        if path.is_file():
+            stamps.append(datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+                          .isoformat(timespec="seconds"))
+    stamps = sorted(stamps)
+    first_captured = stamps[0] if stamps else None
+    last_captured = stamps[-1] if stamps else None
+
+    # ── 未验项 / 诚实缺口（不是 PASS，也不冒充通过） ─────────────────────────────────────
+    unverified: list[dict] = []
+    if "d_s09" not in manifests:
+        unverified.append({
+            "check": "U13 源可达性 / 许可（D-S09）",
+            "reason": "按计划 D1/D8 本轮不联网、不真机探针；84 条 moodist 源的可达性/Content-Type/大小/许可"
+                      "全部未验。D-S09 单列，需老板先批请求预算后才执行；未执行时不作为 PASS。",
+        })
+    unverified.append({
+        "check": "源不可达（HTTP 4xx/5xx/非音频）真机取证（D-S08 后半）",
+        "reason": "按 D8：不碰真实源；源失效由 L/U 假件覆盖（SleepAssetStore fake transport 4xx/5xx/超时/HTML/空/非音频）；"
+                  "真机只验离线（已下载可播 / 未下载明确提示）。真机源失效不构造、不冒充。",
+    })
+    unverified.append({
+        "check": "真机「整夜」长播 / 后台数小时 / 耗电内存（D-S10 只覆盖 4 分钟 × 2 层）",
+        "reason": "D-S10 只验证单层 mp3/wav 各连续 4 分钟跨循环接缝（耳听 + 录屏能量）；不验证整夜循环、"
+                  "低电量/来电/多任务极端路径、耗电与内存曲线；整夜行为留 M9/长测。",
+    })
+    unverified.append({
+        "check": "D-S06 锁屏远程 next/prev/seek 的「不误触音乐」为机主耳听/锁屏观察 + 诊断 owner 互证",
+        "reason": "锁屏/控制中心/耳机键无法由 MTC 自动注入（iPhone 解锁需机主）；由机主按 §3 手动执行并填 "
+                  "manual-report；机器侧以 owner 诊断（acquire/yield 次数）+ 音乐快照未启动 + 录屏/耳听互证。",
+    })
+    unverified.append({
+        "check": "D-S04 锁屏版淡出为机主耳听 + 诊断（锁屏后系统录屏停止，无音频包络）",
+        "reason": "iPhone 锁屏后系统屏幕录制停止（S2 真机已证）；锁屏 1 分钟定时的 30s 淡出由机主耳听 + "
+                  "诊断（timer:fired / reconcile / fade / stop:retained）+ 解锁后「已停止 · 3 层保留」截图互证；"
+                  "前台版另有录屏音频包络做机器趋势判据。",
+    })
+    unverified.append({
+        "check": "录屏音频 / 外录（D-S02/D-S04/D-S10；若机主未提供外录）",
+        "reason": "D-S02/D-S04/D-S10 的机器能量判据来自系统「屏幕录制」含音频；若设备不录 App 内声或文件损坏，"
+                  "按 manual-report 耳听为主、在 §8 如实记录缺口（不调阈值迁就）。",
+    })
+    unverified.append({
+        "check": "旧自定义组合迁移 / 旧下载目录遗留",
+        "reason": "按 D11 旧 UserDefaults 自定义组合不迁移；下载目录沿用旧 SleepSounds（D2）——pre 记录目录实际内容；"
+                  "若 pre 存在旧版已下载文件，pre_sleep_clean 会红，须先与 lead/老板确认保留口径再决定 D-S05。",
+    })
+    unverified.append({
+        "check": "机主手动项（耳听 / 锁屏 / 远程键 / 飞行 / 录屏）为证词 + 机器侧互证",
+        "reason": "D-S02/D-S04/D-S10 的耳听、D-S04 锁屏淡出、D-S06 锁屏远程键与旧 2.4.110、D-S07 锁屏、"
+                  "D-S08 飞行、D-S11 锁屏音乐由机主操作并填 manual-report；机器侧以诊断/快照/截图/录屏能量互证，"
+                  "裁判可对证词打折；任一 manual 项 false → 对应 check 红。",
+    })
+    unverified.append({
+        "check": "首跑坐标/OCR 校准（D-S01/D-S02 截图回填 checklist §4.2；失败 attempt 归档）",
+        "reason": "21 个场景中的点击/滑杆/横滑坐标为按 SleepMetrics/Spacing 推算的 TBD 初值；首跑 D-S01/D-S02 截图后"
+                  "回填实际值（只改坐标/区域，不改判据/阈值/期望）；诊断优先「复制全部」精确文本，OCR 漏读/折行如实记录。",
+    })
+    unverified.append({
+        "check": "系统中断恢复可能抢 sleep owner（来电/其他音频中断；FR-TRACE 片 3 缺口）",
+        "reason": "已知行为（非 S3-7 承诺，本轮不改 reducer）：音乐播放中来电（暂停、owner 仍 music）→ 中断期间开助眠"
+                  "（owner sleep）→ 通话结束 `interruption(false)` → PlaybackEngine 走 `.play` → `activateForPlayback` "
+                  "acquire(.music) → 音乐自动恢复并让助眠让位（不叠声，但音乐会盖过刚开的助眠）。D-S06 真机如恰遇中断"
+                  "场景按此观察并记 §8.3，不据此判本片 FAIL；若产品要求「中断恢复不抢 sleep」另开小改。",
+    })
+    unverified.append({
+        "check": "源 Content-Type 为 application/octet-stream 时的嗅探判定（D-S09 顺带核）",
+        "reason": "离线/源失效的 84 条源若返回不可嗅探的 `application/octet-stream` 音频体，`SleepAssetRules.validate` "
+                  "可能误杀；D8 真机不构造源失效，D-S09 探针会记录 `content_type`（若老板批预算）；未做则登记未验。",
+    })
+    unverified.append({
+        "check": "杀进程不保留混音/定时（引擎内存态）；D-S03 只验自定义组合持久化",
+        "reason": "SleepEngine 的层/音量/定时/淡出为内存状态（`Data/SleepPresets.json` 是唯一落盘）；杀死进程后不保留"
+                  "混音与定时，不要求跨进程恢复；D-S03 只验证自定义组合杀进程后仍在、可应用、可删除。",
+    })
+
+    return {
+        "id": "device/sleep",
+        "command": ("tools/dev/mtc_runner.py（M7_SLEEP_PRE/DS01/DS02/DS03/DS03_RELAUNCH/DS04/DS04_LOCK_SETUP/"
+                    "DS04_LOCK_DIAG/DS05/DS05_CLEAN/DS06/DS06_LOCK_SETUP/DS06_LOCK_DIAG/DS07/DS07_LOCK_DIAG/"
+                    "DS08_SETUP/DS08_DIAG/DS10/DS11/DS11_LOCK_DIAG/CLEANUP；锁屏/飞行/耳听由机主按 checklist §3）"
+                    " + tools/dev/device_sleep_evidence.py（--snapshot-json / --diag-ocr-json / --diag-text-json / "
+                    "--audio-scan-json / --cleanup）"
+                    " + tools/dev/device_discover_evidence.py --clean-cache（cleanup）"),
+        "ok": not issues and all(checks.values()),
+        "issues": issues,
+        "runs": runs,
+        "optional_rounds": {"ran": optional_ran, "skipped": optional_skipped},
+        "checks": checks,
+        "pre": {
+            "captured_at": pre.get("captured_at"),
+            "settings": {"play_mode": values(pre).get("playMode"),
+                         "appearance": values(pre).get("appearance"),
+                         "recognize_seconds": values(pre).get("recognizeSeconds"),
+                         "heartbeat_old_share": pre_share},
+            "favorites": {"count": pre_favs.get("count"), "titles": pre_favs.get("titles")},
+            "downloads": {"count": (pre.get("downloads") or {}).get("count"),
+                          "completed_count": pre_dl.get("completed_count")},
+            "search_count": (pre.get("search_history") or {}).get("count"),
+            "recent_count": (pre.get("recent_plays") or {}).get("count"),
+            "recognize_count": (pre.get("recognize_history") or {}).get("count"),
+            "heartbeat": {"events_count": pre_hb.get("events_count"),
+                          "disliked_songs_count": pre_hb.get("disliked_songs_count"),
+                          "disliked_artists_count": pre_hb.get("disliked_artists_count")},
+            "legacy": {"downloads_sha256": pre_legacy.get("downloads_sha256"),
+                       "legacy_record_count": pre_legacy.get("legacy_record_count"),
+                       "file_counts": pre_legacy.get("file_counts")},
+            "sleep_presets": {"count": sleep_presets(pre).get("count"),
+                              "names": sleep_presets(pre).get("names")},
+            "sleep_assets": {"downloads_count": pre_assets_dl.get("audio_count"),
+                             "downloads_names": pre_assets_dl.get("audio_names"),
+                             "cache_count": pre_assets_cache.get("audio_count"),
+                             "cache_names": pre_assets_cache.get("audio_names"),
+                             "cache_extensions": pre_assets_cache.get("extensions")},
+            "playback": {"present": playback(pre).get("present"),
+                         "position": playback(pre).get("position"),
+                         "mode": playback(pre).get("mode")},
+            "caches": {"discover": (pre_caches.get("discover") or {}).get("file_count"),
+                       "images": (pre_caches.get("images") or {}).get("file_count"),
+                       "media": (pre_caches.get("media") or {}).get("file_count"),
+                       "url_cache": (pre_caches.get("url_cache") or {}).get("present")},
+            "quiesced_position": playback(pre_after).get("position"),
+            "quiesced_mode": playback(pre_after).get("mode"),
+        },
+        "post": {
+            "captured_at": post.get("captured_at"),
+            "settings": {"play_mode": post_values.get("playMode"),
+                         "appearance": post_values.get("appearance"),
+                         "recognize_seconds": post_values.get("recognizeSeconds"),
+                         "heartbeat_old_share": post_values.get("heartbeatOldShare")},
+            "favorites": {"count": (post.get("favorites") or {}).get("count"),
+                          "titles": (post.get("favorites") or {}).get("titles")},
+            "downloads": {"count": (post.get("downloads") or {}).get("count"),
+                          "completed_count": (post.get("downloads") or {}).get("completed_count")},
+            "search_count": (post.get("search_history") or {}).get("count"),
+            "recent_count": (post.get("recent_plays") or {}).get("count"),
+            "recognize_count": (post.get("recognize_history") or {}).get("count"),
+            "heartbeat": {"events_count": post_hb.get("events_count"),
+                          "disliked_songs_count": post_hb.get("disliked_songs_count")},
+            "legacy": {"downloads_sha256": post_legacy.get("downloads_sha256"),
+                       "legacy_record_count": post_legacy.get("legacy_record_count"),
+                       "file_counts": post_legacy.get("file_counts")},
+            "sleep_presets": {"count": sleep_presets(post).get("count")},
+            "sleep_assets": {"downloads_count": post_assets_dl.get("audio_count"),
+                             "cache_count": post_assets_cache.get("audio_count")},
+            "playback": {"position": playback(post).get("position"),
+                         "mode": playback(post).get("mode")},
+            "caches": {"discover": (post_caches.get("discover") or {}).get("file_count"),
+                       "images": (post_caches.get("images") or {}).get("file_count"),
+                       "media": (post_caches.get("media") or {}).get("file_count"),
+                       "url_cache": (post_caches.get("url_cache") or {}).get("present")},
+        },
+        "d_s02": {"audio": {"envelope": {"audible_total_seconds": ds02_env.get("audible_total_seconds"),
+                                         "audible_segments": ds02_env.get("audible_segments"),
+                                         "gaps_count": ds02_env.get("gaps_count")}},
+                  "manual": {"ok": report("d_s02/manual-report.json")[0],
+                             "missing": report("d_s02/manual-report.json")[1],
+                             "failed": report("d_s02/manual-report.json")[2]},
+                  "diag": {"prepare_ok_ids": d_s02_prepare.get("ok_ids"),
+                           "prepare_failed": d_s02_prepare.get("failed"),
+                           "toggle": d_s02_toggle, "playable": d_s02_playable,
+                           "owner": d_s02_owner}},
+        "d_s03": {"saved": {"count": s03_presets.get("count"),
+                            "names": s03_presets.get("names"),
+                            "mix": s03_rainy_mix,
+                            "parse_error": s03_presets.get("parse_error")},
+                  "after_delete": {"count": s03r_presets.get("count"),
+                                   "custom_count": s03r_presets.get("custom_count"),
+                                   "parse_error": s03r_presets.get("parse_error")},
+                  "diag": {"save": (d_s03.get("preset") or {}).get("save"),
+                           "delete": (d_s03r.get("preset") or {}).get("delete"),
+                           "failed": (d_s03.get("preset") or {}).get("failed", 0)
+                                     + (d_s03r.get("preset") or {}).get("failed", 0)}},
+        "d_s04": {"audio": {"envelope": {"audible_total_seconds": d_s04_env.get("audible_total_seconds"),
+                                         "audible_segments": d_s04_env.get("audible_segments"),
+                                         "duration_seconds": d_s04_env.get("duration_seconds")},
+                            "fade": {"ok": d_s04_fade_audio.get("ok"),
+                                     "fade_start": d_s04_fade_audio.get("fade_start"),
+                                     "fade_end": d_s04_fade_audio.get("fade_end"),
+                                     "buckets_db": d_s04_fade_audio.get("buckets_db"),
+                                     "drop_db": d_s04_fade_audio.get("drop_db"),
+                                     "early_drop_db": d_s04_fade_audio.get("early_drop_db"),
+                                     "late_drop_db": d_s04_fade_audio.get("late_drop_db"),
+                                     "monotonic": d_s04_fade_audio.get("monotonic"),
+                                     "halves_declining": d_s04_fade_audio.get("halves_declining"),
+                                     "pre_db": d_s04_fade_audio.get("pre_db"),
+                                     "post_silence_db": d_s04_fade_audio.get("post_silence_db"),
+                                     "candidate_count": d_s04_fade_audio.get("candidate_count")}},
+                  "diag": {"timer": d_s04_timer, "fade": d_s04_fade, "stop": d_s04_stop,
+                           "owner": d_s04_owner},
+                  "manual": {"ok": d_s04_manual[0], "missing": d_s04_manual[1],
+                             "failed": d_s04_manual[2]},
+                  "lock": {"timer": d_s04l_timer, "fade": d_s04l_fade, "stop": d_s04l_stop,
+                           "reconcile": d_s04l_reconcile, "owner": d_s04l_owner,
+                           "manual_ok": d_s04l_manual[0]}},
+        "d_s05": {"downloads": {"count": d_s05_dl.get("audio_count"),
+                                "names": d_s05_dl.get("audio_names"),
+                                "extensions": d_s05_dl.get("extensions"),
+                                "bytes": d_s05_dl.get("audio_bytes"),
+                                "unknown_audio": d_s05_dl.get("unknown_audio")},
+                  "cache": {"count": d_s05_cache.get("audio_count"),
+                            "bytes": d_s05_cache.get("audio_bytes")},
+                  "diag": {"category": d_s05_cat, "download": d_s05_download,
+                           "playable": d_s05_playable,
+                           "refresh": d_s05.get("refresh")},
+                  "clean": {"downloads_count": sleep_assets(d_s05_clean_snap, "downloads").get("audio_count"),
+                            "cache_count": sleep_assets(d_s05_clean_snap, "cache").get("audio_count"),
+                            "diag": {"cache": d_s05_clean.get("cache"),
+                                     "downloads_removed": d_s05_clean.get("downloads_removed")}}},
+        "d_s06": {"owner": d_s06_owner, "yield": d_s06.get("yield"),
+                  "prepare_ok_ids": d_s06_prepare.get("ok_ids"),
+                  "manual": {"ok": d_s06_manual[0], "missing": d_s06_manual[1],
+                             "failed": d_s06_manual[2]},
+                  "lock": {"owner": d_s06l_owner, "yield": d_s06l.get("yield"),
+                           "manual_ok": d_s06l_manual[0],
+                           "manual_missing": d_s06l_manual[1],
+                           "manual_failed": d_s06l_manual[2]}},
+        "d_s07": {"diag": {"timer": d_s07_timer, "fade": d_s07_fade,
+                           "toggle": d_s07_toggle, "prepare": d_s07_prepare,
+                           "playable": d_s07_playable, "reconcile": d_s07.get("reconcile")},
+                  "owner": d_s07_owner,
+                  "manual": {"ok": d_s07_manual[0], "missing": d_s07_manual[1],
+                             "failed": d_s07_manual[2]}},
+        "d_s08": {"before": {"downloads": d_s08_before_dl.get("audio_names"),
+                             "cache_count": d_s08_before_cache.get("audio_count")},
+                  "diag": {"playable": d_s08_playable, "notice": d_s08_notice,
+                           "download": d_s08.get("download")},
+                  "manual": {"ok": d_s08_manual[0], "missing": d_s08_manual[1],
+                             "failed": d_s08_manual[2]}},
+        "d_s10": {"audio": {"envelope": {"audible_total_seconds": d_s10_env.get("audible_total_seconds"),
+                                         "audible_segments": d_s10_env.get("audible_segments"),
+                                         "duration_seconds": d_s10_env.get("duration_seconds")},
+                            "video_sha256": d_s10_audio.get("video_sha256")},
+                  "cache": {"count": d_s10_cache.get("audio_count"),
+                            "names": d_s10_cache.get("audio_names")},
+                  "downloads": {"count": d_s10_dl.get("audio_count"),
+                                "names": d_s10_dl.get("audio_names")},
+                  "manual": {"ok": report("d_s10/manual-report.json")[0],
+                             "missing": report("d_s10/manual-report.json")[1],
+                             "failed": report("d_s10/manual-report.json")[2]},
+                  "diag": {"prepare": d_s10_prepare, "playable": d_s10_playable}},
+        "d_s11": {"manual": {"ok": d_s11_manual[0], "missing": d_s11_manual[1],
+                             "failed": d_s11_manual[2]},
+                  "playback": {"position": playback(d_s11_snap).get("position"),
+                               "mode": playback(d_s11_snap).get("mode")},
+                  "recent_count": (d_s11_snap.get("recent_plays") or {}).get("count"),
+                  "sleep_cache_count": sleep_assets(d_s11_snap, "cache").get("audio_count"),
+                  "sleep_downloads_count": sleep_assets(d_s11_snap, "downloads").get("audio_count")},
+        "cleanup": {"clean_cache_ok": clean_cache.get("ok"),
+                    "removed": len(clean_cache.get("removed") or []),
+                    "post_share": post_values.get("heartbeatOldShare"),
+                    "post_events": post_hb.get("events_count"),
+                    "pre_events": pre_hb.get("events_count")},
+        "manual_videos": video_rows,
+        "unverified": unverified,
+        "screenshots_count": len(shots),
+        "shots": [str(path.relative_to(root)) for path in shots],
+        "first_captured_at": first_captured,
+        "last_captured_at": last_captured,
+        # main() 时间顺序铁律只看 `log_mtime`：挂最早 captured_at → 任一轮早于 code commit_time 整条判红。
+        "log_mtime": first_captured,
+    }
+
+
 def device_settings_entry(root: Path, evidence: Path) -> dict:
     """M5 片 4 真机设置页走查（FR-SET-001~014 / FR-APP-011 / FR-PLAY-011 / FR-SET-004）。"""
     base = evidence / "device" / "settings"
@@ -3512,11 +4757,13 @@ def main() -> int:
                         help="被验代码的 commit（默认 HEAD）；证据提交在代码之后时用它对齐 ci.head_sha")
     parser.add_argument("--device-slices", default="",
                         help="只收这些真机证据子目录（逗号分隔：favorites,downloads,discover,discover-s2,"
-                             "settings,recognize,heartbeat）；空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + "
+                             "settings,recognize,heartbeat,sleep）；空 = 全收。M6-S2 用 discover（S1 的 device/discover 重算 + "
                              "若存在 device/discover/d12 则追加 device/discover-s2；也可只给 discover-s2）。"
                              "M7-S1 用 recognize（只收 device/recognize，不混 heartbeat/sleep）；M7-S2 用 heartbeat"
-                             "（只收 device/heartbeat + 本片 g25 演练位，不混 recognize/discover）；片 1 的收藏/"
-                             "下载/发现真机证据已在 judge*.md 审过，新片证据包只收本片切片，否则时间顺序闸会把"
+                             "（只收 device/heartbeat + 本片 g25 演练位，不混 recognize/discover）；M7-S3 用 sleep"
+                             "（只收 device/sleep + 本片 g26-g27 演练位；缺日志/缺 device/sleep 时留红占位，不假绿）；"
+                             "pre = 真机前预设备（base 5 + 历史 g24/g25，不重跑旧演练/不套当前 commit 时间链）；"
+                             "片 1 的收藏/下载/发现真机证据已在 judge*.md 审过，新片证据包只收本片切片，否则时间顺序闸会把"
                              "旧证据判成旧证据")
     args = parser.parse_args()
 
@@ -3551,6 +4798,14 @@ def main() -> int:
                        [r"Executed [0-9]+ tests?, with 0 failures", r"TEST SUCCEEDED"])
     if args.round.startswith("v3-M2") or "log" in uitest:
         criteria.append(uitest)
+
+    slices = {item.strip() for item in args.device_slices.split(",") if item.strip()}
+    # M7-S3 真机前预设备：base 5 + 历史 g24/g25（不重跑旧演练，故不套当前 commit 的时间链）；
+    # 不声明 sleep 切片 → 不追加 g26-g27 / device/sleep，避免真机前出现红占位。不用于判决。
+    pre_mode = slices == {"pre"}
+
+    def want(slice_name: str) -> bool:
+        return not slices or slice_name in slices
     # G23 变异演练（本机 WSL 跑；日志若已放进 evidence 则作为 criteria；不接 CI、不需要 swift 在 CI）。
     if (evidence / "g23-identity-drill.log").is_file():
         criteria.append(log_entry(
@@ -3559,24 +4814,27 @@ def main() -> int:
             [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G23 变异演练通过"]))
     # G24 变异演练（M7-S1 识曲第二源/隐私；本机 WSL 跑；日志在 evidence 才算 criteria）。
     if (evidence / "g24-recognize-drill.log").is_file():
-        criteria.append(log_entry(
+        entry = log_entry(
             root, evidence, "g24-recognize-drill.log",
             "python3 tools/dev/g24_recognize_drill.py（本机 WSL；变异 M1–M4 预期红）",
-            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G24 变异演练通过"]))
-    slices = {item.strip() for item in args.device_slices.split(",") if item.strip()}
-
-    def want(slice_name: str) -> bool:
-        return not slices or slice_name in slices
-
+            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G24 变异演练通过"])
+        if pre_mode:
+            entry.pop("log_mtime", None)
+            entry["historical_drill"] = "S1 历史演练，S3 真机前不重跑；当前门禁由 gates.txt 的 G24 复跑覆盖"
+        criteria.append(entry)
     # G25 变异演练（M7-S2 心动第二源；本机 WSL 跑；日志在 evidence 才算 criteria——同 S1 g24 写法）。
     # S2 收尾（--device-slices heartbeat / 空且存在 device/heartbeat）时若日志尚未生成 → 留一条红占位
     # `g25-heartbeat-drill.log`（待生成），不静默跳过；不污染 S1/M6 切片（want("heartbeat") 为假）。
     heartbeat_dir = evidence / "device" / "heartbeat"
     if (evidence / "g25-heartbeat-drill.log").is_file():
-        criteria.append(log_entry(
+        entry = log_entry(
             root, evidence, "g25-heartbeat-drill.log",
             "python3 tools/dev/g25_heartbeat_drill.py（本机 WSL；变异 M1–M4 预期红）",
-            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G25 变异演练通过"]))
+            [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G25 变异演练通过"])
+        if pre_mode:
+            entry.pop("log_mtime", None)
+            entry["historical_drill"] = "S2 历史演练，S3 真机前不重跑；当前门禁由 gates.txt 的 G25 复跑覆盖"
+        criteria.append(entry)
     elif want("heartbeat") and heartbeat_dir.is_dir():
         criteria.append({
             "id": "g25-heartbeat-drill.log",
@@ -3584,6 +4842,27 @@ def main() -> int:
             "ok": False,
             "reason": "缺 evidence/v3-M7/g25-heartbeat-drill.log（G25 变异演练日志待生成）",
             "missing_result_lines": [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G25 变异演练通过"],
+        })
+
+    # G26/G27 变异演练（M7-S3 助眠第二源 + 音频 owner/NowPlaying；本机 WSL 跑；单脚本单日志）。
+    # S3 切片（--device-slices sleep 或空）：日志缺失 → 红占位（待生成），不静默跳过；不污染 S1/S2 切片。
+    sleep_dir = evidence / "device" / "sleep"
+    g26_lines = [r"## G26", r"## G27", r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4",
+                 r"真实仓库 G26：exit=0", r"真实仓库 G27：exit=0", r"G26/G27 变异演练通过"]
+    # `--device-slices sleep`（或空 = 全收）才收 g26/g27 演练位；S1/S2 切片（recognize/heartbeat）与
+    # `none`（真机前预设备）不追加，避免污染 S1/S2（g24/g25 旧日志仍按 S1/S2 既有逻辑存在即追加，不改语义）。
+    if want("sleep") and (evidence / "g26-g27-sleep-drill.log").is_file():
+        criteria.append(log_entry(
+            root, evidence, "g26-g27-sleep-drill.log",
+            "python3 tools/dev/g26_g27_sleep_drill.py（本机 WSL；G26 M1–M4 + G27 M1–M4 预期红）",
+            g26_lines))
+    elif want("sleep"):
+        criteria.append({
+            "id": "g26-g27-sleep-drill.log",
+            "command": "python3 tools/dev/g26_g27_sleep_drill.py（本机 WSL；G26 M1–M4 + G27 M1–M4 预期红）",
+            "ok": False,
+            "reason": "缺 evidence/v3-M7/g26-g27-sleep-drill.log（G26/G27 变异演练日志待生成）",
+            "missing_result_lines": g26_lines,
         })
 
     if (evidence / "device").is_dir():
@@ -3615,6 +4894,19 @@ def main() -> int:
         # M7-S2 心动真机切片：`--device-slices heartbeat`（或空 = 全收）。只 append，不影响既有 criteria 下标。
         if heartbeat_dir.is_dir() and want("heartbeat"):
             criteria.append(device_heartbeat_entry(root, evidence))
+    # M7-S3 助眠真机切片：`--device-slices sleep`（或空 = 全收）。只 append，不影响既有 criteria 下标。
+    # 未跑/缺 device/sleep → 红占位（S3 未跑不得假绿）；S1/S2 切片（recognize/heartbeat）不追加本片占位。
+    if sleep_dir.is_dir() and want("sleep"):
+        criteria.append(device_sleep_entry(root, evidence))
+    elif want("sleep"):
+        criteria.append({
+            "id": "device/sleep",
+            "command": ("tools/dev/mtc_runner.py（M7_SLEEP_* 场景）+ tools/dev/device_sleep_evidence.py"
+                        "（--snapshot-json / --diag-ocr-json / --diag-text-json / --audio-scan-json / --cleanup）"),
+            "ok": False,
+            "reason": "缺 evidence/v3-M7/device/sleep（S3 助眠真机证据待生成/未跑；不得假绿）",
+            "missing_result_lines": ["device/sleep/**"],
+        })
     swift = (evidence / "swift-test.txt")
     if swift.is_file():
         text = swift.read_text(encoding="utf-8", errors="replace")

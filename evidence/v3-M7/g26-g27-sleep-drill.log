@@ -1,6 +1,6 @@
-# G26/G27 变异演练 2026-12-18T15:06:16+00:00
+# G26/G27 变异演练 2026-12-18T17:19:05+00:00
 仓库：D:\Projects\Private_music
-HEAD：fbdea746  branch=v3/m5-library
+HEAD：08b03f32  branch=v3/m5-library
 Python：3.14.0
 模式：G26 M1–M4 + G27 M1–M4
 副本：D:\Projects\Private_music\build\g26-g27-sleep-drill（不碰真实工作树；其他 Agent 可继续写）
@@ -97,4 +97,4 @@ Python：3.14.0
   ✔ M4 写跨模块 isSleeping 标志：预期红成立
 
 说明：G26 M1–M4 只验 G26（目录/源地址/混音调度/Demo 隔离），G27 M1–M4 只验 G27（唯一仲裁/会话配置/NowPlaying/反模式）；每个变异同时验证另一闸保持绿（职责隔离）。真实仓库 0 命中已在上方记录。
-✅ G26/G27 变异演练通过（G26 M1–M4 + G27 M1–M4 预期红；真实仓库 G26 0 命中 / G27 0 命中；用时 24.5s）
+✅ G26/G27 变异演练通过（G26 M1–M4 + G27 M1–M4 预期红；真实仓库 G26 0 命中 / G27 0 命中；用时 23.4s）
