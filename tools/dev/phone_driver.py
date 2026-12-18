@@ -163,6 +163,10 @@ class Driver:
             args = ["developer", "core-device", "hid", "button", step["name"]]
         elif step["t"] == "launch":
             args = ["developer", "core-device", "launch-application", step["bundle"]]
+            # launch-application 默认 --kill-existing：会把还在跑的 App 杀掉重开。
+            # 需要「只回前台、保留进程内状态（如内存诊断环）」的步骤显式 keep_existing。
+            if step.get("keep_existing"):
+                args.append("--no-kill-existing")
         else:
             args = [
                 "developer",

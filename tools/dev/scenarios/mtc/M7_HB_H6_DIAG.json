@@ -1,7 +1,9 @@
 [
   {
     "t": "launch",
-    "bundle": "com.jz.musichelper"
+    "bundle": "com.jz.musichelper",
+    "keep_existing": true,
+    "note": "只回前台不杀进程：播放诊断环在内存里，launch-application 默认会杀 App 重开（H6 首跑栽在这里）"
   },
   {
     "t": "sleep",
@@ -54,6 +56,29 @@
     "ms": 1800
   },
   {
+    "t": "expect_no_text",
+    "text": "记录条数 0 条",
+    "id": "h6-diag-nonempty",
+    "note": "诊断环为空（App 被重启过）就拦下：H6 的诊断证据依赖从 setup 一直活着的进程"
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "h6-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后读回并解析）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "已复制",
+    "id": "h6-copy-confirm",
+    "note": "复制全部成功后按钮文案变为已复制（诊断环为空时 copyAll 直接 return，不会变）"
+  },
+  {
     "t": "scroll_to",
     "text": "heartbeat.pick",
     "id": "h6-scroll-diag-pick",
@@ -66,74 +91,6 @@
   {
     "t": "shot",
     "name": "m7-h6-diag-1"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h6-diag-2"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h6-diag-3"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h6-diag-4"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h6-diag-5"
   },
   {
     "t": "button",

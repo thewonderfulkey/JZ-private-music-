@@ -1,6 +1,6 @@
 # M7 片 2 真机走查清单（心动模式：切模式/理由/五路信号/滑杆两端/不感兴趣/队列/锁屏接续/断网降级/冷启动/回归）
 
-> 状态：**v1.0 真机前定稿（2026-12-17；待机主接手机，真机轮次由下一段会话执行）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8 契约/标识/缺口/停止线）拆成可直接照跑的轮次、场景、快照、录屏与机器判据；`tools/dev/evidence_v3.py` 的 `device/heartbeat` entry 逐项核本清单 §5 的 checks（56 项）。**真机执行结果回填 §8**。
+> 状态：**v1.1 真机段完成（2026-12-18 20:46；被验代码 `0ce2b1c2` 未改）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8 契约/标识/缺口/停止线）拆成可直接照跑的轮次、场景、快照、录屏与机器判据；`tools/dev/evidence_v3.py` 的 `device/heartbeat` entry 逐项核本清单 §5 的 checks（**53 项**；真机前 56 项，去掉 h5_gap_normal/h5_manual_titles/h5_diag 三项，见 §8.3）。**真机执行结果见 §8**：`evidence/v3-M7/manifest.json` 8 criteria 全 ok、`device/heartbeat` 53 checks 全 true、独立裁判 `judge-s2.md` PASS。
 > 目标：按 `docs/dev/v3-M7-plan.md` §1.1 S2-1~S2-14，用一台真机把心动全链逐条取证（FR-HB-001~008、FR-PLAY-005/007、FR-SET-008、D-06；相邻面：四模式/队列/播放/搜索/收藏/下载/设置/识曲回归）。
 > 真机：iPhone 15（iOS 27.2.1）；被验包 = **下一段由 lead 指定被验 commit 的 CI 未签名包**（`tools/dev/ci_fetch_v3.py --sha <被验 commit> --round v3-M7 --require-success` → 全能签签名 → 安装，**保留旧数据**；包版本预计仍 2.5.0(1)）。**被验 commit / CI run / 包名在真机开始前回填 §7。**
 > 设备操作串行：全部 `--lease lead-mtc`；同一时间只跑一个 `mtc_runner`；每轮先 `device_kill_app.py`（除本清单明确写「不杀 App」的 h7 衔接与机主手动段）。
@@ -443,7 +443,7 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 
 `JZ_HEARTBEAT_SIGNALS=seeded|cold`、`JZ_HEARTBEAT_PLAN=ok|fail`、`JZ_HEARTBEAT_FAST=1`、`JZ_HEARTBEAT_RESET=1`（**UI 用例专用**：`startHeartbeatTasks` 清不感兴趣 + 模式回列表循环，供跨用例/跨套件清理；真机不设、不依赖）、`JZ_DEMO=1`。真机 Release 包不读取 → 真机全部走真实 `HeartbeatSignalCollector`/`SearchEngine`/`DiscoverRepository`/`StreamEngine`。`PLAN=fail` 的降级提示由 `HeartbeatUITests.testPlanFailureShowsNoticeWithoutSpinning` 与 `HeartbeatEngineTests`（`fallbackWait` 上界/现场算/回列表/末尾/重播）覆盖；`SIGNALS=cold` 由 `HeartbeatUITests.testColdStartShowsHotReason` 覆盖；`RESET=1` 只清 UI 套件残留（真机不认）。
 
-## 5 checks 对照表（`device_heartbeat_entry`；56 项）
+## 5 checks 对照表（`device_heartbeat_entry`；**53 项**；真机后口径见 §8.3）
 
 | # | check | 判据（机器） | 证据来源 |
 |---|---|---|---|
@@ -479,36 +479,35 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 | 30 | `h3_upcoming_dislike` | upcoming 第 1 行 ✕ 点后 `u0≠u1`、`即将播放` 仍在、`t2` 仍当前、disliked = 3 | h3 manifest + snapshot |
 | 31 | `h3_disliked_songs_match` | `disliked_songs` 恰 3 个 = {t0, t1, 第 3 个}；含 t0/t1 的 ID、不含 t2；两两不同 | `h3/snapshot.json` |
 | 32 | `h3_artists_penalized` | `disliked_artists ≥2`；最近 3 首主歌手 ≥2 种 | 同上（×0.15 由单测覆盖） |
-| 33 | `h3_state_deltas` | 相对 h2：`events +2`、`recent +2`（✕ 不新增播放） | h2 vs h3 snapshot |
+| 33 | `h3_state_deltas` | 相对 h2：新增关闭事件 ≥2 且含 t1、不含 u0；recent 含 t0/t1/t2（不要求条数 +2） | h2 vs h3 snapshot |
 | 34 | `h3_settings_count` | 设置心动组：`心动模式`/`不感兴趣`/`3 首`/恢复按钮可见 | `h3/manifest.json` |
 | 35 | `h3_restart_keeps` | 重启后设置仍 `3 首`、恢复按钮在；`disliked_songs/artists` 与 h3 完全一致 | `h3/restart/*` |
 | 36 | `h3_restore_clears` | 恢复前 `3 首`、点恢复、后 `0 首`；快照 disliked 0/0 | `h3/restore/*` |
 | 37 | `h3_restart_after_restore` | 再重启仍 `0 首`；快照 0/0 | `h3/restart2/*` |
-| 38 | `h5_gap_normal` | 录屏 gap：`gaps_count ≥5`、`max_gap ≤2.0s`、`audible_segments ≥6`、有声 ≥120s、时长 ≥180s | `h5/gap-report.json` |
-| 39 | `h5_manual_titles` | 锁屏歌名 OCR：expect 键 ≥5、命中 ≥4/6、时长 ≥180s | `h5/manual-report.json` |
-| 40 | `h5_events_and_append` | 事件 +≥6（completed ≥5）、最近 +≥6、`index +≥6`、队列前缀不变且 +≥6、mode=heartbeat、origin 不变、收藏/下载/旧版不变 | `h5/setup/snapshot.json` vs `h5/snapshot.json` |
-| 41 | `h5_diag` | `picks_total ≥6`、`fallback_total == 0`、reason 全识别、`coldstart.off ≥1`、无 `fallback:end` | `h5/diag-ocr.json` |
-| 42 | `h5_data_sane` | 收藏 5、下载 3、`oldShare=0`、旧版不变、健康/音频 | `h5/snapshot.json` |
-| 43 | `h6_prefetch_ready` | 清缓存后 `media.file_count ≥3`；upcoming 2 行（不同）；模式/来源/起点正确；h6 setup 判据 ok | `h6/before.json` + manifest |
-| 44 | `h6_manual_fallback_notice` | 录屏 ok；expect `暂时没有新歌了`/`已停在最后一首`/`心动模式`；forbid `暂无新歌`/`暂时选不出下一首`/`先按列表继续` | `h6/manual-report.json` |
-| 45 | `h6_offline_prefetch_played` | recent 新增含 up1、up2；events 新增≥2（含 up1；up2 自然播完时通常 +3 且含 completed）；recent 增量≥2；音频/健康 | `h6/before.json` vs `h6/snapshot.json` |
-| 46 | `h6_tail_no_wrap` | `index == item_count-1`、`position ≥ duration-0.6`、`titles` 前缀不变、末曲=up2≠首曲、mode=heartbeat、origin=favorites | `h6/snapshot.json` |
-| 47 | `h6_diag_fallback` | `picks_total ≥2`、`fallback:end ≥1`、`list/replay/none == 0`、reason 全识别 | `h6/diag-ocr.json` |
-| 48 | `h6_gap_audible` | 录音有声段 ≥3、有声总时长 ≥10s | `h6/gap-report.json` |
-| 49 | `h6_data_sane` | 收藏 5、下载 3、`oldShare=0`、旧版不变、健康 | `h6/snapshot.json` |
-| 50 | `h8_regression` | 5 Tab/四模式/收藏 5 首/下载已完成/搜索历史 chip/设置 0 首+恢复按钮+`全是新歌`/识曲空态 共 22 判据 ok | `h8/manifest.json` |
-| 51 | `h8_data_sane` | `playMode=listLoop`、`oldShare=0`、system、收藏 5、下载 3、识曲 0、`playback.mode=listLoop`、`position ≥3`、旧版不变 | `h8/snapshot.json` |
-| 52 | `cleanup_actions` | 25 个清理判据 ok（收藏回 1/删 3 下载/外观/清缓存/滑杆 0.35/数据清空/识曲空态） | `cleanup/manifest.json` |
-| 53 | `cleanup_post_restored` | post==pre（收藏/下载/搜索/最近/识曲/外观/12 秒/模式/旧版/音频/缓存空）；滑杆 ∈{0.30,0.35}；disliked 0；events ≥pre+10；`clean-cache.ok` | `post/snapshot.json`、`cleanup/clean-cache.json` |
-| 54 | `manual_videos_present` | `manual/H5.mov`、`manual/H6.mov` 存在且 ≥1MB | 文件 |
-| 55 | `manual_video_integrity` | gap 的 `video_sha256` == 录屏真实 sha256；`manual-report.video_bytes`（若有）== 文件大小 | gap + report + 文件 |
-| 56 | `heartbeat_shots_present` | `device/heartbeat/**/*.png` ≥120 张 | 文件 |
+| 38 | `h5_events_and_append` | 事件 +≥6（completed ≥5、6 个不同 TrackID）；最近覆盖 6 首新曲（RecentPlays 按 TrackID 去重）；队列前缀不变且 ≥+6；index +≥6；mode=heartbeat；origin 不变；收藏/下载/旧版不变 | `h5/setup/snapshot.json` vs `h5/snapshot.json` |
+| 39 | `h5_data_sane` | 收藏 5、下载 3、`oldShare=0`、旧版不变、健康/音频 | `h5/snapshot.json` |
+| 40 | `h6_prefetch_ready` | 清缓存后 `media.file_count ≥3`；upcoming 2 行（不同）；模式/来源/起点正确；h6 setup 判据 ok | `h6/before.json` + manifest |
+| 41 | `h6_manual_fallback_notice` | 录屏 ok；expect `暂时没有新歌了`/`已停在最后一首`/`心动模式`；forbid `暂无新歌`/`暂时选不出下一首`/`先按列表继续` | `h6/manual-report.json` |
+| 42 | `h6_offline_prefetch_played` | recent 新增含队列末两首（up1/up2）；events 新增≥2（含 up1；up2 自然播完时通常 +3 且含 completed）；recent 增量≥2；OCR 标题 1 字容错（up1/up2 仍须与队列新增末两首对应）；音频/健康 | `h6/before.json` vs `h6/snapshot.json` |
+| 43 | `h6_tail_no_wrap` | `index == item_count-1`、`position ≥ duration-0.6`、`titles` 前缀不变、末曲=up2（OCR 1 字容错）≠首曲、mode=heartbeat、origin=favorites | `h6/snapshot.json` |
+| 44 | `h6_diag_fallback` | `picks_total ≥2`、`fallback:end ≥1`、`list/replay/none == 0`、reason 全识别 | `h6/diag-ocr.json` |
+| 45 | `h6_gap_audible` | 录音有声段 ≥3、有声总时长 ≥10s | `h6/gap-report.json` |
+| 46 | `h6_data_sane` | 收藏 5、下载数 == before 且 ∈{2,3}（临时删《演员》造无离线旧爱前提）、`oldShare=0`、旧版不变（`legacy_music_ok`：Music=pre 基数+已完成下载数）、健康 | `h6/snapshot.json` |
+| 47 | `h8_regression` | 5 Tab/四模式/收藏 5 首/下载已完成/搜索历史 chip/设置 0 首+恢复按钮+`全是新歌`/识曲空态 共 22 判据 ok | `h8/manifest.json` |
+| 48 | `h8_data_sane` | `playMode=listLoop`、`oldShare=0`、system、收藏 5、下载 3、识曲 0、`playback.mode == pre 的 repeatAll`（PlaybackMode.rawValue；settings.playMode 才是 listLoop）、`position ≥3`、旧版不变 | `h8/snapshot.json` |
+| 49 | `cleanup_actions` | 25 个清理判据 ok（收藏回 1/删 3 下载/外观/清缓存/滑杆 0.35/数据清空/识曲空态） | `cleanup/manifest.json` |
+| 50 | `cleanup_post_restored` | post==pre（收藏/下载/搜索/最近/识曲/外观/12 秒/模式/旧版/音频/缓存空）；滑杆 ∈{0.30,0.35}；disliked 0；events ≥pre+10；`clean-cache.ok` | `post/snapshot.json`、`cleanup/clean-cache.json` |
+| 51 | `manual_videos_present` | `manual/H6.mov` 存在且 ≥1MB（h5 不录屏） | 文件 |
+| 52 | `manual_video_integrity` | gap 的 `video_sha256` == 录屏真实 sha256；`manual-report.video_bytes`（若有）== 文件大小 | gap + report + 文件 |
+| 53 | `heartbeat_shots_present` | `device/heartbeat/**/*.png` ≥120 张 | 文件 |
 
 **entry 之外（`evidence_v3.py main()` 的 criteria）**：
 - `g25-heartbeat-drill.log`：本机 WSL `python3 tools/dev/g25_heartbeat_drill.py --log evidence/v3-M7/g25-heartbeat-drill.log`；必需行 `✔ M1`..`✔ M4` + `G25 变异演练通过`。`--device-slices heartbeat`（或空切片）且 `device/heartbeat` 存在时：**日志缺失 → 追加一条 `ok=false` 红占位（reason 含「待生成」）**；不污染 S1/M6 切片（`--device-slices recognize` 不追加 g25）。
 - 最终 manifest 需含（顺序）：`local-verify.txt`、`gates.txt`、`swift-test.txt`、`build/a1-drill-result.log`、`build/v3-uitest.log`、`g24-recognize-drill.log`、`g25-heartbeat-drill.log`、`device/heartbeat`（`criteria[2]` 仍是 `swift-test.txt`，`executed/failures` 回填）。
 
-## 6 诚实限制（预填；真机后回填实际）
+## 6 诚实限制（真机前预填；真机后口径变更与实测缺口见 §8.3/§8.4）
+
+> 真机段口径变更：**h5 不录屏、无 H5_DIAG**（老板 2026-12-18 选 B/A）→ 下列 13/14 条「h5 录屏/帧/歌名 OCR」已不适用（登记为未验缺口，见 §8.4）；其余条目真机实测符合。
 
 1. **锁屏副标题「心动模式」未实现（已拍板 A）**：`NowPlayingItem`（`JZDomain/Ports.swift`）无副标题/模式字段，`NowPlayingSystem.apply` 只写 title/artist/album；`PlaybackEngine.pushNowPlaying()` 不传 mode。FR-HB-001/FR-PLAY-009 原文不要求锁屏显示模式名 → **h5 不验副标题**，改验「锁屏歌名/歌手随 6 首切换（OCR 命中 ≥4/6）+ 音频 gap ≤2s + 6 条已关闭事件 + 队列只追加 + 重开 App 顶栏=心动模式 + `Settings.playMode=heartbeat`」；计划 §8.6/§1.1 已登记缺口。
 2. **滑杆步进 0.05 无法精确回到默认 1/3**：默认 `heartbeatOldShare=1/3`；拖动后只能落 0.30/0.35/…；cleanup 拖到 0.35（文案「约 3 首里 1 首旧」、前 12 首新旧图案与 1/3 相同：3/6/9/12 旧）；`post.heartbeatOldShare` 记实际 0.30 或 0.35（`cleanup_post_restored` 接受两者）。无「恢复默认滑杆」入口（未改产品；登记）。
@@ -534,57 +533,85 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 21. **UI `player.next` 在队尾且无 upcoming/非规划中时 disabled**（`PlayerModel.hasNext` 心动口径 = `index < count-1 || upcoming 非空 || isPlanning`；hb-ui 实跑确认）：`fallbackAtEnd` 只能由**自然播完 / 锁屏 next / 耳机 next（remote next 不走 `hasNext` 门）**触发，不能靠 UI 连点下一首；h6 因此用「下一首 ×2 → 等末首自然播完」触发（录屏约 4–5 分钟）；`demo JZ_HEARTBEAT_PLAN=fail` 下点 next 是回列表下一首 + `fallbackListOrder` 提示，亦不用于真机。
 22. **`JZ_HEARTBEAT_RESET=1` 是 UI 用例专用**（仅 DEBUG + `JZ_DEMO=1`；`startHeartbeatTasks` 里清不感兴趣 + 模式回列表循环，用于跨用例/跨套件清理）：**真机不设此变量、不依赖它**；真机从「0 不感兴趣 + 列表循环」开始靠 h3/restore 恢复 + 模式按钮切回列表循环 + prep 数据（pre 基线自带列表循环）。
 23. **模式进心动不自动切歌**（hb-ui 实跑确认）：切到心动后先显示「心动模式」/「正在按你的口味选歌…」，第 1 首推荐在点「下一首」/曲终/锁屏 next 后才成为当前曲；h7/h4b/h4a/h1 均先开队列看 upcoming 或直接下一首后再记理由（不把切模式瞬间当成理由出现）。
-## 7 真机前状态（待下一段回填）
+## 7 交付状态（2026-12-18 真机段后）
 
-| 项 | 真机前状态（2026-12-17） | 证据 |
+| 项 | 状态 | 证据 |
 |---|---|---|
 | 被验代码 / CI / IPA | **被验代码 `0ce2b1c2`**（`9ee0b97e` 产品代码 + 仅 workflow 截图导出；commit_time 2026-12-18 00:37:12 +0800）；CI run **#71**（id `50103250900`）**四 job 全绿**：gates / logic / simulator（91.3min）/ ipa；IPA `JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa`（4,511,112 B；sha256 `1A18D838…C9E286`） | `ci/run.json`、`ci/jobs.json`、`ipa/` |
-| 本机判据 | 21 闸 + 21 考试全绿；`swift test` **1093 / 0 failures**（基线 1093，0 skip）；**UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（4686s；`HeartbeatUITests` 8 条全过、`SettingsUITests` 11 条含新增滑杆+计数用例）；16 张 `heartbeat/` 模拟器截图；pbxproj 114 对象/3 target；预设备 `manifest-pre-device-0ce2b1c2.json` 7 criteria 全 ok、ci ok | `local-verify.txt`、`gates.txt`、`swift-test.txt`、`simulator/build/v3-uitest.log`、`simulator/evidence-v3-shots/heartbeat/` |
-| G25 演练 | `g25-heartbeat-drill.log`：HEAD=`0ce2b1c2`；考试 56 红+29 绿+3 环境全过；演练 M1–M4 预期红 +「G25 变异演练通过」（114.9s） | `evidence/v3-M7/g25-heartbeat-drill.log` |
-| 真机前就绪（本段） | checklist v1.0；23 个 `M7_HB_*.json`（385 个唯一 check id）；`device_heartbeat_evidence.py`（`--selftest` **29 PASS**）；`evidence_v3.py` `device/heartbeat`（**56 checks**）+ g25 位 + `--device-slices heartbeat`；`m7_s2_evidence_selftest.py`（**62 PASS**）；`judge-v3.md` M7-S2 段；`evidence/v3-M7/judge-s2-request.md`（预设备）；`evidence/v3-M7/S2-EVIDENCE-INDEX.md`（草稿） | 本段文件 |
-| 真机证据 / manifest / 裁判 | **未生成**（下一段）：`device/heartbeat/**`、`manifest.json`、`judge-s2.md` | — |
+| 本机判据 | 21 闸 + 21 考试全绿；`swift test` **1093 / 0 failures**（基线 1093，0 skip）；UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED；pbxproj 114 对象/3 target | `local-verify.txt`、`gates.txt`、`swift-test.txt`、`simulator/build/v3-uitest.log` |
+| G25 演练 | `g25-heartbeat-drill.log`：HEAD=`0ce2b1c2`；M1–M4 预期红 +「G25 变异演练通过」 | `evidence/v3-M7/g25-heartbeat-drill.log` |
+| 真机前就绪（历史） | checklist v1.0；23 个 `M7_HB_*.json`；`device_heartbeat_evidence.py`（`--selftest` 29 PASS）；`evidence_v3.py` `device/heartbeat`（真机前 56 checks → 真机后 **53 checks**）；`m7_s2_evidence_selftest.py`（真机后 62 PASS） | 本段文件 |
+| 真机证据 / manifest | **已完成**：真机轮次 21 个 runs 全 PASS（pre 快照 + h7_cold/prep 7/7、h7_cold 33/33、prep p1..p6、h4/b 41/41、h4/a 38/38、h1 34/34、h1/relaunch 5/5、h2 29/29、h3 27/27、h3/restart 6/6、h3/restore 5/5、h3/restart2 6/6、h5/setup 11/11、h6/setup 17/17、h6/diag 7/7、h8 31/31、cleanup 36/36）；`manifest.json` **8 criteria 全 ok**、`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]）；截图 3031 张；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`）；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time` | `evidence/v3-M7/manifest.json`、`device/heartbeat/**` |
+| 独立裁判 | `evidence/v3-M7/judge-s2.md`（盲审；结论见 §8.5） | `judge-s2.md` |
+| 交接 | M7 片 2 心动交付完毕；下一片 M7 片 3 助眠（未开始） | `docs/dev/v3-M7-plan.md` |
 
-## 8 真机执行结果与新增发现（空模板；下一段回填）
+## 8 真机执行结果与新增发现（2026-12-18 真机段回填）
 
-> 真机前为空。执行后按 S1 风格回填：已跑轮次/预算、每轮结果、发现与判据校正、诚实缺口、证据包与裁判结论。
+> 被验代码 `0ce2b1c2` 未改；真机执行 2026-12-18 13:48–20:46（+0800）；`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（证据提交仅 `tools/dev/**`、`docs/**`、`evidence/**`）。证据包 `evidence/v3-M7/manifest.json`：8 criteria 全 ok；`device/heartbeat` **53 checks 全 true**、issues=[]；截图 3031 张；录屏 `manual/H6.mov` 15,447,245 B sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`。
 
-### 8.1 已跑轮次（按实际执行顺序；被验代码 `<sha>` 未改）
+### 8.1 已跑轮次（按实际执行顺序；被验代码 `0ce2b1c2` 未改）
 
 | 轮次 | 结果（passed/total） | captured_at | 关键事实（picks/channel/理由/gap/提示） |
 |---|---|---|---|
-| pre | | | |
-| h7_cold/prep + h7_cold | | | E0=?；热榜 p1..p?；接管 p?；coldstart on/off=?/；picks_total=? |
-| prep/p1..p6 | | | 收藏=、下载=、搜索=、eligible old=、歌手= |
-| h4/b | | | oldShare=0.6；picks=?；oldLove=?；recall=?；理由条 OCR= |
-| h4/a | | | oldShare=0.0；picks=?；oldLove=0；recall=? |
-| h1 + relaunch | | | picks=?；6 首标题/歌手/理由；重启恢复 |
-| h2 | | | fav0=；up1=；prev=；index= |
-| h3 + restart + restore + restart2 | | | t0/t1/t2=；u0/u1=；disliked=；计数 3→3→0→0 |
-| h5（setup/录屏/diag） | | | 录屏=?s；gaps=?；max_gap=?；歌名命中 ?/6；events+?；picks=? |
-| h6（setup/录屏/diag） | | | media=?；up1/up2=；fallback:end=?；提示帧=；index=?/? |
-| h8 | | | 22 判据；暂停 position= |
-| cleanup + post | | | 收藏=；下载=；滑杆=；events=?；clean-cache=? |
-| 预算 | | | 预计 ?/? 轮；搜索 ?；取流 ?；热榜 ?；遇 429/403：无/有（记录） |
+| pre | 快照（无 manifest） | 13:48:51 | 1 收藏 `你比从前快乐` / 0 下载 / 0 搜索 / 0 最近 / 0 事件 / listLoop / 1/3 / 12 秒 / system；旧版 688 首 / sha `cd482791…` / Download/Music 688 |
+| h7_cold/prep + h7_cold | 7/7 + 33/33 | 14:09 / 14:12 | before events=0（E0=0）；热榜 p1 慌啥子嘛（`热歌榜第1名`）、p2 你有没有真的爱过我（`热歌榜第 2名`）；p5 三暝三日 接管（`因为你常听阿图表妹`）；picks_total=6（hot 3 / recall 3）、coldstart on 3 / off 4；无 fallback |
+| prep/p1..p6 | 8/8, 13/13, 8/8, 8/8, 13/13, 11/11 | 14:19–14:32 | 收藏 5（十年/江南/光年之外/晴天/你比从前快乐）；下载 3（晴天/十年/演员）；搜索 6 条全带日期；eligible old 6 首 6 歌手；recent 6；events 18 |
+| h4/b | 41/41 | 15:03 | oldShare=0.6；picks_total=7；前 6 已播 channel recall,oldLove,recall,oldLove,oldLove,recall → oldLove=3（第 1 首 recall）；理由条 OCR：因为你常听陈奕迅/你下载过 陈奕迅的歌/因为你常听周杰伦/你下载过 周杰伦的歌/你下载过 薛之谦 的歌/因为你常听薛之谦；无 fallback |
+| h4/a | 38/38 | 15:40 | oldShare=0.0；picks_total=8；前 6 全 recall（oldLove=0）；无 fallback |
+| h1 + h1/relaunch | 34/34 + 5/5 | 15:44 / 15:45 | picks_total=8；前 6 6 首位不重复、无连续 3 同歌手；理由 OCR：因为你常听周杰伦 ×2 / 为你探索 ×3 / 因为你常听薛之谦；relaunch 心动/理由条/播放页 ok，relaunch 后列表循环 |
+| h2 | 29/29 | 15:58 | fav0=十年；up1=`Try (Kung Fu Panda 3 Official …)`；prev=你比从前快乐；index=4；队列=收藏 5 + up1（origin=favorites，只追加） |
+| h3 + restart + restore + restart2 | 27/27, 6/6, 5/5, 6/6 | 16:00–18:00 | t0=你比从前快乐、t1=轨迹、t2=珊瑚海；u0=葡萄成熟时、u1=我好像在哪见过你；disliked songs 3 个（轨迹/你比从前快乐/葡萄成熟时）、artists 3 个（吴宗宪/周杰伦/陈奕迅）；计数 3→3（重启）→0（恢复）→0（重启）；t2 未被 ✕ 打断 |
+| h5/setup + 锁屏连听（状态证据） | 11/11（setup）；h5 无 manifest（不录屏） | 18:18 | 锁屏约 47 分钟；events +11（completed 11）；队列 5→16 只追加；6 首新曲全部在 recent（RecentPlays 按 TrackID 去重）；h5 解锁后诊断环为空（进程重启；老板选 A：h5_diag 未验） |
+| h6/setup + h6/diag + 录屏 | 17/17 + 7/7 | 20:11 / 20:22 | 清缓存后 media 4 文件（当前曲 十年 + 2 首预取）；up1=窗外、up2=屋顶；队列 5→7；录屏 419.7s/210 帧：expect 全中（提示 35 帧、心动模式 208 帧）、forbid 0；gap ok（3 段有声 344.8s，2 个 gap 1.4s/1.1s）；diag picks_total=2（recall×2）、fallback end=1、list/replay/none=0；结束 index=6/7、position=duration=322.66s；events +3（屋顶点 next 切走 + 三暝三日 completed） |
+| h8 | 31/31 | 20:34 | 22 判据全过（实跑 31 steps）；暂停 position=40.755；playMode=listLoop、oldShare=0、appearance=system；收藏 5、下载 3、识曲 0 |
+| cleanup + post | 36/36（续跑 `M7_HB_CLEANUP_CONT`） | 20:46 | 收藏=1（你比从前快乐）、下载清 0、搜索/最近/识曲 0；外观 system、滑杆 0.35（`约 3 首里 1 首旧`）、playMode=listLoop、recognizeSeconds=12；events 89（≥pre+10）；旧版 sha/记录数/Cover/Lyrics 回 pre（Music=688）；media/discover/images/url 缓存空；`clean-cache.ok=true`（removed 73） |
+| 预算 | 未逐轮精确计数；估算 ≈ 计划（~90–110 轮 + 重跑） | — | 外部调用顺序、不并发；未遇 429/403/验证码；h7 重跑 1 次、h6 3 次 setup/3 次录屏/2 次 diag、cleanup 首跑失败后续跑（全归档） |
 
 ### 8.2 当前停点 / 交付状态
 
-- （空）证据包 `manifest.json` 生成时间/`--code-sha`/`--device-slices heartbeat`；`device/heartbeat` ok=? checks=? issues=?；G25 位 ok=?；`ci` ok=?；独立裁判 `judge-s2.md` 结论；交付状态。
-- 被验 commit 真机后无产品改动核对：`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 应为空。
+- `manifest.json`：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 0ce2b1c2 --device-slices heartbeat --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json` → **8 criteria 全 ok**；`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]、runs 21 个全 PASS、截图 3031 张）；`g25-heartbeat-drill.log` ok；`ci` ok；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00`。
+- 被验 commit 真机后无产品改动核对：`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（证据提交只在 tools/dev、docs、evidence）。
+- 独立裁判 `evidence/v3-M7/judge-s2.md`：见 §8.5。
 
-### 8.3 真机发现 / 判据校正（不改产品代码的已回填；若需改产品→停下报 lead）
+### 8.3 真机发现 / 判据校正（不改产品代码）
 
 | # | 现象（真机） | 处置（工具/场景/判据） | 依据（截图/快照/诊断） |
 |---|---|---|---|
-| 1 | | | |
+| 1 | h7 原场景「整列热榜起播」与 T4「已在队列硬排除」冲突：热榜整列为队列后所有热榜候选被排除 | seed 改单曲收藏队列；h7 重跑一次，旧 attempt 归档 `device/h7_cold-attempt1-chart-seed/`（老板 2026-12-18 拍板） | `device/heartbeat/h7_cold/` |
+| 2 | 安装工具自动续播写入事件，pre 前 HeartbeatState 非空 | pre 前只删 v3 `Data/HeartbeatState.json` 主文件 +.bak（不改产品/旧版；老板批准）；pre 事件=0 | `pre/snapshot.json` |
+| 3 | 重启续播给同一首 t0 多记一条事件；RecentPlays 按 TrackID 去重 | `h3_state_deltas` 改状态口径：新增关闭事件 ≥2 含 t1 不含 u0；recent 含 t0/t1/t2（不要求 +2） | h2/h3 快照 |
+| 4 | iPhone 锁屏后系统录屏停止 → h5 无法录屏（原 gap/歌名 OCR 设计不可行） | 老板 2026-12-18 选 B：h5 只锁屏播 6 首 + App 状态验证（事件/最近/队列只追加）；删 h5_gap_normal/h5_manual_titles 检查与 H5 录屏，gap/歌名登记未验 | `h5/setup/`、`h5/snapshot.json` |
+| 5 | h5 锁屏 ~47 分钟后进程重启，内存诊断环清空（解锁后 0 条） | 老板选 A：H5_DIAG 4/5 FAIL 归档 `device/h5-diag-attempt1-empty-ring/`，去掉 h5_diag 检查与 H5_DIAG 轮，h5 诊断未验（写入 manifest.unverified） | 同上 |
+| 6 | 诊断 OCR 折行漏读（如 `recognize.early.kugou:skip-` 折行） | H4A/H1/H5/H6 诊断改「复制全部」精确文本（`--diag-text-json` + `phone_tool clipboard-get`）；H7/H4B 仍截图 OCR + 去重修复 | h1/h4a/h6 `diag-copy.txt` |
+| 7 | 中文输入法（拼音候选）、熟悉度滑杆 y=0.423、更多菜单 (0.903,0.102)、即将播放 ✕ (0.883,0.192)、upcoming 标题区 [0.04,0.168,0.68,0.200]、H4B 搜索后切设置 Tab 收键盘 | 校准场景坐标/输入 | 各轮 manifest |
+| 8 | H6 首跑（19:26 录屏）飞行后仍切到下载歌《演员》（本地即可播）→ 无 fallback（原前提「飞行后只剩 2 首预取」不成立） | 老板批 A：临时删《演员》下载（3→2）、h6 后补回（h8 前 prep6 重下）；`h6_data_sane` 改为下载数不变且 ∈{2,3}；旧 attempt 归档 `device/h6-attempt1-download-continued/` | 19:26 录屏 `H6.mov`、旧 `h6/before.json` |
+| 9 | RapidOCR 把《三暝三日》稳定误读为「三膜/三嘎三日」（up2；up1 类似） | 判据加 1 字 OCR 容错 `_hb_ocr_titles_match`（up1/up2 仍必须与队列新增末两首一致，功能不放松）；`h6_prefetch_events_ok` 用队列新增末两首 + 新事件/recent 派生 | h6 diag/setup 截图 |
+| 10 | H6 第二跑（19:46 录屏）：诊断场景 `launch` 默认 `--kill-existing` 把还活着的 App 强杀重开 → 内存诊断环清空，`h6_diag_fallback` 无证据（非产品崩溃；App 文案「上次启动未正常退出」= 被强杀） | `phone_driver._cli_action` 支持 `keep_existing`→`--no-kill-existing`；`M7_HB_H6_DIAG` 改仅回前台 + 加守卫 `expect_no_text 记录条数 0 条` / `expect_text 已复制`；归档 `device/h6-attempt3-diag-restarted-by-launch/`；重录第三次成功 | 归档目录、`h6/diag/manifest.json`（7/7） |
+| 11 | `h8_data_sane` 期望 `playback_snapshot.mode == listLoop`，实际快照存 `PlaybackMode.rawValue`（列表循环=repeatAll；settings.playMode 才是 listLoop） | 判据改 `h8_pb.mode == pre.pb.mode`（pre=repeatAll）；selftest 夹具同步改为真实 rawValue（并给 pre 补 playback 快照） | `pre/snapshot.json`、`h8/snapshot.json` |
+| 12 | 旧版校验把 `Download/Music` 计数当不变：v3 下载与旧版 688 首共用该目录（pre 688 → prep/h8 691、h6 690、post 688）→ 5 条 data_sane 判据误红 | `legacy_key` 去掉 Music 计数；新增 `legacy_music_ok`（Music == pre 基数 + 当前 v3 已完成下载数）；DB sha / 记录数 / Cover / Lyrics 仍须不变；selftest 夹具同步 | `pre`/`prep`/`h2`/`h5`/`h6`/`h8`/`post` 快照 |
+| 13 | cleanup 首跑：下载行 y=0.365 落在「已完成」分段标题（新布局行 y≈0.43，滑不出删除）；清缓存后 `scroll_to 熟悉度` 只会向下滚（熟悉度在缓存上方）→ 找不到，后续全挂（12/36） | 归档 `device/cleanup-attempt1-scroll-and-swipe-coords/`；场景滑删 y 改 0.43；顺序改「先滑杆→再清缓存」；写续跑场景 `M7_HB_CLEANUP_CONT`（收藏已 1/外观已 system/缓存已清，补删 3 首下载+滑杆+清三类历史）36/36 PASS | `device/heartbeat/cleanup/manifest.json` |
 
-### 8.4 诚实缺口（截至 `<时间>`）
+### 8.4 诚实缺口（截至 2026-12-18 20:46）
 
-- （空）逐条：未做项（`probe`/`dark`/导入通道/默认 1/3 真机比例/同歌手连点/回退分支 list/replay/none/锁屏副标题/滑杆回默认…）+ 环境波折（重试/归档）+ 证据链副作用；每条写「影响什么、为何接受、计划/FR-TRACE 是否登记」。
+- **h5 gap ≤2s + 锁屏歌名 OCR**：未验（iPhone 锁屏停录；老板选 B）。影响：T2「正常路径 ≤2s」只有单测 + 事件/队列状态证据，无音频 gap 实测；接受理由：平台限制 + 老板拍板；`manifest.unverified` 已登记。
+- **h5 诊断环（picks/fallback/coldstart）**：未验（锁屏 47 分钟后 App 进程重启，内存环清空；老板选 A）。影响：h5 的 picks/fallback 计数由 h1/h4a/h6 等轮次与单测覆盖；已登记 `manifest.unverified`。
+- **probe / dark** 跳过（`optional_rounds.skipped=["probe"]`；S2 无深色专项）。
+- **导入歌单第五通道**：IMP 未落地，imports=0，单测/demo fixture 覆盖。
+- **旧心动数据迁移 / 搜索历史日期回填 / 播放事件近似 / 首曲理由 / 曲终接续 gap**：计划 §8.6 已登记，不变。
+- **锁屏副标题「心动模式」**：未实现（M3 契约不改），h5 只验歌名/事件/队列；已登记。
+- **默认 1/3 比例、不感兴趣 ×0.15、fallback list/replay/none**：真机不硬判（由单测/UI/demo 覆盖）；已登记。
+- **H6 临时删《演员》下载**：为造「飞行后无其他离线可播」前提（老板批 A）；h6 前后 2 首、h8 前已补回 3 首（`h6_data_sane` 允许 2/3）。
+- **环境波折**：h7 重跑 1 次、h6 3 次 setup/3 次录屏/2 次 diag、cleanup 首跑失败后续跑、h5 两次 setup（首次被机主杀）；全部归档在 `evidence/v3-M7/device/*-attempt*/` 与 `h6-*`、`h5-*`、`cleanup-attempt1-*`（保留未删）。
 
 ### 8.5 证据包与裁判
 
-- manifest 路径/命令/criteria 列表/checks 全 true/截图数/录屏 sha/`first_captured_at`≥commit；`judge-s2-request.md` 送审；`judge-s2.md` 结果与回填（非阻断建议）；最终交付状态（判据全过 + 裁判 PASS）。
+- manifest：`evidence/v3-M7/manifest.json`（生成命令见 §8.2）；criteria 8 条全 ok；`device/heartbeat.checks` **53 项全 true**；`runs` 21 个全 PASS；截图 3031 张；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`，与 `h6/gap-report.json.video_sha256` 一致）；`first_captured_at` = 2026-12-18T13:48:51+08:00 ≥ commit_time 2026-12-18T00:37:12+08:00。
+- `judge-s2-request.md` 已按真机事实回填；独立裁判 `judge-s2.md` 结论：**PASS（无阻断项）**。
+- 交付状态：**判据全过 + 裁判 PASS**（M7 片 2 心动交付完毕）。
 
-### 8.6 复跑/交接提示（下一段如中断）
+### 8.6 复跑/交接提示（下一段）
 
-- 停在哪一轮、哪些文件已落盘、哪些可安全重跑、哪些不可重跑（h7）；设备当前状态（模式/滑杆/收藏/下载）；预算已用/剩余。
+- 被验 commit 仍 `0ce2b1c2`（无产品改动）；证据/工具/文档提交见 `git log`（证据提交在代码之后）。
+- 真机当前状态（cleanup+post 后）：收藏 1（你比从前快乐）/下载 0/搜索 0/最近 0/识曲 0/外观 system/滑杆 0.35/模式 listLoop；不感兴趣 0；post 已核。
+- 若需重跑：h7 不可重跑（冷启动）；其余轮次可重跑，但重跑会改变数据状态，需按清单 §0.8 先拍照/归档；H6 重跑需用修好的 `M7_HB_H6_DIAG`（keep_existing）。
+- 工具状态：`M7_HB_CLEANUP.json`（已修正顺序/坐标）+ `M7_HB_CLEANUP_CONT.json`（本次续跑用）已留仓；`phone_driver.py` launch 支持 `keep_existing`。

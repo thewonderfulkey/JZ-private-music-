@@ -1557,6 +1557,17 @@ def _titles_match(ocr_title, actual_title) -> bool:
     return left in right or right in left
 
 
+def _hb_ocr_titles_match(ocr_title, actual_title) -> bool:
+    """H6 预取标题 OCR 容错：正常走 _titles_match；等长且仅 1 字之差（如 三嘎三日/三暝三日）也认。
+    真机 RapidOCR 对“暝/膜/嘎”稳定误读；up1/up2 仍必须与队列新增的末两首对应，功能判据不放松。"""
+    if _titles_match(ocr_title, actual_title):
+        return True
+    left, right = _norm_title(ocr_title), _norm_title(actual_title)
+    if len(left) != len(right) or len(left) < 4:
+        return False
+    return sum(1 for a, b in zip(left, right) if a != b) <= 1
+
+
 def _parse_captured(value):
     """解析 ISO8601 captured_at（mtc 用 +0800、快照用 +00:00；统一转 UTC 比较）。"""
     if not isinstance(value, str) or not value.strip():
@@ -2142,7 +2153,8 @@ HEARTBEAT_ROUND_MINIMUMS = {
     "h1": 30, "h1/relaunch": 5,
     "h2": 26,
     "h3": 24, "h3/restart": 5, "h3/restore": 4, "h3/restart2": 5,
-    "h5/setup": 9, "h5/diag": 3,
+    # h5 不录屏；诊断环在长锁屏后随进程重启丢失（老板 2026-12-18 A：去掉 h5/diag 轮与 h5_diag 检查）。
+    "h5/setup": 9,
     "h6/setup": 14, "h6/diag": 3,
     "h8": 28, "cleanup": 30,
 }
@@ -2166,12 +2178,15 @@ HEARTBEAT_REQUIRED_SNAPSHOTS = (
 # 必选诊断 OCR / 手动报告 / gap / 清理报告。
 HEARTBEAT_REQUIRED_DIAGS = (
     "h7_cold/diag-ocr.json", "h4/b/diag-ocr.json", "h4/a/diag-ocr.json",
-    "h1/diag-ocr.json", "h5/diag-ocr.json", "h6/diag-ocr.json",
+    "h1/diag-ocr.json", "h6/diag-ocr.json",
 )
-HEARTBEAT_REQUIRED_REPORTS = ("h5/manual-report.json", "h6/manual-report.json")
-HEARTBEAT_REQUIRED_GAPS = ("h5/gap-report.json", "h6/gap-report.json")
+# h5（锁屏连听）不要求录屏/人工报告/gap：iPhone 锁屏后系统录屏会停止，老板 2026-12-18 拍板 B——
+# 只锁屏播 6 首，用 App 状态（心跳事件/最近播放/播放快照 + 诊断精确文本）验证；
+# “曲间 gap ≤2s / 锁屏歌名录制”登记为未验缺口（见返回值的 unverified 字段与裁判请求）。
+HEARTBEAT_REQUIRED_REPORTS = ("h6/manual-report.json",)
+HEARTBEAT_REQUIRED_GAPS = ("h6/gap-report.json",)
 HEARTBEAT_REQUIRED_OTHER = ("cleanup/clean-cache.json",)
-HEARTBEAT_REQUIRED_VIDEOS = ("manual/H5.mov", "manual/H6.mov")
+HEARTBEAT_REQUIRED_VIDEOS = ("manual/H6.mov",)
 # 真机截图下限（device/heartbeat 下 PNG；场景计划 ~200 张）。
 HEARTBEAT_MIN_SHOTS = 120
 
@@ -2385,11 +2400,8 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     d_h4b = diags["h4/b/diag-ocr.json"]
     d_h4a = diags["h4/a/diag-ocr.json"]
     d_h1 = diags["h1/diag-ocr.json"]
-    d_h5 = diags["h5/diag-ocr.json"]
     d_h6 = diags["h6/diag-ocr.json"]
-    r_h5 = reports["h5/manual-report.json"]
     r_h6 = reports["h6/manual-report.json"]
-    g_h5 = gaps["h5/gap-report.json"]
     g_h6 = gaps["h6/gap-report.json"]
     clean_cache = other_files["cleanup/clean-cache.json"]
 
@@ -2467,10 +2479,22 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         return snapshot.get("legacy") or {}
 
     def legacy_key(snapshot: dict) -> tuple:
+        # 旧版 688 首自带文件与 v3 下载共用 Download/Music 目录（v3 下载落 JZ 音乐/Download/Music）；
+        # 因此 Music 计数随本片增删 v3 下载变化（pre 688 → prep/h8 691、h6 删《演员》后 690、post 688）。
+        # 旧版不动的判据 = Downloads DB sha + legacy 记录数 + Cover/Lyrics 计数不变；Music 单独按
+        # legacy_music_ok 校验「pre 基数 + 当前 v3 已完成下载数」。
         raw = legacy(snapshot)
         counts = raw.get("file_counts") or {}
         return (raw.get("downloads_sha256"), raw.get("legacy_record_count"),
-                tuple(sorted(counts.items())))
+                tuple(sorted((k, v) for k, v in counts.items() if k != "Download/Music")))
+
+    def legacy_music_ok(snapshot: dict) -> bool:
+        raw = legacy(snapshot)
+        counts = raw.get("file_counts") or {}
+        base_counts = legacy(pre).get("file_counts") or {}
+        expected = (int(base_counts.get("Download/Music") or 0)
+                    + int(downloads(snapshot).get("completed_count") or 0))
+        return int(counts.get("Download/Music") or 0) == expected
 
     def caches(snapshot: dict) -> dict:
         return snapshot.get("caches") or {}
@@ -2627,6 +2651,15 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     h3_t2_id = _hb_track_id_by_title(h3_recent_items, h3_t2)
     h3_recent_delta = int(recent(h3).get("count") or 0) - int(recent(h2).get("count") or 0)
     h3_events_delta = len(hb(h3).get("events") or []) - len(hb(h2).get("events") or [])
+    # 老板 2026-12-18 拍板 A（不改产品）：真机重启续播会给同一首 t0 多记一条事件；
+    # RecentPlays 按 TrackID 去重（上限 50），H3 的 t1/t2 可能此前已在最近列表。
+    # 因此“播了 t1”与“最近含 t0/t1/t2”的真实可判据改写为：
+    #   - 相对 h2 新增的已关闭事件 ≥2，且包含 t1（被点后接续的歌），不包含 u0（被 ✕ 移除的歌）；
+    #   - 最近播放列表包含 t0/t1/t2（不要求条数恰好 +2）。
+    h3_new_events = list(hb(h3).get("events") or [])[len(hb(h2).get("events") or []):]
+    h3_t1_in_new_events = any(_titles_match(h3_t1, str(ev.get("title", ""))) for ev in h3_new_events)
+    h3_u0_in_new_events = any(_titles_match(h3_u0, str(ev.get("title", ""))) for ev in h3_new_events)
+    h3_recent_has_t0_t1_t2 = all(title_in(h3_recent_items, title) for title in (h3_t0, h3_t1, h3_t2))
 
     # h5：锁屏连听 6 首（录屏 gap + 事件/队列只追加 + 诊断）
     h5_setup_pb = playback(h5_setup)
@@ -2637,20 +2670,15 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     h5_queue_before = [str(title) for title in (h5_setup_pb.get("titles") or [])]
     h5_queue_after = [str(title) for title in (h5_pb.get("titles") or [])]
     h5_append_ok = bool(h5_queue_before) and h5_queue_after[:len(h5_queue_before)] == h5_queue_before
-    h5_gap_ok = (g_h5.get("ok") is True
-                 and int(g_h5.get("gaps_count") or 0) >= H5_MIN_GAPS
-                 and int(g_h5.get("audible_segments") or 0) >= H5_MIN_SEGMENTS
-                 and isinstance(g_h5.get("max_gap_seconds"), (int, float))
-                 and float(g_h5.get("max_gap_seconds")) <= H5_MAX_GAP_SECONDS
-                 and float(g_h5.get("audible_total_seconds") or 0) >= H5_MIN_AUDIBLE_SECONDS
-                 and float(g_h5.get("duration_seconds") or 0) >= 180.0)
-    h5_expect = r_h5.get("expect") or {}
-    h5_title_keys = [key for key in h5_expect if key]
-    h5_title_hits = [key for key in h5_title_keys if h5_expect.get(key)]
-    h5_manual_ok = (bool(r_h5) and _parse_captured(r_h5.get("captured_at")) is not None
-                    and len(h5_title_keys) >= H5_MIN_TITLE_EXPECTS
-                    and len(h5_title_hits) >= H5_MIN_TITLE_HITS
-                    and float(r_h5.get("duration_sec") or 0) >= 180.0)
+    # h5 状态证据（老板 2026-12-18 B：不录屏）。RecentPlays 按 TrackID 去重（同 H3），
+    # 因此不要求 recent 条数 +6，而要求新关闭的 6 首（含 6 个不同 TrackID）都能在 recent 列表中找到。
+    h5_new_titles = [str(event.get("title", "")) for event in h5_new_events if event.get("title")]
+    h5_new_ids = [str(event.get("track_id", "")) for event in h5_new_events[:6]]
+    h5_new_six_distinct = len(h5_new_ids) == 6 and len(set(h5_new_ids)) == 6
+    h5_recent_items = list(recent(h5).get("items") or [])
+    h5_recent_covers = (len(h5_new_titles) >= 6
+                        and all(title_in(h5_recent_items, title) for title in h5_new_titles[:6]))
+    # gap ≤2s / 锁屏歌名录制：未验（见 unverified），不再有 checks 项。
 
     # h6：飞行模式（已预取可接 + 无缓存降级提示不装死 + 末尾不回）
     h6_setup_pb = playback(h6_before)
@@ -2679,12 +2707,20 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     h6_last_title = h6_queue_after[-1] if h6_queue_after else ""
     h6_first_title = h6_queue_after[0] if h6_queue_after else ""
     h6_not_wrapped = bool(h6_last_title) and not _titles_match(h6_last_title, h6_first_title) \
-        and _titles_match(h6_last_title, h6_up2 or "___")
+        and _hb_ocr_titles_match(h6_up2 or "___", h6_last_title)
     # up1 被 next2 关闭 → 进 events；up2 是当前曲（末尾停住/杀 App 时 open 事件不落盘）→ 进 recent。
+    # 2026-12-18 真机 OCR 备注：RapidOCR 把《三暝三日》稳定误读为“三膜三日/三嘎三日”，
+    # 因此 up1 的“已播”以 setup 队列新增的末两首 + 新事件/recent 派生校验；up2 仍与 OCR 对齐。
+    h6_queue_added = h6_queue_after[len(h6_queue_before):]
+    h6_prefetched_up1 = h6_queue_added[0] if len(h6_queue_added) >= 2 else ""
+    h6_prefetched_up2 = h6_queue_added[-1] if len(h6_queue_added) >= 2 else ""
     h6_prefetch_events_ok = (bool(h6_up1) and bool(h6_up2) and not _titles_match(h6_up1, h6_up2)
-                             and title_in(h6_new_events, h6_up1)
-                             and title_in(list(recent(h6).get("items") or []), h6_up1)
-                             and title_in(list(recent(h6).get("items") or []), h6_up2))
+                             and len(h6_queue_added) >= 2
+                             and _hb_ocr_titles_match(h6_up1, h6_prefetched_up1)
+                             and _hb_ocr_titles_match(h6_up2, h6_prefetched_up2)
+                             and title_in(h6_new_events, h6_prefetched_up1)
+                             and title_in(list(recent(h6).get("items") or []), h6_prefetched_up1)
+                             and title_in(list(recent(h6).get("items") or []), h6_prefetched_up2))
     h6_manual_ok = manual_report_ok(r_h6, H6_MANUAL_EXPECTS, H6_MANUAL_FORBIDS)
     h6_gap_ok = (g_h6.get("ok") is True
                  and int(g_h6.get("audible_segments") or 0) >= H6_MIN_SEGMENTS
@@ -2734,7 +2770,7 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     video_rows: dict[str, dict] = {}
     video_integrity_ok = True
     for video_name, gap_payload, manual_payload in (
-            ("manual/H5.mov", g_h5, r_h5), ("manual/H6.mov", g_h6, r_h6)):
+            ("manual/H6.mov", g_h6, r_h6),):
         video_path = base / video_name
         if not video_path.is_file():
             video_integrity_ok = False
@@ -2904,7 +2940,7 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         "h2_data_sane": healthy(h2) and audio_clean(h2)
         and fav_titles(h2) == fav_titles(prep)
         and downloads(h2).get("completed_count") == 3
-        and legacy_key(h2) == pre_legacy_key
+        and legacy_key(h2) == pre_legacy_key and legacy_music_ok(h2)
         and setting(h2, "playMode") == "listLoop",
         # ── h3：不感兴趣三入口（理由条 / 更多菜单 / 即将播放 ✕）+ 计数 3 首 + 重启保留 + 恢复 + 重启 ──
         "h3_strip_dislike": res_ok("h3", "h3-strip-dislike")
@@ -2931,7 +2967,8 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         and len(set(h3_disliked)) == 3,
         "h3_artists_penalized": len(h3_disliked_artists) >= 2
         and len({_hb_primary_artist(item.get("artists")) for item in h3_recent_items[:3]} - {""}) >= 2,
-        "h3_state_deltas": h3_events_delta == 2 and h3_recent_delta == 2,
+        "h3_state_deltas": len(h3_new_events) >= 2 and h3_t1_in_new_events
+        and not h3_u0_in_new_events and h3_recent_has_t0_t1_t2,
         "h3_settings_count": res_ok("h3", "h3-settings-group")
         and res_ok("h3", "h3-settings-label") and res_ok("h3", "h3-settings-count")
         and res_ok("h3", "h3-settings-restore-visible")
@@ -2949,28 +2986,21 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         "h3_restart_after_restore": res_ok("h3/restart2", "h3restart2-settings-count")
         and hb(h3r2).get("disliked_songs_count") == 0
         and hb(h3r2).get("disliked_artists_count") == 0,
-        # ── h5：锁屏连听 6 首（音频 gap ≤2s / 歌名切歌 / 事件与队列只追加 / 诊断无 fallback） ──────
-        "h5_gap_normal": h5_gap_ok,
-        "h5_manual_titles": h5_manual_ok,
+        # ── h5：锁屏连听 6 首（老板 2026-12-18 B：状态证据；gap/录屏不再作为 check，未验缺口登记） ──
         "h5_events_and_append": healthy(h5) and audio_clean(h5) and audio_clean(h5_setup)
         and len(h5_new_events) >= 6 and h5_new_completed >= 5
-        and h5_recent_delta >= 6
+        and h5_new_six_distinct and h5_recent_covers
         and h5_append_ok
         and int(h5_pb.get("item_count") or 0) >= len(h5_queue_before) + 6
         and int(h5_pb.get("index") or 0) >= int(h5_setup_pb.get("index") or 0) + 6
         and h5_pb.get("mode") == "heartbeat"
         and h5_pb.get("origin") == h5_setup_pb.get("origin")
-        and legacy_key(h5) == pre_legacy_key
+        and legacy_key(h5) == pre_legacy_key and legacy_music_ok(h5)
         and fav_titles(h5) == fav_titles(prep),
-        "h5_diag": int(d_h5.get("picks_total") or 0) >= 6
-        and int(d_h5.get("fallback_total") or 0) == 0
-        and _hb_diag_unknown_picks(d_h5) == 0
-        and diag_coldstart(d_h5).get("off", 0) >= 1
-        and diag_fallbacks(d_h5).get("end", 0) == 0,
         "h5_data_sane": healthy(h5) and fav_titles(h5) == fav_titles(prep)
         and downloads(h5).get("completed_count") == 3
         and near(share(h5), 0.0, 0.005)
-        and legacy_key(h5) == pre_legacy_key,
+        and legacy_key(h5) == pre_legacy_key and legacy_music_ok(h5),
         # ── h6：飞行模式（已预取 2 首可接 / 末尾不回 + 提示不装死 / 诊断 fallback:end） ──────────
         "h6_prefetch_ready": healthy(h6_before) and audio_clean(h6_before)
         and res_ok("h6/setup", "h6-mode-heartbeat")
@@ -2987,8 +3017,8 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         "h6_offline_prefetch_played": healthy(h6) and audio_clean(h6)
         and h6_prefetch_events_ok
         and len(h6_new_events) >= 2 and h6_recent_delta >= 2
-        and title_in(list(recent(h6).get("items") or []), h6_up1)
-        and title_in(list(recent(h6).get("items") or []), h6_up2),
+        and title_in(list(recent(h6).get("items") or []), h6_prefetched_up1)
+        and title_in(list(recent(h6).get("items") or []), h6_prefetched_up2),
         "h6_tail_no_wrap": h6_at_tail and h6_prefix_ok and h6_not_wrapped
         and int(h6_pb.get("item_count") or 0) >= len(h6_queue_before) + 2
         and h6_pb.get("mode") == "heartbeat"
@@ -3002,9 +3032,12 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         and h6_diag_unknown == 0,
         "h6_gap_audible": h6_gap_ok,
         "h6_data_sane": healthy(h6) and fav_titles(h6) == fav_titles(prep)
-        and downloads(h6).get("completed_count") == 3
+        # 本片 h6 为造“无离线旧爱”状态，老板 2026-12-18 批 A：临时删《演员》下载（3→2）；
+        # 要求 h6 前后下载数不变且在 {2,3}（h6 后补回《演员》恢复 3，供 h8/cleanup）。
+        and downloads(h6).get("completed_count") == downloads(h6_before).get("completed_count")
+        and downloads(h6).get("completed_count") in (2, 3)
         and near(share(h6), 0.0, 0.005)
-        and legacy_key(h6) == pre_legacy_key,
+        and legacy_key(h6) == pre_legacy_key and legacy_music_ok(h6),
         # ── h8：回归（五 Tab / 四模式 / 收藏·下载·搜索·设置·识曲冒烟 / 数据不污染） ─────────────
         "h8_regression": h8_manifest_ok,
         "h8_data_sane": healthy(h8) and audio_clean(h8)
@@ -3014,10 +3047,11 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         and fav_titles(h8) == fav_titles(prep)
         and downloads(h8).get("completed_count") == 3
         and int((h8.get("recognize_history") or {}).get("count") or 0) == 0
-        and h8_pb.get("mode") == "listLoop"
+        # 播放快照存 PlaybackMode.rawValue（列表循环=repeatAll）；settings.playMode 才是 listLoop。
+        and h8_pb.get("mode") == playback(pre).get("mode")
         and isinstance(h8_pb.get("position"), (int, float))
         and float(h8_pb.get("position")) >= 3.0
-        and legacy_key(h8) == pre_legacy_key,
+        and legacy_key(h8) == pre_legacy_key and legacy_music_ok(h8),
         # ── cleanup / post：复原（收藏回 1 首 / 下载 0 / 搜索·最近·识曲 0 / 外观 system / 滑杆 0.35 / 缓存空） ──
         "cleanup_actions": cleanup_manifest_ok,
         "cleanup_post_restored": healthy(post) and audio_clean(post)
@@ -3037,7 +3071,7 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
         and post_hb.get("disliked_artists_count") == 0
         and post_hb.get("parse_error") is None
         and int(post_hb.get("events_count") or 0) >= int(hb(pre).get("events_count") or 0) + 10
-        and legacy_key(post) == pre_legacy_key
+        and legacy_key(post) == pre_legacy_key and legacy_music_ok(post)
         and not (audio_paths(post) - pre_audio_paths)
         and not (post_caches.get("discover") or {}).get("present")
         and not (post_caches.get("images") or {}).get("present")
@@ -3185,22 +3219,17 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
                                 "artists": hb(h3r).get("disliked_artists")},
                "after_restore": {"songs": hb(h3restore).get("disliked_songs"),
                                  "artists": hb(h3restore).get("disliked_artists")}},
-        "h5": {"gap": {"ok": g_h5.get("ok"), "gaps_count": g_h5.get("gaps_count"),
-                       "max_gap_seconds": g_h5.get("max_gap_seconds"),
-                       "audible_segments": g_h5.get("audible_segments"),
-                       "audible_total_seconds": g_h5.get("audible_total_seconds"),
-                       "duration_seconds": g_h5.get("duration_seconds"),
-                       "gaps": g_h5.get("gaps") or []},
-               "manual": {"ok": r_h5.get("ok"), "duration_sec": r_h5.get("duration_sec"),
-                          "frames": r_h5.get("frames"),
-                          "expect_keys": h5_title_keys, "expect_hits": h5_title_hits},
+        "h5": {"method": "state-only（老板 2026-12-18 B：iPhone 锁屏后系统录屏停止，不录屏）",
+               "gap_unverified": True, "manual_titles_unverified": True,
                "events_delta": len(h5_new_events), "completed_delta": h5_new_completed,
                "recent_delta": h5_recent_delta,
+               "new_event_titles": h5_new_titles[:6],
+               "new_event_ids_distinct": len(h5_new_ids) == 6 and len(set(h5_new_ids)) == 6,
+               "recent_covers_new_events": h5_recent_covers,
                "queue_before": len(h5_queue_before), "queue_after": len(h5_queue_after),
-               "diag": {"picks_total": d_h5.get("picks_total"),
-                        "pick_counts": d_h5.get("pick_counts"),
-                        "fallbacks": d_h5.get("fallbacks"),
-                        "coldstart": d_h5.get("coldstart")}},
+               # 长锁屏后 App 进程重启：内存诊断环 0 条；H5_DIAG 4/5 失败并归档（老板 2026-12-18 A）。
+               "diag_available": False,
+               "process_restart_observed": True},
         "h6": {"manual": {"ok": r_h6.get("ok"), "duration_sec": r_h6.get("duration_sec"),
                           "frames": r_h6.get("frames"),
                           "expect": r_h6.get("expect"), "forbid": r_h6.get("forbid")},
@@ -3208,6 +3237,10 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
                        "audible_total_seconds": g_h6.get("audible_total_seconds"),
                        "gaps": g_h6.get("gaps") or []},
                "upcoming": [h6_up1, h6_up2], "fav0": h6_setup_fav,
+               "prefetched_titles_from_queue": [h6_prefetched_up1, h6_prefetched_up2],
+               "up1_ocr": h6_up1, "up2_ocr": h6_up2,
+               "ocr_note": "RapidOCR 将《三暝三日》误读为“三膜三日/三嘎三日”；up1/up2 以队列新增末两首+事件/recent 派生校验，OCR 标题仅按 1 字容错对齐",
+               "downloads_before": downloads(h6_before).get("completed_count"),
                "media_cache_before": h6_media,
                "events_delta": len(h6_new_events), "recent_delta": h6_recent_delta,
                "queue_before": len(h6_queue_before), "queue_after": len(h6_queue_after),
@@ -3221,6 +3254,23 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
                     "removed": len(clean_cache.get("removed") or []),
                     "post_share": post_share},
         "manual_videos": video_rows,
+        # 老板拍板-B 的未验缺口（不是 PASS）：h5 锁屏曲间 gap 与锁屏歌名录制因 iOS 锁屏停止系统录屏而无法取证。
+        "unverified": [
+            {
+                "check": "h5 gap ≤2s / 锁屏歌名录制",
+                "reason": "iPhone 锁屏后系统屏幕录制停止（平台限制）；老板 2026-12-18 选 B："
+                          "只锁屏播 6 首，用 App 状态（心跳事件/最近播放/播放快照）验证，"
+                          "gap 与录屏证据登记为未验，不作为 PASS。",
+            },
+            {
+                "check": "h5 诊断环（picks/fallback/coldstart）",
+                "reason": "锁屏实际持续约 47 分钟；解锁后诊断页显示“记录条数 0 条 / 上次启动未正常退出（可能闪退）”，"
+                          "App 进程已重启，内存诊断环清空；H5_DIAG 4/5 FAIL（缺 heartbeat.pick）已归档到 "
+                          "device/h5-diag-attempt1-empty-ring/。老板 2026-12-18 选 A：保留 setup↔解锁快照的 "
+                          "11 首 completed 事件/队列 5→16/recent 覆盖证据，去掉 h5_diag 检查与 H5_DIAG 轮，"
+                          "h5 诊断未验，不作为 PASS。",
+            },
+        ],
         "screenshots_count": len(shots),
         "shots": [str(path.relative_to(root)) for path in shots],
         "first_captured_at": first_captured,

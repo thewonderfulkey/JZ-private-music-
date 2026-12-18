@@ -296,6 +296,14 @@ def make_snap(*, captured_at: str, play_mode: str = "listLoop",
                        "finished_at": "2026-12-17T00:41:00+00:00"}
                       for track, status in downloads]
     completed_downloads = [item for item in download_items if item["status"] == "completed"]
+    # 真实设备上 v3 下载与旧版 688 首共用 Download/Music 目录：该计数 = 基线 + 当前 v3 已完成下载数
+    # （evidence_v3 的 legacy_key 不含 Music 计数，由 legacy_music_ok 按此式校验）。
+    legacy_block = dict(LEGACY if legacy is None else legacy)
+    if legacy is None:
+        legacy_counts = dict(legacy_block.get("file_counts") or {})
+        legacy_counts["Download/Music"] = (int(legacy_counts.get("Download/Music") or 0)
+                                          + len(completed_downloads))
+        legacy_block["file_counts"] = legacy_counts
     return {
         "captured_at": captured_at,
         "tool": "device_heartbeat_evidence.py",
@@ -380,7 +388,7 @@ def make_snap(*, captured_at: str, play_mode: str = "listLoop",
             "item_count": None, "titles": [], "item_ids": [], "position": None,
             "duration": None, "completed_naturally": None, "parse_error": None,
         },
-        "legacy": dict(LEGACY if legacy is None else legacy),
+        "legacy": legacy_block,
         "audio_files": audio_section if audio_section is not None else dict(CLEAN_AUDIO),
         "caches": caches if caches is not None else caches_of(),
     }
@@ -549,7 +557,9 @@ def build_fixture(root: Path, *, captured: str = GOOD_TS, g25: bool = True) -> P
     # ── 快照 ──────────────────────────────────────────────────────────────────────
     pre_snap = make_snap(captured_at=cap, play_mode="listLoop", old_share=1.0 / 3.0,
                          favorites=[T_NI], downloads=[], search_keywords=[],
-                         recent_items=[], events=[], caches=caches_of())
+                         recent_items=[], events=[], caches=caches_of(),
+                         playback=pb(mode="repeatAll", origin="favorites", index=0, items=[T_NI],
+                                     position=88.0, duration=184.9))
     h7_before_snap = make_snap(captured_at=cap, favorites=[], downloads=[], search_keywords=[],
                                recent_items=[T_SEED], events=[],
                                caches=caches_of(discover_files=["section-kuwoHot.json",
@@ -558,26 +568,26 @@ def build_fixture(root: Path, *, captured: str = GOOD_TS, g25: bool = True) -> P
     h7_after_snap = make_snap(captured_at=cap, play_mode="singleLoop", favorites=[], downloads=[],
                               search_keywords=[], recent_items=[T_H7P5, *reversed(T_HOT), T_SEED],
                               events=h7_events,
-                              playback=pb(mode="singleLoop", origin="chart", index=104, items=[T_SEED]))
+                              playback=pb(mode="repeatOne", origin="chart", index=104, items=[T_SEED]))
     prep_snap = make_snap(captured_at=cap, play_mode="singleLoop",
                           favorites=FAV_ITEMS, downloads=DL_ITEMS,
                           search_keywords=PREP_KEYWORDS,
                           recent_items=[T_H7P5, *reversed(T_HOT), T_SEED],
                           events=prep_events,
-                          playback=pb(mode="singleLoop", origin="chart", index=104, items=[T_SEED]))
+                          playback=pb(mode="repeatOne", origin="chart", index=104, items=[T_SEED]))
     h4b_recent = [*reversed(H4B_RUN), T_H7P5, *reversed(T_HOT), T_SEED]
     h4b_snap = make_snap(captured_at=cap, play_mode="listLoop", old_share=0.6,
                          favorites=FAV_ITEMS, downloads=DL_ITEMS,
                          search_keywords=PREP_KEYWORDS, recent_items=h4b_recent,
                          events=h4b_events,
-                         playback=pb(mode="listLoop", origin="search", index=25,
+                         playback=pb(mode="repeatAll", origin="search", index=25,
                                      items=[PIANO, *H4B_RUN]))
     h4a_recent = [*reversed(H4A_RUN), *h4b_recent]
     h4a_snap = make_snap(captured_at=cap, play_mode="listLoop", old_share=0.0,
                          favorites=FAV_ITEMS, downloads=DL_ITEMS,
                          search_keywords=PREP_KEYWORDS, recent_items=h4a_recent,
                          events=h4a_events,
-                         playback=pb(mode="listLoop", origin="search", index=25,
+                         playback=pb(mode="repeatAll", origin="search", index=25,
                                      items=[PIANO, *H4A_RUN]))
     h1_recent = [*reversed(H1_RUN), *h4a_recent]
     h1_snap = make_snap(captured_at=cap, play_mode="heartbeat", old_share=0.0,
@@ -590,7 +600,7 @@ def build_fixture(root: Path, *, captured: str = GOOD_TS, g25: bool = True) -> P
                          favorites=FAV_ITEMS, downloads=DL_ITEMS,
                          search_keywords=PREP_KEYWORDS, recent_items=h1_recent,
                          events=h1_events,
-                         playback=pb(mode="listLoop", origin="search", index=25,
+                         playback=pb(mode="repeatAll", origin="search", index=25,
                                      items=[PIANO, *H1_RUN], position=30.0, duration=240.0))
     h2_recent = [T_NI, T_H2_UP, T_TEN, *h1_recent]
     fav_queue = [T_TEN, T_JIANG, T_GUANG, T_QING, T_NI]
@@ -598,7 +608,7 @@ def build_fixture(root: Path, *, captured: str = GOOD_TS, g25: bool = True) -> P
                         favorites=FAV_ITEMS, downloads=DL_ITEMS,
                         search_keywords=PREP_KEYWORDS, recent_items=h2_recent,
                         events=h2_events,
-                        playback=pb(mode="listLoop", origin="favorites", index=4,
+                        playback=pb(mode="repeatAll", origin="favorites", index=4,
                                     items=[*fav_queue, T_H2_UP], position=30.0, duration=240.0))
     h3_recent = [T_P2, T_P1, T_NI, T_H2_UP, T_TEN, *h1_recent]
     h3_disliked = [T_NI["id"], T_P1["id"], T_P3["id"]]
@@ -662,7 +672,7 @@ def build_fixture(root: Path, *, captured: str = GOOD_TS, g25: bool = True) -> P
                         favorites=FAV_ITEMS, downloads=DL_ITEMS,
                         search_keywords=PREP_KEYWORDS, recent_items=h8_recent,
                         events=h8_events,
-                        playback=pb(mode="listLoop", origin="favorites", index=0,
+                        playback=pb(mode="repeatAll", origin="favorites", index=0,
                                     items=fav_queue, position=30.0, duration=240.0),
                         caches=caches_of(discover_files=["section-kuwoHot.json"], media=3))
     post_snap = make_snap(captured_at=cap, play_mode="listLoop", old_share=0.35,
@@ -839,20 +849,20 @@ def main() -> int:
                 "h3_strip_dislike", "h3_more_menu_dislike", "h3_upcoming_dislike",
                 "h3_disliked_songs_match", "h3_artists_penalized", "h3_state_deltas",
                 "h3_settings_count", "h3_restart_keeps", "h3_restore_clears",
-                "h3_restart_after_restore", "h5_gap_normal", "h5_manual_titles",
-                "h5_events_and_append", "h5_diag", "h5_data_sane",
+                "h3_restart_after_restore",
+                "h5_events_and_append", "h5_data_sane",
                 "h6_prefetch_ready", "h6_manual_fallback_notice", "h6_offline_prefetch_played",
                 "h6_tail_no_wrap", "h6_diag_fallback", "h6_gap_audible", "h6_data_sane",
                 "h8_regression", "h8_data_sane", "cleanup_actions", "cleanup_post_restored",
                 "manual_videos_present", "manual_video_integrity", "heartbeat_shots_present")))
-        check("synthetic-counts", len(result["checks"]) == 56,
+        check("synthetic-counts", len(result["checks"]) == 53,
               f"checks={len(result['checks'])}")
         check("synthetic-time-chain",
               result["first_captured_at"] is not None and result["last_captured_at"] is not None
               and result["first_captured_at"] <= result["last_captured_at"]
               and result["log_mtime"] == result["first_captured_at"])
         check("synthetic-run-counts",
-              result["runs"]["h1"]["passed"] == 33 and result["runs"]["h4/b"]["passed"] == 39
+              result["runs"]["h1"]["passed"] == 34 and result["runs"]["h4/b"]["passed"] == 41
               and result["runs"]["h3"]["passed"] == 27 and result["runs"]["cleanup"]["passed"] == 36,
               f"h1={result['runs']['h1']['passed']} h4/b={result['runs']['h4/b']['passed']} "
               f"h3={result['runs']['h3']['passed']} cleanup={result['runs']['cleanup']['passed']}")
@@ -868,11 +878,13 @@ def main() -> int:
               and (result.get("h1") or {}).get("upcoming_planned") == 2,
               f"h4b={((result.get('h4b') or {}).get('pick_counts'))} "
               f"h4a={((result.get('h4a') or {}).get('pick_counts'))}")
-        check("synthetic-h5-gap-facts",
-              (result.get("h5") or {}).get("gap", {}).get("gaps_count") == 6
-              and (result.get("h5") or {}).get("gap", {}).get("max_gap_seconds") == 1.4
-              and (result.get("h5") or {}).get("events_delta") == 6,
-              f"gap={(result.get('h5') or {}).get('gap')}")
+        check("synthetic-h5-state-facts",
+              (result.get("h5") or {}).get("events_delta") == 6
+              and (result.get("h5") or {}).get("new_event_ids_distinct") is True
+              and (result.get("h5") or {}).get("recent_covers_new_events") is True
+              and (result.get("h5") or {}).get("gap_unverified") is True
+              and bool(result.get("unverified")),
+              f"h5={result.get('h5')} unverified={result.get('unverified')}")
         check("synthetic-h6-tail-facts",
               (result.get("h6") or {}).get("playback", {}).get("index") == 6
               and (result.get("h6") or {}).get("playback", {}).get("item_count") == 7
@@ -1009,19 +1021,14 @@ def main() -> int:
                                    lambda s: s["heartbeat"].update(
                                        {"disliked_songs": ["qq_f5"], "disliked_songs_count": 1})),
              expect_check="h3_restore_clears")
-    bad_case("bad-h5-gap-too-long",
-             lambda b: mutate_json(b / base_rel("h5", "gap-report.json"),
-                                   lambda g: g.update({"max_gap_seconds": 2.4,
-                                                       "gaps": [*g["gaps"][:-1],
-                                                                {"start": 100.0, "end": 102.4, "duration": 2.4}]})),
-             expect_check="h5_gap_normal")
-    bad_case("bad-h5-titles-missed",
-             lambda b: mutate_json(b / base_rel("h5", "manual-report.json"),
-                                   lambda r: r.update({"expect": {f"新歌A{i}": ([] if i < 4 else ["f.png"])
-                                                                  for i in range(1, 7)}})),
-             expect_check="h5_manual_titles")
-    bad_case("bad-h5-bad-video-sha",
-             lambda b: mutate_json(b / base_rel("h5", "gap-report.json"),
+    bad_case("bad-h5-recent-not-cover",
+             lambda b: mutate_json(b / base_rel("h5", "snapshot.json"),
+                                   lambda s: s["recent_plays"].update(
+                                       {"items": [it for it in s["recent_plays"]["items"]
+                                                  if it.get("title") != "新歌A1"]})),
+             expect_check="h5_events_and_append")
+    bad_case("bad-h6-bad-video-sha",
+             lambda b: mutate_json(b / base_rel("h6", "gap-report.json"),
                                    lambda g: g.update({"video_sha256": "0" * 64})),
              expect_check="manual_video_integrity")
     bad_case("bad-h5-events-not-enough",
@@ -1131,7 +1138,7 @@ def main() -> int:
               f"first={device.get('first_captured_at')} last={device.get('last_captured_at')} "
               f"shots={device.get('screenshots_count')}")
         check("main-manual-videos",
-              (device.get("manual_videos") or {}).get("manual/H5.mov", {}).get("ok") is True
+              "manual/H5.mov" not in (device.get("manual_videos") or {})
               and (device.get("manual_videos") or {}).get("manual/H6.mov", {}).get("ok") is True)
 
     with tempfile.TemporaryDirectory() as raw_no_g25:

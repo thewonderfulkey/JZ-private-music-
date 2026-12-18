@@ -553,13 +553,20 @@ def _entry_sig(entry: dict) -> str:
     return body[:24]
 
 
-def stitch_diag_entries(screens: list[list[dict]], max_overlap: int = 6) -> list[dict]:
-    """把按滚动顺序截取的若干屏条目拼成一条：相邻屏用「后缀 == 前缀」去重（时间+签名）。"""
+def stitch_diag_entries(screens: list[list[dict]], max_overlap: int | None = None) -> list[dict]:
+    """把按滚动顺序截取的若干屏条目拼成一条：相邻屏用「后缀 == 前缀」去重（时间+签名）。
+
+    `max_overlap` 默认不限：诊断一屏常含 >6 条（大段歌词），滚动到底后的整屏重复或
+    跨屏大片重叠都必须按整屏匹配，否则同一批 heartbeat.pick 会被反复计入（2026-12-18
+    M7-S2 h4b 真机实测：56 条日志 / 18 屏时 `picks_total` 5，40 屏时重复成 39）。
+    """
     out: list[dict] = []
     for entries in screens:
         if not entries:
             continue
-        limit = min(len(out), len(entries), max_overlap)
+        limit = min(len(out), len(entries))
+        if max_overlap is not None:
+            limit = min(limit, max_overlap)
         overlap = 0
         for size in range(limit, 0, -1):
             tail = out[-size:]
@@ -635,6 +642,7 @@ def parse_diag_texts(texts: list[str]) -> dict:
                 continue
         if len(samples) < 120 and entry.get("body"):
             samples.append(f"{entry.get('time', '')} {entry['body'][:90]}")
+    picks = _dedupe_picks(picks)
     channel_counts: dict[str, int] = {}
     reason_counts: dict[str, int] = {}
     for pick in picks:
@@ -660,6 +668,38 @@ def parse_diag_texts(texts: list[str]) -> dict:
                     "count_total": sum(restore_counts)},
         "entry_samples": samples,
     }
+
+
+def _dedupe_picks(picks: list[dict]) -> list[dict]:
+    """按语义去重 pick：重叠屏/屏边截断会让同一事件以「完整条 + 残缺条」或重复完整条出现。
+
+    - 完整条（有 track）：同 (time, channel, reason, track) 只留第一条；
+    - 残缺条（无 track）：若同 (time, channel, reason) 已有完整条，视为同一条的 OCR 截断，丢弃；
+      否则保留（容忍 OCR 丢 track 的噪声，不误删真实事件）。
+    """
+    complete = {(p.get("time", ""), p["channel"], p["reason"], p["track"])
+                for p in picks if p.get("track")}
+    complete_time_channel = {(p.get("time", ""), p["channel"]) for p in picks if p.get("track")}
+    seen_complete: set[tuple] = set()
+    seen_partial: set[tuple] = set()
+    out: list[dict] = []
+    for pick in picks:
+        if pick.get("track"):
+            key = (pick.get("time", ""), pick["channel"], pick["reason"], pick["track"])
+            if key in seen_complete:
+                continue
+            seen_complete.add(key)
+            out.append(pick)
+            continue
+        partial = (pick.get("time", ""), pick["channel"], pick["reason"])
+        # 同时间+同 channel 已有完整条：残缺条是它的 OCR 截断（reason 也可能被读成 unknown）。
+        if pick.get("time") and (pick.get("time", ""), pick["channel"]) in complete_time_channel:
+            continue
+        if partial in seen_partial:
+            continue
+        seen_partial.add(partial)
+        out.append(pick)
+    return out
 
 
 def _parse_pick(chunk: str, time: str) -> dict | None:
@@ -978,8 +1018,32 @@ def _selftest() -> int:
         + "23:10:13 [info] heartbeat.fallback:end\n"
     )
     parsed = parse_diag_texts([screen_a, screen_b])
-    check("diag-stitch-dedupe", parsed["picks_total"] == 4 and parsed["entries"] >= 8,
-          f"picks={parsed['picks_total']} entries={parsed['entries']}")
+    # >6 条重叠（整屏重复/大段歌词）：重叠上限不能固定 6 条，否则同一屏会被反复计入。
+    wide_a = ("23:40:01 [info] heartbeat.mode:on\n"
+              "23:40:02 [info] heartbeat.coldstart:off\n"
+              "23:40:03 [info] heartbeat.plan:start\n"
+              "23:40:04 [info] heartbeat.coldstart:off\n"
+              "23:40:05 [info] heartbeat.plan:done\n"
+              "23:40:06 [info] heartbeat.coldstart:off\n"
+              "23:40:07 [info] heartbeat.plan:start\n"
+              + pick_line("23:40:08", "recall", "artist", "50.00", "qq_w1")
+              + "23:40:09 [info] heartbeat.plan:done\n")
+    wide_b = wide_a + pick_line("23:40:10", "oldLove", "download", "60.00", "qq_w2")
+    wide = parse_diag_texts([wide_a, wide_b])
+    # 重叠屏/屏边截断：同一 pick 的完整条重复两次 + 一条缺 track 的残缺条 → 只算 1 条；
+    # 同时间另一条完整 pick（oldLove）不能被误去重。
+    dedup_text = (
+        "23:50:01 [info] heartbeat.coldstart:off\n"
+        + pick_line("23:50:01", "recall", "artist", "71.00", "qq_dup")
+        + pick_line("23:50:01", "recall", "artist", "71.00", "qq_dup")
+        + "23:50:02 [info] heartbeat.pick:channel=oldLove,reason=download\n"
+        + pick_line("23:50:02", "oldLove", "download", "88.00", "qq_old")
+    )
+    dedup = parse_diag_texts([dedup_text])
+    check("diag-stitch-dedupe", parsed["picks_total"] == 4 and parsed["entries"] >= 8
+          and wide["picks_total"] == 2 and wide["entries"] == 10
+          and dedup["picks_total"] == 2 and dedup["pick_counts"].get("oldLove") == 1,
+          f"picks={parsed['picks_total']} entries={parsed['entries']} wide={wide['picks_total']}/{wide['entries']} dedup={dedup['picks_total']}")
     check("diag-pick-counts",
           parsed["pick_counts"].get("recall") == 2 and parsed["pick_counts"].get("oldLove") == 2
           and parsed["reason_counts"].get("download") == 1,
@@ -1104,6 +1168,8 @@ def main() -> int:
     parser.add_argument("--audio-scan-json", help="只跑音频文件扫描 + 旧版摘要")
     parser.add_argument("--diag-ocr-json", help="播放诊断截图 OCR → heartbeat.* 计数（不连手机）")
     parser.add_argument("--shots", default="", help="诊断截图路径，逗号分隔（按从上到下的滚动顺序）")
+    parser.add_argument("--diag-text-json", help="播放诊断「复制全部」精确文本 → heartbeat.* 计数（不连手机）")
+    parser.add_argument("--diag-text", default="", help="与 --diag-text-json 配套：剪贴板文本文件路径")
     parser.add_argument("--gap-json", help="录屏音频能量 gap 报告（h5 锁屏连听；不连手机）")
     parser.add_argument("--video", default="", help="h5 录屏 .mov/.mp4 路径")
     parser.add_argument("--envelope-txt", default="", help="可选：逐行写 RMS 包络（0.1s）供复核")
@@ -1127,6 +1193,32 @@ def main() -> int:
         else:
             for line in CLEANUP_HINTS:
                 print(line)
+        return 0
+
+    if args.diag_text_json:
+        if not args.diag_text:
+            print("--diag-text-json 需要 --diag-text <复制全部文本>", file=sys.stderr)
+            return 2
+        copy_path = Path(args.diag_text)
+        if not copy_path.is_file():
+            print(f"✘ 诊断复制文本缺失：{copy_path}", file=sys.stderr)
+            return 2
+        text = copy_path.read_text(encoding="utf-8")
+        payload = parse_diag_texts([text])
+        # App「复制全部」按内部最早→最新顺序输出；证据侧所有 diag（截图 OCR）约定 picks 为
+        # 「新→旧」并在 device_heartbeat_entry 里 reversed 成时间顺序。这里统一成同一口径，
+        # 否则 h4a 等按 picks[:6] 取“前 6 已播”的判据会取到最新 6 条（顺序反了）。
+        payload["picks"] = list(reversed(payload["picks"]))
+        payload["picks_order"] = ("clipboard(复制全部，App 内部 oldest→newest) → 规范化为 "
+                                  "newest→oldest（与截图 OCR 口径一致；证据侧再翻成时间顺序）")
+        payload["shots"] = []
+        payload["missing_shots"] = []
+        payload["source"] = "clipboard(播放诊断·复制全部，精确文本)"
+        payload["copy_text_file"] = str(copy_path)
+        payload["copy_text_chars"] = len(text)
+        _write(args.diag_text_json, payload)
+        print(f"  picks_total={payload['picks_total']} pick_counts={payload['pick_counts']} "
+              f"fallbacks={payload['fallbacks']} coldstart={payload['coldstart']}")
         return 0
 
     if args.diag_ocr_json:

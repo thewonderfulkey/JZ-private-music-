@@ -145,6 +145,20 @@ async def cmd_paste(args) -> None:
     print(f"pasteboard set: {args.text[:40]!r}")
 
 
+async def cmd_clipboard_get(args) -> None:
+    """读设备剪贴板精确文本（M7-S2 诊断「复制全部」）；只读，不改设备。"""
+    rsd = await connect()
+    async with PasteboardService(rsd) as service:
+        text = await service.get_text()
+    if text is None:
+        raise SystemExit("设备剪贴板为空（或不是文本）——先在 App 里点「复制全部」")
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"clipboard -> {args.output} ({len(text)} chars)")
+    else:
+        sys.stdout.write(text)
+
+
 async def cmd_launch(args) -> None:
     proc = subprocess.run(
         [
@@ -259,6 +273,10 @@ def main() -> None:
     p = sub.add_parser("paste")
     p.add_argument("text")
     p.set_defaults(func=cmd_paste)
+
+    p = sub.add_parser("clipboard-get")
+    p.add_argument("--output", default=None)
+    p.set_defaults(func=cmd_clipboard_get)
 
     p = sub.add_parser("launch")
     p.add_argument("bundle")

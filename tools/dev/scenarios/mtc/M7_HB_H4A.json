@@ -46,9 +46,9 @@
   {
     "t": "swipe",
     "x1": 0.9,
-    "y1": 0.46,
+    "y1": 0.423,
     "x2": 0.04,
-    "y2": 0.46,
+    "y2": 0.423,
     "ms": 600,
     "steps": 24
   },
@@ -124,7 +124,13 @@
   {
     "t": "expect_text",
     "text": "合并",
-    "id": "h4a-results"
+    "id": "h4a-results",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.32
+    ]
   },
   {
     "t": "remember_var",
@@ -606,6 +612,17 @@
     "ms": 1800
   },
   {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "h4a-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后读回并解析，替代有惯性跳屏的逐屏 OCR）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
     "t": "scroll_to",
     "text": "heartbeat.pick",
     "id": "h4a-scroll-diag-pick",
@@ -618,74 +635,6 @@
   {
     "t": "shot",
     "name": "m7-h4a-diag-1"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h4a-diag-2"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h4a-diag-3"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h4a-diag-4"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h4a-diag-5"
   },
   {
     "t": "tap",

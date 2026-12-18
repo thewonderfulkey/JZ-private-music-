@@ -66,7 +66,13 @@
   {
     "t": "expect_text",
     "text": "合并",
-    "id": "h1-results"
+    "id": "h1-results",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.32
+    ]
   },
   {
     "t": "remember_var",
@@ -548,6 +554,17 @@
     "ms": 1800
   },
   {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "h1-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后读回并解析）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
     "t": "scroll_to",
     "text": "heartbeat.pick",
     "id": "h1-scroll-diag-pick",
@@ -560,74 +577,6 @@
   {
     "t": "shot",
     "name": "m7-h1-diag-1"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h1-diag-2"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h1-diag-3"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h1-diag-4"
-  },
-  {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.72,
-    "x2": 0.5,
-    "y2": 0.36,
-    "ms": 420,
-    "steps": 20
-  },
-  {
-    "t": "sleep",
-    "ms": 900
-  },
-  {
-    "t": "shot",
-    "name": "m7-h1-diag-5"
   },
   {
     "t": "tap",

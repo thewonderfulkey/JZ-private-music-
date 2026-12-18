@@ -13,50 +13,6 @@
   },
   {
     "t": "tap_text",
-    "text": "收藏",
-    "id": "h7a-tab-favorites",
-    "timeout": 10,
-    "region": [
-      0.0,
-      0.9,
-      1.0,
-      1.0
-    ]
-  },
-  {
-    "t": "sleep",
-    "ms": 2200
-  },
-  {
-    "t": "shot",
-    "name": "m7-h7a-02-favorites"
-  },
-  {
-    "t": "expect_text",
-    "text": "我喜欢的音乐",
-    "id": "h7a-favorites-title"
-  },
-  {
-    "t": "tap",
-    "x": 0.902,
-    "y": 0.259,
-    "note": "TBD 坐标：收藏第 1 行心形（取消收藏；M5 实测 0.902,0.259；PROBE 校准）"
-  },
-  {
-    "t": "sleep",
-    "ms": 2000
-  },
-  {
-    "t": "shot",
-    "name": "m7-h7a-03-unfavorited"
-  },
-  {
-    "t": "expect_text",
-    "text": "还没有收藏",
-    "id": "h7a-favorites-empty"
-  },
-  {
-    "t": "tap_text",
     "text": "发现",
     "id": "h7a-tab-discover",
     "timeout": 10,
@@ -86,47 +42,80 @@
     "ms": 900
   },
   {
-    "t": "swipe",
-    "x1": 0.5,
-    "y1": 0.62,
-    "x2": 0.5,
-    "y2": 0.42,
-    "ms": 350,
-    "steps": 16
-  },
-  {
-    "t": "sleep",
-    "ms": 800
-  },
-  {
     "t": "shot",
     "name": "m7-h7a-05-chart-rows"
   },
   {
-    "t": "tap_row",
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "h7a-tab-favorites",
+    "timeout": 10,
     "region": [
-      0.05,
-      0.3,
-      0.95,
-      0.86
-    ],
-    "index": 4,
-    "var": "seed",
-    "id": "h7a-tap-row",
-    "pick": "title",
-    "skip": [
-      "酷我热歌榜",
-      "查看全部",
-      "每日更新"
+      0.0,
+      0.9,
+      1.0,
+      1.0
     ]
   },
   {
     "t": "sleep",
-    "ms": 5200
+    "ms": 2200
   },
   {
     "t": "shot",
-    "name": "m7-h7a-06-playing"
+    "name": "m7-h7a-02-favorites"
+  },
+  {
+    "t": "expect_text",
+    "text": "我喜欢的音乐",
+    "id": "h7a-favorites-title"
+  },
+  {
+    "t": "tap_row",
+    "region": [
+      0.03,
+      0.21,
+      0.72,
+      0.30
+    ],
+    "index": 0,
+    "var": "seed",
+    "id": "h7a-tap-row",
+    "pick": "title",
+    "skip": [
+      "我喜欢的音乐",
+      "播放全部",
+      "随机",
+      "定位"
+    ],
+    "note": "M7-S2 真机修正（老板 2026-12-18 批准）：旧场景从整列热歌榜起播，队列=21 首热歌，按 T4“已在队列硬排除”会把冷启动热榜候选全部排除。改为从收藏页点单曲行起播，队列仅 1 首非热歌，热榜候选可用；h7 条件仍为无收藏/下载/导入/搜索、事件<3。"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-03-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.902,
+    "y": 0.259,
+    "note": "取消这 1 首收藏（favorites 归 0）；当前曲/单曲队列继续播"
+  },
+  {
+    "t": "sleep",
+    "ms": 2000
+  },
+  {
+    "t": "shot",
+    "name": "m7-h7a-03-unfavorited"
+  },
+  {
+    "t": "expect_text",
+    "text": "还没有收藏",
+    "id": "h7a-favorites-empty"
   },
   {
     "t": "expect_var",
