@@ -260,6 +260,8 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --snapshot-json evidence/v3-M7/d
 
 ### 2.9 h5（锁屏连听 6 首；机主录屏；长等待）
 
+> **真机实际未按本节录屏执行**：iPhone 锁屏后系统录屏停止 → 老板 2026-12-18 选 B/A：h5 不录屏、无 H5_DIAG，只锁屏播 6 首用 App 状态取证（`h5_events_and_append`/`h5_data_sane`）；gap/歌名 OCR/诊断环登记为未验。以下为原设计留档。
+
 **A. setup（自动；`M7_HB_H5_SETUP` → `h5/setup/`）**：`launch`（若 h3 收尾停在中途，App 可能 idle 或自动续播；不依赖）→ 收藏 → 记收藏第 1 行 `fav0`（=十年）→ 点起播（队列=收藏整列，orign=来自收藏；模式=心动（h3 后持久化）→ 自动激活 `plannedCount=0`）→ 11s → 期望 MiniPlayer 标题 `fav0` → MiniPlayer → 播放页 → 期望 `心动模式`、`不感兴趣` → 等 7s（规划+预取）→ 开 `播放列表` → 期望 `即将播放 · 心动模式`、`播放`、记第 1 行 `up1` → 关 → 保持在播放页（**不要 home、不要杀 App**）。
 - 随后：`--snapshot-json h5/setup/snapshot.json`（**开始录屏前**拍；`h5_events_and_append` 以它为前值）。确认 `playback_snapshot.mode == "heartbeat"`、`origin == "favorites"`、`index == 0`、`item_count == 5`。
 - **B. 机主（手动；锁屏+录屏）**：见 §3.1；Agent 说「开始」→ 机主操作 → 完成后告诉 Agent。
@@ -308,6 +310,8 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --snapshot-json evidence/v3-M7/d
 ## 3 手动轮命令与机主脚本
 
 ### 3.1 h5 锁屏连听 6 首（机主录屏；约 22–28 分钟）
+
+> **真机实际未执行本节录屏脚本**（见 §8.3 #4/#5；老板选 B/A）。以下为原设计留档。
 
 **Agent（录屏前）**：完成 `M7_HB_H5_SETUP` → 拍 `h5/setup/snapshot.json` → 确认 App 停在播放页、`心动模式`、理由条/`不感兴趣` 可见、队列 upcoming ≥1（`h5/setup/manifest.json` 的 `h5-upcoming-header` 等 ok）→ 告诉机主「开始录屏并锁屏」。
 **机主**：
@@ -541,13 +545,13 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 | 本机判据 | 21 闸 + 21 考试全绿；`swift test` **1093 / 0 failures**（基线 1093，0 skip）；UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED；pbxproj 114 对象/3 target | `local-verify.txt`、`gates.txt`、`swift-test.txt`、`simulator/build/v3-uitest.log` |
 | G25 演练 | `g25-heartbeat-drill.log`：HEAD=`0ce2b1c2`；M1–M4 预期红 +「G25 变异演练通过」 | `evidence/v3-M7/g25-heartbeat-drill.log` |
 | 真机前就绪（历史） | checklist v1.0；23 个 `M7_HB_*.json`；`device_heartbeat_evidence.py`（`--selftest` 29 PASS）；`evidence_v3.py` `device/heartbeat`（真机前 56 checks → 真机后 **53 checks**）；`m7_s2_evidence_selftest.py`（真机后 62 PASS） | 本段文件 |
-| 真机证据 / manifest | **已完成**：真机轮次 21 个 runs 全 PASS（pre 快照 + h7_cold/prep 7/7、h7_cold 33/33、prep p1..p6、h4/b 41/41、h4/a 38/38、h1 34/34、h1/relaunch 5/5、h2 29/29、h3 27/27、h3/restart 6/6、h3/restore 5/5、h3/restart2 6/6、h5/setup 11/11、h6/setup 17/17、h6/diag 7/7、h8 31/31、cleanup 36/36）；`manifest.json` **8 criteria 全 ok**、`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]）；截图 3031 张；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`）；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time` | `evidence/v3-M7/manifest.json`、`device/heartbeat/**` |
+| 真机证据 / manifest | **已完成**：真机轮次 21 个 runs 全 PASS（pre 快照 + h7_cold/prep 7/7、h7_cold 33/33、prep p1..p6、h4/b 41/41、h4/a 38/38、h1 34/34、h1/relaunch 5/5、h2 29/29、h3 27/27、h3/restart 6/6、h3/restore 5/5、h3/restart2 6/6、h5/setup 11/11、h6/setup 17/17、h6/diag 7/7、h8 31/31、cleanup 36/36）；`manifest.json` **8 criteria 全 ok**、`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]）；device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张）；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`）；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time` | `evidence/v3-M7/manifest.json`、`device/heartbeat/**` |
 | 独立裁判 | `evidence/v3-M7/judge-s2.md`（盲审；结论见 §8.5） | `judge-s2.md` |
 | 交接 | M7 片 2 心动交付完毕；下一片 M7 片 3 助眠（未开始） | `docs/dev/v3-M7-plan.md` |
 
 ## 8 真机执行结果与新增发现（2026-12-18 真机段回填）
 
-> 被验代码 `0ce2b1c2` 未改；真机执行 2026-12-18 13:48–20:46（+0800）；`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（证据提交仅 `tools/dev/**`、`docs/**`、`evidence/**`）。证据包 `evidence/v3-M7/manifest.json`：8 criteria 全 ok；`device/heartbeat` **53 checks 全 true**、issues=[]；截图 3031 张；录屏 `manual/H6.mov` 15,447,245 B sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`。
+> 被验代码 `0ce2b1c2` 未改；真机执行 2026-12-18 13:48–20:46（+0800）；`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（证据提交仅 `tools/dev/**`、`docs/**`、`evidence/**`）。证据包 `evidence/v3-M7/manifest.json`：8 criteria 全 ok；`device/heartbeat` **53 checks 全 true**、issues=[]；device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张）；录屏 `manual/H6.mov` 15,447,245 B sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`。
 
 ### 8.1 已跑轮次（按实际执行顺序；被验代码 `0ce2b1c2` 未改）
 
@@ -569,7 +573,7 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 
 ### 8.2 当前停点 / 交付状态
 
-- `manifest.json`：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 0ce2b1c2 --device-slices heartbeat --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json` → **8 criteria 全 ok**；`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]、runs 21 个全 PASS、截图 3031 张）；`g25-heartbeat-drill.log` ok；`ci` ok；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00`。
+- `manifest.json`：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 0ce2b1c2 --device-slices heartbeat --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json` → **8 criteria 全 ok**；`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]、runs 21 个全 PASS、device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张））；`g25-heartbeat-drill.log` ok；`ci` ok；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00`。
 - 被验 commit 真机后无产品改动核对：`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（证据提交只在 tools/dev、docs、evidence）。
 - 独立裁判 `evidence/v3-M7/judge-s2.md`：见 §8.5。
 
@@ -605,7 +609,7 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 
 ### 8.5 证据包与裁判
 
-- manifest：`evidence/v3-M7/manifest.json`（生成命令见 §8.2）；criteria 8 条全 ok；`device/heartbeat.checks` **53 项全 true**；`runs` 21 个全 PASS；截图 3031 张；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`，与 `h6/gap-report.json.video_sha256` 一致）；`first_captured_at` = 2026-12-18T13:48:51+08:00 ≥ commit_time 2026-12-18T00:37:12+08:00。
+- manifest：`evidence/v3-M7/manifest.json`（生成命令见 §8.2）；criteria 8 条全 ok；`device/heartbeat.checks` **53 项全 true**；`runs` 21 个全 PASS；device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张）；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`，与 `h6/gap-report.json.video_sha256` 一致）；`first_captured_at` = 2026-12-18T13:48:51+08:00 ≥ commit_time 2026-12-18T00:37:12+08:00。
 - `judge-s2-request.md` 已按真机事实回填；独立裁判 `judge-s2.md` 结论：**PASS（无阻断项）**。
 - 交付状态：**判据全过 + 裁判 PASS**（M7 片 2 心动交付完毕）。
 

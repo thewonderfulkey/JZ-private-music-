@@ -12,7 +12,7 @@
 | 本机 `verify.sh` | 全绿：21 闸 + 21 考试；`swift test` **1093 / 0 failures**（基线 933→1093，0 skip）；pbxproj 114 对象 / 3 target | `evidence/v3-M7/{local-verify,gates,swift-test}.txt`（被验 commit `0ce2b1c2` 后生成） |
 | G25 闸 + 考试 + 变异演练 | 真实仓库 0 命中；考试 56 红 + 29 绿 + 3 环境全过；演练 M1–M4 预期红 | `evidence/v3-M7/g25-heartbeat-drill.log` |
 | CI | **run #71 四 job 全绿**（id `50103250900`，head `0ce2b1c2`）：gates / logic 1093/0 / simulator **UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（4686s；`HeartbeatUITests` 8 + `SettingsUITests` 11）/ ipa（`JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa` 4,511,112 B；sha256 `1A18D838…C9E286`） | `ci/run.json`、`ci/jobs.json`、`simulator/build/v3-uitest.log`、`ipa/` |
-| 真机 `device/heartbeat` | **ok=true；53 checks 全 true；runs 21 个全 PASS；issues=[]；截图 3031 张；first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00；last_captured_at=2026-12-18T20:46:34+08:00** | `manifest.json` |
+| 真机 `device/heartbeat` | **ok=true；53 checks 全 true；runs 21 个全 PASS；issues=[]；device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张）；first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00；last_captured_at=2026-12-18T20:46:34+08:00** | `manifest.json` |
 | 真机录屏 | `manual/H6.mov`（15,447,245 B；sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`；= `h6/gap-report.json.video_sha256`） | 文件 + `h6/gap-report.json` |
 | 真机缺口（unverified） | ① h5 gap ≤2s / 锁屏歌名 OCR（iPhone 锁屏停录；老板选 B）；② h5 诊断环 picks/fallback/coldstart（锁屏 47 分钟后进程重启清空；老板选 A） | `manifest.json` 的 `unverified`、checklist §8.4 |
 | 独立裁判 | `judge-s2.md`：**PASS（无阻断项）** | `judge-s2.md` |

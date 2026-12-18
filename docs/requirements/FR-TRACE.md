@@ -419,7 +419,7 @@
 ## M7 识曲 + 心动 + 助眠 · 片 2（心动，2026-12-17 开工 · 2026-12-18 真机段完成）
 
 > 范围：`docs/dev/v3-M7-plan.md` §0.2（T1–T11 全 A）、§1.1 S2-1~S2-14、§8（契约/归属/G25/缺口/停止线）；交付心动全链（五路信号画像/打分/理由/惩罚/MMR/冷启动 + `HeartbeatEngine` 引擎/预取接续/回退 + `PlaybackEvent.heartbeatAdvance`/provider + 播放页理由条/更多菜单/队列即将播放/设置计数恢复 + G25 + 单测/UI/CI/真机清单/证据工具）。
-> **状态（真机段完成，2026-12-18）**：被验代码 `0ce2b1c2`（CI #71 四 job 绿；本机 21 闸 + 21 考试 + `swift test` 1093/0；UI 95/0/0）；真机 21 runs 全 PASS、`evidence/v3-M7/manifest.json` 8 criteria 全 ok、`device/heartbeat` **53 checks 全 true**（截图 3031 张；录屏 `manual/H6.mov` 15,447,245 B sha256 `a4b6f66b…`）；独立裁判 `judge-s2.md` PASS（无阻断项）；真机口径变更 13 条与缺口见 `docs/dev/v3-M7-S2-device-checklist.md` §8。**h5 不录屏/无 diag（老板选 B/A）→ gap ≤2s、锁屏歌名 OCR、h5 诊断环登记为未验（manifest.unverified），不冒充已验**。
+> **状态（真机段完成，2026-12-18）**：被验代码 `0ce2b1c2`（CI #71 四 job 绿；本机 21 闸 + 21 考试 + `swift test` 1093/0；UI 95/0/0）；真机 21 runs 全 PASS、`evidence/v3-M7/manifest.json` 8 criteria 全 ok、`device/heartbeat` **53 checks 全 true**（device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张）；录屏 `manual/H6.mov` 15,447,245 B sha256 `a4b6f66b…`）；独立裁判 `judge-s2.md` PASS（无阻断项）；真机口径变更 13 条与缺口见 `docs/dev/v3-M7-S2-device-checklist.md` §8。**h5 不录屏/无 diag（老板选 B/A）→ gap ≤2s、锁屏歌名 OCR、h5 诊断环登记为未验（manifest.unverified），不冒充已验**。
 > 口径要点：T1 队列只追加+末尾不回+回退列表/单曲重播；T2 正常 ≤2s / 降级 ≤10s+提示；T3 冷启动热榜优先、阈值=无强信号且关闭播放事件 <3；T4 硬排除=本会话已播+队列+不感兴趣，最近 2 同歌手排除、1 首 ×0.30、窗口 20 ≥3 排除、seen7d ×0.15、标签断裂 ×0.55，全部通道统一（旧爱 48h / 热榜 7 天新鲜度沿用 C12）；T5 默认 oldShare=1/3=「约 3 首里 1 首旧」；T6 身份只用 IdentityEngine/TextFold；T7 播放事件由 `HeartbeatPlayRecorder` 近似记录（`Data/HeartbeatState.json`）；T8 图标 sparkles；T9 热榜理由=官方原序名次；T10 设置「不感兴趣 N 首」+恢复；T11 下一首统一经 `HeartbeatNextProviding` + `playNowUpcoming`。
 
 | FR | 判据实现位置 | 本机/CI 证据 | 状态 |
