@@ -573,18 +573,21 @@ System/Data ────────► NowPlayingPort / IntentInbox / Migration
 - **依赖**：`HeartbeatEngine`、`LibraryStore`（信号）、`PlaybackEngine`（追加）、`StreamEngine`（预取）。
 - **判据**：FR-HB-001~008；连听 6 首不重复、不连 3 首同歌手；锁屏连听间隔 ≤2s。
 
-### 4.15 助眠
+### 4.15 助眠（M7-S3 实现口径，2026-12-18）
 
 - **职责**：84 种环境音、分层混音、定时淡出、下载缓存、与音乐互斥、断网提示。
-- **技术方案**
-  1. `SleepEngine`（状态：mix/timer/paused）+ `SleepMixerPort`（JZAudio：多层混音、单层音量、整类下载/缓存）。
-  2. 定时：15/30/60/90 或自定义 1–720 分钟；`FadePlanner` 纯函数算 30 秒淡出曲线（FR-SLEEP-004）。
-  3. **互斥**：`AudioSessionArbiter` 唯一 owner（music / sleep / recognize）；开始助眠 → 暂停音乐；开始播歌 → 停助眠（FR-SLEEP-006）。
-  4. 源：在线第三方源 + 下载缓存；`SleepSourceAdapter` 可替换（U13 许可风险隔离在适配器）；不可达明确提示（FR-SLEEP-008）。
-- **为什么**：旧版助眠无文档、84 音源、无声源许可核验（U13）；新架构端口 + 适配器隔离风险，互斥显式。
+- **技术方案（实测落点）**
+  1. **纯逻辑在 JZCore**：`Policies/SleepPolicies`（全部数字/上限/路径名）、`SleepCopy`/`FailureCopy`（文案）、`SleepRules`（`FadePlanner` 30s 线性、`SleepMixRule` 0.7/clamp/1√n/包络、`SleepTimerRules` 1–720/clamp/绝对时间剩余、`SleepAssetRules` 文件名/占用/LRU/校验）。
+  2. **引擎/状态在 JZDomain**：`SleepEngine: SleepServing` actor（事件驱动状态机；层/音量/定时/淡出/暂停/保留/让位/资产投影/诊断；不 sleep、不 Timer、不碰 AV/文件/网络）；`SleepPresetStore`（`JSONFileStore` → `Documents/Data/SleepPresets.json`，只存自定义，`.bak` 恢复）；`SleepAssetStore`（下载 > 缓存 > 在线；离线短路；200MB cache LRU；downloads 不淘汰；整类下载；in-flight 合并）；`SleepCatalog*.swift`（84 音/8 类/6 内置，只读静态目录，只放相对 path）。
+  3. **平台薄适配**：`SleepMixerLive`（JZAudio；`AVAudioEngine` 多层 + 双 `AVAudioFile` 交替循环 + 单层音量 + 暂停恢复 + 中断/路由事件；不配 session、不写 Now Playing）；`SleepAssetFileLive`（旧目录名 `SleepSounds`；downloads 排除备份；原子写）；`SleepSchedulerLive`（JZPlatform；`ContinuousClock` 一次性定时/节拍）；`SleepSourceAdapter`（JZNetwork；唯一 `baseURL`）。
+  4. **互斥/锁屏**：`AudioSessionArbiter`（JZDomain）唯一 owner（music/sleep/recognize），兼 `AudioSessionPort`/`RecognitionCaptureSessionPort`/`AudioOwnerArbitrating`/`AudioOwnerRouting`；切换顺序 = 置新 owner → 清旧锁屏 → 旧 owner yielder 恰好一次 → 新 owner(playback) 才激活会话；切换途中不 deactivate；旧 owner 迟到 release 无效；sleep 写「助眠模式/层名/整夜循环或定时中」，sleep owner 时远程只收 play/pause/toggle，忽略 next/prev/seek；music owner 恢复歌名（旧 2.4.110 回归）。
+  5. **入口/页面**：发现页 ☰ 抽屉（只有「助眠模式」一个入口，无占位）+ 右上月亮入口；助眠页 push 在发现栈内、保留五 Tab、隐藏歌曲迷你条；8 分类/2 列网格/组合/定时/下载菜单/底部混音条/音量 sheet。
+  6. **定时**：15/30/60/90 或自定义 1–720 分钟；到点先 30s 线性淡出再停（`FadePlanner` 按绝对 elapsed 算，不累加步数；后台超时 `reconcile`）；暂停中淡出走完并 retained；淡出中用户开始/恢复/套组合/重置取消淡出；暂停/无层到点清定时不置 retained；重置保留定时。
+  7. **源/身份**：U13 许可与 84 条可达性**本轮未核**（不联网/不真机）；换源只改 `SleepSourceAdapter`；不可达/离线明确提示（`FailureCopy`，notice 持久到关闭/重试成功）。
+- **为什么**：旧版助眠无文档、84 音源、无声源许可核验（U13）、混音/定时/互斥/锁屏各自为政；新架构端口 + 适配器隔离风险、owner 仲裁显式、纯逻辑可测。
 - **被否**：自带离线音频包（W，版权与包体）；与音乐混音（需求禁止）。
-- **依赖**：`SleepEngine`、`SleepMixerPort`、`AudioSessionArbiter`、`SleepSourceAdapter`。
-- **判据**：FR-SLEEP-001~008；定时到点先淡出 30s；两者不会同时出声。
+- **依赖**：`SleepEngine`、`SleepMixerPort`、`SleepAssetStoring`、`SleepScheduling`、`SleepPresetStoring`、`SleepSourceAdapting`、`AudioSessionArbiter`。
+- **判据**：FR-SLEEP-001~008；定时到点先淡出 30s；两者不会同时出声；详见 `docs/dev/v3-M7-plan.md` §1.2/§9。
 
 ### 4.16 设置
 
@@ -907,19 +910,44 @@ protocol HeartbeatNextProviding {      // PlaybackEngine 问「下一首是什�
 队列：保留原队列 + 推荐只 `PlaybackEvent.heartbeatAdvance(DisplayedTrack)` 追加并跳新尾，`upcoming` 独立于队列；`PlaybackEngine` 曲终/下一首/锁屏下一首先问 `HeartbeatNextProviding`；末尾不回开头（T1/T11）。
 存储：`Data/HeartbeatState.json`（播放事件 ≤600 + 不感兴趣歌曲/歌手；唯一写者 `HeartbeatSignalStore`）；播放事件由 `HeartbeatPlayRecorder` 订阅播放状态近似记录（T7）；不建 `Caches/Heartbeat`（整首缓存复用 `MediaCache`）。
 
-### 5.12 助眠 + 音频会话仲裁
+### 5.12 助眠 + 音频会话仲裁（M7-S3 实测签名，2026-12-18）
 
 ```swift
-struct SleepMix { var layers: [SleepLayer] }                 // 层 id + 音量
-protocol SleepServing { func setMix(_ mix: SleepMix); func setTimer(minutes: Int?)
-                        func pause(); func resume() }
-protocol AudioSessionArbitering {                            // JZAudio 实现；全项目唯一"谁能出声"的裁判
-    func acquire(_ owner: AudioOwner) async throws(AppFailure)
+// JZCore / JZDomain（纯规则/状态机；AudioSessionArbiter 在 JZDomain/Audio，JZAudio 的 AudioSessionLive 是唯一配置点）
+enum AudioOwner: String, Sendable, Equatable, CaseIterable { case music, sleep, recognize }
+
+protocol AudioOwnerArbitrating: Sendable {                   // 全项目唯一"谁能出声"的裁判
+    func acquire(_ owner: AudioOwner) async
     func release(_ owner: AudioOwner) async
+    func currentOwner() async -> AudioOwner?
+    func registerYielder(_ owner: AudioOwner, _ handler: @escaping @Sendable () async -> Void) async
 }
-enum AudioOwner { case music, sleep, recognize }
+protocol AudioOwnerRouting: Sendable {                       // 锁屏/远程命令按 owner 路由
+    func nowPlayingPort(for owner: AudioOwner) -> any NowPlayingPort
+}
+protocol SleepServing: Sendable {                            // Feature 只读快照 + 发命令
+    func snapshot() async -> SleepSnapshot
+    func updates() async -> AsyncStream<SleepSnapshot>
+    func start() async
+    func toggleLayer(_ id: SleepSoundID) async
+    func setLevel(_ id: SleepSoundID, _ volume: Float) async
+    func applyPreset(_ id: SleepPresetID) async
+    func savePreset(name: String) async -> SleepPresetID?
+    func deletePreset(_ id: SleepPresetID) async
+    func resetMix() async
+    func play() async
+    func pause() async
+    func setTimer(minutes: Int?) async
+    func download(_ id: SleepSoundID) async
+    func downloadCategory(_ category: SleepCategoryID) async
+    func removeDownload(_ id: SleepSoundID) async
+    func removeAllDownloads() async
+    func clearCache() async
+    func dismissNotice() async
+    func reconcile() async
+}
 ```
-规则：任意时刻只有一个 owner；开始助眠 → 暂停音乐；开始播歌 → 停助眠；识曲采集 → 暂停音乐并切 `.playAndRecord`，结束切回 `.playback`（FR-REC-002、FR-SLEEP-006、FR-PLAY-014）。
+`AudioSessionArbiter` 兼 `AudioSessionPort` + `RecognitionCaptureSessionPort` + `AudioOwnerArbitrating` + `AudioOwnerRouting`；`PlaybackEngine` 的 `session` 注入 arbiter、`nowPlaying` 注入 `nowPlayingPort(for: .music)`；`SleepEngine` 注入 arbiter + `nowPlayingPort(for: .sleep)`；`RecognizeAudioCaptureLive` 只依赖 `RecognitionCaptureSessionPort`（App 传 arbiter）。规则：任意时刻只有一个 owner；开始助眠 → 暂停音乐；开始播歌 → 停助眠（保留层/音量/取消定时，不自动恢复）；识曲采集 → 暂停音乐/让助眠让位并切 `.playAndRecord`，结束切回 `.playback`（FR-REC-002、FR-SLEEP-006、FR-PLAY-014）。owner 切换不出现「先 deactivate 再 activate」；旧 owner 迟到 release 无效；Now Playing 写入/清除只认当前 owner，远程命令只到当前 owner（sleep 忽略 next/prev/seek）。
 
 ### 5.13 设置
 
@@ -997,12 +1025,19 @@ Documents/JZ 音乐/                      ← UIFileSharingEnabled，文件 App 
 ├─ Music/  Lyrics/  Cover/              ← 下载与旁车（沿用旧目录名，迁移只增不改）
 ├─ Cache/
 │  ├─ Audio/                            ← 播放缓存（整首，可清空）
-│  ├─ Cover/  Lyrics/                   ← 图片/歌词缓存
-│  └─ Sleep/                            ← 助眠音频缓存
-├─ Data/                                ← 新版本记录（旧版不读这些文件）
+│  └─ Cover/  Lyrics/                   ← 图片/歌词缓存（实际落 `Library/Caches/*`）
+├─ Data/                                ← 新版本记录（旧版不读这些文件；如 `Data/Downloads.json`）
+├─ Data/SleepPresets.json               ← 助眠自定义组合（M7-S3；只存自定义，内置不落盘）
 ├─ Data/Backup/                         ← .bak（写前备份）
 └─ Diagnostics/                         ← 导出诊断（用户主动）
 ```
+
+**助眠资产目录（M7-S3 D2：沿用旧目录，不在 Documents，升级后旧下载仍可用）**：
+
+- 下载：`Library/Application Support/SleepSounds/<id>.<ext>`（排除 iCloud 备份；用户主动下载，不自动淘汰）；
+- 播放缓存：`Library/Caches/SleepSounds/<id>.<ext>`（200MB LRU；`SleepPolicies.cacheMaxBytes`）；
+- 目录名只在 `SleepPolicies.downloadFolderName/cacheFolderName`，`LegacyLayout.sleepLibraryDir/sleepCacheDir` 登记；`SleepAssetFileLive` 是唯一 FileManager 使用点。
+- 不写 `Documents/Download/Music`、不写 `Data/Downloads.json`，不污染音乐下载页/记录。
 
 ### 6.4 迁移管线（FR-DATA-001~003、MULTI-003、G-8/G-9）
 
@@ -1033,11 +1068,14 @@ V1 不为此加双向合并；真需要时 V1.1 再评估（需求只要求回�
 | 播放缓存 | 设置可配首数（FR-SET-004） | LRU（最早听的先挤掉） | 设置 → 清空（二次确认） |
 | 歌词缓存 | 50–1000 首，默认 200（FR-LYR-006） | LRU + 4h TTL | 设置 → 清空 |
 | 封面/图片 | 内存 64MB + 磁盘 200MB（`ImagePolicy` 常量） | LRU | 存储自检 |
-| 助眠缓存 | 整类下载，可删 | 手动 | 助眠页 / 设置 |
+| 助眠缓存 | 固定 200MB（`SleepPolicies.cacheMaxBytes`；只约束 cache） | LRU（按 mtime 最旧先删） | 助眠页 → 清理播放缓存 |
+| 助眠下载 | 用户主动下载，不自动淘汰 | 手动（单条/全部删除，不二次确认） | 助眠页 → 删除全部已下载 / 音量 sheet 单条 |
 | 诊断 | 环形 200 条 / 5MB | 自动 | 导出/清空 |
 
 **只有一套缓存管理器**（旧版有三套音频缓存、四层封面来源、各自淘汰）：
 `MediaCache` 按命名空间分（`audio` / `cover` / `lyrics` / `sleep`），统一 LRU、统一上限表、统一清理入口；「哪些能丢」由命名空间声明，调用方无法自定义淘汰策略。
+
+**M7-S3 实测取舍（ADR 口径，2026-12-18）**：播放缓存 `MediaCacheLive` 的键是 `TrackID` + 身份侧车 + 「首数」上限，装不了 84 条环境音；助眠资产因此是 **`MediaCache` 的 `sleep` 命名空间独立资产存储** `SleepAssetStore`（`Library/Caches/SleepSounds` + `Library/Application Support/SleepSounds`，字节上限/LRU/整类下载/离线短路），**复用** `StreamVerifier`、`SleepPolicies.playableExtensions`（同源 `StreamPolicies.playableContainers`）、`ByteText`、`HTTPTransport`，不复制播放缓存逻辑，也不把助眠混进音乐下载/`Downloads.json`。清理入口只在助眠页（D9：本片不改设置页 11 组）；若后续要设置页统一清理另立 M8/收口项，不夹带重构 `MediaCacheLive`。
 
 ### 6.6 为什么不用数据库（ADR-03 摘要）
 

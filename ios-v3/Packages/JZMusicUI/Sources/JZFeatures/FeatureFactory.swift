@@ -69,6 +69,11 @@ public struct FeatureFactory {
                        settingsOpener: settingsOpener)
     }
 
+    /// M7-S3 助眠页模型：只注入引擎端口（`SleepServing`）；目录/组合/下载实现由 App 组合根构造后传入。
+    public func makeSleepModel(serving: any SleepServing) -> SleepModel {
+        SleepModel(serving: serving)
+    }
+
     /// 本地导入 / 编辑 / 写回 / 补全 / 存储自检的唯一状态入口（M5-S3）。
     public func makeLocalLibraryModel(serving: any LocalLibraryServing) -> LocalLibraryModel {
         LocalLibraryModel(service: serving) // gate-g20-ok 这里造的是视图状态模型，不是导入实现（实现只由 App 组合根构造）

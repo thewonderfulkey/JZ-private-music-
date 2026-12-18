@@ -1,0 +1,157 @@
+import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+/// 助眠页（FR-SLEEP-001~008；M7-S3）。
+///
+/// 在发现页 NavigationStack 内推入：系统返回、底栏五格保留、歌曲迷你条由 Shell 隐藏。
+/// 结构：提示行 → 组合条 → 8 分类胶囊 → 2 列声音网格 → 页脚；底部 `safeAreaInset` 混音条（仅已开层时）。
+/// 只读 `SleepModel` 快照、只发命令；文案只引 `SleepCopy` / `FailureCopy`（`notice.message` 由引擎拼好）。
+@MainActor
+public struct SleepScreen: View {
+    @Environment(\.scenePhase) private var scenePhase
+    private let model: SleepModel
+
+    @State private var volumeSound: SleepSound?
+    @State private var showsTimerDialog = false
+    @State private var showsCustomTimer = false
+    @State private var showsSavePreset = false
+    @State private var savePresetName = ""
+
+    public init(model: SleepModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        ZStack {
+            scrollContent
+            if showsCustomTimer {
+                SleepCustomTimerDialog(model: model) {
+                    showsCustomTimer = false
+                }
+            }
+        }
+        .navigationTitle(SleepCopy.pageTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SleepTimerButton(model: model) {
+                    showsTimerDialog = true
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                SleepLibraryMenu(model: model)
+            }
+        }
+        .confirmationDialog(SleepCopy.timerDialogTitle, isPresented: $showsTimerDialog,
+                            titleVisibility: .visible) {
+            timerDialogActions
+        } message: {
+            Text(SleepCopy.timerMessage)
+        }
+        .alert(SleepCopy.savePresetTitle, isPresented: $showsSavePreset) {
+            savePresetActions
+        } message: {
+            Text(SleepCopy.savePresetMessage)
+        }
+        .sheet(item: $volumeSound) { sound in
+            SleepVolumeSheet(model: model, sound: sound)
+        }
+        .task { await model.start() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await model.reconcile() }
+        }
+    }
+
+    // MARK: - 滚动内容（根 ScrollView 挂 `screen.sleep`，先声明容器元素避免盖掉子标识）
+
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                noticeSlot
+                SleepPresetStrip(model: model) {
+                    savePresetName = ""
+                    showsSavePreset = true
+                }
+                SleepCategoryStrip(model: model)
+                SleepSoundGrid(model: model) { sound in
+                    volumeSound = sound
+                }
+                footer
+            }
+            .padding(.top, Spacing.s)
+            .padding(.bottom, Spacing.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollIndicators(.hidden)
+        .background(Palette.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.hasLayers {
+                SleepMixBar(model: model)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.sleep")
+    }
+
+    @ViewBuilder
+    private var noticeSlot: some View {
+        if let notice = model.snapshot.notice {
+            SleepNoticeRow(notice: notice) {
+                Task { await model.dismissNotice() }
+            }
+            .padding(.horizontal, Spacing.l)
+        }
+    }
+
+    private var footer: some View {
+        VStack(spacing: Spacing.xs) {
+            Text(SleepCopy.footerHint)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(model.footerUsage)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .monospacedDigit()
+                .accessibilityIdentifier("sleep.footer.downloaded")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Spacing.l)
+    }
+
+    // MARK: - 定时菜单 + 自定义定时
+
+    @ViewBuilder
+    private var timerDialogActions: some View {
+        ForEach(SleepPolicies.timerChoices, id: \.self) { minutes in
+            Button(SleepCopy.timerMinutes(minutes)) {
+                Task { await model.setTimer(minutes: minutes) }
+            }
+        }
+        Button(SleepCopy.timerCustom) {
+            showsCustomTimer = true
+        }
+        if model.timerIsActive {
+            Button(SleepCopy.timerClose, role: .destructive) {
+                Task { await model.setTimer(minutes: nil) }
+            }
+        }
+        Button(SleepCopy.cancel, role: .cancel) {}
+    }
+
+    // MARK: - 保存组合弹窗（空名由引擎规则落到默认名）
+
+    @ViewBuilder
+    private var savePresetActions: some View {
+        TextField(SleepCopy.savePresetPlaceholder, text: $savePresetName)
+        Button(SleepCopy.cancel, role: .cancel) {}
+        Button(SleepCopy.savePresetConfirm) {
+            let name = savePresetName
+            Task { await model.savePreset(name: name) }
+        }
+    }
+}

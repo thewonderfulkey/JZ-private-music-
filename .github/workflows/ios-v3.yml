@@ -96,7 +96,8 @@ jobs:
     runs-on: macos-15
     # S2：Discover UITests 16→37 条；run #58 实测 Discover 套件 42.7min + 其余套件约 15min + 构建约 9min，
     # 65min 上限在第 54/74 条迟到被取消（不是失败）。抬到 100min 覆盖全量 74 条 + 余量。
-    timeout-minutes: 100
+    # S3：新增 SleepUITests ~12 条（助眠页/侧栏/组合/定时/下载/离线/互斥）；S2 实测 91.3min，抬到 140min 留余量。
+    timeout-minutes: 140
     needs: logic
     steps:
       - uses: actions/checkout@v4
@@ -166,7 +167,7 @@ jobs:
           fi
           grep -qE "Executed 1 test, with 0 failures" build/v3-uitest.log
 
-      - name: 导出关键截图（M4 播放页 + S2 发现页 + M7 识曲；xcresult/录屏不进 artifact）
+      - name: 导出关键截图（M4 播放页 + S2 发现页 + M7 识曲/心动/助眠；xcresult/录屏不进 artifact）
         if: always()
         run: |
           set -euo pipefail
@@ -195,6 +196,8 @@ jobs:
           recognize.mkdir(parents=True, exist_ok=True)
           heartbeat = out / "heartbeat"
           heartbeat.mkdir(parents=True, exist_ok=True)
+          sleep = out / "sleep"
+          sleep.mkdir(parents=True, exist_ok=True)
           player_wanted = ("player-cover", "player-lyrics")
           # M7-S1 识曲：结果卡/其它版本/无匹配/无权限/历史/聆听（attachScreen 名→英文 slug）。
           recognize_wanted = {
@@ -243,6 +246,24 @@ jobs:
               "设置-心动-约2首里1首旧": "settings-familiarity-old",
               "设置-心动-计数与恢复": "settings-count-restore",
           }
+          # M7-S3 助眠：入口/侧栏/三层/组合/定时/下载/离线/失败提示/保留/迷你条/互斥（attachScreen 名→英文 slug）。
+          sleep_wanted = {
+              "助眠-侧栏": "sidebar",
+              "助眠-入口": "entry",
+              "助眠-三层": "three-layers",
+              "助眠-组合": "presets",
+              "助眠-组合-重启保留": "presets-relaunch",
+              "助眠-定时": "timer",
+              "助眠-下载": "downloads",
+              "助眠-下载-sheet": "download-sheet",
+              "助眠-离线": "offline",
+              "助眠-源失败": "source-failure",
+              "助眠-下载失败": "download-failure",
+              "助眠-保留": "retained",
+              "助眠-迷你条隐藏": "mini-hidden",
+              "助眠-迷你条恢复": "mini-restored",
+              "助眠-互斥": "mutex",
+          }
           data = json.loads(manifest.read_text())
           exported = 0
           for test in data:
@@ -284,6 +305,16 @@ jobs:
                   for want, slug in heartbeat_wanted.items():
                       if want in name:
                           dst = heartbeat / f"{slug}.png"
+                          shutil.copyfile(src, dst)
+                          try:
+                              subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
+                          except Exception as exc:  # noqa: BLE001
+                              print(f"sips skip {dst}: {exc}")
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in sleep_wanted.items():
+                      if name == want:
+                          dst = sleep / f"{slug}.png"
                           shutil.copyfile(src, dst)
                           try:
                               subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)

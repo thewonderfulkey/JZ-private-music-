@@ -1,0 +1,140 @@
+import SwiftUI
+import JZCore
+import JZDomain
+import JZUI
+
+/// 组合横滑条（内置 6 套 + 自定义在前；最后是保存当前混音的虚线卡）。
+///
+/// 只读 `SleepModel.presets`；点卡应用、点 ✕ 删除（无二次确认，旧行为）、点保存卡弹命名弹窗。
+@MainActor
+struct SleepPresetStrip: View {
+    let model: SleepModel
+    let onSave: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Text(SleepCopy.presetsTitle)
+                    .font(Typography.sectionTitle)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Spacing.s)
+                Text(SleepCopy.presetsHint)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+            .padding(.horizontal, Spacing.l)
+            ScrollView(.horizontal) {
+                HStack(spacing: Spacing.s) {
+                    ForEach(model.presets) { preset in
+                        SleepPresetCard(model: model, preset: preset)
+                    }
+                    if model.canSavePreset {
+                        saveCard
+                    }
+                }
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.xs)
+            }
+            .scrollIndicators(.hidden)
+            // 先声明容器元素再挂 id：避免容器 id 继承给每张卡/删除按钮、盖掉 `sleep.preset.*`。
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("sleep.preset.strip")
+        }
+    }
+
+    private var saveCard: some View {
+        Button(action: onSave) {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: "plus")
+                    .font(Typography.subtitle.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+                    .accessibilityHidden(true)
+                Text(SleepCopy.presetSaveCard)
+                    .font(Typography.caption.weight(.medium))
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(SleepMetrics.nameMinScale)
+            }
+            .frame(width: SleepMetrics.presetCardWidth, height: SleepMetrics.presetCardHeight)
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.row)
+                    .strokeBorder(Palette.secondaryText.opacity(SleepMetrics.selectedStrokeOpacity),
+                                  style: StrokeStyle(lineWidth: 1, dash: [SleepMetrics.saveCardDash]))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: Radius.row))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(SleepCopy.presetSaveCard)
+        .accessibilityIdentifier("sleep.preset.save")
+    }
+}
+
+/// 单张组合卡：名字 + 副行；自定义卡右上角带 ✕（点 ✕ 只删除、不触发应用）。
+@MainActor
+private struct SleepPresetCard: View {
+    let model: SleepModel
+    let preset: SleepPreset
+
+    private var isSelected: Bool { model.presetIsSelected(preset) }
+    private var caption: String { model.presetCaption(preset) }
+    private var cardLabel: String {
+        SleepCopy.soundAccessibilityLabel(preset.name, category: caption)
+    }
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Button {
+                Task { await model.applyPreset(preset.id) }
+            } label: {
+                cardContent
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(cardLabel))
+            .accessibilityIdentifier("sleep.preset.\(preset.id.rawValue)")
+            if preset.isCustom {
+                deleteButton
+            }
+        }
+        .frame(width: SleepMetrics.presetCardWidth, height: SleepMetrics.presetCardHeight)
+    }
+
+    private var cardContent: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(preset.name)
+                .font(Typography.body.weight(.semibold))
+                .foregroundStyle(isSelected ? Palette.onAccent : Palette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(SleepMetrics.nameMinScale)
+            Text(caption)
+                .font(Typography.caption)
+                .foregroundStyle(isSelected
+                                 ? Palette.onAccent.opacity(SleepMetrics.captionDimOpacity)
+                                 : Palette.secondaryText)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+        }
+        .padding(.trailing, preset.isCustom ? SleepMetrics.presetDeleteReserve : 0)
+        .padding(Spacing.s)
+        .frame(width: SleepMetrics.presetCardWidth, height: SleepMetrics.presetCardHeight,
+               alignment: .topLeading)
+        .background(isSelected ? Palette.accentFill : Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+
+    private var deleteButton: some View {
+        Button {
+            Task { await model.deletePreset(preset.id) }
+        } label: {
+            Image(systemName: "xmark.circle.fill")
+                .font(Typography.subtitle)
+                .foregroundStyle(isSelected ? Palette.onAccent : Palette.secondaryText)
+                .frame(width: SleepMetrics.deleteHitSide, height: SleepMetrics.deleteHitSide)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(SleepCopy.deletePresetLabel(preset.name)))
+        .accessibilityIdentifier("sleep.preset.delete.\(preset.id.rawValue)")
+    }
+}

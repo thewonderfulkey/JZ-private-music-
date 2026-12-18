@@ -18,10 +18,14 @@ public struct DiscoverScreen: View {
     private let downloads: DownloadModel
     private let recent: any RecentPlayRecording
     private let repository: DiscoverRepository
+    private let onOpenSidebar: () -> Void
+    private let onOpenSleep: () -> Void
 
     public init(model: DiscoverModel, searchModel: SearchModel, player: PlayerModel,
                 favorites: FavoriteModel, downloads: DownloadModel,
-                recent: any RecentPlayRecording, repository: DiscoverRepository) {
+                recent: any RecentPlayRecording, repository: DiscoverRepository,
+                onOpenSidebar: @escaping () -> Void = {},
+                onOpenSleep: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
@@ -29,6 +33,8 @@ public struct DiscoverScreen: View {
         self.downloads = downloads
         self.recent = recent
         self.repository = repository
+        self.onOpenSidebar = onOpenSidebar
+        self.onOpenSleep = onOpenSleep
     }
 
     public var body: some View {
@@ -69,11 +75,37 @@ public struct DiscoverScreen: View {
 
     private var topBlock: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("发现")
-                .font(Typography.title)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("screen.discover")
+            HStack(spacing: Spacing.s) {
+                Button(action: onOpenSidebar) {
+                    Image(systemName: "line.3.horizontal")
+                        .font(Typography.title)
+                        .foregroundStyle(Palette.primaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(SleepCopy.openSidebarLabel)
+                .accessibilityIdentifier("discover.sidebar.button")
+
+                Text("发现")
+                    .font(Typography.title)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("screen.discover")
+
+                Spacer(minLength: 0)
+
+                Button(action: onOpenSleep) {
+                    Image(systemName: "moon.zzz.fill")
+                        .font(Typography.title)
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(SleepCopy.sleepEntryLabel)
+                .accessibilityIdentifier("discover.sleep.button")
+            }
             searchEntry
         }
         .padding(.horizontal, Spacing.l)

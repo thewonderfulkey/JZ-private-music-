@@ -12,6 +12,8 @@
 		AA0000000000000000000022 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* AppContainer.swift */; };
 		AA00000000000000000000B2 /* DemoRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B1 /* DemoRecognize.swift */; };
 		AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000BE /* DemoHeartbeat.swift */; };
+		AA00000000000000000000C3 /* DemoSleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C2 /* DemoSleep.swift */; };
+		AA00000000000000000000C5 /* AppContainer+Sleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C4 /* AppContainer+Sleep.swift */; };
 		AA00000000000000000000B0 /* AppContainerRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AF /* AppContainerRecognize.swift */; };
 		AA00000000000000000000BD /* AppContainer+Heartbeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000BC /* AppContainer+Heartbeat.swift */; };
 		AA00000000000000000000A8 /* DemoDiscover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* DemoDiscover.swift */; };
@@ -23,6 +25,7 @@
 		AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* JZMusicHelperUITests.swift */; };
 		AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B3 /* RecognizeUITests.swift */; };
 		AA00000000000000000000C1 /* HeartbeatUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C0 /* HeartbeatUITests.swift */; };
+		AA00000000000000000000C7 /* SleepUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C6 /* SleepUITests.swift */; };
 		AA00000000000000000000AA /* DiscoverUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* DiscoverUITests.swift */; };
 		AA000000000000000000009B /* PlayerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009A /* PlayerUITests.swift */; };
 		AA000000000000000000009D /* FavoritesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009C /* FavoritesUITests.swift */; };
@@ -84,6 +87,8 @@
 		AA0000000000000000000015 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		AA00000000000000000000B1 /* DemoRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecognize.swift; sourceTree = "<group>"; };
 		AA00000000000000000000BE /* DemoHeartbeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHeartbeat.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C2 /* DemoSleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSleep.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C4 /* AppContainer+Sleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Sleep.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000AF /* AppContainerRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainerRecognize.swift; sourceTree = "<group>"; };
 		AA00000000000000000000BC /* AppContainer+Heartbeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Heartbeat.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000A7 /* DemoDiscover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDiscover.swift; sourceTree = "<group>"; };
@@ -98,6 +103,7 @@
 		AA000000000000000000001B /* JZMusicHelperUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicHelperUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000B3 /* RecognizeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizeUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C0 /* HeartbeatUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartbeatUITests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C6 /* SleepUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A9 /* DiscoverUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000000009A /* PlayerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000000009C /* FavoritesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesUITests.swift; sourceTree = "<group>"; };
@@ -161,6 +167,8 @@
 				AA0000000000000000000015 /* AppContainer.swift */,
 				AA00000000000000000000B1 /* DemoRecognize.swift */,
 				AA00000000000000000000BE /* DemoHeartbeat.swift */,
+				AA00000000000000000000C2 /* DemoSleep.swift */,
+				AA00000000000000000000C4 /* AppContainer+Sleep.swift */,
 				AA00000000000000000000AF /* AppContainerRecognize.swift */,
 				AA00000000000000000000BC /* AppContainer+Heartbeat.swift */,
 				AA00000000000000000000A7 /* DemoDiscover.swift */,
@@ -198,6 +206,7 @@
 				AA000000000000000000001B /* JZMusicHelperUITests.swift */,
 				AA00000000000000000000B3 /* RecognizeUITests.swift */,
 				AA00000000000000000000C0 /* HeartbeatUITests.swift */,
+				AA00000000000000000000C6 /* SleepUITests.swift */,
 				AA00000000000000000000A9 /* DiscoverUITests.swift */,
 				AA000000000000000000009A /* PlayerUITests.swift */,
 				AA000000000000000000009C /* FavoritesUITests.swift */,
@@ -386,6 +395,8 @@
 				AA0000000000000000000022 /* AppContainer.swift in Sources */,
 				AA00000000000000000000B2 /* DemoRecognize.swift in Sources */,
 				AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */,
+				AA00000000000000000000C3 /* DemoSleep.swift in Sources */,
+				AA00000000000000000000C5 /* AppContainer+Sleep.swift in Sources */,
 				AA00000000000000000000B0 /* AppContainerRecognize.swift in Sources */,
 				AA00000000000000000000BD /* AppContainer+Heartbeat.swift in Sources */,
 				AA00000000000000000000A8 /* DemoDiscover.swift in Sources */,
@@ -410,6 +421,7 @@
 				AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */,
 				AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */,
 				AA00000000000000000000C1 /* HeartbeatUITests.swift in Sources */,
+				AA00000000000000000000C7 /* SleepUITests.swift in Sources */,
 				AA00000000000000000000AA /* DiscoverUITests.swift in Sources */,
 				AA000000000000000000009B /* PlayerUITests.swift in Sources */,
 				AA000000000000000000009D /* FavoritesUITests.swift in Sources */,

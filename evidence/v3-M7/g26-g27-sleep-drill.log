@@ -1,0 +1,100 @@
+# G26/G27 变异演练 2026-12-18T15:06:16+00:00
+仓库：D:\Projects\Private_music
+HEAD：fbdea746  branch=v3/m5-library
+Python：3.14.0
+模式：G26 M1–M4 + G27 M1–M4
+副本：D:\Projects\Private_music\build\g26-g27-sleep-drill（不碰真实工作树；其他 Agent 可继续写）
+说明：变异只发生在副本里；每个变异后还原并校验副本内 sha；日志写回仓库 evidence/。
+── 真实仓库基线（不注入变异；期望 G26/G27 均 0 命中）──
+  真实仓库 G26：exit=0（0 命中；✅ [G26] 助眠第二源/占位/源隔离/资产落点/Demo 通过（扫描 350 个 Swift 文件））
+  真实仓库 G27：exit=0（0 命中；✅ [G27] 音频 owner / NowPlaying 第二源 通过（扫描 350 个 Swift 文件））
+
+── 副本基线（未注入；期望 G26/G27 均 0 命中）──
+  副本 G26：exit=0（0 命中；✅ [G26] 助眠第二源/占位/源隔离/资产落点/Demo 通过（扫描 350 个 Swift 文件））
+  副本 G27：exit=0（0 命中；✅ [G27] 音频 owner / NowPlaying 第二源 通过（扫描 350 个 Swift 文件））
+
+## G26 助眠第二源（M1–M4）
+
+── M1 Features 自己列 soundID / 引用 SleepCatalog ──
+    目标：ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift（副本；原 sha 78cc1827847f…）
+    已注入变异（6736→7097 字节）
+    ✔ G26 红（exit=1；命中 G26 R1 / SleepSound( / SleepCatalog / SleepModel.swift:）
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift:193: [G26] `SleepSound(` 只许出现在 `JZDomain/Sleep/SleepCatalog*.swift` —— 84 条声音目录是唯一静态数据源；其它文件不得另列声音/自造第二份目录（FR-SLEEP-002 / D1 / NFR-ARCH-001 / G26 R1）；确需特例请在同一行标 // gate-g26-ok 并写理由
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift:196: [G26] `SleepCatalog` 只许出现在 `JZDomain/Sleep/**` 与 `ios-v3/App/**` —— Feature 只读 `SleepSnapshot`（快照由 SleepEngine 投影），不得直接读静态目录；其它 Domain/适配器也不得自持目录（§9.3 仅 App 的 Demo 用真实目录；FR-SLEEP-001/002 / NFR-ARCH-005 / G26 R1）；确需特例请在同一行标 // gate-g26-ok 并写理由
+    （隔离）G27 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift（sha 78cc1827847f… 一致）
+  ✔ M1 Features 自己列 soundID / 引用 SleepCatalog：预期红成立
+
+── M2 Features 写源域名 moodist.mvze.net ──
+    目标：ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift（副本；原 sha 78cc1827847f…）
+    已注入变异（6736→6841 字节）
+    ✔ G26 红（exit=1；命中 G26 R2 / moodist.mvze.net / SleepModel.swift:）
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift:193: [G26] `moodist.mvze.net` 只许出现在 `JZNetwork/Sleep/SleepSourceAdapter.swift` —— 音源地址/URL 模板唯一属主是 SleepSourceAdapter（U13 隔离：换源只改 adapter；D1）；其它层不得写源域名（FR-SLEEP-008 / D1 / NFR-ARCH-004 / G26 R2）；确需特例请在同一行标 // gate-g26-ok 并写理由
+    （隔离）G27 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift（sha 78cc1827847f… 一致）
+  ✔ M2 Features 写源域名 moodist.mvze.net：预期红成立
+
+── M3 Domain/Sleep 里 Timer + FileManager ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift（副本；原 sha e03908a51b0d…）
+    已注入变异（12352→12575 字节）
+    ✔ G26 红（exit=1；命中 G26 R3 / G26 R6 / Timer / FileManager / SleepEngine.swift:）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift:340: [G26] 助眠 Domain/Features 出现 `Timer` —— 混音只在 `JZAudio/**`，调度只在 `JZPlatform/Sleep/**` 或 `JZAudio/SleepScheduler*`，文件/网络/存储只在 `SleepAssetFileLive`/`SleepAssetStore`/`SleepPresetStore`；Domain/Sleep 与 Features/Sleep 不得 sleep/Timer/AVFoundation/FileManager/URLSession/UserDefaults/@AppStorage（FR-SLEEP-002/004/005 / NFR-ARCH-005 / G26 R3）；确需特例请在同一行标 // gate-g26-ok 并写理由
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift:341: [G26] 助眠 Domain/Features 出现 `FileManager` —— 混音只在 `JZAudio/**`，调度只在 `JZPlatform/Sleep/**` 或 `JZAudio/SleepScheduler*`，文件/网络/存储只在 `SleepAssetFileLive`/`SleepAssetStore`/`SleepPresetStore`；Domain/Sleep 与 Features/Sleep 不得 sleep/Timer/AVFoundation/FileManager/URLSession/UserDefaults/@AppStorage（FR-SLEEP-002/004/005 / NFR-ARCH-005 / G26 R3）；确需特例请在同一行标 // gate-g26-ok 并写理由
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift:341: [G26] 助眠 Domain/Features 出现资产/存储直连 `FileManager` —— 资产只经 `SleepAssetStore`（`SleepAssetFilePort` 由 `SleepAssetFileLive` 实现）+ 注入的 `HTTPTransport`/`NetworkStatusPort`/`SleepSourceAdapting`；不直连 FileManager/URLSession/DownloadEngine/MediaCacheLive/DownloadFileWriter/DownloadRecordStore（FR-SLEEP-005/008 / D2 / NFR-ARCH-001 / G26 R6）；确需特例请在同一行标 // gate-g26-ok 并写理由
+    （隔离）G27 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift（sha e03908a51b0d… 一致）
+  ✔ M3 Domain/Sleep 里 Timer + FileManager：预期红成立
+
+── M4 产品包混入 DemoSleep / JZ_SLEEP_ ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepModels.swift（副本；原 sha cc8a977da631…）
+    已注入变异（8575→8686 字节）
+    ✔ G26 红（exit=1；命中 G26 R9 / DemoSleep / JZ_SLEEP_ / SleepModels.swift:）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepModels.swift:289: [G26] 产品包内出现 demo/调试词根 `DemoSleep` —— 助眠测试夹具与调试环境变量（`DemoSleep*` / `JZ_SLEEP_*`）只许放 `ios-v3/App`、`ios-v3/UITests`、`**/Tests/**`；即使 `#if DEBUG` 也不许渗进产品层（§9.3 / 计划 S3-10 / G26 R9）；确需特例请在同一行标 // gate-g26-ok 并写理由
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepModels.swift:290: [G26] 产品包内出现 demo/调试词根 `JZ_SLEEP_` —— 助眠测试夹具与调试环境变量（`DemoSleep*` / `JZ_SLEEP_*`）只许放 `ios-v3/App`、`ios-v3/UITests`、`**/Tests/**`；即使 `#if DEBUG` 也不许渗进产品层（§9.3 / 计划 S3-10 / G26 R9）；确需特例请在同一行标 // gate-g26-ok 并写理由
+    （隔离）G27 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepModels.swift（sha cc8a977da631… 一致）
+  ✔ M4 产品包混入 DemoSleep / JZ_SLEEP_：预期红成立
+
+## G27 音频 owner/NowPlaying（M1–M4）
+
+── M1 第二套 arbiter/owner 实现（AudioOwnerArbitrating） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift（副本；原 sha e03908a51b0d…）
+    已注入变异（12352→12827 字节）
+    ✔ G27 红（exit=1；命中 G27 R1 / AudioOwnerArbitrating / SleepEngine.swift:）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift:338: [G27] `AudioOwnerArbitrating` conformance 只许 `JZDomain/Audio/AudioSessionArbiter*.swift` —— 音频 owner 仲裁只有一套（`AudioSessionArbiter`）；不得另起第二套 owner 状态/仲裁器（FR-PLAY-014 / FR-SLEEP-006 / NFR-ARCH-001 / G27 R1）；确需特例请在同一行标 // gate-g27-ok 并写理由
+    （隔离）G26 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift（sha e03908a51b0d… 一致）
+  ✔ M1 第二套 arbiter/owner 实现（AudioOwnerArbitrating）：预期红成立
+
+── M2 SleepMixer 自己配 AVAudioSession/setCategory ──
+    目标：ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/Sleep/SleepMixerLive.swift（副本；原 sha 92e1eb5d0659…）
+    已注入变异（11045→11336 字节）
+    ✔ G27 红（exit=1；命中 G27 R2 / AVAudioSession / setCategory / SleepMixerLive.swift:）
+      ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/Sleep/SleepMixerLive.swift:343: [G27] `AVAudioSession` 只许出现在 `JZAudio/AudioSessionLive.swift`（唯一配置点）与 `JZAudio/AudioSessionObserver.swift`（只读通知/路由）—— SleepMixer/Feature/Domain/其它适配器不得碰系统会话（旧版 sleep 自己配 session 的历史债；FR-PLAY-014 / FR-SLEEP-006 / G27 R2）；确需特例请在同一行标 // gate-g27-ok 并写理由
+      ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/Sleep/SleepMixerLive.swift:344: [G27] `setCategory` 只许在 `JZAudio/AudioSessionLive.swift` —— 会话分类/激活唯一配置点；SleepMixer/Feature/Domain/Observer/App 都不配 session（`SleepMixerLive` 只发事件、不 setCategory/setActive；FR-PLAY-014 / FR-SLEEP-006 / G27 R2）；确需特例请在同一行标 // gate-g27-ok 并写理由
+      ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/Sleep/SleepMixerLive.swift:345: [G27] `setActive` 只许在 `JZAudio/AudioSessionLive.swift` —— 会话分类/激活唯一配置点；SleepMixer/Feature/Domain/Observer/App 都不配 session（`SleepMixerLive` 只发事件、不 setCategory/setActive；FR-PLAY-014 / FR-SLEEP-006 / G27 R2）；确需特例请在同一行标 // gate-g27-ok 并写理由
+    （隔离）G26 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/Sleep/SleepMixerLive.swift（sha 92e1eb5d0659… 一致）
+  ✔ M2 SleepMixer 自己配 AVAudioSession/setCategory：预期红成立
+
+── M3 Feature 构造 NowPlayingCenter ──
+    目标：ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift（副本；原 sha 78cc1827847f…）
+    已注入变异（6736→6884 字节）
+    ✔ G27 红（exit=1；命中 G27 R3 / NowPlayingCenter / SleepModel.swift:）
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift:193: [G27] JZFeatures 出现 `NowPlayingCenter` —— Feature 只读 `SleepSnapshot`/`SleepModel`、经 `SleepServing` 发命令，不碰 `NowPlayingPort`/`NowPlayingCenter`（锁屏由 arbiter 按 owner 路由；FR-SLEEP-006 / NFR-ARCH-005 / G27 R3）；确需特例请在同一行标 // gate-g27-ok 并写理由
+      ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift:193: [G27] JZFeatures 出现 `NowPlayingCenter` —— Feature 只读 `SleepSnapshot`/`SleepModel`、经 `SleepServing` 发命令，不碰 `NowPlayingPort`/`NowPlayingCenter`（锁屏由 arbiter 按 owner 路由；FR-SLEEP-006 / NFR-ARCH-005 / G27 R3）；确需特例请在同一行标 // gate-g27-ok 并写理由
+    （隔离）G26 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Sleep/SleepModel.swift（sha 78cc1827847f… 一致）
+  ✔ M3 Feature 构造 NowPlayingCenter：预期红成立
+
+── M4 写跨模块 isSleeping 标志 ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift（副本；原 sha e03908a51b0d…）
+    已注入变异（12352→12457 字节）
+    ✔ G27 红（exit=1；命中 G27 R3 / isSleeping / SleepEngine.swift:）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift:339: [G27] 产品源码出现音频 owner 反模式 `isSleeping` —— owner 只由 `AudioSessionArbiter` 裁决；不得用 `isSleeping`/`sleepPageVisible` 跨模块标志、`onWillStart` 式回调、`yieldToMusic(releaseSession`（会让刚激活的会话被撤掉）或旧单例 `SleepAudioEngine.shared` 绕过仲裁（D3 / FR-SLEEP-006 / FR-PLAY-014 / 2.4.110/2.4.111 教训 / G27 R3）；确需特例请在同一行标 // gate-g27-ok 并写理由
+    （隔离）G26 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Sleep/SleepEngine.swift（sha e03908a51b0d… 一致）
+  ✔ M4 写跨模块 isSleeping 标志：预期红成立
+
+说明：G26 M1–M4 只验 G26（目录/源地址/混音调度/Demo 隔离），G27 M1–M4 只验 G27（唯一仲裁/会话配置/NowPlaying/反模式）；每个变异同时验证另一闸保持绿（职责隔离）。真实仓库 0 命中已在上方记录。
+✅ G26/G27 变异演练通过（G26 M1–M4 + G27 M1–M4 预期红；真实仓库 G26 0 命中 / G27 0 命中；用时 24.5s）

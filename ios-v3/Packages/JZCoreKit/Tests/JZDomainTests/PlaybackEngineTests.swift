@@ -1170,4 +1170,387 @@ final class PlaybackEngineTests: XCTestCase {
             .resolve(display, before: deadline)
         XCTAssertEqual(failed, .failed(.noSource), "取流失败原样返回，由引擎走候选梯子/降级")
     }
+
+    // MARK: - S3 三 owner 接线（真实 AudioSessionArbiter + fake session/nowPlaying；FR-PLAY-014 / FR-SLEEP-006）
+
+    private struct ArbiterHarness {
+        let arbiter: AudioSessionArbiter
+        let session: FakeSession
+        let capture: FakeCaptureSession
+        let nowPlaying: FakeNowPlaying
+        let log: FakeCallLog
+        let diagnostics: FakeDiagnostics
+    }
+
+    private func makeArbiterHarness() -> ArbiterHarness {
+        let log = FakeCallLog()
+        let session = FakeSession(log: log)
+        let capture = FakeCaptureSession(log: log)
+        let nowPlaying = FakeNowPlaying(log: log)
+        let diagnostics = FakeDiagnostics()
+        let arbiter = AudioSessionArbiter(session: session, capture: capture,
+                                          nowPlaying: nowPlaying, diagnostics: diagnostics)
+        return ArbiterHarness(arbiter: arbiter, session: session, capture: capture,
+                              nowPlaying: nowPlaying, log: log, diagnostics: diagnostics)
+    }
+
+    /// 按 App 组合根同款接线构造引擎：`session = arbiter`、`nowPlaying = music scoped 端口`。
+    private func makeArbitratedEngine(audio: FakeAudio, streams: any StreamServing,
+                                      harness: ArbiterHarness,
+                                      snapshots: FakeSnapshots = FakeSnapshots(),
+                                      settings: FakeSettings = FakeSettings()) -> PlaybackEngine {
+        PlaybackEngine(audio: audio, streams: streams,
+                       nowPlaying: harness.arbiter.nowPlayingPort(for: .music),
+                       session: harness.arbiter,
+                       snapshots: snapshots, settings: settings,
+                       diagnostics: harness.diagnostics)
+    }
+
+    private func sleepItem(_ title: String = "助眠模式", isPlaying: Bool = true) -> NowPlayingItem {
+        NowPlayingItem(title: title, artist: "层摘要", album: "整夜循环", duration: 0,
+                       position: 0, isPlaying: isPlaying, artworkURL: nil)
+    }
+
+    /// `.load` effect：先把 `session.activateForPlayback()`（acquire(.music)）再 `audio.load`；
+    /// 锁屏经 music scoped 端口写入（owner 匹配才转发）。
+    func testLoadAcquiresSessionAndRoutesNowPlayingThroughArbiter() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let engine = makeArbitratedEngine(audio: audio,
+                                          streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                          harness: h)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await audio.loadedURLs.count == 1 }
+        // `.load` 后紧跟 `.updateNowPlaying`：等两者都落完再断言（避免只等到 load 就查锁屏/日志的竞态）。
+        await waitFor { await h.log.count("audio.load") == 1 }
+        await waitFor { await h.nowPlaying.updated.count == 1 }
+
+        let owner = await h.arbiter.currentOwner()
+        XCTAssertEqual(owner, .music, "load 即 acquire(.music)")
+        let activations = await h.session.activations
+        XCTAssertEqual(activations, 1, "load：activateForPlayback 一次")
+        let entries = await h.log.entries
+        XCTAssertEqual(Array(entries.prefix(2)), ["session.activate", "audio.load"],
+                       "load 顺序：先激活会话，再 audio.load")
+        let updated = await h.nowPlaying.updated
+        XCTAssertEqual(updated.last?.title, "歌0", "music scoped 端口在 owner 匹配时写锁屏")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 0)
+    }
+
+    /// `.play` effect：先 `session.activateForPlayback()` 再 `audio.play()`。
+    /// 覆盖「音乐暂停中 + 助眠占着 owner → 用户点播放」：.play 抢回 music owner（助眠让位）后才出声。
+    func testPlayAcquiresSessionAndTakesOverFromSleep() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let engine = makeArbitratedEngine(audio: audio,
+                                          streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                          harness: h)
+        await engine.start()
+        let arbiter = h.arbiter
+        let log = h.log
+        await arbiter.registerYielder(.music) { await engine.send(.command(.pause)) }
+        await arbiter.registerYielder(.sleep) { await log.append("yield:sleep") }
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(2))
+        // 等 ready→play 的 effect 全部落完（phase=.playing 在 effect 前就发布，audio.play 在 activate 之后）。
+        await waitFor { await audio.playing }
+
+        var activations = await h.session.activations
+        XCTAssertEqual(activations, 2, "load(1) + ready→play(2)：.play 也调 activateForPlayback")
+        var owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .music)
+
+        await engine.send(.command(.pause))
+        owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .music, "pause 不释放 owner")
+        let deactivationsAfterPause = await h.session.deactivations
+        XCTAssertEqual(deactivationsAfterPause, 0)
+
+        // 助眠抢走 owner：music yielder 暂停播放（已暂停则 no-op），会话保持激活并切给 sleep。
+        await arbiter.acquire(.sleep)
+        owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .sleep)
+        let entriesBeforePlay = await log.entries
+
+        // 用户在助眠占 owner 时点播放：.play 先 acquire(.music)（清旧锁屏 → sleep 让位 → 激活 music），
+        // 再 audio.play()。旧 2.4.110：不能停在 sleep owner 下把音乐播出来。
+        await engine.send(.command(.play))
+        await waitFor { await audio.playing }
+
+        owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .music, "点播放 → .play effect 抢回 music owner")
+        activations = await h.session.activations
+        XCTAssertEqual(activations, 4, "load(1)+play(2)+sleep(3)+play 再 acquire(4)")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 0, "全程不 deactivate")
+        let entries = await log.entries
+        let newEntries = Array(entries.dropFirst(entriesBeforePlay.count))
+        XCTAssertEqual(Array(newEntries.prefix(4)),
+                       ["nowPlaying.clear", "yield:sleep", "session.activate", "audio.play"],
+                       "点播放：先切 owner（清旧锁屏 → sleep yielder → 激活 music），再 audio.play()")
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .playing)
+    }
+
+    /// `.stopAudio` effect：`audio.stop()` → `nowPlaying.clear()` → `session.deactivate()`（release(.music)）。
+    func testStopReleasesSessionAndClearsNowPlayingAfterAudioStop() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let engine = makeArbitratedEngine(audio: audio,
+                                          streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                          harness: h)
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(2))
+        await waitFor { await audio.playing }
+        let ownerBefore = await h.arbiter.currentOwner()
+        XCTAssertEqual(ownerBefore, .music)
+
+        await engine.send(.command(.stop))
+        await waitFor { await h.arbiter.currentOwner() == nil }
+
+        let owner = await h.arbiter.currentOwner()
+        XCTAssertNil(owner, "stopAudio：release(.music) → owner=nil")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 1, "stopAudio 调一次 deactivate")
+        let entries = await h.log.entries
+        XCTAssertEqual(Array(entries.suffix(4)),
+                       ["audio.stop", "nowPlaying.clear", "nowPlaying.clear", "session.deactivate"],
+                       "stopAudio：audio.stop → nowPlaying.clear → session.deactivate（release 再清一次锁屏）")
+        let playing = await audio.playing
+        XCTAssertFalse(playing)
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .idle)
+        XCTAssertNil(state.queue)
+        XCTAssertTrue(h.diagnostics.recorded.contains("audio.owner:release:music"))
+        XCTAssertTrue(h.diagnostics.recorded.contains("audio.session:deactivate"))
+    }
+
+    /// pause 不 release：owner 仍是 music、不 deactivate；music owner 仍可更新锁屏播放态。
+    func testPauseDoesNotReleaseSessionOrOwner() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let engine = makeArbitratedEngine(audio: audio,
+                                          streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                          harness: h)
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(2))
+        await waitFor { await audio.playing }
+
+        await engine.send(.command(.pause))
+        await waitFor { await audio.playing == false }
+
+        let owner = await h.arbiter.currentOwner()
+        XCTAssertEqual(owner, .music, "pause 不释放 owner（助眠/识曲仍需经 owner 切换）")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 0, "pause 不 deactivate")
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .paused)
+        let lastUpdated = await h.nowPlaying.updated.last
+        XCTAssertEqual(lastUpdated?.isPlaying, false, "暂停后 music owner 仍可更新锁屏播放态")
+    }
+
+    /// 播放中助眠 acquire(.sleep)：music yielder 暂停播放；music 暂停的迟到锁屏更新被丢弃；
+    /// 不 deactivate；随后助眠写「助眠模式」。
+    func testSleepAcquirePausesMusicViaArbiter() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let engine = makeArbitratedEngine(audio: audio,
+                                          streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                          harness: h)
+        await engine.start()
+        let arbiter = h.arbiter
+        await arbiter.registerYielder(.music) { await engine.send(.command(.pause)) }
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(2))
+        // 等 ready→play 的两个锁屏写入落完（load 时 isPlaying=false + play 时 true），再记基线；
+        // 此后 sleep 抢占只应新增一次「清旧锁屏」，暂停的迟到 update 被丢弃。
+        await waitFor { await audio.playing }
+        await waitFor { await h.nowPlaying.ops.count == 2 }
+        let operationsBefore = await h.nowPlaying.ops.count
+
+        await arbiter.acquire(.sleep)
+
+        let owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .sleep)
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .paused, "sleep acquire → music yielder 暂停播放")
+        let playing = await audio.playing
+        XCTAssertFalse(playing, "助眠抢到 owner 后音乐已停声")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 0, "切换途中不 deactivate")
+        let activations = await h.session.activations
+        XCTAssertEqual(activations, 3, "load(1)+play(2)+sleep(3)")
+
+        // 暂停产生 `updateNowPlaying(isPlaying:false)`：owner 已切给 sleep → music scoped 写入被丢弃。
+        let operations = await h.nowPlaying.ops
+        let newOperations = Array(operations.dropFirst(operationsBefore))
+        XCTAssertEqual(newOperations, [.clear],
+                       "助眠抢 owner：清旧锁屏；music 暂停的迟到 update 被丢弃（不盖住新 owner）")
+
+        let sleepPort = arbiter.nowPlayingPort(for: .sleep)
+        await sleepPort.update(sleepItem("助眠模式"))
+        let updated = await h.nowPlaying.updated
+        XCTAssertEqual(updated.last?.title, "助眠模式", "sleep owner 写锁屏")
+    }
+
+    /// 旧 2.4.110 回归：sleep owner 时远程 next/previous/seek 不切歌/不拉起音乐；
+    /// 远程 play 只投给 sleep 端口，音乐保持暂停。
+    func testRemoteTransportCommandsDuringSleepOwnerDoNotAdvanceMusic() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let streams = FakeStreams(result: .resolved(fixtureAudio()))
+        let engine = makeArbitratedEngine(audio: audio, streams: streams, harness: h)
+        await engine.start()
+        let arbiter = h.arbiter
+        await arbiter.registerYielder(.music) { await engine.send(.command(.pause)) }
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+        await waitFor { await audio.playing }
+        let sleepBox = CommandBox()
+        let musicBox = CommandBox()
+        let sleepStream = await arbiter.nowPlayingPort(for: .sleep).commands()
+        let musicStream = await arbiter.nowPlayingPort(for: .music).commands()
+        Task { for await command in sleepStream { await sleepBox.append(command) } }
+        Task { for await command in musicStream { await musicBox.append(command) } }
+        await waitFor { await h.nowPlaying.commandSubscriptions >= 1 }
+
+        await arbiter.acquire(.sleep)
+        let streamsBefore = await streams.calls
+        let indexBefore = await engine.snapshot().index
+        let generationBefore = await engine.snapshot().generation
+
+        // sleep owner：远程 next/previous/seek 不投递、不切歌。
+        await h.nowPlaying.emit(.next)
+        await h.nowPlaying.emit(.previous)
+        await h.nowPlaying.emit(.seek(30))
+        try? await Task.sleep(for: .milliseconds(120))
+
+        let receivedWhileSleep = await sleepBox.received
+        XCTAssertTrue(receivedWhileSleep.isEmpty, "sleep owner 忽略 next/previous/seek")
+        let musicReceived = await musicBox.received
+        XCTAssertTrue(musicReceived.isEmpty, "sleep owner 时 music 收不到远程命令（旧 2.4.110）")
+        var state = await engine.snapshot()
+        XCTAssertEqual(state.index, indexBefore, "next/previous 不切歌")
+        XCTAssertEqual(state.generation, generationBefore, "不触发新解析/加载")
+        XCTAssertEqual(state.phase, .paused, "音乐保持暂停，不被远程键拉起")
+        let loaded = await audio.loadedURLs.count
+        XCTAssertEqual(loaded, 1, "没有新的 load")
+        let streamsAfter = await streams.calls
+        XCTAssertEqual(streamsAfter, streamsBefore, "不发起新的取流解析")
+
+        // sleep owner：远程 play 只到 sleep（真实 SleepEngine 据此 resume）；音乐仍暂停。
+        await h.nowPlaying.emit(.play)
+        await waitFor { await sleepBox.received == [.play] }
+        let sleepReceived = await sleepBox.received
+        XCTAssertEqual(sleepReceived, [.play], "sleep owner：远程 play 投给 sleep 端口")
+        state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .paused, "远程 play 不拉起音乐")
+        let stillLoaded = await audio.loadedURLs.count
+        XCTAssertEqual(stillLoaded, 1)
+    }
+
+    /// sleep owner 时音乐侧 stop：`.stopAudio` 的 `session.deactivate()` = release(.music) → stale no-op，
+    /// 不许把助眠刚激活的会话撤掉；音乐本身仍正常停声/清自身状态。
+    func testStopWhileSleepOwnsDoesNotDeactivateSleepSession() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let engine = makeArbitratedEngine(audio: audio,
+                                          streams: FakeStreams(result: .resolved(fixtureAudio())),
+                                          harness: h)
+        await engine.start()
+        let arbiter = h.arbiter
+        await arbiter.registerYielder(.music) { await engine.send(.command(.pause)) }
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(2))
+        await waitFor { await audio.playing }
+        await arbiter.acquire(.sleep)
+
+        await engine.send(.command(.stop))
+        await waitFor { await audio.playing == false }
+
+        let owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .sleep, "音乐 stop 不得撤掉助眠 owner（stale release）")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 0, "release(.music) 不匹配 → 不 deactivate 助眠会话")
+        XCTAssertTrue(h.diagnostics.recorded.contains("audio.owner:stale-release:music"),
+                      "迟到的旧 owner release 记 stale-release 诊断")
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .idle)
+        XCTAssertNil(state.queue)
+
+        // 助眠端口仍可用：清/写锁屏不被音乐 stop 影响。
+        let sleepPort = arbiter.nowPlayingPort(for: .sleep)
+        await sleepPort.update(sleepItem("助眠模式-继续"))
+        let updated = await h.nowPlaying.updated
+        XCTAssertEqual(updated.last?.title, "助眠模式-继续")
+        let updatedAfter = await h.nowPlaying.updated
+        XCTAssertEqual(updatedAfter.last?.title, "助眠模式-继续", "sleep owner 下锁屏仍归助眠")
+    }
+
+    /// 解析途中助眠抢 owner：music yielder 暂停解析中的歌，迟到解析结果不得 load/play 盖过助眠。
+    func testSleepAcquireDuringResolvePausesMusicViaArbiter() async {
+        let h = makeArbiterHarness()
+        let audio = FakeAudio(log: h.log)
+        let streams = GatedStreams()
+        let engine = makeArbitratedEngine(audio: audio, streams: streams, harness: h)
+        await engine.start()
+        let arbiter = h.arbiter
+        await arbiter.registerYielder(.music) { await engine.send(.command(.pause)) }
+        await arbiter.registerYielder(.sleep) { await h.log.append("yield:sleep") }
+
+        // 先把第 1 首放起来（owner=music），再由曲终推进到第 2 首解析（owner 仍是 music）。
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await streams.isWaiting }
+        await streams.release(.resolved(fixtureAudio()))
+        await waitFor { await audio.loadedURLs.count == 1 }
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        // 等第 1 首的 ready→play effect 落完（audio.play 在 activate 之后），再让曲终推进第 2 首。
+        await waitFor { await audio.playing }
+        await audio.emit(.ended)
+        await waitFor {
+            let calls = await streams.calls
+            let waiting = await streams.isWaiting
+            return calls == 2 && waiting
+        }
+
+        var state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .resolving, "第 2 首正在解析")
+        var owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .music, "解析途中 owner 仍是 music")
+
+        // 助眠在解析途中 acquire(.sleep)：旧 owner 的 yielder（暂停）取消解析。
+        await arbiter.acquire(.sleep)
+        state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .paused, "sleep acquire → music yielder 暂停解析中的歌")
+        owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .sleep)
+        let activations = await h.session.activations
+        XCTAssertEqual(activations, 3, "load(1)+play(2)+sleep(3)：解析中的第 2 首还没到 load")
+        let entries = await h.log.entries
+        XCTAssertEqual(Array(entries.suffix(2)), ["nowPlaying.clear", "session.activate"],
+                       "助眠抢 owner：清旧锁屏 → 激活 sleep")
+        let yieldCount = await h.log.count("yield:sleep")
+        XCTAssertEqual(yieldCount, 0, "sleep 是新 owner，不调它的 yielder")
+
+        // 迟到的解析结果：generation 已变、resolveTask 已取消 → 不 load/play，不盖过助眠。
+        await streams.release(.resolved(fixtureAudio()))
+        try? await Task.sleep(for: .milliseconds(120))
+
+        let loadedAfter = await audio.loadedURLs.count
+        XCTAssertEqual(loadedAfter, 1, "迟到解析结果不得 load/play（不盖过助眠）")
+        let playing = await audio.playing
+        XCTAssertFalse(playing, "曲终已停声；解析途中被暂停不会重新出声")
+        let playCalls = await h.log.count("audio.play")
+        XCTAssertEqual(playCalls, 1, "只播过第 1 首：迟到的第 2 首不触发 audio.play")
+        let loadCalls = await h.log.count("audio.load")
+        XCTAssertEqual(loadCalls, 1, "只 load 过第 1 首：迟到的第 2 首不触发 audio.load")
+        state = await engine.snapshot()
+        XCTAssertEqual(state.phase, .paused)
+        owner = await arbiter.currentOwner()
+        XCTAssertEqual(owner, .sleep, "迟到解析不改变 owner")
+        let deactivations = await h.session.deactivations
+        XCTAssertEqual(deactivations, 0, "全程不 deactivate")
+        let entriesAfter = await h.log.entries
+        XCTAssertFalse(entriesAfter.contains("yield:sleep"), "解析迟到不触发 sleep 让位")
+    }
 }

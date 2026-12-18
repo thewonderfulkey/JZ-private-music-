@@ -1,0 +1,119 @@
+import Foundation
+import JZCore
+import JZDomain
+import JZFeatures
+import JZNetwork
+import JZPlatform
+import JZAudio
+
+/// `AppContainer` 的 M7-S3 助眠装配（拆文件满足 G06；组合根仍唯一在 App 层）。
+///
+/// 两条路径只在这里分叉（计划 §9.1/§9.2）：
+/// - 真实路径：`SleepSourceAdapter` + `SleepMixerLive` + `SleepAssetFileLive` + `SleepAssetStore`
+///   + 真实 `SleepSchedulerLive` + 真实 `SleepEngine`/`SleepPresetStore`；
+/// - demo 路径（仅 DEBUG + `JZ_DEMO=1`）：`DemoSleepSource` / `DemoSleepMixer` / `DemoSleepAssetStore`
+///   只替换外部端口；引擎、目录、规则、组合存储（真实文件）、会话仲裁、播放链不换。
+/// `JZ_SLEEP_*` 只在此与 `DemoSleep.swift` 读；`JZ_SLEEP_RESET` 只清 demo 自定义组合。
+struct SleepServices {
+    let engine: SleepEngine
+    let model: SleepModel
+    let assets: any SleepAssetStoring
+    let presets: SleepPresetStore
+    let mixer: any SleepMixerPort
+    let source: any SleepSourceAdapting
+}
+
+extension AppContainer {
+    /// 构造助眠唯一引擎 + 唯一视图模型；`AppContainer` 只存结果并注入 `RootShellView`。
+    @MainActor
+    static func makeSleepServices(
+        demo: Bool,
+        files: any FileStore,
+        network: any HTTPTransport,
+        networkStatus: any NetworkStatusPort,
+        arbiter: AudioSessionArbiter,
+        diagnostics: any DiagnosticsPort,
+        factory: FeatureFactory
+    ) -> SleepServices {
+        let presets = SleepPresetStore(files: files, diagnostics: diagnostics)
+        let scheduler = SleepSchedulerLive()
+        let source: any SleepSourceAdapting
+        let mixer: any SleepMixerPort
+        let assets: any SleepAssetStoring
+        #if DEBUG
+        if demo {
+            let scenario = DemoSleepScenario.resolve()
+            let demoSource = DemoSleepSource()
+            source = demoSource
+            mixer = DemoSleepMixer()
+            assets = DemoSleepAssetStore(scenario: scenario, source: demoSource,
+                                         diagnostics: diagnostics)
+        } else {
+            let realSource = SleepSourceAdapter()
+            source = realSource
+            mixer = SleepMixerLive(diagnostics: diagnostics)
+            assets = SleepAssetStore(files: SleepAssetFileLive(),
+                                     transport: network,
+                                     network: networkStatus,
+                                     source: realSource,
+                                     diagnostics: diagnostics)
+        }
+        #else
+        let realSource = SleepSourceAdapter()
+        source = realSource
+        mixer = SleepMixerLive(diagnostics: diagnostics)
+        assets = SleepAssetStore(files: SleepAssetFileLive(),
+                                 transport: network,
+                                 network: networkStatus,
+                                 source: realSource,
+                                 diagnostics: diagnostics)
+        #endif
+        let engine = SleepEngine(mixer: mixer, assets: assets, presets: presets,
+                                 scheduler: scheduler, arbiter: arbiter,
+                                 nowPlaying: arbiter.nowPlayingPort(for: .sleep),
+                                 diagnostics: diagnostics, clock: Date.init)
+        let model = factory.makeSleepModel(serving: engine)
+        return SleepServices(engine: engine, model: model, assets: assets,
+                             presets: presets, mixer: mixer, source: source)
+    }
+
+    /// owner 让位回调注册（必须在任何 acquire 之前；`JZMusicApp.task` 首步调用；纯内存无 I/O）。
+    /// - music 被抢：暂停播放（不自动恢复；保留队列/断点）；
+    /// - sleep 被抢：`yieldToMusic()` 停声、取消定时/淡出、保留层/音量，不自行 release；
+    /// - recognize 被抢：取消进行中的采集/辨认（`RecognizeModel.cancel()` → engine.cancel）。
+    func wireAudioOwners() async {
+        let playback = self.playback
+        let sleepEngine = sleep.engine
+        let recognizeModel = self.recognizeModel
+        await audioOwners.registerYielder(.music) { [weak playback] in
+            await playback?.send(.command(.pause))
+        }
+        await audioOwners.registerYielder(.sleep) { [weak sleepEngine] in
+            await sleepEngine?.yieldToMusic()
+        }
+        await audioOwners.registerYielder(.recognize) { [weak recognizeModel] in
+            await recognizeModel?.cancel()
+        }
+    }
+
+    /// 启动前准备（仅 demo 测试钩子）：`JZ_SLEEP_RESET=1` 清 `Data/SleepPresets.json` 及其 `.bak`。
+    /// 必须连 `.bak` 一起清：`JSONFileStore` 在主文件缺失时会从备份恢复，只删主文件会把已删组合「复活」。
+    /// 产品/真机不认；不碰其它数据/资产/设置。
+    func prepareSleepForLaunch() async {
+        #if DEBUG
+        guard isDemo, ProcessInfo.processInfo.environment["JZ_SLEEP_RESET"] == "1" else { return }
+        let backupPath = JSONFileStore.backupPath(for: SleepPolicies.presetsPath)
+        for path in [SleepPolicies.presetsPath, backupPath] {
+            do {
+                try await files.remove(at: path)
+                diagnostics.record("sleep.demo.reset:\(path == SleepPolicies.presetsPath ? "presets" : "presets-backup")",
+                                   level: .info)
+            } catch AppFailure.fileMissing {
+                continue
+            } catch {
+                diagnostics.record("sleep.demo.reset:failed", level: .warning)
+            }
+        }
+        #endif
+    }
+}

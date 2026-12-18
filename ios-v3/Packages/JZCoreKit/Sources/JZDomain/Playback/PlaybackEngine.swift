@@ -159,6 +159,8 @@ public actor PlaybackEngine: PlaybackControlling {
                     await send(.resolveFailed(generation, failure(from: error)))
                 }
             case .play:
+                // 先 acquire(.music)：暂停中用户点播放也要把 owner 从助眠/识曲手里抢回来（旧 2.4.110 根因）。
+                await session.activateForPlayback()
                 await audio.play()
             case .pause:
                 await audio.pause()
@@ -180,6 +182,8 @@ public actor PlaybackEngine: PlaybackControlling {
                 resolveTask = nil
                 await audio.stop()
                 await nowPlaying.clear()
+                // 停歌后释放 music owner（仅 owner 匹配才生效；已被助眠/识曲抢占时为 stale no-op）。
+                await session.deactivate()
             case .scheduleTick:
                 break  // 进度由 AudioPort 的 tick 事件驱动，不需要额外定时器
             case .report(let failure):

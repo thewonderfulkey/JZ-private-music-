@@ -5,7 +5,8 @@
 > **本机实现状态（2026-12-18 00:10；00:22 修 CI #69 后 1093）**：S2 落码完成（6 条并行线：hb-core/hb-playback/hb-domain/hb-ui/hb-gate/hb-evidence）；本机 `verify.sh` 全绿 = **21 闸 + 21 考试（G01–G25 + G25 考试）** + `swift test` **1093 / 0 failures**（基线 933→1093，0 skip）+ pbxproj 114 对象/3 target；G25 真实仓库 0 命中、考试 56 红+29 绿+3 环境、演练 M1–M4 预期红（`evidence/v3-M7/g25-heartbeat-drill.log`）；新增 `HeartbeatUITests` 8 条 + `SettingsUITests` 1 条（待 CI 真编译/运行）。
 > **CI 过程（2026-12-18）**：run **#69**（`fa0d47c8`）gates 绿；**logic 红**于 `HeartbeatPlayRecorderTests.testStopClosesOpenAndStopsRecording`（macOS 时序暴露真竞态：`stop()` 与在途 `handle` 交错，迟到更新把 `open` 重新置回 → stop 后 `hasOpenEvent` 恒真/多写事件）→ 修 `HeartbeatPlayRecorder.handle/start` 的 `started` 守卫 + 确定性回归 `testStopDuringInFlightRecordDoesNotReopenOpenEvent`（挂起 append 制造交错窗口），`swift test` 1093/0、G25/G03/G06 绿 → commit `9ee0b97e` 重跑 **#70**（gates ✅、logic ✅）→ 为让 CI 导出心动模拟器关键截图（`simulator/evidence-v3-shots/heartbeat/`），在 `0ce2b1c2` **仅改 `.github/workflows/ios-v3.yml`**（+31 行，产品代码零改动）并 push → **被验代码 = `0ce2b1c2`**（`9ee0b97e` 产品代码 + workflow 截图导出；`#70` 被并发组取消，**#71** 为最终运行）。**#71 四 job 全绿**（gates / logic / simulator / ipa；simulator 91.3min，**UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（4686s；`HeartbeatUITests` 8 条全过、`SettingsUITests` 11 条）、16 张 `heartbeat/` 模拟器截图；IPA `JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa` 4,511,112 B；sha256 `1A18D838…C9E286`）。**预设备** `manifest-pre-device-0ce2b1c2.json`：7 criteria 全 ok、ci ok、1411 张截图引用；真机前证据提交 **`d140e83d`**（02:20）。**真机前停止线已达**（§8.7 1–5 项完成，第 6 项=停下叫机主接手机）。教训：异步 recorder 的 stop 必须防在途回调（同 M3 generation 口径）；CI workflow 截图导出白名单新增图务必同步（S2 因此补 `heartbeat_wanted`）。
 > **S2 真机段完成（2026-12-18 20:46；被验代码 `0ce2b1c2` 未改）**：真机 **22 个 runs 全 PASS**（h7_cold/prep 7/7、h7_cold 33/33、prep p1..p6 8/13/8/8/13/11、h4/b 41/41、h4/a 38/38、h1 34/34、h1/relaunch 5/5、h2 29/29、h3 27/27、h3/restart 6/6、h3/restore 5/5、h3/restart2 6/6、h5/setup 11/11、h6/setup 17/17、h6/diag 7/7、h8 31/31、cleanup 36/36）；`evidence/v3-M7/manifest.json` **8 criteria 全 ok**（`device/heartbeat` ok=true、**53 checks 全 true**、issues=[]；`g25-heartbeat-drill.log` ok；`ci` ok）；device/heartbeat 截图 864 张（manifest 引用截图合计 3031 张）；录屏 `manual/H6.mov` 15,447,245 B sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time`；独立裁判第一轮 `judge-s2-attempt1-FAIL.md` FAIL（3 阻断：h4b/h7 状态重置未登记、文档先写裁判 PASS；另 7 条数字/归因）→ 已按 MUST_FIX 修正（checklist §8.3 #14–#16、§8.4；manifest 重生成：eligible 纪元修复 + 2 条重置偏差入 `unverified`）→ 第二轮 FAIL（仅文档一致性）→ 修正 → **第三轮 PASS（`judge-s2.md`，MUST_FIX 无）**；`git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空。真机口径变更 16 条 + 缺口（h5 gap/歌名/诊断未验等）见 `docs/dev/v3-M7-S2-device-checklist.md` §8；**M7 片 2 心动：判据全过 + 裁判 PASS，交付完毕**。
-> **片 3（助眠）状态**：未开始；口径与判据在 S3 开工时定稿（调研 `work/m7-sleep-context.md`；含完整三 owner `AudioSessionArbiter`）。
+> **片 3（助眠）状态（2026-12-18 开工，非真机段）**：老板拍板按调研推荐 A 全部开工（§0.3）；判据已定稿（§1.2）；施工契约/文件归属/G26·G27/缺口/停止线见 §9。**本轮先做全部不需要真机的部分（判据先红 → 落码 → 闸/单测/UI → 本机 verify → CI 四 job → 真机清单/场景/证据工具），到真机前停下叫机主接手机**；真机轮次、证据包 manifest、独立裁判 `judge-s3.md` 在下一段。调研 `work/m7-sleep-context.md`（含完整三 owner `AudioSessionArbiter`）。
+> **S3 本机实现状态（2026-12-18 23:05）**：S3 落码完成（8 条并行线：sleep-core / sleep-domain / sleep-assets / sleep-arbiter / sleep-adapters / sleep-ui / sleep-gate / sleep-evidence）；本机 `bash tools/dev/verify.sh` 全绿 = **23 闸 + 23 考试** + `swift test` **1375 / 0 failures**（基线 1093→1375，0 skip，S3 增量 282）+ pbxproj **120 对象 / 3 target**；G26/G27 真实仓库 0 命中 + 考试 77红/32绿/3环境 与 38红/20绿/3环境 + 变异演练 M1–M4 预期红（`evidence/v3-M7/g26-g27-sleep-drill.log`）；新增 `SleepUITests` 12 条（待 CI 真编译/运行）；真机前就绪：checklist v1.0、21 个 `M7_SLEEP_*.json`（317 唯一 check id）、`device_sleep_evidence.py`（43 PASS）、`evidence_v3.py` `device/sleep` 61 checks、`m7_s3_evidence_selftest.py`（92 PASS）、judge S3 段、预设备请求/索引。**CI 四 job 与真机段下一段（机主接手机）**。
 > **切片调整登记**：架构预估 M7 = 2 片；实拆 3 片（识曲 / 心动 / 助眠），理由见 §0。
 >
 > 依据：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md` §4.9/§4.14/§4.15、§5.9/§5.11/§5.12、§6、§11、§12（M7 行）；
@@ -21,7 +22,7 @@
 |---|---|---|
 | **S1 识曲（本轮）** | ① `RecognizeEngine` 状态机（idle/listening/resolving/result/noMatch/failed）+ 取消/离开自动停；② 采集 `RecognizeAudioCaptureLive`（权限、8k Int16、只内存、电平）+ `AudioSessionLive` 识曲采集会话（`.playAndRecord + mixWithOthers` → 恢复 `.playback + mixWithOthers`）；③ 双通道：酷狗裸 PCM（签名/解析）+ 网易 afp（WKWebView 桥 + 表单/解析）；6s 早问酷狗、早命中提前收工；满时长双通道并行；D-16 缺资产单通道降级 + 诊断；④ 结果选择：官方顺序 + 身份/5s 时长/歌手硬闸 + 版本闸；无过闸 → 平台标原唱兜底 → 再无 → 不给播放键；⑤ 结果卡与主结果同源、标签只认平台证据、识别依据；⑥ 其它版本（同歌不同版本、去重、≤10、点行整列为队列）；⑦ 点主结果队列=主+其它版本（FR-REC-011）；⑧ 识曲历史写入/展示/点播/清空（复用 `LibraryStore`）；⑨ 识曲页 UI（舞台动画/倒计时/结果卡/其它版本/最近识过/听 N 秒菜单/错误态，Reduce Motion）；⑩ 搜索不写历史（E7）；⑪ 新闸 **G24 识曲第二源与隐私** + 考试；⑫ 真机前清单/场景/证据工具/裁判模板 + 真机前停止线 | 真机 真机轮次执行、证据包、独立裁判（下一段，等机主接手机）；S2 心动/助眠；内录（ReplayKit，W）；网易指纹资产授权（D-16：保留并标风险）；App Intents「听歌识曲」自动开录（M8，FR-SYS-004）；`FR-SRCH-012/013`（M9）；其它版本搜索行的跨平台原唱继承（需 M2 搜索接网易 `originCoverType`/酷狗 `trans_param.is_original`；见 §4） |
 | **S2 心动（下一轮）** | ① `HeartbeatEngine` + 信号（收藏 `addedAt`/下载 `createdAt`/搜索历史/最近播放/导入歌单只读缺口；播放事件新记）；② D-05 唯一参数表（五通道、种子 0.06、默认 1:3、不感兴趣 ×0.15）+ 七项打分/8 类理由/去重惩罚/MMR/六级候选梯子；③ 冷启动热歌（复用 `DiscoverRepository.loadChartSongs`）；④ 两段式预取与接续（复用 `StreamEngine.resolve → MediaCache`；失败降级 ≤10s → 现场算 → 回列表顺序 + 提示）；⑤ 队列只追加/末尾不回（新增 `heartbeatAdvance` 事件，不动 `testHeartbeatStopsAtEndInsteadOfWrapping`）；⑥ 不感兴趣（歌/歌手）+ 设置计数/一键恢复（改 `SettingsUITests` 留位断言与 FR-TRACE 缺口）；⑦ 播放页理由条/更多菜单/队列即将播放；⑧ 新闸 **G25 心动第二源**（若评估需要）+ Demo/UI/真机/证据/裁判 | 后台升档/协同过滤（W，D-06）；搜索历史补日期/导入歌单 store（IMP 另立片；信号缺口语义在 S2 拍板并登记）；真内录；iPad（M8）；M9 迁移/矩阵 |
-| **S3 助眠（再下一轮）** | ① `SleepEngine` + `SleepPolicies` + `FadePlanner`/混音纯规则 + 状态机 + 定时（15/30/60/90/自定义 1–720，30s 淡出）；② `SleepMixerLive`（AVAudioEngine 多层混音/单层音量/循环）、`SleepAssetStore`（整类下载/清理/占用/离线）+ `SleepSourceAdapter`（U13 隔离）；③ 发现页侧边栏入口 + 助眠页 + 内置/自定义组合（`Data/SleepPresets.json`）；④ 完整三 owner `AudioSessionArbiter`（music/sleep/recognize）+ 互斥/恢复/锁屏；⑤ 新闸（若评估需要）+ Demo/UI/真机/证据/裁判 | 自带离线音频包（W）；音源许可仍需 U13 核实（开工前拍板）；后台升档；iPad（M8）；M9 迁移/矩阵 |
+| **S3 助眠（当前）** | ① `SleepEngine` + `SleepPolicies` + `FadePlanner`/混音纯规则 + 状态机 + 定时（15/30/60/90/自定义 1–720，30s 淡出）；② `SleepMixerLive`（AVAudioEngine 多层混音/单层音量/循环）、`SleepAssetStore`（整类下载/清理/占用/离线）+ `SleepSourceAdapter`（U13 隔离）；③ 发现页侧边栏 + 月亮入口 + 助眠页 + 内置/自定义组合（`Data/SleepPresets.json`）；④ 完整三 owner `AudioSessionArbiter`（music/sleep/recognize）+ 互斥/恢复/锁屏路由；⑤ 新闸 **G26 助眠第二源** + **G27 音频 owner/NowPlaying** + Demo/UI/真机清单/证据工具 | 真机轮次/证据包/独立裁判（下一段，机主接手机）；U13 许可/可达性核实（真机段 D-S09；本轮登记未验）；自带离线音频包（W）；后台升档；设置页助眠入口；旧自定义组合迁移；iPad（M8）；M9 迁移/矩阵 |
 
 ## 0.1 S1 口径裁决（识曲）
 
@@ -62,6 +63,25 @@
 | **T9** | 热榜理由名次=**官方原序名次**（`songs.firstIndex+1`，过滤前），与发现页一致 | `HeartbeatPick.chartRank`/`detail=String(rank)`；单测钉住「过滤掉前 N 行后仍用原始名次」 |
 | **T10** | 设置心动组：滑杆 + 「不感兴趣 N 首」（歌曲数）+「恢复被减少推荐的歌」（0 首 disabled）+ 五通道说明；更新 M5 留的「不出现不感兴趣」断言 | `HeartbeatAdmin` 端口；`SettingsModel.heartbeatDislikedCount/restoreHeartbeatDislikes`；identifier `settings.heartbeat.dislikedCount/restore` |
 | **T11** | 「即将播放」点播统一走 engine（置顶/移出 upcoming + `heartbeatAdvance`）；曲终/用户下一首/锁屏下一首全部经 `HeartbeatNextProviding`；失败/空→置提示+回退；`MoreMenu` 不感兴趣仅心动出现 | `PlaybackEngine.setHeartbeatNext`；`HeartbeatServing.playNowUpcoming`；观察 `.failed`/paused 置提示/重规划；不静默停、不无限转圈 |
+
+## 0.3 S3 口径裁决（2026-12-18 老板拍板：调研推荐 A 全部）
+
+> 来源：`work/m7-sleep-context.md` §5.2 D1–D12；老板 2026-12-18 选「按推荐 A 全部开工」。下面是落码唯一口径；与旧版行为有差异处以此为准。**本轮非真机段：U13/源可达性不联网、不真机探针，按旧源编码并登记未验。**
+
+| # | 口径（A） | 落地约束（可执行） |
+|---|---|---|
+| **D1** | U13 音源许可/可达性本轮不核，按旧在线源实现；适配层隔离；真机段 D-S09 再核 | `moodist.mvze.net` 只在 `JZNetwork/Sleep/SleepSourceAdapter.swift`；`SleepCatalog` 只放相对 `path`；本轮不发任何真实源请求；U13/可达性进 §9.6 缺口与 FR-TRACE |
+| **D2** | 沿用旧目录：下载 `Library/Application Support/SleepSounds`、缓存 `Library/Caches/SleepSounds`；下载目录排除 iCloud 备份 | 目录名同源 `SleepPolicies.downloadFolderName/cacheFolderName`，`LegacyLayout.sleepLibraryDir/sleepCacheDir` 登记；`SleepAssetFileLive` 用 `URL.applicationSupportDirectory`/`URL.cachesDirectory`；不写 `Documents/`，不污染音乐下载 |
+| **D3** | 锁屏/Now Playing 纳入 owner 仲裁与路由 | `AudioSessionArbiter` 兼 `AudioSessionPort` + `RecognitionCaptureSessionPort` + `AudioOwnerArbitrating` + `AudioOwnerRouting`；Sleep 写「助眠模式/层名/整夜循环或定时中」；sleep owner 时远程只收 play/pause/toggle，忽略 next/prev/seek；music owner 恢复歌名；owner 切换先清旧锁屏再交给新 owner |
+| **D4** | 发现页入口：侧栏必做 + 右上月亮入口都做 | 侧栏只有「助眠模式」一个入口，无任何占位；`discover.sidebar.button` 打开抽屉；`discover.sleep.button` 直接推助眠页；两入口都到 `screen.sleep` |
+| **D5** | 内置组合保留旧 6 套；旧交互边界保留（入页不暂停音乐/失败不自动恢复音乐/重置保留定时/暂停时到点清定时不置 retained/定时后点一下恢复）；改进：淡出中开始/恢复/套组合/重置取消淡出，暂停不取消淡出（按绝对时间走完） | 6 套 built-in 按旧 mix/音量/caption；`SleepEngineTests` 全事件表钉住；面板文案与 `SleepCopy` 对齐 |
+| **D6** | 缓存上限 200MB、单文件上限 200MB、自定义组合不设上限 | `SleepPolicies.cacheMaxBytes/maxAssetBytes`；cache LRU 只删 cache，downloads 永不自动淘汰；不新增无需求限制/文案 |
+| **D7** | 「删除全部已下载」不二次确认（旧行为，菜单 destructive） | 菜单项 destructive；删除后 `之前已下载` 计数归零；不弹确认框 |
+| **D8** | 「源不可达」真机取证本轮不做；离线真机 + 源失效 L/U 假件，登记缺口 | `SleepAssetStore` 用 fake transport 覆盖 4xx/5xx/超时/HTML/空/非音频；真机段只验离线/已下载；D-S08 说明缺口 |
+| **D9** | 本片不改设置页 11 组（清理入口只在助眠页） | 不新增 `SettingKey`、不改 `SettingsModel`/`SettingsUITests` 语义；设置页既有 11 组断言保持 |
+| **D10** | 新闸 **G26 助眠第二源** + **G27 音频 owner/NowPlaying**；同步检查 G24 R3 | G25 已被心动占用，故用 G26/G27；`run_all.py` 23 闸 + 23 考试；G24 R3 现状已允许 `JZAudio/**` 的 `AVAudioEngine`，落码后跑 G24 确认无需放宽；若误红先收窄规则（不放松到失效） |
+| **D11** | 旧自定义组合不迁移（新存 `Data/SleepPresets.json`；不读 `sleep.customPresets.v1`） | 旧 key 在产品源码中完全禁止（G26 R5）；缺口登记；自定义组合真机持久化 D-S03 验证新文件 |
+| **D12** | 循环先照旧双 `AVAudioFile` 交替；接缝由真机 D-S10 耳听，明显再升 `scheduleBuffer(.loops)` | `SleepMixerLive` 双文件交替；不在本轮改循环方案；D-S10 记未验 |
 
 ## 1 S1 退出判据（识曲）
 
@@ -105,16 +125,25 @@
 | **S2-13** | 真机前停止线：本机 verify 全绿 + commit/push + CI 四 job 全绿 + `v3-M7-S2-device-checklist.md`/`M7_HB_*.json`/`device_heartbeat_evidence.py`/`evidence_v3.py` S2 entry/`judge-v3.md` S2 段就绪 + 文档回填；**停在真机前叫机主接手机** | 计划 §8.7、checklist、`m7_s2_evidence_selftest.py`、`judge-s2-request.md` | NFR-ARCH-010 |
 | **S2-14** | 真机（下一段）：切模式/理由/连听 6 首不重复不连 3 同歌手/锁屏 6 首 gap/降级/不感兴趣三入口+恢复/滑杆两端/冷启动/队列末尾/手动点歌/重启保留；证据包 `manifest.json` `device/heartbeat` checks 全 true + `judge-s2.md` PASS | `evidence/v3-M7/`、`judge-s2.md` | HB-001~008 |
 
-## 1.2 S3 助眠退出判据（草案；S3 开工时定稿）
+## 1.2 S3 助眠退出判据（2026-12-18 定稿；口径见 §0.3，契约/文件归属见 §9）
 
-> 初稿，依据 `work/m7-sleep-context.md`（84 音源/8 分类、双层资产存储、混音/定时/淡出、三 owner 仲裁、侧栏入口、5 项必拍板：U13 许可/缓存目录/组合/月亮图标/源失效验证）；开工时先拍板并回填 §0.3，再落判据。
+> 类型：**L** = JZCoreKit 单测（WSL/Linux 可跑）；**G** = 静态闸/考试；**U** = 模拟器 XCUITest（离线 Demo）；**D** = 真机（下一段，机主接手机；本轮不做）。基线 `min_tests` 按 S3 实测抬升；0 skip。
 
-| # | 判据 | 类型 |
-|---|---|---|
-| **S3-1** | 助眠：发现页侧边栏入口（无其它占位）；84 音源/8 分类/卡片开关/多层混音/单层音量；在线源不可达/断网未下载明确提示；内置/自定义组合（命名/持久化/删除） | L/G/U/D |
-| **S3-2** | 助眠：定时 15/30/60/90/自定义 1–720；到点先淡出 30s 再停；整类下载/清理缓存/占用/已下载断网可放；状态保留；与音乐互斥（开始助眠暂停音乐；起播音乐停助眠） | L/G/U/D |
-| **S3-3** | 音频会话：`AudioSessionArbiter` 三 owner（music/sleep/recognize）唯一仲裁；互斥/恢复/混音规则；S1 识曲与 S2 心动不退化 | L/G/U/D |
-| **S3-4** | 助眠：真机（出声/混音/耳听淡出/离线/锁屏/互斥）+ 证据 + 独立裁判 PASS；FR-SLEEP-001~008 追溯；断言只增不减；新闸（若需要，G26+） | 全 |
+| # | 判据 | 判据实现 | FR |
+|---|---|---|---|
+| **S3-1** | 入口与外壳：发现页 `discover.sidebar.button` 开抽屉；侧栏只有「助眠模式」一个入口且无任何占位文案；`discover.sleep.button`（月亮）也进助眠；`screen.sleep` 可见 8 分类/声音卡；返回回发现；5 Tab 可达；助眠页隐藏 `MiniPlayerBar`，离开恢复 | `SleepCatalogTests`；U `SleepUITests.testSidebarAndMoonEntryOpenSleepWithoutPlaceholder`、`testMiniPlayerHiddenOnSleepAndRestored`；G26 R4；G22/G12/G15 回归；D-S01 | SLEEP-001；APP-010 |
+| **S3-2** | 内容完整（功能不丢）：84 音源/8 分类、数量 12/8/16/16/16/6/7/3、81 mp3 + 3 wav、id 唯一、path 形状/扩展名一致；内置 6 套组合（含旧 mix/音量/caption）；**不打包音频资源** | `SleepCatalogTests`（`testCatalogHas84SoundsAcross8CategoriesInOldOrder` / `testCategoryCountsMatchLegacyCatalog` / `testAllSoundIDsUniqueURLSafeAndExtensionMatchesPath` / `testBuiltInPresetsAreSixValidMixes`）；G26 R1/R2/R7；D-S01/D-S09 | SLEEP-002/003；A.2 1–8/16 |
+| **S3-3** | 多层混音与单层音量：默认 0.70、clamp、trim=1/√n、0.5s 层包络；3 层同开 → 底栏「正在播放（3）」+ 摘要 + 3 卡选中；单层滑杆只改该层（未开层也可先调）；关 1 层 → 计数减 1 且其余继续；全关 → 底栏消失/释放 owner/清锁屏；准备失败/取消/热层重启/中断/拔耳机 | `SleepPoliciesTests`、`SleepRulesTests`、`SleepEngineTests`（toggle/level/envelope/failure/hot/cancel/interruption）；U `testThreeLayersMixBarAndPerLayerVolume`；D-S02 | SLEEP-002；A.2 6/7/15/16 |
+| **S3-4** | 搭配组合：内置一键出层+音量（定时后套同层组合能出声）；存自定义（trim/空名→我的组合/空 mix 拒绝/同名覆盖置顶/新项在前）；应用/删除；`Data/SleepPresets.json` 原子写+`.bak` 恢复；杀进程重开仍在；内置不落盘 | `SleepPresetRulesTests`、`SleepPresetStoreTests`、`SleepEngineTests`；U `testBuiltInPresetApplyCustomSaveDelete`、`testCustomPresetPersistsAcrossRelaunch`；G21/G03/G26 R5；D-S03 | SLEEP-003；A.2 2/3/4 |
+| **S3-5** | 定时与 30s 淡出：15/30/60/90 + 自定义 1–720（clamp/非法不静默）+ 关闭；未播放/暂停也可设；到点先 30s 线性淡出再停；停后「已停止 · N 层保留」，点一下恢复；暂停时到点清定时不置 retained；暂停中淡出按绝对时间走完并 retained；新定时替换旧；重置保留定时；淡出中开始/恢复/套组合/重置取消淡出；后台超时 `reconcile`（>30s 直接停，<30s 按 elapsed 接续）；侧栏/离开页面不影响定时 | `SleepRulesTests`（`testFadePlannerStartsAtOneEndsAtZeroLinearly` 等）、`SleepEngineTests`（timer/fade/pause/reset/reconcile）；U `testTimerDialogChoicesCustomValidationAndCancel`；D-S04 | SLEEP-004；A.2 12/13/14/15/16 |
+| **S3-6** | 下载/缓存/离线：下载整类（逐条、单条失败继续）/单条；清缓存只清 cache、删全部只删 downloads；占用显示 `已下载 N 个 · 本地 X · 缓存 Y`；下载 > 缓存 > 在线；缓存 200MB LRU、downloads 不淘汰；真实扩展名落盘（wav 三条可播）；离线未下载明确提示且不发请求、已下载/已缓存离线可播；下载/取流失败持续可见可重试；不污染音乐下载页/记录 | `SleepAssetRulesTests`、`SleepAssetStoreTests`、`SleepEngineTests`；U `testDownloadCategoryCacheUsageAndRemoveAll`、`testSingleDownloadDeleteInSheet`、`testOfflineUndownloadedNoticeAndDownloadedStillPlays`；G26 R3/R6；D-S05 | SLEEP-005/008；A.2 8/9/10/11 |
+| **S3-7** | 三 owner 互斥与锁屏路由：`AudioSessionArbiter` 唯一 owner；任意时刻 ≤1 owner；music↔sleep、recognize↔music/sleep 切换：先切 owner/清旧锁屏→回调旧 owner yielder→激活新会话，切换途中不 `deactivate`；旧 owner 迟到 release 无效；重复 acquire 幂等、yielder 恰好一次；入页不 acquire；首层准备失败不自动恢复音乐；PlaybackEngine `.load`/`.play` acquire、`.stopAudio` release；锁屏：sleep 写「助眠模式」/层名/整夜循环或定时中；music 恢复写歌名；sleep owner 时远程 play/pause/toggle 控助眠，next/prev/seek 不触发音乐 | `AudioSessionArbiterTests`、`NowPlayingRoutingTests`、`SleepEngineTests`、`PlaybackEngineTests`（`testPlayAcquiresSession`/`testStopReleasesSession` 等）；U `testSleepPausesMusicAndMusicStopsSleep`；G27；D-S06 | SLEEP-006/007；PLAY-009/014；REC-002 |
+| **S3-8** | 状态保留：离开页面/切 Tab 引擎状态不变、声音继续；暂停保留层/音量/定时，回来可继续；定时后 retained 离开/回来仍在，点一下恢复；重置清层 + 84 音量回 0.7 + 定时保留；不要求杀进程恢复混音；后台/锁屏由 D 验 | `SleepEngineTests`（pause/resume/yield/retained/reset/no page events）；U `testLeaveReturnRetainsMixAndPauseResume`；G26/G27；D-S07 | SLEEP-007 |
+| **S3-9** | 错误文案与不静默：离线/源失效/启动失败/下载失败/组合写盘失败全部走 `FailureCopy`；不暴露 HTTP 码/`localizedDescription`；notice 持续可见直到关闭或重试成功（不 4s 自动消失）；重试成功可清除；`SleepCopy` 非错误文案无 G15 禁用词；下载部分失败不冒充全成功 | `FailureCopyTests`（助眠新增）、`SleepCopyTests`、`SleepEngineTests`（offline/source/download/notice）、`SleepAssetStoreTests`；G15；U `testSourceFailureAndDownloadFailureNotice`；D-S08 | SLEEP-008；NFR-MULTI-007 |
+| **S3-10** | 新闸 G26「助眠第二源/占位/源隔离/资产落点/Demo」+ G27「音频 owner/NowPlaying」带考试；G24 回归；`run_all.py` **23 闸 + 23 考试**；G26/G27 变异演练 M1–M4 预期红 | `tools/gates/g26_sleep_second_source.py` + `_test.py`、`g27_audio_owner.py` + `_test.py`、`run_all.py`、`README.md`；`evidence/v3-M7/g26-g27-sleep-drill.log`（或分两个）；G24 保持绿 | NFR-ARCH-001/002/005 |
+| **S3-11** | 相邻面回归与基线：既有 1093 条 L 保持绿并只增不减（0 skip）；既有 95 条 UI + 新增 Sleep UI 0 失败 0 skip；Playback/Player/Recognize/Discover/Settings 不退化；G01–G25 全绿；pbxproj 通过；CI 四 job 全绿 | `bash tools/dev/verify.sh`；`test_baseline.txt`；CI run；UI 日志 | 全 / NFR-TEST-002 |
+| **S3-12** | 真机前停止线：本机 verify 全绿 + commit/push + CI 四 job 全绿 + `v3-M7-S3-device-checklist.md`/`M7_SLEEP_*.json`/`device_sleep_evidence.py`/`evidence_v3.py` S3 entry/`judge-v3.md` S3 段/`m7_s3_evidence_selftest.py` 就绪 + 文档回填；**停在真机前叫机主接手机** | §9.7、checklist、selftest、judge 请求 | NFR-ARCH-010 |
+| **S3-13** | 真机（下一段，不做）：D-S01 入口 / D-S02 三层混音耳听 / D-S03 组合杀进程 / D-S04 1 分钟 30s 淡出（含锁屏） / D-S05 整类下载+飞行模式+文件 / D-S06 双向互斥+锁屏 / D-S07 离页后台暂停保留 / D-S08 离线+源失效缺口 / D-S09 U13 源可达性/许可 / D-S10 接缝长播 / D-S11 相邻回归；`manifest.json` `device/sleep` checks 全 true + `judge-s3.md` PASS | `evidence/v3-M7/`、`judge-s3.md` | SLEEP-001~008；U13 |
 
 ## 2 关键契约（S1）
 
@@ -325,3 +354,133 @@
 ### 8.8 关键锚点（旧版只读）
 - `ios/JZMusicHelper/Services/HeartbeatRules.swift`（571 行：参数/画像/打分/惩罚/MMR/理由/文案）；`HeartbeatEngine.swift`（859 行：召回/候选梯子/预取/降级/事件/不感兴趣）；`PlaybackRules.swift`（预取仅列表/随机）；`AudioPlayer.swift`（`heartbeatStartIndex`/`takeNext`/`planAndPlayHeartbeat`/`fallbackFromQueue`/`dislikeCurrentSong`）；`NowPlayingView.swift`（理由条/菜单/队列即将播放）；`SettingsView.swift`（滑杆/计数/恢复）。
 - 调研口径：`work/m7-hb-context.md` §2.2–2.15、§3、§4.2–4.12、§5.3。
+
+
+## 9 S3 助眠施工定稿（2026-12-18 开工；口径 §0.3 / 判据 §1.2）
+
+> 老板 2026-12-18 指示：继续 S3，**需要手机实测的先不做**；并按调研推荐 A 全部开工（§0.3）。本段目标 = 判据先红 → 落码 → 闸/单测/UI → 本机 verify 全绿 → CI 四 job 全绿 → 真机清单/场景/证据工具/裁判模板就绪（§9.7 停止线）；真机轮次/证据包/裁判在下一段。**U13 许可/可达性本轮不联网、不真机探针。**
+
+### 9.1 契约（lead 已冻结，改动先找 lead）
+
+- **JZCore 纯逻辑**（无 I/O、无 `Date()` 默认值、无 `try?`、无 sleep）：
+  - `Policies/SleepPolicies.swift`（已冻结）：`timerChoices=[15,30,60,90]`、`customTimerRange=1...720`、`fadeOutSeconds=30`、`tickSeconds=1/30`、`layerFadeStep=1/15`、`defaultLayerVolume=0.7`、`layerVolumeRange=0...1`、`cacheMaxBytes=200MB`、`maxAssetBytes=200MB`、`downloadFolderName/cacheFolderName="SleepSounds"`、`presetsPath="Data/SleepPresets.json"`、`playableExtensions`（引用 `StreamPolicies.playableContainers`）。
+  - `Policies/SleepCopy.swift`（已冻结）：全部非错误文案（入口/组合/定时/混音条/下载/音量 sheet/空态/锁屏）。
+  - `FailureCopy.swift`（已增补）：`sleepOffline`、`sleepSourceUnavailable`、`sleepStartFailed`、`sleepPresetSaveFailed`、`sleepLoadFailed(_:)`、`sleepDownloadFailed(_:)`、`sleepDownloadPartial(_:)`、`sleepPlayFailure(_:soundName:)`、`sleepDownloadFailure(_:soundName:)`。
+  - `Time.swift`：`TimeBudget.sleepAsset=30s`；`LegacyLayout.swift`：`sleepLibraryDir/sleepCacheDir`（引用 Policies 目录名）。
+  - `SleepRules.swift`（sleep-core 落；**只依赖 JZCore 类型**）：`FadePlanner.master/remainingSeconds`；`SleepMixRule.clampLevel/trim/effectiveVolume/advanceEnvelope`；`SleepTimerRules.clampMinutes(_:)` + `remainingSeconds(endsAt: Date?, now: Date)`；`SleepAssetRules`（内嵌 `FileFacts`；`fileName(id:fileExtension:)`、`usage(files:)`、`evictionPlan(files:limit:)`、`validate(status:headers:body:maxBytes:) -> AppFailure?`）。
+  - `SleepPresetRules.swift`（sleep-domain 落，放 `JZDomain/Sleep/`）：`caption(mix:soundNames:)`、`upsert(name:mix:id:existing:soundNames:) -> SleepPreset?`、`remove(_:from:)`（trim/空名→`SleepCopy.defaultPresetName`/空 mix 拒绝/同名覆盖置顶/新项在前/isCustom=true）；纯规则、无 I/O。
+- **JZDomain 模型/端口**（已冻结）：
+  - `Sleep/SleepModels.swift`：`SleepSoundID`/`SleepCategoryID`/`SleepSound`/`SleepCategory`/`SleepMixItem`/`SleepPresetID`/`SleepPreset`/`SleepTimerState`/`SleepPhase`/`SleepLayerPhase`/`SleepLayerState`/`SleepNoticeKind`/`SleepNotice`/`SleepAssetStatus`/`SleepSnapshot`/`SleepMixerEvent`。
+  - `Sleep/SleepPorts.swift`：`SleepMixerPort`、`SleepScheduling`/`SleepScheduledTask`、`SleepPresetStoring`、`SleepSourceAdapting`、`SleepAssetArea`/`SleepAssetFile`/`SleepAssetFilePort`/`SleepAssetStoring`、`SleepServing`（命令表见文件）。
+  - `Audio/AudioOwner.swift`：`AudioOwner`、`AudioOwnerArbitrating`、`AudioOwnerRouting`；`Ports.swift`：`RecognitionCaptureSessionPort`。
+- **JZDomain 实现**：
+  - `Sleep/SleepCatalog.swift`（sleep-domain）：84 条 + 8 分类 + 6 内置组合；**只放相对 path，无 baseURL/域名**；`lookup` 字典；`sounds(in:)`；`builtInPresets`。
+  - `Sleep/SleepEngine*.swift`（sleep-domain）：`actor SleepEngine: SleepServing`；依赖 `SleepMixerPort`/`SleepAssetStoring`/`SleepPresetStoring`/`SleepScheduling`/`AudioOwnerArbitrating`/`NowPlayingPort`（sleep scoped）/`DiagnosticsPort`/`clock`；按扩展拆文件（每类型/扩展 ≤400 行、文件 ≤600）。
+  - `Sleep/SleepPresetStore.swift`（sleep-domain）：actor；`JSONFileStore`；`SleepPolicies.presetsPath`；只存自定义；`.bak` 恢复/坏文件空+诊断。
+  - `Sleep/SleepAssetStore.swift`（sleep-assets）：actor；`SleepAssetStoring`；`SleepAssetFilePort` + `HTTPTransport` + `NetworkStatusPort` + `SleepSourceAdapting`；in-flight 合并；LRU；校验；整类顺序下载。
+  - `Audio/AudioSessionArbiter.swift`（sleep-arbiter）：actor，`AudioSessionArbiter: AudioSessionPort, RecognitionCaptureSessionPort, AudioOwnerArbitrating, AudioOwnerRouting`；init `(session: any AudioSessionPort, capture: any RecognitionCaptureSessionPort, nowPlaying: any NowPlayingPort, diagnostics: any DiagnosticsPort)`；scoped `NowPlayingPort`（update/clear 只在 owner 匹配时转发；commands 按 owner 过滤：sleep 只收 play/pause/toggle，忽略 next/prev/seek）。
+- **JZMusicAdapters**：
+  - `JZNetwork/Sleep/SleepSourceAdapter.swift`：唯一 `moodist.mvze.net`；`url(for:)` 由 `baseURL + sound.path` 生成；不联网。
+  - `JZAudio/Sleep/SleepMixerLive.swift`：AVAudioEngine 多层/双 `AVAudioFile` 交替循环/单层音量/暂停恢复/事件；不配 session、不写 NowPlaying；只消费 `SleepMixerEvent`；用 `SleepSessionObserver`（放 `AudioSessionObserver.swift`）。
+  - `JZAudio/AudioSessionObserver.swift`：增 `SleepSessionObserver`（通知 → `SleepMixerEvent`，读 `shouldResume`/route）；`AVAudioSession` 只出现在 `AudioSessionLive.swift` 与本文件。
+  - `JZAudio/Sleep/SleepAssetFileLive.swift`：`FileManager` 实现 `SleepAssetFilePort`；旧目录名；downloads 设 `isExcludedFromBackup`；原子写；touch/remove/removeAll/url。
+  - `JZPlatform/Sleep/SleepSchedulerLive.swift`：`SleepScheduling`；`ContinuousClock().sleep` / ticker Task；可取消；不在启动路径。
+  - `JZAudio/AudioSessionLive.swift`：仅加 `RecognitionCaptureSessionPort` conformance（方法已存在）；`JZAudio/Recognize/RecognizeAudioCaptureLive.swift`：init 的 `session` 类型改为 `any RecognitionCaptureSessionPort`（测试不再能直接传 `AudioSessionLive` 之外的东西；App 传 arbiter）。
+- **Playback / 识别接线**：
+  - `PlaybackEngine.swift`：`.play` effect 先 `await session.activateForPlayback()` 再 `audio.play()`；`.stopAudio` effect 在 `nowPlaying.clear()` 后 `await session.deactivate()`；其余不动（`startQueue` 的 update 在 `.load` 之前可被忽略，`.load`/`.resolveSucceeded` 会在 acquire 后重发 update）。
+  - App 组合根：`PlaybackEngine(... nowPlaying: arbiter.nowPlayingPort(for: .music), session: arbiter, ...)`；`SleepEngine(... arbiter: arbiter, nowPlaying: arbiter.nowPlayingPort(for: .sleep), ...)`；`RecognizeAudioCaptureLive(session: arbiter, ...)`；`wireAudioOwners()` 注册：`.music → playback.send(.command(.pause))`（weak playback）、`.sleep → sleepEngine.yieldToMusic()`（weak engine）、`.recognize → recognizeModel.cancel()`（weak model）；在 `JZMusicApp.task` 最开始 await（在 `playback.start()` 前）。
+- **Features/App**：
+  - `SleepModel`（`@MainActor @Observable`）：只读 `SleepSnapshot`、只发 `SleepServing` 命令；`selectedCategory` 仅展示态；`start()`/`reconcile()` 转发；不持第二真值。
+  - `RootViewModel`：`showsSidebar`、`sleepPresented`；`RootShellView`：ZStack + `SidebarOverlay`；`MiniPlayerBar` 在 `selectedTab == .discover && sleepPresented` 隐藏；Discover 栈 `.navigationDestination(isPresented: sleepBinding) { SleepScreen(model: sleepModel) }`；`DiscoverScreen` topBlock 加 ☰ + 月亮；`onOpenSidebar`/`onOpenSleep` 默认参数保持旧调用可编译。
+  - `AppContainer+Sleep.swift` + `App/DemoSleep.swift` + `AppContainer.swift` + `JZMusicApp.swift`（lead 写）：真/假端口装配；`JZ_SLEEP_*` 只在此；`JZ_SLEEP_RESET=1` 只清 demo 自定义组合（`Data/SleepPresets.json`），不动产品数据。
+
+### 9.2 文件归属（并行写盘不重叠；共享文件单写）
+
+| 线 | 写盘范围 | 交付 |
+|---|---|---|
+| **lead** | 冻结契约（Policies/SleepCopy/FailureCopy/Time/LegacyLayout/SleepModels/SleepPorts/AudioOwner/Ports）、`App/AppContainer.swift`、`App/AppContainer+Sleep.swift`、`App/DemoSleep.swift`、`App/JZMusicApp.swift`、`project.pbxproj`、`test_baseline.txt`、`.github/workflows/ios-v3.yml`、`docs/dev/v3-M7-plan.md`、`FR-TRACE.md`、架构文档、`evidence/v3-M7/*`、集成/CI/提交 | 契约、装配、基线、文档、CI、集成 |
+| **sleep-core** | `JZCore/SleepRules.swift`、`Tests/JZCoreTests/SleepRulesTests.swift`、`SleepAssetRulesTests.swift`、`SleepPoliciesTests.swift`、`SleepCopyTests.swift` | 纯规则 + 单测（先红后绿）；不改冻结契约；不引用 JZDomain 模型 |
+| **sleep-domain** | `JZDomain/Sleep/SleepEngine.swift` + `SleepEngine+*.swift`、`SleepPresetStore.swift`、`SleepPresetRules.swift`、`Tests/JZDomainTests/SleepCatalogTests.swift`、`SleepEngineTests.swift`、`SleepPresetStoreTests.swift`、`SleepPresetRulesTests.swift`、`SleepFakes.swift` | 引擎/组合规则与存储 + 测试（**目录 `SleepCatalog*.swift` 已由 lead 冻结**：84/8/6 原样搬运、只读） |
+| **sleep-assets** | `JZDomain/Sleep/SleepAssetStore.swift`、`Tests/JZDomainTests/SleepAssetStoreTests.swift`、`SleepAssetFakes.swift` | 资产双层存储/下载/LRU/校验 + 测试 |
+| **sleep-arbiter** | `JZDomain/Audio/AudioSessionArbiter.swift`（可拆 `+NowPlaying`）、`JZDomain/Playback/PlaybackEngine.swift`（仅 .play/.stopAudio 两处）、`Tests/JZDomainTests/AudioSessionArbiterTests.swift`、`NowPlayingRoutingTests.swift`、`PlaybackEngineTests.swift`（只增用例）、`PlaybackFakes.swift`（只增能力） | 三 owner 仲裁/锁屏路由/播放接线 + 测试 |
+| **sleep-adapters** | `JZNetwork/Sleep/SleepSourceAdapter.swift`、`JZAudio/Sleep/SleepMixerLive.swift`、`JZAudio/Sleep/SleepAssetFileLive.swift`、`JZPlatform/Sleep/SleepSchedulerLive.swift`、`JZAudio/AudioSessionObserver.swift`（+SleepSessionObserver）、`JZAudio/AudioSessionLive.swift`（+conformance）、`JZAudio/Recognize/RecognizeAudioCaptureLive.swift`（init 类型） | 平台适配器（编译以 CI 为准；本机 `swiftc -parse`） |
+| **sleep-ui** | `JZFeatures/Sleep/**`、`JZFeatures/Shell/SidebarOverlay.swift`、`RootShellView.swift`、`RootViewModel.swift`、`JZFeatures/Discover/Home/DiscoverScreen.swift`、`JZFeatures/FeatureFactory.swift`、`UITests/SleepUITests.swift` | 助眠页/侧栏/发现入口/模型/UI 用例（不改 App/pbxproj） |
+| **sleep-gate** | `tools/gates/g26_sleep_second_source.py` + `_test.py`、`g27_audio_owner.py` + `_test.py`、`run_all.py`、`README.md`、`tools/dev/g26_g27_sleep_drill.py`、`evidence/v3-M7/g26-g27-sleep-drill.log`；G24 只读核对（若需改先通知 lead） | G26/G27 + 考试 + 注册 + 演练 |
+| **sleep-evidence** | `docs/dev/v3-M7-S3-device-checklist.md`、`tools/dev/device_sleep_evidence.py`、`tools/dev/scenarios/mtc/M7_SLEEP_*.json`、`tools/dev/evidence_v3.py`（S3 entry）、`tools/dev/judge-v3.md`（S3 段）、`tools/dev/m7_s3_evidence_selftest.py`、`evidence/v3-M7/judge-s3-request.md`、`evidence/v3-M7/S3-EVIDENCE-INDEX.md` | 真机清单/场景/取证工具/裁判模板；不跑真机 |
+
+**共享文件纪律**：`AppContainer.swift`/`JZMusicApp.swift`/`project.pbxproj`/`test_baseline.txt`/`docs/**`/`.github/**` 只 lead 写；`JZDomain/Sleep/**` 中 Catalog/Engine/Preset 归 sleep-domain，AssetStore 归 sleep-assets；`JZDomain/Audio/**` 归 sleep-arbiter（`AudioOwner.swift` 冻结）；`JZFeatures/**` 归 sleep-ui；`tools/gates/**` 归 sleep-gate；`tools/dev/evidence_v3.py`/`judge-v3.md` 归 sleep-evidence；`ios-v3/App/**`/`UITests` 的 pbxproj 登记由 lead 做。发现契约缺口先在任务里回报 lead，不自行改冻结文件。
+
+### 9.3 标识 / 文案 / 诊断 / Demo 开关（UI、场景、证据共用）
+
+- **入口/外壳 identifier**：`discover.sidebar.button`（a11y 打开侧边栏）、`discover.sleep.button`（a11y 助眠）、`sidebar.panel`、`sidebar.scrim`、`sidebar.sleep.entry`、`sidebar.brand`、`screen.sleep`（根 ScrollView/标题容器，`app.descendants(...)[*]` 可查）、`tab.discover`/`tab.favorites`/`tab.downloads`/`tab.recognize`/`tab.settings`（既有）、`player.mini`/`player.playpause`（既有）。
+- **助眠页 identifier**：`sleep.notice`、`sleep.notice.dismiss`；`sleep.preset.<presetID>`（内置与自定义共用；自定义 id 为 UUID）、`sleep.preset.save`、`sleep.preset.delete.<presetID>`；`sleep.category.<categoryID>`；`sleep.tile.<soundID>`（整卡容器，可带 a11y label/value）、`sleep.tile.<soundID>.toggle`（左图标按钮；a11y label「打开/关掉 <名>」）、`sleep.tile.<soundID>.name`（点名字开 sheet）、`sleep.tile.<soundID>.level`（卡内 Slider）、`sleep.tile.<soundID>.downloaded`（绿勾，label「已下载」）；`sleep.mixbar`、`sleep.mixbar.title`、`sleep.mixbar.summary`、`sleep.mixbar.reset`、`sleep.mixbar.toggle`；`sleep.timer.button`（label：`定时` / `m:ss` / `淡出中`）、`sleep.timer.custom.field`、`sleep.timer.custom.confirm`、`sleep.timer.custom.cancel`、`sleep.timer.custom.hint`；`sleep.library.menu`、`sleep.library.downloadCategory`、`sleep.library.clearCache`、`sleep.library.removeAll`；`sleep.volume.sheet`、`sleep.volume.slider`、`sleep.volume.level`、`sleep.volume.download`、`sleep.volume.remove`、`sleep.volume.toggleLayer`、`sleep.volume.done`；`sleep.footer.downloaded`（label：`已下载 N 个 · 本地 X · 缓存 Y`）。
+- **文案唯一来源**：非错误文案只引 `SleepCopy.*`；错误/提示只引 `FailureCopy.*`（`G15` 禁词：失败/错误/无法/超时/重试/暂无/网络/请稍后/不可用/不能播放，Features 字面量不得出现；`G26 R8` 再守关键文案不散落）。`SleepCopy` 已冻结；如需新增先找 lead。
+- **诊断（只写，不参与判断，G10；以落码实际字面量为准，证据/checklist 已按实际校准）**：
+  - 引擎：`sleep.start:presets=N,downloaded=N`、`sleep.toggle:<id>:on|off|resume`、`sleep.prepare:ok:<id>`、`sleep.prepare:failed:<id>:<offline|source|load|start>`、`sleep.timer:set:<minutes>|cancel|fired`、`sleep.fade:start|done`、`sleep.stop:retained|idle`、`sleep.yield:music|recognize`、`sleep.reconcile:noop|fade|stop|cleared`、`sleep.preset:save:<uuid>|delete:<uuid>|save:failed:<token>|delete:failed:<token>`、`sleep.notice:<kind>`；Store：`sleep.preset:recovered:backup`、`sleep.preset:load:failed:<token>`。
+  - 仲裁：`audio.owner:acquire:<owner>`、`audio.owner:release:<owner>`、`audio.owner:yield:<old>-><new>`、`audio.owner:stale-release:<owner>`、`audio.session:deactivate`（正常每首起播 `.load`+`.play` 会记 2 次 `acquire:music`，不是重复 bug）。
+  - 资产：`sleep.asset:playable:download|cache|remote|offline`、`sleep.asset:playable:failed:<id>:<reason>`、`sleep.asset:download:ok|failed:<id>[:<reason>]`、`sleep.asset:category:ok=N,failed=M`、`sleep.asset:cache:trimmed=N`、`sleep.asset:refresh:downloaded=N,cacheBytes=N`、`sleep.asset:refresh:failed:<reason>`、`sleep.asset:cache:cleared`、`sleep.asset:downloads:removed`；平台：`sleep.mixer.*`、`sleep.file:*`。
+- **Demo 开关（仅 DEBUG + `JZ_DEMO=1`；产品/Release 不认）**：`JZ_SLEEP_OFFLINE=1`（离线；预置 `rain-on-window` 已下载；未下载播放抛 `.offline` 且不发请求）、`JZ_SLEEP_SOURCE_FAIL=1`（未下载取流失败 `.decodeFailed`）、`JZ_SLEEP_DOWNLOAD_FAIL=1`（下载失败）、`JZ_SLEEP_RESET=1`（启动清 `Data/SleepPresets.json` 及其 `.bak`，仅 demo 测试钩子）。`DemoSleep*` 只替换 mixer/asset/source，**真实 `SleepEngine`/`SleepCatalog`/`SleepRules`/`SleepSchedulerLive`/`AudioSessionArbiter`/`PlaybackEngine` 不换**；`JZ_SLEEP_*` 只在 `ios-v3/App/DemoSleep.swift` 与 `AppContainer+Sleep.swift` 读。
+- **关键目录 ID（UI/证据/场景用）**：雨 `light-rain/heavy-rain/thunder/rain-on-window/rain-on-car-roof/rain-on-umbrella/rain-on-tent/rain-on-leaves`；噪声 `white-noise/pink-noise/brown-noise`（wav）；内置组合 `rainy-night/seaside/forest-night/fireplace/journey/deep-sleep`；分类顺序 `nature/rain/animals/things/places/transport/urban/noise`。Demo 默认选中 `nature`；UI 用例切到「雨」。
+- **Demo 夹具**：`DemoSleepAssetStore` 下载成功每条记 1 MiB（`1_048_576`），`playableFile` 在线取流成功记 1 MiB 缓存（下载项不算缓存）；`JZ_SLEEP_OFFLINE` 预置 `rain-on-window` 已下载；`JZ_SLEEP_RESET` 仅清自定义组合。UI 断言只依赖 `已下载 N 个 · 本地 X · 缓存 Y` 的 N 与 `缓存 0 MB` 等稳定串，不硬编码文件系统。
+
+### 9.4 新闸 G26 / G27（与 gate 线对齐；`run_all.py` 23 闸 + 23 考试）
+
+- **G26「助眠第二源/占位/源隔离/资产落点/Demo」**（`tools/gates/g26_sleep_second_source.py`；扫描 `ios-v3/Packages/*/Sources/**` + `ios-v3/App/**`；Tests/UITests 不扫）：
+  - R1 目录唯一：`SleepSound(` 只许 `JZDomain/Sleep/SleepCatalog*.swift`；`SleepCatalog` 只许 `JZDomain/Sleep/**` + `ios-v3/App/**`（App 是组合根/Demo，允许用真实目录；**Features/其它层不得直接读静态目录，只读快照**——`SleepSound(` 仍只在 Catalog；考试钉住 Features 读 Catalog 红、Demo/App 绿）；`SleepPreset(` 构造只许 Catalog/Core 规则/Domain/App（Features 不得造）。
+  - R2 源地址唯一：`moodist.mvze.net` 只在 `JZNetwork/Sleep/SleepSourceAdapter.swift`；`/sounds/` 只在 `SleepCatalog*.swift` 与 `SleepSourceAdapter.swift`；`URL(string:` 在 `JZDomain/Sleep/**`、`JZFeatures/Sleep/**` 禁；`SleepSourceAdapter(` 只在 App/SleepSourceAdapter。
+  - R3 混音/调度落点：`AVAudioEngine(|AVAudioPlayerNode(|AVAudioFile(` 只许 `JZAudio/**`；`JZDomain/Sleep/**`、`JZFeatures/Sleep/**` 禁 `Task.sleep|asyncAfter|Timer|ContinuousClock|AVFoundation|AVAudio|FileManager|URLSession|UserDefaults|@AppStorage`；调度只许 `JZPlatform/Sleep/**` 或 `JZAudio/SleepScheduler*`。
+  - R4 侧栏占位/入口：`JZFeatures/**` 字符串禁 `更多入口陆续搬进来|更多入口|敬请期待|即将上线|陆续搬进来`；`JZFeatures/**` 只许一个 `sidebar.*.entry` 且必须是 `sidebar.sleep.entry`；`SidebarOverlay.swift` 必须存在且含 `sidebar.panel`/`sidebar.scrim`/`sidebar.sleep.entry`。
+  - R5 组合/路径唯一：产品源码禁 `sleep.customPresets.v1`；`Data/SleepPresets.json` 字面量只许 `SleepPolicies.swift`（字符串）；`SleepPresetStore(` 只在 App/Store；`UserDefaults` 在 `JZDomain/Sleep/**` 禁。
+  - R6 资产存储唯一：`FileManager|URLSession|DownloadEngine(|MediaCacheLive(|DownloadFileWriter(|DownloadRecordStore(` 在 `JZDomain/Sleep/**`/`JZFeatures/Sleep/**` 禁；`SleepAssetStore(` 只在 App/Store；`SleepAssetFileLive(` 只在 App/JZAudio；Sleep 文件字符串禁 `Documents/Download/Music`/`Data/Downloads.json`。
+  - R7 运行时不打包音频：`ios-v3/App/Resources` 与 `ios-v3/Packages/**/Resources` 下不得出现 `.mp3/.wav/.m4a/.aac/.flac/.ogg/.ape`。
+  - R8 文案唯一：`JZFeatures/Sleep/**`、`JZFeatures/Shell/SidebarOverlay.swift`、`JZDomain/Sleep/**`、`JZDomain/Audio/**` 字符串禁关键文案：`正在播放|已暂停|已停止|搭配组合|存下当前混音|定时关闭|下载与存储|已下载|还没下载|助眠模式|我的组合|到点后先淡出|清理播放缓存|删除全部已下载|点左边图标`（引用 `SleepCopy`/`FailureCopy`）。
+  - R9 Demo 隔离：产品包 `Sources/**` 禁 `DemoSleep|JZ_SLEEP_`（App/UITests/Tests 允许；`#if DEBUG` 不放行）。
+  - 逃逸 `// gate-g26-ok` 同行+理由；考试含红/绿/逃逸/环境；README 规则+边界；真实仓库 0 命中（误报先收窄规则/结构解，不放宽到失效）。变异演练：M1 Features 自己列 soundID/Catalog；M2 Features 写源域名；M3 Domain 里 `Timer`/`FileManager`；M4 产品包混入 `DemoSleep`/`JZ_SLEEP_` → 预期红。
+- **G27「音频 owner / NowPlaying 第二源」**（`tools/gates/g27_audio_owner.py`；同扫描范围）：
+  - R1 唯一仲裁：`AudioOwnerArbitrating` conformance 只许 `AudioSessionArbiter*`；`AudioSessionArbiter(` 只在 App/arbiter；`AudioSessionPort` conformance 只许 `AudioSessionLive.swift`/`AudioSessionArbiter*`；`AudioSessionLive(` 构造只在 App/AudioSessionLive；`registerYielder(` 只在 App/arbiter。
+  - R2 唯一会话配置：`AVAudioSession` 只许 `JZAudio/AudioSessionLive.swift` 与 `JZAudio/AudioSessionObserver.swift`；`setCategory|setActive` 只在 AudioSessionLive；SleepMixer/Feature/Domain 不得出现。
+  - R3 NowPlaying 唯一写/路由：`NowPlayingCenter(` 只在 App/NowPlayingCenter.swift；`NowPlayingCenter` 类型只在 App/JZAudio；`MPNowPlayingInfoCenter|MPRemoteCommandCenter` 只在 `JZAudio/NowPlayingSystem.swift`；`NowPlayingPort` conformance 只许 `NowPlayingCenter.swift`/`AudioSessionArbiter*`；Features 禁 `NowPlayingPort|NowPlayingCenter`；产品源码禁 `isSleeping|sleepPageVisible|onWillStart|yieldToMusic(releaseSession|SleepAudioEngine.shared`。
+  - R4 owner 错误用点：`AudioOwner` 类型只在 Domain/Audio、Domain/Sleep、App、JZAudio（仲裁/演示）；Features 禁 `AudioOwner`；`beginRecognitionCapture|endRecognitionCapture` 调用只许 RecognizeAudioCaptureLive/arbiter/AudioSessionLive；SleepEngine/Features 禁 `AudioSessionPort`。
+  - 逃逸 `// gate-g27-ok`；考试红/绿/逃逸/环境；README；变异演练：M1 第二个 arbiter/owner 状态；M2 SleepMixer 配 session；M3 Feature/Domain 造 `NowPlayingCenter`；M4 写 `isSleeping` 标志 → 预期红。
+- **G24 回归**：R3a 现状允许 `JZAudio/**` 的 `AVAudioEngine`，因此 `SleepMixerLive` 不应触发；G24 考试/真实仓库落码后必须复跑；若误红由 gate 线收窄白名单并补考试（先通知 lead）。
+
+### 9.5 相邻面与既有测试要改的地方（明示，不算放松）
+
+- `PlaybackEngine`：`.play` 增 `session.activateForPlayback()`、`.stopAudio` 增 `session.deactivate()`；既有测试用 `FakeSession`（空操作）应保持绿；新增 `testPlayAcquiresSession`、`testStopReleasesSession`、`testPauseDoesNotRelease`、`testLoadAcquiresSession`、`testSleepAcquirePausesMusicViaArbiter` 等（用真实 `AudioSessionArbiter` + fake session/nowPlaying）。
+- `RootShellView` 增 `sleepModel` 参数（App 唯一调用点；`JZMusicApp` 由 lead 改）；`RootViewModel` 新增路由状态；`DiscoverScreen` 新增 `onOpenSidebar`/`onOpenSleep` 默认参数；既有 `DiscoverUITests`（模块顺序/搜索/新旧标识/滚动）与 `SearchFocusUITests`/`JZMusicHelperUITests` 必须全绿；发现页顶部因 ☰/月亮多一行，旧「首屏可见模块」若受高度影响由 lead/UI 线实测调整（不改断言口径）。
+- `testAllFiveTabsAreReachable` 保持；`SettingsUITests` 11 组不新增助眠项；`DownloadsUITests`/`FavoritesUITests`/`PlayerUITests`/`RecognizeUITests` 回归；`HeartbeatUITests` 回归。
+- `RecognizeAudioCaptureLive` init 类型改为 `any RecognitionCaptureSessionPort`；`RecognizeEngineTests`/`RecognizeFakes` 若直接构造 `RecognizeAudioCaptureLive` 需同步（目前测试用 `RecognizeFakes`，预计不动；CI 编译为准）。`AppContainerRecognize.swift` 由 lead 传 `arbiter`；`PlaybackRecognizePauser` 保留（双 pause 幂等；owner 由 arbiter 切换）。
+- `G24`/`G25`/`G01`/`G02`/`G03`/`G06`/`G12`/`G15`/`G21`/`G22`/`G23` 全绿；G22 R3 会扫 `DiscoverScreen` 新按钮，新代码不得出现策略 token；G06：`SleepEngine`/视图拆文件，`AppContainer` class body 保持 ≤400（新增 SleepWiring 属性；若超，抽已有代码到 `AppContainer+Sleep`/其它扩展由 lead 处理）。
+- `project.pbxproj`：新增 `App/AppContainer+Sleep.swift`、`App/DemoSleep.swift`、`UITests/SleepUITests.swift` 登记（lead 用 `tools/dev/add_pbxproj_file_v3.py`；`+` 文件名自动加引号）；`check_pbxproj_v3.py` 通过。
+- `.github/workflows/ios-v3.yml`：新增 sleep 截图导出白名单（`SleepUITests` 的 `attachScreen("助眠-…")` → `evidence-v3-shots/sleep/`）；simulator timeout 100→140min（95+12 条 UI，S2 实测 91.3min）；其余 job 不变。
+- `test_baseline.txt`：1093 → 实测（只增不减；0 skip）。
+
+### 9.6 诚实缺口（S3 开工登记；真机段回填）
+
+1. **U13 音源许可/可达性**：本轮不联网、不真机探针；`moodist.mvze.net` 84 条是否仍可达、Content-Type/大小、许可/归属全部**未验**；真机段 D-S09 核；可换源只改 `SleepSourceAdapter`。
+2. **出声/混音/耳听淡出/接缝**：L/U 只验状态与文案；三层同时可闻、单层响度变化、30s 渐降、跨循环接缝、无爆音必须 D-S02/S04/S10；本轮未验。
+3. **后台/锁屏/互斥**：定时在锁屏/后台走完、锁屏显示与远程键、双向不叠声必须 D-S04/S06/S07；本轮 U 仅验 demo 状态（PlaybackEngine 真实 + AudioPortDemo）与锁屏路由 L。
+4. **真实文件落盘/飞行模式**：D-S05；本轮 `SleepAssetFileLive` 只由 CI 编译，`SleepAssetStore` 用 fake file/HTTP 覆盖逻辑；真实下载/离线/占用核对未验。
+5. **源失效真机**：按 D8 用 L/U 假件 + 真机离线；真机「源不可达」提示登记未验。
+6. **旧自定义组合迁移**：不迁移（D11）；旧 `UserDefaults[sleep.customPresets.v1]` 不读；升级旧组合丢失，M9/后续再议。
+7. **旧版 `SleepView` 视觉/触感**：v3 无 Haptics，不继承；色彩用 `Palette`（不照旧朱砂）；iPad 多列留 M8。
+8. **循环方案**：先双 `AVAudioFile`（D12）；MP3/AAC padding 接缝由 D-S10 耳听；若明显再升 `scheduleBuffer(.loops)`。
+9. **Demo 定时不加速**：U 只验定时菜单/自定义校验/倒计时/取消/倒计时文案；30s 淡出与 retained 由 L（假时钟）+ D（真机 1 分钟）验。
+10. **真机轮次/证据包/独立裁判**：下一段（机主接手机）。
+
+### 9.7 真机前停止线（本轮终点；到点停下叫机主接手机）
+
+1. S3 代码/测试/闸落地（判据先红后绿）；工作区 S3 范围干净、commit/push；
+2. `bash tools/dev/verify.sh` 全绿：**23 闸 + 23 考试** + `swift test` ≥ 基线（0 skip）+ pbxproj + 旧线冻结；
+3. CI 四 job 全绿（gates / logic / simulator 含 SleepUITests / ipa）；记录 run 号/UI 计数/IPA；
+4. 真机准备就绪：`docs/dev/v3-M7-S3-device-checklist.md`、`tools/dev/scenarios/mtc/M7_SLEEP_*.json`、`tools/dev/device_sleep_evidence.py`（`--selftest`）、`evidence_v3.py` `device/sleep` entry、`m7_s3_evidence_selftest.py`、`judge-v3.md` S3 段、`judge-s3-request.md`；
+5. 文档回填：计划状态/§9、FR-TRACE M7-S3 段、架构 §4.15/§5.12/§6.3/§6.5、`S3-EVIDENCE-INDEX.md`；预设备 manifest（如生成）不得带红；
+6. 停下向老板报告：CI run/本机判据/清单入口/机主手动项/未验项；**等机主接手机**。
+
+**真机段入口（下一段）**：按 `v3-M7-S3-device-checklist.md` 顺序 `pre → D-S01..D-S11 → cleanup/post` → `evidence_v3.py --code-sha <被验 commit> --device-slices sleep` → 回填 `/index`/`judge-s3-request.md` → 独立裁判 `judge-s3.md`；预算/机主手动项以 checklist 为准（U13 源 84 条批量探针须老板先批，不在本轮）。
+
+### 9.8 关键锚点（旧版只读 / 调研）
+
+- `work/m7-sleep-context.md` §1.2（A.2 16 条）、§2.1–2.13（84 目录/6 组合/混音/定时/缓存/互斥/旧 UI）、§4.1–4.18（v3 接入建议）、§5.2（D1–D12）。
+- 旧版：`ios/JZMusicHelper/Services/SleepCatalog.swift`、`SleepAudioEngine.swift`、`SleepLibrary.swift`、`SleepPresetStore.swift`；`ios/JZMusicHelper/Views/SleepView.swift`、`DiscoverSidebar.swift`、`NowPlayingCenter.swift`；`docs/ios/FULL-TEST-CHECKLIST.md` M01–M06。
+- v3 现状：`AudioSessionLive.swift`、`AudioSessionObserver.swift`、`NowPlayingCenter.swift`/`NowPlayingSystem.swift`、`PlaybackEngine.swift`、`RootShellView.swift`/`RootViewModel.swift`、`DiscoverScreen.swift`、`AppContainer.swift`/`AppContainer+Heartbeat.swift`/`AppContainerRecognize.swift`、`FeatureFactory.swift`、`DemoPorts.swift`、`HeartbeatUITests.swift`、`DiscoverUITests.swift`、`tools/gates/g24*/g25*/run_all.py`、`tools/dev/add_pbxproj_file_v3.py`。

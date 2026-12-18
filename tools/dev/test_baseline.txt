@@ -25,4 +25,9 @@
 # + 播放契约 40（PlaybackEngine +29 含用户意图/乱序竞态 12 条 / PlaybackReducer +8 / PlaybackQueue +1 / PrefetchRules 2）；0 skip。
 # 2026-12-18 CI #69 logic macOS 实测 HeartbeatPlayRecorder stop 与在途 handle 交错（stop 后迟到更新重开 open）：
 # 修 `handle`/`start` 的 started 守卫 + 确定性回归 `testStopDuringInFlightRecordDoesNotReopenOpenEvent` = 1093（实测 1093）。
-min_tests=1093
+# M7 片 3 助眠（SLEEP-001~008 + 三 owner 仲裁/NowPlaying 路由 + G26/G27 + 资产/组合/引擎）= 1375（实测 1375；S3 增量 282：
+# JZCore 纯规则 99（FadePlanner 10 + SleepMixRule 15 + SleepTimerRules 9 + SleepAssetRules 35 + SleepPolicies 8 + SleepCopy/FailureCopy 22）
+# + Domain 助眠 208（SleepEngine 71 + SleepAssetStore 41 + SleepPresetStore 14 + SleepPresetRules 11 + SleepCatalog 6
+#   + AudioSessionArbiter 22 + NowPlayingRouting 10 + PlaybackEngine 新增 8 + 既有 PlaybackEngine 40 等按全量口径）
+# + 既有 1093 全绿；0 skip。注：增量按 suite 归属统计 99+102+41+40=282；全量 1375。
+min_tests=1375

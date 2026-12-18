@@ -19,6 +19,7 @@ public struct RootShellView: View {
     private let discoverModel: DiscoverModel
     private let discoverRepository: DiscoverRepository
     private let recognizeModel: RecognizeModel
+    private let sleepModel: SleepModel
     private let onOpenPlayer: () -> Void
     @State private var showsPlayer = false
 
@@ -33,6 +34,7 @@ public struct RootShellView: View {
                 discoverModel: DiscoverModel,
                 discoverRepository: DiscoverRepository,
                 recognizeModel: RecognizeModel,
+                sleepModel: SleepModel,
                 onOpenPlayer: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
@@ -47,16 +49,25 @@ public struct RootShellView: View {
         self.discoverModel = discoverModel
         self.discoverRepository = discoverRepository
         self.recognizeModel = recognizeModel
+        self.sleepModel = sleepModel
         self.onOpenPlayer = onOpenPlayer
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .downloadOverlay(model: downloads, isEnabled: !showsPlayer)
-            MiniPlayerBar(player: player, favorites: favorites, onOpenPlayer: openPlayer)
-            JZTabBar(items: AppTab.barItems, selection: tabSelection)
+        // 抽屉是整屏覆盖（含底栏）：外层 ZStack 放 content + 迷你条 + TabBar 与 SidebarOverlay。
+        ZStack(alignment: .leading) {
+            VStack(spacing: 0) {
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .downloadOverlay(model: downloads, isEnabled: !showsPlayer)
+                if !hidesMiniPlayer {
+                    MiniPlayerBar(player: player, favorites: favorites, onOpenPlayer: openPlayer)
+                }
+                JZTabBar(items: AppTab.barItems, selection: tabSelection)
+            }
+            SidebarOverlay(isOpen: sidebarBinding) {
+                model.openSleepFromSidebar()
+            }
         }
         .background(Palette.background.ignoresSafeArea())
         .preferredColorScheme(settingsModel.appearance.colorScheme)
@@ -107,7 +118,13 @@ public struct RootShellView: View {
                                favorites: favorites,
                                downloads: downloads,
                                recent: recent,
-                               repository: discoverRepository)
+                               repository: discoverRepository,
+                               onOpenSidebar: { model.openSidebar() },
+                               onOpenSleep: { model.openSleep() })
+                    // 助眠页是发现栈内的 push：底栏五格保留、系统返回把 sleepPresented 置回 false。
+                    .navigationDestination(isPresented: sleepBinding) {
+                        SleepScreen(model: sleepModel)
+                    }
             }
         case .favorites:
             NavigationStack {
@@ -152,6 +169,20 @@ public struct RootShellView: View {
                                downloads: downloads)
             }
         }
+    }
+
+    /// 助眠页内隐藏歌曲迷你条（只隐藏显示，不改 `MiniPlayerBar` 自身；切到其它 Tab 仍显示）。
+    private var hidesMiniPlayer: Bool {
+        model.selectedTab == .discover && model.sleepPresented
+    }
+
+    private var sidebarBinding: Binding<Bool> {
+        Binding(get: { model.showsSidebar }, set: { model.showsSidebar = $0 })
+    }
+
+    /// 发现栈的助眠 push 绑定：系统返回置 false；切 Tab 不改它（回发现页仍停在助眠页，旧行为）。
+    private var sleepBinding: Binding<Bool> {
+        Binding(get: { model.sleepPresented }, set: { model.sleepPresented = $0 })
     }
 
     private var tabSelection: Binding<String> {

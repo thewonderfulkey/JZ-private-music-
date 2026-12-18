@@ -78,4 +78,61 @@ enum AudioRouteMapping {
     }
 }
 
+/// 助眠会话通知 → `SleepMixerEvent`（打断 / 拔耳机）。只读系统通知，不配置 session、不改状态：
+/// `shouldResume` 与是否恢复由 `SleepEngine` 决定；本类只把通知翻译成事件。
+/// 与 `AudioSessionObserver` 独立（不改现有播放器 observer 的行为）。
+final class SleepSessionObserver: @unchecked Sendable {
+    private let events: EventBroadcaster<SleepMixerEvent>
+    private let lock = NSLock()
+    private var tokens: [NSObjectProtocol] = []
+
+    init(events: EventBroadcaster<SleepMixerEvent>) {
+        self.events = events
+        let center = NotificationCenter.default
+        let interruption = center.addObserver(forName: AVAudioSession.interruptionNotification,
+                                              object: nil, queue: nil) { [weak self] note in
+            self?.handleInterruption(note)
+        }
+        let route = center.addObserver(forName: AVAudioSession.routeChangeNotification,
+                                       object: nil, queue: nil) { [weak self] note in
+            self?.handleRouteChange(note)
+        }
+        lock.lock()
+        tokens = [interruption, route]
+        lock.unlock()
+    }
+
+    deinit {
+        lock.lock()
+        let tokens = self.tokens
+        self.tokens = []
+        lock.unlock()
+        let center = NotificationCenter.default
+        for token in tokens { center.removeObserver(token) }
+    }
+
+    private func handleInterruption(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+        switch type {
+        case .began:
+            events.emit(.interruptionBegan)
+        case .ended:
+            let optionsRaw = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionsRaw)
+            events.emit(.interruptionEnded(shouldResume: options.contains(.shouldResume)))
+        @unknown default:
+            return
+        }
+    }
+
+    private func handleRouteChange(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else { return }
+        if reason == .oldDeviceUnavailable {
+            events.emit(.routeLost)
+        }
+    }
+}
+
 #endif

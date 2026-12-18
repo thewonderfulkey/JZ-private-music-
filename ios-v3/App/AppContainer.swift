@@ -66,6 +66,10 @@ final class AppContainer {
     let recognizeEngine: any RecognizeControlling
     let recognizeModel: RecognizeModel
     let heartbeat: HeartbeatServices // M7-S2 心动引擎 + 事件记录器（装配见 AppContainer+Heartbeat.swift）
+    /// M7-S3：三 owner 音频会话仲裁 + Now Playing 路由（唯一实现；装配见 AppContainer+Sleep.swift）
+    let audioOwners: AudioSessionArbiter
+    /// M7-S3：助眠引擎 + 唯一视图模型（装配见 AppContainer+Sleep.swift）
+    let sleep: SleepServices
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -105,6 +109,10 @@ final class AppContainer {
         let audio = Self.makeAudio(demo: demo, diagnostics: diagnostics)
         let nowPlaying = NowPlayingCenter(diagnostics: diagnostics)
         let session = AudioSessionLive(diagnostics: diagnostics)
+        // M7-S3：会话/锁屏只经一个 owner 仲裁；PlaybackEngine 用 music scoped NowPlaying + arbiter 作 session 端口。
+        let arbiter = AudioSessionArbiter(session: session, capture: session,
+                                          nowPlaying: nowPlaying, diagnostics: diagnostics)
+        self.audioOwners = arbiter
         let snapshots = PlaybackSnapshotStore(files: files, diagnostics: diagnostics)
         let playbackSettings = PlaybackSettingsAdapter(settings: settings,
                                                        diagnostics: diagnostics)
@@ -154,7 +162,7 @@ final class AppContainer {
         self.downloadService = downloadService
 
         let playback = PlaybackEngine(audio: audio, streams: playbackStreams,
-                                      nowPlaying: nowPlaying, session: session,
+                                      nowPlaying: arbiter.nowPlayingPort(for: .music), session: arbiter,
                                       snapshots: snapshots, settings: playbackSettings,
                                       diagnostics: diagnostics, seeds: seedProvider)
         self.playback = playback
@@ -264,10 +272,16 @@ final class AppContainer {
         )
         self.downloads = factory.makeDownloadModel(serving: downloadService)
 
+        // ── M7-S3 助眠（装配在 AppContainer+Sleep；demo 只换混音/资产/源，引擎/规则/仲裁不换）──
+        self.sleep = Self.makeSleepServices(
+            demo: demo, files: files, network: network, networkStatus: networkStatus,
+            arbiter: arbiter, diagnostics: diagnostics, factory: factory)
+
         // ── M7-S1 识曲（装配在 AppContainerRecognize；demo 只换采集/通道/搜索/节拍）──
+        // 采集会话经 arbiter：识曲 acquire(.recognize) 会暂停音乐/让助眠让位并切 .playAndRecord。
         let recognize = Self.makeRecognizeServices(
             demo: demo, settings: settings, library: library, search: search,
-            network: network, session: session, playback: playback, starter: starter,
+            network: network, session: arbiter, playback: playback, starter: starter,
             diagnostics: diagnostics, factory: factory)
         self.recognizeEngine = recognize.engine
         self.recognizeModel = recognize.model
@@ -355,67 +369,71 @@ final class AppContainer {
         }
         await playback.send(.startQueue(queue, index: 0, intent: .userTap))
     }
+}
 
-    private static func makeDownloadService(demo: Bool, settings: SettingsStore,
-                                            files: any FileStore,
-                                            downloadFiles: DownloadFileWriter,
-                                            streams: any QualityStreamServing,
-                                            diagnostics: any DiagnosticsPort,
-                                            seeds: any TrackSeedProviding)
-        -> (any DownloadServing, any LocalRecordWriting) {
-        #if DEBUG
-        if demo {
-            let demoService = DemoDownloadServing()
-            return (demoService, demoService)
-        }
-        #endif
-        let records = DownloadRecordStore(files: files, diagnostics: diagnostics)
-        let engine = DownloadEngine(
-            streams: streams,
-            transport: BackgroundDownloadTransfer.shared,
-            files: downloadFiles,
-            records: records,
-            network: DownloadNetworkLive(),
-            settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
-            notifier: DownloadNotifierLive(diagnostics: diagnostics),
-            diagnostics: diagnostics,
-            seeds: seeds
-        )
-        return (engine, engine)
-    }
+// M7-S3：静态装配辅助移到同文件 extension，给 `AppContainer` 主类体（G06 ≤400 行）腾出 Sleep/arbiter 接线位置。
+extension AppContainer {
 
-    private static func makeAudio(demo: Bool,
-                                  diagnostics: any DiagnosticsPort) -> AudioPlayerPort {
-        #if DEBUG
-        if demo { return AudioPortDemo() }
-        #endif
-        return AudioPortLive(diagnostics: diagnostics)
+private static func makeDownloadService(demo: Bool, settings: SettingsStore,
+                                        files: any FileStore,
+                                        downloadFiles: DownloadFileWriter,
+                                        streams: any QualityStreamServing,
+                                        diagnostics: any DiagnosticsPort,
+                                        seeds: any TrackSeedProviding)
+    -> (any DownloadServing, any LocalRecordWriting) {
+    #if DEBUG
+    if demo {
+        let demoService = DemoDownloadServing()
+        return (demoService, demoService)
     }
+    #endif
+    let records = DownloadRecordStore(files: files, diagnostics: diagnostics)
+    let engine = DownloadEngine(
+        streams: streams,
+        transport: BackgroundDownloadTransfer.shared,
+        files: downloadFiles,
+        records: records,
+        network: DownloadNetworkLive(),
+        settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
+        notifier: DownloadNotifierLive(diagnostics: diagnostics),
+        diagnostics: diagnostics,
+        seeds: seeds
+    )
+    return (engine, engine)
+}
 
-    private static func makeStreams(demo: Bool, network: any HTTPTransport,
-                                    cache: any MediaCachePort,
-                                    networkStatus: any NetworkStatusPort,
-                                    local: any LocalAudioLocating,
-                                    rescue: any CrossPlatformRescuing,
-                                    diagnostics: any DiagnosticsPort)
-        -> (any QualityStreamServing, any StreamServing) {
-        #if DEBUG
-        if demo {
-            let stream = DemoStream()
-            return (stream, stream)
-        }
-        #endif
-        let engine = StreamEngine(adapters: StreamAdapterRegistry(transport: network).all,
-                                  transport: network, cache: cache, network: networkStatus,
-                                  local: local, rescue: rescue, diagnostics: diagnostics)
-        return (engine, engine)
-    }
+private static func makeAudio(demo: Bool,
+                              diagnostics: any DiagnosticsPort) -> AudioPlayerPort {
+    #if DEBUG
+    if demo { return AudioPortDemo() }
+    #endif
+    return AudioPortLive(diagnostics: diagnostics)
+}
 
-    private static func makeLyricsServing(demo: Bool,
-                                          fallback: any LyricsServing) -> any LyricsServing {
-        #if DEBUG
-        if demo { return DemoLyrics() }
-        #endif
-        return fallback
+private static func makeStreams(demo: Bool, network: any HTTPTransport,
+                                cache: any MediaCachePort,
+                                networkStatus: any NetworkStatusPort,
+                                local: any LocalAudioLocating,
+                                rescue: any CrossPlatformRescuing,
+                                diagnostics: any DiagnosticsPort)
+    -> (any QualityStreamServing, any StreamServing) {
+    #if DEBUG
+    if demo {
+        let stream = DemoStream()
+        return (stream, stream)
     }
+    #endif
+    let engine = StreamEngine(adapters: StreamAdapterRegistry(transport: network).all,
+                              transport: network, cache: cache, network: networkStatus,
+                              local: local, rescue: rescue, diagnostics: diagnostics)
+    return (engine, engine)
+}
+
+private static func makeLyricsServing(demo: Bool,
+                                      fallback: any LyricsServing) -> any LyricsServing {
+    #if DEBUG
+    if demo { return DemoLyrics() }
+    #endif
+    return fallback
+}
 }

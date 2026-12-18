@@ -13,7 +13,7 @@ import AVFoundation
 /// `.playAndRecord + [.mixWithOthers, .defaultToSpeaker]` + 外放；`endRecognitionCapture()` 恢复
 /// `.playback + [.mixWithOthers]`（不掐其他 App），并把 `mixingAllowed` 归零，保证采集结束后
 /// 下一次 `activateForPlayback()` 仍按独占起播。
-public final class AudioSessionLive: AudioSessionPort, @unchecked Sendable {
+public final class AudioSessionLive: AudioSessionPort, RecognitionCaptureSessionPort, @unchecked Sendable {
     private let diagnostics: (any DiagnosticsPort)?
     private let lock = NSLock()
     private var mixingAllowed = false
@@ -147,7 +147,7 @@ public final class AudioSessionLive: AudioSessionPort, @unchecked Sendable {
 #else
 
 /// 非 Apple 平台的占位实现（Linux 编译用）。
-public final class AudioSessionLive: AudioSessionPort, @unchecked Sendable {
+public final class AudioSessionLive: AudioSessionPort, RecognitionCaptureSessionPort, @unchecked Sendable {
     public init() {}
 
     public func activateForPlayback() async {}

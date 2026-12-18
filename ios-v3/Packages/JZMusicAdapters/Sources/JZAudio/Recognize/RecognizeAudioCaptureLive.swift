@@ -18,7 +18,7 @@ import AVFoundation
 ///   `startCapture` 失败收尾时 finish 当前所有订阅者，下一轮重新 `levels()`。
 /// - 失败一律抛 `AppFailure` 并先收尾（`removeTap` + 结束采集会话 + finish 电平流），不把半启动状态留给下一次。
 public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchecked Sendable {
-    private let session: AudioSessionLive
+    private let session: any RecognitionCaptureSessionPort
     private let diagnostics: (any DiagnosticsPort)?
     private let lock = NSLock()
 
@@ -31,7 +31,7 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
     private var sessionHeld = false
     private var levelContinuations: [UUID: AsyncStream<Float>.Continuation] = [:]
 
-    public init(session: AudioSessionLive, diagnostics: (any DiagnosticsPort)? = nil) {
+    public init(session: any RecognitionCaptureSessionPort, diagnostics: (any DiagnosticsPort)? = nil) {
         self.session = session
         self.diagnostics = diagnostics
     }
@@ -254,7 +254,7 @@ public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchec
 public final class RecognizeAudioCaptureLive: RecognizeAudioCapturePort, @unchecked Sendable {
     private let diagnostics: (any DiagnosticsPort)?
 
-    public init(session: AudioSessionLive, diagnostics: (any DiagnosticsPort)? = nil) {
+    public init(session: any RecognitionCaptureSessionPort, diagnostics: (any DiagnosticsPort)? = nil) {
         self.diagnostics = diagnostics
     }
 

@@ -22,7 +22,7 @@ extension AppContainer {
         library: LibraryStore,
         search: any SearchServing,
         network: any HTTPTransport,
-        session: AudioSessionLive,
+        session: any RecognitionCaptureSessionPort,
         playback: PlaybackEngine,
         starter: QueueStarter,
         diagnostics: any DiagnosticsPort,

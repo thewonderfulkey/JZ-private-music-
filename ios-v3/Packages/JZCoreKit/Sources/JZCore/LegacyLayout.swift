@@ -20,6 +20,10 @@ public enum LegacyLayout {
 
     public static let playbackCacheDir = "Library/Application Support/PlaybackCache"
 
+    /// 旧版助眠目录（D2 沿用，升级后已下载仍可用；目录名与 `SleepPolicies` 同源）。
+    public static let sleepLibraryDir = "Library/Application Support/\(SleepPolicies.downloadFolderName)"
+    public static let sleepCacheDir = "Library/Caches/\(SleepPolicies.cacheFolderName)"
+
     public static let recordPaths = [
         favorites, recentPlays, searchHistory, recognizeHistory, importedPlaylists, downloadRecords,
     ]

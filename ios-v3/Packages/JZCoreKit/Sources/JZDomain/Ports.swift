@@ -139,3 +139,10 @@ public protocol AudioSessionPort: Sendable {
     func deactivate() async
     func allowMixing(_ allowed: Bool) async
 }
+
+/// 识曲采集会话（JZAudio `AudioSessionLive` 与 `AudioSessionArbiter` 都实现；M7-S3 三 owner 收口）。
+/// 采集方只依赖这个协议，不直接持 `AudioSessionLive`，保证会话切换只经 owner 仲裁。
+public protocol RecognitionCaptureSessionPort: Sendable {
+    func beginRecognitionCapture() async throws(AppFailure)
+    func endRecognitionCapture() async
+}

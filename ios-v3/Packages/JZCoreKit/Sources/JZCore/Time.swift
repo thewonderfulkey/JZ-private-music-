@@ -47,6 +47,8 @@ public enum TimeBudget {
     public static let recognizeResolve = Duration.seconds(10)
     public static let download = Duration.seconds(120)
     public static let discoverRequest = Duration.seconds(20)
+    /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
+    public static let sleepAsset = Duration.seconds(30)
 }
 
 public extension Duration {

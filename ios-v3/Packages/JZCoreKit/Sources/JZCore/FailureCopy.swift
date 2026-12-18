@@ -140,4 +140,35 @@ public enum FailureCopy {
     public static func recognizeChannelFailure(_ name: String, _ failure: AppFailure) -> String {
         "\(name)通道：\(recognizeFailureReason(failure))"
     }
+
+    // MARK: - 助眠（FR-SLEEP-008；字面量只在 JZCore，Features/场景只引用）
+
+    public static let sleepOffline = "现在没有网络，先下载才能听"
+    public static let sleepSourceUnavailable = "这个环境音暂时取不到，稍后再试"
+    public static let sleepStartFailed = "声音没能启动，点一下重试"
+    public static let sleepPresetSaveFailed = "组合没保存成功，稍后再试"
+
+    public static func sleepLoadFailed(_ name: String) -> String {
+        "「\(name)」没准备好，稍后再试"
+    }
+
+    public static func sleepDownloadFailed(_ name: String) -> String {
+        "「\(name)」没下载成功，检查网络后再试"
+    }
+
+    public static func sleepDownloadPartial(_ name: String) -> String {
+        "「\(name)」没下载成功，其余已下载"
+    }
+
+    /// 播放/取流失败的用户文案：离线单独说「先下载才能听」；其余不暴露 HTTP/系统错误。
+    public static func sleepPlayFailure(_ failure: AppFailure, soundName: String) -> String {
+        if failure == .offline { return sleepOffline }
+        return sleepLoadFailed(soundName)
+    }
+
+    /// 下载失败的用户文案：离线与源失效都归到「没下载成功，检查网络后再试」。
+    public static func sleepDownloadFailure(_ failure: AppFailure, soundName: String) -> String {
+        _ = failure
+        return sleepDownloadFailed(soundName)
+    }
 }

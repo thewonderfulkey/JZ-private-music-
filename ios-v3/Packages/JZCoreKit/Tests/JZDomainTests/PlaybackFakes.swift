@@ -128,11 +128,14 @@ final class FakeDiagnostics: DiagnosticsPort, @unchecked Sendable {
 
 actor FakeAudio: AudioPlayerPort {
     private var continuation: AsyncStream<AudioPlayerEvent>.Continuation?
+    private let log: FakeCallLog?
     private(set) var loadedURLs: [URL] = []
     private(set) var loadedPositions: [TimeInterval] = []
     private(set) var playing = false
     private(set) var seeks: [TimeInterval] = []
     private var currentDuration: TimeInterval = 0
+
+    init(log: FakeCallLog? = nil) { self.log = log }
 
     func setDuration(_ duration: TimeInterval) { currentDuration = duration }
 
@@ -142,36 +145,79 @@ actor FakeAudio: AudioPlayerPort {
         }
     }
 
-    func emit(_ event: AudioPlayerEvent) { continuation?.yield(event) }
+    func emit(_ event: AudioPlayerEvent) {
+        // 真实播放器播完即停声；假件同步这一语义（否则「曲终后解析途中被暂停」会读到陈旧 playing=true）。
+        if case .ended = event { playing = false }
+        continuation?.yield(event)
+    }
 
     func load(_ url: URL, at position: TimeInterval) async throws(AppFailure) {
         loadedURLs.append(url)
         loadedPositions.append(position)
         playing = false
+        await log?.append("audio.load")
     }
 
-    func play() async { playing = true }
-    func pause() async { playing = false }
-    func stop() async { playing = false }
-    func seek(to position: TimeInterval) async { seeks.append(position) }
+    func play() async {
+        playing = true
+        await log?.append("audio.play")
+    }
+
+    func pause() async {
+        playing = false
+        await log?.append("audio.pause")
+    }
+
+    func stop() async {
+        playing = false
+        await log?.append("audio.stop")
+    }
+
+    func seek(to position: TimeInterval) async {
+        seeks.append(position)
+        await log?.append("audio.seek")
+    }
+
     func duration() async -> TimeInterval { currentDuration }
 }
 
 actor FakeNowPlaying: NowPlayingPort {
+    /// 写入/清除顺序记录（S3：切换时先清旧锁屏再交给新 owner，旧 owner 迟到写入不覆盖）。
+    enum Op: Equatable, Sendable {
+        case update(NowPlayingItem)
+        case clear
+    }
+
     private var continuation: AsyncStream<NowPlayingCommand>.Continuation?
+    private let log: FakeCallLog?
     private(set) var updated: [NowPlayingItem] = []
     private(set) var cleared = 0
+    private(set) var ops: [Op] = []
+    /// `commands()` 被订阅次数（S3：路由只订阅底层一次）。
+    private(set) var commandSubscriptions = 0
+
+    init(log: FakeCallLog? = nil) { self.log = log }
 
     func commands() async -> AsyncStream<NowPlayingCommand> {
-        AsyncStream { continuation in
+        commandSubscriptions += 1
+        return AsyncStream { continuation in
             self.continuation = continuation
         }
     }
 
     func emit(_ command: NowPlayingCommand) { continuation?.yield(command) }
 
-    func update(_ item: NowPlayingItem) async { updated.append(item) }
-    func clear() async { cleared += 1 }
+    func update(_ item: NowPlayingItem) async {
+        updated.append(item)
+        ops.append(.update(item))
+        await log?.append("nowPlaying.update:\(item.title)")
+    }
+
+    func clear() async {
+        cleared += 1
+        ops.append(.clear)
+        await log?.append("nowPlaying.clear")
+    }
 }
 
 /// 取流种子假件（S2）：按 `display.id.key` 预设结果；未预设走 `defaultSeed`。
@@ -198,10 +244,112 @@ actor FakeSeedProvider: TrackSeedProviding {
 }
 
 actor FakeSession: AudioSessionPort {
+    enum Call: Equatable, Sendable {
+        case activate
+        case deactivate
+        case allowMixing(Bool)
+    }
+
+    private let log: FakeCallLog?
     private(set) var activations = 0
-    func activateForPlayback() async { activations += 1 }
-    func deactivate() async {}
-    func allowMixing(_ allowed: Bool) async {}
+    private(set) var deactivations = 0
+    private(set) var calls: [Call] = []
+
+    init(log: FakeCallLog? = nil) { self.log = log }
+
+    func activateForPlayback() async {
+        activations += 1
+        calls.append(.activate)
+        await log?.append("session.activate")
+    }
+
+    func deactivate() async {
+        deactivations += 1
+        calls.append(.deactivate)
+        await log?.append("session.deactivate")
+    }
+
+    func allowMixing(_ allowed: Bool) async {
+        calls.append(.allowMixing(allowed))
+        await log?.append("session.allowMixing:\(allowed)")
+    }
+}
+
+// MARK: - S3 音频 owner 仲裁 / Now Playing 路由假件
+
+/// 跨假件调用顺序日志：验证「置新 owner → 清旧锁屏 → 旧 yielder → 新 owner 激活」的先后关系。
+actor FakeCallLog {
+    private(set) var entries: [String] = []
+
+    func append(_ entry: String) { entries.append(entry) }
+
+    func count(_ entry: String) -> Int { entries.filter { $0 == entry }.count }
+
+    func count(prefix: String) -> Int { entries.filter { $0.hasPrefix(prefix) }.count }
+}
+
+/// 识曲采集会话假件：记录 begin/end 调用；可注入 begin 失败。
+actor FakeCaptureSession: RecognitionCaptureSessionPort {
+    enum Call: Equatable, Sendable {
+        case begin
+        case end
+    }
+
+    private let log: FakeCallLog?
+    private var beginFailure: AppFailure?
+    private(set) var beginCalls = 0
+    private(set) var endCalls = 0
+    private(set) var calls: [Call] = []
+
+    init(failure: AppFailure? = nil, log: FakeCallLog? = nil) {
+        self.beginFailure = failure
+        self.log = log
+    }
+
+    func setBeginFailure(_ failure: AppFailure?) { beginFailure = failure }
+
+    func beginRecognitionCapture() async throws(AppFailure) {
+        beginCalls += 1
+        calls.append(.begin)
+        await log?.append("capture.begin")
+        if let beginFailure { throw beginFailure }
+    }
+
+    func endRecognitionCapture() async {
+        endCalls += 1
+        calls.append(.end)
+        await log?.append("capture.end")
+    }
+}
+
+/// 可门控取流假件（S3 仲裁集成测试）：把播放引擎卡在 resolving 态，便于在解析途中注入 owner 切换。
+actor GatedStreams: StreamServing {
+    private var continuation: CheckedContinuation<StreamResolution, Never>?
+    private(set) var calls = 0
+    private(set) var targets: [PlaybackTarget] = []
+
+    var isWaiting: Bool { continuation != nil }
+
+    func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
+                 before deadline: Deadline) async -> StreamResolution {
+        calls += 1
+        targets.append(target)
+        return await withCheckedContinuation { continuation in
+            self.continuation = continuation
+        }
+    }
+
+    func release(_ result: StreamResolution) {
+        continuation?.resume(returning: result)
+        continuation = nil
+    }
+}
+
+/// 收集 scoped 命令流（S3 Now Playing 路由测试）：记录当前 owner 收到的远程命令。
+actor CommandBox {
+    private(set) var received: [NowPlayingCommand] = []
+
+    func append(_ command: NowPlayingCommand) { received.append(command) }
 }
 
 actor FakeSnapshots: PlaybackSnapshotStoring {

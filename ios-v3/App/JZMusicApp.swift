@@ -23,9 +23,13 @@ struct JZMusicApp: App {
                           diagnosticsModel: container.diagnosticsModel,
                           discoverModel: container.discoverModel,
                           discoverRepository: container.discoverRepository,
-                          recognizeModel: container.recognizeModel)
+                          recognizeModel: container.recognizeModel,
+                          sleepModel: container.sleep.model)
                 .remoteImageLoader(container.imageLoader)
                 .task {
+                    // M7-S3：owner 让位回调必须在任何 acquire 之前注册（纯内存、无 I/O）。
+                    await container.wireAudioOwners()
+                    await container.prepareSleepForLaunch()
                     await container.launchState.begin()
                     await container.settings.load()
                     await container.syncPlayerSettings()
