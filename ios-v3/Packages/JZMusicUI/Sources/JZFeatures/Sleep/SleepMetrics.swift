@@ -50,6 +50,8 @@ enum SleepMetrics {
     // MARK: - 定时 / 音量弹层
 
     static let timerRefresh = 1.0
-    static let volumeSheetHeight: CGFloat = 220
+    /// 音量弹层高度：标题 44 + 滑杆 + 下载行 44 + 开关层 44 + 间距/安全区；300 保证 4 行都可见可点
+    /// （220 在带 Home Indicator 的机型上会压到底部开关层；旧调研的 220 仅作视觉参考）。
+    static let volumeSheetHeight: CGFloat = 300
     static let levelReadoutWidth: CGFloat = 68
 }
