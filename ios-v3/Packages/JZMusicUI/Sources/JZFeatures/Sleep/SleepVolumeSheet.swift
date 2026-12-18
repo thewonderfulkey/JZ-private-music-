@@ -89,7 +89,7 @@ struct SleepVolumeSheet: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityHidden(true)
-            Text(SleepCopy.volumeLevel(percent: percent))
+            Text(SleepCopy.volumeLevel(percent))
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .monospacedDigit()
