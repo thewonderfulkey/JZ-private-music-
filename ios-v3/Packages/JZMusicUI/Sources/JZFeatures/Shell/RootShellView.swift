@@ -111,7 +111,9 @@ public struct RootShellView: View {
     private var content: some View {
         switch model.selectedTab {
         case .discover:
-            NavigationStack {
+            // 路径驱动（M7-S3）：助眠页是发现栈内的 push；切 Tab 重建栈后按 discoverPath 稳定推回，
+            // 底栏五格保留、系统返回把路径弹空（`sleepPresented` 由路径派生）。
+            NavigationStack(path: discoverPathBinding) {
                 DiscoverScreen(model: discoverModel,
                                searchModel: searchModel,
                                player: player,
@@ -121,9 +123,11 @@ public struct RootShellView: View {
                                repository: discoverRepository,
                                onOpenSidebar: { model.openSidebar() },
                                onOpenSleep: { model.openSleep() })
-                    // 助眠页是发现栈内的 push：底栏五格保留、系统返回把 sleepPresented 置回 false。
-                    .navigationDestination(isPresented: sleepBinding) {
-                        SleepScreen(model: sleepModel)
+                    .navigationDestination(for: DiscoverRoute.self) { route in
+                        switch route {
+                        case .sleep:
+                            SleepScreen(model: sleepModel)
+                        }
                     }
             }
         case .favorites:
@@ -180,9 +184,8 @@ public struct RootShellView: View {
         Binding(get: { model.showsSidebar }, set: { model.showsSidebar = $0 })
     }
 
-    /// 发现栈的助眠 push 绑定：系统返回置 false；切 Tab 不改它（回发现页仍停在助眠页，旧行为）。
-    private var sleepBinding: Binding<Bool> {
-        Binding(get: { model.sleepPresented }, set: { model.sleepPresented = $0 })
+    private var discoverPathBinding: Binding<[DiscoverRoute]> {
+        Binding(get: { model.discoverPath }, set: { model.discoverPath = $0 })
     }
 
     private var tabSelection: Binding<String> {
