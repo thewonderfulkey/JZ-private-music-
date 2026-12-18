@@ -22,7 +22,7 @@
 
 | 交付物 | 路径 | 内容/数 |
 |---|---|---|
-| 真机清单 v1.1 | `docs/dev/v3-M7-S2-device-checklist.md` | §8 真机回填（轮次/校正 13 条/缺口/证据包/交接）；§5 checks 表更新为 53 项；§7 交付状态 |
+| 真机清单 v1.1 | `docs/dev/v3-M7-S2-device-checklist.md` | §8 真机回填（轮次/校正 16 条/缺口/证据包/交接）；§5 checks 表更新为 53 项；§7 交付状态 |
 | mtc 场景 | `tools/dev/scenarios/mtc/M7_HB_*.json` | 24 个（含本次新增续跑 `M7_HB_CLEANUP_CONT.json`）；`H6_DIAG` 改 `keep_existing` + 守卫；`CLEANUP` 修坐标/顺序 |
 | 取证工具 | `tools/dev/device_heartbeat_evidence.py` | `--snapshot-json`、`--diag-text-json --diag-text`（精确文本）、`--diag-ocr-json --shots`、`--gap-json --video`、`--selftest`（29 PASS） |
 | 设备脚本 | `tools/dev/phone_driver.py` | `launch` 支持 `keep_existing`（→ `--no-kill-existing`；诊断环在内存，重启即清） |
@@ -69,7 +69,7 @@
 
 ## 4 真机后发现与缺口
 
-- 详见 `docs/dev/v3-M7-S2-device-checklist.md` §8.3（13 条发现/判据校正）与 §8.4（诚实缺口）；judge 请求 §3 口径。
+- 详见 `docs/dev/v3-M7-S2-device-checklist.md` §8.3（16 条发现/判据校正）与 §8.4（诚实缺口）；judge 请求 §3 口径。
 - `manifest.json` 的 `unverified` 两条：h5 gap/歌名；h5 诊断环。
 - 其余缺口（导入歌单、旧心动迁移、搜索历史日期回填、播放事件近似、首曲理由、曲终接续 gap、锁屏副标题、默认 1/3 比例、不感兴趣 ×0.15、fallback 其他分支、probe/dark 跳过）见 checklist §6/§8.4 与计划 §8.6。
 
