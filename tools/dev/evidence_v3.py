@@ -3272,7 +3272,11 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
                           "老板 2026-12-18 14:48:05 选 A：清 v3 Data/HeartbeatState.json 主+.bak 后重跑 h4b（只动 v3 状态，不碰旧版/产品）。"
                           "后果：attempt1 已播的 十年/晴天/演员 在重跑时重新进入 oldLove 池 → h4b 的 oldLove=3/6 是「重置后旧爱池」的结果，"
                           "不等同于完整 48h 新鲜度窗口下首次规划；h4b 诊断/快照本身一致（picks_total=7、第 1 首 recall、pos2/4/5 为下载理由）。"
-                          "该偏差登记为未验口径（不作为干净 PASS 背书）；attempt1 已归档保留。",
+                          "该偏差登记为未验口径（不作为干净 PASS 背书）；attempt1 已归档保留。"
+                          "另：主轮 h4/b/snapshot.json 的 events[0..1]=聊表心意（14:49:37）、events[2..11]=梦中的婚礼（14:50:47–15:00:05）"
+                          "来自归档的中间失败中试 device/h4b-attempt2-wrong-start-mode/（首屏 14:49:45、manifest 14:54:55、41 步 20 项 FAIL："
+                          "mode 5 项错位、diag 12 屏未找到 heartbeat.pick）与主轮自动续播，仅 events[12..16] 为主轮 picks 写入；"
+                          "这些曲目不在收藏∪下载（oldLove 候选池），不影响 oldLove=3/6 的成立。",
             },
             {
                 "check": "h7 冷启动窗口（真机重置偏差，老板批准）",

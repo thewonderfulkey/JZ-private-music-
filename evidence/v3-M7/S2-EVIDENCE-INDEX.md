@@ -12,9 +12,9 @@
 | 本机 `verify.sh` | 全绿：21 闸 + 21 考试；`swift test` **1093 / 0 failures**（基线 933→1093，0 skip）；pbxproj 114 对象 / 3 target | `evidence/v3-M7/{local-verify,gates,swift-test}.txt`（被验 commit `0ce2b1c2` 后生成） |
 | G25 闸 + 考试 + 变异演练 | 真实仓库 0 命中；考试 56 红 + 29 绿 + 3 环境全过；演练 M1–M4 预期红 | `evidence/v3-M7/g25-heartbeat-drill.log` |
 | CI | **run #71 四 job 全绿**（id `50103250900`，head `0ce2b1c2`）：gates / logic 1093/0 / simulator **UI 95 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（4686s；`HeartbeatUITests` 8 + `SettingsUITests` 11）/ ipa（`JZ-Music-v2.5.0-0ce2b1c-r71-ios-unsigned.ipa` 4,511,112 B；sha256 `1A18D838…C9E286`） | `ci/run.json`、`ci/jobs.json`、`simulator/build/v3-uitest.log`、`ipa/` |
-| 真机 `device/heartbeat` | **ok=true；53 checks 全 true；runs 22 个全 PASS；issues=[]；unverified 4 条；device/heartbeat 截图 864 张（manifest 顶层 screenshots 3031 张另含旧 S1/M6 与失败 attempt 等 2167 张非本片）；first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00；last_captured_at=2026-12-18T20:46:34+08:00** | `manifest.json` |
+| 真机 `device/heartbeat` | **ok=true；53 checks 全 true；runs 22 个全 PASS；issues=[]；unverified 4 条；device/heartbeat 截图 864 张（manifest 顶层 screenshots 3031 张含旧 S1/M6 与失败 attempt 等 2167 张非本片）；first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00；last_captured_at=2026-12-18T20:46:34+08:00** | `manifest.json` |
 | 真机录屏 | `manual/H6.mov`（15,447,245 B；sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`；= `h6/gap-report.json.video_sha256`） | 文件 + `h6/gap-report.json` |
-| 真机缺口（unverified） | ① h5 gap ≤2s / 锁屏歌名 OCR（iPhone 锁屏停录；老板选 B）；② h5 诊断环 picks/fallback/coldstart（锁屏 47 分钟后进程重启清空；老板选 A） | `manifest.json` 的 `unverified`、checklist §8.4 |
+| 真机缺口（unverified，4 条） | ① h5 gap ≤2s / 锁屏歌名 OCR（iPhone 锁屏停录；老板选 B）；② h5 诊断环 picks/fallback/coldstart（锁屏 47 分钟后进程重启清空；老板选 A）；③ h7 冷启动窗口（真机重置偏差，老板 13:59:44 选 A）；④ h4b 旧爱池 48h 新鲜度（真机重置偏差，老板 14:48:05 选 A） | `manifest.json` 的 `unverified`、checklist §8.4 |
 | 独立裁判 | 第一轮 `judge-s2-attempt1-FAIL.md`：FAIL（3 阻断 + 7 条数字/归因修正）→ 已按 MUST_FIX 修正 → 第二轮 `judge-s2.md`（最终结论以此为准） | `judge-s2-attempt1-FAIL.md`、`judge-s2.md` |
 | 真机口径变更/发现（不改产品） | 16 条（含 3 条为裁判第一轮 MUST_FIX 后补充：h7 重置授权、h4b 重置授权、eligible 纪元修复）：h7 seed 单曲队列、pre 事件、h3 状态口径、h5 不录屏、h5 去 diag、诊断复制文本、坐标/输入、h6 临时删《演员》下载、H6 OCR 容错、H6 diag 不杀进程、h8 playback.mode 口径、legacy Music 计数口径、cleanup 顺序/坐标、h7 窗口重置（老板 13:59:44 选 A）、h4b 48h 重置（老板 14:48:05 选 A）、eligible 纪元修复 | checklist §8.3 |
 
@@ -38,7 +38,7 @@
 |---|---|---|---|---|
 | `pre` | — | 清数据确认 | 快照 | 1 收藏 `你比从前快乐` / 0 下载 / 0 搜索 / 0 最近 / 0 事件 / listLoop / 1/3 / 12 秒 / system；旧版 688 首 / sha `cd482791…` / Music 688 |
 | `h7_cold`（+`prep/`） | `M7_HB_H7A`→`M7_HB_H7` | 清数据确认 | 7/7 + 33/33 | E0=0；热榜 p1 慌啥子嘛（热歌榜第1名）、p2 你有没有真的爱过我（热歌榜第 2名）；p4 三暝三日（因为你常听吴宗宪）、p5 又是冷冷的寒冬（因为你常听阿图表妹）；picks_total=6（hot 3 / recall 3）；coldstart on 3 / off 4；无 fallback |
-| `prep/p1..p6` | `M7_HB_PREP1..6` | 可选协助 | 8/13/8/8/13/11 | 收藏 5（十年/江南/光年之外/晴天/你比从前快乐）、下载 3（晴天/十年/演员）、搜索 6 全带日期、eligible old 6 首 6 歌手、recent 6、events 18 |
+| `prep/p1..p6` | `M7_HB_PREP1..6` | 可选协助 | 8/13/8/8/13/11 | 收藏 5（十年/江南/光年之外/晴天/你比从前快乐）、下载 3（晴天/十年/演员）、搜索 6 全带日期、eligible old **5 首 5 歌手**（十年/江南/光年之外/晴天/演员；6 − 已播《你比从前快乐》）、recent 6、events 18 |
 | `h4/b` | `M7_HB_H4B` | — | 41/41 | oldShare=0.6；picks_total=7；前 6 已播 channel recall,oldLove,recall,oldLove,oldLove,recall → oldLove=3（第 1 首 recall）；理由条 OCR 6 条（因为你常听…/你下载过…）；无 fallback |
 | `h4/a` | `M7_HB_H4A` | — | 38/38 | oldShare=0.0；picks_total=8；前 6 全 recall（oldLove=0）；无 fallback |
 | `h1` + `h1/relaunch` | `M7_HB_H1` → kill → `M7_HB_H1_RELAUNCH` | — | 34/34 + 5/5 | picks_total=8；前 6 6 首位不重复、无连续 3 同歌手；理由 OCR：你常听周杰伦×2 / 为你探索×3 / 你常听薛之谦；relaunch 心动/理由条/播放页 ok，relaunch 后列表循环 |
@@ -70,9 +70,9 @@
 ## 4 真机后发现与缺口
 
 - 详见 `docs/dev/v3-M7-S2-device-checklist.md` §8.3（16 条发现/判据校正）与 §8.4（诚实缺口）；judge 请求 §3 口径。
-- `manifest.json` 的 `unverified` 两条：h5 gap/歌名；h5 诊断环。
+- `manifest.json` 的 `unverified` **四条**：h5 gap/歌名；h5 诊断环；h7 冷启动窗口（真机重置偏差，老板批准）；h4b 旧爱池 48h 新鲜度（真机重置偏差，老板批准）。
 - 其余缺口（导入歌单、旧心动迁移、搜索历史日期回填、播放事件近似、首曲理由、曲终接续 gap、锁屏副标题、默认 1/3 比例、不感兴趣 ×0.15、fallback 其他分支、probe/dark 跳过）见 checklist §6/§8.4 与计划 §8.6。
 
 - **h7 冷启动窗口依赖老板批准的状态重置**（会话记录 2026-12-18 13:59:44 owner 选 A：改单曲收藏 seed、不改产品；用 App 界面恢复/取消收藏、清最近/搜索、模式回列表循环；并授权删一次 v3 `Data/HeartbeatState.json` 主+.bak）→ 最终 `h7_cold/before.json`（events=0/recent=1/favorites=0）是重置后单窗口；旧 attempt（events 6/recent 7/chart 26 首）归档 `h7_cold-attempt1-chart-seed/`；写入 `manifest.unverified`「h7 冷启动窗口（真机重置偏差，老板批准）」。
-- **h4b 旧爱池 48h 新鲜度被老板批准的重置覆盖**（会话记录 14:48:05 owner 选 A：清 v3 HeartbeatState 主+.bak 后重跑 h4b；attempt1 events 26 → 重跑后 events 17 自 06:49:37Z 起）→ attempt1 已播的 十年/晴天/演员 重入 oldLove 池 → `h4b_old_love_three` 的 oldLove=3/6 属「重置后旧爱池」口径，**不作为 48h 干净窗口背书**；旧 attempt 归档 `h4b-attempt1-diag-miss/`；写入 `manifest.unverified`「h4b 旧爱池 48h 新鲜度（真机重置偏差，老板批准）」。
+- **h4b 旧爱池 48h 新鲜度被老板批准的重置覆盖**（会话记录 14:48:05 owner 选 A：清 v3 HeartbeatState 主+.bak 后重跑 h4b；attempt1 events 26 → 重跑后 events 17 自 06:49:37Z 起；其中 events[0..1]=聊表心意、events[2..11]=梦中的婚礼 来自中间失败中试 `h4b-attempt2-wrong-start-mode` 与自动续播，仅 events[12..16] 为主轮 picks；这些曲目不在收藏∪下载池，不影响 oldLove=3/6）→ attempt1 已播的 十年/晴天/演员 重入 oldLove 池 → `h4b_old_love_three` 的 oldLove=3/6 属「重置后旧爱池」口径，**不作为 48h 干净窗口背书**；旧 attempt 归档 `h4b-attempt1-diag-miss/`；写入 `manifest.unverified`「h4b 旧爱池 48h 新鲜度（真机重置偏差，老板批准）」。
 - **证据侧 eligible 预检修正**：`_hb_eligible_old_candidates` 曾把 `started_at_epoch`（Cocoa 纪元 2001 起）当 Unix 用 → prep eligible 误含 06:09 播过的《你比从前快乐》（6 首）；改用 ISO `started_at` 后 = 十年/江南/光年之外/晴天/演员（5 首 5 歌手；`prep_old_pool` 仍 true）；manifest 已重生成。
