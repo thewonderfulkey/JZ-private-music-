@@ -1,6 +1,6 @@
 # M7 片 2 真机走查清单（心动模式：切模式/理由/五路信号/滑杆两端/不感兴趣/队列/锁屏接续/断网降级/冷启动/回归）
 
-> 状态：**v1.1 真机段完成（2026-12-18 20:46；被验代码 `0ce2b1c2` 未改）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8 契约/标识/缺口/停止线）拆成可直接照跑的轮次、场景、快照、录屏与机器判据；`tools/dev/evidence_v3.py` 的 `device/heartbeat` entry 逐项核本清单 §5 的 checks（**53 项**；真机前 56 项，去掉 h5_gap_normal/h5_manual_titles/h5_diag 三项，见 §8.3）。**真机执行结果见 §8**：`evidence/v3-M7/manifest.json` 8 criteria 全 ok、`device/heartbeat` 53 checks 全 true；真机口径/缺口见 §8.3/§8.4；独立裁判：第一轮 FAIL（`judge-s2-attempt1-FAIL.md`），按 MUST_FIX 修正后送复审（最终以 `judge-s2.md` 为准）。
+> 状态：**v1.1 真机段完成（2026-12-18 20:46；被验代码 `0ce2b1c2` 未改）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8 契约/标识/缺口/停止线）拆成可直接照跑的轮次、场景、快照、录屏与机器判据；`tools/dev/evidence_v3.py` 的 `device/heartbeat` entry 逐项核本清单 §5 的 checks（**53 项**；真机前 56 项，去掉 h5_gap_normal/h5_manual_titles/h5_diag 三项，见 §8.3）。**真机执行结果见 §8**：`evidence/v3-M7/manifest.json` 8 criteria 全 ok、`device/heartbeat` 53 checks 全 true；真机口径/缺口见 §8.3/§8.4；独立裁判：三轮盲审后 **PASS（MUST_FIX 无）**（`judge-s2.md`；前两轮 FAIL 存档 `judge-s2-attempt1-FAIL.md`/`judge-s2-attempt2-FAIL.md`）。
 > 目标：按 `docs/dev/v3-M7-plan.md` §1.1 S2-1~S2-14，用一台真机把心动全链逐条取证（FR-HB-001~008、FR-PLAY-005/007、FR-SET-008、D-06；相邻面：四模式/队列/播放/搜索/收藏/下载/设置/识曲回归）。
 > 真机：iPhone 15（iOS 27.2.1）；被验包 = **下一段由 lead 指定被验 commit 的 CI 未签名包**（`tools/dev/ci_fetch_v3.py --sha <被验 commit> --round v3-M7 --require-success` → 全能签签名 → 安装，**保留旧数据**；包版本预计仍 2.5.0(1)）。**被验 commit / CI run / 包名在真机开始前回填 §7。**
 > 设备操作串行：全部 `--lease lead-mtc`；同一时间只跑一个 `mtc_runner`；每轮先 `device_kill_app.py`（除本清单明确写「不杀 App」的 h7 衔接与机主手动段）。
@@ -547,7 +547,7 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 | 真机前就绪（历史） | checklist v1.0；23 个 `M7_HB_*.json`；`device_heartbeat_evidence.py`（`--selftest` 29 PASS）；`evidence_v3.py` `device/heartbeat`（真机前 56 checks → 真机后 **53 checks**）；`m7_s2_evidence_selftest.py`（真机后 62 PASS） | 本段文件 |
 | 真机证据 / manifest | **已完成**：真机轮次 **22 个 runs** 全 PASS（h7_cold/prep 7/7、h7_cold 33/33、prep p1..p6、h4/b 41/41、h4/a 38/38、h1 34/34、h1/relaunch 5/5、h2 29/29、h3 27/27、h3/restart 6/6、h3/restore 5/5、h3/restart2 6/6、h5/setup 11/11、h6/setup 17/17、h6/diag 7/7、h8 31/31、cleanup 36/36）；`manifest.json` **8 criteria 全 ok**、`device/heartbeat` ok=true（**53 checks 全 true**、issues=[]）；device/heartbeat 截图 864 张（manifest 顶层 screenshots 3031 张含旧 S1/M6 与失败 attempt 2167 张，非本片）；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`）；`first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time` | `evidence/v3-M7/manifest.json`、`device/heartbeat/**` |
 | 独立裁判 | `evidence/v3-M7/judge-s2.md`（盲审；结论见 §8.5） | `judge-s2.md` |
-| 交接 | M7 片 2 心动：判据全过；第一轮裁判 FAIL→按 MUST_FIX 修正→复审（最终以 `judge-s2.md` 为准）；下一片 M7 片 3 助眠（未开始） | `docs/dev/v3-M7-plan.md` |
+| 交接 | M7 片 2 心动：三轮盲审 PASS（`judge-s2.md`；无 MUST_FIX）→ 交付完毕；下一片 M7 片 3 助眠（未开始） | `docs/dev/v3-M7-plan.md` |
 
 ## 8 真机执行结果与新增发现（2026-12-18 真机段回填）
 
@@ -616,8 +616,8 @@ py -3.14 tools/dev/device_heartbeat_evidence.py --gap-json evidence/v3-M7/device
 ### 8.5 证据包与裁判
 
 - manifest：`evidence/v3-M7/manifest.json`（生成命令见 §8.2）；criteria 8 条全 ok；`device/heartbeat.checks` **53 项全 true**；`runs` **22 个**全 PASS；`unverified` **4 条**（h5 gap/歌名、h5 诊断环、h7 冷启动窗口重置偏差、h4b 旧爱池 48h 重置偏差）；device/heartbeat 截图 864 张（manifest 顶层 screenshots 3031 张另含旧 S1/M6 与失败 attempt 等 2167 张，不属本片 checks）；录屏 `manual/H6.mov`（15,447,245 B，sha256 `a4b6f66b…`，与 `h6/gap-report.json.video_sha256` 一致）；`first_captured_at` = 2026-12-18T13:48:51+08:00 ≥ commit_time 2026-12-18T00:37:12+08:00。
-- `judge-s2-request.md` 已按真机事实回填。独立裁判：**第一轮 FAIL**（`judge-s2-attempt1-FAIL.md`：阻断 ① h4b 事件链/48h 口径未登记、② h7 冷启动窗口重置未登记、③ 文档先写「裁判 PASS」；另 7 条数字/归因修正）→ 已按 MUST_FIX 全部修正（§8.1 数字、§8.3 #9/#14/#15/#16、§8.4；manifest 重生成，仅改证据侧预检与披露，未动原始证据/被验代码）→ 送第二轮盲审，结论见 `judge-s2.md`。
-- 交付状态：判据全过；**最终以 `judge-s2.md` 判决为准**（第一轮 FAIL→修正→复审）。
+- `judge-s2-request.md` 已按真机事实回填。独立裁判三轮盲审：**第一轮 FAIL**（`judge-s2-attempt1-FAIL.md`：3 阻断——h4b 事件链/48h 口径未登记、h7 冷启动窗口重置未登记、文档先写「裁判 PASS」；另 7 条数字/归因）→ 修正；**第二轮 FAIL**（`judge-s2-attempt2-FAIL.md`：仅 5 条文档一致性 MUST_FIX；无证据/判据阻断）→ 修正；**第三轮 PASS（MUST_FIX 无）**（`judge-s2.md`）。
+- 交付状态：**判据全过 + 裁判 PASS**（M7 片 2 心动交付完毕；被验代码 `0ce2b1c2` 未改）。
 
 ### 8.6 复跑/交接提示（下一段）
 

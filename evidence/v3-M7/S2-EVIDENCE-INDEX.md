@@ -1,6 +1,6 @@
 # M7 片 2（心动模式）证据索引（2026-12-18 真机段定稿）
 
-> 状态：**真机段完成（2026-12-18；判据全过；裁判第一轮 FAIL→按 MUST_FIX 修正→复审）**——真机 **22 runs** 全 PASS、`manifest.json` 8 criteria 全 ok、`device/heartbeat` 53 checks 全 true（`unverified` 4 条：h5 gap/歌名、h5 诊断环、h7 窗口重置偏差、h4b 48h 重置偏差）；独立裁判第一轮 `judge-s2-attempt1-FAIL.md` = FAIL（3 阻断：h4b 事件链/48h 口径未登记、h7 重置未登记、文档先写裁判 PASS），已全部修正，最终结论以 `judge-s2.md` 为准。本文件只覆盖 S2；**不动 S1 证据**（`S1-EVIDENCE-INDEX.md`、`judge-s1*.md` 属 S1）。
+> 状态：**已交付（2026-12-18；判据全过 + 裁判 PASS）**——真机 **22 runs** 全 PASS、`manifest.json` 8 criteria 全 ok、`device/heartbeat` 53 checks 全 true（`unverified` 4 条：h5 gap/歌名、h5 诊断环、h7 窗口重置偏差、h4b 48h 重置偏差）；独立裁判三轮盲审：第一轮 FAIL（3 阻断：h4b 事件链/48h 口径未登记、h7 重置未登记、文档先写裁判 PASS）→ 第二轮 FAIL（仅 5 条文档一致性）→ **第三轮 PASS（MUST_FIX 无）**（`judge-s2.md`）。本文件只覆盖 S2；**不动 S1 证据**（`S1-EVIDENCE-INDEX.md`、`judge-s1*.md` 属 S1）。
 > 被验代码：**`0ce2b1c2`**（分支 `v3/m5-library`；`9ee0b97e` S2 代码 + `0ce2b1c2` 仅 CI 截图导出；CI run `#71` 四 job 全绿；commit_time 2026-12-18 00:37:12 +0800）。被验 commit 后 `git diff --name-only 0ce2b1c2..HEAD -- ios-v3/ ios/` 为空（真机段证据/工具/文档提交只在 `tools/dev/`、`docs/`、`evidence/`）。
 > 判据：`docs/dev/v3-M7-plan.md` §0.2 T1–T11、§1.1 S2-1~S2-14、§8；真机清单 `docs/dev/v3-M7-S2-device-checklist.md` v1.1（§8 真机回填）；判决标准 `tools/dev/judge-v3.md`「M7 片 2 心动」段；裁判请求 `judge-s2-request.md`；裁判 `judge-s2.md`；追溯 `docs/requirements/FR-TRACE.md` M7 片 2 段。
 > 真机证据目录：`evidence/v3-M7/device/heartbeat/{pre,h7_cold,prep,h4,h1,h2,h3,h5,h6,h8,cleanup,post,manual}/`；g25 日志 `evidence/v3-M7/g25-heartbeat-drill.log`；成品 `manifest.json`。
@@ -15,7 +15,7 @@
 | 真机 `device/heartbeat` | **ok=true；53 checks 全 true；runs 22 个全 PASS；issues=[]；unverified 4 条；device/heartbeat 截图 864 张（manifest 顶层 screenshots 3031 张含旧 S1/M6 与失败 attempt 等 2167 张非本片）；first_captured_at=2026-12-18T13:48:51+08:00 ≥ commit_time=2026-12-18T00:37:12+08:00；last_captured_at=2026-12-18T20:46:34+08:00** | `manifest.json` |
 | 真机录屏 | `manual/H6.mov`（15,447,245 B；sha256 `a4b6f66b3d479f6d85b912d541ad75110f46a604793b271142eed5d63f190933`；= `h6/gap-report.json.video_sha256`） | 文件 + `h6/gap-report.json` |
 | 真机缺口（unverified，4 条） | ① h5 gap ≤2s / 锁屏歌名 OCR（iPhone 锁屏停录；老板选 B）；② h5 诊断环 picks/fallback/coldstart（锁屏 47 分钟后进程重启清空；老板选 A）；③ h7 冷启动窗口（真机重置偏差，老板 13:59:44 选 A）；④ h4b 旧爱池 48h 新鲜度（真机重置偏差，老板 14:48:05 选 A） | `manifest.json` 的 `unverified`、checklist §8.4 |
-| 独立裁判 | 第一轮 `judge-s2-attempt1-FAIL.md`：FAIL（3 阻断 + 7 条数字/归因修正）→ 已按 MUST_FIX 修正 → 第二轮 `judge-s2.md`（最终结论以此为准） | `judge-s2-attempt1-FAIL.md`、`judge-s2.md` |
+| 独立裁判 | `judge-s2.md`：**PASS（MUST_FIX 无）**（三轮：attempt1 FAIL 3 阻断 → attempt2 FAIL 仅文档一致性 → 第三轮 PASS） | `judge-s2.md`、`judge-s2-attempt1-FAIL.md`、`judge-s2-attempt2-FAIL.md` |
 | 真机口径变更/发现（不改产品） | 16 条（含 3 条为裁判第一轮 MUST_FIX 后补充：h7 重置授权、h4b 重置授权、eligible 纪元修复）：h7 seed 单曲队列、pre 事件、h3 状态口径、h5 不录屏、h5 去 diag、诊断复制文本、坐标/输入、h6 临时删《演员》下载、H6 OCR 容错、H6 diag 不杀进程、h8 playback.mode 口径、legacy Music 计数口径、cleanup 顺序/坐标、h7 窗口重置（老板 13:59:44 选 A）、h4b 48h 重置（老板 14:48:05 选 A）、eligible 纪元修复 | checklist §8.3 |
 
 ## 1 交付物（逐项）
@@ -29,7 +29,7 @@
 | evidence entry | `tools/dev/evidence_v3.py` | `device_heartbeat_entry`（**53 checks**，真机后去 h5 三项 + 口径修正）+ `--device-slices heartbeat`；S1/M6 entry 未动 |
 | entry 自测 | `tools/dev/m7_s2_evidence_selftest.py` | 62 PASS（合成夹具全绿、坏例必红、main() 合成 manifest、真实仓库既有 entry 回归） |
 | 本索引 | `evidence/v3-M7/S2-EVIDENCE-INDEX.md` | 本文件（定稿） |
-| 裁判请求 / 裁判 | `evidence/v3-M7/judge-s2-request.md`、`judge-s2-attempt1-FAIL.md`、`judge-s2.md` | 请求已回填真机事实（含 4 条 unverified 与重置披露）；第一轮 FAIL → 修正 → 复审 |
+| 裁判请求 / 裁判 | `evidence/v3-M7/judge-s2-request.md`、`judge-s2-attempt1-FAIL.md`、`judge-s2-attempt2-FAIL.md`、`judge-s2.md` | 请求已回填真机事实（含 4 条 unverified 与重置披露）；三轮盲审最终 PASS（MUST_FIX 无） |
 | 成品 manifest | `evidence/v3-M7/manifest.json` | `--code-sha 0ce2b1c2 --device-slices heartbeat --ci-run-json ci/run.json --ci-jobs-json ci/jobs.json`；8 criteria 全 ok |
 
 ## 2 真机轮次与证据对照（2026-12-18 实测）
