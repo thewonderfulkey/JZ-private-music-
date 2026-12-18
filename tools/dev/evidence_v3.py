@@ -1558,8 +1558,8 @@ def _titles_match(ocr_title, actual_title) -> bool:
 
 
 def _hb_ocr_titles_match(ocr_title, actual_title) -> bool:
-    """H6 预取标题 OCR 容错：正常走 _titles_match；等长且仅 1 字之差（如 三嘎三日/三暝三日）也认。
-    真机 RapidOCR 对“暝/膜/嘎”稳定误读；up1/up2 仍必须与队列新增的末两首对应，功能判据不放松。"""
+    """标题 OCR 1 字容错：正常走 _titles_match；等长且仅 1 字之差也认（真机 h7 出现《三暝三日》→“三嘎三日”）。
+    h6 的 up1/up2 仍必须与队列新增的末两首对应，功能判据不放松（h6 实际 up1/up2=窗外/屋顶，OCR 正常）。"""
     if _titles_match(ocr_title, actual_title):
         return True
     left, right = _norm_title(ocr_title), _norm_title(actual_title)
@@ -2287,9 +2287,16 @@ def _hb_eligible_old_candidates(snapshot: dict) -> list[dict]:
     played: dict[str, float] = {}
     for event in hb.get("events") or []:
         track_id = str(event.get("track_id", ""))
-        epoch = event.get("started_at_epoch")
-        if track_id and isinstance(epoch, (int, float)):
-            played[track_id] = max(played.get(track_id, 0.0), float(epoch))
+        # 2026-12-18 真机核对：快照里的 `started_at_epoch` 是 Cocoa 参考纪元（2001-01-01）秒数，
+        # 不是 Unix epoch（两者差 978307200）；直接拿它和 captured_at 比会让所有曲目都像「没播过」。
+        # 这里优先用 ISO `started_at`，缺省时把 Apple 纪元换算成 Unix。
+        when = _parse_captured(event.get("started_at"))
+        if when is None:
+            raw_epoch = event.get("started_at_epoch")
+            if isinstance(raw_epoch, (int, float)):
+                when = datetime.fromtimestamp(float(raw_epoch) + 978307200.0, tz=timezone.utc)
+        if track_id and when is not None:
+            played[track_id] = max(played.get(track_id, 0.0), when.timestamp())
     captured = _parse_captured(snapshot.get("captured_at"))
     captured_epoch = captured.timestamp() if captured else 0.0
     seen: set[str] = set()
@@ -2709,8 +2716,8 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     h6_not_wrapped = bool(h6_last_title) and not _titles_match(h6_last_title, h6_first_title) \
         and _hb_ocr_titles_match(h6_up2 or "___", h6_last_title)
     # up1 被 next2 关闭 → 进 events；up2 是当前曲（末尾停住/杀 App 时 open 事件不落盘）→ 进 recent。
-    # 2026-12-18 真机 OCR 备注：RapidOCR 把《三暝三日》稳定误读为“三膜三日/三嘎三日”，
-    # 因此 up1 的“已播”以 setup 队列新增的末两首 + 新事件/recent 派生校验；up2 仍与 OCR 对齐。
+    # 2026-12-18 真机 OCR 备注：RapidOCR 偶发 1 字误读（h7 出现《三暝三日》→“三嘎三日”；h6 的 up1/up2=窗外/屋顶 OCR 正常）。
+    # 为防同类误读：up1/up2 的“已播”以 setup 队列新增的末两首 + 新事件/recent 派生校验；OCR 标题仅作 1 字容错对齐。
     h6_queue_added = h6_queue_after[len(h6_queue_before):]
     h6_prefetched_up1 = h6_queue_added[0] if len(h6_queue_added) >= 2 else ""
     h6_prefetched_up2 = h6_queue_added[-1] if len(h6_queue_added) >= 2 else ""
@@ -3147,9 +3154,10 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
     return {
         "id": "device/heartbeat",
         "command": ("tools/dev/mtc_runner.py（M7_HB_H7A/H7/PREP1..6/H4B/H4A/H1/H1_RELAUNCH/H2/H3"
-                    "/H3_RESTART/H3_RESTORE/H3_RESTART2/H5_SETUP/H5_DIAG/H6_SETUP/H6_DIAG/H8/CLEANUP）"
-                    " + tools/dev/device_heartbeat_evidence.py（--snapshot-json / --diag-ocr-json / --gap-json）"
-                    " + tools/dev/discover_manual_verify.py（h5/h6 机主录屏）"
+                    "/H3_RESTART/H3_RESTORE/H3_RESTART2/H5_SETUP/H6_SETUP/H6_DIAG/H8/CLEANUP；"
+                    "h6 diag=keep_existing（不杀进程）；cleanup 首跑失败→ M7_HB_CLEANUP_CONT 续跑）"
+                    " + tools/dev/device_heartbeat_evidence.py（--snapshot-json / --diag-ocr-json / --diag-text-json / --gap-json）"
+                    " + tools/dev/discover_manual_verify.py（h6 机主录屏）"
                     " + tools/dev/phone_latest_recording.py（取录屏）"
                     " + tools/dev/device_discover_evidence.py --clean-cache（cleanup）"),
         "ok": not issues and all(checks.values()),
@@ -3239,7 +3247,7 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
                "upcoming": [h6_up1, h6_up2], "fav0": h6_setup_fav,
                "prefetched_titles_from_queue": [h6_prefetched_up1, h6_prefetched_up2],
                "up1_ocr": h6_up1, "up2_ocr": h6_up2,
-               "ocr_note": "RapidOCR 将《三暝三日》误读为“三膜三日/三嘎三日”；up1/up2 以队列新增末两首+事件/recent 派生校验，OCR 标题仅按 1 字容错对齐",
+               "ocr_note": "RapidOCR 偶发 1 字误读（h7 出现《三暝三日》→“三嘎三日”；h6 的 up1/up2=窗外/屋顶 OCR 正常）；up1/up2 以队列新增末两首+事件/recent 派生校验，OCR 标题仅按 1 字容错对齐",
                "downloads_before": downloads(h6_before).get("completed_count"),
                "media_cache_before": h6_media,
                "events_delta": len(h6_new_events), "recent_delta": h6_recent_delta,
@@ -3254,8 +3262,26 @@ def device_heartbeat_entry(root: Path, evidence: Path) -> dict:
                     "removed": len(clean_cache.get("removed") or []),
                     "post_share": post_share},
         "manual_videos": video_rows,
-        # 老板拍板-B 的未验缺口（不是 PASS）：h5 锁屏曲间 gap 与锁屏歌名录制因 iOS 锁屏停止系统录屏而无法取证。
+        # 未验项/真机重置偏差（不是 PASS，也不冒充干净通过）：h5 录屏类缺口（老板 2026-12-18 B/A）
+        # + h7/h4b 两次「清 v3 HeartbeatState 后重跑」（老板批准 A，旧 attempt 归档保留）。
         "unverified": [
+            {
+                "check": "h4b 旧爱池 48h 新鲜度（真机重置偏差，老板批准）",
+                "reason": "h4b 首跑（device/h4b-attempt1-diag-miss，14:43:35 +0800，events 26）真机动作 41/41 全过，"
+                          "但诊断截图 18 屏漏 2 条 pick（App 已杀，内存诊断环丢失）；重跑需旧爱池可用，"
+                          "老板 2026-12-18 14:48:05 选 A：清 v3 Data/HeartbeatState.json 主+.bak 后重跑 h4b（只动 v3 状态，不碰旧版/产品）。"
+                          "后果：attempt1 已播的 十年/晴天/演员 在重跑时重新进入 oldLove 池 → h4b 的 oldLove=3/6 是「重置后旧爱池」的结果，"
+                          "不等同于完整 48h 新鲜度窗口下首次规划；h4b 诊断/快照本身一致（picks_total=7、第 1 首 recall、pos2/4/5 为下载理由）。"
+                          "该偏差登记为未验口径（不作为干净 PASS 背书）；attempt1 已归档保留。",
+            },
+            {
+                "check": "h7 冷启动窗口（真机重置偏差，老板批准）",
+                "reason": "h7 首跑（device/h7_cold-attempt1-chart-seed，13:55，events 6/recent 7/队列 chart 26 首）因 T4 已在队列硬排除"
+                          "与整列热榜 seed 冲突判 30/33；老板 2026-12-18 13:59:44 选 A：改单曲收藏 seed（不改产品），"
+                          "用 App 界面恢复 1 首收藏、清最近/搜索、模式回列表循环，并授权删一次 v3 HeartbeatState 主+.bak 后重跑 h7（14:09 起）。"
+                          "后果：最终 h7_cold/before 是重置后的单窗口（before events=0/recent=1/favorites=0/单曲队列），硬条件成立但依赖该重置；"
+                          "旧 attempt 归档保留；h7 冷启动判据不以「不可重跑、事件无法清」背书。",
+            },
             {
                 "check": "h5 gap ≤2s / 锁屏歌名录制",
                 "reason": "iPhone 锁屏后系统屏幕录制停止（平台限制）；老板 2026-12-18 选 B："

@@ -1,6 +1,6 @@
 {
   "round": "v3-M7",
-  "generated_at": "2026-12-18T12:48:15+00:00",
+  "generated_at": "2026-12-18T13:14:30+00:00",
   "git": {
     "commit": "0ce2b1c2",
     "commit_time": "2026-12-18T00:37:12+08:00",
@@ -3185,6 +3185,8 @@
       "tools/dev/mtc_probe.py",
       "tools/dev/mtc_runner.py",
       "tools/dev/out/session-digest.json",
+      "tools/dev/phone_driver.py",
+      "tools/dev/phone_tool.py",
       "tools/dev/qn_sign.py",
       "tools/dev/record_search_fixtures.py",
       "tools/dev/scenarios/mtc/I02.json",
@@ -3269,6 +3271,7 @@
       "tools/dev/scenarios/mtc/M6_DISC_S2_CLEANUP.json",
       "tools/dev/scenarios/mtc/M6_DISC_S2_PROBE.json",
       "tools/dev/scenarios/mtc/M7_HB_CLEANUP.json",
+      "tools/dev/scenarios/mtc/M7_HB_CLEANUP_CONT.json",
       "tools/dev/scenarios/mtc/M7_HB_H1.json",
       "tools/dev/scenarios/mtc/M7_HB_H1_RELAUNCH.json",
       "tools/dev/scenarios/mtc/M7_HB_H2.json",
@@ -3592,7 +3595,7 @@
     },
     {
       "id": "device/heartbeat",
-      "command": "tools/dev/mtc_runner.py（M7_HB_H7A/H7/PREP1..6/H4B/H4A/H1/H1_RELAUNCH/H2/H3/H3_RESTART/H3_RESTORE/H3_RESTART2/H5_SETUP/H5_DIAG/H6_SETUP/H6_DIAG/H8/CLEANUP） + tools/dev/device_heartbeat_evidence.py（--snapshot-json / --diag-ocr-json / --gap-json） + tools/dev/discover_manual_verify.py（h5/h6 机主录屏） + tools/dev/phone_latest_recording.py（取录屏） + tools/dev/device_discover_evidence.py --clean-cache（cleanup）",
+      "command": "tools/dev/mtc_runner.py（M7_HB_H7A/H7/PREP1..6/H4B/H4A/H1/H1_RELAUNCH/H2/H3/H3_RESTART/H3_RESTORE/H3_RESTART2/H5_SETUP/H6_SETUP/H6_DIAG/H8/CLEANUP；h6 diag=keep_existing（不杀进程）；cleanup 首跑失败→ M7_HB_CLEANUP_CONT 续跑） + tools/dev/device_heartbeat_evidence.py（--snapshot-json / --diag-ocr-json / --diag-text-json / --gap-json） + tools/dev/discover_manual_verify.py（h6 机主录屏） + tools/dev/phone_latest_recording.py（取录屏） + tools/dev/device_discover_evidence.py --clean-cache（cleanup）",
       "ok": true,
       "issues": [],
       "runs": {
@@ -4288,12 +4291,10 @@
           "江南",
           "光年之外",
           "晴天",
-          "你比从前快乐",
           "演员"
         ],
         "eligible_old_artists": [
           "G.E.M.邓紫棋",
-          "吴宗宪",
           "周杰伦",
           "林俊杰",
           "薛之谦",
@@ -5028,7 +5029,7 @@
         ],
         "up1_ocr": "窗外",
         "up2_ocr": "屋顶",
-        "ocr_note": "RapidOCR 将《三暝三日》误读为“三膜三日/三嘎三日”；up1/up2 以队列新增末两首+事件/recent 派生校验，OCR 标题仅按 1 字容错对齐",
+        "ocr_note": "RapidOCR 偶发 1 字误读（h7 出现《三暝三日》→“三嘎三日”；h6 的 up1/up2=窗外/屋顶 OCR 正常）；up1/up2 以队列新增末两首+事件/recent 派生校验，OCR 标题仅按 1 字容错对齐",
         "downloads_before": 2,
         "media_cache_before": 4,
         "events_delta": 3,
@@ -5076,6 +5077,14 @@
         }
       },
       "unverified": [
+        {
+          "check": "h4b 旧爱池 48h 新鲜度（真机重置偏差，老板批准）",
+          "reason": "h4b 首跑（device/h4b-attempt1-diag-miss，14:43:35 +0800，events 26）真机动作 41/41 全过，但诊断截图 18 屏漏 2 条 pick（App 已杀，内存诊断环丢失）；重跑需旧爱池可用，老板 2026-12-18 14:48:05 选 A：清 v3 Data/HeartbeatState.json 主+.bak 后重跑 h4b（只动 v3 状态，不碰旧版/产品）。后果：attempt1 已播的 十年/晴天/演员 在重跑时重新进入 oldLove 池 → h4b 的 oldLove=3/6 是「重置后旧爱池」的结果，不等同于完整 48h 新鲜度窗口下首次规划；h4b 诊断/快照本身一致（picks_total=7、第 1 首 recall、pos2/4/5 为下载理由）。该偏差登记为未验口径（不作为干净 PASS 背书）；attempt1 已归档保留。"
+        },
+        {
+          "check": "h7 冷启动窗口（真机重置偏差，老板批准）",
+          "reason": "h7 首跑（device/h7_cold-attempt1-chart-seed，13:55，events 6/recent 7/队列 chart 26 首）因 T4 已在队列硬排除与整列热榜 seed 冲突判 30/33；老板 2026-12-18 13:59:44 选 A：改单曲收藏 seed（不改产品），用 App 界面恢复 1 首收藏、清最近/搜索、模式回列表循环，并授权删一次 v3 HeartbeatState 主+.bak 后重跑 h7（14:09 起）。后果：最终 h7_cold/before 是重置后的单窗口（before events=0/recent=1/favorites=0/单曲队列），硬条件成立但依赖该重置；旧 attempt 归档保留；h7 冷启动判据不以「不可重跑、事件无法清」背书。"
+        },
         {
           "check": "h5 gap ≤2s / 锁屏歌名录制",
           "reason": "iPhone 锁屏后系统屏幕录制停止（平台限制）；老板 2026-12-18 选 B：只锁屏播 6 首，用 App 状态（心跳事件/最近播放/播放快照）验证，gap 与录屏证据登记为未验，不作为 PASS。"
