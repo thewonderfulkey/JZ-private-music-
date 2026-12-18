@@ -858,10 +858,18 @@ final class SleepUITests: XCTestCase {
     private func openLibraryMenu() {
         let menu = libraryMenuButton()
         XCTAssertTrue(menu.waitForExistence(timeout: 10), "没有「下载与存储」菜单 sleep.library.menu")
-        menu.tap()
+        // SwiftUI 工具栏 Menu 的 AX 元素在 `tap()` 时会被 XCUITest 先做 AXScrollToVisible，
+        // 实测报 kAXErrorCannotComplete（run #75 两条用例因此红）；按钮就在工具栏可见区，
+        // 按可见中心点按，避免对工具栏元素做 AX 滚动。
+        tapVisibleCenter(menu)
         XCTAssertTrue(waitUntil(timeout: 8) {
             self.dialogOrMenuItem(containing: "清理播放缓存").exists
         }, "下载菜单没弹出（找不到「清理播放缓存」）")
+    }
+
+    /// 点可见元素中心：用于工具栏 `Menu` 与系统菜单项（`tap()` 会触发无效的 AX 滚动）。
+    private func tapVisibleCenter(_ target: XCUIElement) {
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     /// 菜单/对话框里的条目：先在按钮里按文案找，找不到再放宽到任意元素。
@@ -875,13 +883,13 @@ final class SleepUITests: XCTestCase {
     private func tapLibraryItem(identifier: String, labelContaining text: String) {
         let byID = app.buttons[identifier]
         if byID.waitForExistence(timeout: 1.5) {
-            byID.tap()
+            tapVisibleCenter(byID)
             settle(0.6)
             return
         }
         let item = dialogOrMenuItem(containing: text)
         XCTAssertTrue(item.waitForExistence(timeout: 6), "下载菜单里找不到「\(text)」")
-        item.tap()
+        tapVisibleCenter(item)
         settle(0.6)
     }
 
