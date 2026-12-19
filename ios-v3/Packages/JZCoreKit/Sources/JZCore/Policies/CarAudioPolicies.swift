@@ -8,34 +8,29 @@ public enum CarAudioAction: Equatable, Sendable {
     case playHot
 }
 
-/// 车机自动播放的纯规则（K6）：只决定「做什么」，不执行播放、不碰 I/O。
+/// 车机自动播放的纯规则（K6，M8-S1 r2）：只决定「做什么」，不执行播放、不碰 I/O。
 ///
-/// 复用既有单一来源，不写第二套阈值：
+/// 复用既有单一来源，不写第二套门槛：
 /// - 车机判定：`AudioRoute.isCarLike`（车机 + 蓝牙；USB/外放/耳机/AirPlay/unknown 不触发）；
-/// - 断点可续：`PlaybackRestoreRules.shouldResume`（播过 ≥3s、离结尾 ≥8s、上轮非自然播完）；
-/// - 阈值：`PlaybackPolicies.resumeMinPositionSeconds` / `resumeMinRemainingSeconds`。
+/// - 当前曲记忆：`PlaybackMemoryRules.isRestorable`（只要起播过，队列/下标有效就记住，不再看进度门槛）。
 public enum CarAudioRules {
     /// 决策顺序（K6）：
     /// 1. 开关关 / 非车机蓝牙 → `.none`；
     /// 2. 正在取源/加载/播放（`phase.isActive`）→ `.none`（不打断正在放的歌）；
-    /// 3. 已有当前曲（暂停续播 / 失败重试）→ `.playCurrent`；
-    /// 4. 断点快照可续 → `.restore(snapshot)`；
-    /// 5. 其余 → `.playHot`（热门整列兜底，由协调器负责空/失败只记诊断）。
+    /// 3. 已有当前曲（含暂停/失败/重开恢复的暂停曲）→ `.playCurrent`；
+    /// 4. 无当前曲但有有效记忆快照 → `.restore(snapshot)`（协调器恢复后接着播）；
+    /// 5. 无任何历史 → `.playHot`（热门整列兜底，由协调器负责空/失败只记诊断）。
     public static func action(enabled: Bool, phase: PlaybackPhase, hasCurrentTrack: Bool,
                               route: AudioRoute, snapshot: PlaybackSnapshot?) -> CarAudioAction {
         guard enabled, route.isCarLike else { return .none }
         guard !phase.isActive else { return .none }
         if hasCurrentTrack { return .playCurrent }
-        if let snapshot, canResume(snapshot) { return .restore(snapshot) }
+        if let snapshot, canRestore(snapshot) { return .restore(snapshot) }
         return .playHot
     }
 
-    /// 快照是否可续：队列非空、index 合法、且满足 `PlaybackRestoreRules.shouldResume` 三条件。
-    public static func canResume(_ snapshot: PlaybackSnapshot) -> Bool {
-        guard !snapshot.items.isEmpty else { return false }
-        guard snapshot.index >= 0, snapshot.index < snapshot.items.count else { return false }
-        return PlaybackRestoreRules.shouldResume(position: snapshot.position,
-                                                 duration: snapshot.duration,
-                                                 completedNaturally: snapshot.completedNaturally)
+    /// 快照是否可恢复：队列非空、index 合法（`PlaybackMemoryRules.isRestorable` 唯一口径）。
+    public static func canRestore(_ snapshot: PlaybackSnapshot) -> Bool {
+        PlaybackMemoryRules.isRestorable(snapshot)
     }
 }

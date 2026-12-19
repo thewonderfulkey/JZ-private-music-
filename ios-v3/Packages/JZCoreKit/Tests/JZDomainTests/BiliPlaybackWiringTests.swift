@@ -214,6 +214,11 @@ final class BiliPlaybackWiringTests: XCTestCase {
         let engine = makePlaybackEngine(audio: audio, streams: streams, seeds: seeds,
                                         snapshots: snapshots)
         await engine.start()
+        let paused = await engine.snapshot()
+        XCTAssertEqual(paused.phase, .paused, "恢复为暂停态，先不取流")
+        XCTAssertEqual(paused.currentItem, rows[1])
+        XCTAssertEqual(paused.position, 30)
+        await engine.send(.command(.play))
         await waitFor { await streams.targets.count == 1 }
 
         let targets = await streams.targets

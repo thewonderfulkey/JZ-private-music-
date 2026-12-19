@@ -347,11 +347,12 @@ public actor PlaybackEngine: PlaybackControlling {
         // 清空只由用户主动 stop 走 .clearSnapshot。
         guard let queue = state.queue, state.currentItem != nil else { return }
         let ahead = min(queue.count, state.index + 1 + PlaybackPolicies.snapshotAheadLimit)
+        let atEnd = state.duration > 0 && state.position >= state.duration
         let snapshot = PlaybackSnapshot(items: Array(queue.items.prefix(ahead)),
                                         origin: queue.origin, index: state.index,
                                         position: state.position, duration: state.duration,
                                         mode: state.mode, savedAt: Date(),
-                                        completedNaturally: false)
+                                        completedNaturally: state.phase == .paused && atEnd)
         await snapshots.save(snapshot)
     }
 

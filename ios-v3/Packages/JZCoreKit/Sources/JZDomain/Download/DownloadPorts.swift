@@ -68,10 +68,8 @@ public protocol DownloadFilePort: Sendable {
     func resetSaveLocation() async
 }
 
-/// 完成通知（权限可拒；拒绝不影响下载）。
+/// 完成通知（可选能力；权限/开关只由 `DownloadNotificationCenter` 判定，拒绝/关闭不影响下载）。
 public protocol DownloadNotifying: Sendable {
-    /// 首次入队新任务时异步请求通知权限（K8：`.notDetermined` 才问；不抛、不阻塞下载）。
-    func prepare() async
     func completed(_ item: DownloadItem) async
 }
 

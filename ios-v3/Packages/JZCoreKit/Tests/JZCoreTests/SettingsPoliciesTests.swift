@@ -142,6 +142,24 @@ final class SettingsPoliciesTests: XCTestCase {
                        .string("not-an-int"))
         XCTAssertEqual(SettingsPolicies.clamp(.int(999), for: .heartbeatOldShare), .int(999))
     }
+
+    // MARK: - 下载完成通知（默认关；新旧键唯一映射）
+
+    func testDownloadNotificationsDefaultsOffAndLegacyKeyIsUnique() {
+        XCTAssertEqual(SettingsPolicies.defaultValue(for: .downloadNotifications), .bool(false),
+                       "下载完成通知默认必须关")
+        XCTAssertEqual(SettingsPolicies.legacyKey(for: .downloadNotifications),
+                       "download_notifications",
+                       "新键只映射到一个旧版/唯一键，不复用旧键")
+        XCTAssertEqual(SettingsPolicies.clamp(.bool(true), for: .downloadNotifications),
+                       .bool(true), "布尔开关不夹取")
+
+        let keys = SettingKey.allCases.map { SettingsPolicies.legacyKey(for: $0) }
+        XCTAssertEqual(keys.count, Set(keys).count,
+                       "每个 SettingKey 的旧版键映射必须唯一：\(keys)")
+        XCTAssertEqual(Set(keys).count, SettingKey.allCases.count)
+        XCTAssertTrue(SettingKey.allCases.contains(.downloadNotifications))
+    }
 }
 
 final class LaunchPoliciesTests: XCTestCase {

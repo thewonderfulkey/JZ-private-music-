@@ -45,6 +45,8 @@ final class AppContainer {
     /// M5-S2：下载唯一入口（引擎）与 Feature 侧唯一模型
     let downloadService: any DownloadServing
     let downloads: DownloadModel
+    /// 下载完成通知唯一真值源（设置页开关 + 系统权限；Settings 与 DownloadNotifierLive 共用同一份）
+    let downloadNotifications: DownloadNotificationCenter
     /// M5-S3：下载文件端口（下载与导入共用一份）+ 本地导入/写回唯一入口
     let downloadFiles: DownloadFileWriter
     let localLibraryService: any LocalLibraryServing
@@ -160,8 +162,12 @@ final class AppContainer {
 
         let downloadFiles = DownloadFileWriter(settings: settings, diagnostics: diagnostics)
         self.downloadFiles = downloadFiles
+        let downloadNotifications = Self.makeDownloadNotifications(
+            demo: demo, settings: settings, diagnostics: diagnostics)
+        self.downloadNotifications = downloadNotifications
         let (downloadService, downloadRecords) = Self.makeDownloadService(
             demo: demo, settings: settings, files: files, downloadFiles: downloadFiles,
+            notifications: downloadNotifications,
             streams: qualityStreams, diagnostics: diagnostics, seeds: seedProvider
         )
         self.downloadService = downloadService
@@ -342,6 +348,7 @@ final class AppContainer {
             appVersion: BundleVersionLive(),
             backup: BackupExclusionLive(diagnostics: diagnostics),
             heartbeat: heartbeat.engine,
+            downloadNotifications: downloadNotifications,
             diagnosticsExporter: diagnosticsExporter
         )
         self.settingsModel = settingsModel
@@ -411,9 +418,30 @@ final class AppContainer {
 // M7-S3：静态装配辅助移到同文件 extension，给 `AppContainer` 主类体（G06 ≤400 行）腾出 Sleep/arbiter 接线位置。
 extension AppContainer {
 
+/// 下载完成通知唯一真值源：设置页与 `DownloadNotifierLive` 共用 AppContainer 的同一实例。
+/// demo（仅 DEBUG + `JZ_DEMO=1`）注入恒授权假权限，避免模拟器 UI 用例弹系统通知权限窗；
+/// 真实路径（Release 与 DEBUG 非 demo）注入 `DownloadNotificationPermissionLive`。
+private static func makeDownloadNotifications(demo: Bool, settings: SettingsStore,
+                                              diagnostics: any DiagnosticsPort)
+    -> DownloadNotificationCenter {
+    #if DEBUG
+    let permission: any DownloadNotificationPermissioning
+    if demo {
+        permission = DemoDownloadNotificationPermission()
+    } else {
+        permission = DownloadNotificationPermissionLive()
+    }
+    #else
+    let permission: any DownloadNotificationPermissioning = DownloadNotificationPermissionLive()
+    #endif
+    return DownloadNotificationCenter(settings: settings, permission: permission,
+                                      diagnostics: diagnostics)
+}
+
 private static func makeDownloadService(demo: Bool, settings: SettingsStore,
                                         files: any FileStore,
                                         downloadFiles: DownloadFileWriter,
+                                        notifications: DownloadNotificationCenter,
                                         streams: any QualityStreamServing,
                                         diagnostics: any DiagnosticsPort,
                                         seeds: any TrackSeedProviding)
@@ -432,7 +460,7 @@ private static func makeDownloadService(demo: Bool, settings: SettingsStore,
         records: records,
         network: DownloadNetworkLive(),
         settings: DownloadSettingsAdapter(settings: settings, diagnostics: diagnostics),
-        notifier: DownloadNotifierLive(diagnostics: diagnostics),
+        notifier: DownloadNotifierLive(center: notifications, diagnostics: diagnostics),
         diagnostics: diagnostics,
         seeds: seeds
     )

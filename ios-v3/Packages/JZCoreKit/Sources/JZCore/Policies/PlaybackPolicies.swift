@@ -10,10 +10,6 @@ public enum PlaybackPolicies {
     public static let prefetchMaxAttempts = 2
     /// 预取失败后的重试间隔
     public static let prefetchRetryDelaySeconds: Double = 5
-    /// 断点恢复：至少播过 3 秒（FR-PLAY-012）
-    public static let resumeMinPositionSeconds: Double = 3
-    /// 断点恢复：离结尾至少 8 秒（FR-PLAY-012）
-    public static let resumeMinRemainingSeconds: Double = 8
     /// 快照里当前曲之后最多保留 50 首（FR-PLAY-012）
     public static let snapshotAheadLimit = 50
     /// seek 校验容差

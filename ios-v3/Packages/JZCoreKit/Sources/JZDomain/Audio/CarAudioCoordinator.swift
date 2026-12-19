@@ -17,10 +17,10 @@ public protocol CarAutoPlayReading: Sendable {
 }
 
 /// 车机自动播放协调器（K6/K7；FR-SYS-005 / FR-SET-009）：
-/// 监听车机/蓝牙「新设备接入」→ 读开关/播放状态/断点快照 → `CarAudioRules` 决策 →
-/// 续当前曲（暂停续播/失败重试） / 恢复断点 / 热门整列兜底。
+/// 监听车机/蓝牙「新设备接入」→ 读开关/播放状态/当前曲记忆 → `CarAudioRules` 决策 →
+/// 续当前曲（暂停续播/失败重试） / 恢复记忆并续播 / 无历史时热门整列兜底。
 ///
-/// 约束：不改播放核心、不新增 3s/8s 阈值（规则只在 `CarAudioRules`）、
+/// 约束：不改播放核心、不新增恢复门槛（记忆规则只在 `PlaybackMemoryRules` / `CarAudioRules`）、
 /// 热门只走 `QueueStarter.playAll`（整列，绝不播单曲）、失败/空只记诊断不造假。
 public actor CarAudioCoordinator {
     private let playback: any PlaybackControlling
@@ -97,6 +97,7 @@ public actor CarAudioCoordinator {
             diagnostics.record("car.autoplay:resume", level: .info)
         case .restore(let snapshot):
             await playback.send(.restore(snapshot))
+            await playback.send(.command(.play))
             diagnostics.record("car.autoplay:restore", level: .info)
         case .playHot:
             await playHot()

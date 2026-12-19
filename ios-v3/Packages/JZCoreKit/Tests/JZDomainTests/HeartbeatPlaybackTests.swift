@@ -374,8 +374,14 @@ final class HeartbeatPlaybackTests: XCTestCase {
                                                      hotChart: [hot1, hot2],
                                                      mode: .repeatAll, snapshot: restored)
         await harness.start()
+        let paused = await harness.playback.snapshot()
+        XCTAssertEqual(paused.phase, .paused, "恢复为暂停态，不自动播")
+        XCTAssertEqual(paused.position, 30, "记忆进度保留")
+        let loadedBefore = await harness.audio.loadedURLs
+        XCTAssertTrue(loadedBefore.isEmpty, "重开不自动取流")
+        await harness.playback.send(.command(.play))
         let loaded = await harness.readyLoaded(count: 1, duration: pbSeed.duration)
-        XCTAssertTrue(loaded, "恢复快照起播（position=30 续播）")
+        XCTAssertTrue(loaded, "点播放后恢复快照起播（position=30 续播）")
         let restoredPositions = await harness.audio.loadedPositions
         XCTAssertEqual(restoredPositions, [30], "续播位置来自快照")
 

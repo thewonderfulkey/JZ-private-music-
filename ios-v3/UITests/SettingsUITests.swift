@@ -3,7 +3,7 @@ import CoreGraphics
 
 /// M5 片 4（设置页 11 组）UI 判据：分组/无下线开关、外观重启保留与深色下五 Tab、
 /// 歌词字号与两处缓存清空二次确认、数据清理、iCloud 读回与导出提示、关于页、播放诊断、
-/// 保存位置复用弹层、下载/识曲开关重启保留。
+/// 保存位置复用弹层、下载/识曲/下载完成通知开关重启保留（demo 权限恒授权，不弹系统权限窗）。
 final class SettingsUITests: XCTestCase {
     private var app: XCUIApplication!
     private var cachedTop: CGFloat?
@@ -29,7 +29,8 @@ final class SettingsUITests: XCTestCase {
 
     private let switchIdentifiers = [
         "settings.carAutoPlay", "settings.icloudBackup",
-        "settings.wifiOnlyDownload", "settings.backgroundDownload"
+        "settings.wifiOnlyDownload", "settings.backgroundDownload",
+        "settings.downloadNotifications"
     ]
 
     override func setUp() {
@@ -130,6 +131,13 @@ final class SettingsUITests: XCTestCase {
             case "settings.section.downloads":
                 XCTAssertTrue(reveal("settings.wifiOnlyDownload").exists, "下载组没有仅 Wi-Fi 下载开关")
                 XCTAssertTrue(reveal("settings.backgroundDownload").exists, "下载组没有后台下载开关")
+                let notifications = reveal("settings.downloadNotifications")
+                XCTAssertTrue(notifications.exists, "下载组没有下载完成通知开关")
+                let notificationNote = reveal("settings.downloadNotifications.note")
+                XCTAssertTrue(notificationNote.exists, "下载组缺少下载完成通知说明")
+                XCTAssertTrue(notificationNote.label.contains("系统通知")
+                              || notificationNote.label.contains("系统设置"),
+                              "下载完成通知说明文案不对：\(notificationNote.label)")
                 collectSwitches(into: &seenSwitches)
                 let count = reveal("settings.downloadedCount")
                 XCTAssertTrue(count.exists, "下载组没有已下载数")
@@ -168,7 +176,7 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(sawPlaylistNote, "没检查到歌单说明行")
         XCTAssertTrue(sawHeartbeatSlider, "没检查到心动模式滑杆")
         XCTAssertEqual(seenSwitches, Set(switchIdentifiers),
-                       "设置页开关集合不对（只应有车载/iCloud/仅 Wi-Fi/后台下载）：\(seenSwitches.sorted())")
+                       "设置页开关集合不对（只应有车载/iCloud/仅 Wi-Fi/后台下载/下载完成通知）：\(seenSwitches.sorted())")
         attachScreen("设置页-底部")
     }
 
@@ -640,6 +648,13 @@ final class SettingsUITests: XCTestCase {
         XCTAssertEqual(switchState("settings.wifiOnlyDownload"), false, "仅 Wi-Fi 下载没关掉")
         XCTAssertEqual(switchState("settings.backgroundDownload"), false, "后台下载没关掉")
 
+        // 下载完成通知：默认关；打开只写设置（demo 权限恒授权，不弹系统权限窗）。
+        _ = reveal("settings.downloadNotifications")
+        XCTAssertEqual(switchState("settings.downloadNotifications"), false, "下载完成通知默认应为关")
+        setSwitch("settings.downloadNotifications", on: true)
+        XCTAssertEqual(switchState("settings.downloadNotifications"), true, "下载完成通知没打开")
+        assertNoSystemPermissionAlert()
+
         relaunch()
         openSettings()
         XCTAssertTrue(reveal("settings.carAutoPlay").exists, "重启后找不到车载自动播放开关")
@@ -658,9 +673,16 @@ final class SettingsUITests: XCTestCase {
         XCTAssertEqual(switchState("settings.wifiOnlyDownload"), false, "重启后仅 Wi-Fi 下载没有保留关闭")
         _ = reveal("settings.backgroundDownload")
         XCTAssertEqual(switchState("settings.backgroundDownload"), false, "重启后后台下载没有保留关闭")
+        _ = reveal("settings.downloadNotifications")
+        XCTAssertEqual(switchState("settings.downloadNotifications"), true,
+                       "重启后下载完成通知没有保留打开（demo 权限已授权）")
+        assertNoSystemPermissionAlert()
 
         setSwitch("settings.wifiOnlyDownload", on: true)
         setSwitch("settings.backgroundDownload", on: true)
+        setSwitch("settings.downloadNotifications", on: false)
+        XCTAssertEqual(switchState("settings.downloadNotifications"), false,
+                       "用例收尾应把下载完成通知恢复关闭")
         scrollToTop()
         setSwitch("settings.carAutoPlay", on: true)
         selectSegment(picker: "settings.recognize",
@@ -988,6 +1010,15 @@ final class SettingsUITests: XCTestCase {
     private func hasText(containing text: String) -> Bool {
         let predicate = NSPredicate(format: "label CONTAINS %@", text)
         return app.descendants(matching: .any).matching(predicate).count > 0
+    }
+
+    /// 打开「下载完成通知」不应弹系统通知权限窗（demo 注入恒授权权限；真实路径只在用户打开开关时请求）。
+    private func assertNoSystemPermissionAlert(file: StaticString = #filePath, line: UInt = #line) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 1.2),
+                       "打开下载完成通知开关时弹出了系统权限窗", file: file, line: line)
+        XCTAssertFalse(app.alerts.firstMatch.exists,
+                       "打开下载完成通知开关时弹出了应用内告警窗", file: file, line: line)
     }
 
     private func assertNoRetiredEntries(file: StaticString = #filePath, line: UInt = #line) {

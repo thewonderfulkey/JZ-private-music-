@@ -1,13 +1,20 @@
 import Foundation
 
-/// 恢复条件（FR-PLAY-012）：播过 ≥3s、离结尾 ≥8s、上轮非自然播完。
-public enum PlaybackRestoreRules {
-    public static func shouldResume(position: TimeInterval, duration: TimeInterval,
-                                    completedNaturally: Bool) -> Bool {
-        guard !completedNaturally else { return false }
-        guard position >= PlaybackPolicies.resumeMinPositionSeconds else { return false }
-        guard duration > 0 else { return false }
-        return duration - position >= PlaybackPolicies.resumeMinRemainingSeconds
+/// 当前曲记忆（M8-S1 r2；FR-APP-008 / FR-PLAY-012 / FR-SYS-005）。
+/// - 只要起播过就记住当前曲/队列/进度/模式；重开恢复为暂停态（不自动播）。
+/// - 任何进度（不足 3 秒、接近结尾、自然播完）都算可恢复；只有队列/下标无效才算没有记忆。
+/// - 自然播完的记忆从 0 秒开始；热门只在没有任何有效记忆时兜底。
+public enum PlaybackMemoryRules {
+    public static func isRestorable(_ snapshot: PlaybackSnapshot) -> Bool {
+        guard !snapshot.items.isEmpty else { return false }
+        return snapshot.index >= 0 && snapshot.index < snapshot.items.count
+    }
+
+    public static func restoredPosition(_ snapshot: PlaybackSnapshot) -> TimeInterval {
+        let duration = max(snapshot.duration, 0)
+        if snapshot.completedNaturally { return 0 }
+        if duration > 0, snapshot.position >= duration { return 0 }
+        return max(0, min(snapshot.position, duration > 0 ? duration : snapshot.position))
     }
 }
 

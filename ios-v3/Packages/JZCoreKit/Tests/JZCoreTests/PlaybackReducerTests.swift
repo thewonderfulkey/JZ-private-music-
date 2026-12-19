@@ -414,9 +414,9 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertEqual(state.phase, .playing, "后台不得暂停（FR-SYS-002）")
     }
 
-    // MARK: - 断点恢复（FR-PLAY-012）
+    // MARK: - 当前曲记忆（M8-S1 r2；FR-APP-008 / FR-PLAY-012）
 
-    func testRestoreResumesWhenRulesAllow() {
+    func testRestoreLoadsMemoryAsPausedWithoutResolveOrPlay() {
         var state = PlaybackState.idle()
         let snapshot = PlaybackSnapshot(items: (0..<3).map { track("\($0)") }, origin: .search,
                                         index: 1, position: 30, duration: 200,
@@ -425,25 +425,89 @@ final class PlaybackReducerTests: XCTestCase {
         let effects = reduce(&state, .restore(snapshot))
         XCTAssertEqual(state.index, 1)
         XCTAssertEqual(state.position, 30)
-        XCTAssertTrue(hasResolve(effects))
+        XCTAssertEqual(state.phase, .paused)
+        XCTAssertEqual(state.startIntent, .restore)
+        XCTAssertNil(state.resolved, "重开不预先取流/不自动播")
+        XCTAssertEqual(state.currentItem, track("1"))
+        XCTAssertEqual(effects, [.updateNowPlaying])
     }
 
-    func testRestoreRejectsCompletedOrTooShortSnapshots() {
-        var state = PlaybackState.idle()
+    func testRestoreKeepsAnyProgressIncludingShortAndNearEnd() {
+        for position in [0.0, 2.0, 195.0, 199.5] {
+            var state = PlaybackState.idle()
+            let snapshot = PlaybackSnapshot(items: [track("0")], origin: .search, index: 0,
+                                            position: position, duration: 200, mode: .repeatAll,
+                                            savedAt: Date(), completedNaturally: false)
+            _ = reduce(&state, .restore(snapshot))
+            XCTAssertEqual(state.phase, .paused, "pos=\(position) 仍应恢复当前曲（暂停）")
+            XCTAssertEqual(state.position, position, "pos=\(position) 原进度保留")
+            XCTAssertNil(state.resolved)
+        }
+    }
+
+    func testRestoreNormalizesCompletedMemoryToZero() {
         let completed = PlaybackSnapshot(items: [track("0")], origin: .search, index: 0,
                                          position: 30, duration: 200, mode: .repeatAll,
                                          savedAt: Date(), completedNaturally: true)
-        XCTAssertTrue(reduce(&state, .restore(completed)).isEmpty)
+        var state = PlaybackState.idle()
+        let effects = reduce(&state, .restore(completed))
+        XCTAssertEqual(state.phase, .paused)
+        XCTAssertEqual(state.position, 0, "自然播完仍记住歌，进度归 0")
+        XCTAssertEqual(state.currentItem, track("0"))
+        XCTAssertEqual(effects, [.updateNowPlaying])
 
-        let tooShort = PlaybackSnapshot(items: [track("0")], origin: .search, index: 0,
-                                        position: 2, duration: 200, mode: .repeatAll,
+        let endedAtTail = PlaybackSnapshot(items: [track("0")], origin: .search, index: 0,
+                                           position: 200, duration: 200, mode: .repeatAll,
+                                           savedAt: Date(), completedNaturally: false)
+        var tailState = PlaybackState.idle()
+        _ = reduce(&tailState, .restore(endedAtTail))
+        XCTAssertEqual(tailState.phase, .paused)
+        XCTAssertEqual(tailState.position, 0, "末尾快照同样归 0")
+    }
+
+    func testRestoreRejectsOnlyInvalidQueueMemory() {
+        let bad: [PlaybackSnapshot] = [
+            PlaybackSnapshot(items: [], origin: .search, index: 0, position: 30, duration: 200,
+                             mode: .repeatAll, savedAt: Date(), completedNaturally: false),
+            PlaybackSnapshot(items: [track("0")], origin: .search, index: -1, position: 30,
+                             duration: 200, mode: .repeatAll, savedAt: Date(),
+                             completedNaturally: false),
+            PlaybackSnapshot(items: [track("0")], origin: .search, index: 1, position: 30,
+                             duration: 200, mode: .repeatAll, savedAt: Date(),
+                             completedNaturally: false),
+        ]
+        for snapshot in bad {
+            var state = PlaybackState.idle()
+            XCTAssertTrue(reduce(&state, .restore(snapshot)).isEmpty)
+            XCTAssertEqual(state.phase, .idle)
+            XCTAssertNil(state.queue)
+        }
+    }
+
+    func testPlayFromRestoredPauseStartsAtSavedProgress() {
+        var state = PlaybackState.idle()
+        let snapshot = PlaybackSnapshot(items: [track("0")], origin: .search, index: 0,
+                                        position: 30, duration: 200, mode: .repeatAll,
                                         savedAt: Date(), completedNaturally: false)
-        XCTAssertTrue(reduce(&state, .restore(tooShort)).isEmpty)
+        _ = reduce(&state, .restore(snapshot))
+        let effects = reduce(&state, .command(.play))
+        XCTAssertEqual(state.phase, .resolving)
+        XCTAssertEqual(state.position, 30, "点播放从记忆进度续播")
+        XCTAssertTrue(hasResolve(effects))
+        XCTAssertEqual(resolveIndex(effects), 0)
+    }
 
-        let nearEnd = PlaybackSnapshot(items: [track("0")], origin: .search, index: 0,
-                                       position: 195, duration: 200, mode: .repeatAll,
-                                       savedAt: Date(), completedNaturally: false)
-        XCTAssertTrue(reduce(&state, .restore(nearEnd)).isEmpty)
+    func testPlayFromCompletedPauseRestartsFromZero() {
+        var state = playing()
+        state.phase = .paused
+        state.duration = 200
+        state.position = 200
+        let effects = reduce(&state, .command(.play))
+        XCTAssertEqual(state.position, 0, "自然播完/停在末尾后点播放从头放")
+        XCTAssertEqual(state.phase, .playing)
+        XCTAssertTrue(effects.contains(.seek(0)))
+        XCTAssertTrue(effects.contains(.play))
+        XCTAssertTrue(hasPersist(effects))
     }
 
     // MARK: - 控制（FR-PLAY-001/002）

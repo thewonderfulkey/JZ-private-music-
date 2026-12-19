@@ -27,7 +27,7 @@
       `scheme = "jzmusic2"`；缺 scheme；缺 `AppLinkPolicy`；非 AppLink 文件 `jzmusic://`；`onOpenURL`
       在 JZMusicApp；`RootShellView` 两处 `onOpenURL`；`RootShellView` 缺 `onOpenURL`；
   R6 Car 规则复用：Domain 里 `CarAudioRules`+`extension CarAudioAction`（2）；CarAudioPolicies 缺
-      `CarAudioAction`；无 `PlaybackRestoreRules.shouldResume(` 且写 `>= 3`/`>= 8`（3）；CarAudioCoordinator
+      `CarAudioAction`；无 `PlaybackMemoryRules.isRestorable(` 且写 `>= 3`/`>= 8`（3）；CarAudioCoordinator
       写 `>= 3`/`< 8`（2）；Domain 里第二 `CarAudioCoordinator`；Features 构造 `CarAudioCoordinator(`；
       协调器不调 `CarAudioRules.action(`；JZAudio 第二 `CarAudioRouteMonitorLive`；Features 构造监听；
       Observer 缺 `CarAudioRouteMonitorLive`；App 缺 `CarAudioCoordinator(` / 缺监听构造；协调器碰
@@ -337,14 +337,12 @@ public enum CarAudioRules {
         guard enabled, route.isCarLike else { return .none }
         guard !phase.isActive else { return .none }
         if hasCurrentTrack { return .playCurrent }
-        if let snapshot, canResume(snapshot) { return .restore(snapshot) }
+        if let snapshot, canRestore(snapshot) { return .restore(snapshot) }
         return .playHot
     }
 
-    public static func canResume(_ snapshot: PlaybackSnapshot) -> Bool {
-        PlaybackRestoreRules.shouldResume(position: snapshot.position,
-                                          duration: snapshot.duration,
-                                          completedNaturally: snapshot.completedNaturally)
+    public static func canRestore(_ snapshot: PlaybackSnapshot) -> Bool {
+        PlaybackMemoryRules.isRestorable(snapshot)
     }
 }
 """
@@ -1668,7 +1666,7 @@ public enum CarAudioRules {
         [f"{CAR_POLICIES_FILE}:1: [G28]",
          _at(CAR_POLICIES_FILE, no_reuse, "snapshot.position >= 3"),
          _at(CAR_POLICIES_FILE, no_reuse, "snapshot.duration - snapshot.position >= 8")],
-        expect_count=3, must_contain=["PlaybackRestoreRules.shouldResume", "3`/`8` 秒阈值"],
+        expect_count=3, must_contain=["PlaybackMemoryRules.isRestorable", "3`/`8` 秒恢复门槛"],
     )
 
     sample = GREEN_CAR_COORDINATOR.rstrip() + (
@@ -1681,7 +1679,7 @@ public enum CarAudioRules {
     _red_in_green(
         failures, "R6ThresholdInCoordinator", CAR_COORDINATOR_FILE, sample,
         [_at(CAR_COORDINATOR_FILE, sample, "position >= 3 && duration - position < 8")],
-        expect_count=2, must_contain=["3`/`8` 秒阈值"],
+        expect_count=2, must_contain=["3`/`8` 秒恢复门槛"],
     )
 
     coord_out = "import Foundation\n\nactor CarAudioCoordinator {\n    func start() async {}\n}\n"

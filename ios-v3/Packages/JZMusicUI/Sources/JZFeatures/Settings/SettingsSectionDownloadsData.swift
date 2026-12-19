@@ -40,6 +40,25 @@ struct SettingsDownloadsSection: View {
             }
             SettingsDivider()
             SettingsRow {
+                Toggle(DownloadNotificationCopy.title, isOn: Binding(
+                    get: { model.downloadNotifications },
+                    set: { enabled in Task { await model.setDownloadNotifications(enabled) } }
+                ))
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .tint(Palette.accent)
+                .accessibilityIdentifier("settings.downloadNotifications")
+            }
+            SettingsDivider()
+            SettingsRow {
+                Text(notificationNote)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("settings.downloadNotifications.note")
+            }
+            SettingsDivider()
+            SettingsRow {
                 Text("已下载 \(downloads.completedCount) 首")
                     .font(Typography.body)
                     .foregroundStyle(Palette.primaryText)
@@ -78,6 +97,11 @@ struct SettingsDownloadsSection: View {
     private var saveLocationText: String {
         downloads.saveLocation?.displayName
             ?? ("JZ 音乐/" + DownloadPolicies.musicDirectory)
+    }
+
+    /// 被系统权限拦下时显示提示（引导去系统设置）；否则显示静态说明。
+    private var notificationNote: String {
+        model.downloadNotificationNotice ?? DownloadNotificationCopy.detail
     }
 }
 

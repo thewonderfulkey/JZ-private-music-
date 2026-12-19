@@ -180,7 +180,7 @@ final class PlaybackEngineTests: XCTestCase {
 
     // MARK: - 断点恢复（FR-PLAY-012）
 
-    func testSnapshotIsRestoredOnStart() async {
+    func testSnapshotIsRestoredAsPausedWithoutAutoPlay() async {
         let audio = FakeAudio()
         let snapshot = PlaybackSnapshot(items: (0..<3).map { Fixture.track("\($0)") },
                                         origin: .search, index: 1, position: 30,
@@ -190,14 +190,22 @@ final class PlaybackEngineTests: XCTestCase {
         let engine = makeEngine(audio: audio, streams: FakeStreams(result: .resolved(fixtureAudio())),
                                 snapshots: snapshots)
         await engine.start()
-        await waitFor { await audio.loadedPositions.first == 30 }
-        let positions = await audio.loadedPositions
-        XCTAssertEqual(positions.first, 30)
+        try? await Task.sleep(for: .milliseconds(80))
         let state = await engine.snapshot()
         XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.position, 30)
+        XCTAssertEqual(state.phase, .paused, "重开只恢复为暂停态，不自动播")
+        XCTAssertNil(state.resolved)
+        let loadedBefore = await audio.loadedURLs
+        XCTAssertTrue(loadedBefore.isEmpty, "重开不得自动请求/加载音频")
+
+        await engine.send(.command(.play))
+        await waitFor { await audio.loadedPositions.first == 30 }
+        let positions = await audio.loadedPositions
+        XCTAssertEqual(positions.first, 30, "点播放从记忆进度续播")
     }
 
-    func testCompletedSnapshotIsNotRestored() async {
+    func testCompletedSnapshotRestoresPausedAtZero() async {
         let audio = FakeAudio()
         let snapshot = PlaybackSnapshot(items: [Fixture.track("0")], origin: .search,
                                         index: 0, position: 30, duration: 200,
@@ -208,9 +216,17 @@ final class PlaybackEngineTests: XCTestCase {
         await engine.start()
         try? await Task.sleep(for: .milliseconds(80))
         let loaded = await audio.loadedURLs
-        XCTAssertTrue(loaded.isEmpty, "上轮自然播完不许自动续播")
+        XCTAssertTrue(loaded.isEmpty, "自然播完记住歌但不自动播")
         let state = await engine.snapshot()
-        XCTAssertEqual(state.phase, .idle)
+        XCTAssertEqual(state.phase, .paused)
+        XCTAssertEqual(state.position, 0, "自然播完恢复为 0 秒")
+        XCTAssertEqual(state.index, 0)
+        XCTAssertNotNil(state.currentItem)
+
+        await engine.send(.command(.play))
+        await waitFor { await audio.loadedPositions.first == 0 }
+        let positions = await audio.loadedPositions
+        XCTAssertEqual(positions.first, 0, "点播放从头放这首歌")
     }
 
     // MARK: - S2：B 站榜行展示身份与取流种子分离（FR-HOME-009）
@@ -1077,7 +1093,7 @@ final class PlaybackEngineTests: XCTestCase {
     // MARK: - S2 R13：无队列改模式也落 .playMode，旧快照不丢
 
     func testModePersistsWithoutQueue() async {
-        let oldSnapshot = PlaybackSnapshot(items: [Fixture.track("0")], origin: .search, index: 0,
+        let oldSnapshot = PlaybackSnapshot(items: [], origin: .search, index: 0,
                                            position: 30, duration: 200, mode: .repeatAll,
                                            savedAt: Date(), completedNaturally: true)
         let settings = FakeSettings(mode: .repeatAll)
@@ -1087,7 +1103,7 @@ final class PlaybackEngineTests: XCTestCase {
                                 snapshots: snapshots, settings: settings)
         await engine.start()
         let initial = await engine.snapshot()
-        XCTAssertNil(initial.queue, "旧快照不满足恢复条件 → 无队列 idle")
+        XCTAssertNil(initial.queue, "无有效记忆（空队列）→ 无队列 idle")
 
         await engine.send(.command(.setMode(.heartbeat)))
 
@@ -1135,13 +1151,19 @@ final class PlaybackEngineTests: XCTestCase {
                                  streams: FakeStreams(result: .resolved(fixtureAudio())),
                                  snapshots: snapshots, settings: settings)
         await engine2.start()
+        let paused = await engine2.snapshot()
+        XCTAssertEqual(paused.phase, .paused, "重启后先停在记忆暂停态")
+        XCTAssertEqual(paused.position, 42, "记忆进度保留")
+        let loadedBefore = await audio2.loadedURLs
+        XCTAssertTrue(loadedBefore.isEmpty, "重启不自动请求音频")
+        await engine2.send(.command(.play))
         await waitFor { await audio2.loadedURLs.count == 1 }
         let state = await engine2.snapshot()
         XCTAssertEqual(state.mode, .heartbeat, "重启后模式=心动")
         XCTAssertEqual(state.index, 0)
         XCTAssertEqual(state.queue?.items.count, 2)
         let positions = await audio2.loadedPositions
-        XCTAssertEqual(positions, [42], "断点位置仍按快照恢复")
+        XCTAssertEqual(positions, [42], "点播放后按记忆位置续播")
     }
 
     // MARK: - S2 取流桥（HeartbeatStreamResolver，D-06 不升档）

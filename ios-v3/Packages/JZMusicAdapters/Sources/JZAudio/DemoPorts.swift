@@ -158,4 +158,12 @@ public struct DemoLyrics: LyricsServing {
                               declaredDuration: 240) // gate-g01-ok 演示数据
     }
 }
+
+/// 演示通知权限：恒已授权（demo / UI 用例不弹系统通知权限窗，也不读写真实系统授权状态）。
+public struct DemoDownloadNotificationPermission: DownloadNotificationPermissioning {
+    public init() {}
+
+    public func status() async -> DownloadNotificationPermission { .authorized }
+    public func request() async -> DownloadNotificationPermission { .authorized }
+}
 #endif

@@ -336,32 +336,34 @@ final class CarAudioCoordinatorTests: XCTestCase {
         }
     }
 
-    // MARK: - 断点续播
+    // MARK: - 当前曲记忆（M8-S1 r2）
 
-    func testResumableSnapshotRestoresQueue() async {
+    func testRememberedSnapshotRestoresThenPlays() async {
         let snapshot = makeSnapshot(position: 30, duration: 200)
         let rig = makeRig(state: makeState(phase: .idle, hasTrack: false), snapshot: snapshot)
 
         await rig.coordinator.handle(route: .carAudio)
 
         let events = await rig.playback.events
-        XCTAssertEqual(events, [.restore(snapshot)], "可续快照 → 交回播放引擎 restore")
+        XCTAssertEqual(events, [.restore(snapshot), .command(.play)],
+                       "有效记忆 → 先恢复为暂停态，再点播续上")
         let loads = await rig.snapshots.loadCalls
         XCTAssertEqual(loads, 1, "无当前曲才按需读快照")
         let chartCalls = await rig.charts.calls
-        XCTAssertTrue(chartCalls.isEmpty, "能续播不取热门")
+        XCTAssertTrue(chartCalls.isEmpty, "有记忆不取热门")
         let playAll = await rig.starter.playAllCalls
         XCTAssertTrue(playAll.isEmpty)
         XCTAssertEqual(rig.diagnostics.events, ["car.autoplay:restore"])
     }
 
-    func testUnresumableSnapshotsFallBackToHot() async {
+    func testShortNearEndAndCompletedSnapshotsRestoreAndPlay() async {
         let hot = [carTrack(10), carTrack(11)]
         let cases: [(String, PlaybackSnapshot)] = [
             ("play-time<3s", makeSnapshot(position: 2, duration: 200)),
             ("remaining<8s", makeSnapshot(position: 195, duration: 200)),
             ("completedNaturally", makeSnapshot(position: 30, duration: 200,
-                                                completedNaturally: true))
+                                                completedNaturally: true)),
+            ("at-tail", makeSnapshot(position: 200, duration: 200)),
         ]
         for (name, snapshot) in cases {
             let rig = makeRig(state: makeState(phase: .idle, hasTrack: false),
@@ -369,18 +371,36 @@ final class CarAudioCoordinatorTests: XCTestCase {
             await rig.coordinator.handle(route: .carAudio)
 
             let events = await rig.playback.events
-            XCTAssertTrue(events.isEmpty, "\(name)：不 restore、不直接发 playback 事件")
+            XCTAssertEqual(events, [.restore(snapshot), .command(.play)],
+                           "\(name)：任意进度记忆都恢复并续播，不回落热门")
             let loads = await rig.snapshots.loadCalls
-            XCTAssertEqual(loads, 1, "\(name)：读过快照后判不可续")
+            XCTAssertEqual(loads, 1, "\(name)：读过快照")
             let chartCalls = await rig.charts.calls
-            XCTAssertEqual(chartCalls, [false], "\(name)：热门兜底走 force:false")
+            XCTAssertTrue(chartCalls.isEmpty, "\(name)：不走热门")
             let playAll = await rig.starter.playAllCalls
-            XCTAssertEqual(playAll, [CarPlayAllCall(tracks: hot, origin: .chart)],
-                           "\(name)：整列热门 origins=.chart")
+            XCTAssertTrue(playAll.isEmpty, "\(name)：不播热门整列")
             let playCalls = await rig.starter.playCalls
             XCTAssertTrue(playCalls.isEmpty, "\(name)：不播单曲")
-            XCTAssertEqual(rig.diagnostics.events, ["car.autoplay:hot"], "\(name)")
+            XCTAssertEqual(rig.diagnostics.events, ["car.autoplay:restore"], "\(name)")
         }
+    }
+
+    func testInvalidSnapshotFallsBackToHot() async {
+        let hot = [carTrack(10), carTrack(11)]
+        let rig = makeRig(state: makeState(phase: .idle, hasTrack: false),
+                          snapshot: makeSnapshot(count: 0), chartResult: .success(hot))
+        await rig.coordinator.handle(route: .carAudio)
+
+        let events = await rig.playback.events
+        XCTAssertTrue(events.isEmpty, "无有效记忆：不 restore、不直接发 playback 事件")
+        let loads = await rig.snapshots.loadCalls
+        XCTAssertEqual(loads, 1, "读过快照后判无记忆")
+        let chartCalls = await rig.charts.calls
+        XCTAssertEqual(chartCalls, [false], "热门兜底走 force:false")
+        let playAll = await rig.starter.playAllCalls
+        XCTAssertEqual(playAll, [CarPlayAllCall(tracks: hot, origin: .chart)],
+                       "仅无历史时整列热门 origins=.chart")
+        XCTAssertEqual(rig.diagnostics.events, ["car.autoplay:hot"])
     }
 
     func testMissingSnapshotFallsBackToHot() async {

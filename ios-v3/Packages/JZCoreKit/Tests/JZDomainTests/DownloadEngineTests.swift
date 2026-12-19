@@ -359,62 +359,35 @@ final class DownloadEngineTests: XCTestCase {
         XCTAssertEqual(item?.failure, .unknown(BiliSeedFailure.unresolved))
     }
 
-    // MARK: - M8 K8：入队请求通知权限（prepare 不阻塞；既有条目/retry 不重复请求）
+    // MARK: - 通知：入队/重试不请求权限（权限只在设置页开关打开时由中心请求）；仅完成后通知一次
 
-    func testEnqueueRequestsNotificationPreparationOnce() async {
+    func testEnqueueDoesNotRequestNotificationAndCompletionNotifiesOnce() async {
         let (engine, transport, files, notifier, _) =
             makeEngine(stream: FakeQualityStream(audio: resolvedAudio()))
         guard case .queued(let id) = await engine.enqueue(downloadSong(), quality: .standard) else {
             return XCTFail("应入队")
         }
-        await DownloadTestSupport.wait { await notifier.preparedCount == 1 }
-        let preparedAfterEnqueue = await notifier.preparedCount
-        XCTAssertEqual(preparedAfterEnqueue, 1, "新任务入队要请求一次通知权限")
+        // 入队不触发通知（协议已无 prepare）：完成前不得有任何通知记录。
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        let beforeCompletion = await notifier.completed
+        XCTAssertTrue(beforeCompletion.isEmpty, "入队阶段不得发完成通知")
 
         await finishTransfer(engine, transport, files, id: id)
         let done = await DownloadTestSupport.waitStatus(engine, id, .completed)
-        XCTAssertTrue(done, "prepare（授权/拒绝）不影响下载完成")
+        XCTAssertTrue(done, "通知是否可用不影响下载完成")
+        await DownloadTestSupport.wait { await notifier.completed.count == 1 }
         let completed = await notifier.completed
         XCTAssertEqual(completed.count, 1, "完成通知只发一次")
         XCTAssertEqual(completed.first?.id, id)
         XCTAssertEqual(completed.first?.status, .completed)
-        let preparedAfterDone = await notifier.preparedCount
-        XCTAssertEqual(preparedAfterDone, 1, "完成通知路径不重复请求权限")
     }
 
-    func testSlowPrepareDoesNotBlockDownloadOrCompletion() async {
-        let notifier = FakeDownloadNotifier()
-        let gate = PrepareGate()
-        await notifier.setPrepareHook { await gate.hold() }
-        let (engine, transport, files, _, _) =
-            makeEngine(stream: FakeQualityStream(audio: resolvedAudio()), notifier: notifier)
-        guard case .queued(let id) = await engine.enqueue(downloadSong(), quality: .standard) else {
-            return XCTFail("应入队")
-        }
-        await DownloadTestSupport.wait { await gate.entered == 1 }
-
-        await finishTransfer(engine, transport, files, id: id)
-        let done = await DownloadTestSupport.waitStatus(engine, id, .completed)
-        XCTAssertTrue(done, "权限请求还挂着时下载也必须完成")
-        let holding = await gate.isHolding
-        XCTAssertTrue(holding, "prepare 仍被闸门挂起 → 下载没等它")
-        let prepared = await notifier.preparedCount
-        XCTAssertEqual(prepared, 1)
-        let completed = await notifier.completed
-        XCTAssertEqual(completed.count, 1, "下载完成通知不等权限请求返回")
-
-        await gate.release()
-        await DownloadTestSupport.wait { !(await gate.isHolding) }
-    }
-
-    func testExistingEntryAndRetryDoNotRequestPreparationAgain() async {
-        let (engine, transport, _, notifier, _) =
+    func testExistingEntryAndRetryNotifyOnlyAfterActualCompletion() async {
+        let (engine, transport, files, notifier, _) =
             makeEngine(stream: FakeQualityStream(audio: resolvedAudio()))
         guard case .queued(let id) = await engine.enqueue(downloadSong(), quality: .standard) else {
             return XCTFail("应入队")
         }
-        await DownloadTestSupport.wait { await notifier.preparedCount == 1 }
-
         guard case .queued(let duplicate) = await engine.enqueue(downloadSong(), quality: .standard) else {
             return XCTFail("重复入队应指回同一条")
         }
@@ -429,8 +402,14 @@ final class DownloadEngineTests: XCTestCase {
         await DownloadTestSupport.wait { await transport.started.count == 2 }
         try? await Task.sleep(nanoseconds: 100_000_000)
 
-        let prepared = await notifier.preparedCount
-        XCTAssertEqual(prepared, 1, "已有条目与 retry 不得再请求通知权限")
+        let beforeCompletion = await notifier.completed
+        XCTAssertTrue(beforeCompletion.isEmpty, "重复入队/失败/重试都不得发完成通知")
+        await finishTransfer(engine, transport, files, id: id)
+        _ = await DownloadTestSupport.waitStatus(engine, id, .completed)
+        await DownloadTestSupport.wait { await notifier.completed.count == 1 }
+        let completed = await notifier.completed
+        XCTAssertEqual(completed.count, 1, "最终只按真实完成通知一次")
+        XCTAssertEqual(completed.first?.id, id)
     }
 
     private func AssertThrows(_ body: () async throws -> Void) async -> AppFailure? {

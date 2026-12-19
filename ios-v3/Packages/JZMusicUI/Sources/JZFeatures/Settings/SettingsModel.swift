@@ -19,6 +19,8 @@ public final class SettingsModel {
     /// M8-S1：关于页「导出诊断文件」的结果提示与进行中状态（与收藏导出 `exportNote` 分开；K10）。
     public private(set) var diagnosticsExportNote: String?
     public private(set) var isExportingDiagnostics = false
+    /// 下载完成通知被系统权限拦下时的提示（`nil` = 无提示，设置页显示静态说明）。
+    public private(set) var downloadNotificationNotice: String?
 
     private let settings: SettingsStore
     private let lyricsCache: any LyricsCachePort
@@ -28,6 +30,8 @@ public final class SettingsModel {
     private let diagnosticsExporter: any DiagnosticsExporting
     private let appVersionReader: any AppVersionReading
     private let backup: any BackupExclusionPort
+    /// 下载完成通知唯一真值源（设置开关 + 系统权限；UI 只经本模型读写，不直接调系统权限）。
+    private let downloadNotificationsCenter: DownloadNotificationCenter
     /// M7-S2：心动「不感兴趣」计数只读 + 一键恢复（Feature 不碰信号存储）。
     private let heartbeat: (any HeartbeatAdmin)?
 
@@ -42,7 +46,8 @@ public final class SettingsModel {
                 diagnosticsExporter: any DiagnosticsExporting,
                 appVersion: any AppVersionReading,
                 backup: any BackupExclusionPort,
-                heartbeat: (any HeartbeatAdmin)? = nil) {
+                heartbeat: (any HeartbeatAdmin)? = nil,
+                downloadNotifications: DownloadNotificationCenter) {
         self.settings = settings
         self.lyricsCache = lyricsCache
         self.mediaCache = mediaCache
@@ -51,6 +56,7 @@ public final class SettingsModel {
         self.diagnosticsExporter = diagnosticsExporter
         self.appVersionReader = appVersion
         self.backup = backup
+        self.downloadNotificationsCenter = downloadNotifications
         self.heartbeat = heartbeat
     }
 
@@ -77,6 +83,11 @@ public final class SettingsModel {
     public var backgroundDownload: Bool {
         _ = revision
         return settings.bool(.backgroundDownload)
+    }
+
+    public var downloadNotifications: Bool {
+        _ = revision
+        return settings.bool(.downloadNotifications)
     }
 
     public var carAutoPlay: Bool {
@@ -123,6 +134,10 @@ public final class SettingsModel {
         if currentExcluded != expectedExcluded {
             _ = await backup.applyExcludedFromBackup(expectedExcluded)
         }
+        // 启动对账：设置为开但系统通知权限已被撤下 → 关掉开关并提示去系统设置（不请求权限）。
+        if await downloadNotificationsCenter.reconcile() {
+            downloadNotificationNotice = DownloadNotificationCopy.permissionDenied
+        }
         await refresh()
     }
 
@@ -162,6 +177,17 @@ public final class SettingsModel {
 
     public func setBackgroundDownload(_ enabled: Bool) {
         settings.set(.backgroundDownload, .bool(enabled))
+        revision += 1
+    }
+
+    /// 设置页「下载完成通知」开关：开 → 需要时请求一次系统权限；被拒保持关并给提示；关 → 只停发通知。
+    public func setDownloadNotifications(_ enabled: Bool) async {
+        switch await downloadNotificationsCenter.setEnabled(enabled) {
+        case .enabled, .disabled:
+            downloadNotificationNotice = nil
+        case .denied:
+            downloadNotificationNotice = DownloadNotificationCopy.permissionDenied
+        }
         revision += 1
     }
 

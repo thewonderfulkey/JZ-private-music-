@@ -17,6 +17,8 @@ public enum SettingKey: String, CaseIterable, Codable, Sendable {
     case quality
     case downloadFolderName
     case downloadFolderBookmark
+    /// 下载完成通知开关（默认关；只有用户在设置页打开时才请求系统通知权限）。
+    case downloadNotifications
 }
 
 public enum SettingValue: Equatable, Sendable {
@@ -169,6 +171,7 @@ public enum SettingsPolicies {
         case .quality: return "quality"
         case .downloadFolderName: return "download_folder_name"
         case .downloadFolderBookmark: return "download_folder_bookmark"
+        case .downloadNotifications: return "download_notifications"
         }
     }
 
@@ -190,6 +193,7 @@ public enum SettingsPolicies {
         case .quality: return .string(defaultQuality)
         case .downloadFolderName: return .string("")
         case .downloadFolderBookmark: return .data(Data())
+        case .downloadNotifications: return .bool(false)
         }
     }
 

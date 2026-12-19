@@ -5,7 +5,7 @@
 「第二套入口、第二份池、第二个 Inbox、第二套 scheme、第二处挂载、App Group 共享容器」——
 旧版系统面病根（Widget 自带 4 首池 + App Group 共享；Intent 里直接调播放器/开播放页；
 Inbox/回调多处各写一份；scheme 在 Info.plist 与代码各写一份；`onOpenURL` 多处挂；
-车机再写一套 3s/8s 阈值）：
+车机再写一套进度门槛/第二份当前曲记忆判断）：
   - R1 Intents 只经 Inbox：`*Intent*.swift`/`: AppIntent` 文件（含 `App/JZIntents.swift`）只许
     `import AppIntents/Foundation/JZCore`；`perform`（及 Intent 文件本身）不得出现
     `PlaybackEngine|QueueStarter|PlayerModel|RootViewModel|SearchModel|RecognizeModel|URLSession|
@@ -41,7 +41,7 @@ Inbox/回调多处各写一份；scheme 在 Info.plist 与代码各写一份；`
     `onOpenURL` 只许 `JZFeatures/Shell/RootShellView.swift` 一处（别处出现、或同上挂两处都红）；
   - R6 Car 规则复用：`CarAudioRules`/`CarAudioAction` 声明（含 extension）只许
     `JZCore/Policies/CarAudioPolicies.swift`，且两者都在该文件；`CarAudioPolicies.swift` 必须复用
-    `PlaybackRestoreRules.shouldResume(`（3s/8s 阈值唯一源）且不得自写 `>= 3`/`>= 8` 类阈值；
+    `PlaybackMemoryRules.isRestorable(`（当前曲记忆唯一源）且不得自写 `>= 3`/`>= 8` 类恢复门槛；
     `CarAudioCoordinator` 声明只许 `JZDomain/Audio/CarAudioCoordinator.swift`，必须调
     `CarAudioRules.action(`，构造 `CarAudioCoordinator(` 只许 App 组合根（且 App 必须构造一次）；
     `CarAudioRouteMonitorLive` 声明只许 `JZAudio/AudioSessionObserver.swift`，构造只许 App 或该文件
@@ -59,7 +59,7 @@ Widget 池在谁手里、scheme 有几处真值源、深链有几个入口、车
   - 深链唯一源 `AppLinkPolicy`（`JZCore/AppLink.swift`，scheme 常量 + URL 构造/解析）+ Info.plist 一份；
   - Widget 只读 `WidgetPolicies.picks`（池在 `JZCore/Policies/WidgetPolicies.swift`）+ `AppLinkPolicy.widgetURL`，
     Widget target 只依赖 JZCore，无 App Group；
-  - 车机规则 `CarAudioRules`（JZCore）复用 `PlaybackRestoreRules.shouldResume`/`PlaybackPolicies`，
+  - 车机规则 `CarAudioRules`（JZCore）复用 `PlaybackMemoryRules.isRestorable`（当前曲记忆唯一源），
     `CarAudioCoordinator`（Domain）只做事件/执行，监听 `CarAudioRouteMonitorLive` 只读路由事件
     （`AudioSessionObserver.swift`），App 组合根唯一构造；不新增 `AVAudioSession` 文件/配置点。
 
@@ -110,7 +110,7 @@ R1/R2/R3(import/禁词/池构造)/R5(`onOpenURL`/`jzmusic://` 字面量)/R6 判�
      - `onOpenURL` 出 `RootShellView.swift` 红；`RootShellView.swift` 缺 `onOpenURL` 或出现 >1 次红；
   R6（Car 规则复用）：
      - `CarAudioRules`/`CarAudioAction` 声明/extension 出 `CarAudioPolicies.swift` 红；该文件缺任一或
-       缺 `PlaybackRestoreRules.shouldResume(` 红；`CarAudio*` 文件出现 `>= 3`/`>= 8` 与 `<=`/`<`/`>`
+       缺 `PlaybackMemoryRules.isRestorable(` 红；`CarAudio*` 文件出现 `>= 3`/`>= 8` 与 `<=`/`<`/`>`
        比较字面量阈值红；
      - `CarAudioCoordinator` 声明出 `JZDomain/Audio/CarAudioCoordinator.swift` 红；该文件缺声明或
        缺 `CarAudioRules.action(` 红；`CarAudioCoordinator(` 构造出 App 或该文件红；App 未构造红；
@@ -168,7 +168,7 @@ Swift 注释，**不可逃逸**（要改就改结构或改闸+考试）；R1/R2/
     或从 Info.plist 反读抓不到；`onOpenURL` 只认整词，`openURL`/`scene(_:openURLContexts:)` 不在此条；
     `onOpenURL` 写成 `onOpenURL(perform:)` 外的修饰符别名抓不到；
   - R6 阈值只认比较字面量 `>=3/8` 等形态；`TimeInterval(3)`/`let three = 3` 抓不到（G01 管数字
-    赋值，`PlaybackRestoreRules.shouldResume` 引用条兜底「必须复用」）；`CarAudio*` 文件按文件名
+    赋值，`PlaybackMemoryRules.isRestorable` 引用条兜底「必须复用」）；`CarAudio*` 文件按文件名
     含 `CarAudio` 或两个约定文件判，改名抓不到；
   - R6 `AVAudioSession` 与 G27 R2 有意重叠（单独跑 G28 也能守车机会话）；若用 `// gate-g27-ok` 放行
     `AVAudioSession` 而没标 `gate-g28-ok`，G28 仍红（两闸各自独立）；
@@ -345,7 +345,7 @@ CAR_ACTION_DECL = re.compile(r"\b(?:actor|class|struct|enum)\s+CarAudioAction\b"
 CAR_COORD_DECL = re.compile(r"\b(?:actor|class|struct|enum)\s+CarAudioCoordinator\b")
 CAR_COORD_CTOR = re.compile(r"\bCarAudioCoordinator\s*(?:\.\s*init\s*)?\(")
 CAR_RULES_ACTION = re.compile(r"\bCarAudioRules\s*\.\s*action\s*\(")
-CAR_RESTORE = re.compile(r"\bPlaybackRestoreRules\s*\.\s*shouldResume\s*\(")
+CAR_RESTORE = re.compile(r"\bPlaybackMemoryRules\s*\.\s*isRestorable\s*\(")
 CAR_THRESHOLD = re.compile(
     r"(?:>=|<=|>|<)\s*(?:3|8)(?:\.0+)?\b|(?<![A-Za-z0-9_])(?:3|8)(?:\.0+)?\s*(?:>=|<=|>|<)"
 )
@@ -1211,7 +1211,7 @@ def _scan_r6(sources: list[_Source], by_rel: dict[str, _Source],
                     "`JZAudio/AudioSessionObserver.swift`（只读路由通知）—— 车机监听不得另开会话/配置点"
                     "（G27 R2 同口径；G28 R6 / K7）")
 
-        # Car* 文件不得自写 3s/8s 阈值（复用 PlaybackRestoreRules.shouldResume / PlaybackPolicies）。
+        # Car* 文件不得自写恢复门槛（复用 PlaybackMemoryRules.isRestorable；不写第二份记忆口径）。
         is_car_file = (
             src.rel in (CAR_POLICIES_FILE, CAR_COORDINATOR_FILE)
             or "CarAudio" in src.base
@@ -1219,11 +1219,11 @@ def _scan_r6(sources: list[_Source], by_rel: dict[str, _Source],
         if is_car_file:
             for match in CAR_THRESHOLD.finditer(src.code):
                 _report(violations, src.tails, src.rel, src.code, match.start(),
-                        "Car 规则/协调器不得自写 `3`/`8` 秒阈值比较 —— 续播判定复用 "
-                        "`PlaybackRestoreRules.shouldResume` / `PlaybackPolicies` 唯一定义"
+                        "Car 规则/协调器不得自写 `3`/`8` 秒恢复门槛 —— 当前曲记忆复用 "
+                        "`PlaybackMemoryRules.isRestorable` 唯一定义"
                         "（G28 R6 / K6 / G01）")
 
-    # CarAudioPolicies.swift：两类型 + 复用 PlaybackRestoreRules.shouldResume(。
+    # CarAudioPolicies.swift：两类型 + 复用 PlaybackMemoryRules.isRestorable(。
     policies_src = by_rel.get(CAR_POLICIES_FILE)
     if policies_src is not None:
         if not CAR_RULES_DECL.search(policies_src.code):
@@ -1236,8 +1236,8 @@ def _scan_r6(sources: list[_Source], by_rel: dict[str, _Source],
                          "（G28 R6 / K6）")
         if not CAR_RESTORE.search(policies_src.code):
             _report_line(violations, policies_src.tails, CAR_POLICIES_FILE, 1,
-                         "`CarAudioPolicies.swift` 未复用 `PlaybackRestoreRules.shouldResume(` —— "
-                         "3s/8s 续播阈值只许在 PlaybackRestoreRules/PlaybackPolicies（G28 R6 / K6 / G01）")
+                         "`CarAudioPolicies.swift` 未复用 `PlaybackMemoryRules.isRestorable(` —— "
+                         "当前曲记忆规则只许在 PlaybackMemoryRules（G28 R6 / K6 / G01）")
 
     # CarAudioCoordinator.swift：声明 + 走 CarAudioRules.action(。
     coord_src = by_rel.get(CAR_COORDINATOR_FILE)

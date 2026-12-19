@@ -136,6 +136,11 @@ public enum PlaybackReducer {
             return []
         case .paused:
             guard state.resolved != nil else { return retry(&state) }
+            if state.duration > 0, state.position >= state.duration {
+                state.position = 0
+                state.phase = .playing
+                return [.seek(0), .play, .scheduleTick, .updateNowPlaying, .persistSnapshot]
+            }
             state.phase = .playing
             return [.play, .scheduleTick, .updateNowPlaying]
         case .failed:
@@ -148,6 +153,9 @@ public enum PlaybackReducer {
     /// 用户点播放 = 对当前曲重试一次（不换歌，FR-PLAY-006）。
     private static func retry(_ state: inout PlaybackState) -> [PlaybackEffect] {
         guard state.currentItem != nil else { return [] }
+        if state.duration > 0, state.position >= state.duration {
+            state.position = 0
+        }
         state.startIntent = .userTap
         state.generation &+= 1
         state.phase = .resolving
@@ -352,14 +360,29 @@ public enum PlaybackReducer {
 
     private static func restore(_ state: inout PlaybackState,
                                 snapshot: PlaybackSnapshot) -> [PlaybackEffect] {
-        guard PlaybackRestoreRules.shouldResume(position: snapshot.position,
-                                                duration: snapshot.duration,
-                                                completedNaturally: snapshot.completedNaturally),
+        guard PlaybackMemoryRules.isRestorable(snapshot),
               let queue = QueueFactory.all(snapshot.items, origin: snapshot.origin),
               snapshot.index >= 0, snapshot.index < queue.count else { return [] }
+        state.queue = queue
+        state.index = snapshot.index
         state.mode = snapshot.mode
+        state.phase = .paused
+        state.duration = snapshot.duration > 0 ? snapshot.duration : (queue[snapshot.index]?.duration ?? 0)
+        state.position = PlaybackMemoryRules.restoredPosition(snapshot)
+        state.resolved = nil
+        state.startIntent = .restore
+        state.generation &+= 1
+        state.interrupted = false
+        state.lastFailure = nil
         state.consecutiveNoSource = 0
-        return start(&state, queue: queue, index: snapshot.index, intent: .restore,
-                     position: snapshot.position, resetShuffle: true)
+        state.prefetch = PrefetchState()
+        state.blacklist.reset()
+        if let track = queue[snapshot.index]?.id {
+            state.blacklist.begin(track)
+        }
+        state.shuffleOrder = []
+        state.shuffleCursor = -1
+        syncShuffle(&state, reset: true)
+        return [.updateNowPlaying]
     }
 }

@@ -172,105 +172,78 @@ final class CarAudioRulesTests: XCTestCase {
             snapshot(tracks: tracks(2), index: -1),                  // index < 0
             snapshot(tracks: tracks(2), index: 2),                   // index == count
             snapshot(tracks: tracks(2), index: 9),                   // index > count
-            snapshot(position: 2.99, duration: 11.0),                // 播过不足 3s
-            snapshot(position: 3.0, duration: 10.99),                // 离结尾不足 8s
-            snapshot(position: 30, duration: 200, completedNaturally: true), // 上轮自然播完
-            snapshot(position: 0, duration: 0),                      // 时长为 0
         ]
         for (offset, snap) in invalidSnapshots.enumerated() {
             for route in carRoutes {
                 let action = CarAudioRules.action(enabled: true, phase: .idle,
                                                   hasCurrentTrack: false,
                                                   route: route, snapshot: snap)
-                XCTAssertEqual(action, .playHot, "无效快照 #\(offset) 应回落热门兜底")
+                XCTAssertEqual(action, .playHot, "无有效记忆 #\(offset) 应回落热门兜底")
             }
         }
     }
 
-    // MARK: - canResume 三条件与边界（复用 3s / 8s 现有阈值）
+    // MARK: - 当前曲记忆：任意进度都恢复（M8-S1 r2）
 
-    func testResumeBoundariesReusePlaybackPolicies() {
-        XCTAssertEqual(PlaybackPolicies.resumeMinPositionSeconds, 3, "既有阈值：至少播过 3s")
-        XCTAssertEqual(PlaybackPolicies.resumeMinRemainingSeconds, 8, "既有阈值：离结尾至少 8s")
-        let minPosition = PlaybackPolicies.resumeMinPositionSeconds
-        let minRemaining = PlaybackPolicies.resumeMinRemainingSeconds
-
-        // 2.99s → 不可续；3.0s → 可续（剩余 8.0s 刚好达标）。
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(position: minPosition - 0.01,
-                                                        duration: minPosition + minRemaining)))
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(position: minPosition,
-                                                       duration: minPosition + minRemaining)))
-
-        // 剩余 7.99s → 不可续；8.0s → 可续。
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(position: minPosition,
-                                                        duration: minPosition + minRemaining - 0.01)))
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(position: minPosition,
-                                                       duration: minPosition + minRemaining)))
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(position: minPosition + 5,
-                                                       duration: minPosition + minRemaining + 5)))
-        // 常规值。
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(position: 30, duration: 200)))
-        // 时长恰等于位置（剩余 0）或时长为 0 → 不可续。
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(position: minPosition, duration: minPosition)))
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(position: 0, duration: 0)))
+    func testAnyProgressMemoryRestores() {
+        for position in [0.0, 2.99, 3.0, 10.0, 30.0, 195.0, 199.5] {
+            let snap = snapshot(position: position, duration: 200)
+            XCTAssertTrue(CarAudioRules.canRestore(snap), "pos=\(position) 有记忆")
+            XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle,
+                                                hasCurrentTrack: false,
+                                                route: .carAudio, snapshot: snap),
+                           .restore(snap), "pos=\(position) 恢复当前曲记忆")
+            XCTAssertEqual(PlaybackMemoryRules.restoredPosition(snap), position)
+        }
     }
 
-    func testActionHonorsPositionAndRemainingBoundaries() {
-        let minPosition = PlaybackPolicies.resumeMinPositionSeconds
-        let minRemaining = PlaybackPolicies.resumeMinRemainingSeconds
-
-        let tooShort = snapshot(position: minPosition - 0.01, duration: 200)
-        let barelyPlayed = snapshot(position: minPosition, duration: 200)
-        let almostDone = snapshot(position: minPosition,
-                                  duration: minPosition + minRemaining - 0.01)
-        let enoughLeft = snapshot(position: minPosition,
-                                  duration: minPosition + minRemaining)
-
-        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle, hasCurrentTrack: false,
-                                            route: .carAudio, snapshot: tooShort), .playHot)
-        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle, hasCurrentTrack: false,
-                                            route: .carAudio, snapshot: barelyPlayed),
-                       .restore(barelyPlayed))
-        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle, hasCurrentTrack: false,
-                                            route: .carAudio, snapshot: almostDone), .playHot)
-        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle, hasCurrentTrack: false,
-                                            route: .bluetooth, snapshot: enoughLeft),
-                       .restore(enoughLeft))
-    }
-
-    func testCompletedNaturallyBlocksResume() {
+    func testCompletedNaturallyStillRestoresFromZero() {
         let completed = snapshot(position: 30, duration: 200, completedNaturally: true)
-        XCTAssertFalse(CarAudioRules.canResume(completed), "上轮自然播完不应恢复")
-        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle, hasCurrentTrack: false,
+        XCTAssertTrue(CarAudioRules.canRestore(completed), "自然播完仍有记忆")
+        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle,
+                                            hasCurrentTrack: false,
                                             route: .carAudio, snapshot: completed),
-                       .playHot, "自然播完应走热门兜底")
-        // 即使位置/剩余都满足，自然播完仍然不可续。
-        let completedAtEdge = snapshot(position: 3.0, duration: 11.0, completedNaturally: true)
-        XCTAssertFalse(CarAudioRules.canResume(completedAtEdge))
-        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .paused, hasCurrentTrack: false,
-                                            route: .bluetooth, snapshot: completedAtEdge),
-                       .playHot)
+                       .restore(completed), "自然播完也恢复当前曲（不回落热门）")
+        XCTAssertEqual(PlaybackMemoryRules.restoredPosition(completed), 0,
+                       "自然播完恢复为 0 秒，避免一播就结束")
+
+        let tail = snapshot(position: 200, duration: 200)
+        XCTAssertEqual(PlaybackMemoryRules.restoredPosition(tail), 0,
+                       "停在末尾同样从 0 秒开始")
+        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .paused,
+                                            hasCurrentTrack: false,
+                                            route: .bluetooth, snapshot: tail),
+                       .restore(tail))
     }
 
-    func testQueueValidationForResume() {
+    func testDurationZeroMemoryStillRestoresAtSavedPosition() {
+        let snap = snapshot(position: 30, duration: 0)
+        XCTAssertTrue(CarAudioRules.canRestore(snap))
+        XCTAssertEqual(PlaybackMemoryRules.restoredPosition(snap), 30)
+        XCTAssertEqual(CarAudioRules.action(enabled: true, phase: .idle,
+                                            hasCurrentTrack: false,
+                                            route: .bluetooth, snapshot: snap), .restore(snap))
+    }
+
+    func testQueueValidationForRestore() {
         let two = tracks(2)
         let three = tracks(3)
         let one = tracks(1)
 
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(tracks: [], index: 0)),
-                       "空 items 不可续")
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(tracks: two, index: -1)),
-                       "负 index 不可续")
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(tracks: two, index: 2)),
-                       "index == count 不可续")
-        XCTAssertFalse(CarAudioRules.canResume(snapshot(tracks: two, index: 99)),
-                       "越界 index 不可续")
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(tracks: two, index: 0)))
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(tracks: two, index: 1)),
-                      "最后一个合法下标可续")
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(tracks: three, index: 2)))
-        XCTAssertTrue(CarAudioRules.canResume(snapshot(tracks: one, index: 0)),
-                      "单曲队列 index 0 可续")
+        XCTAssertFalse(CarAudioRules.canRestore(snapshot(tracks: [], index: 0)),
+                       "空 items 没有记忆")
+        XCTAssertFalse(CarAudioRules.canRestore(snapshot(tracks: two, index: -1)),
+                       "负 index 没有记忆")
+        XCTAssertFalse(CarAudioRules.canRestore(snapshot(tracks: two, index: 2)),
+                       "index == count 没有记忆")
+        XCTAssertFalse(CarAudioRules.canRestore(snapshot(tracks: two, index: 99)),
+                       "越界 index 没有记忆")
+        XCTAssertTrue(CarAudioRules.canRestore(snapshot(tracks: two, index: 0)))
+        XCTAssertTrue(CarAudioRules.canRestore(snapshot(tracks: two, index: 1)),
+                      "最后一个合法下标有效")
+        XCTAssertTrue(CarAudioRules.canRestore(snapshot(tracks: three, index: 2)))
+        XCTAssertTrue(CarAudioRules.canRestore(snapshot(tracks: one, index: 0)),
+                      "单曲队列 index 0 有效")
 
         for bad in [snapshot(tracks: [], index: 0),
                     snapshot(tracks: two, index: -1),
@@ -282,8 +255,8 @@ final class CarAudioRulesTests: XCTestCase {
         }
     }
 
-    func testCanResumeMatchesPlaybackRestoreRulesExactly() {
-        let positions: [TimeInterval] = [0, 2.99, 3.0, 10, 30]
+    func testCanRestoreMatchesPlaybackMemoryRulesExactly() {
+        let positions: [TimeInterval] = [0, 2.99, 3.0, 10, 30, 199.5, 200]
         let durations: [TimeInterval] = [0, 2.99, 3.0, 10.99, 11.0, 200]
         let completedValues = [false, true]
         for position in positions {
@@ -292,11 +265,9 @@ final class CarAudioRulesTests: XCTestCase {
                     let snap = snapshot(tracks: tracks(2), index: 0,
                                         position: position, duration: duration,
                                         completedNaturally: completed)
-                    let expected = PlaybackRestoreRules.shouldResume(
-                        position: position, duration: duration,
-                        completedNaturally: completed)
-                    XCTAssertEqual(CarAudioRules.canResume(snap), expected,
-                                   "canResume 必须复用 PlaybackRestoreRules（pos=\(position), dur=\(duration), done=\(completed)）")
+                    XCTAssertEqual(CarAudioRules.canRestore(snap),
+                                   PlaybackMemoryRules.isRestorable(snap),
+                                   "canRestore 必须复用 PlaybackMemoryRules（pos=\(position), dur=\(duration), done=\(completed)）")
                 }
             }
         }

@@ -34,6 +34,7 @@ public struct FeatureFactory {
 
     /// M8-S1：`diagnosticsExporter` 放末尾且不给默认值 —— 导出诊断是产品主入口，
     /// 组合根必须显式注入真实实现（测试/预览用 fake 也走同一参数，不靠隐式空实现）。
+    /// 下载完成通知中心同样不给默认值：设置页与 `DownloadNotifierLive` 必须共用 AppContainer 的同一份真值源。
     public func makeSettingsModel(settings: SettingsStore,
                                   lyricsCache: any LyricsCachePort,
                                   mediaCache: any MediaCacheAdmin,
@@ -42,11 +43,13 @@ public struct FeatureFactory {
                                   appVersion: any AppVersionReading,
                                   backup: any BackupExclusionPort,
                                   heartbeat: (any HeartbeatAdmin)? = nil,
+                                  downloadNotifications: DownloadNotificationCenter,
                                   diagnosticsExporter: any DiagnosticsExporting) -> SettingsModel {
         SettingsModel(settings: settings, lyricsCache: lyricsCache, mediaCache: mediaCache,
                       library: library, exporter: exporter,
                       diagnosticsExporter: diagnosticsExporter,
-                      appVersion: appVersion, backup: backup, heartbeat: heartbeat)
+                      appVersion: appVersion, backup: backup, heartbeat: heartbeat,
+                      downloadNotifications: downloadNotifications)
     }
 
     public func makePlaybackDiagnosticsModel(reader: any DiagnosticsReading,
