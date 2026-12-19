@@ -1,0 +1,98 @@
+{
+  "case": "M8_SYS_SHARE",
+  "captured_at": "2026-12-20T02:21:22+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "m8-share-tab-favorites",
+      "step": {
+        "id": "m8-share-tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "m8-share-pick-song",
+      "step": {
+        "t": "tap_row",
+        "region": [
+          0.03,
+          0.21,
+          0.72,
+          0.3
+        ],
+        "index": 0,
+        "min_len": 2,
+        "var": "m8song",
+        "id": "m8-share-pick-song",
+        "note": "点收藏第 1 行标题起播（pre 基线：收藏 1 首《你比从前快乐》）"
+      },
+      "ok": true,
+      "detail": "第 1 行「你比从前快乐」@(0.154,0.247)"
+    },
+    {
+      "id": "m8-share-player",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "id": "m8-share-player"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）"
+    },
+    {
+      "id": "m8-share-more-title",
+      "step": {
+        "t": "expect_text",
+        "text": "更多",
+        "id": "m8-share-more-title",
+        "region": [
+          0.0,
+          0.05,
+          0.7,
+          0.16
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「更多」（更多 @[0.0928, 0.1162]）"
+    },
+    {
+      "id": "m8-share-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "分享",
+        "id": "m8-share-entry",
+        "region": [
+          0.0,
+          0.14,
+          1.0,
+          0.3
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「分享」（分享 @[0.179, 0.1713]）"
+    },
+    {
+      "id": "m8-share-tap",
+      "step": {
+        "id": "m8-share-tap"
+      },
+      "ok": true,
+      "detail": "OCR「分享」@(0.179,0.171)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\M8_SYS_SHARE_probe_01.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\m8-share-01-favorites.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\M8_SYS_SHARE_probe_02.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\m8-share-02-playing.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\m8-share-03-player.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\M8_SYS_SHARE_probe_03.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\m8-share-04-more-menu.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\M8_SYS_SHARE_probe_04.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\M8_SYS_SHARE_probe_05.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\M8_SYS_SHARE_probe_06.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\share\\m8-share-05-system-sheet.png"
+  ]
+}

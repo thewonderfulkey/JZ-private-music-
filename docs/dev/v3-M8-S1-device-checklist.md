@@ -1,7 +1,7 @@
 # M8 片 1（系统面收尾 + 多人）真机走查清单（Widget / 快捷指令 / 车载 / 通知 / 导出诊断 / 关于页 / 分享 / 深链 / G-12 / cleanup）
 
-> **真机段状态（r2 新包待跑；旧包 `ab0d0f40` 轮次作废）**：**r2 清单 v2.0（2026-12-20）**。r2 按老板批准的新口径修订：① 播放记忆/车载：只要起播过就记住；重开恢复为**暂停态、不自动播**；自然播完/末尾从 0 秒开始；连蓝牙有当前曲续播当前、无当前曲有记忆恢复并续播、**只有无任何有效记忆才放热门**（退役 3s/8s 门槛）；② 下载完成通知：设置页「下载完成通知」开关，**默认关**；首次安装/首次下载/完成都不弹权限；**只有打开开关才请求系统允许/拒绝**；拒绝回关+提示去系统设置；关闭不撤销授权；下载照常完成。需求 `docs/requirements/2026-12-20-M8-S1r2-播放记忆与通知开关变更.md`；计划 §0.2 K6-r2/K8-r2。
-> **旧轮次**：r1（被验 commit `ab0d0f40`，CI #81，旧证据）已归档 `work/superseded-ab0d0f40/`，**不得与新包证据混用**；r2 新被验 commit `f20846c4`（`commit_time` 以 `git show` 为准）、CI run #82、IPA 名 `JZ-Music-v2.5.0-f20846c-r82-ios-unsigned.ipa`（以 CI 产物为准；见 §7/§8 回填）。本清单仍是 **50 项 `sys.*` check**（14 自动 + 36 人工；1 项恒延后、4 项条件：`sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.intent.fav_empty`）+ **24 条 `unverified`**；r2 新增/改义：`sys.car.resume_gate`（改为「任意进度记忆重开暂停+蓝牙续播当前，不放热门」）、`sys.car.bt_resume`（扩为「断连续播 + 重开暂停后蓝牙续播」）、`sys.car.bt_hot`（改为「仅无历史放热门」条件项）、`sys.notify.default_off`（替代 `sys.notify.first_enqueue`，默认关不弹窗）。正常完成时 `checks.json.checks` = **45 项**（50 − 1 延后 − 4 条件未验；条件项若实际 pass 则相应 +1）。
+> **真机段状态（r2 自动段已跑、人工段待机主；旧包 `ab0d0f40` 轮次作废）**：**r2 清单 v2.0（2026-12-20）**。r2 按老板批准的新口径修订：① 播放记忆/车载：只要起播过就记住；重开恢复为**暂停态、不自动播**；自然播完/末尾从 0 秒开始；连蓝牙有当前曲续播当前、无当前曲有记忆恢复并续播、**只有无任何有效记忆才放热门**（退役 3s/8s 门槛）；**K7 r2 启动混音路由观察**（不占 owner/不播声音/不自动播/不打断其他 App）；② 下载完成通知：设置页「下载完成通知」开关，**默认关**；首次安装/首次下载/完成都不弹权限；**只有打开开关才请求系统允许/拒绝**；拒绝回关+提示去系统设置；关闭不撤销授权；下载照常完成。需求 `docs/requirements/2026-12-20-M8-S1r2-播放记忆与通知开关变更.md`；计划 §0.2 K6-r2/K8-r2。
+> **旧轮次/过渡包**：r1（被验 commit `ab0d0f40`，CI #81，旧证据）归档 `work/superseded-ab0d0f40/`；过渡包 `f20846c4`（CI #82，含 r2 但缺 K7 路由观察）归档 `work/superseded-f20846c4/`，**不得与新包证据混用**；r2 最终被验 commit **`cdc5bcfc`**（`commit_time` 以 `git show` 为准）、CI run **#83**（gates/logic/ipa 绿，simulator 待回填）、IPA `JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa`（5,201,958 bytes；已签名覆盖安装；`ipa-audit.json` 16/16）。本清单仍是 **50 项 `sys.*` check**（14 自动 + 36 人工；1 项恒延后、4 项条件：`sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.intent.fav_empty`）+ **24 条 `unverified`**；r2 新增/改义：`sys.car.resume_gate`（改为「任意进度记忆重开暂停+蓝牙续播当前，不放热门」）、`sys.car.bt_resume`（扩为「断连续播 + 重开暂停后蓝牙续播」）、`sys.car.bt_hot`（改为「仅无历史放热门」条件项）、`sys.notify.default_off`（替代 `sys.notify.first_enqueue`，默认关不弹窗）。正常完成时 `checks.json.checks` = **45 项**（50 − 1 延后 − 4 条件未验；条件项若实际 pass 则相应 +1）。**自动段已跑**：PRE 2/2、ABOUT 26/26、EXPORT 11/11 + pull/scan、SHARE 6/6；人工段待机主（见 §4/§8）。
 > **状态**：r2 清单 v2.0（2026-12-20；真机前定稿，不跑真机、不联网、不写设备）。对应工具：`tools/dev/device_system_evidence.py`（`--selftest` **45 PASS**）；6 个场景 `tools/dev/scenarios/mtc/M8_SYS_{PRE,ABOUT,EXPORT,SHARE,DEEPLINK,CLEANUP}.json`；汇总产物 `evidence/v3-M8/device/system/checks.json`（真机段由 `--assemble` 生成，schema 见 §5.3）；`evidence/v3-M8/S1-EVIDENCE-INDEX.md`、`evidence/v3-M8/judge-s1-request.md`、`tools/dev/judge-v3.md`「M8 片 1」段、`evidence/v3-M8/ipa-audit.json`。**自动侧已更新（r2）：本机 `verify.sh` = 25 闸 + 25 考试 + `swift test` 1514/0；CI run #83 四绿/UI 计数/新 IPA/`ipa-audit` 以本条回填为准**。
 > **目标**：按 `docs/dev/v3-M8-plan.md` §1 S1-1~S1-14，用一台真机（第二台设备用于 G-12）把系统面与多人规则逐条取证：Widget（FR-SYS-003）、3 个快捷指令（FR-SYS-004 / FR-APP-012）、车载自动播放（FR-SYS-005 / FR-SET-009）、下载完成通知（FR-SYS-006 / FR-APP-012）、导出诊断（FR-MULTI-004 / FR-DATA-007）、关于页四项与留存（FR-MULTI-002/006、FR-SET-011）、分享（FR-SYS-008 / FR-PLAY-016）、深链兜底、G-12 多人/数据（FR-MULTI-001/002/003/005）、`FR-SRCH-014` 程序化搜索抽验；相邻面：收藏/播放/搜索/下载/设置/识曲/心动/助眠回归。
 > **真机**：iPhone 15（iOS 27.2.1；沿用 M7 设备）；G-12 第二台设备（iPhone 或 iPad，独立安装；**若不可得 → `sys.multi.devices` / `sys.multi.overwrite_keep` 在 manual-report 写 `unverified`，不得写 pass**）。被验包 = **被验 commit `f20846c4` 的 CI 未签名包 `JZ-Music-v2.5.0-f20846c-r82-ios-unsigned.ipa`**（`tools/dev/ci_fetch_v3.py --sha f20846c4 --round v3-M8 --require-success` → 全能签签名 → **覆盖安装，保留旧数据，不卸载**；以 CI 实际产物名为准，见 §7/§8）。
@@ -99,9 +99,9 @@
 ### 2.1 取包 / 签名 / 装包（真机阶段；USB 在线）
 
 ```powershell
-# 0) 取被验包（r2 被验 commit `f20846c4`；CI run #82 四 job 全绿；旧包/旧证据已归档）→ 签名 → 覆盖安装（保留旧数据，不卸载）
-py -3.14 tools/dev/ci_fetch_v3.py --sha f20846c4 --round v3-M8 --require-success
-py -3.14 tools/dev/qn_sign.py pipeline "evidence/v3-M8/ipa/JZ-Music-v2.5.0-f20846c-r82-ios-unsigned.ipa" --out build/signed
+# 0) 取被验包（r2 被验 commit `cdc5bcfc`；CI run #83：gates/logic/ipa 绿、simulator 待回填；旧包/过渡包已归档）→ 签名 → 覆盖安装（保留旧数据，不卸载）
+py -3.14 tools/dev/ci_fetch_v3.py --sha cdc5bcfc --round v3-M8 --require-success
+py -3.14 tools/dev/qn_sign.py pipeline "evidence/v3-M8/ipa/JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa" --out build/signed
 # 安装（沿用 M7 流程；覆盖安装，不先删 App；旧数据/旧快照保留）
 
 # 1) 杀 App（确保无内存诊断/旧进程残留）→ pre 基线快照（必须在开 App 前拍）
@@ -632,73 +632,78 @@ evidence/v3-M8/device/system/
 5. 截图：`device/system/**/*.png`（顶层 `device/**/*.png` 可收）；`evidence_m8` 的 `device` criterion 记 `first/last_captured_at`；`checks.json` 不重复记录截图清单。
 6. 若真机段需要局部复跑：重跑后重跑 `--pull-exports`/`--export-scan-json`/`--manual-report`/`--compare-json`/`--assemble`；`checks.json` 始终由 `--assemble` 重生成（不手改）。
 
-## 7 真机前停止线（已回填；2026-12-19 20:45，lead）
+## 7 真机前停止线（r2 已回填；2026-12-20，lead）
 
-> 本表按 `docs/dev/v3-M8-plan.md` §7 的 6 条；**真机前状态已由 lead 集成回填（2026-12-19 20:45）**；真机段状态仍待 §8 回填。**全部满足后才叫机主接手机**；未满足不得进入真机段。
+> 本表按 `docs/dev/v3-M8-plan.md` §7 的 6 条；**r2 状态已回填（2026-12-20）**；人工段状态仍待 §8 回填。**自动段完成、CI simulator 完成后才叫机主接手机做人工段**；未满足不得进入送判。
 
-| # | 停止线项 | 口径 | 真机前状态（已回填） | 证据槽 / 负责线 |
+| # | 停止线项 | 口径 | r2 状态（2026-12-20） | 证据槽 / 负责线 |
 |---|---|---|---|---|
-| 1 | 代码/测试/闸落地 + 干净 commit/push | S1 范围工作区干净、已 commit/push；被验 commit 后 `git diff --name-only <commit>..HEAD -- ios-v3/ ios/` 为空 | ☑ 已满足：commit `ab0d0f40`（`ab0d0f407b3159ae8194c597f6ae4379ed61f029`）、分支 `v3/m5-library`、`commit_time=2026-12-19T19:00:55+08:00`；已 push；证据提交仅 docs/evidence/tools（`git diff ab0d0f40..HEAD -- ios-v3/ ios/` 为空） | `evidence/v3-M8/local-verify.txt`、`git`；lead |
-| 2 | 本机 `verify.sh` 全绿 | **25 闸 + 25 考试**（G28/G29 已注册；G01–G27 回归）+ `swift test` ≥ 新基线（0 skip）+ pbxproj + 旧线冻结只读核对 | ☑ 已满足：25+25（246.0s；`gates.txt` 单项 246.0s）、executed **1495** / 0 failures / 0 skip（基线 1495）、pbxproj **124** 对象 / 3 target、旧线冻结只读核对（`git diff ab0d0f40.. -- ios/` 空） | `local-verify.txt`、`gates.txt`、`swift-test.txt`；lead/sys-gates |
-| 3 | CI 四 job 全绿 | gates/logic/simulator/ipa 全 success；记录 run 号/UI 计数/IPA/包内 Widget+scheme；UI 107+新增 0 failed 0 skipped；IPA 含 `PlugIns/JZWidgets.appex`、版本一致、Widget bundle id `com.jz.musichelper.widgets`、`CFBundleURLSchemes == ["jzmusic"]`、无 App Group | ☑ 已满足：run **#81**（id `50479271587`，attempt 1，head `ab0d0f40`）四 job success；UI **115 / 0 failed / 0 skipped**（`SystemSurfaceUITests` 8/8、`SettingsUITests` 11/11 含扩 About、既有 107）；IPA `JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa`（5,193,570 bytes，sha256 `41634212beeab500dfae73e42fe0c2e36d36dbee29f2fda7911de77d69b38369`）；`ipa-audit.json` 16/16（Widget 嵌入/版本一致/`.widgets`/scheme `jzmusic`/无 App Group/无 entitlements/无 CarPlay-LiveActivity）；**CI 过程**：run #80（`863abb7a`）gates/logic/ipa 绿，simulator 唯一失败 = 既有 `DiscoverUITests.testBannerCardOpensNeteasePlaylist` 的 4s 轮播竞态（读到第 1 张、点开 002；产品 Banner 代码零改动；8 条 `SystemSurfaceUITests` 与其余 106 条既有 UI 全过）；`ab0d0f40` 仅把该用例改单张模式（`JZ_DISCOVER_BANNER_SINGLE=1`；三卡轮播/页码仍由 `testBannerAutoAdvancesAndSingleStays` 覆盖）→ run #81 四绿；失败原始证据保留在 `evidence/v3-M8/ci/run80-failure/`。 | `ci/`、`simulator/build/v3-uitest.log`、`ipa/`、`ipa-audit.json`、`ci/run80-failure/`；lead |
-| 4 | 真机准备物就绪 | 本清单、6 个 `M8_SYS_*.json`、`device_system_evidence.py --selftest`、`evidence_m8.py` + `m8_s1_evidence_selftest.py`、`judge-v3.md` M8-S1 段、`judge-s1-request.md`、`S1-EVIDENCE-INDEX.md`、预设备 manifest | ☑ 已满足：清单 v1.0；6 场景 JSON 通过；`device_system_evidence.py --selftest` **44 PASS**；`evidence_m8.py` + `m8_s1_evidence_selftest.py` **63 PASS**；`manifest-pre-device-ab0d0f40.json` **8/8 无红**；`ipa-audit.json` 16/16 | 本文件、场景、工具、`evidence/v3-M8/*`；sys-evidence + sys-manifest/lead |
-| 5 | 文档回填 | 计划状态/§0.1/§6、`FR-TRACE` M8-S1 段、架构 §4.17（Widget 落点/诊断导出口径）、需求文档口径注记、预设备 manifest 无红 | ☑ 已满足：`manifest-pre-device-ab0d0f40.json` 无红（8/8）；计划状态行/FR-TRACE/架构 §4.17/需求口径/索引/请求已回填；K17 `LaunchGate` 已写入计划 §0.1/§2 与 FR-TRACE | `docs/**`、`evidence/v3-M8/manifest-pre-device-ab0d0f40.json`；lead |
-| 6 | 停下向老板报告 | CI run/本机判据/清单入口/机主手动项/未验项；**等机主接手机** | ☐ 真机前报告：本次回报（CI run #81 四绿 / 本机判据 / 清单入口 = 本文件 / 机主手动项 36 项 / 未验 24 条；CI 过程见行 3）；**停在真机前等机主接手机** | 回报；lead |
+| 1 | 代码/测试/闸落地 + 干净 commit/push | S1 范围工作区干净、已 commit/push；被验 commit 后 `git diff --name-only <commit>..HEAD -- ios-v3/ ios/` 为空 | ☑ 已满足：r2 被验 commit `cdc5bcfc`（`v3/m5-library`；`commit_time` 见 `git show -s --format=%cI cdc5bcfc`）；已 push；r1 `ab0d0f40`、过渡 `f20846c4` 已被取代并归档；证据/文档提交只动 docs/tools/evidence；`git diff cdc5bcfc..HEAD -- ios-v3/ ios/` 空 | `local-verify.txt`、`git`；lead |
+| 2 | 本机 `verify.sh` 全绿 | **25 闸 + 25 考试** + `swift test` ≥ 新基线（0 skip）+ pbxproj + 旧线冻结只读核对 | ☑ 已满足：25+25（264.9s；gates 单项 264.9s）、executed **1514** / 0 failures / 0 skip（基线 1514）、pbxproj **124** 对象 / 3 target；G28/G29 真实仓库 0 命中 + 演练 M1–M4 预期红（HEAD=cdc5bcfc，17.3s） | `local-verify.txt`、`gates.txt`、`swift-test.txt`、`g28-g29-system-drill.log`；lead |
+| 3 | CI 四 job 全绿 | gates/logic/simulator/ipa 全 success；记录 run 号/UI 计数/IPA/包内 Widget+scheme；UI 115 / 0 failed 0 skipped；IPA 含 `PlugIns/JZWidgets.appex`、版本一致、Widget bundle id `com.jz.musichelper.widgets`、`CFBundleURLSchemes == ["jzmusic"]`、无 App Group | ☑ **已满足（r2）**：run **#83**（id `50519953341`，head `cdc5bcfc`）**四 job 全 success**；UI **115 / 0 failed / 0 skipped / TEST SUCCEEDED**（`SystemSurfaceUITests` 8/8、`SettingsUITests` 11/11 含 5 开关/默认关/打开重启保留/无系统窗、既有 107 全绿）；A-1 演练通过；IPA `JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa`（5,201,958 bytes；已签名覆盖安装真机）；`ipa-audit.json` **16/16**（sha256 `330b009120a44a43475c9d91be261087cdeb1e8a657cbd4cb492a36f66a32aca`）。r2 过程：run #82（`f20846c4`）gates/logic 绿，因补 K7 路由观察被 #83 取代（并发取消）；#83 simulator 耗时约 91min（UI 步骤 5087s）。 | `ci/`、`simulator/build/v3-uitest.log`、`ipa/`、`ipa-audit.json`；lead |
+| 4 | 真机准备物就绪 | 本清单、6 个 `M8_SYS_*.json`、`device_system_evidence.py --selftest`、`evidence_m8.py` + `m8_s1_evidence_selftest.py`、`judge-v3.md` M8-S1 段、`judge-s1-request.md`、`S1-EVIDENCE-INDEX.md`、预设备 manifest | ☑ 已满足（r2）：清单 v2.0；6 场景 JSON 通过（ABOUT 校准 retention/feedback 滚动；attempt1–3 归档 `work/`）；`device_system_evidence.py --selftest` **45 PASS**；`evidence_m8.py` + `m8_s1_evidence_selftest.py` **63 PASS**；`manifest-pre-device-cdc5bcfc.json` **8/8 无红**（CI 后生成）；judge-v3 r2 段 / 请求 / 索引 r2；`manual-report.md` 已预填 8 项 Agent 实测 pass + 条件项原因，其余待机主 | 本文件、场景、工具、`evidence/v3-M8/*`；lead |
+| 5 | 文档回填 | 计划状态/§0.2/§6、`FR-TRACE` M8-S1 段、架构 §4.17（记忆/路由观察/通知开关）、需求文档补记、预设备 manifest 无红 | ☑ 已回填：计划 §0.2 K6-r2/K8-r2、状态；需求 2026-12-20 补记 + 变更需求文档；架构 §4.17；`FR-TRACE` M8 段；本清单；索引/请求；预设备 manifest 待生成 | `docs/**`、`evidence/v3-M8/*`；lead |
+| 6 | 停下向老板报告 | CI run/本机判据/清单入口/机主手动项/未验项；**等机主接手机** | **自动段完成，待回报**：CI run #83 四绿 + UI 115/0/0；真机自动段 pre/about/export/share/deeplink 已过、D-W 4/5 与 Files 已实测；人工段（D-W next_day、D-I、D-C、D-N、D-E 剩余人工、D-M、cleanup/post）待机主 | 回报；lead |
 
-**真机前已就绪（本线）**：本清单 v1.0；6 个场景（`py -3.14 -m json.tool` 全过；场景↔step 映射自测对齐）；`device_system_evidence.py`（`--selftest` **44 PASS / 0 FAIL**）；`evidence_m8.py` + `m8_s1_evidence_selftest.py`（**63 PASS**）；`manifest-pre-device-ab0d0f40.json`（**8/8 无红**）；`ipa-audit.json`（16/16）；`S1-EVIDENCE-INDEX.md`；`judge-s1-request.md`（真机前 v0.2，未判）；`judge-v3.md` M8-S1 段（自动侧已回填；真机段待回填）。
-**真机段待回填（§8）**：已跑轮次/停点/发现、`device/system/**`、`checks.json`、成品 `manifest.json`、独立裁判 `judge-s1.md`、导出拉取/扫描与人工报告。**已回填**：被验 commit `ab0d0f40`、CI run #81、IPA、UI 115/0/0、预设备 `manifest-pre-device-ab0d0f40.json`、G28/G29 演练、`FR-TRACE`/计划状态、索引/请求。
+**r2 真机前已就绪（本线）**：本清单 v2.0；6 个场景；`device_system_evidence.py`（`--selftest` **45 PASS / 0 FAIL**）；`evidence_m8.py` + `m8_s1_evidence_selftest.py`（**63 PASS**）；`g28-g29-system-drill.log`（HEAD=cdc5bcfc，17.3s）；`ipa-audit.json`（16/16）；`S1-EVIDENCE-INDEX.md`、`judge-s1-request.md`（r2，未判）、`judge-v3.md` M8-S1 段（r2）；`manual-report.md` 模板。
+**r2 真机段进度**：自动轮 pre 2/2、about 26/26、export 11/11 + pull/scan、share 6/6（均在新包）；D-C/D-N/D-W/D-I/D-E 人工/D-M/cleanup/post 待机主；`checks.json`/成品 `manifest.json`/`judge-s1.md` 待人工段后生成。
 
-## 8 真机执行与回填（空模板 + 口径）
+## 8 真机执行与回填（r2 自动段已回填；人工段待填）
 
-> 真机段执行后由执行者回填本节（与 `checks.json`、`manifest.json`、`S1-EVIDENCE-INDEX.md`、`judge-s1-request.md` 同步）；**本节在真机前为空**。执行顺序可调但必须在同一被验 commit 上、同一证据批次内。
+> 真机段执行后由执行者回填本节（与 `checks.json`、`manifest.json`、`S1-EVIDENCE-INDEX.md`、`judge-s1-request.md` 同步）。**人工段未完成前不写 PASS**。执行顺序可调但必须在同一被验 commit 上、同一证据批次内。
 
-### 8.1 已跑轮次（空模板）
+### 8.1 已跑轮次（r2；人工段待回填）
 
 | 轮次 | 方式 | 结果 | captured_at（+0800） | 关键事实（实测） |
 |---|---|---|---|---|
-| pre | 自动 | 待回填 / `N/N` | 待回填 | 收藏 1/下载 0/搜索·最近·识曲 0/旧版 688/导出基线（favorites 文件）/断点静默；`pre-discover` |
-| d_w | 人工 | 待回填 | 待回填 | 小/中组件、3 首（组/歌名）、跨日、点击落发现、无 App Group |
-| d_i | 人工 | 待回填 | 待回填 | 3 动作可见；冷启动/前台/播放中；三落点 |
-| d_c | 人工 | 待回填 | 待回填 | 蓝牙/车机；断开→重连续播/任意进度记忆重开暂停+续播/反向/正在播/开关/断开；无历史热门条件未验 |
-| d_n | 人工 | 待回填 | 待回填 | 默认关不弹窗/打开开关才请求/允许前台后台/拒绝回关+仍完成/点击；下载曲目 |
-| d_e/about | 自动 | 待回填 / `N/N` | 待回填 | 四项/留存/CTA/版权 |
-| d_e/export | 自动 | 待回填 / `N/N` | 待回填 | 导出结果；pull+scan 摘要（文件数/字节/sha/字段/上限） |
-| d_e/share | 自动 + 人工 | 待回填 / `N/N` | 待回填 | 更多→分享→系统面板；文案无链接/签名 |
-| d_e/deeplink | 人工 + 自动 | 待回填 / `N/N` | 待回填 | 未知链接落点+提示；各目标 |
-| d_m | 人工 | 待回填 | 待回填 | 第二台设备可得性；两设备独立/覆盖保留/旧数据 M9 |
-| cleanup | 自动 + 人工 | 待回填 / `N/N` | 待回填 | 清三类历史/缓存/下载/诊断文件/开关；`clean-cache` |
-| post | 自动 | 待回填 | 待回填 | post 与 pre 对比：`compare.json` issues=`[]` |
-| 预算 | — | 约 `<待填>` 轮（上限 60） | — | 是否遇 429/403/验证码：`<待填>` |
+| pre | 自动 | **PASS 2/2** | 2026-12-20 02:15 | 快照 clean：收藏 1 / 下载 0 / 搜索·最近·识曲 0 / 旧版 688 / 缓存空 / 导出仅 favorites / 播放记忆 `你比从前快乐` paused 0.5s / `repeatAll`/`listLoop` / `carAutoPlay=true` / `downloadNotifications=false` / `appearance=system`；旧 3 份 diagnostics 已在 pre 前经 Files 实删（保留 favorites）；`M8_SYS_PRE` 2/2 |
+| d_e/about | 自动 | **PASS 26/26** | 2026-12-20 02:16–02:18 | 四项/留存三句/CTA/版权；ABOUT 校准 retention/feedback 滚动（因 r2 暂停记忆 MiniPlayer 占底部）；attempt1–3 归档 `work/` |
+| d_e/export | 自动 + 人工 | **自动 PASS 11/11** + pull/scan；Files 已验 | 2026-12-20 02:20 | 新导出 `diagnostics-2026-12-19T18-20-03Z.json`；`export-pull` 1 diagnostics + 1 favorites；`export-scan` files=1 favorites=1 issues=0；Files 截图 `m8-e-files-01/02`（已判 pass） |
+| d_e/share | 自动 + 人工 | **自动 PASS 6/6**；面板截图已取；完整文案待机主确认 | 2026-12-20 02:21 | 播放页更多→分享→系统面板截图已取（预览《你比从前快乐》· 吴宗宪…）；文案完整核对待机主 |
+| d_e/deeplink | 人工触发 + 自动 | **自动 PASS 4/4**；部分人工已验 | 2026-12-20 02:39 | Safari 打开 `jzmusic://no-such-target` → 提示可见 → `M8_SYS_DEEPLINK` 4/4；`discover`（Widget 点击同 URL）与 `unknown` pass；`favorites` 已验（`m8-dl-favorites.png`）；recognize/downloads/settings/search/player 待机主 |
+| d_w | 人工 | **部分 PASS（4/5）**；`next_day` 待机主 | 2026-12-20 02:37 | 主屏已有 JZ 音乐小/中组件（2026-12-20 粤语金曲：光辉岁月/海阔天空/喜欢你）；add/three_songs/tap_discover（冷启动+前台）/no_app_group pass；`next_day` 待改日期到 12-21（影视 OST） |
+| d_i | 人工 | 待人工 | 待填 | 3 动作可见；冷启动/前台/播放中；三落点 |
+| d_c | 人工 | 待人工 | 待填 | r2：断连续播、任意进度记忆重开暂停+蓝牙续播、自然播完归 0、仅无历史热门（条件 unverified）、反向/正在播/开关/断开 |
+| d_n | 人工 | 待人工 | 待填 | r2：默认关不弹窗、打开开关权限、允许前后台、拒绝回关+下载完成、点击 |
+| d_m | 人工 | 待人工（预期条件 unverified） | 待填 | 无第二台设备 → `multi.devices`/`multi.overwrite_keep` unverified；`legacy_device` 恒 unverified |
+| cleanup | 自动 + 人工 | 待人工段收尾（可重跑） | 待填 | 清三类历史/缓存/播放缓存；人工删本轮下载/本轮 diagnostics、复原开关/权限/日期/断点静默 |
+| post | 自动 | 待人工段收尾 | 待填 | `post/snapshot.json` + `compare.json` issues=`[]`（预期 `downloadNotifications` 缺省/ false 等价、post 必须 false；导出文件集回到 pre：仅 favorites） |
+| 预算 | — | 自动段约 8 轮；人工段待计（上限 60） | — | 自动段未遇 429/403/验证码；人工段待记录 |
 
-### 8.2 当前停点 / 交付状态（空模板）
+### 8.2 当前停点 / 交付状态（人工段待填）
 
-- **真机完成、数据复原**：post 快照 `<待填>`；收藏/下载/搜索/最近/识曲/设置/旧版/导出/缓存/断点；与 pre 的差异逐项说明。
-- **被验代码后产品零改动**：`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 为空。
-- **`checks.json`**：`--assemble` 生成时间 `<待填>`；`checks` `<待填>` 项全 true（r2 正常 **45** = 50 − 1 延后 − 4 条件未验；条件 pass 时 +1）；`runs` 6 全 PASS；`issues=[]`；`unverified=24`；`unverified_ids=<待填>`（预期含 `sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.multi.legacy_device`、`sys.intent.fav_empty`）。
-- **导出扫描**：`d_e/export-pull/` `<待填>` 份 diagnostics、`<待填>` 份 favorites；`export-scan.json` 的 bytes/sha256/字段/上限；无混。
+- **当前停点**：r2 新包自动段完成（pre/about/export/share）；**停在人工段 D-W / D-I / D-C / D-N / D-E 人工 / D-M / cleanup / post**，等机主接手机；`checks.json`/成品 `manifest.json`/独立裁判未生成，**未写 PASS**。
+- **真机完成、数据复原**：`<待填：post 快照>`；收藏/下载/搜索/最近/识曲/设置/旧版/导出/缓存/断点；与 pre 的差异逐项说明。
+- **被验代码后产品零改动**：`git diff --name-only cdc5bcfc..HEAD -- ios-v3/ ios/` 为空。
+- **`checks.json`**：`--assemble` 生成时间 `<待填>`；`checks` 预期 **45** 项全 true（4 条件 unverified + 1 延后；条件 pass 时 +1）；`runs` 6 全 PASS；`issues=[]`；`unverified=24`；`unverified_ids=<待填>`（预期含 `sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.multi.legacy_device`、`sys.intent.fav_empty`）。
+- **导出扫描**：`d_e/export-pull/` `<待填>` 份 diagnostics、`<待填>` 份 favorites；`export-scan.json` 的 bytes/sha256/字段/上限；无混（r2 自动段：1 diagnostics + 1 favorites、issues=0；cleanup 后 post 应回到仅 favorites）。
 - **独立裁判**：`evidence/v3-M8/judge-s1.md` = `<待填：PASS/FAIL/attempt>`；FAIL attempt 归档 `judge-s1-attemptN-FAIL.md`；送判期间证据冻结。
 - **回填文档**：`S1-EVIDENCE-INDEX.md`、`judge-s1-request.md`、`judge-v3.md` M8-S1 回填、计划状态、`FR-TRACE` M8-S1。
 
-### 8.3 真机发现 / 判据校正（空模板；**只记录，不预先编造**）
+### 8.3 真机发现 / 判据校正（r2；只记录，不预先编造）
 
 | # | 现象（真机） | 处置（工具/场景/判据） | 依据（截图/快照/扫描/人工报告） |
 |---|---|---|---|
-| 1 | 待回填 | 待回填 | 待回填 |
+| 1 | r2 重开有暂停 MiniPlayer 占底部，ABOUT 页「数据只在本机」「诊断记录」「发给发包的人」在旧滚动位置被挤出可视区 | 仅校准 `M8_SYS_ABOUT.json` 的 `scroll_to`（retention `target_y=0.55,tol=0.12`；feedback `target_y=0.48,tol=0.08`）；判据不变；尝试 1–3 归档 `work/` | `m8-about-04-retention.png`、`m8-about-05-feedback.png`；最终 26/26 |
+| 2 | 旧包/过渡包遗留 3 份 diagnostics 混在导出目录（会污染 export-pull/scan 与 pre 基线） | 在 pre 前用 Files App 实删 3 份旧 diagnostics（保留 favorites）；pre 导出仅 favorites；本机 `filesdel*` 截图归档 | pre snapshot `exports`；`export-scan` files=1 favorites=1 |
+| 3 | K7 原「只在 acquire 时激活会话」→ 重开暂停（未起播）时连蓝牙可能收不到 `.newDeviceAvailable`，无法满足「重开暂停→连蓝牙续播」 | 补 `cdc5bcfc`：`AudioSessionArbiter.activateForRouteObservation()` + `AudioSessionLive` 启动混音观察（不占 owner/不播声音/不打断其他 App；起播重新配独占；`deactivate` 后保留观察）；App 完全未运行/未打开仍需先打开一次；L 新增 arbiter 测试 | `AudioSessionArbiterTests`、`cdc5bcfc`；真机 D-C 待核 |
+| 4 | 播放中/暂停中 seek 与历史清理联动的具体操作（r2 需把 post 拖回 0 且 recent=0、media 缓存 0） | 暂停→拖 thumb 到 0→播放约 0.9s→暂停持久化；再清三类历史/播放缓存/发现缓存后拍 pre/post；按实际校准（旧 `work/seek0.json` 不直接复用） | `work/seekpause/*.png`、`work/resetplay2/*.png`、pre snapshot |
+| 5 | 待人工段回填 | 待填 | 待填 |
 
 **口径**：只允许校准坐标 / OCR needle / 等待时长 / 场景顺序 / 文档口径；**不得**放宽 check 判据、改 check id、改导出扫描上限/字段要求、改基线判定、改人工报告规则；发现落码与清单不符 → 回报 lead 决策（改契约或修产品，不在证据侧打补丁）；失败 attempt 归档 `*-attempt*/`；不改产品代码（如确需改，回退到真机前流程重出包，另开证据批次）。
 
-### 8.4 证据包与裁判（空模板）
+### 8.4 证据包与裁判（人工段后填）
 
 - `checks.json` 定位：`checks` **45**（或实际）项、`runs` 6 条、`issues`、`unverified` 24、`unverified_ids`；与 checklist §9 / 索引 §4 / 请求 §5 同序同标题。
-- 被验 commit 零改动核对：`git diff --name-only <commit>..HEAD -- ios-v3/ ios/` 空。
+- 被验 commit 零改动核对：`git diff --name-only cdc5bcfc..HEAD -- ios-v3/ ios/` 空。
 - 独立裁判：`judge-s1.md` `<待填>`；未判前不写 PASS。
 
 ### 8.5 复跑/交接提示
 
-- 被验 commit `<待填>`；证据/工具/文档提交见 `git log`。真机测试后设备已复原（见 §8.2）。
-- 若需重跑：先 `device_kill_app.py`；按 §3.3 顺序；D-N 下载与 D-C 开关改动后必须 cleanup + 人工收尾 + 重拍 post；`M8_SYS_DEEPLINK` 必须保持 App 进程（提示可见）再跑；改日期后恢复自动时间；`--assemble` 重生成 `checks.json`（不手改）。
+- 被验 commit `cdc5bcfc`；r2 自动段证据已落 `evidence/v3-M8/device/system/{pre,d_e/about,d_e/export,d_e/share}`；旧 r1 / `f20846c4` 证据在 `work/superseded-*`，不混入。
+- 若需重跑自动段：先 `device_kill_app.py`；pre 基线需干净（cleanup + clean-cache + 暂停拖 0 + 仅 favorites 导出）；ABOUT 需用 r2 校准后的 `target_y`；EXPORT 后 `--pull-exports`/`--export-scan-json`；D-N 下载与 D-C 开关改动后必须 cleanup + 人工收尾 + 重拍 post；`M8_SYS_DEEPLINK` 必须保持 App 进程（提示可见）再跑；改日期后恢复自动时间；`--assemble` 重生成 `checks.json`（不手改）。
 - 工具：`device_system_evidence.py --selftest`（45 PASS）；场景 6 个；`evidence_m8.py` 由 sys-manifest 提供；`mtc_runner.py` 字段以本文件 §3 为准。
-- 坐标初值以首跑截图校准；`§4` 的步骤以落码实际文案为准（AboutCopy/`FailureCopy`/`AppLinkPolicy.unknownNotice` 已对齐，见 §0）。
+- 坐标初值以首跑截图校准；`§4` 的步骤以落码实际文案为准（AboutCopy/`FailureCopy`/`AppLinkPolicy.unknownNotice`/`DownloadNotificationCopy` 已对齐，见 §0）。
 
 ## 9 已知缺口与 unverified 模板（**24 条**；与 `checks.json.unverified` / 后续 `manifest.unverified` / `S1-EVIDENCE-INDEX.md` §4 / `judge-s1-request.md` §5 **同序同标题**）
 

@@ -1,0 +1,58 @@
+{
+  "case": "M8_SYS_DEEPLINK",
+  "captured_at": "2026-12-20T02:39:43+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "m8-deeplink-discover",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "m8-deeplink-discover"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（这个链接没有对应页面，已回到发现页 @[0.3287, 0.1054]）"
+    },
+    {
+      "id": "m8-deeplink-discover-search",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索歌曲",
+        "id": "m8-deeplink-discover-search"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3257, 0.171]）"
+    },
+    {
+      "id": "m8-deeplink-unknown-notice",
+      "step": {
+        "t": "expect_text",
+        "text": "没有对应页面",
+        "id": "m8-deeplink-unknown-notice",
+        "note": "可见提示：这个链接没有对应页面，已回到发现页（AppLinkPolicy.unknownNotice）"
+      },
+      "ok": true,
+      "detail": "屏幕上有「没有对应页面」（这个链接没有对应页面，已回到发现页 @[0.3287, 0.1054]）"
+    },
+    {
+      "id": "m8-deeplink-not-player",
+      "step": {
+        "t": "expect_no_text",
+        "text": "播放列表",
+        "id": "m8-deeplink-not-player",
+        "note": "未知链接不落播放页（即使此前开着播放页，也应关闭回发现）"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「播放列表」；本屏 OCR: 02:39 / 100 / 这个链接没有对应页面，已回到发现页 / 搜索歌曲、歌手、专辑 / 编辑精选最新欧美热歌，每周更新 / 一周欧美上新→"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M8\\device\\system\\d_e\\deeplink\\m8-deeplink-01-unknown.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\deeplink\\M8_SYS_DEEPLINK_probe_01.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\deeplink\\M8_SYS_DEEPLINK_probe_02.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\deeplink\\M8_SYS_DEEPLINK_probe_03.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\deeplink\\M8_SYS_DEEPLINK_probe_04.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\deeplink\\m8-deeplink-02-notice.png"
+  ]
+}

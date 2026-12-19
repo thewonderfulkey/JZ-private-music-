@@ -20,9 +20,11 @@
   },
   {
     "t": "scroll_to",
-    "text": "关于 JZ 音乐",
+    "text": "关于JZ音乐",
     "id": "m8-about-open-scroll",
-    "max": 10
+    "max": 16,
+    "target_y": 0.80,
+    "tol": 0.08
   },
   {
     "t": "sleep",
@@ -113,7 +115,9 @@
     "t": "scroll_to",
     "text": "数据保留规则",
     "id": "m8-about-scroll-retention",
-    "max": 4
+    "max": 4,
+    "target_y": 0.55,
+    "tol": 0.12
   },
   {
     "t": "sleep",
@@ -147,7 +151,9 @@
     "t": "scroll_to",
     "text": "诊断与反馈",
     "id": "m8-about-scroll-feedback",
-    "max": 4
+    "max": 4,
+    "target_y": 0.48,
+    "tol": 0.08
   },
   {
     "t": "sleep",
@@ -195,7 +201,9 @@
     "t": "scroll_to",
     "text": "第三方公开接口",
     "id": "m8-about-scroll-copyright",
-    "max": 6
+    "max": 6,
+    "target_y": 0.80,
+    "tol": 0.08
   },
   {
     "t": "sleep",

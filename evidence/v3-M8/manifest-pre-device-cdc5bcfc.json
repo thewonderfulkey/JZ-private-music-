@@ -1,0 +1,821 @@
+{
+  "round": "v3-M8",
+  "generated_at": "2026-12-19T19:45:42+00:00",
+  "mode": "pre-device",
+  "git": {
+    "commit": "cdc5bcfc08ba5a463f602f8500cc9d330e71b3ef",
+    "commit_short": "cdc5bcfc",
+    "commit_time": "2026-12-20T01:52:56+08:00",
+    "branch": "v3/m5-library",
+    "changed_files": [
+      "docs/design/2026-12-13-架构设计/iOS重写-架构设计.md",
+      "docs/dev/v3-M8-S1-device-checklist.md",
+      "docs/dev/v3-M8-plan.md",
+      "docs/requirements/2026-12-12-iOS重写-需求文档.md",
+      "docs/requirements/2026-12-20-M8-S1r2-播放记忆与通知开关变更.md",
+      "ios-v3/App/AppContainer.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Audio/AudioSessionArbiter.swift",
+      "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Ports.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/AudioSessionArbiterTests.swift",
+      "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaybackFakes.swift",
+      "ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioSessionLive.swift",
+      "ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/AudioSessionObserver.swift",
+      "tools/dev/device_system_evidence.py",
+      "tools/dev/test_baseline.txt",
+      "tools/gates/README.md"
+    ],
+    "changed_files_count": 15
+  },
+  "criteria": [
+    {
+      "id": "local-verify.txt",
+      "command": "bash tools/dev/verify.sh",
+      "ok": true,
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "✔ 1/2",
+          "line": 59,
+          "text": "✔ 1/2 闸：静态规则 + 考试 + pbxproj"
+        },
+        {
+          "pattern": "✔ 2/2",
+          "line": 3433,
+          "text": "✔ 2/2 测试：JZCoreKit 断言"
+        },
+        {
+          "pattern": "判据全过",
+          "line": 3435,
+          "text": "✅ 判据全过"
+        }
+      ],
+      "log": "evidence/v3-M8/local-verify.txt",
+      "log_sha256": "513d92e407f5253a80b6814a793b5a41dc846292cf078a237cd473c196e5fc2e",
+      "log_mtime": "2026-12-19T19:45:34+00:00",
+      "executed": 1514,
+      "failures": 0,
+      "evidence": [
+        "evidence/v3-M8/local-verify.txt"
+      ],
+      "detail": "✔ 1/2 + ✔ 2/2 + ✅ 判据全过（verify.sh）；executed=1514 failures=0"
+    },
+    {
+      "id": "gates.txt",
+      "command": "python3 tools/gates/run_all.py && python3 tools/ios/check_pbxproj_v3.py",
+      "ok": true,
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "全绿：\\d+ 道闸 \\+ \\d+ 场考试",
+          "line": 54,
+          "text": "✅ 全绿：25 道闸 + 25 场考试，共 50 项；用时 264.9s"
+        },
+        {
+          "pattern": "pbxproj 检查通过：",
+          "line": 55,
+          "text": "✅ pbxproj 检查通过：124 个对象，3 个 target"
+        },
+        {
+          "pattern": "✅ 全绿",
+          "line": 54,
+          "text": "✅ 全绿：25 道闸 + 25 场考试，共 50 项；用时 264.9s"
+        }
+      ],
+      "log": "evidence/v3-M8/gates.txt",
+      "log_sha256": "0089a86d45d021e345829d25b9ef90207f0598de5046af6a56617492354b9de2",
+      "log_mtime": "2026-12-19T19:45:34+00:00",
+      "gates": 25,
+      "exams": 25,
+      "pbxproj": {
+        "objects": 124,
+        "targets": 3
+      },
+      "duration_s": 264.9,
+      "evidence": [
+        "evidence/v3-M8/gates.txt"
+      ],
+      "detail": "25 道闸 + 25 场考试全绿；pbxproj 通过（124 对象 / 3 target）"
+    },
+    {
+      "id": "swift-test.txt",
+      "command": "swift test --package-path ios-v3/Packages/JZCoreKit",
+      "ok": true,
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "Executed [0-9]+ tests?, with 0 failures",
+          "line": 3365,
+          "text": "Executed 1514 tests, with 0 failures (0 unexpected) in 26.542 (26.542) seconds"
+        },
+        {
+          "pattern": "Test Suite 'All tests' passed|All tests passed",
+          "line": 3364,
+          "text": "Test Suite 'All tests' passed at 2026-12-20 03:45:33.903"
+        }
+      ],
+      "log": "evidence/v3-M8/swift-test.txt",
+      "log_sha256": "b0955eb07dc05372791d117945791fd9bf8d7bc9b86c4022c811ec6d54d95347",
+      "log_mtime": "2026-12-19T19:45:34+00:00",
+      "executed": 1514,
+      "failures": 0,
+      "baseline": 1514,
+      "evidence": [
+        "evidence/v3-M8/swift-test.txt"
+      ],
+      "detail": "executed=1514 failures=0（基线 1514）；All tests passed；0 skipped"
+    },
+    {
+      "id": "build/a1-drill-result.log",
+      "command": "bash tools/dev/a1_dependency_drill.sh（CI simulator job）",
+      "ok": true,
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "✔ A 跨包",
+          "line": 1,
+          "text": "✔ A 跨包：JZFeatures import JZNetwork → G19 红"
+        },
+        {
+          "pattern": "✔ B 同包",
+          "line": 2,
+          "text": "✔ B 同包：JZAudio import JZNetwork → G19 红"
+        },
+        {
+          "pattern": "✔ C 同包",
+          "line": 3,
+          "text": "✔ C 同包：JZUI import JZNetwork → G19 红"
+        },
+        {
+          "pattern": "✔ D 系统框架",
+          "line": 4,
+          "text": "✔ D 系统框架：JZFeatures import AVFoundation → G02 红"
+        },
+        {
+          "pattern": "A-1 演练通过",
+          "line": 5,
+          "text": "✅ A-1 演练通过（依赖方向由 G19 守、系统框架由 G02 守；Xcode 打包构建实测不拦 import）"
+        }
+      ],
+      "log": "evidence/v3-M8/simulator/build/a1-drill-result.log",
+      "log_sha256": "2fc8f5fc9cdcf3bce86edd4bea26df717b0fd06850a2239e6b464a25ea1b39f7",
+      "log_mtime": "2026-12-19T19:37:49+00:00",
+      "evidence": [
+        "evidence/v3-M8/simulator/build/a1-drill-result.log"
+      ],
+      "detail": "A-1 演练通过（跨包 A/B/C + 系统框架 D 预期红）"
+    },
+    {
+      "id": "build/v3-uitest.log",
+      "command": "xcodebuild test（CI simulator job，全部 UI 用例 0 失败）",
+      "ok": true,
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "Executed [0-9]+ tests?, with 0 failures",
+          "line": 17200,
+          "text": "Executed 115 tests, with 0 failures (0 unexpected) in 5086.953 (5087.070) seconds"
+        },
+        {
+          "pattern": "TEST SUCCEEDED",
+          "line": 17208,
+          "text": "** TEST SUCCEEDED **"
+        }
+      ],
+      "log": "evidence/v3-M8/simulator/build/v3-uitest.log",
+      "log_sha256": "682b0c9a389c31a3ce5304912ae3d8f25639ff4aa15245fddc8409dc5a70a205",
+      "log_mtime": "2026-12-19T19:37:49+00:00",
+      "executed": 115,
+      "failures": 0,
+      "failed_cases": 0,
+      "evidence": [
+        "evidence/v3-M8/simulator/build/v3-uitest.log"
+      ],
+      "detail": "TEST SUCCEEDED；UI executed=115 failures=0；0 条 Test Case failed（≥107）"
+    },
+    {
+      "id": "g28-g29-system-drill.log",
+      "command": "python3 tools/dev/g28_g29_system_drill.py（本机 WSL；G28/G29 M1–M4 预期红；真实仓库 0 命中）",
+      "ok": true,
+      "missing_result_lines": [],
+      "matched_result_lines": [
+        {
+          "pattern": "✔\\s*M1",
+          "line": 24,
+          "text": "✔ M1 App/JZIntents.swift 的 perform 直连 PlayerModel（G28 R1）：预期红成立"
+        },
+        {
+          "pattern": "✔\\s*M2",
+          "line": 33,
+          "text": "✔ M2 DiagnosticsExportBuilder.swift 写 Date()（G29 R2：builder 不纯）：预期红成立"
+        },
+        {
+          "pattern": "✔\\s*M3",
+          "line": 42,
+          "text": "✔ M3 Info.plist 的 scheme 改成 jzmusic2（G28 R5：scheme 不再单一源）：预期红成立"
+        },
+        {
+          "pattern": "✔\\s*M4",
+          "line": 52,
+          "text": "✔ M4 DiagnosticsExporter.swift 混收藏前缀/写 Data/（G29 R4）：预期红成立"
+        },
+        {
+          "pattern": "G28\\s*(?:预期)?红",
+          "line": 38,
+          "text": "✔ G28 红（exit=1；命中 G28 R5 / jzmusic2 / Info.plist:）"
+        },
+        {
+          "pattern": "G29\\s*(?:预期)?红",
+          "line": 47,
+          "text": "✔ G29 红（exit=1；命中 G29 R4 / favorites- / Data/Favorites.json / DiagnosticsExporter.swift:）"
+        },
+        {
+          "pattern": "真实仓库[^\\n]*G28[^\\n]*exit=0",
+          "line": 9,
+          "text": "真实仓库 G28：exit=0（0 命中；扫描 367 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）"
+        },
+        {
+          "pattern": "真实仓库[^\\n]*G29[^\\n]*exit=0",
+          "line": 10,
+          "text": "真实仓库 G29：exit=0（0 命中；扫描 366 个 Swift 文件）"
+        },
+        {
+          "pattern": "HEAD[：:=]\\s*[0-9a-fA-F]{7,40}",
+          "line": 3,
+          "text": "HEAD=cdc5bcfc  branch=v3/m5-library"
+        },
+        {
+          "pattern": "✅\\s*G28/G29\\s*变异演练通过",
+          "line": 55,
+          "text": "✅ G28/G29 变异演练通过（G28 M1/M3 + G29 M2/M4 预期红；真实仓库 G28 0 命中 / G29 0 命中；用时 17.3s）"
+        }
+      ],
+      "log": "evidence/v3-M8/g28-g29-system-drill.log",
+      "log_sha256": "6c3d9d73e80e141873e3bc663351e9c99543a29c87c8e90438369d6116f54c81",
+      "log_mtime": "2026-12-19T18:32:08+00:00",
+      "head_sha": "cdc5bcfc",
+      "head_matches_commit": true,
+      "branch": "v3/m5-library",
+      "duration_s": 17.3,
+      "mutations_seen": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "g28_red": true,
+      "g29_red": true,
+      "real_repo_g28_exit0": true,
+      "real_repo_g29_exit0": true,
+      "evidence": [
+        "evidence/v3-M8/g28-g29-system-drill.log"
+      ],
+      "detail": "M1–M4 预期红；G28/G29 真实仓库 exit=0；HEAD=cdc5bcfc（== commit）；用时 17.3s"
+    },
+    {
+      "id": "ci",
+      "command": "py -3.14 tools/dev/ci_fetch_v3.py --sha <被验 commit> --round <round> --require-success（联网抓取；本脚本只读落盘 JSON）",
+      "ok": true,
+      "evidence": [
+        "evidence/v3-M8/ci/run.json",
+        "evidence/v3-M8/ci/jobs.json"
+      ],
+      "missing_result_lines": [],
+      "workflow": "iOS v3",
+      "run_number": 83,
+      "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50519953341",
+      "head_sha": "cdc5bcfc08ba5a463f602f8500cc9d330e71b3ef",
+      "head_sha_matches_commit": true,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-19T17:54:22Z",
+          "completed_at": "2026-12-19T17:56:55Z"
+        },
+        {
+          "name": "logic（swift test + 测试数基线）",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-19T17:54:19Z",
+          "completed_at": "2026-12-19T17:58:57Z"
+        },
+        {
+          "name": "ipa（未签名壳包 + 版本/嵌入闸）",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-19T17:59:00Z",
+          "completed_at": "2026-12-19T18:04:10Z"
+        },
+        {
+          "name": "simulator（空壳五 Tab + A-1 演练）",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-19T17:59:00Z",
+          "completed_at": "2026-12-19T19:37:04Z"
+        }
+      ],
+      "job_count": 4,
+      "log": "evidence/v3-M8/ci/run.json",
+      "log_sha256": "7de5e4bcee7cf28147ebf75d3470f1c84599b033dfbc2bbf488d10feb7658f62",
+      "log_mtime": "2026-12-19T19:37:39+00:00",
+      "jobs_json": "evidence/v3-M8/ci/jobs.json",
+      "jobs_sha256": "665bc394d7eb46a938c3eade770f524e9a44fb0f22416faf66e41896e0865982",
+      "jobs_mtime": "2026-12-19T19:37:40+00:00",
+      "detail": "run #83（iOS v3）conclusion=success；4/4 job success；head_sha=cdc5bcfc… == commit；jobs: gates（静态闸 + 考试 + pbxproj + 旧线冻结）、logic（swift test + 测试数基线）、ipa（未签名壳包 + 版本/嵌入闸）、simulator（空壳五 Tab + A-1 演练）"
+    },
+    {
+      "id": "ipa",
+      "command": "py -3.14 tools/dev/ci_fetch_v3.py --sha <被验 commit> --round <round>（ipa artifact：ios-ipa → ipa/）",
+      "ok": true,
+      "evidence": [
+        "evidence/v3-M8/ipa/JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa"
+      ],
+      "missing_result_lines": [],
+      "path": "evidence/v3-M8/ipa/JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa",
+      "name": "JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa",
+      "bytes": 5201958,
+      "sha256": "330b009120a44a43475c9d91be261087cdeb1e8a657cbd4cb492a36f66a32aca",
+      "log": "evidence/v3-M8/ipa/JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa",
+      "log_sha256": "330b009120a44a43475c9d91be261087cdeb1e8a657cbd4cb492a36f66a32aca",
+      "log_mtime": "2026-12-19T19:37:55+00:00",
+      "matched_by": "only",
+      "candidates": [
+        "evidence/v3-M8/ipa/JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa"
+      ],
+      "filename_pattern": "JZ-Music-v*.ipa",
+      "widget_note": "Widget 嵌入/版本/scheme 由 CI ipa job 保证；本脚本只记 ipa 文件信息",
+      "detail": "JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa；bytes=5201958；sha256=330b009120a44a43…；matched_by=only；JZ-Music-v*.ipa"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/01-launch.png",
+      "bytes": 1096635,
+      "sha256": "be9c1a1d10ce34f7623946fe00599a1743507afedfec89eef77a6aa186ac1d75",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/banner-netease-detail.png",
+      "bytes": 195984,
+      "sha256": "89030b08f2070764c7b5833e20357ba0d95285038c227cb5214b0e64f1fcd282",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/banner-rotation.png",
+      "bytes": 188568,
+      "sha256": "5f80a7a588b89af9c891285f0f024b3b9b03a9460400ab7a57c866e319a9d275",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/bilibili-creation.png",
+      "bytes": 172661,
+      "sha256": "fab80f5c1ed7fd2fcc5149c33b6e00e9166819d069eabdb12a789788d0257366",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/bilibili-identity-queue.png",
+      "bytes": 145247,
+      "sha256": "aa9296f4c72e0eaccaf6061af2e73cebe94938157c3b557dfbb97874b6cb3364",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/bilibili-period-185.png",
+      "bytes": 169463,
+      "sha256": "3ae3407f2ea7577e1f0ba730e7f16065fbb2c4a999e4586c70d59c94d0303ad6",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/bilibili-unresolved-seed.png",
+      "bytes": 176908,
+      "sha256": "5895379e5c3a6a3e1be5585c7629834487ebead5bcc2991b88d04067de599242",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/cached-first-frame.png",
+      "bytes": 199465,
+      "sha256": "33c234c5fccf9af70ed5cee6c9fc005f0e9a97ed407a87078bc0205f6debada8",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/dark-s2.png",
+      "bytes": 201597,
+      "sha256": "717b9f1155a8286a246be25454765bcf810bc8f08fbad1b075eb1872d1af8c04",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/modules-order.png",
+      "bytes": 195920,
+      "sha256": "4599f8459cbb4921407795c4af134051ef3998c7292305a953ea7c6992a92197",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/netease-hot-retry.png",
+      "bytes": 215701,
+      "sha256": "3a5e32fbb35fc313045c1341eba2b40f5eea1dcb0cab46ec72314e6f57452433",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/netease-hot-search.png",
+      "bytes": 155710,
+      "sha256": "c628a22da46b2498da6d494abc40a4e378e62c83155bfa44709dec4c818b7a40",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/netease-playlist-detail.png",
+      "bytes": 51908,
+      "sha256": "5c694e0ce8a9d9df1697d49305fc43ce8577b4ec0f32e10d66204ee841a5582c",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/netease-subrow-retry.png",
+      "bytes": 195831,
+      "sha256": "2d9cfb61861758a24773e9819eb692175a372d6e9876daee5e4430455049e9ef",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/offline-failure-rows.png",
+      "bytes": 170892,
+      "sha256": "026e1b0c52d409ca81df9dba69c1d229fe218a82e6394f1651ae425ba9644d00",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/square-netease-source.png",
+      "bytes": 147267,
+      "sha256": "31eb9b81631213df356ebf3cd8035dee1c225f667b810f32e2f71dda7ea612ea",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/discover/stale-content.png",
+      "bytes": 177100,
+      "sha256": "49d8076d5374ece8107f648e0f1e14e9b41af4c6d23c3a3a1058a42e64f32cf1",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/cold-start-reason.png",
+      "bytes": 75670,
+      "sha256": "26355b7065129c16191740caa22807804b54d9e44ef0a9fd4d2e540711e97a3b",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/dislike-twice.png",
+      "bytes": 76792,
+      "sha256": "726b2b91482a20111546c28da0519d9a904b32703cbcafa28e98afd2bc4340fd",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/mode-switch.png",
+      "bytes": 67290,
+      "sha256": "3b660c3bc084e1f23a0f7407ec4645e22eb8a9c0b123e1d7059c4e6741f875c2",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/more-menu-dislike.png",
+      "bytes": 57269,
+      "sha256": "b841d71f86ddbfda16ac7cc15e8c5e23719b0eb2111e93651752b15235a5f500",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/plan-failure-notice.png",
+      "bytes": 73267,
+      "sha256": "d050aa25289791a743c3082b8ed5e5c3c66059d4d1ff10c83bf2b1303dcc9a02",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/queue-upcoming.png",
+      "bytes": 81165,
+      "sha256": "1fd7de1929f9709d5aa83286c8acdce7d7201f6b03f23a1e9df1c0b83d0602ab",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/reason-first.png",
+      "bytes": 76893,
+      "sha256": "6225060951e999fb8f5dddb4c2b18fe423db6d3ea23031103f52fb02a94ff870",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/reason-second.png",
+      "bytes": 76787,
+      "sha256": "9d8193c938862dad7463d2ecb4f4cba52c20484c5d2c33c6be253b314399eef5",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/settings-count-0.png",
+      "bytes": 175537,
+      "sha256": "9f49510601d905f990f8917cdd6d6efe88ce13c7c0ef8d3be7a1f1dbf92db746",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/settings-count-2.png",
+      "bytes": 177159,
+      "sha256": "c553df9b0347d21422ab3a00e625ac7f17f0a2884eba9ad590b8d90c508e0468",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/settings-count-restore.png",
+      "bytes": 187537,
+      "sha256": "79da428e9a83dbf171ef5cc10ac96114a5aa9818cb5584c41718d570ebcd4e4b",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/settings-familiarity-new.png",
+      "bytes": 186791,
+      "sha256": "fc07d90933590dcf2430ae9dfebb81a7287b3e7aa95d92da92fa1244091411b5",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/settings-familiarity-old.png",
+      "bytes": 187374,
+      "sha256": "8d3592df283d857bc2655df12570eef5ca41343b4f4e3fb354827d9fbbb5c1fd",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/tail-stop.png",
+      "bytes": 73124,
+      "sha256": "22ec0df8577cb2c23841dc635b71746ee0df8575ae8ecfe13c0eb191109309c0",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/upcoming-after-remove.png",
+      "bytes": 81086,
+      "sha256": "998a5b19a12ab1a1e07a6411ce5120b1fc5a6b5b8e2ae8d363865e54c333575f",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/heartbeat/upcoming-before-remove.png",
+      "bytes": 81460,
+      "sha256": "2a142a98089766de2b74a9ac240a23857bcfd416dbd3432d75306af081b44bb0",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/player-cover.png",
+      "bytes": 111672,
+      "sha256": "248df1bc7c2b6531e13698624579a3acd80ae3a7697a7d5e861f4f3b9a2abd26",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/player-lyrics.png",
+      "bytes": 208622,
+      "sha256": "0eeb3e841a7cd3233e1ae18bd85d19297014681a4be62edf4a4a3e435e15e2d4",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/recognize/history.png",
+      "bytes": 243703,
+      "sha256": "16a97998f1e019c9d0855d0dca07d2092ad902871335febd863fbc839942bdcc",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/recognize/listening.png",
+      "bytes": 146398,
+      "sha256": "15691325b6d4adcf268ba7b57f4e7767dbdb53c61e0bc095bac9ee2d1d2e06b3",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/recognize/no-match.png",
+      "bytes": 106668,
+      "sha256": "ef6d7706d83a524256d1efb8a6b0ca1b95245e45d8c32d226bc329902124b109",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/recognize/no-permission.png",
+      "bytes": 110414,
+      "sha256": "4bb22183f2bd212aa04183b99dc30c80447165760b49ebd18eeefb046297b1a0",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/recognize/result.png",
+      "bytes": 128172,
+      "sha256": "b69e3911d3a4d7807f6fb4b5b283d04a5a0e2e5442d3e875ce21b39eb7c3b80f",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/recognize/versions.png",
+      "bytes": 244120,
+      "sha256": "1a5ed56b12227e7aecff9fb4c0fb8a6b749c93a23e85897404900c3f74babba4",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/download-failure.png",
+      "bytes": 200648,
+      "sha256": "d9d7df354db2676884b759c8b9a1c1037025b85f757395dba58adcbbb680ce59",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/download-sheet.png",
+      "bytes": 160203,
+      "sha256": "32417da29b5082893f07b54247ef43475606e0bac2d15facf999c7280fb38f22",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/downloads.png",
+      "bytes": 200648,
+      "sha256": "d9d7df354db2676884b759c8b9a1c1037025b85f757395dba58adcbbb680ce59",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/entry.png",
+      "bytes": 184522,
+      "sha256": "26c98037c5604051658803c42e71cd94e397538bb6e2c9d0b7bf01a2c8d0826b",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/mini-hidden.png",
+      "bytes": 184553,
+      "sha256": "4656c2a7346aef74e25292b7147da04c99c76d64d935e61b4524061c96fead7f",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/mini-restored.png",
+      "bytes": 181960,
+      "sha256": "a6309cdf3b21a1953d2c2be35a84a9b662924999ce2f0ac1c0ce8362f06f6b51",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/mutex.png",
+      "bytes": 200348,
+      "sha256": "9211f36419198e0df37d0adfdffc8421165796e78f77531f55ed42a592243b6b",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/offline.png",
+      "bytes": 189257,
+      "sha256": "78a0b09ed4427af2a836a1a5e3e3478facaf9dca82cdbc2832ab28b4747312a4",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/presets-relaunch.png",
+      "bytes": 220068,
+      "sha256": "5ab19ddcbf66b41bdc1c4b94a46be759de71465c9b557738849c9b11e5780ca6",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/presets.png",
+      "bytes": 220068,
+      "sha256": "5ab19ddcbf66b41bdc1c4b94a46be759de71465c9b557738849c9b11e5780ca6",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/retained.png",
+      "bytes": 204270,
+      "sha256": "09b9d2d7ac6664dec7cc83e9fb39ea87e5879ac7c515d00b703bc5d1bfe677ff",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/sidebar.png",
+      "bytes": 85877,
+      "sha256": "5adaeeda0efa1fc0cf5aea823ecabcab2ed68a00dbc2b4feb9d289636b59899a",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/source-failure.png",
+      "bytes": 196948,
+      "sha256": "92f2d78d49d79eb9ead1b7729660039968faf0d30d8fe8f5bf71aeb961c3396d",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/three-layers.png",
+      "bytes": 211644,
+      "sha256": "7985d93c3e8b485e2c6b1af3d4e6036d50e16a153b2edc9c1bf19edfd08771d3",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/sleep/timer.png",
+      "bytes": 184326,
+      "sha256": "f77949e4cd2b09b3ca88d8741319b593089fec79fe070108e586d085ba2157d5",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/about-export.png",
+      "bytes": 310823,
+      "sha256": "0d0ea7a2cf2a395f0aa3638feccd535ff884a3802b7546a541411aa30d60bf42",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/about.png",
+      "bytes": 314079,
+      "sha256": "5d64bbed8416e616bd7e3c55cc7f6e68189da363a3d21f8e041224ecb9a0a021",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/artist-search.png",
+      "bytes": 104501,
+      "sha256": "9f7b91ee47f6d4ca8d0f39eff6e91ba18b818e92c1657c2fd7cfd5f85bcafdc8",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/deeplink-discover.png",
+      "bytes": 182076,
+      "sha256": "4523b73fea35ad3b9d9d8616e397cc2453fb623c50a1a20810aba87d0f82b6cf",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/deeplink-unknown.png",
+      "bytes": 186565,
+      "sha256": "88bb4ab38724fbcc1972404230c0ca390d81ff43a1dda8e2d5e7225a38fb9de7",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/intent-downloads.png",
+      "bytes": 144241,
+      "sha256": "3cdbe33d97b5e1e4c396cd08ce50b83f10c59945252f61d85e8135c7a7447de8",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/intent-favorites.png",
+      "bytes": 82835,
+      "sha256": "f43ac3e7e7416731743a968de67c546559aedbc8e4fa653f3e3c7cf0e951e390",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/intent-recognize.png",
+      "bytes": 156954,
+      "sha256": "e96e8432dde8df1678d84100d135ca4e488e3aad2f3b65f50b76a10346271f28",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/intent-search.png",
+      "bytes": 103560,
+      "sha256": "6451ad80d3ec6f391b916ecabbc063a3a70e3bca42f6d12f11b40263b9d49780",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    },
+    {
+      "path": "evidence/v3-M8/simulator/evidence-v3-shots/system/share-entry.png",
+      "bytes": 51719,
+      "sha256": "a64f17239b77c922fd085df2776b9f6964ccf423a082f0c0b5758d273b746109",
+      "captured_at": "2026-12-19T19:37:49+00:00"
+    }
+  ],
+  "first_captured_at": "2026-12-19T19:37:49+00:00",
+  "last_captured_at": "2026-12-19T19:37:49+00:00",
+  "time_chain": {
+    "mode": "pre-device",
+    "enforced": false,
+    "commit_time": "2026-12-20T01:52:56+08:00",
+    "ok": true,
+    "mtime_before_commit": [],
+    "checked": [
+      "local-verify.txt",
+      "gates.txt",
+      "swift-test.txt",
+      "build/a1-drill-result.log",
+      "build/v3-uitest.log",
+      "g28-g29-system-drill.log",
+      "ci",
+      "ipa"
+    ],
+    "first_captured_at": "2026-12-19T19:37:49+00:00",
+    "last_captured_at": "2026-12-19T19:37:49+00:00",
+    "screenshots_before_commit": []
+  },
+  "declarations": {
+    "note": "自述，裁判一律打折：本包由 tools/dev/evidence_m8.py 生成，只记录落盘日志/文件的哈希与正向后判据；不运行耗时命令、不联网、不碰设备。",
+    "mode": "pre-device",
+    "slice": "pre",
+    "generator": "tools/dev/evidence_m8.py"
+  },
+  "ci": {
+    "ok": true,
+    "workflow": "iOS v3",
+    "run_number": 83,
+    "run_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50519953341",
+    "head_sha": "cdc5bcfc08ba5a463f602f8500cc9d330e71b3ef",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-19T17:54:22Z",
+        "completed_at": "2026-12-19T17:56:55Z"
+      },
+      {
+        "name": "logic（swift test + 测试数基线）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-19T17:54:19Z",
+        "completed_at": "2026-12-19T17:58:57Z"
+      },
+      {
+        "name": "ipa（未签名壳包 + 版本/嵌入闸）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-19T17:59:00Z",
+        "completed_at": "2026-12-19T18:04:10Z"
+      },
+      {
+        "name": "simulator（空壳五 Tab + A-1 演练）",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-19T17:59:00Z",
+        "completed_at": "2026-12-19T19:37:04Z"
+      }
+    ],
+    "job_count": 4,
+    "head_sha_matches_commit": true,
+    "run_json": "evidence/v3-M8/ci/run.json",
+    "jobs_json": "evidence/v3-M8/ci/jobs.json"
+  },
+  "warnings": []
+}

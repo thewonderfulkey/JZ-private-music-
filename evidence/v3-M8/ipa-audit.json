@@ -1,9 +1,9 @@
 {
   "kind": "v3-ipa-audit",
   "ipa": {
-    "path": "D:/Projects/Private_music/evidence/v3-M8/ipa/JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa",
-    "bytes": 5193570,
-    "sha256": "41634212beeab500dfae73e42fe0c2e36d36dbee29f2fda7911de77d69b38369"
+    "path": "D:/Projects/Private_music/evidence/v3-M8/ipa/JZ-Music-v2.5.0-cdc5bcf-r83-ios-unsigned.ipa",
+    "bytes": 5201958,
+    "sha256": "330b009120a44a43475c9d91be261087cdeb1e8a657cbd4cb492a36f66a32aca"
   },
   "xcconfig": {
     "MARKETING_VERSION": "2.5.0",
@@ -73,7 +73,7 @@
     {
       "id": "widget.executable",
       "ok": true,
-      "detail": "Payload/JZMusicHelper.app/PlugIns/JZWidgets.appex/JZWidgets 2419408 bytes"
+      "detail": "Payload/JZMusicHelper.app/PlugIns/JZWidgets.appex/JZWidgets 2421568 bytes"
     },
     {
       "id": "no.entitlements",

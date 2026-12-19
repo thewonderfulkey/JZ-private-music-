@@ -1,0 +1,34 @@
+{
+  "case": "D_W_FG",
+  "captured_at": "2026-12-20T02:37:51+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d-w-tap-fg-discover",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "d-w-tap-fg-discover"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.2256, 0.1058]）"
+    },
+    {
+      "id": "d-w-tap-fg-not-player",
+      "step": {
+        "t": "expect_no_text",
+        "text": "播放列表",
+        "id": "d-w-tap-fg-not-player"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「播放列表」；本屏 OCR: 02:37 / 100 / 发现 / 搜索歌曲、歌手、专辑 / 优质华语新歌，每周精选推荐 / 华语速爆新歌→"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M8\\device\\system\\d_w\\m8-w-05-before-foreground.png",
+    "evidence\\v3-M8\\device\\system\\d_w\\m8-w-05-tap-foreground.png",
+    "evidence\\v3-M8\\device\\system\\d_w\\D_W_FG_probe_01.png",
+    "evidence\\v3-M8\\device\\system\\d_w\\D_W_FG_probe_02.png"
+  ]
+}

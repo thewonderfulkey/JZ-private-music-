@@ -1,17 +1,17 @@
-# G28/G29 变异演练 2026-12-19T11:01:28+00:00
+# G28/G29 变异演练 2026-12-19T18:31:50+00:00
 仓库：D:\Projects\Private_music
-HEAD=ab0d0f40  branch=v3/m5-library
+HEAD=cdc5bcfc  branch=v3/m5-library
 Python：3.14.0
 模式：G28 M1/M3 + G29 M2/M4
 副本：D:\Projects\Private_music\build\g28-g29-system-drill（不碰真实工作树；其他 Agent 可继续写）
 说明：变异只发生在副本里；每个变异后按字节还原并校验副本内 sha；日志写回仓库 evidence/。
 ── 真实仓库基线（未注入变异；期望 G28/G29 均 0 命中）──
-  真实仓库 G28：exit=0（0 命中；扫描 364 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）
-  真实仓库 G29：exit=0（0 命中；扫描 363 个 Swift 文件）
+  真实仓库 G28：exit=0（0 命中；扫描 367 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）
+  真实仓库 G29：exit=0（0 命中；扫描 366 个 Swift 文件）
 
 ── 副本基线（未注入变异；期望 G28/G29 均 0 命中）──
-  副本 G28：exit=0（0 命中；扫描 364 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）
-  副本 G29：exit=0（0 命中；扫描 363 个 Swift 文件）
+  副本 G28：exit=0（0 命中；扫描 367 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）
+  副本 G29：exit=0（0 命中；扫描 366 个 Swift 文件）
 
 
 ── M1 App/JZIntents.swift 的 perform 直连 PlayerModel（G28 R1） ──
@@ -52,4 +52,4 @@ Python：3.14.0
   ✔ M4 DiagnosticsExporter.swift 混收藏前缀/写 Data/（G29 R4）：预期红成立
 
 说明：G28 M1/M3 只验 G28（Intent 直连 / scheme 单一源），G29 M2/M4 只验 G29（builder 纯 / 不混收藏+不写 Data/）；每个变异同时验证另一闸保持绿（职责隔离）。真实仓库 0 命中已在上方记录。
-✅ G28/G29 变异演练通过（G28 M1/M3 + G29 M2/M4 预期红；真实仓库 G28 0 命中 / G29 0 命中；用时 17.1s）
+✅ G28/G29 变异演练通过（G28 M1/M3 + G29 M2/M4 预期红；真实仓库 G28 0 命中 / G29 0 命中；用时 17.3s）

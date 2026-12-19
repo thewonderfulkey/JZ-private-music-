@@ -1,0 +1,127 @@
+{
+  "case": "M8_SYS_EXPORT",
+  "captured_at": "2026-12-20T02:20:26+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "m8-export-tab-settings",
+      "step": {
+        "id": "m8-export-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "m8-export-open-scroll",
+      "step": {
+        "id": "m8-export-open-scroll"
+      },
+      "ok": true,
+      "detail": "第 4 屏找到「关于JZ音乐」@y=0.76（目标 0.80±0.08）"
+    },
+    {
+      "id": "m8-export-open-about",
+      "step": {
+        "id": "m8-export-open-about"
+      },
+      "ok": true,
+      "detail": "OCR「关于 JZ 音乐」@(0.179,0.764)"
+    },
+    {
+      "id": "m8-export-scroll-cta",
+      "step": {
+        "id": "m8-export-scroll-cta"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「单份」@y=0.67"
+    },
+    {
+      "id": "m8-export-cta-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "导出诊断文件",
+        "id": "m8-export-cta-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导出诊断文件」（需要反馈时：点下面「导出诊断文件」，把导出的文 @[0.4936, 0.6002]）"
+    },
+    {
+      "id": "m8-export-tap",
+      "step": {
+        "id": "m8-export-tap"
+      },
+      "ok": true,
+      "detail": "OCR「导出诊断文件」@(0.524,0.710)"
+    },
+    {
+      "id": "m8-export-result-scroll",
+      "step": {
+        "id": "m8-export-result-scroll"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「已导出」@y=0.75"
+    },
+    {
+      "id": "m8-export-result",
+      "step": {
+        "t": "expect_text",
+        "text": "已导出",
+        "id": "m8-export-result"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已导出」（已导出到「文件〉JZ 音乐〉诊断』： @[0.3032, 0.7486]）"
+    },
+    {
+      "id": "m8-export-filename",
+      "step": {
+        "t": "expect_text",
+        "text": "diagnostics",
+        "id": "m8-export-filename",
+        "note": "成功提示含文件名 diagnostics-<UTC>.json"
+      },
+      "ok": true,
+      "detail": "屏幕上有「diagnostics」（diagnostics-2026-12-19T18-20-03Z.json，把这个文件发给 @[0.4907, 0.7656]）"
+    },
+    {
+      "id": "m8-export-next-step",
+      "step": {
+        "t": "expect_text",
+        "text": "发给发包的人",
+        "id": "m8-export-next-step"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发给发包的人」（件发给发包的人；里面有版本、设备、最近日志和 @[0.489, 0.6211]）"
+    },
+    {
+      "id": "m8-export-no-fail",
+      "step": {
+        "t": "expect_no_text",
+        "text": "没成功",
+        "id": "m8-export-no-fail"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「没成功」；本屏 OCR: 02:20 / 100 / 返回 / 关于 / 这个版本是自签安装： / 免费 Apple ID 约 7 天到"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_01.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_02.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_03.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_04.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_05.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_06.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_07.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_08.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_09.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\m8-export-01-about-cta.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_10.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_11.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_12.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\m8-export-02-result.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_13.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_14.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_15.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\export\\M8_SYS_EXPORT_probe_16.png"
+  ]
+}

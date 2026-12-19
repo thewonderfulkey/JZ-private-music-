@@ -1,0 +1,50 @@
+{
+  "kind": "exports-pull",
+  "schema": 1,
+  "tool": "device_system_evidence.py",
+  "captured_at": "2026-12-19T18:20:28+00:00",
+  "from": "/Documents/诊断",
+  "dest": "evidence\\v3-M8\\device\\system\\d_e\\export-pull",
+  "files": [
+    {
+      "name": "diagnostics-2026-12-19T18-20-03Z.json",
+      "bytes": 1634,
+      "sha256": "9a406c68ea4406042aff4ca64817305f20573d9d339abd3aaef5c8b03fbde66f",
+      "prefix": "diagnostics",
+      "path": "evidence\\v3-M8\\device\\system\\d_e\\export-pull\\diagnostics-2026-12-19T18-20-03Z.json"
+    },
+    {
+      "name": "favorites-2026-12-19T15-31-27Z.json",
+      "bytes": 249,
+      "sha256": "1d402cf9f609d77db69e5407d0892a53c9a17db88d596a83e095967a6001daf9",
+      "prefix": "favorites",
+      "path": "evidence\\v3-M8\\device\\system\\d_e\\export-pull\\favorites-2026-12-19T15-31-27Z.json"
+    }
+  ],
+  "skipped": [
+    "crash-11-25 00:50:00.log",
+    "crash-11-25 00:50:15.log",
+    "crash-11-25 00:50:20.log",
+    "favorite-aliases-2026-11-29T16-55-32Z.json",
+    "favorite-aliases-2026-11-29T16-55-35Z.json",
+    "favorite-aliases-2026-11-29T16-55-36Z.json",
+    "favorite-fingerprints-2026-11-29T16-55-32Z.json",
+    "favorite-fingerprints-2026-11-29T16-55-35Z.json",
+    "favorite-fingerprints-2026-11-29T16-55-36Z.json",
+    "import-sniff.log",
+    "import.log",
+    "life.log",
+    "metadata.log",
+    "perf.log",
+    "signal-ABRT.log",
+    "signal-BUS.log",
+    "signal-SEGV.log",
+    "signal-TRAP.log",
+    "state.log",
+    "stderr.log",
+    "trace.log",
+    "ui.log"
+  ],
+  "issues": [],
+  "ok": true
+}

@@ -1,0 +1,292 @@
+{
+  "case": "M8_SYS_ABOUT",
+  "captured_at": "2026-12-20T02:18:49+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "m8-about-tab-settings",
+      "step": {
+        "id": "m8-about-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "m8-about-open-scroll",
+      "step": {
+        "id": "m8-about-open-scroll"
+      },
+      "ok": true,
+      "detail": "第 4 屏找到「关于JZ音乐」@y=0.76（目标 0.80±0.08）"
+    },
+    {
+      "id": "m8-about-open",
+      "step": {
+        "id": "m8-about-open"
+      },
+      "ok": true,
+      "detail": "OCR「关于 JZ 音乐」@(0.179,0.764)"
+    },
+    {
+      "id": "m8-about-version",
+      "step": {
+        "t": "expect_text",
+        "text": "2.5.0 (1)",
+        "id": "m8-about-version"
+      },
+      "ok": true,
+      "detail": "屏幕上有「2.5.0 (1)」（版本 2.5.0 (1) @[0.4992, 0.286]）"
+    },
+    {
+      "id": "m8-about-scroll-data",
+      "step": {
+        "id": "m8-about-scroll-data"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「数据在哪」@y=0.32"
+    },
+    {
+      "id": "m8-about-data",
+      "step": {
+        "t": "expect_text",
+        "text": "数据在哪",
+        "id": "m8-about-data"
+      },
+      "ok": true,
+      "detail": "屏幕上有「数据在哪」（数据在哪 @[0.1009, 0.3214]）"
+    },
+    {
+      "id": "m8-about-data-local",
+      "step": {
+        "t": "expect_text",
+        "text": "不需要账号",
+        "id": "m8-about-data-local"
+      },
+      "ok": true,
+      "detail": "屏幕上有「不需要账号」（机 App 里，不需要账号，每台设备各自独立、不同 @[0.4962, 0.385]）"
+    },
+    {
+      "id": "m8-about-data-location",
+      "step": {
+        "t": "expect_text",
+        "text": "Download",
+        "id": "m8-about-data-location"
+      },
+      "ok": true,
+      "detail": "屏幕上有「Download」（Download > Music」; @[0.2498, 0.4272]）"
+    },
+    {
+      "id": "m8-about-scroll-renewal",
+      "step": {
+        "id": "m8-about-scroll-renewal"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「续签与更新」@y=0.50"
+    },
+    {
+      "id": "m8-about-renewal",
+      "step": {
+        "t": "expect_text",
+        "text": "续签与更新",
+        "id": "m8-about-renewal"
+      },
+      "ok": true,
+      "detail": "屏幕上有「续签与更新」（续签与更新 @[0.1166, 0.5]）"
+    },
+    {
+      "id": "m8-about-renewal-expiry",
+      "step": {
+        "t": "expect_text",
+        "text": "7 天",
+        "id": "m8-about-renewal-expiry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「7 天」（这个版本是自签安装：免费 Apple ID 约 7天到 @[0.4932, 0.5426]）"
+    },
+    {
+      "id": "m8-about-renewal-update",
+      "step": {
+        "t": "expect_text",
+        "text": "不会自动检查更新",
+        "id": "m8-about-renewal-update"
+      },
+      "ok": true,
+      "detail": "屏幕上有「不会自动检查更新」（里或口头通知，App 不会自动检查更新。 @[0.4343, 0.6624]）"
+    },
+    {
+      "id": "m8-about-scroll-retention",
+      "step": {
+        "id": "m8-about-scroll-retention"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「数据保留规则」@y=0.58（目标 0.55±0.12）"
+    },
+    {
+      "id": "m8-about-retention",
+      "step": {
+        "t": "expect_text",
+        "text": "数据保留规则",
+        "id": "m8-about-retention"
+      },
+      "ok": true,
+      "detail": "屏幕上有「数据保留规则」（数据保留规则 @[0.131, 0.5849]）"
+    },
+    {
+      "id": "m8-about-retention-install",
+      "step": {
+        "t": "expect_text",
+        "text": "覆盖安装",
+        "id": "m8-about-retention-install"
+      },
+      "ok": true,
+      "detail": "屏幕上有「覆盖安装」（个签名工具重新签名，直接覆盖安装 @[0.4139, 0.4912]）"
+    },
+    {
+      "id": "m8-about-retention-uninstall",
+      "step": {
+        "t": "expect_text",
+        "text": "换新机",
+        "id": "m8-about-retention-uninstall"
+      },
+      "ok": true,
+      "detail": "屏幕上有「换新机」（卸载 App、换签名身份或换新机：本地数据会丢 @[0.5072, 0.6841]）"
+    },
+    {
+      "id": "m8-about-retention-local",
+      "step": {
+        "t": "expect_text",
+        "text": "数据只在本机",
+        "id": "m8-about-retention-local"
+      },
+      "ok": true,
+      "detail": "屏幕上有「数据只在本机」（不做备份同步，数据只在本机。 @[0.3571, 0.7187]）"
+    },
+    {
+      "id": "m8-about-scroll-feedback",
+      "step": {
+        "id": "m8-about-scroll-feedback"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「诊断与反馈」@y=0.48（目标 0.48±0.08）"
+    },
+    {
+      "id": "m8-about-feedback",
+      "step": {
+        "t": "expect_text",
+        "text": "诊断与反馈",
+        "id": "m8-about-feedback"
+      },
+      "ok": true,
+      "detail": "屏幕上有「诊断与反馈」（诊断与反馈 @[0.1175, 0.4789]）"
+    },
+    {
+      "id": "m8-about-diagnostics",
+      "step": {
+        "t": "expect_text",
+        "text": "诊断记录",
+        "id": "m8-about-diagnostics"
+      },
+      "ok": true,
+      "detail": "屏幕上有「诊断记录」（诊断记录 3 条 @[0.1874, 0.5434]）"
+    },
+    {
+      "id": "m8-about-feedback-copy",
+      "step": {
+        "t": "expect_text",
+        "text": "发给发包的人",
+        "id": "m8-about-feedback-copy"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发给发包的人」（件发给发包的人；里面有版本、设备、最近日志和 @[0.489, 0.6211]）"
+    },
+    {
+      "id": "m8-about-scroll-export-cta",
+      "step": {
+        "id": "m8-about-scroll-export-cta"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「单份」@y=0.67"
+    },
+    {
+      "id": "m8-about-export-cta",
+      "step": {
+        "t": "expect_text",
+        "text": "导出诊断文件",
+        "id": "m8-about-export-cta"
+      },
+      "ok": true,
+      "detail": "屏幕上有「导出诊断文件」（需要反馈时：点下面「导出诊断文件」，把导出的文 @[0.4936, 0.6002]）"
+    },
+    {
+      "id": "m8-about-scroll-copyright",
+      "step": {
+        "id": "m8-about-scroll-copyright"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「第三方公开接口」@y=0.77（目标 0.80±0.08）"
+    },
+    {
+      "id": "m8-about-copyright",
+      "step": {
+        "t": "expect_text",
+        "text": "第三方公开接口",
+        "id": "m8-about-copyright"
+      },
+      "ok": true,
+      "detail": "屏幕上有「第三方公开接口」（音乐与歌词来自第三方公开接口（QQ音乐／网易云／酷我／酷狗） @[0.4792, 0.7723]）"
+    },
+    {
+      "id": "m8-about-copyright-2",
+      "step": {
+        "t": "expect_text",
+        "text": "版权归各平台所有",
+        "id": "m8-about-copyright-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「版权归各平台所有」（仅供个人使用；版权归各平台所有。 @[0.2735, 0.7889]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_01.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_02.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_03.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_04.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_05.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_06.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-00-settings-about-entry.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_07.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-01-top.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_08.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_09.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-02-data.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_10.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_11.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_12.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_13.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-03-renewal.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_14.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_15.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_16.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_17.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_18.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-04-retention.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_19.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_20.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_21.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_22.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_23.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_24.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-05-feedback.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_25.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_26.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_27.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_28.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-06-export-cta.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_29.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_30.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\m8-about-07-copyright.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_31.png",
+    "evidence\\v3-M8\\device\\system\\d_e\\about\\M8_SYS_ABOUT_probe_32.png"
+  ]
+}

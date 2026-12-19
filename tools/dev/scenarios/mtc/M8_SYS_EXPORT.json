@@ -20,9 +20,11 @@
   },
   {
     "t": "scroll_to",
-    "text": "关于 JZ 音乐",
+    "text": "关于JZ音乐",
     "id": "m8-export-open-scroll",
-    "max": 10
+    "max": 10,
+    "target_y": 0.80,
+    "tol": 0.08
   },
   {
     "t": "sleep",

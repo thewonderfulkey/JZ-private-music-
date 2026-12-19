@@ -1,0 +1,75 @@
+{
+  "app" : {
+    "build" : "1",
+    "version" : "2.5.0"
+  },
+  "counts" : {
+    "downloadFailuresIncluded" : 0,
+    "downloadFailuresTotal" : 0,
+    "favoritesIncluded" : 1,
+    "favoritesTotal" : 1,
+    "logsIncluded" : 3,
+    "logsTotal" : 3,
+    "recentPlaysIncluded" : 0,
+    "recentPlaysTotal" : 0,
+    "truncated" : false
+  },
+  "device" : {
+    "modelIdentifier" : "iPhone15,4",
+    "modelName" : "iPhone",
+    "systemName" : "iOS",
+    "systemVersion" : "27.2.1"
+  },
+  "downloadFailures" : [
+
+  ],
+  "favorites" : [
+    {
+      "album" : "吴尽的爱",
+      "artist" : "吴宗宪",
+      "platform" : "netease",
+      "title" : "你比从前快乐",
+      "trackID" : "netease_157588"
+    }
+  ],
+  "format" : "jz-diagnostics",
+  "generatedAt" : "2026-12-19T18:20:03Z",
+  "lastLaunch" : {
+    "cleanExit" : true,
+    "stage" : "ready"
+  },
+  "logs" : [
+    {
+      "at" : "2026-12-19T18:19:01Z",
+      "event" : "car.monitor:started",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-19T18:19:02Z",
+      "event" : "lyrics.cache netease_157588",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-19T18:19:02Z",
+      "event" : "audio-session-route-observe:on",
+      "level" : "info"
+    }
+  ],
+  "recentPlays" : [
+
+  ],
+  "schemaVersion" : 1,
+  "settings" : {
+    "appearance" : "system",
+    "backgroundDownload" : true,
+    "carAutoPlay" : true,
+    "heartbeatOldShare" : 0.35000000000000003,
+    "iCloudBackup" : false,
+    "lyricFont" : "system",
+    "lyricsCacheLimit" : 200,
+    "playMode" : "listLoop",
+    "playbackCacheLimit" : 50,
+    "recognizeSeconds" : 12,
+    "wifiOnlyDownload" : true
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "export-scan",
+  "schema": 1,
+  "tool": "device_system_evidence.py",
+  "captured_at": "2026-12-19T18:20:29+00:00",
+  "scanned": [
+    "evidence\\v3-M8\\device\\system\\d_e\\export-pull"
+  ],
+  "max_bytes": 5000000,
+  "files": [
+    {
+      "name": "diagnostics-2026-12-19T18-20-03Z.json",
+      "path": "evidence\\v3-M8\\device\\system\\d_e\\export-pull\\diagnostics-2026-12-19T18-20-03Z.json",
+      "bytes": 1634,
+      "sha256": "9a406c68ea4406042aff4ca64817305f20573d9d339abd3aaef5c8b03fbde66f",
+      "format": "jz-diagnostics",
+      "schemaVersion": 1,
+      "has_required_fields": true,
+      "limits_ok": true,
+      "counts_ok": true,
+      "logs_count": 3,
+      "failures_count": 0,
+      "favorites_count": 1,
+      "recent_count": 0,
+      "size_ok": true,
+      "openable": true,
+      "problems": []
+    }
+  ],
+  "favorites_files": [
+    {
+      "name": "favorites-2026-12-19T15-31-27Z.json",
+      "path": "evidence\\v3-M8\\device\\system\\d_e\\export-pull\\favorites-2026-12-19T15-31-27Z.json",
+      "bytes": 249,
+      "sha256": "1d402cf9f609d77db69e5407d0892a53c9a17db88d596a83e095967a6001daf9",
+      "looks_like_diagnostics": false
+    }
+  ],
+  "ignored_files": [
+    "pull.json"
+  ],
+  "issues": [],
+  "checks": {
+    "sys.export.fields": {
+      "ok": true,
+      "note": "1/1 份字段/格式/schema/上限通过"
+    },
+    "sys.export.size_ok": {
+      "ok": true,
+      "note": "1/1 份 < 5000000 字节；最大 1634"
+    },
+    "sys.export.no_mix_favorites": {
+      "ok": true,
+      "note": "diagnostics-* 1 份 / favorites-* 1 份；前缀分离、互不冒充"
+    }
+  },
+  "ok": true
+}
