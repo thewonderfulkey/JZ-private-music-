@@ -198,6 +198,8 @@ jobs:
           heartbeat.mkdir(parents=True, exist_ok=True)
           sleep = out / "sleep"
           sleep.mkdir(parents=True, exist_ok=True)
+          system = out / "system"
+          system.mkdir(parents=True, exist_ok=True)
           player_wanted = ("player-cover", "player-lyrics")
           # M7-S1 识曲：结果卡/其它版本/无匹配/无权限/历史/聆听（attachScreen 名→英文 slug）。
           recognize_wanted = {
@@ -264,6 +266,20 @@ jobs:
               "助眠-迷你条恢复": "mini-restored",
               "助眠-互斥": "mutex",
           }
+          # M8-S1 系统面：Widget 不能由 XCUITest 添加；这里导出 Intent/深链/关于/导出/分享入口关键截图。
+          # 注意：子串匹配（M7 sleep 用 `name == want` 精确匹配导致 12 张截图一张没导出，已统一改 `want in name`）。
+          system_wanted = {
+              "关于页": "about",
+              "关于-导出诊断": "about-export",
+              "系统面-搜索Intent": "intent-search",
+              "系统面-识曲Intent": "intent-recognize",
+              "系统面-收藏Intent": "intent-favorites",
+              "系统面-下载Intent": "intent-downloads",
+              "系统面-深链发现": "deeplink-discover",
+              "系统面-深链未知": "deeplink-unknown",
+              "系统面-分享入口": "share-entry",
+              "系统面-歌手搜索": "artist-search",
+          }
           data = json.loads(manifest.read_text())
           exported = 0
           for test in data:
@@ -313,8 +329,18 @@ jobs:
                           print(f"shot {dst}")
                           exported += 1
                   for want, slug in sleep_wanted.items():
-                      if name == want:
+                      if want in name:
                           dst = sleep / f"{slug}.png"
+                          shutil.copyfile(src, dst)
+                          try:
+                              subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
+                          except Exception as exc:  # noqa: BLE001
+                              print(f"sips skip {dst}: {exc}")
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in system_wanted.items():
+                      if want in name:
+                          dst = system / f"{slug}.png"
                           shutil.copyfile(src, dst)
                           try:
                               subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
@@ -378,7 +404,7 @@ jobs:
           set -e
           grep -q "BUILD SUCCEEDED" build/v3-ipa-build.log
 
-      - name: 出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致）
+      - name: 出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）
         run: |
           set -euo pipefail
           APP=build/products/Release-iphoneos/JZMusicHelper.app
@@ -390,7 +416,19 @@ jobs:
           test -d "$APP/PlugIns/JZWidgets.appex" || { echo "::error::Widget 没被嵌入"; exit 1; }
           WIDGET_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/PlugIns/JZWidgets.appex/Info.plist")
           test "$WIDGET_VERSION" = "$VERSION" || { echo "::error::Widget 版本 $WIDGET_VERSION != $VERSION"; exit 1; }
-          echo "✔ 版本单一源与 Widget 嵌入都通过"
+          WIDGET_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/PlugIns/JZWidgets.appex/Info.plist")
+          test "$WIDGET_BUILD" = "$CODE" || { echo "::error::Widget 构建号 $WIDGET_BUILD != $CODE"; exit 1; }
+          WIDGET_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/PlugIns/JZWidgets.appex/Info.plist")
+          test "$WIDGET_ID" = "com.jz.musichelper.widgets" || { echo "::error::Widget bundle id $WIDGET_ID != com.jz.musichelper.widgets"; exit 1; }
+          SCHEME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist")
+          test "$SCHEME" = "jzmusic" || { echo "::error::App 缺 URL scheme jzmusic（实际 $SCHEME）"; exit 1; }
+          if grep -rqE "application-groups|group\.com\.jz" "$APP" 2>/dev/null; then
+            echo "::error::包内出现 App Group 字样（M8 不做 App Group）"; exit 1
+          fi
+          if find "$APP" -name '*.entitlements' | grep -q .; then
+            echo "::error::包内出现 entitlements（M8 不做 App Group / CarPlay / Live Activity）"; exit 1
+          fi
+          echo "✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过"
 
       - name: 打 IPA
         id: pkg

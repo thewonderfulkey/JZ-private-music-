@@ -351,7 +351,9 @@ final class SleepFailureCopyTests: XCTestCase {
 
     func testSleepFailureDoesNotFallBackToGenericHTTPMessage() {
         let generic = FailureCopy.message(for: .httpStatus(503))
-        XCTAssertTrue(generic.contains("503"))
+        // K12：HTTP 状态去码，不再暴露 503；改为「服务器暂时没响应，稍后重试」。
+        XCTAssertTrue(generic.contains("稍后重试"), "通用 HTTP 文案应含下一步：\(generic)")
+        XCTAssertFalse(generic.contains("503"), "通用 HTTP 文案不应暴露状态码：\(generic)")
         XCTAssertNotEqual(FailureCopy.sleepPlayFailure(.httpStatus(503), soundName: "大雨"), generic)
         XCTAssertNotEqual(FailureCopy.sleepDownloadFailure(.httpStatus(503), soundName: "大雨"), generic)
     }

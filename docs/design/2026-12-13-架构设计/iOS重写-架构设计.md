@@ -608,11 +608,12 @@ System/Data ────────► NowPlayingPort / IntentInbox / Migration
 - **职责**：锁屏与控制中心、后台音频、耳机键、Widget、3 个 App Intent、车载自动续播、通知、分享、旧数据迁移、诊断导出、存储自检。
 - **技术方案**
   1. 系统面端口：`NowPlayingPort`（封面/歌名/进度）、`RemoteCommandPort`、`BackgroundAudioPort`、`NotificationPort`、`IntentInbox`、`SharePort`；规则纯函数：`CarAudioRules`（车机/蓝牙音频才算"车里"，USB/外放/耳机不触发，FR-SYS-005）。
-  2. Widget：静态池按日轮换 3 首（不依赖主 App 数据，C7 无 App Group）；点击深链到播放页。
-  3. Intents：3 个动作写进 `IntentInbox` → 回前台执行（FR-SYS-004）。
+  2. Widget：静态池按**本地日**轮换 3 首（4 组 × 6 首在 `JZCore/WidgetPolicies`；不依赖主 App 数据，C7 无 App Group）；点击 `jzmusic://discover` 落**发现页根部**（**M8 口径修订**：原写「点击深链到播放页」，但无 App Group/静态池不在主 App 数据里、冷启动无当前曲，落播放页只能空播或造假队列；见 `docs/dev/v3-M8-plan.md` K2）。
+  3. Intents：3 个动作写进 `IntentInbox` → 回前台执行（FR-SYS-004）；深链（Widget/外部 URL）与 Intent 共用 `AppLinkPolicy` + `AppIntentRouter`；未知目标落发现页并提示、不白屏。
   4. 迁移：`MigrationEngine`（§6.4）：只读演练 → 复制到新格式 → 校验计数 → 写完成标记；幂等、断点、失败不动旧数据。
-  5. 诊断：环形缓冲 200 条 + 源健康 + 版本/设备/设置摘要 → 导出 JSON/ZIP（<5MB）到"文件"App；**只写不读**（产品逻辑拿不到）。
+  5. 诊断：环形缓冲 200 条 + 源健康 + 版本/设备/设置摘要 → 导出 **单文件 JSON**（`诊断/diagnostics-<UTC>.json`；含下载未解决、收藏/最近播放紧凑摘要；<5MB 确定性裁剪）到"文件"App；**只写不读**（产品逻辑拿不到；唯一读点是诊断页与导出器）。
   6. 存储自检：`StorageAudit`（各目录占用/孤儿/废纸篓/导入暂存/tmp）+ 安全清理（二次确认）。
+  7. **M8-S1 实现口径（2026-12-19）**：`CarAudioRules`（JZCore 纯规则，复用 `AudioRoute.isCarLike`/`PlaybackRestoreRules`）→ `CarAudioCoordinator`（JZDomain）→ `CarAudioRouteMonitorLive`（只放 `AudioSessionObserver.swift`，G27 R2；只 `.newDeviceAvailable`）；通知权限在首次入队时请求（`DownloadNotifying.prepare`，不阻塞），`AppDelegate` 前台横幅 + 点击 → `.openDownloads`；关于页四项/留存/导出 CTA 文案在 `AboutCopy`/`FailureCopy`；新闸 G28（系统面单一源/无 App Group/scheme 唯一/Car 复用）与 G29（诊断读只点/导出约束）；错误文案审计 20 条（FR-MULTI-007）。真机项见 `docs/dev/v3-M8-S1-device-checklist.md`。
 - **为什么**：旧版迁移"每次启动无条件删除/补全"跑 20 个版本、诊断读数进入判断；新架构显式迁移状态机 + 只写日志。
 - **被否**：CarPlay 界面（W，需审批）；Live Activity（W，D-17）；App Group 共享 Widget 数据（C7）。
 - **依赖**：`JZPlatform`、`JZDomain/MigrationEngine`、`DiagnosticsBuffer`、`SettingsFeature`。

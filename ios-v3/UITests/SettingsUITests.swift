@@ -449,6 +449,36 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(waitUntil(timeout: 10) { version.label.contains("2.5.0 (1)") },
                       "关于页版本号不含 2.5.0 (1)：\(version.label)")
 
+        // M8-S1：关于页四项之一「数据在哪」（FR-MULTI-006）。文案来自 AboutCopy，用宽关键词避免脆。
+        let sectionData = reveal("about.section.data")
+        XCTAssertTrue(sectionData.exists, "关于页缺少「数据在哪」分组 about.section.data")
+        XCTAssertTrue(sectionData.label.contains("数据"),
+                      "「数据在哪」分组标题不对：\(sectionData.label)")
+        let dataLocation = reveal("about.data.location")
+        XCTAssertTrue(dataLocation.exists, "关于页缺少数据在哪说明 about.data.location")
+        XCTAssertTrue(dataLocation.label.contains("本机"),
+                      "「数据在哪」应说明数据只在本机：\(dataLocation.label)")
+        XCTAssertTrue(dataLocation.label.contains("文件") || dataLocation.label.contains("下载")
+                      || dataLocation.label.contains("目录"),
+                      "「数据在哪」应说明文件位置：\(dataLocation.label)")
+
+        // M8-S1：关于页四项之一「续签与更新」（FR-MULTI-006）。
+        let sectionRenewal = reveal("about.section.renewal")
+        XCTAssertTrue(sectionRenewal.exists, "关于页缺少「续签与更新」分组 about.section.renewal")
+        XCTAssertTrue(sectionRenewal.label.contains("续签") || sectionRenewal.label.contains("更新"),
+                      "「续签与更新」分组标题不对：\(sectionRenewal.label)")
+        let renewalExpiry = reveal("about.renewal.expiry")
+        XCTAssertTrue(renewalExpiry.exists, "关于页缺少续签到期说明 about.renewal.expiry")
+        XCTAssertTrue(renewalExpiry.label.contains("到期") || renewalExpiry.label.contains("7 天"),
+                      "续签到期说明应含「到期」或「7 天」：\(renewalExpiry.label)")
+        let renewalUpdate = reveal("about.renewal.update")
+        XCTAssertTrue(renewalUpdate.exists, "关于页缺少更新方式说明 about.renewal.update")
+        XCTAssertTrue(renewalUpdate.label.contains("覆盖安装"),
+                      "续签更新方式应说明「覆盖安装」：\(renewalUpdate.label)")
+
+        // 既有断言保留：数据保留规则三句（FR-MULTI-002）。
+        let sectionRetention = reveal("about.section.retention")
+        XCTAssertTrue(sectionRetention.exists, "关于页缺少数据保留规则分组 about.section.retention")
         let install = reveal("about.retention.install")
         XCTAssertTrue(install.exists && install.label.contains("覆盖安装"), "数据保留规则缺少覆盖安装一句")
         let uninstall = reveal("about.retention.uninstall")
@@ -458,11 +488,51 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(local.exists && local.label.contains("数据只在本机"),
                       "数据保留规则缺少只在本机一句：\(local.label)")
 
+        // 既有断言保留：诊断条数；M8-S1 新增「诊断与反馈」区与导出诊断 CTA（K9/K10）。
+        let sectionFeedback = reveal("about.section.feedback")
+        XCTAssertTrue(sectionFeedback.exists, "关于页缺少「诊断与反馈」分组 about.section.feedback")
+        XCTAssertTrue(sectionFeedback.label.contains("反馈") || sectionFeedback.label.contains("诊断"),
+                      "「诊断与反馈」分组标题不对：\(sectionFeedback.label)")
+        let sectionDiagnostics = reveal("about.section.diagnostics")
+        XCTAssertTrue(sectionDiagnostics.exists, "关于页缺少诊断小标题 about.section.diagnostics")
+        XCTAssertTrue(sectionDiagnostics.label.contains("诊断"),
+                      "诊断小标题不对：\(sectionDiagnostics.label)")
         let diagnostics = reveal("about.diagnostics")
         XCTAssertTrue(diagnostics.exists, "关于页没有诊断条数")
         XCTAssertTrue(diagnostics.label.contains("诊断记录") && diagnostics.label.contains("条"),
                       "诊断条数文案不对：\(diagnostics.label)")
+        XCTAssertTrue(hasText(containing: "播放诊断"),
+                      "关于页缺少「在「播放 → 播放诊断」里查看和复制最近记录」提示")
 
+        let feedback = reveal("about.feedback")
+        XCTAssertTrue(feedback.exists, "关于页缺少怎么反馈说明 about.feedback")
+        XCTAssertTrue(feedback.label.contains("导出诊断") || feedback.label.contains("发"),
+                      "怎么反馈说明应引导「导出诊断」/发给发包的人：\(feedback.label)")
+
+        let exportHint = reveal("about.exportHint")
+        XCTAssertTrue(exportHint.exists, "关于页缺少导出说明 about.exportHint")
+        let exportButton = reveal("about.exportDiagnostics")
+        XCTAssertTrue(exportButton.exists, "关于页没有导出诊断按钮 about.exportDiagnostics")
+        XCTAssertTrue(app.buttons["about.exportDiagnostics"].firstMatch.exists,
+                      "about.exportDiagnostics 应挂在按钮上（而非普通文字）")
+        XCTAssertTrue(exportButton.label.contains("导出诊断"),
+                      "导出按钮标题应含「导出诊断」：\(exportButton.label)")
+        XCTAssertTrue(exportButton.isEnabled, "导出诊断按钮应可点")
+        exportButton.tap()
+
+        // 真实 DiagnosticsExporter 在 JZ_DEMO 下照常工作（写 Documents/诊断）；断言成功文案。
+        let result = element("about.exportDiagnostics.result")
+        XCTAssertTrue(waitUntil(timeout: 10) { result.exists && !result.label.isEmpty },
+                      "点导出诊断后没有出现结果提示 about.exportDiagnostics.result")
+        let shownResult = reveal("about.exportDiagnostics.result")
+        XCTAssertTrue(shownResult.exists, "导出诊断结果提示不可见")
+        XCTAssertTrue(shownResult.label.contains("已导出") || shownResult.label.contains("诊断"),
+                      "导出诊断成功文案应含「已导出」/「诊断」：\(shownResult.label)")
+        XCTAssertFalse(shownResult.label.contains("没成功"),
+                       "导出诊断应成功，不应出现「没成功」：\(shownResult.label)")
+        attachScreen("关于-导出诊断")
+
+        // 既有断言保留：版权声明 + 返回设置页。
         let copyright = reveal("about.copyright")
         XCTAssertTrue(copyright.exists, "关于页没有版权声明")
         XCTAssertTrue(copyright.label.contains("第三方公开接口")

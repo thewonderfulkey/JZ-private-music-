@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		AA0000000000000000000020 /* JZMusicApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000013 /* JZMusicApp.swift */; };
 		AA0000000000000000000021 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* AppDelegate.swift */; };
+		AA00000000000000000000C9 /* JZIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* JZIntents.swift */; };
 		AA0000000000000000000022 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* AppContainer.swift */; };
 		AA00000000000000000000B2 /* DemoRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B1 /* DemoRecognize.swift */; };
 		AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000BE /* DemoHeartbeat.swift */; };
@@ -23,6 +24,7 @@
 		AA0000000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* Assets.xcassets */; };
 		AA0000000000000000000024 /* JZWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* JZWidgets.swift */; };
 		AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001B /* JZMusicHelperUITests.swift */; };
+		AA00000000000000000000CB /* SystemSurfaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CA /* SystemSurfaceUITests.swift */; };
 		AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B3 /* RecognizeUITests.swift */; };
 		AA00000000000000000000C1 /* HeartbeatUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C0 /* HeartbeatUITests.swift */; };
 		AA00000000000000000000C7 /* SleepUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C6 /* SleepUITests.swift */; };
@@ -84,6 +86,7 @@
 		AA0000000000000000000012 /* JZMusicHelperUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JZMusicHelperUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000013 /* JZMusicApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicApp.swift; sourceTree = "<group>"; };
 		AA0000000000000000000014 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C8 /* JZIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZIntents.swift; sourceTree = "<group>"; };
 		AA0000000000000000000015 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		AA00000000000000000000B1 /* DemoRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecognize.swift; sourceTree = "<group>"; };
 		AA00000000000000000000BE /* DemoHeartbeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHeartbeat.swift; sourceTree = "<group>"; };
@@ -101,6 +104,7 @@
 		AA0000000000000000000019 /* JZWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZWidgets.swift; sourceTree = "<group>"; };
 		AA000000000000000000001A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000000000000000000001B /* JZMusicHelperUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZMusicHelperUITests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000CA /* SystemSurfaceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSurfaceUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000B3 /* RecognizeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecognizeUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C0 /* HeartbeatUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartbeatUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C6 /* SleepUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepUITests.swift; sourceTree = "<group>"; };
@@ -164,6 +168,7 @@
 			children = (
 				AA0000000000000000000013 /* JZMusicApp.swift */,
 				AA0000000000000000000014 /* AppDelegate.swift */,
+				AA00000000000000000000C8 /* JZIntents.swift */,
 				AA0000000000000000000015 /* AppContainer.swift */,
 				AA00000000000000000000B1 /* DemoRecognize.swift */,
 				AA00000000000000000000BE /* DemoHeartbeat.swift */,
@@ -204,6 +209,7 @@
 			isa = PBXGroup;
 			children = (
 				AA000000000000000000001B /* JZMusicHelperUITests.swift */,
+				AA00000000000000000000CA /* SystemSurfaceUITests.swift */,
 				AA00000000000000000000B3 /* RecognizeUITests.swift */,
 				AA00000000000000000000C0 /* HeartbeatUITests.swift */,
 				AA00000000000000000000C6 /* SleepUITests.swift */,
@@ -392,6 +398,7 @@
 			files = (
 				AA0000000000000000000020 /* JZMusicApp.swift in Sources */,
 				AA0000000000000000000021 /* AppDelegate.swift in Sources */,
+				AA00000000000000000000C9 /* JZIntents.swift in Sources */,
 				AA0000000000000000000022 /* AppContainer.swift in Sources */,
 				AA00000000000000000000B2 /* DemoRecognize.swift in Sources */,
 				AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */,
@@ -419,6 +426,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000025 /* JZMusicHelperUITests.swift in Sources */,
+				AA00000000000000000000CB /* SystemSurfaceUITests.swift in Sources */,
 				AA00000000000000000000B4 /* RecognizeUITests.swift in Sources */,
 				AA00000000000000000000C1 /* HeartbeatUITests.swift in Sources */,
 				AA00000000000000000000C7 /* SleepUITests.swift in Sources */,
@@ -549,7 +557,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -568,7 +576,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jz.musichelper.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;

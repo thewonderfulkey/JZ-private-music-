@@ -112,12 +112,9 @@ public struct DiscoverScreen: View {
     }
 
     private var searchEntry: some View {
-        NavigationLink {
-            SearchScreen(model: searchModel, favorites: favorites, downloads: downloads) { visible, tapped in
-                // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
-                Task { await player.play(from: visible, tapped: tapped, origin: .search) }
-            }
-        } label: {
+        // M8-S1：搜索页改为值路由（`DiscoverRoute.search`）；目的地与起播回调统一由 `RootShellView` 的
+        // `navigationDestination` 装配（与 Intent/深链/播放页歌手同一入口），本屏不再自行构造 SearchScreen。
+        NavigationLink(value: DiscoverRoute.search(keyword: nil, scope: .all)) {
             HStack(spacing: Spacing.s) {
                 Image(systemName: "magnifyingglass")
                     .font(Typography.body)

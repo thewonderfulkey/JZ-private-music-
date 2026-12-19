@@ -101,6 +101,9 @@ public actor DownloadEngine: DownloadServing {
         guard let created = mutable.item else { return .rejected(.unknown("download-create")) }
         machines[created.id] = mutable
         order.append(created.id)
+        // K8：首次发起下载入队时异步请求通知权限（不阻塞下载；同一任务只一次；
+        // 已存在条目/retry/reconcile 不走这里，不重复请求）。
+        Task { [notifier] in await notifier.prepare() }
         await execute(effects, for: created.id)
         await pump()
         broadcast()

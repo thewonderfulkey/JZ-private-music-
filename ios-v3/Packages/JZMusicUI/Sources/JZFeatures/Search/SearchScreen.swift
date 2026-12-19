@@ -9,15 +9,21 @@ public struct SearchScreen: View {
     @FocusState private var focused: Bool
     private let favorites: FavoriteModel
     private let downloads: DownloadModel?
+    private let initialKeyword: String?
+    private let initialScope: SearchScope?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
 
     public init(model: SearchModel,
                 favorites: FavoriteModel,
                 downloads: DownloadModel? = nil,
+                initialKeyword: String? = nil,
+                initialScope: SearchScope? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in }) {
         _model = State(initialValue: model)
         self.favorites = favorites
         self.downloads = downloads
+        self.initialKeyword = initialKeyword
+        self.initialScope = initialScope
         self.onSelect = onSelect
     }
 
@@ -30,7 +36,20 @@ public struct SearchScreen: View {
         .background(Palette.background.ignoresSafeArea())
         .navigationTitle("搜索")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.loadHistory() }
+        // 程序化搜索（Intent/深链/播放页歌手）：路由带上关键词时由搜索页提交一次（空词不提交；
+        // 落值期间的联想/自动重搜已被 `SearchModel` 抑制，避免重复搜）。首次 nil（搜索入口）只读历史。
+        .task(id: taskIdentity) {
+            await model.loadHistory()
+            if let keyword = initialKeyword, !keyword.isEmpty {
+                await model.submit(keyword: keyword, scope: initialScope)
+            }
+        }
+    }
+
+    /// `.task(id:)` 的身份：路由关键词/范围 + 路由请求序号。只随程序化路由变化，不随用户输入变化
+    /// （输入仍由搜索框自己提交）；同一路由在页面已打开时再次触发，序号变化也会重新提交一次。
+    private var taskIdentity: String {
+        "\(initialKeyword ?? "")|\(initialScope?.rawValue ?? "")|\(model.routeRequest)"
     }
 
     @ViewBuilder

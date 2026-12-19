@@ -285,7 +285,7 @@ final class RecognizeEngineTests: XCTestCase {
             neteaseResults: [.failure(.unknown("recognize-fingerprint-missing"))])
         await harness.engine.start(seconds: 12)
 
-        let expectedReason = "酷狗通道：请求超时，稍后重试；网易通道：指纹组件缺失"
+        let expectedReason = "酷狗通道：请求超时，稍后重试；网易通道：识别功能缺失"
         let state = await harness.engine.state()
         XCTAssertEqual(state, .failed(.channelFailed(reason: expectedReason)))
         let detail = FailureCopy.recognizeChannelFailedDetail(expectedReason)

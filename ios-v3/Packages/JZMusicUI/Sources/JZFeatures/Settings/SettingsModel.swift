@@ -16,12 +16,16 @@ public final class SettingsModel {
     public private(set) var backupReadback: Bool?
     public private(set) var appVersion = AppVersion(version: "—", build: "—")
     public private(set) var exportNote: String?
+    /// M8-S1：关于页「导出诊断文件」的结果提示与进行中状态（与收藏导出 `exportNote` 分开；K10）。
+    public private(set) var diagnosticsExportNote: String?
+    public private(set) var isExportingDiagnostics = false
 
     private let settings: SettingsStore
     private let lyricsCache: any LyricsCachePort
     private let mediaCache: any MediaCacheAdmin
     private let library: any LibraryDataAdmin
     private let exporter: any FavoritesExporting
+    private let diagnosticsExporter: any DiagnosticsExporting
     private let appVersionReader: any AppVersionReading
     private let backup: any BackupExclusionPort
     /// M7-S2：心动「不感兴趣」计数只读 + 一键恢复（Feature 不碰信号存储）。
@@ -35,6 +39,7 @@ public final class SettingsModel {
                 mediaCache: any MediaCacheAdmin,
                 library: any LibraryDataAdmin,
                 exporter: any FavoritesExporting,
+                diagnosticsExporter: any DiagnosticsExporting,
                 appVersion: any AppVersionReading,
                 backup: any BackupExclusionPort,
                 heartbeat: (any HeartbeatAdmin)? = nil) {
@@ -43,6 +48,7 @@ public final class SettingsModel {
         self.mediaCache = mediaCache
         self.library = library
         self.exporter = exporter
+        self.diagnosticsExporter = diagnosticsExporter
         self.appVersionReader = appVersion
         self.backup = backup
         self.heartbeat = heartbeat
@@ -231,6 +237,21 @@ public final class SettingsModel {
             exportNote = failure == .fileMissing
                 ? FailureCopy.exportFavoritesEmpty
                 : FailureCopy.exportFavoritesFailed
+        }
+    }
+
+    /// M8-S1：关于页「导出诊断文件」（FR-MULTI-004 / FR-DATA-007）。
+    /// 文件读写与诊断事件都在 `DiagnosticsExporting` 实现里；这里只维护进行中状态与结果提示，
+    /// 失败统一映射成 `FailureCopy.exportDiagnosticsFailed`（不把内部错误码暴露给用户）。
+    public func exportDiagnostics() async {
+        guard !isExportingDiagnostics else { return }
+        isExportingDiagnostics = true
+        defer { isExportingDiagnostics = false }
+        do {
+            let result = try await diagnosticsExporter.exportDiagnostics()
+            diagnosticsExportNote = FailureCopy.exportDiagnosticsDone(result.fileName)
+        } catch {
+            diagnosticsExportNote = FailureCopy.exportDiagnosticsFailed
         }
     }
 

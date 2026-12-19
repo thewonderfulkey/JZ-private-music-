@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0 静态闸总入口：依次跑 23 道闸 + 23 场考试，全绿才 exit 0。
+"""M0 静态闸总入口：依次跑 25 道闸 + 25 场考试，全绿才 exit 0。
 
 每道闸的规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。
 本脚本只做调度（子进程 + sys.executable），不自己实现任何规则。
@@ -44,6 +44,8 @@ GATES = (
     ("G25", "心动第二源", "g25_heartbeat_second_source.py"),
     ("G26", "助眠第二源/占位/源隔离/资产落点/Demo", "g26_sleep_second_source.py"),
     ("G27", "音频 owner / NowPlaying", "g27_audio_owner.py"),
+    ("G28", "系统面单一源", "g28_system_single_source.py"),
+    ("G29", "导出诊断约束", "g29_diagnostics_export.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -69,6 +71,8 @@ TESTS = (
     ("G25", "G25 考试", "g25_heartbeat_second_source_test.py"),
     ("G26", "G26 考试", "g26_sleep_second_source_test.py"),
     ("G27", "G27 考试", "g27_audio_owner_test.py"),
+    ("G28", "G28 考试", "g28_system_single_source_test.py"),
+    ("G29", "G29 考试", "g29_diagnostics_export_test.py"),
 )
 
 

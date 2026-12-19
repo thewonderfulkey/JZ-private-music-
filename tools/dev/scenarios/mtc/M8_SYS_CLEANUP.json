@@ -1,0 +1,204 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "m8-cleanup-tab-settings",
+    "timeout": 10,
+    "region": [0.0, 0.9, 1.0, 1.0]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "清空播放缓存",
+    "id": "m8-cleanup-scroll-playback-cache",
+    "max": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m8-cleanup-01-settings-cache"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空播放缓存",
+    "id": "m8-cleanup-playback-cache",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-cache-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-playback-cache-confirm",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "scroll_to",
+    "text": "识曲历史",
+    "id": "m8-cleanup-scroll-data",
+    "max": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m8-cleanup-02-data-before"
+  },
+  {
+    "t": "expect_text",
+    "text": "识曲历史",
+    "id": "m8-cleanup-settings-data"
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "id": "m8-cleanup-recognize-cleared",
+    "timeout": 8,
+    "region": [0.0, 0.15, 1.0, 0.88],
+    "near": "识曲历史"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-recognize-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-recognize",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "id": "m8-cleanup-recent-cleared",
+    "timeout": 8,
+    "region": [0.0, 0.15, 1.0, 0.88],
+    "near": "最近播放"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-recent-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-recent",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "tap_text",
+    "text": "清空",
+    "id": "m8-cleanup-search-cleared",
+    "timeout": 8,
+    "region": [0.0, 0.15, 1.0, 0.88],
+    "near": "搜索历史"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-search-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "确认清空",
+    "id": "m8-cleanup-confirm-search",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m8-cleanup-03-data-cleared"
+  },
+  {
+    "t": "expect_text",
+    "text": "0 条",
+    "id": "m8-cleanup-zero-search",
+    "region": [0.55, 0.15, 1.0, 0.88]
+  },
+  {
+    "t": "expect_text",
+    "text": "0 首",
+    "id": "m8-cleanup-zero-tracks",
+    "region": [0.55, 0.15, 1.0, 0.88]
+  },
+  {
+    "t": "tap_text",
+    "text": "发现",
+    "id": "m8-cleanup-tab-discover",
+    "timeout": 10,
+    "region": [0.0, 0.9, 1.0, 1.0]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "shot",
+    "name": "m8-cleanup-04-discover"
+  },
+  {
+    "t": "expect_text",
+    "text": "搜索歌曲",
+    "id": "m8-cleanup-discover"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

@@ -78,6 +78,56 @@ enum AudioRouteMapping {
     }
 }
 
+/// 车机/蓝牙路由监听（FR-SYS-005；K7）：只把「新设备接入」翻成 `AudioRoute` 事件，
+/// 起不起播由 `CarAudioCoordinator` 按规则决定；本类不持播放状态、不配置会话。
+///
+/// 只响应 `.newDeviceAvailable`，不在启动/回前台主动读路由——避免带蓝牙耳机打开 App 就自动放歌（K7）。
+/// G27 R2：`AVAudioSession` 只在本文件与 `AudioSessionLive.swift` 出现；本类只读通知/路由，
+/// 不 `setCategory`、不 `setActive`（会话配置唯一属于 `AudioSessionLive`）。
+public final class CarAudioRouteMonitorLive: CarRouteObserving, @unchecked Sendable {
+    private let events = EventBroadcaster<AudioRoute>()
+    private let diagnostics: (any DiagnosticsPort)?
+    private let lock = NSLock()
+    private var token: NSObjectProtocol?
+
+    public init(diagnostics: (any DiagnosticsPort)? = nil) {
+        self.diagnostics = diagnostics
+        let observer = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: nil) { [weak self] note in
+                self?.handleRouteChange(note)
+            }
+        lock.lock()
+        token = observer
+        lock.unlock()
+        diagnostics?.record("car.monitor:started", level: .info)
+    }
+
+    deinit {
+        lock.lock()
+        let observer = token
+        token = nil
+        lock.unlock()
+        if let observer {
+            NotificationCenter.default.removeObserver(observer)
+        }
+    }
+
+    public func routes() -> AsyncStream<AudioRoute> {
+        events.stream()
+    }
+
+    private func handleRouteChange(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: raw),
+              reason == .newDeviceAvailable else { return }
+        let route = AudioRouteMapping.currentRoute()
+        diagnostics?.record("car.route:\(route.rawValue)", level: .info)
+        events.emit(route)
+    }
+}
+
 /// 助眠会话通知 → `SleepMixerEvent`（打断 / 拔耳机）。只读系统通知，不配置 session、不改状态：
 /// `shouldResume` 与是否恢复由 `SleepEngine` 决定；本类只把通知翻译成事件。
 /// 与 `AudioSessionObserver` 独立（不改现有播放器 observer 的行为）。

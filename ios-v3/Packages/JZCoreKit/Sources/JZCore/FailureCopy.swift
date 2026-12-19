@@ -34,6 +34,8 @@ public enum FailureCopy {
     public static let downloadBatchDelete = "删除所选"
     public static let exportFavoritesEmpty = "还没有收藏数据，先收藏几首歌再导出"
     public static let exportFavoritesFailed = "导出失败，稍后再试"
+    /// 一键导出诊断的失败提示（K9/K10；与收藏导出提示分开，不暴露内部错误码）。
+    public static let exportDiagnosticsFailed = "导出诊断没成功，确认存储空间后再试"
     public static let discoverEmpty = "这里暂时没有内容，稍后重试"
     public static let discoverStaleNotice = "刚才没刷新成功，先显示上次的内容"
     public static let discoverImageFailed = "图片暂时取不到"
@@ -46,6 +48,11 @@ public enum FailureCopy {
 
     public static func exportFavoritesDone(_ fileName: String) -> String {
         "已导出到「文件 › JZ 音乐 › 诊断」：\(fileName)"
+    }
+
+    /// 一键导出诊断的成功提示：点名文件名并告诉用户下一步（发给发包的人）。
+    public static func exportDiagnosticsDone(_ fileName: String) -> String {
+        "已导出到「文件 › JZ 音乐 › 诊断」：\(fileName)，把这个文件发给发包的人"
     }
 
     public static func platformStatus(_ name: String, resultCount: Int?) -> String {
@@ -66,20 +73,22 @@ public enum FailureCopy {
         case .offline: return "网络不可用，等网恢复后重试"
         case .timeout: return "请求超时，稍后重试"
         case .cancelled: return "已取消"
-        case .noSource: return "这首暂无音源"
-        case .identityRejected: return "音源身份不对，已拦下"
-        case .decodeFailed: return "数据解析失败"
-        case .placeholderRejected: return "只拿到提示音，不是这首歌"
-        case .encryptedRejected: return "音源是加密格式，不能播"
-        case .fakeHTTP200: return "音源地址返回的是网页，不是音频"
-        case .permissionDenied: return "权限未开启"
-        case .diskFull: return "存储空间不足"
-        case .fileMissing: return "文件不见了"
-        case .verifyFailed: return "音源校验没过"
+        case .noSource: return "这首暂无音源，换一首再试"
+        case .identityRejected: return "音源身份不对，已拦下，换一首再试"
+        case .decodeFailed: return "收到的数据不完整，稍后重试"
+        case .placeholderRejected: return "只拿到提示音，不是这首歌，换一首再试"
+        case .encryptedRejected: return "这首歌的音源播不了，换一首再试"
+        case .fakeHTTP200: return "这个来源给的不是歌，换一首再试"
+        case .permissionDenied: return "权限未开启，去设置里打开再试"
+        case .diskFull: return "存储空间不足，清理后再试"
+        case .fileMissing: return "文件不见了，点重试重新下载"
+        case .verifyFailed: return "这个音源没通过检查，换一首再试"
         case .interrupted: return "下载中断了，点重试继续"
         case .cellularBlocked: return "仅 Wi-Fi 下载已开启，连上 Wi-Fi 再下"
-        case .platformUnavailable(let platform): return "\(platform.rawValue) 暂不可用"
-        case .httpStatus(let code): return "服务器返回 \(code)"
+        case .platformUnavailable(let platform):
+            return "\(ShareText.displayName(platform)) 暂时用不了，稍后重试"
+        case .httpStatus:
+            return "服务器暂时没响应，稍后重试"
         case .unknown(let code):
             if code == BiliSeedFailure.unresolved { return "没搜到这首歌的原曲，稍后再试" }
             return "出了点问题，重试一次"
@@ -116,20 +125,21 @@ public enum FailureCopy {
     public static func recognizeFailureReason(_ failure: AppFailure) -> String {
         if case .unknown(let code) = failure {
             switch code {
-            case "recognize-fingerprint-missing": return "指纹组件缺失"
-            case "recognize-fingerprint-empty": return "指纹为空"
-            case "recognize-fingerprint-failed": return "指纹生成失败"
-            case "recognize-fingerprint-timeout": return "指纹超时"
-            case "recognize-no-input": return "没有麦克风输入"
-            case "recognize-converter": return "音频转换失败"
-            case "recognize-engine": return "麦克风启动失败"
-            case "recognize-capture-session": return "采集会话失败"
-            case "audio-session-recognize-category": return "采集会话配置失败"
-            case "audio-session-active": return "采集会话启动失败"
+            // K12：识曲通道原因去术语（不出现「指纹/组件/会话/转换/引擎/音频」等内部词）。
+            case "recognize-fingerprint-missing": return "识别功能缺失"
+            case "recognize-fingerprint-empty": return "识别功能异常"
+            case "recognize-fingerprint-failed": return "识别功能异常"
+            case "recognize-fingerprint-timeout": return "识别功能反应太慢"
+            case "recognize-no-input": return "没有采到声音"
+            case "recognize-converter": return "声音处理没成功"
+            case "recognize-engine": return "麦克风没启动成功"
+            case "recognize-capture-session": return "麦克风被占用"
+            case "audio-session-recognize-category": return "麦克风被占用"
+            case "audio-session-active": return "麦克风没启动成功"
             case "recognize-kugou-short": return "录音太短"
-            case "recognize-kugou-url": return "请求地址无效"
-            case "recognize-kugou": return "酷狗请求失败"
-            case "recognize-netease": return "网易请求失败"
+            case "recognize-kugou-url": return "请求没发出去"
+            case "recognize-kugou": return "识别请求没成功"
+            case "recognize-netease": return "识别请求没成功"
             default: return message(for: failure)
             }
         }

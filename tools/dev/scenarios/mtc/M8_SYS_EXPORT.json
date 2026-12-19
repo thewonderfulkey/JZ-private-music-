@@ -1,0 +1,114 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "m8-export-tab-settings",
+    "timeout": 10,
+    "region": [0.0, 0.9, 1.0, 1.0]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "关于 JZ 音乐",
+    "id": "m8-export-open-scroll",
+    "max": 10
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "关于 JZ 音乐",
+    "id": "m8-export-open-about",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "scroll_to",
+    "text": "单份",
+    "id": "m8-export-scroll-cta",
+    "max": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m8-export-01-about-cta"
+  },
+  {
+    "t": "expect_text",
+    "text": "导出诊断文件",
+    "id": "m8-export-cta-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "导出诊断文件",
+    "id": "m8-export-tap",
+    "timeout": 8,
+    "note": "点关于页 CTA（短匹配优先命中按钮；上方反馈说明里的同词更长）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "scroll_to",
+    "text": "已导出",
+    "id": "m8-export-result-scroll",
+    "max": 5
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-export-02-result"
+  },
+  {
+    "t": "expect_text",
+    "text": "已导出",
+    "id": "m8-export-result"
+  },
+  {
+    "t": "expect_text",
+    "text": "diagnostics",
+    "id": "m8-export-filename",
+    "note": "成功提示含文件名 diagnostics-<UTC>.json"
+  },
+  {
+    "t": "expect_text",
+    "text": "发给发包的人",
+    "id": "m8-export-next-step"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "没成功",
+    "id": "m8-export-no-fail"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

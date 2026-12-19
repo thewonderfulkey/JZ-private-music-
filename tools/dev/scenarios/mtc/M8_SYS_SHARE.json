@@ -1,0 +1,110 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "m8-share-tab-favorites",
+    "timeout": 10,
+    "region": [0.0, 0.9, 1.0, 1.0]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "shot",
+    "name": "m8-share-01-favorites"
+  },
+  {
+    "t": "tap_row",
+    "region": [0.03, 0.21, 0.72, 0.3],
+    "index": 0,
+    "min_len": 2,
+    "var": "m8song",
+    "id": "m8-share-pick-song",
+    "note": "点收藏第 1 行标题起播（pre 基线：收藏 1 首《你比从前快乐》）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "shot",
+    "name": "m8-share-02-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "坐标：MiniPlayer → 播放页（M7 实测 0.30,0.84）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "shot",
+    "name": "m8-share-03-player"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "m8-share-player"
+  },
+  {
+    "t": "tap",
+    "x": 0.903,
+    "y": 0.102,
+    "note": "真机实测：播放页右上「更多」省略号中心 (0.903,0.102)（M7_HB_H3）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m8-share-04-more-menu"
+  },
+  {
+    "t": "expect_text",
+    "text": "更多",
+    "id": "m8-share-more-title",
+    "region": [0.0, 0.05, 0.7, 0.16]
+  },
+  {
+    "t": "expect_text",
+    "text": "分享",
+    "id": "m8-share-entry",
+    "region": [0.0, 0.18, 1.0, 0.55]
+  },
+  {
+    "t": "tap_text",
+    "text": "分享",
+    "id": "m8-share-tap",
+    "timeout": 8,
+    "region": [0.0, 0.18, 1.0, 0.55]
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m8-share-05-system-sheet"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

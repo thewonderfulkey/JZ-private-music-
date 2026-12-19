@@ -867,15 +867,16 @@ final class RecognizeRulesTests: XCTestCase {
         XCTAssertFalse(FailureCopy.recognizeChannelFailedDetail("  ").isEmpty)
 
         XCTAssertEqual(FailureCopy.recognizeFailureReason(.timeout), "请求超时，稍后重试")
+        // K12：识曲通道原因去术语（旧断言「指纹组件缺失/指纹生成失败/指纹超时」已同步）。
         XCTAssertEqual(FailureCopy.recognizeFailureReason(.unknown("recognize-fingerprint-missing")),
-                       "指纹组件缺失")
+                       "识别功能缺失")
         XCTAssertEqual(FailureCopy.recognizeFailureReason(.unknown("recognize-fingerprint-failed")),
-                       "指纹生成失败")
+                       "识别功能异常")
         XCTAssertEqual(FailureCopy.recognizeFailureReason(.unknown("recognize-fingerprint-timeout")),
-                       "指纹超时")
+                       "识别功能反应太慢")
         XCTAssertEqual(FailureCopy.recognizeChannelFailure("酷狗", .timeout),
                        "酷狗通道：请求超时，稍后重试")
         XCTAssertEqual(FailureCopy.recognizeChannelFailure("网易", .unknown("recognize-fingerprint-missing")),
-                       "网易通道：指纹组件缺失")
+                       "网易通道：识别功能缺失")
     }
 }

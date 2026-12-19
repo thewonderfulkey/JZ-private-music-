@@ -50,8 +50,16 @@ public struct RecognizeScreen: View {
                 durationMenu
             }
         }
-        .task { await model.startObserving() }
+        // 先订阅引擎状态再消费自动开录请求（K5）：Intent「听歌识曲」只投请求；首帧无请求时不自动开始。
+        .task {
+            await model.startObserving()
+            await model.consumeAutoStartIfNeeded()
+        }
         .onAppear { Task { await model.loadHistory() } }
+        // 已在识曲页时再收到请求（页面已出现过、`.task` 不会重跑）：序号变化即消费一次。
+        .onChange(of: model.autoStartRequest) { _, _ in
+            Task { await model.consumeAutoStartIfNeeded() }
+        }
     }
 
     // MARK: - 顶部标题

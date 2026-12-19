@@ -6,6 +6,17 @@
 	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
 	<string>JZ 音乐</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.jz.musichelper.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>jzmusic</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

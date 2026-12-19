@@ -70,6 +70,9 @@ final class AppContainer {
     let audioOwners: AudioSessionArbiter
     /// M7-S3：助眠引擎 + 唯一视图模型（装配见 AppContainer+Sleep.swift）
     let sleep: SleepServices
+    /// M8-S1：一键导出诊断（唯一入口；About 页 CTA 调它）+ 车载自动播放协调器（只响应连接事件）。
+    let diagnosticsExporter: any DiagnosticsExporting
+    let carAudio: CarAudioCoordinator
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -161,6 +164,18 @@ final class AppContainer {
         )
         self.downloadService = downloadService
 
+        // ── M8-S1 一键导出诊断（FR-MULTI-004/FR-DATA-007）：诊断/版本/设备/设置/启动/收藏/最近/下载未解决 ──
+        // 唯一诊断读点在 DiagnosticsExporter 内（同行 diagnostics-read-ok）；App 这里只装配。
+        let diagnosticsExporter = DiagnosticsExporter(
+            files: files, diagnostics: diagnosticsLive,
+            version: BundleVersionLive(), device: DeviceInfoLive(),
+            settings: settings, launchState: launchState,
+            favorites: { await library.favorites() },
+            recentPlays: { await library.recentPlays() },
+            downloadItems: { await downloadService.items() },
+            events: diagnosticsLive)
+        self.diagnosticsExporter = diagnosticsExporter
+
         let playback = PlaybackEngine(audio: audio, streams: playbackStreams,
                                       nowPlaying: arbiter.nowPlayingPort(for: .music), session: arbiter,
                                       snapshots: snapshots, settings: playbackSettings,
@@ -185,6 +200,14 @@ final class AppContainer {
                                                     backing: discoverBacking,
                                                     diagnostics: diagnostics)
         self.discoverRepository = discoverRepository
+        // M8-S1 车载自动播放：路由事件只来自 CarAudioRouteMonitorLive（AVAudioSession 只在允许文件里）；
+        // 热门复用 DiscoverRepository.loadChartSongs；起播只走 QueueStarter/PlaybackEngine 唯一入口。
+        let carAudio = CarAudioCoordinator(
+            playback: playback, starter: starter, snapshots: snapshots,
+            charts: discoverRepository, settings: settings,
+            routes: CarAudioRouteMonitorLive(diagnostics: diagnostics),
+            diagnostics: diagnostics)
+        self.carAudio = carAudio
         let loaderIDs = Self.discoverLoaderIDs
         let subRowLoaders = Self.makeDiscoverSubRowLoaders(repository: discoverRepository)
         let discoverPrimed: DiscoverPrimedCache
@@ -316,7 +339,8 @@ final class AppContainer {
             exporter: FavoritesExporter(files: files),
             appVersion: BundleVersionLive(),
             backup: BackupExclusionLive(diagnostics: diagnostics),
-            heartbeat: heartbeat.engine
+            heartbeat: heartbeat.engine,
+            diagnosticsExporter: diagnosticsExporter
         )
         self.settingsModel = settingsModel
         self.diagnosticsModel = factory.makePlaybackDiagnosticsModel(
@@ -360,6 +384,11 @@ final class AppContainer {
     func startDownloadTasks() async {
         await downloadService.start()
         await localLibraryService.start()
+    }
+
+    /// M8-S1：订阅车机/蓝牙「新设备接入」事件（幂等；由 App 启动 task 在 playback.start() 后调用一次）。
+    func startCarAudio() async {
+        await carAudio.start()
     }
 
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。

@@ -165,9 +165,44 @@ struct FakeDownloadSettings: DownloadSettingsPort {
 
 actor FakeDownloadNotifier: DownloadNotifying {
     private(set) var completed: [DownloadItem] = []
+    /// `prepare()` 被调用次数（K8：每个新入队任务请求一次，既有条目/retry 不重复请求）。
+    private(set) var preparedCount = 0
+    private var prepareHook: (@Sendable () async -> Void)?
+
+    init() {}
+
+    /// 可注入 prepare 行为（如挂起模拟慢授权；协议 `prepare()` 不 throws，拒绝在真实实现里只记诊断）。
+    func setPrepareHook(_ hook: @escaping @Sendable () async -> Void) {
+        prepareHook = hook
+    }
+
+    func prepare() async {
+        preparedCount += 1
+        await prepareHook?()
+    }
 
     func completed(_ item: DownloadItem) async {
         completed.append(item)
+    }
+}
+
+/// 可门控的 prepare 闸（验证「请求权限不阻塞下载」）：`hold()` 挂起直到 `release()`。
+actor PrepareGate {
+    private var continuation: CheckedContinuation<Void, Never>?
+    private(set) var entered = 0
+
+    var isHolding: Bool { continuation != nil }
+
+    func hold() async {
+        entered += 1
+        await withCheckedContinuation { continuation in
+            self.continuation = continuation
+        }
+    }
+
+    func release() {
+        continuation?.resume()
+        continuation = nil
     }
 }
 

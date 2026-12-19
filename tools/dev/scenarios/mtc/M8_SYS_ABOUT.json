@@ -1,0 +1,226 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "m8-about-tab-settings",
+    "timeout": 10,
+    "region": [0.0, 0.9, 1.0, 1.0]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "关于 JZ 音乐",
+    "id": "m8-about-open-scroll",
+    "max": 10
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-00-settings-about-entry"
+  },
+  {
+    "t": "tap_text",
+    "text": "关于 JZ 音乐",
+    "id": "m8-about-open",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-01-top"
+  },
+  {
+    "t": "expect_text",
+    "text": "2.5.0 (1)",
+    "id": "m8-about-version"
+  },
+  {
+    "t": "scroll_to",
+    "text": "数据在哪",
+    "id": "m8-about-scroll-data",
+    "max": 4
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-02-data"
+  },
+  {
+    "t": "expect_text",
+    "text": "数据在哪",
+    "id": "m8-about-data"
+  },
+  {
+    "t": "expect_text",
+    "text": "不需要账号",
+    "id": "m8-about-data-local"
+  },
+  {
+    "t": "expect_text",
+    "text": "Download",
+    "id": "m8-about-data-location"
+  },
+  {
+    "t": "scroll_to",
+    "text": "续签与更新",
+    "id": "m8-about-scroll-renewal",
+    "max": 4
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-03-renewal"
+  },
+  {
+    "t": "expect_text",
+    "text": "续签与更新",
+    "id": "m8-about-renewal"
+  },
+  {
+    "t": "expect_text",
+    "text": "7 天",
+    "id": "m8-about-renewal-expiry"
+  },
+  {
+    "t": "expect_text",
+    "text": "不会自动检查更新",
+    "id": "m8-about-renewal-update"
+  },
+  {
+    "t": "scroll_to",
+    "text": "数据保留规则",
+    "id": "m8-about-scroll-retention",
+    "max": 4
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-04-retention"
+  },
+  {
+    "t": "expect_text",
+    "text": "数据保留规则",
+    "id": "m8-about-retention"
+  },
+  {
+    "t": "expect_text",
+    "text": "覆盖安装",
+    "id": "m8-about-retention-install"
+  },
+  {
+    "t": "expect_text",
+    "text": "换新机",
+    "id": "m8-about-retention-uninstall"
+  },
+  {
+    "t": "expect_text",
+    "text": "数据只在本机",
+    "id": "m8-about-retention-local"
+  },
+  {
+    "t": "scroll_to",
+    "text": "诊断与反馈",
+    "id": "m8-about-scroll-feedback",
+    "max": 4
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-05-feedback"
+  },
+  {
+    "t": "expect_text",
+    "text": "诊断与反馈",
+    "id": "m8-about-feedback"
+  },
+  {
+    "t": "expect_text",
+    "text": "诊断记录",
+    "id": "m8-about-diagnostics"
+  },
+  {
+    "t": "expect_text",
+    "text": "发给发包的人",
+    "id": "m8-about-feedback-copy"
+  },
+  {
+    "t": "scroll_to",
+    "text": "单份",
+    "id": "m8-about-scroll-export-cta",
+    "max": 4
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-06-export-cta"
+  },
+  {
+    "t": "expect_text",
+    "text": "导出诊断文件",
+    "id": "m8-about-export-cta"
+  },
+  {
+    "t": "scroll_to",
+    "text": "第三方公开接口",
+    "id": "m8-about-scroll-copyright",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "shot",
+    "name": "m8-about-07-copyright"
+  },
+  {
+    "t": "expect_text",
+    "text": "第三方公开接口",
+    "id": "m8-about-copyright"
+  },
+  {
+    "t": "expect_text",
+    "text": "版权归各平台所有",
+    "id": "m8-about-copyright-2"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

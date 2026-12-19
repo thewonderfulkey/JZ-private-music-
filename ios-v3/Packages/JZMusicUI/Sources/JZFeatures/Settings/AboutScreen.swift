@@ -3,6 +3,9 @@ import JZCore
 import JZDomain
 import JZUI
 
+/// 关于页（FR-MULTI-002/006、FR-SET-011、FR-DATA-007）。
+/// 结构顺序（M8-S1 K11）：身份 → 数据在哪 → 续签与更新 → 数据保留规则 → 诊断与反馈 → 版权。
+/// 文案只引用 `AboutCopy`/`FailureCopy`（G15）；颜色/字号只用 `Palette`/`Typography`/`Spacing`/`Radius`（G12）。
 @MainActor
 public struct AboutScreen: View {
     private let model: SettingsModel
@@ -17,8 +20,10 @@ public struct AboutScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 identity
+                dataSection
+                renewalSection
                 retentionSection
-                diagnosticsSection
+                feedbackSection
                 copyright
             }
             .padding(.horizontal, Spacing.l)
@@ -32,6 +37,8 @@ public struct AboutScreen: View {
             await diagnostics.refresh()
         }
     }
+
+    // MARK: - 1. 身份（版本/构建号）
 
     private var identity: some View {
         VStack(spacing: Spacing.s) {
@@ -56,19 +63,48 @@ public struct AboutScreen: View {
         .padding(.top, Spacing.s)
     }
 
+    // MARK: - 2. 数据在哪
+
+    private var dataSection: some View {
+        cardSection(title: AboutCopy.sectionData, identifier: "about.section.data") {
+            Text(AboutCopy.dataLocation)
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("about.data.location")
+        }
+    }
+
+    // MARK: - 3. 续签与更新
+
+    private var renewalSection: some View {
+        cardSection(title: AboutCopy.sectionRenewal, identifier: "about.section.renewal") {
+            bulletLine(AboutCopy.renewalExpiry, identifier: "about.renewal.expiry")
+            bulletLine(AboutCopy.renewalUpdate, identifier: "about.renewal.update")
+        }
+    }
+
+    // MARK: - 4. 数据保留规则
+
     private var retentionSection: some View {
+        cardSection(title: AboutCopy.sectionRetention, identifier: "about.section.retention") {
+            bulletLine(AboutCopy.retentionInstall, identifier: "about.retention.install")
+            bulletLine(AboutCopy.retentionUninstall, identifier: "about.retention.uninstall")
+            bulletLine(AboutCopy.retentionLocal, identifier: "about.retention.local")
+        }
+    }
+
+    // MARK: - 5. 诊断与反馈（导出诊断 CTA + 结果）
+
+    private var feedbackSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("数据保留规则")
+            Text(AboutCopy.sectionFeedback)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
-                .accessibilityIdentifier("about.section.retention")
+                .accessibilityIdentifier("about.section.feedback")
             VStack(alignment: .leading, spacing: Spacing.m) {
-                retentionLine("覆盖安装（同一个 Apple ID、同一个签名工具）：数据保留。",
-                              identifier: "about.retention.install")
-                retentionLine("卸载 App、换签名身份或换新机：本地文件会丢。",
-                              identifier: "about.retention.uninstall")
-                retentionLine("不做备份同步，数据只在本机。",
-                              identifier: "about.retention.local")
+                diagnosticsBlock
+                feedbackBlock
             }
             .padding(Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -77,7 +113,105 @@ public struct AboutScreen: View {
         }
     }
 
-    private func retentionLine(_ text: String, identifier: String) -> some View {
+    private var diagnosticsBlock: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(AboutCopy.sectionDiagnostics)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("about.section.diagnostics")
+            Text("诊断记录 \(diagnostics.entryCount) 条")
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("about.diagnostics")
+            Text(AboutCopy.diagnosticsHint)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var feedbackBlock: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(AboutCopy.feedback)
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("about.feedback")
+            Text(AboutCopy.exportHint)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("about.exportHint")
+            exportButton
+            exportResult
+        }
+    }
+
+    private var exportButton: some View {
+        Button {
+            Task { await model.exportDiagnostics() }
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(Typography.body)
+                Text(AboutCopy.exportButtonTitle)
+                    .font(Typography.body)
+            }
+            .foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: .infinity)
+            .background(Palette.accentFill)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.isExportingDiagnostics)
+        .accessibilityIdentifier("about.exportDiagnostics")
+    }
+
+    @ViewBuilder
+    private var exportResult: some View {
+        if let note = model.diagnosticsExportNote, !note.isEmpty {
+            Text(note)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("about.exportDiagnostics.result")
+        }
+    }
+
+    // MARK: - 6. 版权
+
+    private var copyright: some View {
+        Text(AboutCopy.copyright)
+            .font(Typography.caption)
+            .foregroundStyle(Palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("about.copyright")
+    }
+
+    // MARK: - 版式
+
+    private func cardSection<Content: View>(title: String, identifier: String,
+                                            @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(title)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier(identifier)
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                content()
+            }
+            .padding(Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+        }
+    }
+
+    private func bulletLine(_ text: String, identifier: String) -> some View {
         HStack(alignment: .top, spacing: Spacing.s) {
             Circle()
                 .fill(Palette.accent)
@@ -89,36 +223,5 @@ public struct AboutScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(identifier)
         }
-    }
-
-    private var diagnosticsSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("诊断")
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityIdentifier("about.section.diagnostics")
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("诊断记录 \(diagnostics.entryCount) 条")
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.primaryText)
-                    .accessibilityIdentifier("about.diagnostics")
-                Text("在「播放 → 播放诊断」里查看和复制最近记录。")
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-            }
-            .padding(Spacing.m)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-        }
-    }
-
-    private var copyright: some View {
-        Text("音乐与歌词来自第三方公开接口（QQ 音乐 / 网易云 / 酷我 / 酷狗），仅供个人使用；版权归各平台所有。")
-            .font(Typography.caption)
-            .foregroundStyle(Palette.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityIdentifier("about.copyright")
     }
 }

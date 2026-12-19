@@ -70,6 +70,8 @@ public protocol DownloadFilePort: Sendable {
 
 /// 完成通知（权限可拒；拒绝不影响下载）。
 public protocol DownloadNotifying: Sendable {
+    /// 首次入队新任务时异步请求通知权限（K8：`.notDetermined` 才问；不抛、不阻塞下载）。
+    func prepare() async
     func completed(_ item: DownloadItem) async
 }
 

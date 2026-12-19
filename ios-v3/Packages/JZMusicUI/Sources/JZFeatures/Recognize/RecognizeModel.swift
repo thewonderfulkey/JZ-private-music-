@@ -83,6 +83,26 @@ public final class RecognizeModel {
         history = await engine.history()
     }
 
+    // MARK: - 自动开始（K5：Intent「听歌识曲」只投请求，由识曲页消费）
+
+    /// 自动开录请求序号：`requestAutoStart()` 只加计数（可在识曲页出现之前调用）；
+    /// 由 `consumeAutoStartIfNeeded()` 在页面 `startObserving()` 之后消费，页面首帧不会自动开始。
+    public private(set) var autoStartRequest = 0
+    @ObservationIgnored private var consumedAutoStart = 0
+
+    /// 请求自动开始一轮聆听（busy 时由消费端忽略；非 busy 开新一轮）。
+    public func requestAutoStart() {
+        autoStartRequest += 1
+    }
+
+    /// 消费一次自动开录请求：同一序号只消费一次；聆听/辨认中忽略（不打断当前一轮）。
+    public func consumeAutoStartIfNeeded() async {
+        guard autoStartRequest != consumedAutoStart else { return }
+        consumedAutoStart = autoStartRequest
+        guard !isBusy else { return }
+        await start()
+    }
+
     // MARK: - 单按钮动作（FR-REC-001/002）
 
     /// 开始一轮：读当前设置时长 → 重新订阅电平流 → 由引擎跑完整轮（终态才返回）。

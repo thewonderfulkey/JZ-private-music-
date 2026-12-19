@@ -1,0 +1,50 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper",
+    "keep_existing": true,
+    "note": "机主先用 Safari/快捷指令打开 jzmusic://no-such-target（或 jzmusic://nope），App 冷启动/回前台后落在发现页并显示未知链接提示；本场景只回前台取证，不杀进程、不清提示。若 App 已被杀，提示已丢 → 重开 URL 后再跑本场景。"
+  },
+  {
+    "t": "sleep",
+    "ms": 2500
+  },
+  {
+    "t": "shot",
+    "name": "m8-deeplink-01-unknown"
+  },
+  {
+    "t": "expect_text",
+    "text": "发现",
+    "id": "m8-deeplink-discover"
+  },
+  {
+    "t": "expect_text",
+    "text": "搜索歌曲",
+    "id": "m8-deeplink-discover-search"
+  },
+  {
+    "t": "expect_text",
+    "text": "没有对应页面",
+    "id": "m8-deeplink-unknown-notice",
+    "note": "可见提示：这个链接没有对应页面，已回到发现页（AppLinkPolicy.unknownNotice）"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "播放列表",
+    "id": "m8-deeplink-not-player",
+    "note": "未知链接不落播放页（即使此前开着播放页，也应关闭回发现）"
+  },
+  {
+    "t": "shot",
+    "name": "m8-deeplink-02-notice"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import JZCore
 import JZDomain
@@ -21,6 +22,8 @@ public struct RootShellView: View {
     private let recognizeModel: RecognizeModel
     private let sleepModel: SleepModel
     private let onOpenPlayer: () -> Void
+    private let initialDeepLink: URL?
+    private let intentRouter: AppIntentRouter
     @State private var showsPlayer = false
 
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
@@ -35,7 +38,8 @@ public struct RootShellView: View {
                 discoverRepository: DiscoverRepository,
                 recognizeModel: RecognizeModel,
                 sleepModel: SleepModel,
-                onOpenPlayer: @escaping () -> Void = {}) {
+                onOpenPlayer: @escaping () -> Void = {},
+                initialDeepLink: URL? = nil) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
@@ -51,6 +55,11 @@ public struct RootShellView: View {
         self.recognizeModel = recognizeModel
         self.sleepModel = sleepModel
         self.onOpenPlayer = onOpenPlayer
+        self.initialDeepLink = initialDeepLink
+        // 系统面统一路由器（K4/K5）：构造时把 `searchModel` 绑给 `RootViewModel`（`openSearch` 的唯一接线）。
+        self.intentRouter = AppIntentRouter(root: model, search: searchModel,
+                                            recognize: recognizeModel,
+                                            player: player, favorites: favorites)
     }
 
     public var body: some View {
@@ -70,6 +79,12 @@ public struct RootShellView: View {
             }
         }
         .background(Palette.background.ignoresSafeArea())
+        // 深链落点提示（K4）：贴在 ZStack 顶部、不占布局；只有 `linkNotice` 非空时出现（未知链接，可关闭）。
+        .overlay(alignment: .top) {
+            if let notice = model.linkNotice {
+                linkNoticeBar(notice)
+            }
+        }
         .preferredColorScheme(settingsModel.appearance.colorScheme)
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads,
@@ -91,6 +106,13 @@ public struct RootShellView: View {
             }
         }
         .task { await player.observe() }
+        // 系统面路由（K4/K16）：先订阅 wakeup 再首轮 drain（启动前投递的意图不丢），再处理启动深链；
+        // 之后每次 wakeup 再 drain。独立 `.task` 不阻塞 `player.observe()` 与 App 启动任务。
+        .task { await runSystemRouting() }
+        // 深链唯一入口（G28 R5）：Widget / 外部 URL 与启动深链走同一个 `AppIntentRouter.handle(_:)`。
+        .onOpenURL { url in
+            Task { await intentRouter.handle(url) }
+        }
         .onChange(of: scenePhase) { _, phase in
             // 生命周期必须进 reducer：退后台要落断点快照（FR-PLAY-012），回前台不打断播放
             guard let engine else { return }
@@ -99,11 +121,26 @@ public struct RootShellView: View {
                 Task { await engine.send(.enterBackground) }
             case .active:
                 Task { await engine.send(.enterForeground) }
+                // K4：回前台只在这一处 drain（启动/唤醒已消费的请求由 Inbox 取空兜底，不重复执行）。
+                Task { await intentRouter.drain() }
             case .inactive:
                 break
             @unknown default:
                 break
             }
+        }
+    }
+
+    /// 系统面路由（K4/K16）：先订阅 wakeup 再首轮 drain（先 post 后订阅也不丢），再处理启动深链；
+    /// 之后每次 wakeup 再 drain。启动深链与 Intent 走同一个 `AppIntentRouter`（信箱只在路由器里出现）。
+    private func runSystemRouting() async {
+        let wakes = await intentRouter.wakeups()
+        await intentRouter.drain()
+        if let initialDeepLink {
+            await intentRouter.handle(initialDeepLink)
+        }
+        for await _ in wakes {
+            await intentRouter.drain()
         }
     }
 
@@ -127,6 +164,20 @@ public struct RootShellView: View {
                         switch route {
                         case .sleep:
                             SleepScreen(model: sleepModel)
+                        case .search(let keyword, let scope):
+                            // 程序化搜索（Intent / 深链 / 播放页歌手）与搜索入口共用同一目的地：
+                            // 带关键词时由 SearchScreen 的 `.task(id:)` 提交一次出结果；nil 为初始态。
+                            SearchScreen(
+                                model: searchModel,
+                                favorites: favorites,
+                                downloads: downloads,
+                                initialKeyword: keyword,
+                                initialScope: scope,
+                                onSelect: { visible, tapped in
+                                    // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
+                                    Task { await player.play(from: visible, tapped: tapped, origin: .search) }
+                                }
+                            )
                         }
                     }
             }
@@ -204,8 +255,40 @@ public struct RootShellView: View {
     }
 
     private func openArtist(_ keyword: String) {
-        model.selectedTab = .discover
-        searchModel.scope = .artist
-        searchModel.input = keyword
+        // FR-SRCH-014：播放页「查看歌手」→ 关播放页 → 切发现页 → 搜索页已填词并出结果
+        // （与 Intent / 深链共用 `RootViewModel.openSearch(keyword:scope:)`，由搜索页自己提交）。
+        player.closePlayer()
+        model.openSearch(keyword: keyword, scope: .artist)
+    }
+
+    /// 未知深链提示条（K4）：`deeplink.notice` 文案 + `deeplink.notice.close` 关闭；overlay 呈现、不占布局。
+    private func linkNoticeBar(_ notice: String) -> some View {
+        HStack(spacing: Spacing.s) {
+            Text(notice)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.primaryText)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("deeplink.notice")
+            Spacer(minLength: 0)
+            Button {
+                model.clearLinkNotice()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("关闭提示")
+            .accessibilityIdentifier("deeplink.notice.close")
+        }
+        .padding(.leading, Spacing.m)
+        .padding(.trailing, Spacing.xs)
+        .background(Palette.surface)
+        .clipShape(Capsule())
+        .padding(.horizontal, Spacing.l)
+        .padding(.top, Spacing.s)
     }
 }

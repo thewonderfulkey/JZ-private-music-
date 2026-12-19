@@ -508,3 +508,53 @@
 - **Demo 定时不加速**：U 只验定时菜单/自定义校验/倒计时/取消；30s 淡出与 retained 由 L（假时钟）+ D-S04（真机 1 分钟）验；`JZ_SLEEP_*` 仅 DEBUG+demo，真机 Release 不认。
 - **旧版遗留缓存放 D-S05 清理**：`Library/Caches/SleepSounds` 若存在旧缓存，D-S05 清缓存会清掉（pre 记录、post 0，预期）；旧下载目录若已有文件，pre 会红，需先与老板确认保留口径（D2 沿用旧目录）。
 - **真机轮次/证据包/独立裁判**：下一段（机主接手机）。
+
+## M8 系统面收尾 + 多人 · 片 1（系统面 + 多人，2026-12-19 开工）
+
+> 范围：`docs/dev/v3-M8-plan.md` §0.1 K1–K16、§1 S1-1~S1-14、§2（契约）、§4（G28/G29）、§6（缺口）、§7（真机前停止线）；交付 Widget / 3 个 App Intents + `IntentInbox` / 深链与 `AppLinkPolicy` / 车载自动播放 / 通知收口 / 分享收口 / 一键导出诊断 / 关于页四项 / 错误文案审计 20 条 / `FR-SRCH-014` 程序化搜索 / G28·G29 / 真机前清单与取证工具。**片 2（iPad，FR-IPAD-001~009）不在本段**（下一轮施工；方案 `work/m8-ipad-recon.md`）。
+> **状态（2026-12-19 真机前；被验 commit `待回填`）**：本机 `bash tools/dev/verify.sh` 全绿 = **25 闸 + 25 考试**（271.8s）+ `swift test` **1490 / 0 failures / 0 skip**（基线 1375→1490；S1 增量 115）+ pbxproj **124 对象 / 3 target**；G28/G29 真实仓库 0 命中 + 变异演练 M1–M4 预期红（`evidence/v3-M8/g28-g29-system-drill.log`）；`SystemSurfaceUITests` 8 条 + 既有 107 条（CI 待回填）；真机前就绪：`docs/dev/v3-M8-S1-device-checklist.md`（50 checks / 6 自动场景 / 36 人工项 / 24 unverified）、6 个 `M8_SYS_*.json`、`device_system_evidence.py`（44 PASS）、`evidence_m8.py` + `m8_s1_evidence_selftest.py`（63 PASS）、`judge-v3.md` M8-S1 段、`judge-s1-request.md`、`S1-EVIDENCE-INDEX.md`。**CI / 真机段 / 独立裁判在后续（真机前不写已验）**。
+> 口径：`docs/dev/v3-M8-plan.md` §0.1 K1–K16；需求 §5.15–5.18 的 M8 口径补记；架构 §4.17 口径修订（Widget 落发现页）。
+
+| FR | 判据落点（L / G / U / D） | 证据 | 状态 |
+|---|---|---|---|
+| FR-SYS-003 主屏 Widget（静态池按本地日轮换 3 首、点击进 App 合理落点） | `WidgetPoliciesTests`（13：4 组×6 首、本地日、相邻日不同组、8 天一轮、本地零点/负日/DST、次刷本地 00:00）；G28 R3/R4；`check_pbxproj_v3.py`（Widget 只依赖 JZCore、bundle id `.widgets`、scheme、无 App Group）；CI ipa（Widget 嵌入/版本/构建号/id）；D：添加小/中组件、3 首、跨日、点击落发现页（checklist D-W，**未验**） | `swift-test.txt`、`gates.txt`、`ipa/*.ipa`、`device/system`（待真机） | **本机 + CI 通过（真机未验）** |
+| FR-SYS-004 3 个快捷指令（播放收藏 / 听歌识曲 / 搜索）+ 回前台执行 | `IntentInboxTests`（10：FIFO/取空/clear/并发/先 post 后订阅/wakeup）；G28 R1/R2（Intent 只 post、Inbox 唯一、`openAppWhenRun=true`）；`SystemSurfaceUITests`（8：`search:晴天` 已填词出结果、`startRecognition` 自动聆听、`playFavorites` 落收藏页整列起播、`openDownloads` 落下载页、深链发现/未知、分享入口、歌手搜索）；D：Shortcuts App 可见 + 冷启动/前台/播放中三态（D-I，**未验**） | `swift-test.txt`、`gates.txt`、`simulator/build/v3-uitest.log`（CI 待回填）、`device/system`（待真机） | **本机 + CI（模拟器注入）通过（真机未验）** |
+| FR-APP-012 深链入口（Widget/快捷指令/通知）落点正确、不白屏 | `AppLinkPolicyTests`（15：各路由构造/解析/`?q=`/空 q/坏编码/未知兜底/非本 scheme/`/player` 语义）；G28 R5（scheme 单一源、`onOpenURL` 唯一、`jzmusic://` 只在 AppLink）；`SystemSurfaceUITests` 深链发现/未知提示；D：Widget 点击/外部 URL/通知点击（D-W/D-I/D-N，**未验**） | 同上 | **本机 + CI（模拟器注入）通过（真机未验）** |
+| FR-SYS-005 车载自动播放（车机/蓝牙触发、反向不触发、正在播不动、无快照热门、续播三条件） | `CarAudioRulesTests`（15：车机/蓝牙、USB/外放/耳机/AirPlay/unknown、开关关、active 不动、当前曲续播/重试、快照三条件边界、无快照/自然播完→热门）；`CarAudioCoordinatorTests`（15：假路由集成、按需读快照、`.command(.play)`/`.restore`/整列 `playAll`、热门空/失败只诊断、防重入、开关即改）；G27/G28 R6/G16/G01；D：蓝牙音箱/车机、USB/耳机/外放反向、断点/热门、开关、断开暂停（D-C，**未验**） | `swift-test.txt`、`gates.txt`、`device/system`（待真机） | **本机通过（真机未验）** |
+| FR-SYS-006 下载完成通知（权限可选、拒绝不影响） | `DownloadEngineTests`（+3：入队 `prepare()` 一次、慢 prepare 不挡下载、已有/retry 不重复）；`DownloadNotifierLive` 实现 `prepare`/授权/拒绝/兜底；`AppDelegate` 前台横幅 + 点击 → `.openDownloads`；`SystemSurfaceUITests.testOpenDownloadsIntentLandsOnDownloads`；D：首次入队弹窗、允许前台/后台通知、拒绝后下载仍完成、点击落下载页（D-N，**未验**） | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/system`（待真机） | **本机 + CI（路由）通过（真机未验）** |
+| FR-SYS-007 不做 CarPlay / Live Activity | G28 R4（无 entitlements / App Group）；`check_pbxproj_v3.py` 无 entitlements / 无 group 字样；CI ipa 出包闸（包内无 `.entitlements` / 无 App Group 字样） | `gates.txt`、`ipa/*.ipa` | **通过（自动）** |
+| FR-SYS-008 / FR-PLAY-016 分享（系统面板、文案不含链接/签名） | `ShareTextTests`（全平台无 `http`/`://`/`sign=`/`token=`）；`SystemSurfaceUITests.testShareEntryExistsInMoreMenu`（`sheet.more.share` 存在可点）；D：系统分享面板文案（D-E，**未验**） | `swift-test.txt`、`simulator/build/v3-uitest.log` | **本机 + CI（入口）通过（真机未验）** |
+| FR-MULTI-004 / FR-DATA-007 一键导出诊断（版本/构建/设备/iOS/200 日志/设置摘要/下载未解决/收藏与最近摘要，<5MB，Files 可见） | `DiagnosticsExportBuilderTests`（13：字段/JSON/ISO/截断/裁剪/确定性/白名单/超限抛错）；`DiagnosticsExporterTests`（7：写 `诊断/diagnostics-*.json`、字节=builder、不读收藏源/不写 Data/不覆盖、失败上抛、读诊断一次）；G29 R1–R4 + G10；`SettingsUITests.testAbout...`（点导出 → `about.exportDiagnostics.result` 成功文案）；D：Files App 可见/可打开/<5MB/与 favorites 不混（D-E，**未验**） | `swift-test.txt`、`gates.txt`、`simulator/build/v3-uitest.log`、`device/system`（待真机） | **本机 + CI（模拟器）通过（真机未验）** |
+| FR-MULTI-006 / FR-MULTI-002 / FR-SET-011 关于页四项 + 数据保留三句 + 导出 CTA + 版权 | `AboutCopyTests`（8：四项关键句/留存三句/到期/不写不上传/无禁用词）；`SettingsUITests.testAboutShowsVersionCopyrightRetentionAndDiagnostics`（扩展：数据/续签/反馈/导出 CTA+结果；旧断言全保留）；`SettingsModel` 导出状态；D：截图/文案核对（D-E，**未验**） | `swift-test.txt`、`simulator/build/v3-uitest.log`、`device/system`（待真机） | **本机 + CI（模拟器）通过（真机未验）** |
+| FR-MULTI-007 错误文案面向普通人（20 条审计） | `ErrorCopyAuditTests`（9：20 条代表文案黑名单 + 下一步词）；`docs/dev/v3-M8-error-copy-audit.md`（20 条表）；`FailureCopy` 去术语（平台显示名/HTTP 码/识曲原因/无源/权限/文件丢失等）；G15；D：20 条评审抽看（**未验**） | `swift-test.txt`、`docs/dev/v3-M8-error-copy-audit.md`、`gates.txt` | **本机通过（人工评审待真机段）** |
+| FR-MULTI-001 / 004 / 005 多人数据规则（本机独立、无账号/云/同步、无首次引导） | 无账号/云/同步/App Group/统计 SDK（G28 R4 + 出包闸）；关于页「数据只在本机」；无引导页（走查）；D：G-12 两设备独立/覆盖升级保留/第二台旧数据（D-M，**未验**；条件项） | `gates.txt`、`ipa/*.ipa`、`device/system`（待真机） | **通过（自动）+ 真机未验** |
+| FR-MULTI-003 任意 v2.4.x 旧设备迁移 | 迁移器通用端口（M1 既有）；本片只做静态核对；第二台设备旧数据实跑属 M9/G-12（**未验**，登记） | `docs/dev/v3-M8-S1-device-checklist.md` §9 | **未验（如实登记）** |
+| FR-SRCH-014 播放页点未收录歌手 → 歌手档搜索并出结果 | `RootShellView.openArtist` → `openSearch(.artist)`；`SearchModel.submit(keyword:scope:)`；`SystemSurfaceUITests.testOpenArtistOpensSearchWithResults`（填词=周杰伦、出结果、`search.scope` 选「歌手」、播放页关闭）；既有 `DiscoverUITests`/`PlayerUITests` 回归 | `swift-test.txt`、`simulator/build/v3-uitest.log`（CI 待回填） | **本机（逻辑）+ CI（模拟器）通过** |
+| FR-APP-004 / FR-APP-010 / FR-APP-011 相邻面 | 播放条/五 Tab 不回归（107 条 UI）；`SettingsUITests` 11 组/4 开关/收藏导出旧入口保留；`AppVersionTests` 版本单一源 | `simulator/build/v3-uitest.log`（CI 待回填） | **本机（逻辑）+ CI 待回填** |
+| FR-SET-009 车载开关消费 / FR-SET-010 收藏导出旧入口 / FR-SET-011 关于 | 车载开关消费：`CarAudioCoordinator` 每次读 `SettingsStore`（`CarAutoPlayReading`），关闭不触发 + 测试；`SettingsUITests` 设置 11 组/4 开关/`settings.exportFavorites`/`settings.exportNote` 保持；关于版本/版权/留存旧断言保留 | `swift-test.txt`、`simulator/build/v3-uitest.log` | **本机通过 + CI 待回填** |
+| NFR-ARCH-001/002/005 第二源/唯一入口/诊断只写 | 新闸 **G28**（R1–R6：Intent 只经 Inbox/Inbox 唯一/Widget 单池只依赖 JZCore/无 App Group/scheme 单一源/Car 规则复用；考试 101 红 + 10 绿 + 环境；真实仓库 0 命中）+ **G29**（R1–R4：诊断读只点/builder 纯/上限目录前缀单一源/不混收藏不冒充备份；考试 60 红 + 8 绿 + 环境；真实仓库 0 命中）；G10 保留；演练 M1–M4 预期红 + 交叉闸绿 + 还原 sha 一致 | `gates.txt`、`g28-g29-system-drill.log`、`tools/gates/README.md` | **通过（自动）** |
+| NFR-TEST-002 断言只增不减 | `test_baseline.txt` 1375 → **1490**（实测 1490；S1 增量 115：JZCore 77 + JZDomain 38）；0 skip；UI 107 + 8 = 115（CI 待回填） | `build/verify-logic.log`、`swift-test.txt` | **通过（自动）**（1490/0） |
+| 真机前停止线（S1-14） | `v3-M8-S1-device-checklist.md`、6 个 `M8_SYS_*.json`、`device_system_evidence.py`（44 PASS）、`evidence_m8.py`+`m8_s1_evidence_selftest.py`（63 PASS）、`judge-v3.md` M8-S1、`judge-s1-request.md`、`S1-EVIDENCE-INDEX.md`、`manifest-pre-device-<sha>.json`；`device/system` 真机段待跑 | 同左 | **真机前就绪（CI/真机/裁判待回填）** |
+
+### M8 片 1 新增的可执行闸
+
+| 闸 | 抓什么 | 证据 |
+|---|---|---|
+| **G28 系统面单一源**（新；25 闸 + 25 考试） | R1 Intent 文件只 import `AppIntents/Foundation/JZCore`、只 `IntentInbox.shared.post`、禁播放器/模型/网络/文件/UIKit、`openAppWhenRun=true`、只许 3 个 Intent 类型；R2 `IntentInbox` 只 5 文件、声明只在 `JZCore/IntentInbox.swift`、`shared` 同行 `singleton-ok` 理由含「唯一持有者」、`post(` 只 JZIntents/AppDelegate/JZMusicApp、禁第二 inbox/构造；R3 Widget 只 import `SwiftUI/WidgetKit/JZCore`、必须引 `WidgetPolicies`/`AppLinkPolicy`、禁网络/文件/UserDefaults/App Group/旧 `DiscoverCatalog`、池只在 `WidgetPolicies.swift`、Widget target 只依赖 JZCore；R4 无 `*.entitlements`、plist/pbxproj/Swift 无 App Group 词根、`UserDefaults(suiteName:` 禁；R5 `Info.plist` scheme == `["jzmusic"]` 且与 `AppLinkPolicy.scheme` 一致、`jzmusic://` 只在 `AppLink.swift`、`onOpenURL` 只 `RootShellView` 一处；R6 `CarAudioRules`/`CarAudioAction` 只在 `CarAudioPolicies.swift` 且复用 `PlaybackRestoreRules.shouldResume`、`CarAudioCoordinator` 调规则、`CarAudioRouteMonitorLive` 只在 `AudioSessionObserver.swift`；红 101 + 绿 10 + 环境 | `tools/gates/g28_system_single_source.py` + `_test.py`、`gates.txt`、`g28-g29-system-drill.log` |
+| **G29 导出诊断约束**（新） | R1 `// diagnostics-read-ok` 只许 `PlaybackDiagnosticsModel.swift`/`DiagnosticsExporter.swift`、须同行注释开头 + 有读调用 + 含用途词；R2 Builder 纯（禁 IO/`Date()`/`try?` 等 10 token）；R3 上限/目录/前缀引用 `ExportPolicies`（禁硬编码 `5_000_000`/`"诊断"`/`diagnostics-` 文件名）；R4 `exportDiagnostics(`/`about.exportDiagnostics` 落点、旧 `settings.exportFavorites` 保留、`DiagnosticsExport*` 不碰 `FavoritesExporter`/`favorites-`/`Data/`、禁「诊断备份」误导；红 60 + 绿 8 + 环境 | `tools/gates/g29_diagnostics_export.py` + `_test.py`、`gates.txt`、`g28-g29-system-drill.log` |
+| G01–G27 回归 | 新文件纳入既有闸：数字进 Policies（G01）、视图 API（G02）、禁吞错（G03）、单例白名单（G05：`IntentInbox.shared` 同行 `singleton-ok`）、规模（G06）、令牌（G12）、错误文案（G15）、队列入口（G16）、设置/收藏/下载/发现/识曲/心动/助眠/音频 owner（G17–G27）；`run_all.py` 25 闸 + 25 考试全绿 | `gates.txt` |
+
+### M8 片 1 诚实缺口（真机前登记，与 checklist §9 / index §4 / request §5 / `evidence_m8` 同序）
+
+1. **Widget 真机**：添加小/中组件、3 首、跨本地零点换日、点击进 App 落发现页、无 App Group 正常——未验；`ipa` 只证嵌入/版本/构建号/id、G28 只证单池与依赖。
+2. **快捷指令真机**：Shortcuts App 里能否看到 3 个动作、冷启动/前台/锁屏后实跑、回前台执行——未验；模拟器只证 `JZ_DEMO_INTENT` 走同一 Inbox/路由。
+3. **冷启动 Intent 同进程信箱**：`openAppWhenRun` 冷启动时 `perform` 与 App 启动是否同进程保留 `IntentInbox.shared`——推断成立、真机核；若丢需 `NSUserActivity` 兜底（另立）。
+4. **车载真机**：蓝牙音箱/车机连接触发、USB/外放/耳机反向、正在播不动、断点续播/热门、开关关闭、断开暂停——未验；且 v3 仅在 acquire 时激活会话，App 存活但从未播放时 `.newDeviceAvailable` 是否到达需真机核（K7 缺口）。
+5. **通知真机**：首次入队权限弹窗、允许后前台/后台完成通知、拒绝后下载仍完成、前台横幅、点击落下载页——未验。
+6. **导出诊断真机**：Files App「JZ 音乐 › 诊断」可见/可打开、与 `favorites-*.json` 不混、单份 <5MB、无日志也可导——未验；模拟器只证单测 + UI 提示。
+7. **关于页/分享/G-12**：关于页四项真机截图；分享面板真机文案；两台设备独立/覆盖升级保留/第二台旧数据升级（FR-MULTI-001/002/003）——未验；G-12 不可在真机前判 PASS。
+8. **`诊断` 目录与 iCloud 备份**：当前不在 `BackupPolicies.excludedDirectories`（未改动 M5 已验 FR-SET-010）——登记缺口/后续决策。
+9. **通知点击以外的深链**：FR-APP-012 的「通知」分支本轮只做下载完成通知点击 → 下载页；其它通知类型无。
+10. **iPad（片 2）**：FR-IPAD-001~009 与 G-11 未开始；`RootShellView` 仍为 iPhone 壳；方案见 `work/m8-ipad-recon.md`，下一轮施工。
+11. **`FR-MULTI-003` 任意 v2.4.x 设备旧数据**：本片只做通用性静态核对；真机第二台旧数据留 M9/G-12。
+12. **真机段 / 成品 manifest / 独立裁判**：下一段（机主接手机）；真机前不写 PASS。
