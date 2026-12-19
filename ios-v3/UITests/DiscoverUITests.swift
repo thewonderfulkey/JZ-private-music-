@@ -898,17 +898,21 @@ final class DiscoverUITests: XCTestCase {
     // MARK: - 17. Banner 点卡 → 网易歌单详情（S2-1/S2-3；FR-HOME-001/003/010）
 
     func testBannerCardOpensNeteasePlaylist() {
-        launch()
+        // 单张模式（`JZ_DISCOVER_BANNER_SINGLE=1`）固定验「点 Banner 卡 → 打开对应网易歌单详情」的映射：
+        // 三卡时 4s 自动轮播可能在「读 label → 点按」之间切页（run #80 attempt 1：读到第 1 张、点开 002）；
+        // 三卡轮播/页码/单张不轮播由 `testBannerAutoAdvancesAndSingleStays` 覆盖，本用例不再依赖 4s 窗口。
+        launch(["JZ_DISCOVER_BANNER_SINGLE": "1"])
         XCTAssertTrue(element("discover.banner.card").waitForExistence(timeout: 15), "发现页没有 Banner 卡")
-        // 4s 轮播可能已切页：取当前可点卡（不限定元素类型），按其 label 的真实标题编号推期望详情名。
         let visible = app.descendants(matching: .any).matching(identifier: "discover.banner.card")
             .allElementsBoundByIndex.first { $0.exists && $0.isHittable }
             ?? element("discover.banner.card")
         let label = visible.label
+        XCTAssertTrue(label.contains("共 1 张"), "单张 Banner 卡 label 应声明共 1 张，实际：\(label)")
         guard let number = bannerFixtureNumber(label) else {
             XCTFail("Banner 卡 label 不含真实标题编号：\(label)")
             return
         }
+        XCTAssertEqual(number, "001", "单张 Banner 应为第 1 张（Demo 网易精选 001），实际：\(label)")
         visible.tap()
         settle(0.8)
         XCTAssertTrue(element("screen.neteasePlaylist").waitForExistence(timeout: 20),
