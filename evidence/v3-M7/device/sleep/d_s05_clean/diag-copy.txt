@@ -1,0 +1,5 @@
+12:16:44 [info] sleep.asset:refresh:downloaded=9,cacheBytes=11466432
+12:16:44 [info] sleep.start:presets=0,downloaded=9
+12:17:12 [info] sleep.asset:downloads:removed
+12:17:27 [info] sleep.asset:cache:cleared
+12:17:41 [info] sleep.asset:downloads:removed

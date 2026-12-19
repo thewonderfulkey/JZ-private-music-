@@ -1,0 +1,37 @@
+lease lead-mtc: 拿到手机
+[PASS] cleanup-rain-category: 屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）
+[PASS] cleanup-footer-1: 屏幕上有「已下载 1 个」（已下载 1个·本地0.8 MB·缓存 1.4 MB @[0.5013, 0.8191]）
+shot -> evidence\v3-M7\device\sleep\cleanup\m7-cleanup-01-sleep.png
+[PASS] cleanup-tap-remove-all: OCR「删除全部已下载」@(0.656,0.260)
+[PASS] cleanup-downloads-zero: 屏幕上有「已下载 0 个」（已下载0个·本地0.0MB·缓存1.4 MB @[0.5013, 0.8191]）
+[PASS] cleanup-tap-clear-cache: OCR「清理播放缓存」@(0.635,0.211)
+[PASS] cleanup-cache-zero: 屏幕上有「缓存 0」（已下载0个·本地0.0MB·缓存0.0MB @[0.5013, 0.8191]）
+[PASS] cleanup-no-custom: 屏幕上没有「raintest」；本屏 OCR: 15:18 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] cleanup-builtin-visible: 屏幕上有「雨夜」（雨夜 @[0.0984, 0.1843]）
+shot -> evidence\v3-M7\device\sleep\cleanup\m7-cleanup-02-sleep-clean.png
+[PASS] cleanup-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] cleanup-scroll-playback-cache: 第 3 屏找到「清空播放缓存」@y=0.47
+shot -> evidence\v3-M7\device\sleep\cleanup\m7-cleanup-03-settings-cache.png
+[PASS] cleanup-tap-playback-cache: OCR「清空播放缓存」@(0.807,0.516)
+[PASS] cleanup-confirm-playback-cache-visible: 屏幕上有「确认清空」（确认清空 @[0.5929, 0.5002]）
+[PASS] cleanup-confirm-playback-cache: OCR「确认清空」@(0.593,0.500)
+[PASS] cleanup-scroll-data: 第 1 屏找到「识曲历史」@y=0.71
+shot -> evidence\v3-M7\device\sleep\cleanup\m7-cleanup-04-data-before.png
+[PASS] cleanup-settings-data: 屏幕上有「识曲历史」（识曲历史 @[0.1467, 0.7101]）
+[PASS] cleanup-tap-clear-recognize: OCR「清空」@(0.868,0.709)
+[PASS] cleanup-confirm-recognize-visible: 屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）
+[PASS] cleanup-confirm-recognize: OCR「确认清空」@(0.593,0.500)
+[PASS] cleanup-tap-clear-recent: OCR「清空」@(0.868,0.645)
+[PASS] cleanup-confirm-recent-visible: 屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）
+[PASS] cleanup-confirm-recent: OCR「确认清空」@(0.593,0.500)
+[PASS] cleanup-tap-clear-search: OCR「清空」@(0.867,0.581)
+[PASS] cleanup-confirm-search-visible: 屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）
+[PASS] cleanup-confirm-search: OCR「确认清空」@(0.593,0.500)
+shot -> evidence\v3-M7\device\sleep\cleanup\m7-cleanup-05-data-cleared.png
+[PASS] cleanup-zero-search: 屏幕上有「0 条」（0条 @[0.7568, 0.5807]）
+[PASS] cleanup-zero-tracks: 屏幕上有「0 首」（0首 @[0.7564, 0.6455]）
+[PASS] cleanup-tab-recognize: OCR「识曲」@(0.499,0.942)
+shot -> evidence\v3-M7\device\sleep\cleanup\m7-cleanup-06-recognize-clean.png
+[PASS] cleanup-recognize-idle: 屏幕上有「点一下麦克风」（点一下麦克风，天 @[0.4402, 0.4826]）
+[PASS] cleanup-history-empty: 屏幕上有「第一次用」（第一次用? @[0.1459, 0.6002]）
+verdict: PASS  (29/29 passed)

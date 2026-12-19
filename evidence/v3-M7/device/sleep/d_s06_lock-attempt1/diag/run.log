@@ -1,0 +1,17 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s06_lock\diag\m7-ds06l-03-after-unlock.png
+[FAIL] d_s06l-still-playing: 屏幕上没有「正在播放(2)」；本屏 OCR: 13:48 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[FAIL] d_s06l-open-timer-menu-countdown-2: 屏幕上没有「关闭定时」；本屏 OCR: 13:48 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[FAIL] d_s06l-timer-still: 屏幕上没有「关闭定时」；本屏 OCR: 13:48 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s06l-cancel-timer-menu-2: OCR「取消」@(0.499,0.928)
+[PASS] d_s06l-tab-favorites-2: OCR「收藏」@(0.300,0.940)
+[PASS] d_s06l-music-mini-not-started: 屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.2469]）
+shot -> evidence\v3-M7\device\sleep\d_s06_lock\diag\m7-ds06l-04-player.png
+[PASS] d_s06l-player-page: 屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）
+shot -> evidence\v3-M7\device\sleep\d_s06_lock\diag\m7-ds06l-paused-progress0.png
+[PASS] ds06l-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds06l-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds06l-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds06l-copy-diag: OCR「复制全部」@(0.244,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s06_lock\diag\m7-ds06l-diag-1.png
+verdict: FAIL  (8/11 passed)

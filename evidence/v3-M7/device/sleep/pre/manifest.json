@@ -1,0 +1,22 @@
+{
+  "case": "M7_SLEEP_PRE",
+  "captured_at": "2026-12-19T11:40:42+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "pre-discover",
+      "step": {
+        "t": "expect_text",
+        "text": "发现",
+        "id": "pre-discover"
+      },
+      "ok": true,
+      "detail": "屏幕上有「发现」（发现 @[0.226, 0.106]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\pre\\m7-pre-01-launch.png",
+    "evidence\\v3-M7\\device\\sleep\\pre\\M7_SLEEP_PRE_probe_01.png"
+  ]
+}

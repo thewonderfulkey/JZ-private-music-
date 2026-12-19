@@ -1,0 +1,36 @@
+13:25:31 [info] lyrics.cache netease_157588
+13:25:31 [info] stream.cache netease_157588
+13:25:31 [info] audio.owner:acquire:music
+13:25:31 [info] audio.owner:acquire:music
+13:25:44 [info] sleep.asset:refresh:downloaded=0,cacheBytes=3573335
+13:25:44 [info] sleep.start:presets=0,downloaded=0
+13:25:49 [info] sleep.toggle:rain-on-window:on
+13:25:49 [info] audio.owner:acquire:sleep
+13:25:49 [info] audio.owner:yield:music->sleep
+13:25:49 [info] sleep.asset:playable:cache
+13:25:49 [info] sleep.prepare:ok:rain-on-window
+13:25:59 [info] sleep.toggle:thunder:on
+13:25:59 [info] audio.owner:acquire:sleep
+13:25:59 [info] sleep.asset:playable:cache
+13:25:59 [info] sleep.prepare:ok:thunder
+13:26:14 [info] sleep.timer:set:15
+13:27:00 [info] sleep.reconcile:noop
+13:27:33 [info] audio.owner:acquire:sleep
+13:28:42 [info] sleep.reconcile:noop
+13:28:49 [info] sleep.reconcile:noop
+13:28:50 [info] sleep.reconcile:noop
+13:42:14 [info] sleep.timer:fired
+13:42:14 [info] sleep.stop:retained
+13:42:14 [info] audio.owner:release:sleep
+13:42:14 [info] audio.session:deactivate
+13:45:51 [info] sleep.reconcile:noop
+13:46:02 [info] sleep.timer:set:1
+13:46:04 [info] audio.owner:acquire:sleep
+13:46:08 [info] sleep.reconcile:noop
+13:47:06 [info] sleep.timer:fired
+13:47:06 [info] sleep.fade:start
+13:47:32 [info] sleep.fade:done
+13:47:32 [info] sleep.stop:retained
+13:47:32 [info] audio.owner:release:sleep
+13:47:32 [info] audio.session:deactivate
+13:47:41 [info] sleep.reconcile:noop

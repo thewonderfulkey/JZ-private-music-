@@ -1,0 +1,190 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "d_s06l-tab-favorites",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.24,
+    "note": "TBD 坐标：收藏第 1 行（起播音乐）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "expect_text",
+    "text": "你比从前快乐",
+    "id": "d_s06l-music-playing",
+    "region": [
+      0.0,
+      0.8,
+      1.0,
+      0.92
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds06l-01-music"
+  },
+  {
+    "t": "tap_text",
+    "text": "发现",
+    "id": "d_s06l-tab-discover",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap",
+    "x": 0.314,
+    "y": 0.31,
+    "note": "calibrated from D-S01 screenshot: rain category pill (OCR cannot read single 雨)"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨",
+    "id": "d_s06l-rain-category",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.5
+    ],
+    "note": "calibrated: rain category selected (大雨 tile visible)"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.505,
+    "note": "TBD 坐标：开「雨打窗」（音乐暂停；owner→sleep）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s06l-playing-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.127,
+    "y": 0.505,
+    "note": "TBD 坐标：开「雷声」（第 2 层）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s06l-playing-2"
+  },
+  {
+    "t": "tap_text",
+    "text": "定时",
+    "id": "d_s06l-open-timer-menu",
+    "timeout": 8,
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "tap_text",
+    "text": "15 分钟",
+    "id": "d_s06l-tap-15",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s06l-open-timer-menu-countdown",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s06l-timer-shown"
+  },
+  {
+    "t": "tap_text",
+    "text": "取消",
+    "id": "d_s06l-cancel-timer-menu",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds06l-02-setup-lock-ready"
+  }
+]

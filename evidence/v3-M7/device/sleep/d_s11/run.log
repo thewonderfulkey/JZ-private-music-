@@ -1,0 +1,45 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s11-tab-favorites: OCR「收藏」@(0.300,0.940)
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-01-favorites.png
+[PASS] d_s11-fav-title: 屏幕上有「我喜欢的音乐」（我喜欢的音乐 @[0.2002, 0.0951]）
+[PASS] d_s11-fav-count: 屏幕上有「1 首」（1首 @[0.9304, 0.0988]）
+[PASS] d_s11-remember-song: song = 你比从前快乐
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-02-playing.png
+[PASS] d_s11-playing: 期望「你比从前快乐」→ 比「你比从前快乐」，命中 你比从前快乐
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-03-player.png
+[PASS] d_s11-player: 屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）
+[PASS] d_s11-mode-list: 屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）
+[PASS] d_s11-open-queue: OCR「三 播放列表」@(0.405,0.923)
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-04-queue.png
+[PASS] d_s11-queue-origin: 屏幕上有「来自收藏」（来自收藏 @[0.3355, 0.116]）
+[PASS] d_s11-queue-row: 期望「你比从前快乐」→ 比「你比从前快乐」，命中 你比从前快乐
+[PASS] d_s11-queue-close: OCR「关闭」@(0.927,0.115)
+[PASS] d_s11-mode-single: 屏幕上有「单曲循环」（单曲循环 @[0.5, 0.105]）
+[PASS] d_s11-mode-list2: 屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）
+[PASS] d_s11-mode-shuffle: 屏幕上有「随机播放」（随机播放 @[0.5, 0.1054]）
+[PASS] d_s11-mode-heartbeat: 屏幕上有「心动模式」（心动模式 @[0.5004, 0.1023]）
+[PASS] d_s11-mode-single2: 屏幕上有「单曲循环」（单曲循环 @[0.5, 0.105]）
+[PASS] d_s11-mode-list3: 屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-05-mode-listloop.png
+[PASS] d_s11-tab-downloads: OCR「下载」@(0.700,0.941)
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-06-downloads.png
+[PASS] d_s11-downloads-empty: 屏幕上有「还没有下载的歌」（还没有下载的歌 @[0.4987, 0.5861]）
+[PASS] d_s11-tab-recognize: OCR「识曲」@(0.499,0.942)
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-07-recognize.png
+[PASS] d_s11-recognize-idle: 屏幕上有「点一下麦克风」（点一下麦克风，天 @[0.4402, 0.4826]）
+[PASS] d_s11-recognize-history: 屏幕上有「最近识过」（最近识过 @[0.1319, 0.555]）
+[PASS] d_s11-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] d_s11-scroll-heartbeat: 第 1 屏找到「熟悉度」@y=0.41（目标 0.42±0.06）
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-08-settings.png
+[PASS] d_s11-settings-heartbeat: 屏幕上有「心动模式」（心动模式 @[0.1018, 0.3369]）
+[PASS] d_s11-settings-dislike: 屏幕上有「不感兴趣」（不感兴趣 @[0.1472, 0.4752]）
+[PASS] d_s11-settings-zero: 屏幕上有「0 首」（0首 @[0.8914, 0.4752]）
+[PASS] d_s11-settings-restore: 屏幕上有「恢复被减少推荐的歌」（恢复被减少推荐的歌 @[0.2417, 0.5246]）
+[PASS] d_s11-settings-no-sleep: 屏幕上没有「助眠模式」；本屏 OCR: cloud笛苗历 / 14:50 / 100 / 已关闭 / 重袋 App 或换机会 / 反田；
+[PASS] d_s11-tab-discover: OCR「发现」@(0.100,0.943)
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-09-discover.png
+[PASS] d_s11-discover-search: 屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3249, 0.171]）
+[PASS] d_s11-tab-favorites-2: OCR「收藏」@(0.300,0.940)
+shot -> evidence\v3-M7\device\sleep\d_s11\m7-ds11-10-player-playing.png
+[PASS] d_s11-player-again: 屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）
+verdict: PASS  (33/33 passed)

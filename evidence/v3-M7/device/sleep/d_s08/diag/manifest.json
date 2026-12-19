@@ -1,0 +1,91 @@
+{
+  "case": "M7_SLEEP_DS08_DIAG",
+  "captured_at": "2026-12-19T14:25:43+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s08-notice-persistent",
+      "step": {
+        "t": "expect_text",
+        "text": "现在没有网络",
+        "id": "d_s08-notice-persistent"
+      },
+      "ok": true,
+      "detail": "屏幕上有「现在没有网络」（现在没有网络，先下载才能听 @[0.3448, 0.1553]）"
+    },
+    {
+      "id": "d_s08-still-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s08-still-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s08-dismiss-notice",
+      "step": {
+        "id": "d_s08-dismiss-notice"
+      },
+      "ok": true,
+      "detail": "OCR「知道了」@(0.870,0.155)"
+    },
+    {
+      "id": "d_s08-notice-dismissed",
+      "step": {
+        "t": "expect_no_text",
+        "text": "现在没有网络",
+        "id": "d_s08-notice-dismissed"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「现在没有网络」；本屏 OCR: 14:25 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "ds08-tab-settings",
+      "step": {
+        "id": "ds08-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds08-scroll-diag",
+      "step": {
+        "id": "ds08-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds08-open-diag",
+      "step": {
+        "id": "ds08-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds08-copy-diag",
+      "step": {
+        "id": "ds08-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\m7-ds08-05-after-airplane.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\m7-ds08-06-notice-dismissed.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\M7_SLEEP_DS08_DIAG_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\diag\\m7-ds08-diag-1.png"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T13:25:00+08:00",
+  "case": "M7-SLEEP-d_s06",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "no_overlap_music_then_sleep",
+      "ok": true,
+      "detail": "机主口述：进入助眠点雨打窗后音乐停止，只剩雨声"
+    },
+    {
+      "id": "no_overlap_sleep_then_music",
+      "ok": true,
+      "detail": "机主口述：回到收藏再点播放后雨声停止，只有歌曲"
+    },
+    {
+      "id": "paused_resume_by_new_layer",
+      "ok": true,
+      "detail": "机主口述：最后点开雷声后雨声+雷声恢复，没有叠着歌曲"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T13:56:12+08:00",
+  "case": "M7-SLEEP-d_s06_lock",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "lock_shows_sleep_owner",
+      "ok": true,
+      "detail": "机主口述+锁屏截图：显示「助眠模式 / 雨打窗 + 雷声」，不是歌曲《你比从前快乐》；但 iOS 锁屏媒体卡未显示 album 字段「定时中」（与清单字面预期不一致，已登记；setup 与 diag 证明定时实际激活）"
+    },
+    {
+      "id": "remote_playpause_controls_sleep",
+      "ok": true,
+      "detail": "机主口述：锁屏/控制中心播放/暂停可控制助眠（暂停无声、再播恢复）"
+    },
+    {
+      "id": "remote_next_prev_seek_ignored",
+      "ok": true,
+      "detail": "机主口述：上一首/下一首/拖动进度不切歌、不拉起原歌曲"
+    },
+    {
+      "id": "no_overlap_sleep_owner",
+      "ok": true,
+      "detail": "机主口述：锁屏期间没有原歌曲与雨声叠音"
+    },
+    {
+      "id": "old_24110_no_music_restart",
+      "ok": true,
+      "detail": "机主口述：未出现旧版 2.4.110 的锁屏自动重启音乐/叠声问题"
+    }
+  ]
+}

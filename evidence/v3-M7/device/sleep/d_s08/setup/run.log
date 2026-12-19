@@ -1,0 +1,16 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s08-rain-category: 屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）
+[PASS] d_s08-tap-clear-cache: OCR「清理播放缓存」@(0.635,0.211)
+shot -> evidence\v3-M7\device\sleep\d_s08\setup\m7-ds08-01-cache-cleared.png
+[PASS] d_s08-cache-zero: 屏幕上有「缓存 0」（已下载0个·本地0.0MB·缓存0.0MB @[0.5013, 0.8191]）
+[PASS] d_s08-open-rain-on-window-sheet: OCR「雨打窗」@(0.738,0.485)
+shot -> evidence\v3-M7\device\sleep\d_s08\setup\m7-ds08-02-sheet.png
+[PASS] d_s08-wav-not-downloaded: 屏幕上有「还没下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）
+[PASS] d_s08-tap-download: OCR「下载」@(0.915,0.810)
+shot -> evidence\v3-M7\device\sleep\d_s08\setup\m7-ds08-03-downloaded.png
+[PASS] d_s08-downloaded: 屏幕上有「已下载到本地」（已下载到本地，飞行模式也能听 @[0.3117, 0.8101]）
+[PASS] d_s08-sheet-done: OCR「完成」@(0.916,0.703)
+[PASS] d_s08-footer-1: 屏幕上有「已下载 1 个」（已下载1个·本地0.8MB·缓存0.0 MB @[0.5013, 0.8191]）
+[PASS] d_s08-playing-download: 屏幕上有「正在播放(1)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s08\setup\m7-ds08-04-playing-download.png
+verdict: PASS  (10/10 passed)

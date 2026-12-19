@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T12:42:58+08:00",
+  "case": "M7-SLEEP-d_s02",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "three_layers_audible",
+      "ok": true,
+      "detail": "机主口述：三层同时都能听到（大雨、雷声、雨打窗）"
+    },
+    {
+      "id": "per_layer_volume_audible",
+      "ok": true,
+      "detail": "机主口述：拖大雨弹层滑杆时只有大雨变响/变轻，其他两层不变"
+    },
+    {
+      "id": "close_one_others_continue",
+      "ok": true,
+      "detail": "机主口述：关掉雷声后，大雨和雨打窗继续响"
+    },
+    {
+      "id": "no_pops",
+      "ok": true,
+      "detail": "机主口述：没有明显听到爆音/杂音；录屏已归档供复核"
+    }
+  ]
+}

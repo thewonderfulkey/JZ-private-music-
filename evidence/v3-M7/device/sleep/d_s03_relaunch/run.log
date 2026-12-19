@@ -1,0 +1,16 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s03_relaunch\m7-ds03r-01-relaunch-sleep.png
+[PASS] d_s03r-custom-persisted: 屏幕上有「raintest」（raintest @[0.1315, 0.1845]）
+[PASS] d_s03r-tap-custom: OCR「raintest」@(0.132,0.184)
+[PASS] d_s03r-custom-playing-3: 屏幕上有「正在播放(3)」（跨行匹配）
+[PASS] d_s03r-custom-summary: 屏幕上有「大雨 + 雷声 + 雨打窗」（大雨 ＋ 雷声 ＋ 雨打窗 @[0.1828, 0.868]）
+shot -> evidence\v3-M7\device\sleep\d_s03_relaunch\m7-ds03r-02-custom-applied.png
+shot -> evidence\v3-M7\device\sleep\d_s03_relaunch\m7-ds03r-03-deleted.png
+[PASS] d_s03r-deleted: 屏幕上没有「raintest」；本屏 OCR: 12:13 / 924 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s03r-builtin-remains: 屏幕上有「雨夜」（雨夜 @[0.0988, 0.1843]）
+[PASS] ds03r-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds03r-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds03r-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds03r-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s03_relaunch\m7-ds03r-diag-1.png
+verdict: PASS  (10/10 passed)

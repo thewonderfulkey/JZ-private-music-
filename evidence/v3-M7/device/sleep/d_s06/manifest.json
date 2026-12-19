@@ -1,0 +1,261 @@
+{
+  "case": "M7_SLEEP_DS06",
+  "captured_at": "2026-12-19T13:23:51+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s06-tab-favorites",
+      "step": {
+        "id": "d_s06-tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d_s06-remember-song",
+      "step": {
+        "t": "remember_var",
+        "var": "song",
+        "id": "d_s06-remember-song",
+        "region": [
+          0.03,
+          0.21,
+          0.72,
+          0.3
+        ],
+        "index": 0,
+        "min_len": 2
+      },
+      "ok": true,
+      "detail": "song = 你比从前快乐"
+    },
+    {
+      "id": "d_s06-music-title",
+      "step": {
+        "t": "expect_var",
+        "var": "song",
+        "id": "d_s06-music-title",
+        "prefix": 6,
+        "region": [
+          0.0,
+          0.8,
+          1.0,
+          0.92
+        ]
+      },
+      "ok": true,
+      "detail": "期望「你比从前快乐」→ 比「你比从前快乐」，命中 你比从前快乐"
+    },
+    {
+      "id": "d_s06-tab-discover",
+      "step": {
+        "id": "d_s06-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d_s06-sleep-page",
+      "step": {
+        "t": "expect_text",
+        "text": "搭配组合",
+        "id": "d_s06-sleep-page"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）"
+    },
+    {
+      "id": "d_s06-mini-hidden-on-sleep",
+      "step": {
+        "t": "expect_no_text",
+        "text": "你比从前快乐",
+        "id": "d_s06-mini-hidden-on-sleep",
+        "note": "助眠页隐藏 MiniPlayer（歌曲标题不应出现在本屏）"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「你比从前快乐」；本屏 OCR: 13:22 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s06-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s06-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s06-sleep-playing-1",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s06-sleep-playing-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s06-tab-favorites-2",
+      "step": {
+        "id": "d_s06-tab-favorites-2"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d_s06-music-resumed",
+      "step": {
+        "t": "expect_var",
+        "var": "song",
+        "id": "d_s06-music-resumed",
+        "prefix": 6,
+        "region": [
+          0.0,
+          0.8,
+          1.0,
+          0.92
+        ]
+      },
+      "ok": true,
+      "detail": "期望「你比从前快乐」→ 比「你比从前快乐」，命中 你比从前快乐"
+    },
+    {
+      "id": "d_s06-mini-restored",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "d_s06-mini-restored"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.2469]）"
+    },
+    {
+      "id": "d_s06-tab-discover-2",
+      "step": {
+        "id": "d_s06-tab-discover-2"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d_s06-paused-after-music",
+      "step": {
+        "t": "expect_text",
+        "text": "已暂停(1)",
+        "id": "d_s06-paused-after-music"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已暂停(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s06-rain-category-2",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s06-rain-category-2",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s06-layer-restarts",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s06-layer-restarts"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s06-player-page",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "id": "d_s06-player-page"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）"
+    },
+    {
+      "id": "ds06-tab-settings",
+      "step": {
+        "id": "ds06-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds06-scroll-diag",
+      "step": {
+        "id": "ds06-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds06-open-diag",
+      "step": {
+        "id": "ds06-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds06-copy-diag",
+      "step": {
+        "id": "ds06-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.244,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-01-favorites.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-02-music-playing.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-03-sleep-entry.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-04-sleep-paused-music.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-05-music-resumed.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-06-reenter-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-07-resumed-by-new-layer.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-08-player-paused.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-paused-progress0.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\M7_SLEEP_DS06_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06\\m7-ds06-diag-1.png"
+  ]
+}

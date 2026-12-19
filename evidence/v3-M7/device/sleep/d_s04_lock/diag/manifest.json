@@ -1,0 +1,87 @@
+{
+  "case": "M7_SLEEP_DS04_LOCK_DIAG",
+  "captured_at": "2026-12-19T13:16:32+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s04l-retained",
+      "step": {
+        "t": "expect_text",
+        "text": "已停止",
+        "id": "d_s04l-retained"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已停止」（已停止·3层保留 @[0.1904, 0.8451]）"
+    },
+    {
+      "id": "d_s04l-retained-count",
+      "step": {
+        "t": "expect_text",
+        "text": "3 层保留",
+        "id": "d_s04l-retained-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「3 层保留」（已停止·3层保留 @[0.1904, 0.8451]）"
+    },
+    {
+      "id": "d_s04l-timer-cleared",
+      "step": {
+        "t": "expect_text",
+        "text": "定时",
+        "id": "d_s04l-timer-cleared",
+        "region": [
+          0.62,
+          0.04,
+          0.86,
+          0.15
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时」（定时 @[0.7739, 0.0893]）"
+    },
+    {
+      "id": "ds04l-tab-settings",
+      "step": {
+        "id": "ds04l-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds04l-scroll-diag",
+      "step": {
+        "id": "ds04l-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds04l-open-diag",
+      "step": {
+        "id": "ds04l-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds04l-copy-diag",
+      "step": {
+        "id": "ds04l-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\m7-ds04l-02-after-unlock.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\M7_SLEEP_DS04_LOCK_DIAG_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\diag\\m7-ds04l-diag-1.png"
+  ]
+}

@@ -1,0 +1,6 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s11\lock_diag\m7-ds11-11-after-unlock.png
+[PASS] d_s11l-player-page: 屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）
+[PASS] d_s11l-mode-listloop: 屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）
+shot -> evidence\v3-M7\device\sleep\d_s11\lock_diag\m7-ds11-paused-progress0.png
+verdict: PASS  (2/2 passed)

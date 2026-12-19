@@ -1,0 +1,145 @@
+{
+  "case": "M7_SLEEP_DS10",
+  "captured_at": "2026-12-19T14:38:44+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s10-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s10-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s10-playing-mp3",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s10-playing-mp3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s10-mp3-still-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s10-mp3-still-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s10-mp3-stopped",
+      "step": {
+        "t": "expect_no_text",
+        "text": "正在播放(",
+        "id": "d_s10-mp3-stopped"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「正在播放(」；本屏 OCR: 14:33 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s10-noise-category",
+      "step": {
+        "id": "d_s10-noise-category"
+      },
+      "ok": true,
+      "detail": "OCR「州噪声」@(0.873,0.310)"
+    },
+    {
+      "id": "d_s10-playing-wav",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s10-playing-wav"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s10-wav-still-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s10-wav-still-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s10-all-off",
+      "step": {
+        "t": "expect_no_text",
+        "text": "正在播放(",
+        "id": "d_s10-all-off"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「正在播放(」；本屏 OCR: 14:38 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "ds10-tab-settings",
+      "step": {
+        "id": "ds10-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds10-scroll-diag",
+      "step": {
+        "id": "ds10-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds10-open-diag",
+      "step": {
+        "id": "ds10-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds10-copy-diag",
+      "step": {
+        "id": "ds10-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\m7-ds10-01-mp3-start.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\m7-ds10-02-mp3-4min.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\m7-ds10-03-noise-grid.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\m7-ds10-04-wav-start.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\m7-ds10-05-wav-4min.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\M7_SLEEP_DS10_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s10\\m7-ds10-diag-1.png"
+  ]
+}

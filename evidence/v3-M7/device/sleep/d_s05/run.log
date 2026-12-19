@@ -1,0 +1,28 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s05-rain-category: 屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-01-rain-grid.png
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-02-library-menu.png
+[PASS] d_s05-menu-visible: 屏幕上有「清理播放缓存」（清理播放缓存 @[0.6344, 0.2105]）
+[PASS] d_s05-tap-download-category: OCR「下载「雨」全部」@(0.651,0.161)
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-03-category-downloaded.png
+[PASS] d_s05-downloaded-8: 屏幕上有「已下载 8 个」（已下载8个·本地 10MB·缓存 11MB @[0.5013, 0.8191]）
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-04-noise-category.png
+[PASS] d_s05-noise-category: OCR「州噪声」@(0.873,0.310)
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-05-noise-grid.png
+[PASS] d_s05-open-white-noise-sheet: OCR「白噪声」@(0.263,0.382)
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-06-white-noise-sheet.png
+[PASS] d_s05-wav-not-downloaded: 屏幕上有「还没下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）
+[PASS] d_s05-tap-wav-download: OCR「下载」@(0.915,0.810)
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-07-wav-downloaded.png
+[PASS] d_s05-wav-downloaded: 屏幕上有「已下载到本地」（已下载到本地，飞行模式也能听 @[0.3113, 0.8101]）
+[PASS] d_s05-wav-delete-button: 屏幕上有「删除」（删除 @[0.916, 0.8099]）
+[PASS] d_s05-wav-toggle-on: OCR「打开这一层」@(0.500,0.871)
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-08-wav-playing.png
+[PASS] d_s05-wav-playing: 屏幕上有「正在播放(1)」（跨行匹配）
+[PASS] d_s05-downloaded-9: 屏幕上有「已下载 9 个」（已下载 9个·本地 12 MB·缓存 11MB @[0.5, 0.6148]）
+[PASS] ds05-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds05-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds05-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds05-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s05\m7-ds05-diag-1.png
+verdict: PASS  (17/17 passed)

@@ -1,0 +1,394 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-01-sleep"
+  },
+  {
+    "t": "tap",
+    "x": 0.314,
+    "y": 0.31,
+    "note": "calibrated from D-S01 screenshot: rain category pill (OCR cannot read single 雨)"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨",
+    "id": "d_s02-rain-category",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.5
+    ],
+    "note": "calibrated: rain category selected (大雨 tile visible)"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-02-rain-grid"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.404,
+    "note": "TBD 坐标：雨分类「大雨」卡左图标开关（row0 右列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s02-playing-1"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-03-layer1"
+  },
+  {
+    "t": "tap",
+    "x": 0.127,
+    "y": 0.505,
+    "note": "TBD 坐标：雨分类「雷声」卡左图标开关（row1 左列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s02-playing-2"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-04-layer2"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.505,
+    "note": "TBD 坐标：雨分类「雨打窗」卡左图标开关（row1 右列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(3)",
+    "id": "d_s02-playing-3"
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨 + 雷声 + 雨打窗",
+    "id": "d_s02-summary-3"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-05-three-layers"
+  },
+  {
+    "t": "tap_text",
+    "text": "大雨",
+    "id": "d_s02-open-big-rain-sheet",
+    "timeout": 8,
+    "note": "TBD：卡名 vs 摘要都含「大雨」，tap_text 取最短文本（卡名）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-06-sheet"
+  },
+  {
+    "t": "expect_text",
+    "text": "音量 70%",
+    "id": "d_s02-sheet-volume-70"
+  },
+  {
+    "t": "expect_text",
+    "text": "关掉这一层",
+    "id": "d_s02-sheet-turnoff-label"
+  },
+  {
+    "t": "expect_text",
+    "text": "下载",
+    "id": "d_s02-sheet-download-button"
+  },
+  {
+    "t": "expect_text",
+    "text": "完成",
+    "id": "d_s02-sheet-done-button"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.52,
+    "y1": 0.766,
+    "x2": 0.22,
+    "y2": 0.766,
+    "ms": 600,
+    "steps": 24,
+    "note": "calibrated from m7-ds02-06-sheet.png: volume slider at y≈0.766; y=0.84 hit the turn-off button and dismissed the sheet"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-07-sheet-volume-changed"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "音量 70%",
+    "id": "d_s02-sheet-volume-changed",
+    "region": [
+      0.0,
+      0.73,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "完成",
+    "id": "d_s02-sheet-done",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.62,
+      1.0,
+      1.0
+    ],
+    "note": "calibrated: 完成 at y≈0.70 with 300pt sheet"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-08-grid-after-sheet"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.42,
+    "y1": 0.521,
+    "x2": 0.26,
+    "y2": 0.521,
+    "ms": 600,
+    "steps": 24,
+    "note": "TBD 坐标：卡内滑杆「雷声」（row1 左列，y=row_y+0.016）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-09-card-slider"
+  },
+  {
+    "t": "tap_text",
+    "text": "雷声",
+    "id": "d_s02-open-thunder-sheet",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-10-thunder-sheet"
+  },
+  {
+    "t": "expect_text",
+    "text": "音量",
+    "id": "d_s02-thunder-sheet-volume-label"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "音量 70%",
+    "id": "d_s02-thunder-volume-changed",
+    "region": [
+      0.0,
+      0.73,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "tap_text",
+    "text": "完成",
+    "id": "d_s02-thunder-sheet-done",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.62,
+      1.0,
+      1.0
+    ],
+    "note": "calibrated: 完成 at y≈0.70 with 300pt sheet"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap",
+    "x": 0.127,
+    "y": 0.505,
+    "note": "TBD 坐标：关「雷声」（卡左图标，row1 左列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s02-playing-2-after-close"
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨 + 雨打窗",
+    "id": "d_s02-summary-2"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-11-close-one"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.404,
+    "note": "TBD 坐标：关「大雨」（卡左图标，row0 右列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.505,
+    "note": "TBD 坐标：关「雨打窗」（卡左图标，row1 右列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在播放(",
+    "id": "d_s02-all-off"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-12-all-off"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds02-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds02-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds02-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds02-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds02-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置（S1 实测 0.08,0.09）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

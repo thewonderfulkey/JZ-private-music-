@@ -1,0 +1,224 @@
+{
+  "case": "M7_SLEEP_DS05_CLEAN",
+  "captured_at": "2026-12-19T12:18:11+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s05c-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s05c-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7209, 0.3827]）"
+    },
+    {
+      "id": "d_s05c-footer-9",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 9 个",
+        "id": "d_s05c-footer-9"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 9 个」（已下载9个·本地 12MB·缓存 11MB @[0.5013, 0.8191]）"
+    },
+    {
+      "id": "d_s05c-noise-category",
+      "step": {
+        "id": "d_s05c-noise-category"
+      },
+      "ok": true,
+      "detail": "OCR「州噪声」@(0.873,0.310)"
+    },
+    {
+      "id": "d_s05c-open-white-noise-sheet",
+      "step": {
+        "id": "d_s05c-open-white-noise-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「白噪声」@(0.263,0.382)"
+    },
+    {
+      "id": "d_s05c-wav-downloaded",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载到本地",
+        "id": "d_s05c-wav-downloaded"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载到本地」（已下载到本地，飞行模式也能听 @[0.3113, 0.8101]）"
+    },
+    {
+      "id": "d_s05c-tap-wav-delete",
+      "step": {
+        "id": "d_s05c-tap-wav-delete"
+      },
+      "ok": true,
+      "detail": "OCR「删除」@(0.915,0.810)"
+    },
+    {
+      "id": "d_s05c-wav-deleted",
+      "step": {
+        "t": "expect_text",
+        "text": "还没下载",
+        "id": "d_s05c-wav-deleted"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还没下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）"
+    },
+    {
+      "id": "d_s05c-sheet-done",
+      "step": {
+        "id": "d_s05c-sheet-done"
+      },
+      "ok": true,
+      "detail": "OCR「完成」@(0.916,0.703)"
+    },
+    {
+      "id": "d_s05c-footer-8",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 8 个",
+        "id": "d_s05c-footer-8"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 8 个」（已下载8个·本地 10 MB·缓存 11MB @[0.5008, 0.6148]）"
+    },
+    {
+      "id": "d_s05c-tap-clear-cache",
+      "step": {
+        "id": "d_s05c-tap-clear-cache"
+      },
+      "ok": true,
+      "detail": "OCR「清理播放缓存」@(0.634,0.211)"
+    },
+    {
+      "id": "d_s05c-cache-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "缓存 0",
+        "id": "d_s05c-cache-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「缓存 0」（已下载 8个·本地 10 MB·缓存0.0 MB @[0.5008, 0.6148]）"
+    },
+    {
+      "id": "d_s05c-downloads-kept",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 8 个",
+        "id": "d_s05c-downloads-kept"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 8 个」（已下载 8个·本地 10 MB·缓存0.0 MB @[0.5008, 0.6148]）"
+    },
+    {
+      "id": "d_s05c-remove-all-item",
+      "step": {
+        "t": "expect_text",
+        "text": "删除全部已下载",
+        "id": "d_s05c-remove-all-item"
+      },
+      "ok": true,
+      "detail": "屏幕上有「删除全部已下载」（删除全部已下载 @[0.6561, 0.2598]）"
+    },
+    {
+      "id": "d_s05c-tap-remove-all",
+      "step": {
+        "id": "d_s05c-tap-remove-all"
+      },
+      "ok": true,
+      "detail": "OCR「删除全部已下载」@(0.656,0.260)"
+    },
+    {
+      "id": "d_s05c-footer-0",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 0 个",
+        "id": "d_s05c-footer-0"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 0 个」（已下载0个·本地0.0 MB·缓存0.0 MB @[0.5013, 0.6146]）"
+    },
+    {
+      "id": "d_s05c-no-9",
+      "step": {
+        "t": "expect_no_text",
+        "text": "已下载 9 个",
+        "id": "d_s05c-no-9"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「已下载 9 个」；本屏 OCR: 12:17 / 944 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "ds05c-tab-settings",
+      "step": {
+        "id": "ds05c-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds05c-scroll-diag",
+      "step": {
+        "id": "ds05c-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds05c-open-diag",
+      "step": {
+        "id": "ds05c-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds05c-copy-diag",
+      "step": {
+        "id": "ds05c-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.244,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-01-start.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-02-wav-sheet.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-03-wav-deleted.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-04-single-deleted.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-05-cache-cleared.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-06-remove-all.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\M7_SLEEP_DS05_CLEAN_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\m7-ds05c-diag-1.png"
+  ]
+}

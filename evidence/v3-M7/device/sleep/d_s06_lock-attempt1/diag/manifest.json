@@ -1,0 +1,125 @@
+{
+  "case": "M7_SLEEP_DS06_LOCK_DIAG",
+  "captured_at": "2026-12-19T13:49:47+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "FAIL",
+  "results": [
+    {
+      "id": "d_s06l-still-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s06l-still-playing"
+      },
+      "ok": false,
+      "detail": "屏幕上没有「正在播放(2)」；本屏 OCR: 13:48 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s06l-open-timer-menu-countdown-2",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s06l-open-timer-menu-countdown-2",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": false,
+      "detail": "屏幕上没有「关闭定时」；本屏 OCR: 13:48 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s06l-timer-still",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s06l-timer-still"
+      },
+      "ok": false,
+      "detail": "屏幕上没有「关闭定时」；本屏 OCR: 13:48 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s06l-cancel-timer-menu-2",
+      "step": {
+        "id": "d_s06l-cancel-timer-menu-2"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.499,0.928)"
+    },
+    {
+      "id": "d_s06l-tab-favorites-2",
+      "step": {
+        "id": "d_s06l-tab-favorites-2"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d_s06l-music-mini-not-started",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "d_s06l-music-mini-not-started",
+        "note": "MiniPlayer 仍显示原音乐（已暂停）；若锁屏 next 误拉起音乐，这里会变/播放"
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.1539, 0.2469]）"
+    },
+    {
+      "id": "d_s06l-player-page",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "id": "d_s06l-player-page"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）"
+    },
+    {
+      "id": "ds06l-tab-settings",
+      "step": {
+        "id": "ds06l-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds06l-scroll-diag",
+      "step": {
+        "id": "ds06l-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds06l-open-diag",
+      "step": {
+        "id": "ds06l-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds06l-copy-diag",
+      "step": {
+        "id": "ds06l-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.244,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\m7-ds06l-03-after-unlock.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\m7-ds06l-04-player.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\m7-ds06l-paused-progress0.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\M7_SLEEP_DS06_LOCK_DIAG_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\diag\\m7-ds06l-diag-1.png"
+  ]
+}

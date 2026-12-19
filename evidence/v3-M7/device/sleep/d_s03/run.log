@@ -1,0 +1,25 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-01-sleep.png
+[PASS] d_s03-builtin-rainy-night: 屏幕上有「雨夜」（雨夜 @[0.0984, 0.1843]）
+[PASS] d_s03-builtin-seaside: 屏幕上有「海边」（海边 @[0.4949, 0.1841]）
+[PASS] d_s03-apply-rainy-night: OCR「雨夜」@(0.098,0.184)
+[PASS] d_s03-builtin-playing-3: 屏幕上有「正在播放(3)」（跨行匹配）
+[PASS] d_s03-builtin-summary: 屏幕上有「大雨 + 雷声 + 雨打窗」（大雨 ＋ 雷声 ＋ 雨打窗 @[0.1828, 0.868]）
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-02-builtin-applied.png
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-03-save-card.png
+[PASS] d_s03-tap-save-card: OCR「存下当前混音」@(0.771,0.220)
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-04-save-dialog.png
+[PASS] d_s03-save-dialog-title: 屏幕上有「保存为搭配组合」（保存为搭配组合 @[0.5004, 0.2672]）
+[PASS] d_s03-save-dialog-placeholder: 屏幕上有「起个名」（给起个名学 @[0.3407, 0.3586]）
+[PASS] d_s03-tap-save-field: OCR「给尺起个名学」@(0.342,0.359)
+[PASS] d_s03-name-typed: 屏幕上有「raintest」（raintest @[0.288, 0.5047]）
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-05-name-typed.png
+[PASS] d_s03-save-confirm: OCR「保存」@(0.672,0.427)
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-06-custom-card.png
+[PASS] d_s03-custom-visible: 屏幕上有「raintest」（raintest @[0.1315, 0.1841]）
+[PASS] ds03-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds03-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds03-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds03-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s03\m7-ds03-diag-1.png
+verdict: PASS  (16/16 passed)

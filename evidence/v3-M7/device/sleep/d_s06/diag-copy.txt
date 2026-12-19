@@ -1,0 +1,22 @@
+13:21:45 [info] stream.cache netease_157588
+13:21:45 [info] audio.owner:acquire:music
+13:21:45 [info] lyrics.cache netease_157588
+13:21:45 [info] audio.owner:acquire:music
+13:22:00 [info] sleep.asset:refresh:downloaded=0,cacheBytes=3573335
+13:22:00 [info] sleep.start:presets=0,downloaded=0
+13:22:11 [info] sleep.toggle:rain-on-window:on
+13:22:11 [info] audio.owner:acquire:sleep
+13:22:11 [info] audio.owner:yield:music->sleep
+13:22:11 [info] sleep.asset:playable:cache
+13:22:11 [info] sleep.prepare:ok:rain-on-window
+13:22:25 [info] stream.cache netease_157588
+13:22:25 [info] audio.owner:acquire:music
+13:22:25 [info] audio.owner:yield:sleep->music
+13:22:25 [info] sleep.yield:music
+13:22:25 [info] audio.owner:acquire:music
+13:22:48 [info] audio.owner:acquire:sleep
+13:22:48 [info] audio.owner:yield:music->sleep
+13:22:48 [info] sleep.toggle:thunder:on
+13:22:48 [info] audio.owner:acquire:sleep
+13:22:48 [info] sleep.asset:playable:cache
+13:22:48 [info] sleep.prepare:ok:thunder

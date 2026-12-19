@@ -1,0 +1,164 @@
+{
+  "case": "M7_SLEEP_DS07_LOCK_DIAG",
+  "captured_at": "2026-12-19T14:19:24+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s07l-lock-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s07l-lock-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s07l-open-timer-menu-countdown",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07l-open-timer-menu-countdown",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s07l-lock-timer",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07l-lock-timer"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s07l-cancel-lock-timer",
+      "step": {
+        "id": "d_s07l-cancel-lock-timer"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.499,0.928)"
+    },
+    {
+      "id": "d_s07l-reset-no-playing",
+      "step": {
+        "t": "expect_no_text",
+        "text": "正在播放(",
+        "id": "d_s07l-reset-no-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「正在播放(」；本屏 OCR: 14:18 / 100 / 返回 / 助眠 / 11:34 / 搭配组合"
+    },
+    {
+      "id": "d_s07l-reset-no-paused",
+      "step": {
+        "t": "expect_no_text",
+        "text": "已暂停(",
+        "id": "d_s07l-reset-no-paused"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「已暂停(」；本屏 OCR: 14:18 / 100 / 返回 / 助眠 / 11:31 / 搭配组合"
+    },
+    {
+      "id": "d_s07l-open-timer-menu-countdown-reset",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07l-open-timer-menu-countdown-reset",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8513]）"
+    },
+    {
+      "id": "d_s07l-reset-timer-kept",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07l-reset-timer-kept"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8513]）"
+    },
+    {
+      "id": "d_s07l-timer-cancel",
+      "step": {
+        "id": "d_s07l-timer-cancel"
+      },
+      "ok": true,
+      "detail": "OCR「关闭定时」@(0.500,0.851)"
+    },
+    {
+      "id": "d_s07l-timer-cleared",
+      "step": {
+        "t": "expect_text",
+        "text": "定时",
+        "id": "d_s07l-timer-cleared",
+        "region": [
+          0.62,
+          0.04,
+          0.86,
+          0.15
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时」（定时 @[0.7739, 0.0893]）"
+    },
+    {
+      "id": "ds07-tab-settings",
+      "step": {
+        "id": "ds07-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds07-scroll-diag",
+      "step": {
+        "id": "ds07-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds07-open-diag",
+      "step": {
+        "id": "ds07-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds07-copy-diag",
+      "step": {
+        "id": "ds07-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\m7-ds07-08-after-unlock.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\m7-ds07-09-after-reset.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\m7-ds07-10-timer-cancelled.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\M7_SLEEP_DS07_LOCK_DIAG_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\lock_diag\\m7-ds07-diag-1.png"
+  ]
+}

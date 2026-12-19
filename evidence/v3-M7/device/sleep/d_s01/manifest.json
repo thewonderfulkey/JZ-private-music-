@@ -1,0 +1,168 @@
+{
+  "case": "M7_SLEEP_DS01",
+  "captured_at": "2026-12-19T11:42:10+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s01-sidebar-brand",
+      "step": {
+        "t": "expect_text",
+        "text": "JZ 音乐助手",
+        "id": "d_s01-sidebar-brand"
+      },
+      "ok": true,
+      "detail": "屏幕上有「JZ 音乐助手」（JZ音乐助手 @[0.1862, 0.114]）"
+    },
+    {
+      "id": "d_s01-sidebar-entry",
+      "step": {
+        "t": "expect_text",
+        "text": "助眠模式",
+        "id": "d_s01-sidebar-entry"
+      },
+      "ok": true,
+      "detail": "屏幕上有「助眠模式」（助眠模式 @[0.2892, 0.2095]）"
+    },
+    {
+      "id": "d_s01-sidebar-subtitle",
+      "step": {
+        "t": "expect_text",
+        "text": "84 种环境音",
+        "id": "d_s01-sidebar-subtitle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「84 种环境音」（84 种环境音·定时淡出 @[0.3732, 0.233]）"
+    },
+    {
+      "id": "d_s01-no-placeholder-1",
+      "step": {
+        "t": "expect_no_text",
+        "text": "敬请期待",
+        "id": "d_s01-no-placeholder-1"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「敬请期待」；本屏 OCR: 11:41 / 80元 / JZ音乐助手 / 把夜里的声音调好 / 助眠模式 / 84 种环境音·定时淡出"
+    },
+    {
+      "id": "d_s01-no-placeholder-2",
+      "step": {
+        "t": "expect_no_text",
+        "text": "更多入口",
+        "id": "d_s01-no-placeholder-2"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「更多入口」；本屏 OCR: 11:41 / 80元 / JZ音乐助手 / 把夜里的声音调好 / 助眠模式 / 84 种环境音·定时淡出"
+    },
+    {
+      "id": "d_s01-no-placeholder-3",
+      "step": {
+        "t": "expect_no_text",
+        "text": "陆续搬进来",
+        "id": "d_s01-no-placeholder-3"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「陆续搬进来」；本屏 OCR: 11:41 / 80元 / JZ音乐助手 / 把夜里的声音调好 / 助眠模式 / 84 种环境音·定时淡出"
+    },
+    {
+      "id": "d_s01-tap-sleep-entry",
+      "step": {
+        "id": "d_s01-tap-sleep-entry"
+      },
+      "ok": true,
+      "detail": "OCR「助眠模式」@(0.290,0.209)"
+    },
+    {
+      "id": "d_s01-sleep-presets",
+      "step": {
+        "t": "expect_text",
+        "text": "搭配组合",
+        "id": "d_s01-sleep-presets"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）"
+    },
+    {
+      "id": "d_s01-sleep-title",
+      "step": {
+        "t": "expect_text",
+        "text": "助眠",
+        "id": "d_s01-sleep-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「助眠」（助眠 @[0.5, 0.0894]）"
+    },
+    {
+      "id": "d_s01-sleep-category-rain",
+      "step": {
+        "t": "expect_text",
+        "text": "雨",
+        "id": "d_s01-sleep-category-rain"
+      },
+      "ok": true,
+      "detail": "屏幕上有「雨」（雨夜 @[0.0984, 0.1843]）"
+    },
+    {
+      "id": "d_s01-sleep-card-nature",
+      "step": {
+        "t": "expect_text",
+        "text": "河流",
+        "id": "d_s01-sleep-card-nature"
+      },
+      "ok": true,
+      "detail": "屏幕上有「河流」（河流 @[0.2464, 0.3828]）"
+    },
+    {
+      "id": "d_s01-back-discover",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索歌曲",
+        "id": "d_s01-back-discover"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3253, 0.171]）"
+    },
+    {
+      "id": "d_s01-moon-sleep",
+      "step": {
+        "t": "expect_text",
+        "text": "搭配组合",
+        "id": "d_s01-moon-sleep"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）"
+    },
+    {
+      "id": "d_s01-back2-discover",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索歌曲",
+        "id": "d_s01-back2-discover"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3253, 0.171]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\m7-ds01-01-discover.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\m7-ds01-02-sidebar.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\m7-ds01-03-sleep-page.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\m7-ds01-04-back-discover.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\m7-ds01-05-moon-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\m7-ds01-06-back2-discover.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s01\\M7_SLEEP_DS01_probe_14.png"
+  ]
+}

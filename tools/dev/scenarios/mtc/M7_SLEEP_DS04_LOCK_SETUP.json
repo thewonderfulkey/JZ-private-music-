@@ -1,0 +1,122 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap_text",
+    "text": "雨夜",
+    "id": "d_s04l-apply-rainy-night",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(3)",
+    "id": "d_s04l-playing-3"
+  },
+  {
+    "t": "tap_text",
+    "text": "定时",
+    "id": "ds04l-open-timer-menu",
+    "timeout": 8,
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "定时关闭",
+    "id": "ds04l-timer-menu-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "15 分钟",
+    "id": "ds04l-timer-choice-15"
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义",
+    "id": "ds04l-timer-choice-custom"
+  },
+  {
+    "t": "tap_text",
+    "text": "自定义",
+    "id": "ds04l-tap-custom-timer",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义定时",
+    "id": "ds04l-custom-dialog-title"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.229,
+    "note": "calibrated from m7-ds04a-custom-timer.png: custom timer field does not auto-focus; tap field center before typing"
+  },
+  {
+    "t": "type",
+    "text": "1"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "expect_text",
+    "text": "到点后先淡出 30 秒再停",
+    "id": "ds04l-custom-hint-valid"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04l-custom-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "开始",
+    "id": "ds04l-custom-confirm",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04l-01-setup-lock-ready"
+  }
+]

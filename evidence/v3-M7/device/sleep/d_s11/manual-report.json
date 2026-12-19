@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T15:17:52+08:00",
+  "case": "M7-SLEEP-d_s11",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "music_owner_lock_shows_song",
+      "ok": true,
+      "detail": "机主口述：音乐 owner 锁屏显示歌曲《你比从前快乐》，不是助眠模式"
+    },
+    {
+      "id": "remote_playpause_music_ok",
+      "ok": true,
+      "detail": "机主口述：锁屏/控制中心播放/暂停可以控制该音乐；测完恢复播放后解锁"
+    }
+  ]
+}

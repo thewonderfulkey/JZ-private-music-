@@ -1,0 +1,200 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper",
+    "keep_existing": true
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-08-after-unlock"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s07l-lock-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07l-open-timer-menu-countdown",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07l-lock-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "取消",
+    "id": "d_s07l-cancel-lock-timer",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "tap",
+    "x": 0.76,
+    "y": 0.87,
+    "note": "TBD 坐标：混音条 重置（取消全部层、音量回 0.7、定时保留）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-09-after-reset"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在播放(",
+    "id": "d_s07l-reset-no-playing"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "已暂停(",
+    "id": "d_s07l-reset-no-paused"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07l-open-timer-menu-countdown-reset",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07l-reset-timer-kept"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭定时",
+    "id": "d_s07l-timer-cancel",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "expect_text",
+    "text": "定时",
+    "id": "d_s07l-timer-cleared",
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-10-timer-cancelled"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds07-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds07-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds07-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds07-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

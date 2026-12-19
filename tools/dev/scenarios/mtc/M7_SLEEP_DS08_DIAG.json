@@ -1,0 +1,123 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper",
+    "keep_existing": true
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-05-after-airplane"
+  },
+  {
+    "t": "expect_text",
+    "text": "现在没有网络",
+    "id": "d_s08-notice-persistent"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s08-still-playing"
+  },
+  {
+    "t": "tap_text",
+    "text": "知道了",
+    "id": "d_s08-dismiss-notice",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-06-notice-dismissed"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "现在没有网络",
+    "id": "d_s08-notice-dismissed"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds08-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds08-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds08-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds08-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

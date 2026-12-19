@@ -1,0 +1,137 @@
+{
+  "kind": "diag",
+  "captured_at": "2026-12-19T04:18:26+00:00",
+  "tool": "device_sleep_evidence.py",
+  "entries": 5,
+  "event_count": 5,
+  "sleep": {
+    "start": [
+      {
+        "presets": 0,
+        "downloaded": 9
+      }
+    ],
+    "start_count": 1,
+    "toggle": {
+      "on": 0,
+      "off": 0,
+      "resume": 0,
+      "by_sound": {}
+    },
+    "prepare": {
+      "ok": 0,
+      "ok_ids": [],
+      "failed": 0,
+      "failed_rows": []
+    },
+    "timer": {
+      "set": 0,
+      "minutes": [],
+      "cancel": 0,
+      "fired": 0
+    },
+    "fade": {
+      "start": 0,
+      "done": 0
+    },
+    "stop": {
+      "retained": 0,
+      "idle": 0
+    },
+    "yield": {
+      "music": 0,
+      "recognize": 0
+    },
+    "reconcile": {
+      "count": 0,
+      "samples": []
+    },
+    "preset": {
+      "save": 0,
+      "delete": 0,
+      "failed": 0,
+      "recovered": 0
+    },
+    "playable": {
+      "download": 0,
+      "cache": 0,
+      "remote": 0,
+      "offline": 0,
+      "failed": 0,
+      "failed_rows": [],
+      "total": 0
+    },
+    "download": {
+      "ok": [],
+      "failed": 0,
+      "failed_rows": [],
+      "ok_count": 0
+    },
+    "category": {
+      "calls": [],
+      "ok_total": 0,
+      "failed_total": 0
+    },
+    "cache": {
+      "trimmed": [],
+      "trimmed_total": 0,
+      "cleared": 1
+    },
+    "refresh": {
+      "downloaded": [
+        9
+      ],
+      "cache_bytes": [
+        11466432
+      ],
+      "failed": 0
+    },
+    "downloads_removed": 2,
+    "notice": {
+      "counts": {},
+      "total": 0
+    },
+    "mixer": {
+      "counts": {},
+      "total": 0
+    },
+    "file": {
+      "counts": {},
+      "total": 0
+    }
+  },
+  "owner": {
+    "acquire": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "release": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "yield": {},
+    "stale_release": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "deactivate": 0,
+    "sequence": [],
+    "unknown": []
+  },
+  "unparsed": [],
+  "entry_samples": [
+    "12:16:44 sleep.asset:refresh:downloaded=9,cacheBytes=11466432",
+    "12:16:44 sleep.start:presets=0,downloaded=9",
+    "12:17:12 sleep.asset:downloads:removed",
+    "12:17:27 sleep.asset:cache:cleared",
+    "12:17:41 sleep.asset:downloads:removed"
+  ],
+  "shots": [],
+  "missing_shots": [],
+  "source": "clipboard(播放诊断·复制全部，精确文本)",
+  "copy_text_file": "evidence\\v3-M7\\device\\sleep\\d_s05_clean\\diag-copy.txt",
+  "copy_text_chars": 253
+}

@@ -1,0 +1,255 @@
+{
+  "case": "M7_SLEEP_DS07",
+  "captured_at": "2026-12-19T14:16:37+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s07-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s07-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s07-playing-2",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s07-playing-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s07-open-timer-menu",
+      "step": {
+        "id": "d_s07-open-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「定时」@(0.774,0.089)"
+    },
+    {
+      "id": "d_s07-tap-15",
+      "step": {
+        "id": "d_s07-tap-15"
+      },
+      "ok": true,
+      "detail": "OCR「15 分钟」@(0.500,0.582)"
+    },
+    {
+      "id": "d_s07-background-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s07-background-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s07-open-timer-menu-countdown-bg",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07-open-timer-menu-countdown-bg",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s07-background-timer",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07-background-timer"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "ds07-cancel-background",
+      "step": {
+        "id": "ds07-cancel-background"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.499,0.928)"
+    },
+    {
+      "id": "d_s07-tab-settings",
+      "step": {
+        "id": "d_s07-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "d_s07-settings-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "跟随系统",
+        "id": "d_s07-settings-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「跟随系统」（跟随系统 @[0.2129, 0.2187]）"
+    },
+    {
+      "id": "d_s07-tab-discover",
+      "step": {
+        "id": "d_s07-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d_s07-return-sleep-tab",
+      "step": {
+        "t": "expect_text",
+        "text": "搭配组合",
+        "id": "d_s07-return-sleep-tab"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）"
+    },
+    {
+      "id": "d_s07-tab-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s07-tab-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s07-open-timer-menu-countdown-tab",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07-open-timer-menu-countdown-tab",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s07-tab-timer",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07-tab-timer"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "ds07-cancel-tab",
+      "step": {
+        "id": "ds07-cancel-tab"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.499,0.928)"
+    },
+    {
+      "id": "d_s07-paused",
+      "step": {
+        "t": "expect_text",
+        "text": "已暂停(2)",
+        "id": "d_s07-paused"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已暂停(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s07-paused-retained",
+      "step": {
+        "t": "expect_text",
+        "text": "已暂停(2)",
+        "id": "d_s07-paused-retained"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已暂停(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s07-open-timer-menu-countdown-paused",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07-open-timer-menu-countdown-paused",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s07-paused-timer",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s07-paused-timer"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "ds07-cancel-paused",
+      "step": {
+        "id": "ds07-cancel-paused"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.499,0.928)"
+    },
+    {
+      "id": "d_s07-resumed",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s07-resumed"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-01-playing-timer.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-02-background-return.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-03-before-tab-switch.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-04-back-to-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-05-paused.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_21.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-06-paused-reenter.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\M7_SLEEP_DS07_probe_22.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s07\\m7-ds07-07-resumed.png"
+  ]
+}

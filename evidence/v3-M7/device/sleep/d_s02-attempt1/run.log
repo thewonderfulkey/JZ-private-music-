@@ -1,0 +1,38 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-01-sleep.png
+[FAIL] d_s02-rain-category: 找不到文字「雨」
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-02-rain-grid.png
+[PASS] d_s02-playing-1: 屏幕上有「正在播放(1)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-03-layer1.png
+[PASS] d_s02-playing-2: 屏幕上有「正在播放(2)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-04-layer2.png
+[PASS] d_s02-playing-3: 屏幕上有「正在播放(3)」（跨行匹配）
+[FAIL] d_s02-summary-3: 屏幕上没有「大雨 + 雷声 + 雨打窗」；本屏 OCR: 11:45 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-05-three-layers.png
+[PASS] d_s02-open-big-rain-sheet: OCR「大雨 ＋ 远雷 ＋ 窗上的雨」@(0.218,0.208)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-06-sheet.png
+[FAIL] d_s02-sheet-volume-70: 屏幕上没有「音量 70%」；本屏 OCR: 11:45 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+[FAIL] d_s02-sheet-turnoff-label: 屏幕上没有「关掉这一层」；本屏 OCR: 11:45 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s02-sheet-download-button: 屏幕上有「下载」（下载 @[0.7006, 0.9415]）
+[FAIL] d_s02-sheet-done-button: 屏幕上没有「完成」；本屏 OCR: 11:46 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-07-sheet-volume-changed.png
+[PASS] d_s02-sheet-volume-changed: 屏幕上没有「音量 70%」；本屏 OCR: 踩落叶 / 碎石路 / 正在播放 / (3) / 大雨 ＋ 雷声 ＋ 雨打窗 / 收藏
+[FAIL] d_s02-sheet-done: 找不到文字「完成」
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-08-grid-after-sheet.png
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-09-card-slider.png
+[PASS] d_s02-open-thunder-sheet: OCR「大雨 ＋ 雷声 ＋ 雨打窗」@(0.183,0.868)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-10-thunder-sheet.png
+[FAIL] d_s02-thunder-sheet-volume-label: 屏幕上没有「音量」；本屏 OCR: 11:46 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s02-thunder-volume-changed: 屏幕上没有「音量 70%」；本屏 OCR: 踩落叶 / 碎石路 / 正在播放 / (3) / 大雨 ＋ 雷声 ＋ 雨打窗 / 收藏
+[FAIL] d_s02-thunder-sheet-done: 找不到文字「完成」
+[FAIL] d_s02-playing-2-after-close: 屏幕上没有「正在播放(2)」；本屏 OCR: 11:46 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+[FAIL] d_s02-summary-2: 屏幕上没有「大雨 + 雨打窗」；本屏 OCR: 11:46 / 834 / 返回 / 助眠 / 定时 / 搭配组合
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-11-close-one.png
+[FAIL] d_s02-all-off: 屏幕上有「正在播放(」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-12-all-off.png
+[PASS] ds02-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds02-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds02-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds02-copy-diag: OCR「复制全部」@(0.245,0.309)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-diag-1.png
+verdict: FAIL  (12/23 passed)

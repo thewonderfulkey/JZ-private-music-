@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T13:12:08+08:00",
+  "case": "M7-SLEEP-d_s04",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "fade_gradual_30s",
+      "ok": true,
+      "detail": "机主口述：约 60 秒后声音逐渐变小（30 秒内渐弱，不是瞬间静音）；录屏音频包络 6 桶递减、drop≈16.73 dB"
+    },
+    {
+      "id": "stop_then_retained",
+      "ok": true,
+      "detail": "机主口述：停止后看到“已停止 · 3 层保留”，点“雨夜”后声音恢复"
+    },
+    {
+      "id": "paused_timer_no_fade",
+      "ok": true,
+      "detail": "机主口述：暂停状态下到点不淡出，仍“已暂停(3)”，定时回到“定时”"
+    }
+  ]
+}

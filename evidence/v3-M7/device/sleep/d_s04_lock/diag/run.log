@@ -1,0 +1,11 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s04_lock\diag\m7-ds04l-02-after-unlock.png
+[PASS] d_s04l-retained: 屏幕上有「已停止」（已停止·3层保留 @[0.1904, 0.8451]）
+[PASS] d_s04l-retained-count: 屏幕上有「3 层保留」（已停止·3层保留 @[0.1904, 0.8451]）
+[PASS] d_s04l-timer-cleared: 屏幕上有「定时」（定时 @[0.7739, 0.0893]）
+[PASS] ds04l-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds04l-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds04l-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds04l-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s04_lock\diag\m7-ds04l-diag-1.png
+verdict: PASS  (7/7 passed)

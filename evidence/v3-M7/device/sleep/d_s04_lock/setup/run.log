@@ -1,0 +1,14 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s04l-apply-rainy-night: OCR「雨夜」@(0.098,0.184)
+[PASS] d_s04l-playing-3: 屏幕上有「正在播放(3)」（跨行匹配）
+[PASS] ds04l-open-timer-menu: OCR「定时」@(0.774,0.089)
+[PASS] ds04l-timer-menu-title: 屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）
+[PASS] ds04l-timer-choice-15: 屏幕上有「15 分钟」（15 分钟 @[0.4996, 0.5824]）
+[PASS] ds04l-timer-choice-custom: 屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）
+[PASS] ds04l-tap-custom-timer: OCR「自定义」@(0.501,0.852)
+[PASS] ds04l-custom-dialog-title: 屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）
+[PASS] ds04l-custom-hint-valid: 屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）
+shot -> evidence\v3-M7\device\sleep\d_s04_lock\setup\m7-ds04l-custom-timer.png
+[PASS] ds04l-custom-confirm: OCR「开始」@(0.787,0.324)
+shot -> evidence\v3-M7\device\sleep\d_s04_lock\setup\m7-ds04l-01-setup-lock-ready.png
+verdict: PASS  (10/10 passed)

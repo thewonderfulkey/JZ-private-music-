@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T14:26:18+08:00",
+  "case": "M7-SLEEP-d_s08",
+  "operator": "机主录屏（Agent 核对）",
+  "checks": [
+    {
+      "id": "downloaded_audible_in_airplane",
+      "ok": true,
+      "detail": "机主录屏：控制中心显示飞行模式开启且媒体为“助眠模式/雨打窗”播放中；录屏音轨 43.8s 连续有声。机主未另口述，按录屏核对。"
+    },
+    {
+      "id": "undownloaded_offline_notice",
+      "ok": true,
+      "detail": "机主录屏：飞行模式下点“大雨”后出现“现在没有网络，先下载才能听”，关飞行模式后提示仍在；diag 另证 playable:offline=1、remote=0、notice.offline=1"
+    }
+  ]
+}

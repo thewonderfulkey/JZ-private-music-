@@ -1,0 +1,29 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s05c-rain-category: 屏幕上有「大雨」（大雨 @[0.7209, 0.3827]）
+[PASS] d_s05c-footer-9: 屏幕上有「已下载 9 个」（已下载9个·本地 12MB·缓存 11MB @[0.5013, 0.8191]）
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-01-start.png
+[PASS] d_s05c-noise-category: OCR「州噪声」@(0.873,0.310)
+[PASS] d_s05c-open-white-noise-sheet: OCR「白噪声」@(0.263,0.382)
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-02-wav-sheet.png
+[PASS] d_s05c-wav-downloaded: 屏幕上有「已下载到本地」（已下载到本地，飞行模式也能听 @[0.3113, 0.8101]）
+[PASS] d_s05c-tap-wav-delete: OCR「删除」@(0.915,0.810)
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-03-wav-deleted.png
+[PASS] d_s05c-wav-deleted: 屏幕上有「还没下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）
+[PASS] d_s05c-sheet-done: OCR「完成」@(0.916,0.703)
+[PASS] d_s05c-footer-8: 屏幕上有「已下载 8 个」（已下载8个·本地 10 MB·缓存 11MB @[0.5008, 0.6148]）
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-04-single-deleted.png
+[PASS] d_s05c-tap-clear-cache: OCR「清理播放缓存」@(0.634,0.211)
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-05-cache-cleared.png
+[PASS] d_s05c-cache-zero: 屏幕上有「缓存 0」（已下载 8个·本地 10 MB·缓存0.0 MB @[0.5008, 0.6148]）
+[PASS] d_s05c-downloads-kept: 屏幕上有「已下载 8 个」（已下载 8个·本地 10 MB·缓存0.0 MB @[0.5008, 0.6148]）
+[PASS] d_s05c-remove-all-item: 屏幕上有「删除全部已下载」（删除全部已下载 @[0.6561, 0.2598]）
+[PASS] d_s05c-tap-remove-all: OCR「删除全部已下载」@(0.656,0.260)
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-06-remove-all.png
+[PASS] d_s05c-footer-0: 屏幕上有「已下载 0 个」（已下载0个·本地0.0 MB·缓存0.0 MB @[0.5013, 0.6146]）
+[PASS] d_s05c-no-9: 屏幕上没有「已下载 9 个」；本屏 OCR: 12:17 / 944 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] ds05c-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds05c-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds05c-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds05c-copy-diag: OCR「复制全部」@(0.244,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s05_clean\m7-ds05c-diag-1.png
+verdict: PASS  (20/20 passed)

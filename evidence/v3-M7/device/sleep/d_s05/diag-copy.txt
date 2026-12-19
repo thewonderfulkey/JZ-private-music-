@@ -1,0 +1,16 @@
+12:14:08 [info] sleep.asset:refresh:downloaded=0,cacheBytes=15039767
+12:14:08 [info] sleep.start:presets=0,downloaded=0
+12:14:26 [info] sleep.asset:download:ok:light-rain
+12:14:28 [info] sleep.asset:download:ok:heavy-rain
+12:14:30 [info] sleep.asset:download:ok:thunder
+12:14:31 [info] sleep.asset:download:ok:rain-on-window
+12:14:32 [info] sleep.asset:download:ok:rain-on-car-roof
+12:14:32 [info] sleep.asset:download:ok:rain-on-umbrella
+12:14:33 [info] sleep.asset:download:ok:rain-on-tent
+12:14:34 [info] sleep.asset:download:ok:rain-on-leaves
+12:14:34 [info] sleep.asset:category:ok=8,failed=0
+12:15:19 [info] sleep.asset:download:ok:white-noise
+12:15:34 [info] sleep.toggle:white-noise:on
+12:15:34 [info] audio.owner:acquire:sleep
+12:15:34 [info] sleep.asset:playable:download
+12:15:34 [info] sleep.prepare:ok:white-noise

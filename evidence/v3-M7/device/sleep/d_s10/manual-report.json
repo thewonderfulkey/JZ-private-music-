@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T14:43:29+08:00",
+  "case": "M7-SLEEP-d_s10",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "mp3_loop_no_click",
+      "ok": true,
+      "detail": "机主口述：大雨 mp3 跨循环点没有听到“咔”声或断音"
+    },
+    {
+      "id": "wav_loop_no_click",
+      "ok": true,
+      "detail": "机主口述：棕噪声 wav 跨循环点没有听到“咔”声或断音"
+    },
+    {
+      "id": "no_dropout_or_stop",
+      "ok": true,
+      "detail": "机主口述：整个过程中没有中途断声或停止"
+    },
+    {
+      "id": "four_min_each",
+      "ok": true,
+      "detail": "机主口述：两层都确实播满约 4 分钟；录屏音轨实测两段 263.4s / 261.9s"
+    }
+  ]
+}

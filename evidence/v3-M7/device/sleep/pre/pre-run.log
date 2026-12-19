@@ -1,0 +1,4 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\pre\m7-pre-01-launch.png
+[PASS] pre-discover: 屏幕上有「发现」（发现 @[0.226, 0.106]）
+verdict: PASS  (1/1 passed)

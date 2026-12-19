@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 from PIL import Image
@@ -194,7 +195,10 @@ def ocr_region(path: str | Path, region: list[float]) -> list[dict]:
 
 
 def _norm(text: str) -> str:
-    return ("".join(text.split())
+    # NFKC 折叠全角标点：OCR 把 UI 的 ASCII `+` 常读成全角 `＋`（D-S02 混音摘要实测），
+    # 只去空格不够，会把「大雨＋雷声＋雨打窗」误判成缺失。只在这里做一次。
+    folded = unicodedata.normalize("NFKC", "".join(text.split()))
+    return (folded
             .replace("，", ",").replace("。", ".")
             .replace("（", "(").replace("）", ")"))
 

@@ -1,0 +1,330 @@
+{
+  "case": "M7_SLEEP_CLEANUP",
+  "captured_at": "2026-12-19T15:20:27+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "cleanup-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "cleanup-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "cleanup-footer-1",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 1 个",
+        "id": "cleanup-footer-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 1 个」（已下载 1个·本地0.8 MB·缓存 1.4 MB @[0.5013, 0.8191]）"
+    },
+    {
+      "id": "cleanup-tap-remove-all",
+      "step": {
+        "id": "cleanup-tap-remove-all"
+      },
+      "ok": true,
+      "detail": "OCR「删除全部已下载」@(0.656,0.260)"
+    },
+    {
+      "id": "cleanup-downloads-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 0 个",
+        "id": "cleanup-downloads-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 0 个」（已下载0个·本地0.0MB·缓存1.4 MB @[0.5013, 0.8191]）"
+    },
+    {
+      "id": "cleanup-tap-clear-cache",
+      "step": {
+        "id": "cleanup-tap-clear-cache"
+      },
+      "ok": true,
+      "detail": "OCR「清理播放缓存」@(0.635,0.211)"
+    },
+    {
+      "id": "cleanup-cache-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "缓存 0",
+        "id": "cleanup-cache-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「缓存 0」（已下载0个·本地0.0MB·缓存0.0MB @[0.5013, 0.8191]）"
+    },
+    {
+      "id": "cleanup-no-custom",
+      "step": {
+        "t": "expect_no_text",
+        "text": "raintest",
+        "id": "cleanup-no-custom"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「raintest」；本屏 OCR: 15:18 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "cleanup-builtin-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "雨夜",
+        "id": "cleanup-builtin-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「雨夜」（雨夜 @[0.0984, 0.1843]）"
+    },
+    {
+      "id": "cleanup-tab-settings",
+      "step": {
+        "id": "cleanup-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "cleanup-scroll-playback-cache",
+      "step": {
+        "id": "cleanup-scroll-playback-cache"
+      },
+      "ok": true,
+      "detail": "第 3 屏找到「清空播放缓存」@y=0.47"
+    },
+    {
+      "id": "cleanup-tap-playback-cache",
+      "step": {
+        "id": "cleanup-tap-playback-cache"
+      },
+      "ok": true,
+      "detail": "OCR「清空播放缓存」@(0.807,0.516)"
+    },
+    {
+      "id": "cleanup-confirm-playback-cache-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "cleanup-confirm-playback-cache-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5929, 0.5002]）"
+    },
+    {
+      "id": "cleanup-confirm-playback-cache",
+      "step": {
+        "id": "cleanup-confirm-playback-cache"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "cleanup-scroll-data",
+      "step": {
+        "id": "cleanup-scroll-data"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「识曲历史」@y=0.71"
+    },
+    {
+      "id": "cleanup-settings-data",
+      "step": {
+        "t": "expect_text",
+        "text": "识曲历史",
+        "id": "cleanup-settings-data"
+      },
+      "ok": true,
+      "detail": "屏幕上有「识曲历史」（识曲历史 @[0.1467, 0.7101]）"
+    },
+    {
+      "id": "cleanup-tap-clear-recognize",
+      "step": {
+        "id": "cleanup-tap-clear-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.868,0.709)"
+    },
+    {
+      "id": "cleanup-confirm-recognize-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "cleanup-confirm-recognize-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "cleanup-confirm-recognize",
+      "step": {
+        "id": "cleanup-confirm-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "cleanup-tap-clear-recent",
+      "step": {
+        "id": "cleanup-tap-clear-recent"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.868,0.645)"
+    },
+    {
+      "id": "cleanup-confirm-recent-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "cleanup-confirm-recent-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "cleanup-confirm-recent",
+      "step": {
+        "id": "cleanup-confirm-recent"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "cleanup-tap-clear-search",
+      "step": {
+        "id": "cleanup-tap-clear-search"
+      },
+      "ok": true,
+      "detail": "OCR「清空」@(0.867,0.581)"
+    },
+    {
+      "id": "cleanup-confirm-search-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "确认清空",
+        "id": "cleanup-confirm-search-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「确认清空」（确认清空 @[0.5933, 0.5004]）"
+    },
+    {
+      "id": "cleanup-confirm-search",
+      "step": {
+        "id": "cleanup-confirm-search"
+      },
+      "ok": true,
+      "detail": "OCR「确认清空」@(0.593,0.500)"
+    },
+    {
+      "id": "cleanup-zero-search",
+      "step": {
+        "t": "expect_text",
+        "text": "0 条",
+        "id": "cleanup-zero-search",
+        "region": [
+          0.55,
+          0.15,
+          1.0,
+          0.88
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「0 条」（0条 @[0.7568, 0.5807]）"
+    },
+    {
+      "id": "cleanup-zero-tracks",
+      "step": {
+        "t": "expect_text",
+        "text": "0 首",
+        "id": "cleanup-zero-tracks",
+        "region": [
+          0.55,
+          0.15,
+          1.0,
+          0.88
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「0 首」（0首 @[0.7564, 0.6455]）"
+    },
+    {
+      "id": "cleanup-tab-recognize",
+      "step": {
+        "id": "cleanup-tab-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「识曲」@(0.499,0.942)"
+    },
+    {
+      "id": "cleanup-recognize-idle",
+      "step": {
+        "t": "expect_text",
+        "text": "点一下麦克风",
+        "id": "cleanup-recognize-idle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「点一下麦克风」（点一下麦克风，天 @[0.4402, 0.4826]）"
+    },
+    {
+      "id": "cleanup-history-empty",
+      "step": {
+        "t": "expect_text",
+        "text": "第一次用",
+        "id": "cleanup-history-empty"
+      },
+      "ok": true,
+      "detail": "屏幕上有「第一次用」（第一次用? @[0.1459, 0.6002]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\m7-cleanup-01-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\m7-cleanup-02-sleep-clean.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\m7-cleanup-03-settings-cache.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\m7-cleanup-04-data-before.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_21.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_22.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_23.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_24.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_25.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_26.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_27.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_28.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\m7-cleanup-05-data-cleared.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_29.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_30.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_31.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\m7-cleanup-06-recognize-clean.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_32.png",
+    "evidence\\v3-M7\\device\\sleep\\cleanup\\M7_SLEEP_CLEANUP_probe_33.png"
+  ]
+}

@@ -1,0 +1,157 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds01-01-discover"
+  },
+  {
+    "t": "tap",
+    "x": 0.1,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页左上 ☰（discover.sidebar.button）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds01-02-sidebar"
+  },
+  {
+    "t": "expect_text",
+    "text": "JZ 音乐助手",
+    "id": "d_s01-sidebar-brand"
+  },
+  {
+    "t": "expect_text",
+    "text": "助眠模式",
+    "id": "d_s01-sidebar-entry"
+  },
+  {
+    "t": "expect_text",
+    "text": "84 种环境音",
+    "id": "d_s01-sidebar-subtitle"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "敬请期待",
+    "id": "d_s01-no-placeholder-1"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "更多入口",
+    "id": "d_s01-no-placeholder-2"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "陆续搬进来",
+    "id": "d_s01-no-placeholder-3"
+  },
+  {
+    "t": "tap_text",
+    "text": "助眠模式",
+    "id": "d_s01-tap-sleep-entry",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 2600
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds01-03-sleep-page"
+  },
+  {
+    "t": "expect_text",
+    "text": "搭配组合",
+    "id": "d_s01-sleep-presets"
+  },
+  {
+    "t": "expect_text",
+    "text": "助眠",
+    "id": "d_s01-sleep-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "雨",
+    "id": "d_s01-sleep-category-rain"
+  },
+  {
+    "t": "expect_text",
+    "text": "河流",
+    "id": "d_s01-sleep-card-nature"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds01-04-back-discover"
+  },
+  {
+    "t": "expect_text",
+    "text": "搜索歌曲",
+    "id": "d_s01-back-discover"
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2400
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds01-05-moon-sleep"
+  },
+  {
+    "t": "expect_text",
+    "text": "搭配组合",
+    "id": "d_s01-moon-sleep"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds01-06-back2-discover"
+  },
+  {
+    "t": "expect_text",
+    "text": "搜索歌曲",
+    "id": "d_s01-back2-discover"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

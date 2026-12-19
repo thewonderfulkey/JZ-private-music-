@@ -1,0 +1,16 @@
+14:21:14 [info] sleep.asset:refresh:downloaded=0,cacheBytes=3573335
+14:21:14 [info] sleep.start:presets=0,downloaded=0
+14:21:25 [info] sleep.asset:cache:cleared
+14:21:44 [info] sleep.asset:download:ok:rain-on-window
+14:21:59 [info] sleep.toggle:rain-on-window:on
+14:21:59 [info] audio.owner:acquire:sleep
+14:21:59 [info] sleep.asset:playable:download
+14:21:59 [info] sleep.prepare:ok:rain-on-window
+14:22:59 [info] sleep.reconcile:noop
+14:23:03 [info] sleep.toggle:heavy-rain:on
+14:23:03 [info] audio.owner:acquire:sleep
+14:23:03 [warning] sleep.asset:playable:offline
+14:23:03 [warning] sleep.prepare:failed:heavy-rain:offline
+14:23:03 [warning] sleep.notice:offline
+14:23:18 [info] sleep.reconcile:noop
+14:25:02 [info] sleep.reconcile:noop

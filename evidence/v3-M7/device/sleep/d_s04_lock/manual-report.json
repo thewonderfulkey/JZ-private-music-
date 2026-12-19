@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T13:16:47+08:00",
+  "case": "M7-SLEEP-d_s04_lock",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "lock_fade_gradual_30s",
+      "ok": true,
+      "detail": "机主口述：锁屏后约 60 秒开始逐渐变小声（30 秒内渐弱，不是瞬间静音）"
+    },
+    {
+      "id": "lock_ended_stopped",
+      "ok": true,
+      "detail": "机主口述：到点后停下来；解锁后页面显示“已停止 · 3 层保留”、定时回“定时”"
+    }
+  ]
+}

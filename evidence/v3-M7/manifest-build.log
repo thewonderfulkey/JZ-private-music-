@@ -1,0 +1,12 @@
+写入 evidence\v3-M7\manifest.json
+  · local-verify.txt: ok=True
+  · gates.txt: ok=True
+  · swift-test.txt: ok=True
+  · build/a1-drill-result.log: ok=True
+  · build/v3-uitest.log: ok=True
+  · g24-recognize-drill.log: ok=True
+  · g25-heartbeat-drill.log: ok=True
+  · g26-g27-sleep-drill.log: ok=True
+  · device/sleep: ok=True
+  · ci: ok=True
+  · screenshots: 3599 张

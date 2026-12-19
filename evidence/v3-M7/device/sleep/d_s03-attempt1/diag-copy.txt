@@ -1,0 +1,10 @@
+12:06:22 [info] sleep.asset:refresh:downloaded=0,cacheBytes=15039767
+12:06:22 [info] sleep.start:presets=0,downloaded=0
+12:06:34 [info] audio.owner:acquire:sleep
+12:06:34 [info] sleep.asset:playable:cache
+12:06:34 [info] sleep.prepare:ok:heavy-rain
+12:06:34 [info] sleep.asset:playable:cache
+12:06:34 [info] sleep.prepare:ok:thunder
+12:06:34 [info] sleep.asset:playable:cache
+12:06:34 [info] sleep.prepare:ok:rain-on-window
+12:07:22 [info] sleep.preset:save:822C4D95-233A-4B85-9559-578F16DE7067

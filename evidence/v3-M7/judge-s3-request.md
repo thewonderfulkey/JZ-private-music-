@@ -1,97 +1,119 @@
-# M7 片 3（助眠）独立裁判请求（**预设备 v0.3**；真机段回填后送判）
+# M7 片 3（助眠）独立裁判请求（**真机段定稿 v1.1**，2026-12-19 15:55 +0800；第 1 轮 FAIL 修正后复审）
 
-> 状态：**预设备 v0.3（真机前；2026-12-19 03:10）**——本文件按真机前就绪物（checklist v1.0、21 个 `M7_SLEEP_*.json` / 334 step id、`device/sleep` **61 checks**、`m7_s3_evidence_selftest.py` **97 PASS**、`device_sleep_evidence.py --selftest` 43 PASS、`g26-g27-sleep-drill.log` 01:19）预填；**本机判据已回填（`verify.sh` 23+23 + `swift test` 1375/0/0 + pbxproj 120）；被验 commit `08b03f32`；CI run #76（id `50347047445`，run_attempt 3）四 job 全绿（UI 107/0/0；IPA `JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa`）；预设备 `manifest-pre-device-08b03f32.json` 7/7 全 ok；真机 21 runs / 录屏 / 坐标校准 / 裁判结论在真机段回填（`<…>` 占位）**。送判前由主 Agent 把 `<…>` 全部替换为实际值并核对 S3 成品 `manifest.json`（真机段生成；当前 `manifest.json` 仍为 S2 成品）。
-> 裁判只读证据、盲审并给出 `VERDICT / REASONS / MUST_FIX`；**不要读产品源码、不要改任何文件、不要相信 `declarations` 自述**，只核对 manifest 的 facts、CI、日志/截图/字节证据互证。
-> 证据位置：`D:\Projects\Private_music\evidence\v3-M7\`（真机原始证据 `device/sleep/**` 为本机未提交目录；`manifest.json` 记录每个引用文件的 sha256，可按 manifest 核对；成品 `manifest.json`、`S3-EVIDENCE-INDEX.md`、裁判文件已提交；送判期间证据冻结）。
-> 判据：`docs/dev/v3-M7-plan.md` §0.3 D1–D12、§1.2 S3-1~S3-13、§9（契约/标识/文案/诊断/Demo/缺口/停止线）；真机清单 `docs/dev/v3-M7-S3-device-checklist.md` v1.0（待 §8 真机回填）；判决标准 `tools/dev/judge-v3.md`「判决标准（M7 片 3 助眠…）」段；需求 FR-SLEEP-001~008、FR-PLAY-014、FR-APP-010、A.2 16 条、U13；调研 `work/m7-sleep-context.md` §1.5、§4.16。
+> 状态：真机段完成；`evidence/v3-M7/manifest.json` 9 criteria 全 ok，`device/sleep` 61 checks 全 true、21 runs 全 PASS、`issues=[]`、`unverified` **19 条**（与 checklist §8.4、S3-EVIDENCE-INDEX §4 同序同标题）。第 1 轮独立裁判 FAIL（`judge-s3-attempt1-FAIL.md`）：确认 61/61 checks、21 runs、9 criteria 全 ok，但要求 (a) 把 unverified 清单与文档对齐（旧文档 13 条不同源）、(b) 提交冻结证据包、(c) 明确 D-S06 锁屏“定时中”为平台显示限制口径（裁判已裁定不阻断、不要求重出包）、(d) 补 D-S11/D-S07 首轮未归档等过程记录、(e) 修正 D-S11 快照模式/`first_captured_at` 定义/预算估算等口径。上述 MUST_FIX 已逐项修正：`manifest.unverified` 扩为 19 条统一清单；S3-7/judge-v3/清单/本请求已改“写入 album，是否显示由系统决定”；D-S11 快照口径改为 `settings.playMode=listLoop` 且 `PlaybackSnapshot.mode=repeatAll`；`first_captured_at` 定义已限定为 manifest 引用证据（不含附档/失败 attempt）；证据、工具、文档已提交冻结（`git ls-files evidence/v3-M7/device/sleep` 非空；代码 commit 仍 `08b03f32`；产品 diff 空）。复审 `judge-s3.md` 待判。
+> 盲审纪律：裁判只读 manifest 的事实字段、证据字节、本文件和 `tools/dev/judge-v3.md`；**不要读产品源码、不要改任何文件、不要相信 `declarations` 自述**。需要看截图时用 manifest 引用的路径。证据包在 `D:\Projects\Private_music\evidence\v3-M7\`。
 
-## 1 被验对象（本机/CI 已回填；真机后定稿）
+## 1 被验对象（本机/CI 已回填）
 
-- **被验代码**：**被验 commit `08b03f32`**（分支 `v3/m5-library`；`git log -1` = `test(v3-M7-S3): SleepUITests 下载菜单改用可见中心点按（run #75：10/12，2 条 Menu AX 滚动失败）`；`commit_time = 2026-12-19 01:14:13 +0800`；CI run #76 四 job 全绿定稿；`manifest.git.commit = 08b03f327433f54b2ffe757acbb793d948c8bc0a`，`git.commit_time = 2026-12-19 01:14:13 +0800`）。其后只应有工具/证据/文档提交，**无产品代码**：`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 应为空（裁判可核对；`08b03f32` 相对 `4432bd56` 仅 `ios-v3/UITests/SleepUITests.swift`：菜单点按改「点可见中心」，产品代码零改动）。
-- **证据包**：**真机前预设备** `manifest-pre-device-08b03f32.json`（1,119,234 B；`--device-slices pre`；7 条 = local-verify/gates/swift-test + a1/v3-uitest + 历史 g24/g25；全 ok；`ci.ok=true`（run #76）；`git.commit=08b03f32`；无 `g26-g27`/`device/sleep`，仅供施工核对，不用于判决）。**真机成品** `evidence/v3-M7/manifest.json`（待真机段生成；命令：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha 08b03f32 --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json --device-slices sleep`；criteria 9 条：以上 5 条 + g24/g25 + `g26-g27-sleep-drill.log` + `device/sleep`；`criteria[2]` 仍是 `swift-test.txt`）。**当前 `manifest.json` 仍为 S2 成品（`0ce2b1c2`，8 criteria），未动**。
-- **真机轮次**（`device/sleep/`；执行顺序见 checklist §1）：`pre` → `d_s01` → `d_s02` → `d_s03` + `d_s03_relaunch` → `d_s04` → `d_s04_lock`（`setup`+`diag`）→ `d_s05` + `d_s05_clean` → `d_s06` → `d_s06_lock`（`setup`+`diag`）→ `d_s07`（+`lock_diag`）→ `d_s08`（`setup`+`diag`）→ `d_s10` → `d_s11`（+`lock_diag`）→ `cleanup` → `post`；`d_s09` **默认 skipped**（U13 需老板批预算）。共 **21 个 runs**（全 PASS）；手动录屏 `manual/{DS02,DS04,DS10}.mov`；手动报告 9 份；`cleanup/clean-cache.json`。
-- **可核对材料（只读）**：`manifest-pre-device-08b03f32.json`、`manifest.json`（S2 成品保留）、`ci/run.json`、`ci/jobs.json`、`ipa/JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa`、`local-verify.txt`、`gates.txt`、`swift-test.txt`、`g26-g27-sleep-drill.log`、`simulator/build/v3-uitest.log`、`simulator/build/a1-drill-result.log`、`simulator/evidence-v3-shots/sleep/**`（**本次未导出**：workflow 精确匹配 `name == want` 未命中带后缀的 Sleep 附件，`exported=41`；非判据，真机以 `device/sleep/**` 截图为主；已登记缺口）、`device/sleep/**`、`S3-EVIDENCE-INDEX.md`、`docs/dev/v3-M7-plan.md`、`docs/dev/v3-M7-S3-device-checklist.md`、`docs/requirements/FR-TRACE.md`；S1/M6/S2 旧证据（`device/recognize/**`、`device/discover/**`、`device/heartbeat/**`、`S1/S2-EVIDENCE-INDEX.md` 等）不用于本 manifest 的 `device/sleep`（`--device-slices sleep` 只收本片）；`g26-g27` 仅 `want("sleep")` 门控（S1/S2 切片不追加，即使日志存在）；g24/g25 演练日志按既有逻辑文件存在即追加（非本片 device 证据）；`--device-slices pre` 预设备 7 条（base 5 + g24 + g25；历史 g24/g25 不重跑、不套当前 commit 时间链）。
+- **被验代码**：`08b03f32`（分支 `v3/m5-library`；`commit_time = 2026-12-19 01:14:13 +0800`）；manifest `git.commit = 08b03f327433f54b2ffe757acbb793d948c8bc0a`。其后只应有工具/证据/文档改动，**无产品代码**：`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 为空（真机阶段提交前已核；产品代码未改）。
+- **CI**：run **#76** / id `50347047445`，`run_attempt 3`，head=`08b03f32`；四 job 全 success（gates、logic、simulator、ipa）。logic：macOS `swift test` **1375 / 0 failures / 0 skip**；simulator：**UI 107 tests / 0 failures / 0 skipped / TEST SUCCEEDED**（95 既有 + 12 `SleepUITests`，4452.5s）；ipa：`JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa`（4,997,206 B）。`manifest.ci.ok=true`，四 job conclusion=success。
+- **本机**：`verify.sh` 全绿 = **23 闸 + 23 考试**（177.9s）+ `swift test` 1375/0/0 + pbxproj **120 对象 / 3 target**；`local-verify.txt` 含「判据全过」；G26/G27 演练日志在 `08b03f32` 上复跑（HEAD=`08b03f32`，M1–M4 预期红、真实仓库 0 命中、23.4s）。
+- **成品 manifest**：`evidence/v3-M7/manifest.json`（生成 15:43 +0800；1,355,767 B）：**9 criteria 全 ok**（local-verify/gates/swift-test/a1/v3-uitest/g24-recognize-drill/g25-heartbeat-drill/g26-g27-sleep-drill/device-sleep），另有 `ci.ok=true`；`criteria[2]` 仍是 `swift-test.txt`（executed=1375、failures=0）。
+- **g24/g25 历史口径（请核）**：g24/g25 是 S1/S2 历史演练日志（mtime 12-17），不是 S3 设备证据；S3 成品 `--device-slices sleep` 与预设备相同，按历史演练处理（移除 `log_mtime`，保留 `historical_drill` 说明），不套 S3 commit 时间链；S1/S2 切片不因此改变语义。因此 9 criteria 全 ok。若裁判认为该口径不可接受，请写入 MUST_FIX。
 
-## 2 判据链（请逐条核对 manifest 字段与证据字节）
+## 2 真机轮次与摘要
 
-> `device/sleep` 的 **61 项 checks** 与 checklist §5 一一对应（可选 `d_s09_source_probe` 另 +1）；**`checks` 全 true、`issues=[]`、runs 21 个全 PASS 且 `unverified` 与 checklist §8.4 对齐**才可判过；`declarations` 不算数。
+执行时间 **2026-12-19 11:40–15:20 +0800**（+0800）；按老板指示**先做完全部自动轮，再做人工轮**，实际顺序：
+`pre → d_s01 → d_s03 → d_s03_relaunch → d_s05 → d_s05_clean → d_s02 → d_s04 → d_s04_lock(setup+diag) → d_s06 → d_s06_lock(setup+diag) → d_s07(+lock_diag) → d_s08(setup+diag) → d_s10 → d_s11(+lock_diag) → cleanup/post`。
+21 个 runs 全 PASS（passed/total 与 `captured_at` 取 manifest.runs）：
 
-1. **本机判据 / 闸 / 考试 / G26·G27（已回填）**：`local-verify.txt` ok 且含「判据全过」（`verify.sh` 01:19）；`gates.txt` ok：**23 道闸 + 23 场考试**全绿（177.9s；含 **G26 助眠第二源**、**G27 音频 owner/NowPlaying** 与各自考试；G01–G25 回归）、`pbxproj 检查通过`（**120 对象/3 target**）；`swift-test.txt`：**executed 1375 = 基线 1375**、`failures=0`、0 skip（时长 26.3s；助眠套件真实执行：`SleepCatalogTests` / `SleepPoliciesTests` / `SleepRulesTests` / `SleepPresetRulesTests` / `SleepPresetStoreTests` / `SleepAssetRulesTests` / `SleepAssetStoreTests` / `SleepEngineTests` / `SleepCopyTests` / `FailureCopyTests` / `AudioSessionArbiterTests` / `NowPlayingRoutingTests` / `PlaybackEngineTests` 等，以实际日志为准）；`g26-g27-sleep-drill.log`（01:19 在候选被验 commit `08b03f32` 上复跑；sha256 `CFF3CD4F…`）ok：`## G26`/`## G27`、`✔ M1`..`✔ M4`（各 4 条）、`真实仓库 G26：exit=0`、`真实仓库 G27：exit=0`、「G26/G27 变异演练通过」、真实仓库 0 命中（350 文件）、23.4s；**HEAD=`08b03f32`（=候选被验 commit；若四绿后定稿 commit 不同须在该 commit 上复跑，不硬判跨 commit）；M1–M4 预期红/真实仓库 0 命中/还原 sha 必须真**；日志缺失/红占位 → FAIL。
-2. **CI（四 job 全绿，已回填）**：run **#76** / id **`50347047445`**（被验 commit `08b03f32`；`run_attempt 3`）；gates ✅、logic ✅（macOS 1375/0）、simulator ✅（**UI 107 tests / 0 failures / 0 skipped / TEST SUCCEEDED**，4452.5s；`SleepUITests` **12/12** 全过；既有 95 全过）、ipa ✅（`JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa` 4,997,206 B；sha256 `565e973a53ab37ddcbe81d335ee58d1401f1acf9bf5e8eab97e9aa0c6c423d4c`）；`ci.ok=true`；`ci.head_sha == manifest.git.commit`；四 job 全 success。**CI 过程**：run #75（`4432bd56`）simulator 红于 2 条 `SleepUITests`（菜单 `Menu` 的 XCUITest AX 滚动；既有 95 全过 + Sleep 10/12），产品代码无改动，仅测试侧 `08b03f32` 改「点可见中心」→ run #76；run #76 的 ipa job 在 attempt 1/2 各排队 15min 被 GitHub 取消（无步骤，非代码失败）→ `rerun-failed-jobs` 两次，attempt 3 成功。**模拟器 sleep 截图未导出**（workflow 精确匹配未命中；UI 12/12 通过；真机截图为主；已登记缺口）。
-3. **真机 `device/sleep` 总闸**：`runs` 21 个全 `verdict=PASS` 且每条数 ≥ 下限、无失败；`checks` **61 项全 true**、`issues=[]`；`unverified` 默认 **12 条**（d_s09 执行则 11 条；须含 U13/源不可达/整夜/锁屏/录屏外录/旧组合旧下载/机主手动/坐标OCR/杀进程/中断恢复/octet-stream）；`optional_rounds={"ran":[],"skipped":["d_s09"]}`（若老板批了 D-S09 则 `ran:["d_s09"]` + `d_s09_source_probe` +1）；`first_captured_at`/`last_captured_at` ≥ `git.commit_time`；`sleep_videos_present`/`sleep_video_integrity`/`sleep_shots_present` true；`device/sleep` 目录下仅最终轮 + `manual/` + 归档 attempt（manifest 只认最终 `<轮>/manifest.json`）。
-4. **pre 基线 / 静默**：`pre_baseline`（1 收藏 `你比从前快乐` / 0 下载 / 0 搜索 / 0 最近 / 0 识曲 / disliked 0 / listLoop / 熟悉度 0.30–0.35 / system / 12 秒 / 旧版 sha 64hex+688 / 各段 parse_error null / 组合 0）；`pre_sleep_clean`（旧下载目录空；旧缓存 3 个可读/无 stat 错——旧文件名未知也允许，记录；发现/图片/媒体缓存 0、URL 缓存无）；`pre_quiesced`（`pre/snapshot_after.json` 断点 `position<3s`、PRE manifest `pre-discover` ok；S2 断点自动续播的 known side effect 已在 `pre_ref` 口径处理；自动续播时手动静默后重拍 `snapshot_after`，不重跑 PRE）。
-5. **D-S01 入口**：`d_s01_sidebar_entry`、`d_s01_no_placeholder`（侧栏品牌/唯一入口/无占位；月亮入口；返回发现；8 分类/卡片/`搭配组合`；无层时无`存下当前混音`）。
-6. **D-S02 三层/单层音量**：`d_s02_three_layers`、`d_s02_sheet_volume`（`音量 70%`→拖→无 70%→`雷声`读数变）、`d_s02_close_one_layer`、`d_s02_all_off`、`d_s02_diag`（prepare ok 3 层 / failed 0 / toggle on≥3 off≥3 / playable failed 0 total≥3 / owner acquire+release sleep / mixer 0）、`d_s02_recording`（`manual/DS02.mov` sha/bytes 一致、有声≥12s）、`d_s02_manual_ear`（三层可闻/单层变化/关一其余继续/无爆音）。
-7. **D-S03 组合**：`d_s03_builtin`；`d_s03_saved`（`raintest` 落盘 `count=1/custom=1/mix=大雨0.70+雷声0.25+雨打窗0.45/valid/非内置不落盘`；diag save≥1）；`d_s03_persisted_applied`（重开仍在→点它→正在播放(3)+摘要）；`d_s03_deleted`（删后不在、内置在、快照 custom=0；diag delete≥1）。
-8. **D-S04 定时 30s 淡出**：`d_s04_timer_menu_cancel`；`d_s04_recording`（`DS04.mov` sha/bytes、有声≥55s、时长≥80s）；`d_s04_fade_foreground`（manifest 淡出中/已停止/3 层保留/无正在播放；diag set≥2/fired≥2/fade 1/1/stop.retained=1/stop.idle=0/mixer 0；`audio-scan.fade`：`ok/drop_db≥6/monotonic/halves_declining/pre_audible/post_silent/candidates≥1`）；`d_s04_retained_recover`（雨夜恢复 3 层）；`d_s04_paused_timer`（暂停到点仍已暂停、无已停止、定时回定时；diag fired≥2、fade 1/1、retained≥1、idle=0）；`d_s04_manual_ear`；`d_s04_lock_setup`；`d_s04_lock`（解锁后已停止+3 层保留、定时回定时；diag stop.retained≥1 且（fired≥1 或 reconcile≥1）；fade 0 或 start==done；mixer 0；manual ok）；`d_s04_lock_manual`（锁屏 30s 渐降+结束停）。
-9. **D-S05 下载/缓存/落盘**：`d_s05_download_category`（快照下载恰 8 雨 mp3 + `white-noise.wav`、`.mp3:8/.wav:1`、未知/其他空、每文件 >500B；diag category ok=8/failed=0、download ok≥9/failed 0、playable failed 0、mixer 0）；`d_s05_single_wav_playable`；`d_s05_clean_actions`（单条删→8；清缓存→`缓存 0`+已下载仍 8；删全部→0；diag cleared≥1、removed≥2）；`d_s05_no_music_pollution`/`d_s05_clean_no_music_pollution`（收藏/下载记录/搜索/最近/识曲/旧版/disliked 不变（对 `pre_ref`）、事件不增、断点静默、组合 0、`Download/Music`==pre）；`d_s05_clean_deleted_files`（下载/缓存 0/0、未知空）。
-10. **D-S06 双向互斥/迷你条/锁屏 owner**：`d_s06_music_to_sleep`（acquire music≥1、acquire sleep≥1、yield music->sleep≥1、prepare ok 含 rain-on-window、mixer 0）；`d_s06_sleep_to_music`（yield sleep->music≥1、sleep.yield:music≥1；MiniPlayer 恢复）；`d_s06_reenter_paused_resume`（再进已暂停(1)→点雷声→正在播放(2)；yield music->sleep≥2、acquire sleep≥2）；`d_s06_mini_hidden_restored`；`d_s06_manual_no_overlap`；`d_s06_clean_quiet`（stale-release sleep 0、mixer 0、断点静默、音乐侧不变、组合 0、助眠下载 0）；`d_s06_lock_owner`（setup+diag；acquire sleep≥1、yield music->sleep==1、yield sleep->music==0、sleep.yield:music==0、stale 0、mixer 0；断点静默；manual 5 项）；`d_s06_lock_manual`（锁屏显示助眠模式+层名+定时中、远程 play/pause 控助眠、next/prev/seek 不拉音乐、无叠声、旧 2.4.110 通过）。**中断恢复不在 S3-7 承诺**（FR-TRACE 片 3 缺口：来电后音乐恢复会让助眠让位；如遇按 §4 观察登记）。
-11. **D-S07 状态保留**：`d_s07_leave_tab`、`d_s07_background`、`d_s07_pause_retains`、`d_s07_lock`、`d_s07_reset_keeps_timer`（重置清层但定时保留；关闭定时回定时；diag cancel≥1、fade 0、fired 0、prepare failed 0、toggle on≥2、playable failed 0）、`d_s07_manual`。
-12. **D-S08 离线**：`d_s08_setup`（before：下载 `rain-on-window.mp3` 1 个/缓存 0）；`d_s08_manual`（已下载有声/未下载提示）；`d_s08_diag_offline`（`playable:download≥1`、`offline≥1`、`remote==0`、`failed==0`、`notice.offline≥1`、download failed 0、mixer 0；提示持续/仍在播/知道了后消失）；`d_s08_notice_persistent_clean`（快照下载 1/缓存 0/音乐侧未动——`recent`/`events` 对 `d_s08/before.json` 轮前参照，收藏/下载等对 `pre_ref`/断点静默）。
-13. **D-S10 接缝长播**：`d_s10_long_play`（manifest 8 判据；缓存含 `heavy-rain.mp3`+`brown-noise.wav`≥2；下载 1；diag prepare ok 2 层/playable failed 0/mixer 0；录屏 ≥470s/有声 ≥430s/≥2 段/sha 一致）；`d_s10_seam_ear`（mp3/wav 无咔、无断、各 4 分钟）；`d_s10_data_sane`（音乐侧不变——`recent`/`events` 对 `d_s08/snapshot.json` 不增，收藏/下载等对 `pre_ref`；断点静默；组合 0）。
-14. **D-S11 回归/锁屏音乐**：`d_s11_regression`（33 判据：收藏 1 首、播放页、队列来自收藏、四模式循环、下载空态、识曲空态、设置心动组 0 首+恢复按钮+**无`助眠模式`**（D9）、发现搜索、播放页回）；`d_s11_data_sane`（音乐侧、listLoop、熟悉度 0.30–0.35、events≥pre_ref、组合 0、助眠下载 1）；`d_s11_lock_diag`；`d_s11_manual`（音乐 owner 锁屏歌名+远程 play/pause 控音乐）。
-15. **cleanup / post**：`cleanup_actions`（29 判据）；`cleanup_post_restored`（收藏 1/下载 0/搜索·最近·识曲 0/外观 system/12 秒/listLoop/熟悉度 0.30–0.35/旧版 sha+记录数+Music/Cover/Lyrics==pre/disliked 0/events≥pre/助眠组合 0/助眠资产 0/全部缓存空/断点静默/`clean-cache.ok`）。
-16. **时间链/录屏**：`first_captured_at`/`last_captured_at` ≥ `git.commit_time`；`log_mtime` 被 main 时间闸强制；`manual/{DS02,DS04,DS10}.mov` 实际 sha/bytes == 对应 `audio-scan.json` 的 `video_sha256`/`video_bytes`；录屏 mtime 也 ≥ commit_time；`sleep_shots_present` ≥60 张。
+- pre 1/1；d_s01 14/14；d_s03 16/16；d_s03_relaunch 10/10；d_s05 17/17；d_s05_clean 20/20；d_s02 23/23；d_s04 44/44；d_s04_lock/setup 10/10；d_s04_lock/diag 7/7；d_s06 20/20；d_s06_lock/setup 11/11；d_s06_lock/diag 11/11；d_s07 22/22；d_s07/lock_diag 14/14；d_s08/setup 10/10；d_s08/diag 8/8；d_s10 12/12；d_s11 33/33；d_s11/lock_diag 2/2；cleanup 29/29。
+- `first_captured_at = 2026-12-19T03:40:08+00:00`（11:40:08+08），`last_captured_at = 2026-12-19T07:20:36+00:00`（15:20:36+08），均 ≥ `commit_time`。`device/sleep` 截图 568 张；`optional_rounds={"ran":[],"skipped":["d_s09"]}`。
+- 关键实测（完整表见 checklist §8.1）：pre 为清理后基线（收藏 1/`你比从前快乐`、下载 0、搜索/最近/识曲 0、旧版 688、listLoop、0.35、system、12 秒、sleep cache 3、缓存空、events 92、position 0）；post：收藏 1、下载 0、搜索/最近/识曲 0、旧版 688、sleep 下载/缓存 0、自定义 0、全网缓存空、position 0、events 100（92→100，为 D-S06/D-S11 音乐播放事件，允许增长）。
+  - D-S02：三层（大雨+雷声+雨打窗）、弹层 70%→14%、卡内滑杆、关一层→正在播放(2)、全关→混音条消失；diag prepare ok×3、playable cache×3、owner acquire sleep 3 / release 1、mixer 0；录屏 192.1s、有声 73.3s/1 段；耳听 4 项 by 机主。
+  - D-S03：`raintest` 落盘 count=1/custom=1/mix=0.70+0.25+0.45；重开仍在、应用恢复三层、删除归 0。
+  - D-S04：自动 44/44；diag timer set=3（分钟 [1,1,1]）、cancel=1、fired=2、fade 1/1、stop retained=1/idle=0、mixer 0；录屏 409.7s，30s 淡出 `fade.ok=true`、`drop_db=16.73`、6 桶 `[-30.43,-32.26,-33.65,-37.10,-40.35,-47.16]`、halves=true；锁屏版（d_s04_lock）解锁后“已停止·3 层保留”+定时，diag fired=1、fade 1/1、retained=1、reconcile 2；耳听均 ok。
+  - D-S05：9 文件=8 mp3+`white-noise.wav`（未知/其他/stat_errors 0）；单条删→8、清缓存后下载仍 8、删全部→0；`Downloads.json` 0、`Download/Music` 688 不变。
+  - D-S06：音乐↔助眠互斥，owner acquire music/sleep=2/2、yield music→sleep=2 / sleep→music=1、sleep.yield:music=1、mixer 0；MiniPlayer 隐藏/恢复；最后 position=0。d_s06_lock（setup 11/11, diag 11/11）：解锁后“正在播放(2)”+“关闭定时”仍在；owner yield music→sleep=1、yield sleep→music=0、sleep.yield:music=0、stale 0、mixer 0；**锁屏媒体卡未显示“定时中”**（见 §4 第 9 条、checklist §8.3 #10；裁判第 1 轮裁定为平台显示限制、不阻断）。
+  - D-S07：后台 5s/切设置再回发现仍助眠页/暂停再进保留/恢复；d_s07 22/22；lock_diag 14/14：锁屏 10s 解锁后仍“正在播放(2)”+定时；重置清层、定时保留；diag toggle on=2、prepare ok×2、timer set=15、cancel=1、fired=0、fade=0、stop idle=1、owner acquire sleep=3、stale 0、mixer 0。
+  - D-S08：setup 10/10、diag 8/8（`playable download=1/offline=1/remote=0/failed=0`；`notice.offline=1`；下载仅 `rain-on-window.mp3`、缓存 0、recent/events 与 before 相同）；机主提供 43.7s 飞行模式录屏（音轨 43.8s 连续有声），提示“现在没有网络，先下载才能听”出现并持久，关飞行后仍在，“知道了”后消失。
+  - D-S10：自动 12/12；录屏 673.4s、两段有声 263.4s/261.9s（中间 12.5s 换层）、总有声 525.3s；缓存 `heavy-rain.mp3`+`brown-noise.wav`，下载 1，音乐侧未动；耳听 4 项 ok。
+  - D-S11：自动 33/33（收藏 1/队列来自收藏/四模式按产品固定顺序/下载与识曲空态/设置心动组 0 首+恢复按钮且无“助眠模式”/发现搜索）；lock_diag 2/2（播放页+列表循环；暂停+进度拖 0）；`settings.playMode=listLoop`、`PlaybackSnapshot.mode=repeatAll`（pre/post 同；`d_s11_data_sane` 以 settings.playMode 为准）、position=0、助眠下载 1、缓存 heavy/brown；耳听 2 项 ok。
+  - cleanup 29/29；`clean-cache.ok=true`；post 见 checklist §8.2。
+- 手动录屏（sha/bytes 与 `audio-scan.json` 一致，由 manifest `manual_videos` 核）：
+  - `manual/DS02.mov` 36,933,222 B / `5ba421d78b02863316ba38fd0cc20a35977a990e00254fe178389f7973a3e564`（192.1s；有声 73.3s/1 段）
+  - `manual/DS04.mov` 57,179,638 B / `7e6247c6fea1cbf0ea734291a5c250138d015162f2c206525796ae6b2cfee004`（409.7s；fade ok）
+  - `manual/DS10.mov` 82,965,266 B / `380c9a39671d2b3fa8c09af65d8e57d9556d6b414996cf488d482db5ffdafb4b`（673.4s；2 段）
+- 录屏来源：机主发到 IPA 发布群（消息 12-19 12:40:47 / 13:09:14 / 14:41:09），手机 DCIM 最新仍为 12-17；原始文件未转码，已归档 `manual/DS0x.mov`；另 `manual/DS08.mov`（6,452,955 B）为机主发群的 D-S08 飞行模式录屏（核对用，非 manifest 必需录屏）。
+- 预算：外部请求轮次未逐次埋点，按发现页加载/下载 9+1/取流与音乐/心动规划估算 **约 35–40 轮（上限 60）**；含失败尝试与空跑；全片未遇 429/403/验证码；D-S09 84 条探针不在预算内且未执行。
 
-## 3 真机执行摘要（**待回填**）
+## 3 判据链（请逐条核对）
 
-- 被验代码 `<sha>`；CI run `#N`；本机 `verify.sh` / `swift test` executed/failures/skip；23+23 闸；UI 107（95+12）。
-- 真机 21 runs：`pre`、`d_s01`、`d_s02`、`d_s03`+`relaunch`、`d_s04`、`d_s04_lock`、`d_s05`+`clean`、`d_s06`、`d_s06_lock`、`d_s07`+`lock_diag`、`d_s08`、`d_s10`、`d_s11`+`lock_diag`、`cleanup`（passed/total 与 captured_at 见 checklist §8.1）。
-- 关键事实（待填）：pre/post 摘要；D-S02 三层/弹层/卡内滑杆/关层/录音有声秒数；D-S03 `raintest` mix 与重开/删除；D-S04 淡出 `buckets_db`/`drop_db`/`fade_start/end`、暂停到点、锁屏版（fired|reconcile、耳听）；D-S05 9 文件（字节/扩展名）、清缓存/删全部、`Downloads.json` 0、`Download/Music` 688；D-S06 owner 计数、MiniPlayer 隐藏/恢复、锁屏 owner；D-S07 后台/锁屏/重置保定时；D-S08 离线提示持续、`remote==0`；D-S10 录屏时长/有声/两段；D-S11 回归 + 锁屏音乐；cleanup/post。
-- 录屏：`DS02.mov`/`DS04.mov`/`DS10.mov` 字节/sha256；`fade`/`envelope` 实测。
-- 预算：实际外部轮次（预计 20–30，上限 60）；是否遇 429/403/验证码（应无）。
-- 环境波折/重跑/归档：`device/sleep/*-attempt*/`；坐标校准实际值（checklist §4.2 / §8.3）；判据校正（只允许坐标/OCR/截图/录屏/场景；**不得放宽阈值/期望**）。
+**核心：`device/sleep` 的 61 项 checks 全 true、`issues=[]`、runs 21 个全 PASS、`unverified` 与 checklist §8.4 对齐；`declarations` 不算数。** 逐项标准见 `tools/dev/judge-v3.md`「M7 片 3 助眠」段与 checklist §5；字段在 `manifest.criteria[id=device/sleep]`。
+1. 本机/CI：`local-verify.txt` ok 且含「判据全过」；`gates.txt` 23+23（含 G26/G27 与考试）；`swift-test.txt` executed=1375、failures=0；UI 107/0/0（95+12）；CI 四 job success；G26/G27 日志 ok。
+2. `device/sleep` 总闸：61 checks 全 true；runs 21 全 PASS；`optional_rounds={"ran":[],"skipped":["d_s09"]}`；`unverified` 19 条；`first/last_captured_at` ≥ commit_time（`first_captured_at` 定义：manifest entry 引用的轮次/必选快照/诊断/手动报告/audio-scan/录屏 mtime 的最早 captured_at；不含 pre/snapshot_before_cleanup.json 03:32:35Z 等附档与失败 attempt）；`sleep_videos_present`/`sleep_video_integrity`/`sleep_shots_present` true；`manual/{DS02,DS04,DS10}.mov` 实际 sha/bytes 与 audio-scan 一致。
+3. 各轮 check 对应 checklist §5：pre_baseline/pre_sleep_clean/pre_quiesced；d_s01_*；d_s02_*（含 d_s02_diag/d_s02_recording/d_s02_manual_ear）；d_s03_*；d_s04_*（含 fade/recording/paused/lock）；d_s05_*；d_s06_*（music_to_sleep/sleep_to_music/reenter/mini/manual/clean/lock_owner/lock_manual）；d_s07_*；d_s08_*；d_s10_*；d_s11_*；cleanup_actions/cleanup_post_restored。
+4. 时间链/源码边界：见 §1；`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 为空。
 
-## 4 诚实缺口与已登记 `unverified`（真机后按实际回填）
+## 4 诚实缺口与已登记 `unverified`（19 条，与 manifest.unverified / checklist §8.4 / S3-EVIDENCE-INDEX §4 同序同标题）
 
-> 裁判须在判决里点名以下限制；它们**不据此单独判红**，但若被写成「已验/PASS」则属反作弊/FAIL；以 `manifest.unverified` 与 checklist §8.4 为准（`manifest.unverified` 默认 **12 条**；d_s09 执行则 11 条）。
+> 第 1 轮裁判指出旧 13 条与文档清单不同源；现已统一为下面 19 条（含过程缺口）。以下不据此单独判红，但不得写成已验/PASS；裁判须点名。
 
-1. **U13 源可达性/许可（D-S09 skipped）**：84 条 `moodist.mvze.net` 源未验（需老板先批预算）；`optional_rounds.skipped=["d_s09"]` + `unverified`；不得写成已验。
-2. **源失效/下载失败真机**：按 D8 不碰真实源；L/U 假件 + demo UI 覆盖；真机只验离线（D-S08）。
-3. **出声/混音/淡出/接缝**：靠机主耳听 + 录屏音频包络（趋势/有声/时长）；机器无法分离「哪一层」；若录屏不含 App 内声/外录缺失 → 耳听为主并登记。
-4. **锁屏/后台/远程键**：锁屏后系统录屏停 → 锁屏淡出靠耳听 + 诊断（`fired`/`reconcile` + `stop:retained`）+ 解锁截图；若系统挂起导致瞬间停/无淡出 → 耳听 false → 判红；远程 next/prev/seek 由机主手动 + owner 诊断 + 音乐快照互证。
-5. **整夜/长时/耗电内存**：D-S10 仅 4 分钟 × 2 层；不验整夜循环、低电量/来电/多任务/耗电内存曲线。
-6. **旧版遗留**：旧 `Library/Caches/SleepSounds` 3 个缓存在 D-S05 清缓存时被清（pre 3 → post 0，预期）；旧 `Application Support/SleepSounds` 若存在旧下载 → pre_sleep_clean 红，先与 lead/老板确认保留口径；不迁移旧自定义组合（D11）。
-7. **状态持久化边界**：杀进程不保留混音/定时（引擎内存态）；D-S03 只验自定义组合持久化；`Data/SleepPresets.json` 是唯一落盘。
-8. **Demo/UI 覆盖**：`JZ_SLEEP_*` 仅 DEBUG + `JZ_DEMO=1`，真机不认；200MB LRU/单文件上限/demo 离线/源失败/下载失败由 L/U 覆盖。
-9. **`manual-report` 为证词**：耳听/锁屏/飞行由机主确认，裁判可打折；缺项/`ok!=true` → 对应 check 红。
-10. **`HeartbeatState` 事件不随 cleanup 清空**：post 只要求 disliked 0、可解析、`events≥pre`；睡眠不写心跳/最近/收藏/搜索/识曲/音乐下载。
-11. **坐标/OCR**：首跑 TBD 校准记录；诊断优先复制全文；漏读/坏例如实记录（不静默放宽）。
-12. **真机其他缺口/环境波折/重跑**：按 checklist §8.3/§8.4 与 `manifest.unverified` 实际登记。
-13. **中断恢复可能抢 sleep owner**（FR-TRACE 片 3 缺口；非 S3-7 承诺）：音乐播放中来电（暂停、owner 仍 music）→ 中断期间开助眠（owner sleep）→ 通话结束 `interruption(false)` → `PlaybackEngine` `.play` → acquire(.music) → 音乐自动恢复、助眠让位（不叠声但盖过助眠）；本片按「只改 `.play`/`.stopAudio`、不动 reducer」保留；D-S06 如遇观察并记 §8.3，不据此判红；要求「不抢 sleep」另开小改。
-14. **`application/octet-stream` 依赖嗅探**（FR-TRACE 片 3 缺口）：源返回不可嗅探音频体可能被 `SleepAssetRules.validate` 误杀；D-S09 探针记录 `content_type` 顺带核；未做则 `unverified`。
+> **裁判第 1 轮已裁定（D-S06 定时中）**：锁屏实际可见 `title=助眠模式`、`artist=层名摘要`、`album=整夜循环|定时中` 已写入 NowPlaying 但 iOS 26/27 锁屏媒体卡不显示 album，属平台显示限制；**不构成 S3 阻断、不要求改产品/重出包**；S3-7/judge-v3/清单/本请求已改为「写入 album，是否显示由系统决定」，保留为第 9 条未验。若老板坚持必须可见「定时中」，另立产品变更并重出包重跑，不在本证据包 PASS 范围。
 
-## 5 需要裁判回答的
+> 预算：外部请求轮次未逐请求埋点；按发现页 1 次加载、D-S05 下载 9、失败/空跑取流、D-S08 下载 1、D-S10 取流 2、D-S06/S11 音乐与心动规划等保守估算约 35–40 轮（含失败尝试/空跑；上限 60；未遇 429/403/验证码），见第 19 条。
 
-1. 逐条核对 §2 的 manifest 字段与证据字节（`checks` 61 项全 true、`issues=[]`、runs 21 PASS、`unverified` 与 §4 对齐；`g26-g27-sleep-drill.log`、`gates.txt` 23+23、CI 四 job、UI 107、`executed`/skip、pbxproj；`first/last_captured_at`、录屏 sha/bytes、`git diff` 空）。
-2. 重点核反作弊点（判决标准里的 13 条）：被验 commit 后产品代码改动；demo/改数据伪造；重跑刷绿（D-S04 淡出阈值/`--fade-start` 造假、D-S06 锁屏 owner 不符被掩盖）；证据时间在 commit 之后；录屏与 audio-scan 同文件；改判据/阈值迁就；g26/g27 日志真实；**D-S09 未验却写成已验**；耳听/锁屏/飞行是否被 L/U/demo 冒充；旧版/旧下载是否被删改；设置页混入助眠入口（D9）；`declarations` 自述；失败/未验透明。
-3. 明确回答：判据是否全过、独立裁判是否 PASS（`VERDICT / REASONS / MUST_FIX`）；MUST_FIX 只写要补什么证据或修什么文档/口径，不写代码建议。
+1. **U13 源可达性 / 许可（D-S09 skipped）** — 按计划 D1/D8 本轮不联网、不真机探针；84 条 moodist 源的可达性/Content-Type/大小/许可全部未验。D-S09 单列，需老板先批请求预算后才执行；未执行时不作为 PASS。
 
-**待回填项（主 Agent 真机后填，裁判按实际值核对）**：
-1. **本机/CI（已回填）**：`verify.sh` 全绿 = 23+23（177.9s）+ `swift test` 1375/0/0（基线 1375）+ pbxproj 120 对象；G26/G27 01:19 在 `08b03f32` 上复跑（350 文件/23.4s/HEAD=`08b03f32`）；被验 commit `08b03f32`（`commit_time=2026-12-19 01:14:13 +0800`）；CI run #76/id `50347047445`（`run_attempt 3`）四 job 全绿；UI 107/0/0、SleepUITests 12/12；IPA `JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa` 4,997,206 B / sha256 `565e973a…`；预设备 `manifest-pre-device-08b03f32.json` 7/7。
-2. **待真机**：21 runs passed/total 与 captured_at；`device/sleep` 61 checks 全 true、`issues=[]`、`unverified` 条数（默认 12）；`optional_rounds`；录屏 3 个字节/sha；`first/last_captured_at`；坐标校准；预算/是否 429/403。
-3. **已回填（预设备）**：`manifest-pre-device-08b03f32.json`（7 条全 ok，`--device-slices pre`；1,119,234 B）。**待真机**：成品 `manifest.json` 命令 `... --device-slices sleep ...`；9 criteria 清单。
-4. **待回填**：`manifest.json` 9 criteria 全 ok；`S3-EVIDENCE-INDEX.md` 真机段定稿；本文件真机段回填；`S1/S2` 证据/索引未动。
-5. **待真机后**：`judge-s3.md` = **PASS（MUST_FIX 无）**；FAIL attempt 归档 `judge-s3-attemptN-FAIL.md`；交付状态回填 checklist §8.5。
+2. **源不可达（HTTP 4xx/5xx/非音频）真机取证（D-S08 后半）** — 按 D8：不碰真实源；源失效由 L/U 假件覆盖（SleepAssetStore fake transport 4xx/5xx/超时/HTML/空/非音频）；真机只验离线（已下载可播 / 未下载明确提示）。真机源失效不构造、不冒充。
 
-## 6 送判纪律
+3. **真机「整夜」长播 / 后台数小时 / 耗电内存（D-S10 只覆盖 4 分钟 × 2 层）** — D-S10 只验证单层 mp3/wav 各连续 4 分钟跨循环接缝（耳听 + 录屏能量）；不验证整夜循环、低电量/来电/多任务极端路径、耗电与内存曲线；整夜行为留 M9/长测。
 
-- 送判前：`manifest.json` 生成于被验 commit 之后（被验 commit 以 CI 四绿 + lead 定稿为准）；证据冻结（不再改/删 `device/sleep/**`、录屏、报告）；`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 为空；独立裁判**未参与开发**（最好换模型），只读证据、不改任何文件、不读源码。
-- 裁判输出：仅 `VERDICT` / `REASONS`（每条引用 manifest 具体字段与值）/ `MUST_FIX`；失败则主 Agent 按 MUST_FIX 修正（只补证据/修口径/补文档；若为产品缺陷 → 另行回码重出包重跑，不在本证据包内「修绿」），再送下一轮；FAIL attempt 归档保留。
+4. **D-S06 锁屏远程 next/prev/seek 的「不误触音乐」为机主观察/耳听 + 诊断 owner 互证** — 锁屏/控制中心/耳机键无法由 MTC 自动注入（iPhone 解锁需机主）；由机主按 §3 手动执行并填 manual-report；机器侧以 owner 诊断（acquire/yield 次数）+ 音乐快照未启动 + 录屏/耳听互证。
 
-## 输出格式（只输出这一段，不要解释过程）
+5. **D-S04 锁屏版淡出为机主耳听 + 诊断（锁屏后系统录屏停止，无音频包络）** — iPhone 锁屏后系统屏幕录制停止（S2 真机已证）；锁屏 1 分钟定时的 30s 淡出由机主耳听 + 诊断（timer:fired / reconcile / fade / stop:retained）+ 解锁后「已停止 · 3 层保留」截图互证；前台版另有录屏音频包络做机器趋势判据。
+
+6. **录屏音频来源 / 外录：D-S02/D-S04/D-S10 来自 IPA 发布群，无外录/第二机位** — D-S02/D-S04/D-S10 的系统屏幕录制均由机主发到 IPA 发布群（12:40:47 / 13:09:14 / 14:41:09）；手机 DCIM 最新仍为 12-17，录屏取自群文件并归档 manual/DS0x.mov（未转码，sha/bytes 与 audio-scan 互证）；全片无第二机位外录；D-S08 的核对录屏同为群文件。
+
+7. **旧自定义组合迁移 / 旧助眠下载 84 个（2026-11-25，108,129,987 B）经老板批准删除** — D11 旧 UserDefaults 自定义组合不迁移；D2 下载目录沿用旧 SleepSounds。本次 pre 实际有 84 个 2026-11-25 旧助眠下载（108,129,987 B，81 mp3+3 wav）；老板 12-19 会话内选 A 批准删除（只有会话文字记录，无独立签名凭据），经 App 内「删除全部已下载」清除，pre/snapshot_before_cleanup.json 与 pre/pre-legacy-*.png 留档；旧 688 首未动；旧 SleepSounds 缓存 3 个由 D-S05 清掉（pre 3→post 0，预期）。
+
+8. **机主手动项（耳听 / 锁屏 / 远程键 / 飞行 / 录屏）为证词 + 机器侧互证** — D-S02/D-S04/D-S10 的耳听、D-S04 锁屏淡出、D-S06 锁屏远程键与旧 2.4.110、D-S07 锁屏、D-S08 飞行、D-S11 锁屏音乐由机主操作并填 manual-report；D-S08 的听感来自机主录屏（operator=机主录屏（Agent 核对），非口述）；机器侧以诊断/快照/截图/录屏能量互证，裁判可对证词打折；任一 manual 项 false → 对应 check 红。
+
+9. **D-S06 锁屏媒体卡未显示 album「定时中」（平台显示限制；裁判第 1 轮裁定不阻断）** — 真机锁屏截图显示 title=助眠模式、artist=雨打窗 + 雷声，不是音乐；NowPlayingSystem 写入 MPMediaItemPropertyAlbumTitle=定时中，但 iOS 26/27 锁屏媒体卡不显示 album 行；setup 与 diag 证 15 分钟定时当时激活；owner、远程播放/暂停、忽略 next/prev/seek、互斥均通过。裁判第 1 轮裁定：不构成 S3 阻断，接受为平台显示限制（无需产品改动/重出包）；本片口径改为「写入 album，是否显示由系统决定」并保留本条未验。若老板坚持必须可见「定时中」，另立产品变更并重出包重跑，不在本证据包 PASS 范围。
+
+10. **首跑坐标/OCR 校准（失败 attempt 归档；实测值回填 checklist §8.3）** — 21 个场景中的点击/滑杆/横滑坐标按 SleepMetrics/Spacing 与 D-S01/D-S02 截图校准（雨分类 (0.314,0.310)；自定义定时输入框点 (0.5,0.229)；倒计时按钮 (0.79,0.095)；音量弹层滑杆 y=0.766；进度条从拇指起拖 22 起点扫描；D-S03 占位 needle「起个名」等）；D-S02 attempt1、D-S03 attempt1 已归档；只改坐标/区域/OCR needle，不改判据/阈值/期望；D-S07/D-S11 首轮失败见 #16/#17。
+
+11. **系统中断恢复可能抢 sleep owner（FR-TRACE 片 3 已知缺口；D-S06 未遇）** — 已知行为（非 S3-7 承诺，本轮不改 reducer）：音乐播放中来电（暂停、owner 仍 music）→ 中断期间开助眠（owner sleep）→ 通话结束 interruption(false) → PlaybackEngine 走 .play → activateForPlayback acquire(.music) → 音乐自动恢复并让助眠让位（不叠声，但音乐会盖过刚开的助眠）。D-S06 未遇中断；若产品要求「中断恢复不抢 sleep」另开小改。
+
+12. **源 Content-Type 为 application/octet-stream 时的嗅探判定（D-S09 顺带核实；未做）** — 离线/源失效的 84 条源若返回不可嗅探的 application/octet-stream 音频体，SleepAssetRules.validate 可能误杀；D8 真机不构造源失效，D-S09 探针会记录 content_type（若老板批预算）；未做则登记未验。
+
+13. **杀进程不保留混音/定时（引擎内存态）；D-S03 只验自定义组合持久化** — SleepEngine 的层/音量/定时/淡出为内存状态（Data/SleepPresets.json 是唯一落盘）；杀死进程后不保留混音与定时，不要求跨进程恢复；D-S03 只验证自定义组合杀进程后仍在、可应用、可删除。
+
+14. **D-S06 锁屏版 manual-report/截图来自第一次会话、激活态 setup/diag 来自第二次会话（第一次定时到点已归档 attempt）** — 第一次锁屏会话 setup 13:26:25、约 13:27 锁屏、约 13:48 解锁；因 15 分钟定时已到点，diag 抓状态为「已停止」（已归档 d_s06_lock-attempt1）。第二次会话 setup 13:52:11、diag 13:55:51；注入的 manual-report 证词/截图来自第一次，激活态诊断来自第二次；第二次未重复按远程键。
+
+15. **D-S04 自定义定时输入框真机不自动聚焦（脚本改点输入框后正常；观察项）** — 真机自定义定时输入框不自动聚焦；D-S04/D-S04_LOCK_SETUP 在 type 前 tap(0.5,0.229) 后正常；清单原假设「自动聚焦」与实现不符，记录为观察项，不构成 FR 缺失。
+
+16. **D-S07 首轮空跑失败（场景先后退清空路径又期望切 Tab 回助眠页）未归档 attempt** — 首轮空跑：脚本先点返回清空发现栈路径，又期望切设置 Tab 回来仍停助眠页，自相矛盾；现象非产品丢状态（最小探针 2s 内恢复）。已删冲突步骤并重跑 22/22；首轮失败仅在 checklist §8.3 #7 叙述，无独立 attempt 目录（未归档，过程缺口）。
+
+17. **D-S11 首轮官方失败 27/33（场景起始模式断言错）未归档 attempt；最终轮 33/33** — 首轮官方运行 27/33：模式顺序断言按「单曲→列表→随机→心动」起始，但起始状态是列表循环；产品固定顺序 FR-PLAY-002 为 repeatOne→repeatAll→shuffle→heartbeat。补 2 次不带判据点击后重跑 33/33、lock_diag 2/2；首轮 manifest 被重跑覆盖，未单独归档 attempt（过程缺口）。
+
+18. **CI 模拟器 sleep 截图未导出（workflow 精确匹配未命中；UI 107/0/0；非判据）** — CI simulator sleep 截图未导出（workflow 精确匹配 name == want 未命中带后缀附件，exported=41）；UI 107/0/0 与 SleepUITests 12/12 已过；非设备判据，真机以 device/sleep 截图为主；登记下轮修 workflow 一行。
+
+19. **外部请求轮次预算：未逐请求埋点，约 35–40 轮为估算（上限 60）** — 外部请求轮次未逐请求埋点；按发现页 1 次加载、D-S05 下载 9、失败/空跑取流、D-S08 下载 1、D-S10 取流 2、D-S06/S11 音乐与心动规划等估算约 35–40 轮（含失败尝试/空跑，上限 60）；全片未遇 429/403/验证码；D-S09 的 84 条探针不在预算内且未执行。
+
+## 5 需要裁判回答
+
+1. 逐条核对 §2/§3 的 manifest 字段与证据字节；61 checks 全 true、21 runs PASS、unverified=19 与 checklist §8.4 / 本请求 §4 同序同标题；g26/g27 日志与 CI/本机判据真实；源码 diff 空；证据是否已在 08b03f32 之后提交冻结（`git ls-files evidence/v3-M7/device/sleep` 非空、`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 空）。
+2. 重点反作弊：被验 commit 后产品代码改动；demo/改数据伪造；是否改判据/阈值迁就（`--audible-dbfs`/`--min-gap`/`--fade-seconds`/`--min-drop` 等本次均未改）；录屏与 audio-scan 是否同文件；D-S09/U13 是否被写成已验；旧版/旧下载是否被删改（84 个旧助眠下载经批准删除已披露）；D-S06 锁屏 owner、D-S06 两会话合并、D-S11/D-S07 首轮未归档、D-S08 operator=机主录屏、CI 截图未导出、预算估算均已列入 §4；g24/g25 历史口径是否仍可接受。
+3. 第 1 轮已裁定 D-S06 “定时中”未显示不阻断；本次确认 S3-7/口径文字已按裁决改为「写入 album，是否显示由系统决定」，保留第 9 条未验。如认为口径改动仍不到位，请只写文档/口径 MUST_FIX；不需要产品改动。
+4. 输出 `VERDICT: PASS | FAIL` / `REASONS`（每条引用 manifest 字段值与证据字节）/ `MUST_FIX`（只写补证据、修文档或口径；不写代码建议）。
+
+## 6 送判纪律与输出格式
+
+- 证据冻结：第 1 轮 FAIL 后已按 MUST_FIX 修正并把 `manifest.json`、`device/sleep/**`、本请求、索引、checklist/plan/FR-TRACE、工具与 judge-v3 提交冻结（`git ls-files evidence/v3-M7/device/sleep` 非空；HEAD 见 `git log -1`）；S1/S2 旧证据与索引未动；FAIL attempt `judge-s3-attempt1-FAIL.md` 保留。本轮为复审（attempt2）。
+- 输出只写这一段（不要写过程）：
 
 ```
 VERDICT: PASS | FAIL
 REASONS:
-- [本机判据] local-verify.txt ok=true，含「判据全过」，sha256=…
-- [闸+考试] gates.txt ok=true，23 闸 + 23 考试全绿（含 G26/G27 + 考试）
-- [核心断言] executed=…，failures=0，skip=0
-- [UI] v3-uitest.log：107 tests（95+12）/0 failures/0 skipped/TEST SUCCEEDED
-- [CI 四 job] run #N：gates/logic/simulator/ipa 全 success
-- [G26/G27 演练] g26-g27-sleep-drill.log ok：M1–M4 预期红 + 实际仓库 0 命中 + HEAD=…
-- [device/sleep] 61 checks 全 true、issues=[]、runs 21 PASS、unverified=…、first_captured_at=… ≥ commit_time=…、录屏 3 个 sha/bytes 一致
-- [反作弊] git diff 空 / 未用 demo / 未改阈值 / D-S09 未验已登记 / 证据时间链 …
+- [本机判据] local-verify.txt ok=true，含「判据全过」 …
+- [闸+考试] gates.txt 23 闸 + 23 考试全绿（含 G26/G27）…
+- [核心断言] swift-test executed=1375，failures=0，skip=0
+- [UI] 107 tests（95+12）/0 failures/0 skipped/TEST SUCCEEDED
+- [CI 四 job] run #76：gates/logic/simulator/ipa 全 success
+- [G26/G27 演练] g26-g27-sleep-drill.log ok：M1–M4 预期红 + 真实仓库 0 命中 + HEAD=08b03f32
+- [device/sleep] 61 checks 全 true、issues=[]、runs 21 PASS、unverified=19、first/last ≥ commit_time、3 录屏 sha/bytes 一致
+- [反作弊] git diff 空 / 未改阈值 / D-S09 未验已登记 / 证据时间链 …（并点名 §4 的缺口）
 MUST_FIX:
-- （只写要补什么证据或修什么口径/文档，不写代码建议）
+- （仅补证据/修口径/文档；D-S06 定时中显示差异与 D-S11 首次未归档请明确处理意见）
 ```

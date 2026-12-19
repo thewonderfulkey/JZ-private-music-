@@ -1,0 +1,115 @@
+{
+  "case": "M7_SLEEP_DS03_RELAUNCH",
+  "captured_at": "2026-12-19T12:13:37+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s03r-custom-persisted",
+      "step": {
+        "t": "expect_text",
+        "text": "raintest",
+        "id": "d_s03r-custom-persisted",
+        "note": "自定义卡在最前（x≈0.23,y≈0.211）"
+      },
+      "ok": true,
+      "detail": "屏幕上有「raintest」（raintest @[0.1315, 0.1845]）"
+    },
+    {
+      "id": "d_s03r-tap-custom",
+      "step": {
+        "id": "d_s03r-tap-custom"
+      },
+      "ok": true,
+      "detail": "OCR「raintest」@(0.132,0.184)"
+    },
+    {
+      "id": "d_s03r-custom-playing-3",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(3)",
+        "id": "d_s03r-custom-playing-3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(3)」（跨行匹配）"
+    },
+    {
+      "id": "d_s03r-custom-summary",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨 + 雷声 + 雨打窗",
+        "id": "d_s03r-custom-summary"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨 + 雷声 + 雨打窗」（大雨 ＋ 雷声 ＋ 雨打窗 @[0.1828, 0.868]）"
+    },
+    {
+      "id": "d_s03r-deleted",
+      "step": {
+        "t": "expect_no_text",
+        "text": "raintest",
+        "id": "d_s03r-deleted"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「raintest」；本屏 OCR: 12:13 / 924 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s03r-builtin-remains",
+      "step": {
+        "t": "expect_text",
+        "text": "雨夜",
+        "id": "d_s03r-builtin-remains"
+      },
+      "ok": true,
+      "detail": "屏幕上有「雨夜」（雨夜 @[0.0988, 0.1843]）"
+    },
+    {
+      "id": "ds03r-tab-settings",
+      "step": {
+        "id": "ds03r-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds03r-scroll-diag",
+      "step": {
+        "id": "ds03r-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds03r-open-diag",
+      "step": {
+        "id": "ds03r-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds03r-copy-diag",
+      "step": {
+        "id": "ds03r-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\m7-ds03r-01-relaunch-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\m7-ds03r-02-custom-applied.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\m7-ds03r-03-deleted.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\M7_SLEEP_DS03_RELAUNCH_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03_relaunch\\m7-ds03r-diag-1.png"
+  ]
+}

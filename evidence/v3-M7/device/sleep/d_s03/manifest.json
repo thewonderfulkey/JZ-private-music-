@@ -1,0 +1,184 @@
+{
+  "case": "M7_SLEEP_DS03",
+  "captured_at": "2026-12-19T12:12:16+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s03-builtin-rainy-night",
+      "step": {
+        "t": "expect_text",
+        "text": "雨夜",
+        "id": "d_s03-builtin-rainy-night"
+      },
+      "ok": true,
+      "detail": "屏幕上有「雨夜」（雨夜 @[0.0984, 0.1843]）"
+    },
+    {
+      "id": "d_s03-builtin-seaside",
+      "step": {
+        "t": "expect_text",
+        "text": "海边",
+        "id": "d_s03-builtin-seaside"
+      },
+      "ok": true,
+      "detail": "屏幕上有「海边」（海边 @[0.4949, 0.1841]）"
+    },
+    {
+      "id": "d_s03-apply-rainy-night",
+      "step": {
+        "id": "d_s03-apply-rainy-night"
+      },
+      "ok": true,
+      "detail": "OCR「雨夜」@(0.098,0.184)"
+    },
+    {
+      "id": "d_s03-builtin-playing-3",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(3)",
+        "id": "d_s03-builtin-playing-3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(3)」（跨行匹配）"
+    },
+    {
+      "id": "d_s03-builtin-summary",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨 + 雷声 + 雨打窗",
+        "id": "d_s03-builtin-summary"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨 + 雷声 + 雨打窗」（大雨 ＋ 雷声 ＋ 雨打窗 @[0.1828, 0.868]）"
+    },
+    {
+      "id": "d_s03-tap-save-card",
+      "step": {
+        "id": "d_s03-tap-save-card"
+      },
+      "ok": true,
+      "detail": "OCR「存下当前混音」@(0.771,0.220)"
+    },
+    {
+      "id": "d_s03-save-dialog-title",
+      "step": {
+        "t": "expect_text",
+        "text": "保存为搭配组合",
+        "id": "d_s03-save-dialog-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「保存为搭配组合」（保存为搭配组合 @[0.5004, 0.2672]）"
+    },
+    {
+      "id": "d_s03-save-dialog-placeholder",
+      "step": {
+        "t": "expect_text",
+        "text": "起个名",
+        "id": "d_s03-save-dialog-placeholder",
+        "region": [
+          0.1,
+          0.33,
+          0.9,
+          0.39
+        ],
+        "note": "calibrated: OCR reads placeholder as 给起个名学; needle uses unambiguous 起个名, screenshot keeps full placeholder"
+      },
+      "ok": true,
+      "detail": "屏幕上有「起个名」（给起个名学 @[0.3407, 0.3586]）"
+    },
+    {
+      "id": "d_s03-tap-save-field",
+      "step": {
+        "id": "d_s03-tap-save-field"
+      },
+      "ok": true,
+      "detail": "OCR「给尺起个名学」@(0.342,0.359)"
+    },
+    {
+      "id": "d_s03-name-typed",
+      "step": {
+        "t": "expect_text",
+        "text": "raintest",
+        "id": "d_s03-name-typed"
+      },
+      "ok": true,
+      "detail": "屏幕上有「raintest」（raintest @[0.288, 0.5047]）"
+    },
+    {
+      "id": "d_s03-save-confirm",
+      "step": {
+        "id": "d_s03-save-confirm"
+      },
+      "ok": true,
+      "detail": "OCR「保存」@(0.672,0.427)"
+    },
+    {
+      "id": "d_s03-custom-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "raintest",
+        "id": "d_s03-custom-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「raintest」（raintest @[0.1315, 0.1841]）"
+    },
+    {
+      "id": "ds03-tab-settings",
+      "step": {
+        "id": "ds03-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds03-scroll-diag",
+      "step": {
+        "id": "ds03-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds03-open-diag",
+      "step": {
+        "id": "ds03-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds03-copy-diag",
+      "step": {
+        "id": "ds03-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-01-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-02-builtin-applied.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-03-save-card.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-04-save-dialog.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-05-name-typed.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-06-custom-card.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\M7_SLEEP_DS03_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s03\\m7-ds03-diag-1.png"
+  ]
+}

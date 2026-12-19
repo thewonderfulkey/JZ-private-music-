@@ -1,0 +1,279 @@
+{
+  "case": "M7_SLEEP_DS02",
+  "captured_at": "2026-12-19T12:38:16+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s02-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s02-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s02-playing-1",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s02-playing-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s02-playing-2",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s02-playing-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s02-playing-3",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(3)",
+        "id": "d_s02-playing-3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(3)」（跨行匹配）"
+    },
+    {
+      "id": "d_s02-summary-3",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨 + 雷声 + 雨打窗",
+        "id": "d_s02-summary-3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨 + 雷声 + 雨打窗」（大雨 ＋ 雷声 ＋雨打窗 @[0.1828, 0.868]）"
+    },
+    {
+      "id": "d_s02-open-big-rain-sheet",
+      "step": {
+        "id": "d_s02-open-big-rain-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「大雨」@(0.721,0.383)"
+    },
+    {
+      "id": "d_s02-sheet-volume-70",
+      "step": {
+        "t": "expect_text",
+        "text": "音量 70%",
+        "id": "d_s02-sheet-volume-70"
+      },
+      "ok": true,
+      "detail": "屏幕上有「音量 70%」（音量 70% @[0.891, 0.7565]）"
+    },
+    {
+      "id": "d_s02-sheet-turnoff-label",
+      "step": {
+        "t": "expect_text",
+        "text": "关掉这一层",
+        "id": "d_s02-sheet-turnoff-label"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关掉这一层」（关掉这一层 @[0.5004, 0.8707]）"
+    },
+    {
+      "id": "d_s02-sheet-download-button",
+      "step": {
+        "t": "expect_text",
+        "text": "下载",
+        "id": "d_s02-sheet-download-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）"
+    },
+    {
+      "id": "d_s02-sheet-done-button",
+      "step": {
+        "t": "expect_text",
+        "text": "完成",
+        "id": "d_s02-sheet-done-button"
+      },
+      "ok": true,
+      "detail": "屏幕上有「完成」（完成 @[0.9156, 0.7029]）"
+    },
+    {
+      "id": "d_s02-sheet-volume-changed",
+      "step": {
+        "t": "expect_no_text",
+        "text": "音量 70%",
+        "id": "d_s02-sheet-volume-changed",
+        "region": [
+          0.0,
+          0.73,
+          1.0,
+          1.0
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上没有「音量 70%」；本屏 OCR: 音量 / 14% / 还没下载，播放时会先缓存 / 下载 / 关掉这一层"
+    },
+    {
+      "id": "d_s02-sheet-done",
+      "step": {
+        "id": "d_s02-sheet-done"
+      },
+      "ok": true,
+      "detail": "OCR「完成」@(0.916,0.703)"
+    },
+    {
+      "id": "d_s02-open-thunder-sheet",
+      "step": {
+        "id": "d_s02-open-thunder-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「雷声」@(0.246,0.484)"
+    },
+    {
+      "id": "d_s02-thunder-sheet-volume-label",
+      "step": {
+        "t": "expect_text",
+        "text": "音量",
+        "id": "d_s02-thunder-sheet-volume-label"
+      },
+      "ok": true,
+      "detail": "屏幕上有「音量」（音量 0% @[0.9016, 0.7565]）"
+    },
+    {
+      "id": "d_s02-thunder-volume-changed",
+      "step": {
+        "t": "expect_no_text",
+        "text": "音量 70%",
+        "id": "d_s02-thunder-volume-changed",
+        "region": [
+          0.0,
+          0.73,
+          1.0,
+          1.0
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上没有「音量 70%」；本屏 OCR: 音量 / 0% / 还没下载，播放时会先缓存 / 下载 / 关掉这一层"
+    },
+    {
+      "id": "d_s02-thunder-sheet-done",
+      "step": {
+        "id": "d_s02-thunder-sheet-done"
+      },
+      "ok": true,
+      "detail": "OCR「完成」@(0.916,0.703)"
+    },
+    {
+      "id": "d_s02-playing-2-after-close",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s02-playing-2-after-close"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s02-summary-2",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨 + 雨打窗",
+        "id": "d_s02-summary-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨 + 雨打窗」（大雨 ＋ 雨打窗 @[0.1336, 0.8678]）"
+    },
+    {
+      "id": "d_s02-all-off",
+      "step": {
+        "t": "expect_no_text",
+        "text": "正在播放(",
+        "id": "d_s02-all-off"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「正在播放(」；本屏 OCR: 12:37 / 返回 / 助眠 / 定时 / 搭配组合 / 点一下整组调出来"
+    },
+    {
+      "id": "ds02-tab-settings",
+      "step": {
+        "id": "ds02-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds02-scroll-diag",
+      "step": {
+        "id": "ds02-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds02-open-diag",
+      "step": {
+        "id": "ds02-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds02-copy-diag",
+      "step": {
+        "id": "ds02-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.243,0.288)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-01-sleep.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-02-rain-grid.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-03-layer1.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-04-layer2.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-05-three-layers.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-06-sheet.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-07-sheet-volume-changed.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-08-grid-after-sheet.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-09-card-slider.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-10-thunder-sheet.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-11-close-one.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-12-all-off.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_21.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_22.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\M7_SLEEP_DS02_probe_23.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s02\\m7-ds02-diag-1.png"
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "kind": "diag",
+  "captured_at": "2026-12-19T04:12:18+00:00",
+  "tool": "device_sleep_evidence.py",
+  "entries": 10,
+  "event_count": 9,
+  "sleep": {
+    "start": [
+      {
+        "presets": 0,
+        "downloaded": 0
+      }
+    ],
+    "start_count": 1,
+    "toggle": {
+      "on": 0,
+      "off": 0,
+      "resume": 0,
+      "by_sound": {}
+    },
+    "prepare": {
+      "ok": 3,
+      "ok_ids": [
+        "heavy-rain",
+        "thunder",
+        "rain-on-window"
+      ],
+      "failed": 0,
+      "failed_rows": []
+    },
+    "timer": {
+      "set": 0,
+      "minutes": [],
+      "cancel": 0,
+      "fired": 0
+    },
+    "fade": {
+      "start": 0,
+      "done": 0
+    },
+    "stop": {
+      "retained": 0,
+      "idle": 0
+    },
+    "yield": {
+      "music": 0,
+      "recognize": 0
+    },
+    "reconcile": {
+      "count": 0,
+      "samples": []
+    },
+    "preset": {
+      "save": 1,
+      "delete": 0,
+      "failed": 0,
+      "recovered": 0
+    },
+    "playable": {
+      "download": 0,
+      "cache": 2,
+      "remote": 0,
+      "offline": 0,
+      "failed": 0,
+      "failed_rows": [],
+      "total": 2
+    },
+    "download": {
+      "ok": [],
+      "failed": 0,
+      "failed_rows": [],
+      "ok_count": 0
+    },
+    "category": {
+      "calls": [],
+      "ok_total": 0,
+      "failed_total": 0
+    },
+    "cache": {
+      "trimmed": [],
+      "trimmed_total": 0,
+      "cleared": 0
+    },
+    "refresh": {
+      "downloaded": [
+        0
+      ],
+      "cache_bytes": [
+        15039767
+      ],
+      "failed": 0
+    },
+    "downloads_removed": 0,
+    "notice": {
+      "counts": {},
+      "total": 0
+    },
+    "mixer": {
+      "counts": {},
+      "total": 0
+    },
+    "file": {
+      "counts": {},
+      "total": 0
+    }
+  },
+  "owner": {
+    "acquire": {
+      "music": 0,
+      "sleep": 1,
+      "recognize": 0
+    },
+    "release": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "yield": {},
+    "stale_release": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "deactivate": 0,
+    "sequence": [
+      "acquire:sleep"
+    ],
+    "unknown": []
+  },
+  "unparsed": [],
+  "entry_samples": [
+    "12:10:50 sleep.asset:refresh:downloaded=0,cacheBytes=15039767",
+    "12:10:50 sleep.start:presets=0,downloaded=0",
+    "12:11:01 audio.owner:acquire:sleep",
+    "12:11:01 sleep.asset:playable:cache",
+    "12:11:02 sleep.prepare:ok:heavy-rain",
+    "12:11:02 sleep.asset:playable:cache",
+    "12:11:02 sleep.prepare:ok:thunder",
+    "12:11:02 sleep.asset:playable:cache",
+    "12:11:02 sleep.prepare:ok:rain-on-window",
+    "12:11:42 sleep.preset:save:FC9CD99E-D83E-4C5C-8376-9AED3248DA7A"
+  ],
+  "shots": [],
+  "missing_shots": [],
+  "source": "clipboard(播放诊断·复制全部，精确文本)",
+  "copy_text_file": "evidence\\v3-M7\\device\\sleep\\d_s03\\diag-copy.txt",
+  "copy_text_chars": 494
+}

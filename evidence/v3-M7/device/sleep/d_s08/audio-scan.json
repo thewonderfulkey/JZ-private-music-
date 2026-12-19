@@ -1,0 +1,67 @@
+{
+  "kind": "audio-scan",
+  "captured_at": "2026-12-19T06:26:05+00:00",
+  "tool": "device_sleep_evidence.py",
+  "video": "D:\\Projects\\Private_music\\evidence\\v3-M7\\device\\sleep\\manual\\DS08.mov",
+  "video_sha256": "ffc4ea9a4150212854d628f1c334b35138baf56893e23a7ef7817513eb62180b",
+  "video_bytes": 6452955,
+  "hop_seconds": 0.1,
+  "audible_dbfs": -55.0,
+  "min_gap_seconds": 0.4,
+  "envelope": {
+    "ok": true,
+    "audible_segments": 1,
+    "gaps": [],
+    "gaps_count": 0,
+    "max_gap_seconds": null,
+    "audible_total_seconds": 43.8,
+    "duration_seconds": 43.8,
+    "audible_dbfs": -55.0,
+    "min_gap_seconds": 0.4,
+    "hop_seconds": 0.1,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 43.8
+      }
+    ]
+  },
+  "fade": {
+    "ok": false,
+    "reason": "no-audible-to-silence-transition",
+    "fade_seconds": 30.0,
+    "hop_seconds": 0.1,
+    "audible_dbfs": -55.0,
+    "min_drop_db": 6.0,
+    "tolerance_db": 3.0,
+    "candidate_count": 0,
+    "candidates": [],
+    "chosen": null,
+    "fade_start": null,
+    "fade_end": null,
+    "buckets_db": null,
+    "drop_db": null,
+    "early_drop_db": null,
+    "late_drop_db": null,
+    "monotonic": null,
+    "halves_declining": null,
+    "pre_db": null,
+    "pre_audible": null,
+    "post_silence_db": null,
+    "post_silent": null
+  },
+  "fade_seconds": 30.0,
+  "fade_start_override": null,
+  "audible_segments": 1,
+  "gaps": [],
+  "gaps_count": 0,
+  "max_gap_seconds": null,
+  "audible_total_seconds": 43.8,
+  "duration_seconds": 43.8,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 43.8
+    }
+  ]
+}

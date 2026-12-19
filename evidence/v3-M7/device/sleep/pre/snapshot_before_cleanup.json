@@ -1,0 +1,2287 @@
+{
+  "captured_at": "2026-12-19T03:32:35+00:00",
+  "tool": "device_sleep_evidence.py",
+  "bundle": "com.jz.musichelper",
+  "host_today": "2026-12-19",
+  "settings": {
+    "present": true,
+    "exists": true,
+    "path": "Data/Settings.json",
+    "raw_bytes": 817,
+    "raw_sha256": "136019d1f825cd5678a8332b9f60b3c5f1bae7c00a742b5a2b1eb04affbf42b0",
+    "values": {
+      "appearance": "system",
+      "backgroundDownload": true,
+      "carAutoPlay": true,
+      "downloadFolderBookmark": {
+        "kind": "data",
+        "base64_bytes_len": 0
+      },
+      "downloadFolderName": "",
+      "heartbeatOldShare": 0.35000000000000003,
+      "iCloudBackup": false,
+      "lyricFont": "system",
+      "lyricOffsetBySong": {},
+      "lyricOffsetMs": 0,
+      "lyricsCacheLimit": 200,
+      "playMode": "listLoop",
+      "playbackCacheLimit": 50,
+      "quality": "lossless",
+      "recognizeSeconds": 12,
+      "wifiOnlyDownload": true
+    },
+    "play_mode": "listLoop",
+    "heartbeat_old_share": 0.35000000000000003,
+    "recognize_seconds": 12,
+    "appearance": "system",
+    "parse_error": null
+  },
+  "favorites": {
+    "present": true,
+    "exists": true,
+    "path": "Data/Favorites.json",
+    "raw_bytes": 249,
+    "sha256": "1d402cf9f609d77db69e5407d0892a53c9a17db88d596a83e095967a6001daf9",
+    "count": 1,
+    "titles": [
+      "你比从前快乐"
+    ],
+    "items": [
+      {
+        "id": "netease_157588",
+        "title": "你比从前快乐",
+        "artists": [
+          "吴宗宪"
+        ],
+        "album": "吴尽的爱",
+        "duration": 236.226,
+        "platform": "netease",
+        "added_at": "2026-12-18T06:19:37+00:00"
+      }
+    ],
+    "parse_error": null
+  },
+  "downloads": {
+    "present": true,
+    "exists": true,
+    "path": "Data/Downloads.json",
+    "raw_bytes": 52,
+    "sha256": "6574f963ad659ee6ff1d4ac4506b96fda67d221a8ff6606272739418a9d2cc29",
+    "count": 0,
+    "completed_count": 0,
+    "titles": [],
+    "completed_titles": [],
+    "items": [],
+    "parse_error": null
+  },
+  "search_history": {
+    "present": true,
+    "exists": true,
+    "path": "Data/SearchHistory.json",
+    "raw_bytes": 52,
+    "sha256": "f98689344be233ebf3707523e8625ca91a58ade6a29246b6bcb5fc30e2a3487f",
+    "count": 0,
+    "keywords": [],
+    "items": [],
+    "parse_error": null
+  },
+  "recent_plays": {
+    "present": true,
+    "exists": true,
+    "path": "Data/RecentPlays.json",
+    "raw_bytes": 279,
+    "sha256": "1157b793c5d7f036bfbc98de401740d97c415d8432e622d154f2acaefb3966ee",
+    "count": 1,
+    "titles": [
+      "十年"
+    ],
+    "items": [
+      {
+        "id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "album": "黑白灰",
+        "duration": 205,
+        "platform": "qq"
+      }
+    ],
+    "parse_error": null
+  },
+  "recognize_history": {
+    "present": true,
+    "exists": true,
+    "path": "Data/RecognizeHistory.json",
+    "raw_bytes": 52,
+    "sha256": "058ab7139b4bfc93d2b93dd261b6315ea29bfca1b2cecdc352e96358594e4e4c",
+    "count": 0,
+    "titles": [],
+    "parse_error": null
+  },
+  "heartbeat": {
+    "present": true,
+    "exists": true,
+    "path": "Data/HeartbeatState.json",
+    "raw_bytes": 28778,
+    "sha256": "9e39da4c78f1416e16d88dbf1c2db3507068d5f072b78e3ac53d68f7cd529d32",
+    "events_count": 91,
+    "events": [
+      {
+        "index": 0,
+        "track_id": "qq_000J5T6B1GySI5",
+        "title": "聊表心意",
+        "artists": [
+          "薛之谦",
+          "刘惜君"
+        ],
+        "started_at": "2026-12-18T06:49:37+00:00",
+        "started_at_epoch": 819269377.195731,
+        "listened_seconds": 104.500264167,
+        "completed": false
+      },
+      {
+        "index": 1,
+        "track_id": "qq_000J5T6B1GySI5",
+        "title": "聊表心意",
+        "artists": [
+          "薛之谦",
+          "刘惜君"
+        ],
+        "started_at": "2026-12-18T06:49:37+00:00",
+        "started_at_epoch": 819269377.220071,
+        "listened_seconds": 175.000175504,
+        "completed": false
+      },
+      {
+        "index": 2,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:50:47+00:00",
+        "started_at_epoch": 819269447.975415,
+        "listened_seconds": 39.500231906,
+        "completed": false
+      },
+      {
+        "index": 3,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:51:28+00:00",
+        "started_at_epoch": 819269488.164824,
+        "listened_seconds": 10.503339492,
+        "completed": false
+      },
+      {
+        "index": 4,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:51:38+00:00",
+        "started_at_epoch": 819269498.981265,
+        "listened_seconds": 9.500242496,
+        "completed": false
+      },
+      {
+        "index": 5,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:51:48+00:00",
+        "started_at_epoch": 819269508.972584,
+        "listened_seconds": 9.50030076,
+        "completed": false
+      },
+      {
+        "index": 6,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:51:58+00:00",
+        "started_at_epoch": 819269518.901593,
+        "listened_seconds": 9.000218514,
+        "completed": false
+      },
+      {
+        "index": 7,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:52:08+00:00",
+        "started_at_epoch": 819269528.558928,
+        "listened_seconds": 8.500286964,
+        "completed": false
+      },
+      {
+        "index": 8,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:52:17+00:00",
+        "started_at_epoch": 819269537.708966,
+        "listened_seconds": 178.716,
+        "completed": true
+      },
+      {
+        "index": 9,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:58:54+00:00",
+        "started_at_epoch": 819269934.906338,
+        "listened_seconds": 23.500213876,
+        "completed": false
+      },
+      {
+        "index": 10,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T06:58:54+00:00",
+        "started_at_epoch": 819269934.925115,
+        "listened_seconds": 93.500114915,
+        "completed": false
+      },
+      {
+        "index": 11,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T07:00:05+00:00",
+        "started_at_epoch": 819270005.364114,
+        "listened_seconds": 39.000309027,
+        "completed": false
+      },
+      {
+        "index": 12,
+        "track_id": "qq_0029Zemv0kR1ur",
+        "title": "葡萄成熟时",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T07:00:44+00:00",
+        "started_at_epoch": 819270044.696638,
+        "listened_seconds": 12.000232366,
+        "completed": false
+      },
+      {
+        "index": 13,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T07:00:57+00:00",
+        "started_at_epoch": 819270057.228357,
+        "listened_seconds": 9.500186388,
+        "completed": false
+      },
+      {
+        "index": 14,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:01:07+00:00",
+        "started_at_epoch": 819270067.108607,
+        "listened_seconds": 10.500252394,
+        "completed": false
+      },
+      {
+        "index": 15,
+        "track_id": "qq_0039MnYb0qxYhV",
+        "title": "晴天",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:01:17+00:00",
+        "started_at_epoch": 819270077.946952,
+        "listened_seconds": 11.000180522,
+        "completed": false
+      },
+      {
+        "index": 16,
+        "track_id": "qq_001Qu4I30eVFYb",
+        "title": "演员",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T07:01:29+00:00",
+        "started_at_epoch": 819270089.199769,
+        "listened_seconds": 9.000242192,
+        "completed": false
+      },
+      {
+        "index": 17,
+        "track_id": "qq_004VBMk71TdUuR",
+        "title": "我好像在哪见过你",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T07:16:38+00:00",
+        "started_at_epoch": 819270998.788509,
+        "listened_seconds": 118.000120638,
+        "completed": false
+      },
+      {
+        "index": 18,
+        "track_id": "qq_004VBMk71TdUuR",
+        "title": "我好像在哪见过你",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T07:16:38+00:00",
+        "started_at_epoch": 819270998.810952,
+        "listened_seconds": 175.000261659,
+        "completed": false
+      },
+      {
+        "index": 19,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T07:17:36+00:00",
+        "started_at_epoch": 819271056.391024,
+        "listened_seconds": 32.500158982,
+        "completed": false
+      },
+      {
+        "index": 20,
+        "track_id": "kuwo_82372",
+        "title": "轨迹-《寻找周杰伦》电影主题曲",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:18:09+00:00",
+        "started_at_epoch": 819271089.351697,
+        "listened_seconds": 8.500208449,
+        "completed": false
+      },
+      {
+        "index": 21,
+        "track_id": "kuwo_118983",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦\\\\u0026Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:18:20+00:00",
+        "started_at_epoch": 819271100.10114,
+        "listened_seconds": 7.500165995,
+        "completed": false
+      },
+      {
+        "index": 22,
+        "track_id": "kuwo_228907",
+        "title": "夜的第七章",
+        "artists": [
+          "周杰伦\\\\u0026潘儿"
+        ],
+        "started_at": "2026-12-18T07:18:29+00:00",
+        "started_at_epoch": 819271109.850358,
+        "listened_seconds": 9.50020017,
+        "completed": false
+      },
+      {
+        "index": 23,
+        "track_id": "netease_400876427",
+        "title": "Try (Kung Fu Panda 3 Official Theme Song)",
+        "artists": [
+          "派伟俊",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:18:39+00:00",
+        "started_at_epoch": 819271119.777031,
+        "listened_seconds": 9.500280877,
+        "completed": false
+      },
+      {
+        "index": 24,
+        "track_id": "netease_210049",
+        "title": "布拉格广场",
+        "artists": [
+          "蔡依林",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:18:49+00:00",
+        "started_at_epoch": 819271129.790946,
+        "listened_seconds": 9.000235678,
+        "completed": false
+      },
+      {
+        "index": 25,
+        "track_id": "netease_1340897222",
+        "title": "薛之谦",
+        "artists": [
+          "万能音符（The Key)"
+        ],
+        "started_at": "2026-12-18T07:18:59+00:00",
+        "started_at_epoch": 819271139.392741,
+        "listened_seconds": 225.24081632653062,
+        "completed": true
+      },
+      {
+        "index": 26,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T07:22:44+00:00",
+        "started_at_epoch": 819271364.948046,
+        "listened_seconds": 178.716,
+        "completed": true
+      },
+      {
+        "index": 27,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T07:38:11+00:00",
+        "started_at_epoch": 819272291.932194,
+        "listened_seconds": 33.50025056,
+        "completed": false
+      },
+      {
+        "index": 28,
+        "track_id": "kuwo_157191563",
+        "title": "耗尽",
+        "artists": [
+          "薛之谦\\\\u0026郭聪明"
+        ],
+        "started_at": "2026-12-18T07:38:45+00:00",
+        "started_at_epoch": 819272325.974613,
+        "listened_seconds": 10.000169834,
+        "completed": false
+      },
+      {
+        "index": 29,
+        "track_id": "kuwo_71401253",
+        "title": "聊表心意",
+        "artists": [
+          "薛之谦\\\\u0026刘惜君"
+        ],
+        "started_at": "2026-12-18T07:38:56+00:00",
+        "started_at_epoch": 819272336.578305,
+        "listened_seconds": 9.00026716,
+        "completed": false
+      },
+      {
+        "index": 30,
+        "track_id": "kuwo_148392719",
+        "title": "小尖尖",
+        "artists": [
+          "韩红\\\\u0026薛之谦"
+        ],
+        "started_at": "2026-12-18T07:39:06+00:00",
+        "started_at_epoch": 819272346.184517,
+        "listened_seconds": 9.500246542,
+        "completed": false
+      },
+      {
+        "index": 31,
+        "track_id": "kuwo_82372",
+        "title": "轨迹-《寻找周杰伦》电影主题曲",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:39:15+00:00",
+        "started_at_epoch": 819272355.95652,
+        "listened_seconds": 10.000214506,
+        "completed": false
+      },
+      {
+        "index": 32,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:39:26+00:00",
+        "started_at_epoch": 819272366.604648,
+        "listened_seconds": 10.000192018,
+        "completed": false
+      },
+      {
+        "index": 33,
+        "track_id": "qq_0029Zemv0kR1ur",
+        "title": "葡萄成熟时",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T07:42:00+00:00",
+        "started_at_epoch": 819272520.252906,
+        "listened_seconds": 50.500192862,
+        "completed": false
+      },
+      {
+        "index": 34,
+        "track_id": "qq_0029Zemv0kR1ur",
+        "title": "葡萄成熟时",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T07:42:00+00:00",
+        "started_at_epoch": 819272520.268626,
+        "listened_seconds": 86.500158442,
+        "completed": false
+      },
+      {
+        "index": 35,
+        "track_id": "qq_00437emq3nh4Dl",
+        "title": "梦中的婚礼 (经典钢琴版)",
+        "artists": [
+          "dylanf"
+        ],
+        "started_at": "2026-12-18T07:42:36+00:00",
+        "started_at_epoch": 819272556.585049,
+        "listened_seconds": 33.50021854,
+        "completed": false
+      },
+      {
+        "index": 36,
+        "track_id": "kuwo_82372",
+        "title": "轨迹-《寻找周杰伦》电影主题曲",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:43:10+00:00",
+        "started_at_epoch": 819272590.453338,
+        "listened_seconds": 10.500244232,
+        "completed": false
+      },
+      {
+        "index": 37,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:43:21+00:00",
+        "started_at_epoch": 819272601.221074,
+        "listened_seconds": 10.000189557,
+        "completed": false
+      },
+      {
+        "index": 38,
+        "track_id": "netease_400876427",
+        "title": "Try (Kung Fu Panda 3 Official Theme Song)",
+        "artists": [
+          "派伟俊",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:43:31+00:00",
+        "started_at_epoch": 819272611.698493,
+        "listened_seconds": 9.50020619,
+        "completed": false
+      },
+      {
+        "index": 39,
+        "track_id": "kuwo_228907",
+        "title": "夜的第七章",
+        "artists": [
+          "周杰伦\\\\u0026潘儿"
+        ],
+        "started_at": "2026-12-18T07:43:41+00:00",
+        "started_at_epoch": 819272621.508416,
+        "listened_seconds": 9.500204797,
+        "completed": false
+      },
+      {
+        "index": 40,
+        "track_id": "netease_210049",
+        "title": "布拉格广场",
+        "artists": [
+          "蔡依林",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:43:51+00:00",
+        "started_at_epoch": 819272631.312785,
+        "listened_seconds": 9.000162467,
+        "completed": false
+      },
+      {
+        "index": 41,
+        "track_id": "qq_004VBMk71TdUuR",
+        "title": "我好像在哪见过你",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T07:45:26+00:00",
+        "started_at_epoch": 819272726.952943,
+        "listened_seconds": 42.826771713,
+        "completed": false
+      },
+      {
+        "index": 42,
+        "track_id": "qq_004VBMk71TdUuR",
+        "title": "我好像在哪见过你",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T07:47:01+00:00",
+        "started_at_epoch": 819272821.144844,
+        "listened_seconds": 71.000272912,
+        "completed": false
+      },
+      {
+        "index": 43,
+        "track_id": "qq_004VBMk71TdUuR",
+        "title": "我好像在哪见过你",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T07:47:01+00:00",
+        "started_at_epoch": 819272821.166833,
+        "listened_seconds": 91.000218952,
+        "completed": false
+      },
+      {
+        "index": 44,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T07:47:21+00:00",
+        "started_at_epoch": 819272841.665138,
+        "listened_seconds": 49.000206126,
+        "completed": false
+      },
+      {
+        "index": 45,
+        "track_id": "kuwo_82372",
+        "title": "轨迹-《寻找周杰伦》电影主题曲",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:48:10+00:00",
+        "started_at_epoch": 819272890.99481,
+        "listened_seconds": 30.500267987,
+        "completed": false
+      },
+      {
+        "index": 46,
+        "track_id": "netease_157588",
+        "title": "你比从前快乐",
+        "artists": [
+          "吴宗宪"
+        ],
+        "started_at": "2026-12-18T07:50:41+00:00",
+        "started_at_epoch": 819273041.60192,
+        "listened_seconds": 44.500225877,
+        "completed": false
+      },
+      {
+        "index": 47,
+        "track_id": "netease_157588",
+        "title": "你比从前快乐",
+        "artists": [
+          "吴宗宪"
+        ],
+        "started_at": "2026-12-18T07:50:41+00:00",
+        "started_at_epoch": 819273041.616228,
+        "listened_seconds": 72.000178155,
+        "completed": false
+      },
+      {
+        "index": 48,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:54:27+00:00",
+        "started_at_epoch": 819273267.031076,
+        "listened_seconds": 87.500282349,
+        "completed": false
+      },
+      {
+        "index": 49,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:55:35+00:00",
+        "started_at_epoch": 819273335.897861,
+        "listened_seconds": 133.000251824,
+        "completed": false
+      },
+      {
+        "index": 50,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T07:55:35+00:00",
+        "started_at_epoch": 819273335.916852,
+        "listened_seconds": 153.000249943,
+        "completed": false
+      },
+      {
+        "index": 51,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T07:55:56+00:00",
+        "started_at_epoch": 819273356.394866,
+        "listened_seconds": 49.000163637,
+        "completed": false
+      },
+      {
+        "index": 52,
+        "track_id": "netease_400876427",
+        "title": "Try (Kung Fu Panda 3 Official Theme Song)",
+        "artists": [
+          "派伟俊",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:56:45+00:00",
+        "started_at_epoch": 819273405.781488,
+        "listened_seconds": 29.500148231,
+        "completed": false
+      },
+      {
+        "index": 53,
+        "track_id": "netease_157588",
+        "title": "你比从前快乐",
+        "artists": [
+          "吴宗宪"
+        ],
+        "started_at": "2026-12-18T07:58:23+00:00",
+        "started_at_epoch": 819273503.909923,
+        "listened_seconds": 45.000184282,
+        "completed": false
+      },
+      {
+        "index": 54,
+        "track_id": "netease_157588",
+        "title": "你比从前快乐",
+        "artists": [
+          "吴宗宪"
+        ],
+        "started_at": "2026-12-18T07:58:23+00:00",
+        "started_at_epoch": 819273503.919973,
+        "listened_seconds": 72.500283699,
+        "completed": false
+      },
+      {
+        "index": 55,
+        "track_id": "kuwo_82372",
+        "title": "轨迹-《寻找周杰伦》电影主题曲",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T07:58:51+00:00",
+        "started_at_epoch": 819273531.782605,
+        "listened_seconds": 15.000221895,
+        "completed": false
+      },
+      {
+        "index": 56,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T09:57:48+00:00",
+        "started_at_epoch": 819280668.789293,
+        "listened_seconds": 63.00019327,
+        "completed": false
+      },
+      {
+        "index": 57,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T09:58:40+00:00",
+        "started_at_epoch": 819280720.242121,
+        "listened_seconds": 100.000128914,
+        "completed": false
+      },
+      {
+        "index": 58,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T09:59:30+00:00",
+        "started_at_epoch": 819280770.200081,
+        "listened_seconds": 136.000237546,
+        "completed": false
+      },
+      {
+        "index": 59,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T10:01:02+00:00",
+        "started_at_epoch": 819280862.922435,
+        "listened_seconds": 172.500254361,
+        "completed": false
+      },
+      {
+        "index": 60,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T10:01:02+00:00",
+        "started_at_epoch": 819280862.941851,
+        "listened_seconds": 193.000217353,
+        "completed": false
+      },
+      {
+        "index": 61,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T10:09:48+00:00",
+        "started_at_epoch": 819281388.947084,
+        "listened_seconds": 182.000206892,
+        "completed": false
+      },
+      {
+        "index": 62,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T10:09:48+00:00",
+        "started_at_epoch": 819281388.9782,
+        "listened_seconds": 202.000266529,
+        "completed": true
+      },
+      {
+        "index": 63,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T10:10:09+00:00",
+        "started_at_epoch": 819281409.227198,
+        "listened_seconds": 205.44,
+        "completed": true
+      },
+      {
+        "index": 64,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T10:17:42+00:00",
+        "started_at_epoch": 819281862.558167,
+        "listened_seconds": 205.44,
+        "completed": true
+      },
+      {
+        "index": 65,
+        "track_id": "netease_209917",
+        "title": "海盗",
+        "artists": [
+          "蔡依林",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T10:21:08+00:00",
+        "started_at_epoch": 819282068.379119,
+        "listened_seconds": 277.3812244897959,
+        "completed": true
+      },
+      {
+        "index": 66,
+        "track_id": "kuwo_82372",
+        "title": "轨迹-《寻找周杰伦》电影主题曲",
+        "artists": [
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T10:25:46+00:00",
+        "started_at_epoch": 819282346.201527,
+        "listened_seconds": 326.84408163265306,
+        "completed": true
+      },
+      {
+        "index": 67,
+        "track_id": "kugou_90e34f0c582168e7ea857915771ab220",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦",
+          "Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T10:31:13+00:00",
+        "started_at_epoch": 819282673.552612,
+        "listened_seconds": 252.12081632653062,
+        "completed": true
+      },
+      {
+        "index": 68,
+        "track_id": "netease_400876427",
+        "title": "Try (Kung Fu Panda 3 Official Theme Song)",
+        "artists": [
+          "派伟俊",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T10:35:26+00:00",
+        "started_at_epoch": 819282926.136454,
+        "listened_seconds": 240.33959183673468,
+        "completed": true
+      },
+      {
+        "index": 69,
+        "track_id": "qq_004VBMk71TdUuR",
+        "title": "我好像在哪见过你",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T10:39:26+00:00",
+        "started_at_epoch": 819283166.938194,
+        "listened_seconds": 279.18367346938777,
+        "completed": true
+      },
+      {
+        "index": 70,
+        "track_id": "qq_000J5T6B1GySI5",
+        "title": "聊表心意",
+        "artists": [
+          "薛之谦",
+          "刘惜君"
+        ],
+        "started_at": "2026-12-18T10:44:06+00:00",
+        "started_at_epoch": 819283446.568129,
+        "listened_seconds": 317.42587301587304,
+        "completed": true
+      },
+      {
+        "index": 71,
+        "track_id": "qq_0029Zemv0kR1ur",
+        "title": "葡萄成熟时",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T10:49:24+00:00",
+        "started_at_epoch": 819283764.431682,
+        "listened_seconds": 277.0677551020408,
+        "completed": true
+      },
+      {
+        "index": 72,
+        "track_id": "netease_210049",
+        "title": "布拉格广场",
+        "artists": [
+          "蔡依林",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T10:54:02+00:00",
+        "started_at_epoch": 819284042.013818,
+        "listened_seconds": 294.62204081632655,
+        "completed": true
+      },
+      {
+        "index": 73,
+        "track_id": "kuwo_228907",
+        "title": "夜的第七章",
+        "artists": [
+          "周杰伦\\\\u0026潘儿"
+        ],
+        "started_at": "2026-12-18T10:58:57+00:00",
+        "started_at_epoch": 819284337.096832,
+        "listened_seconds": 223.0465306122449,
+        "completed": true
+      },
+      {
+        "index": 74,
+        "track_id": "kuwo_118983",
+        "title": "珊瑚海",
+        "artists": [
+          "周杰伦\\\\u0026Lara梁心颐"
+        ],
+        "started_at": "2026-12-18T11:02:40+00:00",
+        "started_at_epoch": 819284560.660354,
+        "listened_seconds": 255.41950113378684,
+        "completed": true
+      },
+      {
+        "index": 75,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T11:14:35+00:00",
+        "started_at_epoch": 819285275.313353,
+        "listened_seconds": 143.00019623,
+        "completed": false
+      },
+      {
+        "index": 76,
+        "track_id": "netease_400876427",
+        "title": "Try (Kung Fu Panda 3 Official Theme Song)",
+        "artists": [
+          "派伟俊",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T11:16:58+00:00",
+        "started_at_epoch": 819285418.837473,
+        "listened_seconds": 16.000216865,
+        "completed": false
+      },
+      {
+        "index": 77,
+        "track_id": "netease_210049",
+        "title": "布拉格广场",
+        "artists": [
+          "蔡依林",
+          "周杰伦"
+        ],
+        "started_at": "2026-12-18T11:17:15+00:00",
+        "started_at_epoch": 819285435.133453,
+        "listened_seconds": 294.62204081632655,
+        "completed": true
+      },
+      {
+        "index": 78,
+        "track_id": "qq_001Qu4I30eVFYb",
+        "title": "演员",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T11:23:28+00:00",
+        "started_at_epoch": 819285808.811577,
+        "listened_seconds": 40.500125868,
+        "completed": false
+      },
+      {
+        "index": 79,
+        "track_id": "qq_001Qu4I30eVFYb",
+        "title": "演员",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T11:31:10+00:00",
+        "started_at_epoch": 819286270.382265,
+        "listened_seconds": 73.500158589,
+        "completed": false
+      },
+      {
+        "index": 80,
+        "track_id": "qq_001Qu4I30eVFYb",
+        "title": "演员",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T11:32:25+00:00",
+        "started_at_epoch": 819286345.536175,
+        "listened_seconds": 95.500318819,
+        "completed": false
+      },
+      {
+        "index": 81,
+        "track_id": "qq_001Qu4I30eVFYb",
+        "title": "演员",
+        "artists": [
+          "薛之谦"
+        ],
+        "started_at": "2026-12-18T11:32:26+00:00",
+        "started_at_epoch": 819286346.192917,
+        "listened_seconds": 143.500240102,
+        "completed": false
+      },
+      {
+        "index": 82,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T11:33:14+00:00",
+        "started_at_epoch": 819286394.848475,
+        "listened_seconds": 205.44,
+        "completed": true
+      },
+      {
+        "index": 83,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T11:44:48+00:00",
+        "started_at_epoch": 819287088.751182,
+        "listened_seconds": 86.50011673,
+        "completed": false
+      },
+      {
+        "index": 84,
+        "track_id": "netease_5257138",
+        "title": "屋顶",
+        "artists": [
+          "周杰伦",
+          "温岚",
+          "吴宗宪"
+        ],
+        "started_at": "2026-12-18T11:46:15+00:00",
+        "started_at_epoch": 819287175.540536,
+        "listened_seconds": 14.500137976,
+        "completed": false
+      },
+      {
+        "index": 85,
+        "track_id": "qq_000kvjtn3omcIP",
+        "title": "三暝三日",
+        "artists": [
+          "吴宗宪"
+        ],
+        "started_at": "2026-12-18T11:46:30+00:00",
+        "started_at_epoch": 819287190.53265,
+        "listened_seconds": 252.13299319727892,
+        "completed": true
+      },
+      {
+        "index": 86,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T12:10:39+00:00",
+        "started_at_epoch": 819288639.298453,
+        "listened_seconds": 99.500206508,
+        "completed": false
+      },
+      {
+        "index": 87,
+        "track_id": "kuwo_80568",
+        "title": "窗外",
+        "artists": [
+          "吴宗宪\\\\u0026冯玮君"
+        ],
+        "started_at": "2026-12-18T12:12:19+00:00",
+        "started_at_epoch": 819288739.276288,
+        "listened_seconds": 21.000229847,
+        "completed": false
+      },
+      {
+        "index": 88,
+        "track_id": "kuwo_153074",
+        "title": "屋顶",
+        "artists": [
+          "吴宗宪\\\\u0026温岚"
+        ],
+        "started_at": "2026-12-18T12:12:40+00:00",
+        "started_at_epoch": 819288760.944146,
+        "listened_seconds": 322.66448979591837,
+        "completed": true
+      },
+      {
+        "index": 89,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-18T13:40:06+00:00",
+        "started_at_epoch": 819294006.974109,
+        "listened_seconds": 52.354456712,
+        "completed": false
+      },
+      {
+        "index": 90,
+        "track_id": "qq_001OyHbk2MSIi4",
+        "title": "十年",
+        "artists": [
+          "陈奕迅"
+        ],
+        "started_at": "2026-12-19T03:32:22+00:00",
+        "started_at_epoch": 819343942.415548,
+        "listened_seconds": 59.602869754,
+        "completed": false
+      }
+    ],
+    "events_completed_count": 20,
+    "events_incomplete_count": 71,
+    "disliked_songs": [],
+    "disliked_songs_count": 0,
+    "disliked_artists": [],
+    "disliked_artists_count": 0,
+    "parse_error": null
+  },
+  "playback_snapshot": {
+    "present": true,
+    "exists": true,
+    "path": "Data/PlaybackSnapshot.json",
+    "raw_bytes": 1314,
+    "sha256": "e55f0649b85eb822762acbdeb3d66234b2d989db64f9894ce327fef63e474c48",
+    "mode": "repeatAll",
+    "origin": "favorites",
+    "index": 0,
+    "item_count": 5,
+    "titles": [
+      "十年",
+      "江南",
+      "光年之外",
+      "晴天",
+      "你比从前快乐"
+    ],
+    "item_ids": [
+      "qq_001OyHbk2MSIi4",
+      "qq_004TXEXY2G2c7C",
+      "qq_002E3MtF0IAMMY",
+      "qq_0039MnYb0qxYhV",
+      "netease_157588"
+    ],
+    "position": 59.60166666666667,
+    "duration": 205.4530612244898,
+    "completed_naturally": false,
+    "parse_error": null
+  },
+  "sleep_presets": {
+    "present": false,
+    "exists": false,
+    "path": "Data/SleepPresets.json",
+    "raw_bytes": null,
+    "sha256": null,
+    "count": 0,
+    "custom_count": 0,
+    "names": [],
+    "non_custom_ids": [],
+    "presets": [],
+    "parse_error": null
+  },
+  "sleep_presets_backup": {
+    "present": false,
+    "exists": false,
+    "path": "Data/SleepPresets.json.bak",
+    "raw_bytes": null,
+    "sha256": null,
+    "count": 0,
+    "custom_count": 0,
+    "names": [],
+    "non_custom_ids": [],
+    "presets": [],
+    "parse_error": null
+  },
+  "sleep_assets": {
+    "downloads": {
+      "path": "/Library/Application Support/SleepSounds",
+      "area": "downloads",
+      "present": true,
+      "exists": true,
+      "readable": true,
+      "missing": false,
+      "unreadable": false,
+      "count": 84,
+      "audio_count": 84,
+      "audio_bytes": 108129987,
+      "bytes": 108129987,
+      "extensions": {
+        ".mp3": 81,
+        ".wav": 3
+      },
+      "files": [
+        {
+          "name": "airplane.mp3",
+          "bytes": 840264,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "airplane",
+          "is_dir": false
+        },
+        {
+          "name": "airport.mp3",
+          "bytes": 4501440,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "airport",
+          "is_dir": false
+        },
+        {
+          "name": "ambulance-siren.mp3",
+          "bytes": 337224,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "ambulance-siren",
+          "is_dir": false
+        },
+        {
+          "name": "beehive.mp3",
+          "bytes": 978816,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "beehive",
+          "is_dir": false
+        },
+        {
+          "name": "birds.mp3",
+          "bytes": 2059536,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "birds",
+          "is_dir": false
+        },
+        {
+          "name": "boiling-water.mp3",
+          "bytes": 526603,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "boiling-water",
+          "is_dir": false
+        },
+        {
+          "name": "brown-noise.wav",
+          "bytes": 913096,
+          "ext": ".wav",
+          "playable": true,
+          "known_id": "brown-noise",
+          "is_dir": false
+        },
+        {
+          "name": "bubbles.mp3",
+          "bytes": 102912,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "bubbles",
+          "is_dir": false
+        },
+        {
+          "name": "busy-street.mp3",
+          "bytes": 2328744,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "busy-street",
+          "is_dir": false
+        },
+        {
+          "name": "cafe.mp3",
+          "bytes": 1776720,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "cafe",
+          "is_dir": false
+        },
+        {
+          "name": "campfire.mp3",
+          "bytes": 3245619,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "campfire",
+          "is_dir": false
+        },
+        {
+          "name": "carousel.mp3",
+          "bytes": 2326344,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "carousel",
+          "is_dir": false
+        },
+        {
+          "name": "cat-purring.mp3",
+          "bytes": 450384,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "cat-purring",
+          "is_dir": false
+        },
+        {
+          "name": "ceiling-fan.mp3",
+          "bytes": 179273,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "ceiling-fan",
+          "is_dir": false
+        },
+        {
+          "name": "chickens.mp3",
+          "bytes": 5017248,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "chickens",
+          "is_dir": false
+        },
+        {
+          "name": "church.mp3",
+          "bytes": 772224,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "church",
+          "is_dir": false
+        },
+        {
+          "name": "clock.mp3",
+          "bytes": 90674,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "clock",
+          "is_dir": false
+        },
+        {
+          "name": "construction-site.mp3",
+          "bytes": 1571208,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "construction-site",
+          "is_dir": false
+        },
+        {
+          "name": "cows.mp3",
+          "bytes": 557928,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "cows",
+          "is_dir": false
+        },
+        {
+          "name": "crickets.mp3",
+          "bytes": 2841144,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "crickets",
+          "is_dir": false
+        },
+        {
+          "name": "crowd.mp3",
+          "bytes": 610200,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "crowd",
+          "is_dir": false
+        },
+        {
+          "name": "crowded-bar.mp3",
+          "bytes": 855192,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "crowded-bar",
+          "is_dir": false
+        },
+        {
+          "name": "crows.mp3",
+          "bytes": 775776,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "crows",
+          "is_dir": false
+        },
+        {
+          "name": "dog-barking.mp3",
+          "bytes": 226488,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "dog-barking",
+          "is_dir": false
+        },
+        {
+          "name": "droplets.mp3",
+          "bytes": 798168,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "droplets",
+          "is_dir": false
+        },
+        {
+          "name": "dryer.mp3",
+          "bytes": 136692,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "dryer",
+          "is_dir": false
+        },
+        {
+          "name": "fireworks.mp3",
+          "bytes": 581400,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "fireworks",
+          "is_dir": false
+        },
+        {
+          "name": "frog.mp3",
+          "bytes": 1572960,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "frog",
+          "is_dir": false
+        },
+        {
+          "name": "heavy-rain.mp3",
+          "bytes": 541741,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "heavy-rain",
+          "is_dir": false
+        },
+        {
+          "name": "highway.mp3",
+          "bytes": 1671552,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "highway",
+          "is_dir": false
+        },
+        {
+          "name": "horse-gallop.mp3",
+          "bytes": 169968,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "horse-gallop",
+          "is_dir": false
+        },
+        {
+          "name": "howling-wind.mp3",
+          "bytes": 522840,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "howling-wind",
+          "is_dir": false
+        },
+        {
+          "name": "inside-a-train.mp3",
+          "bytes": 1441920,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "inside-a-train",
+          "is_dir": false
+        },
+        {
+          "name": "jungle.mp3",
+          "bytes": 4077048,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "jungle",
+          "is_dir": false
+        },
+        {
+          "name": "keyboard.mp3",
+          "bytes": 388702,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "keyboard",
+          "is_dir": false
+        },
+        {
+          "name": "laboratory.mp3",
+          "bytes": 384384,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "laboratory",
+          "is_dir": false
+        },
+        {
+          "name": "laundry-room.mp3",
+          "bytes": 737186,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "laundry-room",
+          "is_dir": false
+        },
+        {
+          "name": "library.mp3",
+          "bytes": 3825455,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "library",
+          "is_dir": false
+        },
+        {
+          "name": "light-rain.mp3",
+          "bytes": 3775087,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "light-rain",
+          "is_dir": false
+        },
+        {
+          "name": "morse-code.mp3",
+          "bytes": 228312,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "morse-code",
+          "is_dir": false
+        },
+        {
+          "name": "night-village.mp3",
+          "bytes": 2282322,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "night-village",
+          "is_dir": false
+        },
+        {
+          "name": "office.mp3",
+          "bytes": 1965408,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "office",
+          "is_dir": false
+        },
+        {
+          "name": "owl.mp3",
+          "bytes": 97309,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "owl",
+          "is_dir": false
+        },
+        {
+          "name": "paper.mp3",
+          "bytes": 156480,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "paper",
+          "is_dir": false
+        },
+        {
+          "name": "pink-noise.wav",
+          "bytes": 1676972,
+          "ext": ".wav",
+          "playable": true,
+          "known_id": "pink-noise",
+          "is_dir": false
+        },
+        {
+          "name": "rain-on-car-roof.mp3",
+          "bytes": 245005,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "rain-on-car-roof",
+          "is_dir": false
+        },
+        {
+          "name": "rain-on-leaves.mp3",
+          "bytes": 697080,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "rain-on-leaves",
+          "is_dir": false
+        },
+        {
+          "name": "rain-on-tent.mp3",
+          "bytes": 1494072,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "rain-on-tent",
+          "is_dir": false
+        },
+        {
+          "name": "rain-on-umbrella.mp3",
+          "bytes": 1040122,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "rain-on-umbrella",
+          "is_dir": false
+        },
+        {
+          "name": "rain-on-window.mp3",
+          "bytes": 838145,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "rain-on-window",
+          "is_dir": false
+        },
+        {
+          "name": "restaurant.mp3",
+          "bytes": 3552736,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "restaurant",
+          "is_dir": false
+        },
+        {
+          "name": "river.mp3",
+          "bytes": 3895214,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "river",
+          "is_dir": false
+        },
+        {
+          "name": "road.mp3",
+          "bytes": 1548480,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "road",
+          "is_dir": false
+        },
+        {
+          "name": "rowing-boat.mp3",
+          "bytes": 597072,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "rowing-boat",
+          "is_dir": false
+        },
+        {
+          "name": "sailboat.mp3",
+          "bytes": 2186472,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "sailboat",
+          "is_dir": false
+        },
+        {
+          "name": "seagulls.mp3",
+          "bytes": 519900,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "seagulls",
+          "is_dir": false
+        },
+        {
+          "name": "sheep.mp3",
+          "bytes": 716640,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "sheep",
+          "is_dir": false
+        },
+        {
+          "name": "singing-bowl.mp3",
+          "bytes": 431808,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "singing-bowl",
+          "is_dir": false
+        },
+        {
+          "name": "slide-projector.mp3",
+          "bytes": 1888392,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "slide-projector",
+          "is_dir": false
+        },
+        {
+          "name": "submarine.mp3",
+          "bytes": 696408,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "submarine",
+          "is_dir": false
+        },
+        {
+          "name": "subway-station.mp3",
+          "bytes": 2243112,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "subway-station",
+          "is_dir": false
+        },
+        {
+          "name": "supermarket.mp3",
+          "bytes": 2315472,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "supermarket",
+          "is_dir": false
+        },
+        {
+          "name": "temple.mp3",
+          "bytes": 1558056,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "temple",
+          "is_dir": false
+        },
+        {
+          "name": "thunder.mp3",
+          "bytes": 2193449,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "thunder",
+          "is_dir": false
+        },
+        {
+          "name": "traffic.mp3",
+          "bytes": 452324,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "traffic",
+          "is_dir": false
+        },
+        {
+          "name": "train.mp3",
+          "bytes": 1277043,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "train",
+          "is_dir": false
+        },
+        {
+          "name": "tuning-radio.mp3",
+          "bytes": 769551,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "tuning-radio",
+          "is_dir": false
+        },
+        {
+          "name": "typewriter.mp3",
+          "bytes": 341160,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "typewriter",
+          "is_dir": false
+        },
+        {
+          "name": "underwater.mp3",
+          "bytes": 526008,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "underwater",
+          "is_dir": false
+        },
+        {
+          "name": "vinyl-effect.mp3",
+          "bytes": 1556698,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "vinyl-effect",
+          "is_dir": false
+        },
+        {
+          "name": "walk-in-snow.mp3",
+          "bytes": 925248,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "walk-in-snow",
+          "is_dir": false
+        },
+        {
+          "name": "walk-on-gravel.mp3",
+          "bytes": 1148568,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "walk-on-gravel",
+          "is_dir": false
+        },
+        {
+          "name": "walk-on-leaves.mp3",
+          "bytes": 310632,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "walk-on-leaves",
+          "is_dir": false
+        },
+        {
+          "name": "washing-machine.mp3",
+          "bytes": 191760,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "washing-machine",
+          "is_dir": false
+        },
+        {
+          "name": "waterfall.mp3",
+          "bytes": 551904,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "waterfall",
+          "is_dir": false
+        },
+        {
+          "name": "waves.mp3",
+          "bytes": 2347690,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "waves",
+          "is_dir": false
+        },
+        {
+          "name": "whale.mp3",
+          "bytes": 360552,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "whale",
+          "is_dir": false
+        },
+        {
+          "name": "white-noise.wav",
+          "bytes": 1676232,
+          "ext": ".wav",
+          "playable": true,
+          "known_id": "white-noise",
+          "is_dir": false
+        },
+        {
+          "name": "wind-chimes.mp3",
+          "bytes": 2255187,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "wind-chimes",
+          "is_dir": false
+        },
+        {
+          "name": "wind-in-trees.mp3",
+          "bytes": 1294948,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "wind-in-trees",
+          "is_dir": false
+        },
+        {
+          "name": "wind.mp3",
+          "bytes": 1606823,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "wind",
+          "is_dir": false
+        },
+        {
+          "name": "windshield-wipers.mp3",
+          "bytes": 207528,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "windshield-wipers",
+          "is_dir": false
+        },
+        {
+          "name": "wolf.mp3",
+          "bytes": 587749,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "wolf",
+          "is_dir": false
+        },
+        {
+          "name": "woodpecker.mp3",
+          "bytes": 167784,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": "woodpecker",
+          "is_dir": false
+        }
+      ],
+      "audio_names": [
+        "airplane.mp3",
+        "airport.mp3",
+        "ambulance-siren.mp3",
+        "beehive.mp3",
+        "birds.mp3",
+        "boiling-water.mp3",
+        "brown-noise.wav",
+        "bubbles.mp3",
+        "busy-street.mp3",
+        "cafe.mp3",
+        "campfire.mp3",
+        "carousel.mp3",
+        "cat-purring.mp3",
+        "ceiling-fan.mp3",
+        "chickens.mp3",
+        "church.mp3",
+        "clock.mp3",
+        "construction-site.mp3",
+        "cows.mp3",
+        "crickets.mp3",
+        "crowd.mp3",
+        "crowded-bar.mp3",
+        "crows.mp3",
+        "dog-barking.mp3",
+        "droplets.mp3",
+        "dryer.mp3",
+        "fireworks.mp3",
+        "frog.mp3",
+        "heavy-rain.mp3",
+        "highway.mp3",
+        "horse-gallop.mp3",
+        "howling-wind.mp3",
+        "inside-a-train.mp3",
+        "jungle.mp3",
+        "keyboard.mp3",
+        "laboratory.mp3",
+        "laundry-room.mp3",
+        "library.mp3",
+        "light-rain.mp3",
+        "morse-code.mp3",
+        "night-village.mp3",
+        "office.mp3",
+        "owl.mp3",
+        "paper.mp3",
+        "pink-noise.wav",
+        "rain-on-car-roof.mp3",
+        "rain-on-leaves.mp3",
+        "rain-on-tent.mp3",
+        "rain-on-umbrella.mp3",
+        "rain-on-window.mp3",
+        "restaurant.mp3",
+        "river.mp3",
+        "road.mp3",
+        "rowing-boat.mp3",
+        "sailboat.mp3",
+        "seagulls.mp3",
+        "sheep.mp3",
+        "singing-bowl.mp3",
+        "slide-projector.mp3",
+        "submarine.mp3",
+        "subway-station.mp3",
+        "supermarket.mp3",
+        "temple.mp3",
+        "thunder.mp3",
+        "traffic.mp3",
+        "train.mp3",
+        "tuning-radio.mp3",
+        "typewriter.mp3",
+        "underwater.mp3",
+        "vinyl-effect.mp3",
+        "walk-in-snow.mp3",
+        "walk-on-gravel.mp3",
+        "walk-on-leaves.mp3",
+        "washing-machine.mp3",
+        "waterfall.mp3",
+        "waves.mp3",
+        "whale.mp3",
+        "white-noise.wav",
+        "wind-chimes.mp3",
+        "wind-in-trees.mp3",
+        "wind.mp3",
+        "windshield-wipers.mp3",
+        "wolf.mp3",
+        "woodpecker.mp3"
+      ],
+      "known_audio_names": [
+        "airplane.mp3",
+        "airport.mp3",
+        "ambulance-siren.mp3",
+        "beehive.mp3",
+        "birds.mp3",
+        "boiling-water.mp3",
+        "brown-noise.wav",
+        "bubbles.mp3",
+        "busy-street.mp3",
+        "cafe.mp3",
+        "campfire.mp3",
+        "carousel.mp3",
+        "cat-purring.mp3",
+        "ceiling-fan.mp3",
+        "chickens.mp3",
+        "church.mp3",
+        "clock.mp3",
+        "construction-site.mp3",
+        "cows.mp3",
+        "crickets.mp3",
+        "crowd.mp3",
+        "crowded-bar.mp3",
+        "crows.mp3",
+        "dog-barking.mp3",
+        "droplets.mp3",
+        "dryer.mp3",
+        "fireworks.mp3",
+        "frog.mp3",
+        "heavy-rain.mp3",
+        "highway.mp3",
+        "horse-gallop.mp3",
+        "howling-wind.mp3",
+        "inside-a-train.mp3",
+        "jungle.mp3",
+        "keyboard.mp3",
+        "laboratory.mp3",
+        "laundry-room.mp3",
+        "library.mp3",
+        "light-rain.mp3",
+        "morse-code.mp3",
+        "night-village.mp3",
+        "office.mp3",
+        "owl.mp3",
+        "paper.mp3",
+        "pink-noise.wav",
+        "rain-on-car-roof.mp3",
+        "rain-on-leaves.mp3",
+        "rain-on-tent.mp3",
+        "rain-on-umbrella.mp3",
+        "rain-on-window.mp3",
+        "restaurant.mp3",
+        "river.mp3",
+        "road.mp3",
+        "rowing-boat.mp3",
+        "sailboat.mp3",
+        "seagulls.mp3",
+        "sheep.mp3",
+        "singing-bowl.mp3",
+        "slide-projector.mp3",
+        "submarine.mp3",
+        "subway-station.mp3",
+        "supermarket.mp3",
+        "temple.mp3",
+        "thunder.mp3",
+        "traffic.mp3",
+        "train.mp3",
+        "tuning-radio.mp3",
+        "typewriter.mp3",
+        "underwater.mp3",
+        "vinyl-effect.mp3",
+        "walk-in-snow.mp3",
+        "walk-on-gravel.mp3",
+        "walk-on-leaves.mp3",
+        "washing-machine.mp3",
+        "waterfall.mp3",
+        "waves.mp3",
+        "whale.mp3",
+        "white-noise.wav",
+        "wind-chimes.mp3",
+        "wind-in-trees.mp3",
+        "wind.mp3",
+        "windshield-wipers.mp3",
+        "wolf.mp3",
+        "woodpecker.mp3"
+      ],
+      "unknown_audio": [],
+      "other_files": [],
+      "stat_errors": []
+    },
+    "cache": {
+      "path": "/Library/Caches/SleepSounds",
+      "area": "cache",
+      "present": true,
+      "exists": true,
+      "readable": true,
+      "missing": false,
+      "unreadable": false,
+      "count": 3,
+      "audio_count": 3,
+      "audio_bytes": 4266300,
+      "bytes": 4266300,
+      "extensions": {
+        ".mp3": 3
+      },
+      "files": [
+        {
+          "name": "brown-noise.mp3",
+          "bytes": 913096,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": null,
+          "is_dir": false
+        },
+        {
+          "name": "pink-noise.mp3",
+          "bytes": 1676972,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": null,
+          "is_dir": false
+        },
+        {
+          "name": "white-noise.mp3",
+          "bytes": 1676232,
+          "ext": ".mp3",
+          "playable": true,
+          "known_id": null,
+          "is_dir": false
+        }
+      ],
+      "audio_names": [
+        "brown-noise.mp3",
+        "pink-noise.mp3",
+        "white-noise.mp3"
+      ],
+      "known_audio_names": [],
+      "unknown_audio": [
+        "brown-noise.mp3",
+        "pink-noise.mp3",
+        "white-noise.mp3"
+      ],
+      "other_files": [],
+      "stat_errors": []
+    }
+  },
+  "legacy": {
+    "downloads_present": true,
+    "downloads_bytes": 1005858,
+    "downloads_sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b",
+    "legacy_record_count": 688,
+    "file_counts": {
+      "Download/Music": 688,
+      "Download/Cover": 688,
+      "Download/Lyrics": 671
+    },
+    "parse_error": null
+  },
+  "caches": {
+    "discover": {
+      "path": "/Library/Caches/Discover",
+      "present": true,
+      "file_count": 10,
+      "files": [
+        "bili-chart-459.json",
+        "bili-periods-hot.json",
+        "section-artists.json",
+        "section-banner.json",
+        "section-bilibiliChart.json",
+        "section-kuwoHot.json",
+        "section-neteaseHot.json",
+        "section-newReleases.json",
+        "section-playlistSquare.json",
+        "square-netease-p1.json"
+      ]
+    },
+    "images": {
+      "path": "/Library/Caches/Images",
+      "present": true,
+      "file_count": 88
+    },
+    "media": {
+      "path": "/Library/Caches/Media",
+      "present": true,
+      "file_count": 2
+    },
+    "url_cache": {
+      "path": "/Library/Caches/com.jz.musichelper",
+      "present": true,
+      "db_files": [
+        "Cache.db",
+        "Cache.db-shm",
+        "Cache.db-wal"
+      ],
+      "data_file_count": 1
+    }
+  }
+}

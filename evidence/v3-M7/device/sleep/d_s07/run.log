@@ -1,0 +1,31 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s07-rain-category: 屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）
+[PASS] d_s07-playing-2: 屏幕上有「正在播放(2)」（跨行匹配）
+[PASS] d_s07-open-timer-menu: OCR「定时」@(0.774,0.089)
+[PASS] d_s07-tap-15: OCR「15 分钟」@(0.500,0.582)
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-01-playing-timer.png
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-02-background-return.png
+[PASS] d_s07-background-playing: 屏幕上有「正在播放(2)」（跨行匹配）
+[PASS] d_s07-open-timer-menu-countdown-bg: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s07-background-timer: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] ds07-cancel-background: OCR「取消」@(0.499,0.928)
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-03-before-tab-switch.png
+[PASS] d_s07-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] d_s07-settings-visible: 屏幕上有「跟随系统」（跟随系统 @[0.2129, 0.2187]）
+[PASS] d_s07-tab-discover: OCR「发现」@(0.100,0.943)
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-04-back-to-sleep.png
+[PASS] d_s07-return-sleep-tab: 屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）
+[PASS] d_s07-tab-playing: 屏幕上有「正在播放(2)」（跨行匹配）
+[PASS] d_s07-open-timer-menu-countdown-tab: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s07-tab-timer: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] ds07-cancel-tab: OCR「取消」@(0.499,0.928)
+[PASS] d_s07-paused: 屏幕上有「已暂停(2)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-05-paused.png
+[PASS] d_s07-paused-retained: 屏幕上有「已暂停(2)」（跨行匹配）
+[PASS] d_s07-open-timer-menu-countdown-paused: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s07-paused-timer: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] ds07-cancel-paused: OCR「取消」@(0.499,0.928)
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-06-paused-reenter.png
+[PASS] d_s07-resumed: 屏幕上有「正在播放(2)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s07\m7-ds07-07-resumed.png
+verdict: PASS  (22/22 passed)

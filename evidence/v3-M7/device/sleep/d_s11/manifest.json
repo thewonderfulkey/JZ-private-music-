@@ -1,0 +1,383 @@
+{
+  "case": "M7_SLEEP_DS11",
+  "captured_at": "2026-12-19T14:50:25+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s11-tab-favorites",
+      "step": {
+        "id": "d_s11-tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d_s11-fav-title",
+      "step": {
+        "t": "expect_text",
+        "text": "我喜欢的音乐",
+        "id": "d_s11-fav-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「我喜欢的音乐」（我喜欢的音乐 @[0.2002, 0.0951]）"
+    },
+    {
+      "id": "d_s11-fav-count",
+      "step": {
+        "t": "expect_text",
+        "text": "1 首",
+        "id": "d_s11-fav-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「1 首」（1首 @[0.9304, 0.0988]）"
+    },
+    {
+      "id": "d_s11-remember-song",
+      "step": {
+        "t": "remember_var",
+        "var": "song",
+        "id": "d_s11-remember-song",
+        "region": [
+          0.03,
+          0.21,
+          0.72,
+          0.3
+        ],
+        "index": 0,
+        "min_len": 2
+      },
+      "ok": true,
+      "detail": "song = 你比从前快乐"
+    },
+    {
+      "id": "d_s11-playing",
+      "step": {
+        "t": "expect_var",
+        "var": "song",
+        "id": "d_s11-playing",
+        "prefix": 6,
+        "region": [
+          0.0,
+          0.8,
+          1.0,
+          0.92
+        ]
+      },
+      "ok": true,
+      "detail": "期望「你比从前快乐」→ 比「你比从前快乐」，命中 你比从前快乐"
+    },
+    {
+      "id": "d_s11-player",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "id": "d_s11-player"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）"
+    },
+    {
+      "id": "d_s11-mode-list",
+      "step": {
+        "t": "expect_text",
+        "text": "列表循环",
+        "id": "d_s11-mode-list"
+      },
+      "ok": true,
+      "detail": "屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）"
+    },
+    {
+      "id": "d_s11-open-queue",
+      "step": {
+        "id": "d_s11-open-queue"
+      },
+      "ok": true,
+      "detail": "OCR「三 播放列表」@(0.405,0.923)"
+    },
+    {
+      "id": "d_s11-queue-origin",
+      "step": {
+        "t": "expect_text",
+        "text": "来自收藏",
+        "id": "d_s11-queue-origin"
+      },
+      "ok": true,
+      "detail": "屏幕上有「来自收藏」（来自收藏 @[0.3355, 0.116]）"
+    },
+    {
+      "id": "d_s11-queue-row",
+      "step": {
+        "t": "expect_var",
+        "var": "song",
+        "id": "d_s11-queue-row",
+        "prefix": 6
+      },
+      "ok": true,
+      "detail": "期望「你比从前快乐」→ 比「你比从前快乐」，命中 你比从前快乐"
+    },
+    {
+      "id": "d_s11-queue-close",
+      "step": {
+        "id": "d_s11-queue-close"
+      },
+      "ok": true,
+      "detail": "OCR「关闭」@(0.927,0.115)"
+    },
+    {
+      "id": "d_s11-mode-single",
+      "step": {
+        "t": "expect_text",
+        "text": "单曲循环",
+        "id": "d_s11-mode-single"
+      },
+      "ok": true,
+      "detail": "屏幕上有「单曲循环」（单曲循环 @[0.5, 0.105]）"
+    },
+    {
+      "id": "d_s11-mode-list2",
+      "step": {
+        "t": "expect_text",
+        "text": "列表循环",
+        "id": "d_s11-mode-list2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）"
+    },
+    {
+      "id": "d_s11-mode-shuffle",
+      "step": {
+        "t": "expect_text",
+        "text": "随机播放",
+        "id": "d_s11-mode-shuffle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「随机播放」（随机播放 @[0.5, 0.1054]）"
+    },
+    {
+      "id": "d_s11-mode-heartbeat",
+      "step": {
+        "t": "expect_text",
+        "text": "心动模式",
+        "id": "d_s11-mode-heartbeat"
+      },
+      "ok": true,
+      "detail": "屏幕上有「心动模式」（心动模式 @[0.5004, 0.1023]）"
+    },
+    {
+      "id": "d_s11-mode-single2",
+      "step": {
+        "t": "expect_text",
+        "text": "单曲循环",
+        "id": "d_s11-mode-single2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「单曲循环」（单曲循环 @[0.5, 0.105]）"
+    },
+    {
+      "id": "d_s11-mode-list3",
+      "step": {
+        "t": "expect_text",
+        "text": "列表循环",
+        "id": "d_s11-mode-list3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「列表循环」（列表循环 @[0.5, 0.1052]）"
+    },
+    {
+      "id": "d_s11-tab-downloads",
+      "step": {
+        "id": "d_s11-tab-downloads"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.700,0.941)"
+    },
+    {
+      "id": "d_s11-downloads-empty",
+      "step": {
+        "t": "expect_text",
+        "text": "还没有下载的歌",
+        "id": "d_s11-downloads-empty"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还没有下载的歌」（还没有下载的歌 @[0.4987, 0.5861]）"
+    },
+    {
+      "id": "d_s11-tab-recognize",
+      "step": {
+        "id": "d_s11-tab-recognize"
+      },
+      "ok": true,
+      "detail": "OCR「识曲」@(0.499,0.942)"
+    },
+    {
+      "id": "d_s11-recognize-idle",
+      "step": {
+        "t": "expect_text",
+        "text": "点一下麦克风",
+        "id": "d_s11-recognize-idle"
+      },
+      "ok": true,
+      "detail": "屏幕上有「点一下麦克风」（点一下麦克风，天 @[0.4402, 0.4826]）"
+    },
+    {
+      "id": "d_s11-recognize-history",
+      "step": {
+        "t": "expect_text",
+        "text": "最近识过",
+        "id": "d_s11-recognize-history"
+      },
+      "ok": true,
+      "detail": "屏幕上有「最近识过」（最近识过 @[0.1319, 0.555]）"
+    },
+    {
+      "id": "d_s11-tab-settings",
+      "step": {
+        "id": "d_s11-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "d_s11-scroll-heartbeat",
+      "step": {
+        "id": "d_s11-scroll-heartbeat"
+      },
+      "ok": true,
+      "detail": "第 1 屏找到「熟悉度」@y=0.41（目标 0.42±0.06）"
+    },
+    {
+      "id": "d_s11-settings-heartbeat",
+      "step": {
+        "t": "expect_text",
+        "text": "心动模式",
+        "id": "d_s11-settings-heartbeat"
+      },
+      "ok": true,
+      "detail": "屏幕上有「心动模式」（心动模式 @[0.1018, 0.3369]）"
+    },
+    {
+      "id": "d_s11-settings-dislike",
+      "step": {
+        "t": "expect_text",
+        "text": "不感兴趣",
+        "id": "d_s11-settings-dislike"
+      },
+      "ok": true,
+      "detail": "屏幕上有「不感兴趣」（不感兴趣 @[0.1472, 0.4752]）"
+    },
+    {
+      "id": "d_s11-settings-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "0 首",
+        "id": "d_s11-settings-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「0 首」（0首 @[0.8914, 0.4752]）"
+    },
+    {
+      "id": "d_s11-settings-restore",
+      "step": {
+        "t": "expect_text",
+        "text": "恢复被减少推荐的歌",
+        "id": "d_s11-settings-restore"
+      },
+      "ok": true,
+      "detail": "屏幕上有「恢复被减少推荐的歌」（恢复被减少推荐的歌 @[0.2417, 0.5246]）"
+    },
+    {
+      "id": "d_s11-settings-no-sleep",
+      "step": {
+        "t": "expect_no_text",
+        "text": "助眠模式",
+        "id": "d_s11-settings-no-sleep",
+        "note": "D9：设置页 11 组不新增助眠入口（清理入口只在助眠页）"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「助眠模式」；本屏 OCR: cloud笛苗历 / 14:50 / 100 / 已关闭 / 重袋 App 或换机会 / 反田；"
+    },
+    {
+      "id": "d_s11-tab-discover",
+      "step": {
+        "id": "d_s11-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d_s11-discover-search",
+      "step": {
+        "t": "expect_text",
+        "text": "搜索歌曲",
+        "id": "d_s11-discover-search"
+      },
+      "ok": true,
+      "detail": "屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3249, 0.171]）"
+    },
+    {
+      "id": "d_s11-tab-favorites-2",
+      "step": {
+        "id": "d_s11-tab-favorites-2"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d_s11-player-again",
+      "step": {
+        "t": "expect_text",
+        "text": "播放列表",
+        "id": "d_s11-player-again"
+      },
+      "ok": true,
+      "detail": "屏幕上有「播放列表」（三 播放列表 @[0.405, 0.9235]）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-01-favorites.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-02-playing.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-03-player.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-04-queue.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-05-mode-listloop.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-06-downloads.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-07-recognize.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_21.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_22.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_23.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_24.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_25.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-08-settings.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_26.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_27.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_28.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_29.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_30.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_31.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-09-discover.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_32.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_33.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\m7-ds11-10-player-playing.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s11\\M7_SLEEP_DS11_probe_34.png"
+  ]
+}

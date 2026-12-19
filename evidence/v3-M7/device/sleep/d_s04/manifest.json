@@ -1,0 +1,497 @@
+{
+  "case": "M7_SLEEP_DS04",
+  "captured_at": "2026-12-19T13:07:07+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s04-apply-rainy-night",
+      "step": {
+        "id": "d_s04-apply-rainy-night"
+      },
+      "ok": true,
+      "detail": "OCR「雨夜」@(0.098,0.184)"
+    },
+    {
+      "id": "d_s04-playing-3",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(3)",
+        "id": "d_s04-playing-3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(3)」（跨行匹配）"
+    },
+    {
+      "id": "ds04a-open-timer-menu",
+      "step": {
+        "id": "ds04a-open-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「定时」@(0.774,0.089)"
+    },
+    {
+      "id": "ds04a-timer-menu-title",
+      "step": {
+        "t": "expect_text",
+        "text": "定时关闭",
+        "id": "ds04a-timer-menu-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）"
+    },
+    {
+      "id": "ds04a-timer-choice-15",
+      "step": {
+        "t": "expect_text",
+        "text": "15 分钟",
+        "id": "ds04a-timer-choice-15"
+      },
+      "ok": true,
+      "detail": "屏幕上有「15 分钟」（15 分钟 @[0.4992, 0.5824]）"
+    },
+    {
+      "id": "ds04a-timer-choice-custom",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义",
+        "id": "ds04a-timer-choice-custom"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）"
+    },
+    {
+      "id": "ds04a-tap-custom-timer",
+      "step": {
+        "id": "ds04a-tap-custom-timer"
+      },
+      "ok": true,
+      "detail": "OCR「自定义」@(0.501,0.852)"
+    },
+    {
+      "id": "ds04a-custom-dialog-title",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义定时",
+        "id": "ds04a-custom-dialog-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）"
+    },
+    {
+      "id": "ds04a-custom-hint-valid",
+      "step": {
+        "t": "expect_text",
+        "text": "到点后先淡出 30 秒再停",
+        "id": "ds04a-custom-hint-valid"
+      },
+      "ok": true,
+      "detail": "屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）"
+    },
+    {
+      "id": "ds04a-custom-confirm",
+      "step": {
+        "id": "ds04a-custom-confirm"
+      },
+      "ok": true,
+      "detail": "OCR「开始」@(0.787,0.324)"
+    },
+    {
+      "id": "d_s04-open-timer-menu-countdown",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s04-open-timer-menu-countdown",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s04-timer-close-item",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s04-timer-close-item"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）"
+    },
+    {
+      "id": "d_s04-timer-cancelled",
+      "step": {
+        "id": "d_s04-timer-cancelled"
+      },
+      "ok": true,
+      "detail": "OCR「关闭定时」@(0.500,0.852)"
+    },
+    {
+      "id": "d_s04-timer-label-back",
+      "step": {
+        "t": "expect_text",
+        "text": "定时",
+        "id": "d_s04-timer-label-back",
+        "region": [
+          0.62,
+          0.04,
+          0.86,
+          0.15
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时」（定时 @[0.7739, 0.0893]）"
+    },
+    {
+      "id": "ds04b-open-timer-menu",
+      "step": {
+        "id": "ds04b-open-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「定时」@(0.774,0.089)"
+    },
+    {
+      "id": "ds04b-timer-menu-title",
+      "step": {
+        "t": "expect_text",
+        "text": "定时关闭",
+        "id": "ds04b-timer-menu-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）"
+    },
+    {
+      "id": "ds04b-timer-choice-15",
+      "step": {
+        "t": "expect_text",
+        "text": "15 分钟",
+        "id": "ds04b-timer-choice-15"
+      },
+      "ok": true,
+      "detail": "屏幕上有「15 分钟」（15 分钟 @[0.4992, 0.5824]）"
+    },
+    {
+      "id": "ds04b-timer-choice-custom",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义",
+        "id": "ds04b-timer-choice-custom"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）"
+    },
+    {
+      "id": "ds04b-tap-custom-timer",
+      "step": {
+        "id": "ds04b-tap-custom-timer"
+      },
+      "ok": true,
+      "detail": "OCR「自定义」@(0.501,0.852)"
+    },
+    {
+      "id": "ds04b-custom-dialog-title",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义定时",
+        "id": "ds04b-custom-dialog-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）"
+    },
+    {
+      "id": "ds04b-custom-hint-valid",
+      "step": {
+        "t": "expect_text",
+        "text": "到点后先淡出 30 秒再停",
+        "id": "ds04b-custom-hint-valid"
+      },
+      "ok": true,
+      "detail": "屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）"
+    },
+    {
+      "id": "ds04b-custom-confirm",
+      "step": {
+        "id": "ds04b-custom-confirm"
+      },
+      "ok": true,
+      "detail": "OCR「开始」@(0.787,0.324)"
+    },
+    {
+      "id": "d_s04-fading-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "淡出中",
+        "id": "d_s04-fading-visible",
+        "region": [
+          0.62,
+          0.04,
+          0.86,
+          0.15
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「淡出中」（淡出中 @[0.7561, 0.0893]）"
+    },
+    {
+      "id": "d_s04-retained-visible",
+      "step": {
+        "t": "expect_text",
+        "text": "已停止",
+        "id": "d_s04-retained-visible"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已停止」（已停止·3层保留 @[0.1904, 0.8451]）"
+    },
+    {
+      "id": "d_s04-retained-count",
+      "step": {
+        "t": "expect_text",
+        "text": "3 层保留",
+        "id": "d_s04-retained-count"
+      },
+      "ok": true,
+      "detail": "屏幕上有「3 层保留」（已停止·3层保留 @[0.1904, 0.8451]）"
+    },
+    {
+      "id": "d_s04-retained-no-playing",
+      "step": {
+        "t": "expect_no_text",
+        "text": "正在播放(",
+        "id": "d_s04-retained-no-playing"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「正在播放(」；本屏 OCR: 13:04 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s04-apply-preset-after-retained",
+      "step": {
+        "id": "d_s04-apply-preset-after-retained"
+      },
+      "ok": true,
+      "detail": "OCR「雨夜」@(0.099,0.184)"
+    },
+    {
+      "id": "d_s04-preset-after-retained",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(3)",
+        "id": "d_s04-preset-after-retained"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(3)」（跨行匹配）"
+    },
+    {
+      "id": "d_s04-paused",
+      "step": {
+        "t": "expect_text",
+        "text": "已暂停(3)",
+        "id": "d_s04-paused"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已暂停(3)」（跨行匹配）"
+    },
+    {
+      "id": "ds04c-open-timer-menu",
+      "step": {
+        "id": "ds04c-open-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「定时」@(0.774,0.089)"
+    },
+    {
+      "id": "ds04c-timer-menu-title",
+      "step": {
+        "t": "expect_text",
+        "text": "定时关闭",
+        "id": "ds04c-timer-menu-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）"
+    },
+    {
+      "id": "ds04c-timer-choice-15",
+      "step": {
+        "t": "expect_text",
+        "text": "15 分钟",
+        "id": "ds04c-timer-choice-15"
+      },
+      "ok": true,
+      "detail": "屏幕上有「15 分钟」（15 分钟 @[0.4992, 0.5824]）"
+    },
+    {
+      "id": "ds04c-timer-choice-custom",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义",
+        "id": "ds04c-timer-choice-custom"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）"
+    },
+    {
+      "id": "ds04c-tap-custom-timer",
+      "step": {
+        "id": "ds04c-tap-custom-timer"
+      },
+      "ok": true,
+      "detail": "OCR「自定义」@(0.501,0.852)"
+    },
+    {
+      "id": "ds04c-custom-dialog-title",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义定时",
+        "id": "ds04c-custom-dialog-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）"
+    },
+    {
+      "id": "ds04c-custom-hint-valid",
+      "step": {
+        "t": "expect_text",
+        "text": "到点后先淡出 30 秒再停",
+        "id": "ds04c-custom-hint-valid"
+      },
+      "ok": true,
+      "detail": "屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）"
+    },
+    {
+      "id": "ds04c-custom-confirm",
+      "step": {
+        "id": "ds04c-custom-confirm"
+      },
+      "ok": true,
+      "detail": "OCR「开始」@(0.787,0.324)"
+    },
+    {
+      "id": "d_s04-paused-still",
+      "step": {
+        "t": "expect_text",
+        "text": "已暂停(3)",
+        "id": "d_s04-paused-still"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已暂停(3)」（跨行匹配）"
+    },
+    {
+      "id": "d_s04-paused-not-retained",
+      "step": {
+        "t": "expect_no_text",
+        "text": "已停止",
+        "id": "d_s04-paused-not-retained"
+      },
+      "ok": true,
+      "detail": "屏幕上没有「已停止」；本屏 OCR: 13:06 / 100 / 返回 / 助眠 / 定时 / 搭配组合"
+    },
+    {
+      "id": "d_s04-paused-timer-cleared",
+      "step": {
+        "t": "expect_text",
+        "text": "定时",
+        "id": "d_s04-paused-timer-cleared",
+        "region": [
+          0.62,
+          0.04,
+          0.86,
+          0.15
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时」（定时 @[0.7739, 0.0893]）"
+    },
+    {
+      "id": "ds04-tab-settings",
+      "step": {
+        "id": "ds04-tab-settings"
+      },
+      "ok": true,
+      "detail": "OCR「设置」@(0.899,0.942)"
+    },
+    {
+      "id": "ds04-scroll-diag",
+      "step": {
+        "id": "ds04-scroll-diag"
+      },
+      "ok": true,
+      "detail": "第 0 屏找到「播放诊断」@y=0.39"
+    },
+    {
+      "id": "ds04-open-diag",
+      "step": {
+        "id": "ds04-open-diag"
+      },
+      "ok": true,
+      "detail": "OCR「播放诊断」@(0.147,0.385)"
+    },
+    {
+      "id": "ds04-copy-diag",
+      "step": {
+        "id": "ds04-copy-diag"
+      },
+      "ok": true,
+      "detail": "OCR「复制全部」@(0.245,0.309)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-01-playing-3.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04a-custom-timer.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-02-timer-set.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_12.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_13.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_14.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-03-cancelled.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_15.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_16.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_17.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_18.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_19.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_20.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_21.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04b-custom-timer.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_22.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-04-timer-started.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-05-running-32s.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-06-near-60s.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_23.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-07-fading.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-08-retained.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_24.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_25.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_26.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_27.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_28.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-09-preset-resumed.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_29.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-10-paused.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_30.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_31.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_32.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_33.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_34.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_35.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_36.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04c-custom-timer.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_37.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-11-paused-timer-set.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-12-paused-after-fire.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_38.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_39.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_40.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_41.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_42.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_43.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\M7_SLEEP_DS04_probe_44.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04\\m7-ds04-diag-1.png"
+  ]
+}

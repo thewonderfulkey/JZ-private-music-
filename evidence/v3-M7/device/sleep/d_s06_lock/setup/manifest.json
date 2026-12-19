@@ -1,0 +1,137 @@
+{
+  "case": "M7_SLEEP_DS06_LOCK_SETUP",
+  "captured_at": "2026-12-19T13:52:11+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s06l-tab-favorites",
+      "step": {
+        "id": "d_s06l-tab-favorites"
+      },
+      "ok": true,
+      "detail": "OCR「收藏」@(0.300,0.940)"
+    },
+    {
+      "id": "d_s06l-music-playing",
+      "step": {
+        "t": "expect_text",
+        "text": "你比从前快乐",
+        "id": "d_s06l-music-playing",
+        "region": [
+          0.0,
+          0.8,
+          1.0,
+          0.92
+        ]
+      },
+      "ok": true,
+      "detail": "屏幕上有「你比从前快乐」（你比从前快乐 @[0.2752, 0.8445]）"
+    },
+    {
+      "id": "d_s06l-tab-discover",
+      "step": {
+        "id": "d_s06l-tab-discover"
+      },
+      "ok": true,
+      "detail": "OCR「发现」@(0.100,0.943)"
+    },
+    {
+      "id": "d_s06l-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s06l-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s06l-playing-1",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s06l-playing-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    },
+    {
+      "id": "d_s06l-playing-2",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(2)",
+        "id": "d_s06l-playing-2"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(2)」（跨行匹配）"
+    },
+    {
+      "id": "d_s06l-open-timer-menu",
+      "step": {
+        "id": "d_s06l-open-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「定时」@(0.774,0.089)"
+    },
+    {
+      "id": "d_s06l-tap-15",
+      "step": {
+        "id": "d_s06l-tap-15"
+      },
+      "ok": true,
+      "detail": "OCR「15 分钟」@(0.500,0.582)"
+    },
+    {
+      "id": "d_s06l-open-timer-menu-countdown",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s06l-open-timer-menu-countdown",
+        "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8513]）"
+    },
+    {
+      "id": "d_s06l-timer-shown",
+      "step": {
+        "t": "expect_text",
+        "text": "关闭定时",
+        "id": "d_s06l-timer-shown"
+      },
+      "ok": true,
+      "detail": "屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8513]）"
+    },
+    {
+      "id": "d_s06l-cancel-timer-menu",
+      "step": {
+        "id": "d_s06l-cancel-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「取消」@(0.499,0.928)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\m7-ds06l-01-music.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\M7_SLEEP_DS06_LOCK_SETUP_probe_11.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s06_lock\\setup\\m7-ds06l-02-setup-lock-ready.png"
+  ]
+}

@@ -1,0 +1,623 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper",
+    "keep_existing": true
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds06l-03-after-unlock"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s06l-still-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s06l-open-timer-menu-countdown-2",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s06l-timer-still"
+  },
+  {
+    "t": "tap_text",
+    "text": "取消",
+    "id": "d_s06l-cancel-timer-menu-2",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap_text",
+    "text": "收藏",
+    "id": "d_s06l-tab-favorites-2",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "expect_text",
+    "text": "你比从前快乐",
+    "id": "d_s06l-music-mini-not-started",
+    "note": "MiniPlayer 仍显示原音乐（已暂停）；若锁屏 next 误拉起音乐，这里会变/播放"
+  },
+  {
+    "t": "tap",
+    "x": 0.3,
+    "y": 0.84,
+    "note": "TBD 坐标：MiniPlayer → 播放页（音乐应仍为暂停态）"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds06l-04-player"
+  },
+  {
+    "t": "expect_text",
+    "text": "播放列表",
+    "id": "d_s06l-player-page"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.9,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.86,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.82,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.78,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.74,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.7,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.66,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.62,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.58,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.54,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.46,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.42,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.38,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.34,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.3,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.26,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.22,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.18,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.14,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.1,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.06,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.9,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.86,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.82,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.78,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.74,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.7,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.66,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.62,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.58,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.54,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.46,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.42,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.38,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.34,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.3,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.26,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.22,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.18,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.14,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.1,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.06,
+    "y1": 0.767,
+    "x2": 0.01,
+    "y2": 0.767,
+    "ms": 350,
+    "steps": 18,
+    "note": "calibrated: progress slider only starts from thumb on device; sweep start positions so one lands on thumb and drags to 0"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds06l-paused-progress0"
+  },
+  {
+    "t": "tap",
+    "x": 0.107,
+    "y": 0.104,
+    "note": "TBD 坐标：播放页左上收起（S1 实测 0.107,0.104）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds06l-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds06l-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds06l-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds06l-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds06l-diag-1"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

@@ -1,0 +1,123 @@
+{
+  "case": "M7_SLEEP_DS08_SETUP",
+  "captured_at": "2026-12-19T14:22:07+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s08-rain-category",
+      "step": {
+        "t": "expect_text",
+        "text": "大雨",
+        "id": "d_s08-rain-category",
+        "region": [
+          0.0,
+          0.26,
+          1.0,
+          0.5
+        ],
+        "note": "calibrated: rain category selected (大雨 tile visible)"
+      },
+      "ok": true,
+      "detail": "屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）"
+    },
+    {
+      "id": "d_s08-tap-clear-cache",
+      "step": {
+        "id": "d_s08-tap-clear-cache"
+      },
+      "ok": true,
+      "detail": "OCR「清理播放缓存」@(0.635,0.211)"
+    },
+    {
+      "id": "d_s08-cache-zero",
+      "step": {
+        "t": "expect_text",
+        "text": "缓存 0",
+        "id": "d_s08-cache-zero"
+      },
+      "ok": true,
+      "detail": "屏幕上有「缓存 0」（已下载0个·本地0.0MB·缓存0.0MB @[0.5013, 0.8191]）"
+    },
+    {
+      "id": "d_s08-open-rain-on-window-sheet",
+      "step": {
+        "id": "d_s08-open-rain-on-window-sheet"
+      },
+      "ok": true,
+      "detail": "OCR「雨打窗」@(0.738,0.485)"
+    },
+    {
+      "id": "d_s08-wav-not-downloaded",
+      "step": {
+        "t": "expect_text",
+        "text": "还没下载",
+        "id": "d_s08-wav-not-downloaded"
+      },
+      "ok": true,
+      "detail": "屏幕上有「还没下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）"
+    },
+    {
+      "id": "d_s08-tap-download",
+      "step": {
+        "id": "d_s08-tap-download"
+      },
+      "ok": true,
+      "detail": "OCR「下载」@(0.915,0.810)"
+    },
+    {
+      "id": "d_s08-downloaded",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载到本地",
+        "id": "d_s08-downloaded"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载到本地」（已下载到本地，飞行模式也能听 @[0.3117, 0.8101]）"
+    },
+    {
+      "id": "d_s08-sheet-done",
+      "step": {
+        "id": "d_s08-sheet-done"
+      },
+      "ok": true,
+      "detail": "OCR「完成」@(0.916,0.703)"
+    },
+    {
+      "id": "d_s08-footer-1",
+      "step": {
+        "t": "expect_text",
+        "text": "已下载 1 个",
+        "id": "d_s08-footer-1"
+      },
+      "ok": true,
+      "detail": "屏幕上有「已下载 1 个」（已下载1个·本地0.8MB·缓存0.0 MB @[0.5013, 0.8191]）"
+    },
+    {
+      "id": "d_s08-playing-download",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(1)",
+        "id": "d_s08-playing-download"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(1)」（跨行匹配）"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\m7-ds08-01-cache-cleared.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\m7-ds08-02-sheet.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\m7-ds08-03-downloaded.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\M7_SLEEP_DS08_SETUP_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s08\\setup\\m7-ds08-04-playing-download.png"
+  ]
+}

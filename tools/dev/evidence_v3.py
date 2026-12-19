@@ -3462,7 +3462,7 @@ def device_sleep_entry(root: Path, evidence: Path) -> dict:
     """M7 片 3 助眠真机走查（FR-SLEEP-001~008 / S3-13；D-S01..D-S11）。
 
     轮次在 `device/sleep/`（清单 §1/§5 一一对应）。checks 名与清单 §5 一一对应；
-    `first_captured_at`（全部轮次/快照/诊断/手动报告/audio-scan 的最早 captured_at）挂到 `log_mtime`，
+    `first_captured_at`（本 manifest entry 引用的轮次/必选快照/诊断/手动报告/audio-scan/录屏 mtime 的 captured_at 最早值；不含 pre/snapshot_before_cleanup.json 等附档与失败 attempt）挂到 `log_mtime`，
     由 `main()` 时间顺序铁律强制 ≥ code commit_time。S3 未跑/缺文件时 `main()` 留红占位（不假绿）。
     """
     base = evidence / "device" / "sleep"
@@ -4303,7 +4303,7 @@ def device_sleep_entry(root: Path, evidence: Path) -> dict:
     unverified: list[dict] = []
     if "d_s09" not in manifests:
         unverified.append({
-            "check": "U13 源可达性 / 许可（D-S09）",
+            "check": "U13 源可达性 / 许可（D-S09 skipped）",
             "reason": "按计划 D1/D8 本轮不联网、不真机探针；84 条 moodist 源的可达性/Content-Type/大小/许可"
                       "全部未验。D-S09 单列，需老板先批请求预算后才执行；未执行时不作为 PASS。",
         })
@@ -4318,7 +4318,7 @@ def device_sleep_entry(root: Path, evidence: Path) -> dict:
                   "低电量/来电/多任务极端路径、耗电与内存曲线；整夜行为留 M9/长测。",
     })
     unverified.append({
-        "check": "D-S06 锁屏远程 next/prev/seek 的「不误触音乐」为机主耳听/锁屏观察 + 诊断 owner 互证",
+        "check": "D-S06 锁屏远程 next/prev/seek 的「不误触音乐」为机主观察/耳听 + 诊断 owner 互证",
         "reason": "锁屏/控制中心/耳机键无法由 MTC 自动注入（iPhone 解锁需机主）；由机主按 §3 手动执行并填 "
                   "manual-report；机器侧以 owner 诊断（acquire/yield 次数）+ 音乐快照未启动 + 录屏/耳听互证。",
     })
@@ -4329,42 +4329,90 @@ def device_sleep_entry(root: Path, evidence: Path) -> dict:
                   "前台版另有录屏音频包络做机器趋势判据。",
     })
     unverified.append({
-        "check": "录屏音频 / 外录（D-S02/D-S04/D-S10；若机主未提供外录）",
-        "reason": "D-S02/D-S04/D-S10 的机器能量判据来自系统「屏幕录制」含音频；若设备不录 App 内声或文件损坏，"
-                  "按 manual-report 耳听为主、在 §8 如实记录缺口（不调阈值迁就）。",
+        "check": "录屏音频来源 / 外录：D-S02/D-S04/D-S10 来自 IPA 发布群，无外录/第二机位",
+        "reason": "D-S02/D-S04/D-S10 的系统屏幕录制均由机主发到 IPA 发布群（12:40:47 / 13:09:14 / 14:41:09）；"
+                  "手机 DCIM 最新仍为 12-17，录屏取自群文件并归档 manual/DS0x.mov（未转码，sha/bytes 与 audio-scan 互证）；"
+                  "全片无第二机位外录；D-S08 的核对录屏同为群文件。",
     })
     unverified.append({
-        "check": "旧自定义组合迁移 / 旧下载目录遗留",
-        "reason": "按 D11 旧 UserDefaults 自定义组合不迁移；下载目录沿用旧 SleepSounds（D2）——pre 记录目录实际内容；"
-                  "若 pre 存在旧版已下载文件，pre_sleep_clean 会红，须先与 lead/老板确认保留口径再决定 D-S05。",
+        "check": "旧自定义组合迁移 / 旧助眠下载 84 个（2026-11-25，108,129,987 B）经老板批准删除",
+        "reason": "D11 旧 UserDefaults 自定义组合不迁移；D2 下载目录沿用旧 SleepSounds。本次 pre 实际有 84 个 "
+                  "2026-11-25 旧助眠下载（108,129,987 B，81 mp3+3 wav）；老板 12-19 会话内选 A 批准删除（只有会话"
+                  "文字记录，无独立签名凭据），经 App 内「删除全部已下载」清除，pre/snapshot_before_cleanup.json 与 "
+                  "pre/pre-legacy-*.png 留档；旧 688 首未动；旧 SleepSounds 缓存 3 个由 D-S05 清掉（pre 3→post 0，预期）。",
     })
     unverified.append({
         "check": "机主手动项（耳听 / 锁屏 / 远程键 / 飞行 / 录屏）为证词 + 机器侧互证",
         "reason": "D-S02/D-S04/D-S10 的耳听、D-S04 锁屏淡出、D-S06 锁屏远程键与旧 2.4.110、D-S07 锁屏、"
-                  "D-S08 飞行、D-S11 锁屏音乐由机主操作并填 manual-report；机器侧以诊断/快照/截图/录屏能量互证，"
+                  "D-S08 飞行、D-S11 锁屏音乐由机主操作并填 manual-report；D-S08 的听感来自机主录屏"
+                  "（operator=机主录屏（Agent 核对），非口述）；机器侧以诊断/快照/截图/录屏能量互证，"
                   "裁判可对证词打折；任一 manual 项 false → 对应 check 红。",
     })
     unverified.append({
-        "check": "首跑坐标/OCR 校准（D-S01/D-S02 截图回填 checklist §4.2；失败 attempt 归档）",
-        "reason": "21 个场景中的点击/滑杆/横滑坐标为按 SleepMetrics/Spacing 推算的 TBD 初值；首跑 D-S01/D-S02 截图后"
-                  "回填实际值（只改坐标/区域，不改判据/阈值/期望）；诊断优先「复制全部」精确文本，OCR 漏读/折行如实记录。",
+        "check": "D-S06 锁屏媒体卡未显示 album「定时中」（平台显示限制；裁判第 1 轮裁定不阻断）",
+        "reason": "真机锁屏截图显示 title=助眠模式、artist=雨打窗 + 雷声，不是音乐；NowPlayingSystem 写入 "
+                  "MPMediaItemPropertyAlbumTitle=定时中，但 iOS 26/27 锁屏媒体卡不显示 album 行；setup 与 diag 证 "
+                  "15 分钟定时当时激活；owner、远程播放/暂停、忽略 next/prev/seek、互斥均通过。裁判第 1 轮裁定："
+                  "不构成 S3 阻断，接受为平台显示限制（无需产品改动/重出包）；本片口径改为「写入 album，是否显示由系统"
+                  "决定」并保留本条未验。若老板坚持必须可见「定时中」，另立产品变更并重出包重跑，不在本证据包 PASS 范围。",
     })
     unverified.append({
-        "check": "系统中断恢复可能抢 sleep owner（来电/其他音频中断；FR-TRACE 片 3 缺口）",
+        "check": "首跑坐标/OCR 校准（失败 attempt 归档；实测值回填 checklist §8.3）",
+        "reason": "21 个场景中的点击/滑杆/横滑坐标按 SleepMetrics/Spacing 与 D-S01/D-S02 截图校准（雨分类 "
+                  "(0.314,0.310)；自定义定时输入框点 (0.5,0.229)；倒计时按钮 (0.79,0.095)；音量弹层滑杆 y=0.766；"
+                  "进度条从拇指起拖 22 起点扫描；D-S03 占位 needle「起个名」等）；D-S02 attempt1、D-S03 attempt1 "
+                  "已归档；只改坐标/区域/OCR needle，不改判据/阈值/期望；D-S07/D-S11 首轮失败见 #16/#17。",
+    })
+    unverified.append({
+        "check": "系统中断恢复可能抢 sleep owner（FR-TRACE 片 3 已知缺口；D-S06 未遇）",
         "reason": "已知行为（非 S3-7 承诺，本轮不改 reducer）：音乐播放中来电（暂停、owner 仍 music）→ 中断期间开助眠"
-                  "（owner sleep）→ 通话结束 `interruption(false)` → PlaybackEngine 走 `.play` → `activateForPlayback` "
-                  "acquire(.music) → 音乐自动恢复并让助眠让位（不叠声，但音乐会盖过刚开的助眠）。D-S06 真机如恰遇中断"
-                  "场景按此观察并记 §8.3，不据此判本片 FAIL；若产品要求「中断恢复不抢 sleep」另开小改。",
+                  "（owner sleep）→ 通话结束 interruption(false) → PlaybackEngine 走 .play → activateForPlayback "
+                  "acquire(.music) → 音乐自动恢复并让助眠让位（不叠声，但音乐会盖过刚开的助眠）。D-S06 未遇中断；"
+                  "若产品要求「中断恢复不抢 sleep」另开小改。",
     })
     unverified.append({
-        "check": "源 Content-Type 为 application/octet-stream 时的嗅探判定（D-S09 顺带核）",
-        "reason": "离线/源失效的 84 条源若返回不可嗅探的 `application/octet-stream` 音频体，`SleepAssetRules.validate` "
-                  "可能误杀；D8 真机不构造源失效，D-S09 探针会记录 `content_type`（若老板批预算）；未做则登记未验。",
+        "check": "源 Content-Type 为 application/octet-stream 时的嗅探判定（D-S09 顺带核实；未做）",
+        "reason": "离线/源失效的 84 条源若返回不可嗅探的 application/octet-stream 音频体，SleepAssetRules.validate "
+                  "可能误杀；D8 真机不构造源失效，D-S09 探针会记录 content_type（若老板批预算）；未做则登记未验。",
     })
     unverified.append({
         "check": "杀进程不保留混音/定时（引擎内存态）；D-S03 只验自定义组合持久化",
-        "reason": "SleepEngine 的层/音量/定时/淡出为内存状态（`Data/SleepPresets.json` 是唯一落盘）；杀死进程后不保留"
+        "reason": "SleepEngine 的层/音量/定时/淡出为内存状态（Data/SleepPresets.json 是唯一落盘）；杀死进程后不保留"
                   "混音与定时，不要求跨进程恢复；D-S03 只验证自定义组合杀进程后仍在、可应用、可删除。",
+    })
+    unverified.append({
+        "check": "D-S06 锁屏版 manual-report/截图来自第一次会话、激活态 setup/diag 来自第二次会话（第一次定时到点已归档 attempt）",
+        "reason": "第一次锁屏会话 setup 13:26:25、约 13:27 锁屏、约 13:48 解锁；因 15 分钟定时已到点，diag 抓状态为"
+                  "「已停止」（已归档 d_s06_lock-attempt1）。第二次会话 setup 13:52:11、diag 13:55:51；注入的 "
+                  "manual-report 证词/截图来自第一次，激活态诊断来自第二次；第二次未重复按远程键。",
+    })
+    unverified.append({
+        "check": "D-S04 自定义定时输入框真机不自动聚焦（脚本改点输入框后正常；观察项）",
+        "reason": "真机自定义定时输入框不自动聚焦；D-S04/D-S04_LOCK_SETUP 在 type 前 tap(0.5,0.229) 后正常；"
+                  "清单原假设「自动聚焦」与实现不符，记录为观察项，不构成 FR 缺失。",
+    })
+    unverified.append({
+        "check": "D-S07 首轮空跑失败（场景先后退清空路径又期望切 Tab 回助眠页）未归档 attempt",
+        "reason": "首轮空跑：脚本先点返回清空发现栈路径，又期望切设置 Tab 回来仍停助眠页，自相矛盾；现象非产品丢状态"
+                  "（最小探针 2s 内恢复）。已删冲突步骤并重跑 22/22；首轮失败仅在 checklist §8.3 #7 叙述，无独立 "
+                  "attempt 目录（未归档，过程缺口）。",
+    })
+    unverified.append({
+        "check": "D-S11 首轮官方失败 27/33（场景起始模式断言错）未归档 attempt；最终轮 33/33",
+        "reason": "首轮官方运行 27/33：模式顺序断言按「单曲→列表→随机→心动」起始，但起始状态是列表循环；产品固定顺序 "
+                  "FR-PLAY-002 为 repeatOne→repeatAll→shuffle→heartbeat。补 2 次不带判据点击后重跑 33/33、"
+                  "lock_diag 2/2；首轮 manifest 被重跑覆盖，未单独归档 attempt（过程缺口）。",
+    })
+    unverified.append({
+        "check": "CI 模拟器 sleep 截图未导出（workflow 精确匹配未命中；UI 107/0/0；非判据）",
+        "reason": "CI simulator sleep 截图未导出（workflow 精确匹配 name == want 未命中带后缀附件，exported=41）；"
+                  "UI 107/0/0 与 SleepUITests 12/12 已过；非设备判据，真机以 device/sleep 截图为主；登记下轮修 workflow 一行。",
+    })
+    unverified.append({
+        "check": "外部请求轮次预算：未逐请求埋点，约 35–40 轮为估算（上限 60）",
+        "reason": "外部请求轮次未逐请求埋点；按发现页 1 次加载、D-S05 下载 9、失败/空跑取流、D-S08 下载 1、D-S10 取流 2、"
+                  "D-S06/S11 音乐与心动规划等估算约 35–40 轮（含失败尝试/空跑，上限 60）；全片未遇 429/403/验证码；"
+                  "D-S09 的 84 条探针不在预算内且未执行。",
     })
 
     return {
@@ -4818,9 +4866,11 @@ def main() -> int:
             root, evidence, "g24-recognize-drill.log",
             "python3 tools/dev/g24_recognize_drill.py（本机 WSL；变异 M1–M4 预期红）",
             [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G24 变异演练通过"])
-        if pre_mode:
+        if pre_mode or slices == {"sleep"}:
             entry.pop("log_mtime", None)
-            entry["historical_drill"] = "S1 历史演练，S3 真机前不重跑；当前门禁由 gates.txt 的 G24 复跑覆盖"
+            entry["historical_drill"] = ("S1 历史演练，S3 真机前不重跑；当前门禁由 gates.txt 的 G24 复跑覆盖"
+                                        if pre_mode else
+                                        "S1 历史演练，S3 真机成品不重跑（非本片设备证据）；当前门禁由 gates.txt 的 G24 复跑覆盖")
         criteria.append(entry)
     # G25 变异演练（M7-S2 心动第二源；本机 WSL 跑；日志在 evidence 才算 criteria——同 S1 g24 写法）。
     # S2 收尾（--device-slices heartbeat / 空且存在 device/heartbeat）时若日志尚未生成 → 留一条红占位
@@ -4831,9 +4881,11 @@ def main() -> int:
             root, evidence, "g25-heartbeat-drill.log",
             "python3 tools/dev/g25_heartbeat_drill.py（本机 WSL；变异 M1–M4 预期红）",
             [r"✔ M1", r"✔ M2", r"✔ M3", r"✔ M4", r"G25 变异演练通过"])
-        if pre_mode:
+        if pre_mode or slices == {"sleep"}:
             entry.pop("log_mtime", None)
-            entry["historical_drill"] = "S2 历史演练，S3 真机前不重跑；当前门禁由 gates.txt 的 G25 复跑覆盖"
+            entry["historical_drill"] = ("S2 历史演练，S3 真机前不重跑；当前门禁由 gates.txt 的 G25 复跑覆盖"
+                                        if pre_mode else
+                                        "S2 历史演练，S3 真机成品不重跑（非本片设备证据）；当前门禁由 gates.txt 的 G25 复跑覆盖")
         criteria.append(entry)
     elif want("heartbeat") and heartbeat_dir.is_dir():
         criteria.append({

@@ -1,0 +1,38 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-01-sleep.png
+[PASS] d_s02-rain-category: 屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-02-rain-grid.png
+[PASS] d_s02-playing-1: 屏幕上有「正在播放(1)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-03-layer1.png
+[PASS] d_s02-playing-2: 屏幕上有「正在播放(2)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-04-layer2.png
+[PASS] d_s02-playing-3: 屏幕上有「正在播放(3)」（跨行匹配）
+[PASS] d_s02-summary-3: 屏幕上有「大雨 + 雷声 + 雨打窗」（大雨 ＋ 雷声 ＋雨打窗 @[0.1828, 0.868]）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-05-three-layers.png
+[PASS] d_s02-open-big-rain-sheet: OCR「大雨」@(0.721,0.383)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-06-sheet.png
+[PASS] d_s02-sheet-volume-70: 屏幕上有「音量 70%」（音量 70% @[0.891, 0.7565]）
+[PASS] d_s02-sheet-turnoff-label: 屏幕上有「关掉这一层」（关掉这一层 @[0.5004, 0.8707]）
+[PASS] d_s02-sheet-download-button: 屏幕上有「下载」（还没下载，播放时会先缓存 @[0.2812, 0.8101]）
+[PASS] d_s02-sheet-done-button: 屏幕上有「完成」（完成 @[0.9156, 0.7029]）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-07-sheet-volume-changed.png
+[PASS] d_s02-sheet-volume-changed: 屏幕上没有「音量 70%」；本屏 OCR: 音量 / 14% / 还没下载，播放时会先缓存 / 下载 / 关掉这一层
+[PASS] d_s02-sheet-done: OCR「完成」@(0.916,0.703)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-08-grid-after-sheet.png
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-09-card-slider.png
+[PASS] d_s02-open-thunder-sheet: OCR「雷声」@(0.246,0.484)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-10-thunder-sheet.png
+[PASS] d_s02-thunder-sheet-volume-label: 屏幕上有「音量」（音量 0% @[0.9016, 0.7565]）
+[PASS] d_s02-thunder-volume-changed: 屏幕上没有「音量 70%」；本屏 OCR: 音量 / 0% / 还没下载，播放时会先缓存 / 下载 / 关掉这一层
+[PASS] d_s02-thunder-sheet-done: OCR「完成」@(0.916,0.703)
+[PASS] d_s02-playing-2-after-close: 屏幕上有「正在播放(2)」（跨行匹配）
+[PASS] d_s02-summary-2: 屏幕上有「大雨 + 雨打窗」（大雨 ＋ 雨打窗 @[0.1336, 0.8678]）
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-11-close-one.png
+[PASS] d_s02-all-off: 屏幕上没有「正在播放(」；本屏 OCR: 12:37 / 返回 / 助眠 / 定时 / 搭配组合 / 点一下整组调出来
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-12-all-off.png
+[PASS] ds02-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds02-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds02-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds02-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s02\m7-ds02-diag-1.png
+verdict: PASS  (23/23 passed)

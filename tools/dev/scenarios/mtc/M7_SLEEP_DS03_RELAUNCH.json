@@ -1,0 +1,157 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03r-01-relaunch-sleep"
+  },
+  {
+    "t": "expect_text",
+    "text": "raintest",
+    "id": "d_s03r-custom-persisted",
+    "note": "自定义卡在最前（x≈0.23,y≈0.211）"
+  },
+  {
+    "t": "tap_text",
+    "text": "raintest",
+    "id": "d_s03r-tap-custom",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(3)",
+    "id": "d_s03r-custom-playing-3"
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨 + 雷声 + 雨打窗",
+    "id": "d_s03r-custom-summary"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03r-02-custom-applied"
+  },
+  {
+    "t": "tap",
+    "x": 0.36,
+    "y": 0.19,
+    "note": "TBD 坐标：自定义组合卡右上 ✕（sleep.preset.delete.<uuid>；无二次确认）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03r-03-deleted"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "raintest",
+    "id": "d_s03r-deleted"
+  },
+  {
+    "t": "expect_text",
+    "text": "雨夜",
+    "id": "d_s03r-builtin-remains"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds03r-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds03r-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds03r-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds03r-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03r-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

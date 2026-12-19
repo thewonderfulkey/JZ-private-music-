@@ -1,0 +1,163 @@
+{
+  "kind": "audio-scan",
+  "captured_at": "2026-12-19T06:43:29+00:00",
+  "tool": "device_sleep_evidence.py",
+  "video": "D:\\Projects\\Private_music\\evidence\\v3-M7\\device\\sleep\\manual\\DS10.mov",
+  "video_sha256": "380c9a39671d2b3fa8c09af65d8e57d9556d6b414996cf488d482db5ffdafb4b",
+  "video_bytes": 82965266,
+  "hop_seconds": 0.1,
+  "audible_dbfs": -55.0,
+  "min_gap_seconds": 0.4,
+  "envelope": {
+    "ok": true,
+    "audible_segments": 2,
+    "gaps": [
+      {
+        "start": 309.0,
+        "end": 321.5,
+        "duration": 12.5
+      }
+    ],
+    "gaps_count": 1,
+    "max_gap_seconds": 12.5,
+    "audible_total_seconds": 525.3,
+    "duration_seconds": 673.4,
+    "audible_dbfs": -55.0,
+    "min_gap_seconds": 0.4,
+    "hop_seconds": 0.1,
+    "segments": [
+      {
+        "start": 45.6,
+        "end": 309.0
+      },
+      {
+        "start": 321.5,
+        "end": 583.4
+      }
+    ]
+  },
+  "fade": {
+    "ok": false,
+    "reason": "trend-not-met",
+    "fade_seconds": 30.0,
+    "hop_seconds": 0.1,
+    "audible_dbfs": -55.0,
+    "min_drop_db": 6.0,
+    "tolerance_db": 3.0,
+    "candidate_count": 2,
+    "candidates": [
+      {
+        "source": "auto",
+        "fade_start": 279.0,
+        "fade_end": 309.0,
+        "buckets_db": [
+          -28.92,
+          -29.5,
+          -29.64,
+          -29.66,
+          -29.18,
+          -29.33
+        ],
+        "drop_db": 0.41,
+        "early_drop_db": 0.72,
+        "late_drop_db": -0.33,
+        "monotonic": true,
+        "halves_declining": false,
+        "pre_db": -29.36,
+        "post_silence_db": -71.24,
+        "pre_audible": true,
+        "post_silent": true,
+        "ok": false
+      },
+      {
+        "source": "auto",
+        "fade_start": 553.4,
+        "fade_end": 583.4,
+        "buckets_db": [
+          -18.95,
+          -18.16,
+          -18.97,
+          -18.19,
+          -18.83,
+          -18.58
+        ],
+        "drop_db": -0.37,
+        "early_drop_db": 0.02,
+        "late_drop_db": 0.39,
+        "monotonic": true,
+        "halves_declining": false,
+        "pre_db": -17.75,
+        "post_silence_db": -180.0,
+        "pre_audible": true,
+        "post_silent": true,
+        "ok": false
+      }
+    ],
+    "chosen": {
+      "source": "auto",
+      "fade_start": 279.0,
+      "fade_end": 309.0,
+      "buckets_db": [
+        -28.92,
+        -29.5,
+        -29.64,
+        -29.66,
+        -29.18,
+        -29.33
+      ],
+      "drop_db": 0.41,
+      "early_drop_db": 0.72,
+      "late_drop_db": -0.33,
+      "monotonic": true,
+      "halves_declining": false,
+      "pre_db": -29.36,
+      "post_silence_db": -71.24,
+      "pre_audible": true,
+      "post_silent": true,
+      "ok": false
+    },
+    "fade_start": 279.0,
+    "fade_end": 309.0,
+    "buckets_db": [
+      -28.92,
+      -29.5,
+      -29.64,
+      -29.66,
+      -29.18,
+      -29.33
+    ],
+    "drop_db": 0.41,
+    "early_drop_db": 0.72,
+    "late_drop_db": -0.33,
+    "monotonic": true,
+    "halves_declining": false,
+    "pre_db": -29.36,
+    "pre_audible": true,
+    "post_silence_db": -71.24,
+    "post_silent": true
+  },
+  "fade_seconds": 30.0,
+  "fade_start_override": null,
+  "audible_segments": 2,
+  "gaps": [
+    {
+      "start": 309.0,
+      "end": 321.5,
+      "duration": 12.5
+    }
+  ],
+  "gaps_count": 1,
+  "max_gap_seconds": 12.5,
+  "audible_total_seconds": 525.3,
+  "duration_seconds": 673.4,
+  "segments": [
+    {
+      "start": 45.6,
+      "end": 309.0
+    },
+    {
+      "start": 321.5,
+      "end": 583.4
+    }
+  ]
+}

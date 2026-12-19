@@ -1,0 +1,316 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap",
+    "x": 0.314,
+    "y": 0.31,
+    "note": "calibrated from D-S01 screenshot: rain category pill (OCR cannot read single 雨)"
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨",
+    "id": "d_s05-rain-category",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.5
+    ],
+    "note": "calibrated: rain category selected (大雨 tile visible)"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-01-rain-grid"
+  },
+  {
+    "t": "tap",
+    "x": 0.903,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页右上 下载与存储 菜单（sleep.library.menu）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-02-library-menu"
+  },
+  {
+    "t": "expect_text",
+    "text": "清理播放缓存",
+    "id": "d_s05-menu-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "id": "d_s05-tap-download-category",
+    "timeout": 8,
+    "region": [
+      0.3,
+      0.1,
+      1.0,
+      0.64
+    ],
+    "note": "菜单项「下载「雨」全部」；region 避开底部「已下载 N 个」"
+  },
+  {
+    "t": "sleep",
+    "ms": 35000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-03-category-downloaded"
+  },
+  {
+    "t": "expect_text",
+    "text": "已下载 8 个",
+    "id": "d_s05-downloaded-8"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.311,
+    "x2": 0.1,
+    "y2": 0.311,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：分类胶囊横滑到「噪声」"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.311,
+    "x2": 0.1,
+    "y2": 0.311,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：分类胶囊横滑 2"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-04-noise-category"
+  },
+  {
+    "t": "tap_text",
+    "text": "噪声",
+    "id": "d_s05-noise-category",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.36
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-05-noise-grid"
+  },
+  {
+    "t": "tap_text",
+    "text": "白噪声",
+    "id": "d_s05-open-white-noise-sheet",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-06-white-noise-sheet"
+  },
+  {
+    "t": "expect_text",
+    "text": "还没下载",
+    "id": "d_s05-wav-not-downloaded"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "id": "d_s05-tap-wav-download",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.73,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 9000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-07-wav-downloaded"
+  },
+  {
+    "t": "expect_text",
+    "text": "已下载到本地",
+    "id": "d_s05-wav-downloaded"
+  },
+  {
+    "t": "expect_text",
+    "text": "删除",
+    "id": "d_s05-wav-delete-button"
+  },
+  {
+    "t": "tap_text",
+    "text": "打开这一层",
+    "id": "d_s05-wav-toggle-on",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.73,
+      1.0,
+      1.0
+    ],
+    "note": "sheet 内「打开这一层」：起播 wav 层并自动收起 sheet（真实 .wav 可播）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-08-wav-playing"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s05-wav-playing"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.5,
+    "y1": 0.62,
+    "x2": 0.5,
+    "y2": 0.54,
+    "ms": 350,
+    "steps": 14,
+    "note": "TBD：页脚上滑露出（混音条出现后）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "expect_text",
+    "text": "已下载 9 个",
+    "id": "d_s05-downloaded-9"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds05-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds05-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds05-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds05-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds05-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

@@ -1,0 +1,173 @@
+{
+  "kind": "diag",
+  "captured_at": "2026-12-19T04:16:17+00:00",
+  "tool": "device_sleep_evidence.py",
+  "entries": 16,
+  "event_count": 16,
+  "sleep": {
+    "start": [
+      {
+        "presets": 0,
+        "downloaded": 0
+      }
+    ],
+    "start_count": 1,
+    "toggle": {
+      "on": 1,
+      "off": 0,
+      "resume": 0,
+      "by_sound": {
+        "white-noise": {
+          "on": 1,
+          "off": 0,
+          "resume": 0
+        }
+      }
+    },
+    "prepare": {
+      "ok": 1,
+      "ok_ids": [
+        "white-noise"
+      ],
+      "failed": 0,
+      "failed_rows": []
+    },
+    "timer": {
+      "set": 0,
+      "minutes": [],
+      "cancel": 0,
+      "fired": 0
+    },
+    "fade": {
+      "start": 0,
+      "done": 0
+    },
+    "stop": {
+      "retained": 0,
+      "idle": 0
+    },
+    "yield": {
+      "music": 0,
+      "recognize": 0
+    },
+    "reconcile": {
+      "count": 0,
+      "samples": []
+    },
+    "preset": {
+      "save": 0,
+      "delete": 0,
+      "failed": 0,
+      "recovered": 0
+    },
+    "playable": {
+      "download": 1,
+      "cache": 0,
+      "remote": 0,
+      "offline": 0,
+      "failed": 0,
+      "failed_rows": [],
+      "total": 1
+    },
+    "download": {
+      "ok": [
+        "light-rain",
+        "heavy-rain",
+        "thunder",
+        "rain-on-window",
+        "rain-on-car-roof",
+        "rain-on-umbrella",
+        "rain-on-tent",
+        "rain-on-leaves",
+        "white-noise"
+      ],
+      "failed": 0,
+      "failed_rows": [],
+      "ok_count": 9
+    },
+    "category": {
+      "calls": [
+        {
+          "ok": 8,
+          "failed": 0
+        }
+      ],
+      "ok_total": 8,
+      "failed_total": 0
+    },
+    "cache": {
+      "trimmed": [],
+      "trimmed_total": 0,
+      "cleared": 0
+    },
+    "refresh": {
+      "downloaded": [
+        0
+      ],
+      "cache_bytes": [
+        15039767
+      ],
+      "failed": 0
+    },
+    "downloads_removed": 0,
+    "notice": {
+      "counts": {},
+      "total": 0
+    },
+    "mixer": {
+      "counts": {},
+      "total": 0
+    },
+    "file": {
+      "counts": {},
+      "total": 0
+    }
+  },
+  "owner": {
+    "acquire": {
+      "music": 0,
+      "sleep": 1,
+      "recognize": 0
+    },
+    "release": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "yield": {},
+    "stale_release": {
+      "music": 0,
+      "sleep": 0,
+      "recognize": 0
+    },
+    "deactivate": 0,
+    "sequence": [
+      "acquire:sleep"
+    ],
+    "unknown": []
+  },
+  "unparsed": [],
+  "entry_samples": [
+    "12:14:08 sleep.asset:refresh:downloaded=0,cacheBytes=15039767",
+    "12:14:08 sleep.start:presets=0,downloaded=0",
+    "12:14:26 sleep.asset:download:ok:light-rain",
+    "12:14:28 sleep.asset:download:ok:heavy-rain",
+    "12:14:30 sleep.asset:download:ok:thunder",
+    "12:14:31 sleep.asset:download:ok:rain-on-window",
+    "12:14:32 sleep.asset:download:ok:rain-on-car-roof",
+    "12:14:32 sleep.asset:download:ok:rain-on-umbrella",
+    "12:14:33 sleep.asset:download:ok:rain-on-tent",
+    "12:14:34 sleep.asset:download:ok:rain-on-leaves",
+    "12:14:34 sleep.asset:category:ok=8,failed=0",
+    "12:15:19 sleep.asset:download:ok:white-noise",
+    "12:15:34 sleep.toggle:white-noise:on",
+    "12:15:34 audio.owner:acquire:sleep",
+    "12:15:34 sleep.asset:playable:download",
+    "12:15:34 sleep.prepare:ok:white-noise"
+  ],
+  "shots": [],
+  "missing_shots": [],
+  "source": "clipboard(播放诊断·复制全部，精确文本)",
+  "copy_text_file": "evidence\\v3-M7\\device\\sleep\\d_s05\\diag-copy.txt",
+  "copy_text_chars": 826
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 9000
+  },
+  {
+    "t": "shot",
+    "name": "m7-pre-01-launch"
+  },
+  {
+    "t": "expect_text",
+    "text": "发现",
+    "id": "pre-discover"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

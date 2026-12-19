@@ -1,5 +1,7 @@
 # M7 片 3 真机走查清单（助眠：入口 / 三层混音 / 组合 / 定时 30s 淡出 / 下载离线 / 互斥锁屏 / 接缝长播 / 回归）
 
+> **真机段状态（2026-12-19 15:20 +0800）**：`D-S01..D-S11 + cleanup/post` 已完成；21 runs 全 PASS、`device/sleep` 61 checks 全 true、`manifest.json` 9 criteria 全 ok；`optional_rounds.skipped=["d_s09"]`、`unverified` 19 条；独立裁判第 1 轮 FAIL（仅证据口径/未提交冻结，已归档 `judge-s3-attempt1-FAIL.md` 并按 MUST_FIX 修正；复审 `judge-s3.md` 待判；见 §8.5）。详见 §8。
+
 > 状态：**v1.0 真机前定稿（2026-12-19 03:10 定稿；不跑真机）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §0.3 D1–D12、§1.2 S3-1~S3-13、§9 契约/标识/诊断/缺口/停止线；`work/m7-sleep-context.md` §1.5、§4.16）拆成可直接照跑的轮次、场景、快照、录屏/耳听与机器判据；`tools/dev/evidence_v3.py` 的 `device/sleep` entry 逐项核本清单 §5 的 checks（**61 项**；可选 `d_s09` 另 +1）与 **21 个 `M7_SLEEP_*.json` 场景（334 个唯一 step id；`device/sleep` 61 项 checks 逐项核）**。对应工具：`tools/dev/device_sleep_evidence.py`（`--selftest` **43 PASS**）、`tools/dev/m7_s3_evidence_selftest.py`（**97 PASS**；坏例 61 组 + 时间链 2 + 场景一致性 2 + 可选 D-S09 3 项）、`evidence/v3-M7/g26-g27-sleep-drill.log`（01:19 复跑：G26/G27 M1–M4 预期红 + 真实仓库 0 命中 350 文件 + 23.4s）。**被验 commit `08b03f32`**（`v3/m5-library`，`commit_time=2026-12-19 01:14:13 +0800`）；本机 `verify.sh` 全绿（23 闸 + 23 考试 177.9s + `swift test` **1375/0 failures/0 skip**（基线 1375）+ pbxproj 120 对象）；CI **run #76 / id `50347047445`（run_attempt 3）四 job 全绿**：gates ✅、logic ✅（macOS 1375/0）、simulator ✅（**UI 107/0/0**、4452.5s、SleepUITests 12/12、TEST SUCCEEDED）、ipa ✅（`JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa` 4,997,206 B / sha256 `565E973A…`）；预设备 `manifest-pre-device-08b03f32.json` 7/7 全 ok；`SleepUITests` 12 + 既有 95 = 107。**真机执行结果、S3 成品 manifest、`judge-s3.md` 在下一段回填 §8。**
 > 目标：按 `docs/dev/v3-M7-plan.md` §1.2 S3-1~S3-13，用一台真机把助眠全链逐条取证（FR-SLEEP-001~008、FR-PLAY-014 的 music↔sleep、FR-APP-010 的隐藏迷你条、U13、A.2 16 条能力；相邻面：音乐/队列/播放页/发现/设置/识曲/心动回归）。
 > 真机：iPhone 15（iOS 27.2.1）；被验包 = **下一段由 lead 指定被验 commit 的 CI 未签名包**（`tools/dev/ci_fetch_v3.py --sha <被验 commit> --round v3-M7 --require-success` → 全能签签名 → 安装，**保留旧数据**）。**被验 commit / CI run / 包名在真机开始前回填 §7。**
@@ -67,7 +69,7 @@ py -3.14 tools/dev/device_sleep_evidence.py --snapshot-json evidence/v3-M7/devic
 | 1 | D-S02 三层混音 | 开始**屏幕录制（含声）** → 告诉 Agent「开始」→ 听 3 层同时可闻、拖某层滑杆该层响度变化（其余不变）、关 1 层其余继续、无明显爆音 → Agent 跑完 `M7_SLEEP_DS02` 后停止录屏 → 把 `DS02.mov` 交给 Agent；填 `d_s02/manual-report.json` 4 项 | 录屏音频包络（有声 ≥12s）+ manifest 计数/摘要 + 诊断（prepare:ok×3 / playable×3 / owner acquire+release）+ 截图 |
 | 2 | D-S04 前台 30s 淡出 | 开始**屏幕录制（含声）** → 告诉 Agent「开始」→ Agent 跑 `M7_SLEEP_DS04`（含两次 1 分钟定时 + 暂停到点）→ 听 30s 渐降再停（非瞬间静音）、停后「已停止 · 3 层保留」、点雨夜恢复、暂停时到点不淡出不置 retained → 录完停录 → 交 `DS04.mov`；填 `d_s04/manual-report.json` 3 项 | 录屏 `audio-scan` 的 `fade` 趋势（6 桶递减、drop ≥6 dB、halves、静音末段）+ manifest（淡出中/已停止/已暂停/定时恢复）+ 诊断（timer/fade/stop）+ 截图 |
 | 3 | D-S04 锁屏版 | Agent 跑 `M7_SLEEP_DS04_LOCK_SETUP`（雨夜 3 层 + 1 分钟定时）停在助眠页 → 机主**按电源键锁屏**，耳听 30s 渐降后停（约 60s 后开始，90s 停；**锁屏后系统录屏会停，不录**）→ 约 100s 后解锁回 App → 填 `d_s04_lock/manual-report.json` 2 项 | 解锁后 `M7_SLEEP_DS04_LOCK_DIAG` 截图「已停止 · 3 层保留」+ 定时按钮回「定时」+ 诊断（`timer:fired` 或 `reconcile` + `stop:retained`；若后台被挂起可能 `reconcile:stop` 直接停） |
-| 4 | D-S06 锁屏 / 远程键 | Agent 跑 `M7_SLEEP_DS06_LOCK_SETUP`（放歌→进助眠→2 层→15 分钟定时）停在助眠页 → 机主**锁屏**：① 看锁屏显示「助眠模式」+ 层名（`雨打窗 + 雷声`）+「定时中」，**不**显示原歌曲；② 控制中心/锁屏 播放/暂停 控助眠（暂停→无声、再播→有声）；③ next/prev/seek **不**拉起音乐、不切歌；④ 解锁回 App（结束时让助眠保持播放）→ 填 `d_s06_lock/manual-report.json` 5 项 | `M7_SLEEP_DS06_LOCK_DIAG`：睡眠仍在播 + 定时仍中；音乐 MiniPlayer 仍原曲（未启动）；诊断 owner：`acquire:sleep≥1`、`yield:music->sleep ==1`、`yield:sleep->music ==0`、`sleep.yield:music ==0`；快照音乐断点静默 |
+| 4 | D-S06 锁屏 / 远程键 | Agent 跑 `M7_SLEEP_DS06_LOCK_SETUP`（放歌→进助眠→2 层→15 分钟定时）停在助眠页 → 机主**锁屏**：① 看锁屏显示「助眠模式」+ 层名（`雨打窗 + 雷声`），**不**显示原歌曲；`album=定时中` 已写入 NowPlaying，但 iOS 26/27 锁屏媒体卡不显示 album（2026-12-19 裁判第 1 轮口径，详见 §8.3 #10）；② 控制中心/锁屏 播放/暂停 控助眠（暂停→无声、再播→有声）；③ next/prev/seek **不**拉起音乐、不切歌；④ 解锁回 App（结束时让助眠保持播放）→ 填 `d_s06_lock/manual-report.json` 5 项 | `M7_SLEEP_DS06_LOCK_DIAG`：睡眠仍在播 + 定时仍中；音乐 MiniPlayer 仍原曲（未启动）；诊断 owner：`acquire:sleep≥1`、`yield:music->sleep ==1`、`yield:sleep->music ==0`、`sleep.yield:music ==0`；快照音乐断点静默 |
 | 5 | D-S07 锁屏 10s | Agent 跑 `M7_SLEEP_DS07` 停在助眠页（2 层 + 15 分钟定时 + 播放中）→ 机主**锁屏约 10s 后解锁**（不操作）→ 填 `d_s07/manual-report.json` 3 项 | `M7_SLEEP_DS07_LOCK_DIAG`：解锁后仍「正在播放（2）」+ 定时仍在；重置清层且定时保留；取消定时回「定时」；诊断（toggle on×2 / prepare ok×2 / timer.cancel / 无 fade/fired） |
 | 6 | D-S08 飞行模式离线 | Agent 跑 `M7_SLEEP_DS08_SETUP`（清缓存→下载「雨打窗」→播放中，停在助眠页）并拍 `d_s08/before.json` → 机主：① 开**飞行模式**（等 2s）；② 听「雨打窗」仍有声（已下载）；③ 点「大雨」左侧图标（未下载）→ 出现「现在没有网络，先下载才能听」，**不要点「知道了」**；④ 关飞行模式（等 2s）；⑤ 不杀 App、不点提示 → 填 `d_s08/manual-report.json` 2 项 | `M7_SLEEP_DS08_DIAG`（keep_existing）：提示仍可见（不自动消失）→ 点「知道了」消失；仍在播（已下载）；诊断：`playable:download≥1`、`playable:offline≥1`、`notice:offline≥1`、无 `remote`/`failed`；快照：下载 1 / 缓存 0 / 音乐侧未动 |
 | 7 | D-S10 接缝长播 | 开始**屏幕录制（含声）** → 告诉 Agent「开始」→ Agent 跑 `M7_SLEEP_DS10`（大雨 mp3 4 分钟 → 棕噪声 wav 4 分钟；**约 9 分钟**）→ 机主耳听跨循环点有无「咔」/断音；Agent 跑完停录 → 交 `DS10.mov`；填 `d_s10/manual-report.json` 4 项 | 录屏 `audio-scan`（有声 ≥430s、时长 ≥470s、≥2 段）+ manifest（两层各「正在播放（1）」持续到 4 分钟截图）+ 快照缓存含 `heavy-rain.mp3` + `brown-noise.wav` + 诊断 prepare/playable + 耳听 |
@@ -190,7 +192,7 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 | 5 | `d_s04_lock`（`setup` → 机主锁屏 → `diag`） | `M7_SLEEP_DS04_LOCK_SETUP` → 机主 → `M7_SLEEP_DS04_LOCK_DIAG` | 锁屏+耳听 | `d_s04_lock/{setup,diag}/manifest.json`、`diag/diag-ocr.json`、`manual-report.json` | 锁屏 1 分钟定时在后台/锁屏走完：耳听 30s 渐降后停；解锁后`已停止 · 3 层保留`+定时回「定时」；诊断 `timer:fired` 或 `reconcile` + `stop:retained`（若挂起可能 `reconcile:stop` 直接停，如实记） |
 | 6 | `d_s05` → `d_s05_clean` | `M7_SLEEP_DS05` → kill → 快照 → `M7_SLEEP_DS05_CLEAN` → kill → 快照 | — | 各 `manifest.json`、`diag-ocr.json`；`d_s05/snapshot.json`、`d_s05_clean/snapshot.json` | 整类下载「雨」8 个 + 单条 `白噪声`（wav）→`已下载 9 个`；`Application Support/SleepSounds` 恰 8 mp3 + 1 wav、非空、未知 0；wav 播放`正在播放(1)`；`Data/Downloads.json` 0、`Download/Music` 688 不变；单条删→8；清缓存→`缓存 0` 且下载仍 8；删全部→0、目录空、缓存空 |
 | 7 | `d_s06`（含耳听） | `M7_SLEEP_DS06` | 耳听 | `d_s06/manifest.json`、`diag-ocr.json`、`manual-report.json`、`snapshot.json` | 放歌→进助眠（MiniPlayer 隐藏/歌名不在屏）→开层音乐暂停；收藏再起播→助眠让位（`已暂停(1)`、不叠声）；再进助眠点新层→恢复+`正在播放(2)`；回播放页 MiniPlayer 恢复/歌名在；诊断 `yield:music->sleep`×2/`yield:sleep->music`×1/`sleep.yield:music`×1；结束静默 |
-| 8 | `d_s06_lock`（`setup` → 机主锁屏 → `diag`） | `M7_SLEEP_DS06_LOCK_SETUP` → 机主 → `M7_SLEEP_DS06_LOCK_DIAG` | 锁屏+远程键+耳听 | `d_s06_lock/{setup,diag}/manifest.json`、`diag/diag-ocr.json`、`manual-report.json`、`snapshot.json` | 锁屏显示`助眠模式`+层名+`定时中`（不是歌名）；远程 play/pause 控助眠；next/prev/seek 不拉起音乐；解锁后助眠仍播+定时仍中；owner 计数：`acquire:sleep≥1`、`yield:music->sleep==1`、`yield:sleep->music==0`、`sleep.yield:music==0`；音乐断点静默 |
+| 8 | `d_s06_lock`（`setup` → 机主锁屏 → `diag`） | `M7_SLEEP_DS06_LOCK_SETUP` → 机主 → `M7_SLEEP_DS06_LOCK_DIAG` | 锁屏+远程键+耳听 | `d_s06_lock/{setup,diag}/manifest.json`、`diag/diag-ocr.json`、`manual-report.json`、`snapshot.json` | 锁屏显示`助眠模式`+层名（`album=定时中` 写入但由系统决定是否显示；不是歌名）；远程 play/pause 控助眠；next/prev/seek 不拉起音乐；解锁后助眠仍播+定时仍中；owner 计数：`acquire:sleep≥1`、`yield:music->sleep==1`、`yield:sleep->music==0`、`sleep.yield:music==0`；音乐断点静默 |
 | 9 | `d_s07`（含机主锁屏 10s） | `M7_SLEEP_DS07` → 机主锁屏 → `M7_SLEEP_DS07_LOCK_DIAG` | 锁屏 10s+耳听 | `d_s07/manifest.json`、`lock_diag/manifest.json`、`lock_diag/diag-ocr.json`、`manual-report.json` | 2 层+15 分钟定时：切后台 5s 回来仍播+定时仍在；离页/切设置 Tab 回发现仍停助眠页、状态在；暂停→离页再进仍`已暂停(2)`→恢复；锁屏 10s 解锁仍播+定时在；重置→清层但定时保留；关闭定时→回「定时」；无 fade/fired |
 | 10 | `d_s08`（`setup` → 机主飞行 → `diag`） | `M7_SLEEP_DS08_SETUP` → 机主 → `M7_SLEEP_DS08_DIAG` | 飞行模式+耳听 | `d_s08/{setup,diag}/manifest.json`、`diag/diag-ocr.json`、`manual-report.json`、`before.json`、`snapshot.json` | 清缓存→下载`雨打窗`→`已下载 1 个`→本地起播`正在播放(1)`；飞行下已下载有声、点`大雨`出`现在没有网络`；关飞行后提示仍在（不自动消失）→点`知道了`消失；诊断 `playable:download≥1`/`playable:offline≥1`/`notice:offline≥1`、无 remote/failed；下载 1/缓存 0/音乐侧未动 |
 | 11 | `d_s09`（**可选，默认跳过**） | —（U13 探针，另批预算） | 需老板批 | `d_s09/source-probe.json`、`d_s09/manifest.json`（若做） | U13 源可达性/Content-Type/大小 + 许可/归属结论；**默认不做 → `optional_rounds.skipped=["d_s09"]` + `unverified` 登记**；不做不得判为已验 |
@@ -285,11 +287,11 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 ### 2.9 d_s06_lock（锁屏 owner / 远程键；机主锁屏）
 
 - **A. setup**：`device_kill_app.py` → `M7_SLEEP_DS06_LOCK_SETUP`（收藏第 1 行起播音乐→发现→月亮→`雨`→开`雨打窗`+`雷声`→`正在播放(2)`→定时`15 分钟`→打开定时菜单见`关闭定时`→`取消`→停在助眠页）。**录屏/耳听准备**：机主在旁听。
-- **B. 机主**：锁屏 → 看锁屏显示：`助眠模式` + 层名（`雨打窗 + 雷声`）+ `定时中`（**不是**`你比从前快乐`）；按远程 播放/暂停：暂停→无声、再播→有声；按 next/prev/seek：**不**切歌、**不**拉起音乐；结束让助眠保持播放 → 解锁回 App（停在助眠页）→ 填 `d_s06_lock/manual-report.json` 5 项：`lock_shows_sleep_owner`、`remote_playpause_controls_sleep`、`remote_next_prev_seek_ignored`、`no_overlap_sleep_owner`、`old_24110_no_music_restart`。
+- **B. 机主**：锁屏 → 看锁屏显示：`助眠模式` + 层名（`雨打窗 + 雷声`）（**不是**`你比从前快乐`）；`album=定时中` 写入 NowPlaying，是否显示由 iOS 决定（平台限制；2026-12-19 裁判裁定不阻断）；按远程 播放/暂停：暂停→无声、再播→有声；按 next/prev/seek：**不**切歌、**不**拉起音乐；结束让助眠保持播放 → 解锁回 App（停在助眠页）→ 填 `d_s06_lock/manual-report.json` 5 项：`lock_shows_sleep_owner`、`remote_playpause_controls_sleep`、`remote_next_prev_seek_ignored`、`no_overlap_sleep_owner`、`old_24110_no_music_restart`。
 - **C. diag**：`M7_SLEEP_DS06_LOCK_DIAG`（`launch keep_existing`→`正在播放(2)`+定时菜单`关闭定时`→取消→返回→收藏：MiniPlayer 仍`你比从前快乐`（音乐未启动）→MiniPlayer→播放页`播放列表`→**已是暂停态**→进度拖 0→收起→home）→ 诊断（复制全部）→ kill → `--snapshot-json d_s06_lock/snapshot.json`。
 - 预期/判定（`d_s06_lock_owner` / `d_s06_lock_manual`）：setup+diag manifest 全过；诊断 `owner.acquire:sleep>=1`、`yield:music->sleep==1`、`yield:sleep->music==0`、`sleep.yield:music==0`、`mixer` 错误 0、`stale-release:sleep==0`；快照断点静默、收藏/下载/旧版未变、助眠下载 0；manual 5 项全 ok。
 - 说明：锁屏副标题/标题由 `SleepEngine.publishNowPlaying` 写 `NowPlayingItem(title: "助眠模式", artist: 层名摘要, album: "定时中"|"整夜循环")`；sleep owner 时 `AudioSessionArbiter` 只路由 play/pause/toggle，忽略 next/prev/seek；`old 2.4.110` 场景（助眠时锁屏显示音乐/远程 play 拉起音乐/叠声）必须通过。
-- 失败处置：锁屏未显示 `定时中`（可能定时没设上）→ 看 `m7-ds06l-02-setup-lock-ready.png`；`yield:sleep->music>0` 或 `sleep.yield:music>0` → **旧 2.4.110 回归**，判红并记录（不重跑掩盖）；若 `launch keep_existing` 仍把 App 杀了（诊断无 sleep/owner）→ 确认手机场景 JSON 的 `keep_existing: true` 生效。
+- 失败处置：锁屏未显示「助眠模式」/层名或显示为音乐 → 看 `m7-ds06l-02-setup-lock-ready.png`；若仅未显示 `定时中`，属 iOS 锁屏媒体卡不显示 album（裁判第 1 轮裁定不阻断，见 §8.3 #10）；`yield:sleep->music>0` 或 `sleep.yield:music>0` → **旧 2.4.110 回归**，判红并记录（不重跑掩盖）；若 `launch keep_existing` 仍把 App 杀了（诊断无 sleep/owner）→ 确认手机场景 JSON 的 `keep_existing: true` 生效。
 
 ### 2.10 d_s07（离页 / 切 Tab / 后台 / 暂停保留 / 锁屏 10s / 重置保定时 / 取消定时）
 
@@ -382,7 +384,7 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 ### 3.4 D-S06 锁屏 / 远程键 / 旧 2.4.110 场景（机主锁屏 + 耳听）
 
 1. Agent 跑 `M7_SLEEP_DS06_LOCK_SETUP`（音乐起播 → 助眠 2 层 → 15 分钟定时）；确认停在助眠页、`正在播放(2)`、定时菜单有`关闭定时`。
-2. 机主：锁屏；核对：锁屏显示`助眠模式` + `雨打窗 + 雷声` + `定时中`（**不是**`你比从前快乐`）；控制中心/锁屏按 暂停 → 无声，再按 播放 → 有声；按 next/prev（或耳机键）→ **不**切歌、**不**拉起音乐；seek 不支持/无效；最后保持助眠播放；解锁。
+2. 机主：锁屏；核对：锁屏显示`助眠模式` + `雨打窗 + 雷声`（**不是**`你比从前快乐`；album `定时中` 是否显示由系统决定，见 §8.3 #10）；控制中心/锁屏按 暂停 → 无声，再按 播放 → 有声；按 next/prev（或耳机键）→ **不**切歌、**不**拉起音乐；seek 不支持/无效；最后保持助眠播放；解锁。
 3. Agent：`M7_SLEEP_DS06_LOCK_DIAG`（`launch keep_existing`→`正在播放(2)`+定时`关闭定时`→取消→返回→收藏→MiniPlayer 仍`你比从前快乐`→播放页（已暂停）→进度拖 0→收起→home）→ 诊断（复制全部）→ kill → 快照。
 4. 填 `d_s06_lock/manual-report.json` 5 项（`lock_shows_sleep_owner`、`remote_playpause_controls_sleep`、`remote_next_prev_seek_ignored`、`no_overlap_sleep_owner`、`old_24110_no_music_restart`）。**任何一项 false → 判红并记录**（旧 2.4.110 回归）。
 
@@ -519,7 +521,7 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 8. **自定义定时弹窗**：自绘卡片（非系统 alert；居中、顶部对齐、内容区顶 +24pt，键盘弹出不挡），`onAppear` 自动聚焦输入框；点遮罩会关闭 → 场景不点输入框，直接 `type`（仅 `开始/取消` 用 `tap_text`）。保存组合仍是系统 `.alert`：**不自动弹键盘** → 场景先用 `tap_text "给它起个名字"` 点占位文字聚焦，再 `type`（不要盲点坐标；盲点可能落空/点到别处）。
 9. **定时后 `retained` 行为**：点任意层 = 恢复保留混音（不改层集合，`toggle:resume`）；套同层组合也恢复（2.4.108 修复）；重置：清层 + 84 音量回 0.7 + **保留定时** + 取消淡出 + `finishIdle`（`stop:idle`、`release:sleep`、`session:deactivate`）。
 10. **`sleep.asset:playable:offline` 不记 `failed`**：离线短路是正常降级（非 failed）；`sleep.asset:playable:failed:<id>:<reason>` 只用于远程取流/校验/写缓存失败。→ D-S08 要求 `failed==0`、`offline>=1`、`remote==0`。
-11. **标题/锁屏**：sleep 锁屏写 `title=助眠模式`、`artist=层名摘要`、`album=整夜循环|定时中`；`NowPlayingItem` 无副标题字段（与 S2 同一契约）；D-S06 锁屏按这三项 + 不发音乐核。
+11. **标题/锁屏**：sleep 锁屏写 `title=助眠模式`、`artist=层名摘要`、`album=整夜循环|定时中`；`NowPlayingItem` 无副标题字段（与 S2 同一契约）；D-S06 锁屏按 owner 可见（title/artist）+ 不发音乐核；album 是否显示由系统决定（2026-12-19 裁判口径）。
 12. **`sleep.timer` 不持久化**：引擎状态在内存（杀进程不保留混音/定时/自定义以外的状态；D-S03 只验自定义组合持久化）；`Data/SleepPresets.json` 是唯一落盘；无 `SleepState.json`。→ cleanup/post 不要求杀进程后保留混音。
 13. **旧 `Library/Caches/SleepSounds` 3 个 legacy 缓存**：D-S05 清缓存会清掉（pre 记录 3 → post 0）；`Application Support/SleepSounds` 无旧下载（pre 断言 0）。若真机 pre 有旧下载 → `pre_sleep_clean` 红，先与 lead/老板确认。
 14. **`audio.owner:acquire:<owner>` 同 owner 幂等也记**：诊断计数上 acquire 会大于 1（如 D-S06 多次 toggle/切 owner）；**切换方向只看 `yield:<old>-><new>`**，锁屏/迟到释放看 `yield`/`stale-release`；不把 acquire 精确次数当唯一判据。
@@ -645,67 +647,120 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 | 真机前停止线（本段完成） | 本机 verify 01:19（23+23 / 1375/0/0 / pbxproj 120）；G26/G27 01:19（08b03f32，23.4s，CFF3CD4F…）；CI run #76（id 50347047445，attempt 3）四 job 全绿：UI 107/0/0（Sleep 12/12，4452.5s）、IPA `JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa`（4,997,206 B / `565E973A…`）；预设备 `manifest-pre-device-08b03f32.json`（7/7）；证据提交在 `08b03f32` 之后；`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 空 | `ci/`、`simulator/build/v3-uitest.log`、`ipa/`、`manifest-pre-device-08b03f32.json` |
 | 真机段（下一段） | 真机轮次（D-S01..D-S11）、`device/sleep/**`、S3 成品 `manifest.json`、`judge-s3.md`、坐标校准/attempt 归档、U13 预算；CI sleep 模拟器截图未导出（workflow 精确匹配；非判据，真机截图为主） | — |
 
-## 8 真机执行结果与新增发现（**回填模板；真机段填写**）
+## 8 真机执行结果与新增发现（2026-12-19；真机段已回填）
 
-> 被验代码 `<被验 commit>` 未改；真机执行时间 `<起–止 +0800>`；`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 应为空（证据提交仅 `tools/dev/**`、`docs/**`、`evidence/**`）。证据包 `evidence/v3-M7/manifest.json`：criteria 含 `device/sleep`（61 checks 全 true、`issues=[]`、`runs` 21 个全 PASS、`optional_rounds={"ran":[],"skipped":["d_s09"]}`、`unverified` 条数）；`first_captured_at`/`last_captured_at` ≥ `commit_time`；录屏 sha/bytes；`manifest.unverified` 列出所有未验缺口。
+> 被验代码 **`08b03f32`**（`commit_time=2026-12-19 01:14:13 +0800`）在真机阶段未改；`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 为空（证据/工具/文档提交均在其后）。真机执行 2026-12-19 11:40–15:20（+0800）。按老板 12-19 指示，执行顺序改为**先完成全部自动轮、后做需要人工配合的轮次**：pre → D-S01 → D-S03(+relaunch) → D-S05(+clean) → D-S02 → D-S04(+lock) → D-S06(+lock) → D-S07(+lock) → D-S08 → D-S10 → D-S11(+lock) → cleanup/post。
+>
+> `evidence/v3-M7/manifest.json`（生成 15:43 +0800）：**9 criteria 全 ok**（local-verify/gates/swift-test/a1/v3-uitest/g24/g25/g26-g27/device-sleep + ci）；`device/sleep` **61 checks 全 true**、`issues=[]`、**21 runs 全 PASS**；`optional_rounds={"ran":[],"skipped":["d_s09"]}`；`unverified` **19 条**（含过程缺口，与 §8.4 同序）；`first_captured_at=2026-12-19T03:40:08+00:00`（11:40:08+08）、`last_captured_at=2026-12-19T07:20:36+00:00`（15:20:36+08），均 ≥ `commit_time`；`device/sleep` 截图 568 张（manifest 顶层 3599 张，含历史/失败 attempt）；录屏 3 个：`manual/DS02.mov`（36,933,222 B；sha256 `5BA421D7…`）、`manual/DS04.mov`（57,179,638 B；sha256 `7E6247C6…`）、`manual/DS10.mov`（82,965,266 B；sha256 `380C9A39…`），sha/bytes 均与对应 `audio-scan.json` 一致。独立裁判结论见 §8.5。
 
 ### 8.1 已跑轮次（按实际执行顺序）
 
-| 轮次 | 结果（passed/total） | captured_at | 关键事实（层/组合/定时/下载/离线/互斥/接缝） |
+| 轮次 | 结果（passed/total） | captured_at（+08） | 关键事实 |
 |---|---|---|---|
-| pre | 快照 + 1/1 |  | 1 收藏 `你比从前快乐` / 0 下载 / 0 搜索 / 0 最近 / 0 识曲 / 89 事件 / disliked 0 / listLoop / 0.35 / system / 12 秒；旧版 688 / sha `cd482791…`；旧 SleepSounds 缓存 3 个；静默后 position=… |
-| d_s01 |  |  | 侧栏无占位；月亮/侧栏都进；返回；8 分类/卡片/组合；无`存下当前混音`（无层）；坐标实测回填 §4.2 |
-| d_s02 |  |  | 三层名/摘要/弹层音量/卡内滑杆/关一层/全关；录音有声 …s；prepare ok×3；playable …；耳听 4 项 |
-| d_s03 + relaunch |  |  | 雨夜→3 层；`raintest` 落盘 mix …；重开仍在/应用/删除；custom 1→0 |
-| d_s04 |  |  | 取消→再设→淡出 30s（fade: start/end/drop/halves）→`已停止 · 3 层保留`→雨夜恢复→暂停→暂停到点清定时；耳听 3 项 |
-| d_s04_lock |  |  | 锁屏定时：fired/reconcile/stop:retained；解锁后`已停止 · 3 层保留`+`定时`；耳听渐降… |
-| d_s05 + clean |  |  | 整类 8 + wav 1（9 文件：8 mp3 + 1 wav；本地 … MB）；单条删→8；清缓存→0（下载仍 8）；删全部→0；`Data/Downloads.json` 0、`Download/Music` 688；缓存 3 legacy 被清 |
-| d_s06 |  |  | 音乐→助眠（`已暂停(1)`/无叠声）；助眠→音乐（`yield:sleep->music=1`/`sleep.yield:music=1`）；再进点雷声→`正在播放(2)`；MiniPlayer 隐藏/恢复；诊断 owner：acquire music/sleep、yield music->sleep×2 |
-| d_s06_lock |  |  | 锁屏：`助眠模式`/`雨打窗 + 雷声`/`定时中`；远程 play/pause 控助眠；next/prev/seek 不拉音乐；owner：yield music->sleep=1、sleep->music=0、sleep.yield:music=0；旧 2.4.110 通过 |
-| d_s07 |  |  | 后台 5s/切 Tab/离页/暂停再进保持；锁屏 10s 后仍播+定时；重置清层保定时；取消定时；诊断 cancel=1、fired=0、fade=0；耳听 3 项 |
-| d_s08 |  |  | 清缓存→下载 `雨打窗`（1 个）→本地起播；飞行：已下载有声、`大雨`提示`现在没有网络`；关飞行后提示仍在→`知道了`消失；`playable:download=1/offline=1/remote=0`；提示不自动消失 |
-| d_s10 |  |  | 大雨 mp3 4min + 棕噪声 wav 4min；缓存含 2 文件；录屏 …s/有声 …s；耳听无咔/无断；下载 1 |
-| d_s11 + lock |  |  | 33 判据；音乐 owner 锁屏歌名+远程 play/pause；结束静默；快照 sane |
-| d_s09 | skipped | — | 未验（U13；需老板批预算） |
-| cleanup + post |  |  | 收藏=1、下载 0、搜索/最近/识曲 0、外观 system、12 秒、listLoop、0.35；旧版回 pre；助眠资产 0/0；全部缓存空；events …（≥pre）；`clean-cache.ok=true` |
-| 预算 | 实际 … 轮（上限 60）；未遇 429/403/验证码 | — | 顺序、不并发 |
+| pre | 快照 + **1/1** | 11:40:42 | 按老板批准清过旧助眠下载后：收藏 1 `你比从前快乐` / 下载 0 / 搜索 0 / 最近 0 / 识曲 0 / 订阅 0；listLoop / 0.35 / system / 12 秒；旧版 688 / sha `cd482791…`；SleepSounds 旧缓存 3 个（brown/pink/white-noise.mp3）；发现/图片/媒体/URL 缓存空；position=0；events=92（pre 阶段实际值） |
+| d_s01 | **14/14** | 11:42:10 | 侧栏唯一入口、无占位、月亮入口、返回发现；8 分类/卡片/组合/无“存下当前混音”；坐标实测见 §8.3 |
+| d_s05 | **17/17** | 12:16:09 | 整类下载“雨”8 个 mp3 + 单条 `white-noise.wav` → 9 个文件（8 mp3 + 1 wav，未知 0、other 0、stat_errors 0）；wav 起播 `正在播放(1)`；`Data/Downloads.json` 仍 0、旧版 688 不动 |
+| d_s05_clean | **20/20** | 12:18:11 | 单条删除→8；清缓存→缓存 0 且下载仍 8；删除全部→0、目录空；诊断 `cache.cleared=1`、`downloads_removed=2` |
+| d_s03 | **16/16** | 12:12:16 | 雨夜→3 层；保存自定义 `raintest`（mix heavy-rain 0.70 / thunder 0.25 / rain-on-window 0.45，落盘精确） |
+| d_s03_relaunch | **10/10** | 12:13:37 | 杀进程重开仍在→应用→删除；custom 1→0；内置 6 套仍在 |
+| d_s02 | **23/23** | 12:38:16 | 三层→音量弹层 70%→14%→卡内滑杆→关雷声→全关；诊断 prepare ok×3、playable cache×3、acquire sleep 3 / release 1、mixer 0；录屏 192.1s，有声 73.3s/1 段；耳听 4 项均 ok |
+| d_s04 | **44/44** | 13:07:07 | 定时菜单/自定义 1 分钟/取消再设/60s 后 30s 淡出/已停止·3 层保留/套雨夜恢复/暂停→暂停中到点只清定时；diag set=3(分钟 [1,1,1])、cancel=1、fired=2、fade 1→1、stop retained=1、idle=0、mixer 0；录屏 409.7s，30s 淡出 `drop=16.73 dB`、6 桶递减、halves=true；耳听 3 项 ok |
+| d_s04_lock/setup | **10/10** | 13:13:38 | 雨夜 3 层 + 自定义 1 分钟；停在助眠页 |
+| d_s04_lock/diag | **7/7** | 13:16:32 | 解锁后“已停止·3 层保留”+“定时”；diag timer fired=1、fade 1→1、stop retained=1、reconcile 2、mixer 0；耳听 2 项 ok |
+| d_s06 | **20/20** | 13:23:51 | 音乐↔助眠互斥、MiniPlayer 隐藏/恢复、再进点雷声恢复；owner acquire music/sleep=2/2、yield music→sleep=2 / sleep→music=1、sleep.yield:music=1；position=0；耳听 3 项 ok |
+| d_s06_lock/setup | **11/11** | 13:52:11 | 第二次锁屏会话（第一次因 21 分钟才解锁导致 15 分钟定时走完；attempt 归档）；音乐+雨打窗+雷声 2 层+15 分钟定时 |
+| d_s06_lock/diag | **11/11** | 13:55:51 | 解锁后“正在播放(2)”+“关闭定时”仍在；owner acquire sleep=2、yield music→sleep=1、yield sleep→music=0、sleep.yield:music=0、stale 0、mixer 0；position=0；手动 5 项（含“定时中”未显示披露）见 §8.3 #10 |
+| d_s07 | **22/22** | 14:16:37 | 后台 5s / 切设置再回发现仍停助眠页 / 暂停再进保留 / 恢复；补听重跑 22/22；耳听 3 项 ok |
+| d_s07/lock_diag | **14/14** | 14:19:24 | 锁屏 10s 解锁后仍“正在播放(2)”+定时在；重置清层且保留定时；取消定时回“定时”；diag toggle on=2、prepare ok×2、timer set=1 分钟 15 / cancel=1 / fired=0、fade 0、stop idle=1、owner acquire sleep=3、stale 0、mixer 0 |
+| d_s08/setup | **10/10** | 14:22:07 | 清缓存→缓存 0→下载雨打窗→已下载 1 个→本地起播；before 下载仅 `rain-on-window.mp3`、缓存 0 |
+| d_s08/diag | **8/8** | 14:25:43 | 飞行模式录屏（43.7s）+ diag：提示仍在→点“知道了”消失；`playable download=1/offline=1/remote=0/failed=0`；`notice.offline=1`；下载 1、缓存 0、recent/events 未变；录屏音轨 43.8s 连续有声 |
+| d_s10 | **12/12** | 14:38:44 | 大雨 mp3 250s→仍“正在播放(1)”→关；棕噪声 wav 250s→仍播→关；缓存含 `heavy-rain.mp3`+`brown-noise.wav`，下载 1；录屏 673.4s、有声 525.3s/2 段（263.4s/261.9s）、耳听 4 项 ok |
+| d_s11 | **33/33** | 14:50:25 | 收藏 1/播放页/队列来自收藏/四模式循环/下载空态/识曲空态/设置心动组 0 首+恢复按钮/无“助眠模式”/发现搜索；模式顺序按产品固定顺序校验；结束停在播放页 |
+| d_s11/lock_diag | **2/2** | 15:17:45 | 解锁后播放页+列表循环；暂停+进度拖 0；Settings.playMode=listLoop（PlaybackSnapshot.mode 仍为 repeatAll，pre/post 同）、position=0、助眠下载 1、缓存 heavy-rain/brown-noise；耳听 2 项 ok |
+| cleanup | **29/29** | 15:20:27 | 删除 D-S08 的 1 个下载、清助眠/播放缓存、无自定义、清识曲/最近/搜索历史、0 条/0 首、识曲空态；随后 `device_discover_evidence.py --clean-cache`；post 快照见 §8.2 |
+| d_s09 | skipped | — | 未验（U13；需老板另批预算）；已进 `optional_rounds.skipped` 与 `manifest.unverified` |
+| 预算 | 约 35–40 轮（估算，上限 60） | — | 含失败尝试/空跑/重录；未遇 429/403/验证码；D-S09 不在预算内 |
 
 ### 8.2 当前停点 / 交付状态
 
-- `manifest.json`：`py -3.14 tools/dev/evidence_v3.py --round v3-M7 --code-sha <被验 commit> --device-slices sleep --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json` → criteria 条数 / `device/sleep` ok=true / checks 61 全 true / issues=[] / runs 21 全 PASS / `unverified` … 条 / `first_captured_at`… ≥ commit_time。
-- 被验 commit 真机后无产品改动核对：`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 为空。
-- 独立裁判 `evidence/v3-M7/judge-s3.md`：见 §8.5。
-- 回填：`evidence/v3-M7/judge-s3-request.md`、`S3-EVIDENCE-INDEX.md`、计划状态行、FR-TRACE M7-S3 段。
+- **真机完成、数据复原**：post 快照（15:20 +0800）：收藏 1 `你比从前快乐` / 下载 0 / 搜索 0 / 最近 0 / 识曲 0 / 外观 system / 12 秒 / listLoop / 熟悉度 0.35 / 不感兴趣 0；旧版 688、`downloads.json` sha `cd482791…` 与 pre 一致；`Download/Music|Cover|Lyrics = 688/688/671` 未动；助眠下载 0、缓存 0、自定义组合 0；发现/图片/媒体/URL 缓存空；`PlaybackSnapshot.position=0`；`HeartbeatState` events 100（pre 92→post 100，为 D-S06/D-S11 播放音乐事件，允许增长）。
+- **被验代码后产品零改动**：`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` = 空。真机阶段只改 `tools/dev/**`、场景 JSON、`docs/**`、`evidence/**`。
+- **manifest**：`tools/dev/evidence_v3.py --round v3-M7 --code-sha 08b03f32 --device-slices sleep --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json` → 9 criteria 全 ok，`device/sleep` 61/61 checks true、issues=[]；`unverified=19`（含过程缺口与“锁屏定时中显示”平台差异，与 §8.4 同序）。`first_captured_at` 定义为 manifest entry 引用的轮次/必选快照/诊断/手动报告/audio-scan/录屏 mtime 的最早 `captured_at`；不含 `pre/snapshot_before_cleanup.json` 等附档与失败 attempt（附档 captured_at 为 03:32:35Z，仍 > commit）。
+- **历史 g24/g25 口径**：两者是 S1/S2 历史演练日志（mtime 12-17），非本片证据；`--device-slices sleep` 与 `pre` 一样按历史演练处理（不套 S3 commit 时间链，保留 `historical_drill` 说明），使成品 9 criteria 全 ok；S1/S2 切片语义未改。
+- **独立裁判**：第 1 轮 FAIL（`judge-s3-attempt1-FAIL.md`；仅 unverified 清单不对齐、证据包未提交冻结、D-S11 快照/时间链/预算等口径问题；产品判据 61/61、21 runs、9 criteria 全 ok 且裁判确认）。按 MUST_FIX 修正后送复审，`judge-s3.md` 待判并在 §8.5 回填。
+- **回填文档**：`evidence/v3-M7/S3-EVIDENCE-INDEX.md`、`docs/dev/v3-M7-plan.md`（S3 状态/§9.7）、`docs/requirements/FR-TRACE.md`（M7-S3 状态）同步本清单 §8。S1/S2 索引、judge 文件、原始证据未动。
 
 ### 8.3 真机发现 / 判据校正（不改产品代码）
 
 | # | 现象（真机） | 处置（工具/场景/判据） | 依据（截图/快照/诊断/录屏） |
 |---|---|---|---|
-| 1 | （示例）`存下当前混音` 不在首屏/需横滑 5 次 | 校准 §4.2/场景横滑次数；归档 attempt | `m7-ds03-03-save-card.png` |
-| 2 | （示例）坐标/OCR 偏移 | 校准 §4.2 后重跑；不改判据 | — |
-| 3 | （示例）锁屏后台挂起 → `reconcile:stop` 直接停（无 fade 事件） | 按 §2.6 口径（`fired || reconcile` + `stop:retained` + 耳听）判定；如实记录 | 诊断/录屏/耳听 |
-| 4 | （示例）旧 `SleepSounds` 缓存 3 个被清 | pre 记录 3 → post 0；预期；已登记 §6-15 | pre/post 快照 |
-| … | 真机实际发现按条补充 | 只允许「坐标/OCR/截图/录屏/场景」校正；**判据/阈值/期望不得为过而放宽** | 归档 `device/sleep/*-attempt*/` |
+| 1 | pre 不干净：`Application Support/SleepSounds` 有 **84 个 2026-11-25 旧助眠下载**（108,129,987 B）；`Caches/SleepSounds` 3 个旧缓存为 brown/pink/white-noise.mp3（与清单假定的 light-rain/heavy-rain/thunder 不同名）；发现/图片/媒体缓存非空、最近播放 1 条 | **经老板 12-19 明确批准 A**，走 App“助眠→下载与存储→删除全部已下载”删 84 个旧下载（不动 688 首旧音乐）；再按 §0.4 清 v3 缓存/最近并重拍 pre；清前快照与 UI 截图留档。D-S05 清缓存时旧缓存 3 个随之清除，属预期 | `pre/snapshot_before_cleanup.json`、`pre/snapshot.json`、`pre/pre-legacy-01..03-*.png`、`pre/clean-cache.json` |
+| 2 | D-S02 首跑：OCR 读不出单字“雨”分类胶囊，实际没切到雨分类，三下点成 海浪/篝火/风；后续“大雨”又点到预设字幕，音量弹层未开 | 9 个场景的 `tap_text "雨"` 全部改为坐标 `(0.314,0.310)` + `expect_text "大雨"`（保留原 check id）；D-S02 首跑归档 `d_s02-attempt1`；空跑 23/23 后正式重跑 23/23 | `d_s02-attempt1/`、`d_s02/manifest.json`、`d_s02/m7-ds02-*.png` |
+| 3 | D-S03 首跑：系统 alert 占位“给它起个名字”OCR 读成“给起个名学”，2 条判据误红；实际 raintest 已保存 | 定位区域用 OCR 可读的“起个名”作 needle（保留完整占位截图）；归档 `d_s03-attempt1`；先用 DS03_RELAUNCH 清掉旧自定义，再重跑 16/16 + relaunch 10/10 | `d_s03-attempt1/`、`d_s03/m7-ds03-04-save-dialog.png` |
+| 4 | 真机“自定义定时”输入框**不自动聚焦**，`type 1` 落空、弹窗停在“请输入 1–720 分钟”；倒计时态 OCR 读不出 `:` | D-S04/D-S04_LOCK_SETUP 在输入前加 tap `(0.5,0.229)`；倒计时按钮改为 tap `(0.79,0.095)` + expect “关闭定时”（保留原 check id）；D-S04 空跑 44/44 后正式 44/44 | `d_s04/m7-ds04a-custom-timer.png`、`d_s04/manifest.json` |
+| 5 | D-S02 音量弹层大滑杆初值 y=0.84 落在“关掉这一层”按钮上，一拖就关层并收起弹层；完成按钮在 y≈0.703 而 region 从 0.73 开始 | 实测弹层大滑杆 y=0.766（x 0.52→0.22）；“完成”region 改 `[0,0.62,1,1]`；不调任何阈值 | `d_s02/m7-ds02-06-sheet.png`、`m7-ds02-07-sheet-volume-changed.png` |
+| 6 | 播放页进度条从轨道起始的滑动手势无效，必须从滑块拇指处开始拖；初版 D-S06/D-S11 lock_diag 的进度拖 0 会失败 | 改为右→左 22 个起点扫描（x=0.90→0.06，步长 0.04，y=0.767，终点 x=0.01），任一起点命中拇指即归零；D-S06/S11 快照 position=0 | D-S06 dry run 快照、`d_s06/snapshot.json`、`d_s11/snapshot.json` |
+| 7 | D-S07 首轮空跑：脚本先点返回清掉发现栈路径，又期望切设置 Tab 回来仍停在助眠页，自相矛盾；现象并非产品丢状态 | 删除“先返回”的冲突步骤，改为在助眠页直接切设置→切回发现（路径恢复实测 2s 内）；再跑 22/22；后来暂停后从发现页月亮再进的步骤仍保留 | `.tmp_phone/d_s07_nav_probe`、`d_s07/m7-ds07-04-back-to-sleep.png`、`d_s07/manifest.json` |
+| 8 | D-S11 首轮模式判据全红：产品固定顺序是 repeatOne→repeatAll→shuffle→heartbeat，起始是列表循环，脚本却按“单曲→列表→随机→心动”断言 | 在第一处模式断言前补 2 次不带判据的点击；6 个原 check id/期望文字不变，最终回到列表循环；重跑 33/33。**过程缺口：第一次失败运行未单独归档 attempt，被随后重跑覆盖，仅在此如实记录** | `d_s11/m7-ds11-05-mode-listloop.png`、`d_s11/manifest.json` |
+| 9 | D-S06 锁屏首跑（setup 13:26:25）因机主约 21 分钟后才解锁，15 分钟定时已到点，解锁抓状态变成“已停止”而不是“正在播放(2)” | 归档整个 `d_s06_lock-attempt1`；第二次 setup 后机主锁屏 10s 即解锁，setup 11/11、diag 11/11；手动报告中的远程键/叠音证词与截图来自第一次会话，激活态诊断来自第二次（已在报告 detail 与本节披露） | `d_s06_lock-attempt1/`、`d_s06_lock/lockscreen-session1.jpg`、`d_s06_lock/setup|diag/manifest.json` |
+| 10 | **D-S06 锁屏媒体卡未显示“定时中”**：截图实际显示“助眠模式 / 雨打窗 + 雷声”，不是歌曲；应用写 `MPMediaItemPropertyAlbumTitle=定时中`，但 iOS 26/27 锁屏媒体卡不显示 album 行 | 如实写入 `d_s06_lock/manual-report.json` 的 `lock_shows_sleep_owner` detail（owner 显示通过、定时中未显示）；加入 `manifest.unverified`（第 9 条）；**裁判第 1 轮裁定：不构成 S3 阻断，接受为平台显示限制、无需改产品/重出包**；本片口径改为「写入 album，是否显示由系统决定」，若老板坚持必须可见则另立产品变更并重出包重跑；不改代码、不伪造“已显示” | `d_s06_lock/lockscreen-session1.jpg`、`d_s06_lock/setup/m7-ds06l-02-setup-lock-ready.png`、`d_s06_lock/diag/diag-ocr.json` |
+| 11 | D-S08 机主未口述听感，改为发 43.7s 录屏；手机 DCIM 最新录屏停在 12-17，群内录屏为 12-19 消息 | 用群录屏归档 `manual/DS08.mov` 并做音频扫描（43.8s 连续有声）；手动报告 operator 记“机主录屏（Agent 核对）”，不冒充口述；diag 8/8 | `manual/DS08.mov`、`d_s08/audio-scan.json`、`d_s08/manual-report.json`、`d_s08/diag/manifest.json` |
+| 12 | g24/g25 历史演练日志（12-17）被 S3 成品 sleep 切片按 12-19 的代码时间链判红，manifest 出现 2 条历史红项 | `evidence_v3.py` 对 `--device-slices sleep` 的 g24/g25 采用与预设备相同的历史演练口径（移除 log_mtime、标 `historical_drill`），S1/S2 切片语义不变；manifest 9 criteria 全 ok；check 由 `m7_s3_evidence_selftest` 与重生成 manifest 复核 | `manifest.json` criteria[5]/[6]、`tools/dev/evidence_v3.py` |
+| 13 | 录屏来源：D-S02/D-S04/D-S10 均由机主发到 IPA 发布群（12:40:47 / 13:09:14 / 14:41:09），手机相册最新仍在 12-17 | 从群取回原始文件、不转码，存入 `manual/DS0x.mov`；sha/bytes 与 `audio-scan.json` 互证 | `manual/DS02.mov`、`manual/DS04.mov`、`manual/DS10.mov` 及各自 audio-scan |
 
-### 8.4 诚实缺口（截至 `<时间>`）
+### 8.4 诚实缺口（与 `manifest.unverified` 19 条同序同标题）
 
-- U13 源可达性/许可（D-S09 skipped；`unverified`）；
-- 源失效/下载失败真机（L/U 假件 + UI demo 覆盖；真机只离线）；
-- 若录屏缺 App 内声/外录、或锁屏远程键无法完全自动注入 → 按 §3/§6 如实登记；
-- 整夜/长时/耗电内存（D-S10 仅 4min×2 层）；
-- 中断恢复可能抢 sleep owner（FR-TRACE 片 3 缺口；非 S3-7 承诺；D-S06 如遇按 §2.9 观察登记）；`application/octet-stream` 嗅探（D-S09 记录 `content_type`）；
-- 旧自定义组合迁移（D11 不迁移）、旧下载目录遗留（若 pre 有旧下载）；
-- 坐标/OCR 首跑 TBD 校准记录、失败尝试归档；
-- 其他实际缺口按条补充（与 `manifest.unverified` 对齐）。
+> 以下与 `manifest.criteria[id=device/sleep].unverified` **同序、同标题**（判据要求“对齐”的单一清单）；括号内的过程事件按已发生事实记录，不据此单独判红，但不得写成已验。
+
+1. **U13 源可达性 / 许可（D-S09 skipped）** — 按计划 D1/D8 本轮不联网、不真机探针；84 条 moodist 源的可达性/Content-Type/大小/许可全部未验。D-S09 单列，需老板先批请求预算后才执行；未执行时不作为 PASS。
+
+2. **源不可达（HTTP 4xx/5xx/非音频）真机取证（D-S08 后半）** — 按 D8：不碰真实源；源失效由 L/U 假件覆盖（SleepAssetStore fake transport 4xx/5xx/超时/HTML/空/非音频）；真机只验离线（已下载可播 / 未下载明确提示）。真机源失效不构造、不冒充。
+
+3. **真机「整夜」长播 / 后台数小时 / 耗电内存（D-S10 只覆盖 4 分钟 × 2 层）** — D-S10 只验证单层 mp3/wav 各连续 4 分钟跨循环接缝（耳听 + 录屏能量）；不验证整夜循环、低电量/来电/多任务极端路径、耗电与内存曲线；整夜行为留 M9/长测。
+
+4. **D-S06 锁屏远程 next/prev/seek 的「不误触音乐」为机主观察/耳听 + 诊断 owner 互证** — 锁屏/控制中心/耳机键无法由 MTC 自动注入（iPhone 解锁需机主）；由机主按 §3 手动执行并填 manual-report；机器侧以 owner 诊断（acquire/yield 次数）+ 音乐快照未启动 + 录屏/耳听互证。
+
+5. **D-S04 锁屏版淡出为机主耳听 + 诊断（锁屏后系统录屏停止，无音频包络）** — iPhone 锁屏后系统屏幕录制停止（S2 真机已证）；锁屏 1 分钟定时的 30s 淡出由机主耳听 + 诊断（timer:fired / reconcile / fade / stop:retained）+ 解锁后「已停止 · 3 层保留」截图互证；前台版另有录屏音频包络做机器趋势判据。
+
+6. **录屏音频来源 / 外录：D-S02/D-S04/D-S10 来自 IPA 发布群，无外录/第二机位** — D-S02/D-S04/D-S10 的系统屏幕录制均由机主发到 IPA 发布群（12:40:47 / 13:09:14 / 14:41:09）；手机 DCIM 最新仍为 12-17，录屏取自群文件并归档 manual/DS0x.mov（未转码，sha/bytes 与 audio-scan 互证）；全片无第二机位外录；D-S08 的核对录屏同为群文件。
+
+7. **旧自定义组合迁移 / 旧助眠下载 84 个（2026-11-25，108,129,987 B）经老板批准删除** — D11 旧 UserDefaults 自定义组合不迁移；D2 下载目录沿用旧 SleepSounds。本次 pre 实际有 84 个 2026-11-25 旧助眠下载（108,129,987 B，81 mp3+3 wav）；老板 12-19 会话内选 A 批准删除（只有会话文字记录，无独立签名凭据），经 App 内「删除全部已下载」清除，pre/snapshot_before_cleanup.json 与 pre/pre-legacy-*.png 留档；旧 688 首未动；旧 SleepSounds 缓存 3 个由 D-S05 清掉（pre 3→post 0，预期）。
+
+8. **机主手动项（耳听 / 锁屏 / 远程键 / 飞行 / 录屏）为证词 + 机器侧互证** — D-S02/D-S04/D-S10 的耳听、D-S04 锁屏淡出、D-S06 锁屏远程键与旧 2.4.110、D-S07 锁屏、D-S08 飞行、D-S11 锁屏音乐由机主操作并填 manual-report；D-S08 的听感来自机主录屏（operator=机主录屏（Agent 核对），非口述）；机器侧以诊断/快照/截图/录屏能量互证，裁判可对证词打折；任一 manual 项 false → 对应 check 红。
+
+9. **D-S06 锁屏媒体卡未显示 album「定时中」（平台显示限制；裁判第 1 轮裁定不阻断）** — 真机锁屏截图显示 title=助眠模式、artist=雨打窗 + 雷声，不是音乐；NowPlayingSystem 写入 MPMediaItemPropertyAlbumTitle=定时中，但 iOS 26/27 锁屏媒体卡不显示 album 行；setup 与 diag 证 15 分钟定时当时激活；owner、远程播放/暂停、忽略 next/prev/seek、互斥均通过。裁判第 1 轮裁定：不构成 S3 阻断，接受为平台显示限制（无需产品改动/重出包）；本片口径改为「写入 album，是否显示由系统决定」并保留本条未验。若老板坚持必须可见「定时中」，另立产品变更并重出包重跑，不在本证据包 PASS 范围。
+
+10. **首跑坐标/OCR 校准（失败 attempt 归档；实测值回填 checklist §8.3）** — 21 个场景中的点击/滑杆/横滑坐标按 SleepMetrics/Spacing 与 D-S01/D-S02 截图校准（雨分类 (0.314,0.310)；自定义定时输入框点 (0.5,0.229)；倒计时按钮 (0.79,0.095)；音量弹层滑杆 y=0.766；进度条从拇指起拖 22 起点扫描；D-S03 占位 needle「起个名」等）；D-S02 attempt1、D-S03 attempt1 已归档；只改坐标/区域/OCR needle，不改判据/阈值/期望；D-S07/D-S11 首轮失败见 #16/#17。
+
+11. **系统中断恢复可能抢 sleep owner（FR-TRACE 片 3 已知缺口；D-S06 未遇）** — 已知行为（非 S3-7 承诺，本轮不改 reducer）：音乐播放中来电（暂停、owner 仍 music）→ 中断期间开助眠（owner sleep）→ 通话结束 interruption(false) → PlaybackEngine 走 .play → activateForPlayback acquire(.music) → 音乐自动恢复并让助眠让位（不叠声，但音乐会盖过刚开的助眠）。D-S06 未遇中断；若产品要求「中断恢复不抢 sleep」另开小改。
+
+12. **源 Content-Type 为 application/octet-stream 时的嗅探判定（D-S09 顺带核实；未做）** — 离线/源失效的 84 条源若返回不可嗅探的 application/octet-stream 音频体，SleepAssetRules.validate 可能误杀；D8 真机不构造源失效，D-S09 探针会记录 content_type（若老板批预算）；未做则登记未验。
+
+13. **杀进程不保留混音/定时（引擎内存态）；D-S03 只验自定义组合持久化** — SleepEngine 的层/音量/定时/淡出为内存状态（Data/SleepPresets.json 是唯一落盘）；杀死进程后不保留混音与定时，不要求跨进程恢复；D-S03 只验证自定义组合杀进程后仍在、可应用、可删除。
+
+14. **D-S06 锁屏版 manual-report/截图来自第一次会话、激活态 setup/diag 来自第二次会话（第一次定时到点已归档 attempt）** — 第一次锁屏会话 setup 13:26:25、约 13:27 锁屏、约 13:48 解锁；因 15 分钟定时已到点，diag 抓状态为「已停止」（已归档 d_s06_lock-attempt1）。第二次会话 setup 13:52:11、diag 13:55:51；注入的 manual-report 证词/截图来自第一次，激活态诊断来自第二次；第二次未重复按远程键。
+
+15. **D-S04 自定义定时输入框真机不自动聚焦（脚本改点输入框后正常；观察项）** — 真机自定义定时输入框不自动聚焦；D-S04/D-S04_LOCK_SETUP 在 type 前 tap(0.5,0.229) 后正常；清单原假设「自动聚焦」与实现不符，记录为观察项，不构成 FR 缺失。
+
+16. **D-S07 首轮空跑失败（场景先后退清空路径又期望切 Tab 回助眠页）未归档 attempt** — 首轮空跑：脚本先点返回清空发现栈路径，又期望切设置 Tab 回来仍停助眠页，自相矛盾；现象非产品丢状态（最小探针 2s 内恢复）。已删冲突步骤并重跑 22/22；首轮失败仅在 checklist §8.3 #7 叙述，无独立 attempt 目录（未归档，过程缺口）。
+
+17. **D-S11 首轮官方失败 27/33（场景起始模式断言错）未归档 attempt；最终轮 33/33** — 首轮官方运行 27/33：模式顺序断言按「单曲→列表→随机→心动」起始，但起始状态是列表循环；产品固定顺序 FR-PLAY-002 为 repeatOne→repeatAll→shuffle→heartbeat。补 2 次不带判据点击后重跑 33/33、lock_diag 2/2；首轮 manifest 被重跑覆盖，未单独归档 attempt（过程缺口）。
+
+18. **CI 模拟器 sleep 截图未导出（workflow 精确匹配未命中；UI 107/0/0；非判据）** — CI simulator sleep 截图未导出（workflow 精确匹配 name == want 未命中带后缀附件，exported=41）；UI 107/0/0 与 SleepUITests 12/12 已过；非设备判据，真机以 device/sleep 截图为主；登记下轮修 workflow 一行。
+
+19. **外部请求轮次预算：未逐请求埋点，约 35–40 轮为估算（上限 60）** — 外部请求轮次未逐请求埋点；按发现页 1 次加载、D-S05 下载 9、失败/空跑取流、D-S08 下载 1、D-S10 取流 2、D-S06/S11 音乐与心动规划等估算约 35–40 轮（含失败尝试/空跑，上限 60）；全片未遇 429/403/验证码；D-S09 的 84 条探针不在预算内且未执行。
 
 ### 8.5 证据包与裁判
 
-- manifest 生成命令、criteria 清单、`device/sleep` checks/runs/unverified、录屏 sha、`first/last_captured_at`、`git diff` 空核对；
-- `judge-s3-request.md` 已按真机事实回填；独立裁判轮次/结论（`judge-s3.md`；FAIL attempt 归档 `judge-s3-attemptN-FAIL.md`）；交付状态：**判据全过 + 裁判 PASS**（或实际）。
+- **manifest**（生成 2026-12-19 15:43 +0800）：`evidence/v3-M7/manifest.json`，9 criteria 全 ok；`device/sleep` 61 checks 全 true、runs 21 全 PASS、issues=[]；`optional_rounds={"ran":[],"skipped":["d_s09"]}`；`unverified` 19 条（与 §8.4 同序）；`first_captured_at/last_captured_at` 均晚于 commit（定义见 §8.2）；截图 568 张（本 entry）；3 个录屏 sha/bytes 互证。
+- **check 定位**：`path` 键为 `device/sleep`；`checks` 61 项逐一对应 §5；`runs` 见 §8.1；`reports`/`manual_videos` 见 entry；`g24/g25` 历史演练标记 `historical_drill`。
+- **被验代码零改动核对**：`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 为空。
+- **独立裁判**：第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`）——确认 61/61 checks、21 runs、9 criteria 全 ok，但要求把 unverified 清单对齐、提交冻结证据、修正 D-S06 口径/D-S11 快照/`first_captured_at` 定义/预算说明等；已逐项修正并提交冻结，`judge-s3.md` **复审待判**。若再 FAIL，按 MUST_FIX 修正后再审并归档 attempt。
+- **未判前不写 PASS**；交付状态以裁判结论为准。
 
 ### 8.6 复跑/交接提示（下一段）
 
-- 被验 commit `<sha>`；证据/工具/文档提交见 `git log`；
-- 真机当前状态（cleanup+post 后）：收藏 1（`你比从前快乐`）/下载 0/搜索·最近·识曲 0/外观 system/0.35/listLoop/助眠下载 0/缓存 0/不感兴趣 0/断点静默；
-- 若需重跑：按 §0.7；D-S05/D-S08/D-S10 会重建缓存/下载，重跑后注意清理与 `post`；D-S06/D-S11 后务必静默（进度拖 0 + 暂停）；
-- 工具状态：`device_sleep_evidence.py`（`--selftest` 43 PASS）、`m7_s3_evidence_selftest.py`（97 PASS）、`M7_SLEEP_*.json`（21 个/334 step id；61 checks）；坐标若在本轮校准，回填 §4.2 并同步场景。
+- 被验 commit `08b03f32`；证据/工具/文档提交见后续 `git log`。真机测试后设备已复原（post，见 §8.2）。
+- 若需重跑：先 `device_kill_app.py`；按 §8.1 顺序；D-S05/D-S08/D-S10 会重建下载/缓存，之后必须 cleanup + `--clean-cache` + post；D-S06/D-S11 后确保进度拖 0+暂停（脚本已做 22 起点扫描）。
+- 工具：`device_sleep_evidence.py --selftest` 43 PASS；`m7_s3_evidence_selftest.py` 全 PASS（`scenarios=21 ids=334`）；场景已按 §8.3 校准（雨分类坐标、自定义输入框、倒计时按钮、弹层滑杆、进度扫描、D-S07/D-S11 断言顺序），不要回退这些修正。
+- 清单 §4.2 的坐标初值可由 §8.3 的实测值覆盖；事件/缓存以快照为准。D-S06 “定时中”已按裁判第 1 轮裁定为平台显示限制，口径更新保留在 `manifest.unverified` 第 9 条。

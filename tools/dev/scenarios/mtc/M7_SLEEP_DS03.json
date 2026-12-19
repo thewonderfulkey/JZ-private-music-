@@ -1,0 +1,339 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-01-sleep"
+  },
+  {
+    "t": "expect_text",
+    "text": "雨夜",
+    "id": "d_s03-builtin-rainy-night"
+  },
+  {
+    "t": "expect_text",
+    "text": "海边",
+    "id": "d_s03-builtin-seaside"
+  },
+  {
+    "t": "tap_text",
+    "text": "雨夜",
+    "id": "d_s03-apply-rainy-night",
+    "timeout": 8,
+    "note": "TBD：组合条首卡（x≈0.23,y≈0.211）；点卡=整组应用"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(3)",
+    "id": "d_s03-builtin-playing-3"
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨 + 雷声 + 雨打窗",
+    "id": "d_s03-builtin-summary"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-02-builtin-applied"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.211,
+    "x2": 0.1,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条横滑 1/4"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.211,
+    "x2": 0.1,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条横滑 2/4"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.211,
+    "x2": 0.1,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条横滑 3/4"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.211,
+    "x2": 0.1,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条横滑 4/4（露出「存下当前混音」）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-03-save-card"
+  },
+  {
+    "t": "tap_text",
+    "text": "存下当前混音",
+    "id": "d_s03-tap-save-card",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-04-save-dialog"
+  },
+  {
+    "t": "expect_text",
+    "text": "保存为搭配组合",
+    "id": "d_s03-save-dialog-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "起个名",
+    "id": "d_s03-save-dialog-placeholder",
+    "region": [
+      0.1,
+      0.33,
+      0.9,
+      0.39
+    ],
+    "note": "calibrated: OCR reads placeholder as 给起个名学; needle uses unambiguous 起个名, screenshot keeps full placeholder"
+  },
+  {
+    "t": "tap_text",
+    "text": "起个名",
+    "id": "d_s03-tap-save-field",
+    "timeout": 8,
+    "note": "点 alert 输入框占位文字以聚焦（系统 alert 不自动弹键盘；坐标 TBD 备选 0.50,0.50） | calibrated: OCR reads placeholder as 给起个名学; needle uses unambiguous 起个名, screenshot keeps full placeholder",
+    "region": [
+      0.1,
+      0.33,
+      0.9,
+      0.39
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "type",
+    "text": "raintest"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "expect_text",
+    "text": "raintest",
+    "id": "d_s03-name-typed"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-05-name-typed"
+  },
+  {
+    "t": "tap_text",
+    "text": "保存",
+    "id": "d_s03-save-confirm",
+    "timeout": 8,
+    "note": "alert 按钮「保存」（最短文本，不会点到标题「保存为搭配组合」）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "swipe",
+    "x1": 0.12,
+    "y1": 0.211,
+    "x2": 0.88,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条右滑回 1/4"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.12,
+    "y1": 0.211,
+    "x2": 0.88,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条右滑回 2/4"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.12,
+    "y1": 0.211,
+    "x2": 0.88,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条右滑回 3/4"
+  },
+  {
+    "t": "sleep",
+    "ms": 500
+  },
+  {
+    "t": "swipe",
+    "x1": 0.12,
+    "y1": 0.211,
+    "x2": 0.88,
+    "y2": 0.211,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：组合条右滑回 4/4（露出自定义卡）"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-06-custom-card"
+  },
+  {
+    "t": "expect_text",
+    "text": "raintest",
+    "id": "d_s03-custom-visible"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds03-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds03-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds03-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds03-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds03-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

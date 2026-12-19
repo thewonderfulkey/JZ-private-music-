@@ -1,0 +1,62 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s04-apply-rainy-night: OCR「雨夜」@(0.098,0.184)
+[PASS] d_s04-playing-3: 屏幕上有「正在播放(3)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-01-playing-3.png
+[PASS] ds04a-open-timer-menu: OCR「定时」@(0.774,0.089)
+[PASS] ds04a-timer-menu-title: 屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）
+[PASS] ds04a-timer-choice-15: 屏幕上有「15 分钟」（15 分钟 @[0.4992, 0.5824]）
+[PASS] ds04a-timer-choice-custom: 屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）
+[PASS] ds04a-tap-custom-timer: OCR「自定义」@(0.501,0.852)
+[PASS] ds04a-custom-dialog-title: 屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）
+[PASS] ds04a-custom-hint-valid: 屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04a-custom-timer.png
+[PASS] ds04a-custom-confirm: OCR「开始」@(0.787,0.324)
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-02-timer-set.png
+[PASS] d_s04-open-timer-menu-countdown: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s04-timer-close-item: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s04-timer-cancelled: OCR「关闭定时」@(0.500,0.852)
+[PASS] d_s04-timer-label-back: 屏幕上有「定时」（定时 @[0.7739, 0.0893]）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-03-cancelled.png
+[PASS] ds04b-open-timer-menu: OCR「定时」@(0.774,0.089)
+[PASS] ds04b-timer-menu-title: 屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）
+[PASS] ds04b-timer-choice-15: 屏幕上有「15 分钟」（15 分钟 @[0.4992, 0.5824]）
+[PASS] ds04b-timer-choice-custom: 屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）
+[PASS] ds04b-tap-custom-timer: OCR「自定义」@(0.501,0.852)
+[PASS] ds04b-custom-dialog-title: 屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）
+[PASS] ds04b-custom-hint-valid: 屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04b-custom-timer.png
+[PASS] ds04b-custom-confirm: OCR「开始」@(0.787,0.324)
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-04-timer-started.png
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-05-running-32s.png
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-06-near-60s.png
+[PASS] d_s04-fading-visible: 屏幕上有「淡出中」（淡出中 @[0.7561, 0.0893]）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-07-fading.png
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-08-retained.png
+[PASS] d_s04-retained-visible: 屏幕上有「已停止」（已停止·3层保留 @[0.1904, 0.8451]）
+[PASS] d_s04-retained-count: 屏幕上有「3 层保留」（已停止·3层保留 @[0.1904, 0.8451]）
+[PASS] d_s04-retained-no-playing: 屏幕上没有「正在播放(」；本屏 OCR: 13:04 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s04-apply-preset-after-retained: OCR「雨夜」@(0.099,0.184)
+[PASS] d_s04-preset-after-retained: 屏幕上有「正在播放(3)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-09-preset-resumed.png
+[PASS] d_s04-paused: 屏幕上有「已暂停(3)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-10-paused.png
+[PASS] ds04c-open-timer-menu: OCR「定时」@(0.774,0.089)
+[PASS] ds04c-timer-menu-title: 屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）
+[PASS] ds04c-timer-choice-15: 屏幕上有「15 分钟」（15 分钟 @[0.4992, 0.5824]）
+[PASS] ds04c-timer-choice-custom: 屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）
+[PASS] ds04c-tap-custom-timer: OCR「自定义」@(0.501,0.852)
+[PASS] ds04c-custom-dialog-title: 屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）
+[PASS] ds04c-custom-hint-valid: 屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04c-custom-timer.png
+[PASS] ds04c-custom-confirm: OCR「开始」@(0.787,0.324)
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-11-paused-timer-set.png
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-12-paused-after-fire.png
+[PASS] d_s04-paused-still: 屏幕上有「已暂停(3)」（跨行匹配）
+[PASS] d_s04-paused-not-retained: 屏幕上没有「已停止」；本屏 OCR: 13:06 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s04-paused-timer-cleared: 屏幕上有「定时」（定时 @[0.7739, 0.0893]）
+[PASS] ds04-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds04-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds04-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds04-copy-diag: OCR「复制全部」@(0.245,0.309)
+shot -> evidence\v3-M7\device\sleep\d_s04\m7-ds04-diag-1.png
+verdict: PASS  (44/44 passed)

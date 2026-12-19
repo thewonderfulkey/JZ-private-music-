@@ -1,0 +1,550 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap_text",
+    "text": "雨夜",
+    "id": "d_s04-apply-rainy-night",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(3)",
+    "id": "d_s04-playing-3"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-01-playing-3"
+  },
+  {
+    "t": "tap_text",
+    "text": "定时",
+    "id": "ds04a-open-timer-menu",
+    "timeout": 8,
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "定时关闭",
+    "id": "ds04a-timer-menu-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "15 分钟",
+    "id": "ds04a-timer-choice-15"
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义",
+    "id": "ds04a-timer-choice-custom"
+  },
+  {
+    "t": "tap_text",
+    "text": "自定义",
+    "id": "ds04a-tap-custom-timer",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义定时",
+    "id": "ds04a-custom-dialog-title"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.229,
+    "note": "calibrated from m7-ds04a-custom-timer.png: custom timer field does not auto-focus; tap field center before typing"
+  },
+  {
+    "t": "type",
+    "text": "1"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "expect_text",
+    "text": "到点后先淡出 30 秒再停",
+    "id": "ds04a-custom-hint-valid"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04a-custom-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "开始",
+    "id": "ds04a-custom-confirm",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-02-timer-set"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s04-open-timer-menu-countdown",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s04-timer-close-item"
+  },
+  {
+    "t": "tap_text",
+    "text": "关闭定时",
+    "id": "d_s04-timer-cancelled",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "expect_text",
+    "text": "定时",
+    "id": "d_s04-timer-label-back",
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-03-cancelled"
+  },
+  {
+    "t": "tap_text",
+    "text": "定时",
+    "id": "ds04b-open-timer-menu",
+    "timeout": 8,
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "定时关闭",
+    "id": "ds04b-timer-menu-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "15 分钟",
+    "id": "ds04b-timer-choice-15"
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义",
+    "id": "ds04b-timer-choice-custom"
+  },
+  {
+    "t": "tap_text",
+    "text": "自定义",
+    "id": "ds04b-tap-custom-timer",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义定时",
+    "id": "ds04b-custom-dialog-title"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.229,
+    "note": "calibrated from m7-ds04a-custom-timer.png: custom timer field does not auto-focus; tap field center before typing"
+  },
+  {
+    "t": "type",
+    "text": "1"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "expect_text",
+    "text": "到点后先淡出 30 秒再停",
+    "id": "ds04b-custom-hint-valid"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04b-custom-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "开始",
+    "id": "ds04b-custom-confirm",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-04-timer-started"
+  },
+  {
+    "t": "sleep",
+    "ms": 32000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-05-running-32s"
+  },
+  {
+    "t": "sleep",
+    "ms": 26000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-06-near-60s"
+  },
+  {
+    "t": "sleep",
+    "ms": 6500
+  },
+  {
+    "t": "expect_text",
+    "text": "淡出中",
+    "id": "d_s04-fading-visible",
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-07-fading"
+  },
+  {
+    "t": "sleep",
+    "ms": 27000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-08-retained"
+  },
+  {
+    "t": "expect_text",
+    "text": "已停止",
+    "id": "d_s04-retained-visible"
+  },
+  {
+    "t": "expect_text",
+    "text": "3 层保留",
+    "id": "d_s04-retained-count"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在播放(",
+    "id": "d_s04-retained-no-playing"
+  },
+  {
+    "t": "tap_text",
+    "text": "雨夜",
+    "id": "d_s04-apply-preset-after-retained",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 4500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(3)",
+    "id": "d_s04-preset-after-retained"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-09-preset-resumed"
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.87,
+    "note": "TBD 坐标：混音条 播放/暂停（暂停）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "expect_text",
+    "text": "已暂停(3)",
+    "id": "d_s04-paused"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-10-paused"
+  },
+  {
+    "t": "tap_text",
+    "text": "定时",
+    "id": "ds04c-open-timer-menu",
+    "timeout": 8,
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "定时关闭",
+    "id": "ds04c-timer-menu-title"
+  },
+  {
+    "t": "expect_text",
+    "text": "15 分钟",
+    "id": "ds04c-timer-choice-15"
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义",
+    "id": "ds04c-timer-choice-custom"
+  },
+  {
+    "t": "tap_text",
+    "text": "自定义",
+    "id": "ds04c-tap-custom-timer",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "expect_text",
+    "text": "自定义定时",
+    "id": "ds04c-custom-dialog-title"
+  },
+  {
+    "t": "sleep",
+    "ms": 600
+  },
+  {
+    "t": "tap",
+    "x": 0.5,
+    "y": 0.229,
+    "note": "calibrated from m7-ds04a-custom-timer.png: custom timer field does not auto-focus; tap field center before typing"
+  },
+  {
+    "t": "type",
+    "text": "1"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "expect_text",
+    "text": "到点后先淡出 30 秒再停",
+    "id": "ds04c-custom-hint-valid"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04c-custom-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "开始",
+    "id": "ds04c-custom-confirm",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-11-paused-timer-set"
+  },
+  {
+    "t": "sleep",
+    "ms": 66000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-12-paused-after-fire"
+  },
+  {
+    "t": "expect_text",
+    "text": "已暂停(3)",
+    "id": "d_s04-paused-still"
+  },
+  {
+    "t": "expect_no_text",
+    "text": "已停止",
+    "id": "d_s04-paused-not-retained"
+  },
+  {
+    "t": "expect_text",
+    "text": "定时",
+    "id": "d_s04-paused-timer-cleared",
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds04-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds04-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds04-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds04-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds04-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

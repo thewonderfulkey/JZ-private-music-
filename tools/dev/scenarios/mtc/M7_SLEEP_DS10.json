@@ -1,0 +1,263 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap",
+    "x": 0.314,
+    "y": 0.31,
+    "note": "calibrated from D-S01 screenshot: rain category pill (OCR cannot read single 雨)"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨",
+    "id": "d_s10-rain-category",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.5
+    ],
+    "note": "calibrated: rain category selected (大雨 tile visible)"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.404,
+    "note": "TBD 坐标：开「大雨」（mp3 单层循环 ≥4 分钟）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s10-playing-mp3"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds10-01-mp3-start"
+  },
+  {
+    "t": "sleep",
+    "ms": 250000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds10-02-mp3-4min"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s10-mp3-still-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.404,
+    "note": "TBD 坐标：关「大雨」"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在播放(",
+    "id": "d_s10-mp3-stopped"
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.311,
+    "x2": 0.1,
+    "y2": 0.311,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：分类胶囊横滑到「噪声」"
+  },
+  {
+    "t": "sleep",
+    "ms": 700
+  },
+  {
+    "t": "swipe",
+    "x1": 0.88,
+    "y1": 0.311,
+    "x2": 0.1,
+    "y2": 0.311,
+    "ms": 500,
+    "steps": 22,
+    "note": "TBD：分类胶囊横滑 2"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "噪声",
+    "id": "d_s10-noise-category",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.36
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds10-03-noise-grid"
+  },
+  {
+    "t": "tap",
+    "x": 0.127,
+    "y": 0.505,
+    "note": "TBD 坐标：开「棕噪声」（wav 单层循环 ≥4 分钟）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s10-playing-wav"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds10-04-wav-start"
+  },
+  {
+    "t": "sleep",
+    "ms": 250000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds10-05-wav-4min"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s10-wav-still-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.127,
+    "y": 0.505,
+    "note": "TBD 坐标：关「棕噪声」"
+  },
+  {
+    "t": "sleep",
+    "ms": 2800
+  },
+  {
+    "t": "expect_no_text",
+    "text": "正在播放(",
+    "id": "d_s10-all-off"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "ds10-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "scroll_to",
+    "text": "播放诊断",
+    "id": "ds10-scroll-diag",
+    "max": 6
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "tap_text",
+    "text": "播放诊断",
+    "id": "ds10-open-diag",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "tap_text",
+    "text": "复制全部",
+    "id": "ds10-copy-diag",
+    "timeout": 8,
+    "note": "诊断全文复制到剪贴板（精确文本；宿主随后 --diag-text-json 读回）"
+  },
+  {
+    "t": "sleep",
+    "ms": 800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds10-diag-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：诊断页返回 → 设置"
+  },
+  {
+    "t": "sleep",
+    "ms": 1400
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 900
+  }
+]

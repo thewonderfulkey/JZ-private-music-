@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "captured_at": "2026-12-19T14:20:52+08:00",
+  "case": "M7-SLEEP-d_s07",
+  "operator": "机主口述（Agent 代记）",
+  "checks": [
+    {
+      "id": "background_continues",
+      "ok": true,
+      "detail": "机主口述：退到桌面 5 秒时声音没断"
+    },
+    {
+      "id": "lock_continues",
+      "ok": true,
+      "detail": "机主口述：锁屏约 10 秒解锁后雨声+雷声仍在响"
+    },
+    {
+      "id": "pause_retains",
+      "ok": true,
+      "detail": "机主口述：暂停时完全静音，恢复后又有声；离开再进仍显示已暂停(2)"
+    }
+  ]
+}

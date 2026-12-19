@@ -1,0 +1,22 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s01\m7-ds01-01-discover.png
+shot -> evidence\v3-M7\device\sleep\d_s01\m7-ds01-02-sidebar.png
+[PASS] d_s01-sidebar-brand: 屏幕上有「JZ 音乐助手」（JZ音乐助手 @[0.1862, 0.114]）
+[PASS] d_s01-sidebar-entry: 屏幕上有「助眠模式」（助眠模式 @[0.2892, 0.2095]）
+[PASS] d_s01-sidebar-subtitle: 屏幕上有「84 种环境音」（84 种环境音·定时淡出 @[0.3732, 0.233]）
+[PASS] d_s01-no-placeholder-1: 屏幕上没有「敬请期待」；本屏 OCR: 11:41 / 80元 / JZ音乐助手 / 把夜里的声音调好 / 助眠模式 / 84 种环境音·定时淡出
+[PASS] d_s01-no-placeholder-2: 屏幕上没有「更多入口」；本屏 OCR: 11:41 / 80元 / JZ音乐助手 / 把夜里的声音调好 / 助眠模式 / 84 种环境音·定时淡出
+[PASS] d_s01-no-placeholder-3: 屏幕上没有「陆续搬进来」；本屏 OCR: 11:41 / 80元 / JZ音乐助手 / 把夜里的声音调好 / 助眠模式 / 84 种环境音·定时淡出
+[PASS] d_s01-tap-sleep-entry: OCR「助眠模式」@(0.290,0.209)
+shot -> evidence\v3-M7\device\sleep\d_s01\m7-ds01-03-sleep-page.png
+[PASS] d_s01-sleep-presets: 屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）
+[PASS] d_s01-sleep-title: 屏幕上有「助眠」（助眠 @[0.5, 0.0894]）
+[PASS] d_s01-sleep-category-rain: 屏幕上有「雨」（雨夜 @[0.0984, 0.1843]）
+[PASS] d_s01-sleep-card-nature: 屏幕上有「河流」（河流 @[0.2464, 0.3828]）
+shot -> evidence\v3-M7\device\sleep\d_s01\m7-ds01-04-back-discover.png
+[PASS] d_s01-back-discover: 屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3253, 0.171]）
+shot -> evidence\v3-M7\device\sleep\d_s01\m7-ds01-05-moon-sleep.png
+[PASS] d_s01-moon-sleep: 屏幕上有「搭配组合」（搭配组合 @[0.131, 0.1373]）
+shot -> evidence\v3-M7\device\sleep\d_s01\m7-ds01-06-back2-discover.png
+[PASS] d_s01-back2-discover: 屏幕上有「搜索歌曲」（搜索歌曲、歌手、专辑 @[0.3253, 0.171]）
+verdict: PASS  (14/14 passed)

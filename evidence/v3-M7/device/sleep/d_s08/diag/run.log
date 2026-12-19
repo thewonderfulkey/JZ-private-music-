@@ -1,0 +1,13 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s08\diag\m7-ds08-05-after-airplane.png
+[PASS] d_s08-notice-persistent: 屏幕上有「现在没有网络」（现在没有网络，先下载才能听 @[0.3448, 0.1553]）
+[PASS] d_s08-still-playing: 屏幕上有「正在播放(1)」（跨行匹配）
+[PASS] d_s08-dismiss-notice: OCR「知道了」@(0.870,0.155)
+shot -> evidence\v3-M7\device\sleep\d_s08\diag\m7-ds08-06-notice-dismissed.png
+[PASS] d_s08-notice-dismissed: 屏幕上没有「现在没有网络」；本屏 OCR: 14:25 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] ds08-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds08-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds08-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds08-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s08\diag\m7-ds08-diag-1.png
+verdict: PASS  (8/8 passed)

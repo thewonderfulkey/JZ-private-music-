@@ -1,0 +1,339 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap",
+    "x": 0.314,
+    "y": 0.31,
+    "note": "calibrated from D-S01 screenshot: rain category pill (OCR cannot read single 雨)"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨",
+    "id": "d_s07-rain-category",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.5
+    ],
+    "note": "calibrated: rain category selected (大雨 tile visible)"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.404,
+    "note": "TBD 坐标：开「大雨」（row0 右列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "tap",
+    "x": 0.127,
+    "y": 0.505,
+    "note": "TBD 坐标：开「雷声」（row1 左列）"
+  },
+  {
+    "t": "sleep",
+    "ms": 6000
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s07-playing-2"
+  },
+  {
+    "t": "tap_text",
+    "text": "定时",
+    "id": "d_s07-open-timer-menu",
+    "timeout": 8,
+    "region": [
+      0.62,
+      0.04,
+      0.86,
+      0.15
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "tap_text",
+    "text": "15 分钟",
+    "id": "d_s07-tap-15",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1800
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-01-playing-timer"
+  },
+  {
+    "t": "button",
+    "name": "home"
+  },
+  {
+    "t": "sleep",
+    "ms": 5000
+  },
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper",
+    "keep_existing": true
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-02-background-return"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s07-background-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07-open-timer-menu-countdown-bg",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07-background-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "取消",
+    "id": "ds07-cancel-background",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-03-before-tab-switch"
+  },
+  {
+    "t": "tap_text",
+    "text": "设置",
+    "id": "d_s07-tab-settings",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 1900
+  },
+  {
+    "t": "expect_text",
+    "text": "跟随系统",
+    "id": "d_s07-settings-visible"
+  },
+  {
+    "t": "tap_text",
+    "text": "发现",
+    "id": "d_s07-tab-discover",
+    "timeout": 10,
+    "region": [
+      0.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 4500,
+    "note": "calibrated: tab switch back to Discover restores sleep page after >1.9s on device (observed ~3s); wait 4.5s"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-04-back-to-sleep"
+  },
+  {
+    "t": "expect_text",
+    "text": "搭配组合",
+    "id": "d_s07-return-sleep-tab"
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s07-tab-playing"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07-open-timer-menu-countdown-tab",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07-tab-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "取消",
+    "id": "ds07-cancel-tab",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.87,
+    "note": "TBD 坐标：混音条 播放/暂停（暂停）"
+  },
+  {
+    "t": "sleep",
+    "ms": 1600
+  },
+  {
+    "t": "expect_text",
+    "text": "已暂停(2)",
+    "id": "d_s07-paused"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-05-paused"
+  },
+  {
+    "t": "tap",
+    "x": 0.08,
+    "y": 0.095,
+    "note": "TBD 坐标：助眠页返回 → 发现"
+  },
+  {
+    "t": "sleep",
+    "ms": 1500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "expect_text",
+    "text": "已暂停(2)",
+    "id": "d_s07-paused-retained"
+  },
+  {
+    "t": "tap",
+    "x": 0.79,
+    "y": 0.095,
+    "note": "calibrated: countdown timer button; OCR cannot read \":\" on device"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07-open-timer-menu-countdown-paused",
+    "note": "calibrated: countdown timer menu opened (verified via 关闭定时)"
+  },
+  {
+    "t": "expect_text",
+    "text": "关闭定时",
+    "id": "d_s07-paused-timer"
+  },
+  {
+    "t": "tap_text",
+    "text": "取消",
+    "id": "ds07-cancel-paused",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-06-paused-reenter"
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.87,
+    "note": "TBD 坐标：混音条 播放/暂停（恢复）"
+  },
+  {
+    "t": "sleep",
+    "ms": 3200
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(2)",
+    "id": "d_s07-resumed"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds07-07-resumed"
+  }
+]

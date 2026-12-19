@@ -1,0 +1,162 @@
+[
+  {
+    "t": "launch",
+    "bundle": "com.jz.musichelper"
+  },
+  {
+    "t": "sleep",
+    "ms": 8500
+  },
+  {
+    "t": "tap",
+    "x": 0.9,
+    "y": 0.1,
+    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "tap",
+    "x": 0.314,
+    "y": 0.31,
+    "note": "calibrated from D-S01 screenshot: rain category pill (OCR cannot read single 雨)"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "expect_text",
+    "text": "大雨",
+    "id": "d_s08-rain-category",
+    "region": [
+      0.0,
+      0.26,
+      1.0,
+      0.5
+    ],
+    "note": "calibrated: rain category selected (大雨 tile visible)"
+  },
+  {
+    "t": "tap",
+    "x": 0.903,
+    "y": 0.095,
+    "note": "TBD 坐标：下载与存储 菜单"
+  },
+  {
+    "t": "sleep",
+    "ms": 1100
+  },
+  {
+    "t": "tap_text",
+    "text": "清理播放缓存",
+    "id": "d_s08-tap-clear-cache",
+    "timeout": 8,
+    "region": [
+      0.3,
+      0.1,
+      1.0,
+      0.64
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 2200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-01-cache-cleared"
+  },
+  {
+    "t": "expect_text",
+    "text": "缓存 0",
+    "id": "d_s08-cache-zero"
+  },
+  {
+    "t": "tap_text",
+    "text": "雨打窗",
+    "id": "d_s08-open-rain-on-window-sheet",
+    "timeout": 8
+  },
+  {
+    "t": "sleep",
+    "ms": 1200
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-02-sheet"
+  },
+  {
+    "t": "expect_text",
+    "text": "还没下载",
+    "id": "d_s08-wav-not-downloaded"
+  },
+  {
+    "t": "tap_text",
+    "text": "下载",
+    "id": "d_s08-tap-download",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.73,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "t": "sleep",
+    "ms": 9000
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-03-downloaded"
+  },
+  {
+    "t": "expect_text",
+    "text": "已下载到本地",
+    "id": "d_s08-downloaded"
+  },
+  {
+    "t": "tap_text",
+    "text": "完成",
+    "id": "d_s08-sheet-done",
+    "timeout": 8,
+    "region": [
+      0.0,
+      0.62,
+      1.0,
+      1.0
+    ],
+    "note": "calibrated: 完成 at y≈0.70 with 300pt sheet"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "expect_text",
+    "text": "已下载 1 个",
+    "id": "d_s08-footer-1"
+  },
+  {
+    "t": "tap",
+    "x": 0.602,
+    "y": 0.505,
+    "note": "TBD 坐标：开「雨打窗」（已下载，本地起播）"
+  },
+  {
+    "t": "sleep",
+    "ms": 5500
+  },
+  {
+    "t": "expect_text",
+    "text": "正在播放(1)",
+    "id": "d_s08-playing-download"
+  },
+  {
+    "t": "shot",
+    "name": "m7-ds08-04-playing-download"
+  }
+]

@@ -1,0 +1,20 @@
+lease lead-mtc: 拿到手机
+shot -> evidence\v3-M7\device\sleep\d_s07\lock_diag\m7-ds07-08-after-unlock.png
+[PASS] d_s07l-lock-playing: 屏幕上有「正在播放(2)」（跨行匹配）
+[PASS] d_s07l-open-timer-menu-countdown: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s07l-lock-timer: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8515]）
+[PASS] d_s07l-cancel-lock-timer: OCR「取消」@(0.499,0.928)
+shot -> evidence\v3-M7\device\sleep\d_s07\lock_diag\m7-ds07-09-after-reset.png
+[PASS] d_s07l-reset-no-playing: 屏幕上没有「正在播放(」；本屏 OCR: 14:18 / 100 / 返回 / 助眠 / 11:34 / 搭配组合
+[PASS] d_s07l-reset-no-paused: 屏幕上没有「已暂停(」；本屏 OCR: 14:18 / 100 / 返回 / 助眠 / 11:31 / 搭配组合
+[PASS] d_s07l-open-timer-menu-countdown-reset: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8513]）
+[PASS] d_s07l-reset-timer-kept: 屏幕上有「关闭定时」（关闭定时 @[0.4996, 0.8513]）
+[PASS] d_s07l-timer-cancel: OCR「关闭定时」@(0.500,0.851)
+[PASS] d_s07l-timer-cleared: 屏幕上有「定时」（定时 @[0.7739, 0.0893]）
+shot -> evidence\v3-M7\device\sleep\d_s07\lock_diag\m7-ds07-10-timer-cancelled.png
+[PASS] ds07-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds07-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds07-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds07-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s07\lock_diag\m7-ds07-diag-1.png
+verdict: PASS  (14/14 passed)

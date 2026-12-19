@@ -1,0 +1,114 @@
+{
+  "case": "M7_SLEEP_DS04_LOCK_SETUP",
+  "captured_at": "2026-12-19T13:13:38+0800",
+  "device": "00008120-0014286E36C2601E",
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "d_s04l-apply-rainy-night",
+      "step": {
+        "id": "d_s04l-apply-rainy-night"
+      },
+      "ok": true,
+      "detail": "OCR「雨夜」@(0.098,0.184)"
+    },
+    {
+      "id": "d_s04l-playing-3",
+      "step": {
+        "t": "expect_text",
+        "text": "正在播放(3)",
+        "id": "d_s04l-playing-3"
+      },
+      "ok": true,
+      "detail": "屏幕上有「正在播放(3)」（跨行匹配）"
+    },
+    {
+      "id": "ds04l-open-timer-menu",
+      "step": {
+        "id": "ds04l-open-timer-menu"
+      },
+      "ok": true,
+      "detail": "OCR「定时」@(0.774,0.089)"
+    },
+    {
+      "id": "ds04l-timer-menu-title",
+      "step": {
+        "t": "expect_text",
+        "text": "定时关闭",
+        "id": "ds04l-timer-menu-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「定时关闭」（定时关闭 @[0.5, 0.484]）"
+    },
+    {
+      "id": "ds04l-timer-choice-15",
+      "step": {
+        "t": "expect_text",
+        "text": "15 分钟",
+        "id": "ds04l-timer-choice-15"
+      },
+      "ok": true,
+      "detail": "屏幕上有「15 分钟」（15 分钟 @[0.4996, 0.5824]）"
+    },
+    {
+      "id": "ds04l-timer-choice-custom",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义",
+        "id": "ds04l-timer-choice-custom"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义」（自定义 @[0.5008, 0.8515]）"
+    },
+    {
+      "id": "ds04l-tap-custom-timer",
+      "step": {
+        "id": "ds04l-tap-custom-timer"
+      },
+      "ok": true,
+      "detail": "OCR「自定义」@(0.501,0.852)"
+    },
+    {
+      "id": "ds04l-custom-dialog-title",
+      "step": {
+        "t": "expect_text",
+        "text": "自定义定时",
+        "id": "ds04l-custom-dialog-title"
+      },
+      "ok": true,
+      "detail": "屏幕上有「自定义定时」（自定义定时 @[0.2477, 0.1747]）"
+    },
+    {
+      "id": "ds04l-custom-hint-valid",
+      "step": {
+        "t": "expect_text",
+        "text": "到点后先淡出 30 秒再停",
+        "id": "ds04l-custom-hint-valid"
+      },
+      "ok": true,
+      "detail": "屏幕上有「到点后先淡出 30 秒再停」（到点后先淡出30秒再停 @[0.3007, 0.2756]）"
+    },
+    {
+      "id": "ds04l-custom-confirm",
+      "step": {
+        "id": "ds04l-custom-confirm"
+      },
+      "ok": true,
+      "detail": "OCR「开始」@(0.787,0.324)"
+    }
+  ],
+  "files": [
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_01.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_02.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_03.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_04.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_05.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_06.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_07.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_08.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_09.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\m7-ds04l-custom-timer.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\M7_SLEEP_DS04_LOCK_SETUP_probe_10.png",
+    "evidence\\v3-M7\\device\\sleep\\d_s04_lock\\setup\\m7-ds04l-01-setup-lock-ready.png"
+  ]
+}

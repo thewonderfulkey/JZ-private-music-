@@ -1,0 +1,20 @@
+lease lead-mtc: 拿到手机
+[PASS] d_s10-rain-category: 屏幕上有「大雨」（大雨 @[0.7205, 0.3823]）
+[PASS] d_s10-playing-mp3: 屏幕上有「正在播放(1)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s10\m7-ds10-01-mp3-start.png
+shot -> evidence\v3-M7\device\sleep\d_s10\m7-ds10-02-mp3-4min.png
+[PASS] d_s10-mp3-still-playing: 屏幕上有「正在播放(1)」（跨行匹配）
+[PASS] d_s10-mp3-stopped: 屏幕上没有「正在播放(」；本屏 OCR: 14:33 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] d_s10-noise-category: OCR「州噪声」@(0.873,0.310)
+shot -> evidence\v3-M7\device\sleep\d_s10\m7-ds10-03-noise-grid.png
+[PASS] d_s10-playing-wav: 屏幕上有「正在播放(1)」（跨行匹配）
+shot -> evidence\v3-M7\device\sleep\d_s10\m7-ds10-04-wav-start.png
+shot -> evidence\v3-M7\device\sleep\d_s10\m7-ds10-05-wav-4min.png
+[PASS] d_s10-wav-still-playing: 屏幕上有「正在播放(1)」（跨行匹配）
+[PASS] d_s10-all-off: 屏幕上没有「正在播放(」；本屏 OCR: 14:38 / 100 / 返回 / 助眠 / 定时 / 搭配组合
+[PASS] ds10-tab-settings: OCR「设置」@(0.899,0.942)
+[PASS] ds10-scroll-diag: 第 0 屏找到「播放诊断」@y=0.39
+[PASS] ds10-open-diag: OCR「播放诊断」@(0.147,0.385)
+[PASS] ds10-copy-diag: OCR「复制全部」@(0.243,0.288)
+shot -> evidence\v3-M7\device\sleep\d_s10\m7-ds10-diag-1.png
+verdict: PASS  (12/12 passed)
