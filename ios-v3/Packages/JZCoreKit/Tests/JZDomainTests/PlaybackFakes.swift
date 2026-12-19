@@ -248,11 +248,13 @@ actor FakeSession: AudioSessionPort {
         case activate
         case deactivate
         case allowMixing(Bool)
+        case routeObservation
     }
 
     private let log: FakeCallLog?
     private(set) var activations = 0
     private(set) var deactivations = 0
+    private(set) var routeObservations = 0
     private(set) var calls: [Call] = []
 
     init(log: FakeCallLog? = nil) { self.log = log }
@@ -272,6 +274,12 @@ actor FakeSession: AudioSessionPort {
     func allowMixing(_ allowed: Bool) async {
         calls.append(.allowMixing(allowed))
         await log?.append("session.allowMixing:\(allowed)")
+    }
+
+    func activateForRouteObservation() async {
+        routeObservations += 1
+        calls.append(.routeObservation)
+        await log?.append("session.routeObservation")
     }
 }
 

@@ -108,6 +108,13 @@ public actor AudioSessionArbiter: AudioSessionPort, RecognitionCaptureSessionPor
         await session.allowMixing(allowed)
     }
 
+    /// 车机/蓝牙路由观察（r2）：透传混音激活，不改变 owner/锁屏。
+    /// App 启动时调用，保证重开后停在暂停记忆也能收到 `.newDeviceAvailable`；
+    /// 真正起播时 `activateForPlayback()` 会把会话重新配成独占（不保留混音）。
+    public func activateForRouteObservation() async {
+        await session.activateForRouteObservation()
+    }
+
     // MARK: - RecognitionCaptureSessionPort（识曲采集；RecognizeAudioCaptureLive 的 session 注入本 actor）
 
     /// acquire(.recognize) 后启动采集会话；启动失败则 release(.recognize)（清锁屏 + deactivate）并原样 rethrow。

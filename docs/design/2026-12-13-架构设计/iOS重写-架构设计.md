@@ -613,7 +613,7 @@ System/Data ────────► NowPlayingPort / IntentInbox / Migration
   4. 迁移：`MigrationEngine`（§6.4）：只读演练 → 复制到新格式 → 校验计数 → 写完成标记；幂等、断点、失败不动旧数据。
   5. 诊断：环形缓冲 200 条 + 源健康 + 版本/设备/设置摘要 → 导出 **单文件 JSON**（`诊断/diagnostics-<UTC>.json`；含下载未解决、收藏/最近播放紧凑摘要；<5MB 确定性裁剪）到"文件"App；**只写不读**（产品逻辑拿不到；唯一读点是诊断页与导出器）。
   6. 存储自检：`StorageAudit`（各目录占用/孤儿/废纸篓/导入暂存/tmp）+ 安全清理（二次确认）。
-  7. **M8-S1 实现口径（2026-12-19）**：`CarAudioRules`（JZCore 纯规则，复用 `AudioRoute.isCarLike`/`PlaybackRestoreRules`）→ `CarAudioCoordinator`（JZDomain）→ `CarAudioRouteMonitorLive`（只放 `AudioSessionObserver.swift`，G27 R2；只 `.newDeviceAvailable`）；通知权限在首次入队时请求（`DownloadNotifying.prepare`，不阻塞），`AppDelegate` 前台横幅 + 点击 → `.openDownloads`；关于页四项/留存/导出 CTA 文案在 `AboutCopy`/`FailureCopy`；新闸 G28（系统面单一源/无 App Group/scheme 唯一/Car 复用）与 G29（诊断读只点/导出约束）；错误文案审计 20 条（FR-MULTI-007）。真机项见 `docs/dev/v3-M8-S1-device-checklist.md`。
+  7. **M8-S1 实现口径（2026-12-20 r2）**：`CarAudioRules`（JZCore 纯规则，复用 `AudioRoute.isCarLike`/`PlaybackMemoryRules`：重开恢复为暂停态、任意进度都记住、自然播完从 0 秒开始；无有效记忆才放热门；`CarAudioCoordinator` 恢复后补 `.command(.play)`）→ `CarAudioCoordinator`（JZDomain）→ `CarAudioRouteMonitorLive`（只放 `AudioSessionObserver.swift`，G27 R2；只 `.newDeviceAvailable`）；App 启动时 `AppContainer.startCarAudio()` 经 `AudioSessionArbiter.activateForRouteObservation()` 在 `AudioSessionLive` 建混音观察会话（不占 owner/不播声音/不自动播/不打断其他 App；真正起播重新配独占；`deactivate` 后仍保留混音观察），保证「重开暂停 → 连蓝牙/车机」能收到事件；App 完全未运行/未打开时仍需先打开一次。下载完成通知改为设置页开关（`SettingKey.downloadNotifications` 默认关）：`DownloadNotificationCenter` 为设置+系统权限唯一真源，`DownloadNotifierLive` 只经 `deliveringEnabled()` 发通知、不再有 `prepare`/自动请求；`AppDelegate` 前台横幅 + 点击 → `.openDownloads`；关于页四项/留存/导出 CTA 文案在 `AboutCopy`/`FailureCopy`；新闸 G28（系统面单一源/无 App Group/scheme 唯一/Car 记忆复用）与 G29（诊断读只点/导出约束）；错误文案审计 20 条（FR-MULTI-007）。真机项见 `docs/dev/v3-M8-S1-device-checklist.md`。
 - **为什么**：旧版迁移"每次启动无条件删除/补全"跑 20 个版本、诊断读数进入判断；新架构显式迁移状态机 + 只写日志。
 - **被否**：CarPlay 界面（W，需审批）；Live Activity（W，D-17）；App Group 共享 Widget 数据（C7）。
 - **依赖**：`JZPlatform`、`JZDomain/MigrationEngine`、`DiagnosticsBuffer`、`SettingsFeature`。
@@ -1772,7 +1772,7 @@ M2 之后 M3–M7 里互不依赖的部分（歌词/发现 与 播放核心）�
 | 14 | 封面链 + 坏地址拉黑 + 全失败 nil（宁占位不贴错图） | `CoverEngine` + `CoverPolicy` |
 | 15 | 外部条目 → Song 唯一通道 `TrackSeedResolver`（拒绝原因 + 必须报错） | `TrackSeedResolver`（`JZDomain`） |
 | 16 | 心动队列：会话队列、append、`index+1`、末尾 nil、失败退回列表 | `HeartbeatEngine` + `PlayQueue`（append 语义） |
-| 17 | 断点快照字段与恢复条件（≥3s、剩余 ≥8s、非自然播完） | `PlaybackSnapshot`（`JZCore`）+ 存储 |
+| 17 | 当前曲记忆字段与恢复（r2：只要起播过就记住；重开暂停不自动播；自然播完归 0；仅无有效记忆放热门） | `PlaybackSnapshot` + `PlaybackMemoryRules`（`JZCore`）+ 存储 |
 | 18 | 播放常量集中：四模式顺序 + 连跳 3 + 时长闸 25s | `PlaybackPolicies`（`JZCore`） |
 | 19 | 适配器二选一 + 注册表唯一入口（搜索/取流各一个注册表） | `AdapterRegistry`（§9.2） |
 | 20 | 后端冷却规则（错误码→秒数）+ "诊断只记录不决定行为" | `BackendHealth`（Domain）+ 诊断只写（§9.4） |

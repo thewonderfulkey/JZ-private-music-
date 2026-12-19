@@ -462,6 +462,32 @@ final class AudioSessionArbiterTests: XCTestCase {
         XCTAssertTrue(h.diagnostics.recorded.contains("audio.owner:stale-release:music"))
     }
 
+    func testActivateForRouteObservationForwardsWithoutOwnerOrNowPlaying() async {
+        let h = makeHarness()
+
+        await h.arbiter.activateForRouteObservation()
+
+        let calls = await h.session.calls
+        XCTAssertEqual(calls, [.routeObservation], "路由观察只透传会话；不 activateForPlayback")
+        let observations = await h.session.routeObservations
+        XCTAssertEqual(observations, 1)
+        let activations = await h.session.activations
+        XCTAssertEqual(activations, 0, "不 acquire 会话 owner")
+        let owner = await h.arbiter.currentOwner()
+        XCTAssertNil(owner, "路由观察不占 owner（重开暂停态仍停在暂停）")
+        let ops = await h.nowPlaying.ops
+        XCTAssertTrue(ops.isEmpty, "不写/清锁屏")
+        XCTAssertTrue(h.diagnostics.recorded.isEmpty, "不产生 owner 仲裁诊断")
+
+        // 观察期间仍可正常起播：activateForPlayback 抢占为 music，随后 release 正常回 nil。
+        await h.arbiter.activateForPlayback()
+        let afterPlay = await h.arbiter.currentOwner()
+        XCTAssertEqual(afterPlay, .music)
+        await h.arbiter.deactivate()
+        let afterRelease = await h.arbiter.currentOwner()
+        XCTAssertNil(afterRelease)
+    }
+
     func testAllowMixingPassesThroughWithoutChangingOwner() async {
         let h = makeHarness()
         await h.arbiter.allowMixing(true)

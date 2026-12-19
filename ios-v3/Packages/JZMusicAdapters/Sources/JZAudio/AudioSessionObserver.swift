@@ -82,8 +82,9 @@ enum AudioRouteMapping {
 /// 起不起播由 `CarAudioCoordinator` 按规则决定；本类不持播放状态、不配置会话。
 ///
 /// 只响应 `.newDeviceAvailable`，不在启动/回前台主动读路由——避免带蓝牙耳机打开 App 就自动放歌（K7）。
-/// G27 R2：`AVAudioSession` 只在本文件与 `AudioSessionLive.swift` 出现；本类只读通知/路由，
-/// 不 `setCategory`、不 `setActive`（会话配置唯一属于 `AudioSessionLive`）。
+/// r2：App 启动时由组合根经 `AudioSessionArbiter.activateForRouteObservation()` 建一个混音观察会话，
+/// 保证重开暂停后连蓝牙/车机仍能收到事件；本类仍只读通知/路由，不 `setCategory`、不 `setActive`
+/// （会话配置唯一属于 `AudioSessionLive`；G27 R2）。
 public final class CarAudioRouteMonitorLive: CarRouteObserving, @unchecked Sendable {
     private let events = EventBroadcaster<AudioRoute>()
     private let diagnostics: (any DiagnosticsPort)?

@@ -138,6 +138,13 @@ public protocol AudioSessionPort: Sendable {
     func activateForPlayback() async
     func deactivate() async
     func allowMixing(_ allowed: Bool) async
+    /// 车机/蓝牙路由观察（r2）：混音激活一个不打断其他 App 的会话，仅用于接收 routeChange；
+    /// 不占用 owner；默认空实现（测试假件可忽略）。
+    func activateForRouteObservation() async
+}
+
+public extension AudioSessionPort {
+    func activateForRouteObservation() async {}
 }
 
 /// 识曲采集会话（JZAudio `AudioSessionLive` 与 `AudioSessionArbiter` 都实现；M7-S3 三 owner 收口）。

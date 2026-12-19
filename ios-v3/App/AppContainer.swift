@@ -396,8 +396,10 @@ final class AppContainer {
     }
 
     /// M8-S1：订阅车机/蓝牙「新设备接入」事件（幂等；由 App 启动 task 在 playback.start() 后调用一次）。
+    /// r2：同时建立混音路由观察会话（不占 owner/不播声音），保证重开暂停后连蓝牙/车机仍能收到事件。
     func startCarAudio() async {
         await carAudio.start()
+        await audioOwners.activateForRouteObservation()
     }
 
     /// M8-S1：App 启动任务完成（playback.start + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递）

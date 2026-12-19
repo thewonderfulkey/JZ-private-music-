@@ -129,8 +129,8 @@ MANUAL_CHECK_IDS = [
     "sys.car.switch_off",
     "sys.car.resume_gate",
     "sys.car.disconnect_pause",
-    # N（通知）
-    "sys.notify.first_enqueue",
+    # N（通知；r2：默认关不弹窗；只有设置页打开开关才请求）
+    "sys.notify.default_off",
     "sys.notify.allow_fg",
     "sys.notify.allow_bg",
     "sys.notify.deny_download",
@@ -159,7 +159,7 @@ ALL_CHECK_IDS = AUTO_CHECK_IDS + MANUAL_CHECK_IDS
 CONDITIONAL_CHECK_IDS = {
     "sys.multi.devices",
     "sys.multi.overwrite_keep",
-    "sys.notify.first_enqueue",
+    "sys.car.bt_hot",
     "sys.intent.fav_empty",
 }
 # 延后项：S1 恒 unverified（M9/FR-MULTI-003）；写 pass 判 issue，永不计入 checks。
@@ -214,11 +214,11 @@ UNVERIFIED_TITLES = [
     "Widget 静态池/组标题/跨时区与系统刷新（L 覆盖池与相邻日）",
     "快捷指令真机：Shortcuts 可见、冷启动/前台/播放中三态与落点",
     "冷启动 Intent 同进程信箱",
-    "车载真机：蓝牙/车机续播/热门、反向不触发、正在播不动、开关关、断开暂停",
-    "车载 K7 缺口：App 存活但从未播放时 .newDeviceAvailable 是否到达；启动时已连接不主动触发",
+    "车载/记忆真机：任意进度记忆重开暂停+蓝牙续播、断开暂停、正在播不动、反向不触发、开关关；无历史热门（条件）",
+    "车载 K7/路由观察：重开暂停后连蓝牙可收事件（启动混音观察）；App 完全未运行/未打开、启动时已连接不主动触发",
     "车载热门失败/离线降级（只记诊断、不造假、无可见提示；假件覆盖）",
-    "通知真机：首次入队权限、允许前台/后台、拒绝仍完成、前台横幅、点击落下载页",
-    "通知权限恢复/模拟器场景与 DownloadNotifierLive 无单测",
+    "通知真机：默认关不弹窗、打开开关才请求允许/拒绝、允许前台/后台、拒绝回关+仍完成、点击落下载页",
+    "通知权限已确定无法重置为未询问、勿扰/低电量/通知摘要、重启与系统撤权对账",
     "导出诊断真机：Files 可见/可打开/字段/<5MB/不混收藏；强制空日志环不可构造（L 覆盖）",
     "关于页四项/留存/导出 CTA 真机截图与版本号联动（本轮不 bump；SettingsUITests 硬编码 2.5.0 (1)）",
     "分享系统面板：无链接/签名文案与接收方；M8_SYS_SHARE 只保证入口与截图",
@@ -908,7 +908,11 @@ async def snapshot_system(svc) -> dict:
 
 
 def playback_quiet(snap: dict, limit: float = 3.0) -> bool:
-    """断点静默：无断点/位置 < 3s/自然播完 → 下次启动不自动续播。"""
+    """收尾静默口径：无断点/位置 < 3s/自然播完。
+
+    r2（2026-12-20）起重开一律恢复为暂停态、不自动播；本口径仅用于 pre/post 的
+    「不推进/不污染 recent」基线，不再表示「不记住当前曲」（位置 0 的暂停记忆仍算静默）。
+    """
     playback = snap.get("playback_snapshot") if isinstance(snap, dict) else None
     if not isinstance(playback, dict):
         return False
@@ -950,6 +954,10 @@ def snapshot_baseline_issues(snap) -> list[str]:
     if isinstance(values, dict) and "carAutoPlay" in values:
         if values.get("carAutoPlay") is not True:
             issues.append("settings:carAutoPlay-not-on")
+    # r2：预基线可以还没有新键（旧 Settings.json 无此键），若已有则必须默认关。
+    if isinstance(values, dict) and "downloadNotifications" in values:
+        if values.get("downloadNotifications") is not False:
+            issues.append("settings:downloadNotifications-not-off")
 
     favorites = snap.get("favorites") or {}
     if isinstance(favorites, dict):
@@ -1081,8 +1089,17 @@ def compare_snapshots(pre: dict, post: dict) -> dict:
     pre_settings = (pre.get("settings") or {}).get("values") or {}
     post_settings = (post.get("settings") or {}).get("values") or {}
     for key in sorted(set(pre_settings) | set(post_settings)):
-        if pre_settings.get(key) != post_settings.get(key):
-            issues.append(f"settings-changed:{key}: {pre_settings.get(key)!r} != {post_settings.get(key)!r}")
+        pre_value = pre_settings.get(key)
+        post_value = post_settings.get(key)
+        # r2：旧 Settings.json 没有 downloadNotifications 键；缺省等价于默认 false（关），
+        # 便于 pre 无键、post 写完 false 时仍算恢复初始状态。
+        if key == "downloadNotifications":
+            pre_value = False if pre_value is None else pre_value
+            post_value = False if post_value is None else post_value
+        if pre_value != post_value:
+            issues.append(f"settings-changed:{key}: {pre_value!r} != {post_value!r}")
+    if post_settings.get("downloadNotifications", False) is not False:
+        issues.append(f"settings:downloadNotifications-not-off:{post_settings.get('downloadNotifications')!r}")
 
     pre_exports = _norm_exports_files(pre)
     post_exports = _norm_exports_files(post)
@@ -1782,8 +1799,8 @@ def _selftest() -> int:
                 line_manifest.append(f"{cid}: unverified — M9")
             elif cid in ("sys.multi.devices", "sys.multi.overwrite_keep"):
                 line_manifest.append(f"{cid}: unverified — 第二台设备不可得")
-            elif cid == "sys.notify.first_enqueue":
-                line_manifest.append(f"{cid}: unverified — pre 权限已确定")
+            elif cid == "sys.car.bt_hot":
+                line_manifest.append(f"{cid}: unverified — 本机已有历史，无法构造无历史（L 测试覆盖）")
             elif cid == "sys.intent.fav_empty":
                 line_manifest.append(f"{cid}: unverified — 不破坏基线")
             else:
@@ -1793,7 +1810,7 @@ def _selftest() -> int:
               line_parsed["ok"] and not line_parsed["issues"]
               and set(line_parsed["unverified_ids"]) == {
                   "sys.multi.legacy_device", "sys.multi.devices", "sys.multi.overwrite_keep",
-                  "sys.notify.first_enqueue", "sys.intent.fav_empty"},
+                  "sys.car.bt_hot", "sys.intent.fav_empty"},
               f"issues={line_parsed['issues']} unverified={line_parsed['unverified_ids']}")
 
         # 表格行（默认 good 是表格）+ CRLF
@@ -1894,6 +1911,26 @@ def _selftest() -> int:
         check("compare-ok",
               cmp_ok["ok"] and cmp_ok["checks"]["sys.post.restored"]["ok"]
               and cmp_ok["checks"]["sys.pre.baseline"]["ok"] and not cmp_ok["issues"])
+
+        # r2：旧 Settings.json 无 downloadNotifications 键；post 写完默认 false 仍算恢复初始态。
+        post_default_off = _make_snapshot("2026-12-20T02:20:00+08:00", exports_files=pre_exports,
+                                          events=110)
+        post_default_off["settings"]["values"]["downloadNotifications"] = False
+        cmp_default = compare_snapshots(pre, post_default_off)
+        pre_on = _make_snapshot(ts, exports_files=pre_exports)
+        pre_on["settings"]["values"]["downloadNotifications"] = True
+        post_on = _make_snapshot("2026-12-20T02:20:00+08:00", exports_files=pre_exports,
+                                 events=110)
+        post_on["settings"]["values"]["downloadNotifications"] = True
+        cmp_not_off = compare_snapshots(pre, post_on)
+        check("compare-r2-notification-default-off",
+              cmp_default["ok"] and not cmp_default["issues"]
+              and any("settings:downloadNotifications-not-off" in x
+                      for x in snapshot_baseline_issues(pre_on))
+              and any("settings:downloadNotifications-not-off" in x
+                      for x in compare_snapshots(pre, post_on)["issues"])
+              and not cmp_not_off["ok"],
+              f"default_issues={cmp_default['issues']} not_off={cmp_not_off['issues'][:3]}")
 
         bad_post = _make_snapshot(
             "2026-12-20T02:20:00+08:00", favorites=["另一首"], downloads=1, recent=1,

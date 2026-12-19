@@ -18,6 +18,8 @@ public final class AudioSessionLive: AudioSessionPort, RecognitionCaptureSession
     private let lock = NSLock()
     private var mixingAllowed = false
     private var active = false
+    /// r2：为车机/蓝牙路由观察保留的混音会话（见 `activateForRouteObservation()`；不占 owner）。
+    private var routeObservationActive = false
     /// 识曲采集是否持有当前会话（采集期间 `allowMixing` 不得把分类改回 `.playback`；
     /// 若播放中途抢回会话，`activateForPlayback` 会清掉它，采集收尾不再回写播放分类）。
     private var capturing = false
@@ -41,8 +43,20 @@ public final class AudioSessionLive: AudioSessionPort, RecognitionCaptureSession
     }
 
     public func deactivate() async {
-        let wasActive = lock.withLock { active }
-        guard wasActive else { return }
+        let state = lock.withLock { (active, routeObservationActive) }
+        guard state.0 else { return }
+        if state.1 {
+            // r2：播放/助眠/采集结束后仍保留一个混音观察会话，让重开后的暂停记忆能收到车机/蓝牙接入事件；
+            // 不打断其他 App，也不改 owner（owner 由 arbiter 清）。
+            do {
+                try configure(mixing: true)
+                try setActive(true)
+                lock.withLock { capturing = false }
+            } catch {
+                diagnostics?.record("audio-session-route-observe-failed:\(error)", level: .warning)
+            }
+            return
+        }
         do {
             try setActive(false)
             lock.withLock {
@@ -51,6 +65,29 @@ public final class AudioSessionLive: AudioSessionPort, RecognitionCaptureSession
             }
         } catch {
             diagnostics?.record("audio-session-deactivate-failed:\(error)", level: .warning)
+        }
+    }
+
+    /// 车机/蓝牙路由观察（r2）：App 启动时激活一次混音会话（`.playback + [.mixWithOthers]`），
+    /// 仅用于接收 `routeChangeNotification`，不播任何声音、不占 owner、不打断其他 App。
+    /// 重开恢复暂停后连蓝牙/车机仍能收到 `.newDeviceAvailable`；真正起播时 `activateForPlayback()`
+    /// 会重新配成独占（`mixingAllowed` 为 false 时）。失败只记诊断，不影响播放。
+    public func activateForRouteObservation() async {
+        let alreadyActive = lock.withLock { active }
+        if alreadyActive {
+            lock.withLock { routeObservationActive = true }
+            return
+        }
+        do {
+            try configure(mixing: true)
+            try setActive(true)
+            lock.withLock {
+                active = true
+                routeObservationActive = true
+            }
+            diagnostics?.record("audio-session-route-observe:on", level: .info)
+        } catch {
+            diagnostics?.record("audio-session-route-observe-failed:\(error)", level: .warning)
         }
     }
 

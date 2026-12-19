@@ -1,42 +1,45 @@
 # M8 片 1（系统面收尾 + 多人）真机走查清单（Widget / 快捷指令 / 车载 / 通知 / 导出诊断 / 关于页 / 分享 / 深链 / G-12 / cleanup）
 
-> **真机段状态（待回填）**：**真机前 v1.0（2026-12-19；不跑真机）**。本清单是「真机前停止线」交付物：把必须真机的判据（`docs/dev/v3-M8-plan.md` §0.1 K1–K17、§1 S1-1~S1-14、§6 诚实缺口、§7 停止线、§9 锚点；`work/m8-sys-recon.md`、`work/m8-spec-recon.md`、`work/m8-infra-recon.md` §4）拆成可直接照跑的轮次、6 个 `M8_SYS_*.json` 自动场景、**50 项 `sys.*` check**（14 自动 + 36 人工；其中 1 项恒延后、4 项条件）与 **24 条 `unverified`**。真机轮次（D-W / D-I / D-C / D-N / D-E / D-M / cleanup）、`evidence/v3-M8/device/system/**`、`checks.json`、成品 `manifest.json`、独立裁判 `judge-s1.md` 全部**待真机段回填**；真机前 `device/system` 不存在、`checks.json` 不存在，**不得写已验/PASS**。 **自动侧已回填（2026-12-19）：被验 commit `ab0d0f40`（`commit_time=2026-12-19T19:00:55+08:00`；CI run #81 四绿；25 闸 + 25 考试；1495/0；UI 115/0/0；IPA `JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa` + `ipa-audit.json` 16/16；`manifest-pre-device-ab0d0f40.json` 8/8）**。
-> **状态**：v1.0 真机前定稿（2026-12-19；不跑真机、不联网、不写设备）。对应工具：`tools/dev/device_system_evidence.py`（`--selftest` **44 PASS**）；6 个场景 `tools/dev/scenarios/mtc/M8_SYS_{PRE,ABOUT,EXPORT,SHARE,DEEPLINK,CLEANUP}.json`；汇总产物 `evidence/v3-M8/device/system/checks.json`（真机段由 `--assemble` 生成，schema 见 §5.3）；`evidence/v3-M8/S1-EVIDENCE-INDEX.md`、`evidence/v3-M8/judge-s1-request.md`、`tools/dev/judge-v3.md`「M8 片 1」段、`evidence/v3-M8/ipa-audit.json`（`tools/dev/audit_ipa_v3.py` 离线复核 16/16）。**被验 commit `ab0d0f40` / CI run #81 / 包名 `JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa` 已回填 §7**。
+> **真机段状态（r2 新包待跑；旧包 `ab0d0f40` 轮次作废）**：**r2 清单 v2.0（2026-12-20）**。r2 按老板批准的新口径修订：① 播放记忆/车载：只要起播过就记住；重开恢复为**暂停态、不自动播**；自然播完/末尾从 0 秒开始；连蓝牙有当前曲续播当前、无当前曲有记忆恢复并续播、**只有无任何有效记忆才放热门**（退役 3s/8s 门槛）；② 下载完成通知：设置页「下载完成通知」开关，**默认关**；首次安装/首次下载/完成都不弹权限；**只有打开开关才请求系统允许/拒绝**；拒绝回关+提示去系统设置；关闭不撤销授权；下载照常完成。需求 `docs/requirements/2026-12-20-M8-S1r2-播放记忆与通知开关变更.md`；计划 §0.2 K6-r2/K8-r2。
+> **旧轮次**：r1（被验 commit `ab0d0f40`，CI #81，旧证据）已归档 `work/superseded-ab0d0f40/`，**不得与新包证据混用**；r2 新被验 commit `f20846c4`（`commit_time` 以 `git show` 为准）、CI run #82、IPA 名 `JZ-Music-v2.5.0-f20846c-r82-ios-unsigned.ipa`（以 CI 产物为准；见 §7/§8 回填）。本清单仍是 **50 项 `sys.*` check**（14 自动 + 36 人工；1 项恒延后、4 项条件：`sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.intent.fav_empty`）+ **24 条 `unverified`**；r2 新增/改义：`sys.car.resume_gate`（改为「任意进度记忆重开暂停+蓝牙续播当前，不放热门」）、`sys.car.bt_resume`（扩为「断连续播 + 重开暂停后蓝牙续播」）、`sys.car.bt_hot`（改为「仅无历史放热门」条件项）、`sys.notify.default_off`（替代 `sys.notify.first_enqueue`，默认关不弹窗）。正常完成时 `checks.json.checks` = **45 项**（50 − 1 延后 − 4 条件未验；条件项若实际 pass 则相应 +1）。
+> **状态**：r2 清单 v2.0（2026-12-20；真机前定稿，不跑真机、不联网、不写设备）。对应工具：`tools/dev/device_system_evidence.py`（`--selftest` **45 PASS**）；6 个场景 `tools/dev/scenarios/mtc/M8_SYS_{PRE,ABOUT,EXPORT,SHARE,DEEPLINK,CLEANUP}.json`；汇总产物 `evidence/v3-M8/device/system/checks.json`（真机段由 `--assemble` 生成，schema 见 §5.3）；`evidence/v3-M8/S1-EVIDENCE-INDEX.md`、`evidence/v3-M8/judge-s1-request.md`、`tools/dev/judge-v3.md`「M8 片 1」段、`evidence/v3-M8/ipa-audit.json`。**自动侧已更新（r2）：本机 `verify.sh` = 25 闸 + 25 考试 + `swift test` 1514/0；CI run #83 四绿/UI 计数/新 IPA/`ipa-audit` 以本条回填为准**。
 > **目标**：按 `docs/dev/v3-M8-plan.md` §1 S1-1~S1-14，用一台真机（第二台设备用于 G-12）把系统面与多人规则逐条取证：Widget（FR-SYS-003）、3 个快捷指令（FR-SYS-004 / FR-APP-012）、车载自动播放（FR-SYS-005 / FR-SET-009）、下载完成通知（FR-SYS-006 / FR-APP-012）、导出诊断（FR-MULTI-004 / FR-DATA-007）、关于页四项与留存（FR-MULTI-002/006、FR-SET-011）、分享（FR-SYS-008 / FR-PLAY-016）、深链兜底、G-12 多人/数据（FR-MULTI-001/002/003/005）、`FR-SRCH-014` 程序化搜索抽验；相邻面：收藏/播放/搜索/下载/设置/识曲/心动/助眠回归。
-> **真机**：iPhone 15（iOS 27.2.1；沿用 M7 设备）；G-12 第二台设备（iPhone 或 iPad，独立安装；**若不可得 → `sys.multi.devices` / `sys.multi.overwrite_keep` 在 manual-report 写 `unverified`，不得写 pass**）。被验包 = **被验 commit `ab0d0f40` 的 CI 未签名包 `JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa`**（`tools/dev/ci_fetch_v3.py --sha ab0d0f40 --round v3-M8 --require-success` → 全能签签名 → **覆盖安装，保留旧数据，不卸载**）。
+> **真机**：iPhone 15（iOS 27.2.1；沿用 M7 设备）；G-12 第二台设备（iPhone 或 iPad，独立安装；**若不可得 → `sys.multi.devices` / `sys.multi.overwrite_keep` 在 manual-report 写 `unverified`，不得写 pass**）。被验包 = **被验 commit `f20846c4` 的 CI 未签名包 `JZ-Music-v2.5.0-f20846c-r82-ios-unsigned.ipa`**（`tools/dev/ci_fetch_v3.py --sha f20846c4 --round v3-M8 --require-success` → 全能签签名 → **覆盖安装，保留旧数据，不卸载**；以 CI 实际产物名为准，见 §7/§8）。
 > **设备操作串行**：全部 `--lease lead-mtc`；同一时间只跑一个 `mtc_runner`；除本清单明确写「keep_existing / 不杀 App」的衔接段（`M8_SYS_DEEPLINK`、轮次间手动作业）外，每轮先 `device_kill_app.py`。
-> **证据目录**：`evidence/v3-M8/device/system/<轮>/`（下表轮次名即目录名；D-E 下分 `about/export/share/deeplink`）；人工报告统一 `evidence/v3-M8/device/system/manual-report.md`；自动轮清单 `.../checks.json`；导出诊断拉取 `d_e/export-pull/` + 扫描 `d_e/export-scan.json`；pre/post 快照 `pre/snapshot.json`、`post/snapshot.json`。**不覆盖 `evidence/v3-M7/`；不在 `evidence/v3-M8/` 写 `manifest*.json`（由 `sys-manifest`/lead 生成）**。
+> **证据目录**：`evidence/v3-M8/device/system/<轮>/`（下表轮次名即目录名；D-E 下分 `about/export/share/deeplink`）；人工报告统一 `evidence/v3-M8/device/system/manual-report.md`；自动轮清单 `.../checks.json`；导出诊断拉取 `d_e/export-pull/` + 扫描 `d_e/export-scan.json`；pre/post 快照 `pre/snapshot.json`、`post/snapshot.json`。**r2 只使用新 `device/system`（旧证据在 `work/superseded-ab0d0f40/`，不混入）**；不覆盖 `evidence/v3-M7/`；不在 `evidence/v3-M8/` 写 `manifest*.json`（由 `sys-manifest`/lead 生成）。
 > **时间链铁律**：代码 commit/push → CI 四 job 绿 → 取包签名装真机 → 跑轮次；**所有轮次/快照/导出扫描/人工报告的 `captured_at` 与截图 mtime 必须 ≥ 被验代码 `git.commit_time`**；`evidence_m8.py` 的时间顺序铁律强制（早于 commit → 红）；证据提交在代码之后；被验 commit 之后 `git diff --name-only <commit>..HEAD -- ios-v3/ ios/` 必须为空。
 > **真机 vs 模拟器分工**：真机按本清单（主屏 Widget、Shortcuts 实跑、真实蓝牙/车机、系统通知权限/横幅/点击、Files App、G-12 两设备）。模拟器 UI 只证 `JZ_DEMO_INTENT` / `JZ_DEMO_DEEPLINK` 注入同一 Inbox/路由（**不是**系统 Shortcuts / Widget / 通知 / 蓝牙链路）；`JZ_DEMO*` 仅 `#if DEBUG`，真机 Release 包不认、**真机证据不得使用 demo 开关**。
-> **请求预算（红线）**：沿用 M7——顺序执行、不并发、不重试刷成功；遇 429/403/验证码/风控立即停并如实记录，不换方法重试；本片不探源、不做 U13 探针；听歌识曲 Intent 只验「自动开始」不要求命中，触发通道请求 **≤3 次**；下载仅 N 轮所需（约 2–3 首，标准音质），清理时删除；其余搜索/取流/热门估算 **约 15–30 轮**，整片上限 **≤60 轮**（含重跑余量）。
+> **请求预算（红线）**：沿用 M7——顺序执行、不并发、不重试刷成功；遇 429/403/验证码/风控立即停并如实记录，不换方法重试；本片不探源、不做 U13 探针；听歌识曲 Intent 只验「自动开始」不要求命中，触发通道请求 **≤3 次**；下载仅 N 轮所需（约 2–3 首，标准音质），清理时删除；r2 的 D-C 记忆子例/热门最多多 3 次取流，整片估算 **约 15–35 轮**，上限仍 **≤60 轮**（含重跑余量）；无历史热门不强求（本机不可构造）。
 
 ## 0 依据与口径（施工/取证唯一来源）
 
 | 类别 | 文件 | 本清单采用的口径 |
 |---|---|---|
-| 计划 | `docs/dev/v3-M8-plan.md` §0.1 K1–K17、§1 S1-1~S1-14、§2 契约、§4 G28/G29、§6 诚实缺口、§7 停止线、§9 锚点 | 唯一口径；K1–K16 为冻结契约，K17（LaunchGate 冷启动执行闸）为 2026-12-19 补记 |
-| 需求 | `docs/requirements/2026-12-12-iOS重写-需求文档.md` §5.15/§5.17/§5.18、§9 D-19/D-23、§10.1 G-11/G-12；FR-APP-012、FR-SYS-003~008、FR-MULTI-001~007、FR-DATA-007、FR-SET-009/010/011、FR-PLAY-016、FR-SRCH-014 | 判据原文 |
+| 计划 | `docs/dev/v3-M8-plan.md` §0.1 K1–K17、**§0.2 K6-r2/K8-r2**、§1 S1-1~S1-14、§2 契约、§4 G28/G29、§6 诚实缺口、§7 停止线、§9 锚点 | 唯一口径；K1–K17 为 r1 冻结契约，**K6/K8 由 r2 覆盖（§0.2）**；K17 为 2026-12-19 补记 |
+| 需求 | `docs/requirements/2026-12-12-iOS重写-需求文档.md` §5.15/§5.17/§5.18、§9 D-19/D-23、§10.1 G-11/G-12 与 **2026-12-20 补记**；`docs/requirements/2026-12-20-M8-S1r2-播放记忆与通知开关变更.md`；FR-APP-008、FR-PLAY-012、FR-DL-005、FR-SET-006、FR-APP-012、FR-SYS-003~008、FR-MULTI-001~007、FR-DATA-007、FR-SET-009/010/011、FR-PLAY-016、FR-SRCH-014 | 判据原文（r2 以新补记为准） |
 | 侦察 | `work/m8-sys-recon.md`（§2.7 通知/分享、§4 坑）、`work/m8-spec-recon.md`（§1 矩阵）、`work/m8-infra-recon.md` §4（证据/清单/CI） | 取证边界、CI 口径 |
 | M7 范例 | `docs/dev/v3-M7-S3-device-checklist.md`、`evidence/v3-M7/{judge-s3-request,S3-EVIDENCE-INDEX}.md`、`tools/dev/mtc_runner.py`、`tools/dev/device_sleep_evidence.py`、`tools/dev/scenarios/mtc/M7_SLEEP_*.json` | 格式/轮次/手工报告/时间链/自测风格 |
-| 落码事实（真机前已对齐） | `JZCore/AboutCopy.swift`（四项/留存文案）、`JZCore/AppLink.swift`（路由/`unknownNotice`/`widgetURL`）、`JZCore/Policies/{WidgetPolicies,ExportPolicies,CarAudioPolicies}.swift`、`JZCore/FailureCopy.swift`（`downloadDone`/`exportDiagnostics*`）、`JZDomain/Settings/DiagnosticsExport{Models,Builder,Exporter}.swift`、`JZDomain/Audio/CarAudioCoordinator.swift`、`JZDomain/Download/{DownloadPorts,DownloadEngine}.swift`、`JZAudio/{AudioSessionObserver,DownloadNotifierLive}.swift`、`JZFeatures/Shell/{AppIntentRouter,RootShellView}.swift`、`JZFeatures/Settings/{AboutScreen,SettingsModel}.swift`、`App/{JZIntents,AppDelegate,JZMusicApp,AppContainer}.swift`、`ios-v3/App/Resources/Info.plist`、`ios-v3/Widget/JZWidgets.swift`、`project.pbxproj`（Widget bundle id `com.jz.musichelper.widgets`）、`UITests/SettingsUITests.swift` | 文案/标识/坐标/诊断事件；被验 commit 落码与本节如有差异，以被验 commit 为准并回报 lead，**不改判据语义** |
+| 落码事实（r2 已对齐） | `JZCore/AboutCopy.swift`、`JZCore/AppLink.swift`、`JZCore/DownloadNotificationCopy.swift`（r2）、`JZCore/{PlaybackRules,PlaybackReducer}.swift`（r2）、`JZCore/Policies/{WidgetPolicies,ExportPolicies,CarAudioPolicies,PlaybackPolicies,SettingsPolicies}.swift`、`JZCore/FailureCopy.swift`、`JZDomain/Settings/DiagnosticsExport{Models,Builder,Exporter}.swift`、`JZDomain/Audio/CarAudioCoordinator.swift`（r2 restore+play）、`JZDomain/Playback/PlaybackEngine.swift`（r2 快照/暂停恢复）、`JZDomain/Download/{DownloadPorts,DownloadEngine,DownloadNotificationCenter}.swift`（r2）、`JZAudio/{AudioSessionObserver,DownloadNotifierLive,DownloadNotificationPermissionLive,DemoPorts}.swift`（r2）、`JZPlatform/DeviceInfoLive.swift`、`JZFeatures/Shell/{AppIntentRouter,RootShellView}.swift`、`JZFeatures/Settings/{AboutScreen,SettingsModel,SettingsSectionDownloadsData}.swift`、`JZFeatures/FeatureFactory.swift`、`App/{JZIntents,AppDelegate,JZMusicApp,AppContainer}.swift`、`ios-v3/App/Resources/Info.plist`、`ios-v3/Widget/JZWidgets.swift`、`project.pbxproj`、`UITests/SettingsUITests.swift` | 文案/标识/坐标/诊断事件；被验 commit 落码与本节如有差异，以被验 commit 为准并回报 lead，**不改判据语义** |
 
 **本片硬口径（与计划一致，不重复解释）**：
 1. **Widget** 静态池 4 组 × 6 首（华语经典/粤语金曲/影视 OST/欧美热单；共 24 首）；按**本地日**取 3 首（同日本地稳定、相邻两天必不同组、8 天一轮）；小/中尺寸都只显示 3 首；整块点击 → `jzmusic://discover` → **发现页根部**（不自动播放、不弹播放页）；**无 App Group**；池只在 `JZCore/Policies/WidgetPolicies.swift`，不进发现页、不复活 `DiscoverCatalog`。真机执行日可复算当日组：**2026-12-19 → 华语经典 / 晴天·七里香·青花瓷；2026-12-20 → 粤语金曲 / 光辉岁月·海阔天空·喜欢你；2026-12-21 → 影视 OST / 体面·大鱼·凉凉；2026-12-22 → 欧美热单 / Shape of You·Perfect·See You Again；2026-12-23 → 华语经典 / 稻香·演员·后来**（以实际执行日为准；L 测试覆盖相邻日/8 天轮换）。
 2. **快捷指令**：`openAppWhenRun = true`；Intent 只 `IntentInbox.shared.post(...)`；回前台由 `AppIntentRouter` 统一消费。① 播放我的收藏：收藏非空 → 收藏页 + 整列随机起播（**不自动打开播放页**，MiniPlayer 可见）；空 → 只落收藏页空态（不播、不造假）；② 听歌识曲：落识曲页 + 自动开始（busy 忽略）；③ 搜索歌曲：落搜索页已填词并出结果（trim 空不动作）。**冷启动时只验证落点/起播/自动开始/结果，不要求识别命中**。
-3. **车载**：`AudioRoute.isCarLike` = 车机 + 蓝牙（USB/外放/耳机/AirPlay/unknown 不触发）；开关关 → 不触发；resolving/loading/playing → 不动；已有当前曲 → 续/重试当前曲（暂停可续）；无当前曲 + 可续快照（≥3s、离结尾 ≥8s、非自然播完）→ 恢复；否则热门（`loadChartSongs(force:false)` → 整列）；热门失败/空 → 只记诊断，不造假。只响应**新设备接入**（`.newDeviceAvailable`）；App 启动时已连接不主动触发（设置页说明「App 被系统杀掉后需先打开一次」）；断开（`routeLost`）暂停为既有行为。
-4. **通知**：首次发起下载入队时 `prepare()` 请求权限（`.notDetermined` 才问；不阻塞；拒绝不影响下载）；完成通知只在已授权时 add（完成时仍未决定则兜底请求一次）；`AppDelegate` 前台 `[.banner, .sound]`；点击 → `IntentInbox.post(.openDownloads)` → 下载页。通知标题 `FailureCopy.downloadDone`（`下载完成`），正文 `<歌名> - <歌手>`。
+3. **车载 r2**：`AudioRoute.isCarLike` = 车机 + 蓝牙（USB/外放/耳机/AirPlay/unknown 不触发）；开关关 → 不触发；resolving/loading/playing → 不动；已有当前曲（含暂停/失败/重开恢复的暂停曲）→ 续/重试当前曲（`.playCurrent`）；无当前曲 + 有效记忆（`PlaybackMemoryRules.isRestorable`：队列非空且下标合法，任意进度/自然播完都算）→ `.restore` 后立即 `.command(.play)` 续播；**只有无有效记忆（首次/清空）才 `.playHot`**（`loadChartSongs(force:false)` → 整列）；热门失败/空 → 只记诊断，不造假。只响应**新设备接入**（`.newDeviceAvailable`）；App 启动时已连接不主动触发（设置页说明「App 被系统杀掉后需先打开一次」）；断开（`routeLost`）暂停为既有行为。
+3b. **路由观察 r2（K7）**：App 启动时由 `AppContainer.startCarAudio()` 经 `AudioSessionArbiter.activateForRouteObservation()` 在 `AudioSessionLive` 建一个 `.playback + [.mixWithOthers]` 混音观察会话（不占 owner、不播声音、不自动播、不打断其他 App；播放/助眠/采集结束 `deactivate` 仍保留；真正起播重新配独占）。目的：重开停在暂停态时连蓝牙/车机也能收到 `.newDeviceAvailable` 并续播；App 完全未运行/未打开时可能仍收不到（需先打开一次，设置说明保留）。
+4. **通知 r2**：设置页「下载完成通知」开关，**默认关**；首次安装/首次下载/下载完成都不自动请求权限；**只有把开关打开**且系统未询问时弹一次允许/拒绝；允许 → 开关开并持久化，完成通知按 `deliveringEnabled`（设置开 && 系统授权）发送；拒绝 → 开关回关 + 提示去系统设置，不重复请求；关闭开关只停发通知、不撤销系统授权；重新打开已授权不弹窗；系统已拒绝时打开只回关+提示；启动对账发现权限被撤 → 回关（不请求）。`AppDelegate` 前台 `[.banner, .sound]`；点击 → `IntentInbox.post(.openDownloads)` → 下载页。标题 `FailureCopy.downloadDone`（`下载完成`），正文 `<歌名> - <歌手>`。下载完成不因通知关闭/拒绝失败。
 5. **导出诊断**：关于页 CTA「导出诊断文件」→ `诊断/diagnostics-<UTC ISO8601 :→->.json`（`Documents/诊断`，Files App「JZ 音乐 › 诊断」）；单文件纯 JSON（非 ZIP）；K9 字段；`< 5,000,000` 字节；与既有 `favorites-*.json` 不混；不是备份；设置组旧「导出收藏数据」保持原样、不动。
 6. **关于页**：顺序 = 版本/构建号 → 数据在哪 → 续签与更新 → 数据保留规则 → 诊断与反馈（含导出 CTA/结果）→ 版权；文案只引 `AboutCopy`/`FailureCopy`；旧 `about.*`/`screen.about` 标识保留。留存三句：`覆盖安装（同一个签名身份、不先卸载）：数据保留。` / `卸载 App、换签名身份或换新机：本地数据会丢。` / `不做备份同步，数据只在本机。`（既有断言关键词「覆盖安装」「换新机」「数据只在本机」保持；版本仍 `2.5.0 (1)`，本轮不 bump）。
 7. **深链**：`jzmusic://discover|favorites|recognize|downloads|settings|search?q=|player`；非本 scheme 忽略；本 scheme 未知/坏目标 → 发现页根部 + 提示 `这个链接没有对应页面，已回到发现页`；`/player` 无当前曲 → 发现页；`onOpenURL` 只在 `RootShellView` 一处。
 8. **多人/G-12**：无账号/无登录/无云/无同步/无 App Group；数据只在本机；两台设备互不影响；同 Apple ID/同签名工具覆盖安装保留数据；卸载/换签名/换新机丢；`FR-MULTI-003` 第二台旧数据升级留 M9/未验。**G-12 不可用单机冒充**。
-9. **范围外**：G-11 / iPad（片 2）；通知点击以外的深链（M9）；`FR-MULTI-003` 实跑（M9）；iCloud 备份排除 `诊断`（登记缺口）；`TRACE-EXEMPT` 收窄（另立项）；旧 `ios/` 冻结线不动。
+9. **范围外**：G-11 / iPad（片 2）；通知点击以外的深链（M9）；`FR-MULTI-003` 实跑（M9）；iCloud 备份排除 `诊断`（登记缺口）；`TRACE-EXEMPT` 收窄（另立项）；旧 `ios/` 冻结线不动；不新增「清空当前播放」入口（无历史热门不可构造，L 覆盖）。
+10. **播放记忆 r2**：只要起播过就写快照（当前曲 + 队列后最多 50 首 + 位置 + 时长 + 模式）；**重开恢复为暂停态**（不自动播、不预取流、不弹播放页；MiniPlayer 可见）；任意进度（<3s、近结尾、自然播完）都记住；`completedNaturally`/停在末尾 → 重开位置 0；点播放从记忆进度（或 0）续播；自然播完/末尾后点播放从头放；旧快照可解码；空队列/越界快照不恢复不崩，仍可走热门。**路由观察**：启动建混音观察会话，保证重开暂停后连蓝牙/车机能收事件；不占 owner/不自动播/不打断其他 App。
 
 ## 1 目标与范围
 
 ### 1.1 目标与完成定义
 
 - 真机段完成后产出：`evidence/v3-M8/device/system/{pre,d_e/{about,export,share,deeplink},d_w,d_i,d_c,d_n,d_m,cleanup,post}/**`、`d_e/export-pull/**`、`d_e/export-scan.json`、`manual-report.md`（+ `manual-report.json`）、`pre|post/snapshot.json`、`checks.json`（`--assemble`）、`compare.json`（可选，`--compare-json`）；可选手动截图与诊断文本；独立裁判 `evidence/v3-M8/judge-s1.md`。
-- **完成定义**：`checks.json` 存在；`checks` 非空且全 `ok=true`（正常 49 项）；`runs` 6 个自动场景全 PASS；`issues=[]`；`unverified` 24 条与 §9 / 索引 / 请求同序同标题；证据 `captured_at` 均 ≥ 被验 commit；`git diff <被验 commit>..HEAD -- ios-v3/ ios/` 空；独立裁判 PASS。**未达到时不得写 PASS**；条件项/延后项按 §4.8、§9 如实登记。
+- **完成定义**：`checks.json` 存在；`checks` 非空且全 `ok=true`（**r2 正常 45 项** = 50 − 1 延后 − 4 条件未验；若条件项实际 pass 则相应 +1）；`runs` 6 个自动场景全 PASS；`issues=[]`；`unverified` 24 条与 §9 / 索引 / 请求同序同标题；证据 `captured_at` 均 ≥ 被验 commit；`git diff <被验 commit>..HEAD -- ios-v3/ ios/` 空；独立裁判 PASS。**未达到时不得写 PASS**；条件项/延后项按 §4.8、§9 如实登记（本机条件：`sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.intent.fav_empty` 写 `unverified`，`sys.multi.legacy_device` 恒 `unverified`）。
 
 ### 1.2 覆盖项 ↔ 判据映射（计划 §1）
 
@@ -45,8 +48,8 @@
 | S1-1 Widget | D-W | `sys.widget.*`（5） | `WidgetPoliciesTests`、G28 R3/R4、`check_pbxproj_v3`、CI ipa 嵌入、`sys.widget.pool` |
 | S1-2 深链 | D-W（点击）+ D-E（外部 URL / 未知） | `sys.deeplink.*`（3 人工 + `sys.deeplink.unknown_notice` 自动）、`sys.widget.tap_discover`、`sys.deeplink.discover` | `AppLinkPolicyTests`（`sys.deeplink.policy`）、G28 R5、`SystemSurfaceUITests` |
 | S1-3 IntentInbox / 3 Intent | D-I | `sys.intent.*`（8） | `IntentInboxTests`（`sys.intent.inbox`）、G28 R1/R2、`SystemSurfaceUITests`（`sys.intent.demo_seam`） |
-| S1-4 车载 | D-C | `sys.car.*`（7） | `CarAudioRulesTests` / `CarAudioCoordinatorTests`（`sys.car.rules`）、G27/G28 R6/G16/G01 |
-| S1-5 通知 | D-N | `sys.notify.*`（5） | `DownloadEngineTests` prepare/拒绝不挡（`sys.notify.prepare`）、`SystemSurfaceUITests` `openDownloads` |
+| S1-4 车载/记忆 | D-C + 重开 | `sys.car.*`（7） | `CarAudioRulesTests` / `CarAudioCoordinatorTests` / `PlaybackReducerTests` / `PlaybackEngineTests`（`sys.car.rules`）、G27/G28 R6/G16/G01 |
+| S1-5 通知（r2） | D-N | `sys.notify.*`（5：`default_off`/`allow_fg`/`allow_bg`/`deny_download`/`tap`） | `DownloadNotificationCenterTests`（11）+ `DownloadEngineTests` + `DownloadNotificationCopyTests` + `SettingsPoliciesTests`（`sys.notify.center`）、`SettingsUITests`（开关/默认关/重启保留/无系统窗）、`SystemSurfaceUITests` `openDownloads` |
 | S1-6 分享 | D-E | `sys.share.*`（2 人工 + `sys.share.entry` 自动） | `ShareTextTests`（`sys.share.text`）、`SystemSurfaceUITests` 入口 |
 | S1-7 导出诊断 | D-E | `sys.export.*`（4 自动 + 2 人工） | `DiagnosticsExportBuilderTests` / `DiagnosticsExporterTests`（含 `sys.export.empty_logs`）、G29/G10/G01/G03、`SettingsUITests` |
 | S1-8 关于页 | D-E | `sys.about.*`（4 自动） | `AboutCopyTests`（`sys.about.copy`）、`SettingsUITests` 扩展 |
@@ -64,8 +67,8 @@
 | PRE | `pre/` | **自动**（`M8_SYS_PRE` + `--snapshot-json`） | 基线快照（应用/数据/设置/导出目录/旧版/缓存/断点静默）+ 启动落发现 | 2 自动 |
 | D-W | `d_w/` | **人工**（主屏 Widget 操作 + 截图） | 添加小/中、3 首、跨日/改日期、点击落发现页、无 App Group | 5 人工 |
 | D-I | `d_i/` | **人工**（Shortcuts App 实跑 + 截图） | 3 动作可见；冷启动/前台/播放中三态；收藏页并起播/识曲自动开始/搜索已填词出结果 | 8 人工 |
-| D-C | `d_c/` | **人工**（蓝牙/车机 + `--snapshot-json` 交叉证据） | 续播/热门/反向不触发/正在播不动/开关关/恢复门槛/断开暂停 | 7 人工 |
-| D-N | `d_n/` | **人工**（通知权限/前后台/点击 + 下载） | 首次入队权限、允许前台/后台、拒绝仍完成、点击落下载页 | 5 人工 |
+| D-C | `d_c/` | **人工**（蓝牙/车机 + `--snapshot-json` 交叉证据） | 续播/任意进度记忆重开暂停+蓝牙续播/仅无历史热门/反向不触发/正在播不动/开关关/断开暂停 | 7 人工 |
+| D-N | `d_n/` | **人工**（通知开关/权限/前后台/点击 + 下载） | 默认关不弹窗且下载完成、设置打开才弹允许/拒绝、允许前台/后台、拒绝回关+下载仍完成、点击落下载页 | 5 人工 |
 | D-E | `d_e/` | **自动 + 人工** | `M8_SYS_ABOUT` / `M8_SYS_EXPORT`（+ 拉取/扫描）/ `M8_SYS_SHARE` / 手动深链 + `M8_SYS_DEEPLINK`；Files 可见/可打开、分享面板、深链各目标 | 4 自动（about）+ 4 自动（export）+ 1 自动（share）+ 1 自动（deeplink）+ 7 人工（export 2 / share 2 / deeplink 3） |
 | D-M | `d_m/` | **人工**（第二台设备） | G-12 两设备独立、覆盖升级保留；第二台旧数据 M9/未验 | 3 人工（2 条件 + 1 延后） |
 | cleanup/post | `cleanup/`、`post/` | **自动 + 人工收尾** | 清三类历史/播放缓存/发现缓存；人工删下载与导出诊断文件、复原开关；post 快照对比 | 1 自动（cleanup）+ 1 自动（post）+ 1 人工 |
@@ -96,10 +99,10 @@
 ### 2.1 取包 / 签名 / 装包（真机阶段；USB 在线）
 
 ```powershell
-# 0) 取被验包（被验 commit `ab0d0f40`；CI run #81 四 job 全绿）→ 签名 → 覆盖安装（保留旧数据，不卸载）
-py -3.14 tools/dev/ci_fetch_v3.py --sha ab0d0f40 --round v3-M8 --require-success
-py -3.14 tools/dev/qn_sign.py pipeline "evidence/v3-M8/ipa/JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa" --out build/signed
-# 安装（沿用 M7 流程；覆盖安装，不先删 App）
+# 0) 取被验包（r2 被验 commit `f20846c4`；CI run #82 四 job 全绿；旧包/旧证据已归档）→ 签名 → 覆盖安装（保留旧数据，不卸载）
+py -3.14 tools/dev/ci_fetch_v3.py --sha f20846c4 --round v3-M8 --require-success
+py -3.14 tools/dev/qn_sign.py pipeline "evidence/v3-M8/ipa/JZ-Music-v2.5.0-f20846c-r82-ios-unsigned.ipa" --out build/signed
+# 安装（沿用 M7 流程；覆盖安装，不先删 App；旧数据/旧快照保留）
 
 # 1) 杀 App（确保无内存诊断/旧进程残留）→ pre 基线快照（必须在开 App 前拍）
 py -3.14 tools/dev/device_kill_app.py
@@ -116,15 +119,15 @@ py -3.14 tools/dev/device_kill_app.py
 `pre/snapshot.json` 由 `device_system_evidence.py --snapshot-json` 生成（HouseArrest 只读），`--assemble` 的 `sys.pre.baseline` 按下列口径核（实现见 `snapshot_baseline_issues`）：
 
 - **应用在**：HouseArrest 可读容器（`app.container_readable == true`；`bundle == com.jz.musichelper`）；版本 `2.5.0 (1)`（About 页截图另证）。
-- **设置**：`settings.values` 可读，含 `appearance == "system"`、`playMode == "listLoop"`、`recognizeSeconds == 12`；`carAutoPlay` 应存在且为 `true`（若缺失按默认 true 但 pre 记录实际；D-C 后必须回 true）；其余键保持 M7 收尾值（`heartbeatOldShare 0.35`、`lyricFont system`、`iCloudBackup false` 等）。
+- **设置**：`settings.values` 可读，含 `appearance == "system"`、`playMode == "listLoop"`、`recognizeSeconds == 12`；`carAutoPlay` 应存在且为 `true`（若缺失按默认 true 但 pre 记录实际；D-C 后必须回 true）；**`downloadNotifications` 在新 pre 中可缺失（旧 Settings.json 无此键）或为 `false`（默认关）；若为 `true` 则 pre 基线红，先回关再重拍**；其余键保持 M7 收尾值（`heartbeatOldShare 0.35`、`lyricFont system`、`iCloudBackup false` 等）；D-N 完成后必须回 `false`（post 对比：缺省与 `false` 等价，且 post 非 `false` 会红）。
 - **收藏**：恰 1 首（M7 收尾 `你比从前快乐`；`favorites.count == 1`、`titles` 非空）。
 - **下载**：`Data/Downloads.json` `completed_count == 0`；`Download/Music` 仍 688 首（无 v3 新下载）。
 - **搜索/最近/识曲**：`search_history.count == 0`、`recent_plays.count == 0`、`recognize_history.count == 0`。
 - **心跳**：`HeartbeatState` 可解析、`disliked_songs_count == 0`、`disliked_artists_count == 0`、`events_count` 记实际值（M7 收尾 100；pre 记录实际，不硬编码）。
 - **旧版**：`downloads.json` 可解析、`downloads_sha256` 为 64 位 hex、`legacy_record_count > 0`、`file_counts["Download/Music"] > 0`（M7 收尾 688/688/671 与 sha `cd482791…`；pre 记实际）。
-- **导出目录**（`Documents/诊断`）：`exports.readable == true`、无读错误；**至少一份既有 `favorites-*.json`** 作为「不混」对照（M5 E1 真机导出过 `favorites-2026-12-14T18-18-15Z.json`（496 B；见 `evidence/v3-M5/device/settings/e1/export-proof.json`），M7 未删；pre 照实记录，不硬编码；若缺失 → 先在 设置 → 存储 → 导出收藏数据 生成一份并重拍 pre；**不要删**）；记录 `diagnostics-*.json` 基线（理想为 0 份；若有残留，记实际并在 cleanup 后保持一致）；`favorites-*.json` 的 name/bytes/sha 进 pre 基线。
+- **导出目录**（`Documents/诊断`）：`exports.readable == true`、无读错误；**至少一份既有 `favorites-*.json`** 作为「不混」对照（设备现有 `favorites-2026-12-19T15-31-27Z.json`（249 B）；pre 照实记录，不硬编码；若缺失 → 先在 设置 → 存储 → 导出收藏数据 生成一份并重拍 pre；**不要删**）；记录 `diagnostics-*.json` 基线：以 pre 实际为准（旧轮可能遗留 0–2 份 diagnostics；若残留则作为既有文件保留，不在 pre 前手工删容器/不要手改文件）；新包 `M8_SYS_EXPORT` 会新增 1 份，cleanup 人工只删**本轮新增**的 diagnostics，保留 pre 已有的 diagnostics 与 favorites，使 post 与 pre 文件集一致；pre 记录实际 name/bytes/sha（不硬编码）；`favorites-*.json` 的 name/bytes/sha 进 pre 基线。
 - **缓存**：`discover/images/media` 文件数 0、URL 缓存不存在（若脏 → 先 `device_discover_evidence.py --clean-cache` 与 设置 → 清空播放缓存 再拍 pre）。
-- **播放断点静默**：`playback_snapshot.position < 3s`（或无断点/`completed_naturally == true`）→ 启动不自动续播、不污染 recent。
+- **播放记忆/静默（r2）**：旧包遗留下来的快照可包含当前曲、`position` 0（旧轮次收尾已拖到 0 并暂停）或空/自然播完；`playback_quiet` 口径仍为「无断点 / position < 3s / completed_naturally == true」；**r2 起重开一律恢复为暂停态、不自动播、不预取流**（所以 position≥3 也允许作为 pre，只要不自动播；`sys.pre.baseline` 会按原 3s 静默口径判，故 pre 保持 position 0/空）；启动不污染 recent；`sys.post.restored` 要求 post 同样静默（收尾暂停并拖回 0）。
 - **睡前数据**：本片不消费/不改助眠数据；`sleep_presets` 等随快照记录（不作 M8 基线硬判据；若 M7 收尾为 0，保持不动）。
 - 各段 `parse_error == null`。
 
@@ -132,8 +135,8 @@ py -3.14 tools/dev/device_kill_app.py
 
 ### 2.3 设备准备（真机阶段）
 
-- **通知权限**：真机段开始前在 设置 → 通知 → JZ 音乐 查看状态并记录（`未询问 / 已允许 / 已拒绝`），写入 `manual-report.md` 的 `notes` 或 `d_n/` 记录。`sys.notify.first_enqueue` 只在 **未询问** 时可观察；若已是已允许/已拒绝 → 该条件项写 `unverified`（原因），不得写 pass；允许/拒绝/点击链路仍要通过系统设置切换权限来验。**不要卸载 App 重置权限**（会丢旧数据）。
-- **蓝牙/车机**：准备蓝牙音箱或车机（A2DP/HFP 均可；`.bluetooth` 或 `.carAudio` 都算车里）；提前配对；准备可插拔的有线耳机（`sys.car.no_trigger` 必验耳机 + 外放；USB 声卡/音箱如有则验，AirPlay 如有则记录实际；无 USB 设备时在 detail 写清，规则表由 L 覆盖）。**App 被杀后需先打开一次**（设置说明）——车载轮全部保持 App 存活。
+- **通知权限（r2）**：真机段开始前在 设置 → 通知 → JZ 音乐 查看状态并记录（`未询问 / 已允许 / 已拒绝`）与 App 内「下载完成通知」开关（默认关），写入 `manual-report.md` 的 `notes` 或 `d_n/` 记录。**不要卸载 App 重置权限**（会丢旧数据）。r2 口径：`sys.notify.default_off` 是必需项——默认关时首次下载不弹权限窗、下载完成且无通知；`sys.notify.toggle_prompt` 不单列 check，系统「允许/拒绝」弹窗只在系统状态为**未询问**且用户打开 App 开关时出现（若 pre 已是已允许/已拒绝，弹窗无法再出现：在 `d_n/` 如实记录，`allow_fg`/`allow_bg`/`tap` 通过系统设置把权限置为允许后验证，`deny_download` 通过系统设置关闭权限/App 开关验证；不得写「弹窗已验」）。
+- **蓝牙/车机**：准备蓝牙音箱或车机（A2DP/HFP 均可；`.bluetooth` 或 `.carAudio` 都算车里）；提前配对；准备可插拔的有线耳机（`sys.car.no_trigger` 必验耳机 + 外放；USB 声卡/音箱如有则验，AirPlay 如有则记录实际；无 USB 设备时在 detail 写清，规则表由 L 覆盖）。**r2**：D-C 记忆子例需要「杀 App → 重开（暂停）→ 连蓝牙」，不再要求全程存活；启动时 `AppContainer.startCarAudio()` 已建立混音路由观察会话（不占 owner/不播声音），重开后连蓝牙应能收事件；**App 完全未运行/未打开时**系统可能仍不投递（需先打开一次，设置说明保留）。**每步记录「App 是否存活/是否在本次进程内播放过/连 BT 前是否有暂停记忆」**，区分产品失败与 K7 平台限制；`bt_hot` 仅无历史时触发（本机已有历史、不卸载 → 条件项，如实记 unverified，L 覆盖）。
 - **日期/时间**：D-W 跨日需改系统日期：设置 → 通用 → 日期与时间 → 关闭「自动设置」→ 调到**次日 00:02** → 回主屏等 Widget 刷新（或锁屏/解锁）→ 截图 → **恢复「自动设置」**。执行前记录原日期/时间；改日期可能影响日缓存/证书校验，若遇异常先恢复时间再判断。
 - **勿扰 / 自动锁定 / 音量**：勿扰开（避免通知盖 OCR；D-N 需看通知时临时关勿扰或把 JZ 音乐加入允许）；自动锁定临时「永不」（D-W 跨日、D-C 车载等待、D-N 后台下载等）；媒体音量 ≥60%。
 - **第二台设备（G-12）**：另一台 iPhone 或 iPad（有旧 v2.4.x 数据则更好，但 `FR-MULTI-003` 仍留 M9/未验）；同 Apple ID/同签名工具；数据独立。**若真机段无第二台设备**：`sys.multi.devices`、`sys.multi.overwrite_keep` 写 `unverified`（附原因），`sys.multi.legacy_device` 恒 `unverified`；`unverified` 保留 §9-13/14/15；不得写 pass。
@@ -281,40 +284,53 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 **对应 check**：`sys.intent.visible`、`sys.intent.fav`、`sys.intent.fav_empty`（条件）、`sys.intent.recognize`、`sys.intent.search`、`sys.intent.cold_start`、`sys.intent.foreground`、`sys.intent.playing`（8 项）。
 **失败处置**：Shortcuts 看不到动作（检查 App 是否已装/版本/系统；记录截图判 fail）；冷启动动作丢失（已知 §9-4 风险：若生效应记录并回报 lead，需另立 `NSUserActivity` 兜底）；听歌识曲未自动开始（看识别页状态/权限/通道）；搜索无结果（网络/关键词；如实记录，不重试刷成功）；播放收藏自动弹播放页（按 K5 口径为 fail，除非 lead 改口径）；空收藏若无法验证 → `unverified` 而非 pass。
 
-### 4.3 D-C：车载自动播放（蓝牙音箱/车机；`d_c/`）
+### 4.3 D-C：车载自动播放与当前曲记忆（蓝牙音箱/车机；`d_c/`）
 
-**前置**：车机/蓝牙音箱已配对（`.bluetooth` 或 `.carAudio`）；设置 → 播放 → `车载自动播放` 为 **ON**；勿扰开；记录 `pre` 快照的断点状态（pre 应静默：position <3s/无断点）。**全程保持 App 存活**（不杀进程；K7：被杀后需先打开一次，启动时已连接不触发）。每步前用 `--snapshot-json d_c/<步骤>.json` 记录断点（机器交叉证据：`playback_snapshot.position/duration/completed_naturally`、`playback_snapshot.titles`）；可选诊断 `car.autoplay:*`（设置 → 播放诊断 → 复制全部 → `d_c/diag-copy.txt`）。**每步用耳听 + 界面（收藏/播放页/MiniPlayer）+ 快照互证**。
+**r2 前置**：车机/蓝牙音箱已配对（`.bluetooth` 或 `.carAudio` 都算车里；本机用天猫精灵蓝牙）；设置 → 播放 → `车载自动播放` 为 **ON**；播放模式先确认为 **列表循环**（`listLoop`；否则自然播完子例会回绕）；勿扰开；预快照为 position 0 的暂停记忆（当前曲 `你比从前快乐`）或空。**记录每步「App 是否存活/本进程是否播放过」**：K7 要求 App 先打开一次（启动时建立混音路由观察）；App 完全未运行/被系统杀掉后未重开时连车机可能收不到事件。**每步前拍 `d_c/<步骤>.json` 快照**（`device_system_evidence.py --snapshot-json`；看 `playback_snapshot.titles/position/duration/completed_naturally`）；可选诊断 `car.autoplay:*`（设置 → 播放诊断 → 复制全部 → `d_c/diag-copy.txt`）。**每步用耳听 + 界面（MiniPlayer/播放页）+ 快照互证**。无历史热门（`sys.car.bt_hot`）在本机不可构造（已有历史且不卸载）→ 条件项 `unverified`，由 L 测试覆盖；不要为了测它加清空入口/卸载 App。
 
 **建议顺序**（按状态最少切换）：
-1. **`sys.car.playing_untouched`（正在播不动）**：在手机外放（未连 BT）起播一首；确认在播 → 连接 BT 音箱/车机（`.newDeviceAvailable`）→ 音乐应**继续原曲原进度**（不重启/不切歌/不打断、不重新起播其他歌）；截图 `m8-c-01-playing-untouched.png`；快照显示仍当前曲、index/模式不变、position 前进。机主记录「连接瞬间无中断/无换歌」。
-2. **`sys.car.disconnect_pause`（断开暂停）**：接上一步（正在经 BT 播放）→ 断开 BT（关闭音箱/在控制中心切回手机/拔车机）→ 音乐应**暂停**（MiniPlayer 暂停态；不是继续外放/继续播）；截图 `m8-c-02-disconnected-paused.png`；快照 `position > 0`、`phase` 以界面为准。
-3. **`sys.car.bt_resume`（续播）**：接上一步（当前曲暂停、有当前曲）→ 重新连接 BT → 应**继续播放当前曲**（`.playCurrent`；从暂停位置继续，不从头/不换歌）；或（若采用快照路径）无当前曲但有可续断点（≥3s、余 ≥8s）→ 连接 BT → 恢复队列续播（`.restore`）。记录实际触发的是 `resume` 还是 `restore`（诊断/快照）；截图 `m8-c-03-resumed.png`；快照确认当前曲/位置前进。**若连上后无任何反应** → fail（记录 K7 环境：App 是否存活、会话是否激活、是否曾播放过）。
-4. **`sys.car.bt_hot`（无快照/不可续 → 热门）**：让状态变成「无当前曲 + 无可续快照」：在 App 里暂停并把进度拖到 0（position <3s）→ 杀 App → 重新打开 App（此时快照不可续、不会自动续播）→ 确认无当前曲（MiniPlayer 不显示/无播放声）→ 拍 `d_c/pre-hot.json`（position <3s 或空）→ 连接 BT → 应起播**热门歌单整列**（`来自热歌榜`/热门来源；不是单曲；`car.autoplay:hot`）；截图 `m8-c-04-hot.png`；快照显示热门队列/当前曲。若热门加载失败/离线：应**不播、不造假**，只记诊断（`car.autoplay:hot-failed`）→ 记录实际（该分支真机发生则按 §9-7 记，不重试刷成功；规则由 L 覆盖）。
-5. **`sys.car.no_trigger`（USB/外放/耳机/AirPlay 不触发）**：先停在「无可续快照/无当前曲」状态（暂停拖 0、杀 App、重开，或当前已静默）→ 分别连接：**有线耳机**（必验）、**外放/默认路由**（不接外设，被动观察）、**USB 声卡/音箱**（如有）、**AirPlay**（如有）→ 均**不应开始播放**（无声、无 MiniPlayer 起播、无热门加载）；每步截图/记录实际路由；耳机/外放必须验，USB/AirPlay 如有则验、没有则在 detail 写清「未接 USB/AirPlay 设备；规则表由 `CarAudioRulesTests` 覆盖」。
-6. **`sys.car.resume_gate`（播过 <3s / 余 <8s / 自然播完 → 不续 → 热门）**：三个子例，各自由「暂停/结束 → 杀 App → 重开 → 确认无当前曲 → 拍快照 → 连 BT」：
-   - **<3s**：进播放页/收藏起播一首，**<3s** 内暂停（快照 position <3）→ 杀 App → 重开（不应自动续播）→ 拍 `d_c/gate-under3.json`（position<3，等）→ 连 BT → 应走热门（不是续播该曲）；
-   - **余 <8s**：起播一首 → 拖进度到离结尾 <8s → 暂停 → 杀 App → 重开（不应续播）→ 拍 `d_c/gate-remain.json`（`duration - position < 8`）→ 连 BT → 热门；
-   - **自然播完**：用**收藏单曲队列**（收藏 1 首；列表循环）起播，让它**自然播到结束**（到末尾后系统会重播/停；若自动重播，**立即暂停在 <3s 内**，避免下一轮 position≥3s 反而可续）；快照应为 `position < 3s` 或 `position ≈ duration`（以实际为准）→ 杀 App → 重开（不应续播）→ 拍 `d_c/gate-natural.json` → 连 BT → 热门。**注**：若用多曲队列（如热门榜）自然播完切到下一首并播过 3s，快照会变成可续的「下一首」，连 BT 续播下一首属规则内行为，不算「自然播完仍续播」；所以本子例固定用单曲队列 + 结束时 <3s。
-   每个子例记录快照数值与结果；三次连 BT 均应为热门/不续播（若热门缓存命中可 0 请求；离线则记录不播+诊断）。截图 `m8-c-05-gate-*.png`。
-7. **`sys.car.switch_off`（开关关 → 不触发）**：设置 → 播放 → 关闭 `车载自动播放`（截图 `m8-c-06-switch-off.png`）→ 让状态回到「无当前曲 + 不可续快照」（暂停拖 0 → 杀 App → 重开）→ 连 BT → **不播放任何内容**（无热门、无续播）；拍 `d_c/switch-off.json`；随后**恢复开关 ON**（截图/记录）并做一次短确认（可选：连 BT 应触发）→ 确保 cleanup 后 `carAutoPlay == true`。
-**对应 check**：`sys.car.bt_resume`、`sys.car.bt_hot`、`sys.car.no_trigger`、`sys.car.playing_untouched`、`sys.car.switch_off`、`sys.car.resume_gate`、`sys.car.disconnect_pause`（7 项人工）。
-**失败处置**：连 BT 无反应 → 先确认 App 存活/是否曾播放/路由是否真的切换（控制中心音频输出）；若确为 K7 缺口（存活但从未播放/暂停后会话释放收不到事件）→ 如实记录（§9-6），必要时与 lead 决定是否另立被动监听会话；正在播时被切歌/重启 → fail；开关关仍自动播 → fail；<3s/余<8s/自然播完后仍续播 → fail（不改阈值迁就）；USB/耳机触发 → fail；热门失败仍播单曲/造假 → fail；**恢复 `carAutoPlay` ON**（cleanup 对比会抓）。
 
-### 4.4 D-N：下载完成通知（`d_n/`）
+1. **`sys.car.playing_untouched`（正在播不动）**：在手机外放（未连 BT）从收藏起播 `你比从前快乐`；确认在播 → 连接蓝牙音箱（`.newDeviceAvailable`）→ 音乐应**继续原曲原进度**（不重启/不换歌/不打断、不重新起播其他歌）；截图 `m8-c-01-playing-untouched.png`；快照显示仍当前曲、index/模式不变、position 前进。机主记录「连接瞬间无中断/无换歌」。
+2. **`sys.car.disconnect_pause`（断开暂停）**：接上一步（正在经 BT 播放）→ 断开 BT（关闭音箱/在控制中心切回手机/拔车机）→ 音乐应**暂停**（MiniPlayer 暂停态；不是继续外放/继续播）；截图 `m8-c-02-disconnected-paused.png`；拍 `d_c/disconnected-paused.json`（`position > 0`）。若此时没有任何暂停态/直接停掉，如实记录。
+3. **`sys.car.bt_resume`（断开→重连续播当前）**：接上一步（当前曲暂停、有当前曲；App 存活）→ 重新连接 BT → 应**继续播放当前曲**（`.playCurrent`；从暂停位置继续，不从头/不换歌/不放热门）；截图 `m8-c-03-resumed.png`；拍 `d_c/resumed.json` 确认当前曲/位置前进。**若连上后无任何反应** → 先确认 App 存活、路由真实切换、本进程是否播放过；仍无 → 记录 K7 环境并如实 fail/与 lead 判断。之后断开 BT / 暂停，准备下一项。
+4. **`sys.car.resume_gate`（r2 改义：任意进度记忆——重开暂停 + 蓝牙续播当前，不回落热门）**：三个子例，均为**收藏单曲队列（`你比从前快乐`）+ 列表循环**；每例：起播/暂停/结束 → **杀 App** → 重开（应暂停、不自动播、不弹播放页、MiniPlayer 显示同一首）→ 拍快照 → 连蓝牙 → 应续播**同一首**（`resume` 或 `restore+play`；不是热门）；记录实际分支/快照/截图：
+   - **<3s**：起播后 **<3s 内暂停**（快照 position <3）→ 杀 App → 重开：应仍是同一首的**暂停记忆**（MiniPlayer 显示、无声、position<3，**不自动续播**）→ 拍 `d_c/gate-under3.json` → 连 BT → 应续播同一首（从 <3s 位置；不是热门）；截图 `d_c/m8-c-05-gate-under3.png`。
+   - **余 <8s**：起播后拖到离结尾约 5s（`duration - position < 8`）→ 暂停 → 杀 App → 重开：同一首暂停在近尾位置（不自动播/不自动跳到结尾）→ 拍 `d_c/gate-remain.json` → 连 BT → 应续播同一首（从近尾位置继续）→ 截图 `d_c/m8-c-05-gate-remain.png`。
+   - **自然播完**：列表循环 + 单曲队列起播，等它**自然播完**；到末尾应暂停（`phase paused`、`position ≈ duration`、快照 `completed_naturally == true`；若系统/队列回绕重播则立即暂停并记录实际，不回绕才符合本子例）→ 拍 `d_c/gate-natural-end.json` → 杀 App → 重开：应暂停记住同一首且**position ≈ 0**（自然播完归 0；不自动播）→ 拍 `d_c/gate-natural.json` → 连 BT → 应从 **0 秒**续播同一首（不是热门）→ 截图 `d_c/m8-c-05-gate-natural.png`。
+   三个子例均须「同一首仍被记住、重开暂停、连 BT 从记忆/0 秒续播」；**任一子例重开后丢歌、自动播、或连 BT 放热门 → fail**（旧 r1 的「<3s/余<8s/自然播完→热门」已退役，不再按旧口径判）。每例后断开 BT/暂停，保持 `listLoop`。
+5. **`sys.car.bt_hot`（无历史 → 热门；条件项）**：只有**没有任何有效记忆**（首次安装/明确清空后）才应走热门整列（`car.autoplay:hot`）。本机已有收藏/快照且不卸载，**无法构造无历史** → manual-report 写 `unverified`（原因：本机已有历史；L 测试覆盖）；若机主愿意另备一台干净设备可补验，否则不得写 pass。规则表由 `CarAudioRulesTests`/`CarAudioCoordinatorTests` 覆盖。
+6. **`sys.car.no_trigger`（耳机/外放/USB/AirPlay 不触发）**：保持「当前曲暂停/记忆存在」状态（先断开 BT；可先杀 App 重开确认暂停记忆）→ 分别连接/切到：**有线耳机**（必验）、**外放/默认路由**（不接外设）、**USB 声卡/音箱**（如有）、**AirPlay**（如有）→ 均**不应开始播放**（无声、不自动续播、不加载热门）；每步截图/记录实际路由；耳机/外放必须验，USB/AirPlay 如有则验、没有则在 detail 写清「未接 USB/AirPlay 设备；规则表由 `CarAudioRulesTests` 覆盖」。完成后断开耳机。
+7. **`sys.car.switch_off`（开关关 → 不触发）**：设置 → 播放 → 关闭 `车载自动播放`（截图 `m8-c-06-switch-off.png`）→ 保持当前曲暂停/重开暂停记忆 → 连 BT → **不播放任何内容**（无续播、无热门）；拍 `d_c/switch-off.json`；随后**恢复开关 ON**（截图/记录）并做一次短确认（可选：断开再连 BT 应续播当前）→ 确保 cleanup 后 `carAutoPlay == true`。
 
-**前置**：记录 设置 → 通知 → JZ 音乐 的当前权限（`未询问/已允许/已拒绝`）与勿扰状态；网络可用；收藏/设置基线不动；勿扰建议临时关闭或允许 JZ 音乐通知（否则看不到横幅/通知，记录实际）。下载用搜索/播放页的下载入口，标准档；约 2–3 首（允许前台、允许后台、拒绝各 1 次；同一首不可重复下载 → 选不同歌或先删再下）。**不要**改 `settings.exportFavorites` 或存储组开关。
-**步骤与顺序建议**（尽量少切换权限）：
-1. **首次入队权限**（条件项 `sys.notify.first_enqueue`）：
-   - 若 pre 为**未询问**：在前台发起第 1 次下载入队 → 系统权限弹窗应立即出现（`prepare()` 在入队时请求，不阻塞下载）→ **点「允许」**；截图 `m8-n-01-permission.png`；记 `sys.notify.first_enqueue: pass`。若弹窗未出现而直接开始下载 → 如实判 fail（K8 回归）。
-   - 若 pre 已是**已允许/已拒绝**：记 `sys.notify.first_enqueue: unverified — pre 权限已确定（…）`；不要卸载 App 重置；后续链路用系统设置切换权限来验。
-2. **允许 + 前台**（`sys.notify.allow_fg`）：权限为允许；App 保持前台；发起一次下载（或等待第 1 次下载完成）→ 下载完成时 App 在前台应出现**横幅/通知**（`willPresent → [.banner, .sound]`；标题 `下载完成`、正文 `<歌名> - <歌手>`）；截图 `m8-n-02-foreground-banner.png`（及时截）；记录通知出现/声音。若没出现 → 看权限/勿扰/系统通知设置，仍无则 fail。
-3. **点击通知 → 下载页**（`sys.notify.tap`）：在上一步前台横幅或下面后台通知出现时，**点通知** → App 回前台并落**下载页**（`下载` Tab，可见下载列表/完成行）；截图 `m8-n-03-tap-downloads.png`。若点后只回原页面/不落下载页 → fail（记录实际落点）。建议至少验一次「后台完成通知点击」（可在第 4 步做）。
-4. **允许 + 后台**（`sys.notify.allow_bg`）：权限允许；发起另一次下载 → 立即按 home 退后台（或锁屏）→ 等下载完成（约 10–40s，视曲目/网络）→ 应在通知中心/锁屏/横幅看到完成通知（标题 `下载完成`）；机主截图（通知中心/锁屏截图，归档 `d_n/m8-n-04-background-notice.png`）并观察；点击该通知 → 应落下载页（可与 `sys.notify.tap` 合并互证；若点击后 App 冷启动/前台 → 记录）。若后台完成无通知 → 排查权限/勿扰/低电量模式/通知摘要（iOS 可能延迟汇总，记录实际等待）；仍无 → 如实 fail 或让 lead 判定（不要用前台成功冒充后台）。
-5. **拒绝 → 下载仍完成**（`sys.notify.deny_download`）：到 设置 → 通知 → JZ 音乐 关闭「允许通知」（或按 pre 拒绝状态）；回到 App 发起一次下载（记录入队/完成）→ 不应弹权限（已拒绝）→ 下载仍正常进行到完成；下载页显示完成行、可播放；**不因拒绝而失败/卡住/丢下载**；截图 `m8-n-05-denied-completed.png`；记录无通知（或系统不展示）。完成后**恢复通知权限为 pre 状态**（pre 已允许→开回；pre 拒绝/未询问→按 lead 指示/记录实际；cleanup 不影响快照但影响下次复跑）。
-6. **下载列表/数量核对**：记录本轮下载曲目（标题/数量）到 `d_n/downloads.txt`；下载行数/`已完成` 可见；供 cleanup 删除与 `post` 对比。
-7. **可选诊断**：设置 → 播放诊断 → 复制全部 → `d_n/diag-copy.txt`；期望可见 `notification.prepare:authorized|denied|failed`、`notification.tap`（若实现记录；以实际为准）等；若诊断未含某事件不据此单独判红（man 证 + 系统通知截图为主）。
-**对应 check**：`sys.notify.first_enqueue`（条件）、`sys.notify.allow_fg`、`sys.notify.allow_bg`、`sys.notify.deny_download`、`sys.notify.tap`（5 项）。
-**失败处置**：入队不弹权限（未询问时）→ fail；允许后前台无横幅 → 查 delegate/勿扰/系统设置，记录；后台完成无通知 → 记录实际（等待/通知中心）；拒绝后下载失败/卡住 → fail；点击通知不落下载页 → fail；**不要**为了触发弹窗而卸载 App（丢旧数据）；确实无法观察的预授权弹窗 → `unverified`（条件项），不写 pass。
+**对应 check**：`sys.car.bt_resume`、`sys.car.bt_hot`（条件）、`sys.car.no_trigger`、`sys.car.playing_untouched`、`sys.car.switch_off`、`sys.car.resume_gate`、`sys.car.disconnect_pause`（7 项人工；r2 正常记 6 pass + 1 条件 unverified）。
+
+**失败处置**：连 BT 无反应 → 先确认 App 存活/是否本进程播放过/路由是否真的切换（控制中心音频输出）；若确为 K7 缺口（App 完全未运行/会话未激活）→ 如实记录，必要时与 lead 决定是否另立被动监听会话；正在播时被切歌/重启 → fail；开关关仍自动播 → fail；**重开后丢当前曲/自动播/连 BT 放热门（有记忆时）** → fail（不回退旧门槛迁就）；耳机/外放/USB 触发 → fail；热门失败仍播单曲/造假 → fail；**恢复 `carAutoPlay` ON、`playMode listLoop`、断开 BT、暂停并把进度拖回 0**（cleanup 对比会抓）。
+
+### 4.4 D-N：下载完成通知（r2：设置开关；`d_n/`）
+
+**r2 前置**：记录 设置 → 通知 → JZ 音乐 的系统权限（`未询问 / 已允许 / 已拒绝`）与勿扰状态；记录 App 内「下载完成通知」开关状态（**应为关**；若为开 → 先关并重拍 pre/记录）；网络可用；收藏/设置基线不动；勿扰建议临时关闭或允许 JZ 音乐通知（否则看不到横幅/通知，记录实际）。下载用搜索/播放页下载入口，标准档；约 2–3 首（默认关 1 次、允许前台/后台各 1 次、拒绝/关闭 1 次；同一首不可重复下载 → 选不同歌或先删再下）。**不要**改 `settings.exportFavorites` 或存储组其它开关；**不要卸载 App**（丢旧数据且无法恢复 pre；系统权限已确定时不能重置为未询问，如实记录）。**每一步记录系统权限状态、App 开关状态、是否出现权限弹窗（截图）、下载是否完成、是否出现通知**。
+
+**步骤与顺序建议**（尽量少切换权限/开关）：
+
+1. **默认关 + 首次下载不弹窗**（`sys.notify.default_off`，必需）：确认 App 内「下载完成通知」为**关**（截图 `m8-n-00-default-off.png`）；App 在前台发起第 1 次下载 → **不应出现系统通知权限弹窗**；下载应正常进行并完成（下载页/下载面板显示完成）；**不应出现完成通知**（前台/横幅/通知中心均无；`deliveringEnabled=false`）；等待完成期间截图/记录；完成后拍 `d_n/default-off.json`（快照设置 `downloadNotifications` 缺省/false）与 `m8-n-01-default-off-completed.png`。若首次下载仍弹权限窗 → fail（K8-r2 回归）；若下载因通知关而失败 → fail。
+2. **打开开关 → 系统允许/拒绝弹窗**（并入 `allow_fg`/`deny_download` 的权限切换步，不单列 check）：
+   - 若 pre 系统权限为**未询问**：设置页把「下载完成通知」打开 → 系统应弹「允许/拒绝」；**先按本步后续需要选择**：要走允许链路就点**允许**（截图 `m8-n-02-permission-allow.png`；开关应保持开并落盘）；要走拒绝链路可先点**拒绝**（截图 `m8-n-02-permission-deny.png`；开关应回关，说明行变「通知权限被关闭，请到系统设置 → JZ 音乐 里打开。」）。记录实际。
+   - 若 pre 已是**已允许**：打开开关**不应再弹窗**，开关直接开；记录「系统已授权，无弹窗（不可重置，不写弹窗已验）」。
+   - 若 pre 已是**已拒绝**：打开开关**不应再弹窗**，开关应回关 + 提示去系统设置；记录。后续允许链路需先在系统设置把「允许通知」打开，再回 App 打开开关（已授权直接开、不弹窗）。
+3. **允许 + 前台完成通知**（`sys.notify.allow_fg`）：确保系统权限=允许、App 开关=开（`settings.downloadNotifications == true`）；App 保持前台，发起一次下载（不同曲目）→ 完成时应出现**横幅/通知**（`willPresent → [.banner, .sound]`；标题 `下载完成`、正文 `<歌名> - <歌手>`）；及时截图 `m8-n-03-foreground-banner.png`；记录通知出现/声音；截不到则用通知中心/锁屏截图并记录实际。若没出现 → 查权限/勿扰/系统通知设置；仍无 → fail。
+4. **点击通知 → 下载页**（`sys.notify.tap`）：在上一步前台横幅或下面后台通知出现时**点通知** → App 回前台并落**下载页**（`下载` Tab，下载列表/完成行可见）；截图 `m8-n-04-tap-downloads.png`。若点后只回原页面/不落下载页 → fail（记录实际落点）。建议至少验一次「后台完成通知点击」（可在第 5 步做）。
+5. **允许 + 后台完成**（`sys.notify.allow_bg`）：系统权限=允许、App 开关=开；发起另一次下载 → 立即按 home 退后台（或锁屏）→ 等下载完成（约 10–40s，视曲目/网络）→ 应在通知中心/锁屏/横幅看到完成通知（标题 `下载完成`）；机主截图（通知中心/锁屏，归档 `d_n/m8-n-05-background-notice.png`）并观察；点击该通知 → 应落下载页（与 `sys.notify.tap` 合并互证；若点击后 App 冷启动/前台 → 记录）。若后台完成无通知 → 排查权限/勿扰/低电量/通知摘要（iOS 可能延迟汇总，记录实际等待）；仍无 → 如实 fail 或让 lead 判定（不要用前台成功冒充后台）。
+6. **拒绝/关闭 → 下载仍完成**（`sys.notify.deny_download`）：两种入口任选其一并记录实际（有则都做）：
+   - **系统已拒绝 + 打开开关**：系统设置 → 通知 → JZ 音乐 → 关闭「允许通知」（若当前允许）；回 App，确认开关回关（或手动打开再被回关）；说明行显示「通知权限被关闭，请到系统设置 → JZ 音乐 里打开。」（截图 `m8-n-06-denied-notice.png`）；发起一次下载 → 不应弹权限（已拒绝）→ 下载正常完成、可播放，**无通知**；截图 `m8-n-07-denied-completed.png`。
+   - **开关关（默认/手动关）**：保持系统允许但 App 开关关；发起下载 → 应完成且**不发通知**；记录。
+   关闭开关只停发通知、不撤销系统授权（可回系统设置确认授权仍在）。
+7. **重启保留 + 收尾**：在开关=开且系统允许时杀 App 重开 → 设置页开关应仍为开（`DownloadNotificationCenter` 启动 reconcile 保持）；截图 `d_n/m8-n-08-relaunch-on.png`。收尾时把 App 开关**关闭**（`downloadNotifications == false`），并恢复系统通知权限到 pre 状态（pre 已允许→保持允许；pre 拒绝→拒绝；pre 未询问→如实际已变为允许/拒绝，记录并**不能**通过卸载重置；需在 `d_n/notes` 说明）；拍 `d_n/final.json` 确认 `downloadNotifications == false`。
+8. **下载列表/数量核对**：记录本轮下载曲目（标题/数量）到 `d_n/downloads.txt`；下载行数/`已完成` 可见；供 cleanup 删除与 `post` 对比。
+9. **可选诊断**：设置 → 播放诊断 → 复制全部 → `d_n/diag-copy.txt`；r2 期望可见 `notification.toggle:<enabled|disabled|denied>`、`notification.reconcile:disabled`（若撤权）、`download.notification-add-failed:<error>`（若添加失败）、`notification.tap`（若实现记录；以实际为准）；**不再有** `notification.prepare:*`；若诊断未含某事件不据此单独判红（人证 + 系统通知截图为主）。
+
+**对应 check**：`sys.notify.default_off`（必需，替代旧 `first_enqueue`）、`sys.notify.allow_fg`、`sys.notify.allow_bg`、`sys.notify.deny_download`、`sys.notify.tap`（5 项）。
+
+**失败处置**：默认关仍弹权限/发通知 → fail；打开开关（未询问）不弹系统窗 → fail（记录系统权限 pre 状态）；拒绝后开关没回关/无提示 → fail；被拒后下载失败/卡住/丢下载 → fail；允许后前台无横幅 → 查 delegate/勿扰/系统设置并记录；后台完成无通知 → 记录实际等待/通知中心；点击通知不落下载页 → fail；**不要**为了触发弹窗而卸载 App；系统已是已允许/已拒绝时无法观察弹窗 → 在 detail 写清「pre 已确定，无法重置」，不写弹窗已验；可验的 `allow_*`/`deny_download`/`tap` 仍必须验。
 
 ### 4.5 D-E 人工部分：Files / 分享 / 深链
 
@@ -348,8 +364,8 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 
 在自动 `M8_SYS_CLEANUP` 与 `device_discover_evidence.py --clean-cache` 之后，机主/Agent 完成：
 1. **删除本轮下载**：打开下载页，左滑 D-N 下载的歌曲 → 删除（或编辑多选删除）；确认下载列表回到空态（`还没有下载的歌`）；记录删除的曲目/数量到 `d_n/downloads.txt` 或 `cleanup/notes.md`。`post` 快照会核 `downloads.completed_count==0` 且 `Download/Music` 计数回到 pre（688）。
-2. **删除本轮导出诊断文件**：Files App → JZ 音乐 → 诊断 → 删除本轮新增的 `diagnostics-*.json`（**保留既有 `favorites-*.json`，不删不改**）；确认目录文件集与 pre 一致；截图 `cleanup/m8-cleanup-05-files.png`。若故意保留诊断文件作为证据副本，则 `export-pull/` 已有副本，但 `post` 快照 exports 会与 pre 不一致 → 必须删除（或与 lead 确认并在 unverified 记录，`sys.post.restored` 会 false）。
-3. **复原状态**：`carAutoPlay` 回到 ON（若 D-C 关了）；播放模式 `listLoop`、外观 `system`、识曲 12 秒、心跳熟悉度 0.35 等与 pre 一致；播放暂停 + 进度拖到 0（断点静默）；通知权限恢复 pre 状态；断开蓝牙/车机；恢复系统日期/时间自动设置（若 D-W 改过）；勿扰/自动锁定恢复原设置；收藏回到 pre（若 D-I 空收藏测试过，恢复 1 首 `你比从前快乐`）；搜索/最近/识曲由自动 cleanup 清空；收藏不增不减。
+2. **删除本轮导出诊断文件**：Files App → JZ 音乐 → 诊断 → 删除**本轮新增**的 `diagnostics-*.json`（pre 已有的 diagnostics 若存在则**保留**；**保留既有 `favorites-*.json`，不删不改**）；确认目录文件集与 pre 一致；截图 `cleanup/m8-cleanup-05-files.png`。若故意保留本轮诊断文件作为证据副本，`post` 快照 exports 会与 pre 不一致 → 必须删除（或与 lead 确认并在 unverified 记录，`sys.post.restored` 会 false）。
+3. **复原状态**：`carAutoPlay` 回到 ON（若 D-C 关了）；**`downloadNotifications` 回到关闭/false（D-N 必做）**；播放模式 `listLoop`、外观 `system`、识曲 12 秒、心跳熟悉度 0.35 等与 pre 一致；**播放暂停 + 进度拖回 0**（r2：当前曲暂停记忆可保留；`post` 的 `playback_quiet` 按 position<3/空/自然播完核；自然播完记忆也应为 0）；**系统通知权限恢复 pre 状态**（无法重置为未询问时记录实际，`post` 不比较系统权限）；断开蓝牙/车机；恢复系统日期/时间自动设置（若 D-W 改过）；勿扰/自动锁定恢复原设置；收藏回到 pre（若 D-I 空收藏测试过，恢复 1 首 `你比从前快乐`）；搜索/最近/识曲由自动 cleanup 清空；收藏不增不减；**pre 已有 diagnostics 保留、本轮新增删除**。
 4. **收尾**：`device_kill_app.py` → 拍 `post/snapshot.json` → `--compare-json` → `--assemble`（§2.4）。`sys.cleanup.files_restored`（人工）在以上 1–3 完成后写 `pass`，detail 记实际删除/复原项；`sys.post.restored`（自动）以快照对比为准，不以人工报告代替。
 **对应 check**：`sys.cleanup.actions`（自动）、`sys.cleanup.files_restored`（人工）、`sys.post.restored`（自动）。
 **失败处置**：`post` 与 pre 不一致 → 看 `compare.json` 的 `issues`（收藏/下载/设置/导出/旧版/缓存/播放/心跳/三类历史），逐项补清后重拍 post（幂等）；不要改比较器/放宽判据。
@@ -367,8 +383,8 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 - 状态：`pass`（实际做到/看到，detail 写证据文件名/现象）、`fail`（实际失败，detail 写现象）、`unverified`（没做/条件不具备，detail 写原因）。**不确定/没听到/没验 → 不要写 pass**；`fail`/`unverified` 必须有 detail。
 - 解析规则（`--manual-report` 与 `--assemble` 共用）：
   1. 36 项**全部要出现**；缺 → `missing:<id>`（issue）且该项 check false；未知 `sys.*` → `unknown:<id>`；重复 → `duplicate:<id>`；状态不是 pass/fail/unverified 的 `sys.` 行 → `malformed:<id>`。
-  2. 必需项（32 项）：非 `pass` 即 issue（`fail:<id>` / `unverified-not-accepted:<id>`），`fail`/`unverified` 缺 detail → `missing-detail:<id>`。
-  3. 条件项（4 项：`sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.notify.first_enqueue`、`sys.intent.fav_empty`）：允许 `unverified`（须 detail）；`pass` 才入 `checks`，`unverified` 只入 `unverified_ids`、不判 issue；`fail` 仍 fail。
+  2. 必需项（31 项：36 − 4 条件 − 1 延后）：非 `pass` 即 issue（`fail:<id>` / `unverified-not-accepted:<id>`），`fail`/`unverified` 缺 detail → `missing-detail:<id>`。
+  3. 条件项（4 项：`sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.intent.fav_empty`）：允许 `unverified`（须 detail）；`pass` 才入 `checks`，`unverified` 只入 `unverified_ids`、不判 issue；`fail` 仍 fail。
   4. 延后项（1 项：`sys.multi.legacy_device`）：**必须 `unverified`**（detail 写 `M9/FR-MULTI-003`）；写 `pass` → `deferred-cannot-pass:<id>`；不进入 `checks`。
   5. 缺 `captured_at` / 格式不对 / 缺 `operator` → `missing-meta:*` / `bad-meta:*`。
   6. 顶层 `ok = issues 为空`；`checks[].ok` 仅 `status == "pass"` 为 true。
@@ -400,14 +416,14 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 | sys.intent.cold_start | unverified | 待真机 |
 | sys.intent.foreground | unverified | 待真机 |
 | sys.intent.playing | unverified | 待真机 |
-| sys.car.bt_resume | unverified | 待真机 |
-| sys.car.bt_hot | unverified | 待真机 |
+| sys.car.bt_resume | unverified | 待真机（断开→重连续播当前；r2） |
+| sys.car.bt_hot | unverified | 待真机（条件：仅无历史；本机已有历史→unverified，L 覆盖） |
 | sys.car.no_trigger | unverified | 待真机 |
 | sys.car.playing_untouched | unverified | 待真机 |
 | sys.car.switch_off | unverified | 待真机 |
-| sys.car.resume_gate | unverified | 待真机 |
+| sys.car.resume_gate | unverified | 待真机（r2：<3s/近尾/自然播完→重开暂停+蓝牙续播当前，不放热门） |
 | sys.car.disconnect_pause | unverified | 待真机 |
-| sys.notify.first_enqueue | unverified | 待真机（条件：pre 未询问才可观察） |
+| sys.notify.default_off | unverified | 待真机（默认关：首次下载不弹窗、下载完成、无通知） |
 | sys.notify.allow_fg | unverified | 待真机 |
 | sys.notify.allow_bg | unverified | 待真机 |
 | sys.notify.deny_download | unverified | 待真机 |
@@ -431,7 +447,7 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 
 ### 5.1 `device/system` checks（**50 项**：14 自动 + 36 人工；写入 `checks.json`）
 
-> 正常全绿时 `checks.json.checks` = **49 项**（50 − 恒延后 `sys.multi.legacy_device`；条件项若 `unverified` 亦从 `checks` 移入 `unverified_ids`）。`方式`：**自动** = 由场景 manifest / 快照 / export-scan / 人工报告解析经 `--assemble` 判定；**人工** = `manual-report.md` 的 pass/fail/unverified。`§` 列指本清单章节。
+> r2 正常完成时 `checks.json.checks` = **45 项**（50 − 恒延后 `sys.multi.legacy_device` − 4 条件未验：`sys.multi.devices`/`sys.multi.overwrite_keep`/`sys.car.bt_hot`/`sys.intent.fav_empty`；条件项若实际 `pass` 则从 `unverified_ids` 移入 `checks`，最多 49）。`方式`：**自动** = 由场景 manifest / 快照 / export-scan / 人工报告解析经 `--assemble` 判定；**人工** = `manual-report.md` 的 pass/fail/unverified。`§` 列指本清单章节。
 
 | # | check id | 方式 | 判据（机器/人工） | 证据来源 | 章节 |
 |---|---|---|---|---|---|
@@ -462,18 +478,18 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 | 25 | `sys.intent.cold_start` | 人工 | 杀 App 后从 Shortcuts 运行 3 个动作均生效（落点/起播/自动开始/结果正确；无动作丢失） | `d_i/*-cold.png`、detail | §4.2 |
 | 26 | `sys.intent.foreground` | 人工 | App 已在前台时运行 3 个动作均生效（切页/起播/自动开始/结果；不因已在前台而无反应） | `d_i/m8-i-09-foreground-*.png` | §4.2 |
 | 27 | `sys.intent.playing` | 人工 | 播放中运行 3 个动作：落点正确、无两路声音叠加（搜索关播放页；识曲停/暂停音乐；收藏整列随机起播） | `d_i/m8-i-10-playing-*.png` + 耳听 | §4.2 |
-| 28 | `sys.car.bt_resume` | 人工 | 蓝牙音箱/车机连接：有当前暂停曲 → 继续当前曲；无当前曲+可续快照（≥3s、余 ≥8s）→ 恢复队列续播；记录实际分支 | `d_c/m8-c-03-resumed.png`、`d_c/*.json`、诊断 | §4.3 |
-| 29 | `sys.car.bt_hot` | 人工 | 蓝牙/车机连接且无快照/不可续 → 热门歌单整列起播（非单曲/非造假）；失败/离线不播只诊断（记录） | `d_c/m8-c-04-hot.png`、`d_c/pre-hot.json` | §4.3 |
+| 28 | `sys.car.bt_resume` | 人工 | 断开后重连蓝牙/车机：有当前暂停曲（App 存活）→ 继续当前曲（`.playCurrent`，不从头/不换歌/不放热门）；记录实际分支 | `d_c/m8-c-03-resumed.png`、`d_c/resumed.json`、诊断 | §4.3 |
+| 29 | `sys.car.bt_hot` | 人工（条件） | 仅**无有效记忆**（首次/清空）→ 热门歌单整列起播（非单曲/非造假）；失败/离线不播只诊断；本机已有历史、不卸载无法构造 → `unverified`（条件项），L 覆盖 | `manual-report.md`、`d_c/notes`（若另机可补 `m8-c-04-hot.png`） | §4.3 |
 | 30 | `sys.car.no_trigger` | 人工 | USB/外放/耳机（必验耳机+外放；USB/AirPlay 如有）不触发自动播放 | `d_c/m8-c-05-*.png`、detail | §4.3 |
 | 31 | `sys.car.playing_untouched` | 人工 | 正在播时连接蓝牙/车机：继续原曲原进度，不重启/不换歌/不打断 | `d_c/m8-c-01-playing-untouched.png`、快照 | §4.3 |
 | 32 | `sys.car.switch_off` | 人工 | 关闭 `车载自动播放` 后连接车机/蓝牙不触发（无热门/无续播）；之后恢复 ON | `d_c/m8-c-06-switch-off.png`、快照 | §4.3 |
-| 33 | `sys.car.resume_gate` | 人工 | 三个子例：播过 <3s、离结尾 <8s、自然播完 → 均不续播、走热门/不播；快照数值互证 | `d_c/gate-*.json`、`m8-c-05-gate-*.png` | §4.3 |
+| 33 | `sys.car.resume_gate` | 人工 | r2：三个子例（<3s、离结尾 <8s、自然播完）→ 重开**均记住同一首且暂停**（自然播完 position≈0）；连蓝牙 → **均续播同一首**（自然播完从 0 秒），**不回落热门**；快照数值互证 | `d_c/gate-*.json`、`m8-c-05-gate-*.png` | §4.3 |
 | 34 | `sys.car.disconnect_pause` | 人工 | 蓝牙/车机断开（routeLost）→ 音乐暂停（MiniPlayer 暂停；不继续外放） | `d_c/m8-c-02-disconnected-paused.png`、快照 | §4.3 |
-| 35 | `sys.notify.first_enqueue` | 人工（条件） | 首次入队（`.notDetermined`）出现系统通知权限弹窗；pre 已确定权限 → `unverified`（条件项） | `d_n/m8-n-01-permission.png`（若做）、notes | §4.4 |
-| 36 | `sys.notify.allow_fg` | 人工 | 允许通知 + 前台完成下载：出现完成横幅/通知（标题 `下载完成`、正文 `<歌名> - <歌手>`） | `d_n/m8-n-02-foreground-banner.png` | §4.4 |
-| 37 | `sys.notify.allow_bg` | 人工 | 允许通知 + 后台完成下载：通知到达（通知中心/锁屏/横幅）；记录实际等待 | `d_n/m8-n-04-background-notice.png` | §4.4 |
-| 38 | `sys.notify.deny_download` | 人工 | 拒绝通知权限：下载仍完成、列表正常可播、不卡不丢 | `d_n/m8-n-05-denied-completed.png`、下载记录 | §4.4 |
-| 39 | `sys.notify.tap` | 人工 | 点击完成通知 → App 回前台落**下载页**（下载 Tab 列表可见） | `d_n/m8-n-03-tap-downloads.png` | §4.4 |
+| 35 | `sys.notify.default_off` | 人工 | 默认关：首次下载不出现系统通知权限弹窗；下载正常完成；无完成通知 | `d_n/default-off.json`、`m8-n-01-default-off-completed.png`、notes | §4.4 |
+| 36 | `sys.notify.allow_fg` | 人工 | 设置页打开开关 + 系统允许（未询问时弹窗点允许；已确定时经系统设置允许、不弹窗），开关保持开；前台完成下载出现横幅/通知（标题 `下载完成`、正文 `<歌名> - <歌手>`） | `d_n/m8-n-02-permission-allow.png`（若弹窗）、`m8-n-03-foreground-banner.png` | §4.4 |
+| 37 | `sys.notify.allow_bg` | 人工 | 开关开 + 系统允许 + 后台完成下载：通知到达（通知中心/锁屏/横幅）；记录实际等待 | `d_n/m8-n-05-background-notice.png` | §4.4 |
+| 38 | `sys.notify.deny_download` | 人工 | 系统拒绝（或开关关）：打开开关被回关并显示去系统设置提示（若处于拒绝）；下载仍完成、列表正常可播、不卡不丢、无通知；关闭开关不撤销系统授权 | `d_n/m8-n-06-denied-notice.png`、`m8-n-07-denied-completed.png`、下载记录 | §4.4 |
+| 39 | `sys.notify.tap` | 人工 | 点击完成通知 → App 回前台落**下载页**（下载 Tab 列表可见） | `d_n/m8-n-04-tap-downloads.png` | §4.4 |
 | 40 | `sys.export.files_visible` | 人工 | Files App「JZ 音乐 › 诊断」可见本轮 `diagnostics-*.json`（与 `favorites-*.json` 并列） | `d_e/m8-e-files-01.png` | §4.5 |
 | 41 | `sys.export.openable` | 人工 | 文件 App / 普通工具可打开（纯 JSON，可读字段；非 ZIP/乱码） | `d_e/m8-e-files-02-open.png` | §4.5 |
 | 42 | `sys.share.panel` | 人工 | 系统分享面板弹出，文案含《歌名》/歌手/专辑/来源（按实际平台） | `d_e/share/m8-share-05-system-sheet.png` 或 `m8-e-share-01.png` | §4.5 |
@@ -486,7 +502,7 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 | 49 | `sys.multi.legacy_device` | 人工（延后） | 第二台旧 v2.4.x 设备旧数据升级（FR-MULTI-003）→ **M9/未验**；恒 `unverified`、不得 pass、不入 checks | `manual-report.md`、§9-15 | §4.6 |
 | 50 | `sys.cleanup.files_restored` | 人工 | 人工收尾：删除本轮下载、删除本轮 `diagnostics-*.json`（保留 favorites）、复原开关/权限/日期/收藏/断点静默 | `manual-report.md` + `cleanup/m8-cleanup-05-files.png`、`post/snapshot.json` | §4.7 |
 
-> 计数：自动 14（#1–#14）；人工 36（#15–#50，其中条件 4：#22/#35/#47/#48；延后 1：#49）；总 50。正常全绿 `checks.json.checks` = 49；条件项 unverified 时再减（如 G-12 不可得 → 47）；延后项永不计入。
+> 计数：自动 14（#1–#14）；人工 36（#15–#50，其中条件 4：**#22 `sys.intent.fav_empty`、#29 `sys.car.bt_hot`、#47 `sys.multi.devices`、#48 `sys.multi.overwrite_keep`**；延后 1：#49 `sys.multi.legacy_device`）；总 50。r2 本机预期：4 条件均 `unverified`、1 延后 → `checks.json.checks` = **45**；条件项实际 pass 时相应 +1（最多 49）；延后项永不计入。
 
 ### 5.2 L/U/G 级 checks（非 `device/system`，不进 `checks.json`；由 `evidence_m8.py` / CI / `swift test` / UI / 闸覆盖）
 
@@ -499,8 +515,9 @@ py -3.14 tools/dev/phone_tool.py clipboard-get --output evidence/v3-M8/device/sy
 | `sys.widget.pool` | L | 静态池 4×6=24、`dailyCount=3`、同日本地稳定、相邻两日不同组/3 首不同、8 天一轮、`nextRefresh` 为本地次日 00:00、负日序号 | `WidgetPoliciesTests`、`swift-test.txt`；G28 R3 |
 | `sys.intent.inbox` | L | `IntentInbox` FIFO/takeAll 清空/clear/并发 post/先 post 后订阅不丢/wakeup；Intent 只 `post` 且 `openAppWhenRun=true` | `IntentInboxTests`；G28 R1/R2 |
 | `sys.intent.demo_seam` | U/G | `JZ_DEMO_INTENT`/`JZ_DEMO_DEEPLINK` 仅 `#if DEBUG` + `JZ_DEMO=1`、只在 `App/JZMusicApp.swift` 读、Release 不读取；UI 走同一 Inbox/路由 | `SystemSurfaceUITests`、G28、Release 源码扫描 |
-| `sys.car.rules` | L | 规则全表（车机/蓝牙触发；USB/外放/耳机/AirPlay/unknown 不触发；开关关；resolving/loading/playing 不动；暂停/失败→当前；快照可续→restore；<3s/余<8s/自然播完→热门；热门空/失败→只诊断）；协调器假路由集成；只监听 `.newDeviceAvailable`；监听只在 `AudioSessionObserver.swift` | `CarAudioRulesTests`、`CarAudioCoordinatorTests`；G27/G28 R6/G16/G01 |
-| `sys.notify.prepare` | L | 入队 `prepare()` 调一次且不阻塞；拒绝/失败不影响下载与完成；完成只在已授权 add；`DownloadNotifierLive` 无单测（真机覆盖） | `DownloadEngineTests`、`DownloadReducerTests`；`swift-test.txt` |
+| `sys.car.rules` | L | 规则全表（r2：车机/蓝牙触发；USB/外放/耳机/AirPlay/unknown 不触发；开关关；resolving/loading/playing 不动；暂停/失败/重开恢复→当前；无当前+有效记忆→restore+play；仅无有效记忆→热门；任意进度/自然播完均算有效记忆；热门空/失败→只诊断）；协调器假路由集成；只监听 `.newDeviceAvailable`；监听只在 `AudioSessionObserver.swift` | `CarAudioRulesTests`、`CarAudioCoordinatorTests`、`PlaybackReducerTests`、`PlaybackEngineTests`；G27/G28 R6/G16/G01 |
+| `sys.car.memory` | L | 只要起播过就写快照；重开恢复为暂停态（不自动播/不预取流）；<3s/近尾/自然播完都记住；自然播完/末尾归 0；点播放从记忆/0 续播；`CarAudioCoordinator` restore 后补 `.command(.play)`；旧快照可解码、坏队列不恢复不崩；**启动混音路由观察不占 owner/不写锁屏/仍可正常起播** | `PlaybackReducerTests`、`PlaybackEngineTests`、`CarAudioRulesTests`、`CarAudioCoordinatorTests`、`BiliPlaybackWiringTests`、`HeartbeatPlaybackTests`、`AudioSessionArbiterTests`；`swift-test.txt`（1514） |
+| `sys.notify.center` | L | r2：`DownloadNotificationCenter`（11 条：默认关不请求/打开才请求/允许保持开/拒绝回关不再请求/系统已拒不再请求/请求未通过→denied/`deliveringEnabled` 双条件/关开关不请求不撤授权/未决定关开关不请求/reconcile 撤权回关/下载不受通知影响）；`DownloadEngine` 入队不碰权限、完成只通知一次；`DownloadNotifierLive` 仅 `deliveringEnabled` 时 add；文案/G15；新键默认关/legacy 唯一 | `DownloadNotificationCenterTests`、`DownloadEngineTests`、`DownloadNotificationCopyTests`、`SettingsPoliciesTests`；`swift-test.txt` |
 | `sys.multi.no_cloud` | G/静态 | 无账号/登录/云/同步/App Group/统计 SDK；无首次引导；关于页「数据只在本机」 | G28 R4、`AboutCopyTests`、静态 grep/依赖清单 |
 | `sys.about.copy` | L | 四项/留存三句/到期+以实际签名工具为准/不写不上传/不含 G15 禁用词/关键词保留 | `AboutCopyTests`、G15 |
 | `sys.share.text` | L | `ShareText` 全平台（含 B站）无 `http`/`://`/`sign=`/`token=`/封面域名；含歌名/歌手/专辑/来源 | `ShareTextTests`、`DiscoverPoliciesTests` |
@@ -541,17 +558,17 @@ py -3.14 tools/dev/device_system_evidence.py --assemble `
 }
 ```
 
-- `checks`：正常 = 49 项且全 `ok=true`；任一必需人工 fail/unverified/missing、自动 step fail/missing、export-scan issue、pre/post 基线红 → 对应 check `ok=false` 且 `issues` 非空、`ok=false`。
+- `checks`：r2 正常 = 45 项且全 `ok=true`（4 条件未验 + 1 延后不计入）；任一必需人工 fail/unverified/missing、自动 step fail/missing、export-scan issue、pre/post 基线红 → 对应 check `ok=false` 且 `issues` 非空、`ok=false`。
 - `runs`：6 个自动场景（`pre`、`d_e/about`、`d_e/export`、`d_e/share`、`d_e/deeplink`、`cleanup`）；`status/verdict` 来自 `mtc_runner` manifest（`PASS`/`FAIL`；缺失 `MISSING`）；`passed/total` 为该轮 results 计数；`sys-manifest` 只接受每条 `verdict=="PASS"`（或 `ok=true`/`passed==total`）。
 - `unverified`：24 条 canonical 标题（与 §9、`S1-EVIDENCE-INDEX.md` §4、`judge-s1-request.md` §5 同序同标题；`sys-manifest` 可直接透传到 `manifest.unverified`）。
-- `unverified_ids`：条件项 `unverified` 与延后项 id（附加信息；如第二台设备不可得时为 `["sys.multi.devices","sys.multi.overwrite_keep","sys.multi.legacy_device"]`）。
-- **条件/延后规则**：`CONDITIONAL = {sys.multi.devices, sys.multi.overwrite_keep, sys.notify.first_enqueue, sys.intent.fav_empty}`（`unverified` 允许且不入 `checks`）；`DEFERRED = {sys.multi.legacy_device}`（恒 `unverified`，永不入 `checks`；写 pass → issue）。必需项 `unverified` → issue（不放宽）。
+- `unverified_ids`：条件项 `unverified` 与延后项 id（附加信息；r2 本机预期为 `["sys.multi.devices","sys.multi.overwrite_keep","sys.car.bt_hot","sys.multi.legacy_device","sys.intent.fav_empty"]`，顺序以 `--assemble` 实际为准）。
+- **条件/延后规则**：`CONDITIONAL = {sys.multi.devices, sys.multi.overwrite_keep, sys.car.bt_hot, sys.intent.fav_empty}`（`unverified` 允许且不入 `checks`）；`DEFERRED = {sys.multi.legacy_device}`（恒 `unverified`，永不入 `checks`；写 pass → issue）。必需项 `unverified` → issue（不放宽）。
 - **与 sys-manifest 约定**：两边**不互相 import**；`sys-manifest` 只读 `checks.json`（+ 证据文件/截图/时间链），不依赖 `device_system_evidence.py` 内部；`device_system_evidence.py` 不写 `manifest*.json`。`checks.json` 是唯一汇总产物；`--selftest` 已合成夹具验证该结构。
 - **独立使用（排障/局部复跑）**：
   - `--export-scan-json <out> --export-paths <dir>[,<file>]`（独立扫描；`ok=false` 退出 1；写文件后仍退出 1）；
   - `--manual-report <md> [--manual-report-json <out>]`（独立解析；`ok=false` 退出 1）；
   - `--compare-json <out> --pre <pre.json> --post <post.json>`（独立对比；`ok=false` 退出 1）；
-  - `--selftest`（44 PASS，0 FAIL）；`--snapshot-json`、`--pull-exports` 需 USB 真机（真机段用；本机不跑）。
+  - `--selftest`（45 PASS，0 FAIL）；`--snapshot-json`、`--pull-exports` 需 USB 真机（真机段用；本机不跑）。
 
 ### 5.4 `device/system` 红/绿边界（供裁判）
 
@@ -602,7 +619,7 @@ evidence/v3-M8/device/system/
 ### 6.3 取证命令清单（真机段；真机前不执行）
 
 见 §2.4 的完整命令块（`--snapshot-json`、`--pull-exports`、`--export-scan-json`、`--compare-json`、`--manual-report`、`--assemble`、`--selftest`、`device_kill_app.py`、`mtc_runner.py`、`device_discover_evidence.py --clean-cache`、可选 `phone_tool.py clipboard-get`）。补充：
-- 先验证工具：`py -3.14 tools/dev/device_system_evidence.py --selftest`（应 44 PASS / 0 FAIL；不连手机）。
+- 先验证工具：`py -3.14 tools/dev/device_system_evidence.py --selftest`（应 **45 PASS / 0 FAIL**；不连手机）。
 - 场景 JSON 校验：`py -3.14 -m json.tool tools/dev/scenarios/mtc/M8_SYS_<名>.json`。
 - `--manual-report` 未达标退出码 1（issues 打印到 stderr）；`--assemble` 未全绿退出码 1；`--export-scan-json`/`--compare-json` 同理。**退出码 0 只表示本次聚合通过，不替代裁判**。
 
@@ -642,8 +659,8 @@ evidence/v3-M8/device/system/
 | pre | 自动 | 待回填 / `N/N` | 待回填 | 收藏 1/下载 0/搜索·最近·识曲 0/旧版 688/导出基线（favorites 文件）/断点静默；`pre-discover` |
 | d_w | 人工 | 待回填 | 待回填 | 小/中组件、3 首（组/歌名）、跨日、点击落发现、无 App Group |
 | d_i | 人工 | 待回填 | 待回填 | 3 动作可见；冷启动/前台/播放中；三落点 |
-| d_c | 人工 | 待回填 | 待回填 | 蓝牙/车机；续播/热门/反向/正在播/开关/门槛/断开 |
-| d_n | 人工 | 待回填 | 待回填 | 权限/前台/后台/拒绝/点击；下载曲目 |
+| d_c | 人工 | 待回填 | 待回填 | 蓝牙/车机；断开→重连续播/任意进度记忆重开暂停+续播/反向/正在播/开关/断开；无历史热门条件未验 |
+| d_n | 人工 | 待回填 | 待回填 | 默认关不弹窗/打开开关才请求/允许前台后台/拒绝回关+仍完成/点击；下载曲目 |
 | d_e/about | 自动 | 待回填 / `N/N` | 待回填 | 四项/留存/CTA/版权 |
 | d_e/export | 自动 | 待回填 / `N/N` | 待回填 | 导出结果；pull+scan 摘要（文件数/字节/sha/字段/上限） |
 | d_e/share | 自动 + 人工 | 待回填 / `N/N` | 待回填 | 更多→分享→系统面板；文案无链接/签名 |
@@ -657,7 +674,7 @@ evidence/v3-M8/device/system/
 
 - **真机完成、数据复原**：post 快照 `<待填>`；收藏/下载/搜索/最近/识曲/设置/旧版/导出/缓存/断点；与 pre 的差异逐项说明。
 - **被验代码后产品零改动**：`git diff --name-only <被验 commit>..HEAD -- ios-v3/ ios/` 为空。
-- **`checks.json`**：`--assemble` 生成时间 `<待填>`；`checks` `<待填>` 项全 true（正常 49；条件 unverified 时 `<待填>`）；`runs` 6 全 PASS；`issues=[]`；`unverified=24`；`unverified_ids=<待填>`。
+- **`checks.json`**：`--assemble` 生成时间 `<待填>`；`checks` `<待填>` 项全 true（r2 正常 **45** = 50 − 1 延后 − 4 条件未验；条件 pass 时 +1）；`runs` 6 全 PASS；`issues=[]`；`unverified=24`；`unverified_ids=<待填>`（预期含 `sys.multi.devices`、`sys.multi.overwrite_keep`、`sys.car.bt_hot`、`sys.multi.legacy_device`、`sys.intent.fav_empty`）。
 - **导出扫描**：`d_e/export-pull/` `<待填>` 份 diagnostics、`<待填>` 份 favorites；`export-scan.json` 的 bytes/sha256/字段/上限；无混。
 - **独立裁判**：`evidence/v3-M8/judge-s1.md` = `<待填：PASS/FAIL/attempt>`；FAIL attempt 归档 `judge-s1-attemptN-FAIL.md`；送判期间证据冻结。
 - **回填文档**：`S1-EVIDENCE-INDEX.md`、`judge-s1-request.md`、`judge-v3.md` M8-S1 回填、计划状态、`FR-TRACE` M8-S1。
@@ -672,7 +689,7 @@ evidence/v3-M8/device/system/
 
 ### 8.4 证据包与裁判（空模板）
 
-- `checks.json` 定位：`checks` 49（或实际）项、`runs` 6 条、`issues`、`unverified` 24、`unverified_ids`；与 checklist §9 / 索引 §4 / 请求 §5 同序同标题。
+- `checks.json` 定位：`checks` **45**（或实际）项、`runs` 6 条、`issues`、`unverified` 24、`unverified_ids`；与 checklist §9 / 索引 §4 / 请求 §5 同序同标题。
 - 被验 commit 零改动核对：`git diff --name-only <commit>..HEAD -- ios-v3/ ios/` 空。
 - 独立裁判：`judge-s1.md` `<待填>`；未判前不写 PASS。
 
@@ -680,7 +697,7 @@ evidence/v3-M8/device/system/
 
 - 被验 commit `<待填>`；证据/工具/文档提交见 `git log`。真机测试后设备已复原（见 §8.2）。
 - 若需重跑：先 `device_kill_app.py`；按 §3.3 顺序；D-N 下载与 D-C 开关改动后必须 cleanup + 人工收尾 + 重拍 post；`M8_SYS_DEEPLINK` 必须保持 App 进程（提示可见）再跑；改日期后恢复自动时间；`--assemble` 重生成 `checks.json`（不手改）。
-- 工具：`device_system_evidence.py --selftest`（44 PASS）；场景 6 个；`evidence_m8.py` 由 sys-manifest 提供；`mtc_runner.py` 字段以本文件 §3 为准。
+- 工具：`device_system_evidence.py --selftest`（45 PASS）；场景 6 个；`evidence_m8.py` 由 sys-manifest 提供；`mtc_runner.py` 字段以本文件 §3 为准。
 - 坐标初值以首跑截图校准；`§4` 的步骤以落码实际文案为准（AboutCopy/`FailureCopy`/`AppLinkPolicy.unknownNotice` 已对齐，见 §0）。
 
 ## 9 已知缺口与 unverified 模板（**24 条**；与 `checks.json.unverified` / 后续 `manifest.unverified` / `S1-EVIDENCE-INDEX.md` §4 / `judge-s1-request.md` §5 **同序同标题**）
@@ -691,11 +708,11 @@ evidence/v3-M8/device/system/
 2. **Widget 静态池/组标题/跨时区与系统刷新（L 覆盖池与相邻日）** — 4 组 × 6 首、`dailyCount=3`、同日本地稳定、相邻两天不同组、8 天一轮、`nextRefresh` 本地次日 00:00 由 `WidgetPoliciesTests` 覆盖；真机跨时区、系统刷新延迟（改日期后不立即刷）与组标题 OCR 未验；`sys.widget.three_songs`/`next_day` 按执行日复算核对。
 3. **快捷指令真机：Shortcuts 可见、冷启动/前台/播放中三态与落点** — Shortcuts App 里可见 3 个动作、冷启动/前台/播放中三态实跑、收藏页并起播/识曲自动开始/搜索已填词出结果；模拟器只验 `JZ_DEMO_INTENT` 注入路由（同一 Inbox/路由，不是系统 Shortcuts 调用）；真机前全部未验。
 4. **冷启动 Intent 同进程信箱** — `openAppWhenRun` 冷启动时 `perform` 与 App 启动是否同进程保留 `IntentInbox.shared`；推断成立，真机核；若丢，需 `NSUserActivity`/其它兜底（另立）；`sys.intent.cold_start` 覆盖该风险。K17 `LaunchGate` 只解决「执行时序」（等 `playback.start()`/种子后再 drain），不替代同进程信箱验证。
-5. **车载真机：蓝牙/车机续播/热门、反向不触发、正在播不动、开关关、断开暂停** — 蓝牙音箱/车机连接触发续播/热门、USB/外放/耳机/AirPlay 不触发、正在播不动、开关关、无快照热门、<3s/余<8s/自然播完不续、断开暂停；全部未验；需蓝牙/车机设备与 App 存活。
-6. **车载 K7 缺口：App 存活但从未播放时 .newDeviceAvailable 是否到达；启动时已连接不主动触发** — v3 只在 acquire 时激活会话，App 存活但从未播放/会话未激活时连车机可能收不到路由事件；K7 已登记，真机核；不够再评估被动监听会话（另立 ADR）；App 被杀/启动时已连接不主动触发（需先打开一次，与设置说明一致）。
+5. **车载/记忆真机：任意进度记忆重开暂停+蓝牙续播、断开暂停、正在播不动、反向不触发、开关关；无历史热门（条件）** — 蓝牙音箱/车机：断开→重连续播当前、任意进度记忆（<3s/近尾/自然播完）重开暂停+连蓝牙续播当前（自然播完从 0 秒）、USB/外放/耳机/AirPlay 不触发、正在播不动、开关关不触发、断开暂停；**无历史→热门**在本机不可构造（已有历史且不卸载）→ 条件项 unverified，L 覆盖；全部未验；需蓝牙/车机设备。
+6. **车载 K7/路由观察：重开暂停后连蓝牙可收事件（启动混音观察）；App 完全未运行/未打开、启动时已连接不主动触发** — r2 启动时经 `AudioSessionArbiter.activateForRouteObservation()` 建混音观察会话（不占 owner/不播声音/不打断其他 App；真正起播重新配独占），保证重开暂停态下连蓝牙/车机收到 `.newDeviceAvailable`；**App 完全未运行/未打开**时系统可能仍不投递（需先打开一次，与设置说明一致）；启动时已连接不主动触发；真机核。
 7. **车载热门失败/离线降级（只记诊断、不造假、无可见提示；假件覆盖）** — 热门加载失败/为空时不造假、不播单曲，只记诊断（`car.autoplay:hot-failed`）；车机场景无可见提示（当前无 Toast 基础设施）；真机可离线触发验证，规则由 `CarAudioCoordinatorTests` 假件覆盖，真机未验。
-8. **通知真机：首次入队权限、允许前台/后台、拒绝仍完成、前台横幅、点击落下载页** — 首次入队权限弹窗（仅 pre `.notDetermined` 可观察）、允许后前台/后台完成通知、拒绝后下载仍完成、前台横幅、点击落下载页；全部未验；无通知权限的模拟器/恢复场景未验；`DownloadNotifierLive` 依赖系统 UN，只能真机。
-9. **通知权限恢复/模拟器场景与 DownloadNotifierLive 无单测** — 权限被拒后再恢复、低电量/通知摘要/勿扰、模拟器/恢复场景未验；`DownloadNotifierLive` 无单测（引擎级 fake 覆盖拒绝不挡下载）；真机权限状态切换后需恢复 pre。
+8. **通知真机：默认关不弹窗、打开开关才请求允许/拒绝、允许前台/后台、拒绝回关+仍完成、点击落下载页** — 默认关首次下载不弹窗/无通知/下载完成；设置页打开开关才请求系统允许/拒绝（仅系统未询问时可观察弹窗；pre 已允许/已拒绝时无法重置，只能经系统设置切换验证）；允许后前台/后台完成通知；拒绝→开关回关+去系统设置提示，下载仍完成；点击落下载页；全部未验；`DownloadNotifierLive` 依赖系统 UN，只能真机。
+9. **通知权限已确定无法重置为未询问、勿扰/低电量/通知摘要、重启与系统撤权对账** — 不卸载 App 无法把已确定权限重置为未询问，弹窗路径可能只能记「pre 已确定」；勿扰/低电量/通知摘要对横幅/通知中心的影响、App 开关重启保留与系统撤权后启动 reconcile 回关，单测覆盖中心逻辑（11 条）但真实系统状态切换需真机；真机权限状态切换后需恢复 pre。
 10. **导出诊断真机：Files 可见/可打开/字段/<5MB/不混收藏；强制空日志环不可构造（L 覆盖）** — Files App「JZ 音乐 › 诊断」可见/可打开、K9 字段、单份 <5MB、与 `favorites-*.json` 不混、空日志合法（真机无法强制诊断环为空；`DiagnosticsExportBuilderTests` 覆盖空日志；`export-scan` 接受 `logs_count==0`）；不强制真机空环。
 11. **关于页四项/留存/导出 CTA 真机截图与版本号联动（本轮不 bump；SettingsUITests 硬编码 2.5.0 (1)）** — 四项/留存/CTA 真机截图与 OCR 核对；版本仍 `2.5.0 (1)`，出包前如 bump 需同步 `SettingsUITests`/截图/本清单；真机前未验。
 12. **分享系统面板：无链接/签名文案与接收方；M8_SYS_SHARE 只保证入口与截图** — `ShareText` 全平台无链接/签名由 L 测试覆盖；真机系统分享面板实际文案/接收方（拷贝/备忘录/微信）未验；`M8_SYS_SHARE` 只保证弹层入口、点击与截图；面板为系统 UI，内容由人工核。
