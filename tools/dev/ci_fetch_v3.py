@@ -74,26 +74,46 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def _read_chunked(response) -> bytes:
+    """分块读完响应体：弱网下一次 read() 5MB 会 IncompleteRead（2026-12-19 M8 实测）。"""
+    chunks = []
+    while True:
+        chunk = response.read(65536)
+        if not chunk:
+            break
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def download_artifact_signed(url: str, auth: str) -> bytes:
     """artifact 下载会 302 到 Azure 签名 URL；签名 URL 不接受 Authorization 头（会 401）。
 
     所以先拿 302 的 Location，再**不带认证头**去下签名 URL。
+    分块读 + 整包重试（与 `request()` 同一套弱网口径；2026-12-19 实测 5MB 包单次 read 会断）。
     """
     opener = urllib.request.build_opener(_NoRedirect)
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {auth}",
                                                "Accept": "application/vnd.github+json",
                                                "User-Agent": "jz-v3-evidence"})
-    try:
-        with opener.open(req, timeout=120) as response:
-            return response.read()
-    except urllib.error.HTTPError as error:
-        if error.code not in (301, 302, 303, 307, 308):
-            raise
-        location = error.headers.get("Location")
-        if not location:
-            raise
-    with urllib.request.urlopen(location, timeout=120) as response:
-        return response.read()
+    last_error: Exception | None = None
+    for attempt in range(5):
+        try:
+            try:
+                with opener.open(req, timeout=120) as response:
+                    return _read_chunked(response)
+            except urllib.error.HTTPError as error:
+                if error.code not in (301, 302, 303, 307, 308):
+                    raise
+                location = error.headers.get("Location")
+                if not location:
+                    raise
+            with urllib.request.urlopen(location, timeout=120) as response:
+                return _read_chunked(response)
+        except (urllib.error.URLError, http.client.IncompleteRead, TimeoutError, OSError) as error:
+            last_error = error
+            time.sleep(2 * (attempt + 1))
+    assert last_error is not None
+    raise last_error
 
 
 def get_json(path: str, auth: str) -> dict:

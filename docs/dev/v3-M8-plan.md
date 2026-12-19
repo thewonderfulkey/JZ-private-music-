@@ -194,13 +194,13 @@
 5. 文档回填：计划状态/§0.1/§6、`FR-TRACE` M8-S1 段、架构 §4.17（Widget 落点/诊断导出口径）、需求文档口径注记、预设备 manifest 无红；
 6. 停下向老板报告：CI run/本机判据/清单入口/机主手动项/未验项；**等机主接手机**。
 
-**状态（2026-12-19 16:55；S1 本机实现完成，待 CI）**：S1 契约已冻结（§2）；8 条线并行落码完成；本机 `bash tools/dev/verify.sh` 全绿 = **25 闸 + 25 考试**（271.8s）+ `swift test` **1490 / 0 failures / 0 skip**（基线 1375→1490；S1 增量 115）+ pbxproj **124 对象 / 3 target**；G28/G29 真实仓库 0 命中 + 演练 M1–M4 预期红（20.4s）；真机前清单/场景/取证工具/selftest/judge 模板就绪；**CI 四 job / 预设备 manifest / 证据冻结 / 真机段 / 裁判待回填**。
+**状态（2026-12-19 20:45；S1 真机前停止线已达，等机主接手机）**：S1 契约已冻结（§2）；8 条线并行落码 + K17 冷启动执行闸（`LaunchGate`）；被验 commit `ab0d0f40`（`ab0d0f407b3159ae8194c597f6ae4379ed61f029`；`commit_time=2026-12-19T19:00:55+08:00`）；本机 `bash tools/dev/verify.sh` 全绿 = **25 闸 + 25 考试**（246.0s；gates 单项 246.0s）+ `swift test` **1495 / 0 failures / 0 skip**（基线 1375→1495；S1 增量 120）+ pbxproj **124 对象 / 3 target**；G28/G29 真实仓库 0 命中 + 演练 M1–M4 预期红（HEAD=ab0d0f40；17.1s）；CI run **#81**（id `50479271587`，attempt 1，head `ab0d0f40`）四 job 全绿：gates / logic（1495/0）/ simulator（UI **115 / 0 failed / 0 skipped**；`SystemSurfaceUITests` 8/8；`SettingsUITests` 扩 About 保留旧断言）/ ipa（`JZ-Music-v2.5.0-ab0d0f4-r81-ios-unsigned.ipa`，5,193,570 bytes，sha256 `41634212beeab500dfae73e42fe0c2e36d36dbee29f2fda7911de77d69b38369`；`ipa-audit.json` 16/16）；预设备 `manifest-pre-device-ab0d0f40.json` **8/8 全 ok**；真机前清单/场景/取证工具/selftest（44 / 63 PASS）/judge 模板就绪；**CI 过程**：run #80（`863abb7a`）gates/logic/ipa 绿，simulator 唯一失败 = 既有 `DiscoverUITests.testBannerCardOpensNeteasePlaylist` 的 4s 轮播竞态（读到第 1 张、点开 002；产品 Banner 代码零改动；8 条 `SystemSurfaceUITests` 与其余 106 条既有 UI 全过）；`ab0d0f40` 仅把该用例改单张模式（`JZ_DISCOVER_BANNER_SINGLE=1`；三卡轮播/页码仍由 `testBannerAutoAdvancesAndSingleStays` 覆盖）→ run #81 四绿；失败原始证据保留在 `evidence/v3-M8/ci/run80-failure/`。 **真机段 / 成品 manifest / 独立裁判待下一段（未写 PASS）**。
 
 ## 8 片 2（iPad）下一轮入口
 
 - 方案/断点/文件归属/风险见 `work/m8-ipad-recon.md`（自绘 `PadShell` + `LayoutMetrics`；`twoPaneMinWidth=700`、`expandedSidebarMinWidth=1000`、`railMinWidth=360`；`PadUITests` + 新 `ipad` CI job；点行语义建议保持 D-22「点行=整列起播 + 右栏详情」；播放页建议工作区两页 + 侧栏保留；助眠入口只发现顶月亮；G-11 需 iPad 真机）。
 - 下一轮开工前需拍板：1/2 分屏单列 vs 两栏阈值；点行语义；播放页形态；PadUITests 方案（新 target+scheme vs 同 target+`-only-testing`）；`JZ_PAD_TEST_WIDTH` 测试缝；`openArtist` 两端自动提交；iPad 真机与第二台设备可得性（G-11/G-12）。
-- 届时需先按本计划 §0.1 K1–K15 的既有口径兼容（Widget/Intent/导出/关于在 iPad 上功能不缩水）。
+- 届时需先按本计划 §0.1 K1–K17 的既有口径兼容（Widget/Intent/导出/关于/LaunchGate 在 iPad 上功能不缩水）。
 
 ## 9 关键锚点
 

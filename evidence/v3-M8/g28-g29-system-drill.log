@@ -1,0 +1,55 @@
+# G28/G29 变异演练 2026-12-19T11:01:28+00:00
+仓库：D:\Projects\Private_music
+HEAD=ab0d0f40  branch=v3/m5-library
+Python：3.14.0
+模式：G28 M1/M3 + G29 M2/M4
+副本：D:\Projects\Private_music\build\g28-g29-system-drill（不碰真实工作树；其他 Agent 可继续写）
+说明：变异只发生在副本里；每个变异后按字节还原并校验副本内 sha；日志写回仓库 evidence/。
+── 真实仓库基线（未注入变异；期望 G28/G29 均 0 命中）──
+  真实仓库 G28：exit=0（0 命中；扫描 364 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）
+  真实仓库 G29：exit=0（0 命中；扫描 363 个 Swift 文件）
+
+── 副本基线（未注入变异；期望 G28/G29 均 0 命中）──
+  副本 G28：exit=0（0 命中；扫描 364 个 Swift 文件 + 2 个 Info.plist + pbxproj + 0 个 entitlements）
+  副本 G29：exit=0（0 命中；扫描 363 个 Swift 文件）
+
+
+── M1 App/JZIntents.swift 的 perform 直连 PlayerModel（G28 R1） ──
+    目标：ios-v3/App/JZIntents.swift（副本；原 sha a8440954628a…）
+    已注入变异（1634→1722 字节）
+    ✔ G28 红（exit=1；命中 G28 R1 / PlayerModel / JZIntents.swift:）
+      ios-v3/App/JZIntents.swift:16: [G28] Intent 文件不得出现 `PlayerModel` —— Intent 只许 `IntentInbox.shared.post(...)`，执行由 AppIntentRouter 回前台统一做（G28 R1；禁直连播放器/模型/路由/网络/文件/会话）
+    （隔离）G29 绿（exit=0）
+    ↺ 已还原 ios-v3/App/JZIntents.swift（sha a8440954628a… 一致）
+  ✔ M1 App/JZIntents.swift 的 perform 直连 PlayerModel（G28 R1）：预期红成立
+
+── M2 DiagnosticsExportBuilder.swift 写 Date()（G29 R2：builder 不纯） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExportBuilder.swift（副本；原 sha fc85dca6df42…）
+    已注入变异（6855→6928 字节）
+    ✔ G29 红（exit=1；命中 G29 R2 / Date() / DiagnosticsExportBuilder.swift:）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExportBuilder.swift:154: [G29] `DiagnosticsExportBuilder` 不得 `Date()`/`Date.init` —— 时间由 exporter 注入 `generatedAt`（同输入同字节；G29 R2 / K9）
+    （隔离）G28 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExportBuilder.swift（sha fc85dca6df42… 一致）
+  ✔ M2 DiagnosticsExportBuilder.swift 写 Date()（G29 R2：builder 不纯）：预期红成立
+
+── M3 Info.plist 的 scheme 改成 jzmusic2（G28 R5：scheme 不再单一源） ──
+    目标：ios-v3/App/Resources/Info.plist（副本；原 sha 0509b219c489…）
+    已注入变异（1949→1950 字节）
+    ✔ G28 红（exit=1；命中 G28 R5 / jzmusic2 / Info.plist:）
+      ios-v3/App/Resources/Info.plist:1: [G28] `CFBundleURLSchemes` 解析为 ['jzmusic2']，必须 == ["jzmusic"] —— scheme 单一源：Info.plist 与 `AppLinkPolicy.scheme` 一致，改 scheme 须同步 AppLink.swift / G28 / 考试（G28 R5 / K4）
+    （隔离）G29 绿（exit=0）
+    ↺ 已还原 ios-v3/App/Resources/Info.plist（sha 0509b219c489… 一致）
+  ✔ M3 Info.plist 的 scheme 改成 jzmusic2（G28 R5：scheme 不再单一源）：预期红成立
+
+── M4 DiagnosticsExporter.swift 混收藏前缀/写 Data/（G29 R4） ──
+    目标：ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExporter.swift（副本；原 sha 42e37ebfba36…）
+    已注入变异（5304→5466 字节）
+    ✔ G29 红（exit=1；命中 G29 R4 / favorites- / Data/Favorites.json / DiagnosticsExporter.swift:）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExporter.swift:120: [G29] `DiagnosticsExport*` 出现收藏导出前缀「favorites-」—— 诊断文件必须与 `favorites-*.json` 分开（K10 / G29 R4）
+      ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExporter.swift:121: [G29] `DiagnosticsExport*` 出现 `Data/` 写入路径「Data/Favorites.json」—— 只写 `ExportPolicies.directory`（诊断/），不写数据目录（K9 / G29 R4）
+    （隔离）G28 绿（exit=0）
+    ↺ 已还原 ios-v3/Packages/JZCoreKit/Sources/JZDomain/Settings/DiagnosticsExporter.swift（sha 42e37ebfba36… 一致）
+  ✔ M4 DiagnosticsExporter.swift 混收藏前缀/写 Data/（G29 R4）：预期红成立
+
+说明：G28 M1/M3 只验 G28（Intent 直连 / scheme 单一源），G29 M2/M4 只验 G29（builder 纯 / 不混收藏+不写 Data/）；每个变异同时验证另一闸保持绿（职责隔离）。真实仓库 0 命中已在上方记录。
+✅ G28/G29 变异演练通过（G28 M1/M3 + G29 M2/M4 预期红；真实仓库 G28 0 命中 / G29 0 命中；用时 17.1s）
