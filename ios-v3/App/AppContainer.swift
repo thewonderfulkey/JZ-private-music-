@@ -73,6 +73,8 @@ final class AppContainer {
     /// M8-S1：一键导出诊断（唯一入口；About 页 CTA 调它）+ 车载自动播放协调器（只响应连接事件）。
     let diagnosticsExporter: any DiagnosticsExporting
     let carAudio: CarAudioCoordinator
+    /// M8-S1：启动就绪闸（Intent/深链在 `playback.start()` 与 demo 种子之后才执行；见 JZCore `LaunchGate`）。
+    let launchGate = LaunchGate()
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -389,6 +391,12 @@ final class AppContainer {
     /// M8-S1：订阅车机/蓝牙「新设备接入」事件（幂等；由 App 启动 task 在 playback.start() 后调用一次）。
     func startCarAudio() async {
         await carAudio.start()
+    }
+
+    /// M8-S1：App 启动任务完成（playback.start + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递）
+    /// 后打开 `launchGate`，此后 Intent/深链才被 `AppIntentRouter` 消费（FR-SYS-004/FR-APP-012 冷启动）。
+    func markLaunchReady() async {
+        await launchGate.markReady()
     }
 
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。

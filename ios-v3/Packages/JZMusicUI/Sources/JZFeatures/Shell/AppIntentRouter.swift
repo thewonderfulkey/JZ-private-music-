@@ -13,16 +13,23 @@ final class AppIntentRouter {
     private let recognize: RecognizeModel
     private let player: PlayerModel
     private let favorites: FavoriteModel
+    /// 启动就绪闸（FR-SYS-004/FR-APP-012 冷启动）：冷启动时 Intent 可能早于 `playback.start()` 到达；
+    /// 所有 drain / 深链执行都必须等 App 启动任务打开此闸，避免 `playFavorites` 被快照 restore 覆盖、
+    /// 或识曲自动开始被 restore 的音乐打断（`LaunchGate` 唯一实现，见 JZCore）。
+    private let launchGate: LaunchGate?
     private var isDraining = false
 
     /// `search` 在 `init` 里绑给 `root`（`openSearch` 落 scope/input 的唯一接线）：搜索模型在 App 组合根里
     /// 晚于 `RootViewModel` 构造，`FeatureFactory` 保持无参；`RootShellView` 每个实例构造一次路由器（幂等）。
+    /// `launchGate` 传 nil 表示不等待（仅预览/旧调用；App 组合根必须传 `AppContainer.launchGate`）。
     init(root: RootViewModel, search: SearchModel, recognize: RecognizeModel,
-         player: PlayerModel, favorites: FavoriteModel) {
+         player: PlayerModel, favorites: FavoriteModel,
+         launchGate: LaunchGate? = nil) {
         self.root = root
         self.recognize = recognize
         self.player = player
         self.favorites = favorites
+        self.launchGate = launchGate
         root.attachSearchModel(search)
     }
 
@@ -37,6 +44,8 @@ final class AppIntentRouter {
     /// 取空信箱并逐个路由（启动 / 回前台 / wakeup 循环的唯一入口）。
     /// 路由期间若又有新请求进信箱（wakeup 信号会被合并），循环再取一次，避免把后到请求留在信箱里。
     func drain() async {
+        // 冷启动：等 App 启动任务（playback.start + demo 种子）完成后再消费；已就绪时立即返回。
+        if let launchGate { await launchGate.waitUntilReady() }
         guard !isDraining else { return }
         isDraining = true
         defer { isDraining = false }
@@ -84,7 +93,9 @@ final class AppIntentRouter {
     // MARK: - 深链（K4）
 
     /// 交给 `onOpenURL` / 启动深链：只认本 App scheme（`AppLinkPolicy.parse` 非本 scheme → nil 忽略）。
+    /// 同样等启动就绪闸：`/player` 需要 `playback.start()` 恢复的当前曲，`/search` 等也都应在就绪后执行。
     func handle(_ url: URL) async {
+        if let launchGate { await launchGate.waitUntilReady() }
         guard let link = AppLinkPolicy.parse(url) else { return }
         await route(link)
     }

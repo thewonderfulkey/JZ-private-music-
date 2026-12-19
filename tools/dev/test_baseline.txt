@@ -30,8 +30,8 @@
 # + Domain 助眠 208（SleepEngine 71 + SleepAssetStore 41 + SleepPresetStore 14 + SleepPresetRules 11 + SleepCatalog 6
 #   + AudioSessionArbiter 22 + NowPlayingRouting 10 + PlaybackEngine 新增 8 + 既有 PlaybackEngine 40 等按全量口径）
 # + 既有 1093 全绿；0 skip。注：增量按 suite 归属统计 99+102+41+40=282；全量 1375。
-min_tests=1490
+min_tests=1495
 
-# M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计）= 1490（实测 1490；S1 增量 115：
-# JZCore 77（IntentInbox 10 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）
+# M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
+# JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）
 # + JZDomain 38（DiagnosticsExportBuilder 13 + DiagnosticsExporter 7 + CarAudioCoordinator 15 + DownloadEngine prepare 3）；0 skip。

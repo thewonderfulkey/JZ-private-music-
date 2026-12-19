@@ -26,7 +26,8 @@ struct JZMusicApp: App {
                           discoverRepository: container.discoverRepository,
                           recognizeModel: container.recognizeModel,
                           sleepModel: container.sleep.model,
-                          initialDeepLink: demoHooks.deepLink)
+                          initialDeepLink: demoHooks.deepLink,
+                          launchGate: container.launchGate)
                 .remoteImageLoader(container.imageLoader)
                 .task {
                     // M7-S3：owner 让位回调必须在任何 acquire 之前注册（纯内存、无 I/O）。
@@ -53,6 +54,9 @@ struct JZMusicApp: App {
                     if let request = demoHooks.intent {
                         await IntentInbox.shared.post(request)
                     }
+                    // M8-S1：就绪闸打开 —— 此前投递的冷启动 Intent/深链在 `AppIntentRouter.drain()/handle()`
+                    // 里等此闸（保证在 playback.start 的恢复与 demo 种子之后执行，不丢队列/不打架）。
+                    await container.markLaunchReady()
                     await container.launchState.record(.ready)
                 }
                 .onChange(of: scenePhase) { _, phase in

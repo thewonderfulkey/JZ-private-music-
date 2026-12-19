@@ -23,6 +23,7 @@ public struct RootShellView: View {
     private let sleepModel: SleepModel
     private let onOpenPlayer: () -> Void
     private let initialDeepLink: URL?
+    private let launchGate: LaunchGate?
     private let intentRouter: AppIntentRouter
     @State private var showsPlayer = false
 
@@ -39,7 +40,8 @@ public struct RootShellView: View {
                 recognizeModel: RecognizeModel,
                 sleepModel: SleepModel,
                 onOpenPlayer: @escaping () -> Void = {},
-                initialDeepLink: URL? = nil) {
+                initialDeepLink: URL? = nil,
+                launchGate: LaunchGate? = nil) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
@@ -56,10 +58,13 @@ public struct RootShellView: View {
         self.sleepModel = sleepModel
         self.onOpenPlayer = onOpenPlayer
         self.initialDeepLink = initialDeepLink
+        self.launchGate = launchGate
         // 系统面统一路由器（K4/K5）：构造时把 `searchModel` 绑给 `RootViewModel`（`openSearch` 的唯一接线）。
+        // `launchGate` 传进路由器：冷启动 Intent/深链要等 App 启动任务（playback.start 等）完成后才执行。
         self.intentRouter = AppIntentRouter(root: model, search: searchModel,
                                             recognize: recognizeModel,
-                                            player: player, favorites: favorites)
+                                            player: player, favorites: favorites,
+                                            launchGate: launchGate)
     }
 
     public var body: some View {

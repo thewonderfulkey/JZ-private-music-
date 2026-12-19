@@ -14,6 +14,8 @@
 
 **为什么先片 1**：① 现有手机即可验 G-12（Widget/Intents/车载/通知/导出/关于/分享），片 2 的 G-11 需 iPad 真机（架构 R7，设备尚未确认）；② `FR-SRCH-014` 与 Intent「搜索歌曲」共用程序化搜索路由，是两片共用地基；③ 避免把「手机系统面」与「iPad 布局」两类风险混进同一包（一次只动一类风险）。
 
+**K17 补记（2026-12-19，CI #79 期间发现）**：冷启动 Intent 可能早于 `playback.start()` 被首轮 drain → 加 `LaunchGate`（§0.1 K17）；这是结构性启动顺序闸，不是特判；demo 与真机 Shortcuts 同路径。
+
 **本轮不做（明确）**：iPad 壳/布局/键盘/多列（片 2）；通知点击以外的深链（M9）；`FR-MULTI-003` 另一台设备旧数据（M9 实跑，本片只在 checklist 登记）；iCloud 备份排除 `诊断`（改 `BackupPolicies` 会动 M5 已验 FR-SET-010，本片不改，登记缺口）；旧 `ios/` 冻结线；`TRACE-EXEMPT` 收窄（另立项）。
 
 ## 0.1 S1 口径裁决（lead 定稿；实现前唯一口径）
@@ -36,6 +38,7 @@
 | **K14** | 多人/数据规则 | 代码无账号/云/同步/App Group（G28 守）；关于页文案说明数据只在本机；不新增引导页（走查/G28 可选）；`FR-MULTI-003` 另一台设备旧数据与 G-12 两设备属真机段（checklist 覆盖，未验登记） | FR-MULTI-001/002/003/005；D-23；架构 R7 |
 | **K15** | FR-SRCH-014 收口 | 播放页「未收录歌手」→ 关播放页 → 切发现 Tab → 设 `scope=.artist`、路由 `.search(keyword:)` → 搜索页自动出结果（与 Intent 共用 `submit(keyword:scope:)`）；iPhone 一并改 | FR-SRCH-014（现「半程」）；`RootShellView.openArtist`；`SearchModel` 新增 `submit(keyword:scope:)`；`DiscoverUITests`/`PlayerUITests` 回归 |
 | **K16** | 测试缝（仅 DEBUG + `JZ_DEMO=1`） | `JZ_DEMO_INTENT=playFavorites|startRecognition|search:<kw>|openDownloads`：App 启动 task 里向 `IntentInbox.shared` post，走真实 drain/路由；`JZ_DEMO_DEEPLINK=<url>`：App 把 URL 交给 `RootShellView` 的 `onOpenURL` 同一处理器。**Release 不读取**；不进产品判断；G28 允许 App/UITests 的 demo 词根、禁止 `Sources/**` 出现 | 模拟器可验 Intent/深链落点（真机 Shortcuts/Widget 仍真机验）；与现有 `JZ_SLEEP_*`/`JZ_HEARTBEAT_*` 同模式 |
+| **K17** | 冷启动执行闸 | `LaunchGate`（JZCore actor）唯一实现：`AppContainer` 持有，`JZMusicApp` 启动 task 在 `playback.start()` + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递之后 `markLaunchReady()`；`AppIntentRouter.drain()` / `handle(_:)` 先 `await launchGate.waitUntilReady()`。原因：快捷指令冷启动时 `perform()` 可能早于 `playback.start()` 投递，若先 drain 会被快照 restore 覆盖队列（`playFavorites`）/被恢复的音乐打断识曲；demo 测试缝与真机 Shortcuts 走同一闸。`LaunchGateTests`（5）钉住先 mark/先 wait/多等待者/幂等/并发；预览/旧调用 `launchGate: nil` 不等待（App 组合根必传） | FR-SYS-004/FR-APP-012（冷启动）；架构 §8.6；`LaunchGate.swift` + `LaunchGateTests` |
 
 ## 1 S1 退出判据
 
@@ -62,6 +65,7 @@
 
 ### 2.1 JZCore（纯逻辑，`JZCoreKit/Sources/JZCore/`）
 
+- `LaunchGate.swift`（新，K17）：`public actor LaunchGate { markReady(); waitUntilReady(); isReady; waiterCount(internal) }`；无 I/O/时钟；幂等；先 mark 后 wait 立即返回；多等待者并发；测试 `LaunchGateTests`（5）。
 - `IntentInbox.swift`（新）：
   ```swift
   public enum AppIntentRequest: Equatable, Sendable {
@@ -103,9 +107,9 @@
 
 ### 2.4 JZFeatures（`JZMusicUI/Sources/JZFeatures/`）
 
-- `Shell/AppIntentRouter.swift`（新）：`@MainActor final class AppIntentRouter`，init `(root: RootViewModel, search: SearchModel, recognize: RecognizeModel, player: PlayerModel, favorites: FavoriteModel)`；`drain() async`（`IntentInbox.shared.takeAll()` → `route`）、`route(_ request:) async`、`handle(_ url: URL) async`、`route(_ link: AppLinkRequest) async`（K4/K5）；drain 时用 `isDraining` 串行防重入；深链未知设 `root.linkNotice = AppLinkPolicy.unknownNotice`，路由成功清空。
+- `Shell/AppIntentRouter.swift`（新）：`@MainActor final class AppIntentRouter`，init `(root: Search…, launchGate: LaunchGate? = nil)`（K17：`drain()`/`handle(_:)` 先等闸）；`drain() async`（`IntentInbox.shared.takeAll()` → `route`）、`route(_ request:) async`、`handle(_ url: URL) async`、`route(_ link: AppLinkRequest) async`（K4/K5）；drain 时用 `isDraining` 串行防重入；深链未知设 `root.linkNotice = AppLinkPolicy.unknownNotice`，路由成功清空。
 - `Shell/RootViewModel.swift`（改）：`DiscoverRoute` 增 `.search(keyword: String?, scope: SearchScope)`（`SearchScope` 在 JZCore；Hashable 若需）；`var linkNotice: String?`；`openSearch(keyword:scope:)`（切发现、设 searchModel 值、置路径、去重）；`setLinkNotice`/`clearLinkNotice`；保留 `.sleep` 与既有 `openSleep`/`openSidebar`。
-- `Shell/RootShellView.swift`（改）：`.onOpenURL` → router.handle；`.task` 先订阅 `IntentInbox.shared.wakeups()` 再 `await router.drain()` + 循环消费 wakeups + `initialDeepLink`；`.onChange(scenePhase == .active)` 再 drain；`navigationDestination` 增 `.search(keyword:scope:)` → `SearchScreen(model:initialKeyword:initialScope:onSelect:)`；`openArtist(_:)` 走同一 `openSearch(keyword: scope: .artist)`；顶部 overlay `deeplink.notice`（可关闭）；`DiscoverScreen.searchEntry` 改 `NavigationLink(value: DiscoverRoute.search(keyword: nil, scope: .all))`（`DiscoverScreen` 只改这一处；不再自行构造 SearchScreen）。
+- `Shell/RootShellView.swift`（改）：init 末增 `initialDeepLink: URL? = nil`、`launchGate: LaunchGate? = nil`；`.onOpenURL` → router.handle；`.task` 先订阅 `IntentInbox.shared.wakeups()` 再 `await router.drain()` + 循环消费 wakeups + `initialDeepLink`；`.onChange(scenePhase == .active)` 再 drain；`navigationDestination` 增 `.search(keyword:scope:)` → `SearchScreen(model:initialKeyword:initialScope:onSelect:)`；`openArtist(_:)` 走同一 `openSearch(keyword: scope: .artist)`；顶部 overlay `deeplink.notice`（可关闭）；`DiscoverScreen.searchEntry` 改 `NavigationLink(value: DiscoverRoute.search(keyword: nil, scope: .all))`（`DiscoverScreen` 只改这一处；不再自行构造 SearchScreen）。
 - `Search/SearchModel.swift`（改）：`submit(keyword:scope:)`（幂等；抑制 `input/scope` 的自动触发后只搜一次；空词不搜）；`inputDidChange`/`scopeDidChange` 尊重 `suppressAutoTriggers`；既有 `submit()`/`chooseHistory` 行为不变。
 - `Search/SearchScreen.swift`（改）：init 增 `initialKeyword: String? = nil`、`initialScope: SearchScope? = nil`（默认保持旧调用）；`.task(id:)` 加载历史并在有 initialKeyword 时 `await model.submit(keyword:scope:)`。
 - `Recognize/RecognizeModel.swift`（改）：`autoStartRequest` 计数 + `requestAutoStart()` + `consumeAutoStartIfNeeded()`（busy 忽略、已消费不重复、非 busy 调 `start()`）；不改既有 `start/cancel/leave` 语义。
