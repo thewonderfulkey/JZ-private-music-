@@ -1,6 +1,6 @@
-# M7 片 3（助眠）证据索引（**真机段定稿 v1.0**，2026-12-19 15:30 +0800；第 1 轮 FAIL 已修正、复审待判）
+# M7 片 3（助眠）证据索引（**真机段定稿 v1.0**，2026-12-19 15:30 +0800；第 2 轮复审 PASS（判据全过 + 裁判 PASS））
 
-> 状态：**真机段完成**。`evidence/v3-M7/manifest.json` **9 criteria 全 ok**，`device/sleep` **61 checks 全 true**、`issues=[]`、**21 runs 全 PASS**、`optional_rounds={"ran":[],"skipped":["d_s09"]}`、`unverified` **19 条**（与 checklist §8.4 同序）；`first_captured_at=2026-12-19T03:40:08+00:00`、`last_captured_at=2026-12-19T07:20:36+00:00`（均 ≥ commit_time；`first_captured_at` 定义为 manifest entry 引用证据的最早 captured_at，不含 `pre/snapshot_before_cleanup.json` 03:32:35Z 等附档/失败 attempt）；`device/sleep` 截图 568 张（manifest 顶层 3599 张含历史/失败 attempt）；录屏 3 个。真机走查结果、发现与缺口见 `docs/dev/v3-M7-S3-device-checklist.md` §8；独立裁判第 1 轮 FAIL（`judge-s3-attempt1-FAIL.md`，仅证据口径/未提交冻结问题，产品判据全绿）已按 MUST_FIX 修正，复审 `judge-s3.md` 待判。
+> 状态：**真机段完成**。`evidence/v3-M7/manifest.json` **9 criteria 全 ok**，`device/sleep` **61 checks 全 true**、`issues=[]`、**21 runs 全 PASS**、`optional_rounds={"ran":[],"skipped":["d_s09"]}`、`unverified` **19 条**（与 checklist §8.4 同序）；`first_captured_at=2026-12-19T03:40:08+00:00`、`last_captured_at=2026-12-19T07:20:36+00:00`（均 ≥ commit_time；`first_captured_at` 定义为 manifest entry 引用证据的最早 captured_at，不含 `pre/snapshot_before_cleanup.json` 03:32:35Z 等附档/失败 attempt）；`device/sleep` 截图 568 张（manifest 顶层 3599 张含历史/失败 attempt）；录屏 3 个。真机走查结果、发现与缺口见 `docs/dev/v3-M7-S3-device-checklist.md` §8；独立裁判：第 1 轮 FAIL（`judge-s3-attempt1-FAIL.md`，仅证据口径/未提交冻结，产品判据全绿）→ 按 MUST_FIX 修正 → 第 2 轮复审 **PASS（`judge-s3.md`，MUST_FIX 无）**；判据全过 + 裁判 PASS，交付完毕。
 > 被验代码：**`08b03f32`**（`commit_time=2026-12-19 01:14:13 +0800`）；CI **run #76 / id `50347047445`（run_attempt 3）四 job 全绿**；测试后 `git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 为空。
 > 证据目录：`evidence/v3-M7/device/sleep/{pre,d_s01,d_s02,d_s03,d_s03_relaunch,d_s04,d_s04_lock,d_s05,d_s05_clean,d_s06,d_s06_lock,d_s07,d_s08,d_s10,d_s11,cleanup,post,manual}/`；`g26-g27-sleep-drill.log`；成品 `manifest.json`。**S1/S2 证据与索引未动**。
 
@@ -12,7 +12,7 @@
 | G26/G27 | `08b03f32` 上复跑（01:19，350 文件，23.4s）：M1–M4 预期红 + 真实仓库 0 命中 +「G26/G27 变异演练通过」；sha256 `CFF3CD4F…` | `g26-g27-sleep-drill.log`、`gates.txt` |
 | CI | run #76 / id `50347047445`，attempt 3，四 job 全绿；UI **107/0/0**（95 既有 + 12 `SleepUITests`，4452.5s）；IPA `JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa` 4,997,206 B | `ci/run.json`、`ci/jobs.json`、`ipa/` |
 | 真机 `device/sleep` | **完成**：61 checks 全 true、21 runs 全 PASS、issues=[]；13 快照、12 诊断、9 手动报告、3 录屏、3 audio-scan；`optional_rounds.skipped=["d_s09"]`；`unverified=19` | `manifest.json`、`device/sleep/**` |
-| 独立裁判 | 第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`；仅 unverified 对齐/未提交冻结/口径问题）；已修正，复审 **待判** | `judge-s3-attempt1-FAIL.md`、`judge-s3-request.md`、`judge-s3.md`（待生成） |
+| 独立裁判 | 第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`；仅 unverified 对齐/未提交冻结/口径问题）→ 修正 → 第 2 轮复审 **PASS（`judge-s3.md`，MUST_FIX 无）**；交付完毕 | `judge-s3-attempt1-FAIL.md`、`judge-s3-request.md`、`judge-s3.md` |
 | 真机前就绪物 | checklist v1.0 → §8 已回填；21 场景/334 step id；`device_sleep_evidence.py`（43 PASS）；`m7_s3_evidence_selftest.py`（全 PASS）；`manifest-pre-device-08b03f32.json` 7/7 | 本索引、§1/§3 |
 | 未验/缺口 | 19 条（U13/D-S09 skipped、源失效、整夜、手动证词、D-S06 定时中显示差异、D-S11/D-S07 首轮未归档、D-S06 两会话合并、D-S04 自定义焦点、录屏来源、84 个旧下载、CI 截图、预算估算等）；详见 checklist §8.4 与 `manifest.unverified`（19 条，同序） | §4 |
 
@@ -62,7 +62,7 @@
 | S3-10 新闸 G26/G27 | `gates.txt` 23+23、`g26-g27-sleep-drill.log`；`ci.jobs` | `swift-test.txt` |
 | S3-11 相邻回归 | `d_s11_regression`、`d_s11_data_sane`、`d_s11_manual`；UI 107、swift test 1375 | CI 四 job、pbxproj |
 | S3-12 真机前停止线 | `manifest-pre-device-08b03f32.json` 7/7；本机/CI/G26·G27；checklist/request/index | 本索引 §5 |
-| S3-13 真机 | `device/sleep` 61 checks 全 true、issues=[]、runs 21 PASS、`unverified` 19、first/last、3 录屏 sha/bytes、截图 568 | 独立裁判第 1 轮 FAIL 已修正，复审 `judge-s3.md` 待判 |
+| S3-13 真机 | `device/sleep` 61 checks 全 true、issues=[]、runs 21 PASS、`unverified` 19、first/last、3 录屏 sha/bytes、截图 568 | 独立裁判第 2 轮 PASS（`judge-s3.md`，MUST_FIX 无） |
 
 ## 3 证据文件
 
@@ -126,5 +126,5 @@
 
 - [x] 本机/CI/G26·G27：`verify.sh` 23+23（177.9s）、`swift test` 1375/0/0、pbxproj 120；CI run #76（id `50347047445`，attempt 3）四 job 全绿；UI 107/0/0（95+12）；IPA 4,997,206 B；G26/G27 01:19 复跑。
 - [x] 真机成品 `manifest.json`：9 criteria 全 ok；`device/sleep` 61 checks 全 true、21 runs、issues=[]、unverified=19、skipped d_s09、first/last ≥ commit_time、录屏 3 个 sha/bytes 一致、截图 568。
-- [x] 真机轮次/证据/手动报告/录屏/快照/诊断/清理；真实机器执行 11:40–15:20 +0800；清单 §8、`judge-s3-request.md`、本索引、FR-TRACE S3、计划 S3 状态已回填（计划独立裁判待回填）。
-- [~] 独立裁判第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`，仅证据口径/未提交冻结问题），已按 MUST_FIX 修正；证据/文档提交冻结后送复审，`judge-s3.md` **待判**；PASS 后回填计划/清单/本索引与交付状态。
+- [x] 真机轮次/证据/手动报告/录屏/快照/诊断/清理；真实机器执行 11:40–15:20 +0800；清单 §8、`judge-s3-request.md`、本索引、FR-TRACE S3、计划 S3 状态已回填（独立裁判 PASS）。
+- [x] 独立裁判：第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`，仅证据口径/未提交冻结）→ 按 MUST_FIX 修正 → 第 2 轮复审 **PASS（`judge-s3.md`，MUST_FIX 无）**；判据全过 + 裁判 PASS，交付完毕。

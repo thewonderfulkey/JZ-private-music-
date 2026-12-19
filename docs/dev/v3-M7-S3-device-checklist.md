@@ -1,6 +1,6 @@
 # M7 片 3 真机走查清单（助眠：入口 / 三层混音 / 组合 / 定时 30s 淡出 / 下载离线 / 互斥锁屏 / 接缝长播 / 回归）
 
-> **真机段状态（2026-12-19 15:20 +0800）**：`D-S01..D-S11 + cleanup/post` 已完成；21 runs 全 PASS、`device/sleep` 61 checks 全 true、`manifest.json` 9 criteria 全 ok；`optional_rounds.skipped=["d_s09"]`、`unverified` 19 条；独立裁判第 1 轮 FAIL（仅证据口径/未提交冻结，已归档 `judge-s3-attempt1-FAIL.md` 并按 MUST_FIX 修正；复审 `judge-s3.md` 待判；见 §8.5）。详见 §8。
+> **真机段状态（2026-12-19 15:20 +0800）**：`D-S01..D-S11 + cleanup/post` 已完成；21 runs 全 PASS、`device/sleep` 61 checks 全 true、`manifest.json` 9 criteria 全 ok；`optional_rounds.skipped=["d_s09"]`、`unverified` 19 条；独立裁判第 1 轮 FAIL（仅证据口径/未提交冻结，已归档 `judge-s3-attempt1-FAIL.md` 并按 MUST_FIX 修正；第 2 轮复审 PASS（`judge-s3.md`，MUST_FIX 无）；见 §8.5）。详见 §8。
 
 > 状态：**v1.0 真机前定稿（2026-12-19 03:10 定稿；不跑真机）**。本清单是「真机前停止线」交付物：把**必须真机**的判据（`docs/dev/v3-M7-plan.md` §0.3 D1–D12、§1.2 S3-1~S3-13、§9 契约/标识/诊断/缺口/停止线；`work/m7-sleep-context.md` §1.5、§4.16）拆成可直接照跑的轮次、场景、快照、录屏/耳听与机器判据；`tools/dev/evidence_v3.py` 的 `device/sleep` entry 逐项核本清单 §5 的 checks（**61 项**；可选 `d_s09` 另 +1）与 **21 个 `M7_SLEEP_*.json` 场景（334 个唯一 step id；`device/sleep` 61 项 checks 逐项核）**。对应工具：`tools/dev/device_sleep_evidence.py`（`--selftest` **43 PASS**）、`tools/dev/m7_s3_evidence_selftest.py`（**97 PASS**；坏例 61 组 + 时间链 2 + 场景一致性 2 + 可选 D-S09 3 项）、`evidence/v3-M7/g26-g27-sleep-drill.log`（01:19 复跑：G26/G27 M1–M4 预期红 + 真实仓库 0 命中 350 文件 + 23.4s）。**被验 commit `08b03f32`**（`v3/m5-library`，`commit_time=2026-12-19 01:14:13 +0800`）；本机 `verify.sh` 全绿（23 闸 + 23 考试 177.9s + `swift test` **1375/0 failures/0 skip**（基线 1375）+ pbxproj 120 对象）；CI **run #76 / id `50347047445`（run_attempt 3）四 job 全绿**：gates ✅、logic ✅（macOS 1375/0）、simulator ✅（**UI 107/0/0**、4452.5s、SleepUITests 12/12、TEST SUCCEEDED）、ipa ✅（`JZ-Music-v2.5.0-08b03f3-r76-ios-unsigned.ipa` 4,997,206 B / sha256 `565E973A…`）；预设备 `manifest-pre-device-08b03f32.json` 7/7 全 ok；`SleepUITests` 12 + 既有 95 = 107。**真机执行结果、S3 成品 manifest、`judge-s3.md` 在下一段回填 §8。**
 > 目标：按 `docs/dev/v3-M7-plan.md` §1.2 S3-1~S3-13，用一台真机把助眠全链逐条取证（FR-SLEEP-001~008、FR-PLAY-014 的 music↔sleep、FR-APP-010 的隐藏迷你条、U13、A.2 16 条能力；相邻面：音乐/队列/播放页/发现/设置/识曲/心动回归）。
@@ -687,7 +687,7 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 - **被验代码后产品零改动**：`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` = 空。真机阶段只改 `tools/dev/**`、场景 JSON、`docs/**`、`evidence/**`。
 - **manifest**：`tools/dev/evidence_v3.py --round v3-M7 --code-sha 08b03f32 --device-slices sleep --ci-run-json evidence/v3-M7/ci/run.json --ci-jobs-json evidence/v3-M7/ci/jobs.json` → 9 criteria 全 ok，`device/sleep` 61/61 checks true、issues=[]；`unverified=19`（含过程缺口与“锁屏定时中显示”平台差异，与 §8.4 同序）。`first_captured_at` 定义为 manifest entry 引用的轮次/必选快照/诊断/手动报告/audio-scan/录屏 mtime 的最早 `captured_at`；不含 `pre/snapshot_before_cleanup.json` 等附档与失败 attempt（附档 captured_at 为 03:32:35Z，仍 > commit）。
 - **历史 g24/g25 口径**：两者是 S1/S2 历史演练日志（mtime 12-17），非本片证据；`--device-slices sleep` 与 `pre` 一样按历史演练处理（不套 S3 commit 时间链，保留 `historical_drill` 说明），使成品 9 criteria 全 ok；S1/S2 切片语义未改。
-- **独立裁判**：第 1 轮 FAIL（`judge-s3-attempt1-FAIL.md`；仅 unverified 清单不对齐、证据包未提交冻结、D-S11 快照/时间链/预算等口径问题；产品判据 61/61、21 runs、9 criteria 全 ok 且裁判确认）。按 MUST_FIX 修正后送复审，`judge-s3.md` 待判并在 §8.5 回填。
+- **独立裁判**：第 1 轮 FAIL（`judge-s3-attempt1-FAIL.md`；仅 unverified 清单不对齐、证据包未提交冻结、D-S11 快照/时间链/预算等口径问题；产品判据 61/61、21 runs、9 criteria 全 ok 且裁判确认）。已按 MUST_FIX 修正并送复审，第 2 轮 `judge-s3.md` **PASS（MUST_FIX 无）**；判据全过 + 裁判 PASS，交付完毕。
 - **回填文档**：`evidence/v3-M7/S3-EVIDENCE-INDEX.md`、`docs/dev/v3-M7-plan.md`（S3 状态/§9.7）、`docs/requirements/FR-TRACE.md`（M7-S3 状态）同步本清单 §8。S1/S2 索引、judge 文件、原始证据未动。
 
 ### 8.3 真机发现 / 判据校正（不改产品代码）
@@ -755,7 +755,7 @@ py -3.14 tools/dev/device_sleep_evidence.py --audio-scan-json evidence/v3-M7/dev
 - **manifest**（生成 2026-12-19 15:43 +0800）：`evidence/v3-M7/manifest.json`，9 criteria 全 ok；`device/sleep` 61 checks 全 true、runs 21 全 PASS、issues=[]；`optional_rounds={"ran":[],"skipped":["d_s09"]}`；`unverified` 19 条（与 §8.4 同序）；`first_captured_at/last_captured_at` 均晚于 commit（定义见 §8.2）；截图 568 张（本 entry）；3 个录屏 sha/bytes 互证。
 - **check 定位**：`path` 键为 `device/sleep`；`checks` 61 项逐一对应 §5；`runs` 见 §8.1；`reports`/`manual_videos` 见 entry；`g24/g25` 历史演练标记 `historical_drill`。
 - **被验代码零改动核对**：`git diff --name-only 08b03f32..HEAD -- ios-v3/ ios/` 为空。
-- **独立裁判**：第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`）——确认 61/61 checks、21 runs、9 criteria 全 ok，但要求把 unverified 清单对齐、提交冻结证据、修正 D-S06 口径/D-S11 快照/`first_captured_at` 定义/预算说明等；已逐项修正并提交冻结，`judge-s3.md` **复审待判**。若再 FAIL，按 MUST_FIX 修正后再审并归档 attempt。
+- **独立裁判**：第 1 轮 **FAIL**（`judge-s3-attempt1-FAIL.md`）——确认 61/61 checks、21 runs、9 criteria 全 ok，但要求把 unverified 清单对齐、提交冻结证据、修正 D-S06 口径/D-S11 快照/`first_captured_at` 定义/预算说明等；已逐项修正并提交冻结，`judge-s3.md` 第 2 轮 **PASS（MUST_FIX 无）**。判据全过 + 裁判 PASS，交付完毕。
 - **未判前不写 PASS**；交付状态以裁判结论为准。
 
 ### 8.6 复跑/交接提示（下一段）
