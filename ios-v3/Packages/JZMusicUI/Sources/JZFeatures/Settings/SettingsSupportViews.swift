@@ -20,6 +20,7 @@ struct SettingsGroup<Content: View>: View {
             Text(title)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(identifier)
             VStack(spacing: 0) {
                 content
@@ -67,12 +68,15 @@ struct SettingsNote: View {
         self.identifier = identifier
     }
 
+    /// U65：说明文字放回分组卡片内（旧版 Form 的 Section 说明层级），与 `SettingsRow` 同内边距。
     var body: some View {
         Text(text)
             .font(Typography.caption)
             .foregroundStyle(Palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.m)
+            .padding(.vertical, Spacing.m)
             .accessibilityIdentifier(identifier)
     }
 }
@@ -159,6 +163,8 @@ struct SettingsLimitRow: View {
                 .labelsHidden()
                 .tint(Palette.accent)
                 .accessibilityLabel(Text(title))
+                .accessibilityValue(Text(valueText))
+                .accessibilityHint(Text("每次调整 \(step) 首"))
                 .accessibilityIdentifier(stepperIdentifier)
         }
         .padding(.horizontal, Spacing.m)
@@ -181,6 +187,7 @@ struct SettingsCapsuleButton: View {
 
     var body: some View {
         // U70：清空类危险动作统一红字 + 红 10% 底（旧版 `role: .destructive` 的红色语义；不再用主色胶囊）。
+        // U12：胶囊视觉尺寸不变，外层 44pt 命中区（`contentShape(Rectangle())`）。
         Button(action: action) {
             Text(title)
                 .font(Typography.caption.weight(.semibold))
@@ -189,8 +196,11 @@ struct SettingsCapsuleButton: View {
                 .padding(.vertical, Spacing.s)
                 .background(Capsule().fill(Palette.danger.opacity(0.10)))
                 .overlay(Capsule().strokeBorder(Palette.danger.opacity(0.25), lineWidth: 0.5))
+                .frame(minHeight: SettingsRowMetrics.hitSide)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.jzPress)
+        .accessibilityHint("会先确认再清空")
         .accessibilityIdentifier(identifier)
     }
 }
@@ -219,7 +229,8 @@ struct SettingsButtonRow: View {
                 Spacer(minLength: Spacing.s)
                 Image(systemName: systemImage)
                     .font(Typography.body)
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.m)
@@ -235,18 +246,28 @@ struct SettingsButtonRow: View {
 struct SettingsNavigationRow<Destination: View>: View {
     private let title: String
     private let value: String?
+    private let hint: String?
     private let identifier: String
     private let destination: Destination
 
-    init(title: String, value: String? = nil, identifier: String,
+    init(title: String, value: String? = nil, hint: String? = nil, identifier: String,
          @ViewBuilder destination: () -> Destination) {
         self.title = title
         self.value = value
+        self.hint = hint
         self.identifier = identifier
         self.destination = destination()
     }
 
     var body: some View {
+        if let hint = self.hint {
+            link.accessibilityHint(Text(hint))
+        } else {
+            link
+        }
+    }
+
+    private var link: some View {
         NavigationLink {
             destination
         } label: {
@@ -264,6 +285,7 @@ struct SettingsNavigationRow<Destination: View>: View {
                 Image(systemName: "chevron.right")
                     .font(Typography.caption)
                     .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.m)
@@ -273,6 +295,11 @@ struct SettingsNavigationRow<Destination: View>: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
     }
+}
+
+/// 设置页尺寸常量（U12：可点控件 44pt 命中区；行内视觉尺寸不变）。
+private enum SettingsRowMetrics {
+    static let hitSide: CGFloat = 44
 }
 
 enum SettingsClearAction: Identifiable, Equatable {

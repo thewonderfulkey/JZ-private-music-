@@ -152,12 +152,16 @@ struct DownloadRow: View {
         return parts.joined(separator: " · ")
     }
 
+    /// 时长 + 文件状态点（U56；旧版右侧「状态点 + 时长」两行中的上行；质量/体积仍在状态行）。
     private var trailing: some View {
-        Text(durationText)
-            .font(metaFont)
-            .foregroundStyle(Palette.secondaryText)
-            .monospacedDigit()
-            .lineLimit(1)
+        HStack(spacing: Spacing.xs) {
+            DownloadFileStatusDot(item: item)
+            Text(durationText)
+                .font(metaFont)
+                .foregroundStyle(Palette.secondaryText)
+                .monospacedDigit()
+                .lineLimit(1)
+        }
     }
 
     private var metaFont: Font {

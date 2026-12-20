@@ -62,6 +62,7 @@ struct SettingsDownloadsSection: View {
                 Text("已下载 \(downloads.completedCount) 首")
                     .font(Typography.body)
                     .foregroundStyle(Palette.primaryText)
+                    .monospacedDigit()
                     .accessibilityIdentifier("settings.downloadedCount")
             }
             SettingsDivider()
@@ -84,6 +85,7 @@ struct SettingsDownloadsSection: View {
                 Image(systemName: "chevron.right")
                     .font(Typography.caption)
                     .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.m)
@@ -91,6 +93,7 @@ struct SettingsDownloadsSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityHint("选择下载保存的文件夹")
         .accessibilityIdentifier("settings.saveLocation")
     }
 
@@ -116,35 +119,34 @@ struct SettingsDataSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            SettingsGroup(title: "数据", identifier: "settings.section.data") {
-                dataRow(
-                    title: "搜索历史",
-                    countText: "\(model.dataSearchCount) 条",
-                    countIdentifier: "settings.data.searchCount",
-                    clearIdentifier: "settings.data.clearSearch"
-                ) {
-                    onClear(.searchHistory(count: model.dataSearchCount))
-                }
-                SettingsDivider()
-                dataRow(
-                    title: "最近播放",
-                    countText: "\(model.dataRecentCount) 首",
-                    countIdentifier: "settings.data.recentCount",
-                    clearIdentifier: "settings.data.clearRecent"
-                ) {
-                    onClear(.recentPlays(count: model.dataRecentCount))
-                }
-                SettingsDivider()
-                dataRow(
-                    title: "识曲历史",
-                    countText: "\(model.dataRecognizeCount) 首",
-                    countIdentifier: "settings.data.recognizeCount",
-                    clearIdentifier: "settings.data.clearRecognize"
-                ) {
-                    onClear(.recognizeHistory(count: model.dataRecognizeCount))
-                }
+        SettingsGroup(title: "数据", identifier: "settings.section.data") {
+            dataRow(
+                title: "搜索历史",
+                countText: "\(model.dataSearchCount) 条",
+                countIdentifier: "settings.data.searchCount",
+                clearIdentifier: "settings.data.clearSearch"
+            ) {
+                onClear(.searchHistory(count: model.dataSearchCount))
             }
+            SettingsDivider()
+            dataRow(
+                title: "最近播放",
+                countText: "\(model.dataRecentCount) 首",
+                countIdentifier: "settings.data.recentCount",
+                clearIdentifier: "settings.data.clearRecent"
+            ) {
+                onClear(.recentPlays(count: model.dataRecentCount))
+            }
+            SettingsDivider()
+            dataRow(
+                title: "识曲历史",
+                countText: "\(model.dataRecognizeCount) 首",
+                countIdentifier: "settings.data.recognizeCount",
+                clearIdentifier: "settings.data.clearRecognize"
+            ) {
+                onClear(.recognizeHistory(count: model.dataRecognizeCount))
+            }
+            SettingsDivider()
             SettingsNote("清空后不可恢复。", identifier: "settings.data.note")
         }
     }
@@ -185,6 +187,7 @@ struct SettingsAboutSection: View {
         SettingsGroup(title: "关于", identifier: "settings.section.about") {
             SettingsNavigationRow(
                 title: "关于 JZ 音乐",
+                hint: "查看版本、数据保留与反馈方式",
                 identifier: "settings.about"
             ) {
                 AboutScreen(model: model, diagnostics: diagnostics)

@@ -134,18 +134,22 @@ public struct MetadataEditorScreen: View {
     private var coverField: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             fieldLabel("封面")
-            HStack(spacing: Spacing.s) {
-                Text(coverData == nil ? "不动封面就保持现有封面" : "已选新封面")
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityIdentifier("editor.cover.state")
-                Spacer(minLength: Spacing.s)
-                PhotosPicker(selection: $photoItem, matching: .images) {
-                    Text("选新封面")
+            HStack(alignment: .top, spacing: Spacing.m) {
+                // U59：72pt 封面预览（旧版同尺寸）；未选新图走 RemoteImage，取不到就占位。
+                EditorCoverPreview(urlString: track.coverURL, data: coverData)
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    Text(coverData == nil ? "不动封面就保持现有封面" : "已选新封面")
                         .font(Typography.caption)
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("editor.cover.state")
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Text("选新封面")
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.accent)
+                    }
+                    .accessibilityIdentifier("editor.cover.pick")
                 }
-                .accessibilityIdentifier("editor.cover.pick")
+                Spacer(minLength: 0)
             }
             lockRow(.cover)
         }
@@ -347,11 +351,18 @@ extension MetadataEditorScreen {
 
             if let report = model.report(for: track.id) {
                 if report.fileUnreadable {
-                    Text("文件读不出来，先确认文件还在")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityIdentifier("editor.alignment.unreadable")
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.warning)
+                            .accessibilityHidden(true)
+                        Text("文件读不出来，先确认文件还在")
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.secondaryText)
+                            .accessibilityIdentifier("editor.alignment.unreadable")
+                    }
                 }
+                alignmentLegend
                 ForEach(report.rows) { row in
                     alignmentRow(row)
                 }
@@ -364,34 +375,83 @@ extension MetadataEditorScreen {
         }
     }
 
+    /// U59：对齐状态图例（旧版 footer 的 ✓/橙/蓝/灰说明，用现有 `Alignment.State` 真值映射，不新算规则）。
+    /// 旧版绿/蓝在 Palette 没有对应令牌（本片不改 JZUI、不写死色值）：一致用主文字、不一致用主色（朱砂）、
+    /// 缺失用警告橙、空用次文字灰，并统一配图标（`alignmentSymbol`）区分。
+    private var alignmentLegend: some View {
+        HStack(spacing: Spacing.m) {
+            ForEach(LocalLibraryPolicies.Alignment.State.allCases, id: \.rawValue) { state in
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: alignmentSymbol(state))
+                        .font(Typography.micro)
+                        .foregroundStyle(alignmentTint(state))
+                    Text(state.displayName)
+                        .font(Typography.micro)
+                        .foregroundStyle(Palette.secondaryText)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("editor.alignment.legend")
+    }
+
+    private func alignmentSymbol(_ state: LocalLibraryPolicies.Alignment.State) -> String {
+        switch state {
+        case .equal: return "checkmark.circle.fill"
+        case .different: return "arrow.triangle.2.circlepath"
+        case .missing: return "exclamationmark.triangle.fill"
+        case .empty: return "minus.circle"
+        }
+    }
+
+    private func alignmentTint(_ state: LocalLibraryPolicies.Alignment.State) -> Color {
+        switch state {
+        case .equal: return Palette.primaryText
+        case .different: return Palette.accent
+        case .missing: return Palette.warning
+        case .empty: return Palette.secondaryText
+        }
+    }
+
     private func alignmentRow(_ row: AlignmentRow) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
                 Text(row.field.displayName)
                     .font(Typography.body)
                     .foregroundStyle(Palette.primaryText)
                     .accessibilityIdentifier("editor.alignment.row")
                 Spacer(minLength: Spacing.s)
+                Image(systemName: alignmentSymbol(row.state))
+                    .font(Typography.caption)
+                    .foregroundStyle(alignmentTint(row.state))
+                    .accessibilityHidden(true)
                 Text(row.state.displayName)
                     .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
+                    .foregroundStyle(alignmentTint(row.state))
                     .accessibilityIdentifier("editor.alignment.state")
             }
-            HStack(spacing: Spacing.s) {
-                Text("记录：" + (row.recordValue ?? "—"))
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(1)
-                Text("文件：" + (row.fileValue ?? "—"))
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(1)
-            }
+            // U59：记录值 / 文件值从「两列并排」改成上下两行（旧版两列挤、长值读不全）。
+            alignmentValue("记录：", row.recordValue)
+            alignmentValue("文件：", row.fileValue)
         }
         .padding(Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface)
         .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+
+    private func alignmentValue(_ label: String, _ value: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text(label)
+                .font(Typography.micro)
+                .foregroundStyle(Palette.secondaryText)
+            Text(value ?? "—")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 0)
+        }
     }
 
     /// 以文件为准之后把新的记录值带回手填框（值来自对齐报告的只读投影，不另存一份）。

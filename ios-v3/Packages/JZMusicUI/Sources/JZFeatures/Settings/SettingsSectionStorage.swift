@@ -106,45 +106,45 @@ struct SettingsLyricsSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            SettingsGroup(title: "歌词", identifier: "settings.section.lyrics") {
-                SettingsSegmentedRow(
-                    title: "歌词字号",
-                    pickerIdentifier: "settings.lyricFont",
-                    selection: Binding(get: { model.lyricFont }, set: { model.setLyricFont($0) }),
-                    options: LyricFontChoice.allCases.map { choice in
-                        (value: choice, title: choice.label,
-                         identifier: "settings.lyricFont.\(choice.rawValue)")
-                    }
-                )
-                SettingsDivider()
-                SettingsLimitRow(
-                    title: "可缓存歌曲数量",
-                    valueText: "\(model.lyricsCacheLimit) 首",
-                    valueIdentifier: "settings.lyrics.limitValue",
-                    stepperIdentifier: "settings.lyrics.limit",
-                    value: Binding(get: { model.lyricsCacheLimit },
-                                   set: { model.setLyricsCacheLimit($0) }),
-                    range: SettingsPolicies.lyricsCacheLimitRange,
-                    step: SettingsPolicies.lyricsCacheLimitStep
-                )
-                SettingsDivider()
-                SettingsRow {
-                    HStack(spacing: Spacing.s) {
-                        Text("已缓存 \(model.lyricsCacheCount) 首")
-                            .font(Typography.body)
-                            .foregroundStyle(Palette.primaryText)
-                            .accessibilityIdentifier("settings.lyrics.count")
-                        Spacer(minLength: Spacing.s)
-                        SettingsCapsuleButton(
-                            title: "清空歌词缓存",
-                            identifier: "settings.lyrics.clear",
-                            action: onClear
-                        )
-                    }
+        SettingsGroup(title: "歌词", identifier: "settings.section.lyrics") {
+            SettingsSegmentedRow(
+                title: "歌词字号",
+                pickerIdentifier: "settings.lyricFont",
+                selection: Binding(get: { model.lyricFont }, set: { model.setLyricFont($0) }),
+                options: LyricFontChoice.allCases.map { choice in
+                    (value: choice, title: choice.label,
+                     identifier: "settings.lyricFont.\(choice.rawValue)")
+                }
+            )
+            SettingsDivider()
+            SettingsLimitRow(
+                title: "可缓存歌曲数量",
+                valueText: "\(model.lyricsCacheLimit) 首",
+                valueIdentifier: "settings.lyrics.limitValue",
+                stepperIdentifier: "settings.lyrics.limit",
+                value: Binding(get: { model.lyricsCacheLimit },
+                               set: { model.setLyricsCacheLimit($0) }),
+                range: SettingsPolicies.lyricsCacheLimitRange,
+                step: SettingsPolicies.lyricsCacheLimitStep
+            )
+            SettingsDivider()
+            SettingsNote("歌词缓存最多留这么多首，超出后先丢最旧的。", identifier: "settings.lyrics.note")
+            SettingsDivider()
+            SettingsRow {
+                HStack(spacing: Spacing.s) {
+                    Text("已缓存 \(model.lyricsCacheCount) 首")
+                        .font(Typography.body)
+                        .foregroundStyle(Palette.primaryText)
+                        .monospacedDigit()
+                        .accessibilityIdentifier("settings.lyrics.count")
+                    Spacer(minLength: Spacing.s)
+                    SettingsCapsuleButton(
+                        title: "清空歌词缓存",
+                        identifier: "settings.lyrics.clear",
+                        action: onClear
+                    )
                 }
             }
-            SettingsNote("歌词缓存最多留这么多首，超出后先丢最旧的。", identifier: "settings.lyrics.note")
         }
     }
 }
@@ -160,36 +160,36 @@ struct SettingsPlaybackCacheSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            SettingsGroup(title: "播放缓存", identifier: "settings.section.playbackCache") {
-                SettingsLimitRow(
-                    title: "可缓存歌曲数量",
-                    valueText: "\(model.playbackCacheLimit) 首",
-                    valueIdentifier: "settings.playbackCache.limitValue",
-                    stepperIdentifier: "settings.playbackCache.limit",
-                    value: Binding(get: { model.playbackCacheLimit },
-                                   set: { model.setPlaybackCacheLimit($0) }),
-                    range: SettingsPolicies.playbackCacheLimitRange,
-                    step: SettingsPolicies.playbackCacheLimitStep
-                )
-                SettingsDivider()
-                SettingsRow {
-                    HStack(spacing: Spacing.s) {
-                        Text("已缓存 \(model.playbackCacheUsage.count) 首 · \(ByteText.megabytes(model.playbackCacheUsage.bytes))")
-                            .font(Typography.body)
-                            .foregroundStyle(Palette.primaryText)
-                            .accessibilityIdentifier("settings.playbackCache.usage")
-                        Spacer(minLength: Spacing.s)
-                        SettingsCapsuleButton(
-                            title: "清空播放缓存",
-                            identifier: "settings.playbackCache.clear",
-                            action: onClear
-                        )
-                    }
-                }
-            }
+        SettingsGroup(title: "播放缓存", identifier: "settings.section.playbackCache") {
+            SettingsLimitRow(
+                title: "可缓存歌曲数量",
+                valueText: "\(model.playbackCacheLimit) 首",
+                valueIdentifier: "settings.playbackCache.limitValue",
+                stepperIdentifier: "settings.playbackCache.limit",
+                value: Binding(get: { model.playbackCacheLimit },
+                               set: { model.setPlaybackCacheLimit($0) }),
+                range: SettingsPolicies.playbackCacheLimitRange,
+                step: SettingsPolicies.playbackCacheLimitStep
+            )
+            SettingsDivider()
             SettingsNote("听过的歌整首留在本地，再听直接本地播放，断网也能听；满了挤掉最早缓存的那首。",
                          identifier: "settings.playbackCache.note")
+            SettingsDivider()
+            SettingsRow {
+                HStack(spacing: Spacing.s) {
+                    Text("已缓存 \(model.playbackCacheUsage.count) 首 · \(ByteText.megabytes(model.playbackCacheUsage.bytes))")
+                        .font(Typography.body)
+                        .foregroundStyle(Palette.primaryText)
+                        .monospacedDigit()
+                        .accessibilityIdentifier("settings.playbackCache.usage")
+                    Spacer(minLength: Spacing.s)
+                    SettingsCapsuleButton(
+                        title: "清空播放缓存",
+                        identifier: "settings.playbackCache.clear",
+                        action: onClear
+                    )
+                }
+            }
         }
     }
 }

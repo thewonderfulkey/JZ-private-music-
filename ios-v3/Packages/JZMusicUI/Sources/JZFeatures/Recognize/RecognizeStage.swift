@@ -195,7 +195,11 @@ struct RecognizeStage: View {
                 .frame(width: CGFloat(RecognizeMotion.countdownDiameter),
                        height: CGFloat(RecognizeMotion.countdownDiameter))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: RecognizePolicies.tickInterval.timeInterval), value: remaining)
+                // U18：Reduce Motion 下倒计时环不做每秒平滑过渡（仍按剩余秒数静态更新）。
+                .animation(reduceMotion
+                           ? nil
+                           : .linear(duration: RecognizePolicies.tickInterval.timeInterval),
+                           value: remaining)
         }
         .accessibilityHidden(true)
     }
@@ -268,8 +272,8 @@ struct RecognizeStage: View {
             Image(systemName: iconName)
                 .font(Typography.largeSymbol)
                 .foregroundStyle(iconColor)
-                // U62：阶段切换图标 replace（旧版 RecognizeStage.icon 同款；辨认中波形呼吸，Reduce Motion 关）。
-                .contentTransition(.symbolEffect(.replace))
+                // U62：阶段切换图标 replace（旧版 RecognizeStage.icon 同款；U18：Reduce Motion 关替换动画）。
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 .symbolEffect(.variableColor.iterative.reversing,
                               options: .repeating,
                               isActive: phase == .resolving && !reduceMotion)

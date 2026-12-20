@@ -407,6 +407,7 @@ final class AppContainer {
 
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
     func seedDemoQueueIfNeeded() async {
+        await seedDemoFavoritesIfRequested()
         guard isDemo, let queue = QueueFactory.all(DemoMode.tracks, origin: .discover) else {
             return
         }
@@ -436,6 +437,28 @@ private func openLaunchGateIfReady() async {
     guard launchGateState.tasks, launchGateState.splash, !launchGateState.opened else { return }
     launchGateState.opened = true
     await launchGate.markReady()
+}
+
+/// UI 用例专用收藏种子/清理（仅 DEBUG + JZ_DEMO；Release 空实现，不读环境变量）：
+/// - `JZ_DEMO_FAVORITES_RESET=1`：先清空收藏；
+/// - `JZ_DEMO_FAVORITES_SEED=N`：用发现页演示曲前 N 首填收藏（滚动位置记忆用例，30 行可滚动）。
+private func seedDemoFavoritesIfRequested() async {
+    #if DEBUG
+    guard isDemo else { return }
+    let env = ProcessInfo.processInfo.environment
+    guard env["JZ_DEMO_FAVORITES_RESET"] == "1" || env["JZ_DEMO_FAVORITES_SEED"] != nil else { return }
+    if env["JZ_DEMO_FAVORITES_RESET"] == "1" {
+        let existing = await library.favorites()
+        for entry in existing {
+            await library.removeFavorite(entry.track.id)
+        }
+    }
+    if let raw = env["JZ_DEMO_FAVORITES_SEED"], let count = Int(raw), count > 0 {
+        for track in DemoDiscoverFixtures.kuwoHotTracks(limit: count) {
+            await library.addFavorite(track)
+        }
+    }
+    #endif
 }
 
 /// 演示模式只在 DEBUG（UI 用例）里可用；Release 恒 false（G06：从主类体移到 extension）。

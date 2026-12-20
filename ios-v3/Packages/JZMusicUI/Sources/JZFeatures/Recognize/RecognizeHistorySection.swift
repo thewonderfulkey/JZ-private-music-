@@ -6,6 +6,9 @@ import JZUI
 ///
 /// 历史只来自模型（引擎经 `LibraryStore.recognizeHistory()` 读出，最新在前、≤50）；
 /// 空态/提示文案来自 `RecognizeCopy`，不在视图里写第二份。
+/// U61：有历史时复用全站唯一的 `SongRow`（52 封面 + 平台胶囊 + 行最小高 72 + 亮带/0.30s；
+/// 旧版 `RecognizeView.recentSection` 也直接用 `SongRow`）；空态按旧版做「第一次用？」+ 3 条提示
+/// 的纯文本块（不套卡片）。行朗读标签保持「歌名，歌手」，`RecognizeUITests.titlePart` 口径不变。
 @MainActor
 struct RecognizeHistorySection: View {
     let history: [DisplayedTrack]
@@ -30,7 +33,7 @@ struct RecognizeHistorySection: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(RecognizeCopy.historyEmptyTitle)
-                .font(Typography.subtitle.weight(.semibold))
+                .font(Typography.caption.weight(.semibold))
                 .foregroundStyle(Palette.primaryText)
             ForEach(RecognizeCopy.historyTips, id: \.self) { tip in
                 Text("· \(tip)")
@@ -40,9 +43,6 @@ struct RecognizeHistorySection: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Spacing.m)
-        .background(Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recognize.history.empty")
     }
@@ -56,31 +56,10 @@ struct RecognizeHistorySection: View {
     }
 
     private func row(index: Int, track: DisplayedTrack) -> some View {
-        Button {
-            onPlay(track.id)
-        } label: {
-            HStack(spacing: Spacing.m) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(track.title)
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.primaryText)
-                        .lineLimit(1)
-                    Text(track.artistLine)
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: Spacing.s)
-                Text(RecognizeFormatting.duration(track.duration))
-                    .font(Typography.caption.monospacedDigit())
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(1)
-            }
-            .contentShape(Rectangle())
-            .padding(.vertical, Spacing.s)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(track.title)，\(track.artistLine)")
-        .accessibilityIdentifier("recognize.history.row.\(index)")
+        SongRow(track: track,
+                identifier: "recognize.history.row.\(index)",
+                onTap: { onPlay(track.id) },
+                accessibilityLabel: "\(track.title)，\(track.artistLine)")
+            .accessibilityHint(Text(RecognizeA11y.playHistoryHint))
     }
 }

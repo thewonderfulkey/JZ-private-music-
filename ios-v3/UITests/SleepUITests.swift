@@ -104,7 +104,7 @@ final class SleepUITests: XCTestCase {
 
         // 未开层也能先拖卡内滑杆（不自动开层）。
         XCTAssertEqual(toggleLabel("light-rain"), "打开 细雨", "light-rain 初始应未开：\(toggleLabel("light-rain"))")
-        moveSlider("sleep.tile.light-rain.level", toNormalized: 0.9)
+        moveSlider("sleep.tile.light-rain.level", toNormalized: 0.9, viaAXAdjust: false)
         settle(0.8)
         XCTAssertEqual(toggleLabel("light-rain"), "打开 细雨", "调未开层音量不应自动打开该层")
 
@@ -826,11 +826,17 @@ final class SleepUITests: XCTestCase {
 
     /// 把滑杆移到归一化位置（0=最左，1=最右）：AX `adjust` + 轨道拖动兜底
     /// （SwiftUI Slider 两种事件路径都覆盖；与 SettingsUITests 同一做法；拖动按元素相对坐标，不写死屏幕坐标）。
-    private func moveSlider(_ identifier: String, toNormalized fraction: CGFloat) {
+    /// 卡内迷你滑杆（`sleep.tile.<id>.level`，旧版 11pt `MiniSlider`）是自绘拖动 + 原生 `Slider` 无障碍表示：
+    /// XCUITest 的 `adjust(toNormalizedSliderPosition:)` 对无障碍表示的滑杆会因缺少 scrubber 位置属性失败
+    /// （Apple 开发者论坛实测），所以卡内滑杆只走真实拖动（`viaAXAdjust: false`）；弹层原生
+    /// `sleep.volume.slider` 仍走 adjust。业务断言不变。
+    private func moveSlider(_ identifier: String, toNormalized fraction: CGFloat, viaAXAdjust: Bool = true) {
         let slider = app.sliders.matching(identifier: identifier).firstMatch
         XCTAssertTrue(slider.waitForExistence(timeout: 10), "找不到滑杆：\(identifier)")
-        slider.adjust(toNormalizedSliderPosition: fraction)
-        settle(0.35)
+        if viaAXAdjust {
+            slider.adjust(toNormalizedSliderPosition: fraction)
+            settle(0.35)
+        }
         let start = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = slider.coordinate(withNormalizedOffset: CGVector(dx: fraction, dy: 0.5))
         start.press(forDuration: 0.1, thenDragTo: end)

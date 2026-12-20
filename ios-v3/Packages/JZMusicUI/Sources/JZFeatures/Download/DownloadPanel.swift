@@ -14,19 +14,41 @@ public struct DownloadPanel: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.l) {
-            header
-            content
+        VStack(alignment: .leading, spacing: 0) {
+            dragHandle
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                header
+                content
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.bottom, Spacing.l)
+            .padding(.top, Spacing.m)
         }
-        .padding(Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+        // U60：旧版下载 sheet 为纸底 + 弹层圆角；内部音质行用 `Palette.surface` 抬起，和纸底分层。
+        .background(Palette.background)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous)
+                .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
+        )
         // 下载真正开始（进入 downloading，旧版 DownloadFlow「下载开始」给 success；完成不给）。
         // 用 Bool 边沿而不是 panelPhase：进度每次刷新都会换 item，直接监听 phase 会连震。
         .onChange(of: isDownloadingPhase) { was, isNow in
             if isNow && !was { Haptics.success() }
         }
+    }
+
+    /// 拖动指示条（U60；旧版系统 sheet 的 drag indicator）：底部 overlay 不接拖拽关闭，
+    /// 仅作形态提示；关闭仍走遮罩点按 / 「关闭」/「取消」（与既有流程一致）。
+    private var dragHandle: some View {
+        Capsule()
+            .fill(Palette.secondaryText.opacity(0.35))
+            .frame(width: DownloadPanelMetrics.handleWidth,
+                   height: DownloadPanelMetrics.handleHeight)
+            .frame(maxWidth: .infinity)
+            .padding(.top, Spacing.s)
+            .accessibilityHidden(true)
     }
 
     private var isDownloadingPhase: Bool {
@@ -100,8 +122,12 @@ public struct DownloadPanel: View {
                             .foregroundStyle(Palette.accent)
                     }
                     .padding(Spacing.m)
-                    .background(Palette.background)
+                    .background(Palette.surface)
                     .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
+                            .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
+                    )
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("sheet.download.tier.\(tier.rawValue)")
@@ -121,11 +147,17 @@ public struct DownloadPanel: View {
 
     private func confirming(_ item: DownloadItem) -> some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(FailureCopy.qualityLower(requested: item.requestedQuality,
-                                          actual: item.actualQuality ?? item.requestedQuality))
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityIdentifier("sheet.download.status")
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.warning)
+                    .accessibilityHidden(true)
+                Text(FailureCopy.qualityLower(requested: item.requestedQuality,
+                                              actual: item.actualQuality ?? item.requestedQuality))
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityIdentifier("sheet.download.status")
+            }
             HStack(spacing: Spacing.m) {
                 Button {
                     Task { await model.confirm() }
@@ -172,23 +204,35 @@ public struct DownloadPanel: View {
     }
 
     private func completed(_ item: DownloadItem) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(FailureCopy.downloadDone)
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityIdentifier("sheet.download.status")
-            Text(completedDetail(item))
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
+        HStack(alignment: .top, spacing: Spacing.s) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(Typography.title)
+                .foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(FailureCopy.downloadDone)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityIdentifier("sheet.download.status")
+                Text(completedDetail(item))
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+            }
         }
     }
 
     private func failed(_ failure: AppFailure) -> some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(FailureCopy.message(for: failure))
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityIdentifier("sheet.download.status")
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.warning)
+                    .accessibilityHidden(true)
+                Text(FailureCopy.message(for: failure))
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityIdentifier("sheet.download.status")
+            }
             if let track = model.selectedTrack {
                 tierList(for: track)
             }
@@ -270,6 +314,8 @@ struct DownloadUnresolvedSheet: View {
         }
         .padding(Spacing.l)
         .presentationDetents([.medium, .large])
+        // U68/U60：下载子弹层统一纸底（旧版 sheet 纸底；不改 detent 与流程）。
+        .presentationBackground(Palette.background)
         .task { await model.copyUnresolved() }
     }
 }
@@ -334,5 +380,12 @@ struct DownloadSaveLocationSheet: View {
         }
         .padding(Spacing.l)
         .presentationDetents([.medium])
+        // U68/U60：保存位置 sheet 同纸底。
+        .presentationBackground(Palette.background)
     }
+}
+
+private enum DownloadPanelMetrics {
+    static let handleWidth: CGFloat = 36
+    static let handleHeight: CGFloat = 4
 }

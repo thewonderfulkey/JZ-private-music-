@@ -108,6 +108,7 @@ public struct SearchScreen: View {
                 Image(systemName: "magnifyingglass")
                     .font(Typography.largeSymbol)
                     .foregroundStyle(Palette.accent)
+                    .accessibilityHidden(true)
                 Text("搜歌名、歌手或专辑")
                     .font(Typography.body)
                     .foregroundStyle(Palette.secondaryText)
@@ -161,6 +162,7 @@ public struct SearchScreen: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.jzPress)
+                            .accessibilityHint("用这个词搜索")
                             .accessibilityIdentifier("search.suggestion")
                             if index < items.count - 1 {
                                 Divider()
@@ -281,10 +283,21 @@ public struct SearchScreen: View {
                 .foregroundStyle(Palette.primaryText)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("search.failed")
-            Button(FailureCopy.retry) {
+            // U12：重试按钮 44pt 命中区（视觉与主按钮同款；`JZPrimaryButtonStyle` 本身约 38pt，不在此处改共享样式）。
+            Button {
                 Task { await model.submit() }
+            } label: {
+                Text(FailureCopy.retry)
+                    .font(Typography.body.weight(.semibold))
+                    .foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, Spacing.l)
+                    .frame(minHeight: SearchLayout.hitTarget)
+                    .background(Palette.accentFill)
+                    .clipShape(Capsule())
+                    .contentShape(Capsule())
             }
-            .jzPrimaryButton()
+            .buttonStyle(.jzPress)
+            .accessibilityHint("重新搜索")
             .accessibilityIdentifier("search.retry")
         }
         .padding(Spacing.l)
@@ -293,8 +306,10 @@ public struct SearchScreen: View {
 }
 
 /// 搜索页布局常量（U32：联想浮层高 ≤330；搜索中 5 行骨架；条数上限复用 `SearchPagingPolicy.suggestionLimit`）。
-private enum SearchLayout {
+/// `hitTarget` 供搜索头/历史胶囊复用（U12：可点控件 44pt 命中区）。
+enum SearchLayout {
     static let suggestionMaxHeight: CGFloat = 330
     static let rowHeight: CGFloat = 44
+    static let hitTarget: CGFloat = 44
     static let skeletonRows = 5
 }

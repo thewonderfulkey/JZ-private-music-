@@ -3,6 +3,9 @@ import JZCore
 import JZDomain
 import JZUI
 
+/// 播放诊断页（U66：v3 新页，B 结构保持 + 套旧版/全站视觉：大标题 34、纸底、卡片、等宽数字）。
+/// 标识不变：`screen.playbackDiagnostics` 仍在说明文案上；`diagnostics.*` 全部保留。
+/// 导航栏只留返回（大标题在页面内 34，与设置/关于/识曲一致），避免与页内标题重复。
 @MainActor
 public struct PlaybackDiagnosticsScreen: View {
     private let model: PlaybackDiagnosticsModel
@@ -14,15 +17,29 @@ public struct PlaybackDiagnosticsScreen: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
+                Text("播放诊断")
+                    .font(Typography.pageTitle)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("screen.playbackDiagnostics.title")
                 summaryCard
                 entriesSection
             }
             .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.l)
+            .padding(.top, Spacing.s)
+            .padding(.bottom, Spacing.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Palette.background.ignoresSafeArea())
         .navigationTitle("播放诊断")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Color.clear
+                    .frame(width: Spacing.xs, height: Spacing.xs)
+                    .accessibilityHidden(true)
+            }
+        }
         .task { await model.refresh() }
     }
 
@@ -40,6 +57,7 @@ public struct PlaybackDiagnosticsScreen: View {
                 .accessibilityIdentifier("diagnostics.count")
             Text("上次启动停在：\(model.lastLaunchText)")
                 .font(Typography.body)
+                .monospacedDigit()
                 .foregroundStyle(Palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("diagnostics.lastLaunch")
@@ -52,23 +70,27 @@ public struct PlaybackDiagnosticsScreen: View {
     }
 
     private var copyButton: some View {
+        // U12：44pt 高命中区；图标纯装饰隐藏，标签由按钮文字承担（复制全部 / 已复制）。
         Button {
             Task { await model.copyAll() }
         } label: {
             HStack(spacing: Spacing.xs) {
                 Image(systemName: model.copied ? "checkmark" : "doc.on.doc")
+                    .accessibilityHidden(true)
                 Text(model.copied ? "已复制" : "复制全部")
             }
             .font(Typography.body)
             .foregroundStyle(Palette.onAccent)
             .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
+            .frame(minHeight: DiagnosticsMetrics.actionHitHeight)
             .background(Palette.accentFill)
             .clipShape(Capsule())
+            .contentShape(Capsule())
             .opacity(model.entries.isEmpty ? 0.4 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(model.entries.isEmpty)
+        .accessibilityHint("把全部记录复制到剪贴板")
         .accessibilityIdentifier("diagnostics.copy")
     }
 
@@ -77,6 +99,7 @@ public struct PlaybackDiagnosticsScreen: View {
             Text("最近记录（新的在上）")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("diagnostics.section.entries")
             if model.entries.isEmpty {
                 emptyState
@@ -114,4 +137,9 @@ public struct PlaybackDiagnosticsScreen: View {
             }
         }
     }
+}
+
+/// 播放诊断页尺寸常量（U12：主操作 44pt 高；旧版弹层主按钮同高）。
+private enum DiagnosticsMetrics {
+    static let actionHitHeight: CGFloat = 44
 }

@@ -286,3 +286,108 @@ private extension XCUIElement {
         return !exists
     }
 }
+
+/// U52：收藏页滚动位置记忆（旧版 `LibraryView` 的 `favorites.scroll.anchor`）。
+/// 用 DEBUG + JZ_DEMO 测试缝（`JZ_DEMO_FAVORITES_RESET/SEED`）铺 30 首演示收藏，页面结构/滚动行为都走产品路径；
+/// tearDown 用 RESET 把演示收藏清掉，避免污染其它用例。
+final class FavoritesScrollMemoryUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        super.setUp()
+        app = launch(reset: true, seed: 30)
+    }
+
+    override func tearDown() {
+        app?.terminate()
+        app = nil
+        // 清掉本用例的 30 首种子收藏（失败也要清，避免后续用例看到 30 条收藏）。
+        let cleanup = launch(reset: true, seed: nil)
+        cleanup.buttons["tab.favorites"].tap()
+        let count = cleanup.staticTexts["favorites.count"]
+        _ = count.waitForExistence(timeout: 15)
+        _ = waitUntil(timeout: 15) { count.exists && count.label.contains("0 首") }
+        cleanup.terminate()
+        super.tearDown()
+    }
+
+    func testFavoritesRestoresScrollAnchorAfterTabSwitch() {
+        app.buttons["tab.favorites"].tap()
+        let count = app.staticTexts["favorites.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 15), "收藏页没有首数")
+        XCTAssertTrue(waitUntil(timeout: 15) { count.exists && count.label.contains("30 首") },
+                      "演示收藏未就绪（应 30 首），实际：\(count.exists ? count.label : "不存在")")
+        XCTAssertTrue(app.buttons["favorites.row"].firstMatch.waitForExistence(timeout: 10),
+                      "收藏行没渲染")
+
+        guard let initialTop = topVisibleRowLabel() else {
+            XCTFail("找不到可见收藏行")
+            return
+        }
+        // 多划几屏，让最上面那首彻底离开视野。
+        for _ in 0..<3 {
+            app.swipeUp()
+        }
+        XCTAssertTrue(waitUntil(timeout: 6) {
+            guard let current = self.topVisibleRowLabel() else { return false }
+            return current != initialTop
+        }, "上滑后顶部收藏行没有变化（列表未滚动）")
+        guard let scrolledTop = topVisibleRowLabel() else {
+            XCTFail("上滑后找不到可见收藏行")
+            return
+        }
+        XCTAssertFalse(row(containing: initialTop).isHittable,
+                       "上滑后第一首仍在可点区域（滚动距离不足）")
+
+        app.buttons["tab.discover"].tap()
+        XCTAssertTrue(app.staticTexts["screen.discover"].waitForExistence(timeout: 10), "没切到发现页")
+        app.buttons["tab.favorites"].tap()
+        XCTAssertTrue(count.waitForExistence(timeout: 10), "切回收藏页失败")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.row(containing: scrolledTop).exists && self.row(containing: scrolledTop).isHittable
+        }, "切回收藏页后没有恢复滚动位置（应能看到「\(scrolledTop)」）")
+        XCTAssertFalse(row(containing: initialTop).isHittable,
+                       "切回收藏页后滚回了顶部（第一首又出现在可点区域）")
+        XCTAssertEqual(topVisibleRowLabel(), scrolledTop,
+                       "切回收藏页后的顶部行不是上次停留的位置")
+    }
+
+    // MARK: - 帮助方法
+
+    private func launch(reset: Bool, seed: Int?) -> XCUIApplication {
+        let running = XCUIApplication()
+        running.launchEnvironment["JZ_DEMO"] = "1"
+        running.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+        if reset { running.launchEnvironment["JZ_DEMO_FAVORITES_RESET"] = "1" }
+        if let seed { running.launchEnvironment["JZ_DEMO_FAVORITES_SEED"] = String(seed) }
+        running.launch()
+        XCTAssertTrue(running.wait(for: .runningForeground, timeout: 20), "App 没在前台启动")
+        return running
+    }
+
+    private func row(containing text: String) -> XCUIElement {
+        let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                    "favorites.row", text)
+        return app.descendants(matching: .any).matching(predicate).firstMatch
+    }
+
+    /// 列表可见区最上面那一行：以搜索框底边为列表顶边，取可点且整行未越过顶边的最上面一行。
+    private func topVisibleRowLabel() -> String? {
+        let search = app.textFields["favorites.search"]
+        let listTop = search.exists ? search.frame.maxY : CGFloat(0)
+        let rows = app.buttons.matching(identifier: "favorites.row").allElementsBoundByIndex
+            .filter { $0.exists && $0.isHittable && $0.frame.minY >= listTop - 1 }
+            .sorted { $0.frame.minY < $1.frame.minY }
+        return rows.first?.label
+    }
+
+    private func waitUntil(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return condition()
+    }
+}

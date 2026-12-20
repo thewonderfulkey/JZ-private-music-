@@ -112,19 +112,23 @@ public struct StorageAuditSheet: View {
             ForEach(StorageAuditCategory.allCases, id: \.rawValue) { category in
                 garbageRow(category)
             }
+            // U59/U70：清理是不可逆危险动作（旧版 role: .destructive）→ 红字 + 红 10% 底（与设置清空胶囊同令牌）。
             Button {
                 asksClean = true
             } label: {
-                Text("清理")
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.surface)
-                    .padding(.horizontal, Spacing.l)
-                    .padding(.vertical, Spacing.s)
-                    .background(Palette.accent)
-                    .clipShape(Capsule())
-                    .opacity(model.audit.isEmpty ? 0.4 : 1)
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: "trash")
+                    Text("清理")
+                }
+                .font(Typography.body.weight(.semibold))
+                .foregroundStyle(Palette.danger)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .background(Capsule().fill(Palette.danger.opacity(0.10)))
+                .overlay(Capsule().strokeBorder(Palette.danger.opacity(0.25), lineWidth: 0.5))
+                .opacity(model.audit.isEmpty ? 0.4 : 1)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(model.audit.isEmpty)
             .accessibilityIdentifier("audit.clean")
         }

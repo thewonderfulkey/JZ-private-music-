@@ -20,18 +20,27 @@ struct SearchHistoryChips: View {
     private let columns = [GridItem(.adaptive(minimum: 88), spacing: Spacing.s)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack {
+        // 标题行含 44pt 高的「清空」命中框，行距收紧（视觉上标题与胶囊间距与旧版接近）；胶囊行距 0（胶囊在 44 框内居中）。
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.s) {
                 Text("最近搜索")
                     .font(Typography.caption)
                     .foregroundStyle(Palette.secondaryText)
-                Spacer()
-                Button("清空", action: onClear)
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityIdentifier("search.history.clear")
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Spacing.s)
+                Button(action: onClear) {
+                    Text("清空")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .padding(.horizontal, Spacing.xs)
+                        .frame(minWidth: SearchLayout.hitTarget, minHeight: SearchLayout.hitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.jzPress)
+                .accessibilityHint("清空全部最近搜索")
+                .accessibilityIdentifier("search.history.clear")
             }
-            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.s) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
                 ForEach(Array(history.enumerated()), id: \.offset) { _, keyword in
                     Button {
                         onPick(keyword)
@@ -44,8 +53,11 @@ struct SearchHistoryChips: View {
                             .padding(.vertical, Spacing.s)
                             .background(Palette.surface)
                             .clipShape(Capsule())
+                            .frame(minWidth: SearchLayout.hitTarget, minHeight: SearchLayout.hitTarget)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
+                    .accessibilityHint("重新搜索这个词")
                     .accessibilityIdentifier("search.history.chip")
                 }
             }

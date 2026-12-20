@@ -2,6 +2,8 @@ import SwiftUI
 import JZCore
 import JZUI
 
+/// 更多菜单（U47/U68）：保留自绘 sheet、全部 `sheet.more.*` 标识与 onDismiss→runPending 转场。
+/// 标题固定、菜单项可滚：心动模式 6 项在 medium detent 下完整可见/可点，小屏或大字号可滚。
 @MainActor
 struct MoreMenu: View {
     private let model: PlayerModel
@@ -28,65 +30,74 @@ struct MoreMenu: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.l) {
+        VStack(alignment: .leading, spacing: 0) {
             header
-            ShareLink(item: model.shareText) {
-                menuLabel(symbol: "square.and.arrow.up", title: "分享")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sheet.more.share")
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.l)
+                .padding(.bottom, Spacing.s)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    ShareLink(item: model.shareText) {
+                        menuLabel(symbol: "square.and.arrow.up", title: "分享")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("sheet.more.share")
 
-            Button {
-                onDownload()
-            } label: {
-                menuLabel(symbol: "arrow.down.circle", title: "下载")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sheet.more.download")
+                    Button {
+                        onDownload()
+                    } label: {
+                        menuLabel(symbol: "arrow.down.circle", title: "下载")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("sheet.more.download")
 
-            Button {
-                onSource()
-            } label: {
-                menuLabel(symbol: "waveform", title: "音源详情")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sheet.more.source")
+                    Button {
+                        onSource()
+                    } label: {
+                        menuLabel(symbol: "waveform", title: "音源详情")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("sheet.more.source")
 
-            Button {
-                guard let keyword = model.artistKeyword else { return }
-                onArtist(keyword)
-            } label: {
-                menuLabel(symbol: "person.crop.circle", title: "查看歌手")
-            }
-            .buttonStyle(.plain)
-            .disabled(model.artistKeyword == nil)
-            .accessibilityIdentifier("sheet.more.artist")
+                    Button {
+                        guard let keyword = model.artistKeyword else { return }
+                        onArtist(keyword)
+                    } label: {
+                        menuLabel(symbol: "person.crop.circle", title: "查看歌手")
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.artistKeyword == nil)
+                    .accessibilityIdentifier("sheet.more.artist")
 
-            Button {
-                dismiss()
-                onRetryResolve()
-            } label: {
-                menuLabel(symbol: "arrow.clockwise", title: "重新解析")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sheet.more.retry")
+                    Button {
+                        dismiss()
+                        onRetryResolve()
+                    } label: {
+                        menuLabel(symbol: "arrow.clockwise", title: "重新解析")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("sheet.more.retry")
 
-            // FR-PLAY-017：不感兴趣只在心动模式（且当前有曲）出现；其余模式菜单保持原样。
-            if model.mode == .heartbeat, model.current != nil {
-                Button(role: .destructive) {
-                    dismiss()
-                    onDislike()
-                } label: {
-                    menuLabel(symbol: "hand.thumbsdown",
-                              title: HeartbeatCopy.moreMenuDislike)
+                    // FR-PLAY-017：不感兴趣只在心动模式（且当前有曲）出现；其余模式菜单保持原样。
+                    if model.mode == .heartbeat, model.current != nil {
+                        Button(role: .destructive) {
+                            dismiss()
+                            onDislike()
+                        } label: {
+                            menuLabel(symbol: "hand.thumbsdown",
+                                      title: HeartbeatCopy.moreMenuDislike)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("sheet.more.dislike")
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("sheet.more.dislike")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.s)
+                .padding(.bottom, Spacing.l)
             }
-
-            Spacer(minLength: 0)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(Spacing.l)
     }
 
     private var header: some View {

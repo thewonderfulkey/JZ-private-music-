@@ -38,6 +38,7 @@ struct DiscoverHomeModuleView: View {
                 meta: DiscoverCopy.kuwoHotSource,
                 viewAllIdentifier: "discover.viewAll.kuwoHot",
                 rowIdentifier: "discover.kuwoHot.row",
+                pagerIdentifier: "discover.kuwoHot.pager",
                 songs: page.songs,
                 limit: DiscoverLimits.kuwoHotModule,
                 player: player
@@ -50,6 +51,7 @@ struct DiscoverHomeModuleView: View {
                 meta: DiscoverCopy.neteaseHotSource,
                 viewAllIdentifier: "discover.viewAll.neteaseHot",
                 rowIdentifier: "discover.neteaseHot.row",
+                pagerIdentifier: "discover.neteaseHot.pager",
                 songs: page.songs,
                 limit: DiscoverLimits.neteaseHotModule,
                 player: player
@@ -206,14 +208,16 @@ struct DiscoverHomeNewReleasesSection: View {
 
 // MARK: - 榜单模块（酷我热歌 / 网易热歌共用一套组件，FR-HOME-006）
 
-/// 榜单模块共用组件：标题 + 真实来源 meta + 「查看全部」目标 + 21 行官方 rank（原序，rank=index+1）+
-/// 点行整列队列（`origin: .chart`）。酷我/网易只换 title/meta/identifier/destination，不复制两套。
+/// 榜单模块共用组件：标题 + 真实来源 meta + 「查看全部」目标 + 3 行/页分页（旧版节奏）+ 圆点；
+/// 官方 rank 仍按整列原序（rank=index+1），点行仍是整列队列（`origin: .chart`，不是当前页 3 首）。
+/// 酷我/网易只换 title/meta/identifier/destination，不复制两套。
 @MainActor
 struct DiscoverHomeChartSection<Destination: View>: View {
     let title: String
     let meta: String
     let viewAllIdentifier: String
     let rowIdentifier: String
+    let pagerIdentifier: String
     let songs: [DisplayedTrack]
     let limit: Int
     let player: PlayerModel
@@ -223,6 +227,7 @@ struct DiscoverHomeChartSection<Destination: View>: View {
          meta: String,
          viewAllIdentifier: String,
          rowIdentifier: String,
+         pagerIdentifier: String,
          songs: [DisplayedTrack],
          limit: Int,
          player: PlayerModel,
@@ -231,6 +236,7 @@ struct DiscoverHomeChartSection<Destination: View>: View {
         self.meta = meta
         self.viewAllIdentifier = viewAllIdentifier
         self.rowIdentifier = rowIdentifier
+        self.pagerIdentifier = pagerIdentifier
         self.songs = songs
         self.limit = limit
         self.player = player
@@ -247,25 +253,34 @@ struct DiscoverHomeChartSection<Destination: View>: View {
                                viewAllIdentifier: viewAllIdentifier) {
                 destination()
             }
-            VStack(spacing: 0) {
-                ForEach(Array(shown.enumerated()), id: \.offset) { index, track in
-                    Button {
-                        Task { await player.play(from: shown, tapped: track.id, origin: .chart) }
-                    } label: {
-                        DiscoverHomeChartRow(rank: index + 1, track: track)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier(rowIdentifier)
-                    .accessibilityLabel(DiscoverCopy.chartRowLabel(rank: index + 1,
-                                                                   title: track.title,
-                                                                   artist: track.artistLine))
+            DiscoverPagedRows(count: shown.count,
+                              rowHeight: DiscoverHomeMetrics.chartRowHeight,
+                              pagerIdentifier: pagerIdentifier) { index in
+                row(index)
+            }
+        }
+    }
+
+    /// 单行：队列 = 整列 `shown`（21 首），当前项 = 点中的那一首；rank 仍按整列下标（官方原名次）。
+    private func row(_ index: Int) -> some View {
+        let track = shown[index]
+        return Button {
+            Task { await player.play(from: shown, tapped: track.id, origin: .chart) }
+        } label: {
+            DiscoverHomeChartRow(rank: index + 1, track: track)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(rowIdentifier)
+        .accessibilityLabel(DiscoverCopy.chartRowLabel(rank: index + 1,
+                                                       title: track.title,
+                                                       artist: track.artistLine))
+        .padding(.horizontal, Spacing.l)
+        .overlay(alignment: .bottom) {
+            if index < shown.count - 1 {
+                Divider()
+                    .overlay(Palette.secondaryText.opacity(0.18))
                     .padding(.horizontal, Spacing.l)
-                    if index < shown.count - 1 {
-                        Divider()
-                            .overlay(Palette.secondaryText.opacity(0.18))
-                            .padding(.horizontal, Spacing.l)
-                    }
-                }
+                    .allowsHitTesting(false)
             }
         }
     }

@@ -1,7 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import JZCore
-import JZDomain
 import JZUI
 
 public extension View {
@@ -26,9 +25,7 @@ private struct DownloadPanelContainer<Content: View>: View {
     var body: some View {
         content
             .overlay {
-                if model.isPanelPresented {
-                    DownloadPanelPresentation(model: model)
-                }
+                DownloadPanelLayer(model: model)
             }
     }
 }
@@ -41,9 +38,7 @@ private struct DownloadOverlayContainer<Content: View>: View {
     var body: some View {
         content
             .overlay {
-                if isEnabled && model.isPanelPresented {
-                    DownloadPanelPresentation(model: model)
-                }
+                DownloadPanelLayer(model: model, isEnabled: isEnabled)
             }
             .fileImporter(isPresented: $model.isPickingFolder,
                           allowedContentTypes: [.folder]) { result in
@@ -57,21 +52,56 @@ private struct DownloadOverlayContainer<Content: View>: View {
     }
 }
 
-private struct DownloadPanelPresentation: View {
+/// 底部 overlay 的呈现/收起（U60）：层常驻，内部按 `isShown` 条件插入遮罩与面板并挂过渡。
+/// - 正常：遮罩淡入淡出 + 卡片自底部 spring（复用 `MotionPolicies.panelSwap*`）；
+/// - Reduce Motion：只淡入淡出（`MotionPolicies.reduceMotionFade`），无位移、无 spring。
+@MainActor
+private struct DownloadPanelLayer: View {
     let model: DownloadModel
+    let isEnabled: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(model: DownloadModel, isEnabled: Bool = true) {
+        self.model = model
+        self.isEnabled = isEnabled
+    }
+
+    private var isShown: Bool { isEnabled && model.isPanelPresented }
 
     var body: some View {
         ZStack {
-            // U68：遮罩统一 0.45。
-            Color.black.opacity(0.45)
-                .ignoresSafeArea()
-                .onTapGesture { model.closePanel() }
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                DownloadPanel(model: model)
-                    .padding(.horizontal, Spacing.l)
-                    .padding(.bottom, Spacing.l)
+            if isShown {
+                // U68：遮罩统一 0.45。
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+                    .onTapGesture { model.closePanel() }
+                    .transition(.opacity)
+            }
+            if isShown {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    DownloadPanel(model: model)
+                        .padding(.horizontal, Spacing.l)
+                        .padding(.bottom, Spacing.l)
+                }
+                .transition(cardTransition)
             }
         }
+        .animation(reduceMotion ? reducedMotionAnimation : panelAnimation, value: isShown)
+        .allowsHitTesting(isShown)
+    }
+
+    private var cardTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
+    }
+
+    private var panelAnimation: Animation {
+        .spring(response: MotionPolicies.panelSwapResponse,
+                dampingFraction: MotionPolicies.panelSwapDamping)
+    }
+
+    private var reducedMotionAnimation: Animation {
+        .easeOut(duration: MotionPolicies.reduceMotionFade)
     }
 }

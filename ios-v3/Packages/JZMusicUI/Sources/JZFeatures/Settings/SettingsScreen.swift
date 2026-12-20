@@ -28,6 +28,7 @@ public struct SettingsScreen: View {
                 Text("设置")
                     .font(Typography.pageTitle)
                     .foregroundStyle(Palette.primaryText)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("screen.settings")
                 SettingsAppearanceSection(model: model)
                 SettingsPlaySection(model: model, diagnostics: diagnostics)

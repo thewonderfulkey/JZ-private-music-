@@ -47,15 +47,23 @@ struct PlayerScreen: View {
                     .presentationBackground(Palette.background)
             }
             .sheet(isPresented: $showsSource) {
+                // U47/U68：音源详情按旧版设计（medium/large）+ 拖动条 + 纸底；6 行信息在 medium 下完整可见、可滚。
                 SourceSheet(model: model)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Palette.background)
             }
             .sheet(isPresented: $showsMore, onDismiss: runPending) {
+                // U47/U68：保留自绘更多菜单与 onDismiss→runPending 转场；medium/large + 拖动条 + 纸底（近似旧版小弹层）。
                 MoreMenu(model: model,
                          onArtist: { keyword in queue(.artist(keyword)) },
                          onRetryResolve: retryResolve,
                          onDownload: { queue(.download) },
                          onSource: { queue(.source) },
                          onDislike: { Task { await model.dislikeCurrent() } })
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Palette.background)
             }
             .downloadPanelOverlay(model: downloads)
             .preferredColorScheme(.dark)

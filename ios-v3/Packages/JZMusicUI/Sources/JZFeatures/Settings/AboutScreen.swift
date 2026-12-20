@@ -50,9 +50,11 @@ public struct AboutScreen: View {
                         .font(Typography.largeSymbol)
                         .foregroundStyle(Palette.onAccent)
                 }
+                .accessibilityHidden(true)
             Text("JZ 音乐")
                 .font(Typography.pageTitle)
                 .foregroundStyle(Palette.primaryText)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("screen.about")
             Text("版本 \(model.appVersion.display)")
                 .font(Typography.caption)
@@ -95,22 +97,12 @@ public struct AboutScreen: View {
         }
     }
 
-    // MARK: - 5. 诊断与反馈（导出诊断 CTA + 结果）
+    // MARK: - 5. 诊断与反馈（导出诊断 CTA + 结果；与其它节共用 cardSection 卡片版式）
 
     private var feedbackSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(AboutCopy.sectionFeedback)
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityIdentifier("about.section.feedback")
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                diagnosticsBlock
-                feedbackBlock
-            }
-            .padding(Spacing.m)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+        cardSection(title: AboutCopy.sectionFeedback, identifier: "about.section.feedback") {
+            diagnosticsBlock
+            feedbackBlock
         }
     }
 
@@ -119,10 +111,12 @@ public struct AboutScreen: View {
             Text(AboutCopy.sectionDiagnostics)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("about.section.diagnostics")
             Text("诊断记录 \(diagnostics.entryCount) 条")
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
+                .monospacedDigit()
                 .accessibilityIdentifier("about.diagnostics")
             Text(AboutCopy.diagnosticsHint)
                 .font(Typography.caption)
@@ -149,25 +143,27 @@ public struct AboutScreen: View {
     }
 
     private var exportButton: some View {
+        // U12：整宽主按钮 44pt 高（旧版弹层主按钮 44）；图标纯装饰隐藏，标签由按钮文字承担。
         Button {
             Task { await model.exportDiagnostics() }
         } label: {
             HStack(spacing: Spacing.xs) {
                 Image(systemName: "square.and.arrow.up")
                     .font(Typography.body)
+                    .accessibilityHidden(true)
                 Text(AboutCopy.exportButtonTitle)
                     .font(Typography.body)
             }
             .foregroundStyle(Palette.onAccent)
             .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: AboutMetrics.actionHitHeight)
             .background(Palette.accentFill)
             .clipShape(Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(model.isExportingDiagnostics)
+        .accessibilityHint("生成诊断文件并显示保存位置")
         .accessibilityIdentifier("about.exportDiagnostics")
     }
 
@@ -201,6 +197,7 @@ public struct AboutScreen: View {
             Text(title)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(identifier)
             VStack(alignment: .leading, spacing: Spacing.m) {
                 content()
@@ -218,6 +215,7 @@ public struct AboutScreen: View {
                 .fill(Palette.accent)
                 .frame(width: 6, height: 6)
                 .padding(.top, 6)
+                .accessibilityHidden(true)
             Text(text)
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
@@ -225,4 +223,9 @@ public struct AboutScreen: View {
                 .accessibilityIdentifier(identifier)
         }
     }
+}
+
+/// 关于页尺寸常量（U12：主操作 44pt 高；旧版弹层主按钮同高）。
+private enum AboutMetrics {
+    static let actionHitHeight: CGFloat = 44
 }

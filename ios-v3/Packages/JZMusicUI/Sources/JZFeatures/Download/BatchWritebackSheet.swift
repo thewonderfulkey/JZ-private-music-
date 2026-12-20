@@ -68,6 +68,11 @@ public struct BatchWritebackSheet: View {
                 }
             }
         }
+        // U59：进度块收进纸面卡片（旧版 Form 分组；进度条/文字/停止都在同一张卡里）。
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
     }
 
     private var fraction: Double {
@@ -97,15 +102,40 @@ public struct BatchWritebackSheet: View {
                     .foregroundStyle(Palette.secondaryText)
                     .accessibilityIdentifier("batchWriteback.stopped")
             }
-            Text(report.summary)
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityIdentifier("batchWriteback.report")
+            // U59：结果卡按 `report.isSuccess`（Domain 真值）给 ✓/警告图标；不新算成功口径。
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Image(systemName: report.isSuccess ? "checkmark.circle.fill"
+                                                   : "exclamationmark.triangle.fill")
+                    .font(Typography.body)
+                    .foregroundStyle(report.isSuccess ? Palette.accent : Palette.warning)
+                    .accessibilityHidden(true)
+                Text(report.summary)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityIdentifier("batchWriteback.report")
+                Spacer(minLength: 0)
+            }
+            .padding(Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+
             ForEach(report.failed, id: \.trackID) { failure in
-                Text(FailureCopy.message(for: failure.failure))
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityIdentifier("batchWriteback.failure")
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.warning)
+                        .accessibilityHidden(true)
+                    Text(FailureCopy.message(for: failure.failure))
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.primaryText)
+                        .accessibilityIdentifier("batchWriteback.failure")
+                    Spacer(minLength: 0)
+                }
+                .padding(Spacing.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.row))
             }
         }
     }

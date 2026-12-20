@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import JZCore
 import JZDomain
@@ -18,6 +19,10 @@ public struct FavoritesScreen: View {
 
     @State private var query = ""
     @State private var locator = JZListLocator()
+    /// U52：滚动位置记忆（旧版 `LibraryView` 同款 `favorites.scroll.anchor` + `scrollPosition(id:)`）。
+    @State private var scrollTarget: String?
+    @SceneStorage("favorites.scroll.anchor") private var savedAnchor: String = ""
+    @State private var didRestore = false
 
     public init(model: FavoriteModel,
                 downloads: DownloadModel? = nil,
@@ -37,7 +42,7 @@ public struct FavoritesScreen: View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
                 header(proxy: proxy)
-                content
+                content(proxy: proxy)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(Palette.background.ignoresSafeArea())
@@ -149,38 +154,61 @@ public struct FavoritesScreen: View {
     // MARK: - 列表 / 空态
 
     @ViewBuilder
-    private var content: some View {
+    private func content(proxy: ScrollViewProxy) -> some View {
         if model.entries.isEmpty {
             emptyState
         } else if filtered.isEmpty {
             noMatchState
         } else {
-            songList
+            songList(proxy: proxy, visible: filtered)
         }
     }
 
-    private var songList: some View {
-        let visible = filtered
-        return List {
-            ForEach(visible) { track in
-                SongRow(track: track,
-                        identifier: "favorites.row",
-                        isFavorite: model.isFavorite(track.id),
-                        favoriteIdentifier: "favorites.row.favorite",
-                        onToggleFavorite: { Task { await model.toggle(track) } },
-                        onTap: { onSelect(visible, track.id) })
-                    .jzLocatedFlash(active: locator.isHighlighted(track.id))
-                    .contextMenu {
-                        if let downloads {
-                            Button("下载") { downloads.open(track: track) }
-                                .accessibilityIdentifier("favorites.row.download")
+    /// 旧版 `LibraryView` 同款：`ScrollView + LazyVStack + scrollTargetLayout`（List 不支持
+    /// `scrollPosition(id:)` 的读写回写），`.id(track.id.key)` 作为滚动锚点。
+    private func songList(proxy: ScrollViewProxy, visible: [DisplayedTrack]) -> some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(visible) { track in
+                    SongRow(track: track,
+                            identifier: "favorites.row",
+                            isFavorite: model.isFavorite(track.id),
+                            favoriteIdentifier: "favorites.row.favorite",
+                            onToggleFavorite: { Task { await model.toggle(track) } },
+                            onTap: { onSelect(visible, track.id) })
+                        .padding(.horizontal, Spacing.l)
+                        .jzLocatedFlash(active: locator.isHighlighted(track.id))
+                        .contextMenu {
+                            if let downloads {
+                                Button("下载") { downloads.open(track: track) }
+                                    .accessibilityIdentifier("favorites.row.download")
+                            }
                         }
-                    }
-                    .id(track.id.key)
+                        .id(track.id.key)
+                }
             }
+            .scrollTargetLayout()
         }
-        .listStyle(.plain)
-        .jzListBackground()
+        .scrollIndicators(.hidden)
+        .scrollPosition(id: $scrollTarget, anchor: .top)
+        .onAppear { restoreScroll(in: visible, proxy: proxy) }
+        .onChange(of: scrollTarget) { _, newValue in
+            guard let newValue, !newValue.isEmpty else { return }
+            savedAnchor = newValue
+        }
+    }
+
+    /// U52：回到收藏页时把上次最上方那首滚回顶部；锚点已不在当前可见列（被搜索挡住/取消收藏）则不动。
+    private func restoreScroll(in visible: [DisplayedTrack], proxy: ScrollViewProxy) {
+        guard !didRestore else { return }
+        didRestore = true
+        let anchor = savedAnchor
+        guard !anchor.isEmpty,
+              visible.contains(where: { $0.id.key == anchor }) else { return }
+        scrollTarget = anchor
+        DispatchQueue.main.async {
+            proxy.scrollTo(anchor, anchor: .top)
+        }
     }
 
     private var emptyState: some View {

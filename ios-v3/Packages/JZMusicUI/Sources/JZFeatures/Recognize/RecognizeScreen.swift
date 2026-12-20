@@ -99,15 +99,19 @@ public struct RecognizeScreen: View {
                 .accessibilityIdentifier("recognize.duration.\(seconds)")
             }
         } label: {
+            // U61：旧版右上「听 N 秒」= footnote(13) + 小箭头；U12：整块命中区 44pt。
             HStack(spacing: Spacing.xs) {
                 Text(RecognizeCopy.durationMenu(model.recognizeSeconds))
-                    .font(Typography.subtitle)
+                    .font(Typography.caption)
                 Image(systemName: "chevron.down")
-                    .font(Typography.micro)
+                    .font(Typography.micro.weight(.semibold))
                     .accessibilityHidden(true)
             }
             .foregroundStyle(Palette.accent)
+            .frame(minHeight: RecognizeRowStyle.hitTarget)
+            .contentShape(Rectangle())
         }
+        .accessibilityHint(Text(RecognizeA11y.durationMenuHint))
         .accessibilityIdentifier("recognize.duration.menu")
         .disabled(model.isBusy)
     }
@@ -134,11 +138,14 @@ public struct RecognizeScreen: View {
     // MARK: - 状态文案 + 重试/去设置
 
     private var statusBlock: some View {
-        VStack(spacing: Spacing.s) {
+        // U61：旧版 phaseText = 标题 title3 + 详情 subheadline + 文字重试（标题/详情间距 4，按钮上距 8）。
+        // 无权限是 v3 新增：主操作「去设置」用朱砂胶囊，重试保持文字按钮（旧版口径，不出现两个主按钮）。
+        VStack(spacing: Spacing.xs) {
             Text(model.statusTitle)
                 .font(Typography.sectionTitle)
                 .foregroundStyle(Palette.primaryText)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("recognize.status.title")
             if let detail = statusDetailText {
                 Text(detail)
@@ -151,17 +158,19 @@ public struct RecognizeScreen: View {
             if let retryTitle = model.retryButtonTitle {
                 HStack(spacing: Spacing.s) {
                     if model.showsOpenSettings {
-                        actionPill(FailureCopy.recognizeOpenSettings, primary: true,
-                                   identifier: "recognize.openSettings") {
+                        primaryAction(FailureCopy.recognizeOpenSettings,
+                                      identifier: "recognize.openSettings",
+                                      hint: RecognizeA11y.openSettingsHint) {
                             Task { await model.openSettings() }
                         }
                     }
-                    actionPill(retryTitle, primary: !model.showsOpenSettings,
-                               identifier: "recognize.retry") {
+                    secondaryAction(retryTitle,
+                                    identifier: "recognize.retry",
+                                    hint: RecognizeA11y.retryHint) {
                         Task { await model.start() }
                     }
                 }
-                .padding(.top, Spacing.xs)
+                .padding(.top, Spacing.s)
             }
         }
         .frame(maxWidth: .infinity)
@@ -184,19 +193,37 @@ public struct RecognizeScreen: View {
         return "recognize.status.detail"
     }
 
-    private func actionPill(_ title: String, primary: Bool, identifier: String,
-                            action: @escaping () -> Void) -> some View {
+    /// 主操作（朱砂胶囊；旧版主按钮 44pt 高；U12 命中区 44pt）。
+    private func primaryAction(_ title: String, identifier: String, hint: String,
+                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(Typography.subtitle.weight(.semibold))
-                .foregroundStyle(primary ? Palette.onAccent : Palette.primaryText)
+                .foregroundStyle(Palette.onAccent)
                 .padding(.horizontal, Spacing.l)
-                .padding(.vertical, Spacing.s)
-                .background(primary ? Palette.accentFill : Palette.surface)
+                .frame(minHeight: RecognizeRowStyle.hitTarget)
+                .background(Palette.accentFill)
                 .clipShape(Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
+        .accessibilityHint(Text(hint))
+        .accessibilityIdentifier(identifier)
+    }
+
+    /// 文字操作（旧版 `retryMessage` 的「再听一次/再试一次」：subheadline semibold + 按压反馈；U12 命中区 44pt）。
+    private func secondaryAction(_ title: String, identifier: String, hint: String,
+                                 action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typography.subtitle.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, Spacing.m)
+                .frame(minHeight: RecognizeRowStyle.hitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityHint(Text(hint))
         .accessibilityIdentifier(identifier)
     }
 

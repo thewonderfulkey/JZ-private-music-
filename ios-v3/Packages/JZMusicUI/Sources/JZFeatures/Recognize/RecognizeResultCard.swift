@@ -45,14 +45,26 @@ struct RecognizeResultCard: View {
         .accessibilityIdentifier("recognize.result.card")
     }
 
-    // MARK: - 封面（无 main / 无封面时 RemoteImage 自己的占位）
+    // MARK: - 封面（U61：64 / 圆角 8；无封面时纸底占位 + 音符，不在 surface 卡片上隐形）
 
     private var artwork: some View {
-        RemoteImage(urlString: coverURL)
-            .frame(width: RecognizeCardStyle.artworkSide,
-                   height: RecognizeCardStyle.artworkSide)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
-            .accessibilityHidden(true)
+        ZStack {
+            RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                .fill(Palette.background)
+            if let coverURL = self.coverURL, !coverURL.isEmpty {
+                RemoteImage(urlString: coverURL, contentMode: .fill)
+            } else {
+                Image(systemName: "music.note")
+                    .font(Typography.sectionTitle)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+        }
+        .frame(width: RecognizeCardStyle.artworkSide,
+               height: RecognizeCardStyle.artworkSide)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+            .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
+        .accessibilityHidden(true)
     }
 
     // MARK: - 文本：标题 + 徽标 + 歌手 + 专辑（空则不显示）
@@ -108,11 +120,12 @@ struct RecognizeResultCard: View {
             Image(systemName: "play.circle.fill")
                 .font(Typography.cardPlaySymbol)
                 .foregroundStyle(Palette.accent)
-                .frame(width: 44, height: 44)
+                .frame(width: RecognizeRowStyle.hitTarget, height: RecognizeRowStyle.hitTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.jzPress)
         .accessibilityLabel(RecognizeCopy.playAccessibility)
+        .accessibilityHint(Text(RecognizeA11y.playMainHint))
         .accessibilityIdentifier("recognize.result.play")
     }
 

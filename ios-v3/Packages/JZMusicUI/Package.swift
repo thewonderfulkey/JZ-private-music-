@@ -12,19 +12,15 @@ let package = Package(
         .package(path: "../JZCoreKit"),
     ],
     targets: [
-        // 测试包（v2.5.1 build 3）：定义 `JZ_UI_TUNING` 才编译「UI 调参」入口与 ui-tuning.json 读写。
-        // 正式包前移除两处 `.define("JZ_UI_TUNING")`（见 docs/dev/v3-UI-plan.md §3）。
+        // 正式包（v2.5.2 build 4）：UI 调参开关已在正式包前移除（JZ_UI_TUNING 0 处 define）；
+        // 调参入口/面板不编译，TuningStore 运行时不读写 ui-tuning.json（见 docs/dev/v3-UI-plan.md §3）。
         .target(name: "JZUI", dependencies: [
             .product(name: "JZCore", package: "JZCoreKit"),
-        ], swiftSettings: [
-            .define("JZ_UI_TUNING"),
         ]),
         .target(name: "JZFeatures", dependencies: [
             .product(name: "JZCore", package: "JZCoreKit"),
             .product(name: "JZDomain", package: "JZCoreKit"),
             "JZUI",
-        ], swiftSettings: [
-            .define("JZ_UI_TUNING"),
         ]),
     ],
     swiftLanguageModes: [.v5]

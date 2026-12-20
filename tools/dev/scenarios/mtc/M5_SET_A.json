@@ -52,7 +52,7 @@
   {"t": "sleep", "ms": 2000},
   {"t": "shot", "name": "m5set-05-about"},
   {"t": "expect_text", "text": "版本", "id": "about-version-label"},
-  {"t": "expect_text", "text": "2.5.0", "id": "about-version"},
+  {"t": "expect_text", "text": "2.5.2", "id": "about-version"},
   {"t": "expect_text", "text": "数据保留规则", "id": "about-retention"},
   {"t": "expect_text", "text": "覆盖安装", "id": "about-retention-install"},
   {"t": "expect_text", "text": "换新机", "id": "about-retention-uninstall"},

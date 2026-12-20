@@ -6,7 +6,8 @@ import JZUI
 /// 助眠页（FR-SLEEP-001~008；M7-S3）。
 ///
 /// 在发现页 NavigationStack 内推入：系统返回、底栏五格保留、歌曲迷你条由 Shell 隐藏。
-/// 结构：提示行 → 组合条 → 8 分类胶囊 → 2 列声音网格 → 页脚；底部 `safeAreaInset` 混音条（仅已开层时）。
+/// 结构（旧版 `SleepView` 同款）：组合条 → 8 分类胶囊 → 2 列声音网格 → 页脚；顶部错误胶囊为
+/// `ZStack` 顶对齐浮层；底部 `safeAreaInset` 混音条（仅已开层时）。区块间距 24 / 顶部 12（U63）。
 /// 只读 `SleepModel` 快照、只发命令；文案只引 `SleepCopy` / `FailureCopy`（`notice.message` 由引擎拼好）。
 @MainActor
 public struct SleepScreen: View {
@@ -24,8 +25,9 @@ public struct SleepScreen: View {
     }
 
     public var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             scrollContent
+            noticeOverlay
             if showsCustomTimer {
                 SleepCustomTimerDialog(model: model) {
                     showsCustomTimer = false
@@ -69,8 +71,8 @@ public struct SleepScreen: View {
 
     private var scrollContent: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                noticeSlot
+            // 旧版 `SleepView`：LazyVStack(spacing: 24)、顶部 12；区块顺序一致（U63）。
+            VStack(alignment: .leading, spacing: Spacing.xl) {
                 SleepPresetStrip(model: model) {
                     savePresetName = ""
                     showsSavePreset = true
@@ -81,7 +83,7 @@ public struct SleepScreen: View {
                 }
                 footer
             }
-            .padding(.top, Spacing.s)
+            .padding(.top, Spacing.m)
             .padding(.bottom, Spacing.xl)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -96,13 +98,16 @@ public struct SleepScreen: View {
         .accessibilityIdentifier("screen.sleep")
     }
 
+    /// 顶部错误胶囊（旧版 `SleepView.overlay(alignment: .top)`：顶部 12、居中、常驻至点掉）。
     @ViewBuilder
-    private var noticeSlot: some View {
+    private var noticeOverlay: some View {
         if let notice = model.snapshot.notice {
             SleepNoticeRow(notice: notice) {
                 Task { await model.dismissNotice() }
             }
             .padding(.horizontal, Spacing.l)
+            .padding(.top, Spacing.m)
+            .transition(.opacity)
         }
     }
 
@@ -120,7 +125,8 @@ public struct SleepScreen: View {
                 .accessibilityIdentifier("sleep.footer.downloaded")
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, Spacing.l)
+        .padding(.horizontal, Spacing.xl)
+        .padding(.top, Spacing.m)
     }
 
     // MARK: - 定时菜单 + 自定义定时

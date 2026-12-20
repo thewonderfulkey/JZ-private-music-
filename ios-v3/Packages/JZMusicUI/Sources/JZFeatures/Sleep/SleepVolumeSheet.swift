@@ -5,6 +5,8 @@ import JZUI
 
 /// 单条环境音的音量 / 下载弹层（220pt；点卡片名字打开，不直接下载）。
 ///
+/// 高度 220（U63 对齐旧版）：4 行 44 命中控件实测内容 207pt，在 220 内容区居中后上下各约 6.5pt，
+/// 滑杆/下载/开关层均可见可点（几何实测见 `SleepMetrics.volumeSheetHeight`）。
 /// 只读 `SleepModel` 快照：名字/英文名、音量滑杆与读数、下载状态与下载/删除、开关这一层。
 /// 文案来自 `SleepCopy`；下载/删除/开关层只转发命令，不改快照。
 @MainActor
@@ -33,6 +35,8 @@ struct SleepVolumeSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.background.ignoresSafeArea())
         .presentationDetents([.height(SleepMetrics.volumeSheetHeight)])
+        // U63：整张弹层统一纸底（与队列/音源/更多同一做法），不留下系统底色的上下条带。
+        .presentationBackground(Palette.background)
     }
 
     // MARK: - 标题行（中文名 / 英文名 / 完成）

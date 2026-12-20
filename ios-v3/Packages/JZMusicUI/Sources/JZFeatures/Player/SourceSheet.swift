@@ -3,6 +3,7 @@ import SwiftUI
 import JZCore
 import JZUI
 
+/// 音源详情（U47/U68）：标题固定、6 行只读信息可滚；无直链，无 resolved 时显示 FailureCopy.noSource。
 @MainActor
 struct SourceSheet: View {
     private let model: PlayerModel
@@ -13,18 +14,28 @@ struct SourceSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.l) {
+        VStack(alignment: .leading, spacing: 0) {
             header
-            if let audio = model.state.resolved {
-                infoRows(audio)
-            } else {
-                Text(FailureCopy.message(for: .noSource))
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.secondaryText)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.l)
+                .padding(.bottom, Spacing.s)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.l) {
+                    if let audio = model.state.resolved {
+                        infoRows(audio)
+                    } else {
+                        Text(FailureCopy.message(for: .noSource))
+                            .font(Typography.body)
+                            .foregroundStyle(Palette.secondaryText)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.s)
+                .padding(.bottom, Spacing.l)
             }
-            Spacer(minLength: 0)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(Spacing.l)
     }
 
     private var header: some View {

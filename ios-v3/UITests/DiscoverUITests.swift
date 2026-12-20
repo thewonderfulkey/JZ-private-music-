@@ -60,6 +60,7 @@ final class DiscoverUITests: XCTestCase {
         assertNoForbiddenModules()
 
         // 从顶到底滚动：记录各 section 首次出现顺序；同屏时按 frame.minY 断言 D-09 顺序。
+        // U25 榜单分页后页面变短（热歌/B 站各约 3 行高）：用小步拖动（约 1/8 屏）避免快速 swipeUp 跨过整个模块。
         var appearance: [String] = []
         for _ in 0..<44 {
             let byFrame = frameOrderedSections()
@@ -72,8 +73,7 @@ final class DiscoverUITests: XCTestCase {
             if appearance.contains("playlistSquare") && appearance.count == d09Order.count {
                 break
             }
-            app.swipeUp()
-            settle(0.45)
+            smallDrag(up: true)
         }
         XCTAssertEqual(appearance, d09Order,
                        "发现页数据 section 首次出现顺序应为 D-09（Banner → 歌手大全 → 最近播放 → 最新单曲 → 酷我热歌 → 网易热歌 → B 站榜 → 歌单广场），实际：\(appearance)")
@@ -275,15 +275,26 @@ final class DiscoverUITests: XCTestCase {
         attachScreen("发现-单块失败")
         retry.tap()
 
-        // 重试成功：失败行消失、21 行出现，且仍按官方名次排列。
+        // 重试成功：失败行消失、第 1 页 3 行按官方名次出现；翻到第 2 页出现第 4–6 名（含第 5 名）。
         XCTAssertTrue(failure.waitForNonExistence(timeout: 20), "点重试后失败行没消失")
-        let rows = waitForHomeRows("discover.kuwoHot.row", expected: 21, timeout: 25)
-        XCTAssertEqual(rows.count, 21, "重试恢复后酷我热歌模块应有 21 行，实际 \(rows.count)")
+        let firstPage = waitForHomeRows("discover.kuwoHot.row", expected: 3, timeout: 25)
+        XCTAssertEqual(firstPage.count, 3, "重试恢复后酷我热歌第 1 页应有 3 行，实际 \(firstPage.count)")
+        XCTAssertEqual(firstPage.map(\.label),
+                       ["第 1 名 Demo 热歌 001 Demo 歌手 1",
+                        "第 2 名 Demo 热歌 002 Demo 歌手 2",
+                        "第 3 名 Demo 热歌 003 Demo 歌手 3"],
+                       "重试恢复后酷我热歌第 1 页不是官方第 1–3 名，实际：\(firstPage.map(\.label))")
+        goToHomePage(1, rowIdentifier: "discover.kuwoHot.row",
+                     pagerIdentifier: "discover.kuwoHot.pager",
+                     pageAnchors: chartPageAnchors(prefix: "Demo 热歌", total: 21),
+                     maxTurns: 6)
+        let secondPage = waitForHomeRows("discover.kuwoHot.row", expected: 3, timeout: 20)
+        XCTAssertEqual(secondPage.count, 3, "翻到第 2 页后酷我热歌应有 3 行，实际 \(secondPage.count)")
+        let fifth = visibleHomeRow("discover.kuwoHot.row",
+                                   containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
+        XCTAssertTrue(fifth.exists, "重试恢复后没有官方第 5 名行")
         XCTAssertTrue(element("discover.section.kuwoHot").waitForExistence(timeout: 10),
                       "重试恢复后没有酷我热歌内容 section")
-        let fifth = element(identifier: "discover.kuwoHot.row",
-                            containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
-        XCTAssertTrue(fifth.exists, "重试恢复后没有官方第 5 名行")
         XCTAssertTrue(waitUntil(timeout: 6) { !self.element("discover.retry.kuwoHot").exists },
                       "重试恢复后仍残留重试按钮")
         attachScreen("发现-重试恢复")
@@ -293,20 +304,26 @@ final class DiscoverUITests: XCTestCase {
 
     func testTappingKuwoRowQueuesWholeColumn() {
         launch()
-        let rows = waitForHomeRows("discover.kuwoHot.row", expected: 21, timeout: 30)
-        XCTAssertEqual(rows.count, 21, "酷我热歌模块应有 21 行，实际 \(rows.count)")
 
-        // 官方名次不重排：按 frame.minY 排的第 i 行 = 第 i+1 名。
-        for (index, row) in rows.enumerated() {
-            let expectedLabel = "第 \(index + 1) 名 Demo 热歌 \(pad3(index + 1)) Demo 歌手 \(index + 1)"
-            XCTAssertEqual(row.label, expectedLabel,
-                           "第 \(index + 1) 行不是官方第 \(index + 1) 名（疑似重排/漏行），实际：\(row.label)")
-        }
+        // 首页分页：3 行/页 × 7 页 = 21 行；逐页核对官方名次（按 frame.minY 排，不重排/不漏行）。
+        let checked = assertHomeChartPages(
+            "discover.kuwoHot.row",
+            pagerIdentifier: "discover.kuwoHot.pager",
+            moduleName: "酷我热歌",
+            total: 21,
+            timeout: 30,
+            expectedLabel: { index in
+                "第 \(index + 1) 名 Demo 热歌 \(pad3(index + 1)) Demo 歌手 \(index + 1)"
+            })
+        XCTAssertEqual(checked, 21, "酷我热歌 7 页合计应核对到 21 行，实际 \(checked)")
 
-        // 点第 5 行（index 4）。
-        let fifth = element(identifier: "discover.kuwoHot.row",
-                            containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
-        XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到官方第 5 名行")
+        // 点第 5 行（index 4）：先翻回第 2 页（第 4–6 名），点当前可见的第 5 名。
+        goToHomePage(1, rowIdentifier: "discover.kuwoHot.row",
+                     pagerIdentifier: "discover.kuwoHot.pager",
+                     pageAnchors: chartPageAnchors(prefix: "Demo 热歌", total: 21))
+        let fifth = visibleHomeRow("discover.kuwoHot.row",
+                                   containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
+        XCTAssertTrue(fifth.exists, "找不到官方第 5 名行")
         revealAndTap(fifth, maxSwipes: 16)
 
         // 播放页当前项 = 第 5 首；打开队列：21 行、当前 index 4、来源“来自榜单”。
@@ -721,11 +738,18 @@ final class DiscoverUITests: XCTestCase {
         launch()
 
         // 先播一首酷我热歌（Demo 热歌 005）→ 最近播放至少 = [Demo 热歌 005, 晴天]（JZ_DEMO 预置队列）。
-        let rows = waitForHomeRows("discover.kuwoHot.row", expected: 21, timeout: 30)
-        XCTAssertEqual(rows.count, 21, "酷我热歌模块应有 21 行，实际 \(rows.count)")
-        let fifth = element(identifier: "discover.kuwoHot.row",
-                            containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
-        XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到官方第 5 名行")
+        // 首页分页：第 1 页只有 3 行（001–003）；翻到第 2 页（004–006）再点第 5 名。
+        let firstPage = waitForHomeRows("discover.kuwoHot.row", expected: 3, timeout: 30)
+        XCTAssertEqual(firstPage.count, 3, "酷我热歌第 1 页应有 3 行，实际 \(firstPage.count)")
+        goToHomePage(1, rowIdentifier: "discover.kuwoHot.row",
+                     pagerIdentifier: "discover.kuwoHot.pager",
+                     pageAnchors: chartPageAnchors(prefix: "Demo 热歌", total: 21),
+                     maxTurns: 6)
+        let secondPage = waitForHomeRows("discover.kuwoHot.row", expected: 3, timeout: 20)
+        XCTAssertEqual(secondPage.count, 3, "翻到第 2 页后酷我热歌应有 3 行，实际 \(secondPage.count)")
+        let fifth = visibleHomeRow("discover.kuwoHot.row",
+                                   containing: "第 5 名 Demo 热歌 005 Demo 歌手 5")
+        XCTAssertTrue(fifth.exists, "找不到官方第 5 名行")
         revealAndTap(fifth, maxSwipes: 12)
         openPlayerAndAssertTitle("Demo 热歌 005")
         closePlayer()
@@ -975,24 +999,37 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(element("discover.banner.page").waitForNonExistence(timeout: 2))
     }
 
-    // MARK: - 19. 网易热歌模块：21 行官方序 + 点行整列队列（S2-2；FR-HOME-006/007/003）
+    // MARK: - 19. 网易热歌模块：3 行/页 × 7 页官方序 + 点行整列队列（S2-2；FR-HOME-006/007/003）
 
     func testNeteaseHotModuleQueuesWholeColumn() {
         launch()
         _ = scrollToHomeElement("discover.viewAll.neteaseHot", maxSwipes: 28)
-        XCTAssertTrue(element("discover.viewAll.neteaseHot").exists, "发现页没有网易热歌查看全部入口")
+        let viewAll = element("discover.viewAll.neteaseHot")
+        XCTAssertTrue(viewAll.exists, "发现页没有网易热歌查看全部入口")
+        XCTAssertTrue(reveal(viewAll, maxSwipes: 10), "网易热歌查看全部滚不到可见区域")
         XCTAssertTrue(waitForText(containing: "网易热歌榜", timeout: 10), "发现页没有网易热歌模块标题")
         XCTAssertTrue(waitForText(containing: "网易官方榜 · 每日更新", timeout: 10),
                       "网易热歌模块 meta 应写真实来源「网易官方榜 · 每日更新」")
-        let rows = waitForHomeRows("discover.neteaseHot.row", expected: 21, timeout: 40)
-        XCTAssertEqual(rows.count, 21, "网易热歌模块应有 21 行，实际 \(rows.count)")
-        for (index, row) in rows.enumerated() {
-            let expected = "第 \(index + 1) 名 Demo 网易热歌 \(pad3(index + 1)) Demo 网易歌手 \(index + 1)"
-            XCTAssertEqual(row.label, expected, "网易热歌第 \(index + 1) 行不是官方第 \(index + 1) 名")
-        }
-        let fifth = element(identifier: "discover.neteaseHot.row",
-                            containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5")
-        XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到网易热歌官方第 5 名行")
+
+        // 首页分页：3 行/页 × 7 页 = 21 行；逐页核对官方名次（不重排/不漏行）。
+        let checked = assertHomeChartPages(
+            "discover.neteaseHot.row",
+            pagerIdentifier: "discover.neteaseHot.pager",
+            moduleName: "网易热歌",
+            total: 21,
+            timeout: 40,
+            expectedLabel: { index in
+                "第 \(index + 1) 名 Demo 网易热歌 \(pad3(index + 1)) Demo 网易歌手 \(index + 1)"
+            })
+        XCTAssertEqual(checked, 21, "网易热歌 7 页合计应核对到 21 行，实际 \(checked)")
+
+        // 点第 5 行（index 4）：先翻回第 2 页（第 4–6 名），点当前可见的第 5 名。
+        goToHomePage(1, rowIdentifier: "discover.neteaseHot.row",
+                     pagerIdentifier: "discover.neteaseHot.pager",
+                     pageAnchors: chartPageAnchors(prefix: "Demo 网易热歌", total: 21))
+        let fifth = visibleHomeRow("discover.neteaseHot.row",
+                                   containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5")
+        XCTAssertTrue(fifth.exists, "找不到网易热歌官方第 5 名行")
         revealAndTap(fifth, maxSwipes: 12)
         openPlayerAndAssertTitle("Demo 网易热歌 005")
         openQueueFromPlayer()
@@ -1080,13 +1117,20 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(reveal(retry, maxSwipes: 16), "网易热歌重试按钮滚不到可见区域")
         retry.tap()
         XCTAssertTrue(failure.waitForNonExistence(timeout: 20), "点重试后网易热歌失败行没消失")
-        let rows = waitForHomeRows("discover.neteaseHot.row", expected: 21, timeout: 40)
-        XCTAssertEqual(rows.count, 21, "重试恢复后网易热歌应有 21 行，实际 \(rows.count)")
+        // 首页分页：恢复后第 1 页 3 行；翻到第 2 页才出现第 4–6 名（含第 5 名）。
+        let firstPage = waitForHomeRows("discover.neteaseHot.row", expected: 3, timeout: 40)
+        XCTAssertEqual(firstPage.count, 3, "重试恢复后网易热歌第 1 页应有 3 行，实际 \(firstPage.count)")
         XCTAssertTrue(element("discover.section.neteaseHot").waitForExistence(timeout: 10),
                       "重试恢复后没有网易热歌内容 section")
-        XCTAssertTrue(element(identifier: "discover.neteaseHot.row",
-                              containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5").exists,
-                      "重试恢复后没有官方第 5 名行")
+        goToHomePage(1, rowIdentifier: "discover.neteaseHot.row",
+                     pagerIdentifier: "discover.neteaseHot.pager",
+                     pageAnchors: chartPageAnchors(prefix: "Demo 网易热歌", total: 21),
+                     maxTurns: 6)
+        let secondPage = waitForHomeRows("discover.neteaseHot.row", expected: 3, timeout: 20)
+        XCTAssertEqual(secondPage.count, 3, "翻到第 2 页后网易热歌应有 3 行，实际 \(secondPage.count)")
+        let fifth = visibleHomeRow("discover.neteaseHot.row",
+                                   containing: "第 5 名 Demo 网易热歌 005 Demo 网易歌手 5")
+        XCTAssertTrue(fifth.exists, "重试恢复后没有官方第 5 名行")
         attachScreen("发现-网易热歌-重试恢复")
     }
 
@@ -1095,22 +1139,35 @@ final class DiscoverUITests: XCTestCase {
     func testBilibiliModuleDisplayIdentityAndQueue() {
         launch()
         _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 36)
-        XCTAssertTrue(element("discover.viewAll.bilibiliChart").exists, "发现页没有 B 站榜查看全部入口")
+        let viewAll = element("discover.viewAll.bilibiliChart")
+        XCTAssertTrue(viewAll.exists, "发现页没有 B 站榜查看全部入口")
+        XCTAssertTrue(reveal(viewAll, maxSwipes: 10), "B 站榜查看全部滚不到可见区域")
         XCTAssertTrue(waitForText(containing: "Bilibili全站音乐榜", timeout: 10), "发现页没有 B 站榜标题")
         XCTAssertTrue(waitForText(containing: "第234期 · 每周五更新", timeout: 10),
                       "B 站模块副标题应为「第234期 · 每周五更新」（不写死/不造假）")
-        let rows = waitForHomeRows("discover.bilibili.row", expected: 20, timeout: 45)
-        XCTAssertEqual(rows.count, 20, "B 站模块（全站榜）应有 20 行，实际 \(rows.count)")
-        for (index, row) in rows.enumerated() {
-            let number = index + 1
-            let heat: Int = number == 20 ? 1234 : 2_155_817 - (number - 1) * 100_000
-            let heatText = number == 20 ? "1234热" : String(format: "%.1f万热", Double(heat) / 10_000)
-            let expected = "第 \(number) 名 Demo B站热歌 \(pad3(number)) Demo B站歌手 \(number) \(heatText)"
-            XCTAssertEqual(row.label, expected, "B 站模块第 \(number) 行 label / 官方 rank / 热度不对")
-        }
-        let fifth = element(identifier: "discover.bilibili.row",
-                            containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
-        XCTAssertTrue(fifth.waitForExistence(timeout: 8), "找不到 B 站官方第 5 名行")
+
+        // 首页分页：20 首 → 7 页（前 6 页各 3 行、末页 2 行、第三位空）；逐页核对官方 rank/热度。
+        let checked = assertHomeChartPages(
+            "discover.bilibili.row",
+            pagerIdentifier: "discover.bilibili.pager",
+            moduleName: "B 站模块",
+            total: 20,
+            timeout: 45,
+            expectedLabel: { index in
+                let number = index + 1
+                let heat: Int = number == 20 ? 1234 : 2_155_817 - (number - 1) * 100_000
+                let heatText = number == 20 ? "1234热" : String(format: "%.1f万热", Double(heat) / 10_000)
+                return "第 \(number) 名 Demo B站热歌 \(pad3(number)) Demo B站歌手 \(number) \(heatText)"
+            })
+        XCTAssertEqual(checked, 20, "B 站模块 7 页合计应核对到 20 行（6×3 + 末页 2），实际 \(checked)")
+
+        // 点第 5 行（index 4）：先翻回第 2 页（第 4–6 名），点当前可见的第 5 名。
+        goToHomePage(1, rowIdentifier: "discover.bilibili.row",
+                     pagerIdentifier: "discover.bilibili.pager",
+                     pageAnchors: chartPageAnchors(prefix: "Demo B站热歌", total: 20))
+        let fifth = visibleHomeRow("discover.bilibili.row",
+                                   containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
+        XCTAssertTrue(fifth.exists, "找不到 B 站官方第 5 名行")
         revealAndTap(fifth, maxSwipes: 12)
         openPlayerAndAssertTitle("Demo B站热歌 005")
         let artist = element("player.artist")
@@ -1168,14 +1225,14 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertEqual(bannerNotice.label, stale, "Banner stale 提示文案应来自 FailureCopy")
         XCTAssertFalse(element("discover.failure.banner").exists, "stale 不应露 Banner 失败行")
 
-        // 网易热歌：旧 21 行 + notice。
+        // 网易热歌：旧内容（分页第 1 页 3 行）+ notice。
         _ = scrollToHomeElement("discover.notice.neteaseHot", maxSwipes: 32)
         XCTAssertTrue(element("discover.section.neteaseHot").exists, "stale 应保留旧网易热歌块")
         XCTAssertTrue(element("discover.neteaseHot.row").exists, "stale 应保留旧网易热歌行")
         XCTAssertTrue(element("discover.notice.neteaseHot").exists, "stale 应显示网易热歌提示行")
         XCTAssertFalse(element("discover.failure.neteaseHot").exists, "stale 不应露网易热歌失败行")
 
-        // B 站：旧块 + 20 行 + notice；不露失败行。
+        // B 站：旧块（分页第 1 页 3 行）+ notice；不露失败行。
         _ = scrollToHomeElement("discover.notice.bilibiliChart", maxSwipes: 30)
         XCTAssertTrue(element("discover.section.bilibiliChart").exists, "stale 应保留旧 B 站块")
         XCTAssertTrue(element("discover.bilibili.row").exists, "stale 应保留旧 B 站行")
@@ -2010,21 +2067,189 @@ final class DiscoverUITests: XCTestCase {
             .sorted { (frames[$0] ?? 0) < (frames[$1] ?? 0) }
     }
 
-    /// 首页榜单/模块行：等到 `expected` 行都在树里；不足时处理懒加载/长页滚动（S2 页面更长）。
+    // MARK: - 首页榜单分页（U25：3 行/页 + 圆点）
+
+    /// 当前横向可见页的行（过滤掉分页 TabView 预加载的邻页行：横向在屏外）。
+    private func homePageRows(_ identifier: String) -> [XCUIElement] {
+        let minX = app.frame.minX + 8
+        let maxX = app.frame.maxX - 8
+        return sortedElements(identifier).filter { row in
+            let frame = row.frame
+            return frame.width > 0 && frame.midX >= minX && frame.midX <= maxX
+        }
+    }
+
+    /// 首页榜单/模块行：等到**当前可见页**有 `expected` 行（分页后一次只有 3 行；B 站末页 2 行）。
+    /// 模块还在屏外/未实例化（行数为 0）时纵向滚动找它；刚切到内容时先等几拍再滚（分页只有 3 行高，
+    /// 立刻上滑可能把正在出现的分页滚过去）；行已出现但数量在变化时只等稳定，避免翻页时误滚。
     private func waitForHomeRows(_ identifier: String, expected: Int,
                                  timeout: TimeInterval = 35) -> [XCUIElement] {
         let deadline = Date().addingTimeInterval(timeout)
         var swipes = 0
+        var emptyChecks = 0
         while Date() < deadline {
-            let rows = sortedElements(identifier)
-            if rows.count >= expected { return rows }
-            if rows.isEmpty || swipes < 20 {
-                app.swipeUp()
-                swipes += 1
+            let rows = homePageRows(identifier)
+            if rows.count == expected { return rows }
+            if rows.isEmpty {
+                emptyChecks += 1
+                if emptyChecks > 3, swipes < 20 {
+                    app.swipeUp()
+                    swipes += 1
+                }
+            } else {
+                emptyChecks = 0
             }
             _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         }
-        return sortedElements(identifier)
+        return homePageRows(identifier)
+    }
+
+    /// 逐页核对首页榜单：第 1 页起每页 3 行（末页可为 2 行），行 label 精确等于 `expectedLabel(index)`；
+    /// 翻页后等下一组行出现在当前可见页。返回实际核对到的行数（应等于 `total`）。
+    @discardableResult
+    private func assertHomeChartPages(_ rowIdentifier: String,
+                                      pagerIdentifier: String,
+                                      moduleName: String,
+                                      total: Int,
+                                      timeout: TimeInterval = 45,
+                                      expectedLabel: (Int) -> String,
+                                      file: StaticString = #filePath,
+                                      line: UInt = #line) -> Int {
+        let perPage = 3
+        let pageCount = (total + perPage - 1) / perPage
+        let pageAnchors = (0..<pageCount).map { expectedLabel($0 * perPage) }
+        var checked = 0
+        for page in 0..<pageCount {
+            let first = page * perPage
+            let rowsOnPage = min(perPage, total - first)
+            if page > 0 {
+                goToHomePage(page, rowIdentifier: rowIdentifier,
+                             pagerIdentifier: pagerIdentifier,
+                             pageAnchors: pageAnchors,
+                             maxTurns: 6,
+                             file: file, line: line)
+            }
+            let rows = waitForHomeRows(rowIdentifier, expected: rowsOnPage,
+                                       timeout: page == 0 ? timeout : 20)
+            XCTAssertEqual(rows.count, rowsOnPage,
+                           "\(moduleName) 第 \(page + 1) 页应有 \(rowsOnPage) 行，实际 \(rows.count)",
+                           file: file, line: line)
+            for (offset, row) in rows.enumerated() {
+                let index = first + offset
+                XCTAssertEqual(row.label, expectedLabel(index),
+                               "\(moduleName) 第 \(index + 1) 行不是官方第 \(index + 1) 名/内容不对（疑似重排/漏行），实际：\(row.label)",
+                               file: file, line: line)
+            }
+            checked += rows.count
+        }
+        return checked
+    }
+
+    /// 当前可见页上包含 `text` 的行；等它出现（先翻页再调用）。避开邻页预加载的 `firstMatch`。
+    @discardableResult
+    private func visibleHomeRow(_ identifier: String, containing text: String,
+                                timeout: TimeInterval = 8,
+                                file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if let row = homePageRows(identifier).first(where: { $0.label.contains(text) }) {
+                return row
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        XCTFail("当前可见页找不到行「\(text)」（\(identifier)）", file: file, line: line)
+        return element(identifier: identifier, containing: text)
+    }
+
+    /// 榜单每页首行锚点（`prefix` 如 "Demo 热歌"；第 N 页首行 = 第 `page*3+1` 名）。
+    /// 只用于测试翻页定位，不参与业务判定。
+    private func chartPageAnchors(prefix: String, total: Int, rowsPerPage: Int = 3) -> [String] {
+        let pageCount = (total + rowsPerPage - 1) / rowsPerPage
+        return (0..<pageCount).map { page in
+            "第 \(page * rowsPerPage + 1) 名 \(prefix)"
+        }
+    }
+
+    /// 当前可见页的 0 基页号：当前页行 label 必须**唯一**命中一个页首行锚点（切换中两页都在时返回 nil）。
+    private func homePageIndex(_ rowIdentifier: String, pageAnchors: [String]) -> Int? {
+        let labels = homePageRows(rowIdentifier).map(\.label)
+        let matched = pageAnchors.indices.filter { index in
+            labels.contains { $0.contains(pageAnchors[index]) }
+        }
+        return matched.count == 1 ? matched[0] : nil
+    }
+
+    /// 翻到指定页（0 基）：按当前页与目标页的相对位置决定方向，快速甩动多翻一页也能自校正。
+    private func goToHomePage(_ page: Int,
+                              rowIdentifier: String,
+                              pagerIdentifier: String,
+                              pageAnchors: [String],
+                              maxTurns: Int = 14,
+                              file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<maxTurns {
+            guard let current = homePageIndex(rowIdentifier, pageAnchors: pageAnchors) else {
+                // 当前页行还没出现/正在切换：先等几拍再判页号（不盲目再翻，避免跨页）。
+                _ = waitUntil(timeout: 2) {
+                    self.homePageIndex(rowIdentifier, pageAnchors: pageAnchors) != nil
+                }
+                continue
+            }
+            if current == page { return }
+            if !flipHomePage(pagerIdentifier, rowIdentifier: rowIdentifier,
+                             forward: current < page, file: file, line: line) {
+                return
+            }
+        }
+        XCTFail("翻页 \(maxTurns) 次后仍未到第 \(page + 1) 页（\(rowIdentifier)）", file: file, line: line)
+    }
+
+    /// 横向翻一页（forward = 下一页 / false = 上一页）：以「当前可见页行 label 集合变化」为翻页成功判据；
+    /// 一次拖不动会重试（最多 `attempts` 次）。用分页容器 frame 中心横拖，不依赖固定坐标。
+    @discardableResult
+    private func flipHomePage(_ pagerIdentifier: String,
+                              rowIdentifier: String,
+                              forward: Bool,
+                              attempts: Int = 3,
+                              file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        let pager = element(pagerIdentifier)
+        if !pager.exists {
+            _ = scrollToHomeElement(pagerIdentifier, maxSwipes: 16)
+        }
+        guard pager.waitForExistence(timeout: 10) else {
+            XCTFail("找不到分页容器 \(pagerIdentifier)", file: file, line: line)
+            return false
+        }
+        for _ in 0..<attempts {
+            guard reveal(pager, maxSwipes: 8) else { break }
+            let before = Set(homePageRows(rowIdentifier).map(\.label))
+            guard !before.isEmpty else {
+                _ = waitUntil(timeout: 2) { !self.homePageRows(rowIdentifier).isEmpty }
+                continue
+            }
+            dragPager(pager, forward: forward)
+            let changed = waitUntil(timeout: 2.5) {
+                let after = Set(self.homePageRows(rowIdentifier).map(\.label))
+                return !after.isEmpty && after != before
+            }
+            if changed { return true }
+        }
+        XCTFail("翻页失败：\(pagerIdentifier) 上拖了 \(attempts) 次当前页行未变化", file: file, line: line)
+        return false
+    }
+
+    /// 在分页容器可见区中点横向拖过大半宽（约 0.7 屏宽：越过翻页阈值，又避免快速甩动跨多页）。
+    private func dragPager(_ pager: XCUIElement, forward: Bool) {
+        let frame = pager.frame
+        guard frame.width > 0, frame.height > 0 else { return }
+        let y = min(max(frame.midY, visibleTop + 8), visibleBottom - 8)
+        let inset = frame.width * 0.15
+        let startX = forward ? frame.maxX - inset : frame.minX + inset
+        let endX = forward ? frame.minX + inset : frame.maxX - inset
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(dx: startX, dy: y))
+        let end = origin.withOffset(CGVector(dx: endX, dy: y))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        settle(0.6)
     }
 
     // MARK: - 导航 / 播放页 / 队列
