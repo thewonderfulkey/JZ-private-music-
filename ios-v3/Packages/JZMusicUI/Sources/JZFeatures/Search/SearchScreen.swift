@@ -122,7 +122,7 @@ public struct SearchScreen: View {
 
     @ViewBuilder
     private var typingContent: some View {
-        let items = Array(model.suggestions.prefix(SearchLayout.suggestionCount))
+        let items = Array(model.suggestions.prefix(SearchPagingPolicy.suggestionLimit))
         if items.isEmpty {
             VStack {
                 Text("输入完按「搜索」")
@@ -285,9 +285,8 @@ public struct SearchScreen: View {
     }
 }
 
-/// 搜索页布局常量（U32：联想最多 8 条、高 ≤330；搜索中 5 行骨架）。
+/// 搜索页布局常量（U32：联想浮层高 ≤330；搜索中 5 行骨架；条数上限复用 `SearchPagingPolicy.suggestionLimit`）。
 private enum SearchLayout {
-    static let suggestionCount = 8
     static let suggestionMaxHeight: CGFloat = 330
     static let rowHeight: CGFloat = 44
     static let skeletonRows = 5
