@@ -127,7 +127,7 @@ public struct FavoritesScreen: View {
             .background(Palette.surface)
             .clipShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier)
     }
 
