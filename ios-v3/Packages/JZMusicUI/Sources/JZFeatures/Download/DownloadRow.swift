@@ -288,6 +288,7 @@ private enum DownloadRowMetrics {
 /// + 保存位置与路径 + 编辑 + 歌手胶囊条 + 未解决 + 本页搜索。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let onPlayAll: () -> Void
     private let onShuffle: () -> Void
     private let onUnresolved: () -> Void
@@ -469,7 +470,9 @@ struct DownloadHeader: View {
         .accessibilityAddTraits(active ? [.isSelected] : [])
         .accessibilityIdentifier(name.map { "downloads.artistChip.\($0)" }
                                  ?? "downloads.artistChip.all")
-        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: active)
+        .animation(reduceMotion ? nil : .spring(response: MotionPolicies.chipSelectResponse,
+                                                      dampingFraction: MotionPolicies.chipSelectDamping),
+                       value: active)
     }
 
     private var artistMenu: some View {

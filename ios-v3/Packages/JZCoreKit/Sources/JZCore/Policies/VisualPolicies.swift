@@ -41,6 +41,9 @@ public enum MotionPolicies {
     /// 搜索联想浮层弹出（U16；旧版 `Tokens.Motion` 0.34/0.90）。
     public static let suggestionPopResponse: Double = 0.34
     public static let suggestionPopDamping: Double = 0.90
+    /// 歌手胶囊选中切换（U55；旧版 DownloadsTabView.artistChip 的 spring(0.28, 0.86)）。
+    public static let chipSelectResponse: Double = 0.28
+    public static let chipSelectDamping: Double = 0.86
     public static let panelSwapResponse: Double = 0.34
     public static let panelSwapDamping: Double = 0.90
     public static let lyricAdvanceResponse: Double = 0.28
