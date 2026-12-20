@@ -455,8 +455,9 @@ final class SettingsUITests: XCTestCase {
 
         let version = reveal("about.version")
         XCTAssertTrue(version.exists, "关于页没有版本号")
-        XCTAssertTrue(waitUntil(timeout: 10) { version.label.contains("2.5.0 (1)") },
-                      "关于页版本号不含 2.5.0 (1)：\(version.label)")
+        // UI 对齐片测试包：Version.xcconfig = 2.5.1 / build 2（唯一源；正式包前再定版）。
+        XCTAssertTrue(waitUntil(timeout: 10) { version.label.contains("2.5.1 (2)") },
+                      "关于页版本号不含 2.5.1 (2)：\(version.label)")
 
         // M8-S1：关于页四项之一「数据在哪」（FR-MULTI-006）。文案来自 AboutCopy，用宽关键词避免脆。
         let sectionData = reveal("about.section.data")

@@ -36,20 +36,12 @@ struct LyricsList: View {
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: MotionPolicies.coverFadeSeconds),
                            value: manual)
-                .onAppear {
-                    DispatchQueue.main.async {
-                        scrollToCurrent(proxy: proxy, animated: false)
-                    }
+                .task(id: model.lyricLines.count) {
+                    await initialScroll(proxy: proxy)
                 }
                 .onChange(of: model.currentLyricIndex) { _, index in
                     guard !manual else { return }
                     scroll(proxy: proxy, to: index, animated: !reduceMotion)
-                }
-                .onChange(of: model.lyricLines.count) { _, _ in
-                    guard !manual else { return }
-                    DispatchQueue.main.async {
-                        scrollToCurrent(proxy: proxy, animated: false)
-                    }
                 }
                 .onChange(of: model.current?.id) { _, _ in
                     resetBrowse()
@@ -166,6 +158,15 @@ struct LyricsList: View {
     }
 
     // MARK: - 滚动动作
+
+    /// 初次出现 / 歌词载入后：等一帧布局落定再居中到当前行（`task(id: lyricLines.count)` 触发；不打断手动浏览）。
+    private func initialScroll(proxy: ScrollViewProxy) async {
+        guard !manual else { return }
+        await Task.yield()
+        try? await Task.sleep(nanoseconds: PlayerLayout.initialScrollSettleNanos)
+        guard !Task.isCancelled, !manual else { return }
+        scrollToCurrent(proxy: proxy, animated: false)
+    }
 
     private func scroll(proxy: ScrollViewProxy, to index: Int?, animated: Bool) {
         guard let index else { return }

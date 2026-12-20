@@ -131,7 +131,9 @@ public enum TuningColorRole: String, Codable, CaseIterable, Sendable {
 
 // MARK: - 调参值（生产默认 = 旧版实际参数；测试包可被 UI 调参覆盖）
 public struct PlayerVisualTuning: Codable, Equatable, Sendable {
-    public var coverMaxSide: Double = 340
+    /// 封面边长上限（pt）。旧版实际封面约 272pt（旧截图实测；旧代码在 393×852 安全区高度下算得 ~273）；
+    /// v3 同屏实测 287pt；取 290 为上限（再大也会被高度公式压回 ~287；调参滑块 220–290 全程有效）。
+    public var coverMaxSide: Double = 290
     public var coverCornerRadius: Double = 22
     public var coverTopGap: Double = 8
     public var coverToTitleGap: Double = 14

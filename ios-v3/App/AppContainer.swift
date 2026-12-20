@@ -391,6 +391,8 @@ final class AppContainer {
     /// 下载引擎启动：读回记录、把在途任务标中断、接后台会话、对账文件是否存在。
     func startDownloadTasks() async {
         await downloadService.start()
+        // 启动即订阅下载模型：底栏「下载进行中」角标冷启动就准（不必先进下载/设置页）；幂等。
+        await downloads.start()
         await localLibraryService.start()
     }
 

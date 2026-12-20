@@ -69,14 +69,14 @@ struct PlayerTopBar: View {
     @ViewBuilder
     private var tuningButton: some View {
         #if JZ_UI_TUNING
-        if UITuningStore.isEnabled, let tuning {
+        if UITuningStore.isEnabled, let store = tuning {
             Button {
-                tuning.setTuning(!tuning.isTuning)
+                store.setTuning(!store.isTuning)
             } label: {
                 Image(systemName: "slider.horizontal.3")
                     .font(TuningFont.font(family: .system, size: iconSize,
                                           weight: .medium, textStyle: .body))
-                    .foregroundStyle(Color.white.opacity(tuning.isTuning ? 1 : 0.82))
+                    .foregroundStyle(Color.white.opacity(store.isTuning ? 1 : 0.82))
                     .frame(width: PlayerLayout.tapSide, height: PlayerLayout.tapSide)
                     .contentShape(Rectangle())
             }

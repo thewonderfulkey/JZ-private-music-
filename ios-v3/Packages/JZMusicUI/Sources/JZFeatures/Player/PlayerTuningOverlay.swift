@@ -108,6 +108,13 @@ struct TuningPanel: View {
         VStack(spacing: 0) {
             header
             Divider().overlay(Color.white.opacity(0.12))
+            // 全局：真实组件预览固定在滚动区上方，拖下面滑块时仍能看到行/迷你条/底栏的变化。
+            if mode == .chrome {
+                ChromeTuningPreview(model: model, favorites: favorites)
+                    .padding(.horizontal, Spacing.m)
+                    .padding(.top, Spacing.s)
+                    .padding(.bottom, Spacing.xs)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
                     switch mode {
@@ -116,7 +123,7 @@ struct TuningPanel: View {
                     case .lyrics:
                         LyricTuningSections(store: store)
                     case .chrome:
-                        ChromeTuningSections(store: store, model: model, favorites: favorites)
+                        ChromeTuningSections(store: store)
                     }
                 }
                 .padding(.horizontal, Spacing.m)
@@ -126,7 +133,8 @@ struct TuningPanel: View {
             Divider().overlay(Color.white.opacity(0.12))
             footer
         }
-        .frame(maxHeight: 438)
+        // 封面/歌词态面板高 340：393×852 上歌名/歌手仍露在面板上方（能边拖边看）；全局加预览略高。
+        .frame(maxHeight: mode == .chrome ? 508 : 340)
         .background(Color.black.opacity(0.94))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)

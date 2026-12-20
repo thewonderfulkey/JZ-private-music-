@@ -7,8 +7,14 @@ struct CoverTuningSections: View {
     @Bindable var store: UITuningStore
 
     var body: some View {
+        Text("封面/歌名/歌手在面板上方可边拖边看；快捷/进度/控制行在面板下方，拖完点右上 ▾ 收起预览。")
+            .font(Typography.micro)
+            .foregroundStyle(Color.white.opacity(0.5))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, Spacing.xs)
+
         TuningSectionTitle(text: "封面")
-        TuningSliderRow(title: "封面边长", value: $store.values.player.coverMaxSide, range: 240...380, step: 2)
+        TuningSliderRow(title: "封面边长", value: $store.values.player.coverMaxSide, range: 220...290, step: 2)
         TuningSliderRow(title: "封面圆角", value: $store.values.player.coverCornerRadius, range: 8...32, step: 1)
         TuningSliderRow(title: "封面距顶栏", value: $store.values.player.coverTopGap, range: -20...40, step: 1)
 
@@ -99,16 +105,11 @@ struct LyricTuningSections: View {
     }
 }
 
-/// 全局（底栏 / 迷你条 / 列表行）可调项 + 实时小预览。
+/// 全局（底栏 / 迷你条 / 列表行）可调项；实时预览固定在面板上方（`TuningPanel` 负责）。
 struct ChromeTuningSections: View {
     @Bindable var store: UITuningStore
-    let model: PlayerModel
-    let favorites: FavoriteModel
 
     var body: some View {
-        TuningSectionTitle(text: "实时预览（用真实组件）")
-        ChromeTuningPreview(model: model, favorites: favorites)
-
         TuningSectionTitle(text: "底栏")
         TuningSliderRow(title: "底栏高度", value: $store.values.chrome.tabBarHeight, range: 48...68, step: 1)
         TuningSliderRow(title: "底栏图标", value: $store.values.chrome.tabIconSize, range: 16...24, step: 1)
@@ -153,13 +154,6 @@ struct ChromeTuningPreview: View {
                         onToggleFavorite: {},
                         onTap: {})
                     .padding(.horizontal, Spacing.l)
-                SongRow(track: track,
-                        identifier: "tuning.preview.row2",
-                        isFavorite: false,
-                        favoriteIdentifier: nil,
-                        onToggleFavorite: nil,
-                        onTap: {})
-                    .padding(.horizontal, Spacing.l)
             } else {
                 Text("先播放一首歌，这里会显示真实列表行 / 迷你条预览")
                     .font(Typography.caption)
@@ -168,13 +162,12 @@ struct ChromeTuningPreview: View {
             }
             Spacer(minLength: 0)
             if model.current != nil {
+                // MiniPlayerBar 自带左右 8 / 上下 4 外边距，这里不再叠加。
                 MiniPlayerBar(player: model, favorites: favorites)
-                    .padding(.horizontal, Spacing.s)
-                    .padding(.bottom, Spacing.xs)
             }
             JZTabBar(items: AppTab.barItems, selection: $previewTab, badgeCount: 2)
         }
-        .frame(height: 268)
+        .frame(height: 226)
         .background(Palette.background)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .overlay(RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))

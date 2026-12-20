@@ -66,6 +66,8 @@ enum PlayerLayout {
     static let lyricMinVerticalPad: CGFloat = 80
     static let lyricCenterRatio: CGFloat = 0.42
     static let lyricBackBottomPadding: CGFloat = 8
+    /// 初次进入歌词 / 歌词载入后，等布局落定再居中当前行的一小段让帧（约 50ms）。
+    static let initialScrollSettleNanos: UInt64 = 50_000_000
 
     // 事实胶囊：实测码率 ≥ 296 kbps 记「320k 档」（与旧版口径一致）
     static let highBitrateKbps: Int64 = 296

@@ -20,6 +20,9 @@ import JZCore
 public struct SplashView: View {
     /// `JZ_SPLASH_HOLD=1`（仅 DEBUG UI 用例）：三拍播完后停在完整图标、不自动结束，等点击跳过。
     private let holdsForTest: Bool
+    /// 退场（圆孔开始揭开 / Reduce Motion 开始淡出 / 点击跳过）时回调一次：
+    /// App 用它把「开屏强制浅色」交还给用户外观，避免暗色用户从圆孔里先看到浅色首页再跳深色。
+    private let onRevealStart: () -> Void
     private let onFinished: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,6 +34,8 @@ public struct SplashView: View {
     @State private var skipStart: Date?
     @State private var skipFrom: Double = 0
     @State private var finished = false
+    /// 退场开始只通知一次（自然退场 / 点击跳过 / Reduce Motion 淡出共用）。
+    @State private var revealNotified = false
 
     /// 图标设计坐标系边长（与 `SplashMarkPath` 的 240×240 单位一致）。
     private let unit: CGFloat = 240
@@ -40,8 +45,11 @@ public struct SplashView: View {
     private static let skipReveal: Double = 0.18
 
     /// 显式写 init：结构体里有 `private` 的 @State，合成 init 会被降成 private，App 侧就 `SplashView { … }` 不进来。
-    public init(holdsForTest: Bool = false, onFinished: @escaping () -> Void) {
+    public init(holdsForTest: Bool = false,
+                onRevealStart: @escaping () -> Void = {},
+                onFinished: @escaping () -> Void) {
         self.holdsForTest = holdsForTest
+        self.onRevealStart = onRevealStart
         self.onFinished = onFinished
     }
 
@@ -81,8 +89,11 @@ public struct SplashView: View {
     private func runTimeline() async {
         if reduceMotion {
             if start == nil { start = Date() }
+            try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.reduceMotionHold * 1_000_000_000))
+            guard !Task.isCancelled else { return }
             guard !holdsForTest else { return }
-            try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.reduceMotionTotal * 1_000_000_000))
+            notifyRevealStart()
+            try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.reduceMotionFade * 1_000_000_000))
             guard !Task.isCancelled else { return }
             finish()
             return
@@ -90,10 +101,22 @@ public struct SplashView: View {
         try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.startDelay * 1_000_000_000))
         guard !Task.isCancelled else { return }
         if start == nil { start = Date() }
+        // 先空拍到退场起点（1.16s）：此时才把整窗外观交还用户设置，圆孔里露出的就是用户自己的首页。
+        try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.revealStart * 1_000_000_000))
+        guard !Task.isCancelled else { return }
         guard !holdsForTest else { return }
-        try? await Task.sleep(nanoseconds: UInt64(SplashTimeline.total * 1_000_000_000))
+        notifyRevealStart()
+        let exitRemain = max(0, SplashTimeline.total - SplashTimeline.revealStart)
+        try? await Task.sleep(nanoseconds: UInt64(exitRemain * 1_000_000_000))
         guard !Task.isCancelled else { return }
         finish()
+    }
+
+    /// 退场开始（自然 / 跳过 / Reduce Motion 淡出）只通知一次。
+    private func notifyRevealStart() {
+        guard !revealNotified else { return }
+        revealNotified = true
+        onRevealStart()
     }
 
     /// 只交棒一次（自然结束、点击跳过、Reduce Motion 淡出可能几乎同时到）。
@@ -107,6 +130,7 @@ public struct SplashView: View {
 
     private func handleTap() {
         guard !finished, skipStart == nil else { return }
+        notifyRevealStart()
         if reduceMotion {
             finish()
             return

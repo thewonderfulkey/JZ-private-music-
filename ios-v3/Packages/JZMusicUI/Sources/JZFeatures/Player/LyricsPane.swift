@@ -39,14 +39,16 @@ struct LyricsPane: View {
     private var metaRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text(model.current?.title ?? "")
-                .font(Typography.subheadline.weight(.semibold))
+                .font(Typography.subtitle.weight(.semibold))
                 .foregroundStyle(Color.white)
                 .lineLimit(1)
+                .accessibilityIdentifier("player.title")
             Text(metaText)
                 .font(TuningFont.font(family: .system, size: l.metaFontSize,
                                       weight: .regular, textStyle: .footnote))
                 .foregroundStyle(Color.white.opacity(PlayerLayout.lyricMetaOpacity))
                 .lineLimit(1)
+                .layoutPriority(1)
                 .accessibilityIdentifier("player.lyrics.source")
             Spacer(minLength: Spacing.xs)
             Text(offsetLabel)
@@ -55,6 +57,7 @@ struct LyricsPane: View {
                     .monospacedDigit())
                 .foregroundStyle(Color.white.opacity(PlayerLayout.lyricOffsetOpacity))
                 .lineLimit(1)
+                .layoutPriority(2)
                 .accessibilityIdentifier("player.lyrics.offset")
         }
         .contentShape(Rectangle())

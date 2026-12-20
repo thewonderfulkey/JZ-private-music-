@@ -11,6 +11,9 @@ struct JZMusicApp: App {
     private let demoHooks = DemoLaunchHooks.current
     /// 冷启动开屏是否还在：只在冷启动为 true；自然结束 / 点击跳过后置 false（回前台不重播）。
     @State private var showSplash: Bool
+    /// 开屏已进入退场（圆孔开始揭开 / 点击跳过）：整窗外观从「强制浅色」交还用户设置，
+    /// 圆孔里直接露出用户自己的浅色/深色首页，避免暗色用户先看到浅色再跳深色。
+    @State private var splashRevealing = false
     /// `JZ_SPLASH_HOLD=1`（仅 DEBUG UI 用例）：开屏停在完整图标、不自动结束，等点击跳过。
     private let splashHolds: Bool
 
@@ -51,7 +54,7 @@ struct JZMusicApp: App {
                               sleepModel: container.sleep.model,
                               initialDeepLink: demoHooks.deepLink,
                               launchGate: container.launchGate,
-                              forceLight: showSplash)
+                              forceLight: showSplash && !splashRevealing)
                 .remoteImageLoader(container.imageLoader)
                 .uiTuning(container.tuning)
                 // 开屏期间首页在下层但不可点、不可读（Splash 整层拦截触摸；VoiceOver 也读不到）。
@@ -100,9 +103,13 @@ struct JZMusicApp: App {
                 // 开屏覆盖层：盖在首页之上（`zIndex(1)`），整层拦截触摸/无障碍；结束后只置一次 false（回前台不重播）。
                 // `forceLight: showSplash` 让开屏期间整窗固定浅色；开屏结束立刻回用户设置的外观。
                 if showSplash {
-                    SplashView(holdsForTest: splashHolds) { showSplash = false }
-                        .zIndex(1)
-                        .transition(.opacity)
+                    SplashView(holdsForTest: splashHolds,
+                               onRevealStart: { splashRevealing = true }) {
+                        splashRevealing = false
+                        showSplash = false
+                    }
+                    .zIndex(1)
+                    .transition(.opacity)
                 }
             }
         }

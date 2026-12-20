@@ -69,6 +69,8 @@ struct PlayerScreen: View {
         if isTuning {
             PlayerTuningOverlay(showsLyrics: $showsLyrics, model: model, favorites: favorites)
         }
+        #else
+        EmptyView()
         #endif
     }
 
@@ -90,7 +92,7 @@ struct PlayerScreen: View {
     }
 
     /// 封面态里已被固定行占用的高度（失败重试行 / 心动理由条）；只在算封面边长时扣掉。
-    private var coverHeightReserve: CGFloat {
+    private var coverReservedHeight: CGFloat {
         var reserve: CGFloat = 0
         if case .failed = model.state.phase { reserve += PlayerLayout.failureReserve }
         if model.mode == .heartbeat { reserve += PlayerLayout.heartbeatReserve }
@@ -101,7 +103,7 @@ struct PlayerScreen: View {
 
     private func page(width: CGFloat, height: CGFloat) -> some View {
         let coverSide = PlayerLayout.coverSide(width: width,
-                                               height: height - coverHeightReserve,
+                                               height: height - coverReservedHeight,
                                                maxSide: p.coverMaxSide)
         return ZStack {
             VStack(spacing: 0) {

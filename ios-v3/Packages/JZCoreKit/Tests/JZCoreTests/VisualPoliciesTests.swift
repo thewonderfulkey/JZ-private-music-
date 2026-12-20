@@ -47,7 +47,7 @@ final class VisualPoliciesTests: XCTestCase {
 
     func testTuningDefaultsMatchOldAppLayout() {
         let values = VisualTuningValues.default
-        XCTAssertEqual(values.player.coverMaxSide, 340)
+        XCTAssertEqual(values.player.coverMaxSide, 290)
         XCTAssertEqual(values.player.coverCornerRadius, 22)
         XCTAssertEqual(values.player.titleFontSize, 28)
         XCTAssertEqual(values.player.titleFontWeight, .bold)

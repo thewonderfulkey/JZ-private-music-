@@ -2,6 +2,9 @@ import SwiftUI
 import JZCore
 import JZUI
 
+// 调参面板在播放页底部；封面/歌词态高 340（歌名/歌手露在上方）。面板挡住想看的部分时：
+// 点面板右上 ▾ 收起看整页 → 再点底部「继续调参」回来。全局态预览固定在面板上方。
+
 /// UI 调参面板的通用小控件（只给测试包 `JZ_UI_TUNING` 用；深色面板，不跟随外观）。
 
 struct TuningSectionTitle: View {

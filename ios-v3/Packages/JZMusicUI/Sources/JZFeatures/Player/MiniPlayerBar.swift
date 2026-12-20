@@ -142,7 +142,7 @@ public struct MiniPlayerBar: View {
                 .font(TuningFont.font(family: .system,
                                       size: metrics.miniSubtitleSize,
                                       weight: .regular,
-                                      textStyle: .caption))
+                                      textStyle: .caption1))
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
         }
