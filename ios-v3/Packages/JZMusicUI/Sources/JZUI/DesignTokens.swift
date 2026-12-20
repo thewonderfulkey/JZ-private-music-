@@ -83,6 +83,8 @@ public enum Palette {
     public static let onAccent = dynamicColor(\.onAccent)
     /// 危险动作统一红（U70；旧版 `role: .destructive` 的系统红）。清空/删除/批量删确认都走它，不另写色值。
     public static let danger = Color.red
+    /// 失败/警告三角（U28；旧版失败行橙三角；不用于可点强调）。
+    public static let warning = Color.orange
 
     /// 开屏两色固定浅色（与 LaunchScreen 纸底同色；开屏期间强制浅色）。
     /// 开屏/启动纸底固定浅色：从 `AppearanceTheme.light.background` 派生（不再手抄一份纸色）。

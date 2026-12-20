@@ -168,7 +168,7 @@ private struct DiscoverHomeNeteasePlaylistFailureRow: View {
         HStack(alignment: .center, spacing: Spacing.s) {
             Image(systemName: "exclamationmark.triangle")
                 .font(Typography.body)
-                .foregroundStyle(Palette.secondaryText)
+                .foregroundStyle(Palette.warning)
                 .accessibilityHidden(true)
             Text(reason)
                 .font(Typography.subtitle)

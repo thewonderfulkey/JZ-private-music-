@@ -335,6 +335,8 @@ public enum DiscoverArtistDirectory {
 /// 发现页面向用户的正常文案（来源/标题/动作）。失败/空态文案只在 `FailureCopy`。
 public enum DiscoverCopy {
     public static let searchPlaceholder = "搜索歌曲、歌手、专辑"
+    /// 发现页搜索胶囊右侧说明（U24；旧版同款）。
+    public static let searchCapsuleHint = "四家一起找"
     public static let viewAll = "查看全部"
 
     public static let artistsTitle = "歌手大全"

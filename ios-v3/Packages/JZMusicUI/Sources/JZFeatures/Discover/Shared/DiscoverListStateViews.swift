@@ -24,7 +24,7 @@ public struct DiscoverListFailureView: View {
         VStack(spacing: Spacing.m) {
             Image(systemName: symbol)
                 .font(Typography.largeSymbol)
-                .foregroundStyle(Palette.secondaryText)
+                .foregroundStyle(symbol == "exclamationmark.triangle" ? Palette.warning : Palette.secondaryText)
                 .accessibilityHidden(true)
             Text(reason)
                 .font(Typography.body)

@@ -124,6 +124,12 @@ public struct DiscoverScreen: View {
                     .foregroundStyle(Palette.secondaryText)
                     .lineLimit(1)
                 Spacer(minLength: 0)
+                // U24：旧版搜索胶囊右侧「四家一起找」。
+                Text(DiscoverCopy.searchCapsuleHint)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: 44)
