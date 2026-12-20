@@ -16,20 +16,19 @@
 | `4905f2fc` / `c6d88bbb` | U62 识曲四拍触觉（model→stage 同步）/ 结果卡入场 0.42/0.86 / 舞台图标 replace+stagePop；下载开始触觉；P7 双击歌词空白/加载空态/黑底回封面 + 用例 | run91（`d3d23e85`）：gates ✅ logic ✅ **ipa 编译失败**——`DiscoverListScaffold.swift:276 cannot find 'locateNotice' in scope`（删状态漏了一处赋值）；simulator 被 run92 取消 |
 | `d3d23e85` | R4 用例文案改「下载完成」+ 上两行合批 | 同 run91 |
 | `b5f9b4c3` | 修 `locateNotice` 残留 + **搜索页 U32/U34/U36/U37** + **U19/U53**（`JZToast`、`JZListLocator`、`ListLocate` 引擎、收藏/发现/搜索定位）+ U70/U68 危险色与遮罩 | run92：gates ✅ logic ✅ ipa ✅；**simulator 未跑完就被 run93 取消**（同分支推送）→ 无 UI 结论 |
-| `77d15672`（+ 本表其余本地笔） | 搜索联想条数去重、队列弹层 detent、助眠触觉/按压/切换动画、最近行心形、设置清空系统 `.alert`（用例重写）、识曲结果卡对齐、S2 索引、文档 | **run93 pending**（21:36 推；run92 由并发取消） |
+| `77d15672` | 合并上表所有「随 77d15672」条目 | **run93 in_progress**（21:36 推；gates/logic 绿；ipa/simulator 进行中） |
 
-- **随 `77d15672` 一起推送**（2026-12-20 21:36；run93 验证中，推前闸 28+28 绿）：
+- **本地未推**（run93 运行中；等它结束再合批推 run94；推前闸 28+28 绿）：
 
 | 提交 | 内容 |
 |---|---|
-| `c5980505` | 搜索联想条数复用 `SearchPagingPolicy.suggestionLimit`（删掉页面里重复的 8） |
-| (recog-card) | U61 识曲结果卡对齐（64 封面/行内播放键/17 标题）——随本索引更新提交 |
-| `84fa575f` | U47/U68 队列弹层 `.medium/.large` + 拖动条 + 纸底（旧版 `PlayerQueueSheet` 同款） |
-| `f40f2c1c` | U64 助眠触觉 11 处（定时/关定时、整类下载/清缓存、应用/删组合、开层/关层、重置混音、保存组合） |
-| `2507a1a7` | U29 最近播放行心形常显（`FavoriteModel` 同源）+ 用例 `testRecentRowHeartsShowFavoriteState` |
-| `da988431` | U63/U64 助眠 14 处 `.plain`→`.jzPress`；分类条/网格 `stateAnimation` 过渡（Reduce Motion 直切） |
-| `57be08a4` | U70 清空二次确认改系统 `.alert`（删 `SettingsConfirmOverlay`；`SettingsUITests` 4 组 + `RecognizeUITests` 1 组重写；`settings.confirm*` 标识删除） |
-| `c4763aeb` / `dc12a403` / `315bb2bd` / `25a28ce5` | 文档（计划状态行 / FR-TRACE 回填） |
+| `ce7a83b3` | 文档：run93 推送状态 / S2 索引同步 |
+| `5280870e` | U24 搜索胶囊右侧「四家一起找」+ U28 失败三角 `Palette.warning`（橙） |
+| `2e8e12e5` | 文档 |
+| `624a1c1f` | U47/U68 下载面板开始下载后 1.8s 自动收起（失败/待确认/选档不动；`downloadPanelAutoDismissSeconds` 首次接入） |
+| `cb9b9bc6` | 文档 |
+| `4a3ae8d6` | U16 搜索联想浮层过渡 0.34/0.90（Reduce Motion 只淡）+ U66 关于版本号/诊断条数等宽数字 |
+| `2ae75b2b` | 文档 |
 
 ## 2 阶段 2 逐项落地（诚实口径：已落码 ≠ 已验）
 
@@ -55,8 +54,8 @@
 
 ## 3 未验 / 风险（本索引随每轮更新）
 
-1. **run92 未出结果**：它验证 `b5f9b4c3`（搜索页新头、Toast/定位、危险色）。它的 simulator 是这些代码的首次 UI 验证；此前 run91 因编译错没有 UI 结果。
-2. **本地 6 个代码提交 + 4 个文档提交未进 CI**：`c5980505` `84fa575f` `f40f2c1c` `2507a1a7` `da988431` `57be08a4`（+ docs）。其中系统 `.alert` 确认改了 25 行 UI 用例断言，队列 detent 可能影响 Heartbeat 用例点击，最近行心形可能影响 `recent.row` 断言，助眠 `.jzPress` 可能影响 Sleep 用例的即时点击。
+1. **run93 in_progress（`77d15672`）**：验证搜索页新头、Toast/定位、危险色、队列 detent、助眠触觉/按压、最近心形、设置系统 `.alert`（25 行用例重写）、识曲结果卡、U61/S2 索引等全部已推内容。run92 的 simulator 被 run93 取消（无 UI 结论）。
+2. **本地 7 笔未进 CI**：`ce7a83b3` `5280870e` `2e8e12e5` `624a1c1f` `cb9b9bc6` `4a3ae8d6` `2ae75b2b`（3 笔代码 + 4 文档）。U24/U28 视觉、下载面板自动收起、搜索联想过渡尚未在任何 CI 里验证。
 3. **真机 0 验**：阶段 2 所有视觉/触觉/手势都只有代码 + 闸 + CI 模拟器（待）；真机触觉/亮带/双击/下滑/调参 JSON 落盘仍未验。
 4. **独立裁判**：阶段 2 尚无独立裁判；阶段 1 裁判（`evidence/v3-UI-S1/judge-stage1.md`，19:07）是「有条件可交付」，条件（run86 0/0）未满足。
 5. **旧 run86 simulator 产物仍未抓到**：GitHub artifact 直连两次被网络重置；只有 job 控制台（119 started / 117 passed / 2 failed、`launch/splash.png` + `tuning/{cover,lyrics,chrome}.png` 文件名）。抓全前不写「截图已归档」。
