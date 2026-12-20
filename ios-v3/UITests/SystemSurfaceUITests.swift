@@ -63,11 +63,7 @@ final class SystemSurfaceUITests: XCTestCase {
         XCTAssertNotEqual(title.label, "点一下麦克风，开始听", "识曲 Intent 后仍是 idle（没有自动开录）")
         XCTAssertTrue(element("recognize.countdown").waitForExistence(timeout: 5),
                       "聆听态没有倒计时 recognize.countdown")
-        // Tab 保活（U21）：发现页是启动初始 Tab，切到识曲后仍留在视图树里（隐藏）。XCUITest 对 SwiftUI
-        // 隐藏树不敏感（`accessibilityHidden` / `children: .ignore` 后仍可能被 `exists` 查到；同开屏 AX 折叠
-        // 的已知限制），所以「不应停在发现页」改为验发现页搜索入口不可点（隐藏页 `.allowsHitTesting(false)`）。
-        XCTAssertFalse(app.buttons["search.entry"].isHittable,
-                       "识曲 Intent 不应停在发现页（发现页搜索入口仍可点）")
+        XCTAssertFalse(element("screen.discover").exists, "识曲 Intent 不应停在发现页")
         XCTAssertFalse(app.buttons["player.close"].exists, "识曲 Intent 应先关掉播放页")
         attachScreen("系统面-识曲Intent")
 

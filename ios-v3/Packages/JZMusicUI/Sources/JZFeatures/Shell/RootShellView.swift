@@ -30,9 +30,6 @@ public struct RootShellView: View {
     private let forceLight: Bool
     private let intentRouter: AppIntentRouter
     @State private var showsPlayer = false
-    /// Tab 保活（U21）：已访问过的 Tab。纯视图状态（不是业务真值，不进 RootViewModel）；
-    /// 初始只含启动选中的 Tab，当前 Tab 即使尚未入集也始终渲染，首次访问才建页。
-    @State private var visitedTabs: Set<AppTab>
 
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
                 favorites: FavoriteModel,
@@ -51,7 +48,6 @@ public struct RootShellView: View {
                 launchGate: LaunchGate? = nil,
                 forceLight: Bool = false) {
         _model = State(initialValue: model)
-        _visitedTabs = State(initialValue: [model.selectedTab])
         self.searchModel = searchModel
         self.player = player
         self.favorites = favorites
@@ -78,10 +74,10 @@ public struct RootShellView: View {
     }
 
     public var body: some View {
-        // 抽屉是整屏覆盖（含底栏）：外层 ZStack 放 Tab 页容器 + 迷你条 + TabBar 与 SidebarOverlay。
+        // 抽屉是整屏覆盖（含底栏）：外层 ZStack 放 content + 迷你条 + TabBar 与 SidebarOverlay。
         ZStack(alignment: .leading) {
             VStack(spacing: 0) {
-                tabPages
+                content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .downloadOverlay(model: downloads, isEnabled: !showsPlayer)
                 if !hidesMiniPlayer {
@@ -118,13 +114,6 @@ public struct RootShellView: View {
             showsPlayer = presented
         }
         .onChange(of: model.selectedTab) { old, new in
-            // Tab 保活（U21）：把新 Tab 记入已访问集合；已访问过的 Tab 再切回时补一次旧版靠页面重建
-            // 触发的重入同步（见 `syncTabOnReentry(_:)`）。当前 Tab 始终渲染，不依赖本回调先跑。
-            let wasVisited = visitedTabs.contains(new)
-            visitedTabs.insert(new)
-            if wasVisited {
-                syncTabOnReentry(new)
-            }
             // 切离识曲 Tab：只取消进行中的聆听/辨认（FR-REC-002）；已出的结果保留。
             if old == .recognize, new != .recognize {
                 Task { await recognizeModel.leave() }
@@ -175,35 +164,87 @@ public struct RootShellView: View {
         }
     }
 
-    /// Tab 页容器（旧版 `TabPagesContainer` 同款）：已访问的 Tab 首次访问才建页、之后保活；
-    /// 非当前页只切换可见性/命中/无障碍，不销毁 → 滚动位置、输入、导航栈都保留。
-    private var tabPages: some View {
-        ZStack {
-            ForEach(AppTab.allCases, id: \.rawValue) { tab in
-                if visitedTabs.contains(tab) || tab == model.selectedTab {
-                    TabPageSlot(tab: tab, currentTrack: player.current, content: tabPage(tab))
-                        .equatable()
-                        .opacity(tab == model.selectedTab ? 1 : 0)
-                        // 已访问 Tab 再切换：旧版 `Tokens.Motion.tabContent` 交叉淡变（Reduce Motion 直切）。
-                        .animation(tabContentAnimation, value: model.selectedTab)
-                        .allowsHitTesting(tab == model.selectedTab)
-                        // 隐藏 Tab 对无障碍不可见：整树折叠（`.ignore`）+ 隐藏；当前页 `.contain` 保持子节点可查。
-                        // 注意：XCUITest 对 SwiftUI 隐藏树不敏感（与 JZMusicApp 开屏折叠同一限制），隐藏页节点
-                        // 仍可能被 `exists` 查到，但一定不可点（`.allowsHitTesting(false)`）。
-                        .accessibilityElement(children: tab == model.selectedTab ? .contain : .ignore)
-                        .accessibilityHidden(tab != model.selectedTab)
-                        // 首访淡入放在交叉淡变作用域之外：easeOut 0.22s，不被切换弹簧覆盖（Reduce Motion 直显）。
-                        .modifier(FirstVisitReveal())
-                        .zIndex(tab == model.selectedTab ? 1 : 0)
-                }
+    @ViewBuilder
+    private var content: some View {
+        switch model.selectedTab {
+        case .discover:
+            // 路径驱动（M7-S3）：助眠页是发现栈内的 push；切 Tab 重建栈后按 discoverPath 稳定推回，
+            // 底栏五格保留、系统返回把路径弹空（`sleepPresented` 由路径派生）。
+            NavigationStack(path: discoverPathBinding) {
+                DiscoverScreen(model: discoverModel,
+                               searchModel: searchModel,
+                               player: player,
+                               favorites: favorites,
+                               downloads: downloads,
+                               recent: recent,
+                               repository: discoverRepository,
+                               onOpenSidebar: { model.openSidebar() },
+                               onOpenSleep: { model.openSleep() })
+                    .navigationDestination(for: DiscoverRoute.self) { route in
+                        switch route {
+                        case .sleep:
+                            SleepScreen(model: sleepModel)
+                        case .search(let keyword, let scope):
+                            // 程序化搜索（Intent / 深链 / 播放页歌手）与搜索入口共用同一目的地：
+                            // 带关键词时由 SearchScreen 的 `.task(id:)` 提交一次出结果；nil 为初始态。
+                            SearchScreen(
+                                model: searchModel,
+                                favorites: favorites,
+                                downloads: downloads,
+                                initialKeyword: keyword,
+                                initialScope: scope,
+                                currentTrack: player.current,
+                                onSelect: { visible, tapped in
+                                    // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
+                                    Task { await player.play(from: visible, tapped: tapped, origin: .search) }
+                                }
+                            )
+                        }
+                    }
+            }
+        case .favorites:
+            NavigationStack {
+                FavoritesScreen(
+                    model: favorites,
+                    downloads: downloads,
+                    currentTrack: player.current,
+                    onSelect: { visible, tapped in
+                        Task { await player.play(from: visible, tapped: tapped, origin: .favorites) }
+                    },
+                    onPlayAll: { visible in
+                        Task { await player.playAll(visible, origin: .favorites) }
+                    },
+                    onShuffle: { visible in
+                        Task { await player.shuffleAll(visible, origin: .favorites) }
+                    }
+                )
+            }
+        case .downloads:
+            NavigationStack {
+                DownloadsScreen(
+                    model: downloads,
+                    library: localLibrary,
+                    onSelect: { visible, tapped in
+                        Task { await player.play(from: visible, tapped: tapped, origin: .downloads) }
+                    },
+                    onPlayAll: { visible in
+                        Task { await player.playAll(visible, origin: .downloads) }
+                    },
+                    onShuffle: { visible in
+                        Task { await player.shuffleAll(visible, origin: .downloads) }
+                    }
+                )
+            }
+        case .recognize:
+            NavigationStack {
+                RecognizeScreen(model: recognizeModel, onOpenPlayer: openPlayer)
+            }
+        case .settings:
+            NavigationStack {
+                SettingsScreen(model: settingsModel, diagnostics: diagnosticsModel,
+                               downloads: downloads)
             }
         }
-    }
-
-    /// 已访问 Tab 再切换的交叉淡变（旧版 `Tokens.Motion.tabContent` = spring(0.26, 0.94)）；Reduce Motion 直切。
-    private var tabContentAnimation: Animation? {
-        reduceMotion ? nil : .spring(response: MotionPolicies.tabContentResponse,
-                                     dampingFraction: MotionPolicies.tabContentDamping)
     }
 
     /// 助眠页内隐藏歌曲迷你条（只隐藏显示，不改 `MiniPlayerBar` 自身；切到其它 Tab 仍显示）。
@@ -280,152 +321,6 @@ public struct RootShellView: View {
         .padding(.horizontal, Spacing.l)
         .padding(.top, Spacing.s)
     }
-}
-
-// MARK: - Tab 页面树（按 tab 构建；每页独立 `@ViewBuilder`，避免一个大 body 让编译器类型检查超时）
-
-private extension RootShellView {
-    @ViewBuilder
-    func tabPage(_ tab: AppTab) -> some View {
-        switch tab {
-        case .discover: discoverPage
-        case .favorites: favoritesPage
-        case .downloads: downloadsPage
-        case .recognize: recognizePage
-        case .settings: settingsPage
-        }
-    }
-
-    /// 发现 Tab（M7-S3 路径驱动）：助眠页/搜索页是发现栈内的 push。
-    /// 整页保活后栈不再随切 Tab 重建；`discoverPath` 仍是唯一路径真值，切 Tab 不丢 sleep/search，
-    /// 系统返回只把路径弹空（`sleepPresented` 由路径派生）。
-    @ViewBuilder
-    var discoverPage: some View {
-        NavigationStack(path: discoverPathBinding) {
-            DiscoverScreen(model: discoverModel,
-                           searchModel: searchModel,
-                           player: player,
-                           favorites: favorites,
-                           downloads: downloads,
-                           recent: recent,
-                           repository: discoverRepository,
-                           onOpenSidebar: { model.openSidebar() },
-                           onOpenSleep: { model.openSleep() })
-                .navigationDestination(for: DiscoverRoute.self) { route in
-                    switch route {
-                    case .sleep:
-                        SleepScreen(model: sleepModel)
-                    case .search(let keyword, let scope):
-                        // 程序化搜索（Intent / 深链 / 播放页歌手）与搜索入口共用同一目的地：
-                        // 带关键词时由 SearchScreen 的 `.task(id:)` 提交一次出结果；nil 为初始态。
-                        SearchScreen(
-                            model: searchModel,
-                            favorites: favorites,
-                            downloads: downloads,
-                            initialKeyword: keyword,
-                            initialScope: scope,
-                            currentTrack: player.current,
-                            onSelect: { visible, tapped in
-                                // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
-                                Task { await player.play(from: visible, tapped: tapped, origin: .search) }
-                            }
-                        )
-                    }
-                }
-        }
-    }
-
-    @ViewBuilder
-    var favoritesPage: some View {
-        NavigationStack {
-            FavoritesScreen(
-                model: favorites,
-                downloads: downloads,
-                currentTrack: player.current,
-                onSelect: { visible, tapped in
-                    Task { await player.play(from: visible, tapped: tapped, origin: .favorites) }
-                },
-                onPlayAll: { visible in
-                    Task { await player.playAll(visible, origin: .favorites) }
-                },
-                onShuffle: { visible in
-                    Task { await player.shuffleAll(visible, origin: .favorites) }
-                }
-            )
-        }
-    }
-
-    @ViewBuilder
-    var downloadsPage: some View {
-        NavigationStack {
-            DownloadsScreen(
-                model: downloads,
-                library: localLibrary,
-                onSelect: { visible, tapped in
-                    Task { await player.play(from: visible, tapped: tapped, origin: .downloads) }
-                },
-                onPlayAll: { visible in
-                    Task { await player.playAll(visible, origin: .downloads) }
-                },
-                onShuffle: { visible in
-                    Task { await player.shuffleAll(visible, origin: .downloads) }
-                }
-            )
-        }
-    }
-
-    @ViewBuilder
-    var recognizePage: some View {
-        NavigationStack {
-            RecognizeScreen(model: recognizeModel, onOpenPlayer: openPlayer)
-        }
-    }
-
-    @ViewBuilder
-    var settingsPage: some View {
-        NavigationStack {
-            SettingsScreen(model: settingsModel, diagnostics: diagnosticsModel,
-                           downloads: downloads)
-        }
-    }
-
-    /// 保活后的「重入」补位：旧版每次切 Tab 重建页面，页面的 `.task` / `.onAppear` 随重建重跑；
-    /// 保活后页面只建一次，切回已访问 Tab 时由外壳显式做同一件页面级同步。
-    /// 只调各模型既有入口（不另存状态、不做第二套逻辑）；首次访问仍由页面自己的 `.task`/`.onAppear` 负责。
-    func syncTabOnReentry(_ tab: AppTab) {
-        switch tab {
-        case .discover:
-            // 旧 `DiscoverScreen.task { model.start() }`：本地 section 重读（最近播放等）；远程当天已取过则跳过。
-            Task { await discoverModel.start() }
-        case .downloads:
-            // 旧 `DownloadsScreen.task` 的 `refreshFilePresence()`：对账已完成文件是否还在（FR-DL-015）。
-            Task { await downloads.refreshFilePresence() }
-        case .recognize:
-            // 旧 `RecognizeScreen.onAppear { loadHistory() }`：重读最近识过（如在设置页清空历史后回来）。
-            Task { await recognizeModel.loadHistory() }
-        case .settings:
-            // 旧 `SettingsScreen.task` 的 `refresh()`：重读各数据计数（识曲/搜索/最近/缓存/备份回读）。
-            Task { await settingsModel.refresh() }
-        case .favorites:
-            // `FavoriteModel.start()` 只订阅一次且变化流实时更新；滚动位置由保活保留，无需补位。
-            break
-        }
-    }
-}
-
-/// 单页保活槽（旧版 `TabPageBody.equatable()` 同款）：页面只由「tab + 当前曲」两个值输入决定，
-/// 其余依赖都是模型引用（模型自己发变更）。相等时跳过页面体求值：切 Tab 只由外层改可见性/命中/无障碍，
-/// 不重建其它已访问页面的视图描述（旧版底栏弹簧被整棵页面重算吃掉的教训）。
-private struct TabPageSlot<Content: View>: View, Equatable {
-    let tab: AppTab
-    let currentTrack: DisplayedTrack?
-    let content: Content
-
-    static func == (a: TabPageSlot<Content>, b: TabPageSlot<Content>) -> Bool {
-        a.tab == b.tab && a.currentTrack == b.currentTrack
-    }
-
-    var body: some View { content }
 }
 
 private enum ShellMotion {
