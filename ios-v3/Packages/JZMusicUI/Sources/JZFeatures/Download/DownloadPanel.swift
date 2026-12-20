@@ -39,16 +39,31 @@ public struct DownloadPanel: View {
         }
     }
 
-    /// 拖动指示条（U60；旧版系统 sheet 的 drag indicator）：底部 overlay 不接拖拽关闭，
-    /// 仅作形态提示；关闭仍走遮罩点按 / 「关闭」/「取消」（与既有流程一致）。
+    /// 拖动指示条（U60；旧版系统 sheet 的 drag indicator）：视觉仍是 36×4 短条，热区 20pt 高；
+    /// 下拉超过 `dragDismissDistance` 关闭，VoiceOver 激活也可关闭；遮罩 / 「关闭」/「取消」路径不变。
     private var dragHandle: some View {
         Capsule()
             .fill(Palette.secondaryText.opacity(0.35))
             .frame(width: DownloadPanelMetrics.handleWidth,
                    height: DownloadPanelMetrics.handleHeight)
             .frame(maxWidth: .infinity)
-            .padding(.top, Spacing.s)
-            .accessibilityHidden(true)
+            .frame(height: DownloadPanelMetrics.handleHitHeight)
+            .padding(.top, Spacing.xs)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: DownloadPanelMetrics.dragStartDistance)
+                    .onEnded { value in
+                        if value.translation.height > DownloadPanelMetrics.dragDismissDistance {
+                            model.closePanel()
+                        }
+                    }
+            )
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("下拉关闭下载面板")
+            .accessibilityHint("也可点「关闭」或遮罩")
+            .accessibilityIdentifier("sheet.download.handle")
+            .accessibilityAction { model.closePanel() }
     }
 
     private var isDownloadingPhase: Bool {
@@ -388,4 +403,10 @@ struct DownloadSaveLocationSheet: View {
 private enum DownloadPanelMetrics {
     static let handleWidth: CGFloat = 36
     static let handleHeight: CGFloat = 4
+    /// 把手触摸/拖拽热区高度（视觉短条 4pt 在热区内垂直居中）。
+    static let handleHitHeight: CGFloat = 20
+    /// 下拉关闭手势的最小识别位移。
+    static let dragStartDistance: CGFloat = 8
+    /// 下拉超过该位移即关闭面板。
+    static let dragDismissDistance: CGFloat = 32
 }

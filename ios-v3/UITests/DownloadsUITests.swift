@@ -278,6 +278,35 @@ final class DownloadsUITests: XCTestCase {
         }
     }
 
+    // MARK: - 拖动指示条 = 可下拉关闭（独立裁判 R11：不再只是装饰）
+
+    func testDownloadPanelDragHandleDismisses() {
+        openPlayer()
+        let entry = app.buttons["player.download"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "播放页没有下载入口")
+        entry.tap()
+        XCTAssertTrue(element("sheet.download").waitForExistence(timeout: 10), "下载面板没打开")
+
+        let handle = element("sheet.download.handle")
+        XCTAssertTrue(handle.waitForExistence(timeout: 5), "下载面板没有拖动指示条")
+        let start = handle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 0, dy: 140))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        XCTAssertTrue(waitUntil(timeout: 8) { !element("sheet.download").exists },
+                      "向下拖动指示条后面板没关闭")
+
+        // 既有「关闭」路径仍通：重新打开再点「关闭」。
+        XCTAssertTrue(waitUntil(timeout: 6) { entry.exists && entry.isHittable },
+                      "面板关闭后播放页下载入口不可点")
+        entry.tap()
+        XCTAssertTrue(element("sheet.download").waitForExistence(timeout: 10), "重新打开下载面板失败")
+        let close = app.buttons["sheet.download.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "下载面板没有「关闭」按钮")
+        close.tap()
+        XCTAssertTrue(waitUntil(timeout: 8) { !element("sheet.download").exists },
+                      "点「关闭」后面板没关闭")
+    }
+
     // MARK: - 帮助方法
 
     private func openDownloads() {

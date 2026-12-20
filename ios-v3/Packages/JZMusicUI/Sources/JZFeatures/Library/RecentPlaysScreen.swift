@@ -5,8 +5,11 @@ import JZUI
 
 /// 最近播放页（FR-FAV-004）：头部标题 + 条数 + 清空（二次确认），行复用 `SongRow`。
 /// 数据只从 `RecentPlayRecording` 读；写入由主 Agent 在播放器换歌时接（本页不改播放器）。
+/// 本页可能被 push 在发现的导航栈里保活（U21）：切 Tab 期间播了新歌/在设置里清空过最近播放时，
+/// 由 `tabReentryTick` 重入信号触发重读（旧版靠切 Tab 重建整页重跑 `.task`）。
 @MainActor
 public struct RecentPlaysScreen: View {
+    @Environment(\.tabReentryTick) private var tabReentryTick
     private let store: any RecentPlayRecording
     private let favorites: FavoriteModel?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
@@ -33,6 +36,10 @@ public struct RecentPlaysScreen: View {
         }
         .background(Palette.background.ignoresSafeArea())
         .task { await reload() }
+        // U21 重入补位：切回已访问 Tab 时重读（保活下 `.task` 不再随重建重跑）。
+        .onChange(of: tabReentryTick) { _, _ in
+            Task { await reload() }
+        }
         .alert("清空最近播放？", isPresented: $asksClear) {
             Button("取消", role: .cancel) {}
             Button("清空", role: .destructive) {

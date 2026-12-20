@@ -1,7 +1,7 @@
 #!/bin/bash
 # 判据（NFR-TEST-001：一条命令跑全部本地判据，CI 与本地同一套脚本）。
 #
-#   1) gates：4 道静态闸 + 闸的考试 + pbxproj 离线检查（ubuntu 也能跑）
+#   1) gates：静态闸 + 闸的考试 + pbxproj 离线检查 + 旧线冻结（含自检）（ubuntu 也能跑）
 #   2) logic：JZCoreKit 的 swift test（Linux / macOS 都能跑；WSL 本机用 /home/zhou 的 Swift 6.0.3）
 #
 # 用法：
@@ -43,6 +43,8 @@ step() {
 gates() {
     python3 tools/gates/run_all.py || return 1
     python3 tools/ios/check_pbxproj_v3.py || return 1
+    bash tools/dev/check_ios_frozen.sh || return 1
+    bash tools/dev/check_ios_frozen_selftest.sh || return 1
 }
 
 logic() {
@@ -89,7 +91,7 @@ logic() {
 }
 
 if [ "$MODE" = "all" ] || [ "$MODE" = "gates" ]; then
-    step "1/2 闸：静态规则 + 考试 + pbxproj" gates
+    step "1/2 闸：静态规则 + 考试 + pbxproj + 旧线冻结" gates
 fi
 if [ "$MODE" = "all" ] || [ "$MODE" = "logic" ]; then
     step "2/2 测试：JZCoreKit 断言" logic

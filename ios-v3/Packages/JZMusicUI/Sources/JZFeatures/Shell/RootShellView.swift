@@ -33,6 +33,9 @@ public struct RootShellView: View {
     /// Tab 保活（U21）：已访问过的 Tab。纯视图状态（不是业务真值，不进 RootViewModel）；
     /// 初始只含启动选中的 Tab，当前 Tab 即使尚未入集也始终渲染，首次访问才建页。
     @State private var visitedTabs: Set<AppTab>
+    /// 已访问 Tab 再切入的次数（U21 重入信号）：保活后 `.task` 不再随重建重跑，已 push 的详情页
+    /// （如最近播放）经 `\.tabReentryTick` 观察它来重读数据源；纯视图事件，不存业务数据。
+    @State private var tabReentryTick = 0
 
     public init(model: RootViewModel, searchModel: SearchModel, player: PlayerModel,
                 favorites: FavoriteModel,
@@ -123,6 +126,7 @@ public struct RootShellView: View {
             let wasVisited = visitedTabs.contains(new)
             visitedTabs.insert(new)
             if wasVisited {
+                tabReentryTick &+= 1
                 syncTabOnReentry(new)
             }
             // 切离识曲 Tab：只取消进行中的聆听/辨认（FR-REC-002）；已出的结果保留。
@@ -198,6 +202,8 @@ public struct RootShellView: View {
                 }
             }
         }
+        // 重入信号经环境下发到各保活页及其已 push 的详情页（旧版靠重建重跑 `.task`；保活后按信号重读）。
+        .environment(\.tabReentryTick, tabReentryTick)
     }
 
     /// 已访问 Tab 再切换的交叉淡变（旧版 `Tokens.Motion.tabContent` = spring(0.26, 0.94)）；Reduce Motion 直切。

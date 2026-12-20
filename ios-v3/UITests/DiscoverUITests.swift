@@ -732,6 +732,63 @@ final class DiscoverUITests: XCTestCase {
         attachScreen("发现-最近播放已清空")
     }
 
+    // MARK: - 12a. 最近播放：切 Tab 重入后重读（U21 保活补位；旧版切 Tab 重建页面会重跑 `.task`）
+
+    func testRecentPageRefreshesAfterTabReentry() {
+        launch()
+
+        // 进最近页（JZ_DEMO 预置队列会让最近里至少有当前演示曲）。
+        let entry = element("recent.entry")
+        if !entry.waitForExistence(timeout: 20) {
+            app.buttons["tab.favorites"].tap()
+            settle(0.6)
+            app.buttons["tab.discover"].tap()
+        }
+        if !entry.exists {
+            _ = scrollToHomeElement("recent.entry", maxSwipes: 6)
+        }
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "发现页没有 recent.entry")
+        revealAndTap(entry, maxSwipes: 8)
+        XCTAssertTrue(element("screen.recent").waitForExistence(timeout: 12), "最近播放页没打开")
+        XCTAssertTrue(waitUntil(timeout: 15) { self.elements("recent.row").count >= 1 },
+                      "最近播放页没有行（应有演示曲记录）")
+
+        // 切到设置 → 数据组清空最近播放（保活的最近页还在发现栈里）。
+        app.buttons["tab.settings"].tap()
+        XCTAssertTrue(element("screen.settings").waitForExistence(timeout: 10), "设置页没打开")
+        _ = scrollToHomeElement("settings.data.clearRecent", maxSwipes: 18)
+        let clear = element("settings.data.clearRecent")
+        XCTAssertTrue(clear.waitForExistence(timeout: 8), "设置页没有清空最近播放")
+        revealAndTap(clear, maxSwipes: 8)
+        // 设置的清空确认是系统 alert：「清空 N 首最近播放？」→「确认清空」/「取消」（与最近页自绘 alert 的「清空」不同）。
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 8), "设置里清空最近播放没有系统确认弹窗")
+        XCTAssertTrue(alert.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "最近播放")).firstMatch.exists,
+            "清空确认标题没写「最近播放」")
+        let confirm = alert.buttons["确认清空"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 4), "清空确认弹窗缺少「确认清空」")
+        confirm.tap()
+        XCTAssertTrue(waitUntil(timeout: 8) { !self.app.alerts.firstMatch.exists }, "清空确认弹窗没消失")
+        XCTAssertTrue(waitUntil(timeout: 12) { self.element("settings.data.recentCount").label == "0 首" },
+                      "设置里清空最近播放后条数没归零：\(element("settings.data.recentCount").label)")
+
+        // 切回发现：应还停在保活的最近页；且重入信号让它重读数据源 → 旧行消失、空态出现。
+        app.buttons["tab.discover"].tap()
+        XCTAssertTrue(element("screen.recent").waitForExistence(timeout: 12),
+                      "切回发现后没有停在最近播放页（保活/重入异常）")
+        XCTAssertTrue(waitUntil(timeout: 15) { self.elements("recent.row").isEmpty && self.element("recent.empty").exists },
+                      "切 Tab 重入后最近播放页仍是旧数据（U21 重入未重读）")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("recent.count").label == "0 首" },
+                      "切回后最近播放条数没归零：\(element("recent.count").label)")
+
+        // 返回发现页：最近模块整块消失（与清空用例同口径）。
+        goBack()
+        XCTAssertTrue(element("discover.section.recentPlays").waitForNonExistence(timeout: 20),
+                      "清空后返回发现页仍有最近播放 section")
+        XCTAssertTrue(entry.waitForNonExistence(timeout: 10), "清空后返回发现页仍有 recent.entry")
+    }
+
     // MARK: - 12b. 最近播放：点卡 = 整份最近队列（S1-8/D13；FR-HOME-007/013）
 
     func testTappingRecentCardQueuesAllRecent() {
