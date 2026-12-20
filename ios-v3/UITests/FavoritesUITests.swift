@@ -177,6 +177,23 @@ final class FavoritesUITests: XCTestCase {
                       "最近播放没有记录刚起播的歌")
     }
 
+    // MARK: - U29：最近播放行心形常显 + 与收藏态一致
+
+    func testRecentRowHeartsShowFavoriteState() {
+        openPlayer()
+        let heart = app.buttons["player.favorite"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "播放页没有收藏心形")
+        setFavorite(heart, on: true)
+        closePlayer()
+        app.buttons["tab.discover"].tap()
+        let entry = app.buttons["recent.entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "发现页没有最近播放入口")
+        entry.tap()
+        let recentHeart = app.buttons.matching(identifier: "recent.row.favorite").firstMatch
+        XCTAssertTrue(recentHeart.waitForExistence(timeout: 10), "最近播放行没有心形（U29）")
+        XCTAssertEqual(recentHeart.label, "已收藏", "最近播放行心形应与收藏态一致")
+    }
+
     // MARK: - 空态（FR-FAV-002）
 
     func testEmptyFavoritesShowsGuidance() {

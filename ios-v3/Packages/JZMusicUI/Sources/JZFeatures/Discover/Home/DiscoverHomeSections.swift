@@ -27,7 +27,7 @@ struct DiscoverHomeModuleView: View {
             DiscoverHomeArtistsSection(page: page, repository: repository,
                                        player: player, favorites: favorites)
         case .recentPlays(let tracks):
-            DiscoverHomeRecentSection(tracks: tracks, player: player, recent: recent,
+            DiscoverHomeRecentSection(tracks: tracks, player: player, favorites: favorites, recent: recent,
                                       onCleared: onRecentCleared)
         case .newReleases(let releases):
             DiscoverHomeNewReleasesSection(releases: releases, repository: repository,
@@ -116,6 +116,7 @@ struct DiscoverHomeArtistsSection: View {
 struct DiscoverHomeRecentSection: View {
     let tracks: [DisplayedTrack]
     let player: PlayerModel
+    let favorites: FavoriteModel
     let recent: any RecentPlayRecording
     let onCleared: () -> Void
 
@@ -128,7 +129,7 @@ struct DiscoverHomeRecentSection: View {
             DiscoverHomeHeader(title: DiscoverCopy.recentTitle,
                                meta: DiscoverCopy.recentCount(tracks.count),
                                viewAllIdentifier: "recent.entry") {
-                RecentPlaysScreen(store: recent, onCleared: onCleared) { visible, tapped in
+                RecentPlaysScreen(store: recent, favorites: favorites, onCleared: onCleared) { visible, tapped in
                     Task { await player.play(from: visible, tapped: tapped, origin: .recent) }
                 }
             }

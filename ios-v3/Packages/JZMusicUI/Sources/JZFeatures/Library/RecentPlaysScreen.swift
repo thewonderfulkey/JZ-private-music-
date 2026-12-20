@@ -8,6 +8,7 @@ import JZUI
 @MainActor
 public struct RecentPlaysScreen: View {
     private let store: any RecentPlayRecording
+    private let favorites: FavoriteModel?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onCleared: (() -> Void)?
 
@@ -15,9 +16,11 @@ public struct RecentPlaysScreen: View {
     @State private var asksClear = false
 
     public init(store: any RecentPlayRecording,
+                favorites: FavoriteModel? = nil,
                 onCleared: (() -> Void)? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void) {
         self.store = store
+        self.favorites = favorites
         self.onCleared = onCleared
         self.onSelect = onSelect
     }
@@ -95,7 +98,14 @@ public struct RecentPlaysScreen: View {
         let visible = tracks
         return List {
             ForEach(visible) { track in
-                SongRow(track: track, identifier: "recent.row") {
+                // U29：最近播放行心形常显（旧版 RecentPlaysView：showsFavorite: true），收藏态与全局同一份 FavoriteModel。
+                SongRow(track: track,
+                        identifier: "recent.row",
+                        isFavorite: favorites?.isFavorite(track.id) ?? false,
+                        favoriteIdentifier: favorites == nil ? nil : "recent.row.favorite",
+                        onToggleFavorite: favorites == nil ? nil : {
+                            Task { await favorites?.toggle(track) }
+                        }) {
                     onSelect(visible, track.id)
                 }
                 .id(track.id.key)
