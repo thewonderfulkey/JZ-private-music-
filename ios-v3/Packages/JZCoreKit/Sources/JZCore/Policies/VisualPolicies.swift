@@ -144,7 +144,8 @@ public struct PlayerVisualTuning: Codable, Equatable, Sendable {
     public var titleOffsetY: Double = 0
     public var titleToArtistGap: Double = 4
     public var artistFontFamily: TuningFontFamily = .system
-    public var artistFontSize: Double = 18
+    /// 旧版实际：`FontRole.playerArtist = .title3.weight(.medium)` = 20pt（P9/U40）。
+    public var artistFontSize: Double = 20
     public var artistFontWeight: TuningFontWeight = .medium
     public var artistOffsetY: Double = 0
     public var favoriteSize: Double = 22
@@ -156,7 +157,8 @@ public struct PlayerVisualTuning: Codable, Equatable, Sendable {
     public var quickLabelTopGap: Double = 4
     public var quickHeight: Double = 52
     public var progressTopGap: Double = 16
-    public var progressThickness: Double = 3
+    /// 旧版实际进度轨高 4pt（`NowPlayingView.progressBar` height: 4；旧设计稿写 2pt 是旧稿值；圆点 12pt）。
+    public var progressThickness: Double = 4
     public var progressThumbSize: Double = 12
     public var timeFontSize: Double = 12
     public var controlTopGap: Double = 10

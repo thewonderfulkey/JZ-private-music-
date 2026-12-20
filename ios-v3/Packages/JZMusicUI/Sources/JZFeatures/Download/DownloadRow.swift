@@ -55,6 +55,7 @@ struct DownloadRow: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 JZRowButton(identifier: "downloads.row",
                             accessibilityLabel: rowAccessibilityLabel,
+                            delaysAction: delaysRowAction,
                             action: onTap) {
                     rowContent
                 }
@@ -66,6 +67,12 @@ struct DownloadRow: View {
                 swipeActions
             }
         }
+    }
+
+    /// 旧版 0.30s 延迟只给「点歌/开页」（已完成行 → 起播并开页）；
+    /// 编辑态选中、失败/重下/进行中行动作立即执行（否则连点两行/马上开菜单会慢半拍）。
+    private var delaysRowAction: Bool {
+        !isEditing && !item.needsRedownload && item.status == .completed
     }
 
     // MARK: - 主行（封面 + 标题/副行 + 时长）

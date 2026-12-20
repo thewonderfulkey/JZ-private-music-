@@ -67,8 +67,9 @@
    - v3 调用点：`PlayerModel.play(from:tapped:origin:)`（Discover + RootShellView 的搜索/收藏/下载）可集中 `openPlayer()`；`playAll` 在 RootShellView 三个闭包 + Discover `onPlayAll`；`shuffleAll` 保持不打开；识曲 `RecognizeModel.playMain/other/history` 需回传 `onOpenPlayer`（旧 `RecognizeView.play` 也 `showPlayer=true`）；
    - **无例外**：Recognize 旧版也自动开播放页；单独提交 + 更新预期。
    - **测试影响（2026-12-20 预扫）**：`RecognizeUITests` 5 处 `XCTAssertFalse(player.close)`（L158/190/230/312/468）要翻成 true 并改后续打开播放页的辅助；`DiscoverUITests` 的 `openPlayerAndAssertTitle` 已兼容自动弹出（L1993 起），多数 row/playAll 用例预计只受「helper 少点一次 mini」影响；`FavoritesUITests`/`DownloadsUITests`/`ImportMetadataUITests` 不点非编辑行（无影响）；`SystemSurfaceUITests` L97 `playFavorites` 不自动弹：**保持**——P6 只在 UI 调用点（RootShellView/Discover/Recognize 按钮闭包）自动开页，Intent 的 `playAll`/起播不自动开；`PlayerUITests`/`HeartbeatUITests` 不点行（无影响）；`SleepUITests` 不点歌曲行（无影响）。
-4. **Tab 保活**：单独提交（壳结构），单独回归；先做「已访问 Tab 保活 + 0.26 交叉淡变/首访 0.22」，不做无关重构。
-5. **无障碍/Reduce Motion 收尾 + 新闸 + 文档 + 证据 + 裁判 + 最终包**。
+4. **P7 余项：双击歌词区/黑底回封面**（阶段 1 只有封面双击 + 顶栏「封面」/快捷/歌词 meta 双击；双击歌词行与「点行 seek」冲突，需用背景双击或长按/手势优先级单独设计并加用例；黑底区域同）；同时保留顶栏「封面」与快捷键。
+5. **Tab 保活**：单独提交（壳结构），单独回归；先做「已访问 Tab 保活 + 0.26 交叉淡变/首访 0.22」，不做无关重构。
+6. **无障碍/Reduce Motion 收尾 + 新闸 + 文档 + 证据 + 裁判 + 最终包**。
 
 ---
 

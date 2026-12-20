@@ -85,9 +85,14 @@ struct JZMusicApp: App {
                     if let request = demoHooks.intent {
                         await IntentInbox.shared.post(request)
                     }
-                    // M8-S1：就绪闸打开 —— 此前投递的冷启动 Intent/深链在 `AppIntentRouter.drain()/handle()`
+                    // M8-S1：就绪闸 —— 此前投递的冷启动 Intent/深链在 `AppIntentRouter.drain()/handle()`
                     // 里等此闸（保证在 playback.start 的恢复与 demo 种子之后执行，不丢队列/不打架）。
-                    await container.markLaunchReady()
+                    // UI 对齐片：还要等开屏结束（旧版 waitForSplash 同款），否则冷启动 `/player` 会盖在开屏上；
+                    // `JZ_SKIP_SPLASH=1` 时没有开屏，这里立即记「开屏已完成」。
+                    if !showSplash {
+                        await container.noteSplashFinished()
+                    }
+                    await container.noteLaunchTasksFinished()
                     await container.launchState.record(.ready)
                 }
                 .onChange(of: scenePhase) { _, phase in
@@ -107,6 +112,8 @@ struct JZMusicApp: App {
                                onRevealStart: { splashRevealing = true }) {
                         splashRevealing = false
                         showSplash = false
+                        // 开屏结束 → 冷启动 Intent/深链才放行（与启动任务完成二选一先后皆可）。
+                        Task { await container.noteSplashFinished() }
                     }
                     .zIndex(1)
                     .transition(.opacity)

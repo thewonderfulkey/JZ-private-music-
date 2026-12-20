@@ -43,6 +43,24 @@ final class SplashUITests: XCTestCase {
         XCTAssertFalse(splash.waitForExistence(timeout: 2), "点开后开屏应该消失")
     }
 
+    /// 冷启动 `/player` 深链必须等开屏结束才放行（旧版 `waitForSplash` 同款）：不能盖在开屏上弹播放页。
+    /// 用 `JZ_SPLASH_HOLD=1` 把开屏停住 → 期间 `player.close` 不应存在；点开后深链才生效。
+    func testColdStartPlayerDeepLinkWaitsForSplash() {
+        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SPLASH_HOLD": "1",
+                                 "JZ_DEMO_DEEPLINK": "jzmusic://player"]
+        app.launch()
+
+        let splash = app.descendants(matching: .any)["splash.root"]
+        XCTAssertTrue(splash.waitForExistence(timeout: 8), "冷启动没有出现开屏 splash.root")
+        holdFor(1.5)
+        XCTAssertFalse(app.buttons["player.close"].exists,
+                       "冷启动 /player 深链不应在开屏期间打开播放页（否则会盖住开屏）")
+
+        splash.tap()
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 10),
+                      "开屏结束后 /player 深链应打开播放页")
+    }
+
     /// 既有 UI 用例的测试缝：`JZ_SKIP_SPLASH=1` 时开屏根本不出现，直接进首页。
     func testSkipSplashEnvironmentGoesStraightToHome() {
         app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1"]

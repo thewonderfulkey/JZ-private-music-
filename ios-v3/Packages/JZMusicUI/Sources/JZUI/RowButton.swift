@@ -10,6 +10,7 @@ import JZCore
 public struct JZRowButton<Label: View>: View {
     private let identifier: String?
     private let labelText: String?
+    private let delaysAction: Bool
     private let action: () -> Void
     private let label: Label
 
@@ -19,12 +20,16 @@ public struct JZRowButton<Label: View>: View {
     @State private var actionTask: Task<Void, Never>?
     @State private var fadeTask: Task<Void, Never>?
 
+    /// - `delaysAction`: 旧版 `RowTap` 的 0.30s 延迟只用于「点歌/开页」（亮带先被看见）；
+    ///   编辑态选中、失败重试等非播放/开页动作传 `false`（避免选中/菜单慢半拍，旧版也不延迟）。
     public init(identifier: String? = nil,
                 accessibilityLabel: String? = nil,
+                delaysAction: Bool = true,
                 action: @escaping () -> Void,
                 @ViewBuilder label: () -> Label) {
         self.identifier = identifier
         self.labelText = accessibilityLabel
+        self.delaysAction = delaysAction
         self.action = action
         self.label = label()
     }
@@ -100,9 +105,13 @@ public struct JZRowButton<Label: View>: View {
             }
         }
 
-        actionTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(PressTiming.rowActionDelay * 1_000_000_000))
-            guard !Task.isCancelled else { return }
+        if delaysAction {
+            actionTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(PressTiming.rowActionDelay * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                action()
+            }
+        } else {
             action()
         }
     }
