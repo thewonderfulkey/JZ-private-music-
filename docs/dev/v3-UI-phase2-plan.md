@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 21:16：run91（`d3d23e85`）**ipa 编译失败**：`DiscoverListScaffold.swift:276 cannot find 'locateNotice' in scope`（删了 `locateNotice` 状态但漏了 noMatch「清空搜索」里的一处赋值）→ 修（`b5f9b4c3`），与搜索页视觉、危险色/遮罩批次一并推送 → **run92 排队**（`b5f9b4c3`；run91 取消）。本机另落 `c5980505`（联想条数复用 `SearchPagingPolicy.suggestionLimit`，删掉页面里重复的 8）——未推，等 run92 结果后合批。
 - 2026-12-20 21:14：本机新落（未推）**U70/U68 危险色/遮罩批次**（`af2a665b`：`Palette.danger` 系统红 + `JZDangerButton`；设置清空胶囊红字/红 10% 底、确认清空与下载批量删确认改红；设置/下载确认/下载面板遮罩统一 0.45）；闸 28+28 绿（108.5s）。**未做**：设置/关于其它视觉、系统 `.alert` 确认（仍自绘遮罩，需同步改设置 UI 用例）、队列/更多/音源 sheet detent。run91 仍在 simulator。
 - 2026-12-20 21:08：run91（`d3d23e85`）gates/logic 已绿、simulator/ipa 进行中。**本机新落（未推，等 run91 后合批）**：搜索页 U32/U34/U36/U37（`bb8da068`：胶囊搜索框、4 范围胶囊替换系统 Picker、联想浮层 ≤8/≤330、5 行骨架、结果态定位接 `JZListLocator`、到底文案「已经到底了 · 共 N 首」；`SystemSurfaceUITests` 范围选中判定适配胶囊；`SearchFocusUITests` 改走 JZ_DEMO + 新 2 条用例）。本机闸 28+28 全绿（107.8s）。
 - 2026-12-20 21:04：**run89（旧 `v3/ui-stage2` @`cec84bf9`）= 122 过 / 2 败**：B 站第 5 行（该分支没有小步拖动修法，已预期）+ **R4 新用例** `testStatusLineAndSelectionCircleAreTappable` 断言写错文案（状态行是 `FailureCopy.downloadDone`「下载完成」，用例写「已完成」）→ 已改用例（`d3d23e85`）。因为 run90（`8cf3a0c5`）同样含这条错用例，**推送 `d3d23e85` 取消 run90、重跑 run91**（合并树 + U62/下载触觉 + P7 + Toast/ListLocate 定位 + R4 用例文案）。本机：28 闸+28 考全绿、JZCoreKit **1536/0**（新增 ListLocate 5 条；同专辑同时长不得算同一录音的坑已由单测钉住）。**定位引擎已统一到 `JZCore.ListLocate`（发现列表/收藏共用）**；搜索/下载的定位接入待做。
