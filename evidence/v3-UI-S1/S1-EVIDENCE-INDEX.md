@@ -1,6 +1,6 @@
 # v3-UI 阶段 1 · 证据索引（测试包 **v2.5.1 build 3**；build 2 作废留档）
 
-> 状态（2026-12-20 20:40）：**build 3（`89759f93`，run #86）gates/logic(rerun)/ipa 绿；全量 UI 119 条 = 117 过 / 2 败（不是 0/0，详见 §1.3.1）**：① `testBilibiliUnresolvedSeedKeepsRowAndMessage`（第 5 行「找不到」——`reveal` 的快速 `swipeUp` 会甩过目标行，run85 的修法无效）② `testNeteaseSubRowCloseKeepsSquareNeteaseSource`（`scrollToHomeElement` 查询超时 204.6s；run85 同例 87.6s 通过，按慢机/AX 抖动记）。run86 已产出 `launch/splash.png` + `tuning/{cover,lyrics,chrome}.png`（exported=71）→ 裁判「Tuning 测试分支证真」条件满足；B 站第 5 行改小步拖动（`d7fe07aa`，`v3/ui-stage2`）待下一轮全量验证。**阶段 1 不再单独重跑，以阶段 2 分支并入 `v3/m5-library` 后的全量 0/0 收口**；裁判（19:07）其余 R2–R12 中 R8 文档已修，R4/R5/R6/R7 在 `v3/ui-stage2` 已落码待验。build 2（run #85）118/8 见 §1.1–§1.3；探针 run4 13/13；**真机未验**。
+> 状态（2026-12-20 22:05 补 run86 产物归档；结论行未变 20:40）：**build 3（`89759f93`，run #86）gates/logic(rerun)/ipa 绿；全量 UI 119 条 = 117 过 / 2 败（不是 0/0，详见 §1.3.1）**：① `testBilibiliUnresolvedSeedKeepsRowAndMessage`（第 5 行「找不到」——`reveal` 的快速 `swipeUp` 会甩过目标行，run85 的修法无效）② `testNeteaseSubRowCloseKeepsSquareNeteaseSource`（`scrollToHomeElement` 查询超时 204.6s；run85 同例 87.6s 通过，按慢机/AX 抖动记）。run86 已产出 `launch/splash.png` + `tuning/{cover,lyrics,chrome}.png`（exported=71）→ 裁判「Tuning 测试分支证真」条件满足；B 站第 5 行改小步拖动（`d7fe07aa`，`v3/ui-stage2`）待下一轮全量验证。**阶段 1 不再单独重跑，以阶段 2 分支并入 `v3/m5-library` 后的全量 0/0 收口**；裁判（19:07）其余 R2–R12 中 R8 文档已修，R4/R5/R6/R7 在 `v3/ui-stage2` 已落码待验。build 2（run #85）118/8 见 §1.1–§1.3；探针 run4 13/13；**真机未验**。
 > 本轮定位：**给老板上手测试 + UI 调参的测试包**（不是最终验收）；老板调参定稿后我落码、去 `JZ_UI_TUNING`、重建正式包并跑最终全量回归/裁判/文档。
 > 计划与边界：[`docs/dev/v3-UI-plan.md`](../../docs/dev/v3-UI-plan.md)；老板测试/调参说明：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)；决策清单：[`docs/dev/v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)。
 
@@ -20,7 +20,7 @@
 | 历史 run #85（build 2） | gates/logic/ipa 绿；UI **118 条 / 8 败**（见 §1.3）；IPA 作废留档 |
 
 CI 产物：
-- 当前 run #86：抓取后补 `ci/run.json`/`jobs.json`/`ipa/…r86…`/`simulator/`；run85 的 `ci/run.json`/`jobs.json` 已另存 `ci/run85.json`/`jobs85.json`。
+- 当前 run #86：`ci/run.json`、`ci/jobs.json`（run86）、`ipa/JZ-Music-v2.5.1-89759f9-r86-ios-unsigned.ipa`（5.79 MB）、`ci/r86-simulator-evidence.zip`（16.77 MB，sha256 `87bf7ba95bed3b02…`）+ `simulator/`（68 张截图 + 7 份日志，**22:05 补归档**）；run85 的 `ci/run.json`/`jobs.json` 已另存 `ci/run85.json`/`jobs85.json`。
 - run #85（build 2，历史）：`ipa/JZ-Music-v2.5.1-0fb8ecf-r85-ios-unsigned.ipa`（5.5 MB；sha256 `d61b4993c47674f3…`）；`simulator-build2/`（72 文件：截图/日志，已归档）。
 
 ### 1.1 高风险探针（`probe/ui-stage1`，run #1；commit `8ef4af87`；不取消 run #85）
@@ -71,8 +71,8 @@ CI 产物：
 - 2 败（均为 `DiscoverUITests`，其余套件全过；Tuning/Splash/Player/Downloads/Import/Favorites/Heartbeat/Recognize/Settings/Sleep/SystemSurface/SearchFocus/JZMusicHelper 全绿）：
   1. `DiscoverUITests.testBilibiliUnresolvedSeedKeepsRowAndMessage`（`DiscoverUITests.swift:1191`，84.9s）— **「找不到 B 站第 5 行」两轮同错**（run85 78.7s，当时是 `waitForExistence` 不滚动；本轮改成 `reveal(fifth, maxSwipes: 8)` 仍红）。根因（由 run85 同页 `scrollToHittable` 日志反推：4 次快速 swipeUp 就到第 30 行 ⇒ 每次甩过约 7 行）：**`reveal()` 用 `app.swipeUp()` 一次跨过多行，第 5 行这种离顶部几行的目标会被直接甩过去**，之后继续上滑只会越走越远；不是排行/文案/数据问题（第 1 行同页正常）。修：新增 `revealBySmallDrag`（每次约 1/8 屏的小步拖动，起点在下半屏列表区），用例改用它（`v3/ui-stage2` commit `d7fe07aa`），**待下一轮全量验证**。
   2. `DiscoverUITests.testNeteaseSubRowCloseKeepsSquareNeteaseSource`（`DiscoverUITests.swift:1863`，204.6s）— `scrollToHomeElement("discover.square.card")` 的 `if target.exists` 报 `Failed to get matching snapshots: Timed out while evaluating UI query`。run85 同例 87.6s **通过** → 按模拟器/XCUITest 快照抖动记（非确定性，代码未变）；下一轮全量若再发再查。
-- 截图：`exported=71`，含 `launch/splash.png` 与 `tuning/{cover,lyrics,chrome}.png`（`TuningUITests` 确走调参测试分支的端到端证明）；run86 产物抓取中（`evidence/v3-UI-S1/simulator/`）。
-- 判定：裁判「run86 0 failed / 0 skipped」条件**未满足**；阶段 1 不再单独重跑，与阶段 2 分支（`v3/ui-stage2`：P6 + R4–R6 + 收藏/下载 96 头图 + 本 B 站修法）并入 `v3/m5-library` 后按最终全量 0/0 收口（本轮以测试包继续给老板调参，不阻断调参）。
+- 截图（**已归档，22:05 补**）：run86 产物 `v3-simulator-evidence`（16,773,018 字节；sha256 `87bf7ba95bed3b021dbb311355515471f84eabd862527646a14e9b13dbc6484d`）已完整下载到 `evidence/v3-UI-S1/ci/r86-simulator-evidence.zip`，并解压为 `evidence/v3-UI-S1/simulator/`（75 文件 = 68 张 png + 7 份日志；`testzip` 无坏块，大小与 artifact API `size_in_bytes` 一致）。含 `evidence-v3-shots/launch/splash.png` 与 `tuning/{cover,lyrics,chrome}.png`（`TuningUITests` 确走调参测试分支的端到端证明），以及 `build/v3-uitest.log`（`Executed 119 tests, with 2 failures`）、`build/a1-drill-result.log`（A-1 演练 ✅ 四项全红+通过）、`build/v3-sim-build.log`、`build/a1-g02/g19-*.log`。
+- 判定：裁判「run86 0 failed / 0 skipped」条件**未满足**；阶段 1 不再单独重跑，与阶段 2 分支（`v3/ui-stage2`：P6 + R4–R6 + 收藏/下载 96 头图 + 本 B 站修法）并入 `v3/m5-library` 后按最终全量 0/0 收口（本轮以测试包继续给老板调参，不阻断调参）。**22:05 补**：裁判条件 2（日志/截图回填 `simulator/`）已满足（`ci/r86-simulator-evidence.zip` + `simulator/`，含 `Executed 119 tests, with 2 failures` 与 `launch/splash.png`、`tuning/{cover,lyrics,chrome}.png`）；条件 1（0 failed）仍不满足。
 
 ### 1.4.1 独立审查（`review-stage1.md`，对 build 2）Top 风险 → build 3 收口对照
 

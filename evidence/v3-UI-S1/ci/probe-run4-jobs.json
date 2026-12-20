@@ -1,0 +1,97 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 156168601435,
+      "run_id": 50611480733,
+      "workflow_name": "UI probe（高风险 UI 子集，仅 probe/** 分支）",
+      "head_branch": "probe/ui-stage1",
+      "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/50611480733",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVckzQ88AAAAkXF-_Ww",
+      "head_sha": "390a46854e4d6dd783c0c7f0de072e0851bb6c58",
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/156168601435",
+      "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50611480733/job/156168601435",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-20T10:08:23Z",
+      "started_at": "2026-12-20T10:08:29Z",
+      "completed_at": "2026-12-20T10:28:05Z",
+      "name": "ui-probe",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-20T10:08:30Z",
+          "completed_at": "2026-12-20T10:08:32Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-20T10:08:32Z",
+          "completed_at": "2026-12-20T10:10:21Z"
+        },
+        {
+          "name": "选模拟器并启动",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-20T10:10:21Z",
+          "completed_at": "2026-12-20T10:12:57Z"
+        },
+        {
+          "name": "编译（模拟器）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-20T10:12:58Z",
+          "completed_at": "2026-12-20T10:16:55Z"
+        },
+        {
+          "name": "UI 子集（下载 / 导入 — probe run4）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-20T10:16:55Z",
+          "completed_at": "2026-12-20T10:27:42Z"
+        },
+        {
+          "name": "失败时留存日志",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-20T10:27:42Z",
+          "completed_at": "2026-12-20T10:27:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-20T10:27:42Z",
+          "completed_at": "2026-12-20T10:27:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-20T10:27:44Z",
+          "completed_at": "2026-12-20T10:28:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/156168601435",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000001580,
+      "runner_name": "GitHub Actions 1000001580",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
