@@ -1,6 +1,6 @@
 # v3-UI 阶段 1 · 证据索引（测试包 **v2.5.1 build 3**；build 2 作废留档）
 
-> 状态（2026-12-20 19:20）：**修正包 v2.5.1 build 3（`89759f93`，run #86）gates/logic(rerun)/ipa 绿；全量 UI 119 条进行中（18:47 开跑，约 20:20 完）**。**独立裁判（`judge-stage1.md`，19:07）：有条件可交付——唯一条件是 run86 全量 0 failed / 0 skipped + 回填日志/截图 + 证明 `TuningUITests` 走调参测试分支（三张 tuning 截图）**；裁判另列 R2–R12（正式包隔离口径、下载行命中区 R4、跨行连点 R5、恢复默认 R6、文档口径 R8 等）——R8 文档已按裁判修正、R4/R5/R6 列入阶段 2/正式包前。build 2（run #85）118/8 见 §1.1–§1.3；探针 run4 13/13；**真机未验**。
+> 状态（2026-12-20 20:40）：**build 3（`89759f93`，run #86）gates/logic(rerun)/ipa 绿；全量 UI 119 条 = 117 过 / 2 败（不是 0/0，详见 §1.3.1）**：① `testBilibiliUnresolvedSeedKeepsRowAndMessage`（第 5 行「找不到」——`reveal` 的快速 `swipeUp` 会甩过目标行，run85 的修法无效）② `testNeteaseSubRowCloseKeepsSquareNeteaseSource`（`scrollToHomeElement` 查询超时 204.6s；run85 同例 87.6s 通过，按慢机/AX 抖动记）。run86 已产出 `launch/splash.png` + `tuning/{cover,lyrics,chrome}.png`（exported=71）→ 裁判「Tuning 测试分支证真」条件满足；B 站第 5 行改小步拖动（`d7fe07aa`，`v3/ui-stage2`）待下一轮全量验证。**阶段 1 不再单独重跑，以阶段 2 分支并入 `v3/m5-library` 后的全量 0/0 收口**；裁判（19:07）其余 R2–R12 中 R8 文档已修，R4/R5/R6/R7 在 `v3/ui-stage2` 已落码待验。build 2（run #85）118/8 见 §1.1–§1.3；探针 run4 13/13；**真机未验**。
 > 本轮定位：**给老板上手测试 + UI 调参的测试包**（不是最终验收）；老板调参定稿后我落码、去 `JZ_UI_TUNING`、重建正式包并跑最终全量回归/裁判/文档。
 > 计划与边界：[`docs/dev/v3-UI-plan.md`](../../docs/dev/v3-UI-plan.md)；老板测试/调参说明：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)；决策清单：[`docs/dev/v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)。
 
@@ -16,7 +16,7 @@
 | gates | ✅ success（静态闸 **28 + 考 28** + pbxproj + 旧线冻结） |
 | logic | ✅ success（rerun 通过；JZCoreKit **1530 / 0**；首次因 `HeartbeatEngineTests.testFallbackListOrderKeepsNoticeAndDoesNotAdoptSeed` 慢机抖动 4s 超时失败，已把该用例 wait 加到 10s 进后续包） |
 | ipa | ✅ success（Release 未签名；版本 **2.5.1 build 3**；`JZ-Music-v2.5.1-89759f9-r86-ios-unsigned.ipa`，5,789,927 bytes，sha256 `6e1b3e45…489c3e`；包内核验：版本/LaunchScreen/图标/调参字符串/无 imageView 通过） |
-| simulator | ⏳ in_progress（**119 条 UI**，~100 分钟；回填后写结果；探针 run4 已 13/13 过） |
+| simulator | ❌ **failure**（119 条 UI：**117 过 / 2 败 / 0 skip**，18:47:14–20:16:10 ≈ 88.9 分钟；2 败见 §1.3.1：B 站第 5 行测试辅助 + 网易子行用例查询超时） |
 | 历史 run #85（build 2） | gates/logic/ipa 绿；UI **118 条 / 8 败**（见 §1.3）；IPA 作废留档 |
 
 CI 产物：
@@ -38,6 +38,7 @@ CI 产物：
   - 调参面板 `.accessibilityElement(children: .contain)`；
   - 另含审查收口：`activeCount = status.isActive`、歌手 20 / 进度 4pt 默认值、Player+收藏 Reduce Motion 补齐、冷启动 Intent/深链等开屏结束（新增 `SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`，UI 共 119 条）。
 - 探针中 **29 条通过**（Player 5、Favorites 5、Heartbeat 8、JZMusicHelper 1、Import 4/5、Downloads 5/8、Splash 1/2、Tuning 0/1）；说明播放页/歌词/心动/收藏/五 Tab 主链路在 0fb8ecfe/8ef4af87 上未回归。
+- 探针日志/元数据已归档（2026-12-20 19:10）：`ci/probe-run{1,2,3,4}.log`、`probe-run*.json`、`probe-run*-jobs.json`；从日志独立复核计数：run1 **35/6**、run2 **36/3**、run3 **17/2**、run4 **13/0（success）**。
 - 说明：run #85（`0fb8ecfe`）**不含**上述收口，预计在 Downloads/Import/Splash/Tuning 上同样失败；其剩余 83 条（Discover/Settings/Sleep/Recognize/SystemSurface/SearchFocus）结果仍用于发现其它问题；全量结果回来后合并修复合入下一包并重跑。
 
 ### 1.2 探针 run 2（`probe/ui-stage1` 0b5d4641，36 条：33 过 / 3 败）
@@ -62,6 +63,16 @@ CI 产物：
   7. `TuningUITests.testTuningPanel...`：面板缺 `.contain`（探针 run1 已定位，`3ea9688b`；probe2 已过）。
 - 截图：`simulator-build2/evidence-v3-shots/`（`01-launch` 浅色发现、`player-cover`、`player-lyrics`、`discover/*`、`heartbeat/*`、`recognize/*`、`sleep/*`、`system/*`）；**Tuning/开屏截图因 build2 用例失败未产出**，build3 全绿后补。已人工看过 `01-launch`/`player-cover`/`player-lyrics`/`about`/`dark-s2`/`sleep`：纸墨朱砂、深色播放页、歌词居中/55%、MiniPlayer 4 键、底栏胶囊/角标、关于页均符合预期（build2 为 18/3 默认值；build3 为 20/4）。
 - 说明：run85 构建为 **build 2**（0fb8ecfe，25 闸+25 考）；**build 3**（修正包，含 G30–G32 → 28 闸+28 考、119 条 UI、上述修复）已合并进 build3 并推送 run86（probe4 13/13 后）。
+
+### 1.3.1 run #86 全量 UI（119 条 / 117 过 / 2 败）结果与归因（20:40 回填）
+
+- gates ✅ / logic ✅（rerun；1530）/ ipa ✅；simulator ❌ `completed/failure`（18:47:14–20:16:10，88.9 分钟）。
+- 日志计数（jobs 日志逐行数）：`Test Case ... started` 119、`passed` 117、`failed` 2；无 skip。
+- 2 败（均为 `DiscoverUITests`，其余套件全过；Tuning/Splash/Player/Downloads/Import/Favorites/Heartbeat/Recognize/Settings/Sleep/SystemSurface/SearchFocus/JZMusicHelper 全绿）：
+  1. `DiscoverUITests.testBilibiliUnresolvedSeedKeepsRowAndMessage`（`DiscoverUITests.swift:1191`，84.9s）— **「找不到 B 站第 5 行」两轮同错**（run85 78.7s，当时是 `waitForExistence` 不滚动；本轮改成 `reveal(fifth, maxSwipes: 8)` 仍红）。根因（由 run85 同页 `scrollToHittable` 日志反推：4 次快速 swipeUp 就到第 30 行 ⇒ 每次甩过约 7 行）：**`reveal()` 用 `app.swipeUp()` 一次跨过多行，第 5 行这种离顶部几行的目标会被直接甩过去**，之后继续上滑只会越走越远；不是排行/文案/数据问题（第 1 行同页正常）。修：新增 `revealBySmallDrag`（每次约 1/8 屏的小步拖动，起点在下半屏列表区），用例改用它（`v3/ui-stage2` commit `d7fe07aa`），**待下一轮全量验证**。
+  2. `DiscoverUITests.testNeteaseSubRowCloseKeepsSquareNeteaseSource`（`DiscoverUITests.swift:1863`，204.6s）— `scrollToHomeElement("discover.square.card")` 的 `if target.exists` 报 `Failed to get matching snapshots: Timed out while evaluating UI query`。run85 同例 87.6s **通过** → 按模拟器/XCUITest 快照抖动记（非确定性，代码未变）；下一轮全量若再发再查。
+- 截图：`exported=71`，含 `launch/splash.png` 与 `tuning/{cover,lyrics,chrome}.png`（`TuningUITests` 确走调参测试分支的端到端证明）；run86 产物抓取中（`evidence/v3-UI-S1/simulator/`）。
+- 判定：裁判「run86 0 failed / 0 skipped」条件**未满足**；阶段 1 不再单独重跑，与阶段 2 分支（`v3/ui-stage2`：P6 + R4–R6 + 收藏/下载 96 头图 + 本 B 站修法）并入 `v3/m5-library` 后按最终全量 0/0 收口（本轮以测试包继续给老板调参，不阻断调参）。
 
 ### 1.4.1 独立审查（`review-stage1.md`，对 build 2）Top 风险 → build 3 收口对照
 
@@ -125,7 +136,7 @@ CI 产物：
 | C8 | 歌词态 | 代码 + `PlayerUITests`（点行/回到当前/偏移/字号）；对照图；**4s 回位/逐字 30fps/按歌记忆/±2000 夹取无直接断言**；暂停改偏移逐字可能不刷新（未验边缘） | ✅ 代码+run85；真机逐字/4s 待老板 |
 | C9 | 行封面/行高/平台胶囊/亮带/大标题 | 代码 + run85 相关套件（Discover 36/37、Downloads 5/8、Import 3/5；8 败已修）；build2 `01-launch`/`about` 截图；**收藏/搜索/下载行专项截图缺**；**下载行状态条/勾选圈是死区（R4，阶段 2 修）** | ✅ 代码+run85；⏳ run86 |
 | C10 | UI 调参（入口/三模式/实时/保存/导出/恢复/正式包隔离） | 测试包入口/面板/滑块/保存/重开/恢复默认：`TuningUITests`（**probe2/3 过；run4 不含 Tuning；build3 首次端到端由 run86 三张 tuning 截图证明**）；导出 JSON 无用例；恢复默认=三组全清并立即写盘（R6，指南已警示）；正式包分支误绿风险（R2；以 tuning 截图验真）；正式包未构建（R7） | ⏳ run86 首验；正式包阶段 2 |
-| C11 | 回归（1530 逻辑 + 28+28 闸 + 旧线未动 + UI 119 条） | 本机 28+28/1530/边界 PASS；run85 118/8 已归因；run86 gates/logic(rerun)/ipa 绿；**simulator 119 条进行中（19:07 未完成）** | ⏳ run86 |
+| C11 | 回归（1530 逻辑 + 28+28 闸 + 旧线未动 + UI 119 条） | 本机 28+28/1530/边界 PASS；run85 118/8 已归因；run86 gates/logic(rerun)/ipa 绿；**simulator 119 条 = 117 过 / 2 败**（B 站第 5 行测试辅助 → `d7fe07aa` 待验；网易子行查询超时 → 抖动待观察） | ⏳ 未全绿（阶段 2 合并后收口） |
 | C12 | 交付（测试包 + 指南 + 证据 + 对照） | IPA（build3）+ 指南（build3/IPA 实测/R6/R7 口径待改）+ 证据/审查/裁判；**run86 日志/截图（含 launch/splash、tuning 三张）待回填**；对照 03/tuning 待 build3 截图；真机截图/录屏待老板 | ⏳ run86 回填后 |
 
 ## 5 未验 / 待老板（区分「真机未验」与「阶段 1 未实现」）

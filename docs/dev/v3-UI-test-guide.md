@@ -29,7 +29,7 @@
 ## 2 安装
 
 - **本包**：`evidence/v3-UI-S1/ipa/JZ-Music-v2.5.1-89759f9-r86-ios-unsigned.ipa`（run #86，commit `89759f93`；5,789,927 bytes；sha256 `6e1b3e45fd772d60c7b8e8df178bada65c782eb6720bde3d222ad3b920489c3e`；CI：https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50613681050 ）；旧 build 2 包（run #85）作废。
-- 说明：run #86 的 gates/logic/ipa 已过（logic 首次因 `HeartbeatEngineTests` 一条慢机抖动失败，已重跑通过；该用例 timeout 已加到 10s 进后续包）；模拟器全量 119 条 UI 仍在跑（结果回填本指南/证据索引）。
+- 说明：run #86 的 gates/logic/ipa 已过（logic 首次因 `HeartbeatEngineTests` 一条慢机抖动失败，已重跑通过；该用例 timeout 已加到 10s 进后续包）；模拟器全量 119 条 UI = 117 过 / 2 败（都是 `DiscoverUITests`：B 站第 5 行测试辅助的 `reveal` 被快速 swipeUp 甩过目标行；网易子行用例查询超时，run85 同例通过按抖动记）——**测试辅助/慢机问题，不改本包**，修法与后续全量见证据索引 §1.3.1。
 - 用 全能签 签名并安装（与之前一致：把 IPA 发给全能签 / 上传到全能签网页 → 导入资源 → 签名 → 安装；或手机连回后我用 `qn_sign.py` 一条龙）。
 - 安装后桌面图标应为「纸底黑耳机」；首次冷启动先看到纸底（无黑/白闪），随后三拍开屏。
 - 已核（对 build 3 IPA 包内文件，2026-12-20 18:47 实测）：版本 `2.5.1 (3)`；`LaunchScreen.storyboardc` 在包内、`UILaunchStoryboardName(+~ipad)=LaunchScreen`、无空 `UILaunchScreen`；`AppIcon60x60@2x.png`/`AppIcon76x76@2x~ipad.png` 在包内；`ui-tuning.json` / `UI 调参 · 测试版` / `双击封面看歌词` 字符串在二进制里（调参入口已编进本包）；LaunchScreen nib 含 `LaunchPaper`、无 `imageView`。
