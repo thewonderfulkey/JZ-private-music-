@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 21:43：本机新落（未推）：**下载面板 1.8s 自动收起**（`624a1c1f`：`DownloadModel.scheduleAutoDismissIfNeeded`，仅在本次下载进入 downloading/verifying/completed 后起 1.8s 计时（`MotionPolicies.downloadPanelAutoDismissSeconds` 首次接入）；失败/待确认/选档不关；`closePanel` 取消计时）；`apply` 里调用，监听流更新即触发。G01/G06/G12 + parse 绿。
 - 2026-12-20 21:40：**已推 13 笔 → run93 pending**（再推前不动远端）。本机新落（未推，小批）：U24 发现搜索胶囊右侧「四家一起找」（`DiscoverCopy.searchCapsuleHint`）+ U28 失败三角 `Palette.warning`（旧版橙三角；首页失败行/歌单子行/列表失败态三处）；`swift test` 1536/0。**推迟的决定**：U25 首页热歌/B 站「3 行/页 + 圆点」会打破现断言「首页 21 行存在」的 DiscoverUITests（`waitForHomeRows(... expected: 21)` 等 4-6 处），需连同用例一起改，单独一批做。
 - 2026-12-20 21:36：把本地 13 笔合批推上 `v3/m5-library`（`b5f9b4c3..77d15672`）→ **run93 pending**；run92（`b5f9b4c3`）simulator 未跑完即被同分支并发取消（其 gates/logic/ipa 已绿 = `b5f9b4c3` 编译通过）。推前本机 28 闸+28 考全绿（109.7s）。推送内容：搜索联想条数去重、队列弹层 detent、助眠触觉 + 按压/分类动画、最近行心形、设置清空系统 `.alert` + 用例重写、识曲结果卡对齐、S2 证据索引、文档。
 - 2026-12-20 21:34：本机新落（未推）：**U61 识曲结果卡对齐**（64 封面 + 行内 32pt `play.circle.fill` 朱砂播放键（44 命中区）+ 17pt semibold 标题；`JZUI.Typography.cardPlaySymbol`）；新建 `evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`（阶段 2 证据索引：已推/未推提交、逐项落地、未验清单）。G01/G06/G12 绿。
