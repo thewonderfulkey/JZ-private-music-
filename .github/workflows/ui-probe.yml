@@ -1,0 +1,79 @@
+name: UI probe（高风险 UI 子集，仅 probe/** 分支）
+
+# 临时快速探针：不替代 iOS v3 全量回归；只跑阶段 1 最高风险的 UI 套件（约 35 条），
+# 让主分支 run 85 全量 118 条还在跑时先拿到早期信号。不合并进 v3/**；用完即弃。
+on:
+  push:
+    branches: ["probe/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ui-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-probe:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选模拟器并启动
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+
+      - name: 编译（模拟器）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/probe-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/probe-build.log
+
+      - name: UI 子集（五 Tab / 播放页 / 收藏 / 下载 / 导入 / 心动 / 开屏 / 调参）
+        run: |
+          set -euo pipefail
+          set +e
+          xcodebuild test \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            -only-testing:JZMusicHelperUITests/JZMusicHelperUITests \
+            -only-testing:JZMusicHelperUITests/PlayerUITests \
+            -only-testing:JZMusicHelperUITests/FavoritesUITests \
+            -only-testing:JZMusicHelperUITests/DownloadsUITests \
+            -only-testing:JZMusicHelperUITests/ImportMetadataUITests \
+            -only-testing:JZMusicHelperUITests/HeartbeatUITests \
+            -only-testing:JZMusicHelperUITests/SplashUITests \
+            -only-testing:JZMusicHelperUITests/TuningUITests \
+            2>&1 | tee build/probe-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"
+          TEST_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "PROBE_UITEST_EXIT=$TEST_EXIT"
+          grep -E "Executed [0-9]+ tests" build/probe-uitest.log | tail -3 || true
+          grep -E "Test Case .* failed|XCTAssert|error:" build/probe-uitest.log | tail -40 || true
+          test "$TEST_EXIT" -eq 0
+          ! grep -qE "Test Case .* failed" build/probe-uitest.log
+
+      - name: 失败时留存日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-probe-logs
+          path: |
+            build/probe-build.log
+            build/probe-uitest.log
