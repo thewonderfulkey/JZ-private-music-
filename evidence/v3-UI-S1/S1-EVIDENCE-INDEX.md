@@ -1,6 +1,6 @@
 # v3-UI 阶段 1 · 证据索引（测试包 v2.5.1 build 2）
 
-> 状态（2026-12-20 16:30）：**测试包已出（CI run #85 ipa 绿）；模拟器全量 UI 回归进行中；老板真机测试/调参待进行**。
+> 状态（2026-12-20 17:15）：**测试包已出（CI run #85 ipa 绿；模拟器全量 UI 回归进行中）；高风险探针 run（probe/ui-stage1，35 条）已回：29 过 / 6 败，失败原因已定位并收口（见 §1.1），待 run #85 全量结果回来后合并修复合入下一包；老板真机测试/调参待进行**。
 > 本轮定位：**给老板上手测试 + UI 调参的测试包**（不是最终验收）；老板调参定稿后我落码、去 `JZ_UI_TUNING`、重建正式包并跑最终全量回归/裁判/文档。
 > 计划与边界：[`docs/dev/v3-UI-plan.md`](../../docs/dev/v3-UI-plan.md)；老板测试/调参说明：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)；决策清单：[`docs/dev/v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)。
 
@@ -20,6 +20,23 @@
 CI 产物：
 - `ci/run.json`、`ci/jobs.json`（run #85 元数据/四 job 结论）
 - `ipa/JZ-Music-v2.5.1-0fb8ecf-r85-ios-unsigned.ipa`（5.5 MB；sha256 `d61b4993c47674f3…`）
+
+### 1.1 高风险探针（`probe/ui-stage1`，run #1；commit `8ef4af87`；不取消 run #85）
+
+- CI：`ui-probe.yml` 只跑 8 个高风险 UI 类（JZMusicHelper / Player / Favorites / Downloads / ImportMetadata / Heartbeat / Splash / Tuning），共 **35 条**，用时 1097s。
+- 结果：**29 过 / 6 败**（`Executed 35 tests, with 6 failures`；日志 `.tmp_probe.log`，归档到 `evidence/v3-UI-S1/ci/probe-run1.log`）。
+- 失败与根因（均为**代码/布局问题，不是测试写错**）：
+  1. `DownloadsUITests.testEditModeMultiDeleteNeedsConfirm`（编辑态没有稻香行）＋ `ImportMetadataUITests.testBatchWritebackEntryOpensSheetAndShowsReport`（编辑态没有 稻香 行）：**下载行总高 92（主行 72 + 状态行 20）** 比旧版 ~72 高 → 滚到「晴天」时「稻香」被顶出视野；`revealRow` 只向下滚 → 找不到。
+  2. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup`（左滑没有重试按钮）＋ `testSwipeDeleteCompletedRow`（左滑没有删除按钮）：同一根因——失败组/靠后的行被顶到底部/半遮挡，`swipeLeft` 没落在行上。
+  3. `SplashUITests.testSplashHoldsUntilTapped`（开屏期间首页应不可读）：**XCUITest 对 SwiftUI 容器上的 `.accessibilityHidden` 不可靠**，仍列出 `tab.discover`；`JZ_SPLASH_HOLD` 本身生效（`splash.exists` 断言通过）。
+  4. `TuningUITests.testTuningPanelAdjustsSavesAndPersistsAcrossRelaunch`（缺少封面模式）：`tuning.panel` 只是普通 VStack + identifier，未 `.accessibilityElement(children: .contain)` → 面板可命中但子节点折叠（`tuning.mode.*` 找不到）。
+- 收口（本地 commits `3ea9688b`、`3c44ce78`；**晚于 run #85 的 IPA，待合入下一包**）：
+  - 下载行总高收窄为 **约 72**（主行 52 + 状态行 20；对齐旧版；`rowMinHeight` 联动）；`JZRowButton` 0.30s 延迟只给点歌/开页（编辑选中/失败重试/重下立即；`delaysAction`）；
+  - 开屏期间首页整树 **AX 折叠**（`.accessibilityElement(children: showSplash ? .ignore : .contain)` + `.accessibilityHidden(showSplash)`；开屏结束恢复 `.contain`）；
+  - 调参面板 `.accessibilityElement(children: .contain)`；
+  - 另含审查收口：`activeCount = status.isActive`、歌手 20 / 进度 4pt 默认值、Player+收藏 Reduce Motion 补齐、冷启动 Intent/深链等开屏结束（新增 `SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`，UI 共 119 条）。
+- 探针中 **29 条通过**（Player 5、Favorites 5、Heartbeat 8、JZMusicHelper 1、Import 4/5、Downloads 5/8、Splash 1/2、Tuning 0/1）；说明播放页/歌词/心动/收藏/五 Tab 主链路在 0fb8ecfe/8ef4af87 上未回归。
+- 说明：run #85（`0fb8ecfe`）**不含**上述收口，预计在 Downloads/Import/Splash/Tuning 上同样失败；其剩余 83 条（Discover/Settings/Sleep/Recognize/SystemSurface/SearchFocus）结果仍用于发现其它问题；全量结果回来后合并修复合入下一包并重跑。
 
 ## 2 本地验证（WSL / 本机）
 
