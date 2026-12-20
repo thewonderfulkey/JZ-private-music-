@@ -138,29 +138,45 @@ final class ImportMetadataUITests: XCTestCase {
         tab.tap()
     }
 
+    /// 打开右上角「⋯」菜单，并等到「导入本地音乐」真的可点（`isHittable`）。
+    /// 不能只看 `exists`：iOS 27 的 Menu 项在弹出动画完成前就会出现在 AX 树里（屏外/不可点），
+    /// 直接 `tap()` 会触发 `Failed to scroll to visible`（run85 的 `testClosingImportSheet...` 即此）。
     private func openMoreMenu() {
         let more = element("downloads.more")
         if more.waitForExistence(timeout: 10) {
-            more.tap()
-            settle()
+            for _ in 0..<3 {
+                more.tap()
+                if waitForImportMenuReady() { return }
+                _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            }
             return
         }
         let fallback = app.buttons["更多"].firstMatch
         XCTAssertTrue(fallback.waitForExistence(timeout: 5),
                       "下载页没有「⋯」入口（集成时需把 LocalLibraryModel 传进 DownloadsScreen）")
         fallback.tap()
-        settle()
+        _ = waitForImportMenuReady()
+    }
+
+    private func waitForImportMenuReady() -> Bool {
+        let item = app.buttons["downloads.import"]
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline {
+            if item.exists, item.isHittable { return true }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return item.exists && item.isHittable
     }
 
     private func tapMenuEntry(identifier: String, label: String) {
         let byID = app.buttons[identifier].firstMatch
-        if byID.waitForExistence(timeout: 3) {
+        if waitUntil(timeout: 4, { byID.exists && byID.isHittable }) {
             byID.tap()
             settle()
             return
         }
         let byLabel = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
-        if byLabel.waitForExistence(timeout: 5) {
+        if byLabel.waitForExistence(timeout: 5), byLabel.isHittable {
             byLabel.tap()
             settle()
             return
