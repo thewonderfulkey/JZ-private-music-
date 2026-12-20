@@ -7,8 +7,8 @@ import CoreGraphics
 /// `work/m7-rec-contracts.md` §1.1 与 `docs/dev/v3-M7-plan.md` §2.3。
 ///
 /// 约定：
-/// - 每个用例独立 `launch()`；不碰真实麦克风/网络（demo 场景）；点结果卡/其它版本/历史行
-///   不自动弹播放页（与 Discover/收藏一致）→ 经 `player.mini` 打开播放页再断言 `player.title`；
+/// - 每个用例独立 `launch()`；不碰真实麦克风/网络（demo 场景）；**P6：点结果卡/其它版本/历史行起播成功后
+///   自动打开播放页**（旧版 `RecognizeView.play` 也 `showPlayer=true`，无例外）→ 先断言 `player.close` 出现再断言 `player.title`；
 /// - 队列行数：`sheet.queue.row.N` 逐行确认、`row.expected` 不存在（防单曲队列/漏行）；
 /// - 不依赖固定坐标：滚动用右侧边缘拖动，定位一律按 identifier / label；
 /// - 只有 `testRecognizeStartsCountdownAndCancels` 改 `recognizeSeconds`（改 20 后恢复 12），
@@ -151,11 +151,13 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertEqual(firstBadge.label, "片段", "片段行徽标不对：\(firstBadge.label)")
         attachScreen("识曲-其他版本")
 
-        // 点主结果播放键：不自动弹播放页；播放页/MiniPlayer 与结果卡同源；队列=主+其它版本
+        // 点主结果播放键：P6 起播成功后自动打开播放页（旧版 RecognizerView.play 也 showPlayer=true，无例外）；
+        // 播放页/MiniPlayer 与结果卡同源；队列=主+其它版本
         scrollToTop()
         tapElement("recognize.result.play")
         settle(0.6)
-        XCTAssertFalse(app.buttons["player.close"].exists, "点结果卡播放不应自动打开播放页")
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8),
+                      "点结果卡播放应自动打开播放页（P6）")
         openPlayer()
         let playerTitle = element("player.title")
         XCTAssertTrue(playerTitle.waitForExistence(timeout: 8), "播放页没有标题 player.title")
@@ -187,7 +189,8 @@ final class RecognizeUITests: XCTestCase {
 
         tapElement("recognize.other.row.1")
         settle(0.6)
-        XCTAssertFalse(app.buttons["player.close"].exists, "点其它版本行不应自动打开播放页")
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8),
+                      "点其它版本行应自动打开播放页（P6）")
 
         openPlayer()
         let playerTitle = element("player.title")
@@ -227,7 +230,8 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertTrue(element("recognize.result.play").exists, "主结果可播时应有播放键")
         tapElement("recognize.result.play")
         settle(0.6)
-        XCTAssertFalse(app.buttons["player.close"].exists, "点播放不应自动打开播放页")
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8),
+                      "点播放应自动打开播放页（P6）")
         openPlayer()
         let playerTitle = element("player.title")
         XCTAssertTrue(playerTitle.waitForExistence(timeout: 8), "播放页没有标题")
@@ -309,7 +313,8 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertFalse(element("recognize.result.play").exists, "仍不应出现主结果播放键")
         tapElement("recognize.other.row.0")
         settle(0.6)
-        XCTAssertFalse(app.buttons["player.close"].exists, "点其它版本行不应自动打开播放页")
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8),
+                      "点其它版本行应自动打开播放页（P6）")
         openPlayer()
         XCTAssertTrue(waitUntil(timeout: 12) { playerTitle.exists && playerTitle.label == "Demo 同名歌" },
                       "点其它版本行后播放页当前曲应为 Demo 同名歌，实际：\(playerTitle.label)")
@@ -462,10 +467,11 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertFalse(element("recognize.history.empty").exists, "有历史时不应显示空态")
         attachScreen("识曲-历史")
 
-        // 点历史行：不自动弹播放页；队列 = 历史整列；当前项 = 所点行
+        // 点历史行：P6 起播后自动打开播放页；队列 = 历史整列；当前项 = 所点行
         tapElement("recognize.history.row.0")
         settle(0.6)
-        XCTAssertFalse(app.buttons["player.close"].exists, "点历史行不应自动打开播放页")
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8),
+                      "点历史行应自动打开播放页（P6）")
         openPlayer()
         let playerTitle = element("player.title")
         XCTAssertTrue(playerTitle.waitForExistence(timeout: 8), "播放页没有标题")

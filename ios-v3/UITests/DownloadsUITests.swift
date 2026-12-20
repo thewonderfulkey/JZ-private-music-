@@ -81,6 +81,23 @@ final class DownloadsUITests: XCTestCase {
                       "没有「下载中」状态行")
     }
 
+    // MARK: - P6：点已完成行 = 起播 + 自动打开播放页（旧版 DownloadsTabView 同款；编辑/失败/重下不自动开）
+
+    func testTappingCompletedRowAutoOpensPlayer() {
+        openDownloads()
+        let target = revealRow("晴天")
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "没有晴天行")
+        target.tap()
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 12),
+                      "点已完成下载行应自动打开播放页（P6）")
+        let title = element("player.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "播放页没有标题 player.title")
+        XCTAssertTrue(waitUntil(timeout: 8) { title.label == "晴天" },
+                      "播放页当前曲应为「晴天」，实际：\(title.label)")
+        app.buttons["player.close"].tap()
+        XCTAssertTrue(waitUntil(timeout: 8) { !app.buttons["player.close"].exists }, "播放页没关掉")
+    }
+
     // MARK: - 左滑重试
 
     func testRetryFailedRowLeavesFailedGroup() {

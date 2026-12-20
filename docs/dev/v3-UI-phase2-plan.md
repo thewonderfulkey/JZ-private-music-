@@ -60,7 +60,7 @@
 
 1. **阶段 1 收尾**：UI 全量绿 → 截图/录屏归档 → 评审 Top 风险修 → 老板调参落码 → 去 `JZ_UI_TUNING` → 出「阶段 1 定稿包」（可选，或直接并入阶段 2 最终包）。
 2. **2.8 弹层/状态/Toast/危险色**（共享层先定，后面各屏复用）→ **2.7 设置/关于**（危险色/系统确认先落）→ **2.2 搜索**（P6/定位/联想）→ **2.3 收藏/最近**（96 头图/滚动记忆/定位）→ **2.4 下载/本地库**（96 头图/行质量/状态点真值/弹层）→ **2.1 发现/详情**（分页/品牌标/定位/骨架）→ **2.5 识曲** → **2.6 助眠/侧栏**。
-3. **P6 点行自动开页**（旧版实测口径，2026-12-20 核）：
+3. **✅ P6 点行自动开页（已落码，待全量回归；2026-12-20）**（旧版实测口径）：
    - **点行 → 起播并自动开播放页**（搜索/收藏/最近/下载/发现各列表/榜单/歌单/歌手/识曲结果与历史；旧 `SongListPlay.play` + `router.showPlayer = true`）；
    - **播放全部 → 也自动开播放页**（旧 `LibraryView`/`DownloadsTabView`/`BiliChartView` 的 playAll 都 `showPlayer = true`）；
    - **随机 → 不自动开播放页**（旧 `replaceQueue(shuffle:true)`/`shufflePlay` 只起播；留在列表看 MiniPlayer）；
@@ -87,4 +87,5 @@
 ## 5 状态行
 
 - 2026-12-20 16:40：草案写入；等阶段 1 调参反馈 + UI 全量绿。阶段 1 测试包：[`evidence/v3-UI-S1/`](../../evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md)；老板指南：[`v3-UI-test-guide.md`](v3-UI-test-guide.md)。
+- 2026-12-20 18:50：**P6 阶段 2 首批已落码**（`v3/ui-stage2` 分支，待全量回归）：`PlayerModel.play`/`playAll` 起播成功自动开播放页、`shuffleAll` 不开；识曲 `RecognizeModel.play*` 返回成功 + `RecognizeScreen.onOpenPlayer`；新增/改动用例：Discover 严格 helper + 随机不自动开、Downloads 点行、Favorites 点行/搜索行、识曲 5 处；Heartbeat 慢机抖动 timeout 4s→10s。
 - 2026-12-20 17:22：阶段 1 探针 run1（35 条）29 过 / 6 败，根因已收口（下载行 92→约 72、行延迟仅点歌/开页、开屏 AX 折叠、调参面板 contain、歌手 20/进度 4、ReduceMotion 补齐、冷启动深链等开屏）；探针 run2 验证中；run85 全量 UI 仍在跑（build 2 有已知问题，将被 build 3 取代）；独立审查 `evidence/v3-UI-S1/review-stage1.md`、文档回填（需求/FR-TRACE/架构/旧稿）、28 闸+28 考全绿已完成。**阶段 2 仍未开工**；等 build 3 全量绿 + 裁判 + 老板调参 JSON。

@@ -13,9 +13,12 @@ import JZUI
 @MainActor
 public struct RecognizeScreen: View {
     private let model: RecognizeModel
+    /// P6：识曲结果/其它版本/历史点播起播成功后自动打开播放页（旧版 `RecognizeView.play` 也 `showPlayer = true`，无例外）。
+    private let onOpenPlayer: () -> Void
 
-    public init(model: RecognizeModel) {
+    public init(model: RecognizeModel, onOpenPlayer: @escaping () -> Void = {}) {
         self.model = model
+        self.onOpenPlayer = onOpenPlayer
     }
 
     public var body: some View {
@@ -27,7 +30,9 @@ public struct RecognizeScreen: View {
                 resultSlot
                 otherVersionsSlot
                 RecognizeHistorySection(history: model.history) { id in
-                    Task { await model.playHistory(id) }
+                    Task {
+                        if await model.playHistory(id) { onOpenPlayer() }
+                    }
                 }
             }
             .padding(.horizontal, Spacing.l)
@@ -199,7 +204,9 @@ public struct RecognizeScreen: View {
     private var resultSlot: some View {
         if let result = model.result {
             RecognizeResultCard(result: result) {
-                Task { await model.playMain() }
+                Task {
+                    if await model.playMain() { onOpenPlayer() }
+                }
             }
         }
     }
@@ -225,7 +232,9 @@ public struct RecognizeScreen: View {
                 VStack(spacing: 0) {
                     ForEach(Array(result.others.enumerated()), id: \.offset) { index, row in
                         RecognizeVersionRowView(index: index, row: row) {
-                            Task { await model.playOther(row.track.id) }
+                            Task {
+                        if await model.playOther(row.track.id) { onOpenPlayer() }
+                    }
                         }
                     }
                 }
