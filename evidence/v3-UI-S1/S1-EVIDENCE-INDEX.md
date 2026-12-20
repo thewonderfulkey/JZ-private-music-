@@ -1,25 +1,27 @@
-# v3-UI 阶段 1 · 证据索引（测试包 v2.5.1 build 2）
+# v3-UI 阶段 1 · 证据索引（测试包 **v2.5.1 build 3**；build 2 作废留档）
 
-> 状态（2026-12-20 17:45）：**run #85（build 2）gates/logic/ipa 绿、全量 UI 回归进行中（已知探针 6 败，将被 build 3 取代）；探针 run1 29/6 → 收口 → run2 33/3（Tuning、Import 编辑、下载编辑多选、冷启动深链已实测过；剩 2 条左滑测试辅助 + 1 条开屏不可读限制），run3 验证中；修正包 v2.5.1 build 3（run 86）待 run #85 全量结果后推送；老板真机测试/调参待进行**。
+> 状态（2026-12-20 18:35）：**修正包 v2.5.1 build 3（commit `89759f93`，CI run #86）已推送**；探针 run4 **13/13 全过**（左滑 `.automatic` + 导入菜单 `isHittable` 修好）；build 2（run #85）全量 118 条 / 8 败的归因与修复见 §1.1–§1.3，另收口审查 Top 风险（歌手 20/进度 4pt、角标 `isActive`、Reduce Motion、冷启动深链等开屏、正式包调参隔离）；**build 3 全量 UI（119 条）与截图待 run #86 回填**；老板真机测试/调参待进行。
 > 本轮定位：**给老板上手测试 + UI 调参的测试包**（不是最终验收）；老板调参定稿后我落码、去 `JZ_UI_TUNING`、重建正式包并跑最终全量回归/裁判/文档。
 > 计划与边界：[`docs/dev/v3-UI-plan.md`](../../docs/dev/v3-UI-plan.md)；老板测试/调参说明：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)；决策清单：[`docs/dev/v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)。
 
 ## 1 提交与 CI
 
+### 1.0 当前包：build 3（run #86）
+
 | 项 | 值 |
 |---|---|
 | 分支 | `v3/m5-library` |
-| 本次构建 commit | `0fb8ecfe`（修正 run 84 两处编译错 + 开屏退场交还外观 + 调参面板/封面 290 + 启动订阅下载角标）；前序 `d54c808a`（阶段 1 全部落码） |
-| CI run | **#85** https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50601011043 |
-| gates | ✅ success（静态闸 25 + 考试 25 + pbxproj + 旧线冻结） |
-| logic | ✅ success（JZCoreKit **1530 tests / 0 failures**，基线 1530） |
-| ipa | ✅ success（Release 未签名；版本 2.5.1 build 2；嵌入校验过） |
-| simulator | ❌ failure（全量 UI **118 条 / 8 败 / 0 跳过**，5548s；失败与根因见 §1.3；`simulator/` 已抓取：72 文件含截图/日志） |
-| 首次失败记录 | run #84 `d54c808a` ipa/simulator 编译失败：`Typography.subheadline`（应为 `subtitle`）、`UIFont.TextStyle.caption`（应为 `.caption1`）；已在 #85 修复并验证 ipa 绿 |
+| 被验 commit | `89759f93`（= 修正代码 `5e1611f5` + 证据/文档；run #86） |
+| CI run | **#86** https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50613681050 |
+| gates | ⏳/待回填（本地 `run_all.py` **28 闸 + 28 考试** 全绿 117.6s；pbxproj 132 对象/3 target） |
+| logic | ⏳/待回填（本地 `swift test` **1530/0**；预期） |
+| ipa | ⏳/待回填（版本 **2.5.1 build 3**；抓取后填文件名/sha） |
+| simulator | ⏳ **119 条 UI**（~100 分钟）；回填后写结果；探针 run4 已 13/13 过 |
+| 历史 run #85（build 2） | gates/logic/ipa 绿；UI **118 条 / 8 败**（见 §1.3）；IPA 作废留档 |
 
 CI 产物：
-- `ci/run.json`、`ci/jobs.json`（run #85 元数据/四 job 结论）
-- `ipa/JZ-Music-v2.5.1-0fb8ecf-r85-ios-unsigned.ipa`（5.5 MB；sha256 `d61b4993c47674f3…`）
+- 当前 run #86：抓取后补 `ci/run.json`/`jobs.json`/`ipa/…r86…`/`simulator/`；run85 的 `ci/run.json`/`jobs.json` 已另存 `ci/run85.json`/`jobs85.json`。
+- run #85（build 2，历史）：`ipa/JZ-Music-v2.5.1-0fb8ecf-r85-ios-unsigned.ipa`（5.5 MB；sha256 `d61b4993c47674f3…`）；`simulator-build2/`（72 文件：截图/日志，已归档）。
 
 ### 1.1 高风险探针（`probe/ui-stage1`，run #1；commit `8ef4af87`；不取消 run #85）
 
@@ -57,7 +59,7 @@ CI 产物：
   5. `ImportMetadataUITests.testClosingImportSheetReturnsToDownloadsPage`：iOS 27 Menu 项在弹出完成前已出现在 AX 树（`downloads.import` 屏外 frame）→ `tap()` 报 `Failed to scroll to visible`；修：`openMoreMenu` 等 `downloads.import.isHittable`、`tapMenuEntry` 等可点再点（`5e1611f5`；probe4 验证中）。
   6. `SplashUITests.testSplashHoldsUntilTapped`：XCUITest 对 SwiftUI 隐藏树不敏感（见 §1.2）；测试改验不可点（`81ff2627`；probe3 已过）。
   7. `TuningUITests.testTuningPanel...`：面板缺 `.contain`（探针 run1 已定位，`3ea9688b`；probe2 已过）。
-- 截图：`simulator/evidence-v3-shots/`（`01-launch` 浅色发现、`player-cover`、`player-lyrics`、`discover/*`、`heartbeat/*`、`recognize/*`、`sleep/*`、`system/*`）；**Tuning/开屏截图因 build2 用例失败未产出**，build3 全绿后补。已人工看过 `01-launch`/`player-cover`/`player-lyrics`/`about`/`dark-s2`/`sleep`：纸墨朱砂、深色播放页、歌词居中/55%、MiniPlayer 4 键、底栏胶囊/角标、关于页均符合预期（build2 为 18/3 默认值；build3 为 20/4）。
+- 截图：`simulator-build2/evidence-v3-shots/`（`01-launch` 浅色发现、`player-cover`、`player-lyrics`、`discover/*`、`heartbeat/*`、`recognize/*`、`sleep/*`、`system/*`）；**Tuning/开屏截图因 build2 用例失败未产出**，build3 全绿后补。已人工看过 `01-launch`/`player-cover`/`player-lyrics`/`about`/`dark-s2`/`sleep`：纸墨朱砂、深色播放页、歌词居中/55%、MiniPlayer 4 键、底栏胶囊/角标、关于页均符合预期（build2 为 18/3 默认值；build3 为 20/4）。
 - 说明：run85 构建为 **build 2**（0fb8ecfe，25 闸+25 考）；**build 3**（修正包，含 G30–G32 → 28 闸+28 考、119 条 UI、上述修复）待 probe4 后推送重跑。
 
 ### 1.4 旧/新对照图（run85 截图；`compare-stage1/`，由 `tools/dev/ui_shots_compare.py` 生成）
@@ -66,7 +68,7 @@ CI 产物：
 - `02-播放页歌词.png`：旧 vs v3。居中当前行粗白、其他行 17/白 55%、行距/渐隐、偏移三键、meta、进度/控制行一致；旧「对齐」= 偏移 0 时的标签（新为「偏移 0ms」），新右侧多「字号·跟随系统」（P10 字号三档）。
 - `04-发现页（旧暗-新暗）.png`：暗色纸墨朱砂（暗：`#0E0D0B/#1B1916/#FF8A76`）、底栏胶囊仅选中出字/角标、MiniPlayer 浮卡 4 键（旧为 3 键无上一首）一致；截图滚动位置不同（旧顶部/新底部）仅作色板/底栏/行对照。
 - `03-开屏.png`、`06/07/08-UI调参*`：build2 用例失败未产出截图，**build3 全绿后补**；收藏/搜索/下载行截图缺口见 §5（阶段 2 加 `UIAlignShots`）。
-- 已人工检视 `simulator/evidence-v3-shots/` 的 `01-launch`（浅色发现，纸墨朱砂/大标题/走马灯/底栏）、`about`（关于页 + MiniPlayer + 角标 1）、`dark-s2`、`sleep` 等：均符合纸墨朱砂/暗色预期。
+- 已人工检视 `simulator-build2/evidence-v3-shots/` 的 `01-launch`（浅色发现，纸墨朱砂/大标题/走马灯/底栏）、`about`（关于页 + MiniPlayer + 角标 1）、`dark-s2`、`sleep` 等：均符合纸墨朱砂/暗色预期。
 
 ## 2 本地验证（WSL / 本机）
 
