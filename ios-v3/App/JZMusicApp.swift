@@ -58,7 +58,11 @@ struct JZMusicApp: App {
                 .remoteImageLoader(container.imageLoader)
                 .uiTuning(container.tuning)
                 // 开屏期间首页在下层但不可点、不可读（Splash 整层拦截触摸；VoiceOver 也读不到）。
+                // 注意：XCUITest 对 SwiftUI 容器上的 `accessibilityHidden` 不可靠（仍会列出子节点）；
+                // 开屏期间把整棵首页树折叠成一个（再隐藏的）元素，`tab.*` 等子节点才真正从 AX 树消失；
+                // 开屏结束后恢复 `.contain`（子节点照常可查）。
                 .allowsHitTesting(!showSplash)
+                .accessibilityElement(children: showSplash ? .ignore : .contain)
                 .accessibilityHidden(showSplash)
                 .task {
                     // M7-S3：owner 让位回调必须在任何 acquire 之前注册（纯内存、无 I/O）。

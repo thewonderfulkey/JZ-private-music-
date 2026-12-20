@@ -571,7 +571,7 @@
 > - **阶段 1 已落码**：基础令牌（纸墨朱砂/单一主色源）、图标、LaunchScreen、三拍开屏、TabBar、MiniPlayer、按压/亮带/触觉、播放页封面+歌词、行补封面、大标题、UI 调参；测试包 **v2.5.1 build 2**。CI run **#85**：gates/logic/ipa 绿（run #85 时静态闸 25 + 考试 25；logic 1530/0）；**其后 commit `3682208e`（2026-12-20 16:47）已新增 G30–G32 三闸，本机 `run_all.py` 28 闸 + 28 考试全绿**；**模拟器 118 条 UI 回归进行中**（截至 2026-12-20 16:30 未回填）；**真机未验**（图标/开屏录屏/触觉/亮带/双击/下滑/调参 JSON/新旧对照截图均待做）。
 > - **阶段 2 尚未做**：其余屏视觉（发现/详情、搜索、收藏头图、下载/本地库、识曲、助眠、设置/关于、弹层）、**P6 自动开页（点行+播放全部；随机不自动开；识曲也自动开）**、Tab 保活、搜索定位、收藏滚动记忆/定位高亮、全局 Toast、危险色/系统确认、无障碍全量走查等；等老板调参定稿后开工。
 > - **「已落码」≠「已验收」**：本文不写「阶段 1 全验通过」；自动验/模拟器/真机分别写清。
-> - **阶段 1 期间额外收口（2026-12-20，晚于 run #85 IPA；进下一包）**：`JZRowButton` 0.30s 只延迟点歌/开页（编辑态选中/失败重试/重下立即；`delaysAction`）；调参面板 `.accessibilityElement(children: .contain)`（`tuning.panel` 可命中）；`DownloadModel.activeCount` 改 `status.isActive`（与「进行中」分组同口径）；默认值校正（歌手 20 / 进度轨 4pt；原 18/3 误值）；Player `panelSwap`/下滑回弹/快捷心跳/模式播放键 replace 与 `FavoriteButton` symbolEffect 补齐 Reduce Motion；**冷启动 Intent/深链等开屏结束才放行**（`noteLaunchTasksFinished`+`noteSplashFinished`；旧版 waitForSplash 同款；`SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash` → UI 共 119 条）；**P7 双击歌词区/黑底回封面 → 阶段 2**（本轮只有封面双击 + 顶栏/快捷/meta 回封面）。
+> - **阶段 1 期间额外收口（2026-12-20，晚于 run #85 IPA；进下一包）**：`JZRowButton` 0.30s 只延迟点歌/开页（编辑态选中/失败重试/重下立即；`delaysAction`）；**下载行收窄为总高约 72**（主行 52 + 状态行 20；原 92 把编辑多选/左滑目标行顶出视野 → `DownloadsUITests` 3 条 + `ImportMetadataUITests` 1 条失败）；调参面板 `.accessibilityElement(children: .contain)`（`tuning.panel` 不折叠子节点，`tuning.mode.*` 可命中）；**开屏 AX 折叠**（XCUITest 对 SwiftUI 容器 `accessibilityHidden` 不可靠 → 开屏期间 `accessibilityElement(children: .ignore)` + hidden，`tab.*` 真正从 AX 树消失；`SplashUITests` 通过）；`DownloadModel.activeCount` 改 `status.isActive`（与「进行中」分组同口径）；默认值校正（歌手 20 / 进度轨 4pt；原 18/3 误值）；Player `panelSwap`/下滑回弹/快捷心跳/模式播放键 replace 与 `FavoriteButton` symbolEffect 补齐 Reduce Motion；**冷启动 Intent/深链等开屏结束才放行**（`noteLaunchTasksFinished`+`noteSplashFinished`；旧版 waitForSplash 同款；`SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash` → UI 共 119 条）；**P7 双击歌词区/黑底回封面 → 阶段 2**（本轮只有封面双击 + 顶栏/快捷/meta 回封面）。
 > **边界**：只动 UI 层（`JZUI` 令牌/组件、`JZFeatures` 展示层、`App` 资源/壳、JZCore 仅 `AppearancePolicies` + 新增 `VisualPolicies`/`SplashTimeline`）；**不动底层**（搜索/取流/播放队列/下载/本地库/迁移/存储/系统路由）；旧 `ios/` 只读；不丢 v3 新增 K01–K12；iPad 留 M8-S2。
 
 ### P1–P14 拍板 → 落点 → 证据 → 状态
@@ -655,7 +655,7 @@
 5. **Reduce Motion**：阶段 1 已落动效均已 gate（含 2026-12-20 补的 `PlayerScreen.panelSwap`/下滑回弹、`QuickActionsRow` 收藏/下载/歌词心跳、`ControlPane` 模式/播放键 replace 与 `.snappy`）；**阶段 2 新接的定位/识曲/助眠/Toast/弹层动效**需同样 gate，并做全量 5 主流程走查（未验）。
 6. **播放页细节未落**：换歌旧图清空→0.24s 淡入（`MotionPolicies.coverFadeSeconds` 已定义但封面未用）、无图渐变+音符；音源行未单列（走更多→`SourceSheet`）；弹层 detent/系统 Menu/纸底统一未做（阶段 2 2.8）。
 7. **识曲/助眠/刷新/下载开始触觉未接**：`Haptics` 已定义 `listeningStart/success/warning/error/refresh` 等，当前使用点只在 Player/Tab/收藏；阶段 2 随 2.5/2.6/2.8 接。
-8. **骨架封面 44 vs 真行 52**、下载行主行 72+状态行约 20、旧版 5 态文件点未做（v3 无真值源，保留「文件丢失」+ 重下）——见计划 §6；阶段 2 统一。
+8. **骨架封面 44 vs 真行 52**、旧版 5 态文件点未做（v3 无真值源，保留「文件丢失」+ 重下）——见计划 §6；阶段 2 统一。下载行已收窄为总高约 72（主行 52 + 状态行 20，对齐旧版；原 92 偏高导致编辑/左滑用例目标行被顶出视野）。
 9. **P6 自动开页/Tab 保活/搜索定位/收藏定位高亮/滚动记忆/Toast/危险色/系统确认**全部阶段 2。**P6 口径已核实（2026-12-20）**：点行 + 播放全部自动开播放页；随机不自动开；识曲主结果/其他版本/历史也自动开（无例外）；v3 现状点行/播放全部/随机都不自动开；阶段 2 按 `v3-UI-phase2-plan.md` §3 第 3 条实施。
 10. **旧稿/原型**：原型 v1 从未评审（P13-A：只作参考、不追认）；旧设计稿已作废项见 `docs/ios/IOS-UI-DESIGN.md` 顶部标注；不再作为验收依据。
 11. **iPad**：留 M8-S2；本轮只手机。
