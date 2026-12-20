@@ -981,14 +981,20 @@ final class HeartbeatEngineTests: XCTestCase {
                                          searchDefault: candidates, oldShare: 0.0,
                                          preDislikes: [(h1, hotArtist)])
         await rig.start()
-        let ready = await rig.waitForUpcoming(1)
-        XCTAssertTrue(ready)
+        // 必须等**首轮 lookahead 排满**（upcoming = [o1, o2]）再消费第一首：
+        // 若在 o1 刚入 upcoming 时就消费，补位规划会按「当前曲 o1 的歌手」避开 o2，重排成 [h2, o2]，
+        // 后面 second/third 的顺序断言偶发失败（run100 logic；WSL 可复现）。排满后 o1 弹出时 o2 已在队，
+        // 补位只会把 h2 接在后面 → [o2, h2] 稳定。
+        let ready = await rig.waitForUpcoming(2)
+        XCTAssertTrue(ready, "首轮 lookahead 应排满 2 首（[o1, o2]）")
 
         // 预置不感兴趣歌曲 h1 + 歌手 热门歌手：h2 被 ×0.15，第一首让位给其他歌手。
         let first = await rig.consumeNext()
         XCTAssertEqual(first?.track.id, o1.id)
         XCTAssertEqual(first?.pick?.track.artists, [otherArtist])
-        _ = await rig.waitForUpcoming(2) // 等重规划把 [o2, h2] 排好再恢复
+        // 等补位规划把 [o2, h2] 排好再恢复：否则恢复时 upcoming 只有 [o2]，恢复/补位重排会按
+        // 「不感兴趣已清空」重排成 [h1, h2]（或 [h2, o2]），顺序断言偶发失败（run100 logic）。
+        _ = await rig.waitForUpcoming(2)
         let countBefore = await rig.engine.dislikedCount()
         XCTAssertEqual(countBefore, 1)
 
