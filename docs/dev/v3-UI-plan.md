@@ -114,7 +114,7 @@
 - **下载角标口径**：`DownloadModel.activeCount = items.filter { $0.status.isActive }.count`（与「进行中」分组/`DownloadStatus.isActive` 同一真值源：queued/resolving/awaitingConfirmation/downloading/verifying）；启动 `downloads.start()` 即订阅。
 - **冷启动 Intent/深链等开屏**：`launchGate` 改为「启动任务完成 + 开屏结束」两者都满足才放行（`noteLaunchTasksFinished`/`noteSplashFinished`；旧版 `waitForSplash` 同款），冷启动 `jzmusic://player` 不再盖在开屏上；`JZ_SKIP_SPLASH=1` 在启动任务里立即记开屏完成；`SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash` 钉住。
 - **P7 双击范围**：阶段 1 = 双击封面进歌词 + 顶栏「封面」/快捷「歌词·封面」/歌词 meta 行双击回封面；**双击歌词区/黑底回封面**阶段 2 补（与点行 seek/滚动冲突要单独处理）；文档（FR-TRACE P7/P12）按此如实写。
-- **调参面板**：`tuning.panel` 容器加 `.accessibilityElement(children: .contain)`（XCUITest/VoiceOver 可命中，内部控件仍独立）；`TuningUITests` 走入口→三模式→拖圆角→保存→重开保留→恢复默认；`JZ_TUNING_RESET=1` 仅 DEBUG 首启清脏值。
+- **调参面板**：`tuning.panel` 容器加 `.accessibilityElement(children: .contain)`（XCUITest/VoiceOver 可命中，内部控件仍独立）；`TuningUITests` 走入口→三模式→拖圆角→保存→重开保留→恢复默认；`JZ_TUNING_RESET=1` 仅 DEBUG 首启清脏值。**正式包**（无 `JZ_UI_TUNING`）里该用例自动转为「无调参入口/面板/保存/导出」正向断言（不 skip；见 G31）。
 - **发现页骨架封面 44 vs 真行 52**：阶段 2 统一（`DiscoverListMetrics` 不在本片写范围）。
 - **`TuningFont` 动态字号**：走 `UIFontMetrics`；底栏/行未受 SwiftUI `.dynamicTypeSize(...xxLarge)` 上限约束；默认字号精确。极端 AX 字号下若溢出，阶段 2 补上限/滚动兜底。
 

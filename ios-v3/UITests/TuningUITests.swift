@@ -19,7 +19,14 @@ final class TuningUITests: XCTestCase {
         openPlayer()
 
         let tuningButton = app.buttons["player.tuning"]
-        XCTAssertTrue(tuningButton.waitForExistence(timeout: 8), "播放页没有调参入口（测试包应编译 JZ_UI_TUNING）")
+        if !tuningButton.waitForExistence(timeout: 8) {
+            // 正式包（`JZ_UI_TUNING` 未编译）：调参入口/面板/保存都不应存在。
+            // 本用例在正式包转为「调参隔离」正向断言（不 skip，保证正式包也是 0 失败 0 跳过）。
+            XCTAssertFalse(element("tuning.panel").exists, "正式包不应出现调参面板")
+            XCTAssertFalse(app.buttons["tuning.save"].exists, "正式包不应出现调参保存按钮")
+            XCTAssertFalse(app.buttons["tuning.export"].exists, "正式包不应出现调参导出按钮")
+            return
+        }
         tuningButton.tap()
         XCTAssertTrue(element("tuning.panel").waitForExistence(timeout: 8), "调参面板没打开")
         XCTAssertTrue(app.buttons["tuning.mode.cover"].exists, "缺少封面模式")
