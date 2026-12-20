@@ -273,7 +273,6 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 .accessibilityIdentifier("\(identifierPrefix).noMatch")
             Button {
                 query = ""
-                locateNotice = nil
             } label: {
                 Text(DiscoverCopy.clearSearch)
                     .font(Typography.body)
