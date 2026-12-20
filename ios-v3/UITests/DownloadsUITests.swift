@@ -182,12 +182,28 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8), "播放页没打开")
     }
 
-    private func revealRow(_ text: String, swipes: Int = 6) -> XCUIElement {
+    /// 把目标行滚进**可点/可左滑的可见带**。
+    /// 不能只等 `exists`：SwiftUI `List` 会预取屏外行（树里存在但中心还在屏幕外/被迷你条挡住），
+    /// 直接 `swipeLeft()`/`tap()` 会落空（探针 run1/2 的「左滑没有重试/删除按钮」即此因）。
+    private func revealRow(_ text: String, swipes: Int = 8) -> XCUIElement {
+        let top: CGFloat = 250
+        let bottom: CGFloat = app.frame.height - 180
         var target = row("downloads.row", containing: text)
         var attempts = 0
-        while !target.exists && attempts < swipes {
-            app.swipeUp()
+        while attempts < swipes {
+            if target.exists {
+                let midY = target.frame.midY
+                if target.isHittable, midY >= top, midY <= bottom { return target }
+                if midY < top {
+                    app.swipeDown()
+                } else {
+                    app.swipeUp()
+                }
+            } else {
+                app.swipeUp()
+            }
             attempts += 1
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
             target = row("downloads.row", containing: text)
         }
         return target
