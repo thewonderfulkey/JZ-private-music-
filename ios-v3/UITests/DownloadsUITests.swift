@@ -66,8 +66,9 @@ final class DownloadsUITests: XCTestCase {
         }
         XCTAssertTrue(jay.exists && jay.isHittable, "歌手胶囊条里找不到「周杰伦」")
         jay.tap()
-        XCTAssertTrue(row("downloads.row", containing: "晴天").waitForExistence(timeout: 10),
-                      "选周杰伦后没有晴天")
+        // U55 头图更高后，筛选结果的「晴天」在首屏外（按 createdAt 倒序是周杰伦的最后一条已完成）→ 滚到它。
+        let sunny = revealRow("晴天")
+        XCTAssertTrue(sunny.waitForExistence(timeout: 10), "选周杰伦后没有晴天")
         XCTAssertTrue(rowGone("downloads.row", containing: "Yesterday"),
                       "选周杰伦后不该还有 The Beatles 的 Yesterday")
         XCTAssertTrue(waitUntil(timeout: 6) { jay.isSelected }, "歌手胶囊选中后没有选中态")
@@ -80,7 +81,7 @@ final class DownloadsUITests: XCTestCase {
         }
         XCTAssertTrue(all.exists && all.isHittable, "滑不回「全部」")
         all.tap()
-        XCTAssertTrue(row("downloads.row", containing: "Yesterday").waitForExistence(timeout: 10),
+        XCTAssertTrue(revealRow("Yesterday").waitForExistence(timeout: 10),
                       "点全部后 Yesterday 没回来")
     }
 
@@ -206,7 +207,8 @@ final class DownloadsUITests: XCTestCase {
         retry.tap()
         XCTAssertTrue(waitUntil(timeout: 10) { !element("downloads.group.failed").exists },
                       "重试后失败组还在")
-        XCTAssertTrue(row("downloads.row", containing: "七里香").waitForExistence(timeout: 10),
+        // 重试后「七里香」移到最上面的进行中组：当前位置在底部，要滚回顶部找它。
+        XCTAssertTrue(revealRow("七里香").waitForExistence(timeout: 10),
                       "重试后行不见了")
     }
 
@@ -295,30 +297,55 @@ final class DownloadsUITests: XCTestCase {
     }
 
     /// 把目标行滚进**可点/可左滑的可见带**。
-    /// 不能只等 `exists`：SwiftUI `List` 会预取屏外行（树里存在但中心还在屏幕外/被迷你条挡住），
-    /// 直接 `swipeLeft()`/`tap()` 会落空（探针 run1/2 的「左滑没有重试/删除按钮」即此因）。
-    private func revealRow(_ text: String, swipes: Int = 8) -> XCUIElement {
-        let top: CGFloat = 250
-        let bottom: CGFloat = app.frame.height - 180
+    /// U55 的 96 头图 + 歌手条 + 搜索行约 380pt：`app.swipeUp()` 从屏幕中心起手会落在固定的头图区（不滚列表），
+    /// 且快速整屏甩动会越过目标行。改为在**列表可见区**内小步拖动（约 150pt/步），先回顶再向下找；
+    /// 行已存在但偏上/偏下时按方向小步纠偏。只改测试滚动辅助，业务断言不变。
+    private func revealRow(_ text: String, swipes: Int = 14) -> XCUIElement {
+        let band = listBand()
         var target = row("downloads.row", containing: text)
-        var attempts = 0
-        while attempts < swipes {
+        if target.exists, target.isHittable,
+           target.frame.midY >= band.lowerBound, target.frame.midY <= band.upperBound {
+            return target
+        }
+        // 先回到列表顶部（在列表区向下小拖；不依赖从屏幕中心起手）。
+        for _ in 0..<6 { dragList(up: false, distance: 220) }
+        for _ in 0..<swipes {
+            target = row("downloads.row", containing: text)
             if target.exists {
                 let midY = target.frame.midY
-                if target.isHittable, midY >= top, midY <= bottom { return target }
-                if midY < top {
-                    app.swipeDown()
-                } else {
-                    app.swipeUp()
+                if target.isHittable, midY >= band.lowerBound, midY <= band.upperBound {
+                    return target
                 }
+                dragList(up: midY > band.upperBound)
             } else {
-                app.swipeUp()
+                dragList(up: true)
             }
-            attempts += 1
-            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
-            target = row("downloads.row", containing: text)
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }
-        return target
+        return row("downloads.row", containing: text)
+    }
+
+    /// 列表可见带（顶 = 搜索框下沿 + 8；底 = 屏幕底 - 170，避开迷你条/底栏）。
+    private func listBand() -> ClosedRange<CGFloat> {
+        let footer = app.textFields["downloads.search"]
+        let top = footer.exists ? footer.frame.maxY + 8 : app.frame.height * 0.55
+        let bottom = max(top + 80, app.frame.height - 170)
+        return top...bottom
+    }
+
+    /// 在列表可见区内纵向小步拖动（不从头图/底栏起手）。
+    private func dragList(up: Bool, distance: CGFloat = 150) {
+        let band = listBand()
+        let x = app.frame.midX
+        let startY = up ? min(band.upperBound - 12, band.lowerBound + distance + 12)
+                        : max(band.lowerBound + 12, band.upperBound - distance - 12)
+        let endY = up ? max(band.lowerBound + 12, startY - distance)
+                      : min(band.upperBound - 12, startY + distance)
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(dx: x, dy: startY))
+        let end = origin.withOffset(CGVector(dx: x, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
     }
 
     private func revealElement(_ identifier: String, swipes: Int = 6) -> XCUIElement {

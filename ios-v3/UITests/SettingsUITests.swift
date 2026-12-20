@@ -428,9 +428,11 @@ final class SettingsUITests: XCTestCase {
 
         let version = reveal("about.version")
         XCTAssertTrue(version.exists, "关于页没有版本号")
-        // UI 对齐片测试包：Version.xcconfig = 2.5.1 / build 3（run85 build 2 的修正包；唯一源；正式包前再定版）。
-        XCTAssertTrue(waitUntil(timeout: 10) { version.label.contains("2.5.1 (3)") },
-                      "关于页版本号不含 2.5.1 (3)：\(version.label)")
+        // 版本/构建号来自 Version.xcconfig → Info.plist 单一源；用例只守格式「N.N.N (M)」，
+        // 具体值由 CI ipa 出包闸（包内版本 == xcconfig）硬判，升版不用再改测试。
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            version.label.range(of: #"\d+\.\d+\.\d+ \(\d+\)"#, options: .regularExpression) != nil
+        }, "关于页版本号不是「N.N.N (M)」格式：\(version.label)")
 
         // M8-S1：关于页四项之一「数据在哪」（FR-MULTI-006）。文案来自 AboutCopy，用宽关键词避免脆。
         let sectionData = reveal("about.section.data")

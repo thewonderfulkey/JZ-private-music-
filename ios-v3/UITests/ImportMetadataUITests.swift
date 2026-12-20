@@ -205,15 +205,51 @@ final class ImportMetadataUITests: XCTestCase {
         return app.buttons.matching(predicate).firstMatch
     }
 
-    private func revealRow(_ text: String, swipes: Int = 6) -> XCUIElement {
+    /// 与 DownloadsUITests 同一套列表滚动口径（U55 头图变高后 `app.swipeUp()` 会从头图区起手不滚列表）：
+    /// 在列表可见带内小步拖动，先回顶再向下找。只改测试滚动辅助，断言不变。
+    private func revealRow(_ text: String, swipes: Int = 14) -> XCUIElement {
+        let band = listBand()
         var target = row(containing: text)
-        var attempts = 0
-        while !target.exists && attempts < swipes {
-            app.swipeUp()
-            attempts += 1
-            target = row(containing: text)
+        if target.exists, target.isHittable,
+           target.frame.midY >= band.lowerBound, target.frame.midY <= band.upperBound {
+            return target
         }
-        return target
+        for _ in 0..<6 { dragList(up: false, distance: 220) }
+        for _ in 0..<swipes {
+            target = row(containing: text)
+            if target.exists {
+                let midY = target.frame.midY
+                if target.isHittable, midY >= band.lowerBound, midY <= band.upperBound {
+                    return target
+                }
+                dragList(up: midY > band.upperBound)
+            } else {
+                dragList(up: true)
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return row(containing: text)
+    }
+
+    private func listBand() -> ClosedRange<CGFloat> {
+        let footer = app.textFields["downloads.search"]
+        let top = footer.exists ? footer.frame.maxY + 8 : app.frame.height * 0.55
+        let bottom = max(top + 80, app.frame.height - 170)
+        return top...bottom
+    }
+
+    private func dragList(up: Bool, distance: CGFloat = 150) {
+        let band = listBand()
+        let x = app.frame.midX
+        let startY = up ? min(band.upperBound - 12, band.lowerBound + distance + 12)
+                        : max(band.lowerBound + 12, band.upperBound - distance - 12)
+        let endY = up ? max(band.lowerBound + 12, startY - distance)
+                      : min(band.upperBound - 12, startY + distance)
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(dx: x, dy: startY))
+        let end = origin.withOffset(CGVector(dx: x, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
     }
 
     private func settle() {

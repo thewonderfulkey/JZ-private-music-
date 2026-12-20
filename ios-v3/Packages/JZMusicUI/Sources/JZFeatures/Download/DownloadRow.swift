@@ -293,6 +293,10 @@ private enum DownloadRowMetrics {
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 搜索框聚焦（键盘弹起）时收起标题/头图/路径行：U55 的 96 头图 + 路径 + 歌手条 + 搜索行约 380pt，
+    /// 加上键盘后列表会被挤到 0 高（probe run5/run94：搜 yest 后看不到 Yesterday）。收起大块、保留搜索/歌手/未解决,
+    /// 列表在键盘上方仍有可见结果区。搜索框不在条件里（G07），焦点不会因收起而丢。
+    @FocusState private var searchFocused: Bool
     private let onPlayAll: () -> Void
     private let onShuffle: () -> Void
     private let onUnresolved: () -> Void
@@ -312,15 +316,26 @@ struct DownloadHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            title
-            banner
-            locationRow
+            topBlock
             artistBar
             footerRow
         }
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
         .background(Palette.background)
+    }
+
+    /// 标题 + 96 渐变大卡 + 保存位置/编辑（搜索聚焦时高度收到 0；整块留在视图树里，搜索框身份不变）。
+    private var topBlock: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title
+            banner
+            locationRow
+        }
+        .frame(height: searchFocused ? CGFloat(0) : nil, alignment: .top)
+        .clipped()
+        .opacity(searchFocused ? 0 : 1)
+        .accessibilityHidden(searchFocused)
     }
 
     private var title: some View {
@@ -550,6 +565,7 @@ struct DownloadHeader: View {
                 .font(Typography.body)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .focused($searchFocused)
                 .accessibilityIdentifier("downloads.search")
         }
         .padding(.horizontal, Spacing.m)

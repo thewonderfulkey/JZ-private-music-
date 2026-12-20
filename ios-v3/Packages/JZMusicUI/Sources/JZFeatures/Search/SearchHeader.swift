@@ -86,20 +86,25 @@ public struct SearchHeader: View {
     // MARK: - 4 个范围胶囊（替代系统分段 Picker；横向可滚，AX5 不挤压）
 
     private var scopeRow: some View {
+        // 注意：不要在外面套 ScrollView —— 套上后 `search.scope` 容器标识会盖住范围胶囊自己的
+        // `search.scope.<raw>` 标识（probe run5：SearchFocus/SystemSurface 两条找不到胶囊）。
+        // 4 个胶囊在 390/375 宽下不滚也能放下；44pt 命中区仍由每个胶囊自带。
         HStack(spacing: Spacing.s) {
-            ScrollView(.horizontal) {
-                HStack(spacing: Spacing.xs) {
-                    ForEach(SearchScope.allCases, id: \.self) { scope in
-                        scopePill(scope)
-                    }
-                }
-                .accessibilityIdentifier("search.scope")
-            }
-            .scrollIndicators(.hidden)
+            scopePills
+            Spacer(minLength: Spacing.s)
             if showsLocate {
                 locateButton
             }
         }
+    }
+
+    private var scopePills: some View {
+        HStack(spacing: Spacing.xs) {
+            ForEach(SearchScope.allCases, id: \.self) { scope in
+                scopePill(scope)
+            }
+        }
+        .accessibilityIdentifier("search.scope")
     }
 
     private func scopePill(_ scope: SearchScope) -> some View {
