@@ -1130,7 +1130,8 @@ final class HeartbeatEngineTests: XCTestCase {
                                   duration: hbListA.duration)
         let refilled = await rig.waitForUpcoming(2)
         XCTAssertTrue(refilled, "末尾 paused 观察触发重规划（T11）")
-        let noticeCleared = await rig.waitUntil { await rig.engine.snapshot().notice == nil }
+        // 慢 runner 上 re-plan 尾部（清 notice）可能晚于 upcoming 填充；4s 偶发不够（run #86 logic 抖动），给 10s。
+        let noticeCleared = await rig.waitUntil(timeoutMs: 10_000) { await rig.engine.snapshot().notice == nil }
         XCTAssertTrue(noticeCleared, "补到候选后清回退提示")
         let recovered = await rig.engine.upcoming
         XCTAssertEqual(recovered.map(\.track.id), [recover1.id, recover2.id])

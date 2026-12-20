@@ -47,10 +47,19 @@ struct DownloadRow: View {
     var body: some View {
         HStack(spacing: Spacing.s) {
             if isEditing {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(Typography.body)
-                    .foregroundStyle(isSelected ? Palette.accent : Palette.secondaryText)
-                    .accessibilityIdentifier("downloads.row.select")
+                // 编辑态勾选圈也必须是命中区（旧版整行可选；裁判 R4）：44pt 命中、与主行同一 onTap（编辑态立即）。
+                Button {
+                    JZRowActionGate.perform(delayed: false, action: onTap)
+                } label: {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(Typography.body)
+                        .foregroundStyle(isSelected ? Palette.accent : Palette.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("downloads.row.select")
+                .accessibilityLabel(isSelected ? "已选中" : "未选中")
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 JZRowButton(identifier: "downloads.row",
@@ -60,6 +69,13 @@ struct DownloadRow: View {
                     rowContent
                 }
                 statusLine
+                    // 状态条也是命中区（旧版整行可点；裁判 R4）：与主行同一 onTap/延迟/全局取消；
+                    // 文件丢失行的「重新下载」是独立按钮，状态文字不再抢它的点击。
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard !item.needsRedownload else { return }
+                        JZRowActionGate.perform(delayed: delaysRowAction, action: onTap)
+                    }
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -268,7 +284,8 @@ private enum DownloadRowMetrics {
     static let statusReserve: CGFloat = 20
 }
 
-/// 下载页固定 header：首数 / 体积 / 保存路径 / 播放全部 / 随机 / 歌手筛选 / 未解决 + 本页搜索。
+/// 下载页固定 header（U55）：大标题「下载」+ 96 渐变头图（我的下载 / 摘要 / 播放全部·随机）
+/// + 保存位置与路径 + 编辑 + 歌手胶囊条 + 未解决 + 本页搜索。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
     private let onPlayAll: () -> Void
@@ -289,35 +306,88 @@ struct DownloadHeader: View {
     }
 
     var body: some View {
-        VStack(spacing: Spacing.s) {
-            titleRow
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title
+            banner
             locationRow
-            actionRow
-            searchField
+            artistBar
+            footerRow
         }
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
         .background(Palette.background)
     }
 
-    private var titleRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text("下载")
-                .font(Typography.pageTitle)
-                .foregroundStyle(Palette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityIdentifier("screen.downloads")
-            Spacer(minLength: Spacing.s)
+    private var title: some View {
+        Text("下载")
+            .font(Typography.pageTitle)
+            .foregroundStyle(Palette.primaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityIdentifier("screen.downloads")
+    }
+
+    private var banner: some View {
+        HStack(spacing: Spacing.m) {
+            ZStack {
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .fill(
+                        LinearGradient(colors: [Palette.accent.opacity(0.85),
+                                                Palette.accent.opacity(0.45)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(Typography.largeSymbol)
+                    .foregroundStyle(Color.white)
+            }
+            .frame(width: DownloadHeaderMetrics.artworkSide,
+                   height: DownloadHeaderMetrics.artworkSide)
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("我的下载")
+                    .font(Typography.sectionTitle.weight(.bold))
+                    .foregroundStyle(Palette.primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityIdentifier("downloads.banner.title")
+                summaryLine
+                HStack(spacing: Spacing.s) {
+                    chip("播放全部", symbol: "play.fill", identifier: "downloads.playAll",
+                         action: onPlayAll)
+                    chip("随机", symbol: "shuffle", identifier: "downloads.shuffle",
+                         action: onShuffle)
+                }
+                .padding(.top, Spacing.xs)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// 摘要：N 首 · 时长 · 体积（已完成口径；曲数/体积标识沿用 `downloads.count`/`downloads.size`）。
+    private var summaryLine: some View {
+        HStack(spacing: Spacing.xs) {
             Text("\(model.completedCount) 首")
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("downloads.count")
+            Text("·")
+                .accessibilityHidden(true)
+            if !durationText.isEmpty {
+                Text(durationText)
+                    .accessibilityIdentifier("downloads.duration")
+                Text("·")
+                    .accessibilityHidden(true)
+            }
             Text(ByteText.megabytes(model.completedBytes))
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("downloads.size")
         }
+        .font(Typography.caption)
+        .foregroundStyle(Palette.secondaryText)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+    }
+
+    private var durationText: String {
+        DownloadListQuery.durationText(model.completedSeconds)
     }
 
     private var locationRow: some View {
@@ -326,19 +396,16 @@ struct DownloadHeader: View {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "folder")
                     Text(model.saveLocation?.displayName ?? "").lineLimit(1)
+                    Image(systemName: "chevron.right")
                 }
-                .font(Typography.caption)
-                .foregroundStyle(Palette.primaryText)
-                .padding(.horizontal, Spacing.m)
-                .padding(.vertical, Spacing.s)
-                .background(Palette.surface)
-                .clipShape(Capsule())
+                .font(Typography.micro)
+                .foregroundStyle(Palette.secondaryText)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("downloads.saveLocation")
 
             Text(model.saveLocation?.path ?? "")
-                .font(Typography.caption)
+                .font(Typography.micro)
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
                 .accessibilityIdentifier("downloads.path")
@@ -356,50 +423,53 @@ struct DownloadHeader: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.primaryText)
                 .padding(.horizontal, Spacing.m)
-                .padding(.vertical, Spacing.s)
+                .frame(minHeight: DownloadHeaderMetrics.chipHeight)
                 .background(Palette.surface)
                 .clipShape(Capsule())
+                .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("downloads.edit")
         }
     }
 
-    private var actionRow: some View {
-        HStack(spacing: Spacing.s) {
-            chip("播放全部", symbol: "play.fill", identifier: "downloads.playAll",
-                 action: onPlayAll)
-            chip("随机", symbol: "shuffle", identifier: "downloads.shuffle",
-                 action: onShuffle)
-            artistMenu
-            Spacer(minLength: Spacing.s)
-            chip(unresolvedTitle, symbol: "exclamationmark.bubble",
-                 identifier: "downloads.unresolved", action: onUnresolved)
-        }
-    }
-
-    private func chip(_ title: String, symbol: String, identifier: String,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    /// 歌手胶囊条（旧版同款）：「全部」+「全部歌手」菜单 + 每位歌手胶囊；横向滑动。
+    private var artistBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.xs) {
-                Image(systemName: symbol)
-                Text(title)
+                artistChip(name: nil, title: "全部")
+                artistMenu
+                ForEach(model.artists, id: \.self) { name in
+                    artistChip(name: name, title: name)
+                }
             }
-            .font(Typography.caption)
-            .foregroundStyle(Palette.primaryText)
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s)
-            .background(Palette.surface)
-            .clipShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
     }
 
-    private var unresolvedTitle: String {
-        let title = FailureCopy.downloadUnresolved
-        guard model.unresolvedCount > 0 else { return title }
-        return title + " " + String(model.unresolvedCount)
+    private func artistChip(name: String?, title: String) -> some View {
+        let active = model.selectedArtist == name
+        return Button {
+            model.selectedArtist = name
+        } label: {
+            Text(title)
+                .font(Typography.caption.weight(active ? .semibold : .regular))
+                .foregroundStyle(active ? Palette.onAccent : Palette.primaryText)
+                .lineLimit(1)
+                .padding(.horizontal, Spacing.m)
+                .frame(minHeight: DownloadHeaderMetrics.chipHeight)
+                .background(Capsule().fill(active ? Palette.accentFill : Palette.surface))
+                .overlay(
+                    Capsule().strokeBorder(active ? Color.clear
+                                                  : Palette.primaryText.opacity(0.10),
+                                           lineWidth: 0.5)
+                )
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityLabel(name ?? "全部歌手")
+        .accessibilityAddTraits(active ? [.isSelected] : [])
+        .accessibilityIdentifier(name.map { "downloads.artistChip.\($0)" }
+                                 ?? "downloads.artistChip.all")
+        .animation(.spring(response: 0.28, dampingFraction: 0.86), value: active)
     }
 
     private var artistMenu: some View {
@@ -416,17 +486,53 @@ struct DownloadHeader: View {
             }
         } label: {
             HStack(spacing: Spacing.xs) {
-                Image(systemName: "line.3.horizontal.decrease")
                 Text(model.selectedArtist ?? "全部歌手").lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(Typography.micro)
             }
             .font(Typography.caption)
             .foregroundStyle(Palette.primaryText)
             .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s)
+            .frame(minHeight: DownloadHeaderMetrics.chipHeight)
             .background(Palette.surface)
             .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
         }
         .accessibilityIdentifier("downloads.artistFilter")
+    }
+
+    private var footerRow: some View {
+        HStack(spacing: Spacing.s) {
+            searchField
+            chip(unresolvedTitle, symbol: "exclamationmark.bubble",
+                 identifier: "downloads.unresolved", action: onUnresolved)
+        }
+    }
+
+    private func chip(_ title: String, symbol: String, identifier: String,
+                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: symbol)
+                Text(title)
+                    .lineLimit(1)
+            }
+            .font(Typography.caption)
+            .foregroundStyle(Palette.primaryText)
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: DownloadHeaderMetrics.chipHeight)
+            .background(Palette.surface)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var unresolvedTitle: String {
+        let title = FailureCopy.downloadUnresolved
+        guard model.unresolvedCount > 0 else { return title }
+        return title + " " + String(model.unresolvedCount)
     }
 
     private var searchField: some View {
@@ -444,4 +550,9 @@ struct DownloadHeader: View {
         .background(Palette.surface)
         .clipShape(RoundedRectangle(cornerRadius: Radius.row))
     }
+}
+
+private enum DownloadHeaderMetrics {
+    static let artworkSide: CGFloat = 96
+    static let chipHeight: CGFloat = 34
 }

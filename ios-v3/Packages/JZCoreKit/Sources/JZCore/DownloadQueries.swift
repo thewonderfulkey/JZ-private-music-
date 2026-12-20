@@ -87,6 +87,23 @@ public enum DownloadListQuery {
         items.filter { $0.status == .completed }.count
     }
 
+    /// 已完成条目的总时长（秒；与 `completedCount`/`completedBytes` 同一「已完成」筛选）。
+    public static func completedSeconds(_ items: [DownloadItem]) -> Int {
+        items.filter { $0.status == .completed }
+            .reduce(0) { $0 + max(0, Int($1.track.duration.rounded())) }
+    }
+
+    /// 头图摘要的时长文案（旧版同款：≥1 小时写「X 小时 Y 分」，否则「N 分钟」；0 秒返回空串）。
+    public static func durationText(_ seconds: Int) -> String {
+        guard seconds > 0 else { return "" }
+        let hours = seconds / DownloadPolicies.secondsPerHour
+        let minutes = (seconds % DownloadPolicies.secondsPerHour) / DownloadPolicies.secondsPerMinute
+        if hours > 0 {
+            return minutes > 0 ? "\(hours) 小时 \(minutes) 分" : "\(hours) 小时"
+        }
+        return "\(max(1, minutes)) 分钟"
+    }
+
     /// 未解决 = 失败 + 已完成但文件丢失（FR-DL-014）。
     public static func unresolved(_ items: [DownloadItem]) -> [DownloadItem] {
         items.filter { $0.status == .failed || $0.needsRedownload }

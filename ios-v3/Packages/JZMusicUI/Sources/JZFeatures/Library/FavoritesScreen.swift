@@ -48,22 +48,46 @@ public struct FavoritesScreen: View {
         .task { await model.start() }
     }
 
-    // MARK: - 固定 header
+    // MARK: - 固定 header（U51：大标题「我的收藏」+ 96 渐变头图内「我喜欢的音乐」+ 首数；旧版 LibraryView.header 同款）
 
     private func header(proxy: ScrollViewProxy) -> some View {
-        VStack(spacing: Spacing.s) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                Text("我喜欢的音乐")
-                    .font(Typography.pageTitle)
-                    .foregroundStyle(Palette.primaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityIdentifier("screen.favorites")
-                Spacer(minLength: Spacing.s)
-                Text("\(model.entries.count) 首")
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityIdentifier("favorites.count")
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text("我的收藏")
+                .font(Typography.pageTitle)
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityIdentifier("screen.favorites")
+
+            HStack(spacing: Spacing.m) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                        .fill(
+                            LinearGradient(colors: [Palette.accent.opacity(0.85),
+                                                    Palette.accent.opacity(0.45)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                        )
+                    Image(systemName: "heart.fill")
+                        .font(Typography.largeSymbol)
+                        .foregroundStyle(Color.white)
+                }
+                .frame(width: FavoritesHeaderMetrics.artworkSide,
+                       height: FavoritesHeaderMetrics.artworkSide)
+                .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("我喜欢的音乐")
+                        .font(Typography.sectionTitle.weight(.bold))
+                        .foregroundStyle(Palette.primaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .accessibilityIdentifier("favorites.banner.title")
+                    Text("\(model.entries.count) 首 · 收藏即得")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("favorites.count")
+                }
+                Spacer(minLength: 0)
             }
 
             HStack(spacing: Spacing.s) {
@@ -103,7 +127,7 @@ public struct FavoritesScreen: View {
             .background(Palette.surface)
             .clipShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier)
     }
 
@@ -229,4 +253,9 @@ public struct FavoritesScreen: View {
             proxy.scrollTo(target.key, anchor: .center)
         }
     }
+}
+
+/// 收藏页 96 渐变头图（旧版 LibraryView.header：96×96、圆角 12、heart.fill 34pt 白）。
+private enum FavoritesHeaderMetrics {
+    static let artworkSide: CGFloat = 96
 }

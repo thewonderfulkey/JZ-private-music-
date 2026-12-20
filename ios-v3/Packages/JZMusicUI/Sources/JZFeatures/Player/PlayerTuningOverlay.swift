@@ -149,6 +149,19 @@ struct TuningPanel: View {
         .accessibilityIdentifier("tuning.panel")
     }
 
+    /// R6：「恢复默认」只重置当前这一块（封面/歌词/全局），避免在某个模式误触把其它块已调值一起清掉；
+    /// 要全部恢复可分别在各模式各点一次（或删 `ui-tuning.json` / 重装）。
+    private func resetCurrentMode() {
+        switch mode {
+        case .cover:
+            store.resetPlayer()
+        case .lyrics:
+            store.resetLyrics()
+        case .chrome:
+            store.resetChrome()
+        }
+    }
+
     private var header: some View {
         VStack(spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
@@ -248,7 +261,7 @@ struct TuningPanel: View {
             Spacer(minLength: 0)
 
             Button {
-                store.resetAll()
+                resetCurrentMode()
             } label: {
                 Text("恢复默认")
                     .font(Typography.caption)
@@ -258,6 +271,7 @@ struct TuningPanel: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("tuning.reset")
+            .accessibilityHint("只重置当前这一块（封面/歌词/全局），其它块保留")
         }
         .padding(.horizontal, Spacing.m)
         .padding(.vertical, Spacing.s)

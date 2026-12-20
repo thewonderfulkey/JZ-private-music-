@@ -236,7 +236,7 @@ public struct RootShellView: View {
             }
         case .recognize:
             NavigationStack {
-                RecognizeScreen(model: recognizeModel)
+                RecognizeScreen(model: recognizeModel, onOpenPlayer: openPlayer)
             }
         case .settings:
             NavigationStack {

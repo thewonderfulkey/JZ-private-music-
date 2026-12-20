@@ -10,7 +10,7 @@ import CoreGraphics
 /// 约定：
 /// - 每个用例独立 `launch()`；不连真实网络/真实数据；
 /// - 不依赖固定坐标：滚动/定位都按元素或 identifier 做；
-/// - 点行 / 播放全部 / 随机不会自动弹播放页（与收藏/详情页一致）→ 经 `player.mini` 打开再断言 `player.title`；
+/// - **P6：点行 / 播放全部起播成功后自动打开播放页**；随机不自动开（只起播，留在列表看 MiniPlayer）→ 断言 `player.title`；
 /// - 队列行数：`sheet.queue.row.N` 从 0 数到 N-1，滚到底确认末行存在、下一行不存在（防单曲/漏行）。
 final class DiscoverUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -319,6 +319,20 @@ final class DiscoverUITests: XCTestCase {
                          currentTitle: "Demo 热歌 005",
                          origin: "来自榜单")
         attachScreen("发现-酷我热歌-队列21")
+    }
+
+    // MARK: - P6 对照：随机只起播、不自动开播放页（旧版 shuffle 只 replaceQueue）
+
+    func testShuffleDoesNotAutoOpenPlayer() {
+        launch()
+        openChartPage()
+        let shuffle = app.buttons["discover.list.shuffle"]
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 10), "榜单页没有随机按钮")
+        shuffle.tap()
+        XCTAssertFalse(app.buttons["player.close"].waitForExistence(timeout: 2),
+                       "随机不应自动打开播放页（P6：只起播，留在列表看 MiniPlayer）")
+        XCTAssertTrue(app.buttons["player.mini"].waitForExistence(timeout: 10),
+                      "随机起播后没有 MiniPlayer（没真正起播？）")
     }
 
     // MARK: - 6. 最新单曲：排序 + 点卡 12 首队列（S1-7/S1-8；FR-HOME-008/007）
@@ -1187,8 +1201,8 @@ final class DiscoverUITests: XCTestCase {
                       + "页头=\(element("screen.biliChart").exists)，计数=「\(element("discover.bili.count").label)」）")
         let fifth = element(identifier: "discover.bili.row",
                             containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
-        // 行高 72 后第 5 行在首屏外（旧 52 时可见）；先滚进可见区再断言/点。
-        XCTAssertTrue(reveal(fifth, maxSwipes: 8), "找不到 B 站第 5 行")
+        // 行高 72 后第 5 行在首屏外（旧 52 时可见）；小步拖动滚进可见区（快速 swipeUp 会甩过第 5 行）。
+        XCTAssertTrue(revealBySmallDrag(fifth, maxSteps: 12), "找不到 B 站第 5 行")
         revealAndTap(fifth, maxSwipes: 6)
         openPlayerAndAssertTitle("Demo B站热歌 005")
         let artist = element("player.artist")
@@ -1865,6 +1879,35 @@ final class DiscoverUITests: XCTestCase {
         return target
     }
 
+    /// 小步拖动把目标滚进可见带（每次约 1/8 屏）：`app.swipeUp()` 是快速甩动，一次能越过好几行；
+    /// 对「第 5 行」这类离顶部只有几行的目标，`reveal()` 会直接甩过它（run85/run86「找不到 B 站第 5 行」的根因）。
+    /// 这里每次只拖一小段，停留后再判断，保证不会跳过目标行。
+    @discardableResult
+    private func revealBySmallDrag(_ target: XCUIElement, maxSteps: Int = 12) -> Bool {
+        for _ in 0..<maxSteps {
+            if target.exists {
+                let frame = target.frame
+                if frame.width > 0, frame.height > 0 {
+                    if frame.midY >= visibleTop && frame.midY <= visibleBottom { return true }
+                    if frame.midY < visibleTop {
+                        smallDrag(up: false)
+                        continue
+                    }
+                }
+            }
+            smallDrag(up: true)
+        }
+        return target.exists
+    }
+
+    /// 一次小步拖动（约 1/8 屏）：起点落在列表区（下半屏），不会打到固定 header。
+    private func smallDrag(up: Bool) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 : 0.54))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.54 : 0.66))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        settle(0.35)
+    }
+
     /// 把目标滚进可见区域（不要求可点；用于断言/取 label）。
     @discardableResult
     private func reveal(_ target: XCUIElement, maxSwipes: Int = 16) -> Bool {
@@ -1991,20 +2034,13 @@ final class DiscoverUITests: XCTestCase {
         XCTFail("没有返回按钮", file: file, line: line)
     }
 
-    /// 点行/播放全部/随机不会自动弹播放页（与收藏/详情页一致）：经 MiniPlayer 打开；若已自动弹出也兼容。
+    /// P6：点行 / 播放全部起播成功后应**自动**打开播放页（旧版 `SongListPlay.play`/playAll 后 `showPlayer=true`）；
+    /// 这里不再经 MiniPlayer 兜底——等不到 `player.close` 就是 P6 失败（随机不自动开，不走本方法）。
     private func openPlayerAndAssertTitle(_ expected: String, timeout: TimeInterval = 20,
                                           file: StaticString = #filePath, line: UInt = #line) {
         let close = app.buttons["player.close"]
-        if !close.waitForExistence(timeout: 3) {
-            let mini = app.buttons["player.mini"]
-            XCTAssertTrue(mini.waitForExistence(timeout: 12), "没有 MiniPlayer，无法打开播放页",
-                          file: file, line: line)
-            mini.tap()
-            if !close.waitForExistence(timeout: 6) {
-                mini.tap()
-            }
-        }
-        XCTAssertTrue(close.waitForExistence(timeout: 8), "播放页没打开", file: file, line: line)
+        XCTAssertTrue(close.waitForExistence(timeout: 12),
+                      "点行/播放全部后没有自动打开播放页（P6）", file: file, line: line)
         let title = element("player.title")
         XCTAssertTrue(title.waitForExistence(timeout: 8), "播放页没有标题 player.title", file: file, line: line)
         let matched = waitUntil(timeout: timeout) { title.exists && title.label == expected }

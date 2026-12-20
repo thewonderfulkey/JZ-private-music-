@@ -227,13 +227,20 @@ public final class PlayerModel {
         await engine.send(.command(.setMode(state.mode.cycled)))
     }
 
+    /// P6：点行 = 起播 + 自动打开播放页（旧版 `SongListPlay.play` 后 `router.showPlayer = true`）。
+    /// 只包用户点行/点歌卡：Intent 的 playFavorites 走 `shuffleAll`、队列行 `playRow` 不动。
     public func play(from visible: [DisplayedTrack], tapped: TrackID,
                      origin: QueueOrigin) async {
-        _ = await starter.play(from: visible, tapped: tapped, origin: origin)
+        let started = await starter.play(from: visible, tapped: tapped, origin: origin)
+        if started { openPlayer() }
     }
 
+    /// P6：播放全部 = 起播 + 自动打开播放页（旧版 playAll 同款）；空列不打开。
+    /// 随机 `shuffleAll` 不自动开（旧版只 replaceQueue，留在列表看迷你条）。
     public func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
+        guard !visible.isEmpty else { return }
         await starter.playAll(visible, origin: origin)
+        openPlayer()
     }
 
     public func shuffleAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {

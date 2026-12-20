@@ -56,8 +56,9 @@ public enum Typography {
     public static let largeSymbol = Font.system(size: 34, weight: .light)
     public static let tabSymbol = Font.system(size: 44, weight: .light)
     // 播放页/歌词旧令牌（调参模式用 `TuningFont` 读 `PlayerVisualTuning` / `LyricVisualTuning`；保留给未迁移点位）
+    // 注意：播放页当前走 `PlayerVisualTuning`（歌名 28 / 歌手 20）；这两个常量当前无调用点，数值按旧版实际保留（20 不是 18）。
     public static let playerTitle = Font.system(size: 28, weight: .bold)
-    public static let playerArtist = Font.system(size: 18, weight: .medium)
+    public static let playerArtist = Font.system(size: 20, weight: .medium)
 }
 
 /// 播放页歌词字号三档（FR-LYR-011：跟随系统 / 大 / 特大，不覆盖系统动态字体）。

@@ -65,6 +65,69 @@ final class FavoritesUITests: XCTestCase {
                       "搜索结果收藏后没进收藏页")
     }
 
+    // MARK: - U51：大标题「我的收藏」+ 96 渐变头图内「我喜欢的音乐」+ 首数
+
+    func testHeaderShowsMyFavoritesBanner() {
+        openFavorites()
+        let title = app.staticTexts["screen.favorites"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "收藏页没有标题 screen.favorites")
+        XCTAssertEqual(title.label, "我的收藏", "大标题应为「我的收藏」")
+        XCTAssertTrue(app.staticTexts["favorites.banner.title"].waitForExistence(timeout: 8),
+                      "头图内没有「我喜欢的音乐」")
+        XCTAssertEqual(app.staticTexts["favorites.banner.title"].label, "我喜欢的音乐")
+        let count = app.staticTexts["favorites.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 8), "头图没有首数 favorites.count")
+        XCTAssertTrue(count.label.contains("首"), "首数文案不对：\(count.label)")
+        XCTAssertTrue(app.buttons["favorites.playAll"].exists, "头图缺「播放全部」")
+        XCTAssertTrue(app.buttons["favorites.shuffle"].exists, "头图缺「随机」")
+        XCTAssertTrue(app.buttons["favorites.locate"].exists, "头图缺「定位」")
+        XCTAssertTrue(app.textFields["favorites.search"].exists || element("favorites.search").exists,
+                      "头图缺本页搜索")
+    }
+
+    // MARK: - P6：点行自动开播放页（收藏 / 搜索；旧版 LibraryView/SearchTabView 同款）
+
+    func testTappingFavoriteRowAutoOpensPlayer() {
+        openPlayer()
+        let heart = app.buttons["player.favorite"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "播放页没有收藏心形")
+        setFavorite(heart, on: true)
+        closePlayer()
+        openFavorites()
+        let favRow = row("favorites.row", containing: "晴天")
+        XCTAssertTrue(favRow.waitForExistence(timeout: 10), "收藏页没有晴天行")
+        favRow.tap()
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 12),
+                      "点收藏行应自动打开播放页（P6）")
+        let title = element("player.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "播放页没有标题 player.title")
+        XCTAssertTrue(waitUntil(timeout: 8) { title.label == "晴天" },
+                      "播放页当前曲应为「晴天」，实际：\(title.label)")
+        closePlayer()
+    }
+
+    func testTappingSearchResultRowAutoOpensPlayer() {
+        app.buttons["tab.discover"].tap()
+        let entry = app.buttons["search.entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "发现页没有搜索入口")
+        entry.tap()
+        let field = app.textFields["search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "搜索页没有输入框")
+        field.tap()
+        field.typeText("demo")
+        app.buttons["search.submit"].tap()
+        let searchRow = app.buttons["search.result.row"].firstMatch
+        XCTAssertTrue(searchRow.waitForExistence(timeout: 15), "离线演示搜索没有结果")
+        searchRow.tap()
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 12),
+                      "点搜索结果行应自动打开播放页（P6）")
+        let title = element("player.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "播放页没有标题 player.title")
+        XCTAssertTrue(waitUntil(timeout: 8) { title.label == "晴天" },
+                      "播放页当前曲应为所点搜索结果「晴天」，实际：\(title.label)")
+        closePlayer()
+    }
+
     // MARK: - 杀进程保留（FR-FAV-008）
 
     func testFavoritesSurviveRelaunch() {
