@@ -112,3 +112,40 @@
 - 2026-12-20 19:15：**阶段 2 首批补丁落码（`v3/ui-stage2`，合并到 run89 验证）**：P6（见下）+ **R4** 下载行整行命中区（状态条可点、编辑勾选圈 44pt Button；同一 `JZRowActionGate`；文件丢失行状态文字不抢「重新下载」）+ **R5** 跨行连点全局只留最后一次（`JZRowActionGate`，旧 `RowTap.pending` 同款）+ **R6** 调参「恢复默认」改为只重置当前这一块 + **R11** 清理（`DesignTokens.playerArtist 20` 注释、`RowButton`/`VisualPolicies` 亮带注释、`SplashUITests` 头注释）+ 新增 `testStatusLineAndSelectionCircleAreTappable`。
 - 2026-12-20 18:50：**P6 阶段 2 首批已落码**（`v3/ui-stage2` 分支，待全量回归）：`PlayerModel.play`/`playAll` 起播成功自动开播放页、`shuffleAll` 不开；识曲 `RecognizeModel.play*` 返回成功 + `RecognizeScreen.onOpenPlayer`；新增/改动用例：Discover 严格 helper + 随机不自动开、Downloads 点行、Favorites 点行/搜索行、识曲 5 处；Heartbeat 慢机抖动 timeout 4s→10s。
 - 2026-12-20 17:22：阶段 1 探针 run1（35 条）29 过 / 6 败，根因已收口（下载行 92→约 72、行延迟仅点歌/开页、开屏 AX 折叠、调参面板 contain、歌手 20/进度 4、ReduceMotion 补齐、冷启动深链等开屏）；探针 run2 验证中；run85 全量 UI 仍在跑（build 2 有已知问题，将被 build 3 取代）；独立审查 `evidence/v3-UI-S1/review-stage1.md`、文档回填（需求/FR-TRACE/架构/旧稿）、28 闸+28 考全绿已完成。**阶段 2 仍未开工**；等 build 3 全量绿 + 裁判 + 老板调参 JSON。
+
+---
+
+## 6 当前交接点（2026-12-20 22:16，会话接续用）
+
+> 状态：**阶段 2 进行中，未交付**。证据索引：[`evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`](../../evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md)（随每轮更新）。判据、逐项落地、未验与风险都写在那里；本节只写「停在哪、怎么续」。
+
+### 6.1 停在哪
+
+- 远端 `origin/v3/m5-library` = **`853189d6`**（21:52 推），run94 正在验证：**gates ✅ / logic ✅ / ipa ✅；simulator 跑中**（约 21:57 起，通常 ~90 分钟）。
+- 本地领先 4 笔，全部是证据/文档（**无代码**）：`19152df9`、`bea55fab`（run86 产物归档 36MB）、`76e04eac`、`e7317072`（run94 IPA 归档）；本地工作树干净。
+- 已归档：`evidence/v3-UI-S1/ci/r86-simulator-evidence.zip` + `evidence/v3-UI-S1/simulator/`（run86，68 截图+7 日志）；`evidence/v3-UI-S2/ipa/JZ-Music-v2.5.1-853189d-r94-ios-unsigned.{zip,ipa}`（run94 IPA，Info.plist 实测 2.5.1(3)）。
+- 上一轮 CI 结论：run92/run93 的 simulator 都被同分支后续推送并发取消（无 UI 结论；它们的 gates/logic/ipa 均绿）。run94 是**首次覆盖目前全部已落内容**的全量 UI。
+
+### 6.2 怎么取 run94 结果（命令）
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File .tmp_run_result.ps1 -RunNumber 94            # jobs 状态 + artifacts 列表
+pwsh -NoProfile -ExecutionPolicy Bypass -File .tmp_run_result.ps1 -RunNumber 94 -Download  # 完成后抓 simulator 工件
+```
+- simulator 完成后：job 日志存 `evidence/v3-UI-S2/ci/run94-simulator.log`，脚本直接打印 `Executed N tests` 与失败用例行；工件续传下载到 `evidence/v3-UI-S2/ci/run94-simulator-evidence.zip`（网络易超时，失败就 `curl -C -` 重试到字节数 = artifact `size_in_bytes`）。
+- 绿：解压到 `evidence/v3-UI-S2/simulator-r94/`，S2 索引 §1 改结论 + 挑 `launch/splash`、`tuning/*`、收藏/下载/搜索新页截图；`evidence/v3-UI-S2/` 补 `ci/`。红：按失败用例名归类（此轮首次验：系统 `.alert` 用例、队列 medium detent、助眠 `.jzPress`、最近行多心形、识曲结果卡、U24/U28、下载面板自动收起、联想过渡）。
+
+### 6.3 还没做的（按建议顺序）
+
+1. **run94 收口**（见 6.2）；若红先修再推（推前 `run_all.py` 28+28，本机已 113.1s 通过于 `853189d6` 树）。
+2. **老板调参 JSON**（未到）：到后落码 → 去 `JZ_UI_TUNING` 开关（正式包隔离 R7）→ bump `Version.xcconfig`（现 2.5.1(3)；测试未硬编码版本串）→ 出正式包 → 证据 → 独立裁判。测试指南 §6「下一版（未发）」已写清 build 3 之后的阶段 2 行为变化；发下一版前把 §6 合进正文并改头部版本。
+3. **剩余视觉/行为**：U25 首页热歌/B 站「3 行/页 + 圆点」（需同步改 `DiscoverUITests` 的 `waitForHomeRows(expected: 21/20)` 与「第 5 名」断言，`TabView(.page)` 方案见旧 `DiscoverView.PagedRows`）；U21 Tab 保活（现有用例断言非当前 Tab 的 `screen.*` 不存在，风险最高）；U52 收藏滚动位置记忆；U47/U68 更多=系统 Menu / 音源 sheet detent；U56 下载行质量行/状态点；U12/U18 无障碍全量走查（AX5 大字/44pt/Reduce Motion 真机）；U19 其余 Toast 来源（收藏 2.4s、发现 flash 1.4s）。
+4. **阶段 2 证据包**：`evidence/v3-UI-S2/` 目前只有索引 + run94 IPA + run86/run94 索引用；需补 run94 四绿日志/工件/截图、真机段（M8-S1 真机清单，最终包集中跑）、独立裁判文件（阶段 1 裁判为「有条件可交付」，条件见 `evidence/v3-UI-S1/judge-stage1.md`）。
+
+### 6.4 不要做 / 坑
+
+- **有 run 在跑时不要推该分支**（`cancel-in-progress` 会取消它并丢掉 UI 结论）；一次推送只带一个可验证集合。
+- 删/改符号前先 grep 全仓旧名归零（run91 教训：`locateNotice` 残留导致 ipa 编译红）。
+- `settings.confirm*` 标识已随自绘遮罩删除（系统 `.alert`）；`settings.confirm.title` 的对应断言在 `SettingsUITests.answerClearAlert` / `RecognizeUITests`。
+- 同一事实保持单一真源：定位用 `JZCore.ListLocate`；时长投影 `DownloadListQuery.completedSeconds`；联想条数 `SearchPagingPolicy.suggestionLimit`；动效用 `MotionPolicies`。
+- 旧版 `ios/` 只读；本会话未动。
