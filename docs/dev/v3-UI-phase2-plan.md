@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 21:51：本机新落（未推）：**U18 动效门审计**——全仓扫 `.animation/withAnimation/.transition` 未引用 Reduce Motion 的文件只剩 `DownloadRow.swift`（`DownloadHeader` 歌手胶囊选中 spring）与 `JZMusicApp.swift`（开屏 `.transition(.opacity)` 无动画上下文）；修前者（`MotionPolicies.chipSelectResponse/Damping` 0.28/0.86 + `reduceMotion ? nil : spring`）。G01/G06/G12 + parse 绿。**run93 simulator 仍在跑**（gates/logic/ipa 已绿）。
 - 2026-12-20 21:46：本机新落（未推，小批）：**搜索联想浮层过渡**（`MotionPolicies.suggestionPopResponse/Damping` 0.34/0.90；`SearchScreen` 以 `suggestions.count` 触发 `.animation`，面板 `.transition(.opacity + move(top))`，Reduce Motion 只淡 `reduceMotionFade`）；**关于页版本号 / 诊断页条数等宽数字**（U66）。G01/G06/G12 + parse 绿。
 - 2026-12-20 21:43：本机新落（未推）：**下载面板 1.8s 自动收起**（`624a1c1f`：`DownloadModel.scheduleAutoDismissIfNeeded`，仅在本次下载进入 downloading/verifying/completed 后起 1.8s 计时（`MotionPolicies.downloadPanelAutoDismissSeconds` 首次接入）；失败/待确认/选档不关；`closePanel` 取消计时）；`apply` 里调用，监听流更新即触发。G01/G06/G12 + parse 绿。
 - 2026-12-20 21:40：**已推 13 笔 → run93 pending**（再推前不动远端）。本机新落（未推，小批）：U24 发现搜索胶囊右侧「四家一起找」（`DiscoverCopy.searchCapsuleHint`）+ U28 失败三角 `Palette.warning`（旧版橙三角；首页失败行/歌单子行/列表失败态三处）；`swift test` 1536/0。**推迟的决定**：U25 首页热歌/B 站「3 行/页 + 圆点」会打破现断言「首页 21 行存在」的 DiscoverUITests（`waitForHomeRows(... expected: 21)` 等 4-6 处），需连同用例一起改，单独一批做。
