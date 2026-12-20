@@ -81,6 +81,7 @@
 4. **下载文件状态点**若需 5 态，先在 `DownloadItem`/`DownloadModel` 暴露现有真值（文件缺失/对齐/体积），不造第二套状态；与 G18 单一源一致。
 5. **定位/Toast/滚动记忆**是纯前端状态，但别写进 `LibraryStore` 等真值源；放视图/`SceneStorage`；与 G17/G18/G21/G22 保持绿。
 6. **时间**：全量 UI ~100 分钟/轮；阶段 2 每步先跑门禁/小集（模拟器本地无 Mac）只能靠 CI → 合并提交、减少全量轮次；预期 2–4 轮全量。
+7. **M8-S1 人工段并入新包前**：`tools/dev/device_system_evidence.py`（L223/L1387/L1506）、`tools/dev/scenarios/mtc/M8_SYS_ABOUT.json`（L53）、`M5_SET_A.json`（L55）等仍钉 `2.5.0 (1)`，须更新为正式包版本/构建号（如 `2.5.1 (N)`），否则 M8 重跑脚本自红；同时按 P14-A 把 M8-S1 人工段（Widget/快捷指令/车载/通知/导出诊断/深链/关于页）并入最终包整批重跑。
 
 ---
 
