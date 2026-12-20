@@ -62,7 +62,8 @@ private struct DownloadPanelPresentation: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.28)
+            // U68：遮罩统一 0.45。
+            Color.black.opacity(0.45)
                 .ignoresSafeArea()
                 .onTapGesture { model.closePanel() }
             VStack(spacing: 0) {

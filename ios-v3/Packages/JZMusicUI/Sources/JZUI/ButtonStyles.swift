@@ -109,6 +109,31 @@ public extension View {
     }
 }
 
+/// 危险动作主按钮（U70；旧版 `role: .destructive`）：系统红实底 + 白字胶囊，按压态与主按钮同参数。
+public struct JZDangerButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typography.body.weight(.semibold))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .background(Palette.danger)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? JZPrimaryButtonMetrics.pressedOpacity : 1)
+            .animation(.easeOut(duration: JZPrimaryButtonMetrics.pressAnimationTime),
+                       value: configuration.isPressed)
+    }
+}
+
+public extension View {
+    func jzDangerButton() -> some View {
+        buttonStyle(JZDangerButtonStyle())
+    }
+}
+
 private enum JZPrimaryButtonMetrics {
     static let pressedOpacity: Double = 0.82
     static let pressAnimationTime: Double = 0.14

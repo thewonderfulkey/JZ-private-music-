@@ -180,16 +180,17 @@ struct SettingsCapsuleButton: View {
     }
 
     var body: some View {
+        // U70：清空类危险动作统一红字 + 红 10% 底（旧版 `role: .destructive` 的红色语义；不再用主色胶囊）。
         Button(action: action) {
             Text(title)
-                .font(Typography.caption)
-                .foregroundStyle(Palette.onAccent)
+                .font(Typography.caption.weight(.semibold))
+                .foregroundStyle(Palette.danger)
                 .padding(.horizontal, Spacing.m)
                 .padding(.vertical, Spacing.s)
-                .background(Palette.accentFill)
-                .clipShape(Capsule())
+                .background(Capsule().fill(Palette.danger.opacity(0.10)))
+                .overlay(Capsule().strokeBorder(Palette.danger.opacity(0.25), lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier)
     }
 }
@@ -316,7 +317,8 @@ struct SettingsConfirmOverlay: View {
 
     var body: some View {
         ZStack {
-            Palette.secondaryText.opacity(0.5)
+            // U68：遮罩统一 0.45。
+            Palette.secondaryText.opacity(0.45)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onCancel)
             VStack(spacing: Spacing.l) {
@@ -338,17 +340,9 @@ struct SettingsConfirmOverlay: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.confirm.cancel")
-                    Button(action: onConfirm) {
-                        Text("确认清空")
-                            .font(Typography.body)
-                            .foregroundStyle(Palette.onAccent)
-                            .padding(.horizontal, Spacing.l)
-                            .padding(.vertical, Spacing.s)
-                            .background(Palette.accentFill)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("settings.confirm")
+                    Button("确认清空", action: onConfirm)
+                        .jzDangerButton()
+                        .accessibilityIdentifier("settings.confirm")
                 }
             }
             .padding(Spacing.l)
