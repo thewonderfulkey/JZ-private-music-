@@ -1,6 +1,6 @@
 # v3-UI 阶段 1 · 证据索引（测试包 v2.5.1 build 2）
 
-> 状态（2026-12-20 17:15）：**测试包已出（CI run #85 ipa 绿；模拟器全量 UI 回归进行中）；高风险探针 run（probe/ui-stage1，35 条）已回：29 过 / 6 败，失败原因已定位并收口（见 §1.1），待 run #85 全量结果回来后合并修复合入下一包；老板真机测试/调参待进行**。
+> 状态（2026-12-20 17:45）：**run #85（build 2）gates/logic/ipa 绿、全量 UI 回归进行中（已知探针 6 败，将被 build 3 取代）；探针 run1 29/6 → 收口 → run2 33/3（Tuning、Import 编辑、下载编辑多选、冷启动深链已实测过；剩 2 条左滑测试辅助 + 1 条开屏不可读限制），run3 验证中；修正包 v2.5.1 build 3（run 86）待 run #85 全量结果后推送；老板真机测试/调参待进行**。
 > 本轮定位：**给老板上手测试 + UI 调参的测试包**（不是最终验收）；老板调参定稿后我落码、去 `JZ_UI_TUNING`、重建正式包并跑最终全量回归/裁判/文档。
 > 计划与边界：[`docs/dev/v3-UI-plan.md`](../../docs/dev/v3-UI-plan.md)；老板测试/调参说明：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)；决策清单：[`docs/dev/v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)。
 
@@ -37,6 +37,14 @@ CI 产物：
   - 另含审查收口：`activeCount = status.isActive`、歌手 20 / 进度 4pt 默认值、Player+收藏 Reduce Motion 补齐、冷启动 Intent/深链等开屏结束（新增 `SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`，UI 共 119 条）。
 - 探针中 **29 条通过**（Player 5、Favorites 5、Heartbeat 8、JZMusicHelper 1、Import 4/5、Downloads 5/8、Splash 1/2、Tuning 0/1）；说明播放页/歌词/心动/收藏/五 Tab 主链路在 0fb8ecfe/8ef4af87 上未回归。
 - 说明：run #85（`0fb8ecfe`）**不含**上述收口，预计在 Downloads/Import/Splash/Tuning 上同样失败；其剩余 83 条（Discover/Settings/Sleep/Recognize/SystemSurface/SearchFocus）结果仍用于发现其它问题；全量结果回来后合并修复合入下一包并重跑。
+
+### 1.2 探针 run 2（`probe/ui-stage1` 0b5d4641，36 条：33 过 / 3 败）
+
+- **已修好并实测通过**：`TuningUITests`（面板 `.contain` → 三模式/滑块/保存/重开/恢复默认全过）、`ImportMetadataUITests.testBatchWriteback...`（下载行 92→72 + 行延迟收窄）、`DownloadsUITests.testEditModeMultiDeleteNeedsConfirm`（同上）、**新增 `SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`**（冷启动 `/player` 深链等开屏、开屏后打开播放页；开屏类 3 条中 2 条通过）。
+- **剩余 3 败**：
+  1. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup`（左滑没有重试按钮）＋ `testSwipeDeleteCompletedRow`（左滑没有删除按钮）：**根因在测试辅助 `revealRow` 只等 `exists`**；SwiftUI `List` 会预取屏外行（树里存在但中心在屏幕外/被迷你条挡），`swipeLeft()` 落空——**不是左滑功能坏**（编辑多选/删除已过）。修：`revealRow` 改为滚到 `isHittable` 且 `midY` 在可见带（`250...app.height-180`）。
+  2. `SplashUITests.testSplashHoldsUntilTapped`（开屏期间首页应不可读）：XCUITest 对 SwiftUI 的 `accessibilityHidden`/`.accessibilityElement(children: .ignore)` **隐藏树不敏感**（已知限制；仍列出 `tab.discover`）。代码侧保留 `allowsHitTesting(false)` + `accessibilityHidden` + 整树 AX 折叠；模拟器测试改验 **`tab.discover.isHittable == false`（不可点）**；「不可读」真机 VoiceOver 待走查（文档/FR-TRACE 如实标注，不把模拟器写成已验不可读）。
+- **探针 run 3**（`probe/ui-stage1` 3f85e280；只跑 Downloads/ImportMetadata/Splash/Tuning 4 套件 ~17 条）验证上述两处修；结果见 `ci/probe-run3.log`（回填时更新）。
 
 ## 2 本地验证（WSL / 本机）
 
