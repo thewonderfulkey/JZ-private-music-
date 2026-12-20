@@ -37,7 +37,6 @@ struct PlayerScreen: View {
 
     var body: some View {
         root
-            .allowsHitTesting(!isTuning)
             .overlay(alignment: .bottom) { tuningOverlay }
             .sheet(isPresented: $showsQueue) {
                 QueueSheet(model: model)
@@ -78,7 +77,9 @@ struct PlayerScreen: View {
 
     private var root: some View {
         GeometryReader { geo in
+            // 调参期间只禁底层页面触摸（面板在 overlay 里，不受影响），避免误触下滑/双击让面板状态不同步。
             page(width: geo.size.width, height: geo.size.height)
+                .allowsHitTesting(!isTuning)
         }
         .offset(y: dragOffset)
         .opacity(dragOpacity)

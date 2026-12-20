@@ -1,6 +1,7 @@
 # v3-UI 对齐片 · 阶段 1 施工计划（老板已拍板 P1–P14 全按推荐）
 
-> 状态（2026-12-20 15:45）：**阶段 1 施工中**——基础令牌 + 图标/启动屏/开屏 + TabBar/MiniPlayer + 按压/亮带/触觉 + 播放页（封面/歌词）+ 搜索·收藏·下载行补封面 + 测试包「UI 调参」；出测试包给老板真机测试/调参。
+> 状态（2026-12-20 16:20）：**阶段 1 代码已落 + 测试包构建中**（测试包 v2.5.1 build 2；CI run 85）——基础令牌 + 图标/启动屏/开屏 + TabBar/MiniPlayer + 按压/亮带/触觉 + 播放页（封面/歌词）+ 搜索·收藏·下载行补封面 + 测试包「UI 调参」；出测试包给老板真机测试/调参。
+> 首轮 CI（run 84）抓到的两处编译错已修：`Typography.subheadline`→`subtitle`；`UIFont.TextStyle.caption`→`caption1`（UIKit 无 `.caption`，只有 `.caption1/.caption2`）。
 > 依据：老板 12-20 15:30 回复：`P1–P14 全部按推荐`、`16 条非 A 默认接受`、`同意开工`、目标确认（保留 v3 现有功能与 5 Tab，只把观感/动效/手感/交互对齐旧版）。
 > 清单与依据：[`v3-UI-ALIGN-INVENTORY.md`](v3-UI-ALIGN-INVENTORY.md)（P1–P14 / U01–U71）；调研附件 [`ui-align-research/`](ui-align-research/)。
 > 调参三项按上一条推荐执行：**App 内调参模式**；第一版 = 播放页封面 + 歌词 + 全局（底栏/迷你条/列表行）；**USB 直连拉 `Documents/ui-tuning.json`**（兜底：分享/复制导出）。
@@ -101,6 +102,18 @@
 
 ---
 
-## 6 状态行
+## 6 阶段 1 实现落点与偏差（实现时定稿）
 
-- 2026-12-20 15:45：阶段 1 开工。已落：浅色朱砂令牌 + 对比度测试；`VisualPolicies`（按压/动效/调参数据）；`SplashTimeline`（三拍 1.50s）；JZCore 测试 **1530 全绿**（WSL 实测）。下一步：JZUI 基础组件 → 并行（splash / player / chrome）→ 调参面板 → 测试/CI → 测试包。
+- **LaunchScreen 纯纸底（U02 的调整）**：P3-A 选了三拍动画，第一帧是空白纸；若 LaunchScreen 带整只耳机标，会先出现完整耳机再消失重画。故 LaunchScreen = `LaunchPaper` 纯纸底（与 SplashView 首帧同图），旧静态版才带标；开屏期间整窗强制浅色，退场开始时（圆孔揭开/淡出）交还用户外观（暗色用户不会先看到浅色首页再跳深色）。
+- **封面边长实测**：旧版截图实测封面约 272pt（`720×1561` 里约 498px 宽）；旧公式在 393×852 安全区高度下 ≈273；v3 当前 `PlayerLayout.coverSide` 同屏 ≈287（更接近旧观感）。`PlayerVisualTuning.coverMaxSide` 默认 290、调参范围 220–290（再大也会被高度公式压回 ~287）。失败/心动条从可用高度扣 76/48（`PlayerLayout.failureReserve/heartbeatReserve`）。
+- **调参面板高度**：封面/歌词 340pt（393×852 上歌名/歌手露在面板上方，可边拖边看；快捷/进度/控制行在面板下方，收起预览）；全局 508pt（真实组件预览固定在上方：1 行列表 + 迷你条 + 底栏）。面板挡住时点右上 ▾ 收起看整页，再点底部「继续调参」回来。
+- **下载行**：主行 72 + 状态行约 20；只补 48 封面，不加平台胶囊（旧版下载行无平台标）；5 态文件点未做（v3 无对应真值源；保持「文件丢失」文案 + 重新下载）。
+- **下载角标**：App 启动任务里 `await downloads.start()`（幂等），冷启动即订阅，底栏角标启动就准。
+- **`JZRowButton` 0.30s 延迟**：仅 SongRow（收藏/最近/搜索/发现列表）与 DownloadRow 主行使用；心形/播放键等兄弟按钮即时。行内点按后约 0.3s 才起播/开页/切换编辑选中——所有既有 UI 用例的等待/滑动均按此核对（`revealAndTap` 自带 0.4s settle）。
+- **发现页骨架封面 44 vs 真行 52**：阶段 2 统一（`DiscoverListMetrics` 不在本片写范围）。
+- **`TuningFont` 动态字号**：走 `UIFontMetrics`；底栏/行未受 SwiftUI `.dynamicTypeSize(...xxLarge)` 上限约束；默认字号精确。极端 AX 字号下若溢出，阶段 2 补上限/滚动兜底。
+
+## 7 状态行
+
+- 2026-12-20 15:45：阶段 1 开工。已落：浅色朱砂令牌 + 对比度测试；`VisualPolicies`（按压/动效/调参数据）；`SplashTimeline`（三拍 1.50s）；JZCore 测试 **1530 全绿**（WSL 实测）。
+- 2026-12-20 16:20：阶段 1 代码全部落码（splash / player / chrome / tuner）；首轮 CI（run 84）抓到 2 处编译错（`Typography.subheadline`、`UIFont.TextStyle.caption`）已修；run 85（0fb8ecfe）gates/logic 绿，ipa/simulator 构建中；测试包 v2.5.1 build 2 出包后给老板真机测试/调参。

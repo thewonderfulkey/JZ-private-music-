@@ -4,16 +4,16 @@ import JZCore
 // MARK: - 旧版全局按压反馈（P8-A）：scale 0.95 / dim 0.78，最短可见 0.16s；按下/松手 spring
 
 public struct JZPressButtonStyle: ButtonStyle {
-    public var scale: CGFloat
+    public var scale: Double
     public var dim: Double
 
-    public init(scale: CGFloat = PressTiming.pressScale, dim: Double = PressTiming.pressDim) {
+    public init(scale: Double = PressTiming.pressScale, dim: Double = PressTiming.pressDim) {
         self.scale = scale
         self.dim = dim
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        JZPressSurface(isPressed: configuration.isPressed, scale: scale, dim: dim) {
+        JZPressSurface(isPressed: configuration.isPressed, scale: CGFloat(scale), dim: dim) {
             configuration.label
         }
     }

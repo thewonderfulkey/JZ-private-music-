@@ -9,6 +9,8 @@ public struct RootShellView: View {
     @State private var model: RootViewModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 调参存储：显式透传给 fullScreenCover 里的播放页（调参面板在播放页里读同一份）。
+    @Environment(\.uiTuning) private var tuningStore: UITuningStore?
     private let searchModel: SearchModel
     private let player: PlayerModel
     private let favorites: FavoriteModel
@@ -106,6 +108,7 @@ public struct RootShellView: View {
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads,
                          onOpenArtist: openArtist)
+                .uiTuning(tuningStore)
         }
         .onChange(of: player.isPresented) { _, presented in
             showsPlayer = presented
