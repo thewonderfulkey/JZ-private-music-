@@ -17,7 +17,9 @@
 | `d3d23e85` | R4 用例文案改「下载完成」+ 上两行合批 | 同 run91 |
 | `b5f9b4c3` | 修 `locateNotice` 残留 + **搜索页 U32/U34/U36/U37** + **U19/U53**（`JZToast`、`JZListLocator`、`ListLocate` 引擎、收藏/发现/搜索定位）+ U70/U68 危险色与遮罩 | run92：gates ✅ logic ✅ ipa ✅；**simulator 未跑完就被 run93 取消**（同分支推送）→ 无 UI 结论 |
 | `77d15672` | 合并上表所有「随 77d15672」条目 | run93：gates ✅ logic ✅ ipa ✅（编译通过）；simulator 进行中 → 被 run94 并发取消（无 UI 结论） |
-| `853189d6` | 合并上表 + 本地 10 笔（U24/U28 发现小项、下载面板 1.8s 自动收起、搜索联想过渡+等宽数字、U18 歌手胶囊 Reduce Motion、U61 识曲结果卡、S2 索引、指南预告、文档） | **run94 pending**（21:52 推；run93 并发取消） |
+| `853189d6` | 合并上表 + 本地 10 笔（U24/U28 发现小项、下载面板 1.8s 自动收起、搜索联想过渡+等宽数字、U18 歌手胶囊 Reduce Motion、U61 识曲结果卡、S2 索引、指南预告、文档） | **run94 in_progress**（21:52 推；gates ✅ logic ✅ ipa ✅；simulator 跑中；run93 并发取消） |
+
+- **run94（`853189d6`）产物（22:10 归档）**：ipa artifact `JZ-Music-v3-m0-ios-ipa`（id 17369352984，5,842,564 字节）→ `evidence/v3-UI-S2/ipa/JZ-Music-v2.5.1-853189d-r94-ios-unsigned.zip`（sha256 `2837c3066c069451…`）；解压 `JZ-Music-v2.5.1-853189d-r94-ios-unsigned.ipa`（5,898,917 字节；sha256 `bb2fe2446b0d0776…`；22 条目）；Info.plist 实测 `CFBundleShortVersionString=2.5.1`、`CFBundleVersion=3`、`CFBundleIdentifier=com.jz.musichelper`（**仍是 build 3 版本号**，阶段 2 正式包前按计划升版）。simulator artifact 待跑完再抓。
 
 - **已随 `853189d6` 推送**（2026-12-20 21:52；run94 验证中；本地与远端同步）：
 

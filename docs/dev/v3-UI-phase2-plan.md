@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 22:12：run94（`853189d6`）gates/logic/ipa 已绿、simulator 跑中；ipa 产物归档 `evidence/v3-UI-S2/ipa/JZ-Music-v2.5.1-853189d-r94-ios-unsigned.{zip,ipa}`（Info.plist 实测 2.5.1(3)，仍是 build 3 版本号）；新建 `.tmp_run_result.ps1`（按 run 号抓 jobs/日志/失败用例/artifact 列表，`-Download` 抓 simulator 工件）备用。
 - 2026-12-20 22:05：**run86 simulator 产物终于抓全**（`curl -C -` 断点续传）：`evidence/v3-UI-S1/ci/r86-simulator-evidence.zip`（16,773,018 字节，与 artifact API `size_in_bytes` 一致；sha256 `87bf7ba95bed3b02…`；`testzip` 无坏块）→ 解压 `evidence/v3-UI-S1/simulator/`（68 png + 7 log，含 `launch/splash.png`、`tuning/{cover,lyrics,chrome}.png`、`build/v3-uitest.log`（`Executed 119 tests, with 2 failures`）、`build/a1-drill-result.log`）。S1 索引已改：裁判条件 2（日志/截图回填）满足；条件 1（run86 0 failed）仍不满足。run94（`853189d6`）仍在跑（gates ✅，logic in_progress）。本机 28 闸+28 考在 `853189d6` 树复跑全绿（113.1s）。
 - 2026-12-20 21:53：把本地 10 笔推上（`77d15672..853189d6`）→ **run94 排队**；run93（`77d15672`）gates/logic/ipa 绿，simulator 未跑完即被 run94 并发取消（无 UI 结论）。现远端 = 本地 = `853189d6`，本地无未推代码；等 run94 出全量 UI 结果后回填 S2 索引/证据并处理红。
 - 2026-12-20 21:51：本机新落（未推）：**U18 动效门审计**——全仓扫 `.animation/withAnimation/.transition` 未引用 Reduce Motion 的文件只剩 `DownloadRow.swift`（`DownloadHeader` 歌手胶囊选中 spring）与 `JZMusicApp.swift`（开屏 `.transition(.opacity)` 无动画上下文）；修前者（`MotionPolicies.chipSelectResponse/Damping` 0.28/0.86 + `reduceMotion ? nil : spring`）。G01/G06/G12 + parse 绿。**run93 simulator 仍在跑**（gates/logic/ipa 已绿）。
