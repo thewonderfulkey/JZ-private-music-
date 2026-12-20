@@ -65,6 +65,26 @@ final class FavoritesUITests: XCTestCase {
                       "搜索结果收藏后没进收藏页")
     }
 
+    // MARK: - U51：大标题「我的收藏」+ 96 渐变头图内「我喜欢的音乐」+ 首数
+
+    func testHeaderShowsMyFavoritesBanner() {
+        openFavorites()
+        let title = app.staticTexts["screen.favorites"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "收藏页没有标题 screen.favorites")
+        XCTAssertEqual(title.label, "我的收藏", "大标题应为「我的收藏」")
+        XCTAssertTrue(app.staticTexts["favorites.banner.title"].waitForExistence(timeout: 8),
+                      "头图内没有「我喜欢的音乐」")
+        XCTAssertEqual(app.staticTexts["favorites.banner.title"].label, "我喜欢的音乐")
+        let count = app.staticTexts["favorites.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 8), "头图没有首数 favorites.count")
+        XCTAssertTrue(count.label.contains("首"), "首数文案不对：\(count.label)")
+        XCTAssertTrue(app.buttons["favorites.playAll"].exists, "头图缺「播放全部」")
+        XCTAssertTrue(app.buttons["favorites.shuffle"].exists, "头图缺「随机」")
+        XCTAssertTrue(app.buttons["favorites.locate"].exists, "头图缺「定位」")
+        XCTAssertTrue(app.textFields["favorites.search"].exists || element("favorites.search").exists,
+                      "头图缺本页搜索")
+    }
+
     // MARK: - P6：点行自动开播放页（收藏 / 搜索；旧版 LibraryView/SearchTabView 同款）
 
     func testTappingFavoriteRowAutoOpensPlayer() {
