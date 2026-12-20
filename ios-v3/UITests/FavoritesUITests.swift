@@ -160,10 +160,13 @@ final class FavoritesUITests: XCTestCase {
         let locate = app.buttons["favorites.locate"]
         XCTAssertTrue(locate.waitForExistence(timeout: 5), "收藏页没有定位按钮")
         locate.tap()
-        let toast = element("toast")
-        XCTAssertTrue(toast.waitForExistence(timeout: 5), "定位被搜索挡住时没有 Toast")
-        XCTAssertTrue(toast.label.contains("不在这个列表里"),
-                      "定位失败 Toast 文案不对：\(toast.label)")
+        // Toast 只停 1.8s：不要先 waitForExistence 再读 label（慢机上两次快照间隔跨过消失点会抛
+        // No matches found）；用一条谓词查询「存在且文案对」在同一个快照里判定。
+        let toast = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                        "toast", "不在这个列表里")).firstMatch
+        XCTAssertTrue(toast.waitForExistence(timeout: 5),
+                      "定位被搜索挡住时没有 Toast（或文案不含「不在这个列表里」）")
     }
 
     // MARK: - 最近播放（FR-FAV-004）

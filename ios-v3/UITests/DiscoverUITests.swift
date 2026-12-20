@@ -1943,20 +1943,28 @@ final class DiscoverUITests: XCTestCase {
     @discardableResult
     private func scrollToHomeElement(_ identifier: String, maxSwipes: Int = 16) -> XCUIElement {
         let target = element(identifier)
-        if target.exists { return target }
+        if homeStableExists(target) { return target }
         for _ in 0..<maxSwipes {
             app.swipeUp()
             settle(0.4)
-            if target.exists { return target }
+            if homeStableExists(target) { return target }
         }
         // U25 分页后首页变短：整屏快速上滑可能一次越过整个模块（probe run5 缓存首帧用例跳过歌单广场）。
         // 整屏没找到 → 回顶后用小步拖动再走一遍。
         for _ in 0..<8 { smallDrag(up: false) }
         for _ in 0..<(maxSwipes * 2) {
-            if target.exists { return target }
+            if homeStableExists(target) { return target }
             smallDrag(up: true)
         }
         return target
+    }
+
+    /// 懒加载列表里刚闪进 AX 树的元素可能在一次快照后就滚出/卸载（probe run7：B 站 viewAll 查到一次、
+    /// 测试断言时又没了）。等到连续两次短间隔都还存在才当「找到了」。
+    private func homeStableExists(_ target: XCUIElement) -> Bool {
+        guard target.exists else { return false }
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.30))
+        return target.exists
     }
 
     /// 小步拖动把目标滚进可见带（每次约 1/8 屏）：`app.swipeUp()` 是快速甩动，一次能越过好几行；

@@ -267,7 +267,10 @@ final class RecognizeUITests: XCTestCase {
 
         XCTAssertTrue(element("recognize.result.play").exists, "主结果可播时应有播放键")
         tapElement("recognize.result.play")
-        settle(0.6)
+        // 和主结果用例一致：P6 起播成功后自动打开播放页；慢机上 0.6s 就 openPlayer() 可能在自动开页前
+        // 先点了迷你条（probe run7：标题停在「晴天」）。
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8),
+                      "点结果卡播放应自动打开播放页（P6）")
         openPlayer()
         let playerTitle = element("player.title")
         XCTAssertTrue(playerTitle.waitForExistence(timeout: 8), "播放页没有标题")

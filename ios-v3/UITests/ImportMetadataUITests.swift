@@ -144,8 +144,11 @@ final class ImportMetadataUITests: XCTestCase {
     private func openMoreMenu() {
         let more = element("downloads.more")
         if more.waitForExistence(timeout: 10) {
+            // 工具栏「⋯」是 Other（34×34）：直接 tap 会走 AX scroll-to-visible，在跑慢/正在刷新时
+            // 会抛 `Failed to scroll to visible`（probe run7）；按坐标点点它，不走滚动动作。
+            _ = waitUntil(timeout: 5) { more.exists && more.isHittable }
             for _ in 0..<3 {
-                more.tap()
+                more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
                 if waitForImportMenuReady() { return }
                 _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
             }
