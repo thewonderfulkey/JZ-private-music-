@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 21:36：把本地 13 笔合批推上 `v3/m5-library`（`b5f9b4c3..77d15672`）→ **run93 pending**；run92（`b5f9b4c3`）simulator 未跑完即被同分支并发取消（其 gates/logic/ipa 已绿 = `b5f9b4c3` 编译通过）。推前本机 28 闸+28 考全绿（109.7s）。推送内容：搜索联想条数去重、队列弹层 detent、助眠触觉 + 按压/分类动画、最近行心形、设置清空系统 `.alert` + 用例重写、识曲结果卡对齐、S2 证据索引、文档。
 - 2026-12-20 21:34：本机新落（未推）：**U61 识曲结果卡对齐**（64 封面 + 行内 32pt `play.circle.fill` 朱砂播放键（44 命中区）+ 17pt semibold 标题；`JZUI.Typography.cardPlaySymbol`）；新建 `evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`（阶段 2 证据索引：已推/未推提交、逐项落地、未验清单）。G01/G06/G12 绿。
 - 2026-12-20 21:30：本机新落（未推）：**U70 清空二次确认系统化**（`57be08a4`：`SettingsScreen` 用 `.alert(alertTitle, isPresented:)` + `requestClear` 标题快照；确认键 `role: .destructive` 系统红；删自绘 `SettingsConfirmOverlay`（`SettingsClearCopy` 文案入 SupportViews）；`SettingsUITests` 4 组 + `RecognizeUITests` 1 组用例重写为 `app.alerts` + 新 `answerClearAlert(containing:confirm:)` 助手）。闸 28+28 绿（108.4s）。**已知口径变更**：`settings.confirm*` 标识随自绘遮罩一起删除，文档/旧用例不再引用。
 - 2026-12-20 21:25：本机新落（未推）：**U29 最近播放行心形常显**（`2507a1a7`：`DiscoverHomeSections` 传 `favorites` → `RecentPlaysScreen` 行给 `recent.row.favorite` + 用例）；**U63/U64 助眠按压与切换动画**（`da988431`：Sleep 14 处 `.plain`→`.jzPress`；分类条/声音网格按 `SleepMetrics.stateAnimation` 过渡，Reduce Motion 直切）。G01/G06/G12 单跑绿。run92 仍 in_progress。

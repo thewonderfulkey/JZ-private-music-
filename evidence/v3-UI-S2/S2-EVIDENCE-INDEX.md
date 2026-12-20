@@ -6,7 +6,7 @@
 ## 1 分支与提交
 
 - 分支：`v3/m5-library`（`v3/ui-stage2` 已并入：merge `8cf3a0c5`）。
-- **已推**（远端 `origin/v3/m5-library` = `b5f9b4c3`）：
+- **已推**（远端 `origin/v3/m5-library` = `77d15672`，2026-12-20 21:36 推）：
 
 | 提交 | 内容 | CI 结果 |
 |---|---|---|
@@ -15,9 +15,10 @@
 | `8cf3a0c5` | merge `v3/ui-stage2` → `v3/m5-library`（3 个文档冲突已按两边最新内容解决） | run90 取消 |
 | `4905f2fc` / `c6d88bbb` | U62 识曲四拍触觉（model→stage 同步）/ 结果卡入场 0.42/0.86 / 舞台图标 replace+stagePop；下载开始触觉；P7 双击歌词空白/加载空态/黑底回封面 + 用例 | run91（`d3d23e85`）：gates ✅ logic ✅ **ipa 编译失败**——`DiscoverListScaffold.swift:276 cannot find 'locateNotice' in scope`（删状态漏了一处赋值）；simulator 被 run92 取消 |
 | `d3d23e85` | R4 用例文案改「下载完成」+ 上两行合批 | 同 run91 |
-| `b5f9b4c3` | 修 `locateNotice` 残留 + **搜索页 U32/U34/U36/U37**（胶囊搜索框、4 范围胶囊替分段 Picker、联想浮层 ≤8/≤330、5 行骨架、结果态定位、到底「共 N 首」）+ **U19/U53**（`JZToast`、`JZListLocator`、`ListLocate` 引擎、收藏/发现列表定位）+ U70/U68 危险色与遮罩 | **run92 in_progress**：gates ✅ logic ✅ ipa ✅（编译通过）；simulator 进行中 → 最终结论未出 |
+| `b5f9b4c3` | 修 `locateNotice` 残留 + **搜索页 U32/U34/U36/U37** + **U19/U53**（`JZToast`、`JZListLocator`、`ListLocate` 引擎、收藏/发现/搜索定位）+ U70/U68 危险色与遮罩 | run92：gates ✅ logic ✅ ipa ✅；**simulator 未跑完就被 run93 取消**（同分支推送）→ 无 UI 结论 |
+| `77d15672`（+ 本表其余本地笔） | 搜索联想条数去重、队列弹层 detent、助眠触觉/按压/切换动画、最近行心形、设置清空系统 `.alert`（用例重写）、识曲结果卡对齐、S2 索引、文档 | **run93 pending**（21:36 推；run92 由并发取消） |
 
-- **本地未推**（等 run92 结束后合批推 run93）：
+- **随 `77d15672` 一起推送**（2026-12-20 21:36；run93 验证中，推前闸 28+28 绿）：
 
 | 提交 | 内容 |
 |---|---|
