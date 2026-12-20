@@ -1201,8 +1201,8 @@ final class DiscoverUITests: XCTestCase {
                       + "页头=\(element("screen.biliChart").exists)，计数=「\(element("discover.bili.count").label)」）")
         let fifth = element(identifier: "discover.bili.row",
                             containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
-        // 行高 72 后第 5 行在首屏外（旧 52 时可见）；先滚进可见区再断言/点。
-        XCTAssertTrue(reveal(fifth, maxSwipes: 8), "找不到 B 站第 5 行")
+        // 行高 72 后第 5 行在首屏外（旧 52 时可见）；小步拖动滚进可见区（快速 swipeUp 会甩过第 5 行）。
+        XCTAssertTrue(revealBySmallDrag(fifth, maxSteps: 12), "找不到 B 站第 5 行")
         revealAndTap(fifth, maxSwipes: 6)
         openPlayerAndAssertTitle("Demo B站热歌 005")
         let artist = element("player.artist")
@@ -1877,6 +1877,35 @@ final class DiscoverUITests: XCTestCase {
             if target.exists { return target }
         }
         return target
+    }
+
+    /// 小步拖动把目标滚进可见带（每次约 1/8 屏）：`app.swipeUp()` 是快速甩动，一次能越过好几行；
+    /// 对「第 5 行」这类离顶部只有几行的目标，`reveal()` 会直接甩过它（run85/run86「找不到 B 站第 5 行」的根因）。
+    /// 这里每次只拖一小段，停留后再判断，保证不会跳过目标行。
+    @discardableResult
+    private func revealBySmallDrag(_ target: XCUIElement, maxSteps: Int = 12) -> Bool {
+        for _ in 0..<maxSteps {
+            if target.exists {
+                let frame = target.frame
+                if frame.width > 0, frame.height > 0 {
+                    if frame.midY >= visibleTop && frame.midY <= visibleBottom { return true }
+                    if frame.midY < visibleTop {
+                        smallDrag(up: false)
+                        continue
+                    }
+                }
+            }
+            smallDrag(up: true)
+        }
+        return target.exists
+    }
+
+    /// 一次小步拖动（约 1/8 屏）：起点落在列表区（下半屏），不会打到固定 header。
+    private func smallDrag(up: Bool) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.66 : 0.54))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.54 : 0.66))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        settle(0.35)
     }
 
     /// 把目标滚进可见区域（不要求可点；用于断言/取 label）。
