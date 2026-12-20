@@ -68,6 +68,7 @@ public final class DownloadModel {
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var listener: Task<Void, Never>?
+    @ObservationIgnored private var autoDismissTask: Task<Void, Never>?
 
     public init(service: any DownloadServing) {
         self.service = service
@@ -185,6 +186,8 @@ public final class DownloadModel {
 
     /// 只清面板态（下载继续跑），取消要显式点取消。
     public func closePanel() {
+        autoDismissTask?.cancel()
+        autoDismissTask = nil
         selectedTrack = nil
         pendingID = nil
         requestFailure = nil
@@ -329,6 +332,41 @@ public final class DownloadModel {
         let alive = Set(next.map { $0.id.rawValue.uuidString })
         if !selection.isSubset(of: alive) {
             selection = selection.intersection(alive)
+        }
+        scheduleAutoDismissIfNeeded()
+    }
+
+    /// U47/U68（旧版 DownloadSheet 同款）：这次下载**真正开始后** 1.8s 自动收发面板；
+    /// 失败/待确认/选择档位不动（失败原因要留给人看）。只影响面板显隐，下载继续跑。
+    private func scheduleAutoDismissIfNeeded() {
+        guard let item = panelItem else {
+            autoDismissTask?.cancel()
+            autoDismissTask = nil
+            return
+        }
+        let started: Bool
+        switch item.status {
+        case .downloading, .verifying, .completed: started = true
+        default: started = false
+        }
+        guard started else {
+            autoDismissTask?.cancel()
+            autoDismissTask = nil
+            return
+        }
+        guard autoDismissTask == nil else { return }
+        let id = item.id
+        autoDismissTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(MotionPolicies.downloadPanelAutoDismissSeconds * 1_000_000_000))
+            guard !Task.isCancelled, let self else { return }
+            self.autoDismissTask = nil
+            guard self.pendingID == id else { return }
+            switch self.panelPhase {
+            case .downloading, .verifying, .completed:
+                self.closePanel()
+            default:
+                break
+            }
         }
     }
 }
