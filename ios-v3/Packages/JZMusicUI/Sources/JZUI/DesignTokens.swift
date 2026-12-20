@@ -2,42 +2,73 @@ import SwiftUI
 import UIKit // gate-g02-ok 仅供动态颜色令牌（UIColor(dynamicProvider:)），不做业务/网络/文件
 import JZCore
 
+// MARK: - 间距（旧版 4pt 基数：4/8/12/16/24/28/32）
+
 public enum Spacing {
     public static let xs: CGFloat = 4
     public static let s: CGFloat = 8
     public static let m: CGFloat = 12
     public static let l: CGFloat = 16
     public static let xl: CGFloat = 24
+    public static let xxl: CGFloat = 28
+    public static let xxxl: CGFloat = 32
 }
+
+// MARK: - 圆角（旧版：封面 8 / 卡片 12 / 大面板 16 / 弹层 20 / 播放封面 22）
 
 public enum Radius {
+    public static let artwork: CGFloat = 8
     public static let row: CGFloat = 12
-    public static let card: CGFloat = 16
+    public static let card: CGFloat = 12
+    public static let panel: CGFloat = 16
+    public static let sheet: CGFloat = 20
+    public static let playerArtwork: CGFloat = 22
 }
 
+// MARK: - 字体（旧版语义角色 + 系统动态字体；页面标题 34 / 区块 20 / 歌名 17 / 副行 15 / 元信息 13）
+//
+// 注意：JZFeatures 视图层不得再写 `.font(.system(size:))`（G12）；需要调参的播放页/歌词/底栏/迷你条/列表行
+// 走 `TuningFont`（`JZCore.PlayerVisualTuning` 等），其余一律用这里的语义角色。
+
 public enum Typography {
-    public static let title = Font.system(size: 22, weight: .semibold)
-    public static let body = Font.system(size: 15)
-    public static let caption = Font.system(size: 12)
-    public static let tabIcon = Font.system(size: 20, weight: .regular)
+    /// 页面大标题（旧版 34pt 粗体：发现/收藏/下载/识曲/设置/关于）。
+    public static let pageTitle = Font.largeTitle.weight(.bold)
+    /// 弹层/卡片标题（22pt 半粗；保留旧语义名给既有点位）。
+    public static let title = Font.title2.weight(.semibold)
+    /// 区块标题（旧版 20pt 半粗）。
+    public static let sectionTitle = Font.title3.weight(.semibold)
+    /// 列表歌名 / 正文（旧版 17pt）。
+    public static let body = Font.body
+    /// 歌名（与 body 同源，语义别名）。
+    public static let songTitle = Font.body
+    /// 副行（旧版 15pt）。
+    public static let subtitle = Font.subheadline
+    /// 说明/元信息（旧版 13pt）。
+    public static let caption = Font.footnote
+    public static let metadata = Font.footnote
+    /// 最小字（旧版 11pt）。
+    public static let micro = Font.caption2
+    public static let badge = Font.caption2.weight(.semibold)
+    public static let cardTitle = Font.footnote.weight(.medium)
+    // 图标字号（固定尺寸；G12 允许图标）
+    public static let tabIcon = Font.system(size: 19, weight: .regular)
     public static let heroSymbol = Font.system(size: 40, weight: .light)
     public static let largeSymbol = Font.system(size: 34, weight: .light)
     public static let tabSymbol = Font.system(size: 44, weight: .light)
-    public static let playerTitle = Font.system(size: 20, weight: .semibold)
-    public static let playerArtist = Font.system(size: 13)
-    public static let sectionTitle = Font.system(size: 18, weight: .semibold)
-    public static let cardTitle = Font.system(size: 13, weight: .medium)
-    public static let subtitle = Font.system(size: 13)
-    public static let micro = Font.system(size: 11)
-    public static let badge = Font.system(size: 11, weight: .semibold)
+    // 播放页/歌词旧令牌（调参模式用 `TuningFont` 读 `PlayerVisualTuning` / `LyricVisualTuning`；保留给未迁移点位）
+    public static let playerTitle = Font.system(size: 28, weight: .bold)
+    public static let playerArtist = Font.system(size: 18, weight: .medium)
 }
 
 /// 播放页歌词字号三档（FR-LYR-011：跟随系统 / 大 / 特大，不覆盖系统动态字体）。
+/// 实际渲染随调参值（`LyricVisualTuning.fontSize/largeFontSize/extraLargeFontSize`）；这里留默认语义值。
 public enum LyricType {
-    public static let standard = Font.system(size: 16)
-    public static let large = Font.system(size: 20)
-    public static let extraLarge = Font.system(size: 24)
+    public static let standard = Font.title2.weight(.bold)
+    public static let large = Font.title.weight(.bold)
+    public static let extraLarge = Font.largeTitle.weight(.bold)
 }
+
+// MARK: - 色板（纸 / 浮纸 / 朱砂，明暗两套；与 AppearanceTheme 同源）
 
 public enum Palette {
     public static let background = dynamicColor(\.background)
@@ -47,6 +78,10 @@ public enum Palette {
     public static let accent = dynamicColor(\.accent)
     public static let accentFill = dynamicColor(\.accentFill)
     public static let onAccent = dynamicColor(\.onAccent)
+
+    /// 开屏两色固定浅色（与 LaunchScreen 纸底同色；开屏期间强制浅色）。
+    public static let splashPaper = Color(uiColor: UIColor(red: 0.980, green: 0.973, blue: 0.953, alpha: 1))
+    public static let splashInk = Color(uiColor: UIColor(red: 0.110, green: 0.106, blue: 0.098, alpha: 1))
 }
 
 public extension AppearanceMode {

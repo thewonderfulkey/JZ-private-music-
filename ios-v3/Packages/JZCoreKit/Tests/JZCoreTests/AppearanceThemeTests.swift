@@ -26,15 +26,23 @@ final class AppearanceThemeTests: XCTestCase {
                        AppearanceTheme.dark)
     }
 
-    func testLightPaletteMatchesExistingTokens() {
+    func testLightPaletteMatchesPaperInkVermilionTokens() {
         let palette = AppearanceTheme.light
-        XCTAssertEqual(palette.background, AppearanceColor(red: 0.98, green: 0.97, blue: 0.95))
-        XCTAssertEqual(palette.surface, AppearanceColor(red: 1, green: 1, blue: 1))
-        XCTAssertEqual(palette.primaryText, AppearanceColor(red: 0.12, green: 0.12, blue: 0.13))
-        XCTAssertEqual(palette.secondaryText, AppearanceColor(red: 0.42, green: 0.42, blue: 0.45))
-        XCTAssertEqual(palette.accent, AppearanceColor(red: 0.20, green: 0.55, blue: 0.48))
-        XCTAssertEqual(palette.accentFill, AppearanceColor(red: 0.16, green: 0.47, blue: 0.41))
+        // 旧版实际 / D-12 / NFR-UI-005：纸 #FAF8F3、浮纸 #FFFDF8、朱砂 #B03A2E、墨 #2E2A24、弱字 #746C60。
+        XCTAssertEqual(palette.background, AppearanceColor(red: 0.980, green: 0.973, blue: 0.953))
+        XCTAssertEqual(palette.surface, AppearanceColor(red: 1.000, green: 0.992, blue: 0.973))
+        XCTAssertEqual(palette.primaryText, AppearanceColor(red: 0.180, green: 0.165, blue: 0.141))
+        XCTAssertEqual(palette.secondaryText, AppearanceColor(red: 0.455, green: 0.424, blue: 0.376))
+        XCTAssertEqual(palette.accent, AppearanceColor(red: 0.690, green: 0.227, blue: 0.180))
+        XCTAssertEqual(palette.accentFill, AppearanceColor(red: 0.690, green: 0.227, blue: 0.180))
         XCTAssertEqual(palette.onAccent, AppearanceColor(red: 1, green: 1, blue: 1))
+    }
+
+    func testLightPaletteIsNotTeal() {
+        // 防回退：浅色主色必须是朱砂（红 > 绿），不能再回到青绿（绿 > 红）。
+        let accent = AppearanceTheme.light.accent
+        XCTAssertGreaterThan(accent.red, accent.green, "浅色主色应是朱砂，不能是青绿")
+        XCTAssertGreaterThan(accent.red, accent.blue, "浅色主色应是朱砂，不能是青绿")
     }
 
     func testLightPaletteMeetsContrastThresholds() {

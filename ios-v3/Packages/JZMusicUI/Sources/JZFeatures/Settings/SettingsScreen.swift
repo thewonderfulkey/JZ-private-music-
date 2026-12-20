@@ -25,7 +25,7 @@ public struct SettingsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 Text("设置")
-                    .font(Typography.title)
+                    .font(Typography.pageTitle)
                     .foregroundStyle(Palette.primaryText)
                     .accessibilityIdentifier("screen.settings")
                 SettingsAppearanceSection(model: model)

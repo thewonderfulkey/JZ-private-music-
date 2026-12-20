@@ -18,14 +18,14 @@ final class SleepUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SLEEP_RESET": "1"]
+        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1", "JZ_SLEEP_RESET": "1"]
     }
 
     override func tearDown() {
         if let running = app, running.state == .runningForeground {
             // 清理演示状态：不带场景变量、带 RESET=1 重启一次（清自定义组合），再退出，避免影响后续套件。
             running.terminate()
-            running.launchEnvironment = ["JZ_DEMO": "1", "JZ_SLEEP_RESET": "1"]
+            running.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1", "JZ_SLEEP_RESET": "1"]
             running.launch()
             _ = running.buttons["tab.discover"].waitForExistence(timeout: 15)
             running.terminate()
@@ -523,7 +523,7 @@ final class SleepUITests: XCTestCase {
 
         // B. 重启切到 JZ_SLEEP_DOWNLOAD_FAIL=1：单条 + 整类下载失败都不冒充成功。
         app.terminate()
-        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SLEEP_RESET": "1", "JZ_SLEEP_DOWNLOAD_FAIL": "1"]
+        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1", "JZ_SLEEP_RESET": "1", "JZ_SLEEP_DOWNLOAD_FAIL": "1"]
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "重启后 App 没在前台")
         XCTAssertTrue(app.buttons["tab.discover"].waitForExistence(timeout: 15), "重启后五 Tab 没出现")
@@ -691,7 +691,7 @@ final class SleepUITests: XCTestCase {
     // MARK: - 启动 / 导航
 
     private func launch(extra: [String: String] = [:]) {
-        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SLEEP_RESET": "1"]
+        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1", "JZ_SLEEP_RESET": "1"]
         for (key, value) in extra {
             app.launchEnvironment[key] = value
         }
@@ -703,7 +703,7 @@ final class SleepUITests: XCTestCase {
     /// 杀进程重启且不清自定义组合（`JZ_SLEEP_RESET=0`）；其余场景变量清空。
     private func relaunchKeepingPresets(extra: [String: String] = [:]) {
         app.terminate()
-        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SLEEP_RESET": "0"]
+        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1", "JZ_SLEEP_RESET": "0"]
         for (key, value) in extra {
             app.launchEnvironment[key] = value
         }

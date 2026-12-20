@@ -8,6 +8,7 @@ import JZUI
 public struct RootShellView: View {
     @State private var model: RootViewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let searchModel: SearchModel
     private let player: PlayerModel
     private let favorites: FavoriteModel
@@ -24,6 +25,7 @@ public struct RootShellView: View {
     private let onOpenPlayer: () -> Void
     private let initialDeepLink: URL?
     private let launchGate: LaunchGate?
+    private let forceLight: Bool
     private let intentRouter: AppIntentRouter
     @State private var showsPlayer = false
 
@@ -41,7 +43,8 @@ public struct RootShellView: View {
                 sleepModel: SleepModel,
                 onOpenPlayer: @escaping () -> Void = {},
                 initialDeepLink: URL? = nil,
-                launchGate: LaunchGate? = nil) {
+                launchGate: LaunchGate? = nil,
+                forceLight: Bool = false) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
@@ -59,6 +62,7 @@ public struct RootShellView: View {
         self.onOpenPlayer = onOpenPlayer
         self.initialDeepLink = initialDeepLink
         self.launchGate = launchGate
+        self.forceLight = forceLight
         // 系统面统一路由器（K4/K5）：构造时把 `searchModel` 绑给 `RootViewModel`（`openSearch` 的唯一接线）。
         // `launchGate` 传进路由器：冷启动 Intent/深链要等 App 启动任务（playback.start 等）完成后才执行。
         self.intentRouter = AppIntentRouter(root: model, search: searchModel,
@@ -77,20 +81,28 @@ public struct RootShellView: View {
                 if !hidesMiniPlayer {
                     MiniPlayerBar(player: player, favorites: favorites, onOpenPlayer: openPlayer)
                 }
-                JZTabBar(items: AppTab.barItems, selection: tabSelection)
+                JZTabBar(items: AppTab.barItems, selection: tabSelection,
+                         badgeCount: downloads.activeCount)
             }
             SidebarOverlay(isOpen: sidebarBinding) {
                 model.openSleepFromSidebar()
             }
         }
         .background(Palette.background.ignoresSafeArea())
+        // 根层主色（旧版 RootTabView `.tint(vermilion)`）：所有页面/系统控件统一朱砂。
+        .tint(Palette.accent)
+        // 根层按压反馈（旧版 RootTabView `.buttonStyle(.press)`）：显式 `.plain` / 自定义 ButtonStyle 不受影响。
+        .buttonStyle(.jzPress)
         // 深链落点提示（K4）：贴在 ZStack 顶部、不占布局；只有 `linkNotice` 非空时出现（未知链接，可关闭）。
         .overlay(alignment: .top) {
             if let notice = model.linkNotice {
                 linkNoticeBar(notice)
             }
         }
-        .preferredColorScheme(settingsModel.appearance.colorScheme)
+        // 迷你条进场/退场 + 内容让位动画（旧版 `Tokens.Motion.miniPlayer = spring(0.34, 0.86)`；Reduce Motion 只淡入）。
+        .animation(miniAnimation, value: player.current != nil)
+        // 开屏期间强制浅色（旧版 `JZMusicHelperApp` 同款）；平时跟随设置；splash 退出后恢复。
+        .preferredColorScheme(forceLight ? .light : settingsModel.appearance.colorScheme)
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads,
                          onOpenArtist: openArtist)
@@ -236,6 +248,15 @@ public struct RootShellView: View {
         model.selectedTab == .discover && model.sleepPresented
     }
 
+    /// 迷你条进场/退场动画（与 `MiniPlayerBar` 的 `.transition` 配套；Reduce Motion 退化为短淡入）。
+    private var miniAnimation: Animation {
+        if reduceMotion {
+            return .easeOut(duration: ShellMotion.reduceFade)
+        }
+        return .spring(response: MotionPolicies.miniPlayerResponse,
+                       dampingFraction: MotionPolicies.miniPlayerDamping)
+    }
+
     private var sidebarBinding: Binding<Bool> {
         Binding(get: { model.showsSidebar }, set: { model.showsSidebar = $0 })
     }
@@ -296,4 +317,8 @@ public struct RootShellView: View {
         .padding(.horizontal, Spacing.l)
         .padding(.top, Spacing.s)
     }
+}
+
+private enum ShellMotion {
+    static let reduceFade: Double = 0.15
 }

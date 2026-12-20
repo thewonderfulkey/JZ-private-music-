@@ -8,6 +8,7 @@ final class DownloadsUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         app.launch()
     }
 

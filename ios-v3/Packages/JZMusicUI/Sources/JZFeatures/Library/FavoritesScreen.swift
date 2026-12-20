@@ -54,9 +54,10 @@ public struct FavoritesScreen: View {
         VStack(spacing: Spacing.s) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                 Text("我喜欢的音乐")
-                    .font(Typography.title)
+                    .font(Typography.pageTitle)
                     .foregroundStyle(Palette.primaryText)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .accessibilityIdentifier("screen.favorites")
                 Spacer(minLength: Spacing.s)
                 Text("\(model.entries.count) 首")

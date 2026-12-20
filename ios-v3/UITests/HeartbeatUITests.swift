@@ -20,6 +20,7 @@ final class HeartbeatUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         app.launchEnvironment["JZ_HEARTBEAT_FAST"] = "1"
         app.launchEnvironment["JZ_HEARTBEAT_RESET"] = "1"
     }
@@ -29,6 +30,7 @@ final class HeartbeatUITests: XCTestCase {
             // 清理演示状态：不带场景变量重启一次（RESET=1：清不感兴趣 + 模式回列表循环），再退出。
             running.terminate()
             running.launchEnvironment["JZ_DEMO"] = "1"
+            running.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
             running.launchEnvironment["JZ_HEARTBEAT_RESET"] = "1"
             running.launchEnvironment["JZ_HEARTBEAT_FAST"] = "1"
             running.launch()

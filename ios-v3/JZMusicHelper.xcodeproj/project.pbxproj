@@ -47,6 +47,10 @@
 		AA00000000000000000000B8 /* afp_wasm_b64.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B5 /* afp_wasm_b64.js */; };
 		AA00000000000000000000B9 /* recognizer.html in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B6 /* recognizer.html */; };
 		AA00000000000000000000BA /* sandbox.bundle.js in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B7 /* sandbox.bundle.js */; };
+		AA00000000000000000000CC /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CD /* LaunchScreen.storyboard */; };
+		AA00000000000000000000CE /* UITuningFilePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CF /* UITuningFilePersistence.swift */; };
+		AA00000000000000000000D0 /* SplashUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D1 /* SplashUITests.swift */; };
+		AA00000000000000000000D2 /* TuningUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000D3 /* TuningUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +122,10 @@
 		AA00000000000000000000B5 /* afp_wasm_b64.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = afp_wasm_b64.js; sourceTree = "<group>"; };
 		AA00000000000000000000B6 /* recognizer.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = recognizer.html; sourceTree = "<group>"; };
 		AA00000000000000000000B7 /* sandbox.bundle.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = sandbox.bundle.js; sourceTree = "<group>"; };
+		AA00000000000000000000CD /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		AA00000000000000000000CF /* UITuningFilePersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITuningFilePersistence.swift; sourceTree = "<group>"; };
+		AA00000000000000000000D1 /* SplashUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashUITests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000D3 /* TuningUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuningUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -180,6 +188,7 @@
 				AA00000000000000000000AD /* DemoDiscoverS2.swift */,
 				AA00000000000000000000AB /* AppContainer+Discover.swift */,
 				AA000000000000000000009E /* DemoDownload.swift */,
+				AA00000000000000000000CF /* UITuningFilePersistence.swift */,
 				AA0000000000000000000004 /* Resources */,
 				AA0000000000000000000016 /* Version.xcconfig */,
 			);
@@ -191,6 +200,7 @@
 			children = (
 				AA0000000000000000000017 /* Info.plist */,
 				AA0000000000000000000018 /* Assets.xcassets */,
+				AA00000000000000000000CD /* LaunchScreen.storyboard */,
 				AA00000000000000000000BB /* Recognizer */,
 			);
 			path = Resources;
@@ -220,6 +230,8 @@
 				AA00000000000000000000A3 /* ImportMetadataUITests.swift */,
 				AA00000000000000000000A5 /* SettingsUITests.swift */,
 				AA0000000000000000000098 /* SearchFocusUITests.swift */,
+				AA00000000000000000000D1 /* SplashUITests.swift */,
+				AA00000000000000000000D3 /* TuningUITests.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -369,6 +381,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000023 /* Assets.xcassets in Resources */,
+				AA00000000000000000000CC /* LaunchScreen.storyboard in Resources */,
 				AA00000000000000000000B8 /* afp_wasm_b64.js in Resources */,
 				AA00000000000000000000B9 /* recognizer.html in Resources */,
 				AA00000000000000000000BA /* sandbox.bundle.js in Resources */,
@@ -410,6 +423,7 @@
 				AA00000000000000000000AE /* DemoDiscoverS2.swift in Sources */,
 				AA00000000000000000000AC /* AppContainer+Discover.swift in Sources */,
 				AA000000000000000000009F /* DemoDownload.swift in Sources */,
+				AA00000000000000000000CE /* UITuningFilePersistence.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,6 +451,8 @@
 				AA00000000000000000000A4 /* ImportMetadataUITests.swift in Sources */,
 				AA00000000000000000000A6 /* SettingsUITests.swift in Sources */,
 				AA0000000000000000000099 /* SearchFocusUITests.swift in Sources */,
+				AA00000000000000000000D0 /* SplashUITests.swift in Sources */,
+				AA00000000000000000000D2 /* TuningUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

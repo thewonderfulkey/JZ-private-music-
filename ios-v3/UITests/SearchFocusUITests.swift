@@ -6,6 +6,7 @@ final class SearchFocusUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         app.launch()
     }
 

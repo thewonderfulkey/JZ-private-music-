@@ -1,0 +1,109 @@
+import SwiftUI
+import JZCore
+
+/// 列表行统一点击反馈（旧版 TapFlashBand + RowTap 0.30s）：
+/// - 点行松手后：主色 18% 的亮带从 52% 宽铺到 100%（0.16s），停一拍后 0.17s 淡出；
+/// - 真正动作（起播/开页）延后 0.30s，让高亮先被看见；连点只执行最后一次；
+/// - Reduce Motion：不铺宽，直接整行淡入淡出；
+/// - 无障碍：标识符/朗读标签挂在真正的 Button 上（XCUITest 仍按 `app.buttons[...]` 找到）。
+@MainActor
+public struct JZRowButton<Label: View>: View {
+    private let identifier: String?
+    private let labelText: String?
+    private let action: () -> Void
+    private let label: Label
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flashProgress: CGFloat = 0
+    @State private var flashAlpha: Double = 0
+    @State private var actionTask: Task<Void, Never>?
+    @State private var fadeTask: Task<Void, Never>?
+
+    public init(identifier: String? = nil,
+                accessibilityLabel: String? = nil,
+                action: @escaping () -> Void,
+                @ViewBuilder label: () -> Label) {
+        self.identifier = identifier
+        self.labelText = accessibilityLabel
+        self.action = action
+        self.label = label()
+    }
+
+    public var body: some View {
+        decoratedButton
+    }
+
+    @ViewBuilder
+    private var decoratedButton: some View {
+        if let identifier, let labelText {
+            button
+                .accessibilityIdentifier(identifier)
+                .accessibilityLabel(labelText)
+        } else if let identifier {
+            button.accessibilityIdentifier(identifier)
+        } else if let labelText {
+            button.accessibilityLabel(labelText)
+        } else {
+            button
+        }
+    }
+
+    private var button: some View {
+        Button(action: handleTap) {
+            label
+                .background(alignment: .center) { flashBand }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var flashBand: some View {
+        Rectangle()
+            .fill(Palette.primaryText)
+            .scaleEffect(x: max(flashProgress, 0.001), y: 1, anchor: .center)
+            .opacity(flashAlpha)
+            .allowsHitTesting(false)
+    }
+
+    private func handleTap() {
+        actionTask?.cancel()
+        fadeTask?.cancel()
+
+        if reduceMotion {
+            var reset = Transaction()
+            reset.disablesAnimations = true
+            withTransaction(reset) {
+                flashProgress = 1
+                flashAlpha = PressTiming.washAlphaTap
+            }
+            fadeTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 190_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: PressTiming.tapFade)) { flashAlpha = 0 }
+            }
+        } else {
+            var reset = Transaction()
+            reset.disablesAnimations = true
+            withTransaction(reset) {
+                flashProgress = PressTiming.washStartWidth
+                flashAlpha = PressTiming.washAlphaIn
+            }
+            withAnimation(.easeInOut(duration: PressTiming.washExpand)) {
+                flashProgress = 1
+            }
+            withAnimation(.easeOut(duration: PressTiming.washAlphaIn)) {
+                flashAlpha = PressTiming.washAlphaTap
+            }
+            fadeTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(PressTiming.washSettled * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: PressTiming.tapFade)) { flashAlpha = 0 }
+            }
+        }
+
+        actionTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(PressTiming.rowActionDelay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            action()
+        }
+    }
+}

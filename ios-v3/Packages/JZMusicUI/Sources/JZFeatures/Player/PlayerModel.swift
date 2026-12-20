@@ -58,8 +58,9 @@ public final class PlayerModel {
     @ObservationIgnored private var lyricsTask: Task<Void, Never>?
     @ObservationIgnored private var loadedTrackID: TrackID?
 
-    private static let offsetFloor = -5_000
-    private static let offsetCeiling = 5_000
+    /// 偏移范围 ±2000ms（旧版 `LyricOffsetRules.limitMs`；`MotionPolicies.lyricOffsetLimitMs`）。
+    private static let offsetFloor = -MotionPolicies.lyricOffsetLimitMs
+    private static let offsetCeiling = MotionPolicies.lyricOffsetLimitMs
 
     public init(engine: any PlaybackControlling,
                 starter: any QueueStarting,

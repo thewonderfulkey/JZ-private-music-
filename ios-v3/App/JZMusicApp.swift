@@ -9,26 +9,54 @@ struct JZMusicApp: App {
     @State private var container = AppContainer()
     @Environment(\.scenePhase) private var scenePhase
     private let demoHooks = DemoLaunchHooks.current
+    /// 冷启动开屏是否还在：只在冷启动为 true；自然结束 / 点击跳过后置 false（回前台不重播）。
+    @State private var showSplash: Bool
+    /// `JZ_SPLASH_HOLD=1`（仅 DEBUG UI 用例）：开屏停在完整图标、不自动结束，等点击跳过。
+    private let splashHolds: Bool
+
+    init() {
+        let policy = Self.launchSplashPolicy
+        _showSplash = State(initialValue: policy.show)
+        splashHolds = policy.holds
+    }
+
+    /// 开屏测试缝（仅 DEBUG；Release 恒播开屏、不读环境变量）：
+    /// - `JZ_SKIP_SPLASH=1`：不出现开屏、直接进首页（其余 UI 用例的 setUp 统一带）；
+    /// - `JZ_SPLASH_HOLD=1`：三拍播完后停住、只能点击跳过（`SplashUITests.testSplashHoldsUntilTapped`）。
+    private static var launchSplashPolicy: (show: Bool, holds: Bool) {
+        #if DEBUG
+        let env = ProcessInfo.processInfo.environment
+        return (show: env["JZ_SKIP_SPLASH"] != "1", holds: env["JZ_SPLASH_HOLD"] == "1")
+        #else
+        return (show: true, holds: false)
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
-            RootShellView(model: container.rootViewModel,
-                          searchModel: container.searchModel,
-                          player: container.playerModel,
-                          favorites: container.favorites,
-                          recent: container.library,
-                          downloads: container.downloads,
-                          localLibrary: container.localLibrary,
-                          engine: container.playback,
-                          settingsModel: container.settingsModel,
-                          diagnosticsModel: container.diagnosticsModel,
-                          discoverModel: container.discoverModel,
-                          discoverRepository: container.discoverRepository,
-                          recognizeModel: container.recognizeModel,
-                          sleepModel: container.sleep.model,
-                          initialDeepLink: demoHooks.deepLink,
-                          launchGate: container.launchGate)
+            ZStack {
+                RootShellView(model: container.rootViewModel,
+                              searchModel: container.searchModel,
+                              player: container.playerModel,
+                              favorites: container.favorites,
+                              recent: container.library,
+                              downloads: container.downloads,
+                              localLibrary: container.localLibrary,
+                              engine: container.playback,
+                              settingsModel: container.settingsModel,
+                              diagnosticsModel: container.diagnosticsModel,
+                              discoverModel: container.discoverModel,
+                              discoverRepository: container.discoverRepository,
+                              recognizeModel: container.recognizeModel,
+                              sleepModel: container.sleep.model,
+                              initialDeepLink: demoHooks.deepLink,
+                              launchGate: container.launchGate,
+                              forceLight: showSplash)
                 .remoteImageLoader(container.imageLoader)
+                .uiTuning(container.tuning)
+                // 开屏期间首页在下层但不可点、不可读（Splash 整层拦截触摸；VoiceOver 也读不到）。
+                .allowsHitTesting(!showSplash)
+                .accessibilityHidden(showSplash)
                 .task {
                     // M7-S3：owner 让位回调必须在任何 acquire 之前注册（纯内存、无 I/O）。
                     await container.wireAudioOwners()
@@ -69,6 +97,14 @@ struct JZMusicApp: App {
                         break
                     }
                 }
+                // 开屏覆盖层：盖在首页之上（`zIndex(1)`），整层拦截触摸/无障碍；结束后只置一次 false（回前台不重播）。
+                // `forceLight: showSplash` 让开屏期间整窗固定浅色；开屏结束立刻回用户设置的外观。
+                if showSplash {
+                    SplashView(holdsForTest: splashHolds) { showSplash = false }
+                        .zIndex(1)
+                        .transition(.opacity)
+                }
+            }
         }
     }
 }

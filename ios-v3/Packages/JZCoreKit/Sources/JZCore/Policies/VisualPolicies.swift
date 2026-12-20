@@ -1,0 +1,289 @@
+import Foundation
+
+// MARK: - 点击反馈时序（旧版实际值：§6.1 / PressTiming / TapFlashBand / RowTap）
+//
+// 旧版实际（v2.4.234）：按钮 .press scale 0.95 / dim 0.78、最短可见 0.16s；
+// 行亮带：松手后 18% 主色从 52% 宽铺到 100%（0.16s），再 0.17s 淡出；点歌/开页延后 0.30s。
+// 旧设计稿的「长按慢铺 0.55s / 22% 亮色 / 0.22s 延迟」已于 v2.4.19x 下线，不恢复。
+public enum PressTiming {
+    public static let minVisible: Double = 0.16
+    public static let washStartWidth: Double = 0.52
+    public static let washExpand: Double = 0.16
+    public static let washAlphaIn: Double = 0.10
+    public static let washAlphaTap: Double = 0.18
+    public static let tapFade: Double = 0.17
+    public static let rowActionDelay: Double = 0.30
+    public static let pageCoversRow: Double = 0.12
+    public static var washSettled: Double { washExpand + 0.02 }
+    public static let pressScale: Double = 0.95
+    public static let pressDim: Double = 0.78
+    public static let pressSubtleScale: Double = 0.985
+    public static let pressSubtleDim: Double = 0.92
+    public static let tabPressScale: Double = 0.93
+    public static let tabPressDim: Double = 0.70
+
+    public static func holdAfterRelease(elapsed: Double, minVisible: Double = PressTiming.minVisible) -> Double {
+        guard elapsed.isFinite, minVisible.isFinite, minVisible > 0 else { return 0 }
+        return max(0, minVisible - max(0, elapsed))
+    }
+}
+
+// MARK: - 动效参数（旧版实际 Tokens.Motion / LocateGlide / LyricUXRules / PlayerDismissRules）
+public enum MotionPolicies {
+    public static let coverToggleResponse: Double = 0.42
+    public static let coverToggleDamping: Double = 0.86
+    public static let panelSwapResponse: Double = 0.34
+    public static let panelSwapDamping: Double = 0.90
+    public static let lyricAdvanceResponse: Double = 0.28
+    public static let lyricAdvanceDamping: Double = 1.0
+    public static let favoriteBounceDuration: Double = 0.26
+    public static let stateChangeDuration: Double = 0.26
+    public static let locateDuration: Double = 0.38
+    public static let locateSettleRows: Int = 7
+    public static let locatePrepMilliseconds: Int = 24
+    public static let locateFlashHold: Double = 1.6
+    public static let locateFlashFade: Double = 0.45
+    public static let tabSwitchResponse: Double = 0.33
+    public static let tabSwitchDamping: Double = 0.88
+    public static let tabContentResponse: Double = 0.26
+    public static let tabContentDamping: Double = 0.94
+    public static let tabPressResponse: Double = 0.14
+    public static let tabPressDamping: Double = 0.86
+    public static let pressDownResponse: Double = 0.14
+    public static let pressDownDamping: Double = 0.86
+    public static let pressUpResponse: Double = 0.30
+    public static let pressUpDamping: Double = 0.70
+    public static let miniPlayerResponse: Double = 0.34
+    public static let miniPlayerDamping: Double = 0.86
+    public static let firstVisitFade: Double = 0.22
+    public static let bannerAdvanceSeconds: Double = 4.0
+    public static let bannerAdvanceDuration: Double = 0.45
+    public static let lyricAutoReturnSeconds: Double = 4.0
+    public static let lyricOffsetStepMs: Int = 200
+    public static let lyricOffsetLimitMs: Int = 2_000
+    public static let lyricWordMilliseconds: Int = 140
+    public static let lyricFrameInterval: Double = 1.0 / 30.0
+    public static let lyricFastScrollSeconds: Double = 0.30
+    public static let toastFavoriteSeconds: Double = 2.4
+    public static let toastLocateSeconds: Double = 1.8
+    public static let playerDismissDistance: Double = 56
+    public static let playerDismissPredicted: Double = 170
+    public static let playerDismissMinDistance: Double = 20
+    public static let playerDismissSpringResponse: Double = 0.32
+    public static let playerDismissSpringDamping: Double = 0.86
+    public static let coverFadeSeconds: Double = 0.24
+    public static let downloadPanelAutoDismissSeconds: Double = 1.8
+    public static let sourceNoteSeconds: Double = 1.4
+}
+
+// MARK: - 调参（老板调、我读数落码）：字体 / 重量 / 颜色角色
+public enum TuningFontFamily: String, Codable, CaseIterable, Sendable {
+    case system
+    case songti
+    case kaiti
+    case yuanti
+    case mono
+
+    public var displayName: String {
+        switch self {
+        case .system: return "系统"
+        case .songti: return "宋体"
+        case .kaiti: return "楷体"
+        case .yuanti: return "圆体"
+        case .mono: return "等宽"
+        }
+    }
+}
+
+public enum TuningFontWeight: String, Codable, CaseIterable, Sendable {
+    case regular
+    case medium
+    case semibold
+    case bold
+    case heavy
+
+    public var displayName: String {
+        switch self {
+        case .regular: return "常规"
+        case .medium: return "中"
+        case .semibold: return "半粗"
+        case .bold: return "粗"
+        case .heavy: return "特粗"
+        }
+    }
+}
+
+public enum TuningColorRole: String, Codable, CaseIterable, Sendable {
+    case white
+    case accent
+    case primary
+    case secondary
+
+    public var displayName: String {
+        switch self {
+        case .white: return "白"
+        case .accent: return "朱砂"
+        case .primary: return "主文字"
+        case .secondary: return "次文字"
+        }
+    }
+}
+
+// MARK: - 调参值（生产默认 = 旧版实际参数；测试包可被 UI 调参覆盖）
+public struct PlayerVisualTuning: Codable, Equatable, Sendable {
+    public var coverMaxSide: Double = 340
+    public var coverCornerRadius: Double = 22
+    public var coverTopGap: Double = 8
+    public var coverToTitleGap: Double = 14
+    public var titleFontFamily: TuningFontFamily = .system
+    public var titleFontSize: Double = 28
+    public var titleFontWeight: TuningFontWeight = .bold
+    public var titleTracking: Double = 0
+    public var titleOffsetY: Double = 0
+    public var titleToArtistGap: Double = 4
+    public var artistFontFamily: TuningFontFamily = .system
+    public var artistFontSize: Double = 18
+    public var artistFontWeight: TuningFontWeight = .medium
+    public var artistOffsetY: Double = 0
+    public var favoriteSize: Double = 22
+    public var hintFontSize: Double = 11
+    public var hintTopGap: Double = 6
+    public var quickTopGap: Double = 16
+    public var quickIconSize: Double = 20
+    public var quickLabelSize: Double = 11
+    public var quickLabelTopGap: Double = 4
+    public var quickHeight: Double = 52
+    public var progressTopGap: Double = 16
+    public var progressThickness: Double = 3
+    public var progressThumbSize: Double = 12
+    public var timeFontSize: Double = 12
+    public var controlTopGap: Double = 10
+    public var playDiameter: Double = 64
+    public var playIconSize: Double = 24
+    public var transportIconSize: Double = 22
+    public var transportLabelSize: Double = 11
+    public var controlSpacing: Double = 24
+    public var bottomPadding: Double = 8
+    public var topBarTitleSize: Double = 15
+    public var topBarIconSize: Double = 18
+    public var backdropBlur: Double = 46
+    public var backdropDimTop: Double = 0.30
+    public var backdropDimBottom: Double = 0.82
+
+    public init() {}
+}
+
+public struct LyricVisualTuning: Codable, Equatable, Sendable {
+    public var fontSize: Double = 22
+    public var largeFontSize: Double = 28
+    public var extraLargeFontSize: Double = 34
+    public var otherFontSize: Double = 17
+    public var lineSpacing: Double = 3
+    public var horizontalPadding: Double = 24
+    public var currentWeight: TuningFontWeight = .bold
+    public var currentColor: TuningColorRole = .white
+    public var currentOpacity: Double = 1.0
+    public var otherOpacity: Double = 0.55
+    public var centerOffset: Double = 0
+    public var metaFontSize: Double = 13
+    public var offsetButtonHeight: Double = 34
+    public var topBarTitleSize: Double = 15
+    public var autoReturnSeconds: Double = 4.0
+
+    public init() {}
+}
+
+public struct ChromeVisualTuning: Codable, Equatable, Sendable {
+    public var tabBarHeight: Double = 58
+    public var tabIconSize: Double = 19
+    public var tabLabelSize: Double = 10
+    public var tabPillHeight: Double = 34
+    public var tabPillOpacity: Double = 0.10
+    public var miniHeight: Double = 56
+    public var miniCoverSide: Double = 40
+    public var miniCornerRadius: Double = 12
+    public var miniHorizontalInset: Double = 8
+    public var miniTitleSize: Double = 15
+    public var miniSubtitleSize: Double = 12
+    public var miniProgressHeight: Double = 2
+    public var miniButtonSide: Double = 44
+    public var rowMinHeight: Double = 72
+    public var rowArtworkSide: Double = 52
+    public var rowArtworkRadius: Double = 8
+    public var rowTitleSize: Double = 17
+    public var rowSubtitleSize: Double = 15
+    public var rowMetaSize: Double = 13
+
+    public init() {}
+}
+
+public struct VisualTuningValues: Codable, Equatable, Sendable {
+    public var player: PlayerVisualTuning
+    public var lyrics: LyricVisualTuning
+    public var chrome: ChromeVisualTuning
+
+    public init(player: PlayerVisualTuning = PlayerVisualTuning(),
+                lyrics: LyricVisualTuning = LyricVisualTuning(),
+                chrome: ChromeVisualTuning = ChromeVisualTuning()) {
+        self.player = player
+        self.lyrics = lyrics
+        self.chrome = chrome
+    }
+
+    public static let `default` = VisualTuningValues()
+}
+
+/// `Documents/ui-tuning.json` 的文档结构：记录来源版本与保存时间，数值在 `values`。
+public struct VisualTuningDocument: Codable, Equatable, Sendable {
+    public let schemaVersion: Int
+    public let appVersion: String
+    public let build: String
+    public let savedAt: String
+    public let values: VisualTuningValues
+
+    public init(schemaVersion: Int = 1,
+                appVersion: String,
+                build: String,
+                savedAt: String,
+                values: VisualTuningValues) {
+        self.schemaVersion = schemaVersion
+        self.appVersion = appVersion
+        self.build = build
+        self.savedAt = savedAt
+        self.values = values
+    }
+}
+
+/// 调参值的 JSON 编解码（纯逻辑，供 App 的 `UITuningStore` 与测试共用）。
+public enum VisualTuningCodec {
+    public static func encode(_ values: VisualTuningValues,
+                              appVersion: String,
+                              build: String,
+                              savedAt: Date,
+                              timeZone: TimeZone = .current) -> Data? {
+        let formatter = ISO8601DateFormatter()
+        formatter.timeZone = timeZone
+        let document = VisualTuningDocument(appVersion: appVersion,
+                                            build: build,
+                                            savedAt: formatter.string(from: savedAt),
+                                            values: values)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        do {
+            return try encoder.encode(document)
+        } catch {
+            return nil
+        }
+    }
+
+    public static func decode(_ data: Data) -> VisualTuningValues? {
+        let document: VisualTuningDocument
+        do {
+            document = try JSONDecoder().decode(VisualTuningDocument.self, from: data)
+        } catch {
+            return nil
+        }
+        guard document.schemaVersion == 1 else { return nil }
+        return document.values
+    }
+}

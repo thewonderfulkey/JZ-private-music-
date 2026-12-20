@@ -9,6 +9,7 @@ final class PlayerUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         app.launch()
     }
 
@@ -329,10 +330,11 @@ final class PlayerUITests: XCTestCase {
     }
 
     private func enterLyrics() {
+        // P7-A / 旧版：双击封面进歌词（单击不再切换）；也可点快捷行「歌词」。
         let cover = element("player.cover")
         XCTAssertTrue(cover.waitForExistence(timeout: 5), "没有封面")
-        cover.tap()
-        XCTAssertTrue(element("player.lyrics").waitForExistence(timeout: 10), "点封面后没有歌词面板")
+        cover.doubleTap()
+        XCTAssertTrue(element("player.lyrics").waitForExistence(timeout: 10), "双击封面后没有歌词面板")
     }
 
     private func openMore() {

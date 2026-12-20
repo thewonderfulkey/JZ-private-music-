@@ -67,7 +67,7 @@ public struct RecognizeScreen: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("识曲")
-                .font(Typography.title)
+                .font(Typography.pageTitle)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("screen.recognize")

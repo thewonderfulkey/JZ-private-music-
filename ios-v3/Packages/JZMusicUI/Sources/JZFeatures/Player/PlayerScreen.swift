@@ -2,6 +2,10 @@ import SwiftUI
 import JZCore
 import JZUI
 
+/// 播放页（C7/C8 · P2-A/P7-A/P8-A/P10-A/P12-A）：固定深色沉浸（不跟随外观）。
+/// 结构：深色背景（封面模糊 + 三档压暗）→ 顶栏 → [心动理由条] → 封面态 / 歌词态（切面板 `panelSwap`）→ 进度行 + 传输行。
+/// 手势：封面态整页下滑收起（≥56 或预测 ≥170），歌词态不启用；封面双击进歌词（不响应单击）；顶栏 chevron 可关。
+/// 弹层：队列/音源/更多/下载面板沿用既有 sheet（`sheet.queue*` / `sheet.source*` / `sheet.more.*`）。
 @MainActor
 struct PlayerScreen: View {
     private let model: PlayerModel
@@ -9,11 +13,13 @@ struct PlayerScreen: View {
     private let downloads: DownloadModel
     private let onOpenArtist: (String) -> Void
 
+    @Environment(\.uiTuning) private var tuning: UITuningStore?
     @State private var showsLyrics = false
     @State private var showsQueue = false
     @State private var showsSource = false
     @State private var showsMore = false
     @State private var pending: PendingPanel?
+    @State private var dragOffset: CGFloat = 0
 
     init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
          onOpenArtist: @escaping (String) -> Void = { _ in }) {
@@ -23,132 +29,174 @@ struct PlayerScreen: View {
         self.onOpenArtist = onOpenArtist
     }
 
+    private var p: PlayerVisualTuning { tuning?.values.player ?? PlayerVisualTuning() }
+    private var l: LyricVisualTuning { tuning?.values.lyrics ?? LyricVisualTuning() }
+
+    /// 测试包调参模式：面板盖在真实播放页上；调参期间底层页面不响应触摸（避免误触下滑/双击导致面板状态不同步）。
+    private var isTuning: Bool { tuning?.isTuning == true }
+
     var body: some View {
-        ZStack {
-            Palette.background.ignoresSafeArea()
+        root
+            .allowsHitTesting(!isTuning)
+            .overlay(alignment: .bottom) { tuningOverlay }
+            .sheet(isPresented: $showsQueue) {
+                QueueSheet(model: model)
+            }
+            .sheet(isPresented: $showsSource) {
+                SourceSheet(model: model)
+            }
+            .sheet(isPresented: $showsMore, onDismiss: runPending) {
+                MoreMenu(model: model,
+                         onArtist: { keyword in queue(.artist(keyword)) },
+                         onRetryResolve: retryResolve,
+                         onDownload: { queue(.download) },
+                         onSource: { queue(.source) },
+                         onDislike: { Task { await model.dislikeCurrent() } })
+            }
+            .downloadPanelOverlay(model: downloads)
+            .preferredColorScheme(.dark)
+            .onChange(of: model.isPresented) { _, presented in
+                if !presented { dragOffset = 0 }
+            }
+            .onDisappear { dragOffset = 0 }
+            .task { Haptics.prepare() }
+    }
+
+    /// 调参面板（仅测试包 `JZ_UI_TUNING` 编译；正式包这里没有入口、没有面板）。
+    @ViewBuilder
+    private var tuningOverlay: some View {
+        #if JZ_UI_TUNING
+        if isTuning {
+            PlayerTuningOverlay(showsLyrics: $showsLyrics, model: model, favorites: favorites)
+        }
+        #endif
+    }
+
+    // MARK: - 根：黑底 + 跟手位移/淡出
+
+    private var root: some View {
+        GeometryReader { geo in
+            page(width: geo.size.width, height: geo.size.height)
+        }
+        .offset(y: dragOffset)
+        .opacity(dragOpacity)
+        .background(Color.black.ignoresSafeArea())
+    }
+
+    private var dragOpacity: Double {
+        guard dragOffset > 0 else { return 1 }
+        let ratio = Double(dragOffset / PlayerLayout.dragFadeDistance)
+        return max(PlayerLayout.dragMinOpacity, 1 - ratio)
+    }
+
+    /// 封面态里已被固定行占用的高度（失败重试行 / 心动理由条）；只在算封面边长时扣掉。
+    private var coverHeightReserve: CGFloat {
+        var reserve: CGFloat = 0
+        if case .failed = model.state.phase { reserve += PlayerLayout.failureReserve }
+        if model.mode == .heartbeat { reserve += PlayerLayout.heartbeatReserve }
+        return reserve
+    }
+
+    // MARK: - 整页（GeometryReader 给封面边长；内容自适应安全区高度）
+
+    private func page(width: CGFloat, height: CGFloat) -> some View {
+        let coverSide = PlayerLayout.coverSide(width: width,
+                                               height: height - coverHeightReserve,
+                                               maxSide: p.coverMaxSide)
+        return ZStack {
             VStack(spacing: 0) {
-                topBar
+                PlayerTopBar(showsLyrics: showsLyrics,
+                             titleSize: showsLyrics ? l.topBarTitleSize : p.topBarTitleSize,
+                             iconSize: p.topBarIconSize,
+                             onClose: { model.closePlayer() },
+                             onReturnToCover: hideLyrics,
+                             onMore: { showsMore = true })
                 if model.mode == .heartbeat {
                     HeartbeatStrip(model: model)
+                        .padding(.horizontal, Spacing.l)
+                        .padding(.top, Spacing.xs)
                         .padding(.bottom, Spacing.s)
                 }
-                pane
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ZStack {
+                    if showsLyrics {
+                        LyricsPane(model: model, onReturnToCover: hideLyrics)
+                            .transition(.opacity)
+                    } else {
+                        CoverPane(model: model,
+                                  favorites: favorites,
+                                  downloads: downloads,
+                                  coverSide: coverSide,
+                                  contentWidth: width,
+                                  onArtist: openArtist,
+                                  onShowLyrics: showLyrics,
+                                  onToggleLyrics: toggleLyrics,
+                                  onSource: { showsSource = true })
+                            .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(panelSwap, value: showsLyrics)
                 bottomBar
             }
-            .padding(.horizontal, Spacing.l)
-            .padding(.bottom, Spacing.l)
         }
-        .sheet(isPresented: $showsQueue) {
-            QueueSheet(model: model)
+        .background {
+            PlayerBackdrop(coverURL: model.current?.coverURL, tuning: p)
         }
-        .sheet(isPresented: $showsSource) {
-            SourceSheet(model: model)
-        }
-        .sheet(isPresented: $showsMore, onDismiss: runPending) {
-            MoreMenu(model: model,
-                     onArtist: { keyword in queue(.artist(keyword)) },
-                     onRetryResolve: retryResolve,
-                     onDownload: { queue(.download) },
-                     onSource: { queue(.source) },
-                     onDislike: { Task { await model.dislikeCurrent() } })
-        }
-        .downloadPanelOverlay(model: downloads)
-    }
-
-    private var topBar: some View {
-        HStack(spacing: Spacing.m) {
-            Button {
-                model.closePlayer()
-            } label: {
-                Image(systemName: "chevron.down")
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.primaryText)
-                    .frame(width: PlayerMetrics.hitSide, height: PlayerMetrics.hitSide)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("收起")
-            .accessibilityIdentifier("player.close")
-
-            Spacer(minLength: 0)
-
-            Text(model.mode.displayName)
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
-
-            Spacer(minLength: 0)
-
-            Button {
-                showsMore = true
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.primaryText)
-                    .frame(width: PlayerMetrics.hitSide, height: PlayerMetrics.hitSide)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("更多")
-            .accessibilityIdentifier("player.more")
-        }
-        .padding(.top, Spacing.s)
-    }
-
-    @ViewBuilder
-    private var pane: some View {
-        if showsLyrics {
-            LyricsPane(model: model, onReturnToCover: { showsLyrics = false })
-        } else {
-            CoverPane(model: model,
-                      favorites: favorites,
-                      onArtist: openArtist,
-                      onShowLyrics: { showsLyrics = true })
-        }
+        .simultaneousGesture(dismissGesture, including: (showsLyrics || isTuning) ? .none : .all)
     }
 
     private var bottomBar: some View {
-        VStack(spacing: Spacing.m) {
+        VStack(spacing: 0) {
             ProgressPane(model: model)
-            ControlPane(model: model)
-            HStack(spacing: Spacing.s) {
-                Button {
-                    showsQueue = true
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "list.bullet")
-                        Text("播放列表")
-                    }
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.primaryText)
-                    .padding(.horizontal, Spacing.m)
-                    .padding(.vertical, Spacing.s)
-                    .background(Palette.surface)
-                    .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("player.showQueue")
-
-                Button {
-                    if let track = model.current {
-                        downloads.open(track: track)
-                    }
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "arrow.down.circle")
-                        Text("下载")
-                    }
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.primaryText)
-                    .padding(.horizontal, Spacing.m)
-                    .padding(.vertical, Spacing.s)
-                    .background(Palette.surface)
-                    .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("player.download")
-            }
+            ControlPane(model: model, onShowQueue: { showsQueue = true })
+                .padding(.top, CGFloat(p.controlTopGap))
+                .padding(.bottom, CGFloat(p.bottomPadding))
         }
-        .padding(.top, Spacing.s)
     }
+
+    // MARK: - 封面 ↔ 歌词（panelSwap）
+
+    private var panelSwap: Animation {
+        .spring(response: MotionPolicies.panelSwapResponse,
+                dampingFraction: MotionPolicies.panelSwapDamping)
+    }
+
+    private func showLyrics() {
+        withAnimation(panelSwap) { showsLyrics = true }
+    }
+
+    private func hideLyrics() {
+        withAnimation(panelSwap) { showsLyrics = false }
+    }
+
+    private func toggleLyrics() {
+        withAnimation(panelSwap) { showsLyrics.toggle() }
+    }
+
+    // MARK: - 下滑关闭（仅封面态；歌词态不启用）
+
+    private var dismissGesture: some Gesture {
+        DragGesture(minimumDistance: CGFloat(MotionPolicies.playerDismissMinDistance))
+            .onChanged { value in
+                guard value.translation.height > 0,
+                      abs(value.translation.height) > abs(value.translation.width) else { return }
+                dragOffset = value.translation.height
+            }
+            .onEnded { value in
+                let shouldClose = value.translation.height > CGFloat(MotionPolicies.playerDismissDistance)
+                    || value.predictedEndTranslation.height > CGFloat(MotionPolicies.playerDismissPredicted)
+                if shouldClose {
+                    model.closePlayer()
+                } else {
+                    withAnimation(.spring(response: MotionPolicies.playerDismissSpringResponse,
+                                          dampingFraction: MotionPolicies.playerDismissSpringDamping)) {
+                        dragOffset = 0
+                    }
+                }
+            }
+    }
+
+    // MARK: - 更多菜单转场 / 歌手跳转 / 重试
 
     private func queue(_ panel: PendingPanel) {
         pending = panel
@@ -187,8 +235,4 @@ private enum PendingPanel {
     case download
     case source
     case artist(String)
-}
-
-private enum PlayerMetrics {
-    static let hitSide: CGFloat = 44
 }

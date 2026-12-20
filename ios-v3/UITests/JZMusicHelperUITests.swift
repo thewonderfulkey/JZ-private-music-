@@ -3,6 +3,7 @@ import XCTest
 final class JZMusicHelperUITests: XCTestCase {
     func testAllFiveTabsAreReachable() {
         let app = XCUIApplication()
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         app.launch()
 
         for tab in ["discover", "favorites", "recognize", "downloads", "settings"] {

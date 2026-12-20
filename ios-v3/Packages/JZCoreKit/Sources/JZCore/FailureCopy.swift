@@ -181,4 +181,13 @@ public enum FailureCopy {
         _ = failure
         return sleepDownloadFailed(soundName)
     }
+
+    // MARK: - UI 调参（仅测试包；G15：失败/保存文案只能在 JZCore）
+
+    public static let tuningEncodeFailed = "参数编码失败"
+    public static let tuningSaveFailed = "保存失败：请检查设备存储"
+
+    public static func tuningSaved(_ time: String) -> String {
+        "已保存 \(time)（ui-tuning.json）"
+    }
 }

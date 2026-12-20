@@ -45,13 +45,16 @@ public enum AppearanceTheme {
     public static let minimumAccentContrast = 3.0
     public static let minimumOnAccentContrast = 4.5
 
+    /// 纸墨朱砂浅色令牌（旧版实际 + IOS-UI-DESIGN §3.1 / 需求 D-12 / NFR-UI-005）：
+    /// 纸 `#FAF8F3` / 浮纸 `#FFFDF8` / 朱砂 `#B03A2E` / 墨 `#2E2A24` / 弱字 `#746C60`。
+    /// 对比度（WCAG）：墨/纸 13.43、弱字/纸 4.88、朱砂/纸 5.67、白/朱砂 6.02（测试钉住 ≥4.5）。
     public static let light = AppearancePalette(
-        background: AppearanceColor(red: 0.98, green: 0.97, blue: 0.95),
-        surface: AppearanceColor(red: 1, green: 1, blue: 1),
-        primaryText: AppearanceColor(red: 0.12, green: 0.12, blue: 0.13),
-        secondaryText: AppearanceColor(red: 0.42, green: 0.42, blue: 0.45),
-        accent: AppearanceColor(red: 0.20, green: 0.55, blue: 0.48),
-        accentFill: AppearanceColor(red: 0.16, green: 0.47, blue: 0.41),
+        background: AppearanceColor(red: 0.980, green: 0.973, blue: 0.953),
+        surface: AppearanceColor(red: 1.000, green: 0.992, blue: 0.973),
+        primaryText: AppearanceColor(red: 0.180, green: 0.165, blue: 0.141),
+        secondaryText: AppearanceColor(red: 0.455, green: 0.424, blue: 0.376),
+        accent: AppearanceColor(red: 0.690, green: 0.227, blue: 0.180),
+        accentFill: AppearanceColor(red: 0.690, green: 0.227, blue: 0.180),
         onAccent: AppearanceColor(red: 1, green: 1, blue: 1)
     )
 

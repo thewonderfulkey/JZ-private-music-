@@ -74,7 +74,7 @@ public struct DiscoverScreen: View {
     // MARK: - 标题 + 搜索入口（首帧即有，不等网络）
 
     private var topBlock: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
                 Button(action: onOpenSidebar) {
                     Image(systemName: "line.3.horizontal")
@@ -88,7 +88,7 @@ public struct DiscoverScreen: View {
                 .accessibilityIdentifier("discover.sidebar.button")
 
                 Text("发现")
-                    .font(Typography.title)
+                    .font(Typography.pageTitle)
                     .foregroundStyle(Palette.primaryText)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("screen.discover")

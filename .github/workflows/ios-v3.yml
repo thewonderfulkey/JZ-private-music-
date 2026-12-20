@@ -200,6 +200,10 @@ jobs:
           sleep.mkdir(parents=True, exist_ok=True)
           system = out / "system"
           system.mkdir(parents=True, exist_ok=True)
+          launch = out / "launch"
+          launch.mkdir(parents=True, exist_ok=True)
+          tuning = out / "tuning"
+          tuning.mkdir(parents=True, exist_ok=True)
           player_wanted = ("player-cover", "player-lyrics")
           # M7-S1 识曲：结果卡/其它版本/无匹配/无权限/历史/聆听（attachScreen 名→英文 slug）。
           recognize_wanted = {
@@ -265,6 +269,15 @@ jobs:
               "助眠-迷你条隐藏": "mini-hidden",
               "助眠-迷你条恢复": "mini-restored",
               "助眠-互斥": "mutex",
+          }
+          # UI 对齐片阶段 1：开屏（三拍停住时）与调参面板（封面/歌词/全局）。
+          launch_wanted = {
+              "开屏": "splash",
+          }
+          tuning_wanted = {
+              "UI调参-封面": "cover",
+              "UI调参-歌词": "lyrics",
+              "UI调参-全局": "chrome",
           }
           # M8-S1 系统面：Widget 不能由 XCUITest 添加；这里导出 Intent/深链/关于/导出/分享入口关键截图。
           # 注意：子串匹配（M7 sleep 用 `name == want` 精确匹配导致 12 张截图一张没导出，已统一改 `want in name`）。
@@ -346,6 +359,18 @@ jobs:
                               subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)
                           except Exception as exc:  # noqa: BLE001
                               print(f"sips skip {dst}: {exc}")
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in launch_wanted.items():
+                      if want in name:
+                          dst = launch / f"{slug}.png"
+                          shutil.copyfile(src, dst)
+                          print(f"shot {dst}")
+                          exported += 1
+                  for want, slug in tuning_wanted.items():
+                      if want in name:
+                          dst = tuning / f"{slug}.png"
+                          shutil.copyfile(src, dst)
                           print(f"shot {dst}")
                           exported += 1
           print(f"exported={exported}")

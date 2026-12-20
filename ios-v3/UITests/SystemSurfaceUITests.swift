@@ -220,6 +220,7 @@ final class SystemSurfaceUITests: XCTestCase {
                            extra: [String: String] = [:]) -> XCUIApplication {
         let running = XCUIApplication()
         running.launchEnvironment["JZ_DEMO"] = "1"
+        running.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         if let intent { running.launchEnvironment["JZ_DEMO_INTENT"] = intent }
         if let deepLink { running.launchEnvironment["JZ_DEMO_DEEPLINK"] = deepLink }
         for (key, value) in extra { running.launchEnvironment[key] = value }

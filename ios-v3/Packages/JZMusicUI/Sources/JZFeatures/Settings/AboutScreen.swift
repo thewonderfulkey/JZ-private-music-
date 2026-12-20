@@ -51,7 +51,7 @@ public struct AboutScreen: View {
                         .foregroundStyle(Palette.onAccent)
                 }
             Text("JZ 音乐")
-                .font(Typography.title)
+                .font(Typography.pageTitle)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("screen.about")
             Text("版本 \(model.appVersion.display)")

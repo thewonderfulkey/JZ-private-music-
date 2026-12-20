@@ -77,17 +77,10 @@ final class AppContainer {
     let carAudio: CarAudioCoordinator
     /// M8-S1：启动就绪闸（Intent/深链在 `playback.start()` 与 demo 种子之后才执行；见 JZCore `LaunchGate`）。
     let launchGate = LaunchGate()
+    /// UI 对齐片：调参存储（测试包 `JZ_UI_TUNING` 下读写 `Documents/ui-tuning.json`；正式包恒默认值、不落盘）。
+    let tuning: UITuningStore
     let isDemo: Bool
     private var libraryTasksStarted = false
-
-    /// 演示模式只在 DEBUG（UI 用例）里可用；Release 恒 false。
-    private static var demoEnabled: Bool {
-        #if DEBUG
-        return ProcessInfo.processInfo.environment["JZ_DEMO"] == "1"
-        #else
-        return false
-        #endif
-    }
 
     init(demo requestedDemo: Bool? = nil) {
         let demo = requestedDemo ?? Self.demoEnabled
@@ -370,6 +363,12 @@ final class AppContainer {
                 await discoverModel.retry(.recentPlays)
             }
         })
+
+        // UI 对齐片：调参存储（文件端口只在 App 层；测试包编译才读写，正式包恒默认）。
+        let tuningPersistence = UITuningFilePersistence()
+        self.tuning = UITuningStore(persistence: tuningPersistence,
+                                    appVersion: tuningPersistence.appVersion,
+                                    build: tuningPersistence.build)
     }
 
     // M6-S1/S2 发现页装配（discoverLoaderIDs / makeDiscoverSource / makeDiscoverLoaders /
@@ -419,6 +418,15 @@ final class AppContainer {
 
 // M7-S3：静态装配辅助移到同文件 extension，给 `AppContainer` 主类体（G06 ≤400 行）腾出 Sleep/arbiter 接线位置。
 extension AppContainer {
+
+/// 演示模式只在 DEBUG（UI 用例）里可用；Release 恒 false（G06：从主类体移到 extension）。
+private static var demoEnabled: Bool {
+    #if DEBUG
+    return ProcessInfo.processInfo.environment["JZ_DEMO"] == "1"
+    #else
+    return false
+    #endif
+}
 
 /// 下载完成通知唯一真值源：设置页与 `DownloadNotifierLive` 共用 AppContainer 的同一实例。
 /// demo（仅 DEBUG + `JZ_DEMO=1`）注入恒授权假权限，避免模拟器 UI 用例弹系统通知权限窗；

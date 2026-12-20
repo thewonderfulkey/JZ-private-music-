@@ -274,6 +274,11 @@ public final class DownloadModel {
             .map(\.track)
     }
 
+    /// 进行中的下载数（排队中 / 下载中）：底栏角标唯一投影，纯计算、不改任何下载状态机逻辑。
+    public var activeCount: Int {
+        items.filter { $0.status == .queued || $0.status == .downloading }.count
+    }
+
     public var completedCount: Int {
         DownloadListQuery.completedCount(items)
     }

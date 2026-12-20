@@ -1,8 +1,14 @@
+import Foundation
 import SwiftUI
 import JZCore
 import JZUI
 
-/// 下载页行：`SongRow` 只负责标题/副标题/时长，下载状态区加在外层（不改 `SongRow`）。
+/// 下载页行（旧版 W-10 / C9）：48×48 封面 + 歌名/副行 + 时长 + 下载状态区；行最小高走调参 `rowMinHeight`（默认 72）。
+/// - 主行是 `JZRowButton`（`downloads.row` 标识与朗读标签挂在真正 Button 上；亮带 + 0.30s 动作延迟）；
+/// - 状态行（`downloads.row.status` / `downloads.row.progress` / `downloads.row.redownload`）保持在行按钮的**兄弟**位置：
+///   既不被整行朗读标签吞掉，也保留既有 `downloads.*` 标识与进度/重下按钮的独立命中区；
+/// - 左滑（取消/删除/重试）与长按菜单（外层 `contextMenu`）行为不变；编辑态 `downloads.row.select` 不变。
+@MainActor
 struct DownloadRow: View {
     private let item: DownloadItem
     private let isEditing: Bool
@@ -11,6 +17,9 @@ struct DownloadRow: View {
     private let onCancel: () -> Void
     private let onDelete: () -> Void
     private let onRetry: () -> Void
+
+    @Environment(\.uiTuning) private var tuning: UITuningStore?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(item: DownloadItem,
          isEditing: Bool,
@@ -28,6 +37,13 @@ struct DownloadRow: View {
         self.onRetry = onRetry
     }
 
+    // MARK: - 调参（缺省 = 旧版实际参数）
+
+    private var chrome: ChromeVisualTuning {
+        let _ = dynamicTypeSize
+        return tuning?.values.chrome ?? VisualTuningValues.default.chrome
+    }
+
     var body: some View {
         HStack(spacing: Spacing.s) {
             if isEditing {
@@ -37,7 +53,11 @@ struct DownloadRow: View {
                     .accessibilityIdentifier("downloads.row.select")
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                SongRow(track: item.track, identifier: "downloads.row", onTap: onTap)
+                JZRowButton(identifier: "downloads.row",
+                            accessibilityLabel: rowAccessibilityLabel,
+                            action: onTap) {
+                    rowContent
+                }
                 statusLine
             }
         }
@@ -48,10 +68,94 @@ struct DownloadRow: View {
         }
     }
 
+    // MARK: - 主行（封面 + 标题/副行 + 时长）
+
+    private var rowContent: some View {
+        HStack(spacing: Spacing.m) {
+            artwork
+            titles
+            Spacer(minLength: Spacing.s)
+            trailing
+        }
+        .frame(minHeight: CGFloat(chrome.rowMinHeight))
+        .contentShape(Rectangle())
+    }
+
+    /// 48×48 封面（旧版 W-10；无 URL 由 `RemoteImage` 显示占位）。圆角走 `Radius.artwork`（8）。
+    private var artwork: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                .fill(Palette.surface)
+            RemoteImage(urlString: item.track.coverURL, contentMode: .fill)
+        }
+        .frame(width: DownloadRowMetrics.artworkSide,
+               height: DownloadRowMetrics.artworkSide)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(item.track.title)
+                .font(TuningFont.font(family: .system,
+                                      size: chrome.rowTitleSize,
+                                      weight: .regular,
+                                      textStyle: .body))
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(DownloadRowMetrics.titleMinScale)
+            Text(subtitle)
+                .font(TuningFont.font(family: .system,
+                                      size: chrome.rowSubtitleSize,
+                                      weight: .regular,
+                                      textStyle: .subheadline))
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+        }
+    }
+
+    /// 副行 = 歌手 · 专辑（旧版 W-10；下载行不带平台胶囊）。
+    private var subtitle: String {
+        var parts = [item.track.artistLine]
+        if !item.track.album.isEmpty {
+            parts.append(item.track.album)
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var trailing: some View {
+        Text(durationText)
+            .font(metaFont)
+            .foregroundStyle(Palette.secondaryText)
+            .monospacedDigit()
+            .lineLimit(1)
+    }
+
+    private var metaFont: Font {
+        TuningFont.font(family: .system,
+                        size: chrome.rowMetaSize,
+                        weight: .regular,
+                        textStyle: .footnote)
+    }
+
+    private var durationText: String {
+        let duration = item.track.duration
+        guard duration > 0 else { return "--:--" }
+        let total = Int(duration.rounded())
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+
+    /// 行朗读标签：与既有 `SongRow` 口径一致（标题 + 歌手）；状态行是兄弟元素，不并入。
+    private var rowAccessibilityLabel: String {
+        "\(item.track.title) \(item.track.artistLine)"
+    }
+
+    // MARK: - 状态区（进度 / 质量与体积 / 文件丢失 / 重新下载）
+
     private var statusLine: some View {
         HStack(spacing: Spacing.s) {
             Text(statusText)
-                .font(Typography.caption)
+                .font(metaFont)
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
                 .accessibilityIdentifier("downloads.row.status")
@@ -64,7 +168,7 @@ struct DownloadRow: View {
                 Button(FailureCopy.downloadRedownload) {
                     onRetry()
                 }
-                .font(Typography.caption)
+                .font(metaFont)
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.accent)
                 .accessibilityIdentifier("downloads.row.redownload")
@@ -72,6 +176,8 @@ struct DownloadRow: View {
             Spacer(minLength: 0)
         }
     }
+
+    // MARK: - 左滑
 
     @ViewBuilder
     private var swipeActions: some View {
@@ -137,6 +243,11 @@ struct DownloadRow: View {
     }
 }
 
+private enum DownloadRowMetrics {
+    static let artworkSide: CGFloat = 48
+    static let titleMinScale: CGFloat = 0.85
+}
+
 /// 下载页固定 header：首数 / 体积 / 保存路径 / 播放全部 / 随机 / 歌手筛选 / 未解决 + 本页搜索。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
@@ -172,9 +283,10 @@ struct DownloadHeader: View {
     private var titleRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("下载")
-                .font(Typography.title)
+                .font(Typography.pageTitle)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .accessibilityIdentifier("screen.downloads")
             Spacer(minLength: Spacing.s)
             Text("\(model.completedCount) 首")

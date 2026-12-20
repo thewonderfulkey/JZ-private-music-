@@ -45,9 +45,10 @@ public struct RecentPlaysScreen: View {
     private var header: some View {
         HStack(spacing: Spacing.s) {
             Text("最近播放")
-                .font(Typography.title)
+                .font(Typography.pageTitle)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .accessibilityIdentifier("screen.recent")
             Text("\(tracks.count) 首")
                 .font(Typography.caption)

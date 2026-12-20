@@ -38,6 +38,7 @@ final class SettingsUITests: XCTestCase {
         cachedTop = nil
         app = XCUIApplication()
         app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
         // M7-S2：心跳演示状态复位（清空不感兴趣 + 播放模式回列表循环），避免前置套件残留影响「0 首」断言。
         app.launchEnvironment["JZ_HEARTBEAT_RESET"] = "1"
         app.launch()
