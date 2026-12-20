@@ -1,0 +1,88 @@
+name: UI probe（阶段 2 子集，仅 probe/** 分支）
+
+# 临时快速探针：在 v3 全量回归之前，把本轮改动分 4 个子集并行跑模拟器 UI，
+# 提前拿到编译/失败用例信号；不合并进 v3/**，用完删除分支。不替代 iOS v3 全量。
+
+on:
+  push:
+    branches: ["probe/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ui-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-probe:
+    name: probe ${{ matrix.name }}
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: discover
+            only: "-only-testing:JZMusicHelperUITests/DiscoverUITests"
+          - name: shell-sleep
+            only: "-only-testing:JZMusicHelperUITests/SleepUITests -only-testing:JZMusicHelperUITests/SearchFocusUITests -only-testing:JZMusicHelperUITests/SystemSurfaceUITests -only-testing:JZMusicHelperUITests/TuningUITests -only-testing:JZMusicHelperUITests/SplashUITests"
+          - name: player-download-favorites
+            only: "-only-testing:JZMusicHelperUITests/PlayerUITests -only-testing:JZMusicHelperUITests/HeartbeatUITests -only-testing:JZMusicHelperUITests/DownloadsUITests -only-testing:JZMusicHelperUITests/ImportMetadataUITests -only-testing:JZMusicHelperUITests/FavoritesUITests -only-testing:JZMusicHelperUITests/FavoritesScrollMemoryUITests"
+          - name: settings-recognize
+            only: "-only-testing:JZMusicHelperUITests/SettingsUITests -only-testing:JZMusicHelperUITests/RecognizeUITests -only-testing:JZMusicHelperUITests/JZMusicHelperUITests"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选模拟器并启动
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+
+      - name: 编译（模拟器）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/probe-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/probe-build.log
+
+      - name: UI 子集
+        run: |
+          set -euo pipefail
+          set +e
+          xcodebuild test \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            ${{ matrix.only }} \
+            2>&1 | tee build/probe-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"
+          TEST_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "PROBE_UITEST_EXIT=$TEST_EXIT"
+          grep -E "Executed [0-9]+ tests" build/probe-uitest.log | tail -3 || true
+          grep -E "Test Case .* failed|XCTAssert|error:" build/probe-uitest.log | tail -80 || true
+          test "$TEST_EXIT" -eq 0
+          ! grep -qE "Test Case .* failed" build/probe-uitest.log
+
+      - name: 失败时留存日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-probe-${{ matrix.name }}
+          path: |
+            build/probe-build.log
+            build/probe-uitest.log
+          if-no-files-found: ignore
+          retention-days: 7
