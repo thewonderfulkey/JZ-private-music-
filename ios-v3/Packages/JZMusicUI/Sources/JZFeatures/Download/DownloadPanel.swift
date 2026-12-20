@@ -22,6 +22,16 @@ public struct DownloadPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+        // 下载真正开始（进入 downloading，旧版 DownloadFlow「下载开始」给 success；完成不给）。
+        // 用 Bool 边沿而不是 panelPhase：进度每次刷新都会换 item，直接监听 phase 会连震。
+        .onChange(of: isDownloadingPhase) { was, isNow in
+            if isNow && !was { Haptics.success() }
+        }
+    }
+
+    private var isDownloadingPhase: Bool {
+        if case .downloading = model.panelPhase { return true }
+        return false
     }
 
     private var header: some View {

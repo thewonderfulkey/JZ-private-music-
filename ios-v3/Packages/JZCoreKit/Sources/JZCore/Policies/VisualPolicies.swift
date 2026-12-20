@@ -32,6 +32,12 @@ public enum PressTiming {
 public enum MotionPolicies {
     public static let coverToggleResponse: Double = 0.42
     public static let coverToggleDamping: Double = 0.86
+    /// 识曲结果卡入场（旧版 `Tokens.Motion.resultIn` 0.42/0.86）。
+    public static let recognizeResultInResponse: Double = 0.42
+    public static let recognizeResultInDamping: Double = 0.86
+    /// 识曲舞台图标切换（旧版 `Tokens.Motion.stagePop` 0.34/0.62）。
+    public static let recognizeStagePopResponse: Double = 0.34
+    public static let recognizeStagePopDamping: Double = 0.62
     public static let panelSwapResponse: Double = 0.34
     public static let panelSwapDamping: Double = 0.90
     public static let lyricAdvanceResponse: Double = 0.28

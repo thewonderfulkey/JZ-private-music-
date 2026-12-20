@@ -21,6 +21,8 @@ public struct RecognizeScreen: View {
         self.onOpenPlayer = onOpenPlayer
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public var body: some View {
         ScrollView {
             VStack(spacing: Spacing.l) {
@@ -202,13 +204,24 @@ public struct RecognizeScreen: View {
 
     @ViewBuilder
     private var resultSlot: some View {
-        if let result = model.result {
-            RecognizeResultCard(result: result) {
-                Task {
-                    if await model.playMain() { onOpenPlayer() }
+        Group {
+            if let result = model.result {
+                RecognizeResultCard(result: result) {
+                    Task {
+                        if await model.playMain() { onOpenPlayer() }
+                    }
                 }
+                // U62：结果卡从底部顶入 + 淡入（旧版 `RecognizeView.resultSlot`：move(bottom)+opacity，spring 0.42/0.86）。
+                .transition(reduceMotion
+                            ? .opacity
+                            : .move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .animation(reduceMotion
+                   ? .easeOut(duration: RecognizeMotion.reduceFade)
+                   : .spring(response: MotionPolicies.recognizeResultInResponse,
+                             dampingFraction: MotionPolicies.recognizeResultInDamping),
+                   value: model.state)
     }
 
     // MARK: - 其他版本（点行 = 其它版本整列起播）

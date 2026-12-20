@@ -61,8 +61,16 @@ struct RecognizeStage: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recognize.stage.state")
         .accessibilityValue(phase.rawValue)
-        .onChange(of: phase) { _, _ in
+        .onChange(of: phase) { _, newPhase in
             startedAt = Date()
+            // U62 触觉四拍（旧版 RecognizeStage.handlePhaseChange 同款）：开始/认出/没听出/失败。
+            switch newPhase {
+            case .listening: Haptics.listeningStart()
+            case .result: Haptics.success()
+            case .noMatch: Haptics.warning()
+            case .failed: Haptics.error()
+            case .idle, .resolving: break
+            }
         }
     }
 
@@ -260,6 +268,16 @@ struct RecognizeStage: View {
             Image(systemName: iconName)
                 .font(Typography.largeSymbol)
                 .foregroundStyle(iconColor)
+                // U62：阶段切换图标 replace（旧版 RecognizeStage.icon 同款；辨认中波形呼吸，Reduce Motion 关）。
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.variableColor.iterative.reversing,
+                              options: .repeating,
+                              isActive: phase == .resolving && !reduceMotion)
+                .animation(reduceMotion
+                           ? .easeOut(duration: RecognizeMotion.reduceFade)
+                           : .spring(response: MotionPolicies.recognizeStagePopResponse,
+                                     dampingFraction: MotionPolicies.recognizeStagePopDamping),
+                           value: phase)
                 .accessibilityHidden(true)
         }
         .scaleEffect(coreScale)
