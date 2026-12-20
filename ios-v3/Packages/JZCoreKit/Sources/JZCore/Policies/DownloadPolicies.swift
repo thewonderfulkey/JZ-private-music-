@@ -42,6 +42,10 @@ public enum DownloadPolicies {
     public static let bytesPerMegabyte: Int64 = 1_048_576
     /// 超过这个 MB 数就不显示小数
     public static let tenMegabytes = 10.0
+
+    // ── 头图时长摘要（U55「我的下载」摘要文案专用）──
+    public static let secondsPerMinute = 60
+    public static let secondsPerHour = 3600
 }
 
 public extension QualityTier {

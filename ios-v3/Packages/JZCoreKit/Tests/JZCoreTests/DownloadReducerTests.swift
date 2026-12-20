@@ -241,6 +241,16 @@ final class DownloadQueriesTests: XCTestCase {
                      item("c", status: .failed, bytes: 500)]
         XCTAssertEqual(DownloadListQuery.completedCount(items), 2)
         XCTAssertEqual(DownloadListQuery.completedBytes(items), 3_000_000)
+        // 同一「已完成」筛选：失败条目的时长不计入（每首 60s）。
+        XCTAssertEqual(DownloadListQuery.completedSeconds(items), 120)
+    }
+
+    func testDurationTextMatchesOldHeader() {
+        XCTAssertEqual(DownloadListQuery.durationText(0), "")
+        XCTAssertEqual(DownloadListQuery.durationText(30), "1 分钟")
+        XCTAssertEqual(DownloadListQuery.durationText(120), "2 分钟")
+        XCTAssertEqual(DownloadListQuery.durationText(3600), "1 小时")
+        XCTAssertEqual(DownloadListQuery.durationText(3660), "1 小时 1 分")
     }
 
     func testUnresolvedIncludesFailedAndMissingFiles() {

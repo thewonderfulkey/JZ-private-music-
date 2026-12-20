@@ -288,6 +288,11 @@ public final class DownloadModel {
         DownloadListQuery.completedBytes(items)
     }
 
+    /// 已完成条目的总时长（秒；头图摘要「N 首 · 时长 · 体积」用，口径与 `completedCount` 同一查询）。
+    public var completedSeconds: Int {
+        DownloadListQuery.completedSeconds(items)
+    }
+
     public var unresolvedCount: Int {
         DownloadListQuery.unresolved(items).count
     }

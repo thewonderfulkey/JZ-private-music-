@@ -34,6 +34,56 @@ final class DownloadsUITests: XCTestCase {
         }
     }
 
+    // MARK: - U55：大标题「下载」+ 96 渐变头图「我的下载」+ 摘要 + 歌手胶囊
+
+    func testHeaderShowsMyDownloadsBanner() {
+        openDownloads()
+        let title = app.staticTexts["screen.downloads"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "下载页没有大标题 screen.downloads")
+        XCTAssertEqual(title.label, "下载", "大标题应为「下载」")
+        XCTAssertTrue(app.staticTexts["downloads.banner.title"].waitForExistence(timeout: 8),
+                      "头图没有「我的下载」")
+        XCTAssertEqual(app.staticTexts["downloads.banner.title"].label, "我的下载")
+        XCTAssertTrue(element("downloads.count").waitForExistence(timeout: 8), "头图没有首数")
+        XCTAssertTrue(element("downloads.size").exists, "头图没有体积")
+        XCTAssertTrue(app.buttons["downloads.playAll"].exists, "头图缺「播放全部」")
+        XCTAssertTrue(app.buttons["downloads.shuffle"].exists, "头图缺「随机」")
+        XCTAssertTrue(app.buttons["downloads.saveLocation"].exists, "头图缺保存位置")
+        XCTAssertTrue(element("downloads.path").exists, "头图缺路径")
+        XCTAssertTrue(app.buttons["downloads.artistChip.all"].exists, "缺「全部」歌手胶囊")
+    }
+
+    func testArtistChipsFilterAndAllRestores() {
+        openDownloads()
+        let all = app.buttons["downloads.artistChip.all"]
+        XCTAssertTrue(all.waitForExistence(timeout: 8), "歌手胶囊条没有「全部」")
+        let jay = app.buttons["downloads.artistChip.周杰伦"]
+        var attempts = 0
+        while !(jay.exists && jay.isHittable) && attempts < 6 {
+            all.swipeLeft()
+            attempts += 1
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
+        XCTAssertTrue(jay.exists && jay.isHittable, "歌手胶囊条里找不到「周杰伦」")
+        jay.tap()
+        XCTAssertTrue(row("downloads.row", containing: "晴天").waitForExistence(timeout: 10),
+                      "选周杰伦后没有晴天")
+        XCTAssertTrue(rowGone("downloads.row", containing: "Yesterday"),
+                      "选周杰伦后不该还有 The Beatles 的 Yesterday")
+        XCTAssertTrue(waitUntil(timeout: 6) { jay.isSelected }, "歌手胶囊选中后没有选中态")
+
+        attempts = 0
+        while !(all.exists && all.isHittable) && attempts < 6 {
+            jay.swipeRight()
+            attempts += 1
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
+        XCTAssertTrue(all.exists && all.isHittable, "滑不回「全部」")
+        all.tap()
+        XCTAssertTrue(row("downloads.row", containing: "Yesterday").waitForExistence(timeout: 10),
+                      "点全部后 Yesterday 没回来")
+    }
+
     // MARK: - 本页搜索 + 歌手筛选 = 并且
 
     func testSearchAndArtistFilterAreBothRequired() {
@@ -53,7 +103,7 @@ final class DownloadsUITests: XCTestCase {
         let filter = app.buttons["downloads.artistFilter"]
         XCTAssertTrue(filter.waitForExistence(timeout: 5), "没有歌手筛选")
         filter.tap()
-        let jay = app.buttons["周杰伦"].firstMatch
+        let jay = app.buttons["downloads.artist.周杰伦"].firstMatch
         XCTAssertTrue(jay.waitForExistence(timeout: 5), "歌手筛选里没有周杰伦")
         jay.tap()
 
