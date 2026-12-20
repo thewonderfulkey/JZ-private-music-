@@ -65,7 +65,7 @@ struct SleepVolumeSheet: View {
                     .padding(.horizontal, Spacing.xs)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sleep.volume.done")
         }
         .frame(minHeight: SleepMetrics.hitSide)
@@ -130,7 +130,7 @@ struct SleepVolumeSheet: View {
                         .padding(.horizontal, Spacing.xs)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("sleep.volume.remove")
             } else {
                 Button {
@@ -143,7 +143,7 @@ struct SleepVolumeSheet: View {
                         .padding(.horizontal, Spacing.xs)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("sleep.volume.download")
             }
         }
@@ -168,7 +168,7 @@ struct SleepVolumeSheet: View {
                 .clipShape(Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("sleep.volume.toggleLayer")
     }
 }

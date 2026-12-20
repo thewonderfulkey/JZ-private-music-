@@ -33,7 +33,7 @@ struct SleepNoticeRow: View {
                     .padding(.horizontal, Spacing.xs)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sleep.notice.dismiss")
         }
         .padding(.horizontal, Spacing.m)

@@ -54,7 +54,7 @@ struct SleepMixBar: View {
                 .clipShape(Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(Text(SleepCopy.mixBarResetLabel))
         .accessibilityIdentifier("sleep.mixbar.reset")
     }
@@ -77,7 +77,7 @@ struct SleepMixBar: View {
                 .clipShape(Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(Text(model.mixBarToggleLabel))
         .accessibilityIdentifier("sleep.mixbar.toggle")
     }

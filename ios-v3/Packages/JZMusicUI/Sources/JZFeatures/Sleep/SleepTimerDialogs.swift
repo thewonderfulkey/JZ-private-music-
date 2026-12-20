@@ -29,7 +29,7 @@ struct SleepTimerButton: View {
                 .frame(minHeight: SleepMetrics.hitSide)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(Text(label))
             .accessibilityIdentifier("sleep.timer.button")
         }
@@ -106,7 +106,7 @@ struct SleepCustomTimerDialog: View {
                         .clipShape(Capsule())
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("sleep.timer.custom.cancel")
                 Button(action: confirm) {
                     Text(SleepCopy.timerCustomConfirm)
@@ -119,7 +119,7 @@ struct SleepCustomTimerDialog: View {
                         .contentShape(Capsule())
                         .opacity(isValid ? 1 : SleepMetrics.disabledOpacity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .disabled(!isValid)
                 .accessibilityIdentifier("sleep.timer.custom.confirm")
             }

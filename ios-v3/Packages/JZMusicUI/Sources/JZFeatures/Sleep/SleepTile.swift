@@ -70,7 +70,7 @@ struct SleepTile: View {
             .frame(width: SleepMetrics.tileIconSide, height: SleepMetrics.tileIconSide)
             .contentShape(RoundedRectangle(cornerRadius: Radius.row))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(SleepCopy.toggleLayerLabel(sound.name, isOn: isOn))
         .accessibilityValue(SleepCopy.soundAccessibilityValue(isOn: isOn, level: level))
         .accessibilityIdentifier("sleep.tile.\(sound.id.rawValue).toggle")
@@ -91,7 +91,7 @@ struct SleepTile: View {
                     .frame(minHeight: SleepMetrics.nameHitHeight, alignment: .leading)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(Text(sound.name))
             .accessibilityIdentifier("sleep.tile.\(sound.id.rawValue).name")
             if isDownloaded {

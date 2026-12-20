@@ -9,6 +9,8 @@ import JZUI
 struct SleepCategoryStrip: View {
     let model: SleepModel
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.s) {
@@ -18,6 +20,9 @@ struct SleepCategoryStrip: View {
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.xs)
+            // U63：分类切换 stateChange 过渡（旧版同款；Reduce Motion 直接切）。
+            .animation(reduceMotion ? nil : .easeInOut(duration: SleepMetrics.stateAnimation),
+                       value: model.selectedCategory)
         }
         .scrollIndicators(.hidden)
         // 先声明容器元素再挂 id：避免容器 id 继承给每个胶囊、盖掉 `sleep.category.<id>`。
@@ -46,7 +51,7 @@ struct SleepCategoryStrip: View {
             .frame(minHeight: SleepMetrics.hitSide)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityAddTraits(selected ? AccessibilityTraits.isSelected : AccessibilityTraits())
         .accessibilityIdentifier("sleep.category.\(category.id.rawValue)")
     }

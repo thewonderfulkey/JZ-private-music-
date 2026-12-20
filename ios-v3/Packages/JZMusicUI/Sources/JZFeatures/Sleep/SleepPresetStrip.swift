@@ -64,7 +64,7 @@ struct SleepPresetStrip: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: Radius.row))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(SleepCopy.presetSaveCard)
         .accessibilityIdentifier("sleep.preset.save")
     }
@@ -90,7 +90,7 @@ private struct SleepPresetCard: View {
             } label: {
                 cardContent
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(Text(cardLabel))
             .accessibilityIdentifier("sleep.preset.\(preset.id.rawValue)")
             if preset.isCustom {
@@ -135,7 +135,7 @@ private struct SleepPresetCard: View {
                 .frame(width: SleepMetrics.deleteHitSide, height: SleepMetrics.deleteHitSide)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(Text(SleepCopy.deletePresetLabel(preset.name)))
         .accessibilityIdentifier("sleep.preset.delete.\(preset.id.rawValue)")
     }

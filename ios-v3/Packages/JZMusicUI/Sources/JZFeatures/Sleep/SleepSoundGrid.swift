@@ -8,6 +8,8 @@ struct SleepSoundGrid: View {
     let model: SleepModel
     let onOpenVolume: (SleepSound) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: Spacing.m, alignment: .top),
               count: SleepMetrics.gridColumns)
@@ -23,5 +25,8 @@ struct SleepSoundGrid: View {
             }
         }
         .padding(.horizontal, Spacing.l)
+        // U63：切分类时网格跟着 stateChange 过渡（Reduce Motion 直接切）。
+        .animation(reduceMotion ? nil : .easeInOut(duration: SleepMetrics.stateAnimation),
+                   value: model.selectedCategory)
     }
 }
