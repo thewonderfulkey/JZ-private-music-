@@ -29,22 +29,3 @@ public enum DiscoverTrackRanks {
     }
 }
 
-public enum DiscoverListLocateResult: Equatable, Sendable {
-    case scroll(TrackID)
-    case message(String)
-}
-
-/// 定位当前播放：空列表 / 无当前曲 / 当前曲不在可见列 三种提示都来自 `DiscoverCopy`。
-/// 当前曲在可见列（含搜索过滤后的列）时返回要滚到的 `TrackID`。
-public enum DiscoverListLocate {
-    public static func resolve(all: [DisplayedTrack],
-                               visible: [DisplayedTrack],
-                               current: DisplayedTrack?) -> DiscoverListLocateResult {
-        guard !all.isEmpty else { return .message(DiscoverCopy.listEmpty) }
-        guard let current else { return .message(DiscoverCopy.noNowPlaying) }
-        if visible.contains(where: { $0.id == current.id }) {
-            return .scroll(current.id)
-        }
-        return .message(DiscoverCopy.locatedElsewhere(current.title))
-    }
-}

@@ -11,23 +11,23 @@ import JZUI
 public struct FavoritesScreen: View {
     private let model: FavoriteModel
     private let downloads: DownloadModel?
-    private let currentTrackID: TrackID?
+    private let currentTrack: DisplayedTrack?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onPlayAll: ([DisplayedTrack]) -> Void
     private let onShuffle: ([DisplayedTrack]) -> Void
 
     @State private var query = ""
-    @State private var pendingLocate: TrackID?
+    @State private var locator = JZListLocator()
 
     public init(model: FavoriteModel,
                 downloads: DownloadModel? = nil,
-                currentTrackID: TrackID? = nil,
+                currentTrack: DisplayedTrack? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void,
                 onPlayAll: @escaping ([DisplayedTrack]) -> Void,
                 onShuffle: @escaping ([DisplayedTrack]) -> Void) {
         self.model = model
         self.downloads = downloads
-        self.currentTrackID = currentTrackID
+        self.currentTrack = currentTrack
         self.onSelect = onSelect
         self.onPlayAll = onPlayAll
         self.onShuffle = onShuffle
@@ -41,9 +41,8 @@ public struct FavoritesScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(Palette.background.ignoresSafeArea())
-            .onChange(of: filtered.count) { _, _ in
-                scrollToPending(in: proxy)
-            }
+            // U53：定位失败 Toast 1.8s（旧版 SongLocator.flashToast）。
+            .jzToast(locator.toast)
         }
         .task { await model.start() }
     }
@@ -170,6 +169,7 @@ public struct FavoritesScreen: View {
                         favoriteIdentifier: "favorites.row.favorite",
                         onToggleFavorite: { Task { await model.toggle(track) } },
                         onTap: { onSelect(visible, track.id) })
+                    .jzLocatedFlash(active: locator.isHighlighted(track.id))
                     .contextMenu {
                         if let downloads {
                             Button("下载") { downloads.open(track: track) }
@@ -233,24 +233,15 @@ public struct FavoritesScreen: View {
 
     // MARK: - 定位当前播放
 
-    /// 定位键：当前曲可见就直接滚过去；被本页搜索挡住就先清空搜索，列表重建后再滚（onChange 兜底）。
+    /// 定位键（U53；旧版 `LibraryView` 同款，范围 = 当前可见列 `filtered`）：
+    /// 在可见列 → 高亮 1.6s + 7 行预备跳 + 0.38s 滑行 + VoiceOver 播报；
+    /// 不在（含被本页搜索挡住）→ Toast 1.8s「《X》不在这个列表里」（不再清空搜索）。
     private func locate(in proxy: ScrollViewProxy) {
-        guard let target = currentTrackID else { return }
-        if filtered.contains(where: { $0.id == target }) {
-            withAnimation {
-                proxy.scrollTo(target.key, anchor: .center)
-            }
-            return
-        }
-        pendingLocate = target
-        query = ""
-    }
-
-    private func scrollToPending(in proxy: ScrollViewProxy) {
-        guard let target = pendingLocate else { return }
-        pendingLocate = nil
-        withAnimation {
-            proxy.scrollTo(target.key, anchor: .center)
+        let all = model.entries.map(\.track)
+        let rows = filtered
+        locator.locate(all: all, visible: rows, current: currentTrack) { index in
+            guard rows.indices.contains(index) else { return }
+            proxy.scrollTo(rows[index].id.key, anchor: .center)
         }
     }
 }

@@ -802,6 +802,22 @@ final class DiscoverUITests: XCTestCase {
         attachScreen("发现-酷我热歌榜整页")
     }
 
+    // MARK: - U53：定位当前播放（旧版 SongLocator：不在列 → 底部 Toast 1.8s）
+
+    func testListLocateShowsToastWhenCurrentNotInList() {
+        launch()
+        openChartPage()
+        let locate = app.buttons["discover.list.locate"]
+        XCTAssertTrue(locate.waitForExistence(timeout: 10), "榜单页没有定位按钮")
+        locate.tap()
+        let toast = element("toast")
+        XCTAssertTrue(toast.waitForExistence(timeout: 5), "定位不到当前曲时没有 Toast")
+        XCTAssertTrue(toast.label.contains("不在这个列表里"),
+                      "定位失败 Toast 文案不对：\(toast.label)")
+        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("toast").exists },
+                      "Toast 应按 1.8s 自动消失")
+    }
+
     // MARK: - 14. 酷我热歌整页：本页搜索保留官方名次（S1-6；FR-HOME-006）
 
     func testChartSearchKeepsOfficialRank() {

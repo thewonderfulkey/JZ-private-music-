@@ -206,7 +206,7 @@ public struct RootShellView: View {
                 FavoritesScreen(
                     model: favorites,
                     downloads: downloads,
-                    currentTrackID: player.current?.id,
+                    currentTrack: player.current,
                     onSelect: { visible, tapped in
                         Task { await player.play(from: visible, tapped: tapped, origin: .favorites) }
                     },

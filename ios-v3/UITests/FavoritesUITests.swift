@@ -144,6 +144,28 @@ final class FavoritesUITests: XCTestCase {
                       "杀进程重开后收藏丢了")
     }
 
+    // MARK: - U53：定位（旧版 SongLocator：不在可见列 → 底部 Toast 1.8s）
+
+    func testLocateToastWhenFilteredOut() {
+        openPlayer()
+        let heart = app.buttons["player.favorite"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "播放页没有收藏心形")
+        setFavorite(heart, on: true)
+        closePlayer()
+        openFavorites()
+        let field = app.textFields["favorites.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8), "收藏页没有本页搜索")
+        field.tap()
+        field.typeText("zzzz")
+        let locate = app.buttons["favorites.locate"]
+        XCTAssertTrue(locate.waitForExistence(timeout: 5), "收藏页没有定位按钮")
+        locate.tap()
+        let toast = element("toast")
+        XCTAssertTrue(toast.waitForExistence(timeout: 5), "定位被搜索挡住时没有 Toast")
+        XCTAssertTrue(toast.label.contains("不在这个列表里"),
+                      "定位失败 Toast 文案不对：\(toast.label)")
+    }
+
     // MARK: - 最近播放（FR-FAV-004）
 
     func testRecentPlaysRecordsCurrentSong() {

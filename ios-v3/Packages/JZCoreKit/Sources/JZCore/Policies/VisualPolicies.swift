@@ -43,6 +43,8 @@ public enum MotionPolicies {
     public static let lyricAdvanceResponse: Double = 0.28
     public static let lyricAdvanceDamping: Double = 1.0
     public static let favoriteBounceDuration: Double = 0.26
+    /// Reduce Motion 下的统一降级时长（旧版多处 0.15s 淡出）。
+    public static let reduceMotionFade: Double = 0.15
     public static let stateChangeDuration: Double = 0.26
     public static let locateDuration: Double = 0.38
     public static let locateSettleRows: Int = 7

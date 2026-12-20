@@ -34,7 +34,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
     private let onRefresh: () async -> Void
 
     @State private var query = ""
-    @State private var locateNotice: String?
+    @State private var locator = JZListLocator()
 
     public init(hero: Hero,
                 phase: DiscoverListPhase,
@@ -78,9 +78,8 @@ public struct DiscoverListScaffold<Hero: View>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .background(Palette.background.ignoresSafeArea())
-            .onChange(of: query) { _, _ in
-                locateNotice = nil
-            }
+            // U53：定位失败 Toast 1.8s（旧版 SongLocator.flashToast；不再占 header 内联提示行）。
+            .jzToast(locator.toast)
         }
     }
 
@@ -160,9 +159,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
 
     @ViewBuilder
     private var noticeRow: some View {
-        if let message = locateNotice ?? notice {
-            DiscoverListNoticeRow(message: message,
-                                  showsRetry: locateNotice == nil && notice != nil,
+        if let notice {
+            DiscoverListNoticeRow(message: notice,
+                                  showsRetry: true,
                                   identifierPrefix: identifierPrefix) {
                 onRetry()
             }
@@ -217,6 +216,7 @@ public struct DiscoverListScaffold<Hero: View>: View {
                         artworkURL: track.coverURL,
                         trailingText: rowTrailingText?(track),
                         accessibilityLabel: rowAccessibilityLabel?(track, ranks[track.id]))
+                    .jzLocatedFlash(active: locator.isHighlighted(track.id))
                     .id(track.id.key)
             }
             if let footer {
@@ -304,14 +304,11 @@ public struct DiscoverListScaffold<Hero: View>: View {
     }
 
     private func locate(proxy: ScrollViewProxy) {
-        switch DiscoverListLocate.resolve(all: tracks, visible: visible, current: player.current) {
-        case .scroll(let id):
-            locateNotice = nil
-            withAnimation {
-                proxy.scrollTo(id.key, anchor: .center)
-            }
-        case .message(let text):
-            locateNotice = text
+        // U53：定位唯一引擎（ListLocate）：不在列 → Toast；在列 → 高亮 1.6s + 7 行预备跳 + 0.38s 滑行 + VoiceOver 播报。
+        let rows = visible
+        locator.locate(all: tracks, visible: rows, current: player.current) { index in
+            guard rows.indices.contains(index) else { return }
+            proxy.scrollTo(rows[index].id.key, anchor: .center)
         }
     }
 
