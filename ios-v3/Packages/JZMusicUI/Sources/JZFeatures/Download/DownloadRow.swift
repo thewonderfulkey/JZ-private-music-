@@ -47,10 +47,19 @@ struct DownloadRow: View {
     var body: some View {
         HStack(spacing: Spacing.s) {
             if isEditing {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(Typography.body)
-                    .foregroundStyle(isSelected ? Palette.accent : Palette.secondaryText)
-                    .accessibilityIdentifier("downloads.row.select")
+                // 编辑态勾选圈也必须是命中区（旧版整行可选；裁判 R4）：44pt 命中、与主行同一 onTap（编辑态立即）。
+                Button {
+                    JZRowActionGate.perform(delayed: false, action: onTap)
+                } label: {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(Typography.body)
+                        .foregroundStyle(isSelected ? Palette.accent : Palette.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("downloads.row.select")
+                .accessibilityLabel(isSelected ? "已选中" : "未选中")
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 JZRowButton(identifier: "downloads.row",
@@ -60,6 +69,13 @@ struct DownloadRow: View {
                     rowContent
                 }
                 statusLine
+                    // 状态条也是命中区（旧版整行可点；裁判 R4）：与主行同一 onTap/延迟/全局取消；
+                    // 文件丢失行的「重新下载」是独立按钮，状态文字不再抢它的点击。
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard !item.needsRedownload else { return }
+                        JZRowActionGate.perform(delayed: delaysRowAction, action: onTap)
+                    }
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {

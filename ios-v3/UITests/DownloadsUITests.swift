@@ -81,6 +81,50 @@ final class DownloadsUITests: XCTestCase {
                       "没有「下载中」状态行")
     }
 
+    // MARK: - R4：整行命中区（状态条 / 编辑勾选圈也能点；旧版整行可点/可选）
+
+    func testStatusLineAndSelectionCircleAreTappable() {
+        openDownloads()
+        // 1) 点已完成行的状态文字（「已完成 · …」）→ 与主行同一动作：起播并自动开播放页。
+        let target = revealRow("温柔")
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "没有温柔行")
+        let status = app.staticTexts.matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                        "downloads.row.status", "已完成")).firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 8), "找不到「已完成」状态条")
+        status.tap()
+        XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 12),
+                      "点已完成行状态条应自动打开播放页（R4/P6）")
+        let title = element("player.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "播放页没有标题 player.title")
+        XCTAssertTrue(waitUntil(timeout: 8) { title.label == "温柔" },
+                      "状态条点播当前曲应为「温柔」，实际：\(title.label)")
+        app.buttons["player.close"].tap()
+        XCTAssertTrue(waitUntil(timeout: 8) { !app.buttons["player.close"].exists }, "播放页没关掉")
+
+        // 2) 编辑态点左侧勾选圈 → 选中；再点取消（旧版整行可选；现在圆圈是 44pt 按钮）。
+        let edit = app.buttons["downloads.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 8), "没有编辑入口")
+        edit.tap()
+        let circles = app.buttons.matching(identifier: "downloads.row.select")
+        var circle: XCUIElement?
+        let deadline = Date().addingTimeInterval(8)
+        while Date() < deadline, circle == nil {
+            circle = circles.allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+            if circle == nil {
+                _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            }
+        }
+        XCTAssertNotNil(circle, "编辑态没有可点的勾选圈（downloads.row.select）")
+        circle?.tap()
+        XCTAssertTrue(app.staticTexts["已选 1 首"].waitForExistence(timeout: 6),
+                      "点勾选圈未选中（没有「已选 1 首」）")
+        circle?.tap()
+        XCTAssertTrue(waitUntil(timeout: 6) { !app.staticTexts["已选 1 首"].exists },
+                      "再点勾选圈未取消选择")
+        edit.tap()
+    }
+
     // MARK: - P6：点已完成行 = 起播 + 自动打开播放页（旧版 DownloadsTabView 同款；编辑/失败/重下不自动开）
 
     func testTappingCompletedRowAutoOpensPlayer() {

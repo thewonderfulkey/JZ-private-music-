@@ -87,5 +87,6 @@
 ## 5 状态行
 
 - 2026-12-20 16:40：草案写入；等阶段 1 调参反馈 + UI 全量绿。阶段 1 测试包：[`evidence/v3-UI-S1/`](../../evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md)；老板指南：[`v3-UI-test-guide.md`](v3-UI-test-guide.md)。
+- 2026-12-20 19:15：**阶段 2 首批补丁落码（`v3/ui-stage2`，合并到 run89 验证）**：P6（见下）+ **R4** 下载行整行命中区（状态条可点、编辑勾选圈 44pt Button；同一 `JZRowActionGate`；文件丢失行状态文字不抢「重新下载」）+ **R5** 跨行连点全局只留最后一次（`JZRowActionGate`，旧 `RowTap.pending` 同款）+ **R6** 调参「恢复默认」改为只重置当前这一块 + **R11** 清理（`DesignTokens.playerArtist 20` 注释、`RowButton`/`VisualPolicies` 亮带注释、`SplashUITests` 头注释）+ 新增 `testStatusLineAndSelectionCircleAreTappable`。
 - 2026-12-20 18:50：**P6 阶段 2 首批已落码**（`v3/ui-stage2` 分支，待全量回归）：`PlayerModel.play`/`playAll` 起播成功自动开播放页、`shuffleAll` 不开；识曲 `RecognizeModel.play*` 返回成功 + `RecognizeScreen.onOpenPlayer`；新增/改动用例：Discover 严格 helper + 随机不自动开、Downloads 点行、Favorites 点行/搜索行、识曲 5 处；Heartbeat 慢机抖动 timeout 4s→10s。
 - 2026-12-20 17:22：阶段 1 探针 run1（35 条）29 过 / 6 败，根因已收口（下载行 92→约 72、行延迟仅点歌/开页、开屏 AX 折叠、调参面板 contain、歌手 20/进度 4、ReduceMotion 补齐、冷启动深链等开屏）；探针 run2 验证中；run85 全量 UI 仍在跑（build 2 有已知问题，将被 build 3 取代）；独立审查 `evidence/v3-UI-S1/review-stage1.md`、文档回填（需求/FR-TRACE/架构/旧稿）、28 闸+28 考全绿已完成。**阶段 2 仍未开工**；等 build 3 全量绿 + 裁判 + 老板调参 JSON。

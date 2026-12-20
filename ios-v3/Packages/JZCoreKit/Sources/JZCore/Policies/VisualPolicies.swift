@@ -3,7 +3,7 @@ import Foundation
 // MARK: - 点击反馈时序（旧版实际值：§6.1 / PressTiming / TapFlashBand / RowTap）
 //
 // 旧版实际（v2.4.234）：按钮 .press scale 0.95 / dim 0.78、最短可见 0.16s；
-// 行亮带：松手后 18% 主色从 52% 宽铺到 100%（0.16s），再 0.17s 淡出；点歌/开页延后 0.30s。
+// 行亮带：松手后 18% 主文字色（旧版实际 `Color.primary`；非朱砂）从 52% 宽铺到 100%（0.16s），再 0.17s 淡出；点歌/开页延后 0.30s。
 // 旧设计稿的「长按慢铺 0.55s / 22% 亮色 / 0.22s 延迟」已于 v2.4.19x 下线，不恢复。
 public enum PressTiming {
     public static let minVisible: Double = 0.16

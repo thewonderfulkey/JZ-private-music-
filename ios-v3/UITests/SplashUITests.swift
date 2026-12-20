@@ -6,7 +6,8 @@ import XCTest
 /// - `JZ_SPLASH_HOLD=1`：三拍播完后停在完整图标、不自动结束，只能点击跳过（`testSplashHoldsUntilTapped`）；
 /// - `JZ_SKIP_SPLASH=1`：不创建开屏、直接进首页（其余 UI 套件统一带；`testSkipSplashEnvironmentGoesStraightToHome` 守住它）。
 /// 开屏元素用 `descendants(matching: .any)["splash.root"]` 找：容器带 `.isButton` trait，不依赖它落在 buttons 还是 otherElements。
-/// 开屏期间首页被 `accessibilityHidden(true)` 隐藏，所以 `tab.discover` 找不到即代表「不可读」；点击开屏后才应出现。
+/// 开屏期间首页：代码用 `allowsHitTesting(false)` + `accessibilityHidden` + 整树 AX 折叠；**XCUITest 对 SwiftUI 隐藏树不敏感**
+/// （仍会列出 `tab.discover`），所以模拟器只验「不可点」（`isHittable == false`）；「不可读」真机 VoiceOver 待走查。
 final class SplashUITests: XCTestCase {
     private var app: XCUIApplication!
 
