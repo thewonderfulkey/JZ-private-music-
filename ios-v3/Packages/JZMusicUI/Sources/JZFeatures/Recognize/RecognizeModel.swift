@@ -133,19 +133,23 @@ public final class RecognizeModel {
 
     // MARK: - 起播（队列口径唯一：点主结果=主+其它版本；点其它版本行=其它版本整列；点历史行=历史整列）
 
-    public func playMain() async {
-        guard case .result(let result) = state, let main = result.main else { return }
+    /// 返回值 = 是否真的起播（P6：起播成功才自动打开播放页；失败/无队列不打开）。
+    @discardableResult
+    public func playMain() async -> Bool {
+        guard case .result(let result) = state, let main = result.main else { return false }
         let tracks = [main] + result.others.map(\.track)
-        _ = await starter.play(from: tracks, tapped: main.id, origin: .recognize)
+        return await starter.play(from: tracks, tapped: main.id, origin: .recognize)
     }
 
-    public func playOther(_ id: TrackID) async {
-        guard case .result(let result) = state else { return }
-        _ = await starter.play(from: result.others.map(\.track), tapped: id, origin: .recognize)
+    @discardableResult
+    public func playOther(_ id: TrackID) async -> Bool {
+        guard case .result(let result) = state else { return false }
+        return await starter.play(from: result.others.map(\.track), tapped: id, origin: .recognize)
     }
 
-    public func playHistory(_ id: TrackID) async {
-        _ = await starter.play(from: history, tapped: id, origin: .recognize)
+    @discardableResult
+    public func playHistory(_ id: TrackID) async -> Bool {
+        await starter.play(from: history, tapped: id, origin: .recognize)
     }
 
     // MARK: - 展示映射（文案全部来自 JZCore；Features 不写错误类字面量）
