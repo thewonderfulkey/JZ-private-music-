@@ -76,7 +76,7 @@
 2. 所有相关视图用 `@Environment(\.uiTuning) private var tuning` 读 `tuning?.values.player / .lyrics / .chrome`，缺省回落 `VisualTuningValues.default`。
 3. 调参面板改 `tuning.values` → 视图实时重绘；`onChange(of: tuning.values)` 调 `scheduleSave()`（0.35s 防抖）；「完成」时 `saveNow()`。
 4. 老板调完：我 `py -3.14 tools/dev/device_download_files.py pull Documents/ui-tuning.json .tmp_tune/ui-tuning.json` 读数；或老板「导出 JSON」发我。
-5. 落码：`py -3.14 tools/dev/ui_tuning_diff.py <json> --swift` 先出「字段 当前默认→调参值 + 当前默认行」对照；把调参值写回 `JZCore.PlayerVisualTuning/LyricVisualTuning/ChromeVisualTuning` 默认值（或对应设计令牌）；更新 `VisualPoliciesTests` 默认断言；改 `Package.swift` 移除 `JZ_UI_TUNING`；重建正式包；补对照截图。
+5. 落码：`py -3.14 tools/dev/ui_tuning_diff.py <json> --swift` 先出「字段 当前默认→调参值 + 当前默认行」对照；再 `py -3.14 tools/dev/apply_ui_tuning.py <json>`（dry-run）确认 → `--apply` 写回 `JZCore.PlayerVisualTuning/LyricVisualTuning/ChromeVisualTuning` 默认值并同步 `VisualPoliciesTests.testTuningDefaultsMatchOldAppLayout` 的默认值快照（保留 CRLF、只改有差异字段）；跑 `swift test` + `run_all.py`；改 `Package.swift` 移除两处 `JZ_UI_TUNING`（G31 转正式态；`TuningUITests` 自动转无入口断言）；重建正式包；补对照截图。
 
 ---
 
