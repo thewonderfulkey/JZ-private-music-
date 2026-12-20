@@ -48,11 +48,11 @@
 - F5：文档回填：FR-TRACE（FR-APP-001/002/003/005/006/007/009、NFR-UI 1–6、FR-SRCH-009/013、FR-APP-005 等）；需求文档（开屏时长、收藏标题、点行开页、歌词当前行、偏移 ±200/±2000、4s 回位、Tab 保活）；架构「原型已评审」更正；旧设计稿作废标注（D-10/D-12/N-*）；计划状态；M8-S1 人工段合并/旧证据标注。
 - F6：最终测试包（正式版：移除调参开关；版本号按发布定）+ 老板验收；之后 iPad M8-S2 → M9。
 
-**新增 UI 闸（建议在阶段 2 落地，先写红）**
-- G30 资源门：`AppIcon.appiconset` 必须含 1024 PNG 且 Contents.json 指向；`LaunchScreen.storyboard` 存在、Info 有 `UILaunchStoryboardName`、无空 `UILaunchScreen`；开屏/启动纸底 asset 存在；缺则红。
-- G31 调参隔离门：正式构建（无 `JZ_UI_TUNING`）不得出现调参入口/`ui-tuning.json` 字符串（脚本可检查 `Package.swift` 无 `.define("JZ_UI_TUNING")` + IPA 字符串；测试包例外参数）。
-- G32 主色单源门：JZFeatures/JZUI 不得硬编码青绿/旧色值；`AccentColor` 明暗与 `AppearanceTheme` 一致；危险色单独红令牌。
-- （按需）G33 动效/触觉门：关键组件必须走 `PressTiming`/`MotionPolicies`/`Haptics`，不得散落魔法时长（可在评审后补）。
+**新增 UI 闸（G30–G32 已于 2026-12-20 16:47 `3682208e` 先行落码，28 闸+28 考全绿；G33 按需）**
+- G30 资源门（已落码）：`AppIcon.appiconset` 含 1024 PNG（RGB 无 alpha）；`LaunchScreen.storyboard` 存在、`launchScreen="YES"`、引用 `LaunchPaper`、纯纸底无 imageView；Info 有 `UILaunchStoryboardName(+~ipad)`、无空 `UILaunchScreen`；`LaunchPaper` 固定浅色纸 `#FAF8F3`；pbxproj Resources 挂 storyboard；缺则红。
+- G31 调参隔离门（已落码）：`JZ_UI_TUNING` 只在 `JZMusicUI/Package.swift` 的 JZUI/JZFeatures 两个 target（正式态 0 个 / 测试包态 2 个）；入口/面板/读写盘都在 `#if JZ_UI_TUNING`；其它 Package/xcconfig/pbxproj/App 源码不得出现开关；删两处 define 即关闭。
+- G32 主色单源门（已落码）：`AppearancePolicies` 浅色 accent=朱砂、暗色=珊瑚朱、`accent==accentFill`；`AccentColor` 明暗两值与 `AppearanceTheme` 一致；`DesignTokens` 从 `AppearanceTheme.palette` 动态取色；根 `.tint(Palette.accent)` 在位；无旧青绿。
+- （按需）G33 动效/触觉门：关键组件必须走 `PressTiming`/`MotionPolicies`/`Haptics`，不得散落魔法时长；**危险色红令牌门**可并入 G32 或另立（阶段 2 U70 落地时补）。
 
 ---
 
@@ -60,7 +60,13 @@
 
 1. **阶段 1 收尾**：UI 全量绿 → 截图/录屏归档 → 评审 Top 风险修 → 老板调参落码 → 去 `JZ_UI_TUNING` → 出「阶段 1 定稿包」（可选，或直接并入阶段 2 最终包）。
 2. **2.8 弹层/状态/Toast/危险色**（共享层先定，后面各屏复用）→ **2.7 设置/关于**（危险色/系统确认先落）→ **2.2 搜索**（P6/定位/联想）→ **2.3 收藏/最近**（96 头图/滚动记忆/定位）→ **2.4 下载/本地库**（96 头图/行质量/状态点真值/弹层）→ **2.1 发现/详情**（分页/品牌标/定位/骨架）→ **2.5 识曲** → **2.6 助眠/侧栏**。
-3. **P6 点行自动开页**：集中在共享调用点（`SongRow`/Discover rows/Rows）与 `RootShellView`；单独提交 + 更新受影响 UI 用例（Recognize 例外按旧版/老板口径再核，默认保持识曲结果不自动弹？——开工前对照旧版 `RecognizeView` 再定，写进判据）。
+3. **P6 点行自动开页**（旧版实测口径，2026-12-20 核）：
+   - **点行 → 起播并自动开播放页**（搜索/收藏/最近/下载/发现各列表/榜单/歌单/歌手/识曲结果与历史；旧 `SongListPlay.play` + `router.showPlayer = true`）；
+   - **播放全部 → 也自动开播放页**（旧 `LibraryView`/`DownloadsTabView`/`BiliChartView` 的 playAll 都 `showPlayer = true`）；
+   - **随机 → 不自动开播放页**（旧 `replaceQueue(shuffle:true)`/`shufflePlay` 只起播；留在列表看 MiniPlayer）；
+   - v3 调用点：`PlayerModel.play(from:tapped:origin:)`（Discover + RootShellView 的搜索/收藏/下载）可集中 `openPlayer()`；`playAll` 在 RootShellView 三个闭包 + Discover `onPlayAll`；`shuffleAll` 保持不打开；识曲 `RecognizeModel.playMain/other/history` 需回传 `onOpenPlayer`（旧 `RecognizeView.play` 也 `showPlayer=true`）；
+   - **无例外**：Recognize 旧版也自动开播放页；单独提交 + 更新预期。
+   - **测试影响（2026-12-20 预扫）**：`RecognizeUITests` 5 处 `XCTAssertFalse(player.close)`（L158/190/230/312/468）要翻成 true 并改后续打开播放页的辅助；`DiscoverUITests` 的 `openPlayerAndAssertTitle` 已兼容自动弹出（L1993 起），多数 row/playAll 用例预计只受「helper 少点一次 mini」影响；`FavoritesUITests`/`DownloadsUITests`/`ImportMetadataUITests` 不点非编辑行（无影响）；`SystemSurfaceUITests` L97 `playFavorites` 不自动弹：**保持**——P6 只在 UI 调用点（RootShellView/Discover/Recognize 按钮闭包）自动开页，Intent 的 `playAll`/起播不自动开；`PlayerUITests`/`HeartbeatUITests` 不点行（无影响）；`SleepUITests` 不点歌曲行（无影响）。
 4. **Tab 保活**：单独提交（壳结构），单独回归；先做「已访问 Tab 保活 + 0.26 交叉淡变/首访 0.22」，不做无关重构。
 5. **无障碍/Reduce Motion 收尾 + 新闸 + 文档 + 证据 + 裁判 + 最终包**。
 
@@ -68,7 +74,7 @@
 
 ## 4 风险（阶段 2）
 
-1. **P6 自动开页**会改多条 UI 用例（Discover/Favorites/Downloads/Import/SystemSurface 等）→ 先改共享调用点、再按新行为更新预期；Recognize 例外先对照旧版；每步跑相关用例，最后全量。
+1. **P6 自动开页**会改多条 UI 用例：`RecognizeUITests` 5 处「不自动弹」要翻成 true（识曲无例外）；`DiscoverUITests` helper 已兼容但需核对「点行后留在列表」类断言；`FavoritesUITests`/`DownloadsUITests`/`ImportMetadataUITests` 只点心形/编辑态（预计无影响）；`SystemSurfaceUITests` `playFavorites` 保持不自动弹（P6 只在 UI 调用点自动开，不改进 Intent 的 playAll/起播）；先改共享调用点、再按新行为更新预期；每步跑相关用例，最后全量。
 2. **Tab 保活**可能让页面 `task/onAppear` 只跑一次（刷新/搜索重入/睡眠路径）→ 需核对各页 `onAppear`/`task(id:)` 语义；风险最高，单独提交 + 单独回滚点；若成本过高，可按老板口径只保「已访问 Tab 的滚动/搜索输入」，详情栈仍用值路由。
 3. **96 头图/大标题**改变各页首屏高度 → 依赖滑动的 UI 用例需核对 `maxSwipes`；只改用例滚动，不改业务断言。
 4. **下载文件状态点**若需 5 态，先在 `DownloadItem`/`DownloadModel` 暴露现有真值（文件缺失/对齐/体积），不造第二套状态；与 G18 单一源一致。

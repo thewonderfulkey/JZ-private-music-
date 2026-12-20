@@ -1,5 +1,24 @@
 # iOS 版 UI 设计总纲（设计令牌 · 视觉语言 · 动效 · 无障碍）
 
+> ⚠️ **旧稿 · 已作废项不再作为验收依据（2026-12-20 标注）**
+>
+> 本文件是 **2026-11 的旧设计总稿（未落码）**，只保留作历史参考。2026-12-20 老板拍板 **P1–P14（全按推荐）+ P13-A**（原型只作参考、不追认）；当前 UI 口径唯一依据是 [`v3-UI-ALIGN-INVENTORY.md`](../dev/v3-UI-ALIGN-INVENTORY.md)（P1–P14 / U01–U71 / K / N）、[`v3-UI-plan.md`](../dev/v3-UI-plan.md) 与[需求文档](../requirements/2026-12-12-iOS重写-需求文档.md)。
+>
+> **已作废、不要照抄（不再作为验收依据）**：
+> - **朱砂印章 App 图标**：P4-A 用旧版「纸底黑耳机」1024 单图；开屏也按耳机标，不是印章；
+> - **长按慢铺 0.55s / 22% 亮色 / 0.22s 延迟**：P8-A 用旧版实际（0.16s 亮带 / 18% 主色 / 0.30s 延迟）；旧版实际无长按慢铺，N04 不恢复；
+> - **旧开屏三套时长 1.46 / 1.52 / 1.72s**：P3-A 定三拍约 1.5s（`SplashTimeline` 合计 1.58s；Reduce Motion 0.65s 静态；见需求 D-10）；
+> - **「搜索」Tab / 「资料库」Tab**：D-11 保持 5 Tab（发现 / 收藏 / 识曲 / 下载 / 设置）；
+> - **iPad 也走底部栏、不做侧栏**：D-19/P14 把 iPad 留 M8-S2（侧栏+两栏）；本轮 UI 对齐片只做手机；
+> - **系统 Material / `.regularMaterial` / `.ultraThinMaterial`、封面取色 Material 光晕**：P13-A 不抄；实现用纸/浮纸/自绘层次；
+> - **`navigationTransition(.zoom)` / `matchedTransitionSource`**：P13-A 不抄；实际按 `VisualPolicies` / 自定义转场；
+> - **书法 / 印章 / 山水、旧动效里的 0.55s/0.22s 等漂移值**。
+>
+> **保留作历史参考**：纸墨朱砂基础令牌（与 P1-A 一致）、系统字体/语义字号方向、无障碍原则、旧版实际动效/触觉摘录（以 U 表与旧版实际实现为准）。
+> **P13-A**：原型 v1 只作参考、不追认；旧设计总稿与原型均不作验收依据。阶段 1 已落码范围与证据见 [`v3-UI-plan.md`](../dev/v3-UI-plan.md)、[`evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md`](../../evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md)（模拟器 UI 回归进行中、**真机未验**）；阶段 2 待做。
+
+---
+
 > 状态：**设计稿（未落码）**。本文件只定义"长什么样、为什么这样"，不写 SwiftUI 实现。
 > 基线：Android v2.1.95（versionCode 153）全部用户可见功能，逐屏迁移；功能对照见 [IOS-FEATURE-PARITY.md](IOS-FEATURE-PARITY.md)。
 > 依据：Apple Human Interface Guidelines（导航 / 字体 / 颜色 / 材质 / 手势 / 无障碍 / 图标）+ 本项目既有的纸墨语言（`android/.../ui/theme/AppTheme.kt`、[UI设计文档](../design/UI设计文档.md)）。
