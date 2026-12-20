@@ -1,6 +1,6 @@
 # v3-UI 阶段 1 · 证据索引（测试包 **v2.5.1 build 3**；build 2 作废留档）
 
-> 状态（2026-12-20 18:35）：**修正包 v2.5.1 build 3（commit `89759f93`，CI run #86）已推送**；探针 run4 **13/13 全过**（左滑 `.automatic` + 导入菜单 `isHittable` 修好）；build 2（run #85）全量 118 条 / 8 败的归因与修复见 §1.1–§1.3，另收口审查 Top 风险（歌手 20/进度 4pt、角标 `isActive`、Reduce Motion、冷启动深链等开屏、正式包调参隔离）；**build 3 全量 UI（119 条）与截图待 run #86 回填**；老板真机测试/调参待进行。
+> 状态（2026-12-20 19:20）：**修正包 v2.5.1 build 3（`89759f93`，run #86）gates/logic(rerun)/ipa 绿；全量 UI 119 条进行中（18:47 开跑，约 20:20 完）**。**独立裁判（`judge-stage1.md`，19:07）：有条件可交付——唯一条件是 run86 全量 0 failed / 0 skipped + 回填日志/截图 + 证明 `TuningUITests` 走调参测试分支（三张 tuning 截图）**；裁判另列 R2–R12（正式包隔离口径、下载行命中区 R4、跨行连点 R5、恢复默认 R6、文档口径 R8 等）——R8 文档已按裁判修正、R4/R5/R6 列入阶段 2/正式包前。build 2（run #85）118/8 见 §1.1–§1.3；探针 run4 13/13；**真机未验**。
 > 本轮定位：**给老板上手测试 + UI 调参的测试包**（不是最终验收）；老板调参定稿后我落码、去 `JZ_UI_TUNING`、重建正式包并跑最终全量回归/裁判/文档。
 > 计划与边界：[`docs/dev/v3-UI-plan.md`](../../docs/dev/v3-UI-plan.md)；老板测试/调参说明：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)；决策清单：[`docs/dev/v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)。
 
@@ -46,6 +46,7 @@ CI 产物：
 - **剩余 3 败**：
   1. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup`（左滑没有重试按钮）＋ `testSwipeDeleteCompletedRow`（左滑没有删除按钮）：**根因在测试辅助 `revealRow` 只等 `exists`**；SwiftUI `List` 会预取屏外行（树里存在但中心在屏幕外/被迷你条挡），`swipeLeft()` 落空——**不是左滑功能坏**（编辑多选/删除已过）。修：`revealRow` 改为滚到 `isHittable` 且 `midY` 在可见带（`250...app.height-180`）。
   2. `SplashUITests.testSplashHoldsUntilTapped`（开屏期间首页应不可读）：XCUITest 对 SwiftUI 的 `accessibilityHidden`/`.accessibilityElement(children: .ignore)` **隐藏树不敏感**（已知限制；仍列出 `tab.discover`）。代码侧保留 `allowsHitTesting(false)` + `accessibilityHidden` + 整树 AX 折叠；模拟器测试改验 **`tab.discover.isHittable == false`（不可点）**；「不可读」真机 VoiceOver 待走查（文档/FR-TRACE 如实标注，不把模拟器写成已验不可读）。
+- **探针 run 4**（`probe/ui-stage1` 390a4685；只跑 Downloads+ImportMetadata 13 条）：**13/13 全过（conclusion=success）**——左滑 `.automatic`、导入菜单 `isHittable`、导入关闭、批量写回、编辑多选全过；**不含 Tuning/Splash/Discover**。build3 即基于此。
 - **探针 run 3**（`probe/ui-stage1` 3f85e280；17 条）：**15 过 / 2 败**——`SplashUITests` 3/3 全过（hold 改验不可点、冷启动深链、skip）、`TuningUITests` 过、`ImportMetadataUITests` 5/5 过、`DownloadsUITests` 6/8（剩 2 条左滑）。→ 左滑仍在（测试已滚到可见带），根因改判为 **根层 `.buttonStyle(.jzPress)` 传进 `swipeActions`**：旧版 `DownloadsTabView` 的 swipe 按钮逐个显式 `.buttonStyle(.automatic)`（旧 `RootTabView` 同样有根 `.press`）。修：`DownloadRow.swipeActions` 三个按钮加 `.buttonStyle(.automatic)`；probe run 4（只跑 Downloads/ImportMetadata 13 条）验证中。
 
 ### 1.3 run #85 全量 UI（118 条 / 8 败）结果与归因
@@ -54,28 +55,28 @@ CI 产物：
 - 8 败（全部为**测试假设/已知探针问题/布局**，非底层逻辑回归）：
   1. `DiscoverUITests.testBilibiliUnresolvedSeedKeepsRowAndMessage`（「找不到 B 站第 5 行」）：行高 52→72 后第 5 行在首屏外；测试原来不滚动就 `waitForExistence`。修：先 `reveal(fifth, maxSwipes: 8)` 再断言/点（`5e1611f5`）。
   2. `DownloadsUITests.testEditModeMultiDeleteNeedsConfirm`：下载行总高 92 → 编辑态目标行出视野（探针 run1 已定位，`3c44ce78` 收窄为约 72 + `delaysAction`；probe2 已过）。
-  3. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup` + `testSwipeDeleteCompletedRow`：左滑按钮继承根 `.jzPress`（旧版显式 `.automatic`）；修 `5e1611f5`，probe4 验证中。
+  3. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup` + `testSwipeDeleteCompletedRow`：左滑按钮继承根 `.jzPress`（旧版显式 `.automatic`）；修 `5e1611f5`，probe4 13/13 过。
   4. `ImportMetadataUITests.testBatchWritebackEntryOpensSheetAndShowsReport`：同下载行高度/延迟（probe2 已过）。
-  5. `ImportMetadataUITests.testClosingImportSheetReturnsToDownloadsPage`：iOS 27 Menu 项在弹出完成前已出现在 AX 树（`downloads.import` 屏外 frame）→ `tap()` 报 `Failed to scroll to visible`；修：`openMoreMenu` 等 `downloads.import.isHittable`、`tapMenuEntry` 等可点再点（`5e1611f5`；probe4 验证中）。
+  5. `ImportMetadataUITests.testClosingImportSheetReturnsToDownloadsPage`：iOS 27 Menu 项在弹出完成前已出现在 AX 树（`downloads.import` 屏外 frame）→ `tap()` 报 `Failed to scroll to visible`；修：`openMoreMenu` 等 `downloads.import.isHittable`、`tapMenuEntry` 等可点再点（`5e1611f5`；probe4 13/13 过）。
   6. `SplashUITests.testSplashHoldsUntilTapped`：XCUITest 对 SwiftUI 隐藏树不敏感（见 §1.2）；测试改验不可点（`81ff2627`；probe3 已过）。
   7. `TuningUITests.testTuningPanel...`：面板缺 `.contain`（探针 run1 已定位，`3ea9688b`；probe2 已过）。
 - 截图：`simulator-build2/evidence-v3-shots/`（`01-launch` 浅色发现、`player-cover`、`player-lyrics`、`discover/*`、`heartbeat/*`、`recognize/*`、`sleep/*`、`system/*`）；**Tuning/开屏截图因 build2 用例失败未产出**，build3 全绿后补。已人工看过 `01-launch`/`player-cover`/`player-lyrics`/`about`/`dark-s2`/`sleep`：纸墨朱砂、深色播放页、歌词居中/55%、MiniPlayer 4 键、底栏胶囊/角标、关于页均符合预期（build2 为 18/3 默认值；build3 为 20/4）。
-- 说明：run85 构建为 **build 2**（0fb8ecfe，25 闸+25 考）；**build 3**（修正包，含 G30–G32 → 28 闸+28 考、119 条 UI、上述修复）待 probe4 后推送重跑。
+- 说明：run85 构建为 **build 2**（0fb8ecfe，25 闸+25 考）；**build 3**（修正包，含 G30–G32 → 28 闸+28 考、119 条 UI、上述修复）已合并进 build3 并推送 run86（probe4 13/13 后）。
 
 ### 1.4.1 独立审查（`review-stage1.md`，对 build 2）Top 风险 → build 3 收口对照
 
 | 审查项 | build 3 处置 | 验证 |
 |---|---|---|
 | ① 行 0.30s 延迟套到编辑/重试 | `JZRowButton.delaysAction`：仅点歌/开页延迟；`DownloadRow` 仅非编辑且已完成行延迟；编辑选中/失败重试/重下立即 | probe2 `testEditModeMultiDelete…` 过、`ImportMetadata` 批量写回过；probe4 13/13 |
-| ② 调参链（面板子控件 + 正式包用例） | 面板 `.accessibilityElement(children: .contain)`；`TuningUITests` 正式包自动转「无入口/面板/保存/导出」正向断言（不 skip） | probe2/3/4 `TuningUITests` 过；G31 隔离开关 |
+| ② 调参链（面板子控件 + 正式包用例） | 面板 `.accessibilityElement(children: .contain)`；`TuningUITests` 正式包自动转「无入口/面板/保存/导出」正向断言（不 skip） | probe2/3 `TuningUITests` 过（**run4 不含 Tuning**；build3 端到端以 run86 的 `tuning/{cover,lyrics,chrome}.png` 验真——正式包分支不产出截图）；G31 隔离开关；正式包未构建（R2/R7） |
 | ③ P7 双击歌词/黑底虚报 | **未做，改文档**：阶段 1 仅封面双击 + 顶栏「封面」/快捷/歌词 meta 双击；歌词区/黑底双击列阶段 2 | FR-TRACE P7/P12/U43、指南、计划 C7/§6 一致 |
 | ④ 触觉 6/11 | **如实降级**：阶段 1 接 Tab/收藏/播放暂停/切歌/模式/歌词跳句/进度拖动/迷你条；刷新/识曲/助眠/下载开始列阶段 2 | 指南/C5/FR-TRACE P8 口径一致 |
-| ⑤ Reduce Motion 未覆盖 Player/收藏/控制 | `panelSwap`/下滑回弹/快捷心跳/模式播放键 replace/`FavoriteButton` symbolEffect 全部 gate | 代码 + probe2/3/4 无回归；NFR-UI-004 更新 |
+| ⑤ Reduce Motion 未覆盖 Player/收藏/控制 | `panelSwap`/下滑回弹/快捷心跳/模式播放键 replace/`FavoriteButton` symbolEffect 全部 gate | 代码 + probe2/3/4（Tuning 仅 2/3）无回归；NFR-UI-004 更新 |
 | ⑥ 角标漏 resolving/awaiting/verifying | `activeCount = items.filter { $0.status.isActive }.count`（与「进行中」分组同源） | 代码；无专门 UI 角标用例（登记） |
 | ⑦ 冷启动 `/player` 盖在开屏上 | `launchGate` = 启动任务 + 开屏结束双条件；`noteLaunchTasksFinished`/`noteSplashFinished`；`JZ_SKIP_SPLASH` 立即记开屏完成 | 新增 `SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`，probe2/3 过 |
 | ⑧ 默认值漂移（歌手 18 / 进度 3 / 封面 337） | 歌手 **20**（旧 `title3.medium`）、进度轨 **4pt**（旧 `progressBar height:4`）、封面 ≈287（旧实测 ≈272）；`VisualPoliciesTests` 重钉；C7/指南/FR-TRACE 同步；行亮带改注「主文字色（旧版 `Color.primary`，非朱砂）」 | 单测 1530/0；probe2 Player 5/5；对照图 |
 | ⑨ 按压覆盖不全 + 左滑继承根样式 | 左滑三按钮显式 `.buttonStyle(.automatic)`（旧版同款）；根 `.jzPress` 保留（旧版根 `.press` 同思路）；112 处 `.plain` 逐屏阶段 2 如实登记 | probe3 剩 2 条左滑 → probe4 13/13 全过 |
-| ⑩ 文档/证据超前或过期 | G30–G32 已落码；run86 28+28；S1 索引区分 build2/build3；phase2 状态更新；M8 版本 pin 列入阶段 2 风险 | run86 gates success；本索引 §1 |
+| ⑩ 文档/证据超前或过期 | G30–G32 已落码；run86 28+28；S1 索引区分 build2/build3；M8 版本 pin 列入阶段 2 风险；**phase2 仍待 19:15 改（不得写已交付）** | run86 gates success；本索引 §1 |
 | ⑪ 低项 | `Palette.splashPaper` 从 `AppearanceTheme.light.background` 派生；SongRow 平台/时长朗读、QuickActions「已收藏」→「取消收藏」、调参 JSON 重复编码列阶段 2/落码时处理 | 代码/文档 |
 | 探针新增发现 | 下载行总高 92→约 72；`DownloadsUITests.revealRow` 滚到可点可见带（List 预取行）；导入菜单等 `isHittable`；B 站第 5 行先 `reveal`（行高 72）；开屏不可读在 XCUITest 只能验不可点（源码保留 `accessibilityHidden`+AX 折叠；真机 VoiceOver 待验） | probe1→4；run85 8 败→build3 |
 
@@ -87,52 +88,64 @@ CI 产物：
 - `03-开屏.png`、`06/07/08-UI调参*`：build2 用例失败未产出截图，**build3 全绿后补**；收藏/搜索/下载行截图缺口见 §5（阶段 2 加 `UIAlignShots`）。
 - 已人工检视 `simulator-build2/evidence-v3-shots/` 的 `01-launch`（浅色发现，纸墨朱砂/大标题/走马灯/底栏）、`about`（关于页 + MiniPlayer + 角标 1）、`dark-s2`、`sleep` 等：均符合纸墨朱砂/暗色预期。
 
-## 2 本地验证（WSL / 本机）
+## 2 本地验证（WSL / 本机；build 3 = 89759f93）
 
-- `swift test --package-path ios-v3/Packages/JZCoreKit` → **Executed 1530 tests, with 0 failures**（+16：Appearance 浅色朱砂 1 + VisualPolicies 8 + SplashTimeline 7）。
-- 静态闸：G01/G02/G03/G06/G12/G15/G19 绿；`check_pbxproj_v3.py` → 通过（132 对象 / 3 target）。
-- `swiftc -parse`：Player/App/UI 测试改动文件全过（无语法错）。
-- **IPA 包内核验**（Python 解包）：
-  - `CFBundleShortVersionString=2.5.1`、`CFBundleVersion=2`；
-  - `UILaunchStoryboardName=LaunchScreen`（+`~ipad`）、无 `UILaunchScreen`；`LaunchScreen.storyboardc/` 在包内；
-  - `AppIcon60x60@2x.png`、`AppIcon76x76@2x~ipad.png` 在包内；`Assets.car` 在包内；
-  - 二进制含 `ui-tuning.json`、`UI 调参`、`双击封面看歌词` → 调参入口/持久化与播放页新文案已编进 Release 测试包。
+- `run_all.py`（本机 `py -3.14`）：**28 道闸 + 28 场考试全绿（56 项）117.6s**（G30/G31/G32 PASS）；`check_pbxproj_v3.py` → 132 对象 / 3 target。run86 CI 的 gates 同样 success。
+- `swift test --package-path ios-v3/Packages/JZCoreKit`（WSL）：**1530/0**（本机 27–30s）。run86 logic：**首次因 `HeartbeatEngineTests.testFallbackListOrderKeepsNoticeAndDoesNotAdoptSeed` 慢机 4s 等待抖动失败，重跑通过**（build3 仍 4s；10s 修在 `v3/ui-stage2`/后续包，见 §7 风险）。
+- `swiftc -parse`：Player/App/UI 测试改动文件全过。
+- **IPA 包内核验**（build 3：`JZ-Music-v2.5.1-89759f9-r86-ios-unsigned.ipa`，5,789,927 B，sha256 `6e1b3e45fd772d60c7b8e8df178bada65c782eb6720bde3d222ad3b920489c3e`）：
+  - `CFBundleShortVersionString=2.5.1`、`CFBundleVersion=3`；`UILaunchStoryboardName(+~ipad)=LaunchScreen`、无 `UILaunchScreen`；
+  - `LaunchScreen.storyboardc/` 在包内，nib 含 `LaunchPaper`、无 `imageView`；`AppIcon60x60@2x.png`/`AppIcon76x76@2x~ipad.png`/`Assets.car` 在包内；源 `AppIcon.png` 1024×1024 RGB 无 alpha、与旧版图标同 sha256（裁判独立核对）；
+  - 二进制含 `ui-tuning.json`、`UI 调参 · 测试版`、`双击封面看歌词`（短串如 `封面圆角` 走 Swift 小字符串内联，raw search 查不到，**不能**以短串缺失当入口缺失证据；调参入口是否生效以 run86 的 `tuning/{cover,lyrics,chrome}.png` 为准）。
 
 ## 3 改动边界（三张单子，详见计划 §0）
 
 - **允许改**：JZCore `AppearancePolicies` + 新 `VisualPolicies`/`SplashTimeline` + 测试；JZUI 令牌/按压/触觉/调参字体/行亮带/调参存储/`JZTabBar`/`SplashView`；JZFeatures 播放页/歌词/顶栏/快捷/进度/控制/MiniPlayer/SongRow/FavoriteButton/Favorites/Recent/DownloadRow/页面大标题/RootShellView；App 资源/Info/Version/JZMusicApp/AppContainer/`UITuningFilePersistence`/pbxproj；`Package.swift`（测试包 define）；UI 测试；文档/证据。
-- **未动**：`ios/`（冻结）；JZDomain/JZMusicAdapters/JZPlatform/JZAudio；搜索/取流/播放队列/下载/本地库/迁移/存储/系统路由逻辑；既有错误文案（`FailureCopy` 只加调参 2 条）；设置键/数据格式。
-- **小改但需登记**：`PlayerModel` 歌词偏移夹 ±2000ms（`MotionPolicies.lyricOffsetLimitMs`）；`DownloadModel.activeCount`（纯计算）；`AppContainer.startDownloadTasks` 加 `await downloads.start()`（幂等，冷启动角标）。
+- **未动**：`ios/`（冻结；对冻结基线 `ffb6ffb3` 仅允许的 `ios/FROZEN.md`）；JZDomain/JZMusicAdapters/JZPlatform/JZAudio；搜索/取流/播放队列/下载/本地库/迁移/存储/系统路由逻辑；既有错误文案（`FailureCopy` 只加调参文案）；设置键/数据格式。
+- **小改但需登记（build3）**：
+  1. `PlayerModel` 歌词偏移夹 ±5000→±2000ms（`MotionPolicies.lyricOffsetLimitMs`）；
+  2. `DownloadModel.activeCount` 纯投影改 `status.isActive`；
+  3. `AppContainer.startDownloadTasks` 加 `await downloads.start()`（幂等，冷启动角标）；
+  4. **`launchGate` 改「启动任务完成 + 开屏结束」双条件**：`markLaunchReady()` → `noteLaunchTasksFinished()` + `noteSplashFinished()`，冷启动 Intent/深链最多等开屏 1.58s（旧版 `waitForSplash` 同款；`SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`）；影响面：`AppContainer`/`JZMusicApp`/`SplashUITests`/`SystemSurfaceUITests`（`JZ_SKIP_SPLASH` 立即放行）；
+  5. `FailureCopy`：**2 个错误常量 + 1 个成功函数**（`tuningEncodeFailed`/`tuningSaveFailed`/`tuningSaved(_:)`）；
+  6. `UITuningFilePersistence` 仍编译并在 `AppContainer` 构造（无 I/O 副作用；`TuningStore` 的 load/save/schedule 被 `#if JZ_UI_TUNING` 排除；正式包口径见 §7/R7）。
+- **阶段 2 代码不在 build3**：`v3/ui-stage2`（P6 WIP）是另一分支；`git diff 89759f93..HEAD -- ios-v3` 为空。
 
-## 4 判据 C1–C12 当前状态（老板测试/调参前）
+## 4 判据 C1–C12 当前状态（build 3；run86 全量回填前）
 
-| # | 判据 | 当前证据 | 状态 |
+| # | 判据 | 证据（build3） | 状态 |
 |---|---|---|---|
-| C1 | 浅色纸墨朱砂 + 暗色不变 + 对比度；AccentColor 明暗；根 tint | `AppearanceThemeTests` 绿（含“不是青绿”）；`AccentColor` 明暗两值；RootShellView `.tint(Palette.accent)` | ✅ 自动验（真机观感待老板） |
-| C2 | 图标（旧耳机）+ LaunchScreen 纸底 + Info/pbxproj | IPA 包内核验（图标/启动屏/Info）；静态检查 | ✅ 自动验；真机桌面图标/冷启动逐帧**待老板** |
-| C3 | 三拍开屏 1.50s + 跳过 + 冷却一次 + Reduce Motion 0.65s；固定浅色；开屏首页不可点/不可读 | `SplashTimelineTests`（7）绿；`SplashUITests`（2 条：HOLD+点击、SKIP 直进）在模拟器跑；真机录屏待做 | ⏳ 模拟器 + 老板真机 |
-| C4 | TabBar 胶囊/仅选中出字/实心+弹/角标/触觉/安全区/标识 | 代码 + `JZMusicHelperUITests` 五 Tab；角标数据源启动订阅；真机观感/触觉待做 | ⏳ 模拟器 + 老板真机 |
-| C5 | 按压/亮带/0.30s/触觉/Reduce Motion | 代码；`PlayerUITests`/`FavoritesUITests`/`DownloadsUITests`/`ImportMetadataUITests`/`DiscoverUITests` 行点击时序；真机亮带/触觉待做 | ⏳ 模拟器 + 老板真机 |
-| C6 | MiniPlayer 浮卡/4 键含上一首/底部进度/解析中/spinner/标识 | 代码 + `FavoritesUITests`（迷你心形同步）、`Downloads`/`Recognize`/`Sleep`（打开播放页、播放键） | ⏳ 模拟器 + 老板真机 |
-| C7 | 播放页封面态（深色/封面/双击/提示/4 快捷/进度/白 64/下滑/状态/标识） | 代码 + `PlayerUITests`（各面板/双击进歌词/进度/字号同步）；`DiscoverUITests`（标题/歌手/失败/队列）；真机手势/触觉/录屏待做 | ⏳ 模拟器 + 老板真机 |
-| C8 | 歌词态（居中/30fps/三档/55%/点行/偏移 ±200/4s 回位/字号同步/标识） | 代码 + `PlayerUITests`（点行/回到当前/偏移归零/字号）；真机逐字/自动回位待看 | ⏳ 模拟器 + 老板真机 |
-| C9 | 行补封面/行高/平台胶囊/亮带 | 代码 + 相关 UI 用例；模拟器截图 | ⏳ 模拟器 + 老板真机 |
-| C10 | UI 调参（入口/三模式/实时/保存/导出/恢复/正式包不编译） | IPA 二进制含 `ui-tuning.json`/`UI 调参`；`TuningUITests`（入口→调圆角→保存→重开仍在→恢复默认）；正式包（去 define）待阶段 2 | ⏳ 模拟器 + 真机调参 |
-| C11 | 回归（1530 逻辑 + 闸 + 旧 ios 未动 + UI 118 条） | 1530 逻辑绿；闸绿；旧线冻结绿；UI 全量 in_progress | ⏳ 模拟器 |
-| C12 | 交付（测试包 + 说明 + 证据 + 对照） | IPA + 测试指南 + 本索引；旧/新对照图见 `docs/dev/ui-align-research/shots/`；真机截图/录屏待做 | ⏳ 部分 |
+| C1 | 纸墨朱砂 + 暗色 + 对比度 + AccentColor 明暗 + 根 tint | 单测 1530/0（含非青绿/对比度）；`AccentColor` 明暗；根 `.tint`；裁判独立算对比度达标；G32 | ✅ 自动验；真机明暗观感待老板 |
+| C2 | 旧耳机图标 + LaunchScreen 纸底 + Info/pbxproj | IPA 包内核验（图标/LaunchScreen/Info/无 imageView）；源图标与旧版同 hash；G30；pbxproj | ✅ 自动/包内；真机桌面/逐帧待老板 |
+| C3 | 三拍 1.50s + 跳过 + 只冷启动一次 + Reduce Motion 0.65s + 固定浅色 + 首页不可点/不可读 | `SplashTimelineTests` 7；`SplashUITests` **3 条**（HOLD+点击+`isHittable==false`、冷启动 `/player` 深链、SKIP）；探针 run3 3/3；**run86 待**；不可读=代码 `accessibilityHidden`+AX 折叠（XCUITest 树不敏感 → 真机 VoiceOver 待验）；自然退场/Reduce Motion/回前台无 UI 用例 | ✅ 单测+探针；⏳ run86；真机待老板 |
+| C4 | TabBar 胶囊/仅选中出字/实心+弹/角标/触觉/安全区/标识 | 代码 + run85 `JZMusicHelperUITests` 1/1 + 截图（底栏/角标 1）；`activeCount=isActive`；角标/`isSelected`/完整 label 无专门 UI 断言 | ⏳ run86；真机待老板 |
+| C5 | 按压/亮带/0.30s/触觉/Reduce Motion | 行亮带主文字色（旧版 `Color.primary`）18%；`delaysAction` 仅点歌/开页；触觉 **6/11**（Tab/收藏/播放暂停/切歌/模式/歌词跳句/进度/Mini）；Reduce Motion 已 gate；~112 处 `.plain` 无按压（阶段 2）；`jzPressSubtle` 0 用；无跨行连点测试（R5） | ✅ 阶段1范围；部分缺口登记 |
+| C6 | MiniPlayer 浮卡/4 键/底部进度/解析中/标识 | 代码 + Favorites/Downloads/Recognize/Sleep 用例 + 截图；**`player.mini.prev`/`.next` 无点击用例；解析中 spinner 无用例** | ✅ 代码+部分用例；⏳ run86 |
+| C7 | 播放页封面态 | `PlayerUITests` 5/5（run85）；`DiscoverUITests` 标题/歌手/失败/队列；对照图（build2）；**真实封面/模糊背景/阴影无证据（demo 无封面）；下滑收起无 UI 用例；进度缓冲段（旧 0.34）未落未登记** | ✅ 代码+run85；真机真实封面待老板 |
+| C8 | 歌词态 | 代码 + `PlayerUITests`（点行/回到当前/偏移/字号）；对照图；**4s 回位/逐字 30fps/按歌记忆/±2000 夹取无直接断言**；暂停改偏移逐字可能不刷新（未验边缘） | ✅ 代码+run85；真机逐字/4s 待老板 |
+| C9 | 行封面/行高/平台胶囊/亮带/大标题 | 代码 + run85 相关套件（Discover 36/37、Downloads 5/8、Import 3/5；8 败已修）；build2 `01-launch`/`about` 截图；**收藏/搜索/下载行专项截图缺**；**下载行状态条/勾选圈是死区（R4，阶段 2 修）** | ✅ 代码+run85；⏳ run86 |
+| C10 | UI 调参（入口/三模式/实时/保存/导出/恢复/正式包隔离） | 测试包入口/面板/滑块/保存/重开/恢复默认：`TuningUITests`（**probe2/3 过；run4 不含 Tuning；build3 首次端到端由 run86 三张 tuning 截图证明**）；导出 JSON 无用例；恢复默认=三组全清并立即写盘（R6，指南已警示）；正式包分支误绿风险（R2；以 tuning 截图验真）；正式包未构建（R7） | ⏳ run86 首验；正式包阶段 2 |
+| C11 | 回归（1530 逻辑 + 28+28 闸 + 旧线未动 + UI 119 条） | 本机 28+28/1530/边界 PASS；run85 118/8 已归因；run86 gates/logic(rerun)/ipa 绿；**simulator 119 条进行中（19:07 未完成）** | ⏳ run86 |
+| C12 | 交付（测试包 + 指南 + 证据 + 对照） | IPA（build3）+ 指南（build3/IPA 实测/R6/R7 口径待改）+ 证据/审查/裁判；**run86 日志/截图（含 launch/splash、tuning 三张）待回填**；对照 03/tuning 待 build3 截图；真机截图/录屏待老板 | ⏳ run86 回填后 |
 
-## 5 未验 / 待老板
+## 5 未验 / 待老板（区分「真机未验」与「阶段 1 未实现」）
 
-本机无 Xcode、手机 USB 未连接、全能签服务不可达（`172.20.10.1:8080` 超时），以下**只能真机验**（老板测试或手机接回后我做）：
-- 桌面图标（纸底黑耳机）、冷启动 0–2s 逐帧（无黑/白闪、三拍节奏、点跳过、回前台不重播、Reduce Motion）。
-- 触觉（Tab/收藏/播放暂停/切歌/模式/歌词跳句/刷新/识曲）；按压缩放/压暗/亮带/0.30s 延迟手感；Tab 胶囊滑动/图标弹；MiniPlayer 4 键与浮卡。
-- 播放页双击封面、下滑收起、进度拖动、白 64 圆播放键；歌词逐字 30fps/点行/±200ms/4s 自动回位；浅/暗外观切换。
-- 调参面板真实手势、`ui-tuning.json` 真机落盘/重开保留/导出/恢复默认；调完把 JSON 给我（USB 拉取或导出分享）。
+**只能真机验（老板本轮或手机接回后）**：
+- 桌面图标（纸底黑耳机）、冷启动 0–2s 逐帧（无黑/白闪、三拍节奏、点跳过、回前台不重播、Reduce Motion、**暗色下开屏**）、开屏期间 VoiceOver 是否读不到首页。
+- 触觉（阶段 1 已接的 6 种：Tab/收藏/播放暂停/切歌/模式/歌词跳句/进度/迷你条）；按压/亮带/0.30s 手感；Tab 胶囊/图标弹；MiniPlayer 4 键（含上一首/下一首）与解析中。
+- 播放页双击封面、下滑收起、进度拖动、白 64 圆；**真实封面**下的模糊背景/圆角/阴影；歌词逐字 30fps/点行/±200ms/4s 回位；浅/暗切换。
+- 调参面板真实手势、`ui-tuning.json` 真机落盘/重开保留/导出/恢复默认（**恢复默认=三组全清并立即保存；先导出 JSON 留底**）；调完把 JSON 给我。
+- 长按 contextMenu（收藏/搜索行下载菜单、下载行编辑/对齐）、左滑、Tab 切换、下载状态条点按等真机手感。
 - 真机截图/录屏证据（旧/新对照）。
-- **截图覆盖缺口**（阶段 2 补）：当前 CI 自动导出覆盖 `01-launch`（浅色首页）、开屏、播放页封面/歌词、调参三态、关于/深色发现；**收藏行/搜索结果行/下载行/设置页/底栏特写** 尚无自动截图 → 阶段 2 加一个 `UIAlignShots` 用例（明/暗 × 核心屏）并扩展 workflow 导出；真机录屏（开屏/按压亮带/Tab/播放页手势/歌词）待手机接回或老板提供。
+
+**阶段 1 未实现（不是「只差真机」，阶段 2 做）**：
+- P6 点行/播放全部自动开播放页；P7 双击歌词区/黑底回封面；Tab 保活；搜索定位/收藏滚动记忆/定位高亮；全局 Toast；其余屏逐屏视觉（发现/搜索/收藏头图「我的收藏」/下载头图/识曲/助眠/设置/关于/弹层）；危险色/系统确认；**刷新/识曲/助眠/下载开始触觉**（5/11）；约 112 处 `.plain` 按压；进度缓冲段；`jzPressSubtle`；R4 下载行命中区、R5 跨行连点；iPad（M8-S2）。
+- 截图缺口（阶段 2 加 `UIAlignShots`）：收藏行/搜索结果行/下载行/设置页/底栏特写/明暗矩阵；`03-开屏`、`tuning` 三张待 run86（build3）截图补；真实封面/暗色开屏仍只能真机。
 
 ## 6 下一步
 
-1. 老板真机测试 + 调参（按测试指南 §3/§4）；把 `ui-tuning.json`（或「导出 JSON」/具体数值）发我。
-2. 模拟器全量 UI 结果回来：若红→修（先区分代码回归 vs 用例预期）→ 重跑；绿→回填本索引 + 截图（`simulator/`）。
-3. 调参定稿 → 写回 `VisualTuningValues` 默认值/令牌 → 移除 `Package.swift` 的 `JZ_UI_TUNING` → 正式包 → 阶段 2 其余屏/交互 → 全量回归 + 证据 + 独立裁判 PASS + FR-TRACE/需求/设计文档回填。
+1. **run86 完成**（预计 20:20 左右）：抓 `simulator/`/日志/截图、`ci/run86.json`/`jobs86.json`；核 `Executed 119 tests, with 0 failures`、0 skipped、`tuning/{cover,lyrics,chrome}.png`、`launch/splash.png`；红→修+重跑；绿→回填本索引 §1.0/C1–C12/§5、重生成 `compare-stage1`、更新指南（删「待回填」）。**回填前不写「已交付/通过」**。
+2. **裁判补裁**：把 run86 结果/证据发给 `judge` 补裁 R1/R2/C10–C12；满足条件后结论转「可交付」。真机项仍保持「未验」。
+3. **给老板**：build3 IPA（5,789,927 B / sha256 `6e1b3e45…489c3e`）+ 更新后的测试/调参指南（含 R6 恢复默认警示、R4 下载行点按范围、触觉/按压范围、P6/P7 阶段 2 说明）；等 `ui-tuning.json`。
+4. **正式包前**（阶段 2/评审 R2/R3/R7/R8/R11）：正式包实际构建 + `TuningUITests` 正式分支；统一「不读不写/不编译」口径（或彻底隔离 persistence/panel）；Heartbeat 10s 已入 `v3/ui-stage2`；清 `DesignTokens.playerArtist=18`/`jzPressSubtle`/头注释；`apply_ui_tuning.py` 落码。
+5. **阶段 2**：`v3/ui-stage2`（P6，run88 验证中）→ 合入；按 `v3-UI-phase2-plan.md` 做 2.8→2.7→2.2→2.3→2.4→2.1→2.5→2.6；修 R4/R5/R6；M8-S1 人工段并入最终包整批重跑；最终证据包 `evidence/v3-UI-S2/` + 独立裁判 PASS。

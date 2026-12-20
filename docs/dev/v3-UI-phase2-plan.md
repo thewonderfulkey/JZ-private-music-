@@ -1,6 +1,6 @@
 # v3-UI 对齐片 · 阶段 2 计划（待阶段 1 调参定稿 + UI 回归绿后开工）
 
-> 状态（2026-12-20 16:40）：**草案**。阶段 1 测试包已交付（`evidence/v3-UI-S1/`）；等老板真机测试/调参 → 阶段 1 调参落码、UI 全量绿；然后按本文件推进阶段 2。
+> 状态（2026-12-20 19:20）：**阶段 2 已开工（仅 P6，`v3/ui-stage2` 分支 run88 验证中）；其余待阶段 1 build3 全量绿 + 裁判补裁 + 老板调参定稿后按本文件推进**。阶段 1 测试包（build 3 / run86）**尚未交付**：run86 119 条 UI 进行中；独立裁判当前「有条件可交付」（唯一条件=run86 全量 0/0 + 回填 + Tuning 三张截图）；真机未验。
 > 依据：[`v3-UI-ALIGN-INVENTORY.md`](v3-UI-ALIGN-INVENTORY.md)（U01–U71、K01–K12、N01–N09、P14 六门）、[`v3-UI-plan.md`](v3-UI-plan.md)（边界/判据/调参数据流）。
 > 原则不变：**只动观感/动效/手感/纯前端交互；不改底层逻辑、不动 `ios/`、不丢 v3 新增（K01–K12）与既有测试标识/流程；旧设计稿已作废项不抄（N04–N07）**。
 
@@ -9,7 +9,7 @@
 ## 0 开工前提（缺一不开工）
 
 1. 老板调参 JSON 已落码：`PlayerVisualTuning`/`LyricVisualTuning`/`ChromeVisualTuning` 默认值定稿；`JZ_UI_TUNING` 从 `Package.swift` 移除；正式包不编译调参入口/不读写 `ui-tuning.json`。
-2. 阶段 1 UI 回归绿（118 条）或红项已修；`simulator/` 截图已导出并归档到 `evidence/v3-UI-S1/`。
+2. 阶段 1 UI 回归绿（**119 条**，run86）或红项已修；`simulator/` 截图已导出并归档到 `evidence/v3-UI-S1/`；`judge-stage1.md` 补裁为可交付。
 3. M8-S1 人工段与本片合并：新包整批重跑（不补旧包）；旧证据在最终报告标注作废/替代。
 
 ---
@@ -20,8 +20,8 @@
 |---|---|---|---|---|---|
 | 2.1 | 发现页 + 详情 | U25–U29、U31、U24（保留月亮） | `Discover/Home/*`、`Discover/Shared/*`、`artist/playlist` 详情 | 热歌/B站 3 行分页 + 圆点；品牌标 96；定位滑行+高亮+Toast；刷新/失败/骨架视觉；行已 52/72；保留现有逻辑/标识 | 分页是纯前端切片（不改数据）；定位要滑行 7 行/0.38s/1.6s 高亮；测试 `DiscoverUITests` 大量行定位/顺序断言 |
 | 2.2 | 搜索 | U32–U34、U36、U37、U38（P6） | `Search/*` | 胶囊搜索框 + 4 范围胶囊 + 联想浮层（≤8/≤330）+ 5 行骨架；结果行徽章（数据缺→本轮可不做，其余封面/平台/心形/行高/亮带）；定位；流式历史；点结果行自动开播放页（P6） | 搜索焦点/键盘用例 `SearchFocusUITests`；自动加载保留（U36 C）；无源/隐藏不做（N03） |
-| 2.3 | 收藏 / 最近 | U51–U53、U38（P6） | `Library/*` | 96 渐变头图「我的收藏」+ 头图内「我喜欢的音乐」；播放全部/随机/搜索/定位；空态；行亮带/定位高亮/滚动记忆；点行开页；最近页行心形常显 | 滚动记忆用 `SceneStorage`/视图状态（不改库）；P6 自动开页影响 `FavoritesUITests`/`DiscoverUITests`/`RecognizeUITests`（P6 例外待核）；验证标题文案用例 |
-| 2.4 | 下载 / 本地库 / 编辑 / 导入 | U55–U60、U38 | `Download/*`、`Import/*`、`LocalLibrary/*` | 96 头图 + 摘要（曲数/时长/体积/路径）+ 歌手胶囊条；行质量行/文件状态点（**先在 DownloadModel/Item 暴露真值，不造第二套**）；工具栏 5 项视觉；编辑/自检/批量写回视觉（封面预览/颜色图例/危险色）；下载音质弹层至少过渡/圆角/遮罩 | 下载/编辑/写回流程 M5 已验 → 只换视觉；左滑/长按/编辑多选用例多；`Apply` 改动影响 `DownloadsUITests`/`ImportMetadataUITests`/`SettingsUITests` |
+| 2.3 | 收藏 / 最近 | U51–U53、U38（P6） | `Library/*` | 96 渐变头图「我的收藏」+ 头图内「我喜欢的音乐」；播放全部/随机/搜索/定位；空态；行亮带/定位高亮/滚动记忆；点行开页（**P6 已落码，`v3/ui-stage2`**）；最近页行心形常显 | 滚动记忆用 `SceneStorage`/视图状态（不改库）；P6 自动开页已改 `FavoritesUITests`（收藏行/搜索行自动开）与 `DiscoverUITests` 严格 helper；保留 `screen.favorites`/`favorites.count`/`playAll`/`shuffle`/`locate`/`search` 标识 |
+| 2.4 | 下载 / 本地库 / 编辑 / 导入 | U55–U60、U38 | `Download/*`、`Import/*`、`LocalLibrary/*` | 96 头图 + 摘要（曲数/时长/体积/路径）+ 歌手胶囊条；行质量行/文件状态点（**先在 DownloadModel/Item 暴露真值，不造第二套**）；工具栏 5 项视觉；编辑/自检/批量写回视觉（封面预览/颜色图例/危险色）；下载音质弹层至少过渡/圆角/遮罩 | 下载/编辑/写回流程 M5 已验 → 只换视觉；左滑/长按/编辑多选用例多；`Apply` 改动影响 `DownloadsUITests`/`ImportMetadataUITests`/`SettingsUITests`；**R4 整行命中区（状态条/勾选圈可点）、R5 跨行连点只留最后一次**；改行高后 `revealRow` 可见带要复核 |
 | 2.5 | 识曲 | U61–U62 | `Recognize/*` | 标题/舞台/结果卡行式（64 封面/徽章/依据）/其他版本/历史视觉；触觉 4 拍；结果入场 spring 0.42/0.86；图标 replace | 保留三拍舞台/Reduce Motion/测试标识；触觉别与 `RecognizeUITests` 的等待撞（只加反馈） |
 | 2.6 | 助眠 / 侧栏 | U23、U63–U64 | `Sleep/*`、`Shell/SidebarOverlay` | 侧栏圆角 20/阴影/纸浮；预设卡 148×78、2 列瓦片 74、52 色块、滑杆、底栏混音条（46 朱砂圆）、音量 sheet 220；触觉/分类切换/按压 | 不改 SleepEngine/资产/仲裁；`SleepUITests` 多；侧栏影响发现页 |
 | 2.7 | 设置 / 关于 / 诊断 | U65–U67、U70 | `Settings/*` | 大标题 34；卡片/开关/危险红/系统确认；关于页/诊断页套旧版视觉；保留 11 组/新开关/说明行 | 保留 `SettingsUITests` 11 组/9 下线项/外观/字号/数据清理断言；危险色别与朱砂混淆 |
@@ -41,7 +41,7 @@
 - D4：共享组件（Tab/Mini/行/心/按钮/弹层）回归不破。
 
 **片级门**
-- F1：老板调参落码 + `JZ_UI_TUNING` 移除；正式包无调参入口/无 `ui-tuning.json` 读写（IPA 字符串/包内核验）。
+- F1：老板调参落码 + `JZ_UI_TUNING` 移除；**正式包实际构建**：无调参入口/面板/保存/导出；`TuningStore` 不读不写盘（`load/save/schedule` 被 `#if` 排除）；`TuningUITests` 正式分支通过；`UITuningFilePersistence` 若仍编译须在证据里标明「无 I/O 副作用、`ui-tuning.json` 字面量允许在包内」——**不以 IPA 字符串不存在验收**（R7）；或彻底用 `JZ_UI_TUNING` 隔离 persistence/panel 后再按包内字符串验收。
 - F2：逻辑测试 ≥ 当前基线 + 新增策略测试；静态闸（含新 UI 闸）；旧线冻结；全量 UI 0 失败 0 skip。
 - F3：6 道 UI 验收门（P14 / 清单 §7）：令牌门、图标/开屏门、动效/反馈门、无障碍门、视觉走查门、出包资源门。
 - F4：证据包 `evidence/v3-UI-S2/`（CI 四绿、simulator 截图、真机截图/录屏、调参前后对照、旧/新并排）+ 独立裁判 PASS。
@@ -75,17 +75,19 @@
 
 ## 4 风险（阶段 2）
 
-1. **P6 自动开页**会改多条 UI 用例：`RecognizeUITests` 5 处「不自动弹」要翻成 true（识曲无例外）；`DiscoverUITests` helper 已兼容但需核对「点行后留在列表」类断言；`FavoritesUITests`/`DownloadsUITests`/`ImportMetadataUITests` 只点心形/编辑态（预计无影响）；`SystemSurfaceUITests` `playFavorites` 保持不自动弹（P6 只在 UI 调用点自动开，不改进 Intent 的 playAll/起播）；先改共享调用点、再按新行为更新预期；每步跑相关用例，最后全量。
+1. **P6 自动开页（已落码，`v3/ui-stage2` run88 验证中）**：改动用例——`RecognizeUITests` 5 处「不自动弹」已翻成 true（识曲无例外）；`DiscoverUITests` `openPlayerAndAssertTitle` 改为**严格等 `player.close`**（不再经 MiniPlayer 兜底）+ 新增「随机不自动开」；`FavoritesUITests` 新增收藏行/搜索行自动开；`DownloadsUITests` 新增已完成行自动开；`ImportMetadataUITests` 仅编辑态（无影响）；`SystemSurfaceUITests` `playFavorites` 走 `shuffleAll` 保持不自动弹；`TuningUITests` 经 mini 打开（无影响）。风险：个别 Discover 用例假设「点行后仍在列表」需按 run88 结果核对。
 2. **Tab 保活**可能让页面 `task/onAppear` 只跑一次（刷新/搜索重入/睡眠路径）→ 需核对各页 `onAppear`/`task(id:)` 语义；风险最高，单独提交 + 单独回滚点；若成本过高，可按老板口径只保「已访问 Tab 的滚动/搜索输入」，详情栈仍用值路由。
 3. **96 头图/大标题**改变各页首屏高度 → 依赖滑动的 UI 用例需核对 `maxSwipes`；只改用例滚动，不改业务断言。
 4. **下载文件状态点**若需 5 态，先在 `DownloadItem`/`DownloadModel` 暴露现有真值（文件缺失/对齐/体积），不造第二套状态；与 G18 单一源一致。
 5. **定位/Toast/滚动记忆**是纯前端状态，但别写进 `LibraryStore` 等真值源；放视图/`SceneStorage`；与 G17/G18/G21/G22 保持绿。
 6. **时间**：全量 UI ~100 分钟/轮；阶段 2 每步先跑门禁/小集（模拟器本地无 Mac）只能靠 CI → 合并提交、减少全量轮次；预期 2–4 轮全量。
-7. **M8-S1 人工段并入新包前**：`tools/dev/device_system_evidence.py`（L223/L1387/L1506）、`tools/dev/scenarios/mtc/M8_SYS_ABOUT.json`（L53）、`M5_SET_A.json`（L55）等仍钉 `2.5.0 (1)`，须更新为正式包版本/构建号（如 `2.5.1 (N)`），否则 M8 重跑脚本自红；同时按 P14-A 把 M8-S1 人工段（Widget/快捷指令/车载/通知/导出诊断/深链/关于页）并入最终包整批重跑。
+7. **裁判 R2/R3/R7/R8/R9/R10/R11/R12 收口（阶段 2/正式包前）**：正式包实际构建+Tuning 正式分支（R2）；`UITuningFilePersistence`/panel 口径或隔离（R7）；Heartbeat 10s（R3，已在 `v3/ui-stage2`）；文档口径（R8）；C6 mini prev/next、C10 导出、C8 4s/逐字/夹取、C7 下滑、C4 角标/`isSelected` 用例（R9）；进度缓冲段、`jzPressSubtle`、`DesignTokens.playerArtist=18`、`RowButton`/`VisualPolicies` 注释、`SplashUITests` 头注释（R10/R11）；probe2–4 日志归档 + launchGate 登记（R12）；R6 恢复默认改按模式/确认；R4 下载行整行命中区；R5 跨行连点全局 pending。
+8. **M8-S1 人工段并入新包前**：`tools/dev/device_system_evidence.py`（L223/L1387/L1506）、`tools/dev/scenarios/mtc/M8_SYS_ABOUT.json`（L53）、`M5_SET_A.json`（L55）等仍钉 `2.5.0 (1)`，须更新为正式包版本/构建号（如 `2.5.1 (N)`），否则 M8 重跑脚本自红；同时按 P14-A 把 M8-S1 人工段（Widget/快捷指令/车载/通知/导出诊断/深链/关于页）并入最终包整批重跑。
 
 ---
 
 ## 5 状态行
 
 - 2026-12-20 16:40：草案写入；等阶段 1 调参反馈 + UI 全量绿。阶段 1 测试包：[`evidence/v3-UI-S1/`](../../evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md)；老板指南：[`v3-UI-test-guide.md`](v3-UI-test-guide.md)。
+- 2026-12-20 19:20：阶段 1 build3（89759f93/run86）gates/logic(rerun)/ipa 绿、UI 119 条进行中；**独立裁判：有条件可交付**（唯一条件 run86 0/0 + 回填 + Tuning 三张截图）；裁判 R4/R5/R6 列阶段 2 首批补丁；R8 文档已修。`v3/ui-stage2`（P6，6fb6ae85）run88 进行中；**其余阶段 2 待 build3 全绿 + 老板调参后开工**。
 - 2026-12-20 17:22：阶段 1 探针 run1（35 条）29 过 / 6 败，根因已收口（下载行 92→约 72、行延迟仅点歌/开页、开屏 AX 折叠、调参面板 contain、歌手 20/进度 4、ReduceMotion 补齐、冷启动深链等开屏）；探针 run2 验证中；run85 全量 UI 仍在跑（build 2 有已知问题，将被 build 3 取代）；独立审查 `evidence/v3-UI-S1/review-stage1.md`、文档回填（需求/FR-TRACE/架构/旧稿）、28 闸+28 考全绿已完成。**阶段 2 仍未开工**；等 build 3 全量绿 + 裁判 + 老板调参 JSON。
