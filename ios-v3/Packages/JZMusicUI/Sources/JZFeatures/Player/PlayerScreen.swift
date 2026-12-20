@@ -40,7 +40,11 @@ struct PlayerScreen: View {
         root
             .overlay(alignment: .bottom) { tuningOverlay }
             .sheet(isPresented: $showsQueue) {
+                // U47/U68：队列弹层形态按旧版（`NowPlayingView.PlayerQueueSheet`）：medium/large + 拖动条 + 纸底。
                 QueueSheet(model: model)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Palette.background)
             }
             .sheet(isPresented: $showsSource) {
                 SourceSheet(model: model)
