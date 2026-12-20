@@ -80,7 +80,8 @@ public enum Palette {
     public static let onAccent = dynamicColor(\.onAccent)
 
     /// 开屏两色固定浅色（与 LaunchScreen 纸底同色；开屏期间强制浅色）。
-    public static let splashPaper = Color(uiColor: UIColor(red: 0.980, green: 0.973, blue: 0.953, alpha: 1))
+    /// 开屏/启动纸底固定浅色：从 `AppearanceTheme.light.background` 派生（不再手抄一份纸色）。
+    public static let splashPaper = fixedColor(AppearanceTheme.light.background)
     public static let splashInk = Color(uiColor: UIColor(red: 0.110, green: 0.106, blue: 0.098, alpha: 1))
 }
 
@@ -92,6 +93,12 @@ public extension AppearanceMode {
         case .dark: return .dark
         }
     }
+}
+
+/// 固定浅色（不随系统/外观变化；开屏纸底用）。
+private func fixedColor(_ color: AppearanceColor) -> Color {
+    Color(uiColor: UIColor(red: CGFloat(color.red), green: CGFloat(color.green),
+                           blue: CGFloat(color.blue), alpha: 1))
 }
 
 private func dynamicColor(_ keyPath: KeyPath<AppearancePalette, AppearanceColor>) -> Color {
