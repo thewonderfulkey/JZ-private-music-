@@ -22,15 +22,18 @@ struct RecognizeResultCard: View {
             HStack(alignment: .top, spacing: Spacing.m) {
                 artwork
                 info
+                Spacer(minLength: Spacing.s)
+                // U61：旧版结果卡把播放键放在行内右侧（play.circle.fill 32 朱砂），不是底部整行胶囊。
+                if result.main != nil {
+                    playButton
+                }
             }
             Text(result.evidence)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("recognize.result.evidence")
-            if result.main != nil {
-                playButton
-            } else {
+            if result.main == nil {
                 noPlayNote
             }
         }
@@ -58,7 +61,7 @@ struct RecognizeResultCard: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                 Text(title)
-                    .font(Typography.sectionTitle)
+                    .font(Typography.body.weight(.semibold))
                     .foregroundStyle(Palette.primaryText)
                     .lineLimit(2)
                     .accessibilityIdentifier("recognize.result.title")
@@ -102,20 +105,13 @@ struct RecognizeResultCard: View {
 
     private var playButton: some View {
         Button(action: onPlay) {
-            HStack(spacing: Spacing.s) {
-                Image(systemName: "play.circle.fill")
-                    .font(Typography.body)
-                Text(RecognizeCopy.playAccessibility)
-                    .font(Typography.subtitle.weight(.semibold))
-            }
-            .foregroundStyle(Palette.onAccent)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.m)
-            .background(Palette.accentFill)
-            .clipShape(Capsule())
-            .contentShape(Capsule())
+            Image(systemName: "play.circle.fill")
+                .font(Typography.cardPlaySymbol)
+                .foregroundStyle(Palette.accent)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(RecognizeCopy.playAccessibility)
         .accessibilityIdentifier("recognize.result.play")
     }
@@ -141,5 +137,5 @@ struct RecognizeResultCard: View {
 }
 
 private enum RecognizeCardStyle {
-    static let artworkSide: CGFloat = 72
+    static let artworkSide: CGFloat = 64
 }

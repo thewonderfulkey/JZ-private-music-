@@ -54,6 +54,8 @@ public enum Typography {
     public static let tabIcon = Font.system(size: 19, weight: .regular)
     public static let heroSymbol = Font.system(size: 40, weight: .light)
     public static let largeSymbol = Font.system(size: 34, weight: .light)
+    /// 识曲结果卡的行内播放圆键（U61；旧版 `RecognizeView` play.circle.fill 32pt regular）。
+    public static let cardPlaySymbol = Font.system(size: 32, weight: .regular)
     public static let tabSymbol = Font.system(size: 44, weight: .light)
     // 播放页/歌词旧令牌（调参模式用 `TuningFont` 读 `PlayerVisualTuning` / `LyricVisualTuning`；保留给未迁移点位）
     // 注意：播放页当前走 `PlayerVisualTuning`（歌名 28 / 歌手 20）；这两个常量当前无调用点，数值按旧版实际保留（20 不是 18）。
