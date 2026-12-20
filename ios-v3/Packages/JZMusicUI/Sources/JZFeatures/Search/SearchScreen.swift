@@ -15,6 +15,7 @@ public struct SearchScreen: View {
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
 
     @State private var locator = JZListLocator()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(model: SearchModel,
                 favorites: FavoriteModel,
@@ -46,6 +47,11 @@ public struct SearchScreen: View {
             .background(Palette.background.ignoresSafeArea())
             // U53：定位失败 Toast 1.8s（旧版 SongLocator.flashToast）。
             .jzToast(locator.toast)
+            // U16：联想浮层弹出/收起（旧版 0.34/0.90；Reduce Motion 只淡）。
+            .animation(reduceMotion ? .easeOut(duration: MotionPolicies.reduceMotionFade)
+                                    : .spring(response: MotionPolicies.suggestionPopResponse,
+                                              dampingFraction: MotionPolicies.suggestionPopDamping),
+                       value: model.suggestions.count)
         }
         .navigationTitle("搜索")
         .navigationBarTitleDisplayMode(.inline)
@@ -175,6 +181,7 @@ public struct SearchScreen: View {
             .padding(.horizontal, Spacing.m)
             .padding(.top, Spacing.xs)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
         }
     }
 

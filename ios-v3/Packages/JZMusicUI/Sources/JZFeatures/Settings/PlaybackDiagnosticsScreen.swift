@@ -35,6 +35,7 @@ public struct PlaybackDiagnosticsScreen: View {
                 .accessibilityIdentifier("screen.playbackDiagnostics")
             Text("记录条数 \(model.entryCount) 条")
                 .font(Typography.body)
+                .monospacedDigit()
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("diagnostics.count")
             Text("上次启动停在：\(model.lastLaunchText)")

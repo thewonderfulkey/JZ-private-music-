@@ -56,6 +56,7 @@ public struct AboutScreen: View {
                 .accessibilityIdentifier("screen.about")
             Text("版本 \(model.appVersion.display)")
                 .font(Typography.caption)
+                .monospacedDigit()
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("about.version")
         }

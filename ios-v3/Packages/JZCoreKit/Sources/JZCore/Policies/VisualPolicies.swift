@@ -38,6 +38,9 @@ public enum MotionPolicies {
     /// 识曲舞台图标切换（旧版 `Tokens.Motion.stagePop` 0.34/0.62）。
     public static let recognizeStagePopResponse: Double = 0.34
     public static let recognizeStagePopDamping: Double = 0.62
+    /// 搜索联想浮层弹出（U16；旧版 `Tokens.Motion` 0.34/0.90）。
+    public static let suggestionPopResponse: Double = 0.34
+    public static let suggestionPopDamping: Double = 0.90
     public static let panelSwapResponse: Double = 0.34
     public static let panelSwapDamping: Double = 0.90
     public static let lyricAdvanceResponse: Double = 0.28
