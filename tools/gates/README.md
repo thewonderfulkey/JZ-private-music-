@@ -3,7 +3,7 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，现共 25 道闸。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，现共 28 道闸。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 > G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
@@ -44,6 +44,9 @@
 | G27 | 音频 owner / NowPlaying | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（R1 全仓 conformance/构造/registerYielder 调用；R2 全仓 AVAudioSession + setCategory/setActive；R3 全仓 NowPlaying 类型/构造/conformance/MP + 反模式，Features 禁 NowPlayingPort/NowPlayingCenter；R4 全仓 AudioOwner 作用域 + capture 调用 + SleepEngine/Features 禁 AudioSessionPort） | FR-PLAY-014 / FR-SLEEP-006/007 / FR-REC-002 / FR-PLAY-009 / NFR-ARCH-001 / NFR-ARCH-002 / NFR-ARCH-005 |
 | G28 | 系统面单一源 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`、`ios-v3/Widget/**`、`ios-v3/**/*.entitlements`、`App/Resources/Info.plist`、`Widget/Info.plist`、`JZMusicHelper.xcodeproj/project.pbxproj`（Tests/UITests 不扫；R1 Intent 文件；R2 Inbox 5 文件 + AppDelegate/Router；R3 Widget + 池全仓 + pbxproj Widget target；R4 配置 + Sources/App/Widget；R5 Info.plist/AppLink + 全仓 `jzmusic://`/`onOpenURL`；R6 Car 全仓 + App 组合根） | FR-SYS-003 / FR-SYS-004 / FR-SYS-005 / FR-APP-012 / FR-MULTI-001 / FR-MULTI-005 / NFR-ARCH-001 / NFR-ARCH-002 / NFR-ARCH-005 |
 | G29 | 导出诊断约束 | `ios-v3/Packages/*/Sources/**`、`ios-v3/App/**`（Tests/UITests 不扫；R1 marker 只看 2 个允许文件；R2 `DiagnosticsExportBuilder*.swift`；R3 `DiagnosticsExport*.swift` + `ExportPolicies.swift`；R4 `exportDiagnostics(` 声明/调用 + `about.*`/`settings.*` 标识 + `DiagnosticsExport*` 收藏/`Data/` + 全仓误导文案） | FR-MULTI-004 / FR-DATA-007 / FR-MULTI-002 / FR-SET-011 / NFR-ARCH-001 / NFR-ARCH-005 |
+| G30 | UI 资源门（图标/启动屏/Info） | `ios-v3/App/Resources/{Assets.xcassets,LaunchScreen.storyboard,Info.plist}`、`project.pbxproj`（AppIcon 1024 RGB 无 alpha；LaunchScreen 纯纸底 LaunchPaper 无 imageView；Info 用 UILaunchStoryboardName 无空 UILaunchScreen；pbxproj Resources 挂上） | U01–U04 / P3 / P4 / P14 图标开屏门 |
+| G31 | 调参隔离门（JZ_UI_TUNING） | `JZMusicUI/Package.swift`、`PlayerTopBar.swift`、`PlayerScreen.swift`、`TuningStore.swift`、其它 `Package.swift`/`*.xcconfig`/`project.pbxproj`/`App/*.swift`（define 只许 0 或 2 且落在 JZUI/JZFeatures；入口/面板/读写盘都在 `#if JZ_UI_TUNING`；其它位置不得出现开关） | P14 调参包先行 / C10 / 正式包隔离 |
+| G32 | 主色单源门（朱砂/AccentColor/根 tint） | `AppearancePolicies.swift`、`AccentColor.colorset`、`DesignTokens.swift`、`RootShellView.swift`、`JZMusicUI/Sources/**`（浅色朱砂 red 最大；accent==accentFill；AccentColor 明暗与主题一致；Palette 动态取色；根 `.tint(Palette.accent)`；无旧青绿） | U05/U06 / P1 / NFR-UI-005 / P14 令牌门 |
 
 统一输出格式：`path:line: [Gxx] message`；统一退出码：`0` = 绿，`1` = 红，`2` = 闸无法执行。
 
@@ -614,6 +617,32 @@ python tools/gates/g29_diagnostics_export_test.py
   - R3 只认 `5_000_000` 与 `5 * 1024 * 1024` 两种写法（`5000000` 不带下划线抓不到，但 Builder 必须引 `ExportPolicies.maxDiagnosticsBytes` 兜底）；`"诊断"` 只禁精确串与含 `诊断/` 的串，写成 `"诊" + "断"` 或拼接抓不到；`"diagnostics-"` 靠「前缀+文件名形态」判，错误 token（`diagnostics-too-large`/`diagnostics-export`）放行，若错误 token 起成 `diagnostics-foo.json` 会误红（有意从严，改 token 名）；`ExportPolicies.swift` 的值按字面解析，表达式/常量引用（`maxDiagnosticsBytes = 5 * 1000 * 1000`）会报缺定义（有意：单一源写清字面量）；
   - R4 只认 `exportDiagnostics(` 的声明/调用形态与 `about.exportDiagnostics` 标识字面量：`about.exportDiagnostics.result` 的 `.result` 只作为必需标识检查，不限制结果提示的实现方式；`settings.exportFavorites`/`settings.exportNote` 只禁在 `SettingsSectionStorage.swift` 之外出现（测试不扫）；`DiagnosticsExport*` 读收藏的其它路径（`library.favorites` 直接读存储、`FileStore.read` 收藏文件）抓不到（注入闭包是结构解，单测 `DiagnosticsExporterTests` 钉）；「诊断备份」只认两个连续词形（`诊断备份`/`备份诊断`），「诊断不是备份」「不做备份同步」不误伤；
   - raw string（`#"..."#`）与正则字面量不做完整 Swift 词法（同 `gate_util` 口径）；闸只认文本，不区分 `#if DEBUG` / Release 分支（与既有闸同口径）。
+
+## G30 UI 资源门（2026-12-20；UI 对齐片）
+
+- **抓什么**：App 图标空壳/带 alpha/尺寸不对、LaunchScreen 缺失/不是纸底/带耳机图、Info 还留空 `UILaunchScreen`、pbxproj 没把 storyboard 挂进 Resources —— 这些都是「编译绿、真机才看到空图标/先黑屏」的坑。
+- **口径**：AppIcon PNG 必须 1024×1024 且 color_type=2（RGB 无 alpha）；`LaunchScreen.storyboard` 必须有 `launchScreen="YES"` + `name="LaunchPaper"` + 无 `<imageView>`；`LaunchPaper` 固定浅色 = 纸 0.980/0.973/0.953 且不得带 dark；Info `UILaunchStoryboardName(+~ipad)=LaunchScreen`、无 `UILaunchScreen`；pbxproj 含 `LaunchScreen.storyboard in Resources`。
+- **考试**：`g30_ui_assets_test.py`（绿：齐全；红：alpha 图标/尺寸错/缺文件/空 Contents/带 imageView/缺 storyboard/缺 LaunchPaper/LaunchPaper 带 dark 或非纸色/pbxproj 漏挂/Info 缺 ipad/留空 UILaunchScreen）。
+- **真实仓库**：`g30_ui_assets.py --root .` 绿；`run_all.py` 28+28 全绿（2026-12-20 16:50 本机实测，125.2s）。
+
+## G31 调参隔离门（2026-12-20；UI 对齐片）
+
+- **抓什么**：`JZ_UI_TUNING` 测试包开关扩散到别的包/App target/xcconfig/pbxproj；入口或面板漏 `#if`；正式态 `isEnabled` 不为 false；`scheduleSave`/`saveNow`/`loadIfNeeded` 漏隔离（正式包仍读写 `ui-tuning.json`）。
+- **口径**：`JZMusicUI/Package.swift` 的 `.define("JZ_UI_TUNING")` 只能 0（正式）或 2（测试包，JZUI/JZFeatures 各一）；其它 Package/xcconfig/pbxproj/App 源码不得出现；`player.tuning` 只在 `#if JZ_UI_TUNING` 内；`PlayerTuningOverlay` 只在 `#if` 内；`TuningStore` 的 `isEnabled` 必须 `#if → true / #else → false`，三个读写盘函数体必须包在 `#if` 里。
+- **考试**：`g31_tuning_isolation_test.py`（绿：测试包态 2 define、正式态 0 define；红：只开 1 个/其它包/xcconfig/pbxproj/App 引用/入口漏 guard/面板漏 guard/isEnabled 恒 true/saveNow 未包 flag）。
+- **真实仓库**：当前为测试包态（2 处 define）绿；正式包前移除两处 `.define` 后应为正式态 0 处，再跑 G31 确认。
+
+## G32 主色单源门（2026-12-20；UI 对齐片）
+
+- **抓什么**：浅色主色退回青绿；`accent` 与 `accentFill` 两套；`AccentColor` 单值或与 `AppearanceTheme` 不一致（深色下系统控件/自绘控件两套主色）；`Palette` 写死主色；根层漏 `.tint(Palette.accent)`；源码残留旧青绿。
+- **口径**：`AppearanceTheme.light/dark` 的 accent 必须 red 最大、accent==accentFill；`AccentColor.colorset` 必须有 light/dark 两值且与主题值一致（±0.002）；`DesignTokens.swift` 必须含 `AppearanceTheme.palette` 与 `dynamicColor(\.accent)`；`RootShellView.swift` 必须有 `.tint(Palette.accent)`；JZMusicUI 源码不得含 `338C7A`/`297869`。
+- **考试**：`g32_accent_single_source_test.py`（绿：齐全；红：AccentColor 单值/不一致/浅色青绿/accent≠accentFill/无根 tint/Palette 写死/旧青绿残留）。
+- **真实仓库**：`g32_accent_single_source.py --root .` 绿。
+
+## 28 闸 + 28 考试实跑记录（2026-12-20；UI 对齐片新增 G30–G32）
+
+- `run_all.py`：**28 道闸 + 28 场考试全绿（56 项），125.2s**（2026-12-20 16:50 本机 Windows `py -3.14` 实测）。G30/G31/G32 各 1 闸 + 1 考试；G31 当前输出「测试包态（2 处 define；正式包前移除）」。
+- G30/G31/G32 的考试红绿样本见各自 `*_test.py`；G30 真实仓库检查 AppIcon/LaunchScreen/LaunchPaper/Info/pbxproj；G31 真实仓库检查 switch 范围与 guard；G32 真实仓库检查朱砂/明暗/根 tint。
 
 ## 25 闸 + 25 考试实跑记录（2026-12-19）
 
