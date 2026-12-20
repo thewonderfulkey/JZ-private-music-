@@ -62,6 +62,23 @@ CI 产物：
 - 截图：`simulator-build2/evidence-v3-shots/`（`01-launch` 浅色发现、`player-cover`、`player-lyrics`、`discover/*`、`heartbeat/*`、`recognize/*`、`sleep/*`、`system/*`）；**Tuning/开屏截图因 build2 用例失败未产出**，build3 全绿后补。已人工看过 `01-launch`/`player-cover`/`player-lyrics`/`about`/`dark-s2`/`sleep`：纸墨朱砂、深色播放页、歌词居中/55%、MiniPlayer 4 键、底栏胶囊/角标、关于页均符合预期（build2 为 18/3 默认值；build3 为 20/4）。
 - 说明：run85 构建为 **build 2**（0fb8ecfe，25 闸+25 考）；**build 3**（修正包，含 G30–G32 → 28 闸+28 考、119 条 UI、上述修复）待 probe4 后推送重跑。
 
+### 1.4.1 独立审查（`review-stage1.md`，对 build 2）Top 风险 → build 3 收口对照
+
+| 审查项 | build 3 处置 | 验证 |
+|---|---|---|
+| ① 行 0.30s 延迟套到编辑/重试 | `JZRowButton.delaysAction`：仅点歌/开页延迟；`DownloadRow` 仅非编辑且已完成行延迟；编辑选中/失败重试/重下立即 | probe2 `testEditModeMultiDelete…` 过、`ImportMetadata` 批量写回过；probe4 13/13 |
+| ② 调参链（面板子控件 + 正式包用例） | 面板 `.accessibilityElement(children: .contain)`；`TuningUITests` 正式包自动转「无入口/面板/保存/导出」正向断言（不 skip） | probe2/3/4 `TuningUITests` 过；G31 隔离开关 |
+| ③ P7 双击歌词/黑底虚报 | **未做，改文档**：阶段 1 仅封面双击 + 顶栏「封面」/快捷/歌词 meta 双击；歌词区/黑底双击列阶段 2 | FR-TRACE P7/P12/U43、指南、计划 C7/§6 一致 |
+| ④ 触觉 6/11 | **如实降级**：阶段 1 接 Tab/收藏/播放暂停/切歌/模式/歌词跳句/进度拖动/迷你条；刷新/识曲/助眠/下载开始列阶段 2 | 指南/C5/FR-TRACE P8 口径一致 |
+| ⑤ Reduce Motion 未覆盖 Player/收藏/控制 | `panelSwap`/下滑回弹/快捷心跳/模式播放键 replace/`FavoriteButton` symbolEffect 全部 gate | 代码 + probe2/3/4 无回归；NFR-UI-004 更新 |
+| ⑥ 角标漏 resolving/awaiting/verifying | `activeCount = items.filter { $0.status.isActive }.count`（与「进行中」分组同源） | 代码；无专门 UI 角标用例（登记） |
+| ⑦ 冷启动 `/player` 盖在开屏上 | `launchGate` = 启动任务 + 开屏结束双条件；`noteLaunchTasksFinished`/`noteSplashFinished`；`JZ_SKIP_SPLASH` 立即记开屏完成 | 新增 `SplashUITests.testColdStartPlayerDeepLinkWaitsForSplash`，probe2/3 过 |
+| ⑧ 默认值漂移（歌手 18 / 进度 3 / 封面 337） | 歌手 **20**（旧 `title3.medium`）、进度轨 **4pt**（旧 `progressBar height:4`）、封面 ≈287（旧实测 ≈272）；`VisualPoliciesTests` 重钉；C7/指南/FR-TRACE 同步；行亮带改注「主文字色（旧版 `Color.primary`，非朱砂）」 | 单测 1530/0；probe2 Player 5/5；对照图 |
+| ⑨ 按压覆盖不全 + 左滑继承根样式 | 左滑三按钮显式 `.buttonStyle(.automatic)`（旧版同款）；根 `.jzPress` 保留（旧版根 `.press` 同思路）；112 处 `.plain` 逐屏阶段 2 如实登记 | probe3 剩 2 条左滑 → probe4 13/13 全过 |
+| ⑩ 文档/证据超前或过期 | G30–G32 已落码；run86 28+28；S1 索引区分 build2/build3；phase2 状态更新；M8 版本 pin 列入阶段 2 风险 | run86 gates success；本索引 §1 |
+| ⑪ 低项 | `Palette.splashPaper` 从 `AppearanceTheme.light.background` 派生；SongRow 平台/时长朗读、QuickActions「已收藏」→「取消收藏」、调参 JSON 重复编码列阶段 2/落码时处理 | 代码/文档 |
+| 探针新增发现 | 下载行总高 92→约 72；`DownloadsUITests.revealRow` 滚到可点可见带（List 预取行）；导入菜单等 `isHittable`；B 站第 5 行先 `reveal`（行高 72）；开屏不可读在 XCUITest 只能验不可点（源码保留 `accessibilityHidden`+AX 折叠；真机 VoiceOver 待验） | probe1→4；run85 8 败→build3 |
+
 ### 1.4 旧/新对照图（run85 截图；`compare-stage1/`，由 `tools/dev/ui_shots_compare.py` 生成）
 
 - `01-播放页封面.png`：旧 2.4.229 vs v3（build2）。对齐良好——深色沉浸、封面约 271pt（402×874 屏；旧约 272）、歌名 28/歌手（build2 18 → build3 20）、4 快捷、白 64 圆、模式/队列带文字、提示/事实胶囊；差异：demo 无封面→背景纯暗（真机有封面时走模糊背景）、顶栏多调参图标（测试包限定）、build2 进度 3pt（build3 4pt）。
