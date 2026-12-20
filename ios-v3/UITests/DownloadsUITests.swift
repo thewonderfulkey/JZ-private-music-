@@ -138,10 +138,11 @@ final class DownloadsUITests: XCTestCase {
         // 1) 点已完成行的状态文字（「已完成 · …」）→ 与主行同一动作：起播并自动开播放页。
         let target = revealRow("温柔")
         XCTAssertTrue(target.waitForExistence(timeout: 10), "没有温柔行")
+        // 状态行文案是 FailureCopy.downloadDone =「下载完成」（分组标题才叫「已完成」）；run89 红在这条断言写错文案。
         let status = app.staticTexts.matching(
             NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
-                        "downloads.row.status", "已完成")).firstMatch
-        XCTAssertTrue(status.waitForExistence(timeout: 8), "找不到「已完成」状态条")
+                        "downloads.row.status", "下载完成")).firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 8), "找不到「下载完成」状态条")
         status.tap()
         XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 12),
                       "点已完成行状态条应自动打开播放页（R4/P6）")
