@@ -13,10 +13,10 @@
 | 分支 | `v3/m5-library` |
 | 被验 commit | `89759f93`（= 修正代码 `5e1611f5` + 证据/文档；run #86） |
 | CI run | **#86** https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50613681050 |
-| gates | ⏳/待回填（本地 `run_all.py` **28 闸 + 28 考试** 全绿 117.6s；pbxproj 132 对象/3 target） |
-| logic | ⏳/待回填（本地 `swift test` **1530/0**；预期） |
-| ipa | ⏳/待回填（版本 **2.5.1 build 3**；抓取后填文件名/sha） |
-| simulator | ⏳ **119 条 UI**（~100 分钟）；回填后写结果；探针 run4 已 13/13 过 |
+| gates | ✅ success（静态闸 **28 + 考 28** + pbxproj + 旧线冻结） |
+| logic | ✅ success（rerun 通过；JZCoreKit **1530 / 0**；首次因 `HeartbeatEngineTests.testFallbackListOrderKeepsNoticeAndDoesNotAdoptSeed` 慢机抖动 4s 超时失败，已把该用例 wait 加到 10s 进后续包） |
+| ipa | ✅ success（Release 未签名；版本 **2.5.1 build 3**；`JZ-Music-v2.5.1-89759f9-r86-ios-unsigned.ipa`，5,789,927 bytes，sha256 `6e1b3e45…489c3e`；包内核验：版本/LaunchScreen/图标/调参字符串/无 imageView 通过） |
+| simulator | ⏳ in_progress（**119 条 UI**，~100 分钟；回填后写结果；探针 run4 已 13/13 过） |
 | 历史 run #85（build 2） | gates/logic/ipa 绿；UI **118 条 / 8 败**（见 §1.3）；IPA 作废留档 |
 
 CI 产物：
