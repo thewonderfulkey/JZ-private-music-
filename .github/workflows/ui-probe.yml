@@ -1,6 +1,6 @@
 name: UI probe（高风险 UI 子集，仅 probe/** 分支）
 
-# 临时快速探针：不替代 iOS v3 全量回归；只跑阶段 1 最高风险的 UI 套件（约 35 条），
+# 临时快速探针：不替代 iOS v3 全量回归；run3：只跑本轮改动的 4 个套件（约 17 条），
 # 让主分支 run 85 全量 118 条还在跑时先拿到早期信号。不合并进 v3/**；用完即弃。
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           set -e
           grep -q "BUILD SUCCEEDED" build/probe-build.log
 
-      - name: UI 子集（五 Tab / 播放页 / 收藏 / 下载 / 导入 / 心动 / 开屏 / 调参）
+      - name: UI 子集（下载 / 导入 / 开屏 / 调参 — probe run3）
         run: |
           set -euo pipefail
           set +e
@@ -52,12 +52,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$DEV" \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            -only-testing:JZMusicHelperUITests/JZMusicHelperUITests \
-            -only-testing:JZMusicHelperUITests/PlayerUITests \
-            -only-testing:JZMusicHelperUITests/FavoritesUITests \
             -only-testing:JZMusicHelperUITests/DownloadsUITests \
             -only-testing:JZMusicHelperUITests/ImportMetadataUITests \
-            -only-testing:JZMusicHelperUITests/HeartbeatUITests \
             -only-testing:JZMusicHelperUITests/SplashUITests \
             -only-testing:JZMusicHelperUITests/TuningUITests \
             2>&1 | tee build/probe-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"

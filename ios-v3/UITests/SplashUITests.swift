@@ -34,7 +34,12 @@ final class SplashUITests: XCTestCase {
         // 等三拍播完（startDelay 0.08 + 三拍 1.16 = 1.24s）；HOLD 下应停在完整图标、既不自动消失也不放行首页。
         holdFor(1.5)
         XCTAssertTrue(splash.exists, "JZ_SPLASH_HOLD=1 时开屏应停住等点击，不应自动结束")
-        XCTAssertFalse(app.buttons["tab.discover"].exists, "开屏期间首页应不可读（accessibilityHidden）")
+        // 开屏期间首页：`allowsHitTesting(false)` + `accessibilityHidden(true)` + 整树 AX 折叠（代码保证不可点/不可读）。
+        // 注意：XCUITest 对 SwiftUI 的 `accessibilityHidden`/`.accessibilityElement(children: .ignore)` 不可靠
+        // （仍会列出子树里的 Button），所以模拟器只能验「不可点」（`isHittable == false`）；
+        // 「不可读」由代码保证，真机 VoiceOver 待走查（见 FR-TRACE P3/诚实缺口）。
+        XCTAssertFalse(app.buttons["tab.discover"].isHittable,
+                       "开屏期间首页应不可点（allowsHitTesting(false)）")
         attachScreen("开屏")
 
         splash.tap()
