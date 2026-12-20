@@ -1195,10 +1195,9 @@ final class DiscoverUITests: XCTestCase {
 
     func testBilibiliModuleDisplayIdentityAndQueue() {
         launch()
-        _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 36)
+        // B 站模块在分页后首页最底部：从顶部小步扫到 viewAll 可点（不用整屏甩动，避免懒加载瞬态竞态）。
         let viewAll = element("discover.viewAll.bilibiliChart")
-        XCTAssertTrue(viewAll.exists, "发现页没有 B 站榜查看全部入口")
-        XCTAssertTrue(reveal(viewAll, maxSwipes: 10), "B 站榜查看全部滚不到可见区域")
+        XCTAssertTrue(scrollFromTopToHittable(viewAll), "发现页没有 B 站榜查看全部入口（或滚不到可见区）")
         XCTAssertTrue(waitForText(containing: "Bilibili全站音乐榜", timeout: 10), "发现页没有 B 站榜标题")
         XCTAssertTrue(waitForText(containing: "第234期 · 每周五更新", timeout: 10),
                       "B 站模块副标题应为「第234期 · 每周五更新」（不写死/不造假）")
@@ -1572,13 +1571,7 @@ final class DiscoverUITests: XCTestCase {
     func testBilibiliPageFailureRetries() {
         // Home 由缓存渲染（有 B 站查看全部）；整页端点首次 chart 失败 → 失败态+重试 → 重试成功。
         launch(["JZ_DISCOVER_CACHED": "1", "JZ_DISCOVER_FAIL_ONCE": "biliChart"])
-        let viewAll = element("discover.viewAll.bilibiliChart")
-        if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 36)
-        }
-        XCTAssertTrue(viewAll.exists, "缓存场景发现页没有 B 站查看全部入口")
-        revealAndTap(viewAll, maxSwipes: 18)
-        XCTAssertTrue(element("screen.biliChart").waitForExistence(timeout: 15), "B 站整页没打开")
+        openBilibiliPage()
         let failure = element("discover.bili.failure")
         XCTAssertTrue(failure.waitForExistence(timeout: 20), "B 站整页首次失败应显示失败态")
         XCTAssertTrue(failure.label.contains("网络不可用"),
@@ -2016,12 +2009,27 @@ final class DiscoverUITests: XCTestCase {
         return target
     }
 
-    /// 懒加载列表里刚闪进 AX 树的元素可能在一次快照后就滚出/卸载（probe run7：B 站 viewAll 查到一次、
-    /// 测试断言时又没了）。等到连续两次短间隔都还存在才当「找到了」。
+    /// 懒加载列表里刚闪进 AX 树的元素可能在一次快照后就滚出/卸载（probe run7 / run99：B 站 viewAll 查到一次、
+    /// 测试断言时又没了）。等整屏甩动的惯性滚停（0.8s）后再确认还在，才算「找到了」。
     private func homeStableExists(_ target: XCUIElement) -> Bool {
         guard target.exists else { return false }
-        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.30))
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
         return target.exists
+    }
+
+    /// 从首页顶部**小步**向下扫到目标可点（只用 `exists && isHittable`，不读 frame、不用整屏甩动）。
+    ///
+    /// B 站模块在分页后首页最底部：整屏甩动会让懒加载的 `discover.viewAll.bilibiliChart` 瞬态进树又卸载，
+    /// 造成「exists 为真 → 读 frame / 再查时已无」的竞态（probe run5 / run7 / run99 两次红都在这里）。
+    /// 小步扫描没有惯性：目标一进入可点状态就停下，调用方立刻点它。调用前须在首页顶部（B 站相关用例都在
+    /// `launch()` 之后立即调用）。
+    private func scrollFromTopToHittable(_ target: XCUIElement, maxSteps: Int = 34) -> Bool {
+        if target.exists && target.isHittable { return true }
+        for _ in 0..<maxSteps {
+            smallDrag(up: true)
+            if target.exists && target.isHittable { return true }
+        }
+        return target.exists && target.isHittable
     }
 
     /// 小步拖动把目标滚进可见带（每次约 1/8 屏）：`app.swipeUp()` 是快速甩动，一次能越过好几行；
@@ -2574,12 +2582,12 @@ final class DiscoverUITests: XCTestCase {
 
     /// 打开 B 站整页：滚到模块「查看全部」→ 点 → 等 `screen.biliChart`。
     private func openBilibiliPage(file: StaticString = #filePath, line: UInt = #line) {
+        // 调用方都在 `launch()` 后立即调用（首页在顶部）。B 站 viewAll 在分页后首页最底部：
+        // 整屏甩动会把它瞬态带过又卸载（exists/frame 竞态）；改为小步扫到可点再点。
         let viewAll = element("discover.viewAll.bilibiliChart")
-        if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.bilibiliChart", maxSwipes: 32)
-        }
-        XCTAssertTrue(viewAll.exists, "发现页没有 B 站榜查看全部入口", file: file, line: line)
-        revealAndTap(viewAll, maxSwipes: 18)
+        XCTAssertTrue(scrollFromTopToHittable(viewAll), "发现页没有 B 站榜查看全部入口（或滚不到可见区）",
+                      file: file, line: line)
+        viewAll.tap()
         XCTAssertTrue(element("screen.biliChart").waitForExistence(timeout: 15),
                       "B 站榜整页没打开", file: file, line: line)
     }
