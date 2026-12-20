@@ -14,7 +14,7 @@
 | gates | ✅ success（静态闸 25 + 考试 25 + pbxproj + 旧线冻结） |
 | logic | ✅ success（JZCoreKit **1530 tests / 0 failures**，基线 1530） |
 | ipa | ✅ success（Release 未签名；版本 2.5.1 build 2；嵌入校验过） |
-| simulator | ⏳ in_progress（全量 UI 118 条，约 90–100 分钟；结果回来后回填本节与 §4） |
+| simulator | ❌ failure（全量 UI **118 条 / 8 败 / 0 跳过**，5548s；失败与根因见 §1.3；`simulator/` 已抓取：72 文件含截图/日志） |
 | 首次失败记录 | run #84 `d54c808a` ipa/simulator 编译失败：`Typography.subheadline`（应为 `subtitle`）、`UIFont.TextStyle.caption`（应为 `.caption1`）；已在 #85 修复并验证 ipa 绿 |
 
 CI 产物：
@@ -44,7 +44,29 @@ CI 产物：
 - **剩余 3 败**：
   1. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup`（左滑没有重试按钮）＋ `testSwipeDeleteCompletedRow`（左滑没有删除按钮）：**根因在测试辅助 `revealRow` 只等 `exists`**；SwiftUI `List` 会预取屏外行（树里存在但中心在屏幕外/被迷你条挡），`swipeLeft()` 落空——**不是左滑功能坏**（编辑多选/删除已过）。修：`revealRow` 改为滚到 `isHittable` 且 `midY` 在可见带（`250...app.height-180`）。
   2. `SplashUITests.testSplashHoldsUntilTapped`（开屏期间首页应不可读）：XCUITest 对 SwiftUI 的 `accessibilityHidden`/`.accessibilityElement(children: .ignore)` **隐藏树不敏感**（已知限制；仍列出 `tab.discover`）。代码侧保留 `allowsHitTesting(false)` + `accessibilityHidden` + 整树 AX 折叠；模拟器测试改验 **`tab.discover.isHittable == false`（不可点）**；「不可读」真机 VoiceOver 待走查（文档/FR-TRACE 如实标注，不把模拟器写成已验不可读）。
-- **探针 run 3**（`probe/ui-stage1` 3f85e280；只跑 Downloads/ImportMetadata/Splash/Tuning 4 套件 ~17 条）验证上述两处修；结果见 `ci/probe-run3.log`（回填时更新）。
+- **探针 run 3**（`probe/ui-stage1` 3f85e280；17 条）：**15 过 / 2 败**——`SplashUITests` 3/3 全过（hold 改验不可点、冷启动深链、skip）、`TuningUITests` 过、`ImportMetadataUITests` 5/5 过、`DownloadsUITests` 6/8（剩 2 条左滑）。→ 左滑仍在（测试已滚到可见带），根因改判为 **根层 `.buttonStyle(.jzPress)` 传进 `swipeActions`**：旧版 `DownloadsTabView` 的 swipe 按钮逐个显式 `.buttonStyle(.automatic)`（旧 `RootTabView` 同样有根 `.press`）。修：`DownloadRow.swipeActions` 三个按钮加 `.buttonStyle(.automatic)`；probe run 4（只跑 Downloads/ImportMetadata 13 条）验证中。
+
+### 1.3 run #85 全量 UI（118 条 / 8 败）结果与归因
+
+- 通过：**110 条**；`DiscoverUITests` 36/37、`SettingsUITests` 11/11、`SleepUITests` 12/12、`RecognizeUITests` 12/12、`SearchFocusUITests` 3/3、`SystemSurfaceUITests` 8/8、`PlayerUITests` 5/5、`FavoritesUITests` 5/5、`HeartbeatUITests` 8/8、`JZMusicHelperUITests` 1/1、`ImportMetadataUITests` 3/5、`DownloadsUITests` 5/8、`SplashUITests` 1/2、`TuningUITests` 0/1。
+- 8 败（全部为**测试假设/已知探针问题/布局**，非底层逻辑回归）：
+  1. `DiscoverUITests.testBilibiliUnresolvedSeedKeepsRowAndMessage`（「找不到 B 站第 5 行」）：行高 52→72 后第 5 行在首屏外；测试原来不滚动就 `waitForExistence`。修：先 `reveal(fifth, maxSwipes: 8)` 再断言/点（`5e1611f5`）。
+  2. `DownloadsUITests.testEditModeMultiDeleteNeedsConfirm`：下载行总高 92 → 编辑态目标行出视野（探针 run1 已定位，`3c44ce78` 收窄为约 72 + `delaysAction`；probe2 已过）。
+  3. `DownloadsUITests.testRetryFailedRowLeavesFailedGroup` + `testSwipeDeleteCompletedRow`：左滑按钮继承根 `.jzPress`（旧版显式 `.automatic`）；修 `5e1611f5`，probe4 验证中。
+  4. `ImportMetadataUITests.testBatchWritebackEntryOpensSheetAndShowsReport`：同下载行高度/延迟（probe2 已过）。
+  5. `ImportMetadataUITests.testClosingImportSheetReturnsToDownloadsPage`：iOS 27 Menu 项在弹出完成前已出现在 AX 树（`downloads.import` 屏外 frame）→ `tap()` 报 `Failed to scroll to visible`；修：`openMoreMenu` 等 `downloads.import.isHittable`、`tapMenuEntry` 等可点再点（`5e1611f5`；probe4 验证中）。
+  6. `SplashUITests.testSplashHoldsUntilTapped`：XCUITest 对 SwiftUI 隐藏树不敏感（见 §1.2）；测试改验不可点（`81ff2627`；probe3 已过）。
+  7. `TuningUITests.testTuningPanel...`：面板缺 `.contain`（探针 run1 已定位，`3ea9688b`；probe2 已过）。
+- 截图：`simulator/evidence-v3-shots/`（`01-launch` 浅色发现、`player-cover`、`player-lyrics`、`discover/*`、`heartbeat/*`、`recognize/*`、`sleep/*`、`system/*`）；**Tuning/开屏截图因 build2 用例失败未产出**，build3 全绿后补。已人工看过 `01-launch`/`player-cover`/`player-lyrics`/`about`/`dark-s2`/`sleep`：纸墨朱砂、深色播放页、歌词居中/55%、MiniPlayer 4 键、底栏胶囊/角标、关于页均符合预期（build2 为 18/3 默认值；build3 为 20/4）。
+- 说明：run85 构建为 **build 2**（0fb8ecfe，25 闸+25 考）；**build 3**（修正包，含 G30–G32 → 28 闸+28 考、119 条 UI、上述修复）待 probe4 后推送重跑。
+
+### 1.4 旧/新对照图（run85 截图；`compare-stage1/`，由 `tools/dev/ui_shots_compare.py` 生成）
+
+- `01-播放页封面.png`：旧 2.4.229 vs v3（build2）。对齐良好——深色沉浸、封面约 271pt（402×874 屏；旧约 272）、歌名 28/歌手（build2 18 → build3 20）、4 快捷、白 64 圆、模式/队列带文字、提示/事实胶囊；差异：demo 无封面→背景纯暗（真机有封面时走模糊背景）、顶栏多调参图标（测试包限定）、build2 进度 3pt（build3 4pt）。
+- `02-播放页歌词.png`：旧 vs v3。居中当前行粗白、其他行 17/白 55%、行距/渐隐、偏移三键、meta、进度/控制行一致；旧「对齐」= 偏移 0 时的标签（新为「偏移 0ms」），新右侧多「字号·跟随系统」（P10 字号三档）。
+- `04-发现页（旧暗-新暗）.png`：暗色纸墨朱砂（暗：`#0E0D0B/#1B1916/#FF8A76`）、底栏胶囊仅选中出字/角标、MiniPlayer 浮卡 4 键（旧为 3 键无上一首）一致；截图滚动位置不同（旧顶部/新底部）仅作色板/底栏/行对照。
+- `03-开屏.png`、`06/07/08-UI调参*`：build2 用例失败未产出截图，**build3 全绿后补**；收藏/搜索/下载行截图缺口见 §5（阶段 2 加 `UIAlignShots`）。
+- 已人工检视 `simulator/evidence-v3-shots/` 的 `01-launch`（浅色发现，纸墨朱砂/大标题/走马灯/底栏）、`about`（关于页 + MiniPlayer + 角标 1）、`dark-s2`、`sleep` 等：均符合纸墨朱砂/暗色预期。
 
 ## 2 本地验证（WSL / 本机）
 
