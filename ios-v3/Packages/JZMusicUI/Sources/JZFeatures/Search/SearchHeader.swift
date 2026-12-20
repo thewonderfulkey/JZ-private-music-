@@ -6,7 +6,7 @@ import JZUI
 /// 搜索页顶部（U32；旧版 `SearchTabView` 搜索头同款）：
 /// 自绘胶囊搜索框（放大镜 + 输入 + 清空 + 搜索）+ 4 个范围胶囊（综合/歌名/歌手/专辑，选中黑 0.9 底白字）
 /// + 结果态的「定位」胶囊（U34；`LocateNowPlayingButton` 同款：scope 图标 + 朱砂 10% 底）。
-/// 标识不变：`search.field` / `search.clear` / `search.submit` / `search.scope`（容器）。
+/// 标识不变：`search.field` / `search.clear` / `search.submit`；范围胶囊 `search.scope.<raw>`（容器 id 已移除，见下）。
 /// 无障碍（U12）：清空键补朗读标签；清空/搜索/范围胶囊/定位命中区 ≥44pt（视觉尺寸不变）；范围条横向可滚，
 /// AX5 大字下不挤压截断（旧版 `scopeBar` 同款）。
 public struct SearchHeader: View {
@@ -99,13 +99,17 @@ public struct SearchHeader: View {
     }
 
     private var scopePills: some View {
+        // 注意：范围胶囊容器**不要**挂 `accessibilityIdentifier("search.scope")`：
+        // SwiftUI 会把容器标识继承给胶囊按钮，盖掉每个胶囊自己的 `search.scope.<raw>`
+        // （probe run5/run7 与 run94：SearchFocus/SystemSurface 两条找不到「综合/歌手」胶囊；
+        // 这个容器 id 在 b5f9b4c3 引入后从未被完整 UI 跑验证过）。直接用胶囊自身标识定位即可。
         HStack(spacing: Spacing.xs) {
             ForEach(SearchScope.allCases, id: \.self) { scope in
                 scopePill(scope)
             }
         }
-        .accessibilityIdentifier("search.scope")
     }
+
 
     private func scopePill(_ scope: SearchScope) -> some View {
         let selected = model.scope == scope
