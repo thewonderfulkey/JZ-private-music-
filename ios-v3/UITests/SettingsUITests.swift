@@ -278,24 +278,17 @@ final class SettingsUITests: XCTestCase {
         let clear = reveal("settings.lyrics.clear")
         XCTAssertTrue(clear.exists, "歌词组没有清空按钮")
         clear.tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空歌词缓存没有二次确认")
-        let confirmTitle = element("settings.confirm.title")
-        XCTAssertTrue(confirmTitle.exists && confirmTitle.label.contains("清空")
-                      && confirmTitle.label.contains("歌词缓存"),
-                      "确认标题没写清对象：\(confirmTitle.label)")
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 6), "清空歌词缓存没有系统确认弹窗")
         attachScreen("设置-清空歌词缓存确认")
-        element("settings.confirm.cancel").tap()
-        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "取消后确认弹层还在")
+        answerClearAlert(containing: "歌词缓存", confirm: false)
         XCTAssertEqual(element("settings.lyrics.count").label, before, "取消清空后已缓存首数变了")
 
         _ = reveal("settings.lyrics.clear")
         element("settings.lyrics.clear").tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "第二次清空没有二次确认")
-        element("settings.confirm").tap()
+        answerClearAlert(containing: "歌词缓存", confirm: true)
         XCTAssertTrue(waitUntil(timeout: 10) {
             self.element("settings.lyrics.count").label == "已缓存 0 首"
         }, "清空后已缓存首数没归零：\(element("settings.lyrics.count").label)")
-        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "确认后弹层还在")
 
         scrollToTop()
         selectSegment(picker: "settings.lyricFont",
@@ -326,19 +319,12 @@ final class SettingsUITests: XCTestCase {
         let clear = reveal("settings.playbackCache.clear")
         XCTAssertTrue(clear.exists, "播放缓存组没有清空按钮")
         clear.tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空播放缓存没有二次确认")
-        let confirmTitle = element("settings.confirm.title")
-        XCTAssertTrue(confirmTitle.exists && confirmTitle.label.contains("清空")
-                      && confirmTitle.label.contains("播放缓存"),
-                      "确认标题没写清对象：\(confirmTitle.label)")
-        element("settings.confirm.cancel").tap()
-        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "取消后弹层还在")
+        answerClearAlert(containing: "播放缓存", confirm: false)
         XCTAssertEqual(element("settings.playbackCache.usage").label, before, "取消清空后播放缓存文案变了")
 
         _ = reveal("settings.playbackCache.clear")
         element("settings.playbackCache.clear").tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "第二次清空没有二次确认")
-        element("settings.confirm").tap()
+        answerClearAlert(containing: "播放缓存", confirm: true)
         XCTAssertTrue(waitUntil(timeout: 10) {
             self.element("settings.playbackCache.usage").label == "已缓存 0 首 · 0.0 MB"
         }, "清空后播放缓存没归零：\(element("settings.playbackCache.usage").label)")
@@ -361,37 +347,24 @@ final class SettingsUITests: XCTestCase {
 
         _ = reveal("settings.data.clearRecent")
         element("settings.data.clearRecent").tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空最近播放没有二次确认")
-        let recentTitle = element("settings.confirm.title")
-        XCTAssertTrue(recentTitle.exists && recentTitle.label.contains("清空")
-                      && recentTitle.label.contains("最近播放"),
-                      "确认标题没写清对象：\(recentTitle.label)")
-        element("settings.confirm.cancel").tap()
-        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("settings.confirm").exists }, "取消后弹层还在")
+        answerClearAlert(containing: "最近播放", confirm: false)
         XCTAssertEqual(element("settings.data.recentCount").label, recentBefore, "取消清空后最近播放条数变了")
 
         _ = reveal("settings.data.clearRecent")
         element("settings.data.clearRecent").tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "第二次清空最近播放没有二次确认")
-        element("settings.confirm").tap()
+        answerClearAlert(containing: "最近播放", confirm: true)
         XCTAssertTrue(waitUntil(timeout: 10) { self.element("settings.data.recentCount").label == "0 首" },
                       "清空后最近播放没归零：\(element("settings.data.recentCount").label)")
 
         _ = reveal("settings.data.clearSearch")
         element("settings.data.clearSearch").tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空搜索历史没有二次确认")
-        XCTAssertTrue(element("settings.confirm.title").label.contains("搜索历史"),
-                      "确认标题没写清对象：\(element("settings.confirm.title").label)")
-        element("settings.confirm").tap()
+        answerClearAlert(containing: "搜索历史", confirm: true)
         XCTAssertTrue(waitUntil(timeout: 10) { self.element("settings.data.searchCount").label == "0 条" },
                       "清空后搜索历史没归零：\(element("settings.data.searchCount").label)")
 
         _ = reveal("settings.data.clearRecognize")
         element("settings.data.clearRecognize").tap()
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 5), "清空识曲历史没有二次确认")
-        XCTAssertTrue(element("settings.confirm.title").label.contains("识曲历史"),
-                      "确认标题没写清对象：\(element("settings.confirm.title").label)")
-        element("settings.confirm").tap()
+        answerClearAlert(containing: "识曲历史", confirm: true)
         XCTAssertTrue(waitUntil(timeout: 10) { self.element("settings.data.recognizeCount").label == "0 首" },
                       "清空后识曲历史没归零：\(element("settings.data.recognizeCount").label)")
 
@@ -1040,6 +1013,27 @@ final class SettingsUITests: XCTestCase {
 
     private func settle(_ seconds: TimeInterval = 0.4) {
         _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    /// U70：清空类危险动作现在是系统 `.alert`（标题写清对象；确认键 role .destructive 自动红字）。
+    private func answerClearAlert(containing keyword: String, confirm: Bool,
+                                  file: StaticString = #filePath, line: UInt = #line) {
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 6),
+                      "清空 \(keyword) 没有系统确认弹窗", file: file, line: line)
+        XCTAssertTrue(alert.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "清空")).firstMatch.exists,
+            "系统确认标题不是清空类文案", file: file, line: line)
+        XCTAssertTrue(alert.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", keyword)).firstMatch.exists,
+            "系统确认标题没写清对象（缺「\(keyword)」）", file: file, line: line)
+        let label = confirm ? "确认清空" : "取消"
+        let button = alert.buttons[label].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 4),
+                      "系统确认缺少「\(label)」按钮", file: file, line: line)
+        button.tap()
+        XCTAssertTrue(waitUntil(timeout: 6) { !self.app.alerts.firstMatch.exists },
+                      "确认弹窗没消失", file: file, line: line)
     }
 
     private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {

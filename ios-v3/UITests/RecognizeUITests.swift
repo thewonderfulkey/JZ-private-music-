@@ -497,8 +497,14 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertTrue(waitUntil(timeout: 10) { count.exists && count.label == "1 首" },
                       "识别成功应写 1 条历史到 LibraryStore，实际：\(count.exists ? count.label : "不存在")")
         tapElement("settings.data.clearRecognize", maxSwipes: 18)
-        XCTAssertTrue(element("settings.confirm").waitForExistence(timeout: 6), "清空识曲历史没有二次确认")
-        element("settings.confirm").tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 6), "清空识曲历史没有系统确认弹窗（U70）")
+        XCTAssertTrue(alert.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "识曲历史")).firstMatch.exists,
+            "系统确认标题没写清对象（识曲历史）")
+        let confirmButton = alert.buttons["确认清空"].firstMatch
+        XCTAssertTrue(confirmButton.waitForExistence(timeout: 4), "系统确认缺少「确认清空」按钮")
+        confirmButton.tap()
         XCTAssertTrue(waitUntil(timeout: 12) { self.element("settings.data.recognizeCount").label == "0 首" },
                       "清空后识曲历史条数没归零：\(element("settings.data.recognizeCount").label)")
 

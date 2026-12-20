@@ -303,55 +303,6 @@ enum SettingsClearAction: Identifiable, Equatable {
     }
 }
 
-@MainActor
-struct SettingsConfirmOverlay: View {
-    private let title: String
-    private let onCancel: () -> Void
-    private let onConfirm: () -> Void
-
-    init(title: String, onCancel: @escaping () -> Void, onConfirm: @escaping () -> Void) {
-        self.title = title
-        self.onCancel = onCancel
-        self.onConfirm = onConfirm
-    }
-
-    var body: some View {
-        ZStack {
-            // U68：遮罩统一 0.45。
-            Palette.secondaryText.opacity(0.45)
-                .ignoresSafeArea()
-                .onTapGesture(perform: onCancel)
-            VStack(spacing: Spacing.l) {
-                Text(title)
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.primaryText)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("settings.confirm.title")
-                HStack(spacing: Spacing.m) {
-                    Button(action: onCancel) {
-                        Text("取消")
-                            .font(Typography.body)
-                            .foregroundStyle(Palette.primaryText)
-                            .padding(.horizontal, Spacing.l)
-                            .padding(.vertical, Spacing.s)
-                            .background(Palette.background)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("settings.confirm.cancel")
-                    Button("确认清空", action: onConfirm)
-                        .jzDangerButton()
-                        .accessibilityIdentifier("settings.confirm")
-                }
-            }
-            .padding(Spacing.l)
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-            .padding(Spacing.xl)
-        }
-    }
-}
 
 extension AppearanceMode {
     var settingsLabel: String {
@@ -361,4 +312,11 @@ extension AppearanceMode {
         case .dark: return "深色"
         }
     }
+}
+
+/// 清空确认弹窗文案（系统 `.alert`；U70）。标题来自 `SettingsClearAction.title`。
+enum SettingsClearCopy {
+    static let cancel = "取消"
+    static let confirm = "确认清空"
+    static let message = "清空后不可恢复。"
 }
