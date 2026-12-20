@@ -1,0 +1,106 @@
+# v3-UI 对齐片 · 阶段 1 施工计划（老板已拍板 P1–P14 全按推荐）
+
+> 状态（2026-12-20 15:45）：**阶段 1 施工中**——基础令牌 + 图标/启动屏/开屏 + TabBar/MiniPlayer + 按压/亮带/触觉 + 播放页（封面/歌词）+ 搜索·收藏·下载行补封面 + 测试包「UI 调参」；出测试包给老板真机测试/调参。
+> 依据：老板 12-20 15:30 回复：`P1–P14 全部按推荐`、`16 条非 A 默认接受`、`同意开工`、目标确认（保留 v3 现有功能与 5 Tab，只把观感/动效/手感/交互对齐旧版）。
+> 清单与依据：[`v3-UI-ALIGN-INVENTORY.md`](v3-UI-ALIGN-INVENTORY.md)（P1–P14 / U01–U71）；调研附件 [`ui-align-research/`](ui-align-research/)。
+> 调参三项按上一条推荐执行：**App 内调参模式**；第一版 = 播放页封面 + 歌词 + 全局（底栏/迷你条/列表行）；**USB 直连拉 `Documents/ui-tuning.json`**（兜底：分享/复制导出）。
+> 阶段 2（待阶段 1 老板调参定稿后）：发现/详情、搜索、收藏、下载/本地库、识曲、助眠、设置/关于/弹窗的逐屏视觉；P6 点行自动开播放页、P12 其余交互、Tab 保活；全量回归/证据/最终包；之后 iPad（M8-S2）→ M9。
+
+---
+
+## 0 三张单子（改动边界）
+
+### 允许改（仅这些）
+- **JZCoreKit**：`Policies/AppearancePolicies.swift`（浅色回到纸墨朱砂）；新增 `Policies/VisualPolicies.swift`（按压/动效/调参数据）、`Policies/SplashTimeline.swift`（三拍时间轴）；对应测试 `AppearanceThemeTests`、`VisualPoliciesTests`、`SplashTimelineTests`。
+- **JZUI**：`DesignTokens`（语义字号/尺寸/圆角/色板）、`ButtonStyles`（`.jzPress`/`.jzPressSubtle`）、新增 `Haptics`、`TuningFont`、`RowButton`（行亮带+0.30s）、`TuningStore`（调参状态/端口）；`JZTabBar` 重做。
+- **JZFeatures（仅展示层）**：`Player/*`（播放页/歌词/控制/进度/弹层/调参入口）、`Shell/RootShellView`（tint/底栏徽标/开屏宿主/底色）、`Shell/AppTab`（图标表）、`Library/SongRow|FavoriteButton|FavoritesScreen|RecentPlaysScreen`（封面/行高/按压/亮带）、`Search/SearchResultRow`（封面/行高）、`Download/DownloadRow`（封面/状态点/行高）、页面大标题（发现/收藏/下载/识曲/设置/关于/最近播放）用 `Typography.pageTitle`。
+- **App**：`JZMusicApp`/`AppContainer`（注入调参存储/开屏）、`App/UITuningFilePersistence.swift`（FileManager 只在 App 层）、`App/Resources/*`（AppIcon、LaunchScreen、AccentColor、Launch 资产）、`Info.plist`、`Version.xcconfig`（2.5.1 / build 2）、`project.pbxproj`（仅新增 storyboard 资源）。
+- **Package.swift**：仅在测试包阶段给 `JZUI`/`JZFeatures` 加 `.define("JZ_UI_TUNING")`；**正式包前移除**（调参入口与读写盘不编译）。
+- **测试/文档/证据**：`ios-v3/UITests/*`（只改 UI 预期：开屏跳过 env、双击封面、新增用例）、`tools/dev/test_baseline.txt`、`docs/dev/*`、`evidence/v3-UI-S1/*`。
+
+### 不许动
+- 底层逻辑：搜索/取流/播放队列/下载/本地库/迁移/存储/系统路由/鉴权等（`JZCoreKit` 除上述 3 个 UI 政策文件与测试外；`JZDomain`/`JZMusicAdapters`/`JZPlatform`/`JZAudio` 不改）。
+- 旧版 `ios/`（冻结，只读参考）。
+- 既有数据格式、设置键、无障碍标识符（除经批准的 UI 行为变化：双击封面、播放页布局、行补封面）。
+- 既有错误文案（M8 审计版；只改视觉样式）。
+- iPad 布局（M8-S2）。
+
+### 影响面（共享组件）
+- `Typography.body/caption/subtitle/sectionTitle` 全 App 生效（15→17 / 12→13 / 13→15 / 18→20）→ 全部页面排版会略变大；**必须跑全量 UI 测试 + 真机主流程**。
+- `Palette` 浅色变朱砂 + `AccentColor` 明暗两值 + 根 `.tint` → 所有页面/系统控件主色变化；设置页危险色需同步改红（阶段 2 统一，阶段 1 先保证不清空红=朱砂误导：见 C5 注）。
+- `JZTabBar`/`MiniPlayerBar`/`SongRow`/`FavoriteButton`/`Player*` → 所有 Tab/列表/播放流程。
+- 开屏覆盖层 → 冷启动所有用例（加 `JZ_SKIP_SPLASH=1` 测试缝；单独用例验开屏）；旧 M8-S1 人工证据因 UI 变化作废，并入新包整批重跑（不单独补旧包）。
+
+---
+
+## 1 阶段 1 判据（先写后做；C = criteria）
+
+> 验证方式：`G`=WSL `verify.sh`（闸+逻辑）/ `CI`=GitHub Actions 四 job / `UI`=模拟器 UI 用例 / `DEV`=USB 真机 + 截图/录屏（老板测试可用）。
+
+| # | 判据 | 通过标准 | 验证 |
+|---|---|---|---|
+| **C1 浅色主题** | 浅色令牌 = 纸 `#FAF8F3` / 浮纸 `#FFFDF8` / 朱砂 `#B03A2E` / 墨 `#2E2A24` / 弱字 `#746C60`；暗色不变；对比度达标 | `AppearanceThemeTests` 绿（含新增“不是青绿”断言）；`AccentColor` 素材有 light+dark 两值；根层 `.tint(Palette.accent)` | G / CI |
+| **C2 图标 + 启动屏** | `AppIcon.appiconset` 有 1024 无 alpha PNG（旧版耳机）；`LaunchScreen.storyboard` 纸底（无图、固定浅色）；`Info.plist` 用 `UILaunchStoryboardName` 且无空 `UILaunchScreen`；pbxproj 登记 storyboard | 静态检查 + CI 包内 `Assets.car`/资源存在；真机桌面图标=耳机、冷启动无纯黑/白闪（DEV 录屏） | G / CI / DEV |
+| **C3 开屏** | 三拍动画（`SplashTimeline.total=1.50s` + 起拍 0.08s；落笔→戴罩→出声→圆孔揭开）；固定浅色；点即跳过；冷启动一次、回前台不重播；Reduce Motion 0.65s 静态；开屏期间首页不可点/不可读 | `SplashTimelineTests` 绿；`SplashUITests`：冷启动可见开屏→自动进首页/点跳过→进首页；`JZ_SKIP_SPLASH=1` 时 UI 测试直接进首页；DEV 录屏 0–2s 逐帧无黑/白闪 | G / CI / DEV |
+| **C4 TabBar** | 58pt 纸底+顶线、底部安全区铺纸底；选中朱砂 10% 胶囊滑动、仅选中出文字、图标换实心+bounce；下载进行中角标；`Haptics.tabChanged()`；`isSelected` + 完整标签；`tab.<id>` 标识保留；Reduce Motion 不滑动 | `JZTabBar` 代码自检 + UI 测试五 Tab 可点；DEV 截图（浅/深）与切 Tab 录屏 | CI / UI / DEV |
+| **C5 按压/亮带/触觉** | `.jzPress`：scale 0.95/dim 0.78/最短 0.16s（Tab 0.93/0.70；卡片 `.jzPressSubtle` 0.985/0.92）；`JZRowButton` 行亮带 18% 主色 52%→100%/0.16s + 0.17s 淡出 + 动作延后 0.30s；触觉：Tab/收藏/播放暂停/切歌/模式/歌词跳句/刷新/识曲/下载开始（行点击不给）；Reduce Motion 退化 | 代码 + UI 用例（点行后 0.30s 内起播/开页；Tab 选中）；DEV 录屏看亮带；不崩 | G / CI / UI / DEV |
+| **C6 MiniPlayer** | 浮卡（纸浮/深色 surface、圆角 12、高 56、左右 8、底部 2pt 进度线）；收藏/上一首/播放/下一首 4 键；按压/触觉；解析中 spinner；进出动画；助眠页隐藏；保留 `player.mini`/`player.mini.toggle`/`player.mini.favorite`/`player.mini.next`，新增 `player.mini.prev` | UI 用例（收藏同步、切歌、上一首、进入播放页）；DEV 截图 | CI / UI / DEV |
+| **C7 播放页·封面态** | 深色沉浸（黑底 + 封面模糊 46/0.85 + 三停渐变）；封面按屏宽/高算（393×852≈337、圆角 22、阴影）；双击封面进歌词（提示「双击封面看歌词」+ 快捷「歌词」键）；下滑 ≥56/预测 ≥170 收起；4 快捷（收藏/下载/歌词/音源）+ 事实胶囊 + 模式/队列带文字 + 2pt 白进度带/12pt 圆点/拖动预览 + 白 64 圆播放键；解析中/失败状态；顶栏「正在播放」；保留现有 `player.*` 标识（`player.favorite/download/showQueue/more/close/title/artist/cover/mode/prev/playpause/next/position/duration/failure`）；`enterLyrics` 改双击/快捷键 | `PlayerUITests` 更新后绿；DEV 截图（浅/深外观下播放页都深色）+ 录屏（双击/下滑/拖动/切歌） | CI / UI / DEV |
+| **C8 歌词态** | 居中排版；当前行按字号三档（22/28/34）粗体白（逐字 30fps/140ms 混色）；其他行 17、白 55%（对比度）；行距 3；上下渐隐；顶栏「歌词」+「封面」+⋯；歌名 + 行数·来源·逐字 + 对齐标签；慢一点/归零/快一点（±200ms，夹 ±2000ms，按歌记忆）+「回到当前」+ 字号三档按钮；点行 seek + 触觉；手动浏览 4s 自动回当前；空/加载/失败/重试；保留 `player.lyrics*` 标识与「偏移 0ms」文案 | `PlayerUITests`（偏移/字号/回到当前/点行 seek）绿；DEV 录屏（逐字流动、偏移、自动回位） | CI / UI / DEV |
+| **C9 行补封面/行高** | 收藏/最近/搜索/下载行显示封面（52/48）+ 平台胶囊（有平台）+ 行高 72 + 亮带/按压；搜索封面来自既有 `coverURL`（不新增请求）；保留现有行标识与朗读标签 | 相关 UI 用例绿；DEV 截图（收藏/搜索/最近/下载） | CI / UI / DEV |
+| **C10 UI 调参（测试包）** | 入口：播放页顶栏「调参」按钮（仅 `JZ_UI_TUNING` 编译）；面板：封面/歌词/全局三模式；点选元素 + 滑块/选择器调字体族/字号/字重/位置/间距/尺寸/背景；实时生效（真实播放页 + 全局预览）；保存写 `Documents/ui-tuning.json`（0.35s 自动 + 立即保存）；「导出 JSON」分享；「恢复默认」；正式包不编译入口、不读盘；调参值读自 `VisualTuningValues`，生产默认 = 旧版参数 | 编译通过（`JZ_UI_TUNING`）；UI 用例：入口→调字号→退出重进仍生效（或至少不崩）；DEV：调完拉 `ui-tuning.json` 可读；正式构建（去 define）通过 | CI / UI / DEV |
+| **C11 回归** | 逻辑测试 ≥1530 全绿；静态闸全绿（含 G12/G19/G02 等；新增 Haptics/TuningFont 的 UIKit 逃逸只在 JZUI 组件）；旧 `ios/` 无改动；UI 全量 0 failed/0 skipped（现有 115 + 新增开屏/调参用例）；`git diff -- ios-v3/Packages/JZCoreKit/Sources/JZCore` 仅 `AppearancePolicies` + 新 VisualPolicies/SplashTimeline；不碰 Domain/Adapters/Platform/Audio | WSL `verify.sh` 绿；CI 四 job 绿；diff 审查 | G / CI |
+| **C12 交付** | 测试包（2.5.1 build 2；含调参入口）；给老板：安装方式 + 测试清单 + 调参说明（怎么进/怎么调/怎么导出）；证据：新截图（明/暗 × 播放页/歌词/Tab/列表/开屏）+ 录屏（开屏/按压/Tab/播放页手势/收藏心跳）+ 对照旧版；读取调参 JSON 并落码的流程 | IPA artifact + 真机安装 + 截图/录屏；老板可测试 | CI / DEV |
+
+**不做（阶段 1；登记到阶段 2/后续）**：P6 点行自动开播放页；Tab 保活（U21）；发现/搜索/收藏/下载/识曲/助眠/设置/关于/详情/弹层的逐屏视觉（U25–U71 中未列阶段 1 的项）；搜索定位/隐藏无源；我的歌单/导入歌单；疑似重复；Toast 体系；长按/左滑；iPad。
+
+---
+
+## 2 阶段 1 文件分工（并行 Agent 用；写范围互斥）
+
+| 归属 | 文件 |
+|---|---|
+| **lead（已做/持续）** | `JZCore/AppearancePolicies` + `VisualPolicies` + `SplashTimeline` + 测试；`JZUI/{DesignTokens,ButtonStyles,Haptics,TuningFont,RowButton,TuningStore}`；`App/UITuningFilePersistence`；`Package.swift` define；调参 UI；测试/CI/出包/证据 |
+| **splash agent** | `App/Resources/Assets.xcassets/*`（AppIcon/AccentColor/LaunchPaper/LaunchInk）、`LaunchScreen.storyboard`、`Info.plist`、`project.pbxproj`（storyboard 资源）、`Version.xcconfig`；`JZUI/SplashView.swift` + `SplashMarkPath.swift`；`RootShellView` 的开屏宿主/force light（与 chrome agent 协调，RootShellView 由 chrome agent 主改 → 开屏挂到 `JZMusicApp` 或 `SplashHost` 由 splash agent 提供、lead 接线） |
+| **player agent** | `JZFeatures/Player/*`（PlayerScreen/CoverPane/ControlPane/ProgressPane/LyricsPane；新增 PlayerBackdrop/PlayerTopBar/QuickActions 等）；读 `UITuningStore` 调参值；`MoreMenu` 保留既有 sheet 标识与条目（含 `sheet.more.source/download/close`），仅加 detent/样式；不碰 `MiniPlayerBar`（chrome agent） |
+| **chrome agent** | `JZUI/JZTabBar`；`JZFeatures/Shell/{RootShellView,AppTab}`；`Player/MiniPlayerBar`；`Library/{SongRow,FavoriteButton,FavoritesScreen,RecentPlaysScreen}`；`Search/{SearchResultRow,SearchScreen?}`（只改行封面/行视觉，不改逻辑）；`Download/{DownloadRow,DownloadHeader}`（封面/行高/状态点）；页面大标题（Discover/Favorites/Downloads/Recognize/Settings/About/Recent）→ `Typography.pageTitle`；`DownloadModel.activeCount`（纯计算投影） |
+| **tuner（lead 或后派）** | `JZFeatures/Player/PlayerTuningOverlay.swift`（面板/模式/元素/滑块/导出/恢复）；`PlayerScreen` 接入 1 行 hook；`App/Tuning*` 持久化 |
+| **测试（lead）** | `UITests`：`JZ_SKIP_SPLASH=1`（全部测试 setUp）、`enterLyrics()` 改双击、开屏用例、调参用例（可选）、Tab/Mini 新标识用例；`tools/dev/test_baseline.txt` |
+
+---
+
+## 3 调参数据流（阶段 1 落地）
+
+1. `AppContainer` 构造 `FileUITuningPersistence`（Documents/ui-tuning.json，只有 App 层能碰 FileManager）与 `UITuningStore(persistence:appVersion:build:)`，`JZMusicApp` 通过 `.uiTuning(store)` 注入。
+2. 所有相关视图用 `@Environment(\.uiTuning) private var tuning` 读 `tuning?.values.player / .lyrics / .chrome`，缺省回落 `VisualTuningValues.default`。
+3. 调参面板改 `tuning.values` → 视图实时重绘；`onChange(of: tuning.values)` 调 `scheduleSave()`（0.35s 防抖）；「完成」时 `saveNow()`。
+4. 老板调完：我 `py -3.14 tools/dev/device_download_files.py pull Documents/ui-tuning.json .tmp_tune/ui-tuning.json` 读数；或老板「导出 JSON」发我。
+5. 落码：把调参值写回 `JZCore.PlayerVisualTuning/LyricVisualTuning/ChromeVisualTuning` 默认值（或对应设计令牌）；改 `Package.swift` 移除 `JZ_UI_TUNING`；重建正式包；补对照截图。
+
+---
+
+## 4 阶段 2（后续，老板调参定稿后）
+
+- 逐屏视觉：发现（卡片节奏/3 行分页/品牌标）、详情/榜单/歌单/歌手/新歌、搜索（胶囊框/范围胶囊/联想浮层/行徽章/平台胶囊/定位/骨架）、收藏（96 渐变头图/我的收藏/空态/滚动记忆/定位高亮）、下载（96 头图/摘要/歌手胶囊/行/管理入口/弹层形态）、识曲、助眠、设置/关于、弹层统一、空/失败/骨架/Toast、危险色。
+- 交互：P6 点行自动开播放页（含 UI 用例更新；Recognize 例外按老板/旧版再核）；Tab 保活；收藏滚动记忆；定位高亮/滑行；下拉刷新/搜索定位；`P12` 余项。
+- 文档：FR-TRACE 补 FR-APP-001/002/003/005/006/007/009 + NFR-UI 1–6 行；V1 验收门新增 6 道 UI 门；更新需求（开屏时长、收藏标题、点行开页、歌词当前行）；`IOS-UI-DESIGN.md` 旧稿作废标注；架构「原型已评审」更正；M8-S1 人工段并入新包重跑；旧证据归档。
+- iPad（M8-S2）复用同一套令牌；M9。
+
+---
+
+## 5 证据与风险
+
+- **证据目录**：`evidence/v3-UI-S1/`（CI run.json/jobs、IPA、simulator 截图、真机截图/录屏、调参 JSON、对照图、judge 请求）。
+- **风险**：
+  1. 本机无 Xcode → UI 代码靠 CI 编译；预计 2–4 轮 CI 修编译/测试（先推小步：base → 各组件 → 集成）。
+  2. 全局字号变大/行变高可能让个别 UI 用例滚动次数不够 → 更新用例的滑动次数/等待，不改业务断言。
+  3. 开屏 + 双击封面 + 播放页大改会影响 `PlayerUITests`/`DiscoverUITests`/`FavoriteUITests`；逐项按新 UX 更新预期。
+  4. 「样式与旧版对齐」不等于「像素级复刻」：以旧版实际截图 + 老板调参定稿为准；不出现白闪/黑闪、不截断、不重叠优先级更高。
+  5. 调参包与正式包必须分开：正式包前移除 `JZ_UI_TUNING` 并跑静态检查（入口/读写盘不编译）。
+- **未验证边界**：真机图标/开屏逐帧/手感（触觉、亮带、Tab 胶囊、双击、下滑）需真机（老板测试或我用 USB 复测）才能写「已验」。
+
+---
+
+## 6 状态行
+
+- 2026-12-20 15:45：阶段 1 开工。已落：浅色朱砂令牌 + 对比度测试；`VisualPolicies`（按压/动效/调参数据）；`SplashTimeline`（三拍 1.50s）；JZCore 测试 **1530 全绿**（WSL 实测）。下一步：JZUI 基础组件 → 并行（splash / player / chrome）→ 调参面板 → 测试/CI → 测试包。
