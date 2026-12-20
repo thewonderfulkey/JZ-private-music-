@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 20:46：`v3/ui-stage2` 已并入 `v3/m5-library`（merge `8cf3a0c5`：P6、R4/R5/R6/R11、收藏/下载 96 头图、B 站小步拖动）+ run86 元数据/口径；**run90 已推送验证**（`8cf3a0c5`，与 run89/`cec84bf9` 并行；run89 仅作早期信号）。本地已落、**未推（等 run90 结果后合批）**：U62 识曲四拍触觉 + 结果卡入场 0.42/0.86 + 舞台图标 replace/stagePop + 下载开始触觉（`4905f2fc`）；**P7 双击歌词空白/头部/黑底回封面 + 用例**（`c6d88bbb`）；本机 28 闸+28 考全绿（113.4s），JZCoreKit **1531/0**（首轮 1531/1 未捕获到红例、次轮全过——CI logic 复核）。
 - 2026-12-20 20:40：**run86 出结果——gates/logic/ipa 绿，UI 119 条 = 117 过 / 2 败**（`testBilibiliUnresolvedSeedKeepsRowAndMessage` 第 5 行：`reveal` 快速 swipeUp 甩过目标行 → 小步拖动 `d7fe07aa`；`testNeteaseSubRowCloseKeepsSquareNeteaseSource` 查询超时 204.6s，run85 同例过 → 按抖动记）。`launch/splash.png` + `tuning/*.png` 已产出。**阶段 1 不再单独重跑**，以 `v3/ui-stage2` 并入后的全量 0/0 收口。阶段 2 分支已含：P6、R4/R5/R6/R11、收藏 U51（`fd08dc15`）、下载 U55（`d6db7314`：96 渐变头图 + 曲数·时长·体积摘要 + 歌手胶囊条 + JZCore 时长投影/单测）、按钮 `.jzPress`、B 站小步拖动；本地未推（run89 还在跑，避免同分支并发取消）。
 - 2026-12-20 16:40：草案写入；等阶段 1 调参反馈 + UI 全量绿。阶段 1 测试包：[`evidence/v3-UI-S1/`](../../evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md)；老板指南：[`v3-UI-test-guide.md`](v3-UI-test-guide.md)。
 - 2026-12-20 19:20：阶段 1 build3（89759f93/run86）gates/logic(rerun)/ipa 绿、UI 119 条进行中；**独立裁判：有条件可交付**（唯一条件 run86 0/0 + 回填 + Tuning 三张截图）；裁判 R4/R5/R6 列阶段 2 首批补丁；R8 文档已修。`v3/ui-stage2`（P6，6fb6ae85）run88 进行中；**其余阶段 2 待 build3 全绿 + 老板调参后开工**。
