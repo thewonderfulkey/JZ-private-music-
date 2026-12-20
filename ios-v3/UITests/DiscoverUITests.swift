@@ -1949,6 +1949,13 @@ final class DiscoverUITests: XCTestCase {
             settle(0.4)
             if target.exists { return target }
         }
+        // U25 分页后首页变短：整屏快速上滑可能一次越过整个模块（probe run5 缓存首帧用例跳过歌单广场）。
+        // 整屏没找到 → 回顶后用小步拖动再走一遍。
+        for _ in 0..<8 { smallDrag(up: false) }
+        for _ in 0..<(maxSwipes * 2) {
+            if target.exists { return target }
+            smallDrag(up: true)
+        }
         return target
     }
 
