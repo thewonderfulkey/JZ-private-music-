@@ -16,6 +16,7 @@ struct SleepLibraryMenu: View {
     var body: some View {
         Menu {
             Button {
+                Haptics.success()
                 Task { await model.downloadCategory(model.selectedCategory) }
             } label: {
                 Label(SleepCopy.downloadCategoryTitle(model.selectedCategoryName),
@@ -24,6 +25,7 @@ struct SleepLibraryMenu: View {
             .accessibilityIdentifier("sleep.library.downloadCategory")
 
             Button {
+                Haptics.tabChanged()
                 Task { await model.clearCache() }
             } label: {
                 Label(SleepCopy.clearCacheTitle, systemImage: "trash")

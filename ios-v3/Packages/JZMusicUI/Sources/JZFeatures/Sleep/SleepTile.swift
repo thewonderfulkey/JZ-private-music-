@@ -51,6 +51,8 @@ struct SleepTile: View {
 
     private var toggleButton: some View {
         Button {
+            // U64（旧版 SleepView 同款）：关掉一层 tabChanged；打开一层 success。
+            if isOn { Haptics.tabChanged() } else { Haptics.success() }
             Task { await model.toggleLayer(sound.id) }
         } label: {
             ZStack {

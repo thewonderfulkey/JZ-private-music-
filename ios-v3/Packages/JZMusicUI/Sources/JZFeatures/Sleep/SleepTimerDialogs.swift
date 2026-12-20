@@ -134,6 +134,7 @@ struct SleepCustomTimerDialog: View {
     private func confirm() {
         guard let minutes, isValid else { return }
         onDismiss()
+        Haptics.success()
         Task { await model.setTimer(minutes: minutes) }
     }
 }

@@ -85,6 +85,7 @@ private struct SleepPresetCard: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Button {
+                Haptics.success()
                 Task { await model.applyPreset(preset.id) }
             } label: {
                 cardContent
@@ -125,6 +126,7 @@ private struct SleepPresetCard: View {
 
     private var deleteButton: some View {
         Button {
+            Haptics.warning()
             Task { await model.deletePreset(preset.id) }
         } label: {
             Image(systemName: "xmark.circle.fill")

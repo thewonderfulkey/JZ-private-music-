@@ -43,6 +43,7 @@ struct SleepMixBar: View {
 
     private var resetButton: some View {
         Button {
+            Haptics.warning()
             Task { await model.resetMix() }
         } label: {
             Image(systemName: "arrow.counterclockwise")

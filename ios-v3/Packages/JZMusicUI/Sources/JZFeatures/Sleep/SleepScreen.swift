@@ -129,6 +129,7 @@ public struct SleepScreen: View {
     private var timerDialogActions: some View {
         ForEach(SleepPolicies.timerChoices, id: \.self) { minutes in
             Button(SleepCopy.timerMinutes(minutes)) {
+                Haptics.success()
                 Task { await model.setTimer(minutes: minutes) }
             }
         }
@@ -137,6 +138,7 @@ public struct SleepScreen: View {
         }
         if model.timerIsActive {
             Button(SleepCopy.timerClose, role: .destructive) {
+                Haptics.tabChanged()
                 Task { await model.setTimer(minutes: nil) }
             }
         }
@@ -151,6 +153,7 @@ public struct SleepScreen: View {
         Button(SleepCopy.cancel, role: .cancel) {}
         Button(SleepCopy.savePresetConfirm) {
             let name = savePresetName
+            if model.hasLayers { Haptics.success() }
             Task { await model.savePreset(name: name) }
         }
     }

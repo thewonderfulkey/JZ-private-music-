@@ -154,6 +154,7 @@ struct SleepVolumeSheet: View {
 
     private var toggleButton: some View {
         Button {
+            if isOn { Haptics.tabChanged() } else { Haptics.success() }
             Task {
                 await model.toggleLayer(sound.id)
                 dismiss()
