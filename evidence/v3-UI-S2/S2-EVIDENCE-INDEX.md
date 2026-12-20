@@ -6,7 +6,7 @@
 ## 1 分支与提交
 
 - 分支：`v3/m5-library`（`v3/ui-stage2` 已并入：merge `8cf3a0c5`）。
-- **已推**（远端 `origin/v3/m5-library` = `77d15672`，2026-12-20 21:36 推）：
+- **已推**（远端 `origin/v3/m5-library` = `853189d6`，2026-12-20 21:52 推）：
 
 | 提交 | 内容 | CI 结果 |
 |---|---|---|
@@ -16,9 +16,10 @@
 | `4905f2fc` / `c6d88bbb` | U62 识曲四拍触觉（model→stage 同步）/ 结果卡入场 0.42/0.86 / 舞台图标 replace+stagePop；下载开始触觉；P7 双击歌词空白/加载空态/黑底回封面 + 用例 | run91（`d3d23e85`）：gates ✅ logic ✅ **ipa 编译失败**——`DiscoverListScaffold.swift:276 cannot find 'locateNotice' in scope`（删状态漏了一处赋值）；simulator 被 run92 取消 |
 | `d3d23e85` | R4 用例文案改「下载完成」+ 上两行合批 | 同 run91 |
 | `b5f9b4c3` | 修 `locateNotice` 残留 + **搜索页 U32/U34/U36/U37** + **U19/U53**（`JZToast`、`JZListLocator`、`ListLocate` 引擎、收藏/发现/搜索定位）+ U70/U68 危险色与遮罩 | run92：gates ✅ logic ✅ ipa ✅；**simulator 未跑完就被 run93 取消**（同分支推送）→ 无 UI 结论 |
-| `77d15672` | 合并上表所有「随 77d15672」条目 | **run93 in_progress**（21:36 推；gates/logic 绿；ipa/simulator 进行中） |
+| `77d15672` | 合并上表所有「随 77d15672」条目 | run93：gates ✅ logic ✅ ipa ✅（编译通过）；simulator 进行中 → 被 run94 并发取消（无 UI 结论） |
+| `853189d6` | 合并上表 + 本地 10 笔（U24/U28 发现小项、下载面板 1.8s 自动收起、搜索联想过渡+等宽数字、U18 歌手胶囊 Reduce Motion、U61 识曲结果卡、S2 索引、指南预告、文档） | **run94 pending**（21:52 推；run93 并发取消） |
 
-- **本地未推**（run93 运行中；等它结束再合批推 run94；推前闸 28+28 绿）：
+- **已随 `853189d6` 推送**（2026-12-20 21:52；run94 验证中；本地与远端同步）：
 
 | 提交 | 内容 |
 |---|---|
@@ -54,8 +55,8 @@
 
 ## 3 未验 / 风险（本索引随每轮更新）
 
-1. **run93 in_progress（`77d15672`）**：验证搜索页新头、Toast/定位、危险色、队列 detent、助眠触觉/按压、最近心形、设置系统 `.alert`（25 行用例重写）、识曲结果卡、U61/S2 索引等全部已推内容。run92 的 simulator 被 run93 取消（无 UI 结论）。
-2. **本地 7 笔未进 CI**：`ce7a83b3` `5280870e` `2e8e12e5` `624a1c1f` `cb9b9bc6` `4a3ae8d6` `2ae75b2b`（3 笔代码 + 4 文档）。U24/U28 视觉、下载面板自动收起、搜索联想过渡尚未在任何 CI 里验证。
+1. **run94 pending（`853189d6`）**：一次覆盖目前全部已落内容（搜索页新头、Toast/定位、危险色、队列 detent、助眠触觉/按压、最近心形、设置系统 `.alert` 25 行用例重写、识曲结果卡、U24/U28、下载面板自动收起、联想过渡、U18 gate、U61/S2 索引）。run92/run93 的 simulator 都被后续并发推送取消（均无 UI 结论；它们的 gates/logic/ipa 均绿）。
+2. **本地无未推代码**（`853189d6` 已推，run94 跑中）；若 run94 红，修复要新推（run95）。
 3. **真机 0 验**：阶段 2 所有视觉/触觉/手势都只有代码 + 闸 + CI 模拟器（待）；真机触觉/亮带/双击/下滑/调参 JSON 落盘仍未验。
 4. **独立裁判**：阶段 2 尚无独立裁判；阶段 1 裁判（`evidence/v3-UI-S1/judge-stage1.md`，19:07）是「有条件可交付」，条件（run86 0/0）未满足。
 5. **旧 run86 simulator 产物仍未抓到**：GitHub artifact 直连两次被网络重置；只有 job 控制台（119 started / 117 passed / 2 failed、`launch/splash.png` + `tuning/{cover,lyrics,chrome}.png` 文件名）。抓全前不写「截图已归档」。

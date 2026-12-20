@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 21:53：把本地 10 笔推上（`77d15672..853189d6`）→ **run94 排队**；run93（`77d15672`）gates/logic/ipa 绿，simulator 未跑完即被 run94 并发取消（无 UI 结论）。现远端 = 本地 = `853189d6`，本地无未推代码；等 run94 出全量 UI 结果后回填 S2 索引/证据并处理红。
 - 2026-12-20 21:51：本机新落（未推）：**U18 动效门审计**——全仓扫 `.animation/withAnimation/.transition` 未引用 Reduce Motion 的文件只剩 `DownloadRow.swift`（`DownloadHeader` 歌手胶囊选中 spring）与 `JZMusicApp.swift`（开屏 `.transition(.opacity)` 无动画上下文）；修前者（`MotionPolicies.chipSelectResponse/Damping` 0.28/0.86 + `reduceMotion ? nil : spring`）。G01/G06/G12 + parse 绿。**run93 simulator 仍在跑**（gates/logic/ipa 已绿）。
 - 2026-12-20 21:46：本机新落（未推，小批）：**搜索联想浮层过渡**（`MotionPolicies.suggestionPopResponse/Damping` 0.34/0.90；`SearchScreen` 以 `suggestions.count` 触发 `.animation`，面板 `.transition(.opacity + move(top))`，Reduce Motion 只淡 `reduceMotionFade`）；**关于页版本号 / 诊断页条数等宽数字**（U66）。G01/G06/G12 + parse 绿。
 - 2026-12-20 21:43：本机新落（未推）：**下载面板 1.8s 自动收起**（`624a1c1f`：`DownloadModel.scheduleAutoDismissIfNeeded`，仅在本次下载进入 downloading/verifying/completed 后起 1.8s 计时（`MotionPolicies.downloadPanelAutoDismissSeconds` 首次接入）；失败/待确认/选档不关；`closePanel` 取消计时）；`apply` 里调用，监听流更新即触发。G01/G06/G12 + parse 绿。
