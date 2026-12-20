@@ -1187,8 +1187,9 @@ final class DiscoverUITests: XCTestCase {
                       + "页头=\(element("screen.biliChart").exists)，计数=「\(element("discover.bili.count").label)」）")
         let fifth = element(identifier: "discover.bili.row",
                             containing: "第 5 名 Demo B站热歌 005 Demo B站歌手 5")
-        XCTAssertTrue(fifth.waitForExistence(timeout: 10), "找不到 B 站第 5 行")
-        revealAndTap(fifth, maxSwipes: 10)
+        // 行高 72 后第 5 行在首屏外（旧 52 时可见）；先滚进可见区再断言/点。
+        XCTAssertTrue(reveal(fifth, maxSwipes: 8), "找不到 B 站第 5 行")
+        revealAndTap(fifth, maxSwipes: 6)
         openPlayerAndAssertTitle("Demo B站热歌 005")
         let artist = element("player.artist")
         XCTAssertTrue(waitUntil(timeout: 8) { artist.exists && artist.label == "Demo B站歌手 5" },

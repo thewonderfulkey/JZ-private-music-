@@ -196,11 +196,14 @@ struct DownloadRow: View {
     private var swipeActions: some View {
         switch item.status {
         case .queued, .resolving, .awaitingConfirmation, .downloading, .verifying:
+            // 左滑按钮必须显式 `.automatic`：根层 `.buttonStyle(.jzPress)` 会传进 swipeActions，
+            // 自定义样式会让系统左滑按钮不呈现/不可点（旧版 DownloadsTabView 也逐个写 `.automatic`）。
             Button(role: .destructive) {
                 onCancel()
             } label: {
                 Text(FailureCopy.downloadCancel)
             }
+            .buttonStyle(.automatic)
             .accessibilityIdentifier("downloads.row.cancel")
         case .completed:
             Button(role: .destructive) {
@@ -208,6 +211,7 @@ struct DownloadRow: View {
             } label: {
                 Text(FailureCopy.downloadDelete)
             }
+            .buttonStyle(.automatic)
             .accessibilityIdentifier("downloads.row.delete")
         case .failed:
             Button {
@@ -215,6 +219,7 @@ struct DownloadRow: View {
             } label: {
                 Text(FailureCopy.downloadRetry)
             }
+            .buttonStyle(.automatic)
             .accessibilityIdentifier("downloads.row.retry")
         case .cancelled:
             EmptyView()
