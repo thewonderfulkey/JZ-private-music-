@@ -11,29 +11,42 @@ public struct SearchScreen: View {
     private let downloads: DownloadModel?
     private let initialKeyword: String?
     private let initialScope: SearchScope?
+    private let currentTrack: DisplayedTrack?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
+
+    @State private var locator = JZListLocator()
 
     public init(model: SearchModel,
                 favorites: FavoriteModel,
                 downloads: DownloadModel? = nil,
                 initialKeyword: String? = nil,
                 initialScope: SearchScope? = nil,
+                currentTrack: DisplayedTrack? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in }) {
         _model = State(initialValue: model)
         self.favorites = favorites
         self.downloads = downloads
         self.initialKeyword = initialKeyword
         self.initialScope = initialScope
+        self.currentTrack = currentTrack
         self.onSelect = onSelect
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            SearchHeader(model: model, focused: $focused)
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // U34：结果态定位要滚到行（ScrollViewReader 包住 header + content，proxy 给 header 的定位按钮用）。
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                SearchHeader(model: model,
+                             focused: $focused,
+                             showsLocate: model.phase == .results,
+                             onLocate: { locate(proxy: proxy) })
+                content(proxy: proxy)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .background(Palette.background.ignoresSafeArea())
+            // U53：定位失败 Toast 1.8s（旧版 SongLocator.flashToast）。
+            .jzToast(locator.toast)
         }
-        .background(Palette.background.ignoresSafeArea())
         .navigationTitle("搜索")
         .navigationBarTitleDisplayMode(.inline)
         // 程序化搜索（Intent/深链/播放页歌手）：路由带上关键词时由搜索页提交一次（空词不提交；
@@ -53,24 +66,34 @@ public struct SearchScreen: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(proxy: ScrollViewProxy) -> some View {
         switch model.phase {
         case .idle:
             idleContent
         case .typing:
             typingContent
         case .searching:
-            ProgressView()
-                .controlSize(.large)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            searchSkeleton
         case .results:
-            resultsList
+            resultsList(proxy: proxy)
         case .empty:
             emptyState
         case .failed(let reason):
             failedState(reason)
         }
     }
+
+    // MARK: - U34：定位当前播放（范围 = 当前结果列）
+
+    private func locate(proxy: ScrollViewProxy) {
+        let rows = model.rows
+        locator.locate(all: rows, visible: rows, current: currentTrack) { index in
+            guard rows.indices.contains(index) else { return }
+            proxy.scrollTo(rows[index].id.key, anchor: .center)
+        }
+    }
+
+    // MARK: - 空闲态 / 历史
 
     @ViewBuilder
     private var idleContent: some View {
@@ -82,6 +105,9 @@ public struct SearchScreen: View {
                 Text("搜歌名、歌手或专辑")
                     .font(Typography.body)
                     .foregroundStyle(Palette.secondaryText)
+                Text("四家平台一起找")
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
@@ -92,9 +118,12 @@ public struct SearchScreen: View {
         }
     }
 
+    // MARK: - 输入中：联想浮层（从框下展开；最多 8 条、高 ≤330）或提示
+
     @ViewBuilder
     private var typingContent: some View {
-        if model.suggestions.isEmpty {
+        let items = Array(model.suggestions.prefix(SearchLayout.suggestionCount))
+        if items.isEmpty {
             VStack {
                 Text("输入完按「搜索」")
                     .font(Typography.body)
@@ -103,24 +132,85 @@ public struct SearchScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            List(model.suggestions) { suggestion in
-                Button {
-                    model.chooseHistory(suggestion.text)
-                } label: {
-                    Text(suggestion.text)
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.primaryText)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 0) {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.offset) { index, suggestion in
+                            Button {
+                                model.chooseHistory(suggestion.text)
+                            } label: {
+                                HStack(spacing: Spacing.s) {
+                                    Image(systemName: "magnifyingglass")
+                                        .font(Typography.caption)
+                                        .foregroundStyle(Palette.secondaryText)
+                                        .accessibilityHidden(true)
+                                    Text(suggestion.text)
+                                        .font(Typography.body)
+                                        .foregroundStyle(Palette.primaryText)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, Spacing.m)
+                                .frame(minHeight: SearchLayout.rowHeight)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.jzPress)
+                            .accessibilityIdentifier("search.suggestion")
+                            if index < items.count - 1 {
+                                Divider()
+                                    .padding(.leading, Spacing.m)
+                            }
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("search.suggestion")
+                .scrollIndicators(.hidden)
+                .frame(maxHeight: SearchLayout.suggestionMaxHeight)
+                .accessibilityIdentifier("search.suggestions")
             }
-            .listStyle(.plain)
-            .jzListBackground()
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
+                .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
+            .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
+            .padding(.horizontal, Spacing.m)
+            .padding(.top, Spacing.xs)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
     }
 
-    private var resultsList: some View {
+    // MARK: - 搜索中：5 行静态骨架（旧版同款占位，不转整屏圈）
+
+    private var searchSkeleton: some View {
+        VStack(spacing: Spacing.s) {
+            ForEach(0..<SearchLayout.skeletonRows, id: \.self) { _ in
+                HStack(spacing: Spacing.m) {
+                    RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                        .fill(Palette.primaryText.opacity(0.08))
+                        .frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        Capsule()
+                            .fill(Palette.primaryText.opacity(0.08))
+                            .frame(width: 150, height: 12)
+                        Capsule()
+                            .fill(Palette.primaryText.opacity(0.06))
+                            .frame(width: 100, height: 10)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, Spacing.xs)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.top, Spacing.s)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .accessibilityHidden(true)
+        .accessibilityIdentifier("search.skeleton")
+    }
+
+    // MARK: - 结果列表
+
+    private func resultsList(proxy: ScrollViewProxy) -> some View {
         List {
             Section {
                 ForEach(model.rows) { row in
@@ -132,22 +222,25 @@ public struct SearchScreen: View {
                                     }) {
                         onSelect(model.rows, row.id)
                     }
+                    .jzLocatedFlash(active: locator.isHighlighted(row.id))
                     .contextMenu {
                         if let downloads {
                             Button("下载") { downloads.open(track: row) }
                                 .accessibilityIdentifier("search.result.download")
                         }
                     }
+                    .id(row.id.key)
                 }
                 if model.canLoadMore {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                         .onAppear { Task { await model.loadMore() } }
                 } else if !model.rows.isEmpty {
-                    Text("已经到底了")
+                    Text("已经到底了 · 共 \(model.rows.count) 首")
                         .font(Typography.caption)
                         .foregroundStyle(Palette.secondaryText)
                         .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("search.end")
                 }
             } header: {
                 SearchStatusLine(text: model.statusText)
@@ -159,6 +252,10 @@ public struct SearchScreen: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.s) {
+            Image(systemName: "magnifyingglass")
+                .font(Typography.sectionTitle)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
             Text("没有找到「\(model.submitted)」")
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
@@ -186,4 +283,12 @@ public struct SearchScreen: View {
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
+
+/// 搜索页布局常量（U32：联想最多 8 条、高 ≤330；搜索中 5 行骨架）。
+private enum SearchLayout {
+    static let suggestionCount = 8
+    static let suggestionMaxHeight: CGFloat = 330
+    static let rowHeight: CGFloat = 44
+    static let skeletonRows = 5
 }

@@ -263,8 +263,15 @@ final class SystemSurfaceUITests: XCTestCase {
         XCTAssertEqual(heart.label, target, "心形没有切到期望状态")
     }
 
-    /// 搜索范围分段控件是否选中指定项（优先 `search.scope`，兼容 `value` 与 segment `isSelected`）。
+    /// 搜索范围是否选中指定项：U32 起为自绘范围胶囊（`search.scope.<raw>` + `isSelected`），
+    /// 旧系统分段 Picker 的判定保留作兼容回退。
     private func scopeSelected(_ label: String) -> Bool {
+        let pill = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "search.scope.", label)
+        ).firstMatch
+        if pill.exists {
+            return pill.isSelected
+        }
         let control = scopeControl()
         if control.exists {
             if let value = control.value as? String, value == label { return true }

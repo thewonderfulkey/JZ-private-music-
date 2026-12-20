@@ -193,6 +193,7 @@ public struct RootShellView: View {
                                 downloads: downloads,
                                 initialKeyword: keyword,
                                 initialScope: scope,
+                                currentTrack: player.current,
                                 onSelect: { visible, tapped in
                                     // 点行 = 当前结果列整列队列（FR-PLAY-003）；取整列，不取单曲
                                     Task { await player.play(from: visible, tapped: tapped, origin: .search) }
