@@ -1994,23 +1994,25 @@ final class DiscoverUITests: XCTestCase {
     private func scrollToHomeElement(_ identifier: String, maxSwipes: Int = 16) -> XCUIElement {
         let target = element(identifier)
         if homeStableExists(target) { return target }
-        for _ in 0..<maxSwipes {
-            app.swipeUp()
-            settle(0.4)
+        // 全部改为**小步**扫描（约 1/8 屏/步）：分页后首页变短，整屏甩动会把底部懒加载模块
+        // 瞬态带过又卸载 → exists/frame 竞态（probe run5/run7、run99 B 站 viewAll、run101 歌单广场）。
+        // 小步不会跳过 44pt 目标；每步后等稳定再确认。步数按 maxSwipes×2（原整屏甩动次数换算）。
+        let steps = max(8, maxSwipes * 2)
+        for _ in 0..<steps {
+            smallDrag(up: true)
             if homeStableExists(target) { return target }
         }
-        // U25 分页后首页变短：整屏快速上滑可能一次越过整个模块（probe run5 缓存首帧用例跳过歌单广场）。
-        // 整屏没找到 → 回顶后用小步拖动再走一遍。
-        for _ in 0..<8 { smallDrag(up: false) }
-        for _ in 0..<(maxSwipes * 2) {
+        // 还没找到：目标可能在当前位置上方（调用前已滚过）→ 小步回顶后再向下扫一遍。
+        for _ in 0..<26 { smallDrag(up: false) }
+        for _ in 0..<steps {
             if homeStableExists(target) { return target }
             smallDrag(up: true)
         }
         return target
     }
 
-    /// 懒加载列表里刚闪进 AX 树的元素可能在一次快照后就滚出/卸载（probe run7 / run99：B 站 viewAll 查到一次、
-    /// 测试断言时又没了）。等整屏甩动的惯性滚停（0.8s）后再确认还在，才算「找到了」。
+    /// 懒加载列表里刚进 AX 树的元素可能只是预取（离屏）或随惯性又滚走（probe run7 / run99：B 站 viewAll
+    /// 查到一次、测试断言时又没了）。等 0.8s 稳定后再确认还在，才算「找到了」。
     private func homeStableExists(_ target: XCUIElement) -> Bool {
         guard target.exists else { return false }
         _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
