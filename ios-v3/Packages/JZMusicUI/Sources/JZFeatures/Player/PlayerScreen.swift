@@ -14,6 +14,7 @@ struct PlayerScreen: View {
     private let onOpenArtist: (String) -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsLyrics = false
     @State private var showsQueue = false
     @State private var showsSource = false
@@ -159,9 +160,10 @@ struct PlayerScreen: View {
 
     // MARK: - 封面 ↔ 歌词（panelSwap）
 
-    private var panelSwap: Animation {
-        .spring(response: MotionPolicies.panelSwapResponse,
-                dampingFraction: MotionPolicies.panelSwapDamping)
+    /// 封面↔歌词：Reduce Motion 下不做 spring（直接切换）。
+    private var panelSwap: Animation? {
+        reduceMotion ? nil : .spring(response: MotionPolicies.panelSwapResponse,
+                                     dampingFraction: MotionPolicies.panelSwapDamping)
     }
 
     private func showLyrics() {
@@ -190,6 +192,8 @@ struct PlayerScreen: View {
                     || value.predictedEndTranslation.height > CGFloat(MotionPolicies.playerDismissPredicted)
                 if shouldClose {
                     model.closePlayer()
+                } else if reduceMotion {
+                    dragOffset = 0
                 } else {
                     withAnimation(.spring(response: MotionPolicies.playerDismissSpringResponse,
                                           dampingFraction: MotionPolicies.playerDismissSpringDamping)) {

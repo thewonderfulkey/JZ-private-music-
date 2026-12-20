@@ -144,6 +144,8 @@ struct TuningPanel: View {
         .onChange(of: store.values) { _, _ in
             store.scheduleSave()
         }
+        // 容器要可被 XCUITest/VoiceOver 命中（`tuning.panel`），同时保留内部控件为独立元素。
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tuning.panel")
     }
 

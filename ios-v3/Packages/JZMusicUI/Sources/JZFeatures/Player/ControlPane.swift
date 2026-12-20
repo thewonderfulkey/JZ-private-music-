@@ -13,6 +13,7 @@ struct ControlPane: View {
     private let onShowQueue: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: PlayerModel, onShowQueue: @escaping () -> Void) {
         self.model = model
@@ -52,7 +53,7 @@ struct ControlPane: View {
                     .font(TuningFont.font(family: .system, size: p.transportIconSize,
                                           weight: .medium, textStyle: .body))
                     .foregroundStyle(Color.white.opacity(PlayerLayout.transportIconOpacity))
-                    .contentTransition(.symbolEffect(.replace))
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 Text(model.mode.displayName)
                     .font(TuningFont.font(family: .system, size: p.transportLabelSize,
                                           weight: .regular, textStyle: .caption2))
@@ -62,7 +63,7 @@ struct ControlPane: View {
             }
             .frame(maxWidth: .infinity, minHeight: ControlMetrics.sideHeight)
             .contentShape(Rectangle())
-            .animation(.snappy, value: model.mode)
+            .animation(reduceMotion ? nil : .snappy, value: model.mode)
         }
         .buttonStyle(.jzPress)
         .accessibilityLabel("播放模式：\(model.mode.displayName)")
@@ -128,12 +129,12 @@ struct ControlPane: View {
                         .font(TuningFont.font(family: .system, size: p.playIconSize,
                                               weight: .bold, textStyle: .title2))
                         .foregroundStyle(Color.black)
-                        .contentTransition(.symbolEffect(.replace))
+                        .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 }
             }
             .frame(width: diameter, height: diameter)
             .contentShape(Circle())
-            .animation(.snappy, value: model.isPlaying)
+            .animation(reduceMotion ? nil : .snappy, value: model.isPlaying)
         }
         .buttonStyle(.jzPress)
         .accessibilityLabel(model.isPlaying ? "暂停" : "播放")

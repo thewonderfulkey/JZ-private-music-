@@ -58,7 +58,11 @@ struct JZMusicApp: App {
                 .remoteImageLoader(container.imageLoader)
                 .uiTuning(container.tuning)
                 // 开屏期间首页在下层但不可点、不可读（Splash 整层拦截触摸；VoiceOver 也读不到）。
+                // 注意：XCUITest 对 SwiftUI 容器上的 `accessibilityHidden` 不可靠（仍会列出子节点）；
+                // 开屏期间把整棵首页树折叠成一个（再隐藏的）元素，`tab.*` 等子节点才真正从 AX 树消失；
+                // 开屏结束后恢复 `.contain`（子节点照常可查）。
                 .allowsHitTesting(!showSplash)
+                .accessibilityElement(children: showSplash ? .ignore : .contain)
                 .accessibilityHidden(showSplash)
                 .task {
                     // M7-S3：owner 让位回调必须在任何 acquire 之前注册（纯内存、无 I/O）。
@@ -85,9 +89,14 @@ struct JZMusicApp: App {
                     if let request = demoHooks.intent {
                         await IntentInbox.shared.post(request)
                     }
-                    // M8-S1：就绪闸打开 —— 此前投递的冷启动 Intent/深链在 `AppIntentRouter.drain()/handle()`
+                    // M8-S1：就绪闸 —— 此前投递的冷启动 Intent/深链在 `AppIntentRouter.drain()/handle()`
                     // 里等此闸（保证在 playback.start 的恢复与 demo 种子之后执行，不丢队列/不打架）。
-                    await container.markLaunchReady()
+                    // UI 对齐片：还要等开屏结束（旧版 waitForSplash 同款），否则冷启动 `/player` 会盖在开屏上；
+                    // `JZ_SKIP_SPLASH=1` 时没有开屏，这里立即记「开屏已完成」。
+                    if !showSplash {
+                        await container.noteSplashFinished()
+                    }
+                    await container.noteLaunchTasksFinished()
                     await container.launchState.record(.ready)
                 }
                 .onChange(of: scenePhase) { _, phase in
@@ -107,6 +116,8 @@ struct JZMusicApp: App {
                                onRevealStart: { splashRevealing = true }) {
                         splashRevealing = false
                         showSplash = false
+                        // 开屏结束 → 冷启动 Intent/深链才放行（与启动任务完成二选一先后皆可）。
+                        Task { await container.noteSplashFinished() }
                     }
                     .zIndex(1)
                     .transition(.opacity)

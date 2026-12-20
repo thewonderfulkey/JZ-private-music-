@@ -55,6 +55,7 @@ struct DownloadRow: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 JZRowButton(identifier: "downloads.row",
                             accessibilityLabel: rowAccessibilityLabel,
+                            delaysAction: delaysRowAction,
                             action: onTap) {
                     rowContent
                 }
@@ -68,6 +69,12 @@ struct DownloadRow: View {
         }
     }
 
+    /// 旧版 0.30s 延迟只给「点歌/开页」（已完成行 → 起播并开页）；
+    /// 编辑态选中、失败/重下/进行中行动作立即执行（否则连点两行/马上开菜单会慢半拍）。
+    private var delaysRowAction: Bool {
+        !isEditing && !item.needsRedownload && item.status == .completed
+    }
+
     // MARK: - 主行（封面 + 标题/副行 + 时长）
 
     private var rowContent: some View {
@@ -77,8 +84,14 @@ struct DownloadRow: View {
             Spacer(minLength: Spacing.s)
             trailing
         }
-        .frame(minHeight: CGFloat(chrome.rowMinHeight))
+        .frame(minHeight: mainRowMinHeight)
         .contentShape(Rectangle())
+    }
+
+    /// 下载行总高对齐旧版约 72pt：主行 52 + 状态行约 20；主行随调参 `rowMinHeight` 联动（最小 52，保 48 封面 + 上下 2pt）。
+    private var mainRowMinHeight: CGFloat {
+        max(DownloadRowMetrics.artworkSide + 4,
+            CGFloat(chrome.rowMinHeight) - DownloadRowMetrics.statusReserve)
     }
 
     /// 48×48 封面（旧版 W-10；无 URL 由 `RemoteImage` 显示占位）。圆角走 `Radius.artwork`（8）。
@@ -246,6 +259,8 @@ struct DownloadRow: View {
 private enum DownloadRowMetrics {
     static let artworkSide: CGFloat = 48
     static let titleMinScale: CGFloat = 0.85
+    /// 状态行（13pt 行 + 行距 4）占位：主行 = 行高 72 − 20 = 52，总高对齐旧版约 72–74pt。
+    static let statusReserve: CGFloat = 20
 }
 
 /// 下载页固定 header：首数 / 体积 / 保存路径 / 播放全部 / 随机 / 歌手筛选 / 未解决 + 本页搜索。

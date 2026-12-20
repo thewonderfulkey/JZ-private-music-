@@ -79,6 +79,8 @@ final class AppContainer {
     let launchGate = LaunchGate()
     /// UI 对齐片：调参存储（测试包 `JZ_UI_TUNING` 下读写 `Documents/ui-tuning.json`；正式包恒默认值、不落盘）。
     let tuning: UITuningStore
+    /// 启动闸状态（K17 + 开屏）：启动任务与开屏都结束后才放行冷启动 Intent/深链（旧版 waitForSplash 同款）。
+    private var launchGateState: (tasks: Bool, splash: Bool, opened: Bool) = (false, false, false)
     let isDemo: Bool
     private var libraryTasksStarted = false
 
@@ -403,12 +405,6 @@ final class AppContainer {
         await audioOwners.activateForRouteObservation()
     }
 
-    /// M8-S1：App 启动任务完成（playback.start + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递）
-    /// 后打开 `launchGate`，此后 Intent/深链才被 `AppIntentRouter` 消费（FR-SYS-004/FR-APP-012 冷启动）。
-    func markLaunchReady() async {
-        await launchGate.markReady()
-    }
-
     /// demo 模式给 UI 用例一条确定的队列（不经网络、不碰真实数据）。
     func seedDemoQueueIfNeeded() async {
         guard isDemo, let queue = QueueFactory.all(DemoMode.tracks, origin: .discover) else {
@@ -420,6 +416,27 @@ final class AppContainer {
 
 // M7-S3：静态装配辅助移到同文件 extension，给 `AppContainer` 主类体（G06 ≤400 行）腾出 Sleep/arbiter 接线位置。
 extension AppContainer {
+
+/// M8-S1：App 启动任务完成（playback.start + 车机监听 + 库/下载/心动 + demo 种子 + 测试缝投递）。
+/// 与 `noteSplashFinished()` 两者都完成后才打开 `launchGate`，此后 Intent/深链才被 `AppIntentRouter` 消费
+/// （FR-SYS-004/FR-APP-012 冷启动；旧版 `waitForSplash` 同款：冷启动 `/player` 不会盖在开屏上）。
+/// G06：从主类体移到 extension（与 demoEnabled 同因）。
+func noteLaunchTasksFinished() async {
+    launchGateState.tasks = true
+    await openLaunchGateIfReady()
+}
+
+/// 开屏结束（自然退场 / 点击跳过 / Reduce Motion 淡出）或本次启动没有开屏（`JZ_SKIP_SPLASH=1`）。
+func noteSplashFinished() async {
+    launchGateState.splash = true
+    await openLaunchGateIfReady()
+}
+
+private func openLaunchGateIfReady() async {
+    guard launchGateState.tasks, launchGateState.splash, !launchGateState.opened else { return }
+    launchGateState.opened = true
+    await launchGate.markReady()
+}
 
 /// 演示模式只在 DEBUG（UI 用例）里可用；Release 恒 false（G06：从主类体移到 extension）。
 private static var demoEnabled: Bool {

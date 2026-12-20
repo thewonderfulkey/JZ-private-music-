@@ -17,6 +17,7 @@ struct QuickActionsRow: View {
     private let onSource: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: PlayerModel,
          favorites: FavoriteModel,
@@ -57,12 +58,16 @@ struct QuickActionsRow: View {
                            tint: isFavorite ? Palette.accent : Color.white.opacity(PlayerLayout.quickIconOpacity),
                            identifier: "player.favorite",
                            accessibilityLabel: isFavorite ? "已收藏" : "收藏",
-                           bounceValue: isFavorite ? 1 : 0,
+                           bounceValue: reduceMotion ? 0 : (isFavorite ? 1 : 0),
                            enabled: true) {
             guard let track else { return }
             Haptics.favorite()
-            _ = withAnimation(.bouncy(duration: MotionPolicies.favoriteBounceDuration)) {
+            if reduceMotion {
                 Task { await favorites.toggle(track) }
+            } else {
+                _ = withAnimation(.bouncy(duration: MotionPolicies.favoriteBounceDuration)) {
+                    Task { await favorites.toggle(track) }
+                }
             }
         }
     }
@@ -76,7 +81,7 @@ struct QuickActionsRow: View {
                            tint: Color.white.opacity(PlayerLayout.quickIconOpacity),
                            identifier: "player.download",
                            accessibilityLabel: downloaded ? "已下载" : "下载",
-                           bounceValue: downloaded ? 1 : 0,
+                           bounceValue: reduceMotion ? 0 : (downloaded ? 1 : 0),
                            enabled: track != nil) {
             guard let track else { return }
             downloads.open(track: track)
@@ -90,7 +95,7 @@ struct QuickActionsRow: View {
                     tint: Color.white.opacity(PlayerLayout.quickIconOpacity),
                     identifier: "player.quick.lyrics",
                     accessibilityLabel: showsLyrics ? "回到封面" : "看歌词",
-                    bounceValue: showsLyrics ? 1 : 0,
+                    bounceValue: reduceMotion ? 0 : (showsLyrics ? 1 : 0),
                     enabled: true,
                     action: onToggleLyrics)
     }
@@ -126,7 +131,7 @@ struct QuickActionsRow: View {
                                           weight: .medium, textStyle: .body))
                     .foregroundStyle(tint)
                     .frame(height: iconHeight)
-                    .contentTransition(.symbolEffect(.replace))
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                     .symbolEffect(.bounce, options: .nonRepeating, value: bounceValue)
                 Text(label)
                     .font(TuningFont.font(family: .system, size: p.quickLabelSize,
@@ -137,7 +142,7 @@ struct QuickActionsRow: View {
             }
             .frame(maxWidth: .infinity, minHeight: itemHeight)
             .contentShape(Rectangle())
-            .animation(.snappy, value: bounceValue)
+            .animation(reduceMotion ? nil : .snappy, value: bounceValue)
             .opacity(enabled ? 1 : 0.35)
         }
         .buttonStyle(.jzPress)
