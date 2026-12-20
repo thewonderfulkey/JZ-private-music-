@@ -87,3 +87,4 @@
 ## 5 状态行
 
 - 2026-12-20 16:40：草案写入；等阶段 1 调参反馈 + UI 全量绿。阶段 1 测试包：[`evidence/v3-UI-S1/`](../../evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md)；老板指南：[`v3-UI-test-guide.md`](v3-UI-test-guide.md)。
+- 2026-12-20 17:22：阶段 1 探针 run1（35 条）29 过 / 6 败，根因已收口（下载行 92→约 72、行延迟仅点歌/开页、开屏 AX 折叠、调参面板 contain、歌手 20/进度 4、ReduceMotion 补齐、冷启动深链等开屏）；探针 run2 验证中；run85 全量 UI 仍在跑（build 2 有已知问题，将被 build 3 取代）；独立审查 `evidence/v3-UI-S1/review-stage1.md`、文档回填（需求/FR-TRACE/架构/旧稿）、28 闸+28 考全绿已完成。**阶段 2 仍未开工**；等 build 3 全量绿 + 裁判 + 老板调参 JSON。
