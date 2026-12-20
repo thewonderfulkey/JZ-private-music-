@@ -88,6 +88,7 @@
 
 ## 5 状态行
 
+- 2026-12-20 21:25：本机新落（未推）：**U29 最近播放行心形常显**（`2507a1a7`：`DiscoverHomeSections` 传 `favorites` → `RecentPlaysScreen` 行给 `recent.row.favorite` + 用例）；**U63/U64 助眠按压与切换动画**（`da988431`：Sleep 14 处 `.plain`→`.jzPress`；分类条/声音网格按 `SleepMetrics.stateAnimation` 过渡，Reduce Motion 直切）。G01/G06/G12 单跑绿。run92 仍 in_progress。
 - 2026-12-20 21:22：本机新落（未推，等 run92）：**U47/U68 队列弹层** medium/large + 拖动条 + 纸底（`84fa575f`，`PlayerScreen` 的 `.sheet`）；**U64 助眠触觉**按旧版补齐 11 处（定时/关定时、整类下载/清缓存、应用组合/删组合、开层/关层、重置混音、保存组合；`f40f2c1c`）。闸 28+28 绿（106.0s）。**未做**：U63 助眠视觉/按压/分类动画；更多/音源 sheet detent；系统确认。
 - 2026-12-20 21:16：run91（`d3d23e85`）**ipa 编译失败**：`DiscoverListScaffold.swift:276 cannot find 'locateNotice' in scope`（删了 `locateNotice` 状态但漏了 noMatch「清空搜索」里的一处赋值）→ 修（`b5f9b4c3`），与搜索页视觉、危险色/遮罩批次一并推送 → **run92 排队**（`b5f9b4c3`；run91 取消）。本机另落 `c5980505`（联想条数复用 `SearchPagingPolicy.suggestionLimit`，删掉页面里重复的 8）——未推，等 run92 结果后合批。
 - 2026-12-20 21:14：本机新落（未推）**U70/U68 危险色/遮罩批次**（`af2a665b`：`Palette.danger` 系统红 + `JZDangerButton`；设置清空胶囊红字/红 10% 底、确认清空与下载批量删确认改红；设置/下载确认/下载面板遮罩统一 0.45）；闸 28+28 绿（108.5s）。**未做**：设置/关于其它视觉、系统 `.alert` 确认（仍自绘遮罩，需同步改设置 UI 用例）、队列/更多/音源 sheet detent。run91 仍在 simulator。
