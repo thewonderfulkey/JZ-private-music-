@@ -175,7 +175,7 @@ struct LyricsPane: View {
                 placeholder(message: FailureCopy.noLyrics,
                             identifier: "player.lyrics.empty")
             } else {
-                LyricsList(model: model)
+                LyricsList(model: model, onReturnToCover: onReturnToCover)
             }
         case .empty(let reason):
             placeholder(message: FailureCopy.lyricsEmpty(reason),
@@ -196,6 +196,8 @@ struct LyricsPane: View {
                 .accessibilityIdentifier("player.lyrics.loading")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) { onReturnToCover() }
     }
 
     private func placeholder(message: String, identifier: String) -> some View {
@@ -220,5 +222,7 @@ struct LyricsPane: View {
         }
         .padding(.horizontal, CGFloat(l.horizontalPadding))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) { onReturnToCover() }
     }
 }

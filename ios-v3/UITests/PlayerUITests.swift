@@ -75,6 +75,20 @@ final class PlayerUITests: XCTestCase {
                       "滚开后没有「回到当前」")
     }
 
+    // MARK: - P7 余项：双击歌词头部/空白回封面（旧版 NowPlayingView.lyricsStage）
+
+    func testDoubleTapLyricsHeaderReturnsToCover() {
+        openPlayer()
+        enterLyrics()
+        let title = app.staticTexts["player.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "歌词区没有标题 player.title")
+        title.doubleTap()
+        XCTAssertTrue(element("player.cover").waitForExistence(timeout: 8),
+                      "双击歌词头部应回到封面（P7）")
+        XCTAssertTrue(waitUntil(timeout: 6) { !element("player.lyrics.source").exists },
+                      "回到封面后歌词头部还在（没切回封面）")
+    }
+
     func testOffsetButtonsChangeOffset() {
         openPlayer()
         enterLyrics()

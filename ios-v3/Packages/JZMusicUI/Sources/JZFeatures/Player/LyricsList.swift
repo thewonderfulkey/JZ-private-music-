@@ -11,14 +11,17 @@ import JZUI
 @MainActor
 struct LyricsList: View {
     private let model: PlayerModel
+    /// P7：双击歌词空白背景 = 回封面（旧版 `LyricsPane` 的 `Color.clear.contentShape + onTapGesture(count: 2)`）。
+    private let onReturnToCover: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var manual = false
     @State private var autoReturnTask: Task<Void, Never>?
 
-    init(model: PlayerModel) {
+    init(model: PlayerModel, onReturnToCover: @escaping () -> Void = {}) {
         self.model = model
+        self.onReturnToCover = onReturnToCover
     }
 
     private var l: LyricVisualTuning { tuning?.values.lyrics ?? LyricVisualTuning() }
@@ -74,6 +77,11 @@ struct LyricsList: View {
             .padding(.horizontal, CGFloat(l.horizontalPadding))
             .padding(.vertical, verticalPad)
             .frame(maxWidth: .infinity)
+            .background(
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture(count: 2) { onReturnToCover() }
+            )
         }
         .scrollIndicators(.hidden)
         .mask(lyricFade)

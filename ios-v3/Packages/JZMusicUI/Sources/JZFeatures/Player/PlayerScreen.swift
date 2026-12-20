@@ -145,6 +145,11 @@ struct PlayerScreen: View {
         }
         .background {
             PlayerBackdrop(coverURL: model.current?.coverURL, tuning: p)
+                // P7：双击歌词态的黑底空白 = 回封面（旧版 NowPlayingView.canvas/backdrop 同款）。
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) {
+                    if showsLyrics { hideLyrics() }
+                }
         }
         .simultaneousGesture(dismissGesture, including: (showsLyrics || isTuning) ? .none : .all)
     }
