@@ -3,7 +3,7 @@
 > 版本：**v2.5.2 (build 4)** · 正式包（**无「UI 调参」入口**；`JZ_UI_TUNING` 已从构建中移除）。
 > 变更：相对阶段 1 测试包（v2.5.1 build 3），这一包 = 阶段 2 的全部改动 + 阶段 1 遗留的全量 UI 回归收口 + 正式包隔离（调参开关移除/版本号）。
 > 本包只动 UI/交互观感 + 为对齐观感新增的纯前端交互（点行自动开页、定位/Toast、Tab 保活、收藏滚动记忆、首页分页、双击歌词空白回封面等）；**底层搜索/取流/播放/下载/收藏逻辑不变；旧版 `ios/` 未动**。
-> 证据：[`evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`](../../evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md)（最终 run #102 四绿/工件/截图/首轮裁判有条件 PASS 与复审）；判据/计划：[`v3-UI-phase2-plan.md`](v3-UI-phase2-plan.md)；拍板清单：[`v3-UI-ALIGN-INVENTORY.md`](v3-UI-ALIGN-INVENTORY.md)。
+> 证据：[`evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`](../../evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md)（最终 run #102 四绿/工件/截图/首轮有条件 PASS 与第二轮复审 PASS/发群记录）；判据/计划：[`v3-UI-phase2-plan.md`](v3-UI-phase2-plan.md)；拍板清单：[`v3-UI-ALIGN-INVENTORY.md`](v3-UI-ALIGN-INVENTORY.md)。
 
 ---
 
@@ -34,7 +34,7 @@
 - **无障碍 / Reduce Motion**：关键控件 44pt 命中区、VoiceOver 标签/hint/value、Tab 选中 trait + 完整「我的收藏」标签、封面 VoiceOver「看歌词」动作、分区标题 header trait；本轮新增动效全部有 Reduce Motion 降级（搜索联想/识曲倒计时环/助眠分类/下载面板/更多/音源/首访淡入等）。
 - **正式包**：无 UI 调参入口/面板/保存/导出；`TuningStore` 运行时不读写 `ui-tuning.json`；版本 **2.5.2 (4)**。
 
-### 1.3 这一包不包含 / 未做 / 未验 / 覆盖缺口（如实登记）
+### 1.3 这一包不包含 / 未做 / 未验 / 覆盖缺口 / 已知限制（如实登记）
 
 - **功能型（不纳入本轮）**：我的歌单/导入歌单（N01）、疑似重复（N02）、无源置灰/已隐藏（N03）、iPad（N08/M8-S2）、旧设计稿已作废项（N04–N07）。
 - **仍没做的视觉/交互细节**：
@@ -43,6 +43,10 @@
   - 其余：U23 侧栏圆角 20/阴影/纸浮、U13 全仓约 78 处 `.plain` 未全换、U14 `ScrollTouchPolicy`、U15 刷新触觉、U16 歌单 pageSwap、U34 下载列表定位、U37 流式胶囊、U33 徽章（数据缺）、U58 其余、U44 换歌旧图淡入/无图渐变、U69 空/骨架/重试逐项统一、U70 其余删除入口未统一。**完整清单以 FR-TRACE「诚实缺口」+ S2 索引 §3 为准。**
 - **测试覆盖缺口（R8/R9，未补）**：mini 上一首/下一首点击与解析中 spinner；收藏导出 JSON；歌词 4s 自动回位/逐字/偏移夹取直接断言；播放页下滑收起；badge UI（FR-APP-007 无专门用例）；开屏自然退场/Reduce Motion/回前台；`Favorites` 重启后滚动恢复；About 实际版本显示值（`SettingsUITests` 只守格式，值由 CI ipa 守）；卡内自绘滑杆 AX adjust/VoiceOver（`SleepUITests` 107/831-833 不再 `adjust`）；调参入口（正式包无入口，仅依赖入口不存在，无显式 `player.tuning` 断言）。
 - **截图覆盖缺口（R10）**：最终 run #102（与首轮 run #98 同为 67 png）的模拟器截图**未覆盖**设置主页、编辑页、批量写回、存储自检、播放诊断、音源详情、下载面板；**不要用「67 张」暗示全屏覆盖**；这些屏的 run 截图待后续补。
+- **已知限制 / 非阻断残留（第二轮复审 §8.6；下一包补，不影响本轮 PASS 与交付）**：
+  - **U21 同型边缘**：`\.tabReentryTick` 目前只接「最近播放」；推入的**播放诊断页**（`PlaybackDiagnosticsScreen` `.task` 只跑一次；`syncTabOnReentry(.settings)` 只刷 `settingsModel`，不刷 `diagnosticsModel`）与**搜索历史**（`SearchScreen` 只在 `.task(id:)` 读历史；设置清空搜索历史后返回保活搜索页，历史胶囊可能旧）在切 Tab 返回后**仍可能不重读**；两者只读/边缘页、不改数据；下一包统一接 `.onChange(of: tabReentryTick)`。
+  - **R14 剩余**：`check_ipa_identity` 仍人工（本包已人工核：与 releases/r98/r94 不同）；`ipa` job 仍 `needs: logic`；后续包把 identity 纳入 ipa/出包脚本。
+  - **证据/计数**：`simulator-r98/r102/logs` 已 `-f` 补入库（各 67 png + 7 log = 74/74）；`SplashUITests` 实际 **3 条**；`device_system_evidence.py:223` 标题仍 2.5.0 (1)（功能钉值已同步 `2.5.2`/`4`，M8 重跑前可校正）。
 - **真机未验**：触觉/亮带手感、开屏 0–2s 逐帧录屏、AX5 大字/VoiceOver 真机走查、新旧并排截图/录屏、M8-S1 人工段（Widget/快捷指令/车载/通知/导出诊断/深链/关于页）。
 - **真机走查重点（R12）**：① 音量 sheet 220 在小屏/AX5 下是否压到开关层（默认 402×874 正常；异常先按 `SleepMetrics.swift` 改回 300 一处）；② 搜索范围条固定 HStack 在 AX5 下横向溢出；③ 真实封面进入播放页的模糊/阴影/换歌淡入（演示队列封面 nil，`player-cover.png` 为占位）；④ 隐藏 Tab 的 VoiceOver（XCUITest 只验不可点）；⑤ 最近播放页切 Tab 重入已修（`7dfb7caf`；run #102 51.1s passed；真机复核：最近页→切 Tab 播新歌/清空→切回）；⑥ 下载面板把手下拉关闭手感；⑦ M8-S1 人工段未重跑；⑧ `device_system_evidence.py` 功能钉值已同步 `2.5.2`/`4`（见 §3）。
 
@@ -53,17 +57,18 @@
 - **本包（最终包）**：`evidence/v3-UI-S2/ipa/JZ-Music-v2.5.2-881bdb2-r102-ios-unsigned.ipa`（CI run **#102** https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50697816641 ；commit `881bdb21`；**5,932,234 bytes**；sha256 `e5c0bbff79d509af1dcf6f299b4b13272cac80ce61328957cfa8e576f7dd11f2`；artifact 5,876,273 B）。上一版测试包 v2.5.1 build 3 与首轮候选 run #98（`9b820ede`，5,924,455 B）均作废，请装本包。
 - 用全能签签名并安装（与之前一致：把 IPA 发给全能签 / 上传到全能签网页 → 导入资源 → 签名 → 安装）。装过旧包的直接覆盖安装（同一签名；数据保留）。
 - 已核（对最终 IPA 包内文件，**CI 内** `tools/dev/audit_ipa_v3.py` 16/16 + `evidence/v3-UI-S2/ipa-audit-r102.json` 全 ✅）：版本 `2.5.2 (4)`（== `Version.xcconfig`）；Widget 已嵌入且版本/构建号一致（2.5.2(4)）；bundle id `com.jz.musichelper` / `com.jz.musichelper.widgets`；URL scheme `jzmusic`；后台音频；方向；无 App Group/entitlements/CarPlay；**主二进制 `1a60bbb59f9bca2d` 19,413,656 B**（= 与 r99/r101 相同〔r100–r102 只改测试〕；与 r98 `01c6e93a…` 19,372,496 B、r94 `e5134b02…` 19,150,976 B 不同）；**无调参入口**（`TuningUITests` 正式分支：无 `player.tuning` / 面板 / 保存 / 导出）。注：`ui-tuning.json` 字面量仍在二进制里（`UITuningFilePersistence` 保留编译；R7 口径允许——正式态 `loadIfNeeded/saveNow/scheduleSave` 全被 `#if JZ_UI_TUNING` 编译排除，无 I/O 副作用；不以「字符串不存在」验收）。
+- **交付 / 发送记录**：独立裁判**第二轮复审 PASS**（`evidence/v3-UI-S2/judge-stage2.md` §8，2026-12-21；最终被验 `881bdb21` / run #102 / r102 IPA；C1–C5 全部闭合；最终包可交付、可发 IPA 群）。本包于 **2026-12-21 10:10:36** 发 IPA 发布群：`file message om_x100b7dbce4d6bca4c14d2948805ff3f`；`name=JZ-Music-v2.5.2-881bdb2-r102-ios-unsigned.ipa`；md5 `192C1C36C979D89FB20D0F79C51CABD3`（5,932,234 B；sha256 `e5c0bbff…`）；群 `oc_7415e1f3f566578d75b858996e5b39e8`（音乐软件开发 = IPA 发布群）；`lark_fetch` 复核群消息 `[12-21 10:10:41] file id=om_x100b7dbce4d6bca4c14d2948805ff3f`；**已交付**。
 
 ---
 
 ## 3 本轮已验 / 未验（老板不需要实机验证）
 
-- **最终 CI（run #102）**：**四 job 全绿**——最终被验 commit `881bdb21`（`v3/m5-library`；run id 50697816641；2026-12-21）：gates ✅（28 闸 + 28 考 + pbxproj + 旧线冻结 + 篡改自检；日志含「✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）」、无 bad revision）/ logic ✅（JZCoreKit 1536 条 / 0 失败，基线 1536）/ ipa ✅（**CI 内 audit 16/16**，`build/ipa-audit.json` 入 artifact）/ simulator ✅ **136 条 UI / 0 failed / 0 skipped**（5389.0s；新用例 `testRecentPageRefreshesAfterTabReentry` 51.1s passed、`testDownloadPanelDragHandleDismisses` 20.4s passed；TuningUITests 正式分支 passed；无 skip）。simulator 工件 `v3-simulator-evidence` 15,414,651 B（sha256 `4cb7e6c26e08b3efd2a388884a0be1ecbd98727fa67626d5ae291a38efeb5fce`；74 条目 = 67 png + 7 log）已解压 `evidence/v3-UI-S2/simulator-r102/`；全量日志 `evidence/v3-UI-S2/ci/run102-simulator-uitest.log`；无 tuning 截图（正式包无调参入口）。**截图覆盖有限（R10）**：见 §1.3。逐项证据/日志/截图/工件见 S2 证据索引 §1.1「run102」。**首轮 run98（`9b820ede`，134/0/0）证据保留**：`simulator-r98/` + `ci/run98-simulator-uitest.log` + run98 IPA。
+- **最终 CI（run #102）**：**四 job 全绿**——最终被验 commit `881bdb21`（`v3/m5-library`；run id 50697816641；2026-12-21）：gates ✅（28 闸 + 28 考 + pbxproj + 旧线冻结 + 篡改自检；日志含「✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）」、无 bad revision）/ logic ✅（JZCoreKit 1536 条 / 0 失败，基线 1536）/ ipa ✅（**CI 内 audit 16/16**，`build/ipa-audit.json` 入 artifact）/ simulator ✅ **136 条 UI / 0 failed / 0 skipped**（5389.0s；新用例 `testRecentPageRefreshesAfterTabReentry` 51.1s passed、`testDownloadPanelDragHandleDismisses` 20.4s passed；TuningUITests 正式分支 passed；无 skip）。simulator 工件 `v3-simulator-evidence` 15,414,651 B（sha256 `4cb7e6c26e08b3efd2a388884a0be1ecbd98727fa67626d5ae291a38efeb5fce`；74 条目 = 67 png + 7 log）已解压 `evidence/v3-UI-S2/simulator-r102/`；全量日志 `evidence/v3-UI-S2/ci/run102-simulator-uitest.log`；`simulator-r98/r102/logs` 已 `-f` 补入库（各 67 png + 7 log = 74/74）；无 tuning 截图（正式包无调参入口）。**截图覆盖有限（R10）**：见 §1.3。逐项证据/日志/截图/工件见 S2 证据索引 §1.1「run102」。**首轮 run98（`9b820ede`，134/0/0）证据保留**：`simulator-r98/` + `ci/run98-simulator-uitest.log` + run98 IPA。`SplashUITests` 实际 3 条（开屏三用例全过）。
 - **红项收口链（验证轨迹）**：run98（`9b820ede`）134/0/0（首轮裁判有条件 PASS）→ run99（`7dfb7caf`）136/2（B 站 viewAll 测试辅助竞态）→ `6aeb414c`（`scrollFromTopToHittable`）→ run100 logic 1536/1（heartbeat 恢复用例 consume 竞态）→ `8c115cce`（等首轮 lookahead 排满 + 补位排好再恢复；WSL 20/20 + 1536/0）→ run101（`8c115cce`）136/1（`scrollToHomeElement` 整屏甩动瞬态，netease 子行）→ `881bdb21`（`scrollToHomeElement` 全改小步扫描 + 回顶兜底）→ **run102 136/0/0**。均为测试辅助/同步问题；**产品代码自 run99（`7dfb7caf`）起未变**（r102 主二进制与 r99/r101 相同、与 r98/r94 不同）。
-- **CI 加固（`7dfb7caf`；裁判 C1/C2/R14；run #102 已验证通过）**：旧线冻结假绿修复——新增 `tools/dev/check_ios_frozen.sh`（`frozen-baseline.txt` 首行非注释取 BASE、`git rev-parse` 校验 commit、`git diff` 不再 `|| true`）与 `tools/dev/check_ios_frozen_selftest.sh`（轻量临时提交篡改 `ios/` 必红；干净树必绿；须列出被篡改文件），`verify.sh` 与 gates job 接入；UI 步骤加 `Test Case '.*' skipped` 红闸 + 通用 `Executed [0-9]+ tests?, with 0 failures`；`ipa` job 加 `audit_ipa_v3.py`（CI 内 16/16，`build/ipa-audit.json` 入 artifact）；`min_tests=1536`（run #102 logic 1536/0）；simulator timeout 140→160。**run #102 已验证通过（gates/logic/ipa/simulator 证据）。**
-- **条件收口（`7dfb7caf`；run #102 已验证通过）**：C4/U21 最近播放重入修复 + 新用例 `DiscoverUITests.testRecentPageRefreshesAfterTabReentry`（51.1s passed）；R11 下载面板把手可下拉关闭 + 新用例 `DownloadsUITests.testDownloadPanelDragHandleDismisses`（20.4s passed）。
+- **CI 加固（`7dfb7caf`；裁判 C1/C2/R14；run #102 已验证通过）**：旧线冻结假绿修复——新增 `tools/dev/check_ios_frozen.sh`（`frozen-baseline.txt` 首行非注释取 BASE、`git rev-parse` 校验 commit、`git diff` 不再 `|| true`）与 `tools/dev/check_ios_frozen_selftest.sh`（轻量临时提交篡改 `ios/` 必红；干净树必绿；须列出被篡改文件），`verify.sh` 与 gates job 接入；UI 步骤加 `Test Case '.*' skipped` 红闸 + 通用 `Executed [0-9]+ tests?, with 0 failures`；`ipa` job 加 `audit_ipa_v3.py`（CI 内 16/16，`build/ipa-audit.json` 入 artifact）；`min_tests=1536`（run #102 logic 1536/0）；simulator timeout 140→160。**run #102 已验证通过（gates/logic/ipa/simulator 证据）。R14 部分闭合**：audit/0-skip 已入 CI；`check_ipa_identity` 仍人工、`ipa` job 仍 `needs: logic`（非阻断，后续包）。
+- **条件收口（`7dfb7caf`；run #102 已验证通过）**：C4/U21 最近播放重入修复 + 新用例 `DiscoverUITests.testRecentPageRefreshesAfterTabReentry`（51.1s passed）；R11 下载面板把手可下拉关闭 + 新用例 `DownloadsUITests.testDownloadPanelDragHandleDismisses`（20.4s passed）；均已随最终包交付。**U21 同型边缘**（仅接「最近播放」；播放诊断页/搜索历史切 Tab 返回后仍可能不重读）为已知限制、下一包补（见 §1.3）。
 - **本机**：`python tools/gates/run_all.py` 28 闸 + 28 考全绿；旧线冻结闸 + 自检已接入 `verify.sh`；`test_baseline.txt` `min_tests=1536`；`device_system_evidence.py` 功能钉值已同步；改动 Swift 文件语法树解析 0 ERROR。
-- **独立裁判**：**首轮为有条件 PASS**（`evidence/v3-UI-S2/judge-stage2.md`，2026-12-21；对 run #98，C1–C5 见 S2 索引 §1.1）；**C1–C5 已闭合（run #102 验证；C1/C2/C4/R11 收口 `7dfb7caf`）**；C3 文档更正本轮完成；C5 文档/证据提交与**裁判复审进行中/待回填**；**最终复审结论以 `judge-stage2.md` 为准；不写「通过/已交付/裁判 PASS」**。
+- **独立裁判（最终）**：首轮对 run #98 为**有条件 PASS**（`evidence/v3-UI-S2/judge-stage2.md` §0–§6，2026-12-21，保留作审计轨迹）；**第二轮复审 PASS（§8，2026-12-21；最终被验 `881bdb21` / run #102 / r102 IPA；C1–C5 全部闭合；未发现越界/第二套真值/虚报/阻断漏项；最终包可交付、可发 IPA 群）**；C3 文档更正完成；C5 提交树已核（`HEAD=origin=4606434c`；`git diff 881bdb21..HEAD -- ios-v3` 为空；§8/发送记录随本轮 `[skip ci]` 收尾提交入库）。**已交付**（发送记录见 §2）。**非阻断残留**：U21 同型边缘（§1.3）、R14 `check_ipa_identity` 仍人工、`SplashUITests` 3 条、`simulator-r98/r102/logs` 已 `-f` 补入库。
 - **未验**（如实保留，不写成已验）：见 §1.3 的「真机未验」「测试覆盖缺口」「截图覆盖缺口」「真机走查重点（R12）」。M8-S1 人工段并入本包后整批重跑，本轮无 USB 真机故未做；M5 场景 `2.5.2`、M8 场景 `2.5.2 (4)`；`device_system_evidence.py` 的功能钉值已同步 `2.5.2`/`4`（`7dfb7caf`；L223 的 `2.5.0 (1)` 是 `UNVERIFIED_TITLES` 清单标题，保留）。
 
 ---
@@ -71,5 +76,5 @@
 ## 4 相关文档
 
 - 阶段 1：`evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md`、`judge-stage1.md`
-- 阶段 2：`docs/dev/v3-UI-phase2-plan.md`、`evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`、`judge-stage2.md`
+- 阶段 2：`docs/dev/v3-UI-phase2-plan.md`、`evidence/v3-UI-S2/S2-EVIDENCE-INDEX.md`、`judge-stage2.md`（首轮 §0–§6；第二轮复审 §8 PASS）
 - 拍板清单：`docs/dev/v3-UI-ALIGN-INVENTORY.md`；需求追溯：`docs/requirements/FR-TRACE.md`「UI 对齐片」；需求文档：`docs/requirements/2026-12-12-iOS重写-需求文档.md`

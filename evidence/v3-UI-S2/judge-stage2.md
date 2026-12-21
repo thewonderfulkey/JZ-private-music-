@@ -1,15 +1,19 @@
-# v3-UI 阶段 2 收尾正式包（v2.5.2 build 4）独立裁判
+# v3-UI 阶段 2 收尾正式包（v2.5.2 build 4）独立裁判（首轮 run98；第二轮复审 run102）
+
+> **第二轮复审（最终，2026-12-21）**：最终被验 commit **`881bdb21`** / run **#102**（run id 50697816641）/ 最终 IPA `evidence/v3-UI-S2/ipa/JZ-Music-v2.5.2-881bdb2-r102-ios-unsigned.ipa`（5,932,234 B；sha256 `e5c0bbff…`）。**最终结论：PASS**——C1–C5 全部闭合；无越界改底层/旧 `ios/`/第二套真值；最终包**可交付、可发 IPA 群**。完整第二轮复审见 **§8**。以下 §0–§6 为首轮（run98）记录，保留作审计轨迹；§0 的「有条件 PASS」已被 §8 的「PASS」取代。
 
 > 裁判：独立裁判（未参与实现；只读审查，只写本文件）
-> 时间：2026-12-21（Asia/Shanghai）｜被验 commit：`9b820ede`（`origin/v3/m5-library` 同点）｜被验包：run #98（run id 50652652267）的 IPA artifact
-> 审查快照：`HEAD` / `origin/v3/m5-library` = `9b820ede`；`ios-v3/` 工作树干净；8 个文档/证据文件为未提交修改；run98 的 CI 日志/JSON、`simulator-r98/`、`ipa-audit-r98.json` 未跟踪（按 `.gitignore`，`evidence/*/ipa/` 与 `evidence/*/ci/*.zip` 约定不入库，只记 sha256）；`judge-stage2.md` 为本次新增。审查期间未改代码/测试/文档，未 commit/push，未触发 CI，未连真机。
+> 时间：2026-12-21（Asia/Shanghai）｜首轮被验 commit：`9b820ede`（`origin/v3/m5-library` 同点）｜首轮被验包：run #98（run id 50652652267）的 IPA artifact
+> 首轮审查快照（2026-12-21 凌晨；第二轮快照见 §8）：`HEAD` / `origin/v3/m5-library` = `9b820ede`；`ios-v3/` 工作树干净；8 个文档/证据文件为未提交修改；run98 的 CI 日志/JSON、`simulator-r98/`、`ipa-audit-r98.json` 未跟踪（按 `.gitignore`，`evidence/*/ipa/` 与 `evidence/*/ci/*.zip` 约定不入库，只记 sha256）；`judge-stage2.md` 为本次新增。审查期间未改代码/测试/文档，未 commit/push，未触发 CI，未连真机。
 > 依据：[`judge-request.md`](judge-request.md)、[`S2-EVIDENCE-INDEX.md`](S2-EVIDENCE-INDEX.md)、[`v3-UI-phase2-plan.md`](../../docs/dev/v3-UI-phase2-plan.md)、[`v3-UI-ALIGN-INVENTORY.md`](../../docs/dev/v3-UI-ALIGN-INVENTORY.md)、[`v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)、[`FR-TRACE.md`](../../docs/requirements/FR-TRACE.md)「UI 对齐片」、[`需求文档`](../../docs/requirements/2026-12-12-iOS重写-需求文档.md)、run98 日志/工件/IPA、`ios-v3/` 代码与测试、`ios/` 只读冻结线。
 
 ---
 
-## 0 结论
+## 0 结论（首轮 run98；已由 §8 第二轮复审取代）
 
-**有条件 PASS（严格条件；当前状态不能写成「判据全过 / 阶段 2 收尾正式包已通过」）。**
+> **第二轮复审更新（2026-12-21）**：C1–C5 已全部闭合，**最终结论为 PASS**（见 §8）；最终包可交付、可发 IPA 群。以下首轮「有条件 PASS」及其 C1–C5 条件保留作审计轨迹；首轮 C1–C5 的闭合证据/剩余非阻断清理见 §8。
+
+**首轮结论（run98，历史）：有条件 PASS（严格条件；当时不能写成「判据全过 / 阶段 2 收尾正式包已通过」）。**
 
 **一句话理由**：最终包的二进制与自动证据本身成立——run98 四个 job 全 success、全量 UI 134 条 / 0 failed / 0 skipped、logic 1536/0、IPA 2.5.2(4) 包内核验通过、正式态 `JZ_UI_TUNING` 0 define 且无调参入口、主二进制与 r94 不同、无底层逻辑改动/无旧 `ios/` 改动/未发现第二套真值；但交付判据还差三个实质闭合点：**（1）CI「旧线冻结」步骤实际报 `fatal: bad revision` 被 `|| true` 吞掉，是假绿；（2）F2 要求的「逻辑测试 ≥1536 基线」并未落实——`test_baseline.txt` 仍是 `min_tests=1530`；（3）正式文档有 6 处把「搜索范围条横向可滚」写成已落码，实际代码是固定 `HStack`；另有 U42 进度缓冲段未做且未进入阶段 2 未做清单，以及 U21 保活后已 push 的「最近播放」页切 Tab 返回不刷新。**
 
@@ -173,3 +177,98 @@
 6. **文档仍在未提交工作树**：审查以当前工作树文档为准；`HEAD` 上的文档还是 run98 回填前状态；若提交后文档再改，需按本报告重新对账（尤其 R1–R5）。
 7. **静态推断边界**：U21 最近播放页 stale、下载面板拖动条、Sleep 220 风险、搜索/AX5 溢出是代码+截图推断，未真机复现；U42 缓冲段是代码事实（无 buffer 层）。
 8. **真机未验不阻断交付**：本报告不把触觉/亮带/录屏/AX5/VoiceOver/新旧并排/M8-S1 人工段列为交付前提，但必须保持「未验」；若老板验收时出现实际故障，应有回退/下一包路径。
+
+---
+
+## 8 第二轮复审（run #102 / `881bdb21`；最终结论：**PASS**）
+
+> 复审：独立裁判（同一人，未参与实现）；时间：2026-12-21；只读核验 + 只写本文件；未 commit/push、未触发 CI、未连真机。最终被验 commit **`881bdb21`**（`origin/v3/m5-library` 同点）；最终 run **#102**（run id 50697816641）；最终 IPA `evidence/v3-UI-S2/ipa/JZ-Music-v2.5.2-881bdb2-r102-ios-unsigned.ipa`（5,932,234 B；sha256 `e5c0bbff79d509af1dcf6f299b4b13272cac80ce61328957cfa8e576f7dd11f2`）。
+>
+> **结论：PASS。** 首轮 C1–C5 全部闭合；未发现新的越界改底层/旧 `ios/`/第二套真值/虚报/阻断性漏项；**最终包可交付、可发 IPA 群**。首轮 §0–§6 保留作审计轨迹；以本节为最终口径。非阻断清理见 §8.6（不影响 PASS 与发送）。
+
+### 8.1 C1–C5 闭合核验
+
+| 条件 | 独立核验（本次实际读/跑/核） | 状态 |
+|---|---|---|
+| **C1** 旧线冻结假绿 + 自检 + UI 0 skip 闸 + IPA audit 入 CI | **脚本**：`tools/dev/check_ios_frozen.sh` 取首个非注释行、`git rev-parse` 校验 commit、`git diff` 不再 `|| true`；`check_ios_frozen_selftest.sh` 用临时 index + `commit-tree` 篡改受冻文件、不 checkout。**实跑**：`bash tools/dev/check_ios_frozen.sh` → exit 0（基线 `ffb6ffb3…` 无改动）；`bash tools/dev/check_ios_frozen_selftest.sh` → exit 0（`✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）`），跑后 `HEAD`/工作树无变化。**run102**：`gates` 日志 `:305/:310` 冻结、`:311` 自检、`:295/:378` 28+28、`:300/:379` pbxproj 132/3、`:383/:385` verify 判据全过；全文无 `bad revision`/`fatal:`；`jobs` 步骤 5/6/7 全 success。**UI 0 skip**：workflow `:171-175` 加 `Test Case '.*' skipped` 红闸 + 通用 `Executed N tests, with 0 failures`；run102 136 个 Test Case 全 passed、无 skipped。**audit**：workflow `:492-498`、ipa 日志 `:318-341`、artifact 内 `build/ipa-audit.json` 16/16 且与归档一致；timeout 160。 | **闭合** |
+| **C2** 基线 1536 | `tools/dev/test_baseline.txt:36` `min_tests=1536`；run102 logic 日志 `:8234`「执行 1536 条测试（基线 1536），0 失败」、`:8227` `Executed 1536 tests, with 0 failures`；run100 的 `testRestoreNotInterestedClearsAndAllowsArtistAgain` 失败已由 `8c115cce` 测试侧同步修掉（run102 日志 `:5799` passed）。 | **闭合** |
+| **C3** 文档更正 + 漏项补登 | **6 处「横向可滚」**：当前 6 份文档 + `v3-UI-plan` 均无该宣称（仅 S2 索引 §1.1 的历史记录与 `judge-request` 引用保留旧词）；`SearchHeader` 固定 `HStack`、`search.scope` 容器 id 已移除、AX5 横向溢出未验已写入指南 `:26`、FR-TRACE `:603/:647`、需求 `:795`、清单 `:143`。**U42 0.34 缓冲段**已登记未做：指南 `:41`、FR-TRACE `:618/:647/:717`、清单 `:143/:324`、S2 索引 `:126`、计划 `:89`。**R8/R9 测试缺口**（指南 `:44`、FR-TRACE `:719`、计划 `:90`、S2 `:127`）、**R10 截图缺口**（指南 `:45`、FR-TRACE `:720`、计划 `:91`、S2 `:128`）、**R12 真机风险**（指南 `:47`、FR-TRACE `:706`、清单 `:326`）均已登记。**R13**：`requirements:711` 改为 `work/superseded-ab0d0f40/`；M5=`2.5.2`、M8=`2.5.2 (4)`；`device_system_evidence.py:1387,1506` = `2.5.2`/`4`（L223 标题保留，已披露）。 | **闭合（指定项）；旧状态残留见 §8.6** |
+| **C4** U21 重入（R5） | 代码：`TabReentrySignal.swift:1-18` 环境信号；`RootShellView.swift:38,129,206` 重入自增/下发；`RecentPlaysScreen.swift:12,40-42` `onChange` 重读 `store.recentPlays()`；纯视图事件、不存业务数据。测试：`DiscoverUITests.swift:737` `testRecentPageRefreshesAfterTabReentry`，run102 `51.149s passed`；验证「最近页→设置清空→切回发现仍在最近页、旧行消失/空态/0 首→返回首页 section 消失」。`run102` 136 条 = run98 的 134 条全保留 + 2 条新增（无删除/改名）。 | **闭合** |
+| **C5** 提交树 | `HEAD` = `origin/v3/m5-library` = `4606434c5023eff68f18a08fa1acb6fb7b33da81`；`git diff --name-only 881bdb21..HEAD -- ios-v3` 为空；`judge-stage2.md`/`judge-request.md` 已随首轮证据入库；`simulator-r98/`、`simulator-r102/` 各 67 png 入库；`ci/` 的 run102 JSON/4 份 job 日志/`run102-simulator-uitest.log`/`ipa-audit-r102.json` 均在库；`ipa/`、`ci/*.zip` 按 `.gitignore` 不入库并记 sha256。`README` 未见；解压 log 入库细节见 §8.6。 | **闭合（核心）；证据小缺口见 §8.6** |
+
+**R11/R12/R13/R14 处置**：R11 已修（`DownloadPanel.swift:42-66,407-411`：热区 20pt、阈值 32、`sheet.download.handle`、VoiceOver action；`DownloadsUITests.swift:283` 新用例 run102 `20.376s passed`，并回归「关闭」路径）；R12 已逐项登记、真机未验保留；R13 已修；R14 **部分**——audit 与 UI 0-skip 已入 CI，`check_ipa_identity` 仍为人工、`ipa` job 仍只 `needs: logic`（低，见 §8.6）。
+
+### 8.2 run102 / 产物 / 行为核验
+
+- **CI**：`run50697816641.json`：run 102、id 50697816641、head `881bdb215dc2758fc2ba0b2c53f470b56944b23e`、branch `v3/m5-library`、completed/success。`jobs50697816641.json` 四 job success（gates/logic/ipa/simulator）。
+- **gates**：28 闸+28 考（56 项）两次通过；pbxproj 132/3；旧线冻结 + 自检；无 `bad revision`；`verify.sh --gates-only` 在 CI 内再跑一遍（`:318-385`）。本机 `bash tools/dev/verify.sh --gates-only` 独立复跑：**56 项全绿（282.1s）+ pbxproj + 旧线冻结 + 自检 + `✅ 判据全过`，exit 0**。
+- **logic**：`Executed 1536 tests, with 0 failures`；基线 1536；`testRestoreNotInterestedClearsAndAllowsArtistAgain` passed；run97/run100 的 logic 红均为测试同步（等待/consume 时序），产品 `JZCoreKit/Sources` 无改动。
+- **ipa**：v2.5.2(4)，`BUILD SUCCEEDED`，CI 内 audit 16/16；artifact `5,876,273 B`（sha256 `ff030f61…`，与归档 `.zip` 同）含 `out/*.ipa` + `build/ipa-audit.json`；artifact 内 audit 与 `ipa-audit-r102.json` 完全相同。
+- **simulator**：`run102-simulator-uitest.log`（1,713,398 B；与 `simulator-r102/logs/v3-uitest.log` 逐字节相同）——136 个 `Test Case` 全 passed、0 failed、0 skipped；`Executed 136 tests, with 0 failures`（5389.018s）、`** TEST SUCCEEDED **`；15 个 suite 共 136；`TuningUITests` 正式分支 `20.432s passed`（日志确认 `player.tuning` 不存在、`tuning.panel/save/export` 不存在）；无 tuning 截图。
+- **新用例**：`testRecentPageRefreshesAfterTabReentry` 51.149s passed、`testDownloadPanelDragHandleDismisses` 20.376s passed；B 站 `testBilibiliPageSearchKeepsOfficialRank` 52.214s、`testBilibiliPeriodSheetSwitchesPeriod` 39.032s、`testBilibiliModuleDisplayIdentityAndQueue` 184.099s、`testNeteaseSubRowCardsAndDetailActions` 76.818s 均 passed。
+- **simulator 工件**：`r50697816641-v3-simulator-evidence.zip` 15,414,651 B / sha256 `4cb7e6c26e08b3efd2a388884a0be1ecbd98727fa67626d5ae291a38efeb5fce`；74 条目 = 67 png + 7 log；`testzip` 无坏块；与 `simulator-r102/` 74/74 逐字节一致；无 tuning 条目/截图。
+- **红项链**（均已核日志）：run99（`7dfb7caf`）136/2（B 站 viewAll 测试辅助）；run100（`6aeb414c`）logic 1536/1（heartbeat 恢复用例 consume 竞态；simulator/ipa skipped）；run101（`8c115cce`）136/1（netease 子行 `scrollToHomeElement` 瞬态）；run102（`881bdb21`）136/0/0。**均为测试辅助/同步，产品代码自 run99 起未变。** 注：口述「新用例在 run99/100/101/102 均 passed」不准确——**run100 的 simulator 被跳过，新用例未在 run100 跑**；实际为 run99 49.2s/21.2s、run101 62.0s/27.7s、run102 51.1s/20.4s passed；文档 S2 索引 §1.1 记得是对的。
+- **测试调整核验**：`9b820ede..881bdb21` 中 `JZCoreKit/Sources`/`Adapters`/`Platform` 0 改动；`ios/` 0 改动；产品源仅 4 个 UI 文件（`DownloadPanel`/`RecentPlaysScreen`/`RootShellView`/新增 `TabReentrySignal`，+56/-4）；其余为 2 个 UITests、`HeartbeatEngineTests`（仅等待）、CI/工具/文档。B 站/滚动辅助、heartbeat 调整均只在测试文件；测试集合 134 → 136（+2、无删除）；run102 全绿。**不认为这些测试调整有问题**（没有删断言/降覆盖；滚动辅助改为小步扫描 + 0.8s 稳定；heartbeat 等首轮 lookahead 排满/补位后再恢复，断言未变）。
+- **最终 IPA**：5,932,234 B / sha256 `e5c0bbff…`；22 条目；App/Widget 2.5.2(4)、bundle id、`jzmusic`、background audio、方向、无 entitlements/App Group/CarPlay；主二进制 `1a60bbb59f9bca2d` 19,413,656 B；Widget `f3ead405…` 2,689,064 B。`check_ipa_identity --against releases/*.ipa` → 与所有已发布历史包不同；与 r98/r94 不同；与 r99/r101 相同（同一产品代码 `7dfb7caf` 的中间失败包，不作为「上一版」）。`check_ipa_identity` 若指向 r99/r101 会报「相同」，属预期；文档已写明 r99/r101 相同。完整 IPA 与 r101 并非逐字节相同（`Assets.car`/`extract.actionsdata` 因构建非确定性不同；主二进制/源码不变），不影响产品代码判定。
+- **IPA 字符串**：`JZ_UI_TUNING` 0、`player.tuning`/`tuning.panel`/`tuning.save`/`tuning.export` 0、`JZ_DEMO_FAVORITES`/`JZ_DEMO` 0、App Group/CarPlay/Live Activity 0；`ui-tuning.json` App 1 / Widget 1（R7 允许）；`sheet.download.handle`、`下拉关闭下载面板` 各 1；`tabReentryTick` 出现在二进制（C4 代码已进包）。
+- **截图**：run102 67 png 与 run98 同名同覆盖（无新增屏）；实看 r102 的 `intent-favorites`、`netease-hot-retry`、`player-cover`、`sleep/presets`，未见新回归；覆盖缺口仍同 R10，已披露。
+
+### 8.3 最终判据表（对照首轮）
+
+| 判据 | 最终判定 | 说明 |
+|---|---|---|
+| **D1** U 表 A/C 落点；B/不纳入未动 | **PASS（附已披露未做 U42）** | 首轮未披露的 U42 0.34 缓冲段已登记为未做（不造第二源）；其余 A/C 落点或已披露；N01–N09/U31/U49-B 未动。 |
+| **D2** 标识/文案/流程；新交互有用例 | **PASS** | 134 条全保留 + 2 新用例；无删除；`search.scope` 容器 id 移除仍为已披露的修复；U21/R11 新用例覆盖；真机未验如实保留。 |
+| **D3** 截图对照；真机未做如实标注 | **PASS（覆盖缺口已披露）/未验（真机合理）** | 67 png 同覆盖；无新截断/重叠；R10 已登记；真机明暗/并排/录屏/AX5 未验。 |
+| **D4** 共享组件回归 | **PASS（自动）/未验（真机合理）** | 136/0/0；U21/R11 修复；未发现共享组件硬回归；同型 push 页边缘见 §8.6。 |
+| **F1** 正式包无调参入口/不读写盘 | **PASS** | 0 define；Tuning 正式分支；二进制/字符串；R7 口径如实。 |
+| **F2** 1536 基线 + 28+28 + 旧线冻结 + 136/0/0 | **PASS** | 基线 1536；冻结/自检；UI skip 闸；136/0/0；旧线直接 diff 仅 FROZEN；本机 verify 全绿。 |
+| **F3** 6 道 UI 验收门 | **PASS（自动）/未验（真机合理）** | 自动项绿；真机项（AX5/VoiceOver/触觉/录屏/并排）如实未验。 |
+| **F4** 证据包 + 裁判 | **PASS（自动 + 裁判）/真机未验（合理）** | 证据/工件/索引/裁判齐；真机未做已披露；log/README 小缺口见 §8.6。 |
+| **F5** 文档回填 | **PASS（指定更正闭合）；旧状态残留见 §8.6** | 6 处虚报已清、U42/R8–R10/R12/R13 已登记；S2 索引 §2/§3 与两处旧句需回填时修（非阻断）。 |
+| **F6** 最终包 2.5.2(4) + 证据 | **PASS** | 包/版本/audit/身份成立；可交付/可发群；M8-S1 人工段仍真机未验。 |
+| **G30** 资源门 | **PASS** | run102 gates + 本机 verify；IPA 图标/LaunchScreen/Info 齐。 |
+| **G31** 调参隔离门 | **PASS** | 0 define；正式分支；无入口；R7。 |
+| **G32** 主色单源门 | **PASS** | run102 gates + 本机 verify；令牌/根 tint。 |
+
+### 8.4 越界 / 第二套真值 / 虚报复核
+
+- **无越界**：`9b820ede..881bdb21` 产品源仅 4 个 UI 文件；`JZCoreKit/Sources`、`JZMusicAdapters`、`JZPlatform`、`App`、`Widget`、`ios/` 0 改动；C5 提交 `881bdb21..HEAD -- ios-v3` 为空；旧 `ios/` 直接 diff 仅 `FROZEN.md`。`TabReentrySignal` 是纯视图事件，不存业务数据；`DownloadPanel` 只加 UI 手势/无障碍；未造第二套真值。
+- **无新虚报**：C3 六处已改事实；「已完成/已验收/裁判 PASS」仍未提前写（文档均写复审待回填）；真机未验/未做项（U42 等）保留；`ui-tuning.json` 字面量/R7 口径如实；主二进制 = r99/r101、≠r98/r94 如实写明。未发现把未验写成已验。
+- **无产品回归证据**：run102 136/0/0；新用例与 B 站/netease 用例通过；产品二进制 = r99，源码 diff 仅测试；红项链全部测试辅助/同步。
+
+### 8.5 未做/未验清单（复核）
+
+- **仍如实登记**：U42 缓冲段（新）、U26/U28/U57/U59 余项/U68 其余/U19 其余/U23/U13 余量/U14/U15/U16/U34/U37/U33/U58/U44/U69/U70 其余、N01–N03/N08、真机 0 验（触觉/亮带/开屏录屏/AX5/VoiceOver/新旧并排/录屏/M8-S1）、调参 JSON 未到；R8/R9 测试缺口、R10 截图缺口、R12 真机风险均在指南/FR-TRACE/清单/索引登记。**没有把未做写成已完成，没有把真机未验写成已验。**
+- **未新增未披露的阻断性缺项**；非阻断残留见 §8.6。
+
+### 8.6 非阻断残留 / 建议（不影响 PASS 与发送；建议在复审回填的同一次 `[skip ci]` 提交顺手修）
+
+1. **S2 索引旧状态（文档卫生，低）**：顶部 `:3` 仍写「文档/证据提交与裁判复审进行中」（C5 提交已完成）；`:9` 仍写远端 `853189d6`；§2 `:102-118` 仍写「e990a095 本地/待 CI/正式包·最终证据·裁判待做」；§3 `:122` 仍写「最终 CI：run #98」、`:128` 仍写「run98/run99」；`:96` 待办仍含已完成的 C3 回填/证据提交。与顶部/§1.1 的 run102 结论自相矛盾（是**滞后/自相矛盾，不是虚报**）。回填时建议：§2 加「历史快照」标题或改为 run102；§3 第 1 条改 run102；`:9` 加「2026-12-20 时点」。
+2. **少量旧句（低）**：`FR-TRACE:626` 写 `SplashUITests（2）`（实际 3 条）；`v3-UI-phase2-plan.md:87` 写「真机 0 验（run #98 仍为模拟器）」（应 run102）；`:51` F6 仍写「老板验收待老板」（与「交付=判据+裁判」口径略不一致，建议标为「老板使用反馈」而非交付前置）。
+3. **U21 同型边缘（低-中，非本轮 R5）**：信号只接到 `RecentPlaysScreen`。`PlaybackDiagnosticsScreen:43` `.task` 只跑一次，`syncTabOnReentry(.settings)`（`RootShellView.swift:412-414`）只刷 `settingsModel`，不刷 `diagnosticsModel`——停在播放诊断页→切 Tab 播歌→切回，条目数/列表可能旧；`SearchScreen:60-61` 只在 `.task(id:)` 读历史，设置清空搜索历史后返回保活搜索页，历史胶囊可能旧。两者均为只读/边缘页，不影响数据；建议下一包统一接 `.onChange(of: tabReentryTick)`（或重入时刷 `diagnosticsModel`/`searchModel.loadHistory`）并补用例，或在指南 R12 登记。当前文档只声称修「最近播放」，无虚报。
+4. **C5 证据细节（低）**：`simulator-r102/` 磁盘 74 文件，但 `logs/` 被 `.gitignore:10` 忽略，git 仅 67 png；`v3-uitest.log` 同 `ci/run102-simulator-uitest.log` 已入库；`v3-sim-build.log`/a1 独立日志仅在 ignored 目录 + ignored artifact zip，`r50697816641-simulator` job 日志在库且含 A1/构建/测试关键输出。若要求「74/74 入库」，建议加 `!evidence/*/simulator-*/logs/` 例外或把解压目录改名；否则在索引注明「PNG 入库、log 见 ci/job 日志」。**首次要求里的 `README` 在 `evidence/v3-UI-S2/` 未找到**（`git ls-files` 无）；首轮 C5 未要求 README，若需请补，不影响 C5 实质。
+5. **R14 剩余（低）**：`check_ipa_identity` 仍人工；`ipa` job 仍 `needs: logic`（不依赖 gates/simulator）；本包已人工核（对 releases/r98/r94 不同），不影响本次判定。建议后续把 identity 纳入 ipa 或最终出包脚本。
+6. **`device_system_evidence.py:223` 标题**：仍是「本轮不 bump；SettingsUITests 硬编码 2.5.0 (1)」；功能钉值已改 2.5.2/4，标题按「不改写顺序/标题」保留；M8 重跑前可一并校正（已披露；低）。
+7. **测试稳定性（低）**：run99/100/101 连续三次红均为测试辅助/同步；run102 首次全绿。B 站/netease 用例 52–184s；helper 已改小步扫描/0.8s 稳定；建议下一轮全量再观察，若复发再收窄（非产品缺陷）。
+
+### 8.7 独立核验记录（第二轮实际跑/读）
+
+- **git**：`HEAD`=`origin`=`4606434c`；`git diff 881bdb21..HEAD -- ios-v3` 空；`git diff 9b820ede..881bdb21` 共 13 文件 = `ios-v3` 7 文件（4 UI 源 + 2 UITests + Heartbeat 测试） + workflow + 2 冻结脚本 + verify/baseline/device 工具；`ios/` 0；`JZCoreKit/Sources` 0；产品 4 文件 +56/-4。
+- **实跑**：`bash tools/dev/check_ios_frozen.sh`（exit 0）、`bash tools/dev/check_ios_frozen_selftest.sh`（exit 0，篡改必红）、`bash tools/dev/verify.sh --gates-only`（56 项全绿 282.1s + pbxproj 132/3 + 冻结 + 自检 + 判据全过，exit 0）；`python tools/dev/audit_ipa_v3.py`（r102，16/16，与归档一致）；`python tools/ios/check_ipa_identity.py`（对 r98/r94/releases；r99/r101 相同属预期）。
+- **哈希/工件**：sim zip 15,414,651 / `4cb7e6c2…`；IPA 5,932,234 / `e5c0bbff…`；artifact zip 5,876,273 / `ff030f61…`；sim 74=67+7 与本地 74/74 一致；无 tuning 条目；Tuning 正式分支日志；136 用例/0 skip；run102 各 job 日志、artifact audit、IPA 包内字符串/Info/entitlements 均核。
+- **截图**：r102 实看 4 张（收藏/网易分页/播放页/助眠）；r98 首轮实看 16 张；r102 集与 r98 同名；无新视觉回归证据；覆盖缺口同 R10。
+- **未跑**：真机/模拟器/Xcode；本机 `swift test`（只读约束；logic 以 run102 日志 + 1536 个 `func test` 计数核对；`verify.sh --gates-only` 已跑）；未联网核对 GitHub API。
+
+### 8.8 限制
+
+1. **无真机/无 USB/无 Xcode**：触觉、亮带、开屏 0–2s 录屏、真实封面、AX5、VoiceOver、明暗/新旧并排、M8-S1 人工段仍为未验；本 PASS 不把这些写成已验，也不把它们列为交付前提。
+2. **未联网**：run102 artifact 的远端同源性未通过 API 复核；但本地 JSON/jobs/日志/zip/IPA/audit 内部一致，hash/字节数与文档一致。
+3. **未本机重跑 `swift test` / 136 条 UI**：以 run102 归档日志逐条核验（136 passed、无 skip、Tuning 正式分支、新用例/B 站/netease 时间）；本机只跑 gates 全套（含冻结/自检）。
+4. **截图未全量**：D3 仅抽查；R10 覆盖缺口已披露。
+5. **文档为审查时快照**：`4606434c` 下的 docs；本裁判更新写回后，lead 的 `[skip ci]` 回填提交会再动 docs/judge；若回填改动超出 §8.6 清理，需按本报告重新对账。`README`/解压 log 细节见 §8.6。
+6. **同型边缘**：播放诊断/搜索历史重入（§8.6-3）是代码阅读推断，未真机复现；不构成当前 R5 未闭合，但下一包建议补。
+
+### 8.9 最终放行
+
+**PASS。** C1–C5 全部闭合；run102 四绿、136/0/0、1536/0 基线 1536、冻结+自检、audit 16/16、最终 IPA 包内核验/二进制身份成立；无越界/第二套真值/新虚报/阻断性漏项。**最终包可交付、可发 IPA 群**；发送与发送记录、复审结论回填由 lead 在本次返回后 `[skip ci]` 提交完成。建议在该回填提交中一并修 §8.6-1/2 的旧状态（S2 索引 §2/§3、FR-TRACE `SplashUITests` 计数、plan run98 旧句），无需重打 IPA 或重跑全量 CI；其余 §8.6 项可后补。真机未验项保持「未验」，不写成已验。
