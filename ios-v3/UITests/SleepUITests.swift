@@ -143,7 +143,7 @@ final class SleepUITests: XCTestCase {
         tapToggle("heavy-rain")
         XCTAssertTrue(waitForMixBarTitle("正在播放（1）", timeout: 12),
                       "预热后点播应直接播放，实际：\(mixBarTitle())")
-        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 25.0 MB", timeout: 6),
+        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 25 MB", timeout: 6),
                       "命中缓存不应再增加缓存，实际：\(label(of: "sleep.footer.downloaded"))")
         XCTAssertFalse(downloadedBadge("heavy-rain").exists, "点播缓存不标已下载")
         attachScreen("助眠-预热命中")

@@ -1,7 +1,7 @@
 # M8-6 对齐修复计划（v1.0，老板已拍板 2026-12-21）
 
 > 日期：2026-12-21（Asia/Shanghai）；分支 `v3/m5-library`；基线 `812304d2` / v2.5.2(4) / r102。
-> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 施工落码（16:00，v2.5.3 build 5）；r104 真机回访 + 裁判首轮 FAIL 修复循环（17:15–18:15，commit `d7e1fb37`）；r105 裁判复审 R1/R2 复修（18:35–18:45，commit `97b2c690`）。当前：r105 CI run `50782777355` 的 gates/logic/ipa 已绿（logic：1659/0 + 14 适配器/0 + runner 自检；ipa r105 6,594,702 B / sha256 `03EB970A…` / audit 16/16），simulator 149 UI 运行中；独立裁判**条件 PASS**（R1/R2 关闭；仅剩 149/N1 截图 + 文档/manifest 收口）；真机核心闭环已取证（部分/未验如实登记）；老板 18:11 豁免新包真机补验与清理；最终发群待裁判最终 PASS。**
+> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 施工落码（16:00，v2.5.3 build 5）；r104 真机回访 + 裁判首轮 FAIL 修复循环（17:15–18:15，commit `d7e1fb37`）；r105 裁判复审 R1/R2 复修（18:35–18:45，commit `97b2c690`）；r106 真机回归修复 + r105 测试 bug 修复（21:20–21:26，commit `7526070c`）。当前：r106 CI run `50810913269` gates/logic/ipa 已绿（logic 1659/0 + 14 适配器/0 + 自检；ipa r106 6,594,301 B / sha256 `55F6DE9D…` / audit 16/16），simulator 149 UI 运行中（21:43:48 起（job 21:33:47））；r106 真机复验 N1/N2/M1/M2/M4/M6 全项通过 + 清理完成（旧数据保留、仅网易 733）；独立裁判 r106 条件 PASS（待 149/0/0）；最终发群待裁判最终 PASS。**
 > **施工回填（2026-12-21）**：7 条工作流全部落码并冻结；`swift test` **1655 / 0 failures**；`run_all.py` **29 闸 + 29 考 = 58/58 绿**（新增 G33 对齐契约门 38 红+2 绿+1 skip；G26 R10 入口唯一）；UI 用例 **149 条**（旧 136 + 13）；`min_tests=1655`；新增 App 文件 3 个已登记 pbxproj（`AppContainer+Cover.swift`/`AppContainer+PlaylistImport.swift`/`DemoPlaylistImport.swift`）；`DownloadEntry` 保存位置仍旧 `.fileImporter`（无关导入，未动）；`localCoverLocator` 已接下载旁车；`JZ_DEMO_EMPTY_DOWNLOADS=1` 仅 DEBUG 用于空下载 CTA 判据。**未验**：CI 编译/149 UI、真机 34 项、独立裁判（见 `docs/requirements/FR-TRACE.md` M8-6 节、`docs/dev/v3-M8-6-device-checklist.md`、`evidence/v3-M8-6/`）。
 > 需求：`docs/requirements/2026-12-21-歌单导入.md`（requirement-gate：A 做）；真机清单：`docs/dev/v3-M8-6-device-checklist.md`。
 > 调研输入：`work/m8-6-list-audit.md`、`m8-6-sleep-audit.md`、`m8-6-import-audit.md`、`m8-6-playlist-import-audit.md`、`m8-6-cover-audit.md`、`m8-6-pm-audit.md`。录屏：`.tmp_m8_6/feedback_1221.mp4`（12-21 12:39–12:44，303s）。
@@ -310,3 +310,25 @@
 - **r106 新问题（r105 引入）**：播放页顶栏 chevron/更多与快捷行「收藏/音源」**消失**（居中标题/下载/歌词/播放键仍可见）→ 根因：N1 把 `PlayerBackdrop` 放成根层 ZStack 兄弟，把 `GeometryReader` 宽度撑到约 2× 屏宽，两侧元素被挤出屏幕（居中元素看似正常；纯单测/像素看不出）。
 - **r106 修**：`PlayerScreen.root` 改回 `GeometryReader { page }` 结构，背景挂**根层 `.background(PlayerBackdrop(...).ignoresSafeArea())`**（不参与布局、可铺到状态栏/Home Indicator）；G33 R9 扩：禁 `PlayerBackdrop` 进 `page`、禁根层 `ZStack { PlayerBackdrop`，考卷改 41 红+1 绿+1 skip；REPEAT 新增 41。
 - 真机复验：r106 IPA 装回后核对 chevron/更多/收藏/音源、整屏背景、下载路径；详见 `evidence/v3-M8-6/device/README.md` §8。
+
+**r105 CI simulator 结果（run `50782777355`，`completed/failure`，18:59–21:11）**：147/149 通过，2 条失败均为**测试代码问题**，r106 已修：
+1. `SleepUITests.testPrefetchOnEntryAndCategorySwitchWarmsCacheWithoutDownloads`：期望「缓存 21.0 MB」，实际「缓存 21 MB」（`ByteText.megabytes` 整数不带小数；真机 r103 亦「缓存 35 MB」）→ 断言改 21/25 MB。
+2. `DiscoverUITests.testOfflineShowsFailureRowsAndNoFakeRows`：「无 IMP 时不应出现我的歌单」失败 → 同一 `app` 实例的 `launch()` 只累加 `launchEnvironment`，前序 `testMyPlaylistsModule...` 的 `JZ_DEMO_PLAYLIST_IMPORT=1` 泄漏进离线用例；`launch()` 改每次重置 `{JZ_DEMO, JZ_SKIP_SPLASH}` + extras。
+- r105 simulator artifact `v3-simulator-evidence` 的 `player-cover.png` 显示 4 个快捷按钮与顶栏都在（模拟器背景黑、封面未参与布局），**真机封面加载后**才出现 r106 修的宽度溢出——说明该回归只有真机 + 真实封面可复现。
+- r105 的 `v3-uitest.log`、simulator 日志、`v3-simulator-evidence.zip` 归 `evidence/v3-M8-6/ci/r105/`；**r105 不作最终证据**。
+
+
+**r106 真机复验 + 清理（2026-12-21 20:44–22:03；老板重新接手机）**：
+- r105 真机：N1 整屏成立（顶部 y=100 `(53,81,115)` vs r103 `(0,0,0)`；底部 `(20,27,35)` vs `(0,0,0)`）；N2 路径完整；**暴露新回归**：顶栏 chevron/更多 + 快捷行收藏/音源出屏（根层 ZStack 背景撑宽页面）。r106 改根层 `.background(PlayerBackdrop(...).ignoresSafeArea())` + G33 R9 扩；真机 `02-player` 四键/顶栏全回、chevron 可关。
+- r106 真机：N1/N2 成立；M1 QQ taoge → 102 首（替换置顶）；M2 雨夜预设 ~0.35s 进入正在播放（3）；M4 录屏 f18 亮带整行 `x≈35..835,y≈1340..1546` 含状态条 `y≈1500..1539`；M6 gcid → 418 首、逐条删 4 个测试歌单（留网易 733）、同 id 重导替换；点状态条延迟进播放页。
+- r105 CI 149 失败 2 条测试 bug（Discover `launchEnvironment` 泄漏、Sleep 缓存 21.0 MB 格式）→ r106 修，待 r106 149 验证。
+- 清理（22:00–22:03）：测试歌单 5→1（网易 733）、测试下载 2→0、`JZ-test.ipa`/`M86测试`/根夹具/`诊断`/`.Trash`/`Cache`/test Data 删除；旧 5 JSON 哈希 = pre、`Download/Music` 688；重启无 mini player、发现页干净（`50-clean-home.png`）。详见 `evidence/v3-M8-6/device/post/cleanup.md`。
+
+### r107 修复循环（2026-12-22 00:10–00:25；r106 CI 149 失败 3 条测试 → 只改 UITests）
+
+r106 CI `50810913269`：gates/logic/ipa 绿；simulator **failed**（21:43:48–23:50:34，127min）：`Executed 149 tests, with 3 failures`、146 通过、0 skipped。三条均为 **UI 测试代码问题**，产品源码零改动（r106 真机证据可复用；r107 IPA 与 r106 应用代码相同）：
+1. `SleepUITests.swift:146` 第三处「缓存 25.0 MB」→「缓存 25 MB」（`ByteText` 整数不带小数；127/136 已改，漏第 146 行）。
+2. `DiscoverUITests.testOfflineShowsFailureRowsAndNoFakeRows`：**根因不是 env 泄漏**（r106 日志证明旧进程已 terminate、`JZ_DISCOVER_FAIL=all` 生效）；真因是前序「我的歌单」demo 用例播放的 `Demo 我的歌单曲 NNN` 落库 `RecentPlays`，离线页「最近播放」合法显示它，全局 `hasText("我的歌单")` 误命中。修：排除最近播放区块（`ignoringRecent: true`）+ 直接断言 `discover.section.myPlaylists` / `discover.myPlaylists.card` 不存在；`testModulesAppearInD09Order` 同步收窄。
+3. `testBilibiliPeriodSheetSwitchesPeriod`：`scrollFromTopToHittable` 对懒加载中 frame 无效的元素读 `isHittable` 抛 `Activation point invalid`；新增 `isHittableSafely`（exists + frame 宽高>0/坐标有限才读 isHittable），无效继续小步滚。
+- 另：`tools/dev/phone_tool.py paste` 修 `PasteboardService.set`→`set_text`（非产品；r106 真机 taoge/gcid 粘贴用）。
+- 待：push r107 → 新 run gates/logic/ipa/simulator 149/0/0；r106 失败证据保留在 `ci/r106/`；最终 manifest 以 r107 为 product commit、r107 IPA 为准，真机证据注明 r106/r107 应用代码相同。

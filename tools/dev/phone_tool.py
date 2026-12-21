@@ -141,7 +141,9 @@ async def cmd_type(args) -> None:
 async def cmd_paste(args) -> None:
     rsd = await connect()
     async with PasteboardService(rsd) as service:
-        await service.set(args.text)
+        # PasteboardService.set() 要的是 items 列表（字符串会被当 items 发出去 → 设备剪贴板为空）；
+        # 纯文本用 set_text()（内部 text_item），与 App 的 UIPasteboard 读取对齐。
+        await service.set_text(args.text)
     print(f"pasteboard set: {args.text[:40]!r}")
 
 

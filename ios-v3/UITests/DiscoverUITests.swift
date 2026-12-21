@@ -88,8 +88,12 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(appearance.contains("bilibiliChart"), "发现页缺少 B 站榜模块（appearance 未含 bilibiliChart）")
         XCTAssertTrue(appearance.contains("neteaseHot"), "发现页缺少网易热歌模块（appearance 未含 neteaseHot）")
         XCTAssertTrue(appearance.contains("banner"), "发现页缺少 Banner 模块（appearance 未含 banner）")
-        XCTAssertFalse(hasText(containing: "我的歌单"), "无 IMP 时不应出现「我的歌单」标题/占位")
+        // 最近播放里可能有前序「我的歌单」demo 用例播放后落库的 `Demo 我的歌单曲 NNN`（标题含「我的歌单」）；
+        // 本断言钉的是「无 IMP 时模块不出现」，故排除最近播放区块再做全局文案断言，并直接查 section/卡。
+        XCTAssertFalse(hasText(containing: "我的歌单", ignoringRecent: true),
+                       "无 IMP 时不应出现「我的歌单」标题/占位（最近播放里的 Demo 我的歌单曲不算）")
         XCTAssertFalse(element("discover.section.myPlaylists").exists, "无 IMP 时不应出现 myPlaylists section")
+        XCTAssertFalse(element("discover.myPlaylists.card").exists, "无 IMP 时不应出现 myPlaylists 卡")
         attachScreen("发现-模块顺序")
     }
 
@@ -220,7 +224,13 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertFalse(element("discover.failure.bilibiliChart").exists, "B 站无缓存失败不应露失败行（D-14）")
         XCTAssertFalse(element("discover.skeleton.bilibiliChart").exists, "B 站无缓存失败不应露骨架")
         XCTAssertFalse(hasText(containing: "Bilibili全站音乐榜"), "离线全失败时不应出现 B 站榜标题")
-        XCTAssertFalse(hasText(containing: "我的歌单"), "无 IMP 时不应出现「我的歌单」")
+        // r106 根因：离线重启后 env 已干净（旧进程已 terminate），但前序「我的歌单」demo 用例播放过的
+        // `Demo 我的歌单曲 NNN` 留在 RecentPlays（本地磁盘）→ 离线页「最近播放」合法显示它，全局文案断言误命中。
+        // 因此排除最近播放区块后断言模块标题/占位；再直接断言 section 与卡不存在（模块显隐的精确判据）。
+        XCTAssertFalse(hasText(containing: "我的歌单", ignoringRecent: true),
+                       "无 IMP 时不应出现「我的歌单」标题/占位（最近播放里的 Demo 我的歌单曲不算）")
+        XCTAssertFalse(element("discover.section.myPlaylists").exists, "无 IMP 时不应出现 myPlaylists section")
+        XCTAssertFalse(element("discover.myPlaylists.card").exists, "无 IMP 时不应出现 myPlaylists 卡")
 
         // 无假数据：夹具歌名一个都不能出现。
         assertNoFixtureFakeRows()
@@ -2326,13 +2336,25 @@ final class DiscoverUITests: XCTestCase {
     /// 造成「exists 为真 → 读 frame / 再查时已无」的竞态（probe run5 / run7 / run99 两次红都在这里）。
     /// 小步扫描没有惯性：目标一进入可点状态就停下，调用方立刻点它。调用前须在首页顶部（B 站相关用例都在
     /// `launch()` 之后立即调用）。
+    /// 安全版 `isHittable`：懒加载滚动中元素可能 `exists=true` 但 frame 尚未布局（0/NaN/∞），
+    /// 直接读 `isHittable` 会让 XCTest 抛 `Activation point invalid and no suggested hit points`
+    /// 失败（r106 `testBilibiliPeriodSheetSwitchesPeriod` 实红）；frame 无效时当作「还不能点」继续滚。
+    private func isHittableSafely(_ target: XCUIElement) -> Bool {
+        guard target.exists else { return false }
+        let f = target.frame
+        guard f.width > 0, f.height > 0,
+              f.minX.isFinite, f.minY.isFinite, f.maxX.isFinite, f.maxY.isFinite,
+              f.midX.isFinite, f.midY.isFinite else { return false }
+        return target.isHittable
+    }
+
     private func scrollFromTopToHittable(_ target: XCUIElement, maxSteps: Int = 34) -> Bool {
-        if target.exists && target.isHittable { return true }
+        if isHittableSafely(target) { return true }
         for _ in 0..<maxSteps {
             smallDrag(up: true)
-            if target.exists && target.isHittable { return true }
+            if isHittableSafely(target) { return true }
         }
-        return target.exists && target.isHittable
+        return isHittableSafely(target)
     }
 
     /// 小步拖动把目标滚进可见带（每次约 1/8 屏）：`app.swipeUp()` 是快速甩动，一次能越过好几行；
