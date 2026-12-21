@@ -332,3 +332,13 @@ r106 CI `50810913269`：gates/logic/ipa 绿；simulator **failed**（21:43:48–
 3. `testBilibiliPeriodSheetSwitchesPeriod`：`scrollFromTopToHittable` 对懒加载中 frame 无效的元素读 `isHittable` 抛 `Activation point invalid`；新增 `isHittableSafely`（exists + frame 宽高>0/坐标有限才读 isHittable），无效继续小步滚。
 - 另：`tools/dev/phone_tool.py paste` 修 `PasteboardService.set`→`set_text`（非产品；r106 真机 taoge/gcid 粘贴用）。
 - 待：push r107 → 新 run gates/logic/ipa/simulator 149/0/0；r106 失败证据保留在 `ci/r106/`；最终 manifest 以 r107 为 product commit、r107 IPA 为准，真机证据注明 r106/r107 应用代码相同。
+
+
+### r108 修复循环（2026-12-22 02:35–02:50；r107 CI 149 失败 2 条 → 只改 DiscoverUITests 辅助）
+
+r107 CI `50844060960`：gates ✅（00:19）、logic ✅（00:23）、ipa ✅（00:44；r107 IPA 6,594,348 B / `D64E5680…` / audit 16/16；`JZMusicHelper` sha256 同 r106 `D78A8ADD…`）；**simulator failed**：`Executed 149 tests, with 2 failures`（147 通过/0 skipped）：
+- `testBilibiliPageSearchNoMatch`（`DiscoverUITests.swift:2344`）：`isHittableSafely` 在 `exists` 后读 `frame` 时元素已卸载 → `No matches found`；
+- `testShuffleDoesNotAutoOpenPlayer`（:2416）：`revealAndTap` 对底部懒加载 `discover.viewAll.kuwoHot` 直接读 `isHittable` → `Activation point invalid`。
+- r106 失败的 BilibiliPeriod / offline / Sleep 三条在 r107 均通过（证明 r107 修法有效）；r107 暴露的是**同一类测试辅助竞态**在底部懒加载模块的另两个点。
+- r108（只改 `ios-v3/UITests/DiscoverUITests.swift`）：`stableFrame`（exists→等 0.4s→再 exists→读 frame；坐标无效返回 nil）；`isHittableSafely` 基于它；`scrollFromTopToHittable` 两遍扫描（下扫→回顶→再下扫）；`revealAndTap` 不再直接读 `target.frame/isHittable`；`revealMyPlaylistsCard`/`tapArtistsChip` 同步；`assertNoForbiddenModules` 的「我的歌单」排除最近播放。产品代码不变（r106 真机/清理证据继续复用）。
+- 待：push r108 → 新 run 149/0/0。

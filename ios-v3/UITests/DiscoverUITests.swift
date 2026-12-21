@@ -2339,20 +2339,36 @@ final class DiscoverUITests: XCTestCase {
     /// 安全版 `isHittable`：懒加载滚动中元素可能 `exists=true` 但 frame 尚未布局（0/NaN/∞），
     /// 直接读 `isHittable` 会让 XCTest 抛 `Activation point invalid and no suggested hit points`
     /// 失败（r106 `testBilibiliPeriodSheetSwitchesPeriod` 实红）；frame 无效时当作「还不能点」继续滚。
-    private func isHittableSafely(_ target: XCUIElement) -> Bool {
-        guard target.exists else { return false }
+    private func stableFrame(_ target: XCUIElement) -> CGRect? {
+        guard target.exists else { return nil }
+        // 懒加载元素会在小步滚动后瞬态进出 AX 树：先等一次稳定，再确认还在，才读 frame。
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+        guard target.exists else { return nil }
         let f = target.frame
         guard f.width > 0, f.height > 0,
               f.minX.isFinite, f.minY.isFinite, f.maxX.isFinite, f.maxY.isFinite,
-              f.midX.isFinite, f.midY.isFinite else { return false }
+              f.midX.isFinite, f.midY.isFinite else { return nil }
+        return f
+    }
+
+    private func isHittableSafely(_ target: XCUIElement) -> Bool {
+        guard stableFrame(target) != nil else { return false }
         return target.isHittable
     }
 
     private func scrollFromTopToHittable(_ target: XCUIElement, maxSteps: Int = 34) -> Bool {
+        // 与 scrollToHomeElement 同款两遍扫描：先小步向下；滚过/未中则回顶再向下。
+        // 每次判定前由 stableFrame 等 0.4s 稳定，避免「exists=true → frame/isHittable 时已卸载」的 XCTest 异常
+        // （r106 BilibiliPeriod 无效 frame、r107 BilibiliPageSearchNoMatch 快照消失）。
         if isHittableSafely(target) { return true }
         for _ in 0..<maxSteps {
             smallDrag(up: true)
             if isHittableSafely(target) { return true }
+        }
+        for _ in 0..<26 { smallDrag(up: false) }
+        for _ in 0..<maxSteps {
+            if isHittableSafely(target) { return true }
+            smallDrag(up: true)
         }
         return isHittableSafely(target)
     }
@@ -2413,13 +2429,14 @@ final class DiscoverUITests: XCTestCase {
     private func revealAndTap(_ target: XCUIElement, maxSwipes: Int = 16,
                               file: StaticString = #filePath, line: UInt = #line) {
         for _ in 0..<maxSwipes {
-            if target.exists && target.isHittable
-                && target.frame.midY >= visibleTop && target.frame.midY <= visibleBottom {
+            // isHittable 已含「可见可点」语义；不再直接读 target.frame/isHittable（懒加载 frame 无效或瞬态消失会抛 XCTest failure：
+            // r107 testShuffle 的 discover.viewAll.kuwoHot 即在此红）。
+            if isHittableSafely(target) {
                 target.tap()
                 settle(0.4)
                 return
             }
-            if target.exists, target.frame.width > 0, target.frame.midY < visibleTop {
+            if let f = stableFrame(target), f.midY < visibleTop {
                 app.swipeDown()
             } else {
                 app.swipeUp()
@@ -2798,7 +2815,7 @@ final class DiscoverUITests: XCTestCase {
             card = hittableElement("discover.myPlaylists.card", containing: text, timeout: 3)
             steps += 1
         }
-        XCTAssertTrue(card.exists && card.isHittable,
+        XCTAssertTrue(isHittableSafely(card),
                       "发现页找不到可点的我的歌单卡「\(text)」", file: file, line: line)
         return card
     }
@@ -2836,7 +2853,8 @@ final class DiscoverUITests: XCTestCase {
     /// 注意：S2 已实现 Banner / 网易热歌 / B 站榜 / 网易歌单，不再禁用；「我的歌单」无 IMP 时恒隐藏。
     private func assertNoForbiddenModules(file: StaticString = #filePath, line: UInt = #line) {
         for forbidden in ["猜你喜欢", "编辑精选", "我的歌单"] {
-            XCTAssertFalse(hasText(containing: forbidden),
+            // 「我的歌单」排除最近播放区块：前序 demo 用例播放过的 `Demo 我的歌单曲` 会合法留在最近播放。
+            XCTAssertFalse(hasText(containing: forbidden, ignoringRecent: forbidden == "我的歌单"),
                            "发现页出现了已下线/未就绪模块的文案：\(forbidden)", file: file, line: line)
         }
         XCTAssertFalse(element("discover.section.myPlaylists").exists,
@@ -2858,8 +2876,7 @@ final class DiscoverUITests: XCTestCase {
                                 file: StaticString = #filePath, line: UInt = #line) {
         let target = app.buttons[identifier]
         for _ in 0..<maxSwipes {
-            if target.exists && target.isHittable
-                && target.frame.midY >= visibleTop && target.frame.midY <= visibleBottom {
+            if isHittableSafely(target) {
                 target.tap()
                 settle(0.5)
                 return
@@ -2867,7 +2884,7 @@ final class DiscoverUITests: XCTestCase {
             // 字母条/分类条是横向 ScrollView（F 线给了容器 id）：在其上左滑直到目标 chip 可点。
             let byQuery = app.scrollViews.matching(identifier: rowIdentifier).firstMatch
             let row = byQuery.exists ? byQuery : element(rowIdentifier)
-            if row.exists && row.frame.width > 0 && row.isHittable {
+            if isHittableSafely(row) {
                 row.swipeLeft()
                 settle(0.5)
                 continue

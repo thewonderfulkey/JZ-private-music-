@@ -161,7 +161,7 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | M-E11 | 封面 | 封面测试 28/28；真机 C-01–C-05（含《你比从前快乐》补图、两难下采样、B 站不换图、旁车离线） | A+真机 | CI 待新 run；真机 A/B：最近/两难/播放/Mini 补图已验；离线/锁屏/旁车未验 |
 | M-E12 | 助眠入口/加载/预热 | 14 条 SleepUITests；G26 R10；真机 D-S01–D-S08（首声/预热/重入/计时） | A+真机 | CI 待新 run；真机入口/UI 2.4s 进入正在播放/加载态/缓存 35MB 已验（**首声未录音**）；`SleepEngineTests` 首层就绪即淡入断言（r104 修 M2）；P50/P95/预热/离线/组合真机未验 |
 | M-E13 | 旧数据迁移 | 旧 688/252/50 不变；旧歌单 733 迁移、旧文件保留、二次启动不重导 | 真机 | 已验：5 个旧 JSON 前后哈希不变；旧歌单 733 迁入；旧下载/收藏/最近按拍板留 M9 |
-| M-E14 | 全量回归 | CI simulator 149 条 0 fail 0 skip；ipa 构建；gates 29+29 + pbxproj + 旧线冻结 | CI | **r106 run `50810913269`**：gates/logic/ipa ✅；**simulator failed**（149 中 3 条 UI 测试问题）；**r107（只改 UITests）新 run 待 149/0/0**；r105/r104/r103 退役 |
+| M-E14 | 全量回归 | CI simulator 149 条 0 fail 0 skip；ipa 构建；gates 29+29 + pbxproj + 旧线冻结 | CI | **r107 run `50844060960`**：gates/logic/ipa ✅；simulator failed（147/149：BilibiliPageSearchNoMatch、Shuffle，底部懒加载测试辅助竞态）→ **r108 只改 DiscoverUITests 辅助，新 run 待 149/0/0**；r106/r105/r104/r103 退役 |
 | M-E15 | 播放页整屏 / 下载路径 / 下载行亮带 | 播放页背景铺满状态栏与 Home Indicator（无黑边）；下载页路径完整 `JZ 音乐 › Download/Music`；点下载状态条整行亮带 | A：G33 R9 + 代码/单测；B：**r106 真机**（老板 20:44 重新接机） | **真机通过**：N1 `shots_r106/02-player.png` 顶部 `(76,62,88)`/底部 `(16,14,28)` 非纯黑；N2 `04-downloads.png` 路径完整；M4 录屏 f18 亮带 `x≈35..835,y≈1340..1546` 含状态条 `y≈1500..1539`；r105 顶栏/快捷行出屏回归已修（`02` 四键全在） |
 | M-E16 | 裁判 M1–M6 + r105 回归 + r106 | QQ taoge/短链；助眠首层先响；锁屏封面（URL 归一/本地旁车）；1000 边界；适配器 CI；播放页布局 | A：`PlaylistImportRulesTests`/`PlaylistImportEngineTests`/`SleepEngineTests`/`NowPlayingArtworkPolicyTests`（4）/`PlaylistImportAdaptersTests`（14）/G33 R9；B：**r106 真机** | 本机 1659 + 14 + 自检；r106 CI logic 14/0+自检已证；真机 taoge 102/gcid 418/雨夜预设/亮带/切歌删除已验；r106 149 失败 3 条测试 → r107 修，待 r107 149 |
 
@@ -178,7 +178,7 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 
 ### 六.四 诚实缺口（M8-6，2026-12-21 真机回访后）
 
-1. 本机无 Xcode/模拟器：SwiftUI/App/UITests 类型检查与 149 条 UI 只靠 CI；最终交付以 **r107 run** 的 149/0/0 为准（r106 149 失败 3 条测试代码问题，r107 只改 UITests；r105/r104/r103 均不能算全量证据）。
+1. 本机无 Xcode/模拟器：SwiftUI/App/UITests 类型检查与 149 条 UI 只靠 CI；最终交付以 **r108 run** 的 149/0/0 为准（r106 3 条、r107 2 条测试代码问题；r108 只改 DiscoverUITests 辅助；r105/r104/r103 不能算全量证据）。
 2. 真机 34 项**部分**通过，不写全过：核心闭环（一次「打开」导入 2 首 / 旧歌单迁移 / QQ·酷我·酷狗真机导入 / 封面 A/B / 搜索联想·历史·收键盘 / 发现无月亮 / 旧数据前后哈希不变）已取证；未验见 `evidence/v3-M8-6/device/README.md` §3（网易新链接因 HID 丢 `1` 未完成、App 认领闭环、重名/150 批/错误类型、助眠离线·组合·P50/P95、L4 亮带录屏、歌手页测高、心形命中区实测、锁屏/离线封面、歌单删除·重复导入·清空·私密·断网、详情内搜索/定位/随机/删除、心动第五路、AX5/VoiceOver/Reduce Motion）。
 3. **老板 18:11 明确豁免新包真机补验**（「不方便，先用模拟器/代码/单测证据，真机这轮不补」）：**20:44 老板重新接手机后已撤回豁免**：r106 完成 N1/N2/M1/M2/M4/M6 真机复验与清理（见 `evidence/v3-M8-6/device/README.md` §8）；剩余短链/网易新链/App 认领/清空全部/锁屏/离线等仍按未验登记。
 4. 导入只做公开歌单、不登录、不碰 cookie；外部单批 200 上限、App 内认领 5000；ape/ogg 拒绝；读标失败保留+补全；`DownloadEntry` 保存位置仍是旧 `.fileImporter`（无关导入，未动）。
