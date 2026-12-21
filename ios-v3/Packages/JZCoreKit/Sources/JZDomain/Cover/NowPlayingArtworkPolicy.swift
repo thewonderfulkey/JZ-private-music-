@@ -12,12 +12,15 @@ public enum NowPlayingArtworkPolicy {
     public static func musicTrack(for item: NowPlayingItem,
                                   current: DisplayedTrack?) -> DisplayedTrack? {
         guard let current else { return nil }
-        let expectedArtwork = current.coverURL
-        let itemArtwork = item.artworkURL?.absoluteString
+        // 用 URL 相等比较：`PlaybackEngine` 用 `URL(string: coverURL)` 生成 item.artworkURL，
+        // 本地导入旁车路径含空格/中文时会被百分号编码（如 `Download/Cover/歌手 - 歌名.jpg`），
+        // 与原始 coverURL 字符串不等；两边都经 `URL(string:)` 归一后比较才不会误拒本地封面。
+        // nil==nil（无封面曲）也算匹配；非 nil 必须同 URL。
+        let expectedArtwork = current.coverURL.flatMap { URL(string: $0) }
         guard item.title == current.title,
               item.artist == current.artistLine,
               item.album == current.album,
-              itemArtwork == expectedArtwork else {
+              item.artworkURL == expectedArtwork else {
             return nil
         }
         return current

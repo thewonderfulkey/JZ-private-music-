@@ -90,10 +90,22 @@ logic() {
     echo "执行 ${executed} 条测试（基线 ${min_tests}），0 失败；日志 ${log}"
     # M8-6 真机回访（裁判 M6）：四平台歌单适配器测试正式入库（Tests/JZNetworkTests），
     # 经最小 JZNetwork 包在 CI logic / WSL 执行（JZMusicAdapters 整包含 iOS-only 目标，不能直接 swift test）。
-    local min_adapter
+    local min_adapter adapter_out
     min_adapter=$(grep -E '^min_adapter_tests=' "$BASELINE" | cut -d= -f2)
     min_adapter=${min_adapter:-14}
-    if ! MIN_ADAPTER_TESTS="$min_adapter" bash tools/dev/run_adapter_tests.sh; then
+    bash -n tools/dev/run_adapter_tests.sh || return 1
+    if ! adapter_out=$(MIN_ADAPTER_TESTS="$min_adapter" bash tools/dev/run_adapter_tests.sh 2>&1); then
+        printf '%s\n' "$adapter_out"
+        return 1
+    fi
+    printf '%s\n' "$adapter_out"
+    # 双保险：脚本失败被 trap/宿主吞成 0 时，没有成功汇总行 → 仍然判红（macOS bash 3.2 假绿教训）。
+    if ! printf '%s' "$adapter_out" | grep -q "执行 .* 条适配器测试"; then
+        echo "✘ 适配器测试脚本没有输出成功汇总（疑似假绿）；日志 build/adapter-tests.log"
+        return 1
+    fi
+    # 假绿自检：基线不可满足时必须红（防 bash 3.2 unbound / EXIT trap 把失败吞成 0）。
+    if ! bash tools/dev/run_adapter_tests_selftest.sh; then
         return 1
     fi
 }

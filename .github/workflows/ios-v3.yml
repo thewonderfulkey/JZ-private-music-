@@ -16,6 +16,8 @@ on:
       - "tools/gates/**"
       - "tools/ios/check_pbxproj_v3.py"
       - "tools/dev/verify.sh"
+      - "tools/dev/run_adapter_tests.sh"
+      - "tools/dev/run_adapter_tests_selftest.sh"
       - "tools/dev/check_ios_frozen.sh"
       - "tools/dev/check_ios_frozen_selftest.sh"
       - "tools/dev/frozen-baseline.txt"
@@ -30,6 +32,8 @@ on:
       - "tools/gates/**"
       - "tools/ios/check_pbxproj_v3.py"
       - "tools/dev/verify.sh"
+      - "tools/dev/run_adapter_tests.sh"
+      - "tools/dev/run_adapter_tests_selftest.sh"
       - "tools/dev/check_ios_frozen.sh"
       - "tools/dev/check_ios_frozen_selftest.sh"
       - "tools/dev/frozen-baseline.txt"
@@ -89,7 +93,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: v3-logic-log
-          path: build/verify-logic.log
+          path: |
+            build/verify-logic.log
+            build/adapter-tests.log
           if-no-files-found: ignore
           retention-days: 7
 

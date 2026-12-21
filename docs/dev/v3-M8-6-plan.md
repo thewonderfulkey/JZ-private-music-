@@ -1,7 +1,7 @@
 # M8-6 对齐修复计划（v1.0，老板已拍板 2026-12-21）
 
 > 日期：2026-12-21（Asia/Shanghai）；分支 `v3/m5-library`；基线 `812304d2` / v2.5.2(4) / r102。
-> **状态：v1.0 已拍板（2026-12-21 14:50）；施工已落码/自动验（2026-12-21 16:00 收口，v2.5.3 build 5）；真机/裁判/发群待执行。**
+> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 施工落码（16:00，v2.5.3 build 5）；r104 真机回访 + 独立裁判首轮 FAIL 后修复循环（17:15–18:15，commit `d7e1fb37`）。当前：r104 CI run `50773385577` gates/logic/ipa 已绿、simulator 149 UI 运行中；真机核心闭环已取证（部分/未验如实登记）；老板 18:11 豁免新包真机补验；独立裁判待 r104 + 149 结果复审；最终发群待裁判 PASS。**
 > **施工回填（2026-12-21）**：7 条工作流全部落码并冻结；`swift test` **1655 / 0 failures**；`run_all.py` **29 闸 + 29 考 = 58/58 绿**（新增 G33 对齐契约门 38 红+2 绿+1 skip；G26 R10 入口唯一）；UI 用例 **149 条**（旧 136 + 13）；`min_tests=1655`；新增 App 文件 3 个已登记 pbxproj（`AppContainer+Cover.swift`/`AppContainer+PlaylistImport.swift`/`DemoPlaylistImport.swift`）；`DownloadEntry` 保存位置仍旧 `.fileImporter`（无关导入，未动）；`localCoverLocator` 已接下载旁车；`JZ_DEMO_EMPTY_DOWNLOADS=1` 仅 DEBUG 用于空下载 CTA 判据。**未验**：CI 编译/149 UI、真机 34 项、独立裁判（见 `docs/requirements/FR-TRACE.md` M8-6 节、`docs/dev/v3-M8-6-device-checklist.md`、`evidence/v3-M8-6/`）。
 > 需求：`docs/requirements/2026-12-21-歌单导入.md`（requirement-gate：A 做）；真机清单：`docs/dev/v3-M8-6-device-checklist.md`。
 > 调研输入：`work/m8-6-list-audit.md`、`m8-6-sleep-audit.md`、`m8-6-import-audit.md`、`m8-6-playlist-import-audit.md`、`m8-6-cover-audit.md`、`m8-6-pm-audit.md`。录屏：`.tmp_m8_6/feedback_1221.mp4`（12-21 12:39–12:44，303s）。
@@ -260,7 +260,7 @@
    - 保留旧数据不碰（除批准的测试文件/迁移）；证据：截图/录屏/诊断/容器 JSON/哈希。
 6. **证据包** `evidence/v3-M8-6/`：criteria 命令+退出码+日志、git、截图/录屏 sha+captured_at、declarations；`manifest.json`。
 7. **独立裁判**（未参与开发）：盲审 manifest/证据，PASS 才交付；FAIL 按 MUST_FIX 修并重跑整表。
-8. **交付**：最终 IPA 归档 `releases/` + `CHANGELOG.md`；仅在判据全过 + 裁判 PASS 后 `workflow_dispatch notify=true` 发群；更新 FR-TRACE/计划/索引/README；如实列未验/缺口。
+8. **交付**：最终 IPA 归档 `releases/` + `CHANGELOG.md`；仅在判据全过 + 裁判 PASS 后由 `tools/notify/lark.py --file <最终 IPA>` 发 IPA 发布群（workflow 没有 `notify` 输入；沿用 run102 实发口径），发后 `lark_fetch` 复核；更新 FR-TRACE/计划/索引/README；如实列未验/缺口。
 
 ---
 
@@ -273,3 +273,33 @@
 - 本地导入批量/大文件（27GB 旧曲库）不测试全量搬运；严格不碰老板旧 700 首（除唯一测试名/App 目录认领只读小样本）。
 - 迁移若选 B 会动 M9 边界/启动顺序，风险大；建议 A（只旧歌单）或等 M9。
 - PM 未点名项可能超出本轮可交付范围；P0/P1 纳入、P2 登记，避免无限扩面。
+
+---
+
+## 7 r104 修复循环（2026-12-21 17:15–18:15；commit `d7e1fb37`）
+
+触发：① 老板真机回访新问题（播放页背景只铺安全区/没占满整屏；下载页保存位置截断）；② 独立裁判 r103 首轮 FAIL（M1–M9）。
+
+| 项 | 修复 | 验证 |
+|---|---|---|
+| 新问题 N1 播放页整屏 | `PlayerBackdrop` 从 `page.background` 提到 `PlayerScreen.root` 根层 ZStack + `.ignoresSafeArea()`（保留歌词态双击回封面） | G33 R9 + 3 红样本；r104 模拟器截图（待 artifact）；真机（老板 18:11 豁免） |
+| 新问题 N2 下载路径截断 | `locationRow` 间距/内边距收紧 + 路径 `minimumScaleFactor(0.85)`+`layoutPriority(1)` | G33 R9；r104 模拟器截图/代码；真机（老板豁免） |
+| 裁判 M1 QQ taoge | QQ 分支允许 `taoge.html`（仍只认 id/disstid/songlistid；拒 songDetail 等）；taoge 长链/分享文案/短链落地测试 | `PlaylistImportRulesTests`/`PlaylistImportEngineTests`；1658/0；真机（老板豁免） |
+| 裁判 M2 助眠首层先响 | `prepareLayer` 成功即 `updateTicker()`；`SleepEngineTests` 在慢层仍 preparing 时 `advance(0.2)` 断言首层 mixer 音量 >0 | 1658/0；真机组合录屏（老板豁免） |
+| 裁判 M3 锁屏封面串图 | 新增 `NowPlayingArtworkPolicy`（title/artist/album/artworkURL 四元组匹配）；provider 先过策略；3 条单测 | `NowPlayingArtworkPolicyTests` 3；真机锁屏（老板豁免） |
+| 裁判 M4 下载行亮带 | `JZRowShell`/`JZRowButton` 可选 footer（不进主 Button 朗读），亮带罩主行+尾注；`DownloadRow` 状态条作 footer | G33 R9（`footer: AnyView(statusLine)`+红样本）；UI 用例待 r104 CI；真机亮带（老板豁免） |
+| 裁判 M5 恰好 1000 | Kuwo/Kugou 收满 1000 先判 total ≤ maxSongs 不标截断；适配器测试加 1000/1001 边界 | 适配器测试 14 条；入 CI logic |
+| 裁判 M6 适配器测试 | 迁入 `ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/`（14 条）；`tools/dev/run_adapter_tests.sh` 最小 JZNetwork 包执行；接入 `verify.sh --logic-only`；`min_adapter_tests=14` | **r104 CI 失败+假绿**（macOS：缺 `.macOS(.v14)` + bash 3.2 `$EXIT）` unbound/trap；CI 日志 09:52:45 实证）→ **r105 修**：`${EXIT}`、trap 保码、`.macOS(.v14)`、失败打印日志、verify 校验成功汇总、`run_adapter_tests_selftest.sh`（999 必红）、workflow paths/日志 artifact；本机 14/0 + 自检过；**CI 14 条待 r105 run 证** |
+| 裁判 M7 身份 | r104 commit `d7e1fb37`；新 CI run `50773385577`；IPA `JZ-Music-v2.5.3-d7e1fb3-r104-ios-unsigned.ipa`（6,595,771 B，sha256 `3A922AE0…`，audit 16/16） | `evidence/v3-M8-6/ci/r104/`、`ipa/ipa-audit-r104.json` |
+| 裁判 M8 文档/证据 | manifest/verdict/cleanup；矩阵/FR/README/REPEAT 回填；Cover 拆分 12；首声改「UI 2.4s 进入正在播放（首声未录音）」；M-G5 改待复审；REPEAT 重号/19 修正；老板豁免登记 | `evidence/v3-M8-6/`、各文档 |
+| 裁判 M9 CI 149 | r104 simulator 运行中（18:01 起）；最终以 149/0/0 + `v3-uitest.log` + `v3-simulator-evidence` 归档为准 | `ci/r104/`（待补） |
+
+**老板豁免（2026-12-21 18:11）**：新包真机复验与清理本轮不补（原话选项：「不方便，先用模拟器/代码/单测证据，真机这轮不补」）；所有 r104 新修复/真机补验项如实标「未验（老板豁免）」，以代码+单测/闸+模拟器证据为准。
+
+**下一轮入口（登记）**：S1/S4/S5（搜索失败态/范围/翻页/清空等真机细项）、原唱/翻唱徽标、行 inset 单源 `SongListSurface`、播放页背景消费 `CoverResolution`、封面预算口径（2 腿 vs iTunes 2 次 HTTP）、App 认领重复项/报告可见性、旧下载/收藏/最近迁移（M9）。
+
+### r105 复修（2026-12-21 18:35–18:45；裁判复审 R1/R2）
+
+- **R1 适配器 CI 假绿**：r104 CI logic 真实通过 1658/0；适配器 14 条在 macOS 失败（生成包缺 `.macOS(.v14)`），且 `$EXIT）` 被 bash 3.2 并入变量名 + EXIT trap 吞退出码 → 脚本 0 假绿。r105 修：`${EXIT}`、`cleanup(){ local status=$?; ... exit $status; }`、生成包 `.macOS(.v14)`、失败打印 `adapter-tests.log` tail、`verify.sh` 校验「执行 N 条适配器测试」汇总、`run_adapter_tests_selftest.sh`（基线 999 必红）、workflow paths + 失败 artifact 含 `adapter-tests.log`。本机 `verify.sh` exit 0（1659 + 14 + 自检）；**CI 14 条待 r105 run**。
+- **R2 M3 本地旁车误拒**：`NowPlayingArtworkPolicy` 原串比对会误拒含空格/CJK 的本地旁车（`PlaybackEngine` 用 `URL(string:)` 百分号编码）；r105 改为 `item.artworkURL == current.coverURL.flatMap { URL(string: $0) }`，补本地旁车空格/CJK/`file://` 测试；1658→1659。
+- r104 的 simulator（149）因 r105 推送按 concurrency 取消；最终以 r105 run 四绿（含 149/0/0）为准。
