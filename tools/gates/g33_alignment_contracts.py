@@ -51,11 +51,12 @@
      DiscoverScreen 搜索胶囊提示必须用 `Palette.accent`。
   R8 旧架构禁词（全仓业务源码）：`MyPlaylistStore`、`CoverImageCache`、`CoverResolver.shared`、
      `PlaylistImport.shared`。
-  R9 整屏/路径/下载行亮带（真机回访 2026-12-21）：`PlayerScreen` 的 `PlayerBackdrop` 必须在根层并带
-     `.ignoresSafeArea()`（不得挂回 `.background { PlayerBackdrop... }`，否则状态栏/Home Indicator
-     区露黑底，播放页没铺满整屏）；`DownloadHeader` 路径必须带 `minimumScaleFactor(0.85)` 与
-     `layoutPriority(1)`（否则 393pt 屏被截成 `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为
-     行壳 footer（`footer: AnyView(statusLine)` + `footerTriggersAction:`），亮带才罩住整行。
+  R9 整屏/布局/路径/下载行亮带（真机回访 2026-12-21）：`PlayerScreen` 的 `PlayerBackdrop` 必须在 page 之外
+     且带 `.ignoresSafeArea()`（挂 page 内只铺安全区、露黑底；放根层 ZStack 兄弟会撑大 GeometryReader 宽度，
+     顶栏 chevron/更多与快捷行收藏/音源被挤出屏幕——r105 真机发现，须挂根层 `.background(...)`）；
+     `DownloadHeader` 路径必须带 `minimumScaleFactor(0.85)` 与 `layoutPriority(1)`（否则 393pt 屏被截成
+     `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为行壳 footer（`footer: AnyView(statusLine)` +
+     `footerTriggersAction:`），亮带才罩住整行。
 
 逃逸：`// gate-g33-ok <理由>` 标在违规行（同一行）；默认 0 条，评审需逐条看理由。
 缺文件：ios-v3 不存在 → 绿（跳过）；ios-v3 存在但约定锚点文件缺失 → 红；`PlaylistImport`/`MyPlaylists`
@@ -432,15 +433,24 @@ def _check_pm(c: Ctx) -> None:
 def _check_player(c: Ctx) -> None:
     """R9：播放页背景必须整屏；下载页默认路径不得被 393pt 屏截断（真机回访新增，2026-12-21）。"""
     player = f"{FEATURES}/Player/PlayerScreen.swift"
-    raw = c.need(player, "PlayerBackdrop(coverURL:")
+    raw = c.need(player, "PlayerBackdrop(coverURL:", "GeometryReader")
     if raw:
         code = _code(raw)
-        # 背景必须整屏铺：根层 ZStack + .ignoresSafeArea；挂回 page.background 会只铺安全区。
+        # 背景必须整屏铺：在 page 之外（根层 background/ZStack）+ .ignoresSafeArea。
+        # - 挂进 page 内/只铺安全区 → 状态栏/底部露黑底（r103）；
+        # - 放根层 ZStack 兄弟 → 撑大 GeometryReader 宽度，顶栏/快捷行两侧按钮被挤出屏幕（r105 真机）。
         if not re.search(r"PlayerBackdrop\(coverURL:[^)]*\)\s*\.ignoresSafeArea\(\)", code):
-            c.bad(player, "播放页背景必须是根层整屏 `PlayerBackdrop(...).ignoresSafeArea()`（否则状态栏/底部露黑底）",
+            c.bad(player, "播放页背景必须整屏 `PlayerBackdrop(...).ignoresSafeArea()`（否则状态栏/底部露黑底）",
                   "PlayerBackdrop(coverURL:", raw)
-        c.forbid(player, (r"\.background\s*\{\s*PlayerBackdrop",),
-                 message="PlayerBackdrop 不得挂回 page.background（只铺安全区，真机播放页没占满整屏）")
+        page_index = code.find("private func page(")
+        backdrop_indexes = [m.start() for m in re.finditer(r"PlayerBackdrop\(", code)]
+        if page_index >= 0 and any(i > page_index for i in backdrop_indexes):
+            c.bad(player, "PlayerBackdrop 不得挂在 page 内（只铺安全区且/或撑大页面宽度；须挂根层 background 之外）",
+                  "private func page(", raw)
+        # 根层 background 用 `.background(` 形式挂 backdrop（不产生额外布局宽度）；禁止再放根层 ZStack 兄弟。
+        if re.search(r"ZStack\s*\{\s*PlayerBackdrop\(", code):
+            c.bad(player, "PlayerBackdrop 不得作为根层 ZStack 兄弟（会撑大 GeometryReader 宽度，顶栏/快捷行两侧按钮出屏）",
+                  "ZStack", raw)
     header = f"{FEATURES}/Download/DownloadHeader.swift"
     c.need(header, "minimumScaleFactor(0.85)", "layoutPriority(1)")
     # 下载行状态条必须在同一行壳里（亮带罩住主行+状态条）；挂在行壳外=只闪主行（裁判 M4）。

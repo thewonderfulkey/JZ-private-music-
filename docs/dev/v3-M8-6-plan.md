@@ -1,7 +1,7 @@
 # M8-6 对齐修复计划（v1.0，老板已拍板 2026-12-21）
 
 > 日期：2026-12-21（Asia/Shanghai）；分支 `v3/m5-library`；基线 `812304d2` / v2.5.2(4) / r102。
-> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 施工落码（16:00，v2.5.3 build 5）；r104 真机回访 + 独立裁判首轮 FAIL 后修复循环（17:15–18:15，commit `d7e1fb37`）。当前：r104 CI run `50773385577` gates/logic/ipa 已绿、simulator 149 UI 运行中；真机核心闭环已取证（部分/未验如实登记）；老板 18:11 豁免新包真机补验；独立裁判待 r104 + 149 结果复审；最终发群待裁判 PASS。**
+> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 施工落码（16:00，v2.5.3 build 5）；r104 真机回访 + 裁判首轮 FAIL 修复循环（17:15–18:15，commit `d7e1fb37`）；r105 裁判复审 R1/R2 复修（18:35–18:45，commit `97b2c690`）。当前：r105 CI run `50782777355` 的 gates/logic/ipa 已绿（logic：1659/0 + 14 适配器/0 + runner 自检；ipa r105 6,594,702 B / sha256 `03EB970A…` / audit 16/16），simulator 149 UI 运行中；独立裁判**条件 PASS**（R1/R2 关闭；仅剩 149/N1 截图 + 文档/manifest 收口）；真机核心闭环已取证（部分/未验如实登记）；老板 18:11 豁免新包真机补验与清理；最终发群待裁判最终 PASS。**
 > **施工回填（2026-12-21）**：7 条工作流全部落码并冻结；`swift test` **1655 / 0 failures**；`run_all.py` **29 闸 + 29 考 = 58/58 绿**（新增 G33 对齐契约门 38 红+2 绿+1 skip；G26 R10 入口唯一）；UI 用例 **149 条**（旧 136 + 13）；`min_tests=1655`；新增 App 文件 3 个已登记 pbxproj（`AppContainer+Cover.swift`/`AppContainer+PlaylistImport.swift`/`DemoPlaylistImport.swift`）；`DownloadEntry` 保存位置仍旧 `.fileImporter`（无关导入，未动）；`localCoverLocator` 已接下载旁车；`JZ_DEMO_EMPTY_DOWNLOADS=1` 仅 DEBUG 用于空下载 CTA 判据。**未验**：CI 编译/149 UI、真机 34 项、独立裁判（见 `docs/requirements/FR-TRACE.md` M8-6 节、`docs/dev/v3-M8-6-device-checklist.md`、`evidence/v3-M8-6/`）。
 > 需求：`docs/requirements/2026-12-21-歌单导入.md`（requirement-gate：A 做）；真机清单：`docs/dev/v3-M8-6-device-checklist.md`。
 > 调研输入：`work/m8-6-list-audit.md`、`m8-6-sleep-audit.md`、`m8-6-import-audit.md`、`m8-6-playlist-import-audit.md`、`m8-6-cover-audit.md`、`m8-6-pm-audit.md`。录屏：`.tmp_m8_6/feedback_1221.mp4`（12-21 12:39–12:44，303s）。
@@ -286,13 +286,13 @@
 | 新问题 N2 下载路径截断 | `locationRow` 间距/内边距收紧 + 路径 `minimumScaleFactor(0.85)`+`layoutPriority(1)` | G33 R9；r104 模拟器截图/代码；真机（老板豁免） |
 | 裁判 M1 QQ taoge | QQ 分支允许 `taoge.html`（仍只认 id/disstid/songlistid；拒 songDetail 等）；taoge 长链/分享文案/短链落地测试 | `PlaylistImportRulesTests`/`PlaylistImportEngineTests`；1658/0；真机（老板豁免） |
 | 裁判 M2 助眠首层先响 | `prepareLayer` 成功即 `updateTicker()`；`SleepEngineTests` 在慢层仍 preparing 时 `advance(0.2)` 断言首层 mixer 音量 >0 | 1658/0；真机组合录屏（老板豁免） |
-| 裁判 M3 锁屏封面串图 | 新增 `NowPlayingArtworkPolicy`（title/artist/album/artworkURL 四元组匹配）；provider 先过策略；3 条单测 | `NowPlayingArtworkPolicyTests` 3；真机锁屏（老板豁免） |
+| 裁判 M3 锁屏封面串图 | 新增 `NowPlayingArtworkPolicy`（title/artist/album/artworkURL 四元组匹配）；provider 先过策略；3 条单测（r105 改 URL 归一 + 补本地旁车测试，共 4 条） | `NowPlayingArtworkPolicyTests` 4（r105 CI 通过）；真机锁屏（老板豁免） |
 | 裁判 M4 下载行亮带 | `JZRowShell`/`JZRowButton` 可选 footer（不进主 Button 朗读），亮带罩主行+尾注；`DownloadRow` 状态条作 footer | G33 R9（`footer: AnyView(statusLine)`+红样本）；UI 用例待 r104 CI；真机亮带（老板豁免） |
 | 裁判 M5 恰好 1000 | Kuwo/Kugou 收满 1000 先判 total ≤ maxSongs 不标截断；适配器测试加 1000/1001 边界 | 适配器测试 14 条；入 CI logic |
-| 裁判 M6 适配器测试 | 迁入 `ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/`（14 条）；`tools/dev/run_adapter_tests.sh` 最小 JZNetwork 包执行；接入 `verify.sh --logic-only`；`min_adapter_tests=14` | **r104 CI 失败+假绿**（macOS：缺 `.macOS(.v14)` + bash 3.2 `$EXIT）` unbound/trap；CI 日志 09:52:45 实证）→ **r105 修**：`${EXIT}`、trap 保码、`.macOS(.v14)`、失败打印日志、verify 校验成功汇总、`run_adapter_tests_selftest.sh`（999 必红）、workflow paths/日志 artifact；本机 14/0 + 自检过；**CI 14 条待 r105 run 证** |
+| 裁判 M6 适配器测试 | 迁入 `ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/`（14 条）；`tools/dev/run_adapter_tests.sh` 最小 JZNetwork 包执行；接入 `verify.sh --logic-only`；`min_adapter_tests=14` | **r104 CI 失败+假绿**（macOS：缺 `.macOS(.v14)` + bash 3.2 `$EXIT）` unbound/trap；CI 日志 09:52:45 实证）→ **r105 修**：`${EXIT}`、trap 保码、`.macOS(.v14)`、失败打印日志、verify 校验成功汇总、`run_adapter_tests_selftest.sh`（999 必红）、workflow paths/日志 artifact；本机 14/0 + 自检过；**r105 CI logic 已证 14/0 + 自检** |
 | 裁判 M7 身份 | r104 commit `d7e1fb37`；新 CI run `50773385577`；IPA `JZ-Music-v2.5.3-d7e1fb3-r104-ios-unsigned.ipa`（6,595,771 B，sha256 `3A922AE0…`，audit 16/16） | `evidence/v3-M8-6/ci/r104/`、`ipa/ipa-audit-r104.json` |
 | 裁判 M8 文档/证据 | manifest/verdict/cleanup；矩阵/FR/README/REPEAT 回填；Cover 拆分 12；首声改「UI 2.4s 进入正在播放（首声未录音）」；M-G5 改待复审；REPEAT 重号/19 修正；老板豁免登记 | `evidence/v3-M8-6/`、各文档 |
-| 裁判 M9 CI 149 | r104 simulator 运行中（18:01 起）；最终以 149/0/0 + `v3-uitest.log` + `v3-simulator-evidence` 归档为准 | `ci/r104/`（待补） |
+| 裁判 M9 CI 149 | r104 simulator 被 r105 按 concurrency 取消；最终以 **r105** 149/0/0 + `v3-uitest.log` + `v3-simulator-evidence` 归档为准 | `ci/r105/`（待补） |
 
 **老板豁免（2026-12-21 18:11）**：新包真机复验与清理本轮不补（原话选项：「不方便，先用模拟器/代码/单测证据，真机这轮不补」）；所有 r104 新修复/真机补验项如实标「未验（老板豁免）」，以代码+单测/闸+模拟器证据为准。
 
@@ -300,6 +300,13 @@
 
 ### r105 复修（2026-12-21 18:35–18:45；裁判复审 R1/R2）
 
-- **R1 适配器 CI 假绿**：r104 CI logic 真实通过 1658/0；适配器 14 条在 macOS 失败（生成包缺 `.macOS(.v14)`），且 `$EXIT）` 被 bash 3.2 并入变量名 + EXIT trap 吞退出码 → 脚本 0 假绿。r105 修：`${EXIT}`、`cleanup(){ local status=$?; ... exit $status; }`、生成包 `.macOS(.v14)`、失败打印 `adapter-tests.log` tail、`verify.sh` 校验「执行 N 条适配器测试」汇总、`run_adapter_tests_selftest.sh`（基线 999 必红）、workflow paths + 失败 artifact 含 `adapter-tests.log`。本机 `verify.sh` exit 0（1659 + 14 + 自检）；**CI 14 条待 r105 run**。
+- **R1 适配器 CI 假绿**：r104 CI logic 真实通过 1658/0；适配器 14 条在 macOS 失败（生成包缺 `.macOS(.v14)`），且 `$EXIT）` 被 bash 3.2 并入变量名 + EXIT trap 吞退出码 → 脚本 0 假绿。r105 修：`${EXIT}`、`cleanup(){ local status=$?; ... exit $status; }`、生成包 `.macOS(.v14)`、失败打印 `adapter-tests.log` tail、`verify.sh` 校验「执行 N 条适配器测试」汇总、`run_adapter_tests_selftest.sh`（基线 999 必红）、workflow paths + 失败 artifact 含 `adapter-tests.log`。本机 `verify.sh` exit 0（1659 + 14 + 自检）；**r105 CI logic 已证**（`执行 14 条适配器测试（基线 14），0 失败` + `✔ 适配器 runner 自检：基线不满足时必红（exit 1）` + `✅ 判据全过`）。
 - **R2 M3 本地旁车误拒**：`NowPlayingArtworkPolicy` 原串比对会误拒含空格/CJK 的本地旁车（`PlaybackEngine` 用 `URL(string:)` 百分号编码）；r105 改为 `item.artworkURL == current.coverURL.flatMap { URL(string: $0) }`，补本地旁车空格/CJK/`file://` 测试；1658→1659。
 - r104 的 simulator（149）因 r105 推送按 concurrency 取消；最终以 r105 run 四绿（含 149/0/0）为准。
+
+### r106 修复循环（2026-12-21 21:00–21:10；老板重新接手机后真机复验发现）
+
+- r105 真机复验：**N1 整屏背景成立**（状态栏/底部不再是纯黑；`02-player` 顶部 y=100 采样 `(53,81,115)` vs r103 `(0,0,0)`；`y=2480` `(20,27,35)` vs `(0,0,0)`）；**N2 保存位置完整**（`14-downloads`：`保存位置 > JZ 音乐 > Download/Music` 一行可见，导入/编辑同排）。A/B：r103 顶栏 chevron/更多/收藏/音源正常。
+- **r106 新问题（r105 引入）**：播放页顶栏 chevron/更多与快捷行「收藏/音源」**消失**（居中标题/下载/歌词/播放键仍可见）→ 根因：N1 把 `PlayerBackdrop` 放成根层 ZStack 兄弟，把 `GeometryReader` 宽度撑到约 2× 屏宽，两侧元素被挤出屏幕（居中元素看似正常；纯单测/像素看不出）。
+- **r106 修**：`PlayerScreen.root` 改回 `GeometryReader { page }` 结构，背景挂**根层 `.background(PlayerBackdrop(...).ignoresSafeArea())`**（不参与布局、可铺到状态栏/Home Indicator）；G33 R9 扩：禁 `PlayerBackdrop` 进 `page`、禁根层 `ZStack { PlayerBackdrop`，考卷改 41 红+1 绿+1 skip；REPEAT 新增 41。
+- 真机复验：r106 IPA 装回后核对 chevron/更多/收藏/音源、整屏背景、下载路径；详见 `evidence/v3-M8-6/device/README.md` §8。

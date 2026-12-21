@@ -2154,6 +2154,9 @@ final class DiscoverUITests: XCTestCase {
     // MARK: - 启动
 
     private func launch(_ extra: [String: String] = [:]) {
+        // 每个用例从干净环境启动：同一 `app` 实例上累加场景变量会把上一用例的
+        // `JZ_DEMO_PLAYLIST_IMPORT`/`JZ_DISCOVER_*` 带进下一个用例（r105 实测：我的歌单 demo 泄漏进离线用例）。
+        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1"]
         for (key, value) in extra {
             app.launchEnvironment[key] = value
         }

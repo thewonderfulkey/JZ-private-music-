@@ -149,11 +149,10 @@ actor RemoteImageLoaderLive { func downsample() {} }
     f"{FEATURES}/Player/MiniPlayerBar.swift": "struct MiniPlayerBar { let a = TrackArtwork(track: track) }\n",
     f"{FEATURES}/Player/PlayerScreen.swift": """struct PlayerScreen {
     var root: some View {
-        ZStack {
-            PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea()
-            GeometryReader { _ in EmptyView() }
-        }
+        GeometryReader { _ in EmptyView() }
+            .background(PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea())
     }
+    private func page() {}
 }
 """,
     f"{FEATURES}/Discover/Home/DiscoverCards.swift": """struct DiscoverHomeAvatarHeader {}
@@ -314,9 +313,13 @@ def main() -> int:
     _case("R7 下载头部绕过面包屑单源", lambda r: _replace(r, DHEADER, "DownloadBreadcrumb.text(for: loc)", '"JZ 音乐/Download/Music"'))
     _case("R7 搜索胶囊提示丢主色强调", lambda r: _replace(r, DSCREEN_MAIN, "Palette.accent", "Palette.secondaryText"))
 
-    # R9 播放页整屏 / 下载路径（真机回访新增）
-    _case("R9 播放页背景挂回 page.background", lambda r: _append(
-        r, PLAYERSCREEN, "\nlet bad = .background { PlayerBackdrop(coverURL: c, tuning: p) }\n"))
+    # R9 播放页整屏 / 布局 / 下载路径（真机回访新增）
+    _case("R9 播放页背景挂进 page 内", lambda r: _replace(
+        r, PLAYERSCREEN, "private func page() {}",
+        "private func page() { _ = PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea() }"))
+    _case("R9 播放页背景放根层 ZStack 兄弟（撑宽页面）", lambda r: _replace(
+        r, PLAYERSCREEN, "GeometryReader { _ in EmptyView() }",
+        "ZStack { PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea(); GeometryReader { _ in EmptyView() } }"))
     _case("R9 播放页背景丢整屏 ignoresSafeArea", lambda r: _replace(
         r, PLAYERSCREEN, "PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea()",
         "PlayerBackdrop(coverURL: c, tuning: p)"))

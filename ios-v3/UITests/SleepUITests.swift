@@ -124,8 +124,9 @@ final class SleepUITests: XCTestCase {
         openSleepViaSidebar()
 
         // 进页：自然 12 + 6 套内置组合去重 9 = 21 条（Demo 每条记 1 MiB cache；不标下载）。
-        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 21.0 MB", timeout: 15),
-                      "进页预热后应缓存 21.0 MB，实际：\(label(of: "sleep.footer.downloaded"))")
+        // ByteText.megabytes 整数值不带小数（实测「21 MB」，真机 r103 亦为「缓存 35 MB」），断言按实际格式。
+        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 21 MB", timeout: 15),
+                      "进页预热后应缓存 21 MB，实际：\(label(of: "sleep.footer.downloaded"))")
         XCTAssertTrue(label(of: "sleep.footer.downloaded").contains("已下载 0 个"),
                       "预热不得标已下载：\(label(of: "sleep.footer.downloaded"))")
         XCTAssertFalse(downloadedBadge("heavy-rain").exists, "预热不得亮下载徽标")
@@ -133,8 +134,8 @@ final class SleepUITests: XCTestCase {
 
         // 切雨分类：新增 light-rain / rain-on-car-roof / rain-on-umbrella / rain-on-leaves 4 条 → 25.0 MB。
         selectCategory("rain")
-        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 25.0 MB", timeout: 15),
-                      "切分类预热后应缓存 25.0 MB，实际：\(label(of: "sleep.footer.downloaded"))")
+        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 25 MB", timeout: 15),
+                      "切分类预热后应缓存 25 MB，实际：\(label(of: "sleep.footer.downloaded"))")
         XCTAssertTrue(label(of: "sleep.footer.downloaded").contains("已下载 0 个"),
                       "切分类预热也不得标已下载")
 

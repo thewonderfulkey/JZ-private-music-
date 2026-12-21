@@ -89,9 +89,17 @@ struct PlayerScreen: View {
     // MARK: - 根：黑底 + 跟手位移/淡出
 
     private var root: some View {
-        // 背景必须是整屏根层（与旧版 NowPlayingView.canvas 同构）：若挂在 `page.background` 上，
-        // 它只会铺满安全区内的页面，状态栏/底部 Home Indicator 区会露出黑底（真机回访：播放页没占满屏）。
-        ZStack {
+        // 背景必须整屏（铺到状态栏/Home Indicator）且**不参与页面宽度布局**：
+        // - 只挂 `page.background` → 只铺安全区，状态栏/底部露黑底（r103 真机问题）；
+        // - 放根层 ZStack 兄弟 → 会把 GeometryReader 宽度撑大，顶栏 chevron/更多、快捷行收藏/音源被挤出屏幕
+        //   （r105 真机回访 21:00 发现，页面中心对齐故标题/封面/播放键看似正常）；
+        // - 挂在根层 `.background(PlayerBackdrop(...).ignoresSafeArea())` → 整屏铺满且不撑布局（本版）。
+        GeometryReader { geo in
+            // 调参期间只禁底层页面触摸（面板在 overlay 里，不受影响），避免误触下滑/双击让面板状态不同步。
+            page(width: geo.size.width, height: geo.size.height)
+                .allowsHitTesting(!isTuning)
+        }
+        .background(
             PlayerBackdrop(coverURL: model.current?.coverURL, tuning: p)
                 .ignoresSafeArea()
                 // P7：双击歌词态的黑底空白 = 回封面（旧版 NowPlayingView.canvas/backdrop 同款）。
@@ -99,12 +107,7 @@ struct PlayerScreen: View {
                 .onTapGesture(count: 2) {
                     if showsLyrics { hideLyrics() }
                 }
-            GeometryReader { geo in
-                // 调参期间只禁底层页面触摸（面板在 overlay 里，不受影响），避免误触下滑/双击让面板状态不同步。
-                page(width: geo.size.width, height: geo.size.height)
-                    .allowsHitTesting(!isTuning)
-            }
-        }
+        )
         .offset(y: dragOffset)
         .opacity(dragOpacity)
         .background(Color.black.ignoresSafeArea())
