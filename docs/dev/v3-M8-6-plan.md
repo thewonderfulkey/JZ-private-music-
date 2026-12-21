@@ -342,3 +342,12 @@ r107 CI `50844060960`：gates ✅（00:19）、logic ✅（00:23）、ipa ✅（
 - r106 失败的 BilibiliPeriod / offline / Sleep 三条在 r107 均通过（证明 r107 修法有效）；r107 暴露的是**同一类测试辅助竞态**在底部懒加载模块的另两个点。
 - r108（只改 `ios-v3/UITests/DiscoverUITests.swift`）：`stableFrame`（exists→等 0.4s→再 exists→读 frame；坐标无效返回 nil）；`isHittableSafely` 基于它；`scrollFromTopToHittable` 两遍扫描（下扫→回顶→再下扫）；`revealAndTap` 不再直接读 `target.frame/isHittable`；`revealMyPlaylistsCard`/`tapArtistsChip` 同步；`assertNoForbiddenModules` 的「我的歌单」排除最近播放。产品代码不变（r106 真机/清理证据继续复用）。
 - 待：push r108 → 新 run 149/0/0。
+
+
+### r109 修复循环（2026-12-22 02:42–02:55；r108 CI logic 偶发红 + Discover 残留辅助）
+
+r108 CI `50870036084`（head `9a0584de`）：gates ✅；**logic failed**：`Executed 1659 tests, with 1 failure`——`HeartbeatPlayRecorderTests.testOpenEventStaysInMemoryUntilTrackChangeThenClosesCompleted`（HeartbeatSignalStoreTests.swift:410「新曲已开 open」）；simulator/ipa **skipped**（被 logic 挡下，未跑）。属既有测试等待竞态（切歌后 A 关闭事件落盘 vs B 开 open 两段异步；`waitEvents(store,1)` 后直接读 `hasOpenEvent`；本机 11/11 过）。
+- r109（只改测试，产品零改动）：
+  1. `HeartbeatSignalStoreTests.swift:409` 断言前改 `await hasOpen(recorder)`（waitUntil `hasOpenEvent`）；本机 `swift test --filter HeartbeatPlayRecorderTests` 11/11。
+  2. 按裁判建议把 Discover 残留直接 `frame/isHittable` 换安全版：`hittableElement`/`hasHittableElement`/`scrollToHittable` 过滤用 `isHittableSafely`；`revealBySmallDrag`/`reveal` 用 `stableFrame`；`revealMyPlaylistsCard` 循环用 `isHittableSafely`。
+  3. r108 的 149 未跑（跳过），r109 新 run 重新等 149/0/0；产品代码同 r106，真机/清理证据复用。

@@ -2208,19 +2208,19 @@ final class DiscoverUITests: XCTestCase {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             let matches = app.descendants(matching: .any).matching(predicate)
-                .allElementsBoundByIndex.filter { $0.exists && $0.isHittable }
+                .allElementsBoundByIndex.filter { self.isHittableSafely($0) }
             if let first = matches.first { return first }
             _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         }
         let fallback = app.descendants(matching: .any).matching(predicate)
-            .allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+            .allElementsBoundByIndex.first { self.isHittableSafely($0) }
         return fallback ?? app.descendants(matching: .any).matching(predicate).firstMatch
     }
 
     private func hasHittableElement(_ identifier: String, containing text: String) -> Bool {
         let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@", identifier, text)
         return app.descendants(matching: .any).matching(predicate)
-            .allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+            .allElementsBoundByIndex.contains { self.isHittableSafely($0) }
     }
 
     /// 向下滚到目标可点（网格/列表底部卡片：存在但被页脚挡住/在屏外时继续上滑）。
@@ -2231,7 +2231,7 @@ final class DiscoverUITests: XCTestCase {
         var swipes = 0
         while Date() < deadline {
             let matches = app.descendants(matching: .any).matching(predicate)
-                .allElementsBoundByIndex.filter { $0.exists && $0.isHittable }
+                .allElementsBoundByIndex.filter { self.isHittableSafely($0) }
             if let first = matches.first { return first }
             if swipes < maxSwipes {
                 app.swipeUp()
@@ -2379,14 +2379,12 @@ final class DiscoverUITests: XCTestCase {
     @discardableResult
     private func revealBySmallDrag(_ target: XCUIElement, maxSteps: Int = 12) -> Bool {
         for _ in 0..<maxSteps {
-            if target.exists {
-                let frame = target.frame
-                if frame.width > 0, frame.height > 0 {
-                    if frame.midY >= visibleTop && frame.midY <= visibleBottom { return true }
-                    if frame.midY < visibleTop {
-                        smallDrag(up: false)
-                        continue
-                    }
+            // 用 stableFrame：元素瞬态卸载/未布局时返回 nil，继续拖，避免直接读 frame 抛 XCTest failure。
+            if let frame = stableFrame(target) {
+                if frame.midY >= visibleTop && frame.midY <= visibleBottom { return true }
+                if frame.midY < visibleTop {
+                    smallDrag(up: false)
+                    continue
                 }
             }
             smallDrag(up: true)
@@ -2406,17 +2404,14 @@ final class DiscoverUITests: XCTestCase {
     @discardableResult
     private func reveal(_ target: XCUIElement, maxSwipes: Int = 16) -> Bool {
         for _ in 0..<maxSwipes {
-            if target.exists {
-                let frame = target.frame
-                if frame.width > 0, frame.height > 0 {
-                    if frame.midY >= visibleTop && frame.midY <= visibleBottom {
-                        return true
-                    }
-                    if frame.midY < visibleTop {
-                        app.swipeDown()
-                        settle(0.35)
-                        continue
-                    }
+            if let frame = stableFrame(target) {
+                if frame.midY >= visibleTop && frame.midY <= visibleBottom {
+                    return true
+                }
+                if frame.midY < visibleTop {
+                    app.swipeDown()
+                    settle(0.35)
+                    continue
                 }
             }
             app.swipeUp()
@@ -2810,7 +2805,7 @@ final class DiscoverUITests: XCTestCase {
         _ = scrollToHomeElement("discover.viewAll.myPlaylists", maxSwipes: 16)
         var card = hittableElement("discover.myPlaylists.card", containing: text, timeout: 6)
         var steps = 0
-        while !(card.exists && card.isHittable) && steps < 10 {
+        while !isHittableSafely(card) && steps < 10 {
             smallDrag(up: true)
             card = hittableElement("discover.myPlaylists.card", containing: text, timeout: 3)
             steps += 1

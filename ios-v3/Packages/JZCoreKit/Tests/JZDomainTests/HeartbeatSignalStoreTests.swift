@@ -406,7 +406,10 @@ final class HeartbeatPlayRecorderTests: XCTestCase {
         XCTAssertEqual(events[0].startedAt, HeartbeatFixtures.baseNow, "startedAt = 起播观察时刻")
         XCTAssertEqual(events[0].listenedSeconds, 199.6)
         XCTAssertTrue(events[0].completed, "到尾（position >= duration - 0.5）→ completed")
-        let stillOpen = await recorder.hasOpenEvent
+        // 关闭 A 事件落盘与「新曲 B 开 open」是两段异步推进：`waitEvents(store, 1)` 只等到 A 的关闭事件，
+        // 直接读 `hasOpenEvent` 会在慢 runner 上抢在 B 开 open 之前（r108 CI 实红：新曲已开 open）。
+        // 与文件其它用例一致，用 `hasOpen` 等 open 落地后再断言。
+        let stillOpen = await hasOpen(recorder)
         XCTAssertTrue(stillOpen, "新曲已开 open")
 
         await recorder.stop()
