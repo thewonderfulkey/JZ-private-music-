@@ -1718,8 +1718,12 @@ final class DiscoverUITests: XCTestCase {
     func testNeteaseSubRowFailureRetries() {
         launch(["JZ_DISCOVER_FAIL_ONCE": "neteasePlaylists"])
         // 酷我广场内容先正常出现（子行失败不应影响酷我卡片），再去其后的子行失败行。
-        _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
-        XCTAssertTrue(element("discover.square.card").exists, "子行失败不应影响酷我卡片")
+        // r111 实红：scrollToHomeElement 返回后元素可能瞬态卸载（懒加载/慢 runner）；等不到就再扫一遍。
+        let squareCard = element("discover.square.card")
+        if !squareCard.waitForExistence(timeout: 6) {
+            _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
+        }
+        XCTAssertTrue(squareCard.waitForExistence(timeout: 10), "子行失败不应影响酷我卡片")
         let failure = element("discover.failure.neteasePlaylists")
         if !failure.waitForExistence(timeout: 10) {
             _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
@@ -1749,8 +1753,12 @@ final class DiscoverUITests: XCTestCase {
 
     func testNeteaseSubRowCloseKeepsSquareNeteaseSource() {
         launch(["JZ_DISCOVER_FAIL_ONCE": "neteasePlaylists"])
-        _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
-        XCTAssertTrue(element("discover.square.card").exists, "子行失败不应影响酷我卡片")
+        // r111 实红：scrollToHomeElement 返回后元素可能瞬态卸载（懒加载/慢 runner）；等不到就再扫一遍。
+        let squareCard = element("discover.square.card")
+        if !squareCard.waitForExistence(timeout: 6) {
+            _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
+        }
+        XCTAssertTrue(squareCard.waitForExistence(timeout: 10), "子行失败不应影响酷我卡片")
         let failure = element("discover.failure.neteasePlaylists")
         if !failure.waitForExistence(timeout: 10) {
             _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 14)

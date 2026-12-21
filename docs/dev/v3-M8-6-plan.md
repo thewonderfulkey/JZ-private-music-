@@ -367,3 +367,12 @@ r110 CI `50902684058`：gates ✅；**logic failed**（`Executed 1659 tests, wit
   1. `HeartbeatEngineTests`：`testDiagnosticsCover...` 的 `waitForUpcoming(1)` 后加 `waitForPlanningIdle()`；`testPlanRunsAfterTrackStart...`、`testFallbackWaitThenLivePlan...` 的 `plan:done` 断言前同样加；本机 `HeartbeatEngineTests` 38/38。**注意**：`testShortlistFallsThroughToNextCandidate`/`testPoolFallsThrough...` 不能加（等待会让 lookahead 再跑一轮，prefetch 计数 2→4、6→9；已回退并本机验证）。
   2. `DownloadsUITests`：恢复 `listBand`/`dragList` 原实现；`revealRow` 保留 r110 的等布局 + `stableFrame`/`isHittableSafely`；`target.isHittable` 改 `isHittableSafely`。
 - 待：push r111 → 新 run；gates/logic/ipa/simulator 全绿；ipa 若再被 runner 取消则 simulator 结束后 rerun 单 job。
+
+
+### r112 修复循环（2026-12-22 08:00–08:15；r111 simulator 2 条测试红）
+
+r111 CI `50905119592`：gates ✅、logic ✅（1659/0 + 14/0 + 自检）、ipa ✅（r111 6,594,369 B / `A081CD8F…` / audit 16/16；可执行 `D78A8ADD…` 同 r106）；**simulator failed 2 条**（147 通过、0 skipped）：`DiscoverUITests.testNeteaseSubRowCloseKeepsSquareNeteaseSource`（`scrollToHomeElement` 返回后 `.exists` 瞬态 false）、`DownloadsUITests.testSwipeDeleteCompletedRow`（`revealRow("温柔")` 又红；r109 是 `testStatusLine...` 同句）。产品零改动。
+- r112（只改 `ios-v3/UITests`）：
+  1. `DownloadsUITests.revealRow`：去掉 210pt 窄带约束，只要求 `isHittableSafely`；方向按行中心相对屏心中点；保留等布局/稳定 frame；扫描 `swipes+10` 步（窄带导致拖一下从带下跳到带上、循环不收敛）。
+  2. `DiscoverUITests`：两处 `scrollToHomeElement("discover.square.card")` 后改 `waitForExistence(6)` + 未到再扫 + `waitForExistence(10)`。
+- 待：push r112 → 新 run 四绿；simulator 预计 ~10:15–10:30。

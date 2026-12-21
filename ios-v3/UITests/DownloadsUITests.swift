@@ -428,30 +428,23 @@ final class DownloadsUITests: XCTestCase {
     /// 且快速整屏甩动会越过目标行。改为在**列表可见区**内小步拖动（约 150pt/步），先回顶再向下找；
     /// 行已存在但偏上/偏下时按方向小步纠偏。只改测试滚动辅助，业务断言不变。
     private func revealRow(_ text: String, swipes: Int = 14) -> XCUIElement {
-        // r109 慢 runner 实红「没有温柔行」：此前在页面尚未完全布局时读 listBand/直接 isHittable+frame，
-        // 且滚动方向判定依赖单次快照；改为先等搜索框与至少一行出现，再用稳定 frame 判定/纠偏。
+        // r109/r111 慢 runner 两次红「没有温柔行」：根因是旧逻辑要求行落在 210pt 窄带内，拖一下滚动可能
+        // 越过整条带（行在带上方/下方来回跳）→ 循环永不返回；改为只要求「可点（isHittable）」，方向按
+        // 行中心相对屏心中点判断；不可点/不在 AX 时继续小步拖。等布局与稳定 frame 仍保留。
         _ = app.textFields["downloads.search"].waitForExistence(timeout: 10)
         _ = element("downloads.row").waitForExistence(timeout: 12)
         _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
-        let band = listBand()
+        let midScreen = app.frame.midY
         var target = row("downloads.row", containing: text)
-        if let f = stableFrame(target), f.midY >= band.lowerBound, f.midY <= band.upperBound,
-           isHittableSafely(target) {
-            return target
-        }
-        // 先回到列表顶部（在列表区向下小拖；不依赖从屏幕中心起手）。
-        for _ in 0..<8 { dragList(up: false, distance: 240) }
-        for _ in 0..<(swipes + 6) {
+        for _ in 0..<(swipes + 10) {
             target = row("downloads.row", containing: text)
+            if isHittableSafely(target) { return target }
             if let f = stableFrame(target) {
-                if f.midY >= band.lowerBound, f.midY <= band.upperBound, isHittableSafely(target) {
-                    return target
-                }
-                dragList(up: f.midY > band.upperBound)
+                dragList(up: f.midY > midScreen)
             } else {
                 dragList(up: true)
             }
-            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         }
         return row("downloads.row", containing: text)
     }
