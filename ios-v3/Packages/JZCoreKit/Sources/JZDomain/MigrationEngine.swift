@@ -19,6 +19,7 @@ public actor MigrationEngine {
         var issues: [String] = []
     }
 
+    private let files: FileStore
     private let legacy: LegacySource
     private let preferences: LegacyPreferences
     private let diagnostics: DiagnosticsPort?
@@ -26,6 +27,7 @@ public actor MigrationEngine {
 
     public init(files: FileStore, legacy: LegacySource, preferences: LegacyPreferences,
                 diagnostics: DiagnosticsPort? = nil) {
+        self.files = files
         self.legacy = legacy
         self.preferences = preferences
         self.diagnostics = diagnostics
@@ -257,12 +259,31 @@ public actor MigrationEngine {
     }
 
     private func readPlaylists() async throws(AppFailure) -> (CategoryData, Facts) {
+        // 一次性：`Data/ImportedPlaylists.json` 已存在（之前迁移过或用户已新导入）就不重导旧歌单，
+        // 更不能用旧文件覆盖新文件里的新导入；坏的新文件也不静默回退旧源（与 PlaylistImportEngine 同口径）。
+        if let newPath = MigrationPaths.newFile(for: .importedPlaylists) {
+            do {
+                _ = try await files.read(at: newPath)
+                return (.absent, Facts())
+            } catch let failure as AppFailure {
+                // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+                guard failure == .fileMissing else { throw failure }
+            } catch {
+                throw AppFailure.unknown("migration-new-playlists-read")
+            }
+        }
         guard let data = try await readIfExists(LegacyLayout.importedPlaylists) else {
             return (.absent, Facts())
         }
         do {
             let playlists = try JSONDecoder().decode([PlaylistSnapshot].self, from: data)
-            return (.playlists(playlists), Facts(read: playlists.count))
+            // 旧版 `importedAt` 是 Swift 2001 纪元秒；新格式统一 Unix 秒（与心动 reader 同口径）。
+            let normalized = playlists.map { snapshot -> PlaylistSnapshot in
+                var copy = snapshot
+                copy.importedAt = ImportRules.normalizedImportedAt(snapshot.importedAt)
+                return copy
+            }
+            return (.playlists(normalized), Facts(read: normalized.count))
         } catch {
             throw AppFailure.decodeFailed
         }

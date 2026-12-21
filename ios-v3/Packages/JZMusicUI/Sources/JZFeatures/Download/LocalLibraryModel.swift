@@ -38,6 +38,9 @@ public final class LocalLibraryModel {
     private let service: any LocalLibraryServing
 
     @ObservationIgnored private var started = false
+    /// 一次导入从开始到服务层返回（取消后仍可能在收尾）：防止取消瞬间又发起第二批。
+    @ObservationIgnored private var isRunning = false
+    @ObservationIgnored private var cancelRequested = false
     @ObservationIgnored private var importListener: Task<Void, Never>?
     @ObservationIgnored private var writebackListener: Task<Void, Never>?
 
@@ -71,31 +74,72 @@ public final class LocalLibraryModel {
 
     // MARK: - 导入
 
-    /// App 目录里的音频候选（空 = 文件 App 里还没放进来）。
+    /// App 内可认领的音频候选（空 = App 里还没有可认领的歌）。
     public func loadAppFolder() async {
         appFolderFiles = await service.appFolderAudioFiles()
     }
 
-    public func importFiles(_ urls: [URL]) async {
-        guard !urls.isEmpty else { return }
-        isImporting = true
-        lastImportReport = nil
-        importProgress = ImportProgress(finished: 0, total: urls.count)
-        let report = await service.importFiles(urls)
-        lastImportReport = report
-        isImporting = false
-        appFolderFiles = await service.appFolderAudioFiles()
-        await refreshCompletion()
+    /// 系统文件选择器（唯一外部获取路径）：由 Platform 的 UIKit `asCopy:true` 适配器呈现。
+    /// 取消不报错；失败给 `LocalImportCopy` 文案；成功立刻走外部导入（先抢后解析）。
+    public func pickFiles() async {
+        guard !isRunning else {
+            alertText = LocalImportCopy.busyMessage
+            return
+        }
+        alertText = nil
+        let outcome = await service.pickFiles()
+        switch outcome {
+        case .picked(let urls):
+            guard !urls.isEmpty else { return }
+            await importFiles(urls)
+        case .cancelled:
+            break
+        case .failed(let failure):
+            alertText = LocalImportCopy.pickerFailureMessage(failure)
+        }
     }
 
-    /// App 目录多选后导入：走的还是同一个 `importFiles`（不另开一条导入路径）。
+    /// 外部选择器导入（先抢进 staging 再解析；一次最多 200 首）。
+    public func importFiles(_ urls: [URL]) async {
+        guard !urls.isEmpty else { return }
+        await runImport(initial: ImportProgress(phase: .acquiring, finished: 0, total: urls.count)) {
+            await self.service.importFiles(urls)
+        }
+    }
+
+    /// App 内已有文件就地认领（不复制、不改名、不删源；只登记未认领）。
     public func importFromAppFolder(_ candidates: [LocalImportCandidate]) async {
-        await importFiles(candidates.map(\.url))
+        guard !candidates.isEmpty else { return }
+        await runImport(initial: ImportProgress(phase: .importing, finished: 0, total: candidates.count)) {
+            await self.service.claimAppFolderFiles(candidates)
+        }
     }
 
     public func cancelImport() async {
-        await service.cancelImport()
+        cancelRequested = true
         isImporting = false
+        await service.cancelImport()
+    }
+
+    private func runImport(initial: ImportProgress,
+                           _ operation: @escaping @MainActor () async -> ImportReport) async {
+        guard !isRunning else {
+            alertText = LocalImportCopy.busyMessage
+            return
+        }
+        cancelRequested = false
+        isRunning = true
+        isImporting = true
+        lastImportReport = nil
+        alertText = nil
+        importProgress = initial
+        let report = await operation()
+        lastImportReport = report
+        isImporting = false
+        isRunning = false
+        cancelRequested = false
+        appFolderFiles = await service.appFolderAudioFiles()
+        await refreshCompletion()
     }
 
     // MARK: - 对齐 / 编辑 / 锁定
@@ -214,8 +258,18 @@ public final class LocalLibraryModel {
 
     private func apply(importProgress next: ImportProgress) {
         importProgress = next
-        if next.total > 0 {
-            isImporting = next.finished < next.total
+        // 用户已点取消：服务层还在收尾（当前文件处理完/暂存清理），进度继续更新但不再把「导入中」翻回 true。
+        guard !cancelRequested else {
+            isImporting = false
+            return
+        }
+        switch next.phase {
+        case .acquiring:
+            // 取回阶段结束（finished==total）时紧接着会进入导入阶段或直接返回报告；
+            // 这里保持 importing=true，避免 UI 在阶段交界闪一下「未导入」。
+            isImporting = true
+        case .importing:
+            if next.total > 0 { isImporting = next.finished < next.total }
         }
     }
 

@@ -14,7 +14,8 @@ public enum PressTiming {
     public static let tapFade: Double = 0.17
     public static let rowActionDelay: Double = 0.30
     public static let pageCoversRow: Double = 0.12
-    public static var washSettled: Double { washExpand + 0.02 }
+    /// 旧版 `TapFlashBand` 在 0.16s 铺满后再停 0.04s（合计 0.20s）才开始淡出。
+    public static var washSettled: Double { washExpand + 0.04 }
     public static let pressScale: Double = 0.95
     public static let pressDim: Double = 0.78
     public static let pressSubtleScale: Double = 0.985
@@ -26,6 +27,31 @@ public enum PressTiming {
         guard elapsed.isFinite, minVisible.isFinite, minVisible > 0 else { return 0 }
         return max(0, minVisible - max(0, elapsed))
     }
+}
+
+// MARK: - 列表行布局契约（M8-6 T1；旧版 v2.4.234 实测）
+//
+// 旧版 `SongRow`：内容最小高 72（`frame(minHeight:)`）+ 上下各 4（`padding(.vertical, 4)`）= 行总高 80；
+// 页面边距 16 + 行内水平 4 = 内容起点/终点 inset 20；rank 26 右对齐 `%02d`；时长列 minWidth 36；
+// 平台短名；心形列表/迷你 16（字重 regular/medium）、播放页 20，命中区 44。
+// 行总高由 `ChromeVisualTuning.rowMinHeight`（内容最小高，默认 72）+ `verticalInset`×2 派生 = 80；
+// 不再让 List 的默认行 inset 叠加（行自己 `.listRowInsets(EdgeInsets())`）。
+public enum RowLayoutPolicy {
+    public static let pageHorizontalInset: Double = 16
+    public static let innerHorizontalInset: Double = 4
+    public static let contentHorizontalInset: Double = 20
+    public static let verticalInset: Double = 4
+    public static let rankWidth: Double = 26
+    public static let metaColumnMinWidth: Double = 36
+    public static let trailingSpacing: Double = 4
+    public static let heartGlyphList: Double = 16
+    public static let heartGlyphMini: Double = 16
+    public static let heartGlyphPlayer: Double = 20
+    public static let heartHitSide: Double = 44
+    public static let moduleArtworkSide: Double = 46
+    public static let moduleArtworkRadius: Double = 8
+    public static let moduleRowHeight: Double = 60
+    public static let moduleRankWidth: Double = 26
 }
 
 // MARK: - 动效参数（旧版实际 Tokens.Motion / LocateGlide / LyricUXRules / PlayerDismissRules）
@@ -162,7 +188,8 @@ public struct PlayerVisualTuning: Codable, Equatable, Sendable {
     public var artistFontSize: Double = 20
     public var artistFontWeight: TuningFontWeight = .medium
     public var artistOffsetY: Double = 0
-    public var favoriteSize: Double = 22
+    /// 旧版实际：播放页快捷心形 `.title3` = 20pt（列表/迷你另为 16pt；见 `RowLayoutPolicy`）。
+    public var favoriteSize: Double = 20
     public var hintFontSize: Double = 11
     public var hintTopGap: Double = 6
     public var quickTopGap: Double = 16
@@ -233,6 +260,11 @@ public struct ChromeVisualTuning: Codable, Equatable, Sendable {
     public var rowMetaSize: Double = 13
 
     public init() {}
+}
+
+public extension ChromeVisualTuning {
+    /// 列表行总高 = 内容最小高（`rowMinHeight`，默认 72）+ 上下 4×2（旧版 80）。
+    var rowTotalHeight: Double { rowMinHeight + RowLayoutPolicy.verticalInset * 2 }
 }
 
 public struct VisualTuningValues: Codable, Equatable, Sendable {

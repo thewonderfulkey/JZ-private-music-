@@ -481,8 +481,10 @@ actor FakeSleepAssets: SleepAssetStoring {
     private var downloadBytes: Int64
     private var cacheBytes: Int64
     private var playableFailures: [SleepSoundID: AppFailure] = [:]
+    private var prefetchFailures: [SleepSoundID: AppFailure] = [:]
     private var downloadFailures: [SleepSoundID: AppFailure] = [:]
     private(set) var playableCalls: [SleepSoundID] = []
+    private(set) var prefetchCalls: [[SleepSoundID]] = []
     private(set) var downloadCalls: [SleepSoundID] = []
     private(set) var downloadCategoryCalls: [SleepCategoryID] = []
     private(set) var removeDownloadCalls: [SleepSoundID] = []
@@ -511,6 +513,8 @@ actor FakeSleepAssets: SleepAssetStoring {
     func setOffline(_ value: Bool) { offline = value }
     func failPlayable(_ id: SleepSoundID, _ failure: AppFailure) { playableFailures[id] = failure }
     func clearPlayableFailures() { playableFailures.removeAll() }
+    func failPrefetch(_ id: SleepSoundID, _ failure: AppFailure) { prefetchFailures[id] = failure }
+    func clearPrefetchFailures() { prefetchFailures.removeAll() }
     func failDownload(_ id: SleepSoundID, _ failure: AppFailure) { downloadFailures[id] = failure }
     func clearDownloadFailures() { downloadFailures.removeAll() }
     func emitStatus(_ status: SleepAssetStatus) {
@@ -574,6 +578,15 @@ actor FakeSleepAssets: SleepAssetStoring {
             throw AppFailure.offline
         }
         return URL(fileURLWithPath: "/fake/sleep/\(sound.id.rawValue).\(sound.fileExtension)")
+    }
+
+    func prefetch(_ sounds: [SleepSound]) async -> [SleepSoundID: AppFailure] {
+        prefetchCalls.append(sounds.map(\.id))
+        var failures: [SleepSoundID: AppFailure] = [:]
+        for sound in sounds {
+            if let failure = prefetchFailures[sound.id] { failures[sound.id] = failure }
+        }
+        return failures
     }
 
     func download(_ sound: SleepSound) async -> Result<Void, AppFailure> {
@@ -664,10 +677,36 @@ actor FakeSleepArbiter: AudioOwnerArbitrating {
     private(set) var eventLog: [String] = []
     private(set) var yieldCounts: [AudioOwner: Int] = [:]
     private var yielders: [AudioOwner: @Sendable () async -> Void] = [:]
+    private var acquireGateActive = false
+    private var acquireGateReached = false
+    private var acquireGateWaiter: CheckedContinuation<Void, Never>?
+
+    /// 测试辅助：下一次 acquire 卡在闸门上（验 turnOn 在 acquire await 期间的取消/重入）。
+    func holdNextAcquire() {
+        acquireGateActive = true
+        acquireGateReached = false
+        acquireGateWaiter = nil
+    }
+
+    func isAcquireGateReached() -> Bool { acquireGateReached }
+
+    func releaseAcquireGate() {
+        acquireGateActive = false
+        let waiter = acquireGateWaiter
+        acquireGateWaiter = nil
+        waiter?.resume()
+    }
 
     func acquire(_ newOwner: AudioOwner) async {
         acquireCalls.append(newOwner)
         eventLog.append("acquire:\(newOwner.rawValue)")
+        if acquireGateActive {
+            acquireGateActive = false
+            acquireGateReached = true
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                acquireGateWaiter = continuation
+            }
+        }
         let previous = owner
         if previous == newOwner { return }
         owner = newOwner

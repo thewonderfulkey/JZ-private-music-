@@ -30,8 +30,16 @@ public actor QueueStarter: QueueStarting {
         guard let queue = QueueFactory.shuffled(visible, origin: origin, seed: shuffleSeed) else {
             return
         }
+        // 旧版 2.4.101 口径：随机连点排除当前曲（新一轮不以正在播的这首开局）。
+        // 整列仍完整进队（一首不丢）；只在洗牌后当前曲恰好在第 0 位时改从首个不同曲起播。
+        let current = await engine.snapshot().currentItem?.id
+        var start = 0
+        if let current, queue.count > 1, queue.items.first?.id == current,
+           let different = queue.items.firstIndex(where: { $0.id != current }) {
+            start = different
+        }
         await engine.send(.command(.setMode(.shuffle)))
-        await engine.send(.startQueue(queue, index: 0, intent: .userTap))
+        await engine.send(.startQueue(queue, index: start, intent: .userTap))
     }
 
     /// 播放页/队列面板里点某一首（队列已经确定，只移动当前项）。

@@ -1,9 +1,10 @@
 import XCTest
 
-/// M5 片 3（导入 / 编辑 / 写回）UI 判据：
-/// 下载页右上角「⋯」里的导入与存储自检入口、弹层开关、空数据下不崩。
+/// M5 片 3 / M8-6 T4（导入 / 编辑 / 写回）UI 判据：
+/// 下载页「⋯」与空态/非空态导入入口、弹层结构、App 内已有音乐认领区、关闭回下载页。
 ///
-/// 用例都要能在模拟器数据为空的情况下过：只断言入口/弹层结构，不断言具体歌曲条数。
+/// 系统文件选择器（UIKit `UIDocumentPicker`）由真机判据覆盖，XCUITest 不点它；
+/// 这里只断言入口/弹层/空胶囊不出现/空态文案，不依赖模拟器 Documents 里有没有歌。
 final class ImportMetadataUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -27,7 +28,14 @@ final class ImportMetadataUITests: XCTestCase {
         XCTAssertTrue(element("import.pickFile").waitForExistence(timeout: 5),
                       "导入弹层没有选择文件按钮")
         XCTAssertTrue(element("import.section.folder").waitForExistence(timeout: 5),
-                      "导入弹层没有「从 App 目录导入」")
+                      "导入弹层没有「App 内已有音乐」")
+        // T4：未选歌时不出现「空胶囊」认领按钮；App 内区域要么空态、要么有候选行。
+        XCTAssertFalse(app.buttons["import.folder.import"].exists,
+                       "未勾选时不应出现空的「认领所选」按钮")
+        let emptyHint = element("import.folder.empty")
+        let rowCount = app.buttons.matching(identifier: "import.folder.row").count
+        XCTAssertTrue(emptyHint.waitForExistence(timeout: 5) || rowCount > 0,
+                      "App 内已有音乐区既没有空态提示也没有候选行")
         attachScreen("导入弹层")
     }
 

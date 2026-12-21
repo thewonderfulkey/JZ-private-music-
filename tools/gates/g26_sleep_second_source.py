@@ -263,6 +263,16 @@ _R8_COPY_KEYWORDS = (
 # ── R9：Demo 隔离 ────────────────────────────────────────────────────────────
 _R9_DEMO = re.compile(r"DemoSleep|JZ_SLEEP_")
 
+# ── R10：发现页唯一入口（2026-12-21 老板口径：只保留侧栏，移除发现页月亮） ──
+_R10_FORBIDDEN_CODE = re.compile(
+    r"\bonOpenSleep\b|\bsleepEntryLabel\b|\bpublic\s+func\s+openSleep\s*\(")
+_R10_DISCOVER_ENTRY = "discover.sleep"
+_R10_DISCOVER_MOON = "moon.zzz"
+_R10_DISCOVER_MARK = "/JZFeatures/Discover/"
+_R10_APPEND_SLEEP = re.compile(r"discoverPath\s*\.\s*append\s*\(\s*\.sleep\s*\)")
+_R10_ROOTVM_REL = "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/RootViewModel.swift"
+_R10_SIDEBAR_ENTRY_FUNC = re.compile(r"\bpublic\s+func\s+openSleepFromSidebar\s*\(")
+
 
 @dataclass
 class _Source:
@@ -614,6 +624,59 @@ def _scan_r9(src: _Source, violations: list[Violation]) -> None:
                 "确需特例请在同一行标 // gate-g26-ok 并写理由")
 
 
+def _scan_r10(src: _Source, violations: list[Violation]) -> None:
+    """R10：发现页不得再有助眠入口；侧栏是唯一入口（12-21 老板口径 / FR-SLEEP-001 / Z-1）。"""
+    for match in _R10_FORBIDDEN_CODE.finditer(src.code):
+        _report(violations, src.tails, src.rel, src.code, match.start(),
+                f"产品源码出现已退役的助眠入口符号 `{match.group(0).strip()}` —— 12-21 老板口径："
+                "只保留侧栏入口，发现页右上角月亮已移除（`discover.sleep.button`/`onOpenSleep`/"
+                "`SleepCopy.sleepEntryLabel` 死标识不得复活；`RootViewModel.openSleep` 必须私有，"
+                "`public func openSleepFromSidebar` 才许是唯一入口）（12-21 老板口径 / FR-SLEEP-001 / "
+                "G26 R10）；确需特例请在同一行标 // gate-g26-ok 并写理由")
+    for start_line, content in string_literals(src.raw):
+        if _R10_DISCOVER_ENTRY in content:
+            line = _literal_line(start_line, content, _R10_DISCOVER_ENTRY)
+            _report_line(violations, src.tails, src.rel, line,
+                         f"字符串出现已移除的发现页助眠入口标识 `{_R10_DISCOVER_ENTRY}*` —— 发现页不得"
+                         "再设月亮/快捷入口，唯一入口是侧栏 `sidebar.sleep.entry`"
+                         "（12-21 老板口径 / FR-SLEEP-001 / G26 R10）；"
+                         "确需特例请在同一行标 // gate-g26-ok 并写理由")
+        if _R10_DISCOVER_MARK in src.posix and _R10_DISCOVER_MOON in content:
+            line = _literal_line(start_line, content, _R10_DISCOVER_MOON)
+            _report_line(violations, src.tails, src.rel, line,
+                         "发现页出现月亮图标字符串 `moon.zzz*` —— 12-21 老板口径：发现页右上角月亮"
+                         "已移除，只保留侧栏入口（`SidebarOverlay` 行内月亮图标与助眠页定时图标不在"
+                         "本规则范围；G26 R10）；确需特例请在同一行标 // gate-g26-ok 并写理由")
+    for match in _R10_APPEND_SLEEP.finditer(src.commentless):
+        if src.rel == _R10_ROOTVM_REL:
+            continue
+        _report(violations, src.tails, src.rel, src.commentless, match.start(),
+                "`discoverPath.append(.sleep)` 只许出现在 `RootViewModel.swift` 的私有 `openSleep()` "
+                "（仅由 `openSleepFromSidebar()` 调用）—— 助眠入口唯一，发现页/其它页面不得直接压栈"
+                "（12-21 老板口径 / FR-SLEEP-001 / G26 R10）；"
+                "确需特例请在同一行标 // gate-g26-ok 并写理由")
+
+
+def _scan_r10_unique_entry(sources: list[_Source], violations: list[Violation]) -> None:
+    """R10 文件级：RootViewModel 必须保留唯一侧栏入口函数，且 `.sleep` 压栈恰一处。"""
+    for vm in sources:
+        if vm.rel != _R10_ROOTVM_REL:
+            continue
+        appends = list(_R10_APPEND_SLEEP.finditer(vm.commentless))
+        if len(appends) != 1:
+            violations.append(Violation(
+                path=vm.rel, line=1, rule=GATE_ID,
+                message="`RootViewModel.swift` 必须有且仅有 1 处 `discoverPath.append(.sleep)` —— "
+                        "助眠路由只由侧栏入口写入，不保留第二入口（12-21 老板口径 / FR-SLEEP-001 / "
+                        "G26 R10）；确需特例请在该文件第 1 行标 // gate-g26-ok 并写理由"))
+        if not _R10_SIDEBAR_ENTRY_FUNC.search(vm.code):
+            violations.append(Violation(
+                path=vm.rel, line=1, rule=GATE_ID,
+                message="`RootViewModel.swift` 缺少 `public func openSleepFromSidebar` —— 侧栏是"
+                        "唯一助眠入口，必须保留该唯一入口函数（12-21 老板口径 / FR-SLEEP-001 / "
+                        "G26 R10）；确需特例请在该文件第 1 行标 // gate-g26-ok 并写理由"))
+
+
 # ---------------------------------------------------------------------------
 # 扫描入口
 # ---------------------------------------------------------------------------
@@ -685,9 +748,11 @@ def scan(root: Path, _opts) -> ScanResult:
         _scan_r6(src, violations)
         _scan_r8(src, violations)
         _scan_r9(src, violations)
+        _scan_r10(src, violations)
 
     _scan_r4_sidebar(sources, violations)
     _scan_r7(root, violations)
+    _scan_r10_unique_entry(sources, violations)
 
     violations.sort(key=lambda item: (item.path, item.line))
     return ScanResult(violations, f"扫描 {len(files)} 个 Swift 文件")

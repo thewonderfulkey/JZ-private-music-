@@ -61,9 +61,12 @@ final class AppContainer {
     let diagnosticsModel: PlaybackDiagnosticsModel
     /// M6-S1：发现页（缓存/仓库/引擎/主屏模型）+ 图片管线
     let imageLoader: RemoteImageLoaderLive
+    /// M8-6 T7：封面兜底唯一解析器（TrackArtwork 环境注入 + Now Playing 封面来源；装配见 AppContainer+Cover）。
+    let coverResolver: CoverResolverLive
     let discoverRepository: DiscoverRepository
     let discoverEngine: DiscoverFeedEngine
     let discoverModel: DiscoverModel
+    let playlistImportModel: PlaylistImportModel // M8-6 IMP：歌单导入/我的歌单唯一视图模型（装配见 AppContainer+PlaylistImport）
     /// M7-S1：识曲（引擎 + 唯一视图模型）
     let recognizeEngine: any RecognizeControlling
     let recognizeModel: RecognizeModel
@@ -190,8 +193,8 @@ final class AppContainer {
         // ── M6-S1 发现页：图片管线 + 缓存 + 仓库 + 引擎（首帧 prime 在 FeatureFactory 之前算出）──
         let imageLoader = RemoteImageLoaderLive(transport: network, diagnostics: diagnostics)
         self.imageLoader = imageLoader
-        // UI 用例（JZ_DEMO）：发现页缓存用内存实现（每次启动空缓存，避免同一模拟器跨用例残留今日缓存）；
-        // 真实磁盘缓存由 DiscoverCacheTests + 真机证据验证；Release 恒走磁盘 DiscoverCacheLive。
+        self.coverResolver = Self.makeCoverResolver(network: network, diagnostics: diagnostics, networkStatus: networkStatus, nowPlaying: nowPlaying, playback: playback, imageLoader: imageLoader, downloads: downloadService, downloadFiles: downloadFiles) // M8-6 T7：封面兜底 + 旁车定位 + Now Playing 封面来源
+        // UI 用例（JZ_DEMO）发现页缓存用内存实现（避免跨用例残留今日缓存）；真实路径/Release 恒走磁盘 DiscoverCacheLive。
         let discoverBacking: any DiscoverCacheBacking
         #if DEBUG
         discoverBacking = demo ? DemoDiscoverMemoryCache() : DiscoverCacheLive()
@@ -203,8 +206,7 @@ final class AppContainer {
                                                     backing: discoverBacking,
                                                     diagnostics: diagnostics)
         self.discoverRepository = discoverRepository
-        // M8-S1 车载自动播放：路由事件只来自 CarAudioRouteMonitorLive（AVAudioSession 只在允许文件里）；
-        // 热门复用 DiscoverRepository.loadChartSongs；起播只走 QueueStarter/PlaybackEngine 唯一入口。
+        // M8-S1 车载自动播放：路由事件只来自 CarAudioRouteMonitorLive；热门复用 loadChartSongs；起播只走 QueueStarter/PlaybackEngine。
         let carAudio = CarAudioCoordinator(
             playback: playback, starter: starter, snapshots: snapshots,
             charts: discoverRepository, settings: settings,
@@ -212,6 +214,7 @@ final class AppContainer {
             diagnostics: diagnostics)
         self.carAudio = carAudio
         let loaderIDs = Self.discoverLoaderIDs
+        let playlistImportService = Self.makePlaylistImportService(demo: demo, files: files, network: network, diagnostics: diagnostics) // M8-6 歌单导入唯一引擎（demo 可注入同接口假服务）
         let subRowLoaders = Self.makeDiscoverSubRowLoaders(repository: discoverRepository)
         let discoverPrimed: DiscoverPrimedCache
         let discoverLoaders: [DiscoverSectionLoader]
@@ -267,7 +270,8 @@ final class AppContainer {
             effectiveSubRowLoaders = subRowLoaders
             discoverLoaders = Self.makeDiscoverLoaders(loaderIDs: loaderIDs,
                                                        repository: discoverRepository,
-                                                       recent: library)
+                                                       recent: library,
+                                                       playlists: playlistImportService)
         }
         let discoverEngine = DiscoverFeedEngine(loaders: discoverLoaders, primed: discoverPrimed,
                                                 subRowLoaders: effectiveSubRowLoaders,
@@ -314,11 +318,11 @@ final class AppContainer {
 
         // ── M5 收藏域 ──
         self.favorites = factory.makeFavoriteModel(store: library)
-        // recentRecorder 在 discoverModel 之后创建（M6：最近播放写入后触发发现页最近模块重读）
 
         // ── M5-S3 本地导入/写回/补全/存储自检 ──
+        let importLog = ImportLogLive(diagnostics: diagnostics) // M8-6 T4：picker/acquire/fail 落盘 `诊断/import.log`
         let localLibraryService = LocalLibrary(
-            source: LocalImportSourceLive(),
+            source: LocalImportSourceLive(importLog: importLog),
             tags: TagReadingLive(),
             writer: TagWritingLive(diagnostics: diagnostics),
             store: files,
@@ -328,7 +332,7 @@ final class AppContainer {
             duplicates: LocalDedupe(),
             matching: MetadataMatchingLive(search: search, diagnostics: diagnostics),
             storage: LocalStorageAuditLive(),
-            diagnostics: diagnostics
+            diagnostics: diagnostics, picker: DocumentPickerLive(importLog: importLog), importLog: importLog
         )
         self.localLibraryService = localLibraryService
         self.localLibrary = factory.makeLocalLibraryModel(serving: localLibraryService)
@@ -365,6 +369,8 @@ final class AppContainer {
                 await discoverModel.retry(.recentPlays)
             }
         })
+
+        self.playlistImportModel = Self.makePlaylistImportModel(service: playlistImportService, discoverModel: discoverModel, factory: factory) // 导入/删除/清空后回调 → 发现页 myPlaylists 重读（不轮询）
 
         // UI 对齐片：调参存储（文件端口只在 App 层；测试包编译才读写，正式包恒默认）。
         let tuningPersistence = UITuningFilePersistence()
@@ -500,7 +506,9 @@ private static func makeDownloadService(demo: Bool, settings: SettingsStore,
     -> (any DownloadServing, any LocalRecordWriting) {
     #if DEBUG
     if demo {
-        let demoService = DemoDownloadServing()
+        // G-3 空态 CTA 的 UI 判据：`JZ_DEMO_EMPTY_DOWNLOADS=1` 时用空下载列表（仅 DEBUG，不影响其它 demo 用例）。
+        let empty = ProcessInfo.processInfo.environment["JZ_DEMO_EMPTY_DOWNLOADS"] == "1"
+        let demoService = DemoDownloadServing(items: empty ? [] : DemoDownloadServing.seed())
         return (demoService, demoService)
     }
     #endif

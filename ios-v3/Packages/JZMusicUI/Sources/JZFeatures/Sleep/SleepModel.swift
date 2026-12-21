@@ -28,18 +28,34 @@ public final class SleepModel {
     // MARK: - 生命周期（页面 `.task` 懒启动；App 启动不碰助眠 I/O）
 
     /// 首次出现时订阅快照并懒启动引擎（幂等；再次进入不重启、不丢混音/定时）。
+    /// 每次进页（含重进）都在拿到快照后后台预热当前分类 + 6 套内置组合层；不阻塞首帧。
     public func start() async {
-        guard !started else { return }
-        started = true
-        let updates = await serving.updates()
-        updatesTask = Task { [weak self] in
-            for await next in updates {
-                guard let self else { return }
-                self.snapshot = next
+        if !started {
+            started = true
+            let updates = await serving.updates()
+            updatesTask = Task { [weak self] in
+                for await next in updates {
+                    guard let self else { return }
+                    self.snapshot = next
+                }
             }
+            await serving.start()
+            snapshot = await serving.snapshot()
         }
-        await serving.start()
-        snapshot = await serving.snapshot()
+        let category = selectedCategory
+        let serving = self.serving
+        Task {
+            await serving.prefetch(category: category)
+        }
+    }
+
+    /// 切分类：只改展示态并后台预热该分类（不写引擎层/音量；引擎不因预热改 phase/owner）。
+    public func selectCategory(_ id: SleepCategoryID) {
+        selectedCategory = id
+        let serving = self.serving
+        Task {
+            await serving.prefetch(category: id)
+        }
     }
 
     /// 回前台后校准定时/淡出（引擎按绝对时间处理，不存第二份剩余秒数）。
@@ -104,11 +120,14 @@ public final class SleepModel {
 
     public var isPlaying: Bool { snapshot.phase == .playing }
 
-    /// 混音条标题：播放中 / 暂停 / 定时后保留（`.preparing` 归入播放中；`.idle` 一般无层）。
+    /// 混音条标题：加载中（无层出声）/ 播放中 / 暂停 / 定时后保留（`.idle` 一般无层）。
+    /// 12-21：`.preparing` 不得再说「正在播放」；只有至少一层真正出声（`.playing`）才是播放中。
     public var mixBarTitle: String {
         let count = snapshot.layers.count
         switch snapshot.phase {
-        case .playing, .preparing:
+        case .preparing:
+            return SleepCopy.mixBarPreparing(count)
+        case .playing:
             return SleepCopy.mixBarPlaying(count)
         case .paused:
             return SleepCopy.mixBarPaused(count)
@@ -127,7 +146,8 @@ public final class SleepModel {
 
     public var mixBarToggleSymbol: String { isPlaying ? "pause.fill" : "play.fill" }
     public var mixBarToggleLabel: String {
-        isPlaying ? SleepCopy.mixBarPauseLabel : SleepCopy.mixBarPlayLabel
+        if snapshot.phase == .preparing { return SleepCopy.loadingLabel }
+        return isPlaying ? SleepCopy.mixBarPauseLabel : SleepCopy.mixBarPlayLabel
     }
 
     public var presets: [SleepPreset] { snapshot.allPresets }

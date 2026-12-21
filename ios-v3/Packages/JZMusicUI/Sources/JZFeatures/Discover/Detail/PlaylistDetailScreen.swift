@@ -39,6 +39,10 @@ public struct PlaylistDetailScreen: View {
             favorites: favorites,
             player: player,
             origin: .playlist,
+            // 歌单 hero meta 已含「N 首」：未筛选不重复计数行；本页搜索时显示筛选后计数。
+            countText: { shown, total, filtering in
+                filtering ? DiscoverCopy.listCount(shown: shown, total: total) : nil
+            },
             onRetry: { Task { await model.retry() } },
             onRefresh: { await model.refresh() }
         )

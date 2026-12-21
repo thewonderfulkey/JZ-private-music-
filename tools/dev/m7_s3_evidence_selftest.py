@@ -1000,10 +1000,10 @@ def main() -> int:
              lambda b: mutate_json(b / base_rel("pre", "snapshot_after.json"),
                                    lambda s: s["playback_snapshot"].update({"position": 52.35})),
              expect_check="pre_quiesced")
-    bad_case("bad-d_s01-moon",
+    bad_case("bad-d_s01-no-moon",
              lambda b: mutate_json(b / base_rel("d_s01", "manifest.json"),
                                    lambda m: [row.update({"ok": False}) for row in m["results"]
-                                              if row["id"] == "d_s01-moon-sleep"]),
+                                              if row["id"] == "d_s01-no-moon-entry"]),
              expect_check="d_s01_sidebar_entry")
     bad_case("bad-d_s02-three-layers-missing",
              lambda b: mutate_json(b / base_rel("d_s02", "manifest.json"),
@@ -1502,7 +1502,7 @@ def main() -> int:
         scenario_counts[path.stem] = sum(1 for step in steps if step.get("id"))
     check("scenarios-check-id-coverage",
           len(scenario_counts) == 21
-          and sum(scenario_counts.values()) == 334
+          and sum(scenario_counts.values()) == 348
           and scenario_counts.get("M7_SLEEP_DS06", 0) >= 20
           and scenario_counts.get("M7_SLEEP_DS06_LOCK_DIAG", 0) >= 10
           and scenario_counts.get("M7_SLEEP_PRE", 0) >= 1,

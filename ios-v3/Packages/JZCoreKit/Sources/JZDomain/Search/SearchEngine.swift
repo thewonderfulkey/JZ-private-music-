@@ -102,7 +102,8 @@ public actor SearchEngine: SearchServing {
 
     public func suggest(_ prefix: String) async -> [Suggestion] {
         let trimmed = prefix.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !adapters.isEmpty else { return [] }
+        // 门槛唯一源：CJK≥1 / 拉丁≥2；单拉丁字符与空白不发请求（旧版 SearchSuggestRules）。
+        guard SearchSuggestionPolicy.shouldSuggest(trimmed), !adapters.isEmpty else { return [] }
         let budget = TimeBudget.suggestion
         let request = SearchRequest(text: trimmed, scope: .all, page: 1,
                                     limit: SearchPagingPolicy.suggestionLimit * 2)
@@ -114,7 +115,9 @@ public actor SearchEngine: SearchServing {
             for candidate in result.candidates {
                 let key = IdentityEngine.identityKey(title: candidate.title)
                 guard seen.insert(key).inserted else { continue }
-                out.append(Suggestion(text: candidate.title, platform: candidate.platform))
+                out.append(Suggestion(text: candidate.title,
+                                      platform: candidate.platform,
+                                      artistLine: candidate.artists.joined(separator: "/")))
                 if out.count >= SearchPagingPolicy.suggestionLimit { return out }
             }
         }

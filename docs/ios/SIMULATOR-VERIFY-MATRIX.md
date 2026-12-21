@@ -1,7 +1,7 @@
 # JZ 模拟器验证矩阵（土豆姐五件套）
 
 > 用法见 skill `jz-simulator-verify`。**这张表是判据本身**：一条不过就是这一轮不过；改完从第 1 条重跑整张表。
-> 最近一轮：2026-12-12 三轮（本页搜索焦点 + 歌单加载窗口随机）。版本 2.4.229 / build 407。完整清单见 `docs/ios/FULL-TEST-CHECKLIST.md`。
+> 最近一轮：**2026-12-21 M8-6 对齐修复（v2.5.3 build 5）**——新增第六节（行/心形/搜索/导入/歌单/封面/助眠入口）与 G33；历史轮次：2026-12-12 三轮（本页搜索焦点 + 歌单加载窗口随机）2.4.229(407)；2026-12-20 UI 对齐片 2.5.2(4)（run #102，136 UI）。完整清单见 `docs/ios/FULL-TEST-CHECKLIST.md`。
 
 ## 一、边界表（invariants：绝对不能坏）
 
@@ -119,5 +119,69 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | 2026-12-11 | `main` 上的 `evidence/ci-simulator/latest` 停在 run 444，445–452 的证据再也没进过仓库 | 加了崩溃日志收集后，`cp evidence-shots/*` 碰到 `crashlogs/` 目录报错，`set -e` 让「把证据提交回仓库」每次红 | `cp -R evidence-shots/.`；上传 artifact 改 `always()`（失败也有截图） |
 | 2026-12-11 | 模拟器 job 贴着 25 分钟上限（编译 3.5 + 装 App/截图 4 + UI 测试 12），多一条用例就被超时杀掉、连用例结果都拿不到 | 超时按「最省」设的 | `timeout-minutes: 40` |
 | 2026-12-11 | 任何分支 push 都会取消别的分支/main 正在跑的 run（同一 concurrency group） | group 没带 ref | `group: ios-ipa-${{ github.ref }}`（同分支新 push 仍取消旧的） |
+
+## 六、M8-6 对齐修复（2026-12-21，v2.5.3 build 5；方案 `docs/dev/v3-M8-6-plan.md`）
+
+> 这一节是 M8-6 的判据：**模拟器 149 条 UI（旧 136 + 新 13）**、逻辑 1655 条、闸 29+29、真机 34 项（`docs/dev/v3-M8-6-device-checklist.md`）。
+> 状态填法：`待 CI` / `PASS` / `FAIL` / `待真机` / `未验`；本表在 CI 与真机跑完后回填，未跑不写 PASS。
+
+### 六.一 边界表（M8-6 不能坏的事实）
+
+| # | 边界（不能坏的事实） | 判据 |
+|---|---|---|
+| I25 | 标准歌曲行总高 80、行距 80；首页模块行 60/46 槽；识曲历史 80、版本行 72 | A：`FavoritesUITests`（行高/行距 80）、`DiscoverUITests`（模块行/最新卡）、`RecognizeUITests`（历史/版本行） |
+| I26 | 点行亮带铺满整行（含心形下方）；点心形只收藏、不播行/不开播放页 | A：`FavoritesUITests`（`player.close` 不存在）、`test14`/队列/识曲行；B：真机录屏 L-04 |
+| I27 | 心形：列表/迷你 16、播放页 20；命中 44×44 | A/B：`VisualPoliciesTests`；真机 L-03 |
+| I28 | 平台胶囊只用短名（QQ/网易/酷我/酷狗/B站/本地）；B 站整页有心形+热度、无「B站」胶囊 | A：`DiscoverUITests`（`staticTexts["B站"]` 不存在/`showsPlatformChip:false`）；G33 R1/R2 |
+| I29 | 首页「我的歌单」顺序 = 最近播放后/最新单曲前；空/失败隐藏不占位；导入/删除/清空后模块刷新 | A：`DiscoverUITests` +4（demo 注入）、`DiscoverMyPlaylistsTests` 4；B：真机 P-01/P-02 |
+| I30 | 搜索历史紧凑流式（FlowLayout，8 间距）；单拉丁不出联想；结果后继续编辑保留结果、再提交收键盘；状态行四家条数/失败、无「合并/去重」 | A：`SearchFocusUITests` 7、`SearchSuggestionPolicyTests` 5、`SearchStatusTextTests` 4；B：真机 S-01–S-04 |
+| I31 | 下载页空态有「导入本地音乐」主按钮→打开导入弹层；非空态头部有导入入口 | A：`DownloadsUITests.testEmptyDownloadsShowsImportCallToAction`、`testImportEntryOpensImportSheetFromNonEmptyDownloads` |
+| I32 | 导入走 UIKit asCopy picker（无 `.fileImporter`）；先全抢 staging 再解析；同名换名不覆盖；回滚不删源；读标失败保留+补全；ape/ogg 明确拒绝 | A：`ImportEngineTests` 20、`ImportPolicyTests` 5；真机 I-01–I-07；G33 R4 |
+| I33 | 四平台歌单导入：一次失败不落盘/不覆盖旧快照；busy/cancel/删除/清空；>1000 截断提示；旧歌单只读迁移一次；唯一写 `Data/ImportedPlaylists.json` | A：`PlaylistImportEngineTests` 17、`Migration` 3、`Parser` 10、`Rules` 16；真机 P-01–P-10；G33 R6 |
+| I34 | 封面：固定槽不跳；列表/播放页/Mini/锁屏同源；网易 detail 补图；跨源严格身份；B 站不兜底；每首≤2 腿/并发 2；本地旁车显示；不回写记录 | A：`CoverPoliciesTests` 9、`CoverResolverTests` 19；真机 C-01–C-05；G33 R5 |
+| I35 | 助眠只有侧栏入口；进页预热当前分类+6 套内置；预热带并发≤2、不占 owner；冷层并行；preparing 文案「正在加载」；取消/重入不重复层/不泄漏 owner | A：`SleepEngineTests` 7 新、`SleepAssetStoreTests` 5 新、`SleepUITests` 14；G26 R10；真机 D-S01–D-S08 |
+| I36 | 旧数据边界：旧 688 下载、252 收藏、50 最近不改不删；旧 `my_playlists.json` 保留只读；旧歌单 733 首迁后 733 首、`importedAt` 为 Unix 秒 | A：`PlaylistImportMigrationTests`；真机 P-01 + 迁移前备份比对 |
+| I37 | 旧版架构不回潮：无 `MyPlaylistStore`/`CoverImageCache`/`CoverResolver.shared`/`PlaylistImport.shared`；歌单 UI 不摸文件/网络/引擎 | 闸 G33 R6/R8；真实仓库 0 命中 |
+
+### 六.二 评测集（M8-6；每条一个能跑的检查）
+
+| # | 路径 | 检查 | 类型 | 状态 |
+|---|---|---|---|---|
+| M-E01 | 收藏行 | 行高 80、行距 80；点心形不播行/不开页 | A | 待 CI |
+| M-E02 | 搜索结果行 | 行高 80；心形不播行 | A | 待 CI |
+| M-E03 | 识曲历史/版本 | 历史 80、版本 72；整行反馈 | A | 待 CI |
+| M-E04 | 首页模块行/最新单曲 | 固定 46 槽/60 行/play；叠放头像/模糊底；点行队列正确 | A+B | 待 CI |
+| M-E05 | B 站整页 | 去「B站」胶囊；心形+热度在；行身份不变 | A+B | 待 CI |
+| M-E06 | 搜索历史/提交/状态行 | 7 条 `SearchFocusUITests`（含收键盘、单拉丁、结果后编辑、clear 聚焦） | A | 待 CI |
+| M-E07 | 导入 picker | `ImportMetadataUITests`（无 `.fileImporter`、选择器/读标/写回）；真机 I-01–I-07 | A+真机 | 待 CI/真机 |
+| M-E08 | 下载页导入/空态/行 | 空态 CTA、非空头部入口、行右列两行、状态只留「下载完成」 | A | 待 CI |
+| M-E09 | 我的歌单模块 | D-09 顺序；查看全部；清空空态；导入刷新；详情播放/搜索重排/定位/心形/删除 | A+B | 待 CI |
+| M-E10 | 设置歌单入口 | 计数/空态导入/截断成功/乱文失败不落盘/清空确认/副标题回平台列表 | A | 待 CI |
+| M-E11 | 封面 | 封面测试 28/28；真机 C-01–C-05（含《你比从前快乐》补图、两难下采样、B 站不换图、旁车离线） | A+真机 | 待 CI/真机 |
+| M-E12 | 助眠入口/加载/预热 | 14 条 SleepUITests；G26 R10；真机 D-S01–D-S08（首声/预热/重入/计时） | A+真机 | 待 CI/真机 |
+| M-E13 | 旧数据迁移 | 旧 688/252/50 不变；旧歌单 733 迁移、旧文件保留、二次启动不重导 | 真机 | 待真机 |
+| M-E14 | 全量回归 | CI simulator 149 条 0 fail 0 skip；ipa 构建；gates 29+29 + pbxproj + 旧线冻结 | CI | 待 CI |
+
+### 六.三 M8-6 闸门
+
+| 闸 | 命令/证据 | 通过条件 |
+|---|---|---|
+| M-G1 本机静态闸 | `python tools/gates/run_all.py` | 29 闸 + 29 考 + pbxproj + 旧线冻结全绿 |
+| M-G2 本机逻辑 | `bash tools/dev/verify.sh` | 逻辑 1655 / 0 failures；基线 1655 |
+| M-G3 CI 四 job | run 的 gates/logic/ipa/simulator | 全 success；simulator 149/0/0；跑完回填 |
+| M-G4 真机 34 项 | `docs/dev/v3-M8-6-device-checklist.md` 证据 | 现场证据 + 旧数据边界核对 |
+| M-G5 独立裁判 | 证据包 + `judge` | VERDICT=PASS；未验项如实登记 |
+| M-G6 发群 | `workflow_dispatch notify=true` | 仅最终包；先裁判 PASS |
+
+### 六.四 诚实缺口（M8-6 首轮）
+
+1. 本机无 Xcode/模拟器：SwiftUI/App/UITests 类型检查与 149 条 UI 只靠 CI；新增断言若与 SwiftUI AX 树实际不符，以 CI 报错为准修测试/结构，不迁就。
+2. 真机 34 项未跑（手机当前离线）；旧数据边界、picker A/B、四平台真实导入、助眠首声/预热、封面补图全部保持「待真机/未验」，不写 PASS。
+3. 导入只做公开歌单、不登录、不碰 cookie；外部单批 200 上限、App 内认领 5000；ape/ogg 拒绝；读标失败保留+补全；`DownloadEntry` 保存位置仍是旧 `.fileImporter`（无关导入，未动）。
+4. 封面 `localCoverLocator` 已按下载记录旁车接线；`DownloadEntry`/旧下载记录若 fileName 为空则无旁车可查（回退 resolver 搜索）；清缓存未把 `Covers/resolutions.json` 纳入（低；缓存可重算）。
+5. 歌单适配器回归夹具在 `work/t5-adapter-tests.swift`（临时，不入 CI）；真机四平台实测是最终依据。
+6. 旧歌单迁移只迁 733 首旧歌单；旧下载/收藏/最近保留在旧文件（M9）；新 App 的 `Data/` 其余为空属预期。
+| 2026-12-21 | 发现页右上角月亮 + 只有发现页可进助眠（老板口径：只留侧栏入口） | 入口在发现页多放了一处、`openSleep` 公开可绕 | G26 R10（发现页禁月亮/`discover.sleep*`/`onOpenSleep`/`sleepEntryLabel`；`discoverPath.append(.sleep)` 只许 RootViewModel 1 处） |
+| 2026-12-21 | 8 类反馈/结构又可能悄悄长回去：行回 72/94 或长平台名、心形回 22、反馈漏行尾、`.fileImporter` 无回调、封面绕开 TrackArtwork、歌单 Feature 摸文件/第二引擎、搜索回「合并/去重」、S2 行内回「外观」 | 都是合法 Swift、能编译，只在跨文件结构/口径层 | **G33 对齐契约门**（R1–R8；38 红 + 2 绿 + 1 skip 考试；真实仓库 559 文件 0 命中） |
 
 

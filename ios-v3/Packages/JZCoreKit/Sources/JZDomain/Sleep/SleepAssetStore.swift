@@ -402,6 +402,60 @@ public actor SleepAssetStore: SleepAssetStoring {
     }
 }
 
+// MARK: - 预热（同文件扩展：G06 actor 体 ≤400 行；可访问 actor 同文件 private 成员）
+
+extension SleepAssetStore {
+    /// 预热一批声音：按 `SleepPolicies.prefetchConcurrency` 分批并发，只写 cache；
+    /// 已下载/已缓存/离线跳过；同 id 与 `playableFile`/其它预热共享 in-flight；失败返回清单但不抛。
+    /// 不标 downloaded、不写 downloads、不发 notice（调用方 SleepEngine 只记 `sleep.warmup:*` 诊断）。
+    public func prefetch(_ sounds: [SleepSound]) async -> [SleepSoundID: AppFailure] {
+        guard !sounds.isEmpty else { return [:] }
+        if await network.isOffline() {
+            diagnostics?.record("sleep.asset:prefetch:offline", level: .info)
+            return [:]
+        }
+        var failures: [SleepSoundID: AppFailure] = [:]
+        let limit = max(1, SleepPolicies.prefetchConcurrency)
+        var index = 0
+        while index < sounds.count {
+            if Task.isCancelled { break }
+            let end = min(index + limit, sounds.count)
+            let batch = Array(sounds[index..<end])
+            await withTaskGroup(of: (SleepSoundID, AppFailure?).self) { group in
+                for sound in batch {
+                    group.addTask { [self] in
+                        let failure = await self.prefetchOne(sound)
+                        return (sound.id, failure)
+                    }
+                }
+                for await outcome in group {
+                    if let failure = outcome.1 { failures[outcome.0] = failure }
+                }
+            }
+            index = end
+        }
+        if !failures.isEmpty {
+            diagnostics?.record("sleep.asset:prefetch:failed=\(failures.count)", level: .warning)
+        }
+        return failures
+    }
+
+    /// 单条预热：本地已有/离线 → 跳过；否则走同一 `playableFile`（共享 fetchWaiters/校验/原子写/LRU）。
+    private func prefetchOne(_ sound: SleepSound) async -> AppFailure? {
+        if Task.isCancelled { return nil }
+        let name = SleepAssetRules.fileName(id: sound.id.rawValue, fileExtension: sound.fileExtension)
+        if await downloadedURL(name: name) != nil { return nil }
+        if await files.exists(.cache, name: name) { return nil }
+        if await network.isOffline() { return nil }
+        do {
+            _ = try await playableFile(for: sound)
+            return nil
+        } catch let failure {
+            return failure
+        }
+    }
+}
+
 // MARK: - 诊断原因 token（纯映射；不参与判断）
 
 /// 把 `AppFailure` 映射成诊断短 token（技术细节只进诊断，不进用户文案）。

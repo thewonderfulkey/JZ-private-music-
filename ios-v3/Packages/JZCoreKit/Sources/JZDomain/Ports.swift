@@ -24,11 +24,16 @@ public struct HTTPResponse: Sendable, Equatable {
     public let status: Int
     public let headers: [String: String]
     public let body: Data
+    /// 最终落地 URL（重定向跟随后的 `response.url`；非重定向/旧构造为 nil）。
+    /// 歌单短链展开靠它拿落地 URL；不新建第二套 URLSession/重定向解析器。
+    public let finalURL: URL?
 
-    public init(status: Int, headers: [String: String] = [:], body: Data) {
+    public init(status: Int, headers: [String: String] = [:], body: Data,
+                finalURL: URL? = nil) {
         self.status = status
         self.headers = headers
         self.body = body
+        self.finalURL = finalURL
     }
 
     public var isSuccess: Bool {

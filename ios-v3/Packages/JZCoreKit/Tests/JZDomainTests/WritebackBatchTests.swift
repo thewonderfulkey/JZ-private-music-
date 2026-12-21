@@ -98,7 +98,7 @@ private actor WBRecords: LocalRecordWriting {
     }
 }
 
-private actor WBFiles: DownloadFilePort {
+private actor WBFiles: ImportFilePorting {
     private var contents: [String: Data] = [:]
 
     func destinationPath(for fileName: String) async -> String {
@@ -106,6 +106,16 @@ private actor WBFiles: DownloadFilePort {
     }
 
     func adopt(tempURL: URL, path: String) async throws(AppFailure) -> String { path }
+
+    func commitNew(tempURL: URL, path: String) async throws(AppFailure) -> String {
+        if contents[path] != nil { throw AppFailure.unknown("destination-exists") }
+        contents[path] = Data("imported".utf8)
+        return path
+    }
+
+    func read(at path: String) async -> Data? { contents[path] }
+
+    func baseDirectoryURL() async -> URL { URL(fileURLWithPath: "/tmp/wb", isDirectory: true) }
 
     func write(_ data: Data, path: String) async throws(AppFailure) -> String {
         contents[path] = data
@@ -136,9 +146,14 @@ private actor WBFiles: DownloadFilePort {
 }
 
 private actor WBImportSource: LocalImportSourceing {
-    func appFolderAudioFiles() async -> [LocalImportCandidate] { [] }
-    func stage(_ url: URL) async throws(AppFailure) -> StagedImport { throw AppFailure.fileMissing }
-    func discardStaged(_ staged: StagedImport) async {}
+    func appFolderAudioFiles(extraDirectory: URL?) async -> [LocalImportCandidate] { [] }
+    func existingLibraryFileNames(extraDirectory: URL?) async -> Set<String> { [] }
+    func acquire(_ urls: [URL],
+                 onProgress: @escaping @Sendable (ImportProgress) async -> Void,
+                 isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult {
+        ImportAcquireResult()
+    }
+    func discardStaged(_ acquired: AcquiredFile) async {}
     func clearStagingArea() async {}
 }
 

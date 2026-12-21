@@ -100,6 +100,7 @@ jobs:
     # 65min 上限在第 54/74 条迟到被取消（不是失败）。抬到 100min 覆盖全量 74 条 + 余量。
     # S3：新增 SleepUITests ~12 条（助眠页/侧栏/组合/定时/下载/离线/互斥）；S2 实测 91.3min，抬到 140min 留余量。
     # S2 最终批 136 条 + 慢 runner 余量（run98 实测 simulator ~112min），140 → 160min。
+    # M8-6 新增 13 条（共 149）：行/反馈/搜索/导入/歌单/空下载 CTA；沿用 160min（预计 ~120min，超时再抬）。
     timeout-minutes: 160
     needs: logic
     steps:

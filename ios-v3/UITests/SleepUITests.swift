@@ -10,6 +10,8 @@ import CoreGraphics
 ///   - `JZ_SLEEP_OFFLINE=1` 预置 `rain-on-window` 已下载；未下载播放报离线提示；
 ///   - `JZ_SLEEP_SOURCE_FAIL=1` 未下载取流失败；`JZ_SLEEP_DOWNLOAD_FAIL=1` 下载失败；
 ///   - `JZ_SLEEP_RESET=1` 只在启动时清自定义组合（setUp/tearDown 都清；持久化用例重启时置 0）。
+///   - `JZ_SLEEP_PREFETCH=1`（仅 demo 夹具，默认 no-op）：预热映射到 Demo cache，供验 Z-4 预热命中/不标下载；
+///   - `JZ_SLEEP_DELAY_MS=<n>`（仅 demo 夹具，默认 0）：延迟点播取流，供验 Z-3 preparing 加载文案/a11y。
 /// - 断言全部走 identifier / 可见标签；坐标只用于「元素相对」拖拽（遮罩关闭、横滑兜底），不写死屏幕坐标。
 /// - 每个用例独立 launch；不依赖真实网络/真实音频文件；出声/淡出/锁屏留给真机 D 轮。
 final class SleepUITests: XCTestCase {
@@ -34,11 +36,16 @@ final class SleepUITests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: - 1. 侧栏/月亮入口 + 无占位（S3-1；FR-SLEEP-001 / FR-APP-010）
+    // MARK: - 1. 侧栏唯一入口 + 无占位（S3-1；FR-SLEEP-001 / FR-APP-010；12-21 口径）
 
-    func testSidebarAndMoonEntryOpenSleepWithoutPlaceholder() {
+    func testSidebarEntryOpensSleepWithoutPlaceholder() {
         launch()
         XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 12), "发现页没出现 screen.discover")
+
+        // 12-21 老板口径：只保留侧栏入口；发现页右上角不得再有月亮/助眠按钮（旧标识也一并移除）。
+        XCTAssertFalse(app.buttons["discover.sleep.button"].exists, "发现页不应再有月亮入口 discover.sleep.button")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label == %@", "助眠")).firstMatch.exists,
+                       "发现页不应再有 a11y「助眠」入口按钮")
 
         // ☰ 打开侧栏：品牌 + 副题 + 唯一入口；无任何占位/第二入口。
         let sidebarButton = app.buttons["discover.sidebar.button"]
@@ -78,28 +85,74 @@ final class SleepUITests: XCTestCase {
         XCTAssertTrue(element("sidebar.sleep.entry").waitForNonExistence(timeout: 6), "进助眠页后侧栏应已收起")
         attachScreen("助眠-入口")
 
-        // 系统返回 → 回发现页。
+        // 系统返回 → 回发现页；顶栏仍不得出现月亮/第二入口。
         goBack()
         XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 10), "助眠页返回后没回发现页")
         XCTAssertTrue(element("screen.sleep").waitForNonExistence(timeout: 6), "返回后仍停在助眠页")
+        XCTAssertFalse(app.buttons["discover.sleep.button"].exists, "返回发现页后不应出现月亮入口 discover.sleep.button")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label == %@", "助眠")).firstMatch.exists,
+                       "返回发现页后不应有 a11y「助眠」入口按钮")
+    }
 
-        // 月亮入口也进助眠页。
-        let moon = app.buttons["discover.sleep.button"]
-        XCTAssertTrue(moon.waitForExistence(timeout: 8), "发现页没有月亮入口 discover.sleep.button")
-        XCTAssertEqual(moon.label, "助眠", "月亮入口无障碍标签不对：\(moon.label)")
-        moon.tap()
-        XCTAssertTrue(element("screen.sleep").waitForExistence(timeout: 12), "月亮入口没进助眠页 screen.sleep")
-        XCTAssertTrue(waitUntil(timeout: 12) { self.app.buttons["sleep.category.rain"].exists },
-                      "月亮入口进来后没加载出分类胶囊")
-        goBack()
-        XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 10), "月亮入口返回后没回发现页")
+    // MARK: - 1b. 加载态如实（Z-3：preparing 不得说“正在播放”；卡片 a11y 加载中）
+
+    func testPreparingShowsLoadingCopyAndAccessibilityThenPlaying() {
+        launch(extra: ["JZ_SLEEP_DELAY_MS": "1200"])
+        openSleepViaSidebar()
+        selectCategory("rain")
+
+        tapToggle("heavy-rain")
+        XCTAssertTrue(waitForMixBarTitle("正在加载（1）", timeout: 4),
+                      "preparing 期间混音条应为「正在加载（1）」，实际：\(mixBarTitle())")
+        XCTAssertTrue(waitUntil(timeout: 3) { self.toggleValue("heavy-rain").contains("加载中") },
+                      "preparing 期间卡片 a11y 值应含「加载中」，实际：\(toggleValue("heavy-rain"))")
+        XCTAssertFalse(mixBarTitle().contains("正在播放"),
+                       "preparing 期间绝不能显示「正在播放」：\(mixBarTitle())")
+        attachScreen("助眠-加载中")
+
+        XCTAssertTrue(waitForMixBarTitle("正在播放（1）", timeout: 8),
+                      "加载完成后应变为「正在播放（1）」，实际：\(mixBarTitle())")
+        XCTAssertFalse(toggleValue("heavy-rain").contains("加载中"),
+                       "加载完成后卡片 a11y 不应再是加载中：\(toggleValue("heavy-rain"))")
+        XCTAssertTrue(toggleLabel("heavy-rain").hasPrefix("关掉 "), "加载完成后卡片应为开")
+    }
+
+    // MARK: - 1c. 预热（Z-4；12-21 拍板：当前分类 + 6 套内置组合层；demo 开关可观测）
+
+    func testPrefetchOnEntryAndCategorySwitchWarmsCacheWithoutDownloads() {
+        launch(extra: ["JZ_SLEEP_PREFETCH": "1"])
+        openSleepViaSidebar()
+
+        // 进页：自然 12 + 6 套内置组合去重 9 = 21 条（Demo 每条记 1 MiB cache；不标下载）。
+        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 21.0 MB", timeout: 15),
+                      "进页预热后应缓存 21.0 MB，实际：\(label(of: "sleep.footer.downloaded"))")
+        XCTAssertTrue(label(of: "sleep.footer.downloaded").contains("已下载 0 个"),
+                      "预热不得标已下载：\(label(of: "sleep.footer.downloaded"))")
+        XCTAssertFalse(downloadedBadge("heavy-rain").exists, "预热不得亮下载徽标")
+        attachScreen("助眠-进页预热")
+
+        // 切雨分类：新增 light-rain / rain-on-car-roof / rain-on-umbrella / rain-on-leaves 4 条 → 25.0 MB。
+        selectCategory("rain")
+        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 25.0 MB", timeout: 15),
+                      "切分类预热后应缓存 25.0 MB，实际：\(label(of: "sleep.footer.downloaded"))")
+        XCTAssertTrue(label(of: "sleep.footer.downloaded").contains("已下载 0 个"),
+                      "切分类预热也不得标已下载")
+
+        // 点已预热层：命中缓存，不再增加缓存字节，直接进入播放。
+        tapToggle("heavy-rain")
+        XCTAssertTrue(waitForMixBarTitle("正在播放（1）", timeout: 12),
+                      "预热后点播应直接播放，实际：\(mixBarTitle())")
+        XCTAssertTrue(waitForLabelContaining("sleep.footer.downloaded", "缓存 25.0 MB", timeout: 6),
+                      "命中缓存不应再增加缓存，实际：\(label(of: "sleep.footer.downloaded"))")
+        XCTAssertFalse(downloadedBadge("heavy-rain").exists, "点播缓存不标已下载")
+        attachScreen("助眠-预热命中")
     }
 
     // MARK: - 2. 三层混音 + 混音条 + 单层音量（S3-3；FR-SLEEP-002）
 
     func testThreeLayersMixBarAndPerLayerVolume() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
 
         // 未开层也能先拖卡内滑杆（不自动开层）。
@@ -166,7 +219,7 @@ final class SleepUITests: XCTestCase {
 
     func testBuiltInPresetApplyCustomSaveDelete() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
 
         // 内置「雨夜」= 大雨 0.70 + 雷声 0.25 + 雨打窗 0.45。
         let rainy = app.buttons["sleep.preset.rainy-night"]
@@ -238,7 +291,7 @@ final class SleepUITests: XCTestCase {
 
     func testCustomPresetPersistsAcrossRelaunch() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
 
         let rainy = app.buttons["sleep.preset.rainy-night"]
         XCTAssertTrue(rainy.waitForExistence(timeout: 10), "没有内置组合卡 sleep.preset.rainy-night")
@@ -262,7 +315,7 @@ final class SleepUITests: XCTestCase {
 
         // 杀进程重开（不带 RESET，保留自定义组合）。
         relaunchKeepingPresets()
-        openSleepViaMoon()
+        openSleepViaSidebar()
         let persisted = revealCustomPreset(named: "keep2026")
         XCTAssertTrue(persisted.waitForExistence(timeout: 15), "重启后自定义组合卡「keep2026」没保留")
         XCTAssertTrue(isFullyVisible(persisted), "重启后「keep2026」卡没在可见位置")
@@ -281,7 +334,7 @@ final class SleepUITests: XCTestCase {
 
     func testTimerDialogChoicesCustomValidationAndCancel() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
 
         // 定时菜单：四档 + 自定义 + 取消；未定时不该有「关闭定时」。
         openTimerDialog()
@@ -372,7 +425,7 @@ final class SleepUITests: XCTestCase {
 
     func testDownloadCategoryCacheUsageAndRemoveAll() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
 
         // 先在自然分类在线播一条（river）制造 1 MiB 播放缓存（雨分类 8 张卡时页脚在可视区，到雨分类再读页脚）。
         XCTAssertTrue(element("sleep.tile.river").waitForExistence(timeout: 10), "自然分类没有 river 卡")
@@ -433,7 +486,7 @@ final class SleepUITests: XCTestCase {
 
     func testSingleDownloadDeleteInSheet() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
         XCTAssertFalse(downloadedBadge("heavy-rain").exists, "初始大雨不应有下载徽标")
 
@@ -464,7 +517,7 @@ final class SleepUITests: XCTestCase {
 
     func testOfflineUndownloadedNoticeAndDownloadedStillPlays() {
         launch(extra: ["JZ_SLEEP_OFFLINE": "1"])
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
 
         // 预置已下载：rain-on-window 可播、无提示。
@@ -508,7 +561,7 @@ final class SleepUITests: XCTestCase {
     func testSourceFailureAndDownloadFailureNotice() {
         // A. JZ_SLEEP_SOURCE_FAIL=1：未下载取流失败 → 提示、不选中、无混音条。
         launch(extra: ["JZ_SLEEP_SOURCE_FAIL": "1"])
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
         tapToggle("heavy-rain")
         XCTAssertTrue(element("sleep.notice").waitForExistence(timeout: 12), "取流失败没有提示 sleep.notice")
@@ -527,7 +580,7 @@ final class SleepUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "重启后 App 没在前台")
         XCTAssertTrue(app.buttons["tab.discover"].waitForExistence(timeout: 15), "重启后五 Tab 没出现")
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
 
         // 单条：弹层里点下载 → 关闭弹层 → 提示（没下载成功）、无绿勾。
@@ -560,7 +613,7 @@ final class SleepUITests: XCTestCase {
 
     func testLeaveReturnRetainsMixAndPauseResume() {
         launch()
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
         tapToggle("heavy-rain")
         tapToggle("light-rain")
@@ -573,7 +626,7 @@ final class SleepUITests: XCTestCase {
         goBack()
         XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 10), "返回后没回发现页")
         XCTAssertTrue(element("screen.sleep").waitForNonExistence(timeout: 8), "返回后仍停在助眠页")
-        openSleepViaMoon()
+        openSleepViaSidebar()
         XCTAssertTrue(waitForMixBarTitle("正在播放（2）", timeout: 12),
                       "再进后应为「正在播放（2）」，实际：\(mixBarTitle())")
         XCTAssertTrue(waitForToggle("heavy-rain", isOn: true), "再进后大雨应仍打开")
@@ -590,7 +643,7 @@ final class SleepUITests: XCTestCase {
         attachScreen("助眠-保留")
         goBack()
         XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 10), "暂停后返回没回发现页")
-        openSleepViaMoon()
+        openSleepViaSidebar()
         XCTAssertTrue(waitForMixBarTitle("已暂停（2）", timeout: 12),
                       "暂停后再进应为「已暂停（2）」，实际：\(mixBarTitle())")
         XCTAssertTrue(waitForToggle("heavy-rain", isOn: true), "暂停后再进大雨层应保留")
@@ -610,7 +663,7 @@ final class SleepUITests: XCTestCase {
         // 再进仍为空（重置不残层）。
         goBack()
         XCTAssertTrue(element("screen.discover").waitForExistence(timeout: 10), "重置后返回没回发现页")
-        openSleepViaMoon()
+        openSleepViaSidebar()
         XCTAssertFalse(element("sleep.mixbar").exists, "重置后再进不应残留混音条")
         XCTAssertTrue(waitForToggle("heavy-rain", isOn: false), "重置后再进大雨应仍关闭")
     }
@@ -620,7 +673,7 @@ final class SleepUITests: XCTestCase {
     func testMiniPlayerHiddenOnSleepAndRestored() {
         launch()
         XCTAssertTrue(app.buttons["player.mini"].waitForExistence(timeout: 20), "演示队列当前曲没出现迷你播放条")
-        openSleepViaMoon()
+        openSleepViaSidebar()
         XCTAssertTrue(element("screen.sleep").waitForExistence(timeout: 10), "没进助眠页")
         XCTAssertTrue(element("player.mini").waitForNonExistence(timeout: 8),
                       "助眠页内不应显示歌曲迷你条 player.mini")
@@ -657,7 +710,7 @@ final class SleepUITests: XCTestCase {
         XCTAssertTrue(waitForDisappear("player.close"), "播放页没关掉")
 
         // 进助眠开一层 → 助眠 acquire 让音乐暂停；切收藏 Tab 经迷你条进播放页看已暂停。
-        openSleepViaMoon()
+        openSleepViaSidebar()
         selectCategory("rain")
         tapToggle("heavy-rain")
         XCTAssertTrue(waitForMixBarTitle("正在播放（1）", timeout: 12),
@@ -712,12 +765,17 @@ final class SleepUITests: XCTestCase {
         XCTAssertTrue(app.buttons["tab.discover"].waitForExistence(timeout: 15), "重启后五 Tab 没出现")
     }
 
-    private func openSleepViaMoon(file: StaticString = #filePath, line: UInt = #line) {
-        let moon = app.buttons["discover.sleep.button"]
-        XCTAssertTrue(moon.waitForExistence(timeout: 12), "发现页没有月亮入口 discover.sleep.button",
+    /// 12-21 口径：侧栏是唯一入口（☰ → sidebar.sleep.entry → screen.sleep）。
+    private func openSleepViaSidebar(file: StaticString = #filePath, line: UInt = #line) {
+        let sidebarButton = app.buttons["discover.sidebar.button"]
+        XCTAssertTrue(sidebarButton.waitForExistence(timeout: 12), "发现页没有 ☰ discover.sidebar.button",
                       file: file, line: line)
-        moon.tap()
-        XCTAssertTrue(element("screen.sleep").waitForExistence(timeout: 12), "月亮入口没进助眠页 screen.sleep",
+        sidebarButton.tap()
+        let entry = app.buttons["sidebar.sleep.entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 8), "侧栏没有唯一入口 sidebar.sleep.entry",
+                      file: file, line: line)
+        entry.tap()
+        XCTAssertTrue(element("screen.sleep").waitForExistence(timeout: 12), "侧栏入口没进助眠页 screen.sleep",
                       file: file, line: line)
         XCTAssertTrue(waitUntil(timeout: 12) { self.app.buttons["sleep.category.rain"].exists },
                       "助眠页没加载出分类胶囊", file: file, line: line)
@@ -762,6 +820,12 @@ final class SleepUITests: XCTestCase {
     private func toggleLabel(_ soundID: String) -> String {
         let button = toggleButton(soundID)
         return button.exists ? button.label : ""
+    }
+
+    /// 卡片开关的 a11y value（加载中/音量等）。
+    private func toggleValue(_ soundID: String) -> String {
+        let button = toggleButton(soundID)
+        return (button.exists ? (button.value as? String) : nil) ?? ""
     }
 
     private func waitForToggle(_ soundID: String, isOn: Bool, timeout: TimeInterval = 10) -> Bool {

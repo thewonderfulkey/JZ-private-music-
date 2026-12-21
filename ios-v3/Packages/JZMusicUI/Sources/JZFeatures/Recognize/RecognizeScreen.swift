@@ -26,18 +26,19 @@ public struct RecognizeScreen: View {
     public var body: some View {
         ScrollView {
             VStack(spacing: Spacing.l) {
-                header
-                stageBlock
-                statusBlock
-                resultSlot
-                otherVersionsSlot
+                // 标准 SongRow 自己拥有 20pt 内容 inset（页面 16 + 行内 4）与整行反馈；
+                // 其他区块保持页面 16pt 边距，识曲历史不再被外层二次缩进。
+                header.padding(.horizontal, Spacing.l)
+                stageBlock.padding(.horizontal, Spacing.l)
+                statusBlock.padding(.horizontal, Spacing.l)
+                resultSlot.padding(.horizontal, Spacing.l)
+                otherVersionsSlot.padding(.horizontal, Spacing.l)
                 RecognizeHistorySection(history: model.history) { id in
                     Task {
                         if await model.playHistory(id) { onOpenPlayer() }
                     }
                 }
             }
-            .padding(.horizontal, Spacing.l)
             .padding(.top, Spacing.s)
             .padding(.bottom, Spacing.xl)
             .frame(maxWidth: .infinity)

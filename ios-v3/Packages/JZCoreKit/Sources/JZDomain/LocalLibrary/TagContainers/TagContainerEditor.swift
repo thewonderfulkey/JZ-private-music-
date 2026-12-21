@@ -33,21 +33,47 @@ public enum TagContainerEditor {
         }
     }
 
-    public static func readFacts(_ data: Data,
-                                 container: AudioContainer? = nil) -> LocalFileFacts {
-        let resolved = container ?? sniffContainer(data)
+    /// 一次读标 + 封面字节（M8-6 T4：导入读标走自有解析器，不再只依赖 AVFoundation）。
+    public struct TagReadDetails: Equatable, Sendable {
+        public let facts: LocalFileFacts
+        public let cover: Data?
+    }
+
+    /// 容器判定：优先信文件头嗅探（改后缀也能认），嗅探不出时退回扩展名给的容器。
+    public static func resolvedContainer(_ data: Data,
+                                         fallback: AudioContainer? = nil) -> AudioContainer {
+        let sniffed = sniffContainer(data)
+        if sniffed != .unknown { return sniffed }
+        return fallback ?? .unknown
+    }
+
+    public static func readDetails(_ data: Data,
+                                   container: AudioContainer? = nil) -> TagReadDetails {
+        let resolved = resolvedContainer(data, fallback: container)
         switch resolved {
         case .mp3:
-            return facts(MP3TagContainer.read(data), container: .mp3)
+            let fields = MP3TagContainer.read(data)
+            return TagReadDetails(facts: facts(fields, container: .mp3), cover: fields.cover)
         case .flac:
-            return facts(FLACTagContainer.read(data), container: .flac)
+            let fields = FLACTagContainer.read(data)
+            return TagReadDetails(facts: facts(fields, container: .flac), cover: fields.cover)
         case .m4a:
-            return facts(MP4TagContainer.read(data), container: .m4a)
+            let fields = MP4TagContainer.read(data)
+            return TagReadDetails(facts: facts(fields, container: .m4a), cover: fields.cover)
         case .wav, .ogg, .ape, .aac:
-            return LocalFileFacts(container: resolved)
+            return TagReadDetails(facts: LocalFileFacts(container: resolved), cover: nil)
         case .unknown:
-            return LocalFileFacts(container: .unknown, unreadable: true)
+            return TagReadDetails(facts: LocalFileFacts(container: .unknown, unreadable: true), cover: nil)
         }
+    }
+
+    public static func coverData(_ data: Data, container: AudioContainer? = nil) -> Data? {
+        readDetails(data, container: container).cover
+    }
+
+    public static func readFacts(_ data: Data,
+                                 container: AudioContainer? = nil) -> LocalFileFacts {
+        readDetails(data, container: container).facts
     }
 
     public static func audioBodyRange(_ data: Data,

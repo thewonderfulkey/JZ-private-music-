@@ -39,6 +39,49 @@ final class SearchFocusUITests: XCTestCase {
         let failed = app.staticTexts["search.failed"]
         let appeared = status.waitForExistence(timeout: 25) || failed.waitForExistence(timeout: 10)
         XCTAssertTrue(appeared, "提交后既没有状态行也没有失败提示")
+        // G-1 / 8A：提交即收键盘，结果态不聚焦（旧版点「搜索」先收起键盘再搜）。
+        XCTAssertTrue(waitUntil(timeout: 6) { !app.keyboards.element.exists },
+                      "提交后键盘没有收起（结果被键盘压住）")
+    }
+
+    // MARK: - B-1：输入中不出结果/不替换内容；单拉丁字符不触发联想；继续编辑结果仍在
+
+    func testSingleLatinCharacterDoesNotShowSuggestions() {
+        openSearch()
+        let field = searchField()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
+        field.tap()
+        field.typeText("x")
+        XCTAssertTrue(waitUntil(timeout: 3) { (field.value as? String) == "x" }, "输入没落到框里")
+        XCTAssertFalse(element("search.suggestions").exists,
+                       "单拉丁字符不应出现联想浮层（旧版门槛：拉丁≥2）")
+        XCTAssertTrue(app.keyboards.element.exists, "输入中键盘应保持")
+        XCTAssertFalse(app.buttons["search.result.row"].firstMatch.exists, "未提交不应出结果")
+    }
+
+    func testEditingAfterResultsKeepsResultsBehindAndResubmitDismissesKeyboard() {
+        openSearch()
+        let field = searchField()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
+        field.tap()
+        field.typeText("love")
+        app.buttons["search.submit"].tap()
+        XCTAssertTrue(app.buttons["search.result.row"].firstMatch.waitForExistence(timeout: 15),
+                      "离线演示搜索没有结果")
+        XCTAssertTrue(waitUntil(timeout: 6) { !app.keyboards.element.exists }, "首次提交后键盘应收起")
+
+        // 继续编辑：键盘回来、结果仍留在底层（浮层只覆盖、不替换内容）；演示无匹配联想，故不弹浮层。
+        field.tap()
+        field.typeText("x")
+        XCTAssertTrue(waitUntil(timeout: 4) { app.keyboards.element.exists }, "再次编辑时键盘应出现")
+        XCTAssertTrue(app.buttons["search.result.row"].firstMatch.exists, "编辑时不应抹掉上一次结果")
+        XCTAssertFalse(element("search.suggestions").exists, "演示数据无匹配联想，不应弹浮层")
+
+        // 再次提交：键盘再次收起、结果仍在。
+        app.buttons["search.submit"].tap()
+        XCTAssertTrue(waitUntil(timeout: 6) { !app.keyboards.element.exists }, "再次提交后键盘应收起")
+        XCTAssertTrue(app.buttons["search.result.row"].firstMatch.waitForExistence(timeout: 10),
+                      "再次提交后应仍有结果")
     }
 
     func testClearReturnsToPlaceholder() {
@@ -52,6 +95,8 @@ final class SearchFocusUITests: XCTestCase {
         let cleared = field.value as? String ?? ""
         XCTAssertTrue(cleared.isEmpty || cleared == "搜歌名、歌手、专辑",
                       "清空后应为空或占位文案，实际：\(cleared)")
+        XCTAssertTrue(waitUntil(timeout: 4) { app.keyboards.element.exists },
+                      "清空后应回到可继续输入态（键盘在）")
     }
 
     // MARK: - U32：4 个范围胶囊（替代系统分段 Picker；选中态 = isSelected）

@@ -18,14 +18,15 @@ public struct DiscoverScreen: View {
     private let downloads: DownloadModel
     private let recent: any RecentPlayRecording
     private let repository: DiscoverRepository
+    /// M8-6 IMP：我的歌单模块/整页/详情共用的唯一视图模型；变更刷新由它的 `onChanged` 回调驱动。
+    private let playlistImport: PlaylistImportModel
     private let onOpenSidebar: () -> Void
-    private let onOpenSleep: () -> Void
 
     public init(model: DiscoverModel, searchModel: SearchModel, player: PlayerModel,
                 favorites: FavoriteModel, downloads: DownloadModel,
                 recent: any RecentPlayRecording, repository: DiscoverRepository,
-                onOpenSidebar: @escaping () -> Void = {},
-                onOpenSleep: @escaping () -> Void = {}) {
+                playlistImport: PlaylistImportModel,
+                onOpenSidebar: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
@@ -33,8 +34,8 @@ public struct DiscoverScreen: View {
         self.downloads = downloads
         self.recent = recent
         self.repository = repository
+        self.playlistImport = playlistImport
         self.onOpenSidebar = onOpenSidebar
-        self.onOpenSleep = onOpenSleep
     }
 
     public var body: some View {
@@ -94,17 +95,6 @@ public struct DiscoverScreen: View {
                     .accessibilityIdentifier("screen.discover")
 
                 Spacer(minLength: 0)
-
-                Button(action: onOpenSleep) {
-                    Image(systemName: "moon.zzz.fill")
-                        .font(Typography.title)
-                        .foregroundStyle(Palette.accent)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(SleepCopy.sleepEntryLabel)
-                .accessibilityIdentifier("discover.sleep.button")
             }
             searchEntry
         }
@@ -127,7 +117,7 @@ public struct DiscoverScreen: View {
                 // U24：旧版搜索胶囊右侧「四家一起找」。
                 Text(DiscoverCopy.searchCapsuleHint)
                     .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
+                    .foregroundStyle(Palette.accent)
                     .lineLimit(1)
                     .accessibilityHidden(true)
             }
@@ -170,6 +160,7 @@ public struct DiscoverScreen: View {
                 }
                 DiscoverHomeModuleView(content: content, player: player, favorites: favorites,
                                        recent: recent, repository: repository,
+                                       playlistImport: playlistImport,
                                        onRecentCleared: {
                     // 清空最近播放后立即重读本块（不靠 pop 时 `.task` 是否重跑；不轮询）
                     Task { await model.retry(.recentPlays) }

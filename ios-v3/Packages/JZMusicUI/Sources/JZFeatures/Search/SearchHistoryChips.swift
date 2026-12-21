@@ -1,60 +1,51 @@
 import SwiftUI
 import JZUI
 
-struct SearchStatusLine: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(Typography.caption)
-            .foregroundStyle(Palette.secondaryText)
-            .accessibilityIdentifier("search.status")
-    }
-}
-
+/// 搜索历史（B-2 / S-3）：旧版 `SectionHeader` + `FlowLayout(spacing: 8)` 紧凑流式。
+/// - 标题「最近搜索」回 `sectionTitle`（20 半粗）；「清空」保持 44pt 命中区、旧版珊瑚色强调；
+/// - 胶囊：subheadline 15、左右 12 / 上下 7、`Palette.surface` 底、0.08 描边；长词两行内完整换行，不横向溢出；
+/// - 标识不变：`search.history.clear` / `search.history.chip`。
 struct SearchHistoryChips: View {
     let history: [String]
     let onPick: (String) -> Void
     let onClear: () -> Void
 
-    private let columns = [GridItem(.adaptive(minimum: 88), spacing: Spacing.s)]
-
     var body: some View {
-        // 标题行含 44pt 高的「清空」命中框，行距收紧（视觉上标题与胶囊间距与旧版接近）；胶囊行距 0（胶囊在 44 框内居中）。
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.s) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            HStack(alignment: .center, spacing: Spacing.s) {
                 Text("最近搜索")
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.secondaryText)
+                    .font(Typography.sectionTitle)
+                    .foregroundStyle(Palette.primaryText)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Spacing.s)
                 Button(action: onClear) {
                     Text("清空")
                         .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
+                        .foregroundStyle(Palette.accent)
                         .padding(.horizontal, Spacing.xs)
-                        .frame(minWidth: SearchLayout.hitTarget, minHeight: SearchLayout.hitTarget)
+                        .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.jzPress)
                 .accessibilityHint("清空全部最近搜索")
                 .accessibilityIdentifier("search.history.clear")
             }
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
+            FlowLayout(spacing: Spacing.s) {
                 ForEach(Array(history.enumerated()), id: \.offset) { _, keyword in
                     Button {
                         onPick(keyword)
                     } label: {
                         Text(keyword)
-                            .font(Typography.caption)
+                            .font(Typography.subtitle)
                             .foregroundStyle(Palette.primaryText)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
                             .padding(.horizontal, Spacing.m)
-                            .padding(.vertical, Spacing.s)
+                            .padding(.vertical, 7)
                             .background(Palette.surface)
                             .clipShape(Capsule())
-                            .frame(minWidth: SearchLayout.hitTarget, minHeight: SearchLayout.hitTarget)
-                            .contentShape(Rectangle())
+                            .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.08),
+                                                            lineWidth: 0.5))
                     }
                     .buttonStyle(.jzPress)
                     .accessibilityHint("重新搜索这个词")
@@ -62,7 +53,8 @@ struct SearchHistoryChips: View {
                 }
             }
         }
-        .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.m)
+        .padding(.horizontal, Spacing.l)
+        .padding(.top, Spacing.xs)
+        .padding(.bottom, Spacing.m)
     }
 }

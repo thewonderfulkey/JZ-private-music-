@@ -5,7 +5,8 @@ import JZUI
 
 /// 8 个分类胶囊横滑条（顺序 = `SleepSnapshot.categories`，默认自然）。
 ///
-/// 只改 `SleepModel.selectedCategory`（展示态），不写引擎；胶囊标识 `sleep.category.<id>`。
+/// 只改 `SleepModel.selectedCategory`（展示态）并触发一次后台预热（引擎不因预热改层/音量/phase/owner）；
+/// 胶囊标识 `sleep.category.<id>`。
 /// U63 视觉对齐旧版：13pt medium 文字 + 图标、内边距 12/7、选中朱砂底纸色字、未选浮纸底次文字；
 /// 外层 44pt 命中区；切换动画走 `MotionPolicies.stateChangeDuration`（snappy 0.26；Reduce Motion 直切）。
 @MainActor
@@ -36,7 +37,8 @@ struct SleepCategoryStrip: View {
     private func capsule(_ category: SleepCategory) -> some View {
         let selected = model.selectedCategory == category.id
         return Button {
-            model.selectedCategory = category.id
+            // 切分类只改展示态 + 后台预热该分类（不写引擎层/音量；见 SleepModel.selectCategory）。
+            model.selectCategory(category.id)
         } label: {
             HStack(spacing: Spacing.xs) {
                 Image(systemName: category.symbol)

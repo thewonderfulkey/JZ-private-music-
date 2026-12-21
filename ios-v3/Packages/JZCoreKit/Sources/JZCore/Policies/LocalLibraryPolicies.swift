@@ -7,22 +7,99 @@ import Foundation
 public enum LocalLibraryPolicies {
     /// 导入（FR-LIB-001）
     public enum Import {
-        /// 能导入的容器（扩展名 → 容器）。不在表里 = 不认，导入时报「不支持的文件」。
+        /// 能导入的容器（扩展名 → 容器）。与 `StreamPolicies.playableContainers` 对齐：
+        /// mp3 / m4a / aac / flac / wav。ape / ogg 等 iOS 没有解码器，按旧版明确拒绝并提示。
+        /// 旧版还支持 m4b/aiff/caf/alac，但 v3 `AudioContainer`/可播表没有它们，登记为缺口（见审计 §9）。
         public static let supportedExtensions: [String: AudioContainer] = [
             "mp3": .mp3,
             "m4a": .m4a,
-            "aac": .m4a,
+            "aac": .aac,
             "flac": .flac,
-            "wav": .wav,
-            "ape": .ape,
-            "ogg": .ogg
+            "wav": .wav
+        ]
+        /// 明确不支持（旧版 `knownUnsupported`）：不是「认不出」，而是 iOS 不能播，提示要说清。
+        public static let undecodableExtensions: Set<String> = [
+            "ape", "ogg", "wma", "dsf", "dff", "opus", "wv", "tta", "tak"
         ]
         /// 导入暂存目录（相对 Documents；取消/失败清这里，正式目录不残留，FR-LIB-001）
         public static let stagingDirectory = "Cache/ImportStaging"
-        /// 单批最多选多少个文件
+        /// 外部选择器单批最多选多少个文件（先抢阶段只处理前 N 首，超出给 `batchOverflow` + 分批指引）
         public static let maxFilesPerBatch = 200
+        /// 建议一次选多少首以内（文案用；与旧版 r167 的「150 首以内最稳」一致）
+        public static let recommendedFilesPerBatch = 150
+        /// App 内就地认领单批上限（不复制、无临时副本过期问题，覆盖 700 首旧曲库）
+        public static let maxInPlacePerBatch = 5000
+        /// 先抢阶段时间预算（旧版 r167：iOS 约 1 分钟清选择器临时副本，40s 必须停）
+        public static let grabBudgetSeconds: TimeInterval = 40
+        /// 连续多少个「文件不存在」就认定临时副本已失效并停止抢取
+        public static let consecutiveMissingAbort = 5
+        /// Cocoa 的「不存在」错误码：NSFileNoSuchFileError(4) / NSFileReadNoSuchFileError(260)
+        public static let noSuchFileCodes: Set<Int> = [4, 260]
         /// 单文件体积上限（超过就不认；与下载同一条线，防把视频当歌导进来）
         public static let maxFileBytes: Int64 = 200 * 1024 * 1024
+
+        /// 真正的 ENOENT 判定：按 domain/code，不看系统本地化文案（旧版 `ImportGrabRules` 同口径）。
+        public static func isMissingFile(domain: String, code: Int) -> Bool {
+            domain == NSCocoaErrorDomain && noSuchFileCodes.contains(code)
+        }
+
+        /// EACCES / 无权限（NSFileReadNoPermissionError = 257）。
+        public static func isPermissionDenied(domain: String, code: Int) -> Bool {
+            domain == NSCocoaErrorDomain && (code == 257 || code == 258)
+        }
+
+        /// 写盘空间不足。
+        public static func isOutOfSpace(domain: String, code: Int) -> Bool {
+            domain == NSCocoaErrorDomain && (code == 640 || code == 642)
+        }
+
+        /// 给不支持的文件一个准确细节（ape/ogg 是 iOS 不能播，不是「不认识」）。
+        public static func unsupportedDetail(forFileName fileName: String) -> String {
+            let ext = (fileName as NSString).pathExtension.lowercased()
+            if undecodableExtensions.contains(ext) {
+                return "\(ext) 在 iOS 上没有解码器，不能播放"
+            }
+            return ext.isEmpty ? "没有扩展名，认不出格式" : "不支持的扩展名 .\(ext)"
+        }
+
+        /// 文件名兜底（标签缺失时）：旧版「歌手 - 歌名」口径；去掉前导曲目号，统一分隔符。
+        /// 返回 `guessed = true`，调用方必须把它当兜底而非真值（旧 f93a0f19 教训）。
+        public struct FilenameGuess: Equatable, Sendable {
+            public let title: String
+            public let artist: String
+            public let guessed: Bool
+        }
+
+        public static func parseFileName(_ rawName: String) -> FilenameGuess {
+            var s = (rawName as NSString).deletingPathExtension
+            s = strippingTrackNumber(s)
+            s = s.replacingOccurrences(of: "（", with: "(").replacingOccurrences(of: "）", with: ")")
+            let separators = [" - ", " – ", " — ", " _ ", "－", "—", "–"]
+            for sep in separators where s.contains(sep) {
+                let parts = s.components(separatedBy: sep)
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                if parts.count >= 2 {
+                    return FilenameGuess(title: parts.dropFirst().joined(separator: " "),
+                                         artist: parts[0], guessed: true)
+                }
+            }
+            return FilenameGuess(title: s.trimmingCharacters(in: .whitespaces), artist: "", guessed: true)
+        }
+
+        private static func strippingTrackNumber(_ raw: String) -> String {
+            var out = raw
+            var i = out.startIndex
+            var digits = 0
+            while i < out.endIndex, out[i].isNumber { digits += 1; i = out.index(after: i) }
+            guard digits > 0, digits <= 3, i < out.endIndex else { return raw }
+            var j = i
+            var seps = 0
+            while j < out.endIndex, " -_.、．·".contains(out[j]) { seps += 1; j = out.index(after: j) }
+            guard seps >= 1 else { return raw }
+            out = String(out[j...])
+            return out.trimmingCharacters(in: .whitespaces)
+        }
 
         public static func container(forFileName fileName: String) -> AudioContainer? {
             let ext = (fileName as NSString).pathExtension.lowercased()

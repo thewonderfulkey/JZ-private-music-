@@ -35,6 +35,10 @@ public enum SleepPolicies {
     public static let cacheMaxBytes: Int64 = 200 * 1024 * 1024
     /// 单个环境音文件上限（字节；防异常大文件爆盘，D6）。
     public static let maxAssetBytes: Int64 = 200 * 1024 * 1024
+    /// 预热并发上限（12-21 拍板：进页/切分类预热当前分类 + 6 套内置组合层；遵守 NFR-PERF-007 禁止无上限并发）。
+    public static let prefetchConcurrency: Int = 2
+    /// 计时诊断毫秒换算（只用于 `sleep.prepare:timing`/`sleep.preset:timing`/`sleep.warmup:*` payload，不是业务阈值）。
+    public static let millisecondsPerSecond: Double = 1000
     /// 旧版目录名（`Library/Application Support/SleepSounds` / `Library/Caches/SleepSounds`，D2）。
     public static let downloadFolderName = "SleepSounds"
     public static let cacheFolderName = "SleepSounds"

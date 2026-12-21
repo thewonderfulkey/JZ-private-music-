@@ -80,12 +80,18 @@ struct CoverPane: View {
     }
 
     /// 封面：`player.cover` + 双击进歌词（不响应单击）；AX role=button、label「封面，双击看歌词」、自定义动作「看歌词」。
+    /// M8-6 T7：统一走 `TrackArtwork`（直读已有 URL/本地旁车 → 失败/为空走统一 `CoverResolver` → 占位）；
+    /// 与列表/MiniPlayer/锁屏同一来源；不修改 `player.cover` 标识与无障碍语义。
     private var coverArtwork: some View {
         let corner = CGFloat(p.coverCornerRadius)
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         return ZStack {
             shape.fill(Color.white.opacity(0.08))
-            RemoteImage(urlString: model.current?.coverURL, contentMode: .fill)
+            if let track = model.current {
+                TrackArtwork(track: track,
+                             side: coverSide,
+                             cornerRadius: corner)
+            }
         }
         .frame(width: coverSide, height: coverSide)
         .clipShape(shape)
@@ -183,8 +189,8 @@ struct CoverPane: View {
             let kbps = audio.facts.measuredKbps
             if kbps > 0 { chips.append("\(kbps) kbps") }
         }
-        // B 站榜行的展示身份来自榜单行（平台占位是 .local）：来源写「B站」，不写「本地文件」。
-        chips.append(track.isBilibiliChartRow ? DiscoverCopy.biliSourceShort : ShareText.displayName(track.platform))
+        // M8-6：事实胶囊也走平台短名唯一源（B 站榜行写「B站」，不写「本地文件」）。
+        chips.append(PlatformText.shortName(for: track))
         if let audio = model.state.resolved, let quality = qualityChip(audio) {
             chips.append(quality)
         }

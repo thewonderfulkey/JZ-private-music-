@@ -18,8 +18,11 @@ extension SleepEngine {
 
     /// 取流 → 装载 → 起播（冷层；包络从 0 由 ticker 淡入）。
     /// 全程不假装在播：任一步失败都移除该层并给 FailureCopy 提示；用户在准备期间取消 → 丢弃已装载层。
-    func prepareLayer(_ sound: SleepSound, token: UInt64) async {
+    /// 返回：成功时本层总耗时（ms，供 `sleep.preset:timing` 取首层/全层）；失败/取消返回 nil。
+    @discardableResult
+    func prepareLayer(_ sound: SleepSound, token: UInt64) async -> Int? {
         let id = sound.id
+        let started = clock()
 
         // 1) 取流/命中本地（downloads > cache > remote；离线未下载 → .offline）。
         let url: URL
@@ -27,23 +30,25 @@ extension SleepEngine {
             url = try await assets.playableFile(for: sound)
         } catch let failure {
             // 用户已取消（关层/让位/重置/换组合）后迟到的失败：不弹提示，不打扰当前状态。
-            guard prepareStillWanted(id, token: token) else { return }
+            guard prepareStillWanted(id, token: token) else { return nil }
             await failPrepare(sound, failure: failure, stage: .fetch)
-            return
+            return nil
         }
-        guard prepareStillWanted(id, token: token) else { return }
+        let fetchedAt = clock()
+        guard prepareStillWanted(id, token: token) else { return nil }
 
         // 2) 装载进 mixer（不启动 engine/不碰 session；session 由 arbiter 管）。
         do {
             try await mixer.load(sound, from: url)
         } catch let failure {
-            guard prepareStillWanted(id, token: token) else { return }
+            guard prepareStillWanted(id, token: token) else { return nil }
             await failPrepare(sound, failure: failure, stage: .load)
-            return
+            return nil
         }
+        let loadedAt = clock()
         guard prepareStillWanted(id, token: token) else {
             await discardPreparedLayer(id)
-            return
+            return nil
         }
         liveIDs.insert(id)
         envelopes[id] = 0
@@ -57,21 +62,50 @@ extension SleepEngine {
         } catch let failure {
             // 已装载但起播失败：先把层从 mixer 卸下；若期间用户已取消，只清理、不弹提示。
             await discardPreparedLayer(id)
-            guard prepareStillWanted(id, token: token) else { return }
+            guard prepareStillWanted(id, token: token) else { return nil }
             await failPrepare(sound, failure: failure, stage: .start)
-            return
+            return nil
         }
         guard prepareStillWanted(id, token: token) else {
             await discardPreparedLayer(id)
-            return
+            return nil
         }
+        let finishedAt = clock()
 
         preparingIDs.remove(id)
         soundingIDs.insert(id)
         clearPlaybackNoticeOnSuccess()
         note("sleep.prepare:ok:\(id.rawValue)")
+        note("sleep.prepare:timing:\(id.rawValue)"
+             + ":fetchMs=\(elapsedMilliseconds(from: started, to: fetchedAt))"
+             + ",loadMs=\(elapsedMilliseconds(from: fetchedAt, to: loadedAt))"
+             + ",startMs=\(elapsedMilliseconds(from: loadedAt, to: finishedAt))"
+             + ",totalMs=\(elapsedMilliseconds(from: started, to: finishedAt))")
         phase = derivePhase()
         publishSnapshot()
+        return elapsedMilliseconds(from: started, to: finishedAt)
+    }
+
+    /// 冷层并行准备唯一 helper：`applyPreset` 与 `resumePlayback` 都只走这里（12-21 集群）。
+    /// 每层仍各自 `prepareLayer`（失败隔离/取消 token/owner 语义不变）；任一层就绪即响，不等其余层。
+    /// - Returns: 每层 `(id, ms)`（失败/取消为 nil），供 `sleep.preset:timing` 计算 firstMs/allMs。
+    @discardableResult
+    func prepareColdLayers(_ entries: [(sound: SleepSound, token: UInt64)]) async
+        -> [(id: SleepSoundID, ms: Int?)] {
+        guard !entries.isEmpty else { return [] }
+        var outcomes: [(id: SleepSoundID, ms: Int?)] = []
+        await withTaskGroup(of: (SleepSoundID, Int?).self) { group in
+            for entry in entries {
+                group.addTask { [self] in
+                    let ms = await self.prepareLayer(entry.sound, token: entry.token)
+                    return (entry.sound.id, ms)
+                }
+            }
+            for await outcome in group {
+                outcomes.append((id: outcome.0, ms: outcome.1))
+            }
+        }
+        return outcomes
     }
 
     /// 热层重新激活（层仍在 mixer：刚关掉、包络还没归零 / 暂停保留 / 定时停保留）。

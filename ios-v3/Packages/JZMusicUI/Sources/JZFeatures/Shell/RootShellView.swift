@@ -24,6 +24,8 @@ public struct RootShellView: View {
     private let discoverRepository: DiscoverRepository
     private let recognizeModel: RecognizeModel
     private let sleepModel: SleepModel
+    /// M8-6 IMP：歌单导入 / 我的歌单唯一视图模型（发现模块/整页/详情 + 设置 → 歌单 → 导入歌单共用同一份）。
+    private let playlistImport: PlaylistImportModel
     private let onOpenPlayer: () -> Void
     private let initialDeepLink: URL?
     private let launchGate: LaunchGate?
@@ -49,6 +51,7 @@ public struct RootShellView: View {
                 discoverRepository: DiscoverRepository,
                 recognizeModel: RecognizeModel,
                 sleepModel: SleepModel,
+                playlistImport: PlaylistImportModel,
                 onOpenPlayer: @escaping () -> Void = {},
                 initialDeepLink: URL? = nil,
                 launchGate: LaunchGate? = nil,
@@ -68,6 +71,7 @@ public struct RootShellView: View {
         self.discoverRepository = discoverRepository
         self.recognizeModel = recognizeModel
         self.sleepModel = sleepModel
+        self.playlistImport = playlistImport
         self.onOpenPlayer = onOpenPlayer
         self.initialDeepLink = initialDeepLink
         self.launchGate = launchGate
@@ -315,8 +319,8 @@ private extension RootShellView {
                            downloads: downloads,
                            recent: recent,
                            repository: discoverRepository,
-                           onOpenSidebar: { model.openSidebar() },
-                           onOpenSleep: { model.openSleep() })
+                           playlistImport: playlistImport,
+                           onOpenSidebar: { model.openSidebar() })
                 .navigationDestination(for: DiscoverRoute.self) { route in
                     switch route {
                     case .sleep:
@@ -391,7 +395,7 @@ private extension RootShellView {
     var settingsPage: some View {
         NavigationStack {
             SettingsScreen(model: settingsModel, diagnostics: diagnosticsModel,
-                           downloads: downloads)
+                           downloads: downloads, playlistImport: playlistImport)
         }
     }
 

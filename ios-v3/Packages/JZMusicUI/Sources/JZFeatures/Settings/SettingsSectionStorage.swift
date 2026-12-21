@@ -76,20 +76,25 @@ struct SettingsStorageSection: View {
     }
 }
 
+/// M8-6 IMP：歌单组 = 设置 → 歌单 → 导入歌单（老板拍板的唯一导入入口）。
+/// 副标题：未导入 = 支持平台列表；已导入 = `已导入 N 个`（文案走 `PlaylistImportCopy`，单一来源）。
 @MainActor
 struct SettingsPlaylistSection: View {
+    private let playlistImport: PlaylistImportModel
+
+    init(playlistImport: PlaylistImportModel) {
+        self.playlistImport = playlistImport
+    }
+
     var body: some View {
         SettingsGroup(title: "歌单", identifier: "settings.section.playlist") {
-            SettingsRow {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("导入歌单")
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.primaryText)
-                    Text("歌单导入功能上线后可用")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityIdentifier("settings.playlistNote")
-                }
+            SettingsNavigationRow(
+                title: PlaylistImportCopy.importTitle,
+                value: PlaylistImportCopy.settingsSubtitle(count: playlistImport.summaries.count),
+                hint: PlaylistImportCopy.pastePlaceholder,
+                identifier: "settings.playlist.import"
+            ) {
+                ImportPlaylistScreen(model: playlistImport)
             }
         }
     }

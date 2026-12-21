@@ -12,9 +12,10 @@ struct SettingsAppearanceSection: View {
     }
 
     var body: some View {
+        // PM S2：分组标题「外观」与行内标签不再重复；行内称「主题」（标识与选项不变）。
         SettingsGroup(title: "外观", identifier: "settings.section.appearance") {
             SettingsSegmentedRow(
-                title: "外观",
+                title: "主题",
                 pickerIdentifier: "settings.appearance",
                 selection: Binding(get: { model.appearance }, set: { model.setAppearance($0) }),
                 options: AppearanceMode.allCases.map { mode in

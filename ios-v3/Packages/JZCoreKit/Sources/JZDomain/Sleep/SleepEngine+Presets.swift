@@ -27,6 +27,7 @@ extension SleepEngine {
     public func applyPreset(_ id: SleepPresetID) async {
         guard let preset = findPreset(id) else { return }
         let wasRetained = (phase == .retainedAfterTimer)
+        let presetStartedAt = clock()
         if timer.isFading {
             cancelFadeForUserAction()
         }
@@ -106,9 +107,16 @@ extension SleepEngine {
         // 先发一帧组合切换后的状态（被移除层立即消失、缺层显示准备中）。
         publishSnapshot()
 
-        // 6) 冷层准备（逐条；单条失败只移除该层并保留其余）。
-        for entry in toPrepare {
-            await prepareLayer(entry.sound, token: entry.token)
+        // 6) 冷层并行准备（单一 helper；单条失败只移除该层并保留其余；首层就绪即响，不等慢层）。
+        let coldStartedAt = clock()
+        let outcomes = await prepareColdLayers(toPrepare)
+        if !toPrepare.isEmpty {
+            let ready = outcomes.compactMap { $0.ms }
+            let coldOffset = elapsedMilliseconds(from: presetStartedAt, to: coldStartedAt)
+            let firstMs = coldOffset + (ready.min() ?? 0)
+            let allMs = elapsedMilliseconds(since: presetStartedAt)
+            note("sleep.preset:timing:\(id.rawValue):layers=\(toPrepare.count)"
+                 + ",firstMs=\(firstMs),allMs=\(allMs)")
         }
 
         // 7) 定时停后套组合若一个音都没起来（全失败）：保持 retained，不占 owner、不假装在播。

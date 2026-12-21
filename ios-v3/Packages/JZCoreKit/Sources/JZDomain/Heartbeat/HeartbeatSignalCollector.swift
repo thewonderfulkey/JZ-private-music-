@@ -64,7 +64,7 @@ public struct HeartbeatSignalCollector: HeartbeatSignalReading, Sendable {
 ///
 /// - 无文件 → 空；
 /// - 坏文件 → 空 + 诊断（不崩）；
-/// - `importedAt` 是 epoch 秒 → `Date(timeIntervalSince1970:)`；
+/// - `importedAt` 统一 Unix 秒；旧 2001 纪元秒由 `ImportRules.normalizedImportedAt` 兼容归一后读；
 /// - `songs` 是旧 `Track` → `DownloadRecordCodec.displayTrack(from:)`；
 /// - 跨歌单按 `TrackID` 去重，首个歌单名保留。
 public struct ImportedPlaylistSnapshotReader: HeartbeatPlaylistReading, Sendable {
@@ -97,7 +97,8 @@ public struct ImportedPlaylistSnapshotReader: HeartbeatPlaylistReading, Sendable
         var seen = Set<TrackID>()
         var out: [HeartbeatImportSignal] = []
         for snapshot in snapshots {
-            let at = Date(timeIntervalSince1970: snapshot.importedAt)
+            // 兼容尚未归一化的旧快照（2001 纪元秒）：与新写入的 Unix 秒统一口径。
+            let at = Date(timeIntervalSince1970: ImportRules.normalizedImportedAt(snapshot.importedAt))
             let playlistName = snapshot.name
             for song in snapshot.songs {
                 let track = DownloadRecordCodec.displayTrack(from: song)

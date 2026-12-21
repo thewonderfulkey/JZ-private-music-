@@ -1,20 +1,21 @@
 import Foundation
 import SwiftUI
-import UniformTypeIdentifiers
 import JZCore
 import JZDomain
 import JZUI
 
-/// 导入本地音乐（FR-LIB-001）：文件选择器 + App 目录浏览两条入口，进度与结果同一份报告。
-///
-/// 只读 `LocalLibraryModel` 的投影、只发命令：拷文件 / 建记录 / 去重都在 Domain 侧（G20）。
+/// 导入本地音乐（FR-LIB-001；M8-6 T4）：
+/// - 「选择文件」= 外部导入唯一路径：UIKit `UIDocumentPicker(asCopy:true)` 由 Platform 的 `FilePicking` 呈现
+///   （本视图不再用 SwiftUI `.fileImporter`）；外部文件先全抢进 staging 再解析；
+/// - 「App 内已有音乐」= 就地认领：只列未认领、不复制/不改名/不删原文件、支持全选/搜索；
+/// - 进度分「取回 / 导入」两阶段；报告置顶分组（真因 + 下一步）；取消不报错。
 @MainActor
 public struct ImportSheet: View {
     private let model: LocalLibraryModel
     private let onClose: () -> Void
 
-    @State private var isPickerPresented = false
     @State private var selectedPaths: Set<String> = []
+    @State private var searchText = ""
 
     public init(model: LocalLibraryModel, onClose: @escaping () -> Void) {
         self.model = model
@@ -30,50 +31,53 @@ public struct ImportSheet: View {
                     pickerSection
                     appFolderSection
                 }
-                .padding(Spacing.l)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.l)
+                .padding(.bottom, selectedPaths.isEmpty ? Spacing.l : 96)
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle("导入本地音乐")
+            .navigationTitle(LocalImportCopy.screenTitle)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭", action: onClose)
+                    Button(LocalImportCopy.close, action: onClose)
+                        .disabled(model.isImporting)
                         .accessibilityIdentifier("import.close")
                 }
             }
-        }
-        .fileImporter(isPresented: $isPickerPresented,
-                      allowedContentTypes: [.audio, .item],
-                      allowsMultipleSelection: true) { result in
-            switch result {
-            case .success(let urls):
-                Task { await model.importFiles(urls) }
-            case .failure:
-                model.alertText = FailureCopy.message(for: .unknown("import-picker"))
+            .safeAreaInset(edge: .bottom) {
+                if !selectedPaths.isEmpty {
+                    claimBar
+                }
             }
         }
+        .interactiveDismissDisabled(model.isImporting)
         .task {
             await model.start()
             await model.loadAppFolder()
         }
+        .onChange(of: model.appFolderFiles) { _, next in
+            let ids = Set(next.map(\.id))
+            selectedPaths = selectedPaths.intersection(ids)
+        }
     }
 
-    // MARK: - 选择文件导入
+    // MARK: - 选择文件导入（外部）
 
     private var pickerSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("选择文件导入")
+            Text(LocalImportCopy.pickerSectionTitle)
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("import.section.files")
-            Text("从「文件」里挑音频：\(supportedExtensionText)")
+            Text(LocalImportCopy.pickerHint)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
             Button {
-                isPickerPresented = true
+                Task { await model.pickFiles() }
             } label: {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "folder.badge.plus")
-                    Text("选择文件")
+                    Text(LocalImportCopy.pickerButton)
                 }
                 .font(Typography.body)
                 .foregroundStyle(Palette.surface)
@@ -81,22 +85,20 @@ public struct ImportSheet: View {
                 .padding(.vertical, Spacing.s)
                 .background(Palette.accent)
                 .clipShape(Capsule())
+                .opacity(model.isImporting ? 0.5 : 1)
             }
             .buttonStyle(.plain)
+            .disabled(model.isImporting)
             .accessibilityIdentifier("import.pickFile")
         }
     }
 
-    private var supportedExtensionText: String {
-        LocalLibraryPolicies.Import.supportedExtensions.keys.sorted().joined(separator: " / ")
-    }
-
-    // MARK: - 从 App 目录导入
+    // MARK: - App 内已有音乐（就地认领）
 
     private var appFolderSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
-                Text("从 App 目录导入")
+                Text(LocalImportCopy.appFolderCountTitle(model.appFolderFiles.count))
                     .font(Typography.body)
                     .foregroundStyle(Palette.primaryText)
                     .accessibilityIdentifier("import.section.folder")
@@ -104,53 +106,95 @@ public struct ImportSheet: View {
                 Button {
                     Task { await model.loadAppFolder() }
                 } label: {
-                    Text("刷新")
+                    Text(LocalImportCopy.reload)
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
                 .buttonStyle(.plain)
+                .disabled(model.isImporting)
                 .accessibilityIdentifier("import.folder.reload")
             }
+            Text(LocalImportCopy.appFolderHint)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
 
             if model.appFolderFiles.isEmpty {
-                Text("文件 App 里把歌放进「JZ 音乐」文件夹，这里会列出来")
+                Text(LocalImportCopy.appFolderEmpty)
                     .font(Typography.caption)
                     .foregroundStyle(Palette.secondaryText)
+                    .padding(Spacing.m)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.row))
                     .accessibilityIdentifier("import.folder.empty")
             } else {
-                Button {
-                    Task { await importSelected() }
-                } label: {
-                    Text("导入所选 \(selectedPaths.count) 首")
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.surface)
-                        .padding(.horizontal, Spacing.l)
-                        .padding(.vertical, Spacing.s)
-                        .background(Palette.accent)
-                        .clipShape(Capsule())
-                        .opacity(selectedPaths.isEmpty ? 0.4 : 1)
+                searchField
+                HStack(spacing: Spacing.s) {
+                    Button {
+                        toggleSelectAllVisible()
+                    } label: {
+                        Text(allVisibleSelected ? LocalImportCopy.clearSelection : LocalImportCopy.selectAll)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.isImporting)
+                    .accessibilityIdentifier("import.folder.selectAll")
+                    Spacer(minLength: Spacing.s)
+                    if !selectedPaths.isEmpty {
+                        Text("已选 \(selectedPaths.count) 首")
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.secondaryText)
+                            .accessibilityIdentifier("import.folder.selectedCount")
+                    }
                 }
-                .buttonStyle(.plain)
-                .disabled(selectedPaths.isEmpty)
-                .accessibilityIdentifier("import.folder.import")
-
-                ForEach(model.appFolderFiles) { candidate in
-                    folderRow(candidate)
+                if visibleCandidates.isEmpty {
+                    Text(LocalImportCopy.searchEmpty)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .padding(Spacing.m)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+                        .accessibilityIdentifier("import.folder.searchEmpty")
+                } else {
+                    LazyVStack(spacing: Spacing.xs) {
+                        ForEach(visibleCandidates) { candidate in
+                            candidateRow(candidate)
+                        }
+                    }
                 }
             }
         }
     }
 
-    private func folderRow(_ candidate: LocalImportCandidate) -> some View {
-        let isSelected = selectedPaths.contains(candidate.id)
+    private var searchField: some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Palette.secondaryText)
+            TextField(LocalImportCopy.searchPlaceholder, text: $searchText)
+                .font(Typography.body)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("import.folder.search")
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+
+    private func candidateRow(_ candidate: LocalImportCandidate) -> some View {
+        let selected = selectedPaths.contains(candidate.id)
         return Button {
-            toggle(candidate.id)
+            toggle(candidate)
         } label: {
             HStack(spacing: Spacing.s) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(Typography.body)
-                    .foregroundStyle(isSelected ? Palette.accent : Palette.secondaryText)
-                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    .foregroundStyle(selected ? Palette.accent : Palette.secondaryText)
+                    .frame(width: 32, height: 32)
+                VStack(alignment: .leading, spacing: 2) {
                     Text(candidate.fileName)
                         .font(Typography.body)
                         .foregroundStyle(Palette.primaryText)
@@ -159,26 +203,84 @@ public struct ImportSheet: View {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.secondaryText)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: Spacing.s)
             }
-            .padding(Spacing.m)
+            .padding(.horizontal, Spacing.s)
+            .padding(.vertical, Spacing.xs)
             .background(Palette.surface)
             .clipShape(RoundedRectangle(cornerRadius: Radius.row))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(model.isImporting)
         .accessibilityIdentifier("import.folder.row")
+        .accessibilityLabel("\(candidate.fileName)，\(selected ? "已选" : "未选")，\(candidateSubtitle(candidate))")
     }
 
     private func candidateSubtitle(_ candidate: LocalImportCandidate) -> String {
-        candidate.container.fileExtension.uppercased() + " · " + ByteText.megabytes(candidate.bytes)
+        let ext = candidate.container.fileExtension.uppercased()
+        let size = candidate.bytes > 0 ? ByteText.megabytes(candidate.bytes) : "0 B"
+        return "\(ext) · \(size)"
     }
 
-    private func toggle(_ path: String) {
-        if selectedPaths.contains(path) {
-            selectedPaths.remove(path)
+    private var claimBar: some View {
+        HStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("已选 \(selectedPaths.count) 首")
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.primaryText)
+                Text(LocalImportCopy.claimHint)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: Spacing.s)
+            Button {
+                Task { await importSelected() }
+            } label: {
+                Text(LocalImportCopy.claimButtonTitle(count: selectedPaths.count))
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.surface)
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.vertical, Spacing.s)
+                    .background(Palette.accent)
+                    .clipShape(Capsule())
+                    .opacity(model.isImporting ? 0.5 : 1)
+            }
+            .buttonStyle(.plain)
+            .disabled(model.isImporting)
+            .accessibilityIdentifier("import.folder.import")
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.surface.ignoresSafeArea(edges: .bottom))
+    }
+
+    private var visibleCandidates: [LocalImportCandidate] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return model.appFolderFiles }
+        return model.appFolderFiles.filter { $0.fileName.localizedCaseInsensitiveContains(query) }
+    }
+
+    private var allVisibleSelected: Bool {
+        let visible = visibleCandidates
+        return !visible.isEmpty && visible.allSatisfy { selectedPaths.contains($0.id) }
+    }
+
+    private func toggle(_ candidate: LocalImportCandidate) {
+        if selectedPaths.contains(candidate.id) {
+            selectedPaths.remove(candidate.id)
         } else {
-            selectedPaths.insert(path)
+            selectedPaths.insert(candidate.id)
+        }
+    }
+
+    private func toggleSelectAllVisible() {
+        let visible = visibleCandidates
+        if allVisibleSelected {
+            for candidate in visible { selectedPaths.remove(candidate.id) }
+        } else {
+            for candidate in visible { selectedPaths.insert(candidate.id) }
         }
     }
 
@@ -193,13 +295,15 @@ public struct ImportSheet: View {
 
     @ViewBuilder
     private var progressSection: some View {
-        if model.isImporting {
+        if model.isImporting, let progress = model.importProgress {
             VStack(alignment: .leading, spacing: Spacing.s) {
-                ProgressView(value: model.importProgress?.fraction ?? 0)
-                    .tint(Palette.accent)
+                ProgressView(value: progress.fraction)
                     .accessibilityIdentifier("import.progress")
                 HStack(spacing: Spacing.s) {
-                    Text(progressText)
+                    Text(LocalImportCopy.progressText(phase: progress.phase.rawValue,
+                                                      finished: progress.finished,
+                                                      total: progress.total,
+                                                      currentFileName: progress.currentFileName))
                         .font(Typography.caption)
                         .foregroundStyle(Palette.secondaryText)
                         .lineLimit(1)
@@ -208,7 +312,7 @@ public struct ImportSheet: View {
                     Button {
                         Task { await model.cancelImport() }
                     } label: {
-                        Text("取消导入")
+                        Text(LocalImportCopy.cancelImport)
                             .font(Typography.caption)
                             .foregroundStyle(Palette.accent)
                     }
@@ -216,35 +320,61 @@ public struct ImportSheet: View {
                     .accessibilityIdentifier("import.cancel")
                 }
             }
+            .padding(Spacing.m)
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.row))
         }
     }
 
-    private var progressText: String {
-        let progress = model.importProgress
-        var text = "\(progress?.finished ?? 0) / \(progress?.total ?? 0)"
-        if let name = progress?.currentFileName, !name.isEmpty {
-            text += " · " + name
-        }
-        return text
-    }
-
-    // MARK: - 结果
+    // MARK: - 结果 / 失败提示
 
     @ViewBuilder
     private var resultSection: some View {
         if let report = model.lastImportReport {
             VStack(alignment: .leading, spacing: Spacing.s) {
-                Text(report.summary)
+                Text(LocalImportCopy.reportTitle)
                     .font(Typography.body)
                     .foregroundStyle(Palette.primaryText)
+                Text(report.summary)
+                    .font(Typography.body)
+                    .foregroundStyle(report.failures.isEmpty && report.missedCount == 0 && report.overflowCount == 0
+                                     ? Palette.primaryText : Palette.accent)
                     .accessibilityIdentifier("import.report")
-                ForEach(report.failures, id: \.fileName) { failure in
-                    Text(failure.fileName + " · " + failure.reason.displayName)
+                if let missed = report.missedNotice {
+                    Text(missed)
                         .font(Typography.caption)
                         .foregroundStyle(Palette.secondaryText)
-                        .accessibilityIdentifier("import.failure")
+                        .accessibilityIdentifier("import.report.missed")
+                }
+                if let overflow = report.overflowNotice {
+                    Text(overflow)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("import.report.overflow")
+                }
+                ForEach(report.failureGroups) { group in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(group.title)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.primaryText)
+                        Text(group.nextStep)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.secondaryText)
+                        ForEach(Array(group.entries.enumerated()), id: \.offset) { _, entry in
+                            Text(LocalImportCopy.failureLine(fileName: entry.fileName,
+                                                             reason: entry.reason,
+                                                             detail: entry.detail))
+                                .font(Typography.caption)
+                                .foregroundStyle(Palette.secondaryText)
+                                .accessibilityIdentifier("import.failure")
+                        }
+                    }
                 }
             }
+            .padding(Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.row))
         }
         if let alertText = model.alertText {
             HStack(spacing: Spacing.s) {
@@ -256,7 +386,7 @@ public struct ImportSheet: View {
                 Button {
                     model.dismissAlert()
                 } label: {
-                    Text("关闭")
+                    Text(LocalImportCopy.close)
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }

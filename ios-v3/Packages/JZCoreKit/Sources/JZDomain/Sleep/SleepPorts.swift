@@ -81,6 +81,10 @@ public protocol SleepAssetStoring: Sendable {
     func changes() async -> AsyncStream<SleepAssetStatus>
     /// 下载 > 缓存 > 在线取流；离线且未下载/未缓存 → `.offline`（不发请求）。
     func playableFile(for sound: SleepSound) async throws(AppFailure) -> URL
+    /// 预热：只写 cache（不碰 downloads、不标 downloaded）；同 id 与点播/其它预热共享 in-flight；
+    /// 离线跳过；失败静默（返回失败清单，不抛、不弹 notice）；并发上限 `SleepPolicies.prefetchConcurrency`。
+    /// 默认 no-op（demo/测试替身不预热）；真实 `SleepAssetStore` 覆盖。
+    func prefetch(_ sounds: [SleepSound]) async -> [SleepSoundID: AppFailure]
     func download(_ sound: SleepSound) async -> Result<Void, AppFailure>
     /// 整类顺序下载；单条失败不影响其余；返回失败清单。
     func downloadCategory(_ category: SleepCategoryID) async -> [SleepSoundID: AppFailure]
@@ -115,4 +119,11 @@ public protocol SleepServing: Sendable {
     func dismissNotice() async
     /// 回前台/锁屏恢复后校准定时（按绝对时间处理超时/淡出进度）。
     func reconcile() async
+    /// 预热当前分类 + 6 套内置组合层（进页/切分类触发；不占 owner、不碰 session/NowPlaying、失败静默）。
+    func prefetch(category: SleepCategoryID) async
+}
+
+public extension SleepAssetStoring {
+    /// demo/测试替身默认不预热（真实 `SleepAssetStore` 必须覆盖）。
+    func prefetch(_ sounds: [SleepSound]) async -> [SleepSoundID: AppFailure] { [:] }
 }

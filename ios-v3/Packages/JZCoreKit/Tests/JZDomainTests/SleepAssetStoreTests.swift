@@ -1294,4 +1294,140 @@ final class SleepAssetStoreTests: XCTestCase {
         XCTAssertTrue(h2Writes.isEmpty)
         XCTAssertTrue(h2.diagnostics.contains("sleep.asset:download:failed:heavy-rain:permission"))
     }
+
+    // MARK: 预热（12-21 拍板 Z-4：只写 cache、不标下载、并发 ≤2、同 id 单飞、与点播共享 in-flight、离线跳过、失败静默）
+
+    func testPrefetchPopulatesCacheOnlyAndSkipsDownloadsOrCache() async throws {
+        let h = SleepAssetHarness()
+        let downloaded = sleepAssetSound("rain-on-window")
+        let cached = sleepAssetSound("heavy-rain")
+        let fresh = sleepAssetSound("light-rain")
+        await h.files.seed(.downloads, name: "rain-on-window.mp3", data: sleepAssetMP3Data(bytes: 20))
+        await h.files.seed(.cache, name: "heavy-rain.mp3", data: sleepAssetMP3Data(bytes: 12))
+        await h.respondMP3(fresh, bytes: 32)
+
+        let failures = await h.store.prefetch([downloaded, cached, fresh])
+
+        XCTAssertTrue(failures.isEmpty)
+        let cache = await h.files.names(.cache)
+        let downloads = await h.files.names(.downloads)
+        XCTAssertEqual(cache, ["heavy-rain.mp3", "light-rain.mp3"], "预热只写 cache（已缓存/已下载跳过）")
+        XCTAssertEqual(downloads, ["rain-on-window.mp3"], "预热不得写 downloads")
+        let requests = await h.transport.requests.map(\.url.absoluteString)
+        XCTAssertEqual(requests, [h.remoteURL(fresh)], "只对既未下载也未缓存的 fresh 发请求")
+        let freshData = await h.files.data(.cache, name: "light-rain.mp3")
+        XCTAssertEqual(freshData, sleepAssetMP3Data(bytes: 32), "预热复用同一校验/落盘")
+        let status = await h.store.status()
+        XCTAssertEqual(status.downloaded, ["rain-on-window"], "预热不得标 downloaded")
+        XCTAssertEqual(status.cacheBytes, 12 + 32)
+        XCTAssertFalse(h.diagnostics.contains("sleep.asset:playable:download"),
+                       "跳过的已下载项不应产生 playable:download 计数")
+    }
+
+    func testPrefetchOfflineSkipsWithoutRequestsOrCache() async throws {
+        let h = SleepAssetHarness(offline: true)
+        let sounds = [sleepAssetSound("heavy-rain"), sleepAssetSound("light-rain")]
+
+        let failures = await h.store.prefetch(sounds)
+
+        XCTAssertTrue(failures.isEmpty, "离线跳过不算失败（不弹 notice）")
+        let requests = await h.transport.requests
+        XCTAssertTrue(requests.isEmpty, "离线预热 0 请求")
+        let cache = await h.files.names(.cache)
+        let downloads = await h.files.names(.downloads)
+        XCTAssertTrue(cache.isEmpty)
+        XCTAssertTrue(downloads.isEmpty)
+    }
+
+    func testPrefetchFailureReturnsFailureWithoutCacheFileOrThrow() async throws {
+        let h = SleepAssetHarness()
+        let failing = sleepAssetSound("heavy-rain")
+        let ok = sleepAssetSound("light-rain")
+        await h.respondMP3(failing, status: 503, headers: ["Content-Type": "text/plain"])
+        await h.respondMP3(ok, bytes: 24)
+
+        let failures = await h.store.prefetch([failing, ok])
+
+        XCTAssertEqual(failures[failing.id], .httpStatus(503), "预热失败静默返回失败清单（不抛）")
+        XCTAssertNil(failures[ok.id])
+        let cache = await h.files.names(.cache)
+        XCTAssertEqual(cache, ["light-rain.mp3"], "失败的层不落 cache；成功层照常缓存")
+        let status = await h.store.status()
+        XCTAssertEqual(status.downloaded, [])
+        XCTAssertEqual(status.cacheBytes, 24)
+    }
+
+    func testPrefetchConcurrencyAtMostTwo() async throws {
+        let h = SleepAssetHarness()
+        let sounds = ["heavy-rain", "light-rain", "thunder"].map(sleepAssetSound)
+        for sound in sounds {
+            await h.respondMP3(sound, bytes: 24)
+            await h.transport.hold(h.remoteURL(sound))
+        }
+        let events = await h.transport.requestEvents()
+        let store = h.store
+
+        let task = Task { await store.prefetch(sounds) }
+        var iterator = events.makeAsyncIterator()
+        let first = await iterator.next()
+        let second = await iterator.next()
+        XCTAssertNotNil(first)
+        XCTAssertNotNil(second)
+        do {
+            try await Task.sleep(for: .milliseconds(60))
+        } catch {
+            XCTFail("sleep 被取消：\(error)")
+        }
+        let requestsWhileHeld = await h.transport.requests.count
+        XCTAssertEqual(requestsWhileHeld, SleepPolicies.prefetchConcurrency,
+                       "同一批最多并发 \(SleepPolicies.prefetchConcurrency) 个取流")
+        await h.transport.releaseHeld()
+
+        let failures = await task.value
+        XCTAssertTrue(failures.isEmpty)
+        let requests = await h.transport.requests.count
+        let cache = await h.files.names(.cache)
+        XCTAssertEqual(requests, 3)
+        XCTAssertEqual(cache, ["heavy-rain.mp3", "light-rain.mp3", "thunder.mp3"])
+        let downloads = await h.files.names(.downloads)
+        XCTAssertTrue(downloads.isEmpty)
+    }
+
+    func testPrefetchAndPlayableShareSingleInFlightFetch() async throws {
+        let h = SleepAssetHarness()
+        let sound = sleepAssetSound("heavy-rain")
+        await h.respondMP3(sound, bytes: 40)
+        await h.transport.hold(h.remoteURL(sound))
+        let events = await h.transport.requestEvents()
+        let store = h.store
+
+        let prefetchTask = Task { await store.prefetch([sound]) }
+        var iterator = events.makeAsyncIterator()
+        let firstRequest = await iterator.next()
+        XCTAssertEqual(firstRequest?.url.absoluteString, h.remoteURL(sound))
+
+        let playTask = Task { try await store.playableFile(for: sound) }
+        do {
+            try await Task.sleep(for: .milliseconds(60))
+        } catch {
+            XCTFail("sleep 被取消：\(error)")
+        }
+        let requestsWhileHeld = await h.transport.requests.count
+        XCTAssertEqual(requestsWhileHeld, 1, "预热与点播同 id 必须共享同一次 in-flight 取流")
+        await h.transport.releaseHeld()
+
+        let failures = await prefetchTask.value
+        let url = try await playTask.value
+        XCTAssertTrue(failures.isEmpty)
+        XCTAssertEqual(url.path, "/fake-sleep-assets/cache/heavy-rain.mp3")
+        let requests = await h.transport.requests.count
+        let writes = await h.files.writeCalls
+        XCTAssertEqual(requests, 1)
+        XCTAssertEqual(writes, ["cache/heavy-rain.mp3"])
+        XCTAssertEqual(h.diagnostics.containing("sleep.asset:playable:remote").count, 1)
+        XCTAssertTrue(h.diagnostics.containing("sleep.asset:playable:cache").isEmpty)
+        let status = await h.store.status()
+        XCTAssertEqual(status.downloaded, [])
+        XCTAssertEqual(status.cacheBytes, 40)
+    }
 }

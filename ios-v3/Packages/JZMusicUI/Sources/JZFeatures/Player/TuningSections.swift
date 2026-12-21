@@ -153,7 +153,7 @@ struct ChromeTuningPreview: View {
                         favoriteIdentifier: "tuning.preview.fav",
                         onToggleFavorite: {},
                         onTap: {})
-                    .padding(.horizontal, Spacing.l)
+                    // SongRow 自带整行契约与 20pt 内容 inset；此处不再叠加页面 16（否则预览变 36 inset）。
             } else {
                 Text("先播放一首歌，这里会显示真实列表行 / 迷你条预览")
                     .font(Typography.caption)

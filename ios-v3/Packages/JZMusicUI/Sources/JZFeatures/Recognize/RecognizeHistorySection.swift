@@ -19,10 +19,12 @@ struct RecognizeHistorySection: View {
             Text(RecognizeCopy.historyTitle)
                 .font(Typography.sectionTitle)
                 .foregroundStyle(Palette.primaryText)
+                .padding(.horizontal, Spacing.l)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("recognize.history.section")
             if history.isEmpty {
                 emptyState
+                    .padding(.horizontal, Spacing.l)
             } else {
                 rows
             }

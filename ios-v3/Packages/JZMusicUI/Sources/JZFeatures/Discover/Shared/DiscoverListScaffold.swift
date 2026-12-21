@@ -14,6 +14,13 @@ import JZUI
 /// - `identifierPrefix` 默认 `"discover.list"`（S1 页面 identifier 逐字不变）；B 站整页传 `"discover.bili"`
 ///   → `discover.bili.search/playAll/shuffle/locate/count/noMatch/clearSearch/failure/retry/notice`；
 /// - `rowTrailingText` / `rowAccessibilityLabel` 默认 nil（既有页面不变）：B 站整页用热度/含热度朗读。
+/// - `usesVisibleOrdinalRanks`（M8-6 T6 导入歌单详情）：true 时行名次/朗读 rank = 当前可见列 index+1
+///   （本页搜索后重排 1..N）；默认 false 用 `ranks` 官方映射（榜单搜索后仍显示官方原序）。
+/// - `countText`（M8-6 T1/T6）：自定义计数行；返回 nil 则隐藏计数行。用于「header 已有总数不再重复」：
+///   默认 nil = 原行为（`DiscoverCopy.listCount`）；榜单/歌单/歌手页仅在筛选时显示筛选后计数。
+/// - `showsPlatformChip`（M8-6 T1）：B 站整页传 false（保留心形+热度，去「B站」平台胶囊）。
+public typealias DiscoverListCountBuilder = (_ shown: Int, _ total: Int, _ isFiltering: Bool) -> String?
+
 @MainActor
 public struct DiscoverListScaffold<Hero: View>: View {
     private let hero: Hero
@@ -29,6 +36,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
     private let identifierPrefix: String
     private let rowTrailingText: ((DisplayedTrack) -> String?)?
     private let rowAccessibilityLabel: ((DisplayedTrack, Int?) -> String?)?
+    private let usesVisibleOrdinalRanks: Bool
+    private let countText: DiscoverListCountBuilder?
+    private let showsPlatformChip: Bool
     private let footer: AnyView?
     private let onRetry: () -> Void
     private let onRefresh: () async -> Void
@@ -47,8 +57,11 @@ public struct DiscoverListScaffold<Hero: View>: View {
                 player: PlayerModel,
                 origin: QueueOrigin,
                 identifierPrefix: String = "discover.list",
+                showsPlatformChip: Bool = true,
                 rowTrailingText: ((DisplayedTrack) -> String?)? = nil,
                 rowAccessibilityLabel: ((DisplayedTrack, Int?) -> String?)? = nil,
+                usesVisibleOrdinalRanks: Bool = false,
+                countText: DiscoverListCountBuilder? = nil,
                 footer: AnyView? = nil,
                 onRetry: @escaping () -> Void,
                 onRefresh: @escaping () async -> Void) {
@@ -65,6 +78,9 @@ public struct DiscoverListScaffold<Hero: View>: View {
         self.identifierPrefix = identifierPrefix
         self.rowTrailingText = rowTrailingText
         self.rowAccessibilityLabel = rowAccessibilityLabel
+        self.usesVisibleOrdinalRanks = usesVisibleOrdinalRanks
+        self.countText = countText
+        self.showsPlatformChip = showsPlatformChip
         self.footer = footer
         self.onRetry = onRetry
         self.onRefresh = onRefresh
@@ -145,16 +161,32 @@ public struct DiscoverListScaffold<Hero: View>: View {
         .clipShape(RoundedRectangle(cornerRadius: Radius.row))
     }
 
+    /// 计数行（M8-6 T1）：默认沿用 `DiscoverCopy.listCount`；页面可传 `countText` 返回 nil 隐藏
+    /// （header 已有总数时不再重复），仅在筛选时显示「筛选后 · 全部 N 首」。
+    @ViewBuilder
     private var countRow: some View {
-        HStack(spacing: Spacing.s) {
-            Text(DiscoverCopy.listCount(shown: visible.count, total: tracks.count))
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
-                .accessibilityIdentifier("\(identifierPrefix).count")
-            Spacer(minLength: 0)
+        if let text = countTextValue {
+            HStack(spacing: Spacing.s) {
+                Text(text)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("\(identifierPrefix).count")
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: Spacing.l)
         }
-        .frame(minHeight: Spacing.l)
+    }
+
+    private var countTextValue: String? {
+        if let countText {
+            return countText(visible.count, tracks.count, isFiltering)
+        }
+        return DiscoverCopy.listCount(shown: visible.count, total: tracks.count)
+    }
+
+    private var isFiltering: Bool {
+        !trimmedQuery.isEmpty
     }
 
     @ViewBuilder
@@ -201,7 +233,8 @@ public struct DiscoverListScaffold<Hero: View>: View {
 
     private func songList(visible: [DisplayedTrack]) -> some View {
         List {
-            ForEach(Array(visible.enumerated()), id: \.offset) { _, track in
+            ForEach(Array(visible.enumerated()), id: \.offset) { index, track in
+                let displayRank = usesVisibleOrdinalRanks ? index + 1 : ranks[track.id]
                 SongRow(track: track,
                         identifier: rowIdentifier,
                         isFavorite: favorites.isFavorite(track.id),
@@ -212,11 +245,15 @@ public struct DiscoverListScaffold<Hero: View>: View {
                         onTap: {
                             Task { await player.play(from: visible, tapped: track.id, origin: origin) }
                         },
-                        rank: ranks[track.id],
+                        rank: displayRank,
                         artworkURL: track.coverURL,
                         trailingText: rowTrailingText?(track),
-                        accessibilityLabel: rowAccessibilityLabel?(track, ranks[track.id]))
+                        accessibilityLabel: rowAccessibilityLabel?(track, displayRank),
+                        showsPlatformChip: showsPlatformChip)
                     .jzLocatedFlash(active: locator.isHighlighted(track.id))
+                    // 行契约双保险：List 行 inset 清零 + 隐藏分隔线（SongRow 内也设了一次，ScrollView 是 no-op）。
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
                     .id(track.id.key)
             }
             if let footer {

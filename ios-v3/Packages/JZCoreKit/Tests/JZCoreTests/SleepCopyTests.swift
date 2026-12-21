@@ -15,7 +15,6 @@ final class SleepCopyTests: XCTestCase {
         [
             ("pageTitle", SleepCopy.pageTitle),
             ("openSidebarLabel", SleepCopy.openSidebarLabel),
-            ("sleepEntryLabel", SleepCopy.sleepEntryLabel),
             ("sidebarBrand", SleepCopy.sidebarBrand),
             ("sidebarTagline", SleepCopy.sidebarTagline),
             ("sidebarEntryTitle", SleepCopy.sidebarEntryTitle),
@@ -37,9 +36,13 @@ final class SleepCopyTests: XCTestCase {
             ("soundAccessibilityLabel", SleepCopy.soundAccessibilityLabel("大雨", category: "雨")),
             ("soundAccessibilityValue(on)", SleepCopy.soundAccessibilityValue(isOn: true, level: 0.7)),
             ("soundAccessibilityValue(off)", SleepCopy.soundAccessibilityValue(isOn: false, level: 0)),
+            ("loadingLabel", SleepCopy.loadingLabel),
+            ("soundLoadingAccessibilityValue(on)", SleepCopy.soundLoadingAccessibilityValue(isOn: true)),
+            ("soundLoadingAccessibilityValue(off)", SleepCopy.soundLoadingAccessibilityValue(isOn: false)),
             ("toggleLayerLabel(on)", SleepCopy.toggleLayerLabel("大雨", isOn: true)),
             ("toggleLayerLabel(off)", SleepCopy.toggleLayerLabel("大雨", isOn: false)),
             ("mixBarPlaying", SleepCopy.mixBarPlaying(3)),
+            ("mixBarPreparing", SleepCopy.mixBarPreparing(3)),
             ("mixBarPaused", SleepCopy.mixBarPaused(2)),
             ("mixBarRetained", SleepCopy.mixBarRetained(2)),
             ("mixBarSummary", SleepCopy.mixBarSummary(["大雨", "远雷"])),
@@ -87,7 +90,6 @@ final class SleepCopyTests: XCTestCase {
 
     func testEntryAndShellCopy() {
         XCTAssertEqual(SleepCopy.pageTitle, "助眠")
-        XCTAssertEqual(SleepCopy.sleepEntryLabel, "助眠")
         XCTAssertEqual(SleepCopy.openSidebarLabel, "打开侧边栏")
         XCTAssertEqual(SleepCopy.sidebarBrand, "JZ 音乐助手")
         XCTAssertEqual(SleepCopy.sidebarTagline, "把夜里的声音调好")
@@ -140,6 +142,9 @@ final class SleepCopyTests: XCTestCase {
         XCTAssertEqual(SleepCopy.soundAccessibilityValue(isOn: false, level: 0), "关，音量 0%")
         XCTAssertEqual(SleepCopy.soundAccessibilityValue(isOn: true, level: 1), "开，音量 100%")
         XCTAssertEqual(SleepCopy.soundAccessibilityValue(isOn: true, level: 0.75), "开，音量 75%")
+        XCTAssertEqual(SleepCopy.loadingLabel, "加载中")
+        XCTAssertEqual(SleepCopy.soundLoadingAccessibilityValue(isOn: true), "开，加载中")
+        XCTAssertEqual(SleepCopy.soundLoadingAccessibilityValue(isOn: false), "关，加载中")
         XCTAssertEqual(SleepCopy.toggleLayerLabel("大雨", isOn: false), "打开 大雨")
         XCTAssertEqual(SleepCopy.toggleLayerLabel("大雨", isOn: true), "关掉 大雨")
     }
@@ -149,6 +154,8 @@ final class SleepCopyTests: XCTestCase {
     func testMixBarCopy() {
         XCTAssertEqual(SleepCopy.mixBarPlaying(3), "正在播放（3）")
         XCTAssertEqual(SleepCopy.mixBarPlaying(1), "正在播放（1）")
+        XCTAssertEqual(SleepCopy.mixBarPreparing(3), "正在加载（3）")
+        XCTAssertEqual(SleepCopy.mixBarPreparing(1), "正在加载（1）")
         XCTAssertEqual(SleepCopy.mixBarPaused(2), "已暂停（2）")
         XCTAssertEqual(SleepCopy.mixBarRetained(2), "已停止 · 2 层保留")
         XCTAssertEqual(SleepCopy.mixBarSummary(["大雨", "远雷"]), "大雨 + 远雷")

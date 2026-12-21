@@ -23,12 +23,15 @@ public extension View {
 
 /// 统一远程图片视图（FR-HOME-009 前置）：封面/头像/歌单图只走这里。
 /// 只消费 `RemoteImageLoading` 端口；不在视图里拼 URL、开网络、读文件或写存储。
+/// M8-6 T7：`urlString` 可为 http(s) 或本地封面旁车路径（`Download/Cover/...`、`file://`、绝对路径）；
+/// `onFailure` 供 `TrackArtwork` 在直读失败时降级到 `CoverResolver`（未注入时不回调、不重试）。
 @MainActor
 public struct RemoteImage: View {
     private let urlString: String?
     private let identifier: String?
     private let contentMode: ContentMode
     private let maxPixel: Int
+    private let onFailure: (() -> Void)?
 
     @Environment(\.remoteImageLoader) private var loader
     @State private var state: LoadState = .idle
@@ -37,16 +40,18 @@ public struct RemoteImage: View {
     public init(urlString: String?,
                 identifier: String? = nil,
                 contentMode: ContentMode = .fill,
-                maxPixel: Int = ImagePolicy.defaultMaxPixel) {
+                maxPixel: Int = ImagePolicy.defaultMaxPixel,
+                onFailure: (() -> Void)? = nil) {
         self.urlString = urlString
         self.identifier = identifier
         self.contentMode = contentMode
         self.maxPixel = maxPixel
+        self.onFailure = onFailure
     }
 
     public var body: some View {
         identifierApplied
-            .task(id: urlString) { await loadIfNeeded() }
+            .task(id: "\(urlString ?? "")#\(maxPixel)") { await loadIfNeeded() }
     }
 
     @ViewBuilder
@@ -84,11 +89,17 @@ public struct RemoteImage: View {
     }
 
     private func loadIfNeeded() async {
-        guard let urlString,
-              let normalized = ImagePolicy.upgradedURLString(urlString) else {
+        let raw = urlString?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !raw.isEmpty else {
             state = .idle
             return
         }
+        guard let source = ImagePolicy.source(for: raw) else {
+            state = .failed
+            if !Task.isCancelled { onFailure?() }
+            return
+        }
+        let normalized = source.urlString
         if case .loaded(_, let loadedURL) = state, loadedURL == normalized {
             return
         }
@@ -105,9 +116,11 @@ public struct RemoteImage: View {
                 state = .loaded(image, normalized)
             } else {
                 state = .failed
+                onFailure?()
             }
         case .failed:
             state = .failed
+            onFailure?()
         }
     }
 

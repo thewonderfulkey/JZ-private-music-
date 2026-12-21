@@ -128,7 +128,7 @@ struct QuickActionsRow: View {
             VStack(spacing: CGFloat(p.quickLabelTopGap)) {
                 Image(systemName: icon)
                     .font(TuningFont.font(family: .system, size: iconSize,
-                                          weight: .medium, textStyle: .body))
+                                          weight: .regular, textStyle: .body))
                     .foregroundStyle(tint)
                     .frame(height: iconHeight)
                     .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))

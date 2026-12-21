@@ -98,8 +98,8 @@ struct SettingsDownloadsSection: View {
     }
 
     private var saveLocationText: String {
-        downloads.saveLocation?.displayName
-            ?? ("JZ 音乐/" + DownloadPolicies.musicDirectory)
+        // M8-6 T4：保存位置 breadcrumb 单一生成器（与下载页头部/保存位置弹层同源；不再拼两份路径）。
+        DownloadBreadcrumb.text(for: downloads.saveLocation)
     }
 
     /// 被系统权限拦下时显示提示（引导去系统设置）；否则显示静态说明。

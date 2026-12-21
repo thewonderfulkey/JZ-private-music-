@@ -915,9 +915,9 @@ import JZCore
 import JZUI
 
 /// G26 绿样本：SidebarOverlay.swift —— R4 三个 identifier（panel/scrim/sleep.entry）+ 唯一入口；
-/// 无占位词、无第二 `sidebar.*.entry`；文案只引 SleepCopy（R8）。
+/// 无占位词、无第二 `sidebar.*.entry`；文案只引 SleepCopy（R8）；12-21 口径侧栏唯一入口（R10）。
 struct SidebarOverlay: View {
-    let onOpenSleep: () -> Void
+    let onSleep: () -> Void
     let onClose: () -> Void
 
     var body: some View {
@@ -929,7 +929,7 @@ struct SidebarOverlay: View {
                 Text(SleepCopy.sidebarBrand)
                     .accessibilityIdentifier("sidebar.brand")
                 Text(SleepCopy.sidebarTagline)
-                Button(action: onOpenSleep) {
+                Button(action: onSleep) {
                     VStack(alignment: .leading) {
                         Text(SleepCopy.sidebarEntryTitle)
                         Text(SleepCopy.sidebarEntrySubtitle)
@@ -949,26 +949,50 @@ import JZDomain
 import JZUI
 
 /// G26 绿样本：Shell/Factory/Discover 边界 —— 无占位词、无 `sidebar.*.entry`（入口只在 SidebarOverlay）；
-/// 不读 SleepCatalog；不出现文案关键词。
+/// 不读 SleepCatalog；不出现文案关键词；12-21 口径发现页无月亮/无第二入口（R10）。
 struct RootShellView: View {
     let onOpenSidebar: () -> Void
-    let onOpenSleep: () -> Void
     var body: some View {
         ZStack(alignment: .leading) {
             Text("JZ")
                 .accessibilityIdentifier("screen.discover")
             Button(action: onOpenSidebar) { Image(systemName: "line.3.horizontal") }
                 .accessibilityIdentifier("discover.sidebar.button")
-            Button(action: onOpenSleep) { Image(systemName: "moon.fill") }
-                .accessibilityIdentifier("discover.sleep.button")
         }
     }
 }
+
+/// G26 绿样本：Shell/Factory/Discover 边界（仅壳/发现页；RootViewModel 单独见 GREEN_ROOT_VIEW_MODEL）。
 
 @MainActor
 enum FeatureFactoryProbe {
     static func makeSleepModel(serving: any SleepServing, initial: SleepSnapshot) -> SleepModel {
         SleepModel(serving: serving, initial: initial)
+    }
+}
+'''
+
+GREEN_ROOT_VIEW_MODEL = r'''import Observation
+import JZCore
+
+/// G26 绿样本：RootViewModel 唯一入口形态 —— 私有 openSleep + public openSleepFromSidebar；
+/// 恰一处 `discoverPath.append(.sleep)`，无 onOpenSleep/discover.sleep（R10）。
+@MainActor
+@Observable
+public final class RootViewModel {
+    public var selectedTab: AppTab = .discover
+    public var showsSidebar: Bool = false
+    public var discoverPath: [DiscoverRoute] = []
+
+    private func openSleep() {
+        guard !discoverPath.contains(.sleep) else { return }
+        discoverPath.append(.sleep)
+    }
+
+    public func openSleepFromSidebar() {
+        showsSidebar = false
+        selectedTab = .discover
+        openSleep()
     }
 }
 '''
@@ -1305,6 +1329,7 @@ GREEN_FILES: dict[str, str] = {
     f"{FEATURES_SLEEP}/SleepModel.swift": GREEN_FEATURES_MODEL,
     f"{FEATURES_SLEEP}/SleepScreen.swift": GREEN_FEATURES_SCREEN,
     f"{FEATURES_SHELL}/SidebarOverlay.swift": GREEN_SIDEBAR,
+    f"{FEATURES_SHELL}/RootViewModel.swift": GREEN_ROOT_VIEW_MODEL,
     f"{FEATURES_SHELL}/RootShellView.swift": GREEN_SHELL_AND_FACTORY,
     f"{FEATURES}/FeatureFactory.swift": GREEN_SHELL_AND_FACTORY,
     f"{FEATURES_DISCOVER_HOME}/DiscoverScreen.swift": GREEN_SHELL_AND_FACTORY,
@@ -2203,6 +2228,61 @@ struct SleepDemoProbe: View {
 }
 '''
 
+# ---- R10：发现页唯一入口（12-21 口径） ----
+
+RED_R10_DISCOVER_MOON = r'''import SwiftUI
+
+// G26 R10 红样本：发现页月亮入口（onOpenSleep ×2 + moon.zzz + discover.sleep.button = 4）。
+struct DiscoverMoonProbe: View {
+    let onOpenSleep: () -> Void
+    var body: some View {
+        Button(action: onOpenSleep) {
+            Image(systemName: "moon.zzz.fill")
+                .accessibilityIdentifier("discover.sleep.button")
+        }
+    }
+}
+'''
+
+RED_R10_SLEEP_ENTRY_LABEL = r'''import Foundation
+
+// G26 R10 红样本：SleepCopy 复活已退役的 sleepEntryLabel（计数 1）。
+public enum SleepCopyProbe {
+    public static let sleepEntryLabel = "助眠"
+}
+'''
+
+RED_R10_SECOND_APPEND = r'''import Foundation
+
+// G26 R10 红样本：发现页探针直接写路由 + public openSleep（计数 2）。
+struct SleepEntryProbe {
+    public func openSleep() {
+        discoverPath.append(.sleep)
+    }
+}
+'''
+
+RED_R10_ROOTVM_DOUBLE_APPEND = r'''import Observation
+import JZCore
+
+// G26 R10 红样本：RootViewModel 里两次压入 .sleep（全局计数 != 1；计数 1，报第 1 行）。
+@MainActor
+@Observable
+public final class RootViewModel {
+    public var selectedTab: AppTab = .discover
+    public var showsSidebar: Bool = false
+    public var discoverPath: [DiscoverRoute] = []
+
+    private func openSleep() { discoverPath.append(.sleep) }
+
+    public func openSleepFromSidebar() {
+        showsSidebar = false
+        selectedTab = .discover
+        discoverPath.append(.sleep)
+    }
+}
+'''
+
 # ---- 逃逸无效形态 ----
 
 RED_ESC_R1 = r'''import Foundation
@@ -3091,6 +3171,35 @@ def main() -> int:
         "G26 R9", expect_count=1,
     )
 
+    # ================= R10：发现页唯一入口（12-21 老板口径） =================
+    rel = f"{FEATURES_DISCOVER_HOME}/DiscoverMoonProbe.swift"
+    _check_red(
+        failures, "R10DiscoverMoonEntry", rel, RED_R10_DISCOVER_MOON,
+        _at(rel, RED_R10_DISCOVER_MOON, "let onOpenSleep"),
+        _at(rel, RED_R10_DISCOVER_MOON, "Button(action: onOpenSleep)"),
+        _at(rel, RED_R10_DISCOVER_MOON, 'Image(systemName: "moon.zzz.fill")'),
+        _at(rel, RED_R10_DISCOVER_MOON, '"discover.sleep.button"'),
+        "G26 R10", expect_count=4,
+    )
+    rel = f"{CORE_POLICIES}/SleepCopy.swift"
+    _check_red(
+        failures, "R10SleepEntryLabel", rel, RED_R10_SLEEP_ENTRY_LABEL,
+        _at(rel, RED_R10_SLEEP_ENTRY_LABEL, "public static let sleepEntryLabel"),
+        "G26 R10", expect_count=1,
+    )
+    rel = f"{FEATURES_DISCOVER_HOME}/SleepEntryProbe.swift"
+    _check_red(
+        failures, "R10SecondEntryAppend", rel, RED_R10_SECOND_APPEND,
+        _at(rel, RED_R10_SECOND_APPEND, "public func openSleep()"),
+        _at(rel, RED_R10_SECOND_APPEND, "discoverPath.append(.sleep)"),
+        "G26 R10", expect_count=2,
+    )
+    rel = f"{FEATURES_SHELL}/RootViewModel.swift"
+    _check_red(
+        failures, "R10RootViewModelDoubleAppend", rel, RED_R10_ROOTVM_DOUBLE_APPEND,
+        f"{rel}:1: [G26]", "G26 R10", expect_count=1,
+    )
+
     # ================= 逃逸：无效形态 =================
     rel = f"{FEATURES_SLEEP}/BadCatalogEscapes.swift"
     _check_red(
@@ -3204,6 +3313,8 @@ def main() -> int:
                  f"{FEATURES_SLEEP}/SleepScreen.swift", GREEN_FEATURES_SCREEN)
     _check_green(failures, "GreenFeaturesSidebar",
                  f"{FEATURES_SHELL}/SidebarOverlay.swift", GREEN_SIDEBAR)
+    _check_green(failures, "GreenR10RootViewModel",
+                 f"{FEATURES_SHELL}/RootViewModel.swift", GREEN_ROOT_VIEW_MODEL)
     _check_green_tree(failures, "GreenFeaturesShellAndScope", {
         f"{FEATURES_SHELL}/RootShellView.swift": GREEN_SHELL_AND_FACTORY,
         f"{FEATURES}/FeatureFactory.swift": GREEN_SHELL_AND_FACTORY,
@@ -3274,7 +3385,7 @@ def main() -> int:
     print(f"✅ G26 考试全过（{STATS['red']} 组红样本 + {STATS['green']} 组绿样本 + 3 条环境断言；"
           "R1 目录唯一（Catalog 白名单 Domain/Sleep+App）；R2 源地址唯一；R3 混音/调度落点；"
           "R4 侧栏占位/入口；R5 组合/路径唯一；R6 资产存储唯一；R7 运行时不打包音频；"
-          "R8 文案唯一；R9 Demo 隔离；逃逸：同行带理由绿、裸标记/上一行/块注释/字符串内/其它闸仍红；"
+          "R8 文案唯一；R9 Demo 隔离；R10 发现页唯一入口；逃逸：同行带理由绿、裸标记/上一行/块注释/字符串内/其它闸仍红；"
           "空仓库/缺 ios-v3/根不存在 与既有闸一致）")
     return 0
 

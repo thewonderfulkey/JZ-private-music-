@@ -98,9 +98,10 @@ public final class NeteasePlaylistDetailModel {
         return DiscoverCopy.neteasePlaylistMeta(songCount: count, creator: creator)
     }
 
-    /// 「已载入 X 首 / 共 N 首」或「共 X 首」；列表还没有内容时不显示（加载/失败态不写假数字）。
+    /// 仅在「总曲数 > 已载入」时显示「已载入 X 首 / 共 N 首」；已全部载入时 hero meta 已有「N 首」，
+    /// 不再重复一行「共 N 首」（M8-6 G-6）。列表还没有内容时不显示（加载/失败态不写假数字）。
     public var loadedNote: String? {
-        guard !tracks.isEmpty else { return nil }
+        guard tracks.count > 0, tracks.count < totalSongCount else { return nil }
         return DiscoverCopy.playlistLoadedNote(loaded: tracks.count, total: totalSongCount)
     }
 

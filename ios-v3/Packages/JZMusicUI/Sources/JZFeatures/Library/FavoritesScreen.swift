@@ -176,7 +176,6 @@ public struct FavoritesScreen: View {
                             favoriteIdentifier: "favorites.row.favorite",
                             onToggleFavorite: { Task { await model.toggle(track) } },
                             onTap: { onSelect(visible, track.id) })
-                        .padding(.horizontal, Spacing.l)
                         .jzLocatedFlash(active: locator.isHighlighted(track.id))
                         .contextMenu {
                             if let downloads {

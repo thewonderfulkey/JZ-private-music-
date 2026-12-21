@@ -15,37 +15,9 @@ public enum DataCategory: String, CaseIterable, Codable, Sendable {
     public var isMustKeep: Bool { self != .playbackCache }
 }
 
-public struct PlaylistSnapshot: Codable, Equatable, Sendable {
-    public var platform: String
-    public var sourceID: String
-    public var name: String
-    public var creator: String
-    public var cover: String?
-    public var songs: [Track]
-    public var importedAt: Double
-
-    public init(platform: String, sourceID: String, name: String, creator: String,
-                cover: String?, songs: [Track], importedAt: Double) {
-        self.platform = platform
-        self.sourceID = sourceID
-        self.name = name
-        self.creator = creator
-        self.cover = cover
-        self.songs = songs
-        self.importedAt = importedAt
-    }
-
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        platform = try container.decodeIfPresent(String.self, forKey: .platform) ?? ""
-        sourceID = try container.decodeIfPresent(String.self, forKey: .sourceID) ?? ""
-        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
-        creator = try container.decodeIfPresent(String.self, forKey: .creator) ?? ""
-        cover = try container.decodeIfPresent(String.self, forKey: .cover)
-        songs = try container.decodeIfPresent([Track].self, forKey: .songs) ?? []
-        importedAt = try container.decodeIfPresent(Double.self, forKey: .importedAt) ?? 0
-    }
-}
+/// 旧名保留：`PlaylistSnapshot` 与 `ImportedPlaylist` 是**同一个类型**（IMP 更名 + alias；
+/// 迁移/心动只读口/旧测试继续按旧名引用，避免出现第二套歌单结构）。
+public typealias PlaylistSnapshot = ImportedPlaylist
 
 public struct SongFileTruth: Codable, Equatable, Sendable {
     public var title: String

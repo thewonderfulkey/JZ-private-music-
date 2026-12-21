@@ -128,11 +128,19 @@ public struct Suggestion: Identifiable, Equatable, Sendable {
     public let id: String
     public let text: String
     public let platform: MusicPlatform
+    /// 歌手副行（旧版建议项标题下的小字；缺省空串，兼容只传 title/platform 的旧调用与测试）。
+    public let artistLine: String
 
-    public init(text: String, platform: MusicPlatform) {
+    public init(text: String, platform: MusicPlatform, artistLine: String = "") {
         self.id = "\(platform.rawValue)_\(text)"
         self.text = text
         self.platform = platform
+        self.artistLine = artistLine
+    }
+
+    /// 建议项副行：显示歌手，歌名已含歌手时留空（规则唯一源 `SearchSuggestionPolicy`）。
+    public var subtitle: String {
+        SearchSuggestionPolicy.subtitle(title: text, artistLine: artistLine)
     }
 }
 

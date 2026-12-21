@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""G33 的考试：M8-6 对齐契约逐条红/绿。
+
+覆盖：行/心形/短名、首页模块/计数、搜索联想/历史/收键盘/状态行、导入 picker/先抢后解析/格式表、
+封面唯一源、歌单唯一引擎/存储/UI 边界、S2 主题/面包屑/强调色、旧架构禁词、缺锚点、无 ios-v3 跳过。
+
+用法：python tools/gates/g33_alignment_contracts_test.py
+退出码 0 = 闸的行为都对；非 0 = 闸坏了。
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+GATE = Path(__file__).resolve().with_name("g33_alignment_contracts.py")
+CORE = "ios-v3/Packages/JZCoreKit/Sources/JZCore"
+DOMAIN = "ios-v3/Packages/JZCoreKit/Sources/JZDomain"
+NETWORK = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork"
+PLATFORM = "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform"
+FEATURES = "ios-v3/Packages/JZMusicUI/Sources/JZFeatures"
+JZUI = "ios-v3/Packages/JZMusicUI/Sources/JZUI"
+APP = "ios-v3/App"
+
+ROW = f"{FEATURES}/Library/SongRow.swift"
+FAV = f"{FEATURES}/Library/FavoriteButton.swift"
+VIS = f"{CORE}/Policies/VisualPolicies.swift"
+ROWB = f"{JZUI}/RowButton.swift"
+COVERPANE = f"{FEATURES}/Player/CoverPane.swift"
+CARDS = f"{FEATURES}/Discover/Home/DiscoverCards.swift"
+SECTIONS = f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift"
+SCAFFOLD = f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift"
+CHIPS = f"{FEATURES}/Search/SearchHistoryChips.swift"
+HEADER = f"{FEATURES}/Search/SearchHeader.swift"
+SMODEL = f"{FEATURES}/Search/SearchModel.swift"
+STATUS = f"{FEATURES}/Search/SearchStatusLine.swift"
+SENGINE = f"{DOMAIN}/Search/SearchEngine.swift"
+SHEET = f"{FEATURES}/Download/ImportSheet.swift"
+PICKER = f"{PLATFORM}/DocumentPickerLive.swift"
+LIVELIB = f"{PLATFORM}/LocalLibraryLive.swift"
+POLICIES = f"{CORE}/Policies/LocalLibraryPolicies.swift"
+DROW = f"{FEATURES}/Download/DownloadRow.swift"
+DSCREEN = f"{FEATURES}/Download/DownloadsScreen.swift"
+COVER = f"{DOMAIN}/Cover/CoverResolver.swift"
+ARTWORK = f"{FEATURES}/Cover/TrackArtwork.swift"
+COVERLIVE = f"{NETWORK}/Cover/CoverResolverLive.swift"
+IMGLOADER = f"{PLATFORM}/RemoteImageLoaderLive.swift"
+PIMODEL = f"{FEATURES}/Library/PlaylistImport/PlaylistImportModel.swift"
+ADAPTER = f"{NETWORK}/PlaylistImport/QQPlaylistAdapter.swift"
+APPDISCOVER = f"{APP}/AppContainer+Discover.swift"
+MYP = f"{FEATURES}/Library/MyPlaylists/MyPlaylistsScreen.swift"
+SETTINGS = f"{FEATURES}/Settings/SettingsSectionPlayback.swift"
+DHEADER = f"{FEATURES}/Download/DownloadHeader.swift"
+DPANEL = f"{FEATURES}/Download/DownloadPanel.swift"
+DSETTINGS = f"{FEATURES}/Settings/SettingsSectionDownloadsData.swift"
+DSCREEN_MAIN = f"{FEATURES}/Discover/Home/DiscoverScreen.swift"
+DISCOVER_MINE = f"{FEATURES}/Discover/Home/DiscoverMyPlaylistsSection.swift"
+
+BASE: dict[str, str] = {
+    f"{CORE}/PlatformText.swift": "enum PlatformText { static func shortName(for track: String) -> String { track } }\n",
+    f"{CORE}/Policies/VisualPolicies.swift": """enum RowLayoutPolicy {
+    static let heartGlyphList: Double = 16
+    static let heartGlyphMini: Double = 16
+    static let heartGlyphPlayer: Double = 20
+    static let heartHitSide: Double = 44
+    static let contentHorizontalInset: Double = 20
+    static let moduleArtworkSide: Double = 46
+    static let moduleArtworkRadius: Double = 8
+    static let moduleRowHeight: Double = 60
+    static let moduleRankWidth: Double = 26
+}
+struct PlayerVisualTuning { var favoriteSize: Double = 20 }
+""",
+    f"{CORE}/Policies/LocalLibraryPolicies.swift": """enum LocalLibraryPolicies {
+    enum Import {
+        static let supportedExtensions: [String: String] = ["mp3": "mp3", "flac": "flac"]
+        static let undecodableExtensions: Set<String> = ["ape", "ogg"]
+    }
+}
+""",
+    f"{CORE}/Policies/CoverPolicies.swift": "struct CoverPolicy { static let maxExternalLookups = 2 }\n",
+    f"{CORE}/Policies/ImportPolicies.swift": "enum ImportFailureCode { case busy }\n",
+    f"{CORE}/ImportRules.swift": "enum ImportRules {}\n",
+    f"{CORE}/PlaylistImportCopy.swift": "enum PlaylistImportCopy { static let title = \"我的歌单\" }\n",
+    f"{CORE}/LocalImportCopy.swift": "enum DownloadBreadcrumb { static func text(for location: String?) -> String { \"\" } }\n",
+    f"{CORE}/LegacyLayout.swift": "enum LegacyLayout { static let importedPlaylists = \"Documents/my_playlists.json\" }\n",
+    f"{CORE}/Policies/ImagePolicies.swift": """enum ImagePolicy {
+    static func localFilePath(_ raw: String?) -> String? { raw }
+    static func source(for raw: String?) -> String? { raw }
+}
+""",
+    f"{DOMAIN}/LocalLibrary/ImportEngine.swift": """actor ImportEngine {
+    func run() async {
+        _ = source.acquire(batch)
+        _ = commitNew(tempURL: a, path: b)
+    }
+}
+""",
+    f"{DOMAIN}/Cover/CoverResolver.swift": """actor CoverResolver {
+    let k = IdentityEngine.identityKey(x)
+    let cap = CoverPolicy.maxExternalLookups
+}
+""",
+    f"{DOMAIN}/PlaylistImport/PlaylistImportEngine.swift": """actor PlaylistImportEngine: PlaylistImportServing {
+    let path = MigrationPaths.newFile(for: .importedPlaylists) ?? "Data/ImportedPlaylists.json"
+    let store = JSONFileStore(files: files)
+}
+""",
+    f"{DOMAIN}/Search/SearchEngine.swift": """actor SearchEngine {
+    let ok = SearchSuggestionPolicy.shouldSuggest(p)
+    let s = Suggestion(text: "x", artistLine: "")
+}
+""",
+    f"{PLATFORM}/DocumentPickerLive.swift": """final class DocumentPickerLive {
+    let vc = UIDocumentPickerViewController()
+    let copy = asCopy: true
+    let multi = allowsMultipleSelection = true
+}
+""",
+    f"{PLATFORM}/LocalLibraryLive.swift": """final class LocalLibraryLive {
+    let staging = stagingDirectory
+    func acquire(_ urls: [URL]) async { _ = url.startAccessingSecurityScopedResource() }
+}
+""",
+    f"{PLATFORM}/RemoteImageLoaderLive.swift": """import ImageIO
+actor RemoteImageLoaderLive { func downsample() {} }
+""",
+    f"{NETWORK}/Cover/CoverResolverLive.swift": "actor CoverResolverLive { let t = transport }\n",
+    f"{NETWORK}/Cover/NetworkCoverFetcher.swift": "struct NetworkCoverFetcher { let t = transport }\n",
+    f"{NETWORK}/PlaylistImport/QQPlaylistAdapter.swift": "struct QQPlaylistAdapter { let t = transport }\n",
+    f"{JZUI}/RowButton.swift": "struct JZRowShell { init(identifier: String) {} }\n",
+    f"{FEATURES}/Cover/TrackArtwork.swift": "struct TrackArtwork { let r: any CoverResolving; let p = CoverPolicy.allowsFallback }\n",
+    f"{FEATURES}/Library/SongRow.swift": """struct SongRow {
+    let a = PlatformText.shortName(for: track)
+    let b = TrackArtwork(track: track)
+    let c = JZRowShell(identifier: "x")
+}
+""",
+    f"{FEATURES}/Library/FavoriteButton.swift": "struct FavoriteButton { let a = RowLayoutPolicy.heartGlyphList }\n",
+    f"{FEATURES}/Player/QuickActionsRow.swift": "struct QuickActionsRow { let a = favoriteSize }\n",
+    f"{FEATURES}/Player/CoverPane.swift": """struct CoverPane {
+    let s = PlatformText.shortName(for: track)
+    let a = TrackArtwork(track: track)
+}
+""",
+    f"{FEATURES}/Player/MiniPlayerBar.swift": "struct MiniPlayerBar { let a = TrackArtwork(track: track) }\n",
+    f"{FEATURES}/Discover/Home/DiscoverCards.swift": """struct DiscoverHomeAvatarHeader {}
+struct DiscoverHomeChartRow {
+    let a = TrackArtwork(track: track)
+    let s = RowLayoutPolicy.moduleArtworkSide
+}
+""",
+    f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift": """struct DiscoverHomeModuleView {
+    let h = DiscoverHomeAvatarHeader
+    let m = DiscoverHomeMyPlaylistsSection
+    func f() { switch content { case .myPlaylists: break } }
+    func g() { buttonStyle(.jzPress) }
+}
+""",
+    f"{FEATURES}/Discover/Home/DiscoverMyPlaylistsSection.swift": "struct DiscoverHomeMyPlaylistsSection { let m: PlaylistImportModel }\n",
+    f"{FEATURES}/Discover/Home/DiscoverScreen.swift": "struct DiscoverScreen { let t = Text(DiscoverCopy.searchCapsuleHint).foregroundStyle(Palette.accent) }\n",
+    f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift": "struct DiscoverListScaffold { let a = usesVisibleOrdinalRanks; let b = countText; let c = showsPlatformChip }\n",
+    f"{FEATURES}/Search/SearchModel.swift": "final class SearchModel { let a = showsSuggestions; let b = trimmedInput }\n",
+    f"{FEATURES}/Search/SearchHeader.swift": "struct SearchHeader { func submit() { focused.wrappedValue = false } }\n",
+    f"{FEATURES}/Search/SearchHistoryChips.swift": "struct SearchHistoryChips { let f = FlowLayout() }\n",
+    f"{FEATURES}/Search/SearchStatusLine.swift": "struct SearchStatusLine { let p = PlatformText.shortName }\n",
+    f"{FEATURES}/Download/ImportSheet.swift": """struct ImportSheet {
+    let a = pickFiles
+    let b = appFolderFiles
+    let c = importFromAppFolder
+}
+""",
+    f"{FEATURES}/Download/DownloadRow.swift": "struct DownloadRow { let a = TrackArtwork(track: t); let b = JZRowButton(identifier: \"x\") }\n",
+    f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m) }\n",
+    f"{FEATURES}/Download/DownloadHeader.swift": "struct DownloadHeader { let t = DownloadBreadcrumb.text(for: loc) }\n",
+    f"{FEATURES}/Download/DownloadPanel.swift": "struct DownloadPanel { let t = DownloadBreadcrumb.text(for: loc) }\n",
+    f"{FEATURES}/Settings/SettingsSectionPlayback.swift": """struct PlaybackSettings {
+    let g = SettingsGroup(title: "外观", identifier: "x")
+    let r = SettingsSegmentedRow(title: "主题", pickerIdentifier: "x")
+}
+""",
+    f"{FEATURES}/Settings/SettingsSectionDownloadsData.swift": "struct DownloadsDataSettings { let t = DownloadBreadcrumb.text(for: loc) }\n",
+    f"{FEATURES}/Library/PlaylistImport/PlaylistImportModel.swift": """final class PlaylistImportModel {
+    let s: any PlaylistImportServing
+    let c: any ClipboardReading
+    let t = PlaylistImportCopy.title
+}
+""",
+    f"{FEATURES}/Library/PlaylistImport/PlaylistImportCard.swift": "struct PlaylistImportCard { let m: PlaylistImportModel }\n",
+    f"{FEATURES}/Library/MyPlaylists/MyPlaylistsScreen.swift": "struct MyPlaylistsScreen { let m: PlaylistImportModel }\n",
+    f"{APP}/AppContainer+PlaylistImport.swift": """extension AppContainer {
+    static func make() {
+        _ = PlaylistImportEngine(files: files, transport: transport, adapters: [])
+        _ = PlaylistImportAdapterRegistry(transport: transport)
+    }
+}
+""",
+    f"{APP}/AppContainer+Discover.swift": "extension AppContainer { let ids = [.myPlaylists] }\n",
+}
+
+
+def _write(root: Path, rel: str, text: str) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _fixture(root: Path) -> None:
+    for rel, text in BASE.items():
+        _write(root, rel, text)
+
+
+def _replace(root: Path, rel: str, old: str, new: str) -> None:
+    path = root / rel
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise SystemExit(f"夹具错误：{rel} 找不到 {old!r}")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def _append(root: Path, rel: str, extra: str) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
+
+
+def _run(root: Path) -> tuple[int, str]:
+    proc = subprocess.run([sys.executable, str(GATE), "--root", str(root)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def _case(name: str, mutate, expect_red: bool = True) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _fixture(root)
+        mutate(root)
+        code, out = _run(root)
+        if expect_red and code == 0:
+            raise SystemExit(f"✘ {name}：应红但绿了\n{out}")
+        if not expect_red and code != 0:
+            raise SystemExit(f"✘ {name}：应绿但红了\n{out}")
+
+
+def main() -> int:
+    _case("齐全（M8-6 契约全部满足）", lambda r: None, expect_red=False)
+
+    # R1 行/心形/短名/视觉参数
+    _case("R1 SongRow 回退长平台名", lambda r: _append(r, ROW, "\nlet x = ShareText.displayName(.qq)\n"))
+    _case("R1 SongRow 回退裸 RemoteImage", lambda r: _append(r, ROW, "\nlet x = RemoteImage(urlString: u)\n"))
+    _case("R1 FavoriteButton 回退 22pt Typography.title", lambda r: _append(r, FAV, "\nlet x = Typography.title\n"))
+    _case("R1 播放页心形 20→22", lambda r: _replace(r, VIS, "favoriteSize: Double = 20", "favoriteSize: Double = 22"))
+    _case("R1 CoverPane 回退长平台名", lambda r: _append(r, COVERPANE, "\nlet x = ShareText.displayName(.qq)\n"))
+    _case("R1 RowButton 删 JZRowShell", lambda r: _replace(r, ROWB, "struct JZRowShell", "struct RowShell"))
+
+    # R2 首页模块/计数
+    _case("R2 榜单模块行回退条件封面", lambda r: _append(r, CARDS, "\nif let cover = track.coverURL { }\n"))
+    _case("R2 首页丢 .myPlaylists case", lambda r: _replace(r, SECTIONS, "case .myPlaylists:", "case .other:"))
+    _case("R2 Scaffold 丢 usesVisibleOrdinalRanks", lambda r: _replace(r, SCAFFOLD, "usesVisibleOrdinalRanks", "ranksFixed"))
+
+    # R3 搜索
+    _case("R3 历史回退 LazyVGrid", lambda r: _append(r, CHIPS, "\nlet g = LazyVGrid()\n"))
+    _case("R3 提交不收键盘", lambda r: _replace(r, HEADER, "focused.wrappedValue = false", "focused.wrappedValue = true"))
+    _case("R3 SearchModel 状态行回合并", lambda r: _append(r, SMODEL, '\nlet s = "合并 2 条 · 去重 1 条"\n'))
+    _case("R3 SearchStatusLine 回合并/去重", lambda r: _append(r, STATUS, '\nlet s = "去重 2 条"\n'))
+    _case("R3 联想丢 artistLine", lambda r: _replace(r, SENGINE, 'artistLine: ""', 'platform: .qq'))
+
+    # R4 导入
+    _case("R4 ImportSheet 回退 .fileImporter", lambda r: _append(r, SHEET, "\nlet f = .fileImporter()\n"))
+    _case("R4 picker 回退 asCopy:false", lambda r: _replace(r, PICKER, "asCopy: true", "asCopy: false"))
+    _case("R4 LocalLibraryLive 丢安全作用域", lambda r: _replace(r, LIVELIB, "startAccessingSecurityScopedResource()", "read()"))
+    _case("R4 格式表回退 ape 可播", lambda r: _append(r, POLICIES, '\nlet bad = ["ape": "ape"]\n'))
+    _case("R4 DownloadRow 丢 TrackArtwork", lambda r: _replace(r, DROW, "TrackArtwork(track: t)", "Color.clear"))
+    _case("R4 下载空态丢导入 CTA", lambda r: _replace(r, DSCREEN, "downloads.empty.import", "downloads.empty"))
+
+    # R5 封面
+    _case("R5 封面解析丢 IdentityEngine", lambda r: _replace(r, COVER, "IdentityEngine.identityKey(x)", "sameTitle(x)"))
+    _case("R5 TrackArtwork 丢 CoverPolicy", lambda r: _replace(r, ARTWORK, "CoverPolicy.allowsFallback", "true"))
+    _case("R5 CoverResolverLive 另起 URLSession", lambda r: _append(r, COVERLIVE, "\nlet s = URLSession.shared\n"))
+    _case("R5 图片加载器丢下采样", lambda r: _replace(r, IMGLOADER, "func downsample()", "func fullSize()"))
+
+    # R6 歌单
+    _case("R6 歌单 UI 摸 FileManager", lambda r: _append(r, PIMODEL, "\nlet fm = FileManager.default\n"))
+    _case("R6 歌单网络适配器写 JSON", lambda r: _append(r, ADAPTER, "\nlet e = JSONEncoder()\n"))
+    _case("R6 App 层第二处构造引擎", lambda r: _append(r, APPDISCOVER, "\nlet bad = PlaylistImportEngine(files: f)\n"))
+    _case("R6 首页丢 myPlaylists 模块", lambda r: _replace(r, SECTIONS, "DiscoverHomeMyPlaylistsSection", "OtherSection"))
+    _case("R6 领域层残留旧歌单字面量", lambda r: _write(
+        r, f"{DOMAIN}/PlaylistImport/PlaylistImportModels.swift", 'let legacy = "my_playlists.json"\n'))
+    _case("R6 我的歌单页摸 FileStore", lambda r: _append(r, MYP, "\nlet f: FileStore? = nil\n"))
+
+    # R7 口径
+    _case("R7 外观行回退「外观」", lambda r: _replace(r, SETTINGS, 'SettingsSegmentedRow(title: "主题"',
+                                                       'SettingsSegmentedRow(title: "外观"'))
+    _case("R7 下载头部绕过面包屑单源", lambda r: _replace(r, DHEADER, "DownloadBreadcrumb.text(for: loc)", '"JZ 音乐/Download/Music"'))
+    _case("R7 搜索胶囊提示丢主色强调", lambda r: _replace(r, DSCREEN_MAIN, "Palette.accent", "Palette.secondaryText"))
+
+    # R8 旧架构 / 缺锚点 / 无 ios-v3 跳过
+    _case("R8 带回 MyPlaylistStore", lambda r: _write(
+        r, f"{FEATURES}/Library/LegacyStore.swift", "final class MyPlaylistStore {}\n"))
+    _case("缺锚点 SongRow", lambda r: (r / ROW).unlink())
+
+    with tempfile.TemporaryDirectory() as tmp:
+        code, out = _run(Path(tmp))
+        if code != 0:
+            raise SystemExit(f"✘ 无 ios-v3 应跳过（绿），实际红：\n{out}")
+
+    print("✅ G33 考试通过：M8-6 契约逐条红/绿、缺锚点红、无 ios-v3 跳过")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

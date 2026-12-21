@@ -27,14 +27,21 @@ final class FavoritesUITests: XCTestCase {
         XCTAssertEqual(miniHeart.label, "已收藏", "MiniPlayer 心形与播放页不一致")
 
         openFavorites()
-        XCTAssertTrue(row("favorites.row", containing: "晴天").waitForExistence(timeout: 10),
+        let favRow = row("favorites.row", containing: "晴天")
+        XCTAssertTrue(favRow.waitForExistence(timeout: 10),
                       "收藏页没有刚收藏的歌")
+        // M8-6 T1：标准行总高 80（旧版基准）；行自己清零 List inset，不再出现 72/94 两套。
+        XCTAssertEqual(favRow.frame.height, 80, accuracy: 1,
+                       "收藏页标准行总高应为 80，实际 \(favRow.frame.height)")
 
         let listHeart = app.buttons.matching(identifier: "favorites.row.favorite").firstMatch
         XCTAssertTrue(listHeart.waitForExistence(timeout: 5), "收藏页行没有心形")
         listHeart.tap()
         XCTAssertTrue(row("favorites.row", containing: "晴天").waitForNonExistence(timeout: 10),
                       "取消收藏后收藏页还有这首")
+        // 点心形只取消收藏，不应触发整行/打开播放页（M8-6 T1 JZRowShell 语义）。
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        XCTAssertFalse(app.buttons["player.close"].exists, "点收藏心形不应触发行播放/打开播放页")
         XCTAssertEqual(miniHeart.label, "收藏", "收藏页取消后 MiniPlayer 没同步")
     }
 
@@ -55,10 +62,16 @@ final class FavoritesUITests: XCTestCase {
 
         let searchRow = app.buttons["search.result.row"].firstMatch
         XCTAssertTrue(searchRow.waitForExistence(timeout: 15), "离线演示搜索没有结果")
+        // M8-6 T1：搜索结果 List 行也归一到 80（SongRow 自己清零 List inset/隐藏分隔线）。
+        XCTAssertEqual(searchRow.frame.height, 80, accuracy: 1,
+                       "搜索结果行总高应为 80，实际 \(searchRow.frame.height)")
 
         let heart = app.buttons["search.result.favorite"].firstMatch
         XCTAssertTrue(heart.waitForExistence(timeout: 5), "搜索结果行没有心形")
         setFavorite(heart, on: true)
+        // 点心形只切换收藏，不应触发搜索结果行播放/打开播放页。
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        XCTAssertFalse(app.buttons["player.close"].exists, "点搜索结果心形不应触发行播放/打开播放页")
 
         openFavorites()
         XCTAssertTrue(row("favorites.row", containing: "晴天").waitForExistence(timeout: 10),
@@ -323,6 +336,16 @@ final class FavoritesScrollMemoryUITests: XCTestCase {
                       "演示收藏未就绪（应 30 首），实际：\(count.exists ? count.label : "不存在")")
         XCTAssertTrue(app.buttons["favorites.row"].firstMatch.waitForExistence(timeout: 10),
                       "收藏行没渲染")
+
+        // M8-6 T1：30 首种子行 → 行总高/行距都是 80（收藏页 ScrollView 不再 72、List 不再 94）。
+        let favRows = app.buttons.matching(identifier: "favorites.row")
+        let firstFav = favRows.element(boundBy: 0)
+        let secondFav = favRows.element(boundBy: 1)
+        XCTAssertTrue(secondFav.waitForExistence(timeout: 8), "收藏页种子行不足 2 行")
+        XCTAssertEqual(firstFav.frame.height, 80, accuracy: 1,
+                       "收藏页标准行总高应为 80，实际 \(firstFav.frame.height)")
+        XCTAssertEqual(secondFav.frame.minY - firstFav.frame.minY, 80, accuracy: 1,
+                       "收藏页行距应为 80，实际 \(secondFav.frame.minY - firstFav.frame.minY)")
 
         guard let initialTop = topVisibleRowLabel() else {
             XCTFail("找不到可见收藏行")

@@ -697,7 +697,7 @@
 - **G30 资源门**（已落码）：`AppIcon.appiconset` 必须含 1024 PNG 且 `Contents.json` 指向、无 alpha；`LaunchScreen.storyboard` 存在、`launchScreen="YES"`、引用 `LaunchPaper`、纯纸底无 imageView；Info 有 `UILaunchStoryboardName`、无空 `UILaunchScreen`；LaunchPaper 固定浅色纸 `#FAF8F3`；pbxproj Resources 登记；缺则红。
 - **G31 调参隔离门**（已落码）：`JZ_UI_TUNING` 只在 `ios-v3/Packages/JZMusicUI/Package.swift` 的 JZUI/JZFeatures 两个 target（正式态 0 个 / 测试包态 2 个）；入口/面板/读写盘全部在 `#if JZ_UI_TUNING` 内；正式包前删 define 即关闭（不读 `ui-tuning.json`、不显入口）。**`e990a095` 已移除两处 define（正式态 0 define）**；**run #102 ipa ✅ + `TuningUITests` 正式分支通过**（136 条内；无 tuning 截图）；`ui-tuning.json` 字面量仍在二进制但正式态无 I/O（R7 允许）。
 - **G32 主色单源门**（已落码）：`AppearancePolicies` 浅色 accent = 朱砂、暗色 = 珊瑚朱，`accent == accentFill`；`AccentColor` 明暗两值与 `AppearanceTheme` 一致；`DesignTokens` 从 `AppearanceTheme.palette` 动态取色（禁旧青绿）；`RootShellView` 根 `.tint(Palette.accent)` 在位。
-- （按需）**G33 动效/触觉门**（未落码）：关键组件必须走 `PressTiming`/`MotionPolicies`/`Haptics`，不得散落魔法时长（评审后补）。
+- （按需）**G33 动效/触觉门**（原拟，未落码）：关键组件必须走 `PressTiming`/`MotionPolicies`/`Haptics`，不得散落魔法时长（评审后补）。**注：G33 编号已用于 M8-6 对齐契约门；动效/触觉门后续改按 G34 预留。**
 - **当前验证**：`python tools/gates/run_all.py` → **28 道闸 + 28 场考试全绿**（本机 2026-12-20 16:47 后实测 124.8s；`e990a095` 树复跑 111.0s）；G30/G31/G32 各自带考试。**注意**：run #85 的 `gates` 是 G30–G32 落码前的 25 闸（历史）；**run #86（build3）gates = 28 闸 + 28 考 + pbxproj + 旧线冻结 success**；本地 `run_all.py`（`3682208e` 起）为自动验；**最终 run #102（run id 50697816641；`881bdb21`）四绿**：gates ✅（28 闸 + 28 考 + pbxproj + 旧线冻结 + 篡改自检；日志含「✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）」、无 bad revision）/ logic ✅（1536/0，基线 1536）/ ipa ✅（CI 内 audit 16/16）/ simulator ✅（136/0/0；5389.0s）。**CI 加固（C1/C2/R14，`7dfb7caf`；run #102 已验证通过）**：旧线冻结假绿修（`tools/dev/check_ios_frozen.sh` 首行非注释取 BASE、`git rev-parse` 校验 commit、`git diff` 不再 `|| true`；`check_ios_frozen_selftest.sh` 轻量临时提交篡改 `ios/` 必红、干净树必绿、列出被篡改文件；`verify.sh` 与 gates job 接入）；UI 步骤加 `Test Case '.*' skipped` 红闸 + 通用 `Executed [0-9]+ tests?, with 0 failures`；`ipa` job 加 `audit_ipa_v3.py`（`build/ipa-audit.json` 入 artifact）；`min_tests=1536`；simulator timeout 140→160。
 
 ### 诚实缺口 / 未验（阶段 1 历史遗留 + 阶段 2 收尾现状）
@@ -725,3 +725,34 @@
     - **证据细节（低）**：`simulator-r98/r102/logs` 已 `-f` 补入库（各 67 png + 7 log = 74/74）；`ipa/`、`ci/*.zip` 按 `.gitignore` 不入库（记 sha256）。
     - **计数/标题（低）**：`SplashUITests` 实际 **3 条**（P3 已改 3）；`device_system_evidence.py:223` 标题仍「本轮不 bump；SettingsUITests 硬编码 2.5.0 (1)」（功能钉值已同步 `2.5.2`/`4`；M8 重跑前可校正，保留顺序/标题）。
     - **测试稳定性（低）**：run99/100/101 连续红均为测试辅助/同步；run102 首次全绿；下一轮全量再观察，若复发再收窄（非产品缺陷）。
+
+## M8-6 对齐修复（2026-12-21，v2.5.3 build 5；7 条工作流 + lead 收口）
+
+> 触发：12-21 发布群录屏 7 条反馈（助眠入口/首次加载、列表宽窄/词条、点击反馈、下载页导入、心形大小、歌单导入、无封面）+ 搜索无联想/历史大间距 + PM 未点名 Top 10 & S1–S8。
+> 方案：`docs/dev/v3-M8-6-plan.md`（v1.0 拍板）；需求：`docs/requirements/2026-12-21-歌单导入.md`；真机清单：`docs/dev/v3-M8-6-device-checklist.md`。
+> 结构口径：**一套引擎、一套行、一份歌单存储、一个封面解析**（不算旧架构回归）。
+
+| FR / 项 | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| M8-6-① 助眠入口唯一（只留侧栏，右上角无月亮；S3 强调色） | `G26 R10`（发现页禁 `onOpenSleep`/`sleepEntryLabel`/`discover.sleep*`/发现页 `moon.zzz*`；`discoverPath.append(.sleep)` 仅 RootViewModel 1 处）；`SleepUITests.testSidebarEntryOpensSleepWithoutPlaceholder`（无月亮/无 a11y 助眠）；`DiscoverUITests` 旧月亮用例移除 | 本片 `gates.txt` / `swift-test.txt`；真机 D-S01 | **有判据（自动）**；真机待重跑 |
+| M8-6-② 助眠首次点未听过声音加载慢（并行/重入/预热/加载态/计时） | `SleepEngineTests` 新增 7（三 gate 并行/首层先响、单层失败、全失败 owner 一次、恢复并行、acquire 取消不重复/不取流、预热集合/不占 owner、预热失败静默）；`SleepAssetStoreTests` 新增 5（cache-only 不标下载、离线 0 请求、失败不落盘、并发≤2、预热与点播共享 in-flight）；`SleepUITests` +2（预热/加载态）；`sleep.prepare/preset:timing` + `sleep.warmup:*` 诊断 | `evidence/v3-M8-6/`（真机）；`swift-test.txt` | **有判据（自动）**；真机首声 P95/预热命中待测 |
+| M8-6-③ 列表宽窄/词条（80 行、短平台名、单行副行、整行反馈、心形 16/16/20、B 站去胶囊、队列结构） | `VisualPoliciesTests`（RowLayoutPolicy 16/16/20、content 20、module 46/60/26、favoriteSize 20）；`FavoritesUITests`（行高 80/行距 80/点心形不播行）；`RecognizeUITests`（历史 80/版本 72 整行）；`DiscoverUITests`（首页模块行 60/46/play、B 站去「B站」胶囊、行高）；`G33 R1/R2` | 本片 `gates.txt`/`swift-test.txt`；真机 L-01–L-06 | **有判据（自动）**；模拟器/真机视觉待验 |
+| M8-6-④ 点击反馈不覆盖整词条/扩散到爱心处停止 | `JZRowShell` 整行 Button 铺满（含心形槽位），亮带 0.16s→停 0.20s→0.17s 淡出，0.30s 延迟；心形 overlay 独立命中；`FavoritesUITests` 点心形不播行；`DiscoverUITests`/`RecognizeUITests` 行高/整行反馈断言；`G33 R1` | `swift-test.txt`；真机 L-04 | **有判据（自动）**；真机亮带走查未验 |
+| M8-6-⑤ 下载页导入无法导入（UIKit picker / 先抢后解析 / 不覆盖 / 安全作用域 / 格式表 / 空态 CTA） | `ImportEngineTests` 20（外部先抢后解析、取消/回滚、同名唯一名、in-place 认领不删源、missed/overflow、读标写旁车）；`ImportPolicyTests` 5；`ImportMetadataUITests`/`DownloadsUITests`（行右列两行、空态 CTA、导入入口）；`G33 R4` | 本片 `gates.txt`/`swift-test.txt`；真机 I-01–I-07 | **有判据（自动）**；真机 picker A/B 待验 |
+| M8-6-⑥ 收藏按钮太大 | `VisualPoliciesTests`（16/16/20 + hit 44）；`FavoriteButton` 列表/迷你 16、播放页 20（`QuickActionsRow` 走 `favoriteSize`）；`G33 R1` | `swift-test.txt`；真机 L-03 | **有判据（自动）**；真机视觉待验 |
+| M8-6-⑦ 导入歌单（四平台/短链/严格身份/替换/截断/迁移/唯一存储/UI） | `PlaylistImportRulesTests` 16（链接识别/短链白名单/gcid 归一/截断/旧时间）；`PlaylistImportParserTests` 10（四家解析/分页/回退/429）；`PlaylistImportEngineTests` 17（busy/cancel/失败不落盘/替换/删除/清空/写失败不改进内存/旧迁移）；`PlaylistImportMigrationTests` 2；`QueueStarterShuffleTests` 4；`DiscoverMyPlaylistsTests` 4；`DiscoverUITests` +4（模块 D-09/详情播放搜索定位心形删除/查看全部导入刷新/清空空态）；`SettingsUITests` +2（入口计数/导入截断失败清空）；`G33 R6`；真机 P-01–P-10 | 本片 `gates.txt`/`swift-test.txt`；真机 `evidence/v3-M8-6/device/` | **有判据（自动）**；真机四平台待验 |
+| M8-6-⑧ 无封面（统一 `TrackArtwork` + 跨源严格兜底 + 下采样 + 锁屏同源） | `CoverPoliciesTests`（预算 2/并发 2/TTL/B 站禁兜底/腿顺序/身份键）；`CoverResolverTests`（网易 detail/QQ/酷狗/iTunes、严格身份、单飞/并发≤2、缓存/死链/瞬态、离线、本地旁车、不写回）；`G33 R5`；`RemoteImageLoaderLive` ImageIO 下采样 | 本片 `swift-test.txt`；真机 C-01–C-05 | **有判据（自动）**；真机封面补图/慢图待验 |
+| M8-6-⑨ 搜索无联想/历史大间距/提交不收键盘/状态行 | `SearchSuggestionPolicyTests`；`SearchStatusTextTests`；`SearchEngineTests`（门槛/上限/去重/artistLine）；`SearchFocusUITests` +2（单拉丁不出联想、结果后编辑保留结果再提交收键盘）；`G33 R3`；历史 `FlowLayout` 紧凑胶囊 | 本片 `swift-test.txt`；真机 S-01–S-04 | **有判据（自动）**；模拟器/真机视觉待验 |
+| M8-6-⑩ 计数/状态行/路径/S2 主题等 PM 未点名项 | `DiscoverListScaffold` 的 `usesVisibleOrdinalRanks`/`countText`/`showsPlatformChip`；详情页 `usesVisibleOrdinalRanks: true` + `countText` 去重复；`DownloadBreadcrumb.text` 三处共用；`SettingsSectionPlayback` 行内「主题」；`G33 R2/R7`；`DiscoverUITests`/`SettingsUITests` | 本片 `gates.txt`；真机 L-01/L-06/P-03/P-04 | **有判据（自动）**；真机视觉待验 |
+| M8-6-⑪ 旧数据边界（不删/不改旧 688 下载、252 收藏、50 最近） | `PlaylistImportMigrationTests`（旧 `my_playlists.json` 只读、新文件已存在不重导、2001→Unix）；真机预设备份 + 迁移后核对 | 真机 `evidence/v3-M8-6/device/` | **有判据（自动）**；真机待核 |
+| 新闸 G33 对齐契约门 | `tools/gates/g33_alignment_contracts.py`（R1–R8）；考试 `g33_alignment_contracts_test.py`（38 红 + 2 绿 + 1 skip）；`run_all.py` 29 闸 + 29 考 | `gates.txt` | **通过（自动）**（本机 29+29 全绿） |
+| 真机/裁判/交付 | `docs/dev/v3-M8-6-device-checklist.md`；`evidence/v3-M8-6/`（manifest/截图/录屏/日志）；独立裁判 | 真机证据包 | **待真机**（手机当前离线，需重新接入） |
+
+**M8-6 未验 / 风险（交付时如实写）**
+1. 模拟器 149 条 UI 用例与 Xcode 类型检查本机无法跑（Windows 无 Xcode）——以 CI simulator / ipa 为准；新增断言（行高 80/行距 80、B 站去胶囊、`共 N 首` 精确缺席、`screen.*` 容器/`confirmationDialog` 按钮、详情 `countText`、空下载 CTA）需首轮 CI 实证，若红按报错改。
+2. 真机 7 类现场（picker 打开/多选/40s、四平台真实导入、旧歌单 733 首迁移、助眠冷/热首声、封面补图、旧 688/252/50 数据边界、亮带/心形/搜索/歌词）全部待手机重新接入后执行；不写「已验」。
+3. 导入只做公开歌单、不登录/不碰 cookie；外部单批 200 上限（超出明确提示分批；App 内认领 5000）；ape/ogg 按旧版拒绝；读标失败仍保留导入+补全队列（老板未拍板改拒绝）；`DownloadEntry` 保存位置目录仍是旧 `.fileImporter`（与本地导入无关，未动）。
+4. 封面每首最多 2 次外部查询、全局并发 2；锁屏封面用同一 resolver/图片缓存；解析结果不回写收藏/最近/下载记录；B 站行不兜底；慢网/离线/死链按预算/TTL 降级（真机待验）。
+5. 助眠预热只写 cache、不占 owner/NowPlaying；预热会改变 D-S05/D-S08/D-S10 缓存计数，真机证据脚本需按新基线重采；`SleepAssetStore.prefetch` 复用 `playableFile`，诊断暂不区分预热/点播（低）。
+6. 旧版架构未带回：无 `MyPlaylistStore`/`CoverImageCache`/`CoverResolver.shared`/`PlaylistImport.shared`（G33 R8 守）；歌单唯一写入口 `PlaylistImportEngine`（App 仅构造一次）；`Data/ImportedPlaylists.json` 唯一存储；旧 `my_playlists.json` 只读一次。
+7. 版本/基线：v2.5.3(5)；`min_tests=1655`；UI 用例 149（原 136）；CI simulator timeout 160min（149 条预计 ~120min，若超时再抬）。

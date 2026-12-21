@@ -367,7 +367,8 @@ public enum DiscoverCopy {
     public static let biliPeriodPlaceholder = "选择期数"
     public static let biliClose = "关闭"
     public static let neteasePlaylistDismiss = "关闭这一行"
-    public static let biliSourceShort = "B站"
+    /// 兼容别名：B 站展示来源短名唯一源在 `PlatformText.bilibili`（不在此再写一份字面量）。
+    public static let biliSourceShort = PlatformText.bilibili
     /// 网易热歌整页 / 网易歌单详情 / B 站整页共用的来源后缀。
     public static let neteaseHotPageSource = "网易官方榜"
     public static let bilibiliChartSource = "Bilibili全站音乐榜"

@@ -2414,4 +2414,243 @@ final class SleepEngineTests: XCTestCase {
         XCTAssertEqual(layerIDs(snap), ["waves"])
         XCTAssertEqual(snap.timer, .none)
     }
+
+    // MARK: - 冷层并行准备（Z-2；12-21 集群）
+
+    func testApplyPresetPreparesColdLayersConcurrently() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        let ids = ["waves", "wind", "seagulls"]
+        for id in ids { await rig.assets.gateNextPlayable(SleepSoundID(id)) }
+
+        let task = Task { await rig.engine.applyPreset("seaside") }
+        let allReached = await rig.waitUntil {
+            for id in ids {
+                if !(await rig.assets.isPlayableGateReached(SleepSoundID(id))) { return false }
+            }
+            return true
+        }
+        XCTAssertTrue(allReached, "3 层冷取流必须并发启动：串行只会先到达第 1 个 gate")
+
+        // 最先放行的层应立即起播，不等慢层（首层就绪即响）。
+        await rig.assets.openPlayableGate(SleepSoundID("seagulls"))
+        let firstPlaying = await rig.waitUntil {
+            let snap = await rig.snapshot()
+            return snap.layers.first { $0.id == SleepSoundID("seagulls") }?.phase == .playing
+                && snap.phase == .playing
+        }
+        XCTAssertTrue(firstPlaying, "seagulls 放行后应立即起播，不等 waves/wind")
+        let stillPreparing = await rig.snapshot().layers
+            .filter { $0.phase == .preparing }.map(\.id.rawValue)
+        XCTAssertEqual(Set(stillPreparing), Set(["waves", "wind"]),
+                       "首层起播时其余冷层仍应是 preparing")
+
+        await rig.assets.openPlayableGate(SleepSoundID("waves"))
+        await rig.assets.openPlayableGate(SleepSoundID("wind"))
+        await task.value
+        await rig.settle()
+        let snap = await rig.snapshot()
+        XCTAssertEqual(Set(layerIDs(snap)), Set(ids))
+        XCTAssertEqual(snap.phase, .playing)
+        XCTAssertTrue(rig.diagnostics.contains("sleep.preset:timing:seaside:layers=3,"),
+                      "组合就绪应记录 sleep.preset:timing：\(rig.diagnostics.messages.filter { $0.contains("timing") })")
+        XCTAssertTrue(rig.diagnostics.contains("sleep.prepare:timing:waves:fetchMs="))
+        let owner = await rig.arbiter.owner
+        XCTAssertEqual(owner, .sleep)
+    }
+
+    func testApplyPresetOneColdLayerFailureKeepsOthersAndOwner() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        for id in ["waves", "wind", "seagulls"] {
+            await rig.assets.gateNextPlayable(SleepSoundID(id))
+        }
+        await rig.assets.failPlayable("wind", .decodeFailed)
+
+        let task = Task { await rig.engine.applyPreset("seaside") }
+        let allReached = await rig.waitUntil {
+            for id in ["waves", "wind", "seagulls"] {
+                if !(await rig.assets.isPlayableGateReached(SleepSoundID(id))) { return false }
+            }
+            return true
+        }
+        XCTAssertTrue(allReached, "单层失败场景仍应三层并发启动")
+        for id in ["waves", "wind", "seagulls"] {
+            await rig.assets.openPlayableGate(SleepSoundID(id))
+        }
+        await task.value
+        await rig.settle()
+
+        let snap = await rig.snapshot()
+        XCTAssertEqual(Set(layerIDs(snap)), Set(["waves", "seagulls"]),
+                       "单层失败只移除该层，其余层保留")
+        XCTAssertEqual(snap.phase, .playing)
+        XCTAssertTrue(rig.diagnostics.containsExact("sleep.prepare:failed:wind:source"))
+        let owner = await rig.arbiter.owner
+        XCTAssertEqual(owner, .sleep, "仍有成功层时保持 owner")
+        let releaseCalls = await rig.arbiter.releaseCalls
+        XCTAssertTrue(releaseCalls.isEmpty, "有成功层时不得 release")
+    }
+
+    func testApplyPresetAllColdLayersFailReleasesOwnerOnce() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        for id in ["waves", "wind", "seagulls"] {
+            await rig.assets.gateNextPlayable(SleepSoundID(id))
+            await rig.assets.failPlayable(SleepSoundID(id), .timeout)
+        }
+        let task = Task { await rig.engine.applyPreset("seaside") }
+        let allReached = await rig.waitUntil {
+            for id in ["waves", "wind", "seagulls"] {
+                if !(await rig.assets.isPlayableGateReached(SleepSoundID(id))) { return false }
+            }
+            return true
+        }
+        XCTAssertTrue(allReached)
+        for id in ["waves", "wind", "seagulls"] {
+            await rig.assets.openPlayableGate(SleepSoundID(id))
+        }
+        await task.value
+        await rig.settle()
+
+        let snap = await rig.snapshot()
+        XCTAssertTrue(snap.layers.isEmpty)
+        XCTAssertEqual(snap.phase, .idle)
+        let owner = await rig.arbiter.owner
+        XCTAssertNil(owner)
+        let releaseCalls = await rig.arbiter.releaseCalls
+        XCTAssertEqual(releaseCalls, [.sleep], "全失败时 owner 只释放一次")
+        XCTAssertNotNil(snap.notice, "失败应有提示（不静默）")
+    }
+
+    func testResumePlaybackPreparesColdLayersConcurrently() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        for id in ["waves", "wind"] {
+            await rig.assets.gateNextPlayable(SleepSoundID(id))
+        }
+        let first = Task { await rig.engine.toggleLayer("waves") }
+        let wavesReached = await rig.waitUntil {
+            return await rig.assets.isPlayableGateReached(SleepSoundID("waves"))
+        }
+        XCTAssertTrue(wavesReached)
+        let second = Task { await rig.engine.toggleLayer("wind") }
+        let windReached = await rig.waitUntil {
+            return await rig.assets.isPlayableGateReached(SleepSoundID("wind"))
+        }
+        XCTAssertTrue(windReached)
+
+        // 让位：取消进行中的准备，但保留 active 层（live 为空）。
+        await rig.engine.yieldToMusic()
+        await rig.assets.openPlayableGate(SleepSoundID("waves"))
+        await rig.assets.openPlayableGate(SleepSoundID("wind"))
+        await first.value
+        await second.value
+        await rig.settle()
+
+        // 再点播放恢复：两条冷层应并行重新准备（gate 断言；串行只会先到第 1 个 gate）。
+        for id in ["waves", "wind"] {
+            await rig.assets.gateNextPlayable(SleepSoundID(id))
+        }
+        let resume = Task { await rig.engine.play() }
+        let allReached = await rig.waitUntil {
+            for id in ["waves", "wind"] {
+                if !(await rig.assets.isPlayableGateReached(SleepSoundID(id))) { return false }
+            }
+            return true
+        }
+        XCTAssertTrue(allReached, "resumePlayback 应并行准备冷层：串行只会先到达第 1 个 gate")
+        await rig.assets.openPlayableGate(SleepSoundID("waves"))
+        await rig.assets.openPlayableGate(SleepSoundID("wind"))
+        await resume.value
+        await rig.settle()
+
+        let snap = await rig.snapshot()
+        XCTAssertEqual(Set(layerIDs(snap)), Set(["waves", "wind"]))
+        XCTAssertEqual(snap.phase, .playing)
+        let owner = await rig.arbiter.owner
+        XCTAssertEqual(owner, .sleep)
+    }
+
+    func testDoubleToggleDuringAcquireDoesNotDuplicateLayerOrFetch() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        await rig.arbiter.holdNextAcquire()
+
+        let first = Task { await rig.engine.toggleLayer("heavy-rain") }
+        let reached = await rig.waitUntil { await rig.arbiter.isAcquireGateReached() }
+        XCTAssertTrue(reached, "首次点击应卡在 arbiter.acquire 闸门")
+
+        // acquire await 期间再次点同一卡 = 取消；不得再进 prepare/fetch。
+        let second = Task { await rig.engine.toggleLayer("heavy-rain") }
+        await second.value
+        await rig.arbiter.releaseAcquireGate()
+        await first.value
+        await rig.settle()
+
+        let snap = await rig.snapshot()
+        XCTAssertTrue(snap.layers.isEmpty, "双击取消后不应留下层（更不得重复登记）")
+        XCTAssertEqual(snap.phase, .idle)
+        let owner = await rig.arbiter.owner
+        XCTAssertNil(owner, "acquire 迟到完成也必须释放 owner，不能泄漏")
+        let playableCalls = await rig.assets.playableCalls
+        XCTAssertTrue(playableCalls.isEmpty, "acquire 期间已取消：不得再发起取流")
+        let acquireCalls = await rig.arbiter.acquireCalls
+        XCTAssertEqual(acquireCalls, [.sleep], "取消路径不应再发起第二次 acquire")
+    }
+
+    // MARK: - 预热（Z-4；12-21 拍板：当前分类 + 6 套内置组合层；蜂窝也预热）
+
+    func testPrefetchWarmsCurrentCategoryAndBuiltInPresetsWithoutOwnerOrPhaseChange() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        let rain = Set(SleepCatalog.sounds(in: .rain).map(\.id))
+        let presetIDs = Set(SleepCatalog.builtInPresets.flatMap { $0.mix.map(\.soundID) })
+        let expected = rain.union(presetIDs)
+
+        await rig.engine.prefetch(category: .rain)
+        let calls = await rig.assets.prefetchCalls
+        XCTAssertEqual(calls.count, 1, "一次预热调用")
+        XCTAssertEqual(calls.first?.count ?? -1, expected.count, "预热集合 = 当前分类 + 6 套内置组合层去重")
+        XCTAssertEqual(Set(calls.first?.map(\.rawValue) ?? []), Set(expected.map(\.rawValue)))
+        XCTAssertTrue(rain.isSubset(of: Set(calls.first ?? [])), "当前分类全部在预热集合")
+        for preset in SleepCatalog.builtInPresets {
+            for item in preset.mix {
+                XCTAssertTrue((calls.first ?? []).contains(item.soundID),
+                              "内置组合层 \(item.soundID.rawValue) 应在预热集合")
+            }
+        }
+
+        let snap = await rig.snapshot()
+        XCTAssertTrue(snap.layers.isEmpty)
+        XCTAssertEqual(snap.phase, .idle)
+        XCTAssertNil(snap.notice)
+        let owner = await rig.arbiter.owner
+        XCTAssertNil(owner, "预热不占 owner")
+        let acquireCalls = await rig.arbiter.acquireCalls
+        XCTAssertTrue(acquireCalls.isEmpty, "预热不 acquire")
+        let releaseCalls = await rig.arbiter.releaseCalls
+        XCTAssertTrue(releaseCalls.isEmpty)
+        XCTAssertTrue(rig.diagnostics.contains("sleep.warmup:start:rain:count=\(expected.count)"))
+        XCTAssertTrue(rig.diagnostics.contains("sleep.warmup:done:rain:ok=\(expected.count),failed=0,ms="))
+    }
+
+    func testPrefetchFailureIsSilentAndDiagnosed() async {
+        let rig = await SleepTestRig()
+        await rig.start()
+        await rig.assets.failPrefetch("heavy-rain", .timeout)
+        let rain = Set(SleepCatalog.sounds(in: .rain).map(\.id))
+        let presetIDs = Set(SleepCatalog.builtInPresets.flatMap { $0.mix.map(\.soundID) })
+        let total = rain.union(presetIDs).count
+
+        await rig.engine.prefetch(category: .rain)
+        let snap = await rig.snapshot()
+        XCTAssertNil(snap.notice, "预热失败必须静默（不弹 notice）")
+        XCTAssertTrue(snap.layers.isEmpty)
+        XCTAssertEqual(snap.phase, .idle)
+        let owner = await rig.arbiter.owner
+        XCTAssertNil(owner)
+        XCTAssertTrue(rig.diagnostics.containsExact("sleep.warmup:failed:heavy-rain:timeout"))
+        XCTAssertTrue(rig.diagnostics.contains("sleep.warmup:done:rain:ok=\(total - 1),failed=1,ms="))
+    }
 }

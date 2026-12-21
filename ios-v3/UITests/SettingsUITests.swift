@@ -56,7 +56,7 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(element("screen.settings").waitForExistence(timeout: 10), "设置页没打开")
 
         var seenSwitches = Set<String>()
-        var sawPlaylistNote = false
+        var sawPlaylistEntry = false
         var sawHeartbeatSlider = false
 
         for group in groups {
@@ -82,13 +82,17 @@ final class SettingsUITests: XCTestCase {
                 XCTAssertTrue(reveal("settings.backupReadback").exists, "存储组没有读回状态行")
                 XCTAssertTrue(reveal("settings.exportFavorites").exists, "存储组没有导出收藏数据按钮")
             case "settings.section.playlist":
-                let note = reveal("settings.playlistNote")
-                XCTAssertTrue(note.exists, "歌单组没有说明行 settings.playlistNote")
-                XCTAssertTrue(note.label.contains("上线后可用"),
-                              "歌单说明文案应表示待上线，实际：\(note.label)")
-                let importEntries = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "导入歌单"))
-                XCTAssertEqual(importEntries.count, 0, "歌单组只放说明行，不应有入口按钮")
-                sawPlaylistNote = true
+                // M8-6 IMP：设置 → 歌单 → 导入歌单（唯一导入入口；占位说明行已收掉）。
+                let entry = reveal("settings.playlist.import")
+                XCTAssertTrue(entry.exists, "歌单组没有导入歌单入口 settings.playlist.import")
+                XCTAssertTrue(entry.label.contains("导入歌单"), "歌单入口标题不对：\(entry.label)")
+                XCTAssertTrue(entry.label.contains("QQ / 网易 / 酷我 / 酷狗"),
+                              "未导入时歌单入口副标题应列出支持平台，实际：\(entry.label)")
+                XCTAssertFalse(element("settings.playlistNote").exists,
+                               "歌单组不应再保留占位说明 settings.playlistNote")
+                XCTAssertFalse(hasText(containing: "上线后可用"),
+                               "歌单组不应再显示占位文案「上线后可用」")
+                sawPlaylistEntry = true
             case "settings.section.heartbeat":
                 let familiarity = reveal("settings.heartbeat.familiarity")
                 XCTAssertTrue(familiarity.exists, "心动模式组没有熟悉度文案")
@@ -174,7 +178,7 @@ final class SettingsUITests: XCTestCase {
         }
         collectSwitches(into: &seenSwitches)
 
-        XCTAssertTrue(sawPlaylistNote, "没检查到歌单说明行")
+        XCTAssertTrue(sawPlaylistEntry, "没检查到歌单导入入口")
         XCTAssertTrue(sawHeartbeatSlider, "没检查到心动模式滑杆")
         XCTAssertEqual(seenSwitches, Set(switchIdentifiers),
                        "设置页开关集合不对（只应有车载/iCloud/仅 Wi-Fi/后台下载/下载完成通知）：\(seenSwitches.sorted())")
@@ -716,6 +720,122 @@ final class SettingsUITests: XCTestCase {
         attachScreen("设置-心动-计数与恢复")
     }
 
+    // MARK: - 12. 歌单导入入口 + 导入页（M8-6 IMP）
+
+    /// 入口：有导入时副标题「已导入 N 个」；点进导入页；已导入列表/清空入口可见；返回后计数仍在。
+    func testPlaylistImportEntryShowsCountAndOpensScreen() {
+        relaunchWithPlaylistImport("1")
+        openSettings()
+
+        let entry = reveal("settings.playlist.import")
+        XCTAssertTrue(entry.exists, "歌单组没有导入歌单入口 settings.playlist.import")
+        XCTAssertTrue(waitUntil(timeout: 12) {
+            self.element("settings.playlist.import").label.contains("已导入 1 个")
+        }, "已导入 1 个时副标题应为「已导入 1 个」，实际：\(element("settings.playlist.import").label)")
+        entry.tap()
+
+        XCTAssertTrue(element("screen.playlistImport").waitForExistence(timeout: 10), "导入歌单页没打开")
+        XCTAssertTrue(element("import.playlist.input").waitForExistence(timeout: 6), "导入页没有粘贴框")
+        XCTAssertTrue(element("import.playlist.paste").exists, "导入页没有从剪贴板粘贴按钮")
+        XCTAssertTrue(element("import.playlist.submit").exists, "导入页没有导入按钮")
+        XCTAssertTrue(element("import.playlist.support").exists, "导入页没有支持范围说明")
+        XCTAssertTrue(element("import.playlist.privacy").exists, "导入页没有公开歌单/不登录说明")
+        XCTAssertTrue(element("import.playlist.listTitle").waitForExistence(timeout: 8), "导入页没有已导入区标题")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.element("import.playlist.listTitle").label.contains("已导入（1 个）")
+        }, "已导入区标题不对：\(element("import.playlist.listTitle").label)")
+        XCTAssertTrue(element(identifier: "import.playlist.row", containing: "Demo 我的歌单 001").exists,
+                      "导入页已导入列表没有 Demo 我的歌单 001")
+        XCTAssertTrue(element("import.playlist.row.delete").exists, "导入页已导入行没有删除按钮")
+        XCTAssertTrue(element("import.playlist.clear").exists, "导入页没有清空已导入按钮")
+        attachScreen("设置-导入歌单-已导入")
+        goBack()
+
+        XCTAssertTrue(element("settings.playlist.import").waitForExistence(timeout: 8), "返回后没回到设置页")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.element("settings.playlist.import").label.contains("已导入 1 个")
+        }, "返回设置后歌单入口计数不对：\(element("settings.playlist.import").label)")
+    }
+
+    /// 空态 → 输入链接 → 导入成功（截断文案如实）→ 乱文失败不落盘 → 清空二次确认 → 空态 + 设置副标题回平台列表。
+    func testPlaylistImportScreenImportsLinkShowsTruncationFailureAndClears() {
+        relaunchWithPlaylistImport("empty")
+        openSettings()
+
+        let entry = reveal("settings.playlist.import")
+        XCTAssertTrue(entry.exists, "歌单组没有导入歌单入口")
+        XCTAssertTrue(waitUntil(timeout: 12) {
+            self.element("settings.playlist.import").label.contains("QQ / 网易 / 酷我 / 酷狗")
+        }, "未导入时副标题应为平台列表，实际：\(element("settings.playlist.import").label)")
+        entry.tap()
+
+        XCTAssertTrue(element("screen.playlistImport").waitForExistence(timeout: 10), "导入歌单页没打开")
+        XCTAssertTrue(element("import.playlist.empty").waitForExistence(timeout: 8), "空列表应显示「还没有导入过歌单」")
+        XCTAssertFalse(element("import.playlist.clear").exists, "空列表不应显示清空按钮")
+
+        // 输入 QQ 截断样例（Demo 假服务：reportedTotal 1200 / 3 首 / truncated）→ 成功文案如实提示。
+        let input = element("import.playlist.input")
+        XCTAssertTrue(input.waitForExistence(timeout: 6), "导入页没有粘贴框")
+        input.tap()
+        settle(0.4)
+        input.typeText("https://y.qq.com/n/ryqq/playlist/9002")
+        settle(0.3)
+        let submit = app.buttons["import.playlist.submit"]
+        XCTAssertTrue(submit.waitForExistence(timeout: 4), "导入页没有导入按钮")
+        XCTAssertTrue(submit.isEnabled, "输入链接后导入按钮应可点")
+        submit.tap()
+
+        let success = element("import.playlist.success")
+        XCTAssertTrue(success.waitForExistence(timeout: 15), "导入后没有成功提示")
+        XCTAssertTrue(success.label.contains("Demo 大歌单 003"), "成功文案没写歌单名：\(success.label)")
+        XCTAssertTrue(success.label.contains("歌单共 1200 首"), "截断文案应写平台自报总数：\(success.label)")
+        XCTAssertTrue(success.label.contains("只导入前 3 首"), "截断应如实提示只导入前 N 首：\(success.label)")
+        XCTAssertTrue(element(identifier: "import.playlist.row", containing: "Demo 大歌单 003").waitForExistence(timeout: 10),
+                      "已导入列表没有 Demo 大歌单 003")
+        XCTAssertTrue(waitUntil(timeout: 6) {
+            self.element("import.playlist.listTitle").label.contains("已导入（1 个）")
+        }, "导入后列表标题应为「已导入（1 个）」，实际：\(element("import.playlist.listTitle").label)")
+        attachScreen("设置-导入歌单-截断成功")
+
+        // 失败：乱文 → 明确人话；整次失败不落盘（仍 1 个、旧快照不变）；成功提示清掉。
+        input.tap()
+        settle(0.3)
+        input.typeText("随便一段文字")
+        settle(0.3)
+        submit.tap()
+        let error = element("import.playlist.error")
+        XCTAssertTrue(error.waitForExistence(timeout: 10), "导入乱文后没有失败提示")
+        XCTAssertEqual(error.label, "没认出这是哪家的歌单链接（支持 QQ / 网易云 / 酷我 / 酷狗）",
+                       "失败文案应来自 FailureCopy，实际：\(error.label)")
+        XCTAssertTrue(waitUntil(timeout: 6) { !self.element("import.playlist.success").exists },
+                      "失败后上一次成功提示应清掉")
+        XCTAssertEqual(elements("import.playlist.row").count, 1, "失败不应落盘/新增歌单")
+        XCTAssertTrue(element(identifier: "import.playlist.row", containing: "Demo 大歌单 003").exists,
+                      "失败不应覆盖旧快照")
+        attachScreen("设置-导入歌单-失败不落盘")
+
+        // 清空二次确认（confirmationDialog：标题「清空 1 个已导入歌单？」→ 确认键「清空」）→ 空态。
+        let clear = app.buttons["import.playlist.clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 6), "导入页没有清空已导入按钮")
+        clear.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == %@", "清空")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8), "清空已导入歌单没有二次确认（找不到「清空」确认键）")
+        confirm.tap()
+        XCTAssertTrue(element("import.playlist.empty").waitForExistence(timeout: 10), "清空后没有回到空态")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.element("import.playlist.listTitle").label.contains("已导入（0 个）")
+        }, "清空后列表标题应为「已导入（0 个）」，实际：\(element("import.playlist.listTitle").label)")
+        XCTAssertFalse(element("import.playlist.clear").exists, "清空后不应再显示清空按钮")
+        attachScreen("设置-导入歌单-已清空")
+
+        // 返回设置：副标题回到平台列表。
+        goBack()
+        XCTAssertTrue(element("settings.playlist.import").waitForExistence(timeout: 8), "清空后返回没回到设置页")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.element("settings.playlist.import").label.contains("QQ / 网易 / 酷我 / 酷狗")
+        }, "清空后设置入口副标题应回到平台列表，实际：\(element("settings.playlist.import").label)")
+    }
+
     // MARK: - 滚动与元素
 
     private var visibleTop: CGFloat {
@@ -745,6 +865,16 @@ final class SettingsUITests: XCTestCase {
         settle(0.8)
         app.terminate()
         app.launch()
+    }
+
+    /// 以指定歌单 demo 场景（`JZ_DEMO_PLAYLIST_IMPORT`）重启 App：
+    /// `1` = 预置 1 个歌单；`empty` = 空列表；仅 DEBUG + `JZ_DEMO=1` 生效（App 层 `DemoPlaylistImport`）。
+    private func relaunchWithPlaylistImport(_ scenario: String) {
+        settle(0.6)
+        app.terminate()
+        app.launchEnvironment["JZ_DEMO_PLAYLIST_IMPORT"] = scenario
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "App 没在前台启动")
     }
 
     private func goBack() {
@@ -1011,6 +1141,16 @@ final class SettingsUITests: XCTestCase {
 
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func elements(_ identifier: String) -> [XCUIElement] {
+        app.descendants(matching: .any).matching(identifier: identifier)
+            .allElementsBoundByIndex.filter { $0.exists }
+    }
+
+    private func element(identifier: String, containing text: String) -> XCUIElement {
+        let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@", identifier, text)
+        return app.descendants(matching: .any).matching(predicate).firstMatch
     }
 
     private func settle(_ seconds: TimeInterval = 0.4) {

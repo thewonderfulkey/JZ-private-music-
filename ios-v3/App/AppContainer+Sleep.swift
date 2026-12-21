@@ -46,8 +46,9 @@ extension AppContainer {
             let demoSource = DemoSleepSource()
             source = demoSource
             mixer = DemoSleepMixer()
-            assets = DemoSleepAssetStore(scenario: scenario, source: demoSource,
-                                         diagnostics: diagnostics)
+            let demoSleepAssets = DemoSleepAssetStore(scenario: scenario, source: demoSource,
+                                                      diagnostics: diagnostics)
+            assets = DemoSleepPrefetchHook(base: demoSleepAssets)
         } else {
             let realSource = SleepSourceAdapter()
             source = realSource
@@ -97,6 +98,7 @@ extension AppContainer {
     }
 
     /// 启动前准备（仅 demo 测试钩子）：`JZ_SLEEP_RESET=1` 清 `Data/SleepPresets.json` 及其 `.bak`。
+    // 实际实现见文件末尾 `#if DEBUG` 的 `DemoSleepPrefetchHook`（预热/延迟测试开关）。
     /// 必须连 `.bak` 一起清：`JSONFileStore` 在主文件缺失时会从备份恢复，只删主文件会把已删组合「复活」。
     /// 产品/真机不认；不碰其它数据/资产/设置。
     func prepareSleepForLaunch() async {
@@ -117,3 +119,61 @@ extension AppContainer {
         #endif
     }
 }
+
+#if DEBUG
+/// 仅 demo 测试夹具（App 层，不进产品包；`DemoSleepAssetStore` 仍是唯一假资产实现）：
+/// - 默认 `prefetch` no-op：既有 UI 用例的缓存/下载断言不受影响；
+/// - `JZ_SLEEP_PREFETCH=1`：把预热映射到 Demo `playableFile`（写 cache、不写 downloads、不亮徽标），
+///   供 UI 验“进页/切分类预热命中且不标下载”；
+/// - `JZ_SLEEP_DELAY_MS=<n>`：延迟 Demo 点播取流，供 UI 验 preparing 加载文案/a11y（默认 0）。
+actor DemoSleepPrefetchHook: SleepAssetStoring {
+    private let base: DemoSleepAssetStore
+    private let prefetchEnabled: Bool
+    private let fetchDelayMs: Int
+
+    init(base: DemoSleepAssetStore,
+         environment: [String: String] = ProcessInfo.processInfo.environment) {
+        self.base = base
+        self.prefetchEnabled = environment["JZ_SLEEP_PREFETCH"] == "1"
+        self.fetchDelayMs = Int(environment["JZ_SLEEP_DELAY_MS"] ?? "") ?? 0
+    }
+
+    func status() async -> SleepAssetStatus { await base.status() }
+    func refresh() async -> SleepAssetStatus { await base.refresh() }
+    func changes() async -> AsyncStream<SleepAssetStatus> { await base.changes() }
+
+    func playableFile(for sound: SleepSound) async throws(AppFailure) -> URL {
+        if fetchDelayMs > 0 {
+            do {
+                try await Task.sleep(for: .milliseconds(fetchDelayMs))
+            } catch {
+                throw AppFailure.cancelled
+            }
+        }
+        return try await base.playableFile(for: sound)
+    }
+
+    func prefetch(_ sounds: [SleepSound]) async -> [SleepSoundID: AppFailure] {
+        guard prefetchEnabled else { return [:] }
+        var failures: [SleepSoundID: AppFailure] = [:]
+        for sound in sounds {
+            do {
+                _ = try await base.playableFile(for: sound)
+            } catch let failure as AppFailure {
+                failures[sound.id] = failure
+            } catch {
+                failures[sound.id] = .unknown("demo-prefetch")
+            }
+        }
+        return failures
+    }
+
+    func download(_ sound: SleepSound) async -> Result<Void, AppFailure> { await base.download(sound) }
+    func downloadCategory(_ category: SleepCategoryID) async -> [SleepSoundID: AppFailure] {
+        await base.downloadCategory(category)
+    }
+    func removeDownload(_ id: SleepSoundID) async { await base.removeDownload(id) }
+    func removeAllDownloads() async { await base.removeAllDownloads() }
+    func clearCache() async { await base.clearCache() }
+}
+#endif

@@ -28,16 +28,17 @@ struct DemoSearch: SearchServing {
         guard !trimmed.isEmpty else { return [] }
         return tracks
             .filter { $0.title.localizedCaseInsensitiveContains(trimmed) }
-            .map { Suggestion(text: $0.title, platform: $0.platform) }
+            .map { Suggestion(text: $0.title, platform: $0.platform, artistLine: $0.artistLine) }
     }
 }
 #endif
 
 /// `AppContainer` 的 M6 发现页装配（拆文件满足 G06 类型 ≤400 行；组合根仍唯一在 App 层）。
 extension AppContainer {
-    /// S2：D-09 全部数据 section（我的歌单依赖 IMP，未就绪不注册 loader → 不出现、不占位，登记缺口）。
+    /// M8-6：D-09 全部数据 section（含 `.myPlaylists`：最近播放后 / 最新单曲前；本地 section 每次重读、
+    /// 不写日缓存；无导入/失败由策略表隐藏 → 不出现、不占位）。
     static let discoverLoaderIDs: [DiscoverSectionID] = [
-        .banner, .artists, .recentPlays, .newReleases, .kuwoHot,
+        .banner, .artists, .recentPlays, .myPlaylists, .newReleases, .kuwoHot,
         .neteaseHot, .bilibiliChart, .playlistSquare,
     ]
 
@@ -72,12 +73,22 @@ extension AppContainer {
 
     static func makeDiscoverLoaders(loaderIDs: [DiscoverSectionID],
                                     repository: DiscoverRepository,
-                                    recent: any RecentPlayRecording) -> [DiscoverSectionLoader] {
+                                    recent: any RecentPlayRecording,
+                                    playlists: any PlaylistImportServing) -> [DiscoverSectionLoader] {
         loaderIDs.map { id in
             if id == .recentPlays {
                 return DiscoverSectionLoader(id: id) { _ in
                     let tracks = await recent.recentPlays()
                     return .success(.recentPlays(tracks))
+                }
+            }
+            if id == .myPlaylists {
+                // M8-6 IMP：本地 section，只读引擎投影（不联网、不写日缓存）；`start()` 幂等（读盘+一次性旧歌单
+                // 迁移），保证首帧读在迁移之后。引擎存储不可读时返回空 → 策略表隐藏（不造标题/占位）。
+                return DiscoverSectionLoader(id: id) { _ in
+                    await playlists.start()
+                    let summaries = await playlists.summaries()
+                    return .success(.myPlaylists(summaries))
                 }
             }
             return DiscoverSectionLoader(id: id) { force in

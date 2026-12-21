@@ -41,17 +41,28 @@ public struct SearchScreen: View {
                              focused: $focused,
                              showsLocate: model.phase == .results,
                              onLocate: { locate(proxy: proxy) })
-                content(proxy: proxy)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // B-1：联想浮层覆盖在历史/结果之上（旧版 ZStack(alignment: .top) 同款），不替换底层内容。
+                ZStack(alignment: .top) {
+                    content(proxy: proxy)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if model.showsSuggestions {
+                        SearchSuggestionsOverlay(suggestions: model.suggestions) { suggestion in
+                            focused = false
+                            model.chooseSuggestion(suggestion)
+                        }
+                        .transition(reduceMotion ? .opacity
+                                                 : .opacity.combined(with: .move(edge: .top)))
+                        .zIndex(1)
+                    }
+                }
+                .animation(reduceMotion ? .easeOut(duration: MotionPolicies.reduceMotionFade)
+                                        : .spring(response: MotionPolicies.suggestionPopResponse,
+                                                  dampingFraction: MotionPolicies.suggestionPopDamping),
+                           value: model.showsSuggestions)
             }
             .background(Palette.background.ignoresSafeArea())
             // U53：定位失败 Toast 1.8s（旧版 SongLocator.flashToast）。
             .jzToast(locator.toast)
-            // U16：联想浮层弹出/收起（旧版 0.34/0.90；Reduce Motion 只淡）。
-            .animation(reduceMotion ? .easeOut(duration: MotionPolicies.reduceMotionFade)
-                                    : .spring(response: MotionPolicies.suggestionPopResponse,
-                                              dampingFraction: MotionPolicies.suggestionPopDamping),
-                       value: model.suggestions.count)
         }
         .navigationTitle("搜索")
         .navigationBarTitleDisplayMode(.inline)
@@ -76,8 +87,6 @@ public struct SearchScreen: View {
         switch model.phase {
         case .idle:
             idleContent
-        case .typing:
-            typingContent
         case .searching:
             searchSkeleton
         case .results:
@@ -119,71 +128,12 @@ public struct SearchScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             SearchHistoryChips(history: model.history,
-                               onPick: { model.chooseHistory($0) },
+                               onPick: {
+                                   focused = false
+                                   model.chooseHistory($0)
+                               },
                                onClear: { Task { await model.clearHistory() } })
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-    }
-
-    // MARK: - 输入中：联想浮层（从框下展开；最多 8 条、高 ≤330）或提示
-
-    @ViewBuilder
-    private var typingContent: some View {
-        let items = Array(model.suggestions.prefix(SearchPagingPolicy.suggestionLimit))
-        if items.isEmpty {
-            VStack {
-                Text("输入完按「搜索」")
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.secondaryText)
-                    .accessibilityIdentifier("search.hint")
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            VStack(spacing: 0) {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(items.enumerated()), id: \.offset) { index, suggestion in
-                            Button {
-                                model.chooseHistory(suggestion.text)
-                            } label: {
-                                HStack(spacing: Spacing.s) {
-                                    Image(systemName: "magnifyingglass")
-                                        .font(Typography.caption)
-                                        .foregroundStyle(Palette.secondaryText)
-                                        .accessibilityHidden(true)
-                                    Text(suggestion.text)
-                                        .font(Typography.body)
-                                        .foregroundStyle(Palette.primaryText)
-                                        .lineLimit(1)
-                                    Spacer(minLength: 0)
-                                }
-                                .padding(.horizontal, Spacing.m)
-                                .frame(minHeight: SearchLayout.rowHeight)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.jzPress)
-                            .accessibilityHint("用这个词搜索")
-                            .accessibilityIdentifier("search.suggestion")
-                            if index < items.count - 1 {
-                                Divider()
-                                    .padding(.leading, Spacing.m)
-                            }
-                        }
-                    }
-                }
-                .scrollIndicators(.hidden)
-                .frame(maxHeight: SearchLayout.suggestionMaxHeight)
-                .accessibilityIdentifier("search.suggestions")
-            }
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
-                .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
-            .shadow(color: Color.black.opacity(0.10), radius: 10, y: 4)
-            .padding(.horizontal, Spacing.m)
-            .padding(.top, Spacing.xs)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
         }
     }
 
@@ -238,6 +188,10 @@ public struct SearchScreen: View {
                                 .accessibilityIdentifier("search.result.download")
                         }
                     }
+                    // T1 行契约（总高 80 / inset 20 / 整行亮带）：在 Search 的 List 行上显式清零 List 默认 inset
+                    // 并隐藏系统分隔线，避免外层 `.contextMenu`/`.id` 包一层后行被撑高（不改 SongRow 自身）。
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
                     .id(row.id.key)
                 }
                 if model.canLoadMore {
@@ -252,7 +206,7 @@ public struct SearchScreen: View {
                         .accessibilityIdentifier("search.end")
                 }
             } header: {
-                SearchStatusLine(text: model.statusText)
+                SearchStatusLine(statuses: model.statuses, fallbackTotal: model.rows.count)
             }
         }
         .listStyle(.plain)

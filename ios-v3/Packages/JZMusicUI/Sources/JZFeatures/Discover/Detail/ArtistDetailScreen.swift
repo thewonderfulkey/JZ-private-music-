@@ -37,6 +37,11 @@ public struct ArtistDetailScreen: View {
             favorites: favorites,
             player: player,
             origin: .artist,
+            // 歌手页 header 已有总曲数、底部已有「已显示 X / 总数」：未筛选不再重复「共 20 首」；
+            // 本页搜索时显示筛选后计数。
+            countText: { shown, total, filtering in
+                filtering ? DiscoverCopy.listCount(shown: shown, total: total) : nil
+            },
             footer: AnyView(footer),
             onRetry: { Task { await model.retry() } },
             onRefresh: { await model.refresh() }

@@ -40,6 +40,8 @@ public struct BiliChartScreen: View {
             player: player,
             origin: .chart,
             identifierPrefix: "discover.bili",
+            // M8-6 T1：B 站整页保留 v3 心形+热度，但去平台胶囊（标题可用宽不再被挤到 ~104pt）。
+            showsPlatformChip: false,
             rowTrailingText: { track in
                 model.heatByTrack[track.id].map(DiscoverCopy.biliHeatText)
             },

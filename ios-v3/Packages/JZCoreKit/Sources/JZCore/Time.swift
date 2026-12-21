@@ -49,6 +49,16 @@ public enum TimeBudget {
     public static let discoverRequest = Duration.seconds(20)
     /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
     public static let sleepAsset = Duration.seconds(30)
+    /// 歌单导入（IMP）：短链展开一次 GET；只跟白名单短链，403/429 立即停。
+    public static let playlistLinkResolve = Duration.seconds(10)
+    /// 歌单导入：元信息/首包（QQ 单包、网易详情、酷我首屏、酷狗 H5/info）。
+    public static let playlistMetadata = Duration.seconds(15)
+    /// 歌单导入：单页曲目（酷我/酷狗每页 100；酷狗 gcid H5 实测 5.4s，留余量）。
+    public static let playlistPage = Duration.seconds(15)
+    /// 歌单导入：网易 `api/song/detail` 每批 200 个 id（旧实测约 4s/620KB，留余量）。
+    public static let playlistSongBatch = Duration.seconds(15)
+    /// 歌单导入：单次导入总预算（从点导入到保存；各步 deadline 均被它封顶）。
+    public static let playlistImportTotal = Duration.seconds(60)
 }
 
 public extension Duration {

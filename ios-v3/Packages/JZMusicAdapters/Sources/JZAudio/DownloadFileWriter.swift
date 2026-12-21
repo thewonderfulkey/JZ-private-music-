@@ -7,7 +7,7 @@ import JZDomain
 /// 默认目录 `Documents/Download/Music`；自选目录用 security-scoped bookmark 存在 `SettingsStore`，
 /// 解析失败回默认并记诊断（不把用户卡在坏书签上）。路径约定：`/` 开头是绝对路径，
 /// 否则相对 Documents（迁移后的旧记录也是这个基准，见 `LegacyLayout.containerRelativePath`）。
-public actor DownloadFileWriter: DownloadFilePort {
+public actor DownloadFileWriter: ImportFilePorting {
     private struct DirectoryState {
         let url: URL
         let storagePath: String
@@ -57,6 +57,48 @@ public actor DownloadFileWriter: DownloadFilePort {
             diagnostics?.record("download.adopt-failed", level: .error)
             throw Self.map(error, tag: "download-adopt")
         }
+    }
+
+    /// 导入专用：落新文件；目标已存在 → 显式冲突（不删除、不覆盖）。
+    /// 下载引擎仍走 `adopt`（重下覆盖语义不变），导入不共用覆盖路径。
+    public func commitNew(tempURL: URL, path: String) async throws(AppFailure) -> String {
+        let target = fileURL(for: path)
+        let manager = FileManager.default
+        if manager.fileExists(atPath: target.path) {
+            throw AppFailure.unknown("destination-exists")
+        }
+        do {
+            try manager.createDirectory(at: target.deletingLastPathComponent(),
+                                        withIntermediateDirectories: true)
+            if manager.fileExists(atPath: target.path) {
+                throw AppFailure.unknown("destination-exists")
+            }
+            do {
+                try manager.moveItem(at: tempURL, to: target)
+            } catch {
+                if manager.fileExists(atPath: target.path) {
+                    throw AppFailure.unknown("destination-exists")
+                }
+                try manager.copyItem(at: tempURL, to: target)
+                removeTemporaryFile(tempURL)
+            }
+            return path
+        } catch let failure as AppFailure {
+            throw failure
+        } catch {
+            diagnostics?.record("download.commit-new-failed", level: .error)
+            throw Self.map(error, tag: "download-commit")
+        }
+    }
+
+    /// 读旁车/已有文件（就地认领保留旧歌词用）。
+    public func read(at path: String) async -> Data? {
+        try? Data(contentsOf: fileURL(for: path))
+    }
+
+    /// Documents 根目录（JZDomain 的路径解析经此端口拿，不硬编码 Apple-only API）。
+    public func baseDirectoryURL() async -> URL {
+        documentsDirectory
     }
 
     public func write(_ data: Data, path: String) async throws(AppFailure) -> String {

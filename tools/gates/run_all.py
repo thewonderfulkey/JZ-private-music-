@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0 静态闸总入口：依次跑 28 道闸 + 28 场考试，全绿才 exit 0。
+"""M0 静态闸总入口：依次跑 29 道闸 + 29 场考试，全绿才 exit 0。
 
 每道闸的规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。
 本脚本只做调度（子进程 + sys.executable），不自己实现任何规则。
@@ -50,6 +50,8 @@ GATES = (
     ("G30", "UI 资源门（图标/启动屏/Info）", "g30_ui_assets.py"),
     ("G31", "调参隔离门（JZ_UI_TUNING）", "g31_tuning_isolation.py"),
     ("G32", "主色单源门（朱砂/AccentColor/根tint）", "g32_accent_single_source.py"),
+    # M8-6 对齐契约门：行/搜索/导入/封面/歌单/旧架构（老板 2026-12-21 逐项对齐那 7 条 + PM 未点名项）。
+    ("G33", "M8-6 对齐契约门（行/搜索/导入/封面/歌单）", "g33_alignment_contracts.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -80,6 +82,7 @@ TESTS = (
     ("G30", "G30 考试", "g30_ui_assets_test.py"),
     ("G31", "G31 考试", "g31_tuning_isolation_test.py"),
     ("G32", "G32 考试", "g32_accent_single_source_test.py"),
+    ("G33", "G33 考试", "g33_alignment_contracts_test.py"),
 )
 
 

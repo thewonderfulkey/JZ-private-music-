@@ -11,6 +11,8 @@ struct DiscoverHomeModuleView: View {
     let favorites: FavoriteModel
     let recent: any RecentPlayRecording
     let repository: DiscoverRepository
+    /// M8-6 IMP：我的歌单模块/整页/详情共用的唯一视图模型（App 组合根注入）。
+    let playlistImport: PlaylistImportModel
     let onRecentCleared: () -> Void
 
     var body: some View {
@@ -29,6 +31,12 @@ struct DiscoverHomeModuleView: View {
         case .recentPlays(let tracks):
             DiscoverHomeRecentSection(tracks: tracks, player: player, favorites: favorites, recent: recent,
                                       onCleared: onRecentCleared)
+        case .myPlaylists(let summaries):
+            // M8-6 IMP：仅非空出现（显隐由策略表决定）；点卡进详情、查看全部进我的歌单整页。
+            DiscoverHomeMyPlaylistsSection(summaries: summaries,
+                                           playlistImport: playlistImport,
+                                           player: player,
+                                           favorites: favorites)
         case .newReleases(let releases):
             DiscoverHomeNewReleasesSection(releases: releases, repository: repository,
                                            player: player, favorites: favorites)
@@ -174,14 +182,18 @@ struct DiscoverHomeNewReleasesSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            DiscoverHomeHeader(title: DiscoverCopy.newReleasesTitle,
-                               meta: DiscoverCopy.newReleasesSource,
-                               viewAllIdentifier: "discover.viewAll.newReleases") {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            // 旧版：标题前 3 个 22pt 叠放圆头像 + 标题 + 同行「每日更新」+ 查看全部。
+            DiscoverHomeAvatarHeader(title: DiscoverCopy.newReleasesTitle,
+                                     meta: "每日更新",
+                                     coverTracks: shownTracks,
+                                     viewAllIdentifier: "discover.viewAll.newReleases") {
                 NewSongsScreen(repository: repository, player: player, favorites: favorites)
             }
             ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: Spacing.m) {
+                // M8-6 T6 交接：`testLatestSongsShowDateDescendingOrder` 断言 12 张 `discover.new.card`
+                // 全部在树里；`LazyHStack` 会只实例化可见卡 → 保持 `HStack`（T1 约定）。
+                HStack(alignment: .top, spacing: Spacing.s) {
                     ForEach(shown) { release in
                         Button {
                             Task {
@@ -192,7 +204,7 @@ struct DiscoverHomeNewReleasesSection: View {
                         } label: {
                             DiscoverHomeNewReleaseCard(release: release)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.jzPressSubtle)
                         .accessibilityIdentifier("discover.new.card")
                         .accessibilityLabel(
                             "\(DiscoverCopy.newBadge)，\(release.track.title)，\(release.track.artistLine)"
@@ -200,6 +212,7 @@ struct DiscoverHomeNewReleasesSection: View {
                     }
                 }
                 .padding(.horizontal, Spacing.l)
+                .padding(.vertical, 2)
             }
             .scrollIndicators(.never)
         }
@@ -269,7 +282,8 @@ struct DiscoverHomeChartSection<Destination: View>: View {
         } label: {
             DiscoverHomeChartRow(rank: index + 1, track: track)
         }
-        .buttonStyle(.plain)
+        // 旧版模块行是整行 `.press`（0.95/0.78）；新版本无反馈（M8-6 T1 恢复）。
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(rowIdentifier)
         .accessibilityLabel(DiscoverCopy.chartRowLabel(rank: index + 1,
                                                        title: track.title,

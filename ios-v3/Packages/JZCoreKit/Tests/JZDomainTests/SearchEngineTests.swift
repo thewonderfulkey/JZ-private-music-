@@ -401,4 +401,57 @@ final class SearchEngineTests: XCTestCase {
         let blank = await engine.suggest("   ")
         XCTAssertTrue(blank.isEmpty)
     }
+
+    /// S-1：单拉丁字符不请求联想；两拉丁/CJK 才请求（旧版 `SearchSuggestRules.shouldSuggest`）。
+    func testSuggestRespectsMinimumInputAndSkipsRequests() async {
+        let recorder = CallRecorder()
+        let adapter = StubAdapter(platform: .qq,
+                                  candidates: [makeCandidate(.qq, id: "q_1", title: "晴天")],
+                                  recorder: recorder)
+        let engine = SearchEngine(adapters: [adapter])
+
+        let single = await engine.suggest("x")
+        XCTAssertTrue(single.isEmpty, "单拉丁字符不应联想")
+        let callsAfterSingle = await recorder.callCount()
+        XCTAssertEqual(callsAfterSingle, 0, "单拉丁字符不应发起联想请求")
+
+        let blank = await engine.suggest("   ")
+        XCTAssertTrue(blank.isEmpty)
+        let callsAfterBlank = await recorder.callCount()
+        XCTAssertEqual(callsAfterBlank, 0, "空白不应发起联想请求")
+
+        let latin = await engine.suggest("xy")
+        XCTAssertEqual(latin.map(\.text), ["晴天"], "两拉丁字符应发起联想")
+        let callsAfterLatin = await recorder.callCount()
+        XCTAssertEqual(callsAfterLatin, 1)
+
+        let cjk = await engine.suggest("晴")
+        XCTAssertEqual(cjk.map(\.text), ["晴天"], "单 CJK 字符应发起联想")
+        let callsAfterCJK = await recorder.callCount()
+        XCTAssertEqual(callsAfterCJK, 2)
+    }
+
+    /// 建议项带歌手副行（旧调用 `Suggestion(text:platform:)` 仍兼容，默认空副行）。
+    func testSuggestionCarriesArtistLineAndKeepsLegacyInit() async {
+        let adapters: [any SearchAdapting] = [
+            StubAdapter(platform: .qq, candidates: [
+                makeCandidate(.qq, id: "q_1", title: "晴天", artists: ["周杰伦"]),
+                makeCandidate(.qq, id: "q_2", title: "合唱", artists: ["A", "B"]),
+                makeCandidate(.qq, id: "q_3", title: "无歌手", artists: []),
+            ]),
+        ]
+        let engine = SearchEngine(adapters: adapters)
+        let suggestions = await engine.suggest("晴")
+        let byTitle = Dictionary(uniqueKeysWithValues: suggestions.map { ($0.text, $0) })
+        XCTAssertEqual(byTitle["晴天"]?.artistLine, "周杰伦")
+        XCTAssertEqual(byTitle["晴天"]?.subtitle, "周杰伦")
+        XCTAssertEqual(byTitle["合唱"]?.artistLine, "A/B")
+        XCTAssertEqual(byTitle["无歌手"]?.artistLine, "")
+        XCTAssertEqual(byTitle["无歌手"]?.subtitle, "")
+
+        let legacy = Suggestion(text: "旧调用", platform: .netease)
+        XCTAssertEqual(legacy.artistLine, "")
+        XCTAssertEqual(legacy.subtitle, "")
+        XCTAssertEqual(legacy.id, "netease_旧调用")
+    }
 }

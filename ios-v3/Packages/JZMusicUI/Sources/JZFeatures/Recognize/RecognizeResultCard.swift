@@ -15,7 +15,6 @@ struct RecognizeResultCard: View {
     private var title: String { result.main?.title ?? result.heard.title }
     private var artist: String { result.main?.artistLine ?? result.heard.artistLine }
     private var album: String { result.main?.album ?? result.heard.album }
-    private var coverURL: String? { result.main?.coverURL }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -45,26 +44,32 @@ struct RecognizeResultCard: View {
         .accessibilityIdentifier("recognize.result.card")
     }
 
-    // MARK: - 封面（U61：64 / 圆角 8；无封面时纸底占位 + 音符，不在 surface 卡片上隐形）
+    // MARK: - 封面（U61：64 / 圆角 8；T7 `TrackArtwork` 统一固定槽位/兜底；无 main 时纸底占位 + 音符）
 
+    @ViewBuilder
     private var artwork: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
-                .fill(Palette.background)
-            if let coverURL = self.coverURL, !coverURL.isEmpty {
-                RemoteImage(urlString: coverURL, contentMode: .fill)
-            } else {
+        if let track = result.main {
+            TrackArtwork(track: track,
+                         side: RecognizeCardStyle.artworkSide,
+                         cornerRadius: Radius.artwork)
+                .overlay(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                    .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
+                .accessibilityHidden(true)
+        } else {
+            ZStack {
+                RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                    .fill(Palette.background)
                 Image(systemName: "music.note")
                     .font(Typography.sectionTitle)
                     .foregroundStyle(Palette.secondaryText)
             }
+            .frame(width: RecognizeCardStyle.artworkSide,
+                   height: RecognizeCardStyle.artworkSide)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
+                .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
+            .accessibilityHidden(true)
         }
-        .frame(width: RecognizeCardStyle.artworkSide,
-               height: RecognizeCardStyle.artworkSide)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
-            .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
-        .accessibilityHidden(true)
     }
 
     // MARK: - 文本：标题 + 徽标 + 歌手 + 专辑（空则不显示）

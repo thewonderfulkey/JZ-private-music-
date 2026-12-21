@@ -139,113 +139,7 @@ public struct CompletionStatus: Equatable, Sendable {
     public var isIdle: Bool { pending == 0 && processing == 0 }
 }
 
-/// 导入候选（App 目录浏览用；文件选择器直接给 URL）。
-public struct LocalImportCandidate: Equatable, Sendable, Identifiable {
-    public let url: URL
-    public let fileName: String
-    public let bytes: Int64
-    public let container: AudioContainer
-
-    public var id: String { url.path }
-
-    public init(url: URL, fileName: String, bytes: Int64, container: AudioContainer) {
-        self.url = url
-        self.fileName = fileName
-        self.bytes = bytes
-        self.container = container
-    }
-}
-
-/// 已拷进暂存目录的文件（取消/失败清暂存，正式目录不残留，FR-LIB-001）。
-public struct StagedImport: Equatable, Sendable, Identifiable {
-    public let url: URL
-    public let fileName: String
-    public let bytes: Int64
-    public let container: AudioContainer
-
-    public var id: String { url.path }
-
-    public init(url: URL, fileName: String, bytes: Int64, container: AudioContainer) {
-        self.url = url
-        self.fileName = fileName
-        self.bytes = bytes
-        self.container = container
-    }
-}
-
-public struct ImportProgress: Equatable, Sendable {
-    public let finished: Int
-    public let total: Int
-    public let currentFileName: String?
-
-    public init(finished: Int, total: Int, currentFileName: String? = nil) {
-        self.finished = finished
-        self.total = total
-        self.currentFileName = currentFileName
-    }
-
-    public var fraction: Double {
-        guard total > 0 else { return 0 }
-        return min(1, Double(finished) / Double(total))
-    }
-}
-
-public enum ImportFailureReason: String, Sendable, Equatable {
-    case unsupportedType
-    case tooLarge
-    case unreadable
-    case storageFailed
-    case duplicate
-
-    public var displayName: String {
-        switch self {
-        case .unsupportedType: return "不支持的格式"
-        case .tooLarge: return "文件太大"
-        case .unreadable: return "读不了这个文件"
-        case .storageFailed: return "存不进 App 目录"
-        case .duplicate: return "已经在列表里"
-        }
-    }
-}
-
-public struct ImportFailure: Equatable, Sendable {
-    public let fileName: String
-    public let reason: ImportFailureReason
-
-    public init(fileName: String, reason: ImportFailureReason) {
-        self.fileName = fileName
-        self.reason = reason
-    }
-}
-
-public struct ImportReport: Equatable, Sendable {
-    public let importedIDs: [DownloadID]
-    public let duplicates: [String]
-    public let failures: [ImportFailure]
-    public let cancelled: Bool
-
-    public init(importedIDs: [DownloadID] = [], duplicates: [String] = [],
-                failures: [ImportFailure] = [], cancelled: Bool = false) {
-        self.importedIDs = importedIDs
-        self.duplicates = duplicates
-        self.failures = failures
-        self.cancelled = cancelled
-    }
-
-    public var importedCount: Int { importedIDs.count }
-
-    public var summary: String {
-        if cancelled {
-            return "已取消（导入完成 \(importedCount) 首）"
-        }
-        var parts: [String] = []
-        if importedCount > 0 { parts.append("导入 \(importedCount) 首") }
-        if !duplicates.isEmpty { parts.append("跳过重复 \(duplicates.count) 首") }
-        if !failures.isEmpty { parts.append("失败 \(failures.count) 首") }
-        return parts.isEmpty ? "没有可导入的文件" : parts.joined(separator: "，")
-    }
-}
-
+/// 导入来源：外部系统选择器 vs App 内已有文件（就地认领）。
 public struct WritebackProgress: Equatable, Sendable {
     public let finished: Int
     public let total: Int
@@ -353,15 +247,6 @@ public struct StorageAuditReport: Equatable, Sendable {
 
 // MARK: - 端口
 
-/// 导入源（文件选择器给的 URL / App 目录浏览 / 拷进暂存）。
-public protocol LocalImportSourceing: Sendable {
-    func appFolderAudioFiles() async -> [LocalImportCandidate]
-    func stage(_ url: URL) async throws(AppFailure) -> StagedImport
-    func discardStaged(_ staged: StagedImport) async
-    func clearStagingArea() async
-}
-
-/// 读标签（平台层：AVFoundation/文件头解析；缺字段返回 nil，不猜）。
 public protocol TagReadingPort: Sendable {
     func facts(atPath path: String) async -> LocalFileFacts?
     /// 从文件里取封面字节（JPEG/PNG）；没有就 nil。导入时存旁车用（FR-LIB-002）。
@@ -443,7 +328,12 @@ public protocol LocalLibraryServing: Sendable {
     // 导入
     func start() async
     func appFolderAudioFiles() async -> [LocalImportCandidate]
+    /// 外部选择器（唯一外部文件获取路径；UIKit `asCopy:true` 由 Platform 的 `FilePicking` 实现）。
+    func pickFiles() async -> FilePickOutcome
+    /// 外部 URL 导入（先抢进 staging 再解析；一次最多 `maxFilesPerBatch`）。
     func importFiles(_ urls: [URL]) async -> ImportReport
+    /// App 内已有文件就地认领（不复制/不改名/不删源；只登记未认领）。
+    func claimAppFolderFiles(_ candidates: [LocalImportCandidate]) async -> ImportReport
     func importProgress() async -> AsyncStream<ImportProgress>
     func cancelImport() async
 

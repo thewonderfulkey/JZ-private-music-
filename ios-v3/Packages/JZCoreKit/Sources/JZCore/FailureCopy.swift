@@ -91,7 +91,36 @@ public enum FailureCopy {
             return "服务器暂时没响应，稍后重试"
         case .unknown(let code):
             if code == BiliSeedFailure.unresolved { return "没搜到这首歌的原曲，稍后再试" }
+            if let importMessage = playlistImportMessage(for: code) { return importMessage }
             return "出了点问题，重试一次"
+        }
+    }
+
+    // MARK: - 歌单导入（IMP；错误码 → 人话唯一路由）
+
+    /// `ImportFailureCode`/`AppFailure.unknown` → 用户可读文案；未知码返 nil（落回通用文案）。
+    public static func playlistImportMessage(for code: String) -> String? {
+        switch code {
+        case ImportFailureCode.linkUnrecognized:
+            return "没认出这是哪家的歌单链接（支持 QQ / 网易云 / 酷我 / 酷狗）"
+        case ImportFailureCode.shortLinkUnresolved:
+            return "这个短链没跳到可识别的歌单页，复制浏览器打开后的长链接再试"
+        case ImportFailureCode.platformUnsupported:
+            return "暂不支持这个平台的歌单"
+        case ImportFailureCode.unavailable:
+            return "这个歌单打不开（可能是私密歌单，或链接已失效）"
+        case ImportFailureCode.empty:
+            return "歌单里没读到歌曲（可能是私密歌单，或链接已失效）"
+        case ImportFailureCode.gcidUnresolved:
+            return "这个酷狗歌单链接解析不出歌单 id（可能已失效）"
+        case ImportFailureCode.busy:
+            return "正在导入另一个歌单，稍等一下"
+        case ImportFailureCode.storeUnreadable:
+            return "本地歌单数据没读出来，请稍后再试或重新导入"
+        case ImportFailureCode.rateLimited:
+            return "平台暂时限制了请求，过一会儿再试"
+        default:
+            return nil
         }
     }
 

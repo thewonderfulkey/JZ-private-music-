@@ -146,6 +146,10 @@ final class RecognizeUITests: XCTestCase {
             XCTAssertTrue(reveal("recognize.other.row.\(index)").waitForExistence(timeout: 8),
                           "其它版本缺少第 \(index + 1) 行")
         }
+        // M8-6 T1：其它版本整行 72pt 反馈容器（徽标/时长在亮带范围内；旧版 versionRow 72）。
+        let versionRow0 = reveal("recognize.other.row.0")
+        XCTAssertEqual(versionRow0.frame.height, 72, accuracy: 1,
+                       "其它版本行整行反馈容器高度应为 72，实际 \(versionRow0.frame.height)")
         let firstBadge = reveal("recognize.other.badge.0")
         XCTAssertTrue(firstBadge.exists, "片段行应有形态徽标")
         XCTAssertEqual(firstBadge.label, "片段", "片段行徽标不对：\(firstBadge.label)")
@@ -467,6 +471,9 @@ final class RecognizeUITests: XCTestCase {
         XCTAssertTrue(historyRow.waitForExistence(timeout: 10), "结果后「最近识过」没有新记录")
         XCTAssertEqual(titlePart(of: historyRow.label), "Demo 识曲 原唱",
                        "历史第 1 行应是刚识别的主结果，实际：\(historyRow.label)")
+        // M8-6 T1：最近识过复用标准 SongRow，总高 80（旧版基准）。
+        XCTAssertEqual(historyRow.frame.height, 80, accuracy: 1,
+                       "最近识过标准行总高应为 80，实际 \(historyRow.frame.height)")
         XCTAssertFalse(element("recognize.history.empty").exists, "有历史时不应显示空态")
         attachScreen("识曲-历史")
 

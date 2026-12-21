@@ -3,7 +3,7 @@ import JZCore
 
 /// 行点击「全局只留最后一次」调度（旧版 `AppRouter.RowTap.pending` 同款）：
 /// 0.30s 延迟窗口内先点 A 再点 B，A 的待执行动作被取消，只执行 B（跨行也取消，不只是同一行）。
-/// `JZRowButton` 与下载行状态条/勾选圈等「同一行的其它命中区」共用，保证整行行为一致。
+/// `JZRowShell` / `JZRowButton` 与下载行状态条/勾选圈等「同一行的其它命中区」共用，保证整行行为一致。
 @MainActor
 public enum JZRowActionGate {
     private static var pending: Task<Void, Never>?
@@ -23,18 +23,23 @@ public enum JZRowActionGate {
     }
 }
 
-/// 列表行统一点击反馈（旧版 TapFlashBand + RowTap 0.30s）：
-/// - 点行松手后：主文字色 18% 的亮带从 52% 宽铺到 100%（0.16s），停一拍后 0.17s 淡出；
-/// - 真正动作（起播/开页）延后 0.30s，让高亮先被看见；**跨行连点也只执行最后一次**（`JZRowActionGate`）；
+/// 列表行统一点击反馈壳（旧版 TapFlashBand + RowTap 0.30s；M8-6 T1 统一行引擎）：
+/// - 行 `content` 自己铺满整行（含尾部 accessory 预留槽），亮带是整行 Button label 的背景 → 覆盖整行宽×行高；
+/// - `accessory` 叠在行 Button 上层（如心形 44×44）：点 accessory 只走它自己的动作，**不触发**行 Button/亮带；
+///   点其余整行区域走行 Button → 亮带铺满整行（含心形下方）；
+/// - 不在 Button 里再嵌 Button（避免嵌套命中不确定）；accessory 与行 Button 是 ZStack 兄弟层；
+/// - 点行松手后：主文字色 18% 的亮带从 52% 宽铺到 100%（0.16s），停一拍（0.20s）后 0.17s 淡出；
+/// - 真正动作（起播/开页）延后 0.30s，让高亮先被看见；跨行连点也只执行最后一次；
 /// - Reduce Motion：不铺宽，直接整行淡入淡出；
-/// - 无障碍：标识符/朗读标签挂在真正的 Button 上（XCUITest 仍按 `app.buttons[...]` 找到）。
+/// - 无障碍：标识符/朗读标签挂在真正的行 Button 上；accessory（心形/徽标）保留自己的标识与朗读。
 @MainActor
-public struct JZRowButton<Label: View>: View {
+public struct JZRowShell<Content: View, Accessory: View>: View {
     private let identifier: String?
     private let labelText: String?
     private let delaysAction: Bool
     private let action: () -> Void
-    private let label: Label
+    private let content: Content
+    private let accessory: Accessory
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flashProgress: CGFloat = 0
@@ -42,21 +47,26 @@ public struct JZRowButton<Label: View>: View {
     @State private var fadeTask: Task<Void, Never>?
 
     /// - `delaysAction`: 旧版 `RowTap` 的 0.30s 延迟只用于「点歌/开页」（亮带先被看见）；
-    ///   编辑态选中、失败重试等非播放/开页动作传 `false`（避免选中/菜单慢半拍，旧版也不延迟）。
+    ///   编辑态选中、失败重试、队列跳转等非播放/开页动作传 `false`（避免选中/菜单慢半拍，旧版也不延迟）。
     public init(identifier: String? = nil,
                 accessibilityLabel: String? = nil,
                 delaysAction: Bool = true,
                 action: @escaping () -> Void,
-                @ViewBuilder label: () -> Label) {
+                @ViewBuilder content: () -> Content,
+                @ViewBuilder accessory: () -> Accessory) {
         self.identifier = identifier
         self.labelText = accessibilityLabel
         self.delaysAction = delaysAction
         self.action = action
-        self.label = label()
+        self.content = content()
+        self.accessory = accessory()
     }
 
     public var body: some View {
-        decoratedButton
+        ZStack(alignment: .trailing) {
+            decoratedButton
+            accessory
+        }
     }
 
     @ViewBuilder
@@ -76,7 +86,7 @@ public struct JZRowButton<Label: View>: View {
 
     private var button: some View {
         Button(action: handleTap) {
-            label
+            content
                 .background(alignment: .center) { flashBand }
         }
         .buttonStyle(.plain)
@@ -126,5 +136,52 @@ public struct JZRowButton<Label: View>: View {
         }
 
         JZRowActionGate.perform(delayed: delaysAction, action: action)
+    }
+}
+
+public extension JZRowShell where Accessory == EmptyView {
+    /// 无尾部 overlay 的行（队列 / 标题+时长整行等）：整行 Button 自带亮带。
+    init(identifier: String? = nil,
+         accessibilityLabel: String? = nil,
+         delaysAction: Bool = true,
+         action: @escaping () -> Void,
+         @ViewBuilder content: () -> Content) {
+        self.init(identifier: identifier,
+                  accessibilityLabel: accessibilityLabel,
+                  delaysAction: delaysAction,
+                  action: action,
+                  content: content,
+                  accessory: { EmptyView() })
+    }
+}
+
+/// 兼容旧调用名：等价于无 accessory 的 `JZRowShell`；新代码优先直接用 `JZRowShell`。
+@MainActor
+public struct JZRowButton<Label: View>: View {
+    private let identifier: String?
+    private let labelText: String?
+    private let delaysAction: Bool
+    private let action: () -> Void
+    private let label: Label
+
+    public init(identifier: String? = nil,
+                accessibilityLabel: String? = nil,
+                delaysAction: Bool = true,
+                action: @escaping () -> Void,
+                @ViewBuilder label: () -> Label) {
+        self.identifier = identifier
+        self.labelText = accessibilityLabel
+        self.delaysAction = delaysAction
+        self.action = action
+        self.label = label()
+    }
+
+    public var body: some View {
+        JZRowShell(identifier: identifier,
+                   accessibilityLabel: labelText,
+                   delaysAction: delaysAction,
+                   action: action) {
+            label
+        }
     }
 }

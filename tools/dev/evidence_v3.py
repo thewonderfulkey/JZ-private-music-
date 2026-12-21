@@ -3681,11 +3681,11 @@ def device_sleep_entry(root: Path, evidence: Path) -> dict:
     )
     add("pre_quiesced", pre_quiesced)
 
-    # ── D-S01：入口 / 侧栏无占位 / 月亮入口 / 返回 ─────────────────────────────────────
+    # ── D-S01：入口 / 侧栏无占位 / 无月亮 / 返回（12-21 口径：只保留侧栏唯一入口） ─────────
     d_s01_req = ("d_s01-sidebar-brand", "d_s01-sidebar-entry", "d_s01-sidebar-subtitle",
                  "d_s01-tap-sleep-entry", "d_s01-sleep-presets", "d_s01-sleep-title",
                  "d_s01-sleep-category-rain", "d_s01-sleep-card-nature",
-                 "d_s01-back-discover", "d_s01-moon-sleep", "d_s01-back2-discover")
+                 "d_s01-back-discover", "d_s01-no-moon-entry")
     add("d_s01_sidebar_entry", rows_ok("d_s01", d_s01_req))
     add("d_s01_no_placeholder", rows_ok("d_s01", ("d_s01-no-placeholder-1",
                                                    "d_s01-no-placeholder-2",

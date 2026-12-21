@@ -70,15 +70,40 @@ extension SleepEngine {
             cancelFadeForUserAction()
         }
         note("sleep.toggle:\(id.rawValue):on")
+
+        // 登记必须放在第一个 await（arbiter.acquire）之前：否则 acquire 悬挂期间再次点同卡会
+        // 走另一个 turnOn 并重复登记 activeIDs / 重复起播（重入竞态）。token 用来丢弃被后一次点击替换的旧 turnOn。
+        let wasHot = liveIDs.contains(id)
+        activeIDs.append(id)
+        if !wasHot {
+            preparingIDs.insert(id)
+        }
+        prepareTokens[id, default: 0] &+= 1
+        let token = prepareTokens[id] ?? 0
+        if !wasHot {
+            phase = derivePhase()
+            // 先发一帧「准备中」（卡片可显示加载态；失败后由 failPrepare 发回 idle/notice，不假装在播）。
+            publishSnapshot()
+        }
+
         await arbiter.acquire(.sleep)
+        guard activeIDs.contains(id), prepareTokens[id] == token else {
+            // acquire await 期间被用户关掉/被新一轮点击替换：不得继续 prepare/play。
+            // 若此时已无任何层（包括被取消的预热/准备），释放本次可能拿到的 owner，避免泄漏。
+            if activeIDs.isEmpty && liveIDs.isEmpty && preparingIDs.isEmpty {
+                if await arbiter.currentOwner() == .sleep { await arbiter.release(.sleep) }
+                await nowPlaying.clear()
+                if phase != .idle { phase = .idle }
+                publishSnapshot()
+            }
+            return
+        }
         pausedByInterruption = false
         playbackHeld = false
 
-        if liveIDs.contains(id) {
+        if wasHot {
             // 热层：仍在 mixer 里（刚关掉、包络还没归零）→ 直接重新激活，不重新取流/装载。
-            activeIDs.append(id)
             preparingIDs.remove(id)
-            prepareTokens[id, default: 0] &+= 1
             await playLiveLayer(id)
             await stopDormantLayers()
             if activeIDs.isEmpty && liveIDs.isEmpty {
@@ -92,14 +117,7 @@ extension SleepEngine {
             return
         }
 
-        // 冷层：先登记 active/preparing 再取流/装载/起播（不假装在播）。
-        activeIDs.append(id)
-        preparingIDs.insert(id)
-        prepareTokens[id, default: 0] &+= 1
-        let token = prepareTokens[id] ?? 0
-        phase = derivePhase()
-        // 先发一帧「准备中」（卡片可显示加载态；失败后由 failPrepare 发回 idle/notice，不假装在播）。
-        publishSnapshot()
+        // 冷层：active/preparing 已登记；取流/装载/起播（不假装在播）。
         await prepareLayer(sound, token: token)
         await stopDormantLayers()
         if activeIDs.isEmpty && liveIDs.isEmpty {
@@ -117,9 +135,9 @@ extension SleepEngine {
     func turnOff(_ id: SleepSoundID) async {
         guard activeIDs.contains(id) else { return }
         activeIDs.removeAll { $0 == id }
-        if preparingIDs.remove(id) != nil {
-            prepareTokens[id, default: 0] &+= 1
-        }
+        preparingIDs.remove(id)
+        // 无条件递增 token：即使层还在 acquire 悬挂期（尚未进 preparing），也让旧 turnOn 迟到后作废。
+        prepareTokens[id, default: 0] &+= 1
         soundingIDs.remove(id)
         note("sleep.toggle:\(id.rawValue):off")
         if liveIDs.contains(id) {

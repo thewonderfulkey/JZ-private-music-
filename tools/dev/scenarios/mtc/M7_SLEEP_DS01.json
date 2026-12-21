@@ -109,42 +109,10 @@
     "id": "d_s01-back-discover"
   },
   {
-    "t": "tap",
-    "x": 0.9,
-    "y": 0.1,
-    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
-  },
-  {
-    "t": "sleep",
-    "ms": 2400
-  },
-  {
-    "t": "shot",
-    "name": "m7-ds01-05-moon-sleep"
-  },
-  {
-    "t": "expect_text",
-    "text": "搭配组合",
-    "id": "d_s01-moon-sleep"
-  },
-  {
-    "t": "tap",
-    "x": 0.08,
-    "y": 0.095,
-    "note": "TBD 坐标：助眠页返回 → 发现"
-  },
-  {
-    "t": "sleep",
-    "ms": 1500
-  },
-  {
-    "t": "shot",
-    "name": "m7-ds01-06-back2-discover"
-  },
-  {
-    "t": "expect_text",
-    "text": "搜索歌曲",
-    "id": "d_s01-back2-discover"
+    "t": "expect_no_text",
+    "text": "助眠",
+    "id": "d_s01-no-moon-entry",
+    "note": "12-21 口径：发现页右上角已移除月亮/助眠入口，只保留侧栏"
   },
   {
     "t": "button",

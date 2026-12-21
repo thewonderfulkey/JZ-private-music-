@@ -60,9 +60,11 @@ struct DiscoverHomeBilibiliSection: View {
         } label: {
             DiscoverHomeChartRow(rank: item.rank,
                                  track: track,
-                                 trailingText: DiscoverCopy.biliHeatText(item.heat))
+                                 trailingText: DiscoverCopy.biliHeatText(item.heat),
+                                 showsAlbum: true)
         }
-        .buttonStyle(.plain)
+        // 旧版模块行整行 `.press`；B 站保留热度为右侧尾部（替代 play 三角）。
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("discover.bilibili.row")
         .accessibilityLabel(DiscoverCopy.biliRowLabel(rank: item.rank,
                                                       title: track.title,

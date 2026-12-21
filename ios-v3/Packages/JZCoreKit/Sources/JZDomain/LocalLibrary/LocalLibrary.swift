@@ -8,12 +8,14 @@ public actor LocalLibrary: LocalLibraryServing {
     let tags: any TagReadingPort
     let writer: any TagWritingPort
     let store: any FileStore
-    let files: any DownloadFilePort
+    let files: any ImportFilePorting
     let records: any LocalRecordWriting
     let queue: MetadataCompletionQueue
     let matching: any MetadataMatching
     let storage: any LocalStorageAuditing
     let diagnostics: any DiagnosticsPort
+    let picker: any FilePicking
+    let importLog: any ImportLogging
     let importer: ImportEngine
 
     var importContinuations: [UUID: AsyncStream<ImportProgress>.Continuation] = [:]
@@ -22,17 +24,21 @@ public actor LocalLibrary: LocalLibraryServing {
     var writebackStopped = false
     var progressTask: Task<Void, Never>?
 
+    /// M8-6 T4：`picker` / `importLog` 放末尾并给默认值（旧接线仍可编译；
+    /// 真机由组合根注入 `DocumentPickerLive` / `ImportLogLive`，未注入时选择器明确失败、不静默）。
     public init(source: any LocalImportSourceing,
                 tags: any TagReadingPort,
                 writer: any TagWritingPort,
                 store: any FileStore,
-                files: any DownloadFilePort,
+                files: any ImportFilePorting,
                 records: any LocalRecordWriting,
                 queue: MetadataCompletionQueue,
                 duplicates: any LocalDuplicateJudging,
                 matching: any MetadataMatching,
                 storage: any LocalStorageAuditing,
-                diagnostics: any DiagnosticsPort) {
+                diagnostics: any DiagnosticsPort,
+                picker: any FilePicking = UnavailableFilePicking(),
+                importLog: any ImportLogging = NoopImportLog()) {
         self.source = source
         self.tags = tags
         self.writer = writer
@@ -43,9 +49,12 @@ public actor LocalLibrary: LocalLibraryServing {
         self.matching = matching
         self.storage = storage
         self.diagnostics = diagnostics
+        self.picker = picker
+        self.importLog = importLog
         self.importer = ImportEngine(source: source, tags: tags, files: files,
                                      records: records, completion: queue,
-                                     duplicates: duplicates, diagnostics: diagnostics)
+                                     duplicates: duplicates, diagnostics: diagnostics,
+                                     log: importLog)
     }
 
     // MARK: - 生命周期
@@ -64,13 +73,35 @@ public actor LocalLibrary: LocalLibraryServing {
 
     // MARK: - 导入
 
+    /// 只返回未认领的 App 内音频（已登记的不再列出）。
     public func appFolderAudioFiles() async -> [LocalImportCandidate] {
-        await source.appFolderAudioFiles()
+        await start()
+        return await importer.appFolderAudioFiles()
+    }
+
+    /// 外部选择器（唯一外部文件获取路径）：Platform 的 UIKit `asCopy:true` 适配器负责呈现/回调/日志。
+    public func pickFiles() async -> FilePickOutcome {
+        let outcome = await picker.pickAudioFiles()
+        switch outcome {
+        case .picked(let urls):
+            await importLog.record("picker.outcome picked \(urls.count)")
+        case .cancelled:
+            await importLog.record("picker.outcome cancelled")
+        case .failed(let failure):
+            await importLog.record("picker.outcome failed \(failure.importLogCode)")
+        }
+        return outcome
     }
 
     public func importFiles(_ urls: [URL]) async -> ImportReport {
         await start()
         return await importer.importFiles(urls)
+    }
+
+    /// App 内已有文件就地认领（不复制、不改名、不删源；只登记未认领）。
+    public func claimAppFolderFiles(_ candidates: [LocalImportCandidate]) async -> ImportReport {
+        await start()
+        return await importer.claimAppFolderFiles(candidates)
     }
 
     public func importProgress() async -> AsyncStream<ImportProgress> {
@@ -140,7 +171,18 @@ public actor LocalLibrary: LocalLibraryServing {
         guard let localPath = item.localPath, let url = await files.url(for: localPath) else {
             return nil
         }
-        return await tags.facts(atPath: url.path)
+        guard var facts = await tags.facts(atPath: url.path) else { return nil }
+        // 旧版/就地认领的歌词可能只在 `Lyrics/<基名>.lrc` 旁车里：读取时合并，避免对齐/补全误报缺歌词。
+        if (facts.lyrics ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           let fileName = item.fileName {
+            let path = LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: fileName)
+            if let data = await files.read(at: path),
+               let text = String(data: data, encoding: .utf8),
+               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                facts.lyrics = text
+            }
+        }
+        return facts
     }
 
     func tagFields(for item: DownloadItem) async -> TagFieldSet {

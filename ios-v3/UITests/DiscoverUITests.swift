@@ -19,6 +19,10 @@ final class DiscoverUITests: XCTestCase {
     /// S2：Banner / 网易热歌 / B 站榜已实现；10 模块 = 搜索 + 以下 8 个可见数据 section（我的歌单隐藏）。
     private let d09Order = ["banner", "artists", "recentPlays", "newReleases",
                             "kuwoHot", "neteaseHot", "bilibiliChart", "playlistSquare"]
+    /// M8-6 IMP：注入歌单 demo（`JZ_DEMO_PLAYLIST_IMPORT`）时，我的歌单位于最近播放后 / 最新单曲前（D-09）。
+    private let d09OrderWithMyPlaylists = ["banner", "artists", "recentPlays", "myPlaylists",
+                                           "newReleases", "kuwoHot", "neteaseHot",
+                                           "bilibiliChart", "playlistSquare"]
 
     override func setUp() {
         continueAfterFailure = false
@@ -590,6 +594,19 @@ final class DiscoverUITests: XCTestCase {
         // 第一行 Demo 歌曲 001（初始 50 首）。
         let firstRow = element(identifier: "discover.artist.row", containing: "Demo 歌曲 001 Demo 全部歌手 001")
         XCTAssertTrue(firstRow.waitForExistence(timeout: 20), "歌手页没有第一行 Demo 歌曲 001")
+        // M8-6 T1：标准行总高 80、行距 80；歌手页 header 已有总曲数，未筛选不再显示任何「共 N 首…」计数行
+        // （夹具会随已载入/总数变化，用前缀断言，旧码的「共 50 首（筛选后 · 全部 70 首）」也会被抓住）。
+        let artistCountRows = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "共 "))
+        XCTAssertEqual(artistCountRows.count, 0,
+                       "歌手页 header 已有总曲数，不应再显示「共 … 首」计数行：\(artistCountRows.allElementsBoundByIndex.map(\.label))")
+        XCTAssertEqual(firstRow.frame.height, 80, accuracy: 1,
+                       "歌手页标准行总高应为 80（旧版基准），实际 \(firstRow.frame.height)")
+        let secondArtistRow = element(identifier: "discover.artist.row",
+                                      containing: "Demo 歌曲 002 Demo 全部歌手 001")
+        if secondArtistRow.waitForExistence(timeout: 5) {
+            XCTAssertEqual(secondArtistRow.frame.minY - firstRow.frame.minY, 80, accuracy: 1,
+                           "歌手页行距应为 80，实际 \(secondArtistRow.frame.minY - firstRow.frame.minY)")
+        }
 
         // 进度/“显示更多”在列表尾部（50 行之后）：滑到底。
         let progress = findInPage("discover.artist.progress", timeout: 25, maxSwipes: 22)
@@ -876,10 +893,15 @@ final class DiscoverUITests: XCTestCase {
             XCTAssertLessThan(row1.frame.minY, row2.frame.minY, "第 1 名应在第 2 名上方")
             XCTAssertLessThan(row2.frame.minY, row3.frame.minY, "第 2 名应在第 3 名上方")
         }
-        let count = element("discover.list.count")
-        XCTAssertTrue(count.waitForExistence(timeout: 10), "热歌榜整页没有计数行")
-        XCTAssertTrue(waitUntil(timeout: 8) { count.label == "共 100 首" },
-                      "热歌榜整页计数应为「共 100 首」，实际「\(count.label)」")
+        // M8-6 T1：标准行总高/行距 80；榜单 header meta 已含「共 100 首」，未筛选不重复计数行。
+        XCTAssertEqual(row1.frame.height, 80, accuracy: 1,
+                       "热歌榜整页标准行总高应为 80，实际 \(row1.frame.height)")
+        XCTAssertEqual(row2.frame.minY - row1.frame.minY, 80, accuracy: 1,
+                       "热歌榜整页行距应为 80，实际 \(row2.frame.minY - row1.frame.minY)")
+        XCTAssertFalse(app.staticTexts["共 100 首"].exists,
+                       "热歌榜 header meta 已有「共 100 首」，未筛选不应重复计数行")
+        XCTAssertTrue(waitForText(containing: "共 100 首 · 酷我官方榜 · 每日更新", timeout: 10),
+                      "热歌榜整页 meta 应写真实来源与首数")
         attachScreen("发现-酷我热歌榜整页")
     }
 
@@ -942,9 +964,15 @@ final class DiscoverUITests: XCTestCase {
         revealAndTap(firstCard, maxSwipes: 8)
         XCTAssertTrue(element("screen.playlist").waitForExistence(timeout: 20), "歌单详情页没打开")
         let count = element("discover.list.count")
-        XCTAssertTrue(count.waitForExistence(timeout: 15), "歌单详情没有计数行")
-        XCTAssertTrue(waitUntil(timeout: 10) { count.label == "共 100 首" },
-                      "歌单详情初始计数应为「共 100 首」，实际「\(count.label)」")
+        // M8-6 T1：歌单 hero meta 已含「100 首」，未筛选不再重复计数行；本页搜索时才显示筛选后计数。
+        // 用文案精确断言（前一级「歌单广场」也有 `discover.list.count`，避免误命中导航栈里的旧页）。
+        XCTAssertFalse(app.staticTexts["共 100 首"].exists,
+                       "歌单详情 hero meta 已有「100 首」，未筛选不应重复计数行")
+        // 已载入 < 总数（100/120）时仍保留诚实说明「已载入 100 首 / 共 120 首」。
+        let loaded = element("discover.playlist.loaded")
+        XCTAssertTrue(loaded.waitForExistence(timeout: 15), "歌单 100/120 应保留已载入说明")
+        XCTAssertEqual(loaded.label, "已载入 100 首 / 共 120 首",
+                       "已载入说明应为「已载入 100 首 / 共 120 首」，实际：\(loaded.label)")
 
         // 本页搜索 "050" → 仅 1 行（Demo 歌单曲 050），计数“共 1 首（筛选后 · 全部 100 首）”。
         let field = app.textFields["discover.list.search"]
@@ -1124,9 +1152,14 @@ final class DiscoverUITests: XCTestCase {
             XCTAssertLessThan(row1.frame.minY, row2.frame.minY, "第 1 名应在第 2 名上方")
             XCTAssertLessThan(row2.frame.minY, row3.frame.minY, "第 2 名应在第 3 名上方")
         }
+        // M8-6 T1：标准行总高/行距 80；header meta 已含「共 100 首」，未筛选不重复计数行。
+        XCTAssertEqual(row1.frame.height, 80, accuracy: 1,
+                       "网易热歌整页标准行总高应为 80，实际 \(row1.frame.height)")
+        XCTAssertEqual(row2.frame.minY - row1.frame.minY, 80, accuracy: 1,
+                       "网易热歌整页行距应为 80，实际 \(row2.frame.minY - row1.frame.minY)")
         let count = element("discover.list.count")
-        XCTAssertTrue(waitUntil(timeout: 10) { count.exists && count.label == "共 100 首" },
-                      "网易热歌整页计数应为「共 100 首」，实际「\(count.label)」")
+        XCTAssertFalse(app.staticTexts["共 100 首"].exists,
+                       "网易热歌 header meta 已有「共 100 首」，未筛选不应重复计数行")
         XCTAssertTrue(waitForText(containing: "共 100 首 · 网易官方榜 · 每日更新", timeout: 10),
                       "网易热歌整页 meta 应写真实来源与首数")
         ensureFavorite("discover.neteaseChart.row.favorite")
@@ -1378,6 +1411,10 @@ final class DiscoverUITests: XCTestCase {
         let row1 = element(identifier: "discover.bili.row",
                            containing: "第 1 名 Demo B站热歌 001 Demo B站歌手 1 215.6万热")
         XCTAssertTrue(row1.waitForExistence(timeout: 20), "热歌榜第一行不是官方第 1 名（含热度）")
+        // M8-6 T1：B 站整页保留心形+热度，去平台胶囊；标准行总高 80。
+        XCTAssertEqual(row1.frame.height, 80, accuracy: 1,
+                       "B 站整页标准行总高应为 80，实际 \(row1.frame.height)")
+        XCTAssertFalse(app.staticTexts["B站"].exists, "B 站整页不应再显示「B站」平台胶囊")
 
         // 心形（幂等置为已收藏）。
         ensureFavorite("discover.bili.row.favorite")
@@ -1625,9 +1662,10 @@ final class DiscoverUITests: XCTestCase {
         let playCount = element("discover.neteasePlaylist.playCount")
         XCTAssertTrue(playCount.waitForExistence(timeout: 10), "网易歌单详情没有播放量（>0 才显示）")
         XCTAssertEqual(playCount.label, "5.4万 次播放", "网易歌单播放量格式应为「5.4万 次播放」")
+        // M8-6 T1：hero meta/已载入说明已含数量，未筛选不再重复计数行；本页搜索时 count 行才出现。
         let count = element("discover.list.count")
-        XCTAssertTrue(waitUntil(timeout: 10) { count.exists && count.label == "共 100 首" },
-                      "网易歌单详情计数应为「共 100 首」，实际「\(count.label)」")
+        XCTAssertFalse(app.staticTexts["共 100 首"].exists,
+                       "网易歌单详情 hero meta/已载入说明已含数量，未筛选不应重复计数行")
         XCTAssertTrue(element(identifier: "discover.neteasePlaylist.row",
                               containing: "Demo 网易歌单曲 001 Demo 网易歌手 1")
                         .waitForExistence(timeout: 15), "网易歌单详情没有第一行 Demo 网易歌单曲 001")
@@ -1851,6 +1889,266 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(neteaseOK, "深色下网易热歌行不可见")
         XCTAssertTrue(biliOK, "深色下 B 站行不可见")
         XCTAssertTrue(subRowOK, "深色下网易歌单子行卡不可见")
+    }
+
+    // MARK: - 51. 我的歌单模块（M8-6 IMP）：demo 注入出现 + D-09 位置 + 300×100 卡（FR-HOME-012）
+
+    /// 无导入时模块隐藏由 `testModulesAppearInD09Order` / `testOfflineShowsFailureRowsAndNoFakeRows` 钉住；
+    /// 本用例注入 1 个歌单（`JZ_DEMO_PLAYLIST_IMPORT=1`，App 层 `DemoPlaylistImport` 假服务）验证：
+    /// 标题「我的歌单」+「1 个」+ 查看全部 + 卡片（300×100，朗读含歌名/首数/平台全名），且位置在
+    /// 最近播放后 / 最新单曲前（D-09）。
+    func testMyPlaylistsModuleAppearsInD09OrderWithDemoImport() {
+        launch(["JZ_DEMO_PLAYLIST_IMPORT": "1"])
+
+        // 最近播放（demo 预置队列落库）先出现；我的歌单（本地 section）由 demo 假服务预置 1 个。
+        let recentEntry = element("recent.entry")
+        if !recentEntry.waitForExistence(timeout: 20) {
+            app.buttons["tab.favorites"].tap()
+            settle(0.6)
+            app.buttons["tab.discover"].tap()
+        }
+        XCTAssertTrue(recentEntry.waitForExistence(timeout: 20), "发现页没有 recent.entry（最近播放模块没出现）")
+        // 卡片：旧版 300×100 宽卡；朗读标签含歌名/首数/平台全名（与旧版 MyPlaylistCard 对齐）。
+        let card = revealMyPlaylistsCard(containing: "Demo 我的歌单 001")
+        XCTAssertTrue(element("discover.section.myPlaylists").waitForExistence(timeout: 12),
+                      "注入歌单 demo 后应出现 discover.section.myPlaylists")
+        XCTAssertTrue(element("discover.viewAll.myPlaylists").waitForExistence(timeout: 10),
+                      "我的歌单模块没有查看全部入口 discover.viewAll.myPlaylists")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.app.staticTexts.matching(NSPredicate(format: "label == %@", "我的歌单")).firstMatch.exists
+        }, "发现页没有「我的歌单」模块标题")
+        XCTAssertTrue(app.staticTexts["1 个"].waitForExistence(timeout: 8), "我的歌单模块没有「1 个」数量")
+        XCTAssertTrue(card.label.contains("Demo 我的歌单 001"), "卡片朗读缺歌名：\(card.label)")
+        XCTAssertTrue(card.label.contains("3 首"), "卡片朗读应含首数：\(card.label)")
+        XCTAssertTrue(card.label.contains("QQ音乐"), "卡片朗读应含平台全名：\(card.label)")
+        XCTAssertEqual(card.frame.width, 300, accuracy: 2, "我的歌单卡片宽应为 300，实际 \(card.frame.width)")
+        XCTAssertEqual(card.frame.height, 100, accuracy: 2, "我的歌单卡片高应为 100，实际 \(card.frame.height)")
+        attachScreen("发现-我的歌单模块")
+
+        // D-09 位置：最近播放 < 我的歌单 < 最新单曲（同屏 frame.minY 顺序；顺序唯一源是 DiscoverPolicies）。
+        var byFrame = frameOrderedSections(expected: d09OrderWithMyPlaylists)
+        var steps = 0
+        while !(byFrame.contains("recentPlays") && byFrame.contains("myPlaylists")
+                && byFrame.contains("newReleases")), steps < 16 {
+            if !byFrame.contains("recentPlays") {
+                smallDrag(up: false)
+            } else {
+                smallDrag(up: true)
+            }
+            byFrame = frameOrderedSections(expected: d09OrderWithMyPlaylists)
+            steps += 1
+        }
+        XCTAssertTrue(byFrame.contains("recentPlays") && byFrame.contains("myPlaylists")
+                      && byFrame.contains("newReleases"),
+                      "滚到我的歌单附近仍看不到最近播放/我的歌单/最新单曲同屏：\(byFrame)")
+        let expectedVisible = d09OrderWithMyPlaylists.filter { byFrame.contains($0) }
+        XCTAssertEqual(byFrame, expectedVisible,
+                       "同屏 section 的 frame.minY 顺序应为 D-09（最近播放 → 我的歌单 → 最新单曲）：\(byFrame)")
+        attachScreen("发现-我的歌单-D09位置")
+    }
+
+    // MARK: - 52. 我的歌单详情：hero/名次/播放全部/点行整列/搜索重排/定位/心形/删除后模块消失
+
+    func testMyPlaylistsDetailPlaySearchLocateHeartAndDelete() {
+        launch(["JZ_DEMO_PLAYLIST_IMPORT": "1"])
+
+        // 点模块卡片 → 详情（卡片点击可达）。
+        let card = revealMyPlaylistsCard(containing: "Demo 我的歌单 001")
+        revealAndTap(card, maxSwipes: 8)
+        XCTAssertTrue(element("screen.myPlaylistDetail").waitForExistence(timeout: 20),
+                      "点卡片后没进我的歌单详情")
+        XCTAssertTrue(waitUntil(timeout: 12) { self.element("screen.myPlaylistDetail").label == "Demo 我的歌单 001" },
+                      "详情歌名应为「Demo 我的歌单 001」，实际：\(element("screen.myPlaylistDetail").label)")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("myPlaylistDetail.meta").label == "3 首 · QQ音乐 · Demo 用户"
+        }, "详情 meta 应为「3 首 · QQ音乐 · Demo 用户」，实际：\(element("myPlaylistDetail.meta").label)")
+        XCTAssertFalse(element("myPlaylistDetail.count").exists,
+                       "未筛选时详情不应重复显示计数行（hero meta 已有「3 首」）")
+
+        // 行 = 旧版 rank 01/02/03（可见列 index+1）+ 标题/副行 + 平台短胶囊 + 时长 + 心形（SongRow 标准行）。
+        XCTAssertTrue(waitUntil(timeout: 12) { self.elements("myPlaylistDetail.row").count == 3 },
+                      "详情应有 3 行，实际 \(elements("myPlaylistDetail.row").count)")
+        let rows = elements("myPlaylistDetail.row").sorted { $0.frame.minY < $1.frame.minY }
+        XCTAssertEqual(rows.map(\.label),
+                       ["第 1 名 Demo 我的歌单曲 001 Demo 歌手 1",
+                        "第 2 名 Demo 我的歌单曲 002 Demo 歌手 2",
+                        "第 3 名 Demo 我的歌单曲 003 Demo 歌手 3"],
+                       "详情行应按可见列 01/02/03 名次呈现，实际：\(rows.map(\.label))")
+
+        // 定位：启动时当前曲「晴天」不在歌单 → Toast；不崩。
+        let locate = app.buttons["myPlaylistDetail.locate"]
+        XCTAssertTrue(locate.waitForExistence(timeout: 10), "详情没有定位按钮 myPlaylistDetail.locate")
+        locate.tap()
+        let toast = element("toast")
+        XCTAssertTrue(toast.waitForExistence(timeout: 5), "定位不到当前曲时没有 Toast")
+        XCTAssertTrue(toast.label.contains("不在这个列表里"), "定位失败 Toast 文案不对：\(toast.label)")
+        XCTAssertTrue(waitUntil(timeout: 6) { !self.element("toast").exists }, "Toast 应自动消失")
+
+        // 播放全部：从第 1 首起整列 3 首（origin = 我的歌单）；P6 自动开播放页。
+        let playAll = app.buttons["myPlaylistDetail.playAll"]
+        XCTAssertTrue(playAll.waitForExistence(timeout: 10), "详情没有播放全部按钮")
+        playAll.tap()
+        openPlayerAndAssertTitle("Demo 我的歌单曲 001")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 3,
+                         firstTitle: "Demo 我的歌单曲 001",
+                         lastTitle: "Demo 我的歌单曲 003",
+                         currentIndex: 0,
+                         currentTitle: "Demo 我的歌单曲 001",
+                         origin: "来自我的歌单")
+        closeQueueSheet()
+        closePlayer()
+        XCTAssertTrue(element("screen.myPlaylistDetail").waitForExistence(timeout: 10),
+                      "关掉播放页后没回到我的歌单详情")
+
+        // 本页搜索：筛后计数 + 行名次按可见列重排（002 原第 2 名 → 筛后第 1 名）。
+        let field = app.textFields["myPlaylistDetail.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "详情没有本页搜索框 myPlaylistDetail.search")
+        field.tap()
+        field.typeText("002")
+        let filtered = element(identifier: "myPlaylistDetail.row", containing: "Demo 我的歌单曲 002")
+        XCTAssertTrue(filtered.waitForExistence(timeout: 12), "搜索 002 后没有 Demo 我的歌单曲 002 行")
+        XCTAssertEqual(filtered.label, "第 1 名 Demo 我的歌单曲 002 Demo 歌手 2",
+                       "搜索后行名次应按可见列重排为第 1 名（旧版 index+1），实际：\(filtered.label)")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.elements("myPlaylistDetail.row").count == 1 },
+                      "搜索 002 后应只剩 1 行，实际 \(elements("myPlaylistDetail.row").count) 行")
+        let count = element("myPlaylistDetail.count")
+        XCTAssertTrue(waitUntil(timeout: 8) { count.label == "共 1 首（筛选后 · 全部 3 首）" },
+                      "筛选后计数应为「共 1 首（筛选后 · 全部 3 首）」，实际：\(count.label)")
+
+        // 清空搜索（删掉 3 个字符）→ 未筛选不再重复计数行（hero meta 已有 N 首），回到整列；
+        // 点第 2 行 = 整列队列（当前 index 1，不是单曲）。
+        for _ in 0..<3 {
+            field.typeText(XCUIKeyboardKey.delete.rawValue)
+        }
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.element("myPlaylistDetail.count").exists },
+                      "未筛选时不应重复显示计数行（hero meta 已有「3 首」）")
+        let secondRow = element(identifier: "myPlaylistDetail.row", containing: "Demo 我的歌单曲 002")
+        XCTAssertTrue(secondRow.waitForExistence(timeout: 10), "清空搜索后找不到第 2 行")
+        revealAndTap(secondRow, maxSwipes: 6)
+        openPlayerAndAssertTitle("Demo 我的歌单曲 002")
+        openQueueFromPlayer()
+        assertQueueCount(expected: 3,
+                         firstTitle: "Demo 我的歌单曲 001",
+                         lastTitle: "Demo 我的歌单曲 003",
+                         currentIndex: 1,
+                         currentTitle: "Demo 我的歌单曲 002",
+                         origin: "来自我的歌单")
+        closeQueueSheet()
+        closePlayer()
+        XCTAssertTrue(element("screen.myPlaylistDetail").waitForExistence(timeout: 10),
+                      "关掉播放页后没回到我的歌单详情")
+
+        // 心形：点行心形只收藏（不播行）→ 变「已收藏」。
+        ensureFavorite("myPlaylistDetail.row.favorite")
+
+        // 删除：工具栏垃圾桶 → 二次确认「删除歌单」→ 退出详情 → 发现页模块整块消失（onChanged → retry）。
+        let delete = app.buttons["myPlaylistDetail.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 10), "详情没有删除歌单按钮 myPlaylistDetail.delete")
+        delete.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == %@", "删除歌单")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8), "删除歌单没有二次确认（找不到「删除歌单」确认键）")
+        confirm.tap()
+        XCTAssertTrue(element("screen.myPlaylistDetail").waitForNonExistence(timeout: 20),
+                      "确认删除后没有退出详情页")
+        XCTAssertTrue(element("discover.section.myPlaylists").waitForNonExistence(timeout: 20),
+                      "删掉最后一个歌单后返回发现页仍有我的歌单 section")
+        XCTAssertTrue(element("discover.viewAll.myPlaylists").waitForNonExistence(timeout: 10),
+                      "删掉最后一个歌单后仍残留「查看全部」")
+        XCTAssertFalse(hasText(containing: "Demo 我的歌单 001"), "删掉后仍显示旧歌单卡/标题")
+        attachScreen("发现-我的歌单已删除")
+    }
+
+    // MARK: - 53. 我的歌单整页：查看全部 → 工具栏导入 → 返回整页/发现模块刷新（最新在前 + 计数 2 个）
+
+    func testMyPlaylistsViewAllImportRefreshesPageAndModule() {
+        launch(["JZ_DEMO_PLAYLIST_IMPORT": "1"])
+        openMyPlaylistsPage()
+        XCTAssertTrue(element(identifier: "myPlaylists.row", containing: "Demo 我的歌单 001").waitForExistence(timeout: 12),
+                      "我的歌单整页没有 Demo 我的歌单 001")
+
+        // 工具栏「导入」→ 导入页（同一唯一入口页面）→ 输入 QQ 长链 → 导入。
+        let importEntry = app.buttons["myPlaylists.import"]
+        XCTAssertTrue(importEntry.waitForExistence(timeout: 10), "我的歌单整页没有工具栏导入按钮")
+        importEntry.tap()
+        XCTAssertTrue(element("screen.playlistImport").waitForExistence(timeout: 12), "从我的歌单进导入页失败")
+        let input = element("import.playlist.input")
+        XCTAssertTrue(input.waitForExistence(timeout: 6), "导入页没有粘贴框")
+        input.tap()
+        settle(0.4)
+        input.typeText("https://y.qq.com/n/ryqq/playlist/9001")
+        settle(0.3)
+        app.buttons["import.playlist.submit"].tap()
+        let success = element("import.playlist.success")
+        XCTAssertTrue(success.waitForExistence(timeout: 15), "导入后没有成功提示")
+        XCTAssertTrue(success.label.contains("Demo 导入歌单 002") && success.label.contains("2 首"),
+                      "成功文案不对：\(success.label)")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.elements("import.playlist.row").count == 2 },
+                      "导入后已导入列表应有 2 行，实际 \(elements("import.playlist.row").count)")
+
+        // 返回我的歌单整页：新导入排最前（最新在前；旧歌单在后）。
+        goBack()
+        XCTAssertTrue(element("screen.myPlaylists").waitForExistence(timeout: 10), "导入页返回后没回到我的歌单整页")
+        XCTAssertTrue(waitUntil(timeout: 12) { self.elements("myPlaylists.row").count == 2 },
+                      "我的歌单整页应有 2 行，实际 \(elements("myPlaylists.row").count)")
+        let rows = elements("myPlaylists.row").sorted { $0.frame.minY < $1.frame.minY }
+        XCTAssertTrue(rows[0].label.contains("Demo 导入歌单 002"),
+                      "新导入的歌单应排最前，实际顺序：\(rows.map(\.label))")
+        XCTAssertTrue(rows[1].label.contains("Demo 我的歌单 001"),
+                      "旧歌单应排第二，实际顺序：\(rows.map(\.label))")
+        attachScreen("发现-我的歌单整页")
+
+        // 返回发现页：模块刷新为「2 个」且出现新卡（onChanged → retry，不轮询）。
+        goBack()
+        XCTAssertTrue(element("discover.section.myPlaylists").waitForExistence(timeout: 15),
+                      "返回发现后我的歌单 section 不在")
+        let importedCard = hittableElement("discover.myPlaylists.card", containing: "Demo 导入歌单 002", timeout: 15)
+        XCTAssertTrue(importedCard.exists, "返回发现后没有新导入的 Demo 导入歌单 002 卡片")
+        XCTAssertTrue(app.staticTexts["2 个"].waitForExistence(timeout: 8), "我的歌单模块数量应为「2 个」")
+        attachScreen("发现-我的歌单-导入后刷新")
+    }
+
+    // MARK: - 54. 我的歌单整页：清空确认 → 空态（去导入按钮）→ 返回发现模块隐藏
+
+    func testMyPlaylistsClearShowsEmptyStateAndHidesModule() {
+        launch(["JZ_DEMO_PLAYLIST_IMPORT": "1"])
+        openMyPlaylistsPage()
+        XCTAssertTrue(element(identifier: "myPlaylists.row", containing: "Demo 我的歌单 001").waitForExistence(timeout: 12),
+                      "我的歌单整页没有 Demo 我的歌单 001")
+
+        // 工具栏导入 → 清空（二次确认）→ 空态。
+        let importEntry = app.buttons["myPlaylists.import"]
+        XCTAssertTrue(importEntry.waitForExistence(timeout: 10), "我的歌单整页没有工具栏导入按钮")
+        importEntry.tap()
+        XCTAssertTrue(element("screen.playlistImport").waitForExistence(timeout: 12), "从我的歌单进导入页失败")
+        let clear = app.buttons["import.playlist.clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 8), "导入页没有清空已导入按钮")
+        clear.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == %@", "清空")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8), "清空已导入歌单没有二次确认")
+        confirm.tap()
+        XCTAssertTrue(element("import.playlist.empty").waitForExistence(timeout: 12), "清空后导入页没回到空态")
+
+        // 返回我的歌单整页：空态引导 + 「去导入」按钮；无行。
+        goBack()
+        XCTAssertTrue(element("screen.myPlaylists").waitForExistence(timeout: 10), "清空后返回没回到我的歌单整页")
+        let empty = element("myPlaylists.empty")
+        XCTAssertTrue(empty.waitForExistence(timeout: 12), "清空后我的歌单整页没有空态")
+        XCTAssertTrue(empty.label.contains("还没有导入歌单"), "我的歌单空态标题不对：\(empty.label)")
+        XCTAssertTrue(element("myPlaylists.empty.description").label.contains("设置 → 导入歌单"),
+                      "我的歌单空态引导文案不对：\(element("myPlaylists.empty.description").label)")
+        XCTAssertTrue(element("myPlaylists.empty.import").exists, "我的歌单空态缺少「去导入」按钮")
+        XCTAssertEqual(elements("myPlaylists.row").count, 0, "清空后我的歌单整页不应再有行")
+        attachScreen("发现-我的歌单空态")
+
+        // 返回发现页：模块整块隐藏（无 section / 无查看全部 / 无标题）。
+        goBack()
+        XCTAssertTrue(element("discover.section.myPlaylists").waitForNonExistence(timeout: 20),
+                      "清空返回发现页后仍有我的歌单 section")
+        XCTAssertTrue(element("discover.viewAll.myPlaylists").waitForNonExistence(timeout: 10),
+                      "清空返回发现页后仍残留查看全部入口")
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.hasText(containing: "我的歌单") },
+                      "清空返回发现页后仍显示「我的歌单」标题/占位")
     }
 
     // MARK: - 启动
@@ -2135,6 +2433,15 @@ final class DiscoverUITests: XCTestCase {
     /// `exists` 后再查 `.frame` 会在 Banner `TabView` 自动轮播/懒加载刷新树时出现
     /// 「exists 为真、紧接着查 frame 却已不在树」的快照竞态（XCTest 直接报 Failed to get matching snapshot）。
     private func frameOrderedSections() -> [String] {
+        orderedSections(D09: d09Order)
+    }
+
+    /// 同屏 section 的 frame.minY 顺序（按给定 D-09 清单过滤；M8-6 我的歌单注入场景用含 myPlaylists 的清单）。
+    private func frameOrderedSections(expected: [String]) -> [String] {
+        orderedSections(D09: expected)
+    }
+
+    private func orderedSections(D09 order: [String]) -> [String] {
         guard let root = try? app.snapshot() else { return [] }
         var frames: [String: CGFloat] = [:]
         func walk(_ node: any XCUIElementSnapshot) {
@@ -2145,7 +2452,7 @@ final class DiscoverUITests: XCTestCase {
             for child in node.children { walk(child) }
         }
         walk(root)
-        return d09Order.filter { frames[$0] != nil }
+        return order.filter { frames[$0] != nil }
             .sorted { (frames[$0] ?? 0) < (frames[$1] ?? 0) }
     }
 
@@ -2454,6 +2761,34 @@ final class DiscoverUITests: XCTestCase {
     }
 
     // MARK: - 发现页专用
+
+    /// 滚到发现页「我的歌单」模块并返回可点的歌单卡（小步扫描：避免整屏甩动把本地 section 瞬态带过）。
+    private func revealMyPlaylistsCard(containing text: String,
+                                       file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        _ = scrollToHomeElement("discover.viewAll.myPlaylists", maxSwipes: 16)
+        var card = hittableElement("discover.myPlaylists.card", containing: text, timeout: 6)
+        var steps = 0
+        while !(card.exists && card.isHittable) && steps < 10 {
+            smallDrag(up: true)
+            card = hittableElement("discover.myPlaylists.card", containing: text, timeout: 3)
+            steps += 1
+        }
+        XCTAssertTrue(card.exists && card.isHittable,
+                      "发现页找不到可点的我的歌单卡「\(text)」", file: file, line: line)
+        return card
+    }
+
+    /// 从发现页「我的歌单」模块点「查看全部」→ 我的歌单整页（M8-6 IMP）。
+    private func openMyPlaylistsPage(file: StaticString = #filePath, line: UInt = #line) {
+        let viewAll = element("discover.viewAll.myPlaylists")
+        if !viewAll.waitForExistence(timeout: 20) {
+            _ = scrollToHomeElement("discover.viewAll.myPlaylists", maxSwipes: 16)
+        }
+        XCTAssertTrue(viewAll.exists, "发现页没有我的歌单查看全部入口", file: file, line: line)
+        revealAndTap(viewAll, maxSwipes: 10)
+        XCTAssertTrue(element("screen.myPlaylists").waitForExistence(timeout: 15),
+                      "我的歌单整页没打开", file: file, line: line)
+    }
 
     private func openChartPage() {
         let viewAll = element("discover.viewAll.kuwoHot")

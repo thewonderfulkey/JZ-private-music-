@@ -57,13 +57,13 @@ public final class RootViewModel {
         showsSidebar = false
     }
 
-    /// 发现页月亮入口：直接进助眠页（幂等，不重复压栈）。
-    public func openSleep() {
+    /// 助眠路由写入（幂等，不重复压栈）：仅供侧栏唯一入口调用，不对外暴露第二入口。
+    private func openSleep() {
         guard !discoverPath.contains(.sleep) else { return }
         discoverPath.append(.sleep)
     }
 
-    /// 侧栏唯一入口：收起抽屉、切到发现页并推入助眠页。
+    /// 侧栏唯一入口：收起抽屉、切到发现页并推入助眠页（12-21 老板口径：发现页不设月亮入口）。
     public func openSleepFromSidebar() {
         showsSidebar = false
         selectedTab = .discover

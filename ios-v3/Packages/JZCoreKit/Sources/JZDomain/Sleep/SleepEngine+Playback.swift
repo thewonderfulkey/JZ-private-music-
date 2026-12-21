@@ -94,9 +94,8 @@ extension SleepEngine {
             setNotice(kind: .audioUnavailable, message: FailureCopy.sleepStartFailed)
         }
         phase = derivePhase()
-        for entry in toPrepare {
-            await prepareLayer(entry.sound, token: entry.token)
-        }
+        // 恢复路径同样并行准备冷层（单一 helper；首层就绪即响，不等慢层）。
+        _ = await prepareColdLayers(toPrepare)
         phase = derivePhase()
         updateTicker()
         await applyVolumes()

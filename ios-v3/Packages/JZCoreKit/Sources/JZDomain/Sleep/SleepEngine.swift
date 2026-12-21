@@ -73,6 +73,9 @@ public actor SleepEngine: SleepServing {
     var mixerEventsTask: Task<Void, Never>?
     var assetChangesTask: Task<Void, Never>?
     var commandTask: Task<Void, Never>?
+    /// 预热任务（进页/切分类）：只经 assets.prefetch 写 cache；取消后丢弃迟到结果；不占 owner/phase。
+    var prefetchTask: Task<Void, Never>?
+    var prefetchGeneration: UInt64 = 0
 
     var continuations: [UUID: AsyncStream<SleepSnapshot>.Continuation] = [:]
     var lastPublishedSnapshot: SleepSnapshot?
@@ -108,6 +111,7 @@ public actor SleepEngine: SleepServing {
         mixerEventsTask?.cancel()
         assetChangesTask?.cancel()
         commandTask?.cancel()
+        prefetchTask?.cancel()
     }
 
     // MARK: - 生命周期
@@ -209,6 +213,15 @@ public actor SleepEngine: SleepServing {
 
     func note(_ message: String, level: DiagnosticLevel = .info) {
         diagnostics.record(message, level: level)
+    }
+
+    /// 计时诊断毫秒差（只进诊断 payload；时钟由注入 `clock` 提供，测试可注入固定时钟）。
+    func elapsedMilliseconds(from start: Date, to end: Date) -> Int {
+        Int((end.timeIntervalSince(start) * SleepPolicies.millisecondsPerSecond).rounded())
+    }
+
+    func elapsedMilliseconds(since start: Date) -> Int {
+        elapsedMilliseconds(from: start, to: clock())
     }
 
     /// 设置提示并记录 `sleep.notice:<kind>`；再由调用方发布快照。

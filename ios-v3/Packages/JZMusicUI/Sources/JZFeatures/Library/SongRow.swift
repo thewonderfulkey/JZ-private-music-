@@ -3,19 +3,17 @@ import SwiftUI
 import JZCore
 import JZUI
 
-/// 列表唯一行组件（M5 计划 §2：收藏页 / 最近播放 / 搜索结果共用，不再各写一套；M6 发现页详情行复用并扩展）。
+/// 列表唯一标准歌曲行组件（M5 计划 §2：收藏 / 最近 / 搜索 / 详情共用；M8-6 T1 统一行契约）。
 ///
-/// 布局约束：左侧「序号(可选) + 封面 + 标题 + 副标题 + 平台胶囊 + 时长」是**一个** Button，右侧心形是它的**兄弟** Button，
-/// 两者并列、绝不嵌套 —— 点心形不会顺带触发整行播放（M5 反馈）。
-/// `rank` / `artworkURL` 是 M6 新增的可选参数（默认 nil）：既有搜索/收藏/最近/下载/导入调用点行为不变。
-///
-/// 旧版对齐（C9）：
-/// - 封面默认取 `artworkURL ?? track.coverURL`（调用方无需改）：`rowArtworkSide`（52）× `rowArtworkRadius`（8）；
-/// - 行最小高 `rowMinHeight`（72）；标题 `rowTitleSize`（17）/ 副行 `rowSubtitleSize`（15）/ 元信息 `rowMetaSize`（13）
-///   走 `TuningFont`（系统字体 + 常规；动态字体刷新靠读 `dynamicTypeSize`）；
-/// - 副行 = `歌手 · 专辑`（不再拼平台）；平台改为尾部胶囊（`ShareText.displayName`，11pt，5% 底 + 10% 描边），放在时长前；
-/// - 主按钮走 `JZRowButton`：松手后亮带 52%→100% + 0.30s 动作延迟（旧版 `RowTap`），标识/朗读标签仍挂在 Button 上；
-/// - `rank` 名次逻辑、`trailingText` 热度逻辑、`rowAccessibilityLabel` 口径原样保留。
+/// 结构（M8-6 T1，老板拍板 2026-12-21）：
+/// - `JZRowShell` 的整行 Button 铺满**整行**（含最右心形槽位），亮带是它的背景 → 点行体时亮带覆盖
+///   整行宽 × 80pt 高（含心形下方）；心形是叠在上层的独立 Button，点心形不触发整行/不播行；
+/// - 行总高 80 = 内容最小高 72（`rowMinHeight`）+ 上下各 4；内容 inset 20（页面 16 + 行内 4）；
+/// - 封面 52×52 圆角 8（`TrackArtwork` 统一槽位/本地旁车/兜底，T7）；无图也占位；
+/// - 标题 17 / 副行 15（`歌手 · 专辑` 单行；专辑为空只显示歌手）；平台短名（`PlatformText`）；
+///   时长 13 等宽、minWidth 36；rank 26 右对齐 `%02d`；心形列表 16pt / 命中 44×44；
+/// - List 页由行自己 `.listRowInsets(EdgeInsets())` 清零并隐藏分隔线 → 列表不再出现 72/94 两套行距。
+/// - `showsPlatformChip == false`（B 站整页）：保留热度与心形，不显示平台胶囊。
 @MainActor
 public struct SongRow: View {
     private let track: DisplayedTrack
@@ -28,14 +26,15 @@ public struct SongRow: View {
     private let artworkURL: String?
     private let trailingText: String?
     private let accessibilityLabelOverride: String?
+    private let showsPlatformChip: Bool
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// 说明：`trailingText` / `accessibilityLabel` 是 M6-S2 新增的可选参数（默认 nil）：
     /// - `trailingText`：行尾附加文本（B 站整页热度 `215.6万热`），提供时替代时长显示；
-    /// - `accessibilityLabel`：行朗读覆盖（B 站整页含热度），nil 时沿用原有「第 N 名 标题 歌手 / 标题 歌手」口径。
-    /// 既有收藏/搜索/最近/下载/其他发现列表调用点省略这两个参数 → 行为逐字不变。
+    /// - `accessibilityLabel`：行朗读覆盖（B 站整页含热度），nil 时沿用原有「第 N 名 标题 歌手 / 标题 歌手」口径；
+    /// - `showsPlatformChip`：默认 true；B 站整页传 false（保留 v3 心形+热度，去掉「B站」平台胶囊）。
     public init(track: DisplayedTrack,
                 identifier: String,
                 isFavorite: Bool = false,
@@ -45,7 +44,8 @@ public struct SongRow: View {
                 rank: Int? = nil,
                 artworkURL: String? = nil,
                 trailingText: String? = nil,
-                accessibilityLabel: String? = nil) {
+                accessibilityLabel: String? = nil,
+                showsPlatformChip: Bool = true) {
         self.track = track
         self.identifier = identifier
         self.isFavorite = isFavorite
@@ -56,6 +56,7 @@ public struct SongRow: View {
         self.artworkURL = artworkURL
         self.trailingText = trailingText
         self.accessibilityLabelOverride = accessibilityLabel
+        self.showsPlatformChip = showsPlatformChip
     }
 
     // MARK: - 调参（缺省 = 旧版实际参数）
@@ -65,67 +66,70 @@ public struct SongRow: View {
         return tuning?.values.chrome ?? VisualTuningValues.default.chrome
     }
 
+    private var hasFavorite: Bool {
+        onToggleFavorite != nil && favoriteIdentifier != nil
+    }
+
     public var body: some View {
-        HStack(spacing: Spacing.s) {
-            JZRowButton(identifier: identifier,
-                        accessibilityLabel: rowAccessibilityLabel,
-                        action: onTap) {
-                rowContent
-            }
+        JZRowShell(identifier: identifier,
+                   accessibilityLabel: rowAccessibilityLabel,
+                   action: onTap) {
+            rowContent
+        } accessory: {
             // 心形只有拿到「回调 + identifier」时才出现：缺 identifier 无法被用例定位，不显示。
             if let onToggleFavorite, let favoriteIdentifier {
                 FavoriteButton(isFavorite: isFavorite,
                                identifier: favoriteIdentifier,
+                               style: .list,
                                action: onToggleFavorite)
+                    .padding(.trailing, CGFloat(RowLayoutPolicy.contentHorizontalInset))
             }
         }
+        .frame(maxWidth: .infinity)
+        // 行自己拥有整行契约：List 行 inset 清零 + 隐藏分隔线（ScrollView 下是 no-op）。
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
-    // MARK: - 行主体（一个 Button 的内容）
+    // MARK: - 行主体（整行 Button 的 label；亮带铺满它）
 
     private var rowContent: some View {
-        HStack(spacing: Spacing.m) {
+        HStack(spacing: Spacing.s) {
             if let rank {
                 rankLabel(rank)
             }
             artwork
             titles
             Spacer(minLength: Spacing.s)
-            trailing
+            trailingGroup
         }
-        .padding(.vertical, Spacing.xs)
         .frame(minHeight: CGFloat(chrome.rowMinHeight))
+        .padding(.vertical, CGFloat(RowLayoutPolicy.verticalInset))
+        .padding(.horizontal, CGFloat(RowLayoutPolicy.contentHorizontalInset))
         .contentShape(Rectangle())
     }
 
-    /// 官方名次（榜单行）：前 3 用强调色，其余次色；等宽数字对齐；朗读并入整行 label。
+    /// 官方名次（榜单行）：前 3 用强调色，其余次色；`%02d`、宽 26 右对齐、等宽半粗；朗读并入整行 label。
     private func rankLabel(_ rank: Int) -> some View {
-        Text("\(rank)")
-            .font(Typography.caption.monospacedDigit())
+        Text(String(format: "%02d", rank))
+            .font(Typography.caption.weight(.semibold).monospacedDigit())
             .foregroundStyle(rank <= DiscoverListMetrics.topRankCount
                              ? Palette.accent
                              : Palette.secondaryText)
-            .frame(minWidth: DiscoverListMetrics.rankColumnWidth, alignment: .leading)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(width: CGFloat(RowLayoutPolicy.rankWidth), alignment: .trailing)
             .accessibilityHidden(true)
     }
 
-    /// 行封面：调用方传了 `artworkURL` 用它，否则默认取曲目自身 `track.coverURL`（C9）；
-    /// 无 URL / 加载失败时由 `RemoteImage` 显示纸面占位（保持 52×52 槽位，行对齐不跳）。
+    /// 行封面：固定 52×52 槽（无图/失败由 `TrackArtwork` 占位；本地旁车/兜底统一在 T7 引擎）。
     private var artwork: some View {
-        let side = CGFloat(chrome.rowArtworkSide)
-        let radius = CGFloat(chrome.rowArtworkRadius)
-        return ZStack {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Palette.surface)
-            RemoteImage(urlString: coverURL, contentMode: .fill)
-        }
-        .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .accessibilityHidden(true)
-    }
-
-    private var coverURL: String? {
-        artworkURL ?? track.coverURL
+        TrackArtwork(track: track,
+                     side: CGFloat(chrome.rowArtworkSide),
+                     cornerRadius: CGFloat(chrome.rowArtworkRadius),
+                     fallbackURL: artworkURL)
+            .accessibilityHidden(true)
     }
 
     private var titles: some View {
@@ -146,12 +150,16 @@ public struct SongRow: View {
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
         }
+        // 旧版标题 `layoutPriority(1)`：与尾部同为 1，避免 Spacer/尾部把标题先挤掉。
+        .layoutPriority(1)
     }
 
-    /// 行尾：平台胶囊 + 时长（有 `trailingText` 如 B 站热度时替代时长）。
-    private var trailing: some View {
-        HStack(spacing: Spacing.xs) {
-            platformChip
+    /// 行尾：可选平台短名胶囊 + 时长/热度 + 心形槽位（槽位让整行 Button 的命中/亮带延伸到心形下方）。
+    private var trailingGroup: some View {
+        HStack(spacing: CGFloat(RowLayoutPolicy.trailingSpacing)) {
+            if showsPlatformChip {
+                platformChip
+            }
             if let trailingText {
                 Text(trailingText)
                     .font(metaFont)
@@ -164,6 +172,14 @@ public struct SongRow: View {
                     .foregroundStyle(Palette.secondaryText)
                     .monospacedDigit()
                     .lineLimit(1)
+                    .frame(minWidth: CGFloat(RowLayoutPolicy.metaColumnMinWidth),
+                           alignment: .trailing)
+            }
+            if hasFavorite {
+                // 心形由 overlay 绘制；这里只留 44pt 槽位，让整行 Button 的命中区/亮带覆盖到行尾。
+                Color.clear
+                    .frame(width: CGFloat(RowLayoutPolicy.heartHitSide))
+                    .accessibilityHidden(true)
             }
         }
         .lineLimit(1)
@@ -179,9 +195,9 @@ public struct SongRow: View {
     }
 
     /// 平台胶囊（旧版 `PlatformChip`：11pt 半粗、5% 主色底 + 10% 描边、次色字）。
-    /// 平台名统一走 `ShareText.displayName`（单一来源）；B 站榜行写「B站」，不显示被复用的 `.local` 占位。
+    /// 短名唯一源 = `PlatformText.shortName(for:)`（B 站榜行「B站」，其余 QQ/网易/酷我/酷狗/本地）。
     private var platformChip: some View {
-        Text(platformLabel)
+        Text(PlatformText.shortName(for: track))
             .font(Typography.micro.weight(.semibold))
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
@@ -194,15 +210,8 @@ public struct SongRow: View {
             .accessibilityHidden(true)
     }
 
-    private var platformLabel: String {
-        track.isBilibiliChartRow
-            ? DiscoverCopy.biliSourceShort
-            : ShareText.displayName(track.platform)
-    }
-
     /// 行朗读 label：B 站整页用调用方传入的 `accessibilityLabel`（含热度）；否则榜单行
     /// 「第 N 名 标题 歌手」（`DiscoverCopy.chartRowLabel`），其余「标题 歌手」。
-    /// 显式合并后，UI 用例可按 identifier + label CONTAINS 定位（既有收藏/最近/下载行的 label 仍含标题）。
     private var rowAccessibilityLabel: String {
         if let accessibilityLabelOverride {
             return accessibilityLabelOverride
@@ -213,11 +222,12 @@ public struct SongRow: View {
         return "\(track.title) \(track.artistLine)"
     }
 
-    /// 副行 = 歌手 · 专辑（不再拼平台；平台改尾部胶囊）。
+    /// 副行 = 歌手 · 专辑（单行；专辑为空/空白时只显示歌手）。
     private var subtitle: String {
         var parts = [track.artistLine]
-        if !track.album.isEmpty {
-            parts.append(track.album)
+        let album = track.album.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !album.isEmpty {
+            parts.append(album)
         }
         return parts.joined(separator: " · ")
     }

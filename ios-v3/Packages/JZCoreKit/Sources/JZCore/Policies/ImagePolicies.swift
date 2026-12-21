@@ -1,5 +1,24 @@
 import Foundation
 
+/// 图片来源：远程 http(s)（归一化后）或本地封面旁车（导入/下载写出的 `Download/Cover/...`、`file://`、绝对路径）。
+/// 供 `RemoteImage`/`RemoteImageLoaderLive` 与封面契约共用；路径只表示“可读取的本地图”，不做身份判断。
+public enum ImageSource: Equatable, Sendable {
+    case remote(String)
+    case local(String)
+
+    public var urlString: String {
+        switch self {
+        case .remote(let value): return value
+        case .local(let value): return value
+        }
+    }
+
+    public var isLocal: Bool {
+        if case .local = self { return true }
+        return false
+    }
+}
+
 /// 远程图片加载结果（图片管线唯一返回值；失败不缓存，占位由视图决定）。
 public enum ImageLoadResult: Equatable, Sendable {
     case data(Data)
@@ -25,6 +44,19 @@ public enum ImagePolicy {
     public static let maxDiskFiles = 300
     /// 展示层默认解码边长上限（大图场景可单独传更大值）。
     public static let defaultMaxPixel = 1200
+    /// `TrackArtwork` 下采样参数（M8-6 T7）：按槽位边长 ×3 屏估算，夹在 160…1400。
+    /// 行 52pt → 160（≥3x 156px）；模块 46pt → 160；卡 104pt → 312；播放页 ~290pt → 870；
+    /// 2.47MB 1024×1024 PNG 在列表里只解码到 160px/数十 KB；播放页再按大尺寸解码（同一原图磁盘缓存）。
+    public static let downsampleScale = 3.0
+    public static let downsampleMinPixel = 160
+    public static let downsampleMaxPixel = 1400
+
+    /// 给定展示边长（pt）的下采样上限（纯函数；`TrackArtwork` 与单测共用）。
+    public static func downsampleMaxPixel(forSide side: Double) -> Int {
+        let scaled = (side * downsampleScale).rounded(.up)
+        let clamped = min(max(scaled, Double(downsampleMinPixel)), Double(downsampleMaxPixel))
+        return Int(clamped)
+    }
     /// 图片请求 UA（手机 Safari）与 Accept：部分源对默认 UA 返回 HTML/403。
     public static let requestUserAgent =
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
@@ -61,6 +93,35 @@ public enum ImagePolicy {
             components.host = mappedCDNHost
         }
         return components.url?.absoluteString
+    }
+
+    /// 本地封面路径（M8-6 T7）：导入/下载旁车写出的 `Download/Cover/<base>.jpg`、`file://` URL 或绝对路径。
+    /// 只接受明确的本地图像引用，避免把任意普通字符串当文件路径；允许文件名含空格/中文。
+    /// - `file://` → 解码后的绝对路径；
+    /// - 绝对路径（`/` 开头）→ 原样；
+    /// - 相对路径：`Download/`、`Cover/`、`Library/` 开头（相对 Documents）。
+    public static func localFilePath(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if trimmed.lowercased().hasPrefix("file://") {
+            guard let url = URL(string: trimmed), url.isFileURL else { return nil }
+            let path = url.path
+            return path.isEmpty ? nil : path
+        }
+        if trimmed.hasPrefix("/") { return trimmed }
+        for prefix in ["Download/", "Cover/", "Library/"] where trimmed.hasPrefix(prefix) {
+            return trimmed
+        }
+        return nil
+    }
+
+    /// 把“远程 URL / 本地旁车路径”统一成一等来源；非法（空白、无 host、非受支持本地引用）→ nil。
+    /// 注意：`upgradedURLString` 的 http(s) 语义不变；本地路径不走 http 校验、不做 https 升级。
+    public static func source(for raw: String?) -> ImageSource? {
+        if let remote = upgradedURLString(raw) { return .remote(remote) }
+        if let local = localFilePath(raw) { return .local(local) }
+        return nil
     }
 
     /// 缓存键：URL 字符串的 MD5 hex（内存与磁盘共用；磁盘文件名即 `<key>`）。

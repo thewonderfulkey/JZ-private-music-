@@ -85,4 +85,14 @@ public struct FeatureFactory {
     public func makeLocalLibraryModel(serving: any LocalLibraryServing) -> LocalLibraryModel {
         LocalLibraryModel(service: serving) // gate-g20-ok 这里造的是视图状态模型，不是导入实现（实现只由 App 组合根构造）
     }
+
+    /// 歌单导入 / 我的歌单唯一视图状态模型（M8-6 IMP）：只注入引擎端口 `PlaylistImportServing` +
+    /// 只读剪贴板端口 + 数据变更回调（App 组合根接到 `DiscoverModel.retry(.myPlaylists)`）。
+    /// 引擎、适配器、存储都由 App 组合根构造；Features 不造引擎/不读文件（G20/G22/G33）。
+    public func makePlaylistImportModel(serving: any PlaylistImportServing,
+                                        clipboard: any ClipboardReading,
+                                        onChanged: @escaping () -> Void = {})
+        -> PlaylistImportModel {
+        PlaylistImportModel(serving: serving, clipboard: clipboard, onChanged: onChanged)
+    }
 }

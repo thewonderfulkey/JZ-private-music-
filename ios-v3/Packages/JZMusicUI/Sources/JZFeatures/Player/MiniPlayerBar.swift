@@ -72,7 +72,8 @@ public struct MiniPlayerBar: View {
             HStack(spacing: 0) {
                 openButton(track, metrics: metrics)
                 FavoriteButton(isFavorite: favorites.isFavorite(track.id),
-                               identifier: "player.mini.favorite") {
+                               identifier: "player.mini.favorite",
+                               style: .mini) {
                     Task { await favorites.toggle(track) }
                 }
                 previousButton(metrics: metrics)
@@ -116,17 +117,12 @@ public struct MiniPlayerBar: View {
     }
 
     private func cover(_ track: DisplayedTrack, metrics: ChromeVisualTuning) -> some View {
-        let side = CGFloat(metrics.miniCoverSide)
-        return ZStack {
-            RoundedRectangle(cornerRadius: MiniPlayerMetrics.coverRadius, style: .continuous)
-                .fill(Palette.background)
-            RemoteImage(urlString: track.coverURL,
-                        identifier: "player.mini.cover",
-                        contentMode: .fill)
-        }
-        .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: MiniPlayerMetrics.coverRadius,
-                                    style: .continuous))
+        // T7 统一封面视图：固定槽位 + 本地旁车/兜底；B 站行不兜底。
+        TrackArtwork(track: track,
+                     side: CGFloat(metrics.miniCoverSide),
+                     cornerRadius: MiniPlayerMetrics.coverRadius,
+                     identifier: "player.mini.cover")
+            .accessibilityHidden(true)
     }
 
     private func titles(_ track: DisplayedTrack, metrics: ChromeVisualTuning) -> some View {

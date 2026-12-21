@@ -50,7 +50,82 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["downloads.shuffle"].exists, "头图缺「随机」")
         XCTAssertTrue(app.buttons["downloads.saveLocation"].exists, "头图缺保存位置")
         XCTAssertTrue(element("downloads.path").exists, "头图缺路径")
+        // G-4：保存位置只有一条 breadcrumb（不再 `displayName › path` 重复）。
+        XCTAssertEqual(element("downloads.path").label, "JZ 音乐 › Download/Music",
+                       "保存位置 breadcrumb 应统一为 JZ 音乐 › Download/Music")
+        // G-3：非空态也要有可见导入入口（不再只藏在右上角「⋯」）。
+        XCTAssertTrue(app.buttons["downloads.importEntry"].exists, "非空态缺可见「导入」入口")
         XCTAssertTrue(app.buttons["downloads.artistChip.all"].exists, "缺「全部」歌手胶囊")
+    }
+
+    // MARK: - G-3：空态「导入本地音乐」主按钮 → ImportSheet
+
+    func testEmptyDownloadsShowsImportCallToAction() {
+        // 空下载列表是独立 demo 场景（不删除任何真实/已迁移数据）：仅 DEBUG + `JZ_DEMO_EMPTY_DOWNLOADS=1`。
+        app.terminate()
+        let emptyApp = XCUIApplication()
+        emptyApp.launchEnvironment["JZ_DEMO"] = "1"
+        emptyApp.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+        emptyApp.launchEnvironment["JZ_DEMO_EMPTY_DOWNLOADS"] = "1"
+        emptyApp.launch()
+        let tab = emptyApp.buttons["tab.downloads"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "空态用例没有下载 Tab")
+        tab.tap()
+        XCTAssertTrue(emptyApp.staticTexts["downloads.empty"].waitForExistence(timeout: 10),
+                      "空下载页没有「还没有下载的歌」")
+        let cta = emptyApp.buttons["downloads.empty.import"]
+        XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
+        cta.tap()
+        XCTAssertTrue(emptyApp.buttons["import.pickFile"].waitForExistence(timeout: 10),
+                      "点空态 CTA 没有打开导入弹层")
+        emptyApp.buttons["import.close"].tap()
+        XCTAssertTrue(emptyApp.buttons["downloads.empty.import"].waitForExistence(timeout: 8),
+                      "关闭导入弹层后没有回到空态")
+    }
+
+    // MARK: - G-3：非空态可见导入入口 → ImportSheet
+
+    func testImportEntryOpensImportSheetFromNonEmptyDownloads() {
+        openDownloads()
+        let entry = app.buttons["downloads.importEntry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "非空下载页没有可见「导入」入口")
+        entry.tap()
+        XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
+                      "点「导入」没有打开导入弹层")
+        XCTAssertTrue(app.buttons["import.pickFile"].waitForExistence(timeout: 5),
+                      "导入弹层没有「选择文件」")
+        XCTAssertFalse(app.buttons["import.folder.import"].exists,
+                       "未勾选时不应出现「认领所选」按钮")
+        app.buttons["import.close"].tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !element("import.close").exists },
+                      "导入弹层没有关闭")
+        XCTAssertTrue(element("screen.downloads").waitForExistence(timeout: 10),
+                      "关闭后没回下载页")
+    }
+
+    // MARK: - G-7：下载行回旧版右列两行（状态点+时长 / 音质·体积）+ 状态行只留「下载完成」
+
+    func testCompletedRowRightColumnUsesTwoLineLayout() {
+        openDownloads()
+        let target = revealRow("晴天")
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "没有晴天行")
+
+        // 右列（状态点+时长 / 音质·体积）画在主行按钮内；按钮朗读标签包含右列信息（T4 行标签口径）。
+        XCTAssertTrue(target.label.contains("04:00"),
+                      "右列上行缺时长 04:00；行标签：\(target.label)")
+        XCTAssertTrue(target.label.contains("高品 · 3.2 MB"),
+                      "右列下行缺「高品 · 3.2 MB」（音质·体积）；行标签：\(target.label)")
+
+        // 状态行是主行按钮的兄弟元素：已完成只留「下载完成」，不再拼「下载完成 · 音质 · 体积」。
+        let done = app.staticTexts.matching(
+            NSPredicate(format: "identifier == %@ AND label == %@",
+                        "downloads.row.status", "下载完成")).firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 8),
+                      "已完成行状态行应只留「下载完成」（不再拼 下载完成 · 音质 · 体积）")
+        let oldStyle = app.staticTexts.matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                        "downloads.row.status", "下载完成 ·")).firstMatch
+        XCTAssertFalse(oldStyle.exists, "已完成状态行仍有旧的「下载完成 · …」")
     }
 
     func testArtistChipsFilterAndAllRestores() {

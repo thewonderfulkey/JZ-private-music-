@@ -363,10 +363,16 @@ struct DownloadSaveLocationSheet: View {
                 .accessibilityIdentifier("downloads.saveLocation.close")
             }
 
+            // G-4：头部/弹层/设置共用 `DownloadBreadcrumb`（默认 `JZ 音乐 › Download/Music`；自定义 `保存位置 › 目录名`）。
+            // 这里先给 breadcrumb，再给完整路径做技术细节；不再把 displayName + path 拼成重复路径。
+            Text(DownloadBreadcrumb.text(for: model.saveLocation))
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("downloads.saveLocation.current")
             Text(model.saveLocation?.path ?? "")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
-                .accessibilityIdentifier("downloads.saveLocation.current")
+                .accessibilityIdentifier("downloads.saveLocation.fullPath")
 
             Button {
                 Task { await model.resetSaveLocation() }

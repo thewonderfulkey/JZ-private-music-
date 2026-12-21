@@ -52,10 +52,12 @@ struct JZMusicApp: App {
                               discoverRepository: container.discoverRepository,
                               recognizeModel: container.recognizeModel,
                               sleepModel: container.sleep.model,
+                              playlistImport: container.playlistImportModel,
                               initialDeepLink: demoHooks.deepLink,
                               launchGate: container.launchGate,
                               forceLight: showSplash && !splashRevealing)
                 .remoteImageLoader(container.imageLoader)
+                .coverResolver(container.coverResolver)
                 .uiTuning(container.tuning)
                 // 开屏期间首页在下层但不可点、不可读（Splash 整层拦截触摸；VoiceOver 也读不到）。
                 // 注意：XCUITest 对 SwiftUI 容器上的 `accessibilityHidden` 不可靠（仍会列出子节点）；
@@ -79,6 +81,8 @@ struct JZMusicApp: App {
                     await container.launchState.record(.playbackStarted)
                     await container.startLibraryTasks()
                     await container.launchState.record(.libraryStarted)
+                    // M8-6 IMP：歌单导入模型幂等启动（读盘 + 订阅；发现页 loader 自己也会 `start()`，不依赖此顺序）。
+                    await container.playlistImportModel.start()
                     await container.startDownloadTasks()
                     await container.launchState.record(.downloadsStarted)
                     await container.startHeartbeatTasks()

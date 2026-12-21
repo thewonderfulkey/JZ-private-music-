@@ -2,6 +2,12 @@ import SwiftUI
 import JZCore
 import JZUI
 
+/// 播放队列弹层（M8-6 T1 回旧版可见结构）：头部 + 即将播放（心动模式）+ 紧凑队列行。
+///
+/// 行（旧版 `NowPlayingView.row` 对齐）：序号/播放柱 20 + 44 封面 + 标题 15（当前行 semibold/朱砂）+
+/// 歌手 13 + 尾部时长 11 / 当前「正在播放·已暂停」胶囊；行内 6×8 padding，行距 4，横向 8；
+/// 整行走 `JZRowButton`（`delaysAction: false`：旧版队列点即跳转并关闭，不等 0.30s）→ 亮带覆盖整行；
+/// 不再用 `List` 默认 inset，封面走 `TrackArtwork`。
 @MainActor
 struct QueueSheet: View {
     private let model: PlayerModel
@@ -17,13 +23,103 @@ struct QueueSheet: View {
             if showsUpcoming {
                 upcomingSection
             }
-            List {
+            queueList
+        }
+    }
+
+    // MARK: - 队列行（旧版可见结构 + 整行亮带）
+
+    private var queueList: some View {
+        ScrollView {
+            LazyVStack(spacing: QueueMetrics.rowSpacing) {
                 ForEach(Array(model.queue.enumerated()), id: \.offset) { index, track in
                     row(index: index, track: track)
+                        .id(index)
                 }
+                Color.clear.frame(height: Spacing.s)
             }
-            .listStyle(.plain)
-            .jzListBackground()
+            .padding(.horizontal, QueueMetrics.listHorizontalInset)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func row(index: Int, track: DisplayedTrack) -> some View {
+        let isCurrent = index == model.currentIndex
+        return JZRowButton(identifier: "sheet.queue.row.\(index)",
+                           accessibilityLabel: "\(index + 1) \(track.title)，\(track.artistLine)",
+                           delaysAction: false,
+                           action: {
+                               Task {
+                                   await model.playRow(at: index)
+                                   dismiss()
+                               }
+                           }) {
+            HStack(spacing: Spacing.s) {
+                leadingMarker(index: index, isCurrent: isCurrent)
+                TrackArtwork(track: track,
+                             side: QueueMetrics.coverSide,
+                             cornerRadius: Radius.artwork)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: QueueMetrics.titleSpacing) {
+                    Text(track.title)
+                        .font(Typography.subtitle.weight(isCurrent ? .semibold : .regular))
+                        .foregroundStyle(isCurrent ? Palette.accent : Palette.primaryText)
+                        .lineLimit(1)
+                    Text(track.artistLine)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: Spacing.s)
+                trailing(isCurrent: isCurrent, track: track)
+            }
+            .padding(.vertical, QueueMetrics.rowVerticalInset)
+            .padding(.horizontal, QueueMetrics.rowHorizontalInset)
+            .frame(minHeight: QueueMetrics.rowMinHeight)
+            .contentShape(Rectangle())
+        }
+        .accessibilityHint(isCurrent ? "正在播放" : "轻点跳到这里")
+    }
+
+    @ViewBuilder
+    private func leadingMarker(index: Int, isCurrent: Bool) -> some View {
+        Group {
+            if isCurrent {
+                if model.isPlaying {
+                    QueuePlayingBars()
+                } else {
+                    Image(systemName: "pause.fill")
+                        .font(Typography.micro.weight(.bold))
+                        .foregroundStyle(Palette.accent)
+                }
+            } else {
+                Text("\(index + 1)")
+                    .font(Typography.micro.monospacedDigit())
+                    .foregroundStyle(Palette.secondaryText.opacity(0.72))
+                    .lineLimit(1)
+            }
+        }
+        .frame(width: QueueMetrics.indexWidth)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func trailing(isCurrent: Bool, track: DisplayedTrack) -> some View {
+        if isCurrent {
+            Text(model.isPlaying ? "正在播放" : "已暂停")
+                .font(Typography.micro.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, Spacing.s)
+                .padding(.vertical, QueueMetrics.badgeVerticalInset)
+                .background(Capsule().fill(Palette.accent.opacity(QueueMetrics.badgeFillOpacity)))
+        } else {
+            Text(QueueFormatting.duration(track.duration))
+                .font(Typography.micro.monospacedDigit())
+                .foregroundStyle(Palette.secondaryText.opacity(0.72))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 
@@ -142,39 +238,6 @@ struct QueueSheet: View {
         .padding(.bottom, Spacing.s)
     }
 
-    private func row(index: Int, track: DisplayedTrack) -> some View {
-        let isCurrent = index == model.currentIndex
-        return Button {
-            Task {
-                await model.playRow(at: index)
-                dismiss()
-            }
-        } label: {
-            HStack(spacing: Spacing.m) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(track.title)
-                        .font(Typography.body)
-                        .foregroundStyle(isCurrent ? Palette.accent : Palette.primaryText)
-                        .lineLimit(1)
-                    Text(track.artistLine)
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                if isCurrent {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.accent)
-                }
-            }
-            .contentShape(Rectangle())
-            .padding(.vertical, Spacing.xs)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("sheet.queue.row.\(index)")
-    }
-
     private var originText: String {
         guard let origin = model.state.queue?.origin else { return "" }
         return Self.originLabel(origin)
@@ -200,6 +263,36 @@ struct QueueSheet: View {
     }
 }
 
+/// 旧版 `QueuePlayingBars`：当前播放行左侧三根低柱（静态即可，颜色用主色）。
+private struct QueuePlayingBars: View {
+    var body: some View {
+        HStack(alignment: .center, spacing: 2) {
+            Capsule().frame(width: 2, height: 6)
+            Capsule().frame(width: 2, height: 12)
+            Capsule().frame(width: 2, height: 8)
+        }
+        .foregroundStyle(Palette.accent)
+    }
+}
+
+private enum QueueFormatting {
+    static func duration(_ seconds: TimeInterval) -> String {
+        guard seconds > 0 else { return "--:--" }
+        let total = Int(seconds.rounded())
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+}
+
 private enum QueueMetrics {
     static let hitSide: CGFloat = 44
+    static let coverSide: CGFloat = 44
+    static let indexWidth: CGFloat = 20
+    static let rowMinHeight: CGFloat = 56
+    static let rowVerticalInset: CGFloat = 6
+    static let rowHorizontalInset: CGFloat = 8
+    static let rowSpacing: CGFloat = 4
+    static let listHorizontalInset: CGFloat = 8
+    static let titleSpacing: CGFloat = 3
+    static let badgeVerticalInset: CGFloat = 3
+    static let badgeFillOpacity: Double = 0.14
 }

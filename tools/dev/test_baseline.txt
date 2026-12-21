@@ -33,7 +33,10 @@
 # 2026-12-20 UI 对齐片（老板拍板 P1–P14 全按推荐）：浅色纸墨朱砂 + 视觉/动效/调参策略 = 1530（实测 1530；
 # +16：Appearance 浅色朱砂 1 + VisualPolicies 8（按压/动效/歌词偏移/调参默认与 JSON）+ SplashTimeline 7；0 skip）。
 # 2026-12-21 run98 logic 实测 1536 条（0 skip）；测试基线 1530 → 1536（只增不减）。
-min_tests=1536
+# M8-6 对齐（2026-12-21，v2.5.3 build 5）：1655 条（实测 1655 / 0 failures / 0 skip；+119：
+# 行/心形/反馈/封面/搜索/导入/歌单导入/助眠预热与计时；含新增 Tap 单测、ImportEngine 20+ImportPolicy 5、
+# Cover 57、PlaylistImport 45+Migration/Parser、发现 myPlaylists 4、Search 状态/建议策略；基线 1536 → 1655）。
+min_tests=1655
 
 # M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
 # JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）

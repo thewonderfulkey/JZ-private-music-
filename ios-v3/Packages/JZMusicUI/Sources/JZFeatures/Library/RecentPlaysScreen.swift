@@ -115,6 +115,9 @@ public struct RecentPlaysScreen: View {
                         }) {
                     onSelect(visible, track.id)
                 }
+                // 行契约双保险：List 默认 inset 不参与行高/行宽（SongRow 内也设了一次）。
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
                 .id(track.id.key)
             }
         }

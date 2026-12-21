@@ -1,9 +1,11 @@
 import Foundation
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
-/// 下载页行（旧版 W-10 / C9）：48×48 封面 + 歌名/副行 + 时长 + 下载状态区；行最小高走调参 `rowMinHeight`（默认 72）。
+/// 下载页行（旧版 W-10 / C9；M8-6 T4 G-7）：48×48 `TrackArtwork` 封面 + 歌名/副行
+/// + 右列两行（状态点+时长 / 音质·体积）；状态行仍是独立命中区；主行是 `JZRowButton` 整行反馈。
 /// - 主行是 `JZRowButton`（`downloads.row` 标识与朗读标签挂在真正 Button 上；亮带 + 0.30s 动作延迟）；
 /// - 状态行（`downloads.row.status` / `downloads.row.progress` / `downloads.row.redownload`）保持在行按钮的**兄弟**位置：
 ///   既不被整行朗读标签吞掉，也保留既有 `downloads.*` 标识与进度/重下按钮的独立命中区；
@@ -104,23 +106,69 @@ struct DownloadRow: View {
         .contentShape(Rectangle())
     }
 
+    /// 右列两行（旧版 W-10 对齐）：上行「状态点 + 时长」，下行「音质·体积」。
+    /// 状态行（`downloads.row.status`）仍是兄弟命中区，不并入行按钮。
+    private var trailing: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            HStack(spacing: Spacing.xs) {
+                DownloadFileStatusDot(item: item)
+                Text(durationText)
+                    .font(metaFont)
+                    .foregroundStyle(Palette.secondaryText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(minWidth: 36, alignment: .trailing)
+                    .accessibilityIdentifier("downloads.row.duration")
+            }
+            Text(qualityLine)
+                .font(TuningFont.font(family: .system,
+                                      size: chrome.rowMetaSize - 1,
+                                      weight: .regular,
+                                      textStyle: .caption2))
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .accessibilityIdentifier("downloads.row.meta")
+        }
+    }
+
+    /// 音质·体积：本地导入按容器显示（旧版「本地 · 无损 FLAC · 4.7 MB」口径），
+    /// 在线下载按实际/请求档位；下载中/失败用预计体积，已完成用实收体积。
+    private var qualityLine: String {
+        let bytes: Int64
+        switch item.status {
+        case .completed:
+            bytes = item.progress.receivedBytes
+        default:
+            bytes = (item.progress.expectedBytes ?? 0) > 0
+                ? (item.progress.expectedBytes ?? 0)
+                : item.progress.receivedBytes
+        }
+        let size = bytes > 0 ? " · " + ByteText.megabytes(bytes) : ""
+        if item.origin == .localFile {
+            let container = (item.container ?? .unknown).fileExtension.uppercased()
+            return "本地 · \(container)" + size
+        }
+        let quality = (item.actualQuality ?? item.requestedQuality).displayName
+        return quality + size
+    }
+
     /// 下载行总高对齐旧版约 72pt：主行 52 + 状态行约 20；主行随调参 `rowMinHeight` 联动（最小 52，保 48 封面 + 上下 2pt）。
     private var mainRowMinHeight: CGFloat {
         max(DownloadRowMetrics.artworkSide + 4,
             CGFloat(chrome.rowMinHeight) - DownloadRowMetrics.statusReserve)
     }
 
-    /// 48×48 封面（旧版 W-10；无 URL 由 `RemoteImage` 显示占位）。圆角走 `Radius.artwork`（8）。
+    /// 48×48 封面：统一走 T7 `TrackArtwork`（固定槽位 + 直读远程/本地旁车 + 缺失走 resolver/占位）。
+    /// 下载记录 `coverURL` 为空时，把 `Download/Cover/<基名>.jpg` 旁车作为 fallback 交给它（旧曲库/导入旁车可直接显示）。
     private var artwork: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous)
-                .fill(Palette.surface)
-            RemoteImage(urlString: item.track.coverURL, contentMode: .fill)
-        }
-        .frame(width: DownloadRowMetrics.artworkSide,
-               height: DownloadRowMetrics.artworkSide)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.artwork, style: .continuous))
-        .accessibilityHidden(true)
+        TrackArtwork(track: item.track,
+                     side: DownloadRowMetrics.artworkSide,
+                     cornerRadius: Radius.artwork,
+                     fallbackURL: item.track.coverURL == nil
+                        ? item.fileName.map { LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: $0) }
+                        : nil,
+                     identifier: "downloads.row.artwork")
+            .accessibilityHidden(true)
     }
 
     private var titles: some View {
@@ -152,18 +200,6 @@ struct DownloadRow: View {
         return parts.joined(separator: " · ")
     }
 
-    /// 时长 + 文件状态点（U56；旧版右侧「状态点 + 时长」两行中的上行；质量/体积仍在状态行）。
-    private var trailing: some View {
-        HStack(spacing: Spacing.xs) {
-            DownloadFileStatusDot(item: item)
-            Text(durationText)
-                .font(metaFont)
-                .foregroundStyle(Palette.secondaryText)
-                .monospacedDigit()
-                .lineLimit(1)
-        }
-    }
-
     private var metaFont: Font {
         TuningFont.font(family: .system,
                         size: chrome.rowMetaSize,
@@ -178,9 +214,10 @@ struct DownloadRow: View {
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
-    /// 行朗读标签：与既有 `SongRow` 口径一致（标题 + 歌手）；状态行是兄弟元素，不并入。
+    /// 行朗读标签：标题 + 歌手 + 右列信息（时长与音质·体积现在画在主行按钮内部，
+    /// 按钮对外是一个整体朗读元素；把右列一并念出来，图标/行内文本不丢信息）。状态行仍单独朗读。
     private var rowAccessibilityLabel: String {
-        "\(item.track.title) \(item.track.artistLine)"
+        "\(item.track.title) \(item.track.artistLine) \(durationText) \(qualityLine)"
     }
 
     // MARK: - 状态区（进度 / 质量与体积 / 文件丢失 / 重新下载）
@@ -263,9 +300,8 @@ struct DownloadRow: View {
             if item.fileMissing {
                 return FailureCopy.downloadFileMissing
             }
-            let quality = (item.actualQuality ?? item.requestedQuality).displayName
-            let bytes = ByteText.megabytes(item.progress.receivedBytes)
-            return FailureCopy.downloadDone + " · " + quality + " · " + bytes
+            // 旧版右列两行：音质·体积已挪到 `qualityLine`；状态行只留「下载完成」，不再拼 `下载完成 · …`。
+            return FailureCopy.downloadDone
         case .failed:
             return item.failure.map(FailureCopy.message(for:)) ?? FailureCopy.failed
         case .cancelled:
@@ -286,296 +322,4 @@ private enum DownloadRowMetrics {
     static let titleMinScale: CGFloat = 0.85
     /// 状态行（13pt 行 + 行距 4）占位：主行 = 行高 72 − 20 = 52，总高对齐旧版约 72–74pt。
     static let statusReserve: CGFloat = 20
-}
-
-/// 下载页固定 header（U55）：大标题「下载」+ 96 渐变头图（我的下载 / 摘要 / 播放全部·随机）
-/// + 保存位置与路径 + 编辑 + 歌手胶囊条 + 未解决 + 本页搜索。
-struct DownloadHeader: View {
-    @Bindable private var model: DownloadModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// 搜索框聚焦（键盘弹起）时收起标题/头图/路径行：U55 的 96 头图 + 路径 + 歌手条 + 搜索行约 380pt，
-    /// 加上键盘后列表会被挤到 0 高（probe run5/run94：搜 yest 后看不到 Yesterday）。收起大块、保留搜索/歌手/未解决,
-    /// 列表在键盘上方仍有可见结果区。搜索框不在条件里（G07），焦点不会因收起而丢。
-    @FocusState private var searchFocused: Bool
-    private let onPlayAll: () -> Void
-    private let onShuffle: () -> Void
-    private let onUnresolved: () -> Void
-    private let onSaveLocation: () -> Void
-
-    init(model: DownloadModel,
-         onPlayAll: @escaping () -> Void,
-         onShuffle: @escaping () -> Void,
-         onUnresolved: @escaping () -> Void,
-         onSaveLocation: @escaping () -> Void) {
-        self.model = model
-        self.onPlayAll = onPlayAll
-        self.onShuffle = onShuffle
-        self.onUnresolved = onUnresolved
-        self.onSaveLocation = onSaveLocation
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            topBlock
-            artistBar
-            footerRow
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.background)
-    }
-
-    /// 标题 + 96 渐变大卡 + 保存位置/编辑（搜索聚焦时高度收到 0；整块留在视图树里，搜索框身份不变）。
-    private var topBlock: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            title
-            banner
-            locationRow
-        }
-        .frame(height: searchFocused ? CGFloat(0) : nil, alignment: .top)
-        .clipped()
-        .opacity(searchFocused ? 0 : 1)
-        .accessibilityHidden(searchFocused)
-    }
-
-    private var title: some View {
-        Text("下载")
-            .font(Typography.pageTitle)
-            .foregroundStyle(Palette.primaryText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .accessibilityIdentifier("screen.downloads")
-    }
-
-    private var banner: some View {
-        HStack(spacing: Spacing.m) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                    .fill(
-                        LinearGradient(colors: [Palette.accent.opacity(0.85),
-                                                Palette.accent.opacity(0.45)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing)
-                    )
-                Image(systemName: "arrow.down.circle.fill")
-                    .font(Typography.largeSymbol)
-                    .foregroundStyle(Color.white)
-            }
-            .frame(width: DownloadHeaderMetrics.artworkSide,
-                   height: DownloadHeaderMetrics.artworkSide)
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("我的下载")
-                    .font(Typography.sectionTitle.weight(.bold))
-                    .foregroundStyle(Palette.primaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .accessibilityIdentifier("downloads.banner.title")
-                summaryLine
-                HStack(spacing: Spacing.s) {
-                    chip("播放全部", symbol: "play.fill", identifier: "downloads.playAll",
-                         action: onPlayAll)
-                    chip("随机", symbol: "shuffle", identifier: "downloads.shuffle",
-                         action: onShuffle)
-                }
-                .padding(.top, Spacing.xs)
-            }
-            Spacer(minLength: 0)
-        }
-    }
-
-    /// 摘要：N 首 · 时长 · 体积（已完成口径；曲数/体积标识沿用 `downloads.count`/`downloads.size`）。
-    private var summaryLine: some View {
-        HStack(spacing: Spacing.xs) {
-            Text("\(model.completedCount) 首")
-                .accessibilityIdentifier("downloads.count")
-            Text("·")
-                .accessibilityHidden(true)
-            if !durationText.isEmpty {
-                Text(durationText)
-                    .accessibilityIdentifier("downloads.duration")
-                Text("·")
-                    .accessibilityHidden(true)
-            }
-            Text(ByteText.megabytes(model.completedBytes))
-                .accessibilityIdentifier("downloads.size")
-        }
-        .font(Typography.caption)
-        .foregroundStyle(Palette.secondaryText)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
-    }
-
-    private var durationText: String {
-        DownloadListQuery.durationText(model.completedSeconds)
-    }
-
-    private var locationRow: some View {
-        HStack(spacing: Spacing.s) {
-            Button(action: onSaveLocation) {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: "folder")
-                    Text(model.saveLocation?.displayName ?? "").lineLimit(1)
-                    Image(systemName: "chevron.right")
-                }
-                .font(Typography.micro)
-                .foregroundStyle(Palette.secondaryText)
-            }
-            .buttonStyle(.jzPress)
-            .accessibilityIdentifier("downloads.saveLocation")
-
-            Text(model.saveLocation?.path ?? "")
-                .font(Typography.micro)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
-                .accessibilityIdentifier("downloads.path")
-
-            Spacer(minLength: Spacing.s)
-
-            Button {
-                model.isEditing.toggle()
-                model.selection.removeAll()
-            } label: {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: model.isEditing ? "checkmark" : "checklist")
-                    Text(model.isEditing ? "完成" : "编辑")
-                }
-                .font(Typography.caption)
-                .foregroundStyle(Palette.primaryText)
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: DownloadHeaderMetrics.chipHeight)
-                .background(Palette.surface)
-                .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
-            }
-            .buttonStyle(.jzPress)
-            .accessibilityIdentifier("downloads.edit")
-        }
-    }
-
-    /// 歌手胶囊条（旧版同款）：「全部」+「全部歌手」菜单 + 每位歌手胶囊；横向滑动。
-    private var artistBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.xs) {
-                artistChip(name: nil, title: "全部")
-                artistMenu
-                ForEach(model.artists, id: \.self) { name in
-                    artistChip(name: name, title: name)
-                }
-            }
-        }
-    }
-
-    private func artistChip(name: String?, title: String) -> some View {
-        let active = model.selectedArtist == name
-        return Button {
-            model.selectedArtist = name
-        } label: {
-            Text(title)
-                .font(Typography.caption.weight(active ? .semibold : .regular))
-                .foregroundStyle(active ? Palette.onAccent : Palette.primaryText)
-                .lineLimit(1)
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: DownloadHeaderMetrics.chipHeight)
-                .background(Capsule().fill(active ? Palette.accentFill : Palette.surface))
-                .overlay(
-                    Capsule().strokeBorder(active ? Color.clear
-                                                  : Palette.primaryText.opacity(0.10),
-                                           lineWidth: 0.5)
-                )
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityLabel(name ?? "全部歌手")
-        .accessibilityAddTraits(active ? [.isSelected] : [])
-        .accessibilityIdentifier(name.map { "downloads.artistChip.\($0)" }
-                                 ?? "downloads.artistChip.all")
-        .animation(reduceMotion ? nil : .spring(response: MotionPolicies.chipSelectResponse,
-                                                      dampingFraction: MotionPolicies.chipSelectDamping),
-                       value: active)
-    }
-
-    private var artistMenu: some View {
-        Menu {
-            Button("全部歌手") {
-                model.selectedArtist = nil
-            }
-            .accessibilityIdentifier("downloads.artist.all")
-            ForEach(model.artists, id: \.self) { name in
-                Button(name) {
-                    model.selectedArtist = name
-                }
-                .accessibilityIdentifier("downloads.artist.\(name)")
-            }
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                Text(model.selectedArtist ?? "全部歌手").lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(Typography.micro)
-            }
-            .font(Typography.caption)
-            .foregroundStyle(Palette.primaryText)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: DownloadHeaderMetrics.chipHeight)
-            .background(Palette.surface)
-            .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
-        }
-        .accessibilityIdentifier("downloads.artistFilter")
-    }
-
-    private var footerRow: some View {
-        HStack(spacing: Spacing.s) {
-            searchField
-            chip(unresolvedTitle, symbol: "exclamationmark.bubble",
-                 identifier: "downloads.unresolved", action: onUnresolved)
-        }
-    }
-
-    private func chip(_ title: String, symbol: String, identifier: String,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: Spacing.xs) {
-                Image(systemName: symbol)
-                Text(title)
-                    .lineLimit(1)
-            }
-            .font(Typography.caption)
-            .foregroundStyle(Palette.primaryText)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: DownloadHeaderMetrics.chipHeight)
-            .background(Palette.surface)
-            .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier(identifier)
-    }
-
-    private var unresolvedTitle: String {
-        let title = FailureCopy.downloadUnresolved
-        guard model.unresolvedCount > 0 else { return title }
-        return title + " " + String(model.unresolvedCount)
-    }
-
-    private var searchField: some View {
-        HStack(spacing: Spacing.s) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(Palette.secondaryText)
-            TextField("搜歌名、歌手、专辑", text: $model.query)
-                .font(Typography.body)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .focused($searchFocused)
-                .accessibilityIdentifier("downloads.search")
-        }
-        .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
-    }
-}
-
-private enum DownloadHeaderMetrics {
-    static let artworkSide: CGFloat = 96
-    static let chipHeight: CGFloat = 34
 }

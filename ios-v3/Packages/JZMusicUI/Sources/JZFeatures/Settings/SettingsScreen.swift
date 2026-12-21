@@ -8,6 +8,8 @@ public struct SettingsScreen: View {
     private let model: SettingsModel
     private let diagnostics: PlaybackDiagnosticsModel
     private let downloads: DownloadModel
+    /// M8-6 IMP：歌单组导入入口（设置 → 歌单 → 导入歌单）与「已导入 N 个」副标题的唯一数据投影。
+    private let playlistImport: PlaylistImportModel
 
     @State private var pendingClear: SettingsClearAction?
     @State private var alertTitle = ""
@@ -16,10 +18,12 @@ public struct SettingsScreen: View {
 
     public init(model: SettingsModel,
                 diagnostics: PlaybackDiagnosticsModel,
-                downloads: DownloadModel) {
+                downloads: DownloadModel,
+                playlistImport: PlaylistImportModel) {
         self.model = model
         self.diagnostics = diagnostics
         self.downloads = downloads
+        self.playlistImport = playlistImport
     }
 
     public var body: some View {
@@ -33,7 +37,7 @@ public struct SettingsScreen: View {
                 SettingsAppearanceSection(model: model)
                 SettingsPlaySection(model: model, diagnostics: diagnostics)
                 SettingsStorageSection(model: model)
-                SettingsPlaylistSection()
+                SettingsPlaylistSection(playlistImport: playlistImport)
                 SettingsHeartbeatSection(model: model)
                 SettingsLyricsSection(model: model) {
                     requestClear(.lyricsCache(count: model.lyricsCacheCount))
@@ -78,6 +82,8 @@ public struct SettingsScreen: View {
             await model.start()
             await model.refresh()
             await downloads.start()
+            // 歌单导入模型幂等启动：设置入口的「已导入 N 个」与导入页共用同一投影（启动任务也会调一次）。
+            await playlistImport.start()
         }
     }
 

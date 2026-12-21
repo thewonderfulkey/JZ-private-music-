@@ -9,7 +9,6 @@ public enum SleepCopy {
 
     public static let pageTitle = "助眠"
     public static let openSidebarLabel = "打开侧边栏"
-    public static let sleepEntryLabel = "助眠"
     public static let sidebarBrand = "JZ 音乐助手"
     public static let sidebarTagline = "把夜里的声音调好"
     public static let sidebarEntryTitle = "助眠模式"
@@ -52,6 +51,14 @@ public enum SleepCopy {
         "\(isOn ? "开" : "关")，音量 \(Int((level * 100).rounded()))%"
     }
 
+    /// 加载态统一短文案（卡片 a11y / 混音条播放键 a11y；不用于混音条标题，标题见 `mixBarPreparing`）。
+    public static let loadingLabel = "加载中"
+
+    /// 准备中（spinner）时卡片的无障碍值：明确读作“加载中”，不把未出声说成开/关+音量。
+    public static func soundLoadingAccessibilityValue(isOn: Bool) -> String {
+        "\(isOn ? "开" : "关")，\(loadingLabel)"
+    }
+
     public static func toggleLayerLabel(_ name: String, isOn: Bool) -> String {
         "\(isOn ? "关掉" : "打开") \(name)"
     }
@@ -59,6 +66,8 @@ public enum SleepCopy {
     // MARK: - 混音条
 
     public static func mixBarPlaying(_ count: Int) -> String { "正在播放（\(count)）" }
+    /// `.preparing` 且尚无任何层出声时的混音条标题（12-21：不得把加载中说成“正在播放”）。
+    public static func mixBarPreparing(_ count: Int) -> String { "正在加载（\(count)）" }
     public static func mixBarPaused(_ count: Int) -> String { "已暂停（\(count)）" }
     public static func mixBarRetained(_ count: Int) -> String { "已停止 · \(count) 层保留" }
     public static func mixBarSummary(_ names: [String]) -> String { names.joined(separator: " + ") }

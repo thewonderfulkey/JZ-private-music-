@@ -51,7 +51,9 @@ public struct SearchHeader: View {
                 .onSubmit { submit() }
                 .accessibilityIdentifier("search.field")
             Button {
+                // 旧版清空：清词并继续编辑（若提交后键盘已收，点清空重新聚焦，方便马上搜下一个词）。
                 model.clearInput()
+                focused.wrappedValue = true
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(Palette.secondaryText)
@@ -160,8 +162,10 @@ public struct SearchHeader: View {
         .accessibilityIdentifier("search.locate")
     }
 
+    /// G-1 / 8A 拍板：显式提交（「搜索」按钮或键盘回车）即收键盘，结果态不聚焦；
+    /// 旧版 `SearchTabView` 搜索按钮先 `fieldFocused = false` 再搜，结果一屏可见。
     private func submit() {
-        focused.wrappedValue = true
+        focused.wrappedValue = false
         Task { await model.submit() }
     }
 }

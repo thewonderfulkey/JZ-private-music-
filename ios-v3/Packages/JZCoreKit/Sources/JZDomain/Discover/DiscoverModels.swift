@@ -255,12 +255,15 @@ public struct KuwoPlaylistDetail: Codable, Equatable, Sendable {
 public typealias PlaylistDetail = KuwoPlaylistDetail
 
 /// 发现页 section 载荷（S1：artists/recentPlays/newReleases/kuwoHot/playlistSquare；
-/// S2 追加 banner/neteaseHot/bilibiliChart；`myPlaylists` 依赖 IMP，未就绪时不注册 loader）。
+/// S2 追加 banner/neteaseHot/bilibiliChart；M8-6 IMP 追加 myPlaylists（本地投影，永不进日缓存））。
 /// 缓存 JSON 形状固定为 `{"kind":"<section>","payload":{...}}`（可读、可版本化、便于证据脚本数条目）。
 public enum DiscoverSectionContent: Equatable, Sendable {
     case banner([BannerItem])
     case artists(ArtistPage)
     case recentPlays([DisplayedTrack])
+    /// 我的歌单（M8-6 IMP）：`ImportedPlaylistSummary` 轻量投影（唯一来源是 `PlaylistImportServing.summaries()`，
+    /// 本地 section 每次重读、`cachesDaily=false` 不写日缓存；空/失败由策略表隐藏）。
+    case myPlaylists([ImportedPlaylistSummary])
     case newReleases([DiscoverRelease])
     case kuwoHot(KuwoChartPage)
     case neteaseHot(NeteaseChartPage)
@@ -272,6 +275,7 @@ public enum DiscoverSectionContent: Equatable, Sendable {
         case .banner: return .banner
         case .artists: return .artists
         case .recentPlays: return .recentPlays
+        case .myPlaylists: return .myPlaylists
         case .newReleases: return .newReleases
         case .kuwoHot: return .kuwoHot
         case .neteaseHot: return .neteaseHot
@@ -287,6 +291,7 @@ public enum DiscoverSectionContent: Equatable, Sendable {
         case .banner(let items): return items.isEmpty
         case .artists(let page): return page.items.isEmpty
         case .recentPlays(let tracks): return tracks.isEmpty
+        case .myPlaylists(let summaries): return summaries.isEmpty
         case .newReleases(let releases): return releases.isEmpty
         case .kuwoHot(let page): return page.songs.isEmpty
         case .neteaseHot(let page): return page.songs.isEmpty
@@ -306,6 +311,7 @@ extension DiscoverSectionContent: Codable {
         let banner: [BannerItem]?
         let artists: ArtistPage?
         let recentPlays: [DisplayedTrack]?
+        let myPlaylists: [ImportedPlaylistSummary]?
         let newReleases: [DiscoverRelease]?
         let kuwoHot: KuwoChartPage?
         let neteaseHot: NeteaseChartPage?
@@ -338,6 +344,10 @@ extension DiscoverSectionContent: Codable {
             guard let value = payload.recentPlays else { throw DecodingError.dataCorruptedError(
                 forKey: .payload, in: container, debugDescription: "recentPlays payload missing") }
             self = .recentPlays(value)
+        case DiscoverSectionID.myPlaylists.rawValue:
+            guard let value = payload.myPlaylists else { throw DecodingError.dataCorruptedError(
+                forKey: .payload, in: container, debugDescription: "myPlaylists payload missing") }
+            self = .myPlaylists(value)
         case DiscoverSectionID.newReleases.rawValue:
             guard let value = payload.newReleases else { throw DecodingError.dataCorruptedError(
                 forKey: .payload, in: container, debugDescription: "newReleases payload missing") }
@@ -362,36 +372,49 @@ extension DiscoverSectionContent: Codable {
         switch self {
         case .banner(let items):
             try container.encode(AnyPayload(banner: items, artists: nil, recentPlays: nil,
-                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
-                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: nil,
+                                            neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
         case .artists(let page):
             try container.encode(AnyPayload(banner: nil, artists: page, recentPlays: nil,
-                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
-                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: nil,
+                                            neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
         case .recentPlays(let tracks):
             try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: tracks,
-                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
-                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: nil,
+                                            neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
+        case .myPlaylists(let summaries):
+            try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
+                                            myPlaylists: summaries, newReleases: nil,
+                                            kuwoHot: nil, neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
         case .newReleases(let releases):
             try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
-                                            newReleases: releases, kuwoHot: nil, neteaseHot: nil,
-                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: releases, kuwoHot: nil,
+                                            neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
         case .kuwoHot(let page):
             try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
-                                            newReleases: nil, kuwoHot: page, neteaseHot: nil,
-                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: page,
+                                            neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
         case .neteaseHot(let page):
             try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
-                                            newReleases: nil, kuwoHot: nil, neteaseHot: page,
-                                            bilibiliChart: nil, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: nil,
+                                            neteaseHot: page, bilibiliChart: nil,
+                                            playlistSquare: nil), forKey: .payload)
         case .bilibiliChart(let page):
             try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
-                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
-                                            bilibiliChart: page, playlistSquare: nil), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: nil,
+                                            neteaseHot: nil, bilibiliChart: page,
+                                            playlistSquare: nil), forKey: .payload)
         case .playlistSquare(let page):
             try container.encode(AnyPayload(banner: nil, artists: nil, recentPlays: nil,
-                                            newReleases: nil, kuwoHot: nil, neteaseHot: nil,
-                                            bilibiliChart: nil, playlistSquare: page), forKey: .payload)
+                                            myPlaylists: nil, newReleases: nil, kuwoHot: nil,
+                                            neteaseHot: nil, bilibiliChart: nil,
+                                            playlistSquare: page), forKey: .payload)
         }
     }
 }

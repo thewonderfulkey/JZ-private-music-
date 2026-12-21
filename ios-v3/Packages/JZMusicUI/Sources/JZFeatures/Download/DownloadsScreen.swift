@@ -46,7 +46,8 @@ public struct DownloadsScreen: View {
                         showsUnresolved = true
                     }
                 },
-                onSaveLocation: { showsSaveLocation = true }
+                onSaveLocation: { showsSaveLocation = true },
+                onImport: { showsImport = true }
             )
             if let alert = model.alert {
                 DownloadAlertBanner(alert: alert) {
@@ -139,7 +140,7 @@ public struct DownloadsScreen: View {
             Button {
                 showsImport = true
             } label: {
-                Label("导入本地音乐", systemImage: "square.and.arrow.down")
+                Label(LocalImportCopy.importsMenuTitle, systemImage: "square.and.arrow.down")
             }
             .accessibilityIdentifier("downloads.import")
 
@@ -250,6 +251,8 @@ public struct DownloadsScreen: View {
         }
     }
 
+    /// G-3：空态不再只有一句「还没有下载的歌」——恢复「导入本地音乐」主按钮 + 引导；
+    /// 旧曲库/App 内已有音乐走就地认领，不复制、不改名。
     private var emptyState: some View {
         VStack(spacing: Spacing.s) {
             Image(systemName: "arrow.down.circle")
@@ -259,9 +262,24 @@ public struct DownloadsScreen: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("downloads.empty")
-            Text("在播放页或搜索结果里点下载")
+            Text(LocalImportCopy.emptyStateHint)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Spacing.xl)
+            if library != nil {
+                Button {
+                    showsImport = true
+                } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "square.and.arrow.down")
+                        Text(LocalImportCopy.emptyStateCTA)
+                    }
+                }
+                .jzPrimaryButton()
+                .padding(.top, Spacing.xs)
+                .accessibilityIdentifier("downloads.empty.import")
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

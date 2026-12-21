@@ -79,7 +79,9 @@ struct SleepTile: View {
         }
         .buttonStyle(.jzPress)
         .accessibilityLabel(SleepCopy.toggleLayerLabel(sound.name, isOn: isOn))
-        .accessibilityValue(SleepCopy.soundAccessibilityValue(isOn: isOn, level: level))
+        .accessibilityValue(isPreparing
+            ? SleepCopy.soundLoadingAccessibilityValue(isOn: isOn)
+            : SleepCopy.soundAccessibilityValue(isOn: isOn, level: level))
         .accessibilityIdentifier("sleep.tile.\(sound.id.rawValue).toggle")
     }
 

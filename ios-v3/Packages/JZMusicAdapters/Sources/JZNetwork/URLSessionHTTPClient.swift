@@ -38,7 +38,9 @@ public struct URLSessionHTTPClient: HTTPTransport {
             guard let http = response as? HTTPURLResponse else {
                 throw AppFailure.unknown("http-response-unavailable")
             }
-            return HTTPResponse(status: http.statusCode, headers: Self.headers(from: http), body: data)
+            // `http.url` 是跟随重定向后的最终 URL（短链展开用它；调用方仍须做 host 白名单校验）。
+            return HTTPResponse(status: http.statusCode, headers: Self.headers(from: http),
+                                body: data, finalURL: http.url)
         } catch let failure as AppFailure {
             throw failure
         } catch let error as URLError {

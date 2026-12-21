@@ -9,9 +9,20 @@
   },
   {
     "t": "tap",
-    "x": 0.9,
+    "x": 0.1,
     "y": 0.1,
-    "note": "TBD 坐标：发现页右上月亮入口 discover.sleep.button"
+    "note": "12-21 口径：发现页左上 ☰（discover.sidebar.button）打开侧栏"
+  },
+  {
+    "t": "sleep",
+    "ms": 1300
+  },
+  {
+    "t": "tap_text",
+    "text": "助眠模式",
+    "timeout": 8,
+    "id": "cleanup-tap-sleep-sidebar",
+    "note": "12-21 口径：侧栏唯一入口（sidebar.sleep.entry）；发现页月亮已移除"
   },
   {
     "t": "sleep",
