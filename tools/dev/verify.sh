@@ -88,6 +88,14 @@ logic() {
         return 1
     fi
     echo "执行 ${executed} 条测试（基线 ${min_tests}），0 失败；日志 ${log}"
+    # M8-6 真机回访（裁判 M6）：四平台歌单适配器测试正式入库（Tests/JZNetworkTests），
+    # 经最小 JZNetwork 包在 CI logic / WSL 执行（JZMusicAdapters 整包含 iOS-only 目标，不能直接 swift test）。
+    local min_adapter
+    min_adapter=$(grep -E '^min_adapter_tests=' "$BASELINE" | cut -d= -f2)
+    min_adapter=${min_adapter:-14}
+    if ! MIN_ADAPTER_TESTS="$min_adapter" bash tools/dev/run_adapter_tests.sh; then
+        return 1
+    fi
 }
 
 if [ "$MODE" = "all" ] || [ "$MODE" = "gates" ]; then

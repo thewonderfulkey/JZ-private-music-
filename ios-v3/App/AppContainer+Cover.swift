@@ -39,8 +39,13 @@ extension AppContainer {
             }
         )
         nowPlaying.configureArtworkSources(
-            provider: { _ in
-                guard let track = await playback.snapshot().currentItem else { return nil }
+            provider: { item in
+                // 只给「当前音乐项」解析封面：助眠/识曲等非音乐 Now Playing 不得借用暂停中的音乐封面
+                // （尤其助眠 title="助眠模式"/artworkURL=nil 时 currentItem 仍在，忽略 item 会串图）。
+                guard let current = await playback.snapshot().currentItem,
+                      let track = NowPlayingArtworkPolicy.musicTrack(for: item, current: current) else {
+                    return nil
+                }
                 let resolution = await resolver.cover(for: CoverQuery(track: track,
                                                                      existingURL: track.coverURL))
                 return resolution.imageURLString

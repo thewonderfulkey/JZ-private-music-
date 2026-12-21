@@ -2440,6 +2440,11 @@ final class SleepEngineTests: XCTestCase {
                 && snap.phase == .playing
         }
         XCTAssertTrue(firstPlaying, "seagulls 放行后应立即起播，不等 waves/wind")
+        // 首层就绪必须开始淡入出声（不能只把快照置 playing、音量仍为 0 等最慢层）。
+        await rig.advance(0.2)
+        let firstVolume = await rig.mixer.volume(of: SleepSoundID("seagulls")) ?? 0
+        XCTAssertGreaterThan(firstVolume, 0,
+                             "首层就绪后应开始淡入出声（旧缺陷：ticker 等全部冷层结束才启动，首声=最慢层）")
         let stillPreparing = await rig.snapshot().layers
             .filter { $0.phase == .preparing }.map(\.id.rawValue)
         XCTAssertEqual(Set(stillPreparing), Set(["waves", "wind"]),

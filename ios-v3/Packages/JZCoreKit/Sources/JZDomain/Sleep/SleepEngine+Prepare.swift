@@ -75,6 +75,10 @@ extension SleepEngine {
         preparingIDs.remove(id)
         soundingIDs.insert(id)
         clearPlaybackNoticeOnSuccess()
+        // 首层就绪即响：组合/恢复是并行准备，慢层可能还在取流；此时必须立刻启动包络节拍，
+        // 让已就绪层从 0 淡入出声，而不是等所有冷层结束（旧实现把 ticker 留到 prepareColdLayers 之后，
+        // 导致首声=最慢层；单层路径的 updateTicker 在外层，这里补上组合路径的起点）。
+        updateTicker()
         note("sleep.prepare:ok:\(id.rawValue)")
         note("sleep.prepare:timing:\(id.rawValue)"
              + ":fetchMs=\(elapsedMilliseconds(from: started, to: fetchedAt))"

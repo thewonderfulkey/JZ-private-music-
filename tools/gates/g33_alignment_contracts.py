@@ -51,6 +51,11 @@
      DiscoverScreen 搜索胶囊提示必须用 `Palette.accent`。
   R8 旧架构禁词（全仓业务源码）：`MyPlaylistStore`、`CoverImageCache`、`CoverResolver.shared`、
      `PlaylistImport.shared`。
+  R9 整屏/路径/下载行亮带（真机回访 2026-12-21）：`PlayerScreen` 的 `PlayerBackdrop` 必须在根层并带
+     `.ignoresSafeArea()`（不得挂回 `.background { PlayerBackdrop... }`，否则状态栏/Home Indicator
+     区露黑底，播放页没铺满整屏）；`DownloadHeader` 路径必须带 `minimumScaleFactor(0.85)` 与
+     `layoutPriority(1)`（否则 393pt 屏被截成 `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为
+     行壳 footer（`footer: AnyView(statusLine)` + `footerTriggersAction:`），亮带才罩住整行。
 
 逃逸：`// gate-g33-ok <理由>` 标在违规行（同一行）；默认 0 条，评审需逐条看理由。
 缺文件：ios-v3 不存在 → 绿（跳过）；ios-v3 存在但约定锚点文件缺失 → 红；`PlaylistImport`/`MyPlaylists`
@@ -128,6 +133,7 @@ ANCHORS = (
     f"{FEATURES}/Settings/SettingsSectionPlayback.swift",
     f"{FEATURES}/Settings/SettingsSectionDownloadsData.swift",
     f"{FEATURES}/Player/CoverPane.swift",
+    f"{FEATURES}/Player/PlayerScreen.swift",
     f"{FEATURES}/Player/MiniPlayerBar.swift",
     f"{FEATURES}/Player/QuickActionsRow.swift",
     f"{FEATURES}/Cover/TrackArtwork.swift",
@@ -423,6 +429,25 @@ def _check_pm(c: Ctx) -> None:
             c.bad(discover, "「四家一起找」提示必须用主色强调（Palette.accent）", "DiscoverCopy.searchCapsuleHint", raw)
 
 
+def _check_player(c: Ctx) -> None:
+    """R9：播放页背景必须整屏；下载页默认路径不得被 393pt 屏截断（真机回访新增，2026-12-21）。"""
+    player = f"{FEATURES}/Player/PlayerScreen.swift"
+    raw = c.need(player, "PlayerBackdrop(coverURL:")
+    if raw:
+        code = _code(raw)
+        # 背景必须整屏铺：根层 ZStack + .ignoresSafeArea；挂回 page.background 会只铺安全区。
+        if not re.search(r"PlayerBackdrop\(coverURL:[^)]*\)\s*\.ignoresSafeArea\(\)", code):
+            c.bad(player, "播放页背景必须是根层整屏 `PlayerBackdrop(...).ignoresSafeArea()`（否则状态栏/底部露黑底）",
+                  "PlayerBackdrop(coverURL:", raw)
+        c.forbid(player, (r"\.background\s*\{\s*PlayerBackdrop",),
+                 message="PlayerBackdrop 不得挂回 page.background（只铺安全区，真机播放页没占满整屏）")
+    header = f"{FEATURES}/Download/DownloadHeader.swift"
+    c.need(header, "minimumScaleFactor(0.85)", "layoutPriority(1)")
+    # 下载行状态条必须在同一行壳里（亮带罩住主行+状态条）；挂在行壳外=只闪主行（裁判 M4）。
+    drow = f"{FEATURES}/Download/DownloadRow.swift"
+    c.need(drow, "footer: AnyView(statusLine)", "footerTriggersAction:")
+
+
 def _check_legacy(c: Ctx) -> None:
     for rel in c.files(("ios-v3/Packages", APP)):
         raw = c.raw(rel)
@@ -450,6 +475,7 @@ def scan(root: Path, _opts) -> ScanResult:
     _check_cover(c)
     _check_playlist(c)
     _check_pm(c)
+    _check_player(c)
     _check_legacy(c)
     scanned = len(c.files(("ios-v3/Packages", APP)))
     return ScanResult(violations=c.v, detail=f"扫描 {scanned} 个 Swift 文件")

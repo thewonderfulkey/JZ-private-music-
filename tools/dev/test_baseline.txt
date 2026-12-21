@@ -36,7 +36,14 @@
 # M8-6 对齐（2026-12-21，v2.5.3 build 5）：1655 条（实测 1655 / 0 failures / 0 skip；+119：
 # 行/心形/反馈/封面/搜索/导入/歌单导入/助眠预热与计时；含新增 Tap 单测、ImportEngine 20+ImportPolicy 5、
 # Cover 57、PlaylistImport 45+Migration/Parser、发现 myPlaylists 4、Search 状态/建议策略；基线 1536 → 1655）。
-min_tests=1655
+# 2026-12-21 真机回访修（R9 + M1/M2/M3/M5）：1658 条（实测 1658 / 0 failures / 0 skip；+3：
+# NowPlayingArtworkPolicyTests 3（锁屏封面身份闸：音乐命中/助眠不串/元数据或封面不一致拒绝）；
+# M1 QQ taoge 链接与短链落地断言、M2 助眠首层就绪即淡入断言并入既有用例；基线 1655 → 1658）。
+min_tests=1658
+# 四平台歌单适配器测试（正式入库 Tests/JZNetworkTests；经 tools/dev/run_adapter_tests.sh 最小 JZNetwork 包执行）：
+# 14 条（QQ 端点/Referer/403·429、酷我分页/1000·1001 边界/空页与中途失败、网易 v6→v3/补歌/整批失败、
+# 酷狗 gcid/ info 可选/429/分页/1000·1001 边界）；0 skip。
+min_adapter_tests=14
 
 # M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
 # JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）

@@ -132,7 +132,9 @@ struct DownloadHeader: View {
     }
 
     private var locationRow: some View {
-        HStack(spacing: Spacing.s) {
+        // 真机回访：默认路径 `JZ 音乐 › Download/Music` 在 393pt 屏被截成 `JZ 音乐 › Downloa…`。
+        // 压缩本行间距/按钮内边距，并给路径最小缩放兜底，让完整路径与「导入/编辑」同排可见。
+        HStack(spacing: Spacing.xs) {
             Button(action: onSaveLocation) {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "folder")
@@ -152,9 +154,11 @@ struct DownloadHeader: View {
                 .font(Typography.micro)
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .layoutPriority(1)
                 .accessibilityIdentifier("downloads.path")
 
-            Spacer(minLength: Spacing.s)
+            Spacer(minLength: Spacing.xs)
 
             Button(action: onImport) {
                 HStack(spacing: Spacing.xs) {
@@ -163,7 +167,7 @@ struct DownloadHeader: View {
                 }
                 .font(Typography.caption)
                 .foregroundStyle(Palette.primaryText)
-                .padding(.horizontal, Spacing.m)
+                .padding(.horizontal, Spacing.s)
                 .frame(minHeight: DownloadHeaderMetrics.chipHeight)
                 .background(Palette.surface)
                 .clipShape(Capsule())
@@ -182,7 +186,7 @@ struct DownloadHeader: View {
                 }
                 .font(Typography.caption)
                 .foregroundStyle(Palette.primaryText)
-                .padding(.horizontal, Spacing.m)
+                .padding(.horizontal, Spacing.s)
                 .frame(minHeight: DownloadHeaderMetrics.chipHeight)
                 .background(Palette.surface)
                 .clipShape(Capsule())

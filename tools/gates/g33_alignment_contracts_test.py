@@ -56,6 +56,7 @@ DHEADER = f"{FEATURES}/Download/DownloadHeader.swift"
 DPANEL = f"{FEATURES}/Download/DownloadPanel.swift"
 DSETTINGS = f"{FEATURES}/Settings/SettingsSectionDownloadsData.swift"
 DSCREEN_MAIN = f"{FEATURES}/Discover/Home/DiscoverScreen.swift"
+PLAYERSCREEN = f"{FEATURES}/Player/PlayerScreen.swift"
 DISCOVER_MINE = f"{FEATURES}/Discover/Home/DiscoverMyPlaylistsSection.swift"
 
 BASE: dict[str, str] = {
@@ -146,6 +147,15 @@ actor RemoteImageLoaderLive { func downsample() {} }
 }
 """,
     f"{FEATURES}/Player/MiniPlayerBar.swift": "struct MiniPlayerBar { let a = TrackArtwork(track: track) }\n",
+    f"{FEATURES}/Player/PlayerScreen.swift": """struct PlayerScreen {
+    var root: some View {
+        ZStack {
+            PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea()
+            GeometryReader { _ in EmptyView() }
+        }
+    }
+}
+""",
     f"{FEATURES}/Discover/Home/DiscoverCards.swift": """struct DiscoverHomeAvatarHeader {}
 struct DiscoverHomeChartRow {
     let a = TrackArtwork(track: track)
@@ -172,9 +182,17 @@ struct DiscoverHomeChartRow {
     let c = importFromAppFolder
 }
 """,
-    f"{FEATURES}/Download/DownloadRow.swift": "struct DownloadRow { let a = TrackArtwork(track: t); let b = JZRowButton(identifier: \"x\") }\n",
+    f"{FEATURES}/Download/DownloadRow.swift": """struct DownloadRow {
+    let a = TrackArtwork(track: t)
+    let b = JZRowButton(identifier: "x", footer: AnyView(statusLine), footerTriggersAction: true)
+}
+""",
     f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m) }\n",
-    f"{FEATURES}/Download/DownloadHeader.swift": "struct DownloadHeader { let t = DownloadBreadcrumb.text(for: loc) }\n",
+    f"{FEATURES}/Download/DownloadHeader.swift": """struct DownloadHeader {
+    let t = DownloadBreadcrumb.text(for: loc)
+    let p = PathText().lineLimit(1).minimumScaleFactor(0.85).layoutPriority(1)
+}
+""",
     f"{FEATURES}/Download/DownloadPanel.swift": "struct DownloadPanel { let t = DownloadBreadcrumb.text(for: loc) }\n",
     f"{FEATURES}/Settings/SettingsSectionPlayback.swift": """struct PlaybackSettings {
     let g = SettingsGroup(title: "外观", identifier: "x")
@@ -295,6 +313,17 @@ def main() -> int:
                                                        'SettingsSegmentedRow(title: "外观"'))
     _case("R7 下载头部绕过面包屑单源", lambda r: _replace(r, DHEADER, "DownloadBreadcrumb.text(for: loc)", '"JZ 音乐/Download/Music"'))
     _case("R7 搜索胶囊提示丢主色强调", lambda r: _replace(r, DSCREEN_MAIN, "Palette.accent", "Palette.secondaryText"))
+
+    # R9 播放页整屏 / 下载路径（真机回访新增）
+    _case("R9 播放页背景挂回 page.background", lambda r: _append(
+        r, PLAYERSCREEN, "\nlet bad = .background { PlayerBackdrop(coverURL: c, tuning: p) }\n"))
+    _case("R9 播放页背景丢整屏 ignoresSafeArea", lambda r: _replace(
+        r, PLAYERSCREEN, "PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea()",
+        "PlayerBackdrop(coverURL: c, tuning: p)"))
+    _case("R9 下载路径丢最小缩放", lambda r: _replace(
+        r, DHEADER, "minimumScaleFactor(0.85)", "minimumScaleFactor(1.0)"))
+    _case("R9 下载状态条挂回行壳外（亮带不罩整行）", lambda r: _replace(
+        r, DROW, "footer: AnyView(statusLine), footerTriggersAction: true", ""))
 
     # R8 旧架构 / 缺锚点 / 无 ios-v3 跳过
     _case("R8 带回 MyPlaylistStore", lambda r: _write(

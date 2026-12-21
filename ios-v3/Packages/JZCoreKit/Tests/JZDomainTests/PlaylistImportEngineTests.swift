@@ -451,6 +451,22 @@ final class PlaylistImportEngineTests: XCTestCase {
         let qqTransportCount = await qqTransport.requests.count
         XCTAssertEqual(qqTransportCount, 1)
 
+        // QQ 短链落地 `i.y.qq.com/.../taoge.html?id=`（QQ App 分享链真实落地）：同样识别为歌单。
+        let qqTaogeShort = "https://c6.y.qq.com/base/fcgi-bin/u?__=taogeEF"
+        let qqTaogeURL = PlaylistLinkRules.shortLinkURL(from: qqTaogeShort)!
+        let qqTaogeTransport = PITestTransport()
+        await qqTaogeTransport.stub(
+            qqTaogeURL.absoluteString,
+            finalURL: URL(string: "https://i.y.qq.com/n2/m/share/details/taoge.html?id=8887675900&ADTAG=wxfshare")!)
+        let qqTaogeAdapter = PITestAdapter(platform: .qq, result: .success(draft(songs: [track("a")])))
+        let qqTaogeEngine = makeEngine(files: PITestFiles(), adapters: [qqTaogeAdapter], transport: qqTaogeTransport)
+        guard case .success(let qqTaogeResult) = await qqTaogeEngine.importLink("【QQ音乐】2001-2010 \(qqTaogeShort) 复制打开") else {
+            return XCTFail("QQ taoge 短链导入失败")
+        }
+        XCTAssertEqual(qqTaogeResult.playlist.id, "qq_8887675900")
+        let qqTaogeRequests = await qqTaogeAdapter.requests
+        XCTAssertEqual(qqTaogeRequests, [PlaylistLink(platform: .qq, sourceID: "8887675900")])
+
         // 网易 163cn → y.music.163.com/m/playlist?id=...
         let neShort = "https://163cn.tv/abc123"
         let neURL = PlaylistLinkRules.shortLinkURL(from: neShort)!

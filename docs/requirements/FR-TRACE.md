@@ -746,13 +746,20 @@
 | M8-6-⑩ 计数/状态行/路径/S2 主题等 PM 未点名项 | `DiscoverListScaffold` 的 `usesVisibleOrdinalRanks`/`countText`/`showsPlatformChip`；详情页 `usesVisibleOrdinalRanks: true` + `countText` 去重复；`DownloadBreadcrumb.text` 三处共用；`SettingsSectionPlayback` 行内「主题」；`G33 R2/R7`；`DiscoverUITests`/`SettingsUITests` | 本片 `gates.txt`；真机 L-01/L-06/P-03/P-04 | **有判据（自动）**；真机视觉待验 |
 | M8-6-⑪ 旧数据边界（不删/不改旧 688 下载、252 收藏、50 最近） | `PlaylistImportMigrationTests`（旧 `my_playlists.json` 只读、新文件已存在不重导、2001→Unix）；真机预设备份 + 迁移后核对 | 真机 `evidence/v3-M8-6/device/` | **有判据（自动）**；真机待核 |
 | 新闸 G33 对齐契约门 | `tools/gates/g33_alignment_contracts.py`（R1–R8）；考试 `g33_alignment_contracts_test.py`（38 红 + 2 绿 + 1 skip）；`run_all.py` 29 闸 + 29 考 | `gates.txt` | **通过（自动）**（本机 29+29 全绿） |
-| 真机/裁判/交付 | `docs/dev/v3-M8-6-device-checklist.md`；`evidence/v3-M8-6/`（manifest/截图/录屏/日志）；独立裁判 | 真机证据包 | **待真机**（手机当前离线，需重新接入） |
+| M8-6-⑫ 真机回访：播放页整屏 + 下载页路径完整 | `G33 R9`（`PlayerScreen` 根层 `PlayerBackdrop(...).ignoresSafeArea()`、禁 `.background { PlayerBackdrop`；`DownloadHeader` 必须 `minimumScaleFactor(0.85)`+`layoutPriority(1)`）；3 条红样本 | `tools/gates/README.md`；`docs/ios/REPEAT-OFFENSES.md` 第 33 条；新包真机截图（待补） | **已修 + 闸（自动）**；真机复验待新包 |
+| 真机/裁判/交付 | `docs/dev/v3-M8-6-device-checklist.md`；`evidence/v3-M8-6/`（manifest/截图/录屏/日志）；独立裁判 | 真机证据包 | **真机部分通过**（见 `evidence/v3-M8-6/device/README.md`）；独立裁判条件 PASS，待新 CI + 新真机闭合 |
+
+**M8-6 真机/循环修复回填（2026-12-21）**
+- 真机已验核心闭环：一次「打开」导入 2 首（`import.log`：`picker.callback 2 → acquire.ok ×2 → import.done imported=2 dup=0 fail=0`）；旧网易歌单 733 迁入 `Data/ImportedPlaylists.json`；QQ 102 / 酷我 329 / 酷狗 83 真机导入成功；发现无月亮 + 侧栏入口；搜索联想/紧凑历史/提交收键盘/四家状态行；封面 A/B（r102 最近 2 占位 vs 本包全有图、网易《两难》有封面）；旧 5 个 JSON sha256 前后不变、`Download/Music` 688→690、`ImportStaging` 0。
+- 真机未验（如实留白）：网易新链接导入（HID 丢 `1`，非 App 报错）、短链 302、App 认领闭环、重名/150 批/错误类型/取消、助眠预热/离线/组合/P50-P95、L4 亮带 60fps 录屏、歌手页测高、心形命中区、锁屏/离线封面、歌单删除/重复/清空/私密/断网、详情内搜索/定位/随机/删除、心动第五路、AX5/VoiceOver/Reduce Motion。
+- 真机回访新增并已修（待新包复验）：① 播放页背景只铺安全区（状态栏/Home Indicator 黑底）→ 根层整屏；② 下载页路径截成 `JZ 音乐 › Downloa…` → 压缩行距/按钮内边距 + 最小缩放/优先级；新增 G33 R9 + 3 红样本（R1–R9 考试 39 红 + 1 绿 + 1 skip；锚点 46；真实仓库 559 文件通过）。本机 `verify.sh` 重跑 29 闸+29 考、1655/0。
+- 已知残留差异（不冒充已修）：r102 既有且本轮未动的项已核对；**底部 TabBar 实测像素与旧 2.4.223 一致（内容到 2417/2556，Normal 安全区），不存在“没占满屏幕”问题**；播放页整屏问题已定位为背景层并修复。
 
 **M8-6 未验 / 风险（交付时如实写）**
-1. 模拟器 149 条 UI 用例与 Xcode 类型检查本机无法跑（Windows 无 Xcode）——以 CI simulator / ipa 为准；新增断言（行高 80/行距 80、B 站去胶囊、`共 N 首` 精确缺席、`screen.*` 容器/`confirmationDialog` 按钮、详情 `countText`、空下载 CTA）需首轮 CI 实证，若红按报错改。
-2. 真机 7 类现场（picker 打开/多选/40s、四平台真实导入、旧歌单 733 首迁移、助眠冷/热首声、封面补图、旧 688/252/50 数据边界、亮带/心形/搜索/歌词）全部待手机重新接入后执行；不写「已验」。
-3. 导入只做公开歌单、不登录/不碰 cookie；外部单批 200 上限（超出明确提示分批；App 内认领 5000）；ape/ogg 按旧版拒绝；读标失败仍保留导入+补全队列（老板未拍板改拒绝）；`DownloadEntry` 保存位置目录仍是旧 `.fileImporter`（与本地导入无关，未动）。
-4. 封面每首最多 2 次外部查询、全局并发 2；锁屏封面用同一 resolver/图片缓存；解析结果不回写收藏/最近/下载记录；B 站行不兜底；慢网/离线/死链按预算/TTL 降级（真机待验）。
+1. 模拟器 149 条 UI 与 Xcode 类型检查只由 CI 验证；最终以**新 commit 新 run** 四绿（149/0/0、gates、logic 1655、ipa）为准；旧 run `50755964353` 只覆盖 `78c41ae9` 且发请求时仍在跑。
+2. 真机未验项见上（§ device/README）。不写「全部已验」。
+3. 导入只做公开歌单、不登录/不碰 cookie；外部单批 200 上限（超出明确提示分批；App 内认领 5000）；ape/ogg 按旧版拒绝；读标失败仍保留导入+补全队列；`DownloadEntry` 保存位置目录仍是旧 `.fileImporter`（与本地导入无关，未动）。
+4. 封面每首最多 2 次外部查询、全局并发 2；锁屏封面用同一 resolver/图片缓存；解析结果不回写收藏/最近/下载记录；B 站行不兜底；慢网/离线/死链按预算/TTL 降级（真机未验）。
 5. 助眠预热只写 cache、不占 owner/NowPlaying；预热会改变 D-S05/D-S08/D-S10 缓存计数，真机证据脚本需按新基线重采；`SleepAssetStore.prefetch` 复用 `playableFile`，诊断暂不区分预热/点播（低）。
 6. 旧版架构未带回：无 `MyPlaylistStore`/`CoverImageCache`/`CoverResolver.shared`/`PlaylistImport.shared`（G33 R8 守）；歌单唯一写入口 `PlaylistImportEngine`（App 仅构造一次）；`Data/ImportedPlaylists.json` 唯一存储；旧 `my_playlists.json` 只读一次。
-7. 版本/基线：v2.5.3(5)；`min_tests=1655`；UI 用例 149（原 136）；CI simulator timeout 160min（149 条预计 ~120min，若超时再抬）。
+7. 版本/基线：v2.5.3(5)；`min_tests=1655`；UI 用例 149（原 136）；CI simulator timeout 160min；真机测试留存：3 个公开歌单 + 2 首测试导入 + `M86测试` 夹具（旧数据未动，清理待老板确认）。

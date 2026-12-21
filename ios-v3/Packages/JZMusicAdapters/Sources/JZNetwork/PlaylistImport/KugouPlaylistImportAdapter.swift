@@ -84,7 +84,12 @@ public struct KugouPlaylistImportAdapter: PlaylistImportAdapting {
 
         for page in 1...maxPages {
             guard !Task.isCancelled else { return .failure(.cancelled) }
-            if collected.count >= maxSongs { truncated = true; break }
+            if collected.count >= maxSongs {
+                // 恰好 1000 首不算截断（>1000 才报）；总数未知时保守标截断。
+                if let total, total <= maxSongs { break }
+                truncated = true
+                break
+            }
             guard let url = PlaylistImportEndpoints.kugouSongs(specialID: sourceID, page: page) else {
                 return .failure(.unknown(ImportFailureCode.unavailable))
             }
@@ -109,7 +114,12 @@ public struct KugouPlaylistImportAdapter: PlaylistImportAdapting {
                         loaded: min(collected.count, maxSongs), expected: total))
                 }
             }
-            if collected.count >= maxSongs { truncated = true; break }
+            if collected.count >= maxSongs {
+                // 恰好 1000 首不算截断（>1000 才报）；总数未知时保守标截断。
+                if let total, total <= maxSongs { break }
+                truncated = true
+                break
+            }
             if let total, total > 0, collected.count >= total { break }
             if lastReceived < pageSize { break }
         }

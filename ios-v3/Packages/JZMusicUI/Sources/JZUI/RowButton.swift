@@ -40,6 +40,11 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
     private let action: () -> Void
     private let content: Content
     private let accessory: Accessory
+    /// 可选尾注（如下载行「下载完成」状态条）：不进主 Button 的无障碍/朗读标签，但仍在同一亮带容器里；
+    /// 点尾注与点主行共用同一 `handleTap`（亮带铺满主行+尾注）；红下按钮等独立命中由调用方在
+    /// `footerTriggersAction: false` 时自行处理。
+    private let footer: AnyView?
+    private let footerTriggersAction: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flashProgress: CGFloat = 0
@@ -48,15 +53,20 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
 
     /// - `delaysAction`: 旧版 `RowTap` 的 0.30s 延迟只用于「点歌/开页」（亮带先被看见）；
     ///   编辑态选中、失败重试、队列跳转等非播放/开页动作传 `false`（避免选中/菜单慢半拍，旧版也不延迟）。
+    /// - `footer`: 可选尾注（不并入按钮朗读）；`footerTriggersAction` 为 true 时点尾注也触发行动作与整行亮带。
     public init(identifier: String? = nil,
                 accessibilityLabel: String? = nil,
                 delaysAction: Bool = true,
+                footer: AnyView? = nil,
+                footerTriggersAction: Bool = true,
                 action: @escaping () -> Void,
                 @ViewBuilder content: () -> Content,
                 @ViewBuilder accessory: () -> Accessory) {
         self.identifier = identifier
         self.labelText = accessibilityLabel
         self.delaysAction = delaysAction
+        self.footer = footer
+        self.footerTriggersAction = footerTriggersAction
         self.action = action
         self.content = content()
         self.accessory = accessory()
@@ -64,7 +74,19 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
 
     public var body: some View {
         ZStack(alignment: .trailing) {
-            decoratedButton
+            VStack(alignment: .leading, spacing: 0) {
+                decoratedButton
+                if let footer {
+                    footer
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if footerTriggersAction { handleTap() }
+                        }
+                }
+            }
+            // 亮带罩住整行（主内容 + 尾注）；无尾注行等价于只罩主内容。
+            .background(alignment: .center) { flashBand }
             accessory
         }
     }
@@ -87,7 +109,6 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
     private var button: some View {
         Button(action: handleTap) {
             content
-                .background(alignment: .center) { flashBand }
         }
         .buttonStyle(.plain)
     }
@@ -144,11 +165,15 @@ public extension JZRowShell where Accessory == EmptyView {
     init(identifier: String? = nil,
          accessibilityLabel: String? = nil,
          delaysAction: Bool = true,
+         footer: AnyView? = nil,
+         footerTriggersAction: Bool = true,
          action: @escaping () -> Void,
          @ViewBuilder content: () -> Content) {
         self.init(identifier: identifier,
                   accessibilityLabel: accessibilityLabel,
                   delaysAction: delaysAction,
+                  footer: footer,
+                  footerTriggersAction: footerTriggersAction,
                   action: action,
                   content: content,
                   accessory: { EmptyView() })
@@ -161,17 +186,23 @@ public struct JZRowButton<Label: View>: View {
     private let identifier: String?
     private let labelText: String?
     private let delaysAction: Bool
+    private let footer: AnyView?
+    private let footerTriggersAction: Bool
     private let action: () -> Void
     private let label: Label
 
     public init(identifier: String? = nil,
                 accessibilityLabel: String? = nil,
                 delaysAction: Bool = true,
+                footer: AnyView? = nil,
+                footerTriggersAction: Bool = true,
                 action: @escaping () -> Void,
                 @ViewBuilder label: () -> Label) {
         self.identifier = identifier
         self.labelText = accessibilityLabel
         self.delaysAction = delaysAction
+        self.footer = footer
+        self.footerTriggersAction = footerTriggersAction
         self.action = action
         self.label = label()
     }
@@ -180,6 +211,8 @@ public struct JZRowButton<Label: View>: View {
         JZRowShell(identifier: identifier,
                    accessibilityLabel: labelText,
                    delaysAction: delaysAction,
+                   footer: footer,
+                   footerTriggersAction: footerTriggersAction,
                    action: action) {
             label
         }

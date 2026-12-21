@@ -14,6 +14,15 @@ final class PlaylistImportRulesTests: XCTestCase {
                        "8887675900")
         XCTAssertEqual(PlaylistLinkRules.detect("https://y.qq.com/n/ryqq/playlist/8887675900"),
                        PlaylistLink(platform: .qq, sourceID: "8887675900"))
+        // QQ App 实际分享形态：`taoge.html?id=`（旧版认；v3 收紧路径白名单时不能把它一起拒掉）。
+        let taoge = "https://i.y.qq.com/n2/m/share/details/taoge.html?platform=11&appshare=android_qq"
+            + "&appversion=13000008&hosteuin=7e4z7e4z7e4z&id=8887675900&ADTAG=wxfshare"
+        XCTAssertEqual(PlaylistLinkRules.detect(taoge),
+                       PlaylistLink(platform: .qq, sourceID: "8887675900"))
+        XCTAssertEqual(PlaylistLinkRules.detect("【QQ音乐】2001-2010 \(taoge) 复制打开")?.sourceID,
+                       "8887675900")
+        // taoge 页面若没有歌单 id（单曲/专辑等参数）必须拒绝。
+        XCTAssertNil(PlaylistLinkRules.detect("https://i.y.qq.com/n2/m/share/details/taoge.html?songid=123"))
     }
 
     func testNeteaseLinkFormsIncludingHashRoute() {

@@ -172,8 +172,11 @@ public enum PlaylistLinkRules {
     private static func detectWith(host: String, segments: [String], rawSegments: [String],
                                    query: [String: String]) -> PlaylistLink? {
         if hostIs(host, "qq.com") {
-            // QQ：只认歌单分享页 / 网页版 playlist 路径；`songDetail?id=` 等不认。
-            let isPlaylistPath = segments.contains { $0 == "playlist" || $0.hasPrefix("playlist.") }
+            // QQ：认歌单分享页（`taoge.html?id=`，QQ App 实际分享形态）/ 网页版 playlist 路径；
+            // `songDetail?id=`、`/song`、`/album`、`/singer` 等不认（旧版只看 query，会误认单曲/专辑）。
+            let isPlaylistPath = segments.contains {
+                $0 == "playlist" || $0.hasPrefix("playlist.") || $0 == "taoge.html"
+            }
             guard isPlaylistPath else { return nil }
             if let raw = query["id"] ?? query["disstid"] ?? query["songlistid"],
                let id = digits(raw) {

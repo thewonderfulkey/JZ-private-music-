@@ -64,20 +64,17 @@ struct DownloadRow: View {
                 .accessibilityLabel(isSelected ? "已选中" : "未选中")
             }
             VStack(alignment: .leading, spacing: Spacing.xs) {
+                // 主行 + 状态条同属一个行壳：点主行或状态条都触发同一亮带/延迟/动作；
+                // 状态条作为 footer 仍在主 Button 之外（保留 `downloads.row.status` 独立朗读/查询），
+                // 但被同一亮带罩住（M8-6 真机回访修：以前状态条没亮带，反馈不覆盖整行）。
                 JZRowButton(identifier: "downloads.row",
                             accessibilityLabel: rowAccessibilityLabel,
                             delaysAction: delaysRowAction,
+                            footer: AnyView(statusLine),
+                            footerTriggersAction: !item.needsRedownload,
                             action: onTap) {
                     rowContent
                 }
-                statusLine
-                    // 状态条也是命中区（旧版整行可点；裁判 R4）：与主行同一 onTap/延迟/全局取消；
-                    // 文件丢失行的「重新下载」是独立按钮，状态文字不再抢它的点击。
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        guard !item.needsRedownload else { return }
-                        JZRowActionGate.perform(delayed: delaysRowAction, action: onTap)
-                    }
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {

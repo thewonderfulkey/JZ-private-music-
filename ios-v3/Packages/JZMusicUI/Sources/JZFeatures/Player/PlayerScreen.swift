@@ -89,10 +89,21 @@ struct PlayerScreen: View {
     // MARK: - 根：黑底 + 跟手位移/淡出
 
     private var root: some View {
-        GeometryReader { geo in
-            // 调参期间只禁底层页面触摸（面板在 overlay 里，不受影响），避免误触下滑/双击让面板状态不同步。
-            page(width: geo.size.width, height: geo.size.height)
-                .allowsHitTesting(!isTuning)
+        // 背景必须是整屏根层（与旧版 NowPlayingView.canvas 同构）：若挂在 `page.background` 上，
+        // 它只会铺满安全区内的页面，状态栏/底部 Home Indicator 区会露出黑底（真机回访：播放页没占满屏）。
+        ZStack {
+            PlayerBackdrop(coverURL: model.current?.coverURL, tuning: p)
+                .ignoresSafeArea()
+                // P7：双击歌词态的黑底空白 = 回封面（旧版 NowPlayingView.canvas/backdrop 同款）。
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) {
+                    if showsLyrics { hideLyrics() }
+                }
+            GeometryReader { geo in
+                // 调参期间只禁底层页面触摸（面板在 overlay 里，不受影响），避免误触下滑/双击让面板状态不同步。
+                page(width: geo.size.width, height: geo.size.height)
+                    .allowsHitTesting(!isTuning)
+            }
         }
         .offset(y: dragOffset)
         .opacity(dragOpacity)
@@ -154,14 +165,6 @@ struct PlayerScreen: View {
                 .animation(panelSwap, value: showsLyrics)
                 bottomBar
             }
-        }
-        .background {
-            PlayerBackdrop(coverURL: model.current?.coverURL, tuning: p)
-                // P7：双击歌词态的黑底空白 = 回封面（旧版 NowPlayingView.canvas/backdrop 同款）。
-                .contentShape(Rectangle())
-                .onTapGesture(count: 2) {
-                    if showsLyrics { hideLyrics() }
-                }
         }
         .simultaneousGesture(dismissGesture, including: (showsLyrics || isTuning) ? .none : .all)
     }
