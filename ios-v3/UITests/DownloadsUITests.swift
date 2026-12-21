@@ -400,6 +400,29 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["player.close"].waitForExistence(timeout: 8), "播放页没打开")
     }
 
+    /// 列表可见带：搜索框下沿 → 底栏上方（r110 误删，r111 恢复；revealRow/dragList 依赖）。
+    private func listBand() -> ClosedRange<CGFloat> {
+        let footer = app.textFields["downloads.search"]
+        let top = footer.exists ? footer.frame.maxY + 8 : app.frame.height * 0.55
+        let bottom = max(top + 80, app.frame.height - 170)
+        return top...bottom
+    }
+
+    /// 在列表可见区内纵向小步拖动（不从头图/底栏起手；r110 误删，r111 恢复）。
+    private func dragList(up: Bool, distance: CGFloat = 150) {
+        let band = listBand()
+        let x = app.frame.midX
+        let startY = up ? min(band.upperBound - 12, band.lowerBound + distance + 12)
+                        : max(band.lowerBound + 12, band.upperBound - distance - 12)
+        let endY = up ? max(band.lowerBound + 12, startY - distance)
+                      : min(band.upperBound - 12, startY + distance)
+        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(dx: x, dy: startY))
+        let end = origin.withOffset(CGVector(dx: x, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+    }
+
     /// 把目标行滚进**可点/可左滑的可见带**。
     /// U55 的 96 头图 + 歌手条 + 搜索行约 380pt：`app.swipeUp()` 从屏幕中心起手会落在固定的头图区（不滚列表），
     /// 且快速整屏甩动会越过目标行。改为在**列表可见区**内小步拖动（约 150pt/步），先回顶再向下找；
@@ -421,7 +444,7 @@ final class DownloadsUITests: XCTestCase {
         for _ in 0..<(swipes + 6) {
             target = row("downloads.row", containing: text)
             if let f = stableFrame(target) {
-                if f.midY >= band.lowerBound, f.midY <= band.upperBound, target.isHittable {
+                if f.midY >= band.lowerBound, f.midY <= band.upperBound, isHittableSafely(target) {
                     return target
                 }
                 dragList(up: f.midY > band.upperBound)

@@ -358,3 +358,12 @@ r108 CI `50870036084`（head `9a0584de`）：gates ✅；**logic failed**：`Exe
 r109 CI `50872021742`：gates ✅、logic ✅（1659/0 + 14/0 + 自检；Heartbeat 等待修复通过）；**ipa job 被 GitHub 取消**（零 step、从未分到 runner，非手动/concurrency；simulator 结束后需 rerun 单 job）；simulator **failed 1 条**：`Executed 149 tests, with 1 failure`（148 通过、0 skipped）——`DownloadsUITests.testStatusLineAndSelectionCircleAreTappable`「没有温柔行」（97.8s；r106 69.6s / r107 65.5s 同用例均过）。**r108/r109 的 Discover 辅助加固全部生效**：r107 的 BilibiliPageSearchNoMatch/Shuffle 与 r106 的 BilibiliPeriod/offline/Sleep 均通过。
 - r110（只改 `DownloadsUITests.revealRow`）：先等 `downloads.search` + 至少一行出现，`stableFrame`/`isHittableSafely` 判定与纠偏；回顶 8 步、扫描 `swipes+6` 步；不依赖单次快照。产品零改动（仍同 r106）。
 - 待：push r110 → 新 run 四 job；若 simulator 149/0/0 且 ipa 绿（注意 ipa 若再被 runner 取消则 rerun 单 job），文档/manifest 收口后裁判最终 PASS。
+
+
+### r111 修复循环（2026-12-22 05:35–05:45；r110 logic 偶发 + r110 编译错误）
+
+r110 CI `50902684058`：gates ✅；**logic failed**（`Executed 1659 tests, with 1 failure`：`HeartbeatEngineTests.testDiagnosticsCoverPickPlanPrefetchFallbackDislikeRestoreColdstartMode` 读 `heartbeat.plan:done` 抢跑）；ipa/simulator skipped（未跑 149）。另 r110 的 `DownloadsUITests.revealRow` 改写**误删 `listBand()`/`dragList`**（`swiftc -parse` 只查语法未查符号；gates/logic 不编译 UITests，simulator 才会暴露）→ 本轮一并修。
+- r111（只改测试，产品零改动）：
+  1. `HeartbeatEngineTests`：`testDiagnosticsCover...` 的 `waitForUpcoming(1)` 后加 `waitForPlanningIdle()`；`testPlanRunsAfterTrackStart...`、`testFallbackWaitThenLivePlan...` 的 `plan:done` 断言前同样加；本机 `HeartbeatEngineTests` 38/38。**注意**：`testShortlistFallsThroughToNextCandidate`/`testPoolFallsThrough...` 不能加（等待会让 lookahead 再跑一轮，prefetch 计数 2→4、6→9；已回退并本机验证）。
+  2. `DownloadsUITests`：恢复 `listBand`/`dragList` 原实现；`revealRow` 保留 r110 的等布局 + `stableFrame`/`isHittableSafely`；`target.isHittable` 改 `isHittableSafely`。
+- 待：push r111 → 新 run；gates/logic/ipa/simulator 全绿；ipa 若再被 runner 取消则 simulator 结束后 rerun 单 job。

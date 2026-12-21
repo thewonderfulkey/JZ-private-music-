@@ -188,6 +188,9 @@ final class HeartbeatEngineTests: XCTestCase {
         await rig.start()
         let ready = await rig.waitForUpcoming(2)
         XCTAssertTrue(ready, "起播后按 planDelay 规划填满 upcoming(2)")
+        // `upcoming` 达到 2 只表示候选已 append；`plan:done`/诊断在循环收尾才写，慢 runner 上需等规划真正 idle
+        // 再读诊断（r110 CI 实红：testDiagnostics... 读到 plan:done 尚未落盘）。
+        _ = await rig.waitForPlanningIdle()
         let upcoming = await rig.engine.upcoming
         XCTAssertEqual(upcoming.map(\.track.id), [hbNewCandidates()[0].id, hbNewCandidates()[1].id])
         let calls = await rig.streams.calls
@@ -1332,6 +1335,8 @@ final class HeartbeatEngineTests: XCTestCase {
         let calls = await rig.streams.calls
         XCTAssertGreaterThanOrEqual(calls.count, 2, "旧规划试流 + 现场算试流")
         XCTAssertEqual(calls.first, c1.id)
+        // 现场算成功接上后，本轮规划收尾才写 plan:done；等 idle 再断言诊断。
+        _ = await rig.waitForPlanningIdle()
         let messages = rig.diagnostics.messages
         XCTAssertTrue(messages.contains("heartbeat.prefetch:ok"))
         XCTAssertTrue(messages.contains("heartbeat.plan:done"))
@@ -1454,6 +1459,8 @@ final class HeartbeatEngineTests: XCTestCase {
         let rig = await HeartbeatTestRig(queue: [hbSeed], mode: .heartbeat, hotChart: [hot1, hot2])
         await rig.start()
         _ = await rig.waitForUpcoming(1)
+        // 等整轮规划收尾（plan:done/prefetch:ok 在循环收尾/候选成功后写），避免慢 runner 读到半截诊断。
+        _ = await rig.waitForPlanningIdle()
         let first = await rig.consumeNext()
         XCTAssertEqual(first?.track.id, hot1.id)
         await rig.engine.dislikeCurrent()
