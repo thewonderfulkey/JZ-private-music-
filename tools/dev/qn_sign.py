@@ -1,18 +1,26 @@
 """通过「全能签」的无线传输 HTTP API 上传 / 签名 / 下载 IPA。
 
+所有子命令都可加 --base URL，也可设置环境变量 QN_BASE；都没给时自动在当前
+电脑所连的局域网（手机与电脑同一个 Wi-Fi）里查找全能签，不会自动使用
+iPhone 热点网段 172.20.10.0/24。地址缓存到本机，手机 IP 变了会自动重找。
+
 用法：
     python tools/dev/qn_sign.py upload <ipa>
     python tools/dev/qn_sign.py preflight <remote-path>
     python tools/dev/qn_sign.py sign <remote-path> [--out <local-dir>]
     python tools/dev/qn_sign.py list [remote-path]
-
-默认服务地址 http://172.20.10.1:8080（全能签无线传输页显示的地址）。
+    python tools/dev/qn_sign.py check
+    python tools/dev/qn_sign_selftest.py
 """
 from __future__ import annotations
 
 import argparse
+import http.client
+import ipaddress
 import json
 import mimetypes
+import os
+import socket
 import subprocess
 import sys
 import time
@@ -20,13 +28,225 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-BASE = "http://172.20.10.1:8080"
+QN_PORT = 8080
+QN_HOTSPOT_NETS = (ipaddress.ip_network("172.20.10.0/24"),)
+QN_DEFAULTS_KEYS = (
+    "filenameRuleTagIndexes",
+    "removeWatchApp",
+    "removeJump",
+    "forceProMotion",
+    "enableFileSharing",
+    "writeDeviceUDIDToInfoPlist",
+)
+QN_SCAN_TIMEOUT = 0.7
+QN_VERIFY_TIMEOUT = 2.0
+QN_SCAN_MAX_ADDRESSES = 512
+BASE = ""
+
+
+def normalize_base(value: str) -> str:
+    text = (value or "").strip()
+    if not text:
+        raise ValueError("全能签地址为空")
+    if "://" not in text:
+        text = "http://" + text
+    parts = urllib.parse.urlsplit(text)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ValueError(f"不是合法的全能签地址：{value!r}")
+    try:
+        port = parts.port or QN_PORT
+    except ValueError as exc:
+        raise ValueError(f"端口不合法：{value!r}") from exc
+    host = parts.hostname
+    if ":" in host:
+        host = f"[{host}]"
+    return f"{parts.scheme}://{host}:{port}"
+
+
+def is_hotspot_base(base: str) -> bool:
+    host = urllib.parse.urlsplit(base).hostname
+    try:
+        ip = ipaddress.ip_address(host or "")
+    except ValueError:
+        return False
+    return any(ip in network for network in QN_HOTSPOT_NETS)
+
+
+def looks_like_qn_defaults(value: object) -> bool:
+    return isinstance(value, dict) and any(key in value for key in QN_DEFAULTS_KEYS)
+
+
+def _fetch_defaults(scheme: str, host: str, port: int, timeout: float) -> object:
+    hostpart = f"[{host}]" if ":" in host else host
+    url = f"{scheme}://{hostpart}:{port}/api/sign/defaults"
+    with urllib.request.urlopen(url, timeout=timeout) as resp:
+        body = resp.read(65536)
+    return json.loads(body.decode("utf-8", errors="replace"))
+
+
+def probe_base(base: str, timeout: float = QN_VERIFY_TIMEOUT) -> bool:
+    try:
+        parts = urllib.parse.urlsplit(base)
+        if not parts.hostname:
+            return False
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        return looks_like_qn_defaults(_fetch_defaults(parts.scheme, parts.hostname, port, timeout))
+    except (OSError, ValueError, json.JSONDecodeError, http.client.HTTPException):
+        return False
+
+
+def probe_qn(host: str, timeout: float = QN_SCAN_TIMEOUT) -> bool:
+    return probe_base(f"http://{host}:{QN_PORT}", timeout)
+
+
+def _powershell_local_networks() -> list[ipaddress.IPv4Network]:
+    if os.name != "nt":
+        return []
+    script = (
+        "Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -ne $null -and $_.IPv4Address } | "
+        "ForEach-Object { [pscustomobject]@{ IP=$_.IPv4Address.IPAddress; Prefix=$_.IPv4Address.PrefixLength } } | "
+        "ConvertTo-Json -Compress"
+    )
+    try:
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", script],
+            capture_output=True, text=True, timeout=8, check=False,
+        )
+        raw = result.stdout.strip()
+        if result.returncode != 0 or not raw:
+            return []
+        rows = json.loads(raw)
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+        return []
+    if isinstance(rows, dict):
+        rows = [rows]
+    networks: list[ipaddress.IPv4Network] = []
+    for row in rows:
+        try:
+            network = ipaddress.ip_network(f"{row['IP']}/{row['Prefix']}", strict=False)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if network.version == 4:
+            networks.append(network)
+    return networks
+
+
+def local_networks() -> list[ipaddress.IPv4Network]:
+    networks = _powershell_local_networks()
+    if networks:
+        return networks
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.connect(("8.8.8.8", 80))
+            address = sock.getsockname()[0]
+        finally:
+            sock.close()
+    except OSError:
+        return []
+    return [ipaddress.ip_network(f"{address}/24", strict=False)]
+
+
+def usable_networks(
+    networks: list[ipaddress.IPv4Network] | None = None,
+) -> list[ipaddress.IPv4Network]:
+    chosen: list[ipaddress.IPv4Network] = []
+    for network in local_networks() if networks is None else networks:
+        if any(network.overlaps(hotspot) for hotspot in QN_HOTSPOT_NETS):
+            continue
+        if network.num_addresses < 4 or network.num_addresses > QN_SCAN_MAX_ADDRESSES:
+            continue
+        if network not in chosen:
+            chosen.append(network)
+    return chosen
+
+
+def discover_base(
+    *,
+    networks: list[ipaddress.IPv4Network] | None = None,
+    probe=probe_qn,
+) -> str:
+    nets = usable_networks(networks)
+    if not nets:
+        raise RuntimeError(
+            "没有找到可用的当前局域网（iPhone 热点 172.20.10.0/24 不算，也不扫描超过 510 台主机的网段）。"
+            "请让电脑和手机连接同一个 Wi-Fi，或显式传 --base / QN_BASE。"
+        )
+    hosts = list(dict.fromkeys(str(ip) for net in nets for ip in net.hosts()))
+    with ThreadPoolExecutor(max_workers=min(64, len(hosts))) as pool:
+        found = [host for host, ok in zip(hosts, pool.map(probe, hosts)) if ok]
+    if not found:
+        joined = ", ".join(str(net) for net in nets)
+        raise RuntimeError(
+            f"在局域网 {joined} 没找到全能签服务（TCP {QN_PORT}）。"
+            "请确认手机与电脑连接同一个 Wi-Fi、手机打开全能签的「无线传输」（刚打开时等几秒）；"
+            "也可以显式传 --base http://<手机IP>:8080 或设置 QN_BASE。"
+        )
+    if len(found) > 1:
+        joined = ", ".join(f"http://{host}:{QN_PORT}" for host in found)
+        raise RuntimeError(f"局域网里找到多个全能签地址：{joined}；请用 --base 指定一个。")
+    return f"http://{found[0]}:{QN_PORT}"
+
+
+def cache_path() -> Path:
+    override = os.environ.get("QN_CACHE_FILE", "").strip()
+    if override:
+        return Path(override)
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "JZ" / "qn_base.txt"
+    root = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    return Path(root) / "jz" / "qn_base.txt"
+
+
+def _read_cached_base() -> str | None:
+    try:
+        text = cache_path().read_text(encoding="utf-8").strip()
+        return normalize_base(text) if text else None
+    except (OSError, ValueError):
+        return None
+
+
+def _write_cached_base(base: str) -> None:
+    try:
+        path = cache_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(base + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def resolve_base(
+    cli_base: str | None = None,
+    *,
+    env: dict[str, str] | None = None,
+    networks: list[ipaddress.IPv4Network] | None = None,
+    probe=probe_qn,
+    use_cache: bool = True,
+) -> str:
+    values = os.environ if env is None else env
+    raw = (cli_base or values.get("QN_BASE", "")).strip()
+    if raw:
+        base = normalize_base(raw)
+        if is_hotspot_base(base):
+            print("警告：显式指定的地址在 iPhone 热点网段（172.20.10.0/24），会走手机蜂窝流量。", file=sys.stderr)
+        return base
+    if use_cache:
+        cached = _read_cached_base()
+        if cached and not is_hotspot_base(cached) and probe_base(cached):
+            return cached
+    print("正在当前局域网查找全能签（同 Wi-Fi，不用 iPhone 热点）…", file=sys.stderr)
+    base = discover_base(networks=networks, probe=probe)
+    _write_cached_base(base)
+    return base
 
 
 def request(path: str, method: str = "GET", payload=None, raw: bytes | None = None,
             content_type: str | None = None, timeout: float = 60.0) -> dict:
+    if not BASE:
+        raise RuntimeError("全能签地址未解析")
     url = BASE + path
     data = raw
     headers = {}
@@ -247,16 +467,29 @@ def pipeline(ipa: Path, out_dir: Path, bundle: str) -> str:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    global BASE
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--base",
+        default=None,
+        help="全能签地址，如 http://192.168.2.50:8080；默认读 QN_BASE，否则自动发现当前局域网",
+    )
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("upload"); p.add_argument("ipa"); p.add_argument("--dir", default=None)
-    p = sub.add_parser("preflight"); p.add_argument("path")
-    p = sub.add_parser("sign"); p.add_argument("path"); p.add_argument("--out", default=".tmp_signed")
-    p = sub.add_parser("import-download"); p.add_argument("path")
-    p = sub.add_parser("install"); p.add_argument("ipa"); p.add_argument("--bundle", default="com.jz.musichelper")
-    p = sub.add_parser("pipeline"); p.add_argument("ipa"); p.add_argument("--out", default=".tmp_signed")
-    p = sub.add_parser("list"); p.add_argument("path", nargs="?", default="/")
+    p = sub.add_parser("upload", parents=[common]); p.add_argument("ipa"); p.add_argument("--dir", default=None)
+    p = sub.add_parser("preflight", parents=[common]); p.add_argument("path")
+    p = sub.add_parser("sign", parents=[common]); p.add_argument("path"); p.add_argument("--out", default=".tmp_signed")
+    p = sub.add_parser("import-download", parents=[common]); p.add_argument("path")
+    p = sub.add_parser("install", parents=[common]); p.add_argument("ipa"); p.add_argument("--bundle", default="com.jz.musichelper")
+    p = sub.add_parser("pipeline", parents=[common]); p.add_argument("ipa"); p.add_argument("--out", default=".tmp_signed")
+    p = sub.add_parser("list", parents=[common]); p.add_argument("path", nargs="?", default="/")
+    p = sub.add_parser("check", parents=[common]); p.add_argument("--timeout", type=float, default=QN_VERIFY_TIMEOUT)
     args = ap.parse_args()
+    if args.cmd != "install":
+        try:
+            BASE = resolve_base(args.base)
+        except (RuntimeError, ValueError) as exc:
+            raise SystemExit(f"qn_sign: {exc}") from exc
     if args.cmd == "upload":
         upload(Path(args.ipa), args.dir)
     elif args.cmd == "preflight":
@@ -269,6 +502,10 @@ def main() -> None:
         install(Path(args.ipa), args.bundle)
     elif args.cmd == "pipeline":
         pipeline(Path(args.ipa), Path(args.out), "com.jz.musichelper")
+    elif args.cmd == "check":
+        if not probe_base(BASE, args.timeout):
+            raise SystemExit(f"全能签不可用：{BASE}")
+        print(BASE)
     else:
         print(json.dumps(request("/api/list?path=" + urllib.parse.quote(args.path)),
                          ensure_ascii=False, indent=2)[:4000])

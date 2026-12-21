@@ -3,7 +3,7 @@
 > 日期：2026-12-21；范围：老板 12-21 反馈 7 条 + 搜索联想/历史 + 封面 + PM 未点名 Top 10 + 歌单导入。
 > 真机：iPhone 15（iOS 27.2.1）；候选包 = CI 未签名 IPA（`evidence/v3-M8-6/ipa/`）经全能签签名安装；**保留用户数据**（旧 688 下载/252 收藏/50 最近不删、不迁移；只迁旧歌单 733 首）。
 > 原则：串行占屏；每个判据必须有截图/录屏/诊断/容器 JSON/哈希之一；未验如实写「未验」，不写「应该没事」。
-> 本轮真机开始前手机需重新接入：USB 连接 + 解锁亮屏 + 个人热点（电脑接入 172.20.10.x）+ 全能签「无线传输」开启（`http://172.20.10.1:8080` 可达）。
+> 真机接入（2026-12-22 起）：手机与电脑连**同一个 Wi-Fi**，不开手机个人热点；USB 连接 + 解锁亮屏 + 全能签「无线传输」开启。地址不写死：`py -3.14 tools/dev/qn_sign.py check` 会自动发现并打印当前局域网的全能签地址（`--base`/`QN_BASE` 可显式指定）。真机看到的网络类型是 Wi-Fi；涉及蜂窝或「仅 Wi-Fi 下载」默认开的判据，按实际网络如实记录。
 > **执行结果（2026-12-21 真机走查）**：逐项「已验 / 部分 / 未验」、截图索引、旧数据前后哈希与已知残留差异见 `evidence/v3-M8-6/device/README.md`；本文件保留原始判据不逐行改写。
 > **r103→r106 说明**：首轮真机用 r103（`78c41ae9`）；r104（`d7e1fb37`）修播放页整屏/下载路径/下载行亮带/QQ taoge/助眠首层先响/锁屏封面/1000 边界；r105（`97b2c690`）修适配器 CI 假绿与 M3 URL 归一；**20:44 老板重新接手机**后：r105 真机确认 N1/N2 成立但暴露顶栏/快捷行出屏回归 → r106（`7526070c`）修复并真机复验 N1/N2/M1/M2/M4/M6 全项 + 清理（测试歌单/下载/`JZ-test.ipa`/夹具/诊断/Cache/test Data 删除；旧数据保留）。详见 `device/README.md` §8、`device/post/cleanup.md`。此前 18:11 豁免已撤回。
 
@@ -11,7 +11,7 @@
 
 | 步骤 | 命令/动作 | 证据 |
 |---|---|---|
-| B0 | `python tools/dev/qn_sign.py list /` 可达；`python -m pymobiledevice3 usbmux list` 有设备 | 输出保存 `device/pre/` |
+| B0 | `python tools/dev/qn_sign.py check` 可达（自动发现当前局域网全能签地址）；`python -m pymobiledevice3 usbmux list` 有设备 | 输出保存 `device/pre/` |
 | B1 | 拉当前 `Data/Downloads.json`、`Data/Favorites.json`、`Data/RecentPlays.json`、`Documents/my_playlists.json`、`Documents/downloads.json`、`Documents/favorites.json` 的计数/大小/哈希（不改） | `device/pre/data-snapshot.json` |
 | B2 | 记录 `Download/Music` 文件数/字节数、`ImportStaging` 空；不触碰旧 688 首 | `device/pre/` |
 | B3 | 装候选包：`python tools/dev/qn_sign.py pipeline <ipa> --out .tmp_signed_m86`；记录签名包 sha256/安装输出 | `device/install/` |
