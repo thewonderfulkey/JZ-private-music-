@@ -1,6 +1,6 @@
 # v3-UI 阶段 2 · 证据索引（收尾批已落码；2026-12-20 21:32 建，23:00 更新）
 
-> 状态：**阶段 2 收尾批已落码（本地 `e990a095`，未推 v3），probe/ui-stage2 子集探针与 run94 在跑；未交付**。本索引只写「已落码 / 已推 / 已跑 CI / 未验」；在「全量 UI 0 failed / 0 skipped + 证据归档 + 独立裁判 PASS」之前，不写「通过 / 已交付」。
+> 状态：**最终全量 run #102（`881bdb21`；run id 50697816641）四绿：gates（28+28+旧线冻结+自检）/ logic 1536/0（基线 1536）/ ipa（CI audit 16/16）/ simulator 136 条 / 0 failed / 0 skipped；最终包 `JZ-Music-v2.5.2-881bdb2-r102-ios-unsigned.ipa`（5,932,234 B；sha256 `e5c0bbff…`）。首轮裁判（run98）为有条件 PASS（C1–C5），条件已在 run102 闭合；文档/证据提交与裁判复审进行中——复审 PASS 前不写「通过 / 已交付」。**
 > 计划：[`docs/dev/v3-UI-phase2-plan.md`](../../docs/dev/v3-UI-phase2-plan.md)；阶段 1 证据：[`evidence/v3-UI-S1/S1-EVIDENCE-INDEX.md`](../v3-UI-S1/S1-EVIDENCE-INDEX.md)；老板指南：[`docs/dev/v3-UI-test-guide.md`](../../docs/dev/v3-UI-test-guide.md)。
 
 ## 1 分支与提交
@@ -59,7 +59,41 @@
   - `DownloadsUITests` / `ImportMetadataUITests`：`revealRow` 改为**列表可见带内小步拖动**（先回顶再向下找；不再用从屏心起手的 `app.swipeUp()`），保留下来的行断言不变；重试用例改 `revealRow("七里香")`；筛选测试对首屏外的「晴天」改 `revealRow`；
   - `SettingsUITests` 版本断言改为格式 `\d+\.\d+\.\d+ \(\d+\)`（具体值由 CI ipa 出包闸判）；
   - `DiscoverUITests.scrollToHomeElement`：整屏甩动两遍找不到后回顶用小步拖动（修 U25 后跳过模块）；B 站整页用例的快照超时保持原 `revealAndTap`（未改；若二次探针复现再处理）。
-- **待办**：二次 probe（验证上述 5 处收口）→ 全绿后推 `v3/m5-library` 最终全量（预计 ~95 分钟）→ 最终证据/裁判/出包。
+- **二次探针与后续（2026-12-21 00:5x）**：
+  - **probe run7（run id 50646608654；head `a402de69` = `21c4857b` + probe workflow）**：4 子集 134 条。
+    - `player-download-favorites` 42 条：**Downloads 6 条 + Import 批量写回全部转绿**（`DownloadsUITests` 12/12、Import 4/5）；新暴露 2 条测试侧 flake：FavoritesUITests.testLocateToastWhenFilteredOut（1.8s Toast 的 exists→label 两次快照跨越消失点，抛 `No matches found`）、ImportMetadataUITests.testDownloadMoreMenuShowsImportEntryAndOpensSheet（`downloads.more` 的 Other 34×34 走 AX scroll-to-visible 失败）。
+    - `discover` 39 条：probe run5 的 2 条**转绿**（scrollToHomeElement 回顶小步兜底 + B 站整页）；新暴露 2 条：testBilibiliModuleDisplayIdentityAndQueue（`scrollToHomeElement` 在整屏甩动后查到 viewAll 一次、下一次快照已卸载 → `exists` 瞬态）、testDarkAppearanceDiscoverS2Readable（同型：B 站行瞬时存在）；
+    - `shell-sleep` 29 条：范围胶囊 2 条仍红 → 根因不再是横向 ScrollView（已回退），而是 **`b5f9b4c3` 起 `scopePills` 容器上的 `accessibilityIdentifier("search.scope")` 盖住胶囊自己的 `search.scope.<raw>`**（该搜索页改动此前没有完整 UI 跑过：run92/93 取消、run94 用的是带 ScrollView 的变体）。
+    - `settings-recognize` 24 条：SettingsUITests 版本断言（regex）**转绿**；剩 RecognizeUITests.testCoverFallsBackToPlatformOriginal 1 条偶发（结果播放键点后 0.6s 就 openPlayer() 可能先点迷你条；主结果用例有等 P6 自动开页，cover 用例没有）。
+  - **probe run8（run id 50650831960；head `cde7a8bb` = `9da65449` + 仅搜索复验 workflow）**：SearchFocusUITests + SystemSurfaceUITests + Recognize cover 用例 = **14 条 / 0 失败**（`ci/r50650831960-search-scope.log`：`Executed 14 tests, with 0 failures`）→ **移除 `scopePills` 容器 id 生效**；Recognize cover 未带测试加固也通过，确认其为偶发。
+  - **测试加固（`a95c344c`）**：Favorites Toast 改「谓词单查询（存在且文案对）」；Import 工具栏「⋯」改按坐标点（不走 AX scroll-to-visible）；Discover `scrollToHomeElement` 加 `homeStableExists`（连续两次快照都在才算找到）；Recognize cover 与主结果用例同款：先等 `player.close` 出现（P6 自动开页）再 openPlayer。
+  - **run96（`9da65449`）被 run97 取代取消；run97（run id 50651938721；head `a95c344c`）**：gates ✅；**logic ❌ 1536 条 / 1 败**——`HeartbeatEngineTests.testFallbackListOrderKeepsNoticeAndDoesNotAdoptSeed`（`waitUntil(10s)` 等 notice 清空在慢 runner 上超时；run #86 同型抖动加过一次 4s→10s）；ipa/simulator 被跳过。**修（`9b820ede`，测试同步）**：先 `waitForPlanningIdle(timeoutMs: 30_000)` 再 `waitUntil(timeoutMs: 30_000)` 等 notice 清空（绿时立返）。日志 `ci/r50651938721-logic*.log`。
+  - **run98（run id 50652652267；head `9b820ede` = `a95c344c` + heartbeat 测试等待修复）**：**gates ✅ / logic ✅（1536 条，heartbeat 用例转绿）/ ipa ✅ / simulator ✅（134 条 UI / 0 failed / 0 skipped；6469.7s）**。日志：`ci/r50652652267-{gates,logic,ipa,simulator}.log`、`ci/run98-simulator-uitest.log`（全量 UI 日志）；工件：`ci/r50652652267-v3-simulator-evidence.zip`（15,413,238 B；sha256 `396bc91ad06d7ac0443c25aa5446a48fff23905f02ad331654b8f1601ecbb32d`；74 条目 = 67 png + 7 log；`testzip` 无坏块）→ 解压 `simulator-r98/`（无 tuning 截图；TuningUITests 正式分支通过）。IPA：`ipa/JZ-Music-v2.5.2-9b820ed-r98-ios-unsigned.ipa`，5,924,455 B；artifact zip 5,867,259 B；sha256 `259d8584cc454150f87a329f7131fd04e37f5cb4ebb9c14252cdf6f274f1ca5a`。
+    - **IPA 包内核验（本机 `tools/dev/audit_ipa_v3.py`）**：`ipa-audit-r98.json` 全部 ✅（App=2.5.2 / build 4 == xcconfig；Widget 2.5.2(4)、bundle id `com.jz.musichelper.widgets`；App bundle id、URL scheme `jzmusic`、后台音频、方向、无 entitlements/App Group/CarPlay、Widget 可执行文件 2,689,064 B）。
+    - **与上一包不同**：`check_ipa_identity.py --new <r98> --against <r94>`：主二进制 19,372,496 B `01c6e93a08a250c2` vs 19,150,976 B `e5134b02325bdd78` → ✅「包内二进制与所有历史包不同」。
+    - 最终包归档：`ipa/JZ-Music-v2.5.2-9b820ed-r98-ios-unsigned.ipa` + `.zip`。
+- **独立裁判（`judge-s2`，2026-12-21 03:1x；`judge-stage2.md`）**：**有条件 PASS**——run98 四绿/包里核验/无越界改底层/无第二套真值/真机未验如实披露均成立；阻断「PASS」的条件 C1–C5：
+  - C1 旧线冻结假绿（`BASE="$(cat frozen-baseline.txt)"` 读进注释 → `fatal: bad revision` 被 `|| true` 吞；`verify.sh` 也不含旧线冻结）；+ UI 0 skip 闸缺失；+ IPA audit/identity 不在 CI（低）。
+  - C2 logic 基线 `test_baseline.txt` 仍 1530，实际 1536。
+  - C3 文档 6 处写「搜索范围条横向可滚」但代码是固定 HStack（虚报）；U42 进度缓冲段（0.34）未做且未进未做清单；R8/R9 测试覆盖缺口、R10 截图覆盖缺口未披露；R13 旧证据路径/M5·M8 pin 措辞/`device_system_evidence.py` 2.5.0；R11 下载面板拖动条是装饰。
+  - C4 U21 保活后已 push 的「最近播放」页切 Tab 返回不重读（R5）：修（重跑全量）或登记已知限制。
+  - C5 文档/证据/裁判文件未提交；`HEAD` 仍 `9b820ede`。
+- **条件收口（提交 `7dfb7caf`；run99 运行中）**：
+  - C1：新建 `tools/dev/check_ios_frozen.sh`（首行非注释取 BASE、`git rev-parse` 校验、`git diff` 不再 `|| true`）与 `check_ios_frozen_selftest.sh`（不 checkout 的轻量临时提交篡改 `ios/` 必红；~3s；干净树必绿；输出须列被篡改文件）；`verify.sh gates()` 与 workflow gates job 接入；CI UI 步骤加 `Test Case '.*' skipped` 红闸 + 通用 `Executed [0-9]+ tests?, with 0 failures`；ipa job 加 `audit_ipa_v3.py` 并把 `build/ipa-audit.json` 入 artifact；`simulator` timeout 140→160。
+  - C2：`min_tests=1536`。
+  - C4：**修**而非登记——`Shell/TabReentrySignal.swift`（`\.tabReentryTick` 重入信号，纯视图事件）+ `RootShellView` 重入时自增并经环境下发 + `RecentPlaysScreen` `.onChange(of: tabReentryTick)` 重读 `store.recentPlays()`；新增 `DiscoverUITests.testRecentPageRefreshesAfterTabReentry`（最近页 → 设置清空最近播放 → 切回发现：仍在最近页且旧行消失/空态/条数 0 → 返回首页 section 消失）。
+  - R11：`DownloadPanel` 拖动条改为真可下拉关闭（视觉仍 36×4，热区 20pt，阈值 32pt 收 metrics；VoiceOver label/hint/id `sheet.download.handle` + `accessibilityAction` 关闭）；新增 `DownloadsUITests.testDownloadPanelDragHandleDismisses`（拖拽关 + 「关闭」路径回归）。
+  - 本机已验：tree-sitter 6 文件 0 ERROR；28 闸+28 考（109.2s）；pbxproj；YAML safe_load；冻结闸+自检（WSL 3s）；`device_system_evidence.py --selftest` 45 PASS。
+  - C3：文档更正与漏项补登已完成（`横向可滚` 0 残留；U42/R8–R10/R12/R13 已登记/修正；`device_system_evidence.py` 2.5.2/4；guide 指向完整清单）；**文档 run 数字/最终包由 `judge-s2` 复审前统一回填为 run102（`[skip ci]`）**。
+  - C5：docs + 证据 + 裁判文件提交（`[skip ci]`，`HEAD == origin`，`git diff 881bdb21..HEAD -- ios-v3` 为空；`ipa/`、`ci/*.zip` 按 .gitignore 不入库，记 sha256）；复审结论与发送记录在裁判/发送后追加 `[skip ci]` 提交。
+- **run99（`7dfb7caf`；run id 50671574405；136 条）**：gates ✅（冻结闸+自检、28 闸+28 考、pbxproj）/ logic ✅（1536/0，基线 1536）/ ipa ✅（**CI 内 audit 16/16**，`build/ipa-audit.json` 入 artifact；IPA `JZ-Music-v2.5.2-7dfb7ca-r99-ios-unsigned.ipa`，5,932,254 B，sha256 `92a3969449bf354ce2a3f00a8fff3a37f1fb5e124d4cd5aedef00992972a1510`；二进制 `1a60bbb5…` 19,413,656 B，与 r98 不同）/ simulator ❌ **136 条 / 2 败 / 0 skip**：`testBilibiliPageSearchKeepsOfficialRank`（`revealAndTap` 读 frame 竞态）、`testBilibiliPeriodSheetSwitchesPeriod`（`scrollToHomeElement` 瞬态 exists）——都在 B 站 `discover.viewAll.bilibiliChart`（首页最底部 + 分页后变短 → 整屏甩动把它瞬态带过又卸载）；**其余 134 条全过**，含新用例 `testRecentPageRefreshesAfterTabReentry`（49.2s passed）、`testDownloadPanelDragHandleDismisses`（21.2s passed）、Tuning 正式分支 passed；日志 `ci/run99-simulator-uitest.log`、`ci/r50671574405-*`；工件 15,288,876 B（`ci/r50671574405-v3-simulator-evidence.zip`）。
+  - 修（`6aeb414c`，仅测试文件）：新增 `scrollFromTopToHittable`（从首页顶部小步 `smallDrag` 扫到 `exists && isHittable`，不读 frame、不整屏甩动）；`openBilibiliPage`、`testBilibiliModuleDisplayIdentityAndQueue`、`testBilibiliPageFailureRetries` 改用它；`homeStableExists` 惯性等待 0.3→0.8s。
+  - **run100（`6aeb414c`；run id 50683989149）**：gates ✅；**logic ❌ 1536/1**——`HeartbeatEngineTests.testRestoreNotInterestedClearsAndAllowsArtistAgain`（恢复后第二首应为 o2 却成 h2）；simulator/ipa 被跳过。根因（WSL 复现）：测试在首轮 lookahead 只填到 `[o1]` 时就 `consumeNext()`，补位规划会按「当前曲 o1 的歌手」避开 o2 重排成 `[h2, o2]`；且恢复前未等补位排满 `[o2, h2]`。日志 `ci/r50683989149-logic*.log`。
+  - 修（`8c115cce`，仅测试）：该用例先 `waitForUpcoming(2)` 等首轮 lookahead 排满 `[o1, o2]` 再消费首曲；消费后仍 `waitForUpcoming(2)` 等补位把 `[o2, h2]` 排好再恢复；恢复后不依赖 planDelay 窗口。**WSL 复验：该用例 20/20 通过；`verify.sh --logic-only` 1536/0/0（基线 1536）。**
+  - **run101（`8c115cce`；run id 50685885282）**：gates ✅ / logic ✅（1536/0，基线 1536）/ ipa ✅（IPA `JZ-Music-v2.5.2-8c115cc-r101-ios-unsigned.ipa`，5,932,252 B，sha256 `fd2c5788…`，audit 16/16，artifact 5,876,294 B）/ simulator ❌ **136 条 / 1 败 / 0 skip**：`testNeteaseSubRowCardsAndDetailActions`（`scrollToHomeElement("discover.viewAll.playlistSquare")` 整屏甩动把底部的歌单广场/网易子行瞬态带过；line 1600「发现页没有歌单广场」）；**其余 135 条全过**，含新用例 `testRecentPageRefreshesAfterTabReentry`（62.0s passed）、`testDownloadPanelDragHandleDismisses`（27.7s passed）、B 站两条修复用例（`testBilibiliPageSearchKeepsOfficialRank` 51.6s passed、`testBilibiliPeriodSheetSwitchesPeriod` 37.5s passed）、Tuning 正式分支 passed；日志 `ci/run101-simulator-uitest.log`、`ci/r50685885282-*`；工件 15,249,619 B。
+  - 修（`881bdb21`，仅测试文件）：`scrollToHomeElement` **全部改为小步扫描**（`smallDrag` 约 1/8 屏/步；先向下扫，未找到则回顶再扫；不再用 `app.swipeUp()` 整屏甩动），彻底消除「底部懒加载模块瞬态 exists→卸载」竞态（probe5/7、run99 B 站、run101 歌单广场同一类）；`homeStableExists` 等 0.8s 稳定。
+  - **run102（`881bdb21`；run id 50697816641）**：gates ✅ / logic ✅（1536/0，基线 1536）/ ipa ✅（IPA `JZ-Music-v2.5.2-881bdb2-r102-ios-unsigned.ipa`，5,932,234 B，sha256 `e5c0bbff79d509af1dcf6f299b4b13272cac80ce61328957cfa8e576f7dd11f2`；artifact 5,876,273 B；audit 16/16；二进制 `1a60bbb59f9bca2d` 19,413,656 B = 与 r99/r101 相同〔r100–r102 只改测试〕、与 r98 `01c6e93a…` / r94 `e5134b02…` 不同）/ simulator ✅ **136 条 UI / 0 failed / 0 skipped**（5389.0s；新用例 `testRecentPageRefreshesAfterTabReentry` 51.1s passed、`testDownloadPanelDragHandleDismisses` 20.4s passed；B 站两条 52.2s/39.0s passed；`testNeteaseSubRowCardsAndDetailActions` 76.8s passed；TuningUITests 正式分支 passed；无 skip）；日志 `ci/run102-simulator-uitest.log`、`ci/r50697816641-*`；工件 15,414,651 B（sha256 `4cb7e6c26e08b3efd2a388884a0be1ecbd98727fa67626d5ae291a38efeb5fce`；74 条目 = 67 png + 7 log；testzip 无坏块）→ `simulator-r102/`；无 tuning 截图。**run102 = 最终全量 run（四绿）；产品代码自 run99 起未变（r100–r102 仅测试）。**
+- **待办**：文档 C3 最终回填（run102）→ 证据/裁判文件提交（`[skip ci]`）→ `judge-s2` 复审（C1–C5 闭合→PASS）→ 发 IPA 群 → 记发送结果 → 回填复审结论/发送记录（`[skip ci]`）。
 
 ## 2 阶段 2 逐项落地（诚实口径：已落码 ≠ 已验）
 
@@ -67,7 +101,7 @@
 |---|---|
 | U19 Toast | **部分（e990a095 本地）**：`JZToast` 组件 + 定位失败 Toast 1.8s（收藏/发现列表/搜索）；旧版「收藏 2.4s」只用于重复收藏/去重合并提示（v3 不做 N02 重复合并）、「发现 flash 1.4s」是旧版 B 站解析失败回调（v3 播放失败由播放页失败态承担）→ 不新增来源；其余来源未接 |
 | U29 最近心形常显 | 已随 `853189d6` 推（run94 验证中） |
-| U32–U34 / U36–U37 搜索 | 已随 `b5f9b4c3` 推（run92/94 验证）：U33 徽章（数据缺）不做；U37 历史仍是自适应网格；**e990a095 本地**：清空/搜索/范围/定位/历史 44pt 命中、范围条横向可滚、联想/失败 44pt 与 hint |
+| U32–U34 / U36–U37 搜索 | 已随 `b5f9b4c3` 推（run92/94 验证）：U33 徽章（数据缺）不做；U37 历史仍是自适应网格；**e990a095**：清空/搜索/范围/定位/历史 44pt 命中、联想/失败 44pt 与 hint；**范围条是固定 HStack**（曾尝试横向 ScrollView，因容器 id 盖住胶囊标识/测试失败回退；标准字号 4 胶囊 + 定位可放下，**AX5 横向溢出未验**）；`search.scope` 容器 id 已移除（子胶囊 `search.scope.<raw>` 才可查） |
 | U47 队列弹层 | 队列 detent（`84fa575f`）+ 下载面板 1.8s 自动收起（`624a1c1f`）已推（run94）；**e990a095 本地：更多/音源 medium/large + 拖动条 + 纸底**（更多保留自绘 sheet，属计划允许的「或小 detent」）；下载面板过渡/圆角/纸底 + Reduce Motion |
 | U51–U53 收藏/最近 | U51 头图 + U53 定位（高亮/滑行/VoiceOver/Toast）已推（run94）；**e990a095 本地：U52 滚动位置记忆（SceneStorage `favorites.scroll.anchor` + ScrollView/LazyVStack + `scrollPosition(id:)`；新用例 `FavoritesScrollMemoryUITests`，DEBUG 测试钩子 `JZ_DEMO_FAVORITES_RESET/SEED`）** |
 | U55–U60 下载 | U55 头图/摘要/歌手胶囊已推（run94）；**e990a095 本地**：U56 6pt 文件状态点（只读 `item.status/fileMissing/fileFacts/container` 现有真值）；U59 编辑封面 72 预览/对齐图例/「记录/文件」上下两行、批量写回卡片、存储自检「清理」危险色；U60 下载面板过渡/圆角/纸底（未改系统 sheet）；**U57 未做**；U59「恢复自动/来源/待确认/原文件名/绿蓝图例」因缺 Model/令牌未做 |
@@ -85,10 +119,12 @@
 
 ## 3 未验 / 风险（本索引随每轮更新）
 
-1. **run94（`853189d6`）在跑**：simulator 自 22:04 起跑，预期约 90 分钟；覆盖此前全部已推阶段 2 内容。**probe/ui-stage2 在跑**（本地 `e990a095` + 仅 probe 分支的 `.github/workflows/ui-probe.yml`，4 个子集并行：Discover / Sleep+Search+SystemSurface+Tuning+Splash / Player+Heartbeat+Downloads+Import+Favorites+FavoritesScrollMemory / Settings+Recognize+JZMusicHelper），用于先拿到 e990a095 的编译与 UI 子集信号；**v3 全量待推**。
-2. **e990a095 未本地编译**（本机无 macOS）：48 个改动 Swift 文件已过 tree-sitter 语法解析（0 ERROR）与 28 闸+28 考（本机 111.0s）；类型/链接以探针与 CI 为准。若探针红，先在 probe 分支修（不取消 run94），绿后再把最终树推到 v3 全量。
-3. **真机 0 验**：阶段 2 所有视觉/触觉/手势都只有代码 + 闸 + CI 模拟器（待）；真机触觉/亮带/双击/下滑/助眠触觉、AX5 大字/VoiceOver、新旧并排截图/录屏、M8-S1 人工段均未验。
-4. **独立裁判**：阶段 2 尚无独立裁判文件；阶段 1 裁判（`evidence/v3-UI-S1/judge-stage1.md`，19:07）是「有条件可交付」，条件（run86 0/0）由阶段 2 全量 0/0 收口替代。
-5. **调参 JSON 未到**：以现存默认值（=旧版实测参数）定稿，`JZ_UI_TUNING` 已移除；最终包不再带调参入口（`TuningUITests` 正式分支守「无入口/面板/保存/导出」）。
-6. **已知未做（不写成已完成）**：U26 榜单 96 品牌标、U28 其余空/骨架视觉、U57 工具栏/多选条/未对齐明细视觉、U59「恢复自动/来源/原文件名/绿蓝图例」（缺 Model/令牌）、U19 其余 Toast 来源、U68 编辑/自检/导入/批量写回 detent 统一、无源置灰（N03）/我的歌单（N01）/iPad（M8-S2）。
-7. **旧 run86 simulator 产物已归档**：`evidence/v3-UI-S1/ci/r86-simulator-evidence.zip` + `simulator/`（68 截图 + 7 日志，22:05）；S1 条件 2 已满足，条件 1 由阶段 2 全量 0/0 替代。
+1. **最终 CI**：run #98（`9b820ede`，run id 50652652267）四绿：gates ✅（28 闸+28 考）/ logic ✅（1536/0）/ ipa ✅ / simulator ✅（**134 条 UI / 0 failed / 0 skipped**，6469.7s）。工件/日志/截图见 §1.1 与 `simulator-r98/`。
+2. **真机 0 验（无 USB）**：触觉/亮带手感、开屏 0–2s 录屏、AX5 大字/VoiceOver 真机走查、明暗/新旧并排截图/录屏、M8-S1 人工段（Widget/快捷指令/车载/通知/导出诊断/深链/关于）均**未验**；不写成已验。
+3. **独立裁判**：`evidence/v3-UI-S2/judge-stage2.md` — 首轮（run98）：**有条件 PASS**（C1–C5 见 §1.1）；条件收口链 `7dfb7caf`→`6aeb414c`→`8c115cce`→`881bdb21`（run102 四绿），文档/证据提交后由同一裁判复审并在该文件回填最终结论（以文件为准；**复审 PASS 前不写已交付**）。
+4. **调参 JSON 未到**：老板 `ui-tuning.json` 未提供 → 以现存默认值（=旧版实测参数）定稿；正式包无调参入口（`JZ_UI_TUNING` 0 define；`TuningStore` 正式态 `loadIfNeeded/saveNow/scheduleSave` 编译排除，不读写盘）；`ui-tuning.json` 字面量仍在二进制（`UITuningFilePersistence` 保留编译，无 I/O；R7 允许）。
+5. **已知未做（不写成已完成）**：**U42 进度条 0.34 缓冲段未做**（`ProgressPane` 只有轨/已播/12pt 圆点；Player 层无缓冲真值，按「不造第二源」不画）；U26 榜单 96 品牌标、U28 其余空/骨架视觉、U57 工具栏/多选条/未对齐明细视觉、U59「恢复自动/来源/原文件名/绿蓝图例」（缺 Model/令牌）、U19 其余 Toast 来源（旧版收藏 2.4s 是重复收藏提示，v3 不做 N02；发现 flash 1.4s 由播放页失败态承担）、U68 编辑/自检/导入/批量写回 detent 统一、U23 侧栏圆角 20/阴影/纸浮、U13 全仓约 78 处 `.plain` 未全换、U16 歌单 pageSwap、U34 下载列表定位、U37 流式胶囊、U33 徽章（数据缺）、U58 其余、U44 换歌旧图淡入/无图渐变、U69 空/骨架/重试逐项统一、U14 `ScrollTouchPolicy`、U15 刷新触觉；N01/N02/N03/N08（含 iPad）。完整清单以 FR-TRACE「诚实缺口」为准。
+   - **测试覆盖缺口（R8/R9，未补）**：mini 上一首/下一首点击与解析中 spinner、收藏导出 JSON、歌词 4s 自动回位/逐字/偏移夹取直接断言、播放页下滑收起、badge UI、开屏自然退场/Reduce Motion/回前台、`Favorites` 重启后滚动恢复、About 实际版本显示值、卡内自绘滑杆 AX adjust/VoiceOver、调参入口（正式包无入口，仅断言不存在）。
+   - **截图覆盖缺口（R10）**：run98/run99 的模拟器截图只覆盖已映射的关键屏；**没有**设置主页、编辑页、批量写回、存储自检、播放诊断、音源详情、下载面板等新改屏的 run 截图；不用「67 张」暗示全屏覆盖。
+6. **测试侧收口记录**：run94 133/9 → probe5 134/12 → probe7/8 定位 → run97 logic 抖动（`HeartbeatEngineTests` 10s 等待超时）→ run98 全绿。修/加固：`search.scope` 容器 id 移除（胶囊标识不被覆盖）、下载头图搜索聚焦收起（键盘时列表不被挤到 0 高）、Downloads/Import 测试滚动辅助改列表带内小步、SettingsUITests 版本改格式断言、Discover `homeStableExists` + 回顶小步兜底、Favorites Toast 谓词单查询、Import 更多菜单坐标点、Recognize cover 等 P6 自动开页、heartbeat 测试等待 30s。**红项都是测试/同步/可访问性标识层面，未改底层搜索/取流/播放/下载/收藏逻辑**。
+7. **已归档**：S1 run86 产物（S1 索引）；run94 UI 日志；probe5/7/8 日志与失败工件；U21 隔离实验（`probe/ui-stage2-nou21`，同 7 败证明与 U21 无关）；run97 logic 日志；run98 全套（`ci/`、`ipa/`、`simulator-r98/`）。
