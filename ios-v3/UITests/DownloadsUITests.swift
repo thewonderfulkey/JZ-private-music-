@@ -405,22 +405,26 @@ final class DownloadsUITests: XCTestCase {
     /// 且快速整屏甩动会越过目标行。改为在**列表可见区**内小步拖动（约 150pt/步），先回顶再向下找；
     /// 行已存在但偏上/偏下时按方向小步纠偏。只改测试滚动辅助，业务断言不变。
     private func revealRow(_ text: String, swipes: Int = 14) -> XCUIElement {
+        // r109 慢 runner 实红「没有温柔行」：此前在页面尚未完全布局时读 listBand/直接 isHittable+frame，
+        // 且滚动方向判定依赖单次快照；改为先等搜索框与至少一行出现，再用稳定 frame 判定/纠偏。
+        _ = app.textFields["downloads.search"].waitForExistence(timeout: 10)
+        _ = element("downloads.row").waitForExistence(timeout: 12)
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         let band = listBand()
         var target = row("downloads.row", containing: text)
-        if target.exists, target.isHittable,
-           target.frame.midY >= band.lowerBound, target.frame.midY <= band.upperBound {
+        if let f = stableFrame(target), f.midY >= band.lowerBound, f.midY <= band.upperBound,
+           isHittableSafely(target) {
             return target
         }
         // 先回到列表顶部（在列表区向下小拖；不依赖从屏幕中心起手）。
-        for _ in 0..<6 { dragList(up: false, distance: 220) }
-        for _ in 0..<swipes {
+        for _ in 0..<8 { dragList(up: false, distance: 240) }
+        for _ in 0..<(swipes + 6) {
             target = row("downloads.row", containing: text)
-            if target.exists {
-                let midY = target.frame.midY
-                if target.isHittable, midY >= band.lowerBound, midY <= band.upperBound {
+            if let f = stableFrame(target) {
+                if f.midY >= band.lowerBound, f.midY <= band.upperBound, target.isHittable {
                     return target
                 }
-                dragList(up: midY > band.upperBound)
+                dragList(up: f.midY > band.upperBound)
             } else {
                 dragList(up: true)
             }
@@ -429,27 +433,21 @@ final class DownloadsUITests: XCTestCase {
         return row("downloads.row", containing: text)
     }
 
-    /// 列表可见带（顶 = 搜索框下沿 + 8；底 = 屏幕底 - 170，避开迷你条/底栏）。
-    private func listBand() -> ClosedRange<CGFloat> {
-        let footer = app.textFields["downloads.search"]
-        let top = footer.exists ? footer.frame.maxY + 8 : app.frame.height * 0.55
-        let bottom = max(top + 80, app.frame.height - 170)
-        return top...bottom
+    /// 安全版 frame：懒加载/滚动中元素可能 exists=true 但快照已消失或 frame 无效；无效返回 nil（继续滚）。
+    private func stableFrame(_ target: XCUIElement) -> CGRect? {
+        guard target.exists else { return nil }
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.35))
+        guard target.exists else { return nil }
+        let f = target.frame
+        guard f.width > 0, f.height > 0,
+              f.minX.isFinite, f.minY.isFinite, f.maxX.isFinite, f.maxY.isFinite,
+              f.midX.isFinite, f.midY.isFinite else { return nil }
+        return f
     }
 
-    /// 在列表可见区内纵向小步拖动（不从头图/底栏起手）。
-    private func dragList(up: Bool, distance: CGFloat = 150) {
-        let band = listBand()
-        let x = app.frame.midX
-        let startY = up ? min(band.upperBound - 12, band.lowerBound + distance + 12)
-                        : max(band.lowerBound + 12, band.upperBound - distance - 12)
-        let endY = up ? max(band.lowerBound + 12, startY - distance)
-                      : min(band.upperBound - 12, startY + distance)
-        let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
-        let start = origin.withOffset(CGVector(dx: x, dy: startY))
-        let end = origin.withOffset(CGVector(dx: x, dy: endY))
-        start.press(forDuration: 0.05, thenDragTo: end)
-        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+    private func isHittableSafely(_ target: XCUIElement) -> Bool {
+        guard stableFrame(target) != nil else { return false }
+        return target.isHittable
     }
 
     private func revealElement(_ identifier: String, swipes: Int = 6) -> XCUIElement {

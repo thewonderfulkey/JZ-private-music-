@@ -351,3 +351,10 @@ r108 CI `50870036084`（head `9a0584de`）：gates ✅；**logic failed**：`Exe
   1. `HeartbeatSignalStoreTests.swift:409` 断言前改 `await hasOpen(recorder)`（waitUntil `hasOpenEvent`）；本机 `swift test --filter HeartbeatPlayRecorderTests` 11/11。
   2. 按裁判建议把 Discover 残留直接 `frame/isHittable` 换安全版：`hittableElement`/`hasHittableElement`/`scrollToHittable` 过滤用 `isHittableSafely`；`revealBySmallDrag`/`reveal` 用 `stableFrame`；`revealMyPlaylistsCard` 循环用 `isHittableSafely`。
   3. r108 的 149 未跑（跳过），r109 新 run 重新等 149/0/0；产品代码同 r106，真机/清理证据复用。
+
+
+### r110 修复循环（2026-12-22 05:25–05:55；r109 simulator 仅 1 条 Downloads 慢 runner 红）
+
+r109 CI `50872021742`：gates ✅、logic ✅（1659/0 + 14/0 + 自检；Heartbeat 等待修复通过）；**ipa job 被 GitHub 取消**（零 step、从未分到 runner，非手动/concurrency；simulator 结束后需 rerun 单 job）；simulator **failed 1 条**：`Executed 149 tests, with 1 failure`（148 通过、0 skipped）——`DownloadsUITests.testStatusLineAndSelectionCircleAreTappable`「没有温柔行」（97.8s；r106 69.6s / r107 65.5s 同用例均过）。**r108/r109 的 Discover 辅助加固全部生效**：r107 的 BilibiliPageSearchNoMatch/Shuffle 与 r106 的 BilibiliPeriod/offline/Sleep 均通过。
+- r110（只改 `DownloadsUITests.revealRow`）：先等 `downloads.search` + 至少一行出现，`stableFrame`/`isHittableSafely` 判定与纠偏；回顶 8 步、扫描 `swipes+6` 步；不依赖单次快照。产品零改动（仍同 r106）。
+- 待：push r110 → 新 run 四 job；若 simulator 149/0/0 且 ipa 绿（注意 ipa 若再被 runner 取消则 rerun 单 job），文档/manifest 收口后裁判最终 PASS。
