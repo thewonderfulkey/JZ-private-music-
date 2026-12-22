@@ -67,6 +67,10 @@ public struct DownloadsScreen: View {
             await model.refreshFilePresence()
             await library?.start()
         }
+        .onDisappear {
+            // TabView 切走/被整页替换时 TextField 可能仍在窗口里持有焦点，键盘会跟着到别的 Tab；离开就放弃焦点。
+            searchFocused = false
+        }
         .overlay {
             if asksDelete {
                 DownloadDeleteConfirm {
