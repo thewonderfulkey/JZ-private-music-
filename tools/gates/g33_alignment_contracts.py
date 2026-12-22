@@ -5,7 +5,7 @@
   ① 行高/短平台名/心形尺寸/整行反馈/封面槽又分叉（两套 SongRow、条件隐藏封面、22pt 心形）；
   ② 首页最新单曲/榜单模块/计数又回旧实现（叠放头像、46 槽、可见序号、countText）；
   ③ 搜索又变成“无联想/历史大格子/提交收键盘失效/状态行报合并去重”；
-  ④ 导入又回 `.fileImporter` / 选择器又让系统整批复制（asCopy:true） / 库外不先暂存或 move 源文件 / 把 ape·ogg 当可播；
+  ④ 导入又回 `.fileImporter` / 选择器又改 asCopy:false（iOS 27.2.1 真机 didPick 不回调）/ 库外不先暂存或 move 源文件 / 把 ape·ogg 当可播；
   ⑤ 封面又绕开 `TrackArtwork`/`CoverResolver`，或在 Cover 里自建身份/网络/缓存；
   ⑥ 歌单导入在 Feature/Network 里摸文件/造引擎/写第二份存储（唯一写入口是 `PlaylistImportEngine`）；
   ⑦ 又带回旧架构的 `MyPlaylistStore`/`CoverImageCache` 等第二真值源。
@@ -31,7 +31,8 @@
      并带 `artistLine:`；SearchStatusLine 必须用 `PlatformText.shortName`，不得出现「合并」「去重」。
   R4 导入：ImportSheet 不得含 `.fileImporter`（代码），必须调 `pickFiles` 与 App 内认领
      （`appFolderFiles`/`importFromAppFolder`）；DocumentPickerLive 必须 `UIDocumentPickerViewController` +
-     `asCopy: false` + 多选（asCopy:true 会让系统把 887 首/7GB 整批复制，转圈后被系统收起且 didPick 不回调）；
+     `asCopy: true` + 多选（2026-12-23 真机 iOS 27.2.1：asCopy:false 选 1 首也不回调 didPick；选择器只服务库外文件，
+     App 内全部歌曲走「App 内已有音乐」全选认领，不截断）；
      LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与 staging，且选择器返回的源 URL
      只许 `copyItem`（绝不 move/删）；ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
      LocalLibraryPolicies 必须 `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
@@ -340,10 +341,10 @@ def _check_import(c: Ctx) -> None:
         c.forbid(sheet, (r"\.fileImporter\b", r"UIDocumentPickerViewController"),
                  message="导入选择器必须经 FilePicking/UIKit（.fileImporter 真机无回调；Feature 层不直接 UIKit）")
     picker = f"{PLATFORM}/DocumentPickerLive.swift"
-    p_raw = c.need(picker, "UIDocumentPickerViewController", "asCopy: false", "allowsMultipleSelection = true")
+    p_raw = c.need(picker, "UIDocumentPickerViewController", "asCopy: true", "allowsMultipleSelection = true")
     if p_raw:
-        c.forbid(picker, (r"asCopy:\s*true",),
-                 message="选择器必须 asCopy: false（系统不整批复制；库内就地认领，库外由 App 在 security scope 内逐首暂存）")
+        c.forbid(picker, (r"asCopy:\s*false",),
+                 message="选择器必须 asCopy: true（真机 iOS 27.2.1：asCopy:false 的 didPick 不回调；库外由 App 在 security scope 内逐首暂存）")
     live = f"{PLATFORM}/LocalLibraryLive.swift"
     c.need(live, "startAccessingSecurityScopedResource", "stagingDirectory", "acquire(",
            "copyItem(at: url")

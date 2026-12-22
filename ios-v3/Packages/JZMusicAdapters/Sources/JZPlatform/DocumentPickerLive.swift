@@ -7,10 +7,15 @@ import JZDomain
 /// 系统文件选择器（`FilePicking` 唯一实现，M8-6 T4）。
 ///
 /// 旧版 v2.4.43 的 SwiftUI `.fileImporter` 与 v3 12-21 录屏都复现「打开按钮按下但选择器不收起/无回调」；
-/// 旧版最终验证可用的是 UIKit `UIDocumentPickerViewController` 从顶层视图控制器模态呈现。
-/// 这里用 `asCopy: false`：系统立刻回调选中的 security-scoped 原始 URL，不再先把全部选中文件
-/// 复制成 7GB 临时副本（asCopy:true 在 887 首/约 7GB 时转圈约 36s 后被系统收起，didPick 不回调）。
-/// 库目录内的 URL 由导入引擎统一分类后就地认领；库外文件由 `LocalImportSourceLive` 在 scope 内逐首复制进 staging。
+/// 旧版最终验证可用的是 UIKit `UIDocumentPickerViewController(forOpeningContentTypes:asCopy: true)`
+/// 从顶层视图控制器模态呈现。
+///
+/// 2026-12-23 真机（iOS 27.2.1）实测：`asCopy: false`（就地）时「打开」按钮有按压反馈但 `didPick` 不回调——
+/// 选 1 首 / 3 首 / 887 首均如此；与 M8-6 可用的唯一差异就是 asCopy，故恢复 `asCopy: true`。
+/// 因此分工是：选择器只负责「库外文件」（系统把选中文件复制成 App 自有临时副本，再由导入引擎暂存/解析/落盘）；
+/// 本 App 自己 Documents 里的歌（如 Download/Music 的 887 首）不走系统选择器，用 ImportSheet 的
+/// 「App 内已有音乐」列表全选认领（不复制、不截断，见 `ImportEngine.performPickedImport` / `importFromAppFolder`）。
+/// - `asCopy: true`：由系统把选中文件复制成 App 自有临时副本，不依赖就地 security-scope 握手；
 /// - 顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
 /// - 多选 + 显示扩展名；只允许 `LocalLibraryPolicies.Import.supportedExtensions` 推导出的 UTType（不再用 `.item`）；
 /// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
@@ -33,7 +38,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
             return .failed(.unknown("import-picker-no-presenter"))
         }
         let controller = UIDocumentPickerViewController(forOpeningContentTypes: Self.audioContentTypes(),
-                                                        asCopy: false)
+                                                        asCopy: true)
         controller.allowsMultipleSelection = true
         controller.shouldShowFileExtensions = true
         controller.delegate = self
@@ -87,12 +92,9 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     public func documentPicker(_ controller: UIDocumentPickerViewController,
                                didPickDocumentsAt urls: [URL]) {
         guard !finished else { return }
-        // 先落定 picked 再程序化 dismiss：asCopy:false 的选择回调先到，
-        // 且程序化 dismiss 不触发 presentationControllerDidDismiss（只有交互下滑才触发），
-        // 不会出现「系统收起 sheet → 记 cancelled → 稍后 didPick 被吞」。
         Task { await importLog.record("picker.callback \(urls.count)") }
-        finish(.picked(urls))
         controller.dismiss(animated: true)
+        finish(.picked(urls))
     }
 
     public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

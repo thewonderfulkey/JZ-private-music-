@@ -17,8 +17,9 @@
 
 | ID | 操作 | 期望 | 证据 |
 |---|---|---|---|
-| I1 | 下载页 → 导入 → 选择文件 → Files 进入 `JZ 音乐/Download/Music` → 全选（887 首）→ 打开 | 选择器即时回调；ImportSheet 出现逐首进度；结束后报告显示导入/重复/失败；未认领全部入库（无 200 首截断）；`诊断/import.log` 有 `picker.callback 887`、`import.done ... overflow=0`；下载页曲数上升 | 录屏 + `shots/import-1*.png` + `device/import/import.log` |
-| I1b | App 内已有音乐 → 全选（未认领 688）→ 导入所选 | 不截断（>200 全处理）；进度与报告真实；结束后列表清空这些候选 | 录屏/截图 + 日志 |
+| I1a | 下载页 → 导入 → 选择文件 → Files 进入 `JZ 音乐/Download/Music` → 选 1~3 首 → 打开 | 选择器收起、回调即时（asCopy:true，M8-6 已验证）；`诊断/import.log` 有 `picker.callback N`；导入/重复有结果（不静默） | 录屏 + 截图 + `import.log` |
+| I1b | App 内已有音乐 → 全选（未认领 688 首）→ 认领所选 | 不截断（>200 全处理）；进度逐首推进；结束后报告显示导入/重复/失败；`import.done ... overflow=0`；下载页曲数上升 | 录屏/截图 + `import.log` |
+| I1c（2026-12-23 真机发现） | Files 选择器 887 全选（asCopy:false / asCopy:true 两版） | **系统限制（非 App 可修）**：asCopy:false 选 1/3/887 首点打开均无 `didPick`；asCopy:true 887 首先复制 ~7GB 后系统不回调。结论：App 内 887 首走 I1b；选择器只用于库外小批。证据：`device/t1_import/`、`device/baseline/import.log` | 录屏 + 日志 |
 | I2 | 收藏页点行、发现首页三榜行、搜索联想行、下载行；再点按钮/卡片 | 歌曲行都是整行亮带（52→100%，停一拍淡出，0.3s 动作）；按钮/卡片缩放压暗；没有无反馈行 | 60fps 录屏/截图组 |
 | I3 | 搜索页从空输入 1 个中文字/2 个拉丁字 | 联想面板从搜索框下沿向下展开（不是从屏幕顶部滑下）；≤8 条；点建议提交；清空/提交收起 | 录屏 `search-suggest.mov` + 截图 |
 | I4 | 播放页切到未缓存的新歌（加载中截屏） | 进度条下方无迷你 ProgressView；中央键显示菊花；「正在解析音源…」可保留 | 截图 + 慢动作录屏 |

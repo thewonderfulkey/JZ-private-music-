@@ -2,7 +2,7 @@
 """G33 的考试：M8-6 对齐契约逐条红/绿。
 
 覆盖：行/心形/短名、首页模块/计数（含榜单行 JZRowShell 整行亮带）、搜索联想/历史/收键盘/状态行、
-导入 picker（asCopy:false 不整批复制）/库外先暂存后解析/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
+导入 picker（asCopy:true，iOS 27.2.1 真机 asCopy:false 不回调）/库外先暂存后解析/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
 S2 主题/面包屑/强调色、点击反馈统一（R10：禁 .plain/.bordered/.automatic）、旧架构禁词、缺锚点、无 ios-v3 跳过。
 
 用法：python tools/gates/g33_alignment_contracts_test.py
@@ -118,7 +118,7 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
 """,
     f"{PLATFORM}/DocumentPickerLive.swift": """final class DocumentPickerLive {
     let vc = UIDocumentPickerViewController()
-    let copy = asCopy: false
+    let copy = asCopy: true
     let multi = allowsMultipleSelection = true
 }
 """,
@@ -300,7 +300,7 @@ def main() -> int:
 
     # R4 导入
     _case("R4 ImportSheet 回退 .fileImporter", lambda r: _append(r, SHEET, "\nlet f = .fileImporter()\n"))
-    _case("R4 picker 回退 asCopy:true（系统整批复制）", lambda r: _replace(r, PICKER, "asCopy: false", "asCopy: true"))
+    _case("R4 picker 改为 asCopy:false（真机 didPick 不回调）", lambda r: _replace(r, PICKER, "asCopy: true", "asCopy: false"))
     _case("R4 LocalLibraryLive 丢安全作用域", lambda r: _replace(r, LIVELIB, "startAccessingSecurityScopedResource()", "read()"))
     _case("R4 LocalLibraryLive 改成 move 源文件", lambda r: _append(
         r, LIVELIB, "\nlet moved = fm.moveItem(at: url, to: target)\n"))

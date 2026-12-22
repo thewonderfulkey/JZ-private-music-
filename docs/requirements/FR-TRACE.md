@@ -778,7 +778,7 @@
 
 | FR / 项 | 判据实现位置 | 证据 | 状态 |
 |---|---|---|---|
-| M8-7-① 导入全选无下文（887 首选择器） | `DocumentPickerLive` asCopy:false；`ImportEngine.performPickedImport` 分类（库内就地/库外暂存）+ `runBatch` 无 200 截断；`ImportEngineTests` 新增 6（库内不复制/混合分类/已认领判重/250 首全导入/外部 250 无溢出/中途取消）；`G33 R4`（asCopy:false、源文件只 copy 不 move） | 本片 gates/logic；真机 I1/I1b（待） | 自动通过（本地 1688/0（最终） 含新增 29 = 导入 6 + 播放 20 + 审查修复 3）；**真机待验** |
+| M8-7-① 导入全选无下文（887 首选择器） | `ImportEngine.performPickedImport` 分类（库内就地/库外暂存）+ `runBatch` 无 200 截断；`ImportEngineTests` 新增 6（库内不复制/混合分类/已认领判重/250 首全导入/外部 250 无溢出/中途取消）；**真机复核后**：`DocumentPickerLive` 恢复 asCopy:true（iOS 27.2.1 真机 asCopy:false 选 1/3/887 首都不回调 didPick），系统选择器只承担库外文件；App 内 887 首走 ImportSheet「App 内已有音乐」全选 → 认领所选（无上限、就地认领）；`G33 R4`（asCopy:true、源文件只 copy 不 move、App 内全选路径保留） | gates/logic；真机 I1a（选择器小批）+ I1b（App 内 688 全选） | 自动通过；**真机待验** |
 | M8-7-② 点击反馈全局统一（收藏行亮带为基准） | `G33 R10`（JZFeatures/JZUI 禁 `.plain/.bordered/.automatic`，白名单 RowButton/LyricLineRow/PlayerTuningOverlay + 行内 `gate-g33-ok`）；61 处 `.plain`→`.jzPress`/`.jzPressSubtle`/`JZRowShell`；发现首页三榜行/搜索联想行/Bili 期数行/我的歌单行/导入候选行统一整行亮带；`JZRowShell` 可选 accessibilityValue/isSelected | 本片 gates（29+29）；真机 I2（待） | 自动通过；**真机待验** |
 | M8-7-③ 搜索联想从搜索框向下展开 | `SearchScreen` `.transition(.opacity.combined(with: .scale(0.94, anchor: .top)))`（旧版同款）；`SearchLayout.suggestionPopScale`；Reduce Motion 只淡入 | gates；真机 I3（待） | 自动通过；**真机待验** |
 | M8-7-④ 进度条下方迷你菊花移除 | `ProgressPane` resolvingRow 删除迷你 `ProgressView`，保留文案与 `player.resolving`；`PlayerUITests` 无回归 | gates；真机 I4（待） | 自动通过；**真机待验** |
