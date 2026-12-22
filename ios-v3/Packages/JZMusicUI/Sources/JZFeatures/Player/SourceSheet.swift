@@ -52,7 +52,7 @@ struct SourceSheet: View {
                     .font(Typography.caption)
                     .foregroundStyle(Palette.accent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sheet.source.close")
         }
     }

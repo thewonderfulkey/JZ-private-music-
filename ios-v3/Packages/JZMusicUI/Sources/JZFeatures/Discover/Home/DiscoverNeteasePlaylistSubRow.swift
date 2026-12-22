@@ -81,7 +81,7 @@ struct DiscoverHomeNeteasePlaylistSubRow: View {
         } label: {
             DiscoverHomeNeteasePlaylistCard(summary: item)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPressSubtle)
         .accessibilityIdentifier("discover.neteasePlaylist.card")
         .accessibilityLabel("\(item.name) \(DiscoverCopy.neteasePlaylistCardMeta(item.songCount))")
     }
@@ -184,7 +184,7 @@ private struct DiscoverHomeNeteasePlaylistFailureRow: View {
                     .padding(.horizontal, Spacing.s)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("discover.neteasePlaylist.retry")
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
@@ -193,7 +193,7 @@ private struct DiscoverHomeNeteasePlaylistFailureRow: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(DiscoverCopy.neteasePlaylistDismiss)
             .accessibilityIdentifier("discover.neteasePlaylist.close")
         }

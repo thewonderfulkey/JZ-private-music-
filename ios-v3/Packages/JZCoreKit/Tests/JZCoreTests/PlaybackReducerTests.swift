@@ -43,6 +43,24 @@ final class PlaybackReducerTests: XCTestCase {
         return nil
     }
 
+    private func seekEffect(_ effects: [PlaybackEffect])
+        -> (position: TimeInterval, generation: UInt64, token: UInt64)? {
+        for effect in effects {
+            if case .seek(let position, let generation, let token) = effect {
+                return (position, generation, token)
+            }
+        }
+        return nil
+    }
+
+    private func pauseBeforeResolve(_ effects: [PlaybackEffect]) -> Bool {
+        guard let pause = effects.firstIndex(of: .pause),
+              let resolve = effects.firstIndex(where: {
+                  if case .resolve = $0 { return true } else { return false }
+              }) else { return false }
+        return pause < resolve
+    }
+
     private func started(_ count: Int = 5, index: Int = 0) -> PlaybackState {
         var state = PlaybackState.idle()
         _ = reduce(&state, .startQueue(queue(count), index: index, intent: .userTap))
@@ -505,7 +523,8 @@ final class PlaybackReducerTests: XCTestCase {
         let effects = reduce(&state, .command(.play))
         XCTAssertEqual(state.position, 0, "自然播完/停在末尾后点播放从头放")
         XCTAssertEqual(state.phase, .playing)
-        XCTAssertTrue(effects.contains(.seek(0)))
+        XCTAssertEqual(seekEffect(effects)?.position, 0)
+        XCTAssertEqual(state.pendingSeekToken, state.seekRevision, "从头重播也记在途令牌")
         XCTAssertTrue(effects.contains(.play))
         XCTAssertTrue(hasPersist(effects))
     }
@@ -520,7 +539,186 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertEqual(state.position, state.duration)
         let effects = reduce(&state, .command(.seek(42)))
         XCTAssertEqual(state.position, 42)
-        XCTAssertTrue(effects.contains(.seek(42)))
+        XCTAssertEqual(seekEffect(effects)?.position, 42)
+    }
+
+    // MARK: - seek 在途（问题 8）
+
+    func testSeekSetsTargetAndRecordsInFlightToken() {
+        var state = playing()
+        let revision = state.seekRevision
+        let effects = reduce(&state, .command(.seek(42)))
+        XCTAssertEqual(state.position, 42, "发出 seek 起 UI 位置就在目标")
+        XCTAssertEqual(state.seekRevision, revision + 1, "每次接受 seek 递增修订号")
+        XCTAssertEqual(state.pendingSeekToken, state.seekRevision)
+        let seek = seekEffect(effects)
+        XCTAssertEqual(seek?.position, 42)
+        XCTAssertEqual(seek?.generation, state.generation)
+        XCTAssertEqual(seek?.token, state.seekRevision)
+    }
+
+    func testTickDuringSeekInFlightIsIgnored() {
+        var state = playing()
+        let effects = reduce(&state, .command(.seek(120)))
+        let token = seekEffect(effects)?.token
+        XCTAssertEqual(token, state.pendingSeekToken)
+
+        let tickEffects = reduce(&state, .tick(state.generation, position: 5, duration: 200))
+        XCTAssertEqual(state.position, 120, "在途旧位置 tick 不得覆盖目标位置")
+        XCTAssertEqual(state.pendingSeekToken, token, "在途标记保持到真实落地")
+        XCTAssertTrue(tickEffects.isEmpty, "被忽略的 tick 不得触发预取")
+    }
+
+    func testTickNearSeekTargetSettlesInFlightWithoutCompletionEvent() {
+        var state = playing()
+        _ = reduce(&state, .command(.seek(120)))
+        let landed = 120 + PlaybackPolicies.seekToleranceSeconds / 2
+        _ = reduce(&state, .tick(state.generation, position: landed, duration: 200))
+        XCTAssertNil(state.pendingSeekToken, "已到目标容差内的 tick 视为真实落地，清在途标记")
+        XCTAssertEqual(state.position, landed, accuracy: 0.001)
+
+        _ = reduce(&state, .tick(state.generation, position: 123, duration: 210))
+        XCTAssertEqual(state.position, 123)
+        XCTAssertEqual(state.duration, 210)
+    }
+
+    func testSeekSettledClearsInFlightAndThenTicksApply() {
+        var state = playing()
+        let effects = reduce(&state, .command(.seek(120)))
+        guard let token = seekEffect(effects)?.token else {
+            return XCTFail("seek 必须有带令牌的 effect")
+        }
+        let settled = reduce(&state, .seekSettled(generation: state.generation, token: token))
+        XCTAssertTrue(settled.isEmpty)
+        XCTAssertNil(state.pendingSeekToken)
+
+        _ = reduce(&state, .tick(state.generation, position: 123, duration: 210))
+        XCTAssertEqual(state.position, 123)
+        XCTAssertEqual(state.duration, 210)
+    }
+
+    func testStaleSeekSettledAndOldGenerationAreIgnored() {
+        var state = playing()
+        let first = reduce(&state, .command(.seek(30)))
+        let firstToken = seekEffect(first)?.token
+        let second = reduce(&state, .command(.seek(90)))
+        guard let secondToken = seekEffect(second)?.token, let firstToken else {
+            return XCTFail("两次 seek 都必须有令牌")
+        }
+        XCTAssertNotEqual(firstToken, secondToken)
+        XCTAssertEqual(state.seekRevision, 2)
+
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: firstToken))
+        XCTAssertEqual(state.pendingSeekToken, secondToken, "旧令牌落地不得清掉最新 seek")
+        _ = reduce(&state, .tick(state.generation, position: 5, duration: 200))
+        XCTAssertEqual(state.position, 90, "最新 seek 在途期间 tick 仍被忽略")
+
+        _ = reduce(&state, .seekSettled(generation: state.generation + 1, token: secondToken))
+        XCTAssertEqual(state.pendingSeekToken, secondToken, "旧代次落地同样忽略")
+
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: secondToken))
+        XCTAssertNil(state.pendingSeekToken)
+        _ = reduce(&state, .tick(state.generation, position: 91, duration: 200))
+        XCTAssertEqual(state.position, 91, "落地后 tick 恢复生效")
+    }
+
+    func testConsecutiveSeeksOnlyLatestWins() {
+        var state = playing()
+        let first = reduce(&state, .command(.seek(30)))
+        guard let firstToken = seekEffect(first)?.token else {
+            return XCTFail("第一次 seek 必须有令牌")
+        }
+        let second = reduce(&state, .command(.seek(140)))
+        guard let secondToken = seekEffect(second)?.token else {
+            return XCTFail("第二次 seek 必须有令牌")
+        }
+        XCTAssertEqual(state.position, 140)
+        XCTAssertEqual(state.pendingSeekToken, secondToken)
+
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: firstToken))
+        _ = reduce(&state, .tick(state.generation, position: 10, duration: 200))
+        XCTAssertEqual(state.position, 140)
+
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: secondToken))
+        XCTAssertNil(state.pendingSeekToken)
+        _ = reduce(&state, .tick(state.generation, position: 141, duration: 200))
+        XCTAssertEqual(state.position, 141)
+    }
+
+    func testSeekIgnoredOutsidePlayingOrPausedDoesNotBumpRevision() {
+        var state = started(3)
+        let effects = reduce(&state, .command(.seek(10)))
+        XCTAssertTrue(effects.isEmpty)
+        XCTAssertEqual(state.seekRevision, 0)
+        XCTAssertNil(state.pendingSeekToken)
+    }
+
+    func testPauseStopFailureAndSwitchClearPendingSeek() {
+        var state = playing()
+        _ = reduce(&state, .command(.seek(50)))
+        _ = reduce(&state, .command(.pause))
+        XCTAssertNil(state.pendingSeekToken, "pause 清在途 seek")
+
+        state = playing()
+        _ = reduce(&state, .command(.seek(50)))
+        let revision = state.seekRevision
+        _ = reduce(&state, .command(.stop))
+        XCTAssertNil(state.pendingSeekToken, "stop 清在途 seek")
+        XCTAssertEqual(state.seekRevision, revision, "stop 后修订号不回退，旧完成不会撞上新 seek")
+
+        state = playing()
+        _ = reduce(&state, .command(.seek(50)))
+        _ = reduce(&state, .resolveFailed(state.generation, .noSource))
+        XCTAssertNil(state.pendingSeekToken, "失败清在途 seek")
+
+        state = playing(4, index: 1)
+        _ = reduce(&state, .command(.seek(50)))
+        _ = reduce(&state, .command(.next))
+        XCTAssertNil(state.pendingSeekToken, "切歌清在途 seek")
+    }
+
+    // MARK: - 切歌先停旧歌（问题 10）
+
+    func testNextWhilePlayingPausesBeforeResolve() {
+        var state = playing(4, index: 1)
+        let effects = reduce(&state, .command(.next))
+        XCTAssertTrue(pauseBeforeResolve(effects), "playing 切歌：pause 必须在 resolve 之前")
+        XCTAssertEqual(Array(effects.prefix(2)), [.cancelPrefetch, .pause])
+        XCTAssertEqual(state.phase, .resolving)
+        XCTAssertEqual(state.index, 2)
+    }
+
+    func testUserTappedRowWhilePlayingPausesBeforeResolve() {
+        var state = playing(4, index: 0)
+        let effects = reduce(&state, .userTappedRow(2))
+        XCTAssertTrue(pauseBeforeResolve(effects), "playing 点行：pause 必须在 resolve 之前")
+        XCTAssertEqual(state.index, 2)
+    }
+
+    func testAutoAndHeartbeatAdvanceWhilePlayingPauseBeforeResolve() {
+        var state = playing(4, index: 0)
+        let ended = reduce(&state, .itemEnded(state.generation))
+        XCTAssertTrue(pauseBeforeResolve(ended), "自动推进也必须先停旧歌")
+
+        var heartbeat = playing(4, index: 1, mode: .heartbeat)
+        let effects = reduce(&heartbeat, .heartbeatAdvance(track("hb-next")))
+        XCTAssertTrue(pauseBeforeResolve(effects), "心动接续也必须先停旧歌")
+    }
+
+    func testStartDoesNotPauseFromIdleOrPaused() {
+        var idle = PlaybackState.idle()
+        let idleEffects = reduce(&idle, .startQueue(queue(3), index: 0, intent: .userTap))
+        XCTAssertFalse(idleEffects.contains(.pause), "idle 起播没有旧音频可停")
+
+        var paused = playing(3, index: 0)
+        _ = reduce(&paused, .command(.pause))
+        let rowEffects = reduce(&paused, .userTappedRow(1))
+        XCTAssertFalse(rowEffects.contains(.pause), "paused 切歌不重复 pause")
+        XCTAssertTrue(hasResolve(rowEffects))
+
+        let queueEffects = reduce(&paused, .startQueue(queue(3), index: 2, intent: .userTap))
+        XCTAssertFalse(queueEffects.contains(.pause), "paused 换队列不重复 pause")
+        XCTAssertTrue(hasResolve(queueEffects))
     }
 
     func testPauseAndResumeFollowPhase() {
@@ -571,6 +769,7 @@ final class PlaybackReducerTests: XCTestCase {
             .command(.setMode(.shuffle)), .command(.stop),
             .itemReady(state0Generation), .itemEnded(state0Generation),
             .tick(state0Generation, position: 100, duration: 200),
+            .seekSettled(generation: state0Generation, token: 0),
             .interruption(true), .interruption(false),
             .audioRouteChanged(.bluetooth), .audioRouteLost,
             .enterBackground, .enterForeground,

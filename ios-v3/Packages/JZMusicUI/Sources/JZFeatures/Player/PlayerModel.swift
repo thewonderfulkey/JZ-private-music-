@@ -40,6 +40,8 @@ public final class PlayerModel {
     public private(set) var lyricLines: [LyricLine] = []
     public private(set) var lyricsDocument: LyricsDocument?
     public private(set) var currentLyricIndex: Int?
+    /// seek 请求序号：`seek(to:)` 每次递增，歌词列表据此退出预览并恢复自动跟随。
+    public private(set) var seekRevision: UInt64 = 0
     public private(set) var offsetMs = 0
     public private(set) var fontChoice: LyricFontChoice
     /// M7-S2 心动模式只读投影（由 `HeartbeatServing` 推送；未注入时恒为 `.idle`，旧构造/旧用例不受影响）。
@@ -220,6 +222,7 @@ public final class PlayerModel {
     }
 
     public func seek(to position: TimeInterval) async {
+        seekRevision += 1
         await engine.send(.command(.seek(position)))
     }
 

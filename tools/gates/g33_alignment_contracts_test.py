@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """G33 的考试：M8-6 对齐契约逐条红/绿。
 
-覆盖：行/心形/短名、首页模块/计数、搜索联想/历史/收键盘/状态行、导入 picker/先抢后解析/格式表、
-封面唯一源、歌单唯一引擎/存储/UI 边界、S2 主题/面包屑/强调色、旧架构禁词、缺锚点、无 ios-v3 跳过。
+覆盖：行/心形/短名、首页模块/计数（含榜单行 JZRowShell 整行亮带）、搜索联想/历史/收键盘/状态行、
+导入 picker（asCopy:false 不整批复制）/库外先暂存后解析/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
+S2 主题/面包屑/强调色、点击反馈统一（R10：禁 .plain/.bordered/.automatic）、旧架构禁词、缺锚点、无 ios-v3 跳过。
 
 用法：python tools/gates/g33_alignment_contracts_test.py
 退出码 0 = 闸的行为都对；非 0 = 闸坏了。
@@ -31,6 +32,7 @@ ROWB = f"{JZUI}/RowButton.swift"
 COVERPANE = f"{FEATURES}/Player/CoverPane.swift"
 CARDS = f"{FEATURES}/Discover/Home/DiscoverCards.swift"
 SECTIONS = f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift"
+BILI_SECTION = f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift"
 SCAFFOLD = f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift"
 CHIPS = f"{FEATURES}/Search/SearchHistoryChips.swift"
 HEADER = f"{FEATURES}/Search/SearchHeader.swift"
@@ -116,13 +118,16 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
 """,
     f"{PLATFORM}/DocumentPickerLive.swift": """final class DocumentPickerLive {
     let vc = UIDocumentPickerViewController()
-    let copy = asCopy: true
+    let copy = asCopy: false
     let multi = allowsMultipleSelection = true
 }
 """,
     f"{PLATFORM}/LocalLibraryLive.swift": """final class LocalLibraryLive {
     let staging = stagingDirectory
-    func acquire(_ urls: [URL]) async { _ = url.startAccessingSecurityScopedResource() }
+    func acquire(_ urls: [URL]) async {
+        _ = url.startAccessingSecurityScopedResource()
+        let copied = fm.copyItem(at: url, to: target)
+    }
 }
 """,
     f"{PLATFORM}/RemoteImageLoaderLive.swift": """import ImageIO
@@ -165,7 +170,11 @@ struct DiscoverHomeChartRow {
     let h = DiscoverHomeAvatarHeader
     let m = DiscoverHomeMyPlaylistsSection
     func f() { switch content { case .myPlaylists: break } }
-    func g() { buttonStyle(.jzPress) }
+    func g() { JZRowShell(identifier: "x") }
+}
+""",
+    f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": """struct DiscoverHomeBilibiliSection {
+    let r = JZRowShell(identifier: "x")
 }
 """,
     f"{FEATURES}/Discover/Home/DiscoverMyPlaylistsSection.swift": "struct DiscoverHomeMyPlaylistsSection { let m: PlaylistImportModel }\n",
@@ -275,6 +284,11 @@ def main() -> int:
     # R2 首页模块/计数
     _case("R2 榜单模块行回退条件封面", lambda r: _append(r, CARDS, "\nif let cover = track.coverURL { }\n"))
     _case("R2 首页丢 .myPlaylists case", lambda r: _replace(r, SECTIONS, "case .myPlaylists:", "case .other:"))
+    _case("R2 首页榜行丢 JZRowShell", lambda r: _replace(r, SECTIONS, "JZRowShell(identifier: \"x\")", "Button({})"))
+    _case("R2 首页榜行回退 jzPress", lambda r: _append(r, SECTIONS, "\nlet s = x.buttonStyle(.jzPress)\n"))
+    _case("R2 B站首页榜行丢 JZRowShell", lambda r: _replace(
+        r, BILI_SECTION, "JZRowShell(identifier: \"x\")", "Button({})"))
+    _case("R2 B站首页榜行回退 jzPress", lambda r: _append(r, BILI_SECTION, "\nlet s = x.buttonStyle(.jzPress)\n"))
     _case("R2 Scaffold 丢 usesVisibleOrdinalRanks", lambda r: _replace(r, SCAFFOLD, "usesVisibleOrdinalRanks", "ranksFixed"))
 
     # R3 搜索
@@ -286,8 +300,12 @@ def main() -> int:
 
     # R4 导入
     _case("R4 ImportSheet 回退 .fileImporter", lambda r: _append(r, SHEET, "\nlet f = .fileImporter()\n"))
-    _case("R4 picker 回退 asCopy:false", lambda r: _replace(r, PICKER, "asCopy: true", "asCopy: false"))
+    _case("R4 picker 回退 asCopy:true（系统整批复制）", lambda r: _replace(r, PICKER, "asCopy: false", "asCopy: true"))
     _case("R4 LocalLibraryLive 丢安全作用域", lambda r: _replace(r, LIVELIB, "startAccessingSecurityScopedResource()", "read()"))
+    _case("R4 LocalLibraryLive 改成 move 源文件", lambda r: _append(
+        r, LIVELIB, "\nlet moved = fm.moveItem(at: url, to: target)\n"))
+    _case("R4 LocalLibraryLive 不再 copy 源文件", lambda r: _replace(
+        r, LIVELIB, "copyItem(at: url", "adoptItem(at: url"))
     _case("R4 格式表回退 ape 可播", lambda r: _append(r, POLICIES, '\nlet bad = ["ape": "ape"]\n'))
     _case("R4 DownloadRow 丢 TrackArtwork", lambda r: _replace(r, DROW, "TrackArtwork(track: t)", "Color.clear"))
     _case("R4 下载空态丢导入 CTA", lambda r: _replace(r, DSCREEN, "downloads.empty.import", "downloads.empty"))
@@ -327,6 +345,40 @@ def main() -> int:
         r, DHEADER, "minimumScaleFactor(0.85)", "minimumScaleFactor(1.0)"))
     _case("R9 下载状态条挂回行壳外（亮带不罩整行）", lambda r: _replace(
         r, DROW, "footer: AnyView(statusLine), footerTriggersAction: true", ""))
+
+    # R10 点击反馈统一（JZFeatures/JZUI 禁 .plain/.bordered/.automatic）
+    _case("R10 按钮回退 .buttonStyle(.plain)", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackBad.swift",
+        "let b = Button({}) {}.buttonStyle(.plain)\n"))
+    _case("R10 按钮回退 .buttonStyle(.bordered)", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackBad.swift",
+        "let b = Button({}) {}.buttonStyle(.bordered)\n"))
+    _case("R10 按钮回退 .buttonStyle(.automatic)", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackBad.swift",
+        "let b = Button({}) {}.buttonStyle(.automatic)\n"))
+    _case("R10 白名单文件仍禁 .bordered", lambda r: _append(r, ROWB, "\nlet b = x.buttonStyle(.bordered)\n"))
+    _case("R10 白名单 RowButton 放行 .plain", lambda r: _append(r, ROWB, "\nlet b = x.buttonStyle(.plain)\n"),
+          expect_red=False)
+    _case("R10 白名单 LyricLineRow 放行 .plain", lambda r: _write(
+        r, f"{FEATURES}/Player/LyricLineRow.swift", "let b = x.buttonStyle(.plain)\n"),
+        expect_red=False)
+    _case("R10 白名单 PlayerTuningOverlay 放行 .plain", lambda r: _write(
+        r, f"{FEATURES}/Player/PlayerTuningOverlay.swift", "let b = x.buttonStyle(.plain)\n"),
+        expect_red=False)
+    _case("R10 同行 gate-g33-ok 逃逸放行", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackEscaped.swift",
+        "let b = x.buttonStyle(.plain) // gate-g33-ok 整屏遮罩层\n"),
+        expect_red=False)
+    _case("R10 上一行 gate-g33-ok 不放行", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackEscaped.swift",
+        "// gate-g33-ok 上一行\nlet b = x.buttonStyle(.plain)\n"))
+    _case("R10 其它闸标记不放行", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackEscaped.swift",
+        "let b = x.buttonStyle(.plain) // gate-g22-ok 别的闸\n"))
+    _case("R10 注释里的 .plain 不误报", lambda r: _write(
+        r, f"{FEATURES}/Library/PressFeedbackComment.swift",
+        "// 说明：不得再写 .buttonStyle(.plain)\nlet b = x.buttonStyle(.jzPress)\n"),
+        expect_red=False)
 
     # R8 旧架构 / 缺锚点 / 无 ios-v3 跳过
     _case("R8 带回 MyPlaylistStore", lambda r: _write(

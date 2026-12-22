@@ -5,8 +5,7 @@ import JZUI
 
 /// B 站榜整页（S2；FR-HOME-006/009/007/005；BILI 设计）：
 /// - 顶部：标题「Bilibili全站音乐榜」（`screen.biliChart`）+ 热歌榜/二创榜两等宽按钮
-///   （`discover.bili.kind.hot/creation`，默认热歌榜）+ 期数 pill（`discover.bili.period.pill`）+
-///   往期按钮（`discover.bili.periods`）→ 往期 sheet；
+///   （`discover.bili.kind.hot/creation`，默认热歌榜）+ 期数 pill（`discover.bili.period.pill`）→ 往期 sheet；
 /// - 共享列表模板（`DiscoverListScaffold`，`identifierPrefix: "discover.bili"`）：播放全部/随机/定位/
 ///   本页搜索/计数/失败+重试/下拉刷新/无匹配；行 rank/封面/歌名/歌手/专辑/热度 + 心形；
 /// - 点行/播放全部/随机 = 当前可见整列（`origin: .chart`）；展示身份 = 榜单行（`BiliRowRules.track(from:)`）；
@@ -71,7 +70,7 @@ public struct BiliChartScreen: View {
         }
     }
 
-    // MARK: - 固定 hero（标题 + 两等宽榜 tabs + 期数 pill / 往期）
+    // MARK: - 固定 hero（标题 + 两等宽榜 tabs + 期数 pill）
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -109,54 +108,38 @@ public struct BiliChartScreen: View {
                 .clipShape(RoundedRectangle(cornerRadius: Radius.row))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(model.isSwitching)
         .accessibilityIdentifier(identifier)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// 期数 pill 唯一入口：点开往期 sheet（不再另放「往期」按钮）。
     private var periodRow: some View {
-        HStack(spacing: Spacing.s) {
-            Button {
-                showsPeriods = true
-            } label: {
-                HStack(spacing: Spacing.xs) {
-                    Text(model.periodPillText)
-                        .font(Typography.subtitle)
-                        .foregroundStyle(Palette.primaryText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                    Image(systemName: "chevron.down")
-                        .font(Typography.micro)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: 44)
-                .background(Palette.surface)
-                .clipShape(Capsule())
-                .contentShape(Capsule())
-                .opacity(model.periods.isEmpty ? 0.45 : 1)
-            }
-            .buttonStyle(.plain)
-            .disabled(model.periods.isEmpty || model.isSwitching)
-            .accessibilityLabel(model.periodPillText)
-            .accessibilityIdentifier("discover.bili.period.pill")
-            Spacer(minLength: Spacing.s)
-            Button {
-                showsPeriods = true
-            } label: {
-                Text(DiscoverCopy.biliPeriods)
+        Button {
+            showsPeriods = true
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(model.periodPillText)
                     .font(Typography.subtitle)
-                    .foregroundStyle(Palette.accent)
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, Spacing.s)
-                    .contentShape(Rectangle())
-                    .opacity(model.periods.isEmpty ? 0.45 : 1)
+                    .foregroundStyle(Palette.primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Image(systemName: "chevron.down")
+                    .font(Typography.micro)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .disabled(model.periods.isEmpty || model.isSwitching)
-            .accessibilityIdentifier("discover.bili.periods")
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: 44)
+            .background(Palette.surface)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+            .opacity(model.periods.isEmpty ? 0.45 : 1)
         }
+        .buttonStyle(.jzPress)
+        .disabled(model.periods.isEmpty || model.isSwitching)
+        .accessibilityLabel(model.periodPillText)
+        .accessibilityIdentifier("discover.bili.period.pill")
     }
 }

@@ -36,7 +36,7 @@ public enum LocalImportCopy {
     public static let reportTitle = "导入结果"
     public static let searchEmpty = "没有匹配的歌"
     public static let appFolderEmpty = "App 里还没有可认领的音乐。把歌放进「文件 › JZ 音乐」，或从外面用「选择文件」导入。"
-    public static let pickerHintPrefix = "从「文件」里挑 App 外的音频："
+    public static let pickerHintPrefix = "从「文件」里挑音频：App 内的就地认领（不复制），App 外的逐首复制进来；支持 "
     public static let appFolderHint = "已在本 App 里的歌：认领后直接进下载列表，不复制、不改名、不删原文件。外面来的歌请用上面的「选择文件」。"
     public static let claimHint = "就地认领：不复制、不改名、不删原文件"
     public static let claimButtonPrefix = "认领所选"
@@ -108,8 +108,8 @@ public enum LocalImportCopy {
         case "readFailed": return "读不了标签/文件内容"
         case "permissionDenied": return "没有读取权限"
         case "notDownloaded": return "iCloud 还没下载到本机"
-        case "tempExpired": return "系统临时副本过期"
-        case "batchOverflow": return "超出单批上限"
+        case "tempExpired": return "文件已不在原位置"
+        case "batchOverflow": return "超出了处理上限"
         case "diskFull": return "存储空间不足"
         case "storageFailed": return "写不进 App 目录"
         case "busy": return "正在导入中"
@@ -133,9 +133,9 @@ public enum LocalImportCopy {
         case "notDownloaded":
             return "先在「文件」里打开一次，等它下载到本机再导入。"
         case "tempExpired":
-            return "系统临时副本约 1 分钟过期；请一次选 150 首以内再导一次（已导入的会跳过）。"
+            return "在「文件」里确认文件还在，或重新选择（已导入的会跳过）。"
         case "batchOverflow":
-            return "一次最多 \(LocalLibraryPolicies.Import.maxFilesPerBatch) 首；请分批导入。"
+            return "重新选择剩下的文件再试（已导入的会跳过）。"
         case "diskFull":
             return "清理空间后重试；已导入的保留。"
         case "storageFailed":
@@ -216,13 +216,15 @@ public enum LocalImportCopy {
         if cancelled {
             return "已取消（导入完成 \(imported) 首）"
         }
-        let tempExpired = entries.filter { $0.reason == "tempExpired" }.count + max(0, missedCount)
+        let tempExpired = entries.filter { $0.reason == "tempExpired" }.count
+        let missed = max(0, missedCount)
         let overflow = entries.filter { $0.reason == "batchOverflow" }.count + max(0, overflowCount)
         let otherFailures = entries.filter { $0.reason != "tempExpired" && $0.reason != "batchOverflow" }.count
         var parts: [String] = []
         if imported > 0 { parts.append("导入 \(imported) 首") }
         if duplicates > 0 { parts.append("跳过重复 \(duplicates) 首") }
-        if tempExpired > 0 { parts.append("临时副本过期 \(tempExpired) 首") }
+        if tempExpired > 0 { parts.append("文件已不在原位置 \(tempExpired) 首") }
+        if missed > 0 { parts.append("未处理 \(missed) 首") }
         if overflow > 0 { parts.append("超出上限 \(overflow) 首") }
         if otherFailures > 0 { parts.append("失败 \(otherFailures) 首") }
         return parts.isEmpty ? "没有可导入的文件" : parts.joined(separator: "，")
@@ -230,15 +232,16 @@ public enum LocalImportCopy {
 
     public static func missedNotice(count: Int, abortedEarly: Bool) -> String {
         if abortedEarly {
-            return "没赶上 \(count) 首：系统临时副本约 1 分钟过期。已取到的已导入；剩下的请一次选 150 首以内再导一次。"
+            return "还有 \(count) 首没有处理完（导入已提前停止）；已处理的保留，请重新选择这 \(count) 首再试。"
         }
-        return "没赶上 \(count) 首：系统临时副本已过期。已取到的已导入；剩下的请一次选 150 首以内再导一次。"
+        return "还有 \(count) 首没有处理完；已处理的保留，请重新选择这 \(count) 首再试。"
     }
 
     public static func overflowNotice(count: Int) -> String {
-        "一次最多 \(LocalLibraryPolicies.Import.maxFilesPerBatch) 首：多出的 \(count) 首没导入，请分批。"
+        "还有 \(count) 首没有处理，请重新选择这些文件。"
     }
 
+    public static let cancelledNotice = "已停止导入：已导入的保留在下载列表，没处理的可以重新选择。"
     public static let busyMessage = "正在导入中，等这一批完成再操作。"
     public static let emptyStateCTA = "导入本地音乐"
     public static let emptyStateHint = "在播放页或搜索结果里点下载；已有本地音乐可以直接导入（App 内已有的会就地认领，不复制、不改名）。"

@@ -58,7 +58,7 @@ struct DiscoverHomeBannerSection: View {
             } label: {
                 cardContent(item, caption: caption, offset: offset)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPressSubtle)
             .accessibilityLabel(DiscoverCopy.bannerCardLabel(caption: caption,
                                                              index: offset,
                                                              count: banners.count))

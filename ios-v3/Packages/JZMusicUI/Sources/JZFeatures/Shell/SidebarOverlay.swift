@@ -45,7 +45,7 @@ struct SidebarOverlay: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain) // gate-g33-ok 整屏遮罩点按关闭层，缩放/压暗整屏会变形
         .accessibilityLabel(Text(SleepCopy.cancel))
         .accessibilityIdentifier("sidebar.scrim")
     }
@@ -132,7 +132,7 @@ struct SidebarOverlay: View {
             .clipShape(RoundedRectangle(cornerRadius: Radius.card))
             .contentShape(RoundedRectangle(cornerRadius: Radius.card))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(Text(SleepCopy.soundAccessibilityLabel(SleepCopy.sidebarEntryTitle,
                                                                    category: SleepCopy.sidebarEntrySubtitle)))
         .accessibilityIdentifier("sidebar.sleep.entry")

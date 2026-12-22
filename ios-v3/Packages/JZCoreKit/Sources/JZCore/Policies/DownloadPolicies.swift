@@ -46,6 +46,14 @@ public enum DownloadPolicies {
     // ── 头图时长摘要（U55「我的下载」摘要文案专用）──
     public static let secondsPerMinute = 60
     public static let secondsPerHour = 3600
+
+    // ── 头部路径行（旧版 `DownloadPathRules.foldersSummary` 同款）──
+    /// 保存位置根目录下的三个子目录摘要（`Music · Lyrics · Cover`）。
+    public static var foldersSummary: String {
+        [musicDirectory, lyricsDirectory, coverDirectory]
+            .compactMap { $0.split(separator: "/").last.map(String.init) }
+            .joined(separator: " · ")
+    }
 }
 
 public extension QualityTier {

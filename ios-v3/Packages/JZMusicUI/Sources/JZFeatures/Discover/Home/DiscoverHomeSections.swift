@@ -107,7 +107,7 @@ struct DiscoverHomeArtistsSection: View {
                         } label: {
                             DiscoverHomeArtistCard(artist: artist)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.jzPressSubtle)
                         .accessibilityIdentifier("discover.artist.card")
                         .accessibilityLabel("\(artist.name)，\(DiscoverCopy.shortCount(artist.fans))粉丝")
                     }
@@ -151,7 +151,7 @@ struct DiscoverHomeRecentSection: View {
                         } label: {
                             DiscoverHomeRecentCard(track: track)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.jzPressSubtle)
                         .accessibilityIdentifier("discover.recent.card")
                         .accessibilityLabel("\(track.title)，\(track.artistLine)")
                     }
@@ -275,28 +275,24 @@ struct DiscoverHomeChartSection<Destination: View>: View {
     }
 
     /// 单行：队列 = 整列 `shown`（21 首），当前项 = 点中的那一首；rank 仍按整列下标（官方原名次）。
+    /// 点击反馈走 `JZRowShell` 整行亮带（与收藏列表一致），水平内边距放在内容内，亮带罩满整行宽。
     private func row(_ index: Int) -> some View {
         let track = shown[index]
-        return Button {
-            Task { await player.play(from: shown, tapped: track.id, origin: .chart) }
-        } label: {
-            DiscoverHomeChartRow(rank: index + 1, track: track)
-        }
-        // 旧版模块行是整行 `.press`（0.95/0.78）；新版本无反馈（M8-6 T1 恢复）。
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier(rowIdentifier)
-        .accessibilityLabel(DiscoverCopy.chartRowLabel(rank: index + 1,
-                                                       title: track.title,
-                                                       artist: track.artistLine))
-        .padding(.horizontal, Spacing.l)
-        .overlay(alignment: .bottom) {
-            if index < shown.count - 1 {
-                Divider()
-                    .overlay(Palette.secondaryText.opacity(0.18))
-                    .padding(.horizontal, Spacing.l)
-                    .allowsHitTesting(false)
+        return JZRowShell(
+            identifier: rowIdentifier,
+            accessibilityLabel: DiscoverCopy.chartRowLabel(rank: index + 1,
+                                                           title: track.title,
+                                                           artist: track.artistLine),
+            delaysAction: true,
+            action: {
+                Task { await player.play(from: shown, tapped: track.id, origin: .chart) }
             }
+        ) {
+            DiscoverHomeChartRow(rank: index + 1, track: track)
+                .padding(.horizontal, Spacing.l)
+                .contentShape(Rectangle())
         }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -330,7 +326,7 @@ struct DiscoverHomePlaylistSquareSection: View {
                         } label: {
                             DiscoverHomeSquareCard(summary: summary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.jzPressSubtle)
                         .accessibilityIdentifier("discover.square.card")
                         .accessibilityLabel(
                             "\(summary.name)，\(summary.songCount) 首，\(DiscoverCopy.shortCount(summary.playCount))播放"

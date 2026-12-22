@@ -59,9 +59,13 @@ struct BiliPeriodSheet: View {
         let isSelected = period.listID == selectedListID
         let title = DiscoverCopy.biliPeriodRow(period: period.period,
                                                dateText: BiliPeriodRules.dateText(period.publishedAt))
-        return Button {
-            onSelect(period)
-        } label: {
+        return JZRowShell(
+            identifier: "discover.bili.periods.row",
+            accessibilityValue: isSelected ? "当前" : nil,
+            isSelected: isSelected,
+            delaysAction: false,
+            action: { onSelect(period) }
+        ) {
             HStack(spacing: Spacing.s) {
                 Text(title)
                     .font(Typography.body)
@@ -77,9 +81,5 @@ struct BiliPeriodSheet: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("discover.bili.periods.row")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityValue(isSelected ? "当前" : "")
     }
 }

@@ -66,6 +66,8 @@ enum PlayerLayout {
     static let lyricMinVerticalPad: CGFloat = 80
     static let lyricCenterRatio: CGFloat = 0.42
     static let lyricBackBottomPadding: CGFloat = 8
+    /// 歌词滚动区坐标空间名（行中心点 → 手动浏览选居中行）。
+    static let lyricViewportCoordinateSpace = "player.lyrics.viewport"
     /// 初次进入歌词 / 歌词载入后，等布局落定再居中当前行的一小段让帧（约 50ms）。
     static let initialScrollSettleNanos: UInt64 = 50_000_000
 

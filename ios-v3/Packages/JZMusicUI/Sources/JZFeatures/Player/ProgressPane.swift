@@ -173,10 +173,6 @@ struct ProgressPane: View {
 
     private var resolvingRow: some View {
         HStack(spacing: Spacing.xs) {
-            ProgressView()
-                .controlSize(.mini)
-                .tint(Color.white.opacity(0.72))
-                .accessibilityHidden(true)
             Text(resolvingText)
                 .font(Typography.micro)
                 .foregroundStyle(Color.white.opacity(0.62))

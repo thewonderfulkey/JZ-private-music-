@@ -99,6 +99,10 @@ public enum MotionPolicies {
     public static let bannerAdvanceSeconds: Double = 4.0
     public static let bannerAdvanceDuration: Double = 0.45
     public static let lyricAutoReturnSeconds: Double = 4.0
+    /// 歌词滚动停稳后再取居中行（手动浏览落点预览）。
+    public static let lyricFocusSettleSeconds: Double = 0.18
+    /// 歌词滚动结束后视为「刹车」的触摸冷却窗口（旧版 `LyricsUXRules.tapCooldownAfterScroll`）。
+    public static let lyricTapCooldownAfterScrollSeconds: Double = 0.35
     public static let lyricOffsetStepMs: Int = 200
     public static let lyricOffsetLimitMs: Int = 2_000
     public static let lyricWordMilliseconds: Int = 140

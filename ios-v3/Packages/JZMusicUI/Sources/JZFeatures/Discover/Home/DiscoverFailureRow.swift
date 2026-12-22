@@ -30,7 +30,7 @@ struct DiscoverHomeFailureRow: View {
                     .padding(.horizontal, Spacing.s)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("discover.retry.\(sectionID.rawValue)")
         }
         .padding(.horizontal, Spacing.l)
@@ -66,7 +66,7 @@ struct DiscoverHomeNoticeRow: View {
                     .padding(.horizontal, Spacing.s)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("discover.notice.retry.\(sectionID.rawValue)")
         }
         .padding(.horizontal, Spacing.m)

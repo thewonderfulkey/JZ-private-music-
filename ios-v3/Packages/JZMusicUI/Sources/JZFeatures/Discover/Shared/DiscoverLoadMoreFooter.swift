@@ -101,7 +101,7 @@ public struct DiscoverLoadMoreFooter: View {
                 .frame(minHeight: DiscoverListMetrics.minimumHitSide)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("discover.list.retry")
     }
 
@@ -119,7 +119,7 @@ public struct DiscoverLoadMoreFooter: View {
                 .frame(minHeight: DiscoverListMetrics.minimumHitSide)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier)
     }
 }

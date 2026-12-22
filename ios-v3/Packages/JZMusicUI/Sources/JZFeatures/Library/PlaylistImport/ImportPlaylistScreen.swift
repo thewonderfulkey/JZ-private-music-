@@ -92,7 +92,7 @@ public struct ImportPlaylistScreen: View {
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .disabled(model.isImporting)
                 .accessibilityIdentifier("import.playlist.paste")
 
@@ -137,7 +137,7 @@ public struct ImportPlaylistScreen: View {
             .background(Capsule().fill(importButtonFill))
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(!model.canImport)
         .accessibilityLabel(Text(PlaylistImportCopy.importButton))
         .accessibilityIdentifier("import.playlist.submit")
@@ -172,7 +172,7 @@ public struct ImportPlaylistScreen: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("import.playlist.cancel")
         }
         .padding(.horizontal, Spacing.m)
@@ -290,7 +290,7 @@ public struct ImportPlaylistScreen: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(model.isImporting)
             .accessibilityLabel(Text(PlaylistImportCopy.deleteAccessibilityLabel(summary.name)))
             .accessibilityIdentifier("import.playlist.row.delete")
@@ -312,7 +312,7 @@ public struct ImportPlaylistScreen: View {
                 .overlay(Capsule().strokeBorder(Palette.danger.opacity(0.25), lineWidth: 0.5))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(model.isImporting)
         .accessibilityIdentifier("import.playlist.clear")
     }

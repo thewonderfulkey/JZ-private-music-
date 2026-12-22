@@ -50,8 +50,11 @@ public struct SearchScreen: View {
                             focused = false
                             model.chooseSuggestion(suggestion)
                         }
-                        .transition(reduceMotion ? .opacity
-                                                 : .opacity.combined(with: .move(edge: .top)))
+                        // 旧版 `suggestionPanel`：锚点在浮层顶部（向下展开），不再从上方滑入；Reduce Motion 只淡入。
+                        .transition(reduceMotion
+                                    ? .opacity
+                                    : .opacity.combined(with: .scale(scale: SearchLayout.suggestionPopScale,
+                                                                    anchor: .top)))
                         .zIndex(1)
                     }
                 }
@@ -263,6 +266,8 @@ public struct SearchScreen: View {
 /// `hitTarget` 供搜索头/历史胶囊复用（U12：可点控件 44pt 命中区）。
 enum SearchLayout {
     static let suggestionMaxHeight: CGFloat = 330
+    /// 联想浮层入场缩放（旧版 `suggestionPanel` = 0.94，锚点顶部 → 从搜索头下沿向下展开）。
+    static let suggestionPopScale: CGFloat = 0.94
     static let rowHeight: CGFloat = 44
     static let hitTarget: CGFloat = 44
     static let skeletonRows = 5

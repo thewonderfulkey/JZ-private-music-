@@ -61,14 +61,18 @@ final class PlayerUITests: XCTestCase {
 
         let line = element("player.lyricLine.2")
         XCTAssertTrue(line.waitForExistence(timeout: 10), "演示歌词不足 3 行")
-        if line.isHittable {
-            line.tap()
-        } else {
+        // 滚动后先等过刹车冷却窗口，再走「聚焦 → 再点 seek」两步。
+        var swipes = 0
+        while !line.isHittable && swipes < 4 {
             app.swipeUp()
-            line.tap()
+            settle()
+            swipes += 1
         }
+        line.tap() // 第一次：选中该行（高亮 + 时间），不 seek
+        settle()
+        line.tap() // 第二次：已选中，seek 到该行
         XCTAssertTrue(waitForLabelChange(position, from: before, timeout: 10),
-                      "点第 3 行后位置文本没变化")
+                      "连续两次点第 3 行后位置文本没变化")
 
         app.swipeUp()
         XCTAssertTrue(element("player.lyrics.back").waitForExistence(timeout: 5),

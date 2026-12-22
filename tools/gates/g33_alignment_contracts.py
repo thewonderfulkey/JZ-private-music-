@@ -5,7 +5,7 @@
   ① 行高/短平台名/心形尺寸/整行反馈/封面槽又分叉（两套 SongRow、条件隐藏封面、22pt 心形）；
   ② 首页最新单曲/榜单模块/计数又回旧实现（叠放头像、46 槽、可见序号、countText）；
   ③ 搜索又变成“无联想/历史大格子/提交收键盘失效/状态行报合并去重”；
-  ④ 导入又回 `.fileImporter` / 没有 UIKit asCopy / 不先抢后解析 / 把 ape·ogg 当可播；
+  ④ 导入又回 `.fileImporter` / 选择器又让系统整批复制（asCopy:true） / 库外不先暂存或 move 源文件 / 把 ape·ogg 当可播；
   ⑤ 封面又绕开 `TrackArtwork`/`CoverResolver`，或在 Cover 里自建身份/网络/缓存；
   ⑥ 歌单导入在 Feature/Network 里摸文件/造引擎/写第二份存储（唯一写入口是 `PlaylistImportEngine`）；
   ⑦ 又带回旧架构的 `MyPlaylistStore`/`CoverImageCache` 等第二真值源。
@@ -22,7 +22,8 @@
      `RowButton` 必须提供 `struct JZRowShell`。
   R2 首页模块/计数：DiscoverCards 必须有 `DiscoverHomeAvatarHeader`/`TrackArtwork(`/`RowLayoutPolicy.moduleArtworkSide`，
      不得再写 `if let cover = track.coverURL` 的条件封面；DiscoverHomeSections 必须有 `case .myPlaylists`、
-     `DiscoverHomeAvatarHeader` 与图表行 `.buttonStyle(.jzPress)`；DiscoverListScaffold 必须保留
+     `DiscoverHomeAvatarHeader` 与榜单行 `JZRowShell(`（整行亮带，不得回 `.buttonStyle(.jzPress)`）；
+     DiscoverBilibiliSection 同样必须走 `JZRowShell(` 且不得回 `.buttonStyle(.jzPress)`；DiscoverListScaffold 必须保留
      `usesVisibleOrdinalRanks`/`countText`/`showsPlatformChip` 三个参数。
   R3 搜索：SearchHistoryChips 必须走 `FlowLayout(`，不得用 `LazyVGrid`；SearchHeader 提交必须收键盘
      （`focused.wrappedValue = false` 且 `= true` 最多 1 处=清空按钮）；SearchModel 必须有 `showsSuggestions`，
@@ -30,10 +31,11 @@
      并带 `artistLine:`；SearchStatusLine 必须用 `PlatformText.shortName`，不得出现「合并」「去重」。
   R4 导入：ImportSheet 不得含 `.fileImporter`（代码），必须调 `pickFiles` 与 App 内认领
      （`appFolderFiles`/`importFromAppFolder`）；DocumentPickerLive 必须 `UIDocumentPickerViewController` +
-     `asCopy: true` + 多选；LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与 staging；
-     ImportEngine 必须 `source.acquire(` + `commitNew`（先抢后解析/不覆盖）；LocalLibraryPolicies 必须
-     `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；DownloadRow 必须有
-     `TrackArtwork(` + `JZRowButton`；DownloadsScreen 空态必须有 `downloads.empty.import`。
+     `asCopy: false` + 多选（asCopy:true 会让系统把 887 首/7GB 整批复制，转圈后被系统收起且 didPick 不回调）；
+     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与 staging，且选择器返回的源 URL
+     只许 `copyItem`（绝不 move/删）；ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
+     LocalLibraryPolicies 必须 `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
+     DownloadRow 必须有 `TrackArtwork(` + `JZRowButton`；DownloadsScreen 空态必须有 `downloads.empty.import`。
   R5 封面：`JZDomain/Cover/*` 必须用 `IdentityEngine` 与 `CoverPolicy.maxExternalLookups`；TrackArtwork 必须
      依赖 `CoverResolving`/`CoverPolicy`；SongRow/DiscoverCards/MiniPlayerBar/CoverPane/DownloadRow 必须接
      `TrackArtwork(`；CoverResolverLive/NetworkCoverFetcher 不得直接 `URLSession`；RemoteImageLoaderLive 必须
@@ -57,8 +59,16 @@
      `DownloadHeader` 路径必须带 `minimumScaleFactor(0.85)` 与 `layoutPriority(1)`（否则 393pt 屏被截成
      `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为行壳 footer（`footer: AnyView(statusLine)` +
      `footerTriggersAction:`），亮带才罩住整行。
+  R10 点击反馈统一：`JZFeatures/**` 与 `JZUI/**`（白名单文件除外）不得出现 `.buttonStyle(.plain)`
+     （会盖掉根层 `.jzPress`，点下去无动画），也不得出现 `.buttonStyle(.bordered)`/`.buttonStyle(.automatic)`
+     （系统样式与全局 `.press` 不一致）；行用 `JZRowShell`/`JZRowButton`（整行亮带），
+     按钮/卡片用 `.jzPress`/`.jzPressSubtle`/`.jzPrimaryButton`/`.jzDangerButton`。
+     白名单文件（仅放行 `.plain`）：`JZUI/RowButton.swift`（行壳内部用 .plain 承载亮带）、
+     `JZFeatures/Player/LyricLineRow.swift`（歌词文字命中区自带聚焦高亮）、
+     `JZFeatures/Player/PlayerTuningOverlay.swift`（仅调参面板，正式包不编译）。
 
-逃逸：`// gate-g33-ok <理由>` 标在违规行（同一行）；默认 0 条，评审需逐条看理由。
+逃逸：`// gate-g33-ok <理由>` 标在违规行（同一行）；当前真实仓库 5 条（R10：侧栏整屏遮罩 1、
+旧版 TextSegmentedTabs 1、下载行左滑系统按钮 3），评审需逐条看理由。
 缺文件：ios-v3 不存在 → 绿（跳过）；ios-v3 存在但约定锚点文件缺失 → 红；`PlaylistImport`/`MyPlaylists`
 目录不存在或为空 → 红（防止把整块功能删掉绕过）。
 
@@ -146,6 +156,20 @@ ANCHORS = (
 
 # R8：旧架构/第二真值源禁词
 LEGACY_TOKENS = ("MyPlaylistStore", "CoverImageCache", "CoverResolver.shared", "PlaylistImport.shared")
+
+# R10：点击反馈统一（旧版根层 `.buttonStyle(.press)`；显式 .plain 会盖掉根层反馈，系统 bordered/automatic 不一致）
+# 仅放行 `.plain` 的白名单文件（bordered/automatic 仍一律禁止）。
+PRESS_FEEDBACK_WHITELIST = {
+    f"{JZUI}/RowButton.swift": "行壳内部用 .plain 承载整行亮带",
+    f"{FEATURES}/Player/LyricLineRow.swift": "歌词文字命中区自带聚焦高亮",
+    f"{FEATURES}/Player/PlayerTuningOverlay.swift": "仅调参面板（正式包不编译）",
+}
+PRESS_FEEDBACK_FORBIDDEN = re.compile(r"\.buttonStyle\(\s*\.(plain|bordered|automatic)\s*\)")
+PRESS_FEEDBACK_MESSAGE = {
+    "plain": "`.buttonStyle(.plain)` 会盖掉根层 .jzPress（点击无动画）",
+    "bordered": "`.buttonStyle(.bordered)` 是系统样式，与全局 .jzPress 不一致",
+    "automatic": "`.buttonStyle(.automatic)` 是系统样式，与全局 .jzPress 不一致",
+}
 
 
 def _code(raw: str) -> str:
@@ -269,7 +293,13 @@ def _check_home(c: Ctx) -> None:
                          r"if\s+let\s+cover\s*=\s*track\.cover"),
                  message="模块行封面不得再条件隐藏（固定 46 槽，无图也占位）")
     sections = f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift"
-    c.need(sections, "case .myPlaylists", "DiscoverHomeAvatarHeader", "buttonStyle(.jzPress)")
+    c.need(sections, "case .myPlaylists", "DiscoverHomeAvatarHeader", "JZRowShell(")
+    c.forbid(sections, (r"\.buttonStyle\(\.jzPress\)",),
+             message="首页榜单歌曲行必须走 JZRowShell 整行亮带（不得回 jzPress 缩放/压暗）")
+    bili = f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift"
+    c.need(bili, "JZRowShell(")
+    c.forbid(bili, (r"\.buttonStyle\(\.jzPress\)",),
+             message="B 站首页榜行必须走 JZRowShell 整行亮带（不得回 jzPress 缩放/压暗）")
     scaffold = f"{FEATURES}/Discover/Shared/DiscoverListScaffold.swift"
     c.need(scaffold, "usesVisibleOrdinalRanks", "countText", "showsPlatformChip")
 
@@ -310,11 +340,15 @@ def _check_import(c: Ctx) -> None:
         c.forbid(sheet, (r"\.fileImporter\b", r"UIDocumentPickerViewController"),
                  message="导入选择器必须经 FilePicking/UIKit（.fileImporter 真机无回调；Feature 层不直接 UIKit）")
     picker = f"{PLATFORM}/DocumentPickerLive.swift"
-    p_raw = c.need(picker, "UIDocumentPickerViewController", "asCopy: true", "allowsMultipleSelection = true")
+    p_raw = c.need(picker, "UIDocumentPickerViewController", "asCopy: false", "allowsMultipleSelection = true")
     if p_raw:
-        c.forbid(picker, (r"asCopy:\s*false",), message="选择器必须 asCopy: true（不依赖就地 security scope）")
+        c.forbid(picker, (r"asCopy:\s*true",),
+                 message="选择器必须 asCopy: false（系统不整批复制；库内就地认领，库外由 App 在 security scope 内逐首暂存）")
     live = f"{PLATFORM}/LocalLibraryLive.swift"
-    c.need(live, "startAccessingSecurityScopedResource", "stagingDirectory", "acquire(")
+    c.need(live, "startAccessingSecurityScopedResource", "stagingDirectory", "acquire(",
+           "copyItem(at: url")
+    c.forbid(live, (r"moveItem\(at:\s*url",),
+             message="选择器返回的源文件只许复制，绝不 move/删除")
     engine_files = c.files((f"{DOMAIN}/LocalLibrary",))
     engine_code = "\n".join(_code(c.raw(rel) or "") for rel in engine_files if "ImportEngine" in rel)
     if "source.acquire(" not in engine_code:
@@ -469,6 +503,30 @@ def _check_legacy(c: Ctx) -> None:
                 c.bad(rel, f"旧架构禁词 `{token}`（不得带回第二套歌单/封面）", token, raw)
 
 
+def _check_press_feedback(c: Ctx) -> None:
+    """R10：点击反馈统一（禁止盖掉根层反馈的 .plain 与系统 bordered/automatic 样式）。"""
+    for rel in c.files((FEATURES, JZUI)):
+        raw = c.raw(rel)
+        if not raw:
+            continue
+        code = _code(raw)
+        raw_lines = raw.splitlines()
+        for match in PRESS_FEEDBACK_FORBIDDEN.finditer(code):
+            style = match.group(1)
+            if style == "plain" and rel in PRESS_FEEDBACK_WHITELIST:
+                continue
+            line_no = line_of(code, match.start())
+            raw_line = raw_lines[line_no - 1] if 0 < line_no <= len(raw_lines) else ""
+            if ESCAPE.search(raw_line):
+                continue
+            c.v.append(Violation(
+                path=rel, line=line_no, rule=GATE_ID,
+                message=("R10 点击反馈统一：" + PRESS_FEEDBACK_MESSAGE[style]
+                         + "；行用 JZRowShell/JZRowButton，按钮/卡片用 .jzPress/.jzPressSubtle/"
+                           ".jzPrimaryButton/.jzDangerButton"),
+            ))
+
+
 def scan(root: Path, _opts) -> ScanResult:
     if not (root / "ios-v3").is_dir():
         return ScanResult(detail="未发现 ios-v3（跳过）")
@@ -486,6 +544,7 @@ def scan(root: Path, _opts) -> ScanResult:
     _check_playlist(c)
     _check_pm(c)
     _check_player(c)
+    _check_press_feedback(c)
     _check_legacy(c)
     scanned = len(c.files(("ios-v3/Packages", APP)))
     return ScanResult(violations=c.v, detail=f"扫描 {scanned} 个 Swift 文件")

@@ -3,8 +3,9 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页（FR-DL-008）：固定 header（首数 / 体积 / 保存路径 / 播放全部 / 随机 / 本页搜索 /
-/// 歌手筛选 / 编辑 / 未解决 / 保存位置）+ 三组列表 + 行 + 空态 + 编辑删除栏。
+/// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（本页搜索 / 未解决）+
+/// List 首行页头（96 头图 / 摘要 / 播放全部·随机 / 保存位置与路径 / 带曲数歌手胶囊，随列表滚走）
+/// + 三组列表 + 行 + 空态 + 编辑删除栏；导入与整理在导航栏菜单，编辑在右上。
 @MainActor
 public struct DownloadsScreen: View {
     private let model: DownloadModel
@@ -35,27 +36,17 @@ public struct DownloadsScreen: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            DownloadHeader(
-                model: model,
-                onPlayAll: { onPlayAll(model.playableTracks) },
-                onShuffle: { onShuffle(model.playableTracks) },
-                onUnresolved: {
-                    Task {
-                        await model.copyUnresolved()
-                        showsUnresolved = true
-                    }
-                },
-                onSaveLocation: { showsSaveLocation = true },
-                onImport: { showsImport = true }
-            )
-            if let alert = model.alert {
-                DownloadAlertBanner(alert: alert) {
-                    model.dismissAlert()
-                }
+        Group {
+            if model.items.isEmpty {
+                emptyState
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                // List 仍是页面根滚动视图（大标题随列表自动折叠）；搜索抽屉固定在导航栏下方。
+                listContent
             }
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { searchRow }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if model.isEditing {
                 DownloadDeleteBar(
                     count: model.selection.count,
@@ -66,6 +57,8 @@ public struct DownloadsScreen: View {
             }
         }
         .background(Palette.background.ignoresSafeArea())
+        .navigationTitle("下载")
+        .navigationBarTitleDisplayMode(.large)
         .task {
             await model.start()
             await model.refreshFilePresence()
@@ -97,10 +90,24 @@ public struct DownloadsScreen: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .topBarLeading) {
+                if library != nil {
+                    Button {
+                        showsImport = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                            .font(Typography.body)
+                            .foregroundStyle(Palette.primaryText)
+                    }
+                    .accessibilityIdentifier("downloads.importEntry")
+                    .accessibilityLabel(LocalImportCopy.importEntryTitle)
+                }
                 if let library {
                     moreMenu(library, pendingCompletion: library.completion.pending)
                 }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                editButton
             }
         }
         .sheet(isPresented: $showsImport) {
@@ -133,7 +140,19 @@ public struct DownloadsScreen: View {
         }
     }
 
-    /// 右上角「⋯」：导入 / 存储自检 / 补全进度（没有补全任务时这一行不出现）。
+    /// 搜索抽屉（旧版 `.searchable` 导航栏抽屉位置）：固定在导航栏下方、页头之上；
+    /// 96 头图 / 路径 / 歌手胶囊作为 List 首行随列表滚走。
+    private var searchRow: some View {
+        DownloadSearchRow(model: model) {
+            Task {
+                await model.copyUnresolved()
+                showsUnresolved = true
+            }
+        }
+    }
+
+    /// 左上「导入与整理」菜单（旧版 importMenu 同款）：导入 / 存储自检 / 补全进度 /
+    /// 写回所选（没有补全任务或未选中时对应行不出现）。
     private func moreMenu(_ library: LocalLibraryModel,
                           pendingCompletion: Int) -> some View {
         Menu {
@@ -183,41 +202,71 @@ public struct DownloadsScreen: View {
         .accessibilityLabel("更多")
     }
 
-    @ViewBuilder
-    private var content: some View {
-        if model.items.isEmpty {
-            emptyState
-        } else if model.sections.isEmpty {
-            noMatchState
-        } else {
-            sectionList
+    /// 右上「编辑 / 完成」：切换多选态并清空上次选择（旧版右上多选入口）。
+    private var editButton: some View {
+        Button {
+            model.isEditing.toggle()
+            model.selection.removeAll()
+        } label: {
+            Image(systemName: model.isEditing ? "checkmark" : "checklist")
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
         }
+        .accessibilityIdentifier("downloads.edit")
+        .accessibilityLabel(model.isEditing ? "完成" : "编辑")
     }
 
-    private var sectionList: some View {
+    /// List：首行页头（随列表滚走）+ 失败横幅 + 三组；筛选无结果时头部保留、结果区显示空态。
+    private var listContent: some View {
         List {
-            ForEach(model.sections) { section in
-                Section {
-                    ForEach(section.items) { item in
-                        DownloadRow(
-                            item: item,
-                            isEditing: model.isEditing,
-                            isSelected: model.isSelected(item.id),
-                            onTap: { tap(item) },
-                            onCancel: { Task { await model.cancel(item.id) } },
-                            onDelete: { Task { await model.delete(item.id) } },
-                            onRetry: { Task { _ = await model.retry(item.id) } }
-                        )
-                        .contextMenu {
-                            rowMenu(item)
+            DownloadHeader(
+                model: model,
+                onPlayAll: { onPlayAll(model.playableTracks) },
+                onShuffle: { onShuffle(model.playableTracks) },
+                onSaveLocation: { showsSaveLocation = true }
+            )
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+
+            if let alert = model.alert {
+                DownloadAlertBanner(alert: alert) {
+                    model.dismissAlert()
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+
+            if model.sections.isEmpty {
+                noMatchState
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } else {
+                ForEach(model.sections) { section in
+                    Section {
+                        ForEach(section.items) { item in
+                            DownloadRow(
+                                item: item,
+                                isEditing: model.isEditing,
+                                isSelected: model.isSelected(item.id),
+                                onTap: { tap(item) },
+                                onCancel: { Task { await model.cancel(item.id) } },
+                                onDelete: { Task { await model.delete(item.id) } },
+                                onRetry: { Task { _ = await model.retry(item.id) } }
+                            )
+                            .contextMenu {
+                                rowMenu(item)
+                            }
+                            .id(item.id.rawValue)
                         }
-                        .id(item.id.rawValue)
+                    } header: {
+                        Text(section.group.title)
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.secondaryText)
+                            .accessibilityIdentifier(groupIdentifier(section.group))
                     }
-                } header: {
-                    Text(section.group.title)
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityIdentifier(groupIdentifier(section.group))
                 }
             }
         }
@@ -294,7 +343,8 @@ public struct DownloadsScreen: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.xxxl)
     }
 
     private func tap(_ item: DownloadItem) {
@@ -345,7 +395,7 @@ struct DownloadAlertBanner: View {
                     .font(Typography.caption)
                     .foregroundStyle(Palette.accent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("downloads.alert.close")
         }
         .padding(Spacing.m)
@@ -387,7 +437,7 @@ struct DownloadDeleteBar: View {
                 .background(Palette.accent)
                 .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(!isEnabled)
             .opacity(isEnabled ? 1 : 0.4)
             .accessibilityIdentifier("downloads.deleteSelected")
@@ -421,7 +471,7 @@ struct DownloadDeleteConfirm: View {
                     .multilineTextAlignment(.center)
                 HStack(spacing: Spacing.m) {
                     Button("取消", action: onCancel)
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("downloads.deleteCancel")
 
                     Button(FailureCopy.downloadDelete, action: onConfirm)

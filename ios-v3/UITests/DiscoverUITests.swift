@@ -1559,9 +1559,8 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(pill.waitForExistence(timeout: 15), "B 站整页没有期数 pill")
         XCTAssertTrue(waitUntil(timeout: 12) { pill.label == "第234期 · 12月4日更新" },
                       "默认 pill 应为「第234期 · 12月4日更新」，实际「\(pill.label)」")
-        let periodsButton = app.buttons["discover.bili.periods"]
-        XCTAssertTrue(periodsButton.waitForExistence(timeout: 10), "B 站整页没有「往期」按钮")
-        periodsButton.tap()
+        // 期数 pill 是往期 sheet 的唯一入口（原「往期」按钮已并入 pill）。
+        pill.tap()
 
         let row234 = element(identifier: "discover.bili.periods.row", containing: "第234期 · 12月4日")
         XCTAssertTrue(row234.waitForExistence(timeout: 10), "往期 sheet 没打开或缺少第234期")
@@ -1588,7 +1587,7 @@ final class DiscoverUITests: XCTestCase {
                       "第233期计数应为「共 20 首」")
 
         // 再开 sheet：233 选中、234 未选中；选 2025 期（第185期）。
-        periodsButton.tap()
+        pill.tap()
         let row233b = element(identifier: "discover.bili.periods.row", containing: "第233期 · 11月27日")
         let row234b = element(identifier: "discover.bili.periods.row", containing: "第234期 · 12月4日")
         XCTAssertTrue(row233b.waitForExistence(timeout: 10), "再开往期 sheet 缺少第233期")

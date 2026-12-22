@@ -78,7 +78,7 @@ struct DiscoverHomeHeader<Destination: View>: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier(viewAllIdentifier)
         }
         .padding(.horizontal, Spacing.l)
@@ -138,7 +138,7 @@ struct DiscoverHomeAvatarHeader<Destination: View>: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier(viewAllIdentifier)
         }
         .padding(.horizontal, Spacing.l)

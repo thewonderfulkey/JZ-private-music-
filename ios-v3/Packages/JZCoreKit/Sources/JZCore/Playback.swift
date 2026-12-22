@@ -213,6 +213,10 @@ public struct PlaybackState: Equatable, Sendable {
     public var phase: PlaybackPhase
     public var position: TimeInterval
     public var duration: TimeInterval
+    /// 在途 seek 的令牌（nil = 无）；延迟 tick 在令牌清掉前不得覆盖目标位置。
+    public var pendingSeekToken: UInt64?
+    /// 每次接受 seek（用户拖动或从头重播）递增；UI 据此感知 seek 已生效。
+    public var seekRevision: UInt64
     public var resolved: ResolvedAudio?
     public var generation: UInt64
     public var startIntent: UserIntentKind
@@ -232,7 +236,31 @@ public struct PlaybackState: Equatable, Sendable {
                       duration: 0, resolved: nil, generation: 0, startIntent: .userTap,
                       blacklist: SourceBlacklist(), consecutiveNoSource: 0,
                       prefetch: PrefetchState(), interrupted: false, shuffleOrder: [],
-                      shuffleCursor: -1, lastFailure: nil)
+                      shuffleCursor: -1, lastFailure: nil,
+                      pendingSeekToken: nil, seekRevision: 0)
+    }
+
+    /// 接受一次 seek：定位目标、记在途令牌并递增修订号。
+    @discardableResult
+    mutating func beginSeek(to target: TimeInterval) -> PlaybackEffect {
+        seekRevision &+= 1
+        pendingSeekToken = seekRevision
+        position = target
+        return .seek(position: target, generation: generation, token: seekRevision)
+    }
+
+    /// 结算一次 tick：seek 在途时只接受已到目标容差内的位置（音频层完成回调丢失也能收敛）。
+    mutating func applyTick(position: TimeInterval, duration: TimeInterval) -> Bool {
+        let landed = max(0, position)
+        if pendingSeekToken != nil {
+            guard abs(landed - self.position) <= PlaybackPolicies.seekToleranceSeconds else {
+                return false
+            }
+            pendingSeekToken = nil
+        }
+        self.position = landed
+        if duration > 0 { self.duration = duration }
+        return true
     }
 
     public var currentItem: DisplayedTrack? {
@@ -248,13 +276,16 @@ public struct PlaybackState: Equatable, Sendable {
                 position: TimeInterval, duration: TimeInterval, resolved: ResolvedAudio?,
                 generation: UInt64, startIntent: UserIntentKind, blacklist: SourceBlacklist,
                 consecutiveNoSource: Int, prefetch: PrefetchState, interrupted: Bool,
-                shuffleOrder: [Int], shuffleCursor: Int, lastFailure: AppFailure?) {
+                shuffleOrder: [Int], shuffleCursor: Int, lastFailure: AppFailure?,
+                pendingSeekToken: UInt64? = nil, seekRevision: UInt64 = 0) {
         self.queue = queue
         self.index = index
         self.mode = mode
         self.phase = phase
         self.position = position
         self.duration = duration
+        self.pendingSeekToken = pendingSeekToken
+        self.seekRevision = seekRevision
         self.resolved = resolved
         self.generation = generation
         self.startIntent = startIntent
@@ -290,6 +321,8 @@ public enum PlaybackEvent: Equatable, Sendable {
     case itemReady(UInt64)
     case itemEnded(UInt64)
     case tick(UInt64, position: TimeInterval, duration: TimeInterval)
+    /// seek 落地：令牌匹配时清在途标记；迟到或旧代完成忽略。
+    case seekSettled(generation: UInt64, token: UInt64)
     case interruption(Bool)
     case audioRouteChanged(AudioRoute)
     case audioRouteLost
@@ -310,7 +343,8 @@ public enum PlaybackEffect: Equatable, Sendable {
     case load(ResolvedAudio, position: TimeInterval, generation: UInt64)
     case play
     case pause
-    case seek(TimeInterval)
+    /// 带本次 seek 的令牌与代次：完成事件据此对齐最新一次 seek。
+    case seek(position: TimeInterval, generation: UInt64, token: UInt64)
     case prefetch(index: Int, deadline: Deadline)
     case cancelPrefetch
     case persistSnapshot

@@ -191,7 +191,7 @@ struct QueueSheet: View {
                 .frame(minHeight: QueueMetrics.hitSide)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(HeartbeatCopy.queuePlayNow)
             .accessibilityIdentifier("sheet.queue.upcoming.play.\(index)")
 
@@ -203,7 +203,7 @@ struct QueueSheet: View {
                     .foregroundStyle(Palette.secondaryText)
                     .frame(width: QueueMetrics.hitSide, height: QueueMetrics.hitSide)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(HeartbeatCopy.dislikeAccessibility(pick.track.title))
             .accessibilityIdentifier("sheet.queue.upcoming.dislike.\(index)")
         }
@@ -230,7 +230,7 @@ struct QueueSheet: View {
                     .font(Typography.caption)
                     .foregroundStyle(Palette.accent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sheet.queue.close")
         }
         .padding(.horizontal, Spacing.l)

@@ -36,6 +36,9 @@ public enum JZRowActionGate {
 public struct JZRowShell<Content: View, Accessory: View>: View {
     private let identifier: String?
     private let labelText: String?
+    /// 可选无障碍 value（如选中列表行「当前」）；默认不设，保持既有行的朗读不变。
+    private let accessibilityValue: String?
+    private let isSelected: Bool
     private let delaysAction: Bool
     private let action: () -> Void
     private let content: Content
@@ -56,6 +59,8 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
     /// - `footer`: 可选尾注（不并入按钮朗读）；`footerTriggersAction` 为 true 时点尾注也触发行动作与整行亮带。
     public init(identifier: String? = nil,
                 accessibilityLabel: String? = nil,
+                accessibilityValue: String? = nil,
+                isSelected: Bool = false,
                 delaysAction: Bool = true,
                 footer: AnyView? = nil,
                 footerTriggersAction: Bool = true,
@@ -64,6 +69,8 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
                 @ViewBuilder accessory: () -> Accessory) {
         self.identifier = identifier
         self.labelText = accessibilityLabel
+        self.accessibilityValue = accessibilityValue
+        self.isSelected = isSelected
         self.delaysAction = delaysAction
         self.footer = footer
         self.footerTriggersAction = footerTriggersAction
@@ -97,12 +104,18 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
             button
                 .accessibilityIdentifier(identifier)
                 .accessibilityLabel(labelText)
+                .modifier(JZRowAccessibilityModifier(value: accessibilityValue, selected: isSelected))
         } else if let identifier {
-            button.accessibilityIdentifier(identifier)
+            button
+                .accessibilityIdentifier(identifier)
+                .modifier(JZRowAccessibilityModifier(value: accessibilityValue, selected: isSelected))
         } else if let labelText {
-            button.accessibilityLabel(labelText)
+            button
+                .accessibilityLabel(labelText)
+                .modifier(JZRowAccessibilityModifier(value: accessibilityValue, selected: isSelected))
         } else {
             button
+                .modifier(JZRowAccessibilityModifier(value: accessibilityValue, selected: isSelected))
         }
     }
 
@@ -164,6 +177,8 @@ public extension JZRowShell where Accessory == EmptyView {
     /// 无尾部 overlay 的行（队列 / 标题+时长整行等）：整行 Button 自带亮带。
     init(identifier: String? = nil,
          accessibilityLabel: String? = nil,
+         accessibilityValue: String? = nil,
+         isSelected: Bool = false,
          delaysAction: Bool = true,
          footer: AnyView? = nil,
          footerTriggersAction: Bool = true,
@@ -171,12 +186,33 @@ public extension JZRowShell where Accessory == EmptyView {
          @ViewBuilder content: () -> Content) {
         self.init(identifier: identifier,
                   accessibilityLabel: accessibilityLabel,
+                  accessibilityValue: accessibilityValue,
+                  isSelected: isSelected,
                   delaysAction: delaysAction,
                   footer: footer,
                   footerTriggersAction: footerTriggersAction,
                   action: action,
                   content: content,
                   accessory: { EmptyView() })
+    }
+}
+
+/// 行壳的可选无障碍 value / 选中 traits（只挂在真正的行 Button 上，避免外层容器吞掉）。
+private struct JZRowAccessibilityModifier: ViewModifier {
+    let value: String?
+    let selected: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let value {
+            content
+                .accessibilityValue(value)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+        } else if selected {
+            content.accessibilityAddTraits(.isSelected)
+        } else {
+            content
+        }
     }
 }
 

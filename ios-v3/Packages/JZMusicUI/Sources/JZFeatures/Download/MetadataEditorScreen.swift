@@ -185,7 +185,7 @@ public struct MetadataEditorScreen: View {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("editor.alert.close")
             }
             .padding(Spacing.m)
@@ -250,7 +250,7 @@ public struct MetadataEditorScreen: View {
                             .font(Typography.caption)
                             .foregroundStyle(Palette.accent)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("editor.writeback.stop")
                 }
             }
@@ -277,7 +277,7 @@ public struct MetadataEditorScreen: View {
                     .background(Palette.accent)
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(model.isWritingBack)
             .opacity(model.isWritingBack ? 0.4 : 1)
             .accessibilityIdentifier("editor.writeback")
@@ -335,7 +335,7 @@ extension MetadataEditorScreen {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("editor.adopt")
 
                 Button {
@@ -345,7 +345,7 @@ extension MetadataEditorScreen {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("editor.rematch")
             }
 

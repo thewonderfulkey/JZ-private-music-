@@ -21,6 +21,9 @@ public actor PlaybackEngine: PlaybackControlling {
     private var prefetchTask: Task<Void, Never>?
     private var subscriptions: [Task<Void, Never>] = []
     private var started = false
+    /// seek 串行：音频层同一时刻只跑一次 seek，避免旧 seek 重试压过新目标。
+    private var seekInFlight = false
+    private var queuedSeek: SeekRequest?
     /// 心动「下一首」端口（T11）：App 启动后经 `setHeartbeatNext` 接线；nil = 不接心动接续。
     private var heartbeatNext: (any HeartbeatNextProviding)?
     /// 用户主动改播放态的动作序号（FR-PLAY-006 用户意图优先）：
@@ -104,8 +107,9 @@ public actor PlaybackEngine: PlaybackControlling {
     private func dispatch(_ event: PlaybackEvent) async {
         noteUserAction(event)
         let effects = reduce(&state, event, now: Date())
+        let generation = state.generation
         await publish()
-        await perform(effects)
+        await perform(effects, generation: generation)
     }
 
     /// 只有「用户主动改播放态」的动作才推进 `userActionSeq`：
@@ -142,11 +146,11 @@ public actor PlaybackEngine: PlaybackControlling {
 
     // MARK: - effect 执行
 
-    private func perform(_ effects: [PlaybackEffect]) async {
+    private func perform(_ effects: [PlaybackEffect], generation: UInt64) async {
         for effect in effects {
             switch effect {
             case .resolve(let index, let deadline):
-                beginResolve(index: index, deadline: deadline)
+                beginResolve(index: index, deadline: deadline, generation: generation)
             case .cancelResolve:
                 resolveTask?.cancel()
                 resolveTask = nil
@@ -164,8 +168,8 @@ public actor PlaybackEngine: PlaybackControlling {
                 await audio.play()
             case .pause:
                 await audio.pause()
-            case .seek(let position):
-                await audio.seek(to: position)
+            case .seek(let position, let generation, let token):
+                await performSeek(position: position, generation: generation, token: token)
             case .prefetch(let index, let deadline):
                 beginPrefetch(index: index, deadline: deadline)
             case .cancelPrefetch:
@@ -192,10 +196,10 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
-    private func beginResolve(index: Int, deadline: Deadline) {
-        guard let display = display(at: index) else { return }
+    private func beginResolve(index: Int, deadline: Deadline, generation: UInt64) {
+        // 同一批 effect 可能在 await（如 pause）期间被更新一代的事件越过：旧代 resolve 直接丢弃。
+        guard generation == state.generation, let display = display(at: index) else { return }
         let intent = state.startIntent
-        let generation = state.generation
         resolveTask?.cancel()
         resolveTask = Task { [weak self] in
             guard let self else { return }
@@ -374,5 +378,42 @@ public actor PlaybackEngine: PlaybackControlling {
     private func failure(from error: Error) -> AppFailure {
         if let failure = error as? AppFailure { return failure }
         return .unknown("audio-load")
+    }
+}
+
+private struct SeekRequest {
+    let position: TimeInterval
+    let generation: UInt64
+    let token: UInt64
+}
+
+private extension PlaybackEngine {
+    /// 串行执行 seek：同一时刻只让音频层跑一次 seek，连续 seek 只保留最新一次。
+    /// audio.seek 返回（完成或重试耗尽）后发令牌完成事件；迟到完成由令牌/代次丢弃。
+    func performSeek(position: TimeInterval, generation: UInt64, token: UInt64) async {
+        let request = SeekRequest(position: position, generation: generation, token: token)
+        guard !seekInFlight else {
+            queuedSeek = request
+            return
+        }
+        seekInFlight = true
+        var current = request
+        while true {
+            if state.generation == current.generation,
+               state.pendingSeekToken == current.token {
+                await audio.seek(to: current.position)
+            }
+            if let next = queuedSeek {
+                queuedSeek = nil
+                current = next
+                continue
+            }
+            await send(.seekSettled(generation: current.generation, token: current.token))
+            // settle 挂起期间进来的新 seek 也要继续处理；队列清空后才允许退出。
+            guard let next = queuedSeek else { break }
+            queuedSeek = nil
+            current = next
+        }
+        seekInFlight = false
     }
 }

@@ -100,13 +100,109 @@ public struct DiscoverActionButton: View {
             .contentShape(Rectangle())
             .opacity(isEnabled ? 1 : 0.45)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(!isEnabled)
         .accessibilityIdentifier(identifier)
     }
 }
 
-/// 可选中 chip：歌单广场「热门/最新」、歌手大全「7 分类 + 热门/A–Z」共用同一外观。
+/// 歌单广场的来源文字分段 tab 与排序 pill 尺寸（旧版 `TextSegmentedTabs` / `FilterPill` 同款）。
+public enum DiscoverSquareMetrics {
+    public static let segmentDividerWidth: CGFloat = 0.5
+    public static let segmentDividerHeight: CGFloat = 13
+    public static let segmentDividerSpacing: CGFloat = 14
+    public static let segmentDividerOpacity: Double = 0.16
+    public static let segmentUnderlineWidth: CGFloat = 18
+    public static let segmentUnderlineHeight: CGFloat = 2
+    public static let segmentTextSpacing: CGFloat = 5
+    public static let segmentVerticalPadding: CGFloat = 3
+    public static let segmentUnselectedOpacity: Double = 0.72
+    public static let segmentMinScale: CGFloat = 0.85
+    public static let filterPillMinHeight: CGFloat = 32
+}
+
+/// 来源文字分段 tab（旧版 `TextSegmentedTabs`）：居中文字、选中加粗主色、微小胶囊下划线、
+/// 选项间细分隔线；最小命中 44，点击给 `Haptics.tabChanged`。
+struct DiscoverTextSegmentedTabs<Option: Hashable>: View {
+    let options: [Option]
+    let title: (Option) -> String
+    let identifier: (Option) -> String
+    @Binding var selection: Option
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                if index > 0 {
+                    Rectangle()
+                        .fill(Palette.primaryText.opacity(DiscoverSquareMetrics.segmentDividerOpacity))
+                        .frame(width: DiscoverSquareMetrics.segmentDividerWidth,
+                               height: DiscoverSquareMetrics.segmentDividerHeight)
+                        .padding(.horizontal, DiscoverSquareMetrics.segmentDividerSpacing)
+                        .accessibilityHidden(true)
+                }
+                tab(option)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func tab(_ option: Option) -> some View {
+        let selected = option == selection
+        return Button {
+            guard !selected else { return }
+            Haptics.tabChanged()
+            selection = option
+        } label: {
+            VStack(spacing: DiscoverSquareMetrics.segmentTextSpacing) {
+                Text(title(option))
+                    .font(Typography.subtitle.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(selected
+                                     ? Palette.primaryText
+                                     : Palette.secondaryText.opacity(
+                                        DiscoverSquareMetrics.segmentUnselectedOpacity))
+                    .lineLimit(1)
+                    .minimumScaleFactor(DiscoverSquareMetrics.segmentMinScale)
+                Capsule(style: .continuous)
+                    .fill(selected ? Palette.accent : Color.clear)
+                    .frame(width: DiscoverSquareMetrics.segmentUnderlineWidth,
+                           height: DiscoverSquareMetrics.segmentUnderlineHeight)
+            }
+            .padding(.vertical, DiscoverSquareMetrics.segmentVerticalPadding)
+            .frame(minHeight: DiscoverListMetrics.minimumHitSide)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain) // gate-g33-ok 旧版 TextSegmentedTabs 本身 .plain（选中态下划线切换即反馈）
+        .accessibilityIdentifier(identifier(option))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// 排序筛选 pill（旧版 `FilterPill`）：选中实心强调、未选中浮纸底；仍走全局轻按反馈。
+struct DiscoverFilterPill: View {
+    let title: String
+    let identifier: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typography.subtitle.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? Palette.onAccent : Palette.secondaryText)
+                .lineLimit(1)
+                .padding(.horizontal, Spacing.s)
+                .frame(minHeight: DiscoverSquareMetrics.filterPillMinHeight)
+                .background(Capsule().fill(isSelected ? Palette.accentFill : Palette.surface))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityIdentifier(identifier)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// 可选中 chip：歌手大全「7 分类 + 热门/A–Z」使用；歌单广场已改文字分段 tab + FilterPill。
 public struct DiscoverSelectableChip: View {
     private let title: String
     private let identifier: String
@@ -138,7 +234,7 @@ public struct DiscoverSelectableChip: View {
                        minHeight: DiscoverListMetrics.minimumHitSide)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

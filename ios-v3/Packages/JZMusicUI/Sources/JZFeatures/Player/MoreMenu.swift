@@ -40,7 +40,7 @@ struct MoreMenu: View {
                     ShareLink(item: model.shareText) {
                         menuLabel(symbol: "square.and.arrow.up", title: "分享")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("sheet.more.share")
 
                     Button {
@@ -48,7 +48,7 @@ struct MoreMenu: View {
                     } label: {
                         menuLabel(symbol: "arrow.down.circle", title: "下载")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("sheet.more.download")
 
                     Button {
@@ -56,7 +56,7 @@ struct MoreMenu: View {
                     } label: {
                         menuLabel(symbol: "waveform", title: "音源详情")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("sheet.more.source")
 
                     Button {
@@ -65,7 +65,7 @@ struct MoreMenu: View {
                     } label: {
                         menuLabel(symbol: "person.crop.circle", title: "查看歌手")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .disabled(model.artistKeyword == nil)
                     .accessibilityIdentifier("sheet.more.artist")
 
@@ -75,7 +75,7 @@ struct MoreMenu: View {
                     } label: {
                         menuLabel(symbol: "arrow.clockwise", title: "重新解析")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("sheet.more.retry")
 
                     // FR-PLAY-017：不感兴趣只在心动模式（且当前有曲）出现；其余模式菜单保持原样。
@@ -87,7 +87,7 @@ struct MoreMenu: View {
                             menuLabel(symbol: "hand.thumbsdown",
                                       title: HeartbeatCopy.moreMenuDislike)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("sheet.more.dislike")
                     }
                 }
@@ -114,7 +114,7 @@ struct MoreMenu: View {
                     .font(Typography.caption)
                     .foregroundStyle(Palette.accent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sheet.more.close")
         }
     }

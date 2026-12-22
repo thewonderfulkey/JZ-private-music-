@@ -132,7 +132,7 @@ extension ImportEngine {
                                 claimedPaths: Set<String>, usedTrackIDs: Set<String>,
                                 base: URL) async -> FileOutcome {
         let fileName = item.originalName
-        let sourcePath = item.url.standardizedFileURL.path
+        let sourcePath = canonicalPath(item.url)
         guard !claimedPaths.contains(sourcePath) else { return .duplicate }
         let localPath = libraryRelativePath(item.url, base: base)
         guard await files.exists(at: localPath) else {
@@ -226,5 +226,190 @@ extension ImportEngine {
         case .fileMissing: return (.storageFailed, "暂存文件不见了")
         default: return (.storageFailed, nil)
         }
+    }
+}
+
+// MARK: - 选择器分类 / 统一批量（无数量截断）
+
+extension ImportEngine {
+    /// 选择器 URL 唯一入口：按库目录扫描结果分类（库内 → 就地认领；库外 → 暂存复制），
+    /// 再与 App 内认领共用 `runBatch` 的同一套处理/进度/报告；分类只认 `LocalImportSourceing`
+    /// 的库目录口径，不在引擎里写第二份路径规则。
+    func performPickedImport(_ urls: [URL]) async -> ImportReport {
+        let existing = await records.records()
+        let base = await files.baseDirectoryURL()
+        let extra = await extraLibraryDirectory(base: base)
+        let library = await source.appFolderAudioFiles(extraDirectory: extra)
+        var inPlaceByPath: [String: LocalImportCandidate] = [:]
+        for candidate in library {
+            inPlaceByPath[canonicalPath(candidate.url)] = candidate
+        }
+        var inPlace: [LocalImportCandidate] = []
+        var external: [URL] = []
+        var seen = Set<String>()
+        for url in urls {
+            let key = canonicalPath(url)
+            guard seen.insert(key).inserted else { continue }
+            if let candidate = inPlaceByPath[key] {
+                inPlace.append(candidate)
+            } else {
+                external.append(url)
+            }
+        }
+        await record("import.classify total=\(urls.count) inPlace=\(inPlace.count) external=\(external.count)")
+        return await runBatch(inPlace: inPlace, externalURLs: external, existing: existing, base: base)
+    }
+
+    /// App 内已有音乐认领：同样一次处理全部，无数量截断。
+    func performClaim(_ candidates: [LocalImportCandidate]) async -> ImportReport {
+        let existing = await records.records()
+        let base = await files.baseDirectoryURL()
+        return await runBatch(inPlace: candidates, externalURLs: [], existing: existing, base: base)
+    }
+
+    /// 一批导入的唯一循环：校验/暂存得到同构条目，逐首处理、按首发进度、最后一次入库。
+    /// 失败逐首隔离；取消立即停（已处理的保留，外部暂存由 clearStagingArea 清掉）；
+    /// 回滚只删本轮新建（`PendingDraft.cleanupPaths`），in-place 源文件永不删除。
+    func runBatch(inPlace: [LocalImportCandidate], externalURLs: [URL],
+                  existing: [DownloadItem], base: URL) async -> ImportReport {
+        var claimedPaths = Set<String>()
+        for item in existing {
+            if let localPath = item.localPath {
+                claimedPaths.insert(canonicalPath(resolvedPath(localPath, base: base)))
+            }
+        }
+        var known = existing
+        var usedTrackIDs = Set(existing.map(\.track.id.key))
+
+        var initialFailures: [ImportFailure] = []
+        var filesToProcess: [AcquiredFile] = []
+        var seen = Set<String>()
+        for candidate in inPlace {
+            let path = canonicalPath(candidate.url)
+            guard seen.insert(path).inserted else { continue }
+            // 已认领路径也留在批内：processInPlace 第一步直接判重（不读标签、不写盘），
+            // 选择器全选（含已认领）时报告明确显示「跳过重复」，不静默丢。
+            guard !claimedPaths.contains(path) else {
+                filesToProcess.append(AcquiredFile(url: candidate.url, originalName: candidate.fileName,
+                                                   bytes: candidate.bytes, container: candidate.container,
+                                                   ownership: .inPlace, origin: .appFolder))
+                continue
+            }
+            guard LocalLibraryPolicies.Import.container(forFileName: candidate.fileName) != nil else {
+                initialFailures.append(ImportFailure(fileName: candidate.fileName, reason: .unsupportedType,
+                                                     detail: LocalLibraryPolicies.Import.unsupportedDetail(forFileName: candidate.fileName)))
+                continue
+            }
+            guard candidate.bytes > 0 else {
+                initialFailures.append(ImportFailure(fileName: candidate.fileName, reason: .unreadable,
+                                                     detail: "文件是空的"))
+                continue
+            }
+            guard candidate.bytes <= LocalLibraryPolicies.Import.maxFileBytes else {
+                initialFailures.append(ImportFailure(fileName: candidate.fileName, reason: .tooLarge,
+                                                     detail: "超过 200MB"))
+                continue
+            }
+            filesToProcess.append(AcquiredFile(url: candidate.url, originalName: candidate.fileName,
+                                               bytes: candidate.bytes, container: candidate.container,
+                                               ownership: .inPlace, origin: .appFolder))
+        }
+
+        var acquiredMissed = 0
+        var acquiredAborted = false
+        let hasExternal = !externalURLs.isEmpty
+        if hasExternal {
+            await record("import.acquire.start \(externalURLs.count)")
+            let acquired = await source.acquire(externalURLs, onProgress: { [weak self] progress in
+                await self?.emit(progress)
+            }, isCancelled: { [weak self] in
+                await self?.isCancelled() ?? true
+            })
+            acquiredMissed = acquired.missedCount
+            acquiredAborted = acquired.abortedEarly
+            await record("import.acquire.done files=\(acquired.files.count) fail=\(acquired.failures.count) missed=\(acquired.missedCount) early=\(acquired.abortedEarly)")
+            initialFailures.append(contentsOf: acquired.failures)
+            filesToProcess.append(contentsOf: acquired.files)
+        }
+
+        let total = initialFailures.count + filesToProcess.count
+        var failures = initialFailures
+        for failure in initialFailures {
+            await record("import.fail \(failure.fileName) \(failure.reason.rawValue) \(failure.detail ?? "")")
+        }
+        var finished = initialFailures.count
+        if total > 0 {
+            emit(ImportProgress(phase: .importing, finished: finished, total: total))
+        }
+
+        var taken = Set(existing.compactMap(\.fileName))
+        if hasExternal {
+            let extra = await extraLibraryDirectory(base: base)
+            let diskNames = await source.existingLibraryFileNames(extraDirectory: extra)
+            taken.formUnion(diskNames)
+        }
+
+        var pending: [PendingDraft] = []
+        var duplicateNames: [String] = []
+        var cancelled = false
+        for item in filesToProcess {
+            if cancelRequested {
+                cancelled = true
+                break
+            }
+            let outcome: FileOutcome
+            switch item.ownership {
+            case .inPlace:
+                outcome = await processInPlace(item, existing: known, claimedPaths: claimedPaths,
+                                               usedTrackIDs: usedTrackIDs, base: base)
+            case .externalStaged:
+                outcome = await processExternal(item, existing: known, usedNames: taken)
+            }
+            switch outcome {
+            case .imported(let draft):
+                pending.append(draft)
+                if item.ownership == .inPlace {
+                    claimedPaths.insert(canonicalPath(item.url))
+                } else {
+                    taken.insert(draft.draft.fileName)
+                }
+                usedTrackIDs.insert(draft.draft.track.id.key)
+                known.append(Self.recordProjection(for: draft.draft))
+            case .duplicate:
+                duplicateNames.append(item.originalName)
+            case .failed(let reason, let detail):
+                failures.append(ImportFailure(fileName: item.originalName, reason: reason, detail: detail))
+                await record("import.fail \(item.originalName) \(reason.rawValue) \(detail ?? "")")
+            case .cancelled:
+                cancelled = true
+            }
+            finished += 1
+            emit(ImportProgress(phase: .importing, finished: finished, total: total,
+                                currentFileName: item.originalName))
+            if cancelled { break }
+        }
+        if cancelRequested { cancelled = true }
+
+        let (ids, insertFailures) = await commit(pending)
+        failures.append(contentsOf: insertFailures)
+        if hasExternal {
+            await source.clearStagingArea()
+        }
+        let report = ImportReport(importedIDs: ids, duplicates: duplicateNames,
+                                  failures: failures, cancelled: cancelled,
+                                  missedCount: acquiredMissed,
+                                  abortedEarly: acquiredAborted,
+                                  overflowCount: 0)
+        await record("import.done imported=\(ids.count) dup=\(duplicateNames.count) fail=\(failures.count) cancelled=\(cancelled) missed=\(acquiredMissed) overflow=0")
+        return report
+    }
+
+    /// 路径比较统一口径：解析符号链接（`/var` ↔ `/private/var`）后再比，避免同一文件被认成两份。
+    func canonicalPath(_ url: URL) -> String {
+        url.resolvingSymlinksInPath().standardizedFileURL.path
+    }
+
+    func canonicalPath(_ path: String) -> String {
+        canonicalPath(URL(fileURLWithPath: path))
     }
 }

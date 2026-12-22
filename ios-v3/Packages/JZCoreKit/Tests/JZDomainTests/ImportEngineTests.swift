@@ -78,7 +78,7 @@ private actor ImportFakeSource: LocalImportSourceing {
                 files.append(file)
             } else {
                 failures.append(ImportFailure(fileName: url.lastPathComponent, reason: .tempExpired,
-                                              detail: "系统临时副本已不存在"))
+                                              detail: "选中的文件已不在原位置"))
             }
         }
         await onProgress(ImportProgress(phase: .acquiring, finished: urls.count,
@@ -440,7 +440,7 @@ final class ImportEngineTests: XCTestCase {
         await world.tags.setFacts(importFacts(title: "好"), forFile: "ok.mp3")
         await world.source.setAcquireFailure(bad, reason: .unsupportedType, detail: "不支持的扩展名 .lexClip")
         await world.source.setAcquireFailure(huge, reason: .tooLarge, detail: "超过 200MB")
-        await world.source.setAcquireFailure(expired, reason: .tempExpired, detail: "系统临时副本已不存在")
+        await world.source.setAcquireFailure(expired, reason: .tempExpired, detail: "选中的文件已不在原位置")
 
         let report = await world.engine.importFiles([ok, bad, huge, expired])
         let logEvents = world.log.events
@@ -450,13 +450,13 @@ final class ImportEngineTests: XCTestCase {
         XCTAssertEqual(Set(report.failures.map(\.reason)), [.unsupportedType, .tooLarge, .tempExpired])
         XCTAssertEqual(report.failureGroups.count, 3)
         XCTAssertTrue(report.summary.contains("导入 1 首"))
-        XCTAssertTrue(report.summary.contains("临时副本过期 1 首"))
+        XCTAssertTrue(report.summary.contains("文件已不在原位置 1 首"))
         XCTAssertTrue(logEvents.contains { $0.contains("import.fail bad.mp3 unsupportedType") })
         XCTAssertTrue(logEvents.contains { $0.contains("import.fail expired.mp3 tempExpired") })
         XCTAssertTrue(logEvents.contains { $0.contains("import.acquire.done") })
     }
 
-    func testMissedAndOverflowAreSeparateFromStorageFailures() async throws {
+    func testMissedStaysSeparateFromStorageFailuresAndBatchIsNotCapped() async throws {
         let world = ImportTestHarness()
         await world.source.setMissed(3, abortedEarly: true)
         let urls = (1...205).map { importURL("f\($0).mp3") }
@@ -464,16 +464,15 @@ final class ImportEngineTests: XCTestCase {
         let report = await world.engine.importFiles(urls)
         let acquireCalls = await world.source.acquireCalls
 
-        XCTAssertEqual(acquireCalls.first?.count, 200, "只抢前 200 首")
-        XCTAssertEqual(report.overflowCount, 5)
+        XCTAssertEqual(acquireCalls.first?.count, 205, "不再按 200 首截断")
+        XCTAssertEqual(report.overflowCount, 0, "无硬上限就不报溢出")
         XCTAssertEqual(report.missedCount, 3)
         XCTAssertTrue(report.abortedEarly)
-        XCTAssertEqual(report.failures.count, 0, "没赶上/超限不应伪装成 storageFailed")
-        XCTAssertTrue(report.summary.contains("临时副本过期 3 首"))
-        XCTAssertTrue(report.summary.contains("超出上限 5 首"))
+        XCTAssertEqual(report.failures.count, 0, "没赶上不应伪装成 storageFailed")
+        XCTAssertTrue(report.summary.contains("未处理 3 首"))
+        XCTAssertFalse(report.summary.contains("超出上限"))
         XCTAssertNotNil(report.missedNotice)
-        XCTAssertNotNil(report.overflowNotice)
-        XCTAssertTrue(report.overflowNotice?.contains("多出的 5 首") == true)
+        XCTAssertNil(report.overflowNotice)
     }
 
     // MARK: 命名安全：盘上/冲突不覆盖
@@ -722,6 +721,7 @@ final class ImportEngineTests: XCTestCase {
 
         XCTAssertEqual(first.importedCount, 1)
         XCTAssertEqual(second.importedCount, 0)
+        XCTAssertEqual(second.duplicates, [name], "已认领路径按重复跳过")
         XCTAssertEqual(insertBatches.count, 1, "第二次不应再批量写记录")
         XCTAssertTrue(second.failures.isEmpty)
         XCTAssertEqual(records.count, 1)
@@ -848,6 +848,189 @@ final class ImportEngineTests: XCTestCase {
         XCTAssertEqual(extraQueries.last ?? nil, custom)
         XCTAssertEqual(nameQueries.last ?? nil, custom)
     }
+
+    // MARK: 选择器 URL 分类 / 大批量 / 取消（一次性导入全部）
+
+    /// 库目录内的选择器 URL：就地认领，不复制、不进暂存、不删源。
+    func testPickedLibraryURLIsClaimedInPlaceWithoutCopy() async throws {
+        let world = ImportTestHarness()
+        let name = "旧歌.mp3"
+        await world.files.seed("Download/Music/\(name)", data: Data("AUDIO".utf8))
+        await world.tags.setFacts(importFacts(title: "旧歌", artist: "旧歌手", album: "旧专辑",
+                                              duration: 120, container: .mp3), forFile: name)
+        let candidate = inPlaceCandidate(name)
+        await world.source.setCandidates([candidate])
+
+        let report = await world.engine.importFiles([candidate.url])
+        let acquireCalls = await world.source.acquireCalls
+        let adopted = await world.files.adoptedPaths
+        let removed = await world.files.removedPaths
+        let records = await world.records.items
+        let sourceData = await world.files.data(at: "Download/Music/\(name)")
+
+        XCTAssertEqual(report.importedCount, 1)
+        XCTAssertTrue(acquireCalls.isEmpty, "库内 URL 不得走 acquire/staging")
+        XCTAssertTrue(adopted.isEmpty, "库内 URL 不得复制/移动")
+        XCTAssertTrue(removed.isEmpty, "库内 URL 不得删源")
+        XCTAssertEqual(sourceData, Data("AUDIO".utf8))
+        XCTAssertEqual(records.first?.fileName, name)
+        XCTAssertEqual(records.first?.localPath, "Download/Music/\(name)")
+        XCTAssertEqual(report.overflowCount, 0)
+    }
+
+    /// 同一次选择混合库内/库外：库内就地认领、只把库外 URL 送进暂存复制，同一份报告。
+    func testPickedURLsClassifyLibraryInternalAndExternalThenProcessBoth() async throws {
+        let world = ImportTestHarness()
+        let insideName = "旧歌.mp3"
+        await world.files.seed("Download/Music/\(insideName)", data: Data("AUDIO".utf8))
+        await world.tags.setFacts(importFacts(title: "旧歌", artist: "旧歌手", duration: 120),
+                                  forFile: insideName)
+        let inside = inPlaceCandidate(insideName)
+        await world.source.setCandidates([inside])
+
+        let external = importURL("外面.mp3")
+        await world.source.setStaged(external, bytes: 10, container: .mp3)
+        await world.tags.setFacts(importFacts(title: "外面", artist: "外歌手", duration: 100),
+                                  forFile: "外面.mp3")
+
+        let report = await world.engine.importFiles([inside.url, external])
+        let acquireCalls = await world.source.acquireCalls
+        let records = await world.records.items
+        let insideData = await world.files.data(at: "Download/Music/\(insideName)")
+        let adopted = await world.files.adoptedPaths
+        let clearCalls = await world.source.clearCalls
+
+        XCTAssertEqual(report.importedCount, 2)
+        XCTAssertEqual(acquireCalls, [[external]], "只把库外 URL 送进暂存")
+        XCTAssertTrue(adopted.contains("Download/Music/外歌手 - 外面.mp3"))
+        XCTAssertFalse(adopted.contains("Download/Music/\(insideName)"), "库内文件不得复制")
+        XCTAssertEqual(insideData, Data("AUDIO".utf8))
+        XCTAssertEqual(Set(records.compactMap(\.localPath)),
+                       ["Download/Music/\(insideName)", "Download/Music/外歌手 - 外面.mp3"])
+        XCTAssertEqual(clearCalls, 1)
+    }
+
+    /// 选择器全选（含已认领）：已认领库内文件按重复跳过，不能被当成库外文件再复制一份。
+    func testPickedAlreadyClaimedLibraryFileIsSkippedWithoutStaging() async throws {
+        let world = ImportTestHarness()
+        let name = "旧歌.mp3"
+        await world.files.seed("Download/Music/\(name)", data: Data("AUDIO".utf8))
+        await world.records.seed(localRecord(fileName: name, localPath: "Download/Music/\(name)"))
+        let candidate = inPlaceCandidate(name)
+        await world.source.setCandidates([candidate])
+
+        let report = await world.engine.importFiles([candidate.url])
+        let acquireCalls = await world.source.acquireCalls
+        let insertBatches = await world.records.insertBatches
+        let removed = await world.files.removedPaths
+        let records = await world.records.items
+
+        XCTAssertEqual(report.importedCount, 0)
+        XCTAssertEqual(report.duplicates, [name])
+        XCTAssertTrue(report.summary.contains("跳过重复 1 首"))
+        XCTAssertTrue(report.failures.isEmpty)
+        XCTAssertTrue(acquireCalls.isEmpty, "已认领的库内文件不得被当成外部文件复制")
+        XCTAssertTrue(insertBatches.isEmpty)
+        XCTAssertTrue(removed.isEmpty)
+        XCTAssertEqual(records.count, 1)
+    }
+
+    /// 一次选择 250 个库内文件：全部进列表、无 200 截断/overflow，进度总数与逐首更新正确。
+    func testPickedBatchOverOldLimitImportsAllAndProgressReachesFullTotal() async throws {
+        let world = ImportTestHarness()
+        let count = 250
+        let candidates = (1...count).map { inPlaceCandidate("f\($0).mp3") }
+        for candidate in candidates {
+            await world.files.seed("Download/Music/\(candidate.fileName)", data: Data("AUDIO".utf8))
+        }
+        await world.source.setCandidates(candidates)
+
+        let stream = await world.engine.progress()
+        let collector = Task { () -> [ImportProgress] in
+            var events: [ImportProgress] = []
+            for await progress in stream {
+                events.append(progress)
+                if progress.phase == .importing, progress.total == count, progress.finished == count { break }
+            }
+            return events
+        }
+        let report = await world.engine.importFiles(candidates.map(\.url))
+        let events = await collector.value
+        let records = await world.records.items
+        let acquireCalls = await world.source.acquireCalls
+        let removed = await world.files.removedPaths
+
+        XCTAssertEqual(report.importedCount, count)
+        XCTAssertEqual(records.count, count)
+        XCTAssertTrue(report.summary.contains("导入 250 首"))
+        XCTAssertTrue(report.failures.isEmpty)
+        XCTAssertTrue(report.duplicates.isEmpty)
+        XCTAssertEqual(report.overflowCount, 0)
+        XCTAssertNil(report.overflowNotice)
+        XCTAssertTrue(acquireCalls.isEmpty)
+        XCTAssertTrue(removed.isEmpty)
+        XCTAssertEqual(events.last?.phase, .importing)
+        XCTAssertEqual(events.last?.total, count)
+        XCTAssertEqual(events.last?.finished, count)
+        XCTAssertEqual(events.filter { $0.phase == .importing }.count, count + 1,
+                       "初始 0/N + 每首一条进度")
+    }
+
+    /// 一次选择 250 个库外文件：全部暂存并导入，无 200 截断/overflow。
+    func testExternalBatchOverOldLimitImportsAllWithoutOverflow() async throws {
+        let world = ImportTestHarness()
+        let urls = (1...250).map { importURL("e\($0).mp3") }
+        for url in urls {
+            await world.source.setStaged(url, bytes: 10, container: .mp3)
+        }
+        await world.source.setCandidates([])
+
+        let report = await world.engine.importFiles(urls)
+        let acquireCalls = await world.source.acquireCalls
+        let records = await world.records.items
+        let clearCalls = await world.source.clearCalls
+
+        XCTAssertEqual(report.importedCount, 250)
+        XCTAssertEqual(records.count, 250)
+        XCTAssertEqual(acquireCalls, [urls])
+        XCTAssertEqual(report.overflowCount, 0)
+        XCTAssertNil(report.overflowNotice)
+        XCTAssertTrue(report.failures.isEmpty)
+        XCTAssertEqual(clearCalls, 1)
+    }
+
+    /// 就地认领中途取消：第一首保留，第二首停、后续不再读，源文件全部原样保留。
+    func testInPlaceCancelOnSecondFileKeepsFirstAndStopsRemaining() async throws {
+        let world = ImportTestHarness()
+        let names = ["a.mp3", "b.mp3", "c.mp3"]
+        var candidates: [LocalImportCandidate] = []
+        for name in names {
+            await world.files.seed("Download/Music/\(name)", data: Data("AUDIO".utf8))
+            await world.tags.setFacts(importFacts(title: (name as NSString).deletingPathExtension,
+                                                  artist: "歌手"), forFile: name)
+            candidates.append(inPlaceCandidate(name))
+        }
+        let engine = world.engine
+        await world.tags.setOnRead { path in
+            if path.hasSuffix("/b.mp3") { await engine.cancelImport() }
+        }
+
+        let report = await engine.claimAppFolderFiles(candidates)
+        let records = await world.records.items
+        let readPaths = await world.tags.readPaths
+        let removed = await world.files.removedPaths
+        let bData = await world.files.data(at: "Download/Music/b.mp3")
+        let cData = await world.files.data(at: "Download/Music/c.mp3")
+
+        XCTAssertTrue(report.cancelled)
+        XCTAssertEqual(report.importedCount, 1)
+        XCTAssertEqual(records.count, 1)
+        XCTAssertEqual(records.first?.fileName, "a.mp3")
+        XCTAssertEqual(bData, Data("AUDIO".utf8))
+        XCTAssertEqual(cData, Data("AUDIO".utf8))
+        XCTAssertFalse(readPaths.contains { $0.hasSuffix("/c.mp3") }, "取消后不再读后续文件")
+        XCTAssertTrue(removed.isEmpty)
+    }
 }
 
 // MARK: - 规则/文案单测
@@ -868,9 +1051,8 @@ final class ImportPolicyTests: XCTestCase {
         }
     }
 
-    func testGrabRulesMatchOldR167() {
-        XCTAssertEqual(LocalLibraryPolicies.Import.grabBudgetSeconds, 40)
-        XCTAssertEqual(LocalLibraryPolicies.Import.consecutiveMissingAbort, 5)
+    func testFileErrorRulesAndSingleFileLimit() {
+        XCTAssertEqual(LocalLibraryPolicies.Import.maxFileBytes, 200 * 1024 * 1024)
         XCTAssertTrue(LocalLibraryPolicies.Import.isMissingFile(domain: "NSCocoaErrorDomain", code: 4))
         XCTAssertTrue(LocalLibraryPolicies.Import.isMissingFile(domain: "NSCocoaErrorDomain", code: 260))
         XCTAssertFalse(LocalLibraryPolicies.Import.isMissingFile(domain: "NSCocoaErrorDomain", code: 257))
@@ -922,7 +1104,8 @@ final class ImportPolicyTests: XCTestCase {
                                                     cancelled: false, missedCount: 1, overflowCount: 4)
         XCTAssertTrue(summary.contains("导入 2 首"))
         XCTAssertTrue(summary.contains("跳过重复 1 首"))
-        XCTAssertTrue(summary.contains("临时副本过期 2 首"))
+        XCTAssertTrue(summary.contains("文件已不在原位置 1 首"))
+        XCTAssertTrue(summary.contains("未处理 1 首"))
         XCTAssertTrue(summary.contains("超出上限 4 首"))
         XCTAssertTrue(summary.contains("失败 2 首"))
 

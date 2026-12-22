@@ -79,7 +79,7 @@ public struct RecentPlaysScreen: View {
                 .background(Palette.surface)
                 .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(tracks.isEmpty)
             .opacity(tracks.isEmpty ? 0.4 : 1)
             .accessibilityLabel("清空")

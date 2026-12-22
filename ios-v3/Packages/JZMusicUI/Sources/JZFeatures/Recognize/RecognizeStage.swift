@@ -47,7 +47,7 @@ struct RecognizeStage: View {
             Button(action: onTap) {
                 stageContent
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
             .accessibilityValue(phase.rawValue)

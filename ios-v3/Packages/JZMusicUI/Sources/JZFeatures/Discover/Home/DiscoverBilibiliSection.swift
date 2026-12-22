@@ -45,39 +45,33 @@ struct DiscoverHomeBilibiliSection: View {
             DiscoverPagedRows(count: shownItems.count,
                               rowHeight: DiscoverHomeMetrics.chartRowHeight,
                               pagerIdentifier: "discover.bilibili.pager") { index in
-                rowView(shownItems[index],
-                        track: shownTracks[index],
-                        isLast: index == shownItems.count - 1)
+                rowView(shownItems[index], track: shownTracks[index])
             }
         }
     }
 
     /// 行：rank 取官方 `item.rank`（不按 index 重算）+ 封面 + 歌名 + 歌手（原串逐字一致）+ 热度；
-    /// 点行 = 整列（当前展示 20 首）队列、当前项 = 点中行、`origin: .chart`（不重算官方 rank）。
-    private func rowView(_ item: BiliChartItem, track: DisplayedTrack, isLast: Bool) -> some View {
-        Button {
-            Task { await player.play(from: shownTracks, tapped: track.id, origin: .chart) }
-        } label: {
+    /// 点行 = 整列（当前展示 20 首）队列、当前项 = 点中行、`origin: .chart`（不重算官方 rank）；
+    /// 点击反馈走 `JZRowShell` 整行亮带，水平内边距放在内容内，亮带罩满整行宽。
+    private func rowView(_ item: BiliChartItem, track: DisplayedTrack) -> some View {
+        JZRowShell(
+            identifier: "discover.bilibili.row",
+            accessibilityLabel: DiscoverCopy.biliRowLabel(rank: item.rank,
+                                                          title: track.title,
+                                                          artist: track.artistLine,
+                                                          heat: item.heat),
+            delaysAction: true,
+            action: {
+                Task { await player.play(from: shownTracks, tapped: track.id, origin: .chart) }
+            }
+        ) {
             DiscoverHomeChartRow(rank: item.rank,
                                  track: track,
                                  trailingText: DiscoverCopy.biliHeatText(item.heat),
                                  showsAlbum: true)
+                .padding(.horizontal, Spacing.l)
+                .contentShape(Rectangle())
         }
-        // 旧版模块行整行 `.press`；B 站保留热度为右侧尾部（替代 play 三角）。
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier("discover.bilibili.row")
-        .accessibilityLabel(DiscoverCopy.biliRowLabel(rank: item.rank,
-                                                      title: track.title,
-                                                      artist: track.artistLine,
-                                                      heat: item.heat))
-        .padding(.horizontal, Spacing.l)
-        .overlay(alignment: .bottom) {
-            if !isLast {
-                Divider()
-                    .overlay(Palette.secondaryText.opacity(0.18))
-                    .padding(.horizontal, Spacing.l)
-                    .allowsHitTesting(false)
-            }
-        }
+        .frame(maxWidth: .infinity)
     }
 }

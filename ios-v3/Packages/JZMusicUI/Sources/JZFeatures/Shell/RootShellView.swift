@@ -279,7 +279,7 @@ public struct RootShellView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel("关闭提示")
             .accessibilityIdentifier("deeplink.notice.close")
         }

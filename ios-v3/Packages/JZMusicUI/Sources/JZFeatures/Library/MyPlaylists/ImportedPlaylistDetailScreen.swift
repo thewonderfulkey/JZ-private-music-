@@ -151,7 +151,7 @@ public struct ImportedPlaylistDetailScreen: View {
                     .background(Capsule().fill(Palette.accent))
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("myPlaylistDetail.missing.import")
         }
         .padding(.horizontal, Spacing.l)

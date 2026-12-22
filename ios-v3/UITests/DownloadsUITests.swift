@@ -34,16 +34,18 @@ final class DownloadsUITests: XCTestCase {
         }
     }
 
-    // MARK: - U55：大标题「下载」+ 96 渐变头图「我的下载」+ 摘要 + 歌手胶囊
+    // MARK: - 系统大标题「下载」+ 96 渐变头图「我的下载」+ 摘要 + 歌手胶囊
 
     func testHeaderShowsMyDownloadsBanner() {
         openDownloads()
+        // 大标题由系统 `.navigationTitle("下载")` 承担；`screen.downloads` 挂在可见的头图标题上。
+        let navBar = app.navigationBars["下载"]
+        let navTitle = app.staticTexts["下载"]
+        XCTAssertTrue(navBar.waitForExistence(timeout: 6) || navTitle.waitForExistence(timeout: 6),
+                      "下载页缺少系统大标题「下载」")
         let title = app.staticTexts["screen.downloads"]
-        XCTAssertTrue(title.waitForExistence(timeout: 10), "下载页没有大标题 screen.downloads")
-        XCTAssertEqual(title.label, "下载", "大标题应为「下载」")
-        XCTAssertTrue(app.staticTexts["downloads.banner.title"].waitForExistence(timeout: 8),
-                      "头图没有「我的下载」")
-        XCTAssertEqual(app.staticTexts["downloads.banner.title"].label, "我的下载")
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "下载页没有头图标题 screen.downloads")
+        XCTAssertEqual(title.label, "我的下载", "头图标题应为「我的下载」")
         XCTAssertTrue(element("downloads.count").waitForExistence(timeout: 8), "头图没有首数")
         XCTAssertTrue(element("downloads.size").exists, "头图没有体积")
         XCTAssertTrue(app.buttons["downloads.playAll"].exists, "头图缺「播放全部」")
@@ -56,6 +58,19 @@ final class DownloadsUITests: XCTestCase {
         // G-3：非空态也要有可见导入入口（不再只藏在右上角「⋯」）。
         XCTAssertTrue(app.buttons["downloads.importEntry"].exists, "非空态缺可见「导入」入口")
         XCTAssertTrue(app.buttons["downloads.artistChip.all"].exists, "缺「全部」歌手胶囊")
+    }
+
+    // MARK: - 页头随列表滚走（大标题自动折叠，页头不再固定占上半屏）
+
+    func testHeaderScrollsAwayWithList() {
+        openDownloads()
+        let playAll = app.buttons["downloads.playAll"]
+        XCTAssertTrue(playAll.waitForExistence(timeout: 10), "头图缺「播放全部」")
+        for _ in 0..<3 { dragList(up: true, distance: 260) }
+        XCTAssertTrue(waitUntil(timeout: 6) { !playAll.isHittable },
+                      "上滑后页头（我的下载 / 播放全部 / 歌手条）没有随列表滚走")
+        XCTAssertTrue(element("downloads.row").waitForExistence(timeout: 5),
+                      "页头滚走后列表行不可见")
     }
 
     // MARK: - G-3：空态「导入本地音乐」主按钮 → ImportSheet
@@ -148,6 +163,8 @@ final class DownloadsUITests: XCTestCase {
                       "选周杰伦后不该还有 The Beatles 的 Yesterday")
         XCTAssertTrue(waitUntil(timeout: 6) { jay.isSelected }, "歌手胶囊选中后没有选中态")
 
+        // 页头（歌手胶囊条）已随列表滚走：先回顶再改筛选。
+        for _ in 0..<8 { dragList(up: false, distance: 240) }
         attempts = 0
         while !(all.exists && all.isHittable) && attempts < 6 {
             jay.swipeRight()
@@ -176,8 +193,15 @@ final class DownloadsUITests: XCTestCase {
                           "搜 yest 后不该出现：\(other)")
         }
 
+        // 旧版排布：歌手胶囊之后才是「全部歌手」菜单，横向滑到它再点。
         let filter = app.buttons["downloads.artistFilter"]
-        XCTAssertTrue(filter.waitForExistence(timeout: 5), "没有歌手筛选")
+        var filterAttempts = 0
+        while !(filter.exists && filter.isHittable) && filterAttempts < 6 {
+            app.buttons["downloads.artistChip.all"].swipeLeft()
+            filterAttempts += 1
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
+        XCTAssertTrue(filter.exists && filter.isHittable, "没有歌手筛选")
         filter.tap()
         let jay = app.buttons["downloads.artist.周杰伦"].firstMatch
         XCTAssertTrue(jay.waitForExistence(timeout: 5), "歌手筛选里没有周杰伦")

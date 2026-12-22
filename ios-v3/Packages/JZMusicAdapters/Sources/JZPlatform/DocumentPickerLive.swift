@@ -7,10 +7,10 @@ import JZDomain
 /// 系统文件选择器（`FilePicking` 唯一实现，M8-6 T4）。
 ///
 /// 旧版 v2.4.43 的 SwiftUI `.fileImporter` 与 v3 12-21 录屏都复现「打开按钮按下但选择器不收起/无回调」；
-/// 旧版最终验证可用的是 UIKit `UIDocumentPickerViewController(forOpeningContentTypes:asCopy: true)`
-/// 从顶层视图控制器模态呈现（v2.4.46 引入、v2.4.49 老板确认、v2.4.51 批量 664 首走它）。
-/// 因此这里只保留这一种实现：
-/// - `asCopy: true`：由系统把选中文件复制成 App 自有临时副本，不依赖就地 security-scope 握手；
+/// 旧版最终验证可用的是 UIKit `UIDocumentPickerViewController` 从顶层视图控制器模态呈现。
+/// 这里用 `asCopy: false`：系统立刻回调选中的 security-scoped 原始 URL，不再先把全部选中文件
+/// 复制成 7GB 临时副本（asCopy:true 在 887 首/约 7GB 时转圈约 36s 后被系统收起，didPick 不回调）。
+/// 库目录内的 URL 由导入引擎统一分类后就地认领；库外文件由 `LocalImportSourceLive` 在 scope 内逐首复制进 staging。
 /// - 顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
 /// - 多选 + 显示扩展名；只允许 `LocalLibraryPolicies.Import.supportedExtensions` 推导出的 UTType（不再用 `.item`）；
 /// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
@@ -33,7 +33,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
             return .failed(.unknown("import-picker-no-presenter"))
         }
         let controller = UIDocumentPickerViewController(forOpeningContentTypes: Self.audioContentTypes(),
-                                                        asCopy: true)
+                                                        asCopy: false)
         controller.allowsMultipleSelection = true
         controller.shouldShowFileExtensions = true
         controller.delegate = self
@@ -87,9 +87,12 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     public func documentPicker(_ controller: UIDocumentPickerViewController,
                                didPickDocumentsAt urls: [URL]) {
         guard !finished else { return }
+        // 先落定 picked 再程序化 dismiss：asCopy:false 的选择回调先到，
+        // 且程序化 dismiss 不触发 presentationControllerDidDismiss（只有交互下滑才触发），
+        // 不会出现「系统收起 sheet → 记 cancelled → 稍后 didPick 被吞」。
         Task { await importLog.record("picker.callback \(urls.count)") }
-        controller.dismiss(animated: true)
         finish(.picked(urls))
+        controller.dismiss(animated: true)
     }
 
     public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
@@ -98,7 +101,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
         finish(.cancelled)
     }
 
-    /// 用户下滑/点外部关闭选择器：按取消处理（不弹错、不导入）。
+    /// 用户下滑/交互关闭选择器（程序化关闭不走这里）：按取消处理（不弹错、不导入）。
     public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         guard !finished else { return }
         Task { await importLog.record("picker.dismissed") }

@@ -4,20 +4,28 @@ import JZCore
 import JZUI
 
 /// 居中歌词滚动区（C8 / P10-A）：
-/// - `ScrollViewReader + ScrollView + LazyVStack(spacing: 16)`；每行整行可点（`player.lyricLine.N`，seek 由行内回调触发）；
-/// - 自动跟随：`manual == false` 时 `currentLyricIndex` 变化 → 居中滚到当前行（Reduce Motion 无动画）；
-/// - 手动浏览：拖动或点行置 `manual = true` 并重置 `autoReturnSeconds` 定时；到点自动回当前并隐藏「回到当前」；
-/// - 左上/下渐隐（12%），上下留白让任意一行都能居中；「回到当前」`player.lyrics.back`。
+/// - `ScrollViewReader + ScrollView + LazyVStack(spacing: 16)`；行命中区只认文字（`player.lyricLine.N`），
+///   聚焦行高亮并显示时间（`player.lyricTime.N`）；
+/// - 自动跟随：`manual == false` 时 `currentLyricIndex` 变化 → 居中滚到当前行（Reduce Motion 无动画），不聚焦；
+/// - 手动浏览：拖动置 `manual = true`，停稳后取居中行作 focused；点非 focused 行先聚焦（不 seek），
+///   点 focused 行才 seek；滚动结束后冷却窗口内的触摸视为「刹车」；停留 `autoReturnSeconds` 自动回当前；
+/// - seek（进度条 / 歌词行）由 `PlayerModel.seekRevision` 触发，退出预览并滚回当前行；
+/// - 空白区域单击回封面；左上/下渐隐（12%），上下留白让任意一行都能居中；「回到当前」`player.lyrics.back`。
 @MainActor
 struct LyricsList: View {
     private let model: PlayerModel
-    /// P7：双击歌词空白背景 = 回封面（旧版 `LyricsPane` 的 `Color.clear.contentShape + onTapGesture(count: 2)`）。
+    /// P7：歌词空白背景单击 = 回封面（保留 `PlayerScreen` 背景双击）。
     private let onReturnToCover: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var manual = false
+    @State private var focusedIndex: Int?
+    @State private var centeredIndex: Int?
+    @State private var isDragging = false
     @State private var autoReturnTask: Task<Void, Never>?
+    @State private var focusSettleTask: Task<Void, Never>?
+    @State private var lastScrollEnd = Date.distantPast
 
     init(model: PlayerModel, onReturnToCover: @escaping () -> Void = {}) {
         self.model = model
@@ -28,8 +36,10 @@ struct LyricsList: View {
 
     var body: some View {
         GeometryReader { geo in
+            let focusCenterY = geo.size.height / 2 - CGFloat(l.centerOffset)
             ScrollViewReader { proxy in
                 ZStack(alignment: .bottom) {
+                    blankTapLayer
                     lyricScroll(proxy: proxy, viewportHeight: geo.size.height)
                     if manual {
                         backButton(proxy: proxy)
@@ -37,20 +47,39 @@ struct LyricsList: View {
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                 }
+                .coordinateSpace(name: PlayerLayout.lyricViewportCoordinateSpace)
                 .animation(reduceMotion ? nil : .easeInOut(duration: MotionPolicies.coverFadeSeconds),
                            value: manual)
+                .onPreferenceChange(LyricRowCenterPreferenceKey.self) { centers in
+                    let nearest = centers.min {
+                        abs($0.value - focusCenterY) < abs($1.value - focusCenterY)
+                    }?.key
+                    Task { @MainActor in
+                        applyCenteredIndex(nearest)
+                    }
+                }
                 .task(id: model.lyricLines.count) {
                     await initialScroll(proxy: proxy)
                 }
                 .onChange(of: model.currentLyricIndex) { _, index in
                     guard !manual else { return }
+                    focusedIndex = nil
                     scroll(proxy: proxy, to: index, animated: !reduceMotion)
                 }
                 .onChange(of: model.current?.id) { _, _ in
                     resetBrowse()
                 }
+                .onChange(of: model.seekRevision) { _, _ in
+                    resetBrowse()
+                    scrollToCurrent(proxy: proxy, animated: !reduceMotion)
+                }
+                .onChange(of: model.lyricLines.count) { _, count in
+                    if let focus = focusedIndex, focus >= count { focusedIndex = nil }
+                    if let centered = centeredIndex, centered >= count { centeredIndex = nil }
+                }
                 .onDisappear {
                     cancelAutoReturn()
+                    cancelFocusSettle()
                 }
             }
         }
@@ -69,6 +98,7 @@ struct LyricsList: View {
                                  index: index,
                                  line: line,
                                  isCurrent: index == model.currentLyricIndex,
+                                 isFocused: isFocused(index),
                                  lineCount: model.lyricLines.count,
                                  onTap: { tapLine(index, line, proxy: proxy) })
                         .id(index)
@@ -77,11 +107,8 @@ struct LyricsList: View {
             .padding(.horizontal, CGFloat(l.horizontalPadding))
             .padding(.vertical, verticalPad)
             .frame(maxWidth: .infinity)
-            .background(
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture(count: 2) { onReturnToCover() }
-            )
+            .frame(minHeight: viewportHeight, alignment: .top)
+            .background(lyricBlankTapArea)
         }
         .scrollIndicators(.hidden)
         .mask(lyricFade)
@@ -100,24 +127,95 @@ struct LyricsList: View {
             endPoint: .bottom)
     }
 
-    // MARK: - 手动浏览 / 自动回当前
+    // MARK: - 空白区回封面
+
+    /// 遮罩外的整块兜底（渐隐区/边距/行间距）；点空白单击回封面，纵向拖动仍归 ScrollView。
+    private var blankTapLayer: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .onTapGesture { tapBlankArea() }
+            .accessibilityHidden(true)
+    }
+
+    private var lyricBlankTapArea: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .onTapGesture { tapBlankArea() }
+            .accessibilityHidden(true)
+    }
+
+    private var isTapCoolingDown: Bool {
+        Date().timeIntervalSince(lastScrollEnd) < MotionPolicies.lyricTapCooldownAfterScrollSeconds
+    }
+
+    private func tapBlankArea() {
+        guard !isTapCoolingDown else { return }
+        onReturnToCover()
+    }
+
+    // MARK: - 手动浏览 / 聚焦预览 / 自动回当前
+
+    private func isFocused(_ index: Int) -> Bool {
+        focusedIndex == index
+    }
 
     private func browseGesture(proxy: ScrollViewProxy) -> some Gesture {
         DragGesture(minimumDistance: PlayerLayout.lyricDragDistance)
             .onChanged { _ in
+                isDragging = true
                 if !manual { manual = true }
+                focusedIndex = nil
                 cancelAutoReturn()
+                cancelFocusSettle()
             }
             .onEnded { _ in
+                isDragging = false
+                lastScrollEnd = Date()
+                scheduleFocusSettle()
                 scheduleAutoReturn(proxy: proxy)
             }
     }
 
+    /// 用当前已载入状态更新滚动坐标（拖动中继续滚动只更新 `centeredIndex`）。
+    private func applyCenteredIndex(_ index: Int?) {
+        guard centeredIndex != index else { return }
+        centeredIndex = index
+        if manual && !isDragging {
+            scheduleFocusSettle()
+        }
+    }
+
+    /// 拖动 / 惯性滚动停稳后，把离中心最近的行设为 focused。
+    private func scheduleFocusSettle() {
+        cancelFocusSettle()
+        let wait = max(0, MotionPolicies.lyricFocusSettleSeconds)
+        focusSettleTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard !Task.isCancelled, manual, !isDragging else { return }
+            if let index = centeredIndex, index != model.currentLyricIndex {
+                focusedIndex = index
+            } else {
+                focusedIndex = nil
+            }
+        }
+    }
+
     private func tapLine(_ index: Int, _ line: LyricLine, proxy: ScrollViewProxy) {
+        guard !isTapCoolingDown else { return }
+        if focusedIndex == index {
+            cancelAutoReturn()
+            cancelFocusSettle()
+            manual = false
+            focusedIndex = nil
+            Haptics.lyricSeek()
+            Task { await model.seek(to: line.start) }
+            return
+        }
+        focusedIndex = index
         manual = true
-        Haptics.lyricSeek()
+        cancelAutoReturn()
+        cancelFocusSettle()
         scheduleAutoReturn(proxy: proxy)
-        Task { await model.seek(to: line.start) }
     }
 
     private func scheduleAutoReturn(proxy: ScrollViewProxy) {
@@ -127,6 +225,9 @@ struct LyricsList: View {
             try? await Task.sleep(nanoseconds: UInt64(dwell * 1_000_000_000))
             guard !Task.isCancelled else { return }
             manual = false
+            focusedIndex = nil
+            isDragging = false
+            cancelFocusSettle()
             scrollToCurrent(proxy: proxy, animated: !reduceMotion)
         }
     }
@@ -136,15 +237,26 @@ struct LyricsList: View {
         autoReturnTask = nil
     }
 
+    private func cancelFocusSettle() {
+        focusSettleTask?.cancel()
+        focusSettleTask = nil
+    }
+
     private func resetBrowse() {
         manual = false
+        focusedIndex = nil
+        isDragging = false
         cancelAutoReturn()
+        cancelFocusSettle()
     }
 
     private func backButton(proxy: ScrollViewProxy) -> some View {
         Button {
             manual = false
+            focusedIndex = nil
+            isDragging = false
             cancelAutoReturn()
+            cancelFocusSettle()
             scrollToCurrent(proxy: proxy, animated: !reduceMotion)
         } label: {
             HStack(spacing: Spacing.xs) {
@@ -173,6 +285,7 @@ struct LyricsList: View {
         await Task.yield()
         try? await Task.sleep(nanoseconds: PlayerLayout.initialScrollSettleNanos)
         guard !Task.isCancelled, !manual else { return }
+        focusedIndex = nil
         scrollToCurrent(proxy: proxy, animated: false)
     }
 

@@ -134,6 +134,21 @@ actor FakeAudio: AudioPlayerPort {
     private(set) var playing = false
     private(set) var seeks: [TimeInterval] = []
     private var currentDuration: TimeInterval = 0
+    private var holdsSeek = false
+    private var suspendedSeeks: [CheckedContinuation<Void, Never>] = []
+
+    /// 下一次 `seek` 是否挂起，模拟 AVPlayer 异步 seek（确定性注入在途窗口）。
+    func setSeekHold(_ hold: Bool) { holdsSeek = hold }
+
+    /// 已挂起、等待放行的 seek 数。
+    var heldSeekCount: Int { suspendedSeeks.count }
+
+    /// 放行所有挂起的 seek（先 `setSeekHold(false)` 可避免后续 seek 再挂起）。
+    func releaseHeldSeeks() {
+        let waiters = suspendedSeeks
+        suspendedSeeks.removeAll()
+        for waiter in waiters { waiter.resume() }
+    }
 
     init(log: FakeCallLog? = nil) { self.log = log }
 
@@ -176,6 +191,11 @@ actor FakeAudio: AudioPlayerPort {
     func seek(to position: TimeInterval) async {
         seeks.append(position)
         await log?.append("audio.seek")
+        if holdsSeek {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                suspendedSeeks.append(continuation)
+            }
+        }
     }
 
     func duration() async -> TimeInterval { currentDuration }

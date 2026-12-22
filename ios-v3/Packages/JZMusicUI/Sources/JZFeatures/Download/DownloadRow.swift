@@ -59,7 +59,7 @@ struct DownloadRow: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("downloads.row.select")
                 .accessibilityLabel(isSelected ? "已选中" : "未选中")
             }
@@ -236,7 +236,7 @@ struct DownloadRow: View {
                     onRetry()
                 }
                 .font(metaFont)
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .foregroundStyle(Palette.accent)
                 .accessibilityIdentifier("downloads.row.redownload")
             }
@@ -257,7 +257,7 @@ struct DownloadRow: View {
             } label: {
                 Text(FailureCopy.downloadCancel)
             }
-            .buttonStyle(.automatic)
+            .buttonStyle(.automatic) // gate-g33-ok 左滑系统按钮必须 .automatic，否则系统左滑不渲染（旧版同款）
             .accessibilityIdentifier("downloads.row.cancel")
         case .completed:
             Button(role: .destructive) {
@@ -265,7 +265,7 @@ struct DownloadRow: View {
             } label: {
                 Text(FailureCopy.downloadDelete)
             }
-            .buttonStyle(.automatic)
+            .buttonStyle(.automatic) // gate-g33-ok 左滑系统按钮必须 .automatic，否则系统左滑不渲染（旧版同款）
             .accessibilityIdentifier("downloads.row.delete")
         case .failed:
             Button {
@@ -273,7 +273,7 @@ struct DownloadRow: View {
             } label: {
                 Text(FailureCopy.downloadRetry)
             }
-            .buttonStyle(.automatic)
+            .buttonStyle(.automatic) // gate-g33-ok 左滑系统按钮必须 .automatic，否则系统左滑不渲染（旧版同款）
             .accessibilityIdentifier("downloads.row.retry")
         case .cancelled:
             EmptyView()

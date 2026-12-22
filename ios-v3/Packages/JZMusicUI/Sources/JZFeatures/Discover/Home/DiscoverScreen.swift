@@ -84,7 +84,7 @@ public struct DiscoverScreen: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityLabel(SleepCopy.openSidebarLabel)
                 .accessibilityIdentifier("discover.sidebar.button")
 
@@ -127,7 +127,7 @@ public struct DiscoverScreen: View {
             .clipShape(Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("search.entry")
     }
 

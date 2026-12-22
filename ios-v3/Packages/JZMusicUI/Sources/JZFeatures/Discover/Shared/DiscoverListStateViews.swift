@@ -96,7 +96,7 @@ public struct DiscoverListNoticeRow: View {
                 .frame(minHeight: DiscoverListMetrics.minimumHitSide)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("\(identifierPrefix).retry")
     }
 }

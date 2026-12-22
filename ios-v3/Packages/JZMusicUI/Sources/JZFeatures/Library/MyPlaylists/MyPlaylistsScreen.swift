@@ -15,6 +15,7 @@ public struct MyPlaylistsScreen: View {
     private let model: PlaylistImportModel
     private let player: PlayerModel
     private let favorites: FavoriteModel
+    @State private var openedPlaylist: ImportedPlaylistSummary?
 
     public init(model: PlaylistImportModel, player: PlayerModel, favorites: FavoriteModel) {
         self.model = model
@@ -29,17 +30,12 @@ public struct MyPlaylistsScreen: View {
                     emptyState
                 } else {
                     ForEach(model.summaries) { summary in
-                        NavigationLink {
-                            ImportedPlaylistDetailScreen(playlistID: summary.id,
-                                                         model: model,
-                                                         player: player,
-                                                         favorites: favorites)
-                        } label: {
+                        JZRowShell(identifier: "myPlaylists.row",
+                                   accessibilityLabel: rowAccessibilityLabel(summary),
+                                   delaysAction: true,
+                                   action: { openedPlaylist = summary }) {
                             MyPlaylistRow(summary: summary)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("myPlaylists.row")
-                        .accessibilityLabel(rowAccessibilityLabel(summary))
                         .accessibilityHint("打开歌单")
                     }
                 }
@@ -65,6 +61,12 @@ public struct MyPlaylistsScreen: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.myPlaylists")
+        .navigationDestination(item: $openedPlaylist) { summary in
+            ImportedPlaylistDetailScreen(playlistID: summary.id,
+                                         model: model,
+                                         player: player,
+                                         favorites: favorites)
+        }
         .task { await model.start() }
     }
 
@@ -102,7 +104,7 @@ public struct MyPlaylistsScreen: View {
                     .background(Capsule().fill(Palette.accent))
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("myPlaylists.empty.import")
         }
         .padding(.horizontal, Spacing.l)

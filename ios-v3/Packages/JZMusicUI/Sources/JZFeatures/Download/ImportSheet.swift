@@ -5,10 +5,11 @@ import JZDomain
 import JZUI
 
 /// 导入本地音乐（FR-LIB-001；M8-6 T4）：
-/// - 「选择文件」= 外部导入唯一路径：UIKit `UIDocumentPicker(asCopy:true)` 由 Platform 的 `FilePicking` 呈现
-///   （本视图不再用 SwiftUI `.fileImporter`）；外部文件先全抢进 staging 再解析；
+/// - 「选择文件」= 导入唯一路径：UIKit `UIDocumentPicker(asCopy:false)` 由 Platform 的 `FilePicking` 呈现
+///   （本视图不用 SwiftUI `.fileImporter`）；返回的 URL 由导入引擎统一分类：
+///   库目录内就地认领，库外逐首复制进 staging 再解析，一次处理全部、不截断；
 /// - 「App 内已有音乐」= 就地认领：只列未认领、不复制/不改名/不删原文件、支持全选/搜索；
-/// - 进度分「取回 / 导入」两阶段；报告置顶分组（真因 + 下一步）；取消不报错。
+/// - 进度按首更新（取回 / 导入两阶段）；报告置顶分组（真因 + 下一步）；取消不报错且有明确状态。
 @MainActor
 public struct ImportSheet: View {
     private let model: LocalLibraryModel
@@ -87,7 +88,7 @@ public struct ImportSheet: View {
                 .clipShape(Capsule())
                 .opacity(model.isImporting ? 0.5 : 1)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(model.isImporting)
             .accessibilityIdentifier("import.pickFile")
         }
@@ -110,7 +111,7 @@ public struct ImportSheet: View {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .disabled(model.isImporting)
                 .accessibilityIdentifier("import.folder.reload")
             }
@@ -137,7 +138,7 @@ public struct ImportSheet: View {
                             .font(Typography.caption)
                             .foregroundStyle(Palette.accent)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .disabled(model.isImporting)
                     .accessibilityIdentifier("import.folder.selectAll")
                     Spacer(minLength: Spacing.s)
@@ -186,9 +187,12 @@ public struct ImportSheet: View {
 
     private func candidateRow(_ candidate: LocalImportCandidate) -> some View {
         let selected = selectedPaths.contains(candidate.id)
-        return Button {
-            toggle(candidate)
-        } label: {
+        return JZRowShell(
+            identifier: "import.folder.row",
+            accessibilityLabel: "\(candidate.fileName)，\(selected ? "已选" : "未选")，\(candidateSubtitle(candidate))",
+            delaysAction: false,
+            action: { toggle(candidate) }
+        ) {
             HStack(spacing: Spacing.s) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(Typography.body)
@@ -207,14 +211,12 @@ public struct ImportSheet: View {
             }
             .padding(.horizontal, Spacing.s)
             .padding(.vertical, Spacing.xs)
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.row))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
         .disabled(model.isImporting)
-        .accessibilityIdentifier("import.folder.row")
-        .accessibilityLabel("\(candidate.fileName)，\(selected ? "已选" : "未选")，\(candidateSubtitle(candidate))")
     }
 
     private func candidateSubtitle(_ candidate: LocalImportCandidate) -> String {
@@ -247,7 +249,7 @@ public struct ImportSheet: View {
                     .clipShape(Capsule())
                     .opacity(model.isImporting ? 0.5 : 1)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .disabled(model.isImporting)
             .accessibilityIdentifier("import.folder.import")
         }
@@ -316,7 +318,7 @@ public struct ImportSheet: View {
                             .font(Typography.caption)
                             .foregroundStyle(Palette.accent)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("import.cancel")
                 }
             }
@@ -340,6 +342,12 @@ public struct ImportSheet: View {
                     .foregroundStyle(report.failures.isEmpty && report.missedCount == 0 && report.overflowCount == 0
                                      ? Palette.primaryText : Palette.accent)
                     .accessibilityIdentifier("import.report")
+                if report.cancelled {
+                    Text(LocalImportCopy.cancelledNotice)
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("import.report.cancelled")
+                }
                 if let missed = report.missedNotice {
                     Text(missed)
                         .font(Typography.caption)
@@ -390,7 +398,7 @@ public struct ImportSheet: View {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("import.alert.close")
             }
             .padding(Spacing.m)

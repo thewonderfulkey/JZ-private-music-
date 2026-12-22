@@ -23,16 +23,8 @@ public enum LocalLibraryPolicies {
         ]
         /// 导入暂存目录（相对 Documents；取消/失败清这里，正式目录不残留，FR-LIB-001）
         public static let stagingDirectory = "Cache/ImportStaging"
-        /// 外部选择器单批最多选多少个文件（先抢阶段只处理前 N 首，超出给 `batchOverflow` + 分批指引）
-        public static let maxFilesPerBatch = 200
-        /// 建议一次选多少首以内（文案用；与旧版 r167 的「150 首以内最稳」一致）
-        public static let recommendedFilesPerBatch = 150
-        /// App 内就地认领单批上限（不复制、无临时副本过期问题，覆盖 700 首旧曲库）
-        public static let maxInPlacePerBatch = 5000
-        /// 先抢阶段时间预算（旧版 r167：iOS 约 1 分钟清选择器临时副本，40s 必须停）
-        public static let grabBudgetSeconds: TimeInterval = 40
-        /// 连续多少个「文件不存在」就认定临时副本已失效并停止抢取
-        public static let consecutiveMissingAbort = 5
+        /// 不设单批数量上限：选择器 URL 由 App 分类（库内就地认领 / 库外逐首暂存），
+        /// 一次操作处理到完成或用户取消为止；这里只保留单文件体积上限。
         /// Cocoa 的「不存在」错误码：NSFileNoSuchFileError(4) / NSFileReadNoSuchFileError(260)
         public static let noSuchFileCodes: Set<Int> = [4, 260]
         /// 单文件体积上限（超过就不认；与下载同一条线，防把视频当歌导进来）

@@ -1575,4 +1575,198 @@ final class PlaybackEngineTests: XCTestCase {
         let entriesAfter = await h.log.entries
         XCTAssertFalse(entriesAfter.contains("yield:sleep"), "解析迟到不触发 sleep 让位")
     }
+
+    // MARK: - seek 在途（问题 8）
+
+    func testSeekInFlightHidesStaleTicksUntilAudioSeekSettles() async {
+        let audio = FakeAudio()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await audio.setSeekHold(true)
+        let seekTask = Task { await engine.send(.command(.seek(120))) }
+        await waitFor { await audio.heldSeekCount == 1 }
+
+        let inFlight = await engine.snapshot()
+        XCTAssertEqual(inFlight.position, 120, "发出 seek 起 UI 位置就在目标")
+        XCTAssertEqual(inFlight.seekRevision, 1)
+        XCTAssertNotNil(inFlight.pendingSeekToken)
+
+        await audio.emit(.tick(position: 5, duration: 200))
+        try? await Task.sleep(for: .milliseconds(80))
+        let during = await engine.snapshot()
+        XCTAssertEqual(during.position, 120, "seek 在途时旧位置 tick 不得拉回 UI 位置")
+
+        await audio.setSeekHold(false)
+        await audio.releaseHeldSeeks()
+        await seekTask.value
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        let settled = await engine.snapshot()
+        XCTAssertEqual(settled.position, 120)
+
+        await audio.emit(.tick(position: 123, duration: 200))
+        await waitFor { await engine.snapshot().position == 123 }
+        let after = await engine.snapshot()
+        XCTAssertEqual(after.position, 123, "seek 落地后 tick 恢复更新")
+    }
+
+    func testRapidSeeksSerializeAndOnlyLatestReachesAudio() async {
+        let audio = FakeAudio()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await audio.setSeekHold(true)
+        let first = Task { await engine.send(.command(.seek(30))) }
+        await waitFor { await audio.heldSeekCount == 1 }
+        await audio.setSeekHold(false)
+        let second = Task { await engine.send(.command(.seek(90))) }
+        await waitFor { await engine.snapshot().seekRevision == 2 }
+        try? await Task.sleep(for: .milliseconds(80))
+        let beforeRelease = await audio.seeks
+        XCTAssertEqual(beforeRelease, [30], "旧 seek 未落地前不得并发发第二次")
+
+        await audio.releaseHeldSeeks()
+        await first.value
+        await second.value
+        await waitFor { await audio.seeks.count == 2 }
+        let seeks = await audio.seeks
+        XCTAssertEqual(seeks, [30, 90], "旧 seek 落地后才跑最新的目标")
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.position, 90)
+        await audio.emit(.tick(position: 91, duration: 200))
+        await waitFor { await engine.snapshot().position == 91 }
+    }
+
+    func testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume() async {
+        let audio = FakeAudio()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await audio.setSeekHold(true)
+        let first = Task { await engine.send(.command(.seek(30))) }
+        await waitFor { await audio.heldSeekCount == 1 }
+        await audio.setSeekHold(false)
+
+        // 放行旧 seek 的同一瞬间再发一次 seek：覆盖旧 seek 收尾窗口。
+        await audio.releaseHeldSeeks()
+        let second = Task { await engine.send(.command(.seek(90))) }
+        await first.value
+        await second.value
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.position, 90, "收尾期间进来的 seek 必须落到最新目标")
+        XCTAssertEqual(state.seekRevision, 2)
+
+        await audio.emit(.tick(position: 95, duration: 200))
+        await waitFor { await engine.snapshot().position == 95 }
+        let after = await engine.snapshot()
+        XCTAssertEqual(after.position, 95, "最新 seek 落地后 tick 恢复生效")
+    }
+
+    func testTickNearTargetSettlesSeekEvenBeforeAudioSeekReturns() async {
+        let audio = FakeAudio()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await audio.setSeekHold(true)
+        let seek = Task { await engine.send(.command(.seek(120))) }
+        await waitFor { await audio.heldSeekCount == 1 }
+        await audio.setSeekHold(false)
+        let landed = 120 + PlaybackPolicies.seekToleranceSeconds / 2
+        await audio.emit(.tick(position: landed, duration: 200))
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.position, landed, accuracy: 0.001,
+                       "目标容差内的 tick 视为已核实落点")
+
+        await audio.emit(.tick(position: 123, duration: 200))
+        await waitFor { await engine.snapshot().position == 123 }
+        let after = await engine.snapshot()
+        XCTAssertEqual(after.position, 123, "已核实落点后 tick 恢复生效")
+
+        await audio.releaseHeldSeeks()
+        await seek.value
+    }
+
+    // MARK: - 切歌先停旧歌（问题 10）
+
+    func testNextWhilePlayingPausesOldAudioBeforeLoad() async {
+        let log = FakeCallLog()
+        let audio = FakeAudio(log: log)
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+        let pausesAtStart = await log.count("audio.pause")
+        XCTAssertEqual(pausesAtStart, 0, "idle 起播不 pause")
+
+        await engine.send(.command(.next))
+        await waitFor { await audio.loadedURLs.count == 2 }
+        let entries = await log.entries
+        guard let pause = entries.lastIndex(of: "audio.pause"),
+              let load = entries.lastIndex(of: "audio.load") else {
+            return XCTFail("切歌应记录 audio.pause 与 audio.load")
+        }
+        XCTAssertLessThan(pause, load, "旧歌先 pause，再开始新歌 load")
+        let pauseCount = await log.count("audio.pause")
+        XCTAssertEqual(pauseCount, 1)
+    }
+
+    func testUserTappedRowWhilePlayingPausesOldAudioBeforeLoad() async {
+        let log = FakeCallLog()
+        let audio = FakeAudio(log: log)
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await engine.send(.userTappedRow(2))
+        await waitFor { await audio.loadedURLs.count == 2 }
+        let pauseCount = await log.count("audio.pause")
+        XCTAssertEqual(pauseCount, 1, "playing 点行先停旧歌")
+        let entries = await log.entries
+        guard let pause = entries.lastIndex(of: "audio.pause"),
+              let load = entries.lastIndex(of: "audio.load") else {
+            return XCTFail("点行切歌应记录 audio.pause 与 audio.load")
+        }
+        XCTAssertLessThan(pause, load)
+    }
+
+    func testNextWhilePausedDoesNotPauseAgain() async {
+        let log = FakeCallLog()
+        let audio = FakeAudio(log: log)
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await engine.send(.command(.pause))
+        let pausesBefore = await log.count("audio.pause")
+        XCTAssertEqual(pausesBefore, 1)
+        await engine.send(.command(.next))
+        await waitFor { await audio.loadedURLs.count == 2 }
+        let pausesAfter = await log.count("audio.pause")
+        XCTAssertEqual(pausesAfter, pausesBefore, "paused 切歌不重复 pause")
+    }
+
+    func testStartFromIdleDoesNotPauseAudio() async {
+        let log = FakeCallLog()
+        let audio = FakeAudio(log: log)
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await audio.loadedURLs.count == 1 }
+        let pauseCount = await log.count("audio.pause")
+        XCTAssertEqual(pauseCount, 0, "idle 起播没有旧音频可停")
+    }
 }

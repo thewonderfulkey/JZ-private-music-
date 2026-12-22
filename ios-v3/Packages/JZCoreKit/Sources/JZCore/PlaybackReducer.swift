@@ -55,9 +55,13 @@ public enum PlaybackReducer {
 
         case .tick(let generation, let position, let duration):
             guard generation == state.generation else { return [] }
-            state.position = max(0, position)
-            if duration > 0 { state.duration = duration }
+            guard state.applyTick(position: position, duration: duration) else { return [] }
             return tickPrefetch(&state)
+
+        case .seekSettled(let generation, let token):
+            guard generation == state.generation, state.pendingSeekToken == token else { return [] }
+            state.pendingSeekToken = nil
+            return []
 
         case .interruption(let began):
             return interruption(began, &state)
@@ -68,6 +72,7 @@ public enum PlaybackReducer {
         case .audioRouteLost:
             guard state.phase == .playing else { return [] }
             state.phase = .paused
+            state.pendingSeekToken = nil
             return [.pause, .persistSnapshot, .updateNowPlaying]
 
         case .enterBackground:
@@ -118,14 +123,15 @@ public enum PlaybackReducer {
             guard state.phase == .playing || state.phase == .paused else { return [] }
             let upper = state.duration > 0 ? state.duration : max(seconds, 0)
             let target = min(max(seconds, 0), upper)
-            state.position = target
-            return [.seek(target)]
+            return [state.beginSeek(to: target)]
         case .setMode(let mode):
             state.mode = mode
             refreshShuffle(&state)
             return [.persistSnapshot]
         case .stop:
+            let revision = state.seekRevision
             state = PlaybackState.idle(mode: state.mode)
+            state.seekRevision = revision
             return [.stopAudio, .clearSnapshot, .updateNowPlaying]
         }
     }
@@ -137,9 +143,9 @@ public enum PlaybackReducer {
         case .paused:
             guard state.resolved != nil else { return retry(&state) }
             if state.duration > 0, state.position >= state.duration {
-                state.position = 0
                 state.phase = .playing
-                return [.seek(0), .play, .scheduleTick, .updateNowPlaying, .persistSnapshot]
+                return [state.beginSeek(to: 0), .play, .scheduleTick, .updateNowPlaying,
+                        .persistSnapshot]
             }
             state.phase = .playing
             return [.play, .scheduleTick, .updateNowPlaying]
@@ -159,6 +165,7 @@ public enum PlaybackReducer {
         state.startIntent = .userTap
         state.generation &+= 1
         state.phase = .resolving
+        state.pendingSeekToken = nil
         state.resolved = nil
         state.blacklist.reset()
         return [.resolve(index: state.index, deadline: Deadline.after(TimeBudget.firstAudio)),
@@ -166,6 +173,7 @@ public enum PlaybackReducer {
     }
 
     private static func pause(_ state: inout PlaybackState) -> [PlaybackEffect] {
+        state.pendingSeekToken = nil
         switch state.phase {
         case .playing:
             state.phase = .paused
@@ -184,11 +192,13 @@ public enum PlaybackReducer {
     private static func start(_ state: inout PlaybackState, queue: PlayQueue, index: Int,
                               intent: UserIntentKind, position: TimeInterval,
                               resetShuffle: Bool = false) -> [PlaybackEffect] {
+        let wasPlaying = state.phase == .playing
         state.queue = queue
         state.index = index
         state.phase = .resolving
         state.position = position
         state.duration = queue[index]?.duration ?? 0
+        state.pendingSeekToken = nil
         state.resolved = nil
         state.startIntent = intent
         state.generation &+= 1
@@ -199,10 +209,12 @@ public enum PlaybackReducer {
             state.blacklist.begin(track)
         }
         syncShuffle(&state, reset: resetShuffle)
-        return [.cancelPrefetch,
-                .resolve(index: index, deadline: Deadline.after(TimeBudget.firstAudio)),
-                .updateNowPlaying,
-                .persistSnapshot]
+        var effects: [PlaybackEffect] = [.cancelPrefetch]
+        if wasPlaying { effects.append(.pause) }
+        effects += [.resolve(index: index, deadline: Deadline.after(TimeBudget.firstAudio)),
+                    .updateNowPlaying,
+                    .persistSnapshot]
+        return effects
     }
 
     private enum Direction { case forward, backward }
@@ -226,6 +238,7 @@ public enum PlaybackReducer {
             // 心动到末尾不回开头：停住而不是回到第 1 首（FR-PLAY-005）
             state.phase = .paused
             state.position = state.duration
+            state.pendingSeekToken = nil
             return [.pause, .persistSnapshot]
         }
         return start(&state, queue: queue, index: target, intent: intent, position: 0)
@@ -304,6 +317,7 @@ public enum PlaybackReducer {
     private static func fail(_ state: inout PlaybackState,
                              failure: AppFailure) -> [PlaybackEffect] {
         state.lastFailure = failure
+        state.pendingSeekToken = nil
         // 没网：停在当前曲等网，不换源循环、不跳歌（FR-SRC-008）
         if failure == .offline {
             state.phase = .failed(.offline)
@@ -350,6 +364,7 @@ public enum PlaybackReducer {
             guard state.phase == .playing else { return [] }
             state.phase = .paused
             state.interrupted = true
+            state.pendingSeekToken = nil
             return [.pause, .persistSnapshot, .updateNowPlaying]
         }
         guard state.interrupted else { return [] }
@@ -369,6 +384,7 @@ public enum PlaybackReducer {
         state.phase = .paused
         state.duration = snapshot.duration > 0 ? snapshot.duration : (queue[snapshot.index]?.duration ?? 0)
         state.position = PlaybackMemoryRules.restoredPosition(snapshot)
+        state.pendingSeekToken = nil
         state.resolved = nil
         state.startIntent = .restore
         state.generation &+= 1

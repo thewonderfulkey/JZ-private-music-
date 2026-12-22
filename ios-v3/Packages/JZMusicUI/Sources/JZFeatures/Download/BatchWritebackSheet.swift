@@ -63,7 +63,7 @@ public struct BatchWritebackSheet: View {
                             .font(Typography.caption)
                             .foregroundStyle(Palette.accent)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("batchWriteback.stop")
                 }
             }

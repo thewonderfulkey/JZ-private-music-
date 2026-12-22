@@ -92,7 +92,7 @@ struct SettingsDownloadsSection: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .accessibilityHint("选择下载保存的文件夹")
         .accessibilityIdentifier("settings.saveLocation")
     }

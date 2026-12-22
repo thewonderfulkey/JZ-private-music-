@@ -139,7 +139,7 @@ struct SettingsHeartbeatSection: View {
                 .padding(.vertical, Spacing.m)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jzPress)
         .disabled(model.heartbeatDislikedCount == 0)
         .accessibilityHint("把不感兴趣的歌恢复到推荐里")
         .accessibilityIdentifier("settings.heartbeat.restore")

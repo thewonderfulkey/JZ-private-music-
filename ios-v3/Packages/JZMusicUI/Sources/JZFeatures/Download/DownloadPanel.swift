@@ -94,7 +94,7 @@ public struct DownloadPanel: View {
                     .font(Typography.caption)
                     .foregroundStyle(Palette.accent)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sheet.download.close")
         }
     }
@@ -144,7 +144,7 @@ public struct DownloadPanel: View {
                             .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("sheet.download.tier.\(tier.rawValue)")
             }
         }
@@ -189,7 +189,7 @@ public struct DownloadPanel: View {
                     Text(FailureCopy.downloadCancel)
                         .font(Typography.body)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("sheet.download.cancel")
             }
         }
@@ -213,7 +213,7 @@ public struct DownloadPanel: View {
                 Text(FailureCopy.downloadCancel)
                     .font(Typography.body)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("sheet.download.cancel")
         }
     }
@@ -288,7 +288,7 @@ struct DownloadUnresolvedSheet: View {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("downloads.unresolved.close")
             }
 
@@ -323,7 +323,7 @@ struct DownloadUnresolvedSheet: View {
                     Label(FailureCopy.downloadUnresolvedRerun, systemImage: "arrow.clockwise")
                         .font(Typography.body)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("downloads.unresolved.rerun")
             }
         }
@@ -359,7 +359,7 @@ struct DownloadSaveLocationSheet: View {
                         .font(Typography.caption)
                         .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("downloads.saveLocation.close")
             }
 
@@ -381,7 +381,7 @@ struct DownloadSaveLocationSheet: View {
                     .font(Typography.body)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.jzPress)
             .accessibilityIdentifier("downloads.saveLocation.default")
 
             Button(action: onPick) {
