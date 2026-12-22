@@ -1,7 +1,7 @@
 # v3-M8-7 真机走查记录（2026-12-23 04:39–05:35）
 
 > 设备：iPhone 15（`iPhone15,4`，iOS 27.2.1，UDID `00008120-0014286E36C2601E`），App `com.jz.musichelper`。
-> 本轮真机包：**r5 `be7fa76`**（04:39 装，`JZ-Music-v2.5.4-be7fa76-r5-ios-unsigned.ipa`，6,647,065 B，sha256 `779C3CF7…`）→ 真机发现 `asCopy:false` 的 didPick 不回调 → 恢复 `asCopy:true` + 离页弃焦点 → **r7 `a830952`**（05:24 装，`JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa`，6,649,713 B）。两包产品代码的差异只有 `DocumentPickerLive`（asCopy）、`LocalImportCopy` 文案、`DownloadsScreen.onDisappear`；其余 11 条相关代码完全相同，因此 I3/I5–I9 的证据取自 r5，I1/I2/I4/I10/I11 及 I6 的文案在 r7 上复验/补拍。
+> 本轮真机包：**r5 `be7fa76`**（04:39 装，`JZ-Music-v2.5.4-be7fa76-r5-ios-unsigned.ipa`，6,647,065 B，sha256 `779C3CF7…`）→ 真机发现 `asCopy:false` 的 didPick 不回调 → 恢复 `asCopy:true` + 离页弃焦点 → **r7 `a830952`**（05:24 装，`JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa`，6,649,713 B）。两包产品代码的差异只有 `DocumentPickerLive`（asCopy）、`LocalImportCopy` 文案、`DownloadsScreen.onDisappear`；其余 11 条相关代码完全相同。**分工**：r5（04:39–05:13）产出 I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11；r7（05:24–05:35）复验/补拍 I1（App 内全选、选择器小批）、I2 收藏行、I4、I6 的 680 首与文案。
 > 安装：`python tools/dev/qn_sign.py pipeline <ipa>`（全能签无线传输；r7 安装日志 `install/qn-pipeline-a830952.log`）。两包都保留用户数据。
 > 纪律：只写截图/容器 JSON/哈希/日志里真实看到的东西；没做的一律写「未验」。所有图片为手机原始分辨率（1179×2556）下采样预览。
 > 证据目录总量约 140 MB（截图/录屏/日志；已去掉手机录屏原文件与 rtp/h265 中间文件）。
@@ -11,7 +11,7 @@
 | 时点 | Downloads.json | Download/Music | 说明 |
 |---|---:|---:|---|
 | 修前（`pre/data-snapshot.json`） | 199 | 887 | 688 首未认领；旧 `Documents/downloads.json` 688 条 |
-| r7 安装后（`post-install/counts.json`） | 199 | 887 | 数据保留，版本 2.5.4 build 6 |
+| r7 安装后（`post-install/counts.json`；版本 2.5.4 build 6 由 `post-install/version.txt` 与 `install/qn-pipeline-a830952.log` 证明，counts 里没有版本字段） | 199 | 887 | 数据保留 |
 | 导入全选后（`post-import/counts.json`） | **680** | 887 | 481 新认领 + 207 指纹重复（仍待认领）；`import.log` 见 §1 |
 | 文件 | | | `import.log` 全量见 `import.log`（尾部 `post-import/import.log.tail.txt`、`t1_import/import.log.tail.txt`） |
 
@@ -20,11 +20,11 @@
 - 入口：下载 → 导入 → 「App 内已有音乐（688 首待认领）」→ 全选（已选 688 首）→ 认领所选 688 首。
 - 过程：`i1b_after_tap_1500ms.png` 显示「正在导入 95 / 688 · 黄霄雲 - 以我之躯.flac」；逐首推进；`i1b_after_tap_21500ms.png` / `i1b_after_tap_81500ms.png` 显示报告「**导入 481 首，跳过重复 207 首**」，列表剩 207 首待认领。
 - 日志：`[2026-12-22T21:25:19Z] import.done imported=481 dup=207 fail=0 cancelled=false missed=0 overflow=0`（`t1_import/i1b_import_all_688.mp4` 录屏，报告截图 `i1b_after_tap_*.png`）。
-- 结论：**不再有 200 首截断**；688 首一次全部处理，0 失败/0 溢出；下载页曲数 199 → **680**（`post-import/counts.json`；`focus_before_tab.png` 显示 680 首 / 45 小时 31 分 / 25888 MB）。
+- 结论：**不再有 200 首截断**；688 首一次全部处理，0 失败/0 溢出；下载页曲数 199 → **680**（`post-import/counts.json`；`t6_downloads/t6_downloads_680.png` 显示 680 首 / 45 小时 31 分 / 25888 MB）。
 - 选择器（库外路径）在 r7 恢复 `asCopy:true` 后可用：`t1_import/pk3_selected.png` → `pk3_after_open.png`（报告「跳过重复 1 首」）；日志 `picker.outcome picked 1 → import.classify total=1 inPlace=0 external=1 → acquire.ok → import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0`。
 - **系统 Files 选择器 887 全选的结论（iOS 限制，App 侧不可修）**：
   - r5（`asCopy:false`）：Files 选 1 首 / 3 首 / 887 首，点「打开」都有按压态（录屏帧 `t1_import/…`、`s1_import3.mp4`），但选择器不收起、`import.log` 无 `picker.callback`（`picker.presented` 后无回调）；见 `t1_import/s5_after_open_3s.png` 与日志。
-  - r16 基线（`asCopy:true`）+ 887 首：`picker.presented 17:34:29Z → picker.dismissed 17:38:14Z / cancelled`（`baseline/import.log`、`baseline/`），与老板录屏一致（先复制 ~7GB 后被系统收起且无 didPick）。
+  - r16 基线（`asCopy:true`）+ 887 首：`picker.presented 17:34:29Z → picker.dismissed 17:38:14Z / cancelled`（`baseline/import.log`、`baseline/`），3m45s 无 `picker.callback`，与老板录屏的「转圈后无下文」一致。**推断（非日志事实）**：asCopy:true 先由系统复制选中文件；约 7GB 的大复制导致长时间转圈后失败/被关闭——日志没有复制字节数，`picker.dismissed` 也无法区分系统收起与交互关闭。
   - 因此最终分工：**App 内 887 首走 App 内列表全选认领**（不压缩、不截断、不复制）；「选择文件」只服务库外小批（系统先复制一份，已验证可用）。文案与 G33 R4 已同步（`ImportSheet` 文案、`DocumentPickerLive` 注释）。
 
 ## 2 I2 全局整行反馈（我的收藏亮带为参照，其他页面同壳）
@@ -54,7 +54,7 @@
 
 - `t6_downloads/t6_downloads_top.png`：系统大标题「下载」+ 搜索抽屉（搜索框 + 未解决清单）+ 96 渐变卡「我的下载」/摘要/播放全部/随机/保存位置路径（`Music · Lyrics · Cover`）/歌手胶囊（全部 199、周杰伦 23…）。
 - `t6_downloads_scrolled1.png` / `t6_downloads_scrolled2.png`：滚动后大标题折叠为 inline「下载」，96 卡/摘要/路径/歌手条全部滚走，列表占满；搜索框留在导航下方。
-- `t6_downloads/t6_downloads_680.png`（r7，导入后 680 首 / 45 小时 31 分 / 25888 MB）；`t6_search/t6_search_focused.png` / `t6_search_y.png`（r5）：点搜索框键盘弹起、首行页头折叠、结果（星晴/STAY）可见。
+- `t6_downloads/t6_downloads_680.png`（r7，导入后 680 首 / 45 小时 31 分 / 25888 MB）；`t6_search/t6_search_focus_r5.png` / `t6_search_y_r5.png`（r5，04:41）：点搜索框键盘弹起、首行 96 卡/摘要/歌手条折叠、列表行顶到搜索框下；输入 `y` 后结果（星晴/STAY）可见。（早先同名 `t6_search_focused/y.png` 与 `t6_downloads_top.png` 逐字节相同、图上未弹键盘，已删除，不再作为证据。）
 - 代码：`DownloadsScreen` 改为 List 首行页头 + `safeAreaInset(.top)` 搜索行 + `.navigationBarTitleDisplayMode(.large)`；v3 原有工具入口（导入/更多/编辑/未解决/保存位置）保留。
 
 ## 7 I7 歌单广场来源/排序按钮重做 + 左右滑动
@@ -81,7 +81,7 @@
 ## 10 I10 切歌立即暂停旧歌（带音频证据）
 
 - 录屏（系统「录屏」+ 麦克风开，保存到 Photos）从 `/DCIM/105APPLE/IMG_5456.MP4` 取出（1:08.58）；证据片段 `t10_switch/t10_switch_audio_clip.mp4`（原视频 47s 起 15s）；分析见 `t10_switch/audio_analysis.txt`。
-- 操作：正在播放「来自天堂的魔鬼」时，在下载列表点「星晴」行 → 播放器切到「星晴」0:04（`row_switch_rec.png`、`next_switched_rec.png`）。
+- 操作：正在播放「来自天堂的魔鬼」时，在下载列表点「星晴」行 → 播放器切到「星晴」0:04（`t10_switch/row_switch_rec.png`、`t10_switch/next_switched_rec.png`；r5）。
 - 音频 RMS（50ms）：旧歌到 52.90s 仍 0.18–0.42；**52.95–53.55s 归零至 0.0044–0.0048（约 0.65s 完全静音）**；53.60s 起新歌前奏（0.02–0.04），64s 后人声/鼓点 0.13–0.25。**旧歌完全停止后新歌才开始，无重叠**。
 - 代码/单测：`PlaybackReducer.start()` 在 .playing 时先 `.pause` 再 `.resolve`（效果顺序锁定）；engine 依次执行并做 generation guard；heartbeat `.command(.next)` 在等 provider 前先 pause；`PlaybackReducerTests/PlaybackEngineTests` 新增 20+3 条覆盖 startQueue/userTappedRow/下一首/上一首/自动推进/心动 next。
 
@@ -101,5 +101,5 @@
 1. 系统 Files 选择器 887 全选仍不可用（iOS 的系统级行为）；App 内全选路径已一次处理 688 首（481 首导入、207 首指纹重复仍待认领），库内共 680 条记录——见 §0。这是产品口径调整：App 内文件用 App 内列表。
 2. 录制为「系统录屏 + 麦克风」：麦克风采集了扬声器外放声音与环境声；内部音频和解码无音轨分离，但静音段/无重叠已由 RMS 明确显示。
 3. 键盘离页弃焦点一条未在 r7 完整复测（不属 11 条）。
-4. 其他 11 条相关的真机证据主要取自 r5（`be7fa76`）；r7 产品代码仅改了选择器/文案/离页焦点（§0 已说明），r7 上复验/补拍了 I1、I2 收藏行、I4、I10 和 I6 文案。
+4. 11 条相关的真机证据大部分取自 r5（`be7fa76`）：I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11；r7 只复验/补拍了 I1、I2 收藏行、I4、I6 的 680 首与文案（r7 产品代码与 r5 的差异见 §0）。
 5. 未清理测试数据：设备上导入了 481 首（老板原意的歌曲入库）、Photos 里留有本次录屏（IMG_5456，未删）；录屏控制已从控制中心移除（05:32），全能签无线传输保持开启。

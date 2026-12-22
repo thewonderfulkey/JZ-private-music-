@@ -41,7 +41,7 @@
 # M1 QQ taoge 链接与短链落地断言、M2 助眠首层就绪即淡入断言并入既有用例；基线 1655 → 1658）。
 # 2026-12-21 r105（裁判复审 R2）：+1 = 本地旁车含空格/CJK/文件 URL 的 URL 归一匹配（NowPlayingArtworkPolicyTests），
 # 基线 1658 → 1659；同时修 CI 适配器 runner（macOS bash 3.2 unbound/假绿）与生成包 .macOS(.v14)。
-# （当前 min_tests 移到文件末尾：M8-7 = 1685）
+# （当前 min_tests 移到文件末尾：M8-7 = 1688）
 # 四平台歌单适配器测试（正式入库 Tests/JZNetworkTests；经 tools/dev/run_adapter_tests.sh 最小 JZNetwork 包执行）：
 # 14 条（QQ 端点/Referer/403·429、酷我分页/1000·1001 边界/空页与中途失败、网易 v6→v3/补歌/整批失败、
 # 酷狗 gcid/ info 可选/429/分页/1000·1001 边界）；0 skip。

@@ -79,8 +79,8 @@ public actor LocalLibrary: LocalLibraryServing {
         return await importer.appFolderAudioFiles()
     }
 
-    /// 系统文件选择器（唯一外部文件获取路径）：Platform 的 UIKit `asCopy:false` 适配器
-    /// 返回 security-scoped URL；库内/库外由导入引擎统一分类，不在 UI 里判断路径。
+    /// 系统文件选择器（唯一外部文件获取路径）：Platform 的 UIKit `asCopy:true` 适配器返回系统临时副本；
+    /// 库内/库外由导入引擎统一分类（picker 结果按库外处理；库内就地分支由 App 内列表进入），不在 UI 里判断路径。
     public func pickFiles() async -> FilePickOutcome {
         let outcome = await picker.pickAudioFiles()
         switch outcome {

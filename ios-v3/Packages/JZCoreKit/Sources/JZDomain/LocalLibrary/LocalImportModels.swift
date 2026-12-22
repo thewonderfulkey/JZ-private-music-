@@ -22,8 +22,9 @@ public enum FilePickOutcome: Equatable, Sendable {
     case failed(AppFailure)
 }
 
-/// 系统文件选择端口（Platform 实现 = UIKit `UIDocumentPickerViewController(asCopy:false)` 顶层模态；
-/// 库目录内 URL 就地认领，库外 URL 在 security scope 内逐首暂存复制）。
+/// 系统文件选择端口（Platform 实现 = UIKit `UIDocumentPickerViewController(asCopy:true)` 顶层模态；
+/// 选择器返回系统复制到 App 沙盒内的临时副本 → 一律走库外逐首暂存路径；App 内歌曲只走
+/// 「App 内已有音乐」列表的就地认领，不经过 picker）。
 @MainActor
 public protocol FilePicking: Sendable {
     func pickAudioFiles() async -> FilePickOutcome

@@ -3,11 +3,13 @@ import JZCore
 
 /// 本地导入唯一入口（FR-LIB-001 / FR-LIB-002；M8-6 T4 重写）。
 ///
-/// 一套引擎、两种来源语义，选择器 URL 由引擎统一分类后走同一批处理/进度/报告：
-/// - **库目录内**（`.inPlace`）：就地认领——不复制、不改名、不删源；只登记未认领文件；
+/// 一套引擎、两种来源语义，同一批处理/进度/报告：
+/// - **库目录内**（`.inPlace`）：就地认领——不复制、不改名、不删源；App 内列表走这条；只登记未认领文件；
 ///   回滚只删本轮新建的旁车，绝不删源文件。
-/// - **库目录外**（`.externalStaged`）：Platform 在 security scope 内逐首复制进 `Cache/ImportStaging`，
-///   引擎只在 staging 上读标/落盘；目标同名冲突换唯一名，`commitNew` 禁止覆盖；回滚只删本轮新建。
+/// - **库目录外**（`.externalStaged`）：选择器（asCopy:true 返回系统临时副本）与库外文件走这条；
+///   Platform 在 security scope 内逐首复制进 `Cache/ImportStaging`，引擎只在 staging 上读标/落盘；
+///   目标同名冲突换唯一名，`commitNew` 禁止覆盖；回滚只删本轮新建。
+///   picker URL 仍由引擎统一分类（库内就地分支现在是防御性保留，App 内歌曲不经过 picker）。
 ///
 /// 不设单批数量上限：一次操作处理到完成或用户取消；进度按首更新，失败逐首隔离。
 /// 命名集合 = 记录里的 fileName ∪ 库目录盘上文件名 ∪ 本批已用名；
@@ -89,7 +91,8 @@ public actor ImportEngine {
 
     // MARK: - 导入（选择器 URL 与 App 内候选共用一套批量引擎）
 
-    /// 选择器返回的 URL 统一入口：库目录内就地认领，库目录外先暂存复制；
+    /// 选择器返回的 URL（asCopy:true 的系统临时副本）统一入口：按库目录扫描分类，
+    /// 通常按库外先暂存复制；库内就地分支只作防御性保留（App 内列表有独立就地入口）。
     /// 一次操作处理全部（不截断），同一套进度事件与同一份报告。
     public func importFiles(_ urls: [URL]) async -> ImportReport {
         guard !importing else {

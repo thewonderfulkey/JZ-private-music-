@@ -79,8 +79,8 @@ public final class LocalLibraryModel {
         appFolderFiles = await service.appFolderAudioFiles()
     }
 
-    /// 系统文件选择器（唯一外部获取路径）：由 Platform 的 UIKit `asCopy:false` 适配器呈现。
-    /// 取消不报错；失败给 `LocalImportCopy` 文案；成功把 URL 交给导入引擎统一分类（库内就地认领、库外逐首暂存）。
+    /// 系统文件选择器（唯一外部获取路径）：由 Platform 的 UIKit `asCopy:true` 适配器呈现（系统先复制一份临时副本）。
+    /// 取消不报错；失败给 `LocalImportCopy` 文案；成功把临时副本 URL 交给导入引擎统一分类（库外逐首暂存；库内就地分支只由 App 内列表进入）。
     public func pickFiles() async {
         guard !isRunning else {
             alertText = LocalImportCopy.busyMessage

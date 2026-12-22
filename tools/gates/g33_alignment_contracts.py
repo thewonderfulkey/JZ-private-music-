@@ -33,8 +33,9 @@
      （`appFolderFiles`/`importFromAppFolder`）；DocumentPickerLive 必须 `UIDocumentPickerViewController` +
      `asCopy: true` + 多选（2026-12-23 真机 iOS 27.2.1：asCopy:false 选 1 首也不回调 didPick；选择器只服务库外文件，
      App 内全部歌曲走「App 内已有音乐」全选认领，不截断）；
-     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与 staging，且选择器返回的源 URL
-     只许 `copyItem`（绝不 move/删）；ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
+     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与 staging，且选择器/asCopy 返回的 URL
+     只许 `copyItem`（绝不 move/删来源：asCopy:true 的临时副本由系统回收、不依赖其生命周期；App 内文件不经过 picker）；
+     ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
      LocalLibraryPolicies 必须 `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
      DownloadRow 必须有 `TrackArtwork(` + `JZRowButton`；DownloadsScreen 空态必须有 `downloads.empty.import`。
   R5 封面：`JZDomain/Cover/*` 必须用 `IdentityEngine` 与 `CoverPolicy.maxExternalLookups`；TrackArtwork 必须
@@ -344,12 +345,12 @@ def _check_import(c: Ctx) -> None:
     p_raw = c.need(picker, "UIDocumentPickerViewController", "asCopy: true", "allowsMultipleSelection = true")
     if p_raw:
         c.forbid(picker, (r"asCopy:\s*false",),
-                 message="选择器必须 asCopy: true（真机 iOS 27.2.1：asCopy:false 的 didPick 不回调；库外由 App 在 security scope 内逐首暂存）")
+                 message="选择器必须 asCopy: true（真机 iOS 27.2.1：asCopy:false 的 didPick 不回调；返回的系统临时副本由 App 复制进 staging，库内文件走 App 内列表）")
     live = f"{PLATFORM}/LocalLibraryLive.swift"
     c.need(live, "startAccessingSecurityScopedResource", "stagingDirectory", "acquire(",
            "copyItem(at: url")
     c.forbid(live, (r"moveItem\(at:\s*url",),
-             message="选择器返回的源文件只许复制，绝不 move/删除")
+             message="pick/asCopy 返回的来源只许复制，绝不 move/删除（asCopy:true 临时副本由系统回收，不依赖生命周期；App 内文件走 App 内列表）")
     engine_files = c.files((f"{DOMAIN}/LocalLibrary",))
     engine_code = "\n".join(_code(c.raw(rel) or "") for rel in engine_files if "ImportEngine" in rel)
     if "source.acquire(" not in engine_code:

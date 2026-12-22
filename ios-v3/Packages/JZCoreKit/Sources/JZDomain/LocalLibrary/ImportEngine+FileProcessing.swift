@@ -232,8 +232,9 @@ extension ImportEngine {
 // MARK: - 选择器分类 / 统一批量（无数量截断）
 
 extension ImportEngine {
-    /// 选择器 URL 唯一入口：按库目录扫描结果分类（库内 → 就地认领；库外 → 暂存复制），
-    /// 再与 App 内认领共用 `runBatch` 的同一套处理/进度/报告；分类只认 `LocalImportSourceing`
+    /// 选择器 URL 唯一入口（asCopy:true 的系统临时副本）：按库目录扫描结果分类（库内 → 就地认领，
+    /// 仅防御性保留；库外 → 暂存复制），再与 App 内认领共用 `runBatch` 的同一套处理/进度/报告；
+    /// App 内列表走独立的 `claimAppFolderFiles` 就地入口；分类只认 `LocalImportSourceing`
     /// 的库目录口径，不在引擎里写第二份路径规则。
     func performPickedImport(_ urls: [URL]) async -> ImportReport {
         let existing = await records.records()

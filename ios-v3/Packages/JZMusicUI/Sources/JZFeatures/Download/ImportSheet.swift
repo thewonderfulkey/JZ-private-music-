@@ -7,7 +7,8 @@ import JZUI
 /// 导入本地音乐（FR-LIB-001；M8-6 T4）：
 /// - 「选择文件」= 库外音频：UIKit `UIDocumentPicker(asCopy:true)` 由 Platform 的 `FilePicking` 呈现
 ///   （本视图不用 SwiftUI `.fileImporter`；asCopy:false 在 iOS 27.2.1 真机 didPick 不回调，见 DocumentPickerLive）；
-///   返回的 URL 由导入引擎统一分类：库目录内就地认领，库外逐首复制进 staging 再解析，一次处理全部、不截断；
+///   返回的 URL 由导入引擎统一分类：App 内列表 URL 就地认领；选择器（asCopy:true）返回系统临时副本，
+///   按库外处理、逐首复制进 staging 再解析；一次处理全部、不截断；
 /// - 「App 内已有音乐」= 就地认领（App 内全部歌曲的入口）：只列未认领、不复制/不改名/不删原文件、支持全选/搜索；
 ///   全选后点「认领所选」，一次处理全部、不截断；
 /// - 进度按首更新（取回 / 导入两阶段）；报告置顶分组（真因 + 下一步）；取消不报错且有明确状态。

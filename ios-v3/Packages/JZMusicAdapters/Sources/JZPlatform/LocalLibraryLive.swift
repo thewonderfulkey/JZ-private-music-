@@ -4,10 +4,11 @@ import JZCore
 import JZDomain
 
 /// 导入源（`LocalImportSourceing` 唯一实现，M8-6 T4）：
-/// - 外部选择器 URL（`asCopy:false` 的 security-scoped URL）：**全部 I/O 都在这里、`startAccessing` 之后**
+/// - 外部选择器 URL（`asCopy:true` 的系统临时副本；仍先 `startAccessing`）：**全部 I/O 都在这里**
 ///   （属性、iCloud 判定、逐首复制进 staging）；用完立刻关 scope；
-/// - `acquire` 逐首复制进 `Cache/ImportStaging`，不设数量/时间上限（选择器不再让系统整批复制，
-///   没有临时副本过期问题），直到全部处理或用户取消；源文件只复制、绝不移动/删除；
+/// - `acquire` 逐首复制进 `Cache/ImportStaging`，不设数量/时间上限，直到全部处理或用户取消；
+///   **只复制、绝不 move/删除来源**：asCopy:true 的临时副本由系统回收（不依赖它的生命周期），
+///   App 内文件不经过这条路径（只由「App 内已有音乐」列表就地认领）；
 /// - App 内目录递归扫描（Documents 根 + Download/Music + 自定义保存位置；排除 Cache/Data/诊断/旁车目录），
 ///   只返回候选，是否已认领由引擎按记录过滤。
 public actor LocalImportSourceLive: LocalImportSourceing {
@@ -132,7 +133,7 @@ public actor LocalImportSourceLive: LocalImportSourceing {
             let accessed = url.startAccessingSecurityScopedResource()
             defer { if accessed { url.stopAccessingSecurityScopedResource() } }
 
-            // iCloud 占位（未下载）先判：asCopy:false 不会替我们落盘，占位文件明确报出、不阻塞整批。
+            // iCloud 占位（未下载）先判：asCopy:true 正常已把文件取到本机，这里防御性检查；占位文件明确报出、不阻塞整批。
             if let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]),
                values.isUbiquitousItem == true,
                values.ubiquitousItemDownloadingStatus == .notDownloaded {
@@ -175,8 +176,8 @@ public actor LocalImportSourceLive: LocalImportSourceing {
                 if fileManager.fileExists(atPath: target.path) {
                     try fileManager.removeItem(at: target)
                 }
-                // 选择器 asCopy:false 返回的是用户源文件（或 provider 提供的受保护 URL）：
-                // 只复制，绝不移动/删除源文件。
+                // 来源可能是 asCopy:true 的系统临时副本或 provider 的受保护 URL：只复制进 staging，
+                // 绝不 move/删除来源（临时副本由系统回收，不依赖其生命周期）。
                 try fileManager.copyItem(at: url, to: target)
             } catch {
                 let ns = error as NSError

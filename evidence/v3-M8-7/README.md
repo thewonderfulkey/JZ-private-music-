@@ -32,5 +32,5 @@
 ## 3 包与安装
 
 - 真机包（r7）：`device/install/` 有 `JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa` 的签名安装日志；audit 见 `ipa-fast/ipa-audit-a830952.json`。
-- 更早的 r5 包（`be7fa76`）用于 I3/I5–I9 的证据（两包产品代码差异见 `device/README.md` §0）。
+- 更早的 r5 包（`be7fa76`）用于 I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11 的证据；r7 用于 I1（App 内全选、选择器小批）、I2 收藏行、I4、I6 的 680 首/文案（两包产品代码差异见 `device/README.md` §0）。
 - 最终交付包以主工作流（CI 四绿）产物为准；若主工作流容量仍不可用，以本证据包 + 说明交付。

@@ -328,7 +328,7 @@ public protocol LocalLibraryServing: Sendable {
     // 导入
     func start() async
     func appFolderAudioFiles() async -> [LocalImportCandidate]
-    /// 外部选择器（唯一外部文件获取路径；UIKit `asCopy:false` 由 Platform 的 `FilePicking` 实现）。
+    /// 外部选择器（唯一外部文件获取路径；UIKit `asCopy:true` 由 Platform 的 `FilePicking` 实现，返回系统临时副本）。
     func pickFiles() async -> FilePickOutcome
     /// 选择结果导入（统一入口：库目录内就地认领，库外先暂存复制再解析；整批处理不截断）。
     func importFiles(_ urls: [URL]) async -> ImportReport
