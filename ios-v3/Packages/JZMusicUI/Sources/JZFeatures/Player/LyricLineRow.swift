@@ -118,7 +118,7 @@ struct LyricLineRow: View {
 
     private var timeFont: Font {
         TuningFont.font(family: .system, size: l.metaFontSize,
-                        weight: .regular, textStyle: .caption)
+                        weight: .regular, textStyle: .caption1)
             .monospacedDigit()
     }
 

@@ -12,6 +12,7 @@ on:
   push:
     branches: ["v3/m5-library"]
     paths:
+      - "ios-v3/**"
       - ".github/workflows/ios-v3-fast-ipa.yml"
 
 concurrency:
