@@ -392,3 +392,10 @@ r112 CI `50929414136`（attempt 2）：gates/logic/ipa ✅（r112 IPA 6,594,301 
 r113 CI `50953641121`（attempt 1）：gates/logic/ipa ✅（gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r113 6,594,321 B / `EE31E165…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 14/16 同 r106）；**simulator failed 1 条**（148 通过、0 skipped）：`SleepUITests.testPreparingShowsLoadingCopyAndAccessibilityThenPlaying`（`SleepUITests.swift:109`「preparing 期间绝不能显示『正在播放』：正在播放（1）」，27.7s；同日 r107/r109/r111/r112 同用例 21.4–25.0s 通过）。根因：用例用 `JZ_SLEEP_DELAY_MS=1200` 制造 preparing 窗口，窗口内要做 3 次 XCUITest 查询；第 105/107 条已通过说明「正在加载（1）」与卡片「加载中」都出现过，慢 runner 下第 109 条前 1.2s 已到期、状态合法变为 playing。r112 的两条失败用例在 r113 均通过（`testBilibiliModuleDisplayIdentityAndQueue` passed；`testRetryFailedRowLeavesFailedGroup` passed 73.381s）。产品零改动。
 - r114（只改 UITests）：`SleepUITests` `JZ_SLEEP_DELAY_MS` 1200 → 6000（留足 preparing 三条断言窗口；等待「正在播放（1）」timeout 8s 仍够）。
 - 待：push r114 → 新 run 四绿；simulator 预计 ~14:45–15:00。
+
+
+### r115 修复循环（2026-12-22 15:25–；r114 simulator 1 条测试红）
+
+r114 CI `50977384329`（attempt 1，head `5f783a05`）：gates/logic/ipa ✅（gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r114 6,594,301 B / `c8800fca…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 14/16 同 r106）；**simulator failed 1 条**（148 通过、0 skipped）：`DiscoverUITests.testBilibiliPageKindSwitchPlayAllAndHeart`（`openBilibiliPage` 停稳后仍对 `discover.viewAll.bilibiliChart` 读 `isHittable`/`stableFrame`（`DiscoverUITests.swift:2357` 读 frame 抛 `Failed to get matching snapshot`）；同一底部懒加载元素第 4 次（r106 Period / r107 PageSearch / r112 Module / r114 PageKindSwitch））。r113 的 Sleep 准备窗口修复在 r114 通过（`testPreparingShowsLoadingCopyAndAccessibilityThenPlaying` passed），r112 两条在 r113 通过。产品零改动。
+- r115（只改 UITests）：`openBilibiliPage` 去掉 `viewAll.isHittable`/`stableFrame` 循环；`scrollToBilibiliBottom()` 后固定多滚 2 小步 + 停 1.2s → 只读 `exists` → `tap`；首次 wait 失败则回顶再只读 exists 扫一次。
+- 待：push r115 → 新 run 四绿；simulator 预计 ~17:35–17:50。

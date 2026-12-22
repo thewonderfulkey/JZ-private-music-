@@ -2971,21 +2971,21 @@ final class DiscoverUITests: XCTestCase {
 
     /// 打开 B 站整页：滚到模块「查看全部」→ 点 → 等 `screen.biliChart`。
     private func openBilibiliPage(file: StaticString = #filePath, line: UInt = #line) {
-        // 调用方都在 `launch()` 后立即调用（首页在顶部）。B 站 viewAll 在分页后首页最底部：
-        // 先固定小步滚到底并停稳（滚动中只读 exists），停稳后再判断可点并 tap。
+        // 底部 viewAll 是懒加载元素：滚动/停稳期间只读 exists；停稳后再固定多滚 2 小步，
+        // 把首次出现时可能压在屏底的模块带进可点区，然后直接 tap（不读 frame/isHittable）。
         scrollToBilibiliBottom()
+        for _ in 0..<2 { smallDrag(up: true) }
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
         let viewAll = element("discover.viewAll.bilibiliChart")
+        if !viewAll.waitForExistence(timeout: 8) {
+            // 滚过头/瞬态卸载：回顶后用同样的「只读 exists」方式再扫一次。
+            for _ in 0..<30 { smallDrag(up: false) }
+            scrollToBilibiliBottom()
+            for _ in 0..<2 { smallDrag(up: true) }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        }
         XCTAssertTrue(viewAll.waitForExistence(timeout: 8), "发现页没有 B 站榜查看全部入口（或滚不到可见区）",
                       file: file, line: line)
-        for _ in 0..<4 {
-            if viewAll.isHittable { break }
-            if let f = stableFrame(viewAll), f.midY < app.frame.midY {
-                smallDrag(up: false)
-            } else {
-                smallDrag(up: true)
-            }
-            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
-        }
         viewAll.tap()
         XCTAssertTrue(element("screen.biliChart").waitForExistence(timeout: 15),
                       "B 站榜整页没打开", file: file, line: line)
