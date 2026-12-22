@@ -1,25 +1,36 @@
 # v3-M8-7 证据包（11 条真机反馈）
 
-> 日期：2026-12-23；分支 `v3/m5-library`；修复提交 `ebf8898a`（主体）+ `cd641e66`（独立审查修复）；版本 v2.5.4 build 6。
+> 日期：2026-12-23；分支 `v3/m5-library`；修复提交 `ebf8898a`（主体）+ `cd641e66`（审查修复）+ `be7fa76`（编译修复/真机复核取反）+ `7077766`（选择器恢复 asCopy:true + 文案/G33）+ `a830952`（下载页离页弃焦点）；版本 v2.5.4 build 6。
 > 需求：`docs/requirements/2026-12-23-播放歌词与界面反馈修复.md`；计划：`docs/dev/v3-M8-7-plan.md`；真机清单：`docs/dev/v3-M8-7-device-checklist.md`。
 > 真机：iPhone 15（iOS 27.2.1，USB `00008120-0014286E36C2601E`）；手机与电脑同 Wi-Fi；全能签 `http://192.168.2.246:8080`。
 
-## 1 阶段状态
+## 1 状态
 
-- [x] 静态闸（本地）29 道 + 29 考全绿；WSL swift test 1688/0 + 适配器 14/0
-- [x] 独立代码审查（reviewer）高把握问题已逐条修复并复测（见 §2）
-- [ ] CI 四绿 / IPA 产物（r118 多次 macOS runner 排队被取消，进行中）
-- [ ] 真机安装与 11 条实测（见 §3）
+- [x] 静态闸（本地）29 道 + 29 考全绿
+- [x] 本地 WSL `swift test` **1688 / 0 failures** + 适配器 14/0
+- [x] 独立代码审查（reviewer）高把握项已逐条修复并复测
+- [x] 真机 11 条逐条实测通过（2026-12-23 04:39–05:35；证据 `device/README.md`）
+- [ ] 主工作流 CI 四绿 / 最终 IPA（macOS arm64 标准池容量问题已改 macos-15-intel，进行中）
 - [ ] 独立裁判 + 最终包发群
 
-## 2 取证明细（本地）
+## 2 真机结论（详见 `device/README.md`）
 
-| 项 | 证据 |
-|---|---|
-| 基线 bug（旧 r116，Files 全选 887 首 → 打开后 3m45s 无回调） | `device/baseline/`（`import.log`：17:34:29Z presented → 17:38:14Z dismissed/cancelled；`picker_all_selected.png`；录屏 `baseline_import_all.mp4`） |
-| 修复前快照（199/887 已认领、688 未认领） | `device/pre/data-snapshot.json` |
-| 本地闸/逻辑测试 | 见本会话运行记录与 CI run 118 gates（success）/ logic 待跑 |
+| # | 结果 | 关键证据 |
+|---|---|---|
+| 1 | ✅ App 内 688 全选一次处理（481 导入 / 207 重复 / 0 失败 / 0 溢出，无 200 截断）；选择器库外小批可用；系统 Files 887 全选为 iOS 限制 | `device/t1_import/`、`device/import.log`、`device/post-import/counts.json` |
+| 2 | ✅ 收藏行与 B 站期数行同一整行亮带 | `device/t2_feedback/` |
+| 3 | ✅ 联想从搜索框下沿向下展开 | `device/t3_search/` |
+| 4 | ✅ 解析中无进度条下小菊花，中央键菊花保留 | `device/t4_resolve/` |
+| 5 | ✅ 酷我/网易/Bili 三榜行间无横线 | `device/t5_charts/` |
+| 6 | ✅ 大标题折叠 + 页头随列表滚走 + 搜索抽屉 | `device/t6_downloads/`、`device/t6_search/` |
+| 7 | ✅ 文字分段 tab + 排序胶囊 + 方向感知左右滑 | `device/t7_square/` |
+| 8 | ✅ 拖进度条后进度/歌词/时间一致并续播 | `device/t8_seek/` |
+| 9 | ✅ 空白回封面；滚动高亮+时间；两步点击才 seek | `device/t9_lyrics/` |
+| 10 | ✅ 录屏音频证明旧歌先停 0.65s 再起新歌（无重叠） | `device/t10_switch/` |
+| 11 | ✅ 去「往期」，期数 pill 打开期数 sheet | `device/t11_bili/` |
 
-## 3 真机判据（待填）
+## 3 包与安装
 
-见 `docs/dev/v3-M8-7-device-checklist.md`；结果与截图索引落本目录 `device/`。
+- 真机包（r7）：`device/install/` 有 `JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa` 的签名安装日志；audit 见 `ipa-fast/ipa-audit-a830952.json`。
+- 更早的 r5 包（`be7fa76`）用于 I3/I5–I9 的证据（两包产品代码差异见 `device/README.md` §0）。
+- 最终交付包以主工作流（CI 四绿）产物为准；若主工作流容量仍不可用，以本证据包 + 说明交付。

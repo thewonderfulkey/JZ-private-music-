@@ -1,0 +1,36 @@
+{
+ "Downloads.json": {
+  "records": 680,
+  "sha256": "87c1124c14e965125acebff83e8858cd55c8abf66133b78fd17a78197ef77b77",
+  "claimedBasenames": 680
+ },
+ "Download/Music": {
+  "count": 887
+ },
+ "unclaimedEstimate": 207,
+ "Documents/Data/Favorites.json": {
+  "bytes": 2793,
+  "sha256": "e755762bac35f54eea590b9d1245d77c947fc3a0e8a731ce52dc24ab88ebca10"
+ },
+ "Documents/Data/RecentPlays.json": {
+  "bytes": 3682,
+  "sha256": "87b34842d6ab29c6457f4c728f83f44aa1bf1ea280958467bc2f7d68984a5078"
+ },
+ "Documents/Data/Settings.json": {
+  "bytes": 869,
+  "sha256": "724f9b1a5af72d37ac649102bdbbf011d8b517465a1aad90af11e7ec17d6fde7"
+ },
+ "Documents/favorites.json": {
+  "bytes": 60273,
+  "sha256": "3ea294fdb9ba841c249ecd94f19f64fbbb8be6e5bf6e2d4161cb4aff9a4dbca8"
+ },
+ "import.log.tail": [
+  "[2026-12-22T20:42:34Z] picker.dismissed",
+  "[2026-12-22T20:42:34Z] picker.outcome cancelled",
+  "[2026-12-22T20:42:47Z] picker.presented types=public.aac-audio,public.audio,public.mpeg-4-audio,public.mp3,com.microsoft.waveform-audio",
+  "[2026-12-22T20:55:45Z] picker.dismissed",
+  "[2026-12-22T20:55:45Z] picker.outcome cancelled",
+  "[2026-12-22T21:25:19Z] import.done imported=481 dup=207 fail=0 cancelled=false missed=0 overflow=0"
+ ],
+ "import.log.bytes": 49860
+}

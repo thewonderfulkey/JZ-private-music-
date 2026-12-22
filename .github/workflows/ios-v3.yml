@@ -75,10 +75,13 @@ jobs:
       - name: 一条命令自检（本地与 CI 同一脚本，只跑闸）
         run: bash tools/dev/verify.sh --gates-only
 
+  # 2026-12-23：macos-15（arm64）标准 runner 连续多次排队约 15 分钟后被 GitHub 取消
+  # （not acquired by Runner of type hosted）；同规格 Intel 标准池 macos-15-intel 即时可用，
+  # 因此三个 macOS job 改用 macos-15-intel（构建/测试步骤都不变），并相应放宽超时。
   logic:
     name: logic（swift test + 测试数基线）
-    runs-on: macos-15
-    timeout-minutes: 35
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -101,13 +104,13 @@ jobs:
 
   simulator:
     name: simulator（空壳五 Tab + A-1 演练）
-    runs-on: macos-15
+    runs-on: macos-15-intel
     # S2：Discover UITests 16→37 条；run #58 实测 Discover 套件 42.7min + 其余套件约 15min + 构建约 9min，
     # 65min 上限在第 54/74 条迟到被取消（不是失败）。抬到 100min 覆盖全量 74 条 + 余量。
     # S3：新增 SleepUITests ~12 条（助眠页/侧栏/组合/定时/下载/离线/互斥）；S2 实测 91.3min，抬到 140min 留余量。
     # S2 最终批 136 条 + 慢 runner 余量（run98 实测 simulator ~112min），140 → 160min。
     # M8-6 新增 13 条（共 149）：行/反馈/搜索/导入/歌单/空下载 CTA；沿用 160min（预计 ~120min，超时再抬）。
-    timeout-minutes: 160
+    timeout-minutes: 240
     needs: logic
     steps:
       - uses: actions/checkout@v4
@@ -408,7 +411,7 @@ jobs:
 
   ipa:
     name: ipa（未签名壳包 + 版本/嵌入闸）
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     needs: logic
     steps:

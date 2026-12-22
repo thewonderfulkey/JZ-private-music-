@@ -2,7 +2,7 @@
 
 > 分支 `v3/m5-library`；基线 `c17c8602`（M8-6 r116 / v2.5.3 build 5）；目标候选 r117+。
 > 需求单：`docs/requirements/2026-12-23-播放歌词与界面反馈修复.md`；真机清单：`docs/dev/v3-M8-7-device-checklist.md`。
-> **状态：r117 已推 CI（`ebf8898a`，2026-12-23 01:00；run #117）——本地闸 29+29 绿、WSL swift test 1688/0 + 适配器 14/0；待 CI 编译/UI 与真机 11 条**。交付口径：判据全过 + 真机 11 条逐条通过 + 独立裁判 PASS 才交付；真机由本会话用已连接 iPhone 15 实测（老板要求：全部通过实机测试才可以交付出包）。
+> **状态：真机 11 条已逐条通过（2026-12-23 04:39–05:35，iPhone 15；证据 `evidence/v3-M8-7/device/README.md`）；本地 gates 29+29 绿、WSL swift test 1688/0 + 适配器 14/0。真机包 r7 `a830952`（v2.5.4 build 6；fast workflow 用 macos-15-intel）。主工作流已改 macos-15-intel（2026-12-23，arm64 标准池连续排队被取消），最终 CI 与最终包以主工作流为准；交付口径：判据全过 + 真机 11 条逐条通过 + 独立裁判 PASS 才交付。**
 
 ## 0 本轮目标与边界
 

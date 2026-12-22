@@ -32,6 +32,29 @@
 | I11 | 发现 → Bilibili 全站音乐榜 | 顶部只有期数 pill，没有「往期」；点 pill 打开期数 sheet | 截图 |
 | R 回归 | 搜索/播放/后台/锁屏、下载左滑编辑删除、收藏/取消、Tab/导航、全局按钮反馈、设置 | 既有功能不回归（按 M8-6 回归矩阵逐项抽查） | 截图/录屏 |
 
+## 1.1 执行结果（2026-12-23 04:39–05:35；r5 `be7fa76` → r7 `a830952`）
+
+> 证据索引：`evidence/v3-M8-7/device/README.md`（每个小节对应下面 ID）。
+
+| ID | 结果 | 实测要点 / 证据 |
+|---|---|---|
+| I1a | ✅ 通过 | r7 恢复 asCopy:true 后选 1 首打开：`picker.callback`→acquire.ok→`import.done imported=0 dup=1 fail=0`（`t1_import/pk3_*`）；r5 asCopy:false 无回调（系统限制） |
+| I1b | ✅ 通过 | 688 首全选 → 认领所选：进度 95/688 → 报告「导入 481 首，跳过重复 207 首」；`import.done imported=481 dup=207 fail=0 overflow=0`；Downloads 199→680 |
+| I1c | ✅ 已定性 | 系统 Files 选择器 887 全选不可用（asCopy:false 无 didPick；asCopy:true 大复制后系统不回调）；产品口径改为 App 内全选 |
+| I2 | ✅ 通过 | 收藏行 120/240ms 整行亮带（`t2_feedback/t2_fav_*.png`）；B 站期数行同壳同带（`t2_flash_*.png`）；代码 `JZRowShell` 唯一壳 + G33 R10 |
+| I3 | ✅ 通过 | 输入 `qing`/`wa` 联想面板贴搜索框下沿向下展开（`t3_search/`，过渡帧 `t3_suggest_frame_top.png`） |
+| I4 | ✅ 通过 | 未缓存「WA」解析中：中央菊花 + 文字；进度条下无迷你 ProgressView（`t4_resolve/t4_after_750ms.png`、`t4_after_2250ms.png`） |
+| I5 | ✅ 通过 | 酷我/网易/Bili 三榜行间无横线（`t5_charts/t5_kuwo_netease_charts.png`、`t5_bili_chart.png`） |
+| I6 | ✅ 通过 | 大标题折叠 + 96 头图/路径/歌手条随列表滚走 + 搜索抽屉折叠页头（`t6_downloads/`、`t6_search/`） |
+| I7 | ✅ 通过 | 文字分段 tab + 排序胶囊；切源按方向左右滑（`t7_square/t7_transition_*.png`、`t7_back_kuwo.mp4`） |
+| I8 | ✅ 通过 | 拖到 2:28 后歌词/进度/高亮一致并续播到 2:32（`t8_seek/t8b_seek_*.png`、`t8_seek_sync2.mp4`） |
+| I9 | ✅ 通过 | 空白回封面；滚动高亮+时间；第一次选中不跳、第二次跳 1:17（`t9_lyrics/t9d_*.png`、`t9_two_step_tap2.mp4`） |
+| I10 | ✅ 通过（含音频） | 录屏音频：旧歌 52.90s 停，52.95–53.55s 静音（0.0044–0.0048），53.60s 新歌起；无重叠（`t10_switch/audio_analysis.txt`、`t10_switch_audio_clip.mp4`） |
+| I11 | ✅ 通过 | 榜单页无「往期」；期数 pill 打开在期期数 sheet（`t11_bili/t11_bili_chart.png`、`t11_period_sheet.png`） |
+| R 回归 | 部分已验（同条走查覆盖） | 搜索/播放/下载/收藏/Tab/设置等路径在走查中被访问；未逐项重跑 M8-6 回归矩阵（本轮共享组件改动为行壳/按钮风格，见 G33 R10 与 UI 用例） |
+
+**未验/限制**：系统 Files 选择器 887 全选（iOS 系统限制）；额外修的「离页弃搜索焦点」在 r7 未完整复测（不属 11 条）；完整清单见 `evidence/v3-M8-7/device/README.md` §13。
+
 ## 2 清理
 
 - 测试产生的临时文件只清理本轮的测试夹具；用户旧数据（887 首/收藏/最近）保留。

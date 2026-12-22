@@ -1,0 +1,92 @@
+{
+ "Documents/downloads.json": {
+  "bytes": 1005858,
+  "sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b"
+ },
+ "Documents/favorites.json": {
+  "bytes": 60273,
+  "sha256": "3ea294fdb9ba841c249ecd94f19f64fbbb8be6e5bf6e2d4161cb4aff9a4dbca8"
+ },
+ "Documents/recent_songs.json": {
+  "bytes": 14286,
+  "sha256": "30bbcca32e2707bf046f02e129686ff18dd4a0b98743d8ea3ee93fdbff0d025e"
+ },
+ "Documents/search_history.json": {
+  "bytes": 325,
+  "sha256": "3f15545c6af560380e5495f2d18cbd5bc7d2e7a87bd29314117732c27b2ec529"
+ },
+ "Documents/my_playlists.json": {
+  "bytes": 170585,
+  "sha256": "72e8e9dd299ff9e35b73127d5b9ada7e34d75f62aaa6f35ce9604fe3cbdda1be"
+ },
+ "Documents/favorite_dates.json": {
+  "bytes": 9267,
+  "sha256": "c01ebda7dc57f224bb8deb768c0782bafda6bcfb36272105353f5281c506d1d2"
+ },
+ "Documents/favorite_fingerprints.json": {
+  "bytes": 23186,
+  "sha256": "0bfd1bb16c547baeef2d24c3f164c9078a0bcf8c710180a6ecd2eaa7c06abb3d"
+ },
+ "Documents/favorite_aliases.json": {
+  "bytes": 117,
+  "sha256": "c0d6c7f5c014e85d700beb11d00886adc9d1cde009aec621d2c6f6619c8890ea"
+ },
+ "Documents/favorite_backfill_state.json": {
+  "bytes": 442,
+  "sha256": "13619b64daf3e855fe54564a751d4fadb6b8c3e45dcde2672162330bdfefb0a4"
+ },
+ "Documents/recognize_history.json": {
+  "bytes": 8754,
+  "sha256": "d7dfbcc12b3ee305ec27fc9930f921cde29ccbd1bcb882d40d2a2a93c5d9ab60"
+ },
+ "Documents/search_dates.json": {
+  "bytes": 1881,
+  "sha256": "554a3e77f57cca45c0310e14ed47442dbbce7c56b7679bdc4ae0c54e57065b87"
+ },
+ "Documents/heartbeat_events.json": {
+  "bytes": 261061,
+  "sha256": "4ab3fe1695063735fc291d61a79124075a42eb7f619a26ac985311a03a6b26a1"
+ },
+ "Documents/resolved_songs.json": {
+  "bytes": 32829,
+  "sha256": "35d9e4c8bc44a4628f869762f41fbc0998261c88f05fc96d410f5d5c6a71ba92"
+ },
+ "Documents/Data/downloads.json": {
+  "error": "Opcode: GET_FILE_INFO failed with status: 8 for file: Documents/Data/downloads.j"
+ },
+ "Documents/Data/favorites.json": {
+  "error": "Opcode: GET_FILE_INFO failed with status: 8 for file: Documents/Data/favorites.j"
+ },
+ "Documents/Data/RecentPlays.json": {
+  "bytes": 2647,
+  "sha256": "6281fef31acfa7ff85900faa6876197a1986bfa4a45b5ee2eba7eacc96e66379"
+ },
+ "Download/Music": {
+  "count": 887,
+  "sample": [
+   "Taylor Swift_Post Malone - Fortnight.flac",
+   "王力宏 - 天地龙鳞 [酷我_妖狐酷我].flac",
+   "林俊杰 - 黑武士.flac"
+  ]
+ },
+ "downloads.json.records": 688,
+ "claimedBasenames": 688,
+ "unclaimedEstimate": 199,
+ "import.log": {
+  "bytes": 49089,
+  "tail": [
+   "[2026-12-22T15:08:49Z] picker.presented types=public.aac-audio,public.audio,public.mpeg-4-audio,public.mp3,com.microsoft.waveform-audio",
+   "[2026-12-22T15:09:25Z] picker.dismissed",
+   "[2026-12-22T15:09:25Z] picker.outcome cancelled"
+  ]
+ },
+ "app": {
+  "CFBundleShortVersionString": "2.5.3",
+  "CFBundleVersion": "5"
+ },
+ "Data/Downloads.json": {
+  "records": 199,
+  "claimedBasenames": 199,
+  "unclaimedEstimate": 688
+ }
+}

@@ -1,0 +1,10 @@
+# I10 切歌立即暂停：屏幕录制音频分析（iPhone 15 / iOS 27.2.1）
+# 录制来源：系统「录屏」控制（麦克风开），保存到 Photos；从 /DCIM/105APPLE/IMG_5456.MP4 取出（文件内 creation_time 2026-12-22T21:13:17Z，时长 68.58s）。
+# 证据片段：t10_switch_audio_clip.mp4（原视频 47s 起 15s，含音频）；t10_switch_audio_clip.wav 为同一段单声道音频。
+# 操作：约 05:12:48（原视频约 53s）在「下载」列表点「星晴」行时，正在播放「来自天堂的魔鬼」；播放器随后切到「星晴」0:04。
+# 分析：44.1kHz 单声道，50ms 窗 RMS（未归一化，满幅=1）：
+#   50.00–52.90s 旧歌持续出声 0.18–0.42
+#   52.95–53.55s 归零 0.0044–0.0048（约 0.65s 静音）
+#   53.60s 起新歌开始（星晴前奏较轻 0.02–0.04；64s 后人声/鼓点 0.13–0.25）
+# 结论：旧歌在 52.95s 完全停止，0.65s 后新歌才开始（53.60s）——没有重叠，符合「先立即暂停旧音频再解析新歌」。
+# 代码/单测：PlaybackReducer.start() 在 .playing 时先 .pause 再 .resolve；PlaybackEngine 按效果顺序执行；PlaybackReducerTests/PlaybackEngineTests 覆盖 startQueue/userTappedRow/下一首/上一首/自动推进/心动 next。
