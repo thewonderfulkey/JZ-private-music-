@@ -508,6 +508,8 @@ final class PlaybackEngineTests: XCTestCase {
         await engine.start()
         await engine.setHeartbeatNext(provider)
         await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+        // phase=.playing 在 effect 前发布；等 ready→play 的 effect 全部落完，避免 setup 竞态。
+        await waitFor { await audio.playing }
         let playingBefore = await audio.playing
         XCTAssertTrue(playingBefore)
 
