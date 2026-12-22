@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "purpose": "M8-6 歌单导入只读可用性探针",
+  "policy": "每目标 1 次 GET；串行；无 Cookie；不重试；403/429 立即停",
+  "targets": [
+    {
+      "name": "qq_playlist",
+      "host": "c.y.qq.com",
+      "url": "https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg?type=1&json=1&utf8=1&onlysong=0&new_format=1&format=json&disstid=8887675900",
+      "at": "2026-12-21T06:19:36+00:00",
+      "http_status": 200,
+      "bytes": 165931,
+      "sha256": "e66e023caecc65854d58f6c92cd5e8e15f8afed8b2828c89e9a12aba66e40f98",
+      "elapsed_ms": 525,
+      "location": null,
+      "retry_after": null,
+      "content_type": "application/json;charset=utf-8",
+      "parse": "json",
+      "facts": {
+        "code": 0,
+        "subcode": 0,
+        "msg": null,
+        "cdlist_count": 1,
+        "dissname": "2001-2010",
+        "nickname": "Roma",
+        "logo_present": true,
+        "songnum": 102,
+        "songlist_count": 102,
+        "first_mid": "003f8Gqc32Unpb",
+        "first_interval": 251
+      }
+    },
+    {
+      "name": "kugou_numeric_songs",
+      "host": "mobiles.kugou.com",
+      "url": "https://mobiles.kugou.com/api/v3/special/song?specialid=5988470&page=1&pagesize=100&version=8000&plat=0",
+      "at": "2026-12-21T06:19:41+00:00",
+      "http_status": 200,
+      "bytes": 133736,
+      "sha256": "736c954e5fbcb2c62d2af149e717fb9101e31c21d6d35f9bbe5d0f32f4394a66",
+      "elapsed_ms": 3297,
+      "location": null,
+      "retry_after": null,
+      "content_type": "text/html; charset=utf-8",
+      "parse": "json",
+      "facts": {
+        "status": 1,
+        "errcode": 0,
+        "error": "",
+        "total": 83,
+        "info_count": 83,
+        "first_hash_present": true,
+        "first_filename": "队长 - NUNA",
+        "first_duration": 222,
+        "first_union_cover_present": true
+      }
+    },
+    {
+      "name": "kugou_gcid_page",
+      "host": "m.kugou.com",
+      "url": "https://m.kugou.com/songlist/gcid_3z9vj1svz2yz0c4/",
+      "at": "2026-12-21T06:19:48+00:00",
+      "http_status": 200,
+      "bytes": 33884,
+      "sha256": "9f581e0db6975e2cd50753c8a6c3af1b605db5c83be904a58c894923c8a6e19e",
+      "elapsed_ms": 5421,
+      "location": null,
+      "retry_after": null,
+      "content_type": "text/html;charset=utf-8",
+      "parse": "html",
+      "facts": {
+        "specialid_match": "8268942",
+        "name_match": "2026\\u4f24\\u611f\\u60c5\\u6b4c\\u5927\\u5168\\uff1a\\u7231\\u60c5\\uff0c\\u4ed6\\u4e0d\\u8b",
+        "cover_match_present": true,
+        "has_inline_state": true,
+        "body_head": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"/><meta name=\"description\" content=\"\"><meta name=\"viewport\" content=\"width=device-width,initial-sca"
+      }
+    }
+  ],
+  "stopped": null,
+  "notes": [
+    "网易/Kuwo 主接口未重复探测；引用 2026-12-16 M6-S2 真机证据（v3 当前在用接口）。",
+    "QQ 短链 c6.y.qq.com / 酷狗短链 t1.kugou.com / 网易短链 163cn.tv 本轮未探测，只做设计。",
+    "酷狗 info 接口（special/info）本轮未探测；只测了 song 第一页。"
+  ]
+}

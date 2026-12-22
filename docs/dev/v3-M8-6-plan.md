@@ -1,7 +1,7 @@
 # M8-6 对齐修复计划（v1.0，老板已拍板 2026-12-21）
 
 > 日期：2026-12-21（Asia/Shanghai）；分支 `v3/m5-library`；基线 `812304d2` / v2.5.2(4) / r102。
-> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 施工落码（16:00，v2.5.3 build 5）；r104 真机回访 + 裁判首轮 FAIL 修复循环（17:15–18:15，commit `d7e1fb37`）；r105 裁判复审 R1/R2 复修（18:35–18:45，commit `97b2c690`）；r106 真机回归修复 + r105 测试 bug 修复（21:20–21:26，commit `7526070c`）。当前：r106 CI run `50810913269` gates/logic/ipa 已绿（logic 1659/0 + 14 适配器/0 + 自检；ipa r106 6,594,301 B / sha256 `55F6DE9D…` / audit 16/16），simulator 149 UI 运行中（21:43:48 起（job 21:33:47））；r106 真机复验 N1/N2/M1/M2/M4/M6 全项通过 + 清理完成（旧数据保留、仅网易 733）；独立裁判 r106 条件 PASS（待 149/0/0）；最终发群待裁判最终 PASS。**
+> **状态：v1.0 已拍板（2026-12-21 14:50）；r103 落码；r104 真机回访 + 裁判首轮修复；r105 修裁判 R1/R2；r106 真机回归修复 + 真机复验与清理（真机证据复用至 r116）；r107–r112 修 CI 测试/逻辑偶发；r113 只改 UITests（revealRow 回顶 + Bilibili 底部 `scrollToBilibiliBottom`），gates/logic/ipa 绿、simulator 148/149（Sleep 准备窗口）；r114 只改 UITests（`JZ_SLEEP_DELAY_MS` 1200→6000），gates/logic/ipa 绿、simulator 148/149（`openBilibiliPage` 残留 frame/isHittable 读取）；r115 只改 UITests（`openBilibiliPage` 全程只读 exists + 停稳后 tap），gates/logic/ipa 绿、simulator 147/149（两条 Discover 懒加载瞬态消失）；r116 只改 UITests（`scrollToHomeElement` 扫到后统一 settle + 新增 `homeElement` 回顶重扫），CI run `51026584918` 最终 run_attempt 6 四绿（该 run 多次 rerun：attempts 1–5 中多次 macOS job 排队约 15 分钟被 GitHub cancelled（无测试失败）；gates/logic attempt 4、ipa attempt 5、simulator attempt 6；`Executed 149 tests, with 0 failures`、0 skipped；r116 IPA 6,594,293 B / `cbcc9ae6…` / audit 16/16；可执行 `D78A8ADD…` 同 r106）；r113 真机复验完成、r114/r115 最终包真机安装确认、r116 未再装（手机断开，主程序同）；r116 文档/manifest 已回填，新独立裁判最终 PASS；最终包已发 IPA 群（见 verdict 发送记录）。**
 > **施工回填（2026-12-21）**：7 条工作流全部落码并冻结；`swift test` **1655 / 0 failures**；`run_all.py` **29 闸 + 29 考 = 58/58 绿**（新增 G33 对齐契约门 38 红+2 绿+1 skip；G26 R10 入口唯一）；UI 用例 **149 条**（旧 136 + 13）；`min_tests=1655`；新增 App 文件 3 个已登记 pbxproj（`AppContainer+Cover.swift`/`AppContainer+PlaylistImport.swift`/`DemoPlaylistImport.swift`）；`DownloadEntry` 保存位置仍旧 `.fileImporter`（无关导入，未动）；`localCoverLocator` 已接下载旁车；`JZ_DEMO_EMPTY_DOWNLOADS=1` 仅 DEBUG 用于空下载 CTA 判据。**未验**：CI 编译/149 UI、真机 34 项、独立裁判（见 `docs/requirements/FR-TRACE.md` M8-6 节、`docs/dev/v3-M8-6-device-checklist.md`、`evidence/v3-M8-6/`）。
 > 需求：`docs/requirements/2026-12-21-歌单导入.md`（requirement-gate：A 做）；真机清单：`docs/dev/v3-M8-6-device-checklist.md`。
 > 调研输入：`work/m8-6-list-audit.md`、`m8-6-sleep-audit.md`、`m8-6-import-audit.md`、`m8-6-playlist-import-audit.md`、`m8-6-cover-audit.md`、`m8-6-pm-audit.md`。录屏：`.tmp_m8_6/feedback_1221.mp4`（12-21 12:39–12:44，303s）。
@@ -287,7 +287,7 @@
 | 裁判 M1 QQ taoge | QQ 分支允许 `taoge.html`（仍只认 id/disstid/songlistid；拒 songDetail 等）；taoge 长链/分享文案/短链落地测试 | `PlaylistImportRulesTests`/`PlaylistImportEngineTests`；1658/0；真机（老板豁免） |
 | 裁判 M2 助眠首层先响 | `prepareLayer` 成功即 `updateTicker()`；`SleepEngineTests` 在慢层仍 preparing 时 `advance(0.2)` 断言首层 mixer 音量 >0 | 1658/0；真机组合录屏（老板豁免） |
 | 裁判 M3 锁屏封面串图 | 新增 `NowPlayingArtworkPolicy`（title/artist/album/artworkURL 四元组匹配）；provider 先过策略；3 条单测（r105 改 URL 归一 + 补本地旁车测试，共 4 条） | `NowPlayingArtworkPolicyTests` 4（r105 CI 通过）；真机锁屏（老板豁免） |
-| 裁判 M4 下载行亮带 | `JZRowShell`/`JZRowButton` 可选 footer（不进主 Button 朗读），亮带罩主行+尾注；`DownloadRow` 状态条作 footer | G33 R9（`footer: AnyView(statusLine)`+红样本）；UI 用例待 r104 CI；真机亮带（老板豁免） |
+| 裁判 M4 下载行亮带 | `JZRowShell`/`JZRowButton` 可选 footer（不进主 Button 朗读），亮带罩主行+尾注；`DownloadRow` 状态条作 footer | G33 R9（`footer: AnyView(statusLine)`+红样本）；UI 用例 r116 149/0/0 通过；真机亮带 r106 复验（r104 豁免已撤回） |
 | 裁判 M5 恰好 1000 | Kuwo/Kugou 收满 1000 先判 total ≤ maxSongs 不标截断；适配器测试加 1000/1001 边界 | 适配器测试 14 条；入 CI logic |
 | 裁判 M6 适配器测试 | 迁入 `ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/`（14 条）；`tools/dev/run_adapter_tests.sh` 最小 JZNetwork 包执行；接入 `verify.sh --logic-only`；`min_adapter_tests=14` | **r104 CI 失败+假绿**（macOS：缺 `.macOS(.v14)` + bash 3.2 `$EXIT）` unbound/trap；CI 日志 09:52:45 实证）→ **r105 修**：`${EXIT}`、trap 保码、`.macOS(.v14)`、失败打印日志、verify 校验成功汇总、`run_adapter_tests_selftest.sh`（999 必红）、workflow paths/日志 artifact；本机 14/0 + 自检过；**r105 CI logic 已证 14/0 + 自检** |
 | 裁判 M7 身份 | r104 commit `d7e1fb37`；新 CI run `50773385577`；IPA `JZ-Music-v2.5.3-d7e1fb3-r104-ios-unsigned.ipa`（6,595,771 B，sha256 `3A922AE0…`，audit 16/16） | `evidence/v3-M8-6/ci/r104/`、`ipa/ipa-audit-r104.json` |
@@ -321,7 +321,7 @@
 **r106 真机复验 + 清理（2026-12-21 20:44–22:03；老板重新接手机）**：
 - r105 真机：N1 整屏成立（顶部 y=100 `(53,81,115)` vs r103 `(0,0,0)`；底部 `(20,27,35)` vs `(0,0,0)`）；N2 路径完整；**暴露新回归**：顶栏 chevron/更多 + 快捷行收藏/音源出屏（根层 ZStack 背景撑宽页面）。r106 改根层 `.background(PlayerBackdrop(...).ignoresSafeArea())` + G33 R9 扩；真机 `02-player` 四键/顶栏全回、chevron 可关。
 - r106 真机：N1/N2 成立；M1 QQ taoge → 102 首（替换置顶）；M2 雨夜预设 ~0.35s 进入正在播放（3）；M4 录屏 f18 亮带整行 `x≈35..835,y≈1340..1546` 含状态条 `y≈1500..1539`；M6 gcid → 418 首、逐条删 4 个测试歌单（留网易 733）、同 id 重导替换；点状态条延迟进播放页。
-- r105 CI 149 失败 2 条测试 bug（Discover `launchEnvironment` 泄漏、Sleep 缓存 21.0 MB 格式）→ r106 修，待 r106 149 验证。
+- r105 CI 149 失败 2 条测试 bug（Discover `launchEnvironment` 泄漏、Sleep 缓存 21.0 MB 格式）→ r106 修；r116 149/0/0 最终通过。
 - 清理（22:00–22:03）：测试歌单 5→1（网易 733）、测试下载 2→0、`JZ-test.ipa`/`M86测试`/根夹具/`诊断`/`.Trash`/`Cache`/test Data 删除；旧 5 JSON 哈希 = pre、`Download/Music` 688；重启无 mini player、发现页干净（`50-clean-home.png`）。详见 `evidence/v3-M8-6/device/post/cleanup.md`。
 
 ### r107 修复循环（2026-12-22 00:10–00:25；r106 CI 149 失败 3 条测试 → 只改 UITests）
@@ -384,21 +384,21 @@ r112 CI `50929414136`（attempt 2）：gates/logic/ipa ✅（r112 IPA 6,594,301 
 - r113（只改 UITests）：
   1. `DownloadsUITests.revealRow`：恢复「先回顶 8 步」，再进入 isHittable 收敛循环（保留去窄带 + 稳定 frame + 屏心方向）。
   2. `DiscoverUITests`：新增 `scrollToBilibiliBottom()`（滚动中只读 exists → 停 1.2s → `waitForExistence`；失败则回顶再滚一次）；`testBilibiliModule...` 与 `openBilibiliPage` 改用它；`scrollFromTopToHittable` 删除（退役）。
-- 待：push r113 → 新 run 四绿；simulator 预计 ~12:45–13:00。
+- 结果：CI run `50953641121` attempt 1 gates/logic/ipa ✅；simulator `Executed 149 tests, with 1 failure`（148 通过、0 skipped；失败 `SleepUITests.testPreparingShowsLoadingCopyAndAccessibilityThenPlaying` 第 109 行；r112 两条均 passed；完整日志 `evidence/v3-M8-6/ci/r113/v3-uitest.log`）→ r114 只改该用例延迟。
 
 
 ### r114 修复循环（2026-12-22 12:50–；r113 simulator 1 条测试红）
 
 r113 CI `50953641121`（attempt 1）：gates/logic/ipa ✅（gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r113 6,594,321 B / `EE31E165…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 14/16 同 r106）；**simulator failed 1 条**（148 通过、0 skipped）：`SleepUITests.testPreparingShowsLoadingCopyAndAccessibilityThenPlaying`（`SleepUITests.swift:109`「preparing 期间绝不能显示『正在播放』：正在播放（1）」，27.7s；同日 r107/r109/r111/r112 同用例 21.4–25.0s 通过）。根因：用例用 `JZ_SLEEP_DELAY_MS=1200` 制造 preparing 窗口，窗口内要做 3 次 XCUITest 查询；第 105/107 条已通过说明「正在加载（1）」与卡片「加载中」都出现过，慢 runner 下第 109 条前 1.2s 已到期、状态合法变为 playing。r112 的两条失败用例在 r113 均通过（`testBilibiliModuleDisplayIdentityAndQueue` passed；`testRetryFailedRowLeavesFailedGroup` passed 73.381s）。产品零改动。
 - r114（只改 UITests）：`SleepUITests` `JZ_SLEEP_DELAY_MS` 1200 → 6000（留足 preparing 三条断言窗口；等待「正在播放（1）」timeout 8s 仍够）。
-- 待：push r114 → 新 run 四绿；simulator 预计 ~14:45–15:00。
+- 结果：CI run `50977384329` attempt 1 gates/logic/ipa ✅；simulator `Executed 149 tests, with 1 failure`（148 通过、0 skipped；失败 `DiscoverUITests.testBilibiliPageKindSwitchPlayAllAndHeart`：`openBilibiliPage` 停稳后仍读底部 `viewAll` 的 `isHittable`/`stableFrame`，第 2357 行 frame 抛快照异常；r113 的 Sleep 准备窗口修复在该轮通过）→ r115 只改 `openBilibiliPage`。完整日志 `evidence/v3-M8-6/ci/r114/v3-uitest.log`。
 
 
 ### r115 修复循环（2026-12-22 15:25–；r114 simulator 1 条测试红）
 
 r114 CI `50977384329`（attempt 1，head `5f783a05`）：gates/logic/ipa ✅（gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r114 6,594,301 B / `c8800fca…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 14/16 同 r106）；**simulator failed 1 条**（148 通过、0 skipped）：`DiscoverUITests.testBilibiliPageKindSwitchPlayAllAndHeart`（`openBilibiliPage` 停稳后仍对 `discover.viewAll.bilibiliChart` 读 `isHittable`/`stableFrame`（`DiscoverUITests.swift:2357` 读 frame 抛 `Failed to get matching snapshot`）；同一底部懒加载元素第 4 次（r106 Period / r107 PageSearch / r112 Module / r114 PageKindSwitch））。r113 的 Sleep 准备窗口修复在 r114 通过（`testPreparingShowsLoadingCopyAndAccessibilityThenPlaying` passed），r112 两条在 r113 通过。产品零改动。
 - r115（只改 UITests）：`openBilibiliPage` 去掉 `viewAll.isHittable`/`stableFrame` 循环；`scrollToBilibiliBottom()` 后固定多滚 2 小步 + 停 1.2s → 只读 `exists` → `tap`；首次 wait 失败则回顶再只读 exists 扫一次。
-- 待：push r115 → 新 run 四绿；simulator 预计 ~17:35–17:50。
+- 结果：CI run `50999616910` attempt 1 gates/logic/ipa ✅；simulator `Executed 149 tests, with 2 failures`（147 通过、0 skipped；失败 `DiscoverUITests.testNeteaseSubRowFailureRetries` 与 `DiscoverUITests.testPlaylistDetailShowsLoadedCountAndActions`：`scrollToHomeElement` 返回后懒加载 section 被回收；r114 的 Bilibili PageKindSwitch 与 r113 的 Sleep 准备窗口在该轮通过）→ r116 只改该辅助。完整日志 `evidence/v3-M8-6/ci/r115/v3-uitest.log`。
 
 
 ### r116 修复循环（2026-12-22 17:50–；r115 simulator 2 条测试红）
@@ -406,4 +406,5 @@ r114 CI `50977384329`（attempt 1，head `5f783a05`）：gates/logic/ipa ✅（g
 r115 CI `50999616910`（attempt 1，head `50493f64`）：gates/logic/ipa ✅（gates 29+29+pbxproj/旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r115 6,594,331 B / `4824ae19…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 13/16 同 r106；r115 最终包 15:55:43 全能签安装真机确认，数据保留）；**simulator failed 2 条**（147 通过、0 skipped）：`DiscoverUITests.testNeteaseSubRowFailureRetries`（第 1728 行「子行失败不应影响酷我卡片」，`scrollToHomeElement` 返回后 squareCard 瞬态消失；r111 同症状第 2 次）与 `DiscoverUITests.testPlaylistDetailShowsLoadedCountAndActions`（第 466 行「发现页没有歌单广场查看全部入口」，同一 helper 返回后 viewAll 瞬态消失）。r114 的 Bilibili PageKindSwitch 用例在 r115 通过；r113 的 Sleep 用例继续通过。产品零改动。
 - 根因：首页 `LazyVStack` section 首次进 AX 树可能只是视口外预取，`scrollToHomeElement` 检测到 `exists` 后即返回，停稳后该 section 被回收 → 调用方马上 `.exists`/`waitForExistence` 失败。
 - r116（只改 UITests）：`scrollToHomeElement` 扫到目标后统一 `settleHomeTarget`（再小滚 2 步 + 停 1.2s，仍存在才返回）；新增 `homeElement`（目标不存在→回顶重扫最多两轮；目标已在树→先 settle 再返回）；两条红用例 + 同模式歌单广场 viewAll/子行 5 处改用 `homeElement`。
-- 待：push r116 → 新 run 四绿；simulator 预计 ~20:15–20:30。
+- 结果：CI run `51026584918` 最终 run_attempt 6 四绿（该 run 多次 rerun：attempts 1–5 中多次 macOS job 排队约 15 分钟被 GitHub cancelled（无测试失败）；gates/logic 于 attempt 4 成功（19:12:12–19:15:36 / 19:22:08–19:26:29）、ipa 于 attempt 5 成功（19:43:22–19:47:54）、simulator 于 attempt 6 成功（19:59:07–22:22:24；UI 20:11:24–22:20:55）；attempt 1–6 记录见 `ci/r116/attempts/`，归档日志取自贡献成功的 attempt 4/4/5/6）；simulator `Executed 149 tests, with 0 failures`、0 skipped、`TEST SUCCEEDED`（测试执行 7646.893s，约 127 分钟）；r115 的 subrow retry / playlist detail 两条通过；归档 `evidence/v3-M8-6/ci/r116/v3-uitest.log`。
+- 真机：r113 真机复验（2026-12-22 11:44–11:55；安装/版本/数据保留、点行整行反馈、心形不播行、歌手页行高、最新单曲/B 站整页、搜索联想提交、网易新链接导入 200 首后删除恢复、清理）；r114 最终包安装确认与补验（心形命中区/详情内搜索空态）；r115 最终包安装/启动/数据保留确认（15:55；见 `device/README.md` §9/§10/§11、`device/r113/README.md`、`device/r114/README.md`、`device/r115/README.md`）；r116 只改 UITests、主程序同 r115/r114/r113/r106、手机断开未再装。

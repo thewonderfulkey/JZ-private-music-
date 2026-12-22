@@ -104,7 +104,11 @@ tools/notify/inbox_*/
 
 # 证据包：只入库 manifest/日志/截图，CI artifact 原 zip 与 IPA 二进制不入库
 evidence/*/ci/*.zip
+evidence/*/ci/**/*.zip
 evidence/*/ipa/
+# 录屏原始采集流不入库（可看的 mp4 与日志/截图保留）
+evidence/**/*.rtp
+evidence/**/*.h265
 
 
 # 证据包里的日志要入库（裁判/人可核），只忽略 zip/IPA 与 shots/ 大图

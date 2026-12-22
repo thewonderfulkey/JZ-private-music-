@@ -1,0 +1,1676 @@
+{
+ "round": "v3-M8-6",
+ "generated_at": "2026-12-22T14:52:15+00:00",
+ "product_commit": "56e24528",
+ "product_commit_full": "56e245283b56e121a0317bdd4ab217bf174a8733",
+ "commit_time": "2026-12-22T17:49:52+08:00",
+ "base_commit": "812304d2",
+ "branch": "v3/m5-library",
+ "ci_head": "56e24528",
+ "post_ci_commits": "a041e356（dev：真机连接同 Wi-Fi/全能签自动发现，仅 tools/dev+docs；ios-v3 树相同）+ 最终 evidence/docs commit；产品树与 56e24528/50493f64/5f783a05/8e182e94/4c80fa96/6dce7c96/2250941c/01c4931f/9a0584de/8e8070b4/7526070c 相同",
+ "version": "2.5.3 (5)",
+ "r": "r116",
+ "ci_r103": {
+  "run_id": 50755964353,
+  "head": "78c41ae9",
+  "status": "cancelled",
+  "note": "gates/logic/ipa 曾绿；simulator 未完成即取消"
+ },
+ "ci_r104": {
+  "run_id": 50773385577,
+  "head": "d7e1fb37",
+  "status": "superseded",
+  "note": "gates/ipa 绿；logic 仅 1658/0 真实（适配器 macOS 失败+假绿）；simulator 被 r105 concurrency 取消"
+ },
+ "ci_r105": {
+  "run_id": 50782777355,
+  "head": "97b2c690",
+  "status": "failed",
+  "note": "gates/logic/ipa 绿；simulator 149 失败 2 条（Discover 环境泄漏、Sleep 缓存格式）；真机暴露顶栏/快捷行出屏回归 → r106 修"
+ },
+ "ci_r106": {
+  "run_id": 50810913269,
+  "head": "7526070c",
+  "status": "failed",
+  "note": "gates/logic/ipa 绿；simulator 149 失败 3 条测试代码（Sleep 146 行第三处格式、离线全局「我的歌单」误命中 RecentPlays 的 Demo 我的歌单曲、B 站 helper 对无效 frame 读 isHittable）→ r107 只改 UITests；r106 真机/清理证据有效（应用代码不变）"
+ },
+ "ci_r107": {
+  "run_id": 50844060960,
+  "head": "8e8070b4",
+  "status": "failed",
+  "note": "gates/logic/ipa 绿；simulator 149 失败 2 条测试辅助竞态（BilibiliPageSearchNoMatch 读 frame 快照消失、Shuffle revealAndTap 读 kuwoHot isHittable 无效）；r107 修的三条 r106 失败用例均通过；→ r108 只改 DiscoverUITests 辅助"
+ },
+ "ci_r108": {
+  "run_id": 50870036084,
+  "head": "9a0584de",
+  "status": "failed",
+  "note": "gates 绿；logic 偶发 1 failure（HeartbeatPlayRecorderTests 新曲 open 等待竞态）→ simulator/ipa skipped；r109 修等待 + Discover 残留辅助安全化"
+ },
+ "ci_r109": {
+  "run_id": 50872021742,
+  "head": "01c4931f",
+  "status": "failed",
+  "note": "gates/logic 绿（Heartbeat 等待修复通过）；simulator 149 失败 1 条（DownloadsUITests revealRow 慢 runner 滚不到温柔行，测试辅助竞态）；ipa job 被 GitHub 取消（零 step、未分到 runner）；r108/r109 Discover 辅助加固全部生效（r106/r107 的 5 条 UI 失败用例均通过）→ r110 只改 revealRow"
+ },
+ "ci_r110": {
+  "run_id": 50902684058,
+  "head": "2250941c",
+  "status": "failed",
+  "note": "gates 绿；logic 偶发 1 failure（HeartbeatEngineTests 读 plan:done 抢跑）→ ipa/simulator skipped；另 r110 改写 revealRow 时误删 listBand/dragList（simulator 编译错误）→ r111 一并修"
+ },
+ "ci_r111": {
+  "run_id": 50905119592,
+  "head": "6dce7c96",
+  "status": "failed",
+  "note": "gates/logic/ipa 绿（r111 IPA 6,594,369 B / A081CD8F… / audit 16/16；可执行 D78A8ADD… 同 r106；ipa 未被取消）；simulator 149 失败 2 条测试辅助（Discover square 卡片 exists 瞬态 false；Downloads revealRow 210pt 窄带不收敛「没有温柔行」）→ r112 只改 UITests"
+ },
+ "ci_r112": {
+  "run_id": 50929414136,
+  "head": "4c80fa96",
+  "status": "failed",
+  "attempt": 2,
+  "note": "attempt 1 ipa/simulator 排队 15min 被 GitHub cancelled；attempt 2 重跑：gates/logic/ipa 绿（r112 IPA 6,594,301 B / BFD504C7… / audit 16/16；可执行 D78A8ADD… 同 r106；payload 14/16 同 r106）；simulator 149 失败 2 条测试辅助（revealRow 去窄带时误删回顶→retry 用例；Bilibili 底部 viewAll 第三次快照竞态）→ r113 修"
+ },
+ "ci_r113": {
+  "run_id": 50953641121,
+  "head": "8e182e94",
+  "status": "failed",
+  "attempt": 1,
+  "note": "gates/logic/ipa 绿（r113 IPA 6,594,321 B / EE31E165… / audit 16/16；可执行 D78A8ADD… 同 r106）；simulator 149 失败 1 条测试辅助（SleepUITests.testPreparingShowsLoadingCopyAndAccessibilityThenPlaying：JZ_SLEEP_DELAY_MS=1200 准备窗口在慢 runner 上不足，第 105/107 条通过、第 109 条时已合法转 playing）；r112 的两条均通过（73.381s）→ r114 只改 SleepUITests 延迟"
+ },
+ "ci_r114": {
+  "run_id": 50977384329,
+  "head": "5f783a05",
+  "status": "failed",
+  "attempt": 1,
+  "note": "gates/logic/ipa 绿（r114 IPA 6,594,301 B / c8800fca… / audit 16/16；可执行 D78A8ADD… 同 r106）；simulator 149 失败 1 条测试辅助（DiscoverUITests.testBilibiliPageKindSwitchPlayAllAndHeart：openBilibiliPage 停稳后仍读 viewAll 的 isHittable/stableFrame，DiscoverUITests.swift:2357 frame 抛快照异常）；r113 的 Sleep 准备窗口修复在该轮通过"
+ },
+ "ci_r115": {
+  "run_id": 50999616910,
+  "head": "50493f64",
+  "status": "failed",
+  "attempt": 1,
+  "note": "gates/logic/ipa 绿（r115 IPA 6,594,331 B / 4824ae19… / audit 16/16；可执行 D78A8ADD… 同 r106；15:55 最终包真机安装确认）；simulator 149 失败 2 条测试辅助（DiscoverUITests.testNeteaseSubRowFailureRetries、DiscoverUITests.testPlaylistDetailShowsLoadedCountAndActions：scrollToHomeElement 返回后懒加载 section 被回收）；r114 的 Bilibili 与 r113 的 Sleep 在该轮通过"
+ },
+ "ci_r116": {
+  "run_id": 51026584918,
+  "head": "56e24528",
+  "status": "success",
+  "attempt": 6,
+  "note": "最终 attempt 6 四绿：gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r116 6,594,293 B / cbcc9ae6… / audit 16/16；可执行 D78A8ADD… 同 r106；simulator 149/0/0、0 skipped、TEST SUCCEEDED"
+ },
+ "ci": {
+  "run_id": 51026584918,
+  "url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/51026584918",
+  "jobs": [
+   {
+    "name": "simulator（空壳五 Tab + A-1 演练）",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-22T11:59:07Z",
+    "completed_at": "2026-12-22T14:22:24Z"
+   },
+   {
+    "name": "gates（静态闸 + 考试 + pbxproj + 旧线冻结）",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-22T11:12:12Z",
+    "completed_at": "2026-12-22T11:15:36Z"
+   },
+   {
+    "name": "logic（swift test + 测试数基线）",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-22T11:22:08Z",
+    "completed_at": "2026-12-22T11:26:29Z"
+   },
+   {
+    "name": "ipa（未签名壳包 + 版本/嵌入闸）",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-22T11:43:22Z",
+    "completed_at": "2026-12-22T11:47:54Z"
+   }
+  ],
+  "head_sha": "56e245283b56e121a0317bdd4ab217bf174a8733",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-22T09:50:00Z",
+  "updated_at": "2026-12-22T14:22:25Z",
+  "run_attempt": 6,
+  "attempt_note": "run 最终状态四绿（run_attempt 6）：该 run 多次 rerun，attempts 1–5 中多次 macOS job 排队约 15 分钟被 GitHub cancelled（无测试失败）；gates/logic 于 attempt 4 成功（19:12:12–19:15:36 / 19:22:08–19:26:29），ipa 于 attempt 5 成功（19:43:22–19:47:54），simulator 于 attempt 6 成功（19:59:07 起 / 22:22:24 完，UI 20:11:24–22:20:55）；attempts 1–6 记录见 ci/r116/attempts/；归档日志取自贡献成功的 attempt 4/4/5/6"
+ },
+ "ipa": {
+  "file": "JZ-Music-v2.5.3-56e2452-r116-ios-unsigned.ipa",
+  "bytes": 6594293,
+  "sha256": "cbcc9ae68faff8f36c18e46504d7ac55a1a3140ff74b0c8fee9e5b9e6cc2879b",
+  "audit": "evidence/v3-M8-6/ipa/ipa-audit-r116.json",
+  "audit_ok": true,
+  "app_executable_sha256": "D78A8ADDF877752D6DF7590C49594122A2E55454597B9A5DD92EFCB9D953CE9C",
+  "app_executable_same_as_r106": true,
+  "payload_same_as_r106": "14/16（Assets.car + Metadata.appintents/extract.actionsdata 因构建差异不同）",
+  "run_attempt": 6,
+  "note": "r116 只改 UITests（DiscoverUITests.scrollToHomeElement 扫到懒加载目标后再滚 2 小步+停 1.2s；新增 homeElement 回顶重扫）；IPA 内 JZMusicHelper 可执行文件 sha256 与 r106 完全相同（D78A8ADD…），仅 Assets.car/appintents 元数据因构建差异不同（payload 14/16 同 r106）；r106/r113 真机证据可复用。"
+ },
+ "criteria": [
+  {
+   "id": "local-gates",
+   "command": "bash tools/dev/verify.sh（gates）",
+   "ok": true,
+   "detail": "29 闸 29 考 = 58/58；G33 41 红+1 绿+1 skip；pbxproj；旧线冻结+自检（本机日志为 r109 树 04:21；最终树由 r116 CI gates 验证）",
+   "log": "evidence/v3-M8-6/ci/local-verify-r6-20261222-0420.log",
+   "log_sha256": "0306f18cf8dc88c2f4353343a37f56f5c3c445cd8217fdc154ff7852ded2c8e4"
+  },
+  {
+   "id": "local-logic",
+   "command": "bash tools/dev/verify.sh（logic）",
+   "ok": true,
+   "detail": "1659 tests / 0 failures（基线 1659）+ 14 适配器测试 / 0 failures + runner 自检（本机日志为 r109 树 04:21；最终树由 r116 CI logic 验证）",
+   "log": "evidence/v3-M8-6/ci/local-verify-r6-20261222-0420.log",
+   "log_sha256": "0306f18cf8dc88c2f4353343a37f56f5c3c445cd8217fdc154ff7852ded2c8e4"
+  },
+  {
+   "id": "ci-gates",
+   "command": "CI run 51026584918 gates",
+   "ok": true,
+   "detail": "29+29；G33 R1–R9（41 红+1 绿+1 skip）；旧线冻结+自检",
+   "log": "evidence/v3-M8-6/ci/r116/r51026584918-gates（静态闸_+_考试_+_pbxproj_+_旧线冻结）.log",
+   "log_sha256": "5dc45502a1722193727f3071d3d1369756ead049bb47134e89e3c901eb43c847"
+  },
+  {
+   "id": "ci-logic",
+   "command": "CI run 51026584918 logic",
+   "ok": true,
+   "detail": "1659/0；14 适配器测试/0；runner 自检 ✔",
+   "log": "evidence/v3-M8-6/ci/r116/r51026584918-logic（swift_test_+_测试数基线）.log",
+   "log_sha256": "20590a930fbd3245dbee6cf94fd550b900f05d7ddd1a9fa59ab7ba8d9d5f989b"
+  },
+  {
+   "id": "ci-ipa",
+   "command": "CI run 51026584918 ipa",
+   "ok": true,
+   "detail": "IPA r116 6,594,293 B；sha256 cbcc9ae6…；audit 16/16；可执行文件 sha256 同 r106（D78A8ADD…）；payload 14/16 同 r106",
+   "log": "evidence/v3-M8-6/ci/r116/r51026584918-ipa（未签名壳包_+_版本_嵌入闸）.log",
+   "log_sha256": "ecafee0ddd4e63da07d631c70c86334dd66463e877c8ee3d7f3683e53c9db0d8"
+  },
+  {
+   "id": "ci-simulator",
+   "command": "CI run 51026584918 simulator（149 UI）",
+   "ok": true,
+   "detail": "Executed 149 tests, with 0 failures (0 unexpected)；0 skipped；TEST SUCCEEDED；日志 ci/r116/v3-uitest.log",
+   "log": "evidence/v3-M8-6/ci/r116/r51026584918-simulator（空壳五_Tab_+_A-1_演练）.log",
+   "log_sha256": "f6ea0740b97b5b18c9bbdac94411bce194d671ae527a6925399aa4e5dad8e6d6"
+  }
+ ],
+ "judge": {
+  "report": "evidence/v3-M8-6/judge/judge-m8-6.md",
+  "verdict": "PASS（最终 PASS（r116：CI run 51026584918 最终 run_attempt 6 四绿（gates/logic attempt 4、ipa attempt 5、simulator at）",
+  "notes": "r103 首轮 FAIL（M1–M9）→ r104 复审 FAIL（R1/R2）→ r105 条件 PASS → r106–r112 独立裁判各轮 FAIL（149 测试侧 / 逻辑偶发）→ r113 轮次失败（Sleep 准备窗口 1 条；无独立裁判报告）→ r114 轮次失败（Bilibili PageKindSwitch 1 条；无独立裁判报告）→ r115 轮次失败（Discover 懒加载 2 条；无独立裁判报告）→ r116 四绿 + 149/0/0 + 新独立裁判最终 PASS（judge-m8-6.md §0/§7）"
+ },
+ "device": {
+  "device": "iPhone 15 (iPhone15,4) / iOS 27.2.1",
+  "candidate_installed": "r116 IPA（56e24528，6,594,293 B / sha256 cbcc9ae6…；md5 444BFB62CA5753BDAE2B557FBF305C47；主程序 sha256 D78A8ADD… 同 r106）已归档并校验（audit 16/16）；**未再装真机**（只改 UITests，手机已断开）；r115 IPA（50493f64）于 2026-12-22 15:55:43 经全能签安装并确认（版本 2.5.3 (5)，device/r115/README.md）；r114 IPA（5f783a05）于 13:21 安装并完成补验（device/r114/README.md）；r113 IPA 于 11:44 安装并完成真机复验（device/r113/README.md）；r116/r115/r114/r113/r106 应用代码相同，r106 真机全项/清理证据复用；23:03 曾重装干净 r106（旧数据保留，51-final-clean-install.png）",
+  "core_verified": [
+   "r103：一次「打开」导入 2 首（import.log picker.callback 2 → imported=2 dup=0 fail=0；Download/Music 688→690；ImportStaging 0）",
+   "r103：旧网易歌单 733 首迁移；旧 my_playlists.json 未改；QQ 102 / 酷我 329 / 酷狗 83 真机导入",
+   "r103：发现页无月亮+侧栏入口；搜索联想/紧凑历史/提交收键盘/四家状态行；封面 A/B（r102 占位 vs 本包全有图）",
+   "r103：旧 5 个 JSON sha256 前后不变；心形不播行；点行整列/队列来源",
+   "r105：N1 整屏（顶部 y=100 (53,81,115) vs r103 (0,0,0)；底部 (20,27,35) vs (0,0,0)）；N2 路径完整（保存位置 › JZ 音乐 › Download/Music）",
+   "r105：发现新回归——顶栏 chevron/更多 + 快捷行收藏/音源出屏（根层 ZStack 背景撑宽）；r106 修复后真机恢复",
+   "r106：N1 整屏 + 顶栏/快捷行 4 键 + chevron 可关闭；N2 路径完整",
+   "r106：M1 QQ taoge.html 导入《2001-2010》102 首（替换同 id 置顶）；M6 gcid 导入 418 首；删除 4 个测试歌单、保留网易 733",
+   "r106：M4 下载行亮带整行覆盖含状态条（录屏 f18：x≈35..835、y≈1340..1546；状态条 y≈1500..1539）；点状态条进播放页",
+   "r106：M2 雨夜预设 ~0.35s 进入正在播放（3）；首声未录音（慢层首响由单测覆盖）",
+   "r106：清理完成——测试歌单 5→1（网易 733）、测试下载 2→0、JZ-test.ipa/M86测试/诊断/Cache/test Data 删除；旧 5 JSON 哈希与 pre 全同；Download/Music 688；无 mini player；发现页干净",
+   "r113（2026-12-22 11:44–11:55；老板重新接手机）：最终 r113 IPA 全能签安装成功（版本 2.5.3 (5)）；旧 5 JSON 哈希前后全同、Download/Music 887 首 / 35,035,237,569 B 未动；点歌单行亮带覆盖整行（含心形列）后进播放页（录屏 10-rowtap2.mp4 帧 205–240）；心形只切收藏不播行（已还原）；歌手页行高像素量测（封面 52pt、行距≈80pt）；最新单曲/B 站整页（B 站无平台胶囊、热度保留）；搜索 qing 联想→点联想提交→键盘收起（状态行显式「酷我 ⚠ 失败」）；网易新链接 music.163.com/playlist?id=3778678 导入《热歌榜》200 首成功（容器 JSON 2 个歌单），随后删除测试歌单恢复 1 个/733；清理本次新增状态文件；证据 device/r113/README.md、device/README.md §9",
+   "r114（2026-12-22 13:20–13:22）：r114 最终包全能签安装成功（版本 2.5.3 (5)）、启动发现首屏正常、旧 5 JSON 哈希前后全同、Download/Music 887 首 / 35,035,237,569 B 未动、Data 仅 LaunchState.json（启动）变化；主程序 sha256 同 r113/r106（D78A8ADD…）；证据 device/r114/README.md、device/README.md §10",
+   "r115（2026-12-22 15:55）：最终包全能签安装成功（版本 2.5.3 (5)）、启动发现首屏正常、旧 5 JSON 哈希前后全同、Download/Music 887 首 / 35,035,237,569 B 未动、Data 仅 LaunchState.json（启动）变化；主程序 sha256 同 r114/r113/r106（D78A8ADD…）；证据 device/r115/README.md、device/README.md §11",
+   "r116：最终包未再装真机（只改 UITests；手机已断开）；r116 IPA 6,594,293 B / sha256 cbcc9ae6… / audit 16/16，主程序 sha256 与 r115/r114/r113/r106 相同（D78A8ADD…），r115 安装确认与 r113/r106 真机证据继续适用"
+  ],
+  "unverified": [
+   "短链（无真实 token）、App 目录认领闭环、清空全部歌单/重复导入（保留 733 未按）",
+   "重名/150 批/错误类型/取消、助眠离线/组合慢层/P50-P95、首声录音",
+   "锁屏/离线封面、L4 亮带 0.30s 精确时延/60fps 逐帧、心形命中区逐边未穷举",
+   "详情内搜索匹配行/定位/随机/删除、心动第五路、AX5/VoiceOver/Reduce Motion、明暗主题全屏"
+  ],
+  "boss_waiver": {
+   "at": "2026-12-21T18:11:00+08:00",
+   "choice": "不方便，先用模拟器/代码/单测证据，真机这轮不补",
+   "scope": "r104 新修复真机复验 + 清理；**20:44 老板重新接手机后已撤回豁免并完成 r106 真机复验与清理**；剩余未验仅上述真机项"
+  },
+  "test_data_left": "已清理：仅保留旧数据 + 旧歌单迁移（网易 733）；见 device/post/cleanup.md、post-cleanup-snapshot.json。r113 真机复验后：本次新增的 Data 状态文件已删（Favorites/HeartbeatState/LyricsCache/PlaybackSnapshot/RecentPlays/SearchHistory），预装 Data 保留；差异仅 LaunchState.json（启动）与 ImportedPlaylists.json（savedAt 时间戳；payload 733 首逐首相同）；见 device/r113/pre-snapshot.json、post-cleanup-snapshot.json。r114 最终包安装确认：旧 5 JSON 哈希同、Music 887 首未动、Data 仅 LaunchState.json 变化（device/r114/pre-snapshot.json、post-install-snapshot.json、post-cleanup-snapshot.json）；r114 补验心形命中区/详情内搜索后已清理新增状态文件；r115 最终包安装确认：旧 5 JSON 哈希同、Music 887 未动、Data 仅 LaunchState 变化（device/r115/pre-snapshot.json、post-install-snapshot.json）；r116 未再装真机（只改 UITests；手机已断开）",
+  "screenshots": [
+   {
+    "path": "evidence/v3-M8-6/device/shots/01-launch.png",
+    "bytes": 2576827,
+    "sha256": "6bf1299c1770e3aec74b2e0f602dc27c30a281b6069bf127bc1b63c86ef07bf1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/02-home-scroll1.png",
+    "bytes": 2604966,
+    "sha256": "ec62833dda21bc5ccf4ff5a1b2b88ee260ead381aa2020ce4ab014918e88d4bd"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/03-home-scroll2.png",
+    "bytes": 1478806,
+    "sha256": "bb1a0c25f4a8f77abc70be4996a397263cf7c27f8d0cda48d41f55c942328391"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/04-home-top.png",
+    "bytes": 2549811,
+    "sha256": "c1edb545196e1aa38fc7086d97712a523fa33d7c5aceb4779d6cd8ec4c65ac91"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/05-sidebar.png",
+    "bytes": 655783,
+    "sha256": "2dc354dbc1e64cb16dd00fd4ec8742decac79cab1e78e274e192b26fa8c9ce95"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/06-sleep.png",
+    "bytes": 448314,
+    "sha256": "fccac2fc06c8cc6b05d58cd6da6e7103fd187821316fad6a3a61b4a3b18f39bb"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/06b-sleep.png",
+    "bytes": 448307,
+    "sha256": "454b2c938e55f093e13c965c698561af3042e231a38c81da381b7a6228e39ec2"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/07-sleep-rain.png",
+    "bytes": 476677,
+    "sha256": "55aa89f184ead17bde79a6b8e1886c2496b12c1055498a17ed47df4a97e4fc95"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/08-sleep-loading-350.png",
+    "bytes": 477042,
+    "sha256": "946072516a738ace3fae5a1e108515d8fc19e91bb96525d963a5e9ee523a9c88"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/09-sleep-loading-1050.png",
+    "bytes": 477042,
+    "sha256": "946072516a738ace3fae5a1e108515d8fc19e91bb96525d963a5e9ee523a9c88"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/10-sleep-loading-2450.png",
+    "bytes": 477042,
+    "sha256": "946072516a738ace3fae5a1e108515d8fc19e91bb96525d963a5e9ee523a9c88"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/100-picker-files.png",
+    "bytes": 1256997,
+    "sha256": "8faa904645c2c634420ef0ccd89e83509ab290a59479c8916924910b554497b1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/101-picker-files.png",
+    "bytes": 1256997,
+    "sha256": "8faa904645c2c634420ef0ccd89e83509ab290a59479c8916924910b554497b1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/102-picker-files.png",
+    "bytes": 1256997,
+    "sha256": "8faa904645c2c634420ef0ccd89e83509ab290a59479c8916924910b554497b1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/103-picker-files.png",
+    "bytes": 1256997,
+    "sha256": "8faa904645c2c634420ef0ccd89e83509ab290a59479c8916924910b554497b1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/104-picker-root-top.png",
+    "bytes": 1383219,
+    "sha256": "f51536d25d9db9b22bd2e201ea2f8361a5dc0191c47f2b907dbdb2fd7b98f75a"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/105-picker-top.png",
+    "bytes": 1002306,
+    "sha256": "693d76027a91337cd8ed41a0ec538986a1ca91e5193f12a0b5f64b5519d41ce6"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/106-picker-search.png",
+    "bytes": 1063936,
+    "sha256": "e32cd8eef7530857e1f264266710a3d049d5b38a262fdacb33d53b121620c7b1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/107-picker-selected.png",
+    "bytes": 1078520,
+    "sha256": "25bd00536eb2c53519bbfb150d7a3e789da812c49f1aa132ca5a620366b10aa3"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/108-picker-after-open-1.png",
+    "bytes": 869007,
+    "sha256": "2944df533e94d39862c7eec82ac9e73fbd18a1eaefe707c389402ddd49e5cf03"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/109-picker-after-open-2.png",
+    "bytes": 869016,
+    "sha256": "459c10431bd5f1fd1153ff7c5ec8f9166095131852cbe9a2d8b1d6ff40c23a74"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/11-sleep-after.png",
+    "bytes": 477042,
+    "sha256": "946072516a738ace3fae5a1e108515d8fc19e91bb96525d963a5e9ee523a9c88"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/110-import-done.png",
+    "bytes": 869016,
+    "sha256": "459c10431bd5f1fd1153ff7c5ec8f9166095131852cbe9a2d8b1d6ff40c23a74"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/111-downloads-imported.png",
+    "bytes": 745328,
+    "sha256": "40334bba389fe030fcd5e5149dc840608d7c37cdfc9d302260bb0a8a15727b99"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/112-mini-fav.png",
+    "bytes": 719226,
+    "sha256": "c3040d0b5e6392185f565744e6b5ffe4d788a822132e3eda1e90ee36f0cc7180"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/113-favorites.png",
+    "bytes": 640453,
+    "sha256": "de52b401840b19d89b4dacc25031c7cd07ca957d5c49acfdfbda3f56272c5de2"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/114-after-heart-tap.png",
+    "bytes": 579671,
+    "sha256": "c334be10c913e6313b7248bad2ab14e929e4b4ca4aaf72fd96860215b0ddbea8"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/115-claim-search.png",
+    "bytes": 1032039,
+    "sha256": "ce5d15484b9789d3c2a8ecac5a4ca66ce3355efcb7ad7ec941f0b58fa808a463"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/116-import-sheet-again.png",
+    "bytes": 868883,
+    "sha256": "9b9e34b657e95384700f06647e9445ed625c4457e0f32faaba39334d23905cd0"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/117-claim-search.png",
+    "bytes": 1197669,
+    "sha256": "52f00120b77f8f5397014f254318bcee3742b3c190c7f325e85ef4c8da542243"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/118-claim-results.png",
+    "bytes": 959228,
+    "sha256": "11aae06d9e3e81b86dcfab51470f03c3af6bf974d2e46b4f571b78b8b38497cb"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/119-claim-selected.png",
+    "bytes": 986091,
+    "sha256": "f6aea7557af2ac5b225a0532c4c7088f387af6da606ee460cdbbea6d69b8d15e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/12-sleep-on-250.png",
+    "bytes": 497514,
+    "sha256": "1ffdc3014c8166c9f10a55f44b2aad6058fb2d36d6310769a8218a70146a286e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/120-claim-result.png",
+    "bytes": 956931,
+    "sha256": "3be014ce807056743945c7b8ea6b09ebc7d56cb7720cf5a7b842125df70af454"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/121-settings-return.png",
+    "bytes": 796797,
+    "sha256": "3d4eef97c85d9276a89429c12b18eda173e178be1a1778082f1f4825254e9405"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/122-import-focus.png",
+    "bytes": 786830,
+    "sha256": "000573dbebb8764a592f6e84aa634071ef57f2a1975fa604152061f64c2cb623"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/123-netease-url-final.png",
+    "bytes": 763945,
+    "sha256": "51af6785c2c1203f1f7a782ac4db9970ccbf2898084a33932361833f713e7a23"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/124-final-home.png",
+    "bytes": 3383219,
+    "sha256": "877de73e21aba7a4a725939af64628a75e6bf12ddaa28d590ad5e47a2a67add7"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/125-paused-home.png",
+    "bytes": 2557917,
+    "sha256": "dabf2f92dc0d43e728b44e7cb34f1d2c4f5398c6b4fa15f8d1f6b5feb904f6c7"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/13-sleep-on-900.png",
+    "bytes": 494928,
+    "sha256": "95b9e21e23921b18f9af5802efdc9e775495590b4982551d04b6936d7b2f1828"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/14-sleep-on-2400.png",
+    "bytes": 496624,
+    "sha256": "28e46cc702e7c893cad8f42c23746ae17d0a725b1fbf5c611ee729a3e5e30c9d"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/15-sleep-on-5400.png",
+    "bytes": 496624,
+    "sha256": "28e46cc702e7c893cad8f42c23746ae17d0a725b1fbf5c611ee729a3e5e30c9d"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/16-sleep-volume.png",
+    "bytes": 496942,
+    "sha256": "d70647a6538bcb0ac464048ccc1f98074a55d037e7afea07ef7e6176e46df8d0"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/17-sleep-off.png",
+    "bytes": 475778,
+    "sha256": "0564d10fd46b82e2827406f016a9e546ffc5c0794075833c1dab867d1ad12c98"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/18-downloads.png",
+    "bytes": 2529327,
+    "sha256": "5c8c94fcc5ca543aa60fa05b94df20a91388acb6fbbcc95ef0759119d86ee27f"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/18b-downloads.png",
+    "bytes": 2528719,
+    "sha256": "b25e1b67851a7bd67b25b17b07995246649282a5f9becf2d08690c4f20a177e7"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/19-favorites.png",
+    "bytes": 4418799,
+    "sha256": "6c8a7fa038bc0c13bc909d4dd95106566fef7b473f609d1e67d1799f23d7b5cb"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/20-after-close-player.png",
+    "bytes": 2574294,
+    "sha256": "d35ad650d85fcb83154f8a2cbeb685384159b5a49896f0fee2d85ce1c1364adc"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/21-after-settings-tab.png",
+    "bytes": 2577147,
+    "sha256": "5a83e9730850511c4035090ea8f15c911c719e9032e6fdd2ecf5c9ec51c3c704"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/21b-settings-tab.png",
+    "bytes": 2577147,
+    "sha256": "5a83e9730850511c4035090ea8f15c911c719e9032e6fdd2ecf5c9ec51c3c704"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/21c-settings-tab.png",
+    "bytes": 657295,
+    "sha256": "1cd5057b69a6b979ebbd6fd44c8cae5bf721f77f0e8666a1208faeaa7f73d8bc"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/22-settings-scroll1.png",
+    "bytes": 658943,
+    "sha256": "d39290d80d53c0db9b6afd497cb497a296ed57e1ff115add522d4a9233286d40"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/23-settings-scroll2.png",
+    "bytes": 630032,
+    "sha256": "eed6ddfa3f1cc3a3508816ce659084a30bdce7346f97bb2b5ce633c8e12189be"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/24-settings-playlist.png",
+    "bytes": 528806,
+    "sha256": "b515ebd00a7f172669de2e44caf4d32577dab373611aa5050d7e2a3d5da021fe"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/25-settings-up.png",
+    "bytes": 641609,
+    "sha256": "c7a59aa48984379e9c60fc29eeb3f0c3e4dbc47ae780af995da6e453c8ea4691"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/26-settings-playlist.png",
+    "bytes": 723040,
+    "sha256": "79e107f39735e7e9006a5b6af7d60b56395ba38c5738e1645a496c1928f6e525"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/27-import-playlist.png",
+    "bytes": 601107,
+    "sha256": "eacf191df6390b483e360082a3a47d6c6ba20f38b755b9d6c0e9b0b7ffbe1be1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/28-import-url.png",
+    "bytes": 874960,
+    "sha256": "b5021ae0bfdd4863cb8e3a2cfca4094ac8aa1eb72c40363aaf2d24779dc612e4"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/29-import-progress.png",
+    "bytes": 719840,
+    "sha256": "1a5e2fd5d6d75708e0d6fe596af54b863718cee237fe276da2456e028ba72ed7"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/30-import-result.png",
+    "bytes": 720238,
+    "sha256": "d010fe0607616ce6884a00fd641d6fe04b657d43bf616ee1df1824010db28f87"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/31-kuwo-url.png",
+    "bytes": 796767,
+    "sha256": "2ed44b5b6dba2c3fbe897b8bddbc931c76f87aeac96b99f1172cf05e7de980b2"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/32-kuwo-progress.png",
+    "bytes": 736629,
+    "sha256": "fbcc863bd1b0ebb80e0a6997769e3dfe13efaa9570063e1f3292feee15cc7838"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/33-kuwo-result.png",
+    "bytes": 735991,
+    "sha256": "cc47a80f3763bc56a8127c566304c02706909ef4e2d14566f7575ba2373224e7"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/35-settings-playlist-again.png",
+    "bytes": 833243,
+    "sha256": "052c17a5966ae01cb0858964683876b20ed5a1176b4caa86e47af546837fb8e0"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/37-kuwo-url.png",
+    "bytes": 969498,
+    "sha256": "629e7ae0024c16225d3069f6bacd2cb05db32672bf219f39ea1935066a1d2ff1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/38-kuwo-progress.png",
+    "bytes": 740953,
+    "sha256": "8fedf3a595f8d09d6ff54bd629c46ebec30325de72d5b0ebc48eb1d7d77e78d5"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/39-kuwo-result.png",
+    "bytes": 740617,
+    "sha256": "03b7695b28054eb86c58fffe70d7f549885c49bbe990d56b5a76bf5dd96766ac"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/40-kuwo-url.png",
+    "bytes": 652801,
+    "sha256": "a4daeea9ceeb1a950ec22feaea345f228311a5fd838a3bf64585ace7881a7836"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/41-kuwo-progress.png",
+    "bytes": 625797,
+    "sha256": "347f7e5c9715fe34770416fbd303f1088093915a5573f534f57c535f02ac852e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/42-kuwo-result.png",
+    "bytes": 625797,
+    "sha256": "347f7e5c9715fe34770416fbd303f1088093915a5573f534f57c535f02ac852e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/43-import-screen.png",
+    "bytes": 625797,
+    "sha256": "347f7e5c9715fe34770416fbd303f1088093915a5573f534f57c535f02ac852e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/44-kuwo-url.png",
+    "bytes": 1025690,
+    "sha256": "85dc90b149c5e6b58a8b6c2deaa5eac0b508570494920b496d9123901c50da9d"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/45-kuwo-digit.png",
+    "bytes": 967423,
+    "sha256": "e1e13c3ac1d654a156cf8a0213d69a8171b4f3b0c21714dd1319418f59c71b8e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/46-kuwo-url-fixed.png",
+    "bytes": 810733,
+    "sha256": "196192658994190dcdc076ffab3dff6746bc030d2f93dd0735db587714ecf237"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/47-kuwo-progress.png",
+    "bytes": 739599,
+    "sha256": "0c5b5b8aa2ec563a38ce170920630e8bcbc7963f3bbb8f10a432435a458cc626"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/48-kuwo-result.png",
+    "bytes": 739599,
+    "sha256": "0c5b5b8aa2ec563a38ce170920630e8bcbc7963f3bbb8f10a432435a458cc626"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/49-kugou-url.png",
+    "bytes": 1039364,
+    "sha256": "9abc8467f502954bf15784d8ad8c72d0b8a64242a81de0d3d259422259b52934"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/50-kugou-progress.png",
+    "bytes": 743831,
+    "sha256": "e7be9d3f008847b921add7bd05bf71fb136f98604c3f2896218795b62c183c21"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/51-kugou-result.png",
+    "bytes": 743823,
+    "sha256": "d0c1edc8945e65aa4497d9c7e8434d164505b509565105584295095546b3d0ba"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/52-netease-url.png",
+    "bytes": 1091418,
+    "sha256": "5b18806b18ae5edd1af019c7c22747c528736fa3aaf44a401b43124af7144925"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/53-netease-url2.png",
+    "bytes": 980281,
+    "sha256": "e867e6d7e31da0ee6c4352251c34c00234b8f7f31c340f90f544c6484a31ef91"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/54-netease-progress.png",
+    "bytes": 805554,
+    "sha256": "d737adad3df33100676cbe15301ce3aa42906195125e1c07706ecdf7b2a2bb3a"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/55-netease-mid.png",
+    "bytes": 804936,
+    "sha256": "0704ee5b85d0e44221107e5308cbe38bb8a1b83b414216255d744f621b4bc40c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/56-netease-result.png",
+    "bytes": 805160,
+    "sha256": "58a98789d2acedc91eed609295cbad8f9f88e73775ce6c9c32844b9992b03262"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/57-netease-url3.png",
+    "bytes": 999351,
+    "sha256": "070c6d76da0c50bb52ce64fa89ce74b7339d7856783026929e1757d32d2ea6ba"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/58-netease-progress.png",
+    "bytes": 795898,
+    "sha256": "e3409bfd09b58ba83a65c02456cdeedf983b55278f8abfea0f82d8fd0ed02b60"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/59-netease-result.png",
+    "bytes": 795845,
+    "sha256": "ed7c7c59f9a363d878546cc1334edfa06258b316964653fc61631a73d2c06cfe"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/60-netease-url4.png",
+    "bytes": 991344,
+    "sha256": "0a60eae3ac29bbeadd4671d7fb7ee28b6f4f127306c790d6c63e1a3949234fed"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/61-netease-progress.png",
+    "bytes": 793927,
+    "sha256": "1efe4a32a02db2b4ae26eb6635f43de3e192974b7447dc9c948e64e0798f3194"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/62-netease-result.png",
+    "bytes": 793037,
+    "sha256": "01cc00b706b2c3f420b770d87ced6fd056c33c8114a45b268444c0d30c3e03a3"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/63-netease-sharetext.png",
+    "bytes": 932062,
+    "sha256": "c8d9b588b83f4f9e9c642f6ec728af4ba8b8996f5e66731d9fee5e5a70ab5aaa"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/64-netease-sharetext-result.png",
+    "bytes": 793287,
+    "sha256": "a423c0f8a7dba215c572eb555227f1529211d1901c64d9db682bfa86cb4119c3"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/65-netease-symbols.png",
+    "bytes": 789842,
+    "sha256": "6b0fc8dbfb360a448af4afa91ecebbae6f77002d0e5aeacd67684d8dafc512e9"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/66-netease-symbols2.png",
+    "bytes": 789859,
+    "sha256": "881842169519c89e80295bb0a57a068da18883738fff1aaffb0a1c73a12f51ad"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/67-key-q.png",
+    "bytes": 790892,
+    "sha256": "94886e3b9092b207b469a3e7580a328139fe882f2e68fd3e67018d2333529d6f"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/70-ios-settings.png",
+    "bytes": 761987,
+    "sha256": "0318214e93e15b0554a4a4a780bf827a9eb74b9708d55987d366d08b47ff5f98"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/71-files.png",
+    "bytes": 541414,
+    "sha256": "652533d99a916bbddfee9c75a85d2623767ea5ce242d0f701314098b1c9aa6f0"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/72-ab-r102.png",
+    "bytes": 2196062,
+    "sha256": "771851f6ad68e985f1d6e828b02764c337669c906e3fed0e6b2cb5f8b640a134"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/73-current.png",
+    "bytes": 2567181,
+    "sha256": "0318d1dda441ecff63fd7aceb20da98220e80206a155a67b6f9361e70699afa9"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/74-settings-entry.png",
+    "bytes": 656261,
+    "sha256": "5f7113d303d8164858687db4b279e4707c7413d2f8cbe3ef3f2092f422151b10"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/75-settings-playlist.png",
+    "bytes": 653819,
+    "sha256": "0d01642ae30d10b7ed020c42e648a2aa9a3e9a61bf287dd1ae109aa95fcf4df1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/76-import-screen.png",
+    "bytes": 701848,
+    "sha256": "907afa02001e9160c24126553a1a4be9352bb20e26052813e167415b4694a794"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/77-netease-url.png",
+    "bytes": 1070992,
+    "sha256": "9355cf041742257f29f63c034aae9995f6e987d8eff86cef8213515a505e6bec"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/78-netease-progress.png",
+    "bytes": 794757,
+    "sha256": "64557954b572ecdb23fc380737ea96e2e9214a2d2b0317ac9eb3ade02c7297a8"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/79-netease-result.png",
+    "bytes": 794860,
+    "sha256": "1abfc55f53b9fcad7f7b4c72ccc90f2a0abe0b457806f96d2415a3c35fae6478"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/80-163-url.png",
+    "bytes": 1104567,
+    "sha256": "811306e7896a22d3efdfc73ec7aed32d769868751d4c45e503961523c550c89c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/81-163-result.png",
+    "bytes": 794014,
+    "sha256": "28c1e736125d2f9bf9d8a257f313a46a5ee0da47ee4b07bc8769f47601522f1b"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/82-netease-url-fixed.png",
+    "bytes": 730344,
+    "sha256": "8dbaf0acb6377d650ecaadd732e96a66d74f35484f41027de707624bc3813ba4"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/84-home-mine.png",
+    "bytes": 4066593,
+    "sha256": "49c6464b6d08069243113e5822601e331158bce53c68dafa6d853ac896459e3e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/85-playlist-detail.png",
+    "bytes": 1353305,
+    "sha256": "f19f050ea16cc72d644d0486ff8d1a001e432112d45064104b5002dfa4001251"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/86-play-detail-row.png",
+    "bytes": 5651915,
+    "sha256": "0c653dc20a6d6f867db62a000eed6b011dcffb72259423ae06ce990c9431f868"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/87-queue.png",
+    "bytes": 3314034,
+    "sha256": "97413e63205fc9bedf234ac70e6de115a076736bce73367660876307b2491b60"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/88-search-history.png",
+    "bytes": 5578500,
+    "sha256": "7f6cd85e5f60c9f5409c04357dee0eb5c5b4739be8e58a088123b904a3cd5a7d"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/89-after-player-close.png",
+    "bytes": 1344947,
+    "sha256": "9ac785bb1f9846929c0fbe333350291d119eef57c070d1d3c0edd76a1eec2507"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/90-discover-top.png",
+    "bytes": 2687868,
+    "sha256": "a27c075d2df3ffe5701f4306bbc61d086fdfc9eb60adeff744e767148aea0e2f"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/91-search-history.png",
+    "bytes": 374740,
+    "sha256": "46d9123aded7ae02b07713d73acf8758c59689ad1c6b8fd0286b63d1c1097a81"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/92-search-suggest.png",
+    "bytes": 745700,
+    "sha256": "93c80e2b7462d4312e3641e3bf2cbdef1da88ec2ad4bfb3c1d5f101fd3d8a417"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/93-search-results.png",
+    "bytes": 1235900,
+    "sha256": "3086faff0c747126d978dc9f27601072e4d6ec88140f0cb442212070c263b1c5"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/94-downloads.png",
+    "bytes": 731462,
+    "sha256": "d3075c3e45220a8824c38e05dbdb24f6ce38a1dd858f8bf73d7aef0e1ecb55a8"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/95-import-sheet.png",
+    "bytes": 788605,
+    "sha256": "613185faeb8eddb6d567df2235176558774d1440adeb043b5bb1fd9d89a5e974"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/96-picker.png",
+    "bytes": 1030005,
+    "sha256": "9f25c2b74de7b3d04a0345c643b7ad5b278f696bba393d50093f702368320d99"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/97-picker-scroll.png",
+    "bytes": 1059734,
+    "sha256": "f3a54e1eea66fcf5a9944c7affee68c7e169d2ad4c60f917e3acbadf322422b5"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/98-picker-jz.png",
+    "bytes": 997683,
+    "sha256": "ba67d93244f7082c38e1c954314e21302ca7e06c11b7b9d0da331d27d5ef206c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots/99-picker-m86.png",
+    "bytes": 1354625,
+    "sha256": "47ed6cd9aea88d2710f794b94cee6c62c13c138475379df786a71ae3078d062a"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/01-home.png",
+    "bytes": 3097965,
+    "sha256": "41942a089dcb96e7ce88e9d6a9c638cca928af3defeafe3b7261fef9fc514668"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/02-player.png",
+    "bytes": 5217966,
+    "sha256": "3b2aef2f7f8f11d4768949d637c38b78370001ea9d4a2341a8d7bf8504b9c5a1"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/03-downloads.png",
+    "bytes": 6772291,
+    "sha256": "535ef83de86d766e80a0be151313d6dbd447ff2d530a048aadd658ce708f10ec"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/04-after-close.png",
+    "bytes": 6785471,
+    "sha256": "de69ce93c94aba0717fc6b78d7abce201486269c0efa8362636cee98be687363"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/05-after-swipe-close.png",
+    "bytes": 2590795,
+    "sha256": "40c8e97fceac877d904fe5040f26ede477ee18554ff9cef1e297cdc033fa668c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/06-player-again.png",
+    "bytes": 6781897,
+    "sha256": "ec35c1158c872d08a0896edee7d163fb8e6650a1ff20be593583701c44a3df08"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/07-after-chevron.png",
+    "bytes": 6781343,
+    "sha256": "c8246b9dc9100ac80d4850718d818588830f6a76b21c32d04cbab56d7220255c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/08-more-menu.png",
+    "bytes": 6778246,
+    "sha256": "0616fe53983cae1b01eff0d697c4d10936a2bbfdbc8fa94ad9d4a6f88be894bb"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/09-chevron-072.png",
+    "bytes": 7356191,
+    "sha256": "cf82c891dd163bf7eed20330357e722faee770048f1983af3f906c35ad8ea454"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/10-chevron-110.png",
+    "bytes": 6767223,
+    "sha256": "32aeff15c5731e314a670ef386dbcf7488f8a9879166f0f9333ef4e394b1d29e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/11-more-093.png",
+    "bytes": 6766157,
+    "sha256": "73b149bf3784928cf4426b3f22084c7cd6543a3bf00330ed2929c51586d60dea"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/12-tap-download.png",
+    "bytes": 3689738,
+    "sha256": "d22c00629f630a7f8bf415c0b19765cbbb071854abf206e00b453f688d33ad84"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/13-chevron-130.png",
+    "bytes": 6187345,
+    "sha256": "df0d8c7eee67b3d294c7dc92a19c7cd2e3e8730e8caab106323c47258d3168aa"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/14-downloads.png",
+    "bytes": 734328,
+    "sha256": "fef292792020a4bc8d908a39f941507221519ad78c6ac7e7859f4c749b2d197e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/15-downloads-more.png",
+    "bytes": 1413684,
+    "sha256": "0e6deb263cf0abe68d0abace0b24ef6ed5a673d69fde3ebb3d84206fe95533c8"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/16-lyrics-from-cover.png",
+    "bytes": 770724,
+    "sha256": "2dacced180ab4624ac1e1daa575f53d346333e1f6282b9bbbbb5cbba76f54a62"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/17-r103-home.png",
+    "bytes": 3067466,
+    "sha256": "afa60b6a9134be2295d6bc4e5ca6bc84da5ddda81c2f631ba44d1cb8a3f93bd4"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/18-r103-player.png",
+    "bytes": 5784695,
+    "sha256": "0d86316d9227a63b925223362dd2aaf93bfd75a9fa8c93eab2d5a9a268465c9d"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r105/19-r103-after-chevron.png",
+    "bytes": 2536992,
+    "sha256": "82394be79886074cb2c3af1eda7a454d4d377728081e4afda877a8a7a0cd8deb"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/01-home.png",
+    "bytes": 3066899,
+    "sha256": "4ba7e0fd661dbe3391f7361c72e61208cd2f08a9b7d6218f86536f8688088862"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/02-player.png",
+    "bytes": 6211557,
+    "sha256": "08079743b50761f966069be3823233cc6c3a6bd751557225728c5dee374ede6f"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/03-after-chevron.png",
+    "bytes": 2559355,
+    "sha256": "fbd124dfb3e9b21238cc19e451cc72651b29e23756d56c1512a867cc62a5a5f6"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/04-downloads.png",
+    "bytes": 733417,
+    "sha256": "40101291adc65f0fde61dda80019d6820e4a0e69de2d34788043a8c818d86655"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/05-row-flash-a.png",
+    "bytes": 734715,
+    "sha256": "1fa3f91b783d45480497dad75e0ab30bf935192d4ef4ddc5f4820b158ddd65a2"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/06-row-after.png",
+    "bytes": 2010673,
+    "sha256": "ca83e084ca756e9c94e206a53c25f2397c54b96933f78d91d0aa77618e64b385"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/07-status-flash-b.png",
+    "bytes": 1997055,
+    "sha256": "d40a90c1f8235e4f26d04cc8b8b9d3ec5dd546014230351c9121989d4917e2f9"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/08-row-flash-full.png",
+    "bytes": 2002155,
+    "sha256": "8633d14838261897eaee4e414e67d3819af3d1af570a83d67993fb3324c66d9a"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/09-settings.png",
+    "bytes": 587050,
+    "sha256": "3928c923eb07e4cd4ebb48d779ffa789051e276d862a6817ddabb6ffcf8b4c56"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/10-settings-scroll.png",
+    "bytes": 577848,
+    "sha256": "18d6a6de868136cf2f933970493204f895c03914f92ff7f3aef6be3a8afd0278"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/11-import-screen.png",
+    "bytes": 633741,
+    "sha256": "cc095cc633535cd24a38f712befc850b209d2964bdf77fa3f6e9bb6641373bb5"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/12-pasted.png",
+    "bytes": 621186,
+    "sha256": "ea4348b6b3440ab9aed6661ca0648c072f3ba141fefbe108f91354eb4b2430cc"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/13-importing.png",
+    "bytes": 621090,
+    "sha256": "b91ab7d83a4be2768095ffb3a3a4afa522c8f91eee70d682b5b652bb211d3158"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/14-qq-result.png",
+    "bytes": 621328,
+    "sha256": "5474b883a83d9419eb3fb19db23321c371f430237771f71bc2739ba352503011"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/15-pasted-ok.png",
+    "bytes": 1617720,
+    "sha256": "26af771ef501fe6a7e5e5ead54a50ee02d4084984a5ddac84e411fee40bed07b"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/16-paste-allowed.png",
+    "bytes": 802248,
+    "sha256": "af875162b6ccbbc0efc5c1100632a905938b9127304b287de64d777b4b417b9a"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/17-taoge-importing.png",
+    "bytes": 635647,
+    "sha256": "5e058c8dcb301419dd15539f6f2bf1ee7434990bab01b03b552273506a6e6345"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/18-taoge-result.png",
+    "bytes": 620231,
+    "sha256": "462b039ba884d0c014f210f495c2d9a66d349c031d9f5f018a35794017564751"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/19-gcid-paste-prompt.png",
+    "bytes": 1608102,
+    "sha256": "c88169f12f1e8890ebfa7a763101bbd4ccc775ff8c4dc72fb4690c39e737cd34"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/20-gcid-pasted.png",
+    "bytes": 810860,
+    "sha256": "7ade75b71e2cbdb19078d51976fc46eb5cd8147b2870d6e918b03c73daf609b7"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/21-gcid-importing.png",
+    "bytes": 791603,
+    "sha256": "873d17c774f4201a2b4854f26b477ce9c76602e809d7c5a93f6d2f15a4c29dca"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/22-gcid-result.png",
+    "bytes": 796923,
+    "sha256": "863aaf45a957cec7ece5d1f0e948f94cd04dc31e751c6f8dfddbb985ad7221de"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/23-delete-confirm.png",
+    "bytes": 1264338,
+    "sha256": "35f71071af4fc4f58ed3ccb60e31e60998695129d15353e8b9d2d17dbe525707"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/24-after-delete.png",
+    "bytes": 674086,
+    "sha256": "a2b8616a516de440d039102f073dda0eadfc37082affe9515ae25b3435ff8383"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/25-downloads-before-rec.png",
+    "bytes": 678728,
+    "sha256": "ece3ba6413d3249ec124ce5e58ec8b86c10cd865c8fcbdc7056df3cdbf6f5797"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/26-row-flash-full.png",
+    "bytes": 642878,
+    "sha256": "6fe116322c80f0c8f245a590e8cd69eb74c860b67dcf86eb41318a203ef08a19"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/27-row-flash-expanding.png",
+    "bytes": 585725,
+    "sha256": "eafbc591998cb9c546b5cd269dae9edaff9964f4e198723e67b70f41c251717c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/28-sidebar.png",
+    "bytes": 799486,
+    "sha256": "2e9c4b9e46e417c21379a385b29a0fef61f87a42eb9463a5089fe19669bc351e"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/29-sleep.png",
+    "bytes": 449078,
+    "sha256": "93c03c4fd825d558552cbb9409b361cd580b27bbe8f25031f65155e78bd074db"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/30-preset-035.png",
+    "bytes": 494853,
+    "sha256": "513580617d0d242393951531e95ec8cdba4820faafeaf6b6d41920cfa7bdc717"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/31-preset-075.png",
+    "bytes": 494853,
+    "sha256": "513580617d0d242393951531e95ec8cdba4820faafeaf6b6d41920cfa7bdc717"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/32-preset-125.png",
+    "bytes": 494853,
+    "sha256": "513580617d0d242393951531e95ec8cdba4820faafeaf6b6d41920cfa7bdc717"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/33-preset-250.png",
+    "bytes": 494853,
+    "sha256": "513580617d0d242393951531e95ec8cdba4820faafeaf6b6d41920cfa7bdc717"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/34-sleep-paused.png",
+    "bytes": 492070,
+    "sha256": "310642ecf242b567dca42c1de0f025ea5c74c7ec2988d4385b0df0c568d63146"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/35-settings-cleanup.png",
+    "bytes": 548209,
+    "sha256": "e094d5463ce3959893d9b7c509b681ec5812422d83cbf3ebd010a6df20419c82"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/36-settings-up.png",
+    "bytes": 576867,
+    "sha256": "401aed318cdba3182ef5449e6213155a83373339c7b7986a802654526f44b4f5"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/37-settings-playlists.png",
+    "bytes": 624886,
+    "sha256": "29dff1a2190bcb167c1f9c213be74bdab28658c87abd93bec32c2feb72249e9b"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/38-import-list-cleanup.png",
+    "bytes": 622755,
+    "sha256": "a0b6dbcc8cefa74f53e89b1e16dc68e93e5302031a052eb0f9873cb31f64f96d"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/39-import-list-cleanup.png",
+    "bytes": 638165,
+    "sha256": "f27315e036ebba762aa1b0efa07a94a96b288fb9b982457b67a2f6472c9d3b7a"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/40-import-list-cleanup.png",
+    "bytes": 675779,
+    "sha256": "89672e616e04b067b93f23bb8add1a362fd7fcd0deec4d882445fa2c7ac7f1c6"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/41-confirm-del1.png",
+    "bytes": 1386215,
+    "sha256": "c2e62470f6f064dee5db051d4649f0e22b958bb517357c7e08e2b6b06ae50a13"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/42-confirm-del2.png",
+    "bytes": 1291827,
+    "sha256": "b27b7529f6a3e3abf6bcd8eb2b452271dcf23b665f261fa8092dbad3a34087c9"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/43-confirm-del3.png",
+    "bytes": 1171624,
+    "sha256": "81a68a3ce3226087510078b266b6e557bb327488a6d96dd395d5acbe5e28cf7f"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/44-playlists-clean.png",
+    "bytes": 533235,
+    "sha256": "7398f7c07c6af2e56d1d922d09831db9847b370325bda78ae56095c2504af030"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/45-downloads-cleanup.png",
+    "bytes": 679956,
+    "sha256": "a77195aba82037f4fa6a13e555ccb07b9112355036bdbdbd7a7c68807e35c61c"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/46-swipe-delete.png",
+    "bytes": 673758,
+    "sha256": "d321f3df6d2fc7d12bc6daed7755e819973967e4003f3c2927191b52d4092169"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/47-after-del1.png",
+    "bytes": 621149,
+    "sha256": "e7029e8b5fe3c224a9f2a69ce5c557fbae5f01fe0dba241c54f7fe3e0fd05d27"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/48-downloads-empty.png",
+    "bytes": 677141,
+    "sha256": "f243bc559beddf6c060fa9f945d2c5f75f3121703f941256b2cdb22b2e7269b9"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/49-paused.png",
+    "bytes": 678703,
+    "sha256": "86684faf56de9c56cf3c92276008b2fb4bdbcf9d6e495c485db56e3fe7d7e508"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/50-clean-home.png",
+    "bytes": 2754756,
+    "sha256": "2c8ce3d4c190f951dd044fc216e72a622e9d161ae159992421a4ccb07141b9b6"
+   },
+   {
+    "path": "evidence/v3-M8-6/device/shots_r106/51-final-clean-install.png",
+    "bytes": 2716268,
+    "sha256": "72a38d92bbc1cae81e32ef73bb9c3399233a4a0951d3d6b17cd56d0b9e242d43"
+   }
+  ],
+  "r113_session": "evidence/v3-M8-6/device/r113/README.md（2026-12-22 11:44–11:55；pre/post-cleanup 快照、录屏 10-rowtap2.mp4、截图与容器 JSON）",
+  "r114_session": "evidence/v3-M8-6/device/r114/README.md（2026-12-22 13:20–13:22；最终包安装/启动/数据保留确认；含补验）",
+  "r115_session": "evidence/v3-M8-6/device/r115/README.md（2026-12-22 15:55；最终包安装/启动/数据保留确认）",
+  "r116_note": "未再装真机（手机已断开）；r116 只改 UITests，主程序同 r115/r114/r113/r106（D78A8ADD…）"
+ },
+ "residuals": [
+  "原唱/翻唱徽标未做（旧 2.4.227 有）",
+  "行 inset 仍 4 处重复（SongListSurface 未落地）",
+  "播放页背景仍直接消费 coverURL（未消费 CoverResolution）",
+  "封面预算按腿计数，iTunes 腿内可能 2 次 HTTP",
+  "NowPlayingCenter 未做系统 MediaPlayer 集成测试（仅 NowPlayingArtworkPolicy 策略单测 4 条；r105 已改 URL 归一）",
+  "底部 TabBar/内容末行像素与旧 2.4.223 一致（2417/2556）；此前目测留黑已撤回"
+ ],
+ "declarations": {
+  "old_ios_untouched": true,
+  "old_data_untouched": true,
+  "no_cookie_login": true,
+  "product_commit_tree_matches_tested": true,
+  "note": "CI run 51026584918 对应 head 56e24528（r116）；其后仅 evidence/docs 与规则文档改动，ios-v3 产品树不变。应用代码与 r106 7526070c 相同（IPA 可执行文件 sha256 D78A8ADD… 一致），r106/r113 真机/清理证据复用；最终 PASS 以 r116 四绿 + 裁判最终 PASS 为准。"
+ },
+ "files": [
+  {
+   "path": "evidence/v3-M8-6/README.md",
+   "bytes": 19250,
+   "sha256": "c1384b87f78cd9834b8c0bf60d63cd4cdb1cc1d0b9fdabd5b0187636bfee7ab5"
+  },
+  {
+   "path": "evidence/v3-M8-6/verdict.md",
+   "bytes": 13080,
+   "sha256": "3c9cf0fbb27c0c2e749edea7c831e9aebdb1de1193e452795d6f32c657116417"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/README.md",
+   "bytes": 32520,
+   "sha256": "490da0c046141b162e80eed920d8c45b8c9835bc5891e47eb902d0f655242c1e"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/pre/data-snapshot.json",
+   "bytes": 34287,
+   "sha256": "b0203a941b5002c20a56c84f88a81d04aa64a132d83939925060b0cbd81cd8f6"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/post/post-snapshot.json",
+   "bytes": 2634,
+   "sha256": "c947f42ffdb3322844886a8b0c841b9623c7a7ad20ef28341da4319665286f45"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/post/post-cleanup-snapshot.json",
+   "bytes": 1819,
+   "sha256": "b8cfebe245381d4a2bd913f4641ae0e884bd4a5c69b316f622d468b4a834e4ce"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/post/cleanup.md",
+   "bytes": 4110,
+   "sha256": "e807eddbe28e57142d764383f48c3213c008e9ccb065b63a40c387378abbbabf"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/import/import.log",
+   "bytes": 81715,
+   "sha256": "093fcf1ed9f7bfe91ca018f6d730337fc9c37a9105479d92743be91aa864df44"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/import/Data-Downloads.json",
+   "bytes": 2370,
+   "sha256": "e80d56ff9117b1600e38b816f044f65b0342b89998c2768abf3312ad721561aa"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/install/install.md",
+   "bytes": 1150,
+   "sha256": "5a1216e0c009e9d7e1fc2f57855371262c2c6047e8352613af9038eaf4d1b347"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots/72-ab-r102.png",
+   "bytes": 2196062,
+   "sha256": "771851f6ad68e985f1d6e828b02764c337669c906e3fed0e6b2cb5f8b640a134"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots/90-discover-top.png",
+   "bytes": 2687868,
+   "sha256": "a27c075d2df3ffe5701f4306bbc61d086fdfc9eb60adeff744e767148aea0e2f"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots/108-picker-after-open-1.png",
+   "bytes": 869007,
+   "sha256": "2944df533e94d39862c7eec82ac9e73fbd18a1eaefe707c389402ddd49e5cf03"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots/111-downloads-imported.png",
+   "bytes": 745328,
+   "sha256": "40334bba389fe030fcd5e5149dc840608d7c37cdfc9d302260bb0a8a15727b99"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots/124-final-home.png",
+   "bytes": 3383219,
+   "sha256": "877de73e21aba7a4a725939af64628a75e6bf12ddaa28d590ad5e47a2a67add7"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots/125-paused-home.png",
+   "bytes": 2557917,
+   "sha256": "dabf2f92dc0d43e728b44e7cb34f1d2c4f5398c6b4fa15f8d1f6b5feb904f6c7"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r105/02-player.png",
+   "bytes": 5217966,
+   "sha256": "3b2aef2f7f8f11d4768949d637c38b78370001ea9d4a2341a8d7bf8504b9c5a1"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r105/18-r103-player.png",
+   "bytes": 5784695,
+   "sha256": "0d86316d9227a63b925223362dd2aaf93bfd75a9fa8c93eab2d5a9a268465c9d"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r105/14-downloads.png",
+   "bytes": 734328,
+   "sha256": "fef292792020a4bc8d908a39f941507221519ad78c6ac7e7859f4c749b2d197e"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/02-player.png",
+   "bytes": 6211557,
+   "sha256": "08079743b50761f966069be3823233cc6c3a6bd751557225728c5dee374ede6f"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/04-downloads.png",
+   "bytes": 733417,
+   "sha256": "40101291adc65f0fde61dda80019d6820e4a0e69de2d34788043a8c818d86655"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/18-taoge-result.png",
+   "bytes": 620231,
+   "sha256": "462b039ba884d0c014f210f495c2d9a66d349c031d9f5f018a35794017564751"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/22-gcid-result.png",
+   "bytes": 796923,
+   "sha256": "863aaf45a957cec7ece5d1f0e948f94cd04dc31e751c6f8dfddbb985ad7221de"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/26-row-flash-full.png",
+   "bytes": 642878,
+   "sha256": "6fe116322c80f0c8f245a590e8cd69eb74c860b67dcf86eb41318a203ef08a19"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/30-preset-035.png",
+   "bytes": 494853,
+   "sha256": "513580617d0d242393951531e95ec8cdba4820faafeaf6b6d41920cfa7bdc717"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/44-playlists-clean.png",
+   "bytes": 533235,
+   "sha256": "7398f7c07c6af2e56d1d922d09831db9847b370325bda78ae56095c2504af030"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/48-downloads-empty.png",
+   "bytes": 677141,
+   "sha256": "f243bc559beddf6c060fa9f945d2c5f75f3121703f941256b2cdb22b2e7269b9"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/50-clean-home.png",
+   "bytes": 2754756,
+   "sha256": "2c8ce3d4c190f951dd044fc216e72a622e9d161ae159992421a4ccb07141b9b6"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/51-final-clean-install.png",
+   "bytes": 2716268,
+   "sha256": "72a38d92bbc1cae81e32ef73bb9c3399233a4a0951d3d6b17cd56d0b9e242d43"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/rowflash.mp4",
+   "bytes": 664659,
+   "sha256": "9437818ef6d1b3cb758217c627e9d7442e0a4838ffeb5b4d6651f5fb22a22ecc"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/statusflash.mp4",
+   "bytes": 357588,
+   "sha256": "81daa0ddc4b1d2a50f9ef08d24c7f5ee8a987dc1d2948d285f39798ac4c85ed4"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/shots_r106/preset.mp4",
+   "bytes": 561496,
+   "sha256": "764fd710e2d6e4e79d2c6e4f3c22d5e57be0383740034e33606d9db766574c5f"
+  },
+  {
+   "path": "evidence/v3-M8-6/ipa/ipa-audit-r116.json",
+   "bytes": 2554,
+   "sha256": "198c99d08d7c93004ba08d41e5ac055a72e82cb1274f12ac198a8d246dbe513b"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/ipa-audit.json",
+   "bytes": 2554,
+   "sha256": "198c99d08d7c93004ba08d41e5ac055a72e82cb1274f12ac198a8d246dbe513b"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/v3-uitest.log",
+   "bytes": 1907200,
+   "sha256": "631f0a7c5632777e0bc8ecdb80aca263c2b61e8dbdf2aa376466592cf462724e"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r115/v3-uitest.log",
+   "bytes": 1838558,
+   "sha256": "04e63c099b1f78de2482a0d97ea9adfb02087975b36ae09677e1152986a326f1"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r114/v3-uitest.log",
+   "bytes": 1920994,
+   "sha256": "f9601a1e02aa9bd342256a217bb3c2e235ca405ccdfa9955b929e688d7897f1b"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r113/v3-uitest.log",
+   "bytes": 1885272,
+   "sha256": "952d10f0576211451a948178778675ad0e4874666624f2b15245d62bc912ee0e"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/README.md",
+   "bytes": 3765,
+   "sha256": "8337ee3c877e02a7a2e820ea4c6496c39b9823c21c47c64c11170b27eac24463"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/pre-snapshot.json",
+   "bytes": 41773,
+   "sha256": "5c5dcae549c8664107c8d26ebd8e4f931991feb300db782d6b44dd76f0a0e231"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/post-install-snapshot.json",
+   "bytes": 41773,
+   "sha256": "989f5f57070388d7666289d9685c2ed80aad076f40ad556be4b5bd97ad33999c"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/install.log",
+   "bytes": 2867,
+   "sha256": "17fae493418cbbb91329c92d8cfb25739b4bbfa82e5e27c6a15633195d1a3ccd"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/01-launch.png",
+   "bytes": 1101292,
+   "sha256": "6a93659c8e05b0b58a130dc26d588a62264f72b7e2c3c221e38f79ad95aefbbc"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/06-heart-hittest2.png",
+   "bytes": 682425,
+   "sha256": "b43f019f6c596803ac9a3bcc6ada85c47019a37100a418a7c885aaded2c66c7c"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/07-heart-hittest3.png",
+   "bytes": 684146,
+   "sha256": "eb6463c2d897486ee4f28e44f02dfa065f43de7da5cea6e4f929a8e89b9dbaca"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/09-detail-search3.png",
+   "bytes": 507403,
+   "sha256": "eeeb131db02d0e98be639c5a74cedd8f2228555efc11584247768178076cee6f"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/14-final-launch.png",
+   "bytes": 1102650,
+   "sha256": "c4998fb8a7c11152e77ecf10abd46f6edf24af80f349586a163928016974591d"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r114/post-cleanup-snapshot.json",
+   "bytes": 41773,
+   "sha256": "fbc975fdc365d6fb8e79d138f18438ea24f73191b142d3f4cc0d22eed6fd77bd"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r115/README.md",
+   "bytes": 2179,
+   "sha256": "2c43d69f105a38389c231dd8b15303844bc1fae3fda9cd40d6bb0f1f94bdf406"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r115/pre-snapshot.json",
+   "bytes": 41773,
+   "sha256": "f80a64f2b32e623a3055b42c3bca4054ce45a62d9e67b144ee2ae18abe747bac"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r115/post-install-snapshot.json",
+   "bytes": 41773,
+   "sha256": "4bdcc79f6545558d3e5d43aaf022ff9f473315c299af77816a233b039ce3da30"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r115/install.log",
+   "bytes": 2867,
+   "sha256": "a9e485202e1bcaf95ee1add5eefc8482dc72303ee34f7398d7c0e974a4fd1cdf"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r115/01-launch.png",
+   "bytes": 1101956,
+   "sha256": "a85397d27038b688f4ca115656b70164fda335eb69770a532fac807093de0af8"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/README.md",
+   "bytes": 5413,
+   "sha256": "72502245ad0b4e3ce81d868d0321f46c4e4e86047faa27ebe36c26a435a86dbe"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/pre-snapshot.json",
+   "bytes": 41773,
+   "sha256": "4e98c7cefdd5e1cb0f4c119fb103e750943443461be7f25f2d4767d897a92fcb"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/post-install-snapshot.json",
+   "bytes": 42512,
+   "sha256": "f71b0608ada455ee35c621307e97a2af8456c39c87dacce4522a01ca27b83ed6"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/post-cleanup-snapshot.json",
+   "bytes": 41773,
+   "sha256": "e8f2c2a3c75aaeb2af0cdf3938b5cb6b51783c2eb05a893d70e49ab9db529ca0"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/10-rowtap2.mp4",
+   "bytes": 2359497,
+   "sha256": "d6406650797741afc66009a025ba1b447b46e5d3e5a58f7ee4578a5356abbc04"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/13-after-heart.png",
+   "bytes": 679263,
+   "sha256": "d74a97ca06225f7056010e9b5ce89c33df1adb13e3021091a3caf1faa1e69e16"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/17-artist.png",
+   "bytes": 634731,
+   "sha256": "33678ebf9fcda34e2ed9bffb3099b8485fc069096f5e6f572edd35c4876cbe86"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/19-latest-fullpage.png",
+   "bytes": 530388,
+   "sha256": "0bd9ae99a38022e1bbf0689b5fee36b5f0499f2617f29c17388cdc2f49cd5214"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/22-bili-fullpage.png",
+   "bytes": 492991,
+   "sha256": "d45a6c04d587142712068d91d814c3a045b52910d893b15e91ab916e54e7b5fc"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/24-search-suggest.png",
+   "bytes": 367882,
+   "sha256": "fa7b9c8f7cc2c101993eeda6dd6e7b02d905cfa13a2c965d6dfedfea0aa31909"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/25-search-result.png",
+   "bytes": 1186209,
+   "sha256": "8bdf521cc66584c668bd643abb85abf2b254aef3d41447cbe6d2094d4746784c"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/30-importing.png",
+   "bytes": 384223,
+   "sha256": "ddbfa0f3d5e80483ef5b7f9cc97911f0a430f6c163d979d9ee9aa5424559d555"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/33-after-delete.png",
+   "bytes": 301955,
+   "sha256": "29e8f05c2d41f477ad71ed6bf50b3b5c3429ec2c5d930ae393ffbfbdc873a645"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/34-after-cleanup-home.png",
+   "bytes": 1100699,
+   "sha256": "705d53bc99692f72ac28d107e063172e46d21f37f472debdf99a3e17ebc038cf"
+  },
+  {
+   "path": "evidence/v3-M8-6/device/r113/ImportedPlaylists-after-netease.json",
+   "bytes": 215830,
+   "sha256": "259fd63a99fef69d55cc5f46d172d64e2f868b8ee9a6d7346897f6fb08eceb39"
+  },
+  {
+   "path": "evidence/v3-M8-6/judge/judge-request.md",
+   "bytes": 8250,
+   "sha256": "d4cbbc014e96ccd21d562e0cff9c4692984edc8cdf6982f5d5028cda63f55456"
+  },
+  {
+   "path": "evidence/v3-M8-6/judge/judge-m8-6.md",
+   "bytes": 99967,
+   "sha256": "34235e059590b1a20430e8a58c566fe38de683f07cb0203e267e9599b37617c7"
+  },
+  {
+   "path": "evidence/v3-M8-6/research/m8-6-plan.md",
+   "bytes": 39392,
+   "sha256": "d1513414a87faf3fa210639b843b6cd8d82d4b27b72c390918c2f0e809a2eb97"
+  },
+  {
+   "path": "tools/gates/g33_alignment_contracts.py",
+   "bytes": 28593,
+   "sha256": "2c6ed333fe31db42f93d4b135cad1e4dc40ec4469aaad203eb95a124152b2b8f"
+  },
+  {
+   "path": "tools/gates/g33_alignment_contracts_test.py",
+   "bytes": 18415,
+   "sha256": "8edd4665f8916dd7ba14109c02314c04b8e5b2fd1fb20eb916059de941fd8d68"
+  },
+  {
+   "path": "tools/dev/run_adapter_tests.sh",
+   "bytes": 4160,
+   "sha256": "a5ac854c1b1ac35b0a29be95a2c4ee03764b18efe11b8e00e1e2e06b68cfa9fb"
+  },
+  {
+   "path": "tools/dev/run_adapter_tests_selftest.sh",
+   "bytes": 930,
+   "sha256": "8eec11fb596ced6f0c51689176b45802ee2a4293b484add93063665d5a1f325a"
+  },
+  {
+   "path": "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/PlaylistImportAdaptersTests.swift",
+   "bytes": 24220,
+   "sha256": "0bacfe2789641edf0fbec0426d3b7f0b89b737e0ae722a6bedb205208e90aec4"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-1-jobs.json",
+   "bytes": 6543,
+   "sha256": "9c590b9fc9d5e9f4f19496790c5febe619d46ec79979195559498a8ef9bc8ffa"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-1-run.json",
+   "bytes": 14894,
+   "sha256": "1413a2780d7953e856cb1bca267c53148b00074876de03dc3fdf99ac5c74e6ab"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-2-jobs.json",
+   "bytes": 8140,
+   "sha256": "826870169d7e5e043c00fa6614ce64a87af5aec53769fddf9bd6c39b5aae22bd"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-2-run.json",
+   "bytes": 14990,
+   "sha256": "059bd097bf053a1f9ca78a53400992f41280bccd068479e77cf2a9379125f54e"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-3-jobs.json",
+   "bytes": 6543,
+   "sha256": "6bd924ced8f3bef95acb5cd3cb2de911dcb0342e2276a9154944ddaa2bc72054"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-3-run.json",
+   "bytes": 14990,
+   "sha256": "1d8721eb7801f65dc21fe8dec04ec7d685691278f155fb0ccc1080970e196b67"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-4-jobs.json",
+   "bytes": 8140,
+   "sha256": "a33487f54bb2db045cb61f9b3165b7b2004ff1cc437d932031284b5d242a5368"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-4-run.json",
+   "bytes": 14990,
+   "sha256": "17d134cbc99fc32d6207c514df5de13dd528d62d2941aee184401d3af79aa3c3"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-5-jobs.json",
+   "bytes": 10743,
+   "sha256": "1a37e145e5ea67e4dd528c559fef75f72c82dde177c20f9f4f52c97cfea1c984"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-5-run.json",
+   "bytes": 14990,
+   "sha256": "25a1c339a328efca720b018a0af61212e899fff489689dff1247166c2f2c830d"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-6-jobs.json",
+   "bytes": 13367,
+   "sha256": "0b9c786d67b1b9543de768a57e26d755156878ec9969568f5baeaa35ea8822a1"
+  },
+  {
+   "path": "evidence/v3-M8-6/ci/r116/attempts/attempt-6-run.json",
+   "bytes": 14990,
+   "sha256": "6d167f9dc4fcbe4ecfcf1fe101fb8063f556a6072c07d83f5a03cc60755d7ab2"
+  }
+ ]
+}

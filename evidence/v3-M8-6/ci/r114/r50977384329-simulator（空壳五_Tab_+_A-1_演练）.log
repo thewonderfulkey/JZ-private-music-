@@ -1,0 +1,1474 @@
+﻿2026-12-22T05:09:45.1186380Z Current runner version: '2.338.2'
+2026-12-22T05:09:45.1210430Z ##[group]Runner Image Provisioner
+2026-12-22T05:09:45.1212020Z Hosted Compute Agent
+2026-12-22T05:09:45.1212980Z Version: 20261207.648
+2026-12-22T05:09:45.1213840Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-22T05:09:45.1214380Z Build Date: 2026-12-07T12:11:09Z
+2026-12-22T05:09:45.1215880Z Worker ID: {964bec2e-5f64-4ef5-9df7-59db3d1e3cbf}
+2026-12-22T05:09:45.1216450Z Region: westus
+2026-12-22T05:09:45.1216900Z Cloud: MacCloud
+2026-12-22T05:09:45.1217340Z ##[endgroup]
+2026-12-22T05:09:45.1218910Z ##[group]Operating System
+2026-12-22T05:09:45.1219460Z macOS
+2026-12-22T05:09:45.1219820Z 15.8.3
+2026-12-22T05:09:45.1220170Z 24H241
+2026-12-22T05:09:45.1221020Z ##[endgroup]
+2026-12-22T05:09:45.1221430Z ##[group]Runner Image
+2026-12-22T05:09:45.1221860Z Image: macos-15-arm64
+2026-12-22T05:09:45.1222250Z Version: 20261215.0602.1
+2026-12-22T05:09:45.1223150Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261215.0602/images/macos/macos-15-arm64-Readme.md
+2026-12-22T05:09:45.1227790Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261215.0602
+2026-12-22T05:09:45.1229970Z ##[endgroup]
+2026-12-22T05:09:45.1234180Z ##[group]GITHUB_TOKEN Permissions
+2026-12-22T05:09:45.1237900Z Contents: read
+2026-12-22T05:09:45.1238320Z Metadata: read
+2026-12-22T05:09:45.1238700Z ##[endgroup]
+2026-12-22T05:09:45.1242390Z Secret source: Actions
+2026-12-22T05:09:45.1243100Z Cache mode: write
+2026-12-22T05:09:45.1243610Z Prepare workflow directory
+2026-12-22T05:09:45.1712210Z Prepare all required actions
+2026-12-22T05:09:45.1777430Z Getting action download info
+2026-12-22T05:09:45.4506980Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-22T05:09:45.7738880Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-22T05:09:46.0089930Z Complete job name: simulator（空壳五 Tab + A-1 演练）
+2026-12-22T05:09:46.0839190Z ##[group]Run actions/checkout@v4
+2026-12-22T05:09:46.0840090Z with:
+2026-12-22T05:09:46.0840470Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-22T05:09:46.0843460Z   token: ***
+2026-12-22T05:09:46.0843780Z   ssh-strict: true
+2026-12-22T05:09:46.0844100Z   ssh-user: git
+2026-12-22T05:09:46.0844430Z   persist-credentials: true
+2026-12-22T05:09:46.0844780Z   clean: true
+2026-12-22T05:09:46.0845110Z   sparse-checkout-cone-mode: true
+2026-12-22T05:09:46.0845490Z   fetch-depth: 1
+2026-12-22T05:09:46.0845810Z   fetch-tags: false
+2026-12-22T05:09:46.0846140Z   show-progress: true
+2026-12-22T05:09:46.0846460Z   lfs: false
+2026-12-22T05:09:46.0846770Z   submodules: false
+2026-12-22T05:09:46.0847110Z   set-safe-directory: true
+2026-12-22T05:09:46.0847480Z   allow-unsafe-pr-checkout: false
+2026-12-22T05:09:46.0848030Z ##[endgroup]
+2026-12-22T05:09:46.4872110Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-22T05:09:46.4878090Z ##[group]Getting Git version info
+2026-12-22T05:09:46.4879340Z Working directory is '/Users/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-22T05:09:46.4880320Z [command]/opt/homebrew/bin/git version
+2026-12-22T05:09:46.5195290Z git version 2.56.1
+2026-12-22T05:09:46.5233440Z ##[endgroup]
+2026-12-22T05:09:46.5245700Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/43513f7a-2749-4c5b-b6e3-6c1d3db77f6b/.gitconfig'
+2026-12-22T05:09:46.5257380Z Temporarily overriding HOME='/Users/runner/work/_temp/43513f7a-2749-4c5b-b6e3-6c1d3db77f6b' before making global git config changes
+2026-12-22T05:09:46.5259600Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T05:09:46.5264330Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-22T05:09:46.5436910Z Deleting the contents of '/Users/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-22T05:09:46.5442130Z ##[group]Initializing the repository
+2026-12-22T05:09:46.5451370Z [command]/opt/homebrew/bin/git init /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-22T05:09:46.5767770Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-22T05:09:46.5770130Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-22T05:09:46.5772160Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-22T05:09:46.5773870Z hint: call:
+2026-12-22T05:09:46.5774730Z hint:
+2026-12-22T05:09:46.5775860Z hint: 	git config --global init.defaultBranch <name>
+2026-12-22T05:09:46.5776450Z hint:
+2026-12-22T05:09:46.5776990Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-22T05:09:46.5777770Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-22T05:09:46.5778360Z hint:
+2026-12-22T05:09:46.5778720Z hint: 	git branch -m <name>
+2026-12-22T05:09:46.5779110Z hint:
+2026-12-22T05:09:46.5779660Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-22T05:09:46.5803380Z Initialized empty Git repository in /Users/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-22T05:09:46.5827640Z [command]/opt/homebrew/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-22T05:09:46.5927530Z ##[endgroup]
+2026-12-22T05:09:46.5929280Z ##[group]Disabling automatic garbage collection
+2026-12-22T05:09:46.5930790Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-22T05:09:46.6008560Z ##[endgroup]
+2026-12-22T05:09:46.6010260Z ##[group]Setting up auth
+2026-12-22T05:09:46.6011970Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T05:09:46.6109750Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T05:09:46.8197950Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T05:09:46.8212660Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T05:09:46.9334520Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T05:09:46.9460560Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T05:09:47.0451670Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-22T05:09:47.0544360Z ##[endgroup]
+2026-12-22T05:09:47.0545320Z ##[group]Fetching the repository
+2026-12-22T05:09:47.0547310Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5f783a05bd08baeeb876ea5e49fa448a1144a856:refs/remotes/origin/v3/m5-library
+2026-12-22T05:11:29.5559850Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-22T05:11:29.5562650Z  * [new ref]         5f783a05bd08baeeb876ea5e49fa448a1144a856 -> origin/v3/m5-library
+2026-12-22T05:11:29.5613150Z ##[endgroup]
+2026-12-22T05:11:29.5617230Z ##[group]Determining the checkout info
+2026-12-22T05:11:29.5620270Z ##[endgroup]
+2026-12-22T05:11:29.5639580Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-22T05:11:29.5769640Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-22T05:11:29.5906440Z ##[group]Checking out the ref
+2026-12-22T05:11:29.5933830Z [command]/opt/homebrew/bin/git checkout --progress --force -B v3/m5-library refs/remotes/origin/v3/m5-library
+2026-12-22T05:11:30.7583110Z Updating files:   9% (605/6253)
+2026-12-22T05:11:30.7983540Z Updating files:  10% (626/6253)
+2026-12-22T05:11:30.8417370Z Updating files:  11% (688/6253)
+2026-12-22T05:11:30.9965600Z Updating files:  12% (751/6253)
+2026-12-22T05:11:31.1072820Z Updating files:  13% (813/6253)
+2026-12-22T05:11:31.3081920Z Updating files:  14% (876/6253)
+2026-12-22T05:11:31.5002910Z Updating files:  15% (938/6253)
+2026-12-22T05:11:31.6191630Z Updating files:  16% (1001/6253)
+2026-12-22T05:11:31.6267720Z Updating files:  16% (1058/6253)
+2026-12-22T05:11:31.7437210Z Updating files:  17% (1064/6253)
+2026-12-22T05:11:31.8652870Z Updating files:  18% (1126/6253)
+2026-12-22T05:11:32.0826160Z Updating files:  19% (1189/6253)
+2026-12-22T05:11:32.2955960Z Updating files:  20% (1251/6253)
+2026-12-22T05:11:32.4058660Z Updating files:  21% (1314/6253)
+2026-12-22T05:11:32.5074040Z Updating files:  22% (1376/6253)
+2026-12-22T05:11:32.6466270Z Updating files:  23% (1439/6253)
+2026-12-22T05:11:32.6994190Z Updating files:  23% (1482/6253)
+2026-12-22T05:11:32.7599690Z Updating files:  24% (1501/6253)
+2026-12-22T05:11:32.7911130Z Updating files:  25% (1564/6253)
+2026-12-22T05:11:32.8024830Z Updating files:  26% (1626/6253)
+2026-12-22T05:11:32.8420540Z Updating files:  27% (1689/6253)
+2026-12-22T05:11:32.8533180Z Updating files:  28% (1751/6253)
+2026-12-22T05:11:33.0397350Z Updating files:  29% (1814/6253)
+2026-12-22T05:11:33.0490900Z Updating files:  30% (1876/6253)
+2026-12-22T05:11:33.1287170Z Updating files:  31% (1939/6253)
+2026-12-22T05:11:33.3235720Z Updating files:  32% (2001/6253)
+2026-12-22T05:11:33.6166270Z Updating files:  33% (2064/6253)
+2026-12-22T05:11:33.6220720Z Updating files:  34% (2127/6253)
+2026-12-22T05:11:33.9076870Z Updating files:  34% (2128/6253)
+2026-12-22T05:11:34.4942680Z Updating files:  35% (2189/6253)
+2026-12-22T05:11:34.6254450Z Updating files:  36% (2252/6253)
+2026-12-22T05:11:34.9370810Z Updating files:  36% (2265/6253)
+2026-12-22T05:11:35.2646000Z Updating files:  37% (2314/6253)
+2026-12-22T05:11:35.3579570Z Updating files:  38% (2377/6253)
+2026-12-22T05:11:35.5228810Z Updating files:  39% (2439/6253)
+2026-12-22T05:11:35.6176410Z Updating files:  40% (2502/6253)
+2026-12-22T05:11:35.6457240Z Updating files:  40% (2543/6253)
+2026-12-22T05:11:36.1024360Z Updating files:  41% (2564/6253)
+2026-12-22T05:11:36.4598750Z Updating files:  42% (2627/6253)
+2026-12-22T05:11:36.6179160Z Updating files:  43% (2689/6253)
+2026-12-22T05:11:36.7016010Z Updating files:  43% (2736/6253)
+2026-12-22T05:11:36.8481270Z Updating files:  44% (2752/6253)
+2026-12-22T05:11:37.1013500Z Updating files:  45% (2814/6253)
+2026-12-22T05:11:37.6448710Z Updating files:  46% (2877/6253)
+2026-12-22T05:11:37.7557380Z Updating files:  46% (2931/6253)
+2026-12-22T05:11:38.5905370Z Updating files:  47% (2939/6253)
+2026-12-22T05:11:38.6207180Z Updating files:  48% (3002/6253)
+2026-12-22T05:11:38.8031140Z Updating files:  48% (3007/6253)
+2026-12-22T05:11:38.8557700Z Updating files:  49% (3064/6253)
+2026-12-22T05:11:39.1312680Z Updating files:  50% (3127/6253)
+2026-12-22T05:11:39.2470820Z Updating files:  51% (3190/6253)
+2026-12-22T05:11:39.4075070Z Updating files:  52% (3252/6253)
+2026-12-22T05:11:39.6033080Z Updating files:  53% (3315/6253)
+2026-12-22T05:11:39.6174670Z Updating files:  54% (3377/6253)
+2026-12-22T05:11:39.7705160Z Updating files:  54% (3383/6253)
+2026-12-22T05:11:40.1294930Z Updating files:  55% (3440/6253)
+2026-12-22T05:11:40.3269390Z Updating files:  56% (3502/6253)
+2026-12-22T05:11:40.6297580Z Updating files:  57% (3565/6253)
+2026-12-22T05:11:40.7309500Z Updating files:  57% (3616/6253)
+2026-12-22T05:11:41.0876500Z Updating files:  58% (3627/6253)
+2026-12-22T05:11:41.2158100Z Updating files:  59% (3690/6253)
+2026-12-22T05:11:41.9336290Z Updating files:  60% (3752/6253)
+2026-12-22T05:11:42.6380530Z Updating files:  60% (3795/6253)
+2026-12-22T05:11:42.6798280Z Updating files:  60% (3799/6253)
+2026-12-22T05:11:42.7667890Z Updating files:  61% (3815/6253)
+2026-12-22T05:11:42.9842010Z Updating files:  62% (3877/6253)
+2026-12-22T05:11:43.1077930Z Updating files:  63% (3940/6253)
+2026-12-22T05:11:43.2111960Z Updating files:  64% (4002/6253)
+2026-12-22T05:11:43.4628180Z Updating files:  65% (4065/6253)
+2026-12-22T05:11:43.6231540Z Updating files:  66% (4127/6253)
+2026-12-22T05:11:43.6764940Z Updating files:  66% (4169/6253)
+2026-12-22T05:11:43.8141560Z Updating files:  67% (4190/6253)
+2026-12-22T05:11:43.9807510Z Updating files:  68% (4253/6253)
+2026-12-22T05:11:44.1635810Z Updating files:  69% (4315/6253)
+2026-12-22T05:11:44.2436340Z Updating files:  70% (4378/6253)
+2026-12-22T05:11:44.2586000Z Updating files:  71% (4440/6253)
+2026-12-22T05:11:44.2724910Z Updating files:  72% (4503/6253)
+2026-12-22T05:11:44.2814800Z Updating files:  73% (4565/6253)
+2026-12-22T05:11:44.2974690Z Updating files:  74% (4628/6253)
+2026-12-22T05:11:44.3144470Z Updating files:  75% (4690/6253)
+2026-12-22T05:11:44.3405080Z Updating files:  76% (4753/6253)
+2026-12-22T05:11:44.3531270Z Updating files:  77% (4815/6253)
+2026-12-22T05:11:44.3635590Z Updating files:  78% (4878/6253)
+2026-12-22T05:11:44.3801800Z Updating files:  79% (4940/6253)
+2026-12-22T05:11:44.4005720Z Updating files:  80% (5003/6253)
+2026-12-22T05:11:44.4107380Z Updating files:  81% (5065/6253)
+2026-12-22T05:11:44.4249330Z Updating files:  82% (5128/6253)
+2026-12-22T05:11:44.7596490Z Updating files:  83% (5190/6253)
+2026-12-22T05:11:45.6497290Z Updating files:  83% (5206/6253)
+2026-12-22T05:11:46.3222780Z Updating files:  83% (5227/6253)
+2026-12-22T05:11:46.6535830Z Updating files:  84% (5253/6253)
+2026-12-22T05:11:47.6389450Z Updating files:  84% (5263/6253)
+2026-12-22T05:11:48.5423240Z Updating files:  84% (5283/6253)
+2026-12-22T05:11:48.6202080Z Updating files:  85% (5316/6253)
+2026-12-22T05:11:49.3060590Z Updating files:  85% (5319/6253)
+2026-12-22T05:11:49.3491960Z Updating files:  86% (5378/6253)
+2026-12-22T05:11:49.3696630Z Updating files:  87% (5441/6253)
+2026-12-22T05:11:49.3810410Z Updating files:  88% (5503/6253)
+2026-12-22T05:11:49.3915150Z Updating files:  89% (5566/6253)
+2026-12-22T05:11:49.4032490Z Updating files:  90% (5628/6253)
+2026-12-22T05:11:49.4177380Z Updating files:  91% (5691/6253)
+2026-12-22T05:11:49.4438310Z Updating files:  92% (5753/6253)
+2026-12-22T05:11:49.4543620Z Updating files:  93% (5816/6253)
+2026-12-22T05:11:49.4671270Z Updating files:  94% (5878/6253)
+2026-12-22T05:11:49.4825500Z Updating files:  95% (5941/6253)
+2026-12-22T05:11:49.4910300Z Updating files:  96% (6003/6253)
+2026-12-22T05:11:49.5021220Z Updating files:  97% (6066/6253)
+2026-12-22T05:11:49.5160820Z Updating files:  98% (6128/6253)
+2026-12-22T05:11:49.5291540Z Updating files:  99% (6191/6253)
+2026-12-22T05:11:49.5292450Z Updating files: 100% (6253/6253)
+2026-12-22T05:11:49.5292940Z Updating files: 100% (6253/6253), done.
+2026-12-22T05:11:49.5570060Z Switched to a new branch 'v3/m5-library'
+2026-12-22T05:11:49.5584520Z branch 'v3/m5-library' set up to track 'origin/v3/m5-library'.
+2026-12-22T05:11:49.5708330Z ##[endgroup]
+2026-12-22T05:11:49.6282360Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-22T05:11:49.6602850Z 5f783a05bd08baeeb876ea5e49fa448a1144a856
+2026-12-22T05:11:49.7586710Z ##[group]Run set -euo pipefail
+2026-12-22T05:11:49.7588480Z [36;1mset -euo pipefail[0m
+2026-12-22T05:11:49.7589310Z [36;1mDEV=$(xcrun simctl list devices available -j \[0m
+2026-12-22T05:11:49.7590970Z [36;1m  | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")[0m
+2026-12-22T05:11:49.7592460Z [36;1mecho "DEV=$DEV" >> "$GITHUB_ENV"[0m
+2026-12-22T05:11:49.7594170Z [36;1mxcrun simctl boot "$DEV" 2>/dev/null || true[0m
+2026-12-22T05:11:49.7595330Z [36;1mxcrun simctl bootstatus "$DEV" -b[0m
+2026-12-22T05:11:49.8587660Z shell: /bin/bash -e {0}
+2026-12-22T05:11:49.8588010Z ##[endgroup]
+2026-12-22T05:13:08.9566840Z Monitoring boot status for iPhone 16 Pro (30C6870E-AA68-44A7-B12E-03E531DF4DD1).
+2026-12-22T05:13:08.9760640Z [2026-12-22 05:13:08 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
+2026-12-22T05:13:08.9951070Z 	Waiting on Data Migration
+2026-12-22T05:13:09.0095420Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-22T05:13:09.0232640Z 		Migration Elapsed:00:37 seconds
+2026-12-22T05:13:09.0270610Z 
+2026-12-22T05:13:10.0124710Z [2026-12-22 05:13:09 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+2026-12-22T05:13:10.0271290Z 	Waiting on Data Migration
+2026-12-22T05:13:10.0402420Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-22T05:13:10.0482680Z 		Migration Elapsed:00:38 seconds
+2026-12-22T05:13:10.0596570Z 
+2026-12-22T05:13:10.9224030Z [2026-12-22 05:13:10 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
+2026-12-22T05:13:10.9230810Z 	Waiting on Data Migration
+2026-12-22T05:13:10.9233090Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-22T05:13:10.9235950Z 		Migration Elapsed:00:39 seconds
+2026-12-22T05:13:10.9236710Z 
+2026-12-22T05:13:11.9471970Z [2026-12-22 05:13:11 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
+2026-12-22T05:13:11.9476260Z 	Waiting on Data Migration
+2026-12-22T05:13:11.9477180Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-22T05:13:11.9479400Z 		Migration Elapsed:00:40 seconds
+2026-12-22T05:13:11.9480450Z 
+2026-12-22T05:13:15.2707720Z [2026-12-22 05:13:15 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
+2026-12-22T05:13:15.2782700Z 	Waiting on Data Migration
+2026-12-22T05:13:15.3515590Z 		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+2026-12-22T05:13:15.4333010Z 		Migration Elapsed:00:41 seconds
+2026-12-22T05:13:15.5133230Z 
+2026-12-22T05:13:17.4777440Z [2026-12-22 05:13:17 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+2026-12-22T05:13:17.5586680Z 	Waiting on Data Migration
+2026-12-22T05:13:17.6407440Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:17.7225690Z 		Migration Elapsed:00:43 seconds
+2026-12-22T05:13:17.8045470Z 
+2026-12-22T05:13:18.0494610Z [2026-12-22 05:13:17 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-22T05:13:18.0496260Z 	Waiting on Data Migration
+2026-12-22T05:13:18.0497480Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:18.0499320Z 		Migration Elapsed:00:45 seconds
+2026-12-22T05:13:18.0499680Z 
+2026-12-22T05:13:18.6183630Z [2026-12-22 05:13:18 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-22T05:13:18.7813760Z 	Waiting on Data Migration
+2026-12-22T05:13:18.8632480Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:18.9444430Z 		Migration Elapsed:00:46 seconds
+2026-12-22T05:13:19.0260510Z 
+2026-12-22T05:13:19.8400460Z [2026-12-22 05:13:19 +0000] Status=2, isTerminal=NO, Elapsed=00:52.
+2026-12-22T05:13:19.8401090Z 	Waiting on Data Migration
+2026-12-22T05:13:19.9233200Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:20.0036130Z 		Migration Elapsed:00:47 seconds
+2026-12-22T05:13:20.0846740Z 
+2026-12-22T05:13:20.8162710Z [2026-12-22 05:13:20 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
+2026-12-22T05:13:20.8163370Z 	Waiting on Data Migration
+2026-12-22T05:13:20.8164650Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:20.8969740Z 		Migration Elapsed:00:48 seconds
+2026-12-22T05:13:20.9778890Z 
+2026-12-22T05:13:21.6272270Z [2026-12-22 05:13:21 +0000] Status=2, isTerminal=NO, Elapsed=00:54.
+2026-12-22T05:13:21.7083290Z 	Waiting on Data Migration
+2026-12-22T05:13:21.7903290Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:21.8706810Z 		Migration Elapsed:00:49 seconds
+2026-12-22T05:13:21.8707110Z 
+2026-12-22T05:13:22.1966010Z [2026-12-22 05:13:22 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+2026-12-22T05:13:22.2781210Z 	Waiting on Data Migration
+2026-12-22T05:13:22.3610720Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:22.4423240Z 		Migration Elapsed:00:50 seconds
+2026-12-22T05:13:22.5238940Z 
+2026-12-22T05:13:23.0395740Z [2026-12-22 05:13:22 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+2026-12-22T05:13:23.1879090Z 	Waiting on Data Migration
+2026-12-22T05:13:23.3508690Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-22T05:13:23.3512420Z 		Migration Elapsed:00:51 seconds
+2026-12-22T05:13:23.4348840Z 
+2026-12-22T05:13:24.0962000Z [2026-12-22 05:13:24 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+2026-12-22T05:13:24.1830380Z 	Waiting on Data Migration
+2026-12-22T05:13:24.3001770Z 		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+2026-12-22T05:13:24.3826950Z 		Migration Elapsed:00:52 seconds
+2026-12-22T05:13:24.5462250Z 
+2026-12-22T05:13:25.2692280Z [2026-12-22 05:13:25 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+2026-12-22T05:13:25.3508990Z 	Waiting on Data Migration
+2026-12-22T05:13:25.5128360Z 		Reason:Running plugin com.apple.appleaccount.migrator (AppleAccountMigrator.migrator)
+2026-12-22T05:13:25.5959210Z 		Migration Elapsed:00:53 seconds
+2026-12-22T05:13:27.1521930Z 
+2026-12-22T05:13:27.2377440Z [2026-12-22 05:13:26 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+2026-12-22T05:13:27.3174350Z 	Waiting on Data Migration
+2026-12-22T05:13:27.4009880Z 		Reason:Running plugin com.apple.PreferencesMigrator (PreferencesMigrator.migrator)
+2026-12-22T05:13:27.4802120Z 		Migration Elapsed:00:54 seconds
+2026-12-22T05:13:27.5616160Z 
+2026-12-22T05:13:28.7906990Z [2026-12-22 05:13:28 +0000] Status=2, isTerminal=NO, Elapsed=01:01.
+2026-12-22T05:13:28.8731260Z 	Waiting on Data Migration
+2026-12-22T05:13:28.9548910Z 		Reason:Running plugin com.apple.coreaudio.HAENDataMigrator (HAENDataMigrator.migrator)
+2026-12-22T05:13:29.0372470Z 		Migration Elapsed:00:55 seconds
+2026-12-22T05:13:29.0413820Z 
+2026-12-22T05:13:29.6079040Z [2026-12-22 05:13:29 +0000] Status=4, isTerminal=NO, Elapsed=01:02.
+2026-12-22T05:13:30.0986580Z 	Waiting on System App
+2026-12-22T05:13:30.3432540Z 
+2026-12-22T05:13:30.7515550Z [2026-12-22 05:13:30 +0000] Status=4, isTerminal=NO, Elapsed=01:03.
+2026-12-22T05:13:30.8331620Z 	Waiting on System App
+2026-12-22T05:13:31.0370230Z 
+2026-12-22T05:13:35.8659360Z [2026-12-22 05:13:35 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:08.
+2026-12-22T05:13:35.9490230Z 	Finished
+2026-12-22T05:13:36.2764540Z 
+2026-12-22T05:13:39.0514380Z ##[group]Run set -euo pipefail
+2026-12-22T05:13:39.0516020Z [36;1mset -euo pipefail[0m
+2026-12-22T05:13:39.0519280Z [36;1mmkdir -p build[0m
+2026-12-22T05:13:39.0519800Z [36;1mset +e[0m
+2026-12-22T05:13:39.0521870Z [36;1mxcodebuild build \[0m
+2026-12-22T05:13:39.0524690Z [36;1m  -project ios-v3/JZMusicHelper.xcodeproj \[0m
+2026-12-22T05:13:39.0531740Z [36;1m  -scheme JZMusicHelper \[0m
+2026-12-22T05:13:39.0541240Z [36;1m  -destination "platform=iOS Simulator,id=$DEV" \[0m
+2026-12-22T05:13:39.0544820Z [36;1m  -derivedDataPath build/DerivedData \[0m
+2026-12-22T05:13:39.2162480Z [36;1m  CODE_SIGNING_ALLOWED=NO \[0m
+2026-12-22T05:13:39.2164330Z [36;1m  2>&1 | tee build/v3-sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true[0m
+2026-12-22T05:13:39.2165500Z [36;1mset -e[0m
+2026-12-22T05:13:39.2166480Z [36;1mgrep -q "BUILD SUCCEEDED" build/v3-sim-build.log[0m
+2026-12-22T05:13:42.0195900Z shell: /bin/bash -e {0}
+2026-12-22T05:13:42.0196730Z env:
+2026-12-22T05:13:42.0249000Z   DEV: 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+2026-12-22T05:13:42.0249510Z ##[endgroup]
+2026-12-22T05:18:18.7439430Z 2026-12-22 05:18:16.762 appintentsnltrainingprocessor[12650:41494] error: Unable to parse extract.actionsdata
+2026-12-22T05:18:18.7527480Z ** BUILD SUCCEEDED **
+2026-12-22T05:18:18.8135330Z ##[group]Run bash tools/dev/a1_dependency_drill.sh | tee build/a1-drill-result.log
+2026-12-22T05:18:18.8394470Z [36;1mbash tools/dev/a1_dependency_drill.sh | tee build/a1-drill-result.log[0m
+2026-12-22T05:18:19.1207630Z shell: /bin/bash -e {0}
+2026-12-22T05:18:19.1207830Z env:
+2026-12-22T05:18:19.1208010Z   DEV: 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+2026-12-22T05:18:19.1218590Z ##[endgroup]
+2026-12-22T05:18:19.8547660Z ✔ A 跨包：JZFeatures import JZNetwork → G19 红
+2026-12-22T05:18:20.0613270Z ✔ B 同包：JZAudio import JZNetwork → G19 红
+2026-12-22T05:18:20.2231750Z ✔ C 同包：JZUI import JZNetwork → G19 红
+2026-12-22T05:18:20.5615280Z ✔ D 系统框架：JZFeatures import AVFoundation → G02 红
+2026-12-22T05:18:20.5718580Z ✅ A-1 演练通过（依赖方向由 G19 守、系统框架由 G02 守；Xcode 打包构建实测不拦 import）
+2026-12-22T05:18:20.5798710Z ##[group]Run set -euo pipefail
+2026-12-22T05:18:20.5799040Z [36;1mset -euo pipefail[0m
+2026-12-22T05:18:20.5799740Z [36;1mAPP=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'JZMusicHelper.app' | head -1)[0m
+2026-12-22T05:18:20.5800290Z [36;1mtest -n "$APP"[0m
+2026-12-22T05:18:20.5800750Z [36;1mxcrun simctl install "$DEV" "$APP"[0m
+2026-12-22T05:18:20.5801160Z [36;1mxcrun simctl launch "$DEV" com.jz.musichelper || true[0m
+2026-12-22T05:18:20.5801550Z [36;1mmkdir -p evidence-v3-shots[0m
+2026-12-22T05:18:20.5801930Z [36;1msleep 5[0m
+2026-12-22T05:18:20.5802240Z [36;1mxcrun simctl io "$DEV" screenshot evidence-v3-shots/01-launch.png[0m
+2026-12-22T05:18:20.5802700Z [36;1mls -l evidence-v3-shots/[0m
+2026-12-22T05:18:20.5837880Z shell: /bin/bash -e {0}
+2026-12-22T05:18:20.5838250Z env:
+2026-12-22T05:18:20.5838440Z   DEV: 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+2026-12-22T05:18:20.5838680Z ##[endgroup]
+2026-12-22T05:18:39.5049060Z com.jz.musichelper: 13537
+2026-12-22T05:18:47.5990410Z Detected file type 'PNG' from extension
+2026-12-22T05:18:49.8956430Z Wrote screenshot to: evidence-v3-shots/01-launch.png
+2026-12-22T05:18:49.9294530Z total 2304
+2026-12-22T05:18:49.9396580Z -rw-r--r--@ 1 runner  staff  1177611 Dec 22 05:18 01-launch.png
+2026-12-22T05:18:49.9652570Z ##[group]Run set -euo pipefail
+2026-12-22T05:18:49.9653070Z [36;1mset -euo pipefail[0m
+2026-12-22T05:18:49.9653390Z [36;1mset +e[0m
+2026-12-22T05:18:49.9653670Z [36;1mxcodebuild test \[0m
+2026-12-22T05:18:49.9654450Z [36;1m  -project ios-v3/JZMusicHelper.xcodeproj \[0m
+2026-12-22T05:18:49.9656780Z [36;1m  -scheme JZMusicHelper \[0m
+2026-12-22T05:18:49.9657610Z [36;1m  -destination "platform=iOS Simulator,id=$DEV" \[0m
+2026-12-22T05:18:49.9660090Z [36;1m  -derivedDataPath build/DerivedData \[0m
+2026-12-22T05:18:49.9660860Z [36;1m  CODE_SIGNING_ALLOWED=NO \[0m
+2026-12-22T05:18:49.9662580Z [36;1m  2>&1 | tee build/v3-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"[0m
+2026-12-22T05:18:49.9664170Z [36;1mTEST_EXIT=${PIPESTATUS[0]}[0m
+2026-12-22T05:18:49.9664610Z [36;1mset -e[0m
+2026-12-22T05:18:49.9665130Z [36;1mecho "UITEST_EXIT=$TEST_EXIT"[0m
+2026-12-22T05:18:49.9665470Z [36;1mtest "$TEST_EXIT" -eq 0[0m
+2026-12-22T05:18:49.9666390Z [36;1mgrep -q "TEST SUCCEEDED" build/v3-uitest.log[0m
+2026-12-22T05:18:49.9667510Z [36;1mif grep -qE "Test Case .* failed" build/v3-uitest.log; then[0m
+2026-12-22T05:18:49.9671010Z [36;1m  echo "::error::有 UI 用例失败"[0m
+2026-12-22T05:18:49.9671300Z [36;1m  exit 1[0m
+2026-12-22T05:18:49.9671680Z [36;1mfi[0m
+2026-12-22T05:18:49.9672040Z [36;1mif grep -qE "(Executed [0-9]+ tests?, with [1-9][0-9]* failures)" build/v3-uitest.log; then[0m
+2026-12-22T05:18:49.9672640Z [36;1m  echo "::error::有失败用例"[0m
+2026-12-22T05:18:49.9672890Z [36;1m  exit 1[0m
+2026-12-22T05:18:49.9673190Z [36;1mfi[0m
+2026-12-22T05:18:49.9673670Z [36;1mif grep -qE "Test Case '.*' skipped" build/v3-uitest.log; then[0m
+2026-12-22T05:18:49.9674800Z [36;1m  echo "::error::有 UI 用例被跳过"[0m
+2026-12-22T05:18:49.9675080Z [36;1m  exit 1[0m
+2026-12-22T05:18:49.9675440Z [36;1mfi[0m
+2026-12-22T05:18:49.9676680Z [36;1mgrep -qE "Executed [0-9]+ tests?, with 0 failures" build/v3-uitest.log[0m
+2026-12-22T05:18:49.9678450Z [36;1mgrep -qE "Executed 1 test, with 0 failures" build/v3-uitest.log[0m
+2026-12-22T05:18:50.0279760Z shell: /bin/bash -e {0}
+2026-12-22T05:18:50.0281150Z env:
+2026-12-22T05:18:50.0282370Z   DEV: 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+2026-12-22T05:18:50.0282780Z ##[endgroup]
+2026-12-22T05:20:17.5806470Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDetailLoadsMoreAndPlays]' started.
+2026-12-22T05:22:13.9996860Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDetailLoadsMoreAndPlays]' passed (116.461 seconds).
+2026-12-22T05:22:14.0032600Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryLoadsMoreAndOpensArtist]' started.
+2026-12-22T05:22:55.0564070Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryLoadsMoreAndOpensArtist]' passed (41.073 seconds).
+2026-12-22T05:22:55.0592340Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectorySwitchesCategoriesAndLetter]' started.
+2026-12-22T05:24:58.4339520Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectorySwitchesCategoriesAndLetter]' passed (123.358 seconds).
+2026-12-22T05:24:58.4452440Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerAutoAdvancesAndSingleStays]' started.
+2026-12-22T05:25:32.7815810Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerAutoAdvancesAndSingleStays]' passed (34.368 seconds).
+2026-12-22T05:25:32.7874510Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerCardOpensNeteasePlaylist]' started.
+2026-12-22T05:25:51.4475050Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerCardOpensNeteasePlaylist]' passed (18.634 seconds).
+2026-12-22T05:25:51.8873200Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerHiddenOnFailure]' started.
+2026-12-22T05:26:07.1173950Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerHiddenOnFailure]' passed (15.711 seconds).
+2026-12-22T05:26:07.1199170Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliHiddenOnFailure]' started.
+2026-12-22T05:26:32.7988380Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliHiddenOnFailure]' passed (25.676 seconds).
+2026-12-22T05:26:32.8293290Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' started.
+2026-12-22T05:27:20.3389740Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' passed (47.536 seconds).
+2026-12-22T05:27:20.3448370Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliModuleDisplayIdentityAndQueue]' started.
+2026-12-22T05:31:00.7943740Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliModuleDisplayIdentityAndQueue]' passed (220.429 seconds).
+2026-12-22T05:31:00.7946530Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' started.
+2026-12-22T05:31:34.4030750Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' passed (33.637 seconds).
+2026-12-22T05:31:34.4036860Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' started.
+2026-12-22T05:32:01.4252640Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:2357: error: -[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate '"discover.viewAll.bilibiliChart" IN identifiers'`, given input App element pid: 46644
+2026-12-22T05:32:01.7847250Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' failed (27.249 seconds).
+2026-12-22T05:32:02.2080050Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageSearchKeepsOfficialRank]' started.
+2026-12-22T05:32:54.0595380Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageSearchKeepsOfficialRank]' passed (52.396 seconds).
+2026-12-22T05:32:54.0602860Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageSearchNoMatch]' started.
+2026-12-22T05:33:33.3286390Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageSearchNoMatch]' passed (39.272 seconds).
+2026-12-22T05:33:33.3319160Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' started.
+2026-12-22T05:34:17.4069530Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' passed (44.090 seconds).
+2026-12-22T05:34:17.4342250Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliUnresolvedSeedKeepsRowAndMessage]' started.
+2026-12-22T05:35:12.7248330Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliUnresolvedSeedKeepsRowAndMessage]' passed (55.313 seconds).
+2026-12-22T05:35:12.7263370Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testCachedFirstFrameHasContentNoSkeleton]' started.
+2026-12-22T05:35:48.8736470Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testCachedFirstFrameHasContentNoSkeleton]' passed (36.149 seconds).
+2026-12-22T05:35:48.8749370Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartSearchKeepsOfficialRank]' started.
+2026-12-22T05:36:10.8214300Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartSearchKeepsOfficialRank]' passed (21.948 seconds).
+2026-12-22T05:36:10.8216190Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartShowsOfficialRankAndOrder]' started.
+2026-12-22T05:36:30.9561000Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartShowsOfficialRankAndOrder]' passed (19.729 seconds).
+2026-12-22T05:36:30.9782450Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testDarkAppearanceDiscoverS2Readable]' started.
+2026-12-22T05:37:28.7412060Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testDarkAppearanceDiscoverS2Readable]' passed (58.184 seconds).
+2026-12-22T05:37:28.7594870Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testLatestSongsShowDateDescendingOrder]' started.
+2026-12-22T05:38:08.7292900Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testLatestSongsShowDateDescendingOrder]' passed (39.213 seconds).
+2026-12-22T05:38:08.8387990Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testListLocateShowsToastWhenCurrentNotInList]' started.
+2026-12-22T05:38:30.4254070Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testListLocateShowsToastWhenCurrentNotInList]' passed (22.480 seconds).
+2026-12-22T05:38:30.4257180Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' started.
+2026-12-22T05:38:58.6749650Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' passed (28.247 seconds).
+2026-12-22T05:38:58.6751330Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsClearShowsEmptyStateAndHidesModule]' started.
+2026-12-22T05:39:42.3147020Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsClearShowsEmptyStateAndHidesModule]' passed (43.644 seconds).
+2026-12-22T05:39:42.3174640Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsDetailPlaySearchLocateHeartAndDelete]' started.
+2026-12-22T05:41:29.5318460Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsDetailPlaySearchLocateHeartAndDelete]' passed (107.210 seconds).
+2026-12-22T05:41:29.5323590Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsModuleAppearsInD09OrderWithDemoImport]' started.
+2026-12-22T05:42:07.8644810Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsModuleAppearsInD09OrderWithDemoImport]' passed (38.334 seconds).
+2026-12-22T05:42:07.9244060Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsViewAllImportRefreshesPageAndModule]' started.
+2026-12-22T05:42:59.3404370Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testMyPlaylistsViewAllImportRefreshesPageAndModule]' passed (51.427 seconds).
+2026-12-22T05:42:59.3429280Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseHotFailureRowRetries]' started.
+2026-12-22T05:43:42.8114410Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseHotFailureRowRetries]' passed (43.521 seconds).
+2026-12-22T05:43:42.8237990Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseHotModuleQueuesWholeColumn]' started.
+2026-12-22T05:47:28.2804460Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseHotModuleQueuesWholeColumn]' passed (225.464 seconds).
+2026-12-22T05:47:28.2808560Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseHotPageRankSearchAndHeart]' started.
+2026-12-22T05:48:02.4098290Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseHotPageRankSearchAndHeart]' passed (34.132 seconds).
+2026-12-22T05:48:02.4132950Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSubRowCardsAndDetailActions]' started.
+2026-12-22T05:49:14.9958470Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSubRowCardsAndDetailActions]' passed (72.581 seconds).
+2026-12-22T05:49:15.0061620Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSubRowCloseKeepsSquareNeteaseSource]' started.
+2026-12-22T05:50:35.6934880Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSubRowCloseKeepsSquareNeteaseSource]' passed (80.703 seconds).
+2026-12-22T05:50:35.6938660Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSubRowFailureRetries]' started.
+2026-12-22T05:51:26.5841480Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSubRowFailureRetries]' passed (50.875 seconds).
+2026-12-22T05:51:26.5878480Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testOfflineShowsFailureRowsAndNoFakeRows]' started.
+2026-12-22T05:51:57.7335810Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testOfflineShowsFailureRowsAndNoFakeRows]' passed (31.163 seconds).
+2026-12-22T05:51:57.7344260Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailSearchAndQueue]' started.
+2026-12-22T05:52:59.3817410Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailSearchAndQueue]' passed (61.645 seconds).
+2026-12-22T05:52:59.3825190Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' started.
+2026-12-22T05:53:53.4376320Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' passed (54.054 seconds).
+2026-12-22T05:53:53.4383300Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentModuleAppearsAfterPlayAndHidesAfterClear]' started.
+2026-12-22T05:54:20.3451960Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentModuleAppearsAfterPlayAndHidesAfterClear]' passed (26.908 seconds).
+2026-12-22T05:54:20.3458910Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' started.
+2026-12-22T05:55:13.9614730Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' passed (53.621 seconds).
+2026-12-22T05:55:13.9660480Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' started.
+2026-12-22T05:55:40.2205740Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' passed (26.257 seconds).
+2026-12-22T05:55:40.2309690Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSingleSectionFailureRetriesAndRecovers]' started.
+2026-12-22T05:56:26.9191630Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSingleSectionFailureRetriesAndRecovers]' passed (46.701 seconds).
+2026-12-22T05:56:26.9238180Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' started.
+2026-12-22T05:57:06.1584590Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' passed (39.235 seconds).
+2026-12-22T05:57:06.1596800Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSwitchSortAndLoadToEnd]' started.
+2026-12-22T05:58:14.4600820Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSwitchSortAndLoadToEnd]' passed (68.305 seconds).
+2026-12-22T05:58:14.4672870Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testStaleContentKeepsBlocksWithNotice]' started.
+2026-12-22T05:59:10.4642370Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testStaleContentKeepsBlocksWithNotice]' passed (55.997 seconds).
+2026-12-22T05:59:10.4679590Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testTappingKuwoRowQueuesWholeColumn]' started.
+2026-12-22T06:03:14.4796600Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testTappingKuwoRowQueuesWholeColumn]' passed (244.018 seconds).
+2026-12-22T06:03:14.4798420Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testTappingRecentCardQueuesAllRecent]' started.
+2026-12-22T06:04:31.6915760Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testTappingRecentCardQueuesAllRecent]' passed (77.215 seconds).
+2026-12-22T06:04:31.9195020Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testArtistChipsFilterAndAllRestores]' started.
+2026-12-22T06:05:43.2666850Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testArtistChipsFilterAndAllRestores]' passed (71.565 seconds).
+2026-12-22T06:05:43.2681920Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testCompletedRowRightColumnUsesTwoLineLayout]' started.
+2026-12-22T06:06:26.4282650Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testCompletedRowRightColumnUsesTwoLineLayout]' passed (43.160 seconds).
+2026-12-22T06:06:26.4290390Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadPanelDragHandleDismisses]' started.
+2026-12-22T06:06:49.8388300Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadPanelDragHandleDismisses]' passed (22.994 seconds).
+2026-12-22T06:06:49.8393310Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+2026-12-22T06:08:04.1375070Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (74.684 seconds).
+2026-12-22T06:08:04.1444650Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+2026-12-22T06:08:22.7352610Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (18.631 seconds).
+2026-12-22T06:08:22.7359080Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+2026-12-22T06:08:46.2542100Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (23.478 seconds).
+2026-12-22T06:08:46.7118530Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderShowsMyDownloadsBanner]' started.
+2026-12-22T06:08:58.4748000Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderShowsMyDownloadsBanner]' passed (12.260 seconds).
+2026-12-22T06:08:58.4751220Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportEntryOpensImportSheetFromNonEmptyDownloads]' started.
+2026-12-22T06:09:17.8847860Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportEntryOpensImportSheetFromNonEmptyDownloads]' passed (19.399 seconds).
+2026-12-22T06:09:17.8871800Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testPlayerDownloadEntryOpensUnifiedPanel]' started.
+2026-12-22T06:09:37.9651890Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testPlayerDownloadEntryOpensUnifiedPanel]' passed (20.088 seconds).
+2026-12-22T06:09:37.9752140Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testProgressOnlyOnDownloadingRow]' started.
+2026-12-22T06:09:50.6433740Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testProgressOnlyOnDownloadingRow]' passed (12.598 seconds).
+2026-12-22T06:09:50.6604920Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testRetryFailedRowLeavesFailedGroup]' started.
+2026-12-22T06:11:07.1163700Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testRetryFailedRowLeavesFailedGroup]' passed (76.532 seconds).
+2026-12-22T06:11:07.1267580Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchAndArtistFilterAreBothRequired]' started.
+2026-12-22T06:12:41.5767140Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchAndArtistFilterAreBothRequired]' passed (94.443 seconds).
+2026-12-22T06:12:41.5790570Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testStatusLineAndSelectionCircleAreTappable]' started.
+2026-12-22T06:13:36.4521900Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testStatusLineAndSelectionCircleAreTappable]' passed (54.862 seconds).
+2026-12-22T06:13:36.5330630Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+2026-12-22T06:14:17.2647210Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (40.863 seconds).
+2026-12-22T06:14:17.2710420Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+2026-12-22T06:15:01.7133150Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (44.448 seconds).
+2026-12-22T06:15:01.7161950Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testUnresolvedSheetListsFailedAndFileMissing]' started.
+2026-12-22T06:15:14.5201090Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testUnresolvedSheetListsFailedAndFileMissing]' passed (12.813 seconds).
+2026-12-22T06:15:14.5312370Z Test Case '-[JZMusicHelperUITests.FavoritesScrollMemoryUITests testFavoritesRestoresScrollAnchorAfterTabSwitch]' started.
+2026-12-22T06:16:20.9939230Z Test Case '-[JZMusicHelperUITests.FavoritesScrollMemoryUITests testFavoritesRestoresScrollAnchorAfterTabSwitch]' passed (66.461 seconds).
+2026-12-22T06:16:20.9941900Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testEmptyFavoritesShowsGuidance]' started.
+2026-12-22T06:16:29.2615590Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testEmptyFavoritesShowsGuidance]' passed (8.270 seconds).
+2026-12-22T06:16:29.2628990Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testFavoritesSurviveRelaunch]' started.
+2026-12-22T06:16:50.0660800Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testFavoritesSurviveRelaunch]' passed (20.803 seconds).
+2026-12-22T06:16:50.0717710Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testHeaderShowsMyFavoritesBanner]' started.
+2026-12-22T06:17:02.2658770Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testHeaderShowsMyFavoritesBanner]' passed (12.199 seconds).
+2026-12-22T06:17:02.2661300Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testHeartSyncsAcrossPlayerMiniAndFavoritesPage]' started.
+2026-12-22T06:17:26.1561460Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testHeartSyncsAcrossPlayerMiniAndFavoritesPage]' passed (23.895 seconds).
+2026-12-22T06:17:26.1593650Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testLocateToastWhenFilteredOut]' started.
+2026-12-22T06:17:48.7171010Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testLocateToastWhenFilteredOut]' passed (22.561 seconds).
+2026-12-22T06:17:48.7235690Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testRecentPlaysRecordsCurrentSong]' started.
+2026-12-22T06:17:58.6837290Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testRecentPlaysRecordsCurrentSong]' passed (9.958 seconds).
+2026-12-22T06:17:58.6860640Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testRecentRowHeartsShowFavoriteState]' started.
+2026-12-22T06:18:15.6742430Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testRecentRowHeartsShowFavoriteState]' passed (16.997 seconds).
+2026-12-22T06:18:15.6765180Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testSearchResultHeartLandsInFavoritesPage]' started.
+2026-12-22T06:18:34.5598420Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testSearchResultHeartLandsInFavoritesPage]' passed (18.875 seconds).
+2026-12-22T06:18:34.5600070Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testTappingFavoriteRowAutoOpensPlayer]' started.
+2026-12-22T06:19:02.2308590Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testTappingFavoriteRowAutoOpensPlayer]' passed (27.649 seconds).
+2026-12-22T06:19:02.2347630Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testTappingSearchResultRowAutoOpensPlayer]' started.
+2026-12-22T06:19:22.1565720Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testTappingSearchResultRowAutoOpensPlayer]' passed (19.933 seconds).
+2026-12-22T06:19:22.1772900Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testColdStartShowsHotReason]' started.
+2026-12-22T06:19:58.3714600Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testColdStartShowsHotReason]' passed (36.222 seconds).
+2026-12-22T06:19:58.3723300Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testDislikeCountRestoreAndModePersistence]' started.
+2026-12-22T06:20:57.3558900Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testDislikeCountRestoreAndModePersistence]' passed (58.953 seconds).
+2026-12-22T06:20:57.3703420Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testMoreMenuDislikeOnlyInHeartbeat]' started.
+2026-12-22T06:22:02.1806370Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testMoreMenuDislikeOnlyInHeartbeat]' passed (64.816 seconds).
+2026-12-22T06:22:02.1819630Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testNextConsumesUpcomingAndReasonChanges]' started.
+2026-12-22T06:23:23.7659650Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testNextConsumesUpcomingAndReasonChanges]' passed (81.519 seconds).
+2026-12-22T06:23:23.7698260Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testPlanFailureShowsNoticeWithoutSpinning]' started.
+2026-12-22T06:24:01.7687380Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testPlanFailureShowsNoticeWithoutSpinning]' passed (38.106 seconds).
+2026-12-22T06:24:01.7775180Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testQueueShowsUpcomingAndPlayNow]' started.
+2026-12-22T06:25:00.8640250Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testQueueShowsUpcomingAndPlayNow]' passed (59.091 seconds).
+2026-12-22T06:25:00.8862710Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testQueueUpcomingDislikeRemovesRowWithoutInterruptingCurrent]' started.
+2026-12-22T06:25:42.6368970Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testQueueUpcomingDislikeRemovesRowWithoutInterruptingCurrent]' passed (41.770 seconds).
+2026-12-22T06:25:42.6396940Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testSwitchToHeartbeatShowsReasonAndMode]' started.
+2026-12-22T06:26:16.6460280Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testSwitchToHeartbeatShowsReasonAndMode]' passed (34.011 seconds).
+2026-12-22T06:26:16.7652030Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testBatchWritebackEntryOpensSheetAndShowsReport]' started.
+2026-12-22T06:27:00.7343460Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testBatchWritebackEntryOpensSheetAndShowsReport]' passed (44.054 seconds).
+2026-12-22T06:27:00.7433700Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testClosingImportSheetReturnsToDownloadsPage]' started.
+2026-12-22T06:27:23.3735020Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testClosingImportSheetReturnsToDownloadsPage]' passed (22.667 seconds).
+2026-12-22T06:27:23.3747120Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testDownloadMoreMenuShowsImportEntryAndOpensSheet]' started.
+2026-12-22T06:27:45.3649700Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testDownloadMoreMenuShowsImportEntryAndOpensSheet]' passed (22.001 seconds).
+2026-12-22T06:27:45.3654640Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash]' started.
+2026-12-22T06:27:58.5661940Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash]' passed (13.203 seconds).
+2026-12-22T06:27:58.5672150Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testStorageAuditSheetShowsDirectoriesAndCloses]' started.
+2026-12-22T06:28:24.5468090Z Test Case '-[JZMusicHelperUITests.ImportMetadataUITests testStorageAuditSheetShowsDirectoriesAndCloses]' passed (25.977 seconds).
+2026-12-22T06:28:24.5484490Z Test Case '-[JZMusicHelperUITests.JZMusicHelperUITests testAllFiveTabsAreReachable]' started.
+2026-12-22T06:28:45.3800440Z Test Case '-[JZMusicHelperUITests.JZMusicHelperUITests testAllFiveTabsAreReachable]' passed (20.835 seconds).
+2026-12-22T06:28:45.3843530Z Test Case '-[JZMusicHelperUITests.PlayerUITests testDoubleTapLyricsHeaderReturnsToCover]' started.
+2026-12-22T06:29:04.3852610Z Test Case '-[JZMusicHelperUITests.PlayerUITests testDoubleTapLyricsHeaderReturnsToCover]' passed (19.004 seconds).
+2026-12-22T06:29:04.3955420Z Test Case '-[JZMusicHelperUITests.PlayerUITests testDownloadSheetShowsThreeTiers]' started.
+2026-12-22T06:29:30.5716880Z Test Case '-[JZMusicHelperUITests.PlayerUITests testDownloadSheetShowsThreeTiers]' passed (26.073 seconds).
+2026-12-22T06:29:30.5836340Z Test Case '-[JZMusicHelperUITests.PlayerUITests testEveryPanelOpens]' started.
+2026-12-22T06:30:25.7009380Z Test Case '-[JZMusicHelperUITests.PlayerUITests testEveryPanelOpens]' passed (55.235 seconds).
+2026-12-22T06:30:25.7119110Z Test Case '-[JZMusicHelperUITests.PlayerUITests testFontSizeSyncsBetweenSettingsAndPlayer]' started.
+2026-12-22T06:31:10.1090950Z Test Case '-[JZMusicHelperUITests.PlayerUITests testFontSizeSyncsBetweenSettingsAndPlayer]' passed (44.381 seconds).
+2026-12-22T06:31:10.1098700Z Test Case '-[JZMusicHelperUITests.PlayerUITests testLyricsLineSeekAndBackToCurrent]' started.
+2026-12-22T06:31:38.1371980Z Test Case '-[JZMusicHelperUITests.PlayerUITests testLyricsLineSeekAndBackToCurrent]' passed (28.033 seconds).
+2026-12-22T06:31:38.1431640Z Test Case '-[JZMusicHelperUITests.PlayerUITests testOffsetButtonsChangeOffset]' started.
+2026-12-22T06:32:03.1563920Z Test Case '-[JZMusicHelperUITests.PlayerUITests testOffsetButtonsChangeOffset]' passed (25.027 seconds).
+2026-12-22T06:32:03.1682030Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testChannelFailureShowsReason]' started.
+2026-12-22T06:32:31.4930780Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testChannelFailureShowsReason]' passed (28.341 seconds).
+2026-12-22T06:32:31.5039130Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testClipIsNotChosenAsMain]' started.
+2026-12-22T06:33:10.7053570Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testClipIsNotChosenAsMain]' passed (39.171 seconds).
+2026-12-22T06:33:10.7162760Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testCoverFallsBackToPlatformOriginal]' started.
+2026-12-22T06:33:38.1546790Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testCoverFallsBackToPlatformOriginal]' passed (27.507 seconds).
+2026-12-22T06:33:38.1585540Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testHistoryAppearsPlaysAndClears]' started.
+2026-12-22T06:35:40.1986280Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testHistoryAppearsPlaysAndClears]' passed (122.015 seconds).
+2026-12-22T06:35:40.2087200Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testMainPlayQueuesMainPlusOtherVersions]' started.
+2026-12-22T06:36:48.9135840Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testMainPlayQueuesMainPlusOtherVersions]' passed (68.693 seconds).
+2026-12-22T06:36:48.9160960Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testNeteaseUnavailableDegradesToKugou]' started.
+2026-12-22T06:37:22.5814850Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testNeteaseUnavailableDegradesToKugou]' passed (33.714 seconds).
+2026-12-22T06:37:22.5835480Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testNoMatchShowsRetry]' started.
+2026-12-22T06:38:04.8920430Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testNoMatchShowsRetry]' passed (42.309 seconds).
+2026-12-22T06:38:04.8926660Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testNoPermissionShowsSettingsGuidance]' started.
+2026-12-22T06:38:25.8817860Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testNoPermissionShowsSettingsGuidance]' passed (20.990 seconds).
+2026-12-22T06:38:25.8825790Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testOtherVersionRowQueuesOtherVersions]' started.
+2026-12-22T06:39:14.4796600Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testOtherVersionRowQueuesOtherVersions]' passed (48.588 seconds).
+2026-12-22T06:39:14.4921480Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testQuietEnvironmentShowsTooQuietCopy]' started.
+2026-12-22T06:39:38.7392840Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testQuietEnvironmentShowsTooQuietCopy]' passed (24.233 seconds).
+2026-12-22T06:39:38.7400020Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' started.
+2026-12-22T06:40:37.6758170Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' passed (58.974 seconds).
+2026-12-22T06:40:37.6762670Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testSameNameOtherSingerDoesNotAutoplay]' started.
+2026-12-22T06:41:37.3686900Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testSameNameOtherSingerDoesNotAutoplay]' passed (59.698 seconds).
+2026-12-22T06:41:37.4169720Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testClearReturnsToPlaceholder]' started.
+2026-12-22T06:41:51.7187600Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testClearReturnsToPlaceholder]' passed (14.331 seconds).
+2026-12-22T06:41:51.7292190Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testEditingAfterResultsKeepsResultsBehindAndResubmitDismissesKeyboard]' started.
+2026-12-22T06:42:11.6684040Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testEditingAfterResultsKeepsResultsBehindAndResubmitDismissesKeyboard]' passed (19.958 seconds).
+2026-12-22T06:42:11.7075530Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testKeyboardSurvivesEveryCharacter]' started.
+2026-12-22T06:42:26.3949170Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testKeyboardSurvivesEveryCharacter]' passed (14.717 seconds).
+2026-12-22T06:42:26.4056050Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testLocateButtonInResults]' started.
+2026-12-22T06:42:48.0310700Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testLocateButtonInResults]' passed (21.647 seconds).
+2026-12-22T06:42:48.0588560Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testScopePillsSwitchResultsAndEmpty]' started.
+2026-12-22T06:43:08.6202600Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testScopePillsSwitchResultsAndEmpty]' passed (20.589 seconds).
+2026-12-22T06:43:08.6206650Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testSingleLatinCharacterDoesNotShowSuggestions]' started.
+2026-12-22T06:43:22.1513430Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testSingleLatinCharacterDoesNotShowSuggestions]' passed (13.529 seconds).
+2026-12-22T06:43:22.1599420Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testSubmitShowsStatusOrFailure]' started.
+2026-12-22T06:43:36.9022420Z Test Case '-[JZMusicHelperUITests.SearchFocusUITests testSubmitShowsStatusOrFailure]' passed (14.734 seconds).
+2026-12-22T06:43:36.9155950Z Test Case '-[JZMusicHelperUITests.SettingsUITests testAboutShowsVersionCopyrightRetentionAndDiagnostics]' started.
+2026-12-22T06:44:36.8760920Z Test Case '-[JZMusicHelperUITests.SettingsUITests testAboutShowsVersionCopyrightRetentionAndDiagnostics]' passed (59.993 seconds).
+2026-12-22T06:44:36.8797050Z Test Case '-[JZMusicHelperUITests.SettingsUITests testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable]' started.
+2026-12-22T06:45:33.1641520Z Test Case '-[JZMusicHelperUITests.SettingsUITests testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable]' passed (56.287 seconds).
+2026-12-22T06:45:33.1679610Z Test Case '-[JZMusicHelperUITests.SettingsUITests testDataClearActionsZeroCounts]' started.
+2026-12-22T06:46:31.6812950Z Test Case '-[JZMusicHelperUITests.SettingsUITests testDataClearActionsZeroCounts]' passed (58.516 seconds).
+2026-12-22T06:46:31.6815960Z Test Case '-[JZMusicHelperUITests.SettingsUITests testDownloadAndRecognizeSettingsPersistAcrossRelaunch]' started.
+2026-12-22T06:48:16.0505310Z Test Case '-[JZMusicHelperUITests.SettingsUITests testDownloadAndRecognizeSettingsPersistAcrossRelaunch]' passed (104.370 seconds).
+2026-12-22T06:48:16.0595660Z Test Case '-[JZMusicHelperUITests.SettingsUITests testHeartbeatFamiliaritySliderAndDislikeCount]' started.
+2026-12-22T06:48:43.5206190Z Test Case '-[JZMusicHelperUITests.SettingsUITests testHeartbeatFamiliaritySliderAndDislikeCount]' passed (27.472 seconds).
+2026-12-22T06:48:43.5228510Z Test Case '-[JZMusicHelperUITests.SettingsUITests testLyricsFontPersistsAndCacheClearNeedsConfirm]' started.
+2026-12-22T06:49:57.8553900Z Test Case '-[JZMusicHelperUITests.SettingsUITests testLyricsFontPersistsAndCacheClearNeedsConfirm]' passed (74.305 seconds).
+2026-12-22T06:49:57.8670220Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaybackCacheClearNeedsConfirmAndZeroesUsage]' started.
+2026-12-22T06:50:30.3853660Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaybackCacheClearNeedsConfirmAndZeroesUsage]' passed (32.525 seconds).
+2026-12-22T06:50:30.3973750Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy]' started.
+2026-12-22T06:50:52.9919910Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy]' passed (22.624 seconds).
+2026-12-22T06:50:53.0018440Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaylistImportEntryShowsCountAndOpensScreen]' started.
+2026-12-22T06:51:23.6714330Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaylistImportEntryShowsCountAndOpensScreen]' passed (30.691 seconds).
+2026-12-22T06:51:23.6735440Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaylistImportScreenImportsLinkShowsTruncationFailureAndClears]' started.
+2026-12-22T06:52:27.3733370Z Test Case '-[JZMusicHelperUITests.SettingsUITests testPlaylistImportScreenImportsLinkShowsTruncationFailureAndClears]' passed (63.700 seconds).
+2026-12-22T06:52:27.3796630Z Test Case '-[JZMusicHelperUITests.SettingsUITests testSaveLocationOpensSharedSheetAndCloses]' started.
+2026-12-22T06:53:09.3840950Z Test Case '-[JZMusicHelperUITests.SettingsUITests testSaveLocationOpensSharedSheetAndCloses]' passed (42.009 seconds).
+2026-12-22T06:53:09.3847810Z Test Case '-[JZMusicHelperUITests.SettingsUITests testSettingsShowsElevenGroupsAndNoRetiredEntries]' started.
+2026-12-22T06:55:06.0939190Z Test Case '-[JZMusicHelperUITests.SettingsUITests testSettingsShowsElevenGroupsAndNoRetiredEntries]' passed (116.711 seconds).
+2026-12-22T06:55:06.1045500Z Test Case '-[JZMusicHelperUITests.SettingsUITests testStorageBackupReadbackAndExportNote]' started.
+2026-12-22T06:55:34.8342630Z Test Case '-[JZMusicHelperUITests.SettingsUITests testStorageBackupReadbackAndExportNote]' passed (28.745 seconds).
+2026-12-22T06:55:34.8860610Z Test Case '-[JZMusicHelperUITests.SleepUITests testBuiltInPresetApplyCustomSaveDelete]' started.
+2026-12-22T06:57:00.2886670Z Test Case '-[JZMusicHelperUITests.SleepUITests testBuiltInPresetApplyCustomSaveDelete]' passed (85.430 seconds).
+2026-12-22T06:57:00.2944410Z Test Case '-[JZMusicHelperUITests.SleepUITests testCustomPresetPersistsAcrossRelaunch]' started.
+2026-12-22T06:57:58.3453700Z Test Case '-[JZMusicHelperUITests.SleepUITests testCustomPresetPersistsAcrossRelaunch]' passed (58.033 seconds).
+2026-12-22T06:57:58.3562180Z Test Case '-[JZMusicHelperUITests.SleepUITests testDownloadCategoryCacheUsageAndRemoveAll]' started.
+2026-12-22T06:58:41.3115520Z Test Case '-[JZMusicHelperUITests.SleepUITests testDownloadCategoryCacheUsageAndRemoveAll]' passed (42.998 seconds).
+2026-12-22T06:58:41.3136280Z Test Case '-[JZMusicHelperUITests.SleepUITests testLeaveReturnRetainsMixAndPauseResume]' started.
+2026-12-22T06:59:38.7010200Z Test Case '-[JZMusicHelperUITests.SleepUITests testLeaveReturnRetainsMixAndPauseResume]' passed (57.365 seconds).
+2026-12-22T06:59:38.7011990Z Test Case '-[JZMusicHelperUITests.SleepUITests testMiniPlayerHiddenOnSleepAndRestored]' started.
+2026-12-22T07:00:15.9347100Z Test Case '-[JZMusicHelperUITests.SleepUITests testMiniPlayerHiddenOnSleepAndRestored]' passed (37.231 seconds).
+2026-12-22T07:00:15.9444530Z Test Case '-[JZMusicHelperUITests.SleepUITests testOfflineUndownloadedNoticeAndDownloadedStillPlays]' started.
+2026-12-22T07:00:55.5160750Z Test Case '-[JZMusicHelperUITests.SleepUITests testOfflineUndownloadedNoticeAndDownloadedStillPlays]' passed (39.523 seconds).
+2026-12-22T07:00:55.5282010Z Test Case '-[JZMusicHelperUITests.SleepUITests testPrefetchOnEntryAndCategorySwitchWarmsCacheWithoutDownloads]' started.
+2026-12-22T07:01:22.7280520Z Test Case '-[JZMusicHelperUITests.SleepUITests testPrefetchOnEntryAndCategorySwitchWarmsCacheWithoutDownloads]' passed (27.246 seconds).
+2026-12-22T07:01:22.7391600Z Test Case '-[JZMusicHelperUITests.SleepUITests testPreparingShowsLoadingCopyAndAccessibilityThenPlaying]' started.
+2026-12-22T07:01:50.1948710Z Test Case '-[JZMusicHelperUITests.SleepUITests testPreparingShowsLoadingCopyAndAccessibilityThenPlaying]' passed (27.498 seconds).
+2026-12-22T07:01:50.1972550Z Test Case '-[JZMusicHelperUITests.SleepUITests testSidebarEntryOpensSleepWithoutPlaceholder]' started.
+2026-12-22T07:02:25.8744770Z Test Case '-[JZMusicHelperUITests.SleepUITests testSidebarEntryOpensSleepWithoutPlaceholder]' passed (35.699 seconds).
+2026-12-22T07:02:25.8749600Z Test Case '-[JZMusicHelperUITests.SleepUITests testSingleDownloadDeleteInSheet]' started.
+2026-12-22T07:03:05.9817510Z Test Case '-[JZMusicHelperUITests.SleepUITests testSingleDownloadDeleteInSheet]' passed (40.065 seconds).
+2026-12-22T07:03:05.9820360Z Test Case '-[JZMusicHelperUITests.SleepUITests testSleepPausesMusicAndMusicStopsSleep]' started.
+2026-12-22T07:03:47.3879390Z Test Case '-[JZMusicHelperUITests.SleepUITests testSleepPausesMusicAndMusicStopsSleep]' passed (41.449 seconds).
+2026-12-22T07:03:47.3882050Z Test Case '-[JZMusicHelperUITests.SleepUITests testSourceFailureAndDownloadFailureNotice]' started.
+2026-12-22T07:04:45.9655020Z Test Case '-[JZMusicHelperUITests.SleepUITests testSourceFailureAndDownloadFailureNotice]' passed (58.551 seconds).
+2026-12-22T07:04:45.9659310Z Test Case '-[JZMusicHelperUITests.SleepUITests testThreeLayersMixBarAndPerLayerVolume]' started.
+2026-12-22T07:05:44.5158020Z Test Case '-[JZMusicHelperUITests.SleepUITests testThreeLayersMixBarAndPerLayerVolume]' passed (58.478 seconds).
+2026-12-22T07:05:44.5164980Z Test Case '-[JZMusicHelperUITests.SleepUITests testTimerDialogChoicesCustomValidationAndCancel]' started.
+2026-12-22T07:06:41.0023680Z Test Case '-[JZMusicHelperUITests.SleepUITests testTimerDialogChoicesCustomValidationAndCancel]' passed (56.588 seconds).
+2026-12-22T07:06:41.0410680Z Test Case '-[JZMusicHelperUITests.SplashUITests testColdStartPlayerDeepLinkWaitsForSplash]' started.
+2026-12-22T07:06:50.3143320Z Test Case '-[JZMusicHelperUITests.SplashUITests testColdStartPlayerDeepLinkWaitsForSplash]' passed (9.215 seconds).
+2026-12-22T07:06:50.3162440Z Test Case '-[JZMusicHelperUITests.SplashUITests testSkipSplashEnvironmentGoesStraightToHome]' started.
+2026-12-22T07:06:56.3120940Z Test Case '-[JZMusicHelperUITests.SplashUITests testSkipSplashEnvironmentGoesStraightToHome]' passed (6.091 seconds).
+2026-12-22T07:06:56.3144430Z Test Case '-[JZMusicHelperUITests.SplashUITests testSplashHoldsUntilTapped]' started.
+2026-12-22T07:07:11.0965850Z Test Case '-[JZMusicHelperUITests.SplashUITests testSplashHoldsUntilTapped]' passed (14.737 seconds).
+2026-12-22T07:07:11.1018910Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testOpenArtistOpensSearchWithResults]' started.
+2026-12-22T07:07:31.3642890Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testOpenArtistOpensSearchWithResults]' passed (20.309 seconds).
+2026-12-22T07:07:31.3646380Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testOpenDownloadsIntentLandsOnDownloads]' started.
+2026-12-22T07:07:48.0458210Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testOpenDownloadsIntentLandsOnDownloads]' passed (16.679 seconds).
+2026-12-22T07:07:48.0460780Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testPlayFavoritesIntentPlaysFavorites]' started.
+2026-12-22T07:08:21.6836100Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testPlayFavoritesIntentPlaysFavorites]' passed (33.643 seconds).
+2026-12-22T07:08:21.6851030Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testRecognizeIntentStartsListening]' started.
+2026-12-22T07:08:39.9238190Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testRecognizeIntentStartsListening]' passed (18.239 seconds).
+2026-12-22T07:08:39.9267420Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testSearchIntentOpensSearchWithKeywordAndResults]' started.
+2026-12-22T07:08:51.9512720Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testSearchIntentOpensSearchWithKeywordAndResults]' passed (12.022 seconds).
+2026-12-22T07:08:51.9794900Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testShareEntryExistsInMoreMenu]' started.
+2026-12-22T07:09:11.1975090Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testShareEntryExistsInMoreMenu]' passed (19.249 seconds).
+2026-12-22T07:09:11.2041090Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testUnknownDeepLinkShowsNoticeAndStaysDiscover]' started.
+2026-12-22T07:09:21.2452420Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testUnknownDeepLinkShowsNoticeAndStaysDiscover]' passed (10.051 seconds).
+2026-12-22T07:09:21.2455040Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testWidgetDeepLinkOpensDiscover]' started.
+2026-12-22T07:09:33.8955000Z Test Case '-[JZMusicHelperUITests.SystemSurfaceUITests testWidgetDeepLinkOpensDiscover]' passed (12.634 seconds).
+2026-12-22T07:09:33.9169980Z Test Case '-[JZMusicHelperUITests.TuningUITests testTuningPanelAdjustsSavesAndPersistsAcrossRelaunch]' started.
+2026-12-22T07:09:57.0726980Z Test Case '-[JZMusicHelperUITests.TuningUITests testTuningPanelAdjustsSavesAndPersistsAcrossRelaunch]' passed (23.190 seconds).
+2026-12-22T07:11:05.8898850Z ** TEST FAILED **
+2026-12-22T07:11:06.4587290Z UITEST_EXIT=65
+2026-12-22T07:11:06.5273510Z ##[error]Process completed with exit code 1.
+2026-12-22T07:11:06.6007530Z ##[group]Run set -euo pipefail
+2026-12-22T07:11:06.6028050Z [36;1mset -euo pipefail[0m
+2026-12-22T07:11:06.6028830Z [36;1mRESULT=$(ls -d build/DerivedData/Logs/Test/*.xcresult 2>/dev/null | head -1 || true)[0m
+2026-12-22T07:11:06.6029390Z [36;1mif [ -z "${RESULT:-}" ]; then[0m
+2026-12-22T07:11:06.6029920Z [36;1m  echo "没有 xcresult，跳过截图导出"[0m
+2026-12-22T07:11:06.6030310Z [36;1m  exit 0[0m
+2026-12-22T07:11:06.6030720Z [36;1mfi[0m
+2026-12-22T07:11:06.6031080Z [36;1mrm -rf evidence-v3-shots/xc[0m
+2026-12-22T07:11:06.6031650Z [36;1mxcrun xcresulttool export attachments --path "$RESULT" --output-path evidence-v3-shots/xc || true[0m
+2026-12-22T07:11:06.6032290Z [36;1mpython3 - <<'PY'[0m
+2026-12-22T07:11:06.6032670Z [36;1mimport json[0m
+2026-12-22T07:11:06.6032950Z [36;1mimport pathlib[0m
+2026-12-22T07:11:06.6033110Z [36;1mimport shutil[0m
+2026-12-22T07:11:06.6033620Z [36;1mimport subprocess[0m
+2026-12-22T07:11:06.6034040Z [36;1m[0m
+2026-12-22T07:11:06.6035040Z [36;1mroot = pathlib.Path("evidence-v3-shots/xc")[0m
+2026-12-22T07:11:06.6035550Z [36;1mmanifest = root / "manifest.json"[0m
+2026-12-22T07:11:06.6035940Z [36;1mif not manifest.is_file():[0m
+2026-12-22T07:11:06.6036440Z [36;1m    print("没有 manifest.json，跳过截图导出")[0m
+2026-12-22T07:11:06.6036690Z [36;1m    raise SystemExit(0)[0m
+2026-12-22T07:11:06.6037310Z [36;1mout = pathlib.Path("evidence-v3-shots")[0m
+2026-12-22T07:11:06.6037790Z [36;1mdiscover = out / "discover"[0m
+2026-12-22T07:11:06.6038440Z [36;1mdiscover.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6038890Z [36;1mrecognize = out / "recognize"[0m
+2026-12-22T07:11:06.6039390Z [36;1mrecognize.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6040040Z [36;1mheartbeat = out / "heartbeat"[0m
+2026-12-22T07:11:06.6040430Z [36;1mheartbeat.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6040890Z [36;1msleep = out / "sleep"[0m
+2026-12-22T07:11:06.6041370Z [36;1msleep.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6041980Z [36;1msystem = out / "system"[0m
+2026-12-22T07:11:06.6042470Z [36;1msystem.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6042980Z [36;1mlaunch = out / "launch"[0m
+2026-12-22T07:11:06.6043350Z [36;1mlaunch.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6043960Z [36;1mtuning = out / "tuning"[0m
+2026-12-22T07:11:06.6044490Z [36;1mtuning.mkdir(parents=True, exist_ok=True)[0m
+2026-12-22T07:11:06.6044960Z [36;1mplayer_wanted = ("player-cover", "player-lyrics")[0m
+2026-12-22T07:11:06.6045980Z [36;1m# M7-S1 识曲：结果卡/其它版本/无匹配/无权限/历史/聆听（attachScreen 名→英文 slug）。[0m
+2026-12-22T07:11:06.6046400Z [36;1mrecognize_wanted = {[0m
+2026-12-22T07:11:06.6046750Z [36;1m    "识曲-聆听": "listening",[0m
+2026-12-22T07:11:06.6047070Z [36;1m    "识曲-结果卡": "result",[0m
+2026-12-22T07:11:06.6047570Z [36;1m    "识曲-其他版本": "versions",[0m
+2026-12-22T07:11:06.6047880Z [36;1m    "识曲-无匹配": "no-match",[0m
+2026-12-22T07:11:06.6048340Z [36;1m    "识曲-无权限": "no-permission",[0m
+2026-12-22T07:11:06.6048850Z [36;1m    "识曲-历史": "history",[0m
+2026-12-22T07:11:06.6056420Z [36;1m}[0m
+2026-12-22T07:11:06.6056970Z [36;1m# S2：选关键发现页截图（attachScreen 名→英文 slug）；xcresult/录屏（run #59 实测 549MB）不随 artifact/仓库提交。[0m
+2026-12-22T07:11:06.6057460Z [36;1mdiscover_wanted = {[0m
+2026-12-22T07:11:06.6058070Z [36;1m    "发现-Banner轮播": "banner-rotation",[0m
+2026-12-22T07:11:06.6058340Z [36;1m    "发现-Banner-网易歌单详情": "banner-netease-detail",[0m
+2026-12-22T07:11:06.6058910Z [36;1m    "发现-网易热歌整页-搜索005": "netease-hot-search",[0m
+2026-12-22T07:11:06.6059310Z [36;1m    "发现-网易热歌-重试恢复": "netease-hot-retry",[0m
+2026-12-22T07:11:06.6059950Z [36;1m    "发现-网易歌单-详情动作与搜索": "netease-playlist-detail",[0m
+2026-12-22T07:11:06.6060500Z [36;1m    "发现-网易子行-重试恢复": "netease-subrow-retry",[0m
+2026-12-22T07:11:06.6060940Z [36;1m    "发现-广场网易来源": "square-netease-source",[0m
+2026-12-22T07:11:06.6061550Z [36;1m    "发现-B站热歌-展示身份-队列20": "bilibili-identity-queue",[0m
+2026-12-22T07:11:06.6062460Z [36;1m    "发现-B站-解析失败保留行": "bilibili-unresolved-seed",[0m
+2026-12-22T07:11:06.6063090Z [36;1m    "发现-B站整页-二创榜": "bilibili-creation",[0m
+2026-12-22T07:11:06.6063510Z [36;1m    "发现-B站整页-往期185": "bilibili-period-185",[0m
+2026-12-22T07:11:06.6063930Z [36;1m    "发现-stale旧内容与提示": "stale-content",[0m
+2026-12-22T07:11:06.6064300Z [36;1m    "发现-离线失败行": "offline-failure-rows",[0m
+2026-12-22T07:11:06.6064690Z [36;1m    "发现-深色-S2模块": "dark-s2",[0m
+2026-12-22T07:11:06.6065070Z [36;1m    "发现-模块顺序": "modules-order",[0m
+2026-12-22T07:11:06.6065470Z [36;1m    "发现-缓存首帧": "cached-first-frame",[0m
+2026-12-22T07:11:06.6065990Z [36;1m}[0m
+2026-12-22T07:11:06.6066640Z [36;1m# M7-S2 心动：理由条/队列即将播放/不感兴趣/设置心动组/冷启动热榜/降级提示（attachScreen 名→英文 slug）。[0m
+2026-12-22T07:11:06.6067110Z [36;1mheartbeat_wanted = {[0m
+2026-12-22T07:11:06.6068300Z [36;1m    "心动-切入模式": "mode-switch",[0m
+2026-12-22T07:11:06.6068800Z [36;1m    "心动-首推荐理由": "reason-first",[0m
+2026-12-22T07:11:06.6069320Z [36;1m    "心动-第二首理由": "reason-second",[0m
+2026-12-22T07:11:06.6069720Z [36;1m    "心动-队列即将播放": "queue-upcoming",[0m
+2026-12-22T07:11:06.6070390Z [36;1m    "心动-队列upcoming-移出前": "upcoming-before-remove",[0m
+2026-12-22T07:11:06.6070830Z [36;1m    "心动-队列upcoming-移出后": "upcoming-after-remove",[0m
+2026-12-22T07:11:06.6071550Z [36;1m    "心动-更多菜单不感兴趣": "more-menu-dislike",[0m
+2026-12-22T07:11:06.6072010Z [36;1m    "心动-冷启动热榜理由": "cold-start-reason",[0m
+2026-12-22T07:11:06.6072660Z [36;1m    "心动-规划失败提示": "plan-failure-notice",[0m
+2026-12-22T07:11:06.6073370Z [36;1m    "心动-队尾停住": "tail-stop",[0m
+2026-12-22T07:11:06.6073700Z [36;1m    "心动-两次不感兴趣": "dislike-twice",[0m
+2026-12-22T07:11:06.6074320Z [36;1m    "设置-心动-重启后2首": "settings-count-2",[0m
+2026-12-22T07:11:06.6074690Z [36;1m    "设置-心动-恢复后0首": "settings-count-0",[0m
+2026-12-22T07:11:06.6075130Z [36;1m    "设置-心动-全是新歌": "settings-familiarity-new",[0m
+2026-12-22T07:11:06.6075600Z [36;1m    "设置-心动-约2首里1首旧": "settings-familiarity-old",[0m
+2026-12-22T07:11:06.6076160Z [36;1m    "设置-心动-计数与恢复": "settings-count-restore",[0m
+2026-12-22T07:11:06.6076710Z [36;1m}[0m
+2026-12-22T07:11:06.6077180Z [36;1m# M7-S3 助眠：入口/侧栏/三层/组合/定时/下载/离线/失败提示/保留/迷你条/互斥（attachScreen 名→英文 slug）。[0m
+2026-12-22T07:11:06.6077860Z [36;1msleep_wanted = {[0m
+2026-12-22T07:11:06.6078260Z [36;1m    "助眠-侧栏": "sidebar",[0m
+2026-12-22T07:11:06.6078760Z [36;1m    "助眠-入口": "entry",[0m
+2026-12-22T07:11:06.6079190Z [36;1m    "助眠-三层": "three-layers",[0m
+2026-12-22T07:11:06.6079690Z [36;1m    "助眠-组合": "presets",[0m
+2026-12-22T07:11:06.6080170Z [36;1m    "助眠-组合-重启保留": "presets-relaunch",[0m
+2026-12-22T07:11:06.6080410Z [36;1m    "助眠-定时": "timer",[0m
+2026-12-22T07:11:06.6080970Z [36;1m    "助眠-下载": "downloads",[0m
+2026-12-22T07:11:06.6081380Z [36;1m    "助眠-下载-sheet": "download-sheet",[0m
+2026-12-22T07:11:06.6082010Z [36;1m    "助眠-离线": "offline",[0m
+2026-12-22T07:11:06.6082500Z [36;1m    "助眠-源失败": "source-failure",[0m
+2026-12-22T07:11:06.6082740Z [36;1m    "助眠-下载失败": "download-failure",[0m
+2026-12-22T07:11:06.6083380Z [36;1m    "助眠-保留": "retained",[0m
+2026-12-22T07:11:06.6084060Z [36;1m    "助眠-迷你条隐藏": "mini-hidden",[0m
+2026-12-22T07:11:06.6084400Z [36;1m    "助眠-迷你条恢复": "mini-restored",[0m
+2026-12-22T07:11:06.6084810Z [36;1m    "助眠-互斥": "mutex",[0m
+2026-12-22T07:11:06.6085280Z [36;1m}[0m
+2026-12-22T07:11:06.6085660Z [36;1m# UI 对齐片阶段 1：开屏（三拍停住时）与调参面板（封面/歌词/全局）。[0m
+2026-12-22T07:11:06.6086240Z [36;1mlaunch_wanted = {[0m
+2026-12-22T07:11:06.6086760Z [36;1m    "开屏": "splash",[0m
+2026-12-22T07:11:06.6087140Z [36;1m}[0m
+2026-12-22T07:11:06.6087690Z [36;1mtuning_wanted = {[0m
+2026-12-22T07:11:06.6088020Z [36;1m    "UI调参-封面": "cover",[0m
+2026-12-22T07:11:06.6088580Z [36;1m    "UI调参-歌词": "lyrics",[0m
+2026-12-22T07:11:06.6089090Z [36;1m    "UI调参-全局": "chrome",[0m
+2026-12-22T07:11:06.6089730Z [36;1m}[0m
+2026-12-22T07:11:06.6090090Z [36;1m# M8-S1 系统面：Widget 不能由 XCUITest 添加；这里导出 Intent/深链/关于/导出/分享入口关键截图。[0m
+2026-12-22T07:11:06.6090780Z [36;1m# 注意：子串匹配（M7 sleep 用 `name == want` 精确匹配导致 12 张截图一张没导出，已统一改 `want in name`）。[0m
+2026-12-22T07:11:06.6091670Z [36;1msystem_wanted = {[0m
+2026-12-22T07:11:06.6092030Z [36;1m    "关于页": "about",[0m
+2026-12-22T07:11:06.6092520Z [36;1m    "关于-导出诊断": "about-export",[0m
+2026-12-22T07:11:06.6092920Z [36;1m    "系统面-搜索Intent": "intent-search",[0m
+2026-12-22T07:11:06.6093470Z [36;1m    "系统面-识曲Intent": "intent-recognize",[0m
+2026-12-22T07:11:06.6093930Z [36;1m    "系统面-收藏Intent": "intent-favorites",[0m
+2026-12-22T07:11:06.6094460Z [36;1m    "系统面-下载Intent": "intent-downloads",[0m
+2026-12-22T07:11:06.6094820Z [36;1m    "系统面-深链发现": "deeplink-discover",[0m
+2026-12-22T07:11:06.6095500Z [36;1m    "系统面-深链未知": "deeplink-unknown",[0m
+2026-12-22T07:11:06.6096030Z [36;1m    "系统面-分享入口": "share-entry",[0m
+2026-12-22T07:11:06.6096500Z [36;1m    "系统面-歌手搜索": "artist-search",[0m
+2026-12-22T07:11:06.6097280Z [36;1m}[0m
+2026-12-22T07:11:06.6097650Z [36;1mdata = json.loads(manifest.read_text())[0m
+2026-12-22T07:11:06.6098200Z [36;1mexported = 0[0m
+2026-12-22T07:11:06.6098660Z [36;1mfor test in data:[0m
+2026-12-22T07:11:06.6098880Z [36;1m    for item in test.get("attachments", []):[0m
+2026-12-22T07:11:06.6099470Z [36;1m        name = (item.get("suggestedHumanReadableName") or item.get("name") or "").strip()[0m
+2026-12-22T07:11:06.6100310Z [36;1m        source = item.get("exportedFileName") or item.get("fileName") or ""[0m
+2026-12-22T07:11:06.6101070Z [36;1m        if not source:[0m
+2026-12-22T07:11:06.6101400Z [36;1m            continue[0m
+2026-12-22T07:11:06.6101940Z [36;1m        src = root / source[0m
+2026-12-22T07:11:06.6102330Z [36;1m        if not src.is_file():[0m
+2026-12-22T07:11:06.6102680Z [36;1m            continue[0m
+2026-12-22T07:11:06.6103100Z [36;1m        for want in player_wanted:[0m
+2026-12-22T07:11:06.6103750Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6104130Z [36;1m                dst = out / f"{want}.png"[0m
+2026-12-22T07:11:06.6104760Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6105320Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6106010Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6106620Z [36;1m        for want, slug in discover_wanted.items():[0m
+2026-12-22T07:11:06.6107120Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6107710Z [36;1m                dst = discover / f"{slug}.png"[0m
+2026-12-22T07:11:06.6108370Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6109000Z [36;1m                # 长边压到 1400px（证据可读即可，控 artifact/仓库体积）；sips 失败不致命。[0m
+2026-12-22T07:11:06.6109490Z [36;1m                try:[0m
+2026-12-22T07:11:06.6110120Z [36;1m                    subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)[0m
+2026-12-22T07:11:06.6111000Z [36;1m                except Exception as exc:  # noqa: BLE001[0m
+2026-12-22T07:11:06.6111490Z [36;1m                    print(f"sips skip {dst}: {exc}")[0m
+2026-12-22T07:11:06.6112120Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6112910Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6113740Z [36;1m        for want, slug in recognize_wanted.items():[0m
+2026-12-22T07:11:06.6114230Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6114820Z [36;1m                dst = recognize / f"{slug}.png"[0m
+2026-12-22T07:11:06.6115450Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6115910Z [36;1m                try:[0m
+2026-12-22T07:11:06.6116550Z [36;1m                    subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)[0m
+2026-12-22T07:11:06.6116910Z [36;1m                except Exception as exc:  # noqa: BLE001[0m
+2026-12-22T07:11:06.6117510Z [36;1m                    print(f"sips skip {dst}: {exc}")[0m
+2026-12-22T07:11:06.6118190Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6118640Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6119320Z [36;1m        for want, slug in heartbeat_wanted.items():[0m
+2026-12-22T07:11:06.6120000Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6120560Z [36;1m                dst = heartbeat / f"{slug}.png"[0m
+2026-12-22T07:11:06.6121180Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6121720Z [36;1m                try:[0m
+2026-12-22T07:11:06.6122310Z [36;1m                    subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)[0m
+2026-12-22T07:11:06.6122830Z [36;1m                except Exception as exc:  # noqa: BLE001[0m
+2026-12-22T07:11:06.6123490Z [36;1m                    print(f"sips skip {dst}: {exc}")[0m
+2026-12-22T07:11:06.6123890Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6124180Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6124410Z [36;1m        for want, slug in sleep_wanted.items():[0m
+2026-12-22T07:11:06.6124650Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6125190Z [36;1m                dst = sleep / f"{slug}.png"[0m
+2026-12-22T07:11:06.6125630Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6125860Z [36;1m                try:[0m
+2026-12-22T07:11:06.6126150Z [36;1m                    subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)[0m
+2026-12-22T07:11:06.6126930Z [36;1m                except Exception as exc:  # noqa: BLE001[0m
+2026-12-22T07:11:06.6127880Z [36;1m                    print(f"sips skip {dst}: {exc}")[0m
+2026-12-22T07:11:06.6128440Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6128960Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6129360Z [36;1m        for want, slug in system_wanted.items():[0m
+2026-12-22T07:11:06.6129880Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6130240Z [36;1m                dst = system / f"{slug}.png"[0m
+2026-12-22T07:11:06.6130770Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6131480Z [36;1m                try:[0m
+2026-12-22T07:11:06.6131980Z [36;1m                    subprocess.run(["sips", "-Z", "1400", str(dst)], capture_output=True)[0m
+2026-12-22T07:11:06.6133010Z [36;1m                except Exception as exc:  # noqa: BLE001[0m
+2026-12-22T07:11:06.6133380Z [36;1m                    print(f"sips skip {dst}: {exc}")[0m
+2026-12-22T07:11:06.6133630Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6133990Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6134240Z [36;1m        for want, slug in launch_wanted.items():[0m
+2026-12-22T07:11:06.6134470Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6134690Z [36;1m                dst = launch / f"{slug}.png"[0m
+2026-12-22T07:11:06.6134930Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6135160Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6135380Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6135620Z [36;1m        for want, slug in tuning_wanted.items():[0m
+2026-12-22T07:11:06.6135860Z [36;1m            if want in name:[0m
+2026-12-22T07:11:06.6136290Z [36;1m                dst = tuning / f"{slug}.png"[0m
+2026-12-22T07:11:06.6136550Z [36;1m                shutil.copyfile(src, dst)[0m
+2026-12-22T07:11:06.6136790Z [36;1m                print(f"shot {dst}")[0m
+2026-12-22T07:11:06.6137010Z [36;1m                exported += 1[0m
+2026-12-22T07:11:06.6137210Z [36;1mprint(f"exported={exported}")[0m
+2026-12-22T07:11:06.6137460Z [36;1m# 录屏/整份 xcresult 附件删掉：只留选中的关键截图；失败用例的录屏不再随 artifact 上传。[0m
+2026-12-22T07:11:06.6137750Z [36;1mshutil.rmtree(root, ignore_errors=True)[0m
+2026-12-22T07:11:06.6137960Z [36;1mPY[0m
+2026-12-22T07:11:06.7696820Z shell: /bin/bash -e {0}
+2026-12-22T07:11:06.7697030Z env:
+2026-12-22T07:11:06.7697210Z   DEV: 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+2026-12-22T07:11:06.7697520Z ##[endgroup]
+2026-12-22T07:11:40.4055520Z Exported 2 attachments for: DiscoverUITests/testArtistDetailLoadsMoreAndPlays():
+2026-12-22T07:11:40.4118010Z File: 3749757A-535D-4C5E-93B7-E3249B8A820A.png, suggested name: "发现-歌手页-队列70_0_C762E524-8993-4A8A-B2F4-2951245CEC8D.png"
+2026-12-22T07:11:40.4118900Z File: 70FD34B1-E3FE-42C1-9117-AA63D3AD2FC0.png, suggested name: "发现-歌手页-全部加载_0_63CC5279-CA95-4312-90BC-10978EB12D9A.png"
+2026-12-22T07:11:40.4119290Z 
+2026-12-22T07:11:40.4119690Z Exported 1 attachment for: DiscoverUITests/testArtistDirectoryLoadsMoreAndOpensArtist():
+2026-12-22T07:11:40.4121960Z File: EC90519B-0A22-4F3A-A1D2-E4C2D270C5B2.png, suggested name: "发现-歌手大全-到底_0_D528202A-4E68-45D2-9D22-B34E04387CBB.png"
+2026-12-22T07:11:40.4122330Z 
+2026-12-22T07:11:40.4122570Z Exported 7 attachments for: DiscoverUITests/testArtistDirectorySwitchesCategoriesAndLetter():
+2026-12-22T07:11:40.4123260Z File: 61DBCA79-D9E8-4140-B3A3-E9C87430A51F.png, suggested name: "发现-歌手页-Z_0_CA3257E1-EB86-45C1-894B-1B986066B0F4.png"
+2026-12-22T07:11:40.4123970Z File: 39F056AE-59CD-43AC-8434-351CC93805BB.png, suggested name: "发现-歌手大全-分类6_0_934423A9-7170-4B53-BCF8-074F96331DDD.png"
+2026-12-22T07:11:40.4127170Z File: 9ECD38C6-9296-48D3-BC32-A4A611350B8D.png, suggested name: "发现-歌手大全-分类5_0_18880096-517A-461E-AE5F-20AA710C88C7.png"
+2026-12-22T07:11:40.4127940Z File: 8FA0F939-6478-4A89-B44B-DCDDAE385D5E.png, suggested name: "发现-歌手大全-分类4_0_82F20E41-75D0-4EF9-B06F-B78698BCC96F.png"
+2026-12-22T07:11:40.4131090Z File: E44260AD-4A9A-4EAB-8356-1F8FFC2A56A0.png, suggested name: "发现-歌手大全-分类12_0_D1A94FE1-6E79-48E7-B749-4BAD03CB5F15.png"
+2026-12-22T07:11:40.4131910Z File: F103EBAA-83C8-48DA-9B12-1CC7D4D4796B.png, suggested name: "发现-歌手大全-分类13_0_C895A1B4-71BB-4A92-86AB-2BBCAC3B897A.png"
+2026-12-22T07:11:40.4137810Z File: BA81EBA7-CA27-48E5-A1EC-F9D684A11391.png, suggested name: "发现-歌手大全-分类11_0_5B31E6AD-A0AA-43C9-A3A0-7E7291A1536E.png"
+2026-12-22T07:11:40.4138490Z 
+2026-12-22T07:11:40.4138730Z Exported 1 attachment for: DiscoverUITests/testBannerAutoAdvancesAndSingleStays():
+2026-12-22T07:11:40.4139800Z File: 1D1CA32A-2A2E-4A72-B61A-87E5B013E994.png, suggested name: "发现-Banner轮播_0_FDA3E5B8-AF74-4BE9-91EB-858456CE83ED.png"
+2026-12-22T07:11:40.4142040Z 
+2026-12-22T07:11:40.4142290Z Exported 1 attachment for: DiscoverUITests/testBannerCardOpensNeteasePlaylist():
+2026-12-22T07:11:40.4145980Z File: 689E622F-B81F-44C9-AC07-92B198B3D74C.png, suggested name: "发现-Banner-网易歌单详情_0_57F61062-0381-427A-BCC0-8BD20B8A56B4.png"
+2026-12-22T07:11:40.4146370Z 
+2026-12-22T07:11:40.4146610Z Skipped export for DiscoverUITests/testBannerHiddenOnFailure(): no matching attachments
+2026-12-22T07:11:40.4146920Z 
+2026-12-22T07:11:40.4147110Z Exported 1 attachment for: DiscoverUITests/testBilibiliHiddenOnFailure():
+2026-12-22T07:11:40.4147720Z File: E9828FB4-762F-42F2-8092-DC760F803BCC.png, suggested name: "发现-B站失败隐藏_0_CA49556E-C59C-49AC-B4FB-18D030D108E8.png"
+2026-12-22T07:11:40.4148090Z 
+2026-12-22T07:11:40.4150000Z Exported 1 attachment for: DiscoverUITests/testBilibiliKindSwitchFailureKeepsOldContent():
+2026-12-22T07:11:40.4150870Z File: 0760DC98-E075-4C10-87ED-DFB7C7A3D755.png, suggested name: "发现-B站-切榜失败保留旧榜_0_591E2D70-E760-4D19-9D94-6AF80F2F548F.png"
+2026-12-22T07:11:40.4151240Z 
+2026-12-22T07:11:40.4152340Z Exported 1 attachment for: DiscoverUITests/testBilibiliModuleDisplayIdentityAndQueue():
+2026-12-22T07:11:40.4155280Z File: C956E2B8-72F0-4345-9E1C-EF807048AFE5.png, suggested name: "发现-B站热歌-展示身份-队列20_0_79700E27-AAA5-4163-91C7-F33BFDE7595D.png"
+2026-12-22T07:11:40.4171260Z 
+2026-12-22T07:11:40.4171470Z Exported 1 attachment for: DiscoverUITests/testBilibiliPageFailureRetries():
+2026-12-22T07:11:40.4174040Z File: A02D04E3-5105-40A2-8E3D-B1090DF6E994.png, suggested name: "发现-B站整页-重试恢复_0_F82DF999-993B-4EDF-A659-860530D2BB71.png"
+2026-12-22T07:11:40.4174770Z 
+2026-12-22T07:11:40.4176670Z Exported 9 attachments for: DiscoverUITests/testBilibiliPageKindSwitchPlayAllAndHeart():
+2026-12-22T07:11:40.4177360Z File: 3BE4D309-25DE-4056-A73A-E88D47DC743C.txt, suggested name: "App UI hierarchy for com.jz_0_5E2DB1C0-D4EE-4756-96FD-1076AAEF79D6.musichelper"
+2026-12-22T07:11:40.4225210Z File: 04FE75A2-C378-475A-8CB9-3C13FDA8E971, suggested name: "UI Snapshot 2026-12-22 at 05.32.00 AM"
+2026-12-22T07:11:40.4227720Z File: 00C7AE4C-025E-404D-A0FF-E0D5EEEE9CD8, suggested name: "UI Snapshot 2026-12-22 at 05.31.50 AM"
+2026-12-22T07:11:40.4229160Z File: 21E02E99-D422-46AD-A951-820888F0598B, suggested name: "Synthesized Event 2026-12-22 at 05.31.51 AM"
+2026-12-22T07:11:40.4229880Z File: 5CDD7D08-14F7-4749-8127-A1E211EE10AC, suggested name: "UI Snapshot 2026-12-22 at 05.31.42 AM"
+2026-12-22T07:11:40.4232080Z File: D811240D-585B-4EE2-8B4F-D76722880141, suggested name: "Synthesized Event 2026-12-22 at 05.31.43 AM"
+2026-12-22T07:11:40.4233670Z File: 5BD7D43E-56AD-46F0-A40C-809CC0540ECA.mp4, suggested name: "Screen Recording 2026-12-22 at 05.31.34 AM.mp4"
+2026-12-22T07:11:40.4235680Z File: 8210DA0D-BC00-49EC-B183-2BCE01FFB887.txt, suggested name: "App UI hierarchy for com.jz_0_C398DEA4-A683-40FD-BF26-B9C32E004BE4.musichelper"
+2026-12-22T07:11:40.4236800Z File: 4ED3169B-E9F2-43B5-9EB2-98CAB0865F10, suggested name: "UI Snapshot 2026-12-22 at 05.32.00 AM"
+2026-12-22T07:11:40.4237280Z 
+2026-12-22T07:11:40.4237900Z Exported 1 attachment for: DiscoverUITests/testBilibiliPageSearchKeepsOfficialRank():
+2026-12-22T07:11:40.4240500Z File: 55D0E461-B6C8-4B11-B088-AEEFB42036F4.png, suggested name: "发现-B站整页-搜索005-队列1_0_7221CA83-0C83-4628-9ED3-A4B32AAD29EC.png"
+2026-12-22T07:11:40.4294160Z 
+2026-12-22T07:11:40.4294380Z Exported 1 attachment for: DiscoverUITests/testBilibiliPageSearchNoMatch():
+2026-12-22T07:11:40.4295310Z File: 5D0133F7-91F3-495C-AB30-575184FBE28E.png, suggested name: "发现-B站整页-无匹配_0_06F48488-A0DF-4095-90DD-9BAD7601AE6C.png"
+2026-12-22T07:11:40.4295660Z 
+2026-12-22T07:11:40.4295910Z Exported 1 attachment for: DiscoverUITests/testBilibiliPeriodSheetSwitchesPeriod():
+2026-12-22T07:11:40.4296680Z File: A34254E4-ED0E-44A2-ACF6-1CCD6706F57F.png, suggested name: "发现-B站整页-往期185_0_D49ED715-4468-4D02-AA80-1876F7D0DA43.png"
+2026-12-22T07:11:40.4299310Z 
+2026-12-22T07:11:40.4300700Z Exported 1 attachment for: DiscoverUITests/testBilibiliUnresolvedSeedKeepsRowAndMessage():
+2026-12-22T07:11:40.4305920Z File: 941E2927-DB12-4B82-93A9-F8A06659C3F3.png, suggested name: "发现-B站-解析失败保留行_0_C0FF82F7-2E26-499A-A642-D680208547B8.png"
+2026-12-22T07:11:40.4308060Z 
+2026-12-22T07:11:40.4308930Z Exported 2 attachments for: DiscoverUITests/testCachedFirstFrameHasContentNoSkeleton():
+2026-12-22T07:11:40.4313130Z File: 143E5348-5A3C-442D-B276-FE28BB709525.png, suggested name: "发现-缓存滚动到底_0_445C0A16-F1CF-4B26-A0BB-FCFBB3594D6F.png"
+2026-12-22T07:11:40.4317470Z File: B5A74132-27D0-4626-AFE5-CD69C88BD6DE.png, suggested name: "发现-缓存首帧_0_2AAEF5DC-674E-4665-B82D-819FCBABC17C.png"
+2026-12-22T07:11:40.4321560Z 
+2026-12-22T07:11:40.4322720Z Exported 1 attachment for: DiscoverUITests/testChartSearchKeepsOfficialRank():
+2026-12-22T07:11:40.4323770Z File: 19648105-6A44-4FF9-951D-89E214EB331C.png, suggested name: "发现-酷我热歌榜-搜索005_0_23791E40-42DF-4D26-B5BF-110A5332C2CC.png"
+2026-12-22T07:11:40.4324160Z 
+2026-12-22T07:11:40.4324590Z Exported 1 attachment for: DiscoverUITests/testChartShowsOfficialRankAndOrder():
+2026-12-22T07:11:40.4327330Z File: F42643C1-E7E6-4EE2-B386-7DF35616AB62.png, suggested name: "发现-酷我热歌榜整页_0_BD4DD7C7-8F9C-4D98-BA19-62E0FE4EF0B1.png"
+2026-12-22T07:11:40.4327850Z 
+2026-12-22T07:11:40.4328090Z Exported 1 attachment for: DiscoverUITests/testDarkAppearanceDiscoverS2Readable():
+2026-12-22T07:11:40.4328990Z File: 29413C7D-7F9B-4A2A-8890-5A0E16900B7D.png, suggested name: "发现-深色-S2模块_0_8D1DFCDD-7EBB-41F6-A771-853EBAE4A19E.png"
+2026-12-22T07:11:40.4329390Z 
+2026-12-22T07:11:40.4329610Z Exported 1 attachment for: DiscoverUITests/testLatestSongsShowDateDescendingOrder():
+2026-12-22T07:11:40.4330290Z File: C7EEB6D4-457E-41D0-B889-060B1829C50E.png, suggested name: "发现-最新单曲-队列12_0_A0F73D4E-7E3F-4E0C-8F3F-BD3F435DB772.png"
+2026-12-22T07:11:40.4330670Z 
+2026-12-22T07:11:40.4330970Z Skipped export for DiscoverUITests/testListLocateShowsToastWhenCurrentNotInList(): no matching attachments
+2026-12-22T07:11:40.4331370Z 
+2026-12-22T07:11:40.4331530Z Exported 1 attachment for: DiscoverUITests/testModulesAppearInD09Order():
+2026-12-22T07:11:40.4332250Z File: DD89DECF-EA00-46EA-B042-DA7E8A678936.png, suggested name: "发现-模块顺序_0_99CD28AB-0A57-4B35-8962-F920A34AC552.png"
+2026-12-22T07:11:40.4332650Z 
+2026-12-22T07:11:40.4332900Z Exported 1 attachment for: DiscoverUITests/testMyPlaylistsClearShowsEmptyStateAndHidesModule():
+2026-12-22T07:11:40.4333590Z File: 884D952B-D06E-4E09-8544-2C80B81EBF96.png, suggested name: "发现-我的歌单空态_0_300E671C-CDE6-4EA8-A1A4-402EC55485FB.png"
+2026-12-22T07:11:40.4333950Z 
+2026-12-22T07:11:40.4334290Z Exported 1 attachment for: DiscoverUITests/testMyPlaylistsDetailPlaySearchLocateHeartAndDelete():
+2026-12-22T07:11:40.4335930Z File: 71269B22-10E7-421E-8EB4-D3C533CE219E.png, suggested name: "发现-我的歌单已删除_0_A9A0A407-6FB1-4FCA-9CB1-6650D2E3698E.png"
+2026-12-22T07:11:40.4336310Z 
+2026-12-22T07:11:40.4336590Z Exported 2 attachments for: DiscoverUITests/testMyPlaylistsModuleAppearsInD09OrderWithDemoImport():
+2026-12-22T07:11:40.4337340Z File: 49FA4BC2-F141-4F41-8E9E-F6402129F72F.png, suggested name: "发现-我的歌单-D09位置_0_72329FCC-077E-4779-A2B1-911B0760085C.png"
+2026-12-22T07:11:40.4338070Z File: C9B8F729-635C-4778-8C91-AB2086412D04.png, suggested name: "发现-我的歌单模块_0_718E1676-78DF-4F11-B268-5DB01A87FB3E.png"
+2026-12-22T07:11:40.4338830Z 
+2026-12-22T07:11:40.4339100Z Exported 2 attachments for: DiscoverUITests/testMyPlaylistsViewAllImportRefreshesPageAndModule():
+2026-12-22T07:11:40.4339800Z File: E34915B3-B9F3-4509-95DE-E32D222657DD.png, suggested name: "发现-我的歌单-导入后刷新_0_E4E2A656-9E05-4120-A71A-62191DDE6E08.png"
+2026-12-22T07:11:40.4340580Z File: C3DEF224-B33A-40A3-B205-BAB9E2E34AAC.png, suggested name: "发现-我的歌单整页_0_83AFF2CA-B7A5-4BB1-B927-0BAF1F451262.png"
+2026-12-22T07:11:40.4340960Z 
+2026-12-22T07:11:40.4341140Z Exported 1 attachment for: DiscoverUITests/testNeteaseHotFailureRowRetries():
+2026-12-22T07:11:40.4341770Z File: 0776A0D7-B3EA-4A00-963E-E8D0F324E6EE.png, suggested name: "发现-网易热歌-重试恢复_0_3BF340E8-36C2-4113-9851-03298837CA3B.png"
+2026-12-22T07:11:40.4342130Z 
+2026-12-22T07:11:40.4342350Z Exported 1 attachment for: DiscoverUITests/testNeteaseHotModuleQueuesWholeColumn():
+2026-12-22T07:11:40.4342990Z File: D070B4B8-8D70-4137-B8ED-7C2BDC198489.png, suggested name: "发现-网易热歌-队列21_0_C9C974A5-96C5-4924-BC72-6BF555E07175.png"
+2026-12-22T07:11:40.4343370Z 
+2026-12-22T07:11:40.4343580Z Exported 1 attachment for: DiscoverUITests/testNeteaseHotPageRankSearchAndHeart():
+2026-12-22T07:11:40.4344230Z File: 70F18051-5B50-45DC-A9D5-7BEEC293F89D.png, suggested name: "发现-网易热歌整页-搜索005_0_CFB7CB19-F11D-4888-847E-F6714A5A6CDA.png"
+2026-12-22T07:11:40.4344600Z 
+2026-12-22T07:11:40.4344820Z Exported 1 attachment for: DiscoverUITests/testNeteaseSubRowCardsAndDetailActions():
+2026-12-22T07:11:40.4345530Z File: 8CF3FF33-F735-483D-B3CA-253B8A1B9F0D.png, suggested name: "发现-网易歌单-详情动作与搜索_0_33818E04-981E-4E0F-9EEF-2F53D8263201.png"
+2026-12-22T07:11:40.4345910Z 
+2026-12-22T07:11:40.4346160Z Exported 2 attachments for: DiscoverUITests/testNeteaseSubRowCloseKeepsSquareNeteaseSource():
+2026-12-22T07:11:40.4346900Z File: DFB385C5-556D-43BF-9579-14332867506D.png, suggested name: "发现-广场网易到底_0_A9C9D90E-54EB-42E6-97AA-966DD4CAC43E.png"
+2026-12-22T07:11:40.4348160Z File: 3C8B6DAB-5D69-482A-B787-0F55DD80D049.png, suggested name: "发现-广场网易来源_0_B71120A1-DB34-455A-868C-7E0286348346.png"
+2026-12-22T07:11:40.4348750Z 
+2026-12-22T07:11:40.4348970Z Exported 1 attachment for: DiscoverUITests/testNeteaseSubRowFailureRetries():
+2026-12-22T07:11:40.4349980Z File: 4CE3FB4F-A59C-472F-9781-CB2176EDAC50.png, suggested name: "发现-网易子行-重试恢复_0_9F7283E8-2250-46B1-B81A-041126846B06.png"
+2026-12-22T07:11:40.4350380Z 
+2026-12-22T07:11:40.4350590Z Exported 1 attachment for: DiscoverUITests/testOfflineShowsFailureRowsAndNoFakeRows():
+2026-12-22T07:11:40.4351460Z File: 319B0BA0-6DFC-4759-BE1B-326F3D060E8B.png, suggested name: "发现-离线失败行_0_E3CA58D4-6CD2-4C32-A28B-DA1275107EA8.png"
+2026-12-22T07:11:40.4351820Z 
+2026-12-22T07:11:40.4352210Z Exported 1 attachment for: DiscoverUITests/testPlaylistDetailSearchAndQueue():
+2026-12-22T07:11:40.4352870Z File: 7A427E34-44EE-40AB-8441-6A65750740C9.png, suggested name: "发现-歌单详情-搜索050-队列1_0_BA662421-D4E0-4506-9DBB-03B89937B1CE.png"
+2026-12-22T07:11:40.4353250Z 
+2026-12-22T07:11:40.4353480Z Exported 1 attachment for: DiscoverUITests/testPlaylistDetailShowsLoadedCountAndActions():
+2026-12-22T07:11:40.4354370Z File: 4A35BB0B-5348-4640-905F-45A80026CE43.png, suggested name: "发现-歌单详情_0_1DE9882C-680C-49D1-9D42-A6D1EA5BBB7C.png"
+2026-12-22T07:11:40.4354730Z 
+2026-12-22T07:11:40.4354980Z Exported 2 attachments for: DiscoverUITests/testRecentModuleAppearsAfterPlayAndHidesAfterClear():
+2026-12-22T07:11:40.4356090Z File: E8DA5D40-6E69-40DA-8A32-77578FBF3917.png, suggested name: "发现-最近播放已清空_0_77C04D38-0F39-4DFB-A951-1E28EA90F8BC.png"
+2026-12-22T07:11:40.4356970Z File: B9597C3A-2306-49F8-B21E-D6C8978DB3DA.png, suggested name: "发现-最近播放模块_0_D7FDED91-881B-4166-A6B3-9CB61467EB45.png"
+2026-12-22T07:11:40.4357330Z 
+2026-12-22T07:11:40.4357600Z Skipped export for DiscoverUITests/testRecentPageRefreshesAfterTabReentry(): no matching attachments
+2026-12-22T07:11:40.4357970Z 
+2026-12-22T07:11:40.4358230Z Skipped export for DiscoverUITests/testShuffleDoesNotAutoOpenPlayer(): no matching attachments
+2026-12-22T07:11:40.4359080Z 
+2026-12-22T07:11:40.4359310Z Exported 2 attachments for: DiscoverUITests/testSingleSectionFailureRetriesAndRecovers():
+2026-12-22T07:11:40.4360000Z File: 26A10048-FA64-48D2-B7BA-244F33B248F8.png, suggested name: "发现-重试恢复_0_6581935B-E22E-4A2D-B071-9256169ABA67.png"
+2026-12-22T07:11:40.4360820Z File: 9961086B-91F6-4531-9112-5C1997068F97.png, suggested name: "发现-单块失败_0_65CBC0E1-4E3B-4887-8143-66F2C5CDE784.png"
+2026-12-22T07:11:40.4361180Z 
+2026-12-22T07:11:40.4361510Z Exported 1 attachment for: DiscoverUITests/testSquareSourceSwitchKuwoNetease():
+2026-12-22T07:11:40.4362160Z File: A418DAF9-E589-4183-B1B4-787946E749E4.png, suggested name: "发现-广场来源切换_0_1B01D655-B14E-4325-89C8-2B44A96CD0EA.png"
+2026-12-22T07:11:40.4362520Z 
+2026-12-22T07:11:40.4362700Z Exported 1 attachment for: DiscoverUITests/testSquareSwitchSortAndLoadToEnd():
+2026-12-22T07:11:40.4364020Z File: 5401CB3A-D25A-4CC7-AC60-4CE0F7997B78.png, suggested name: "发现-歌单广场-最新到底_0_5939D56C-D181-4D00-BB66-093987A7C881.png"
+2026-12-22T07:11:40.4364400Z 
+2026-12-22T07:11:40.4364650Z Exported 1 attachment for: DiscoverUITests/testStaleContentKeepsBlocksWithNotice():
+2026-12-22T07:11:40.4365570Z File: EA46EC1C-4052-4081-82F8-86A6D80D95D1.png, suggested name: "发现-stale旧内容与提示_0_448BA8CC-15F9-405D-BA70-DB55A9C6B24B.png"
+2026-12-22T07:11:40.4365990Z 
+2026-12-22T07:11:40.4366200Z Exported 1 attachment for: DiscoverUITests/testTappingKuwoRowQueuesWholeColumn():
+2026-12-22T07:11:40.4367010Z File: B60F0E79-12F0-46D1-80E1-1F7D144AE133.png, suggested name: "发现-酷我热歌-队列21_0_9D324CDA-C9EC-4210-B36F-01168C3D0F33.png"
+2026-12-22T07:11:40.4367710Z 
+2026-12-22T07:11:40.4367940Z Exported 1 attachment for: DiscoverUITests/testTappingRecentCardQueuesAllRecent():
+2026-12-22T07:11:40.4368600Z File: BA73E7D0-6D63-4C75-93D6-95EE309640F6.png, suggested name: "发现-最近播放-队列3_0_D9BD2038-66CD-4E17-9A01-6C2F94A02235.png"
+2026-12-22T07:11:40.4369300Z 
+2026-12-22T07:11:40.4369710Z Skipped export for DownloadsUITests/testArtistChipsFilterAndAllRestores(): no matching attachments
+2026-12-22T07:11:40.4370080Z 
+2026-12-22T07:11:40.4370380Z Skipped export for DownloadsUITests/testCompletedRowRightColumnUsesTwoLineLayout(): no matching attachments
+2026-12-22T07:11:40.4370740Z 
+2026-12-22T07:11:40.4371000Z Skipped export for DownloadsUITests/testDownloadPanelDragHandleDismisses(): no matching attachments
+2026-12-22T07:11:40.4371650Z 
+2026-12-22T07:11:40.4371920Z Skipped export for DownloadsUITests/testEditModeMultiDeleteNeedsConfirm(): no matching attachments
+2026-12-22T07:11:40.4372260Z 
+2026-12-22T07:11:40.4372530Z Skipped export for DownloadsUITests/testEmptyDownloadsShowsImportCallToAction(): no matching attachments
+2026-12-22T07:11:40.4373110Z 
+2026-12-22T07:11:40.4373640Z Skipped export for DownloadsUITests/testGroupsCountSizeAndRowsAppear(): no matching attachments
+2026-12-22T07:11:40.4373990Z 
+2026-12-22T07:11:40.4374240Z Skipped export for DownloadsUITests/testHeaderShowsMyDownloadsBanner(): no matching attachments
+2026-12-22T07:11:40.4374560Z 
+2026-12-22T07:11:40.4375220Z Skipped export for DownloadsUITests/testImportEntryOpensImportSheetFromNonEmptyDownloads(): no matching attachments
+2026-12-22T07:11:40.4375650Z 
+2026-12-22T07:11:40.4375930Z Skipped export for DownloadsUITests/testPlayerDownloadEntryOpensUnifiedPanel(): no matching attachments
+2026-12-22T07:11:40.4376520Z 
+2026-12-22T07:11:40.4376760Z Skipped export for DownloadsUITests/testProgressOnlyOnDownloadingRow(): no matching attachments
+2026-12-22T07:11:40.4377240Z 
+2026-12-22T07:11:40.4377500Z Skipped export for DownloadsUITests/testRetryFailedRowLeavesFailedGroup(): no matching attachments
+2026-12-22T07:11:40.4377840Z 
+2026-12-22T07:11:40.4378120Z Skipped export for DownloadsUITests/testSearchAndArtistFilterAreBothRequired(): no matching attachments
+2026-12-22T07:11:40.4378790Z 
+2026-12-22T07:11:40.4379100Z Skipped export for DownloadsUITests/testStatusLineAndSelectionCircleAreTappable(): no matching attachments
+2026-12-22T07:11:40.4379470Z 
+2026-12-22T07:11:40.4379710Z Skipped export for DownloadsUITests/testSwipeDeleteCompletedRow(): no matching attachments
+2026-12-22T07:11:40.4380540Z 
+2026-12-22T07:11:40.4380920Z Skipped export for DownloadsUITests/testTappingCompletedRowAutoOpensPlayer(): no matching attachments
+2026-12-22T07:11:40.4381290Z 
+2026-12-22T07:11:40.4381570Z Skipped export for DownloadsUITests/testUnresolvedSheetListsFailedAndFileMissing(): no matching attachments
+2026-12-22T07:11:40.4381950Z 
+2026-12-22T07:11:40.4383160Z Skipped export for FavoritesScrollMemoryUITests/testFavoritesRestoresScrollAnchorAfterTabSwitch(): no matching attachments
+2026-12-22T07:11:40.4383590Z 
+2026-12-22T07:11:40.4383840Z Skipped export for FavoritesUITests/testEmptyFavoritesShowsGuidance(): no matching attachments
+2026-12-22T07:11:40.4384150Z 
+2026-12-22T07:11:40.4384380Z Skipped export for FavoritesUITests/testFavoritesSurviveRelaunch(): no matching attachments
+2026-12-22T07:11:40.4384810Z 
+2026-12-22T07:11:40.4385540Z Skipped export for FavoritesUITests/testHeaderShowsMyFavoritesBanner(): no matching attachments
+2026-12-22T07:11:40.4385950Z 
+2026-12-22T07:11:40.4386290Z Skipped export for FavoritesUITests/testHeartSyncsAcrossPlayerMiniAndFavoritesPage(): no matching attachments
+2026-12-22T07:11:40.4386810Z 
+2026-12-22T07:11:40.4387060Z Skipped export for FavoritesUITests/testLocateToastWhenFilteredOut(): no matching attachments
+2026-12-22T07:11:40.4387520Z 
+2026-12-22T07:11:40.4387780Z Skipped export for FavoritesUITests/testRecentPlaysRecordsCurrentSong(): no matching attachments
+2026-12-22T07:11:40.4388090Z 
+2026-12-22T07:11:40.4388540Z Skipped export for FavoritesUITests/testRecentRowHeartsShowFavoriteState(): no matching attachments
+2026-12-22T07:11:40.4389180Z 
+2026-12-22T07:11:40.4389470Z Skipped export for FavoritesUITests/testSearchResultHeartLandsInFavoritesPage(): no matching attachments
+2026-12-22T07:11:40.4389840Z 
+2026-12-22T07:11:40.4390090Z Skipped export for FavoritesUITests/testTappingFavoriteRowAutoOpensPlayer(): no matching attachments
+2026-12-22T07:11:40.4390600Z 
+2026-12-22T07:11:40.4390910Z Skipped export for FavoritesUITests/testTappingSearchResultRowAutoOpensPlayer(): no matching attachments
+2026-12-22T07:11:40.4391400Z 
+2026-12-22T07:11:40.4391580Z Exported 1 attachment for: HeartbeatUITests/testColdStartShowsHotReason():
+2026-12-22T07:11:40.4392520Z File: 98762392-596D-4A33-B216-338D5C2638F9.png, suggested name: "心动-冷启动热榜理由_0_CC564515-E61D-4291-AAC9-0ADF16406E14.png"
+2026-12-22T07:11:40.4393200Z 
+2026-12-22T07:11:40.4393430Z Exported 3 attachments for: HeartbeatUITests/testDislikeCountRestoreAndModePersistence():
+2026-12-22T07:11:40.4394190Z File: 33863B0E-C0C8-4CE2-850F-C9A0D7505FDF.png, suggested name: "设置-心动-恢复后0首_0_732C8734-F16D-4B19-8C81-4FBC649A6FDA.png"
+2026-12-22T07:11:40.4395180Z File: 44008234-5721-46EE-BC2D-F5B6FEE8761E.png, suggested name: "设置-心动-重启后2首_0_078100DE-4CE3-485A-9676-A905A740A989.png"
+2026-12-22T07:11:40.4395980Z File: 1684BAC3-11CD-429C-A8FA-FFDE5748BC3C.png, suggested name: "心动-两次不感兴趣_0_CD6EAB66-C61F-4CD0-BFDA-FF179DB4EA0E.png"
+2026-12-22T07:11:40.4396460Z 
+2026-12-22T07:11:40.4396670Z Exported 1 attachment for: HeartbeatUITests/testMoreMenuDislikeOnlyInHeartbeat():
+2026-12-22T07:11:40.4397320Z File: 2F20F40E-7C6E-4E4C-88B1-6AEA99EFCDB4.png, suggested name: "心动-更多菜单不感兴趣_0_2BB2DF58-85F4-4977-85EC-F64DE1F33850.png"
+2026-12-22T07:11:40.4397980Z 
+2026-12-22T07:11:40.4398220Z Exported 1 attachment for: HeartbeatUITests/testNextConsumesUpcomingAndReasonChanges():
+2026-12-22T07:11:40.4398990Z File: EFDA187F-5D9B-4875-8176-B22A872CFE2F.png, suggested name: "心动-第二首理由_0_EC1801DF-0DC9-42A1-B65A-A3052B6F978B.png"
+2026-12-22T07:11:40.4399570Z 
+2026-12-22T07:11:40.4399890Z Exported 2 attachments for: HeartbeatUITests/testPlanFailureShowsNoticeWithoutSpinning():
+2026-12-22T07:11:40.4400590Z File: 5EA481AA-8D85-468B-ABA2-82976E907F1B.png, suggested name: "心动-队尾停住_0_0AAAB679-77DF-4922-8A77-FC2E0ECD12A6.png"
+2026-12-22T07:11:40.4401580Z File: 3977DB79-C34C-4EE6-AC46-359B8C3220A0.png, suggested name: "心动-规划失败提示_0_3690E7D5-94ED-4D61-8CD8-7DC516725676.png"
+2026-12-22T07:11:40.4401970Z 
+2026-12-22T07:11:56.6266270Z Exported 1 attachment for: HeartbeatUITests/testQueueShowsUpcomingAndPlayNow():
+2026-12-22T07:11:56.6267280Z File: 5F911C35-29F5-489C-8272-E3F577DB4A57.png, suggested name: "心动-队列即将播放_0_C39AC3F7-04C5-4F1D-9DDF-E08F696ADFEA.png"
+2026-12-22T07:11:56.6267720Z 
+2026-12-22T07:11:56.6268040Z Exported 2 attachments for: HeartbeatUITests/testQueueUpcomingDislikeRemovesRowWithoutInterruptingCurrent():
+2026-12-22T07:11:56.6268880Z File: A344A79D-4F5E-43D8-B3C8-F71392DB4368.png, suggested name: "心动-队列upcoming-移出后_0_FD2FFB13-2819-45F1-A36A-3A16497B02DC.png"
+2026-12-22T07:11:56.6269680Z File: 724DBDB6-954D-4116-AB72-3980F0CB90B8.png, suggested name: "心动-队列upcoming-移出前_0_DEEDF679-27B6-44C9-BC41-FFB86822F3E9.png"
+2026-12-22T07:11:56.6270070Z 
+2026-12-22T07:11:56.6270300Z Exported 2 attachments for: HeartbeatUITests/testSwitchToHeartbeatShowsReasonAndMode():
+2026-12-22T07:11:56.6271750Z File: B2D69C56-0BCB-47E9-8926-5D0121086530.png, suggested name: "心动-首推荐理由_0_F043AE63-FC0B-41CF-A5F2-D0917FBB904A.png"
+2026-12-22T07:11:56.6272540Z File: 5E55F9A3-7F3C-4D47-93D4-4A845CA5A10F.png, suggested name: "心动-切入模式_0_0B3C5451-BBE2-46E0-A798-215CC0679BDC.png"
+2026-12-22T07:11:56.6272900Z 
+2026-12-22T07:11:56.6273150Z Exported 1 attachment for: ImportMetadataUITests/testBatchWritebackEntryOpensSheetAndShowsReport():
+2026-12-22T07:11:56.6273850Z File: 3D87FE4B-B3B7-482D-AE40-1841A7493FD7.png, suggested name: "批量写回-报告_0_E4204217-19F4-4887-BD74-9138674FEC4B.png"
+2026-12-22T07:11:56.6274210Z 
+2026-12-22T07:11:56.6281130Z Exported 2 attachments for: ImportMetadataUITests/testClosingImportSheetReturnsToDownloadsPage():
+2026-12-22T07:11:56.6282050Z File: 8D98A613-F907-4577-A72E-38FA4083A0E3.png, suggested name: "回到下载页_0_145142B2-EDDB-4542-A4B7-5D043827486B.png"
+2026-12-22T07:11:56.6286730Z File: C9CBD9A4-1B9F-4549-A3AB-7B1CFA3492CB.png, suggested name: "导入弹层-关闭前_0_5543377F-7E75-4ACB-9D76-8E8C78740092.png"
+2026-12-22T07:11:56.6289240Z 
+2026-12-22T07:11:56.6289660Z Exported 1 attachment for: ImportMetadataUITests/testDownloadMoreMenuShowsImportEntryAndOpensSheet():
+2026-12-22T07:11:56.6290470Z File: BDFE2569-CFE1-4B6E-AF01-DDB90EA3EA71.png, suggested name: "导入弹层_0_EB561D8D-589A-4592-8B2F-AC4BB692001E.png"
+2026-12-22T07:11:56.6290940Z 
+2026-12-22T07:11:56.6291290Z Exported 1 attachment for: ImportMetadataUITests/testEditEntryAbsentWithoutOpenRowAndPageDoesNotCrash():
+2026-12-22T07:11:56.6416170Z File: D0F0005A-189B-4CC8-A8D1-AF0199FB903D.png, suggested name: "下载页-无行菜单入口_0_14B943B8-0244-481A-9C80-6693EF7FE48F.png"
+2026-12-22T07:11:56.6416830Z 
+2026-12-22T07:11:56.6417120Z Exported 1 attachment for: ImportMetadataUITests/testStorageAuditSheetShowsDirectoriesAndCloses():
+2026-12-22T07:11:56.6418040Z File: 593CA295-D9C5-45DF-B5C3-52C851F81E3A.png, suggested name: "存储自检_0_AB257074-4C9F-44F7-A2C5-5B2FE52AA778.png"
+2026-12-22T07:11:56.6418580Z 
+2026-12-22T07:11:56.6418840Z Skipped export for JZMusicHelperUITests/testAllFiveTabsAreReachable(): no matching attachments
+2026-12-22T07:11:56.6419330Z 
+2026-12-22T07:11:56.6419620Z Skipped export for PlayerUITests/testDoubleTapLyricsHeaderReturnsToCover(): no matching attachments
+2026-12-22T07:11:56.6419970Z 
+2026-12-22T07:11:56.6420320Z Skipped export for PlayerUITests/testDownloadSheetShowsThreeTiers(): no matching attachments
+2026-12-22T07:11:56.6420640Z 
+2026-12-22T07:11:56.6420810Z Exported 1 attachment for: PlayerUITests/testEveryPanelOpens():
+2026-12-22T07:11:56.6421350Z File: 3E1724E0-71ED-459F-9A52-F8B7CB996ED3.png, suggested name: "player-cover_0_9009F5B8-D31F-414C-A6B8-579B9FED175F.png"
+2026-12-22T07:11:56.6421720Z 
+2026-12-22T07:11:56.6421950Z Exported 3 attachments for: PlayerUITests/testFontSizeSyncsBetweenSettingsAndPlayer():
+2026-12-22T07:11:56.6422600Z File: 7F977C3C-E584-440A-8C28-8AEB0166FB34.png, suggested name: "settings-lyric-font-system_0_7711D8D8-13F9-4E25-B562-60367226540C.png"
+2026-12-22T07:11:56.6423390Z File: DD7B2BCB-FDF8-429F-A60A-4C1DF7326495.png, suggested name: "player-lyrics-font-extraLarge_0_BD69B5B0-EF8D-44B7-8CF0-996D69EB3477.png"
+2026-12-22T07:11:56.6424330Z File: 8E921043-4371-4FE3-8C3C-0BE1AB270D95.png, suggested name: "settings-lyric-font-extraLarge_0_B0E716F4-BE86-4D7A-AA47-317A12C700C9.png"
+2026-12-22T07:11:56.6425470Z 
+2026-12-22T07:11:56.6425680Z Exported 1 attachment for: PlayerUITests/testLyricsLineSeekAndBackToCurrent():
+2026-12-22T07:11:56.6426240Z File: FFFE9409-2788-4EA2-8D1C-445AAF1CF20A.png, suggested name: "player-lyrics_0_F624EE5A-21E8-4395-AF6D-FC67BDDA8241.png"
+2026-12-22T07:11:56.6426600Z 
+2026-12-22T07:11:56.6426840Z Skipped export for PlayerUITests/testOffsetButtonsChangeOffset(): no matching attachments
+2026-12-22T07:11:56.6427140Z 
+2026-12-22T07:11:56.6427360Z Skipped export for RecognizeUITests/testChannelFailureShowsReason(): no matching attachments
+2026-12-22T07:11:56.6428020Z 
+2026-12-22T07:11:56.6428230Z Skipped export for RecognizeUITests/testClipIsNotChosenAsMain(): no matching attachments
+2026-12-22T07:11:56.6428540Z 
+2026-12-22T07:11:56.6429170Z Skipped export for RecognizeUITests/testCoverFallsBackToPlatformOriginal(): no matching attachments
+2026-12-22T07:11:56.6429520Z 
+2026-12-22T07:11:56.6429710Z Exported 1 attachment for: RecognizeUITests/testHistoryAppearsPlaysAndClears():
+2026-12-22T07:11:56.6430430Z File: ED12CCFD-D031-4C22-A71E-5D2D41B414F3.png, suggested name: "识曲-历史_0_73BA4B0A-FB1A-45BE-AD50-C5EF6D03911F.png"
+2026-12-22T07:11:56.6430790Z 
+2026-12-22T07:11:56.6431000Z Exported 2 attachments for: RecognizeUITests/testMainPlayQueuesMainPlusOtherVersions():
+2026-12-22T07:11:56.6431630Z File: FB763212-A350-46AA-A42A-5BF36504C217.png, suggested name: "识曲-其他版本_0_F4419C9E-AD65-4420-8DC1-2ACE9BA50897.png"
+2026-12-22T07:11:56.6432310Z File: D8C8C175-8ACB-4291-9C63-CEEC340AFE5E.png, suggested name: "识曲-结果卡_0_B01E8628-A246-48E6-8F4F-F3EFA69B28E8.png"
+2026-12-22T07:11:56.6432660Z 
+2026-12-22T07:11:56.6432920Z Skipped export for RecognizeUITests/testNeteaseUnavailableDegradesToKugou(): no matching attachments
+2026-12-22T07:11:56.6433260Z 
+2026-12-22T07:11:56.6433410Z Exported 1 attachment for: RecognizeUITests/testNoMatchShowsRetry():
+2026-12-22T07:11:56.6433980Z File: 88C51FB2-44CD-4317-AA57-0E726F6393E0.png, suggested name: "识曲-无匹配_0_DD6F527C-27D5-481E-BAB8-2FDD0A9E6EAB.png"
+2026-12-22T07:11:56.6434340Z 
+2026-12-22T07:11:56.6434540Z Exported 1 attachment for: RecognizeUITests/testNoPermissionShowsSettingsGuidance():
+2026-12-22T07:11:56.6435140Z File: 43C2DA64-5BB4-409C-B39B-F5403D461E18.png, suggested name: "识曲-无权限_0_5F50E5E8-337D-4225-833A-E1ED35A2B3FB.png"
+2026-12-22T07:11:56.6435490Z 
+2026-12-22T07:11:56.6435750Z Skipped export for RecognizeUITests/testOtherVersionRowQueuesOtherVersions(): no matching attachments
+2026-12-22T07:11:56.6436090Z 
+2026-12-22T07:11:56.6436340Z Skipped export for RecognizeUITests/testQuietEnvironmentShowsTooQuietCopy(): no matching attachments
+2026-12-22T07:11:56.6436680Z 
+2026-12-22T07:11:56.6436880Z Exported 1 attachment for: RecognizeUITests/testRecognizeStartsCountdownAndCancels():
+2026-12-22T07:11:56.6438050Z File: 25B1A5CB-0C0C-4B00-A18C-67D51D74F70C.png, suggested name: "识曲-聆听_0_F0EDCB5A-4668-4833-9B77-65D8A10393B9.png"
+2026-12-22T07:11:56.6439300Z 
+2026-12-22T07:11:56.6440160Z Skipped export for RecognizeUITests/testSameNameOtherSingerDoesNotAutoplay(): no matching attachments
+2026-12-22T07:11:56.6441070Z 
+2026-12-22T07:11:56.6441680Z Skipped export for SearchFocusUITests/testClearReturnsToPlaceholder(): no matching attachments
+2026-12-22T07:11:56.6442510Z 
+2026-12-22T07:11:56.6443550Z Skipped export for SearchFocusUITests/testEditingAfterResultsKeepsResultsBehindAndResubmitDismissesKeyboard(): no matching attachments
+2026-12-22T07:11:56.6444800Z 
+2026-12-22T07:11:56.6445450Z Skipped export for SearchFocusUITests/testKeyboardSurvivesEveryCharacter(): no matching attachments
+2026-12-22T07:11:56.6446340Z 
+2026-12-22T07:11:56.6447100Z Skipped export for SearchFocusUITests/testLocateButtonInResults(): no matching attachments
+2026-12-22T07:11:56.6447910Z 
+2026-12-22T07:11:56.6448570Z Skipped export for SearchFocusUITests/testScopePillsSwitchResultsAndEmpty(): no matching attachments
+2026-12-22T07:11:56.6449520Z 
+2026-12-22T07:11:56.6451250Z Skipped export for SearchFocusUITests/testSingleLatinCharacterDoesNotShowSuggestions(): no matching attachments
+2026-12-22T07:11:56.6452290Z 
+2026-12-22T07:11:56.6453000Z Skipped export for SearchFocusUITests/testSubmitShowsStatusOrFailure(): no matching attachments
+2026-12-22T07:11:56.6453840Z 
+2026-12-22T07:11:56.6454540Z Exported 2 attachments for: SettingsUITests/testAboutShowsVersionCopyrightRetentionAndDiagnostics():
+2026-12-22T07:11:56.6457190Z File: D54E3BF6-2915-4926-AFEF-35B9EF4D6B8A.png, suggested name: "关于页_0_09CA549A-0A50-4BC1-A946-0BEDE509766E.png"
+2026-12-22T07:11:56.6458100Z File: 89AFB909-1A58-448D-ABF3-9A97C1871BAA.png, suggested name: "关于-导出诊断_0_855AC1B3-DA62-4C1F-99B5-8C177B2A9ECB.png"
+2026-12-22T07:11:56.6458460Z 
+2026-12-22T07:11:56.6458770Z Exported 2 attachments for: SettingsUITests/testAppearancePersistsAcrossRelaunchAndDarkKeepsTabsReachable():
+2026-12-22T07:11:56.6459870Z File: 020E3A4D-ABD8-4FFB-9AAF-B3A01190914C.png, suggested name: "深色-设置_0_ECE3B0E2-D303-42FB-B445-B939AA260190.png"
+2026-12-22T07:11:56.6460570Z File: 0E00B060-5F2A-4D05-8007-A149A1418B34.png, suggested name: "设置-深色_0_5CF0CB2C-FFFC-47DE-8801-BA0B364675F6.png"
+2026-12-22T07:11:56.6460910Z 
+2026-12-22T07:11:56.6461090Z Exported 1 attachment for: SettingsUITests/testDataClearActionsZeroCounts():
+2026-12-22T07:11:56.6461690Z File: 7EE3B94B-8208-4926-B653-B27D06B1A596.png, suggested name: "设置-数据已清空_0_40ED121D-57B1-419D-A4BC-FA53A7B7F614.png"
+2026-12-22T07:11:56.6462040Z 
+2026-12-22T07:11:56.6463050Z Skipped export for SettingsUITests/testDownloadAndRecognizeSettingsPersistAcrossRelaunch(): no matching attachments
+2026-12-22T07:11:56.6463490Z 
+2026-12-22T07:11:56.6463740Z Exported 3 attachments for: SettingsUITests/testHeartbeatFamiliaritySliderAndDislikeCount():
+2026-12-22T07:11:56.6464620Z File: 9969F134-DE0B-4F78-9ADC-757B30703275.png, suggested name: "设置-心动-计数与恢复_0_AE8D1C54-7249-44D5-B936-185A60E91DC3.png"
+2026-12-22T07:11:56.6465340Z File: AC761F4A-6364-41A0-94E6-9998F41E501F.png, suggested name: "设置-心动-约2首里1首旧_0_671D1F42-BEFE-4D72-A0BE-05FB8B508964.png"
+2026-12-22T07:11:56.6466120Z File: 1D5EA155-563B-488E-99B2-B4A6FEB2B1DD.png, suggested name: "设置-心动-全是新歌_0_532C6C68-BD4C-4FF7-82FC-EF1529E21473.png"
+2026-12-22T07:11:56.6466470Z 
+2026-12-22T07:11:56.6466710Z Exported 1 attachment for: SettingsUITests/testLyricsFontPersistsAndCacheClearNeedsConfirm():
+2026-12-22T07:11:56.6467370Z File: E81B88B2-495C-4452-8FF1-3C3854F893B8.png, suggested name: "设置-清空歌词缓存确认_0_2EAB05B4-040B-47D3-800C-B12C79351D1E.png"
+2026-12-22T07:11:56.6467720Z 
+2026-12-22T07:11:56.6468020Z Skipped export for SettingsUITests/testPlaybackCacheClearNeedsConfirmAndZeroesUsage(): no matching attachments
+2026-12-22T07:11:56.6468400Z 
+2026-12-22T07:11:56.6468660Z Exported 1 attachment for: SettingsUITests/testPlaybackDiagnosticsPageShowsCountLastLaunchAndCopy():
+2026-12-22T07:11:56.6469710Z File: 77AA93C8-386D-416D-9585-F7F4D15E7C38.png, suggested name: "播放诊断页_0_5E614B20-E22F-4E76-B7F6-160114C88BF9.png"
+2026-12-22T07:11:56.6470070Z 
+2026-12-22T07:11:56.6470320Z Exported 1 attachment for: SettingsUITests/testPlaylistImportEntryShowsCountAndOpensScreen():
+2026-12-22T07:11:56.6470990Z File: CF29F495-59C3-4B5F-8B33-64F9B8A8FB7D.png, suggested name: "设置-导入歌单-已导入_0_A7559A1C-C8C3-4ECF-ABF3-7C1311ABB7E9.png"
+2026-12-22T07:11:56.6471350Z 
+2026-12-22T07:11:56.6471660Z Exported 3 attachments for: SettingsUITests/testPlaylistImportScreenImportsLinkShowsTruncationFailureAndClears():
+2026-12-22T07:11:56.6472390Z File: 5056B861-C48E-4F1C-BA46-50B8F2F20F06.png, suggested name: "设置-导入歌单-已清空_0_9305EA14-647E-4DA4-A5D9-C363AB68E071.png"
+2026-12-22T07:11:56.6473080Z File: EEB363DF-49B2-49D6-85C9-BCFF09BDD59C.png, suggested name: "设置-导入歌单-失败不落盘_0_09E6C723-9E6B-4D22-BD93-242FDF7A7527.png"
+2026-12-22T07:11:56.6473770Z File: 1C8A2453-1749-4E6F-B5A5-85A2E7CAF562.png, suggested name: "设置-导入歌单-截断成功_0_93A70A13-95EC-48B2-8775-F99ABFA48ABC.png"
+2026-12-22T07:11:56.6474120Z 
+2026-12-22T07:11:56.6474350Z Exported 1 attachment for: SettingsUITests/testSaveLocationOpensSharedSheetAndCloses():
+2026-12-22T07:11:56.6475320Z File: 8F8B0E8C-01BC-42D0-8DC5-1190A051E706.png, suggested name: "设置-保存位置弹层_0_69D89E15-1E2E-4A95-89A1-7429F19D458D.png"
+2026-12-22T07:11:56.6475660Z 
+2026-12-22T07:11:56.6475900Z Exported 1 attachment for: SettingsUITests/testSettingsShowsElevenGroupsAndNoRetiredEntries():
+2026-12-22T07:11:56.6476540Z File: 3193FEA3-0EA4-4793-95D7-82654FCB82BC.png, suggested name: "设置页-底部_0_BAB28FE2-7D41-4522-AEB0-E76AAB035E18.png"
+2026-12-22T07:11:56.6476890Z 
+2026-12-22T07:11:56.6477090Z Exported 1 attachment for: SettingsUITests/testStorageBackupReadbackAndExportNote():
+2026-12-22T07:11:56.6477710Z File: 9FEE8E53-B41B-4174-A426-9D2D9380D226.png, suggested name: "设置-导出收藏数据_0_985C9DD1-92B6-48E6-A7D5-6E49794837C5.png"
+2026-12-22T07:11:56.6478060Z 
+2026-12-22T07:11:56.6478250Z Exported 1 attachment for: SleepUITests/testBuiltInPresetApplyCustomSaveDelete():
+2026-12-22T07:11:56.6479100Z File: D17AD30E-EE68-47CD-93BB-D3EAAFF87FDA.png, suggested name: "助眠-组合_0_62F05E89-670D-4276-BA8C-BD83BDD589D9.png"
+2026-12-22T07:11:56.6479460Z 
+2026-12-22T07:11:56.6479650Z Exported 1 attachment for: SleepUITests/testCustomPresetPersistsAcrossRelaunch():
+2026-12-22T07:11:56.6480270Z File: CC500933-3E3E-4B6E-BDE0-1BC1381E1F3B.png, suggested name: "助眠-组合-重启保留_0_ACA393AB-FDB9-43D1-85FA-FB96265B7C92.png"
+2026-12-22T07:11:56.6480630Z 
+2026-12-22T07:11:56.6480890Z Exported 1 attachment for: SleepUITests/testDownloadCategoryCacheUsageAndRemoveAll():
+2026-12-22T07:11:56.6481510Z File: 94A1AFAA-F1B5-43F9-A8AD-E14522E664FC.png, suggested name: "助眠-下载_0_CB984D03-86ED-4D46-B933-1CF0D38F605E.png"
+2026-12-22T07:11:56.6481860Z 
+2026-12-22T07:11:56.6482050Z Exported 1 attachment for: SleepUITests/testLeaveReturnRetainsMixAndPauseResume():
+2026-12-22T07:11:56.6486370Z File: 53E341D2-EE0A-45B7-AA1A-74F1353BE654.png, suggested name: "助眠-保留_0_4C485AC8-BA11-45A0-9E91-42903AE415EA.png"
+2026-12-22T07:11:56.6486710Z 
+2026-12-22T07:11:56.6488050Z Exported 2 attachments for: SleepUITests/testMiniPlayerHiddenOnSleepAndRestored():
+2026-12-22T07:11:56.6490480Z File: DDE36E14-D18F-4502-B293-65480705ADAF.png, suggested name: "助眠-迷你条恢复_0_A594BF02-B5D8-48E2-90B4-FAB926A34054.png"
+2026-12-22T07:11:56.6492600Z File: 7AB931FB-06FE-490A-97DE-81814EE41266.png, suggested name: "助眠-迷你条隐藏_0_D7A5A27F-735A-4832-A74B-361F284A12D8.png"
+2026-12-22T07:11:56.6493550Z 
+2026-12-22T07:11:56.6494200Z Exported 1 attachment for: SleepUITests/testOfflineUndownloadedNoticeAndDownloadedStillPlays():
+2026-12-22T07:11:56.6495990Z File: BFA82869-6CB5-49E5-B2FC-0F56FDF93F33.png, suggested name: "助眠-离线_0_7EC9DFBC-490B-4D29-953C-DDF016DFAFA0.png"
+2026-12-22T07:11:56.6496920Z 
+2026-12-22T07:11:56.6497680Z Exported 2 attachments for: SleepUITests/testPrefetchOnEntryAndCategorySwitchWarmsCacheWithoutDownloads():
+2026-12-22T07:11:56.6499570Z File: ED3A3D4E-0184-4B68-BCEC-FE9C2D72187C.png, suggested name: "助眠-预热命中_0_FAF5267F-434A-489A-BAB8-659E2DE43D8E.png"
+2026-12-22T07:11:56.6502100Z File: A29E6242-7EF5-4F9C-ACE5-F32667DE1E33.png, suggested name: "助眠-进页预热_0_7A32842F-7C12-41CC-94B5-C1D8B7CFA4C6.png"
+2026-12-22T07:11:56.6504520Z 
+2026-12-22T07:11:56.6504920Z Exported 1 attachment for: SleepUITests/testPreparingShowsLoadingCopyAndAccessibilityThenPlaying():
+2026-12-22T07:11:56.6505720Z File: 6960E29B-D101-4AA5-889A-0DC3097350C9.png, suggested name: "助眠-加载中_0_476FA55C-892E-4B2A-9438-498BF368A828.png"
+2026-12-22T07:11:56.6506060Z 
+2026-12-22T07:11:56.6506280Z Exported 2 attachments for: SleepUITests/testSidebarEntryOpensSleepWithoutPlaceholder():
+2026-12-22T07:11:56.6508760Z File: 741E2D5E-4498-40CC-B303-09449FC71B32.png, suggested name: "助眠-入口_0_EC4FD948-7E12-4CB1-8246-338CCD9972C5.png"
+2026-12-22T07:11:56.6510640Z File: A70066FA-6694-45E4-A89B-9B675568637B.png, suggested name: "助眠-侧栏_0_79D900A4-A9BA-4614-BA18-8FF22DACD427.png"
+2026-12-22T07:11:56.6511550Z 
+2026-12-22T07:11:56.6511990Z Exported 1 attachment for: SleepUITests/testSingleDownloadDeleteInSheet():
+2026-12-22T07:11:56.6513730Z File: CB19ADD6-6AE6-4904-B44A-36D1F188DA81.png, suggested name: "助眠-下载-sheet_0_9EEF6D14-5E4F-4974-ADAF-73A76F4CA729.png"
+2026-12-22T07:11:56.6514190Z 
+2026-12-22T07:11:56.6514430Z Exported 1 attachment for: SleepUITests/testSleepPausesMusicAndMusicStopsSleep():
+2026-12-22T07:11:56.6515110Z File: B8433D8B-C324-454A-8044-988E0F4A5CD2.png, suggested name: "助眠-互斥_0_8FE7FE9F-F9E5-482F-8D6E-B9F6BF889E96.png"
+2026-12-22T07:11:56.6515480Z 
+2026-12-22T07:11:56.6515690Z Exported 2 attachments for: SleepUITests/testSourceFailureAndDownloadFailureNotice():
+2026-12-22T07:11:56.6516350Z File: EF9FBD0D-DF5D-404E-92D5-0B9976D46847.png, suggested name: "助眠-下载失败_0_67CF91D4-73B6-42E5-B4F5-28BA3DA30669.png"
+2026-12-22T07:11:56.6517320Z File: 69080636-8DCB-4E0E-B94F-49716A64B8F3.png, suggested name: "助眠-源失败_0_291DCCA8-4C98-46D7-B06A-0C107A61DCDC.png"
+2026-12-22T07:11:56.6517710Z 
+2026-12-22T07:11:56.6517920Z Exported 1 attachment for: SleepUITests/testThreeLayersMixBarAndPerLayerVolume():
+2026-12-22T07:11:56.6519080Z File: 97D3BE99-6218-4835-88C1-D37CC60A566B.png, suggested name: "助眠-三层_0_5C71A3C0-FF06-47B1-84BD-7441BD239942.png"
+2026-12-22T07:11:56.6519500Z 
+2026-12-22T07:11:56.6519730Z Exported 1 attachment for: SleepUITests/testTimerDialogChoicesCustomValidationAndCancel():
+2026-12-22T07:11:56.6520850Z File: F640F800-4354-4915-AC76-70DDF8F1E3F6.png, suggested name: "助眠-定时_0_DD29AA70-7ACA-44B3-BCE9-F44D6D83E548.png"
+2026-12-22T07:11:56.6521210Z 
+2026-12-22T07:11:56.6521500Z Skipped export for SplashUITests/testColdStartPlayerDeepLinkWaitsForSplash(): no matching attachments
+2026-12-22T07:11:56.6521860Z 
+2026-12-22T07:11:56.6522130Z Skipped export for SplashUITests/testSkipSplashEnvironmentGoesStraightToHome(): no matching attachments
+2026-12-22T07:11:56.6522560Z 
+2026-12-22T07:11:56.6522730Z Exported 1 attachment for: SplashUITests/testSplashHoldsUntilTapped():
+2026-12-22T07:11:56.6523600Z File: ABE8BA36-C12E-433B-B487-F02D292E0DC8.png, suggested name: "开屏_0_6B4431A3-0531-4BBE-B5BF-68876DFBB6C7.png"
+2026-12-22T07:11:56.6524420Z 
+2026-12-22T07:11:56.6524640Z Exported 1 attachment for: SystemSurfaceUITests/testOpenArtistOpensSearchWithResults():
+2026-12-22T07:11:56.6525550Z File: 10A21239-3E07-4B38-B3B0-3F75AD244AF6.png, suggested name: "系统面-歌手搜索_0_169ACE44-6894-4A7D-B727-F8BA775B453A.png"
+2026-12-22T07:11:56.6525910Z 
+2026-12-22T07:11:56.6527100Z Exported 1 attachment for: SystemSurfaceUITests/testOpenDownloadsIntentLandsOnDownloads():
+2026-12-22T07:11:56.6527860Z File: B9ABAAFA-4B7A-4DEF-87DD-CA25764619BA.png, suggested name: "系统面-下载Intent_0_A1473190-F514-4CF5-9DE5-60347E1B9137.png"
+2026-12-22T07:11:56.6528230Z 
+2026-12-22T07:11:56.6528440Z Exported 1 attachment for: SystemSurfaceUITests/testPlayFavoritesIntentPlaysFavorites():
+2026-12-22T07:11:56.6529390Z File: 3B594E0F-7379-4348-ADF0-53E5BD114453.png, suggested name: "系统面-收藏Intent_0_040A7F3E-1918-4ECA-B450-49B7040BC63D.png"
+2026-12-22T07:11:56.6529800Z 
+2026-12-22T07:11:56.6530180Z Exported 1 attachment for: SystemSurfaceUITests/testRecognizeIntentStartsListening():
+2026-12-22T07:11:56.6531180Z File: 3129D242-75CA-48BC-B47F-0C41CF58036F.png, suggested name: "系统面-识曲Intent_0_2F6C7CD9-BE43-447B-BC2E-455A0E993B80.png"
+2026-12-22T07:11:56.6532870Z 
+2026-12-22T07:11:56.6533670Z Exported 1 attachment for: SystemSurfaceUITests/testSearchIntentOpensSearchWithKeywordAndResults():
+2026-12-22T07:11:56.6537170Z File: B56A3648-6254-4FEA-B4DB-DB560D8EB418.png, suggested name: "系统面-搜索Intent_0_CC9ED04D-7487-492D-A8CE-11529D6FD7F9.png"
+2026-12-22T07:11:56.6537580Z 
+2026-12-22T07:11:56.6537780Z Exported 1 attachment for: SystemSurfaceUITests/testShareEntryExistsInMoreMenu():
+2026-12-22T07:11:56.6538420Z File: 96890B16-9FD9-4387-A4F4-3CD2B1165BAF.png, suggested name: "系统面-分享入口_0_72B33E8A-3372-4853-AAF9-8D6F9A3CF8C2.png"
+2026-12-22T07:11:56.6538760Z 
+2026-12-22T07:11:56.6539010Z Exported 1 attachment for: SystemSurfaceUITests/testUnknownDeepLinkShowsNoticeAndStaysDiscover():
+2026-12-22T07:11:56.6539770Z File: 038C1CAB-7C7A-436D-96AF-0E6B7780F23A.png, suggested name: "系统面-深链未知_0_83FA4AB7-03DD-4575-8258-F1CE1719C388.png"
+2026-12-22T07:11:56.6540480Z 
+2026-12-22T07:11:56.6541410Z Exported 1 attachment for: SystemSurfaceUITests/testWidgetDeepLinkOpensDiscover():
+2026-12-22T07:11:56.6542440Z File: A6253ED1-EE64-4B5A-A6A2-E0434709E4E8.png, suggested name: "系统面-深链发现_0_44365374-CD7F-4B48-85B6-292FAD265F61.png"
+2026-12-22T07:11:56.6542810Z 
+2026-12-22T07:11:56.6543200Z Skipped export for TuningUITests/testTuningPanelAdjustsSavesAndPersistsAcrossRelaunch(): no matching attachments
+2026-12-22T07:11:56.6543870Z 
+2026-12-22T07:11:56.6545540Z Generated manifest file with attachment details: /Users/runner/work/JZ-private-music-/JZ-private-music-/evidence-v3-shots/xc/manifest.json
+2026-12-22T07:12:04.5280900Z shot evidence-v3-shots/discover/banner-rotation.png
+2026-12-22T07:12:04.5282230Z shot evidence-v3-shots/discover/banner-netease-detail.png
+2026-12-22T07:12:04.5283360Z shot evidence-v3-shots/discover/bilibili-identity-queue.png
+2026-12-22T07:12:04.5284340Z shot evidence-v3-shots/discover/bilibili-period-185.png
+2026-12-22T07:12:04.5285300Z shot evidence-v3-shots/discover/bilibili-unresolved-seed.png
+2026-12-22T07:12:04.5286240Z shot evidence-v3-shots/discover/cached-first-frame.png
+2026-12-22T07:12:04.5287310Z shot evidence-v3-shots/discover/dark-s2.png
+2026-12-22T07:12:04.5288030Z shot evidence-v3-shots/discover/modules-order.png
+2026-12-22T07:12:04.5288920Z shot evidence-v3-shots/discover/netease-hot-retry.png
+2026-12-22T07:12:04.5289850Z shot evidence-v3-shots/discover/netease-hot-search.png
+2026-12-22T07:12:04.5290760Z shot evidence-v3-shots/discover/netease-playlist-detail.png
+2026-12-22T07:12:04.5291820Z shot evidence-v3-shots/discover/square-netease-source.png
+2026-12-22T07:12:04.5292720Z shot evidence-v3-shots/discover/netease-subrow-retry.png
+2026-12-22T07:12:04.5293750Z shot evidence-v3-shots/discover/offline-failure-rows.png
+2026-12-22T07:12:04.5294610Z shot evidence-v3-shots/discover/stale-content.png
+2026-12-22T07:12:04.5295420Z shot evidence-v3-shots/heartbeat/cold-start-reason.png
+2026-12-22T07:12:04.5296540Z shot evidence-v3-shots/heartbeat/settings-count-0.png
+2026-12-22T07:12:04.5297710Z shot evidence-v3-shots/heartbeat/settings-count-2.png
+2026-12-22T07:12:04.5298630Z shot evidence-v3-shots/heartbeat/dislike-twice.png
+2026-12-22T07:12:04.5299510Z shot evidence-v3-shots/heartbeat/more-menu-dislike.png
+2026-12-22T07:12:04.5301030Z shot evidence-v3-shots/heartbeat/reason-second.png
+2026-12-22T07:12:04.5301930Z shot evidence-v3-shots/heartbeat/tail-stop.png
+2026-12-22T07:12:04.5302910Z shot evidence-v3-shots/heartbeat/plan-failure-notice.png
+2026-12-22T07:12:04.5303810Z shot evidence-v3-shots/heartbeat/queue-upcoming.png
+2026-12-22T07:12:04.5304670Z shot evidence-v3-shots/heartbeat/upcoming-after-remove.png
+2026-12-22T07:12:04.5308950Z shot evidence-v3-shots/heartbeat/upcoming-before-remove.png
+2026-12-22T07:12:04.5309380Z shot evidence-v3-shots/heartbeat/reason-first.png
+2026-12-22T07:12:04.5309760Z shot evidence-v3-shots/heartbeat/mode-switch.png
+2026-12-22T07:12:04.5310060Z shot evidence-v3-shots/player-cover.png
+2026-12-22T07:12:04.5314580Z shot evidence-v3-shots/player-lyrics.png
+2026-12-22T07:12:04.5316230Z shot evidence-v3-shots/player-lyrics.png
+2026-12-22T07:12:04.5329780Z shot evidence-v3-shots/recognize/history.png
+2026-12-22T07:12:04.5330170Z shot evidence-v3-shots/recognize/versions.png
+2026-12-22T07:12:04.5330520Z shot evidence-v3-shots/recognize/result.png
+2026-12-22T07:12:04.5330860Z shot evidence-v3-shots/recognize/no-match.png
+2026-12-22T07:12:04.5331170Z shot evidence-v3-shots/recognize/no-permission.png
+2026-12-22T07:12:04.5331560Z shot evidence-v3-shots/recognize/listening.png
+2026-12-22T07:12:04.5331800Z shot evidence-v3-shots/system/about.png
+2026-12-22T07:12:04.5332130Z shot evidence-v3-shots/system/about-export.png
+2026-12-22T07:12:04.5332520Z shot evidence-v3-shots/heartbeat/settings-count-restore.png
+2026-12-22T07:12:04.5332900Z shot evidence-v3-shots/heartbeat/settings-familiarity-old.png
+2026-12-22T07:12:04.5333330Z shot evidence-v3-shots/heartbeat/settings-familiarity-new.png
+2026-12-22T07:12:04.5334690Z shot evidence-v3-shots/sleep/presets.png
+2026-12-22T07:12:04.5342390Z shot evidence-v3-shots/sleep/presets.png
+2026-12-22T07:12:04.5348600Z shot evidence-v3-shots/sleep/presets-relaunch.png
+2026-12-22T07:12:04.5349000Z shot evidence-v3-shots/sleep/downloads.png
+2026-12-22T07:12:04.5350060Z shot evidence-v3-shots/sleep/retained.png
+2026-12-22T07:12:04.5350460Z shot evidence-v3-shots/sleep/mini-restored.png
+2026-12-22T07:12:04.5351560Z shot evidence-v3-shots/sleep/mini-hidden.png
+2026-12-22T07:12:04.5353450Z shot evidence-v3-shots/sleep/offline.png
+2026-12-22T07:12:04.5354590Z shot evidence-v3-shots/sleep/entry.png
+2026-12-22T07:12:04.5355580Z shot evidence-v3-shots/sleep/sidebar.png
+2026-12-22T07:12:04.5356850Z shot evidence-v3-shots/sleep/downloads.png
+2026-12-22T07:12:04.5360750Z shot evidence-v3-shots/sleep/download-sheet.png
+2026-12-22T07:12:04.5361860Z shot evidence-v3-shots/sleep/mutex.png
+2026-12-22T07:12:04.5365170Z shot evidence-v3-shots/sleep/downloads.png
+2026-12-22T07:12:04.5366200Z shot evidence-v3-shots/sleep/download-failure.png
+2026-12-22T07:12:04.5462190Z shot evidence-v3-shots/sleep/source-failure.png
+2026-12-22T07:12:04.5462860Z shot evidence-v3-shots/sleep/three-layers.png
+2026-12-22T07:12:04.5463180Z shot evidence-v3-shots/sleep/timer.png
+2026-12-22T07:12:04.5463400Z shot evidence-v3-shots/launch/splash.png
+2026-12-22T07:12:04.5463760Z shot evidence-v3-shots/system/artist-search.png
+2026-12-22T07:12:04.5464080Z shot evidence-v3-shots/system/intent-downloads.png
+2026-12-22T07:12:04.5464580Z shot evidence-v3-shots/system/intent-favorites.png
+2026-12-22T07:12:04.5464940Z shot evidence-v3-shots/system/intent-recognize.png
+2026-12-22T07:12:04.5465370Z shot evidence-v3-shots/system/intent-search.png
+2026-12-22T07:12:04.5465690Z shot evidence-v3-shots/system/share-entry.png
+2026-12-22T07:12:04.5466280Z shot evidence-v3-shots/system/deeplink-unknown.png
+2026-12-22T07:12:04.5466690Z shot evidence-v3-shots/system/deeplink-discover.png
+2026-12-22T07:12:04.5466980Z exported=69
+2026-12-22T07:12:04.5758980Z ##[group]Run actions/upload-artifact@v4
+2026-12-22T07:12:04.5759300Z with:
+2026-12-22T07:12:04.5759610Z   name: v3-simulator-evidence
+2026-12-22T07:12:04.5759970Z   path: evidence-v3-shots/
+build/v3-sim-build.log
+build/v3-uitest.log
+build/a1-*.log
+
+2026-12-22T07:12:04.5760370Z   if-no-files-found: warn
+2026-12-22T07:12:04.5760540Z   retention-days: 30
+2026-12-22T07:12:04.5760800Z   compression-level: 6
+2026-12-22T07:12:04.5760960Z   overwrite: false
+2026-12-22T07:12:04.5761120Z   include-hidden-files: false
+2026-12-22T07:12:04.5761340Z env:
+2026-12-22T07:12:04.5761480Z   DEV: 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+2026-12-22T07:12:04.5761680Z ##[endgroup]
+2026-12-22T07:12:05.0896060Z (node:97861) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-22T07:12:05.0897680Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-22T07:12:05.1089050Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-22T07:12:05.1090150Z The least common ancestor is /Users/runner/work/JZ-private-music-/JZ-private-music-. This will be the root directory of the artifact
+2026-12-22T07:12:05.1091160Z With the provided path, there will be 73 files uploaded
+2026-12-22T07:12:05.1091630Z Artifact name is valid!
+2026-12-22T07:12:05.1091940Z Root directory input is valid!
+2026-12-22T07:12:05.4292630Z Beginning upload of artifact content to blob storage
+2026-12-22T07:12:05.7125300Z (node:97861) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-22T07:12:05.9570360Z Uploaded bytes 8388608
+2026-12-22T07:12:06.3307510Z Uploaded bytes 16777216
+2026-12-22T07:12:06.4708360Z Uploaded bytes 20085898
+2026-12-22T07:12:06.4857790Z Finished uploading artifact content to blob storage!
+2026-12-22T07:12:06.4859410Z SHA256 digest of uploaded artifact zip is 453767c1fd21a0a076b9eb54d2f1b26da7ceee86e7b7bc20a980ec27409726b5
+2026-12-22T07:12:06.4861090Z Finalizing artifact upload
+2026-12-22T07:12:06.8382380Z Artifact v3-simulator-evidence.zip successfully finalized. Artifact ID 17520064614
+2026-12-22T07:12:06.8384130Z Artifact v3-simulator-evidence has been successfully uploaded! Final size is 20085898 bytes. Artifact ID is 17520064614
+2026-12-22T07:12:06.8402350Z Artifact download URL: https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/50977384329/artifacts/17520064614
+2026-12-22T07:12:06.8774760Z Post job cleanup.
+2026-12-22T07:12:06.9714920Z [command]/opt/homebrew/bin/git version
+2026-12-22T07:12:07.0119170Z git version 2.56.1
+2026-12-22T07:12:07.0372880Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/038596cf-349d-4655-a948-c9e932924804/.gitconfig'
+2026-12-22T07:12:07.0373580Z Temporarily overriding HOME='/Users/runner/work/_temp/038596cf-349d-4655-a948-c9e932924804' before making global git config changes
+2026-12-22T07:12:07.0374310Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T07:12:07.0374980Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-22T07:12:07.0508680Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T07:12:07.0599180Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T07:12:07.2255420Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T07:12:07.2326150Z http.https://github.com/.extraheader
+2026-12-22T07:12:07.2332740Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-22T07:12:07.2416690Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T07:12:07.3765380Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T07:12:07.3834370Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T07:12:07.5144610Z Cleaning up orphan processes
+2026-12-22T07:12:09.7360710Z Terminate orphan process: pid (17511) (DTServiceHub)
+2026-12-22T07:12:14.1747060Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

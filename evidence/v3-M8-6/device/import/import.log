@@ -1,0 +1,630 @@
+11-21 13:31:20 browser: 文件 › JZ 音乐 → 1 个条目
+11-21 13:31:24 browser: 文件 › JZ 音乐 → 1 个条目
+11-21 13:31:33 picker: 请求打开系统选择器
+11-21 13:31:33 picker: 顶层 VC = PresentationHostingController<AnyView>
+11-21 13:31:34 picker: 已呈现（等系统回调）
+11-21 13:31:41 picker: 回调 1 个 → eddiekwon - 半心虹.flac
+11-21 13:31:41 picker: 收到 1 个 → 交给导入流程
+11-21 13:31:41 import: 开始，收到 1 个选中项
+11-21 13:31:42 import: 结束 → 导入 1 首
+11-21 13:31:59 browser: 文件 › JZ 音乐 → 1 个条目
+11-21 13:32:00 picker: 请求打开系统选择器
+11-21 13:32:00 picker: 顶层 VC = PresentationHostingController<AnyView>
+11-21 13:32:01 picker: 已呈现（等系统回调）
+11-21 13:32:44 picker: 回调 667 个 → LiSA - 炎.flac、When You're Gone - Avril Lavigne.flac、周杰伦 - 哪里都是你.flac
+11-21 13:32:44 picker: 收到 667 个 → 交给导入流程
+11-21 13:32:44 import: 开始，收到 667 个选中项
+11-21 13:33:02 import: 不支持 · FlyVerifySDKDataList.sqlite
+11-21 13:33:17 import: 不支持 · SMSSDKDataList.sqlite
+11-21 13:33:43 import: 复制失败 · Backstreet Boys - No Place.flac · 未能打开文件“Backstreet Boys - No Place.flac”，因为它不存在。
+11-21 13:33:43 import: 读不出元数据/时长 · 林俊杰 - 交换余生.flac
+11-21 13:33:44 import: 读不出元数据/时长 · Justin Bieber Jaden - Never Say Never.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 魏爱梓欣-锁 (R&B女声版).flac
+11-21 13:33:44 import: 读不出元数据/时长 · Taylor Swift - You Belong With Me.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 郁可唯 - 像小时候一样.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 周杰伦 - 开不了口.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 陈默之 - 江离说.flac
+11-21 13:33:44 import: 读不出元数据/时长 · Adam Lambert - Shame.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 幾田りら - ハミング (哼唱).flac
+11-21 13:33:44 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 寂寞星球的玫瑰.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 欧阳耀莹 - 戒不掉（原声版）.flac
+11-21 13:33:44 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] 瑞葵 - A#Z.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 薛之谦 - 绅士.flac
+11-21 13:33:44 import: 读不出元数据/时长 · 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 周传雄 - 有没有一首歌会让你想起我.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 周杰伦 林迈可 - 四面楚歌.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 胡彦斌 - 你要的全拿走.flac
+11-21 13:33:45 import: 读不出元数据/时长 · CDM Project-Timber.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 林俊杰 - 我还想她.flac
+11-21 13:33:45 import: 读不出元数据/时长 · LIKE THAT-BABYMONSTER-wy_2141177511.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 徐佳莹 - 大雨将至.flac
+11-21 13:33:45 import: 读不出元数据/时长 · Vicetone&Popeska&Luciana - The New Kings.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 澤野弘之 Laco - Zero Eclipse.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 周杰伦 - 明明就.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 高瀬統也 - 13月1日.flac
+11-21 13:33:45 import: 读不出元数据/时长 · Aimer - My Sweetest One.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 精卫-30年前，50年后.flac
+11-21 13:33:45 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 喜欢你.flac
+11-21 13:33:45 import: 读不出元数据/时长 · 盛夏-毛不易-wy_569212211.flac
+11-21 13:33:46 import: 读不出元数据/时长 · SennaRin - theFLOWER.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 薛之谦 - 一半.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 周杰伦 - 超人不会飞.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 周深 - 花开忘忧.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 黄霄雲 - 光之黎明.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 林俊杰 - 只对你有感觉.flac
+11-21 13:33:46 import: 读不出元数据/时长 · DUFF - 君に贈る詩.flac
+11-21 13:33:46 import: 读不出元数据/时长 · MACO 鷲尾伶菜 - Dear My Friend.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 许嵩 - 如约而至.flac
+11-21 13:33:46 import: 读不出元数据/时长 · YOASOBI - 夜に駆ける (向夜晚奔去).flac
+11-21 13:33:46 import: 读不出元数据/时长 · 张杰 - 三生三世.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 周杰伦 - 说走就走.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 夯爆了！《淘金小镇》英文版，周杰伦喜欢old town road于是让Billy Ray Cyrus和Lil Nas X来唱纯正乡村陷阱 - Converted with FlexClip.mp3
+11-21 13:33:46 import: 读不出元数据/时长 · Avril Lavigne - Bite Me.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 林俊杰 - 不死之身.flac
+11-21 13:33:46 import: 读不出元数据/时长 · HACHI - Twilight Line.flac
+11-21 13:33:46 import: 读不出元数据/时长 · 司南 - 南风说.flac
+11-21 13:33:47 import: 读不出元数据/时长 · Starfield - Light of the World.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 杨胖雨 yihuik苡慧 - 我不要一直想你.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 周杰伦 - 搁浅.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 【SUNO V5】在加纳共和国离婚-黑人福音Soul版 - Converted with FlexClip.mp3
+11-21 13:33:47 import: 读不出元数据/时长 · 周深 - 小美满.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 黄霄雲 - 说谎动物.flac
+11-21 13:33:47 import: 读不出元数据/时长 · F.I.R.飞儿乐团 - 月牙湾.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 毛不易 - 无名的人.flac
+11-21 13:33:47 import: 读不出元数据/时长 · One Direction - What Makes You Beautiful.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 薛之谦 - 方圆几里.flac
+11-21 13:33:47 import: 读不出元数据/时长 · YOASOBI - ハルジオン (春紫菀).flac
+11-21 13:33:47 import: 读不出元数据/时长 · 张杰-着魔.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 周杰伦 - 我的地盘.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 黑屋乐队 - 习惯.flac
+11-21 13:33:47 import: 读不出元数据/时长 · Backstreet Boys - As Long As You Love Me.flac
+11-21 13:33:47 import: 读不出元数据/时长 · 林俊杰 - 黑武士.flac
+11-21 13:33:48 import: 读不出元数据/时长 · Justin Bieber - Love Me.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 王菲 - 如愿.flac
+11-21 13:33:48 import: 读不出元数据/时长 · Taylor Swift - Red.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 银临 司南 - 天和山雨雪.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 周杰伦 - 简单爱.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 白挺 熊出没 - 你从未离去.flac
+11-21 13:33:48 import: 读不出元数据/时长 · Adam Lambert - No Boundaries.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 辉星 - Insomnia (失眠症) (불면증).flac
+11-21 13:33:48 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 多远都要在一起.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 木吟风 鱼小五 - 美丽的神话 (r&b).flac
+11-21 13:33:48 import: 读不出元数据/时长 · Rock n Roll - Avril Lavigne.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 薛之谦 - 念.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 숀 - Way Back Home.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 周传雄 - 蓝色土耳其.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 周杰伦 - 园游会.flac
+11-21 13:33:48 import: 读不出元数据/时长 · 胡夏 - 一定有人爱着你.flac
+11-21 13:33:48 import: 读不出元数据/时长 · BIGBANG - 하루하루 (一天一天).flac
+11-21 13:33:49 import: 读不出元数据/时长 · 林俊杰 - 那些你很冒险的梦.flac
+11-21 13:33:49 import: 读不出元数据/时长 · LBI利比 - 小城夏天.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 消愁-毛不易-wy_569200213.flac
+11-21 13:33:49 import: 读不出元数据/时长 · UrbanMonk-圣山.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 澤野弘之 Aimee Blackschleger - Release My Soul.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 周杰伦 - 美人鱼.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 杜宣达 - 忘记时间.flac
+11-21 13:33:49 import: 读不出元数据/时长 · Aimer - 星屑ビーナス.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 江越 - 有一种爱叫做放手 (R&B).mp3
+11-21 13:33:49 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 天空没有极限.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 秦基博 - Rain.flac
+11-21 13:33:49 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] Tielle R!N#Gemie - gravityWall.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 薛之谦 - 像风一样.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 周杰伦 - 半岛铁盒.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 周深 - 光亮.flac
+11-21 13:33:49 import: 读不出元数据/时长 · 黄霄雲 - 带我去很远地方.flac
+11-21 13:33:49 import: 读不出元数据/时长 · Dan + Shay Justin Bieber - 10,000 Hours.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 林俊杰 - 一千年以后.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 徐佳莹 - 一样的月光.flac
+11-21 13:33:50 import: 读不出元数据/时长 · YOASOBI - 群青.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 张杰 - 逆战.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 周杰伦 - 时光机.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 国王与乞丐-华晨宇 & 杨宗纬-wy_32835565.flac
+11-21 13:33:50 import: 读不出元数据/时长 · All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac
+11-21 13:33:50 import: 读不出元数据/时长 · 林俊杰 - 爱笑的眼睛.flac
+11-21 13:33:50 import: 读不出元数据/时长 · G.E.M.邓紫棋 - 来自天堂的魔鬼.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 司南 - 到此一游.flac
+11-21 13:33:50 import: 读不出元数据/时长 · Sia - Unstoppable.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 颜人中 - 慢慢.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 周杰伦 - 反方向的钟.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 【SUNO V5】庞麦郎-我的滑板鞋-黑人福音R&B - Converted with FlexClip.mp3
+11-21 13:33:50 import: 读不出元数据/时长 · 周深 - 若梦.flac
+11-21 13:33:50 import: 读不出元数据/时长 · 黄霄雲 - 梦返.flac
+11-21 13:33:50 import: 读不出元数据/时长 · F.I.R.飞儿乐团 - 你的微笑.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 卢卢快闭嘴-心之火.flac
+11-21 13:33:51 import: 读不出元数据/时长 · My Songs Know What You Did In The Dark (Light Em Up)-Fall Out Boy-wy_26199446.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 薛之谦 - 初学者.flac
+11-21 13:33:51 import: 读不出元数据/时长 · YOASOBI - アドベンチャー (冒险).flac
+11-21 13:33:51 import: 读不出元数据/时长 · 张杰 - 这，就是爱.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 周杰伦 - 听妈妈的话.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 黑屋乐队 - 所以遇见你.flac
+11-21 13:33:51 import: 读不出元数据/时长 · Avril Lavigne - Smile.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 林俊杰 - 关键词.flac
+11-21 13:33:51 import: 读不出元数据/时长 · Innocence - Avril Lavigne.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 司南 流浪的蛙蛙 - 瞬息.flac
+11-21 13:33:51 import: 读不出元数据/时长 · Taylor Swift - Cruel Summer.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 银临 - 泸沽寻梦.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 周杰伦 - 黄金甲.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 阿YueYue 刘兆宇 - 冬眠.flac
+11-21 13:33:51 import: 读不出元数据/时长 · Adam Lambert - Aftermath.flac
+11-21 13:33:51 import: 读不出元数据/时长 · 黄霄雲 - 重返地球.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 米津玄師 - LOSER.flac
+11-21 13:33:52 import: 读不出元数据/时长 · Parmalee - Take My Name.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 薛之谦 - 木偶人.flac
+11-21 13:33:52 import: 不支持 · FVSDKVerifySDKDataList.sqlite
+11-21 13:33:52 import: 读不出元数据/时长 · 나비소녀 (Don't Go)-EXO.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 周传雄 - 黄昏.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 周杰伦 - 夜曲.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 胡夏 - 同桌的你.mp3
+11-21 13:33:52 import: 读不出元数据/时长 · BIGBANG - FANTASTIC BABY.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 林俊杰 - 美人鱼.flac
+11-21 13:33:52 import: 读不出元数据/时长 · Kelly Clarkson - Catch My Breath.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 夏日入侵企画 - 极恶都市.flac
+11-21 13:33:52 import: 读不出元数据/时长 · The Phoenix-Fall Out Boy-wy_26199445.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 澤野弘之 - Call of Silence.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 周杰伦 - 浪漫手机.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 戴羽彤 - 童话镇.flac
+11-21 13:33:52 import: 读不出元数据/时长 · Aimer - 花びらたちのマーチ.flac
+11-21 13:33:52 import: 读不出元数据/时长 · 加木-主 动.flac
+11-21 13:33:53 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 你不是真正的快乐.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 平凡的一天-毛不易-wy_569214247.flac
+11-21 13:33:53 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] Anly - Tranquility.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 薛之谦 - 违背的青春.flac
+11-21 13:33:53 import: 读不出元数据/时长 · ベテルギウス-DK-wy_2060995342.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 周杰伦 - 安静.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 周深 - 璀璨冒险人.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 黄霄雲 - 此间少年.flac
+11-21 13:33:53 import: 读不出元数据/时长 · Complicated - Avril Lavigne.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 林俊杰 - 新地球.flac
+11-21 13:33:53 import: 读不出元数据/时长 · Lucifer-SHINee-wy_22761932.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 徐佳莹 - 突然好想你.flac
+11-21 13:33:53 import: 读不出元数据/时长 · YOASOBI - 怪物.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 张杰 - 剑心.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 周杰伦 - 青花瓷.flac
+11-21 13:33:53 import: 读不出元数据/时长 · 高瀬統也 茉ひる - タイムレス (feat. 茉ひる).flac
+11-21 13:33:53 import: 读不出元数据/时长 · Aimer&Chelly - ninelie.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 李秉成 - 只为你着迷.flac
+11-21 13:33:54 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 再见.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 司南 - 奔赴.flac
+11-21 13:33:54 import: 读不出元数据/时长 · Sia - I'm In Here.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 烟花易冷(rnb版) -DinDin _ Hi-Res无损音质 - Converted with FlexClip.mp3
+11-21 13:33:54 import: 读不出元数据/时长 · 周杰伦 - 等你下课 (with 杨瑞代).flac
+11-21 13:33:54 import: 读不出元数据/时长 · 【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3
+11-21 13:33:54 import: 读不出元数据/时长 · 周深 - 漫漫.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 黄霄雲 - 盲选.flac
+11-21 13:33:54 import: 读不出元数据/时长 · Eric Saade - Take a Ride (Put 'Em in the Air).flac
+11-21 13:33:54 import: 读不出元数据/时长 · 泠鸢yousa - 前前前世（Slow Ver.）.flac
+11-21 13:33:54 import: 读不出元数据/时长 · Max李玄-关于思念.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 薛之谦 - 病态.flac
+11-21 13:33:54 import: 读不出元数据/时长 · YOASOBI - Biri-Biri.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 张杰 - 星星.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 周杰伦 - 梯田.flac
+11-21 13:33:54 import: 读不出元数据/时长 · 黑屋乐队 - 你大可不必假装快乐.flac
+11-21 13:33:55 import: 读不出元数据/时长 · Avril Lavigne - How Does It Feel.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 林俊杰 - 达尔文.flac
+11-21 13:33:55 import: 读不出元数据/时长 · I'm With You - Avril Lavigne.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 司南 - 烟雨行舟.flac
+11-21 13:33:55 import: 读不出元数据/时长 · Taio Cruz Flo Rida - Hangover.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 银临 - 不老梦.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 周杰伦 - 红尘客栈.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 24kGoldn&Justin Bieber&J Balvin&iann dior - Mood.mp3
+11-21 13:33:55 import: 读不出元数据/时长 · 周深 Terry Zhong 钟天利 - 春雪.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 黄霄雲 - 血河.flac
+11-21 13:33:55 import: 读不出元数据/时长 · Fly - Avril Lavigne.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 米津玄師 - 春雷.flac
+11-21 13:33:55 import: 读不出元数据/时长 · OneRepublic - Someday.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 薛之谦 - 狐狸.flac
+11-21 13:33:55 import: 读不出元数据/时长 · ZAYN Sia - Dusk Till Dawn.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 周传雄 - 冬天的秘密.flac
+11-21 13:33:55 import: 读不出元数据/时长 · 周杰伦 - 烟花易冷.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 胡夏 - 爱夏.flac
+11-21 13:33:56 import: 读不出元数据/时长 · Backstreet Boys - Shape Of My Heart.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 林俊杰 - 可惜没如果.flac
+11-21 13:33:56 import: 读不出元数据/时长 · Justin Bieber Ludacris - Baby.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 我的滑板鞋2016-华晨宇-wy_440411226.flac
+11-21 13:33:56 import: 读不出元数据/时长 · Taylor Swift Bon Iver - exile.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 泽野弘之 - shØut.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 周杰伦 - 困兽之斗.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 陈默之 - 一首甜甜的流行歌.flac
+11-21 13:33:56 import: 读不出元数据/时长 · Adam Lambert - Whataya Want from Me.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 加木 - 家书.flac
+11-21 13:33:56 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 句号.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 派伟俊 mac ova seas - 左转灯 (1000 Times ＋1).flac
+11-21 13:33:56 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 薛之谦 - 天份.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 피터팬 (Peter Pan)-EXO.flac
+11-21 13:33:56 import: 读不出元数据/时长 · 周杰伦 - 爱琴海.flac
+11-21 13:33:57 import: 读不出元数据/时长 · 周杰伦 杨瑞代 - 我要夏天.flac
+11-21 13:33:57 import: 读不出元数据/时长 · 胡彦斌 - 月光.flac
+11-21 13:33:57 import: 读不出元数据/时长 · Centuries-Fall Out Boy-wy_29307038.flac
+11-21 13:33:57 import: 读不出元数据/时长 · 林俊杰 - 我很想爱他.flac
+11-21 13:33:57 import: 结束 → 导入 444 首 · 不支持 3 个 · 读取失败 220 个
+11-21 13:52:19 browser: 文件 › JZ 音乐 → 1 个条目
+11-21 13:52:24 picker: 请求打开系统选择器
+11-21 13:52:24 picker: 顶层 VC = PresentationHostingController<AnyView>
+11-21 13:52:25 picker: 已呈现（等系统回调）
+11-21 13:53:07 picker: 用户取消
+11-21 13:55:20 browser: 文件 › JZ 音乐 → 1 个条目
+11-21 13:55:23 picker: 请求打开系统选择器
+11-21 13:55:23 picker: 顶层 VC = PresentationHostingController<AnyView>
+11-21 13:55:27 picker: 已呈现（等系统回调）
+11-21 14:22:21 picker: 请求打开系统选择器
+11-21 14:22:21 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 14:22:21 picker: 已呈现（等系统回调）
+11-21 14:22:37 picker: 用户取消
+11-21 14:34:15 picker: 请求打开系统选择器
+11-21 14:34:15 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 14:34:16 picker: 已呈现（等系统回调）
+11-21 14:34:25 picker: 回调 667 个 → LiSA - 炎.flac、周杰伦 - 哪里都是你.flac、高瀬統也 - 愛℃.flac
+11-21 14:34:25 import: 开始，收到 667 个选中项
+11-21 14:34:44 import: 不支持 · FlyVerifySDKDataList.sqlite
+11-21 14:35:01 import: 不支持 · SMSSDKDataList.sqlite
+11-21 14:35:24 import: 复制失败 · 林俊杰 G.E.M. 邓紫棋 - 手心的蔷薇.flac · 未能打开文件“林俊杰 G.E.M. 邓紫棋 - 手心的蔷薇.flac”，因为它不存在。
+11-21 14:35:24 import: 读不出元数据/时长 · Matt Cab MACO - To You feat. MACO.mp3
+11-21 14:35:24 import: 读不出元数据/时长 · 薛之谦 - 变废为宝.flac
+11-21 14:35:24 import: 读不出元数据/时长 · YOASOBI - 祝福.flac
+11-21 14:35:24 import: 读不出元数据/时长 · 张杰 - 天下.flac
+11-21 14:35:24 import: 读不出元数据/时长 · 周杰伦 - 淘金小镇.flac
+11-21 14:35:24 import: 读不出元数据/时长 · 黑屋乐队 - 猫说.flac
+11-21 14:35:24 import: 读不出元数据/时长 · Avril Lavigne - Here's To Never Growing Up.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 林俊杰 - 翅膀.flac
+11-21 14:35:25 import: 读不出元数据/时长 · History-EXO-K.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 司南 - 絮咏歌.flac
+11-21 14:35:25 import: 读不出元数据/时长 · T-ara - Falling U.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 一颗狼星 - 难解.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 周杰伦 - 黑色毛衣.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 12월의 기적 (Miracles In December)-EXO.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 周深 - Rubia.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 黄霄雲 - 星辰大海.flac
+11-21 14:35:25 import: 读不出元数据/时长 · Fefe Dobson - Stuttering.flac
+11-21 14:35:25 import: 读不出元数据/时长 · 孟美岐 - 有种.flac
+11-21 14:35:26 import: 读不出元数据/时长 · OneRepublic - Secrets.flac
+11-21 14:35:26 import: 读不出元数据/时长 · 薛之谦 - 怪咖.flac
+11-21 14:35:26 import: 读不出元数据/时长 · YOASOBI - もしも命が描けたら (若能描绘生命).flac
+11-21 14:35:26 import: 读不出元数据/时长 · 张小只ya - 小模样.flac
+11-21 14:35:26 import: 读不出元数据/时长 · 周杰伦 - 星晴.flac
+11-21 14:35:26 import: 读不出元数据/时长 · 洪辰&宁桓宇&熊出没 - 我乘着风飞过来.flac
+11-21 14:35:26 import: 读不出元数据/时长 · Backstreet Boys - No Place.flac
+11-21 14:35:26 import: 读不出元数据/时长 · 林俊杰 - 交换余生.flac
+11-21 14:35:26 import: 读不出元数据/时长 · Justin Bieber Jaden - Never Say Never.flac
+11-21 14:35:26 import: 读不出元数据/时长 · 魏爱梓欣-锁 (R&B女声版).flac
+11-21 14:35:27 import: 读不出元数据/时长 · Taylor Swift - You Belong With Me.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 郁可唯 - 像小时候一样.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 周杰伦 - 开不了口.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 陈默之 - 江离说.flac
+11-21 14:35:27 import: 读不出元数据/时长 · Adam Lambert - Shame.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 幾田りら - ハミング (哼唱).flac
+11-21 14:35:27 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 寂寞星球的玫瑰.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 欧阳耀莹 - 戒不掉（原声版）.flac
+11-21 14:35:27 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] 瑞葵 - A#Z.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 薛之谦 - 绅士.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 周传雄 - 有没有一首歌会让你想起我.flac
+11-21 14:35:27 import: 读不出元数据/时长 · 周杰伦 林迈可 - 四面楚歌.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 胡彦斌 - 你要的全拿走.flac
+11-21 14:35:28 import: 读不出元数据/时长 · CDM Project-Timber.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 林俊杰 - 我还想她.flac
+11-21 14:35:28 import: 读不出元数据/时长 · LIKE THAT-BABYMONSTER-wy_2141177511.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 徐佳莹 - 大雨将至.flac
+11-21 14:35:28 import: 读不出元数据/时长 · Vicetone&Popeska&Luciana - The New Kings.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 澤野弘之 Laco - Zero Eclipse.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 周杰伦 - 明明就.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 高瀬統也 - 13月1日.flac
+11-21 14:35:28 import: 读不出元数据/时长 · Aimer - My Sweetest One.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 精卫-30年前，50年后.flac
+11-21 14:35:28 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 喜欢你.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 盛夏-毛不易-wy_569212211.flac
+11-21 14:35:28 import: 读不出元数据/时长 · SennaRin - theFLOWER.flac
+11-21 14:35:28 import: 读不出元数据/时长 · 薛之谦 - 一半.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 周杰伦 - 超人不会飞.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 周深 - 花开忘忧.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 黄霄雲 - 光之黎明.flac
+11-21 14:35:29 import: 读不出元数据/时长 · DUFF - 君に贈る詩.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 林俊杰 - 只对你有感觉.flac
+11-21 14:35:29 import: 读不出元数据/时长 · MACO 鷲尾伶菜 - Dear My Friend.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 许嵩 - 如约而至.flac
+11-21 14:35:29 import: 读不出元数据/时长 · YOASOBI - 夜に駆ける (向夜晚奔去).flac
+11-21 14:35:29 import: 读不出元数据/时长 · 张杰 - 三生三世.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 周杰伦 - 说走就走.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 夯爆了！《淘金小镇》英文版，周杰伦喜欢old town road于是让Billy Ray Cyrus和Lil Nas X来唱纯正乡村陷阱 - Converted with FlexClip.mp3
+11-21 14:35:29 import: 读不出元数据/时长 · Avril Lavigne - Bite Me.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 林俊杰 - 不死之身.flac
+11-21 14:35:29 import: 读不出元数据/时长 · HACHI - Twilight Line.flac
+11-21 14:35:29 import: 读不出元数据/时长 · 司南 - 南风说.flac
+11-21 14:35:29 import: 读不出元数据/时长 · Starfield - Light of the World.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 杨胖雨 yihuik苡慧 - 我不要一直想你.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 周杰伦 - 搁浅.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 【SUNO V5】在加纳共和国离婚-黑人福音Soul版 - Converted with FlexClip.mp3
+11-21 14:35:30 import: 读不出元数据/时长 · 周深 - 小美满.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 黄霄雲 - 说谎动物.flac
+11-21 14:35:30 import: 读不出元数据/时长 · F.I.R.飞儿乐团 - 月牙湾.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 毛不易 - 无名的人.flac
+11-21 14:35:30 import: 读不出元数据/时长 · One Direction - What Makes You Beautiful.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 薛之谦 - 方圆几里.flac
+11-21 14:35:30 import: 读不出元数据/时长 · YOASOBI - ハルジオン (春紫菀).flac
+11-21 14:35:30 import: 读不出元数据/时长 · 张杰-着魔.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 周杰伦 - 我的地盘.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 黑屋乐队 - 习惯.flac
+11-21 14:35:30 import: 读不出元数据/时长 · Backstreet Boys - As Long As You Love Me.flac
+11-21 14:35:30 import: 读不出元数据/时长 · 林俊杰 - 黑武士.flac
+11-21 14:35:31 import: 读不出元数据/时长 · Justin Bieber - Love Me.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 王菲 - 如愿.flac
+11-21 14:35:31 import: 读不出元数据/时长 · Taylor Swift - Red.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 银临 司南 - 天和山雨雪.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 周杰伦 - 简单爱.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 白挺 熊出没 - 你从未离去.flac
+11-21 14:35:31 import: 读不出元数据/时长 · Adam Lambert - No Boundaries.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 辉星 - Insomnia (失眠症) (불면증).flac
+11-21 14:35:31 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 多远都要在一起.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 木吟风 鱼小五 - 美丽的神话 (r&b).flac
+11-21 14:35:31 import: 读不出元数据/时长 · Rock n Roll - Avril Lavigne.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 薛之谦 - 念.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 숀 - Way Back Home.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 周传雄 - 蓝色土耳其.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 周杰伦 - 园游会.flac
+11-21 14:35:31 import: 读不出元数据/时长 · 胡夏 - 一定有人爱着你.flac
+11-21 14:35:32 import: 读不出元数据/时长 · BIGBANG - 하루하루 (一天一天).flac
+11-21 14:35:32 import: 读不出元数据/时长 · 林俊杰 - 那些你很冒险的梦.flac
+11-21 14:35:32 import: 读不出元数据/时长 · LBI利比 - 小城夏天.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 消愁-毛不易-wy_569200213.flac
+11-21 14:35:32 import: 读不出元数据/时长 · UrbanMonk-圣山.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 澤野弘之 Aimee Blackschleger - Release My Soul.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 周杰伦 - 美人鱼.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 杜宣达 - 忘记时间.flac
+11-21 14:35:32 import: 读不出元数据/时长 · Aimer - 星屑ビーナス.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 江越 - 有一种爱叫做放手 (R&B).mp3
+11-21 14:35:32 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 天空没有极限.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 秦基博 - Rain.flac
+11-21 14:35:32 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] Tielle R!N#Gemie - gravityWall.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 薛之谦 - 像风一样.flac
+11-21 14:35:32 import: 读不出元数据/时长 · 周杰伦 - 半岛铁盒.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 周深 - 光亮.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 黄霄雲 - 带我去很远地方.flac
+11-21 14:35:33 import: 读不出元数据/时长 · Dan + Shay Justin Bieber - 10,000 Hours.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 林俊杰 - 一千年以后.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 徐佳莹 - 一样的月光.flac
+11-21 14:35:33 import: 读不出元数据/时长 · YOASOBI - 群青.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 张杰 - 逆战.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 周杰伦 - 时光机.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 国王与乞丐-华晨宇 & 杨宗纬-wy_32835565.flac
+11-21 14:35:33 import: 读不出元数据/时长 · All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac
+11-21 14:35:33 import: 读不出元数据/时长 · 林俊杰 - 爱笑的眼睛.flac
+11-21 14:35:33 import: 读不出元数据/时长 · G.E.M.邓紫棋 - 来自天堂的魔鬼.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 司南 - 到此一游.flac
+11-21 14:35:33 import: 读不出元数据/时长 · Sia - Unstoppable.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 颜人中 - 慢慢.flac
+11-21 14:35:33 import: 读不出元数据/时长 · 周杰伦 - 反方向的钟.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 【SUNO V5】庞麦郎-我的滑板鞋-黑人福音R&B - Converted with FlexClip.mp3
+11-21 14:35:34 import: 读不出元数据/时长 · 周深 - 若梦.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 黄霄雲 - 梦返.flac
+11-21 14:35:34 import: 读不出元数据/时长 · F.I.R.飞儿乐团 - 你的微笑.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 卢卢快闭嘴-心之火.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 薛之谦 - 初学者.flac
+11-21 14:35:34 import: 读不出元数据/时长 · My Songs Know What You Did In The Dark (Light Em Up)-Fall Out Boy-wy_26199446.flac
+11-21 14:35:34 import: 读不出元数据/时长 · YOASOBI - アドベンチャー (冒险).flac
+11-21 14:35:34 import: 读不出元数据/时长 · 张杰 - 这，就是爱.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 周杰伦 - 听妈妈的话.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 黑屋乐队 - 所以遇见你.flac
+11-21 14:35:34 import: 读不出元数据/时长 · Avril Lavigne - Smile.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 林俊杰 - 关键词.flac
+11-21 14:35:34 import: 读不出元数据/时长 · Innocence - Avril Lavigne.flac
+11-21 14:35:34 import: 读不出元数据/时长 · 司南 流浪的蛙蛙 - 瞬息.flac
+11-21 14:35:34 import: 读不出元数据/时长 · Taylor Swift - Cruel Summer.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 银临 - 泸沽寻梦.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 周杰伦 - 黄金甲.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 阿YueYue 刘兆宇 - 冬眠.flac
+11-21 14:35:35 import: 读不出元数据/时长 · Adam Lambert - Aftermath.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 黄霄雲 - 重返地球.flac
+11-21 14:35:35 import: 不支持 · FVSDKVerifySDKDataList.sqlite
+11-21 14:35:35 import: 读不出元数据/时长 · 米津玄師 - LOSER.flac
+11-21 14:35:35 import: 读不出元数据/时长 · Parmalee - Take My Name.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 薛之谦 - 木偶人.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 나비소녀 (Don't Go)-EXO.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 周传雄 - 黄昏.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 周杰伦 - 夜曲.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 胡夏 - 同桌的你.mp3
+11-21 14:35:35 import: 读不出元数据/时长 · BIGBANG - FANTASTIC BABY.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 林俊杰 - 美人鱼.flac
+11-21 14:35:35 import: 读不出元数据/时长 · Kelly Clarkson - Catch My Breath.flac
+11-21 14:35:35 import: 读不出元数据/时长 · 夏日入侵企画 - 极恶都市.flac
+11-21 14:35:36 import: 读不出元数据/时长 · The Phoenix-Fall Out Boy-wy_26199445.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 澤野弘之 - Call of Silence.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 周杰伦 - 浪漫手机.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 戴羽彤 - 童话镇.flac
+11-21 14:35:36 import: 读不出元数据/时长 · Aimer - 花びらたちのマーチ.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 加木-主 动.flac
+11-21 14:35:36 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 你不是真正的快乐.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 平凡的一天-毛不易-wy_569214247.flac
+11-21 14:35:36 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] Anly - Tranquility.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 薛之谦 - 违背的青春.flac
+11-21 14:35:36 import: 读不出元数据/时长 · ベテルギウス-DK-wy_2060995342.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 周杰伦 - 安静.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 周深 - 璀璨冒险人.flac
+11-21 14:35:36 import: 读不出元数据/时长 · 黄霄雲 - 此间少年.flac
+11-21 14:35:36 import: 读不出元数据/时长 · Complicated - Avril Lavigne.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 林俊杰 - 新地球.flac
+11-21 14:35:37 import: 读不出元数据/时长 · Lucifer-SHINee-wy_22761932.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 徐佳莹 - 突然好想你.flac
+11-21 14:35:37 import: 读不出元数据/时长 · YOASOBI - 怪物.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 张杰 - 剑心.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 周杰伦 - 青花瓷.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 高瀬統也 茉ひる - タイムレス (feat. 茉ひる).flac
+11-21 14:35:37 import: 读不出元数据/时长 · Aimer&Chelly - ninelie.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 李秉成 - 只为你着迷.flac
+11-21 14:35:37 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 再见.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 司南 - 奔赴.flac
+11-21 14:35:37 import: 读不出元数据/时长 · Sia - I'm In Here.flac
+11-21 14:35:37 import: 读不出元数据/时长 · 烟花易冷(rnb版) -DinDin _ Hi-Res无损音质 - Converted with FlexClip.mp3
+11-21 14:35:37 import: 读不出元数据/时长 · 周杰伦 - 等你下课 (with 杨瑞代).flac
+11-21 14:35:37 import: 读不出元数据/时长 · 【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3
+11-21 14:35:37 import: 读不出元数据/时长 · 周深 - 漫漫.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 黄霄雲 - 盲选.flac
+11-21 14:35:38 import: 读不出元数据/时长 · Eric Saade - Take a Ride (Put 'Em in the Air).flac
+11-21 14:35:38 import: 读不出元数据/时长 · 泠鸢yousa - 前前前世（Slow Ver.）.flac
+11-21 14:35:38 import: 读不出元数据/时长 · Max李玄-关于思念.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 薛之谦 - 病态.flac
+11-21 14:35:38 import: 读不出元数据/时长 · YOASOBI - Biri-Biri.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 张杰 - 星星.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 周杰伦 - 梯田.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 黑屋乐队 - 你大可不必假装快乐.flac
+11-21 14:35:38 import: 读不出元数据/时长 · Avril Lavigne - How Does It Feel.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 林俊杰 - 达尔文.flac
+11-21 14:35:38 import: 读不出元数据/时长 · I'm With You - Avril Lavigne.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 司南 - 烟雨行舟.flac
+11-21 14:35:38 import: 读不出元数据/时长 · Taio Cruz Flo Rida - Hangover.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 银临 - 不老梦.flac
+11-21 14:35:38 import: 读不出元数据/时长 · 周杰伦 - 红尘客栈.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 24kGoldn&Justin Bieber&J Balvin&iann dior - Mood.mp3
+11-21 14:35:39 import: 读不出元数据/时长 · 周深 Terry Zhong 钟天利 - 春雪.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 黄霄雲 - 血河.flac
+11-21 14:35:39 import: 读不出元数据/时长 · Fly - Avril Lavigne.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 米津玄師 - 春雷.flac
+11-21 14:35:39 import: 读不出元数据/时长 · OneRepublic - Someday.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 薛之谦 - 狐狸.flac
+11-21 14:35:39 import: 读不出元数据/时长 · ZAYN Sia - Dusk Till Dawn.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 周传雄 - 冬天的秘密.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 周杰伦 - 烟花易冷.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 胡夏 - 爱夏.flac
+11-21 14:35:39 import: 读不出元数据/时长 · Backstreet Boys - Shape Of My Heart.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 林俊杰 - 可惜没如果.flac
+11-21 14:35:39 import: 读不出元数据/时长 · Justin Bieber Ludacris - Baby.flac
+11-21 14:35:39 import: 读不出元数据/时长 · 我的滑板鞋2016-华晨宇-wy_440411226.flac
+11-21 14:35:40 import: 读不出元数据/时长 · Taylor Swift Bon Iver - exile.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 泽野弘之 - shØut.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 周杰伦 - 困兽之斗.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 陈默之 - 一首甜甜的流行歌.flac
+11-21 14:35:40 import: 读不出元数据/时长 · Adam Lambert - Whataya Want from Me.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 加木 - 家书.flac
+11-21 14:35:40 import: 读不出元数据/时长 · G.E.M. 邓紫棋 - 句号.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 派伟俊 mac ova seas - 左转灯 (1000 Times ＋1).flac
+11-21 14:35:40 import: 读不出元数据/时长 · SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 薛之谦 - 天份.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 피터팬 (Peter Pan)-EXO.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 周杰伦 - 爱琴海.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 周杰伦 杨瑞代 - 我要夏天.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 胡彦斌 - 月光.flac
+11-21 14:35:40 import: 读不出元数据/时长 · Centuries-Fall Out Boy-wy_29307038.flac
+11-21 14:35:40 import: 读不出元数据/时长 · 林俊杰 - 我很想爱他.flac
+11-21 14:35:41 import: 结束 → 导入 419 首 · 不支持 3 个 · 读取失败 245 个
+11-21 15:00:34 picker: 请求打开系统选择器
+11-21 15:00:34 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:00:35 picker: 已呈现（等系统回调）
+11-21 15:00:44 picker: 回调 1 个 → 张杰 - 天下.flac
+11-21 15:00:44 import: 开始，收到 1 个选中项
+11-21 15:00:44 import: 结束 → 导入 1 首
+11-21 15:00:56 picker: 请求打开系统选择器
+11-21 15:00:56 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:00:57 picker: 已呈现（等系统回调）
+11-21 15:01:04 picker: 回调 1 个 → 张杰 - 天下.flac
+11-21 15:01:04 import: 开始，收到 1 个选中项
+11-21 15:01:04 import: 结束 → 导入 1 首
+11-21 15:01:57 picker: 请求打开系统选择器
+11-21 15:01:57 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:01:58 picker: 已呈现（等系统回调）
+11-21 15:02:00 picker: 用户取消
+11-21 15:02:02 picker: 请求打开系统选择器
+11-21 15:02:02 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:02:03 picker: 已呈现（等系统回调）
+11-21 15:02:27 picker: 回调 111 个 → 江琳琳 - 雪山之巅.flac、黄霄雲 - 此间少年.flac、胡夏 - 一定有人爱着你.flac
+11-21 15:02:27 import: 开始，收到 111 个选中项
+11-21 15:02:38 import: 结束 → 导入 111 首
+11-21 15:30:42 picker: 请求打开系统选择器
+11-21 15:30:42 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:30:42 picker: 已呈现（等系统回调）
+11-21 15:30:51 picker: 回调 667 个 → G.E.M. 邓紫棋 - 新的心跳.flac、周深 - 借过一下.flac、徐佳莹 - 到此为止.flac
+11-21 15:30:51 import: 开始，收到 667 个选中项
+11-21 15:30:51 import: 展开成 667 个文件
+11-21 15:30:52 import: 不支持 · FlyVerifySDKDataList.sqlite
+11-21 15:30:53 import: 不支持 · SMSSDKDataList.sqlite
+11-21 15:30:54 import: 不支持 · FVSDKVerifySDKDataList.sqlite
+11-21 15:30:55 import: 抢完 664 个 · 不支持 3 个 · 没拿到 0 个 · 用时 3s
+11-21 15:32:36 import: 结束 → 导入 663 首 · 跳过重复歌曲 1 首（已有更好的音质） · 不支持 3 个
+11-21 15:35:59 picker: 请求打开系统选择器
+11-21 15:35:59 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:36:00 picker: 已呈现（等系统回调）
+11-21 15:36:05 picker: 回调 3 个 → 【AI 周杰伦】《那天下雨了》+5Key 升调版 - Converted with FlexClip.mp3、『ユイカ』 - 紺色に憧れて.flac、[SUNO V5]孙燕姿-我不难过-黑人福音版 - Converted with FlexClip.mp3
+11-21 15:36:05 import: 开始，收到 3 个选中项
+11-21 15:36:05 import: 展开成 3 个文件
+11-21 15:36:05 import: 抢完 3 个 · 不支持 0 个 · 没拿到 0 个 · 用时 0s
+11-21 15:36:05 import: 结束 → 导入 3 首
+11-21 15:36:10 picker: 请求打开系统选择器
+11-21 15:36:10 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:36:11 picker: 已呈现（等系统回调）
+11-21 15:36:13 picker: 回调 3 个 → 『ユイカ』 - 紺色に憧れて.flac、【AI 周杰伦】《那天下雨了》+5Key 升调版 - Converted with FlexClip.mp3、[SUNO V5]孙燕姿-我不难过-黑人福音版 - Converted with FlexClip.mp3
+11-21 15:36:13 import: 开始，收到 3 个选中项
+11-21 15:36:13 import: 展开成 3 个文件
+11-21 15:36:13 import: 抢完 3 个 · 不支持 0 个 · 没拿到 0 个 · 用时 0s
+11-21 15:36:13 import: 结束 → 跳过同文件 3 个
+11-21 15:36:59 picker: 请求打开系统选择器
+11-21 15:36:59 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 15:37:00 picker: 已呈现（等系统回调）
+11-21 15:37:05 picker: 回调 667 个 → When You're Gone - Avril Lavigne.flac、徐佳莹 - 到此为止.flac、高瀬統也 - 愛℃.flac
+11-21 15:37:05 import: 开始，收到 667 个选中项
+11-21 15:37:05 import: 展开成 667 个文件
+11-21 15:37:10 import: 不支持 · FlyVerifySDKDataList.sqlite
+11-21 15:37:14 import: 不支持 · SMSSDKDataList.sqlite
+11-21 15:37:22 import: 不支持 · FVSDKVerifySDKDataList.sqlite
+11-21 15:37:25 import: 抢完 664 个 · 不支持 3 个 · 没拿到 0 个 · 用时 19s
+11-21 15:39:09 import: 结束 → 导入 660 首 · 跳过同文件 3 个 · 跳过重复歌曲 1 首（已有更好的音质） · 不支持 3 个
+11-21 17:51:22 picker: 请求打开系统选择器
+11-21 17:51:22 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 17:51:23 picker: 已呈现（等系统回调）
+11-21 17:51:30 picker: 回调 21 个 → 艾欧查克 - 真夜中に歌う子（夜里独唱的孩子）.flac、24kGoldn&Justin Bieber&J Balvin&iann dior - Mood.mp3、40mP miri-レイラ.flac
+11-21 17:51:30 import: 开始，收到 21 个选中项
+11-21 17:51:30 import: 展开成 21 个文件
+11-21 17:51:31 import: 抢完 21 个 · 不支持 0 个 · 没拿到 0 个 · 用时 0s
+11-21 17:51:32 import: 结束 → 导入 21 首
+11-21 18:36:12 picker: 请求打开系统选择器
+11-21 18:36:12 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 18:36:13 picker: 已呈现（等系统回调）
+11-21 18:36:14 picker: 用户取消
+11-21 18:36:35 picker: 请求打开系统选择器
+11-21 18:36:35 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 18:36:36 picker: 已呈现（等系统回调）
+11-21 18:36:54 picker: 用户取消
+11-21 18:36:58 picker: 请求打开系统选择器
+11-21 18:36:58 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 18:37:01 picker: 已呈现（等系统回调）
+11-21 18:37:04 picker: 用户取消
+11-21 18:37:12 picker: 请求打开系统选择器
+11-21 18:37:12 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-21 18:37:13 picker: 已呈现（等系统回调）
+11-21 18:37:18 picker: 回调 667 个 → LiSA - 炎.flac、When You're Gone - Avril Lavigne.flac、徐佳莹 - 到此为止.flac
+11-21 18:37:18 import: 开始，收到 667 个选中项
+11-21 18:37:18 import: 展开成 667 个文件
+11-21 18:37:23 import: 不支持 · FlyVerifySDKDataList.sqlite
+11-21 18:37:26 import: 不支持 · SMSSDKDataList.sqlite
+11-21 18:37:34 import: 不支持 · FVSDKVerifySDKDataList.sqlite
+11-21 18:37:37 import: 抢完 664 个 · 不支持 3 个 · 没拿到 0 个 · 用时 18s
+11-21 18:39:09 import: 结束 → 导入 642 首 · 跳过同文件 21 个 · 跳过重复歌曲 1 首（已有更好的音质） · 不支持 3 个
+11-22 18:36:42 picker: 请求打开系统选择器
+11-22 18:36:42 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-22 18:36:43 picker: 已呈现（等系统回调）
+11-22 18:36:48 picker: 回调 1 个 → 蔡健雅 - 红色高跟鞋 [网易_妖狐酷我].flac
+11-22 18:36:48 import: 开始，收到 1 个选中项
+11-22 18:36:48 import: 展开成 1 个文件
+11-22 18:36:48 import: 抢完 1 个 · 不支持 0 个 · 没拿到 0 个 · 用时 0s
+11-22 18:36:48 import: 结束 → 导入 1 首
+11-22 18:52:40 picker: 请求打开系统选择器
+11-22 18:52:40 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-22 18:52:41 picker: 已呈现（等系统回调）
+11-22 18:52:43 picker: 回调 1 个 → 蔡健雅 - 红色高跟鞋 [网易_妖狐酷我].flac
+11-22 18:52:43 import: 开始，收到 1 个选中项
+11-22 18:52:43 import: 展开成 1 个文件
+11-22 18:52:43 import: 抢完 1 个 · 不支持 0 个 · 没拿到 0 个 · 用时 0s
+11-22 18:52:44 import: 结束 → 导入 1 首
+11-22 20:35:12 picker: 请求打开系统选择器
+11-22 20:35:12 picker: 顶层 VC = UIHostingController<ModifiedContent<LazyView<SceneBridgeReader<SubscriptionView<PassthroughSubject<Any, Never>, ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ZStack<TupleView<(ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<ModifiedContent<RootTabView, _EnvironmentKeyWritingModifier<Optional<PlayerEngine>>>, _EnvironmentKeyWritingModifier<Optional<LibraryStore>>>, _EnvironmentKeyWritingModifier<Optional<SettingsStore>>>, _EnvironmentKeyWritingModifier<Optional<MyPlaylistStore>>>, _EnvironmentKeyWritingModifier<Optional<DownloadFlow>>>, _EnvironmentKeyWritingModifier<Optional<DiscoverFeed>>>, _EnvironmentKeyWritingModifier<Optional<SquareFeed>>>, _EnvironmentKeyWritingModifier<Optional<ArtistFeed>>>, _EnvironmentKeyWritingModifier<Optional<AppRouter>>>, _EnvironmentKeyWritingModifier<Optional<DownloadManager>>>, _AllowsHitTestingModifier>, AccessibilityAttachmentModifier>, Optional<ModifiedContent<ModifiedContent<SplashView, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>, Optional<ModifiedContent<ModifiedContent<VStack<TupleView<(Spacer, ToastView)>>, _TraitWritingModifier<TransitionTraitKey>>, _TraitWritingModifier<ZIndexTraitKey>>>)>>, _AnimationModifier<Optional<String>>>, ConfirmationDialogModifier<ModifiedContent<TupleView<(Button<Text>, Button<Text>, Button<Text>)>, PrimitiveButtonStyleContainerModifier<PlatformItemListButtonStyle>>, Optional<Text>>>, _PreferenceWritingModifier<PreferredColorSchemeKey>>, _EnvironmentKeyWritingModifier<Optional<AnyShapeStyle>>>>>>, RootModifier>>
+11-22 20:35:12 picker: 已呈现（等系统回调）
+11-22 20:35:15 picker: 回调 1 个 → 我的音乐调频 - 下一个天亮 [酷狗_星海酷狗].mp3
+11-22 20:35:15 import: 开始，收到 1 个选中项
+11-22 20:35:15 import: 展开成 1 个文件
+11-22 20:35:15 import: 抢完 1 个 · 不支持 0 个 · 没拿到 0 个 · 用时 0s
+11-22 20:35:16 import: 结束 → 导入 1 首
+[2026-12-21T08:50:34Z] picker.presented types=public.aac-audio,public.audio,public.mpeg-4-audio,public.mp3,com.microsoft.waveform-audio
+[2026-12-21T08:54:29Z] picker.callback 2
+[2026-12-21T08:54:29Z] picker.outcome picked 2
+[2026-12-21T08:54:29Z] import.acquire.start 2 overflow=0
+[2026-12-21T08:54:29Z] acquire.ok M86-test-01.mp3 36797 -> 44C4BC87-DFF2-43DE-8E24-834A6FDE4625-M86-test-01.mp3
+[2026-12-21T08:54:29Z] acquire.ok M86-test-02.flac 54433 -> 68B9648D-E7E0-460C-B918-24755781E602-M86-test-02.flac
+[2026-12-21T08:54:29Z] import.acquire.done files=2 fail=0 missed=0 early=false
+[2026-12-21T08:54:29Z] import.done imported=2 dup=0 fail=0 cancelled=false missed=0 overflow=0

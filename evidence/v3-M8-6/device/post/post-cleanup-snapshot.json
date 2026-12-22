@@ -1,0 +1,71 @@
+{
+ "bundle": "com.jz.musichelper",
+ "at": "2026-12-21T22:03:31+08:00",
+ "documentsRoot": [
+  "Data",
+  "Download",
+  "downloads.json",
+  "favorite_aliases.json",
+  "favorite_backfill_state.json",
+  "favorite_dates.json",
+  "favorite_fingerprints.json",
+  "favorites.json",
+  "heartbeat_events.json",
+  "my_playlists.json",
+  "recent_songs.json",
+  "recognize_history.json",
+  "resolved_songs.json",
+  "search_dates.json",
+  "search_history.json"
+ ],
+ "dataFiles": [
+  "ImportedPlaylists.json",
+  "ImportedPlaylists.json.bak",
+  "LaunchState.json",
+  "LaunchState.json.bak",
+  "Settings.json",
+  "Settings.json.bak",
+  "SleepPresets.json",
+  "SleepPresets.json.bak"
+ ],
+ "musicFiles": 688,
+ "legacyDocumentsHash": {
+  "downloads.json": {
+   "bytes": 1005858,
+   "sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b"
+  },
+  "favorites.json": {
+   "bytes": 60273,
+   "sha256": "3ea294fdb9ba841c249ecd94f19f64fbbb8be6e5bf6e2d4161cb4aff9a4dbca8"
+  },
+  "recent_songs.json": {
+   "bytes": 14286,
+   "sha256": "30bbcca32e2707bf046f02e129686ff18dd4a0b98743d8ea3ee93fdbff0d025e"
+  },
+  "my_playlists.json": {
+   "bytes": 170585,
+   "sha256": "72e8e9dd299ff9e35b73127d5b9ada7e34d75f62aaa6f35ce9604fe3cbdda1be"
+  },
+  "search_history.json": {
+   "bytes": 325,
+   "sha256": "3f15545c6af560380e5495f2d18cbd5bc7d2e7a87bd29314117732c27b2ec529"
+  }
+ },
+ "importedPlaylists": [
+  {
+   "platform": "netease",
+   "name": "我喜欢的音乐",
+   "songs": 733
+  }
+ ],
+ "removed": [
+  "Documents/JZ-test.ipa",
+  "Documents/M86测试",
+  "Documents/M86-test-01.mp3",
+  "Documents/M86-test-02.flac",
+  "Documents/诊断",
+  "Documents/.Trash",
+  "Documents/Cache",
+  "Documents/Data/*(test state except ImportedPlaylists/Settings/SleepPresets)"
+ ]
+}

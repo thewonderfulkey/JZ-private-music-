@@ -1,6 +1,6 @@
 # JZ 模拟器验证矩阵（土豆姐五件套）
 
-> 用法见 skill `jz-simulator-verify`。**这张表是判据本身**：一条不过就是这一轮不过；改完从第 1 条重跑整张表。
+> 用法见 skill `jz-simulator-verify`；总入口和增量循环见 `private-music-dev-loop`。**这张表是判据本身**：每个条目在当前依赖指纹上有 PASS 才算通过；内环只跑改动影响的 + 未验收的，已验收且依赖未变的复用，不整表重跑。
 > 最近一轮：**2026-12-21 M8-6 对齐修复（v2.5.3 build 5）**——新增第六节（行/心形/搜索/导入/歌单/封面/助眠入口）与 G33；历史轮次：2026-12-12 三轮（本页搜索焦点 + 歌单加载窗口随机）2.4.229(407)；2026-12-20 UI 对齐片 2.5.2(4)（run #102，136 UI）。完整清单见 `docs/ios/FULL-TEST-CHECKLIST.md`。
 
 ## 一、边界表（invariants：绝对不能坏）
@@ -89,7 +89,7 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 
 > 说明：状态只认机器断言（A）真跑过；B 类截图只能人工判，标「未断言/人工」。上表 **未覆盖** 的条目（E05/E10/E14/E15/E16/E21/E23–E25/E27/E28）本轮没有机器检查，**不许写成 PASS**。
 
-## 四、闸门（Gate：全部通过才算这一轮完成）
+## 四、闸门（Gate：所有必须项在当前依赖指纹上有 PASS 才算完成；见 `private-music-dev-loop`）
 
 | 闸 | 命令/证据 | 通过条件 |
 |---|---|---|
@@ -154,16 +154,16 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | M-E04 | 首页模块行/最新单曲 | 固定 46 槽/60 行/play；叠放头像/模糊底；点行队列正确 | A+B | 待 CI |
 | M-E05 | B 站整页 | 去「B站」胶囊；心形+热度在；行身份不变 | A+B | 待 CI |
 | M-E06 | 搜索历史/提交/状态行 | 7 条 `SearchFocusUITests`（含收键盘、单拉丁、结果后编辑、clear 聚焦） | A | 待 CI |
-| M-E07 | 导入 picker | `ImportMetadataUITests`（无 `.fileImporter`、选择器/读标/写回）；真机 I-01–I-07 | A+真机 | CI 待新 run；真机：2 首一次打开成功/标签/FLAC/记录/旧文件边界已验（见 `device/README.md`）；认领/批量/错误未验 |
-| M-E08 | 下载页导入/空态/行 | 空态 CTA、非空头部入口、行右列两行、状态只留「下载完成」 | A+真机 | CI 待新 run；真机空态/非空/行已验；保存位置截断已修（待新包复验） |
-| M-E09 | 我的歌单模块 | D-09 顺序；查看全部；清空空态；导入刷新；详情播放/搜索重排/定位/心形/删除 | A+B | CI 待新 run；真机模块/详情/点行/队列已验；删除/清空/本页搜索待验 |
-| M-E10 | 设置歌单入口 | 计数/空态导入/截断成功/乱文失败不落盘/清空确认/副标题回平台列表 | A+真机 | CI 待新 run；真机入口/计数/导入结果已验；空态/清空/失败未验 |
-| M-E11 | 封面 | 封面测试 28/28；真机 C-01–C-05（含《你比从前快乐》补图、两难下采样、B 站不换图、旁车离线） | A+真机 | CI 待新 run；真机 A/B：最近/两难/播放/Mini 补图已验；离线/锁屏/旁车未验 |
-| M-E12 | 助眠入口/加载/预热 | 14 条 SleepUITests；G26 R10；真机 D-S01–D-S08（首声/预热/重入/计时） | A+真机 | CI 待新 run；真机入口/UI 2.4s 进入正在播放/加载态/缓存 35MB 已验（**首声未录音**）；`SleepEngineTests` 首层就绪即淡入断言（r104 修 M2）；P50/P95/预热/离线/组合真机未验 |
+| M-E07 | 导入 picker | `ImportMetadataUITests`（无 `.fileImporter`、选择器/读标/写回）；真机 I-01–I-07 | A+真机 | CI r116 149/0/0 ✅（覆盖对应 UI 用例）；真机：2 首一次打开成功/标签/FLAC/记录/旧文件边界已验（见 `device/README.md`）；认领/批量/错误未验 |
+| M-E08 | 下载页导入/空态/行 | 空态 CTA、非空头部入口、行右列两行、状态只留「下载完成」 | A+真机 | CI r116 149/0/0 ✅（覆盖对应 UI 用例）；真机空态/非空/行已验；保存位置截断已修（r106 真机 `04-downloads.png` 复验路径完整） |
+| M-E09 | 我的歌单模块 | D-09 顺序；查看全部；清空空态；导入刷新；详情播放/搜索重排/定位/心形/删除 | A+B | CI r116 149/0/0 ✅（覆盖对应 UI 用例）；真机模块/详情/点行/队列已验；删除/清空/本页搜索待验 |
+| M-E10 | 设置歌单入口 | 计数/空态导入/截断成功/乱文失败不落盘/清空确认/副标题回平台列表 | A+真机 | CI r116 149/0/0 ✅（覆盖对应 UI 用例）；真机入口/计数/导入结果已验；空态/清空/失败未验 |
+| M-E11 | 封面 | 封面测试 28/28；真机 C-01–C-05（含《你比从前快乐》补图、两难下采样、B 站不换图、旁车离线） | A+真机 | CI r116 149/0/0 ✅（覆盖对应 UI 用例）；真机 A/B：最近/两难/播放/Mini 补图已验；离线/锁屏/旁车未验 |
+| M-E12 | 助眠入口/加载/预热 | 14 条 SleepUITests；G26 R10；真机 D-S01–D-S08（首声/预热/重入/计时） | A+真机 | CI r116 149/0/0 ✅（覆盖对应 UI 用例）；真机入口/UI 2.4s 进入正在播放/加载态/缓存 35MB 已验（**首声未录音**）；`SleepEngineTests` 首层就绪即淡入断言（r104 修 M2）；P50/P95/预热/离线/组合真机未验 |
 | M-E13 | 旧数据迁移 | 旧 688/252/50 不变；旧歌单 733 迁移、旧文件保留、二次启动不重导 | 真机 | 已验：5 个旧 JSON 前后哈希不变；旧歌单 733 迁入；旧下载/收藏/最近按拍板留 M9 |
-| M-E14 | 全量回归 | CI simulator 149 条 0 fail 0 skip；ipa 构建；gates 29+29 + pbxproj + 旧线冻结 | CI | **r107 run `50844060960`**：gates/logic/ipa ✅；simulator failed（147/149：BilibiliPageSearchNoMatch、Shuffle，底部懒加载测试辅助竞态）→ **r108 只改 DiscoverUITests 辅助，新 run 待 149/0/0**；r106/r105/r104/r103 退役 |
+| M-E14 | 全量回归 | CI simulator 149 条 0 fail 0 skip；ipa 构建；gates 29+29 + pbxproj + 旧线冻结 | CI | **r116 run `51026584918` 最终 run_attempt 6**（gates/logic attempt 4、ipa attempt 5、simulator attempt 6；多次排队取消后 rerun）：gates/logic/ipa/simulator ✅（ipa 6,594,293 B / `cbcc9ae6…` / audit 16/16；可执行文件同 r106；simulator `Executed 149 tests, with 0 failures`、0 skipped、`TEST SUCCEEDED`）；r115 失败 2 条 Discover 懒加载测试 → r116 只改助手后通过；r114 的 Bilibili 与 r113 的 Sleep 依次在 r115/r114 通过；r105–r115 失败/取消/编译错误保留在 `ci/`；r104/r103 退役 |
 | M-E15 | 播放页整屏 / 下载路径 / 下载行亮带 | 播放页背景铺满状态栏与 Home Indicator（无黑边）；下载页路径完整 `JZ 音乐 › Download/Music`；点下载状态条整行亮带 | A：G33 R9 + 代码/单测；B：**r106 真机**（老板 20:44 重新接机） | **真机通过**：N1 `shots_r106/02-player.png` 顶部 `(76,62,88)`/底部 `(16,14,28)` 非纯黑；N2 `04-downloads.png` 路径完整；M4 录屏 f18 亮带 `x≈35..835,y≈1340..1546` 含状态条 `y≈1500..1539`；r105 顶栏/快捷行出屏回归已修（`02` 四键全在） |
-| M-E16 | 裁判 M1–M6 + r105 回归 + r106 | QQ taoge/短链；助眠首层先响；锁屏封面（URL 归一/本地旁车）；1000 边界；适配器 CI；播放页布局 | A：`PlaylistImportRulesTests`/`PlaylistImportEngineTests`/`SleepEngineTests`/`NowPlayingArtworkPolicyTests`（4）/`PlaylistImportAdaptersTests`（14）/G33 R9；B：**r106 真机** | 本机 1659 + 14 + 自检；r106 CI logic 14/0+自检已证；真机 taoge 102/gcid 418/雨夜预设/亮带/切歌删除已验；r106 149 失败 3 条测试 → r107 修，待 r107 149 |
+| M-E16 | 裁判 M1–M6 + r105 回归 + r106 | QQ taoge/短链；助眠首层先响；锁屏封面（URL 归一/本地旁车）；1000 边界；适配器 CI；播放页布局 | A：`PlaylistImportRulesTests`/`PlaylistImportEngineTests`/`SleepEngineTests`/`NowPlayingArtworkPolicyTests`（4）/`PlaylistImportAdaptersTests`（14）/G33 R9；B：**r106 真机** | 本机 1659 + 14 + 自检；r106 CI logic 14/0+自检已证；真机 taoge 102/gcid 418/雨夜预设/亮带/切歌删除已验；r106–r115 的 149 失败均为测试侧 → r116 149/0/0 通过 |
 
 ### 六.三 M8-6 闸门
 
@@ -173,13 +173,13 @@ A = XCUITest 断言；B = 截图判据（看 `evidence/<版本>/shots` 或 CI `u
 | M-G2 本机逻辑 | `bash tools/dev/verify.sh` | 逻辑 1659 / 0 failures（基线 1659）+ 14 条适配器测试 / 0 + runner 自检 |
 | M-G3 CI 四 job | run 的 gates/logic/ipa/simulator | 全 success；simulator 149/0/0；跑完回填 |
 | M-G4 真机 34 项 | `docs/dev/v3-M8-6-device-checklist.md` 证据 | **部分通过**：核心闭环已验（导入/歌单/封面A/B/搜索/入口/旧数据边界），未验项如实登记在 `evidence/v3-M8-6/device/README.md` §3，不冒充全过 |
-| M-G5 独立裁判 | 证据包 + `judge` | **r106 FAIL（149 三失败）→ r107 复审中**：真机/清理/r105 失败原因已核；待 r107 149/0/0 后最终 PASS |
+| M-G5 独立裁判 | 证据包 + `judge` | **r103 FAIL → r104 FAIL → r105 条件 PASS → r106–r112 独立裁判各轮 FAIL（149 测试侧 / 逻辑偶发）→ r113–r115 轮次失败（无独立裁判报告）→ r116 四绿 + 149/0/0；新独立裁判最终 PASS**；真机/清理复用 r106；r113 真机复验 + r114/r115 最终包安装确认（r116 只改 UITests 未再装） |
 | M-G6 发群 | `tools/notify/lark.py --file <最终 IPA>` | 仅最终包；先裁判 PASS；发群后 `lark_fetch` 复核（workflow 无 `notify` 输入，按既往 run102 实发口径） |
 
 ### 六.四 诚实缺口（M8-6，2026-12-21 真机回访后）
 
-1. 本机无 Xcode/模拟器：SwiftUI/App/UITests 类型检查与 149 条 UI 只靠 CI；最终交付以 **r108 run** 的 149/0/0 为准（r106 3 条、r107 2 条测试代码问题；r108 只改 DiscoverUITests 辅助；r105/r104/r103 不能算全量证据）。
-2. 真机 34 项**部分**通过，不写全过：核心闭环（一次「打开」导入 2 首 / 旧歌单迁移 / QQ·酷我·酷狗真机导入 / 封面 A/B / 搜索联想·历史·收键盘 / 发现无月亮 / 旧数据前后哈希不变）已取证；未验见 `evidence/v3-M8-6/device/README.md` §3（网易新链接因 HID 丢 `1` 未完成、App 认领闭环、重名/150 批/错误类型、助眠离线·组合·P50/P95、L4 亮带录屏、歌手页测高、心形命中区实测、锁屏/离线封面、歌单删除·重复导入·清空·私密·断网、详情内搜索/定位/随机/删除、心动第五路、AX5/VoiceOver/Reduce Motion）。
+1. 本机无 Xcode/模拟器：SwiftUI/App/UITests 类型检查与 149 条 UI 只靠 CI；最终交付以 **r116 run `51026584918` 最终 run_attempt 6** 的 149/0/0 为准（gates/logic attempt 4、ipa attempt 5、simulator attempt 6；多次排队取消后 rerun）（r106–r115 为 UI 测试/慢 runner 辅助；r113 修 revealRow 回顶 + Bilibili 底部停稳读 exists、r114 修 Sleep 准备窗口、r115 修 openBilibiliPage、r116 修 scrollToHomeElement 懒加载预取区；r105/r104/r103 不能算全量证据）。
+2. 真机 34 项**部分**通过，不写全过：核心闭环（一次「打开」导入 2 首 / 旧歌单迁移 / QQ·酷我·酷狗真机导入 / 封面 A/B / 搜索联想·历史·收键盘 / 发现无月亮 / 旧数据前后哈希不变）已取证；**r113 真机复验（2026-12-22 11:44–11:55）**：安装/版本 2.5.3 (5)/旧数据保留（旧 5 JSON 哈希同、Music 887 未动）、点行亮带覆盖整行后进播放、心形只切收藏、歌手页行高（封面 52pt、行距≈80pt）、最新单曲/B 站整页、搜索联想→提交→收键盘、网易新链接导入《热歌榜》200 首后删除恢复；**r114/r115 最终包**已安装并确认启动/数据保留，r114 补验心形命中区与详情内搜索空态；r116 只改 UITests、主程序同、手机断开未再装；未验见 `evidence/v3-M8-6/device/README.md` §9–§11、`device/r113/README.md`、`device/r114/README.md`、`device/r115/README.md`（短链、App 认领闭环、重名/150 批/错误类型、助眠离线·组合·P50/P95、L4 0.30s 精确时延/60fps、心形命中区逐边未穷举、锁屏/离线封面、清空全部歌单/重复导入、详情内搜索匹配行/定位/随机/删除、心动第五路、AX5/VoiceOver/Reduce Motion、明暗主题全屏）。
 3. **老板 18:11 明确豁免新包真机补验**（「不方便，先用模拟器/代码/单测证据，真机这轮不补」）：**20:44 老板重新接手机后已撤回豁免**：r106 完成 N1/N2/M1/M2/M4/M6 真机复验与清理（见 `evidence/v3-M8-6/device/README.md` §8）；剩余短链/网易新链/App 认领/清空全部/锁屏/离线等仍按未验登记。
 4. 导入只做公开歌单、不登录、不碰 cookie；外部单批 200 上限、App 内认领 5000；ape/ogg 拒绝；读标失败保留+补全；`DownloadEntry` 保存位置仍是旧 `.fileImporter`（无关导入，未动）。
 5. 封面 `localCoverLocator` 已按下载记录旁车接线；`DownloadEntry`/旧下载记录若 fileName 为空则无旁车可查（回退 resolver 搜索）；清缓存未把 `Covers/resolutions.json` 纳入（低；缓存可重算）。

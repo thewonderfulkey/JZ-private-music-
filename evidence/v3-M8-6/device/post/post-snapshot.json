@@ -1,0 +1,99 @@
+{
+ "Documents/downloads.json": {
+  "bytes": 1005858,
+  "sha256": "cd4827913fb89abe110549964288a064d0ed0a2f4f39502963e0cd4d6337af5b"
+ },
+ "Documents/favorites.json": {
+  "bytes": 60273,
+  "sha256": "3ea294fdb9ba841c249ecd94f19f64fbbb8be6e5bf6e2d4161cb4aff9a4dbca8"
+ },
+ "Documents/recent_songs.json": {
+  "bytes": 14286,
+  "sha256": "30bbcca32e2707bf046f02e129686ff18dd4a0b98743d8ea3ee93fdbff0d025e"
+ },
+ "Documents/my_playlists.json": {
+  "bytes": 170585,
+  "sha256": "72e8e9dd299ff9e35b73127d5b9ada7e34d75f62aaa6f35ce9604fe3cbdda1be"
+ },
+ "Documents/search_history.json": {
+  "bytes": 325,
+  "sha256": "3f15545c6af560380e5495f2d18cbd5bc7d2e7a87bd29314117732c27b2ec529"
+ },
+ "Documents/Data/ImportedPlaylists.json": {
+  "bytes": 288396,
+  "sha256": "cd518cd79fcf6dd17f91e2cbc1e036e25a99109248e438b53f55ad83575c0880"
+ },
+ "Documents/Data/Downloads.json": {
+  "bytes": 2370,
+  "sha256": "e80d56ff9117b1600e38b816f044f65b0342b89998c2768abf3312ad721561aa"
+ },
+ "Documents/Data/Favorites.json": {
+  "bytes": 52,
+  "sha256": "b0ec639fede3fe389f331344aecf229b50e217b7cfda0a395e7703282c5b1c1a"
+ },
+ "Documents/Data/SearchHistory.json": {
+  "bytes": 257,
+  "sha256": "608e55dfaa4dfc83756e313eac7bbb3211563f29faa804137dd874aac7c66fcb"
+ },
+ "Documents/Data/SearchDates.json": {
+  "error": "Opcode: GET_FILE_INFO failed with status: 8 for file: Documents/Data/SearchDates.json (AFC status OBJECT_NOT_FOUND)."
+ },
+ "/Documents/Download/Music": {
+  "count": 690,
+  "sample": [
+   "王力宏 - 天地龙鳞 [酷我_妖狐酷我].flac",
+   "林俊杰 - 黑武士.flac",
+   "피터팬 (Peter Pan)-EXO.flac",
+   "张杰 - 这，就是爱.flac"
+  ]
+ },
+ "/Documents/ImportStaging": {
+  "count": 0,
+  "sample": []
+ },
+ "/Documents/M86测试": {
+  "count": 2,
+  "sample": [
+   "M86-test-02.flac",
+   "M86-test-01.mp3"
+  ]
+ },
+ "importedPlaylists": [
+  {
+   "platform": "kugou",
+   "name": "2022年9月抖音热歌盘点",
+   "songs": 83,
+   "id": "5988470"
+  },
+  {
+   "platform": "kuwo",
+   "name": "每日最新单曲推荐",
+   "songs": 329,
+   "id": "1082685104"
+  },
+  {
+   "platform": "qq",
+   "name": "2001-2010",
+   "songs": 102,
+   "id": "8887675900"
+  },
+  {
+   "platform": "netease",
+   "name": "我喜欢的音乐",
+   "songs": 733,
+   "id": "7547299268"
+  }
+ ],
+ "downloadRecords": [
+  {
+   "title": "导入测试一",
+   "fileName": "测试歌手甲 - 导入测试一.mp3",
+   "origin": "localFile"
+  },
+  {
+   "title": "无损测试一",
+   "fileName": "测试歌手丁 - 无损测试一.flac",
+   "origin": "localFile"
+  }
+ ]
+}
