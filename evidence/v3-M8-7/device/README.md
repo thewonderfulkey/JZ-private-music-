@@ -2,7 +2,8 @@
 
 > 设备：iPhone 15（`iPhone15,4`，iOS 27.2.1，UDID `00008120-0014286E36C2601E`），App `com.jz.musichelper`。
 > 本轮真机包：**r5 `be7fa76`**（04:39 装，`JZ-Music-v2.5.4-be7fa76-r5-ios-unsigned.ipa`，6,647,065 B，sha256 `779C3CF7…`）→ 真机发现 `asCopy:false` 的 didPick 不回调 → 恢复 `asCopy:true` + 离页弃焦点 → **r7 `a830952`**（05:24 装，`JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa`，6,649,713 B）。两包产品代码的差异只有 `DocumentPickerLive`（asCopy）、`LocalImportCopy` 文案、`DownloadsScreen.onDisappear`；其余 11 条相关代码完全相同。**分工**：r5（04:39–05:13）产出 I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11；r7（05:24–05:35）复验/补拍 I1（App 内全选、选择器小批）、I2 收藏行、I4、I6 的 680 首与文案。
-> 安装：`python tools/dev/qn_sign.py pipeline <ipa>`（全能签无线传输；r7 安装日志 `install/qn-pipeline-a830952.log`）。两包都保留用户数据。
+> 安装：`python tools/dev/qn_sign.py pipeline <ipa>`（全能签无线传输；r5/r7 安装日志 `install/qn-pipeline.log`、`install/qn-pipeline-a830952.log`）。
+> **主工作流 IPA（run #125 的 ipa job 已成功；simulator 结果见 `ci/` 与 `simulator/`；06:47 安装）**：`JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`（6,649,752 B，sha256 `EA593C6F316010F69405AD2F3724048D72B2B53606C4F7DD6070AC1E2EBDC9BA`，audit 通过；版本 2.5.4 build 6）。安装日志 `install/qn-pipeline-r125-final.log`；安装后 smoke：`final-smoke/r125_01_launch.png`、`r125_02_downloads_680.png`、`r125_03_import_sheet_207.png`（680 首/207 待认领，数据保留，截图 06:47）。设备上先前还装过同代码的 fast r9 包（27a17d5，`ipa-fast/JZ-Music-v2.5.4-27a17d5-r9-ios-unsigned.ipa`，sha256 `77BA6ADD…`），smoke 见 `final-smoke/01..03_*.png`。
 > 纪律：只写截图/容器 JSON/哈希/日志里真实看到的东西；没做的一律写「未验」。所有图片为手机原始分辨率（1179×2556）下采样预览。
 > 证据目录总量约 140 MB（截图/录屏/日志；已去掉手机录屏原文件与 rtp/h265 中间文件）。
 
@@ -81,7 +82,7 @@
 ## 10 I10 切歌立即暂停旧歌（带音频证据）
 
 - 录屏（系统「录屏」+ 麦克风开，保存到 Photos）从 `/DCIM/105APPLE/IMG_5456.MP4` 取出（1:08.58）；证据片段 `t10_switch/t10_switch_audio_clip.mp4`（原视频 47s 起 15s）；分析见 `t10_switch/audio_analysis.txt`。
-- 操作：正在播放「来自天堂的魔鬼」时，在下载列表点「星晴」行 → 播放器切到「星晴」0:04（`t10_switch/row_switch_rec.png`、`t10_switch/next_switched_rec.png`；r5）。
+- 操作：正在播放「来自天堂的魔鬼」时，在下载列表点「星晴」行 → 播放器切到「星晴」0:04（`t10_switch/row_switch_rec.png` 为切换后；`t10_switch/next_switched_rec.png` 为切换前下载列表、迷你条仍显示旧歌；切换瞬间的音频以录音为准；均为 r5）。
 - 音频 RMS（50ms）：旧歌到 52.90s 仍 0.18–0.42；**52.95–53.55s 归零至 0.0044–0.0048（约 0.65s 完全静音）**；53.60s 起新歌前奏（0.02–0.04），64s 后人声/鼓点 0.13–0.25。**旧歌完全停止后新歌才开始，无重叠**。
 - 代码/单测：`PlaybackReducer.start()` 在 .playing 时先 `.pause` 再 `.resolve`（效果顺序锁定）；engine 依次执行并做 generation guard；heartbeat `.command(.next)` 在等 provider 前先 pause；`PlaybackReducerTests/PlaybackEngineTests` 新增 20+3 条覆盖 startQueue/userTappedRow/下一首/上一首/自动推进/心动 next。
 

@@ -1,0 +1,1 @@
+installed from main workflow run #125 (27a17d5) IPA JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa; CFBundleShortVersionString=2.5.4 CFBundleVersion=6 (apps list 2026-12-23 06:47 +08:00)

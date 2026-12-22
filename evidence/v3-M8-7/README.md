@@ -33,4 +33,4 @@
 
 - 真机包（r7）：`device/install/` 有 `JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa` 的签名安装日志；audit 见 `ipa-fast/ipa-audit-a830952.json`。
 - 更早的 r5 包（`be7fa76`）用于 I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11 的证据；r7 用于 I1（App 内全选、选择器小批）、I2 收藏行、I4、I6 的 680 首/文案（两包产品代码差异见 `device/README.md` §0）。
-- 最终交付包以主工作流（CI 四绿）产物为准；若主工作流容量仍不可用，以本证据包 + 说明交付。
+- **主工作流 IPA（run #125，head `27a17d5`；ipa job 已成功，simulator 状态见 CI）**：`evidence/v3-M8-7/ipa/out/JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`（6,649,752 B，sha256 `EA593C6F316010F69405AD2F3724048D72B2B53606C4F7DD6070AC1E2EBDC9BA`，audit 通过，v2.5.4 build 6）；06:47 签名安装到 iPhone 15（保留数据），smoke：`device/final-smoke/r125_*.png`（680 首/207 待认领）。CI 四 job 结果/日志见 `ci/` 与 `simulator/`（以 run #125 最终状态为准）。
