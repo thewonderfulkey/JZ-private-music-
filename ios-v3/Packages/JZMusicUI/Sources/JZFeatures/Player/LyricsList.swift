@@ -23,6 +23,9 @@ struct LyricsList: View {
     @State private var focusedIndex: Int?
     @State private var centeredIndex: Int?
     @State private var isDragging = false
+    /// 只有「用户滚动」这一段会话里才允许按居中行自动改 focused；
+    /// 点选某行后页面重排（时间行插入）引起的偏好变化不得覆盖用户选择。
+    @State private var selectingByScroll = false
     @State private var autoReturnTask: Task<Void, Never>?
     @State private var focusSettleTask: Task<Void, Never>?
     @State private var lastScrollEnd = Date.distantPast
@@ -163,6 +166,7 @@ struct LyricsList: View {
         DragGesture(minimumDistance: PlayerLayout.lyricDragDistance)
             .onChanged { _ in
                 isDragging = true
+                selectingByScroll = true
                 if !manual { manual = true }
                 focusedIndex = nil
                 cancelAutoReturn()
@@ -180,7 +184,7 @@ struct LyricsList: View {
     private func applyCenteredIndex(_ index: Int?) {
         guard centeredIndex != index else { return }
         centeredIndex = index
-        if manual && !isDragging {
+        if manual && !isDragging && selectingByScroll {
             scheduleFocusSettle()
         }
     }
@@ -191,12 +195,13 @@ struct LyricsList: View {
         let wait = max(0, MotionPolicies.lyricFocusSettleSeconds)
         focusSettleTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-            guard !Task.isCancelled, manual, !isDragging else { return }
+            guard !Task.isCancelled, manual, !isDragging, selectingByScroll else { return }
             if let index = centeredIndex, index != model.currentLyricIndex {
                 focusedIndex = index
             } else {
                 focusedIndex = nil
             }
+            selectingByScroll = false
         }
     }
 
@@ -206,6 +211,7 @@ struct LyricsList: View {
             cancelAutoReturn()
             cancelFocusSettle()
             manual = false
+            selectingByScroll = false
             focusedIndex = nil
             Haptics.lyricSeek()
             Task { await model.seek(to: line.start) }
@@ -213,6 +219,8 @@ struct LyricsList: View {
         }
         focusedIndex = index
         manual = true
+        // 用户点选优先：结束滚动选行会话，后续布局重排的居中变化不得覆盖这次选择。
+        selectingByScroll = false
         cancelAutoReturn()
         cancelFocusSettle()
         scheduleAutoReturn(proxy: proxy)
@@ -227,6 +235,7 @@ struct LyricsList: View {
             manual = false
             focusedIndex = nil
             isDragging = false
+            selectingByScroll = false
             cancelFocusSettle()
             scrollToCurrent(proxy: proxy, animated: !reduceMotion)
         }
@@ -246,6 +255,7 @@ struct LyricsList: View {
         manual = false
         focusedIndex = nil
         isDragging = false
+        selectingByScroll = false
         cancelAutoReturn()
         cancelFocusSettle()
     }
@@ -255,6 +265,7 @@ struct LyricsList: View {
             manual = false
             focusedIndex = nil
             isDragging = false
+            selectingByScroll = false
             cancelAutoReturn()
             cancelFocusSettle()
             scrollToCurrent(proxy: proxy, animated: !reduceMotion)

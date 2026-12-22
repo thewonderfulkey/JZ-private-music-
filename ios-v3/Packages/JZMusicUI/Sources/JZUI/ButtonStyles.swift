@@ -109,6 +109,32 @@ public extension View {
     }
 }
 
+/// 次按钮（取消 / 重试 / 恢复默认等）：保留纸底胶囊描边外观，按压反馈与全局 `.jzPress`
+/// 同一套（缩放 0.95 + 压暗 0.78 + 最短可见；旧版 `RowPressButtonStyle`/`.press` 口径）。
+public struct JZSecondaryButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        JZPressSurface(isPressed: configuration.isPressed,
+                       scale: PressTiming.pressScale, dim: PressTiming.pressDim) {
+            configuration.label
+                .font(Typography.body.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .background(Capsule().fill(Palette.surface))
+                .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.12), lineWidth: 0.5))
+                .contentShape(Capsule())
+        }
+    }
+}
+
+public extension View {
+    func jzSecondaryButton() -> some View {
+        buttonStyle(JZSecondaryButtonStyle())
+    }
+}
+
 /// 危险动作主按钮（U70；旧版 `role: .destructive`）：系统红实底 + 白字胶囊，按压态与主按钮同参数。
 public struct JZDangerButtonStyle: ButtonStyle {
     public init() {}

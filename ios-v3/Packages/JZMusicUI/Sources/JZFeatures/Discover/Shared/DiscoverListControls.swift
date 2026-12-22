@@ -194,7 +194,9 @@ struct DiscoverFilterPill: View {
                 .padding(.horizontal, Spacing.s)
                 .frame(minHeight: DiscoverSquareMetrics.filterPillMinHeight)
                 .background(Capsule().fill(isSelected ? Palette.accentFill : Palette.surface))
-                .contentShape(Capsule())
+                // 视觉 32 不变，外层补到 44pt 命中（与旧版 FilterPill/选中 chip 同一可点口径）。
+                .frame(minHeight: DiscoverListMetrics.minimumHitSide)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier)

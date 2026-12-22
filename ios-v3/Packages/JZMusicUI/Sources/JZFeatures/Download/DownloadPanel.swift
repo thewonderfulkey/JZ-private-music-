@@ -189,7 +189,7 @@ public struct DownloadPanel: View {
                     Text(FailureCopy.downloadCancel)
                         .font(Typography.body)
                 }
-                .buttonStyle(.jzPress)
+                .jzSecondaryButton()
                 .accessibilityIdentifier("sheet.download.cancel")
             }
         }
@@ -213,7 +213,7 @@ public struct DownloadPanel: View {
                 Text(FailureCopy.downloadCancel)
                     .font(Typography.body)
             }
-            .buttonStyle(.jzPress)
+            .jzSecondaryButton()
             .accessibilityIdentifier("sheet.download.cancel")
         }
     }
@@ -323,7 +323,7 @@ struct DownloadUnresolvedSheet: View {
                     Label(FailureCopy.downloadUnresolvedRerun, systemImage: "arrow.clockwise")
                         .font(Typography.body)
                 }
-                .buttonStyle(.jzPress)
+                .jzSecondaryButton()
                 .accessibilityIdentifier("downloads.unresolved.rerun")
             }
         }
@@ -381,7 +381,7 @@ struct DownloadSaveLocationSheet: View {
                     .font(Typography.body)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.jzPress)
+            .jzSecondaryButton()
             .accessibilityIdentifier("downloads.saveLocation.default")
 
             Button(action: onPick) {

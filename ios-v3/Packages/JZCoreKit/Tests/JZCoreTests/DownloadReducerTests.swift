@@ -236,6 +236,19 @@ final class DownloadQueriesTests: XCTestCase {
         XCTAssertEqual(DownloadListQuery.artists(items).count, 2)
     }
 
+    func testArtistCountsMatchMatchesArtist() {
+        let items = [item("a", artist: "周杰伦"), item("b", artist: "五月天"),
+                     item("c", artist: "周杰伦"), item("d", artist: "周杰伦")]
+        let counts = DownloadListQuery.artistCounts(items)
+        XCTAssertEqual(counts["周杰伦"], 3)
+        XCTAssertEqual(counts["五月天"], 1)
+        for name in DownloadListQuery.artists(items) {
+            XCTAssertEqual(counts[name] ?? 0,
+                           items.filter { DownloadListQuery.matchesArtist($0.track, artist: name) }.count,
+                           "胶囊曲数必须与歌手筛选同口径：\(name)")
+        }
+    }
+
     func testCompletedSummary() {
         let items = [item("a", bytes: 1_000_000), item("b", bytes: 2_000_000),
                      item("c", status: .failed, bytes: 500)]

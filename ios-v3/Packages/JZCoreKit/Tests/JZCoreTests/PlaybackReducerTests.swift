@@ -653,11 +653,12 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertNil(state.pendingSeekToken)
     }
 
-    func testPauseStopFailureAndSwitchClearPendingSeek() {
+    func testPauseKeepsPendingSeekButStopFailureAndSwitchClearIt() {
         var state = playing()
         _ = reduce(&state, .command(.seek(50)))
         _ = reduce(&state, .command(.pause))
-        XCTAssertNil(state.pendingSeekToken, "pause 清在途 seek")
+        XCTAssertNotNil(state.pendingSeekToken,
+                        "pause 不清在途 seek：排队的最新 seek 仍须落地，恢复后不能回跳")
 
         state = playing()
         _ = reduce(&state, .command(.seek(50)))

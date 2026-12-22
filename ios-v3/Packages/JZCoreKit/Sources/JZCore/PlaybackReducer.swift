@@ -72,7 +72,6 @@ public enum PlaybackReducer {
         case .audioRouteLost:
             guard state.phase == .playing else { return [] }
             state.phase = .paused
-            state.pendingSeekToken = nil
             return [.pause, .persistSnapshot, .updateNowPlaying]
 
         case .enterBackground:
@@ -173,7 +172,8 @@ public enum PlaybackReducer {
     }
 
     private static func pause(_ state: inout PlaybackState) -> [PlaybackEffect] {
-        state.pendingSeekToken = nil
+        // 暂停不清 seek 在途令牌：已接受的 seek（含排队中的最新一次）仍要落地，
+        // 否则音频停在旧位置而 UI 停在目标（暂停后恢复会回跳）。
         switch state.phase {
         case .playing:
             state.phase = .paused
@@ -364,7 +364,6 @@ public enum PlaybackReducer {
             guard state.phase == .playing else { return [] }
             state.phase = .paused
             state.interrupted = true
-            state.pendingSeekToken = nil
             return [.pause, .persistSnapshot, .updateNowPlaying]
         }
         guard state.interrupted else { return [] }

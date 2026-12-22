@@ -22,6 +22,9 @@ public struct DownloadsScreen: View {
     @State private var showsStorageAudit = false
     @State private var showsBatchWriteback = false
     @State private var editingTrack: DisplayedTrack?
+    /// 搜索框聚焦时折叠 List 首行页头（96 卡/路径/歌手条）：键盘弹起后列表可视区只剩 ~200pt，
+    /// 页头留着会把结果挤到屏幕外（U55 老问题；页头仍在卡片里，搜索框在 safeAreaInset 不丢焦点）。
+    @FocusState private var searchFocused: Bool
 
     public init(model: DownloadModel,
                 library: LocalLibraryModel? = nil,
@@ -143,7 +146,7 @@ public struct DownloadsScreen: View {
     /// 搜索抽屉（旧版 `.searchable` 导航栏抽屉位置）：固定在导航栏下方、页头之上；
     /// 96 头图 / 路径 / 歌手胶囊作为 List 首行随列表滚走。
     private var searchRow: some View {
-        DownloadSearchRow(model: model) {
+        DownloadSearchRow(model: model, focus: $searchFocused) {
             Task {
                 await model.copyUnresolved()
                 showsUnresolved = true
@@ -219,15 +222,17 @@ public struct DownloadsScreen: View {
     /// List：首行页头（随列表滚走）+ 失败横幅 + 三组；筛选无结果时头部保留、结果区显示空态。
     private var listContent: some View {
         List {
-            DownloadHeader(
-                model: model,
-                onPlayAll: { onPlayAll(model.playableTracks) },
-                onShuffle: { onShuffle(model.playableTracks) },
-                onSaveLocation: { showsSaveLocation = true }
-            )
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+            if !searchFocused {
+                DownloadHeader(
+                    model: model,
+                    onPlayAll: { onPlayAll(model.playableTracks) },
+                    onShuffle: { onShuffle(model.playableTracks) },
+                    onSaveLocation: { showsSaveLocation = true }
+                )
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
 
             if let alert = model.alert {
                 DownloadAlertBanner(alert: alert) {
@@ -471,7 +476,7 @@ struct DownloadDeleteConfirm: View {
                     .multilineTextAlignment(.center)
                 HStack(spacing: Spacing.m) {
                     Button("取消", action: onCancel)
-                        .buttonStyle(.jzPress)
+                        .jzSecondaryButton()
                         .accessibilityIdentifier("downloads.deleteCancel")
 
                     Button(FailureCopy.downloadDelete, action: onConfirm)

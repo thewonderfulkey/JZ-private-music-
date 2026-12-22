@@ -139,28 +139,49 @@ struct DownloadHeader: View {
         }
     }
 
-    /// 歌手胶囊条（旧版同款）：「全部」+ 每位歌手（带曲数）+「全部歌手」菜单；横向滑动。
+    /// 歌手胶囊条（旧版同款）：「全部」+ 条数最多的前 12 位（带曲数）+「全部歌手」菜单；横向滑动。
     private var artistBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.xs) {
-                artistChip(name: nil, title: "全部")
-                ForEach(model.artists, id: \.self) { name in
-                    artistChip(name: name, title: name)
+                artistChip(name: nil, title: "全部", count: model.items.count)
+                ForEach(chipGroups) { group in
+                    artistChip(name: group.name, title: group.name, count: group.count)
                 }
                 artistMenu
             }
         }
     }
 
-    /// 曲数沿用歌手筛选的同一匹配口径（`DownloadListQuery.matchesArtist`），不另写一套匹配。
-    private func artistCount(_ name: String?) -> Int {
-        guard let name else { return model.items.count }
-        return model.items.filter { DownloadListQuery.matchesArtist($0.track, artist: name) }.count
+    /// 歌手 + 曲数（曲数走 `DownloadListQuery.artistCounts` 的单一口径，不在视图里 filter 整列）。
+    private struct ArtistGroup: Identifiable {
+        let name: String
+        let count: Int
+        var id: String { name }
     }
 
-    private func artistChip(name: String?, title: String) -> some View {
+    private var allArtistGroups: [ArtistGroup] {
+        let counts = DownloadListQuery.artistCounts(model.items)
+        return model.artists
+            .map { ArtistGroup(name: $0, count: counts[$0] ?? 0) }
+            .sorted {
+                if $0.count != $1.count { return $0.count > $1.count }
+                return $0.name.localizedCompare($1.name) == .orderedAscending
+            }
+    }
+
+    /// 顶部只渲染前 12 位；当前选中的不在前 12 时补到最前（旧版同款，避免 887 首的几百位歌手全建视图）。
+    private var chipGroups: [ArtistGroup] {
+        let top = Array(allArtistGroups.prefix(DownloadPolicies.headerArtistChips))
+        guard let selected = model.selectedArtist,
+              !top.contains(where: { $0.name == selected }),
+              let extra = allArtistGroups.first(where: { $0.name == selected }) else {
+            return top
+        }
+        return [extra] + top
+    }
+
+    private func artistChip(name: String?, title: String, count: Int) -> some View {
         let active = model.selectedArtist == name
-        let count = artistCount(name)
         return Button {
             model.selectedArtist = name
         } label: {
@@ -229,10 +250,14 @@ struct DownloadHeader: View {
 /// 既有导入/下载 UI 判据按标识定位）。与「未解决」入口同行。
 struct DownloadSearchRow: View {
     @Bindable private var model: DownloadModel
+    /// 搜索框焦点由下载页持有：聚焦时列表页头（96 卡/路径/歌手条）折叠，键盘弹起后结果不被页头挤出屏幕。
+    private let focus: FocusState<Bool>.Binding
     private let onUnresolved: () -> Void
 
-    init(model: DownloadModel, onUnresolved: @escaping () -> Void) {
+    init(model: DownloadModel, focus: FocusState<Bool>.Binding,
+         onUnresolved: @escaping () -> Void) {
         self.model = model
+        self.focus = focus
         self.onUnresolved = onUnresolved
     }
 
@@ -263,6 +288,7 @@ struct DownloadSearchRow: View {
                 .font(Typography.body)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .focused(focus)
                 .accessibilityIdentifier("downloads.search")
         }
         .padding(.horizontal, Spacing.m)

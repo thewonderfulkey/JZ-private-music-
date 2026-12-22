@@ -762,8 +762,33 @@
 **M8-6 未验 / 风险（交付时如实写）**
 1. 模拟器 149 条 UI 与 Xcode 类型检查只由 CI 验证；最终以 **r116 run `51026584918` 最终 run_attempt 6** 四绿（gates/logic attempt 4、ipa attempt 5、simulator attempt 6；多次排队取消后 rerun；gates/logic/ipa/simulator 全 success：29 闸+29 考 + 1659/0 + 14 适配器/0 + 自检；IPA r116 6,594,293 B / `cbcc9ae6…` / audit 16/16；可执行文件同 r106；`Executed 149 tests, with 0 failures`、0 skipped、`TEST SUCCEEDED`）为准；r115 失败 2 条（scrollToHomeElement 懒加载预取区）→ r116 只改助手后通过；r114 失败 1 条（openBilibiliPage）→ r115 通过；r113 失败 1 条（Sleep 准备窗口）→ r114 通过；r112/r111/r109 各 1–2 条测试辅助；r110/r108 因 logic/runner 未四绿；r106 及更早退役。
 2. 真机已验项见上（r106）；未验项如实登记，不冒充已验；短链/网易新链/清空全部/锁屏等未做。
-3. 导入只做公开歌单、不登录/不碰 cookie；外部单批 200 上限（超出明确提示分批；App 内认领 5000）；ape/ogg 按旧版拒绝；读标失败仍保留导入+补全队列；`DownloadEntry` 保存位置目录仍是旧 `.fileImporter`（与本地导入无关，未动）。
+3. 导入只做公开歌单、不登录/不碰 cookie；外部单批 200 上限（**M8-7 已取消批量上限**，一次性处理全部；App 内认领 5000）；ape/ogg 按旧版拒绝；读标失败仍保留导入+补全队列；`DownloadEntry` 保存位置目录仍是旧 `.fileImporter`（与本地导入无关，未动）。
 4. 封面每首最多 2 次外部查询、全局并发 2；锁屏封面用同一 resolver/图片缓存；解析结果不回写收藏/最近/下载记录；B 站行不兜底；慢网/离线/死链按预算/TTL 降级（真机未验）；iTunes 腿内可能 2 次 HTTP（tw/hk）口径见 `REPEAT`/裁判建议。
 5. 助眠预热只写 cache、不占 owner/NowPlaying；预热会改变 D-S05/D-S08/D-S10 缓存计数，真机证据脚本需按新基线重采；`SleepAssetStore.prefetch` 复用 `playableFile`，诊断暂不区分预热/点播（低）；首声真机未录音（`13/14` 只能证明 UI 2.4s 进入正在播放）。
 6. 旧版架构未带回：无 `MyPlaylistStore`/`CoverImageCache`/`CoverResolver.shared`/`PlaylistImport.shared`（G33 R8 守）；歌单唯一写入口 `PlaylistImportEngine`（App 仅构造一次）；`Data/ImportedPlaylists.json` 唯一存储；旧 `my_playlists.json` 只读一次。
 7. 版本/基线：v2.5.3(5)；`min_tests=1659`；`min_adapter_tests=14`；UI 用例 149（原 136）；CI simulator timeout 160min；**真机测试数据已清理**（测试歌单/下载/JZ-test.ipa/M86测试/诊断/Cache/test Data；旧数据保留；见 `device/post/cleanup.md`）。
+
+---
+
+## M8-7 真机反馈 11 条（2026-12-23，v2.5.4 build 6 / r117）
+
+> 触发：老板 12-23 00:00 左右的 11 条真机反馈 + IPA 群 12-22 23:10 录屏（379.8s）+ 手机 `Documents/诊断/import.log`。
+> 需求单：`docs/requirements/2026-12-23-播放歌词与界面反馈修复.md`；计划：`docs/dev/v3-M8-7-plan.md`；真机清单：`docs/dev/v3-M8-7-device-checklist.md`。
+> 结构口径：沿用一套引擎/一套行壳；不新增模块或数据源；`asCopy:false` + 库内就地认领/库外暂存是同一条导入链，不是第二套引擎。
+
+| FR / 项 | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| M8-7-① 导入全选无下文（887 首选择器） | `DocumentPickerLive` asCopy:false；`ImportEngine.performPickedImport` 分类（库内就地/库外暂存）+ `runBatch` 无 200 截断；`ImportEngineTests` 新增 6（库内不复制/混合分类/已认领判重/250 首全导入/外部 250 无溢出/中途取消）；`G33 R4`（asCopy:false、源文件只 copy 不 move） | 本片 gates/logic；真机 I1/I1b（待） | 自动通过（本地 1688/0（最终） 含新增 29 = 导入 6 + 播放 20 + 审查修复 3）；**真机待验** |
+| M8-7-② 点击反馈全局统一（收藏行亮带为基准） | `G33 R10`（JZFeatures/JZUI 禁 `.plain/.bordered/.automatic`，白名单 RowButton/LyricLineRow/PlayerTuningOverlay + 行内 `gate-g33-ok`）；61 处 `.plain`→`.jzPress`/`.jzPressSubtle`/`JZRowShell`；发现首页三榜行/搜索联想行/Bili 期数行/我的歌单行/导入候选行统一整行亮带；`JZRowShell` 可选 accessibilityValue/isSelected | 本片 gates（29+29）；真机 I2（待） | 自动通过；**真机待验** |
+| M8-7-③ 搜索联想从搜索框向下展开 | `SearchScreen` `.transition(.opacity.combined(with: .scale(0.94, anchor: .top)))`（旧版同款）；`SearchLayout.suggestionPopScale`；Reduce Motion 只淡入 | gates；真机 I3（待） | 自动通过；**真机待验** |
+| M8-7-④ 进度条下方迷你菊花移除 | `ProgressPane` resolvingRow 删除迷你 `ProgressView`，保留文案与 `player.resolving`；`PlayerUITests` 无回归 | gates；真机 I4（待） | 自动通过；**真机待验** |
+| M8-7-⑤ 首页三榜歌曲行去横线 | `DiscoverHomeSections`/`DiscoverBilibiliSection` 删除行间 `Divider`；g33 R2 改为要求 `JZRowShell` | gates；真机 I5（待） | 自动通过；**真机待验** |
+| M8-7-⑥ 下载页对齐旧版（可折叠大标题/页头滚走/搜索抽屉） | `DownloadsScreen` `.navigationTitle("下载")` + List 首行 `DownloadHeader`（96 卡/摘要/路径/带曲数歌手胶囊随列表滚走）+ `DownloadSearchRow` 固定抽屉；工具栏导入/更多/编辑；`DownloadsUITests` 新增 `testHeaderScrollsAwayWithList` 等 | gates；真机 I6（待） | 自动通过；**真机待验** |
+| M8-7-⑦ 歌单广场切换重排 + 左右滑动 | `DiscoverTextSegmentedTabs` + `DiscoverFilterPill`（旧版样式）；`PlaylistSquareScreen` 方向感知 `.asymmetric` 左右滑入滑出 + Reduce Motion 不位移；标识保留 | gates；真机 I7（待） | 自动通过；**真机待验** |
+| M8-7-⑧ 播放中拖进度条三者同步 | `PlaybackState.pendingSeekToken/seekRevision`；`PlaybackEvent.seekSettled`；`.tick` 在途忽略；`PlaybackEngine.performSeek` 串行、最新覆盖、tick 目标容差收敛；`PlaybackReducerTests`/`PlaybackEngineTests` 新增 20 条（延迟 seek 旧 tick 不拉回/连续 seek/令牌/立即 pause 等） | 本地 1688/0（最终）；真机 I8（待） | 自动通过；**真机待验** |
+| M8-7-⑨ 歌词空白回封面 + 滚动聚焦/时间 + 两步切歌 | `LyricsList` focused/centered、0.35s 冷却、空白单击、`PlayerModel.seekRevision` 复位；`LyricLineRow` 文字命中区 + 高亮底 + `player.lyricTime.N`；`MotionPolicies` 两个时序常量；`PlayerUITests` 同步两步点击 | gates；真机 I9（待） | 自动通过；**真机待验** |
+| M8-7-⑩ 切歌立即暂停旧歌 | `PlaybackReducer.start()` 在 `.playing` 时先 `.pause` 再 `.resolve`（效果顺序锁定）；engine `beginResolve` 丢弃被 pause 等待越过的旧代；测试覆盖 next/userTappedRow/itemEnded/heartbeat/idle 不 pause | 本地 1688/0（最终）；真机 I10（待） | 自动通过；**真机待验** |
+| M8-7-⑪ B 站整页去「往期」按钮 | `BiliChartScreen` 只留期数 pill；`DiscoverUITests.testBilibiliPeriodSheetSwitchesPeriod` 改点 pill | gates；真机 I11（待） | 自动通过；**真机待验** |
+| M8-7-审查修复 | 暂停不再清 seek 在途（排队最新 seek 仍落地）；心动 next 等 provider 前先 pause；下载搜索聚焦折叠页头（键盘不挡结果）；歌手胶囊只渲染前 12 位 + `DownloadListQuery.artistCounts` 一次遍历；歌词选行会话防居中覆盖；`JZSecondaryButtonStyle` 恢复次按钮胶囊外观；FilterPill 44pt 命中；`testHeaderScrollsAwayWithList` 防已回收元素 | 本地 WSL `swift test` 1688/0（新增 3：暂停后排队 seek 落地、心动 next 先 pause、歌手曲数口径）；gates 29+29 绿；独立代码审查（`reviewer`）高把握项已逐条处理 | 自动通过；**真机待验** |
+
+

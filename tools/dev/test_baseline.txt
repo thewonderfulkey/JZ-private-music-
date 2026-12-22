@@ -54,7 +54,8 @@ min_adapter_tests=14
 # 播放记忆/重开暂停/自然播完归零/CarAudio记忆与协调器 +5；通知中心 11 + 文案 2 + SettingsPolicies 1 - 旧 prepare 3 + 引擎改写 +2 = +13；0 skip）。
 # +1：AudioSessionArbiter 路由观察透传（重开暂停后连蓝牙/车机可收事件；不占 owner）→ 1514。
 
-# M8-7（2026-12-23，v2.5.4 build 6）11 条真机反馈修复：1685 条（WSL 实测 1685 / 0 failures；
+# M8-7（2026-12-23，v2.5.4 build 6）11 条真机反馈修复：1688 条（WSL 实测 1688 / 0 failures；
 # +26：PlaybackReducer seek 在途/切歌先 pause、PlaybackEngine 延迟 seek/连续 seek/立即暂停、ImportEngine
-# 库内就地/混合分类/大批量全导入/取消；基线 1659 → 1685）。
-min_tests=1685
+# 库内就地/混合分类/大批量全导入/取消；+3 审查修复：暂停保留 seek 在途（排队最新 seek 仍落地）、
+# 心动 next 等待 provider 前先暂停、歌手胶囊曲数一次遍历；基线 1659 → 1688）。
+min_tests=1688

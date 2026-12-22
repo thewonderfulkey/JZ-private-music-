@@ -67,7 +67,8 @@ final class DownloadsUITests: XCTestCase {
         let playAll = app.buttons["downloads.playAll"]
         XCTAssertTrue(playAll.waitForExistence(timeout: 10), "头图缺「播放全部」")
         for _ in 0..<3 { dragList(up: true, distance: 260) }
-        XCTAssertTrue(waitUntil(timeout: 6) { !playAll.isHittable },
+        // 页头滚出 List 后可能已被回收（不在 AX 树）；先查 exists 再查 isHittable，避免读已消失元素的属性。
+        XCTAssertTrue(waitUntil(timeout: 6) { !playAll.exists || !playAll.isHittable },
                       "上滑后页头（我的下载 / 播放全部 / 歌手条）没有随列表滚走")
         XCTAssertTrue(element("downloads.row").waitForExistence(timeout: 5),
                       "页头滚走后列表行不可见")

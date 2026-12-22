@@ -499,6 +499,28 @@ final class PlaybackEngineTests: XCTestCase {
 
     // MARK: - S2 重入/顺序：provider 等待期间的事件与迟到结果
 
+    func testHeartbeatNextPausesCurrentAudioBeforeWaitingForProvider() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .resolved(fixtureAudio()))
+        let provider = GatedHeartbeatNext(result: Fixture.track("hb-gated-pause"))
+        let engine = makeEngine(audio: audio, streams: streams,
+                                settings: FakeSettings(mode: .heartbeat))
+        await engine.start()
+        await engine.setHeartbeatNext(provider)
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+        let playingBefore = await audio.playing
+        XCTAssertTrue(playingBefore)
+
+        let nextTask = Task { await engine.send(.command(.next)) }
+        await waitFor { await provider.isWaiting }
+        let playingDuringWait = await audio.playing
+        XCTAssertFalse(playingDuringWait, "provider 选歌等待期间旧歌必须已经暂停")
+
+        await provider.release()
+        await nextTask.value
+        await waitFor { await audio.loadedURLs.count == 2 }
+    }
+
     func testHeartbeatNextAppliesPickAfterTicksDuringProviderWait() async {
         let audio = FakeAudio()
         let streams = FakeStreams(result: .resolved(fixtureAudio()))
@@ -1640,6 +1662,35 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(state.position, 90)
         await audio.emit(.tick(position: 91, duration: 200))
         await waitFor { await engine.snapshot().position == 91 }
+    }
+
+    func testQueuedLatestSeekStillLandsAfterPauseDuringSlowSeek() async {
+        let audio = FakeAudio()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await audio.setSeekHold(true)
+        let first = Task { await engine.send(.command(.seek(30))) }
+        await waitFor { await audio.heldSeekCount == 1 }
+        await audio.setSeekHold(false)
+        let second = Task { await engine.send(.command(.seek(90))) }
+        await waitFor { await engine.snapshot().seekRevision == 2 }
+        try? await Task.sleep(for: .milliseconds(80))
+
+        // 旧 seek 还在途时暂停：排队的最新 seek 不得被丢掉（UI 已在 90，音频必须也到 90）。
+        await engine.send(.command(.pause))
+        await audio.releaseHeldSeeks()
+        await first.value
+        await second.value
+        await waitFor { await audio.seeks.count == 2 }
+        let seeks = await audio.seeks
+        XCTAssertEqual(seeks, [30, 90], "暂停期间排队的最新 seek 仍要落到音频")
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.position, 90)
+        XCTAssertEqual(state.phase, .paused)
     }
 
     func testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume() async {

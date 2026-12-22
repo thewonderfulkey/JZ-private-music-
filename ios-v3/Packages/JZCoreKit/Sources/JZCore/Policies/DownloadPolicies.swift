@@ -47,6 +47,10 @@ public enum DownloadPolicies {
     public static let secondsPerMinute = 60
     public static let secondsPerHour = 3600
 
+    // ── 头部歌手胶囊（旧版 `topArtistGroups` = 条数最多的前 12 位）──
+    /// 头部只渲染前 N 位歌手胶囊（其余在「全部歌手」菜单；避免大库把数百位歌手全建视图）。
+    public static let headerArtistChips = 12
+
     // ── 头部路径行（旧版 `DownloadPathRules.foldersSummary` 同款）──
     /// 保存位置根目录下的三个子目录摘要（`Music · Lyrics · Cover`）。
     public static var foldersSummary: String {

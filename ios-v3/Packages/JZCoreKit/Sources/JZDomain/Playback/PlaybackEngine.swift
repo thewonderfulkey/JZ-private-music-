@@ -82,6 +82,10 @@ public actor PlaybackEngine: PlaybackControlling {
         if case .command(.next) = event, state.mode == .heartbeat, let provider = heartbeatNext {
             let seq = userActionSeq
             let entryGeneration = state.generation
+            // 心动模式的下一首要先等 provider 选歌：等待前就立刻停旧歌（用户要求切歌即停，不拖延到接续返回）。
+            if state.phase == .playing {
+                await audio.pause()
+            }
             let track = await provider.nextTrackForPlayback(reason: .userNext)
             // provider 等待期间用户主动改了播放态（点歌/换队列/切模式/上一首/seek/停止/暂停）：
             // 迟到 pick 与 nil 回退都作废，不覆盖用户刚点的歌（FR-PLAY-006）。

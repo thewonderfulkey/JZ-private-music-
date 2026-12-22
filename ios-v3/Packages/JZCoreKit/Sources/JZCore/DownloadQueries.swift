@@ -27,6 +27,21 @@ public enum DownloadListQuery {
         return track.artists.contains(artist) || track.artistLine == artist
     }
 
+    /// 歌手胶囊的曲数：与 `matchesArtist` 同口径（`track.artists` 含该名，或 `artistLine == 该名`）。
+    /// 一次遍历建字典，避免每个胶囊各自 filter 整列（887 首 × 数百歌手会反复扫描）。
+    public static func artistCounts(_ items: [DownloadItem]) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for item in items {
+            var keys = Set(item.track.artists)
+            let line = item.track.artistLine
+            if !line.isEmpty { keys.insert(line) }
+            for key in keys where !key.isEmpty {
+                counts[key, default: 0] += 1
+            }
+        }
+        return counts
+    }
+
     /// 下载页歌手筛选项：全部出现过的歌手（去重后按拼音/字典序）。
     public static func artists(_ items: [DownloadItem]) -> [String] {
         var seen = Set<String>()
