@@ -399,3 +399,11 @@ r113 CI `50953641121`（attempt 1）：gates/logic/ipa ✅（gates 29+29+pbxproj
 r114 CI `50977384329`（attempt 1，head `5f783a05`）：gates/logic/ipa ✅（gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r114 6,594,301 B / `c8800fca…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 14/16 同 r106）；**simulator failed 1 条**（148 通过、0 skipped）：`DiscoverUITests.testBilibiliPageKindSwitchPlayAllAndHeart`（`openBilibiliPage` 停稳后仍对 `discover.viewAll.bilibiliChart` 读 `isHittable`/`stableFrame`（`DiscoverUITests.swift:2357` 读 frame 抛 `Failed to get matching snapshot`）；同一底部懒加载元素第 4 次（r106 Period / r107 PageSearch / r112 Module / r114 PageKindSwitch））。r113 的 Sleep 准备窗口修复在 r114 通过（`testPreparingShowsLoadingCopyAndAccessibilityThenPlaying` passed），r112 两条在 r113 通过。产品零改动。
 - r115（只改 UITests）：`openBilibiliPage` 去掉 `viewAll.isHittable`/`stableFrame` 循环；`scrollToBilibiliBottom()` 后固定多滚 2 小步 + 停 1.2s → 只读 `exists` → `tap`；首次 wait 失败则回顶再只读 exists 扫一次。
 - 待：push r115 → 新 run 四绿；simulator 预计 ~17:35–17:50。
+
+
+### r116 修复循环（2026-12-22 17:50–；r115 simulator 2 条测试红）
+
+r115 CI `50999616910`（attempt 1，head `50493f64`）：gates/logic/ipa ✅（gates 29+29+pbxproj/旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r115 6,594,331 B / `4824ae19…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 13/16 同 r106；r115 最终包 15:55:43 全能签安装真机确认，数据保留）；**simulator failed 2 条**（147 通过、0 skipped）：`DiscoverUITests.testNeteaseSubRowFailureRetries`（第 1728 行「子行失败不应影响酷我卡片」，`scrollToHomeElement` 返回后 squareCard 瞬态消失；r111 同症状第 2 次）与 `DiscoverUITests.testPlaylistDetailShowsLoadedCountAndActions`（第 466 行「发现页没有歌单广场查看全部入口」，同一 helper 返回后 viewAll 瞬态消失）。r114 的 Bilibili PageKindSwitch 用例在 r115 通过；r113 的 Sleep 用例继续通过。产品零改动。
+- 根因：首页 `LazyVStack` section 首次进 AX 树可能只是视口外预取，`scrollToHomeElement` 检测到 `exists` 后即返回，停稳后该 section 被回收 → 调用方马上 `.exists`/`waitForExistence` 失败。
+- r116（只改 UITests）：`scrollToHomeElement` 扫到目标后统一 `settleHomeTarget`（再小滚 2 步 + 停 1.2s，仍存在才返回）；新增 `homeElement`（目标不存在→回顶重扫最多两轮；目标已在树→先 settle 再返回）；两条红用例 + 同模式歌单广场 viewAll/子行 5 处改用 `homeElement`。
+- 待：push r116 → 新 run 四绿；simulator 预计 ~20:15–20:30。

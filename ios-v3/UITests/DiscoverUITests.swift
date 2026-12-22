@@ -405,11 +405,8 @@ final class DiscoverUITests: XCTestCase {
 
     func testSquareSwitchSortAndLoadToEnd() {
         launch()
-        let viewAll = element("discover.viewAll.playlistSquare")
-        if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
-        }
-        XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
         revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
@@ -459,11 +456,8 @@ final class DiscoverUITests: XCTestCase {
 
     func testPlaylistDetailShowsLoadedCountAndActions() {
         launch()
-        let viewAll = element("discover.viewAll.playlistSquare")
-        if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
-        }
-        XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
         revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
@@ -961,11 +955,8 @@ final class DiscoverUITests: XCTestCase {
 
     func testPlaylistDetailSearchAndQueue() {
         launch()
-        let viewAll = element("discover.viewAll.playlistSquare")
-        if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
-        }
-        XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
         revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
@@ -1645,10 +1636,12 @@ final class DiscoverUITests: XCTestCase {
     func testNeteaseSubRowCardsAndDetailActions() {
         launch()
         // 先到歌单广场（酷我）确认其内容仍在，再继续滚到其后的网易子行（平行兄弟块）。
-        _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 36)
-        XCTAssertTrue(element("discover.section.playlistSquare").exists, "发现页没有歌单广场")
-        XCTAssertTrue(element("discover.square.card").exists, "网易子行存在时酷我卡片仍应保留")
-        _ = scrollToHomeElement("discover.neteasePlaylist.card", maxSwipes: 14)
+        _ = homeElement("discover.viewAll.playlistSquare", maxSwipes: 36)
+        XCTAssertTrue(element("discover.section.playlistSquare").waitForExistence(timeout: 10),
+                      "发现页没有歌单广场")
+        XCTAssertTrue(element("discover.square.card").waitForExistence(timeout: 10),
+                      "网易子行存在时酷我卡片仍应保留")
+        _ = homeElement("discover.neteasePlaylist.card", maxSwipes: 14)
         XCTAssertTrue(element("discover.neteasePlaylist.card").waitForExistence(timeout: 8),
                       "歌单广场后没有网易歌单子行卡")
         let cards = elements("discover.neteasePlaylist.card")
@@ -1720,17 +1713,10 @@ final class DiscoverUITests: XCTestCase {
     func testNeteaseSubRowFailureRetries() {
         launch(["JZ_DISCOVER_FAIL_ONCE": "neteasePlaylists"])
         // 酷我广场内容先正常出现（子行失败不应影响酷我卡片），再去其后的子行失败行。
-        // r111 实红：scrollToHomeElement 返回后元素可能瞬态卸载（懒加载/慢 runner）；等不到就再扫一遍。
-        let squareCard = element("discover.square.card")
-        if !squareCard.waitForExistence(timeout: 6) {
-            _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
-        }
+        let squareCard = homeElement("discover.square.card", maxSwipes: 36)
         XCTAssertTrue(squareCard.waitForExistence(timeout: 10), "子行失败不应影响酷我卡片")
-        let failure = element("discover.failure.neteasePlaylists")
-        if !failure.waitForExistence(timeout: 10) {
-            _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
-        }
-        XCTAssertTrue(failure.exists, "网易子行首次失败应显示失败行")
+        let failure = homeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
+        XCTAssertTrue(failure.waitForExistence(timeout: 10), "网易子行首次失败应显示失败行")
         XCTAssertTrue(failure.label.contains("网易歌单暂时取不到"),
                       "子行失败行应含「网易歌单暂时取不到」，实际：\(failure.label)")
         XCTAssertTrue(failure.label.contains("网络不可用"),
@@ -1755,17 +1741,10 @@ final class DiscoverUITests: XCTestCase {
 
     func testNeteaseSubRowCloseKeepsSquareNeteaseSource() {
         launch(["JZ_DISCOVER_FAIL_ONCE": "neteasePlaylists"])
-        // r111 实红：scrollToHomeElement 返回后元素可能瞬态卸载（懒加载/慢 runner）；等不到就再扫一遍。
-        let squareCard = element("discover.square.card")
-        if !squareCard.waitForExistence(timeout: 6) {
-            _ = scrollToHomeElement("discover.square.card", maxSwipes: 36)
-        }
+        let squareCard = homeElement("discover.square.card", maxSwipes: 36)
         XCTAssertTrue(squareCard.waitForExistence(timeout: 10), "子行失败不应影响酷我卡片")
-        let failure = element("discover.failure.neteasePlaylists")
-        if !failure.waitForExistence(timeout: 10) {
-            _ = scrollToHomeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
-        }
-        XCTAssertTrue(failure.exists, "网易子行首次失败应显示失败行")
+        let failure = homeElement("discover.failure.neteasePlaylists", maxSwipes: 14)
+        XCTAssertTrue(failure.waitForExistence(timeout: 10), "网易子行首次失败应显示失败行")
         let close = app.buttons["discover.neteasePlaylist.close"]
         XCTAssertTrue(close.waitForExistence(timeout: 8), "子行失败行缺少关闭按钮")
         close.tap()
@@ -1826,11 +1805,8 @@ final class DiscoverUITests: XCTestCase {
 
     func testSquareSourceSwitchKuwoNetease() {
         launch()
-        let viewAll = element("discover.viewAll.playlistSquare")
-        if !viewAll.exists {
-            _ = scrollToHomeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
-        }
-        XCTAssertTrue(viewAll.exists, "发现页没有歌单广场查看全部入口")
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
         revealAndTap(viewAll, maxSwipes: 20)
         XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
 
@@ -2321,13 +2297,40 @@ final class DiscoverUITests: XCTestCase {
         let steps = max(8, maxSwipes * 2)
         for _ in 0..<steps {
             smallDrag(up: true)
-            if homeStableExists(target) { return target }
+            if homeStableExists(target), settleHomeTarget(target) { return target }
         }
         // 还没找到：目标可能在当前位置上方（调用前已滚过）→ 小步回顶后再向下扫一遍。
         for _ in 0..<26 { smallDrag(up: false) }
         for _ in 0..<steps {
             if homeStableExists(target) { return target }
             smallDrag(up: true)
+            if homeStableExists(target), settleHomeTarget(target) { return target }
+        }
+        return target
+    }
+
+    /// 首次进 AX 树可能只是视口外预取，停稳后会被 LazyVStack 回收（r115 两条 Discover 实红）。
+    /// 固定再滚 2 小步 + 停 1.2s 才算真正拿到；仍存在才返回给调用方。
+    @discardableResult
+    private func settleHomeTarget(_ target: XCUIElement) -> Bool {
+        for _ in 0..<2 { smallDrag(up: true) }
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        return target.exists
+    }
+
+    /// 首页懒加载目标可能瞬态出现又消失：找不到就回顶重扫，最多两轮。
+    @discardableResult
+    private func homeElement(_ identifier: String, maxSwipes: Int = 30) -> XCUIElement {
+        let target = element(identifier)
+        for _ in 0..<2 {
+            if target.exists {
+                if settleHomeTarget(target) { return target }
+            } else {
+                _ = scrollToHomeElement(identifier, maxSwipes: maxSwipes)
+                if target.waitForExistence(timeout: 5) { return target }
+            }
+            for _ in 0..<26 { smallDrag(up: false) }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         }
         return target
     }
