@@ -8,6 +8,11 @@ name: iOS v3 fast IPA
 # 注意：与 ios-v3.yml 的 ipa 任务保持同一套构建/出包/audit；改动主工作流 ipa 步骤时同步这里。
 on:
   workflow_dispatch:
+  # 真机走查期间由本文件自身的更新触发（主工作流不监听这个路径，不会连带触发主流程）。
+  push:
+    branches: ["v3/m5-library"]
+    paths:
+      - ".github/workflows/ios-v3-fast-ipa.yml"
 
 concurrency:
   group: ios-v3-fast-ipa
