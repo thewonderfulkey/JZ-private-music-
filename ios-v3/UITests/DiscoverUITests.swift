@@ -1238,9 +1238,11 @@ final class DiscoverUITests: XCTestCase {
 
     func testBilibiliModuleDisplayIdentityAndQueue() {
         launch()
-        // B 站模块在分页后首页最底部：从顶部小步扫到 viewAll 可点（不用整屏甩动，避免懒加载瞬态竞态）。
+        // B 站模块在分页后首页最底部：用「固定小步滚到底 → 停稳 → 只读 exists」的结构化辅助；
+        // 不再在滚动中逐帧读 frame/isHittable（r106/r107/r112 三次同一底部懒加载竞态）。
+        scrollToBilibiliBottom()
         let viewAll = element("discover.viewAll.bilibiliChart")
-        XCTAssertTrue(scrollFromTopToHittable(viewAll), "发现页没有 B 站榜查看全部入口（或滚不到可见区）")
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 8), "发现页没有 B 站榜查看全部入口（或滚不到可见区）")
         XCTAssertTrue(waitForText(containing: "Bilibili全站音乐榜", timeout: 10), "发现页没有 B 站榜标题")
         XCTAssertTrue(waitForText(containing: "第234期 · 每周五更新", timeout: 10),
                       "B 站模块副标题应为「第234期 · 每周五更新」（不写死/不造假）")
@@ -2364,21 +2366,26 @@ final class DiscoverUITests: XCTestCase {
         return target.isHittable
     }
 
-    private func scrollFromTopToHittable(_ target: XCUIElement, maxSteps: Int = 34) -> Bool {
-        // 与 scrollToHomeElement 同款两遍扫描：先小步向下；滚过/未中则回顶再向下。
-        // 每次判定前由 stableFrame 等 0.4s 稳定，避免「exists=true → frame/isHittable 时已卸载」的 XCTest 异常
-        // （r106 BilibiliPeriod 无效 frame、r107 BilibiliPageSearchNoMatch 快照消失）。
-        if isHittableSafely(target) { return true }
+    /// 滚到首页底部 B 站模块并停稳：滚动过程中**只读 exists**（不读 frame/isHittable），
+    /// 停 1.2s 让懒加载/惯性结束后再由调用方 waitForExistence 并按需读一次可点性。
+    /// 底部 viewAll 是懒加载元素，滚动中逐帧读 frame/isHittable 已三次命中 XCTest 快照异常
+    /// （r106 BilibiliPeriod / r107 BilibiliPageSearch / r112 BilibiliModule），结构性避免。
+    private func scrollToBilibiliBottom(maxSteps: Int = 30) {
+        let marker = element("discover.viewAll.bilibiliChart")
         for _ in 0..<maxSteps {
-            smallDrag(up: true)
-            if isHittableSafely(target) { return true }
-        }
-        for _ in 0..<26 { smallDrag(up: false) }
-        for _ in 0..<maxSteps {
-            if isHittableSafely(target) { return true }
+            if marker.exists { break }
             smallDrag(up: true)
         }
-        return isHittableSafely(target)
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        if !marker.waitForExistence(timeout: 8) {
+            // 可能滚过头或未到：回顶再只读 exists 地滚到底一次。
+            for _ in 0..<28 { smallDrag(up: false) }
+            for _ in 0..<maxSteps {
+                if marker.exists { break }
+                smallDrag(up: true)
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        }
     }
 
     /// 小步拖动把目标滚进可见带（每次约 1/8 屏）：`app.swipeUp()` 是快速甩动，一次能越过好几行；
@@ -2965,10 +2972,20 @@ final class DiscoverUITests: XCTestCase {
     /// 打开 B 站整页：滚到模块「查看全部」→ 点 → 等 `screen.biliChart`。
     private func openBilibiliPage(file: StaticString = #filePath, line: UInt = #line) {
         // 调用方都在 `launch()` 后立即调用（首页在顶部）。B 站 viewAll 在分页后首页最底部：
-        // 整屏甩动会把它瞬态带过又卸载（exists/frame 竞态）；改为小步扫到可点再点。
+        // 先固定小步滚到底并停稳（滚动中只读 exists），停稳后再判断可点并 tap。
+        scrollToBilibiliBottom()
         let viewAll = element("discover.viewAll.bilibiliChart")
-        XCTAssertTrue(scrollFromTopToHittable(viewAll), "发现页没有 B 站榜查看全部入口（或滚不到可见区）",
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 8), "发现页没有 B 站榜查看全部入口（或滚不到可见区）",
                       file: file, line: line)
+        for _ in 0..<4 {
+            if viewAll.isHittable { break }
+            if let f = stableFrame(viewAll), f.midY < app.frame.midY {
+                smallDrag(up: false)
+            } else {
+                smallDrag(up: true)
+            }
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        }
         viewAll.tap()
         XCTAssertTrue(element("screen.biliChart").waitForExistence(timeout: 15),
                       "B 站榜整页没打开", file: file, line: line)

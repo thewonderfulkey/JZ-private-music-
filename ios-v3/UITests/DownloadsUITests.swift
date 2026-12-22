@@ -435,6 +435,9 @@ final class DownloadsUITests: XCTestCase {
         _ = element("downloads.row").waitForExistence(timeout: 12)
         _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         let midScreen = app.frame.midY
+        // 先回顶（重试用例：七里香从失败组移到最上面进行中组；不回顶时目标在上方且不在 AX 树，
+        // 旧逻辑会一路向下滚越滚越远——r112 实红「重试后行不见了」）。
+        for _ in 0..<8 { dragList(up: false, distance: 240) }
         var target = row("downloads.row", containing: text)
         for _ in 0..<(swipes + 10) {
             target = row("downloads.row", containing: text)

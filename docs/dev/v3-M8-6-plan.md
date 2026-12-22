@@ -376,3 +376,12 @@ r111 CI `50905119592`：gates ✅、logic ✅（1659/0 + 14/0 + 自检）、ipa 
   1. `DownloadsUITests.revealRow`：去掉 210pt 窄带约束，只要求 `isHittableSafely`；方向按行中心相对屏心中点；保留等布局/稳定 frame；扫描 `swipes+10` 步（窄带导致拖一下从带下跳到带上、循环不收敛）。
   2. `DiscoverUITests`：两处 `scrollToHomeElement("discover.square.card")` 后改 `waitForExistence(6)` + 未到再扫 + `waitForExistence(10)`。
 - 待：push r112 → 新 run 四绿；simulator 预计 ~10:15–10:30。
+
+
+### r113 修复循环（2026-12-22 10:15–10:30；r112 simulator 2 条测试红）
+
+r112 CI `50929414136`（attempt 2）：gates/logic/ipa ✅（r112 IPA 6,594,301 B / `BFD504C7…` / audit 16/16；可执行 `D78A8ADD…` 同 r106）；**simulator failed 2 条**（147 通过、0 skipped）：`DownloadsUITests.testRetryFailedRowLeavesFailedGroup`（r112 `revealRow` 去窄带时误删初始回顶；重试后目标在上方 → 一路向下滚）、`DiscoverUITests.testBilibiliModuleDisplayIdentityAndQueue`（底部 `viewAll.bilibiliChart` 在 `stableFrame` 读 frame 抛快照异常——**同一底部懒加载元素第三次红**）。产品零改动。
+- r113（只改 UITests）：
+  1. `DownloadsUITests.revealRow`：恢复「先回顶 8 步」，再进入 isHittable 收敛循环（保留去窄带 + 稳定 frame + 屏心方向）。
+  2. `DiscoverUITests`：新增 `scrollToBilibiliBottom()`（滚动中只读 exists → 停 1.2s → `waitForExistence`；失败则回顶再滚一次）；`testBilibiliModule...` 与 `openBilibiliPage` 改用它；`scrollFromTopToHittable` 删除（退役）。
+- 待：push r113 → 新 run 四绿；simulator 预计 ~12:45–13:00。
