@@ -252,14 +252,14 @@
 ## 5 验证与交付（土豆姐五件套）
 
 1. **边界表/功能地图/评测集**：更新 `docs/ios/SIMULATOR-VERIFY-MATRIX.md`（本轮新增：行高/反馈/心形、搜索联想/历史、助眠入口/首播/预热、导入安全/批量/读标、歌单四平台/模块/详情、封面；回归矩阵）。
-2. **判据先红后绿**：各模块先补断言/UI 用例并确认当前红；再落码；再全量。
+2. **判据先红后绿**：各模块先补断言/UI 用例并确认当前红；再落码；再跑受影响项（最终候选按验收台账补齐，见 `private-music-dev-loop`）。
 3. **本机闸**：`bash tools/dev/verify.sh`（28 闸+28 考 + Swift 测试 + 基线只增不减）；新增闸（列表/短名/封面槽/歌单导入）+ 考试 + 变异演练。
 4. **CI 四 job**：gates / logic / simulator（UI 全量 0 failed 0 skipped）/ ipa；IPA 审计；出包闸三件套（工作区干净、commit 动 iOS、主二进制与上一版不同）。
 5. **真机**（USB + 全能签无线传输，串行排队）：
    - 装最终候选包；新建/清理测试数据后按判据跑：发现/列表/反馈/心形（60fps 录屏）；搜索联想/历史；助眠入口/冷/暖/组合计时（录屏音轨 + 诊断）；本地导入（外部 1/2 首、App 目录认领、取消、错误、覆盖保护、批量、FLAC）；歌单导入（四平台 + 短链 + 重导入 + 删除 + 重启 + 断网详情）；封面（你比从前快乐/两难/酷我热榜/最近/播放页）；PM 未点名项。
    - 保留旧数据不碰（除批准的测试文件/迁移）；证据：截图/录屏/诊断/容器 JSON/哈希。
 6. **证据包** `evidence/v3-M8-6/`：criteria 命令+退出码+日志、git、截图/录屏 sha+captured_at、declarations；`manifest.json`。
-7. **独立裁判**（未参与开发）：盲审 manifest/证据，PASS 才交付；FAIL 按 MUST_FIX 修并重跑整表。
+7. **独立裁判**（未参与开发）：盲审 manifest/证据，PASS 才交付；FAIL 按 MUST_FIX 修，只重跑受影响/未验收项，最终交付按验收台账补齐。
 8. **交付**：最终 IPA 归档 `releases/` + `CHANGELOG.md`；仅在判据全过 + 裁判 PASS 后由 `tools/notify/lark.py --file <最终 IPA>` 发 IPA 发布群（workflow 没有 `notify` 输入；沿用 run102 实发口径），发后 `lark_fetch` 复核；更新 FR-TRACE/计划/索引/README；如实列未验/缺口。
 
 ---
@@ -385,3 +385,10 @@ r112 CI `50929414136`（attempt 2）：gates/logic/ipa ✅（r112 IPA 6,594,301 
   1. `DownloadsUITests.revealRow`：恢复「先回顶 8 步」，再进入 isHittable 收敛循环（保留去窄带 + 稳定 frame + 屏心方向）。
   2. `DiscoverUITests`：新增 `scrollToBilibiliBottom()`（滚动中只读 exists → 停 1.2s → `waitForExistence`；失败则回顶再滚一次）；`testBilibiliModule...` 与 `openBilibiliPage` 改用它；`scrollFromTopToHittable` 删除（退役）。
 - 待：push r113 → 新 run 四绿；simulator 预计 ~12:45–13:00。
+
+
+### r114 修复循环（2026-12-22 12:50–；r113 simulator 1 条测试红）
+
+r113 CI `50953641121`（attempt 1）：gates/logic/ipa ✅（gates 29+29+pbxproj+旧线冻结/自检；logic 1659/0 + 14 适配器/0 + 自检；ipa r113 6,594,321 B / `EE31E165…` / audit 16/16；可执行 `D78A8ADD…` 同 r106；payload 14/16 同 r106）；**simulator failed 1 条**（148 通过、0 skipped）：`SleepUITests.testPreparingShowsLoadingCopyAndAccessibilityThenPlaying`（`SleepUITests.swift:109`「preparing 期间绝不能显示『正在播放』：正在播放（1）」，27.7s；同日 r107/r109/r111/r112 同用例 21.4–25.0s 通过）。根因：用例用 `JZ_SLEEP_DELAY_MS=1200` 制造 preparing 窗口，窗口内要做 3 次 XCUITest 查询；第 105/107 条已通过说明「正在加载（1）」与卡片「加载中」都出现过，慢 runner 下第 109 条前 1.2s 已到期、状态合法变为 playing。r112 的两条失败用例在 r113 均通过（`testBilibiliModuleDisplayIdentityAndQueue` passed；`testRetryFailedRowLeavesFailedGroup` passed 73.381s）。产品零改动。
+- r114（只改 UITests）：`SleepUITests` `JZ_SLEEP_DELAY_MS` 1200 → 6000（留足 preparing 三条断言窗口；等待「正在播放（1）」timeout 8s 仍够）。
+- 待：push r114 → 新 run 四绿；simulator 预计 ~14:45–15:00。

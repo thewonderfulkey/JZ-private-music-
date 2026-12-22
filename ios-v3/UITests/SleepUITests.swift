@@ -97,7 +97,7 @@ final class SleepUITests: XCTestCase {
     // MARK: - 1b. 加载态如实（Z-3：preparing 不得说“正在播放”；卡片 a11y 加载中）
 
     func testPreparingShowsLoadingCopyAndAccessibilityThenPlaying() {
-        launch(extra: ["JZ_SLEEP_DELAY_MS": "1200"])
+        launch(extra: ["JZ_SLEEP_DELAY_MS": "6000"])
         openSleepViaSidebar()
         selectCategory("rain")
 
