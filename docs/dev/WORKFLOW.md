@@ -69,13 +69,22 @@ python tools/dev/workflow_metrics.py --selftest       # 不联网自检
 - `verify-fast #7`：**3m35s 全绿**（gates 3m27 / logic 3m30 缓存命中 / adapters 1m11）；冷缓存 logic ≈6.4min。
 - `ui-targeted #2`（42 条全量 UI，因 `pbxproj` 改动映射为 ALL）：build+UI 37m24s，42 条 **0 失败 0 跳过**；
   UI 耗时 28.3min（原 150 条 110min）。
-- 容量备注：macOS runner 排队 15min 会被 GitHub 取消（本次 ui-targeted 被取消 2 次、verify-fast #3 的 macOS job 1 次）；
-  logic/adapters 已按实测分工（adapters ubuntu 稳定；logic 留 macos-15-intel，因为 ubuntu Swift 6.4 下
+- `ios-v3-ui-full #1`（tag `v-ci-validate-2026-12-24` 触发，验证后已删 tag）：**attempt 4 全绿**；
+  3 分片并行：discover 9 条 0 失败（16m12s）、library 15 条 0 失败（21m16s）、audio 18 条 0 失败（19m35s）；
+  各分片导出截图证据；期间分片被 runner 容量取消 3 次（每次排队 15min 后取消）→ 只重跑被取消的分片。
+- `ios-v3-ipa #1`（同 tag 触发）：**attempt 3 success**，job 8m06s（macos-15-intel）。
+- 容量备注：macOS runner 排队 15min 会被 GitHub 取消（本次 ui-targeted 被取消 2 次、verify-fast #3 的 macOS job 1 次、
+  ui-full 分片 3 次）；logic/adapters 已按实测分工（adapters ubuntu 稳定；logic 留 macos-15-intel，因为 ubuntu Swift 6.4 下
   `PlaybackEngineTests.testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume` 时序 flaky）。
+- **workflow_dispatch 实测**：workflow 从未跑过时 API dispatch 404；跑过一次后 API dispatch 成功（`ios-v3-ipa` 204，
+  测试后立即 cancel）。GitHub UI 的 "Run workflow" 按钮与 `schedule` 仍需 workflow 文件在默认分支。
 
 **GitHub 触发限制（2026-12-24 实测）**：`schedule` 与 `workflow_dispatch` **只在默认分支（本仓是 `main`，旧线）上的
 workflow 文件生效**；v3 的 workflow 只在 `v3/m5-library` 上，所以夜间 schedule 与手动 dispatch 目前对 v3 不可用。
-当前交付用 **push tag `v*`** 触发（同时跑 `ios-v3-ipa` 与 `ios-v3-ui-full`）。要恢复夜间自动，二选一（待拍板）：
+当前交付用 **push tag `v*`** 触发（同时跑 `ios-v3-ipa` 与 `ios-v3-ui-full`）；每天出包也可用 API `workflow_dispatch`
+（workflow 跑过至少一次后可用）。
+注意：commit message 里的 `[skip ci]` 会连带跳过指向该 commit 的 tag push（实测：tag 指到 `[skip ci]` 的 docs commit → 0 run）；
+发版 tag 要打在不带 `[skip ci]` 的 commit 上。要恢复夜间自动（schedule），二选一（待拍板）：
 ① 把 v3 的 workflow 文件放到 `main`（checkout 仍指 v3 分支，不改产品）；② 把默认分支切到 `v3/m5-library`。
 
 - 缓存：SwiftPM / DerivedData（`actions/cache`，只加速，不影响判据；缓存键只含清单与工具包，源文件变更走 restore-keys 增量）。

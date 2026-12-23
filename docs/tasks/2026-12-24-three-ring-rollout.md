@@ -1,6 +1,6 @@
 # 任务卡：2026-12-24-three-ring-rollout · 三环流程落地（拆 workflow + metrics + WORKFLOW.md + 测试分层）
 
-- 状态：进行中（workflow 拆分/metrics/WORKFLOW.md 已落；测试分层第一批已落、第二批待拍板）
+- 状态：完成（workflow 拆分/metrics/WORKFLOW.md/测试分层第一批已落并实测；测试分层第二批与默认分支决策待拍板）
 - owner：lead（老板 2026-12-23 放权给管家，细则经管家转发）
 - 分支：`v3/m5-library`
 - 创建 / 更新：2026-12-24 00:30
@@ -47,4 +47,12 @@
   实测结论：adapters 留 ubuntu（稳定 1m18-1m40），**logic 回 macos-15-intel**（1688/0 稳定；适配器拆出后冷构建+测试 ≈6.4min）。
 - 2026-12-24 02:31：`ui-targeted #2` **attempt 4 成功**（build+42 条 UI 37m24s；`Executed 42 tests, with 0 failures`；UI 耗时 28.3min，原 150 条 110min）；前 3 次均为 macOS runner 排队 15min 被取消（非测试失败）。
 - 2026-12-24 02:35：发现 **schedule / workflow_dispatch 只在默认分支 `main` 的 workflow 文件生效**（本仓默认分支是旧线 main）→ v3 的夜间/手动 dispatch 暂不可用；改为 **tag `v*` 触发**发版（ipa + ui-full 同跑）。是否把 v3 workflow 放到 main 或切默认分支，待拍板。
-- 待：用 tag 触发验证 `ios-v3-ui-full`（3 分片）与 `ios-v3-ipa` 各一次。
+- 2026-12-24 04:07：验收全部通过——
+  - `verify-fast #7`（370829c）**3m35s 全绿**（最终设计：gates ubuntu / logic macos-15-intel / adapters ubuntu）；
+  - `ui-targeted #2` 42 条 UI **0 失败 0 跳过**（attempt 4；前 2 次被 macOS 容量取消）；
+  - `ios-v3-ui-full #1`（tag 触发）**attempt 4 全绿**：discover 9 / library 15 / audio 18，全 0 失败；
+  - `ios-v3-ipa #1`（tag 触发）**attempt 3 success**（job 8m06s）；
+  - API `workflow_dispatch` 在 workflow 跑过一次后可用（实测 204；从未跑过时 404）；schedule 仍需默认分支。
+  - 验证 tag `v-ci-validate-2026-12-24` 已删除；`tag-probe` 探针文件与 tag 已删除。
+- 待拍板：① 测试分层第二批（19 条先补逻辑再删 + 8 条改薄；13 条源头在 JZMusicUI 无测试 target）；
+  ② 夜间 `schedule` 是否需要把 v3 workflow 放到 `main` 或把默认分支切到 `v3/m5-library`。
