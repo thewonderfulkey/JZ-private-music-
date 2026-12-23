@@ -10,8 +10,9 @@
 - [x] 本地 WSL `swift test` **1688 / 0 failures** + 适配器 14/0
 - [x] 独立代码审查（reviewer）高把握项已逐条修复并复测
 - [x] 真机 11 条逐条实测通过（2026-12-23 04:39–05:35；证据 `device/README.md`）
-- [ ] 主工作流 CI 四绿 / 最终 IPA（macOS arm64 标准池容量问题已改 macos-15-intel，进行中）
-- [ ] 独立裁判 + 最终包发群
+- [ ] 主工作流 CI 四绿 / 最终 IPA：run #125 的 gates/logic/ipa 成功；simulator 在 `macos-15-intel` 上 240min 超时（UI 测试只跑了 44 条：3 个慢 runner 计时失败 + retry 用例卡在 AX 等待；详见 `simulator/README.md`）。已把 simulator 改回 `macos-15`（arm64），**run #126 进行中**；四绿与最终 IPA 以 #126 为准。
+- [ ] 独立裁判最终 PASS（第二轮为条件 PASS：M1/M2 已闭合，等 #126 四绿）
+- [ ] 最终包发群（等 #126 四绿 + 裁判最终 PASS）
 
 ## 2 真机结论（详见 `device/README.md`）
 

@@ -2,7 +2,7 @@
 
 > 分支 `v3/m5-library`；基线 `c17c8602`（M8-6 r116 / v2.5.3 build 5）；目标候选 r117+。
 > 需求单：`docs/requirements/2026-12-23-播放歌词与界面反馈修复.md`；真机清单：`docs/dev/v3-M8-7-device-checklist.md`。
-> **状态：真机 11 条已逐条通过（2026-12-23 04:39–05:35，iPhone 15；证据 `evidence/v3-M8-7/device/README.md`）；本地 gates 29+29 绿、WSL swift test 1688/0 + 适配器 14/0。真机包 r7 `a830952`（v2.5.4 build 6；fast workflow 用 macos-15-intel）。主工作流已改 macos-15-intel（2026-12-23，arm64 标准池连续排队被取消），最终 CI 与最终包以主工作流为准；交付口径：判据全过 + 真机 11 条逐条通过 + 独立裁判 PASS 才交付。**
+> **状态：真机 11 条已逐条通过（2026-12-23 04:39–05:35，iPhone 15；证据 `evidence/v3-M8-7/device/README.md`）；本地 gates 29+29 绿、WSL swift test 1688/0 + 适配器 14/0。最终代码 `27a17d5`（v2.5.4 build 6）。CI：run #125 gates/logic/ipa 成功，simulator 在 `macos-15-intel` 上 240min 超时（44 条 UI：3 个慢 runner 计时失败 + retry 用例卡 AX 等待；r116 arm64 同用例 92.9s 通过）；已把 simulator 改回 `macos-15`（arm64）、logic/ipa 留 Intel，run #126 进行中。真机主包（#125 IPA，产品代码同 #126）已装并 smoke（680/207）。交付口径：判据全过 + 真机 11 条逐条通过 + CI 四绿 + 独立裁判 PASS 才交付；当前待 #126 与裁判最终 PASS。**
 
 ## 0 本轮目标与边界
 
