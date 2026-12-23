@@ -80,11 +80,13 @@ jobs:
       - name: 一条命令自检（本地与 CI 同一脚本，只跑闸）
         run: bash tools/dev/verify.sh --gates-only
 
-  # 2026-12-23：macos-15（arm64）标准 runner 容量紧张时会被排队 15 分钟后取消；
-  # macos-15-intel 即时可用。logic 与 adapters 拆成两个并行 job（各自 ≤8min 墙钟目标）。
+  # 2026-12-24：logic/adapters 都改 ubuntu-latest（镜像自带 Swift 6.x；JZCoreKit/适配器测试在
+  # Linux/WSL 与 macOS 同口径跑，verify.sh 本就支持 Linux）。原因：macOS runner 容量紧张时
+  # job 排队 15 分钟会被取消（2026-12-24 01:10 实测 logic/adapters/ui 三个 job 全被取消）；
+  # ubuntu 池充足，也让 verify-fast 更能稳定落在 ≤8min。只有 UI 测试留在 macos-15。
   logic:
     name: logic（swift test + 测试数基线）
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +106,7 @@ jobs:
         with:
           path: |
             ios-v3/Packages/JZCoreKit/.build
-            ~/Library/Caches/org.swift.swiftpm
+            ~/.cache/org.swift.swiftpm
             ~/.swiftpm
           key: spm-${{ runner.os }}-${{ hashFiles('ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved', 'tools/dev/run_adapter_tests.sh', 'tools/dev/run_adapter_tests_selftest.sh') }}-${{ hashFiles('ios-v3/Packages/JZCoreKit/Sources/**/*.swift', 'ios-v3/Packages/JZCoreKit/Tests/**/*.swift') }}
           restore-keys: |
@@ -124,7 +126,7 @@ jobs:
 
   adapters:
     name: adapters（适配器 14 条 + 假绿自检）
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
