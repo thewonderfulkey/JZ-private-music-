@@ -2,8 +2,8 @@ name: iOS v3 verify-fast
 
 # 三环流程 · 环一（改）：分钟级、不打包、不请裁判。
 #   gates（ubuntu）：静态闸 + 闸的考试 + pbxproj + 旧线冻结 + A-1 依赖方向演练
-#   logic（macos）：JZCoreKit swift test（执行数不得低于基线）
-#   adapters（macos）：适配器 14 条 + 假绿自检（与 logic 并行，缩短墙钟）
+#   logic（ubuntu）：JZCoreKit swift test（执行数不得低于基线；镜像自带 Swift 6.x）
+#   adapters（ubuntu）：适配器 14 条 + 假绿自检（与 logic 并行，缩短墙钟）
 # 目标：整条 workflow ≤8 分钟（不含 runner 排队/容量等待）。不跑 UI 全量、不打 IPA。
 # 由原 ios-v3.yml 的 gates/logic 任务拆出（步骤原样保留；新增稀疏检出 + SwiftPM 缓存 + 更短超时）。
 # 影响面：仅 CI 基础设施；产品代码与测试口径不变。

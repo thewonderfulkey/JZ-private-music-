@@ -36,5 +36,10 @@
 ## 状态日志
 
 - 2026-12-24 00:20：workflow/工具/文档落盘；本地 selftest 全过（ui_impact 14 例、ui_plan、metrics、run_ui_tests 7 例）。
-- 2026-12-24 00:18：push `3216179b` 触发 `verify-fast #1` 与 `ui-targeted #1`（plan 成功、ui skipped，符合预期）。
+- 2026-12-24 00:18：push `3216179b` 触发 `verify-fast #1`（成功；gates 3m29s + logic 11m53s；logic 排队 10m）与 `ui-targeted #1`（plan 成功、ui skipped，符合预期）。
 - 2026-12-24 00:30：测试分层第一批落地（删 108 条 UI 测试 + `ImportMetadataUITests.swift` 文件/pbxproj 登记；剩余 42 条）；本地 `ui_plan` 42/13 类/3 分片、gates 29+29、`swiftc -parse` 全过。
+- 2026-12-24 00:43：`verify-fast` logic/adapters 拆两个并行 job（`83235246`）→ #2 成功（10m33s；logic 3m38 缓存命中，adapters 排队 5m 后 5m26）。
+- 2026-12-24 01:10：macOS runner 容量紧张，`de6b0398` 触发的 verify-fast #3 与 ui-targeted #2 的 macOS job 排队 15m 被 GitHub **取消**（非测试失败）→ 重跑。
+- 2026-12-24 01:31：`230138fb` logic/adapters 改 `ubuntu-latest`（Swift 6.4 自带）→ logic 红：测试全 1688 passed，但 Swift 6.4 汇总行只写 715（误判低于基线）→ `c7fbd6e7` 改 verify.sh 执行数取 summary/per-case 较大者。
+- 2026-12-24 01:36：`verify-fast #5` **3m13s 全绿**（logic 2m03 / gates 3m06 / adapters 1m18；ubuntu 无排队）。
+- 待：`ui-targeted #2`（42 条全量 UI）在 macos-15 上反复排队被取消，正在重试；`ui-full` 分片待 dispatch 验证。
