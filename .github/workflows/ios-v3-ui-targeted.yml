@@ -1,0 +1,168 @@
+name: iOS v3 ui-targeted
+
+# 三环流程 · 环一（改）：只跑受影响的 UI 子集（--only-testing）。
+#   plan（ubuntu）：改动文件 → 测试类（tools/dev/ui_impact.py，保守映射：共享层/未知 → ALL）
+#   ui（macos）：编译模拟器 + 只跑选中的类；环境失败自动重试一次（tools/dev/run_ui_tests.sh）
+# 不跑全量 UI、不打 IPA；全量 UI 由 ios-v3-ui-full（夜间）负责。
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "手动指定 UI 测试类（空格分隔；留空=ALL）"
+        required: false
+        default: ""
+  push:
+    branches: ["main", "v3/**"]
+    paths:
+      - "ios-v3/**"
+      - "tools/dev/ui_impact.py"
+      - "tools/dev/run_ui_tests.sh"
+      - ".github/workflows/ios-v3-ui-targeted.yml"
+  pull_request:
+    paths:
+      - "ios-v3/**"
+      - "tools/dev/ui_impact.py"
+      - "tools/dev/run_ui_tests.sh"
+      - ".github/workflows/ios-v3-ui-targeted.yml"
+
+concurrency:
+  group: ios-v3-ui-targeted-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: plan（改动 → 受影响 UI 类）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      classes: ${{ steps.map.outputs.classes }}
+      run: ${{ steps.map.outputs.run }}
+      min_tests: ${{ steps.map.outputs.min_tests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3
+            tools/dev
+            .github
+
+      - name: 映射改动文件 → UI 测试类
+        id: map
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          INPUT_SCOPE: ${{ inputs.scope }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -n "${INPUT_SCOPE:-}" ]; then CLASSES="$INPUT_SCOPE"; else CLASSES="ALL"; fi
+            echo "selected: $CLASSES"
+            echo "classes=$CLASSES" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            if [ "$EVENT_NAME" = "pull_request" ]; then BASE="${PR_BASE:-}"; else BASE="${PUSH_BEFORE:-}"; fi
+            CHANGED_FILE="$(mktemp)"
+            if [ -z "$BASE" ] || echo "$BASE" | grep -qE '^0+$'; then
+              echo "（没有 before/base sha，保守按 ALL 处理）"
+              echo "__FORCE_ALL__" > "$CHANGED_FILE"
+            else
+              if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+                git fetch --no-tags --filter=blob:none --depth=1 origin "$BASE" || true
+              fi
+              if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+                git diff --name-only "$BASE" HEAD > "$CHANGED_FILE"
+              else
+                echo "（取不到 base $BASE，保守按 ALL 处理）"
+                echo "__FORCE_ALL__" > "$CHANGED_FILE"
+              fi
+            fi
+            echo "changed files:"
+            sed 's/^/  /' "$CHANGED_FILE"
+            CLASSES=$(python3 tools/dev/ui_impact.py --from-stdin < "$CHANGED_FILE")
+            echo "selected: $CLASSES"
+            echo "classes=$CLASSES" >> "$GITHUB_OUTPUT"
+            if [ "$CLASSES" = "NONE" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+          fi
+          # 期望条数（防选择器写错/漏跑）：None → 0；ALL → 全量；类集合 → 对应条数
+          if [ "$CLASSES" = "NONE" ]; then MIN_TESTS=0
+          elif [ "$CLASSES" = "ALL" ]; then MIN_TESTS=$(python3 tools/dev/ui_plan.py --count-all)
+          else MIN_TESTS=$(python3 tools/dev/ui_plan.py --count "$CLASSES")
+          fi
+          echo "min_tests=$MIN_TESTS" >> "$GITHUB_OUTPUT"
+          echo "min_tests: $MIN_TESTS"
+
+  ui:
+    name: ui-targeted（受影响子集）
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3
+            tools/dev
+
+      - name: 选模拟器并启动
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+
+      - name: 缓存 DerivedData / SPM（只加速，不影响判据）
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/DerivedData
+            ~/Library/Caches/org.swift.swiftpm
+          key: sim-${{ runner.os }}-${{ hashFiles('ios-v3/JZMusicHelper.xcodeproj/project.pbxproj', 'ios-v3/App/Version.xcconfig', 'ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved') }}
+          restore-keys: |
+            sim-${{ runner.os }}-
+
+      - name: 编译（模拟器）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/v3-sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/v3-sim-build.log
+
+      - name: UI 测试（受影响子集；环境失败自动重试一次）
+        env:
+          UI_CLASSES: ${{ needs.plan.outputs.classes }}
+          MIN_TESTS: ${{ needs.plan.outputs.min_tests }}
+        run: |
+          set -euo pipefail
+          bash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"
+
+      - name: 失败时附日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-ui-targeted-log
+          path: |
+            build/v3-sim-build.log
+            build/v3-uitest*.log
+          if-no-files-found: ignore
+          retention-days: 7

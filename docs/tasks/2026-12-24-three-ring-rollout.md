@@ -1,0 +1,39 @@
+# 任务卡：2026-12-24-three-ring-rollout · 三环流程落地（拆 workflow + metrics + WORKFLOW.md + 测试分层）
+
+- 状态：进行中（workflow 拆分/metrics/WORKFLOW.md 已落；测试分层第一批已落、第二批待拍板）
+- owner：lead（老板 2026-12-23 放权给管家，细则经管家转发）
+- 分支：`v3/m5-library`
+- 创建 / 更新：2026-12-24 00:30
+
+## 现象 / 需求
+
+- 现状：每次 push 跑全量 CI（gates/logic/ipa/150 条 UI ≈2h），14 天 243 runs（成功率 35%）、IPA 98 次、
+  `iOS v3` 中位 21.2min；UI 测试与布局强耦合、2 条失败只是布局变了。
+- 目标（三环）：环一 改（分钟级、不打包）→ 环二 验（每天一次、机器判）→ 环三 交（每天一个包）。
+
+## 验收（可机器判）
+
+- [ ] 拆 workflow：`verify-fast`（gates+logic，≤8min）/ `ui-targeted`（改动映射 + `--only-testing`）/
+      `ui-full`（夜间/发版，分片并行）/ `ipa`（合并/tag/dispatch 才跑）；全部 job 设超时；DerivedData/SPM 缓存；
+      区分 runner 挂了 vs 测试失败（环境失败自动重试一次）。
+- [ ] `tools/dev/workflow_metrics.py`：CI 成功率/失败/取消、各 workflow 中位时长、commit→IPA、每天 IPA 数、回归率；
+      输出一页周报（+ selftest）。
+- [ ] `docs/dev/WORKFLOW.md`（精简）+ 任务卡模板 + 每轮汇报附流程数据。
+- [ ] 测试分层：150 条 UI 分类清单；第一批（删 108 条）落地 → 42 条；第二批（19 条下沉 + 8 条改薄 + 主路径 23 条）计划与阻塞。
+
+## 文件范围
+
+- 允许改：`.github/workflows/**`、`tools/dev/**`（新增脚本）、`docs/dev/**`、`docs/tasks/**`、`ios-v3/UITests/**`（第一批删除 + pbxproj 登记）。
+- 不许动：产品功能代码（`ios-v3/Packages/**` 产品层、`ios-v3/App/**`、`ios/` 冻结线）、搜索/取流/身份/封面/队列口径。
+- 影响面：CI 触发与耗时；UITests 套件条数（150→42）；无产品行为变化。
+
+## 证据（本轮）
+
+- 基线（2026-12-23，近 14 天）：242 runs，成功率 34.3%；`iOS v3` 中位 18.8min；成功 IPA 任务 134 次；
+  commit→IPA 中位 9.4min；回归率代理 50.3%。
+- 落地后：新 workflow 首次 push 的 duration/结果、`ui-plan` 42 条分片、metrics 复跑数字（见汇报）。
+
+## 状态日志
+
+- 2026-12-24 00:20：workflow/工具/文档落盘；本地 selftest 全过（ui_impact 14 例、ui_plan、metrics、run_ui_tests 7 例）。
+- 2026-12-24 00:xx：push 后由新 `verify-fast` / `ui-targeted` 实测；测试分层第一批落地。

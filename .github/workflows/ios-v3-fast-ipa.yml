@@ -1,19 +1,14 @@
 name: iOS v3 fast IPA
 
 # 仅 workflow_dispatch：为真机走查快速出一份「未签名 device Release IPA」。
-# 为什么单独一条：主工作流 ios-v3.yml 的 ipa 任务依赖 logic，而 GitHub 的 macOS arm64
+# 为什么单独一条：ios-v3-ipa.yml 只在合并/tag/手动出包时跑，而 GitHub 的 macOS arm64
 # runner 容量紧张时 logic/ipa/simulator 会各自排队 15 分钟后被取消（2026-12-23 实测多次）。
-# 这里只跑同一个 device Release 构建（与主工作流 ipa 任务同步骤），只留 Actions artifact，
-# 不发群、不替代最终交付；最终交付仍以主工作流四绿 + 真机证据 + 裁判 PASS 为准。
-# 注意：与 ios-v3.yml 的 ipa 任务保持同一套构建/出包/audit；改动主工作流 ipa 步骤时同步这里。
+# 这里只跑同一个 device Release 构建（与 ios-v3-ipa.yml 的 ipa 任务同步骤），只留 Actions artifact，
+# 不发群、不替代最终交付；最终交付包由 ios-v3-ipa（合并/tag/手动出包）产生，
+# 需通过 verify-fast + ui-full + 证据/裁判口径。
+# 注意：与 ios-v3-ipa.yml 的 ipa 任务保持同一套构建/出包/audit；改动 ipa 步骤时同步这里。
 on:
   workflow_dispatch:
-  # 真机走查期间由本文件自身的更新触发（主工作流不监听这个路径，不会连带触发主流程）。
-  push:
-    branches: ["v3/m5-library"]
-    paths:
-      - "ios-v3/**"
-      - ".github/workflows/ios-v3-fast-ipa.yml"
 
 concurrency:
   group: ios-v3-fast-ipa
@@ -29,6 +24,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3
+            tools/dev
 
       - name: 版本号（唯一源 Version.xcconfig）
         run: |

@@ -1,0 +1,158 @@
+name: iOS v3 ipa
+
+# 三环流程 · 环三（交）：每天一个包；合并到 main / tag / 手动 dispatch 才打 IPA。
+# 只在以下情况跑：push 到 main、push tag v*、workflow_dispatch（每天固定出包用）。
+# 不随分支 push 自动打包（原 ios-v3.yml 的 ipa 任务被拆到这里，步骤原样保留 + 构建缓存）。
+# 中间包不发群；最终包由调度者核对身份/审计后用 tools/notify/lark.py 发群。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+    paths:
+      - "ios-v3/**"
+      - "tools/dev/audit_ipa_v3.py"
+      - "tools/dev/verify.sh"
+      - "tools/dev/test_baseline.txt"
+      - ".github/workflows/ios-v3-ipa.yml"
+
+concurrency:
+  group: ios-v3-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: ipa（未签名壳包 + 版本/嵌入闸）
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3
+            tools/dev
+
+      - name: 缓存 DerivedData / SPM（只加速，不影响判据）
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/products
+            build/obj
+            ~/Library/Caches/org.swift.swiftpm
+          key: ipa-${{ runner.os }}-${{ hashFiles('ios-v3/JZMusicHelper.xcodeproj/project.pbxproj', 'ios-v3/App/Version.xcconfig', 'ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved') }}
+          restore-keys: |
+            ipa-${{ runner.os }}-
+
+      - name: 版本号（唯一源 Version.xcconfig）
+        run: |
+          set -euo pipefail
+          VERSION=$(grep -E '^MARKETING_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')
+          CODE=$(grep -E '^CURRENT_PROJECT_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')
+          test -n "$VERSION"
+          test -n "$CODE"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          echo "版本：v$VERSION (build $CODE)"
+
+      - name: 编译（device Release，未签名）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -target JZMusicHelper \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build/products" \
+            OBJROOT="$PWD/build/obj" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/v3-ipa-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/v3-ipa-build.log
+
+      - name: 出包闸（包内版本 == xcconfig；Widget 已嵌入且版本一致；URL scheme；无 App Group）
+        run: |
+          set -euo pipefail
+          APP=build/products/Release-iphoneos/JZMusicHelper.app
+          test -d "$APP" || { echo "::error::没找到 .app"; exit 1; }
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          APP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          test "$APP_VERSION" = "$VERSION" || { echo "::error::包内版本 $APP_VERSION != $VERSION"; exit 1; }
+          test "$APP_BUILD" = "$CODE" || { echo "::error::包内构建号 $APP_BUILD != $CODE"; exit 1; }
+          test -d "$APP/PlugIns/JZWidgets.appex" || { echo "::error::Widget 没被嵌入"; exit 1; }
+          WIDGET_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/PlugIns/JZWidgets.appex/Info.plist")
+          test "$WIDGET_VERSION" = "$VERSION" || { echo "::error::Widget 版本 $WIDGET_VERSION != $VERSION"; exit 1; }
+          WIDGET_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/PlugIns/JZWidgets.appex/Info.plist")
+          test "$WIDGET_BUILD" = "$CODE" || { echo "::error::Widget 构建号 $WIDGET_BUILD != $CODE"; exit 1; }
+          WIDGET_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/PlugIns/JZWidgets.appex/Info.plist")
+          test "$WIDGET_ID" = "com.jz.musichelper.widgets" || { echo "::error::Widget bundle id $WIDGET_ID != com.jz.musichelper.widgets"; exit 1; }
+          SCHEME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist")
+          test "$SCHEME" = "jzmusic" || { echo "::error::App 缺 URL scheme jzmusic（实际 $SCHEME）"; exit 1; }
+          if grep -rqE "application-groups|group\.com\.jz" "$APP" 2>/dev/null; then
+            echo "::error::包内出现 App Group 字样（M8 不做 App Group）"; exit 1
+          fi
+          if find "$APP" -name '*.entitlements' | grep -q .; then
+            echo "::error::包内出现 entitlements（M8 不做 App Group / CarPlay / Live Activity）"; exit 1
+          fi
+          echo "✔ 版本单一源、Widget 嵌入/构建号/id、URL scheme、无 App Group 都通过"
+
+      - name: 打 IPA
+        id: pkg
+        run: |
+          set -euo pipefail
+          APP=build/products/Release-iphoneos/JZMusicHelper.app
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          STAMP="${GITHUB_SHA:0:7}-r${GITHUB_RUN_NUMBER}"
+          IPA="JZ-Music-v${VERSION}-${STAMP}-ios-unsigned.ipa"
+          (cd out && zip -qry "$IPA" Payload)
+          SIZE=$(stat -f%z "out/$IPA")
+          SHA=$(shasum -a 256 "out/$IPA" | cut -d' ' -f1)
+          echo "ipa=$IPA" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          {
+            echo "### iOS v3 M0 IPA（未签名）"
+            echo ""
+            echo "| 项 | 值 |"
+            echo "|---|---|"
+            echo "| 文件 | \`$IPA\` |"
+            echo "| 大小 | $SIZE bytes |"
+            echo "| SHA-256 | \`$SHA\` |"
+            echo "| 版本 | v$VERSION (build $CODE) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: IPA 包内核验（audit_ipa_v3）
+        run: |
+          set -euo pipefail
+          IPA="${{ steps.pkg.outputs.ipa }}"
+          test -n "$IPA" || { echo "::error::打 IPA 步骤没有输出 ipa 文件名"; exit 1; }
+          python3 tools/dev/audit_ipa_v3.py --ipa "out/$IPA" --out build/ipa-audit.json
+
+      - name: 留存 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JZ-Music-v3-m0-ios-ipa
+          path: |
+            out/*.ipa
+            build/ipa-audit.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: 失败时附编译日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-ipa-build-log
+          path: build/v3-ipa-build.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,132 @@
+name: iOS v3 ui-full
+
+# 三环流程 · 环二（验）：每天一次、机器判。
+#   plan：按 tools/dev/ui_test_shards.json 生成分片矩阵（类别必须全覆盖，漏一个就红）
+#   shard：每个分片一个 macos runner，编译后只跑本片 UI 类；环境失败自动重试一次
+# 只在夜间/发版跑，不随 push 跑（全量 UI 目前 ~110min，分片并行后墙钟约 55min）。
+# 当前分片：discover（DiscoverUITests 44 条）/ library（Downloads+Settings+Sleep）/
+#           audio（其余 11 类 51 条）。
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每天 18:00 UTC = 次日 02:00 Asia/Shanghai（夜间）
+    - cron: "0 18 * * *"
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: ios-v3-ui-full
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: plan（分片矩阵）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      total: ${{ steps.plan.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3/UITests
+            tools/dev
+
+      - name: 生成分片矩阵（未覆盖的 UI 类会红）
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/dev/ui_plan.py --selftest
+          python3 tools/dev/ui_plan.py --matrix | tee /tmp/ui_plan.out
+          cat /tmp/ui_plan.out >> "$GITHUB_OUTPUT"
+
+  shard:
+    name: ui-full（${{ matrix.shard }}）
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3
+            tools/dev
+
+      - name: 选模拟器并启动
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+
+      - name: 缓存 DerivedData / SPM（只加速，不影响判据）
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/DerivedData
+            ~/Library/Caches/org.swift.swiftpm
+          key: sim-${{ runner.os }}-${{ hashFiles('ios-v3/JZMusicHelper.xcodeproj/project.pbxproj', 'ios-v3/App/Version.xcconfig', 'ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved') }}
+          restore-keys: |
+            sim-${{ runner.os }}-
+
+      - name: 编译（模拟器）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/v3-sim-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/v3-sim-build.log
+
+      - name: 装 App + 启动截图
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'JZMusicHelper.app' | head -1)
+          test -n "$APP"
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" com.jz.musichelper || true
+          mkdir -p "evidence-v3-shots/${{ matrix.shard }}"
+          sleep 5
+          xcrun simctl io "$DEV" screenshot "evidence-v3-shots/${{ matrix.shard }}/01-launch.png"
+
+      - name: UI 测试（分片；环境失败自动重试一次）
+        run: |
+          set -euo pipefail
+          bash tools/dev/run_ui_tests.sh "${{ matrix.classes }}" "${{ matrix.min_tests }}"
+
+      - name: 导出关键截图
+        if: always()
+        run: python3 tools/dev/export_ui_evidence.py --out "evidence-v3-shots/${{ matrix.shard }}"
+
+      - name: 上传分片证据
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-ui-full-${{ matrix.shard }}
+          path: |
+            evidence-v3-shots/
+            build/v3-sim-build.log
+            build/v3-uitest*.log
+          if-no-files-found: warn
+          retention-days: 30
