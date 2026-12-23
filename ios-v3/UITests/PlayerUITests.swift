@@ -81,45 +81,8 @@ final class PlayerUITests: XCTestCase {
 
     // MARK: - P7 余项：双击歌词头部/空白回封面（旧版 NowPlayingView.lyricsStage）
 
-    func testDoubleTapLyricsHeaderReturnsToCover() {
-        openPlayer()
-        enterLyrics()
-        let title = app.staticTexts["player.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 8), "歌词区没有标题 player.title")
-        title.doubleTap()
-        XCTAssertTrue(element("player.cover").waitForExistence(timeout: 8),
-                      "双击歌词头部应回到封面（P7）")
-        XCTAssertTrue(waitUntil(timeout: 6) { !element("player.lyrics.source").exists },
-                      "回到封面后歌词头部还在（没切回封面）")
-    }
 
-    func testOffsetButtonsChangeOffset() {
-        openPlayer()
-        enterLyrics()
 
-        let offset = app.staticTexts["player.lyrics.offset"]
-        XCTAssertTrue(offset.waitForExistence(timeout: 5), "没有偏移文本")
-
-        let before = offset.label
-        tap("player.lyrics.offsetPlus")
-        XCTAssertTrue(waitForLabelChange(offset, from: before, timeout: 5), "偏移 + 后没变化")
-
-        tap("player.lyrics.offsetMinus")
-        tap("player.lyrics.offsetReset")
-        XCTAssertTrue(waitForLabel(offset, equalTo: "偏移 0ms", timeout: 5), "归零后偏移不是 0")
-        XCTAssertTrue(element("player.lyrics").exists, "点完偏移后歌词面板不见了")
-    }
-
-    func testDownloadSheetShowsThreeTiers() {
-        openPlayer()
-        openMore()
-        tapMoreRow("sheet.more.download")
-        XCTAssertTrue(element("sheet.download").waitForExistence(timeout: 10), "下载弹层没打开")
-        for tier in ["standard", "high", "lossless"] {
-            XCTAssertTrue(app.buttons["sheet.download.tier.\(tier)"].waitForExistence(timeout: 5),
-                          "下载弹层缺少档位：\(tier)")
-        }
-    }
 
     // MARK: - 字号单一真源（设置 ↔ 播放页）
 

@@ -148,43 +148,9 @@ final class SystemSurfaceUITests: XCTestCase {
 
     // MARK: - 6. 未知深链：回发现页 + 提示条；可关闭（K4 / S1-2）
 
-    func testUnknownDeepLinkShowsNoticeAndStaysDiscover() {
-        app = launchApp(deepLink: "jzmusic://unknown-target")
-        let notice = element("deeplink.notice")
-        XCTAssertTrue(notice.waitForExistence(timeout: 15), "未知深链没有显示提示条 deeplink.notice")
-        XCTAssertTrue(notice.label.contains("没有对应页面"), "未知深链提示文案不对：\(notice.label)")
-        XCTAssertTrue(app.staticTexts["screen.discover"].waitForExistence(timeout: 10),
-                      "未知深链没有回到发现页（screen.discover 不存在）")
-        XCTAssertFalse(app.buttons["player.close"].exists, "未知深链不应打开播放页")
-        attachScreen("系统面-深链未知")
-
-        let close = app.buttons["deeplink.notice.close"]
-        XCTAssertTrue(close.waitForExistence(timeout: 8), "未知深链提示没有关闭按钮 deeplink.notice.close")
-        close.tap()
-        XCTAssertTrue(waitUntil(timeout: 8) { !notice.exists }, "点关闭后提示条没有消失")
-        XCTAssertTrue(app.staticTexts["screen.discover"].exists, "关闭提示后应仍在发现页")
-    }
 
     // MARK: - 7. 分享收口：播放页更多菜单分享入口存在且不崩（K13 / S1-6）
 
-    func testShareEntryExistsInMoreMenu() {
-        app = launchApp()
-        openPlayer()
-        let more = app.buttons["player.more"]
-        XCTAssertTrue(more.waitForExistence(timeout: 10), "播放页没有更多按钮 player.more")
-        more.tap()
-        XCTAssertTrue(element("sheet.more").waitForExistence(timeout: 10), "更多弹层没打开（sheet.more）")
-        let share = element("sheet.more.share")
-        XCTAssertTrue(share.waitForExistence(timeout: 8), "更多弹层没有分享入口 sheet.more.share")
-        XCTAssertTrue(share.isHittable, "分享入口不可点（sheet.more.share）")
-        attachScreen("系统面-分享入口")
-
-        let close = app.buttons["sheet.more.close"]
-        XCTAssertTrue(close.waitForExistence(timeout: 5), "更多弹层没有关闭按钮 sheet.more.close")
-        close.tap()
-        XCTAssertTrue(waitUntil(timeout: 8) { !element("sheet.more").exists }, "更多弹层没关掉")
-        XCTAssertTrue(app.buttons["player.close"].exists, "关闭更多弹层后应仍在播放页")
-    }
 
     // MARK: - 8. 播放页「查看歌手」→ 搜索页已填词并出结果（FR-SRCH-014 / K15 / S1-11）
 

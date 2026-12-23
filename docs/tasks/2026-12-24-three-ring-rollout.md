@@ -36,4 +36,5 @@
 ## 状态日志
 
 - 2026-12-24 00:20：workflow/工具/文档落盘；本地 selftest 全过（ui_impact 14 例、ui_plan、metrics、run_ui_tests 7 例）。
-- 2026-12-24 00:xx：push 后由新 `verify-fast` / `ui-targeted` 实测；测试分层第一批落地。
+- 2026-12-24 00:18：push `3216179b` 触发 `verify-fast #1` 与 `ui-targeted #1`（plan 成功、ui skipped，符合预期）。
+- 2026-12-24 00:30：测试分层第一批落地（删 108 条 UI 测试 + `ImportMetadataUITests.swift` 文件/pbxproj 登记；剩余 42 条）；本地 `ui_plan` 42/13 类/3 分片、gates 29+29、`swiftc -parse` 全过。

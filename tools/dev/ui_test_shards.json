@@ -1,5 +1,5 @@
 {
-  "_comment": "环二 ui-full 分片。每个 UI 测试类必须恰好出现在一个分片（ui_plan.py 会校验）。2026-12-23 初版按 r126 实测类耗时分组：discover ~45min / library ~35min / audio ~30min。",
+  "_comment": "环二 ui-full 分片（2026-12-23 第一批分层后：42 条 / 12 类 + Tuning）。每个 UI 测试类必须恰好出现在一个分片（ui_plan.py 校验）。估算耗时（r126 日志删减后）：discover 7.2min / library 11.0min / audio 7.8min。",
   "shards": [
     {
       "name": "discover",
@@ -7,21 +7,18 @@
     },
     {
       "name": "library",
-      "classes": ["DownloadsUITests", "SettingsUITests", "SleepUITests"]
+      "classes": ["DownloadsUITests", "SettingsUITests", "SleepUITests", "FavoritesUITests"]
     },
     {
       "name": "audio",
       "classes": [
         "HeartbeatUITests",
-        "RecognizeUITests",
+        "JZMusicHelperUITests",
         "PlayerUITests",
-        "FavoritesUITests",
-        "SystemSurfaceUITests",
-        "ImportMetadataUITests",
+        "RecognizeUITests",
         "SearchFocusUITests",
         "SplashUITests",
-        "FavoritesScrollMemoryUITests",
-        "JZMusicHelperUITests",
+        "SystemSurfaceUITests",
         "TuningUITests"
       ]
     }

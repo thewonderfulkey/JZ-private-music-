@@ -82,7 +82,8 @@ python tools/dev/workflow_metrics.py --selftest       # 不联网自检
 - 5 条宪法：一套引擎 / 不改范围外 / 无 workaround / 证据先于结论 / 交付物唯一。
 - 其余变成脚本闸；过程播报/教学卡不强制。
 - 测试分层：UI 只留主路径；规则类断言下沉到逻辑测试。分类清单与两批改造见
-  `docs/dev/UI-TEST-LAYERING.md`。
+  `docs/dev/UI-TEST-LAYERING.md`。当前 **42 条 UI**（150 → 42，第一批 108 条已删）；目标 23 条主路径
+  （第二批：19 条先补逻辑断言再删 + 8 条改薄；其中 13 条规则源头在 `JZMusicUI`、无测试 target，待拍板）。
 
 ## 5 每轮汇报附「本轮流程数据」
 

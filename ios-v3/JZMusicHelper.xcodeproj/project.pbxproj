@@ -35,7 +35,6 @@
 		AA000000000000000000009B /* PlayerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009A /* PlayerUITests.swift */; };
 		AA000000000000000000009D /* FavoritesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000009C /* FavoritesUITests.swift */; };
 		AA00000000000000000000A1 /* DownloadsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A0 /* DownloadsUITests.swift */; };
-		AA00000000000000000000A4 /* ImportMetadataUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A3 /* ImportMetadataUITests.swift */; };
 		AA00000000000000000000A6 /* SettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* SettingsUITests.swift */; };
 		AA0000000000000000000099 /* SearchFocusUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000098 /* SearchFocusUITests.swift */; };
 		AA0000000000000000000030 /* JZCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000082 /* JZCore */; };
@@ -122,7 +121,6 @@
 		AA000000000000000000009A /* PlayerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerUITests.swift; sourceTree = "<group>"; };
 		AA000000000000000000009C /* FavoritesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A0 /* DownloadsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsUITests.swift; sourceTree = "<group>"; };
-		AA00000000000000000000A3 /* ImportMetadataUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportMetadataUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A5 /* SettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsUITests.swift; sourceTree = "<group>"; };
 		AA0000000000000000000098 /* SearchFocusUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFocusUITests.swift; sourceTree = "<group>"; };
 		AA00000000000000000000B5 /* afp_wasm_b64.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = afp_wasm_b64.js; sourceTree = "<group>"; };
@@ -236,7 +234,6 @@
 				AA000000000000000000009A /* PlayerUITests.swift */,
 				AA000000000000000000009C /* FavoritesUITests.swift */,
 				AA00000000000000000000A0 /* DownloadsUITests.swift */,
-				AA00000000000000000000A3 /* ImportMetadataUITests.swift */,
 				AA00000000000000000000A5 /* SettingsUITests.swift */,
 				AA0000000000000000000098 /* SearchFocusUITests.swift */,
 				AA00000000000000000000D1 /* SplashUITests.swift */,
@@ -460,7 +457,6 @@
 				AA000000000000000000009B /* PlayerUITests.swift in Sources */,
 				AA000000000000000000009D /* FavoritesUITests.swift in Sources */,
 				AA00000000000000000000A1 /* DownloadsUITests.swift in Sources */,
-				AA00000000000000000000A4 /* ImportMetadataUITests.swift in Sources */,
 				AA00000000000000000000A6 /* SettingsUITests.swift in Sources */,
 				AA0000000000000000000099 /* SearchFocusUITests.swift in Sources */,
 				AA00000000000000000000D0 /* SplashUITests.swift in Sources */,

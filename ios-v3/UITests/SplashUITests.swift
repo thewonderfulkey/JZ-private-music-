@@ -67,16 +67,6 @@ final class SplashUITests: XCTestCase {
                       "开屏结束后 /player 深链应打开播放页")
     }
 
-    /// 既有 UI 用例的测试缝：`JZ_SKIP_SPLASH=1` 时开屏根本不出现，直接进首页。
-    func testSkipSplashEnvironmentGoesStraightToHome() {
-        app.launchEnvironment = ["JZ_DEMO": "1", "JZ_SKIP_SPLASH": "1"]
-        app.launch()
-
-        XCTAssertTrue(app.buttons["tab.discover"].waitForExistence(timeout: 8),
-                      "JZ_SKIP_SPLASH=1 时没直接进首页（tab.discover 没出现）")
-        XCTAssertFalse(app.descendants(matching: .any)["splash.root"].exists,
-                       "JZ_SKIP_SPLASH=1 时不应出现开屏 splash.root")
-    }
 
     // MARK: - 辅助
 
