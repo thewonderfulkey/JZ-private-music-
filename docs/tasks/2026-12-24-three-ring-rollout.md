@@ -45,4 +45,6 @@
 - 2026-12-24 01:47：`48ff638f`（仅文档/注释）触发的 verify-fast #6 logic 在 ubuntu 红：
   `PlaybackEngineTests.testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume`（时序用例，Linux 上 flaky；#5 全过）→
   实测结论：adapters 留 ubuntu（稳定 1m18-1m40），**logic 回 macos-15-intel**（1688/0 稳定；适配器拆出后冷构建+测试 ≈6.4min）。
-- 待：`ui-targeted #2`（42 条全量 UI）已在 attempt 4 拿到 runner 运行中；`ui-full` 分片待 dispatch 验证。
+- 2026-12-24 02:31：`ui-targeted #2` **attempt 4 成功**（build+42 条 UI 37m24s；`Executed 42 tests, with 0 failures`；UI 耗时 28.3min，原 150 条 110min）；前 3 次均为 macOS runner 排队 15min 被取消（非测试失败）。
+- 2026-12-24 02:35：发现 **schedule / workflow_dispatch 只在默认分支 `main` 的 workflow 文件生效**（本仓默认分支是旧线 main）→ v3 的夜间/手动 dispatch 暂不可用；改为 **tag `v*` 触发**发版（ipa + ui-full 同跑）。是否把 v3 workflow 放到 main 或切默认分支，待拍板。
+- 待：用 tag 触发验证 `ios-v3-ui-full`（3 分片）与 `ios-v3-ipa` 各一次。

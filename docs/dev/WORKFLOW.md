@@ -58,17 +58,30 @@ python tools/dev/workflow_metrics.py --selftest       # 不联网自检
 
 | workflow | 触发 | 内容 | 目标时长 |
 |---|---|---|---|
-| `ios-v3-verify-fast` | push `main`/`v3/**`、PR、dispatch | gates（含 A-1 演练）+ logic | ≤8 min |
+| `ios-v3-verify-fast` | push `main`/`v3/**`、PR、dispatch | gates（ubuntu）+ logic（macos）+ adapters（ubuntu） | ≤8 min |
 | `ios-v3-ui-targeted` | push `main`/`v3/**`、PR、dispatch | 改动映射 + 受影响 UI 子集 | 视子集 |
-| `ios-v3-ui-full` | 每天 02:00、tag `v*`、dispatch | 分片并行全量 UI + 截图证据 | 墙钟 ~55 min |
+| `ios-v3-ui-full` | 每天 02:00、tag `v*`、dispatch | 分片并行全量 UI + 截图证据 | 墙钟 ~20-55 min |
 | `ios-v3-ipa` | push `main`、tag `v*`、dispatch | 未签名 IPA + 版本/嵌入/audit 闸 | ~12 min |
 | `ios-v3-fast-ipa` | 仅 dispatch | 真机走查 quick IPA（不交付） | ~12 min |
 | `ios-ipa`（旧线） | 旧 `ios/**` | 旧线冻结，不再用于新线 | — |
 
+**首次落地实测（2026-12-24 凌晨，v3/m5-library）**
+- `verify-fast #7`：**3m35s 全绿**（gates 3m27 / logic 3m30 缓存命中 / adapters 1m11）；冷缓存 logic ≈6.4min。
+- `ui-targeted #2`（42 条全量 UI，因 `pbxproj` 改动映射为 ALL）：build+UI 37m24s，42 条 **0 失败 0 跳过**；
+  UI 耗时 28.3min（原 150 条 110min）。
+- 容量备注：macOS runner 排队 15min 会被 GitHub 取消（本次 ui-targeted 被取消 2 次、verify-fast #3 的 macOS job 1 次）；
+  logic/adapters 已按实测分工（adapters ubuntu 稳定；logic 留 macos-15-intel，因为 ubuntu Swift 6.4 下
+  `PlaybackEngineTests.testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume` 时序 flaky）。
+
+**GitHub 触发限制（2026-12-24 实测）**：`schedule` 与 `workflow_dispatch` **只在默认分支（本仓是 `main`，旧线）上的
+workflow 文件生效**；v3 的 workflow 只在 `v3/m5-library` 上，所以夜间 schedule 与手动 dispatch 目前对 v3 不可用。
+当前交付用 **push tag `v*`** 触发（同时跑 `ios-v3-ipa` 与 `ios-v3-ui-full`）。要恢复夜间自动，二选一（待拍板）：
+① 把 v3 的 workflow 文件放到 `main`（checkout 仍指 v3 分支，不改产品）；② 把默认分支切到 `v3/m5-library`。
+
 - 缓存：SwiftPM / DerivedData（`actions/cache`，只加速，不影响判据；缓存键只含清单与工具包，源文件变更走 restore-keys 增量）。
 - 失败分类：环境失败（模拟器/测试管理器/runner 初始化、无结果汇总行）在 `run_ui_tests.sh` 内自动重试一次；
   断言失败（`Test Case ... failed` / `Executed N tests, with M failures`）不重试；编译失败不重试。
-- runner 排队被取消（job 未启动）属容量问题，不是代码失败：按 run 记录后重跑受影响 job。
+- runner 排队被取消（job 未启动）属容量问题，不是代码失败：按 run 记录后重跑受影响 job（本次用循环重跑脚本验证过）。
 
 ## 3 并行与状态
 
