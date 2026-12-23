@@ -7,7 +7,9 @@
 # 用法：
 #   bash tools/dev/verify.sh               # 全跑（本机 WSL / macOS CI）
 #   bash tools/dev/verify.sh --gates-only  # 只跑闸（ubuntu CI）
-#   bash tools/dev/verify.sh --logic-only  # 只跑 swift test（macOS CI）
+#   bash tools/dev/verify.sh --logic-only  # 只跑 swift test + 适配器（macOS CI / WSL）
+#   bash tools/dev/verify.sh --core-only   # 只跑 JZCoreKit swift test（CI verify-fast 的 logic job）
+#   bash tools/dev/verify.sh --adapters-only # 只跑适配器测试 + 假绿自检（CI verify-fast 的 adapters job）
 #
 # 退出码 0 = 判据全过；非 0 = 带证据回去修。注意：找不到 swift 时 logic 判红（不装绿）。
 set -u
@@ -18,6 +20,8 @@ MODE="all"
 case "${1:-}" in
     --gates-only) MODE="gates" ;;
     --logic-only) MODE="logic" ;;
+    --core-only) MODE="core" ;;
+    --adapters-only) MODE="adapters" ;;
     "") MODE="all" ;;
     *) echo "未知参数：$1"; exit 2 ;;
 esac
@@ -47,7 +51,7 @@ gates() {
     bash tools/dev/check_ios_frozen_selftest.sh || return 1
 }
 
-logic() {
+core_logic() {
     if ! command -v swift >/dev/null 2>&1; then
         echo "✘ 找不到 swift（这台机器跑不了 Core/Domain 断言）"
         echo "  · 本机：在 WSL 里跑，Swift 在 /home/zhou/swift/usr/bin"
@@ -88,6 +92,9 @@ logic() {
         return 1
     fi
     echo "执行 ${executed} 条测试（基线 ${min_tests}），0 失败；日志 ${log}"
+}
+
+adapters_logic() {
     # M8-6 真机回访（裁判 M6）：四平台歌单适配器测试正式入库（Tests/JZNetworkTests），
     # 经最小 JZNetwork 包在 CI logic / WSL 执行（JZMusicAdapters 整包含 iOS-only 目标，不能直接 swift test）。
     local min_adapter adapter_out
@@ -110,11 +117,22 @@ logic() {
     fi
 }
 
+logic() {
+    core_logic || return 1
+    adapters_logic
+}
+
 if [ "$MODE" = "all" ] || [ "$MODE" = "gates" ]; then
     step "1/2 闸：静态规则 + 考试 + pbxproj + 旧线冻结" gates
 fi
 if [ "$MODE" = "all" ] || [ "$MODE" = "logic" ]; then
     step "2/2 测试：JZCoreKit 断言" logic
+fi
+if [ "$MODE" = "core" ]; then
+    step "测试：JZCoreKit 断言（core）" core_logic
+fi
+if [ "$MODE" = "adapters" ]; then
+    step "测试：适配器 14 条 + 假绿自检" adapters_logic
 fi
 
 echo ""

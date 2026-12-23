@@ -2,8 +2,9 @@ name: iOS v3 verify-fast
 
 # 三环流程 · 环一（改）：分钟级、不打包、不请裁判。
 #   gates（ubuntu）：静态闸 + 闸的考试 + pbxproj + 旧线冻结 + A-1 依赖方向演练
-#   logic（macos）：swift test（执行数不得低于基线）+ 适配器测试 + 假绿自检
-# 目标：整条 workflow ≤8 分钟。不跑 UI 全量、不打 IPA。
+#   logic（macos）：JZCoreKit swift test（执行数不得低于基线）
+#   adapters（macos）：适配器 14 条 + 假绿自检（与 logic 并行，缩短墙钟）
+# 目标：整条 workflow ≤8 分钟（不含 runner 排队/容量等待）。不跑 UI 全量、不打 IPA。
 # 由原 ios-v3.yml 的 gates/logic 任务拆出（步骤原样保留；新增稀疏检出 + SwiftPM 缓存 + 更短超时）。
 # 影响面：仅 CI 基础设施；产品代码与测试口径不变。
 
@@ -80,11 +81,11 @@ jobs:
         run: bash tools/dev/verify.sh --gates-only
 
   # 2026-12-23：macos-15（arm64）标准 runner 容量紧张时会被排队 15 分钟后取消；
-  # macos-15-intel 即时可用（代价：13.05min → 目标 ≤8min，靠稀疏检出 + 缓存压缩）。
+  # macos-15-intel 即时可用。logic 与 adapters 拆成两个并行 job（各自 ≤8min 墙钟目标）。
   logic:
     name: logic（swift test + 测试数基线）
     runs-on: macos-15-intel
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,20 +106,43 @@ jobs:
             ios-v3/Packages/JZCoreKit/.build
             ~/Library/Caches/org.swift.swiftpm
             ~/.swiftpm
-          key: spm-${{ runner.os }}-${{ hashFiles('ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved', 'tools/dev/run_adapter_tests.sh') }}-${{ hashFiles('ios-v3/Packages/JZCoreKit/Sources/**/*.swift', 'ios-v3/Packages/JZCoreKit/Tests/**/*.swift', 'ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/**/*.swift', 'ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/**/*.swift') }}
+          key: spm-${{ runner.os }}-${{ hashFiles('ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved', 'tools/dev/run_adapter_tests.sh', 'tools/dev/run_adapter_tests_selftest.sh') }}-${{ hashFiles('ios-v3/Packages/JZCoreKit/Sources/**/*.swift', 'ios-v3/Packages/JZCoreKit/Tests/**/*.swift') }}
           restore-keys: |
             spm-${{ runner.os }}-
 
       - name: Core/Domain 断言（执行数不得低于基线）
-        run: bash tools/dev/verify.sh --logic-only
+        run: bash tools/dev/verify.sh --core-only
 
       - name: 失败时附日志
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: v3-logic-log
-          path: |
-            build/verify-logic.log
-            build/adapter-tests.log
+          path: build/verify-logic.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  adapters:
+    name: adapters（适配器 14 条 + 假绿自检）
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ios-v3
+            tools/dev
+
+      - name: 适配器测试 + 假绿自检
+        run: bash tools/dev/verify.sh --adapters-only
+
+      - name: 失败时附日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-adapters-log
+          path: build/adapter-tests.log
           if-no-files-found: ignore
           retention-days: 7
