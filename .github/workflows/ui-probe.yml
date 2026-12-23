@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   ui-subset:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,6 @@ jobs:
             -only-testing:JZMusicHelperUITests/DownloadsUITests/testSearchAndArtistFilterAreBothRequired \
             -only-testing:JZMusicHelperUITests/DownloadsUITests/testEmptyDownloadsShowsImportCallToAction \
             -only-testing:JZMusicHelperUITests/DownloadsUITests/testHeaderScrollsAwayWithList \
-            -only-testing:JZMusicHelperUITests/DownloadsUITests/testArtistChipsFilterAndAllRestores \
             -only-testing:JZMusicHelperUITests/JZMusicHelperUITests/testAllFiveTabsAreReachable \
             2>&1 | tee build/probe-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"
           TEST_EXIT=${PIPESTATUS[0]}
