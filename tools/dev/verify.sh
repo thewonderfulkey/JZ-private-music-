@@ -69,8 +69,14 @@ core_logic() {
     done
     swift test --package-path ios-v3/Packages/JZCoreKit 2>&1 | tee "$log"
     local test_exit=${PIPESTATUS[0]}
-    local executed
-    executed=$(grep -Eo "Executed [0-9]+ tests?, with 0 failures" "$log" | tail -1 | grep -Eo "[0-9]+" | head -1 || true)
+    local executed executed_summary passed_cases
+    # 2026-12-24：ubuntu-latest 的 Swift 6.4 XCTest 汇总行长这样：1688 条 Test Case 全 passed，
+    # 但 "All tests" 汇总只写 715。不能只看汇总行（会把全过误判成测试被删），
+    # 取「汇总数」与「逐条 Test Case passed 数」的较大者作为执行数（两者都应 >= 基线）。
+    executed_summary=$(grep -Eo "Executed [0-9]+ tests?, with 0 failures" "$log" | tail -1 | grep -Eo "[0-9]+" | head -1 || true)
+    passed_cases=$(grep -cE "Test Case '.*' passed" "$log" || true)
+    executed=${executed_summary:-0}
+    if [ "${passed_cases:-0}" -gt "${executed:-0}" ]; then executed=$passed_cases; fi
     if [ "$test_exit" -ne 0 ]; then
         echo "✘ swift test 退出码 $test_exit"
         grep -E "error:|failed|✘" "$log" | tail -20 || true
@@ -78,6 +84,11 @@ core_logic() {
     fi
     if ! grep -q "Executed [0-9]* tests, with 0 failures" "$log"; then
         echo "✘ swift test 没有打印完整结果行（可能提前退出）"
+        return 1
+    fi
+    if grep -qE "Test Case '.*' failed" "$log"; then
+        echo "✘ 有失败用例（Test Case failed）"
+        grep -E "Test Case '.*' failed" "$log" | tail -20 || true
         return 1
     fi
     local min_tests
@@ -91,7 +102,7 @@ core_logic() {
         echo "✘ 出现 skipped 测试（M0 口径：禁 skip）"
         return 1
     fi
-    echo "执行 ${executed} 条测试（基线 ${min_tests}），0 失败；日志 ${log}"
+    echo "执行 ${executed} 条测试（基线 ${min_tests}），0 失败；日志 ${log}（summary=${executed_summary:-0}, per-case=${passed_cases:-0}）"
 }
 
 adapters_logic() {
