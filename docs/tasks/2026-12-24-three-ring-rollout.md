@@ -42,4 +42,7 @@
 - 2026-12-24 01:10：macOS runner 容量紧张，`de6b0398` 触发的 verify-fast #3 与 ui-targeted #2 的 macOS job 排队 15m 被 GitHub **取消**（非测试失败）→ 重跑。
 - 2026-12-24 01:31：`230138fb` logic/adapters 改 `ubuntu-latest`（Swift 6.4 自带）→ logic 红：测试全 1688 passed，但 Swift 6.4 汇总行只写 715（误判低于基线）→ `c7fbd6e7` 改 verify.sh 执行数取 summary/per-case 较大者。
 - 2026-12-24 01:36：`verify-fast #5` **3m13s 全绿**（logic 2m03 / gates 3m06 / adapters 1m18；ubuntu 无排队）。
-- 待：`ui-targeted #2`（42 条全量 UI）在 macos-15 上反复排队被取消，正在重试；`ui-full` 分片待 dispatch 验证。
+- 2026-12-24 01:47：`48ff638f`（仅文档/注释）触发的 verify-fast #6 logic 在 ubuntu 红：
+  `PlaybackEngineTests.testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume`（时序用例，Linux 上 flaky；#5 全过）→
+  实测结论：adapters 留 ubuntu（稳定 1m18-1m40），**logic 回 macos-15-intel**（1688/0 稳定；适配器拆出后冷构建+测试 ≈6.4min）。
+- 待：`ui-targeted #2`（42 条全量 UI）已在 attempt 4 拿到 runner 运行中；`ui-full` 分片待 dispatch 验证。

@@ -2,7 +2,7 @@ name: iOS v3 verify-fast
 
 # 三环流程 · 环一（改）：分钟级、不打包、不请裁判。
 #   gates（ubuntu）：静态闸 + 闸的考试 + pbxproj + 旧线冻结 + A-1 依赖方向演练
-#   logic（ubuntu）：JZCoreKit swift test（执行数不得低于基线；镜像自带 Swift 6.x）
+#   logic（macos-15-intel）：JZCoreKit swift test（执行数不得低于基线）
 #   adapters（ubuntu）：适配器 14 条 + 假绿自检（与 logic 并行，缩短墙钟）
 # 目标：整条 workflow ≤8 分钟（不含 runner 排队/容量等待）。不跑 UI 全量、不打 IPA。
 # 由原 ios-v3.yml 的 gates/logic 任务拆出（步骤原样保留；新增稀疏检出 + SwiftPM 缓存 + 更短超时）。
@@ -80,13 +80,14 @@ jobs:
       - name: 一条命令自检（本地与 CI 同一脚本，只跑闸）
         run: bash tools/dev/verify.sh --gates-only
 
-  # 2026-12-24：logic/adapters 都改 ubuntu-latest（镜像自带 Swift 6.x；JZCoreKit/适配器测试在
-  # Linux/WSL 与 macOS 同口径跑，verify.sh 本就支持 Linux）。原因：macOS runner 容量紧张时
-  # job 排队 15 分钟会被取消（2026-12-24 01:10 实测 logic/adapters/ui 三个 job 全被取消）；
-  # ubuntu 池充足，也让 verify-fast 更能稳定落在 ≤8min。只有 UI 测试留在 macos-15。
+  # 2026-12-24 实测（ubuntu-latest，Swift 6.4）：
+  #   - adapters（14 条 + 自检）在 ubuntu 1m18-1m40 稳定通过 → 留 ubuntu，省一个 macOS job；
+  #   - logic 在 ubuntu 会把 PlaybackEngineTests 的时序用例跑红（#6：testSeekArrivingRightAsSlowSeekSettlesAppliesAndTicksResume），
+  #     且 Swift 6.4 XCTest 汇总行只报 715（逐条 1688 全 passed）→ logic 回 macos-15-intel（1688/0 稳定）。
+  # 适配器/核心拆开后，macOS logic 冷构建+测试 ≈6.4min、热缓存 ≈3-4min（≤8min 目标）。
   logic:
     name: logic（swift test + 测试数基线）
-    runs-on: ubuntu-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -106,7 +107,7 @@ jobs:
         with:
           path: |
             ios-v3/Packages/JZCoreKit/.build
-            ~/.cache/org.swift.swiftpm
+            ~/Library/Caches/org.swift.swiftpm
             ~/.swiftpm
           key: spm-${{ runner.os }}-${{ hashFiles('ios-v3/Packages/**/Package.swift', 'ios-v3/Packages/**/Package.resolved', 'tools/dev/run_adapter_tests.sh', 'tools/dev/run_adapter_tests_selftest.sh') }}-${{ hashFiles('ios-v3/Packages/JZCoreKit/Sources/**/*.swift', 'ios-v3/Packages/JZCoreKit/Tests/**/*.swift') }}
           restore-keys: |
