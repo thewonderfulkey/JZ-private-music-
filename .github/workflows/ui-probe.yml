@@ -1,0 +1,82 @@
+name: UI probe（M8-7 CI 红 2 条 + 相邻，仅 probe/** 分支）
+
+# 仅探针：在 probe/** 分支上只跑 M8-7 run #126 红的 2 条 + 直接相邻的下载页左滑/头图用例。
+# 不合并进 v3/**；最终交付仍以主工作流 ios-v3.yml 四绿为准。
+
+on:
+  push:
+    branches: ["probe/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ui-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ui-subset:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选模拟器并启动
+        run: |
+          set -euo pipefail
+          DEV=$(xcrun simctl list devices available -j \
+            | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEV" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEV" -b
+
+      - name: 编译（模拟器）
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/probe-build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          set -e
+          grep -q "BUILD SUCCEEDED" build/probe-build.log
+
+      - name: UI 子集（2 条红复验 + 下载页相邻 2 条）
+        run: |
+          set -euo pipefail
+          set +e
+          xcodebuild test \
+            -project ios-v3/JZMusicHelper.xcodeproj \
+            -scheme JZMusicHelper \
+            -destination "platform=iOS Simulator,id=$DEV" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            -only-testing:JZMusicHelperUITests/DownloadsUITests/testSearchAndArtistFilterAreBothRequired \
+            -only-testing:JZMusicHelperUITests/DownloadsUITests/testEmptyDownloadsShowsImportCallToAction \
+            -only-testing:JZMusicHelperUITests/DownloadsUITests/testHeaderScrollsAwayWithList \
+            -only-testing:JZMusicHelperUITests/DownloadsUITests/testArtistChipsFilterAndAllRestores \
+            -only-testing:JZMusicHelperUITests/JZMusicHelperUITests/testAllFiveTabsAreReachable \
+            2>&1 | tee build/probe-uitest.log | grep --line-buffered -E "Test Case|error:|TEST (SUCCEEDED|FAILED)"
+          TEST_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "PROBE_UITEST_EXIT=$TEST_EXIT"
+          grep -E "Executed [0-9]+ tests" build/probe-uitest.log | tail -3 || true
+          grep -E "Test Case .* failed|XCTAssert|error:" build/probe-uitest.log | tail -80 || true
+          test "$TEST_EXIT" -eq 0
+          ! grep -qE "Test Case .* failed" build/probe-uitest.log
+
+      - name: 留存日志（失败也上传）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-probe-m8-7
+          path: |
+            build/probe-build.log
+            build/probe-uitest.log
+          if-no-files-found: ignore
+          retention-days: 7
