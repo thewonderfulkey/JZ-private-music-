@@ -289,6 +289,10 @@ struct DownloadSearchRow: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused(focus)
+                .submitLabel(.search)
+                // 与旧版 `.searchable` 一致：回车提交即收起键盘；页头（歌手胶囊/全部歌手）随之恢复，
+                // 搜索 + 歌手筛选仍可组合使用（键盘在时页头按需求 §1.1 折叠，避免把结果挤出屏幕）。
+                .onSubmit { focus.wrappedValue = false }
                 .accessibilityIdentifier("downloads.search")
         }
         .padding(.horizontal, Spacing.m)

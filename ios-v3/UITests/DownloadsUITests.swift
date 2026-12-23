@@ -89,6 +89,8 @@ final class DownloadsUITests: XCTestCase {
         tab.tap()
         XCTAssertTrue(emptyApp.staticTexts["downloads.empty"].waitForExistence(timeout: 10),
                       "空下载页没有「还没有下载的歌」")
+        XCTAssertTrue(emptyApp.staticTexts["screen.downloads"].waitForExistence(timeout: 8),
+                      "空下载页没有头图标题 screen.downloads（r116 行为：空库也保留 List 头）")
         let cta = emptyApp.buttons["downloads.empty.import"]
         XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
         cta.tap()
@@ -193,6 +195,16 @@ final class DownloadsUITests: XCTestCase {
             XCTAssertTrue(rowGone("downloads.row", containing: other),
                           "搜 yest 后不该出现：\(other)")
         }
+
+        // 搜索聚焦时页头（含歌手胶囊/全部歌手）折叠，键盘不挡结果（需求 §1.1）。
+        XCTAssertTrue(waitUntil(timeout: 6) { !app.buttons["downloads.artistChip.all"].exists },
+                      "搜索聚焦时下载页头没有折叠")
+        // 与旧版 `.searchable` 一致：回车提交收起键盘，页头恢复，再做「搜索 + 歌手筛选」组合。
+        field.typeText("\n")
+        XCTAssertTrue(waitUntil(timeout: 8) { !app.keyboards.element.exists },
+                      "搜索提交后键盘没有收起")
+        XCTAssertTrue(app.buttons["downloads.artistChip.all"].waitForExistence(timeout: 8),
+                      "键盘收起后歌手胶囊条没有恢复")
 
         // 旧版排布：歌手胶囊之后才是「全部歌手」菜单，横向滑到它再点。
         let filter = app.buttons["downloads.artistFilter"]
