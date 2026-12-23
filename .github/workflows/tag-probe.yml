@@ -1,0 +1,16 @@
+name: tag-probe
+
+# 临时探针：验证非默认分支上的 workflow 能否被 tag push 触发（用完即删）。
+on:
+  push:
+    tags: ["t-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "tag-probe triggered by ${{ github.ref }}"
