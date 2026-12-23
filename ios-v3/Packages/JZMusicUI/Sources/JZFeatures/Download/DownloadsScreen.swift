@@ -39,15 +39,9 @@ public struct DownloadsScreen: View {
     }
 
     public var body: some View {
-        Group {
-            if model.items.isEmpty {
-                emptyState
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                // List 仍是页面根滚动视图（大标题随列表自动折叠）；搜索抽屉固定在导航栏下方。
-                listContent
-            }
-        }
+        // List 仍是页面根滚动视图（大标题随列表自动折叠）；搜索抽屉固定在导航栏下方。
+        // 空库也保留 List 头（r116 行为：头图/摘要/歌手条在空态同样可见，`screen.downloads` 始终存在）。
+        listContent
         .safeAreaInset(edge: .top, spacing: 0) { searchRow }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if model.isEditing {
@@ -247,7 +241,12 @@ public struct DownloadsScreen: View {
                 .listRowSeparator(.hidden)
             }
 
-            if model.sections.isEmpty {
+            if model.items.isEmpty {
+                emptyState
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } else if model.sections.isEmpty {
                 noMatchState
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -339,7 +338,8 @@ public struct DownloadsScreen: View {
                 .accessibilityIdentifier("downloads.empty.import")
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.xxxl)
     }
 
     private var noMatchState: some View {
