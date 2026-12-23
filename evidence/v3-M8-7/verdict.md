@@ -45,4 +45,8 @@
 
 ## 5 最终发群与验证记录
 
-- CI run #127 四绿 + 裁判第三轮 PASS 后，用 `python tools/notify/lark.py --title ... --body ... --note --file evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa --name ...` 发送到 IPA 发布群 `oc_7415e1f3f566578d75b858996e5b39e8`，再用 `tools/notify/lark_fetch.py` 复核文件消息 id/大小/sha。
+- CI run #127 四绿 + 裁判第三轮 PASS 后，已用 `python tools/notify/lark.py --title ... --body ... --note --file evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa --name JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa` 发送到 IPA 发布群 `oc_7415e1f3f566578d75b858996e5b39e8`：
+  - 时间：2026-12-24 00:14（Asia/Shanghai）；
+  - 文件消息 `om_x100b7d8b78645cacb107b5574191c46`，大小 6,651,335 B；说明卡 `om_x100b7d8b787534acb3fb340893985bb`；
+  - `lark_fetch.py` 回读 inbox 文件 sha256 `738e182e26b3693868fe8a7fdbff393944ee8040e3d6c364f04b8c2cd61eb0f2` 与本地一致；md5 `350A538863A1D0D7BF051CB1FF1C6A3E`。
+- 交付证据提交：`78eeca12`（docs/evidence only，`[skip ci]`）。
