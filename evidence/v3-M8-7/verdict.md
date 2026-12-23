@@ -1,16 +1,17 @@
 # v3-M8-7 交付结论（11 条真机反馈）
 
 > 日期：2026-12-23；分支 `v3/m5-library`；真机：iPhone 15（iOS 27.2.1，`00008120-0014286E36C2601E`）。
-> 代码提交：`ebf8898a`（主体）→ `cd641e66`（审查修复）→ `be7fa76`（编译修复）→ `7077766`（选择器恢复/文案/G33）→ `a830952`（离页弃焦点）→ `b4a65954`（测试竞态）→ `27a17d5`（裁判 M1/M2 闭合；产品代码与 `a830952` 等价）→ `98b248af`/`58573c16`（最终包与证据入库，docs/evidence only）。
-> 最终包：主工作流 run #125（head `27a17d5`）`JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`，6,649,752 B，sha256 `EA593C6F316010F69405AD2F3724048D72B2B53606C4F7DD6070AC1E2EBDC9BA`，audit 通过，v2.5.4 build 6；06:47 已安装到真机（保留数据）并 smoke（680 首/207 待认领）。
+> 代码提交：`ebf8898a`（主体）→ `cd641e66`（审查修复）→ `be7fa76`（编译修复）→ `7077766`（选择器恢复/文案/G33）→ `a830952`（离页弃焦点）→ `b4a65954`（测试竞态）→ `27a17d5`（裁判 M1/M2 闭合；产品代码与 `a830952` 等价）→ `b4d15ab8`（测试竞态；run #126 用）→ `98b248af`/`58573c16`（r125 过程包与证据入库，已被 r127 取代）→ `013bac30`（CI 两条失败修复）。
+> 最终包：主工作流 run #127（id `51337111541`，attempt 2，head `013bac30`）`JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`，6,651,335 B，sha256 `738e182e26b3693868fe8a7fdbff393944ee8040e3d6c364f04b8c2cd61eb0f2`，audit 16/16，v2.5.4 build 6。r125（`27a17d5`）已过期（不含 `013bac30`），仅作历史证据。
 
-## 1 结论（本文件在 CI #125 simulator 与裁判最终复核后更新）
+## 1 结论（最终包 r127 / head 013bac30）
 
-- 11 条真机反馈：**全部在真机逐条通过**（r5 `be7fa76` / r7 `a830952`；最终主包 r125 同代码，已装并 smoke）。真机证据索引：`evidence/v3-M8-7/device/README.md`。
+- 11 条真机反馈：**全部在真机逐条通过**（r5 `be7fa76` / r7 `a830952`；真机证据索引：`evidence/v3-M8-7/device/README.md`）。
 - 本地判据：gates 29 道 + 29 考全绿；WSL `swift test` 1688/0（基线 1688）；适配器 14/0。
-- CI run #125：gates ✅ / logic ✅ / ipa ✅（IPA 已取回、audit、真机安装 smoke）；**simulator 在 `macos-15-intel` 上 240min 超时**——UI 测试 3.5h 只跑了 44 条（3 个慢 runner 计时失败 + `testRetryFailedRowLeavesFailedGroup` 卡在 AX 等待；详见 `simulator/README.md`）。已把 simulator 改回 `macos-15`（arm64），**run #126 进行中**；四绿与最终 IPA 以 #126 为准。
-- 独立裁判：第二轮复核 M1/M2 已闭合、无新增 MUST_FIX；**待 CI #126 四绿后转最终 PASS**（`evidence/v3-M8-7/judge/judge-m8-7.md`）。
-- 交付口径：**当前仍为待 CI 闭合；#126 四绿 + 裁判最终 PASS 后发最终包到 IPA 发布群**。
+- CI：**run #127**（id `51337111541`，head `013bac30`，attempt 2）**四 job 全绿**：gates ✅ / logic ✅（1688/0）/ simulator ✅（**150 UI / 0 失败 / 0 跳过**）/ ipa ✅。过程：run #126 在 arm64 模拟器 150 条里 2 条失败（148 通过）→ `013bac30` 修复（下载搜索回车收键盘/恢复页头；空下载页保留 List 头）→ #127 attempt 1 的 simulator 被 runner 容量**取消**（非测试失败）→ 只重跑 simulator（attempt 2）成功。
+- **最终包**：`evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`，6,651,335 B，sha256 `738e182e26b3693868fe8a7fdbff393944ee8040e3d6c364f04b8c2cd61eb0f2`，主二进制 `2d6cc12d…` / 22,004,816 B，audit 16/16，v2.5.4 build 6；与 r125 大小/主二进制不同；三道出包闸通过。r125 已过期（不含 `013bac30`）。
+- 独立裁判：第二轮 M1/M2 已闭合（`judge-m8-7.md`）；**第三轮 PASS**（`judge/judge-m8-7-r127.md`）。
+- 交付口径：**判据全过 + 真机 11 条 + CI #127 四绿 + 最终包身份/审计 + 独立裁判 PASS 后发最终包到 IPA 发布群**。发群记录见 `final-note.md`。
 
 ## 2 允许改 / 未动 / 已验 / 未验
 
@@ -38,10 +39,10 @@
 ## 4 交付说明（给老板，重点 C5）
 
 - **#1 的实现路径已调整**：老板原始操作是「导入 → 选择文件 → Files 全选 887」。真机实测 iOS 27.2.1 下 `asCopy:false` 选 1/3/887 首点「打开」都不回调 `didPick`；`asCopy:true` 选 887 首系统先整批复制，长时间转圈后系统关闭且无回调（baseline 日志只证明 presented→dismissed/cancelled；~7GB/系统收起是推断）。因此最终实现为：**App 内 887 首走「导入 → App 内已有音乐 → 全选 688 → 认领所选」一次处理**（481 首导入、207 首指纹重复、0 失败/0 溢出）；**「选择文件」保留给库外音频小批**（r7 选 1 首 `picked 1 → acquire.ok → imported=0 dup=1`）。本轮未隐藏 App 内目录，橙色「选择文件」仍可能让用户选 App 内大集合而重现系统限制（后续可评估弱化）。
-- **最终包**：`JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`（6,649,752 B，sha256 `EA593C6F316010F69405AD2F3724048D72B2B53606C4F7DD6070AC1E2EBDC9BA`，v2.5.4 build 6；audit 通过）。主工作流 run #125（head `27a17d5`）；设备安装日志 `device/install/qn-pipeline-r125-final.log`，smoke `device/final-smoke/r125_*`。
-- **未验**：离页弃焦点（额外修，不属 11 条）、M8-6 全量回归矩阵、系统 Files 887 全选（系统限制）。I10/I11 等 r5 证据的代码在 r7/最终包中未改（r5/r7 差异见 `device/README.md` §0）。
+- **最终包**：`evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`（6,651,335 B，sha256 `738e182e26b3693868fe8a7fdbff393944ee8040e3d6c364f04b8c2cd61eb0f2`，v2.5.4 build 6；audit 16/16）。主工作流 run #127（head `013bac30`，attempt 2）；`evidence/v3-M8-7/ipa-r127/README.md`。历史过程包 r125（run #125）仅留档，不再交付；设备安装日志 `device/install/qn-pipeline-r125-final.log`、smoke `device/final-smoke/r125_*` 是 r125 真机安装记录。
+- **未验**：离页弃焦点（额外修，不属 11 条）、M8-6 全量回归矩阵、系统 Files 887 全选（系统限制）；**`013bac30` 的两处修复（下载搜索回车收键盘/恢复页头、空下载页保留 List 头）只由 CI simulator 150 条用例验证（run #127），未再上真机复测**。I10/I11 等 r5 证据的代码在 r7/最终包中未改（r5/r7 差异见 `device/README.md` §0）。
 - **需要老板知情/接受**：#1 的产品路径调整（App 内列表 vs 系统 Files 全选）；未验项如上。
 
 ## 5 最终发群与验证记录
 
-- 待 CI #125 四绿、裁判最终 PASS 后，用 `python tools/notify/lark.py --title ... --body ... --note --file evidence/v3-M8-7/ipa/out/JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa --name ...` 发送到 IPA 发布群 `oc_7415e1f3f566578d75b858996e5b39e8`，再用 `tools/notify/lark_fetch.py` 复核文件消息 id/大小/sha。
+- CI run #127 四绿 + 裁判第三轮 PASS 后，用 `python tools/notify/lark.py --title ... --body ... --note --file evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa --name ...` 发送到 IPA 发布群 `oc_7415e1f3f566578d75b858996e5b39e8`，再用 `tools/notify/lark_fetch.py` 复核文件消息 id/大小/sha。

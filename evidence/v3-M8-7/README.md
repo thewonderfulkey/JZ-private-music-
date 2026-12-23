@@ -1,6 +1,6 @@
 # v3-M8-7 证据包（11 条真机反馈）
 
-> 日期：2026-12-23；分支 `v3/m5-library`；修复提交 `ebf8898a`（主体）+ `cd641e66`（审查修复）+ `be7fa76`（编译修复/真机复核取反）+ `7077766`（选择器恢复 asCopy:true + 文案/G33）+ `a830952`（下载页离页弃焦点）；版本 v2.5.4 build 6。
+> 日期：2026-12-23；分支 `v3/m5-library`；修复提交 `ebf8898a`（主体）+ `cd641e66`（审查修复）+ `be7fa76`（编译修复/真机复核取反）+ `7077766`（选择器恢复 asCopy:true + 文案/G33）+ `a830952`（下载页离页弃焦点）+ `27a17d5`（裁判 M1/M2 闭合）+ `013bac30`（CI 两条失败修复：下载搜索回车收键盘/恢复页头；空下载页保留 List 头）；版本 v2.5.4 build 6。
 > 需求：`docs/requirements/2026-12-23-播放歌词与界面反馈修复.md`；计划：`docs/dev/v3-M8-7-plan.md`；真机清单：`docs/dev/v3-M8-7-device-checklist.md`。
 > 真机：iPhone 15（iOS 27.2.1，USB `00008120-0014286E36C2601E`）；手机与电脑同 Wi-Fi；全能签 `http://192.168.2.246:8080`。
 
@@ -10,9 +10,9 @@
 - [x] 本地 WSL `swift test` **1688 / 0 failures** + 适配器 14/0
 - [x] 独立代码审查（reviewer）高把握项已逐条修复并复测
 - [x] 真机 11 条逐条实测通过（2026-12-23 04:39–05:35；证据 `device/README.md`）
-- [ ] 主工作流 CI 四绿 / 最终 IPA：run #125 的 gates/logic/ipa 成功；simulator 在 `macos-15-intel` 上 240min 超时（UI 测试只跑了 44 条：3 个慢 runner 计时失败 + retry 用例卡在 AX 等待；详见 `simulator/README.md`）。已把 simulator 改回 `macos-15`（arm64），**run #126 进行中**；四绿与最终 IPA 以 #126 为准。
-- [ ] 独立裁判最终 PASS（第二轮为条件 PASS：M1/M2 已闭合，等 #126 四绿）
-- [ ] 最终包发群（等 #126 四绿 + 裁判最终 PASS）
+- [x] 主工作流 CI 四绿 / 最终 IPA：**run #127**（head `013bac30`，attempt 2）gates / logic / simulator / ipa **全绿**；simulator **150 UI / 0 失败 / 0 跳过**（日志 `simulator-r127/v3-uitest.log`；原先失败的 2 条已修并通过）。最终包 `ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`（6,651,335 B，sha256 `738e182e…`，audit 16/16）。过程：run #126 在 arm64 模拟器 150 条里 2 条失败（148 通过）→ `013bac30` 修 → #127 attempt 1 的 simulator 被 runner 容量**取消**（非测试失败）→ 只重跑 simulator（attempt 2）。
+- [ ] 独立裁判最终 PASS（第三轮 `judge/judge-m8-7-r127.md`，待）
+- [ ] 最终包发群（等裁判 PASS 后发）
 
 ## 2 真机结论（详见 `device/README.md`）
 
@@ -34,4 +34,5 @@
 
 - 真机包（r7）：`device/install/` 有 `JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa` 的签名安装日志；audit 见 `ipa-fast/ipa-audit-a830952.json`。
 - 更早的 r5 包（`be7fa76`）用于 I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11 的证据；r7 用于 I1（App 内全选、选择器小批）、I2 收藏行、I4、I6 的 680 首/文案（两包产品代码差异见 `device/README.md` §0）。
-- **主工作流 IPA（run #125，head `27a17d5`；ipa job 已成功，simulator 状态见 CI）**：`evidence/v3-M8-7/ipa/out/JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`（6,649,752 B，sha256 `EA593C6F316010F69405AD2F3724048D72B2B53606C4F7DD6070AC1E2EBDC9BA`，audit 通过，v2.5.4 build 6）；06:47 签名安装到 iPhone 15（保留数据），smoke：`device/final-smoke/r125_*.png`（680 首/207 待认领）。CI 四 job 结果/日志见 `ci/` 与 `simulator/`（以 run #125 最终状态为准）。
+- **最终包（run #127，head `013bac30`）**：`evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`（6,651,335 B，sha256 `738e182e26b3693868fe8a7fdbff393944ee8040e3d6c364f04b8c2cd61eb0f2`，主二进制 `2d6cc12d…` / 22,004,816 B，audit 16/16，v2.5.4 build 6）；与 r125 大小/主二进制均不同；三道出包闸通过（`ipa-r127/README.md`）。CI：run #127 四绿（`ci/run127-*.json`、`simulator-r127/`）。
+- **已过期（过程包）**：主工作流 IPA（run #125，head `27a17d5`，不含 `013bac30`）：`evidence/v3-M8-7/ipa/out/JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`（6,649,752 B，sha256 `EA593C6F…`，audit 通过，v2.5.4 build 6）；06:47 曾签名安装到 iPhone 15（保留数据），smoke：`device/final-smoke/r125_*.png`（680 首/207 待认领）。仅作历史证据，**不再交付**。

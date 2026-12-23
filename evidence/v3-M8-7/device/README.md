@@ -4,6 +4,7 @@
 > 本轮真机包：**r5 `be7fa76`**（04:39 装，`JZ-Music-v2.5.4-be7fa76-r5-ios-unsigned.ipa`，6,647,065 B，sha256 `779C3CF7…`）→ 真机发现 `asCopy:false` 的 didPick 不回调 → 恢复 `asCopy:true` + 离页弃焦点 → **r7 `a830952`**（05:24 装，`JZ-Music-v2.5.4-a830952-r7-ios-unsigned.ipa`，6,649,713 B）。两包产品代码的差异只有 `DocumentPickerLive`（asCopy）、`LocalImportCopy` 文案、`DownloadsScreen.onDisappear`；其余 11 条相关代码完全相同。**分工**：r5（04:39–05:13）产出 I2-Bili、I3、I5、I6 的结构/搜索聚焦折叠、I7、I8、I9、I10、I11；r7（05:24–05:35）复验/补拍 I1（App 内全选、选择器小批）、I2 收藏行、I4、I6 的 680 首与文案。
 > 安装：`python tools/dev/qn_sign.py pipeline <ipa>`（全能签无线传输；r5/r7 安装日志 `install/qn-pipeline.log`、`install/qn-pipeline-a830952.log`）。
 > **主工作流 IPA（run #125 的 ipa job 已成功；simulator 结果见 `ci/` 与 `simulator/`；06:47 安装）**：`JZ-Music-v2.5.4-27a17d5-r125-ios-unsigned.ipa`（6,649,752 B，sha256 `EA593C6F316010F69405AD2F3724048D72B2B53606C4F7DD6070AC1E2EBDC9BA`，audit 通过；版本 2.5.4 build 6）。安装日志 `install/qn-pipeline-r125-final.log`；安装后 smoke：`final-smoke/r125_01_launch.png`、`r125_02_downloads_680.png`、`r125_03_import_sheet_207.png`（680 首/207 待认领，数据保留，截图 06:47）。设备上先前还装过同代码的 fast r9 包（27a17d5，`ipa-fast/JZ-Music-v2.5.4-27a17d5-r9-ios-unsigned.ipa`，sha256 `77BA6ADD…`），smoke 见 `final-smoke/01..03_*.png`。
+> **注（2026-12-23 23:35）**：r125 已过期（不含 `013bac30`）；最终包是 run #127 的 `JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`（见 `../ipa-r127/README.md`）。下面 r125 的安装/smoke 记录是历史事实；`013bac30` 的两处修复只经 CI 模拟器验证，未上真机复测。
 > 纪律：只写截图/容器 JSON/哈希/日志里真实看到的东西；没做的一律写「未验」。所有图片为手机原始分辨率（1179×2556）下采样预览。
 > 证据目录总量约 140 MB（截图/录屏/日志；已去掉手机录屏原文件与 rtp/h265 中间文件）。
 

@@ -2,7 +2,7 @@
 
 > 分支 `v3/m5-library`；基线 `c17c8602`（M8-6 r116 / v2.5.3 build 5）；目标候选 r117+。
 > 需求单：`docs/requirements/2026-12-23-播放歌词与界面反馈修复.md`；真机清单：`docs/dev/v3-M8-7-device-checklist.md`。
-> **状态：真机 11 条已逐条通过（2026-12-23 04:39–05:35，iPhone 15；证据 `evidence/v3-M8-7/device/README.md`）；本地 gates 29+29 绿、WSL swift test 1688/0 + 适配器 14/0。最终代码 `27a17d5`（v2.5.4 build 6）。CI：run #125 gates/logic/ipa 成功，simulator 在 `macos-15-intel` 上 240min 超时（44 条 UI：3 个慢 runner 计时失败 + retry 用例卡 AX 等待；r116 arm64 同用例 92.9s 通过）；已把 simulator 改回 `macos-15`（arm64）、logic/ipa 留 Intel，run #126 进行中。真机主包（#125 IPA，产品代码同 #126）已装并 smoke（680/207）。交付口径：判据全过 + 真机 11 条逐条通过 + CI 四绿 + 独立裁判 PASS 才交付；当前待 #126 与裁判最终 PASS。**
+> **状态：真机 11 条已逐条通过（2026-12-23 04:39–05:35，iPhone 15；证据 `evidence/v3-M8-7/device/README.md`）；本地 gates 29+29 绿、WSL swift test 1688/0 + 适配器 14/0。最终代码 `013bac30`（v2.5.4 build 6；含 CI 两条修复）。CI：**run #127（attempt 2）四绿**（gates / logic / simulator 150 UI 0 失败 0 跳过 / ipa）；最终包 `evidence/v3-M8-7/ipa-r127/JZ-Music-v2.5.4-013bac3-r127-ios-unsigned.ipa`（6,651,335 B，sha256 `738e182e…`，audit 16/16）。run #126 曾 148/150（2 条布局/键盘断言失败）→ `013bac30` 修；#127 attempt 1 的 simulator 为 runner 容量取消（非测试失败）→ 只重跑 simulator。独立裁判第三轮 `evidence/v3-M8-7/judge/judge-m8-7-r127.md` 待写；PASS 后发最终包到 IPA 发布群。**
 
 ## 0 本轮目标与边界
 
@@ -41,6 +41,9 @@
 ## 3 当前状态行
 
 - 2026-12-23 00:15：需求单/计划落盘；6 组并行落码中。
-- 下一轮：合码 → 本地闸 → 推 CI → 取 IPA → 全能签签名安装 → 真机逐条验证 → 证据包/裁判 → 最终包发群。
+- 2026-12-23 05:35：真机 11 条逐条通过；06:00 证据/裁判第二轮（条件 PASS，M1/M2 闭合）。
+- 2026-12-23 20:06：`013bac30` 修 CI simulator 2 条（下载搜索回车收键盘/空下载页 List 头）。
+- 2026-12-23 23:35：**run #127 四绿**；最终包 r127 入库 `evidence/v3-M8-7/ipa-r127/`。
+- 下一轮：裁判第三轮 PASS → 发最终包 → 三环流程改造（WORKFLOW.md / workflow 拆分 / metrics / 测试分层）。
 
 

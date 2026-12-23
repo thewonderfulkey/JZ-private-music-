@@ -1,0 +1,96 @@
+{
+  "kind": "v3-ipa-audit",
+  "ipa": {
+    "path": "/Users/runner/work/JZ-private-music-/JZ-private-music-/out/JZ-Music-v2.5.4-b4d15ab-r126-ios-unsigned.ipa",
+    "bytes": 6649728,
+    "sha256": "c025ff7d37d86280181e64bef83c634afd1a20639a32213699921caa1421a352"
+  },
+  "xcconfig": {
+    "MARKETING_VERSION": "2.5.4",
+    "CURRENT_PROJECT_VERSION": "6"
+  },
+  "checks": [
+    {
+      "id": "xcconfig",
+      "ok": true,
+      "detail": "Version.xcconfig MARKETING_VERSION='2.5.4' CURRENT_PROJECT_VERSION='6'"
+    },
+    {
+      "id": "zip.readable",
+      "ok": true,
+      "detail": "22 个条目"
+    },
+    {
+      "id": "app.info_plist",
+      "ok": true,
+      "detail": "可解析，bundle id='com.jz.musichelper'"
+    },
+    {
+      "id": "widget.info_plist",
+      "ok": true,
+      "detail": "可解析，bundle id='com.jz.musichelper.widgets'"
+    },
+    {
+      "id": "app.bundle_id",
+      "ok": true,
+      "detail": "CFBundleIdentifier='com.jz.musichelper' 期望 'com.jz.musichelper'"
+    },
+    {
+      "id": "app.version_matches_xcconfig",
+      "ok": true,
+      "detail": "App='2.5.4' ('6')；xcconfig='2.5.4' ('6')"
+    },
+    {
+      "id": "app.url_scheme",
+      "ok": true,
+      "detail": "CFBundleURLSchemes=['jzmusic'] 期望 ['jzmusic']"
+    },
+    {
+      "id": "app.background_audio",
+      "ok": true,
+      "detail": "UIBackgroundModes=['audio']"
+    },
+    {
+      "id": "app.orientations",
+      "ok": true,
+      "detail": "iPad=4 方向（期望 4）；iPhone=['UIInterfaceOrientationPortrait']（期望仅竖屏）"
+    },
+    {
+      "id": "widget.bundle_id",
+      "ok": true,
+      "detail": "CFBundleIdentifier='com.jz.musichelper.widgets' 期望 'com.jz.musichelper.widgets'"
+    },
+    {
+      "id": "widget.version_matches_xcconfig",
+      "ok": true,
+      "detail": "Widget='2.5.4' ('6')；xcconfig='2.5.4' ('6')"
+    },
+    {
+      "id": "widget.extension_point",
+      "ok": true,
+      "detail": "NSExtensionPointIdentifier='com.apple.widgetkit-extension' 期望 'com.apple.widgetkit-extension'"
+    },
+    {
+      "id": "widget.executable",
+      "ok": true,
+      "detail": "Payload/JZMusicHelper.app/PlugIns/JZWidgets.appex/JZWidgets 2884440 bytes"
+    },
+    {
+      "id": "no.entitlements",
+      "ok": true,
+      "detail": "entitlements=[]"
+    },
+    {
+      "id": "no.app_group",
+      "ok": true,
+      "detail": "App Group 字样=[]"
+    },
+    {
+      "id": "no.carplay_live_activity",
+      "ok": true,
+      "detail": "CarPlay/LiveActivity 字样=[]"
+    }
+  ],
+  "ok": true,
+  "issues": []
+}
