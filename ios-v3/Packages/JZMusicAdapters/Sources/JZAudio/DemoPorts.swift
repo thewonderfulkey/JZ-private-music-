@@ -41,11 +41,12 @@ public final class AudioPortDemo: AudioPlayerPort, @unchecked Sendable {
         lock.unlock()
     }
 
-    public func seek(to position: TimeInterval) async {
+    public func seek(to position: TimeInterval) async -> TimeInterval {
         lock.lock()
         self.position = position
         lock.unlock()
         broadcaster.emit(.tick(position: position, duration: fixedDuration))
+        return position
     }
 
     public func duration() async -> TimeInterval {

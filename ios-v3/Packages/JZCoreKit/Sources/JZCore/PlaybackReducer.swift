@@ -58,9 +58,9 @@ public enum PlaybackReducer {
             guard state.applyTick(position: position, duration: duration) else { return [] }
             return tickPrefetch(&state)
 
-        case .seekSettled(let generation, let token):
+        case .seekSettled(let generation, let token, let position):
             guard generation == state.generation, state.pendingSeekToken == token else { return [] }
-            state.pendingSeekToken = nil
+            state.settleSeek(position: position)
             return []
 
         case .interruption(let began):
@@ -143,6 +143,7 @@ public enum PlaybackReducer {
             guard state.resolved != nil else { return retry(&state) }
             if state.duration > 0, state.position >= state.duration {
                 state.phase = .playing
+                state.position = 0
                 return [state.beginSeek(to: 0), .play, .scheduleTick, .updateNowPlaying,
                         .persistSnapshot]
             }
@@ -173,7 +174,7 @@ public enum PlaybackReducer {
 
     private static func pause(_ state: inout PlaybackState) -> [PlaybackEffect] {
         // 暂停不清 seek 在途令牌：已接受的 seek（含排队中的最新一次）仍要落地，
-        // 否则音频停在旧位置而 UI 停在目标（暂停后恢复会回跳）。
+        // 否则音频停在旧位置而 UI 仍等不到确认落点。
         switch state.phase {
         case .playing:
             state.phase = .paused

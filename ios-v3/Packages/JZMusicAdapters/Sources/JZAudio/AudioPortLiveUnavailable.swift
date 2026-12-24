@@ -25,7 +25,7 @@ public final class AudioPortLive: AudioPlayerPort, @unchecked Sendable {
     public func pause() async {}
     public func stop() async {}
 
-    public func seek(to position: TimeInterval) async {}
+    public func seek(to position: TimeInterval) async -> TimeInterval { position }
 
     public func duration() async -> TimeInterval { 0 }
 

@@ -191,8 +191,7 @@ struct DiscoverHomeChartRow {
 }
 """,
     f"{FEATURES}/Download/DownloadRow.swift": """struct DownloadRow {
-    let a = TrackArtwork(track: t)
-    let b = JZRowButton(identifier: "x", footer: AnyView(statusLine), footerTriggersAction: true)
+    let a = SongRow(track: t, footer: f, footerTriggersAction: true)
 }
 """,
     f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m) }\n",
@@ -307,7 +306,9 @@ def main() -> int:
     _case("R4 LocalLibraryLive 不再 copy 源文件", lambda r: _replace(
         r, LIVELIB, "copyItem(at: url", "adoptItem(at: url"))
     _case("R4 格式表回退 ape 可播", lambda r: _append(r, POLICIES, '\nlet bad = ["ape": "ape"]\n'))
-    _case("R4 DownloadRow 丢 TrackArtwork", lambda r: _replace(r, DROW, "TrackArtwork(track: t)", "Color.clear"))
+    _case("R4 DownloadRow 丢 SongRow", lambda r: _replace(
+        r, DROW, "SongRow(track: t, footer: f, footerTriggersAction: true)",
+        "Row(track: t, footer: f, footerTriggersAction: true)"))
     _case("R4 下载空态丢导入 CTA", lambda r: _replace(r, DSCREEN, "downloads.empty.import", "downloads.empty"))
 
     # R5 封面
@@ -343,8 +344,8 @@ def main() -> int:
         "PlayerBackdrop(coverURL: c, tuning: p)"))
     _case("R9 下载路径丢最小缩放", lambda r: _replace(
         r, DHEADER, "minimumScaleFactor(0.85)", "minimumScaleFactor(1.0)"))
-    _case("R9 下载状态条挂回行壳外（亮带不罩整行）", lambda r: _replace(
-        r, DROW, "footer: AnyView(statusLine), footerTriggersAction: true", ""))
+    _case("R9 下载状态条挂回 SongRow 壳外（亮带不罩整行）", lambda r: _replace(
+        r, DROW, "footer: f", ""))
 
     # R10 点击反馈统一（JZFeatures/JZUI 禁 .plain/.bordered/.automatic）
     _case("R10 按钮回退 .buttonStyle(.plain)", lambda r: _write(

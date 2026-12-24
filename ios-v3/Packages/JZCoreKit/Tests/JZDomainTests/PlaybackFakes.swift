@@ -136,9 +136,14 @@ actor FakeAudio: AudioPlayerPort {
     private var currentDuration: TimeInterval = 0
     private var holdsSeek = false
     private var suspendedSeeks: [CheckedContinuation<Void, Never>] = []
+    /// 可选：模拟音频实际落点与请求目标不同（验证 UI 只认音频确认值）。
+    private var seekLanding: TimeInterval?
 
     /// 下一次 `seek` 是否挂起，模拟 AVPlayer 异步 seek（确定性注入在途窗口）。
     func setSeekHold(_ hold: Bool) { holdsSeek = hold }
+
+    /// 设置后续 seek 的音频确认落点；nil = 确认落在请求目标。
+    func setSeekLanding(_ position: TimeInterval?) { seekLanding = position }
 
     /// 已挂起、等待放行的 seek 数。
     var heldSeekCount: Int { suspendedSeeks.count }
@@ -188,7 +193,7 @@ actor FakeAudio: AudioPlayerPort {
         await log?.append("audio.stop")
     }
 
-    func seek(to position: TimeInterval) async {
+    func seek(to position: TimeInterval) async -> TimeInterval {
         seeks.append(position)
         await log?.append("audio.seek")
         if holdsSeek {
@@ -196,6 +201,7 @@ actor FakeAudio: AudioPlayerPort {
                 suspendedSeeks.append(continuation)
             }
         }
+        return seekLanding ?? position
     }
 
     func duration() async -> TimeInterval { currentDuration }

@@ -32,7 +32,9 @@ public struct RecognizeScreen: View {
                 stageBlock.padding(.horizontal, Spacing.l)
                 statusBlock.padding(.horizontal, Spacing.l)
                 resultSlot.padding(.horizontal, Spacing.l)
-                otherVersionsSlot.padding(.horizontal, Spacing.l)
+                // 其他版本行复用标准 SongRow（自带 20pt 内容 inset / 整行亮带）：区块标题保留页面边距，
+                // 行本身不再套外层 16pt，否则内容变 36 inset 且亮带不铺满整行。
+                otherVersionsSlot
                 RecognizeHistorySection(history: model.history) { id in
                     Task {
                         if await model.playHistory(id) { onOpenPlayer() }
@@ -270,6 +272,7 @@ public struct RecognizeScreen: View {
                         .foregroundStyle(Palette.secondaryText)
                         .accessibilityIdentifier("recognize.other.count")
                 }
+                .padding(.horizontal, Spacing.l)
                 VStack(spacing: 0) {
                     ForEach(Array(result.others.enumerated()), id: \.offset) { index, row in
                         RecognizeVersionRowView(index: index, row: row) {

@@ -31,6 +31,11 @@ struct LyricLineRow: View {
             Button(action: onTap) {
                 VStack(spacing: Spacing.xs) {
                     textContent
+                        .frame(minHeight: lineHeightReserve)
+                        .scaleEffect(isCurrent ? 1 : PlayerLayout.lyricOtherScale, anchor: .center)
+                        .animation(.spring(response: MotionPolicies.lyricAdvanceResponse,
+                                            dampingFraction: MotionPolicies.lyricAdvanceDamping),
+                                   value: isCurrent)
                         .multilineTextAlignment(.center)
                         .background(
                             GeometryReader { geo in
@@ -97,6 +102,19 @@ struct LyricLineRow: View {
     }
 
     /// 当前行字号：跟随系统 22 / 大 28 / 特大 34（调参值），字重 `l.currentWeight`。
+    private var currentFontSize: CGFloat {
+        switch model.fontChoice {
+        case .system: return CGFloat(l.fontSize)
+        case .large: return CGFloat(l.largeFontSize)
+        case .extraLarge: return CGFloat(l.extraLargeFontSize)
+        }
+    }
+
+    /// 同一行高槽位（按当前行字号预留）：换行时邻行不跳、滚动居中不抖；非当前行只缩排视觉字号。
+    private var lineHeightReserve: CGFloat {
+        currentFontSize * PlayerLayout.lyricLineHeightFactor
+    }
+
     private var currentFont: Font {
         switch model.fontChoice {
         case .system:

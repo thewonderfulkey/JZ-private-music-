@@ -16,8 +16,7 @@ import JZDomain
 ///   （另支持 `playlistDetail` / `artistSongs`），或 `all` → 对应方法返回 `.failure(.offline)`。
 /// - `JZ_DISCOVER_FAIL_ONCE`：同一「方法 + 参数」首次调用失败，之后成功（actor 内计数）。
 ///   `kuwoHot` = 酷我热歌首取失败、重试成功；`all` = 所有方法各自首次失败。
-/// - `JZ_DISCOVER_SLOW=1`：每次返回前等待 1.5s（刷新中旧内容仍在 / 不闪骨架）。
-///
+/// - `JZ_DISCOVER_SLOW=1`：每次返回前等待 1.5s；`JZ_DISCOVER_SLOW_SQUARE_LANES` 按 lane 加延迟。
 /// 夹具命名表（`DiscoverUITests` 断言与之一致）：
 /// | 模块 | 名称 | 备注 |
 /// |---|---|---|
@@ -54,6 +53,7 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
     private let failKeys: Set<String>
     private let failOnceKeys: Set<String>
     private let slowMode: Bool
+    private let slowSquareLanes: Set<String>
     private let bannerSingle: Bool
     private var failOnceCounts: [String: Int] = [:]
 
@@ -61,6 +61,7 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
         self.failKeys = Self.keySet(environment["JZ_DISCOVER_FAIL"])
         self.failOnceKeys = Self.keySet(environment["JZ_DISCOVER_FAIL_ONCE"])
         self.slowMode = Self.flag(environment["JZ_DISCOVER_SLOW"])
+        self.slowSquareLanes = Self.keySet(environment["JZ_DISCOVER_SLOW_SQUARE_LANES"])
         self.bannerSingle = Self.flag(environment["JZ_DISCOVER_BANNER_SINGLE"])
     }
 
@@ -83,7 +84,8 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
     func playlistSquare(sort: PlaylistSquareSort,
                         page: Int) async -> Result<PlaylistSquarePage, AppFailure> {
         let call = "playlistSquare:\(sort.rawValue):\(page)"
-        if let failure = await gate(section: SectionKey.playlistSquare, call: call) {
+        if let failure = await gate(section: SectionKey.playlistSquare, call: call,
+                                    laneSlow: slowSquareLanes.contains(sort.rawValue)) {
             return .failure(failure)
         }
         return .success(DemoDiscoverFixtures.squarePage(sort: sort, page: page))
@@ -133,7 +135,8 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
 
     func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
         let call = "neteasePlaylists:\(limit)"
-        if let failure = await gate(section: SectionKey.neteasePlaylists, call: call) {
+        if let failure = await gate(section: SectionKey.neteasePlaylists, call: call,
+                                    laneSlow: slowSquareLanes.contains("netease")) {
             return .failure(failure)
         }
         return .success(DemoDiscoverFixturesS2.neteasePlaylistsPage(limit: limit))
@@ -182,17 +185,20 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
     // MARK: - 场景闸（延迟 / 常失败 / 首次失败）
 
     /// 返回非 nil 表示本次调用应失败（先延迟再判定；取消时返回 `.cancelled`）。
-    private func gate(section: String, call: String) async -> AppFailure? {
-        await gate(sections: [section], call: call)
+    private func gate(section: String, call: String, laneSlow: Bool = false) async -> AppFailure? {
+        await gate(sections: [section], call: call, laneSlow: laneSlow)
     }
 
     /// 多键版：任一键命中（或 `all`）即失败；`FAIL_ONCE` 按「调用串」首次失败、之后成功。
     /// 注：`biliDetail`/`biliHot`/`biliCreation` 等同时管多个端点时，`FAIL_ONCE` 仍是每个调用串各自首次；
     /// 整页失败→重试恢复请用 `JZ_DISCOVER_CACHED=1` + `JZ_DISCOVER_FAIL_ONCE=biliChart`（periods 成功、chart 首败）。
-    private func gate(sections: [String], call: String) async -> AppFailure? {
-        if slowMode {
+    private func gate(sections: [String], call: String, laneSlow: Bool = false) async -> AppFailure? {
+        if slowMode || laneSlow {
+            let delay = laneSlow
+                ? DemoDiscoverFixtures.slowSquareLaneNanoseconds
+                : DemoDiscoverFixtures.slowNanoseconds
             do {
-                try await Task.sleep(for: .nanoseconds(DemoDiscoverFixtures.slowNanoseconds))
+                try await Task.sleep(for: .nanoseconds(delay))
             } catch {
                 return .cancelled
             }
@@ -281,6 +287,8 @@ enum DemoDiscoverFixtures {
     static let artistAlbumCount = 5
     static let trackLength = 200.0
     static let slowNanoseconds: UInt64 = 1_500_000_000
+    /// 歌单广场单 lane 延迟（`JZ_DISCOVER_SLOW_SQUARE_LANES`）：足够 UI 用例在目标加载期间核对已呈现内容。
+    static let slowSquareLaneNanoseconds: UInt64 = 10_000_000_000
     /// 固定基准日（最新单曲夹具），不依赖运行时的「今天」，跨日/跨时区确定。
     static let latestBaseDate = (year: 2026, month: 12, day: 14)
     static let kuwoPublishedDate = "2026-12-15"

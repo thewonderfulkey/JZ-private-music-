@@ -4,17 +4,25 @@ import JZDomain
 import JZUI
 
 /// 歌单广场整页（S1-9 + S2 来源切换）：
+/// - 三条独立数据 lane：酷我热门、酷我最新（各一个 `PlaylistSquareModel`）、网易；进页并发预加载，
+///   切 lane 不清空其他 lane；
 /// - 来源文字分段 tab「酷我 / 网易」（`discover.square.source.kuwo/netease`，旧版 `TextSegmentedTabs`）；
 /// - 酷我：热门/最新 FilterPill（真实排序参数，无曲风筛选）+ 3 列封面墙 + 30/页滚动到底自动加载 + 到底「没有更多了」；
 /// - 网易：隐藏排序 pill（旧版一致，不渲染）+ 单页 30 张 3 列卡 + 诚实汇总「已显示 N 张 · 网易歌单」
 ///   （无分页、无「没有更多了」）+ 失败行/重试；点卡进网易歌单详情；
-/// - 来源/排序切换按选项序号方向做左右滑动 + 淡入（Reduce Motion 只淡入）；下拉刷新当前来源；
+/// - 请求目的地（chips、排序 pill）与已呈现目的地（内容身份、转场、meta、notice、刷新）分离：
+///   只有目标 lane 已落地（ready/empty/failed）才提交呈现并做一次方向滑动；`.loading` 永不成为转场目标，
+///   目标加载中保留当前内容（不闪骨架）；
+/// - 来源/排序切换按 lane 顺序做左右滑动 + 淡入（Reduce Motion 只淡入）；下拉刷新已呈现 lane；
 ///   切源保留各自已加载状态；失败/空/notice 文案只来自 `FailureCopy`。
 @MainActor
 public struct PlaylistSquareScreen: View {
-    @State private var model: PlaylistSquareModel
+    @State private var kuwoHot: PlaylistSquareModel
+    @State private var kuwoNew: PlaylistSquareModel
     @State private var netease: NeteasePlaylistSquareModel
-    @State private var source: PlaylistSquareSource = .kuwo
+    @State private var requestedSource: PlaylistSquareSource = .kuwo
+    @State private var requestedSort: PlaylistSquareSort = .hot
+    @State private var presentedLane: PlaylistSquareLane = .kuwoHot
     @State private var slideForward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let repository: any DiscoverRepositoryProtocol
@@ -24,7 +32,8 @@ public struct PlaylistSquareScreen: View {
     public init(repository: any DiscoverRepositoryProtocol,
                 player: PlayerModel,
                 favorites: FavoriteModel) {
-        _model = State(initialValue: PlaylistSquareModel(repository: repository))
+        _kuwoHot = State(initialValue: PlaylistSquareModel(repository: repository, sort: .hot))
+        _kuwoNew = State(initialValue: PlaylistSquareModel(repository: repository, sort: .new))
         _netease = State(initialValue: NeteasePlaylistSquareModel(repository: repository))
         self.repository = repository
         self.player = player
@@ -39,12 +48,13 @@ public struct PlaylistSquareScreen: View {
                 .id(contentIdentity)
                 .transition(contentTransition)
         }
-        .animation(reduceMotion ? nil : pageSwapAnimation, value: source)
-        .animation(reduceMotion ? nil : pageSwapAnimation, value: model.sort)
         .background(Palette.background.ignoresSafeArea())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.start() }
+        .task { await preloadLanes() }
+        .onChange(of: kuwoHot.phase) { _, _ in reconcilePresentedLane() }
+        .onChange(of: kuwoNew.phase) { _, _ in reconcilePresentedLane() }
+        .onChange(of: netease.phase) { _, _ in reconcilePresentedLane() }
     }
 
     // MARK: - 固定 header（标题 + 元信息 + 来源分段 tab + 酷我排序 pill + 刷新失败提示）
@@ -53,7 +63,7 @@ public struct PlaylistSquareScreen: View {
         VStack(spacing: Spacing.s) {
             titleRow
             sourceTabs
-            if source == .kuwo {
+            if requestedLane.isKuwo {
                 sortPills
             }
             if let notice = currentNotice {
@@ -88,18 +98,18 @@ public struct PlaylistSquareScreen: View {
                                   title: { $0.title },
                                   identifier: { $0.chipIdentifier },
                                   selection: Binding(
-                                    get: { source },
+                                    get: { requestedSource },
                                     set: { selectSource($0) }
                                   ))
     }
 
-    /// 酷我排序 pill（热门/最新）；网易来源时整行不渲染（不是 opacity 0/hitTesting false，UI 可断言不存在）。
+    /// 酷我排序 pill（热门/最新）；请求目的地为网易时整行不渲染（不是 opacity 0/hitTesting false，UI 可断言不存在）。
     private var sortPills: some View {
         HStack(spacing: Spacing.xs) {
             ForEach(PlaylistSquareSort.allCases, id: \.rawValue) { sort in
                 DiscoverFilterPill(title: sort.title,
                                    identifier: "discover.square.sort.\(sort.rawValue)",
-                                   isSelected: model.sort == sort) {
+                                   isSelected: requestedSort == sort) {
                     selectSort(sort)
                 }
             }
@@ -107,11 +117,14 @@ public struct PlaylistSquareScreen: View {
         }
     }
 
-    /// 加载/失败时只写真实来源；拿到结果后按当前来源写「N 张 · 酷我歌单」/「N 张 · 网易歌单」。
+    /// 加载/失败时只写真实来源；拿到结果后按已呈现来源写「N 张 · 酷我歌单」/「N 张 · 网易歌单」。
+    /// 目标 lane 还在加载时，meta 继续跟随已呈现 lane，保证文字与屏幕内容一致。
     private var metaText: String {
-        switch source {
-        case .kuwo:
-            return model.hasLoaded ? DiscoverCopy.squareMeta(model.total) : DiscoverCopy.squareSource
+        switch presentedLane {
+        case .kuwoHot:
+            return kuwoMeta(kuwoHot)
+        case .kuwoNew:
+            return kuwoMeta(kuwoNew)
         case .netease:
             return netease.items.isEmpty
                 ? DiscoverCopy.neteaseSquareMetaSuffix
@@ -119,33 +132,59 @@ public struct PlaylistSquareScreen: View {
         }
     }
 
+    private func kuwoMeta(_ model: PlaylistSquareModel) -> String {
+        model.hasLoaded ? DiscoverCopy.squareMeta(model.total) : DiscoverCopy.squareSource
+    }
+
     private var currentNotice: String? {
-        switch source {
-        case .kuwo: return model.notice
+        switch presentedLane {
+        case .kuwoHot: return kuwoHot.notice
+        case .kuwoNew: return kuwoNew.notice
         case .netease: return netease.notice
         }
     }
 
+    /// 请求目的地：chips 选中与排序 pill 只反映它；切源/切排序不改已呈现内容。
+    private var requestedLane: PlaylistSquareLane {
+        .requested(source: requestedSource, sort: requestedSort)
+    }
+
     private func selectSource(_ next: PlaylistSquareSource) {
-        guard next != source else { return }
-        let oldIndex = PlaylistSquareSource.allCases.firstIndex(of: source) ?? 0
-        let newIndex = PlaylistSquareSource.allCases.firstIndex(of: next) ?? 0
-        slideForward = newIndex >= oldIndex
-        withAnimation(reduceMotion ? nil : pageSwapAnimation) {
-            source = next
-        }
-        if next == .netease {
-            // started 幂等：首次切网易加载；再次切回保留已加载内容（状态保持）。
-            Task { await netease.start() }
-        }
+        guard next != requestedSource else { return }
+        requestedSource = next
+        reconcilePresentedLane()
     }
 
     private func selectSort(_ next: PlaylistSquareSort) {
-        guard next != model.sort else { return }
-        let oldIndex = PlaylistSquareSort.allCases.firstIndex(of: model.sort) ?? 0
-        let newIndex = PlaylistSquareSort.allCases.firstIndex(of: next) ?? 0
-        slideForward = newIndex >= oldIndex
-        Task { await model.selectSort(next) }
+        guard requestedSource == .kuwo, next != requestedSort else { return }
+        requestedSort = next
+        reconcilePresentedLane()
+    }
+
+    /// 只有请求的 lane 已落地（ready/empty/failed）才提交为已呈现并触发一次方向转场；
+    /// `.loading` 绝不作为转场目标（目标加载中保留当前内容，不闪骨架）。
+    private func reconcilePresentedLane() {
+        let target = requestedLane
+        guard target != presentedLane, isSettled(target) else { return }
+        slideForward = target.order > presentedLane.order
+        withAnimation(reduceMotion ? nil : pageSwapAnimation) {
+            presentedLane = target
+        }
+    }
+
+    private func isSettled(_ lane: PlaylistSquareLane) -> Bool {
+        switch phase(for: lane) {
+        case .loading: return false
+        case .ready, .empty, .failed: return true
+        }
+    }
+
+    private func phase(for lane: PlaylistSquareLane) -> DiscoverListPhase {
+        switch lane {
+        case .kuwoHot: return kuwoHot.phase
+        case .kuwoNew: return kuwoNew.phase
+        case .netease: return netease.phase
+        }
     }
 
     /// 内容切换动画：旧版 `pageSwap` 等价（easeInOut 0.26，走 `MotionPolicies` 令牌）。
@@ -153,9 +192,9 @@ public struct PlaylistSquareScreen: View {
         .easeInOut(duration: MotionPolicies.stateChangeDuration)
     }
 
-    /// 内容身份：来源 + 当前排序；任一项变化都触发内容重挂载与转场。
+    /// 内容身份：只跟随已呈现 lane；只有提交时才改变并触发转场。
     private var contentIdentity: String {
-        "\(source.rawValue)-\(model.sort.rawValue)"
+        presentedLane.rawValue
     }
 
     /// 方向感知转场：向右选则新内容从右侧进、旧内容向左出；Reduce Motion 只做淡入淡出。
@@ -167,9 +206,18 @@ public struct PlaylistSquareScreen: View {
         )
     }
 
+    /// 进页并发预加载三条 lane；是否已加载只看各 lane 的 phase（`start()` 幂等，返回不代表加载完成）。
+    private func preloadLanes() async {
+        async let hot: Void = kuwoHot.start()
+        async let fresh: Void = kuwoNew.start()
+        async let neteaseLoad: Void = netease.start()
+        _ = await (hot, fresh, neteaseLoad)
+    }
+
     private func refreshCurrent() async {
-        switch source {
-        case .kuwo: await model.refresh()
+        switch presentedLane {
+        case .kuwoHot: await kuwoHot.refresh()
+        case .kuwoNew: await kuwoNew.refresh()
         case .netease: await netease.refresh()
         }
     }
@@ -178,18 +226,20 @@ public struct PlaylistSquareScreen: View {
 
     @ViewBuilder
     private var content: some View {
-        switch source {
-        case .kuwo:
-            kuwoContent
+        switch presentedLane {
+        case .kuwoHot:
+            kuwoContent(kuwoHot)
+        case .kuwoNew:
+            kuwoContent(kuwoNew)
         case .netease:
             neteaseContent
         }
     }
 
-    // MARK: - 酷我（S1 原逻辑）
+    // MARK: - 酷我（S1 原逻辑；热门/最新各一条 lane）
 
     @ViewBuilder
-    private var kuwoContent: some View {
+    private func kuwoContent(_ model: PlaylistSquareModel) -> some View {
         switch model.phase {
         case .loading:
             ScrollView {
@@ -205,15 +255,15 @@ public struct PlaylistSquareScreen: View {
                 Task { await model.retry() }
             }
         case .ready:
-            kuwoReady
+            kuwoReady(model)
         }
     }
 
-    private var kuwoReady: some View {
+    private func kuwoReady(_ model: PlaylistSquareModel) -> some View {
         ScrollView {
             LazyVStack(spacing: Spacing.m) {
-                kuwoGrid
-                kuwoFooter
+                kuwoGrid(model)
+                kuwoFooter(model)
             }
             .padding(.vertical, Spacing.s)
         }
@@ -221,8 +271,8 @@ public struct PlaylistSquareScreen: View {
         .background(Palette.background)
     }
 
-    /// 拆成独立属性/函数：单表达式过大时 Swift 类型检查会超时（CI ipa 首编译实测）。
-    private var kuwoGrid: some View {
+    /// 拆成独立函数：单表达式过大时 Swift 类型检查会超时（CI ipa 首编译实测）。
+    private func kuwoGrid(_ model: PlaylistSquareModel) -> some View {
         LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
             ForEach(model.items) { item in
                 kuwoLink(item)
@@ -245,7 +295,7 @@ public struct PlaylistSquareScreen: View {
         .accessibilityIdentifier("discover.square.card")
     }
 
-    private var kuwoFooter: some View {
+    private func kuwoFooter(_ model: PlaylistSquareModel) -> some View {
         DiscoverLoadMoreFooter(
             failureText: model.loadMoreFailure.map(FailureCopy.message(for:)),
             isLoadingMore: model.isLoadingMore,

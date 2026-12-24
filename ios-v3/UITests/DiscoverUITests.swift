@@ -533,6 +533,84 @@ final class DiscoverUITests: XCTestCase {
         attachScreen("发现-广场来源切换")
     }
 
+    /// 首次切网易（网易 lane 仍在加载）：请求态（chip 选中、排序 pill 隐藏）立即变，
+    /// 已呈现的酷我热门卡与 meta 不动；网易落地后只提交一次并切到网易卡；切回酷我立即有预加载卡。
+    func testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads() {
+        launch(["JZ_DISCOVER_CACHED": "1", "JZ_DISCOVER_SLOW_SQUARE_LANES": "netease"])
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 20)
+        XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
+
+        let hotCard = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 20)
+        XCTAssertTrue(hotCard.exists && hotCard.isHittable, "酷我热门首屏未就绪")
+        XCTAssertTrue(waitUntil(timeout: 8) { self.element("discover.list.count").label == "75 张 · 酷我歌单" },
+                      "酷我热门 meta 应为「75 张 · 酷我歌单」")
+
+        let kuwoChip = app.buttons["discover.square.source.kuwo"]
+        let neteaseChip = app.buttons["discover.square.source.netease"]
+        XCTAssertTrue(neteaseChip.waitForExistence(timeout: 8), "没有网易来源 chip")
+        neteaseChip.tap()
+
+        // 网易还在延迟加载：请求目的地立即变，已呈现目的地（内容/meta）保持酷我热门。
+        XCTAssertTrue(waitUntil(timeout: 3) { self.isChosen(neteaseChip) }, "请求网易后来源 chip 应选中网易")
+        XCTAssertTrue(waitUntil(timeout: 3) {
+            !self.element("discover.square.sort.hot").exists && !self.element("discover.square.sort.new").exists
+        }, "请求网易后排序 pill 应立即隐藏")
+        let stillHot = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 3)
+        XCTAssertTrue(stillHot.exists && stillHot.isHittable,
+                      "网易加载中不应撤掉已呈现的酷我热门卡（会闪一下骨架）")
+        XCTAssertEqual(element("discover.list.count").label, "75 张 · 酷我歌单",
+                       "网易加载中 meta 必须仍跟随已呈现的酷我 lane")
+        XCTAssertFalse(element("discover.square.netease.card").exists, "网易加载中不应提前出现网易卡")
+
+        let firstNetease = hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 20)
+        XCTAssertTrue(firstNetease.exists && firstNetease.isHittable, "网易加载完成后应切到网易卡")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "30 张 · 网易歌单" },
+                      "网易 meta 应为「30 张 · 网易歌单」")
+
+        // 切回酷我：热门已预加载，立即有卡；排序 pill 恢复。
+        kuwoChip.tap()
+        let backHot = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 10)
+        XCTAssertTrue(backHot.exists && backHot.isHittable, "切回酷我后应立即显示已预加载的热门卡")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.element("discover.square.sort.hot").exists },
+                      "切回酷我后排序 pill 应恢复")
+        attachScreen("发现-广场首次切网易-加载中保留酷我")
+    }
+
+    /// 首次切排序（酷我最新 lane 仍在加载）：最新 pill 立即选中，已呈现的热门卡与 meta 不动；
+    /// 最新落地后只提交一次并切到最新卡；排序 pill 始终保留。
+    func testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads() {
+        launch(["JZ_DISCOVER_CACHED": "1", "JZ_DISCOVER_SLOW_SQUARE_LANES": "new"])
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 20)
+        XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场整页没打开")
+
+        let hotCard = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 20)
+        XCTAssertTrue(hotCard.exists && hotCard.isHittable, "酷我热门首屏未就绪")
+        let sortHot = app.buttons["discover.square.sort.hot"]
+        let sortNew = app.buttons["discover.square.sort.new"]
+        XCTAssertTrue(sortNew.waitForExistence(timeout: 8), "没有最新排序 pill")
+        sortNew.tap()
+
+        XCTAssertTrue(waitUntil(timeout: 3) { self.isChosen(sortNew) }, "请求最新后最新 pill 应选中")
+        XCTAssertFalse(isChosen(sortHot), "请求最新后热门 pill 不应仍选中")
+        let stillHot = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 3)
+        XCTAssertTrue(stillHot.exists && stillHot.isHittable,
+                      "最新加载中不应撤掉已呈现的热门卡（会闪一下骨架）")
+        XCTAssertEqual(element("discover.list.count").label, "75 张 · 酷我歌单",
+                       "最新加载中 meta 必须仍跟随已呈现的热门 lane")
+        XCTAssertFalse(hasHittableElement("discover.square.card", containing: "Demo 最新歌单 001"),
+                       "最新加载中不应提前出现最新卡")
+
+        let newCard = hittableElement("discover.square.card", containing: "Demo 最新歌单 001", timeout: 20)
+        XCTAssertTrue(newCard.exists && newCard.isHittable, "最新加载完成后应切到最新歌单")
+        XCTAssertTrue(isChosen(sortNew), "切到最新后最新 pill 应保持选中")
+        XCTAssertTrue(element("discover.square.sort.hot").exists, "切到最新后排序 pill 仍应存在")
+        attachScreen("发现-广场首次切排序-加载中保留热门")
+    }
+
     // MARK: - 36. 深色外观下 S2 模块可读/可点（S2-9；NFR-UI）
 
 

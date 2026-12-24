@@ -371,6 +371,7 @@ private extension RootShellView {
             DownloadsScreen(
                 model: downloads,
                 library: localLibrary,
+                favorites: favorites,
                 onSelect: { visible, tapped in
                     Task { await player.play(from: visible, tapped: tapped, origin: .downloads) }
                 },

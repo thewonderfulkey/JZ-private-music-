@@ -533,13 +533,11 @@ final class PlaybackReducerTests: XCTestCase {
 
     func testSeekClampsWithinDuration() {
         var state = playing()
-        _ = reduce(&state, .command(.seek(-5)))
-        XCTAssertEqual(state.position, 0)
-        _ = reduce(&state, .command(.seek(9_999)))
-        XCTAssertEqual(state.position, state.duration)
+        XCTAssertEqual(seekEffect(reduce(&state, .command(.seek(-5))))?.position, 0)
+        XCTAssertEqual(seekEffect(reduce(&state, .command(.seek(9_999))))?.position, state.duration)
         let effects = reduce(&state, .command(.seek(42)))
-        XCTAssertEqual(state.position, 42)
         XCTAssertEqual(seekEffect(effects)?.position, 42)
+        XCTAssertEqual(state.position, 0, "未确认落点前不得把请求目标当已确认位置")
     }
 
     // MARK: - seek 在途（问题 8）
@@ -548,7 +546,7 @@ final class PlaybackReducerTests: XCTestCase {
         var state = playing()
         let revision = state.seekRevision
         let effects = reduce(&state, .command(.seek(42)))
-        XCTAssertEqual(state.position, 42, "发出 seek 起 UI 位置就在目标")
+        XCTAssertEqual(state.position, 0, "音频确认前不改已确认位置")
         XCTAssertEqual(state.seekRevision, revision + 1, "每次接受 seek 递增修订号")
         XCTAssertEqual(state.pendingSeekToken, state.seekRevision)
         let seek = seekEffect(effects)
@@ -564,18 +562,24 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertEqual(token, state.pendingSeekToken)
 
         let tickEffects = reduce(&state, .tick(state.generation, position: 5, duration: 200))
-        XCTAssertEqual(state.position, 120, "在途旧位置 tick 不得覆盖目标位置")
+        XCTAssertEqual(state.position, 0, "在途旧位置 tick 不得覆盖已确认位置")
         XCTAssertEqual(state.pendingSeekToken, token, "在途标记保持到真实落地")
         XCTAssertTrue(tickEffects.isEmpty, "被忽略的 tick 不得触发预取")
     }
 
-    func testTickNearSeekTargetSettlesInFlightWithoutCompletionEvent() {
+    func testTickNearSeekTargetIsStillIgnoredUntilAudioConfirms() {
         var state = playing()
         _ = reduce(&state, .command(.seek(120)))
-        let landed = 120 + PlaybackPolicies.seekToleranceSeconds / 2
-        _ = reduce(&state, .tick(state.generation, position: landed, duration: 200))
-        XCTAssertNil(state.pendingSeekToken, "已到目标容差内的 tick 视为真实落地，清在途标记")
-        XCTAssertEqual(state.position, landed, accuracy: 0.001)
+        let nearTarget = 120 + PlaybackPolicies.seekToleranceSeconds / 2
+        _ = reduce(&state, .tick(state.generation, position: nearTarget, duration: 200))
+        XCTAssertNotNil(state.pendingSeekToken, "旧 tick 即使落在目标容差内也不能冒充音频落点")
+        XCTAssertEqual(state.position, 0)
+
+        _ = reduce(&state, .seekSettled(generation: state.generation,
+                                        token: state.pendingSeekToken ?? 0,
+                                        position: nearTarget))
+        XCTAssertNil(state.pendingSeekToken)
+        XCTAssertEqual(state.position, nearTarget, accuracy: 0.001)
 
         _ = reduce(&state, .tick(state.generation, position: 123, duration: 210))
         XCTAssertEqual(state.position, 123)
@@ -588,13 +592,27 @@ final class PlaybackReducerTests: XCTestCase {
         guard let token = seekEffect(effects)?.token else {
             return XCTFail("seek 必须有带令牌的 effect")
         }
-        let settled = reduce(&state, .seekSettled(generation: state.generation, token: token))
+        let settled = reduce(&state, .seekSettled(generation: state.generation, token: token,
+                                                  position: 120))
         XCTAssertTrue(settled.isEmpty)
         XCTAssertNil(state.pendingSeekToken)
 
         _ = reduce(&state, .tick(state.generation, position: 123, duration: 210))
         XCTAssertEqual(state.position, 123)
         XCTAssertEqual(state.duration, 210)
+    }
+
+    func testSeekSettledWritesAudioConfirmedPositionNotRequestedTarget() {
+        var state = playing()
+        let effects = reduce(&state, .command(.seek(120)))
+        guard let token = seekEffect(effects)?.token else {
+            return XCTFail("seek 必须有带令牌的 effect")
+        }
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: token,
+                                        position: 118.75))
+        XCTAssertNil(state.pendingSeekToken)
+        XCTAssertEqual(state.position, 118.75, accuracy: 0.001,
+                       "确认位置必须用音频返回的实际落点，而不是请求目标")
     }
 
     func testStaleSeekSettledAndOldGenerationAreIgnored() {
@@ -608,16 +626,21 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertNotEqual(firstToken, secondToken)
         XCTAssertEqual(state.seekRevision, 2)
 
-        _ = reduce(&state, .seekSettled(generation: state.generation, token: firstToken))
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: firstToken,
+                                        position: 30))
         XCTAssertEqual(state.pendingSeekToken, secondToken, "旧令牌落地不得清掉最新 seek")
+        XCTAssertEqual(state.position, 0, "旧令牌落点不得写入")
         _ = reduce(&state, .tick(state.generation, position: 5, duration: 200))
-        XCTAssertEqual(state.position, 90, "最新 seek 在途期间 tick 仍被忽略")
+        XCTAssertEqual(state.position, 0, "最新 seek 在途期间 tick 仍被忽略")
 
-        _ = reduce(&state, .seekSettled(generation: state.generation + 1, token: secondToken))
+        _ = reduce(&state, .seekSettled(generation: state.generation + 1, token: secondToken,
+                                        position: 90))
         XCTAssertEqual(state.pendingSeekToken, secondToken, "旧代次落地同样忽略")
 
-        _ = reduce(&state, .seekSettled(generation: state.generation, token: secondToken))
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: secondToken,
+                                        position: 90))
         XCTAssertNil(state.pendingSeekToken)
+        XCTAssertEqual(state.position, 90)
         _ = reduce(&state, .tick(state.generation, position: 91, duration: 200))
         XCTAssertEqual(state.position, 91, "落地后 tick 恢复生效")
     }
@@ -632,15 +655,18 @@ final class PlaybackReducerTests: XCTestCase {
         guard let secondToken = seekEffect(second)?.token else {
             return XCTFail("第二次 seek 必须有令牌")
         }
-        XCTAssertEqual(state.position, 140)
+        XCTAssertEqual(state.position, 0, "连续 seek 也只在确认后改位置")
         XCTAssertEqual(state.pendingSeekToken, secondToken)
 
-        _ = reduce(&state, .seekSettled(generation: state.generation, token: firstToken))
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: firstToken,
+                                        position: 30))
         _ = reduce(&state, .tick(state.generation, position: 10, duration: 200))
-        XCTAssertEqual(state.position, 140)
+        XCTAssertEqual(state.position, 0, "旧 seek 不得写入，在途 tick 仍忽略")
 
-        _ = reduce(&state, .seekSettled(generation: state.generation, token: secondToken))
+        _ = reduce(&state, .seekSettled(generation: state.generation, token: secondToken,
+                                        position: 140))
         XCTAssertNil(state.pendingSeekToken)
+        XCTAssertEqual(state.position, 140)
         _ = reduce(&state, .tick(state.generation, position: 141, duration: 200))
         XCTAssertEqual(state.position, 141)
     }
@@ -770,7 +796,7 @@ final class PlaybackReducerTests: XCTestCase {
             .command(.setMode(.shuffle)), .command(.stop),
             .itemReady(state0Generation), .itemEnded(state0Generation),
             .tick(state0Generation, position: 100, duration: 200),
-            .seekSettled(generation: state0Generation, token: 0),
+            .seekSettled(generation: state0Generation, token: 0, position: 10),
             .interruption(true), .interruption(false),
             .audioRouteChanged(.bluetooth), .audioRouteLost,
             .enterBackground, .enterForeground,

@@ -240,27 +240,28 @@ public struct PlaybackState: Equatable, Sendable {
                       pendingSeekToken: nil, seekRevision: 0)
     }
 
-    /// 接受一次 seek：定位目标、记在途令牌并递增修订号。
+    /// 接受一次 seek：只记在途令牌与目标，不改已确认位置；位置等音频返回落点后才更新。
     @discardableResult
     mutating func beginSeek(to target: TimeInterval) -> PlaybackEffect {
         seekRevision &+= 1
         pendingSeekToken = seekRevision
-        position = target
         return .seek(position: target, generation: generation, token: seekRevision)
     }
 
-    /// 结算一次 tick：seek 在途时只接受已到目标容差内的位置（音频层完成回调丢失也能收敛）。
+    /// 结算一次 tick：seek 在途时一律忽略（旧位置 tick 不能冒充已落地），令牌只由音频返回清。
     mutating func applyTick(position: TimeInterval, duration: TimeInterval) -> Bool {
-        let landed = max(0, position)
-        if pendingSeekToken != nil {
-            guard abs(landed - self.position) <= PlaybackPolicies.seekToleranceSeconds else {
-                return false
-            }
-            pendingSeekToken = nil
-        }
-        self.position = landed
+        guard pendingSeekToken == nil else { return false }
+        self.position = max(0, position)
         if duration > 0 { self.duration = duration }
         return true
+    }
+
+    /// 音频确认落点：写入已确认位置并清在途令牌；越界值夹回时长内。
+    mutating func settleSeek(position: TimeInterval) {
+        let landed = max(0, position)
+        let upper = duration > 0 ? duration : landed
+        self.position = min(landed, upper)
+        pendingSeekToken = nil
     }
 
     public var currentItem: DisplayedTrack? {
@@ -321,8 +322,8 @@ public enum PlaybackEvent: Equatable, Sendable {
     case itemReady(UInt64)
     case itemEnded(UInt64)
     case tick(UInt64, position: TimeInterval, duration: TimeInterval)
-    /// seek 落地：令牌匹配时清在途标记；迟到或旧代完成忽略。
-    case seekSettled(generation: UInt64, token: UInt64)
+    /// seek 落地：令牌匹配时写入音频确认落点并清在途标记；迟到或旧代完成忽略。
+    case seekSettled(generation: UInt64, token: UInt64, position: TimeInterval)
     case interruption(Bool)
     case audioRouteChanged(AudioRoute)
     case audioRouteLost

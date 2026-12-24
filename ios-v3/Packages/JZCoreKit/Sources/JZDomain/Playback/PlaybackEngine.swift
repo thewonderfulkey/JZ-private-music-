@@ -402,17 +402,19 @@ private extension PlaybackEngine {
         }
         seekInFlight = true
         var current = request
+        var landed = current.position
         while true {
             if state.generation == current.generation,
                state.pendingSeekToken == current.token {
-                await audio.seek(to: current.position)
+                landed = await audio.seek(to: current.position)
             }
             if let next = queuedSeek {
                 queuedSeek = nil
                 current = next
                 continue
             }
-            await send(.seekSettled(generation: current.generation, token: current.token))
+            await send(.seekSettled(generation: current.generation, token: current.token,
+                                    position: landed))
             // settle 挂起期间进来的新 seek 也要继续处理；队列清空后才允许退出。
             guard let next = queuedSeek else { break }
             queuedSeek = nil

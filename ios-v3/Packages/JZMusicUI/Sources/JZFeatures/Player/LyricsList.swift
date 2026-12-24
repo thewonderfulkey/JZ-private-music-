@@ -23,6 +23,8 @@ struct LyricsList: View {
     @State private var focusedIndex: Int?
     @State private var centeredIndex: Int?
     @State private var isDragging = false
+    /// seek 切回自动跟随时，若手指还在旧滚动会话里，忽略该手势剩余回调，避免又把 manual 置回 true。
+    @State private var ignoreGesture = false
     /// 只有「用户滚动」这一段会话里才允许按居中行自动改 focused；
     /// 点选某行后页面重排（时间行插入）引起的偏好变化不得覆盖用户选择。
     @State private var selectingByScroll = false
@@ -64,10 +66,17 @@ struct LyricsList: View {
                 .task(id: model.lyricLines.count) {
                     await initialScroll(proxy: proxy)
                 }
+                .onChange(of: model.isScrubbing) { _, scrubbing in
+                    if scrubbing {
+                        resetBrowse()
+                        scrollToCurrent(proxy: proxy, animated: false)
+                    }
+                }
                 .onChange(of: model.currentLyricIndex) { _, index in
                     guard !manual else { return }
                     focusedIndex = nil
-                    scroll(proxy: proxy, to: index, animated: !reduceMotion)
+                    scroll(proxy: proxy, to: index,
+                           animated: !reduceMotion && !model.isScrubbing)
                 }
                 .onChange(of: model.current?.id) { _, _ in
                     resetBrowse()
@@ -165,6 +174,7 @@ struct LyricsList: View {
     private func browseGesture(proxy: ScrollViewProxy) -> some Gesture {
         DragGesture(minimumDistance: PlayerLayout.lyricDragDistance)
             .onChanged { _ in
+                guard !ignoreGesture else { return }
                 isDragging = true
                 selectingByScroll = true
                 if !manual { manual = true }
@@ -173,6 +183,11 @@ struct LyricsList: View {
                 cancelFocusSettle()
             }
             .onEnded { _ in
+                if ignoreGesture {
+                    ignoreGesture = false
+                    isDragging = false
+                    return
+                }
                 isDragging = false
                 lastScrollEnd = Date()
                 scheduleFocusSettle()
@@ -254,7 +269,7 @@ struct LyricsList: View {
     private func resetBrowse() {
         manual = false
         focusedIndex = nil
-        isDragging = false
+        if isDragging { ignoreGesture = true } else { isDragging = false }
         selectingByScroll = false
         cancelAutoReturn()
         cancelFocusSettle()
@@ -303,7 +318,8 @@ struct LyricsList: View {
     private func scroll(proxy: ScrollViewProxy, to index: Int?, animated: Bool) {
         guard let index else { return }
         if animated && !reduceMotion {
-            withAnimation(.easeInOut(duration: MotionPolicies.lyricFastScrollSeconds)) {
+            withAnimation(.spring(response: MotionPolicies.lyricAdvanceResponse,
+                                  dampingFraction: MotionPolicies.lyricAdvanceDamping)) {
                 proxy.scrollTo(index, anchor: .center)
             }
         } else {

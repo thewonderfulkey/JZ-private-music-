@@ -10,6 +10,8 @@ import JZUI
 public struct DownloadsScreen: View {
     private let model: DownloadModel
     private let library: LocalLibraryModel?
+    /// 收藏状态与全站共用同一份 `FavoriteModel`（默认 nil 保持既有调用方；RootShellView 注入）。
+    private let favorites: FavoriteModel?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onPlayAll: ([DisplayedTrack]) -> Void
     private let onShuffle: ([DisplayedTrack]) -> Void
@@ -28,11 +30,13 @@ public struct DownloadsScreen: View {
 
     public init(model: DownloadModel,
                 library: LocalLibraryModel? = nil,
+                favorites: FavoriteModel? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in },
                 onPlayAll: @escaping ([DisplayedTrack]) -> Void = { _ in },
                 onShuffle: @escaping ([DisplayedTrack]) -> Void = { _ in }) {
         self.model = model
         self.library = library
+        self.favorites = favorites
         self.onSelect = onSelect
         self.onPlayAll = onPlayAll
         self.onShuffle = onShuffle
@@ -60,6 +64,8 @@ public struct DownloadsScreen: View {
             await model.start()
             await model.refreshFilePresence()
             await library?.start()
+            // 幂等：与收藏页同一入口；注入时确保心形读到全站同一份收藏态。
+            await favorites?.start()
         }
         .onDisappear {
             // TabView 切走/被整页替换时 TextField 可能仍在窗口里持有焦点，键盘会跟着到别的 Tab；离开就放弃焦点。
@@ -259,6 +265,8 @@ public struct DownloadsScreen: View {
                                 item: item,
                                 isEditing: model.isEditing,
                                 isSelected: model.isSelected(item.id),
+                                isFavorite: favorites?.isFavorite(item.track.id) ?? false,
+                                onToggleFavorite: favoriteToggleAction(for: item),
                                 onTap: { tap(item) },
                                 onCancel: { Task { await model.cancel(item.id) } },
                                 onDelete: { Task { await model.delete(item.id) } },
@@ -267,6 +275,11 @@ public struct DownloadsScreen: View {
                             .contextMenu {
                                 rowMenu(item)
                             }
+                            // 行契约：外层 `.contextMenu` 包一层后仍由调用点清零 List 默认 inset、
+                            // 隐藏分隔线并透明背景（SongRow 内部也设了一次；这里保证 List 真生效）。
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                             .id(item.id.rawValue)
                         }
                     } header: {
@@ -290,9 +303,15 @@ public struct DownloadsScreen: View {
         }
     }
 
-    /// 已完成行右键菜单：编辑信息 / 对齐检查（同一屏，第二个入口直接落到对齐区）。
+    /// 行右键菜单：不可点的状态/音质·体积信息行（已完成行不再把这两项画在行内，统一从这里看）
+    /// + 已完成行的编辑信息 / 对齐检查（同一屏，第二个入口直接落到对齐区）。
     @ViewBuilder
     private func rowMenu(_ item: DownloadItem) -> some View {
+        Button {} label: {
+            Text("\(DownloadRow.displayStatus(for: item)) · \(DownloadRow.displayMetadata(for: item))")
+        }
+        .disabled(true)
+        .accessibilityIdentifier("downloads.row.info")
         if let library, item.status == .completed {
             Button("编辑信息") {
                 library.beginEditing(item.track.id)
@@ -373,6 +392,12 @@ public struct DownloadsScreen: View {
         default:
             break
         }
+    }
+
+    /// 下载行心形：与全站共用 `FavoriteModel`，切完由模型通知所有页面同步。
+    private func favoriteToggleAction(for item: DownloadItem) -> (() -> Void)? {
+        guard let model = favorites else { return nil }
+        return { () -> Void in Task { await model.toggle(item.track) } }
     }
 
     private func presentFolderPickerIfNeeded() {

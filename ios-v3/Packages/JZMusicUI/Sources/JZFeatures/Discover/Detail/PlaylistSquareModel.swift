@@ -20,16 +20,45 @@ public enum PlaylistSquareSource: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// 歌单广场整页（S1-9）：酷我热门/最新两排序、3 列、30/页、滚动到底自动加载、到底「没有更多了」。
+/// 歌单广场三条独立数据 lane：酷我热门 / 酷我最新 / 网易。
+/// 顺序即切源、切排序时的转场方向顺序；请求目的地与已呈现目的地都只在这个类型里映射。
+enum PlaylistSquareLane: String, Sendable, Equatable {
+    case kuwoHot = "kuwo-hot"
+    case kuwoNew = "kuwo-new"
+    case netease
+
+    /// lane 顺序 = 滑动方向顺序（热门 → 最新 → 网易）。
+    var order: Int {
+        switch self {
+        case .kuwoHot: return 0
+        case .kuwoNew: return 1
+        case .netease: return 2
+        }
+    }
+
+    /// 排序 pill 只在请求目的地仍属于酷我时出现。
+    var isKuwo: Bool { self != .netease }
+
+    /// 请求来源 + 排序 → lane；网易没有排序 lane。
+    static func requested(source: PlaylistSquareSource, sort: PlaylistSquareSort) -> PlaylistSquareLane {
+        switch source {
+        case .kuwo: return sort == .hot ? .kuwoHot : .kuwoNew
+        case .netease: return .netease
+        }
+    }
+}
+
+/// 歌单广场酷我 lane（S1-9）：单一排序（热门/最新各持有一个实例）、3 列、30/页、滚动到底自动加载、
+/// 到底「没有更多了」。
 ///
+/// - 排序在构造时固定：切排序由页面切到另一条 lane，不经过本模型的清空逻辑；
 /// - 分页规则唯一走 `DiscoverSquarePaging`（去重合并 / 是否还有更多 / 同页不重发）；
-/// - 切换排序：真实改 `sort` 并重置分页，重取当前排序第 1 页（当日缓存由仓库命中）；无曲风筛选；
 /// - 下拉刷新当前排序：`force = true`；刷新失败且已有内容 → 保留旧内容 + 提示 + 重试；
 /// - 服务端返回空页/全是重复条目（`added == 0`）→ 收敛 `total`，停止继续翻页（不让 spinner 无限转）。
 @MainActor
 @Observable
 public final class PlaylistSquareModel {
-    public private(set) var sort: PlaylistSquareSort = .hot
+    public let sort: PlaylistSquareSort
     public private(set) var items: [PlaylistSummary] = []
     public private(set) var total: Int = 0
     public private(set) var phase: DiscoverListPhase = .loading
@@ -46,8 +75,9 @@ public final class PlaylistSquareModel {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var isLoadingFirst = false
 
-    public init(repository: any DiscoverRepositoryProtocol) {
+    public init(repository: any DiscoverRepositoryProtocol, sort: PlaylistSquareSort = .hot) {
         self.repository = repository
+        self.sort = sort
     }
 
     public var hasMore: Bool {
@@ -71,13 +101,6 @@ public final class PlaylistSquareModel {
 
     public func retry() async {
         await loadFirstPage(force: true)
-    }
-
-    public func selectSort(_ newSort: PlaylistSquareSort) async {
-        guard newSort != sort else { return }
-        sort = newSort
-        resetForNewFilter()
-        await loadFirstPage(force: false)
     }
 
     /// 滚动到底自动加载下一页（也由加载失败后的重试按钮经 `retryLoadMore` 调用）。
@@ -119,19 +142,6 @@ public final class PlaylistSquareModel {
         guard loadMoreFailure != nil else { return }
         loadMoreFailure = nil
         await loadMore()
-    }
-
-    private func resetForNewFilter() {
-        generation += 1
-        items = []
-        total = 0
-        loadedPage = 0
-        requestedPages = []
-        isLoadingMore = false
-        loadMoreFailure = nil
-        notice = nil
-        hasLoaded = false
-        phase = .loading
     }
 
     private func loadFirstPage(force: Bool) async {

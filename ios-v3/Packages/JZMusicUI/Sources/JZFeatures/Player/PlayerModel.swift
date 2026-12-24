@@ -40,8 +40,11 @@ public final class PlayerModel {
     public private(set) var lyricLines: [LyricLine] = []
     public private(set) var lyricsDocument: LyricsDocument?
     public private(set) var currentLyricIndex: Int?
-    /// seek 请求序号：`seek(to:)` 每次递增，歌词列表据此退出预览并恢复自动跟随。
-    public private(set) var seekRevision: UInt64 = 0
+    /// 拖动进度条时的预览位置；松手后保留到音频确认落点，期间进度条/时间/歌词都读这一份。
+    public private(set) var scrubPreview: TimeInterval?
+    public private(set) var isScrubbing = false
+    /// 引擎接受的 seek 修订号（唯一真源；遥控/锁屏 seek 同样递增）。
+    public var seekRevision: UInt64 { state.seekRevision }
     public private(set) var offsetMs = 0
     public private(set) var fontChoice: LyricFontChoice
     /// M7-S2 心动模式只读投影（由 `HeartbeatServing` 推送；未注入时恒为 `.idle`，旧构造/旧用例不受影响）。
@@ -59,6 +62,8 @@ public final class PlayerModel {
     @ObservationIgnored private var heartbeatObservation: Task<Void, Never>?
     @ObservationIgnored private var lyricsTask: Task<Void, Never>?
     @ObservationIgnored private var loadedTrackID: TrackID?
+    /// 已发 seek、等音频确认落点（只有引擎状态里 pendingSeekToken 清掉后才收尾）。
+    @ObservationIgnored private var seekAwaitingSettle = false
 
     /// 偏移范围 ±2000ms（旧版 `LyricOffsetRules.limitMs`；`MotionPolicies.lyricOffsetLimitMs`）。
     private static let offsetFloor = -MotionPolicies.lyricOffsetLimitMs
@@ -88,12 +93,15 @@ public final class PlayerModel {
 
     public var mode: PlaybackMode { state.mode }
 
+    /// 进度条/时间/歌词当前行共用的显示位置：拖动预览优先，否则用音频已确认位置。
+    public var displayPosition: TimeInterval { scrubPreview ?? state.position }
+
     public var progress: Double {
         guard state.duration > 0 else { return 0 }
-        return min(max(state.position / state.duration, 0), 1)
+        return min(max(displayPosition / state.duration, 0), 1)
     }
 
-    public var positionText: String { Self.timeText(state.position) }
+    public var positionText: String { Self.timeText(displayPosition) }
 
     public var durationText: String { Self.timeText(state.duration) }
 
@@ -190,6 +198,11 @@ public final class PlayerModel {
 
     public func closePlayer() {
         isPresented = false
+        if isScrubbing {
+            isScrubbing = false
+            scrubPreview = nil
+            updateLyricIndex()
+        }
     }
 
     public func toggle() async {
@@ -221,9 +234,29 @@ public final class PlayerModel {
         await heartbeat.playNowUpcoming(id)
     }
 
+    /// 拖动进度条：只改显示预览（进度条/时间/歌词），音频与队列不动。
+    public func updateScrub(to position: TimeInterval) {
+        guard state.duration > 0 else { return }
+        isScrubbing = true
+        scrubPreview = min(max(position, 0), state.duration)
+        updateLyricIndex()
+    }
+
+    /// 松手：结束预览手势，但预览位置保留到音频确认落点。
+    public func endScrub() {
+        isScrubbing = false
+    }
+
+    /// 发出 seek；不自行递增版本号、不写确认位置，等引擎发布音频确认落点。
     public func seek(to position: TimeInterval) async {
-        seekRevision += 1
+        if isScrubbing { isScrubbing = false }
+        let before = state.seekRevision
         await engine.send(.command(.seek(position)))
+        let latest = await engine.snapshot()
+        if latest.seekRevision == before, !isScrubbing {
+            scrubPreview = nil
+            updateLyricIndex()
+        }
     }
 
     public func cycleMode() async {
@@ -292,6 +325,12 @@ public final class PlayerModel {
     private func apply(_ next: PlaybackState) {
         state = next
         syncTrack(force: false)
+        if next.pendingSeekToken != nil {
+            seekAwaitingSettle = true
+        } else if seekAwaitingSettle {
+            seekAwaitingSettle = false
+            if !isScrubbing { scrubPreview = nil }
+        }
         updateLyricIndex()
     }
 
@@ -304,6 +343,9 @@ public final class PlayerModel {
             lyricsPhase = .idle
             currentLyricIndex = nil
             offsetMs = 0
+            scrubPreview = nil
+            isScrubbing = false
+            seekAwaitingSettle = false
             return
         }
         let changed = loadedTrackID != track.id
@@ -314,6 +356,11 @@ public final class PlayerModel {
         lyricsDocument = nil
         lyricsPhase = .loading
         currentLyricIndex = nil
+        if changed {
+            scrubPreview = nil
+            isScrubbing = false
+            seekAwaitingSettle = false
+        }
         if changed {
             offsetMs = 0
         }
@@ -358,7 +405,7 @@ public final class PlayerModel {
     }
 
     private func updateLyricIndex() {
-        currentLyricIndex = LyricsPolicy.lineIndex(at: state.position, in: lyricLines,
+        currentLyricIndex = LyricsPolicy.lineIndex(at: displayPosition, in: lyricLines,
                                                    offset: LyricsOffset(milliseconds: offsetMs))
     }
 

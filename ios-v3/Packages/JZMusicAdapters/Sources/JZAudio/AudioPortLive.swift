@@ -108,17 +108,19 @@ public final class AudioPortLive: AudioPlayerPort, @unchecked Sendable {
         detachPlayback()
     }
 
-    public func seek(to position: TimeInterval) async {
+    public func seek(to position: TimeInterval) async -> TimeInterval {
         let player = lock.withLock { self.player }
-        guard let player else { return }
+        guard let player else { return position }
+        var current = CMTimeGetSeconds(player.currentTime())
         for _ in 0...PlaybackPolicies.seekRetryLimit {
             await seek(player, to: position, exactly: false)
-            let current = CMTimeGetSeconds(player.currentTime())
+            current = CMTimeGetSeconds(player.currentTime())
             if current.isFinite, abs(current - position) <= PlaybackPolicies.seekToleranceSeconds {
-                return
+                return current
             }
         }
         diagnostics?.record("audio.seek-imprecise", level: .warning)
+        return current.isFinite ? current : position
     }
 
     public func duration() async -> TimeInterval {

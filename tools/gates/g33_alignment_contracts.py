@@ -37,10 +37,11 @@
      只许 `copyItem`（绝不 move/删来源：asCopy:true 的临时副本由系统回收、不依赖其生命周期；App 内文件不经过 picker）；
      ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
      LocalLibraryPolicies 必须 `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
-     DownloadRow 必须有 `TrackArtwork(` + `JZRowButton`；DownloadsScreen 空态必须有 `downloads.empty.import`。
+     DownloadRow 必须走 `SongRow(` + `footer:`（2026-12-24 老板拍板，行统一为全局 SongRow）；
+     DownloadsScreen 空态必须有 `downloads.empty.import`。
   R5 封面：`JZDomain/Cover/*` 必须用 `IdentityEngine` 与 `CoverPolicy.maxExternalLookups`；TrackArtwork 必须
-     依赖 `CoverResolving`/`CoverPolicy`；SongRow/DiscoverCards/MiniPlayerBar/CoverPane/DownloadRow 必须接
-     `TrackArtwork(`；CoverResolverLive/NetworkCoverFetcher 不得直接 `URLSession`；RemoteImageLoaderLive 必须
+     依赖 `CoverResolving`/`CoverPolicy`；SongRow/DiscoverCards/MiniPlayerBar/CoverPane 必须接
+     `TrackArtwork(`（下载行统一由 SongRow 渲染，不再自绘）；CoverResolverLive/NetworkCoverFetcher 不得直接 `URLSession`；RemoteImageLoaderLive 必须
      `ImageIO`/`downsample`；ImagePolicies 必须保留 `localFilePath`/`source(for:)`；Cover 目录不得出现
      `CoverImageCache`/`CoverResolver.shared`。
   R6 歌单：Features 的 PlaylistImport/MyPlaylists 文件及 DiscoverMyPlaylistsSection 不得出现 `FileManager`/
@@ -59,8 +60,8 @@
      且带 `.ignoresSafeArea()`（挂 page 内只铺安全区、露黑底；放根层 ZStack 兄弟会撑大 GeometryReader 宽度，
      顶栏 chevron/更多与快捷行收藏/音源被挤出屏幕——r105 真机发现，须挂根层 `.background(...)`）；
      `DownloadHeader` 路径必须带 `minimumScaleFactor(0.85)` 与 `layoutPriority(1)`（否则 393pt 屏被截成
-     `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为行壳 footer（`footer: AnyView(statusLine)` +
-     `footerTriggersAction:`），亮带才罩住整行。
+     `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为 SongRow 的 footer（`footer:` +
+     `footerTriggersAction:`），亮带才罩住整行（2026-12-24 起行本体统一 SongRow，不再自绘 48pt 行）。
   R10 点击反馈统一：`JZFeatures/**` 与 `JZUI/**`（白名单文件除外）不得出现 `.buttonStyle(.plain)`
      （会盖掉根层 `.jzPress`，点下去无动画），也不得出现 `.buttonStyle(.bordered)`/`.buttonStyle(.automatic)`
      （系统样式与全局 `.press` 不一致）；行用 `JZRowShell`/`JZRowButton`（整行亮带），
@@ -363,7 +364,7 @@ def _check_import(c: Ctx) -> None:
         c.forbid(policies, (r'"ape"\s*:', r'"ogg"\s*:'), raw_strings=True,
                  message="supportedExtensions 不得把 ape/ogg 映射成可播容器（iOS 无解码器，按旧版拒绝）")
     row = f"{FEATURES}/Download/DownloadRow.swift"
-    c.need(row, "TrackArtwork(", "JZRowButton(")
+    c.need(row, "SongRow(", "footer:")
     screen = f"{FEATURES}/Download/DownloadsScreen.swift"
     c.need(screen, "downloads.empty.import", "ImportSheet(")
 
@@ -385,8 +386,7 @@ def _check_cover(c: Ctx) -> None:
     for rel in (f"{FEATURES}/Library/SongRow.swift",
                 f"{FEATURES}/Discover/Home/DiscoverCards.swift",
                 f"{FEATURES}/Player/MiniPlayerBar.swift",
-                f"{FEATURES}/Player/CoverPane.swift",
-                f"{FEATURES}/Download/DownloadRow.swift"):
+                f"{FEATURES}/Player/CoverPane.swift"):
         c.need(rel, "TrackArtwork(")
     net_cover = c.files((f"{NETWORK}/Cover",))
     for rel in net_cover:
@@ -491,7 +491,7 @@ def _check_player(c: Ctx) -> None:
     c.need(header, "minimumScaleFactor(0.85)", "layoutPriority(1)")
     # 下载行状态条必须在同一行壳里（亮带罩住主行+状态条）；挂在行壳外=只闪主行（裁判 M4）。
     drow = f"{FEATURES}/Download/DownloadRow.swift"
-    c.need(drow, "footer: AnyView(statusLine)", "footerTriggersAction:")
+    c.need(drow, "SongRow(", "footer:", "footerTriggersAction:")
 
 
 def _check_legacy(c: Ctx) -> None:

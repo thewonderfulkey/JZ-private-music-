@@ -79,6 +79,30 @@ final class PlayerUITests: XCTestCase {
                       "滚开后没有「回到当前」")
     }
 
+    /// M8-7 补：先手动滑歌词（出现「回到当前」），再拖进度条；seek 必须退出浏览并回到当前。
+    func testProgressSeekResetsManualLyricBrowsing() {
+        openPlayer()
+        enterLyrics()
+        let position = app.staticTexts["player.position"]
+        XCTAssertTrue(position.waitForExistence(timeout: 5), "没有位置文本")
+
+        app.swipeUp()
+        XCTAssertTrue(element("player.lyrics.back").waitForExistence(timeout: 5),
+                      "滚开后没有「回到当前」")
+        let before = position.label
+
+        let bar = element("player.progress")
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), "没有进度条")
+        let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+        let end = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.78, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: end)
+
+        XCTAssertTrue(waitForLabelChange(position, from: before, timeout: 8),
+                      "拖进度条后位置文本没变化")
+        XCTAssertTrue(waitForDisappear("player.lyrics.back", timeout: 8),
+                      "拖进度条后歌词仍停手动浏览（未回到当前）")
+    }
+
     // MARK: - P7 余项：双击歌词头部/空白回封面（旧版 NowPlayingView.lyricsStage）
 
 
@@ -360,8 +384,8 @@ final class PlayerUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    private func waitForDisappear(_ identifier: String) -> Bool {
-        waitUntil { !element(identifier).exists }
+    private func waitForDisappear(_ identifier: String, timeout: TimeInterval = 5) -> Bool {
+        waitUntil(timeout: timeout) { !element(identifier).exists }
     }
 
     private func waitForLabelChange(_ element: XCUIElement, from old: String,

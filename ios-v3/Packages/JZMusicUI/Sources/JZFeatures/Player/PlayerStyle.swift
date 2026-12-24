@@ -57,12 +57,16 @@ enum PlayerLayout {
     static let dragFadeDistance: CGFloat = 700
     static let dragMinOpacity: Double = 0.35
 
-    // 歌词：行距 16、上下 12% 渐隐、拖动阈值 10pt、未唱词 0.45
+    // 歌词：行距 16、中线向上下渐隐（邻行按距离变淡）、拖动阈值 10pt、未唱词 0.45
     static let lyricRowSpacing: CGFloat = 16
     static let lyricDragDistance: CGFloat = 10
     static let lyricUnsungOpacity: Double = 0.45
-    static let lyricFadeStart: CGFloat = 0.12
-    static let lyricFadeEnd: CGFloat = 0.88
+    static let lyricFadeStart: CGFloat = 0.50
+    static let lyricFadeEnd: CGFloat = 0.50
+    /// 非当前行视觉缩排比例（基准行高槽位按当前行字号预留）。
+    static let lyricOtherScale: CGFloat = 0.94
+    /// 行高槽位 = 当前行字号 × 该系数（覆盖字体行高，避免换行时行高跳动）。
+    static let lyricLineHeightFactor: CGFloat = 1.25
     static let lyricMinVerticalPad: CGFloat = 80
     static let lyricCenterRatio: CGFloat = 0.42
     static let lyricBackBottomPadding: CGFloat = 8

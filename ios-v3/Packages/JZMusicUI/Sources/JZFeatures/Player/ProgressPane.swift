@@ -13,7 +13,6 @@ struct ProgressPane: View {
     private let model: PlayerModel
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
-    @State private var dragFraction: Double?
     @State private var lastTickBucket: Int?
 
     init(model: PlayerModel) {
@@ -72,9 +71,10 @@ struct ProgressPane: View {
     private func scrubGesture(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
-                guard model.state.duration > 0 else { return }
+                let duration = model.state.duration
+                guard duration > 0 else { return }
                 let fraction = clamp(Double(value.location.x / width))
-                dragFraction = fraction
+                model.updateScrub(to: fraction * duration)
                 let bucket = min(9, Int(fraction * 10))
                 if bucket != lastTickBucket {
                     lastTickBucket = bucket
@@ -84,10 +84,11 @@ struct ProgressPane: View {
             .onEnded { value in
                 let duration = model.state.duration
                 let fraction = clamp(Double(value.location.x / width))
-                dragFraction = nil
                 lastTickBucket = nil
                 guard duration > 0 else { return }
-                Task { await model.seek(to: fraction * duration) }
+                model.endScrub()
+                let target = fraction * duration
+                Task { await model.seek(to: target) }
             }
     }
 
@@ -126,15 +127,9 @@ struct ProgressPane: View {
             .monospacedDigit()
     }
 
-    private var shownFraction: Double {
-        if let dragFraction { return dragFraction }
-        return model.progress
-    }
+    private var shownFraction: Double { model.progress }
 
-    private var shownPosition: TimeInterval {
-        if let dragFraction { return dragFraction * model.state.duration }
-        return model.state.position
-    }
+    private var shownPosition: TimeInterval { model.displayPosition }
 
     private var shownPositionText: String {
         timeText(shownPosition)

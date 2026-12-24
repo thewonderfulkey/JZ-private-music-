@@ -146,10 +146,11 @@ final class RecognizeUITests: XCTestCase {
             XCTAssertTrue(reveal("recognize.other.row.\(index)").waitForExistence(timeout: 8),
                           "其它版本缺少第 \(index + 1) 行")
         }
-        // M8-6 T1：其它版本整行 72pt 反馈容器（徽标/时长在亮带范围内；旧版 versionRow 72）。
+        // 老板 2026-12-24 拍板：其它版本行统一走标准 SongRow（内容最小高 72 + 上下各 4 = 总高 80；
+        // 旧版 versionRow 的 72 已按决定改为 80）。
         let versionRow0 = reveal("recognize.other.row.0")
-        XCTAssertEqual(versionRow0.frame.height, 72, accuracy: 1,
-                       "其它版本行整行反馈容器高度应为 72，实际 \(versionRow0.frame.height)")
+        XCTAssertEqual(versionRow0.frame.height, 80, accuracy: 1,
+                       "其它版本行整行反馈容器高度应为 80，实际 \(versionRow0.frame.height)")
         let firstBadge = reveal("recognize.other.badge.0")
         XCTAssertTrue(firstBadge.exists, "片段行应有形态徽标")
         XCTAssertEqual(firstBadge.label, "片段", "片段行徽标不对：\(firstBadge.label)")

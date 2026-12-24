@@ -1614,14 +1614,14 @@ final class PlaybackEngineTests: XCTestCase {
         await waitFor { await audio.heldSeekCount == 1 }
 
         let inFlight = await engine.snapshot()
-        XCTAssertEqual(inFlight.position, 120, "发出 seek 起 UI 位置就在目标")
+        XCTAssertEqual(inFlight.position, 0, "音频确认前不改已确认位置")
         XCTAssertEqual(inFlight.seekRevision, 1)
         XCTAssertNotNil(inFlight.pendingSeekToken)
 
         await audio.emit(.tick(position: 5, duration: 200))
         try? await Task.sleep(for: .milliseconds(80))
         let during = await engine.snapshot()
-        XCTAssertEqual(during.position, 120, "seek 在途时旧位置 tick 不得拉回 UI 位置")
+        XCTAssertEqual(during.position, 0, "seek 在途时旧位置 tick 不得改变确认位置")
 
         await audio.setSeekHold(false)
         await audio.releaseHeldSeeks()
@@ -1652,6 +1652,8 @@ final class PlaybackEngineTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(80))
         let beforeRelease = await audio.seeks
         XCTAssertEqual(beforeRelease, [30], "旧 seek 未落地前不得并发发第二次")
+        let inFlight = await engine.snapshot()
+        XCTAssertEqual(inFlight.position, 0, "确认前不得先改位置")
 
         await audio.releaseHeldSeeks()
         await first.value
@@ -1723,7 +1725,7 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(after.position, 95, "最新 seek 落地后 tick 恢复生效")
     }
 
-    func testTickNearTargetSettlesSeekEvenBeforeAudioSeekReturns() async {
+    func testTickNearTargetDoesNotSettleSeekBeforeAudioReturns() async {
         let audio = FakeAudio()
         let engine = makeEngine(audio: audio,
                                 streams: FakeStreams(result: .resolved(fixtureAudio())))
@@ -1734,20 +1736,38 @@ final class PlaybackEngineTests: XCTestCase {
         let seek = Task { await engine.send(.command(.seek(120))) }
         await waitFor { await audio.heldSeekCount == 1 }
         await audio.setSeekHold(false)
-        let landed = 120 + PlaybackPolicies.seekToleranceSeconds / 2
-        await audio.emit(.tick(position: landed, duration: 200))
+        let nearTarget = 120 + PlaybackPolicies.seekToleranceSeconds / 2
+        await audio.emit(.tick(position: nearTarget, duration: 200))
+        try? await Task.sleep(for: .milliseconds(80))
+        let during = await engine.snapshot()
+        XCTAssertNotNil(during.pendingSeekToken, "旧 tick 不能替代音频确认落点")
+        XCTAssertEqual(during.position, 0)
+
+        await audio.releaseHeldSeeks()
+        await seek.value
         await waitFor { await engine.snapshot().pendingSeekToken == nil }
         let state = await engine.snapshot()
-        XCTAssertEqual(state.position, landed, accuracy: 0.001,
-                       "目标容差内的 tick 视为已核实落点")
+        XCTAssertEqual(state.position, 120, accuracy: 0.001, "以音频 seek 返回的落点为准")
 
         await audio.emit(.tick(position: 123, duration: 200))
         await waitFor { await engine.snapshot().position == 123 }
         let after = await engine.snapshot()
-        XCTAssertEqual(after.position, 123, "已核实落点后 tick 恢复生效")
+        XCTAssertEqual(after.position, 123, "确认后 tick 恢复生效")
+    }
 
-        await audio.releaseHeldSeeks()
-        await seek.value
+    func testSeekUsesActualAudioLandingWhenItDiffersFromRequest() async {
+        let audio = FakeAudio()
+        let engine = makeEngine(audio: audio,
+                                streams: FakeStreams(result: .resolved(fixtureAudio())))
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+
+        await audio.setSeekLanding(118.5)
+        await engine.send(.command(.seek(120)))
+        await waitFor { await engine.snapshot().pendingSeekToken == nil }
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.position, 118.5, accuracy: 0.001,
+                       "UI/歌词位置必须回到音频确认的实际落点")
     }
 
     // MARK: - 切歌先停旧歌（问题 10）

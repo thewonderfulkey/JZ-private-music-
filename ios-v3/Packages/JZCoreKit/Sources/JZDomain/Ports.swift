@@ -67,7 +67,8 @@ public protocol AudioPlayerPort: Sendable {
     func play() async
     func pause() async
     func stop() async
-    func seek(to position: TimeInterval) async
+    /// 寻址并返回音频确认落点（实际 `currentTime`）；UI 只认这个返回值，不拿请求目标冒充已落地。
+    func seek(to position: TimeInterval) async -> TimeInterval
     func duration() async -> TimeInterval
     func events() async -> AsyncStream<AudioPlayerEvent>
 }
