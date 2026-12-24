@@ -36,3 +36,4 @@
 ## 3 状态行
 
 - 2026-12-24 22:15：三条并行落码完成；WSL Swift Core/Domain 1697/0；静态闸 60/60；`import.pickFolder` / `downloads.selectAll` / `downloads.row.edit` / `editor.saving` 新标识已对齐。下一步：CI verify-fast + ui-targeted + IPA，真机删空下载并导入 `Download_backup` 690 首，最后出唯一最终包 + 证据/裁判。
+- 2026-12-24 23:26：真机已清空 675 条旧下载、已把 690 个文件（27.38 GB）推到 `Documents/Download_backup`；但系统文件夹选择器被全能签签名 App ID 不匹配卡住（详见 `docs/dev/HANDOFF.md`）。老板追加：查旧版系统层级导入方案、提高上下文折叠交接规则优先级。**会话交接：新会话在 `Private_music` 工作区分组，先读 HANDOFF.md 再继续。**
