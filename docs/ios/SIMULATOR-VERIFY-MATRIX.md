@@ -1,7 +1,7 @@
 # JZ 模拟器验证矩阵（土豆姐五件套）
 
 > 用法见 skill `jz-simulator-verify`；总入口和增量循环见 `private-music-dev-loop`。**这张表是判据本身**：每个条目在当前依赖指纹上有 PASS 才算通过；内环只跑改动影响的 + 未验收的，已验收且依赖未变的复用，不整表重跑。
-> 最近一轮：**2026-12-21 M8-6 对齐修复（v2.5.3 build 5）**——新增第六节（行/心形/搜索/导入/歌单/封面/助眠入口）与 G33；历史轮次：2026-12-12 三轮（本页搜索焦点 + 歌单加载窗口随机）2.4.229(407)；2026-12-20 UI 对齐片 2.5.2(4)（run #102，136 UI）。完整清单见 `docs/ios/FULL-TEST-CHECKLIST.md`。
+> 最近一轮：**2026-12-24 M8-8 歌词/seek/行统一/歌单广场首切（v2.5.5 build 7）**——新增 I25–I29、G34（含 G33 R4/R5/R9 同步）；历史轮次：2026-12-23 M8-7 11 条反馈（v2.5.4 build 6，42 UI）、2026-12-21 M8-6 对齐修复（v2.5.3 build 5，G33）、2026-12-20 UI 对齐片 2.5.2(4)（run #102）。完整清单见 `docs/ios/FULL-TEST-CHECKLIST.md`。
 
 ## 一、边界表（invariants：绝对不能坏）
 
@@ -33,6 +33,11 @@
 | I22 | 搜索没提交前不出「没有找到」，键盘不被内容替换收走 | A：`test12SearchDoesNotPrefillResult`（只输 `x` → 不得出现「没有找到」；提交后输入态提示必须退场） |
 | I23 | 本页搜索框输入第 1 个字符后，键盘必须保持、第 2 个字符能接上 | A：`test13LocalSearchKeepsFocus`；B：录屏 |
 | I24 | 进入歌单的加载窗口内点「随机/播放全部」必须有反馈（起播或「准备中」），不许静默吞掉 | A：`test14PlaylistShuffleWhileLoading`；B：录屏 |
+| I25 | 拖进度：进度条/时间/当前歌词行预览同一个目标；松手后等音频确认实际落点，旧 tick/乱序结果不得改确认位置；锁屏/连续 seek 最新胜；手动滑歌词中拖进度必须退出浏览回当前 | A：`PlaybackReducerTests`/`PlaybackEngineTests`（音频落点≠请求目标、旧 tick 不结算、连续 seek）；`PlayerUITests.testProgressSeekResetsManualLyricBrowsing`；B：录屏/截图 |
+| I26 | 歌词滚动 spring 跟手；当前行放大、邻行按距中线渐隐；换行行高不抖；Reduce Motion 无动画；调参/两步选行/回到当前保留 | A：G34 R2；`PlayerUITests.testLyricsLineSeekAndBackToCurrent`；B：录屏（对照网易） |
+| I27 | 下载完成行 = 收藏页同款 SongRow（52/80/20/整屏亮带/平台胶囊/时长/心形）；无「下载完成」第三行/音质·体积行；进行中/失败/文件丢失保留 footer；音质·体积/状态在长按菜单+朗读；编辑/左滑/长按/标识保留 | A：G34 R3 + G33 R4/R5/R9；`DownloadsUITests` + 行高 80；B：截图/录屏 |
+| I28 | 识曲「其他版本」= SongRow（80 高、整屏亮带、徽标/时长/标识保留）；首页三榜/播放队列保持紧凑视觉，反馈仍是整行亮带/全局按压 | A：G34 R3 + G33 R2；`RecognizeUITests` 80；B：截图 |
+| I29 | 歌单广场首次切网易/首次切最新：请求态立即变、旧内容/meta 保留；目标落定（ready/empty/failed）后一次方向滑动；快速连点最新胜；刷新/重试不转场；Reduce Motion 只淡入 | A：G34 R4；`DiscoverUITests.testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads` / `testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads`；B：录屏 |
 
 ## 二、功能地图（Feature Map：入口 → 功能）
 

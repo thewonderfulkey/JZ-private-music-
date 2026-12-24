@@ -186,6 +186,10 @@ struct LyricsList: View {
                 if ignoreGesture {
                     ignoreGesture = false
                     isDragging = false
+                    lastScrollEnd = Date()
+                    if !manual {
+                        scrollToCurrent(proxy: proxy, animated: !reduceMotion)
+                    }
                     return
                 }
                 isDragging = false
