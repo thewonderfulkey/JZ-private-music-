@@ -3,23 +3,18 @@ import Foundation
 import JZCore
 import JZDomain
 
-/// 导入源（`LocalImportSourceing` 唯一实现，M8-6 T4）：
-/// - 外部选择器 URL（`asCopy:true` 的系统临时副本；仍先 `startAccessing`）：**全部 I/O 都在这里**
-///   （属性、iCloud 判定、逐首复制进 staging）；用完立刻关 scope；
-/// - `acquire` 逐首复制进 `Cache/ImportStaging`，不设数量/时间上限，直到全部处理或用户取消；
-///   **只复制、绝不 move/删除来源**：asCopy:true 的临时副本由系统回收（不依赖它的生命周期），
-///   App 内文件不经过这条路径（只由「App 内已有音乐」列表就地认领）；
-/// - App 内目录递归扫描（Documents 根 + Download/Music + 自定义保存位置；排除 Cache/Data/诊断/旁车目录），
-///   只返回候选，是否已认领由引擎按记录过滤。
+/// 导入源（`LocalImportSourceing` 唯一实现，M8-6 T4 / 文件夹导入）：
+/// - 选择器只返回一个文件夹 URL（`asCopy: false` 就地 security scope）：**全部 I/O 都在这里**
+///   （递归展开、库归属判定、属性、iCloud 判定、逐首复制进 staging）；
+/// - 库目录内（Documents 根 + Download/Music + 自定义保存位置，扫描同口径排除 Cache/Data/诊断/.Trash/
+///   Download/Cover/Download/Lyrics/ImportStaging）：产出 `.inPlace`，不复制、不写 staging、不删源；
+/// - 库目录外：在文件夹 security scope 仍打开时逐首复制进 `Cache/ImportStaging`，产出 `.externalStaged`；
+///   **只复制、绝不 move/删除来源**；
+/// - App 内目录递归扫描（同口径），只返回候选，是否已认领由引擎按记录过滤。
 public actor LocalImportSourceLive: LocalImportSourceing {
-    private let baseURL: URL
-    private let fileManager: FileManager
+    let baseURL: URL
+    let fileManager: FileManager
     private let importLog: any ImportLogging
-
-    /// 相对 Documents 的排除目录：缓存/数据/诊断/旁车（音频不会在这里；`ImportStaging` 另按名字排除）。
-    private let excludedRelativePaths: Set<String> = [
-        "Cache", "Data", "诊断", ".Trash", "Download/Cover", "Download/Lyrics"
-    ]
 
     public init(baseURL: URL = URL.documentsDirectory,
                 fileManager: FileManager = .default,
@@ -48,18 +43,11 @@ public actor LocalImportSourceLive: LocalImportSourceing {
     }
 
     private func scanAudioFiles(extraDirectory: URL?) -> [(url: URL, bytes: Int64)] {
-        var roots: [URL] = [baseURL]
-        if let extra = extraDirectory?.standardizedFileURL {
-            let base = baseURL.standardizedFileURL
-            let insideBase = extra.path == base.path || extra.path.hasPrefix(base.path + "/")
-            if !insideBase { roots.append(extra) }
-        }
         var out: [(url: URL, bytes: Int64)] = []
         var seen = Set<String>()
-        for root in roots {
-            let isBaseRoot = root.standardizedFileURL.path == baseURL.standardizedFileURL.path
+        for root in libraryRoots(extraDirectory: extraDirectory) {
             guard let enumerator = fileManager.enumerator(
-                at: root,
+                at: root.url,
                 includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey, .isDirectoryKey],
                 options: [.skipsHiddenFiles, .skipsPackageDescendants]
             ) else { continue }
@@ -68,9 +56,9 @@ public actor LocalImportSourceLive: LocalImportSourceing {
                 var isDirectory: ObjCBool = false
                 guard fileManager.fileExists(atPath: standardized.path, isDirectory: &isDirectory) else { continue }
                 if isDirectory.boolValue {
-                    let relative = relativePath(standardized, under: root)
+                    let relative = relativePath(standardized, under: root.url)
                     if shouldSkipDirectory(name: standardized.lastPathComponent, relative: relative,
-                                           isBaseRoot: isBaseRoot) {
+                                           isBaseRoot: root.isBaseRoot) {
                         enumerator.skipDescendants()
                     }
                     continue
@@ -94,15 +82,19 @@ public actor LocalImportSourceLive: LocalImportSourceing {
         return String(full.dropFirst(rootPath.count + 1))
     }
 
-    private func shouldSkipDirectory(name: String, relative: String, isBaseRoot: Bool) -> Bool {
-        if name.hasPrefix(".") || name == "ImportStaging" { return true }
-        if isBaseRoot { return excludedRelativePaths.contains(relative) }
-        return ["Cover", "Lyrics", "ImportStaging", "Cache", "Data", "诊断"].contains(name)
+    // MARK: - 展开 + 暂存（文件/文件夹）
+
+    /// 旧签名（无自定义保存位置）：保留给既有调用方/旧测试；真实导入走带 `extraDirectory` 的重载。
+    public func acquire(_ urls: [URL],
+                        onProgress: @escaping @Sendable (ImportProgress) async -> Void,
+                        isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult {
+        await acquire(urls, extraDirectory: nil, onProgress: onProgress, isCancelled: isCancelled)
     }
 
-    // MARK: - 逐首暂存（库外文件）
-
+    /// 递归展开文件/文件夹 URL，库内 `.inPlace`（不复制、不写 staging），库外逐首复制进 staging。
+    /// 进度总数 = 实际要处理的音频文件数（目录内不支持的文件/隐藏文件/包内容直接忽略）。
     public func acquire(_ urls: [URL],
+                        extraDirectory: URL?,
                         onProgress: @escaping @Sendable (ImportProgress) async -> Void,
                         isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult {
         var acquired: [AcquiredFile] = []
@@ -113,92 +105,119 @@ public actor LocalImportSourceLive: LocalImportSourceing {
         // 上次异常退出残留的暂存：新一批开始前清掉，避免占空间/混入扫描（引擎保证同一时刻仅一批）。
         try? fileManager.removeItem(at: staging)
 
-        for (index, url) in urls.enumerated() {
+        // 每个输入 URL 只开一次安全作用域（文件夹 = 整个目录一开一关），全部处理完统一关闭；
+        // 不在逐首循环里开/关（旧版 r167 的每次泄漏不再犯）。
+        var scoped: [URL] = []
+        defer {
+            for url in scoped { url.stopAccessingSecurityScopedResource() }
+        }
+
+        var work: [AcquireWorkItem] = []
+        for url in urls {
             if await isCancelled() {
-                await importLog.record("acquire.cancelled index=\(index)/\(urls.count)")
+                await importLog.record("acquire.cancelled expand")
+                break
+            }
+            if url.startAccessingSecurityScopedResource() { scoped.append(url) }
+            work.append(contentsOf: expand(url, extraDirectory: extraDirectory))
+        }
+        await importLog.record("acquire.expanded inputs=\(urls.count) files=\(work.count)")
+
+        for (index, item) in work.enumerated() {
+            if await isCancelled() {
+                await importLog.record("acquire.cancelled index=\(index)/\(work.count)")
                 break
             }
             await onProgress(ImportProgress(phase: .acquiring, finished: index,
-                                            total: urls.count, currentFileName: url.lastPathComponent))
-
-            let name = url.lastPathComponent
-            guard let container = LocalLibraryPolicies.Import.container(forFileName: name) else {
-                failures.append(ImportFailure(fileName: name, reason: .unsupportedType,
-                                              detail: LocalLibraryPolicies.Import.unsupportedDetail(forFileName: name)))
-                await importLog.record("acquire.fail \(name) unsupportedType")
+                                            total: work.count, currentFileName: item.name))
+            guard let container = item.container else {
+                failures.append(ImportFailure(fileName: item.name, reason: .unsupportedType,
+                                              detail: LocalLibraryPolicies.Import.unsupportedDetail(forFileName: item.name)))
+                await importLog.record("acquire.fail \(item.name) unsupportedType")
                 continue
             }
 
-            // 安全作用域：先开，再做任何属性读取/复制；用完立刻关（旧版 r167 的 667 次泄漏不再犯）。
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+            if item.ownership == .inPlace {
+                if item.bytes <= 0 {
+                    failures.append(ImportFailure(fileName: item.name, reason: .unreadable, detail: "文件是空的"))
+                    await importLog.record("acquire.fail \(item.name) empty")
+                } else if item.bytes > maxBytes {
+                    failures.append(ImportFailure(fileName: item.name, reason: .tooLarge, detail: "超过 200MB"))
+                    await importLog.record("acquire.fail \(item.name) tooLarge \(item.bytes)")
+                } else {
+                    acquired.append(AcquiredFile(url: item.url, originalName: item.name,
+                                                 bytes: item.bytes, container: container,
+                                                 ownership: .inPlace, origin: .appFolder))
+                    await importLog.record("acquire.ok \(item.name) \(item.bytes) in-place")
+                }
+                continue
+            }
 
-            // iCloud 占位（未下载）先判：asCopy:true 正常已把文件取到本机，这里防御性检查；占位文件明确报出、不阻塞整批。
-            if let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]),
+            // iCloud 占位（未下载）先判：不在本机就明确报出、不阻塞整批。
+            if let values = try? item.url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]),
                values.isUbiquitousItem == true,
                values.ubiquitousItemDownloadingStatus == .notDownloaded {
-                failures.append(ImportFailure(fileName: name, reason: .notDownloaded,
+                failures.append(ImportFailure(fileName: item.name, reason: .notDownloaded,
                                               detail: "iCloud 占位文件还没下载到本机"))
-                await importLog.record("acquire.fail \(name) notDownloaded")
+                await importLog.record("acquire.fail \(item.name) notDownloaded")
                 continue
             }
 
             let attributes: URLResourceValues
             do {
-                attributes = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+                attributes = try item.url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
             } catch {
                 let ns = error as NSError
-                let failure = await map(error: ns, fileName: name, phase: "read")
-                failures.append(failure)
+                failures.append(await map(error: ns, fileName: item.name, phase: "read"))
                 continue
             }
             if attributes.isRegularFile == false {
-                failures.append(ImportFailure(fileName: name, reason: .unsupportedType,
+                failures.append(ImportFailure(fileName: item.name, reason: .unsupportedType,
                                               detail: "不是文件（文件夹不能直接导入）"))
-                await importLog.record("acquire.fail \(name) not-regular-file")
+                await importLog.record("acquire.fail \(item.name) not-regular-file")
                 continue
             }
             let bytes = Int64(attributes.fileSize ?? 0)
             if bytes <= 0 {
-                failures.append(ImportFailure(fileName: name, reason: .unreadable, detail: "文件是空的"))
-                await importLog.record("acquire.fail \(name) empty")
+                failures.append(ImportFailure(fileName: item.name, reason: .unreadable, detail: "文件是空的"))
+                await importLog.record("acquire.fail \(item.name) empty")
                 continue
             }
             if bytes > maxBytes {
-                failures.append(ImportFailure(fileName: name, reason: .tooLarge, detail: "超过 200MB"))
-                await importLog.record("acquire.fail \(name) tooLarge \(bytes)")
+                failures.append(ImportFailure(fileName: item.name, reason: .tooLarge, detail: "超过 200MB"))
+                await importLog.record("acquire.fail \(item.name) tooLarge \(bytes)")
                 continue
             }
 
-            let target = staging.appendingPathComponent("\(UUID().uuidString)-\(name)")
+            let target = staging.appendingPathComponent("\(UUID().uuidString)-\(item.name)")
+            let url = item.url
             do {
                 try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
                 if fileManager.fileExists(atPath: target.path) {
                     try fileManager.removeItem(at: target)
                 }
-                // 来源可能是 asCopy:true 的系统临时副本或 provider 的受保护 URL：只复制进 staging，
-                // 绝不 move/删除来源（临时副本由系统回收，不依赖其生命周期）。
+                // 来源可能是选择器/其它 App 的受保护 URL：只复制进 staging，
+                // 绝不 move/删除来源（原文件由系统/用户持有，不依赖它的生命周期）。
                 try fileManager.copyItem(at: url, to: target)
             } catch {
                 let ns = error as NSError
                 if fileManager.fileExists(atPath: target.path) {
                     try? fileManager.removeItem(at: target)
                 }
-                let failure = await map(error: ns, fileName: name, phase: "copy")
-                failures.append(failure)
-                await importLog.record("acquire.copy-failed \(name) \(ns.domain)/\(ns.code) \(ns.localizedDescription)")
+                failures.append(await map(error: ns, fileName: item.name, phase: "copy"))
+                await importLog.record("acquire.copy-failed \(item.name) \(ns.domain)/\(ns.code) \(ns.localizedDescription)")
                 continue
             }
 
-            acquired.append(AcquiredFile(url: target, originalName: name, bytes: bytes,
+            acquired.append(AcquiredFile(url: target, originalName: item.name, bytes: bytes,
                                          container: container, ownership: .externalStaged,
-                                         origin: .picker))
-            await importLog.record("acquire.ok \(name) \(bytes) -> \(target.lastPathComponent)")
+                                         origin: item.origin))
+            await importLog.record("acquire.ok \(item.name) \(bytes) -> \(target.lastPathComponent)")
         }
 
         await onProgress(ImportProgress(phase: .acquiring,
-                                        finished: min(urls.count, acquired.count + failures.count),
-                                        total: urls.count, currentFileName: nil))
+                                        finished: min(work.count, acquired.count + failures.count),
+                                        total: work.count, currentFileName: nil))
         return ImportAcquireResult(files: acquired, failures: failures)
     }
 

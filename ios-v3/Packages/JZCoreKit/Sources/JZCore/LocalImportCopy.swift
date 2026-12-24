@@ -25,21 +25,10 @@ public enum LocalImportCopy {
 
     public static let screenTitle = "导入本地音乐"
     public static let close = "关闭"
-    public static let pickerSectionTitle = "选择文件导入"
-    public static let pickerButton = "选择文件"
-    public static let appFolderTitle = "App 内已有音乐"
-    public static let reload = "刷新"
-    public static let selectAll = "全选"
-    public static let clearSelection = "取消全选"
-    public static let searchPlaceholder = "搜索 App 内的歌"
+    public static let folderSectionTitle = "选择文件夹导入"
+    public static let folderButton = "选择文件夹"
     public static let cancelImport = "取消导入"
     public static let reportTitle = "导入结果"
-    public static let searchEmpty = "没有匹配的歌"
-    public static let appFolderEmpty = "App 里还没有可认领的音乐。把歌放进「文件 › JZ 音乐」，或从外面用「选择文件」导入。"
-    public static let pickerHintPrefix = "从「文件」里挑库外音频（系统会先复制一份进来）；App 内已有的歌请在下方直接全选认领；支持 "
-    public static let appFolderHint = "已在本 App 里的歌：全选后点「认领所选」，一次处理完（不复制、不改名、不删原文件）。库外的歌用上面的「选择文件」。"
-    public static let claimHint = "就地认领：不复制、不改名、不删原文件"
-    public static let claimButtonPrefix = "认领所选"
     public static let importEntryTitle = "导入本地音乐"
     public static let importsMenuTitle = "导入本地音乐"
 
@@ -47,16 +36,13 @@ public enum LocalImportCopy {
         LocalLibraryPolicies.Import.supportedExtensions.keys.sorted().joined(separator: " / ")
     }
 
-    public static var pickerHint: String {
-        pickerHintPrefix + supportedExtensionsText
+    public static var folderHint: String {
+        "从「文件」里选一个文件夹，一次导入其中全部支持的音频（\(supportedExtensionsText)）。" +
+        "不修改原文件；App 库目录内的就地导入，库外的会复制一份进来。"
     }
 
-    public static func claimButtonTitle(count: Int) -> String {
-        "\(claimButtonPrefix) \(count) 首"
-    }
-
-    public static func appFolderCountTitle(_ count: Int) -> String {
-        count > 0 ? "\(appFolderTitle)（\(count) 首待认领）" : appFolderTitle
+    public static func selectedFolderLine(_ name: String) -> String {
+        "已选文件夹：\(name)"
     }
 
     // MARK: - 进度
@@ -80,13 +66,13 @@ public enum LocalImportCopy {
         if case .unknown(let code) = failure {
             switch code {
             case "import-picker-unavailable":
-                return "文件选择器没有接好（选择器未配置）。请改用下方「App 内已有音乐」，或稍后重试。"
+                return "文件选择器没有接好（选择器未配置）。请稍后重试。"
             case "import-picker-present-failed":
-                return "没能打开文件选择器（当前界面被占用）。请稍后重试，或改用下方「App 内已有音乐」。"
+                return "没能打开文件选择器（当前界面被占用）。请稍后重试。"
             case "import-picker-no-presenter":
                 return "没能打开文件选择器（找不到窗口）。请稍后重试。"
             default:
-                return "没能打开文件选择器。请重试；仍不行改用下方「App 内已有音乐」。"
+                return "没能打开文件选择器。请重试。"
             }
         }
         return "没能打开文件选择器：\(FailureCopy.message(for: failure))"
@@ -244,7 +230,7 @@ public enum LocalImportCopy {
     public static let cancelledNotice = "已停止导入：已导入的保留在下载列表，没处理的可以重新选择。"
     public static let busyMessage = "正在导入中，等这一批完成再操作。"
     public static let emptyStateCTA = "导入本地音乐"
-    public static let emptyStateHint = "在播放页或搜索结果里点下载；已有本地音乐可以直接导入（App 内已有的会就地认领，不复制、不改名）。"
+    public static let emptyStateHint = "在播放页或搜索结果里点下载；已有本地音乐可以选择文件夹导入（不修改原文件）。"
 }
 
 public extension AppFailure {

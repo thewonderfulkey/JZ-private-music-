@@ -4,20 +4,12 @@ import UniformTypeIdentifiers
 import JZCore
 import JZDomain
 
-/// 系统文件选择器（`FilePicking` 唯一实现，M8-6 T4）。
+/// 系统文件夹选择器（`FilePicking` 唯一实现，M8-6 T4 / 文件夹导入）。
 ///
-/// 旧版 v2.4.43 的 SwiftUI `.fileImporter` 与 v3 12-21 录屏都复现「打开按钮按下但选择器不收起/无回调」；
-/// 旧版最终验证可用的是 UIKit `UIDocumentPickerViewController(forOpeningContentTypes:asCopy: true)`
-/// 从顶层视图控制器模态呈现。
-///
-/// 2026-12-23 真机（iOS 27.2.1）实测：`asCopy: false`（就地）时「打开」按钮有按压反馈但 `didPick` 不回调——
-/// 选 1 首 / 3 首 / 887 首均如此；与 M8-6 可用的唯一差异就是 asCopy，故恢复 `asCopy: true`。
-/// 因此分工是：选择器只负责「库外文件」（系统把选中文件复制成 App 自有临时副本，再由导入引擎暂存/解析/落盘）；
-/// 本 App 自己 Documents 里的歌（如 Download/Music 的 887 首）不走系统选择器，用 ImportSheet 的
-/// 「App 内已有音乐」列表全选认领（不复制、不截断，见 `ImportEngine.performPickedImport` / `importFromAppFolder`）。
-/// - `asCopy: true`：由系统把选中文件复制成 App 自有临时副本，不依赖就地 security-scope 握手；
-/// - 顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
-/// - 多选 + 显示扩展名；只允许 `LocalLibraryPolicies.Import.supportedExtensions` 推导出的 UTType（不再用 `.item`）；
+/// 只选一个文件夹：`UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)`，
+/// 返回的文件夹 URL 交给导入引擎（`LocalImportSourceing.acquire` 递归展开：库内就地认领、库外逐首复制进 staging）。
+/// - `asCopy: false`：文件夹走就地 security scope（由 `LocalImportSourceing.acquire` 统一开启/关闭），不复制整个文件夹；
+/// - 单选；顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
 /// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
 @MainActor
 public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDelegate,
@@ -32,19 +24,18 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
         super.init()
     }
 
-    public func pickAudioFiles() async -> FilePickOutcome {
+    public func pickAudioFolder() async -> FilePickOutcome {
         guard let host = Self.topViewController() else {
             await importLog.record("picker.failed no-presenter")
             return .failed(.unknown("import-picker-no-presenter"))
         }
-        let controller = UIDocumentPickerViewController(forOpeningContentTypes: Self.audioContentTypes(),
-                                                        asCopy: true)
-        controller.allowsMultipleSelection = true
-        controller.shouldShowFileExtensions = true
+        let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.folder],
+                                                        asCopy: false)
+        controller.allowsMultipleSelection = false
         controller.delegate = self
         picker = controller
         finished = false
-        await importLog.record("picker.presented types=\(Self.audioContentTypes().map(\.identifier).joined(separator: ","))")
+        await importLog.record("picker.presented types=folder")
 
         let outcome: FilePickOutcome = await withCheckedContinuation { continuation in
             self.continuation = continuation
@@ -118,29 +109,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
         pending?.resume(returning: outcome)
     }
 
-    // MARK: - 类型 / 顶层 VC
-
-    /// 与可播格式表同一份：mp3 / flac / m4a / aac / wav；不使用 `.item`（不让任意文件可选）。
-    static func audioContentTypes() -> [UTType] {
-        var types: [UTType] = []
-        for ext in LocalLibraryPolicies.Import.supportedExtensions.keys.sorted() {
-            if let type = utType(forExtension: ext), !types.contains(type) {
-                types.append(type)
-            }
-        }
-        return types.isEmpty ? [.audio] : types
-    }
-
-    private static func utType(forExtension ext: String) -> UTType? {
-        switch ext {
-        case "mp3": return .mp3
-        case "m4a": return .mpeg4Audio
-        case "aac": return UTType("public.aac-audio") ?? .audio
-        case "flac": return UTType("public.flac") ?? .audio
-        case "wav": return .wav
-        default: return UTType(filenameExtension: ext)
-        }
-    }
+    // MARK: - 顶层 VC
 
     private static func topViewController() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes

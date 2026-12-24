@@ -2,7 +2,7 @@
 """G33 的考试：M8-6 对齐契约逐条红/绿。
 
 覆盖：行/心形/短名、首页模块/计数（含榜单行 JZRowShell 整行亮带）、搜索联想/历史/收键盘/状态行、
-导入 picker（asCopy:true，iOS 27.2.1 真机 asCopy:false 不回调）/库外先暂存后解析/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
+导入文件夹单入口（[.folder] + 单选 + 库内就地/库外暂存，禁回 App 内歌曲列表）/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
 S2 主题/面包屑/强调色、点击反馈统一（R10：禁 .plain/.bordered/.automatic）、旧架构禁词、缺锚点、无 ios-v3 跳过。
 
 用法：python tools/gates/g33_alignment_contracts_test.py
@@ -96,7 +96,7 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
 """,
     f"{DOMAIN}/LocalLibrary/ImportEngine.swift": """actor ImportEngine {
     func run() async {
-        _ = source.acquire(batch)
+        _ = source.acquire(batch, extraDirectory: extra)
         _ = commitNew(tempURL: a, path: b)
     }
 }
@@ -117,16 +117,25 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
 }
 """,
     f"{PLATFORM}/DocumentPickerLive.swift": """final class DocumentPickerLive {
-    let vc = UIDocumentPickerViewController()
-    let copy = asCopy: true
-    let multi = allowsMultipleSelection = true
+    let vc = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
+    let multi = allowsMultipleSelection = false
 }
 """,
     f"{PLATFORM}/LocalLibraryLive.swift": """final class LocalLibraryLive {
     let staging = stagingDirectory
-    func acquire(_ urls: [URL]) async {
+    func acquire(_ urls: [URL], extraDirectory: URL?) async {
         _ = url.startAccessingSecurityScopedResource()
         let copied = fm.copyItem(at: url, to: target)
+    }
+}
+""",
+    f"{PLATFORM}/LocalImportSourceLive+Folder.swift": """extension LocalImportSourceLive {
+    func containingLibraryRoot() {}
+    func expand() {
+        var isDirectory: ObjCBool = false
+        let e = fm.enumerator(at: url)
+        let a = .inPlace
+        let b = .externalStaged
     }
 }
 """,
@@ -170,7 +179,9 @@ struct DiscoverHomeChartRow {
     let h = DiscoverHomeAvatarHeader
     let m = DiscoverHomeMyPlaylistsSection
     func f() { switch content { case .myPlaylists: break } }
-    func g() { JZRowShell(identifier: "x") }
+}
+struct DiscoverHomeChartSection<Destination: View>: View {
+    func row() { JZRowShell(identifier: "chart") }
 }
 """,
     f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": """struct DiscoverHomeBilibiliSection {
@@ -185,13 +196,14 @@ struct DiscoverHomeChartRow {
     f"{FEATURES}/Search/SearchHistoryChips.swift": "struct SearchHistoryChips { let f = FlowLayout() }\n",
     f"{FEATURES}/Search/SearchStatusLine.swift": "struct SearchStatusLine { let p = PlatformText.shortName }\n",
     f"{FEATURES}/Download/ImportSheet.swift": """struct ImportSheet {
-    let a = pickFiles
-    let b = appFolderFiles
-    let c = importFromAppFolder
+    let a = pickFolder
+    let b = "import.section.folder"
+    let c = "import.pickFolder"
 }
 """,
     f"{FEATURES}/Download/DownloadRow.swift": """struct DownloadRow {
     let a = SongRow(track: t, footer: f, footerTriggersAction: true)
+    let s = content.swipeActions(edge: .trailing)
 }
 """,
     f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m) }\n",
@@ -283,8 +295,14 @@ def main() -> int:
     # R2 首页模块/计数
     _case("R2 榜单模块行回退条件封面", lambda r: _append(r, CARDS, "\nif let cover = track.coverURL { }\n"))
     _case("R2 首页丢 .myPlaylists case", lambda r: _replace(r, SECTIONS, "case .myPlaylists:", "case .other:"))
-    _case("R2 首页榜行丢 JZRowShell", lambda r: _replace(r, SECTIONS, "JZRowShell(identifier: \"x\")", "Button({})"))
-    _case("R2 首页榜行回退 jzPress", lambda r: _append(r, SECTIONS, "\nlet s = x.buttonStyle(.jzPress)\n"))
+    _case("R2 首页榜行丢 JZRowShell", lambda r: _replace(r, SECTIONS,
+        "JZRowShell(identifier: \"chart\")", "Button({})"))
+    _case("R2 首页榜行回退 jzPress", lambda r: _replace(r, SECTIONS,
+        "JZRowShell(identifier: \"chart\")", "JZRowShell(identifier: \"chart\").buttonStyle(.jzPress)"))
+    _case("R2 首页卡片允许 jzPress（全局点击效果）", lambda r: _append(
+        r, SECTIONS, "\nlet card = x.buttonStyle(.jzPress)\n"), expect_red=False)
+    _case("R2 首页榜单组件缺失", lambda r: _replace(
+        r, SECTIONS, "struct DiscoverHomeChartSection<Destination: View>: View {", "struct OtherSection: View {"))
     _case("R2 B站首页榜行丢 JZRowShell", lambda r: _replace(
         r, BILI_SECTION, "JZRowShell(identifier: \"x\")", "Button({})"))
     _case("R2 B站首页榜行回退 jzPress", lambda r: _append(r, BILI_SECTION, "\nlet s = x.buttonStyle(.jzPress)\n"))
@@ -297,18 +315,27 @@ def main() -> int:
     _case("R3 SearchStatusLine 回合并/去重", lambda r: _append(r, STATUS, '\nlet s = "去重 2 条"\n'))
     _case("R3 联想丢 artistLine", lambda r: _replace(r, SENGINE, 'artistLine: ""', 'platform: .qq'))
 
-    # R4 导入
+    # R4 导入（文件夹单入口）
     _case("R4 ImportSheet 回退 .fileImporter", lambda r: _append(r, SHEET, "\nlet f = .fileImporter()\n"))
-    _case("R4 picker 改为 asCopy:false（真机 didPick 不回调）", lambda r: _replace(r, PICKER, "asCopy: true", "asCopy: false"))
+    _case("R4 ImportSheet 回退 App 内歌曲列表", lambda r: _append(r, SHEET, "\nlet bad = appFolderFiles\n"))
+    _case("R4 ImportSheet 回退旧认领入口", lambda r: _append(r, SHEET, "\nlet bad = importFromAppFolder\n"))
+    _case("R4 picker 回退多选文件", lambda r: _replace(
+        r, PICKER, "allowsMultipleSelection = false", "allowsMultipleSelection = true"))
+    _case("R4 picker 回退 asCopy:true", lambda r: _replace(r, PICKER, "asCopy: false", "asCopy: true"))
+    _case("R4 picker 丢文件夹类型", lambda r: _replace(r, PICKER, "[.folder]", "[.audio]"))
     _case("R4 LocalLibraryLive 丢安全作用域", lambda r: _replace(r, LIVELIB, "startAccessingSecurityScopedResource()", "read()"))
     _case("R4 LocalLibraryLive 改成 move 源文件", lambda r: _append(
         r, LIVELIB, "\nlet moved = fm.moveItem(at: url, to: target)\n"))
     _case("R4 LocalLibraryLive 不再 copy 源文件", lambda r: _replace(
         r, LIVELIB, "copyItem(at: url", "adoptItem(at: url"))
+    _case("R4 文件夹展开丢库内/库外归属", lambda r: _replace(
+        r, f"{PLATFORM}/LocalImportSourceLive+Folder.swift", "let b = .externalStaged", "let b = .inPlace"))
     _case("R4 格式表回退 ape 可播", lambda r: _append(r, POLICIES, '\nlet bad = ["ape": "ape"]\n'))
     _case("R4 DownloadRow 丢 SongRow", lambda r: _replace(
         r, DROW, "SongRow(track: t, footer: f, footerTriggersAction: true)",
         "Row(track: t, footer: f, footerTriggersAction: true)"))
+    _case("R4 DownloadRow 回退右滑删除", lambda r: _replace(
+        r, DROW, "swipeActions(edge: .trailing)", "swipeActions(edge: .leading)"))
     _case("R4 下载空态丢导入 CTA", lambda r: _replace(r, DSCREEN, "downloads.empty.import", "downloads.empty"))
 
     # R5 封面

@@ -3,7 +3,7 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（本页搜索 / 未解决）+
+/// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（本页搜索）+
 /// List 首行页头（96 头图 / 摘要 / 播放全部·随机 / 保存位置与路径 / 带曲数歌手胶囊，随列表滚走）
 /// + 三组列表 + 行 + 空态 + 编辑删除栏；导入与整理在导航栏菜单，编辑在右上。
 @MainActor
@@ -16,7 +16,6 @@ public struct DownloadsScreen: View {
     private let onPlayAll: ([DisplayedTrack]) -> Void
     private let onShuffle: ([DisplayedTrack]) -> Void
 
-    @State private var showsUnresolved = false
     @State private var showsSaveLocation = false
     @State private var asksDelete = false
     @State private var pickFolderAfterSheet = false
@@ -71,6 +70,8 @@ public struct DownloadsScreen: View {
             // TabView 切走/被整页替换时 TextField 可能仍在窗口里持有焦点，键盘会跟着到别的 Tab；离开就放弃焦点。
             searchFocused = false
         }
+        .onChange(of: model.query) { _, _ in model.pruneSelectionToVisible() }
+        .onChange(of: model.selectedArtist) { _, _ in model.pruneSelectionToVisible() }
         .overlay {
             if asksDelete {
                 DownloadDeleteConfirm {
@@ -81,11 +82,6 @@ public struct DownloadsScreen: View {
                         asksDelete = false
                     }
                 }
-            }
-        }
-        .sheet(isPresented: $showsUnresolved) {
-            DownloadUnresolvedSheet(model: model) {
-                showsUnresolved = false
             }
         }
         .sheet(isPresented: $showsSaveLocation, onDismiss: presentFolderPickerIfNeeded) {
@@ -106,6 +102,7 @@ public struct DownloadsScreen: View {
                             .font(Typography.body)
                             .foregroundStyle(Palette.primaryText)
                     }
+                    .buttonStyle(.jzPress)
                     .accessibilityIdentifier("downloads.importEntry")
                     .accessibilityLabel(LocalImportCopy.importEntryTitle)
                 }
@@ -113,7 +110,10 @@ public struct DownloadsScreen: View {
                     moreMenu(library, pendingCompletion: library.completion.pending)
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if model.isEditing {
+                    selectAllButton
+                }
                 editButton
             }
         }
@@ -146,16 +146,14 @@ public struct DownloadsScreen: View {
             }
         }
     }
+}
 
+@MainActor
+extension DownloadsScreen {
     /// 搜索抽屉（旧版 `.searchable` 导航栏抽屉位置）：固定在导航栏下方、页头之上；
     /// 96 头图 / 路径 / 歌手胶囊作为 List 首行随列表滚走。
     private var searchRow: some View {
-        DownloadSearchRow(model: model, focus: $searchFocused) {
-            Task {
-                await model.copyUnresolved()
-                showsUnresolved = true
-            }
-        }
+        DownloadSearchRow(model: model, focus: $searchFocused)
     }
 
     /// 左上「导入与整理」菜单（旧版 importMenu 同款）：导入 / 存储自检 / 补全进度 /
@@ -205,8 +203,23 @@ public struct DownloadsScreen: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
         }
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("downloads.more")
         .accessibilityLabel("更多")
+    }
+
+    /// 多选态「全选 / 取消全选」：范围 = 当前可见行（搜索 + 歌手筛选后）。
+    private var selectAllButton: some View {
+        Button {
+            model.toggleSelectAllVisible()
+        } label: {
+            Text(model.allVisibleSelected ? "取消全选" : "全选")
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityIdentifier("downloads.selectAll")
+        .accessibilityLabel(model.allVisibleSelected ? "取消全选" : "全选")
     }
 
     /// 右上「编辑 / 完成」：切换多选态并清空上次选择（旧版右上多选入口）。
@@ -219,6 +232,7 @@ public struct DownloadsScreen: View {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
         }
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("downloads.edit")
         .accessibilityLabel(model.isEditing ? "完成" : "编辑")
     }
@@ -270,6 +284,7 @@ public struct DownloadsScreen: View {
                                 onTap: { tap(item) },
                                 onCancel: { Task { await model.cancel(item.id) } },
                                 onDelete: { Task { await model.delete(item.id) } },
+                                onEdit: editAction(for: item),
                                 onRetry: { Task { _ = await model.retry(item.id) } }
                             )
                             .contextMenu {
@@ -314,17 +329,26 @@ public struct DownloadsScreen: View {
         .accessibilityIdentifier("downloads.row.info")
         if let library, item.status == .completed {
             Button("编辑信息") {
-                library.beginEditing(item.track.id)
-                editingTrack = item.track
+                beginEditing(item)
             }
             .accessibilityIdentifier("downloads.row.edit")
 
             Button("对齐检查") {
-                library.beginEditing(item.track.id)
-                editingTrack = item.track
+                beginEditing(item)
             }
             .accessibilityIdentifier("downloads.row.alignment")
         }
+    }
+
+    /// 左滑「歌曲信息」入口：只有已完成行提供；打开与长按菜单同一个 MetadataEditorScreen。
+    private func editAction(for item: DownloadItem) -> (() -> Void)? {
+        guard library != nil, item.status == .completed else { return nil }
+        return { beginEditing(item) }
+    }
+
+    private func beginEditing(_ item: DownloadItem) {
+        library?.beginEditing(item.track.id)
+        editingTrack = item.track
     }
 
     /// G-3：空态不再只有一句「还没有下载的歌」——恢复「导入本地音乐」主按钮 + 引导；

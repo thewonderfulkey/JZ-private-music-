@@ -135,8 +135,9 @@ extension LocalLibrary {
                                        coverURL: nextCoverURL, platform: edited.track.platform)
         await records.updateTrack(trackID, track: nextTrack)
         await records.updateLocalState(trackID, meta: edited.meta, facts: item.fileFacts)
-        return AlignmentChecker.report(track: nextTrack, facts: item.fileFacts,
-                                       hasCoverSidecar: await hasCoverSidecar(for: item))
+        // 保存后自动匹配缺失信息（旧版保存即补全）；匹配用改后的记录值，锁定字段由 merging 守住。
+        // 无匹配/网络失败时 rematch 返回当前对齐报告，不阻塞保存。
+        return await rematch(for: trackID)
     }
 
     public func lockedFields(for trackID: TrackID) async -> Set<MetadataField> {
@@ -157,8 +158,10 @@ extension LocalLibrary {
 
     public func rematch(for trackID: TrackID) async -> AlignmentReport? {
         guard let item = await records.record(for: trackID) else { return nil }
-        guard let facts = await readFacts(for: item) else { return await report(for: item) }
-        guard let matched = await matching.match(for: facts) else {
+        guard let fileFacts = await readFacts(for: item), !fileFacts.unreadable else {
+            return await report(for: item)
+        }
+        guard let matched = await matching.match(for: matchQuery(for: item, fileFacts: fileFacts)) else {
             diagnostics.record("local-rematch-no-match", level: .info)
             return await report(for: item)
         }
@@ -168,9 +171,24 @@ extension LocalLibrary {
         meta.matchedID = matched.id.raw
         meta.source = "auto-matched"
         await records.updateTrack(trackID, track: merged.track)
-        await records.updateLocalState(trackID, meta: meta, facts: facts)
-        return AlignmentChecker.report(track: merged.track, facts: facts,
+        await records.updateLocalState(trackID, meta: meta, facts: fileFacts)
+        return AlignmentChecker.report(track: merged.track, facts: fileFacts,
                                        hasCoverSidecar: await hasCoverSidecar(for: item))
+    }
+
+    /// 自动匹配的查询素材：记录当前值优先（手填/匹配后的 title·artist·album·duration），
+    /// 文件 facts 只用于可读性判断和记录字段为空时的兜底。
+    private func matchQuery(for item: DownloadItem, fileFacts: LocalFileFacts) -> LocalFileFacts {
+        var query = fileFacts
+        let title = item.track.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !title.isEmpty { query.title = title }
+        let artist = LocalArtistLine.joined(item.track.artists)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if !artist.isEmpty { query.artist = artist }
+        let album = item.track.album.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !album.isEmpty { query.album = album }
+        if item.track.duration > 0 { query.duration = item.track.duration }
+        return query
     }
 
     // MARK: - 补全

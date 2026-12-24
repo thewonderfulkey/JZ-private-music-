@@ -333,6 +333,7 @@ public final class DownloadModel {
         if !selection.isSubset(of: alive) {
             selection = selection.intersection(alive)
         }
+        pruneSelectionToVisible()
         scheduleAutoDismissIfNeeded()
     }
 

@@ -79,10 +79,10 @@ public actor LocalLibrary: LocalLibraryServing {
         return await importer.appFolderAudioFiles()
     }
 
-    /// 系统文件选择器（唯一外部文件获取路径）：Platform 的 UIKit `asCopy:true` 适配器返回系统临时副本；
-    /// 库内/库外由导入引擎统一分类（picker 结果按库外处理；库内就地分支由 App 内列表进入），不在 UI 里判断路径。
-    public func pickFiles() async -> FilePickOutcome {
-        let outcome = await picker.pickAudioFiles()
+    /// 系统文件夹选择器（唯一导入入口）：Platform 的 UIKit `asCopy: false` 适配器只返回文件夹 URL；
+    /// 递归展开、库内就地/库外暂存由导入引擎统一处理，不在 UI 里判断路径。
+    public func pickFolder() async -> FilePickOutcome {
+        let outcome = await picker.pickAudioFolder()
         switch outcome {
         case .picked(let urls):
             await importLog.record("picker.outcome picked \(urls.count)")
@@ -94,7 +94,7 @@ public actor LocalLibrary: LocalLibraryServing {
         return outcome
     }
 
-    /// 选择器 URL 统一导入：库内就地认领、库外暂存复制，一次处理全部（无数量截断）。
+    /// 选择器 URL 统一导入：目录递归展开，库内就地认领、库外暂存复制，一次处理全部（无数量截断）。
     public func importFiles(_ urls: [URL]) async -> ImportReport {
         await start()
         return await importer.importFiles(urls)

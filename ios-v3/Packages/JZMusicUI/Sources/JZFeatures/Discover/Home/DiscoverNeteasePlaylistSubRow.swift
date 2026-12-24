@@ -81,7 +81,7 @@ struct DiscoverHomeNeteasePlaylistSubRow: View {
         } label: {
             DiscoverHomeNeteasePlaylistCard(summary: item)
         }
-        .buttonStyle(.jzPressSubtle)
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("discover.neteasePlaylist.card")
         .accessibilityLabel("\(item.name) \(DiscoverCopy.neteasePlaylistCardMeta(item.songCount))")
     }

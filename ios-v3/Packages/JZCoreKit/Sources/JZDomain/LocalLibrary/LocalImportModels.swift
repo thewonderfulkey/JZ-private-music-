@@ -22,12 +22,12 @@ public enum FilePickOutcome: Equatable, Sendable {
     case failed(AppFailure)
 }
 
-/// 系统文件选择端口（Platform 实现 = UIKit `UIDocumentPickerViewController(asCopy:true)` 顶层模态；
-/// 选择器返回系统复制到 App 沙盒内的临时副本 → 一律走库外逐首暂存路径；App 内歌曲只走
-/// 「App 内已有音乐」列表的就地认领，不经过 picker）。
+/// 系统文件选择端口（Platform 实现 = UIKit `UIDocumentPickerViewController(forOpeningContentTypes: [.folder],
+/// asCopy: false)` 顶层模态）：只选一个文件夹；库目录内/外与递归展开由 `LocalImportSourceing.acquire` 判断；
+/// 选择器只返回文件夹 URL，不复制、不枚举、不分类。
 @MainActor
 public protocol FilePicking: Sendable {
-    func pickAudioFiles() async -> FilePickOutcome
+    func pickAudioFolder() async -> FilePickOutcome
 }
 
 /// 未注入选择器时的兜底（测试/旧接线）：明确失败，不静默。
@@ -35,7 +35,7 @@ public protocol FilePicking: Sendable {
 /// 方法本身仍按 `FilePicking` 要求在主 actor 上执行。
 public struct UnavailableFilePicking: FilePicking {
     public nonisolated init() {}
-    @MainActor public func pickAudioFiles() async -> FilePickOutcome {
+    @MainActor public func pickAudioFolder() async -> FilePickOutcome {
         .failed(.unknown("import-picker-unavailable"))
     }
 }
@@ -237,6 +237,7 @@ public protocol ImportFilePorting: DownloadFilePort {
 
 /// 导入源（Platform 实现，M8-6 T4）：
 /// - 外部选择器 URL 的一切 I/O（security scope、属性、iCloud 判定、复制/移动进 staging）只在 `acquire` 内；
+///   支持文件夹 URL：递归展开（跳过隐藏/包内容/不支持扩展名），库内就地认领、库外逐首暂存；
 /// - App 目录扫描 + 就地认领的候选；盘上已占用文件名用于命名避让；
 /// - 引擎不再直接摸源 URL。
 public protocol LocalImportSourceing: Sendable {
@@ -244,13 +245,29 @@ public protocol LocalImportSourceing: Sendable {
     func appFolderAudioFiles(extraDirectory: URL?) async -> [LocalImportCandidate]
     /// 库目录（Documents 根 + Download/Music + 自定义位置）里已被占用的完整文件名。
     func existingLibraryFileNames(extraDirectory: URL?) async -> Set<String>
-    /// 先全抢进 staging（40s 预算/连续 5 ENOENT 停）；`onProgress` 发「正在取回」。
+    /// 展开文件/文件夹 URL 并逐首处理：库内 `.inPlace` 不复制，库外先抢进 staging；`onProgress` 发「正在取回」。
+    /// `extraDirectory` 是自定义保存位置（库目录归属口径与扫描一致）。
+    func acquire(_ urls: [URL],
+                 extraDirectory: URL?,
+                 onProgress: @escaping @Sendable (ImportProgress) async -> Void,
+                 isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult
+    /// 旧签名（无自定义保存位置）：既有实现/测试仍可只实现这一条，默认实现转发到上面的新口径。
     func acquire(_ urls: [URL],
                  onProgress: @escaping @Sendable (ImportProgress) async -> Void,
                  isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult
     /// 只删外部先抢的暂存；`.inPlace` 永不删除。
     func discardStaged(_ acquired: AcquiredFile) async
     func clearStagingArea() async
+}
+
+public extension LocalImportSourceing {
+    /// 没实现新签名的源（测试 fake / 旧适配器）沿用旧 `acquire`；真实源实现新签名以识别自定义保存位置。
+    func acquire(_ urls: [URL],
+                 extraDirectory: URL?,
+                 onProgress: @escaping @Sendable (ImportProgress) async -> Void,
+                 isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult {
+        await acquire(urls, onProgress: onProgress, isCancelled: isCancelled)
+    }
 }
 
 public extension DownloadBreadcrumb {

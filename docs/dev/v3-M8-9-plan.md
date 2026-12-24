@@ -1,0 +1,38 @@
+# v3-M8-9 计划（2026-12-24，下载导入 / 下载 Tab / 点击反馈 / 歌词）
+
+> 分支 `v3/m5-library`；基线 `1a13bac5`（v2.5.5 build 7）。
+> 需求单：`docs/requirements/2026-12-24-下载导入与歌词交互修复.md`。
+> 状态：**进行中**（代码落完，等待 CI 编译/UI + 真机验收）。
+
+## 0 目标与边界
+
+- V1~V9 见需求单；本轮不改搜索/取流/播放内核。
+- 允许改：`ios-v3/Packages/JZCoreKit/**`、`JZMusicAdapters/JZAudio|JZPlatform/**`、`JZMusicUI/JZFeatures/{Download,Discover,Library,Player,Shell}/**`、`JZMusicUI/JZUI/ButtonStyles.swift`、`ios-v3/UITests/**`、`tools/gates/g33*`、`tools/dev/test_baseline.txt`、`docs/**`、`evidence/**`。
+- 不许动：旧 `ios/`；搜索/取流/身份/播放内核；歌单导入/助眠/识曲业务；`SongRow` 默认视觉。
+- 影响面：导入链路（下载 Tab 导入/进度/结果）→ 下载列表；`MetadataEditorScreen` → 保存/匹配；下载行 → 左滑/长按/编辑；Discover 卡片 → 首页/歌手/歌单广场点击反馈；`LyricsList`/`LyricLineRow` → 播放页歌词。
+
+## 1 分组与文件
+
+| 组 | 条目 | 文件 | 状态 |
+|---|---|---|---|
+| A 导入 | V1/V2 | `LocalImportModels`/`LocalLibrary`/`ImportEngine*`/`LocalLibraryLive`/`LocalImportSourceLive+Folder`/`DocumentPickerLive`/`ImportSheet`/`LocalLibraryModel`/`LocalImportCopy` | 落码；Core 单测 1697/0；真机待验 |
+| B 下载 Tab | V3~V7 | `DownloadsScreen`/`DownloadRow`/`DownloadModel`/`DownloadSelectionModel`/`DownloadHeader`/`DownloadPanel`/`MetadataEditorScreen`/`LocalLibrary+Writeback` | 落码；Core 单测通过；UI/真机待验 |
+| C 点击反馈 | V8 | Discover 卡片/歌手/歌单/横幅/最近播放 + `ButtonStyles`/`VisualPolicies`/`MyPlaylistsScreen` | 落码；G33 收窄规则通过 |
+| D 歌词 | V9 | `LyricsList`/`LyricLineRow`/`PlayerStyle`/`PlayerUITests` | 落码；G34 通过；UI/真机待验 |
+| E 闸/文档/交付 | 全部 | `tools/gates/g33*`、`test_baseline.txt`、`docs/**`、`evidence/**` | 进行中 |
+
+## 2 判据
+
+- V1 文件夹单入口：ImportSheet 无 App 内列表/文件多选；DocumentPicker 仅 `.folder` 单选；库内就地、库外逐首暂存；G33 R4 新契约 + 考试。
+- V2 全量导入 + 嵌入元数据：`ImportEngineTests` 4 条目录导入用例（库内/库外/混合/空目录）+ 既有读标/旁车；真机 690 首导入取证。
+- V3 未解决入口：UI 不存在 `downloads.unresolved`；后端 `DownloadModel.copyUnresolved/unresolvedText` 保留。
+- V4 只左滑：`DownloadRow` 仅 `.swipeActions(edge: .trailing)`；G33 静态闸禁 leading。
+- V5 编辑在删除左：`.completed` trailing 内 delete 声明在前、edit 在后；真机左滑截图。
+- V6 自动匹配：`WritebackBatchTests` 3 条（改后记录值查询/锁定不被覆盖/保存即匹配）；真机编辑保存后封面/专辑/歌手补齐。
+- V7 全选：`DownloadSelectionModel`（唯一 selection 真源）+ `downloads.selectAll`；UI 用例 + 真机全选删除。
+- V8 全局点击：全仓无 `jzPressSubtle`；G33 `DiscoverHomeChartSection` 内仍走 `JZRowShell`，外侧卡片可 `.jzPress`；真机点击录屏。
+- V9 歌词双击退 + 视觉：`LyricsList` 空白双退出；`LyricLineRow` proximity 缩放/透明度；`PlayerUITests` 双击用例；真机录屏。
+
+## 3 状态行
+
+- 2026-12-24 22:15：三条并行落码完成；WSL Swift Core/Domain 1697/0；静态闸 60/60；`import.pickFolder` / `downloads.selectAll` / `downloads.row.edit` / `editor.saving` 新标识已对齐。下一步：CI verify-fast + ui-targeted + IPA，真机删空下载并导入 `Download_backup` 690 首，最后出唯一最终包 + 证据/裁判。

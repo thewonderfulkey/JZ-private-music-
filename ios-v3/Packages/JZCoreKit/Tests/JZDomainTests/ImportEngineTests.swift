@@ -5,16 +5,24 @@ import JZDomain
 
 // MARK: - 假件（M8-6 T4：先抢后解析 / 所有权 / 不覆盖）
 
+/// 目录展开后的逐首结果（fake acquire 的中间计划）。
+private enum ImportFakeAcquirePlan {
+    case file(AcquiredFile)
+    case failure(ImportFailure)
+}
+
 /// 导入源：记录 acquire/候选/盘上文件名；stage 全在内存里，不碰磁盘。
 private actor ImportFakeSource: LocalImportSourceing {
     private var staged: [URL: AcquiredFile] = [:]
     private var acquireFailures: [URL: ImportFailure] = [:]
+    private var folderContents: [URL: [AcquiredFile]] = [:]
     private var candidateList: [LocalImportCandidate] = []
     private var existingNames: Set<String> = []
     private var missedCount = 0
     private var abortedEarly = false
 
     private(set) var acquireCalls: [[URL]] = []
+    private(set) var acquireExtraQueries: [URL?] = []
     private(set) var discarded: [AcquiredFile] = []
     private(set) var clearCalls = 0
     private(set) var appFolderExtraQueries: [URL?] = []
@@ -27,6 +35,24 @@ private actor ImportFakeSource: LocalImportSourceing {
         staged[url] = AcquiredFile(url: URL(fileURLWithPath: "/staging/\(name)"),
                                    originalName: name, bytes: bytes, container: resolved,
                                    ownership: .externalStaged, origin: .picker)
+    }
+
+    /// 模拟 Platform 的文件夹展开结果：目录 URL → 逐首 AcquiredFile（库内 `.inPlace` / 库外 `.externalStaged`）。
+    func setFolder(_ url: URL, files: [AcquiredFile]) {
+        folderContents[url] = files
+    }
+
+    /// 模拟 LocalImportSourceLive 的目录展开：按唯一格式表只收支持的音频，隐藏/非音频直接忽略。
+    func setFolderNames(_ url: URL, names: [String]) {
+        var files: [AcquiredFile] = []
+        for name in names where !name.hasPrefix(".") {
+            let fileName = (name as NSString).lastPathComponent
+            guard let container = LocalLibraryPolicies.Import.container(forFileName: fileName) else { continue }
+            files.append(AcquiredFile(url: URL(fileURLWithPath: "/staging/\(fileName)"),
+                                      originalName: fileName, bytes: 10, container: container,
+                                      ownership: .externalStaged, origin: .picker))
+        }
+        folderContents[url] = files
     }
 
     func setAcquireFailure(_ url: URL, reason: ImportFailureReason, detail: String? = nil) {
@@ -57,6 +83,14 @@ private actor ImportFakeSource: LocalImportSourceing {
     }
 
     func acquire(_ urls: [URL],
+                 extraDirectory: URL?,
+                 onProgress: @escaping @Sendable (ImportProgress) async -> Void,
+                 isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult {
+        acquireExtraQueries.append(extraDirectory)
+        return await acquire(urls, onProgress: onProgress, isCancelled: isCancelled)
+    }
+
+    func acquire(_ urls: [URL],
                  onProgress: @escaping @Sendable (ImportProgress) async -> Void,
                  isCancelled: @escaping @Sendable () async -> Bool) async -> ImportAcquireResult {
         acquireCalls.append(urls)
@@ -67,22 +101,34 @@ private actor ImportFakeSource: LocalImportSourceing {
             return ImportAcquireResult(files: [], failures: [],
                                        missedCount: missedCount, abortedEarly: abortedEarly)
         }
-        var files: [AcquiredFile] = []
-        var failures: [ImportFailure] = []
-        for (index, url) in urls.enumerated() {
-            await onProgress(ImportProgress(phase: .acquiring, finished: index,
-                                            total: urls.count, currentFileName: url.lastPathComponent))
-            if let failure = acquireFailures[url] {
-                failures.append(failure)
+        // 展开：目录 URL 用预置的逐首结果（模拟 Platform 递归展开）；文件 URL 按原语义。
+        var planned: [(name: String, result: ImportFakeAcquirePlan)] = []
+        for url in urls {
+            if let files = folderContents[url] {
+                for file in files { planned.append((file.originalName, .file(file))) }
+            } else if let failure = acquireFailures[url] {
+                planned.append((url.lastPathComponent, .failure(failure)))
             } else if let file = staged[url] {
-                files.append(file)
+                planned.append((url.lastPathComponent, .file(file)))
             } else {
-                failures.append(ImportFailure(fileName: url.lastPathComponent, reason: .tempExpired,
-                                              detail: "选中的文件已不在原位置"))
+                planned.append((url.lastPathComponent,
+                                .failure(ImportFailure(fileName: url.lastPathComponent,
+                                                       reason: .tempExpired,
+                                                       detail: "选中的文件已不在原位置"))))
             }
         }
-        await onProgress(ImportProgress(phase: .acquiring, finished: urls.count,
-                                        total: urls.count, currentFileName: nil))
+        var files: [AcquiredFile] = []
+        var failures: [ImportFailure] = []
+        for (index, item) in planned.enumerated() {
+            await onProgress(ImportProgress(phase: .acquiring, finished: index,
+                                            total: planned.count, currentFileName: item.name))
+            switch item.result {
+            case .file(let file): files.append(file)
+            case .failure(let failure): failures.append(failure)
+            }
+        }
+        await onProgress(ImportProgress(phase: .acquiring, finished: planned.count,
+                                        total: planned.count, currentFileName: nil))
         return ImportAcquireResult(files: files, failures: failures,
                                    missedCount: missedCount, abortedEarly: abortedEarly)
     }
@@ -844,9 +890,12 @@ final class ImportEngineTests: XCTestCase {
         _ = await world.engine.importFiles([importURL("x.mp3")])
         let extraQueries = await world.source.appFolderExtraQueries
         let nameQueries = await world.source.existingNameExtraQueries
+        let acquireQueries = await world.source.acquireExtraQueries
 
         XCTAssertEqual(extraQueries.last ?? nil, custom)
         XCTAssertEqual(nameQueries.last ?? nil, custom)
+        XCTAssertEqual(acquireQueries.last ?? nil, custom,
+                       "acquire 判断库目录归属也要拿到自定义保存位置")
     }
 
     // MARK: 选择器 URL 分类 / 大批量 / 取消（一次性导入全部）
@@ -1030,6 +1079,183 @@ final class ImportEngineTests: XCTestCase {
         XCTAssertEqual(cData, Data("AUDIO".utf8))
         XCTAssertFalse(readPaths.contains { $0.hasSuffix("/c.mp3") }, "取消后不再读后续文件")
         XCTAssertTrue(removed.isEmpty)
+    }
+
+    // MARK: 文件夹导入（统一 acquire 链路：库内就地 / 库外暂存 / 进度 / 内嵌元数据）
+
+    /// 库目录内的文件夹：经统一 `importFiles` 入口交给 acquire 展开，逐首 `.inPlace` 就地认领；
+    /// 不复制、不进 staging、不删源；记录保留文件内嵌元数据；进度 total = 目录内音频文件数。
+    func testFolderImportInsideLibraryClaimsInPlaceWithoutCopyAndKeepsEmbeddedMetadata() async throws {
+        let world = ImportTestHarness()
+        let folder = URL(fileURLWithPath: "/docs/Download/Music/专辑", isDirectory: true)
+        let first = URL(fileURLWithPath: "/docs/Download/Music/专辑/01.mp3")
+        let second = URL(fileURLWithPath: "/docs/Download/Music/专辑/子目录/02.flac")
+        await world.files.seed("Download/Music/专辑/01.mp3", data: Data("AUDIO1".utf8))
+        await world.files.seed("Download/Music/专辑/子目录/02.flac", data: Data("AUDIO2".utf8))
+        await world.tags.setFacts(importFacts(title: "晴天", artist: "周杰伦", album: "叶惠美",
+                                              duration: 269, hasCover: true, lyrics: "故事的小黄花",
+                                              container: .mp3), forFile: "01.mp3")
+        await world.tags.setCover(Data("JPEG1".utf8), forFile: "01.mp3")
+        await world.tags.setFacts(importFacts(title: "夜曲", artist: "周杰伦", album: "十一月的萧邦",
+                                              duration: 221, hasCover: true, lyrics: "为你弹奏肖邦的夜曲",
+                                              container: .flac), forFile: "02.flac")
+        await world.tags.setCover(Data("JPEG2".utf8), forFile: "02.flac")
+        await world.source.setFolder(folder, files: [
+            AcquiredFile(url: first, originalName: "01.mp3", bytes: 10, container: .mp3,
+                         ownership: .inPlace, origin: .appFolder),
+            AcquiredFile(url: second, originalName: "02.flac", bytes: 12, container: .flac,
+                         ownership: .inPlace, origin: .appFolder)
+        ])
+
+        let stream = await world.engine.progress()
+        let collector = Task { () -> [ImportProgress] in
+            var out: [ImportProgress] = []
+            for await progress in stream {
+                out.append(progress)
+                if progress.phase == .importing, progress.total == 2, progress.finished == 2 { break }
+            }
+            return out
+        }
+        let report = await world.engine.importFiles([folder])
+        let events = await collector.value
+        let records = await world.records.items
+        let acquireCalls = await world.source.acquireCalls
+        let adopted = await world.files.adoptedPaths
+        let removed = await world.files.removedPaths
+        let discarded = await world.source.discarded
+        let clearCalls = await world.source.clearCalls
+        let enqueued = await world.completion.enqueued
+
+        XCTAssertEqual(report.importedCount, 2)
+        XCTAssertTrue(report.failures.isEmpty)
+        XCTAssertEqual(acquireCalls, [[folder]], "文件夹 URL 走统一 acquire 链路")
+        XCTAssertTrue(adopted.isEmpty, "库内目录文件必须就地认领，不得复制/移动")
+        XCTAssertTrue(removed.isEmpty, "不得删除源文件")
+        XCTAssertTrue(discarded.isEmpty, "inPlace 文件不进 staging")
+        XCTAssertEqual(clearCalls, 1)
+        XCTAssertTrue(enqueued.isEmpty, "嵌入元数据完整时不应入补全队列")
+        XCTAssertTrue(events.contains { $0.phase == .acquiring && $0.total == 2 },
+                      "取回阶段 total 应为目录内实际音频文件数")
+        XCTAssertEqual(events.filter { $0.phase == .importing }.first?.total, 2)
+        XCTAssertEqual(events.filter { $0.phase == .importing }.last?.finished, 2)
+
+        let byName = Dictionary(uniqueKeysWithValues: records.compactMap { item in
+            item.fileName.map { ($0, item) }
+        })
+        XCTAssertEqual(byName["01.mp3"]?.track.title, "晴天")
+        XCTAssertEqual(byName["01.mp3"]?.track.artists, ["周杰伦"])
+        XCTAssertEqual(byName["01.mp3"]?.track.album, "叶惠美")
+        XCTAssertEqual(byName["01.mp3"]?.track.duration, 269)
+        XCTAssertEqual(byName["01.mp3"]?.track.coverURL, "Download/Cover/01.jpg")
+        XCTAssertEqual(byName["01.mp3"]?.fileFacts?.lyrics, "故事的小黄花")
+        XCTAssertEqual(byName["01.mp3"]?.localPath, "Download/Music/专辑/01.mp3")
+        XCTAssertEqual(byName["02.flac"]?.track.title, "夜曲")
+        XCTAssertEqual(byName["02.flac"]?.track.album, "十一月的萧邦")
+        XCTAssertEqual(byName["02.flac"]?.track.duration, 221)
+        XCTAssertEqual(byName["02.flac"]?.fileFacts?.lyrics, "为你弹奏肖邦的夜曲")
+        XCTAssertEqual(byName["02.flac"]?.localPath, "Download/Music/专辑/子目录/02.flac")
+    }
+
+    /// 库目录外的文件夹：acquire 展开后逐首暂存；引擎只在 staging 读标/落盘，原目录文件不动；
+    /// 目录内被展开逻辑忽略的非音频不会变成失败项，进度 total 只算音频文件。
+    func testFolderImportOutsideLibraryStagesEachAudioAndIgnoresNonAudio() async throws {
+        let world = ImportTestHarness()
+        let folder = URL(fileURLWithPath: "/external/我的歌", isDirectory: true)
+        await world.tags.setFacts(importFacts(title: "晴天", artist: "周杰伦", album: "叶惠美",
+                                              duration: 269, container: .mp3), forFile: "a.mp3")
+        await world.tags.setFacts(importFacts(title: "夜曲", artist: "周杰伦", album: "十一月的萧邦",
+                                              duration: 221, container: .flac), forFile: "b.flac")
+        // 目录展开：a.mp3 / b.flac 收下，cover.jpg / readme.txt / .DS_Store / 隐藏目录全部忽略。
+        await world.source.setFolderNames(folder, names: [
+            "a.mp3", "cover.jpg", "readme.txt", ".DS_Store", ".hidden/x.mp3", "sub/b.flac"
+        ])
+
+        let stream = await world.engine.progress()
+        let collector = Task { () -> [ImportProgress] in
+            var out: [ImportProgress] = []
+            for await progress in stream {
+                out.append(progress)
+                if progress.phase == .importing, progress.total == 2, progress.finished == 2 { break }
+            }
+            return out
+        }
+        let report = await world.engine.importFiles([folder])
+        let events = await collector.value
+        let records = await world.records.items
+        let acquireCalls = await world.source.acquireCalls
+        let adopted = await world.files.adoptedPaths
+        let removed = await world.files.removedPaths
+        let readPaths = await world.tags.readPaths
+        let clearCalls = await world.source.clearCalls
+
+        XCTAssertEqual(report.importedCount, 2)
+        XCTAssertTrue(report.failures.isEmpty, "目录内非音频应被展开忽略，不产生失败项")
+        XCTAssertEqual(acquireCalls, [[folder]])
+        XCTAssertEqual(adopted.count, 2, "库外文件夹逐首复制落库")
+        XCTAssertTrue(removed.isEmpty)
+        XCTAssertTrue(readPaths.allSatisfy { $0.hasPrefix("/staging/") }, "只读 staging 副本")
+        XCTAssertEqual(clearCalls, 1)
+        XCTAssertTrue(events.contains { $0.phase == .acquiring && $0.total == 2 },
+                      "取回 total 只算目录内实际音频文件数")
+        XCTAssertEqual(events.filter { $0.phase == .importing }.last?.total, 2)
+        XCTAssertEqual(Set(records.compactMap(\.fileName)),
+                       ["周杰伦 - 晴天.mp3", "周杰伦 - 夜曲.flac"])
+        XCTAssertEqual(records.first { $0.fileName == "周杰伦 - 晴天.mp3" }?.track.title, "晴天")
+        XCTAssertEqual(records.first { $0.fileName == "周杰伦 - 夜曲.flac" }?.track.album, "十一月的萧邦")
+    }
+
+    /// 同一批 acquire 结果里同时有 `.inPlace` 与 `.externalStaged`：`runBatch` 按 ownership 分派，
+    /// 就地的不复制不删源、暂存的复制落库，同一份报告一次提交。
+    func testFolderImportDispatchesMixedOwnershipInOneBatch() async throws {
+        let world = ImportTestHarness()
+        let folder = URL(fileURLWithPath: "/external/混合", isDirectory: true)
+        let insideURL = URL(fileURLWithPath: "/docs/Download/Music/旧歌.mp3")
+        let stagedURL = URL(fileURLWithPath: "/staging/外面.mp3")
+        await world.files.seed("Download/Music/旧歌.mp3", data: Data("AUDIO".utf8))
+        await world.tags.setFacts(importFacts(title: "旧歌", artist: "旧歌手", album: "旧专辑",
+                                              duration: 120, container: .mp3), forFile: "旧歌.mp3")
+        await world.tags.setFacts(importFacts(title: "外面", artist: "外歌手", album: "外专辑",
+                                              duration: 100, container: .mp3), forFile: "外面.mp3")
+        await world.source.setFolder(folder, files: [
+            AcquiredFile(url: insideURL, originalName: "旧歌.mp3", bytes: 5, container: .mp3,
+                         ownership: .inPlace, origin: .appFolder),
+            AcquiredFile(url: stagedURL, originalName: "外面.mp3", bytes: 10, container: .mp3,
+                         ownership: .externalStaged, origin: .picker)
+        ])
+
+        let report = await world.engine.importFiles([folder])
+        let adopt = await world.files.adoptedPaths
+        let removed = await world.files.removedPaths
+        let records = await world.records.items
+        let oldData = await world.files.data(at: "Download/Music/旧歌.mp3")
+        let clearCalls = await world.source.clearCalls
+
+        XCTAssertEqual(report.importedCount, 2)
+        XCTAssertTrue(report.failures.isEmpty)
+        XCTAssertTrue(adopt.contains("Download/Music/外歌手 - 外面.mp3"))
+        XCTAssertFalse(adopt.contains("Download/Music/旧歌.mp3"), "inPlace 分支不得复制")
+        XCTAssertTrue(removed.isEmpty, "inPlace 源文件不得删除")
+        XCTAssertEqual(oldData, Data("AUDIO".utf8))
+        XCTAssertEqual(Set(records.compactMap(\.localPath)),
+                       ["Download/Music/旧歌.mp3", "Download/Music/外歌手 - 外面.mp3"])
+        XCTAssertEqual(clearCalls, 1)
+    }
+
+    /// 空文件夹（或只含非音频）：没有失败项、没有记录，报告是「没有可导入的文件」。
+    func testEmptyFolderImportReportsNoFilesWithoutFailures() async throws {
+        let world = ImportTestHarness()
+        let folder = URL(fileURLWithPath: "/external/空文件夹", isDirectory: true)
+        await world.source.setFolder(folder, files: [])
+
+        let report = await world.engine.importFiles([folder])
+        let acquireCalls = await world.source.acquireCalls
+        let records = await world.records.items
+
+        XCTAssertEqual(report.importedCount, 0)
+        XCTAssertTrue(report.failures.isEmpty)
+        XCTAssertEqual(report.summary, "没有可导入的文件")
+        XCTAssertEqual(acquireCalls, [[folder]])
+        XCTAssertTrue(records.isEmpty)
     }
 }
 

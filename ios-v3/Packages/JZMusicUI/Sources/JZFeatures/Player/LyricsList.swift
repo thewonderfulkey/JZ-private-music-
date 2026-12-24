@@ -10,11 +10,11 @@ import JZUI
 /// - 手动浏览：拖动置 `manual = true`，停稳后取居中行作 focused；点非 focused 行先聚焦（不 seek），
 ///   点 focused 行才 seek；滚动结束后冷却窗口内的触摸视为「刹车」；停留 `autoReturnSeconds` 自动回当前；
 /// - seek（进度条 / 歌词行）由 `PlayerModel.seekRevision` 触发，退出预览并滚回当前行；
-/// - 空白区域单击回封面；左上/下渐隐（12%），上下留白让任意一行都能居中；「回到当前」`player.lyrics.back`。
+/// - 空白区域双击回封面（单击空白不退出）；上/下渐隐、上下留白让任意一行都能居中；「回到当前」`player.lyrics.back`。
 @MainActor
 struct LyricsList: View {
     private let model: PlayerModel
-    /// P7：歌词空白背景单击 = 回封面（保留 `PlayerScreen` 背景双击）。
+    /// P7：歌词空白背景双击 = 回封面（单击不退出；保留 `PlayerScreen` 背景双击）。
     private let onReturnToCover: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
@@ -38,6 +38,15 @@ struct LyricsList: View {
     }
 
     private var l: LyricVisualTuning { tuning?.values.lyrics ?? LyricVisualTuning() }
+
+    /// 视觉焦点行：手动浏览时取滚动居中行（未落定则聚焦行，再退回播放行）；自动跟随恒为播放行。
+    /// 只读现有状态，不新增每帧 State。`currentLyricIndex` 本身可为 nil（无歌词/刚切歌）。
+    private var visualFocusIndex: Int? {
+        if manual {
+            return centeredIndex ?? focusedIndex ?? model.currentLyricIndex
+        }
+        return model.currentLyricIndex
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -103,6 +112,7 @@ struct LyricsList: View {
     private func lyricScroll(proxy: ScrollViewProxy, viewportHeight: CGFloat) -> some View {
         let verticalPad = max(PlayerLayout.lyricMinVerticalPad,
                               viewportHeight * PlayerLayout.lyricCenterRatio)
+        let visualFocus = visualFocusIndex
         return ScrollView(.vertical) {
             LazyVStack(spacing: PlayerLayout.lyricRowSpacing) {
                 ForEach(Array(model.lyricLines.enumerated()), id: \.offset) { index, line in
@@ -111,6 +121,9 @@ struct LyricsList: View {
                                  line: line,
                                  isCurrent: index == model.currentLyricIndex,
                                  isFocused: isFocused(index),
+                                 focusDistance: visualFocus.map {
+                                     min(abs(index - $0), PlayerLayout.lyricFocusDistanceCap)
+                                 } ?? PlayerLayout.lyricFocusDistanceCap,
                                  lineCount: model.lyricLines.count,
                                  onTap: { tapLine(index, line, proxy: proxy) })
                         .id(index)
@@ -141,18 +154,18 @@ struct LyricsList: View {
 
     // MARK: - 空白区回封面
 
-    /// 遮罩外的整块兜底（渐隐区/边距/行间距）；点空白单击回封面，纵向拖动仍归 ScrollView。
+    /// 遮罩外的整块兜底（渐隐区/边距/行间距）；点空白双击回封面（单击不退出），纵向拖动仍归 ScrollView。
     private var blankTapLayer: some View {
         Color.clear
             .contentShape(Rectangle())
-            .onTapGesture { tapBlankArea() }
+            .onTapGesture(count: 2) { tapBlankArea() }
             .accessibilityHidden(true)
     }
 
     private var lyricBlankTapArea: some View {
         Color.clear
             .contentShape(Rectangle())
-            .onTapGesture { tapBlankArea() }
+            .onTapGesture(count: 2) { tapBlankArea() }
             .accessibilityHidden(true)
     }
 

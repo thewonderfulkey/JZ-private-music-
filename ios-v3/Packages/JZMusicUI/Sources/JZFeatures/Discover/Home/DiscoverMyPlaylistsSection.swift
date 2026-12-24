@@ -36,7 +36,7 @@ struct DiscoverHomeMyPlaylistsSection: View {
                         } label: {
                             PlaylistImportCard(summary: summary)
                         }
-                        .buttonStyle(.jzPressSubtle)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("discover.myPlaylists.card")
                         .accessibilityLabel(
                             "\(summary.name)，\(summary.songCount) 首，\(summary.platformDisplayName)"

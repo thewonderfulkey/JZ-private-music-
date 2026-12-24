@@ -56,6 +56,7 @@ public struct MyPlaylistsScreen: View {
                         .font(Typography.body)
                         .foregroundStyle(Palette.accent)
                 }
+                .buttonStyle(.jzPress)
                 .accessibilityIdentifier("myPlaylists.import")
             }
         }

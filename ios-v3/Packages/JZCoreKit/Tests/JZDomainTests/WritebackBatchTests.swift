@@ -23,10 +23,15 @@ private actor WBFileStore: FileStore {
 }
 
 private actor WBTags: TagReadingPort {
-    func facts(atPath path: String) async -> LocalFileFacts? {
-        LocalFileFacts(title: "歌", artist: "歌手", album: "专辑", duration: 3,
-                       hasCover: false, container: .mp3)
+    private let stored: LocalFileFacts
+
+    init(title: String = "歌", artist: String = "歌手", album: String = "专辑",
+         duration: TimeInterval = 3) {
+        stored = LocalFileFacts(title: title, artist: artist, album: album, duration: duration,
+                                hasCover: false, container: .mp3)
     }
+
+    func facts(atPath path: String) async -> LocalFileFacts? { stored }
 
     func coverData(atPath path: String) async -> Data? { nil }
 }
@@ -165,6 +170,23 @@ private struct WBMatching: MetadataMatching {
     func match(for facts: LocalFileFacts) async -> DisplayedTrack? { nil }
 }
 
+/// 记录自动匹配收到的查询 facts，并按需返回固定匹配结果。
+private actor WBRecordingMatching: MetadataMatching {
+    private var queries: [LocalFileFacts] = []
+    private let result: DisplayedTrack?
+
+    init(result: DisplayedTrack? = nil) {
+        self.result = result
+    }
+
+    var receivedFacts: [LocalFileFacts] { queries }
+
+    func match(for facts: LocalFileFacts) async -> DisplayedTrack? {
+        queries.append(facts)
+        return result
+    }
+}
+
 private actor WBStorage: LocalStorageAuditing {
     func entries() async -> [LocalFileEntry] { [] }
     func directoryBytes() async -> [String: Int64] { [:] }
@@ -192,16 +214,16 @@ private final class WBHarness {
     let files: WBFiles
     let library: LocalLibrary
 
-    init(writer: WBWriter, count: Int) async {
+    init(writer: WBWriter, count: Int = 1, items: [DownloadItem]? = nil,
+         tags: WBTags = WBTags(), matching: any MetadataMatching = WBMatching()) async {
         let store = WBFileStore()
-        let tags = WBTags()
-        let records = WBRecords(items: (1...count).map(wbItem))
+        let records = WBRecords(items: items ?? (1...count).map(wbItem))
         let files = WBFiles()
         let queue = MetadataCompletionQueue(files: store)
         let library = LocalLibrary(
             source: WBImportSource(), tags: tags, writer: writer, store: store, files: files,
             records: records, queue: queue, duplicates: WBDuplicates(),
-            matching: WBMatching(), storage: WBStorage(), diagnostics: WBDiagnostics()
+            matching: matching, storage: WBStorage(), diagnostics: WBDiagnostics()
         )
         self.writer = writer
         self.records = records
@@ -273,5 +295,84 @@ final class WritebackBatchTests: XCTestCase {
         XCTAssertEqual(stored?.track.coverURL, expectedCover)
         let exists = await harness.files.exists(at: expectedCover)
         XCTAssertTrue(exists, "写了新封面但旁车文件不存在")
+    }
+
+    // MARK: - 保存后自动匹配（改后的记录值查询；锁定字段不被覆盖）
+
+    private func wbMatchedTrack() -> DisplayedTrack {
+        DisplayedTrack(id: TrackID(platform: MusicPlatform.netease.rawValue, raw: "match-1"),
+                       title: "匹配歌名", artists: ["匹配歌手"], album: "匹配专辑",
+                       duration: 200, coverURL: "https://example.com/cover.jpg",
+                       platform: .netease)
+    }
+
+    func testManualEditAutomaticallyMatchesMissingFieldsWithChangedRecordValues() async {
+        let matching = WBRecordingMatching(result: wbMatchedTrack())
+        let tags = WBTags(title: "文件歌名", artist: "文件歌手", album: "文件专辑", duration: 4)
+        let harness = await WBHarness(writer: WBWriter(), count: 1, tags: tags, matching: matching)
+        let item = wbItem(1)
+
+        let report = await harness.library.editMetadata(for: item.track.id, title: "改后的歌名",
+                                                        artist: "歌手", album: "专辑",
+                                                        lyrics: nil, cover: nil)
+
+        let stored = await harness.records.item(for: item.track.id)
+        XCTAssertEqual(stored?.track.title, "改后的歌名", "手填并锁定的歌名不得被自动匹配覆盖")
+        XCTAssertEqual(stored?.track.artists, ["匹配歌手"], "未锁的歌手应被自动匹配补全")
+        XCTAssertEqual(stored?.track.album, "匹配专辑", "未锁的专辑应被自动匹配补全")
+        XCTAssertEqual(stored?.track.coverURL, "https://example.com/cover.jpg", "未锁的封面应被自动匹配补全")
+        XCTAssertEqual(stored?.track.duration, 200, "未锁的时长应被自动匹配补全")
+        XCTAssertEqual(stored?.trackMeta?.locked, ["title"])
+        XCTAssertEqual(stored?.trackMeta?.matchedPlatform, MusicPlatform.netease.rawValue)
+        XCTAssertEqual(stored?.trackMeta?.matchedID, "match-1")
+        XCTAssertEqual(stored?.trackMeta?.source, "auto-matched")
+        XCTAssertNotNil(report, "保存后应返回自动匹配后的对齐报告")
+
+        let queries = await matching.receivedFacts
+        XCTAssertEqual(queries.count, 1, "保存后必须自动执行一次匹配")
+        XCTAssertEqual(queries.first?.title, "改后的歌名", "查询必须用改后的记录值，不是文件旧标签")
+        XCTAssertEqual(queries.first?.artist, "歌手", "歌手查询用记录值，不是文件旧歌手")
+        XCTAssertEqual(queries.first?.album, "专辑", "专辑查询用记录值，不是文件旧专辑")
+        XCTAssertEqual(queries.first?.duration, 3, "时长查询用记录值，不是文件旧时长")
+    }
+
+    func testManualEditLocksManuallyChangedArtistAgainstAutoMatch() async {
+        let matching = WBRecordingMatching(result: wbMatchedTrack())
+        let tags = WBTags(title: "文件歌名", artist: "文件歌手", album: "文件专辑", duration: 4)
+        let harness = await WBHarness(writer: WBWriter(), count: 1, tags: tags, matching: matching)
+        let item = wbItem(1)
+
+        _ = await harness.library.editMetadata(for: item.track.id, title: "改后的歌名",
+                                                artist: "手填歌手", album: "专辑",
+                                                lyrics: nil, cover: nil)
+
+        let stored = await harness.records.item(for: item.track.id)
+        XCTAssertEqual(stored?.track.title, "改后的歌名")
+        XCTAssertEqual(stored?.track.artists, ["手填歌手"], "手填并锁定的歌手不得被自动匹配覆盖")
+        XCTAssertEqual(stored?.track.album, "匹配专辑", "未锁字段仍应自动补全")
+        XCTAssertEqual(stored?.track.coverURL, "https://example.com/cover.jpg")
+        XCTAssertEqual(Set(stored?.trackMeta?.locked ?? []), Set(["title", "artist"]))
+
+        let query = await matching.receivedFacts.first
+        XCTAssertEqual(query?.title, "改后的歌名")
+        XCTAssertEqual(query?.artist, "手填歌手", "匹配查询必须用改后的歌手记录值")
+    }
+
+    func testRematchQueriesCurrentRecordValuesInsteadOfFileTags() async {
+        let matching = WBRecordingMatching(result: nil)
+        let tags = WBTags(title: "文件歌名", artist: "文件歌手", album: "文件专辑", duration: 9)
+        let harness = await WBHarness(writer: WBWriter(), count: 1, tags: tags, matching: matching)
+        let item = wbItem(1)
+
+        let report = await harness.library.rematch(for: item.track.id)
+
+        XCTAssertNotNil(report, "无匹配时仍应返回当前对齐报告")
+        let query = await matching.receivedFacts.first
+        XCTAssertEqual(query?.title, "歌1", "手动重新匹配也必须用记录当前值")
+        XCTAssertEqual(query?.artist, "歌手")
+        XCTAssertEqual(query?.album, "专辑")
+        XCTAssertEqual(query?.duration, 3)
+        let stored = await harness.records.item(for: item.track.id)
+        XCTAssertEqual(stored?.track.title, "歌1")
     }
 }

@@ -10,6 +10,8 @@ import JZUI
 /// 颜色从白 0.45 混到当前行色；Reduce Motion 不做逐字。
 /// 交互：点击命中区只覆盖文字（含聚焦内边距），不占满整行；聚焦行显示白色低透明圆角底与行时间
 /// （`player.lyricTime.N`）；文字中心点由 preference 回传给 `LyricsList` 选居中行。
+/// 非当前行按 `focusDistance`（离视觉焦点行数）做 proximity 缩放与透明度渐变；
+/// 槽位由 `lineHeightReserve` 固定，缩放不占布局；Reduce Motion 只保留透明度对比（不缩放/不动画）。
 @MainActor
 struct LyricLineRow: View {
     let model: PlayerModel
@@ -17,6 +19,8 @@ struct LyricLineRow: View {
     let line: LyricLine
     let isCurrent: Bool
     let isFocused: Bool
+    /// 离视觉焦点行的距离（0=焦点，已按上限截断）；当前播放行保持自身样式，不参与邻行缩放。
+    let focusDistance: Int
     let lineCount: Int
     let onTap: () -> Void
 
@@ -25,6 +29,30 @@ struct LyricLineRow: View {
 
     private var l: LyricVisualTuning { tuning?.values.lyrics ?? LyricVisualTuning() }
 
+    private var proximity: Double {
+        PlayerLayout.lyricProximity(distance: focusDistance)
+    }
+
+    /// 非当前行：`lyricOtherScale` 为基线，随 proximity 向 `lyricFocusScale` 放大；Reduce Motion 不缩放。
+    private var rowScale: CGFloat {
+        guard !reduceMotion, !isCurrent else { return 1 }
+        let base = PlayerLayout.lyricOtherScale
+        let focus = PlayerLayout.lyricFocusScale
+        return base + (focus - base) * CGFloat(proximity)
+    }
+
+    /// 非当前行透明度系数：带下限的 proximity（与 `l.otherOpacity` 相乘，避免远处行过黑）。
+    private var proximityOpacity: Double {
+        guard !isCurrent else { return 1 }
+        let floor = PlayerLayout.lyricOtherOpacityFloor
+        return floor + (1 - floor) * proximity
+    }
+
+    private var rowAnimation: Animation? {
+        reduceMotion ? nil : .spring(response: MotionPolicies.lyricAdvanceResponse,
+                                     dampingFraction: MotionPolicies.lyricAdvanceDamping)
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
@@ -32,10 +60,10 @@ struct LyricLineRow: View {
                 VStack(spacing: Spacing.xs) {
                     textContent
                         .frame(minHeight: lineHeightReserve)
-                        .scaleEffect(isCurrent ? 1 : PlayerLayout.lyricOtherScale, anchor: .center)
-                        .animation(.spring(response: MotionPolicies.lyricAdvanceResponse,
-                                            dampingFraction: MotionPolicies.lyricAdvanceDamping),
-                                   value: isCurrent)
+                        .scaleEffect(rowScale, anchor: .center)
+                        .opacity(proximityOpacity)
+                        .animation(rowAnimation, value: focusDistance)
+                        .animation(rowAnimation, value: isCurrent)
                         .multilineTextAlignment(.center)
                         .background(
                             GeometryReader { geo in

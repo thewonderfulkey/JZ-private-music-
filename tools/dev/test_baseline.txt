@@ -60,4 +60,7 @@ min_adapter_tests=14
 # 心动 next 等待 provider 前先暂停、歌手胶囊曲数一次遍历；基线 1659 → 1688）。
 # M8-8（2026-12-24）seek 音频确认落点 + 旧 tick 不结算：1690 条（WSL 实测 1690 / 0 failures；
 # +2：PlaybackReducer 确认落点用音频实际值 + PlaybackEngine 音频落点≠请求目标；基线 1688 → 1690）。
-min_tests=1690
+# M8-9（2026-12-24）文件夹单入口导入 + 保存后自动匹配：1697 条（WSL 实测 1697 / 0 failures；
+# +7：文件夹导入 4（库内就地/库外暂存/混合 ownership/空目录）+ 编辑自动匹配/锁定/记录值查询 3；
+# 基线 1690 → 1697）。
+min_tests=1697

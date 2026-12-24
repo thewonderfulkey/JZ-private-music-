@@ -22,6 +22,7 @@ struct DownloadRow: View {
     private let onTap: () -> Void
     private let onCancel: () -> Void
     private let onDelete: () -> Void
+    private let onEdit: (() -> Void)?
     private let onRetry: () -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
@@ -35,6 +36,7 @@ struct DownloadRow: View {
          onTap: @escaping () -> Void,
          onCancel: @escaping () -> Void,
          onDelete: @escaping () -> Void,
+         onEdit: (() -> Void)? = nil,
          onRetry: @escaping () -> Void) {
         self.item = item
         self.isEditing = isEditing
@@ -44,6 +46,7 @@ struct DownloadRow: View {
         self.onTap = onTap
         self.onCancel = onCancel
         self.onDelete = onDelete
+        self.onEdit = onEdit
         self.onRetry = onRetry
     }
 
@@ -246,6 +249,8 @@ struct DownloadRow: View {
             .buttonStyle(.automatic) // gate-g33-ok 左滑系统按钮必须 .automatic，否则系统左滑不渲染（旧版同款）
             .accessibilityIdentifier("downloads.row.cancel")
         case .completed:
+            // 旧版 `DownloadRowSwipe.trailingOrder = [.delete, .edit]`：delete 声明在前 =
+            // 最贴右边缘，edit 在它左边。edit 仅已完成行出现。
             Button(role: .destructive) {
                 onDelete()
             } label: {
@@ -253,6 +258,14 @@ struct DownloadRow: View {
             }
             .buttonStyle(.automatic) // gate-g33-ok 左滑系统按钮必须 .automatic，否则系统左滑不渲染（旧版同款）
             .accessibilityIdentifier("downloads.row.delete")
+            if let onEdit {
+                Button(action: onEdit) {
+                    Label("歌曲信息", systemImage: "pencil")
+                }
+                .buttonStyle(.automatic) // gate-g33-ok 左滑系统按钮必须 .automatic，否则系统左滑不渲染（旧版同款）
+                .tint(Palette.secondaryText)
+                .accessibilityIdentifier("downloads.row.edit")
+            }
         case .failed:
             Button {
                 onRetry()

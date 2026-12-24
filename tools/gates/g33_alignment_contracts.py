@@ -5,7 +5,7 @@
   ① 行高/短平台名/心形尺寸/整行反馈/封面槽又分叉（两套 SongRow、条件隐藏封面、22pt 心形）；
   ② 首页最新单曲/榜单模块/计数又回旧实现（叠放头像、46 槽、可见序号、countText）；
   ③ 搜索又变成“无联想/历史大格子/提交收键盘失效/状态行报合并去重”；
-  ④ 导入又回 `.fileImporter` / 选择器又改 asCopy:false（iOS 27.2.1 真机 didPick 不回调）/ 库外不先暂存或 move 源文件 / 把 ape·ogg 当可播；
+  ④ 导入又回 `.fileImporter` / 又回 App 内歌曲列表或文件多选 / 库外不先暂存或 move 源文件 / 把 ape·ogg 当可播；
   ⑤ 封面又绕开 `TrackArtwork`/`CoverResolver`，或在 Cover 里自建身份/网络/缓存；
   ⑥ 歌单导入在 Feature/Network 里摸文件/造引擎/写第二份存储（唯一写入口是 `PlaylistImportEngine`）；
   ⑦ 又带回旧架构的 `MyPlaylistStore`/`CoverImageCache` 等第二真值源。
@@ -22,19 +22,23 @@
      `RowButton` 必须提供 `struct JZRowShell`。
   R2 首页模块/计数：DiscoverCards 必须有 `DiscoverHomeAvatarHeader`/`TrackArtwork(`/`RowLayoutPolicy.moduleArtworkSide`，
      不得再写 `if let cover = track.coverURL` 的条件封面；DiscoverHomeSections 必须有 `case .myPlaylists`、
-     `DiscoverHomeAvatarHeader` 与榜单行 `JZRowShell(`（整行亮带，不得回 `.buttonStyle(.jzPress)`）；
+     `DiscoverHomeAvatarHeader`；榜单组件 `DiscoverHomeChartSection` 内必须走 `JZRowShell(`（整行亮带，
+     不得回 `.buttonStyle(.jzPress)`），而同一文件里的歌手/最近播放/最新单曲/歌单广场等**卡片**统一用
+     `.jzPress`（2026-12-24 老板要求全局点击效果；不再有 `jzPressSubtle` 第二套）；
      DiscoverBilibiliSection 同样必须走 `JZRowShell(` 且不得回 `.buttonStyle(.jzPress)`；DiscoverListScaffold 必须保留
      `usesVisibleOrdinalRanks`/`countText`/`showsPlatformChip` 三个参数。
   R3 搜索：SearchHistoryChips 必须走 `FlowLayout(`，不得用 `LazyVGrid`；SearchHeader 提交必须收键盘
      （`focused.wrappedValue = false` 且 `= true` 最多 1 处=清空按钮）；SearchModel 必须有 `showsSuggestions`，
      不得残留「合并 / 去重 / static func shortName」；SearchEngine 必须用 `SearchSuggestionPolicy.shouldSuggest`
      并带 `artistLine:`；SearchStatusLine 必须用 `PlatformText.shortName`，不得出现「合并」「去重」。
-  R4 导入：ImportSheet 不得含 `.fileImporter`（代码），必须调 `pickFiles` 与 App 内认领
-     （`appFolderFiles`/`importFromAppFolder`）；DocumentPickerLive 必须 `UIDocumentPickerViewController` +
-     `asCopy: true` + 多选（2026-12-23 真机 iOS 27.2.1：asCopy:false 选 1 首也不回调 didPick；选择器只服务库外文件，
-     App 内全部歌曲走「App 内已有音乐」全选认领，不截断）；
-     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与 staging，且选择器/asCopy 返回的 URL
-     只许 `copyItem`（绝不 move/删来源：asCopy:true 的临时副本由系统回收、不依赖其生命周期；App 内文件不经过 picker）；
+  R4 导入（2026-12-24 改为文件夹单入口）：ImportSheet 不得含 `.fileImporter`（代码），必须调 `pickFolder`
+     且不得再出现 `appFolderFiles`/`importFromAppFolder`/`loadAppFolder`/旧 `import.folder.*` 列表
+     （老板要求：只按用户指定的一个目录导入，不再展示 App 内歌曲）；
+     DocumentPickerLive 必须 `UIDocumentPickerViewController` + `[.folder]` + `asCopy: false` + 单选
+     （文件夹走就地 security scope，递归展开与库内/库外归属由 acquire 统一处理）；
+     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource`、staging、`copyItem` 与 `extraDirectory`，
+     且选择器/文件夹来源只许 `copyItem`（绝不 move/删来源）；新增 `LocalImportSourceLive+Folder.swift` 必须有
+     `containingLibraryRoot`/`enumerator(`/`isDirectory` 与 `.inPlace`/`.externalStaged` 两种归属；
      ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
      LocalLibraryPolicies 必须 `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
      DownloadRow 必须走 `SongRow(` + `footer:`（2026-12-24 老板拍板，行统一为全局 SongRow）；
@@ -65,7 +69,7 @@
   R10 点击反馈统一：`JZFeatures/**` 与 `JZUI/**`（白名单文件除外）不得出现 `.buttonStyle(.plain)`
      （会盖掉根层 `.jzPress`，点下去无动画），也不得出现 `.buttonStyle(.bordered)`/`.buttonStyle(.automatic)`
      （系统样式与全局 `.press` 不一致）；行用 `JZRowShell`/`JZRowButton`（整行亮带），
-     按钮/卡片用 `.jzPress`/`.jzPressSubtle`/`.jzPrimaryButton`/`.jzDangerButton`。
+     按钮/卡片用 `.jzPress`/`.jzPrimaryButton`/`.jzDangerButton`（2026-12-24 起删除 jzPressSubtle 第二套按压参数）。
      白名单文件（仅放行 `.plain`）：`JZUI/RowButton.swift`（行壳内部用 .plain 承载亮带）、
      `JZFeatures/Player/LyricLineRow.swift`（歌词文字命中区自带聚焦高亮）、
      `JZFeatures/Player/PlayerTuningOverlay.swift`（仅调参面板，正式包不编译）。
@@ -288,6 +292,25 @@ def _check_rows(c: Ctx) -> None:
         c.forbid(quick, (r"Typography\.title\b",), message="播放页心形字号必须走 favoriteSize=20")
 
 
+def _type_block(code: str, name: str) -> str | None:
+    """在去注释/去字符串的代码里取一个类型声明的花括号块（用于把契约收窄到具体组件）。"""
+    match = re.search(rf"\b(?:struct|class|actor|enum|extension)\s+{re.escape(name)}\b", code)
+    if match is None:
+        return None
+    start = code.find("{", match.end())
+    if start < 0:
+        return None
+    depth = 0
+    for index in range(start, len(code)):
+        if code[index] == "{":
+            depth += 1
+        elif code[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return code[start:index + 1]
+    return None
+
+
 def _check_home(c: Ctx) -> None:
     cards = f"{FEATURES}/Discover/Home/DiscoverCards.swift"
     raw = c.need(cards, "DiscoverHomeAvatarHeader", "TrackArtwork(", "RowLayoutPolicy.moduleArtworkSide")
@@ -296,9 +319,21 @@ def _check_home(c: Ctx) -> None:
                          r"if\s+let\s+cover\s*=\s*track\.cover"),
                  message="模块行封面不得再条件隐藏（固定 46 槽，无图也占位）")
     sections = f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift"
-    c.need(sections, "case .myPlaylists", "DiscoverHomeAvatarHeader", "JZRowShell(")
-    c.forbid(sections, (r"\.buttonStyle\(\.jzPress\)",),
-             message="首页榜单歌曲行必须走 JZRowShell 整行亮带（不得回 jzPress 缩放/压暗）")
+    sections_raw = c.need(sections, "case .myPlaylists", "DiscoverHomeAvatarHeader")
+    if sections_raw is not None:
+        chart = _type_block(_code(sections_raw), "DiscoverHomeChartSection")
+        if chart is None:
+            c.bad(sections, "首页榜单组件 DiscoverHomeChartSection 缺失（必须用 JZRowShell 整行亮带）")
+        else:
+            if "JZRowShell(" not in chart:
+                c.bad(sections, "首页榜单歌曲行必须走 JZRowShell 整行亮带（不得自绘行/回缩放）",
+                      "DiscoverHomeChartSection", sections_raw)
+            if re.search(r"\.buttonStyle\(\.jzPress\)", chart):
+                c.bad(sections, "首页榜单歌曲行必须走 JZRowShell 整行亮带（不得回 jzPress 缩放/压暗）",
+                      "DiscoverHomeChartSection", sections_raw)
+            if re.search(r"\.jzPressSubtle\b", _code(sections_raw)):
+                c.bad(sections, "首页卡片不得回 jzPressSubtle（点击效果统一为全局 jzPress）",
+                      "DiscoverHomeChartSection", sections_raw)
     bili = f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift"
     c.need(bili, "JZRowShell(")
     c.forbid(bili, (r"\.buttonStyle\(\.jzPress\)",),
@@ -338,24 +373,33 @@ def _check_search(c: Ctx) -> None:
 
 def _check_import(c: Ctx) -> None:
     sheet = f"{FEATURES}/Download/ImportSheet.swift"
-    raw = c.need(sheet, "pickFiles", "appFolderFiles", "importFromAppFolder")
+    raw = c.need(sheet, "pickFolder", "import.section.folder", "import.pickFolder")
     if raw:
-        c.forbid(sheet, (r"\.fileImporter\b", r"UIDocumentPickerViewController"),
-                 message="导入选择器必须经 FilePicking/UIKit（.fileImporter 真机无回调；Feature 层不直接 UIKit）")
+        c.forbid(sheet, (r"\.fileImporter\b", r"UIDocumentPickerViewController",
+                         r"appFolderFiles", r"importFromAppFolder", r"loadAppFolder",
+                         r"import\.folder\."),
+                 message="导入只保留一个文件夹入口；不得回 App 内歌曲列表/多选文件（2026-12-24 老板要求）")
     picker = f"{PLATFORM}/DocumentPickerLive.swift"
-    p_raw = c.need(picker, "UIDocumentPickerViewController", "asCopy: true", "allowsMultipleSelection = true")
+    p_raw = c.need(picker, "UIDocumentPickerViewController", "[.folder]", "asCopy: false",
+                   "allowsMultipleSelection = false")
     if p_raw:
-        c.forbid(picker, (r"asCopy:\s*false",),
-                 message="选择器必须 asCopy: true（真机 iOS 27.2.1：asCopy:false 的 didPick 不回调；返回的系统临时副本由 App 复制进 staging，库内文件走 App 内列表）")
+        c.forbid(picker, (r"allowsMultipleSelection\s*=\s*true", r"audioContentTypes",
+                          r"asCopy:\s*true"),
+                 message="文件夹选择器必须单选 + 就地 security scope（asCopy:false），不得回多选音频文件")
     live = f"{PLATFORM}/LocalLibraryLive.swift"
     c.need(live, "startAccessingSecurityScopedResource", "stagingDirectory", "acquire(",
-           "copyItem(at: url")
+           "copyItem(at: url", "extraDirectory")
     c.forbid(live, (r"moveItem\(at:\s*url",),
-             message="pick/asCopy 返回的来源只许复制，绝不 move/删除（asCopy:true 临时副本由系统回收，不依赖生命周期；App 内文件走 App 内列表）")
+             message="选择器/文件夹来源只许复制，绝不 move/删除（原文件由系统/用户持有，不依赖其生命周期）")
+    folder = f"{PLATFORM}/LocalImportSourceLive+Folder.swift"
+    c.need(folder, "containingLibraryRoot", "enumerator(", "isDirectory",
+           ".inPlace", ".externalStaged")
     engine_files = c.files((f"{DOMAIN}/LocalLibrary",))
     engine_code = "\n".join(_code(c.raw(rel) or "") for rel in engine_files if "ImportEngine" in rel)
     if "source.acquire(" not in engine_code:
         c.bad(f"{DOMAIN}/LocalLibrary/ImportEngine.swift", "必须经 `source.acquire(` 先抢进 staging（先抢后解析）")
+    if "extraDirectory:" not in engine_code:
+        c.bad(f"{DOMAIN}/LocalLibrary/ImportEngine.swift", "acquire 必须收自定义保存位置（extraDirectory）")
     if "commitNew(" not in engine_code:
         c.bad(f"{DOMAIN}/LocalLibrary/ImportEngine.swift", "落目的文件必须走 `commitNew(`（同名换唯一名，不覆盖）")
     policies = f"{CORE}/Policies/LocalLibraryPolicies.swift"
@@ -364,7 +408,10 @@ def _check_import(c: Ctx) -> None:
         c.forbid(policies, (r'"ape"\s*:', r'"ogg"\s*:'), raw_strings=True,
                  message="supportedExtensions 不得把 ape/ogg 映射成可播容器（iOS 无解码器，按旧版拒绝）")
     row = f"{FEATURES}/Download/DownloadRow.swift"
-    c.need(row, "SongRow(", "footer:")
+    drow = c.need(row, "SongRow(", "footer:", ".swipeActions(edge: .trailing")
+    if drow:
+        c.forbid(row, (r"\.swipeActions\(edge:\s*\.leading",),
+                 message="下载行只允许左滑（trailing），删除在右侧；不得出现 leading 右滑按钮")
     screen = f"{FEATURES}/Download/DownloadsScreen.swift"
     c.need(screen, "downloads.empty.import", "ImportSheet(")
 

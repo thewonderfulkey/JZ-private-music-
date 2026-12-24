@@ -290,7 +290,7 @@ public struct PlaylistSquareScreen: View {
         } label: {
             PlaylistSquareCard(item: item)
         }
-        .buttonStyle(.jzPressSubtle)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(PlaylistSquareCard.accessibilityLabel(for: item))
         .accessibilityIdentifier("discover.square.card")
     }
@@ -364,7 +364,7 @@ public struct PlaylistSquareScreen: View {
         } label: {
             NeteasePlaylistGridCard(item: item)
         }
-        .buttonStyle(.jzPressSubtle)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(NeteasePlaylistGridCard.accessibilityLabel(for: item))
         .accessibilityIdentifier("discover.square.netease.card")
     }

@@ -73,6 +73,24 @@ public struct MetadataEditorScreen: View {
         .onChange(of: photoItem) { _, next in
             Task { await loadCover(next) }
         }
+        .overlay {
+            if isSaving {
+                VStack(spacing: Spacing.s) {
+                    ProgressView()
+                    Text("正在保存并匹配…")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityIdentifier("editor.saving")
+                }
+                .padding(Spacing.l)
+                .background(Palette.surface)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                        .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
+                )
+            }
+        }
     }
 
     // MARK: - 手填字段
@@ -304,11 +322,14 @@ public struct MetadataEditorScreen: View {
     }
 
     private func save() async {
-        guard canSave else { return }
+        guard canSave, !isSaving else { return }
         isSaving = true
+        // `edit` 在 Domain 侧保存后自动匹配缺失信息（锁定字段不被覆盖），这里不另写一套匹配。
         await model.edit(trackID: track.id, title: title, artist: artist, album: album,
                          lyrics: lyrics.isEmpty ? nil : lyrics, cover: coverData)
         isSaving = false
+        model.endEditing(track.id)
+        onClose()
     }
 }
 

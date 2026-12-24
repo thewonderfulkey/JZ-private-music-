@@ -15,7 +15,8 @@ public final class LocalLibraryModel {
     public private(set) var importProgress: ImportProgress?
     public private(set) var lastImportReport: ImportReport?
     public private(set) var isImporting = false
-    public private(set) var appFolderFiles: [LocalImportCandidate] = []
+    /// 最近一次选中的文件夹名（只展示；不在视图里读文件系统）。
+    public private(set) var selectedFolderName: String?
 
     // MARK: - 编辑 / 对齐
 
@@ -74,23 +75,20 @@ public final class LocalLibraryModel {
 
     // MARK: - 导入
 
-    /// App 内可认领的音频候选（空 = App 里还没有可认领的歌）。
-    public func loadAppFolder() async {
-        appFolderFiles = await service.appFolderAudioFiles()
-    }
-
-    /// 系统文件选择器（唯一外部获取路径）：由 Platform 的 UIKit `asCopy:true` 适配器呈现（系统先复制一份临时副本）。
-    /// 取消不报错；失败给 `LocalImportCopy` 文案；成功把临时副本 URL 交给导入引擎统一分类（库外逐首暂存；库内就地分支只由 App 内列表进入）。
-    public func pickFiles() async {
+    /// 系统文件夹选择器（唯一导入入口）：由 Platform 的 UIKit `forOpeningContentTypes: [.folder]` 适配器呈现。
+    /// 取消不报错；失败给 `LocalImportCopy` 文案；选中后立即把文件夹 URL 交给导入引擎
+    /// （递归展开整个目录：库内就地认领、库外逐首暂存，一次处理全部，不截断）。
+    public func pickFolder() async {
         guard !isRunning else {
             alertText = LocalImportCopy.busyMessage
             return
         }
         alertText = nil
-        let outcome = await service.pickFiles()
+        let outcome = await service.pickFolder()
         switch outcome {
         case .picked(let urls):
-            guard !urls.isEmpty else { return }
+            guard let folder = urls.first else { return }
+            selectedFolderName = folder.lastPathComponent
             await importFiles(urls)
         case .cancelled:
             break
@@ -99,19 +97,11 @@ public final class LocalLibraryModel {
         }
     }
 
-    /// 选择器 URL 导入（库内就地认领、库外先暂存再解析；一次处理全部，不截断）。
+    /// 选中的文件夹 URL 导入（目录递归展开，库内就地认领、库外先暂存再解析；一次处理全部）。
     public func importFiles(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
         await runImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count)) {
             await self.service.importFiles(urls)
-        }
-    }
-
-    /// App 内已有文件就地认领（不复制、不改名、不删源；只登记未认领）。
-    public func importFromAppFolder(_ candidates: [LocalImportCandidate]) async {
-        guard !candidates.isEmpty else { return }
-        await runImport(initial: ImportProgress(phase: .importing, finished: 0, total: candidates.count)) {
-            await self.service.claimAppFolderFiles(candidates)
         }
     }
 
@@ -138,7 +128,6 @@ public final class LocalLibraryModel {
         isImporting = false
         isRunning = false
         cancelRequested = false
-        appFolderFiles = await service.appFolderAudioFiles()
         await refreshCompletion()
     }
 

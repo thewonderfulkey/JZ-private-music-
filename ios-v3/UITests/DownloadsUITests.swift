@@ -60,7 +60,7 @@ final class DownloadsUITests: XCTestCase {
         let cta = emptyApp.buttons["downloads.empty.import"]
         XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
         cta.tap()
-        XCTAssertTrue(emptyApp.buttons["import.pickFile"].waitForExistence(timeout: 10),
+        XCTAssertTrue(emptyApp.buttons["import.pickFolder"].waitForExistence(timeout: 10),
                       "点空态 CTA 没有打开导入弹层")
         emptyApp.buttons["import.close"].tap()
         XCTAssertTrue(emptyApp.buttons["downloads.empty.import"].waitForExistence(timeout: 8),
@@ -74,12 +74,12 @@ final class DownloadsUITests: XCTestCase {
         let entry = app.buttons["downloads.importEntry"]
         XCTAssertTrue(entry.waitForExistence(timeout: 10), "非空下载页没有可见「导入」入口")
         entry.tap()
-        XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
+        XCTAssertTrue(element("import.section.folder").waitForExistence(timeout: 10),
                       "点「导入」没有打开导入弹层")
-        XCTAssertTrue(app.buttons["import.pickFile"].waitForExistence(timeout: 5),
-                      "导入弹层没有「选择文件」")
-        XCTAssertFalse(app.buttons["import.folder.import"].exists,
-                       "未勾选时不应出现「认领所选」按钮")
+        XCTAssertTrue(app.buttons["import.pickFolder"].waitForExistence(timeout: 5),
+                      "导入弹层没有「选择文件夹」")
+        XCTAssertFalse(element("import.folder.row").exists,
+                       "导入弹层不得再显示 App 内歌曲列表")
         app.buttons["import.close"].tap()
         XCTAssertTrue(waitUntil(timeout: 10) { !element("import.close").exists },
                       "导入弹层没有关闭")
@@ -159,8 +159,59 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(rowGone("downloads.row", containing: "稻香"), "稻香没删掉")
     }
 
-    // MARK: - 未解决清单
+    // MARK: - 未解决清单（仅后端；前端不再显示入口）
 
+    func testDownloadsHasNoUnresolvedEntry() {
+        openDownloads()
+        XCTAssertTrue(element("downloads.search").waitForExistence(timeout: 10), "下载页没有搜索框")
+        XCTAssertFalse(element("downloads.unresolved").exists,
+                       "未解决清单入口只留给后端，前端不应显示")
+    }
+
+    // MARK: - 批量编辑：全选当前可见行（可全选删除）
+
+    func testEditModeSelectAllSelectsVisibleRows() {
+        openDownloads()
+        let edit = app.buttons["downloads.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 10), "没有编辑入口")
+        edit.tap()
+        let target = revealRow("晴天")
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "编辑态没有晴天行")
+
+        let selectAll = element("downloads.selectAll")
+        XCTAssertTrue(selectAll.waitForExistence(timeout: 5), "编辑态没有全选按钮")
+        selectAll.tap()
+
+        let count = element("downloads.selectedCount")
+        XCTAssertTrue(count.waitForExistence(timeout: 5), "没有已选计数")
+        XCTAssertTrue(waitUntil(timeout: 5) { count.label != "已选 0 首" },
+                      "点全选后已选计数仍为 0：\(count.label)")
+        XCTAssertTrue(element("downloads.deleteSelected").isEnabled, "全选后删除按钮不可用")
+
+        selectAll.tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { count.label == "已选 0 首" },
+                      "取消全选后仍有选中：\(count.label)")
+        edit.tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { !element("downloads.selectAll").exists },
+                      "退出编辑态后全选按钮仍在")
+    }
+
+    // MARK: - 左滑：编辑在删除左边
+
+    func testSwipeEditSitsLeftOfDelete() {
+        openDownloads()
+        let target = revealRow("温柔")
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "没有温柔行")
+        target.swipeLeft()
+        let edit = element("downloads.row.edit")
+        let delete = element("downloads.row.delete")
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "左滑没有歌曲信息按钮")
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "左滑没有删除按钮")
+        XCTAssertLessThan(edit.frame.midX, delete.frame.midX,
+                          "歌曲信息应在删除按钮左边")
+        XCTAssertGreaterThan(delete.frame.midX, app.frame.midX,
+                             "删除按钮必须在右侧")
+    }
 
     // MARK: - 播放页下载入口 = 同一面板
 

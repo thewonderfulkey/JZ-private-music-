@@ -22,10 +22,6 @@ public struct JZPressButtonStyle: ButtonStyle {
 public extension ButtonStyle where Self == JZPressButtonStyle {
     /// 普通按钮/卡片/图标按钮：缩放 0.95 + 压暗 0.78。
     static var jzPress: JZPressButtonStyle { JZPressButtonStyle() }
-    /// 轻按：卡片/行内小按钮（0.985 / 0.92）。
-    static var jzPressSubtle: JZPressButtonStyle {
-        JZPressButtonStyle(scale: PressTiming.pressSubtleScale, dim: PressTiming.pressSubtleDim)
-    }
 }
 
 private struct JZPressSurface<Content: View>: View {

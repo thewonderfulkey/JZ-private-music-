@@ -18,8 +18,6 @@ public enum PressTiming {
     public static var washSettled: Double { washExpand + 0.04 }
     public static let pressScale: Double = 0.95
     public static let pressDim: Double = 0.78
-    public static let pressSubtleScale: Double = 0.985
-    public static let pressSubtleDim: Double = 0.92
     public static let tabPressScale: Double = 0.93
     public static let tabPressDim: Double = 0.70
 

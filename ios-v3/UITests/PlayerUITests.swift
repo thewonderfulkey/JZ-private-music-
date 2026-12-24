@@ -105,6 +105,28 @@ final class PlayerUITests: XCTestCase {
 
     // MARK: - P7 余项：双击歌词头部/空白回封面（旧版 NowPlayingView.lyricsStage）
 
+    /// 歌词空白处单击不退出（不误触）；同一空白点双击才回封面。
+    func testLyricsBlankSingleTapStaysAndDoubleTapReturnsToCover() {
+        openPlayer()
+        enterLyrics()
+
+        // 左侧空白边缘（x=0.05 落在歌词水平内边距 24pt 内）：避开居中的歌词文字/行命中区、
+        // 顶部 meta/偏移行与底部进度/控制区。
+        let blank = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.45))
+        blank.tap()
+        settle()
+        XCTAssertTrue(element("player.lyrics").waitForExistence(timeout: 3),
+                      "歌词空白单击后不该退出歌词")
+        XCTAssertFalse(element("player.cover").exists,
+                       "歌词空白单击后不该回封面")
+
+        blank.doubleTap()
+        XCTAssertTrue(element("player.cover").waitForExistence(timeout: 8),
+                      "歌词空白双击后没有回到封面")
+        XCTAssertTrue(waitForDisappear("player.lyrics", timeout: 8),
+                      "歌词空白双击后歌词面板没有消失")
+    }
+
 
 
 

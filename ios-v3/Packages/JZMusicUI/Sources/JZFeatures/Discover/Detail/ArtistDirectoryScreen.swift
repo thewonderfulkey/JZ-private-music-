@@ -166,7 +166,7 @@ public struct ArtistDirectoryScreen: View {
         } label: {
             ArtistDirectoryCard(artist: artist)
         }
-        .buttonStyle(.jzPressSubtle)
+        .buttonStyle(.jzPress)
         .accessibilityLabel(ArtistDirectoryCard.accessibilityLabel(for: artist))
         .accessibilityIdentifier("discover.artists.card")
     }

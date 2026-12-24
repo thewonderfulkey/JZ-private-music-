@@ -65,6 +65,12 @@ enum PlayerLayout {
     static let lyricFadeEnd: CGFloat = 0.50
     /// 非当前行视觉缩排比例（基准行高槽位按当前行字号预留）。
     static let lyricOtherScale: CGFloat = 0.94
+    /// 手动浏览时离中心最近的非当前行的视觉放大上限（当前播放行保持 1.0）。
+    static let lyricFocusScale: CGFloat = 1.04
+    /// 邻行视觉焦点距离上限：达到后统一按最远档，避免远处行继续变小/变淡。
+    static let lyricFocusDistanceCap: Int = 3
+    /// 非当前行透明度下限占比：`otherOpacity × (floor + (1-floor) × proximity)`，防止远处行过黑。
+    static let lyricOtherOpacityFloor: Double = 0.45
     /// 行高槽位 = 当前行字号 × 该系数（覆盖字体行高，避免换行时行高跳动）。
     static let lyricLineHeightFactor: CGFloat = 1.25
     static let lyricMinVerticalPad: CGFloat = 80
@@ -77,6 +83,16 @@ enum PlayerLayout {
 
     // 事实胶囊：实测码率 ≥ 296 kbps 记「320k 档」（与旧版口径一致）
     static let highBitrateKbps: Int64 = 296
+
+    /// 歌词行距视觉焦点的档位可见度：0=焦点 / 1=相邻 / 2=隔行 / ≥3=更远。
+    static func lyricProximity(distance: Int) -> Double {
+        switch distance {
+        case 0: return 1.0
+        case 1: return 0.65
+        case 2: return 0.35
+        default: return 0.10
+        }
+    }
 
     static func coverSide(width: CGFloat, height: CGFloat, maxSide: Double) -> CGFloat {
         let byWidth = width - coverWidthInset

@@ -240,6 +240,7 @@ struct DownloadHeader: View {
             .clipShape(Capsule())
             .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
         }
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier("downloads.artistFilter")
     }
 }
@@ -247,37 +248,22 @@ struct DownloadHeader: View {
 /// 下载页搜索抽屉（旧版 `.searchable(placement: .navigationBarDrawer(displayMode: .always))`
 /// 的位置）：固定在导航栏下方、列表头部之上；页头随列表滚走时搜索仍可用。
 /// 搜索框用自定义 TextField 保留 `downloads.search` 标识（系统 `.searchable` 无法挂该标识，
-/// 既有导入/下载 UI 判据按标识定位）。与「未解决」入口同行。
+/// 既有导入/下载 UI 判据按标识定位）。
 struct DownloadSearchRow: View {
     @Bindable private var model: DownloadModel
     /// 搜索框焦点由下载页持有：聚焦时列表页头（96 卡/路径/歌手条）折叠，键盘弹起后结果不被页头挤出屏幕。
     private let focus: FocusState<Bool>.Binding
-    private let onUnresolved: () -> Void
 
-    init(model: DownloadModel, focus: FocusState<Bool>.Binding,
-         onUnresolved: @escaping () -> Void) {
+    init(model: DownloadModel, focus: FocusState<Bool>.Binding) {
         self.model = model
         self.focus = focus
-        self.onUnresolved = onUnresolved
     }
 
     var body: some View {
-        HStack(spacing: Spacing.s) {
-            searchField
-            DownloadChipButton(title: unresolvedTitle,
-                               symbol: "exclamationmark.bubble",
-                               identifier: "downloads.unresolved",
-                               action: onUnresolved)
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.background)
-    }
-
-    private var unresolvedTitle: String {
-        let title = FailureCopy.downloadUnresolved
-        guard model.unresolvedCount > 0 else { return title }
-        return title + " " + String(model.unresolvedCount)
+        searchField
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .background(Palette.background)
     }
 
     private var searchField: some View {
@@ -302,7 +288,7 @@ struct DownloadSearchRow: View {
     }
 }
 
-/// 下载页胶囊按钮（播放全部 / 随机 / 未解决同款；`.jzPress` 反馈）。
+/// 下载页胶囊按钮（播放全部 / 随机同款；`.jzPress` 反馈）。
 private struct DownloadChipButton: View {
     let title: String
     let symbol: String

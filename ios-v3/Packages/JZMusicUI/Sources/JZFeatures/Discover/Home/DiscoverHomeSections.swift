@@ -107,7 +107,7 @@ struct DiscoverHomeArtistsSection: View {
                         } label: {
                             DiscoverHomeArtistCard(artist: artist)
                         }
-                        .buttonStyle(.jzPressSubtle)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("discover.artist.card")
                         .accessibilityLabel("\(artist.name)，\(DiscoverCopy.shortCount(artist.fans))粉丝")
                     }
@@ -151,7 +151,7 @@ struct DiscoverHomeRecentSection: View {
                         } label: {
                             DiscoverHomeRecentCard(track: track)
                         }
-                        .buttonStyle(.jzPressSubtle)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("discover.recent.card")
                         .accessibilityLabel("\(track.title)，\(track.artistLine)")
                     }
@@ -204,7 +204,7 @@ struct DiscoverHomeNewReleasesSection: View {
                         } label: {
                             DiscoverHomeNewReleaseCard(release: release)
                         }
-                        .buttonStyle(.jzPressSubtle)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("discover.new.card")
                         .accessibilityLabel(
                             "\(DiscoverCopy.newBadge)，\(release.track.title)，\(release.track.artistLine)"
@@ -326,7 +326,7 @@ struct DiscoverHomePlaylistSquareSection: View {
                         } label: {
                             DiscoverHomeSquareCard(summary: summary)
                         }
-                        .buttonStyle(.jzPressSubtle)
+                        .buttonStyle(.jzPress)
                         .accessibilityIdentifier("discover.square.card")
                         .accessibilityLabel(
                             "\(summary.name)，\(summary.songCount) 首，\(DiscoverCopy.shortCount(summary.playCount))播放"
