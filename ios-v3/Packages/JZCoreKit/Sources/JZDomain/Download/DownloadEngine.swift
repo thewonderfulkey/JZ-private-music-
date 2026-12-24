@@ -134,6 +134,10 @@ public actor DownloadEngine: DownloadServing {
         if let path = item.localPath {
             await files.remove(at: path)
         }
+        if let fileName = item.fileName {
+            await files.remove(at: LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName))
+            await files.remove(at: LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: fileName))
+        }
         removeRecord(id)
     }
 

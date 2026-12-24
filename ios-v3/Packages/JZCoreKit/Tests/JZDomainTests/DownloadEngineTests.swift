@@ -71,6 +71,34 @@ final class DownloadEngineTests: XCTestCase {
         XCTAssertEqual(notified.count, 1, "完成必须发一次通知")
     }
 
+    func testDeleteRemovesAudioAndSidecars() async {
+        let (engine, transport, files, _, _) = makeEngine(stream: FakeQualityStream(audio: resolvedAudio()))
+        guard case .queued(let id) = await engine.enqueue(downloadSong(), quality: .standard) else {
+            return XCTFail("应入队")
+        }
+        await finishTransfer(engine, transport, files, id: id)
+        _ = await DownloadTestSupport.waitStatus(engine, id, .completed)
+        guard let item = await engine.items().first(where: { $0.id == id }),
+              let fileName = item.fileName, let audioPath = item.localPath else {
+            return XCTFail("完成后应有文件名和路径")
+        }
+        let coverPath = LocalLibraryPolicies.Writeback.coverSidecarPath(forFileName: fileName)
+        let lyricsPath = LocalLibraryPolicies.Writeback.lyricsSidecarPath(forFileName: fileName)
+        await files.put(Data("cover".utf8), at: coverPath)
+        await files.put(Data("lyric".utf8), at: lyricsPath)
+
+        await engine.delete(id)
+        let audio = await files.data(at: audioPath)
+        let cover = await files.data(at: coverPath)
+        let lyrics = await files.data(at: lyricsPath)
+        let items = await engine.items()
+
+        XCTAssertNil(audio)
+        XCTAssertNil(cover, "删除歌曲必须同时清理封面旁车")
+        XCTAssertNil(lyrics, "删除歌曲必须同时清理歌词旁车")
+        XCTAssertTrue(items.isEmpty)
+    }
+
     func testLowerQualityWaitsForUserConfirmation() async {
         let stream = FakeQualityStream(audio: resolvedAudio(kbps: 96, container: .m4a))
         let (engine, transport, _, _, _) = makeEngine(stream: stream)

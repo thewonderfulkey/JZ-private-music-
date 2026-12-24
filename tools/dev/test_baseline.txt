@@ -68,4 +68,6 @@ min_adapter_tests=14
 # Inbox/Download_backup/690 首口径；基线 1697 → 1699）。
 # M8-9 真机发现（2026-12-25）封面读取顺序：1700 条（WSL 实测 1700 / 0 failures；
 # +1：ImportEngineTests 封面字节必须在 commitNew 移走 staging 前读取；基线 1699 → 1700）。
-min_tests=1700
+# M8-9 真机发现（2026-12-25）删除清理旁车：1701 条（WSL 实测 1701 / 0 failures；
+# +1：DownloadEngineTests.testDeleteRemovesAudioAndSidecars；基线 1700 → 1701）。
+min_tests=1701
