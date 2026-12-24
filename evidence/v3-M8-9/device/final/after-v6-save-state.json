@@ -1,0 +1,49 @@
+{
+  "label": "after-v6-save",
+  "recorded_at": "2026-12-24T18:27:35+00:00",
+  "music": {
+    "path": "/Documents/Download/Music",
+    "count": 681
+  },
+  "cover": {
+    "path": "/Documents/Download/Cover",
+    "count": 680
+  },
+  "lyrics": {
+    "path": "/Documents/Download/Lyrics",
+    "count": 662
+  },
+  "records_json": "evidence\\v3-M8-9\\device\\final\\after-v6-save-records.json",
+  "records_count": 681,
+  "records_sha256": null,
+  "titles": [
+    "断了的弦",
+    "Stuttering",
+    "最美的太阳",
+    "HEAVEN",
+    "三年二班",
+    "璀璨冒险人",
+    "Trap (陷阱)",
+    "关于思念",
+    "老人と海",
+    "연애의 조건 (恋爱的条件) (LOVE OPTIONS)",
+    "I'm In Here",
+    "怪物",
+    "在加纳共和国离婚",
+    "国王与乞丐",
+    "带我去很远地方",
+    "茉莉雨",
+    "絮咏歌",
+    "地球儀 (地球仪 (动画电影《你想活出怎样的人生》主题曲))",
+    "第一次爱的人(男声R&B)",
+    "坏女孩"
+  ],
+  "test_fixtures_in_documents": [
+    "M89 Test 1.flac",
+    "M89 Test 2.flac",
+    "M89 Test 3.flac",
+    "M89 Test 4.flac",
+    "M89 Test 5.flac",
+    "Someone Like You.flac"
+  ]
+}

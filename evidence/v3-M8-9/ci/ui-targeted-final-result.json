@@ -1,0 +1,21 @@
+{
+  "run_id": 51638979085,
+  "run_number": 12,
+  "run_attempt": 2,
+  "head": "992882c033cab2c2c5a50d97ccce339919174cc3",
+  "status": "completed",
+  "conclusion": "success",
+  "job_name": "ui-targeted（受影响子集）",
+  "job_status": "completed",
+  "job_conclusion": "success",
+  "runner": "GitHub Actions 1000002034",
+  "executed_tests": 49,
+  "failures": 0,
+  "test_succeeded": true,
+  "log": "evidence/v3-M8-9/ci/ui-targeted-final.log",
+  "plan_job_selection": "ALL (shared JZCoreKit)",
+  "test_log_tail": [
+    "Executed 49 tests, with 0 failures (0 unexpected) in 1960.300 (1960.353) seconds",
+    "** TEST SUCCEEDED **"
+  ]
+}

@@ -793,3 +793,26 @@
 | M8-7-CI 修复（013bac30） | `DownloadSearchRow` `.submitLabel(.search)` + `.onSubmit { focus = false }`（回车收键盘、页头恢复）；空库保留 `listContent` + `emptyState` 行（`screen.downloads` 始终存在）；`DownloadsUITests` 同步断言 | CI run #127（head 013bac30）simulator 150 UI / 0 失败 / 0 跳过；29 道闸 + 29 场考试（gates 58 项）+ logic 1688/0 | 自动通过（2026-12-23；`evidence/v3-M8-7/ipa-r127/README.md`） |
 
 
+
+---
+
+## M8-9 下载导入与歌词交互修复（2026-12-25，v2.5.6 build 8 / final `992882c0`）
+
+> 需求：`docs/requirements/2026-12-24-下载导入与歌词交互修复.md`；计划：`docs/dev/v3-M8-9-plan.md`；证据：`evidence/v3-M8-9/README.md` 与 `manifest.json`。
+> 代码基线 `c8d43074`；最终包 `JZ-Music-v2.5.6-992882c-r5-ios-unsigned.ipa`（SHA-256 `727B2DA2…47D219A`，audit 16/16，主二进制与 r14 不同）；`ios-v3-ipa` run #5 attempt 2、`verify-fast` #15、`ui-targeted` #12 attempt 2，全部 head `992882c0`。
+
+| FR / 项 | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| M8-9 本地歌词补接（V2/V9） | `LocalLyricsAdapter` + `SidecarLocalLyricsProvider` + `LyricsEngine` 本地绕过网络词缓存；`AppContainer+Lyrics.swift` 装配；`LyricsPane.local → 本地`；G35 + `LocalLyricsTests` 5 | `evidence/v3-M8-9/ci/local-gates-31.log`、`ci/local-logic-1706.log`；真机前后 `device/final/screenshots/v9-maria-local-lyrics.png`（60 行 · 本地，旧版无词）、`v9-local-lyrics-source.png`（38 行 · 本地）；`device/import/27-lyrics-direct.png` | 自动：31+31 闸、1706/0、14/0；真机前后通过 |
+| M8-9-V1 多选文件单入口 | G33 R4 契约 + ImportSheet 单入口 + `asCopy:true` 多选 | `evidence/v3-M8-9/device/final/screenshots/v6-import-sheet.png`、`v7-picker-importm89-folder.png`、`v7-importm89-select-all.png`、`v7-import-result.png` | 最终包通过；重型 690 证据复用 r14（导入链路未改） |
+| M8-9-V2 导入元数据/全量 | r14 3/150/690；最终包小批与本地歌词 | `evidence/v3-M8-9/device/import/36-picker-selected-690.png`、`37-after-open-690-30s.png`、`import-after-690.log`、`records-after-690.json`、`backup-after-690.json`；最终包 V6/V9 | r14 真机通过 + 最终包本地歌词通过 |
+| M8-9-V3 未解决入口 | UI 无 `downloads.unresolved`；`DownloadsUITests.testDownloadsHasNoUnresolvedEntry` | `device/final/screenshots/v3-downloads-no-unresolved.png` | 通过 |
+| M8-9-V4 只 trailing 删除 | `DownloadRow` 仅 `.swipeActions(edge:.trailing)`；G33 禁 leading；左滑顺序 delete 在右 edit 在左 | G33 闸；`device/final/screenshots/v5-left-swipe-edit-delete.png`；合成右滑未出现删除但被行识别为点击（`v4-right-swipe-old-hid-drag.png`） | 结构闸通过；真实手指右滑列为风险 |
+| M8-9-V5 编辑入口在删除左 | `.completed` trailing 内 delete 在前、edit 在后；铅笔进入 editors | `device/final/screenshots/v5-left-swipe-edit-delete.png`、`v5-metadata-editor.png`；UI `testSwipeEditSitsLeftOfDelete` | 通过 |
+| M8-9-V6 保存触发自动匹配/锁定 | `WritebackBatchTests` 7（改后值查询/锁定/保存即匹配）；最终包编辑保存 | `device/final/v6-before-record.json`、`v6-after-record.json`、screenshots/v6-*.png；`source=auto-matched, locked=["album"]`；候选为翻唱版，列风险 | 通过（候选质量风险） |
+| M8-9-V7 全选/筛选剪枝/删除旁车 | `DownloadSelectionModel` + `downloads.selectAll` + 删除清理旁车；UI 全选/多删确认 | 77 首筛选全选、切筛选 0 选择：`screenshots/v7-select-all-filtered-77.png`、`v7-filter-change-prunes-selection.png`；删测试记录 682/682/681/663 → 681/681/680/662：`after-v7-import-state.json`、`after-delete-m89-state.json`；r14 150 条删除清旁车（`device/import/17-after-delete-150.png`） | 通过 |
+| M8-9-V8 全局点击反馈 | G33 R10 无 `jzPressSubtle`，Discover 歌手/卡片/横幅等 `.jzPress` | 最终包按住歌手卡：`screenshots/v8-press-before.png`、`v8-press-during.png`、`v8-press-after.png`；`recordings/v8-click-feedback-artist2.mp4` | 通过 |
+| M8-9-V9 歌词双击退/视觉/Reduce Motion | `LyricsList` 空白单击/双击；`LyricLineRow` proximity 缩放+透明；`reduceMotion` 固定 scale 1；`PlayerUITests` | `screenshots/v9-blank-single-stays.png`、`v9-blank-double-returns.png`、`v9-maria-local-lyrics.png`、`rm-motion-on.png`、`v9-reduce-motion-lyrics.png`、`rm-restored-off.png` | 通过（Reduce Motion 动画未逐帧量测，列风险） |
+| M8-9 CI/最终包/证据/裁判 | `verify-fast` #15 + `ui-targeted` #12 + `ios-v3-ipa` #5；最终包 2.5.6 (8)；证据 README/manifest | `evidence/v3-M8-9/README.md`、`manifest.json`、`ci/`、`ipa/`、`device/final/` | 机器判据/最终包/真机通过；独立裁判 PASS（0 MUST_FIX） |
+
+**M8-9 风险/未验（已写入证据包）**：V6 匹配候选为翻唱版（标题被改写，锁定专辑保留）；V4 合成右滑被行按钮当作点击（真实手指未单验）；最终包未重跑 690 全量导入（导入链路未改，r14 复用）；V9 Reduce Motion 未逐帧量测；本地歌词只解析带时间戳 LRC（现有 662/662 全是 LRC）。

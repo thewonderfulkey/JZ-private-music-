@@ -1,0 +1,47 @@
+{
+  "files": [
+    {
+      "local": "build/m89-test/M89 Test 1.flac",
+      "remote": "Documents/ImportM89/M89 Test 1.flac",
+      "bytes": 54779,
+      "sha256": "c27e1a8dc7a46d6fd9e96dd0047a13dc4bfada5da77281870bc44ce89516f237",
+      "remote_size": 54779
+    },
+    {
+      "local": "build/m89-test/M89 Test 2.flac",
+      "remote": "Documents/ImportM89/M89 Test 2.flac",
+      "bytes": 54779,
+      "sha256": "8e48afad9c3994456de156287ba2eeb461251d3870dd8b0cf4862fcdc6eb5ee4",
+      "remote_size": 54779
+    },
+    {
+      "local": "build/m89-test/M89 Test 3.flac",
+      "remote": "Documents/ImportM89/M89 Test 3.flac",
+      "bytes": 54779,
+      "sha256": "4cb57d175e5af6abc12044b8c79f20a2726840770d841381a3dbb040785bdbb0",
+      "remote_size": 54779
+    },
+    {
+      "local": "build/m89-test/M89 Test 4.flac",
+      "remote": "Documents/ImportM89/M89 Test 4.flac",
+      "bytes": 54779,
+      "sha256": "34d63ad1495af0eb2c6e6c56245815df036ff5e68164239352803e83e982c8e8",
+      "remote_size": 54779
+    },
+    {
+      "local": "build/m89-test/M89 Test 5.flac",
+      "remote": "Documents/ImportM89/M89 Test 5.flac",
+      "bytes": 54779,
+      "sha256": "ec0e75535a971e879ac402c864ed17370d7bf1ea0384a1d722f6e5954fe2e85b",
+      "remote_size": 54779
+    },
+    {
+      "local": "build/m89-test/Someone Like You.flac",
+      "remote": "Documents/ImportM89/Someone Like You.flac",
+      "bytes": 4399743,
+      "sha256": "a7b7a70cc6f8557632960b7b3dcd890bae8cca58bdade7419c499c79ff480a5e",
+      "remote_size": 4399743
+    }
+  ],
+  "count": 6
+}

@@ -1,0 +1,58 @@
+{
+  "backendName": "",
+  "confirmedLower": false,
+  "containerRaw": "flac",
+  "createdAt": 819829452.735772,
+  "displayTrack": {
+    "album": "",
+    "artists": [
+      "Adele"
+    ],
+    "duration": 285,
+    "id": {
+      "platform": "local",
+      "raw": "Adele - Someone Like You.flac"
+    },
+    "platform": "local",
+    "title": "Someone Like You"
+  },
+  "expectedBytes": 4399743,
+  "fileDurationSec": 285,
+  "fileMissing": false,
+  "fileName": "Adele - Someone Like You.flac",
+  "fileTruth": {
+    "album": "empty",
+    "artist": "Adele",
+    "cover": "empty",
+    "hasCoverSidecar": false,
+    "hasLyricsSidecar": false,
+    "lyrics": "empty",
+    "title": "Someone Like You",
+    "unsupported": false
+  },
+  "finishedAt": 819829452.735772,
+  "id": "DF416022-628F-4C28-925C-F5BB10DBB877",
+  "localPath": "Download/Music/Adele - Someone Like You.flac",
+  "origin": "localFile",
+  "progress": 1,
+  "quality": "standard",
+  "receivedBytes": 4399743,
+  "song": {
+    "album": "",
+    "duration": 285,
+    "meta": {
+      "coverRevision": 0,
+      "coverStale": false,
+      "locked": [],
+      "score": 0,
+      "source": "local-import"
+    },
+    "name": "Someone Like You",
+    "platform": "local",
+    "platformID": "Adele - Someone Like You.flac",
+    "singer": "Adele"
+  },
+  "status": "completed",
+  "streamURL": "",
+  "totalBytes": 4399743
+}

@@ -1,0 +1,18 @@
+{
+  "removed": [
+    "Documents/ImportM89",
+    "Documents/M89 Test 1.flac",
+    "Documents/M89 Test 2.flac",
+    "Documents/M89 Test 3.flac",
+    "Documents/M89 Test 4.flac",
+    "Documents/M89 Test 5.flac",
+    "Documents/Someone Like You.flac"
+  ],
+  "failures": {},
+  "leftovers": [],
+  "checked": {
+    "Documents/Inbox": "not present",
+    "Documents/ImportStaging": "not present",
+    "Documents/Cache/ImportStaging": "not present"
+  }
+}

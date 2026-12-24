@@ -1,0 +1,22 @@
+{
+  "music": {
+    "path": "/Documents/Download/Music",
+    "count": 680
+  },
+  "cover": {
+    "path": "/Documents/Download/Cover",
+    "count": 680
+  },
+  "lyrics": {
+    "path": "/Documents/Download/Lyrics",
+    "count": 662
+  },
+  "backup": {
+    "path": "/Documents/Download_backup",
+    "count": 690,
+    "bytes": 27376735176,
+    "missing": []
+  },
+  "recorded_at": "2026-12-24T17:49:23+00:00",
+  "note": "read-only pre-install digest; Download_backup untouched"
+}
