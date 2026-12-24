@@ -232,33 +232,20 @@ extension ImportEngine {
 // MARK: - 选择器分类 / 统一批量（无数量截断）
 
 extension ImportEngine {
-    /// 选择器文件夹 URL 唯一入口：库内候选（防御性保留）就地处理；文件夹/库外 URL 交给
-    /// `LocalImportSourceing.acquire` 递归展开并按库目录口径逐首给出 ownership，
-    /// 再与 App 内认领共用 `runBatch` 的同一套处理/进度/报告；分类只认 `LocalImportSourceing`
-    /// 的库目录口径，不在引擎里写第二份路径规则。
+    /// 选择器多选文件唯一入口：所有 picker URL（含 Documents/Inbox 副本）一律交给
+    /// `LocalImportSourceing.acquire` 先抢进 staging，再与认领路径共用 `runBatch` 的处理/进度/报告。
     func performPickedImport(_ urls: [URL]) async -> ImportReport {
         let existing = await records.records()
         let base = await files.baseDirectoryURL()
-        let extra = await extraLibraryDirectory(base: base)
-        let library = await source.appFolderAudioFiles(extraDirectory: extra)
-        var inPlaceByPath: [String: LocalImportCandidate] = [:]
-        for candidate in library {
-            inPlaceByPath[canonicalPath(candidate.url)] = candidate
-        }
-        var inPlace: [LocalImportCandidate] = []
         var external: [URL] = []
         var seen = Set<String>()
         for url in urls {
             let key = canonicalPath(url)
             guard seen.insert(key).inserted else { continue }
-            if let candidate = inPlaceByPath[key] {
-                inPlace.append(candidate)
-            } else {
-                external.append(url)
-            }
+            external.append(url)
         }
-        await record("import.classify total=\(urls.count) inPlace=\(inPlace.count) external=\(external.count)")
-        return await runBatch(inPlace: inPlace, externalURLs: external, existing: existing, base: base)
+        await record("import.picked total=\(urls.count) external=\(external.count)")
+        return await runBatch(inPlace: [], externalURLs: external, existing: existing, base: base)
     }
 
     /// App 内已有音乐认领：同样一次处理全部，无数量截断。

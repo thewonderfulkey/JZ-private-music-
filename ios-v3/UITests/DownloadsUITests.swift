@@ -60,7 +60,7 @@ final class DownloadsUITests: XCTestCase {
         let cta = emptyApp.buttons["downloads.empty.import"]
         XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
         cta.tap()
-        XCTAssertTrue(emptyApp.buttons["import.pickFolder"].waitForExistence(timeout: 10),
+        XCTAssertTrue(emptyApp.buttons["import.pickFiles"].waitForExistence(timeout: 10),
                       "点空态 CTA 没有打开导入弹层")
         emptyApp.buttons["import.close"].tap()
         XCTAssertTrue(emptyApp.buttons["downloads.empty.import"].waitForExistence(timeout: 8),
@@ -74,10 +74,10 @@ final class DownloadsUITests: XCTestCase {
         let entry = app.buttons["downloads.importEntry"]
         XCTAssertTrue(entry.waitForExistence(timeout: 10), "非空下载页没有可见「导入」入口")
         entry.tap()
-        XCTAssertTrue(element("import.section.folder").waitForExistence(timeout: 10),
+        XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
                       "点「导入」没有打开导入弹层")
-        XCTAssertTrue(app.buttons["import.pickFolder"].waitForExistence(timeout: 5),
-                      "导入弹层没有「选择文件夹」")
+        XCTAssertTrue(app.buttons["import.pickFiles"].waitForExistence(timeout: 5),
+                      "导入弹层没有「选择文件」")
         XCTAssertFalse(element("import.folder.row").exists,
                        "导入弹层不得再显示 App 内歌曲列表")
         app.buttons["import.close"].tap()

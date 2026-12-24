@@ -2,7 +2,7 @@
 """G33 的考试：M8-6 对齐契约逐条红/绿。
 
 覆盖：行/心形/短名、首页模块/计数（含榜单行 JZRowShell 整行亮带）、搜索联想/历史/收键盘/状态行、
-导入文件夹单入口（[.folder] + 单选 + 库内就地/库外暂存，禁回 App 内歌曲列表）/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
+导入多选文件单入口（[.audio, .item] + asCopy:true + 多选 + 回调先抢 staging，禁回文件夹/App 内列表/Inbox 就地）/格式表、封面唯一源、歌单唯一引擎/存储/UI 边界、
 S2 主题/面包屑/强调色、点击反馈统一（R10：禁 .plain/.bordered/.automatic）、旧架构禁词、缺锚点、无 ios-v3 跳过。
 
 用法：python tools/gates/g33_alignment_contracts_test.py
@@ -80,6 +80,10 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
     enum Import {
         static let supportedExtensions: [String: String] = ["mp3": "mp3", "flac": "flac"]
         static let undecodableExtensions: Set<String> = ["ape", "ogg"]
+        static let grabBudget: TimeInterval = 40
+        static let consecutiveMissingAbort = 5
+        static func shouldStopGrabbing(elapsed: TimeInterval, consecutiveMissing: Int) -> Bool { false }
+        static func isPickerStagingCopy(_ url: URL, documentsURL: URL, temporaryURL: URL) -> Bool { false }
     }
 }
 """,
@@ -101,6 +105,23 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
     }
 }
 """,
+    f"{DOMAIN}/LocalLibrary/LocalImportModels.swift": """protocol FilePicking {
+    func pickAudioFiles() async -> FilePickOutcome
+}
+""",
+    f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift": """protocol LocalLibraryServing {
+    func pickFiles() async -> FilePickOutcome
+    func importFiles(_ urls: [URL]) async -> ImportReport
+}
+""",
+    f"{DOMAIN}/LocalLibrary/ImportEngine+FileProcessing.swift": """extension ImportEngine {
+    func performPickedImport(_ urls: [URL]) async -> ImportReport {
+        let report = await runBatch(inPlace: [], externalURLs: urls, existing: [], base: base)
+        _ = source.acquire(batch, extraDirectory: extra)
+        _ = commitNew(tempURL: a, path: b)
+    }
+}
+""",
     f"{DOMAIN}/Cover/CoverResolver.swift": """actor CoverResolver {
     let k = IdentityEngine.identityKey(x)
     let cap = CoverPolicy.maxExternalLookups
@@ -117,25 +138,26 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
 }
 """,
     f"{PLATFORM}/DocumentPickerLive.swift": """final class DocumentPickerLive {
-    let vc = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
-    let multi = allowsMultipleSelection = false
+    let vc = UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item], asCopy: true)
+    let multi = allowsMultipleSelection = true
 }
 """,
     f"{PLATFORM}/LocalLibraryLive.swift": """final class LocalLibraryLive {
     let staging = stagingDirectory
+    let temporaryURL = URL(fileURLWithPath: NSTemporaryDirectory())
     func acquire(_ urls: [URL], extraDirectory: URL?) async {
         _ = url.startAccessingSecurityScopedResource()
+        url.stopAccessingSecurityScopedResource()
         let copied = fm.copyItem(at: url, to: target)
+        let cleanup = isPickerStagingCopy(url)
+        _ = fm.removeItem(at: item.url)
     }
 }
 """,
-    f"{PLATFORM}/LocalImportSourceLive+Folder.swift": """extension LocalImportSourceLive {
-    func containingLibraryRoot() {}
+    f"{PLATFORM}/LocalImportSourceLive+Files.swift": """extension LocalImportSourceLive {
     func expand() {
-        var isDirectory: ObjCBool = false
-        let e = fm.enumerator(at: url)
-        let a = .inPlace
-        let b = .externalStaged
+        let a = .externalStaged
+        let b = .picker
     }
 }
 """,
@@ -196,9 +218,9 @@ struct DiscoverHomeChartSection<Destination: View>: View {
     f"{FEATURES}/Search/SearchHistoryChips.swift": "struct SearchHistoryChips { let f = FlowLayout() }\n",
     f"{FEATURES}/Search/SearchStatusLine.swift": "struct SearchStatusLine { let p = PlatformText.shortName }\n",
     f"{FEATURES}/Download/ImportSheet.swift": """struct ImportSheet {
-    let a = pickFolder
-    let b = "import.section.folder"
-    let c = "import.pickFolder"
+    let a = pickFiles
+    let b = "import.section.files"
+    let c = "import.pickFiles"
 }
 """,
     f"{FEATURES}/Download/DownloadRow.swift": """struct DownloadRow {
@@ -315,21 +337,41 @@ def main() -> int:
     _case("R3 SearchStatusLine 回合并/去重", lambda r: _append(r, STATUS, '\nlet s = "去重 2 条"\n'))
     _case("R3 联想丢 artistLine", lambda r: _replace(r, SENGINE, 'artistLine: ""', 'platform: .qq'))
 
-    # R4 导入（文件夹单入口）
+    # R4 导入（C 方案：多选文件 + asCopy:true 单一入口）
     _case("R4 ImportSheet 回退 .fileImporter", lambda r: _append(r, SHEET, "\nlet f = .fileImporter()\n"))
     _case("R4 ImportSheet 回退 App 内歌曲列表", lambda r: _append(r, SHEET, "\nlet bad = appFolderFiles\n"))
-    _case("R4 ImportSheet 回退旧认领入口", lambda r: _append(r, SHEET, "\nlet bad = importFromAppFolder\n"))
-    _case("R4 picker 回退多选文件", lambda r: _replace(
-        r, PICKER, "allowsMultipleSelection = false", "allowsMultipleSelection = true"))
-    _case("R4 picker 回退 asCopy:true", lambda r: _replace(r, PICKER, "asCopy: false", "asCopy: true"))
-    _case("R4 picker 丢文件夹类型", lambda r: _replace(r, PICKER, "[.folder]", "[.audio]"))
-    _case("R4 LocalLibraryLive 丢安全作用域", lambda r: _replace(r, LIVELIB, "startAccessingSecurityScopedResource()", "read()"))
+    _case("R4 ImportSheet 回退旧认领入口", lambda r: _append(r, SHEET, "\nlet bad = claimAppFolderFiles\n"))
+    _case("R4 ImportSheet 回退文件夹入口", lambda r: _append(r, SHEET, "\nlet bad = pickFolder()\n"))
+    _case("R4 ImportSheet 多出第二个文件入口", lambda r: _append(r, SHEET, '\nlet extra = "import.pickFiles"\n'))
+    _case("R4 picker 改成单选", lambda r: _replace(
+        r, PICKER, "allowsMultipleSelection = true", "allowsMultipleSelection = false"))
+    _case("R4 picker 回退 asCopy:false", lambda r: _replace(r, PICKER, "asCopy: true", "asCopy: false"))
+    _case("R4 picker 回退文件夹类型", lambda r: _replace(r, PICKER, "[.audio, .item]", "[.folder]"))
+    _case("R4 picker 丢 .item", lambda r: _replace(r, PICKER, "[.audio, .item]", "[.audio]"))
+    _case("R4 LocalLibraryLive 丢安全作用域", lambda r: _replace(
+        r, LIVELIB, "startAccessingSecurityScopedResource()", "read()"))
+    _case("R4 LocalLibraryLive 丢 stop 作用域", lambda r: _replace(
+        r, LIVELIB, "url.stopAccessingSecurityScopedResource()", "read()"))
+    _case("R4 LocalLibraryLive 攒 scope token", lambda r: _append(r, LIVELIB, "\nlet leak = scoped.append(url)\n"))
     _case("R4 LocalLibraryLive 改成 move 源文件", lambda r: _append(
         r, LIVELIB, "\nlet moved = fm.moveItem(at: url, to: target)\n"))
     _case("R4 LocalLibraryLive 不再 copy 源文件", lambda r: _replace(
         r, LIVELIB, "copyItem(at: url", "adoptItem(at: url"))
-    _case("R4 文件夹展开丢库内/库外归属", lambda r: _replace(
-        r, f"{PLATFORM}/LocalImportSourceLive+Folder.swift", "let b = .externalStaged", "let b = .inPlace"))
+    _case("R4 LocalLibraryLive 丢临时副本清理", lambda r: _replace(
+        r, LIVELIB, "isPickerStagingCopy(", "same("))
+    _case("R4 源文件展开回退 inPlace", lambda r: _replace(
+        r, f"{PLATFORM}/LocalImportSourceLive+Files.swift", "let a = .externalStaged", "let a = .inPlace"))
+    _case("R4 源文件展开回退文件夹枚举", lambda r: _append(
+        r, f"{PLATFORM}/LocalImportSourceLive+Files.swift", "\nlet e = fm.enumerator(at: url)\n"))
+    _case("R4 服务协议暴露 App 认领", lambda r: _replace(
+        r, f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift",
+        "func importFiles", "func claimAppFolderFiles(_ c: [URL]) async -> ImportReport\n    func importFiles"))
+    _case("R4 FilePicking 端口回退文件夹", lambda r: _replace(
+        r, f"{DOMAIN}/LocalLibrary/LocalImportModels.swift", "pickAudioFiles", "pickAudioFolder"))
+    _case("R4 选择器导入回退 inPlace 分类", lambda r: _replace(
+        r, f"{DOMAIN}/LocalLibrary/ImportEngine+FileProcessing.swift", "inPlace: []", "inPlace: candidates"))
+    _case("R4 抢取预算缺失", lambda r: _replace(
+        r, POLICIES, "static let grabBudget:", "static let grabWindow:"))
     _case("R4 格式表回退 ape 可播", lambda r: _append(r, POLICIES, '\nlet bad = ["ape": "ape"]\n'))
     _case("R4 DownloadRow 丢 SongRow", lambda r: _replace(
         r, DROW, "SongRow(track: t, footer: f, footerTriggersAction: true)",

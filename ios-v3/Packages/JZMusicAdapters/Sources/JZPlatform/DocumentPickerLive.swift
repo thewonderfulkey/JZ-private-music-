@@ -4,12 +4,12 @@ import UniformTypeIdentifiers
 import JZCore
 import JZDomain
 
-/// 系统文件夹选择器（`FilePicking` 唯一实现，M8-6 T4 / 文件夹导入）。
+/// 系统文件选择器（`FilePicking` 唯一实现，M8-6 T4 / 多选文件导入）。
 ///
-/// 只选一个文件夹：`UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)`，
-/// 返回的文件夹 URL 交给导入引擎（`LocalImportSourceing.acquire` 递归展开：库内就地认领、库外逐首复制进 staging）。
-/// - `asCopy: false`：文件夹走就地 security scope（由 `LocalImportSourceing.acquire` 统一开启/关闭），不复制整个文件夹；
-/// - 单选；顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
+/// `UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item], asCopy: true)`：
+/// 系统把选中的多个文件复制成 App 的 `Documents/Inbox` 或 tmp 副本，交给 `LocalImportSourceing.acquire` 先抢进 staging。
+/// - `asCopy: true`：旧版实测这台手机会回调；`asCopy:false`/`.folder` 选择器不回调，不得回退；
+/// - 多选 + 显示扩展名；顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
 /// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
 @MainActor
 public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDelegate,
@@ -24,18 +24,19 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
         super.init()
     }
 
-    public func pickAudioFolder() async -> FilePickOutcome {
+    public func pickAudioFiles() async -> FilePickOutcome {
         guard let host = Self.topViewController() else {
             await importLog.record("picker.failed no-presenter")
             return .failed(.unknown("import-picker-no-presenter"))
         }
-        let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.folder],
-                                                        asCopy: false)
-        controller.allowsMultipleSelection = false
+        let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item],
+                                                        asCopy: true)
+        controller.allowsMultipleSelection = true
+        controller.shouldShowFileExtensions = true
         controller.delegate = self
         picker = controller
         finished = false
-        await importLog.record("picker.presented types=folder")
+        await importLog.record("picker.presented types=audio,item asCopy=true multiple=true")
 
         let outcome: FilePickOutcome = await withCheckedContinuation { continuation in
             self.continuation = continuation

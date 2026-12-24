@@ -25,8 +25,8 @@ public enum LocalImportCopy {
 
     public static let screenTitle = "导入本地音乐"
     public static let close = "关闭"
-    public static let folderSectionTitle = "选择文件夹导入"
-    public static let folderButton = "选择文件夹"
+    public static let fileSectionTitle = "选择文件导入"
+    public static let fileButton = "选择文件"
     public static let cancelImport = "取消导入"
     public static let reportTitle = "导入结果"
     public static let importEntryTitle = "导入本地音乐"
@@ -36,13 +36,13 @@ public enum LocalImportCopy {
         LocalLibraryPolicies.Import.supportedExtensions.keys.sorted().joined(separator: " / ")
     }
 
-    public static var folderHint: String {
-        "从「文件」里选一个文件夹，一次导入其中全部支持的音频（\(supportedExtensionsText)）。" +
-        "不修改原文件；App 库目录内的就地导入，库外的会复制一份进来。"
+    public static var fileHint: String {
+        "从「文件」里一次选择一个或多个音频文件（\(supportedExtensionsText)）。" +
+        "系统先复制临时副本，App 再复制进自己的目录解析；不修改原文件，复制大文件时请稍等。"
     }
 
-    public static func selectedFolderLine(_ name: String) -> String {
-        "已选文件夹：\(name)"
+    public static func selectedFilesLine(_ count: Int) -> String {
+        "已选 \(count) 个文件"
     }
 
     // MARK: - 进度
@@ -230,7 +230,7 @@ public enum LocalImportCopy {
     public static let cancelledNotice = "已停止导入：已导入的保留在下载列表，没处理的可以重新选择。"
     public static let busyMessage = "正在导入中，等这一批完成再操作。"
     public static let emptyStateCTA = "导入本地音乐"
-    public static let emptyStateHint = "在播放页或搜索结果里点下载；已有本地音乐可以选择文件夹导入（不修改原文件）。"
+    public static let emptyStateHint = "在播放页或搜索结果里点下载；已有本地音乐可以选择文件导入（不修改原文件）。"
 }
 
 public extension AppFailure {

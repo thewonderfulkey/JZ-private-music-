@@ -4,12 +4,11 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 导入本地音乐（FR-LIB-001；文件夹导入）：
-/// - 唯一入口「选择文件夹导入」：UIKit `UIDocumentPicker(forOpeningContentTypes: [.folder], asCopy: false)`
+/// 导入本地音乐（FR-LIB-001；多选文件导入）：
+/// - 唯一入口「选择文件导入」：UIKit `UIDocumentPicker(forOpeningContentTypes: [.audio, .item], asCopy: true)`
 ///   由 Platform 的 `FilePicking` 呈现（本视图不用 SwiftUI `.fileImporter`）；
-///   选中后立即交给导入引擎，一次递归处理整个文件夹、不截断；
-/// - 库目录内的文件就地认领（不复制、不改名、不删源），库外的逐首复制进 staging 再解析；
-///   歌名/歌手/专辑/封面/歌词/时长由现有读标引擎识别；
+///   选中后立即交给导入引擎，一次处理选中的全部文件、不截断；
+/// - 系统返回的 Inbox/tmp 副本一律先复制进 staging 再解析；歌名/歌手/专辑/封面/歌词/时长由现有读标引擎识别；
 /// - 进度按首更新（取回 / 导入两阶段）；报告置顶分组（真因 + 下一步）；取消不报错且有明确状态。
 @MainActor
 public struct ImportSheet: View {
@@ -27,7 +26,7 @@ public struct ImportSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     progressSection
                     resultSection
-                    folderSection
+                    fileSection
                 }
                 .padding(.horizontal, Spacing.l)
                 .padding(.top, Spacing.l)
@@ -49,23 +48,23 @@ public struct ImportSheet: View {
         }
     }
 
-    // MARK: - 选择文件夹导入（唯一入口）
+    // MARK: - 选择文件导入（唯一入口）
 
-    private var folderSection: some View {
+    private var fileSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(LocalImportCopy.folderSectionTitle)
+            Text(LocalImportCopy.fileSectionTitle)
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
-                .accessibilityIdentifier("import.section.folder")
-            Text(LocalImportCopy.folderHint)
+                .accessibilityIdentifier("import.section.files")
+            Text(LocalImportCopy.fileHint)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
             Button {
-                Task { await model.pickFolder() }
+                Task { await model.pickFiles() }
             } label: {
                 HStack(spacing: Spacing.xs) {
-                    Image(systemName: "folder.badge.plus")
-                    Text(LocalImportCopy.folderButton)
+                    Image(systemName: "doc.badge.plus")
+                    Text(LocalImportCopy.fileButton)
                 }
                 .font(Typography.body)
                 .foregroundStyle(Palette.surface)
@@ -77,13 +76,13 @@ public struct ImportSheet: View {
             }
             .buttonStyle(.jzPress)
             .disabled(model.isImporting)
-            .accessibilityIdentifier("import.pickFolder")
-            if let folderName = model.selectedFolderName {
-                Text(LocalImportCopy.selectedFolderLine(folderName))
+            .accessibilityIdentifier("import.pickFiles")
+            if let count = model.selectedFileCount {
+                Text(LocalImportCopy.selectedFilesLine(count))
                     .font(Typography.caption)
                     .foregroundStyle(Palette.secondaryText)
                     .lineLimit(1)
-                    .accessibilityIdentifier("import.selectedFolder")
+                    .accessibilityIdentifier("import.selectedFiles")
             }
         }
     }

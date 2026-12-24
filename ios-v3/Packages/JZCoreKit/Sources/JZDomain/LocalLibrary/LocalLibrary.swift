@@ -73,16 +73,10 @@ public actor LocalLibrary: LocalLibraryServing {
 
     // MARK: - 导入
 
-    /// 只返回未认领的 App 内音频（已登记的不再列出）。
-    public func appFolderAudioFiles() async -> [LocalImportCandidate] {
-        await start()
-        return await importer.appFolderAudioFiles()
-    }
-
-    /// 系统文件夹选择器（唯一导入入口）：Platform 的 UIKit `asCopy: false` 适配器只返回文件夹 URL；
-    /// 递归展开、库内就地/库外暂存由导入引擎统一处理，不在 UI 里判断路径。
-    public func pickFolder() async -> FilePickOutcome {
-        let outcome = await picker.pickAudioFolder()
+    /// 系统多选文件选择器（唯一导入入口）：Platform 的 UIKit `[.audio, .item]` + `asCopy: true`
+    /// 适配器返回选中的多个文件临时副本；先抢进 staging 与解析由导入引擎统一处理。
+    public func pickFiles() async -> FilePickOutcome {
+        let outcome = await picker.pickAudioFiles()
         switch outcome {
         case .picked(let urls):
             await importLog.record("picker.outcome picked \(urls.count)")
@@ -94,16 +88,10 @@ public actor LocalLibrary: LocalLibraryServing {
         return outcome
     }
 
-    /// 选择器 URL 统一导入：目录递归展开，库内就地认领、库外暂存复制，一次处理全部（无数量截断）。
+    /// 选择器 URL 统一导入：所有 picker URL 先抢进 staging，再解析/落库，一次处理全部（无数量截断）。
     public func importFiles(_ urls: [URL]) async -> ImportReport {
         await start()
         return await importer.importFiles(urls)
-    }
-
-    /// App 内已有文件就地认领（不复制、不改名、不删源；只登记未认领）。
-    public func claimAppFolderFiles(_ candidates: [LocalImportCandidate]) async -> ImportReport {
-        await start()
-        return await importer.claimAppFolderFiles(candidates)
     }
 
     public func importProgress() async -> AsyncStream<ImportProgress> {

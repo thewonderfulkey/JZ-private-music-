@@ -4,13 +4,11 @@ import JZCore
 /// 本地导入唯一入口（FR-LIB-001 / FR-LIB-002；M8-6 T4 重写）。
 ///
 /// 一套引擎、两种来源语义，同一批处理/进度/报告：
-/// - **库目录内**（`.inPlace`）：就地认领——不复制、不改名、不删源；只登记未认领文件；
-///   回滚只删本轮新建的旁车，绝不删源文件。
-/// - **库目录外**（`.externalStaged`）：文件夹选择器选中的库外音频走这条；
-///   Platform 在 security scope 内逐首复制进 `Cache/ImportStaging`，引擎只在 staging 上读标/落盘；
-///   目标同名冲突换唯一名，`commitNew` 禁止覆盖；回滚只删本轮新建。
-///   选择器只返回一个文件夹 URL：`acquire` 递归展开后按库目录口径逐首给出 `.inPlace` / `.externalStaged`，
-///   引擎统一按 ownership 分派（不另建导入循环）。
+/// - **picker 多选文件**（`.externalStaged`）：系统选择器返回的 Inbox/tmp 副本一律先复制进
+///   `Cache/ImportStaging`，引擎只在 staging 上读标/落盘；目标同名冲突换唯一名，`commitNew` 禁止覆盖；
+///   回滚只删本轮新建。
+/// - **旧 App 内认领**（`.inPlace`）：引擎内部接口保留给历史测试/旧记录，不再从 `LocalLibraryServing`
+///   暴露给 UI；`pickFiles` 是唯一导入入口。
 ///
 /// 不设单批数量上限：一次操作处理到完成或用户取消；进度按首更新，失败逐首隔离。
 /// 命名集合 = 记录里的 fileName ∪ 库目录盘上文件名 ∪ 本批已用名；
@@ -92,8 +90,8 @@ public actor ImportEngine {
 
     // MARK: - 导入（选择器 URL 与 App 内候选共用一套批量引擎）
 
-    /// 选择器返回的文件夹 URL（或遗留的单文件 URL）统一入口：目录递归展开后按库目录口径分派
-    /// `.inPlace` / `.externalStaged`，一次操作处理全部（不截断），同一套进度事件与同一份报告。
+    /// 选择器返回的多个文件 URL 统一入口：全部先抢进 staging 再解析，一次操作处理全部（不截断），
+    /// 同一套进度事件与同一份报告。
     public func importFiles(_ urls: [URL]) async -> ImportReport {
         guard !importing else {
             let failures = urls.map {
@@ -109,7 +107,7 @@ public actor ImportEngine {
         return await performPickedImport(urls)
     }
 
-    /// App 内已有文件就地认领：不复制、不改名、不删源；同样一次处理全部。
+    /// 历史 App 内认领引擎接口（不在 UI 服务协议中暴露）：不复制、不改名、不删源。
     public func claimAppFolderFiles(_ candidates: [LocalImportCandidate]) async -> ImportReport {
         guard !importing else {
             let failures = candidates.map {

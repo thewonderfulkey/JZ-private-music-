@@ -327,14 +327,11 @@ public struct ImportedRecordDraft: Equatable, Sendable {
 public protocol LocalLibraryServing: Sendable {
     // 导入
     func start() async
-    func appFolderAudioFiles() async -> [LocalImportCandidate]
-    /// 文件夹选择器（唯一导入入口；UIKit `forOpeningContentTypes: [.folder], asCopy: false` 由 Platform 的
-    /// `FilePicking` 实现，返回选中的文件夹 URL；递归展开与库内/库外分类由导入引擎的 acquire 完成）。
-    func pickFolder() async -> FilePickOutcome
-    /// 选择结果导入（统一入口：库目录内就地认领，库外先暂存复制再解析；整批处理不截断）。
+    /// 系统多选文件选择器（唯一导入入口；UIKit `[.audio, .item]` + `asCopy: true` 由 Platform 的
+    /// `FilePicking` 实现，返回选中的多个文件 URL；Inbox/tmp 副本由 acquire 先抢进 staging）。
+    func pickFiles() async -> FilePickOutcome
+    /// 选择结果导入（统一入口：所有 picker URL 先暂存复制再解析；整批处理不截断）。
     func importFiles(_ urls: [URL]) async -> ImportReport
-    /// App 内已有文件就地认领（不复制/不改名/不删源；只登记未认领）。
-    func claimAppFolderFiles(_ candidates: [LocalImportCandidate]) async -> ImportReport
     func importProgress() async -> AsyncStream<ImportProgress>
     func cancelImport() async
 

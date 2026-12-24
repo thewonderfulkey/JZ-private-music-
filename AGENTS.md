@@ -10,7 +10,15 @@
 - **动作 2**：调用 `ceo_new_session(project: "Private_music", text: "【承接上一轮】先读 docs/dev/HANDOFF.md …")`，拿到 `workspaceId` 后确认新会话在 **Private_music 工作区分组**里。
 - 不允许开在未分组或其它项目；不得用 `cwd` 兜底、不得手改 `workspace.json`、不得为此重启桌面端。找不到工作区就停下告诉老板。
 - 交接后本轮只收尾，不再开新工作；新会话读交接单后继续。**没做交接就继续硬撑，算流程未完成。**
+- **断干净旧会话（2026-12-24 追加）**：交接顺序 = 先 `get_goal`，若本会话 goal 为 `active` 就 `update_goal` 设 `pause` 并确认 `phase=paused`（**不许用 `complete` 冒充完成；交接时不在旧会话新建 goal**）→ 写 HANDOFF（注明旧 goal 状态）→ `ceo_new_session` → 旧会话只发**最后一条收尾消息**，不再调工具、不再回“继续执行目标”轮次。工具若因权限拒绝 pause，收尾时明确请老板点“暂停目标”。承接会话先确认旧会话已停，同一任务只允许一个活跃会话，禁止双会话并行改同一工作区。
 - 细则：`~/.dsh/skills/private-music-dev-loop/SKILL.md` 顶部最高优先级 + §13。
+
+## 0-B 遇到问题先查历史同型（老板 2026-12-24 追加）
+
+- 定位根因/提方案前，必须先用本会话 grep 工具或 PowerShell `Select-String` 查 `CHANGELOG.md`、`docs/dev/SESSION-LESSONS.md`、`docs/dev/v3-*-plan.md`、`docs/dev/HANDOFF.md`、`docs/requirements/`、`docs/ios/`、`evidence/` 和旧线 `ios/`；并用 `git log --all --oneline -S "<关键词>"` / `--grep`。
+- 查完必须先归类：**旧问题复发 / 同类变体 / 新问题**，写清旧版本/日期/证据/旧修复/旧闸；新问题列出相似旧问题与差异。
+- 旧问题复发先查上次为什么没闸住，先补闸/结构约束再修；把结论写进本轮计划、交接或回复，查无也要写已查范围。
+- 细则：`~/.dsh/skills/private-music-dev-loop/SKILL.md` §0-B。
 
 ## 0 硬规则：每个对话开场必须交代「本轮目标」（老板 2026-12-14 立）
 

@@ -15,7 +15,7 @@
 
 | 组 | 条目 | 文件 | 状态 |
 |---|---|---|---|
-| A 导入 | V1/V2 | `LocalImportModels`/`LocalLibrary`/`ImportEngine*`/`LocalLibraryLive`/`LocalImportSourceLive+Folder`/`DocumentPickerLive`/`ImportSheet`/`LocalLibraryModel`/`LocalImportCopy` | 落码；Core 单测 1697/0；真机待验 |
+| A 导入 | V1/V2 | `LocalImportModels`/`LocalLibrary`/`ImportEngine*`/`LocalLibraryLive`/`LocalImportSourceLive+Files`/`DocumentPickerLive`/`ImportSheet`/`LocalLibraryModel`/`LocalImportCopy` | C 方案落码；Core 单测 1699/0；G33 60/60；真机待验 |
 | B 下载 Tab | V3~V7 | `DownloadsScreen`/`DownloadRow`/`DownloadModel`/`DownloadSelectionModel`/`DownloadHeader`/`DownloadPanel`/`MetadataEditorScreen`/`LocalLibrary+Writeback` | 落码；Core 单测通过；UI/真机待验 |
 | C 点击反馈 | V8 | Discover 卡片/歌手/歌单/横幅/最近播放 + `ButtonStyles`/`VisualPolicies`/`MyPlaylistsScreen` | 落码；G33 收窄规则通过 |
 | D 歌词 | V9 | `LyricsList`/`LyricLineRow`/`PlayerStyle`/`PlayerUITests` | 落码；G34 通过；UI/真机待验 |
@@ -23,7 +23,7 @@
 
 ## 2 判据
 
-- V1 文件夹单入口：ImportSheet 无 App 内列表/文件多选；DocumentPicker 仅 `.folder` 单选；库内就地、库外逐首暂存；G33 R4 新契约 + 考试。
+- V1 多选文件单入口（C 方案）：ImportSheet 只有系统多选文件入口（`pickFiles`/`import.section.files`/`import.pickFiles`），无 App 内列表/文件夹入口；DocumentPicker 仅 `[.audio, .item]` + `asCopy:true` + 多选；picker URL 一律先抢进 staging，Inbox/tmp 副本按规则清理；G33 R4 新契约 + 考试。
 - V2 全量导入 + 嵌入元数据：`ImportEngineTests` 4 条目录导入用例（库内/库外/混合/空目录）+ 既有读标/旁车；真机 690 首导入取证。
 - V3 未解决入口：UI 不存在 `downloads.unresolved`；后端 `DownloadModel.copyUnresolved/unresolvedText` 保留。
 - V4 只左滑：`DownloadRow` 仅 `.swipeActions(edge: .trailing)`；G33 静态闸禁 leading。
@@ -37,3 +37,5 @@
 
 - 2026-12-24 22:15：三条并行落码完成；WSL Swift Core/Domain 1697/0；静态闸 60/60；`import.pickFolder` / `downloads.selectAll` / `downloads.row.edit` / `editor.saving` 新标识已对齐。下一步：CI verify-fast + ui-targeted + IPA，真机删空下载并导入 `Download_backup` 690 首，最后出唯一最终包 + 证据/裁判。
 - 2026-12-24 23:26：真机已清空 675 条旧下载、已把 690 个文件（27.38 GB）推到 `Documents/Download_backup`；但系统文件夹选择器被全能签签名 App ID 不匹配卡住（详见 `docs/dev/HANDOFF.md`）。老板追加：查旧版系统层级导入方案、提高上下文折叠交接规则优先级。**会话交接：新会话在 `Private_music` 工作区分组，先读 HANDOFF.md 再继续。**
+- 2026-12-24 23:45：**老板拍板按 C 方案**。复核旧版证据后撤回上一条“签名 App ID 不匹配”判断：旧版能导入 App 外音乐，走的是系统多选文件 + `asCopy: true`（`CHANGELOG.md` v2.4.49 明确更正“选择器没修好”的结论；v2.4.51 记录全选 Light Player 664 首，245 首因系统约 1 分钟清 tmp 临时副本失败，后改回调先抢进 ImportStaging）；v3 改成 `.folder` + `asCopy:false`，进入这台手机一直不工作的“就地选择”模式——归类为**同类变体/设计回归，不是证书变化**。下一步：更新需求单 V1/V2 与判据（红）→ 改 G33 R4/考试 + FilePicking/DocumentPickerLive/ImportSheet/LocalLibrary（多选文件 + asCopy:true，处理 Inbox/tmp 归属与清理）→ 真机分级验证（1–3 → 150 → 690 首）→ V1–V9 → CI/证据/裁判。历史查重规则已落 skill：`~/.dsh/skills/private-music-dev-loop/SKILL.md` §0-B + 项目 `AGENTS.md` 0-B。**会话交接：新会话在 Private_music 工作区分组，先读 HANDOFF.md 再继续。**
+- 2026-12-24 23:58：**C 方案已落码，判据先红后绿**。需求单 V1/V2/§3/§4/§5 改为多选文件 + `asCopy:true` 单一入口并更新历史查重；G33 R4 重铸（禁 `.folder`/`asCopy:false`/单选/App 内列表/旧认领入口；要求 `pickAudioFiles`、`pickFiles`、`Inbox/tmp` 清理、逐首安全作用域、`.externalStaged` 单文件展开、`inPlace: []`、40 秒/连续 5 ENOENT 规则）；新增/改写 ImportEngine 与 ImportPolicy 单测，WSL Core **1699/0**（基线 1697→1699）；静态闸 **30+30 全绿**；`test_baseline.txt` 更新；`LocalImportSourceLive+Folder.swift` 改名 `+Files.swift`；新增 `REPEAT-OFFENSES` 第 65 行。**待做：commit/push + CI（verify-fast/UI/IPA）→ 真机 1–3 → 150 → 690 首 → V1–V9 证据/裁判。**

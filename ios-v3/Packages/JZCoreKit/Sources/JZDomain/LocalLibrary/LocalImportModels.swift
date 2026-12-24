@@ -22,12 +22,11 @@ public enum FilePickOutcome: Equatable, Sendable {
     case failed(AppFailure)
 }
 
-/// 系统文件选择端口（Platform 实现 = UIKit `UIDocumentPickerViewController(forOpeningContentTypes: [.folder],
-/// asCopy: false)` 顶层模态）：只选一个文件夹；库目录内/外与递归展开由 `LocalImportSourceing.acquire` 判断；
-/// 选择器只返回文件夹 URL，不复制、不枚举、不分类。
+/// 系统文件选择端口（Platform 实现 = UIKit `UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item],
+/// asCopy: true)` 顶层模态）：多选文件；系统把选中文件复制成 `Documents/Inbox` 或 tmp 副本，由 `acquire` 先抢进 staging。
 @MainActor
 public protocol FilePicking: Sendable {
-    func pickAudioFolder() async -> FilePickOutcome
+    func pickAudioFiles() async -> FilePickOutcome
 }
 
 /// 未注入选择器时的兜底（测试/旧接线）：明确失败，不静默。
@@ -35,7 +34,7 @@ public protocol FilePicking: Sendable {
 /// 方法本身仍按 `FilePicking` 要求在主 actor 上执行。
 public struct UnavailableFilePicking: FilePicking {
     public nonisolated init() {}
-    @MainActor public func pickAudioFolder() async -> FilePickOutcome {
+    @MainActor public func pickAudioFiles() async -> FilePickOutcome {
         .failed(.unknown("import-picker-unavailable"))
     }
 }
@@ -236,17 +235,16 @@ public protocol ImportFilePorting: DownloadFilePort {
 }
 
 /// 导入源（Platform 实现，M8-6 T4）：
-/// - 外部选择器 URL 的一切 I/O（security scope、属性、iCloud 判定、复制/移动进 staging）只在 `acquire` 内；
-///   支持文件夹 URL：递归展开（跳过隐藏/包内容/不支持扩展名），库内就地认领、库外逐首暂存；
-/// - App 目录扫描 + 就地认领的候选；盘上已占用文件名用于命名避让；
+/// - 选择器返回的每个文件都先按外部处理（security scope、属性、iCloud 判定、复制进 staging）；Inbox/tmp 副本不就地认领；
+/// - 复用的扫描接口只用于盘上已占用文件名避让（UI 不再暴露 App 内歌曲列表）；
 /// - 引擎不再直接摸源 URL。
 public protocol LocalImportSourceing: Sendable {
-    /// App 内可认领的音频（递归 Documents/自定义保存位置，排除 Cache/Data/诊断/旁车目录）。
+    /// App 内可认领的音频（内部引擎测试/旧认领接口用；`LocalLibraryServing` 已不暴露给 UI）。
     func appFolderAudioFiles(extraDirectory: URL?) async -> [LocalImportCandidate]
     /// 库目录（Documents 根 + Download/Music + 自定义位置）里已被占用的完整文件名。
     func existingLibraryFileNames(extraDirectory: URL?) async -> Set<String>
-    /// 展开文件/文件夹 URL 并逐首处理：库内 `.inPlace` 不复制，库外先抢进 staging；`onProgress` 发「正在取回」。
-    /// `extraDirectory` 是自定义保存位置（库目录归属口径与扫描一致）。
+    /// 把选择器返回的多个文件逐首复制进 staging；`onProgress` 发「正在取回」。
+    /// `extraDirectory` 是自定义保存位置（命名避让/扫描口径一致）。
     func acquire(_ urls: [URL],
                  extraDirectory: URL?,
                  onProgress: @escaping @Sendable (ImportProgress) async -> Void,

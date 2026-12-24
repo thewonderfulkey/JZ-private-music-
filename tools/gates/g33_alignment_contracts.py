@@ -5,7 +5,7 @@
   ① 行高/短平台名/心形尺寸/整行反馈/封面槽又分叉（两套 SongRow、条件隐藏封面、22pt 心形）；
   ② 首页最新单曲/榜单模块/计数又回旧实现（叠放头像、46 槽、可见序号、countText）；
   ③ 搜索又变成“无联想/历史大格子/提交收键盘失效/状态行报合并去重”；
-  ④ 导入又回 `.fileImporter` / 又回 App 内歌曲列表或文件多选 / 库外不先暂存或 move 源文件 / 把 ape·ogg 当可播；
+  ④ 导入又回 `.fileImporter` / 改成文件夹就地选择 / 回 App 内歌曲列表 / 外部的 Inbox·tmp 副本不先暂存或误当库内就地 / 把 ape·ogg 当可播；
   ⑤ 封面又绕开 `TrackArtwork`/`CoverResolver`，或在 Cover 里自建身份/网络/缓存；
   ⑥ 歌单导入在 Feature/Network 里摸文件/造引擎/写第二份存储（唯一写入口是 `PlaylistImportEngine`）；
   ⑦ 又带回旧架构的 `MyPlaylistStore`/`CoverImageCache` 等第二真值源。
@@ -31,18 +31,25 @@
      （`focused.wrappedValue = false` 且 `= true` 最多 1 处=清空按钮）；SearchModel 必须有 `showsSuggestions`，
      不得残留「合并 / 去重 / static func shortName」；SearchEngine 必须用 `SearchSuggestionPolicy.shouldSuggest`
      并带 `artistLine:`；SearchStatusLine 必须用 `PlatformText.shortName`，不得出现「合并」「去重」。
-  R4 导入（2026-12-24 改为文件夹单入口）：ImportSheet 不得含 `.fileImporter`（代码），必须调 `pickFolder`
-     且不得再出现 `appFolderFiles`/`importFromAppFolder`/`loadAppFolder`/旧 `import.folder.*` 列表
-     （老板要求：只按用户指定的一个目录导入，不再展示 App 内歌曲）；
-     DocumentPickerLive 必须 `UIDocumentPickerViewController` + `[.folder]` + `asCopy: false` + 单选
-     （文件夹走就地 security scope，递归展开与库内/库外归属由 acquire 统一处理）；
-     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource`、staging、`copyItem` 与 `extraDirectory`，
-     且选择器/文件夹来源只许 `copyItem`（绝不 move/删来源）；新增 `LocalImportSourceLive+Folder.swift` 必须有
-     `containingLibraryRoot`/`enumerator(`/`isDirectory` 与 `.inPlace`/`.externalStaged` 两种归属；
-     ImportEngine 必须 `source.acquire(` + `commitNew`（库外先暂存后解析/不覆盖）；
-     LocalLibraryPolicies 必须 `undecodableExtensions`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
+  R4 导入（2026-12-24 按 C 方案改为「多选文件 + asCopy:true」单一入口）：
+     ImportSheet 必须调 `pickFiles`，标识必须是 `import.section.files`/`import.pickFiles`（仅 1 个），
+     不得含 `.fileImporter`/直接 UIKit，也不得出现 `appFolderFiles`/`importFromAppFolder`/`loadAppFolder`/
+     `claimAppFolderFiles`/`pickFolder`/旧 `import.folder.*`（不再展示 App 内歌曲或文件夹入口）；
+     DocumentPickerLive 必须 `UIDocumentPickerViewController` + `[.audio, .item]` + `asCopy: true` + 多选，
+     禁止 `.folder`/`asCopy: false`/单选（旧版实证：这台手机只有复制模式会回调）；
+     `FilePicking` 端口必须 `pickAudioFiles`，不得再留 `pickAudioFolder`；
+     `LocalLibraryServing` 不得暴露 `appFolderAudioFiles`/`claimAppFolderFiles`（UI 只能走系统多选文件）；
+     LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与成对 `stopAccessing...`、staging、
+     `copyItem`、`extraDirectory`，逐首开关 scope（禁止把 690 个 token 攒在数组里）；
+     选择器来源只许 `copyItem`（绝不 move 来源），并必须用 `temporaryURL` + `isPickerStagingCopy` 清理
+     `Documents/Inbox`/tmp 的临时副本；新增 `LocalImportSourceLive+Files.swift` 只许 `.externalStaged`/`.picker`
+     单文件展开，不得含 `.inPlace`/`.appFolder`/`containingLibraryRoot`/`enumerator(`（不得回文件夹递归/就地认领）；
+     ImportEngine 必须 `source.acquire(` + `commitNew` + `inPlace: []`（picker URL 一律先暂存后解析/不覆盖）；
+     LocalLibraryPolicies 必须 `undecodableExtensions`、`grabBudget`、`consecutiveMissingAbort`、
+     `shouldStopGrabbing`、`isPickerStagingCopy`，且 `supportedExtensions` 里不得再映射 `"ape":`/`"ogg":`；
      DownloadRow 必须走 `SongRow(` + `footer:`（2026-12-24 老板拍板，行统一为全局 SongRow）；
      DownloadsScreen 空态必须有 `downloads.empty.import`。
+  R4 导入（旧记录，2026-12-24 已废止）：曾守 `pickFolder` + `.folder` + `asCopy:false` 单选；该模式在本机不回调，已按老板 C 方案改回多选文件 + `asCopy:true`。
   R5 封面：`JZDomain/Cover/*` 必须用 `IdentityEngine` 与 `CoverPolicy.maxExternalLookups`；TrackArtwork 必须
      依赖 `CoverResolving`/`CoverPolicy`；SongRow/DiscoverCards/MiniPlayerBar/CoverPane 必须接
      `TrackArtwork(`（下载行统一由 SongRow 渲染，不再自绘）；CoverResolverLive/NetworkCoverFetcher 不得直接 `URLSession`；RemoteImageLoaderLive 必须
@@ -131,6 +138,9 @@ ANCHORS = (
     f"{NETWORK}/Cover/NetworkCoverFetcher.swift",
     f"{PLATFORM}/DocumentPickerLive.swift",
     f"{PLATFORM}/LocalLibraryLive.swift",
+    f"{PLATFORM}/LocalImportSourceLive+Files.swift",
+    f"{DOMAIN}/LocalLibrary/LocalImportModels.swift",
+    f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift",
     f"{PLATFORM}/RemoteImageLoaderLive.swift",
     f"{FEATURES}/Library/SongRow.swift",
     f"{FEATURES}/Library/FavoriteButton.swift",
@@ -373,27 +383,45 @@ def _check_search(c: Ctx) -> None:
 
 def _check_import(c: Ctx) -> None:
     sheet = f"{FEATURES}/Download/ImportSheet.swift"
-    raw = c.need(sheet, "pickFolder", "import.section.folder", "import.pickFolder")
+    raw = c.need(sheet, "pickFiles", "import.section.files", "import.pickFiles")
     if raw:
         c.forbid(sheet, (r"\.fileImporter\b", r"UIDocumentPickerViewController",
-                         r"appFolderFiles", r"importFromAppFolder", r"loadAppFolder",
-                         r"import\.folder\."),
-                 message="导入只保留一个文件夹入口；不得回 App 内歌曲列表/多选文件（2026-12-24 老板要求）")
+                         r"appFolderFiles", r"appFolderAudioFiles", r"importFromAppFolder",
+                         r"loadAppFolder", r"claimAppFolderFiles", r"pickFolder",
+                         r"import\.folder\.", r"import\.section\.folder",
+                         r"import\.selectedFolder"),
+                 message="导入只保留系统多选文件一个入口；不得回 App 内歌曲列表/文件夹入口（2026-12-24 C 方案）")
+        if len(re.findall(r"import\.pickFiles", _noc(raw))) != 1:
+            c.bad(sheet, "ImportSheet 必须只有一个 `import.pickFiles` 入口（单一入口）", "import.pickFiles", raw)
     picker = f"{PLATFORM}/DocumentPickerLive.swift"
-    p_raw = c.need(picker, "UIDocumentPickerViewController", "[.folder]", "asCopy: false",
-                   "allowsMultipleSelection = false")
+    p_raw = c.need(picker, "UIDocumentPickerViewController", "[.audio, .item]",
+                   "asCopy: true", "allowsMultipleSelection = true")
     if p_raw:
-        c.forbid(picker, (r"allowsMultipleSelection\s*=\s*true", r"audioContentTypes",
-                          r"asCopy:\s*true"),
-                 message="文件夹选择器必须单选 + 就地 security scope（asCopy:false），不得回多选音频文件")
+        c.forbid(picker, (r"allowsMultipleSelection\s*=\s*false", r"asCopy:\s*false",
+                          r"\[\.folder\]", r"pickAudioFolder", r"forOpeningContentTypes:\s*\[\.folder\]"),
+                 message="系统选择器必须多选音频文件 + asCopy:true + [.audio, .item]（旧版实证可回调）")
+    models = f"{DOMAIN}/LocalLibrary/LocalImportModels.swift"
+    m_raw = c.need(models, "pickAudioFiles")
+    if m_raw:
+        c.forbid(models, (r"pickAudioFolder",),
+                 message="FilePicking 端口必须是 `pickAudioFiles()`；不得回文件夹选择")
+    serving = f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift"
+    s_raw = c.need(serving, "pickFiles", "importFiles")
+    if s_raw:
+        c.forbid(serving, (r"appFolderAudioFiles", r"claimAppFolderFiles", r"pickFolder"),
+                 message="LocalLibraryServing 不得暴露 App 内认领/文件夹入口（前端只能走系统多选文件）")
     live = f"{PLATFORM}/LocalLibraryLive.swift"
-    c.need(live, "startAccessingSecurityScopedResource", "stagingDirectory", "acquire(",
-           "copyItem(at: url", "extraDirectory")
-    c.forbid(live, (r"moveItem\(at:\s*url",),
-             message="选择器/文件夹来源只许复制，绝不 move/删除（原文件由系统/用户持有，不依赖其生命周期）")
-    folder = f"{PLATFORM}/LocalImportSourceLive+Folder.swift"
-    c.need(folder, "containingLibraryRoot", "enumerator(", "isDirectory",
-           ".inPlace", ".externalStaged")
+    c.need(live, "startAccessingSecurityScopedResource", "stopAccessingSecurityScopedResource",
+           "stagingDirectory", "acquire(", "copyItem(at:", "extraDirectory",
+           "temporaryURL", "isPickerStagingCopy(", "removeItem(")
+    c.forbid(live, (r"\bmoveItem\(at:", r"scoped\.append"),
+             message="来源只许复制且安全作用域必须逐首成对关；绝不 move 来源/攒 scope token")
+    files_src = f"{PLATFORM}/LocalImportSourceLive+Files.swift"
+    f_raw = c.need(files_src, "externalStaged", ".picker", "expand(")
+    if f_raw:
+        c.forbid(files_src, (r"\.inPlace", r"\.appFolder", r"containingLibraryRoot",
+                             r"enumerator\("),
+                 message="picker 源文件展开只许外部暂存单文件；不得回文件夹递归/库内就地")
     engine_files = c.files((f"{DOMAIN}/LocalLibrary",))
     engine_code = "\n".join(_code(c.raw(rel) or "") for rel in engine_files if "ImportEngine" in rel)
     if "source.acquire(" not in engine_code:
@@ -402,8 +430,12 @@ def _check_import(c: Ctx) -> None:
         c.bad(f"{DOMAIN}/LocalLibrary/ImportEngine.swift", "acquire 必须收自定义保存位置（extraDirectory）")
     if "commitNew(" not in engine_code:
         c.bad(f"{DOMAIN}/LocalLibrary/ImportEngine.swift", "落目的文件必须走 `commitNew(`（同名换唯一名，不覆盖）")
+    if "inPlace: []" not in engine_code:
+        c.bad(f"{DOMAIN}/LocalLibrary/ImportEngine+FileProcessing.swift",
+              "选择器导入必须 `inPlace: []`（picker URL 一律先抢进 staging，不就地认领）")
     policies = f"{CORE}/Policies/LocalLibraryPolicies.swift"
-    po_raw = c.need(policies, "undecodableExtensions")
+    po_raw = c.need(policies, "undecodableExtensions", "grabBudget",
+                    "consecutiveMissingAbort", "shouldStopGrabbing", "isPickerStagingCopy")
     if po_raw:
         c.forbid(policies, (r'"ape"\s*:', r'"ogg"\s*:'), raw_strings=True,
                  message="supportedExtensions 不得把 ape/ogg 映射成可播容器（iOS 无解码器，按旧版拒绝）")

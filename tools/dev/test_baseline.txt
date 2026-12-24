@@ -63,4 +63,7 @@ min_adapter_tests=14
 # M8-9（2026-12-24）文件夹单入口导入 + 保存后自动匹配：1697 条（WSL 实测 1697 / 0 failures；
 # +7：文件夹导入 4（库内就地/库外暂存/混合 ownership/空目录）+ 编辑自动匹配/锁定/记录值查询 3；
 # 基线 1690 → 1697）。
-min_tests=1697
+# M8-9 C 方案（2026-12-24 深夜）多选文件 + asCopy:true 单一入口：1699 条（WSL 实测 1699 / 0 failures；
+# +2：抢取 40 秒/连续 5 ENOENT + Inbox/tmp 副本清理判定；原文件夹/就地用例改写为
+# Inbox/Download_backup/690 首口径；基线 1697 → 1699）。
+min_tests=1699

@@ -23,12 +23,33 @@ public enum LocalLibraryPolicies {
         ]
         /// 导入暂存目录（相对 Documents；取消/失败清这里，正式目录不残留，FR-LIB-001）
         public static let stagingDirectory = "Cache/ImportStaging"
-        /// 不设单批数量上限：选择器 URL 由 App 分类（库内就地认领 / 库外逐首暂存），
-        /// 一次操作处理到完成或用户取消为止；这里只保留单文件体积上限。
+        /// 抢取阶段预算（秒）：系统选择器 asCopy:true 的临时副本约 1 分钟被清（旧版 v2.4.51 实测第 59 秒）。
+        public static let grabBudget: TimeInterval = 40
+        /// 连续多少个 ENOENT 就认定临时副本已被系统清掉，停止空转（旧版 ImportGrabRules 同口径）。
+        public static let consecutiveMissingAbort = 5
+        /// 不设单批数量上限：picker URL 一律先抢进 staging；一次操作处理到完成或用户取消为止。
         /// Cocoa 的「不存在」错误码：NSFileNoSuchFileError(4) / NSFileReadNoSuchFileError(260)
         public static let noSuchFileCodes: Set<Int> = [4, 260]
         /// 单文件体积上限（超过就不认；与下载同一条线，防把视频当歌导进来）
         public static let maxFileBytes: Int64 = 200 * 1024 * 1024
+
+        public static func shouldStopGrabbing(elapsed: TimeInterval, consecutiveMissing: Int) -> Bool {
+            elapsed >= grabBudget || consecutiveMissing >= consecutiveMissingAbort
+        }
+
+        /// 选择器写进 Documents/Inbox 或 App tmp 的副本才可清理；Download_backup / 用户 Documents 文件绝不匹配。
+        public static func isPickerStagingCopy(_ url: URL, documentsURL: URL, temporaryURL: URL) -> Bool {
+            let path = canonicalPath(url)
+            let inboxPrefix = canonicalPath(documentsURL) + "/Inbox/"
+            if path.hasPrefix(inboxPrefix) { return true }
+            let tmp = canonicalPath(temporaryURL)
+            guard !tmp.isEmpty else { return false }
+            return path.hasPrefix(tmp.hasSuffix("/") ? tmp : tmp + "/")
+        }
+
+        private static func canonicalPath(_ url: URL) -> String {
+            url.standardizedFileURL.resolvingSymlinksInPath().path
+        }
 
         /// 真正的 ENOENT 判定：按 domain/code，不看系统本地化文案（旧版 `ImportGrabRules` 同口径）。
         public static func isMissingFile(domain: String, code: Int) -> Bool {

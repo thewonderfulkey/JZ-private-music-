@@ -15,8 +15,8 @@ public final class LocalLibraryModel {
     public private(set) var importProgress: ImportProgress?
     public private(set) var lastImportReport: ImportReport?
     public private(set) var isImporting = false
-    /// 最近一次选中的文件夹名（只展示；不在视图里读文件系统）。
-    public private(set) var selectedFolderName: String?
+    /// 最近一次选择器返回的文件数（只展示；不在视图里读文件系统）。
+    public private(set) var selectedFileCount: Int?
 
     // MARK: - 编辑 / 对齐
 
@@ -75,20 +75,20 @@ public final class LocalLibraryModel {
 
     // MARK: - 导入
 
-    /// 系统文件夹选择器（唯一导入入口）：由 Platform 的 UIKit `forOpeningContentTypes: [.folder]` 适配器呈现。
-    /// 取消不报错；失败给 `LocalImportCopy` 文案；选中后立即把文件夹 URL 交给导入引擎
-    /// （递归展开整个目录：库内就地认领、库外逐首暂存，一次处理全部，不截断）。
-    public func pickFolder() async {
+    /// 系统多选文件选择器（唯一导入入口）：由 Platform 的 UIKit `[.audio, .item]` + `asCopy: true` 适配器呈现。
+    /// 取消不报错；失败给 `LocalImportCopy` 文案；选中后立即把多个 URL 交给导入引擎
+    /// （全部先暂存复制再解析，一次处理全部，不截断）。
+    public func pickFiles() async {
         guard !isRunning else {
             alertText = LocalImportCopy.busyMessage
             return
         }
         alertText = nil
-        let outcome = await service.pickFolder()
+        let outcome = await service.pickFiles()
         switch outcome {
         case .picked(let urls):
-            guard let folder = urls.first else { return }
-            selectedFolderName = folder.lastPathComponent
+            guard !urls.isEmpty else { return }
+            selectedFileCount = urls.count
             await importFiles(urls)
         case .cancelled:
             break
@@ -97,7 +97,7 @@ public final class LocalLibraryModel {
         }
     }
 
-    /// 选中的文件夹 URL 导入（目录递归展开，库内就地认领、库外先暂存再解析；一次处理全部）。
+    /// 选中的文件 URL 导入（全部先抢进 staging 再解析，一次处理全部）。
     public func importFiles(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
         await runImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count)) {
