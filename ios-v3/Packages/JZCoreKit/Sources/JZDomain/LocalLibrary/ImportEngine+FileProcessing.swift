@@ -58,6 +58,8 @@ extension ImportEngine {
             await source.discardStaged(item)
             return .cancelled
         }
+        // 封面字节必须在 commitNew 把 staging 文件移走之前读，否则源路径已不存在。
+        let embeddedCover: Data? = rawFacts.hasCover ? await tags.coverData(atPath: item.url.path) : nil
 
         // 1) 先落目的文件（同名冲突 → 换唯一名，绝不覆盖；commitNew 不做 remove）
         var used = usedNames
@@ -90,7 +92,7 @@ extension ImportEngine {
         var coverURL: String?
         var created: [String] = []
         var facts = rawFacts
-        if facts.hasCover, let data = await tags.coverData(atPath: item.url.path) {
+        if let data = embeddedCover {
             do {
                 _ = try await files.write(data, path: coverPath)
                 coverURL = coverPath
@@ -98,7 +100,7 @@ extension ImportEngine {
             } catch {
                 await record("import.cover-write-failed \(chosenName) \(error.importLogCode)")
             }
-        } else if facts.hasCover {
+        } else if rawFacts.hasCover {
             await record("import.cover-data-missing \(chosenName)")
         }
         if let lyrics = Self.nonEmpty(facts.lyrics) {

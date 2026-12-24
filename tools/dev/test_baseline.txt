@@ -66,4 +66,6 @@ min_adapter_tests=14
 # M8-9 C 方案（2026-12-24 深夜）多选文件 + asCopy:true 单一入口：1699 条（WSL 实测 1699 / 0 failures；
 # +2：抢取 40 秒/连续 5 ENOENT + Inbox/tmp 副本清理判定；原文件夹/就地用例改写为
 # Inbox/Download_backup/690 首口径；基线 1697 → 1699）。
-min_tests=1699
+# M8-9 真机发现（2026-12-25）封面读取顺序：1700 条（WSL 实测 1700 / 0 failures；
+# +1：ImportEngineTests 封面字节必须在 commitNew 移走 staging 前读取；基线 1699 → 1700）。
+min_tests=1700

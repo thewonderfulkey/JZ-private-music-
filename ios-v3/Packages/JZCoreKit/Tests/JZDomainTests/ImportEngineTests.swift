@@ -149,8 +149,11 @@ private actor ImportFakeTags: TagReadingPort {
     private var unreadableFiles: Set<String> = []
     private var covers: [String: Data] = [:]
     private var onRead: (@Sendable (String) async -> Void)?
+    private let events: ImportEventRecorder?
     private(set) var readPaths: [String] = []
     private(set) var coverPaths: [String] = []
+
+    init(events: ImportEventRecorder? = nil) { self.events = events }
 
     func setFacts(_ facts: LocalFileFacts, forFile fileName: String) {
         factsByFile[fileName] = facts
@@ -181,6 +184,7 @@ private actor ImportFakeTags: TagReadingPort {
     func coverData(atPath path: String) async -> Data? {
         let fileName = (path as NSString).lastPathComponent
         coverPaths.append(path)
+        events?.record("cover")
         return covers[fileName]
     }
 }
@@ -188,6 +192,7 @@ private actor ImportFakeTags: TagReadingPort {
 /// 文件端口：内存文件表；`commitNew` 目标存在抛冲突且不删；`remove` 记录调用。
 private actor ImportFakeFiles: ImportFilePorting {
     private var contents: [String: Data] = [:]
+    private let events: ImportEventRecorder?
     private(set) var adoptedPaths: [String] = []
     private(set) var removedPaths: [String] = []
     private(set) var writtenPaths: [String] = []
@@ -195,6 +200,8 @@ private actor ImportFakeFiles: ImportFilePorting {
     private(set) var existsQueries: [String] = []
     private var location = DownloadSaveLocation(displayName: "下载",
                                                 path: "Download/Music", isDefault: true)
+
+    init(events: ImportEventRecorder? = nil) { self.events = events }
 
     func seed(_ path: String, data: Data = Data("existing".utf8)) {
         contents[path] = data
@@ -216,6 +223,7 @@ private actor ImportFakeFiles: ImportFilePorting {
 
     func commitNew(tempURL: URL, path: String) async throws(AppFailure) -> String {
         if contents[path] != nil { throw AppFailure.unknown("destination-exists") }
+        events?.record("commit")
         contents[path] = Data("imported".utf8)
         adoptedPaths.append(path)
         return path
@@ -368,6 +376,21 @@ private final class ImportFakeLog: ImportLogging, @unchecked Sendable {
     }
 }
 
+private final class ImportEventRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String] = []
+    func record(_ event: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        storage.append(event)
+    }
+    var events: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage
+    }
+}
+
 private final class ImportTestHarness {
     let source: ImportFakeSource
     let tags: ImportFakeTags
@@ -377,12 +400,14 @@ private final class ImportTestHarness {
     let duplicates: ImportFakeDuplicates
     let diagnostics: ImportFakeDiagnostics
     let log: ImportFakeLog
+    let events: ImportEventRecorder
     let engine: ImportEngine
 
     init() {
         let source = ImportFakeSource()
-        let tags = ImportFakeTags()
-        let files = ImportFakeFiles()
+        let events = ImportEventRecorder()
+        let tags = ImportFakeTags(events: events)
+        let files = ImportFakeFiles(events: events)
         let records = ImportFakeRecords()
         let completion = ImportFakeCompletion()
         let duplicates = ImportFakeDuplicates()
@@ -396,6 +421,7 @@ private final class ImportTestHarness {
         self.duplicates = duplicates
         self.diagnostics = diagnostics
         self.log = log
+        self.events = events
         self.engine = ImportEngine(source: source, tags: tags, files: files,
                                    records: records, completion: completion,
                                    duplicates: duplicates, diagnostics: diagnostics,
@@ -623,6 +649,25 @@ final class ImportEngineTests: XCTestCase {
         XCTAssertEqual(record?.fileFacts?.lyrics, "第一行\n第二行")
         XCTAssertEqual(record?.fileFacts?.hasCover, true)
         XCTAssertTrue(enqueued.isEmpty, "自带完整标签/封面/歌词不应入补全队列")
+    }
+
+    func testCoverBytesAreReadBeforeCommitMovesStagingFile() async throws {
+        let world = ImportTestHarness()
+        let url = importURL("cover-order.mp3")
+        await world.source.setStaged(url, bytes: 10)
+        await world.tags.setFacts(importFacts(title: "有封面", artist: "歌手", hasCover: true),
+                                  forFile: url.lastPathComponent)
+        await world.tags.setCover(Data("JPEG".utf8), forFile: url.lastPathComponent)
+
+        let report = await world.engine.importFiles([url])
+        let events = world.events.events
+        let coverIndex = try XCTUnwrap(events.firstIndex(of: "cover"), "应读取内嵌封面")
+        let commitIndex = try XCTUnwrap(events.firstIndex(of: "commit"), "应落目的文件")
+        let cover = await world.files.data(at: "Download/Cover/歌手 - 有封面.jpg")
+
+        XCTAssertLessThan(coverIndex, commitIndex, "封面必须在 commitNew 移走 staging 文件前读取")
+        XCTAssertEqual(report.importedCount, 1)
+        XCTAssertEqual(cover, Data("JPEG".utf8))
     }
 
     func testMissingFieldsStillImportsAndEnqueuesCompletion() async throws {
