@@ -1,8 +1,8 @@
 # HANDOFF · v3-M8-9（2026-12-25 01:18，交接）
 
 > 新会话第一件事：读本文件 + `docs/dev/v3-M8-9-plan.md` + `docs/requirements/2026-12-24-下载导入与歌词交互修复.md`。
-> 分支 `v3/m5-library`，HEAD **`71ef224e`**（fix: 删除下载记录同步清理封面/歌词旁车 + 回归断言）。代码已全部 commit/push；未提交：`docs/dev/HANDOFF.md`、`docs/dev/v3-M8-9-plan.md`、`docs/requirements/2026-12-24-*`（最后 690 结果补充）、`evidence/v3-M8-9/**`、大量历史未跟踪文件。
-> 本会话 goal：active（id `goal-03bb0d8e-ac9b-4f48-ad4c-92d1531e305e`）；按 0-A 交接时已 pause（详见末尾）。
+> 分支 `v3/m5-library`，本文件写入时 HEAD `2a80affa`（docs/evidence：C 方案真机 3/150/690 证据与 HANDOFF；其前代码提交 `71ef224e`）。代码/文档/证据已 commit/push；之后若再改本 HANDOFF 会有一次纯文档提交，以 `git log` 为准。工作区仍有大量历史未跟踪文件，不要 add。
+> 本会话 goal：**已 pause**（id `goal-03bb0d8e-ac9b-4f48-ad4c-92d1531e305e`，revision 2，phase `paused`，activation `disarmed`）；新会话先确认旧会话已停，同一任务只允许一个活跃会话。
 
 ## 0 本轮目标与边界
 
@@ -70,4 +70,5 @@
 
 ## 5 交接状态
 
-- 本 HANDOFF 写入时 goal id `goal-03bb0d8e-ac9b-4f48-ad4c-92d1531e305e` 为 active；按 0-A 交接动作顺序先 pause 并确认 phase=paused，再开新会话。若 pause 被权限拒绝，收尾消息明确请老板点「暂停目标」。
+- 本会话 goal id `goal-03bb0d8e-ac9b-4f48-ad4c-92d1531e305e` 已按 0-A 设为 **paused**（revision 2，phase paused，activation disarmed）；本轮不再新建 goal。
+- 旧会话只发最后一条收尾消息，不再执行工具调用。新会话先在 Private_music 工作区分组接续（`ceo_new_session` 已按规则核对 `workspaceId`）。
