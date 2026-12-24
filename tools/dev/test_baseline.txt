@@ -70,4 +70,7 @@ min_adapter_tests=14
 # +1：ImportEngineTests 封面字节必须在 commitNew 移走 staging 前读取；基线 1699 → 1700）。
 # M8-9 真机发现（2026-12-25）删除清理旁车：1701 条（WSL 实测 1701 / 0 failures；
 # +1：DownloadEngineTests.testDeleteRemovesAudioAndSidecars；基线 1700 → 1701）。
-min_tests=1701
+# M8-9 真机发现（2026-12-25）本地导入歌词源：1706 条（WSL 实测 1706 / 0 failures；
+# +5：LocalLyricsTests（旁车读取/无本地文件/共享 LRC 解析/不写缓存/不被旧缓存挡住）；
+# 基线 1701 → 1706）。
+min_tests=1706

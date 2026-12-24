@@ -90,6 +90,7 @@ struct LyricsPane: View {
         case "qq": return "QQ"
         case "kugou": return "酷狗"
         case "lrclib": return "LRCLIB"
+        case "local": return "本地"
         case "demo": return "演示"
         default: return source.rawValue
         }

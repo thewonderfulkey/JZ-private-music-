@@ -17,6 +17,8 @@ public struct LyricsSourceID: RawRepresentable, Hashable, Codable, Sendable,
     public static let kugou: LyricsSourceID = "kugou"
     public static let lrclib: LyricsSourceID = "lrclib"
     public static let qqMusicu: LyricsSourceID = "qq-musicu"
+    /// 本地旁车（`Download/Lyrics/<基名>.lrc`）：按曲目 id 精确读取，不走网络。
+    public static let local: LyricsSourceID = "local"
 }
 
 /// 词源角色：官方词与名字搜源的门槛不同（D-02）。

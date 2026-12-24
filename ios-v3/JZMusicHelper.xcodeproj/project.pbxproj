@@ -11,6 +11,7 @@
 		AA0000000000000000000021 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* AppDelegate.swift */; };
 		AA00000000000000000000C9 /* JZIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* JZIntents.swift */; };
 		AA0000000000000000000022 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* AppContainer.swift */; };
+		AA00000000000000000000DB /* AppContainer+Lyrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000DA /* AppContainer+Lyrics.swift */; };
 		AA00000000000000000000B2 /* DemoRecognize.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000B1 /* DemoRecognize.swift */; };
 		AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000BE /* DemoHeartbeat.swift */; };
 		AA00000000000000000000C3 /* DemoSleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C2 /* DemoSleep.swift */; };
@@ -94,6 +95,7 @@
 		AA0000000000000000000014 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C8 /* JZIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JZIntents.swift; sourceTree = "<group>"; };
 		AA0000000000000000000015 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
+		AA00000000000000000000DA /* AppContainer+Lyrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Lyrics.swift"; sourceTree = "<group>"; };
 		AA00000000000000000000B1 /* DemoRecognize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecognize.swift; sourceTree = "<group>"; };
 		AA00000000000000000000BE /* DemoHeartbeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoHeartbeat.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C2 /* DemoSleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSleep.swift; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 				AA0000000000000000000014 /* AppDelegate.swift */,
 				AA00000000000000000000C8 /* JZIntents.swift */,
 				AA0000000000000000000015 /* AppContainer.swift */,
+				AA00000000000000000000DA /* AppContainer+Lyrics.swift */,
 				AA00000000000000000000B1 /* DemoRecognize.swift */,
 				AA00000000000000000000BE /* DemoHeartbeat.swift */,
 				AA00000000000000000000C2 /* DemoSleep.swift */,
@@ -419,6 +422,7 @@
 				AA0000000000000000000021 /* AppDelegate.swift in Sources */,
 				AA00000000000000000000C9 /* JZIntents.swift in Sources */,
 				AA0000000000000000000022 /* AppContainer.swift in Sources */,
+				AA00000000000000000000DB /* AppContainer+Lyrics.swift in Sources */,
 				AA00000000000000000000B2 /* DemoRecognize.swift in Sources */,
 				AA00000000000000000000BF /* DemoHeartbeat.swift in Sources */,
 				AA00000000000000000000C3 /* DemoSleep.swift in Sources */,

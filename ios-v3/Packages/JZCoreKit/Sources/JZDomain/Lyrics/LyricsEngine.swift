@@ -1,7 +1,8 @@
 import Foundation
 import JZCore
 
-/// 取词唯一入口（FR-LYR-001）：缓存 → 六源并行 → 身份闸/选词/对齐 → 只缓存过了闸的词。
+/// 取词唯一入口（FR-LYR-001）：缓存 → 网络六源 + 本地旁车并行 → 身份闸/选词/对齐 → 只缓存过了闸的网络词。
+/// 本地导入曲目（platform == .local）不读写网络词缓存：旁车是唯一真值源，随编辑/删除变化。
 public actor LyricsEngine: LyricsServing {
     private let adapters: [any LyricsAdapting]
     private let cache: any LyricsCachePort
@@ -19,7 +20,9 @@ public actor LyricsEngine: LyricsServing {
 
     public func lyrics(for song: DisplayedTrack, audioDuration: TimeInterval) async -> LyricsOutcome {
         let key = IdentityEngine.identityKey(song.recordingRef)
-        if let hit = await freshCachedDocument(for: song) {
+        // 本地导入的曲目只认本地旁车：旁车随编辑/删除变化，不能拿 4 小时网络词缓存挡住它。
+        let localTrack = song.platform == .local
+        if !localTrack, let hit = await freshCachedDocument(for: song) {
             diagnostics.record("lyrics.cache \(song.id.key)", level: .info)
             return .loaded(hit)
         }
@@ -31,7 +34,8 @@ public actor LyricsEngine: LyricsServing {
         inFlight[key] = task
         let outcome = await task.value
         inFlight[key] = nil
-        if case .loaded(let document) = outcome {
+        if case .loaded(let document) = outcome,
+           !localTrack, document.source != .local {
             let entry = LyricsCacheEntry(identity: song.recordingRef, document: document,
                                          savedAt: Date())
             await cache.store(entry, for: song.id)
@@ -70,7 +74,7 @@ public actor LyricsEngine: LyricsServing {
         return outcome
     }
 
-    /// 六源并行，每条源各自 2.5s 硬截止，整轮再套 8s 硬截止。
+    /// 各词源（网络六源 + 本地旁车）并行，每条源各自 2.5s 硬截止，整轮再套 8s 硬截止。
     private func gather(_ song: DisplayedTrack, before deadline: Deadline) async -> [LyricsFetchResult] {
         guard !adapters.isEmpty else { return [] }
         let perSource = Deadline.after(LyricsPolicies.perSource).capped(by: deadline)

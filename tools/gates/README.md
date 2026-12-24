@@ -3,7 +3,7 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，现共 28 道闸。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，G33/G34 对齐与播放契约、G35 本地歌词源，现共 31 道闸。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 > G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
@@ -650,6 +650,14 @@ python tools/gates/g29_diagnostics_export_test.py
 - **缺文件口径**：无 `ios-v3` → 绿（跳过）；有 `ios-v3` 但缺任一约定锚点（46 个，含 `ImportSheet`/`DocumentPickerLive`/`DiscoverMyPlaylistsSection`/`AppContainer+PlaylistImport`/`PlayerScreen` 等）→ 红（防删功能式绕过）。
 - **考试**：`g33_alignment_contracts_test.py`：**53 红 + 6 绿 + 1 skip**（绿色基座、R10 白名单/逃逸绿样本、无 ios-v3 跳过；每条 R1–R10 至少 1 红样本；缺锚点红）；真实仓库：`✅ [G33] 通过（扫描 562 个 Swift 文件）`。
 - **为什么编译器管不了**：换 `ShareText.displayName`、回 `.fileImporter`、Feature 里 `FileManager` 读歌单都是合法 Swift 且能编译；但会分别造成平台长名挤行、真机“打开”无回调、第二份歌单读取源——只能靠结构/文本契约 + UI/单测复核。
+
+## G35 M8-9 本地导入歌词源契约（2026-12-25；真机“暂无歌词”回归）
+
+- **抓什么**：本地导入歌曲在播放页显示“暂无歌词”（记录 `fileTruth.lyrics` 有词、编辑器可见，但 `LyricsEngine` 只有网络六源），以及修好后容易再漏的四类回归：本地旁车另开网络/裸读文件、绕过共享 `Lyrics/<基名>.lrc` 路径、把本地词塞进网络词缓存、播放页来源不显示「本地」。
+- **口径**：`LyricsSourceID.local` + `LocalLyricsAdapter`（`LyricsParsing.lrc(text, source: .local)`，按 TrackID 精确读，`claimedIdentity: nil` 对应官方精确 id 口径）；`SidecarLocalLyricsProvider` 只走 `DownloadServing.downloadedFile` → `LocalLibraryPolicies.Writeback.lyricsSidecarPath` → `FileStore.read`；`AppContainer+Lyrics.swift` 必须把本地适配器与 `LyricsAdapterRegistry` 合并进同一个 `LyricsEngine`；本地曲目绕过/不写网络词缓存；播放页 `case "local": return "本地"`；`LocalLyricsTests` 四条回归测试必须在。
+- **考试**：`g35_local_lyrics_test.py`（绿：齐全；红：LRC 解析换源、身份口径丢、另开 URLSession/FileManager、旁车路径/下载记录/文件端口丢、AppContainer 或装配丢本地/网络源、缓存口径回退、来源显示丢、四条测试缺任一条、词源表丢 `local`）。
+- **真实仓库**：`g35_local_lyrics.py --root .` 0 命中；`g35_local_lyrics_test.py` 全部通过。
+- **为什么编译器管不了**：不注册本地适配器、旁车读取换成记录字段、缓存本地词都是合法 Swift 且能编译；但会在真机/编辑后重新变成“暂无歌词”或显示旧词。
 
 ## 28 闸 + 28 考试实跑记录（2026-12-20；UI 对齐片新增 G30–G32）
 

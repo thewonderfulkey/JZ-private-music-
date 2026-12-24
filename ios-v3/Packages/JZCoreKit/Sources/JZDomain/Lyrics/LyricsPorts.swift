@@ -14,6 +14,11 @@ public protocol LyricsServing: Sendable {
     func lyrics(for song: DisplayedTrack, audioDuration: TimeInterval) async -> LyricsOutcome
 }
 
+/// 本地旁车歌词来源：只按 TrackID 精确返回文本，不搜歌、不猜歌。
+public protocol LocalLyricsProviding: Sendable {
+    func lyricsText(for track: TrackID) async -> String?
+}
+
 /// 歌词缓存（4h TTL、带身份、可配条数）。
 public protocol LyricsCachePort: Sendable {
     func entry(for track: TrackID) async -> LyricsCacheEntry?

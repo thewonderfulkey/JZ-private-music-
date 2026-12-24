@@ -7,7 +7,7 @@
 ## 0 目标与边界
 
 - V1~V9 见需求单；本轮不改搜索/取流/播放内核。
-- 允许改：`ios-v3/Packages/JZCoreKit/**`、`JZMusicAdapters/JZAudio|JZPlatform/**`、`JZMusicUI/JZFeatures/{Download,Discover,Library,Player,Shell}/**`、`JZMusicUI/JZUI/ButtonStyles.swift`、`ios-v3/UITests/**`、`tools/gates/g33*`、`tools/dev/test_baseline.txt`、`docs/**`、`evidence/**`。
+- 允许改：`ios-v3/Packages/JZCoreKit/**`、`JZMusicAdapters/JZAudio|JZPlatform/**`、`JZMusicUI/JZFeatures/{Download,Discover,Library,Player,Shell}/**`、`JZMusicUI/JZUI/ButtonStyles.swift`、`ios-v3/UITests/**`、`ios-v3/App/AppContainer*.swift`、`ios-v3/JZMusicHelper.xcodeproj/project.pbxproj`、`tools/gates/g33*`、`tools/gates/g35*`、`tools/dev/test_baseline.txt`、`docs/**`、`evidence/**`。
 - 不许动：旧 `ios/`；搜索/取流/身份/播放内核；歌单导入/助眠/识曲业务；`SongRow` 默认视觉。
 - 影响面：导入链路（下载 Tab 导入/进度/结果）→ 下载列表；`MetadataEditorScreen` → 保存/匹配；下载行 → 左滑/长按/编辑；Discover 卡片 → 首页/歌手/歌单广场点击反馈；`LyricsList`/`LyricLineRow` → 播放页歌词。
 
@@ -18,8 +18,8 @@
 | A 导入 | V1/V2 | `LocalImportModels`/`LocalLibrary`/`ImportEngine*`/`LocalLibraryLive`/`LocalImportSourceLive+Files`/`DocumentPickerLive`/`ImportSheet`/`LocalLibraryModel`/`LocalImportCopy` | C 方案落码；Core 单测 1699/0；G33 60/60；真机待验 |
 | B 下载 Tab | V3~V7 | `DownloadsScreen`/`DownloadRow`/`DownloadModel`/`DownloadSelectionModel`/`DownloadHeader`/`DownloadPanel`/`MetadataEditorScreen`/`LocalLibrary+Writeback` | 落码；Core 单测通过；UI/真机待验 |
 | C 点击反馈 | V8 | Discover 卡片/歌手/歌单/横幅/最近播放 + `ButtonStyles`/`VisualPolicies`/`MyPlaylistsScreen` | 落码；G33 收窄规则通过 |
-| D 歌词 | V9 | `LyricsList`/`LyricLineRow`/`PlayerStyle`/`PlayerUITests` | 落码；G34 通过；UI/真机待验 |
-| E 闸/文档/交付 | 全部 | `tools/gates/g33*`、`test_baseline.txt`、`docs/**`、`evidence/**` | 进行中 |
+| D 歌词 | V9 | `LyricsList`/`LyricLineRow`/`PlayerStyle`/`PlayerUITests` + 本地旁车词源 `LocalLyricsAdapter`/`SidecarLocalLyricsProvider` + G35 | 本地歌词缺口落码；G35 通过；真机/UI 待验 |
+| E 闸/文档/交付 | 全部 | `tools/gates/g33*`、`tools/gates/g35*`、`test_baseline.txt`、`docs/**`、`evidence/**` | 进行中 |
 
 ## 2 判据
 
@@ -41,3 +41,4 @@
 - 2026-12-24 23:58：**C 方案已落码，判据先红后绿**。需求单 V1/V2/§3/§4/§5 改为多选文件 + `asCopy:true` 单一入口并更新历史查重；G33 R4 重铸（禁 `.folder`/`asCopy:false`/单选/App 内列表/旧认领入口；要求 `pickAudioFiles`、`pickFiles`、`Inbox/tmp` 清理、逐首安全作用域、`.externalStaged` 单文件展开、`inPlace: []`、40 秒/连续 5 ENOENT 规则）；新增/改写 ImportEngine 与 ImportPolicy 单测，WSL Core **1699/0**（基线 1697→1699）；静态闸 **30+30 全绿**；`test_baseline.txt` 更新；`LocalImportSourceLive+Folder.swift` 改名 `+Files.swift`；新增 `REPEAT-OFFENSES` 第 65 行。**待做：commit/push + CI（verify-fast/UI/IPA）→ 真机 1–3 → 150 → 690 首 → V1–V9 证据/裁判。**
 - 2026-12-25 00:30：**C 方案包 11c3e3c3 真机 3 首通过**：系统多选文件选择器回调 3 首（`picker.callback 3`），全部走 acquire 暂存、`acquire.temp-cleanup ... ok`，`import.done imported=3`；Inbox/ImportStaging 不存在、`Download/Music` 3、`Download_backup` 690 未动（`evidence/v3-M8-9/device/import/`）。**但发现封面丢失**：3 首 FLAC 本地确有 32817 B 内嵌封面，日志却是 `import.cover-data-missing`；根因 `finishExternal` 先 `commitNew` move staging 再读封面。已修（先读封面再 move）+ `testCoverBytesAreReadBeforeCommitMovesStagingFile`，WSL Core **1700/0**（基线 1699→1700），提交 `e02bcdb7` 并推送；`REPEAT-OFFENSES` 第 66 行。CI：fast IPA for `e02bcdb7` 编译中、verify-fast/UI 排队；3 条旧记录已从 App 内删除（`records-after-delete-3.json` count=0）；`Documents/Import150` 已放入 150 个真实音频（2,995,601,065 B，大小一致；未碰 Download_backup）。**待做：新包重装 → 重验 1–3 封面 → 150 → 删 150 导入记录与 Import150 → 690 全选（预计 688 音频导入 + 2 个 json 不支持，报告如实）→ V1–V9 → CI/证据/裁判。**
 - 2026-12-25 01:18：**最终候选包 `71ef224e`（r14）**：fast IPA success（sha256 `BFF4E71D...\E134A20B`）、verify-fast success；安装并真机验证。删除 3/150 条记录均把 Music/Cover/Lyrics 清到 0（修复 `DownloadEngine.delete` 旁车残留，`REPEAT-OFFENSES` 第 67 行，WSL Core 1701/0）。690 文件（Download_backup）× 全选：**导入 680、跳过重复 8、失败 2（两个 JSON 不支持）**；`import.log`：`acquire.done files=688 fail=2`、`import.done imported=680 dup=8 fail=2`；记录 680 全部有歌名/歌手、封面 680、歌词 662；Inbox/ImportStaging 不存在；`Download_backup` 690 / 27,376,735,176 B 未变。证据 `evidence/v3-M8-9/device/import/`（36/37 截图、`import-after-690.log`、`records-after-690.json`、`Downloads-after-690.json`、`backup-after-690.json`）。**未完成**：本地歌词播放页缺口（`LyricsEngine` 无本地源，见 HANDOFF §2）；V3–V9 最终包逐条取证、证据包 manifest、独立裁判；UI targeted 仍 queued。**下一步见 HANDOFF：若继续本会话则修本地歌词/补 V3–V9/证据裁判；否则按 0-A 交接。**
+- 2026-12-25 01:35：**本地歌词缺口修复落码**（承接会话，分支 `v3/m5-library`）。§0-B 查重：旧线 `DownloadManager.localLyrics` + `AudioPlayer`“本地歌词优先”（`4e9b09d9`）有、v3 M4 `LyricsEngine` 只有网络词源；归类=同类变体/旧能力未迁移。690 证据中 662 条有词且 662/662 都带 LRC 时间戳。新增 `LyricsSourceID.local`、`LocalLyricsAdapter`（`LyricsParsing.lrc` + `LyricsEngine` 同一管道）、`SidecarLocalLyricsProvider`（TrackID→下载记录→共享 `Lyrics/<基名>.lrc`→`FileStore`）；`LyricsEngine` 本地曲目绕过/不写网络词缓存；`AppContainer+Lyrics.swift` 装配本地+网络词源；播放页来源显示「本地」。新增 `LocalLyricsTests` 5 条、G35 闸+G35 考试、`REPEAT-OFFENSES` 第 68 行。**待做**：全量 Swift/适配器/31 闸、commit/push、final CI（UI targeted 在 71ef224e run 51629268608 是 queued 15 分钟后被取消，未跑任何 UI 用例，需最终 commit 重收）、真机装新包验证本地歌词与 V3–V9、证据包/裁判。

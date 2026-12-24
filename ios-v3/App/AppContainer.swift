@@ -149,15 +149,6 @@ final class AppContainer {
         self.streamEngine = qualityStreams
 
         // ── M4 歌词 + 下载 ──
-        let lyricsCache = LyricsCacheStore(files: files, settings: settings,
-                                           diagnostics: diagnostics)
-        let lyricsEngine = LyricsEngine(adapters: LyricsAdapterRegistry(transport: network).all,
-                                        cache: lyricsCache, diagnostics: diagnostics)
-        let offsets = LyricsOffsetStore(settings: settings)
-        self.lyricsCache = lyricsCache
-        self.lyricsEngine = lyricsEngine
-        self.lyricsOffsets = offsets
-
         let downloadFiles = DownloadFileWriter(settings: settings, diagnostics: diagnostics)
         self.downloadFiles = downloadFiles
         let downloadNotifications = Self.makeDownloadNotifications(
@@ -169,6 +160,16 @@ final class AppContainer {
             streams: qualityStreams, diagnostics: diagnostics, seeds: seedProvider
         )
         self.downloadService = downloadService
+
+        let lyricsCache = LyricsCacheStore(files: files, settings: settings, diagnostics: diagnostics)
+        let lyricsEngine = LyricsEngine(
+            adapters: Self.makeLyricsAdapters(downloads: downloadService, files: files,
+                                              network: network, diagnostics: diagnostics),
+            cache: lyricsCache, diagnostics: diagnostics)
+        let offsets = LyricsOffsetStore(settings: settings)
+        self.lyricsCache = lyricsCache
+        self.lyricsEngine = lyricsEngine
+        self.lyricsOffsets = offsets
 
         // ── M8-S1 一键导出诊断（FR-MULTI-004/FR-DATA-007）：诊断/版本/设备/设置/启动/收藏/最近/下载未解决 ──
         // 唯一诊断读点在 DiagnosticsExporter 内（同行 diagnostics-read-ok）；App 这里只装配。
