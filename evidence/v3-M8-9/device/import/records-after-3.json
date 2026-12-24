@@ -1,0 +1,65 @@
+{
+  "count": 3,
+  "titles": [
+    "Way Back Home",
+    "마리아 (Maria)",
+    "怪物"
+  ],
+  "network_origin_titles": [],
+  "records": [
+    {
+      "id": "1278B87B-7668-451C-B055-2E27AC9A4118",
+      "title": "Way Back Home",
+      "artists": [
+        "SHAUN (숀)"
+      ],
+      "album": "Take",
+      "duration": 214.13659863945577,
+      "coverURL": null,
+      "fileName": "SHAUN (숀) - Way Back Home.flac",
+      "localPath": "Download/Music/SHAUN (숀) - Way Back Home.flac",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "A8155D3B-19F7-444F-AC93-1AA2F432E792",
+      "title": "마리아 (Maria)",
+      "artists": [
+        "华莎"
+      ],
+      "album": "María",
+      "duration": 199.02666666666667,
+      "coverURL": null,
+      "fileName": "华莎 - 마리아 (Maria).flac",
+      "localPath": "Download/Music/华莎 - 마리아 (Maria).flac",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    },
+    {
+      "id": "E84F9BC0-01B1-4316-9AC2-EE514C7B93C5",
+      "title": "怪物",
+      "artists": [
+        "YOASOBI (ヨアソビ)"
+      ],
+      "album": "怪物",
+      "duration": 206,
+      "coverURL": null,
+      "fileName": "YOASOBI (ヨアソビ) - 怪物.flac",
+      "localPath": "Download/Music/YOASOBI (ヨアソビ) - 怪物.flac",
+      "origin": "localFile",
+      "status": "completed",
+      "locked": [],
+      "source": "local-import",
+      "matchedPlatform": null,
+      "matchedID": null
+    }
+  ]
+}

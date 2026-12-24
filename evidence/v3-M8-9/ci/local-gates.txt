@@ -1,0 +1,63 @@
+M0 静态闸（30 道闸 + 30 场考试；规则与考试同源：<gate>.py / <gate>_test.py）
+  G01  内联数字                                    ✅ PASS
+  G02  视图层禁用 API                              ✅ PASS
+  G03  静默失败                                    ✅ PASS
+  G05  单例白名单                                  ✅ PASS
+  G06  规模上限                                    ✅ PASS
+  G07  焦点结构                                    ✅ PASS
+  G09  第二套身份                                  ✅ PASS
+  G10  诊断进判断                                  ✅ PASS
+  G12  设计令牌                                    ✅ PASS
+  G13  文档追溯                                    ✅ PASS
+  G15  错误文案                                    ✅ PASS
+  G16  队列入口                                    ✅ PASS
+  G17  收藏第二源                                  ✅ PASS
+  G18  下载第二源                                  ✅ PASS
+  G19  依赖方向                                    ✅ PASS
+  G20  导入第二源                                  ✅ PASS
+  G21  设置第二源                                  ✅ PASS
+  G22  发现第二源                                  ✅ PASS
+  G23  B站展示身份                                 ✅ PASS
+  G24  识曲第二源/隐私                             ✅ PASS
+  G25  心动第二源                                  ✅ PASS
+  G26  助眠第二源/占位/源隔离/资产落点/Demo        ✅ PASS
+  G27  音频 owner / NowPlaying                     ✅ PASS
+  G28  系统面单一源                                ✅ PASS
+  G29  导出诊断约束                                ✅ PASS
+  G30  UI 资源门（图标/启动屏/Info）               ✅ PASS
+  G31  调参隔离门（JZ_UI_TUNING）                  ✅ PASS
+  G32  主色单源门（朱砂/AccentColor/根tint）       ✅ PASS
+  G33  M8-6 对齐契约门（行/搜索/导入/封面/歌单）   ✅ PASS
+  G34  M8-8 播放/歌词/行统一/广场契约              ✅ PASS
+  G01  G01 考试                                    ✅ PASS
+  G02  G02 考试                                    ✅ PASS
+  G03  G03 考试                                    ✅ PASS
+  G05  G05 考试                                    ✅ PASS
+  G06  G06 考试                                    ✅ PASS
+  G07  G07 考试                                    ✅ PASS
+  G09  G09 考试                                    ✅ PASS
+  G10  G10 考试                                    ✅ PASS
+  G12  G12 考试                                    ✅ PASS
+  G13  G13 考试                                    ✅ PASS
+  G15  G15 考试                                    ✅ PASS
+  G16  G16 考试                                    ✅ PASS
+  G17  G17 考试                                    ✅ PASS
+  G18  G18 考试                                    ✅ PASS
+  G19  G19 考试                                    ✅ PASS
+  G20  G20 考试                                    ✅ PASS
+  G21  G21 考试                                    ✅ PASS
+  G22  G22 考试                                    ✅ PASS
+  G23  G23 考试                                    ✅ PASS
+  G24  G24 考试                                    ✅ PASS
+  G25  G25 考试                                    ✅ PASS
+  G26  G26 考试                                    ✅ PASS
+  G27  G27 考试                                    ✅ PASS
+  G28  G28 考试                                    ✅ PASS
+  G29  G29 考试                                    ✅ PASS
+  G30  G30 考试                                    ✅ PASS
+  G31  G31 考试                                    ✅ PASS
+  G32  G32 考试                                    ✅ PASS
+  G33  G33 考试                                    ✅ PASS
+  G34  G34 考试                                    ✅ PASS
+
+✅ 全绿：30 道闸 + 30 场考试，共 60 项；用时 127.3s

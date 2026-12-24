@@ -1,59 +1,73 @@
-# HANDOFF · v3-M8-9（2026-12-24 23:26）
+# HANDOFF · v3-M8-9（2026-12-25 01:18，交接）
 
 > 新会话第一件事：读本文件 + `docs/dev/v3-M8-9-plan.md` + `docs/requirements/2026-12-24-下载导入与歌词交互修复.md`。
-> 当前分支 `v3/m5-library`，已提交 HEAD `c29d1f8f`（v2.5.6 build 8）；工作区还有未提交证据/临时文件，源码本轮改动已提交。
+> 分支 `v3/m5-library`，HEAD **`71ef224e`**（fix: 删除下载记录同步清理封面/歌词旁车 + 回归断言）。代码已全部 commit/push；未提交：`docs/dev/HANDOFF.md`、`docs/dev/v3-M8-9-plan.md`、`docs/requirements/2026-12-24-*`（最后 690 结果补充）、`evidence/v3-M8-9/**`、大量历史未跟踪文件。
+> 本会话 goal：active（id `goal-03bb0d8e-ac9b-4f48-ad4c-92d1531e305e`）；按 0-A 交接时已 pause（详见末尾）。
 
-## 0 老板最新追加（本轮必须处理）
+## 0 本轮目标与边界
 
-1. **为什么没有在上下文折叠前新开会话**：已确认是执行疏漏。已把交接规则提到项目 skill 最高优先级（见 `~/.dsh/skills/private-music-dev-loop/SKILL.md` 顶部），新会话必须是在 `Private_music` 工作区分组里由 `ceo_new_session(project:"Private_music", ...)` 创建；不得用 `cwd` 兜底成未分组。
-2. **旧版系统层级导入**：老板记得“未重构时有一个版本可以从系统层级导入 App 目录以外的歌，且一次性全部导入”。已查冻结旧线 `ios/JZMusicHelper/Views/DownloadsTabView.swift`：
-   - 旧版系统入口是 **多选文件选择器**，不是文件夹选择器：`UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item], asCopy: true)` + `allowsMultipleSelection = true`（约 2202 行），支持一次选多首，选中 URL 交给旧导入流程（约 2160–2243 行）。
-   - 旧版另一个入口是 **App 内文件夹浏览器**（从 `JZ 音乐` 目录里列文件、全选本页、扫描整个 JZ 音乐）——正是本轮老板要求去掉的 UI。
-   - 结论：旧版没有“选择文件夹递归导入”。旧版可借鉴并可能移植的是 **系统多选文件 + asCopy:true**（在当前签名下文件会被复制到 Inbox，能工作）；但它不能“选一个目录一次性导入 690 首”，除非系统多选页支持全选，需真机确认。
-   - 待决策：是否加系统多选文件兜底；是否加 App 内“只列文件夹、不列歌曲”的目录兜底；还是换通配符/匹配 bundle ID 的签名。老板原话是希望参考旧版方案后给建议。
+- 老板拍板 **C 方案**：系统导入改回「多选文件 + `asCopy: true`」单一入口；**不走 B（换证书）**；彻底解决并防复发，再继续 M8-9 690 首、V1–V9、CI、证据包、独立裁判。
+- 明确不做：不重传/不删 `Documents/Download_backup` 的 690 个文件；不导入旧 675 条；不换证书；不重做 App 内歌曲列表/文件夹递归/未解决前端入口；不并发抢手机。
+- 允许改：`ios-v3` 导入/下载删除链路、`tools/gates/g33*`、`tools/dev/test_baseline.txt`、`docs/requirements/2026-12-24-*`、`docs/ios/REPEAT-OFFENSES.md`、`docs/dev/v3-M8-9-plan.md`、`evidence/v3-M8-9/**`。未动：搜索/取流/身份/播放内核、旧 `ios/`、690 个源文件、证书。
 
-## 1 已完成
+## 1 已完成（按时间）
 
-- 代码（提交 `c29d1f8f`）：
-  - 导入：ImportSheet 只剩“选择文件夹”单入口；DocumentPickerLive `[.folder]` + `asCopy:false` 单选；`LocalImportSourceLive+Folder` 递归展开；库内就地、库外逐首 staging；测试 +4。
-  - 下载 Tab：移除未解决清单前端入口；已完成行 trailing 动作 delete（最右）→ edit（左）；编辑页保存后 `editMetadata` 内自动 `rematch`；批量编辑加“全选/取消全选”；selection 唯一真源 `DownloadSelectionModel`。
-  - 点击反馈：全仓去掉 `jzPressSubtle`，Discover 卡片/歌手/歌单/横幅/最近播放/我的歌单入口统一 `.jzPress`；首页三榜仍 `JZRowShell`。
-  - 歌词：空白/遮罩/头部双击退出；`LyricLineRow` 距离缩放+透明度；`LyricsList` visualFocus。
-  - 闸：G33 R4 改文件夹单入口 + 禁 leading swipe；G33 考试通过；G06/G34 通过。
-- 本地：`python tools/gates/run_all.py` → 30 闸 + 30 考试全绿（127.3s）；WSL Core 1697/0（基线 1697）；IPA 审计 16/16；主二进制 `2a7414218f700ff4` 与上一版不同。
-- CI（head `c29d1f8f`）：
-  - verify-fast run #10 success（gates/adapters/logic）。
-  - fast IPA run #11 success；包 `evidence/v3-M8-9/ipa/JZ-Music-v2.5.6-c29d1f8-r11-ios-unsigned.ipa`（6,627,675 B；sha256 `A63E9322B7AC3FC02737D0064F9B264030165691C94E2B8BF5A26531293C85FD`）。
-  - ui-targeted run #6 与 dispatch run #7 均 `cancelled`（macos-15 job 排队 15 分钟被取消；plan 成功；非测试失败）。待重跑：可先查 arm64 runner 容量，或经老板同意改用 `macos-15-intel`（fast-ipa 已这样做）。run #7 计划 job 选择 ALL。
-- 真机（v2.5.6 build 8 已装并验证）：
-  - 已用新 UI“编辑 → 全选 → 删除所选 → 确认”删除 675 条旧下载；`Downloads.json` 记录数 = 0，下载 Tab 空态正常。
-  - `Documents/Download_backup` 已推送 **690 个文件 / 27,376,735,176 B（27.38 GB）**；本地与远端逐文件大小校验通过（`evidence/v3-M8-9/device/backup_remote_verify.json`）。
-  - 系统文件夹选择器在 JZ 音乐→Download_backup 和外部 VLC 都试过：点“打开”不触发 `didPick`；`诊断/import.log` 只有 `picker.presented types=folder`，无 callback；`.fileImporter` 文件夹选择同样不返回。已恢复：关闭弹层，停在下载 Tab 空态，手机连接正常。
+1. **历史查重（§0-B）**：关键词选择器/asCopy/导入/664；命中 `CHANGELOG.md` v2.4.49（系统选择器主入口 + Inbox/tmp 清理）、v2.4.51（664 首 245 失败因 tmp 约 1 分钟被清；回调先抢 `ImportStaging`，40 秒预算 + 连续 5 个 ENOENT）、v3 `7077766f`（asCopy:true 但保留 App 内列表）、`c29d1f8f`（改成 `.folder`+`asCopy:false`）。归类=**同类变体/设计回归（旧问题复发）**；写进需求 §5、G33、REPEAT-OFFENSES 第 65 行。
+2. **判据先红后绿**：需求 V1/V2/§3/§4 更新；G33 R4/考试重铸；WSL Core 1697→1699（抢取预算/熔断 + Inbox/tmp 判定）；静态闸 `run_all.py` **30 闸 + 30 考试全绿**；`test_baseline` 1699。
+3. **C 方案代码**（commit `11c3e3c3`）：
+   - `FilePicking.pickAudioFiles()`/`LocalLibrary.pickFiles()`/`LocalLibraryModel.pickFiles()`/`ImportSheet` 唯一入口（标识 `import.section.files`/`import.pickFiles`）。
+   - `DocumentPickerLive`：`UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item], asCopy: true)` + `allowsMultipleSelection = true` + `shouldShowFileExtensions = true`；禁 `.folder`/`asCopy:false`/单选。
+   - `LocalImportSourceLive+Folder.swift` → `+Files.swift`：picker URL 一律 `.externalStaged`/`.picker`，不递归文件夹、不判库内；`Inbox` 不进行库扫描；逐首开/关 security scope；抢取 40s/连续 5 ENOENT；成功/取消后清理 Inbox/tmp 临时副本（只匹配 `Documents/Inbox` 与 tmp，`Download_backup` 永不匹配）。
+   - `LocalLibraryServing` 移除 `appFolderAudioFiles`/`claimAppFolderFiles`；`ImportEngine.performPickedImport` 直接 `runBatch(inPlace: [], externalURLs: ..., ...)`。
+   - `LocalImportCopy`/UI 文案改为“选择文件/多选文件”，UI 测试标识同步。
+4. **真机 11c3e3c3 / r12 包 3 首**：系统 picker 回调 3 首，`import.done imported=3`；Inbox/ImportStaging 不存在；`Download/Music` 3；`Download_backup` 690 未动。证据 `evidence/v3-M8-9/device/import/`。
+5. **发现并修复封面丢失**（commit `e02bcdb7`）：
+   - 现象：3 首 FLAC 本地确有 32817 B 内嵌封面，记录 `coverURL=nil`、日志 `import.cover-data-missing`。
+   - 根因：`finishExternal` 先 `commitNew`（move staging 到 Download/Music），再按原 staging 路径读封面 → 文件已不在。
+   - 修复：commit 前读取封面字节；新增 `ImportEngineTests.testCoverBytesAreReadBeforeCommitMovesStagingFile`（事件序 cover<commit）；REPEAT-OFFENSES 第 66 行。WSL Core 1700/0。
+   - 真机 e02bcdb7 / r13：3 首重导 **covers=3**；随后 150 首 **imported=150、covers=150、with_lyrics=136**，Inbox/ImportStaging 不存在，`Download/Music` 150、`Download_backup` 690；日志 150 条 `acquire.temp-cleanup ... ok`、`import.done imported=150 ... fail=0`。证据 `evidence/v3-M8-9/device/import/import-after-150.log`、`records-after-150.json`、`Downloads-after-150.json`、`15/16` 截图。
+6. **发现并修复删除旁车残留**（commit `71ef224e`）：
+   - 现象：删 150 条测试记录后 `Download/Music=0`，但 `Download/Cover=150`。
+   - 根因：`DownloadEngine.delete` 只删 `localPath` 音频，不删 `Download/Cover/<base>.jpg`、`Download/Lyrics/<base>.lrc`。
+   - 修复：按 `item.fileName` 同步删两类旁车；新增 `DownloadEngineTests.testDeleteRemovesAudioAndSidecars`；REPEAT-OFFENSES 第 67 行；需求 V7 补“删除清理旁车”；WSL Core 1701/0（基线 1701）。
+7. **CI**：
+   - `11c3e3c3`：verify-fast 全绿（run 51620120068）；fast IPA success（run 51620230557，包 r12）。
+   - `e02bcdb7`：fast IPA success（run 51624766418，包 r13，sha256 `82CEA744...`）；verify-fast logic 因 macOS 容量 cancelled（gates/adapters 绿）；UI 因新 push concurrency 取消。
+   - `71ef224e`：verify-fast **success**（run 51629268624），fast IPA **success**（run 51629269317，包 `JZ-Music-v2.5.6-71ef224-r14-ios-unsigned.ipa`，sha256 `BFF4E71D920E35EA6CEE12FA54023E7A27EB9F34BE2698E4B5DCC4A7E134A20B`）；UI targeted run 51629268608 仍 **queued**。
+8. **最终候选包 r14 已安装真机并完成 C 路径验证**：
+   - 删除 3 条旧记录：Music 0、Cover 0、Lyrics 删掉 3 条（另有 133 条旧包删除残留歌词已手动清掉）。
+   - 重新导入 150 首：`records=150、covers=150、import.done imported=150`；删除后 `Download/Music=0、Cover=0、Lyrics=0`（最终包验证删除旁车修复）。
+   - 删除测试目录 `Documents/Import150`（150 个文件；只删测试文件夹）。
+   - **690 文件（Download_backup 全选）**：界面报告 **导入 680 首、跳过重复 8 首、失败 2 首**；两个失败是 `copy-manifest.json`/`hash-verify-report.json`（不支持 .json），合计 690，无截断。记录 **680**（全部有歌名/歌手）、`Download/Music 680`、`Download/Cover 680`、`Download/Lyrics 662`；`import.log`：`acquire.done files=688 fail=2 missed=0 early=false`、`import.done imported=680 dup=8 fail=2`；`Documents/Inbox`/`Cache/ImportStaging` 不存在；`Download_backup` **690 / 27,376,735,176 B 未变**（`backup-after-690.json`）。
+   - 证据：`evidence/v3-M8-9/device/import/36-picker-selected-690.png`、`37-after-open-690-30s.png`、`import-after-690.log`、`records-after-690.json`、`Downloads-after-690.json`、`backup-after-690.json`。
+   - 设备当前：r14 包，App 停在导入结果页（680/8/2），下载列表 680 条，Inbox/Staging 空，Download_backup 690 未动；无 Import150 目录。
+9. 过程已验证（r13 包）：左滑编辑在删除左边（截图 23）、点编辑打开 MetadataEditor（截图 24）、点行起播并打开播放页（截图 25，封面正常）、V9 手势（直接 RSD 快速双 tap 封面进歌词 27、空白单 tap 不退 28、空白双 tap 退出 29）。**本地歌词未显示，见 §2**。
 
-## 2 关键发现（导入阻塞的根因）
+## 2 未完成 / 风险 / 未知
 
-- 全能签签名后 App 的 entitlements：
-  - `CFBundleIdentifier = com.jz.musichelper`
-  - `application-identifier = 9FTC7XBR6A.nsk-1666.v-team.cn`
-  - 只有 1 个证书 profile（`9FTC7XBR6A_4BF52684E61DC9A833C5B75B455B84EB`），无法切换通配符 profile。
-- 这是 Files 选择器的**签名 App ID 不匹配**：文件 `asCopy:true` 因复制到 Inbox 可用；文件夹只能就地安全书签，`fileproviderd` 解析失败，picker 回调为空（与 `VoidyWay/FilePickerFixer` README 记载一致）。因此不是 `asCopy:false` 单选逻辑的 bug，也不是用户没点中“打开”。
-- 结论：**在当前全能签签名下，任何系统文件夹选择器（UIKit 或 SwiftUI fileImporter）都无法返回目录**。要真机导入 690 首，必须选：
-  - A. 加 App 内目录兜底（只列文件夹，不列歌曲；老板最初说“不再使用 app 内文件夹导入”，需重新确认）；
-  - B. 换通配符或匹配 `com.jz.musichelper` 的证书重签；
-  - C. 移植旧版系统多选文件选择器（可导入 App 外文件；但“一次选 690 个文件”是否支持全选需真机验证，不能算目录递归导入）。
+- **本地导入歌词在播放页不显示**：记录 `fileTruth.lyrics` 有 1342~1427 字、MetadataEditor 可见，但 `LyricsEngine` 只走网络词源/缓存，没有本地歌词源；截图 27 显示“暂无歌词（词源没有收录）”。这是 M8-9 V2/V9 的实质缺口。建议下一轮先新增本地歌词适配器（读 `fileTruth.lyrics`/`Lyrics/<base>.lrc`，走同一 `LyricsEngine` 身份闸），不要在 UI 另起第二套；修完重跑 3/150/690（690 实测 30 秒级，可重跑，但绝不重传/删 backup）。
+- V3（未解决入口）、V4（右滑无删除，已左滑截图）、V5（编辑入口，已开编辑器）、V6（保存后自动匹配）、V7（最终包全选删除旁车已验）、V8（全局点击反馈）、V9 视觉（渐小渐淡/Reduce Motion）尚未全部在最终包逐条取证；V3/V8 以及 V6 需要补截图/记录。
+- 证据包/独立裁判未做；`evidence/v3-M8-9/manifest.json` 尚无；`docs/requirements/FR-TRACE.md` 未回填 M8-9。
+- UI targeted 仍 queued（共享组件变更 → 映射 ALL 49 条，可能耗时长）。`71ef224e` 的 CI 证据（run/jobs JSON）尚未落盘到 `evidence/v3-M8-9/ci/`；当前 `ci/verify-fast-run.json` 还是 `11c3e3c3` 旧版。
+- 旧 `11c3e3c3`/r12、`e02bcdb7`/r13 均不是最终交付包；最终候选以 `71ef224e` 或“修本地歌词后的新 commit”为准。
 
-## 3 待办（按顺序）
+## 3 下一步（按序）
 
-1. 向老板汇报旧版方案发现，按老板选择落码；若要加兜底，必须先更新需求/计划，不得违背“单一路径/不展示 App 内歌曲列表”的原始要求，除非老板明确同意作为签名限制下的兼容兜底。
-2. 修复或确定导入方式后，继续真机：导入全部 690 首，验证内嵌歌名/歌手/专辑/封面/歌词、重复/失败报告；验证下载 Tab 其余 7 项 + 歌词双击/滑动 + 全局点击反馈。
-3. CI：重跑 ui-targeted（解决 macos-15 排队取消）；必要时更新 UI 测试期望（新增用例 49 条）。
-4. 更新 `docs/dev/v3-M8-9-plan.md` 状态、证据包 `evidence/v3-M8-9/`、独立裁判 PASS；最终只发一个最终包；所有未验项如实写。
+1. 先决定/处理本地歌词缺口（建议做，走 LyricsEngine 适配器 + 单测；修完 dispatch fast IPA 重装）。如果老板接受本包暂不含本地歌词，则直接以 `71ef224e` 为最终候选。
+2. 收 CI：`71ef224e` UI targeted（51629268608）等绿；抓 run/jobs JSON 到 `evidence/v3-M8-9/ci/`；verify-fast/fast IPA 已 success。若重包，重新收最终 commit 的 CI。
+3. 在最终包上补 V3–V9 真机逐条取证：未解决入口不存在、右滑无删除、左滑编辑在右、编辑保存后自动匹配、全选删除清理旁车、全局点击反馈、歌词双击/滑动/视觉（给本地歌词或在线有词歌曲）、Reduce Motion。
+4. 最后：提交证据包 `evidence/v3-M8-9/manifest.json`（criteria + git + CI + device + recordings/unverified）、更新 plan/FR-TRACE/需求 §6，独立裁判盲审 PASS；**最终只发一个最终包**，不往群里发中间包。
+5. 交接：按 0-A 先 pause goal → 写本 HANDOFF → `ceo_new_session(project:"Private_music", text:"【承接上一轮】先读 docs/dev/HANDOFF.md …")` → 核对返回 `workspaceId`。只允许在 Private_music 工作区分组新开；找不到工作区就停下告诉老板。
 
-## 4 不要重复/不要碰
+## 4 不要重复 / 不要碰
 
-- **不要重新传 690 个文件**（已在手机 `Documents/Download_backup`，不要再次走 25.5GB 传输）。
-- 不要删除 `Documents/Download_backup`；不要重新导入旧 675 条（已删）。
-- 不要用 `cwd` 建未分组会话；新会话必须 `ceo_new_session(project:"Private_music", ...)` 并核对返回的 `workspaceId`。
-- 不要为绿放宽 G33/G06，不恢复 App 内歌曲列表/未解决前端入口（除非老板明确改变验收）。
-- 旧 `ios/` 冻结只读；不要写它。
-- 手机当前连接正常；设备操作只留给一个 agent，避免并发抢手机。
+- 不要重传/删除 `Documents/Download_backup` 的 690 个文件（27,376,735,176 B；`evidence/v3-M8-9/device/backup_remote_verify.json` 与 `backup-after-690.json`）。
+- 不要重新导入旧 675 条；不要删除 `Download_backup`；不要碰用户其它 Documents 文件。
+- 不要换证书/pipeline 的 `items[0]`；不要写死全能签 IP；手机与电脑同 Wi-Fi，地址用 `qn_sign.py check` 自动发现。
+- 不要恢复 `.folder`/`asCopy:false`/单选/App 内歌曲列表；不要放松 G33 R4/考试；不要为绿改断言。
+- 不要把本地歌词塞进 UI 第二套逻辑；如果修，走 `LyricsEngine` 适配器/身份闸。
+- 设备操作只能一个 agent 串行，不要并发抢手机。
+
+## 5 交接状态
+
+- 本 HANDOFF 写入时 goal id `goal-03bb0d8e-ac9b-4f48-ad4c-92d1531e305e` 为 active；按 0-A 交接动作顺序先 pause 并确认 phase=paused，再开新会话。若 pause 被权限拒绝，收尾消息明确请老板点「暂停目标」。
