@@ -1,6 +1,6 @@
-v3-M8-10 final product tree check (pre-docs/evidence commit)
-generated_at: 2026-12-25T19:19:15+08:00
-HEAD: 32ca5b537269103374c1f3f22b0ec284f563727e
+v3-M8-10 final product tree check (post-docs/evidence commit)
+generated_at: 2026-12-25T19:21:50+08:00
+HEAD: b36b0bce0cb6db25249289d6557b60eb36d3e19e
 local_branch: final/m810-v10
 product_branch: v3/m5-library
 base: 0a70771f6221f7bd2215562c36b7a2d1a8c51628
@@ -89,4 +89,4 @@ tools/gates/g36_m8_10_contracts_test.py
 tools/gates/run_all.py
 
 product_tree_unchanged_since_32ca5b53: true
-note: docs/evidence-only commits follow 32ca5b53; final IPA #7 / r7 was built from 32ca5b53. This check is regenerated after the docs/evidence commit for the final manifest.
+note: docs/evidence commit b36b0bce follows 32ca5b53 and changes no product files; final IPA #7 / r7 was built from 32ca5b53.
