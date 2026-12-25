@@ -1,0 +1,11 @@
+﻿2026-12-25T16:00:36.0112185Z ##[group]Run set -euo pipefail
+2026-12-25T16:00:36.0112557Z [36;1mset -euo pipefail[0m
+2026-12-25T16:00:36.0112703Z [36;1mmkdir -p build[0m
+2026-12-25T16:00:36.0112950Z [36;1mbash tools/dev/a1_dependency_drill.sh | tee build/a1-drill-result.log[0m
+2026-12-25T16:00:36.0146885Z shell: /usr/bin/bash -e {0}
+2026-12-25T16:00:36.0147044Z ##[endgroup]
+2026-12-25T16:00:36.1111814Z ✔ A 跨包：JZFeatures import JZNetwork → G19 红
+2026-12-25T16:00:36.1863682Z ✔ B 同包：JZAudio import JZNetwork → G19 红
+2026-12-25T16:00:36.2599147Z ✔ C 同包：JZUI import JZNetwork → G19 红
+2026-12-25T16:00:36.4667304Z ✔ D 系统框架：JZFeatures import AVFoundation → G02 红
+2026-12-25T16:00:36.4667681Z ✅ A-1 演练通过（依赖方向由 G19 守、系统框架由 G02 守；Xcode 打包构建实测不拦 import）

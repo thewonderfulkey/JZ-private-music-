@@ -9,7 +9,7 @@
 
 ## 现象（用户可观察）
 
-- CI UI targeted（head `717d7b1e`，6 类 44 条）只失败 1 条：`SystemSurfaceUITests.testOpenArtistOpensArtistSongSheet` —— 播放页「更多 → 查看歌手」后等 15s 没有出现歌手页（`player.artist.sheet`），重试同样失败（两次各 76.148s）。
+- CI UI targeted（head `717d7b1e`，6 类 44 条）只失败 1 条：`SystemSurfaceUITests.testOpenArtistOpensArtistSongSheet` —— 播放页「更多 → 查看歌手」后等 15s 没有出现歌手页（`player.artist.sheet`），一次断言失败（76.148s；断言失败不触发环境重试）。
 - 真机 r11 同一路径正常：更多 → 查看歌手 → 陈壹千完整歌手页（88 首 · 53 张专辑，`device/final/t5-more-artist2.png`）。只有模拟器 + 演示数据稳定失败，肉眼看着像「点了没反应」。
 
 ## 取证（怎么确认为真）

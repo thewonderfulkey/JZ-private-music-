@@ -1,0 +1,5 @@
+﻿2026-12-25T17:34:45.6278990Z ##[group]Run bash tools/dev/check_ios_frozen.sh
+2026-12-25T17:34:45.6279443Z [36;1mbash tools/dev/check_ios_frozen.sh[0m
+2026-12-25T17:34:45.6304231Z shell: /usr/bin/bash -e {0}
+2026-12-25T17:34:45.6304743Z ##[endgroup]
+2026-12-25T17:34:45.6482685Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）

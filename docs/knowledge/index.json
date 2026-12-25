@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "entries": [
     {
       "id": "KB-0001",
@@ -573,12 +573,16 @@
         "断言不变",
         "macos-15-intel",
         "run #20",
-        "诊断"
+        "诊断",
+        "编辑多选删除",
+        "晴天没删掉",
+        "revealRow",
+        "testEditModeMultiDeleteNeedsConfirm"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0015-ui-ci-intel-timing-and-overlay.md",
       "created": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "links": [
         "commit:32ca5b53",
         "gate:G36"
@@ -865,7 +869,7 @@
       "status": "active",
       "card": "docs/knowledge/paths/KB-0022-swiftui-sheet-dismiss-present-race.md",
       "created": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "links": [
         "commit:5c796aec",
         "gate:G36",

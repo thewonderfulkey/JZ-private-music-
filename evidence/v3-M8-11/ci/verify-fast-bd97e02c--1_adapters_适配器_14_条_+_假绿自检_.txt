@@ -1,0 +1,154 @@
+﻿2026-12-25T15:58:55.6609823Z Current runner version: '2.338.2'
+2026-12-25T15:58:55.6634361Z ##[group]Runner Image Provisioner
+2026-12-25T15:58:55.6635263Z Hosted Compute Agent
+2026-12-25T15:58:55.6635826Z Version: 20261207.648
+2026-12-25T15:58:55.6636528Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T15:58:55.6637242Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T15:58:55.6638013Z Worker ID: {645f08de-98b2-41e8-b843-522756e07e94}
+2026-12-25T15:58:55.6638746Z Region: westus2
+2026-12-25T15:58:55.6639590Z Cloud: Azure
+2026-12-25T15:58:55.6640188Z ##[endgroup]
+2026-12-25T15:58:55.6641658Z ##[group]Operating System
+2026-12-25T15:58:55.6642335Z Ubuntu
+2026-12-25T15:58:55.6642894Z 26.04.1
+2026-12-25T15:58:55.6643389Z LTS
+2026-12-25T15:58:55.6643933Z ##[endgroup]
+2026-12-25T15:58:55.6644474Z ##[group]Runner Image
+2026-12-25T15:58:55.6645125Z Image: ubuntu-26.04
+2026-12-25T15:58:55.6645729Z Version: 20261214.36.1
+2026-12-25T15:58:55.6646994Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-25T15:58:55.6648526Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-25T15:58:55.6649748Z ##[endgroup]
+2026-12-25T15:58:55.6650861Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T15:58:55.6652817Z Contents: read
+2026-12-25T15:58:55.6653425Z Metadata: read
+2026-12-25T15:58:55.6653974Z ##[endgroup]
+2026-12-25T15:58:55.6656095Z Secret source: Actions
+2026-12-25T15:58:55.6657014Z Cache mode: write
+2026-12-25T15:58:55.6658150Z Prepare workflow directory
+2026-12-25T15:58:55.7012028Z Prepare all required actions
+2026-12-25T15:58:55.7115799Z Getting action download info
+2026-12-25T15:58:56.1287581Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-25T15:58:56.2655684Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-25T15:58:56.5024712Z Complete job name: adapters（适配器 14 条 + 假绿自检）
+2026-12-25T15:58:56.5932452Z ##[group]Run actions/checkout@v4
+2026-12-25T15:58:56.5933582Z with:
+2026-12-25T15:58:56.5934072Z   fetch-depth: 1
+2026-12-25T15:58:56.5934572Z   filter: blob:none
+2026-12-25T15:58:56.5935090Z   sparse-checkout: ios-v3
+tools/dev
+
+2026-12-25T15:58:56.5935768Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-25T15:58:56.5940259Z   token: ***
+2026-12-25T15:58:56.5940762Z   ssh-strict: true
+2026-12-25T15:58:56.5941251Z   ssh-user: git
+2026-12-25T15:58:56.5941759Z   persist-credentials: true
+2026-12-25T15:58:56.5942305Z   clean: true
+2026-12-25T15:58:56.5942799Z   sparse-checkout-cone-mode: true
+2026-12-25T15:58:56.5943388Z   fetch-tags: false
+2026-12-25T15:58:56.5943883Z   show-progress: true
+2026-12-25T15:58:56.5944379Z   lfs: false
+2026-12-25T15:58:56.5944842Z   submodules: false
+2026-12-25T15:58:56.5945353Z   set-safe-directory: true
+2026-12-25T15:58:56.5945920Z   allow-unsafe-pr-checkout: false
+2026-12-25T15:58:56.5946801Z ##[endgroup]
+2026-12-25T15:58:56.6996675Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-25T15:58:56.7000455Z ##[group]Getting Git version info
+2026-12-25T15:58:56.7002216Z Working directory is '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-25T15:58:56.7004634Z [command]/usr/bin/git version
+2026-12-25T15:58:56.7005783Z git version 2.56.1
+2026-12-25T15:58:56.7022395Z ##[endgroup]
+2026-12-25T15:58:56.7046065Z Temporarily overriding HOME='/home/runner/work/_temp/9f8eadc8-c7f1-45a6-b10b-ca426883da7c' before making global git config changes
+2026-12-25T15:58:56.7059927Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T15:58:56.7062020Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-25T15:58:56.7137927Z Deleting the contents of '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-25T15:58:56.7141153Z ##[group]Initializing the repository
+2026-12-25T15:58:56.7143088Z [command]/usr/bin/git init /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-25T15:58:56.7287219Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T15:58:56.7289720Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T15:58:56.7291741Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T15:58:56.7293425Z hint: call:
+2026-12-25T15:58:56.7294293Z hint:
+2026-12-25T15:58:56.7295338Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T15:58:56.7296662Z hint:
+2026-12-25T15:58:56.7298051Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T15:58:56.7300339Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T15:58:56.7302049Z hint:
+2026-12-25T15:58:56.7303078Z hint: 	git branch -m <name>
+2026-12-25T15:58:56.7304108Z hint:
+2026-12-25T15:58:56.7305543Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T15:58:56.7308093Z Initialized empty Git repository in /home/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-25T15:58:56.7317617Z [command]/usr/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-25T15:58:56.7389403Z ##[endgroup]
+2026-12-25T15:58:56.7390978Z ##[group]Disabling automatic garbage collection
+2026-12-25T15:58:56.7395683Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T15:58:56.7472860Z ##[endgroup]
+2026-12-25T15:58:56.7474468Z ##[group]Setting up auth
+2026-12-25T15:58:56.7476255Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T15:58:56.7534818Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T15:58:56.8074942Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T15:58:56.8119947Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T15:58:56.8394979Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T15:58:56.8430838Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T15:58:56.8703648Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T15:58:56.8744387Z ##[endgroup]
+2026-12-25T15:58:56.8754275Z ##[group]Fetching the repository
+2026-12-25T15:58:56.8756134Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +bd97e02ccea29c7e1cf2b74fb298a68dbba6136b:refs/remotes/origin/fix/m811
+2026-12-25T15:58:57.1779651Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-25T15:58:57.1781930Z  * [new ref]         bd97e02ccea29c7e1cf2b74fb298a68dbba6136b -> origin/fix/m811
+2026-12-25T15:58:57.1785970Z ##[endgroup]
+2026-12-25T15:58:57.1787619Z ##[group]Determining the checkout info
+2026-12-25T15:58:57.1789750Z ##[endgroup]
+2026-12-25T15:58:57.1791583Z ##[group]Setting up sparse checkout
+2026-12-25T15:58:57.1796647Z [command]/usr/bin/git sparse-checkout set ios-v3 tools/dev
+2026-12-25T15:58:57.1846363Z ##[endgroup]
+2026-12-25T15:58:57.1847927Z ##[group]Checking out the ref
+2026-12-25T15:58:57.1850662Z [command]/usr/bin/git checkout --progress --force -B fix/m811 refs/remotes/origin/fix/m811
+2026-12-25T15:58:58.1946335Z Updating files:  88% (934/1052)
+2026-12-25T15:58:58.1951386Z Updating files:  89% (937/1052)
+2026-12-25T15:58:58.1959332Z Updating files:  90% (947/1052)
+2026-12-25T15:58:58.1966508Z Updating files:  91% (958/1052)
+2026-12-25T15:58:58.1973772Z Updating files:  92% (968/1052)
+2026-12-25T15:58:58.1981107Z Updating files:  93% (979/1052)
+2026-12-25T15:58:58.1986701Z Updating files:  94% (989/1052)
+2026-12-25T15:58:58.1992742Z Updating files:  95% (1000/1052)
+2026-12-25T15:58:58.1997708Z Updating files:  96% (1010/1052)
+2026-12-25T15:58:58.2004789Z Updating files:  97% (1021/1052)
+2026-12-25T15:58:58.2013071Z Updating files:  98% (1031/1052)
+2026-12-25T15:58:58.2020298Z Updating files:  99% (1042/1052)
+2026-12-25T15:58:58.2021853Z Updating files: 100% (1052/1052)
+2026-12-25T15:58:58.2023361Z Updating files: 100% (1052/1052), done.
+2026-12-25T15:58:58.2100644Z Switched to a new branch 'fix/m811'
+2026-12-25T15:58:58.2107009Z branch 'fix/m811' set up to track 'origin/fix/m811'.
+2026-12-25T15:58:58.2118768Z ##[endgroup]
+2026-12-25T15:58:58.2202987Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T15:58:58.2229996Z bd97e02ccea29c7e1cf2b74fb298a68dbba6136b
+2026-12-25T15:58:58.2488238Z ##[group]Run bash tools/dev/verify.sh --adapters-only
+2026-12-25T15:58:58.2490261Z [36;1mbash tools/dev/verify.sh --adapters-only[0m
+2026-12-25T15:58:58.2534939Z shell: /usr/bin/bash -e {0}
+2026-12-25T15:58:58.2536185Z ##[endgroup]
+2026-12-25T15:58:58.2686693Z 
+2026-12-25T15:58:58.2688067Z ────────────────────────────────────────
+2026-12-25T15:58:58.2690852Z ▸ 测试：适配器 14 条 + 假绿自检
+2026-12-25T15:58:58.2692864Z ────────────────────────────────────────
+2026-12-25T15:59:53.0075039Z 执行 14 条适配器测试（基线 14），0 失败；日志 /home/runner/work/JZ-private-music-/JZ-private-music-/build/adapter-tests.log
+2026-12-25T16:00:20.3952472Z ✔ 适配器 runner 自检：基线不满足时必红（exit 1）
+2026-12-25T16:00:20.3955071Z ✔ 测试：适配器 14 条 + 假绿自检
+2026-12-25T16:00:20.3955501Z 
+2026-12-25T16:00:20.3955751Z ✅ 判据全过
+2026-12-25T16:00:20.4159372Z Post job cleanup.
+2026-12-25T16:00:20.5018385Z [command]/usr/bin/git version
+2026-12-25T16:00:20.5066440Z git version 2.56.1
+2026-12-25T16:00:20.5112593Z Temporarily overriding HOME='/home/runner/work/_temp/9b73abd9-a579-4ad2-9851-fcbe18bf1c8a' before making global git config changes
+2026-12-25T16:00:20.5118389Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T16:00:20.5119415Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-25T16:00:20.5164130Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T16:00:20.5201607Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T16:00:20.5537720Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T16:00:20.5573508Z http.https://github.com/.extraheader
+2026-12-25T16:00:20.5603791Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T16:00:20.5642361Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T16:00:20.5984885Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T16:00:20.6041205Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T16:00:20.6507314Z Cleaning up orphan processes
+2026-12-25T16:00:20.6892613Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

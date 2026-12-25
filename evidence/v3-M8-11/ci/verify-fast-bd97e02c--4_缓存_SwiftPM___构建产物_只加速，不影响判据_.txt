@@ -1,0 +1,24 @@
+﻿2026-12-25T15:59:05.5280680Z ##[group]Run actions/cache@v4
+2026-12-25T15:59:05.5281550Z with:
+2026-12-25T15:59:05.5282460Z   path: ios-v3/Packages/JZCoreKit/.build
+~/Library/Caches/org.swift.swiftpm
+~/.swiftpm
+
+2026-12-25T15:59:05.5285140Z   key: spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634
+2026-12-25T15:59:05.5287070Z   restore-keys: spm-macOS-
+
+2026-12-25T15:59:05.5287700Z   enableCrossOsArchive: false
+2026-12-25T15:59:05.5288420Z   fail-on-cache-miss: false
+2026-12-25T15:59:05.5289120Z   lookup-only: false
+2026-12-25T15:59:05.5289700Z   save-always: false
+2026-12-25T15:59:05.5290210Z ##[endgroup]
+2026-12-25T15:59:05.7446620Z (node:1180) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T15:59:05.7448800Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T15:59:05.8854480Z Cache hit for: spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634
+2026-12-25T15:59:05.9004560Z (node:1180) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T15:59:06.9750240Z Received 50331648 of 120959547 (41.6%), 46.7 MBs/sec
+2026-12-25T15:59:08.1549540Z Received 120959547 of 120959547 (100.0%), 52.2 MBs/sec
+2026-12-25T15:59:08.1596560Z Cache Size: ~115 MB (120959547 B)
+2026-12-25T15:59:08.1828000Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/f14d78f6-c2ab-4eb2-82d1-a8793c4d4739/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-25T15:59:14.2035050Z Cache restored successfully
+2026-12-25T15:59:14.2600510Z Cache restored from key: spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634

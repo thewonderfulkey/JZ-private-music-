@@ -50,3 +50,12 @@
 
 - “UI 测试失败/超时/被取消/倒计时少 1/找不到 reason/旧卡不 hittable/CI 很慢/Intel runner/要不要改断言”。
 - 先看 run 类型（取消=0 tests vs 失败），再看失败 message/诊断 run，再决定改测试夹具、改产品、还是改 CI 基础设施；不要一上来改产品断言。
+
+
+## 追加（2026-12-26，M8-11 T11：编辑多选删除用例在慢 runner 上「晴天没删掉」）
+
+- **现象**：UI targeted run `51810139959`（head `5c796aec`，6 类 45 条）唯一失败 `DownloadsUITests.testEditModeMultiDeleteNeedsConfirm`：「晴天没删掉」（300.25s）；SystemSurface 3 条歌手用例全绿。同一 app 代码/同一测试在 r11 run `51798604949` 通过。
+- **取证**：日志 `evidence/v3-M8-11/ci/ui-targeted-5c796aec-artifact-v3-ui-targeted-log/v3-uitest.log`——`revealRow` 先回顶 8×240pt、再找行，两次调用约 200s；测试先 `revealRow("晴天")`、`revealRow("稻香")` 再一起 `tap()`，第二次滚动把第一行滚出可点区后 tap 落偏 → 选中的不是晴/稻两行 → 确认后晴天仍在。修复后最终 UI run `51822434810` 45/0/`TEST SUCCEEDED`（日志 `ci/ui-targeted-2963792b--0_ui-targeted_受影响子集_.txt`）。
+- **根因**：不是产品（`deleteSelected`/`DemoDownloadServing.delete` 未改，r11 同代码通过）；是测试把「先 revealed 的元素」在另一次滚动后再 tap，以及回顶固定 8 次在慢 runner 上把用例拖到 ~300s。
+- **有效解法**（提交 `2963792b`，仅 UITests；app 二进制不变 = r12 `39acc759…`）：逐行 reveal+tap（tap 紧跟 reveal，目标仍在可点区）；tap 后核对 `downloads.selectedCount` ==「已选 2 首」；`revealRow` 目标已可点时不回顶（保留原回顶逻辑兜底）。产品断言不改（仍验晴天/稻香删掉）。
+- **防再犯**：编辑多选用例保持逐行 reveal+tap + 已选数核对；`revealRow` 保留「可点即用」快路径；最终 UI 必须在最终 head 上 45/0。

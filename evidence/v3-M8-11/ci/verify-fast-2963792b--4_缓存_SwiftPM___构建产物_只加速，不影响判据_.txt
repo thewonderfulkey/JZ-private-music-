@@ -1,0 +1,27 @@
+﻿2026-12-25T17:32:34.5587050Z ##[group]Run actions/cache@v4
+2026-12-25T17:32:34.5587710Z with:
+2026-12-25T17:32:34.5588500Z   path: ios-v3/Packages/JZCoreKit/.build
+~/Library/Caches/org.swift.swiftpm
+~/.swiftpm
+
+2026-12-25T17:32:34.5590610Z   key: spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634
+2026-12-25T17:32:34.5592270Z   restore-keys: spm-macOS-
+
+2026-12-25T17:32:34.5592810Z   enableCrossOsArchive: false
+2026-12-25T17:32:34.5593380Z   fail-on-cache-miss: false
+2026-12-25T17:32:34.5593900Z   lookup-only: false
+2026-12-25T17:32:34.5594360Z   save-always: false
+2026-12-25T17:32:34.5594790Z ##[endgroup]
+2026-12-25T17:32:34.7918900Z (node:1279) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T17:32:34.7921470Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T17:32:34.9041520Z Cache hit for: spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634
+2026-12-25T17:32:34.9218210Z (node:1279) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T17:32:35.9990510Z Received 46137344 of 120959547 (38.1%), 42.4 MBs/sec
+2026-12-25T17:32:37.7152590Z Received 88080384 of 120959547 (72.8%), 30.8 MBs/sec
+2026-12-25T17:32:38.9177910Z Received 100663296 of 120959547 (83.2%), 24.6 MBs/sec
+2026-12-25T17:32:39.9859210Z Received 116765243 of 120959547 (96.5%), 22.2 MBs/sec
+2026-12-25T17:32:40.8163840Z Received 120959547 of 120959547 (100.0%), 19.7 MBs/sec
+2026-12-25T17:32:40.8196150Z Cache Size: ~115 MB (120959547 B)
+2026-12-25T17:32:40.8445410Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/dae56cd1-73a7-4468-9a9e-aba37007cdfb/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-25T17:32:47.4400650Z Cache restored successfully
+2026-12-25T17:32:47.4702610Z Cache restored from key: spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634

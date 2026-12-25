@@ -1,0 +1,4 @@
+﻿2026-12-25T17:40:49.2750750Z Post job cleanup.
+2026-12-25T17:40:50.0164180Z Cache hit occurred on the primary key spm-macOS-78ffcbbee40fe5c528015f89f609031a935417bbeddddff6ff60fa9f19d2cdaa-41e9cca6a5faa079fd323ae97ce9a19f60687ee4cfff428348c0ee58aa667634, not saving cache.
+2026-12-25T17:40:50.0167530Z (node:3281) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T17:40:50.0172780Z (Use `node --trace-deprecation ...` to show where the warning was created)

@@ -1,0 +1,10 @@
+{
+  "CFBundleIdentifier": "com.jz.musichelper",
+  "CFBundleDisplayName": "JZ 音乐",
+  "CFBundleShortVersionString": "2.5.8",
+  "CFBundleVersion": "11",
+  "CFBundleExecutable": "JZMusicHelper",
+  "ApplicationType": "User",
+  "Path": "/private/var/containers/Bundle/Application/626DF1A2-A895-4F9A-BF97-1FF2169BC1AE/JZMusicHelper.app",
+  "SignerIdentity": "Apple Distribution: MINGJIE WANG (9FTC7XBR6A)"
+}

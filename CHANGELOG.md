@@ -1,3 +1,14 @@
+### v2.5.8 / 11 · M8-11：8 项反馈 + 2 条追加口径 + 知识库本体（2026-12-25/26）
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.5.8 / 11（应用代码提交 `5c796aec` + 测试-only 提交 `2963792b`；最终 IPA r13：`JZ-Music-v2.5.8-2963792-r13-ios-unsigned.ipa`，6,819,235 B，sha256 `fb7cce37acaa713a3c830515c373bc39d3797a15bc475e040560acae1c1e1083`，主二进制 `39acc759daf62cbcbffc2c141e11f8b369c71760760528e4929cb71c2a7cae36`，与 r12 逐字节相同） |
+| 反馈来源 | 老板 2026-12-25 20:47 左右对 2.5.7 (10) 的 8 项反馈（`docs/requirements/2026-12-25-最新包8项反馈.md`）+ 22:05 歌词白底追加 + 22:15 List 行亮带追加 + 23:31 知识库本体及跨会话导入；分支 `fix/m811`，基线 `32ca5b53` |
+| 本版改动 | ① 点击扩散亮带只给歌曲行（所有歌曲列表统一 52%→100%，按真实时间逐帧驱动，List 行不再只闪一下；按钮/卡片/非歌曲行恢复缩放压暗）；② 下载歌手筛选预建索引 + 弹层视觉重做 + 普通按压；③ 下载页/最近播放补定位；④ 歌手大全搜索只留最佳分一组/短拉丁不子序列/不显示假 0 粉丝；⑤ 播放页歌手点开完整歌手页（单歌手静默解析直接弹出，多歌手旧式暗色选择卡，未收录回搜索）；⑥ 歌词自动跟随无白底、仅手动滑动时屏幕中央固定白底常显；⑦ 键盘外任意触摸（点按/滑动）收键盘；⑧ 发现页侧栏按钮独占一行、标题块另起一行；⑨ 知识库本体 `docs/knowledge/` + `kb.py`/`kb_lib.py` + G37（33 闸）+ KB-0001..KB-0022；⑩ 修复 r11 UI 失败：单歌手不再经透明解析弹层（KB-0022），G36 R4 收紧 + 多歌手已收录 UI 用例；⑪ 稳定编辑多选删除用例（T11，测试-only；app 二进制不变）。 |
+| 修复轮 / 历史 | 中间 r8（`85f76164`）与 r11（`717d7b1e`）未交付：r11 UI targeted run `51798604949` 44/1（`testOpenArtistOpensArtistSongSheet`：透明解析弹层在展示动画中 dismiss，后续详情 sheet 被吞）→ `5c796aec` 结构修复（单歌手 `PlayerArtistResolver.resolve` 静默解析后直接弹详情 + 标识挪普通容器）；r12（`5c796aec`）的 UI targeted run `51810139959` 44/45（SystemSurface 3 条歌手用例全绿；唯一失败 `DownloadsUITests.testEditModeMultiDeleteNeedsConfirm` 为慢 runner 测试时序：reveal 后滚动把行滚出可点区、点击落偏）→ 测试-only `2963792b`（逐行 reveal+tap、核对已选 2 首、可点不回顶；app 二进制与 r12 逐字节相同）重出 r13 → 最终 UI / IPA / 真机以 r13 为准。 |
+| 闸/测试 | 本地 33 闸 + 33 考 66/66（334.9s）；Core 1723/0；适配器 14/0 + 假绿自检；verify-fast #33 / run `51823086164`（head `2963792b`：gates 33+33 含 G37、logic 1723/0（当时基线 1717）、adapters 14/0）+ #31 / run `51810880156`（文档 head `bd97e02c`：gates 33+33 含 G37）+ #34 / run `51836906660`（head `41ebe6cd`，tools-only 基线 bump：gates 33+33 含 G37、logic 1723/0（基线 1723）、adapters 14/0）；历史 #30（`5c796aec`）success、#32（`2963792b`）logic 一次 `HeartbeatEngineTests.testObservedFailedPhaseSetsNoticeAndReplans` 慢 runner 抖动（Core 未改，重跑 #33 通过）；UI targeted #32 / run `51822434810`（head `2963792b`，6 类 45 tests / 0 failures / `TEST SUCCEEDED`）；历史 UI run `51798604949`（r11）44/1、`51810139959`（r12）44/45 见 README §3；最终 IPA #13 / run `51822430889`（BUILD SUCCEEDED、artifact `17863506544`）；本地 audit 16/16；主二进制 `39acc759…`（22,746,536 B）= r12 ≠ r11 `a3dc5efa…`、r8 `9fa4d97e…`、M8-10 r7 `d68c3b52…`；独立裁判 PASS（0 MUST_FIX；2026-12-26T03:43:00+08:00；两轮 FAIL 均为证据/文档项，已闭合；见 `judge/verdict.json`） |
+| 真机 / 未验 | 最终 2.5.8 (11) r13 已安装（全能签 `Installation succeed`，数据三次一致：total 2712 files / 54,518,880,827 B，Music 680 / Cover 680 / Lyrics 662 / backup 690 / records 680）；r13 真机复验 T5 更多→查看歌手（G.E.M.邓紫棋完整歌手页）+ 启动/标题；r12（同二进制）复验 T5 播放页歌手按钮 + 更多→查看歌手 + 多歌手选择卡→杨宗纬完整页、T1 收藏/下载逐帧、T8；r11 真机 T1–T8 其余项与最终 head UI 45 条覆盖；未穷举项 / 华晨宇歌手页服务端暂时无响应 / Heartbeat 抖动见 `evidence/v3-M8-11/README.md` §6（不得声称真机全量通过）。 |
+
 ### v2.5.7 / 10 · M8-10：15 项歌单/发现/歌手/搜索交互整改（2026-12-25）
 
 | 项 | 值 |

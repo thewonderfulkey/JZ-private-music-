@@ -1,0 +1,9 @@
+2026-12-25T15:52:45.1300000Z Requested labels: macos-15-intel
+2026-12-25T15:52:45.1300000Z Job defined at: thewonderfulkey/JZ-private-music-/.github/workflows/ios-v3-ui-targeted.yml@refs/heads/fix/m811
+2026-12-25T15:52:45.1300000Z Waiting for a runner to pick up this job...
+2026-12-25T15:52:45.1280000Z Evaluating ui.if
+2026-12-25T15:52:45.1280000Z Evaluating: (success() && ((needs.plan.outputs.run == 'true')))
+2026-12-25T15:52:45.1280000Z Expanded: (true && ('true' == 'true'))
+2026-12-25T15:52:45.1280000Z Result: true
+2026-12-25T15:52:45.3960000Z Job is about to start running on the hosted runner: GitHub Actions 1000002143
+2026-12-25T15:52:45.3940000Z Job is waiting for a hosted runner to come online.

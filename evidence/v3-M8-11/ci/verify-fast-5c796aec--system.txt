@@ -1,0 +1,8 @@
+2026-12-25T15:52:29.4970000Z Evaluating logic.if
+2026-12-25T15:52:29.4970000Z Evaluating: success()
+2026-12-25T15:52:29.4970000Z Result: true
+2026-12-25T15:52:29.6750000Z Requested labels: macos-15-intel
+2026-12-25T15:52:29.6750000Z Job defined at: thewonderfulkey/JZ-private-music-/.github/workflows/ios-v3-verify-fast.yml@refs/heads/fix/m811
+2026-12-25T15:52:29.6750000Z Waiting for a runner to pick up this job...
+2026-12-25T15:52:29.7970000Z Job is about to start running on the hosted runner: GitHub Actions 1000002140
+2026-12-25T15:52:29.7960000Z Job is waiting for a hosted runner to come online.

@@ -1,0 +1,217 @@
+﻿2026-12-25T15:52:39.4653285Z Current runner version: '2.338.2'
+2026-12-25T15:52:39.4674736Z ##[group]Runner Image Provisioner
+2026-12-25T15:52:39.4675599Z Hosted Compute Agent
+2026-12-25T15:52:39.4676092Z Version: 20261207.648
+2026-12-25T15:52:39.4676667Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T15:52:39.4677263Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T15:52:39.4677828Z Worker ID: {3b7342dc-144f-4665-883f-768597980a77}
+2026-12-25T15:52:39.4678453Z Region: westus2
+2026-12-25T15:52:39.4678971Z Cloud: Azure
+2026-12-25T15:52:39.4679446Z ##[endgroup]
+2026-12-25T15:52:39.4680543Z ##[group]Operating System
+2026-12-25T15:52:39.4681105Z Ubuntu
+2026-12-25T15:52:39.4681605Z 26.04.1
+2026-12-25T15:52:39.4682338Z LTS
+2026-12-25T15:52:39.4682798Z ##[endgroup]
+2026-12-25T15:52:39.4683266Z ##[group]Runner Image
+2026-12-25T15:52:39.4683799Z Image: ubuntu-26.04
+2026-12-25T15:52:39.4684300Z Version: 20261214.36.1
+2026-12-25T15:52:39.4685334Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-25T15:52:39.4686577Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-25T15:52:39.4687374Z ##[endgroup]
+2026-12-25T15:52:39.4688315Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T15:52:39.4689924Z Contents: read
+2026-12-25T15:52:39.4690478Z Metadata: read
+2026-12-25T15:52:39.4690968Z ##[endgroup]
+2026-12-25T15:52:39.4693038Z Secret source: Actions
+2026-12-25T15:52:39.4693798Z Cache mode: write
+2026-12-25T15:52:39.4694704Z Prepare workflow directory
+2026-12-25T15:52:39.4960790Z Prepare all required actions
+2026-12-25T15:52:39.5027050Z Getting action download info
+2026-12-25T15:52:39.8824896Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-25T15:52:40.0542353Z Complete job name: plan（改动 → 受影响 UI 类）
+2026-12-25T15:52:40.1345758Z ##[group]Run actions/checkout@v4
+2026-12-25T15:52:40.1346439Z with:
+2026-12-25T15:52:40.1346792Z   fetch-depth: 0
+2026-12-25T15:52:40.1347159Z   filter: blob:none
+2026-12-25T15:52:40.1347589Z   sparse-checkout: ios-v3
+tools/dev
+.github
+
+2026-12-25T15:52:40.1348116Z   repository: thewonderfulkey/JZ-private-music-
+2026-12-25T15:52:40.1351317Z   token: ***
+2026-12-25T15:52:40.1351816Z   ssh-strict: true
+2026-12-25T15:52:40.1352180Z   ssh-user: git
+2026-12-25T15:52:40.1352553Z   persist-credentials: true
+2026-12-25T15:52:40.1352952Z   clean: true
+2026-12-25T15:52:40.1353319Z   sparse-checkout-cone-mode: true
+2026-12-25T15:52:40.1353735Z   fetch-tags: false
+2026-12-25T15:52:40.1354106Z   show-progress: true
+2026-12-25T15:52:40.1354476Z   lfs: false
+2026-12-25T15:52:40.1354828Z   submodules: false
+2026-12-25T15:52:40.1355194Z   set-safe-directory: true
+2026-12-25T15:52:40.1355605Z   allow-unsafe-pr-checkout: false
+2026-12-25T15:52:40.1356211Z ##[endgroup]
+2026-12-25T15:52:40.2267406Z Syncing repository: thewonderfulkey/JZ-private-music-
+2026-12-25T15:52:40.2269156Z ##[group]Getting Git version info
+2026-12-25T15:52:40.2269939Z Working directory is '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-25T15:52:40.2271060Z [command]/usr/bin/git version
+2026-12-25T15:52:40.2271484Z git version 2.56.1
+2026-12-25T15:52:40.2284123Z ##[endgroup]
+2026-12-25T15:52:40.2307775Z Temporarily overriding HOME='/home/runner/work/_temp/cfe2bf82-df29-4624-bc35-129147c4066e' before making global git config changes
+2026-12-25T15:52:40.2309590Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T15:52:40.2311375Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-25T15:52:40.2363253Z Deleting the contents of '/home/runner/work/JZ-private-music-/JZ-private-music-'
+2026-12-25T15:52:40.2366141Z ##[group]Initializing the repository
+2026-12-25T15:52:40.2370041Z [command]/usr/bin/git init /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-25T15:52:40.2569869Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T15:52:40.2571518Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T15:52:40.2573173Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T15:52:40.2574060Z hint: call:
+2026-12-25T15:52:40.2574444Z hint:
+2026-12-25T15:52:40.2575054Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T15:52:40.2575864Z hint:
+2026-12-25T15:52:40.2576615Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T15:52:40.2577993Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T15:52:40.2579167Z hint:
+2026-12-25T15:52:40.2579730Z hint: 	git branch -m <name>
+2026-12-25T15:52:40.2580360Z hint:
+2026-12-25T15:52:40.2581192Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T15:52:40.2582739Z Initialized empty Git repository in /home/runner/work/JZ-private-music-/JZ-private-music-/.git/
+2026-12-25T15:52:40.2589411Z [command]/usr/bin/git remote add origin https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-25T15:52:40.2640224Z ##[endgroup]
+2026-12-25T15:52:40.2640889Z ##[group]Disabling automatic garbage collection
+2026-12-25T15:52:40.2643657Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T15:52:40.2676271Z ##[endgroup]
+2026-12-25T15:52:40.2677156Z ##[group]Setting up auth
+2026-12-25T15:52:40.2682331Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T15:52:40.2719358Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T15:52:40.3086286Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T15:52:40.3118321Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T15:52:40.3351343Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T15:52:40.3380076Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T15:52:40.3611311Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T15:52:40.3645675Z ##[endgroup]
+2026-12-25T15:52:40.3653046Z ##[group]Fetching the repository
+2026-12-25T15:52:40.3654265Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-25T15:52:40.8580552Z From https://github.com/thewonderfulkey/JZ-private-music-
+2026-12-25T15:52:40.8581954Z  * [new branch]      audit-check            -> origin/audit-check
+2026-12-25T15:52:40.8583015Z  * [new branch]      ci/ui-gate             -> origin/ci/ui-gate
+2026-12-25T15:52:40.8584089Z  * [new branch]      ci/ui-gate-mutation    -> origin/ci/ui-gate-mutation
+2026-12-25T15:52:40.8585112Z  * [new branch]      ci/ui-walkthrough      -> origin/ci/ui-walkthrough
+2026-12-25T15:52:40.8586093Z  * [new branch]      diag/m810-ui           -> origin/diag/m810-ui
+2026-12-25T15:52:40.8587203Z  * [new branch]      fix/m810-discover-fixture -> origin/fix/m810-discover-fixture
+2026-12-25T15:52:40.8588363Z  * [new branch]      fix/m810-overlay       -> origin/fix/m810-overlay
+2026-12-25T15:52:40.8589361Z  * [new branch]      fix/m811               -> origin/fix/m811
+2026-12-25T15:52:40.8590297Z  * [new branch]      main                   -> origin/main
+2026-12-25T15:52:40.8591341Z  * [new branch]      probe/m8-7-fix         -> origin/probe/m8-7-fix
+2026-12-25T15:52:40.8592648Z  * [new branch]      probe/ui-stage1        -> origin/probe/ui-stage1
+2026-12-25T15:52:40.8593689Z  * [new branch]      probe/ui-stage2        -> origin/probe/ui-stage2
+2026-12-25T15:52:40.8594818Z  * [new branch]      probe/ui-stage2-nou21  -> origin/probe/ui-stage2-nou21
+2026-12-25T15:52:40.8595854Z  * [new branch]      probe/ui-stage2-search -> origin/probe/ui-stage2-search
+2026-12-25T15:52:40.8597028Z  * [new branch]      v3/m0-skeleton         -> origin/v3/m0-skeleton
+2026-12-25T15:52:40.8598150Z  * [new branch]      v3/m1-data             -> origin/v3/m1-data
+2026-12-25T15:52:40.8599161Z  * [new branch]      v3/m2-search           -> origin/v3/m2-search
+2026-12-25T15:52:40.8600133Z  * [new branch]      v3/m3-playback         -> origin/v3/m3-playback
+2026-12-25T15:52:40.8601087Z  * [new branch]      v3/m4-lyrics           -> origin/v3/m4-lyrics
+2026-12-25T15:52:40.8602182Z  * [new branch]      v3/m5-library          -> origin/v3/m5-library
+2026-12-25T15:52:40.8603154Z  * [new branch]      v3/ui-stage2           -> origin/v3/ui-stage2
+2026-12-25T15:52:40.8604048Z  * [new tag]         v1.5.11                -> v1.5.11
+2026-12-25T15:52:40.8604944Z  * [new tag]         v1.8.2                 -> v1.8.2
+2026-12-25T15:52:40.8605979Z  * [new tag]         v2.0.4                 -> v2.0.4
+2026-12-25T15:52:40.8606528Z  * [new tag]         v2.1.62                -> v2.1.62
+2026-12-25T15:52:40.8607039Z  * [new tag]         v2.1.63                -> v2.1.63
+2026-12-25T15:52:40.8607536Z  * [new tag]         v2.1.67                -> v2.1.67
+2026-12-25T15:52:40.8608032Z  * [new tag]         v2.1.72                -> v2.1.72
+2026-12-25T15:52:40.8608531Z  * [new tag]         v2.1.73                -> v2.1.73
+2026-12-25T15:52:40.8609028Z  * [new tag]         v2.1.79                -> v2.1.79
+2026-12-25T15:52:40.8609524Z  * [new tag]         v2.1.95                -> v2.1.95
+2026-12-25T15:52:40.8610029Z  * [new tag]         v2.4.111               -> v2.4.111
+2026-12-25T15:52:40.8610671Z  * [new tag]         v2.4.139               -> v2.4.139
+2026-12-25T15:52:40.8611438Z  * [new tag]         v2.4.140               -> v2.4.140
+2026-12-25T15:52:40.8612188Z  * [new tag]         v2.4.32                -> v2.4.32
+2026-12-25T15:52:40.8612711Z  * [new tag]         v2.4.33                -> v2.4.33
+2026-12-25T15:52:40.8613903Z [command]/usr/bin/git branch --list --remote origin/fix/m811
+2026-12-25T15:52:40.8632460Z   origin/fix/m811
+2026-12-25T15:52:40.8642679Z [command]/usr/bin/git rev-parse refs/remotes/origin/fix/m811
+2026-12-25T15:52:40.8664038Z 5c796aecd442f271563c43ce2b97107a932d5b1e
+2026-12-25T15:52:40.8674125Z ##[endgroup]
+2026-12-25T15:52:40.8675118Z ##[group]Determining the checkout info
+2026-12-25T15:52:40.8676250Z ##[endgroup]
+2026-12-25T15:52:40.8677113Z ##[group]Setting up sparse checkout
+2026-12-25T15:52:40.8683582Z [command]/usr/bin/git sparse-checkout set ios-v3 tools/dev .github
+2026-12-25T15:52:40.8768567Z ##[endgroup]
+2026-12-25T15:52:40.8769470Z ##[group]Checking out the ref
+2026-12-25T15:52:40.8772167Z [command]/usr/bin/git checkout --progress --force -B fix/m811 refs/remotes/origin/fix/m811
+2026-12-25T15:52:41.7595182Z Switched to a new branch 'fix/m811'
+2026-12-25T15:52:41.7600110Z branch 'fix/m811' set up to track 'origin/fix/m811'.
+2026-12-25T15:52:41.7627424Z ##[endgroup]
+2026-12-25T15:52:41.7653967Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T15:52:41.7678044Z 5c796aecd442f271563c43ce2b97107a932d5b1e
+2026-12-25T15:52:41.7887235Z ##[group]Run set -euo pipefail
+2026-12-25T15:52:41.7888106Z [36;1mset -euo pipefail[0m
+2026-12-25T15:52:41.7888921Z [36;1mif [ "$EVENT_NAME" = "workflow_dispatch" ]; then[0m
+2026-12-25T15:52:41.7890036Z [36;1m  if [ -n "${INPUT_SCOPE:-}" ]; then CLASSES="$INPUT_SCOPE"; else CLASSES="ALL"; fi[0m
+2026-12-25T15:52:41.7891071Z [36;1m  echo "selected: $CLASSES"[0m
+2026-12-25T15:52:41.7892063Z [36;1m  echo "classes=$CLASSES" >> "$GITHUB_OUTPUT"[0m
+2026-12-25T15:52:41.7892928Z [36;1m  echo "run=true" >> "$GITHUB_OUTPUT"[0m
+2026-12-25T15:52:41.7893694Z [36;1melse[0m
+2026-12-25T15:52:41.7894636Z [36;1m  if [ "$EVENT_NAME" = "pull_request" ]; then BASE="${PR_BASE:-}"; else BASE="${PUSH_BEFORE:-}"; fi[0m
+2026-12-25T15:52:41.7895759Z [36;1m  CHANGED_FILE="$(mktemp)"[0m
+2026-12-25T15:52:41.7896579Z [36;1m  if [ -z "$BASE" ] || echo "$BASE" | grep -qE '^0+$'; then[0m
+2026-12-25T15:52:41.7897674Z [36;1m    echo "（没有 before/base sha，保守按 ALL 处理）"[0m
+2026-12-25T15:52:41.7898542Z [36;1m    echo "__FORCE_ALL__" > "$CHANGED_FILE"[0m
+2026-12-25T15:52:41.7899288Z [36;1m  else[0m
+2026-12-25T15:52:41.7899981Z [36;1m    if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then[0m
+2026-12-25T15:52:41.7901018Z [36;1m      git fetch --no-tags --filter=blob:none --depth=1 origin "$BASE" || true[0m
+2026-12-25T15:52:41.7902021Z [36;1m    fi[0m
+2026-12-25T15:52:41.7902711Z [36;1m    if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then[0m
+2026-12-25T15:52:41.7903633Z [36;1m      git diff --name-only "$BASE" HEAD > "$CHANGED_FILE"[0m
+2026-12-25T15:52:41.7904495Z [36;1m    else[0m
+2026-12-25T15:52:41.7905308Z [36;1m      echo "（取不到 base $BASE，保守按 ALL 处理）"[0m
+2026-12-25T15:52:41.7906091Z [36;1m      echo "__FORCE_ALL__" > "$CHANGED_FILE"[0m
+2026-12-25T15:52:41.7906972Z [36;1m    fi[0m
+2026-12-25T15:52:41.7907537Z [36;1m  fi[0m
+2026-12-25T15:52:41.7908123Z [36;1m  echo "changed files:"[0m
+2026-12-25T15:52:41.7908813Z [36;1m  sed 's/^/  /' "$CHANGED_FILE"[0m
+2026-12-25T15:52:41.7909753Z [36;1m  CLASSES=$(python3 tools/dev/ui_impact.py --from-stdin < "$CHANGED_FILE")[0m
+2026-12-25T15:52:41.7910718Z [36;1m  echo "selected: $CLASSES"[0m
+2026-12-25T15:52:41.7911458Z [36;1m  echo "classes=$CLASSES" >> "$GITHUB_OUTPUT"[0m
+2026-12-25T15:52:41.7912762Z [36;1m  if [ "$CLASSES" = "NONE" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi[0m
+2026-12-25T15:52:41.7913905Z [36;1mfi[0m
+2026-12-25T15:52:41.7914518Z [36;1m# 期望条数（防选择器写错/漏跑）：None → 0；ALL → 全量；类集合 → 对应条数[0m
+2026-12-25T15:52:41.7915357Z [36;1mif [ "$CLASSES" = "NONE" ]; then MIN_TESTS=0[0m
+2026-12-25T15:52:41.7916426Z [36;1melif [ "$CLASSES" = "ALL" ]; then MIN_TESTS=$(python3 tools/dev/ui_plan.py --count-all)[0m
+2026-12-25T15:52:41.7917637Z [36;1melse MIN_TESTS=$(python3 tools/dev/ui_plan.py --count "$CLASSES")[0m
+2026-12-25T15:52:41.7918551Z [36;1mfi[0m
+2026-12-25T15:52:41.7919206Z [36;1mecho "min_tests=$MIN_TESTS" >> "$GITHUB_OUTPUT"[0m
+2026-12-25T15:52:41.7920005Z [36;1mecho "min_tests: $MIN_TESTS"[0m
+2026-12-25T15:52:41.7958487Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-25T15:52:41.7959338Z env:
+2026-12-25T15:52:41.7959898Z   EVENT_NAME: workflow_dispatch
+2026-12-25T15:52:41.7960543Z   PR_BASE: 
+2026-12-25T15:52:41.7961077Z   PUSH_BEFORE: 
+2026-12-25T15:52:41.7962359Z   INPUT_SCOPE: DownloadsUITests DiscoverUITests FavoritesUITests PlayerUITests SearchFocusUITests SystemSurfaceUITests
+2026-12-25T15:52:41.7963646Z ##[endgroup]
+2026-12-25T15:52:41.8043271Z selected: DownloadsUITests DiscoverUITests FavoritesUITests PlayerUITests SearchFocusUITests SystemSurfaceUITests
+2026-12-25T15:52:41.8455957Z min_tests: 45
+2026-12-25T15:52:41.8634367Z Post job cleanup.
+2026-12-25T15:52:41.9370531Z [command]/usr/bin/git version
+2026-12-25T15:52:41.9409848Z git version 2.56.1
+2026-12-25T15:52:41.9443828Z Temporarily overriding HOME='/home/runner/work/_temp/3629ba0b-4374-4774-9f9c-17470871db4b' before making global git config changes
+2026-12-25T15:52:41.9445774Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T15:52:41.9447906Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/JZ-private-music-/JZ-private-music-
+2026-12-25T15:52:41.9486752Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T15:52:41.9521612Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T15:52:41.9816929Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T15:52:41.9853170Z http.https://github.com/.extraheader
+2026-12-25T15:52:41.9962361Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-25T15:52:41.9982722Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T15:52:42.0220870Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T15:52:42.0255895Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T15:52:42.0630952Z Evaluate and set job outputs
+2026-12-25T15:52:42.0638069Z Set output 'classes'
+2026-12-25T15:52:42.0639826Z Set output 'run'
+2026-12-25T15:52:42.0640910Z Set output 'min_tests'
+2026-12-25T15:52:42.0642412Z Cleaning up orphan processes
+2026-12-25T15:52:42.1023175Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
