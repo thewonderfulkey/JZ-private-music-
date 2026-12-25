@@ -125,10 +125,12 @@ public enum DiscoverArtistSearchRank {
     public static func rank(_ artists: [ArtistSummary], query: String,
                             limit: Int = DiscoverLimits.artistSearchLimit) -> [ArtistSummary] {
         guard limit > 0 else { return [] }
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedQuery.isEmpty else { return [] }
         let scored = artists.compactMap { artist -> (ArtistSummary, Int)? in
             guard let score = ArtistSearchRules.matchScore(name: artist.name,
                                                            alias: artist.alias,
-                                                           query: query) else { return nil }
+                                                           query: trimmedQuery) else { return nil }
             return (artist, score)
         }
         let ordered = scored.sorted { lhs, rhs in
@@ -146,6 +148,17 @@ public enum DiscoverArtistSearchRank {
             guard nameKey.isEmpty || seenNames.insert(nameKey).inserted else { continue }
             out.append(artist)
             if out.count >= limit { break }
+        }
+        if out.isEmpty {
+            // 本地归一化（拼音/全角/繁简）没命中时，服务端已经把候选按相关度返回；
+            // 与旧版 `rankProfiles` 一致保留服务端前 limit 条，避免服务端变体/拼音结果被本地规则全部丢掉。
+            for artist in artists {
+                let nameKey = ArtistSearchRules.fold(artist.name)
+                guard seenIDs.insert(artist.id).inserted else { continue }
+                guard nameKey.isEmpty || seenNames.insert(nameKey).inserted else { continue }
+                out.append(artist)
+                if out.count >= limit { break }
+            }
         }
         return out
     }

@@ -206,6 +206,12 @@ enum DiscoverCopy { static func squareNeteaseProgress(shown: Int, total: Int) ->
     f"{CORE}/Policies/AppearancePolicies.swift": """
 enum AppearanceTheme { static let light = Palette(background: AppearanceColor(red: 0.957, green: 0.937, blue: 0.898)) }
 """,
+    "ios-v3/App/Resources/LaunchScreen.storyboard": """
+<color red="0.95686274509803915" green="0.93725490196078431" blue="0.89803921568627454" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+""",
+    "ios-v3/App/Resources/Assets.xcassets/LaunchPaper.colorset/Contents.json": """
+{ "colors": [ { "color": { "components": { "blue" : "0.898", "green" : "0.937", "red" : "0.957" } } } ] }
+""",
     f"{CORE}/PlaylistImportCopy.swift": """
 enum PlaylistImportCopy {
     static func sidebarSubtitle(count: Int) -> String { "" }

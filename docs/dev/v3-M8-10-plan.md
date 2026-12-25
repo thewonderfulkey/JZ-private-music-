@@ -63,4 +63,7 @@
 
 - 2026-12-25 10:32：需求/任务清单落档；接口实测 676 张/单页 100；开始核心层（JZCore/JZNetwork）与共享 UI 改造。
 - 2026-12-25 10:57：核心层 + UI 首版推分支 `e6336ee9`；本地 WSL Core 1717/0、适配器 14/0；新增 G36 闸（32 闸+32 考全绿，`6d8176f5`）；WIP 分支 CI verify-fast #17 三 job 绿。
-- 2026-12-25 11:06：Release 演示歌手文件加 `#if DEBUG`、全按钮亮带覆盖（歌词/来源 tab 也改 `.jzPress`）、交接模板落档，推 `74fe7af6`；正在等 verify-fast #19 / ui-targeted #14 / fast IPA #17 编译与测试结果；待办：真实 API/真机验证 + 证据 + 裁判 + 最终包 + 文档状态收口。
+- 2026-12-25 11:06：Release 演示歌手文件加 `#if DEBUG`、全按钮亮带覆盖（歌词/来源 tab 也改 `.jzPress`）、交接模板落档，推 `74fe7af6`；verify-fast #19 三 job 绿。
+- 2026-12-25 11:12：fast IPA #17 编出 `DiscoverListControls` 缺 `JZDomain` import（`PlaylistSquareSort`）；补 import + 点击亮带 overlay 简化，推 `94fc503a`；本地 Core 1717/0、32 闸+32 考全绿（日志 `evidence/v3-M8-10/local/`）。UI targeted #16 已通过模拟器编译，正在跑全量 UI 测试；fast IPA #18 编译中。待办：UI 测试/Release 编译结果、证据包、独立裁判、最终包、CHANGELOG/HANDOFF。
+- 2026-12-25 11:28：独立只读复核 5 条：① 亮带固定 12pt 圆角不贴胶囊 → 改按控件高度自动 Capsule/卡片圆角（`JZPressShapePolicy`）；② 歌手上搜索缺拼音/全角 + 服务端候选被本地过滤丢空 → 加拼音/首字母/全角/繁简归一化 + 服务端 fallback；③ 清空搜索可能被全局收键盘抢焦点 → 清空后下一主循环重聚焦；④ 歌手弹层无防重入 → 加 guard；多歌手按解析 id 去重；⑤ 启动图仍旧纸色 → LaunchScreen/LaunchPaper 同步 #F4EFE5。
+- 2026-12-25 11:29：fast IPA #18 实际 **BUILD SUCCEEDED**，失败只在出包闸：PowerShell 写 `Version.xcconfig` 用 CRLF，CI grep 带 `\r` 导致 `2.5.7 != 2.5.7`；已改回 LF（2.5.7/9）。Core 仍 1717/0（新增拼音测试并入既有用例）。待推送后重跑 verify-fast/UI/fast IPA 最终结果。

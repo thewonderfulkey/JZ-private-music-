@@ -26,6 +26,12 @@ public struct JZTapFlashBand: View {
     }
 }
 
+/// 按钮亮带形状策略（M8-10 复核）：矮控件（胶囊/圆形图标/范围胶囊）用 Capsule 裁切，
+/// 高控件（发现卡片等）用 Radius.card 圆角；避免固定 12pt 圆角在胶囊四角溢出。
+public enum JZPressShapePolicy {
+    public static let capsuleMaxHeight: CGFloat = 52
+}
+
 /// 一次点击亮带的驱动状态（`JZPressSurface` 使用）：开始/取消/收尾都走同一套时序。
 @MainActor
 struct JZTapFlashDriver {

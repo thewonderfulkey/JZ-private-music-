@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 import JZCore
 import JZDomain
 import JZUI
@@ -52,8 +53,10 @@ public struct SearchHeader: View {
                 .accessibilityIdentifier("search.field")
             Button {
                 // 旧版清空：清词并继续编辑（若提交后键盘已收，点清空重新聚焦，方便马上搜下一个词）。
+                // M8-10：全局“点键盘外收起”会在同一触摸事件里先 resign，下一主循环再聚焦一次，
+                // 避免清空后键盘被手势抢走（动作仍是“清空并继续编辑”）。
                 model.clearInput()
-                focused.wrappedValue = true
+                DispatchQueue.main.async { focused.wrappedValue = true }
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(Palette.secondaryText)

@@ -269,6 +269,8 @@ struct PlayerScreen: View {
 
     /// M8-10 T4：点播放页歌手（含更多菜单「查看歌手」）先弹底部歌手页；查不到才走旧搜索兜底。
     private func openArtist(_ keyword: String) {
+        // 防止双击/弹层过渡期重复触发（旧版 openCurrentArtist 有 openingArtist 防重入）。
+        guard artistPrompt == nil, pendingArtistSearch == nil else { return }
         let names = ArtistSearchRules.uniqueNames(model.current?.artists ?? [])
         let fallback = names.isEmpty
             ? ArtistSearchRules.uniqueNames([keyword])

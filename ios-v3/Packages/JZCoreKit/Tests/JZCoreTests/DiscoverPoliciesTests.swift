@@ -394,6 +394,16 @@ final class DiscoverPoliciesTests: XCTestCase {
         XCTAssertNil(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: " "))
         XCTAssertTrue(ArtistSearchRules.isSubsequence("周伦", of: "周杰伦"))
         XCTAssertFalse(ArtistSearchRules.isSubsequence("伦周", of: "周杰伦"))
+
+        // M8-10 复核补充：拼音、首字母、全角、繁简都算模糊匹配。
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "zhoujielun"), 0)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "zhoujie"), 1)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "zjl"), 0)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "周杰伦"), 0)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰倫", alias: nil, query: "周杰伦"), 0)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "ＪＡＹ"), 1)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "jay chou"), 0)
+        XCTAssertNil(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "zzzz"))
     }
 
     func testArtistSearchRulesUniqueNamesSplitsDedupesAndLimits() {

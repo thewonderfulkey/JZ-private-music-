@@ -83,6 +83,8 @@ POLICIES = f"{CORE}/Policies/DiscoverPolicies.swift"
 APPEARANCE = f"{CORE}/Policies/AppearancePolicies.swift"
 COPY = f"{CORE}/PlaylistImportCopy.swift"
 TESTS_THEME = "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AppearanceThemeTests.swift"
+LAUNCH_STORYBOARD = "ios-v3/App/Resources/LaunchScreen.storyboard"
+LAUNCH_COLOR = "ios-v3/App/Resources/Assets.xcassets/LaunchPaper.colorset/Contents.json"
 
 TEST_NAMES = (
     "testArtistSearchRulesMatchFuzzyAliasAndSubsequence",
@@ -273,6 +275,13 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(APPEARANCE, (r"background: AppearanceColor\(red: 0\.957,\s*green: 0\.937,\s*blue: 0\.898\)",),
            "浅色纸底必须是 #F4EFE5 米纸色")
     c.need(TESTS_THEME, (r"0\.957, green: 0\.937, blue: 0\.898",), "外观测试必须钉住新米纸色")
+    c.need_raw(LAUNCH_STORYBOARD, (r'red="0\.95686274509803915"',
+                                   r'green="0\.93725490196078431"',
+                                   r'blue="0\.89803921568627454"'),
+               "启动图纸底必须同步新米纸色，避免启动闪一下旧纸色")
+    c.need_raw(LAUNCH_COLOR, (r'"red" : "0\.957"', r'"green" : "0\.937"',
+                              r'"blue" : "0\.898"'),
+               "LaunchPaper colorset 必须同步新米纸色（单一纸色来源）")
 
     # R9 导入歌单入口迁移
     c.need(ROOT_MODEL, (r"case playlistImport", r"openPlaylistImportFromSidebar"),

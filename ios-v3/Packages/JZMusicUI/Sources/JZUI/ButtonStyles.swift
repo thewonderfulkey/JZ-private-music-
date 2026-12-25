@@ -48,13 +48,15 @@ private struct JZPressSurface<Content: View>: View {
     var body: some View {
         content
             // 所有按钮/卡片共用收藏行同款亮带（52%→100%、0.16s、18%、停 0.20s 淡出 0.17s）。
-            // 直接叠在控件上层并用统一圆角裁切：不复制标签内容（远程图片不会二次挂载），
-            // 圆角卡片/胶囊/纯文字按钮都能在自身 bounds 内看到亮带。
+            // 叠在上层、不复制标签内容（远程图片不会二次挂载）；按控件高度自动选胶囊/卡片圆角：
+            // 32–52pt 的胶囊/圆形图标按钮用 Capsule，较高卡片用 Radius.card 圆角。
             .overlay {
-                JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                GeometryReader { geo in
+                    JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
+                        .clipShape(overlayShape(height: geo.size.height))
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .scaleEffect(!reduceMotion && shown ? scale : 1)
             .opacity(shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
@@ -88,6 +90,14 @@ private struct JZPressSurface<Content: View>: View {
                     }
                 }
             }
+    }
+
+    /// 控件形状（唯一判定）：矮控件=胶囊/圆形（Capsule 对等宽高即圆），高卡片=12pt 圆角。
+    private func overlayShape(height: CGFloat) -> AnyShape {
+        if height <= JZPressShapePolicy.capsuleMaxHeight {
+            return AnyShape(Capsule())
+        }
+        return AnyShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 
     /// 与收藏行同款：松手后亮带 52%→100%、停 0.20s、淡出 0.17s；Reduce Motion 只淡入淡出。

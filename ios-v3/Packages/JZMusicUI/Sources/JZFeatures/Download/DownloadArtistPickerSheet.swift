@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 import JZCore
 import JZUI
 
@@ -113,7 +114,8 @@ struct DownloadArtistPickerSheet: View {
             if !query.isEmpty {
                 Button {
                     query = ""
-                    searchFocused = true
+                    // 与 SearchHeader 一致：下一主循环重新聚焦，避免被全局点外收键盘抢走焦点。
+                    DispatchQueue.main.async { searchFocused = true }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Palette.secondaryText)

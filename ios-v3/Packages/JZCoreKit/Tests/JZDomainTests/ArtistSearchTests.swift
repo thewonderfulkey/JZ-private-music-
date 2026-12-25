@@ -24,7 +24,13 @@ final class ArtistSearchTests: XCTestCase {
                        ["4", "1", "2", "3"], "精确「周伦」优先，随后是子序列命中的「周杰伦」系列")
         XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "jay chou").map(\.id), ["1"])
         XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "jj lin").map(\.id), ["5"])
-        XCTAssertTrue(DiscoverArtistSearchRank.rank(items, query: "不存在").isEmpty)
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "zhoujielun").map(\.id),
+                       ["1", "2", "3"], "整段拼音也参与模糊排序")
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "zjl").map(\.id),
+                       ["1", "2", "3"], "拼音首字母（zjlyd/xzjl 包含 zjl）同样命中")
+        // 服务端候选里本地规则全不命中时，保留服务端返回（旧 rankProfiles 兜底），不制造空态。
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "不存在").map(\.id),
+                       ["1", "2", "3", "4", "5"])
         XCTAssertTrue(DiscoverArtistSearchRank.rank(items, query: " ").isEmpty)
     }
 

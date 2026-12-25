@@ -113,6 +113,23 @@ struct PlayerArtistSheet: View {
                 choices[index].status = status
             }
         }
+        if names.count > 1 {
+            choices = Self.dedupedChoices(choices)
+        }
+    }
+
+    /// 多歌手：不同写法解析到同一位歌手时只保留一行（旧版 `duplicateArtistIndices` 口径）；
+    /// 未收录/待解析的行不按 id 去重（没有 id）。
+    private static func dedupedChoices(_ input: [Choice]) -> [Choice] {
+        var seenIDs = Set<String>()
+        var out: [Choice] = []
+        for choice in input {
+            if let artist = choice.artist {
+                guard seenIDs.insert(artist.id).inserted else { continue }
+            }
+            out.append(choice)
+        }
+        return out
     }
 
     // MARK: - 多歌手选择页（旧版 chooser 口径）
