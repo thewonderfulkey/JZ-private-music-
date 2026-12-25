@@ -284,7 +284,8 @@ enum DemoDiscoverFixtures {
     static let trackLength = 200.0
     static let slowNanoseconds: UInt64 = 1_500_000_000
     /// 歌单广场单 lane 延迟（`JZ_DISCOVER_SLOW_SQUARE_LANES`）：足够 UI 用例在目标加载期间核对已呈现内容。
-    static let slowSquareLaneNanoseconds: UInt64 = 10_000_000_000
+    /// Intel CI 的 UI 查询/滚动开销可能超过 10 秒，10s 窗口会在点击前就加载完；这里拉到 60s，测试再等目标落地。
+    static let slowSquareLaneNanoseconds: UInt64 = 60_000_000_000
     /// 固定基准日（最新单曲夹具），不依赖运行时的「今天」，跨日/跨时区确定。
     static let latestBaseDate = (year: 2026, month: 12, day: 14)
     static let kuwoPublishedDate = "2026-12-15"
