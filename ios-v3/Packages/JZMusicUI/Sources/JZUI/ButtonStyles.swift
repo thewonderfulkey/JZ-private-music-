@@ -37,6 +37,7 @@ private struct JZPressSurface<Content: View>: View {
     @State private var flashTask: Task<Void, Never>?
     @State private var flashProgress: CGFloat = 0
     @State private var flashAlpha: Double = 0
+    @State private var measuredHeight: CGFloat = 0
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, @ViewBuilder content: () -> Content) {
         self.isPressed = isPressed
@@ -47,16 +48,27 @@ private struct JZPressSurface<Content: View>: View {
 
     var body: some View {
         content
-            // 所有按钮/卡片共用收藏行同款亮带（52%→100%、0.16s、18%、停 0.20s 淡出 0.17s）。
-            // 叠在上层、不复制标签内容（远程图片不会二次挂载）；按控件高度自动选胶囊/卡片圆角：
-            // 32–52pt 的胶囊/圆形图标按钮用 Capsule，较高卡片用 Radius.card 圆角。
-            .overlay {
+            // 从背景读取控件尺寸，亮带本身用普通 overlay 贴合同一 bounds；
+            // 不在 overlay 里放 GeometryReader（那会改变按钮命中/无障碍快照范围）。
+            .background {
                 GeometryReader { geo in
-                    JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
-                        .clipShape(overlayShape(height: geo.size.height))
+                    Color.clear
+                        .onAppear { updateMeasuredHeight(geo.size.height) }
+                        .onChange(of: geo.size.height) { _, height in
+                            updateMeasuredHeight(height)
+                        }
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+            }
+            // 所有按钮/卡片共用收藏行同款亮带（52%→100%、0.16s、18%、停 0.20s 淡出 0.17s）。
+            // 不复制标签内容；按控件高度自动选胶囊/卡片圆角：
+            // 32–52pt 的胶囊/圆形图标按钮用 Capsule，较高卡片用 Radius.card 圆角。
+            .overlay {
+                JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
+                    .clipShape(overlayShape(height: measuredHeight))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .scaleEffect(!reduceMotion && shown ? scale : 1)
             .opacity(shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
@@ -90,6 +102,10 @@ private struct JZPressSurface<Content: View>: View {
                     }
                 }
             }
+    }
+
+    private func updateMeasuredHeight(_ height: CGFloat) {
+        if measuredHeight != height { measuredHeight = height }
     }
 
     /// 控件形状（唯一判定）：矮控件=胶囊/圆形（Capsule 对等宽高即圆），高卡片=12pt 圆角。
