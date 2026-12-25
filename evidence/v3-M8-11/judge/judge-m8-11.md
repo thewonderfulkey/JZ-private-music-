@@ -394,4 +394,33 @@
 
 **manifest 复核第二轮结论：PASS（0 MUST_FIX）。首轮 MF-M1/M2/M3/M4 全部闭合；产品侧维持 §6 PASS。**
 
+## 9 最终 manifest 只读 diff 确认（2026-12-26 03:56 +08:00，HEAD `fe6fc479`）
+
+### 9.1 结论
+
+**FAIL（1 项 MUST_FIX）** —— C6 最终 manifest 的字段/哈希/diff 与产品树全部独立核实通过；但 C5 终态文档 `docs/dev/HANDOFF.md:8` 把最终 manifest 的 `docs_evidence_commit` 误写为 `5a26d3f9`（应为 `f7eb4958`，C5），属事实错误，按本轮要求记 MUST_FIX。
+
+### 9.2 实际核对（通过项）
+
+- C4→C6 manifest 深度 diff：16 个叶子差异，全部在允许字段：`generated_at`、`docs[4]`（plan）、`docs[6]`（HANDOFF）、`files[0]`（README）的 bytes/sha256、`docs_evidence_commit`、`judge.verdict/must_fix/notes`、`post_product_commits`（4→6 条）；无越界字段。
+- `docs 12` + `files 436`：全部存在、sha256/bytes 与工作树一致；实际 436=436；无 judge/manifest 混入。
+- `criteria` evidence（含 glob）无死链；`judge.verdict=PASS`、`must_fix=[]`；`ui_targeted` 45/0/`test_succeeded=true`、`plan` 45/6 类；`ui_history=[(51798604949,30),(51810139959,31)]`；`docs_evidence_commit=f7eb4958…`（C5，对象存在）；工作树 manifest==HEAD manifest。
+- `git diff --name-only 2963792b..HEAD -- ios-v3/ ios/` 为空；`git status --porcelain` 无 tracked 改动（HEAD `fe6fc479`）。
+- HANDOFF/README §7/§9/plan 末行已如实写「实质 PASS 03:43 → manifest 复核 PASS 03:53」与 T1–T12 全完成；无未填占位符。
+
+### 9.3 MUST_FIX
+
+**MF-M5（终态 HANDOFF 事实错误）**
+- 证据：`docs/dev/HANDOFF.md:8` 写「C6（最终 manifest，docs_evidence_commit=5a26d3f9 的终态 docs C5）」。最终 manifest 实际 `docs_evidence_commit=f7eb495895b728bbdf3654a3c6a101d41ae2bb36`（C5 `f7eb4958`）；`5a26d3f9` 是 C3（HANDOFF 进行中）。同文件 `:26` 与 `:32` 写「C6，docs_evidence_commit=C5」，三者相互矛盾。
+- 为何必须：终态 HANDOFF 对最终 manifest 的引用必须真实；错误 hash 会误导复核者到 C3 而不是 C5。HANDOFF 在 manifest 的 docs 哈希内，修正后必须重生成 manifest。
+- 最小闭合：把 `HANDOFF.md:8` 的 `5a26d3f9` 改为 `f7eb4958`（或删去括号内 hash，只写 C5）→ 提交 docs 修复 → 用新 docs 提交参数重生成 manifest → 提交 manifest + judge（含本轮 FAIL 判决）。修后其余结论不变，只需只读确认该修复。
+
+### 9.4 说明 / 限制
+
+- 本轮唯一问题为上述文档事实错误；C6 manifest 自身字段、哈希、diff 与产品树均无别的 MUST_FIX。
+- 因本轮 judge 两文件更新且 HANDOFF 将改，manifest 的 docs 哈希与 judge 字段需再随新提交重生成（属修复的一部分）。
+- 未联网、未操作手机、未重跑 iOS/UI、未修改 manifest/docs/源码；本轮只写 `judge/verdict.json` 与本报告。
+
+**最终 manifest 只读确认结论：FAIL（1 项 MUST_FIX：MF-M5 终态 HANDOFF 的 docs_evidence_commit 写错）。除此之外的 manifest diff/哈希/字段/产品树/终态顺序全部核实通过。**
+
 
