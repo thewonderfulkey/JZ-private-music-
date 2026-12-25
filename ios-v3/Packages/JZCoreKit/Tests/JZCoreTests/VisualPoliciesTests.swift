@@ -112,4 +112,42 @@ final class VisualPoliciesTests: XCTestCase {
         XCTAssertTrue(LyricsHighlightPolicy.showsCenterPlate(manual: true),
                       "手动滑动开始后屏幕中央固定白底必须常显")
     }
+
+    // MARK: - M8-11 点击亮带时间线（按真实时间自驱动：List/ScrollView 行为一致）
+
+    func testTapFlashTimelineExpandsThenFades() {
+        let start = TapFlashTimeline.sample(elapsed: 0, reduceMotion: false)
+        XCTAssertEqual(start.progress, PressTiming.washStartWidth, accuracy: 0.0001)
+        XCTAssertEqual(start.alpha, 0, accuracy: 0.0001)
+        let mid = TapFlashTimeline.sample(elapsed: PressTiming.washExpand / 2, reduceMotion: false)
+        XCTAssertGreaterThan(mid.progress, PressTiming.washStartWidth,
+                             "亮带必须从 52% 宽向两边铺开（不是瞬间整行闪一下）")
+        XCTAssertLessThan(mid.progress, 1)
+        let full = TapFlashTimeline.sample(elapsed: PressTiming.washExpand, reduceMotion: false)
+        XCTAssertEqual(full.progress, 1, accuracy: 0.0001)
+        XCTAssertEqual(full.alpha, PressTiming.washAlphaTap, accuracy: 0.0001)
+        let settled = TapFlashTimeline.sample(elapsed: PressTiming.washSettled, reduceMotion: false)
+        XCTAssertEqual(settled.alpha, PressTiming.washAlphaTap, accuracy: 0.0001)
+        let fading = TapFlashTimeline.sample(
+            elapsed: PressTiming.washSettled + PressTiming.tapFade / 2, reduceMotion: false)
+        XCTAssertLessThan(fading.alpha, PressTiming.washAlphaTap)
+        XCTAssertGreaterThan(fading.alpha, 0)
+        let end = TapFlashTimeline.sample(elapsed: TapFlashTimeline.totalDuration, reduceMotion: false)
+        XCTAssertEqual(end.alpha, 0, accuracy: 0.0001)
+        XCTAssertEqual(end.progress, 1, accuracy: 0.0001)
+        XCTAssertEqual(TapFlashTimeline.sample(elapsed: -1, reduceMotion: false).alpha, 0, accuracy: 0.0001)
+        XCTAssertEqual(TapFlashTimeline.sample(elapsed: 10, reduceMotion: false).alpha, 0, accuracy: 0.0001)
+    }
+
+    func testTapFlashTimelineReduceMotionSkipsExpansion() {
+        let shown = TapFlashTimeline.sample(elapsed: 0.01, reduceMotion: true)
+        XCTAssertEqual(shown.progress, 1, accuracy: 0.0001)
+        XCTAssertEqual(shown.alpha, PressTiming.washAlphaTap, accuracy: 0.0001)
+        let hold = TapFlashTimeline.sample(elapsed: TapFlashTimeline.reduceMotionHold - 0.01,
+                                           reduceMotion: true)
+        XCTAssertEqual(hold.alpha, PressTiming.washAlphaTap, accuracy: 0.0001)
+        let end = TapFlashTimeline.sample(elapsed: TapFlashTimeline.reducedTotalDuration,
+                                          reduceMotion: true)
+        XCTAssertEqual(end.alpha, 0, accuracy: 0.0001)
+    }
 }

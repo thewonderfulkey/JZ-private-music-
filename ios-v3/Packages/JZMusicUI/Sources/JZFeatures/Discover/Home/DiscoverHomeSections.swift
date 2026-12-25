@@ -278,7 +278,7 @@ struct DiscoverHomeChartSection<Destination: View>: View {
     }
 
     /// 单行：队列 = 整列 `shown`（21 首），当前项 = 点中的那一首；rank 仍按整列下标（官方原名次）。
-    /// 点击反馈走 `JZRowShell` 整行亮带（与收藏列表一致），水平内边距放在内容内，亮带罩满整行宽。
+    /// 点击反馈走 `JZRowShell` 默认普通按压（发现页榜单不是歌曲列表样式，不用歌曲行扩散亮带）。
     private func row(_ index: Int) -> some View {
         let track = shown[index]
         return JZRowShell(

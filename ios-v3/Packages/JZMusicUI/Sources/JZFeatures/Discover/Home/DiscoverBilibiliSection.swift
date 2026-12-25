@@ -52,7 +52,7 @@ struct DiscoverHomeBilibiliSection: View {
 
     /// 行：rank 取官方 `item.rank`（不按 index 重算）+ 封面 + 歌名 + 歌手（原串逐字一致）+ 热度；
     /// 点行 = 整列（当前展示 20 首）队列、当前项 = 点中行、`origin: .chart`（不重算官方 rank）；
-    /// 点击反馈走 `JZRowShell` 整行亮带，水平内边距放在内容内，亮带罩满整行宽。
+    /// 点击反馈走 `JZRowShell` 默认普通按压（发现页榜单不是歌曲列表样式，不用歌曲行扩散亮带）。
     private func rowView(_ item: BiliChartItem, track: DisplayedTrack) -> some View {
         JZRowShell(
             identifier: "discover.bilibili.row",

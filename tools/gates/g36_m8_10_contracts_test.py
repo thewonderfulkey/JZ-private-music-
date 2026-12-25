@@ -16,12 +16,33 @@ JZUI = "ios-v3/Packages/JZMusicUI/Sources/JZUI"
 
 BASE: dict[str, str] = {
     f"{JZUI}/TapFeedback.swift": """
+@MainActor
 struct JZTapFlashBand: View {
-    let progress: CGFloat
-    let alpha: Double
-    var body: some View { Rectangle().scaleEffect(x: max(progress, 0.001), y: 1).opacity(alpha) }
+    let trigger: Int
+    let reduceMotion: Bool
+    @State private var progress: CGFloat = 0
+    @State private var alpha: Double = 0
+    var body: some View {
+        Rectangle()
+            .scaleEffect(x: max(progress, 0.001), y: 1, anchor: .center)
+            .opacity(alpha)
+            .task(id: trigger) {
+                await JZTapFlashDriver.drive(reduceMotion: reduceMotion,
+                                             setProgress: { progress = CGFloat($0) },
+                                             setAlpha: { alpha = $0 })
+            }
+    }
 }
-struct JZTapFlashDriver { static func begin() {} }
+@MainActor
+enum JZTapFlashDriver {
+    static func drive(reduceMotion: Bool,
+                      setProgress: @escaping @MainActor (Double) -> Void,
+                      setAlpha: @escaping @MainActor (Double) -> Void) async {
+        let sample = TapFlashTimeline.sample(elapsed: 0, reduceMotion: reduceMotion)
+        setProgress(sample.progress)
+        setAlpha(sample.alpha)
+    }
+}
 """,
     f"{JZUI}/ButtonStyles.swift": """
 struct JZPressButtonStyle: ButtonStyle {
@@ -34,11 +55,11 @@ struct JZPressButtonStyle: ButtonStyle {
 enum JZRowFeedback { case diffuse; case standard }
 struct Row {
     let feedback: JZRowFeedback = .standard
-    let flashProgress: CGFloat = 0
-    let flashAlpha: Double = 0
+    @State private var flashToken = 0
     var band: some View {
-        if feedback == .diffuse { JZTapFlashBand(progress: flashProgress, alpha: flashAlpha) }
+        if feedback == .diffuse { JZTapFlashBand(trigger: flashToken, reduceMotion: reduceMotion) }
     }
+    func handle() { flashToken &+= 1 }
 }
 """,
     f"{JZUI}/KeyboardDismiss.swift": """
@@ -336,6 +357,7 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
             "testDragOutsideKeyboardDismissesKeyboard",
             "testLocateButtonIsAvailableAndFindsCurrentDownload",
             "testOnlyManualLyricBrowsingShowsFixedCenterPlate",
+            "testTapFlashTimelineExpandsThenFades",
             "testOpenArtistOpensArtistSongSheet",
             "testMultiArtistChooserMissingFallsBackToSearch",
         )
@@ -397,7 +419,18 @@ def main() -> int:
         r, f"{JZUI}/RowButton.swift", "feedback: JZRowFeedback = .standard",
         "feedback: JZRowFeedback = .diffuse"))
     _case("R1 行壳丢扩散亮带", lambda r: _replace(
-        r, f"{JZUI}/RowButton.swift", "JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)", "EmptyView()"))
+        r, f"{JZUI}/RowButton.swift",
+        "JZTapFlashBand(trigger: flashToken, reduceMotion: reduceMotion)", "EmptyView()"))
+    _case("R1 亮带退回 SwiftUI 隐式动画", lambda r: _append(
+        r, f"{JZUI}/TapFeedback.swift",
+        "\nfunc leak() { withAnimation(.easeInOut(duration: 0.16)) {} }\n"))
+    _case("R1 行壳自己用隐式动画驱动亮带", lambda r: _append(
+        r, f"{JZUI}/RowButton.swift", "\nfunc leak() { withAnimation { flashToken += 1 } }\n"))
+    _case("R1 亮带不按时间线采样", lambda r: _replace(
+        r, f"{JZUI}/TapFeedback.swift",
+        "TapFlashTimeline.sample(elapsed: 0, reduceMotion: reduceMotion)", "(1, 0.18)"))
+    _case("R1 亮带不随触发标记重播", lambda r: _replace(
+        r, f"{JZUI}/TapFeedback.swift", ".task(id: trigger)", ".task(id: 0)"))
     _case("R1 歌曲行回退普通按压", lambda r: _replace(
         r, f"{FEATURES}/Library/SongRow.swift", "feedback: .diffuse", "feedback: .standard"))
     _case("R1 下载歌手弹层套扩散亮带", lambda r: _append(

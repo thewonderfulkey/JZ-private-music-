@@ -8,7 +8,7 @@
 
 | 症状/需求 | 历史命中 | 归类 | 本轮差异/复用 |
 |---|---|---|---|
-| T1 点击反馈范围 | M8-10 T1 `e6336ee9` 把亮带扩到所有 `.jzPress` 与所有 `JZRowShell`；旧版只有歌曲行 `TapFlashBand` | 同类变体（需求收窄） | 老板明确：扩散反馈只给歌曲行；按钮/卡片/非歌曲行恢复缩放压暗；收藏/下载行同为 52%→100% 亮带，需把范围收窄并钉死 |
+| T1 点击反馈范围 | M8-10 T1 `e6336ee9` 把亮带扩到所有 `.jzPress` 与所有 `JZRowShell`；旧版只有歌曲行 `TapFlashBand` | 同类变体（需求收窄） | 老板明确：扩散反馈只给歌曲行；按钮/卡片/非歌曲行恢复缩放压暗；**2026-12-25 追加**：List 行内 `withAnimation` 驱动 `scaleEffect` 不生效（收藏是 ScrollView 才正常），肉眼只是整行闪一下 → 改为 `TapFlashTimeline` 真实时间逐帧自驱动，List/ScrollView 一致 |
 | T2 下载歌手筛选 | M8-10 T12 新增弹层；旧版 `ArtistPickerSheet` 为 List + `.searchable`；旧版 `LibrarySearch.key` | 体验问题 | 保留可搜索弹层逻辑；预计算歌手索引消除每次按键 ICU 归一化；重做视觉；行改用普通按压 |
 | T3 下载定位 | 旧版 `DownloadsTabView` 有 `LocateNowPlayingButton`（toolbar）；v3 FR-TRACE 记“未落：下载列表定位” | 旧能力未迁移 | 复用 `JZListLocator` / `ListLocate`；toolbar 补定位；最近播放列表同样补定位 |
 | T4 歌手大全搜索 | 旧版 `ArtistFeed.search` 先 `fetchArtistProfiles`+`rankProfiles`（只保留最佳分并排序），子标题显示别名/曲数/“歌手”，不显示粉丝；v3 M8-10 改为保所有模糊命中并显示 0 粉丝 | 旧口径被改坏 | 恢复旧版最佳分过滤与展示口径；预计算查询/目标键 |
@@ -27,7 +27,7 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 | 风险 |
 |---|---|---|---|---|---|
-| T1 | 扩散反馈仅歌曲行；所有歌曲列表统一为收藏同款；按钮恢复缩放压暗 | 已实现待验 | ButtonStyles/TapFeedback/RowButton/SongRow | G36 + 单测 + 真机录屏 | 共享按钮观感全 App |
+| T1 | 扩散反馈仅歌曲行；所有歌曲列表统一为收藏同款；按钮恢复缩放压暗；亮带按真实时间自驱动（List 行也铺宽，2026-12-25 追加） | 已实现待验 | ButtonStyles/TapFeedback/TapFlashTimeline/RowButton/SongRow | G36 + 单测 + 真机录屏逐帧 | 共享按钮观感全 App；行内隐式动画在 List 失效 |
 | T2 | 下载歌手筛选搜索性能 + 样式重做 + 普通按压 | 已实现待验 | DownloadArtistPickerSheet/DownloadQueries/ArtistSearchPolicies | 单测索引 + UI 测试 + 真机 | 弹层布局/键盘 |
 | T3 | 下载 tab 与最近播放等歌曲列表补定位 | 已实现待验 | DownloadsScreen/DownloadSupportViews/RecentPlaysScreen/RootShellView/DiscoverHomeSections | G36 + UI 测试 + 真机 | 过滤下定位/滚动 ID |
 | T4 | 歌手大全搜索错误选项与 0 粉丝修复 | 已实现待验 | ArtistSearchPolicies/DiscoverRules/ArtistDirectoryScreen/ArtistDirectoryCard | 单测 + UI + 真机 zhoujielun | 英文/拼音别名命中 |
@@ -55,3 +55,4 @@
 - 2026-12-25 21:17：本地全闸 32+32 64/64 绿；verify-fast CI 三 job 绿（gates/logic/adapters）；待 UI 与 IPA 编译结果。
 - 2026-12-25 21:56：真机（已装 2.5.8(11)/85f7616）验证 T5 单歌手详情页（完整歌手页 + 关闭）与 T6 手动滑动中央固定白底（录屏逐帧）。
 - 2026-12-25 22:05：老板追加 T6 口径「自动跟随歌词不带白底，只有手动滑动才出现白底」：删行内白底 + LyricsHighlightPolicy 只保留 showsCenterPlate(manual)；G36 R7 与考试同步改为禁止行内白底/自动白底。
+- 2026-12-25 22:18：老板指出 List 行点击只闪一下、与收藏扩散不一致 → 真机录屏逐帧对比（收藏 vs 下载/歌单详情）：收藏页 ScrollView 亮带 52%→100% 铺宽，List 行 `withAnimation` 驱动 `scaleEffect` 不生效（只整行瞬间闪一下，alpha 淡出正常）。修复：新增 `TapFlashTimeline`（JZCore 纯时间线）+ `JZTapFlashBand` 按真实时间 16ms 自驱动 + `JZRowShell` 只递增 `flashToken`；G36 禁止亮带再用 `withAnimation`；Core 1723/0，本地全闸 64/64。旧 CI（`dd0d5046`）作废，重新派发。

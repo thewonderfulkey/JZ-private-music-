@@ -110,6 +110,7 @@ TEST_NAMES = (
     "testDragOutsideKeyboardDismissesKeyboard",
     "testLocateButtonIsAvailableAndFindsCurrentDownload",
     "testOnlyManualLyricBrowsingShowsFixedCenterPlate",
+    "testTapFlashTimelineExpandsThenFades",
     "testOpenArtistOpensArtistSongSheet",
     "testMultiArtistChooserMissingFallsBackToSearch",
 )
@@ -201,9 +202,14 @@ def scan(root: Path, _opts) -> ScanResult:
         return ScanResult(detail="未发现 ios-v3（跳过）")
     c = Ctx(root)
 
-    # R1 点击反馈单源（M8-11：扩散亮带只给歌曲行）
-    c.need(TAP, (r"struct JZTapFlashBand", r"scaleEffect\(x: max\(progress", r"JZTapFlashDriver"),
-           "点击亮带必须由 JZUI/TapFeedback 单源提供")
+    # R1 点击反馈单源（M8-11：扩散亮带只给歌曲行；按真实时间自驱动，不依赖 List 隐式动画）
+    c.need(TAP, (r"struct JZTapFlashBand", r"scaleEffect\(x: max\(progress", r"JZTapFlashDriver",
+                 r"TapFlashTimeline\.sample", r"\.task\(id: trigger\)"),
+           "点击亮带必须由 JZUI/TapFeedback 单源提供，并按真实时间逐帧驱动")
+    c.forbid(TAP, (r"withAnimation",),
+             "亮带不得依赖 SwiftUI 隐式动画事务（List 行内不会铺宽，只会整行闪一下，M8-11 真机复现）")
+    c.forbid(ROW, (r"withAnimation", r"flashProgress", r"flashAlpha"),
+             "行壳不得自己用隐式动画/进度状态驱动亮带（应只递增触发标记交给 JZTapFlashBand）")
     c.need(BUTTON, (r"JZPressButtonStyle", r"PressTiming\.pressScale", r"PressTiming\.pressDim",
                     r"holdAfterRelease"),
            "普通按钮/卡片必须保留缩放 0.95 + 压暗 0.78 + 最短可见的按压反馈")
@@ -212,8 +218,8 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(ROW, (r"enum JZRowFeedback", r"case diffuse", r"case standard",
                  r"feedback: JZRowFeedback = \.standard",
                  r"if feedback == \.diffuse",
-                 r"JZTapFlashBand\(progress: flashProgress, alpha: flashAlpha\)"),
-           "行壳必须区分歌曲行扩散亮带与普通行按压（默认 standard）")
+                 r"JZTapFlashBand\(trigger: flashToken, reduceMotion: reduceMotion\)", r"flashToken &\+= 1"),
+           "行壳必须区分歌曲行扩散亮带与普通行按压（默认 standard；扩散亮带按触发标记自驱动）")
     c.need(SONG_ROW, (r"feedback: \.diffuse",),
            "歌曲行 SongRow 必须显式启用扩散亮带（所有歌曲列表共用它）")
     for rel in (

@@ -33,7 +33,8 @@ public enum JZRowFeedback: Sendable {
 /// 列表行统一壳（RowTap 0.30s；M8-6 T1 统一行引擎）：
 /// - `feedback == .diffuse`（仅 `SongRow` 显式传入）：旧版 TapFlashBand 扩散亮带——点行松手后
 ///   主文字色 18% 的亮带从 52% 宽铺到 100%（0.16s），停一拍（0.20s）后 0.17s 淡出；
-///   Reduce Motion 不铺宽，直接整行淡入淡出；
+///   Reduce Motion 不铺宽，直接整行淡入淡出；动画由 `JZTapFlashBand` 按真实时间自驱动
+///   （List 行内 SwiftUI 隐式动画不会铺宽，M8-11 真机逐帧复现）；
 /// - `feedback == .standard`（默认，所有非歌曲行）：缩放 0.95 + 压暗 0.78，不出现扩散亮带；
 /// - 行 `content` 自己铺满整行（含尾部 accessory 预留槽）；亮带/按压都只作用在行 Button 上；
 /// - `accessory` 叠在行 Button 上层（如心形 44×44）：点 accessory 只走它自己的动作，**不触发**行 Button/亮带；
@@ -60,9 +61,8 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
     private let footerTriggersAction: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var flashProgress: CGFloat = 0
-    @State private var flashAlpha: Double = 0
-    @State private var fadeTask: Task<Void, Never>?
+    /// 每次点行递增；`JZTapFlashBand` 以它为触发标记重播扩散动画（0 = 尚未点击）。
+    @State private var flashToken = 0
 
     /// - `delaysAction`: 旧版 `RowTap` 的 0.30s 延迟只用于「点歌/开页」（亮带先被看见）；
     ///   编辑态选中、失败重试、队列跳转等非播放/开页动作传 `false`（避免选中/菜单慢半拍，旧版也不延迟）。
@@ -107,7 +107,7 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
             // 亮带罩住整行（主内容 + 尾注），且只给歌曲行；非歌曲行由 Button 样式提供按压。
             .background(alignment: .center) {
                 if feedback == .diffuse {
-                    flashBand
+                    JZTapFlashBand(trigger: flashToken, reduceMotion: reduceMotion)
                 }
             }
             accessory
@@ -151,50 +151,14 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
         }
     }
 
-    private var flashBand: some View {
-        JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
-    }
-
     /// 非歌曲行：只走普通缩放+压暗，绝不出扩散亮带。
+    /// 歌曲行：递增触发标记，亮带按真实时间自行播放扩散动画；行动作仍延后 0.30s。
     private func handleRowAction() {
         guard feedback == .diffuse else {
             JZRowActionGate.perform(delayed: delaysAction, action: action)
             return
         }
-        fadeTask?.cancel()
-
-        if reduceMotion {
-            var reset = Transaction()
-            reset.disablesAnimations = true
-            withTransaction(reset) {
-                flashProgress = 1
-                flashAlpha = PressTiming.washAlphaTap
-            }
-            fadeTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 190_000_000)
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: PressTiming.tapFade)) { flashAlpha = 0 }
-            }
-        } else {
-            var reset = Transaction()
-            reset.disablesAnimations = true
-            withTransaction(reset) {
-                flashProgress = PressTiming.washStartWidth
-                flashAlpha = PressTiming.washAlphaIn
-            }
-            withAnimation(.easeInOut(duration: PressTiming.washExpand)) {
-                flashProgress = 1
-            }
-            withAnimation(.easeOut(duration: PressTiming.washAlphaIn)) {
-                flashAlpha = PressTiming.washAlphaTap
-            }
-            fadeTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: UInt64(PressTiming.washSettled * 1_000_000_000))
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: PressTiming.tapFade)) { flashAlpha = 0 }
-            }
-        }
-
+        flashToken &+= 1
         JZRowActionGate.perform(delayed: delaysAction, action: action)
     }
 }

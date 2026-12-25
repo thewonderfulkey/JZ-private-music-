@@ -6,7 +6,7 @@ import JZUI
 /// 搜索联想浮层（B-1 / S-1 / S-2；旧版 `SearchTabView.suggestionPanel` 同款）：
 /// - 覆盖在历史/结果内容之上（不替换内容）；从搜索框下方展开；
 /// - 最多 `SearchPagingPolicy.suggestionLimit`（8）条、高 ≤ 330；标题 + 歌手副行（`Suggestion.subtitle`）；
-/// - 行高 44、整行亮带（`JZRowShell`，0.30s 动作延迟）、分隔线缩进；
+/// - 行高 44、普通按压（`JZRowShell` 默认 `.standard`，0.30s 动作延迟；非歌曲行不用扩散亮带）、分隔线缩进；
 /// - 点行即提交搜索并收起（由 `SearchModel.chooseSuggestion` 负责搜索/历史）。
 struct SearchSuggestionsOverlay: View {
     let suggestions: [Suggestion]
@@ -20,7 +20,7 @@ struct SearchSuggestionsOverlay: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, suggestion in
-                    // 整行亮带（M8-6 行契约）：行内容铺满整行宽，亮带才覆盖整行；点行 0.30s 后提交。
+                    // 普通按压（非歌曲行不用扩散亮带）；行内容铺满整行宽；点行 0.30s 后提交。
                     JZRowShell(identifier: "search.suggestion",
                                accessibilityLabel: rowLabel(suggestion),
                                delaysAction: true,
@@ -73,7 +73,7 @@ struct SearchSuggestionsOverlay: View {
         }
         .padding(.horizontal, Spacing.l)
         .frame(minHeight: SearchLayout.rowHeight)
-        // 铺满整行宽：亮带（JZRowShell 的 button label 背景）覆盖整行，而不只内容宽度。
+        // 铺满整行宽：点击/按压命中区覆盖整行，而不只内容宽度。
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
