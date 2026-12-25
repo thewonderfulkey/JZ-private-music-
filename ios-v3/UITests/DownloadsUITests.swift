@@ -183,12 +183,19 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(edit.waitForExistence(timeout: 10), "没有编辑入口")
         edit.tap()
 
+        // 逐行 reveal + tap（不要先 reveal 两行再一起点）：第二次 reveal 会滚动列表，
+        // 第一次 reveal 出来的行可能已经被滚出屏幕，XCUITest 对不可点元素 synthesize 的点击会落偏，
+        // 结果选中的是别的行 → 删除后目标行仍在（Intel 慢 runner 2026-12-26 实红「晴天没删掉」）。
         let first = revealRow("晴天")
-        let second = revealRow("稻香")
         XCTAssertTrue(first.waitForExistence(timeout: 10), "编辑态没有晴天行")
-        XCTAssertTrue(second.waitForExistence(timeout: 10), "编辑态没有稻香行")
         first.tap()
+        let second = revealRow("稻香")
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "编辑态没有稻香行")
         second.tap()
+        let selectedCount = element("downloads.selectedCount")
+        XCTAssertTrue(selectedCount.waitForExistence(timeout: 8), "编辑态没有已选计数")
+        XCTAssertTrue(waitUntil(timeout: 8) { selectedCount.label == "已选 2 首" },
+                      "两行点选后已选计数应为 2，实际：\(selectedCount.label)")
 
         let deleteSelected = element("downloads.deleteSelected")
         XCTAssertTrue(deleteSelected.waitForExistence(timeout: 5), "编辑态没有删除按钮")
@@ -314,10 +321,14 @@ final class DownloadsUITests: XCTestCase {
         _ = element("downloads.row").waitForExistence(timeout: 12)
         _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         let midScreen = app.frame.midY
-        // 先回顶（重试用例：七里香从失败组移到最上面进行中组；不回顶时目标在上方且不在 AX 树，
+        var target = row("downloads.row", containing: text)
+        // 目标已在可点区就直接用：每次回顶 8×240pt 在 Intel 模拟器上要 ~90s；
+        // 编辑多选用例连做两次 reveal 会拖到 ~300s，慢 runner 上把点击拖到滚走之后（2026-12-26 实红）。
+        if isHittableSafely(target) { return target }
+        // 回顶（重试用例：七里香从失败组移到最上面进行中组；不回顶时目标在上方且不在 AX 树，
         // 旧逻辑会一路向下滚越滚越远——r112 实红「重试后行不见了」）。
         for _ in 0..<8 { dragList(up: false, distance: 240) }
-        var target = row("downloads.row", containing: text)
+        target = row("downloads.row", containing: text)
         for _ in 0..<(swipes + 10) {
             target = row("downloads.row", containing: text)
             if isHittableSafely(target) { return target }
