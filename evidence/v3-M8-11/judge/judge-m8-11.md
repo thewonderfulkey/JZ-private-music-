@@ -357,4 +357,41 @@
 
 **manifest 复核结论：FAIL（3 项 manifest 数据/引用错误 + 1 项终态口径）。产品侧维持 §6 PASS。**
 
+## 8 manifest 复核第二轮（2026-12-26 03:53 +08:00，HEAD `481e1160`）
+
+### 8.1 结论
+
+**PASS（0 MUST_FIX）** —— 首轮 4 项 MUST_FIX 全部独立核实闭合；新 manifest 的字段/哈希/引用与工作树、保存 run JSON、日志一致；产品树仍冻结在 `2963792b`。仅余约定的 PASS 后非 MUST_FIX 收尾（终态 docs 回填 → 指向新 docs 提交重生成 → 提交 manifest + judge 两文件），已在 verdict notes 明确允许。
+
+### 8.2 首轮 MUST_FIX 闭合核对
+
+| 项 | 状态 | 本轮独立核对（实际看到） |
+|---|---|---|
+| MF-M1 | ✅ 已闭合 | 新 manifest `ci.ui_history = [(51798604949,30,1),(51810139959,31,1)]`；来源 run JSON：`ui-targeted-final-run.json` id 51798604949/run_number 30/attempt 1/head 717d7b1e/failure，`ui-targeted-5c796aec-run.json` 51810139959/31/1/5c796aec/failure；生成器已从 run JSON 读取（非硬编码）。 |
+| MF-M2 | ✅ 已闭合 | criteria `ci-ui-final` evidence[2] 与 `task-t11` evidence[1] 现均为 `evidence/v3-M8-11/ci/ui-targeted-2963792b--0_ui-targeted_受影响子集_.txt`（存在，含 Executed 45 tests, with 0 failures / ** TEST SUCCEEDED **）；全部 criteria evidence（含 glob）均存在，无死链。 |
+| MF-M3 | ✅ 已闭合 | criteria `ci-verify-fast-docs-g37.detail` 现为「logic 1723/0（当时基线 1717；执行 1723 条）」；#31 保存日志 `verify-fast-bd97e02c--5_Core_Domain...txt` 实为「执行 1723 条测试（基线 1717）」；`verify_fast_docs_g37.note` 不再写基线 1723。 |
+| MF-M4 | ✅ 已闭合 | HANDOFF 改为「交付收尾中 / T12 进行中」，明确「在 manifest 复核 PASS 前不写 T12 完成/无未完成项」；T12 标 `[进行中]`；README §9 / plan 末行仍未写 manifest 最终 PASS。 |
+
+### 8.3 新 manifest / git 核对
+
+- HEAD `481e1160`（C4）；`git show --stat 481e1160` 仅 manifest + judge 两文件；工作树无 tracked 改动；C3 `5a26d3f9` 仅 HANDOFF。
+- `docs 12` + `files 436`：全部存在、sha256/bytes 与工作树逐字节一致（Python 重算）；实际文件 436=436；无 judge/manifest 混入 files；`HANDOFF.md` 哈希 `a5600600…` 与 `5a26d3f9:docs/dev/HANDOFF.md` 一致。
+- `docs_evidence_commit=5a26d3f9`（C3，docs-only）；`post_product_commits=[5a26d3f9, 9f370cfb, ff5e88f1, 41ebe6cd]`，与 `git log 2963792b..HEAD` 相比仅不含当前 HEAD `481e1160`（自引用限制，如实、可接受）。
+- `git diff --name-only 2963792b..HEAD -- ios-v3/ ios/` 为空（产品树仍冻结 `2963792b`）。
+- 维持上轮独立核实（未重跑）：UI 45/0/`TEST SUCCEEDED`、r11 44/1 + r12 44/45 失败历史；IPA 6,819,235 B / sha `fb7cce37…` / 主二进制 `39acc759…`（22,746,536 B）=r12 / audit 16/16；verify-fast #30–#34 元数据与保存 run/jobs/日志一致（#32 失败保留、#34 基线 1723、#31/#33 基线 1717）；真机 r13/r12 状态 2712 files / 54,518,880,827 B；`kb.py check` 22 张；无未填占位符。
+
+### 8.4 允许的 PASS 后非 MUST_FIX 收尾（已在 verdict notes 明示）
+
+1. 把 README §9、`docs/dev/v3-M8-11-plan.md` 末行、HANDOFF 写为最终终态（PASS 时间与真实顺序：r13 发群 03:37 → 实质裁判 PASS 03:43 → C1 docs/evidence `ff5e88f1` → C2 manifest `9f370cfb` → 首轮 manifest 复核 FAIL → 修复 C3 `5a26d3f9`/C4 `481e1160` → manifest 复核 PASS）。
+2. 用指向新 docs 修复提交的参数重生成 manifest，提交 `manifest.json` + `judge/` 两文件（含本轮 PASS verdict/notes）。
+3. 预期与 HEAD `481e1160` 版本的差异仅限：`generated_at`、被改 docs（plan/HANDOFF）与 files（README，属 files 列表）的哈希、`judge` 字段（含新 notes）、`post_product_commits`、`docs_evidence_commit`；不得改 `2963792b` 产品树。最终提交后裁判可只读核对 diff；若出现其他字段变化需再复核。
+
+### 8.5 说明 / 限制
+
+- 当前 HEAD `481e1160` 的 manifest 的 `judge` 字段仍是首轮 FAIL（verdict.json 在本轮更新前被 C4 如实提交为 FAIL）；这是约定的 PASS 后重生成步骤，非剩余 MUST_FIX。
+- 未修改 manifest、docs、源码、其他证据；本轮只写了 `judge/verdict.json` 与本报告。
+- 未联网、未操作手机、未重跑 iOS/UI；沿用保存的 run/jobs/日志、本地哈希与只读校验。
+
+**manifest 复核第二轮结论：PASS（0 MUST_FIX）。首轮 MF-M1/M2/M3/M4 全部闭合；产品侧维持 §6 PASS。**
+
 

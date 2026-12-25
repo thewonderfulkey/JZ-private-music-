@@ -159,3 +159,8 @@ T1–T8（详见需求单）+ 2 条追加口径（歌词自动无白底；List �
 - **MF-1（首轮项未闭合：KB-0022 漏改）**：`docs/knowledge/paths/KB-0022-swiftui-sheet-dismiss-present-race.md:12` 已改为「一次断言失败（76.148s；断言失败不触发环境重试）」；`kb.py check` 22 张通过。
 - **MF-6（终态/交付时序文档不一致）**：`docs/dev/v3-M8-11-plan.md` 的 T1–T11 状态列由「已实现待验」全改为「已实现已验证」；最后状态行不再写「待发群」，改为如实记录「r13 已发群 03:37（文件消息/说明卡 id）→ 裁判首轮 FAIL（5 项证据/文档）→ 修复 → 复核 FAIL（2 项：KB-0022 漏改、终态文档）→ 已修复待最终复核 → PASS 后再提交 docs/evidence 与 manifest」；`HANDOFF.md` 不再提前写「已交付/已复核」，改为「r13 已发群（包已核实）；最终复核中；PASS 后才写已交付与 PASS 时间」；等本轮 verdict 真正 PASS 后，lead 再在 HANDOFF/README/plan 写明「独立裁判 PASS（时间）」并按「r13 发群 03:37 → 裁判 PASS（时间）→ docs/evidence 提交 → manifest → 裁判复核 manifest」顺序记录。
 - 其他复核已核实项保持：MF-2 计数（其余 10 条 / DownloadsUITests 11 条）、MF-3 截图入证据（576,764 B，sha `461eaa4b…`）、MF-4 基线（`41ebe6cd` + verify-fast #34 基线 1723）、MF-5 历史分界（`device/final/README.md` 等）。
+
+## 10 manifest 复核记录（2026-12-26）
+
+- 首轮（03:51 +08:00，HEAD 9f370cfb）：FAIL，4 项 MUST_FIX（MF-M1 ui_history r11 run_number；MF-M2 criteria 死链；MF-M3 #31 基线口径；MF-M4 HANDOFF 提前写终态）→ 生成器与 HANDOFF 修复（C3 `5a26d3f9`），重生成 manifest 并将首轮判决/报告提交（C4 `481e1160`）。
+- 第二轮（03:53 +08:00，HEAD 481e1160，docs_evidence_commit 5a26d3f9）：**PASS，0 MUST_FIX**（judge-m8-11.md §8、verdict.json 最新 notes）；允许 PASS 后非 MUST_FIX 收尾：README §9 / plan 末行 / HANDOFF 写终态、重生成 manifest 并提交 manifest+judge（差异仅限 generated_at、被改 docs/files 哈希、judge 字段、post_product_commits、docs_evidence_commit）。

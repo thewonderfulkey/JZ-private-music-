@@ -107,6 +107,7 @@
 
 - 请求：`judge/judge-request.md`；报告：`judge/judge-m8-11.md`；判决：`judge/verdict.json`。
 - 结论：PASS（复核轮，0 MUST_FIX；2026-12-26T03:43:00+08:00；首轮 5 项与复核轮 2 项 MUST_FIX 均为证据/文档项，已闭合；报告 `judge/judge-m8-11.md`、判决 `judge/verdict.json`）。
+- manifest 复核：首轮 **FAIL**（2026-12-26T03:51:00+08:00，4 项 MUST_FIX：MF-M1 r11 `ui_history.run_number` 31→30、MF-M2 criteria 引用不存在的 2963792b artifact 日志、MF-M3 #31 基线误写 1723（实为 1717）、MF-M4 HANDOFF 提前写终态）→ 修复生成器与 HANDOFF（C3 `5a26d3f9`）并重生成 manifest（C4 `481e1160`）→ 第二轮 **PASS（2026-12-26T03:53:00+08:00，0 MUST_FIX；HEAD 481e1160，docs_evidence_commit 5a26d3f9）**；见 `judge/judge-m8-11.md` §7/§8 与 `judge/verdict.json` 最新 notes。
 
 ## 8 知识库（KB）
 
@@ -121,4 +122,4 @@
   - 文件消息 `om_x100b7dd82ea1dca0b244f424b9ef1cc`：`JZ-Music-v2.5.8-2963792-r13-ios-unsigned.ipa`（群内回读 6,819,235 B，sha256 `fb7cce37…` = 本地包；inbox `tools/notify/inbox/12-26_033742_JZ-Music-v2.5.8-2963792-r13-ios-unsigned.ipa`）；
   - 说明卡消息 `om_x100b7dd82ebff4a4b023e1b417e5e14`（标题「✅ JZ 音乐 2.5.8 (11) r13 最终包」）。
 - 未发过 r8/r11/r12 中间/候选包。
-- 交付顺序：r13 于 03:37 先发群（包已独立核实正确，无需撤回；后续轮次按「裁判 PASS 后发群」）→ 独立裁判最终复核 **PASS（2026-12-26T03:43:00+08:00，0 MUST_FIX）** → 提交 docs/evidence（C1）→ 生成并提交 manifest（C2）→ 裁判复核 manifest。
+- 交付顺序：r13 于 03:37 先发群（包已独立核实正确，无需撤回；后续轮次按「裁判 PASS 后发群」）→ 独立裁判实质审查最终复核 **PASS（2026-12-26T03:43:00+08:00，0 MUST_FIX）** → 提交 docs/evidence（C1 `ff5e88f1`）→ 生成并提交 manifest（C2 `9f370cfb`）→ 首轮 manifest 复核 **FAIL**（2026-12-26T03:51:00+08:00，4 项 MUST_FIX：MF-M1/M2/M3 manifest 事实/引用错误 + MF-M4 HANDOFF 提前写终态）→ 修复（C3 `5a26d3f9` 文档、C4 `481e1160` manifest+judge）→ manifest 复核第二轮 **PASS（2026-12-26T03:53:00+08:00，0 MUST_FIX）** → 终态 docs + 最终 manifest 收尾提交。
