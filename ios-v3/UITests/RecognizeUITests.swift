@@ -42,8 +42,8 @@ final class RecognizeUITests: XCTestCase {
     // MARK: - 1. 倒计时 / 取消 / 切离 Tab 自动停 / 听 N 秒菜单（ok；S1-1、S1-9）
 
     func testRecognizeStartsCountdownAndCancels() {
-        // tick 放慢到 8s：XCUITest 查询/截图有 2–4s 开销，仍能稳定读到「还能听 20 秒」与首值 20；取消发生在早问之前。
-        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "8000"])
+        // tick 放慢到 30s：Intel CI 上 XCUITest 查询/截图开销可超过 8s（#20/#22 实测首值被跑到 19）；仍验证首值 20，取消发生在早问之前。
+        launch(scenario: "ok", extra: ["JZ_RECOGNIZE_TICK_MS": "30000"])
 
         // 舞台状态容器 + 单按钮语义（idle：开始）
         XCTAssertTrue(element("recognize.stage.state").waitForExistence(timeout: 8),
