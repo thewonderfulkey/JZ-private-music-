@@ -103,7 +103,7 @@ jobs:
     name: ui-targeted（受影响子集）
     needs: plan
     if: needs.plan.outputs.run == 'true'
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
