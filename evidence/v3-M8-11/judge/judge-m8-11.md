@@ -423,4 +423,30 @@
 
 **最终 manifest 只读确认结论：FAIL（1 项 MUST_FIX：MF-M5 终态 HANDOFF 的 docs_evidence_commit 写错）。除此之外的 manifest diff/哈希/字段/产品树/终态顺序全部核实通过。**
 
+## 10 最终确认（2026-12-26 03:57 +08:00，HEAD `cdc9e28d`）
+
+### 10.1 结论
+
+**PASS（0 MUST_FIX）** —— MF-M5 已独立核实闭合；C7 修复后 HANDOFF 的 `docs_evidence_commit` 与短哈希引用同 manifest 一致，未发现新的引用/事实错误；C8 manifest 的 docs/files 哈希与工作树一致、产品树零差异、tracked 干净。
+
+### 10.2 实际核对
+
+- **MF-M5 闭合**：`docs/dev/HANDOFF.md:8` 现为「C5 `f7eb4958`（终态 docs + judge 第二轮记录）→ C6 `fe6fc479`（manifest，docs_evidence_commit=f7eb4958）→ 最终只读确认发现 HANDOFF 一处引用错误（MF-M5）→ 本 docs 修复（C7，manifest 的 docs_evidence_commit 指向它）并重生成 manifest 提交」；不再有 C6 指向 `5a26d3f9` 的错误。
+- **全文引用**：HANDOFF 的 `docs_evidence_commit`/短哈希引用（`:8/:26/:32/:43/:54/:59`）与提交链一致：C3 `5a26d3f9`、C4 `481e1160`、C5 `f7eb4958`、C6 `fe6fc479`、C7 `7389f6d9`；并注明最终判定与 `docs_evidence_commit` 以 `verdict.json` 最新记录与 `manifest.json` 字段为准。
+- **manifest**：`docs_evidence_commit=7389f6d93a6e0a8f859d66c95147a5426f2b3d24`（C7，commit 对象存在，docs-only）；docs 12 + files 436 全部存在、sha256/bytes 与工作树一致；实际 436=436；无 judge/manifest 混入；HANDOFF 哈希匹配；criteria evidence（含 glob）无死链；`ui_targeted` 45/0/`test_succeeded=true`、plan 45/6 类；`ui_history=[(51798604949,30),(51810139959,31)]`；工作树 manifest==HEAD manifest。
+- **git**：`git diff --name-only 2963792b..HEAD -- ios-v3/ ios/` 为空；`git status --porcelain` 无 tracked 改动；C7 仅 HANDOFF，C8 为 manifest + judge 两文件（无产品改动）。
+- **当前 manifest 的 judge 字段**仍为 `FAIL / [MF-M5]`，是 C8 对上轮判决的如实记录；将按允许的最终重生成写入本轮 PASS verdict/notes。
+
+### 10.3 允许一次最终 manifest 重生成（非 MUST_FIX）
+
+- lead 按**同一 docs（C7，`docs_evidence_commit=7389f6d9`）**重生成 manifest，写入本轮 PASS verdict/notes，并提交 `manifest.json` + `judge/` 两文件。
+- 预期与 HEAD `cdc9e28d` 版本的差异仅限：`generated_at`、`judge`（verdict FAIL→PASS、must_fix `[MF-M5]`→`[]`、notes）、`post_product_commits`（生成时 HEAD=`cdc9e28d`，新增 C8 `cdc9e28d`；不含包含新 manifest 的下一提交，属自引用限制）；docs/files 哈希与 `docs_evidence_commit` 不变。
+- 该重生成**不需要再送一轮复核**；完成后裁判可只读核对 diff。
+
+### 10.4 限制
+
+- 未联网、未操作手机、未重跑 iOS/UI；未修改 manifest、HANDOFF、源码或其他证据；本轮只写 `judge/verdict.json` 与本报告。
+
+**最终确认结论：PASS（0 MUST_FIX）。MF-M5 闭合；最终 manifest 复核（含 C7 修复）通过。**
+
 
