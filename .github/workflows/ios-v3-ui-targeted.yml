@@ -104,7 +104,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: macos-15-intel
-    timeout-minutes: 120
+    # #20 在 Intel 上 106 分钟只跑完 43/56；全量 56 条需 >120 分钟，留余量给编译/慢 runner。
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
