@@ -517,7 +517,7 @@ public struct DiscoverPrimedSection: Equatable, Sendable {
 
 public typealias DiscoverPrimedCache = [DiscoverSectionID: DiscoverPrimedSection]
 
-/// 首帧同步预读的子行缓存条目（S2：网易歌单子行与广场网易来源共用 `square-netease-p1` 缓存）。
+/// 首帧同步预读的子行缓存条目（S2：网易歌单子行与广场网易来源共用 `square-netease-v2-p1` 缓存）。
 public struct DiscoverPrimedSubRow: Equatable, Sendable {
     public let day: LocalDay
     public let items: [PlaylistSummary]

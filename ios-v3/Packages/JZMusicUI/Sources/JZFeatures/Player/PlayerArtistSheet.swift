@@ -88,8 +88,8 @@ struct PlayerArtistSheet: View {
             stage = .chooser
         }
         // 顺序解析（与旧版 chooser 一致；不并发轰炸搜索接口）。
-        for index in choices.indices {
-            let name = choices[index].name
+        for index in 0..<names.count {
+            let name = names[index]
             let outcome = await repository.loadArtistSearch(keyword: name)
             guard !Task.isCancelled else { return }
             let match: ArtistSummary?
@@ -133,8 +133,8 @@ struct PlayerArtistSheet: View {
                 .padding(.bottom, Spacing.s)
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(Array(choices.enumerated()), id: \.element.id) { index, choice in
-                        chooserRow(index: index, choice: choice)
+                    ForEach(choices.indices, id: \.self) { index in
+                        chooserRow(index: index, choice: choices[index])
                     }
                 }
                 .padding(.vertical, Spacing.xs)

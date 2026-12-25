@@ -3,8 +3,8 @@ import Observation
 import JZCore
 import JZDomain
 
-/// 歌单广场来源（S2）：酷我（热门/最新两排序、30/页、到底「没有更多了」）/ 网易（单页 30 张、
-/// 无排序参数、无分页、无「没有更多了」）。标识符 `discover.square.source.<rawValue>`。
+/// 歌单广场来源（S2）：酷我（热门/最新两排序、30/页、到底「没有更多了」）/ 网易（M8-10 起 100/页、
+/// 服务端 total 分页、无排序参数、到底「已显示全部」）。标识符 `discover.square.source.<rawValue>`。
 public enum PlaylistSquareSource: String, CaseIterable, Identifiable, Sendable {
     case kuwo
     case netease

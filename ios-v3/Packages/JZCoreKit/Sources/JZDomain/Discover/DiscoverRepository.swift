@@ -8,7 +8,7 @@ import JZCore
 /// - 成功且内容非空才写缓存；空/失败不写；旧日缓存文件保留（不删、不覆写失败结果）。
 /// - `force == true`（下拉刷新/重试）绕过读，但成功仍写新缓存。
 /// - 写缓存失败只记诊断，不影响本次返回（`DiscoverCacheCodec.write` 不抛错）。
-/// - 详情 p1 按日缓存；p≥2 与歌手页/广场后续页直接打 source，不落盘。
+/// - 详情/歌手页 p1 按日缓存，p≥2 直接打 source；网易歌单按页缓存（v2 键，避免复用旧 30 张 p1）。
 public actor DiscoverRepository: DiscoverRepositoryProtocol {
     private let source: any DiscoverRemoteSourcing
     private let codec: DiscoverCacheCodec

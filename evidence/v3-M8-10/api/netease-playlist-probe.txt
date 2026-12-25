@@ -1,0 +1,31 @@
+# M8-10 网易歌单接口实测（2026-12-25，2 次请求，顺序、无并发）
+# 端点：https://music.163.com/api/playlist/list
+# 目的：确认“已显示 30 张 · 网易歌单”是否没显示完；确认单页上限与总数。
+
+## 请求 1（2026-12-25 10:27 左右）
+GET /api/playlist/list?cat=全部&limit=100&offset=0
+Headers: Referer: https://music.163.com/ ; UA: iPhone Safari 字符串
+结论：
+  top_keys = ['cat', 'code', 'more', 'playlists', 'total']
+  more = True
+  total = 676
+  code = 200
+  playlists len = 100
+
+## 请求 2（2026-12-25 10:28 左右）
+GET /api/playlist/list?cat=全部&limit=700&offset=0
+结论：
+  more = True
+  total = 676
+  len = 100（服务端单页上限 100，limit=700 也只回 100）
+  unique = 100
+  first ids: [18480969427, 18428485896]
+  last ids: [18207857060, 18541669670]
+
+## 解读
+- 当前 v2.5.6 实现只请求 limit=30、offset=0，并且仓库只允许 page=1 → 页面只显示 30/676 张，
+  页尾“已显示 30 张 · 网易歌单”确实意味着还有 646 张没显示。
+- 修复：limit=100（`DiscoverLimits.neteasePlaylistLimit`）、按 `offset=(page-1)*100` 翻页到 `total=676`，
+  缓存键升 v2（`square-netease-v2-pN.json`）避免复用旧 30 张缓存；页尾显示“已显示 100 / 676 张 · 网易歌单”，
+  到底“已显示全部 676 张 · 网易歌单”。
+- 总请求预算：对 music.163.com 本会话只发了这 2 次（未并发），之后只在 App 内正常使用。

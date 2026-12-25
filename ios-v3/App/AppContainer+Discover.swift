@@ -49,7 +49,7 @@ extension AppContainer {
         return fallback
     }
 
-    /// S2 子行加载器：网易歌单子行与广场网易来源共用同一仓库方法/缓存（`square-netease-p1`）。
+    /// S2 子行加载器：网易歌单子行与广场网易来源共用同一仓库方法/缓存（`square-netease-v2-p1`）。
     static func makeDiscoverSubRowLoaders(repository: DiscoverRepository) -> [DiscoverSubRowLoader] {
         [
             DiscoverSubRowLoader(id: .neteasePlaylists) { force in

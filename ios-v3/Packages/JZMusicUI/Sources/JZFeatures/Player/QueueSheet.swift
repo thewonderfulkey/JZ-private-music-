@@ -76,6 +76,7 @@ struct QueueSheet: View {
             .padding(.vertical, QueueMetrics.rowVerticalInset)
             .padding(.horizontal, QueueMetrics.rowHorizontalInset)
             .frame(minHeight: QueueMetrics.rowMinHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .accessibilityHint(isCurrent ? "正在播放" : "轻点跳到这里")

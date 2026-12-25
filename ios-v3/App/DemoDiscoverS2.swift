@@ -83,7 +83,7 @@ enum DemoDiscoverFixturesS2 {
         }
     }
 
-    // MARK: - 网易歌单列表（30 张；首页子行取前 8；列表项 creator/playCount 为哨兵）
+    // MARK: - 网易歌单列表（演示 115 张，100/页；首页子行取前 8；creator/playCount 为哨兵）
 
     static func neteasePlaylistsPage(limit: Int, offset: Int = 0) -> PlaylistSquarePage {
         let items = neteasePlaylists(limit: limit, offset: offset)

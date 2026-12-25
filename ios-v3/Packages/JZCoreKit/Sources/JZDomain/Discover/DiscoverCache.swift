@@ -198,7 +198,7 @@ public struct DiscoverCacheCodec: Sendable {
         return primed
     }
 
-    /// 同步预读子行缓存（S2：网易歌单子行 = `square-netease-p1.json` 的 items；含旧日，供引擎判断零请求/先旧后取）。
+    /// 同步预读子行缓存（S2：网易歌单子行 = `square-netease-v2-p1.json` 的 items；含旧日，供引擎判断零请求/先旧后取）。
     public func primeSubRows() -> DiscoverPrimedSubRows {
         var primed: DiscoverPrimedSubRows = [:]
         let key = DiscoverCacheKey.neteaseSquare(page: 1)

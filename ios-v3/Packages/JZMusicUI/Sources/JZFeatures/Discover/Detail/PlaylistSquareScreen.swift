@@ -7,9 +7,9 @@ import JZUI
 /// - 三条独立数据 lane：酷我热门、酷我最新（各一个 `PlaylistSquareModel`）、网易；进页并发预加载，
 ///   切 lane 不清空其他 lane；
 /// - 来源文字分段 tab「酷我 / 网易」（`discover.square.source.kuwo/netease`，旧版 `TextSegmentedTabs`）；
-/// - 酷我：热门/最新 FilterPill（真实排序参数，无曲风筛选）+ 3 列封面墙 + 30/页滚动到底自动加载 + 到底「没有更多了」；
-/// - 网易：隐藏排序 pill（旧版一致，不渲染）+ 单页 30 张 3 列卡 + 诚实汇总「已显示 N 张 · 网易歌单」
-///   （无分页、无「没有更多了」）+ 失败行/重试；点卡进网易歌单详情；
+/// - 酷我：热门/最新分段控件（M8-10 T2，真实排序参数）+ 3 列封面墙 + 30/页滚动到底自动加载 + 到底「没有更多了」；
+/// - 网易：隐藏排序（旧版一致，不渲染）+ 100/页 3 列卡 + 服务端 total 自动翻页 + 页尾「已显示 X / 总数」→
+///   「已显示全部 N 张 · 网易歌单」+ 失败重试；点卡进网易歌单详情；
 /// - 请求目的地（chips、排序 pill）与已呈现目的地（内容身份、转场、meta、notice、刷新）分离：
 ///   只有目标 lane 已落地（ready/empty/failed）才提交呈现并做一次方向滑动；`.loading` 永不成为转场目标，
 ///   目标加载中保留当前内容（不闪骨架）；
@@ -302,7 +302,7 @@ public struct PlaylistSquareScreen: View {
         )
     }
 
-    // MARK: - 网易（S2：单页 30 张；无排序/无分页；诚实汇总）
+    // MARK: - 网易（M8-10 T3：100/页 + 服务端 total 分页；无排序；页尾进度/到底）
 
     @ViewBuilder
     private var neteaseContent: some View {
