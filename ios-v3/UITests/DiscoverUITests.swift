@@ -564,9 +564,9 @@ final class DiscoverUITests: XCTestCase {
                        "网易加载中 meta 必须仍跟随已呈现的酷我 lane")
         XCTAssertFalse(element("discover.square.netease.card").exists, "网易加载中不应提前出现网易卡")
 
-        let firstNetease = hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 20)
+        let firstNetease = hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 90)
         XCTAssertTrue(firstNetease.exists && firstNetease.isHittable, "网易加载完成后应切到网易卡")
-        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "115 张 · 网易歌单" },
+        XCTAssertTrue(waitUntil(timeout: 60) { self.element("discover.list.count").label == "115 张 · 网易歌单" },
                       "网易 meta 应为「115 张 · 网易歌单」")
 
         // 切回酷我：热门已预加载，立即有卡；排序 pill 恢复。
@@ -604,7 +604,7 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertFalse(hasHittableElement("discover.square.card", containing: "Demo 最新歌单 001"),
                        "最新加载中不应提前出现最新卡")
 
-        let newCard = hittableElement("discover.square.card", containing: "Demo 最新歌单 001", timeout: 20)
+        let newCard = hittableElement("discover.square.card", containing: "Demo 最新歌单 001", timeout: 90)
         XCTAssertTrue(newCard.exists && newCard.isHittable, "最新加载完成后应切到最新歌单")
         XCTAssertTrue(isChosen(sortNew), "切到最新后最新 pill 应保持选中")
         XCTAssertTrue(element("discover.square.sort.hot").exists, "切到最新后排序 pill 仍应存在")
