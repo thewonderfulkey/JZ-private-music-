@@ -63,14 +63,14 @@ public enum ArtistSearchRules {
 
     /// 全角→半角、繁→简（不转拼音、去符号、小写）。
     static func directFold(_ raw: String) -> String {
-        let half = widthNormalized(raw)
+        let half = halfwidthForm(raw)
         let simplified = TextFold.toSimplified(half)
         return simplified.lowercased().filter { $0.isLetter || $0.isNumber }
     }
 
     /// 整段拼音（去声调、只留字母数字）：中文转拼音，拉丁文沿用原文。
     static func pinyinFold(_ raw: String) -> String {
-        let half = widthNormalized(raw)
+        let half = halfwidthForm(raw)
         let simplified = TextFold.toSimplified(half)
         let latin = simplified.applyingTransform(.toLatin, reverse: false) ?? simplified
         let plain = latin.applyingTransform(.stripDiacritics, reverse: false) ?? latin
@@ -80,7 +80,7 @@ public enum ArtistSearchRules {
     /// 汉字名拼音首字母：按拼音音节取首字母（周杰伦 → zjl）。仅对含汉字的名字生成。
     private static func pinyinInitials(_ raw: String) -> String? {
         guard containsCJK(raw) else { return nil }
-        let half = widthNormalized(raw)
+        let half = halfwidthForm(raw)
         let simplified = TextFold.toSimplified(half)
         let latin = simplified.applyingTransform(.toLatin, reverse: false) ?? simplified
         let plain = latin.applyingTransform(.stripDiacritics, reverse: false) ?? latin
@@ -91,7 +91,7 @@ public enum ArtistSearchRules {
         return initials.isEmpty ? nil : initials
     }
 
-    private static func widthNormalized(_ raw: String) -> String {
+    private static func halfwidthForm(_ raw: String) -> String {
         raw.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? raw
     }
 
@@ -126,7 +126,7 @@ public enum ArtistSearchRules {
         var out: [String] = []
         let separators = CharacterSet(charactersIn: "/&、／＆､，,")
         for item in raw {
-            let pieces = widthNormalized(item).components(separatedBy: separators)
+            let pieces = halfwidthForm(item).components(separatedBy: separators)
             for piece in pieces {
                 let name = piece.trimmingCharacters(in: .whitespacesAndNewlines)
                 let key = directFold(name)
