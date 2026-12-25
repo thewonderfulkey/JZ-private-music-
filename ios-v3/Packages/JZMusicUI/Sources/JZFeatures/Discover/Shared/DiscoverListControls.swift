@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 发现页详情/列表的尺寸与动效度量（唯一来源；颜色/字体不在这里，走 Palette/Typography）。

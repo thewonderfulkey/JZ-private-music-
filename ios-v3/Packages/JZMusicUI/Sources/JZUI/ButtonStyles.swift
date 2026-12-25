@@ -47,12 +47,12 @@ private struct JZPressSurface<Content: View>: View {
 
     var body: some View {
         content
-            // 透明底按钮/行：亮带垫在内容下方；不透明卡片：用内容自身透明度当遮罩叠在上方，
-            // 从而圆角/胶囊边缘都被裁在控件真实形状内。两种叠加互补，覆盖所有按钮/卡片。
-            .background { JZTapFlashBand(progress: flashProgress, alpha: flashAlpha) }
+            // 所有按钮/卡片共用收藏行同款亮带（52%→100%、0.16s、18%、停 0.20s 淡出 0.17s）。
+            // 直接叠在控件上层并用统一圆角裁切：不复制标签内容（远程图片不会二次挂载），
+            // 圆角卡片/胶囊/纯文字按钮都能在自身 bounds 内看到亮带。
             .overlay {
                 JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
-                    .mask(content)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
