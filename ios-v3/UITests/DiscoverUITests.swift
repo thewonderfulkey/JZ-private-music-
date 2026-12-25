@@ -559,7 +559,7 @@ final class DiscoverUITests: XCTestCase {
         }, "请求网易后排序 pill 应立即隐藏")
         let stillHot = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 3)
         XCTAssertTrue(stillHot.exists && stillHot.isHittable,
-                      "网易加载中不应撤掉已呈现的酷我热门卡（会闪一下骨架）")
+                      "网易加载中不应撤掉已呈现的酷我热门卡（会闪一下骨架） [\(squareLaneDiagnostics())]")
         XCTAssertEqual(element("discover.list.count").label, "75 张 · 酷我歌单",
                        "网易加载中 meta 必须仍跟随已呈现的酷我 lane")
         XCTAssertFalse(element("discover.square.netease.card").exists, "网易加载中不应提前出现网易卡")
@@ -598,7 +598,7 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertFalse(isChosen(sortHot), "请求最新后热门 pill 不应仍选中")
         let stillHot = hittableElement("discover.square.card", containing: "Demo 热门歌单 001", timeout: 3)
         XCTAssertTrue(stillHot.exists && stillHot.isHittable,
-                      "最新加载中不应撤掉已呈现的热门卡（会闪一下骨架）")
+                      "最新加载中不应撤掉已呈现的热门卡（会闪一下骨架） [\(squareLaneDiagnostics())]")
         XCTAssertEqual(element("discover.list.count").label, "75 张 · 酷我歌单",
                        "最新加载中 meta 必须仍跟随已呈现的热门 lane")
         XCTAssertFalse(hasHittableElement("discover.square.card", containing: "Demo 最新歌单 001"),
@@ -735,6 +735,20 @@ final class DiscoverUITests: XCTestCase {
         let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@", identifier, text)
         return app.descendants(matching: .any).matching(predicate)
             .allElementsBoundByIndex.contains { self.isHittableSafely($0) }
+    }
+
+    /// 诊断用（仅 diag 分支）：把「加载中保留旧卡」失败时的页面状态带进断言消息。
+    private func squareLaneDiagnostics() -> String {
+        let metaElement = element("discover.list.count")
+        let meta = metaElement.exists ? metaElement.label : "<missing>"
+        let hotPredicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                       "discover.square.card", "Demo 热门歌单 001")
+        let hotQuery = app.descendants(matching: .any).matching(hotPredicate)
+        let hot = hotQuery.firstMatch
+        let hotExists = hot.exists
+        let hotHit = hotExists ? isHittableSafely(hot) : false
+        let hotFrame = hotExists ? "\(hot.frame)" : "-"
+        return "meta=\(meta); hotExists=\(hotExists); hotHittable=\(hotHit); hotFrame=\(hotFrame); hotMatches=\(hotQuery.count); sortHot=\(app.buttons["discover.square.sort.hot"].exists); sortNew=\(app.buttons["discover.square.sort.new"].exists)"
     }
 
     /// 向下滚到目标可点（网格/列表底部卡片：存在但被页脚挡住/在屏外时继续上滑）。
