@@ -261,6 +261,27 @@ final class DownloadQueriesTests: XCTestCase {
         XCTAssertTrue(DownloadListQuery.filterArtists(names, query: "沒有這個人").isEmpty)
     }
 
+    func testArtistFilterIndexMatchesLegacyFilterAndSortsByCount() {
+        let items = [item("a", artist: "周杰伦"), item("b", artist: "五月天"),
+                     item("c", artist: "周杰伦"), item("d", artist: "周杰伦乐队"),
+                     item("e", artist: "周杰伦乐队")]
+        let index = DownloadListQuery.artistFilterIndex(items)
+        XCTAssertEqual(index.map(\.name), ["周杰伦", "周杰伦乐队", "五月天"])
+        XCTAssertEqual(index.first(where: { $0.name == "周杰伦" })?.count, 2)
+        for query in ["", "周杰伦", "周伦", "jay", " 杰 ", "沒有這個人"] {
+            let names = DownloadListQuery.artists(items)
+            XCTAssertEqual(DownloadListQuery.filterArtistIndex(index, query: query).map(\.name),
+                           Set(DownloadListQuery.filterArtists(names, query: query))
+                               .sorted { lhs, rhs in
+                                   let lc = index.first(where: { $0.name == lhs })?.count ?? 0
+                                   let rc = index.first(where: { $0.name == rhs })?.count ?? 0
+                                   if lc != rc { return lc > rc }
+                                   return lhs.localizedCompare(rhs) == .orderedAscending
+                               },
+                           "预构建索引过滤必须与名字列过滤器同口径：\(query)")
+        }
+    }
+
     func testCompletedSummary() {
         let items = [item("a", bytes: 1_000_000), item("b", bytes: 2_000_000),
                      item("c", status: .failed, bytes: 500)]

@@ -12,29 +12,37 @@ public struct RecentPlaysScreen: View {
     @Environment(\.tabReentryTick) private var tabReentryTick
     private let store: any RecentPlayRecording
     private let favorites: FavoriteModel?
+    /// 当前播放曲（定位用；由根壳/发现模块注入 player.current）。
+    private let currentTrack: DisplayedTrack?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onCleared: (() -> Void)?
 
     @State private var tracks: [DisplayedTrack] = []
     @State private var asksClear = false
+    @State private var locator = JZListLocator()
 
     public init(store: any RecentPlayRecording,
                 favorites: FavoriteModel? = nil,
+                currentTrack: DisplayedTrack? = nil,
                 onCleared: (() -> Void)? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void) {
         self.store = store
         self.favorites = favorites
+        self.currentTrack = currentTrack
         self.onCleared = onCleared
         self.onSelect = onSelect
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            header
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                header(proxy: proxy)
+                content(proxy: proxy)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .background(Palette.background.ignoresSafeArea())
+            .jzToast(locator.toast)
         }
-        .background(Palette.background.ignoresSafeArea())
         .task { await reload() }
         // U21 重入补位：切回已访问 Tab 时重读（保活下 `.task` 不再随重建重跑）。
         .onChange(of: tabReentryTick) { _, _ in
@@ -52,7 +60,7 @@ public struct RecentPlaysScreen: View {
 
     // MARK: - 固定 header
 
-    private var header: some View {
+    private func header(proxy: ScrollViewProxy) -> some View {
         HStack(spacing: Spacing.s) {
             Text("最近播放")
                 .font(Typography.pageTitle)
@@ -65,6 +73,23 @@ public struct RecentPlaysScreen: View {
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("recent.count")
             Spacer(minLength: Spacing.s)
+            Button {
+                locate(proxy: proxy)
+            } label: {
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: "location.fill")
+                    Text("定位")
+                }
+                .font(Typography.caption)
+                .foregroundStyle(Palette.primaryText)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.s)
+                .background(Palette.surface)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.jzPress)
+            .accessibilityLabel("定位")
+            .accessibilityIdentifier("recent.locate")
             Button {
                 asksClear = true
             } label: {
@@ -93,15 +118,15 @@ public struct RecentPlaysScreen: View {
     // MARK: - 列表 / 空态
 
     @ViewBuilder
-    private var content: some View {
+    private func content(proxy: ScrollViewProxy) -> some View {
         if tracks.isEmpty {
             emptyState
         } else {
-            songList
+            songList(proxy: proxy)
         }
     }
 
-    private var songList: some View {
+    private func songList(proxy: ScrollViewProxy) -> some View {
         let visible = tracks
         return List {
             ForEach(visible) { track in
@@ -115,6 +140,7 @@ public struct RecentPlaysScreen: View {
                         }) {
                     onSelect(visible, track.id)
                 }
+                .jzLocatedFlash(active: locator.isHighlighted(track.id))
                 // 行契约双保险：List 默认 inset 不参与行高/行宽（SongRow 内也设了一次）。
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
@@ -124,6 +150,14 @@ public struct RecentPlaysScreen: View {
         .listStyle(.plain)
         .jzListBackground()
         .refreshable { await reload() }
+    }
+
+    /// 定位当前播放（U53 同一 JZListLocator；范围 = 全部最近播放）。
+    private func locate(proxy: ScrollViewProxy) {
+        locator.locate(all: tracks, visible: tracks, current: currentTrack) { index in
+            guard tracks.indices.contains(index) else { return }
+            proxy.scrollTo(tracks[index].id.key, anchor: .center)
+        }
     }
 
     private var emptyState: some View {

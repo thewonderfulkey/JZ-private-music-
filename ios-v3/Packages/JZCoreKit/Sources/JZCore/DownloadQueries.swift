@@ -43,16 +43,6 @@ public enum DownloadListQuery {
     }
 
     /// 下载页歌手筛选项：全部出现过的歌手（去重后按拼音/字典序）。
-    /// 歌手筛选弹层的搜索口径（M8-10 T12）：与全局模糊匹配同一引擎（子串/前缀/子序列/别名），
-    /// 忽略大小写/繁简/空格；空查询返回原列。
-    public static func filterArtists(_ names: [String], query: String) -> [String] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return names }
-        return names.filter {
-            ArtistSearchRules.matchScore(name: $0, alias: nil, query: trimmed) != nil
-        }
-    }
-
     public static func artists(_ items: [DownloadItem]) -> [String] {
         var seen = Set<String>()
         var names: [String] = []
@@ -63,6 +53,41 @@ public enum DownloadListQuery {
             }
         }
         return names.sorted { $0.localizedCompare($1) == .orderedAscending }
+    }
+
+    /// 预归一化歌手筛选条目（名字/曲数/引擎目标键一次构建，输入时只做字符串比较）。
+    public struct DownloadArtistFilterEntry: Identifiable, Equatable, Sendable {
+        public let name: String
+        public let count: Int
+        public let target: ArtistSearchTarget
+        public var id: String { name }
+    }
+
+    /// 下载弹层索引：曲数降序、同数按名字排序（与旧弹层展示一致）；构建一次，换输入不再做 ICU 归一化。
+    public static func artistFilterIndex(_ items: [DownloadItem]) -> [DownloadArtistFilterEntry] {
+        let counts = artistCounts(items)
+        return counts.map { name, count in
+            DownloadArtistFilterEntry(name: name,
+                                      count: count,
+                                      target: ArtistSearchRules.prepareTarget(name: name))
+        }
+        .sorted {
+            if $0.count != $1.count { return $0.count > $1.count }
+            return $0.name.localizedCompare($1.name) == .orderedAscending
+        }
+    }
+
+    /// 在预构建索引上过滤（空查询返回完整索引；查询只归一化一次）。
+    public static func filterArtistIndex(_ entries: [DownloadArtistFilterEntry],
+                                         query: String) -> [DownloadArtistFilterEntry] {
+        guard let prepared = ArtistSearchRules.prepareQuery(query) else { return entries }
+        return entries.filter { $0.target.matchScore(prepared) != nil }
+    }
+
+    /// 兼容旧调用（名字列直接过滤）：与索引版本共用同一预归一化引擎。
+    public static func filterArtists(_ names: [String], query: String) -> [String] {
+        guard let prepared = ArtistSearchRules.prepareQuery(query) else { return names }
+        return names.filter { ArtistSearchTarget(name: $0).matchScore(prepared) != nil }
     }
 
     /// 三组：进行中 → 已完成 → 失败；空组不出现；取消的不出现。

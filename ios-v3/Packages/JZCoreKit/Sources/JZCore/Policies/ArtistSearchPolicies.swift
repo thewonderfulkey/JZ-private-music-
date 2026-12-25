@@ -10,22 +10,51 @@ import Foundation
 ///
 /// 归一化键同时包含：原文（全角转半角、繁转简、忽略大小写/空格）、整段拼音（去声调）、
 /// 汉字名拼音首字母（如「周杰伦」→ `zjl`）；别名同样参与。拼音用系统 `StringTransform.toLatin`。
+/// 预归一化的查询键（一次归一化，多个候选复用；歌手搜索与下载筛选共用同一引擎）。
+public struct ArtistSearchQuery: Sendable, Equatable {
+    fileprivate let keys: [String]
+}
+
+/// 预归一化的歌手目标键（下载筛选索引/歌手列表一次构建，逐键输入只做字符串比较）。
+public struct ArtistSearchTarget: Sendable, Equatable {
+    public let keys: [String]
+
+    public init(name: String, alias: String? = nil) {
+        self.keys = ArtistSearchRules.targetKeys(name: name, alias: alias)
+    }
+
+    public func matchScore(_ query: ArtistSearchQuery) -> Int? {
+        ArtistSearchRules.score(targetKeys: keys, queryKeys: query.keys)
+    }
+}
+
 public enum ArtistSearchRules {
     public static func fold(_ raw: String) -> String {
         directFold(raw)
     }
 
+    public static func prepareQuery(_ raw: String) -> ArtistSearchQuery? {
+        let keys = queryKeys(raw)
+        return keys.isEmpty ? nil : ArtistSearchQuery(keys: keys)
+    }
+
+    public static func prepareTarget(name: String, alias: String? = nil) -> ArtistSearchTarget {
+        ArtistSearchTarget(name: name, alias: alias)
+    }
+
     public static func matchScore(name: String, alias: String?, query: String) -> Int? {
-        let queries = queryKeys(query)
-        guard !queries.isEmpty else { return nil }
-        let targets = searchKeys(name) + searchKeys(alias ?? "")
-        guard !targets.isEmpty else { return nil }
+        guard let prepared = prepareQuery(query) else { return nil }
+        return ArtistSearchTarget(name: name, alias: alias).matchScore(prepared)
+    }
+
+    fileprivate static func score(targetKeys: [String], queryKeys: [String]) -> Int? {
+        guard !queryKeys.isEmpty, !targetKeys.isEmpty else { return nil }
         var best: Int?
-        for q in queries {
-            for target in targets {
+        for q in queryKeys {
+            for target in targetKeys {
                 let score: Int
                 if target == q {
-                    score = 0
+                    return 0
                 } else if target.hasPrefix(q) {
                     score = 1
                 } else if target.contains(q) {
@@ -36,15 +65,23 @@ public enum ArtistSearchRules {
                     continue
                 }
                 best = min(best ?? score, score)
-                if best == 0 { return 0 }
             }
         }
         return best
     }
 
     /// 查询侧归一化键：原文 + 拼音；不生成首字母（用户输入首字母时走目标侧首字母键）。
-    private static func queryKeys(_ raw: String) -> [String] {
+    fileprivate static func queryKeys(_ raw: String) -> [String] {
         uniqueKeys([directFold(raw), pinyinFold(raw)])
+    }
+
+    /// 目标侧归一化键：名字/别名的原文 + 整段拼音 + 拼音首字母（去重）。
+    fileprivate static func targetKeys(name: String, alias: String? = nil) -> [String] {
+        var keys: [String] = []
+        for raw in [name, alias ?? ""] where !raw.isEmpty {
+            keys.append(contentsOf: searchKeys(raw))
+        }
+        return uniqueKeys(keys)
     }
 
     /// 目标侧归一化键：原文 + 整段拼音 + 汉字名的拼音首字母。

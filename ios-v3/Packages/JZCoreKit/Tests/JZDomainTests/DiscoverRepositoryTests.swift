@@ -1096,7 +1096,7 @@ final class DiscoverRepositoryTests: XCTestCase {
             XCTFail("歌手搜索应成功")
             return
         }
-        XCTAssertEqual(ranked.map(\.id), ["1", "2", "3"], "精确 > 前缀 > 包含")
+        XCTAssertEqual(ranked.map(\.id), ["1"], "只保留最佳匹配分（旧版 rankProfiles 口径），不混入乐队/前缀噪声")
         let calls = await source.artistSearchCalls
         XCTAssertEqual(calls, [ArtistSearchCall(keyword: "周杰伦",
                                                 limit: DiscoverLimits.artistSearchLimit)])

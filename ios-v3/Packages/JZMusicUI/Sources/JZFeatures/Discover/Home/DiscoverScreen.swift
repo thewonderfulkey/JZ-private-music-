@@ -78,7 +78,9 @@ public struct DiscoverScreen: View {
     // MARK: - 标题 + 搜索入口（首帧即有，不等网络）
 
     private var topBlock: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        // M8-11 T8：侧栏按钮单独占一行，标题块另起一行左对齐，避免大字标题和按钮挤在同一排；
+        // 保留 M8-10 的衬线「发现」+ 朱砂短线 + DISCOVER 眉题样式。
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .center, spacing: Spacing.m) {
                 Button(action: onOpenSidebar) {
                     Image(systemName: "line.3.horizontal")
@@ -90,33 +92,31 @@ public struct DiscoverScreen: View {
                 .buttonStyle(.jzPress)
                 .accessibilityLabel(SleepCopy.openSidebarLabel)
                 .accessibilityIdentifier("discover.sidebar.button")
-
-                // M8-10 T11：宋体感大标题 + 朱砂短线 + 英文眉题；菜单与标题基线居中对齐。
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("发现")
-                        .font(Typography.discoverTitle)
-                        .foregroundStyle(Palette.primaryText)
-                        .tracking(1.5)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("screen.discover")
-                    HStack(spacing: Spacing.xs) {
-                        Capsule()
-                            .fill(Palette.accent)
-                            .frame(width: 20, height: 2.5)
-                            .accessibilityHidden(true)
-                        Text("DISCOVER")
-                            .font(Typography.discoverEyebrow)
-                            .foregroundStyle(Palette.secondaryText)
-                            .tracking(3.2)
-                            .accessibilityHidden(true)
-                    }
-                }
-
                 Spacer(minLength: 0)
             }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("发现")
+                    .font(Typography.discoverTitle)
+                    .foregroundStyle(Palette.primaryText)
+                    .tracking(1.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("screen.discover")
+                HStack(spacing: Spacing.xs) {
+                    Capsule()
+                        .fill(Palette.accent)
+                        .frame(width: 20, height: 2.5)
+                        .accessibilityHidden(true)
+                    Text("DISCOVER")
+                        .font(Typography.discoverEyebrow)
+                        .foregroundStyle(Palette.secondaryText)
+                        .tracking(3.2)
+                        .accessibilityHidden(true)
+                }
+            }
             searchEntry
+                .padding(.top, Spacing.s)
         }
         .padding(.horizontal, Spacing.l)
     }

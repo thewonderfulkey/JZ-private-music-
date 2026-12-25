@@ -23,14 +23,23 @@ public enum JZRowActionGate {
     }
 }
 
-/// 列表行统一点击反馈壳（旧版 TapFlashBand + RowTap 0.30s；M8-6 T1 统一行引擎）：
-/// - 行 `content` 自己铺满整行（含尾部 accessory 预留槽），亮带是整行 Button label 的背景 → 覆盖整行宽×行高；
+/// 行反馈模式（2026-12-25 收窄）：扩散亮带只为歌曲列表的 `SongRow` 使用；
+/// 所有非歌曲行（歌手筛选、多歌手选择、歌单目录、往期期数、搜索联想等）走普通缩放+压暗。
+public enum JZRowFeedback: Sendable {
+    case diffuse
+    case standard
+}
+
+/// 列表行统一壳（RowTap 0.30s；M8-6 T1 统一行引擎）：
+/// - `feedback == .diffuse`（仅 `SongRow` 显式传入）：旧版 TapFlashBand 扩散亮带——点行松手后
+///   主文字色 18% 的亮带从 52% 宽铺到 100%（0.16s），停一拍（0.20s）后 0.17s 淡出；
+///   Reduce Motion 不铺宽，直接整行淡入淡出；
+/// - `feedback == .standard`（默认，所有非歌曲行）：缩放 0.95 + 压暗 0.78，不出现扩散亮带；
+/// - 行 `content` 自己铺满整行（含尾部 accessory 预留槽）；亮带/按压都只作用在行 Button 上；
 /// - `accessory` 叠在行 Button 上层（如心形 44×44）：点 accessory 只走它自己的动作，**不触发**行 Button/亮带；
 ///   点其余整行区域走行 Button → 亮带铺满整行（含心形下方）；
 /// - 不在 Button 里再嵌 Button（避免嵌套命中不确定）；accessory 与行 Button 是 ZStack 兄弟层；
-/// - 点行松手后：主文字色 18% 的亮带从 52% 宽铺到 100%（0.16s），停一拍（0.20s）后 0.17s 淡出；
 /// - 真正动作（起播/开页）延后 0.30s，让高亮先被看见；跨行连点也只执行最后一次；
-/// - Reduce Motion：不铺宽，直接整行淡入淡出；
 /// - 无障碍：标识符/朗读标签挂在真正的行 Button 上；accessory（心形/徽标）保留自己的标识与朗读。
 @MainActor
 public struct JZRowShell<Content: View, Accessory: View>: View {
@@ -40,6 +49,7 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
     private let accessibilityValue: String?
     private let isSelected: Bool
     private let delaysAction: Bool
+    private let feedback: JZRowFeedback
     private let action: () -> Void
     private let content: Content
     private let accessory: Accessory
@@ -62,6 +72,7 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
                 accessibilityValue: String? = nil,
                 isSelected: Bool = false,
                 delaysAction: Bool = true,
+                feedback: JZRowFeedback = .standard,
                 footer: AnyView? = nil,
                 footerTriggersAction: Bool = true,
                 action: @escaping () -> Void,
@@ -72,6 +83,7 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
         self.accessibilityValue = accessibilityValue
         self.isSelected = isSelected
         self.delaysAction = delaysAction
+        self.feedback = feedback
         self.footer = footer
         self.footerTriggersAction = footerTriggersAction
         self.action = action
@@ -88,12 +100,16 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                         .onTapGesture {
-                            if footerTriggersAction { handleTap() }
+                            if footerTriggersAction { handleRowAction() }
                         }
                 }
             }
-            // 亮带罩住整行（主内容 + 尾注）；无尾注行等价于只罩主内容。
-            .background(alignment: .center) { flashBand }
+            // 亮带罩住整行（主内容 + 尾注），且只给歌曲行；非歌曲行由 Button 样式提供按压。
+            .background(alignment: .center) {
+                if feedback == .diffuse {
+                    flashBand
+                }
+            }
             accessory
         }
     }
@@ -119,18 +135,32 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
         }
     }
 
+    @ViewBuilder
     private var button: some View {
-        Button(action: handleTap) {
-            content
+        switch feedback {
+        case .diffuse:
+            Button(action: handleRowAction) {
+                content
+            }
+            .buttonStyle(.plain)
+        case .standard:
+            Button(action: handleRowAction) {
+                content
+            }
+            .buttonStyle(.jzPress)
         }
-        .buttonStyle(.plain)
     }
 
     private var flashBand: some View {
         JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
     }
 
-    private func handleTap() {
+    /// 非歌曲行：只走普通缩放+压暗，绝不出扩散亮带。
+    private func handleRowAction() {
+        guard feedback == .diffuse else {
+            JZRowActionGate.perform(delayed: delaysAction, action: action)
+            return
+        }
         fadeTask?.cancel()
 
         if reduceMotion {
@@ -170,12 +200,13 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
 }
 
 public extension JZRowShell where Accessory == EmptyView {
-    /// 无尾部 overlay 的行（队列 / 标题+时长整行等）：整行 Button 自带亮带。
+    /// 无尾部 overlay 的行（队列 / 标题+时长整行等）：默认普通按压；歌曲行显式传 `.diffuse`。
     init(identifier: String? = nil,
          accessibilityLabel: String? = nil,
          accessibilityValue: String? = nil,
          isSelected: Bool = false,
          delaysAction: Bool = true,
+         feedback: JZRowFeedback = .standard,
          footer: AnyView? = nil,
          footerTriggersAction: Bool = true,
          action: @escaping () -> Void,
@@ -185,6 +216,7 @@ public extension JZRowShell where Accessory == EmptyView {
                   accessibilityValue: accessibilityValue,
                   isSelected: isSelected,
                   delaysAction: delaysAction,
+                  feedback: feedback,
                   footer: footer,
                   footerTriggersAction: footerTriggersAction,
                   action: action,
@@ -218,6 +250,7 @@ public struct JZRowButton<Label: View>: View {
     private let identifier: String?
     private let labelText: String?
     private let delaysAction: Bool
+    private let feedback: JZRowFeedback
     private let footer: AnyView?
     private let footerTriggersAction: Bool
     private let action: () -> Void
@@ -226,6 +259,7 @@ public struct JZRowButton<Label: View>: View {
     public init(identifier: String? = nil,
                 accessibilityLabel: String? = nil,
                 delaysAction: Bool = true,
+                feedback: JZRowFeedback = .standard,
                 footer: AnyView? = nil,
                 footerTriggersAction: Bool = true,
                 action: @escaping () -> Void,
@@ -233,6 +267,7 @@ public struct JZRowButton<Label: View>: View {
         self.identifier = identifier
         self.labelText = accessibilityLabel
         self.delaysAction = delaysAction
+        self.feedback = feedback
         self.footer = footer
         self.footerTriggersAction = footerTriggersAction
         self.action = action
@@ -243,6 +278,7 @@ public struct JZRowButton<Label: View>: View {
         JZRowShell(identifier: identifier,
                    accessibilityLabel: labelText,
                    delaysAction: delaysAction,
+                   feedback: feedback,
                    footer: footer,
                    footerTriggersAction: footerTriggersAction,
                    action: action) {

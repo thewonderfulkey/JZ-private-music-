@@ -3,9 +3,21 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 歌手大全 3 列头像墙卡片：88 圆头像 + 名字 1 行 + 粉丝（万/亿缩写）；点卡进歌手页。
+/// 歌手大全 3 列头像墙卡片：88 圆头像 + 名字 1 行 + 副标题（目录=粉丝；搜索=别名/曲数/歌手）；点卡进歌手页。
 struct ArtistDirectoryCard: View {
     let artist: ArtistSummary
+    /// nil = 歌手目录（显示真实粉丝数）；搜索态传别名/曲数（搜索档案接口不返回粉丝，不能显示假 0 粉丝）。
+    let subtitle: String?
+
+    init(artist: ArtistSummary, subtitle: String? = nil) {
+        self.artist = artist
+        self.subtitle = subtitle
+    }
+
+    private var subtitleText: String {
+        if let subtitle, !subtitle.isEmpty { return subtitle }
+        return DiscoverCopy.shortCount(artist.fans) + "粉丝"
+    }
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
@@ -16,7 +28,7 @@ struct ArtistDirectoryCard: View {
                 .lineLimit(1)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-            Text(DiscoverCopy.shortCount(artist.fans) + "粉丝")
+            Text(subtitleText)
                 .font(Typography.micro)
                 .foregroundStyle(Palette.secondaryText)
                 .lineLimit(1)
@@ -36,8 +48,9 @@ struct ArtistDirectoryCard: View {
         .accessibilityHidden(true)
     }
 
-    /// 卡片朗读/用例定位：以歌手名开头（"名字 N粉丝"），如 "Z Demo 歌手 1 12345粉丝"。
-    static func accessibilityLabel(for artist: ArtistSummary) -> String {
-        "\(artist.name) \(DiscoverCopy.shortCount(artist.fans))粉丝"
+    /// 卡片朗读/用例定位：以歌手名开头（目录="名字 N粉丝"；搜索="名字 副标题"）。
+    static func accessibilityLabel(for artist: ArtistSummary, subtitle: String? = nil) -> String {
+        if let subtitle, !subtitle.isEmpty { return "\(artist.name) \(subtitle)" }
+        return "\(artist.name) \(DiscoverCopy.shortCount(artist.fans))粉丝"
     }
 }

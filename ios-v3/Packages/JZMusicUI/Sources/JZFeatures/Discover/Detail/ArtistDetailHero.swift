@@ -7,6 +7,8 @@ import JZUI
 struct ArtistDetailHero: View {
     let artist: ArtistSummary
     let meta: String
+    /// 歌手名标识（发现页默认 `screen.artist`；播放页歌手弹层用 `player.artist.title` 保持旧口径）。
+    var titleIdentifier: String = "screen.artist"
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.m) {
@@ -16,7 +18,7 @@ struct ArtistDetailHero: View {
                     .font(Typography.title)
                     .foregroundStyle(Palette.primaryText)
                     .lineLimit(2)
-                    .accessibilityIdentifier("screen.artist")
+                    .accessibilityIdentifier(titleIdentifier)
                 if let alias = artist.alias, !alias.isEmpty {
                     Text(alias)
                         .font(Typography.caption)

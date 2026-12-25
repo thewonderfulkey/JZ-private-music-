@@ -12,6 +12,8 @@ public struct DownloadsScreen: View {
     private let library: LocalLibraryModel?
     /// 收藏状态与全站共用同一份 `FavoriteModel`（默认 nil 保持既有调用方；RootShellView 注入）。
     private let favorites: FavoriteModel?
+    /// 当前播放曲（定位用；由根壳注入 player.current）。
+    private let currentTrack: DisplayedTrack?
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
     private let onPlayAll: ([DisplayedTrack]) -> Void
     private let onShuffle: ([DisplayedTrack]) -> Void
@@ -24,6 +26,7 @@ public struct DownloadsScreen: View {
     @State private var showsStorageAudit = false
     @State private var showsBatchWriteback = false
     @State private var editingTrack: DisplayedTrack?
+    @State private var locator = JZListLocator()
     /// 搜索框聚焦时折叠 List 首行页头（96 卡/路径/歌手条）：键盘弹起后列表可视区只剩 ~200pt，
     /// 页头留着会把结果挤到屏幕外（U55 老问题；页头仍在卡片里，搜索框在 safeAreaInset 不丢焦点）。
     @FocusState private var searchFocused: Bool
@@ -31,21 +34,29 @@ public struct DownloadsScreen: View {
     public init(model: DownloadModel,
                 library: LocalLibraryModel? = nil,
                 favorites: FavoriteModel? = nil,
+                currentTrack: DisplayedTrack? = nil,
                 onSelect: @escaping ([DisplayedTrack], TrackID) -> Void = { _, _ in },
                 onPlayAll: @escaping ([DisplayedTrack]) -> Void = { _ in },
                 onShuffle: @escaping ([DisplayedTrack]) -> Void = { _ in }) {
         self.model = model
         self.library = library
         self.favorites = favorites
+        self.currentTrack = currentTrack
         self.onSelect = onSelect
         self.onPlayAll = onPlayAll
         self.onShuffle = onShuffle
     }
 
     public var body: some View {
+        ScrollViewReader { proxy in
+            content(proxy: proxy)
+        }
+    }
+
+    private func content(proxy: ScrollViewProxy) -> some View {
         // List 仍是页面根滚动视图（大标题随列表自动折叠）；搜索抽屉固定在导航栏下方。
         // 空库也保留 List 头（r116 行为：头图/摘要/歌手条在空态同样可见，`screen.downloads` 始终存在）。
-        listContent
+        listContent(proxy: proxy)
         .safeAreaInset(edge: .top, spacing: 0) { searchRow }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if model.isEditing {
@@ -114,10 +125,13 @@ public struct DownloadsScreen: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if model.isEditing {
                     selectAllButton
+                } else {
+                    locateButton(proxy: proxy)
                 }
                 editButton
             }
         }
+        .jzToast(locator.toast)
         .sheet(isPresented: $showsImport) {
             if let library {
                 ImportSheet(model: library) {
@@ -127,7 +141,7 @@ public struct DownloadsScreen: View {
         }
         .sheet(isPresented: $showsArtistPicker) {
             DownloadArtistPickerSheet(model: model)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Palette.background)
         }
@@ -229,6 +243,42 @@ extension DownloadsScreen {
         .accessibilityLabel(model.allVisibleSelected ? "取消全选" : "全选")
     }
 
+    /// 定位当前播放（旧版下载页 toolbar `LocateNowPlayingButton`；与收藏/发现列表同一定位引擎）。
+    private func locateButton(proxy: ScrollViewProxy) -> some View {
+        Button {
+            searchFocused = false
+            locate(proxy: proxy)
+        } label: {
+            Image(systemName: "location.fill")
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityLabel("定位")
+        .accessibilityIdentifier("downloads.locate")
+    }
+
+    /// 定位（U53 同一 `JZListLocator`）：当前曲被歌手/搜索筛选挡住时，先在下载库里确认它存在，
+    /// 再清筛选并延后一帧定位；否则交给 `locator` 给出「不在列表」Toast。
+    private func locate(proxy: ScrollViewProxy) {
+        let rows = model.sections.flatMap(\.items)
+        let tracks = rows.map(\.track)
+        let allTracks = DownloadListQuery.sortedAll(model.items).map(\.track)
+        if let current = currentTrack,
+           ListLocate.index(of: current, in: allTracks) != nil,
+           ListLocate.index(of: current, in: tracks) == nil,
+           model.selectedArtist != nil || !model.query.isEmpty {
+            model.selectedArtist = nil
+            model.query = ""
+            DispatchQueue.main.async { locate(proxy: proxy) }
+            return
+        }
+        locator.locate(all: allTracks, visible: tracks, current: currentTrack) { index in
+            guard rows.indices.contains(index) else { return }
+            proxy.scrollTo(rows[index].id.rawValue, anchor: .center)
+        }
+    }
+
     /// 右上「编辑 / 完成」：切换多选态并清空上次选择（旧版右上多选入口）。
     private var editButton: some View {
         Button {
@@ -245,7 +295,7 @@ extension DownloadsScreen {
     }
 
     /// List：首行页头（随列表滚走）+ 失败横幅 + 三组；筛选无结果时头部保留、结果区显示空态。
-    private var listContent: some View {
+    private func listContent(proxy: ScrollViewProxy) -> some View {
         List {
             if !searchFocused {
                 DownloadHeader(
@@ -295,6 +345,7 @@ extension DownloadsScreen {
                                 onEdit: editAction(for: item),
                                 onRetry: { Task { _ = await model.retry(item.id) } }
                             )
+                            .jzLocatedFlash(active: locator.isHighlighted(item.track.id))
                             .contextMenu {
                                 rowMenu(item)
                             }
@@ -436,119 +487,5 @@ extension DownloadsScreen {
         guard pickFolderAfterSheet else { return }
         pickFolderAfterSheet = false
         model.isPickingFolder = true
-    }
-}
-
-/// 页面横幅：保存位置失败 / 下载被拒（文案只来自 `FailureCopy`）。
-struct DownloadAlertBanner: View {
-    private let alert: DownloadAlert
-    private let onDismiss: () -> Void
-
-    init(alert: DownloadAlert, onDismiss: @escaping () -> Void) {
-        self.alert = alert
-        self.onDismiss = onDismiss
-    }
-
-    var body: some View {
-        HStack(spacing: Spacing.s) {
-            Text(alert.text)
-                .font(Typography.caption)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityIdentifier(alert.identifier)
-            Spacer(minLength: Spacing.s)
-            Button(action: onDismiss) {
-                Text("关闭")
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.accent)
-            }
-            .buttonStyle(.jzPress)
-            .accessibilityIdentifier("downloads.alert.close")
-        }
-        .padding(Spacing.m)
-        .background(Palette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
-        .padding(.horizontal, Spacing.l)
-        .padding(.bottom, Spacing.s)
-    }
-}
-
-/// 编辑态底部删除栏。
-struct DownloadDeleteBar: View {
-    private let count: Int
-    private let isEnabled: Bool
-    private let onDelete: () -> Void
-
-    init(count: Int, isEnabled: Bool, onDelete: @escaping () -> Void) {
-        self.count = count
-        self.isEnabled = isEnabled
-        self.onDelete = onDelete
-    }
-
-    var body: some View {
-        HStack(spacing: Spacing.s) {
-            Text("已选 \(count) 首")
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityIdentifier("downloads.selectedCount")
-            Spacer(minLength: Spacing.s)
-            Button(action: onDelete) {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: "trash")
-                    Text(FailureCopy.downloadBatchDelete)
-                }
-                .font(Typography.body)
-                .foregroundStyle(Palette.surface)
-                .padding(.horizontal, Spacing.l)
-                .padding(.vertical, Spacing.s)
-                .background(Palette.accent)
-                .clipShape(Capsule())
-            }
-            .buttonStyle(.jzPress)
-            .disabled(!isEnabled)
-            .opacity(isEnabled ? 1 : 0.4)
-            .accessibilityIdentifier("downloads.deleteSelected")
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.surface)
-    }
-}
-
-/// 批量删除二次确认（自绘，确认按钮可被 XCUITest 用标识定位）。
-struct DownloadDeleteConfirm: View {
-    private let onCancel: () -> Void
-    private let onConfirm: () -> Void
-
-    init(onCancel: @escaping () -> Void, onConfirm: @escaping () -> Void) {
-        self.onCancel = onCancel
-        self.onConfirm = onConfirm
-    }
-
-    var body: some View {
-        ZStack {
-            // U68：遮罩统一 0.45。
-            Color.black.opacity(0.45)
-                .ignoresSafeArea()
-                .onTapGesture(perform: onCancel)
-            VStack(spacing: Spacing.l) {
-                Text(FailureCopy.downloadDeleteConfirm)
-                    .font(Typography.body)
-                    .foregroundStyle(Palette.primaryText)
-                    .multilineTextAlignment(.center)
-                HStack(spacing: Spacing.m) {
-                    Button("取消", action: onCancel)
-                        .jzSecondaryButton()
-                        .accessibilityIdentifier("downloads.deleteCancel")
-
-                    Button(FailureCopy.downloadDelete, action: onConfirm)
-                        .jzDangerButton()
-                        .accessibilityIdentifier("downloads.deleteConfirm")
-                }
-            }
-            .padding(Spacing.l)
-            .background(Palette.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-            .padding(Spacing.xl)
-        }
     }
 }

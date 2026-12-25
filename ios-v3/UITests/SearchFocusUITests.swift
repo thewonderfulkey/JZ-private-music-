@@ -69,6 +69,20 @@ final class SearchFocusUITests: XCTestCase {
                       "点击键盘外的范围胶囊后键盘没有自动收起")
     }
 
+    // MARK: - M8-11 T7：键盘外滑动（非点按）也必须收起键盘
+
+    func testDragOutsideKeyboardDismissesKeyboard() {
+        openSearch()
+        let field = searchField()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
+        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "搜索页没有自动弹出键盘")
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.34))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        XCTAssertTrue(waitUntil(timeout: 6) { !app.keyboards.element.exists },
+                      "在键盘外滑动后键盘没有自动收起（只挂 Tap 手势时复现）")
+    }
+
     func testSubmitShowsStatusOrFailure() {
         openSearch()
         let field = searchField()

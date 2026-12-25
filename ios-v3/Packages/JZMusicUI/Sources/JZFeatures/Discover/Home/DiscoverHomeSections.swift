@@ -139,7 +139,10 @@ struct DiscoverHomeRecentSection: View {
             DiscoverHomeHeader(title: DiscoverCopy.recentTitle,
                                meta: DiscoverCopy.recentCount(tracks.count),
                                viewAllIdentifier: "recent.entry") {
-                RecentPlaysScreen(store: recent, favorites: favorites, onCleared: onCleared) { visible, tapped in
+                RecentPlaysScreen(store: recent,
+                                  favorites: favorites,
+                                  currentTrack: player.current,
+                                  onCleared: onCleared) { visible, tapped in
                     Task { await player.play(from: visible, tapped: tapped, origin: .recent) }
                 }
             }

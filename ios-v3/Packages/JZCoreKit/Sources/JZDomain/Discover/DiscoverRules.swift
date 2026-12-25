@@ -118,27 +118,30 @@ public enum DiscoverArtistPaging {
     }
 }
 
-/// 歌手目录 / 播放页歌手查找的模糊排序（唯一口径）：
-/// 用 `ArtistSearchRules.matchScore` 过滤 + 排序；同分优先歌曲数多、名字短、id 小；按 id/归一化名去重。
+/// 歌手目录 / 播放页歌手查找的模糊排序（唯一口径；与旧版 `rankProfiles` 对齐）：
+/// 用 `ArtistSearchRules` 预归一化查询 + 目标；只保留最佳匹配分的一组（精确 > 前缀 > 包含 > 子序列），
+/// 同分优先歌曲数多、名字短、id 小；按 id/归一化名去重。无本地匹配时返回空（不再把服务端整列
+/// “周杰伦的歌/周杰伦微博台”之类误当歌手结果；空态由 UI 明示）。
 public enum DiscoverArtistSearchRank {
     /// 返回匹配到的歌手（最多 `limit` 位；不匹配的丢弃）。空 query → []。
     public static func rank(_ artists: [ArtistSummary], query: String,
                             limit: Int = DiscoverLimits.artistSearchLimit) -> [ArtistSummary] {
         guard limit > 0 else { return [] }
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedQuery.isEmpty else { return [] }
+        guard let prepared = ArtistSearchRules.prepareQuery(trimmedQuery) else { return [] }
         let scored = artists.compactMap { artist -> (ArtistSummary, Int)? in
-            guard let score = ArtistSearchRules.matchScore(name: artist.name,
-                                                           alias: artist.alias,
-                                                           query: trimmedQuery) else { return nil }
+            let target = ArtistSearchTarget(name: artist.name, alias: artist.alias)
+            guard let score = target.matchScore(prepared) else { return nil }
             return (artist, score)
         }
-        let ordered = scored.sorted { lhs, rhs in
-            if lhs.1 != rhs.1 { return lhs.1 < rhs.1 }
-            if lhs.0.songCount != rhs.0.songCount { return lhs.0.songCount > rhs.0.songCount }
-            if lhs.0.name.count != rhs.0.name.count { return lhs.0.name.count < rhs.0.name.count }
-            return lhs.0.id < rhs.0.id
-        }
+        guard let bestScore = scored.map({ $0.1 }).min() else { return [] }
+        let ordered = scored
+            .filter { $0.1 == bestScore }
+            .sorted { lhs, rhs in
+                if lhs.0.songCount != rhs.0.songCount { return lhs.0.songCount > rhs.0.songCount }
+                if lhs.0.name.count != rhs.0.name.count { return lhs.0.name.count < rhs.0.name.count }
+                return lhs.0.id < rhs.0.id
+            }
         var seenIDs = Set<String>()
         var seenNames = Set<String>()
         var out: [ArtistSummary] = []
@@ -149,28 +152,16 @@ public enum DiscoverArtistSearchRank {
             out.append(artist)
             if out.count >= limit { break }
         }
-        if out.isEmpty {
-            // 本地归一化（拼音/全角/繁简）没命中时，服务端已经把候选按相关度返回；
-            // 与旧版 `rankProfiles` 一致保留服务端前 limit 条，避免服务端变体/拼音结果被本地规则全部丢掉。
-            for artist in artists {
-                let nameKey = ArtistSearchRules.fold(artist.name)
-                guard seenIDs.insert(artist.id).inserted else { continue }
-                guard nameKey.isEmpty || seenNames.insert(nameKey).inserted else { continue }
-                out.append(artist)
-                if out.count >= limit { break }
-            }
-        }
         return out
     }
 
     /// 播放页歌手点击：在候选档案里取最佳匹配（无匹配返回 nil，调用方回退搜索）。
     public static func bestMatch(_ artists: [ArtistSummary], for name: String) -> ArtistSummary? {
         let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return nil }
+        guard let prepared = ArtistSearchRules.prepareQuery(query) else { return nil }
         let scored = artists.compactMap { artist -> (ArtistSummary, Int)? in
-            guard let score = ArtistSearchRules.matchScore(name: artist.name,
-                                                           alias: artist.alias,
-                                                           query: query) else { return nil }
+            let target = ArtistSearchTarget(name: artist.name, alias: artist.alias)
+            guard let score = target.matchScore(prepared) else { return nil }
             return (artist, score)
         }
         return scored.sorted { lhs, rhs in

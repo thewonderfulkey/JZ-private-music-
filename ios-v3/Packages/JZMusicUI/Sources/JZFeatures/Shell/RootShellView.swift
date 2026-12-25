@@ -8,6 +8,7 @@ import JZUI
 public struct RootShellView: View {
     @State private var model: RootViewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 调参存储：显式透传给 fullScreenCover 里的播放页（调参面板在播放页里读同一份）。
     @Environment(\.uiTuning) private var tuningStore: UITuningStore?
@@ -122,6 +123,7 @@ public struct RootShellView: View {
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads,
                          discoverRepository: discoverRepository,
+                         sheetColorScheme: settingsModel.appearance.colorScheme ?? colorScheme,
                          onOpenArtist: openArtist)
                 .uiTuning(tuningStore)
         }
@@ -379,6 +381,7 @@ private extension RootShellView {
                 model: downloads,
                 library: localLibrary,
                 favorites: favorites,
+                currentTrack: player.current,
                 onSelect: { visible, tapped in
                     Task { await player.play(from: visible, tapped: tapped, origin: .downloads) }
                 },

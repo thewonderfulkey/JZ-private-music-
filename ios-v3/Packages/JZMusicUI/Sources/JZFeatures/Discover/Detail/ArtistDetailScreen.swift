@@ -12,15 +12,27 @@ public struct ArtistDetailScreen: View {
     private let artist: ArtistSummary
     private let player: PlayerModel
     private let favorites: FavoriteModel
+    private let rowIdentifier: String
+    private let favoriteIdentifier: String
+    private let titleIdentifier: String
+    private let navigationTitleText: String
 
     public init(artist: ArtistSummary,
                 repository: any DiscoverRepositoryProtocol,
                 player: PlayerModel,
-                favorites: FavoriteModel) {
+                favorites: FavoriteModel,
+                rowIdentifier: String = "discover.artist.row",
+                favoriteIdentifier: String = "discover.artist.row.favorite",
+                titleIdentifier: String = "screen.artist",
+                navigationTitleText: String = "") {
         _model = State(initialValue: ArtistDetailModel(artist: artist, repository: repository))
         self.artist = artist
         self.player = player
         self.favorites = favorites
+        self.rowIdentifier = rowIdentifier
+        self.favoriteIdentifier = favoriteIdentifier
+        self.titleIdentifier = titleIdentifier
+        self.navigationTitleText = navigationTitleText
     }
 
     public var body: some View {
@@ -28,12 +40,13 @@ public struct ArtistDetailScreen: View {
             hero: ArtistDetailHero(artist: artist,
                                    meta: DiscoverCopy.artistMeta(fans: artist.fans,
                                                                  songCount: artist.songCount,
-                                                                 albumCount: artist.albumCount)),
+                                                                 albumCount: artist.albumCount),
+                                   titleIdentifier: titleIdentifier),
             phase: model.phase,
             tracks: model.tracks,
             notice: model.notice,
-            rowIdentifier: "discover.artist.row",
-            favoriteIdentifier: "discover.artist.row.favorite",
+            rowIdentifier: rowIdentifier,
+            favoriteIdentifier: favoriteIdentifier,
             favorites: favorites,
             player: player,
             origin: .artist,
@@ -46,7 +59,7 @@ public struct ArtistDetailScreen: View {
             onRetry: { Task { await model.retry() } },
             onRefresh: { await model.refresh() }
         )
-        .navigationTitle("")
+        .navigationTitle(navigationTitleText)
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.start() }
     }

@@ -13,6 +13,7 @@ struct PlayerScreen: View {
     private let favorites: FavoriteModel
     private let downloads: DownloadModel
     private let discoverRepository: (any DiscoverRepositoryProtocol)?
+    private let sheetColorScheme: ColorScheme
     private let onOpenArtist: (String) -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
@@ -23,17 +24,21 @@ struct PlayerScreen: View {
     @State private var showsMore = false
     @State private var pending: PendingPanel?
     @State private var dragOffset: CGFloat = 0
-    /// M8-10 T4：歌手底部弹层（单歌手直接查；多歌手先 chooser）。
+    /// M8-10 T4 / M8-11：歌手解析弹层（单歌手静默查；多歌手先旧式 chooser）+ 完整歌手详情弹层。
     @State private var artistPrompt: PlayerArtistPrompt?
     @State private var pendingArtistSearch: String?
+    @State private var pendingArtistDetail: ArtistSummary?
+    @State private var artistDetail: ArtistSummary?
 
     init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
          discoverRepository: (any DiscoverRepositoryProtocol)? = nil,
+         sheetColorScheme: ColorScheme = .light,
          onOpenArtist: @escaping (String) -> Void = { _ in }) {
         self.model = model
         self.favorites = favorites
         self.downloads = downloads
         self.discoverRepository = discoverRepository
+        self.sheetColorScheme = sheetColorScheme
         self.onOpenArtist = onOpenArtist
     }
 
@@ -76,9 +81,20 @@ struct PlayerScreen: View {
                 if let discoverRepository {
                     PlayerArtistSheet(names: prompt.names,
                                       repository: discoverRepository,
-                                      player: model,
-                                      favorites: favorites,
+                                      onFound: { artist in pendingArtistDetail = artist },
                                       onFallbackSearch: { name in pendingArtistSearch = name })
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.hidden)
+                        .presentationBackground(.clear)
+                }
+            }
+            .sheet(item: $artistDetail) { artist in
+                if let discoverRepository {
+                    PlayerArtistDetailSheet(artist: artist,
+                                            repository: discoverRepository,
+                                            player: model,
+                                            favorites: favorites)
+                        .preferredColorScheme(sheetColorScheme)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
                         .presentationBackground(Palette.background)
@@ -267,10 +283,10 @@ struct PlayerScreen: View {
         }
     }
 
-    /// M8-10 T4：点播放页歌手（含更多菜单「查看歌手」）先弹底部歌手页；查不到才走旧搜索兜底。
+    /// M8-10 T4 / M8-11：点播放页歌手（含更多菜单「查看歌手」）先弹歌手页；查不到才走旧搜索兜底。
     private func openArtist(_ keyword: String) {
         // 防止双击/弹层过渡期重复触发（旧版 openCurrentArtist 有 openingArtist 防重入）。
-        guard artistPrompt == nil, pendingArtistSearch == nil else { return }
+        guard artistPrompt == nil, pendingArtistSearch == nil, artistDetail == nil else { return }
         let names = ArtistSearchRules.uniqueNames(model.current?.artists ?? [])
         let fallback = names.isEmpty
             ? ArtistSearchRules.uniqueNames([keyword])
@@ -284,8 +300,14 @@ struct PlayerScreen: View {
         artistPrompt = PlayerArtistPrompt(names: fallback)
     }
 
-    /// 弹层关掉后再做搜索兜底（避免在弹层还在时被 dismiss 动画抢走导航）。
+    /// 解析弹层关掉后再打开下一步（避免在弹层还在时被 dismiss 动画抢走导航）：
+    /// 优先打开完整歌手详情；否则走搜索兜底。
     private func finishArtistSheet() {
+        if let detail = pendingArtistDetail {
+            pendingArtistDetail = nil
+            artistDetail = detail
+            return
+        }
         guard let name = pendingArtistSearch else { return }
         pendingArtistSearch = nil
         model.closePlayer()

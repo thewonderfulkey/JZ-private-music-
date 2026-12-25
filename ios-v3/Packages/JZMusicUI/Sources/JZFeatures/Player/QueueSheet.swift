@@ -48,6 +48,7 @@ struct QueueSheet: View {
         return JZRowButton(identifier: "sheet.queue.row.\(index)",
                            accessibilityLabel: "\(index + 1) \(track.title)，\(track.artistLine)",
                            delaysAction: false,
+                           feedback: .diffuse,
                            action: {
                                Task {
                                    await model.playRow(at: index)

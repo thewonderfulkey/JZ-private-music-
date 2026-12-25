@@ -3,12 +3,12 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 播放页歌手底部弹层（M8-10 T4）：
-/// - 单歌手：先按歌手大全同源（`loadArtistSearch` + `DiscoverArtistSearchRank.bestMatch`）查找；
-///   找到 → 底部弹层展示该歌手歌曲（`ArtistDetailModel` 分页）；找不到 → 回调 **搜索兜底**（旧版口径）；
-/// - 多歌手：先弹出选择页（头像/名字/歌曲数/未收录，旧版 chooser 口径）；选中已收录歌手后进入歌曲页，
-///   选中未收录则搜索兜底；选中的已收录歌手不再重复查。
-/// - 所有点击行用 `JZRowShell`（与收藏页同一亮带反馈）；点歌行走 `PlayerModel.play(from:tapped:origin:.artist)`。
+/// 播放页点歌手的解析/多歌手选择弹层（M8-10 T4；M8-11 回旧版样式）：
+/// - 单歌手：静默按歌手大全同源（`loadArtistSearch` + `DiscoverArtistSearchRank.bestMatch`）查找；
+///   找到 → `onFound`（由播放页随后弹完整歌手详情）；找不到 → `onFallbackSearch`（搜索兜底）；
+/// - 多歌手：先出现旧版暗色底部选择卡（头像/名字/歌曲数/未收录），选中已收录歌手再打开详情；
+///   未收录行点击回搜索兜底；
+/// - 本弹层自身 UI 用普通按压（`JZRowShell` 默认 `.standard`），不套歌曲行的扩散亮带。
 @MainActor
 struct PlayerArtistSheet: View {
     struct Choice: Identifiable {
@@ -28,64 +28,35 @@ struct PlayerArtistSheet: View {
         }
     }
 
-    private enum Stage: Equatable {
-        case resolving
-        case chooser
-        case songs
-    }
-
     let names: [String]
     let repository: any DiscoverRepositoryProtocol
-    let player: PlayerModel
-    let favorites: FavoriteModel
+    let onFound: (ArtistSummary) -> Void
     let onFallbackSearch: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var stage: Stage = .resolving
     @State private var choices: [Choice] = []
-    @State private var selectedArtist: ArtistSummary?
-    @State private var songsModel: ArtistDetailModel?
     @State private var didStart = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            switch stage {
-            case .resolving:
-                resolvingView
-            case .chooser:
-                chooserView
-            case .songs:
-                songsView
+        Group {
+            if names.count > 1 {
+                chooserStage
+            } else {
+                // 单歌手解析期间不画多余卡片（旧版点歌手后直接等歌手页出来）。
+                Color.clear
+                    .ignoresSafeArea()
             }
         }
-        .background(Palette.background.ignoresSafeArea())
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("player.artist.sheet")
         .task { await start() }
     }
 
     // MARK: - 解析
-
-    private var resolvingView: some View {
-        VStack(spacing: Spacing.m) {
-            ProgressView()
-                .tint(Palette.accent)
-            Text(names.first.map { "正在查找「\($0)」…" } ?? "正在查找歌手…")
-                .font(Typography.body)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityIdentifier("player.artist.loading")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
 
     private func start() async {
         guard !didStart else { return }
         didStart = true
         choices = names.enumerated().map { index, name in
             Choice(id: "row-\(index)", name: name, status: .pending)
-        }
-        if names.count > 1 {
-            stage = .chooser
         }
         // 顺序解析（与旧版 chooser 一致；不并发轰炸搜索接口）。
         for index in 0..<names.count {
@@ -103,7 +74,7 @@ struct PlayerArtistSheet: View {
             let status: Choice.Status = match.map { .found($0) } ?? .missing
             if names.count == 1 {
                 if let match {
-                    await showSongs(for: match)
+                    finish(with: match)
                 } else {
                     fallbackSearch(name)
                 }
@@ -116,6 +87,16 @@ struct PlayerArtistSheet: View {
         if names.count > 1 {
             choices = Self.dedupedChoices(choices)
         }
+    }
+
+    private func finish(with artist: ArtistSummary) {
+        onFound(artist)
+        dismiss()
+    }
+
+    private func fallbackSearch(_ name: String) {
+        onFallbackSearch(name)
+        dismiss()
     }
 
     /// 多歌手：不同写法解析到同一位歌手时只保留一行（旧版 `duplicateArtistIndices` 口径）；
@@ -132,32 +113,53 @@ struct PlayerArtistSheet: View {
         return out
     }
 
-    // MARK: - 多歌手选择页（旧版 chooser 口径）
+    // MARK: - 多歌手选择（旧版暗色底部卡片）
 
-    private var chooserView: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("选择歌手")
-                .font(Typography.title)
-                .foregroundStyle(Palette.primaryText)
-                .padding(.horizontal, Spacing.l)
-                .padding(.top, Spacing.xl)
-                .padding(.bottom, Spacing.xs)
-                .accessibilityIdentifier("player.artist.chooser.title")
-            Text("这是合唱歌曲，先选一位要查看的歌手")
-                .font(Typography.caption)
-                .foregroundStyle(Palette.secondaryText)
-                .padding(.horizontal, Spacing.l)
-                .padding(.bottom, Spacing.s)
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(choices.indices, id: \.self) { index in
-                        chooserRow(index: index, choice: choices[index])
-                    }
-                }
-                .padding(.vertical, Spacing.xs)
-            }
-            .scrollIndicators(.hidden)
+    private var chooserStage: some View {
+        ZStack(alignment: .bottom) {
+            Color.clear
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { dismiss() }
+            artistChooserCard
         }
+    }
+
+    private var artistChooserCard: some View {
+        let rows = VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("选择歌手")
+                    .font(Typography.title.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .accessibilityIdentifier("player.artist.chooser.title")
+                Text("这是合唱歌曲，先选一位要查看的歌手")
+                    .font(Typography.caption)
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.top, 16)
+            .padding(.bottom, 8)
+            ForEach(choices.indices, id: \.self) { index in
+                chooserRow(index: index, choice: choices[index])
+            }
+        }
+
+        return ScrollView {
+            rows
+        }
+        .frame(maxHeight: 380)
+        .scrollIndicators(.hidden)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Palette.floatingDarkSurface)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
+                }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 24)
     }
 
     private func chooserRow(index: Int, choice: Choice) -> some View {
@@ -165,32 +167,32 @@ struct PlayerArtistSheet: View {
                    accessibilityLabel: chooserAccessibilityLabel(choice),
                    delaysAction: false,
                    action: { choose(choice) }) {
-            HStack(spacing: Spacing.m) {
+            HStack(spacing: 14) {
                 artistAvatar(choice.artist, side: 52)
-                VStack(alignment: .leading, spacing: Spacing.xs) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(choice.name)
                         .font(Typography.body.weight(.medium))
-                        .foregroundStyle(Palette.primaryText)
+                        .foregroundStyle(.white)
                         .lineLimit(1)
                     Text(chooserSubtitle(choice))
                         .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
+                        .foregroundStyle(.white.opacity(0.5))
                         .lineLimit(1)
                 }
                 Spacer(minLength: Spacing.s)
                 if case .pending = choice.status {
                     ProgressView()
                         .controlSize(.mini)
-                        .tint(Palette.accent)
+                        .tint(.white.opacity(0.5))
                 } else {
                     Image(systemName: "chevron.right")
                         .font(Typography.caption.weight(.semibold))
-                        .foregroundStyle(Palette.secondaryText)
+                        .foregroundStyle(.white.opacity(0.3))
                         .accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, Spacing.l)
-            .frame(minHeight: 68)
+            .padding(.horizontal, 18)
+            .frame(height: 68)
             .contentShape(Rectangle())
         }
     }
@@ -215,162 +217,11 @@ struct PlayerArtistSheet: View {
         case .missing:
             fallbackSearch(choice.name)
         case .found(let artist):
-            Task { await showSongs(for: artist) }
+            finish(with: artist)
         }
     }
 
-    // MARK: - 歌手歌曲页
-
-    private var songsView: some View {
-        VStack(spacing: 0) {
-            songsHeader
-            songsContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    private var songsHeader: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(spacing: Spacing.m) {
-                artistAvatar(selectedArtist, side: 52)
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(selectedArtist?.name ?? "")
-                        .font(Typography.title)
-                        .foregroundStyle(Palette.primaryText)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("player.artist.title")
-                    Text(songsMetaText)
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: Spacing.s)
-                if names.count > 1 {
-                    Button("换一位") {
-                        stage = .chooser
-                        selectedArtist = nil
-                        songsModel = nil
-                    }
-                    .buttonStyle(.jzPress)
-                    .font(Typography.caption.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
-                    .accessibilityIdentifier("player.artist.change")
-                }
-                Button("关闭") { dismiss() }
-                    .buttonStyle(.jzPress)
-                    .font(Typography.caption.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
-                    .accessibilityIdentifier("player.artist.close")
-            }
-            .padding(.horizontal, Spacing.l)
-            .padding(.top, Spacing.l)
-            .padding(.bottom, Spacing.s)
-            Divider().overlay(Palette.primaryText.opacity(0.08))
-        }
-    }
-
-    private var songsMetaText: String {
-        guard let selectedArtist else { return "" }
-        let total = max(selectedArtist.songCount, songsModel?.tracks.count ?? 0)
-        let count = total > 0 ? "\(total) 首" : "网易/酷我歌手"
-        if let alias = selectedArtist.alias, !alias.isEmpty {
-            return "\(count) · \(alias)"
-        }
-        return count
-    }
-
-    @ViewBuilder
-    private var songsContent: some View {
-        if let model = songsModel {
-            switch model.phase {
-            case .loading:
-                VStack(spacing: Spacing.s) {
-                    ProgressView().tint(Palette.accent)
-                    Text("正在取歌手歌曲…")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .failed(let failure):
-                DiscoverListFailureView(reason: FailureCopy.message(for: failure),
-                                        identifierPrefix: "player.artist") {
-                    Task { await model.retry() }
-                }
-            case .empty:
-                DiscoverListFailureView(reason: FailureCopy.discoverEmpty,
-                                        symbol: "music.note.list",
-                                        identifierPrefix: "player.artist") {
-                    Task { await model.retry() }
-                }
-            case .ready:
-                songsList(model)
-            }
-        } else {
-            ProgressView().tint(Palette.accent)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    private func songsList(_ model: ArtistDetailModel) -> some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(model.tracks) { track in
-                    SongRow(track: track,
-                            identifier: "player.artist.row",
-                            isFavorite: favorites.isFavorite(track.id),
-                            favoriteIdentifier: "player.artist.row.favorite",
-                            onToggleFavorite: { Task { await favorites.toggle(track) } },
-                            onTap: { startTrack(track, in: model) })
-                }
-                songsFooter(model)
-            }
-            .padding(.vertical, Spacing.xs)
-        }
-        .scrollIndicators(.hidden)
-    }
-
-    private func songsFooter(_ model: ArtistDetailModel) -> some View {
-        DiscoverLoadMoreFooter(
-            progressText: DiscoverCopy.artistProgress(shown: model.tracks.count,
-                                                      total: model.progressTotal),
-            progressIdentifier: "player.artist.progress",
-            failureText: model.moreFailure.map { _ in
-                DiscoverCopy.artistMoreFailed(shown: model.tracks.count,
-                                              total: model.progressTotal)
-            },
-            isLoadingMore: model.isLoadingMore,
-            hasMore: model.hasMore,
-            manualMoreTitle: DiscoverCopy.artistLoadMore,
-            manualMoreIdentifier: "player.artist.more",
-            endText: model.hasMore ? nil : DiscoverCopy.artistAllLoaded(model.tracks.count),
-            endIdentifier: "player.artist.allLoaded",
-            onMore: { Task { await model.loadMore() } },
-            onRetry: { Task { await model.retryMore() } }
-        )
-    }
-
-    private func startTrack(_ track: DisplayedTrack, in model: ArtistDetailModel) {
-        let queue = model.tracks
-        Task {
-            await player.play(from: queue, tapped: track.id, origin: .artist)
-            dismiss()
-        }
-    }
-
-    private func showSongs(for artist: ArtistSummary) async {
-        selectedArtist = artist
-        let model = ArtistDetailModel(artist: artist, repository: repository)
-        songsModel = model
-        stage = .songs
-        await model.start()
-    }
-
-    private func fallbackSearch(_ name: String) {
-        onFallbackSearch(name)
-        dismiss()
-    }
-
-    // MARK: - 头像
+    // MARK: - 头像（旧版暗色 chooser）
 
     @ViewBuilder
     private func artistAvatar(_ artist: ArtistSummary?, side: CGFloat) -> some View {
@@ -380,17 +231,52 @@ struct PlayerArtistSheet: View {
                 RemoteImage(urlString: url, contentMode: .fill, maxPixel: 300)
             } else {
                 ZStack {
-                    shape.fill(Palette.surface)
+                    shape.fill(Color.white.opacity(0.10))
                     Text(String((artist?.name ?? "?").prefix(1)))
-                        .font(Typography.title)
-                        .foregroundStyle(Palette.secondaryText)
+                        .font(Typography.title.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.9))
                 }
             }
         }
         .frame(width: side, height: side)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5))
         .accessibilityHidden(true)
+    }
+}
+
+/// 播放页歌手详情弹层（旧版 `NowPlayingView` 的 `NavigationStack + ArtistDetailView` 口径）：
+/// 完整歌手页（88 圆头像/名称/别名/meta + 播放全部/随机/定位 + 本页搜索 + 歌曲列表），
+/// 顶栏「关闭」；使用 App 外观（不再被播放页强制深色拖成黑底裸列表）。
+@MainActor
+struct PlayerArtistDetailSheet: View {
+    let artist: ArtistSummary
+    let repository: any DiscoverRepositoryProtocol
+    let player: PlayerModel
+    let favorites: FavoriteModel
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ArtistDetailScreen(
+                artist: artist,
+                repository: repository,
+                player: player,
+                favorites: favorites,
+                rowIdentifier: "player.artist.row",
+                favoriteIdentifier: "player.artist.row.favorite",
+                titleIdentifier: "player.artist.title",
+                navigationTitleText: artist.name
+            )
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("关闭") { dismiss() }
+                        .accessibilityIdentifier("player.artist.close")
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("player.artist.sheet")
     }
 }
 

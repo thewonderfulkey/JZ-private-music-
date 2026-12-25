@@ -256,13 +256,22 @@ public struct ArtistDirectoryScreen: View {
         ScrollView {
             LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
                 ForEach(model.searchResults) { artist in
-                    artistLink(artist, identifier: "discover.artists.search.card")
+                    artistLink(artist,
+                               identifier: "discover.artists.search.card",
+                               subtitle: searchSubtitle(for: artist))
                 }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
         }
         .background(Palette.background)
+    }
+
+    /// 搜索档案接口不返回粉丝数（旧版口径）：别名优先，其次曲数，再次「歌手」；绝不显示「0 粉丝」。
+    private func searchSubtitle(for artist: ArtistSummary) -> String {
+        if let alias = artist.alias, !alias.isEmpty { return alias }
+        if artist.songCount > 0 { return "\(artist.songCount) 首" }
+        return "歌手"
     }
 
     private var grid: some View {
@@ -288,17 +297,18 @@ public struct ArtistDirectoryScreen: View {
     }
 
     private func artistLink(_ artist: ArtistSummary,
-                            identifier: String = "discover.artists.card") -> some View {
+                            identifier: String = "discover.artists.card",
+                            subtitle: String? = nil) -> some View {
         NavigationLink {
             ArtistDetailScreen(artist: artist,
                                repository: repository,
                                player: player,
                                favorites: favorites)
         } label: {
-            ArtistDirectoryCard(artist: artist)
+            ArtistDirectoryCard(artist: artist, subtitle: subtitle)
         }
         .buttonStyle(.jzPress)
-        .accessibilityLabel(ArtistDirectoryCard.accessibilityLabel(for: artist))
+        .accessibilityLabel(ArtistDirectoryCard.accessibilityLabel(for: artist, subtitle: subtitle))
         .accessibilityIdentifier(identifier)
     }
 

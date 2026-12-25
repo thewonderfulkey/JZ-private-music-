@@ -18,20 +18,55 @@ final class ArtistSearchTests: XCTestCase {
             artist("4", "周伦", songs: 2),
             artist("5", "林俊杰", alias: "JJ Lin", songs: 900),
         ]
-        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "周杰伦").map(\.id),
-                       ["1", "2", "3"])
-        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "周伦").map(\.id),
-                       ["4", "1", "2", "3"], "精确「周伦」优先，随后是子序列命中的「周杰伦」系列")
+        // 旧版 rankProfiles 口径：只保留最佳分那一组（精确 0 > 前缀 1 > 包含 2 > 子序列 3）。
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "周杰伦").map(\.id), ["1"])
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "周伦").map(\.id), ["4"],
+                       "精确「周伦」存在时不再混入子序列命中的「周杰伦」系列")
         XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "jay chou").map(\.id), ["1"])
         XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "jj lin").map(\.id), ["5"])
         XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "zhoujielun").map(\.id),
-                       ["1", "2", "3"], "整段拼音也参与模糊排序")
+                       ["1"], "整段拼音精确命中时只留周杰伦")
         XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "zjl").map(\.id),
-                       ["1", "2", "3"], "拼音首字母（zjlyd/xzjl 包含 zjl）同样命中")
-        // 服务端候选里本地规则全不命中时，保留服务端返回（旧 rankProfiles 兜底），不制造空态。
-        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "不存在").map(\.id),
-                       ["1", "2", "3", "4", "5"])
+                       ["1"], "拼音首字母精确命中时只留周杰伦")
+        // 不再把服务端整列（如「周杰伦微博台/周杰伦的歌」）当结果；无本地匹配 → 空态。
+        XCTAssertTrue(DiscoverArtistSearchRank.rank(items, query: "不存在").isEmpty)
+        XCTAssertTrue(DiscoverArtistSearchRank.rank(items, query: "周杰伦和").isEmpty)
         XCTAssertTrue(DiscoverArtistSearchRank.rank(items, query: " ").isEmpty)
+    }
+
+    func testRankDropsAliasLikeNoiseAndKeepsOnlyBestGroup() {
+        let items = [
+            artist("336", "周杰伦", alias: "Jay Chou", songs: 1705),
+            artist("9001", "周杰伦微博台", songs: 12),
+            artist("9002", "周杰伦的歌", songs: 8),
+            artist("9003", "周杰伦演唱会", songs: 5),
+        ]
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "zhoujielun").map(\.id), ["336"])
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "周杰伦").map(\.id), ["336"])
+        // 无精确命中时，前缀组优先于包含/子序列组；同分按歌曲数/名字短排序。
+        XCTAssertEqual(DiscoverArtistSearchRank.rank(items, query: "周杰伦微").map(\.id), ["9001"])
+    }
+
+    func testPreparedArtistSearchMatchesLegacyMatchScore() {
+        let queries = ["周杰伦", "zhoujielun", "zjl", "jay", "jay chou", "周伦", "ＪＡＹ", "不存在"]
+        let targets = [
+            ("周杰伦", "Jay Chou"),
+            ("周杰伦微博台", nil),
+            ("林俊杰", "JJ Lin"),
+            ("周伦", nil),
+        ]
+        for (name, alias) in targets {
+            let target = ArtistSearchTarget(name: name, alias: alias)
+            for query in queries {
+                if let prepared = ArtistSearchRules.prepareQuery(query) {
+                    XCTAssertEqual(target.matchScore(prepared),
+                                   ArtistSearchRules.matchScore(name: name, alias: alias, query: query),
+                                   "预归一化结果必须与旧 matchScore 一致：\(name)/\(alias ?? "") ← \(query)")
+                } else {
+                    XCTAssertNil(ArtistSearchRules.matchScore(name: name, alias: alias, query: query))
+                }
+            }
+        }
     }
 
     func testRankDedupesByNameAndRespectsLimit() {

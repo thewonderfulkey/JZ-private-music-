@@ -34,6 +34,17 @@ final class DownloadsUITests: XCTestCase {
         }
     }
 
+    // MARK: - M8-11 T3：下载页定位当前播放
+
+    func testLocateButtonIsAvailableAndFindsCurrentDownload() {
+        openDownloads()
+        let locate = app.buttons["downloads.locate"]
+        XCTAssertTrue(locate.waitForExistence(timeout: 10), "下载页没有定位按钮 downloads.locate")
+        locate.tap()
+        XCTAssertTrue(waitUntil(timeout: 8) { self.app.buttons["downloads.row"].firstMatch.exists },
+                      "点定位后下载歌曲行消失")
+    }
+
     // MARK: - M8-10 T12：歌手筛选入口 + 可搜索弹层
 
     func testArtistFilterOpensSearchablePickerAndAppliesArtist() {

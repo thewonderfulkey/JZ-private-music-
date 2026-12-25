@@ -135,6 +135,7 @@ public struct SongRow: View {
                    accessibilityValue: accessibilityValueOverride,
                    isSelected: selection ?? false,
                    delaysAction: delaysAction,
+                   feedback: .diffuse,
                    footer: footer,
                    footerTriggersAction: footerTriggersAction,
                    action: onTap) {

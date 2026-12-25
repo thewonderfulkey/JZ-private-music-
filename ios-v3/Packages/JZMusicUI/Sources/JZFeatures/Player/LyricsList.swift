@@ -39,13 +39,28 @@ struct LyricsList: View {
 
     private var l: LyricVisualTuning { tuning?.values.lyrics ?? LyricVisualTuning() }
 
-    /// 视觉焦点行：手动浏览时取滚动居中行（未落定则聚焦行，再退回播放行）；自动跟随恒为播放行。
+    /// 邻近缩放焦点：手动浏览时取滚动居中行（未落定则聚焦行，再退回播放行）；自动跟随恒为播放行。
     /// 只读现有状态，不新增每帧 State。`currentLyricIndex` 本身可为 nil（无歌词/刚切歌）。
-    private var visualFocusIndex: Int? {
+    private var proximityFocusIndex: Int? {
         if manual {
             return centeredIndex ?? focusedIndex ?? model.currentLyricIndex
         }
         return model.currentLyricIndex
+    }
+
+    /// 行内白底归属：自动跟随 = 当前播放行；手动浏览 = nil（改为屏幕中央固定白底）。
+    private var rowHighlightIndex: Int? {
+        LyricsHighlightPolicy.rowHighlightIndex(manual: manual,
+                                                current: model.currentLyricIndex)
+    }
+
+    /// 中央固定白底当前歌词字号（与 `LyricLineRow.currentFontSize` 同一调参源）。
+    private var centerPlateFontSize: CGFloat {
+        switch model.fontChoice {
+        case .system: return CGFloat(l.fontSize)
+        case .large: return CGFloat(l.largeFontSize)
+        case .extraLarge: return CGFloat(l.extraLargeFontSize)
+        }
     }
 
     var body: some View {
@@ -54,6 +69,13 @@ struct LyricsList: View {
             ScrollViewReader { proxy in
                 ZStack(alignment: .bottom) {
                     blankTapLayer
+                    if LyricsHighlightPolicy.showsCenterPlate(manual: manual) {
+                        lyricCenterPlate(viewportWidth: geo.size.width)
+                            .position(x: geo.size.width / 2, y: focusCenterY)
+                            .transition(.opacity)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                     lyricScroll(proxy: proxy, viewportHeight: geo.size.height)
                     if manual {
                         backButton(proxy: proxy)
@@ -112,7 +134,8 @@ struct LyricsList: View {
     private func lyricScroll(proxy: ScrollViewProxy, viewportHeight: CGFloat) -> some View {
         let verticalPad = max(PlayerLayout.lyricMinVerticalPad,
                               viewportHeight * PlayerLayout.lyricCenterRatio)
-        let visualFocus = visualFocusIndex
+        let visualFocus = proximityFocusIndex
+        let highlighted = rowHighlightIndex
         return ScrollView(.vertical) {
             LazyVStack(spacing: PlayerLayout.lyricRowSpacing) {
                 ForEach(Array(model.lyricLines.enumerated()), id: \.offset) { index, line in
@@ -121,7 +144,7 @@ struct LyricsList: View {
                                  line: line,
                                  isCurrent: index == model.currentLyricIndex,
                                  isFocused: isFocused(index),
-                                 isHighlighted: index == visualFocus,
+                                 isHighlighted: index == highlighted,
                                  focusDistance: visualFocus.map {
                                      min(abs(index - $0), PlayerLayout.lyricFocusDistanceCap)
                                  } ?? PlayerLayout.lyricFocusDistanceCap,
@@ -151,6 +174,16 @@ struct LyricsList: View {
             ],
             startPoint: .top,
             endPoint: .bottom)
+    }
+
+    /// 手动浏览时的屏幕中央固定白底（不跟随行、不随居中行切换；用与当前行同一不透明度令牌）。
+    private func lyricCenterPlate(viewportWidth: CGFloat) -> some View {
+        let sidePad = CGFloat(l.horizontalPadding) * 2 + 8
+        let plateWidth = max(0, min(viewportWidth - sidePad, 330))
+        let plateHeight = centerPlateFontSize * PlayerLayout.lyricLineHeightFactor + 20
+        return RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
+            .fill(Color.white.opacity(PlayerLayout.lyricHighlightFillOpacity))
+            .frame(width: plateWidth, height: plateHeight)
     }
 
     // MARK: - 空白区回封面

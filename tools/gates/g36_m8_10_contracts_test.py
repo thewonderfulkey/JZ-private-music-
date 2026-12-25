@@ -24,29 +24,35 @@ struct JZTapFlashBand: View {
 struct JZTapFlashDriver { static func begin() {} }
 """,
     f"{JZUI}/ButtonStyles.swift": """
-struct Press {
-    let flashProgress: CGFloat = 0
-    let flashAlpha: Double = 0
-    func body() {
-        JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
-        JZTapFlashDriver.begin()
-        triggerFlash()
-    }
-    func triggerFlash() {}
+struct JZPressButtonStyle: ButtonStyle {
+    let scale = PressTiming.pressScale
+    let dim = PressTiming.pressDim
+    func body() { _ = PressTiming.holdAfterRelease(elapsed: 0) }
 }
 """,
     f"{JZUI}/RowButton.swift": """
-struct Row { let flashProgress: CGFloat = 0; let flashAlpha: Double = 0
-  var band: some View { JZTapFlashBand(progress: flashProgress, alpha: flashAlpha) } }
+enum JZRowFeedback { case diffuse; case standard }
+struct Row {
+    let feedback: JZRowFeedback = .standard
+    let flashProgress: CGFloat = 0
+    let flashAlpha: Double = 0
+    var band: some View {
+        if feedback == .diffuse { JZTapFlashBand(progress: flashProgress, alpha: flashAlpha) }
+    }
+}
 """,
     f"{JZUI}/KeyboardDismiss.swift": """
+final class Recognizer: UIGestureRecognizer {
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        _ = touches
+    }
+}
 final class Installer {
     func install() { tap.cancelsTouchesInView = false }
     func check(_ view: UIView) {
-        if view is UITextField || view is UITextView { return }
+        if view is UITextField || view is UITextView || isInsideTextInput(view) { return }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
-    func gestureRecognizer() {}
 }
 """,
     f"{JZUI}/DesignTokens.swift": """
@@ -55,9 +61,16 @@ enum Typography { static let discoverTitle = Font.largeTitle; static let discove
     f"{FEATURES}/Discover/Home/DiscoverScreen.swift": """
 struct DiscoverScreen: View {
     var body: some View {
-        Text("发现").font(Typography.discoverTitle)
-        Text("DISCOVER")
-        Button(action: onOpenSearch) { Text("搜") }
+        HStack {
+            Button(action: onOpenSidebar) { Text("菜单") }
+                .accessibilityIdentifier("discover.sidebar.button")
+            Spacer(minLength: 0)
+        }
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("发现").font(Typography.discoverTitle)
+            Text("DISCOVER")
+            Button(action: onOpenSearch) { Text("搜") }
+        }
     }
 }
 """,
@@ -105,14 +118,27 @@ struct DownloadHeader: View {
     var body: some View { Button(action: onArtistFilter) { Text("全部歌手") }.accessibilityIdentifier("downloads.artistFilter") }
 }
 """,
+    f"{FEATURES}/Library/SongRow.swift": """
+struct SongRow: View {
+    var body: some View { JZRowShell(identifier: "x", feedback: .diffuse) { Text("x") } }
+}
+""",
+    f"{FEATURES}/Library/MyPlaylists/MyPlaylistsScreen.swift": "struct MyPlaylistsScreen: View { var body: some View { EmptyView() } }\n",
+    f"{FEATURES}/Search/SearchSuggestionsOverlay.swift": "struct SearchSuggestionsOverlay: View { var body: some View { EmptyView() } }\n",
+    f"{FEATURES}/Discover/Detail/BiliPeriodSheet.swift": "struct BiliPeriodSheet: View { var body: some View { EmptyView() } }\n",
+    f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift": "struct DiscoverHomeSections: View { var body: some View { EmptyView() } }\n",
+    f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": "struct DiscoverHomeBilibiliSection: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Download/DownloadArtistPickerSheet.swift": """
 struct Picker: View {
     var body: some View {
         TextField("搜", text: $q).accessibilityIdentifier("downloads.artistPicker.search")
-        let names = DownloadListQuery.filterArtists(["A"], query: q)
+        let entries = DownloadListQuery.artistFilterIndex([])
+        let visible = DownloadListQuery.filterArtistIndex(entries, query: q)
         let all = "downloads.artist.all"
     }
+    func refresh() {}
 }
+extension Picker { func task() { _ = body.task(id: model.revision) } }
 """,
     f"{FEATURES}/Download/DownloadsScreen.swift": """
 struct DownloadsScreen: View {
@@ -126,18 +152,30 @@ struct PlayerScreen: View {
         let names = ArtistSearchRules.uniqueNames(model.current?.artists ?? [])
         artistPrompt = PlayerArtistPrompt(names: names)
         if let discoverRepository { PlayerArtistSheet(names: names, repository: discoverRepository) }
+        PlayerArtistDetailSheet(artist: a, repository: r, player: p, favorites: f)
     }
     let pendingArtistSearch = names.first
+    let pendingArtistDetail = names.first
+    let artistDetail = names.first
 }
 """,
     f"{FEATURES}/Player/PlayerArtistSheet.swift": """
 struct PlayerArtistSheet: View {
     var body: some View {
         Text("选择歌手").accessibilityIdentifier("player.artist.choice.0")
+        Palette.floatingDarkSurface
         ProgressView().task { _ = await repository.loadArtistSearch(keyword: name) }
         let match = DiscoverArtistSearchRank.bestMatch(items, for: name)
-        await player.play(from: queue, tapped: track.id, origin: .artist)
+        onFound(match)
         onFallbackSearch(name)
+    }
+}
+struct PlayerArtistDetailSheet: View {
+    var body: some View {
+        ArtistDetailScreen(artist: a, repository: r, player: p, favorites: f,
+                           rowIdentifier: "player.artist.row", navigationTitleText: "x")
+            .accessibilityIdentifier("player.artist.sheet")
+        Button("关闭") {}.accessibilityIdentifier("player.artist.close")
     }
 }
 """,
@@ -153,7 +191,18 @@ struct QueueSheet: View {
 """,
     f"{FEATURES}/Player/LyricsList.swift": """
 struct LyricsList: View {
-    var body: some View { LyricLineRow(isHighlighted: index == visualFocus) }
+    var body: some View {
+        let highlighted = LyricsHighlightPolicy.rowHighlightIndex(manual: manual, current: current)
+        _ = LyricsHighlightPolicy.showsCenterPlate(manual: manual)
+        LyricLineRow(isHighlighted: index == highlighted)
+        plate = lyricCenterPlate()
+    }
+}
+""",
+    f"{CORE}/Policies/LyricsHighlightPolicy.swift": """
+enum LyricsHighlightPolicy {
+    static func rowHighlightIndex(manual: Bool, current: Int?) -> Int? { current }
+    static func showsCenterPlate(manual: Bool) -> Bool { manual }
 }
 """,
     f"{FEATURES}/Player/LyricLineRow.swift": """
@@ -273,17 +322,23 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
             "testArtistSearchRulesMatchFuzzyAliasAndSubsequence",
             "testSquareNeteaseProgressCopyDoesNotPretend30IsAll",
             "testRankOrdersExactPrefixContainThenSubsequence",
+            "testRankDropsAliasLikeNoiseAndKeepsOnlyBestGroup",
+            "testPreparedArtistSearchMatchesLegacyMatchScore",
             "testBestMatchUsesAliasAndFallsBackToNil",
             "testKuwoArtistProfileABSParser",
             "testNeteaseSquarePageTwoUsesOffsetAndCachesPerPage",
             "testArtistSearchRanksFuzzyResultsAndDoesNotCache",
             "testFilterArtistsUsesFuzzyNameEngine",
+            "testArtistFilterIndexMatchesLegacyFilterAndSortsByCount",
             "testArtistDirectoryFuzzySearchByAlias",
             "testNeteaseSquareLoadsAllPages",
             "testArtistFilterOpensSearchablePickerAndAppliesArtist",
             "testSidebarImportEntryOpensImportPlaylistScreen",
             "testReentryClearsPreviousQueryAndAutoFocusesKeyboard",
             "testTapOutsideKeyboardDismissesKeyboard",
+            "testDragOutsideKeyboardDismissesKeyboard",
+            "testLocateButtonIsAvailableAndFindsCurrentDownload",
+            "testManualLyricBrowsingUsesFixedCenterPlateInsteadOfRowHighlight",
             "testOpenArtistOpensArtistSongSheet",
             "testMultiArtistChooserMissingFallsBackToSearch",
         )
@@ -339,10 +394,17 @@ def main() -> int:
     _case("齐全（M8-10 交互契约全部满足）", lambda r: None, expect_red=False)
     _case("无 ios-v3 跳过", _remove_ios, expect_red=False)
 
-    _case("R1 按钮不再走共用亮带", lambda r: _replace(
-        r, f"{JZUI}/ButtonStyles.swift", "JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)", "EmptyView()"))
-    _case("R1 行壳不再走共用亮带", lambda r: _replace(
+    _case("R1 普通按钮回退扩散亮带", lambda r: _append(
+        r, f"{JZUI}/ButtonStyles.swift", "\nlet leaked = JZTapFlashBand(progress: 0, alpha: 0)\n"))
+    _case("R1 行壳默认改成扩散", lambda r: _replace(
+        r, f"{JZUI}/RowButton.swift", "feedback: JZRowFeedback = .standard",
+        "feedback: JZRowFeedback = .diffuse"))
+    _case("R1 行壳丢扩散亮带", lambda r: _replace(
         r, f"{JZUI}/RowButton.swift", "JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)", "EmptyView()"))
+    _case("R1 歌曲行回退普通按压", lambda r: _replace(
+        r, f"{FEATURES}/Library/SongRow.swift", "feedback: .diffuse", "feedback: .standard"))
+    _case("R1 下载歌手弹层套扩散亮带", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadArtistPickerSheet.swift", "\nlet x = JZRowShell(feedback: .diffuse) { EmptyView() }\n"))
     _case("R2 排序回退 FilterPill", lambda r: _replace(
         r, f"{FEATURES}/Discover/Detail/PlaylistSquareScreen.swift",
         "DiscoverSortSegmentedControl", "DiscoverFilterPill"))
@@ -364,6 +426,8 @@ def main() -> int:
         "repeatForever(autoreverses: false)"))
     _case("R7 歌词白底回退到 isFocused", lambda r: _replace(
         r, f"{FEATURES}/Player/LyricLineRow.swift", "if isHighlighted", "if isFocused"))
+    _case("R7 歌词中央固定白底丢失", lambda r: _replace(
+        r, f"{FEATURES}/Player/LyricsList.swift", "lyricCenterPlate()", "EmptyView()"))
     _case("R8 米纸底回退亮白", lambda r: _replace(
         r, f"{CORE}/Policies/AppearancePolicies.swift", "0.957", "0.980"))
     _case("R9 设置页恢复导入入口", lambda r: _append(
@@ -377,9 +441,12 @@ def main() -> int:
         r, f"{FEATURES}/Discover/Home/DiscoverScreen.swift", 'Text("DISCOVER")', 'Text("发现")'))
     _case("R11 下载歌手回退长胶囊菜单", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadHeader.swift", "\nfunc artistChip() { Menu { Button(\"全部歌手\") {} } }\n"))
-    _case("R11 歌手弹层不再模糊过滤", lambda r: _replace(
+    _case("R11 歌手弹层不再过滤索引", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadArtistPickerSheet.swift",
-        "DownloadListQuery.filterArtists([\"A\"], query: q)", "[\"A\"]"))
+        "DownloadListQuery.filterArtistIndex(entries, query: q)", "entries"))
+    _case("R11 歌手弹层回退逐键归一化", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadArtistPickerSheet.swift",
+        "DownloadListQuery.artistFilterIndex([])", "DownloadListQuery.filterArtists([\"A\"], query: q)"))
     _case("R12 丢回归测试", lambda r: _replace(
         r, "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AllM810Tests.swift",
         "testNeteaseSquareLoadsAllPages", "testNeteaseSquareOnly30"))

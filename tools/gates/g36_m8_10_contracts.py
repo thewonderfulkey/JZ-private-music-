@@ -7,13 +7,14 @@
 本闸防止这 15 项与后续对话里再被改回去。
 
 规则：
-  R1  点击反馈单源：TapFeedback 提供 JZTapFlashBand；ButtonStyles/RowButton 共用
+  R1  点击反馈单源（M8-11 收窄）：TapFeedback 提供 JZTapFlashBand；只有 SongRow 的
+      JZRowShell(feedback: .diffuse) 使用扩散亮带；普通按钮/卡片/非歌曲行只用缩放+压暗
   R2  歌单广场排序：热门/最新改分段控件（保留旧标识），不再回 FilterPill 胶囊
   R3  网易歌单真分页：端口带 offset、仓库 page→offset、解析 total、模型 loadMore、缓存 v2、页尾进度/到底
-  R4  播放页歌手：底部弹层 + 歌手大全同源查找 + 多歌手 chooser + 搜索兜底（不再直接跳搜索）
-  R5  全局点键盘外收起（窗口手势不吞点击；输入框不触发）
+  R4  播放页歌手：歌手大全同源查找 + 多歌手旧式 chooser + 搜索兜底；详情 sheet 复用完整歌手页
+  R5  全局键盘外任意触摸（含滑动）收起（窗口手势不吞点击；输入框不触发）
   R6  队列：整行亮带 + 当前行音波 repeatForever + Reduce Motion
-  R7  歌词：当前/焦点行 isHighlighted 白底常显，不再只靠 isFocused 停稳后出现
+  R7  歌词：自动跟随=当前行白底常显；手动浏览=屏幕中央固定白底常显（行内白底不跟随切换）
   R8  浅色米纸底令牌（#F4EFE5）+ 测试钉子
   R9  导入歌单入口移到发现页侧栏；设置移除
   R10 发现标题重设计（衬线标题 + DISCOVER 眉题）+ 搜索入口走统一 openSearch + 搜索页自动聚焦
@@ -64,6 +65,8 @@ PLAYER_SHEET = f"{FEATURES}/Player/PlayerArtistSheet.swift"
 QUEUE = f"{FEATURES}/Player/QueueSheet.swift"
 LYRICS_LIST = f"{FEATURES}/Player/LyricsList.swift"
 LYRIC_ROW = f"{FEATURES}/Player/LyricLineRow.swift"
+SONG_ROW = f"{FEATURES}/Library/SongRow.swift"
+LYRICS_POLICY = f"{CORE}/Policies/LyricsHighlightPolicy.swift"
 PLAYER_STYLE = f"{FEATURES}/Player/PlayerStyle.swift"
 SETTINGS = f"{FEATURES}/Settings/SettingsScreen.swift"
 ROOT_SHELL = f"{FEATURES}/Shell/RootShellView.swift"
@@ -90,17 +93,23 @@ TEST_NAMES = (
     "testArtistSearchRulesMatchFuzzyAliasAndSubsequence",
     "testSquareNeteaseProgressCopyDoesNotPretend30IsAll",
     "testRankOrdersExactPrefixContainThenSubsequence",
+    "testRankDropsAliasLikeNoiseAndKeepsOnlyBestGroup",
+    "testPreparedArtistSearchMatchesLegacyMatchScore",
     "testBestMatchUsesAliasAndFallsBackToNil",
     "testKuwoArtistProfileABSParser",
     "testNeteaseSquarePageTwoUsesOffsetAndCachesPerPage",
     "testArtistSearchRanksFuzzyResultsAndDoesNotCache",
     "testFilterArtistsUsesFuzzyNameEngine",
+    "testArtistFilterIndexMatchesLegacyFilterAndSortsByCount",
     "testArtistDirectoryFuzzySearchByAlias",
     "testNeteaseSquareLoadsAllPages",
     "testArtistFilterOpensSearchablePickerAndAppliesArtist",
     "testSidebarImportEntryOpensImportPlaylistScreen",
     "testReentryClearsPreviousQueryAndAutoFocusesKeyboard",
     "testTapOutsideKeyboardDismissesKeyboard",
+    "testDragOutsideKeyboardDismissesKeyboard",
+    "testLocateButtonIsAvailableAndFindsCurrentDownload",
+    "testManualLyricBrowsingUsesFixedCenterPlateInsteadOfRowHighlight",
     "testOpenArtistOpensArtistSongSheet",
     "testMultiArtistChooserMissingFallsBackToSearch",
 )
@@ -192,15 +201,32 @@ def scan(root: Path, _opts) -> ScanResult:
         return ScanResult(detail="未发现 ios-v3（跳过）")
     c = Ctx(root)
 
-    # R1 点击反馈单源
+    # R1 点击反馈单源（M8-11：扩散亮带只给歌曲行）
     c.need(TAP, (r"struct JZTapFlashBand", r"scaleEffect\(x: max\(progress", r"JZTapFlashDriver"),
            "点击亮带必须由 JZUI/TapFeedback 单源提供")
-    c.need(BUTTON, (r"JZTapFlashBand\(progress: flashProgress, alpha: flashAlpha\)",
-                    r"JZTapFlashDriver\.begin", r"triggerFlash\(\)"),
-           "所有 .jzPress 按钮/卡片必须走共用亮带（与收藏行同一套）")
-    c.need(ROW, (r"JZTapFlashBand\(progress: flashProgress, alpha: flashAlpha\)",),
-           "行壳亮带必须使用共用 JZTapFlashBand")
-    c.forbid(BUTTON, (r"jzPressSubtle",), "不得恢复第二套轻按参数")
+    c.need(BUTTON, (r"JZPressButtonStyle", r"PressTiming\.pressScale", r"PressTiming\.pressDim",
+                    r"holdAfterRelease"),
+           "普通按钮/卡片必须保留缩放 0.95 + 压暗 0.78 + 最短可见的按压反馈")
+    c.forbid(BUTTON, (r"JZTapFlashBand", r"JZTapFlashDriver", r"jzPressSubtle"),
+             "普通按钮/卡片不得套扩散亮带，也不得恢复第二套轻按参数")
+    c.need(ROW, (r"enum JZRowFeedback", r"case diffuse", r"case standard",
+                 r"feedback: JZRowFeedback = \.standard",
+                 r"if feedback == \.diffuse",
+                 r"JZTapFlashBand\(progress: flashProgress, alpha: flashAlpha\)"),
+           "行壳必须区分歌曲行扩散亮带与普通行按压（默认 standard）")
+    c.need(SONG_ROW, (r"feedback: \.diffuse",),
+           "歌曲行 SongRow 必须显式启用扩散亮带（所有歌曲列表共用它）")
+    for rel in (
+        DOWNLOAD_PICKER,
+        PLAYER_SHEET,
+        f"{FEATURES}/Library/MyPlaylists/MyPlaylistsScreen.swift",
+        f"{FEATURES}/Search/SearchSuggestionsOverlay.swift",
+        f"{FEATURES}/Discover/Detail/BiliPeriodSheet.swift",
+        f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift",
+        f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift",
+    ):
+        c.forbid(rel, (r"feedback:\s*\.diffuse",),
+                 "只有 SongRow 歌曲行可用扩散亮带（非歌曲行/弹层行必须普通按压）")
 
     # R2 歌单广场排序分段控件
     c.need(SQUARE, (r"DiscoverSortSegmentedControl",),
@@ -237,23 +263,28 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(SQUARE, (r"squareNeteaseProgress", r"squareNeteaseShown"),
            "网易歌单页尾必须显示已显示/总数与全部显示")
 
-    # R4 播放页歌手弹层 + 多歌手
-    c.need(PLAYER, (r"PlayerArtistSheet\(", r"ArtistSearchRules\.uniqueNames",
-                    r"artistPrompt = PlayerArtistPrompt", r"pendingArtistSearch"),
-           "播放页歌手点击必须走歌手弹层/搜索兜底的统一流程")
+    # R4 播放页歌手：同源查找 + 旧式 chooser + 完整歌手详情 sheet
+    c.need(PLAYER, (r"PlayerArtistSheet\(", r"PlayerArtistDetailSheet\(",
+                    r"ArtistSearchRules\.uniqueNames", r"artistPrompt = PlayerArtistPrompt",
+                    r"pendingArtistSearch", r"pendingArtistDetail", r"artistDetail"),
+           "播放页歌手点击必须走歌手解析弹层 → 歌手详情/搜索兜底的统一流程")
     c.need(PLAYER_SHEET, (r"loadArtistSearch", r"DiscoverArtistSearchRank\.bestMatch",
-                          r"origin: \.artist", r"onFallbackSearch"),
-           "歌手弹层必须优先查歌手大全同源，查不到回搜索，点歌走整列队列")
-    c.need_raw(PLAYER_SHEET, (r"player\.artist\.choice\.", r"选择歌手"),
-               "多歌手必须有选择页（与旧版 chooser 一致）")
+                          r"onFound", r"onFallbackSearch", r"PlayerArtistDetailSheet",
+                          r"ArtistDetailScreen\(", r"navigationTitleText", r"rowIdentifier:"),
+           "歌手详情必须复用完整 ArtistDetailScreen（88 头像/别名/meta/播放全部/随机/搜索/定位/歌曲列表）")
+    c.need_raw(PLAYER_SHEET, (r"player\.artist\.sheet", r"player\.artist\.row", r"player\.artist\.close"),
+               "歌手详情弹层必须保留旧回归测试标识（player.artist.sheet/title/row/close）")
+    c.need_raw(PLAYER_SHEET, (r"player\.artist\.choice\.", r"选择歌手", r"floatingDarkSurface"),
+               "多歌手必须有旧版暗色选择卡（player.artist.chooser.title/choice.N）")
     c.need(DIRECTORY_MODEL, (r"loadArtistSearch", r"func search\(_ raw: String\)",
                              r"clearSearch"),
            "歌手大全必须有搜索/清空，数据走同一歌手搜索")
 
-    # R5 点键盘外收起
-    c.need(KEYBOARD, (r"cancelsTouchesInView = false", r"UITextField", r"UITextView",
-                      r"resignFirstResponder", r"gestureRecognizer"),
-           "全局键盘收起必须用不吞点击的窗口手势，且输入框内不触发")
+    # R5 键盘外任意触摸（点按/滑动）收起
+    c.need(KEYBOARD, (r"cancelsTouchesInView = false", r"UIGestureRecognizer",
+                      r"override func touchesBegan", r"UITextField", r"UITextView",
+                      r"resignFirstResponder", r"isInsideTextInput"),
+           "全局键盘收起必须用不吞点击的窗口触摸手势（含滑动），且输入框内不触发")
     c.need(ROOT_SHELL, (r"jzKeyboardDismissOnTapOutside\(\)",),
            "根壳必须安装全局点键盘外收起")
 
@@ -263,12 +294,16 @@ def scan(root: Path, _opts) -> ScanResult:
                    r"MotionPolicies\.queueBarDurationBase", r"reduceMotion"),
            "队列必须整行亮带、音波 repeatForever 且遵守 Reduce Motion")
 
-    # R7 歌词白底常显
-    c.need(LYRICS_LIST, (r"isHighlighted: index == visualFocus",),
-           "歌词必须把视觉焦点行传给 isHighlighted（滚动中跟随）")
+    # R7 歌词白底：自动跟随=当前行；手动浏览=屏幕中央固定白底
+    c.need(LYRICS_LIST, (r"LyricsHighlightPolicy\.rowHighlightIndex",
+                         r"LyricsHighlightPolicy\.showsCenterPlate",
+                         r"lyricCenterPlate", r"isHighlighted: index == highlighted"),
+           "歌词必须用策略区分当前行高亮与手动浏览固定中央白底")
     c.need(LYRIC_ROW, (r"let isHighlighted: Bool", r"if isHighlighted",
                        r"PlayerLayout\.lyricHighlightFillOpacity"),
            "歌词白底必须由 isHighlighted 常显，不得只在 isFocused 停稳后出现")
+    c.need(LYRICS_POLICY, (r"enum LyricsHighlightPolicy", r"showsCenterPlate"),
+           "歌词白底归属策略必须单源（手动浏览固定中央白底）")
     c.need(PLAYER_STYLE, (r"lyricHighlightFillOpacity",), "歌词常显白底不透明度必须有令牌")
 
     # R8 浅色米纸底
@@ -296,8 +331,14 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need_raw(COPY, (r"sidebarSubtitle",), "侧栏副标题必须复用导入计数口径")
 
     # R10 发现标题 + 搜索清词/自动聚焦
-    c.need(DISCOVER_SCREEN, (r"Typography\.discoverTitle", r"Button\(action: onOpenSearch\)"),
-           "发现页标题必须重设计；搜索入口必须走统一 openSearch")
+    c.need(DISCOVER_SCREEN, (r"Typography\.discoverTitle", r"Button\(action: onOpenSearch\)",
+                             r"Spacer\(minLength: 0\)"),
+           "发现页标题必须重设计；侧栏按钮与标题必须分开排；搜索入口必须走统一 openSearch")
+    c.need_raw(DISCOVER_SCREEN,
+               (r"Button\(action: onOpenSidebar\).*?accessibilityIdentifier\(\"discover\.sidebar\.button\"\)"
+                r".*?Spacer\(minLength: 0\).*?\}\s*VStack\(alignment: \.leading, spacing: Spacing\.xs\)"
+                r".*?Text\(\"发现\"\)",),
+               "发现页侧栏按钮必须单独一行，标题块另起一行（不得与按钮同排挤压）")
     c.forbid(DISCOVER_SCREEN, (r"NavigationLink\(value: DiscoverRoute\.search",),
              "发现搜索入口不得再用 NavigationLink 绕过清词")
     c.need_raw(DISCOVER_SCREEN, (r'Text\("DISCOVER"\)',), "发现标题必须有 DISCOVER 眉题")
@@ -314,8 +355,10 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need_raw(DOWNLOAD_HEADER, (r"downloads\.artistFilter",), "下载歌手筛选入口标识必须保留")
     c.forbid_raw(DOWNLOAD_HEADER, (r"artistChip", r"headerArtistChips", r"\bartistMenu\b", r"Menu\s*\{"),
                  "下载页不得回退到长胶囊/末尾全部歌手菜单")
-    c.need(DOWNLOAD_PICKER, (r"DownloadListQuery\.filterArtists",),
-           "下载歌手弹层必须走统一模糊搜索")
+    c.need(DOWNLOAD_PICKER, (r"DownloadListQuery\.artistFilterIndex",
+                              r"DownloadListQuery\.filterArtistIndex",
+                              r"\.task\(id: model\.revision\)"),
+           "下载歌手弹层必须走预归一化索引（同一 ArtistSearchRules 引擎，输入时不再做 ICU 归一化）")
     c.need_raw(DOWNLOAD_PICKER, (r"downloads\.artistPicker\.search", r"downloads\.artist\.all"),
                "歌手弹层必须有搜索框与置顶全部歌手")
     c.need(DOWNLOADS_SCREEN, (r"DownloadArtistPickerSheet\(model:", r"showsArtistPicker"),
