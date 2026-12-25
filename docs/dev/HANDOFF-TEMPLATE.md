@@ -27,19 +27,25 @@
 - 手机与真机状态：USB/在线/装包版本/未完成真机项；手机不在线写“离线，真机项未验”。
 
 ## 5 已验证据 / 判据
-- 本地：gates（N/N）/ core tests（N/0）/ adapter tests（N/0）
+- 本地：gates（33/33，含 G37 知识库本体）/ core tests（N/0）/ adapter tests（N/0）
 - CI：verify-fast / ui-targeted / ipa 的 run/commit/结果（只写实际绿）
 - 真机：证据路径 + 关键断言
 - 独立裁判：PASS/条件/未做
+
+## 5b 本轮 KB（知识库本体，必填；规则见 `AGENTS.md` §0-C 与 `docs/knowledge/README.md`）
+- 开工前已查：`python tools/dev/kb.py search <本轮关键词>` → 命中的路径卡（KB-XXXX）与影响。
+- 本轮新增/更新：KB-XXXX <一句话>（卡片：`docs/knowledge/paths/...`）；若本轮确实没有新根因/口径/修法，写「KB 无新增（原因）」。
+- 校验：`python tools/dev/kb.py check` 通过（G37 闸）；`index.json` 已登记。
+- 旧卡被推翻：旧卡 id → 新卡 id / superseded 说明（不删历史）。
 
 ## 6 允许改 / 未动文件 / 风险
 - 允许改：…；未动：…
 - 风险与未知（每条给建议）：…
 
 ## 7 新会话第一件事（≤3 条，可直接执行）
-1. 读 `docs/dev/v3-M*-plan.md` 任务台账与本文 §3；确认旧会话 goal 已 paused。
+1. 读 `docs/dev/v3-M*-plan.md` 任务台账与本文 §3；`python tools/dev/kb.py search <本轮关键词>` 查知识库（AGENTS.md §0-C）；确认旧会话 goal 已 paused。
 2. 先做：<最靠前未完成项>（命令/文件/验收）。
-3. 完成后更新台账与证据；上下文再 >80% 时按 §13 再次交接。
+3. 完成后更新台账/证据/知识库（新根因必写路径卡，KB 无新增要写原因）；上下文再 >80% 时按 §13 再次交接。
 
 ## 8 旧会话 goal 状态
 - goal：<id / 无>；状态：paused（已确认 activation=disarmed）；旧会话已停，不自动续跑。

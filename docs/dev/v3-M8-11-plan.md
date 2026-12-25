@@ -35,6 +35,8 @@
 | T6 | 歌词手动滑动白底固定在屏幕中央常显；自动跟随不带白底（当日追加） | 已实现待验 | LyricsList/LyricLineRow/新增 LyricsHighlightPolicy | 单测 + 闸 G36 + UI + 真机录屏 | Reduce Motion/4s 回位 |
 | T7 | 键盘显示时键盘外任意触摸（含滑动）即收起 | 已实现待验 | KeyboardDismiss/RootShellView | UI 滑动用例 + 真机 | 不吞按钮/输入框 |
 | T8 | 发现页标题与侧栏按钮重新排版 | 已实现待验 | DiscoverScreen | UI 测试 + 真机截图 | 首屏高度 |
+| T9 | 项目知识库本体（路径卡 + 索引 + 查询/校验工具 + 规则/闸）+ 跨会话知识导入（老板 23:31 及深夜追加） | 已实现待验 | docs/knowledge/**、tools/dev/kb.py、kb_lib.py、tools/gates/g37*、run_all.py、AGENTS.md、HANDOFF-TEMPLATE、skill | `kb.py check` + G37（闸+考试）+ 全闸 33+33 | 规则必须挂到 AGENTS 开场 + 裁判核对 |
+| T10 | 修复 UI run 51798604949 唯一失败项：更多→查看歌手（单歌手）转场竞态；多歌手补「已收录→详情」UI 用例 | 已实现待验 | PlayerScreen/PlayerArtistSheet/SystemSurfaceUITests/G36 R4 | G36 闸+考试；Core；UI 45 条；真机 T5 | 弹层转场时序（KB-0022） |
 
 ## 3 验收判据（用户可观察）
 
@@ -55,4 +57,9 @@
 - 2026-12-25 21:17：本地全闸 32+32 64/64 绿；verify-fast CI 三 job 绿（gates/logic/adapters）；待 UI 与 IPA 编译结果。
 - 2026-12-25 21:56：真机（已装 2.5.8(11)/85f7616）验证 T5 单歌手详情页（完整歌手页 + 关闭）与 T6 手动滑动中央固定白底（录屏逐帧）。
 - 2026-12-25 22:05：老板追加 T6 口径「自动跟随歌词不带白底，只有手动滑动才出现白底」：删行内白底 + LyricsHighlightPolicy 只保留 showsCenterPlate(manual)；G36 R7 与考试同步改为禁止行内白底/自动白底。
-- 2026-12-25 22:18：老板指出 List 行点击只闪一下、与收藏扩散不一致 → 真机录屏逐帧对比（收藏 vs 下载/歌单详情）：收藏页 ScrollView 亮带 52%→100% 铺宽，List 行 `withAnimation` 驱动 `scaleEffect` 不生效（只整行瞬间闪一下，alpha 淡出正常）。修复：新增 `TapFlashTimeline`（JZCore 纯时间线）+ `JZTapFlashBand` 按真实时间 16ms 自驱动 + `JZRowShell` 只递增 `flashToken`；G36 禁止亮带再用 `withAnimation`；Core 1723/0，本地全闸 64/64。旧 CI（`dd0d5046`）作废，重新派发。
+- 2026-12-25 22:18：老板指出 List 行点击只闪一下、与收藏扩散不一致 → 真机录屏逐帧对比（收藏 vs 下载/歌单详情）：收藏页 ScrollView 亮带 52%→100% 铺宽，List 行 `withAnimation` 驱动 `scaleEffect` 不生效（只整行瞬间闪一下，alpha 淡出正常）。修复：新增 `TapFlashTimeline`（JZCore 纯时间线）+ `JZTapFlashBand` 按真实时间 16ms 自驱动 + `JZRowShell` 只递增 `flashToken`；G36 禁止亮带再用 `withAnimation`；Core 1723/0，本地全闸 64/64。旧 CI（`dd0d5046`）作废，重新派发。实现提交 `717d7b1e`（最终产品）。
+- 2026-12-25 22:33：最终产品 `717d7b1e` 的 r11 IPA 下载并审计 16/16（sha256 `ec2073bf…`）；全能签安装成功（`Installation succeed`，数据前后一致）；真机复验：T1 收藏/下载/Bilibili 全站榜（List）行亮带均逐帧中心先暗、边缘后暗 52%→100%，发现页榜单行无亮带；T2/T3/T4/T5/T6/T7/T8（详见 `evidence/v3-M8-11/device/final/`）。
+- 2026-12-25 23:31：老板立**知识库本体**最高优先级（发现即记“路径”，跨模型/脱离 DSH 也能用）：落地 `docs/knowledge/`（README/index.json/paths/templates）、`tools/dev/kb.py` + `kb_lib.py`、G37「知识库本体契约」闸 + 红/绿考试（注册进 `run_all.py`，33 闸 + 33 考）、`AGENTS.md` §0-C、`HANDOFF-TEMPLATE`「本轮 KB」、skill 顶部 §0-C；首批路径卡 KB-0001（List 亮带只闪一下 + 时间线自驱动）/KB-0002（歌词白底口径）/KB-0003（键盘外触摸收键盘）/KB-0004（歌手搜索口径）/KB-0005（下载筛选索引）/KB-0006（真机逐帧量测法）/KB-0007（本流程）。
+- 2026-12-25 23:45（老板深夜追加「跨会话知识也导入本体」）：从 CHANGELOG / v3-M*-plan / evidence / SESSION-LESSONS / gates README / 历史会话整理 14 张跨会话路径卡 KB-0008～KB-0021（一套引擎、seek 单一真源、SongRow 行统一、本地歌词接入、C 方案导入、网易分页、纸色令牌、Intel UI 时序坑、overlay GeometryReader、交付口径、旧能力迁移、真机/模拟器证据口径、闸体系、数据单一真源），`index.json` 带 `source`；`kb.py check` 21 张通过；G37 闸/考试通过；本地全闸 33+33 66/66。
+- 2026-12-25 23:47：取 UI targeted run `51798604949`（head `717d7b1e`）结果：**44 tests / 1 failure**（`SystemSurfaceUITests.testOpenArtistOpensArtistSongSheet`，点更多→查看歌手后 15s 没出现 `player.artist.sheet`；Downloads 11 / Discover / Favorites 3 / Player 5 / SearchFocus 5 / SystemSurface 其余 6 通过）。真机 r11 复现同路径「更多→查看歌手→陈壹千完整歌手页」可用（`.tmp_v2511/t5-more-artist2.png`），归类为**同类变体（SwiftUI 弹层转场时序）**：T5 给单歌手套了透明解析弹层，演示数据即时解析在展示动画中 dismiss → 后续详情 sheet 被吞；且 `player.artist.sheet` 挂在 NavigationStack 上不稳。对照旧线 `ios/JZMusicHelper/Views/NowPlayingView.swift` `openCurrentArtist`（单歌手静默解析后直接 `artistTarget`，多歌手 chooser `onDismiss: openPendingArtist`）。
+- 2026-12-25 23:50：T10 结构修复（产品提交 `5c796aec`，推送 `fix/m811`）：单歌手不弹解析弹层，`PlayerArtistResolver.resolve`（唯一入口，`loadArtistSearch` + `bestMatch`）静默解析 → 直接 `artistDetail` 弹完整歌手页（`isResolvingArtist` 防重入）；多歌手 chooser 保留；`player.artist.sheet` 标识移到包 NavigationStack 的 ZStack；G36 R4 加 `PlayerArtistResolver.resolve`/`isResolvingArtist`/`enum PlayerArtistResolver` 要求 + 红例；新增 UI `testMultiArtistChooserPicksFoundArtistAndOpensDetail`；G36 闸+考试通过；重派 verify-fast（`51810133627`）/ IPA（`51810136811`）/ UI targeted（`51810139959`，6 类 45 条）。KB-0022 入库。

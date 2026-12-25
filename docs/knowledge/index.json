@@ -1,0 +1,878 @@
+{
+  "version": 1,
+  "updated": "2026-12-25",
+  "entries": [
+    {
+      "id": "KB-0001",
+      "title": "SwiftUI List 行内 withAnimation 不驱动 scaleEffect：扩散亮带只闪一下 → 改按真实时间逐帧驱动",
+      "type": "bug",
+      "areas": [
+        "JZUI",
+        "点击反馈",
+        "SwiftUI"
+      ],
+      "keywords": [
+        "亮带",
+        "扩散",
+        "点击反馈",
+        "只闪一下",
+        "闪了一下",
+        "不扩散",
+        "收藏不一样",
+        "List",
+        "ScrollView",
+        "LazyVStack",
+        "withAnimation",
+        "scaleEffect",
+        "JZTapFlashBand",
+        "JZRowShell",
+        "SongRow",
+        "TapFlashTimeline",
+        "flashToken",
+        "动画不生效"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0001-swiftui-list-withanimation-scaleeffect.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:717d7b1e",
+        "gate:G36",
+        "evidence:evidence/v3-M8-11/device/final/analysis/fav_row_band.txt",
+        "evidence:evidence/v3-M8-11/device/final/analysis/dl_row_band.txt",
+        "evidence:evidence/v3-M8-11/device/final/analysis/bili_chart_row_band.txt"
+      ]
+    },
+    {
+      "id": "KB-0002",
+      "title": "歌词白底口径：自动跟随不带白底，只有手动滑动时在屏幕中央固定常显",
+      "type": "rule",
+      "areas": [
+        "播放页",
+        "歌词"
+      ],
+      "keywords": [
+        "歌词",
+        "白底",
+        "白色背景",
+        "高亮",
+        "手动滑动",
+        "自动跟随",
+        "居中白底",
+        "固定白底",
+        "不跟行",
+        "消失再出现",
+        "LyricsHighlightPolicy",
+        "showsCenterPlate",
+        "lyricCenterPlate",
+        "LyricLineRow"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0002-lyrics-white-plate-rule.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:717d7b1e",
+        "gate:G36",
+        "test:testOnlyManualLyricBrowsingShowsFixedCenterPlate",
+        "evidence:evidence/v3-M8-11/device/final/47-final-lyrics-manual.png",
+        "evidence:evidence/v3-M8-11/device/final/analysis/lyrics_plate.txt"
+      ]
+    },
+    {
+      "id": "KB-0003",
+      "title": "键盘外任意触摸（点按/滑动）就收键盘：被动触摸识别 + 输入框祖先排除",
+      "type": "solution",
+      "areas": [
+        "JZUI",
+        "全局键盘",
+        "搜索"
+      ],
+      "keywords": [
+        "键盘",
+        "收起键盘",
+        "收键盘",
+        "键盘外",
+        "滑动不收",
+        "点外面",
+        "TapGesture",
+        "不吞触摸",
+        "touchesBegan",
+        "resignFirstResponder",
+        "UIGestureRecognizer",
+        "JZKeyboardDismissTapInstaller",
+        "JZTouchOutsideDismissRecognizer",
+        "输入框",
+        "光标"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0003-keyboard-outside-touch-dismiss.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:85f76164",
+        "gate:G36",
+        "test:testDragOutsideKeyboardDismissesKeyboard",
+        "evidence:evidence/v3-M8-11/device/final/55-final-search-scope.png"
+      ]
+    },
+    {
+      "id": "KB-0004",
+      "title": "歌手搜索口径：只留最佳分一组、无匹配返回空、短拉丁不子序列、搜索卡不显示假 0 粉丝",
+      "type": "rule",
+      "areas": [
+        "发现",
+        "歌手大全",
+        "搜索",
+        "下载筛选"
+      ],
+      "keywords": [
+        "歌手搜索",
+        "歌手大全",
+        "错误选项",
+        "0 粉丝",
+        "周杰伦微博台",
+        "粉丝数错误",
+        "zhoujielun",
+        "jay",
+        "子序列",
+        "拼音",
+        "别名",
+        "最佳分",
+        "rankProfiles",
+        "ArtistSearchRules",
+        "DiscoverArtistSearchRank",
+        "下载筛选"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0004-artist-search-rule.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:85f76164",
+        "commit:e0083f58",
+        "gate:G36",
+        "test:testRankDropsAliasLikeNoiseAndKeepsOnlyBestGroup",
+        "test:testPreparedArtistSearchMatchesLegacyMatchScore",
+        "evidence:evidence/v3-M8-11/device/final/63-final-artists-zhoujielun.png"
+      ]
+    },
+    {
+      "id": "KB-0005",
+      "title": "下载歌手筛选性能：打开时一次预建索引，输入只做字符串比较",
+      "type": "solution",
+      "areas": [
+        "下载",
+        "歌手筛选弹层",
+        "性能"
+      ],
+      "keywords": [
+        "下载歌手筛选",
+        "歌手弹层",
+        "卡顿",
+        "很卡",
+        "ICU",
+        "归一化",
+        "拼音",
+        "每次按键",
+        "预建索引",
+        "artistFilterIndex",
+        "filterArtistIndex",
+        "DownloadArtistPickerSheet",
+        "样式丑",
+        "medium",
+        "行点击"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0005-download-artist-picker-index.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:85f76164",
+        "commit:dd0d5046",
+        "gate:G36",
+        "test:testArtistFilterIndexMatchesLegacyFilterAndSortsByCount",
+        "evidence:evidence/v3-M8-11/device/final/49-final-picker-open.png"
+      ]
+    },
+    {
+      "id": "KB-0006",
+      "title": "真机动画/视觉取证方法：录屏 → 抽帧 → 中心/边缘亮度序列（不要用截图断言动画）",
+      "type": "method",
+      "areas": [
+        "验证",
+        "真机",
+        "动画与视觉反馈"
+      ],
+      "keywords": [
+        "逐帧",
+        "录屏",
+        "抽帧",
+        "亮度序列",
+        "动画不生效",
+        "闪一下",
+        "扩散",
+        "白底漂移",
+        "肉眼",
+        "截图",
+        "真机证据",
+        "phone_driver",
+        "RTP",
+        "contact sheet",
+        "帧分析"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0006-device-animation-frame-evidence.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "gate:G37",
+        "evidence:evidence/v3-M8-11/scripts/analyze_band.py",
+        "evidence:evidence/v3-M8-11/device/final/analysis/fav_row_band.txt"
+      ]
+    },
+    {
+      "id": "KB-0007",
+      "title": "知识库本体迭代流程：每次发现值得复用的根因就落一张路径卡（跨模型、脱离 DSH 也能用）",
+      "type": "process",
+      "areas": [
+        "流程",
+        "知识库",
+        "交付",
+        "裁判"
+      ],
+      "keywords": [
+        "知识库",
+        "本体",
+        "路径卡",
+        "经验",
+        "教训",
+        "迭代",
+        "记录",
+        "沉淀",
+        "换模型",
+        "harness",
+        "AGENTS.md 0-C",
+        "kb.py",
+        "G37",
+        "handoff_library",
+        "HANDOFF",
+        "防再犯",
+        "用户级 harness"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "gate:G37",
+        "doc:docs/knowledge/README.md",
+        "doc:docs/dev/HANDOFF-TEMPLATE.md"
+      ]
+    },
+    {
+      "id": "KB-0008",
+      "title": "一套引擎：搜索/身份/取流/播放队列/封面/导入同一个能力只许一套实现",
+      "type": "rule",
+      "areas": [
+        "架构",
+        "全局"
+      ],
+      "keywords": [
+        "一套引擎",
+        "第二套",
+        "第二真源",
+        "playSingle",
+        "队列只有一首",
+        "歌名包含",
+        "DJ 版",
+        "同名不同版本",
+        "身份判定",
+        "搜索词",
+        "取流",
+        "封面兜底",
+        "SongListPlay",
+        "IdentityEngine",
+        "NameMatch",
+        "URLResolver",
+        "PlaybackRules",
+        "CoverResolver",
+        "SearchService",
+        "反模式"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0008-one-engine-principle.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "gate:G09",
+        "gate:G16",
+        "gate:G23",
+        "gate:G34",
+        "doc:AGENTS.md"
+      ],
+      "source": "AGENTS.md 一套引擎；SESSION-LESSONS 1123-1127/1226/1250"
+    },
+    {
+      "id": "KB-0009",
+      "title": "seek 单一真源：UI 不自存版本号；音频落点回传 + reducer settleSeek",
+      "type": "bug",
+      "areas": [
+        "播放内核",
+        "进度条",
+        "歌词"
+      ],
+      "keywords": [
+        "seek",
+        "拖动进度条",
+        "歌词点行",
+        "进度条回跳",
+        "时间对不上",
+        "音画不同步",
+        "seekRevision",
+        "settleSeek",
+        "displayPosition",
+        "落点",
+        "在途 tick",
+        "连续 seek",
+        "被拒 seek",
+        "手动浏览重置"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0009-seek-single-source.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:d69986b3",
+        "gate:G34",
+        "test:testProgressSeekResetsManualLyricBrowsing"
+      ],
+      "source": "CHANGELOG v2.5.5 / M8-8；v3-M8-8-plan；evidence/v3-M8-8/README"
+    },
+    {
+      "id": "KB-0010",
+      "title": "歌曲行统一 SongRow：下载行 / 识曲“其他版本”行不得自绘",
+      "type": "rule",
+      "areas": [
+        "列表",
+        "歌曲行",
+        "下载",
+        "识曲"
+      ],
+      "keywords": [
+        "SongRow",
+        "歌曲行",
+        "行高",
+        "80",
+        "52",
+        "20",
+        "下载行",
+        "识曲其他版本",
+        "自绘",
+        "48pt",
+        "44/72",
+        "footer",
+        "List inset",
+        "心形",
+        "整行亮带",
+        "统一行契约",
+        "DownloadRow",
+        "RecognizeVersionRow"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0010-songrow-unified.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:d69986b3",
+        "gate:G34",
+        "gate:G33"
+      ],
+      "source": "CHANGELOG v2.5.5；v3-M8-8-plan；evidence/v3-M8-8/README"
+    },
+    {
+      "id": "KB-0011",
+      "title": "本地导入歌词走唯一 LyricsEngine：LocalLyricsAdapter + SidecarLocalLyricsProvider",
+      "type": "bug",
+      "areas": [
+        "歌词",
+        "本地导入",
+        "播放页"
+      ],
+      "keywords": [
+        "本地歌词",
+        "暂无歌词",
+        "导入歌词",
+        "本地导入",
+        "m4a",
+        "flac",
+        "内嵌歌词",
+        "旁车",
+        ".lrc",
+        "Sidecar",
+        "LocalLyricsAdapter",
+        "SidecarLocalLyricsProvider",
+        "LyricsEngine",
+        "来源本地",
+        "网络词缓存",
+        "旧能力未迁移"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0011-local-lyrics-engine.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:992882c0",
+        "gate:G35",
+        "test:LocalLyricsTests"
+      ],
+      "source": "CHANGELOG v2.5.6；v3-M8-9-plan 46-47"
+    },
+    {
+      "id": "KB-0012",
+      "title": "系统导入只留一条路：多选文件 + asCopy:true（C 方案）",
+      "type": "rule",
+      "areas": [
+        "下载 Tab",
+        "系统导入",
+        "文件选择器"
+      ],
+      "keywords": [
+        "导入",
+        "本地导入",
+        "系统文件",
+        "文件选择器",
+        "文件夹选择器不回调",
+        "多选",
+        "asCopy",
+        "C 方案",
+        "ImportSheet",
+        "DocumentPicker",
+        "pickFiles",
+        "pickFolder",
+        "690",
+        "备份",
+        "空包",
+        "签名 App ID",
+        "旧能力未迁移"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0012-system-import-multiselect-asCopy.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:992882c0",
+        "gate:G33",
+        "doc:docs/requirements/2026-12-24-下载导入与歌词交互修复.md"
+      ],
+      "source": "docs/requirements/2026-12-24-下载导入与歌词交互修复.md；v3-M8-9-plan 28/42-44；CHANGELOG v2.4.49/2.4.51"
+    },
+    {
+      "id": "KB-0013",
+      "title": "网易歌单真分页：limit=100 + offset + total 翻页 + 缓存 v2",
+      "type": "rule",
+      "areas": [
+        "发现",
+        "歌单广场",
+        "网络分页"
+      ],
+      "keywords": [
+        "网易歌单",
+        "歌单广场",
+        "只有30张",
+        "只显示30",
+        "分页",
+        "翻页",
+        "offset",
+        "total",
+        "limit 100",
+        "115 张",
+        "675",
+        "676",
+        "缓存 v2",
+        "neteasePlaylists",
+        "PlaylistSquarePage",
+        "loadMore",
+        "到底",
+        "重试"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0013-netease-playlist-paging.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:32ca5b53",
+        "gate:G36",
+        "test:testNeteaseSquareLoadsAllPages"
+      ],
+      "source": "CHANGELOG v2.5.7；v3-M8-10-plan；evidence/v3-M8-10/api/netease-playlist-probe.txt"
+    },
+    {
+      "id": "KB-0014",
+      "title": "浅色纸底 #F4EFE5 单一令牌：改颜色必须同步启动故事板与 LaunchPaper",
+      "type": "rule",
+      "areas": [
+        "设计令牌",
+        "外观",
+        "启动屏"
+      ],
+      "keywords": [
+        "纸色",
+        "浅色",
+        "背景色",
+        "F4EFE5",
+        "FAF8F3",
+        "启动图",
+        "启动屏",
+        "LaunchScreen",
+        "LaunchPaper",
+        "闪一下",
+        "纸底",
+        "AppearanceTheme",
+        "AccentColor",
+        "令牌",
+        "颜色",
+        "深色"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0014-paper-color-single-token.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:32ca5b53",
+        "gate:G36",
+        "gate:G30",
+        "gate:G32"
+      ],
+      "source": "CHANGELOG v2.5.7；v3-M8-10-plan T9；evidence/v3-M8-10/device/v10/paper-color-sample.txt"
+    },
+    {
+      "id": "KB-0015",
+      "title": "UI 测试在 Intel runner 的时序坑：先分清“夹具/时序”还是“产品回归”",
+      "type": "method",
+      "areas": [
+        "CI",
+        "UI 测试",
+        "模拟器"
+      ],
+      "keywords": [
+        "UI 测试失败",
+        "UI targeted",
+        "Intel runner",
+        "超时",
+        "43/56",
+        "120 分钟",
+        "取消",
+        "倒计时少 1",
+        "Recognize",
+        "Heartbeat reason",
+        "Discover 旧卡不 hittable",
+        "慢 lane",
+        "夹具",
+        "tick",
+        "断言不变",
+        "macos-15-intel",
+        "run #20",
+        "诊断"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0015-ui-ci-intel-timing-and-overlay.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:32ca5b53",
+        "gate:G36"
+      ],
+      "source": "evidence/v3-M8-10/README.md §1；judge-request §2；ui-targeted-20/21"
+    },
+    {
+      "id": "KB-0016",
+      "title": "不要在按钮/行的 overlay 里放 GeometryReader（会改变命中/无障碍快照范围）",
+      "type": "bug",
+      "areas": [
+        "JZUI",
+        "SwiftUI",
+        "无障碍"
+      ],
+      "keywords": [
+        "GeometryReader",
+        "overlay",
+        "无障碍",
+        "找不到标识",
+        "Heartbeat reason",
+        "按钮点不到",
+        "hittable",
+        "命中范围",
+        "亮带",
+        "高度测量",
+        "background 测量",
+        "JZPressSurface",
+        "快照"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0016-no-geometryreader-in-overlay.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:32ca5b53",
+        "gate:G36",
+        "test:testSwitchToHeartbeatShowsReasonAndMode"
+      ],
+      "source": "evidence/v3-M8-10/README.md 30；judge-request §2.2；CHANGELOG v2.5.7"
+    },
+    {
+      "id": "KB-0017",
+      "title": "交付口径：一个候选只出一个最终包 + 独立裁判 PASS + 产品树零差异 + CI-only 记录",
+      "type": "process",
+      "areas": [
+        "交付",
+        "独立裁判",
+        "CI",
+        "证据"
+      ],
+      "keywords": [
+        "交付",
+        "最终包",
+        "中间包",
+        "独立裁判",
+        "PASS",
+        "MUST_FIX",
+        "产品树零差异",
+        "product-tree-check",
+        "CI-only",
+        "[skip ci]",
+        "manifest",
+        "二进制不同",
+        "audit 16/16",
+        "版本单一源",
+        "诚实缺口",
+        "证据包",
+        "候选冻结"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0017-delivery-final-package-judge.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "doc:evidence/v3-M8-10/README.md",
+        "doc:evidence/v3-M8-10/judge/judge-request.md",
+        "gate:G37"
+      ],
+      "source": "evidence/v3-M8-10/{README.md,manifest.json,judge/*}；CHANGELOG v2.5.5-v2.5.7"
+    },
+    {
+      "id": "KB-0018",
+      "title": "重写后最常见的回归：旧能力未迁移 / 旧口径被改坏（先对照冻结旧线 ios/ 与历史查重）",
+      "type": "method",
+      "areas": [
+        "排查方法",
+        "重写迁移",
+        "历史对照"
+      ],
+      "keywords": [
+        "旧版好看",
+        "旧版有",
+        "新版本没了",
+        "旧能力未迁移",
+        "旧口径改坏",
+        "重写回归",
+        "对照旧版",
+        "旧线 ios",
+        "冻结",
+        "历史查重",
+        "rankProfiles",
+        "播放页歌手",
+        "定位",
+        "队列音波",
+        "歌手筛选",
+        "粉丝数",
+        "0 粉丝",
+        "老板说旧版"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0018-legacy-capability-migration.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "doc:AGENTS.md",
+        "doc:docs/dev/v3-M8-10-plan.md",
+        "doc:docs/dev/v3-M8-11-plan.md"
+      ],
+      "source": "v3-M8-10-plan §0 历史查重表；v3-M8-9-plan 46；v3-M8-11-plan §0"
+    },
+    {
+      "id": "KB-0019",
+      "title": "真机与模拟器分工 + 证据诚实口径（demo 不冒充真机、定向不写全量）",
+      "type": "method",
+      "areas": [
+        "验证",
+        "真机",
+        "模拟器",
+        "证据"
+      ],
+      "keywords": [
+        "真机",
+        "模拟器",
+        "demo",
+        "JZ_DEMO",
+        "Release",
+        "证据",
+        "诚实缺口",
+        "定向验证",
+        "全量通过",
+        "装前装后",
+        "数据快照",
+        "全能签",
+        "qn_sign",
+        "签名",
+        "USB",
+        "锁屏",
+        "后台",
+        "网络",
+        "权限",
+        "未验"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0019-device-simulator-evidence-honesty.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "doc:evidence/v3-M8-11/device/final/",
+        "doc:AGENTS.md",
+        "gate:G37"
+      ],
+      "source": "evidence/v3-M8-10/README.md §6；device/v10 脚本；evidence/v3-M8-11/device/final/"
+    },
+    {
+      "id": "KB-0020",
+      "title": "闸体系规则：没有考试的闸不许合；测试执行数只增不减；能交给编译器的别写闸",
+      "type": "process",
+      "areas": [
+        "闸",
+        "测试",
+        "CI"
+      ],
+      "keywords": [
+        "闸",
+        "G 闸",
+        "考试",
+        "红绿",
+        "假绿",
+        "变异",
+        "run_all",
+        "gates",
+        "测试基线",
+        "min_tests",
+        "只增不减",
+        "verify-fast",
+        "静态闸",
+        "test_baseline.txt",
+        "逃逸口",
+        "结构约束",
+        "编译器"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0020-gates-with-exams-baseline.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "doc:tools/gates/README.md",
+        "doc:tools/dev/test_baseline.txt",
+        "gate:G37"
+      ],
+      "source": "tools/gates/README.md；tools/dev/verify.sh；test_baseline.txt"
+    },
+    {
+      "id": "KB-0021",
+      "title": "数据与状态单一真源：禁止 Feature 自存 UserDefaults/第二份 JSON/第二套存储",
+      "type": "rule",
+      "areas": [
+        "架构",
+        "数据层",
+        "设置",
+        "收藏",
+        "下载",
+        "导入",
+        "发现"
+      ],
+      "keywords": [
+        "第二真源",
+        "第二源",
+        "第二份",
+        "两份状态",
+        "重复保存",
+        "UserDefaults",
+        "AppStorage",
+        "自存 JSON",
+        "设置第二源",
+        "收藏第二源",
+        "下载第二源",
+        "导入第二源",
+        "发现第二源",
+        "player.lyricFont",
+        "legacyKey",
+        "SettingsStore",
+        "SettingKey",
+        "FavoriteModel",
+        "DownloadModel",
+        "LocalLibraryModel",
+        "一套引擎"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0021-single-truth-source-data.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "gate:G17",
+        "gate:G18",
+        "gate:G20",
+        "gate:G21",
+        "gate:G22",
+        "doc:AGENTS.md"
+      ],
+      "source": "tools/gates/g17/g18/g20/g21/g22；g21 头部 player.lyricFont 说明；AGENTS.md"
+    },
+    {
+      "id": "KB-0022",
+      "title": "SwiftUI 连续弹层竞态：透明解析弹层在展示动画中 dismiss 会吞掉后续详情弹层（标识也别挂在 NavigationStack 上）",
+      "type": "bug",
+      "areas": [
+        "播放页",
+        "歌手弹层",
+        "SwiftUI"
+      ],
+      "keywords": [
+        "更多",
+        "查看歌手",
+        "歌手弹层",
+        "没弹出来",
+        "没反应",
+        "player.artist.sheet",
+        "SystemSurfaceUITests",
+        "testOpenArtistOpensArtistSongSheet",
+        "透明弹层",
+        "presentationBackground",
+        "dismiss",
+        "onDismiss",
+        "连续 sheet",
+        "展示动画",
+        "NavigationStack",
+        "accessibilityIdentifier",
+        "演示态",
+        "真机正常",
+        "PlayerArtistResolver"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0022-swiftui-sheet-dismiss-present-race.md",
+      "created": "2026-12-25",
+      "updated": "2026-12-25",
+      "links": [
+        "commit:5c796aec",
+        "gate:G36",
+        "evidence:evidence/v3-M8-11/ci/ui-targeted-final-*",
+        "evidence:evidence/v3-M8-11/device/final/t5-more-artist2.png",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""G37 知识库本体契约（2026-12-25，老板 23:31）。
+
+背景：老板要求把每次发现/解决的有价值“路径”沉淀成跨模型、脱离 DSH 也能用的项目知识库本体，
+不能只靠 skills / 会话上下文；每次发现即记录，绝不重犯。
+
+规则（校验逻辑唯一实现在 tools/dev/kb_lib.py，与 `python tools/dev/kb.py check` 共用）：
+  R1  docs/knowledge/index.json 合法、entries 非空、必填字段齐全、枚举合法、id 唯一
+  R2  索引 ↔ paths/*.md 双向一致；卡片文件名带 id、首行是 `# KB-XXXX` 标题、必含五章节
+      （## 现象 / ## 取证 / ## 根因 / ## 有效解法 / ## 防再犯）
+  R3  docs/knowledge/README.md 给出 `kb.py search` 与 `kb.py check`；模板存在且含五章节
+  R4  AGENTS.md 引用 docs/knowledge/（把先查/必写挂到每个会话开场）
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dev"))
+import kb_lib  # noqa: E402
+from gate_util import ScanResult, Violation, main_gate  # noqa: E402
+
+GATE_ID = "G37"
+TITLE = "知识库本体契约"
+
+
+def scan(root: Path, _opts) -> ScanResult:
+    problems = kb_lib.validate(root)
+    violations = [
+        Violation(path=problem.path, line=problem.line, rule=GATE_ID, message=problem.message)
+        for problem in problems
+    ]
+    card_dir = root / kb_lib.CARD_DIR
+    cards = len(list(card_dir.glob("*.md"))) if card_dir.is_dir() else 0
+    return ScanResult(
+        violations=violations,
+        detail=f"知识库路径卡 {cards} 张；{len(violations)} 处违反",
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main_gate(GATE_ID, TITLE, scan))

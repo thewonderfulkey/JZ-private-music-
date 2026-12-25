@@ -3,7 +3,7 @@
 > **闸规则与代码同源：规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。**
 >
 > 架构 §11.1：能交给编译器的绝不写闸；写闸必须同时写红/绿样本，否则闸自己就是下一个假绿。
-> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，G33/G34 对齐与播放契约、G35 本地歌词源，现共 31 道闸。
+> 本目录 M0 交付 G01 / G02 / G03 / G05 / G10 / G13 / G19 七道闸；后续按同一模板（规则 + 考试 + 本文件一段）补到 G20 / G21 / G22 / G23 / G24 / G25 / G26 / G27 / G28 / G29，2026-12-20 UI 对齐片再加 G30 / G31 / G32，G33/G34 对齐与播放契约、G35 本地歌词源，现共 33 道闸（G01–G37；2026-12-25 新增 G37 知识库本体契约）。
 > G19 是 2026-12-13 从 A-1 演练实测里补出来的：Xcode 打包构建不执行 SwiftPM 依赖图，依赖方向只能靠闸。
 > G05 / G10 是 2026-12-13 给 v3 补的两道「语义级」闸：单例与诊断读数都是合法语法，编译器永远不管。
 > G22 是 2026-12-15 给 M6 S1 发现页补的：发现缓存/显隐策略/种子兜底/demo 夹具渗进产品层都是合法 Swift，编译器不管。
@@ -670,3 +670,19 @@ python tools/gates/g29_diagnostics_export_test.py
 - 新增 G28/G29 单项：`g28_system_single_source.py` 0 命中（363 Swift + 2 plist + pbxproj + 0 entitlements）；`g29_diagnostics_export.py` 0 命中（362 Swift）；两场考试 101 红 + 10 绿 / 60 红 + 8 绿 + 环境断言全过。
 - 变异演练：`tools/dev/g28_g29_system_drill.py` → `evidence/v3-M8/g28-g29-system-drill.log`（M1–M4 预期红、交叉闸保持绿、副本还原 sha 一致；真实仓库 G28/G29 0 命中；用时 20.4s；当时 `HEAD=1674f755`、工作树含并行落盘未提交改动）。
 - 注意：M8 S1 产品代码在并行收口；以上为 2026-12-19 16:39 当时工作树实测，冻结前由 lead 复跑 `run_all.py` + 演练并更新证据。
+
+## G36 M8-10 交互整改契约（2026-12-25；15 项交互 + M8-11 追加口径）
+
+- **抓什么**：点击反馈单源（2026-12-25 追加：只有 `SongRow` 的 `JZRowShell(feedback: .diffuse)` 用扩散亮带；亮带必须按真实时间逐帧驱动 `TapFlashTimeline.sample` + `.task(id: trigger)`，禁止再依赖 `withAnimation`/行壳自持 `flashProgress`）、歌单广场排序分段控件、网易歌单真分页、播放页歌手同源查找 + 多歌手 chooser + 回退搜索 + 完整歌手详情、全局键盘外触摸收键盘、队列整行亮带+音波、歌词白底（2026-12-25 追加：自动跟随无任何白底；仅手动滑动显示中央固定白底，`LyricsHighlightPolicy.showsCenterPlate(manual:)` 单源）、浅色纸底 `#F4EFE5`、导入歌单迁侧栏、发现标题重排（侧栏按钮独占一行 + 标题块另起一行）、下载歌手预归一化索引弹层。
+- **口径**：G36 是“会回退的行为契约”总闸：每条规则都有 `need`/`forbid` + 红/绿考试（`g36_m8_10_contracts_test.py`）；`TEST_NAMES` 必含关键回归测试名（Core 与 UITests，含 `testTapFlashTimelineExpandsThenFades`、`testOnlyManualLyricBrowsingShowsFixedCenterPlate`、`testDragOutsideKeyboardDismissesKeyboard`、`testLocateButtonIsAvailableAndFindsCurrentDownload` 等）。
+- **考试**：新增加 4 条亮带时间线红样本（亮带退回隐式动画 / 行壳自己用隐式动画 / 亮带不按时间线采样 / 亮带不随触发标记重播）与歌词白底 4 条红样本（行内白底回归 / 自动跟随也显示中央白底 / 中央固定白底丢失 / 策略改成非手动也显示白底）；R4 新增 2 条红样本（单歌手又走透明解析弹层 `PlayerArtistResolver.resolve` 消失 / 解析分裂成第二份实现 `enum PlayerArtistResolver` 改名），`TEST_NAMES` 加 `testMultiArtistChooserPicksFoundArtistAndOpensDetail`（多歌手已收录→详情；KB-0022）。
+- **真实仓库**：`g36_m8_10_contracts.py --root .` 通过；`g36_m8_10_contracts_test.py` 全部通过。
+- **为什么编译器管不了**：`withAnimation` 写法合法、List 行内仍能编译，但真机只闪一下（KB-0001）；歌词白底放在行内/自动态也是合法 Swift，但不符合口径（KB-0002）——只能靠结构（时间线/策略单源）+ 逐帧真机证据 + 闸。
+
+## G37 知识库本体契约（2026-12-25，老板 23:31：发现问题就记“路径”，跨模型长期记忆）
+
+- **抓什么**：仓库知识库本体 `docs/knowledge/` 的结构与规则钩子：`index.json` 合法/字段齐全/枚举合法/id 唯一；索引 ↔ `paths/*.md` 双向一致；卡片文件名带 id、首行是 `# KB-XXXX` 标题、必含五章节（现象/取证/根因/有效解法/防再犯）；`README.md` 给出 `kb.py search` 与 `kb.py check`；模板存在；`AGENTS.md` 引用 `docs/knowledge/`。
+- **口径**：唯一校验实现在 `tools/dev/kb_lib.py`（`python tools/dev/kb.py check` 与 G37 共用，不造第二套）；路径卡与 `index.json` 是唯一真源，DSH `handoff_library` 只是镜像；`docs/knowledge/README.md` + `AGENTS.md` §0-C 是规则文本；skill/裁判/HANDOFF 模板挂钩。
+- **考试**：`g37_knowledge_base_test.py`（绿：齐全；红：缺 docs/knowledge / 缺 index / 坏 JSON / entries 空 / 缺必填字段 / type 非法 / status 非法 / id 非法 / id 重复 / 索引指向缺失卡 / 卡未登记 / 缺根因 / 缺防再犯 / 首行没 id / 文件名不以 id 开头 / README 缺 search 或 check / 缺模板 / AGENTS 未引用 / 缺 AGENTS）。
+- **真实仓库**：`python tools/dev/kb.py check` → 21 张路径卡（7 张本轮新发现 + 14 张跨会话导入）；`g37_knowledge_base.py --root .` 通过；`g37_knowledge_base_test.py` 全部通过。
+- **为什么编译器管不了**：“知识库有没有记、卡片结构是否完整、索引与卡片是否一致、规则有没有挂到会话开场”都是文档/流程约束；用 G37 + `kb_lib` 唯一校验 + 裁判 MUST_FIX 兜住。

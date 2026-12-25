@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0 静态闸总入口：依次跑全部闸（当前 32 道）+ 32 场考试，全绿才 exit 0。
+"""M0 静态闸总入口：依次跑全部闸（当前 33 道）+ 33 场考试，全绿才 exit 0。
 
 每道闸的规则在 `<gate>.py`，考试在 `<gate>_test.py`；没有考试的闸不许合。
 本脚本只做调度（子进程 + sys.executable），不自己实现任何规则。
@@ -58,6 +58,8 @@ GATES = (
     ("G35", "M8-9 本地导入歌词源契约", "g35_local_lyrics.py"),
     # M8-10 交互整改契约门（2026-12-25 老板 15 项反馈）。
     ("G36", "M8-10 交互整改契约", "g36_m8_10_contracts.py"),
+    # 知识库本体契约门（2026-12-25 老板 23:31：发现问题就记“路径”，跨模型长期记忆）。
+    ("G37", "知识库本体契约", "g37_knowledge_base.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -92,6 +94,7 @@ TESTS = (
     ("G34", "G34 考试", "g34_m8_8_contracts_test.py"),
     ("G35", "G35 考试", "g35_local_lyrics_test.py"),
     ("G36", "G36 考试", "g36_m8_10_contracts_test.py"),
+    ("G37", "G37 考试", "g37_knowledge_base_test.py"),
 )
 
 

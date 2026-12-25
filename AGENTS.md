@@ -20,6 +20,20 @@
 - 旧问题复发先查上次为什么没闸住，先补闸/结构约束再修；把结论写进本轮计划、交接或回复，查无也要写已查范围。
 - 细则：`~/.dsh/skills/private-music-dev-loop/SKILL.md` §0-B。
 
+## 0-C 知识库本体（最高优先级，老板 2026-12-25 23:31 立）：发现问题就记“路径”，绝不重踩
+
+**一句话**：每次发现/解决一个值得复用的根因、口径变更、有效修法或验证方法，**同一轮**把它写进仓库里的知识库本体（`docs/knowledge/`）——不依赖 DSH、不依赖某个模型，换成别的模型/别的 harness 也能直接读、直接查、直接防再犯。
+
+- **真源在仓库**：`docs/knowledge/README.md`（规则）、`index.json`（唯一清单）、`paths/KB-XXXX-*.md`（路径卡）、`templates/PATH-CARD.md`（模板）。DSH 的 `handoff_library` 插件只是镜像（`action="note"` 记要点），**不是**真源；skills 只是流程提示，也**不能**替代本知识库。
+- **开工前必查**（与 0-B 历史查重并列，先查 KB 再查历史）：`python tools/dev/kb.py search <症状/模块关键词>`；命中先 `python tools/dev/kb.py show KB-XXXX` 读卡，再按 0-B 查 CHANGELOG/SESSION-LESSONS/旧线/git。**不得先动手再找理由**。
+- **发现即写（每次，硬规则）**：非显然根因（平台/框架/容器差异/状态竞态/数据口径）、口径变更（追加/澄清）、有效修法、可复用验证方法、旧卡被推翻 → 新增或更新 `docs/knowledge/paths/KB-XXXX-*.md` 并在 `index.json` 登记。卡片必须含五个章节：`## 现象`（用户可观察）、`## 取证`（怎么确认为真+证据路径）、`## 根因`、`## 有效解法`、`## 防再犯`（G编号/单测/结构约束）；建议补 `## 无效/错误尝试`、`## 检索提示`。不写流水账；**纯文档/版本号/构建基础设施可不写，但必须在本轮 plan 写「KB 无新增（原因）」**（不沉默跳过）。
+- **迭代不重写**：口径追加在原卡补小节；被推翻标 `status=superseded` + 写替代关系，**不删历史**；编号不复用。
+- **校验与闸**：`python tools/dev/kb.py check`（唯一校验 `tools/dev/kb_lib.py`，与 G37 共用）必须通过；G37「知识库本体契约」是 33 道闸之一（含红/绿考试）：index/字段/枚举/唯一 id/索引↔卡片双向一致/五章节/`AGENTS.md` 引用/README 命令。
+- **交接/交付/裁判**：`docs/dev/HANDOFF.md`、`docs/dev/v3-M*-plan.md` 写本轮新增/更新的 KB 编号；`docs/dev/HANDOFF-TEMPLATE.md` 有「本轮 KB」栏；独立裁判把「本轮新根因/口径变更未入库」算 **MUST_FIX**。
+- **什么算有价值**：改变原假设的、平台/框架行为（如 KB-0001 SwiftUI List 内 `withAnimation` 不驱动 `scaleEffect`）、改了口径的（KB-0002 歌词白底）、可复用的验证方法（KB-0006 真机逐帧量测）、有效修法（KB-0003/0004/0005）以及本流程本身（KB-0007）。
+- **跨会话知识也要导入（老板 2026-12-25 深夜追加）**：不只记本轮新发现——从 `CHANGELOG.md`、`docs/dev/v3-M*-plan.md`、`evidence/v3-M8-*/`、`docs/dev/SESSION-LESSONS.md`、`tools/gates/README.md`、历史会话里整理出的高价值经验，也整理成路径卡入库（当前已导入 KB-0008～KB-0021：一套引擎、seek 单一真源、行统一、本地歌词、C 方案导入、网易分页、纸色令牌、Intel UI 时序、overlay GeometryReader、交付口径、旧能力迁移、真机证据口径、闸体系、数据单一真源）；导入条目在 `index.json` 带 `source`。**遇到旧坑没有对应卡 → 当场补一张**（遇到即补，越用越全）；同类合并、被推翻标 `superseded`、不复制流水账。
+- 细则：`docs/knowledge/README.md`；skill `private-music-dev-loop` 顶部 §0-C。
+
 ## 0 硬规则：每个对话开场必须交代「本轮目标」（老板 2026-12-14 立）
 
 一个对话做不完整个项目。每次对话的**第一条正式回复**必须先写这三行，让老板知道这次在推进哪一段：
@@ -55,6 +69,7 @@
 - 架构（结构唯一源）：`docs/design/2026-12-13-架构设计/iOS重写-架构设计.md`
 - 计划（每片判据与状态）：`docs/dev/v3-M5-plan.md`（当前）；历史 M4 计划
 - 历史教训：`docs/dev/SESSION-LESSONS.md`（`python tools/dev/session_digest.py` 刷新）
+- **知识库本体（跨模型长期记忆，唯一真源）**：`docs/knowledge/README.md` + `index.json` + `paths/KB-*.md`；查：`python tools/dev/kb.py search <关键词>`；校验：`python tools/dev/kb.py check`（G37）
 - 旧版 `ios/` 已冻结只读（CI 有旧线冻结闸），只抄交互/算法，不把旧架构带回来
 
 ## 3 每片固定仪式（从架构 §12，不许省）
