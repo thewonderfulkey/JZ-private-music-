@@ -119,6 +119,76 @@ public enum DiscoverSquareMetrics {
     public static let segmentUnselectedOpacity: Double = 0.72
     public static let segmentMinScale: CGFloat = 0.85
     public static let filterPillMinHeight: CGFloat = 32
+    /// M8-10 T2：歌单广场排序分段控件（热门/最新）尺寸与动效参数。
+    public static let sortSegmentHeight: CGFloat = 40
+    public static let sortSegmentPadding: CGFloat = 4
+    public static let sortSegmentSpacing: CGFloat = 4
+    public static let sortSegmentIconSize: CGFloat = 13
+}
+
+/// 歌单广场排序分段控件（M8-10 T2）：全宽等分两段（热门/最新），浮纸底 + 细描边，
+/// 选中段用朱砂实底 + 白色图标/字，matchedGeometry 高亮滑动；保留旧标识 `discover.square.sort.<raw>`。
+struct DiscoverSortSegmentedControl: View {
+    let selection: PlaylistSquareSort
+    let identifier: (PlaylistSquareSort) -> String
+    let onSelect: (PlaylistSquareSort) -> Void
+
+    @Namespace private var selectionNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: DiscoverSquareMetrics.sortSegmentSpacing) {
+            ForEach(PlaylistSquareSort.allCases, id: \.rawValue) { sort in
+                segment(sort)
+            }
+        }
+        .padding(DiscoverSquareMetrics.sortSegmentPadding)
+        .background {
+            RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
+                .fill(Palette.surface)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
+                .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5)
+        }
+        .animation(reduceMotion ? nil : .spring(response: MotionPolicies.chipSelectResponse,
+                                                 dampingFraction: MotionPolicies.chipSelectDamping),
+                   value: selection)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func segment(_ sort: PlaylistSquareSort) -> some View {
+        let selected = sort == selection
+        return Button {
+            guard !selected else { return }
+            Haptics.tabChanged()
+            onSelect(sort)
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: sort == .hot ? "flame.fill" : "sparkles")
+                    .font(Typography.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+                Text(sort.title)
+                    .font(Typography.subtitle.weight(selected ? .semibold : .regular))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(selected ? Palette.onAccent : Palette.secondaryText)
+            .frame(maxWidth: .infinity, minHeight: DiscoverSquareMetrics.sortSegmentHeight)
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
+                        .fill(Palette.accentFill)
+                        .matchedGeometryEffect(id: "discover.square.sort.selection",
+                                               in: selectionNamespace)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityIdentifier(identifier(sort))
+        .accessibilityLabel(sort.title)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
 }
 
 /// 来源文字分段 tab（旧版 `TextSegmentedTabs`）：居中文字、选中加粗主色、微小胶囊下划线、

@@ -609,7 +609,7 @@ final class DiscoverCacheTests: XCTestCase {
     // MARK: - S2 缓存键 / 新载荷 round-trip / 子行 prime
 
     func testS2CacheKeyFileNamesAndLimits() {
-        XCTAssertEqual(DiscoverCacheKey.neteaseSquare(page: 1).fileName, "square-netease-p1.json")
+        XCTAssertEqual(DiscoverCacheKey.neteaseSquare(page: 1).fileName, "square-netease-v2-p1.json")
         XCTAssertEqual(DiscoverCacheKey.neteasePlaylistDetail("9988").fileName,
                        "netease-playlist-9988.json")
         XCTAssertEqual(DiscoverCacheKey.neteasePlaylistDetail("ab/cd").fileName,

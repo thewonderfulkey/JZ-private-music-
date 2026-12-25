@@ -3,11 +3,12 @@ import Observation
 import JZCore
 import JZDomain
 
-/// 歌手大全整页（S1-11）：7 分类 + 热门/A–Z；切分类/字母真实传 `category` / `prefix` 给仓库（不在本页假筛），并重置分页。
+/// 歌手大全整页（S1-11 + M8-10 T6）：7 分类 + 热门/A–Z；切分类/字母真实传 `category` / `prefix`
+/// 给仓库（不在本页假筛），并重置分页；顶部搜索框走与播放页歌手查找同源的模糊搜索。
 ///
 /// - 三列头像墙 + 30/页滚动到底自动加载；分页去重/收敛只走 `DiscoverArtistPaging`；
-/// - 到底 `DiscoverCopy.artistsEnd`；失败/空态 + 重试；下拉刷新当前分类/字母；
-/// - 不做「搜索歌手」（FR-HOME-011 / A.2 未列，登记缺口）。
+/// - 搜索：防抖后调仓库 `loadArtistSearch`（仓库统一 `DiscoverArtistSearchRank` 模糊评分），
+///   空结果 → `.empty`、失败 → `.failed`、清空恢复分类/字母列表；不把本地已加载页当全库。
 @MainActor
 @Observable
 public final class ArtistDirectoryModel {
@@ -21,12 +22,79 @@ public final class ArtistDirectoryModel {
     public private(set) var notice: String?
     public private(set) var hasLoaded = false
 
+    /// 搜索框当前文本（trim 后非空即进入搜索态）。
+    public private(set) var searchQuery: String = ""
+    public private(set) var searchResults: [ArtistSummary] = []
+    public private(set) var searchPhase: DiscoverListPhase = .loading
+
     private let repository: any DiscoverRepositoryProtocol
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var loadedPage = 0
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var isLoadingFirst = false
+    @ObservationIgnored private var searchTask: Task<Void, Never>?
+    @ObservationIgnored private var searchGeneration = 0
+
+    public var isSearching: Bool {
+        !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// 搜索：输入即更新查询（UI 立刻切到搜索态），300ms 防抖后请求仓库；空词恢复分类/字母。
+    public func search(_ raw: String) {
+        let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        searchTask?.cancel()
+        searchGeneration += 1
+        let token = searchGeneration
+        searchQuery = query
+        guard !query.isEmpty else {
+            searchResults = []
+            searchPhase = .loading
+            searchTask = nil
+            return
+        }
+        searchPhase = .loading
+        searchTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard !Task.isCancelled, let self, self.searchGeneration == token else { return }
+            await self.performSearch(query, token: token)
+        }
+    }
+
+    public func retrySearch() {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return }
+        searchGeneration += 1
+        let token = searchGeneration
+        searchTask?.cancel()
+        searchPhase = .loading
+        searchTask = Task { [weak self] in
+            guard let self, self.searchGeneration == token else { return }
+            await self.performSearch(query, token: token)
+        }
+    }
+
+    public func clearSearch() {
+        searchTask?.cancel()
+        searchTask = nil
+        searchGeneration += 1
+        searchQuery = ""
+        searchResults = []
+        searchPhase = .loading
+    }
+
+    private func performSearch(_ query: String, token: Int) async {
+        let outcome = await repository.loadArtistSearch(keyword: query)
+        guard searchGeneration == token, searchQuery == query else { return }
+        switch outcome {
+        case .success(let items):
+            searchResults = items
+            searchPhase = items.isEmpty ? .empty : .ready
+        case .failure(let failure):
+            searchResults = []
+            searchPhase = .failed(failure)
+        }
+    }
 
     public init(repository: any DiscoverRepositoryProtocol) {
         self.repository = repository

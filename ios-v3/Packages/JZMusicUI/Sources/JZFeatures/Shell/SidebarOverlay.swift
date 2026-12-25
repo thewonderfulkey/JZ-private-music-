@@ -2,21 +2,28 @@ import SwiftUI
 import JZCore
 import JZUI
 
-/// 全屏侧边抽屉（FR-SLEEP-001 / FR-APP-010；M7-S3）。
+/// 全屏侧边抽屉（FR-SLEEP-001 / FR-APP-010；M7-S3；M8-10 T10 加导入歌单入口）。
 ///
 /// - 覆盖整屏（含底栏）：黑遮罩 0.45 点按关闭；面板宽约 300，从左侧滑入，支持左滑关闭；
-/// - 内容只在安全区内（不复刻「太靠顶」旧问题），只放品牌 + 唯一助眠入口；
-/// - 没有任何未实现入口/第二入口/占位文案（G26 R4）。
+/// - 内容只在安全区内（不复刻「太靠顶」旧问题），只放品牌 + 导入歌单 + 助眠入口；
+/// - 没有任何未实现入口/占位文案（G26 R4）。
 @MainActor
 struct SidebarOverlay: View {
     @Binding private var isOpen: Bool
+    private let onImportPlaylist: () -> Void
     private let onSleep: () -> Void
+    private let importedPlaylistCount: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragOffset: CGFloat = 0
 
-    init(isOpen: Binding<Bool>, onSleep: @escaping () -> Void) {
+    init(isOpen: Binding<Bool>,
+         importedPlaylistCount: Int,
+         onImportPlaylist: @escaping () -> Void,
+         onSleep: @escaping () -> Void) {
         _isOpen = isOpen
+        self.importedPlaylistCount = importedPlaylistCount
+        self.onImportPlaylist = onImportPlaylist
         self.onSleep = onSleep
     }
 
@@ -55,7 +62,10 @@ struct SidebarOverlay: View {
     private var panel: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
             brandBlock
-            sleepEntry
+            VStack(spacing: Spacing.s) {
+                importPlaylistEntry
+                sleepEntry
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Spacing.l)
@@ -95,26 +105,51 @@ struct SidebarOverlay: View {
         }
     }
 
+    private var importPlaylistEntry: some View {
+        sidebarEntry(title: PlaylistImportCopy.importTitle,
+                     subtitle: PlaylistImportCopy.sidebarSubtitle(count: importedPlaylistCount),
+                     symbol: "square.and.arrow.down",
+                     identifier: "sidebar.playlistImport.entry", // gate-g26-ok M8-10 T10 老板要求：发现页侧栏新增导入歌单入口
+                     accessibilityLabel: PlaylistImportCopy.importTitle,
+                     action: onImportPlaylist)
+    }
+
     private var sleepEntry: some View {
+        sidebarEntry(title: SleepCopy.sidebarEntryTitle,
+                     subtitle: SleepCopy.sidebarEntrySubtitle,
+                     symbol: "moon.zzz.fill",
+                     identifier: "sidebar.sleep.entry",
+                     accessibilityLabel: SleepCopy.soundAccessibilityLabel(SleepCopy.sidebarEntryTitle,
+                                                                            category: SleepCopy.sidebarEntrySubtitle),
+                     action: onSleep)
+    }
+
+    /// 侧栏统一入口卡片（唯一版式；导入歌单/助眠共用）。
+    private func sidebarEntry(title: String,
+                              subtitle: String,
+                              symbol: String,
+                              identifier: String,
+                              accessibilityLabel: String,
+                              action: @escaping () -> Void) -> some View {
         Button {
             isOpen = false
-            onSleep()
+            action()
         } label: {
             HStack(spacing: Spacing.m) {
                 ZStack {
                     RoundedRectangle(cornerRadius: Radius.row)
                         .fill(Palette.accentFill)
-                    Image(systemName: "moon.zzz.fill")
+                    Image(systemName: symbol)
                         .font(Typography.sectionTitle)
                         .foregroundStyle(Palette.onAccent)
                 }
                 .frame(width: SleepMetrics.hitSide, height: SleepMetrics.hitSide)
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(SleepCopy.sidebarEntryTitle)
+                    Text(title)
                         .font(Typography.body.weight(.semibold))
                         .foregroundStyle(Palette.primaryText)
-                    Text(SleepCopy.sidebarEntrySubtitle)
+                    Text(subtitle)
                         .font(Typography.caption)
                         .foregroundStyle(Palette.secondaryText)
                         .lineLimit(2)
@@ -133,8 +168,7 @@ struct SidebarOverlay: View {
             .contentShape(RoundedRectangle(cornerRadius: Radius.card))
         }
         .buttonStyle(.jzPress)
-        .accessibilityLabel(Text(SleepCopy.soundAccessibilityLabel(SleepCopy.sidebarEntryTitle,
-                                                                   category: SleepCopy.sidebarEntrySubtitle)))
-        .accessibilityIdentifier("sidebar.sleep.entry")
+        .accessibilityLabel(Text(accessibilityLabel))
+        .accessibilityIdentifier(identifier)
     }
 }

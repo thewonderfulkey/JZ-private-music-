@@ -43,6 +43,16 @@ public enum DownloadListQuery {
     }
 
     /// 下载页歌手筛选项：全部出现过的歌手（去重后按拼音/字典序）。
+    /// 歌手筛选弹层的搜索口径（M8-10 T12）：与全局模糊匹配同一引擎（子串/前缀/子序列/别名），
+    /// 忽略大小写/繁简/空格；空查询返回原列。
+    public static func filterArtists(_ names: [String], query: String) -> [String] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return names }
+        return names.filter {
+            ArtistSearchRules.matchScore(name: $0, alias: nil, query: trimmed) != nil
+        }
+    }
+
     public static func artists(_ items: [DownloadItem]) -> [String] {
         var seen = Set<String>()
         var names: [String] = []

@@ -28,8 +28,8 @@ final class AppearanceThemeTests: XCTestCase {
 
     func testLightPaletteMatchesPaperInkVermilionTokens() {
         let palette = AppearanceTheme.light
-        // 旧版实际 / D-12 / NFR-UI-005：纸 #FAF8F3、浮纸 #FFFDF8、朱砂 #B03A2E、墨 #2E2A24、弱字 #746C60。
-        XCTAssertEqual(palette.background, AppearanceColor(red: 0.980, green: 0.973, blue: 0.953))
+        // M8-10 米纸底 #F4EFE5 + 旧版浮纸/朱砂/墨/弱字；暗色保持旧版令牌不变。
+        XCTAssertEqual(palette.background, AppearanceColor(red: 0.957, green: 0.937, blue: 0.898))
         XCTAssertEqual(palette.surface, AppearanceColor(red: 1.000, green: 0.992, blue: 0.973))
         XCTAssertEqual(palette.primaryText, AppearanceColor(red: 0.180, green: 0.165, blue: 0.141))
         XCTAssertEqual(palette.secondaryText, AppearanceColor(red: 0.455, green: 0.424, blue: 0.376))

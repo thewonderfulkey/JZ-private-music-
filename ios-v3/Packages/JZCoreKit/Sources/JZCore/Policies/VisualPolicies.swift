@@ -113,6 +113,10 @@ public enum MotionPolicies {
     public static let playerDismissMinDistance: Double = 20
     public static let playerDismissSpringResponse: Double = 0.32
     public static let playerDismissSpringDamping: Double = 0.86
+    /// 播放队列当前行音波动画（旧版 `QueuePlayingBars`：0.42s 起、每根 +0.08s、错峰 0.1s）。
+    public static let queueBarDurationBase: Double = 0.42
+    public static let queueBarDurationStep: Double = 0.08
+    public static let queueBarDelayStep: Double = 0.10
     public static let coverFadeSeconds: Double = 0.24
     public static let downloadPanelAutoDismissSeconds: Double = 1.8
     public static let sourceNoteSeconds: Double = 1.4

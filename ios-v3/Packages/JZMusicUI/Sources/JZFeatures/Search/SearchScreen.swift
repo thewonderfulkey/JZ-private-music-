@@ -75,6 +75,11 @@ public struct SearchScreen: View {
             await model.loadHistory()
             if let keyword = initialKeyword, !keyword.isEmpty {
                 await model.submit(keyword: keyword, scope: initialScope)
+            } else {
+                // M8-10 T14：从发现页搜索入口进入（无关键词/无程序化路由）自动聚焦弹键盘；
+                // 带关键词的程序化搜索/深链不抢焦点，避免结果被键盘挡住。
+                await Task.yield()
+                focused = true
             }
         }
     }

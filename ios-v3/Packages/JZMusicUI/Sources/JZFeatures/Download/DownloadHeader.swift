@@ -3,24 +3,26 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页头部（旧版 `DownloadsTabView.header` 同款）：96 渐变头图（我的下载 / 摘要 /
-/// 播放全部·随机）+ 保存位置路径行（面包屑 + 子目录摘要）+ 歌手胶囊条（带曲数）。
+/// 下载页头部：96 渐变头图（我的下载 / 摘要 / 播放全部·随机）+ 保存位置路径行 +
+/// 紧凑歌手筛选入口（M8-10 T12：取代横滑长胶囊；点开为可搜索弹层 `DownloadArtistPickerSheet`）。
 /// 作为 List 首行随列表一起滚走；大标题「下载」由系统 `.navigationTitle` 承担并自动折叠。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let onPlayAll: () -> Void
     private let onShuffle: () -> Void
     private let onSaveLocation: () -> Void
+    private let onArtistFilter: () -> Void
 
     init(model: DownloadModel,
          onPlayAll: @escaping () -> Void,
          onShuffle: @escaping () -> Void,
-         onSaveLocation: @escaping () -> Void) {
+         onSaveLocation: @escaping () -> Void,
+         onArtistFilter: @escaping () -> Void) {
         self.model = model
         self.onPlayAll = onPlayAll
         self.onShuffle = onShuffle
         self.onSaveLocation = onSaveLocation
+        self.onArtistFilter = onArtistFilter
     }
 
     var body: some View {
@@ -139,109 +141,70 @@ struct DownloadHeader: View {
         }
     }
 
-    /// 歌手胶囊条（旧版同款）：「全部」+ 条数最多的前 12 位（带曲数）+「全部歌手」菜单；横向滑动。
+    /// 歌手筛选入口（M8-10 T12）：不再横滑前 12 位长胶囊、不再把「全部歌手」放到末尾；
+    /// 只保留一个紧凑入口（当前「全部歌手」或已选歌手 + 曲数）→ 打开可搜索的筛选弹层。
     private var artistBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.xs) {
-                artistChip(name: nil, title: "全部", count: model.items.count)
-                ForEach(chipGroups) { group in
-                    artistChip(name: group.name, title: group.name, count: group.count)
+        HStack(spacing: Spacing.s) {
+            Button(action: onArtistFilter) {
+                HStack(spacing: Spacing.s) {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                        .font(Typography.body)
+                        .foregroundStyle(Palette.accent)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("歌手")
+                            .font(Typography.micro)
+                            .foregroundStyle(Palette.secondaryText)
+                        Text(model.selectedArtist ?? "全部歌手")
+                            .font(Typography.caption.weight(.semibold))
+                            .foregroundStyle(Palette.primaryText)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: Spacing.s)
+                    Text("\(selectedArtistCount) 首")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.down")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityHidden(true)
                 }
-                artistMenu
-            }
-        }
-    }
-
-    /// 歌手 + 曲数（曲数走 `DownloadListQuery.artistCounts` 的单一口径，不在视图里 filter 整列）。
-    private struct ArtistGroup: Identifiable {
-        let name: String
-        let count: Int
-        var id: String { name }
-    }
-
-    private var allArtistGroups: [ArtistGroup] {
-        let counts = DownloadListQuery.artistCounts(model.items)
-        return model.artists
-            .map { ArtistGroup(name: $0, count: counts[$0] ?? 0) }
-            .sorted {
-                if $0.count != $1.count { return $0.count > $1.count }
-                return $0.name.localizedCompare($1.name) == .orderedAscending
-            }
-    }
-
-    /// 顶部只渲染前 12 位；当前选中的不在前 12 时补到最前（旧版同款，避免 887 首的几百位歌手全建视图）。
-    private var chipGroups: [ArtistGroup] {
-        let top = Array(allArtistGroups.prefix(DownloadPolicies.headerArtistChips))
-        guard let selected = model.selectedArtist,
-              !top.contains(where: { $0.name == selected }),
-              let extra = allArtistGroups.first(where: { $0.name == selected }) else {
-            return top
-        }
-        return [extra] + top
-    }
-
-    private func artistChip(name: String?, title: String, count: Int) -> some View {
-        let active = model.selectedArtist == name
-        return Button {
-            model.selectedArtist = name
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                Text(title)
-                    .font(Typography.caption.weight(active ? .semibold : .regular))
-                    .lineLimit(1)
-                Text("\(count)")
-                    .font(Typography.micro)
-                    .foregroundStyle(active ? Palette.onAccent.opacity(0.85)
-                                            : Palette.secondaryText)
-            }
-            .foregroundStyle(active ? Palette.onAccent : Palette.primaryText)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: DownloadHeaderMetrics.artistChipHeight)
-            .background(Capsule().fill(active ? Palette.accentFill : Palette.surface))
-            .overlay(
-                Capsule().strokeBorder(active ? Color.clear
-                                              : Palette.primaryText.opacity(0.10),
-                                       lineWidth: 0.5)
-            )
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityLabel(name.map { "\($0)，\(count) 首" } ?? "全部歌手，\(count) 首")
-        .accessibilityAddTraits(active ? [.isSelected] : [])
-        .accessibilityIdentifier(name.map { "downloads.artistChip.\($0)" }
-                                 ?? "downloads.artistChip.all")
-        .animation(reduceMotion ? nil : .spring(response: MotionPolicies.chipSelectResponse,
-                                                      dampingFraction: MotionPolicies.chipSelectDamping),
-                   value: active)
-    }
-
-    private var artistMenu: some View {
-        Menu {
-            Button("全部歌手") {
-                model.selectedArtist = nil
-            }
-            .accessibilityIdentifier("downloads.artist.all")
-            ForEach(model.artists, id: \.self) { name in
-                Button(name) {
-                    model.selectedArtist = name
+                .padding(.horizontal, Spacing.m)
+                .frame(minHeight: 44)
+                .background(Palette.surface)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.row)
+                        .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
                 }
-                .accessibilityIdentifier("downloads.artist.\(name)")
+                .contentShape(Rectangle())
             }
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                Text(model.selectedArtist ?? "全部歌手").lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(Typography.micro)
+            .buttonStyle(.jzPress)
+            .accessibilityLabel("筛选歌手，当前\(model.selectedArtist ?? "全部歌手")，\(selectedArtistCount) 首")
+            .accessibilityHint("打开后可搜索歌手名字")
+            .accessibilityIdentifier("downloads.artistFilter")
+
+            if model.selectedArtist != nil {
+                Button {
+                    model.selectedArtist = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(Typography.body)
+                        .foregroundStyle(Palette.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.jzPress)
+                .accessibilityLabel("清除歌手筛选")
+                .accessibilityIdentifier("downloads.artistClear")
             }
-            .font(Typography.caption)
-            .foregroundStyle(Palette.primaryText)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: DownloadHeaderMetrics.artistChipHeight)
-            .background(Palette.surface)
-            .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
         }
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier("downloads.artistFilter")
+    }
+
+    private var selectedArtistCount: Int {
+        guard let selected = model.selectedArtist else { return model.items.count }
+        return DownloadListQuery.artistCounts(model.items)[selected] ?? 0
     }
 }
 
@@ -318,5 +281,4 @@ private struct DownloadChipButton: View {
 private enum DownloadHeaderMetrics {
     static let artworkSide: CGFloat = 96
     static let chipHeight: CGFloat = 34
-    static let artistChipHeight: CGFloat = 44
 }

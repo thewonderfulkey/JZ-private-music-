@@ -65,6 +65,11 @@ public enum PlaylistImportCopy {
         count == 0 ? settingsSubtitleEmpty : "已导入 \(count) 个"
     }
 
+    /// M8-10 T10：导入歌单入口从设置移到发现页侧边栏；副标题沿用同一计数口径。
+    public static func sidebarSubtitle(count: Int) -> String {
+        count == 0 ? platformList : "已导入 \(count) 个"
+    }
+
     public static func importedSectionTitle(_ count: Int) -> String {
         "已导入（\(count) 个）"
     }
@@ -111,9 +116,9 @@ public enum PlaylistImportCopy {
     // MARK: 空态 / 缺失 / 剪贴板
 
     public static let emptyTitle = "还没有导入歌单"
-    public static let emptyDescription = "在「设置 → 导入歌单」里粘贴分享链接"
+    public static let emptyDescription = "在「发现页侧边栏 → 导入歌单」里粘贴分享链接"
     public static let missingTitle = "这个歌单已经不在了"
-    public static let missingDescription = "回设置里重新导入一次"
+    public static let missingDescription = "回发现页侧边栏重新导入一次"
     public static let clipboardEmpty = "剪贴板里没有文字"
 
     // MARK: 解析失败降级名

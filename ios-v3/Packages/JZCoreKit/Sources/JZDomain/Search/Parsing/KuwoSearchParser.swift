@@ -26,7 +26,8 @@ public enum KuwoSearchParser {
         return out.isEmpty ? .failure(.decodeFailed) : .success(out)
     }
 
-    private static func records(from text: String) -> [[String: String]] {
+    /// 提取 `ABS` 对象列表（酷我老接口的 `'abslist': [...]` 非标准 JSON；搜索与歌手搜索共用）。
+    static func records(from text: String) -> [[String: String]] {
         guard let marker = text.range(of: "'abslist'"),
               let open = text[marker.upperBound...].firstIndex(of: "[") else { return [] }
 

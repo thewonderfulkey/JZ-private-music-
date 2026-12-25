@@ -342,7 +342,11 @@ final class DiscoverPoliciesTests: XCTestCase {
         XCTAssertEqual(DiscoverCopy.biliPeriods, "往期")
         XCTAssertEqual(DiscoverCopy.squareSourceKuwo, "酷我")
         XCTAssertEqual(DiscoverCopy.squareSourceNetease, "网易")
-        XCTAssertEqual(DiscoverCopy.squareNeteaseShown(30), "已显示 30 张 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.squareNeteaseShown(30), "已显示全部 30 张 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.squareNeteaseProgress(shown: 100, total: 676),
+                       "已显示 100 / 676 张 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.squareNeteaseProgress(shown: 676, total: 676),
+                       "已显示 676 / 676 张 · 网易歌单")
         XCTAssertEqual(DiscoverCopy.bannerPageLabel(current: 0, count: 3), "第 1 张，共 3 张")
         XCTAssertEqual(DiscoverCopy.bannerPageLabel(current: 2, count: 3), "第 3 张，共 3 张")
         XCTAssertEqual(DiscoverCopy.bannerCardLabel(caption: "夜跑慢歌清单", index: 1, count: 3),
@@ -375,5 +379,36 @@ final class DiscoverPoliciesTests: XCTestCase {
         XCTAssertEqual(FailureCopy.message(for: .unknown(BiliSeedFailure.unresolved)),
                        "没搜到这首歌的原曲，稍后再试")
         XCTAssertEqual(FailureCopy.message(for: .unknown("whatever")), "出了点问题，重试一次")
+    }
+
+    // MARK: - M8-10 T6 歌手搜索模糊匹配（唯一规则）
+
+    func testArtistSearchRulesMatchFuzzyAliasAndSubsequence() {
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "周杰伦"), 0)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "jay chou"), 0)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "周杰"), 1)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "杰伦"), 2)
+        XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "周伦"), 3,
+                       "非连续子序列也命中（周…伦）")
+        XCTAssertNil(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "林俊杰"))
+        XCTAssertNil(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: " "))
+        XCTAssertTrue(ArtistSearchRules.isSubsequence("周伦", of: "周杰伦"))
+        XCTAssertFalse(ArtistSearchRules.isSubsequence("伦周", of: "周杰伦"))
+    }
+
+    func testArtistSearchRulesUniqueNamesSplitsDedupesAndLimits() {
+        let names = ArtistSearchRules.uniqueNames(["周杰伦/方文山", "周杰伦", "方文山、A & B"])
+        XCTAssertEqual(names, ["周杰伦", "方文山", "A", "B"])
+        let limited = ArtistSearchRules.uniqueNames(["A/B/C/D"], limit: 2)
+        XCTAssertEqual(limited, ["A", "B"])
+        XCTAssertEqual(ArtistSearchRules.uniqueNames([" ", "/", "&"]), [])
+    }
+
+    func testSquareNeteaseProgressCopyDoesNotPretend30IsAll() {
+        XCTAssertEqual(DiscoverCopy.squareNeteaseProgress(shown: 100, total: 676),
+                       "已显示 100 / 676 张 · 网易歌单")
+        XCTAssertEqual(DiscoverCopy.squareNeteaseShown(676), "已显示全部 676 张 · 网易歌单")
+        XCTAssertEqual(DiscoverLimits.neteasePlaylistLimit, 100, "实测接口单页上限 100")
+        XCTAssertEqual(DiscoverLimits.artistSearchLimit, 24)
     }
 }

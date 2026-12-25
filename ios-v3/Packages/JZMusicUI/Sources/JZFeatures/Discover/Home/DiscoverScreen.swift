@@ -21,12 +21,14 @@ public struct DiscoverScreen: View {
     /// M8-6 IMP：我的歌单模块/整页/详情共用的唯一视图模型；变更刷新由它的 `onChanged` 回调驱动。
     private let playlistImport: PlaylistImportModel
     private let onOpenSidebar: () -> Void
+    private let onOpenSearch: () -> Void
 
     public init(model: DiscoverModel, searchModel: SearchModel, player: PlayerModel,
                 favorites: FavoriteModel, downloads: DownloadModel,
                 recent: any RecentPlayRecording, repository: DiscoverRepository,
                 playlistImport: PlaylistImportModel,
-                onOpenSidebar: @escaping () -> Void = {}) {
+                onOpenSidebar: @escaping () -> Void = {},
+                onOpenSearch: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
         self.searchModel = searchModel
         self.player = player
@@ -36,6 +38,7 @@ public struct DiscoverScreen: View {
         self.repository = repository
         self.playlistImport = playlistImport
         self.onOpenSidebar = onOpenSidebar
+        self.onOpenSearch = onOpenSearch
     }
 
     public var body: some View {
@@ -76,7 +79,7 @@ public struct DiscoverScreen: View {
 
     private var topBlock: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(spacing: Spacing.s) {
+            HStack(alignment: .center, spacing: Spacing.m) {
                 Button(action: onOpenSidebar) {
                     Image(systemName: "line.3.horizontal")
                         .font(Typography.title)
@@ -88,11 +91,28 @@ public struct DiscoverScreen: View {
                 .accessibilityLabel(SleepCopy.openSidebarLabel)
                 .accessibilityIdentifier("discover.sidebar.button")
 
-                Text("发现")
-                    .font(Typography.pageTitle)
-                    .foregroundStyle(Palette.primaryText)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("screen.discover")
+                // M8-10 T11：宋体感大标题 + 朱砂短线 + 英文眉题；菜单与标题基线居中对齐。
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("发现")
+                        .font(Typography.discoverTitle)
+                        .foregroundStyle(Palette.primaryText)
+                        .tracking(1.5)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("screen.discover")
+                    HStack(spacing: Spacing.xs) {
+                        Capsule()
+                            .fill(Palette.accent)
+                            .frame(width: 20, height: 2.5)
+                            .accessibilityHidden(true)
+                        Text("DISCOVER")
+                            .font(Typography.discoverEyebrow)
+                            .foregroundStyle(Palette.secondaryText)
+                            .tracking(3.2)
+                            .accessibilityHidden(true)
+                    }
+                }
 
                 Spacer(minLength: 0)
             }
@@ -102,9 +122,9 @@ public struct DiscoverScreen: View {
     }
 
     private var searchEntry: some View {
-        // M8-S1：搜索页改为值路由（`DiscoverRoute.search`）；目的地与起播回调统一由 `RootShellView` 的
-        // `navigationDestination` 装配（与 Intent/深链/播放页歌手同一入口），本屏不再自行构造 SearchScreen。
-        NavigationLink(value: DiscoverRoute.search(keyword: nil, scope: .all)) {
+        // M8-10 T13/T14：不再用 NavigationLink 绕过 `RootViewModel.openSearch`——手动入口走同一条
+        // `openSearch(keyword:nil)`：先清旧词/旧结果，再进搜索页；搜索页首次无词时自动聚焦弹键盘。
+        Button(action: onOpenSearch) {
             HStack(spacing: Spacing.s) {
                 Image(systemName: "magnifyingglass")
                     .font(Typography.body)

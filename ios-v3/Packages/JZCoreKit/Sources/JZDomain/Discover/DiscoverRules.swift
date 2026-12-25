@@ -118,6 +118,57 @@ public enum DiscoverArtistPaging {
     }
 }
 
+/// 歌手目录 / 播放页歌手查找的模糊排序（唯一口径）：
+/// 用 `ArtistSearchRules.matchScore` 过滤 + 排序；同分优先歌曲数多、名字短、id 小；按 id/归一化名去重。
+public enum DiscoverArtistSearchRank {
+    /// 返回匹配到的歌手（最多 `limit` 位；不匹配的丢弃）。空 query → []。
+    public static func rank(_ artists: [ArtistSummary], query: String,
+                            limit: Int = DiscoverLimits.artistSearchLimit) -> [ArtistSummary] {
+        guard limit > 0 else { return [] }
+        let scored = artists.compactMap { artist -> (ArtistSummary, Int)? in
+            guard let score = ArtistSearchRules.matchScore(name: artist.name,
+                                                           alias: artist.alias,
+                                                           query: query) else { return nil }
+            return (artist, score)
+        }
+        let ordered = scored.sorted { lhs, rhs in
+            if lhs.1 != rhs.1 { return lhs.1 < rhs.1 }
+            if lhs.0.songCount != rhs.0.songCount { return lhs.0.songCount > rhs.0.songCount }
+            if lhs.0.name.count != rhs.0.name.count { return lhs.0.name.count < rhs.0.name.count }
+            return lhs.0.id < rhs.0.id
+        }
+        var seenIDs = Set<String>()
+        var seenNames = Set<String>()
+        var out: [ArtistSummary] = []
+        for (artist, _) in ordered {
+            let nameKey = ArtistSearchRules.fold(artist.name)
+            guard seenIDs.insert(artist.id).inserted else { continue }
+            guard nameKey.isEmpty || seenNames.insert(nameKey).inserted else { continue }
+            out.append(artist)
+            if out.count >= limit { break }
+        }
+        return out
+    }
+
+    /// 播放页歌手点击：在候选档案里取最佳匹配（无匹配返回 nil，调用方回退搜索）。
+    public static func bestMatch(_ artists: [ArtistSummary], for name: String) -> ArtistSummary? {
+        let query = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return nil }
+        let scored = artists.compactMap { artist -> (ArtistSummary, Int)? in
+            guard let score = ArtistSearchRules.matchScore(name: artist.name,
+                                                           alias: artist.alias,
+                                                           query: query) else { return nil }
+            return (artist, score)
+        }
+        return scored.sorted { lhs, rhs in
+            if lhs.1 != rhs.1 { return lhs.1 < rhs.1 }
+            if lhs.0.songCount != rhs.0.songCount { return lhs.0.songCount > rhs.0.songCount }
+            if lhs.0.name.count != rhs.0.name.count { return lhs.0.name.count < rhs.0.name.count }
+            return lhs.0.id < rhs.0.id
+        }.first?.0
+    }
+}
+
 /// Banner 规则（S2；唯一源）：真实网易首页 Banner 的可用性过滤、标题清洗与轮播节奏。
 /// - 只收「有图 + 有歌单目标」的条目（`targetType == 1000` 且 `targetId` 非空 → 解析器产出 `playlistID`）；
 /// - 标题走 `DiscoverCopy.neteaseBannerCaption`（空/泛化词/≤2 字 → 不显示假文案，无障碍用「推荐歌单」）；

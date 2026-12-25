@@ -29,7 +29,7 @@ enum DemoDiscoverFixturesS2 {
     // MARK: - 数量 / 演示值（夹具常量，非业务阈值；名字避开 G01 关键词）
 
     static let neteaseHotCount = 100
-    static let neteasePlaylistCount = 30
+    static let neteasePlaylistCount = 115
     static let neteasePlaylistSongCount = 55
     static let neteaseDetailLoadedCount = 100
     static let neteaseDetailTotal = 120
@@ -85,15 +85,16 @@ enum DemoDiscoverFixturesS2 {
 
     // MARK: - 网易歌单列表（30 张；首页子行取前 8；列表项 creator/playCount 为哨兵）
 
-    static func neteasePlaylistsPage(limit: Int) -> PlaylistSquarePage {
-        let items = neteasePlaylists(limit: limit)
-        return PlaylistSquarePage(total: items.count, items: items)
+    static func neteasePlaylistsPage(limit: Int, offset: Int = 0) -> PlaylistSquarePage {
+        let items = neteasePlaylists(limit: limit, offset: offset)
+        return PlaylistSquarePage(total: neteasePlaylistCount, items: items)
     }
 
-    static func neteasePlaylists(limit: Int) -> [PlaylistSummary] {
-        let count = max(0, min(limit, neteasePlaylistCount))
+    static func neteasePlaylists(limit: Int, offset: Int = 0) -> [PlaylistSummary] {
+        let start = max(0, min(offset, neteasePlaylistCount))
+        let count = max(0, min(limit, neteasePlaylistCount - start))
         return (0..<count).map { index in
-            let number = index + 1
+            let number = start + index + 1
             let padded = pad3(number)
             return PlaylistSummary(id: "demo-netease-pl-\(padded)",
                                    name: "Demo 网易歌单 \(padded)",

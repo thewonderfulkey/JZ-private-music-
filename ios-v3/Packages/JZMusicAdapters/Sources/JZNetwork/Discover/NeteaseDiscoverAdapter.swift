@@ -8,7 +8,7 @@ import JZDomain
 /// - 只做取数与失败映射；解析/回退口径在 JZDomain（`NeteaseDiscoverParser`、`BannerParser`、`NeteaseDetailFallback`）。
 /// - 热歌榜与歌单详情：v3 主腿 → v1 兜底；两次请求**共用一个** `Deadline.after(TimeBudget.discoverRequest)`
 ///   （避免最坏 2×20s）；HTTP 非 2xx 由 `DiscoverAdapterRunner` 映射 `.httpStatus`。
-/// - 列表只取 p1（`limit=30&offset=0`）；无分页（仓库 `loadNeteasePlaylistSquare` 也只支持 p1）。
+/// - 列表支持 offset 分页（`limit<=100`；`offset=(page-1)*limit`）；total/more 由接口返回。
 public struct NeteaseDiscoverAdapter: NeteaseDiscoverSourcing {
     private let transport: any HTTPTransport
 
@@ -52,10 +52,10 @@ public struct NeteaseDiscoverAdapter: NeteaseDiscoverSourcing {
             isUsable: { !$0.songs.isEmpty })
     }
 
-    public func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+    public func neteasePlaylists(limit: Int, offset: Int) async -> Result<PlaylistSquarePage, AppFailure> {
         let clamped = min(max(limit, 1), DiscoverLimits.neteasePlaylistLimit)
         return await DiscoverAdapterRunner.fetch(
-            DiscoverEndpoints.neteasePlaylistList(limit: clamped),
+            DiscoverEndpoints.neteasePlaylistList(limit: clamped, offset: max(offset, 0)),
             headers: DiscoverHTTP.neteaseHeaders(),
             transport: transport,
             label: "netease-playlists",

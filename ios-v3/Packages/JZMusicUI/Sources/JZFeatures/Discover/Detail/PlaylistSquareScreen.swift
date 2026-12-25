@@ -103,18 +103,12 @@ public struct PlaylistSquareScreen: View {
                                   ))
     }
 
-    /// 酷我排序 pill（热门/最新）；请求目的地为网易时整行不渲染（不是 opacity 0/hitTesting false，UI 可断言不存在）。
+    /// 酷我排序分段控件（热门/最新，M8-10 T2）：全宽等分、滑动选中底；请求目的地为网易时整行不渲染
+    /// （不是 opacity 0/hitTesting false，UI 可断言不存在）。
     private var sortPills: some View {
-        HStack(spacing: Spacing.xs) {
-            ForEach(PlaylistSquareSort.allCases, id: \.rawValue) { sort in
-                DiscoverFilterPill(title: sort.title,
-                                   identifier: "discover.square.sort.\(sort.rawValue)",
-                                   isSelected: requestedSort == sort) {
-                    selectSort(sort)
-                }
-            }
-            Spacer(minLength: 0)
-        }
+        DiscoverSortSegmentedControl(selection: requestedSort,
+                                     identifier: { "discover.square.sort.\($0.rawValue)" },
+                                     onSelect: { selectSort($0) })
     }
 
     /// 加载/失败时只写真实来源；拿到结果后按已呈现来源写「N 张 · 酷我歌单」/「N 张 · 网易歌单」。
@@ -126,9 +120,10 @@ public struct PlaylistSquareScreen: View {
         case .kuwoNew:
             return kuwoMeta(kuwoNew)
         case .netease:
+            let total = max(netease.total, netease.items.count)
             return netease.items.isEmpty
                 ? DiscoverCopy.neteaseSquareMetaSuffix
-                : DiscoverCopy.squareNeteaseMeta(netease.items.count)
+                : DiscoverCopy.squareNeteaseMeta(total)
         }
     }
 
@@ -342,6 +337,8 @@ public struct PlaylistSquareScreen: View {
         .background(Palette.background)
     }
 
+    // MARK: - 网易分页页尾（M8-10 T3：100/页自动翻到底，显示已显示/总数）
+
     private var neteaseGrid: some View {
         LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
             ForEach(netease.items) { item in
@@ -369,13 +366,22 @@ public struct PlaylistSquareScreen: View {
         .accessibilityIdentifier("discover.square.netease.card")
     }
 
-    /// 网易来源底部：只声明已显示张数（接口无 total/不分页，不声称「没有更多了」）。
+    /// 网易来源底部：还有下一页时显示「已显示 X / 总数 张 · 网易歌单」+ 自动加载 spinner；
+    /// 全部显示完显示「已显示全部 N 张 · 网易歌单」（N 来自接口真实 total，不再固定 30）。
     private var neteaseFooter: some View {
-        Text(DiscoverCopy.squareNeteaseShown(netease.items.count))
-            .font(Typography.caption)
-            .foregroundStyle(Palette.secondaryText)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.m)
-            .accessibilityIdentifier("discover.square.netease.end")
+        let total = max(netease.total, netease.items.count)
+        return DiscoverLoadMoreFooter(
+            progressText: netease.hasMore
+                ? DiscoverCopy.squareNeteaseProgress(shown: netease.items.count, total: total)
+                : nil,
+            progressIdentifier: "discover.square.netease.progress",
+            failureText: netease.loadMoreFailure.map(FailureCopy.message(for:)),
+            isLoadingMore: netease.isLoadingMore,
+            hasMore: netease.hasMore,
+            endText: netease.hasMore ? nil : DiscoverCopy.squareNeteaseShown(netease.items.count),
+            endIdentifier: "discover.square.netease.end",
+            onMore: { Task { await netease.loadMore() } },
+            onRetry: { Task { await netease.retryLoadMore() } }
+        )
     }
 }

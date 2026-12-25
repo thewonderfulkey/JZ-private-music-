@@ -127,11 +127,7 @@ public struct JZRowShell<Content: View, Accessory: View>: View {
     }
 
     private var flashBand: some View {
-        Rectangle()
-            .fill(Palette.primaryText)
-            .scaleEffect(x: max(flashProgress, 0.001), y: 1, anchor: .center)
-            .opacity(flashAlpha)
-            .allowsHitTesting(false)
+        JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
     }
 
     private func handleTap() {

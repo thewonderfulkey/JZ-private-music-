@@ -3,14 +3,9 @@ import Foundation
 import JZCore
 import JZDomain
 
-/// 发现页离线演示夹具（M6-S1 G 线；仅 DEBUG，只在 `JZ_DEMO=1` 时由 `AppContainer` 注入）。
-///
-/// 口径：
-/// - 确定性夹具，不读网络/文件、不引用 AppContainer/UI 类型（只 JZCore + JZDomain + Foundation）。
-/// - 名称里带 `Demo` 与 ASCII 编号，便于 XCUITest 用 ASCII 子串搜索与断言；不冒充真实内容。
-/// - 三个场景环境变量由本文件读取；`JZ_DISCOVER_CACHED=1` 由 `AppContainer` 用
-///   `DemoDiscoverFixtures.primedContent(day:)` + hold loaders + `initialSnapshot` 实现。
-///
+/// 发现页离线演示夹具（M6-S1；仅 DEBUG，只在 `JZ_DEMO=1` 时注入）。
+/// 口径：确定性夹具、不读网络/文件、不引用 AppContainer/UI；名称带 `Demo`+ASCII 编号供 UI 用例断言；
+/// `JZ_DISCOVER_CACHED=1` 由 `AppContainer` 用 `primedContent` + hold loaders 实现。
 /// 场景环境变量（仅 DEBUG；值大小写不敏感，逗号分隔）：
 /// - `JZ_DISCOVER_FAIL`：`kuwoHot` / `newReleases` / `artists` / `playlistSquare`
 ///   （另支持 `playlistDetail` / `artistSongs`），或 `all` → 对应方法返回 `.failure(.offline)`。
@@ -116,6 +111,7 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
         return .success(DemoDiscoverFixtures.artistSongPage(artistID: artistID, page: page))
     }
 
+
     // MARK: - S2 网易 / Banner / B 站（场景键见 SectionKey）
 
     func banners() async -> Result<[BannerItem], AppFailure> {
@@ -133,13 +129,13 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
         return .success(DemoDiscoverFixturesS2.neteaseHotPage(limit: limit))
     }
 
-    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
-        let call = "neteasePlaylists:\(limit)"
+    func neteasePlaylists(limit: Int, offset: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        let call = "neteasePlaylists:\(limit):\(offset)"
         if let failure = await gate(section: SectionKey.neteasePlaylists, call: call,
                                     laneSlow: slowSquareLanes.contains("netease")) {
             return .failure(failure)
         }
-        return .success(DemoDiscoverFixturesS2.neteasePlaylistsPage(limit: limit))
+        return .success(DemoDiscoverFixturesS2.neteasePlaylistsPage(limit: limit, offset: offset))
     }
 
     func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure> {
@@ -185,7 +181,7 @@ actor DemoDiscoverSource: DiscoverRemoteSourcing {
     // MARK: - 场景闸（延迟 / 常失败 / 首次失败）
 
     /// 返回非 nil 表示本次调用应失败（先延迟再判定；取消时返回 `.cancelled`）。
-    private func gate(section: String, call: String, laneSlow: Bool = false) async -> AppFailure? {
+    func gate(section: String, call: String, laneSlow: Bool = false) async -> AppFailure? {
         await gate(sections: [section], call: call, laneSlow: laneSlow)
     }
 
@@ -521,6 +517,7 @@ enum DemoDiscoverFixtures {
     // MARK: - 歌手页歌曲（total 70：50+20）
 
     static func artistSongPage(artistID: String, page: Int) -> ArtistSongPage {
+        if let featured = featuredArtistSongs(artistID: artistID, page: page) { return featured }
         let safePage = max(page, 1)
         let start = (safePage - 1) * artistSongPageSize
         guard start < artistSongTotal else {
@@ -546,6 +543,7 @@ enum DemoDiscoverFixtures {
 
     /// 歌手页歌曲的 artist 字段回推为对应歌手名（与目录卡片/详情标题一致）。
     static func artistDisplayName(forID artistID: String) -> String {
+        if let featured = featuredArtistName(forID: artistID) { return featured }
         let letterMark = "demo-artist-letter-"
         if artistID.hasPrefix(letterMark) {
             let rest = String(artistID.dropFirst(letterMark.count))

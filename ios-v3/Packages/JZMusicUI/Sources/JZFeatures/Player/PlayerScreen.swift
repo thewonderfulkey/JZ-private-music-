@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 播放页（C7/C8 · P2-A/P7-A/P8-A/P10-A/P12-A）：固定深色沉浸（不跟随外观）。
@@ -11,6 +12,7 @@ struct PlayerScreen: View {
     private let model: PlayerModel
     private let favorites: FavoriteModel
     private let downloads: DownloadModel
+    private let discoverRepository: (any DiscoverRepositoryProtocol)?
     private let onOpenArtist: (String) -> Void
 
     @Environment(\.uiTuning) private var tuning: UITuningStore?
@@ -21,12 +23,17 @@ struct PlayerScreen: View {
     @State private var showsMore = false
     @State private var pending: PendingPanel?
     @State private var dragOffset: CGFloat = 0
+    /// M8-10 T4：歌手底部弹层（单歌手直接查；多歌手先 chooser）。
+    @State private var artistPrompt: PlayerArtistPrompt?
+    @State private var pendingArtistSearch: String?
 
     init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
+         discoverRepository: (any DiscoverRepositoryProtocol)? = nil,
          onOpenArtist: @escaping (String) -> Void = { _ in }) {
         self.model = model
         self.favorites = favorites
         self.downloads = downloads
+        self.discoverRepository = discoverRepository
         self.onOpenArtist = onOpenArtist
     }
 
@@ -64,6 +71,18 @@ struct PlayerScreen: View {
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
                     .presentationBackground(Palette.background)
+            }
+            .sheet(item: $artistPrompt, onDismiss: finishArtistSheet) { prompt in
+                if let discoverRepository {
+                    PlayerArtistSheet(names: prompt.names,
+                                      repository: discoverRepository,
+                                      player: model,
+                                      favorites: favorites,
+                                      onFallbackSearch: { name in pendingArtistSearch = name })
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                        .presentationBackground(Palette.background)
+                }
             }
             .downloadPanelOverlay(model: downloads)
             .preferredColorScheme(.dark)
@@ -248,9 +267,27 @@ struct PlayerScreen: View {
         }
     }
 
+    /// M8-10 T4：点播放页歌手（含更多菜单「查看歌手」）先弹底部歌手页；查不到才走旧搜索兜底。
     private func openArtist(_ keyword: String) {
+        let names = ArtistSearchRules.uniqueNames(model.current?.artists ?? [])
+        let fallback = names.isEmpty
+            ? ArtistSearchRules.uniqueNames([keyword])
+            : names
+        guard let first = fallback.first else { return }
+        guard discoverRepository != nil else {
+            model.closePlayer()
+            onOpenArtist(first)
+            return
+        }
+        artistPrompt = PlayerArtistPrompt(names: fallback)
+    }
+
+    /// 弹层关掉后再做搜索兜底（避免在弹层还在时被 dismiss 动画抢走导航）。
+    private func finishArtistSheet() {
+        guard let name = pendingArtistSearch else { return }
+        pendingArtistSearch = nil
         model.closePlayer()
-        onOpenArtist(keyword)
+        onOpenArtist(name)
     }
 
     private func retryResolve() {

@@ -121,6 +121,7 @@ struct LyricsList: View {
                                  line: line,
                                  isCurrent: index == model.currentLyricIndex,
                                  isFocused: isFocused(index),
+                                 isHighlighted: index == visualFocus,
                                  focusDistance: visualFocus.map {
                                      min(abs(index - $0), PlayerLayout.lyricFocusDistanceCap)
                                  } ?? PlayerLayout.lyricFocusDistanceCap,

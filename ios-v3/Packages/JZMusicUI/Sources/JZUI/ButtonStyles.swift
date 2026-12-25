@@ -34,6 +34,9 @@ private struct JZPressSurface<Content: View>: View {
     @State private var shown = false
     @State private var pressedAt = Date()
     @State private var releaseTask: Task<Void, Never>?
+    @State private var flashTask: Task<Void, Never>?
+    @State private var flashProgress: CGFloat = 0
+    @State private var flashAlpha: Double = 0
 
     init(isPressed: Bool, scale: CGFloat, dim: Double, @ViewBuilder content: () -> Content) {
         self.isPressed = isPressed
@@ -44,6 +47,15 @@ private struct JZPressSurface<Content: View>: View {
 
     var body: some View {
         content
+            // 透明底按钮/行：亮带垫在内容下方；不透明卡片：用内容自身透明度当遮罩叠在上方，
+            // 从而圆角/胶囊边缘都被裁在控件真实形状内。两种叠加互补，覆盖所有按钮/卡片。
+            .background { JZTapFlashBand(progress: flashProgress, alpha: flashAlpha) }
+            .overlay {
+                JZTapFlashBand(progress: flashProgress, alpha: flashAlpha)
+                    .mask(content)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .scaleEffect(!reduceMotion && shown ? scale : 1)
             .opacity(shown ? (reduceMotion ? min(dim, 0.7) : dim) : 1)
             .onAppear {
@@ -52,7 +64,7 @@ private struct JZPressSurface<Content: View>: View {
                     shown = true
                 }
             }
-            .onChange(of: isPressed) { _, pressed in
+            .onChange(of: isPressed) { old, pressed in
                 releaseTask?.cancel()
                 if pressed {
                     pressedAt = Date()
@@ -61,6 +73,7 @@ private struct JZPressSurface<Content: View>: View {
                         shown = true
                     }
                 } else {
+                    if old { triggerFlash() }
                     let elapsed = Date().timeIntervalSince(pressedAt)
                     let remain = PressTiming.holdAfterRelease(elapsed: elapsed)
                     releaseTask = Task { @MainActor in
@@ -76,6 +89,22 @@ private struct JZPressSurface<Content: View>: View {
                 }
             }
     }
+
+    /// 与收藏行同款：松手后亮带 52%→100%、停 0.20s、淡出 0.17s；Reduce Motion 只淡入淡出。
+    private func triggerFlash() {
+        flashTask?.cancel()
+        JZTapFlashDriver.begin(reduceMotion: reduceMotion,
+                               setProgress: { flashProgress = $0 },
+                               setAlpha: { flashAlpha = $0 })
+        let hold: UInt64 = reduceMotion
+            ? JZTapFlashDriver.reduceMotionHold
+            : UInt64(PressTiming.washSettled * 1_000_000_000)
+        flashTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: hold)
+            guard !Task.isCancelled else { return }
+            JZTapFlashDriver.fadeOut { flashAlpha = $0 }
+        }
+    }
 }
 
 // MARK: - 主按钮（既有；失败重试/下载确认/删除确认/保存位置 6 处使用）
@@ -85,17 +114,19 @@ public struct JZPrimaryButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Typography.body.weight(.semibold))
-            .foregroundStyle(Palette.onAccent)
-            .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
-            .background(Palette.accentFill)
-            .clipShape(Capsule())
-            .contentShape(Capsule())
-            .opacity(configuration.isPressed ? JZPrimaryButtonMetrics.pressedOpacity : 1)
-            .animation(.easeOut(duration: JZPrimaryButtonMetrics.pressAnimationTime),
-                       value: configuration.isPressed)
+        JZPressSurface(isPressed: configuration.isPressed, scale: 1, dim: 1) {
+            configuration.label
+                .font(Typography.body.weight(.semibold))
+                .foregroundStyle(Palette.onAccent)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .background(Palette.accentFill)
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+                .opacity(configuration.isPressed ? JZPrimaryButtonMetrics.pressedOpacity : 1)
+                .animation(.easeOut(duration: JZPrimaryButtonMetrics.pressAnimationTime),
+                           value: configuration.isPressed)
+        }
     }
 }
 
@@ -136,17 +167,19 @@ public struct JZDangerButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Typography.body.weight(.semibold))
-            .foregroundStyle(Color.white)
-            .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
-            .background(Palette.danger)
-            .clipShape(Capsule())
-            .contentShape(Capsule())
-            .opacity(configuration.isPressed ? JZPrimaryButtonMetrics.pressedOpacity : 1)
-            .animation(.easeOut(duration: JZPrimaryButtonMetrics.pressAnimationTime),
-                       value: configuration.isPressed)
+        JZPressSurface(isPressed: configuration.isPressed, scale: 1, dim: 1) {
+            configuration.label
+                .font(Typography.body.weight(.semibold))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .background(Palette.danger)
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+                .opacity(configuration.isPressed ? JZPrimaryButtonMetrics.pressedOpacity : 1)
+                .animation(.easeOut(duration: JZPrimaryButtonMetrics.pressAnimationTime),
+                           value: configuration.isPressed)
+        }
     }
 }
 

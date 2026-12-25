@@ -263,15 +263,33 @@ struct QueueSheet: View {
     }
 }
 
-/// 旧版 `QueuePlayingBars`：当前播放行左侧三根低柱（静态即可，颜色用主色）。
+/// 旧版 `QueuePlayingBars`：当前播放行左侧三根低柱，播放时错峰上下跳动（Reduce Motion 静态）。
 private struct QueuePlayingBars: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var animate = false
+    private let heights: [CGFloat] = [7, 13, 9]
+
     var body: some View {
-        HStack(alignment: .center, spacing: 2) {
-            Capsule().frame(width: 2, height: 6)
-            Capsule().frame(width: 2, height: 12)
-            Capsule().frame(width: 2, height: 8)
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(0..<3, id: \.self) { index in
+                Capsule()
+                    .fill(Palette.accent)
+                    .frame(width: 2.5, height: heights[index])
+                    .scaleEffect(y: reduceMotion ? 1 : (animate ? 1 : 0.45), anchor: .bottom)
+                    .animation(reduceMotion ? nil
+                               : .easeInOut(duration: MotionPolicies.queueBarDurationBase
+                                                + Double(index) * MotionPolicies.queueBarDurationStep)
+                                    .repeatForever(autoreverses: true)
+                                    .delay(Double(index) * MotionPolicies.queueBarDelayStep),
+                               value: animate)
+            }
         }
-        .foregroundStyle(Palette.accent)
+        .frame(width: 16, height: 14, alignment: .bottom)
+        .onAppear {
+            guard !reduceMotion else { return }
+            animate = true
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -289,9 +307,10 @@ private enum QueueMetrics {
     static let indexWidth: CGFloat = 20
     static let rowMinHeight: CGFloat = 56
     static let rowVerticalInset: CGFloat = 6
-    static let rowHorizontalInset: CGFloat = 8
+    static let rowHorizontalInset: CGFloat = 16
     static let rowSpacing: CGFloat = 4
-    static let listHorizontalInset: CGFloat = 8
+    /// 行亮带必须铺满整行到屏幕边（与收藏页 SongRow 一致），列表不再留 8pt 外边距。
+    static let listHorizontalInset: CGFloat = 0
     static let titleSpacing: CGFloat = 3
     static let badgeVerticalInset: CGFloat = 3
     static let badgeFillOpacity: Double = 0.14

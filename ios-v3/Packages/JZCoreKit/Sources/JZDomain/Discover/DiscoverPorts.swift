@@ -9,6 +9,8 @@ public protocol KuwoDiscoverSourcing: Sendable {
     func playlistDetail(id: String, limit: Int) async -> Result<KuwoPlaylistDetail, AppFailure>
     func artists(category: Int, prefix: String, page: Int) async -> Result<ArtistPage, AppFailure>
     func artistSongs(artistID: String, page: Int) async -> Result<ArtistSongPage, AppFailure>
+    /// 歌手搜索（与歌手大全同源；T6 歌手大全模糊搜索、T4 播放页歌手查找共用）。
+    func artistSearch(keyword: String, limit: Int) async -> Result<[ArtistSummary], AppFailure>
 }
 
 /// 网易 / Banner 发现数据源（S2）。
@@ -17,8 +19,8 @@ public protocol NeteaseDiscoverSourcing: Sendable {
     func banners() async -> Result<[BannerItem], AppFailure>
     /// 网易热歌榜（`id=3778678`，v3 失败/空回退 v1；≤100 首官方原序）。
     func neteaseHotChart(limit: Int) async -> Result<NeteaseChartPage, AppFailure>
-    /// 网易歌单列表（`/api/playlist/list`，广场网易来源与首页子行共用）。
-    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure>
+    /// 网易歌单列表（`/api/playlist/list`，广场网易来源与首页子行共用）；offset 分页，total 来自接口。
+    func neteasePlaylists(limit: Int, offset: Int) async -> Result<PlaylistSquarePage, AppFailure>
     /// 网易歌单详情（`playlist/detail`，v3→v1 回退；≤100 首）。
     func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure>
 }
@@ -74,12 +76,14 @@ public protocol DiscoverRepositoryProtocol: Sendable {
     func loadPlaylistDetail(id: String, force: Bool) async -> Result<KuwoPlaylistDetail, AppFailure>
     func loadArtistDirectory(category: Int, prefix: String, page: Int, force: Bool) async -> Result<ArtistPage, AppFailure>
     func loadArtistSongs(artistID: String, page: Int, force: Bool) async -> Result<ArtistSongPage, AppFailure>
+    /// 歌手搜索（不落日缓存；歌手大全搜索与播放页歌手查找共用）。
+    func loadArtistSearch(keyword: String) async -> Result<[ArtistSummary], AppFailure>
     func loadChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure>
     func loadLatestSongs(force: Bool) async -> Result<[DiscoverRelease], AppFailure>
     // S2 网易 / B 站 / 子行
     /// 网易热歌整页：与首页模块共用 `section-neteaseHot`（100 首日缓存）。
     func loadNeteaseChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure>
-    /// 网易歌单广场（来源=网易，仅 p1；与首页网易歌单子行共用 `square-netease-p1` 日缓存）。
+    /// 网易歌单广场（来源=网易，分页；与首页网易歌单子行共用 p1 日缓存）。
     func loadNeteasePlaylistSquare(page: Int, force: Bool) async -> Result<PlaylistSquarePage, AppFailure>
     /// 网易歌单详情（`netease-playlist-<id>` 日缓存；≤100 首）。
     func loadNeteasePlaylistDetail(id: String, force: Bool) async -> Result<PlaylistDetail, AppFailure>

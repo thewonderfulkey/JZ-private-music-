@@ -12,7 +12,6 @@ final class SettingsUITests: XCTestCase {
         ("settings.section.appearance", "外观"),
         ("settings.section.play", "播放"),
         ("settings.section.storage", "存储"),
-        ("settings.section.playlist", "歌单"),
         ("settings.section.heartbeat", "心动模式"),
         ("settings.section.lyrics", "歌词"),
         ("settings.section.playbackCache", "播放缓存"),

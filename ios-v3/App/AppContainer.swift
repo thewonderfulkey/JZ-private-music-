@@ -8,17 +8,33 @@ import JZPlatform
 import JZAudio
 
 enum DemoMode {
-    static let tracks: [DisplayedTrack] = [
-        DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-1"),
-                       title: "晴天", artists: ["周杰伦"], album: "叶惠美",
-                       duration: 269, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
-        DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-2"),
-                       title: "稻香", artists: ["周杰伦"], album: "魔杰座",
-                       duration: 223, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
-        DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-3"),
-                       title: "七里香", artists: ["周杰伦"], album: "七里香",
-                       duration: 299, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
-    ]
+    /// M8-10 T4：`JZ_DEMO_MULTI_ARTIST=1`（仅 DEBUG UI 测试缝）把首曲改成双歌手，验证多歌手 chooser +
+    /// 未收录歌手搜索兜底；默认队列与既有用例不变。
+    static let tracks: [DisplayedTrack] = {
+        var tracks = [
+            DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-1"),
+                           title: "晴天", artists: ["周杰伦"], album: "叶惠美",
+                           duration: 269, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
+            DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-2"),
+                           title: "稻香", artists: ["周杰伦"], album: "魔杰座",
+                           duration: 223, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
+            DisplayedTrack(id: TrackID(platform: MusicPlatform.qq.rawValue, raw: "demo-3"),
+                           title: "七里香", artists: ["周杰伦"], album: "七里香",
+                           duration: 299, coverURL: nil, platform: .qq), // gate-g01-ok 演示数据
+        ]
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["JZ_DEMO_MULTI_ARTIST"] == "1", !tracks.isEmpty {
+            tracks[0] = DisplayedTrack(id: tracks[0].id,
+                                       title: tracks[0].title,
+                                       artists: ["周杰伦", "方文山"],
+                                       album: tracks[0].album,
+                                       duration: tracks[0].duration,
+                                       coverURL: tracks[0].coverURL,
+                                       platform: tracks[0].platform)
+        }
+        #endif
+        return tracks
+    }()
 }
 
 @MainActor

@@ -36,6 +36,22 @@ final class SleepUITests: XCTestCase {
         super.tearDown()
     }
 
+    // MARK: - 1. 侧栏入口（M8-10 T10：导入歌单 + 助眠）+ 无占位
+
+    func testSidebarImportEntryOpensImportPlaylistScreen() {
+        launch()
+        let sidebarButton = app.buttons["discover.sidebar.button"]
+        XCTAssertTrue(sidebarButton.waitForExistence(timeout: 12), "发现页没有侧栏按钮")
+        sidebarButton.tap()
+        let importEntry = app.buttons["sidebar.playlistImport.entry"]
+        XCTAssertTrue(importEntry.waitForExistence(timeout: 8), "侧栏没有导入歌单入口")
+        importEntry.tap()
+        XCTAssertTrue(element("screen.playlistImport").waitForExistence(timeout: 12),
+                      "侧栏导入歌单入口没有打开导入页 screen.playlistImport")
+        XCTAssertFalse(element("sidebar.panel").exists, "点导入歌单后侧栏应收起")
+        attachScreen("发现-侧栏导入歌单")
+    }
+
     // MARK: - 1. 侧栏唯一入口 + 无占位（S3-1；FR-SLEEP-001 / FR-APP-010；12-21 口径）
 
     func testSidebarEntryOpensSleepWithoutPlaceholder() {
@@ -64,9 +80,13 @@ final class SleepUITests: XCTestCase {
         for forbidden in ["更多入口", "敬请期待", "即将上线", "陆续搬进来"] {
             XCTAssertFalse(hasText(containing: forbidden), "侧栏出现占位文案「\(forbidden)」")
         }
+        // M8-10 T10：侧栏新增「导入歌单」入口（与助眠并列；设置页不再提供导入）。
+        let importEntry = app.buttons["sidebar.playlistImport.entry"]
+        XCTAssertTrue(importEntry.waitForExistence(timeout: 6), "侧栏没有导入歌单入口 sidebar.playlistImport.entry")
+        XCTAssertTrue(importEntry.label.contains("导入歌单"), "导入入口标题不对：\(importEntry.label)")
         let entries = app.buttons.matching(NSPredicate(
             format: "identifier BEGINSWITH %@ AND identifier ENDSWITH %@", "sidebar.", ".entry"))
-        XCTAssertEqual(entries.count, 1, "侧栏应只有 1 个入口（sidebar.*.entry），实际 \(entries.count)")
+        XCTAssertEqual(entries.count, 2, "侧栏应有 2 个入口（导入歌单/助眠），实际 \(entries.count)")
         attachScreen("助眠-侧栏")
 
         // 点遮罩右侧关闭（元素相对坐标，落在面板 300pt 之外）。

@@ -33,6 +33,10 @@ public enum Radius {
 public enum Typography {
     /// 页面大标题（旧版 34pt 粗体：发现/收藏/下载/识曲/设置/关于）。
     public static let pageTitle = Font.largeTitle.weight(.bold)
+    /// 发现页主标题（M8-10 T11：衬线宋体感 38pt，替代系统 sans 大字；墨色 + 朱砂短线）。
+    public static let discoverTitle = Font.system(size: 38, weight: .bold, design: .serif)
+    /// 发现页标题下的英文眉题（小号等宽 + 宽字距）。
+    public static let discoverEyebrow = Font.system(size: 10, weight: .semibold, design: .monospaced)
     /// 弹层/卡片标题（22pt 半粗；保留旧语义名给既有点位）。
     public static let title = Font.title2.weight(.semibold)
     /// 区块标题（旧版 20pt 半粗）。
@@ -89,6 +93,7 @@ public enum Palette {
     /// 开屏两色固定浅色（与 LaunchScreen 纸底同色；开屏期间强制浅色）。
     /// 开屏/启动纸底固定浅色：从 `AppearanceTheme.light.background` 派生（不再手抄一份纸色）。
     public static let splashPaper = fixedColor(AppearanceTheme.light.background)
+    /// 浅色纸底（M8-10）：比旧版 #FAF8F3 更暖、更沉的米纸色；开屏/浅色页面同源。
     public static let splashInk = Color(uiColor: UIColor(red: 0.110, green: 0.106, blue: 0.098, alpha: 1))
 }
 

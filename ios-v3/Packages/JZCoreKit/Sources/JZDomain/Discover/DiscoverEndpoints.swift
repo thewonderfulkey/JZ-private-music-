@@ -86,12 +86,30 @@ public enum DiscoverEndpoints {
         ])
     }
 
+    /// 酷我歌手搜索（老歌手档案接口；`ft=artist`，返回 ABS 列表，含 ARTISTID/ARTIST/AARTIST/PICPATH）。
+    /// 歌手大全模糊搜索与播放页歌手查找共用；`limit` 上限 `DiscoverLimits.artistSearchLimit`。
+    public static func kuwoArtistSearch(keyword: String, limit: Int = DiscoverLimits.artistSearchLimit) -> URL? {
+        make("https://search.kuwo.cn/r.s", [
+            ("client", "kt"),
+            ("all", keyword),
+            ("pn", "0"),
+            ("rn", String(clamp(limit, upper: DiscoverLimits.artistSearchLimit))),
+            ("uid", "0"),
+            ("ver", "kwplayer_ar_9.2.2.1"),
+            ("vipver", "1"),
+            ("ft", "artist"),
+            ("newver", "1"),
+            ("encoding", "utf8"),
+            ("rformat", "json"),
+        ])
+    }
+
     /// 网易歌单/榜单详情旧接口回退（v1：`/api/playlist/detail?id=`；v3 失败/空时才用）。
     public static func neteasePlaylistDetailLegacy(id: String) -> URL? {
         make("https://music.163.com/api/playlist/detail", [("id", id)])
     }
 
-    /// 网易歌单列表（`/api/playlist/list?cat=全部&limit=30&offset=0`；广场网易来源与首页子行共用）。
+    /// 网易歌单列表（`/api/playlist/list?cat=全部&limit=100&offset=0`；广场网易来源与首页子行共用）。
     public static func neteasePlaylistList(limit: Int = DiscoverLimits.neteasePlaylistLimit,
                                            offset: Int = 0) -> URL? {
         make("https://music.163.com/api/playlist/list", [

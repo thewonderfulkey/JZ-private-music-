@@ -97,11 +97,14 @@ public struct RootShellView: View {
                 JZTabBar(items: AppTab.barItems, selection: tabSelection,
                          badgeCount: downloads.activeCount)
             }
-            SidebarOverlay(isOpen: sidebarBinding) {
-                model.openSleepFromSidebar()
-            }
+            SidebarOverlay(isOpen: sidebarBinding,
+                           importedPlaylistCount: playlistImport.summaries.count,
+                           onImportPlaylist: { model.openPlaylistImportFromSidebar() },
+                           onSleep: { model.openSleepFromSidebar() })
         }
         .background(Palette.background.ignoresSafeArea())
+        // M8-10 T5：点键盘外自动收起（窗口级手势，不吞点击；输入框/键盘本身不触发）。
+        .jzKeyboardDismissOnTapOutside()
         // 根层主色（旧版 RootTabView `.tint(vermilion)`）：所有页面/系统控件统一朱砂。
         .tint(Palette.accent)
         // 根层按压反馈（旧版 RootTabView `.buttonStyle(.press)`）：显式 `.plain` / 自定义 ButtonStyle 不受影响。
@@ -118,6 +121,7 @@ public struct RootShellView: View {
         .preferredColorScheme(forceLight ? .light : settingsModel.appearance.colorScheme)
         .fullScreenCover(isPresented: $showsPlayer) {
             PlayerScreen(model: player, favorites: favorites, downloads: downloads,
+                         discoverRepository: discoverRepository,
                          onOpenArtist: openArtist)
                 .uiTuning(tuningStore)
         }
@@ -320,11 +324,14 @@ private extension RootShellView {
                            recent: recent,
                            repository: discoverRepository,
                            playlistImport: playlistImport,
-                           onOpenSidebar: { model.openSidebar() })
+                           onOpenSidebar: { model.openSidebar() },
+                           onOpenSearch: { model.openSearch(keyword: nil, scope: .all) })
                 .navigationDestination(for: DiscoverRoute.self) { route in
                     switch route {
                     case .sleep:
                         SleepScreen(model: sleepModel)
+                    case .playlistImport:
+                        ImportPlaylistScreen(model: playlistImport)
                     case .search(let keyword, let scope):
                         // 程序化搜索（Intent / 深链 / 播放页歌手）与搜索入口共用同一目的地：
                         // 带关键词时由 SearchScreen 的 `.task(id:)` 提交一次出结果；nil 为初始态。
@@ -396,7 +403,7 @@ private extension RootShellView {
     var settingsPage: some View {
         NavigationStack {
             SettingsScreen(model: settingsModel, diagnostics: diagnosticsModel,
-                           downloads: downloads, playlistImport: playlistImport)
+                           downloads: downloads)
         }
     }
 

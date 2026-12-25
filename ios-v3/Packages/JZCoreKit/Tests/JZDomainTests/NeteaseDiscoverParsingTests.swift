@@ -290,15 +290,22 @@ final class NeteaseDiscoverParsingTests: XCTestCase {
                       "creator/playCount 字段不存在 → 不伪造（哨兵空/0）")
     }
 
-    func testPlaylistListLimitCapsAt30AndRejectsBadPayloads() throws {
-        let rows = (1...31).map { index in
-            #"{"id":\#(index),"name":"歌单\#(index)","trackCount":10}"#
-        }.joined(separator: ",")
-        let body = json(#"{"code":200,"playlists":[\#(rows)]}"#)
+    func testPlaylistListLimitCapsAt100AndRejectsBadPayloads() throws {
+        let payload: [String: Any] = [
+            "code": 200,
+            "total": 150,
+            "playlists": (1...120).map { index in
+                ["id": index, "name": "歌单\(index)", "trackCount": 10] as [String: Any]
+            },
+        ]
+        let body = try JSONSerialization.data(withJSONObject: payload)
         let full = try success(NeteaseDiscoverParser.parsePlaylistList(body))
-        XCTAssertEqual(full.items.count, 30)
-        XCTAssertEqual(full.total, 30)
-        XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body, limit: 99)).items.count, 30)
+        XCTAssertEqual(full.items.count, 100)
+        XCTAssertEqual(full.total, 150)
+        XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body, limit: 99)).items.count, 99)
+        XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body, limit: 101)).items.count, 100)
+        XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body)).total, 150)
+        XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body, limit: 99)).total, 150)
         XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body, limit: 2)).items.count, 2)
         XCTAssertEqual(try success(NeteaseDiscoverParser.parsePlaylistList(body, limit: 0)).items.count, 1)
 
@@ -354,13 +361,21 @@ final class NeteaseDiscoverParsingTests: XCTestCase {
         let cl = try XCTUnwrap(components(list))
         XCTAssertEqual(cl.path, "/api/playlist/list")
         XCTAssertEqual(query(list)["cat"], "全部")
-        XCTAssertEqual(query(list)["limit"], "30")
+        XCTAssertEqual(query(list)["limit"], "100")
         XCTAssertEqual(query(list)["offset"], "0")
         XCTAssertTrue(list.absoluteString.contains("cat=%E5%85%A8%E9%83%A8"),
                       "cat=全部 必须按 %E5%85%A8%E9%83%A8 编码")
-        XCTAssertEqual(query(DiscoverEndpoints.neteasePlaylistList(limit: 99))["limit"], "30")
+        XCTAssertEqual(query(DiscoverEndpoints.neteasePlaylistList(limit: 150))["limit"], "100")
         XCTAssertEqual(query(DiscoverEndpoints.neteasePlaylistList(limit: 0))["limit"], "1")
         XCTAssertEqual(query(DiscoverEndpoints.neteasePlaylistList(offset: 3))["offset"], "3")
+
+        let artistSearch = try XCTUnwrap(DiscoverEndpoints.kuwoArtistSearch(keyword: "周杰伦"))
+        let ca = try XCTUnwrap(components(artistSearch))
+        XCTAssertEqual(ca.host, "search.kuwo.cn")
+        XCTAssertEqual(ca.path, "/r.s")
+        XCTAssertEqual(query(artistSearch)["ft"], "artist")
+        XCTAssertEqual(query(artistSearch)["all"], "周杰伦")
+        XCTAssertEqual(query(artistSearch)["rn"], "24")
 
         let home = try XCTUnwrap(DiscoverEndpoints.neteaseHomepage())
         let ch = try XCTUnwrap(components(home))

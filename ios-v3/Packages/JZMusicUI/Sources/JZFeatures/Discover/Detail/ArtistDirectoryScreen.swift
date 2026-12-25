@@ -3,12 +3,14 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 歌手大全整页（S1-11）：7 分类 chips + 热门/A–Z 字母条（真实传 category/prefix，切筛选重置分页）
-/// + 三列头像墙（88 头像 + 名字 + 粉丝）+ 30/页自动加载；点歌手 → `ArtistDetailScreen(artist:...)`；
-/// 下拉刷新；失败/空态 + 重试；到底 `DiscoverCopy.artistsEnd`；不造假筛选/无搜索歌手占位。
+/// 歌手大全整页（S1-11 + M8-10 T6）：顶部模糊搜索框（名字/别名/拼音片段，仓库统一评分）+ 7 分类 chips
+/// + 热门/A–Z 字母条（真实传 category/prefix，切筛选重置分页）+ 三列头像墙（88 头像 + 名字 + 粉丝）
+/// + 30/页自动加载；点歌手 → `ArtistDetailScreen(artist:...)`；搜索空/失败/加载三态；下拉刷新；
+/// 失败/空态 + 重试；到底 `DiscoverCopy.artistsEnd`；清空搜索恢复分类/字母列表。
 @MainActor
 public struct ArtistDirectoryScreen: View {
     @State private var model: ArtistDirectoryModel
+    @State private var searchText = ""
     private let repository: any DiscoverRepositoryProtocol
     private let player: PlayerModel
     private let favorites: FavoriteModel
@@ -51,9 +53,12 @@ public struct ArtistDirectoryScreen: View {
                     .lineLimit(1)
                     .accessibilityIdentifier("discover.list.count")
             }
-            categoryChips
-            letterChips
-            if let notice = model.notice {
+            searchField
+            if !model.isSearching {
+                categoryChips
+                letterChips
+            }
+            if let notice = model.notice, !model.isSearching {
                 DiscoverListNoticeRow(message: notice, showsRetry: true) {
                     Task { await model.refresh() }
                 }
@@ -62,6 +67,47 @@ public struct ArtistDirectoryScreen: View {
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
         .background(Palette.background)
+    }
+
+    // MARK: - M8-10 T6 模糊搜索框
+
+    private var searchField: some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            TextField(DiscoverCopy.artistSearchPlaceholder, text: $searchText)
+                .font(Typography.body)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onChange(of: searchText) { _, value in
+                    model.search(value)
+                }
+                .accessibilityIdentifier("discover.artists.search")
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                    model.clearSearch()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Palette.secondaryText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.jzPress)
+                .accessibilityLabel("清空搜索")
+                .accessibilityIdentifier("discover.artists.search.clear")
+            }
+        }
+        .padding(.horizontal, Spacing.m)
+        .frame(minHeight: 44)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.row)
+                .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5)
+        }
     }
 
     private var categoryChips: some View {
@@ -108,14 +154,31 @@ public struct ArtistDirectoryScreen: View {
     }
 
     /// 加载/失败时只写真实来源；拿到结果后只写真实总数（不写「按粉丝排序」，D8）。
+    /// 搜索态显示搜索命中数（空结果交给内容区空态）。
     private var metaText: String {
-        model.hasLoaded ? DiscoverCopy.artistCount(model.total) : DiscoverCopy.artistsSource
+        if model.isSearching {
+            switch model.searchPhase {
+            case .loading: return "正在找…"
+            case .ready: return DiscoverCopy.artistSearchCount(model.searchResults.count)
+            case .empty, .failed: return DiscoverCopy.artistsTitle
+            }
+        }
+        return model.hasLoaded ? DiscoverCopy.artistCount(model.total) : DiscoverCopy.artistsSource
     }
 
-    // MARK: - 内容：骨架 / 失败 / 空态 / 3 列头像墙
+    // MARK: - 内容：搜索态 / 骨架 / 失败 / 空态 / 3 列头像墙
 
     @ViewBuilder
     private var content: some View {
+        if model.isSearching {
+            searchContent
+        } else {
+            directoryContent
+        }
+    }
+
+    @ViewBuilder
+    private var directoryContent: some View {
         switch model.phase {
         case .loading:
             ScrollView {
@@ -133,6 +196,73 @@ public struct ArtistDirectoryScreen: View {
         case .ready:
             grid
         }
+    }
+
+    @ViewBuilder
+    private var searchContent: some View {
+        switch model.searchPhase {
+        case .loading:
+            ScrollView {
+                DiscoverGridSkeleton(style: .avatar)
+            }
+            .background(Palette.background)
+        case .failed(let failure):
+            DiscoverListFailureView(reason: FailureCopy.message(for: failure),
+                                    identifierPrefix: "discover.artists.search") {
+                model.retrySearch()
+            }
+        case .empty:
+            searchEmpty
+        case .ready:
+            searchGrid
+        }
+    }
+
+    private var searchEmpty: some View {
+        VStack(spacing: Spacing.m) {
+            Image(systemName: "person.crop.circle.badge.questionmark")
+                .font(Typography.largeSymbol)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(DiscoverCopy.artistSearchEmpty)
+                .font(Typography.body)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("discover.artists.search.empty")
+            Text(DiscoverCopy.artistSearchHint)
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Spacing.l)
+            Button {
+                searchText = ""
+                model.clearSearch()
+            } label: {
+                Text("清空搜索")
+                    .font(Typography.body.weight(.semibold))
+                    .foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, Spacing.l)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(Palette.accentFill))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.jzPress)
+            .accessibilityIdentifier("discover.artists.search.empty.clear")
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var searchGrid: some View {
+        ScrollView {
+            LazyVGrid(columns: DiscoverGridLayout.columns, spacing: Spacing.m) {
+                ForEach(model.searchResults) { artist in
+                    artistLink(artist, identifier: "discover.artists.search.card")
+                }
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+        }
+        .background(Palette.background)
     }
 
     private var grid: some View {
@@ -157,7 +287,8 @@ public struct ArtistDirectoryScreen: View {
         .padding(.horizontal, Spacing.l)
     }
 
-    private func artistLink(_ artist: ArtistSummary) -> some View {
+    private func artistLink(_ artist: ArtistSummary,
+                            identifier: String = "discover.artists.card") -> some View {
         NavigationLink {
             ArtistDetailScreen(artist: artist,
                                repository: repository,
@@ -168,7 +299,7 @@ public struct ArtistDirectoryScreen: View {
         }
         .buttonStyle(.jzPress)
         .accessibilityLabel(ArtistDirectoryCard.accessibilityLabel(for: artist))
-        .accessibilityIdentifier("discover.artists.card")
+        .accessibilityIdentifier(identifier)
     }
 
     private var footer: some View {

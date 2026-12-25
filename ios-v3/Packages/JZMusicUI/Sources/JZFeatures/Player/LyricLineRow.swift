@@ -19,6 +19,8 @@ struct LyricLineRow: View {
     let line: LyricLine
     let isCurrent: Bool
     let isFocused: Bool
+    /// 视觉焦点行（自动跟随=当前播放行；手动滚动=居中行）：白色半透明底常显，不等停稳。
+    let isHighlighted: Bool
     /// 离视觉焦点行的距离（0=焦点，已按上限截断）；当前播放行保持自身样式，不参与邻行缩放。
     let focusDistance: Int
     let lineCount: Int
@@ -85,9 +87,10 @@ struct LyricLineRow: View {
                 .padding(.horizontal, Spacing.s)
                 .padding(.vertical, Spacing.xs)
                 .background {
-                    if isFocused {
+                    if isHighlighted {
                         RoundedRectangle(cornerRadius: Radius.row)
-                            .fill(Color.white.opacity(PlayerLayout.lyricPillFillOpacity))
+                            .fill(Color.white.opacity(PlayerLayout.lyricHighlightFillOpacity))
+                            .animation(rowAnimation, value: isHighlighted)
                     }
                 }
                 .contentShape(Rectangle())

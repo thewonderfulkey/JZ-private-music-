@@ -117,6 +117,17 @@ public struct KuwoDiscoverAdapter: KuwoDiscoverSourcing {
             label: "kuwo-artist-songs",
             parse: KuwoArtistParser.parseSongs)
     }
+
+    public func artistSearch(keyword: String, limit: Int) async -> Result<[ArtistSummary], AppFailure> {
+        let query = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return .failure(.unknown("kuwo-artist-search-empty")) }
+        return await DiscoverAdapterRunner.fetch(
+            DiscoverEndpoints.kuwoArtistSearch(keyword: query, limit: limit),
+            headers: DiscoverHTTP.kuwoHeaders(),
+            transport: transport,
+            label: "kuwo-artist-search",
+            parse: KuwoArtistParser.parseSearchProfiles)
+    }
 }
 
 /// 组合发现数据源：把酷我/网易/B 站三个适配器聚合成仓库需要的 `DiscoverRemoteSourcing`。
@@ -159,6 +170,10 @@ private struct CombinedDiscoverSource: DiscoverRemoteSourcing {
         await kuwo.artistSongs(artistID: artistID, page: page)
     }
 
+    func artistSearch(keyword: String, limit: Int) async -> Result<[ArtistSummary], AppFailure> {
+        await kuwo.artistSearch(keyword: keyword, limit: limit)
+    }
+
     // MARK: 网易 / Banner
 
     func banners() async -> Result<[BannerItem], AppFailure> {
@@ -169,8 +184,8 @@ private struct CombinedDiscoverSource: DiscoverRemoteSourcing {
         await netease.neteaseHotChart(limit: limit)
     }
 
-    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
-        await netease.neteasePlaylists(limit: limit)
+    func neteasePlaylists(limit: Int, offset: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        await netease.neteasePlaylists(limit: limit, offset: offset)
     }
 
     func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure> {

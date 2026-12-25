@@ -152,9 +152,9 @@ final class SystemSurfaceUITests: XCTestCase {
     // MARK: - 7. 分享收口：播放页更多菜单分享入口存在且不崩（K13 / S1-6）
 
 
-    // MARK: - 8. 播放页「查看歌手」→ 搜索页已填词并出结果（FR-SRCH-014 / K15 / S1-11）
+    // MARK: - 8. 播放页「查看歌手」→ 底部歌手歌曲弹层（M8-10 T4；查不到才回搜索）
 
-    func testOpenArtistOpensSearchWithResults() {
+    func testOpenArtistOpensArtistSongSheet() {
         app = launchApp()
         openPlayer(expectedTitle: "晴天")
         let more = app.buttons["player.more"]
@@ -166,20 +166,43 @@ final class SystemSurfaceUITests: XCTestCase {
         XCTAssertTrue(artist.isEnabled, "演示当前曲「晴天」应有歌手可查（sheet.more.artist 被禁用）")
         artist.tap()
 
-        // 点「查看歌手」→ 关播放页 → 切发现 Tab → 搜索页已填歌手词并出结果（与 Intent 共用 openSearch）。
+        let sheet = element("player.artist.sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15),
+                      "点查看歌手后没有弹出底部歌手弹层（player.artist.sheet）")
+        let title = element("player.artist.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "歌手弹层没有显示歌手名")
+        XCTAssertTrue(waitUntil(timeout: 10) { title.label == "周杰伦" },
+                      "歌手弹层标题应为周杰伦，实际：\(title.label)")
+        XCTAssertTrue(app.buttons["player.artist.row"].firstMatch.waitForExistence(timeout: 15),
+                      "歌手弹层没有歌曲行")
+        XCTAssertFalse(app.textFields["search.field"].exists, "已收录歌手应走底部弹层，不应直接跳搜索页")
+        attachScreen("播放页-歌手歌曲弹层")
+    }
+
+    func testMultiArtistChooserMissingFallsBackToSearch() {
+        app = launchApp(extra: ["JZ_DEMO_MULTI_ARTIST": "1"])
+        openPlayer(expectedTitle: "晴天")
+        let artist = app.buttons["player.artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 10), "播放页没有歌手按钮 player.artist")
+        artist.tap()
+        let chooserTitle = element("player.artist.chooser.title")
+        XCTAssertTrue(chooserTitle.waitForExistence(timeout: 15), "多歌手没有弹出选择页 player.artist.chooser.title")
+        let second = app.buttons["player.artist.choice.1"]
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "选择页没有第二位歌手行")
+        XCTAssertTrue(waitUntil(timeout: 10) { second.label.contains("未收录") },
+                      "第二位歌手解析完成后应标未收录，实际：\(second.label)")
+        second.tap()
+
+        // 方文山不在演示歌手库里 → 关闭弹层/播放页，走现有搜索兜底（范围歌手）。
         let field = app.textFields["search.field"]
-        XCTAssertTrue(field.waitForExistence(timeout: 15),
-                      "点查看歌手后没有进搜索页（search.field 不存在）")
-        XCTAssertTrue(waitUntil(timeout: 8) { (field.value as? String) == "周杰伦" },
-                      "搜索页没有填入歌手关键词「周杰伦」，实际：\(String(describing: field.value))")
-        XCTAssertTrue(app.buttons["search.result.row"].firstMatch.waitForExistence(timeout: 15),
-                      "歌手搜索没有出结果行")
-        XCTAssertTrue(waitUntil(timeout: 10) { !app.buttons["player.close"].exists },
-                      "点查看歌手后应关掉播放页（player.close 仍存在）")
+        XCTAssertTrue(field.waitForExistence(timeout: 15), "未收录歌手应回退搜索页")
+        XCTAssertTrue(waitUntil(timeout: 8) { (field.value as? String) == "方文山" },
+                      "搜索页应填入方文山，实际：\(String(describing: field.value))")
         XCTAssertTrue(waitUntil(timeout: 10) { scopeSelected("歌手") },
                       "搜索范围没有选中「歌手」（search.scope）")
-        XCTAssertFalse(element("screen.favorites").exists, "查看歌手不应停在收藏页")
-        attachScreen("系统面-歌手搜索")
+        XCTAssertTrue(waitUntil(timeout: 10) { !app.buttons["player.close"].exists },
+                      "搜索兜底时应关掉播放页")
+        attachScreen("播放页-多歌手选择-未收录搜索兜底")
     }
 
     // MARK: - 启动 / 元素 / 等待

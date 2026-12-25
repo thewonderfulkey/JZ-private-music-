@@ -5,6 +5,8 @@ import JZCore
 /// M8-S1：增程序化搜索目的地 `.search(keyword:scope:)`，Intent/深链/播放页歌手共用）。
 public enum DiscoverRoute: Hashable, Sendable {
     case sleep
+    /// 导入歌单（M8-10 T10：入口从设置移到发现页侧边栏；仍使用同一个 ImportPlaylistScreen/Model）。
+    case playlistImport
     case search(keyword: String?, scope: SearchScope)
 }
 
@@ -70,6 +72,19 @@ public final class RootViewModel {
         openSleep()
     }
 
+    /// 导入歌单路由写入（M8-10 T10；幂等，不重复压栈）。
+    private func openPlaylistImport() {
+        guard !discoverPath.contains(.playlistImport) else { return }
+        discoverPath.append(.playlistImport)
+    }
+
+    /// 侧栏唯一入口：收起抽屉、切到发现页并推入导入歌单页（设置页不再保留导入入口）。
+    public func openPlaylistImportFromSidebar() {
+        showsSidebar = false
+        selectedTab = .discover
+        openPlaylistImport()
+    }
+
     /// 程序化搜索唯一入口（FR-SRCH-014 / Intent「搜索歌曲」/ 深链 search）：
     /// 切发现页、落搜索范围与关键词（`nil` = 搜索页初始态）、过滤旧 `.search` 后只压一条
     /// `.search(keyword:scope:)`（不重复压栈；助眠等其它元素保留）。出结果由 `SearchScreen` 的
@@ -80,7 +95,7 @@ public final class RootViewModel {
         discoverPath.removeAll { route in
             switch route {
             case .search: return true
-            case .sleep: return false
+            case .sleep, .playlistImport: return false
             }
         }
         discoverPath.append(.search(keyword: keyword, scope: scope))

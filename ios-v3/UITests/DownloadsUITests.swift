@@ -34,6 +34,37 @@ final class DownloadsUITests: XCTestCase {
         }
     }
 
+    // MARK: - M8-10 T12：歌手筛选入口 + 可搜索弹层
+
+    func testArtistFilterOpensSearchablePickerAndAppliesArtist() {
+        openDownloads()
+        let filter = app.buttons["downloads.artistFilter"]
+        XCTAssertTrue(filter.waitForExistence(timeout: 10), "下载页没有歌手筛选入口")
+        filter.tap()
+        XCTAssertTrue(element("downloads.artistPicker").waitForExistence(timeout: 10),
+                      "点歌手筛选入口没有打开弹层")
+        XCTAssertTrue(app.buttons["downloads.artist.all"].waitForExistence(timeout: 8),
+                      "弹层里「全部歌手」没有置顶显示")
+        let search = app.textFields["downloads.artistPicker.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 8), "歌手弹层没有搜索框")
+        search.tap()
+        search.typeText("beat")
+        let beatles = app.buttons["downloads.artist.The Beatles"]
+        XCTAssertTrue(beatles.waitForExistence(timeout: 8), "搜索 beat 没有筛出 The Beatles")
+        XCTAssertFalse(app.buttons["downloads.artist.周杰伦"].exists,
+                       "搜索 beat 不应残留周杰伦")
+        beatles.tap()
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.app.buttons["downloads.artistFilter"].label.contains("The Beatles")
+        }, "选中 The Beatles 后筛选入口没有更新")
+        let clear = app.buttons["downloads.artistClear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "选中歌手后没有清除筛选按钮")
+        clear.tap()
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.app.buttons["downloads.artistFilter"].label.contains("全部歌手")
+        }, "清除后筛选入口没有恢复全部歌手")
+    }
+
     // MARK: - 系统大标题「下载」+ 96 渐变头图「我的下载」+ 摘要 + 歌手胶囊
 
 

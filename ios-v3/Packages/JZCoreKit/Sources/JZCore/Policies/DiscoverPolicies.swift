@@ -241,8 +241,11 @@ public enum DiscoverLimits {
     public static let artistModule = 12
     public static let artistSongsPageSize = 50
     public static let recentModuleCards = 8
-    public static let neteasePlaylistLimit = 30
+    /// 网易 `playlist/list` 单页上限（实测 100；接口 total 可到数百，广场按 offset 翻页）。
+    public static let neteasePlaylistLimit = 100
     public static let neteasePlaylistModuleCards = 8
+    /// 歌手搜索一次最多返回/保留的档案数（旧版 `searchLimit = 24`；模糊评分后截断）。
+    public static let artistSearchLimit = 24
     public static let playlistDetailPage = 100
     public static let bilibiliModule = 21
     public static let bilibiliDefaultPageSize = 30
@@ -395,6 +398,16 @@ public enum DiscoverCopy {
         "\(total) 位 · \(artistsSource)"
     }
 
+    // MARK: - M8-10 T6 歌手大全模糊搜索
+
+    public static let artistSearchPlaceholder = "搜歌手名、别名或拼音"
+    public static let artistSearchEmpty = "没找到这位歌手"
+    public static let artistSearchHint = "试试全名、别名或拼音（如 jay）；也可以清空后用分类 / 字母找"
+
+    public static func artistSearchCount(_ count: Int) -> String {
+        "找到 \(count) 位歌手"
+    }
+
     public static func recentCount(_ count: Int) -> String {
         "\(count) 首"
     }
@@ -507,9 +520,16 @@ public enum DiscoverCopy {
         "\(count) 张 · \(neteaseSquareMetaSuffix)"
     }
 
-    /// 网易来源歌单广场底部：无 total/不分页 → 只声明「已显示 N 张」，不声称「没有更多了」。
+    /// 网易来源歌单广场底部（还有下一页）：已显示 / 接口真实 total；不写「已显示 N 张」制造“只有 N 张”的误会。
+    public static func squareNeteaseProgress(shown: Int, total: Int) -> String {
+        let safeShown = max(0, shown)
+        let safeTotal = max(safeShown, total)
+        return "已显示 \(safeShown) / \(safeTotal) 张 · \(neteaseSquareMetaSuffix)"
+    }
+
+    /// 网易来源歌单广场到底：声明已全部显示（total 来自接口，不再固定 30）。
     public static func squareNeteaseShown(_ count: Int) -> String {
-        "已显示 \(count) 张 · \(neteaseSquareMetaSuffix)"
+        "已显示全部 \(count) 张 · \(neteaseSquareMetaSuffix)"
     }
 
     /// Banner 页码朗读：`第 2 张，共 3 张`（VoiceOver/UI 用例读数）。

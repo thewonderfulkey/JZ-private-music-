@@ -27,6 +27,48 @@ final class SearchFocusUITests: XCTestCase {
         }
     }
 
+    // MARK: - M8-10 T13/T14：重进清旧词 + 自动弹键盘
+
+    func testReentryClearsPreviousQueryAndAutoFocusesKeyboard() {
+        openSearch()
+        let field = searchField()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
+        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5),
+                      "从发现页搜索入口进入后没有自动弹出键盘")
+        field.typeText("demo")
+        XCTAssertEqual(field.value as? String, "demo")
+
+        // 返回发现页再进搜索：旧词/旧结果清空，且重新自动弹键盘。
+        let back = app.navigationBars["搜索"].buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "搜索页没有返回按钮")
+        back.tap()
+        let entry = app.buttons["search.entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), "返回发现页后没有搜索入口")
+        entry.tap()
+        let freshField = searchField()
+        XCTAssertTrue(freshField.waitForExistence(timeout: 10), "第二次进入没有搜索框")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            let value = freshField.value as? String ?? ""
+            return value != "demo" && (value.isEmpty || value == "搜歌名、歌手、专辑")
+        }, "重新进入搜索页仍保留上次关键词 demo（当前值：\(String(describing: freshField.value))）")
+        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 6),
+                      "重新进入搜索页没有自动弹出键盘")
+    }
+
+    // MARK: - M8-10 T5：点键盘外自动收起
+
+    func testTapOutsideKeyboardDismissesKeyboard() {
+        openSearch()
+        let field = searchField()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "没有搜索框")
+        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "搜索页没有自动弹出键盘")
+        let scope = app.buttons["search.scope.album"]
+        XCTAssertTrue(scope.waitForExistence(timeout: 5), "没有专辑范围胶囊")
+        scope.tap()
+        XCTAssertTrue(waitUntil(timeout: 5) { !app.keyboards.element.exists },
+                      "点击键盘外的范围胶囊后键盘没有自动收起")
+    }
+
     func testSubmitShowsStatusOrFailure() {
         openSearch()
         let field = searchField()

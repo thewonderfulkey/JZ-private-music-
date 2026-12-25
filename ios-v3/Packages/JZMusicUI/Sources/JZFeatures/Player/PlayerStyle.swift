@@ -49,6 +49,8 @@ enum PlayerLayout {
     static let lyricOffsetOpacity: Double = 0.55
     static let lyricPillTextOpacity: Double = 0.82
     static let lyricPillFillOpacity: Double = 0.10
+    /// 当前/焦点歌词行的常显白底（滚动跟随时也保持可见，参考网易云白色焦点条）。
+    static let lyricHighlightFillOpacity: Double = 0.14
     static let lyricPillStrokeOpacity: Double = 0.16
 
     // 进度条 / 拖动

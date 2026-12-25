@@ -20,6 +20,7 @@ public struct DownloadsScreen: View {
     @State private var asksDelete = false
     @State private var pickFolderAfterSheet = false
     @State private var showsImport = false
+    @State private var showsArtistPicker = false
     @State private var showsStorageAudit = false
     @State private var showsBatchWriteback = false
     @State private var editingTrack: DisplayedTrack?
@@ -123,6 +124,12 @@ public struct DownloadsScreen: View {
                     showsImport = false
                 }
             }
+        }
+        .sheet(isPresented: $showsArtistPicker) {
+            DownloadArtistPickerSheet(model: model)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Palette.background)
         }
         .sheet(isPresented: $showsStorageAudit) {
             if let library {
@@ -245,7 +252,8 @@ extension DownloadsScreen {
                     model: model,
                     onPlayAll: { onPlayAll(model.playableTracks) },
                     onShuffle: { onShuffle(model.playableTracks) },
-                    onSaveLocation: { showsSaveLocation = true }
+                    onSaveLocation: { showsSaveLocation = true },
+                    onArtistFilter: { showsArtistPicker = true }
                 )
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)

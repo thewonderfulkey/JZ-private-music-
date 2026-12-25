@@ -45,11 +45,11 @@ public enum AppearanceTheme {
     public static let minimumAccentContrast = 3.0
     public static let minimumOnAccentContrast = 4.5
 
-    /// 纸墨朱砂浅色令牌（旧版实际 + IOS-UI-DESIGN §3.1 / 需求 D-12 / NFR-UI-005）：
-    /// 纸 `#FAF8F3` / 浮纸 `#FFFDF8` / 朱砂 `#B03A2E` / 墨 `#2E2A24` / 弱字 `#746C60`。
-    /// 对比度（WCAG）：墨/纸 13.43、弱字/纸 4.88、朱砂/纸 5.67、白/朱砂 6.02（测试钉住 ≥4.5）。
+    /// 纸墨朱砂浅色令牌（M8-10 调深到米纸色 + 旧版 D-12 / NFR-UI-005）：
+    /// 纸 `#F4EFE5`（暖米色，降低亮白刺眼）/ 浮纸 `#FFFDF8` / 朱砂 `#B03A2E` / 墨 `#2E2A24` / 弱字 `#746C60`。
+    /// 对比度（WCAG）：墨/纸 12.43、弱字/纸 4.51、朱砂/纸 5.11、白/朱砂 6.02（测试钉住 ≥4.5）。
     public static let light = AppearancePalette(
-        background: AppearanceColor(red: 0.980, green: 0.973, blue: 0.953),
+        background: AppearanceColor(red: 0.957, green: 0.937, blue: 0.898),
         surface: AppearanceColor(red: 1.000, green: 0.992, blue: 0.973),
         primaryText: AppearanceColor(red: 0.180, green: 0.165, blue: 0.141),
         secondaryText: AppearanceColor(red: 0.455, green: 0.424, blue: 0.376),

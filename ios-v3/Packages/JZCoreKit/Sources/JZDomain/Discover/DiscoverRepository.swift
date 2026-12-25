@@ -177,6 +177,22 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
         return result
     }
 
+    /// 歌手搜索（与歌手大全同源，不写日缓存）：仓库统一做模糊排序/截断，视图不自己判相似度。
+    public func loadArtistSearch(keyword: String) async -> Result<[ArtistSummary], AppFailure> {
+        let query = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return .failure(.unknown("artist-search-empty")) }
+        let result = await source.artistSearch(keyword: query,
+                                               limit: DiscoverLimits.artistSearchLimit)
+        switch result {
+        case .failure(let failure):
+            return .failure(failure)
+        case .success(let items):
+            let ranked = DiscoverArtistSearchRank.rank(items, query: query,
+                                                       limit: DiscoverLimits.artistSearchLimit)
+            return .success(ranked)
+        }
+    }
+
     // MARK: - S2 网易 / B 站 / 子行
 
     /// 网易热歌整页：与首页模块共用 `section-neteaseHot`（100 首日缓存），模块取前 21。
@@ -191,20 +207,19 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
         }
     }
 
-    /// 网易歌单广场（来源=网易；仅 p1）：与首页网易歌单子行共用 `square-netease-p1.json` 日缓存/请求。
-    /// 网易接口无 total/分页 → `total = items.count`、`hasMore = false`；空 → 由解析器判 failure。
+    /// 网易歌单广场（来源=网易；分页）：`offset = (page - 1) × 100`，`total` 来自接口。
+    /// 与首页网易歌单子行共用 p1 日缓存（v2 文件名，旧 30 张缓存自动失效）；空 → 由解析器判 failure。
     public func loadNeteasePlaylistSquare(page: Int, force: Bool) async
         -> Result<PlaylistSquarePage, AppFailure> {
         let pageNumber = clampPage(page)
-        guard pageNumber == 1 else {
-            return .failure(.unknown("netease-square-page-unsupported"))
-        }
         let day = today()
         let key = DiscoverCacheKey.neteaseSquare(page: pageNumber)
         if !force, let envelope = codec.read(PlaylistSquarePage.self, key: key), envelope.day == day {
             return .success(envelope.payload)
         }
-        let result = await source.neteasePlaylists(limit: DiscoverLimits.neteasePlaylistLimit)
+        let offset = (pageNumber - 1) * DiscoverLimits.neteasePlaylistLimit
+        let result = await source.neteasePlaylists(limit: DiscoverLimits.neteasePlaylistLimit,
+                                                   offset: offset)
         if case .success(let content) = result, !content.items.isEmpty {
             await codec.write(content, key: key, day: day)
         }

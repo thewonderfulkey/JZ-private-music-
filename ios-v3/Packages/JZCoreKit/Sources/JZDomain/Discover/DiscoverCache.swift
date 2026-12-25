@@ -11,7 +11,7 @@ public enum DiscoverCacheKey: Hashable, Sendable {
     case artistDirectory(category: Int, prefix: String, page: Int)
     case artistSongs(artistID: String, page: Int)
     // S2
-    /// 网易歌单广场（来源=网易；仅 p1；与首页网易歌单子行共用同一份缓存/请求）。
+    /// 网易歌单广场（来源=网易；分页；p1 与首页网易歌单子行共用同一份缓存/请求）。
     case neteaseSquare(page: Int)
     /// 网易歌单详情（`netease-playlist-<id>.json`，本地日）。
     case neteasePlaylistDetail(String)
@@ -40,7 +40,8 @@ public enum DiscoverCacheKey: Hashable, Sendable {
         case .artistSongs(let artistID, let page):
             return "artist-\(Self.sanitize(artistID))-p\(page)\(Self.fileExtension)"
         case .neteaseSquare(let page):
-            return "square-netease-p\(page)\(Self.fileExtension)"
+            // v2：网易歌单广场改为 100/页 + 服务端 total；旧 30 张缓存（v1）不再复用。
+            return "square-netease-v2-p\(page)\(Self.fileExtension)"
         case .neteasePlaylistDetail(let id):
             return "netease-playlist-\(Self.sanitize(id))\(Self.fileExtension)"
         case .biliPeriods(let kind):

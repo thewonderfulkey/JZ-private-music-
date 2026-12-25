@@ -8,6 +8,8 @@ struct SquareCall: Equatable, Sendable { let sort: PlaylistSquareSort; let page:
 struct DetailCall: Equatable, Sendable { let id: String; let limit: Int }
 struct ArtistCall: Equatable, Sendable { let category: Int; let prefix: String; let page: Int }
 struct ArtistSongCall: Equatable, Sendable { let artistID: String; let page: Int }
+struct ArtistSearchCall: Equatable, Sendable { let keyword: String; let limit: Int }
+struct NeteasePlaylistCall: Equatable, Sendable { let limit: Int; let offset: Int }
 struct BiliCall: Equatable, Sendable { let kind: BiliChartKind; let listID: Int }
 
 actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
@@ -17,10 +19,11 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     private(set) var detailCalls: [DetailCall] = []
     private(set) var artistCalls: [ArtistCall] = []
     private(set) var artistSongCalls: [ArtistSongCall] = []
+    private(set) var artistSearchCalls: [ArtistSearchCall] = []
     // S2
     private(set) var bannerCalls: Int = 0
     private(set) var neteaseHotLimits: [Int] = []
-    private(set) var neteasePlaylistCalls: [Int] = []
+    private(set) var neteasePlaylistCalls: [NeteasePlaylistCall] = []
     private(set) var neteaseDetailCalls: [DetailCall] = []
     private(set) var biliPeriodCalls: [BiliChartKind] = []
     private(set) var biliChartCalls: [Int] = []
@@ -31,6 +34,7 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     private var detail: Result<KuwoPlaylistDetail, AppFailure>
     private var artists: Result<ArtistPage, AppFailure>
     private var artistSongs: Result<ArtistSongPage, AppFailure>
+    private var artistSearch: Result<[ArtistSummary], AppFailure>
     // S2
     private var banner: Result<[BannerItem], AppFailure>
     private var neteaseHot: Result<NeteaseChartPage, AppFailure>
@@ -46,6 +50,7 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
          detail: Result<KuwoPlaylistDetail, AppFailure> = .success(discoverTestPlaylistDetail()),
          artists: Result<ArtistPage, AppFailure> = .success(discoverTestArtistsPage()),
          artistSongs: Result<ArtistSongPage, AppFailure> = .success(discoverTestArtistSongs()),
+         artistSearch: Result<[ArtistSummary], AppFailure> = .success(discoverTestArtistsPage().items),
          banner: Result<[BannerItem], AppFailure> = .success(discoverTestBannerItems()),
          neteaseHot: Result<NeteaseChartPage, AppFailure> = .success(discoverTestNeteaseHotPage()),
          neteasePlaylists: Result<PlaylistSquarePage, AppFailure> = .success(discoverTestNeteaseSquarePage()),
@@ -58,6 +63,7 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
         self.detail = detail
         self.artists = artists
         self.artistSongs = artistSongs
+        self.artistSearch = artistSearch
         self.banner = banner
         self.neteaseHot = neteaseHot
         self.neteasePlaylists = neteasePlaylists
@@ -72,6 +78,7 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
     func setDetail(_ result: Result<KuwoPlaylistDetail, AppFailure>) { detail = result }
     func setArtists(_ result: Result<ArtistPage, AppFailure>) { artists = result }
     func setArtistSongs(_ result: Result<ArtistSongPage, AppFailure>) { artistSongs = result }
+    func setArtistSearch(_ result: Result<[ArtistSummary], AppFailure>) { artistSearch = result }
     func setBanner(_ result: Result<[BannerItem], AppFailure>) { banner = result }
     func setNeteaseHot(_ result: Result<NeteaseChartPage, AppFailure>) { neteaseHot = result }
     func setNeteasePlaylists(_ result: Result<PlaylistSquarePage, AppFailure>) { neteasePlaylists = result }
@@ -81,7 +88,7 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
 
     var totalCalls: Int {
         kuwoHotLimits.count + latestLimits.count + squareCalls.count
-            + detailCalls.count + artistCalls.count + artistSongCalls.count
+            + detailCalls.count + artistCalls.count + artistSongCalls.count + artistSearchCalls.count
             + bannerCalls + neteaseHotLimits.count + neteasePlaylistCalls.count
             + neteaseDetailCalls.count + biliPeriodCalls.count + biliChartCalls.count
     }
@@ -98,9 +105,14 @@ actor DiscoverFakeRemoteSource: DiscoverRemoteSourcing {
         return neteaseHot
     }
 
-    func neteasePlaylists(limit: Int) async -> Result<PlaylistSquarePage, AppFailure> {
-        neteasePlaylistCalls.append(limit)
+    func neteasePlaylists(limit: Int, offset: Int) async -> Result<PlaylistSquarePage, AppFailure> {
+        neteasePlaylistCalls.append(NeteasePlaylistCall(limit: limit, offset: offset))
         return neteasePlaylists
+    }
+
+    func artistSearch(keyword: String, limit: Int) async -> Result<[ArtistSummary], AppFailure> {
+        artistSearchCalls.append(ArtistSearchCall(keyword: keyword, limit: limit))
+        return artistSearch
     }
 
     func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure> {
@@ -473,16 +485,16 @@ final class DiscoverRepositoryTests: XCTestCase {
         let source = DiscoverFakeRemoteSource()
         let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
 
-        // 网易歌单广场：仅 p1，日缓存
+        // 网易歌单广场：p1 日缓存（v2 文件名；旧 30 张缓存不复用）
         await expectSquareNetease(repo, discoverTestNeteaseSquarePage())
         let squareCalls = await source.neteasePlaylistCalls
-        XCTAssertEqual(squareCalls, [DiscoverLimits.neteasePlaylistLimit])
-        XCTAssertNotNil(backing.storedData("square-netease-p1.json"))
+        XCTAssertEqual(squareCalls, [NeteasePlaylistCall(limit: DiscoverLimits.neteasePlaylistLimit,
+                                                         offset: 0)])
+        XCTAssertNotNil(backing.storedData("square-netease-v2-p1.json"))
+        XCTAssertNil(backing.storedData("square-netease-p1.json"), "旧 30 张缓存不再复用")
         await expectSquareNetease(repo, discoverTestNeteaseSquarePage())
         let squareCallsAfter = await source.neteasePlaylistCalls
         XCTAssertEqual(squareCallsAfter.count, 1, "同日命中缓存")
-        assertFailure(await repo.loadNeteasePlaylistSquare(page: 2, force: false),
-                      .unknown("netease-square-page-unsupported"))
 
         // 网易歌单详情：日缓存
         await expectNeteaseDetail(repo, id: "ne-1", discoverTestNeteasePlaylistDetail(id: "ne-1"))
@@ -609,7 +621,29 @@ final class DiscoverRepositoryTests: XCTestCase {
         let primed = codec.primeSubRows()
         XCTAssertEqual(primed[.neteasePlaylists]?.day, day1Key)
         XCTAssertEqual(primed[.neteasePlaylists]?.items.count, 2,
-                       "首页子行与广场网易来源共用 square-netease-p1")
+                       "首页子行与广场网易来源共用 square-netease-v2-p1")
+    }
+
+    func testNeteaseSquarePageTwoUsesOffsetAndCachesPerPage() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+        let page2 = discoverTestNeteaseSquarePage()
+        let result = await repo.loadNeteasePlaylistSquare(page: 2, force: false)
+        guard case .success(let value) = result else {
+            XCTFail("第 2 页应成功")
+            return
+        }
+        XCTAssertEqual(value, page2)
+        let calls = await source.neteasePlaylistCalls
+        XCTAssertEqual(calls, [NeteasePlaylistCall(limit: DiscoverLimits.neteasePlaylistLimit,
+                                                   offset: DiscoverLimits.neteasePlaylistLimit)],
+                       "page 2 必须传 offset=100，不能再走 p1")
+        XCTAssertNotNil(backing.storedData("square-netease-v2-p2.json"))
+        // 同日第二页缓存命中
+        _ = await repo.loadNeteasePlaylistSquare(page: 2, force: false)
+        let cachedCalls = await source.neteasePlaylistCalls
+        XCTAssertEqual(cachedCalls.count, 1, "同日第二页命中缓存")
     }
 
     // MARK: 歌单广场
@@ -1042,5 +1076,45 @@ final class DiscoverRepositoryTests: XCTestCase {
         XCTAssertEqual(detailCalls.count, 1)
         XCTAssertEqual(artistCalls.count, 1)
         XCTAssertEqual(artistSongCalls.count, 1)
+    }
+
+    func testArtistSearchRanksFuzzyResultsAndDoesNotCache() async {
+        let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
+        let source = DiscoverFakeRemoteSource()
+        let items = [
+            ArtistSummary(id: "2", name: "周杰伦乐队", alias: nil, avatarURL: nil,
+                          fans: 0, songCount: 10, albumCount: 0),
+            ArtistSummary(id: "1", name: "周杰伦", alias: "Jay Chou", avatarURL: nil,
+                          fans: 0, songCount: 1705, albumCount: 0),
+            ArtistSummary(id: "3", name: "小周杰伦", alias: nil, avatarURL: nil,
+                          fans: 0, songCount: 3, albumCount: 0),
+        ]
+        await source.setArtistSearch(.success(items))
+        let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
+
+        guard case .success(let ranked) = await repo.loadArtistSearch(keyword: "周杰伦") else {
+            XCTFail("歌手搜索应成功")
+            return
+        }
+        XCTAssertEqual(ranked.map(\.id), ["1", "2", "3"], "精确 > 前缀 > 包含")
+        let calls = await source.artistSearchCalls
+        XCTAssertEqual(calls, [ArtistSearchCall(keyword: "周杰伦",
+                                                limit: DiscoverLimits.artistSearchLimit)])
+        XCTAssertTrue(backing.fileNames.isEmpty, "歌手搜索不写日缓存")
+
+        guard case .failure(let failure) = await repo.loadArtistSearch(keyword: "  ") else {
+            XCTFail("空词应失败（不发请求）")
+            return
+        }
+        XCTAssertEqual(failure, .unknown("artist-search-empty"))
+        let callsAfter = await source.artistSearchCalls
+        XCTAssertEqual(callsAfter.count, 1, "空词不调用数据源")
+
+        await source.setArtistSearch(.success([]))
+        guard case .success(let empty) = await repo.loadArtistSearch(keyword: "不存在") else {
+            XCTFail("服务端无匹配应为空结果")
+            return
+        }
+        XCTAssertTrue(empty.isEmpty)
     }
 }

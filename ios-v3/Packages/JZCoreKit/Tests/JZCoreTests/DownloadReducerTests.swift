@@ -249,6 +249,18 @@ final class DownloadQueriesTests: XCTestCase {
         }
     }
 
+    func testFilterArtistsUsesFuzzyNameEngine() {
+        let names = ["周杰伦", "周杰伦乐队", "林俊杰", "五月天", "张杰"]
+        XCTAssertEqual(DownloadListQuery.filterArtists(names, query: ""), names)
+        XCTAssertEqual(DownloadListQuery.filterArtists(names, query: "周杰伦"),
+                       ["周杰伦", "周杰伦乐队"])
+        XCTAssertEqual(DownloadListQuery.filterArtists(names, query: "周伦"),
+                       ["周杰伦", "周杰伦乐队"], "非连续子序列也能命中")
+        XCTAssertEqual(DownloadListQuery.filterArtists(names, query: " 杰 "),
+                       ["周杰伦", "周杰伦乐队", "林俊杰", "张杰"])
+        XCTAssertTrue(DownloadListQuery.filterArtists(names, query: "沒有這個人").isEmpty)
+    }
+
     func testCompletedSummary() {
         let items = [item("a", bytes: 1_000_000), item("b", bytes: 2_000_000),
                      item("c", status: .failed, bytes: 500)]

@@ -82,8 +82,9 @@ public enum NeteaseDiscoverParser {
                 if items.count >= cap { break }
             }
             guard !items.isEmpty else { return .failure(.unknown("netease-playlists-empty")) }
-            // 无服务端 total：只声明已加载条数；分页由仓库/UI 禁止（只支持 p1）。
-            return .success(PlaylistSquarePage(total: items.count, items: items))
+            // total 来自接口（实测 676）；缺省/更小时收敛为已解析条数，防止 hasMore 永远为真。
+            let total = max(DiscoverJSON.number(root["total"]) ?? 0, items.count)
+            return .success(PlaylistSquarePage(total: total, items: items))
         }
     }
 

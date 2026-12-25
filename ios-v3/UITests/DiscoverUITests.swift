@@ -511,8 +511,8 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(firstNetease.exists && firstNetease.isHittable, "切网易来源后没有可点的 Demo 网易歌单 001")
         XCTAssertFalse(element("discover.square.sort.hot").exists, "网易来源应隐藏热门排序 chip")
         XCTAssertFalse(element("discover.square.sort.new").exists, "网易来源应隐藏最新排序 chip")
-        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "30 张 · 网易歌单" },
-                      "网易来源 meta 应为「30 张 · 网易歌单」")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "115 张 · 网易歌单" },
+                      "网易来源 meta 应为「115 张 · 网易歌单」（演示库 115 张，不再写死 30）")
         XCTAssertTrue(waitUntil(timeout: 10) { self.elements("discover.square.netease.card").count > 0 },
                       "网易来源没有卡")
 
@@ -566,8 +566,8 @@ final class DiscoverUITests: XCTestCase {
 
         let firstNetease = hittableElement("discover.square.netease.card", containing: "Demo 网易歌单 001", timeout: 20)
         XCTAssertTrue(firstNetease.exists && firstNetease.isHittable, "网易加载完成后应切到网易卡")
-        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "30 张 · 网易歌单" },
-                      "网易 meta 应为「30 张 · 网易歌单」")
+        XCTAssertTrue(waitUntil(timeout: 10) { self.element("discover.list.count").label == "115 张 · 网易歌单" },
+                      "网易 meta 应为「115 张 · 网易歌单」")
 
         // 切回酷我：热门已预加载，立即有卡；排序 pill 恢复。
         kuwoChip.tap()
@@ -625,6 +625,55 @@ final class DiscoverUITests: XCTestCase {
 
     // MARK: - 54. 我的歌单整页：清空确认 → 空态（去导入按钮）→ 返回发现模块隐藏
 
+
+    // MARK: - M8-10 T6：歌手大全模糊搜索（别名 jay → 周杰伦）
+
+    func testArtistDirectoryFuzzySearchByAlias() {
+        launch()
+        let viewAll = homeElement("discover.viewAll.artists", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌手大全查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 20)
+        XCTAssertTrue(element("screen.artists").waitForExistence(timeout: 15), "歌手大全没打开")
+        let search = app.textFields["discover.artists.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 8), "歌手大全没有搜索框")
+        search.tap()
+        search.typeText("jay")
+        let card = app.buttons["discover.artists.search.card"]
+        XCTAssertTrue(card.waitForExistence(timeout: 12), "搜 jay 没有结果卡")
+        XCTAssertTrue(waitUntil(timeout: 8) { card.label.contains("周杰伦") },
+                      "别名搜索 jay 应命中周杰伦，实际：\(card.label)")
+        XCTAssertEqual(element("discover.list.count").label, "找到 1 位歌手")
+        let clear = app.buttons["discover.artists.search.clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "搜索态没有清空按钮")
+        clear.tap()
+        XCTAssertTrue(app.buttons["discover.artists.card"].waitForExistence(timeout: 10),
+                      "清空搜索后没有恢复分类/字母歌手墙")
+    }
+
+    // MARK: - M8-10 T3：网易歌单分页自动加载到全部 115 张（演示库）
+
+    func testNeteaseSquareLoadsAllPages() {
+        launch()
+        let viewAll = homeElement("discover.viewAll.playlistSquare", maxSwipes: 30)
+        XCTAssertTrue(viewAll.waitForExistence(timeout: 10), "发现页没有歌单广场查看全部入口")
+        revealAndTap(viewAll, maxSwipes: 20)
+        XCTAssertTrue(element("screen.square").waitForExistence(timeout: 15), "歌单广场没打开")
+        let netease = app.buttons["discover.square.source.netease"]
+        XCTAssertTrue(netease.waitForExistence(timeout: 10), "没有网易来源 tab")
+        netease.tap()
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("discover.list.count").label == "115 张 · 网易歌单"
+        }, "网易来源 meta 应为 115 张")
+        // 滚到底触发第 2 页（100/页）：页尾应把 115 张全部显示完。
+        for _ in 0..<45 {
+            if element("discover.square.netease.end").exists { break }
+            smallDrag(up: true)
+        }
+        let end = element("discover.square.netease.end")
+        XCTAssertTrue(end.waitForExistence(timeout: 20), "网易歌单页尾没有出现「已显示全部」")
+        XCTAssertTrue(waitUntil(timeout: 10) { end.label == "已显示全部 115 张 · 网易歌单" },
+                      "网易歌单没有加载完全部 115 张，页尾：\(end.label)")
+    }
 
     // MARK: - 启动
 
