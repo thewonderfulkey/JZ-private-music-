@@ -296,4 +296,65 @@
 
 **最终结论：PASS（0 MUST_FIX）。最终候选 `2963792b` + tools-only `41ebe6cd` / r13 的产品、CI、最终包、audit、二进制身份、真机与 KB 均独立核实通过；MF-1（KB-0022）与 MF-6（终态/时序文档）已闭合。仅余 C-1..C-5 的 PASS 后回填、提交与 manifest 复核（不改变本轮判定）。**
 
+## 7 manifest 复核（2026-12-26 03:51 +08:00，HEAD `9f370cfb`）
+
+### 7.1 结论
+
+**FAIL** —— 最终 manifest 的结构、产品/CI/包/真机事实链与 448 个哈希均独立核实通过，但 manifest 自身有 3 处事实/引用错误（另有 1 项终态口径与本次 FAIL 冲突）。产品与验证链结论维持 §6（`PASS`，产品侧无新问题）；本轮只读，不重跑 iOS/UI。
+
+### 7.2 独立核对结果（本轮实际执行）
+
+| 项 | 结果 | 独立证据 |
+|---|---|---|
+| judge 字段 | ✅ `verdict="PASS"`、`must_fix=[]` | manifest `judge` |
+| 最终 UI | ✅ 45/0/`TEST SUCCEEDED`；`plan.min_tests=45`、6 类 | `ci.ui_targeted` + 权威日志 `ci/ui-targeted-2963792b--0_ui-targeted_受影响子集_.txt`（实读：`Executed 45 tests, with 0 failures`、`** TEST SUCCEEDED **`） |
+| 两轮 UI 失败历史 | ✅ r11 `51798604949` = 44/1；r12 `51810139959` = 44/45；均为 failure | `ci.ui_history`、r11/r12 保存日志 |
+| docs/files 哈希 | ✅ docs 12 + files 436 全部存在，sha256/bytes 一致；实际 436=436；无 judge/manifest 混入 | Python 逐字节重算 |
+| 产品树 | ✅ `git diff --name-only 2963792b..HEAD -- ios-v3/ ios/` 为空（HEAD `9f370cfb`） | git |
+| 关键提交 | ✅ `2963792b`、`5c796aec`、`41ebe6cd`、`ff5e88f1` 对象存在 | git rev-parse/log |
+| post_product_commits | ✅ 如实/可接受：`[ff5e88f1, 41ebe6cd]`，不含 `9f370cfb`（生成时 HEAD=`ff5e88f1` 自引用限制） | manifest/git log |
+| IPA/audit | ✅ 6,819,235 B、sha `fb7cce37…`；主二进制 `39acc759…`（22,746,536 B）=r12、≠r11/r8/M8-10 r7；audit CI/本地各 16/16 全 ok | 实测 zip/sha、两个 audit JSON |
+| verify-fast | ✅ #30/#31/#32/#33/#34 的 id/run_number/head_sha/conclusion/jobs 与保存 run/jobs JSON 一致；#32 失败历史；#34 基线 1723、#33 基线 1717 | run/jobs JSON + 日志 |
+| 真机 | ✅ r13/r12 README 路径与结论、安装日志 `Installation succeed`、状态 JSON 与 manifest `before/after/final`/`r12_same_binary.state` 一致（2712 files / 54,518,880,827 B）；未验项如实 | device 文件、状态 JSON |
+| 文档 / KB | ✅ README/CHANGELOG/FR-TRACE/plan/HANDOFF 无 `{{…}}` 占位符；`python tools/dev/kb.py check` = 22 张通过 | 扫描 + 只读命令 |
+| **manifest criteria 事实/引用** | ❌ 3 项 | MF-M1..MF-M3 |
+| **终态口径** | ❌ HANDOFF 声称 T12/manifest 复核完成 | MF-M4 |
+
+### 7.3 MUST_FIX
+
+**MF-M1（manifest CI 元数据错误）**
+- 证据：`manifest.json:319` `ci.ui_history[0].run_number = 31`；保存的 `ci/ui-targeted-final-run.json`（run id `51798604949`、head `717d7b1e`）`run_number = 30`（r12 的 `51810139959` 才是 31）。生成器 `.tmp_v2511/gen_manifest_m811_v2.py` 对两项硬编码 `run_number: 31`。
+- 为何必须：最终 manifest 是交付证据，历史 CI 编号不能与保存的 run JSON 冲突。
+- 最小闭合：生成器 r11 项改 30（最好直接读 run JSON 的 `run_number`）→ 重生成；核对 `ci.ui_history[0].run_number == 30`。
+
+**MF-M2（manifest 证据死链）**
+- 证据：`manifest.json:491`（`criteria ci-ui-final evidence[2]`）与 `:664`（`criteria task-t11 evidence[1]`）引用 `evidence/v3-M8-11/ci/ui-targeted-2963792b-artifact-v3-ui-targeted-log/v3-uitest.log`，该路径不存在；最终 UI run 成功无 artifact（`ui-targeted-2963792b-artifacts.json` 41 B），`files` 436 项也无此路径。同 manifest 的 `ci.ui_targeted.log`（:313）已指向真实日志 `evidence/v3-M8-11/ci/ui-targeted-2963792b--0_ui-targeted_受影响子集_.txt`。
+- 为何必须：上一轮 `C-4` 明确要求 manifest 只引用真实存在文件；死链会让复核者无法按 manifest 定位权威日志。
+- 最小闭合：两处 evidence 改为 `evidence/v3-M8-11/ci/ui-targeted-2963792b--0_ui-targeted_受影响子集_.txt`（可加 `ui-targeted-2963792b-logs.zip`）→ 重生成；确认所有 criteria evidence 路径可解析。
+
+**MF-M3（manifest 基线口径不实）**
+- 证据：`manifest.json:465` `criteria ci-verify-fast-docs-g37.detail` 写「logic 1723/0（基线 1723）」，但 #31（run `51810880156`、head `bd97e02c`）保存日志 `ci/verify-fast-bd97e02c--5_Core_Domain_断言_执行数不得低于基线_.txt` 为「执行 1723 条测试（基线 1717），0 失败」；基线 1723 自 `41ebe6cd` 的 #34 起。README/plan/HANDOFF 均写 #31 当时基线 1717，manifest 自相矛盾。
+- 为何必须：manifest 的 criteria 是交付判据说明，不能虚报基线；上轮 MF-4 已就基线口径 FAIL 过。
+- 最小闭合：detail 改为「logic 1723/0（当时基线 1717；执行 1723 条）」→ 重生成。
+
+**MF-M4（终态口径与本次 FAIL 冲突）**
+- 证据：`docs/dev/HANDOFF.md:5` 写「T1–T12 全部完成并验证…无未完成项」、`:25` 把「独立裁判只读复核 manifest」列为 T12 完成内容；而本次 manifest 复核 FAIL（3 项待修）。README §9 / plan 末行也只到「裁判复核 manifest」、无最终结论。
+- 为何必须：上轮 MF-6 已确立「不得提前写已复核/已交付」；当前文档把尚未通过的 manifest 复核写成完成。
+- 最小闭合：先修 MF-M1..M3 并重生成 manifest → 再请复核；只有复核 PASS 后，才在 HANDOFF/README/plan 写最终 PASS 与真实顺序。若改 HANDOFF 等 docs，其哈希变化，需再次重生成 manifest。
+
+### 7.4 非 MUST_FIX / 说明
+
+- `post_product_commits` 不含 `9f370cfb` 属自引用限制，如实、可接受；重生成在 HEAD `9f370cfb` 上会自动把它纳入，并同样不含新 manifest 所在提交。建议在 manifest 或说明中保留这一限制的解释（非阻塞）。
+- 除 criteria 外，本轮未发现其他死链；`manifest.files` 436 项与实际文件完全一致，`judge/` 与 `manifest.json` 被正确排除。
+- 生成器重生成的预期变化：`generated_at`、`judge.notes`（读 `verdict.json`）、`post_product_commits`（纳入 `9f370cfb`），加上本轮修正的 `criteria` / `ci.ui_history` 字段；并非仅 `generated_at` 与 `judge.notes`。若 lead 按要求改了 HANDOFF/README/plan，docs/files 哈希也会变化。
+- 本轮判决只针对 manifest 复核；产品验证链结论仍为 §6 的 `PASS`。manifest 修正后需要复核（可由 lead 重新派裁判）。
+
+### 7.5 限制
+
+- 未联网（不抓新 CI/群消息）、未操作手机、未重跑 iOS/UI 测试；使用保存的 run/jobs/日志、IPA 实测哈希、audit JSON、设备状态快照与 README。
+- 仍只认最终 `2963792b`/r13 为主证据；r11/r12 仅为历史。
+- 未修改源码、测试、其他证据、manifest 或 HANDOFF；本轮只写了 `judge/verdict.json` 与本报告。
+
+**manifest 复核结论：FAIL（3 项 manifest 数据/引用错误 + 1 项终态口径）。产品侧维持 §6 PASS。**
+
 
