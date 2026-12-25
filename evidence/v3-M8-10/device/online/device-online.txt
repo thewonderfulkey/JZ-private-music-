@@ -1,0 +1,20 @@
+v3-M8-10 device came online at 2026-12-25T13:16:08+08:00
+
+$ python -m pymobiledevice3 usbmux list
+[
+    {
+        "BuildVersion": "24B156",
+        "ConnectionType": "USB",
+        "DeviceClass": "iPhone",
+        "DeviceName": "iPhone",
+        "Identifier": "00008120-0014286E36C2601E",
+        "ProductType": "iPhone15,4",
+        "ProductVersion": "27.2.1",
+        "UniqueDeviceID": "00008120-0014286E36C2601E"
+    }
+]
+
+$ python tools/dev/qn_sign.py check
+http://192.168.2.127:8080
+
+note: phone was offline earlier (device/offline.txt); boss reconnected it at ~13:15 local; this file records the new state.

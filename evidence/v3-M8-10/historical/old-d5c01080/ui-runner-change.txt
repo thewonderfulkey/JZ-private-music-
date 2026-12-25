@@ -1,0 +1,42 @@
+HISTORICAL — OLD CANDIDATE d5c01080 / 2.5.7 (9) / r6; superseded by final 32ca5b53 / 2.5.7 (10) / r7. This file is kept only as history and is NOT final package evidence.
+
+v3-M8-10 UI targeted runner change (CI-only)
+generated_at: 2026-12-25T13:02:43+08:00
+product_commit (final IPA #6): d5c010805618862d8cf9143de19fd3ade251b01e
+ci_only_commit: d3f3481eb97a9c26261e23f20a89b13f6ba39e8b
+ci_only_parent: d5c010805618862d8cf9143de19fd3ade251b01e
+
+Reason: GitHub hosted macOS arm64 (macos-15) runners were not acquired after multiple attempts.
+UI targeted #18 (51718469533) and #19 (51720905526) attempts 1-3 were cancelled with 0 steps / 0 tests.
+macos-15-intel runners were available (verify-fast #24, ios-v3-ipa #6 both succeeded on Intel).
+
+Owner decision: change only the UI workflow runner label to macos-15-intel; keep final IPA #6 built from d5c01080.
+
+$ git show --stat --oneline HEAD
+d3f3481e ci(ios): UI targeted runner 改 macos-15-intel（arm64 hosted 持续无 runner）[skip ci]
+ .github/workflows/ios-v3-ui-targeted.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git diff --name-only d5c01080..HEAD
+.github/workflows/ios-v3-ui-targeted.yml
+
+$ git diff --name-only d5c01080..HEAD -- ios-v3 tools/gates tools/dev/test_baseline.txt ios
+(empty)
+
+$ git diff d5c01080..HEAD -- .github/workflows/ios-v3-ui-targeted.yml
+diff --git a/.github/workflows/ios-v3-ui-targeted.yml b/.github/workflows/ios-v3-ui-targeted.yml
+index 3fc0c8b1..1c9d4d7d 100644
+--- a/.github/workflows/ios-v3-ui-targeted.yml
++++ b/.github/workflows/ios-v3-ui-targeted.yml
+@@ -103,7 +103,7 @@ jobs:
+     name: ui-targeted（受影响子集）
+     needs: plan
+     if: needs.plan.outputs.run == 'true'
+-    runs-on: macos-15
++    runs-on: macos-15-intel
+     timeout-minutes: 120
+     steps:
+       - uses: actions/checkout@v4
+
+product_tree_unchanged: true
+final_ipa_still_from: d5c01080 (IOS-V3-IPA #6 / artifact 17823255701)

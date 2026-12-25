@@ -1,0 +1,455 @@
+﻿2026-12-25T09:24:24.1951110Z ##[group]Run set -euo pipefail
+2026-12-25T09:24:24.1952370Z [36;1mset -euo pipefail[0m
+2026-12-25T09:24:24.1953390Z [36;1mDEV=$(xcrun simctl list devices available -j \[0m
+2026-12-25T09:24:24.1955390Z [36;1m  | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")[0m
+2026-12-25T09:24:24.1957350Z [36;1mecho "DEV=$DEV" >> "$GITHUB_ENV"[0m
+2026-12-25T09:24:24.1958370Z [36;1mxcrun simctl boot "$DEV" 2>/dev/null || true[0m
+2026-12-25T09:24:24.1959430Z [36;1mxcrun simctl bootstatus "$DEV" -b[0m
+2026-12-25T09:24:24.2045830Z shell: /bin/bash -e {0}
+2026-12-25T09:24:24.2046690Z ##[endgroup]
+2026-12-25T09:25:16.5484220Z Monitoring boot status for iPhone 16 Pro (FDBCA79A-8A44-4802-AC6C-4E574CCB166E).
+2026-12-25T09:25:16.6649650Z [2026-12-25 09:25:16 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+2026-12-25T09:25:17.0491440Z 	Waiting on Data Migration
+2026-12-25T09:25:17.1787910Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:17.5666200Z 		Migration Elapsed:00:24 seconds
+2026-12-25T09:25:17.6716480Z 
+2026-12-25T09:25:18.0172110Z [2026-12-25 09:25:17 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+2026-12-25T09:25:18.1450470Z 	Waiting on Data Migration
+2026-12-25T09:25:18.1970700Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:18.2979810Z 		Migration Elapsed:00:25 seconds
+2026-12-25T09:25:18.3985590Z 
+2026-12-25T09:25:18.5010590Z [2026-12-25 09:25:18 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+2026-12-25T09:25:18.6020890Z 	Waiting on Data Migration
+2026-12-25T09:25:18.7026270Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:18.8038520Z 		Migration Elapsed:00:26 seconds
+2026-12-25T09:25:18.9108450Z 
+2026-12-25T09:25:19.0111400Z [2026-12-25 09:25:18 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
+2026-12-25T09:25:19.1115220Z 	Waiting on Data Migration
+2026-12-25T09:25:19.2234950Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:19.4074510Z 		Migration Elapsed:00:27 seconds
+2026-12-25T09:25:19.5094800Z 
+2026-12-25T09:25:20.0200000Z [2026-12-25 09:25:19 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+2026-12-25T09:25:20.1977340Z 	Waiting on Data Migration
+2026-12-25T09:25:20.2753410Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:20.4594980Z 		Migration Elapsed:00:28 seconds
+2026-12-25T09:25:20.4921400Z 
+2026-12-25T09:25:20.7605850Z [2026-12-25 09:25:20 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
+2026-12-25T09:25:20.7618090Z 	Waiting on Data Migration
+2026-12-25T09:25:21.2034730Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:21.2040510Z 		Migration Elapsed:00:29 seconds
+2026-12-25T09:25:21.9995440Z 
+2026-12-25T09:25:22.6125280Z [2026-12-25 09:25:22 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
+2026-12-25T09:25:22.8228440Z 	Waiting on Data Migration
+2026-12-25T09:25:23.4792400Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:23.6086820Z 		Migration Elapsed:00:30 seconds
+2026-12-25T09:25:23.7891960Z 
+2026-12-25T09:25:23.9163760Z [2026-12-25 09:25:22 +0000] Status=2, isTerminal=NO, Elapsed=00:46.
+2026-12-25T09:25:24.0170160Z 	Waiting on Data Migration
+2026-12-25T09:25:24.1173400Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:24.2210010Z 		Migration Elapsed:00:31 seconds
+2026-12-25T09:25:24.3211910Z 
+2026-12-25T09:25:24.4639480Z [2026-12-25 09:25:23 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
+2026-12-25T09:25:24.7255500Z 	Waiting on Data Migration
+2026-12-25T09:25:24.8211950Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:24.9691640Z 		Migration Elapsed:00:32 seconds
+2026-12-25T09:25:25.0144630Z 
+2026-12-25T09:25:25.3297870Z [2026-12-25 09:25:24 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
+2026-12-25T09:25:26.6137600Z 	Waiting on Data Migration
+2026-12-25T09:25:26.6140120Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:26.6522390Z 		Migration Elapsed:00:33 seconds
+2026-12-25T09:25:26.6692200Z 
+2026-12-25T09:25:26.9939040Z [2026-12-25 09:25:26 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+2026-12-25T09:25:27.0993540Z 	Waiting on Data Migration
+2026-12-25T09:25:27.2000080Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:27.4089370Z 		Migration Elapsed:00:34 seconds
+2026-12-25T09:25:27.5097400Z 
+2026-12-25T09:25:27.7180210Z [2026-12-25 09:25:27 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-25T09:25:27.8194730Z 	Waiting on Data Migration
+2026-12-25T09:25:27.9219180Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:28.0227260Z 		Migration Elapsed:00:35 seconds
+2026-12-25T09:25:28.1231410Z 
+2026-12-25T09:25:28.2240570Z [2026-12-25 09:25:27 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
+2026-12-25T09:25:28.3469320Z 	Waiting on Data Migration
+2026-12-25T09:25:28.4873760Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:28.5846140Z 		Migration Elapsed:00:36 seconds
+2026-12-25T09:25:28.6851420Z 
+2026-12-25T09:25:28.7918140Z [2026-12-25 09:25:28 +0000] Status=2, isTerminal=NO, Elapsed=00:52.
+2026-12-25T09:25:28.8930000Z 	Waiting on Data Migration
+2026-12-25T09:25:29.0015220Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:29.1003380Z 		Migration Elapsed:00:37 seconds
+2026-12-25T09:25:29.2012110Z 
+2026-12-25T09:25:29.5016310Z [2026-12-25 09:25:29 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
+2026-12-25T09:25:29.6024460Z 	Waiting on Data Migration
+2026-12-25T09:25:29.7034130Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:29.8040220Z 		Migration Elapsed:00:38 seconds
+2026-12-25T09:25:29.9049360Z 
+2026-12-25T09:25:30.5262200Z [2026-12-25 09:25:30 +0000] Status=2, isTerminal=NO, Elapsed=00:54.
+2026-12-25T09:25:30.6274750Z 	Waiting on Data Migration
+2026-12-25T09:25:30.7282780Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:30.8288260Z 		Migration Elapsed:00:39 seconds
+2026-12-25T09:25:30.9291830Z 
+2026-12-25T09:25:32.6161570Z [2026-12-25 09:25:32 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+2026-12-25T09:25:32.7175800Z 	Waiting on Data Migration
+2026-12-25T09:25:32.8179640Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:32.9218390Z 		Migration Elapsed:00:40 seconds
+2026-12-25T09:25:32.9459410Z 
+2026-12-25T09:25:33.0461890Z [2026-12-25 09:25:32 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+2026-12-25T09:25:33.1929120Z 	Waiting on Data Migration
+2026-12-25T09:25:33.3262360Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:33.4274020Z 		Migration Elapsed:00:41 seconds
+2026-12-25T09:25:33.5283050Z 
+2026-12-25T09:25:33.6896940Z [2026-12-25 09:25:33 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+2026-12-25T09:25:33.7901520Z 	Waiting on Data Migration
+2026-12-25T09:25:33.8908360Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:33.9914210Z 		Migration Elapsed:00:42 seconds
+2026-12-25T09:25:34.0928970Z 
+2026-12-25T09:25:34.2670280Z [2026-12-25 09:25:34 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
+2026-12-25T09:25:34.3676780Z 	Waiting on Data Migration
+2026-12-25T09:25:34.4689450Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:34.5702350Z 		Migration Elapsed:00:43 seconds
+2026-12-25T09:25:34.6755110Z 
+2026-12-25T09:25:35.2470230Z [2026-12-25 09:25:35 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+2026-12-25T09:25:35.3476370Z 	Waiting on Data Migration
+2026-12-25T09:25:35.4481080Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:35.5482790Z 		Migration Elapsed:00:44 seconds
+2026-12-25T09:25:35.5483920Z 
+2026-12-25T09:25:36.2936990Z [2026-12-25 09:25:36 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+2026-12-25T09:25:36.3940930Z 	Waiting on Data Migration
+2026-12-25T09:25:36.4953990Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:36.5964860Z 		Migration Elapsed:00:45 seconds
+2026-12-25T09:25:36.6966120Z 
+2026-12-25T09:25:37.2430070Z [2026-12-25 09:25:37 +0000] Status=2, isTerminal=NO, Elapsed=01:00.
+2026-12-25T09:25:37.3435180Z 	Waiting on Data Migration
+2026-12-25T09:25:37.4506240Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:37.5758380Z 		Migration Elapsed:00:46 seconds
+2026-12-25T09:25:37.6789130Z 
+2026-12-25T09:25:38.3403490Z [2026-12-25 09:25:38 +0000] Status=2, isTerminal=NO, Elapsed=01:01.
+2026-12-25T09:25:38.4406470Z 	Waiting on Data Migration
+2026-12-25T09:25:38.5410900Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:38.6417310Z 		Migration Elapsed:00:47 seconds
+2026-12-25T09:25:38.7420300Z 
+2026-12-25T09:25:39.4764060Z [2026-12-25 09:25:39 +0000] Status=2, isTerminal=NO, Elapsed=01:03.
+2026-12-25T09:25:39.5881760Z 	Waiting on Data Migration
+2026-12-25T09:25:39.6847950Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:39.7848330Z 		Migration Elapsed:00:48 seconds
+2026-12-25T09:25:39.8853850Z 
+2026-12-25T09:25:40.3030990Z [2026-12-25 09:25:40 +0000] Status=2, isTerminal=NO, Elapsed=01:03.
+2026-12-25T09:25:40.4068440Z 	Waiting on Data Migration
+2026-12-25T09:25:40.5058740Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:40.6066210Z 		Migration Elapsed:00:49 seconds
+2026-12-25T09:25:40.7074820Z 
+2026-12-25T09:25:41.1888830Z [2026-12-25 09:25:41 +0000] Status=2, isTerminal=NO, Elapsed=01:04.
+2026-12-25T09:25:41.2894690Z 	Waiting on Data Migration
+2026-12-25T09:25:41.3899680Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:41.4908240Z 		Migration Elapsed:00:50 seconds
+2026-12-25T09:25:41.5911040Z 
+2026-12-25T09:25:42.2450450Z [2026-12-25 09:25:42 +0000] Status=2, isTerminal=NO, Elapsed=01:05.
+2026-12-25T09:25:42.3454440Z 	Waiting on Data Migration
+2026-12-25T09:25:42.4459420Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:42.5464090Z 		Migration Elapsed:00:51 seconds
+2026-12-25T09:25:42.6467210Z 
+2026-12-25T09:25:43.3223440Z [2026-12-25 09:25:43 +0000] Status=2, isTerminal=NO, Elapsed=01:06.
+2026-12-25T09:25:43.4244720Z 	Waiting on Data Migration
+2026-12-25T09:25:43.5249160Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:43.6257540Z 		Migration Elapsed:00:52 seconds
+2026-12-25T09:25:43.7259880Z 
+2026-12-25T09:25:44.5317760Z [2026-12-25 09:25:44 +0000] Status=2, isTerminal=NO, Elapsed=01:08.
+2026-12-25T09:25:44.6327270Z 	Waiting on Data Migration
+2026-12-25T09:25:44.7337480Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:44.8339370Z 		Migration Elapsed:00:53 seconds
+2026-12-25T09:25:44.9343030Z 
+2026-12-25T09:25:45.2353490Z [2026-12-25 09:25:45 +0000] Status=2, isTerminal=NO, Elapsed=01:08.
+2026-12-25T09:25:45.3356550Z 	Waiting on Data Migration
+2026-12-25T09:25:45.4362280Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:45.5419250Z 		Migration Elapsed:00:54 seconds
+2026-12-25T09:25:45.6497670Z 
+2026-12-25T09:25:46.4583770Z [2026-12-25 09:25:46 +0000] Status=2, isTerminal=NO, Elapsed=01:10.
+2026-12-25T09:25:46.5588110Z 	Waiting on Data Migration
+2026-12-25T09:25:46.6608040Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:46.7613610Z 		Migration Elapsed:00:55 seconds
+2026-12-25T09:25:46.8618250Z 
+2026-12-25T09:25:47.3655860Z [2026-12-25 09:25:47 +0000] Status=2, isTerminal=NO, Elapsed=01:10.
+2026-12-25T09:25:47.4661630Z 	Waiting on Data Migration
+2026-12-25T09:25:47.5668240Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:47.6673160Z 		Migration Elapsed:00:56 seconds
+2026-12-25T09:25:47.7677700Z 
+2026-12-25T09:25:48.5894760Z [2026-12-25 09:25:48 +0000] Status=2, isTerminal=NO, Elapsed=01:12.
+2026-12-25T09:25:48.6904160Z 	Waiting on Data Migration
+2026-12-25T09:25:48.7908800Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:48.8910920Z 		Migration Elapsed:00:57 seconds
+2026-12-25T09:25:48.9910870Z 
+2026-12-25T09:25:49.5083280Z [2026-12-25 09:25:49 +0000] Status=2, isTerminal=NO, Elapsed=01:13.
+2026-12-25T09:25:49.6097310Z 	Waiting on Data Migration
+2026-12-25T09:25:49.7111880Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:49.8122850Z 		Migration Elapsed:00:58 seconds
+2026-12-25T09:25:49.9124190Z 
+2026-12-25T09:25:50.7193210Z [2026-12-25 09:25:50 +0000] Status=2, isTerminal=NO, Elapsed=01:14.
+2026-12-25T09:25:50.8189470Z 	Waiting on Data Migration
+2026-12-25T09:25:50.9202390Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:51.0205230Z 		Migration Elapsed:00:59 seconds
+2026-12-25T09:25:51.1210940Z 
+2026-12-25T09:25:51.5606090Z [2026-12-25 09:25:51 +0000] Status=2, isTerminal=NO, Elapsed=01:15.
+2026-12-25T09:25:51.6607380Z 	Waiting on Data Migration
+2026-12-25T09:25:51.7640690Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:51.8652770Z 		Migration Elapsed:01:00 seconds
+2026-12-25T09:25:51.9642860Z 
+2026-12-25T09:25:52.2736580Z [2026-12-25 09:25:52 +0000] Status=2, isTerminal=NO, Elapsed=01:15.
+2026-12-25T09:25:52.3863660Z 	Waiting on Data Migration
+2026-12-25T09:25:52.4896320Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:52.5920600Z 		Migration Elapsed:01:01 seconds
+2026-12-25T09:25:52.6925050Z 
+2026-12-25T09:25:53.2911870Z [2026-12-25 09:25:53 +0000] Status=2, isTerminal=NO, Elapsed=01:16.
+2026-12-25T09:25:53.3919020Z 	Waiting on Data Migration
+2026-12-25T09:25:53.4953880Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:53.5937040Z 		Migration Elapsed:01:02 seconds
+2026-12-25T09:25:53.6946600Z 
+2026-12-25T09:25:54.4038310Z [2026-12-25 09:25:54 +0000] Status=2, isTerminal=NO, Elapsed=01:17.
+2026-12-25T09:25:54.5043990Z 	Waiting on Data Migration
+2026-12-25T09:25:54.6050500Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:54.7054850Z 		Migration Elapsed:01:03 seconds
+2026-12-25T09:25:54.8059450Z 
+2026-12-25T09:25:55.4358210Z [2026-12-25 09:25:55 +0000] Status=2, isTerminal=NO, Elapsed=01:18.
+2026-12-25T09:25:55.5452440Z 	Waiting on Data Migration
+2026-12-25T09:25:55.6464870Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:55.7464300Z 		Migration Elapsed:01:04 seconds
+2026-12-25T09:25:55.8470350Z 
+2026-12-25T09:25:56.2483990Z [2026-12-25 09:25:56 +0000] Status=2, isTerminal=NO, Elapsed=01:19.
+2026-12-25T09:25:56.3486160Z 	Waiting on Data Migration
+2026-12-25T09:25:56.4901890Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:56.5923240Z 		Migration Elapsed:01:05 seconds
+2026-12-25T09:25:56.6949430Z 
+2026-12-25T09:25:57.3087660Z [2026-12-25 09:25:57 +0000] Status=2, isTerminal=NO, Elapsed=01:20.
+2026-12-25T09:25:57.4090320Z 	Waiting on Data Migration
+2026-12-25T09:25:57.5100060Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:57.6099060Z 		Migration Elapsed:01:06 seconds
+2026-12-25T09:25:57.7101320Z 
+2026-12-25T09:25:58.9996440Z [2026-12-25 09:25:58 +0000] Status=2, isTerminal=NO, Elapsed=01:22.
+2026-12-25T09:25:59.0990330Z 	Waiting on Data Migration
+2026-12-25T09:25:59.1997200Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:59.3006760Z 		Migration Elapsed:01:07 seconds
+2026-12-25T09:25:59.4016260Z 
+2026-12-25T09:25:59.5035450Z [2026-12-25 09:25:59 +0000] Status=2, isTerminal=NO, Elapsed=01:22.
+2026-12-25T09:25:59.6072370Z 	Waiting on Data Migration
+2026-12-25T09:25:59.7105280Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:25:59.7191520Z 		Migration Elapsed:01:08 seconds
+2026-12-25T09:25:59.8164220Z 
+2026-12-25T09:26:00.5477700Z [2026-12-25 09:26:00 +0000] Status=2, isTerminal=NO, Elapsed=01:24.
+2026-12-25T09:26:00.6500730Z 	Waiting on Data Migration
+2026-12-25T09:26:00.7553800Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:00.8575410Z 		Migration Elapsed:01:09 seconds
+2026-12-25T09:26:00.9578790Z 
+2026-12-25T09:26:01.3657660Z [2026-12-25 09:26:01 +0000] Status=2, isTerminal=NO, Elapsed=01:24.
+2026-12-25T09:26:01.4664370Z 	Waiting on Data Migration
+2026-12-25T09:26:01.5664880Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:01.6669000Z 		Migration Elapsed:01:10 seconds
+2026-12-25T09:26:01.7691700Z 
+2026-12-25T09:26:02.2764850Z [2026-12-25 09:26:02 +0000] Status=2, isTerminal=NO, Elapsed=01:25.
+2026-12-25T09:26:02.3768280Z 	Waiting on Data Migration
+2026-12-25T09:26:02.4774330Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:02.5778610Z 		Migration Elapsed:01:11 seconds
+2026-12-25T09:26:02.6784510Z 
+2026-12-25T09:26:03.2835030Z [2026-12-25 09:26:03 +0000] Status=2, isTerminal=NO, Elapsed=01:26.
+2026-12-25T09:26:03.3838400Z 	Waiting on Data Migration
+2026-12-25T09:26:03.4843300Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:03.6032590Z 		Migration Elapsed:01:12 seconds
+2026-12-25T09:26:03.6969430Z 
+2026-12-25T09:26:04.3466970Z [2026-12-25 09:26:04 +0000] Status=2, isTerminal=NO, Elapsed=01:27.
+2026-12-25T09:26:04.4469290Z 	Waiting on Data Migration
+2026-12-25T09:26:04.5472600Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:04.6478210Z 		Migration Elapsed:01:13 seconds
+2026-12-25T09:26:04.7480780Z 
+2026-12-25T09:26:05.3919570Z [2026-12-25 09:26:05 +0000] Status=2, isTerminal=NO, Elapsed=01:29.
+2026-12-25T09:26:05.4922660Z 	Waiting on Data Migration
+2026-12-25T09:26:05.5927760Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:05.6946010Z 		Migration Elapsed:01:14 seconds
+2026-12-25T09:26:05.7947830Z 
+2026-12-25T09:26:06.8074740Z [2026-12-25 09:26:06 +0000] Status=2, isTerminal=NO, Elapsed=01:30.
+2026-12-25T09:26:06.9102950Z 	Waiting on Data Migration
+2026-12-25T09:26:07.0097560Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:07.1100930Z 		Migration Elapsed:01:15 seconds
+2026-12-25T09:26:07.2101320Z 
+2026-12-25T09:26:07.5113460Z [2026-12-25 09:26:07 +0000] Status=2, isTerminal=NO, Elapsed=01:31.
+2026-12-25T09:26:07.6115200Z 	Waiting on Data Migration
+2026-12-25T09:26:07.7121430Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:07.8125480Z 		Migration Elapsed:01:16 seconds
+2026-12-25T09:26:07.9127330Z 
+2026-12-25T09:26:08.2588730Z [2026-12-25 09:26:08 +0000] Status=2, isTerminal=NO, Elapsed=01:31.
+2026-12-25T09:26:08.3591840Z 	Waiting on Data Migration
+2026-12-25T09:26:08.4603720Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:08.5603150Z 		Migration Elapsed:01:17 seconds
+2026-12-25T09:26:08.6606340Z 
+2026-12-25T09:26:09.2629450Z [2026-12-25 09:26:09 +0000] Status=2, isTerminal=NO, Elapsed=01:32.
+2026-12-25T09:26:09.3661890Z 	Waiting on Data Migration
+2026-12-25T09:26:09.4660980Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:09.5669930Z 		Migration Elapsed:01:18 seconds
+2026-12-25T09:26:09.6734370Z 
+2026-12-25T09:26:10.2471870Z [2026-12-25 09:26:10 +0000] Status=2, isTerminal=NO, Elapsed=01:33.
+2026-12-25T09:26:10.3477430Z 	Waiting on Data Migration
+2026-12-25T09:26:10.4481450Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:10.5484340Z 		Migration Elapsed:01:19 seconds
+2026-12-25T09:26:10.6488010Z 
+2026-12-25T09:26:11.2724950Z [2026-12-25 09:26:11 +0000] Status=2, isTerminal=NO, Elapsed=01:34.
+2026-12-25T09:26:11.3727950Z 	Waiting on Data Migration
+2026-12-25T09:26:11.4732390Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:11.5736150Z 		Migration Elapsed:01:20 seconds
+2026-12-25T09:26:11.6740290Z 
+2026-12-25T09:26:12.2524500Z [2026-12-25 09:26:12 +0000] Status=2, isTerminal=NO, Elapsed=01:35.
+2026-12-25T09:26:12.3530350Z 	Waiting on Data Migration
+2026-12-25T09:26:12.4534160Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:12.5538020Z 		Migration Elapsed:01:21 seconds
+2026-12-25T09:26:12.6540070Z 
+2026-12-25T09:26:13.2571490Z [2026-12-25 09:26:13 +0000] Status=2, isTerminal=NO, Elapsed=01:36.
+2026-12-25T09:26:13.3596550Z 	Waiting on Data Migration
+2026-12-25T09:26:13.4602860Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:13.5607360Z 		Migration Elapsed:01:22 seconds
+2026-12-25T09:26:13.6609550Z 
+2026-12-25T09:26:14.3827820Z [2026-12-25 09:26:14 +0000] Status=2, isTerminal=NO, Elapsed=01:37.
+2026-12-25T09:26:14.4835320Z 	Waiting on Data Migration
+2026-12-25T09:26:14.5459990Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:14.6125240Z 		Migration Elapsed:01:23 seconds
+2026-12-25T09:26:14.6358950Z 
+2026-12-25T09:26:15.2693800Z [2026-12-25 09:26:15 +0000] Status=2, isTerminal=NO, Elapsed=01:38.
+2026-12-25T09:26:15.2791490Z 	Waiting on Data Migration
+2026-12-25T09:26:15.2932200Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:15.2933600Z 		Migration Elapsed:01:24 seconds
+2026-12-25T09:26:15.3089300Z 
+2026-12-25T09:26:16.3213670Z [2026-12-25 09:26:16 +0000] Status=2, isTerminal=NO, Elapsed=01:39.
+2026-12-25T09:26:16.3658610Z 	Waiting on Data Migration
+2026-12-25T09:26:16.3800920Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:16.3904870Z 		Migration Elapsed:01:25 seconds
+2026-12-25T09:26:16.4087430Z 
+2026-12-25T09:26:17.4810810Z [2026-12-25 09:26:17 +0000] Status=2, isTerminal=NO, Elapsed=01:41.
+2026-12-25T09:26:17.5535860Z 	Waiting on Data Migration
+2026-12-25T09:26:17.5818670Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:17.6720020Z 		Migration Elapsed:01:26 seconds
+2026-12-25T09:26:17.7506790Z 
+2026-12-25T09:26:18.3336770Z [2026-12-25 09:26:18 +0000] Status=2, isTerminal=NO, Elapsed=01:41.
+2026-12-25T09:26:18.3883460Z 	Waiting on Data Migration
+2026-12-25T09:26:18.4636230Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:18.5330030Z 		Migration Elapsed:01:27 seconds
+2026-12-25T09:26:18.5683460Z 
+2026-12-25T09:26:19.4031640Z [2026-12-25 09:26:19 +0000] Status=2, isTerminal=NO, Elapsed=01:42.
+2026-12-25T09:26:19.5035190Z 	Waiting on Data Migration
+2026-12-25T09:26:19.5367040Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:19.5818120Z 		Migration Elapsed:01:28 seconds
+2026-12-25T09:26:19.6119430Z 
+2026-12-25T09:26:20.3720700Z [2026-12-25 09:26:20 +0000] Status=2, isTerminal=NO, Elapsed=01:43.
+2026-12-25T09:26:20.4755450Z 	Waiting on Data Migration
+2026-12-25T09:26:20.7677680Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:20.9696560Z 		Migration Elapsed:01:29 seconds
+2026-12-25T09:26:20.9711270Z 
+2026-12-25T09:26:21.3712890Z [2026-12-25 09:26:21 +0000] Status=2, isTerminal=NO, Elapsed=01:44.
+2026-12-25T09:26:21.4715620Z 	Waiting on Data Migration
+2026-12-25T09:26:21.5699550Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:21.7007640Z 		Migration Elapsed:01:30 seconds
+2026-12-25T09:26:21.8010110Z 
+2026-12-25T09:26:22.2917720Z [2026-12-25 09:26:22 +0000] Status=2, isTerminal=NO, Elapsed=01:45.
+2026-12-25T09:26:22.3160740Z 	Waiting on Data Migration
+2026-12-25T09:26:22.3436280Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:22.3714020Z 		Migration Elapsed:01:31 seconds
+2026-12-25T09:26:22.3935390Z 
+2026-12-25T09:26:23.2464160Z [2026-12-25 09:26:23 +0000] Status=2, isTerminal=NO, Elapsed=01:46.
+2026-12-25T09:26:23.2603710Z 	Waiting on Data Migration
+2026-12-25T09:26:23.2729560Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:23.2883570Z 		Migration Elapsed:01:32 seconds
+2026-12-25T09:26:23.2951130Z 
+2026-12-25T09:26:24.2874980Z [2026-12-25 09:26:24 +0000] Status=2, isTerminal=NO, Elapsed=01:47.
+2026-12-25T09:26:24.3076520Z 	Waiting on Data Migration
+2026-12-25T09:26:24.3227680Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:24.3375310Z 		Migration Elapsed:01:33 seconds
+2026-12-25T09:26:24.3927480Z 
+2026-12-25T09:26:25.3291150Z [2026-12-25 09:26:25 +0000] Status=2, isTerminal=NO, Elapsed=01:48.
+2026-12-25T09:26:25.4130080Z 	Waiting on Data Migration
+2026-12-25T09:26:25.4283210Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:25.4413770Z 		Migration Elapsed:01:34 seconds
+2026-12-25T09:26:25.4584710Z 
+2026-12-25T09:26:26.4137170Z [2026-12-25 09:26:26 +0000] Status=2, isTerminal=NO, Elapsed=01:49.
+2026-12-25T09:26:26.4730770Z 	Waiting on Data Migration
+2026-12-25T09:26:26.5753280Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:26.6737960Z 		Migration Elapsed:01:35 seconds
+2026-12-25T09:26:26.7318420Z 
+2026-12-25T09:26:27.3091000Z [2026-12-25 09:26:27 +0000] Status=2, isTerminal=NO, Elapsed=01:50.
+2026-12-25T09:26:27.3616690Z 	Waiting on Data Migration
+2026-12-25T09:26:27.3812850Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:27.4013480Z 		Migration Elapsed:01:36 seconds
+2026-12-25T09:26:27.4227750Z 
+2026-12-25T09:26:28.2591440Z [2026-12-25 09:26:28 +0000] Status=2, isTerminal=NO, Elapsed=01:51.
+2026-12-25T09:26:28.2691460Z 	Waiting on Data Migration
+2026-12-25T09:26:28.2778660Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:28.2884170Z 		Migration Elapsed:01:37 seconds
+2026-12-25T09:26:28.3011650Z 
+2026-12-25T09:26:29.2555160Z [2026-12-25 09:26:29 +0000] Status=2, isTerminal=NO, Elapsed=01:52.
+2026-12-25T09:26:29.2559650Z 	Waiting on Data Migration
+2026-12-25T09:26:29.2563650Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:29.2567720Z 		Migration Elapsed:01:38 seconds
+2026-12-25T09:26:29.2569930Z 
+2026-12-25T09:26:30.9154780Z [2026-12-25 09:26:30 +0000] Status=2, isTerminal=NO, Elapsed=01:54.
+2026-12-25T09:26:30.9993830Z 	Waiting on Data Migration
+2026-12-25T09:26:31.1052300Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:31.2175190Z 		Migration Elapsed:01:39 seconds
+2026-12-25T09:26:31.2939690Z 
+2026-12-25T09:26:31.7054660Z [2026-12-25 09:26:31 +0000] Status=2, isTerminal=NO, Elapsed=01:55.
+2026-12-25T09:26:31.8086770Z 	Waiting on Data Migration
+2026-12-25T09:26:31.9178220Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:32.0330290Z 		Migration Elapsed:01:40 seconds
+2026-12-25T09:26:32.2345340Z 
+2026-12-25T09:26:32.4657010Z [2026-12-25 09:26:32 +0000] Status=2, isTerminal=NO, Elapsed=01:56.
+2026-12-25T09:26:32.5715830Z 	Waiting on Data Migration
+2026-12-25T09:26:32.6837990Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:32.7159060Z 		Migration Elapsed:01:41 seconds
+2026-12-25T09:26:32.8164380Z 
+2026-12-25T09:26:33.2864040Z [2026-12-25 09:26:33 +0000] Status=2, isTerminal=NO, Elapsed=01:56.
+2026-12-25T09:26:33.3882530Z 	Waiting on Data Migration
+2026-12-25T09:26:33.4899970Z 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+2026-12-25T09:26:33.5904020Z 		Migration Elapsed:01:42 seconds
+2026-12-25T09:26:33.6930460Z 
+2026-12-25T09:26:46.7223870Z [2026-12-25 09:26:46 +0000] Status=2, isTerminal=NO, Elapsed=02:03.
+2026-12-25T09:26:49.5458310Z 	Waiting on Data Migration
+2026-12-25T09:26:58.1526580Z 		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+2026-12-25T09:26:59.8493250Z 		Migration Elapsed:01:43 seconds
+2026-12-25T09:27:00.8335280Z 
+2026-12-25T09:27:01.5606020Z [2026-12-25 09:26:46 +0000] Status=2, isTerminal=NO, Elapsed=02:05.
+2026-12-25T09:27:01.9863860Z 	Waiting on Data Migration
+2026-12-25T09:27:02.4309150Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-25T09:27:02.5602410Z 		Migration Elapsed:01:48 seconds
+2026-12-25T09:27:02.7077220Z 
+2026-12-25T09:27:02.8268580Z [2026-12-25 09:26:46 +0000] Status=2, isTerminal=NO, Elapsed=02:07.
+2026-12-25T09:27:02.9274330Z 	Waiting on Data Migration
+2026-12-25T09:27:03.4860640Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-25T09:27:05.2955940Z 		Migration Elapsed:01:50 seconds
+2026-12-25T09:27:07.5824080Z 
+2026-12-25T09:27:07.8629880Z [2026-12-25 09:26:46 +0000] Status=2, isTerminal=NO, Elapsed=02:08.
+2026-12-25T09:27:08.0717750Z 	Waiting on Data Migration
+2026-12-25T09:27:08.2427180Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-25T09:27:09.0219030Z 		Migration Elapsed:01:52 seconds
+2026-12-25T09:27:09.5817880Z 
+2026-12-25T09:27:10.5662760Z [2026-12-25 09:26:46 +0000] Status=2, isTerminal=NO, Elapsed=02:09.
+2026-12-25T09:27:11.0299270Z 	Waiting on Data Migration
+2026-12-25T09:27:11.3675760Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-25T09:27:11.8571520Z 		Migration Elapsed:01:53 seconds
+2026-12-25T09:27:12.2564840Z 
+2026-12-25T09:27:12.4362570Z [2026-12-25 09:26:55 +0000] Status=2, isTerminal=NO, Elapsed=02:11.
+2026-12-25T09:27:12.5801880Z 	Waiting on Data Migration
+2026-12-25T09:27:12.7107450Z 		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+2026-12-25T09:27:13.0060670Z 		Migration Elapsed:01:55 seconds
+2026-12-25T09:27:13.7420720Z 
+2026-12-25T09:27:13.8479800Z [2026-12-25 09:26:55 +0000] Status=2, isTerminal=NO, Elapsed=02:11.
+2026-12-25T09:27:14.0029860Z 	Waiting on Data Migration
+2026-12-25T09:27:14.1034820Z 		Reason:Running plugin com.apple.MobileGestalt.MobileGestaltMigrator (MobileGestaltMigrator.migrator, user-agnostic)
+2026-12-25T09:27:14.2388570Z 		Migration Elapsed:01:56 seconds
+2026-12-25T09:27:14.8253040Z 
+2026-12-25T09:27:15.7843050Z [2026-12-25 09:26:55 +0000] Status=2, isTerminal=NO, Elapsed=02:13.
+2026-12-25T09:27:16.6818930Z 	Waiting on Data Migration
+2026-12-25T09:27:18.2260320Z 		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+2026-12-25T09:27:18.9254680Z 		Migration Elapsed:01:57 seconds
+2026-12-25T09:27:19.2939870Z 
+2026-12-25T09:27:19.6784680Z [2026-12-25 09:26:58 +0000] Status=2, isTerminal=NO, Elapsed=02:19.
+2026-12-25T09:27:29.4153150Z 	Waiting on Data Migration
+2026-12-25T09:27:29.5262080Z 		Reason:Running plugin com.apple.locationd.migrator (CoreLocationMigrator.migrator)
+2026-12-25T09:27:30.9242120Z 		Migration Elapsed:01:58 seconds
+2026-12-25T09:27:32.9613730Z 
+2026-12-25T09:27:37.9043310Z [2026-12-25 09:26:58 +0000] Status=2, isTerminal=NO, Elapsed=02:21.
+2026-12-25T09:27:39.5019430Z 	Waiting on Data Migration
+2026-12-25T09:27:40.8902160Z 		Reason:Running plugin com.apple.PreferencesMigrator (PreferencesMigrator.migrator)
+2026-12-25T09:27:42.0936730Z 		Migration Elapsed:02:04 seconds
+2026-12-25T09:27:44.5397460Z 

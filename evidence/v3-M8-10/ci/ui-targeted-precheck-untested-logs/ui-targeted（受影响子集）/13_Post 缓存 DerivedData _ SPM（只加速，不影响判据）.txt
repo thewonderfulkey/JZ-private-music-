@@ -1,0 +1,4 @@
+﻿2026-12-25T09:56:00.7546300Z Post job cleanup.
+2026-12-25T09:56:02.1380300Z (node:60105) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T09:56:02.1383290Z Cache hit occurred on the primary key sim-macOS-898f5ba5c499dba45fef44cf388e06baee7fd94484acd7fb2332eda11cb074e9, not saving cache.
+2026-12-25T09:56:02.2384000Z (Use `node --trace-deprecation ...` to show where the warning was created)

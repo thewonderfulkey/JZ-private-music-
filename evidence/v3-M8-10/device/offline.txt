@@ -1,0 +1,8 @@
+date=2026-12-25T11:45:11.0084018+08:00
+pymobiledevice3 usbmux list =>
+[]
+
+qn_sign check =>
+正在当前局域网查找全能签（同 Wi-Fi，不用 iPhone 热点）…
+qn_sign: 在局域网 192.168.2.0/24 没找到全能签服务（TCP 8080）。请确认手机与电脑连接同一个 Wi-Fi、手机打开全能签的「无线传输」（刚打开时等几秒）；也可以显式传 --base http://<手机IP>:8080 或设置 QN_BASE。
+

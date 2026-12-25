@@ -1,0 +1,14 @@
+﻿2026-12-25T11:01:30.6324240Z Post job cleanup.
+2026-12-25T11:01:31.7267400Z (node:67401) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T11:01:31.7632310Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T11:01:31.9940760Z [command]/usr/local/bin/gtar --posix -cf cache.tzst --exclude cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --files-from manifest.txt --delay-directory-restore --use-compress-program zstdmt
+2026-12-25T11:02:02.0033830Z (node:67401) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-25T11:02:03.1158780Z Sent 0 of 409328234 (0.0%), 0.0 MBs/sec
+2026-12-25T11:02:04.1630650Z Sent 0 of 409328234 (0.0%), 0.0 MBs/sec
+2026-12-25T11:02:05.1863950Z Sent 6675050 of 409328234 (1.6%), 2.0 MBs/sec
+2026-12-25T11:02:06.1886560Z Sent 6675050 of 409328234 (1.6%), 1.5 MBs/sec
+2026-12-25T11:02:07.1897080Z Sent 6675050 of 409328234 (1.6%), 1.2 MBs/sec
+2026-12-25T11:02:08.2351220Z Sent 6675050 of 409328234 (1.6%), 1.0 MBs/sec
+2026-12-25T11:02:09.2289810Z Sent 6675050 of 409328234 (1.6%), 0.9 MBs/sec
+2026-12-25T11:02:09.5295320Z Sent 409328234 of 409328234 (100.0%), 51.7 MBs/sec
+2026-12-25T11:02:09.8902650Z Cache saved with key: sim-macOS-fd865b8a0ce3361096fa60f2b5eb9789a7e984da39171f9a6a9189e640330ce3

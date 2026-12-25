@@ -1,0 +1,8 @@
+2026-12-25T07:16:35.5560000Z Requested labels: ubuntu-latest
+2026-12-25T07:16:35.5560000Z Job defined at: thewonderfulkey/JZ-private-music-/.github/workflows/ios-v3-ui-targeted.yml@refs/heads/fix/m810-overlay
+2026-12-25T07:16:35.5560000Z Waiting for a runner to pick up this job...
+2026-12-25T07:16:35.5560000Z Evaluating plan.if
+2026-12-25T07:16:35.5560000Z Evaluating: success()
+2026-12-25T07:16:35.5560000Z Result: true
+2026-12-25T07:16:35.9040000Z Job is about to start running on the hosted runner: GitHub Actions 1000002097
+2026-12-25T07:16:35.9030000Z Job is waiting for a hosted runner to come online.

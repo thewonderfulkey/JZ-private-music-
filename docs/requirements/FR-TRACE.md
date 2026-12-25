@@ -816,3 +816,31 @@
 | M8-9 CI/最终包/证据/裁判 | `verify-fast` #15 + `ui-targeted` #12 + `ios-v3-ipa` #5；最终包 2.5.6 (8)；证据 README/manifest | `evidence/v3-M8-9/README.md`、`manifest.json`、`ci/`、`ipa/`、`device/final/` | 机器判据/最终包/真机通过；独立裁判 PASS（0 MUST_FIX） |
 
 **M8-9 风险/未验（已写入证据包）**：V6 匹配候选为翻唱版（标题被改写，锁定专辑保留）；V4 合成右滑被行按钮当作点击（真实手指未单验）；最终包未重跑 690 全量导入（导入链路未改，r14 复用）；V9 Reduce Motion 未逐帧量测；本地歌词只解析带时间戳 LRC（现有 662/662 全是 LRC）。
+
+## M8-10 歌单/发现/歌手/搜索交互整改（2026-12-25，v2.5.7 build 10 / final `32ca5b53`）
+> 证据口径：旧 `local-gates-32.log`（G09/G30 红记录）、`local/core-1717.log`、`local/verify-logic.log` 为修前历史，不作为最终证据；最终以 `local-gates-final.log` 与 verify-fast #25（`ci/verify-fast-final-*`）为准；计数日志见 `ci/verify-fast-final-logs/`（logic 1717/0、adapters 14/0、gates 64/64）。
+>
+
+> 需求：`docs/requirements/2026-12-25-歌单发现歌手搜索交互整改.md`（T1–T15）；计划：`docs/dev/v3-M8-10-plan.md`；证据：`evidence/v3-M8-10/README.md` 与 `manifest.json`。
+> 代码基线 `0a70771f`；最终包 `JZ-Music-v2.5.7-32ca5b5-r7-ios-unsigned.ipa`（6,808,516 B，SHA-256 `dd5e8245…`，audit 16/16，主二进制 `d68c3b52…` 与旧 r6 `e48b8aca…`、M8-9 r5 `ded792d7…` 不同）；最终 `ios-v3-ipa` #7、`verify-fast` #25、`ui-targeted` #25 均在 head `32ca5b53`；UI #25 ALL 56 56 tests / 0 failures / `TEST SUCCEEDED`。
+> 历史：旧候选 2.5.7 (9) / r6（`d5c01080`）因 UI #20 失败作废（UI #20：43/56、4 failures、120 分钟 job 超时取消）；UI #18/#19 attempts 为 arm64 runner 容量取消（0 tests）。旧 2.5.7 (9) 真机证据是历史，不是最终包证据。
+
+| FR / 项 | 判据实现位置 | 证据 | 状态 |
+|---|---|---|---|
+| M8-10-T1 点击反馈亮带 | 共享 `JZPressSurface`/`JZPressButtonStyle`/`JZTapFlashBand`/`JZTapFlashDriver`/`JZRowShell`；`JZPressShapePolicy` 按高度 Capsule/卡片圆角；本轮 overlay 修复（背景测量高度 + 普通 overlay）；G36 契约 | `local-gates-final.log`；`ci/ui-targeted-final.log`；`ci/verify-fast-final-run.json`；`device/v10/recordings/t1-tap-sort-v10.mp4`、`t1-sort-contact-sheet.png`、`t1-sort-v10-frames/frame-055.png` | 自动/CI 通过；最终包真机歌单广场分段冒烟（全模块未逐按钮） |
+| M8-10-T2 歌单广场排序 | `DiscoverSortSegmentedControl` 等宽分段+底板+matchedGeometry；保留 `discover.square.sort.hot/new`；G36 | `ci/ui-targeted-final.log`（DiscoverUITests）；`local-gates-final.log`；`device/v10/screens/24/25` | 自动/CI + 最终包真机热门/最新通过 |
+| M8-10-T3 网易歌单分页 | limit=100；端口/adapter offset；`NeteasePlaylistSquareModel` 按 total 翻页/去重/进度/到底/重试；缓存 v2；G36 + Core/Repository + UI 分页用例 | `ci/ui-targeted-final.log`（`testNeteaseSquareLoadsAllPages`）；`api/netease-playlist-probe.txt`；`ci/verify-fast-final-run.json`；`device/v10/screens/26/29` | 自动/模拟器 + 最终包真机通过（已显示全部 675；探针 676，服务端 1 张波动） |
+| M8-10-T4 播放页歌手 | `PlayerArtistSheet` 先查歌手大全（同一仓库）→底部歌曲；多歌手 chooser；未收录回退搜索 `scope=.artist`；防重入；解析 id 去重；Core + 2 条 UI | `ci/ui-targeted-final.log`（SystemSurfaceUITests 2）；`ci/verify-fast-final-run.json`（ArtistSearchTests）；旧 `device/online/screens/07`（历史） | 自动/CI 通过；**最终包未重走**（当前曲无 artistKeyword）；旧 9 单歌手历史；多歌手/回退仅模拟器 |
+| M8-10-T5 点外收键盘 | 窗口级 `JZKeyboardDismissTapInstaller` 排除输入框、不吞触摸、允许同时识别；清空按钮下一主循环重聚焦；G36 + UI | `ci/ui-targeted-final.log`（`testTapOutsideKeyboardDismissesKeyboard`）；`device/v10/screens/19/21` | 自动/CI + 最终包真机通过（点最近搜索 Marshmello：键盘收起 + 搜索执行） |
+| M8-10-T6 歌手大全模糊搜索 | `ArtistDirectoryModel` 防抖/清空/重试；`ArtistSearchRules` 原文/繁简/全角/拼音/首字母/别名/子序列；无本地命中保留服务端候选；Core + UI alias 用例 | `ci/ui-targeted-final.log`（`testArtistDirectoryFuzzySearchByAlias`）；`ci/verify-fast-final-run.json`；`device/v10/screens/04/05` | 自动/CI + 最终包真机别名 `jay`→JAY 周杰伦；其他归一化单测 |
+| M8-10-T7 队列亮带+音波 | 队列左右 inset=0、行满宽；`QueuePlayingBars` 动态音波/暂停符/Reduce Motion 静态；G36 + UI | `ci/ui-targeted-final.log`（PlayerUITests）；`local-gates-final.log`；`device/v10/screens/09/10` | 自动/CI + 最终包真机暂停符/正在播放/两帧音波；整行按下亮带未单独 |
+| M8-10-T8 歌词当前行白底 | `LyricsList` 用 `visualFocusIndex` → `isHighlighted`；`LyricLineRow` 白底常显；时间只显示稳定聚焦行；保留 seek/4s 回位；G36 + UI | `ci/ui-targeted-final.log`（PlayerUITests）；`ci/verify-fast-final-run.json`；`device/v10/screens/08` | 自动/CI + 最终包真机当前行高亮；4s 回位/Reduce Motion 未真机 |
+| M8-10-T9 浅色纸色 | `AppearanceTheme.light.background`、DesignTokens、LaunchScreen/LaunchPaper 同步 `#F4EFE5`；G30/G36 + 外观测试 | `local-gates-final.log`；`ci/verify-fast-final-run.json`；`device/v10/paper-color-sample.txt` | 自动/CI + 最终包真机像素精确 #F4EFE5 |
+| M8-10-T10 导入入口迁移 | `DiscoverRoute.playlistImport` + sidebar entry；设置移除；`ImportPlaylistScreen` 同一实现；G26/G36 + UI（Sleep/Settings） | `ci/ui-targeted-final.log`（SleepUITests 3、SettingsUITests）；`local-gates-final.log`；`device/v10/screens/01/02` | 自动/CI + 最终包真机侧栏/导入页通过 |
+| M8-10-T11 发现标题 | 衬线「发现」+ `DISCOVER` eyebrow + 细线；保留 `screen.discover`；G12/G36 + UI | `ci/ui-targeted-final.log`（DiscoverUITests）；`local-gates-final.log`；`device/v10/screens/00-launch.png` | 自动/CI + 最终包真机标题通过 |
+| M8-10-T12 下载歌手筛选 | 紧凑筛选入口+清空；`DownloadArtistPickerSheet` 搜索/全部/置顶/分组；保留 `DownloadModel.selectedArtist` 单一真源；G36 + Core + UI | `ci/ui-targeted-final.log`（DownloadsUITests）；`ci/verify-fast-final-run.json`；`device/v10/screens/15/16/17` | 自动/CI + 最终包真机入口/弹层/搜索；选中/清除仅 UI |
+| M8-10-T13/T14 搜索清词/自动键盘 | 发现入口 `openSearch()` → `prepareInput(nil)`；`SearchScreen` 无初始词自动 focus；带词/深链不抢；点外/提交可收；UI 2 条 | `ci/ui-targeted-final.log`（SearchFocusUITests）；`device/v10/screens/18/19/20` | 自动/CI + 最终包真机重进清词/自动键盘通过 |
+| M8-10-T15 任务化交接 | `docs/dev/v3-M8-10-plan.md` T1–T15；`docs/dev/HANDOFF-TEMPLATE.md`；skill `private-music-dev-loop` §13.1；`AGENTS.md` 0-A 引用 | `docs/dev/v3-M8-10-plan.md`、`docs/dev/HANDOFF-TEMPLATE.md`、`docs/dev/HANDOFF.md`；`manifest.json` 的 docs/external_docs | 文档/skill 已更新；DSH 自动交接运行时未做（待批准） |
+| M8-10 CI/最终包/证据/裁判 | `verify-fast` #25（`32ca5b53`）+ `ui-targeted` #25（`32ca5b53`，ALL 56）+ `ios-v3-ipa` #7（`32ca5b53`）；最终包 2.5.7 (10) r7 真机安装；证据 README/manifest；独立裁判 | `evidence/v3-M8-10/README.md`、`manifest.json`、`ci/`、`ipa/`、`judge/`、`device/v10/README.md` | 自动/CI/IPA/证据/最终包真机定向通过；独立裁判 PASS（0 MUST_FIX；2 项证据/文档 MUST_FIX 闭合复核通过；最终包真机为定向验证）；深度项见 README §6 |
+
+**M8-10 风险/未验（已写入证据包）**：最终包真机为定向验证（2.5.7 (10) 已装；T1/T2/T3/T5/T6/T7/T8/T9/T10/T11/T12/T13/T14；T4 未重走），不是穷举：T4 最终包未重走（当前曲无 artistKeyword；旧 9 单歌手历史 + 最终 UI 56），T1 全模块逐按钮、T7 整行按下亮带、T8 4s 回位/Reduce Motion 逐帧、T12 选中/清除筛选未在最终包真机；旧 2.5.7 (9)/r6 与旧真机证据全部作废；早先探针 676、最终真机 675（已显示全部，服务端 1 张波动）；T6 拼音依赖 ICU；点击亮带形状按高度自动选择；测试夹具慢窗口 60s、Recognize tick 30s、UI job timeout 240 为 Intel 慢 runner 韧性，产品断言未放宽；DSH 自动交接仍未实现（见 README §7）。

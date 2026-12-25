@@ -1,0 +1,27 @@
+{
+  "captured_at": "2026-12-25T17:21:18+08:00",
+  "bundle": "com.jz.musichelper",
+  "directories": {
+    "Documents/Download/Music": {
+      "count": 680,
+      "bytes": 27076953955
+    },
+    "Documents/Download/Cover": {
+      "count": 680,
+      "bytes": 63722900
+    },
+    "Documents/Download/Lyrics": {
+      "count": 662,
+      "bytes": 1468796
+    },
+    "Documents/Download_backup": {
+      "count": 690,
+      "bytes": 27376735176
+    }
+  },
+  "total_files": 2712,
+  "total_bytes": 54518880827,
+  "download_records": 680,
+  "backup_entries": 690,
+  "note": "read-only pre/post install snapshot; no device data modified"
+}

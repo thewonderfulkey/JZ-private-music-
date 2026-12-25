@@ -1,0 +1,18 @@
+captured_at: 2026-12-25T17:11:02+08:00
+device: iPhone15,4 / iPhone 16 (standard) / iOS 27.2.1
+udid: 00008120-0014286E36C2601E
+connection: USB + same Wi-Fi (no iPhone hotspot)
+usbmux: listed (USB), see install timestamp
+qn_sign_service: http://192.168.2.246:8080 (auto-discovered by tools/dev/qn_sign.py check)
+bundle: com.jz.musichelper
+version_before: 2.5.7 (9)
+version_after: 2.5.7 (10)
+version_final: 2.5.7 (10)
+signer: Apple Distribution: MINGJIE WANG (9FTC7XBR6A)
+final_ipa: evidence/v3-M8-10/ipa/out/JZ-Music-v2.5.7-32ca5b5-r7-ios-unsigned.ipa
+final_ipa_sha256: dd5e82459100c67b219eef58b537bd79b140ee3c09cf2cf1e3b58a5d8bf2537b
+final_ipa_bytes: 6808516
+install_log: install-r7.log
+install_result: Installation succeed. launched com.jz.musichelper
+snapshots: before-install-state.json / after-install-state.json / final-state.json
+note: read-only snapshots; content counts unchanged; playback and recent-search order changed by the walkthrough.

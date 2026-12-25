@@ -1,0 +1,17 @@
+HISTORICAL — OLD CANDIDATE d5c01080 / 2.5.7 (9) / r6; superseded by final 32ca5b53 / 2.5.7 (10) / r7. This file is kept only as history and is NOT final package evidence.
+
+v3-M8-10 product tree check
+generated_at: 2026-12-25T12:33:17+08:00
+HEAD: d5c010805618862d8cf9143de19fd3ade251b01e
+branch: v3/m5-library
+base: 0a70771f6221f7bd2215562c36b7a2d1a8c51628
+product_commit: d5c010805618862d8cf9143de19fd3ade251b01e
+
+$ git status --short -- ios-v3 tools/gates tools/dev/test_baseline.txt ios
+(empty)
+
+$ git diff --name-only HEAD -- ios-v3 tools/gates tools/dev/test_baseline.txt ios
+(empty)
+
+product_tree_unchanged_since_d5c01080: true
+note: docs/evidence-only commit follows d5c01080; final IPA was built from d5c01080.

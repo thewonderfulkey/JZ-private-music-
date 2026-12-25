@@ -1,0 +1,92 @@
+v3-M8-10 final product tree check (pre-docs/evidence commit)
+generated_at: 2026-12-25T19:19:15+08:00
+HEAD: 32ca5b537269103374c1f3f22b0ec284f563727e
+local_branch: final/m810-v10
+product_branch: v3/m5-library
+base: 0a70771f6221f7bd2215562c36b7a2d1a8c51628
+product_commit: 32ca5b537269103374c1f3f22b0ec284f563727e
+
+$ git status --short -- ios-v3 tools/gates tools/dev/test_baseline.txt ios
+(empty)
+
+$ git diff --name-only 32ca5b53 -- ios-v3 tools/gates tools/dev/test_baseline.txt ios
+(empty)
+
+$ git diff --name-only 0a70771f 32ca5b53 -- ios-v3 tools/gates tools/dev/test_baseline.txt ios
+ios-v3/App/AppContainer+Discover.swift
+ios-v3/App/AppContainer.swift
+ios-v3/App/DemoDiscover.swift
+ios-v3/App/DemoDiscoverArtist.swift
+ios-v3/App/DemoDiscoverS2.swift
+ios-v3/App/Resources/Assets.xcassets/LaunchPaper.colorset/Contents.json
+ios-v3/App/Resources/LaunchScreen.storyboard
+ios-v3/App/Version.xcconfig
+ios-v3/JZMusicHelper.xcodeproj/project.pbxproj
+ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift
+ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaylistImportCopy.swift
+ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/AppearancePolicies.swift
+ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/ArtistSearchPolicies.swift
+ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DiscoverPolicies.swift
+ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/VisualPolicies.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverCache.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverEndpoints.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverModels.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverPorts.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverRepository.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverRules.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/Parsing/KuwoArtistParser.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/Parsing/NeteaseDiscoverParser.swift
+ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/Parsing/KuwoSearchParser.swift
+ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AppearanceThemeTests.swift
+ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DiscoverPoliciesTests.swift
+ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadReducerTests.swift
+ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/ArtistSearchTests.swift
+ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverCacheTests.swift
+ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverRepositoryTests.swift
+ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/NeteaseDiscoverParsingTests.swift
+ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift
+ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/ArtistDirectoryModel.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/ArtistDirectoryScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/NeteasePlaylistSquareModel.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/PlaylistSquareModel.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/PlaylistSquareScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Home/DiscoverScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Shared/DiscoverListControls.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadArtistPickerSheet.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeader.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricLineRow.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/LyricsList.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerStyle.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/QueueSheet.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchHeader.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Settings/SettingsScreen.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Settings/SettingsSectionStorage.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/RootShellView.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/RootViewModel.swift
+ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Shell/SidebarOverlay.swift
+ios-v3/Packages/JZMusicUI/Sources/JZUI/ButtonStyles.swift
+ios-v3/Packages/JZMusicUI/Sources/JZUI/DesignTokens.swift
+ios-v3/Packages/JZMusicUI/Sources/JZUI/KeyboardDismiss.swift
+ios-v3/Packages/JZMusicUI/Sources/JZUI/RowButton.swift
+ios-v3/Packages/JZMusicUI/Sources/JZUI/TapFeedback.swift
+ios-v3/UITests/DiscoverUITests.swift
+ios-v3/UITests/DownloadsUITests.swift
+ios-v3/UITests/RecognizeUITests.swift
+ios-v3/UITests/SearchFocusUITests.swift
+ios-v3/UITests/SettingsUITests.swift
+ios-v3/UITests/SleepUITests.swift
+ios-v3/UITests/SystemSurfaceUITests.swift
+tools/dev/test_baseline.txt
+tools/gates/g30_ui_assets.py
+tools/gates/g30_ui_assets_test.py
+tools/gates/g36_m8_10_contracts.py
+tools/gates/g36_m8_10_contracts_test.py
+tools/gates/run_all.py
+
+product_tree_unchanged_since_32ca5b53: true
+note: docs/evidence-only commits follow 32ca5b53; final IPA #7 / r7 was built from 32ca5b53. This check is regenerated after the docs/evidence commit for the final manifest.

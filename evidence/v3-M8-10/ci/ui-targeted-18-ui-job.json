@@ -1,0 +1,27 @@
+{
+  "id": 159879987270,
+  "run_id": 51718469533,
+  "workflow_name": "iOS v3 ui-targeted",
+  "head_branch": "v3/m5-library",
+  "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/51718469533",
+  "run_attempt": 1,
+  "node_id": "CR_kwDOVckzQ88AAAAlOZcARg",
+  "head_sha": "d5c010805618862d8cf9143de19fd3ade251b01e",
+  "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/159879987270",
+  "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/51718469533/job/159879987270",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "created_at": "2026-12-25T03:41:02Z",
+  "started_at": "2026-12-25T03:41:02Z",
+  "completed_at": "2026-12-25T03:56:03Z",
+  "name": "ui-targeted（受影响子集）",
+  "steps": [],
+  "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/159879987270",
+  "labels": [
+    "macos-15"
+  ],
+  "runner_id": 0,
+  "runner_name": "",
+  "runner_group_id": 0,
+  "runner_group_name": ""
+}

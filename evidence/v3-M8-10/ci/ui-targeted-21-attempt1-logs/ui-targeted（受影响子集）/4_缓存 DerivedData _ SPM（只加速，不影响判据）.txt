@@ -1,0 +1,18 @@
+﻿2026-12-25T07:18:28.7141630Z ##[group]Run actions/cache@v4
+2026-12-25T07:18:28.7142800Z with:
+2026-12-25T07:18:28.7143810Z   path: build/DerivedData
+~/Library/Caches/org.swift.swiftpm
+
+2026-12-25T07:18:28.7146070Z   key: sim-macOS-898f5ba5c499dba45fef44cf388e06baee7fd94484acd7fb2332eda11cb074e9
+2026-12-25T07:18:28.7147440Z   restore-keys: sim-macOS-
+
+2026-12-25T07:18:28.7148460Z   enableCrossOsArchive: false
+2026-12-25T07:18:28.7149540Z   fail-on-cache-miss: false
+2026-12-25T07:18:28.7150830Z   lookup-only: false
+2026-12-25T07:18:28.7151560Z   save-always: false
+2026-12-25T07:18:28.7152190Z env:
+2026-12-25T07:18:28.7153280Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-25T07:18:28.7154890Z ##[endgroup]
+2026-12-25T07:18:32.3085940Z (node:3600) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-25T07:18:32.4096110Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-25T07:18:35.4508560Z Cache not found for input keys: sim-macOS-898f5ba5c499dba45fef44cf388e06baee7fd94484acd7fb2332eda11cb074e9, sim-macOS-

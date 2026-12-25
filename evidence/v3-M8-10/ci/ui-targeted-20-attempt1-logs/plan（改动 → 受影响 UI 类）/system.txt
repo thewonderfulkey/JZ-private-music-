@@ -1,0 +1,8 @@
+2026-12-25T05:02:24.4000000Z Evaluating plan.if
+2026-12-25T05:02:24.4000000Z Evaluating: success()
+2026-12-25T05:02:24.4000000Z Result: true
+2026-12-25T05:02:24.7000000Z Job is waiting for a hosted runner to come online.
+2026-12-25T05:02:24.7020000Z Job is about to start running on the hosted runner: GitHub Actions 1000002093
+2026-12-25T05:02:24.6980000Z Requested labels: ubuntu-latest
+2026-12-25T05:02:24.6980000Z Job defined at: thewonderfulkey/JZ-private-music-/.github/workflows/ios-v3-ui-targeted.yml@refs/heads/v3/m5-library
+2026-12-25T05:02:24.6980000Z Waiting for a runner to pick up this job...

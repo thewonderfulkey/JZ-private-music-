@@ -1,0 +1,56 @@
+﻿2026-12-25T07:29:34.6540560Z ##[group]Run set -euo pipefail
+2026-12-25T07:29:34.6549800Z [36;1mset -euo pipefail[0m
+2026-12-25T07:29:34.6551740Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-25T07:29:34.7714840Z shell: /bin/bash -e {0}
+2026-12-25T07:29:34.7716960Z env:
+2026-12-25T07:29:34.7717870Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-25T07:29:34.7720560Z   UI_CLASSES: DiscoverUITests
+2026-12-25T07:29:34.7723910Z   MIN_TESTS: 13
+2026-12-25T07:29:34.7725070Z ##[endgroup]
+2026-12-25T07:29:35.0943660Z ▸ UI 目标：DiscoverUITests（min_tests=13，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-25T07:29:35.1107520Z ▸ 第 1 次运行
+2026-12-25T07:31:07.0702400Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' started.
+2026-12-25T07:32:43.3203810Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' passed (97.196 seconds).
+2026-12-25T07:32:43.4331010Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' started.
+2026-12-25T07:34:17.6106800Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' passed (94.351 seconds).
+2026-12-25T07:34:17.7115710Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' started.
+2026-12-25T07:35:20.8919730Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' passed (63.085 seconds).
+2026-12-25T07:35:21.0816130Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' started.
+2026-12-25T07:38:37.4801200Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' passed (196.725 seconds).
+2026-12-25T07:38:37.7942820Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' started.
+2026-12-25T07:40:35.2865250Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' passed (117.703 seconds).
+2026-12-25T07:40:35.5047920Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' started.
+2026-12-25T07:42:04.7104490Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' passed (89.573 seconds).
+2026-12-25T07:42:04.8122080Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSquareLoadsAllPages]' started.
+2026-12-25T07:46:03.3221440Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSquareLoadsAllPages]' passed (238.540 seconds).
+2026-12-25T07:46:03.4303390Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' started.
+2026-12-25T07:49:02.1731030Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' passed (178.894 seconds).
+2026-12-25T07:49:02.4286820Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' started.
+2026-12-25T07:51:52.6963870Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' passed (170.503 seconds).
+2026-12-25T07:51:52.8029740Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' started.
+2026-12-25T07:52:50.2707670Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' passed (57.509 seconds).
+2026-12-25T07:52:50.4462080Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' started.
+2026-12-25T07:54:30.7456190Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:600: error: -[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads] : XCTAssertTrue failed - 最新加载中不应撤掉已呈现的热门卡（会闪一下骨架） [meta=75 张 · 酷我歌单; hotExists=false; hotHittable=false; hotFrame=-; hotMatches=0; sortHot=true; sortNew=true]
+2026-12-25T07:54:32.1299620Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' failed (101.861 seconds).
+2026-12-25T07:54:32.3616680Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' started.
+2026-12-25T07:56:10.4366590Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:561: error: -[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads] : XCTAssertTrue failed - 网易加载中不应撤掉已呈现的酷我热门卡（会闪一下骨架） [meta=115 张 · 网易歌单; hotExists=false; hotHittable=false; hotFrame=-; hotMatches=0; sortHot=false; sortNew=false]
+2026-12-25T07:56:11.3642840Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' failed (99.319 seconds).
+2026-12-25T07:56:12.6809700Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' started.
+2026-12-25T07:58:44.0733890Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' passed (152.754 seconds).
+2026-12-25T07:58:44.1961460Z Test Suite 'DiscoverUITests' failed at 2026-12-25 07:58:44.067.
+2026-12-25T07:58:44.4293340Z 	 Executed 13 tests, with 2 failures (0 unexpected) in 1658.013 (1658.022) seconds
+2026-12-25T07:58:45.0342000Z Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-25 07:58:44.071.
+2026-12-25T07:58:45.1999690Z 	 Executed 13 tests, with 2 failures (0 unexpected) in 1658.013 (1658.026) seconds
+2026-12-25T07:58:46.1576640Z Test Suite 'Selected tests' failed at 2026-12-25 07:58:44.072.
+2026-12-25T07:58:46.4664830Z 	 Executed 13 tests, with 2 failures (0 unexpected) in 1658.013 (1658.030) seconds
+2026-12-25T08:00:55.7157250Z ** TEST FAILED **
+2026-12-25T08:01:00.2648990Z ✘ UI 测试失败（test_failed）；日志 build/v3-uitest.log
+2026-12-25T08:01:00.2664500Z ▸ 第 1 次结果：test_failed（xcodebuild exit=65）
+2026-12-25T08:01:00.3627200Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:600: error: -[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads] : XCTAssertTrue failed - 最新加载中不应撤掉已呈现的热门卡（会闪一下骨架） [meta=75 张 · 酷我歌单; hotExists=false; hotHittable=false; hotFrame=-; hotMatches=0; sortHot=true; sortNew=true]
+2026-12-25T08:01:00.4625400Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' failed (101.861 seconds).
+2026-12-25T08:01:00.5649360Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:561: error: -[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads] : XCTAssertTrue failed - 网易加载中不应撤掉已呈现的酷我热门卡（会闪一下骨架） [meta=115 张 · 网易歌单; hotExists=false; hotHittable=false; hotFrame=-; hotMatches=0; sortHot=false; sortNew=false]
+2026-12-25T08:01:00.6335540Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' failed (99.319 seconds).
+2026-12-25T08:01:00.6465520Z 	 Executed 13 tests, with 2 failures (0 unexpected) in 1658.013 (1658.022) seconds
+2026-12-25T08:01:00.6613160Z 	 Executed 13 tests, with 2 failures (0 unexpected) in 1658.013 (1658.026) seconds
+2026-12-25T08:01:00.6616350Z 	 Executed 13 tests, with 2 failures (0 unexpected) in 1658.013 (1658.030) seconds
+2026-12-25T08:01:00.7376810Z ##[error]Process completed with exit code 1.

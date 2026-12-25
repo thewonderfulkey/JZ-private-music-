@@ -1,0 +1,34 @@
+﻿2026-12-25T07:33:27.2515620Z ##[group]Run set -euo pipefail
+2026-12-25T07:33:27.2518160Z [36;1mset -euo pipefail[0m
+2026-12-25T07:33:27.2524400Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-25T07:33:27.4032610Z shell: /bin/bash -e {0}
+2026-12-25T07:33:27.4035680Z env:
+2026-12-25T07:33:27.4046390Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-25T07:33:27.4049200Z   UI_CLASSES: HeartbeatUITests RecognizeUITests
+2026-12-25T07:33:27.4052030Z   MIN_TESTS: 3
+2026-12-25T07:33:27.4054990Z ##[endgroup]
+2026-12-25T07:33:27.5048370Z ▸ UI 目标：HeartbeatUITests RecognizeUITests（min_tests=3，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-25T07:33:27.6066950Z ▸ 第 1 次运行
+2026-12-25T07:35:45.4549750Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testSwitchToHeartbeatShowsReasonAndMode]' started.
+2026-12-25T07:38:31.0595090Z Test Case '-[JZMusicHelperUITests.HeartbeatUITests testSwitchToHeartbeatShowsReasonAndMode]' passed (165.960 seconds).
+2026-12-25T07:38:31.1607280Z Test Suite 'HeartbeatUITests' passed at 2026-12-25 07:38:30.998.
+2026-12-25T07:38:31.2621270Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testMainPlayQueuesMainPlusOtherVersions]' started.
+2026-12-25T07:41:54.0536540Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testMainPlayQueuesMainPlusOtherVersions]' passed (202.982 seconds).
+2026-12-25T07:41:54.1663800Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' started.
+2026-12-25T07:43:15.7726310Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift:68: error: -[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels] : XCTAssertEqual failed: ("19") is not equal to ("20") - 改成 20 秒后倒计时首值应为 20，实际：19
+2026-12-25T07:44:26.0341170Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' failed (151.885 seconds).
+2026-12-25T07:44:26.2789560Z Test Suite 'RecognizeUITests' failed at 2026-12-25 07:44:25.869.
+2026-12-25T07:44:26.3806540Z 	 Executed 2 tests, with 1 failure (0 unexpected) in 354.867 (354.869) seconds
+2026-12-25T07:44:26.3932420Z Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-25 07:44:25.871.
+2026-12-25T07:44:26.4937980Z 	 Executed 3 tests, with 1 failure (0 unexpected) in 520.827 (520.839) seconds
+2026-12-25T07:44:26.5941050Z Test Suite 'Selected tests' failed at 2026-12-25 07:44:25.872.
+2026-12-25T07:44:26.6951480Z 	 Executed 3 tests, with 1 failure (0 unexpected) in 520.827 (520.842) seconds
+2026-12-25T07:45:58.8693140Z ** TEST FAILED **
+2026-12-25T07:45:59.8765140Z ▸ 第 1 次结果：test_failed（xcodebuild exit=65）
+2026-12-25T07:45:59.8802920Z ✘ UI 测试失败（test_failed）；日志 build/v3-uitest.log
+2026-12-25T07:45:59.9028990Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift:68: error: -[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels] : XCTAssertEqual failed: ("19") is not equal to ("20") - 改成 20 秒后倒计时首值应为 20，实际：19
+2026-12-25T07:45:59.9039400Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' failed (151.885 seconds).
+2026-12-25T07:45:59.9054410Z 	 Executed 2 tests, with 1 failure (0 unexpected) in 354.867 (354.869) seconds
+2026-12-25T07:45:59.9056560Z 	 Executed 3 tests, with 1 failure (0 unexpected) in 520.827 (520.839) seconds
+2026-12-25T07:45:59.9066530Z 	 Executed 3 tests, with 1 failure (0 unexpected) in 520.827 (520.842) seconds
+2026-12-25T07:45:59.9196070Z ##[error]Process completed with exit code 1.

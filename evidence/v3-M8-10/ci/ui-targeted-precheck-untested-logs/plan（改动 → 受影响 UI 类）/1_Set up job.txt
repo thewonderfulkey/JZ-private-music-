@@ -1,0 +1,32 @@
+﻿2026-12-25T09:24:07.6617642Z Current runner version: '2.338.2'
+2026-12-25T09:24:07.6638583Z ##[group]Runner Image Provisioner
+2026-12-25T09:24:07.6639232Z Hosted Compute Agent
+2026-12-25T09:24:07.6639638Z Version: 20261207.648
+2026-12-25T09:24:07.6640034Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T09:24:07.6640844Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T09:24:07.6641344Z Worker ID: {88101af2-31f5-4707-a240-c4951d495698}
+2026-12-25T09:24:07.6641810Z Region: centralus
+2026-12-25T09:24:07.6642176Z Cloud: Azure
+2026-12-25T09:24:07.6642521Z ##[endgroup]
+2026-12-25T09:24:07.6643453Z ##[group]Operating System
+2026-12-25T09:24:07.6643913Z Ubuntu
+2026-12-25T09:24:07.6644232Z 26.04.1
+2026-12-25T09:24:07.6644534Z LTS
+2026-12-25T09:24:07.6644897Z ##[endgroup]
+2026-12-25T09:24:07.6645233Z ##[group]Runner Image
+2026-12-25T09:24:07.6645667Z Image: ubuntu-26.04
+2026-12-25T09:24:07.6646051Z Version: 20261214.36.1
+2026-12-25T09:24:07.6646649Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-25T09:24:07.6647695Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-25T09:24:07.6648352Z ##[endgroup]
+2026-12-25T09:24:07.6649045Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T09:24:07.6650600Z Contents: read
+2026-12-25T09:24:07.6650971Z Metadata: read
+2026-12-25T09:24:07.6651336Z ##[endgroup]
+2026-12-25T09:24:07.6652863Z Secret source: Actions
+2026-12-25T09:24:07.6653401Z Cache mode: write
+2026-12-25T09:24:07.6654269Z Prepare workflow directory
+2026-12-25T09:24:07.6887044Z Prepare all required actions
+2026-12-25T09:24:07.6939165Z Getting action download info
+2026-12-25T09:24:07.9841481Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-25T09:24:08.2205128Z Complete job name: plan（改动 → 受影响 UI 类）

@@ -1,0 +1,14 @@
+[
+  {
+    "path": ".github",
+    "blob_href": "https://github.com/thewonderfulkey/JZ-private-music-/blob/d5c010805618862d8cf9143de19fd3ade251b01e/.github",
+    "start_line": 6,
+    "start_column": null,
+    "end_line": 6,
+    "end_column": null,
+    "annotation_level": "warning",
+    "title": "",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "raw_details": ""
+  }
+]

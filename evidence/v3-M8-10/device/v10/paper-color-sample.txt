@@ -1,0 +1,14 @@
+v3-M8-10 final package 2.5.7 (10) real-device paper color sample
+image: screens/00-launch.png
+size: 1179x2556
+expected: #F4EFE5 = (244, 239, 229)
+
+(20, 1200): (244, 239, 229) #F4EFE5
+(20, 1400): (244, 239, 229) #F4EFE5
+(600, 1800): (244, 239, 229) #F4EFE5
+(40, 900): (244, 239, 229) #F4EFE5
+(900, 1100): (244, 239, 229) #F4EFE5
+(10, 300): (244, 239, 229) #F4EFE5
+(10, 500): (244, 239, 229) #F4EFE5
+
+result: matches #F4EFE5 at sampled blank-paper points.

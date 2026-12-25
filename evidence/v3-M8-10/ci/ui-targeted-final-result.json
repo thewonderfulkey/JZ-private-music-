@@ -1,0 +1,15 @@
+{
+  "run_id": 51758996249,
+  "run_number": 25,
+  "run_attempt": 1,
+  "head_sha": "32ca5b537269103374c1f3f22b0ec284f563727e",
+  "product_commit": "32ca5b537269103374c1f3f22b0ec284f563727e",
+  "plan": {
+    "classes": "ALL",
+    "min_tests": 56
+  },
+  "executed": 56,
+  "failures": 0,
+  "test_succeeded": true,
+  "log": "evidence/v3-M8-10/ci/ui-targeted-final.log"
+}

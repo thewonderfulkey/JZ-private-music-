@@ -1,0 +1,46 @@
+﻿2026-12-25T08:20:34.1071440Z ##[group]Run set -euo pipefail
+2026-12-25T08:20:34.1073180Z [36;1mset -euo pipefail[0m
+2026-12-25T08:20:34.1074560Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-25T08:20:34.1811230Z shell: /bin/bash -e {0}
+2026-12-25T08:20:34.1815050Z env:
+2026-12-25T08:20:34.1818080Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-25T08:20:34.1819330Z   UI_CLASSES: DiscoverUITests
+2026-12-25T08:20:34.1821250Z   MIN_TESTS: 13
+2026-12-25T08:20:34.1828330Z ##[endgroup]
+2026-12-25T08:20:34.2642870Z ▸ UI 目标：DiscoverUITests（min_tests=13，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-25T08:20:34.2658000Z ▸ 第 1 次运行
+2026-12-25T08:22:15.6533430Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' started.
+2026-12-25T08:24:11.1179830Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' passed (115.952 seconds).
+2026-12-25T08:24:11.2936540Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' started.
+2026-12-25T08:28:31.6651890Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' passed (260.563 seconds).
+2026-12-25T08:28:31.7647420Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' started.
+2026-12-25T08:29:32.4099720Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' passed (60.599 seconds).
+2026-12-25T08:29:32.4110640Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' started.
+2026-12-25T08:33:42.1551320Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' passed (249.722 seconds).
+2026-12-25T08:33:44.0877510Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' started.
+2026-12-25T08:37:15.4775230Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' passed (213.503 seconds).
+2026-12-25T08:37:15.4779650Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' started.
+2026-12-25T08:38:21.7143850Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' passed (66.083 seconds).
+2026-12-25T08:38:21.8205710Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSquareLoadsAllPages]' started.
+2026-12-25T08:42:08.2138810Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSquareLoadsAllPages]' passed (226.629 seconds).
+2026-12-25T08:42:08.3872330Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' started.
+2026-12-25T08:44:15.5826380Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' passed (126.021 seconds).
+2026-12-25T08:44:15.9291950Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' started.
+2026-12-25T08:46:19.4481480Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' passed (125.214 seconds).
+2026-12-25T08:46:19.5486690Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' started.
+2026-12-25T08:47:35.0868130Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' passed (75.591 seconds).
+2026-12-25T08:47:35.1874180Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' started.
+2026-12-25T08:49:32.2187910Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' passed (117.191 seconds).
+2026-12-25T08:49:32.2338460Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' started.
+2026-12-25T08:51:39.0708860Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' passed (126.779 seconds).
+2026-12-25T08:51:39.1859850Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' started.
+2026-12-25T08:53:28.9494100Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' passed (109.958 seconds).
+2026-12-25T08:53:28.9613920Z Test Suite 'DiscoverUITests' passed at 2026-12-25 08:53:28.936.
+2026-12-25T08:53:28.9616660Z 	 Executed 13 tests, with 0 failures (0 unexpected) in 1873.805 (1873.829) seconds
+2026-12-25T08:53:28.9618450Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-25 08:53:28.937.
+2026-12-25T08:53:28.9630980Z 	 Executed 13 tests, with 0 failures (0 unexpected) in 1873.805 (1873.831) seconds
+2026-12-25T08:53:28.9633440Z Test Suite 'Selected tests' passed at 2026-12-25 08:53:28.938.
+2026-12-25T08:53:28.9638270Z 	 Executed 13 tests, with 0 failures (0 unexpected) in 1873.805 (1873.837) seconds
+2026-12-25T08:53:35.6685110Z ** TEST SUCCEEDED **
+2026-12-25T08:53:36.9852580Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-25T08:53:36.9870020Z ✔ UI 测试通过（DiscoverUITests）

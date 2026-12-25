@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17833962556,
+      "node_id": "MDg6QXJ0aWZhY3QxNzgzMzk2MjU1Ng==",
+      "name": "v3-ui-targeted-log",
+      "size_in_bytes": 39574,
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/17833962556",
+      "archive_download_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/17833962556/zip",
+      "expired": false,
+      "digest": "sha256:342726aa588d24045c6c2fbaf136229f22a1bae2e6c74e2c93b3f3219e2140a0",
+      "created_at": "2026-12-25T07:46:02Z",
+      "updated_at": "2026-12-25T07:46:02Z",
+      "expires_at": "2027-01-01T07:46:01Z",
+      "workflow_run": {
+        "id": 51745975379,
+        "repository_id": 1439249219,
+        "head_repository_id": 1439249219,
+        "head_branch": "fix/m810-overlay",
+        "head_sha": "ae16cfda6fb2e55ed581c715e6fe0ac0db115531"
+      }
+    }
+  ]
+}

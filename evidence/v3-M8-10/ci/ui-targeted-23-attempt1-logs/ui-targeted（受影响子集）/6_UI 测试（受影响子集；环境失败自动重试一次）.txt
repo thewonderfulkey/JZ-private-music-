@@ -1,0 +1,24 @@
+﻿2026-12-25T08:12:04.7455480Z ##[group]Run set -euo pipefail
+2026-12-25T08:12:04.7486190Z [36;1mset -euo pipefail[0m
+2026-12-25T08:12:04.7521910Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-25T08:12:04.8789040Z shell: /bin/bash -e {0}
+2026-12-25T08:12:04.8789950Z env:
+2026-12-25T08:12:04.8791100Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-25T08:12:04.8792150Z   UI_CLASSES: RecognizeUITests
+2026-12-25T08:12:04.8793090Z   MIN_TESTS: 2
+2026-12-25T08:12:04.8793900Z ##[endgroup]
+2026-12-25T08:12:04.9706880Z ▸ UI 目标：RecognizeUITests（min_tests=2，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-25T08:12:04.9711450Z ▸ 第 1 次运行
+2026-12-25T08:13:40.3582600Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testMainPlayQueuesMainPlusOtherVersions]' started.
+2026-12-25T08:18:39.7086320Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testMainPlayQueuesMainPlusOtherVersions]' passed (299.682 seconds).
+2026-12-25T08:18:39.8091430Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' started.
+2026-12-25T08:22:36.5140810Z Test Case '-[JZMusicHelperUITests.RecognizeUITests testRecognizeStartsCountdownAndCancels]' passed (236.877 seconds).
+2026-12-25T08:22:36.6669780Z Test Suite 'RecognizeUITests' passed at 2026-12-25 08:22:36.496.
+2026-12-25T08:22:36.8494870Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 536.558 (536.561) seconds
+2026-12-25T08:22:36.9506070Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-25 08:22:36.497.
+2026-12-25T08:22:37.0602160Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 536.558 (536.563) seconds
+2026-12-25T08:22:37.1694810Z Test Suite 'Selected tests' passed at 2026-12-25 08:22:36.499.
+2026-12-25T08:22:37.2722210Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 536.558 (536.566) seconds
+2026-12-25T08:22:39.2887820Z ** TEST SUCCEEDED **
+2026-12-25T08:22:39.5024240Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-25T08:22:39.6028310Z ✔ UI 测试通过（RecognizeUITests）

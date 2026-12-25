@@ -1,3 +1,23 @@
+### v2.5.7 / 10 · M8-10：15 项歌单/发现/歌手/搜索交互整改（2026-12-25）
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.5.7 / 10（最终产品提交 `32ca5b53`；IPA r7：`JZ-Music-v2.5.7-32ca5b5-r7-ios-unsigned.ipa`，6,808,516 B，sha256 `dd5e82459100c67b219eef58b537bd79b140ee3c09cf2cf1e3b58a5d8bf2537b`） |
+| 反馈来源 | IPA 交付群 12-25 09:49 录屏（353s）+ 老板 15 条；分支 `v3/m5-library`，基线 `0a70771f` |
+| 本版改动 | ① 全 App `.jzPress` 统一亮带 + `JZRowShell` 行亮带，按高度 Capsule/卡片圆角；② 歌单广场热门/最新改等宽分段+底板+matchedGeometry；③ 网易歌单 100/页、按 total 翻页、去重/进度/到底/重试，缓存 v2；④ 播放页点歌手先查歌手大全→底部歌曲弹层，多歌手 chooser，查不到回退搜索、防重入；⑤ 全局点键盘外收键盘且不吞触摸；⑥ 歌手大全模糊搜索（原文/繁简/全角/拼音/首字母/别名/子序列）；⑦ 队列整行亮带+动态音波/暂停符/Reduce Motion；⑧ 歌词当前行白底常显；⑨ 浅色纸底 `#F4EFE5`（启动图/LaunchPaper 同步）；⑩ 导入歌单从设置迁发现侧栏；⑪ 发现标题衬线「发现」+ DISCOVER eyebrow + 细线；⑫ 下载歌手筛选紧凑入口+可搜索底部弹层；⑬ 搜索重进清词；⑭ 搜索无初词自动聚焦键盘；⑮ 任务化 HANDOFF/skill §13.1。 |
+| 修复轮 | 旧候选 2.5.7 (9) / r6 因 UI #20 失败作废：UI #20（43/56、4 failures，120 分钟超时取消）暴露两条 Discover“加载中保留旧卡”用例、Heartbeat reason 和 Recognize 倒计时首值。诊断确认：Discover 是 DEBUG 慢 lane 夹具 10s 在 Intel 点击前跑完（改为 60s 窗口，目标等待 90s，断言不变）；Heartbeat 在 `JZPressSurface` 亮带 overlay 从 `GeometryReader` 移出后通过；Recognize 是测试 tick 8s 被 XCUITest 开销跑穿（30s，产品倒计时/断言不变）。 |
+| 闸/测试 | 本地 32 闸 + 32 考 64/64；Core 1717/0；适配器 14/0 + 假绿自检；verify-fast #25 / run 51758996305 success（gates/logic 1717/0/adapters 14/0）；UI targeted #25 / run 51758996249（ALL 56、56 tests / 0 failures / `TEST SUCCEEDED`）；最终 IPA #7 / run 51759029680（BUILD SUCCEEDED、artifact 17837883420）；本地 audit 16/16；主二进制 `d68c3b5228fbeac236cbf104278acff9b3ceb5d2643a2351c9b33e8931981d32` 与旧 r6 `e48b8aca…` / M8-9 r5 `ded792d7…` 不同；独立裁判 PASS（0 MUST_FIX；上轮 2 项证据/文档 MUST_FIX 已独立复核闭合；最终包真机为定向验证，未穷举风险已单独登记） |
+| 真机 / 未验 | 旧候选 2.5.7 (9) / r6 真机 T1–T14 证据只作历史。最终 2.5.7 (10)：已安装 2.5.7 (10)（全能签签名成功，`Installation succeed`）；T1/T2/T3/T5/T6/T7/T8/T9/T10/T11/T12/T13/T14 最终包真机定向复核；T4 未重走（当前曲无 artistKeyword；旧 9 单歌手 + 最终 UI 56 覆盖）；数据 Music/Cover 680、Lyrics 662、Records 680、backup 690 / 27,376,735,176 B 装前/装后/最终一致。未穷举项见 `evidence/v3-M8-10/README.md` §6 与 `device/` 说明；不得声称真机全量通过。 |
+
+### v2.5.6 / 8 · M8-9：下载/导入交互收口 + 本地歌词接入（2026-12-25，补记）
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.5.6 / 8（`992882c0`；IPA r5：`JZ-Music-v2.5.6-992882c-r5-ios-unsigned.ipa`，6,631,248 B，sha256 `727b2da2…`） |
+| 本版改动 | ① 本地导入歌词接入唯一 `LyricsEngine`（`LocalLyricsAdapter` + `SidecarLocalLyricsProvider`，播放页来源显示「本地」，绕过且不写网络词缓存）；② 下载/导入 V1–V9 收口：系统多选文件 + `asCopy:true`、690 全量导入、左滑编辑/删除顺序、保存触发自动匹配与锁定字段保护、全选/筛选剪枝/删除旁车、全局 `.jzPress` 点击反馈、歌词空白单击/双击与 Reduce Motion。 |
+| 闸/测试 | 31 闸 + 31 考；Core 1706/0；适配器 14/0 + 假绿自检；verify-fast #15、UI targeted #12 attempt 2（49/0、`TEST SUCCEEDED`）、最终 IPA #5 attempt 2；audit 16/16；主二进制 `ded792d7…` ≠ r14 `1fc2272d…` |
+| 未验/风险 | V6 自动匹配候选为翻唱版（标题被改写，锁定专辑保留）；V4 合成右滑被行按钮当作点击开播放器、真实手指未单验；V9 Reduce Motion 未逐帧量测；详见 `evidence/v3-M8-9/README.md` §6 |
+
 ### v2.5.5 / 7 · M8-8：seek/歌词/行统一/歌单广场首切（5 条真机反馈，2026-12-24）
 
 | 项 | 值 |
