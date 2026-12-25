@@ -242,7 +242,7 @@ struct DiscoverTextSegmentedTabs<Option: Hashable>: View {
             .frame(minHeight: DiscoverListMetrics.minimumHitSide)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain) // gate-g33-ok 旧版 TextSegmentedTabs 本身 .plain（选中态下划线切换即反馈）
+        .buttonStyle(.jzPress)
         .accessibilityIdentifier(identifier(option))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

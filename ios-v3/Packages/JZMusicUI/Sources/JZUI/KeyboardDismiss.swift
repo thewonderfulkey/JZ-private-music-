@@ -34,6 +34,8 @@ public struct JZKeyboardDismissTapInstaller: UIViewRepresentable {
             uninstall()
             let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
             tap.cancelsTouchesInView = false
+            tap.delaysTouchesBegan = false
+            tap.delaysTouchesEnded = false
             tap.delegate = self
             window.addGestureRecognizer(tap)
             installedWindow = window
@@ -63,6 +65,12 @@ public struct JZKeyboardDismissTapInstaller: UIViewRepresentable {
                 view = current.superview
             }
             return true
+        }
+
+        /// 与 SwiftUI 按钮/滚动手势同时识别：点按钮时既收键盘，也照常执行按钮动作。
+        public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                                      shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            true
         }
     }
 }

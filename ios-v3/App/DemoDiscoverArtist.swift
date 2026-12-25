@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import JZCore
 import JZDomain
@@ -21,8 +22,8 @@ extension DemoDiscoverFixtures {
                                               alias: "Jay Chou",
                                               avatarURL: nil,
                                               fans: 100_000,
-                                              songCount: 70,
-                                              albumCount: 10)
+                                              songCount: 3,
+                                              albumCount: 1)
 
     static func artistSearch(keyword: String, limit: Int) -> [ArtistSummary] {
         var pool = [featuredArtist]
@@ -53,3 +54,4 @@ extension DemoDiscoverFixtures {
         return ArtistSongPage(total: names.count, items: items)
     }
 }
+#endif

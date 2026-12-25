@@ -95,7 +95,7 @@ struct LyricLineRow: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.jzPress)
             .accessibilityLabel(line.text)
             .accessibilityValue(isCurrent ? "第 \(index + 1) 行，共 \(lineCount) 行" : "")
             .accessibilityHint("跳到这一句")
