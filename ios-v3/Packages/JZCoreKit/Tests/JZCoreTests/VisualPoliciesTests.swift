@@ -104,15 +104,12 @@ final class VisualPoliciesTests: XCTestCase {
                        "修改调参副本不得污染默认值")
     }
 
-    // MARK: - M8-11 歌词白底归属
+    // MARK: - M8-11 歌词白底归属（自动跟随无白底；仅手动滑动显示中央固定白底）
 
-    func testManualLyricBrowsingUsesFixedCenterPlateInsteadOfRowHighlight() {
-        XCTAssertEqual(LyricsHighlightPolicy.rowHighlightIndex(manual: false, current: 5), 5)
-        XCTAssertNil(LyricsHighlightPolicy.rowHighlightIndex(manual: true, current: 5),
-                     "手动滑动时行内白底必须撤掉，不能跟着最近行来回跳")
-        XCTAssertFalse(LyricsHighlightPolicy.showsCenterPlate(manual: false))
+    func testOnlyManualLyricBrowsingShowsFixedCenterPlate() {
+        XCTAssertFalse(LyricsHighlightPolicy.showsCenterPlate(manual: false),
+                       "自动跟随播放时歌词不得带任何白色背景")
         XCTAssertTrue(LyricsHighlightPolicy.showsCenterPlate(manual: true),
                       "手动滑动开始后屏幕中央固定白底必须常显")
-        XCTAssertNil(LyricsHighlightPolicy.rowHighlightIndex(manual: false, current: nil))
     }
 }

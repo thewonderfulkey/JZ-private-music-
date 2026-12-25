@@ -109,7 +109,7 @@ TEST_NAMES = (
     "testTapOutsideKeyboardDismissesKeyboard",
     "testDragOutsideKeyboardDismissesKeyboard",
     "testLocateButtonIsAvailableAndFindsCurrentDownload",
-    "testManualLyricBrowsingUsesFixedCenterPlateInsteadOfRowHighlight",
+    "testOnlyManualLyricBrowsingShowsFixedCenterPlate",
     "testOpenArtistOpensArtistSongSheet",
     "testMultiArtistChooserMissingFallsBackToSearch",
 )
@@ -294,17 +294,21 @@ def scan(root: Path, _opts) -> ScanResult:
                    r"MotionPolicies\.queueBarDurationBase", r"reduceMotion"),
            "队列必须整行亮带、音波 repeatForever 且遵守 Reduce Motion")
 
-    # R7 歌词白底：自动跟随=当前行；手动浏览=屏幕中央固定白底
-    c.need(LYRICS_LIST, (r"LyricsHighlightPolicy\.rowHighlightIndex",
-                         r"LyricsHighlightPolicy\.showsCenterPlate",
-                         r"lyricCenterPlate", r"isHighlighted: index == highlighted"),
-           "歌词必须用策略区分当前行高亮与手动浏览固定中央白底")
-    c.need(LYRIC_ROW, (r"let isHighlighted: Bool", r"if isHighlighted",
-                       r"PlayerLayout\.lyricHighlightFillOpacity"),
-           "歌词白底必须由 isHighlighted 常显，不得只在 isFocused 停稳后出现")
-    c.need(LYRICS_POLICY, (r"enum LyricsHighlightPolicy", r"showsCenterPlate"),
-           "歌词白底归属策略必须单源（手动浏览固定中央白底）")
-    c.need(PLAYER_STYLE, (r"lyricHighlightFillOpacity",), "歌词常显白底不透明度必须有令牌")
+    # R7 歌词白底（2026-12-25 追加口径）：自动跟随歌词无任何白底；仅手动滑动时显示屏幕中央固定白底
+    c.need(LYRICS_LIST, (r"LyricsHighlightPolicy\.showsCenterPlate\(manual: manual\)",
+                         r"lyricCenterPlate",
+                         r"PlayerLayout\.lyricHighlightFillOpacity"),
+           "歌词手动浏览必须显示屏幕中央固定白底（自动跟随时不显示）")
+    c.forbid(LYRICS_LIST, (r"rowHighlightIndex", r"isHighlighted:", r"isHighlighted\s*="),
+             "歌词行不得再挂白底：自动跟随无白底，白底只在手动滑动时出现")
+    c.forbid(LYRIC_ROW, (r"isHighlighted", r"lyricHighlightFillOpacity"),
+             "歌词行内不得出现白底（白底只能由歌词区中央固定块提供）")
+    c.need(LYRICS_POLICY, (r"enum LyricsHighlightPolicy",
+                           r"showsCenterPlate\(manual: Bool\) -> Bool \{ manual \}"),
+           "歌词白底归属策略必须单源：仅手动滑动显示中央固定白底")
+    c.forbid(LYRICS_POLICY, (r"rowHighlightIndex",),
+             "自动跟随不得再挂行内白底")
+    c.need(PLAYER_STYLE, (r"lyricHighlightFillOpacity",), "歌词固定白底不透明度必须有令牌")
 
     # R8 浅色米纸底
     c.need(APPEARANCE, (r"background: AppearanceColor\(red: 0\.957,\s*green: 0\.937,\s*blue: 0\.898\)",),

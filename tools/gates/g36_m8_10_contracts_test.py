@@ -192,25 +192,22 @@ struct QueueSheet: View {
     f"{FEATURES}/Player/LyricsList.swift": """
 struct LyricsList: View {
     var body: some View {
-        let highlighted = LyricsHighlightPolicy.rowHighlightIndex(manual: manual, current: current)
-        _ = LyricsHighlightPolicy.showsCenterPlate(manual: manual)
-        LyricLineRow(isHighlighted: index == highlighted)
-        plate = lyricCenterPlate()
+        if LyricsHighlightPolicy.showsCenterPlate(manual: manual) {
+            RoundedRectangle(cornerRadius: Radius.row).fill(Color.white.opacity(PlayerLayout.lyricHighlightFillOpacity))
+            plate = lyricCenterPlate()
+        }
+        LyricLineRow()
     }
 }
 """,
     f"{CORE}/Policies/LyricsHighlightPolicy.swift": """
 enum LyricsHighlightPolicy {
-    static func rowHighlightIndex(manual: Bool, current: Int?) -> Int? { current }
     static func showsCenterPlate(manual: Bool) -> Bool { manual }
 }
 """,
     f"{FEATURES}/Player/LyricLineRow.swift": """
 struct LyricLineRow: View {
-    let isHighlighted: Bool
-    var body: some View {
-        if isHighlighted { RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(PlayerLayout.lyricHighlightFillOpacity)) }
-    }
+    var body: some View { Text("x") }
 }
 """,
     f"{FEATURES}/Player/PlayerStyle.swift": """
@@ -338,7 +335,7 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
             "testTapOutsideKeyboardDismissesKeyboard",
             "testDragOutsideKeyboardDismissesKeyboard",
             "testLocateButtonIsAvailableAndFindsCurrentDownload",
-            "testManualLyricBrowsingUsesFixedCenterPlateInsteadOfRowHighlight",
+            "testOnlyManualLyricBrowsingShowsFixedCenterPlate",
             "testOpenArtistOpensArtistSongSheet",
             "testMultiArtistChooserMissingFallsBackToSearch",
         )
@@ -424,10 +421,19 @@ def main() -> int:
     _case("R6 音波不再 autoreverse", lambda r: _replace(
         r, f"{FEATURES}/Player/QueueSheet.swift", "repeatForever(autoreverses: true)",
         "repeatForever(autoreverses: false)"))
-    _case("R7 歌词白底回退到 isFocused", lambda r: _replace(
-        r, f"{FEATURES}/Player/LyricLineRow.swift", "if isHighlighted", "if isFocused"))
+    _case("R7 歌词行挂回白色背景", lambda r: _append(
+        r, f"{FEATURES}/Player/LyricLineRow.swift",
+        "\nlet highlight = PlayerLayout.lyricHighlightFillOpacity\n"))
+    _case("R7 自动跟随也显示中央白底", lambda r: _replace(
+        r, f"{FEATURES}/Player/LyricsList.swift",
+        "LyricsHighlightPolicy.showsCenterPlate(manual: manual)",
+        "LyricsHighlightPolicy.showsCenterPlate(manual: true)"))
     _case("R7 歌词中央固定白底丢失", lambda r: _replace(
         r, f"{FEATURES}/Player/LyricsList.swift", "lyricCenterPlate()", "EmptyView()"))
+    _case("R7 策略改成非手动也显示白底", lambda r: _replace(
+        r, f"{CORE}/Policies/LyricsHighlightPolicy.swift",
+        "showsCenterPlate(manual: Bool) -> Bool { manual }",
+        "showsCenterPlate(manual: Bool) -> Bool { true }"))
     _case("R8 米纸底回退亮白", lambda r: _replace(
         r, f"{CORE}/Policies/AppearancePolicies.swift", "0.957", "0.980"))
     _case("R9 设置页恢复导入入口", lambda r: _append(

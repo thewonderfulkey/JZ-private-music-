@@ -8,8 +8,9 @@ import JZUI
 /// 逐字（30fps）：当前行且 `line.hasWordLevel` 且非 Reduce Motion 时用 `TimelineView(.animation(minimumInterval: 1/30))`
 /// 重算 `AttributedString`：`progress = clamp((positionMs + offsetMs - word.startMs) / 140, 0, 1)`，
 /// 颜色从白 0.45 混到当前行色；Reduce Motion 不做逐字。
-/// 交互：点击命中区只覆盖文字（含聚焦内边距），不占满整行；聚焦行显示白色低透明圆角底与行时间
+/// 交互：点击命中区只覆盖文字（含聚焦内边距），不占满整行；聚焦行显示行时间
 /// （`player.lyricTime.N`）；文字中心点由 preference 回传给 `LyricsList` 选居中行。
+/// 歌词行本身不带白底：白底只在手动滑动时由 `LyricsList` 的屏幕中央固定块提供（老板 M8-11 追加口径）。
 /// 非当前行按 `focusDistance`（离视觉焦点行数）做 proximity 缩放与透明度渐变；
 /// 槽位由 `lineHeightReserve` 固定，缩放不占布局；Reduce Motion 只保留透明度对比（不缩放/不动画）。
 @MainActor
@@ -19,8 +20,6 @@ struct LyricLineRow: View {
     let line: LyricLine
     let isCurrent: Bool
     let isFocused: Bool
-    /// 视觉焦点行（自动跟随=当前播放行；手动滚动=居中行）：白色半透明底常显，不等停稳。
-    let isHighlighted: Bool
     /// 离视觉焦点行的距离（0=焦点，已按上限截断）；当前播放行保持自身样式，不参与邻行缩放。
     let focusDistance: Int
     let lineCount: Int
@@ -86,13 +85,6 @@ struct LyricLineRow: View {
                 }
                 .padding(.horizontal, Spacing.s)
                 .padding(.vertical, Spacing.xs)
-                .background {
-                    if isHighlighted {
-                        RoundedRectangle(cornerRadius: Radius.row)
-                            .fill(Color.white.opacity(PlayerLayout.lyricHighlightFillOpacity))
-                            .animation(rowAnimation, value: isHighlighted)
-                    }
-                }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.jzPress)

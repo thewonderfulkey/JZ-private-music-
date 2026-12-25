@@ -147,21 +147,11 @@ struct DownloadArtistPickerSheet: View {
 
     private func sectionHeader(shown: Int) -> some View {
         HStack(spacing: Spacing.s) {
-            Text(hasQuery ? "匹配 \(shown) 位歌手" : "全部歌手")
+            Text(hasQuery ? "匹配 \(shown) 位歌手" : "按曲数排序")
                 .font(Typography.caption.weight(.semibold))
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("downloads.artistPicker.section")
             Spacer(minLength: 0)
-            if hasQuery {
-                Button("清空搜索") {
-                    query = ""
-                    DispatchQueue.main.async { searchFocused = true }
-                }
-                .font(Typography.caption)
-                .foregroundStyle(Palette.accent)
-                .buttonStyle(.jzPress)
-                .accessibilityIdentifier("downloads.artistPicker.clearQuery")
-            }
         }
         .padding(.horizontal, Spacing.l)
         .padding(.top, Spacing.xs)

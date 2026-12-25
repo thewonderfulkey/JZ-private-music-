@@ -13,7 +13,7 @@
 | T3 下载定位 | 旧版 `DownloadsTabView` 有 `LocateNowPlayingButton`（toolbar）；v3 FR-TRACE 记“未落：下载列表定位” | 旧能力未迁移 | 复用 `JZListLocator` / `ListLocate`；toolbar 补定位；最近播放列表同样补定位 |
 | T4 歌手大全搜索 | 旧版 `ArtistFeed.search` 先 `fetchArtistProfiles`+`rankProfiles`（只保留最佳分并排序），子标题显示别名/曲数/“歌手”，不显示粉丝；v3 M8-10 改为保所有模糊命中并显示 0 粉丝 | 旧口径被改坏 | 恢复旧版最佳分过滤与展示口径；预计算查询/目标键 |
 | T5 播放页歌手页 | 旧版 `NowPlayingView.openCurrentArtist`：sheet 内 `NavigationStack` + 完整 `ArtistDetailView`（88 头像/别名/meta/播放全部/随机/搜索/定位/歌曲列表）；多歌手旧版是暗色底部选择卡 | 旧样式未迁移 | 改为详情 sheet 复用 v3 `ArtistDetailScreen`；多歌手保持旧式暗色选择卡；保留 `player.artist.*` 标识兼容 |
-| T6 歌词白底 | M8-10 T8 需求明确“焦点行跟随中心连续切换”；本轮老板改为“滚动开始后白底固定在屏幕中间常显” | 需求变更 | 手动浏览时行内不再切换白底，改为居中固定圆角白底；自动跟随仍高亮当前行 |
+| T6 歌词白底 | M8-10 T8 需求明确“当前行白底常显、焦点行跟随中心连续切换”；本轮老板改为“滚动开始后白底固定在屏幕中间常显”；当日追加“自动跟随不带白底，只有手动滑动才出现白底” | 需求变更 + 追加 | 自动跟随：行/中央均无白底；手动浏览：只显示屏幕中央固定圆角白底（不跟行/不消失）；离开手动即消失 |
 | T7 键盘点外收起 | M8-10 T5 只挂 `UITapGestureRecognizer`，拖动/滑动不触发 | 同类变体 | 改为窗口级触摸观察手势，键盘外任意触摸（含滑动）立即 resignFirstResponder；输入框/键盘不触发 |
 | T8 发现标题 | M8-10 T11 标题与侧栏按钮同排；旧版是系统大标题 + toolbar 侧栏按钮 | 排版问题 | 侧栏按钮单独一行，标题块另起一行左对齐，保留衬线标题与 DISCOVER 眉题 |
 
@@ -27,14 +27,14 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 | 风险 |
 |---|---|---|---|---|---|
-| T1 | 扩散反馈仅歌曲行；所有歌曲列表统一为收藏同款；按钮恢复缩放压暗 | 进行中 | ButtonStyles/TapFeedback/RowButton/SongRow | G36 + 单测 + 真机录屏 | 共享按钮观感全 App |
-| T2 | 下载歌手筛选搜索性能 + 样式重做 + 普通按压 | 待开始 | DownloadArtistPickerSheet/DownloadQueries/ArtistSearchPolicies | 单测索引 + UI 测试 + 真机 | 弹层布局/键盘 |
-| T3 | 下载 tab 与最近播放等歌曲列表补定位 | 待开始 | DownloadsScreen/DownloadHeader/RecentPlaysScreen/RootShellView/DiscoverHomeSections | G37 + UI 测试 + 真机 | 过滤下定位/滚动 ID |
-| T4 | 歌手大全搜索错误选项与 0 粉丝修复 | 待开始 | ArtistSearchPolicies/DiscoverRules/ArtistDirectoryScreen/ArtistDirectoryCard | 单测 + UI + 真机 zhoujielun | 英文/拼音别名命中 |
-| T5 | 播放页歌手详情改旧版完整歌手页样式；多歌手旧式选择卡 | 待开始 | PlayerArtistSheet/PlayerScreen/ArtistDetailScreen/ArtistDetailHero/RootShellView | UI 测试 + 真机 | 旧测试标识/主题 |
-| T6 | 歌词手动滑动白底固定在屏幕中央常显 | 待开始 | LyricsList/LyricLineRow/新增纯策略 | 单测 + UI + 真机录屏 | Reduce Motion/4s 回位 |
-| T7 | 键盘显示时键盘外任意触摸（含滑动）即收起 | 待开始 | KeyboardDismiss/RootShellView | 单测? + UI 滑动用例 + 真机 | 不吞按钮/输入框 |
-| T8 | 发现页标题与侧栏按钮重新排版 | 待开始 | DiscoverScreen | UI 测试 + 真机截图 | 首屏高度 |
+| T1 | 扩散反馈仅歌曲行；所有歌曲列表统一为收藏同款；按钮恢复缩放压暗 | 已实现待验 | ButtonStyles/TapFeedback/RowButton/SongRow | G36 + 单测 + 真机录屏 | 共享按钮观感全 App |
+| T2 | 下载歌手筛选搜索性能 + 样式重做 + 普通按压 | 已实现待验 | DownloadArtistPickerSheet/DownloadQueries/ArtistSearchPolicies | 单测索引 + UI 测试 + 真机 | 弹层布局/键盘 |
+| T3 | 下载 tab 与最近播放等歌曲列表补定位 | 已实现待验 | DownloadsScreen/DownloadSupportViews/RecentPlaysScreen/RootShellView/DiscoverHomeSections | G36 + UI 测试 + 真机 | 过滤下定位/滚动 ID |
+| T4 | 歌手大全搜索错误选项与 0 粉丝修复 | 已实现待验 | ArtistSearchPolicies/DiscoverRules/ArtistDirectoryScreen/ArtistDirectoryCard | 单测 + UI + 真机 zhoujielun | 英文/拼音别名命中 |
+| T5 | 播放页歌手详情改旧版完整歌手页样式；多歌手旧式选择卡 | 已实现待验 | PlayerArtistSheet/PlayerScreen/ArtistDetailScreen/ArtistDetailHero/RootShellView | UI 测试 + 真机 | 旧测试标识/主题 |
+| T6 | 歌词手动滑动白底固定在屏幕中央常显；自动跟随不带白底（当日追加） | 已实现待验 | LyricsList/LyricLineRow/新增 LyricsHighlightPolicy | 单测 + 闸 G36 + UI + 真机录屏 | Reduce Motion/4s 回位 |
+| T7 | 键盘显示时键盘外任意触摸（含滑动）即收起 | 已实现待验 | KeyboardDismiss/RootShellView | UI 滑动用例 + 真机 | 不吞按钮/输入框 |
+| T8 | 发现页标题与侧栏按钮重新排版 | 已实现待验 | DiscoverScreen | UI 测试 + 真机截图 | 首屏高度 |
 
 ## 3 验收判据（用户可观察）
 
@@ -43,10 +43,15 @@
 3. 下载 tab 有定位按钮，能滚动到当前播放并高亮/提示；最近播放歌曲列表同样有定位。
 4. 歌手大全搜索“zhoujielun”只保留周杰伦等最佳匹配，不再有“周杰伦微博台/周杰伦的歌”；搜索卡不显示“0 粉丝”（显示别名或曲数）。
 5. 播放页点歌手：全屏 sheet 内是完整歌手页（88 头像/别名/meta/播放全部/随机/搜索/定位/歌曲列表），多歌手先旧式暗色选择卡。
-6. 歌词手动滑动时，屏幕中央白色圆角底固定不动；滑动中不消失/不跟行跳；离开手动浏览回到当前行高亮。
+6. 歌词手动滑动时，屏幕中央白色圆角底固定不动；滑动中不消失/不跟行跳；离开手动浏览白底消失。**自动跟随播放时歌词不带任何白色背景**（2026-12-25 追加）。
 7. 键盘弹出时，键盘外点按、滑动、点击按钮都会收起键盘；点输入框改光标不收起。
 8. 发现页侧栏按钮单独在上，标题“发现”+DISCOVER 另起一行，不挤压。
 
 ## 4 状态行
 
 - 2026-12-25 21:00：真机复现全部 8 项；落计划与任务台账；开始 T1。
+- 2026-12-25 21:07：Core 单测 1721/0 绿（新增歌手最佳分/索引/歌词白底策略断言）。
+- 2026-12-25 21:14：实现提交 `85f76164`（2.5.8 / 11）；推送 `fix/m811`；手动派发 verify-fast / UI targeted（6 类 44 条）/ IPA。
+- 2026-12-25 21:17：本地全闸 32+32 64/64 绿；verify-fast CI 三 job 绿（gates/logic/adapters）；待 UI 与 IPA 编译结果。
+- 2026-12-25 21:56：真机（已装 2.5.8(11)/85f7616）验证 T5 单歌手详情页（完整歌手页 + 关闭）与 T6 手动滑动中央固定白底（录屏逐帧）。
+- 2026-12-25 22:05：老板追加 T6 口径「自动跟随歌词不带白底，只有手动滑动才出现白底」：删行内白底 + LyricsHighlightPolicy 只保留 showsCenterPlate(manual)；G36 R7 与考试同步改为禁止行内白底/自动白底。

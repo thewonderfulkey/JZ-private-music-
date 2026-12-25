@@ -48,12 +48,6 @@ struct LyricsList: View {
         return model.currentLyricIndex
     }
 
-    /// 行内白底归属：自动跟随 = 当前播放行；手动浏览 = nil（改为屏幕中央固定白底）。
-    private var rowHighlightIndex: Int? {
-        LyricsHighlightPolicy.rowHighlightIndex(manual: manual,
-                                                current: model.currentLyricIndex)
-    }
-
     /// 中央固定白底当前歌词字号（与 `LyricLineRow.currentFontSize` 同一调参源）。
     private var centerPlateFontSize: CGFloat {
         switch model.fontChoice {
@@ -135,7 +129,6 @@ struct LyricsList: View {
         let verticalPad = max(PlayerLayout.lyricMinVerticalPad,
                               viewportHeight * PlayerLayout.lyricCenterRatio)
         let visualFocus = proximityFocusIndex
-        let highlighted = rowHighlightIndex
         return ScrollView(.vertical) {
             LazyVStack(spacing: PlayerLayout.lyricRowSpacing) {
                 ForEach(Array(model.lyricLines.enumerated()), id: \.offset) { index, line in
@@ -144,7 +137,6 @@ struct LyricsList: View {
                                  line: line,
                                  isCurrent: index == model.currentLyricIndex,
                                  isFocused: isFocused(index),
-                                 isHighlighted: index == highlighted,
                                  focusDistance: visualFocus.map {
                                      min(abs(index - $0), PlayerLayout.lyricFocusDistanceCap)
                                  } ?? PlayerLayout.lyricFocusDistanceCap,
@@ -176,7 +168,7 @@ struct LyricsList: View {
             endPoint: .bottom)
     }
 
-    /// 手动浏览时的屏幕中央固定白底（不跟随行、不随居中行切换；用与当前行同一不透明度令牌）。
+    /// 手动浏览时的屏幕中央固定白底（不跟随行、不随居中行切换；自动跟随时不显示）。
     private func lyricCenterPlate(viewportWidth: CGFloat) -> some View {
         let sidePad = CGFloat(l.horizontalPadding) * 2 + 8
         let plateWidth = max(0, min(viewportWidth - sidePad, 330))
