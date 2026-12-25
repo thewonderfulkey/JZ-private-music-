@@ -404,6 +404,10 @@ final class DiscoverPoliciesTests: XCTestCase {
         XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "ＪＡＹ"), 1)
         XCTAssertEqual(ArtistSearchRules.matchScore(name: "周杰伦", alias: "Jay Chou", query: "jay chou"), 0)
         XCTAssertNil(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "zzzz"))
+        // 短拉丁查询不走子序列：避免 pinyin 散落 j…a…y 的无关名字被搜出来。
+        XCTAssertNil(ArtistSearchRules.matchScore(name: "徐佳莹", alias: nil, query: "jay"))
+        XCTAssertNil(ArtistSearchRules.matchScore(name: "蔡健雅", alias: nil, query: "jay"))
+        XCTAssertNil(ArtistSearchRules.matchScore(name: "周杰伦", alias: nil, query: "jay"))
     }
 
     func testArtistSearchRulesUniqueNamesSplitsDedupesAndLimits() {

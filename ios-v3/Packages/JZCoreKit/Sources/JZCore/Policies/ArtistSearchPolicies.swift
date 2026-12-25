@@ -59,7 +59,7 @@ public enum ArtistSearchRules {
                     score = 1
                 } else if target.contains(q) {
                     score = 2
-                } else if isSubsequence(q, of: target) {
+                } else if allowsSubsequence(query: q), isSubsequence(q, of: target) {
                     score = 3
                 } else {
                     continue
@@ -68,6 +68,12 @@ public enum ArtistSearchRules {
             }
         }
         return best
+    }
+
+    /// 子序列模糊只给「中文查询」或「4 键以上的整段拼音」；3 键以内的拉丁片段（如 jay）
+    /// 只走精确/前缀/包含，避免把 pinyin 里散落 j…a…y 的无关歌手全当结果（老板 2026-12-25 反馈）。
+    private static func allowsSubsequence(query: String) -> Bool {
+        containsCJK(query) || query.count >= 4
     }
 
     /// 查询侧归一化键：原文 + 拼音；不生成首字母（用户输入首字母时走目标侧首字母键）。

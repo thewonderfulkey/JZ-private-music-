@@ -259,6 +259,9 @@ final class DownloadQueriesTests: XCTestCase {
         XCTAssertEqual(DownloadListQuery.filterArtists(names, query: " 杰 "),
                        ["周杰伦", "周杰伦乐队", "林俊杰", "张杰"])
         XCTAssertTrue(DownloadListQuery.filterArtists(names, query: "沒有這個人").isEmpty)
+        // 短拉丁片段不接受子序列噪音（旧弹层搜 jay 会冒出徐佳莹/蔡健雅/江越等 8 个无关歌手）。
+        XCTAssertTrue(DownloadListQuery.filterArtists(["徐佳莹", "蔡健雅", "江越", "米津玄师"],
+                                                      query: "jay").isEmpty)
     }
 
     func testArtistFilterIndexMatchesLegacyFilterAndSortsByCount() {
