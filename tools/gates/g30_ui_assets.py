@@ -6,7 +6,7 @@
   ② LaunchScreen.storyboard：存在、`launchScreen="YES"`、引用 `LaunchPaper`、**纯纸底无 imageView**
      （三拍开屏第一帧是空白纸；先出整只耳机再消失会跳）；
   ③ Info.plist：`UILaunchStoryboardName(+~ipad)=LaunchScreen`；**无**空 `UILaunchScreen` 字典；
-  ④ LaunchPaper：固定浅色 = 纸 `#FAF8F3`（0.980/0.973/0.953），不得带 dark 变体；
+  ④ LaunchPaper：固定浅色 = 米纸 `#F4EFE5`（0.957/0.937/0.898，M8-10 浅色纸底），不得带 dark 变体；
   ⑤ pbxproj：`LaunchScreen.storyboard` 在 Resources 阶段（否则包内没有 storyboardc）。
 
 为什么：v3 曾经图标只有 Contents.json、LaunchScreen 是空 `UILaunchScreen`；空壳构建不会红，
@@ -32,7 +32,7 @@ INFO = "ios-v3/App/Resources/Info.plist"
 STORYBOARD = "ios-v3/App/Resources/LaunchScreen.storyboard"
 ASSETS = "ios-v3/App/Resources/Assets.xcassets"
 PBXPROJ = "ios-v3/JZMusicHelper.xcodeproj/project.pbxproj"
-PAPER = (0.980, 0.973, 0.953)
+PAPER = (0.957, 0.937, 0.898)
 TOL = 0.002
 
 
@@ -113,7 +113,7 @@ def _check_launch(root: Path, v: list[Violation]) -> None:
                 rgb = (float(comp.get("red", -1)), float(comp.get("green", -1)),
                        float(comp.get("blue", -1)))
                 if not all(_close(a, b) for a, b in zip(rgb, PAPER)):
-                    _bad(v, paper_rel, f"LaunchPaper 浅色应为纸 #FAF8F3 {PAPER}，实际 {rgb}")
+                    _bad(v, paper_rel, f"LaunchPaper 浅色应为米纸 #F4EFE5 {PAPER}，实际 {rgb}")
             if any(isinstance(c, dict) and c.get("appearances") for c in colors):
                 _bad(v, paper_rel, "LaunchPaper 必须固定浅色（不得带 dark 变体；旧版同款）")
         except Exception as exc:  # noqa: BLE001

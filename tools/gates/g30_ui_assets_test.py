@@ -20,7 +20,7 @@ INFO = "ios-v3/App/Resources/Info.plist"
 STORYBOARD = "ios-v3/App/Resources/LaunchScreen.storyboard"
 PBXPROJ = "ios-v3/JZMusicHelper.xcodeproj/project.pbxproj"
 
-PAPER = (0.980, 0.973, 0.953)
+PAPER = (0.957, 0.937, 0.898)
 
 
 def _png(width: int = 1024, height: int = 1024, color_type: int = 2) -> bytes:
@@ -51,7 +51,7 @@ def _storyboard(extra: str = "") -> str:
             f'{extra}\n'
             '<color key="backgroundColor" name="LaunchPaper"/>\n'
             '</view></viewController></objects></scene></scenes>\n'
-            '<resources><namedColor name="LaunchPaper"><color red="0.98" green="0.973" blue="0.953" alpha="1"/></namedColor></resources>\n'
+            '<resources><namedColor name="LaunchPaper"><color red="0.957" green="0.937" blue="0.898" alpha="1"/></namedColor></resources>\n'
             '</document>\n')
 
 
