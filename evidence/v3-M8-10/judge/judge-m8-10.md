@@ -1,14 +1,14 @@
 # v3-M8-10 独立裁判报告（2.5.7 / 10 · 32ca5b53 · r7）
 
-> 审查者：independent-subagent（未参与实现）。首次审查时间：2026-12-25 19:17 +08:00；**MUST_FIX 闭合复核：2026-12-25 19:20 +08:00**。
-> 只读审查：未修改源码/测试/证据/DSH 配置，未操作手机，未联网抓新 CI；manifest 按请求不等待（当前不存在，由 lead 在 docs/evidence 提交后生成）。
-> 复核范围：仅重新读取上轮两项 MUST_FIX 涉及的文件、git 状态与文档引用；未发现产品树变化（HEAD 仍 `32ca5b53`，产品树 `git status`/`git diff` 为空）。
+> 审查者：independent-subagent（未参与实现）。首次审查时间：2026-12-25 19:17 +08:00；**MUST_FIX 闭合复核：2026-12-25 19:20 +08:00**；**最终 manifest 复核：2026-12-25 19:23 +08:00**（见 §6）。
+> 只读审查：未修改源码/测试/证据/DSH 配置，未操作手机，未联网抓新 CI；本次仅写 `judge/judge-m8-10.md`，未改 `manifest.json`、`verdict.json` 或其他文件。
+> 复核范围：上轮为两项 MUST_FIX 涉及文件与 git 状态；本轮为最终 manifest（`108142ef`）的 356 个文件哈希、docs/外部文档、manifest 字段、产品树与证据引用。
 
 ## 0 结论
 
-**PASS** — 最终产品、UI #25、verify-fast #25、IPA #7、audit/identity、最终包 2.5.7 (10) 真机与全部关键数字已独立核实成立；上轮 2 项 MUST_FIX（旧候选来源文件、FR-TRACE 预修复日志引用）已独立复核确认闭合，**本轮 0 项 MUST_FIX**。
+**PASS** — 最终产品、UI #25、verify-fast #25、IPA #7、audit/identity、最终包 2.5.7 (10) 真机与全部关键数字已独立核实成立；上轮 2 项 MUST_FIX（旧候选来源文件、FR-TRACE 预修复日志引用）已独立复核确认闭合；**最终 manifest `108142ef` 的 356 个文件哈希、7 个 docs、1 个外部 skill、字段与产品树均已独立复核通过（§6），本轮 0 项 MUST_FIX**。
 
-一句理由：功能/出包链路真实通过，证据归属与追溯引用也已按历史/最终分开，剩余仅为已登记风险与 verdict 后的文档/ manifest 收尾（无需重跑产品门禁）。
+一句理由：功能/出包/证据/manifest 链路全部对上，没有发现新的阻塞问题；剩余仅为已登记风险与本地 ipa 不入 git 的既有策略限制（无需重跑产品门禁）。
 
 ## 1 MUST_FIX（上轮 2 项均已闭合；本轮 0 项未闭合）
 
@@ -138,13 +138,13 @@
 
 - 一致项（实读）：README 最终版（2.5.7 (10) / 32ca5b53 / r7；UI #20 历史；旧候选作废；最终包真机范围与 T4 未验；风险 §6）；CHANGELOG 新增 v2.5.7/10（旧候选作废、UI #20 历史、最终数字）；plan T1–T15 全 `[x]` + 状态行；HANDOFF 任务台账逐项完整、未提交状态如实；FR-TRACE 新增 M8-10 段（内容与 README 基本一致）；旧候选在五处均标历史/作废。
 - **复核后一致**：MUST_FIX-1 已把旧候选来源文件移入 `historical/old-d5c01080/`（首行 HISTORICAL + 历史 README），新 `product-tree-check.txt` 为 `32ca5b53` 且产品树零差异，README §9 已登记；MUST_FIX-2 已把 FR-TRACE M8-10 证据引用改为 `local-gates-final.log` / `ci/verify-fast-final-run.json`，M8-10 段首加 pre-fix 历史口径，`local-gates-32.log` 已恢复 tracked 红记录，README §9 已标 pre-fix 历史；plan 头部“README §6”已改为“README 头部/裁判报告”。
-- 待回填/收尾（非 MUST_FIX）：README/CHANGELOG/FR-TRACE 的 `{{JUDGE_VERDICT}}` / `{{JUDGE_SUMMARY}}` / `{{JUDGE_STATUS}}` 占位符待本次 PASS 后回填；docs/evidence 尚未提交（按计划 verdict 后提交 `[skip ci]`），`product-tree-check.txt` 需在提交后再生成为 HEAD 版。
+- 已回填/提交（见 §6）：README/CHANGELOG/FR-TRACE 的 `{{JUDGE_*}}` 占位符已回填为 PASS / 0 MUST_FIX；docs/evidence 已提交 `b36b0bce`（[skip ci]）；`product-tree-check.txt` 已更新为 HEAD=`b36b0bce` 版并随 manifest 提交 `108142ef`；manifest 已生成。
 - `docs/dev/HANDOFF-TEMPLATE.md` 与 `AGENTS.md` 0-A 已在 74fe7af6 提交；skill §13.1 在用户级 skill（2026-12-25 10:32），不在仓库。
 - 证据文件引用：README 引用 `local-gates-final.log`/verify-fast #25（正确）；FR-TRACE 已改引最终证据（复核后正确）；`local/` 与 `local-gates-32.log` 仅作 pre-fix 历史保留。
 
-### 3.9 manifest（尚未生成）
+### 3.9 manifest（最终已生成并复核，详见 §6）
 
-- 当前 `evidence/v3-M8-10/manifest.json` 不存在（符合 judge-request：verdict 后由 lead 生成）。本次未能核 manifest 文件哈希；docs/evidence 提交后需重新生成 HEAD 版 `product-tree-check.txt`（当前为 pre-docs 版，已注明）并生成 manifest；judge/ 需按 README §9 设计排除 `files`、顶层引用，待 lead 生成后另行只读复核。
+- `evidence/v3-M8-10/manifest.json` 已随 `108142ef` 提交；复核结果：files 356/356 哈希与本地一致、docs 7/7、external_docs 1/1、无 judge/manifest 混入、judge 顶层 PASS/must_fix []，产品树相对 `32ca5b53` 零差异。详见 §6。
 
 ## 4 只读复核记录（实际执行）
 
@@ -154,18 +154,55 @@
 - 闸：只读运行 `python tools/gates/g36_m8_10_contracts.py`（exit 0）。
 - 文档：实读 README、CHANGELOG diff、plan、HANDOFF、FR-TRACE M8-10、device/v10 README 与 JSON、device/online 标头、skill §13.1、AGENTS 0-A；查看 5 张关键截图。
 - **闭合复核（19:20，只读，仅写本报告与 verdict）**：实读新 `product-tree-check.txt`、`historical/old-d5c01080/{README.md,product-tree-check.txt,ui-runner-change.txt}`、`README.md` §9、`FR-TRACE.md:821,830-841`、`local-gates-32.log`；`git status --porcelain` 确认旧 `ci/ui-runner-change.txt` 已不存在、`local-gates-32.log` 相对 HEAD 无改动（红记录已恢复）、产品树（`ios-v3 tools/gates tools/dev/test_baseline.txt ios .github`）仍零差异、HEAD 仍 `32ca5b53`；未发现新的 MUST_FIX。
-- 未执行：Swift 测试/构建（以保存的 CI 日志为准，未重跑）；手机操作；联网；git add/commit；manifest 复核。
+- **最终 manifest 复核（19:23，只读，仅写本报告）**：见 §6（逐文件 SHA-256/字节核验、覆盖集核对、git 产品树 diff、字段与引用路径检查）。
+- 未执行：Swift 测试/构建（以保存的 CI 日志为准，未重跑）；手机操作；联网；git add/commit。
 
 ## 5 总体风险 / 未验（每条给建议）
 
 1. **最终包真机为定向**（T4 未重走、T1 只重走排序分段、T7 整行按住、T8 4s/Reduce Motion、T12 选中/清除未真机）：已如实登记，不冒充穷举。建议：若交付要求真机全状态，按 `device/v10/README.md` §3 另补一轮真机；代价是一次 USB 真机时段。
 2. **证据包旧候选/预修复残留（已闭合）**：旧来源文件已隔离到 `historical/old-d5c01080/` 并加 HISTORICAL 头，FR-TRACE 已改引最终日志，tracked `local-gates-32.log` 已恢复预修复红记录。建议：后续不得重新覆盖该日志；docs/evidence 提交后再生一次 `product-tree-check.txt`（HEAD 版）随 manifest。
 3. **T1 全 App 覆盖靠结构闸+回归**：141 处 `.jzPress` + G33 白名单 + G36，但无逐控件视觉/命中穷举。建议：若后续出现“某控件无亮带”，按共享组件补调用点并加 G36 锚点，不新造局部实现。
-4. **测试时序韧性**：Discover 60s、Recognize 30s、UI timeout 240 分钟均为 Intel CI 慢 runner 调整；断言与产品 1s tick/真实加载未改。建议：runner 变化时优先看真实加载/首值断言，不继续无边界放大窗口。
+4. **测试时序韧性**：Discover 60s、Recognize 30s、UI timeout 240 分钟均为 Intel CI 慢 runner 调整；断言与产品 1s tick/真实加载未改。最终 UI #25 步骤内还有 1 次环境失败（0 条测试，xcodebuild exit 65）后自动重试，第二次 FULL 56/0 / `TEST SUCCEEDED`（workflow“环境失败自动重试一次”设计，run attempt 1 结论 success；非测试失败）。建议：runner 变化时优先看真实加载/首值断言，不继续无边界放大窗口。
 5. **T3 服务端波动 676/675、T6 ICU/多音字**：按 README §6 记录。建议：T3 按服务端 total/页尾为准；T6 遇具体名字补 Core 样例，不建第二套匹配。
 6. **T15 skill §13.1 不在仓库**：新环境依赖本机用户级 skill；建议把关键规则镜像到 `docs/dev/`，成本低。
-7. **manifest 未生成**：本轮不能确认文件哈希；建议 lead 生成后按设计复核 `files` 排除 `judge/`、judge 顶层引用，并确认 docs/evidence 提交后产品树仍与 `32ca5b53` 一致。
+7. **manifest 已生成并复核通过（§6）**；限制：`.gitignore` 既有策略不入库的 24 个文件仍记录在 manifest.files（8 个 `ipa/**` 含最终 r7 IPA 与旧 r6 IPA、16 个 `ci/**.zip`），哈希已在本机逐条核对；git clone 不会带这些二进制，但解包日志与其余证据已入库。建议发布/归档时另存最终 IPA 或按 manifest 指引重建；这是既有仓库策略，不是本轮漏提交。
 
 ---
 
-**结论重申：PASS — 产品/验证通过；上轮 MUST_FIX-1（旧候选来源文件）与 MUST_FIX-2（FR-TRACE/预修复日志）均已独立复核闭合，本轮 0 项 MUST_FIX；剩余仅为已登记风险与 verdict 后的文档回填、docs/evidence 提交、HEAD 版 product-tree-check 与 manifest 生成/复核，无需重跑产品门禁。**
+## 6 最终 manifest 复核（只读）
+
+> 复核时间：2026-12-25 19:23 +08:00。复核对象：HEAD `108142ef` 的 `evidence/v3-M8-10/manifest.json`（`108142ef` 提交）与 `evidence/v3-M8-10/product-tree-check.txt`；docs/evidence 提交 `b36b0bce`；产品提交 `32ca5b53`。
+> 本轮只写本报告；未改 `manifest.json`、`verdict.json` 或其他文件；verdict 维持 **PASS**。
+
+### 6.1 检查方式
+
+- 用 Python `json` 读入 manifest，对 `files`（356 条）逐条重新计算 `os.path.getsize` 与 SHA-256，并与 `path`/`bytes`/`sha256` 比对；对 `docs`（7 条）与 `external_docs`（1 条）做同样比对。
+- 枚举本地 `evidence/v3-M8-10` 全部文件（360 个），排除 `judge/` 3 个文件与 `manifest.json` 1 个文件后，与 `manifest.files` 做集合比对（覆盖/多余/缺失）。
+- 检查 `files` 是否含 `judge/` 或 `manifest.json`；扫描 manifest 中所有 `evidence/v3-M8-10/...` 引用路径是否存在。
+- 用 `git -c core.quotepath=false` 核对 manifest 文件是否在 git 跟踪；用 `git check-ignore -v` 核对本地-only 文件的 `.gitignore` 规则。
+- 运行 `git diff 32ca5b53 HEAD -- ios-v3 tools/gates tools/dev/test_baseline.txt ios .github`、`git diff 32ca5b53 b36b0bce -- 同一路径`、`git show --name-only 108142ef`，核对产品树与两个提交的范围。
+- 比对 manifest 字段与 README/CHANGELOG/plan/HANDOFF/FR-TRACE、最终 IPA/audit/device 证据；比对 manifest `judge.notes` 与当前 `verdict.json` 的 notes；检查 `{{JUDGE*}}` 占位符；检查 `ci/ui-targeted-final-result.json` 与 `ci/ui-targeted-final.log` 的 56/0 结果。
+
+### 6.2 结果
+
+- **文件哈希**：`files` 共 **356 条、路径唯一**，**356/356 的字节数与 SHA-256 全部与本地一致**（0 missing、0 mismatch、0 size mismatch）。
+- **排除项**：`files` **不含** `judge/`、**不含** `manifest.json`；`judge` 为顶层字段：`report = evidence/v3-M8-10/judge/judge-m8-10.md`、`verdict = PASS`、`must_fix = []`、`notes` 与当前 `verdict.json` 完全一致。
+- **覆盖集**：本地 `evidence/v3-M8-10` 共 360 个文件 = `manifest.files` 356 + `judge/` 3（judge-request.md、judge-m8-10.md、verdict.json）+ `manifest.json` 1；无遗漏、无多出（集合差为 0）。
+- **docs / 外部**：`docs` 7/7 一致（CHANGELOG.md、AGENTS.md、HANDOFF-TEMPLATE.md、需求文档、plan、FR-TRACE、HANDOFF.md）；`external_docs` 1/1（`private-music-dev-loop/SKILL.md`）哈希一致。
+- **产品树**：`git diff 32ca5b53 HEAD -- ios-v3 tools/gates tools/dev/test_baseline.txt ios .github` **为空**；`b36b0bce` 相对 `32ca5b53` 的产品树 diff 为空；`108142ef` 仅改 `manifest.json` 与 `product-tree-check.txt`。`product-tree-check.txt` 记录 `HEAD: b36b0bce`（docs/evidence 提交）、`product_commit: 32ca5b53`、`git status/diff` 为空；当前 HEAD `108142ef` 再查产品树仍零差异。
+- **字段与证据一致**：product_commit `32ca5b53` / base `0a70771f` / version `2.5.7 (10)` / r `r7` / final_ci_head `32ca5b53` / docs_evidence_commit `b36b0bce`；old_candidate `d5c01080` / 2.5.7 (9) / r6 标 superseded；verify-fast #25（51758996305）success；UI #25（51758996249）head 32ca5b53 / plan ALL / min_tests 56 / executed 56 / failures 0 / test_succeeded true；IPA #7（51759029680）success / artifact 17837883420；IPA 6,808,516 B / sha256 `dd5e8245…` / audit 16/16 / 主二进制 `d68c3b52…` 22,718,896 B ≠ r6 `e48b8aca…` / r5 `ded792d7…`；device final 2.5.7 (10)、T1–T14 除 T4 外定向、T4 未重走、数据 680/680/662/680、backup 690 / 27,376,735,176 B；declarations 11 项、residuals 5 项（R1–R5）与报告 §5 一致；21 个 criteria 全部 `ok: true`。
+- **引用完整性**：manifest 中引用的所有 `evidence/v3-M8-10/...` 路径（含 `ui-targeted-final-result.json`、`ui-targeted-final.log`、`verify-fast-final-*`）均存在；README/CHANGELOG/FR-TRACE 的 `{{JUDGE*}}` 占位符已全部回填；FR-TRACE 已补 `ci/verify-fast-final-logs/` 计数路径。
+- **结果**：**最终 manifest 复核通过；未发现新的 MUST_FIX；verdict 维持 PASS，`verdict.json` 未改、`manifest.json` 未改。**
+
+### 6.3 限制 / 非实质观察（不影响通过）
+
+1. **24 个 manifest.files 仅本地（既有 `.gitignore` 策略）**：8 个 `evidence/v3-M8-10/ipa/**`（含最终 r7 IPA、旧 r6 IPA、audit/identity）与 16 个 `evidence/v3-M8-10/ci/**.zip`（CI artifact/日志原 zip）不在 git 跟踪内；`.gitignore:106-108,127` 明确“只入库 manifest/日志/截图，CI artifact 原 zip 与 IPA 二进制不入库”。这 24 个文件在本机全部可读且哈希已逐条核对；git clone 不会带这些二进制，但解包日志与其余 332 个 manifest 文件已入库。建议归档发布时另存最终 IPA 或按 manifest 重建；这不是本轮漏提交，也不是 manifest 哈希错误。
+2. **最终 UI #25 步骤内环境重试**：workflow 的“环境失败自动重试一次”步骤第 1 次为 `env_failed`（0 条测试，xcodebuild exit 65），自动第 2 次运行完成 ALL 56、0 failures、`TEST SUCCEEDED`；run attempt 1、job conclusion success。manifest 的 `executed=56 / failures=0` 指最终成功那次，准确；manifest 摘要未单列该环境重试（非测试失败，不影响结论）。
+3. **`ci.ui_precheck_unrun_13.executed`** 为字符串数组 `["13","0"]`（其他数字多为整数）；语义可读为 13 tests / 0 failures，属非实质格式问题。
+4. **manifest 提交自引用**：`108142ef` 是 manifest 自身提交，不在 `post_product_commits`（该字段列 `b36b0bce` 正确）；`product-tree-check` 的 HEAD 为 `b36b0bce` 而非 `108142ef`，但产品树相对 `32ca5b53` 仍零差异，已核对。
+5. **judge 报告未入哈希**：按设计 `files` 排除 `judge/`；本报告追加 §6 后 judge 文件哈希变化，不影响 manifest（manifest 不哈希 judge，仅顶层引用）。
+6. **judge.notes 是 verdict 的冻结快照**：manifest 的 `judge.notes` 与 `verdict.json` 完全相同；其中“verdict 后收尾（生成 manifest 并复核）”是 verdict 时点的待办，现已随本报告 §6 完成。按“manifest 不哈希 judge、verdict 不被 manifest 反写”的设计，notes 未更新，属时间点记录，不影响 `verdict`/`must_fix`。
+
+---
+
+**结论重申：PASS — 产品/验证通过；上轮 MUST_FIX-1（旧候选来源文件）与 MUST_FIX-2（FR-TRACE/预修复日志）均已独立复核闭合；最终 manifest `108142ef` 的 356 个文件哈希、7 个 docs、1 个外部文档、字段、引用路径与产品树均复核通过，本轮 0 项 MUST_FIX；仅保留已登记风险与本地-only 二进制（24 个，既有 `.gitignore` 策略）限制，无需重跑产品门禁。**
