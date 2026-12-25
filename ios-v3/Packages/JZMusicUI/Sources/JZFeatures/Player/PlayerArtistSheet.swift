@@ -3,11 +3,23 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 播放页点歌手的解析/多歌手选择弹层（M8-10 T4；M8-11 回旧版样式）：
-/// - 单歌手：静默按歌手大全同源（`loadArtistSearch` + `DiscoverArtistSearchRank.bestMatch`）查找；
-///   找到 → `onFound`（由播放页随后弹完整歌手详情）；找不到 → `onFallbackSearch`（搜索兜底）；
-/// - 多歌手：先出现旧版暗色底部选择卡（头像/名字/歌曲数/未收录），选中已收录歌手再打开详情；
-///   未收录行点击回搜索兜底；
+/// 播放页歌手点击的唯一解析入口（单歌手静默查 / 多歌手选择卡共用）：
+/// 与歌手大全同源（`loadArtistSearch` + `DiscoverArtistSearchRank.bestMatch`）；查不到/失败返回 nil，
+/// 调用方回退搜索（旧版 `resolveArtist` 口径）。
+enum PlayerArtistResolver {
+    static func resolve(name: String,
+                        repository: any DiscoverRepositoryProtocol) async -> ArtistSummary? {
+        let outcome = await repository.loadArtistSearch(keyword: name)
+        guard case .success(let items) = outcome else { return nil }
+        return DiscoverArtistSearchRank.bestMatch(items, for: name)
+    }
+}
+
+/// 播放页多歌手选择弹层（M8-10 T4；M8-11 回旧版样式）：
+/// - 只有多歌手才弹本层：旧版暗色底部选择卡（头像/名字/歌曲数/未收录），
+///   选中已收录歌手 → `onFound`（由播放页随后弹完整歌手详情）；未收录行点击回搜索兜底；
+/// - 单歌手不经过本弹层：播放页静默解析后直接弹完整歌手页（旧版 `openCurrentArtist` 口径：
+///   解析结果出来前不弹中间透明弹层，避免「弹层展示动画中 dismiss」导致后续详情被吞）；
 /// - 本弹层自身 UI 用普通按压（`JZRowShell` 默认 `.standard`），不套歌曲行的扩散亮带。
 @MainActor
 struct PlayerArtistSheet: View {
@@ -38,16 +50,8 @@ struct PlayerArtistSheet: View {
     @State private var didStart = false
 
     var body: some View {
-        Group {
-            if names.count > 1 {
-                chooserStage
-            } else {
-                // 单歌手解析期间不画多余卡片（旧版点歌手后直接等歌手页出来）。
-                Color.clear
-                    .ignoresSafeArea()
-            }
-        }
-        .task { await start() }
+        chooserStage
+            .task { await start() }
     }
 
     // MARK: - 解析
@@ -61,32 +65,15 @@ struct PlayerArtistSheet: View {
         // 顺序解析（与旧版 chooser 一致；不并发轰炸搜索接口）。
         for index in 0..<names.count {
             let name = names[index]
-            let outcome = await repository.loadArtistSearch(keyword: name)
+            let match = await PlayerArtistResolver.resolve(name: name, repository: repository)
             guard !Task.isCancelled else { return }
-            let match: ArtistSummary?
-            switch outcome {
-            case .success(let items):
-                match = DiscoverArtistSearchRank.bestMatch(items, for: name)
-            case .failure:
-                // 查不到/搜索失败都按旧版口径回退：单歌手直接去搜索；多歌手行标「未收录」仍可点去搜索。
-                match = nil
-            }
+            // 查不到/搜索失败都按旧版口径回退：行标「未收录」仍可点去搜索。
             let status: Choice.Status = match.map { .found($0) } ?? .missing
-            if names.count == 1 {
-                if let match {
-                    finish(with: match)
-                } else {
-                    fallbackSearch(name)
-                }
-                return
-            }
             if choices.indices.contains(index) {
                 choices[index].status = status
             }
         }
-        if names.count > 1 {
-            choices = Self.dedupedChoices(choices)
-        }
+        choices = Self.dedupedChoices(choices)
     }
 
     private func finish(with artist: ArtistSummary) {
@@ -257,21 +244,25 @@ struct PlayerArtistDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ArtistDetailScreen(
-                artist: artist,
-                repository: repository,
-                player: player,
-                favorites: favorites,
-                rowIdentifier: "player.artist.row",
-                favoriteIdentifier: "player.artist.row.favorite",
-                titleIdentifier: "player.artist.title",
-                navigationTitleText: artist.name
-            )
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("关闭") { dismiss() }
-                        .accessibilityIdentifier("player.artist.close")
+        // 标识挂在普通容器上（不放 NavigationStack 本体）：XCUITest 能稳定查到
+        // `player.artist.sheet` 这个弹层根，旧回归用例（SystemSurfaceUITests）继续生效。
+        ZStack {
+            NavigationStack {
+                ArtistDetailScreen(
+                    artist: artist,
+                    repository: repository,
+                    player: player,
+                    favorites: favorites,
+                    rowIdentifier: "player.artist.row",
+                    favoriteIdentifier: "player.artist.row.favorite",
+                    titleIdentifier: "player.artist.title",
+                    navigationTitleText: artist.name
+                )
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("关闭") { dismiss() }
+                            .accessibilityIdentifier("player.artist.close")
+                    }
                 }
             }
         }

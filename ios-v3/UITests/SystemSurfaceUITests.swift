@@ -205,6 +205,35 @@ final class SystemSurfaceUITests: XCTestCase {
         attachScreen("播放页-多歌手选择-未收录搜索兜底")
     }
 
+    func testMultiArtistChooserPicksFoundArtistAndOpensDetail() {
+        app = launchApp(extra: ["JZ_DEMO_MULTI_ARTIST": "1"])
+        openPlayer(expectedTitle: "晴天")
+        let artist = app.buttons["player.artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 10), "播放页没有歌手按钮 player.artist")
+        artist.tap()
+        let chooserTitle = element("player.artist.chooser.title")
+        XCTAssertTrue(chooserTitle.waitForExistence(timeout: 15), "多歌手没有弹出选择页 player.artist.chooser.title")
+        let first = app.buttons["player.artist.choice.0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "选择页没有第一位歌手行")
+        XCTAssertTrue(waitUntil(timeout: 10) { first.label.contains("周杰伦") && first.label.contains("首") },
+                      "第一位歌手解析完成后应显示周杰伦与曲数，实际：\(first.label)")
+        first.tap()
+
+        // 已收录歌手：选择卡关闭后直接弹完整歌手页（不是搜索兜底）。
+        let sheet = element("player.artist.sheet")
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15),
+                      "选已收录歌手后没有弹出完整歌手页（player.artist.sheet）")
+        let title = element("player.artist.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "歌手页没有显示歌手名")
+        XCTAssertTrue(waitUntil(timeout: 10) { title.label == "周杰伦" },
+                      "歌手页标题应为周杰伦，实际：\(title.label)")
+        XCTAssertTrue(app.buttons["player.artist.row"].firstMatch.waitForExistence(timeout: 15),
+                      "歌手页没有歌曲行")
+        XCTAssertTrue(app.buttons["player.artist.close"].exists, "歌手页没有关闭按钮 player.artist.close")
+        XCTAssertFalse(app.textFields["search.field"].exists, "已收录歌手应走歌手页，不应跳搜索页")
+        attachScreen("播放页-多歌手选择-已收录进详情")
+    }
+
     // MARK: - 启动 / 元素 / 等待
 
     /// 每个用例独立启动：`JZ_DEMO=1` + 可选 `JZ_DEMO_INTENT` / `JZ_DEMO_DEEPLINK` + 其它场景变量。

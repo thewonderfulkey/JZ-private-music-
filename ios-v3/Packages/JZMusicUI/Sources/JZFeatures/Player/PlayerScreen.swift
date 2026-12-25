@@ -24,11 +24,13 @@ struct PlayerScreen: View {
     @State private var showsMore = false
     @State private var pending: PendingPanel?
     @State private var dragOffset: CGFloat = 0
-    /// M8-10 T4 / M8-11：歌手解析弹层（单歌手静默查；多歌手先旧式 chooser）+ 完整歌手详情弹层。
+    /// M8-10 T4 / M8-11：多歌手旧式 chooser 弹层 + 完整歌手详情弹层；单歌手静默解析后直接弹详情。
     @State private var artistPrompt: PlayerArtistPrompt?
     @State private var pendingArtistSearch: String?
     @State private var pendingArtistDetail: ArtistSummary?
     @State private var artistDetail: ArtistSummary?
+    /// 单歌手静默解析期间防重入（旧版 `openingArtist` 口径）。
+    @State private var isResolvingArtist = false
 
     init(model: PlayerModel, favorites: FavoriteModel, downloads: DownloadModel,
          discoverRepository: (any DiscoverRepositoryProtocol)? = nil,
@@ -283,18 +285,36 @@ struct PlayerScreen: View {
         }
     }
 
-    /// M8-10 T4 / M8-11：点播放页歌手（含更多菜单「查看歌手」）先弹歌手页；查不到才走旧搜索兜底。
+    /// M8-10 T4 / M8-11：点播放页歌手（含更多菜单「查看歌手」）→ 完整歌手页；查不到才走旧搜索兜底。
     private func openArtist(_ keyword: String) {
         // 防止双击/弹层过渡期重复触发（旧版 openCurrentArtist 有 openingArtist 防重入）。
-        guard artistPrompt == nil, pendingArtistSearch == nil, artistDetail == nil else { return }
+        guard artistPrompt == nil, pendingArtistSearch == nil, artistDetail == nil,
+              !isResolvingArtist else { return }
         let names = ArtistSearchRules.uniqueNames(model.current?.artists ?? [])
         let fallback = names.isEmpty
             ? ArtistSearchRules.uniqueNames([keyword])
             : names
         guard let first = fallback.first else { return }
-        guard discoverRepository != nil else {
+        guard let repository = discoverRepository else {
             model.closePlayer()
             onOpenArtist(first)
+            return
+        }
+        guard fallback.count > 1 else {
+            // 单歌手：旧版口径——先静默解析（不弹中间透明弹层），
+            // 解析完直接弹完整歌手页；查不到则关播放页回搜索兜底。
+            isResolvingArtist = true
+            Task {
+                defer { isResolvingArtist = false }
+                let match = await PlayerArtistResolver.resolve(name: first, repository: repository)
+                guard !Task.isCancelled else { return }
+                if let match {
+                    artistDetail = match
+                } else {
+                    model.closePlayer()
+                    onOpenArtist(first)
+                }
+            }
             return
         }
         artistPrompt = PlayerArtistPrompt(names: fallback)

@@ -169,10 +169,12 @@ struct DownloadsScreen: View {
 """,
     f"{FEATURES}/Player/PlayerScreen.swift": """
 struct PlayerScreen: View {
-    func openArtist(_ keyword: String) {
+    let isResolvingArtist = false
+    func openArtist(_ keyword: String) async {
         let names = ArtistSearchRules.uniqueNames(model.current?.artists ?? [])
         artistPrompt = PlayerArtistPrompt(names: names)
         if let discoverRepository { PlayerArtistSheet(names: names, repository: discoverRepository) }
+        let found = await PlayerArtistResolver.resolve(name: names[0], repository: discoverRepository)
         PlayerArtistDetailSheet(artist: a, repository: r, player: p, favorites: f)
     }
     let pendingArtistSearch = names.first
@@ -185,10 +187,14 @@ struct PlayerArtistSheet: View {
     var body: some View {
         Text("选择歌手").accessibilityIdentifier("player.artist.choice.0")
         Palette.floatingDarkSurface
-        ProgressView().task { _ = await repository.loadArtistSearch(keyword: name) }
-        let match = DiscoverArtistSearchRank.bestMatch(items, for: name)
         onFound(match)
         onFallbackSearch(name)
+    }
+}
+enum PlayerArtistResolver {
+    static func resolve(name: String, repository: r) async -> ArtistSummary? {
+        let outcome = await repository.loadArtistSearch(keyword: name)
+        return DiscoverArtistSearchRank.bestMatch(items, for: name)
     }
 }
 struct PlayerArtistDetailSheet: View {
@@ -360,6 +366,7 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
             "testTapFlashTimelineExpandsThenFades",
             "testOpenArtistOpensArtistSongSheet",
             "testMultiArtistChooserMissingFallsBackToSearch",
+            "testMultiArtistChooserPicksFoundArtistAndOpensDetail",
         )
     ) + "\n",
 }
@@ -449,6 +456,12 @@ def main() -> int:
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "loadArtistSearch(keyword: name)", "nil"))
     _case("R4 多歌手 chooser 丢失", lambda r: _replace(
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "选择歌手", "选择"))
+    _case("R4 单歌手又走透明解析弹层", lambda r: _replace(
+        r, f"{FEATURES}/Player/PlayerScreen.swift",
+        "PlayerArtistResolver.resolve", "nil"))
+    _case("R4 解析又分裂成第二份实现", lambda r: _replace(
+        r, f"{FEATURES}/Player/PlayerArtistSheet.swift",
+        "enum PlayerArtistResolver", "enum ArtistResolverCopy"))
     _case("R5 手势吞掉点击", lambda r: _replace(
         r, f"{JZUI}/KeyboardDismiss.swift", "cancelsTouchesInView = false", "cancelsTouchesInView = true"))
     _case("R6 音波不再 autoreverse", lambda r: _replace(

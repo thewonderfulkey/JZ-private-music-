@@ -113,6 +113,7 @@ TEST_NAMES = (
     "testTapFlashTimelineExpandsThenFades",
     "testOpenArtistOpensArtistSongSheet",
     "testMultiArtistChooserMissingFallsBackToSearch",
+    "testMultiArtistChooserPicksFoundArtistAndOpensDetail",
 )
 
 
@@ -269,15 +270,18 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(SQUARE, (r"squareNeteaseProgress", r"squareNeteaseShown"),
            "网易歌单页尾必须显示已显示/总数与全部显示")
 
-    # R4 播放页歌手：同源查找 + 旧式 chooser + 完整歌手详情 sheet
+    # R4 播放页歌手：同源查找（收口一个解析函数）+ 单歌手静默解析直接弹详情 + 多歌手旧式 chooser + 搜索兜底
     c.need(PLAYER, (r"PlayerArtistSheet\(", r"PlayerArtistDetailSheet\(",
                     r"ArtistSearchRules\.uniqueNames", r"artistPrompt = PlayerArtistPrompt",
-                    r"pendingArtistSearch", r"pendingArtistDetail", r"artistDetail"),
-           "播放页歌手点击必须走歌手解析弹层 → 歌手详情/搜索兜底的统一流程")
-    c.need(PLAYER_SHEET, (r"loadArtistSearch", r"DiscoverArtistSearchRank\.bestMatch",
+                    r"pendingArtistSearch", r"pendingArtistDetail", r"artistDetail",
+                    r"PlayerArtistResolver\.resolve", r"isResolvingArtist"),
+           "播放页歌手点击必须走统一解析（单歌手静默解析→详情；多歌手 chooser）；查不到才搜索兜底")
+    c.need(PLAYER_SHEET, (r"enum PlayerArtistResolver", r"func resolve\(name: String,",
+                          r"loadArtistSearch\(keyword: name\)",
+                          r"DiscoverArtistSearchRank\.bestMatch",
                           r"onFound", r"onFallbackSearch", r"PlayerArtistDetailSheet",
                           r"ArtistDetailScreen\(", r"navigationTitleText", r"rowIdentifier:"),
-           "歌手详情必须复用完整 ArtistDetailScreen（88 头像/别名/meta/播放全部/随机/搜索/定位/歌曲列表）")
+           "歌手解析必须收口 PlayerArtistResolver（歌手大全同源）；详情必须复用完整 ArtistDetailScreen")
     c.need_raw(PLAYER_SHEET, (r"player\.artist\.sheet", r"player\.artist\.row", r"player\.artist\.close"),
                "歌手详情弹层必须保留旧回归测试标识（player.artist.sheet/title/row/close）")
     c.need_raw(PLAYER_SHEET, (r"player\.artist\.choice\.", r"选择歌手", r"floatingDarkSurface"),
