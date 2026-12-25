@@ -56,6 +56,8 @@ GATES = (
     ("G34", "M8-8 播放/歌词/行统一/广场契约", "g34_m8_8_contracts.py"),
     # M8-9 本地导入歌词源契约门（2026-12-25 真机“暂无歌词”回归）。
     ("G35", "M8-9 本地导入歌词源契约", "g35_local_lyrics.py"),
+    # M8-10 交互整改契约门（2026-12-25 老板 15 项反馈）。
+    ("G36", "M8-10 交互整改契约", "g36_m8_10_contracts.py"),
 )
 TESTS = (
     ("G01", "G01 考试", "g01_inline_numbers_test.py"),
@@ -89,6 +91,7 @@ TESTS = (
     ("G33", "G33 考试", "g33_alignment_contracts_test.py"),
     ("G34", "G34 考试", "g34_m8_8_contracts_test.py"),
     ("G35", "G35 考试", "g35_local_lyrics_test.py"),
+    ("G36", "G36 考试", "g36_m8_10_contracts_test.py"),
 )
 
 
