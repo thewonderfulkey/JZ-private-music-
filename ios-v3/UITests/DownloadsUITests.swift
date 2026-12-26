@@ -115,7 +115,9 @@ final class DownloadsUITests: XCTestCase {
         openDownloads()
         let more = app.buttons["downloads.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
-        more.tap()
+        // 工具栏里的 SwiftUI Menu 在模拟器上直接 `tap()` 会走 AX ScrollToVisible 并报
+        // kAXErrorCannotComplete（UI run 51912959324 实测）；用元素中心坐标点按同一位置。
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let importItem = app.buttons["downloads.import"]
         XCTAssertTrue(importItem.waitForExistence(timeout: 8), "三点菜单里没有「导入本地文件」")
         XCTAssertFalse(element("downloads.storageAudit").exists,

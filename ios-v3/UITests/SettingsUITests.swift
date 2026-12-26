@@ -182,7 +182,8 @@ final class SettingsUITests: XCTestCase {
         let usage = reveal("settings.playbackCache.usage")
         XCTAssertTrue(usage.exists, "播放缓存组没有已缓存首数/体积")
         XCTAssertTrue(usage.label.contains("已缓存") && usage.label.contains("首")
-                      && usage.label.contains("MB"),
+                      && usage.label.range(of: " · [0-9]+(\\.[0-9]+)? (B|KB|MB|GB|TB)$",
+                                           options: .regularExpression) != nil,
                       "播放缓存已缓存文案不对：\(usage.label)")
         let before = usage.label
 
