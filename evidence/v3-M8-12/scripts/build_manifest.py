@@ -75,7 +75,7 @@ def main() -> int:
     docs_commit = run(["git", "rev-parse", "35d0eb33"])
     base_commit = "dfdab2ef"
     product_files = [p for p in run(
-        ["git", "diff", "--name-only", f"{base_commit}..{product_commit}"]).splitlines() if p]
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", f"{base_commit}..{product_commit}"]).splitlines() if p]
 
     ipa_r15 = EV / "ipa" / "JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa"
     ipa_r14 = EV / "ipa" / "JZ-Music-v2.5.9-3d5cdc0-r14-ios-unsigned.ipa"
@@ -121,7 +121,7 @@ def main() -> int:
         {"id": "kb-check", "ok": "26 张路径卡" in kb_log,
          "detail": "kb.py check 26 张通过（KB-0023/0024/0025/0026 新增，KB-0005/0007 更新）",
          "evidence": ["evidence/v3-M8-12/local/kb-check.log"]},
-        {"id": "ci-verify-fast-final", "ok": (ci_run("verify-fast-r15").get("conclusion") == "success")
+        {"id": "ci-verify-fast-product", "ok": (ci_run("verify-fast-r15").get("conclusion") == "success")
                                                and all(vf_chk.values()),
          "detail": f"verify-fast #37 head 35d0eb33（docs-only，产品树与 82913a46 相同）：{vf_chk}",
          "evidence": ["evidence/v3-M8-12/ci/verify-fast-r15-run.json",
@@ -129,6 +129,10 @@ def main() -> int:
                       "evidence/v3-M8-12/ci/verify-fast-r15--gates（静态闸_+_考试_+_pbxproj_+_旧线冻结_+_A-1_演练）.txt",
                       "evidence/v3-M8-12/ci/verify-fast-r15--logic（swift_test_+_测试数基线）.txt",
                       "evidence/v3-M8-12/ci/verify-fast-r15--adapters（适配器_14_条_+_假绿自检）.txt"]},
+        {"id": "ci-verify-fast-evidence-head", "ok": (ci_run("verify-fast-final").get("conclusion") == "success"),
+         "detail": "verify-fast #38 run 51930477016 head fdddbb8f（证据/文档提交；ios-v3 产品与测试树与 3840db66 相同）",
+         "evidence": ["evidence/v3-M8-12/ci/verify-fast-final-run.json",
+                      "evidence/v3-M8-12/ci/verify-fast-final-jobs.json"]},
         {"id": "ci-ipa-r15", "ok": ci_run("ipa-r15").get("conclusion") == "success",
          "detail": "IPA #15 run 51912965485 success（head 82913a46，r15 包）",
          "evidence": ["evidence/v3-M8-12/ci/ipa-r15-run.json", "evidence/v3-M8-12/ci/ipa-r15-jobs.json",
@@ -226,7 +230,9 @@ def main() -> int:
         "product_commit": git_commit("82913a46"),
         "first_product_commit": git_commit("3d5cdc0d"),
         "docs_only_commit": git_commit("35d0eb33"),
-        "final_ci_head": git_commit("35d0eb33"),
+        "test_only_commit": git_commit("3840db66"),
+        "docs_evidence_commit": git_commit("fdddbb8f"),
+        "final_ci_head": git_commit("fdddbb8f"),
         "product_tree_same_as_docs_head": run(
             ["git", "diff", "--name-only", "82913a46..35d0eb33", "--", "ios-v3", "ios"]) == "",
         "task_rows": task_rows,
@@ -247,6 +253,7 @@ def main() -> int:
             "ui_r14_cancelled": ci_run("ui-targeted-r14-cancelled"),
             "verify_fast_product_r15_failed": ci_run("verify-fast-product-r15-failed"),
             "verify_fast_r15": ci_run("verify-fast-r15"),
+            "verify_fast_final": ci_run("verify-fast-final"),
             "ui_targeted_r15": ci_run("ui-targeted-r15"),
             "ui_targeted_r15_rerun": ci_run("ui-targeted-r15-rerun"),
             "ipa_r15": ci_run("ipa-r15"),
@@ -286,11 +293,20 @@ def main() -> int:
         },
         "criteria": criteria,
         "judge": judge,
+        "judge_history": [
+            {"round": 1, "verdict": "FAIL", "must_fix": [
+                "manifest 登记的 README.md 指纹过期（README 在 manifest 生成后被编辑）"
+             ], "fixed": "重新生成 manifest（含 README/HANDOFF/plan 终态修正与 files 去重/路径转义修复）后送第二轮复核",
+             "evidence": ["evidence/v3-M8-12/judge/verdict-round1.json",
+                          "evidence/v3-M8-12/judge/judge-m8-12-round1.md"]}
+        ],
+        "evidence_package_note": "evidence package 基线提交 fdddbb8f（docs_evidence_commit）；之后仅 docs/evidence/judge 文件提交（产品树 ios-v3/App|Packages|Widget 无差异，UITests-only 提交 3840db66 不改 app 二进制）；manifest 在最终文档提交中重生成，docs_evidence_commit 保持 fdddbb8f。",
         "residuals": [
             "T18 真机走的是搜索入口（16/18 截图），未单独重走「歌手大全→周杰伦→花海」点击路径；同一 SearchRescue/StreamEngine 链路由 Core 测试覆盖。",
             "大歌单（数百/1000 首）仍受发现页详情 20s 总 deadline 与 2MB 缓存文件上限约束（本轮未改策略）。",
             "旧 v1 详情缓存文件仍留在设备磁盘但不再被读取。",
-            "r14 相关 UI targeted #33 被新派发同分支并发组自动取消（未完成）；UI 结果以 r15 head 82913a46 的 #34 为准。",
+            "r14 相关 UI targeted #33 被新派发同分支并发组自动取消（未完成）；UI #34（head 82913a46）47 条 = 45/2，两处均为测试脚本自身问题，已由 test-only 3840db66 修复；最终 UI 证据 = #35（head 3840db66，47/0，TEST SUCCEEDED）。",
+            "local-gates-final.log 的汇总耗时 139.5s 是文档/KB 更新后的重跑；首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）。",
         ],
         "docs": [
             "docs/requirements/2026-12-26-最新包12项反馈.md",
@@ -301,7 +317,7 @@ def main() -> int:
             "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
             "evidence/v3-M8-12/README.md",
         ],
-        "files": files,
+        "files": [f for f in files if f.get("sha256") is not None],
     }
     out = EV / "manifest.json"
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -106,6 +106,7 @@ def main() -> int:
         "ui-targeted-r14-cancelled": (51910063375, None),
         "verify-fast-product-r15-failed": (51912953769, None),
         "verify-fast-r15": (51913512349, None),
+        "verify-fast-final": (51930477016, None),
         "ui-targeted-r15": (51912959324, None),
         "ui-targeted-r15-rerun": (51921501732, None),
         "ipa-r15": (51912965485, re.compile(r"ipa")),

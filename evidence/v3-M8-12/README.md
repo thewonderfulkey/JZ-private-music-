@@ -35,9 +35,11 @@
 ## 2 本地 / CI / 包
 
 - 本地 `verify.sh --logic-only`：Core **1740 tests / 0 failures**（基线 1723→1740）、适配器 **31 / 0**（基线 14→31）+ 假绿自检；日志 `local/core-tests.log`、`local/adapter-tests.log`。缓存键 v2 修复后 Core 重跑 1740/0（记录于 plan；`local/core-tests.log` 为修复前版本，两版测试数相同）。
-- 本地 `verify.sh --gates-only`：**33 闸 + 33 考 66/66**（355.1s）+ pbxproj（140 对象 3 target）+ 旧线冻结；日志 `local/local-gates-final.log`。
+- 本地 `verify.sh --gates-only`：**33 闸 + 33 考 66/66** + pbxproj（140 对象 3 target）+ 旧线冻结；`local/local-gates-final.log` 是 KB/文档更新后的重跑（139.5s），首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）。
 - 知识库：`kb.py check` **26 张路径卡通过**（新增 KB-0023/0024/0025/0026，更新 KB-0005/0007）；日志 `local/kb-check.log`。
+- 知识库流程（老板 2026-12-26 授权，见 §1.7）：`AGENTS.md` §0-C、`docs/knowledge/README.md` §0b–§0e、`KB-0007`、skill `private-music-dev-loop` §0-C、`HANDOFF-TEMPLATE` §5b。本轮触发判定：① 新根因（网易详情 tracks 截断/旧缓存 v1 复用；补源 alternates/前 3 候选/瞬态重试缺失）② 口径变更（T16/T20/T22/T23/T24）③ 结构约束（唯一 RetryRunner、缓存键 v2、G36 R13）→ 写 KB-0023/0024/0025/0026；KB-0005 追加删入口口径；KB-0007 追加流程条款。免更新判定：纯 CI/证据/版本/文档提交（`35d0eb33`/`3840db66`/`fdddbb8f` 无新知识）不写新卡。
 - CI verify-fast：
+  - **#38 / run `51930477016`（head `fdddbb8f`，docs/evidence 提交；`ios-v3` 产品/测试树与 `3840db66` 相同）success**：gates 33+33、logic 1740/0（基线 1740）、adapters 31/0；日志 `ci/verify-fast-final--*.txt`。`docs_evidence_commit = fdddbb8f`。
   - **#37 / run `51913512349`（head `35d0eb33`，docs-only，产品树 = `82913a46`）success**：gates 33+33、logic **1740/0**（基线 1740）、adapters **31/0**（基线 31）；日志 `ci/verify-fast-r15--*.txt`。
   - 历史 #36 / run `51912953769`（head `82913a46`）failure：仅 G37 红（`index.json` 引用的 KB-0026 卡片文件当时漏提交，纯文档遗漏）；已在 `35d0eb33` 补交，产品/测试代码未变，由 #37 全绿替代。
   - 历史 #35 / run `51910058539`（head `3d5cdc0d`，r14）success：gates 33+33、logic 1740/0、adapters 31/0；日志 `ci/verify-fast--*.txt`。
@@ -82,6 +84,6 @@
 - T18 真机仅走搜索入口（同一 SearchRescue/StreamEngine 链路），未单独重走「歌手大全→周杰伦→花海」点击路径。
 - 网易歌单 >100 首/1000 首：发现页详情仍受 20s 总 deadline 与 2MB 缓存文件上限，未改策略；>1000 仍截断并显示 loadedNote。
 - 旧 v1 缓存文件留在设备磁盘（不再读取）。
-- r14 的 UI targeted #33 被并发组取消；UI 结果以 r15 head `82913a46` 的 #34 为准（若 #34 失败需修复后重出）。
+- r14 的 UI targeted #33 被并发组取消；#34（head `82913a46`）47 条 = 45/2，两处为测试脚本自身问题，已由 test-only `3840db66` 修复；最终 UI 证据 = #35（head `3840db66`，47/0，TEST SUCCEEDED）。
 - T17「丝滑」以代码（等转场完成再聚焦）+ 截图/录屏视觉序列 + SearchFocus UI 用例佐证，未做帧级卡顿量化。
 - 知识库流程条款属文档/闸（G37 结构校验），未加“是否写新卡”的自动判定（由执行 Agent 判断 + 裁判核对）。

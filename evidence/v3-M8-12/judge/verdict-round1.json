@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "must_fix": [
+    "证据位置：evidence/v3-M8-12/manifest.json files 里的 README.md 项。必须修理由：manifest 登记 README.md 为 14,452 B / sha256 cbb6bdc66934e3caaea20201968a3fe988181c9a932a94429842b939fecdb7dc，磁盘当前最终 README 为 15,382 B / sha256 a00bd8a5661eae0b8bac9345771e52ad9e8fef6588459954a348caf9e4e85ea4；README 在 17:56 追加了 #38/知识库流程段，晚于 manifest 生成时间 17:54:57。必须重新生成 manifest 并复查全量 files 指纹，使证据包自洽。"
+  ],
+  "notes": "T13–T24 功能证据链基本齐全：r14/r15 真机截图、core 1740/0、adapters 31/0、gates 66/66、UI #35 47/0（test-only 3840db66）、r15 IPA 6,797,131 B / sha256 02906724… / audit 16/16、KB 26 张均独立核对通过。判 FAIL 仅因 manifest 的 README.md 指纹过期；另发现 README/manifest residuals 与 HANDOFF/plan 仍有过时的 #34 或 r15 待验表述，及最终 #38 证据未提交，均列为非阻塞收尾项。限制：未联网，未跑 iOS/UI，未操作手机；CI 结论仅依据保存的 JSON/日志。",
+  "reviewer": "independent-subagent",
+  "at": "2026-12-26T17:58:09+08:00"
+}

@@ -39,7 +39,7 @@
 | T18 | 歌手大全《花海》兜底源+自动重试 | 已实现已验证 | RetryPolicies/RetryRunner、SearchRescue、StreamEngine、SearchAdapterRunner/StreamAdapterSupport | Core/适配器测试 + 真机花海 | 严禁重试 403/429/cancelled；不写搜索历史 |
 | T19 | 歌手大全加载剩余歌曲自动重试 | 已实现已验证 | DiscoverAdapterRunner.fetch、TimeBudget | 适配器测试 + DiscoverUITests | 离线夹具失败次数变 2、等待变长 |
 | T20 | 搜索分类四按钮重设计排版 | 已实现已验证 | SearchHeader.swift | G36 R13 + UI 浅/深色/AX | 保留 search.scope.<raw> |
-| T21 | BANNER 网易歌单完整载入 | 已实现（r14 发现旧缓存 v1 → 缓存键 v2 待 r15 复验） | NeteasePlaylistRemote/Parser/Adapter、NeteaseDiscoverAdapter、DiscoverRepository、DemoDiscoverS2、DiscoverUITests | Core/适配器/UI + 真机 BANNER | >100 首首次加载耗时/缓存；酷我仍 100 |
+| T21 | BANNER 网易歌单完整载入 | 已实现已验证（r14 暴露旧缓存 v1 → 缓存键 v2；r15 首次即 20 首完整） | NeteasePlaylistRemote/Parser/Adapter、NeteaseDiscoverAdapter、DiscoverRepository、DemoDiscoverS2、DiscoverUITests | Core/适配器/UI + 真机 BANNER | >100 首首次加载耗时/缓存；酷我仍 100 |
 | T22 | 下载页删左侧导入按钮与菜单补全进度/存储自检 | 已实现已验证 | DownloadsScreen.swift | G36 R11 + DownloadsUITests | 保留导入/写回后端与空态 CTA |
 | T23 | 下载页体积按最大适用单位换算 | 已实现已验证 | DownloadPolicies/DownloadQueries/调用点/DownloadReducerTests | Core 测试 + G36 R13 + UI | 其它测试断言旧 MB 文案 |
 | T24 | 下载页去掉保存位置展示（设置页保留） | 已实现已验证 | DownloadHeader/DownloadsScreen、G33 | G36 R11 + G33 + UI | 设置页保存位置保留 |
