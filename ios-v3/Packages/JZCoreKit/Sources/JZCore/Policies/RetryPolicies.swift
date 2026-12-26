@@ -10,7 +10,7 @@ public enum RetryPolicies {
     public static let maxAutomaticRetries = 1
     /// 两次尝试之间的短退避。
     public static let backoff = Duration.milliseconds(200)
-    /// 歌手页「显示更多」的自动重试次数上限（T25：重试 2 次 → 一次点击最多 3 次尝试）。
+    /// 歌手页「显示更多」的自动重试次数上限（T34：重试 2 次 → 一次点击最多 3 次尝试）。
     /// 只用于歌手歌曲翻页这份可重入只读 GET；默认策略的 `maxAutomaticRetries = 1` 不变。
     public static let artistMoreRetries = 2
     /// 歌手页「显示更多」两次尝试之间的短退避（仍只重试瞬态；403/429/cancelled 永不重试）。
@@ -62,11 +62,22 @@ public enum RetryPolicies {
                     attemptBudget: attemptBudget)
     }
 
-    /// 歌手页「显示更多」策略（T25）：最多重试 2 次 + 短退避；只走唯一 `RetryRunner`，
-    /// 403/429/cancelled 仍由 `isRetryable` 硬拒绝；总时长由调用方的 deadline 封顶。
+    /// 歌手页「显示更多」策略（T34）：最多重试 2 次 + 短退避；只走唯一 `RetryRunner`，
+    /// 403/429/cancelled 仍由 `isRetryable` 硬拒绝；总时长由调用方的 10s deadline 封顶。
     public static func artistMorePolicy(attemptBudget: Duration? = nil) -> RetryPolicy {
         RetryPolicy(maxRetries: artistMoreRetries, backoff: artistMoreBackoff,
                     attemptBudget: attemptBudget)
+    }
+}
+
+/// 歌手页「显示更多」的失败可见窗口（T34）：点击后 10s 内不把手动重试摆给用户。
+/// 瞬态失败由 `RetryRunner` 在同一个 `TimeBudget.artistMoreRequest` 窗口内自动重试；
+/// 403/429 等不重试的硬失败也等窗口结束再显示，避免用户看到“点一下就好”的假象。
+public enum ArtistMoreWindow {
+    /// 距离失败文案可见还剩多久；已到/超过窗口返回 `.zero`。
+    public static func remaining(elapsed: Duration,
+                                 window: Duration = TimeBudget.artistMoreRequest) -> Duration {
+        elapsed >= window ? .zero : window - elapsed
     }
 }
 

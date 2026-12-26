@@ -15,8 +15,8 @@ enum PlayerArtistResolver {
     }
 }
 
-/// 播放页多歌手选择弹层（M8-10 T4；T27 回旧版 `artistChooserCard`）：
-/// - 只有多歌手才弹本层：旧版暗色底部选择卡（无标题头；52 圆头像/名字/歌曲数/未收录），
+/// 播放页多歌手选择弹层（M8-10 T4；T27 回旧版 `artistChooserCard`；T35 全宽贴底 + 更不透明）：
+/// - 只有多歌手才弹本层：暗色底部选择卡（无标题头；52 圆头像/名字/歌曲数/未收录），
 ///   选中已收录歌手 → `onFound`（由播放页随后弹完整歌手详情）；未收录行点击回搜索兜底；
 /// - 单歌手不经过本弹层：播放页静默解析后直接弹完整歌手页（旧版 `openCurrentArtist` 口径：
 ///   解析结果出来前不弹中间透明弹层，避免「弹层展示动画中 dismiss」导致后续详情被吞）；
@@ -143,15 +143,28 @@ struct PlayerArtistSheet: View {
         }
         .padding(.vertical, ArtistChooserMetrics.cardVerticalPadding)
         .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Palette.floatingDarkSurface)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
-                }
+            // T35：全宽贴底（只留上圆角），底色忽略底部安全区，与屏幕底边严丝合缝；
+            // 不再用悬浮圆角卡片 + 左右/底部留白，也不让背后播放控件透出来。
+            UnevenRoundedRectangle(
+                topLeadingRadius: ArtistChooserMetrics.topCornerRadius,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: ArtistChooserMetrics.topCornerRadius,
+                style: .continuous
+            )
+            .fill(Palette.floatingDarkSurface)
+            .overlay {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: ArtistChooserMetrics.topCornerRadius,
+                    bottomLeadingRadius: 0,
+                    bottomTrailingRadius: 0,
+                    topTrailingRadius: ArtistChooserMetrics.topCornerRadius,
+                    style: .continuous
+                )
+                .strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5)
+            }
+            .ignoresSafeArea(edges: .bottom)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 24)
         // 旧版选择卡没有可见标题头：标识挂在不影响视觉的容器上，行按钮仍是独立可点元素。
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("player.artist.chooser.title")
@@ -260,6 +273,7 @@ private enum ArtistChooserMetrics {
     static let maxVisibleRows = 4
     static let verticalPadding: CGFloat = 16
     static let cardVerticalPadding: CGFloat = verticalPadding / 2
+    static let topCornerRadius: CGFloat = 24
 
     static func contentHeight(rows: Int) -> CGFloat {
         CGFloat(min(max(0, rows), maxVisibleRows)) * rowHeight + verticalPadding

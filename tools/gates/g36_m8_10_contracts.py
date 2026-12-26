@@ -88,6 +88,8 @@ SEARCH_ADAPTERS = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/Sear
 STREAM_SUPPORT = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift"
 # M8-13（2026-12-26 晚 9 项反馈）
 ARTIST_TEXT = f"{CORE}/ArtistText.swift"
+TIME_BUDGET = f"{CORE}/Time.swift"
+ARTIST_DETAIL_MODEL = f"{FEATURES}/Discover/Detail/ArtistDetailModel.swift"
 SEARCH_SUPPORT = f"{DOMAIN}/Search/Parsing/SearchParsingSupport.swift"
 DISCOVER_SUPPORT = f"{DOMAIN}/Discover/Parsing/DiscoverParsingSupport.swift"
 DOWNLOAD_SUPPORT = f"{FEATURES}/Download/DownloadSupportViews.swift"
@@ -153,6 +155,10 @@ TEST_NAMES = (
     "testTappingCurrentSongAdoptsNewQueueWithoutReloading",
     "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
     "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
+    # M8-14（T34–T37）
+    "testArtistMoreWindowKeepsFailureHiddenForTenSeconds",
+    "testDecodeUnicodeEscapesConsumesNestedBackslashLayers",
+    "testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine",
 )
 
 
@@ -510,7 +516,7 @@ def scan(root: Path, _opts) -> ScanResult:
                           r"RetryPolicies\.artistMorePolicy\(attemptBudget: TimeBudget\.artistMoreAttempt\)",
                           r"TimeBudget\.artistMoreRequest",
                           r"before: Deadline\.after\(TimeBudget\.artistMoreRequest\)"),
-           "发现页请求必须走共享 RetryRunner；歌手页显示更多用 artistMorePolicy（6s×3 + 退避，总 20s）")
+           "发现页请求必须走共享 RetryRunner；歌手页显示更多用 artistMorePolicy（3s×3 + 退避，10s 恢复窗口）")
     c.need(SEARCH_ADAPTERS, (r"RetryRunner\.run", r"TimeBudget\.searchAttempt"),
            "搜索请求必须走共享 RetryRunner（单次 4s + 总 8s 内重试 1 次）")
     c.need(STREAM_SUPPORT, (r"RetryRunner\.run", r"TimeBudget\.streamAdapterAttempt"),
@@ -536,14 +542,7 @@ def scan(root: Path, _opts) -> ScanResult:
                "确认删除必须先关确认弹层再异步删除（T30）")
     c.forbid_raw(DOWNLOADS_SCREEN, (r"await model\.deleteSelected\(\)\s*\n\s*asksDelete = false",),
                  "确认弹层不得等删除完成才关闭（T30）")
-    # T31 导入入口直达系统文件选择器（sheet 转场后自动 pick；取消自动关 sheet）
-    c.need(IMPORT_SHEET, (r"autoPick", r"func autoPickIfNeeded",
-                          r"jzOnTransitionCompleted", r"case \.cancelled", r"onClose\(\)"),
-           "下载页导入入口必须自动弹系统文件选择器（T31）")
-    c.need_raw(DOWNLOADS_SCREEN, (r"ImportSheet\(model: library, autoPick: true\)",),
-               "下载页导入 sheet 必须 autoPick: true（T31）")
-    c.need(LOCAL_LIBRARY_MODEL, (r"func pickFiles\(\) async -> FilePickOutcome",),
-           "pickFiles 必须返回选择器结果以区分取消/已选（T31）")
+    # T31 已被 T36 取代（下载页不再走 autoPick 中间页；入口先 pick，ImportSheet 只做进度/结果）。
     # T29 唯一歌手清洗引擎（所有源解析边界委托 ArtistText）
     c.need(ARTIST_TEXT, (r"enum ArtistText", r"func split\(rawJoined",
                          r"func sanitize\(", r"func sanitizedArray",
@@ -574,6 +573,48 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(PREFETCH_REDUCER, (r"func startWithPrefetchedAudio", r"func shufflePrefetchPlan",
                               r"func tickPrefetch", r"\.load\(audio"),
            "预取结果必须在推进时真正消费（直接 load，不再 resolve；shuffle 预取实际下一首，T33）")
+
+    # R15 M8-14 四项反馈（2026-12-27）
+    # T34 歌手页显示更多：10s 恢复窗口；瞬态自动重试，窗口结束前不暴露失败文案
+    c.need(TIME_BUDGET, (r"artistMoreRequest = Duration\.seconds\(10\)",
+                         r"artistMoreAttempt = Duration\.seconds\(3\)"),
+           "显示更多恢复窗口必须是 10s（单次 3s，3 次尝试 + 退避 <10s，T34）")
+    c.need(ARTIST_DETAIL_MODEL, (r"failureVisibilityWindow",
+                                 r"ArtistMoreWindow\.remaining\(elapsed:",
+                                 r"sleep\(for: remaining\)",
+                                 r"moreFailure = failure"),
+           "显示更多失败必须先等恢复窗口走完再置 moreFailure（T34）")
+    # T35 歌手选择弹层：全宽贴底 + 不透明度 0.97
+    c.need(PLAYER_SHEET, (r"UnevenRoundedRectangle", r"ignoresSafeArea\(edges: \.bottom\)",
+                          r"topCornerRadius"),
+           "歌手选择弹层必须全宽贴底且只留上圆角（T35）")
+    c.forbid(PLAYER_SHEET, (r"\.padding\(\.horizontal, 16\)", r"\.padding\(\.bottom, 24\)"),
+             "歌手选择弹层不得恢复悬挂留白（左右 16 / 底部 24，T35）")
+    c.need_raw(TOKENS, (r"floatingDarkSurface = Color\.black\.opacity\(0\.97\)",),
+               "歌手选择弹层底色不透明度必须为 0.97（T35）")
+    # T36 导入直达系统选择器：点入口先 pick；ImportSheet 只在选中后展示进度/结果
+    c.need(DOWNLOADS_SCREEN, (r"func beginImport\(_ library: LocalLibraryModel\)",
+                              r"pickAndBeginImport\(\)",
+                              r"ImportSheet\(model: library\)"),
+           "下载页导入必须先 pickAndBeginImport 再打开 ImportSheet（T36）")
+    c.forbid_raw(DOWNLOADS_SCREEN, (r"ImportSheet\(model: library, autoPick: true\)",),
+                 "下载页不得走 autoPick 中间页（T36）")
+    c.forbid(IMPORT_SHEET, (r"autoPick", r"jzOnTransitionCompleted", r"autoPickIfNeeded"),
+             "ImportSheet 不得再承担自动弹选择器的中间态（T36）")
+    c.need(IMPORT_SHEET, (r"pickAndBeginImport\(\)",),
+           "ImportSheet 追加选择也必须走 pickAndBeginImport（T36）")
+    c.need(LOCAL_LIBRARY_MODEL, (r"func pickFiles\(\) async -> FilePickOutcome",
+                                 r"func pickAndBeginImport\(\) async -> FilePickOutcome",
+                                 r"func beginImport\(_ urls: \[URL\]\)",
+                                 r"func prepareImport\(initial:",
+                                 r"func finishImport\(",
+                                 r"service\.importFiles\(urls\)"),
+           "下载页导入必须有 pickAndBeginImport/beginImport 与唯一 prepare/finish 状态机（T36）")
+    # T37 多重转义歌手字段：ArtistText 必须消费任意层反斜杠，不得残留 \ 与 / 拼成 V 形
+    c.need(ARTIST_TEXT, (r"func escapeCode", r"let escape = escapeCode"),
+           "ArtistText 必须消费多重反斜杠转义（T37）")
+    c.forbid(ARTIST_TEXT, (r"isEscapeStart",),
+             "ArtistText 不得回退只吃单层反斜杠的旧解码（T37）")
 
     # R12 回归测试
     c.test_names_present(TEST_NAMES)

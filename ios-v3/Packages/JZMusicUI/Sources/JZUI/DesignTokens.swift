@@ -87,8 +87,8 @@ public enum Palette {
     public static let onAccent = dynamicColor(\.onAccent)
     /// 危险动作统一红（U70；旧版 `role: .destructive` 的系统红）。清空/删除/批量删确认都走它，不另写色值。
     public static let danger = Color.red
-    /// 播放页多歌手选择卡（旧版深色浮层卡，不随浅/深外观变化；M8-11）。
-    public static let floatingDarkSurface = Color.black.opacity(0.86)
+    /// 播放页多歌手选择卡（深色底卡，不随浅/深外观变化；T35 拉高到 0.97，避免透出背后的播放控件）。
+    public static let floatingDarkSurface = Color.black.opacity(0.97)
     /// 失败/警告三角（U28；旧版失败行橙三角；不用于可点强调）。
     public static let warning = Color.orange
 

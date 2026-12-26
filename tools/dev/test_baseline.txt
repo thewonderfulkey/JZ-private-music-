@@ -88,4 +88,6 @@ min_adapter_tests=37
 # T25 显示更多自动重试策略 4 + T29 唯一歌手清洗 ArtistText/解析清洗 30 + T32 adoptQueue 8 +
 # T33 预取消费/shuffle 计划/token 竞态 10；0 skip）；适配器 31 → 37（实测 37 / 0 failures；
 # +6：T25 显示更多 3 次尝试/403·429 不重试 6）；基线 1740 → 1792 / 31 → 37。
-min_tests=1792
+# M8-14（2026-12-27）四项反馈：Core 1792 → 1795（WSL 实测 1795 / 0 failures；+3：
+# T34 ArtistMoreWindow 10s 可见窗口 1 + T37 双重转义/真实夹具断言 2；0 skip）；适配器仍 37（T34 策略时长变短但用例数不变）。
+min_tests=1795

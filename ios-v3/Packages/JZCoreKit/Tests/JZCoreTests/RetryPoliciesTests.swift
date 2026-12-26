@@ -205,12 +205,29 @@ final class RetryPoliciesTests: XCTestCase {
         XCTAssertEqual(RetryPolicies.policy().maxRetries, 1)
         XCTAssertEqual(RetryPolicies.artistMoreRetries, 2)
         XCTAssertEqual(RetryPolicies.artistMorePolicy().maxRetries, 2)
-        XCTAssertEqual(TimeBudget.artistMoreRequest, .seconds(20))
-        XCTAssertEqual(TimeBudget.artistMoreAttempt, .seconds(6))
+        XCTAssertEqual(TimeBudget.artistMoreRequest, .seconds(10))
+        XCTAssertEqual(TimeBudget.artistMoreAttempt, .seconds(3))
         XCTAssertEqual(RetryPolicies.artistMoreBackoff, .milliseconds(300))
         let worst = TimeBudget.artistMoreAttempt.timeInterval * 3
             + RetryPolicies.artistMoreBackoff.timeInterval * 2
         XCTAssertLessThanOrEqual(worst, TimeBudget.artistMoreRequest.timeInterval,
-                                 "3 次尝试 + 2 次退避必须在总预算内完成")
+                                 "3 次尝试 + 2 次退避必须在 10s 恢复窗口内完成")
+    }
+
+    // MARK: - 歌手页「显示更多」失败可见窗口（T34）
+
+    func testArtistMoreWindowKeepsFailureHiddenForTenSeconds() {
+        XCTAssertEqual(ArtistMoreWindow.remaining(elapsed: .zero,
+                                                  window: TimeBudget.artistMoreRequest),
+                       .seconds(10))
+        XCTAssertEqual(ArtistMoreWindow.remaining(elapsed: .seconds(3),
+                                                  window: TimeBudget.artistMoreRequest),
+                       .seconds(7))
+        XCTAssertEqual(ArtistMoreWindow.remaining(elapsed: .seconds(10),
+                                                  window: TimeBudget.artistMoreRequest),
+                       .zero)
+        XCTAssertEqual(ArtistMoreWindow.remaining(elapsed: .seconds(12),
+                                                  window: TimeBudget.artistMoreRequest),
+                       .zero, "超过窗口立即显示，不再额外等待")
     }
 }

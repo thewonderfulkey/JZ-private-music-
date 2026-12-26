@@ -3,7 +3,7 @@ import Foundation
 /// 源返回歌手文本的唯一清洗引擎（T29）。
 ///
 /// 口径：
-/// - 文本归一：先解 `\uXXXX`（酷我常把 `&` 写成 `\u0026`，支持 UTF-16 代理对），
+/// - 文本归一：先解 `\uXXXX`（酷我常把 `&` 写成 `\u0026` 甚至多重转义 `\\u0026`，支持 UTF-16 代理对），
 ///   再解 HTML 实体 / NBSP / 零宽字符并去首尾空白；这是全项目唯一实现，
 ///   `SearchText.decodeEntities` / `DiscoverText.clean` 都委托到这里。
 /// - 原始 joined 串（酷我 `ARTIST`、酷狗 `singername`）：`split(rawJoined:)` 按
@@ -33,32 +33,35 @@ public enum ArtistText {
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// 解 `\uXXXX`（支持 UTF-16 代理对）；非法转义原样保留（全项目唯一实现）。
+    /// 解 `\uXXXX`（支持 UTF-16 代理对与多重反斜杠转义）；非法转义原样保留（全项目唯一实现）。
+    ///
+    /// 酷我常把 `&` 写成 `\\\\u0026` 这种双重/多重转义：上游解析器先折掉 JSON 一层，剩下 `\\u0026`。
+    /// 这里必须把 `uXXXX` 前面连续的任意层反斜杠都当作转义层消费掉，否则会残留一个 `\`，
+    /// 到显示层和 `/` 拼成 `\/`（看起来就是一个 V 形分隔符）。
     public static func decodeUnicodeEscapes(_ raw: String) -> String {
         let scalars = Array(raw.unicodeScalars)
         var out = String.UnicodeScalarView()
         var index = 0
         while index < scalars.count {
-            let scalar = scalars[index]
-            let isEscapeStart = scalar == "\\" && index + 5 < scalars.count && scalars[index + 1] == "u"
-            if isEscapeStart, let code = hexValue(scalars, start: index + 2, count: 4) {
-                if isHighSurrogate(code),
-                   index + 11 < scalars.count,
-                   scalars[index + 6] == "\\", scalars[index + 7] == "u",
-                   let low = hexValue(scalars, start: index + 8, count: 4),
-                   isLowSurrogate(low),
-                   let combined = Unicode.Scalar(0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)) {
-                    out.append(combined)
-                    index += 12
-                    continue
-                }
-                if let decoded = Unicode.Scalar(code) {
-                    out.append(decoded)
-                    index += 6
-                    continue
+            if scalars[index] == "\\" {
+                if let escape = escapeCode(scalars, startingAt: index) {
+                    if isHighSurrogate(escape.code),
+                       let low = escapeCode(scalars, startingAt: escape.next),
+                       isLowSurrogate(low.code),
+                       let combined = Unicode.Scalar(0x10000 + ((escape.code - 0xD800) << 10)
+                                                     + (low.code - 0xDC00)) {
+                        out.append(combined)
+                        index = low.next
+                        continue
+                    }
+                    if let decoded = Unicode.Scalar(escape.code) {
+                        out.append(decoded)
+                        index = escape.next
+                        continue
+                    }
                 }
             }
-            out.append(scalar)
+            out.append(scalars[index])
             index += 1
         }
         return String(out)
@@ -116,6 +119,16 @@ public enum ArtistText {
         return normalized.split(whereSeparator: { separators.contains($0) })
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+    }
+
+    /// 读取 `\<一层或多层反斜杠>uXXXX` 的码点与下一个扫描位置。
+    private static func escapeCode(_ scalars: [Unicode.Scalar], startingAt start: Int)
+        -> (code: UInt32, next: Int)? {
+        var cursor = start
+        while cursor < scalars.count, scalars[cursor] == "\\" { cursor += 1 }
+        guard cursor > start, cursor < scalars.count, scalars[cursor] == "u",
+              let code = hexValue(scalars, start: cursor + 1, count: 4) else { return nil }
+        return (code, cursor + 5)
     }
 
     private static func hexValue(_ scalars: [Unicode.Scalar], start: Int, count: Int) -> UInt32? {

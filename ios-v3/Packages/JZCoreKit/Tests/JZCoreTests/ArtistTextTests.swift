@@ -31,6 +31,25 @@ final class ArtistTextTests: XCTestCase {
         XCTAssertEqual(ArtistText.split(rawJoined: "A\\u0026B"), ["A", "B"])
     }
 
+    func testDecodeUnicodeEscapesConsumesNestedBackslashLayers() {
+        // 酷我真实夹具：上游 parseDictionary 折掉一层 JSON 后剩 `\\u0026`（两个反斜杠）。
+        // 旧实现只吃单层反斜杠，会残留 `\`，与显示层 `/` 拼成 `\/`（看起来是 V 形）。
+        XCTAssertEqual(ArtistText.decodeUnicodeEscapes(#"林俊杰\\u0026周杰伦"#),
+                       "林俊杰&周杰伦")
+        XCTAssertEqual(ArtistText.decodeUnicodeEscapes(#"林俊杰\\\\u0026周杰伦"#),
+                       "林俊杰&周杰伦", "四层反斜杠同样全部消费，不残留")
+        XCTAssertEqual(ArtistText.decodeUnicodeEscapes(#"A\\uD83D\\uDE00B"#), "A😀B",
+                       "多重转义的代理对仍要合并成同一个字符")
+        XCTAssertEqual(ArtistText.split(rawJoined: #"林俊杰\\u0026周杰伦"#),
+                       ["林俊杰", "周杰伦"])
+        let track = DisplayedTrack(id: TrackID(platform: "kuwo", raw: "1"), title: "t",
+                                   artists: ArtistText.split(rawJoined: #"林俊杰\\u0026周杰伦"#),
+                                   album: "", duration: 0, coverURL: nil, platform: .kuwo)
+        XCTAssertEqual(track.artistLine, "林俊杰/周杰伦")
+        XCTAssertFalse(track.artistLine.contains("\\"), "不得残留反斜杠")
+        XCTAssertFalse(track.artistLine.contains("∨"), "不得出现 V 形字符")
+    }
+
     // MARK: - sanitize
 
     func testSanitizeFoldsSlashRunsAndTrimsEdges() {

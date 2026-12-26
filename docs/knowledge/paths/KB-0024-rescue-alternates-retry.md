@@ -67,3 +67,14 @@
   - 只有 `KuwoDiscoverAdapter.artistSongs`（显示更多与首屏同一端点）传该策略与总 deadline，仍只走唯一 `RetryRunner`；`403/429/cancelled` 由 `isRetryable` 硬拒绝、绝不重试。
 - 模型层不叠加第二套重试：`ArtistDetailModel.loadMore()` 在适配器自动重试期间一直 await，`isLoadingMore` 保持 true（页尾只显示 spinner，不闪失败/重试按钮）；只有 3 次尝试都失败才 `moreFailure` 显示文案+重试兜底。
 - 闸/单测：G36 R13 更新为默认 1 次 + `artistMoreRetries = 2` + `artistMorePolicy`；R14 增加 `artistMorePolicy(attemptBudget:)`/`TimeBudget.artistMoreRequest` 锚点与红例；`RetryPoliciesTests` 4 条 + `RetryAdaptersTests` 6 条（503 两次后成功、timeout 两次后成功、429/403 只尝试 1 次、三次全失败返回失败）。
+
+## 追加（2026-12-27 · T34：10 秒恢复窗口 + 失败文案不早于窗口显示）
+
+- 现象复发：r17 截屏（林俊杰歌手页）在 187/1225 仍立即出现「刚才没取到，点重试」+ 重试；上轮真机单次只读探测确认同一端点曾回 HTTP 429「超过阈值」。用户要求 10 秒内自动重试、仍加载不出来再显示失败。
+- **10 秒是否合理**：合理。对“点一下重试能恢复”的网络抖动/首包失败，10s 既给自动恢复留时间，又不让用户长时间干等；超过 10s 再给手动重试符合“几乎肯定是真问题”的判断。
+- 有效解法（阈值与提示时机统一到 10s 窗口）：
+  - `TimeBudget.artistMoreRequest = 10s`、`artistMoreAttempt = 3s`、`artistMoreBackoff = 300ms`；仍最多 2 次自动重试（3 次尝试 ×3s + 2×300ms = 9.6s < 10s），仍只走唯一 `RetryRunner`。
+  - `ArtistDetailModel.loadMore()` 从点击起算 `failureVisibilityWindow`（默认 `TimeBudget.artistMoreRequest`）：**成功立即收尾；失败在窗口剩余时间内保持 `isLoadingMore`（页尾只显示 spinner），剩余归零且仍失败才置 `moreFailure`**。`ArtistMoreWindow.remaining(elapsed:window:)` 是唯一窗口计算。
+  - **403/429/cancelled 仍永不自动重试**（红线）：429 情况下只发一次请求，但失败文案同样须等满 10s 才显示；这是“延迟暴露失败”，不是重试，不要误报为已处理 429。若真的 429 需要在 10s 后恢复，需另立源头/冷却策略，不在本卡范围。
+- 防再犯：G36 R15/T34 锚点（`artistMoreRequest = 10`、`artistMoreAttempt = 3`、`failureVisibilityWindow`、`ArtistMoreWindow.remaining`、`sleep(for: remaining)`）；`RetryPoliciesTests.testArtistMorePolicyLeavesGlobalDefaultAtOneRetryAndFitsBudget` 与新增 `testArtistMoreWindowKeepsFailureHiddenForTenSeconds` 钉死 10s 窗口；`RetryAdaptersTests` 保持 3 次尝试 + 429/403 只 1 次。
+- 检索提示：「显示更多又立刻弹重试」「10 秒内不要显示重试」「429 为什么还转圈」「ArtistMoreWindow 是什么」→ 看本小节；不要把 429 的等待误写成自动重试。

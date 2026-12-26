@@ -102,15 +102,17 @@ final class DownloadsUITests: XCTestCase {
         let cta = emptyApp.buttons["downloads.empty.import"]
         XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
         cta.tap()
-        // 只验证「一点入口就直接弹系统选择器」；取消/关闭后的回页由真机 r16/r17 截图覆盖
+        // 只验证「一点入口就直接弹系统选择器」；取消/关闭后的回页由真机证据覆盖
         // （模拟器系统选择器的「取消」走远程视图，两次 run 实测点击后无法可靠观测回调，不作为产品判据）。
         XCTAssertTrue(systemFilePickerAppears(in: emptyApp),
                       "点空态 CTA 没有直接弹系统文件选择器")
+        XCTAssertFalse(emptyApp.buttons["import.close"].exists,
+                       "点导入入口不应先出现「导入本地音乐」中间页（T36）")
     }
 
     // MARK: - G-3/T31：非空态导入入口 = 三点菜单（直达系统文件选择器）
 
-    // 测试名被 G36 的 TEST_NAMES 钉住，保留原名；入口行为改为 sheet 自动弹系统选择器、取消自动关 sheet。
+    // 测试名被 G36 的 TEST_NAMES 钉住，保留原名；T36 行为：点入口直接弹系统选择器，不先开导入中间页。
     func testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent() {
         openDownloads()
         let more = app.buttons["downloads.more"]
@@ -128,6 +130,8 @@ final class DownloadsUITests: XCTestCase {
         // 直达系统选择器即可；取消回页由真机证据覆盖（同 testEmptyDownloadsShowsImportCallToAction）。
         XCTAssertTrue(systemFilePickerAppears(in: app),
                       "点菜单「导入本地音乐」没有直接弹系统文件选择器")
+        XCTAssertFalse(app.buttons["import.close"].exists,
+                       "点菜单「导入本地音乐」不应先出现导入中间页（T36）")
     }
 
     // MARK: - G-7：下载行回旧版右列两行（状态点+时长 / 音质·体积）+ 状态行只留「下载完成」

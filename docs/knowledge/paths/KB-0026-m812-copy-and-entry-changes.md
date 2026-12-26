@@ -55,3 +55,14 @@
 - **T30 确认删除即时关闭 + 进度**：确认弹层 `onConfirm` 先 `asksDelete = false` 再异步 `model.deleteSelected()`；`DownloadModel` 新增只读投影 `DownloadDeleteProgress(done,total,fraction)` → `deleteProgress` / `isDeleting`（同源），删除中底栏显示 `ProgressView(value:)` + 「正在删除 x/y」（标识 `downloads.deleteProgress` / `.text`），完成清选择、退出编辑、refresh 后隐藏进度；`deleteSelected` 有重入保护、ids 先快照（apply/prune 会继续裁 selection）。
 - **T31 导入直达系统选择器**：菜单「导入本地音乐」/空态 CTA → `ImportSheet(model: library, autoPick: true)`，在 `jzOnTransitionCompleted`（转场结束后）自动调用一次 `model.pickFiles()` 弹 `UIDocumentPicker`；`LocalLibraryModel.pickFiles()` 改为 `@discardableResult -> FilePickOutcome`（兼容旧调用）；取消选择自动 `onClose()` 回下载页、不写错误文案；选中后留在 sheet 显示既有进度/报告；页内「选择文件」保留用于追加选择。
 - 闸/测试：G36 R14 锚点（`autoPickIfNeeded`、`ImportSheet(model: library, autoPick: true)`、`FilePickOutcome`、`DownloadDeleteProgress`、`asksDelete = false` 先于 Task、`DownloadDeleteBar` 标识）；红例覆盖全选留回 toolbar、确认层等删除完才关、无进度投影、不自动弹选择器。
+
+## 追加（2026-12-27 · T36：导入直达系统选择器，彻底去掉 autoPick 中间页）
+
+- 老板复核：点击「导入本地音乐」后**仍然先出现导入页**，再弹系统选择器；T31 的 `autoPick` 只是自动弹，但中间页仍在，属于没修彻底。
+- 新口径（覆盖上面 T31 的 autoPick 实现，不删历史）：
+  - 下载页菜单/空态 CTA → `beginImport(library)` → `library.pickAndBeginImport()` → **直接**弹 `UIDocumentPicker`；取消留在下载页；**只有选中文件或选择器失败后才打开 `ImportSheet`**（选中 → 进度/结果；失败 → 展示 alertText）。
+  - `ImportSheet` 删掉 `autoPick`/`didAutoPick`/`jzOnTransitionCompleted`/`autoPickIfNeeded`；它已不是“点导入后的首选界面”，只是选中后的进度/结果页；页内追加选择按钮同样走 `pickAndBeginImport()`。
+  - `LocalLibraryModel` 职责拆清：`pickFiles()` 只负责弹选择器并返回 `.picked/.cancelled/.failed`（不再 await 导入）；`pickAndBeginImport()` 选中后调用 `beginImport(urls)`；`beginImport` 同步置好首帧进度后启动后台 `Task`，与 `importFiles` 共用 `prepareImport`/`finishImport` 状态机和同一个 Domain 导入引擎（不新建第二套导入实现）。
+- 防再犯：G36 R15/T36 要求 `DownloadsScreen.beginImport` + `pickAndBeginImport()` + `ImportSheet(model: library)`，禁止 `autoPick` / `jzOnTransitionCompleted` / `ImportSheet(model: library, autoPick: true)`；要求 `LocalLibraryModel` 具备 `prepareImport`/`finishImport` 与 `service.importFiles(urls)`。
+- 测试：`DownloadsUITests` 两条导入用例仍断言点入口直接出现系统选择器，并新增 `import.close` 不应先出现的断言；模拟器取消回页仍由真机证据覆盖。
+- 检索提示：「导入本地音乐又先出现导入页」「autoPick 还在吗」「导入进度在哪看」→ 看本小节；中间页的问题出在结构（先建 sheet 再弹 picker），不是再加一个定时器。

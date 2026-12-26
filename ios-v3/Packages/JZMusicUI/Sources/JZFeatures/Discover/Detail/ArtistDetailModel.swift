@@ -7,7 +7,8 @@ import JZDomain
 ///
 /// - 去重/进度只走 `DiscoverArtistPaging.appendTracks`；`added == 0` 时把 `total` 收敛为已载入条数并停止翻页；
 /// - 进度「已显示 X / Y」= 已载入 / `progressTotal`；到头显示 `DiscoverCopy.artistAllLoaded`；
-/// - 加载更多失败 → `moreFailure`（页面显示 `DiscoverCopy.artistMoreFailed` + 重试），已载入内容保留；
+/// - 加载更多失败 → 10s 恢复窗口内保持加载（瞬态由适配器自动重试），窗口结束仍失败才置 `moreFailure`
+///   （页面显示 `DiscoverCopy.artistMoreFailed` + 重试），已载入内容保留；
 /// - 下拉刷新失败且已有内容 → 保留旧内容 + 提示；无内容 → `.failed`。
 @MainActor
 @Observable
@@ -22,15 +23,19 @@ public final class ArtistDetailModel {
     public let artist: ArtistSummary
 
     private let repository: any DiscoverRepositoryProtocol
+    /// 失败文案最早可见时间：从点「显示更多」起算，默认 10s（T34）。
+    private let failureVisibilityWindow: Duration
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var loadedPage = 0
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var isLoadingFirst = false
 
-    public init(artist: ArtistSummary, repository: any DiscoverRepositoryProtocol) {
+    public init(artist: ArtistSummary, repository: any DiscoverRepositoryProtocol,
+                failureVisibilityWindow: Duration = TimeBudget.artistMoreRequest) {
         self.artist = artist
         self.repository = repository
+        self.failureVisibilityWindow = failureVisibilityWindow
     }
 
     /// 进度 / 到头用的总数：接口 total 与已载入条数取大（`added == 0` 时 total 已收敛为已载入条数）。
@@ -63,16 +68,18 @@ public final class ArtistDetailModel {
     }
 
     /// 手动「显示更多」：请求下一页并去重追加；失败时保留已载入内容，只记 `moreFailure`。
+    /// 失败文案受 10s 恢复窗口约束：从本次点击起不足窗口时保持加载，窗口结束才显示失败。
     public func loadMore() async {
         guard canShowMore else { return }
+        let startedAt = ContinuousClock().now
         let next = loadedPage + 1
         let token = generation
         isLoadingMore = true
         let outcome = await repository.loadArtistSongs(artistID: artist.id, page: next, force: false)
         guard token == generation else { return }
-        isLoadingMore = false
         switch outcome {
         case .success(let page):
+            isLoadingMore = false
             let appended = DiscoverArtistPaging.appendTracks(existing: tracks, incoming: page.items)
             tracks = appended.items
             loadedPage = next
@@ -86,6 +93,19 @@ public final class ArtistDetailModel {
             notice = nil
             phase = appended.items.isEmpty ? .empty : .ready
         case .failure(let failure):
+            let elapsed = startedAt.duration(to: ContinuousClock().now)
+            let remaining = ArtistMoreWindow.remaining(elapsed: elapsed,
+                                                       window: failureVisibilityWindow)
+            if remaining > .zero {
+                do {
+                    try await ContinuousClock().sleep(for: remaining)
+                } catch {
+                    if token == generation { isLoadingMore = false }
+                    return
+                }
+            }
+            guard token == generation else { return }
+            isLoadingMore = false
             moreFailure = failure
         }
     }

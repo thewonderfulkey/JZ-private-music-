@@ -78,6 +78,7 @@ final class Installer {
 """,
     f"{JZUI}/DesignTokens.swift": """
 enum Typography { static let discoverTitle = Font.largeTitle; static let discoverEyebrow = Font.caption }
+enum Palette { static let floatingDarkSurface = Color.black.opacity(0.97) }
 """,
     f"{FEATURES}/Discover/Home/DiscoverScreen.swift": """
 struct DiscoverScreen: View {
@@ -160,10 +161,15 @@ struct DownloadsScreen: View {
         Menu {
             Button("导入") {}.accessibilityIdentifier("downloads.import")
         } label: { Image(systemName: "ellipsis") }.accessibilityIdentifier("downloads.more")
-        ImportSheet(model: library, autoPick: true) { }
+        ImportSheet(model: library) { }
         func confirm() {
             asksDelete = false
             Task { await model.deleteSelected() }
+        }
+    }
+    func beginImport(_ library: LocalLibraryModel) {
+        Task {
+            let outcome = await library.pickAndBeginImport()
         }
     }
 }
@@ -194,22 +200,21 @@ final class DownloadModel {
 """,
     f"{FEATURES}/Download/ImportSheet.swift": """
 struct ImportSheet: View {
-    let autoPick: Bool
     var body: some View {
-        Text("选择文件").jzOnTransitionCompleted { }
-        callback(onClose)
-    }
-    func autoPickIfNeeded() async {
-        switch outcome {
-        case .cancelled: onClose()
-        default: break
-        }
+        Text("选择文件")
+        Button("追加") { Task { _ = await model.pickAndBeginImport() } }
     }
 }
 """,
     f"{FEATURES}/Download/LocalLibraryModel.swift": """
 final class LocalLibraryModel {
     func pickFiles() async -> FilePickOutcome { .cancelled }
+    func pickAndBeginImport() async -> FilePickOutcome { .cancelled }
+    func beginImport(_ urls: [URL]) {
+        Task { await service.importFiles(urls) }
+    }
+    func prepareImport(initial: ImportProgress) {}
+    func finishImport(_ report: ImportReport) async {}
 }
 """,
     f"{FEATURES}/Player/PlayerModel.swift": """
@@ -281,6 +286,15 @@ struct PlayerArtistSheet: View {
         Palette.floatingDarkSurface
         onFound(match)
         onFallbackSearch(name)
+        card.background {
+            UnevenRoundedRectangle(
+                topLeadingRadius: 24,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: 24
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
         card.accessibilityElement(children: .contain)
             .accessibilityIdentifier("player.artist.chooser.title")
             .accessibilityLabel("选择歌手")
@@ -290,6 +304,7 @@ private enum ArtistChooserMetrics {
     static let rowHeight: CGFloat = 76
     static let maxVisibleRows = 4
     static let verticalPadding: CGFloat = 16
+    static let topCornerRadius: CGFloat = 24
 }
 enum PlayerArtistResolver {
     static func resolve(name: String, repository: r) async -> ArtistSummary? {
@@ -467,11 +482,35 @@ public actor QueueStarter {
     f"{CORE}/ArtistText.swift": """
 public enum ArtistText {
     public static func decodeEntities(_ raw: String) -> String { raw }
-    public static func decodeUnicodeEscapes(_ raw: String) -> String { raw }
+    public static func decodeUnicodeEscapes(_ raw: String) -> String {
+        let escape = escapeCode(scalars, startingAt: 0)
+        return raw
+    }
+    private static func escapeCode(_ scalars: [Unicode.Scalar], startingAt start: Int)
+        -> (code: UInt32, next: Int)? { nil }
     public static func decode(_ raw: String) -> String { raw }
     public static func split(rawJoined raw: String) -> [String] { [] }
     public static func sanitize(_ raw: String) -> String { raw }
     public static func sanitizedArray(_ raw: [String]) -> [String] { raw }
+}
+""",
+    f"{CORE}/Time.swift": """
+enum TimeBudget {
+    public static let artistMoreRequest = Duration.seconds(10)
+    public static let artistMoreAttempt = Duration.seconds(3)
+}
+enum ArtistMoreWindow {
+    static func remaining(elapsed: Duration, window: Duration) -> Duration { .zero }
+}
+""",
+    f"{FEATURES}/Discover/Detail/ArtistDetailModel.swift": """
+final class ArtistDetailModel {
+    let failureVisibilityWindow: Duration
+    func loadMore() async {
+        let remaining = ArtistMoreWindow.remaining(elapsed: elapsed, window: failureVisibilityWindow)
+        try? await ContinuousClock().sleep(for: remaining)
+        moreFailure = failure
+    }
 }
 """,
     f"{DOMAIN}/Search/Parsing/SearchParsingSupport.swift": """
@@ -686,6 +725,9 @@ final class RetryAdaptersTests {
             "testTappingCurrentSongAdoptsNewQueueWithoutReloading",
             "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
             "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
+            "testArtistMoreWindowKeepsFailureHiddenForTenSeconds",
+            "testDecodeUnicodeEscapesConsumesNestedBackslashLayers",
+            "testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine",
         )
     ) + "\n",
 }
@@ -903,11 +945,25 @@ def main() -> int:
     _case("R14/T30 删除没有进度投影", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadModel.swift",
         "deleteProgress = DownloadDeleteProgress", "ignored = DownloadDeleteProgress"))
-    _case("R14/T31 导入入口不自动弹选择器", lambda r: _replace(
-        r, f"{FEATURES}/Download/ImportSheet.swift", "autoPickIfNeeded", "manualPick"))
-    _case("R14/T31 下载页导入未开 autoPick", lambda r: _replace(
+    _case("R15/T34 显示更多失败不等 10s 窗口", lambda r: _replace(
+        r, f"{FEATURES}/Discover/Detail/ArtistDetailModel.swift",
+        "ArtistMoreWindow.remaining(elapsed: elapsed, window: failureVisibilityWindow)",
+        "Duration.zero"))
+    _case("R15/T35 歌手弹层恢复底部留白", lambda r: _append(
+        r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "\nlet legacy = card.padding(.bottom, 24)\n"))
+    _case("R15/T35 歌手弹层底色回退 0.86", lambda r: _replace(
+        r, f"{JZUI}/DesignTokens.swift",
+        "floatingDarkSurface = Color.black.opacity(0.97)",
+        "floatingDarkSurface = Color.black.opacity(0.86)"))
+    _case("R15/T36 下载页回退 autoPick 中间页", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "ImportSheet(model: library, autoPick: true)", "ImportSheet(model: library)"))
+        "\nlet legacy = ImportSheet(model: library, autoPick: true) { }\n"))
+    _case("R15/T36 下载页导入不再先 pick", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "pickAndBeginImport()", "pickFiles()"))
+    _case("R15/T37 多重转义解码回退单层", lambda r: _replace(
+        r, f"{CORE}/ArtistText.swift",
+        "let escape = escapeCode(scalars, startingAt: 0)", "let escape = nil"))
     _case("R14/T32 同曲再点又走 startQueue", lambda r: _replace(
         r, f"{DOMAIN}/Playback/QueueStarter.swift",
         "if await engine.snapshot().canAdoptQueue(for: tapped) {", "if false {"))

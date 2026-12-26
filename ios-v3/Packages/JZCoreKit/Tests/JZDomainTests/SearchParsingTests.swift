@@ -147,6 +147,18 @@ final class SearchParsingTests: XCTestCase {
         XCTAssertFalse(items[0].displayedTrack.artistLine.contains("//"))
     }
 
+    func testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine() throws {
+        // 真实夹具里的酷我 ARTIST 原串含 4 层反斜杠：`林俊杰\\\\u0026周杰伦`。
+        // 旧解码残留 `\` 后显示成 `林俊杰\/周杰伦`（V 形）；必须和其他源一样显示 `/`。
+        let items = try XCTUnwrap(try? KuwoSearchParser.parse(try fixture("kuwo_search")).get())
+        let item = try XCTUnwrap(items.first { $0.artists.contains("林俊杰") && $0.artists.contains("周杰伦") },
+                                 "夹具里应有酷我双歌手样本")
+        XCTAssertEqual(item.artists, ["林俊杰", "周杰伦"])
+        XCTAssertEqual(item.displayedTrack.artistLine, "林俊杰/周杰伦")
+        XCTAssertFalse(item.displayedTrack.artistLine.contains("\\"))
+        XCTAssertFalse(item.displayedTrack.artistLine.contains("∨"))
+    }
+
     func testKugouSearchCleansDoubleSlashAndKeepsAmpersandSplittingForJoinedField() throws {
         let body = Data("""
         {"status":1,"data":{"info":[{"songname":"歌","hash":"h1","singername":"A//B & C","album_name":"","duration":100}]}}

@@ -41,9 +41,12 @@ public final class LocalLibraryModel {
     @ObservationIgnored private var started = false
     /// 一次导入从开始到服务层返回（取消后仍可能在收尾）：防止取消瞬间又发起第二批。
     @ObservationIgnored private var isRunning = false
+    /// 系统选择器在屏幕上期间不再发起第二次选择（取消/失败回调由服务层恢复）。
+    @ObservationIgnored private var isPicking = false
     @ObservationIgnored private var cancelRequested = false
     @ObservationIgnored private var importListener: Task<Void, Never>?
     @ObservationIgnored private var writebackListener: Task<Void, Never>?
+    @ObservationIgnored private var importTask: Task<Void, Never>?
 
     public init(service: any LocalLibraryServing) {
         self.service = service
@@ -76,22 +79,22 @@ public final class LocalLibraryModel {
     // MARK: - 导入
 
     /// 系统多选文件选择器（唯一导入入口）：由 Platform 的 UIKit `[.audio, .item]` + `asCopy: true` 适配器呈现。
-    /// 取消不报错；失败给 `LocalImportCopy` 文案；选中后立即把多个 URL 交给导入引擎
-    /// （全部先暂存复制再解析，一次处理全部，不截断）。
-    /// 返回选择器结果：调用方据此区分「取消」和「已选/失败」，导入进度仍由回调期间的模型状态驱动。
+    /// 取消不报错；失败给 `LocalImportCopy` 文案；选中只返回 `.picked(urls)`，**本方法不等待导入**。
+    /// 需要「选中即导入」的调用方用 `pickAndBeginImport()`；下载页直接入口用后者，
+    /// 避免先出现导入中间页再弹系统选择器（T36）。
     @discardableResult
     public func pickFiles() async -> FilePickOutcome {
-        guard !isRunning else {
+        guard !isRunning, !isPicking else {
             alertText = LocalImportCopy.busyMessage
             return .failed(.unknown("import-busy"))
         }
+        isPicking = true
+        defer { isPicking = false }
         alertText = nil
         let outcome = await service.pickFiles()
         switch outcome {
         case .picked(let urls):
-            guard !urls.isEmpty else { return outcome }
             selectedFileCount = urls.count
-            await importFiles(urls)
         case .cancelled:
             break
         case .failed(let failure):
@@ -100,7 +103,34 @@ public final class LocalLibraryModel {
         return outcome
     }
 
-    /// 选中的文件 URL 导入（全部先抢进 staging 再解析，一次处理全部）。
+    /// 系统选择器 → 选中后立刻在后台开始导入并返回（不等待导入完成）。
+    /// 下载页用：点入口就直达选择器；`.picked` 后由页面打开进度/结果页，状态由本模型驱动。
+    @discardableResult
+    public func pickAndBeginImport() async -> FilePickOutcome {
+        let outcome = await pickFiles()
+        if case .picked(let urls) = outcome, !urls.isEmpty {
+            beginImport(urls)
+        }
+        return outcome
+    }
+
+    /// 后台启动一次导入：与 `importFiles(_:)` 共用同一套状态准备/收尾与同一个导入引擎（不另造第二套）。
+    /// 同步置好「导入中」首帧，调用方可以立刻打开进度/结果页观察实时进度。
+    public func beginImport(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        guard !isRunning else {
+            alertText = LocalImportCopy.busyMessage
+            return
+        }
+        prepareImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count))
+        importTask = Task { [weak self] in
+            guard let self else { return }
+            let report = await self.service.importFiles(urls)
+            await self.finishImport(report)
+        }
+    }
+
+    /// 选中的文件 URL 导入（全部先抢进 staging 再解析，一次处理全部）；等待导入完成的调用方用。
     public func importFiles(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
         await runImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count)) {
@@ -120,17 +150,26 @@ public final class LocalLibraryModel {
             alertText = LocalImportCopy.busyMessage
             return
         }
+        prepareImport(initial: initial)
+        let report = await operation()
+        await finishImport(report)
+    }
+
+    private func prepareImport(initial: ImportProgress) {
         cancelRequested = false
         isRunning = true
         isImporting = true
         lastImportReport = nil
         alertText = nil
         importProgress = initial
-        let report = await operation()
+    }
+
+    private func finishImport(_ report: ImportReport) async {
         lastImportReport = report
         isImporting = false
         isRunning = false
         cancelRequested = false
+        importTask = nil
         await refreshCompletion()
     }
 

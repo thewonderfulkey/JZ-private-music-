@@ -6,6 +6,7 @@ import JZUI
 /// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（按歌名/歌手/专辑筛选）+
 /// List 首行页头（96 头图 / 摘要 / 播放全部·随机，随列表滚走）+ 三组列表 + 行 + 空态 + 编辑删除栏；
 /// 导入/写回在导航栏菜单，编辑在右上；保存位置只在设置页展示（2026-12-26 老板口径）。
+/// 导入：点击入口直接弹系统选择器，选完才出现进度/结果页（T36 口径）。
 @MainActor
 public struct DownloadsScreen: View {
     private let model: DownloadModel
@@ -105,7 +106,7 @@ public struct DownloadsScreen: View {
         .jzToast(locator.toast)
         .sheet(isPresented: $showsImport) {
             if let library {
-                ImportSheet(model: library, autoPick: true) {
+                ImportSheet(model: library) {
                     showsImport = false
                 }
             }
@@ -135,12 +136,28 @@ extension DownloadsScreen {
         DownloadSearchRow(model: model, focus: $searchFocused)
     }
 
+    /// 下载页导入入口（菜单 / 空态 CTA 共用，T36）：点一下直接弹系统文件选择器，**不先打开导入中间页**；
+    /// 选完文件后由模型在后台开始导入，再打开进度/结果页；取消则留在下载页，失败由结果页展示 alertText。
+    private func beginImport(_ library: LocalLibraryModel) {
+        Task {
+            let outcome = await library.pickAndBeginImport()
+            switch outcome {
+            case .picked(let urls) where !urls.isEmpty:
+                showsImport = true
+            case .failed:
+                showsImport = true
+            case .picked, .cancelled:
+                break
+            }
+        }
+    }
+
     /// 左上「导入与整理」菜单：导入本地文件 / 写回所选（未选中时只有导入）。
     /// 存储自检与补全进度从下载页菜单移除（自动补全以歌曲为单位，左滑「歌曲信息」里可处理）。
     private func moreMenu(_ library: LocalLibraryModel) -> some View {
         Menu {
             Button {
-                showsImport = true
+                beginImport(library)
             } label: {
                 Label(LocalImportCopy.importsMenuTitle, systemImage: "square.and.arrow.down")
             }
@@ -350,9 +367,9 @@ extension DownloadsScreen {
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, Spacing.xl)
-            if library != nil {
+            if let library {
                 Button {
-                    showsImport = true
+                    beginImport(library)
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "square.and.arrow.down")

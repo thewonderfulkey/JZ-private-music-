@@ -4,24 +4,21 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 导入本地音乐（FR-LIB-001；多选文件导入）：
-/// - 唯一入口「选择文件导入」：UIKit `UIDocumentPicker(forOpeningContentTypes: [.audio, .item], asCopy: true)`
-///   由 Platform 的 `FilePicking` 呈现（本视图不用 SwiftUI `.fileImporter`）；
+/// 导入本地音乐进度/结果页（FR-LIB-001；多选文件导入）：
+/// - 系统选择器仍是唯一入口：UIKit `UIDocumentPicker(forOpeningContentTypes: [.audio, .item], asCopy: true)`
+///   由 Platform 的 `FilePicking` 呈现（本视图不用 SwiftUI `.fileImporter`）；下载页入口直接弹它，选中后才打开本页；
 ///   选中后立即交给导入引擎，一次处理选中的全部文件、不截断；
 /// - 系统返回的 Inbox/tmp 副本一律先复制进 staging 再解析；歌名/歌手/专辑/封面/歌词/时长由现有读标引擎识别；
 /// - 进度按首更新（取回 / 导入两阶段）；报告置顶分组（真因 + 下一步）；取消不报错且有明确状态；
-/// - `autoPick`：下载页入口已代替用户点过「导入本地音乐」，转场完成后自动弹一次系统选择器；
-///   取消选择直接收起 sheet 回下载页，选中后留在本页显示进度/结果，页内「选择文件」继续用于追加选择。
+/// - 本页只负责「选中文件之后的进度/结果」（T36）：下载页入口先直接弹系统选择器，选中后才打开本页；
+///   本页不再自带自动弹选择器的中间态；页内「选择文件」继续用于追加选择。
 @MainActor
 public struct ImportSheet: View {
     private let model: LocalLibraryModel
-    private let autoPick: Bool
     private let onClose: () -> Void
-    @State private var didAutoPick = false
 
-    public init(model: LocalLibraryModel, autoPick: Bool = false, onClose: @escaping () -> Void) {
+    public init(model: LocalLibraryModel, onClose: @escaping () -> Void) {
         self.model = model
-        self.autoPick = autoPick
         self.onClose = onClose
     }
 
@@ -51,28 +48,9 @@ public struct ImportSheet: View {
         .task {
             await model.start()
         }
-        .jzOnTransitionCompleted {
-            guard autoPick else { return }
-            Task { await autoPickIfNeeded() }
-        }
     }
 
-    private func autoPickIfNeeded() async {
-        guard autoPick, !didAutoPick else { return }
-        didAutoPick = true
-        await model.start()
-        let outcome = await model.pickFiles()
-        switch outcome {
-        case .cancelled:
-            onClose()
-        case .picked(let urls) where urls.isEmpty:
-            onClose()
-        case .picked, .failed:
-            break
-        }
-    }
-
-    // MARK: - 选择文件导入（唯一入口）
+    // MARK: - 追加选择文件（同样是唯一系统选择器入口）
 
     private var fileSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -84,7 +62,7 @@ public struct ImportSheet: View {
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
             Button {
-                Task { _ = await model.pickFiles() }
+                Task { _ = await model.pickAndBeginImport() }
             } label: {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "doc.badge.plus")

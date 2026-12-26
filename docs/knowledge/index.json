@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "entries": [
     {
       "id": "KB-0001",
@@ -268,18 +268,25 @@
         "判断权",
         "否定权",
         "流程位置",
-        "KB 无新增"
+        "KB 无新增",
+        "每轮固定判定门",
+        "KB 本轮",
+        "规则迭代",
+        "判定标准",
+        "未更新也要说明原因",
+        "README 0f"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
       "created": "2026-12-25",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "links": [
         "gate:G37",
         "doc:docs/knowledge/README.md",
         "doc:docs/dev/HANDOFF-TEMPLATE.md",
         "file:AGENTS.md",
-        "file:docs/knowledge/README.md"
+        "file:docs/knowledge/README.md",
+        "doc:docs/dev/v3-M8-14-plan.md"
       ]
     },
     {
@@ -977,19 +984,27 @@
         "自动重试",
         "花海",
         "补源",
-        "重试后可以"
+        "重试后可以",
+        "10 秒",
+        "10s 恢复窗口",
+        "失败可见窗口",
+        "ArtistMoreWindow",
+        "恢复窗口",
+        "失败晚显示",
+        "429 只延迟不重试"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0024-rescue-alternates-retry.md",
       "created": "2026-12-26",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "links": [
         "gate:G36",
         "doc:docs/dev/v3-M8-12-plan.md",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RetryPolicies.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
-        "evidence:evidence/v3-M8-12"
+        "evidence:evidence/v3-M8-12",
+        "doc:docs/dev/v3-M8-14-plan.md"
       ]
     },
     {
@@ -1084,19 +1099,25 @@
         "正在加载音源",
         "综合 歌名 歌手 专辑",
         "补全进度",
-        "进度条下面小字"
+        "进度条下面小字",
+        "pickAndBeginImport",
+        "beginImport",
+        "直达系统选择器",
+        "无中间页",
+        "autoPick 已移除"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
       "created": "2026-12-26",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "links": [
         "gate:G36",
         "gate:G33",
         "doc:docs/dev/v3-M8-12-plan.md",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchHeader.swift",
-        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift"
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+        "doc:docs/dev/v3-M8-14-plan.md"
       ]
     },
     {
@@ -1161,12 +1182,18 @@
         "artistChooserCard",
         "76pt",
         "旧版交互",
-        "重构丢失"
+        "重构丢失",
+        "贴底",
+        "不透明度",
+        "floatingDarkSurface",
+        "safe area",
+        "歌手选择弹层贴底",
+        "0.97"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0028-legacy-interaction-migration-t32-t26-t27.md",
       "created": "2026-12-26",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "links": [
         "gate:G36",
         "doc:docs/dev/v3-M8-13-plan.md",
@@ -1174,7 +1201,8 @@
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/QueueStarter.swift",
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/QueueSheet.swift",
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift",
-        "kb:KB-0018"
+        "kb:KB-0018",
+        "doc:docs/dev/v3-M8-14-plan.md"
       ]
     },
     {
@@ -1200,19 +1228,26 @@
         "sanitizedArray",
         "split(rawJoined:)",
         "清洗",
-        "源返回结果"
+        "源返回结果",
+        "V 形符号",
+        "反斜杠",
+        "双重转义",
+        "nested backslash",
+        "escapeCode",
+        "林俊杰/周杰伦"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0029-artist-text-clean-single-source.md",
       "created": "2026-12-26",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "links": [
         "gate:G36",
         "doc:docs/dev/v3-M8-13-plan.md",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/ArtistText.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/Parsing/SearchParsingSupport.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/Parsing/DiscoverParsingSupport.swift",
-        "kb:KB-0008"
+        "kb:KB-0008",
+        "doc:docs/dev/v3-M8-14-plan.md"
       ]
     }
   ]

@@ -32,11 +32,12 @@
 - 真机：证据路径 + 关键断言
 - 独立裁判：PASS/条件/未做
 
-## 5b 本轮 KB（知识库本体，必填；规则见 `AGENTS.md` §0-C 与 `docs/knowledge/README.md`）
+## 5b 本轮 KB（知识库本体，必填；规则见 `AGENTS.md` §0-C 与 `docs/knowledge/README.md` §0f）
 - 开工前已查：`python tools/dev/kb.py search <本轮关键词>` → 命中的路径卡（KB-XXXX）与影响。
-- 本轮新增/更新：KB-XXXX <一句话>（卡片：`docs/knowledge/paths/...`）；若本轮确实没有新根因/口径/修法，写「KB 无新增（原因）」；若现有卡已覆盖写「复用 KB-XXXX」。触发/免更新清单见 `AGENTS.md` §0-C 与 `docs/knowledge/README.md` §0b–§0c（执行 Agent 有判断权与否定权，但不得沉默跳过）。
+- 每轮固定判定门（二选一，必须原样写结论）：`KB 本轮：已更新 KB-XXXX（原因）` 或 `KB 本轮：未更新（原因；引用 §0c 第 N 条 / 复用 KB-XXXX 已覆盖，并明说未更新）`；不允许沉默跳过（触发/免更新清单见 README §0b–§0c，执行 Agent 有判断权，老板可推翻并触发规则迭代）。
+- 更新明细：KB-XXXX <一句话>（卡片：`docs/knowledge/paths/...`）；若未更新，说明满足哪条免更新理由 / 复用哪张卡。
 - 校验：`python tools/dev/kb.py check` 通过（G37 闸）；`index.json` 已登记。
-- 旧卡被推翻：旧卡 id → 新卡 id / superseded 说明（不删历史）。
+- 旧卡被推翻：旧卡 id → 新卡 id / superseded 说明（不删历史）；老板推翻“未更新”时，按 README §0f 补卡并更新 KB-0007 规则迭代记录。
 
 ## 6 允许改 / 未动文件 / 风险
 - 允许改：…；未动：…
