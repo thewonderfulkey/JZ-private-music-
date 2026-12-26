@@ -35,7 +35,7 @@
 ## 2 本地 / CI / 包
 
 - 本地 `verify.sh --logic-only`：Core **1740 tests / 0 failures**（基线 1723→1740）、适配器 **31 / 0**（基线 14→31）+ 假绿自检；日志 `local/core-tests.log`、`local/adapter-tests.log`。缓存键 v2 修复后 Core 重跑 1740/0（记录于 plan；`local/core-tests.log` 为修复前版本，两版测试数相同）。
-- 本地 `verify.sh --gates-only`：**33 闸 + 33 考 66/66** + pbxproj（140 对象 3 target）+ 旧线冻结；`local/local-gates-final.log` 是 KB/文档更新后的重跑（139.5s），首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）。
+- 本地 `verify.sh --gates-only`：**33 闸 + 33 考 66/66** + pbxproj（140 对象 3 target）+ 旧线冻结；`local/local-gates-final.log` 记录了重跑 66/66（139.5s）；此前首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）。最终代码判据以 CI #38 的 gates 66/66 为准。
 - 知识库：`kb.py check` **26 张路径卡通过**（新增 KB-0023/0024/0025/0026，更新 KB-0005/0007）；日志 `local/kb-check.log`。
 - 知识库流程（老板 2026-12-26 授权，见 §1.7）：`AGENTS.md` §0-C、`docs/knowledge/README.md` §0b–§0e、`KB-0007`、skill `private-music-dev-loop` §0-C、`HANDOFF-TEMPLATE` §5b。本轮触发判定：① 新根因（网易详情 tracks 截断/旧缓存 v1 复用；补源 alternates/前 3 候选/瞬态重试缺失）② 口径变更（T16/T20/T22/T23/T24）③ 结构约束（唯一 RetryRunner、缓存键 v2、G36 R13）→ 写 KB-0023/0024/0025/0026；KB-0005 追加删入口口径；KB-0007 追加流程条款。免更新判定：纯 CI/证据/版本/文档提交（`35d0eb33`/`3840db66`/`fdddbb8f` 无新知识）不写新卡。
 - CI verify-fast：

@@ -1,7 +1,7 @@
-# HANDOFF · 2.5.9 (12) · M8-12（2026-12-26 18:15，最终交付候选 r15 / 82913a46，待裁判 PASS + 发群收尾）
+# HANDOFF · 2.5.9 (12) · M8-12（2026-12-26，最终交付候选 r15 / 82913a46，待裁判 PASS + 发群收尾）
 
 ## 0 一句话状态
-本轮目标：修复老板 2026-12-26 对 2.5.8 (11) r13 的 12 项真机反馈（T13–T24）。完成度：**T13–T24 全部完成并验证**；本地 Core 1740/0、适配器 31/0、33 闸 + 33 考 66/66、KB 26 张；CI verify-fast #38（head `fdddbb8f`）绿、UI targeted #35（head `3840db66`，6 类 47 条）47/0 `TEST SUCCEEDED`、IPA #15（head `82913a46`）成功 → **最终包 r15**（2.5.9 (12)，6,797,131 B，sha256 `02906724…`，audit 16/16）；r14（`3d5cdc0d`）已真机定向复验 T13–T24，T21 暴露当日旧缓存 v1 → 缓存键 v2（`82913a46`）→ r15 真机首次 20/20 复验通过；独立裁判第一轮 FAIL（manifest README 指纹过期）、第二轮 FAIL（HANDOFF 未终态 + manifest files 重复）→ 已修复并重生成 manifest，待第三轮复核；复核 PASS 后写 `judge/verdict.json`、重生成 manifest（judge 字段）、提交 docs、发最终包 r15 到 IPA 群、更新台账 done 并补完 goal。手机 USB 在线（iPhone15,4 / iOS 27.2.1，装最终包 r15）。本会话 goal `goal-3fcdd333-7afa-46d3-8c58-3e9336ac6e2f` active。
+本轮目标：修复老板 2026-12-26 对 2.5.8 (11) r13 的 12 项真机反馈（T13–T24）。完成度：**T13–T24 全部完成并验证**；本地 Core 1740/0、适配器 31/0、33 闸 + 33 考 66/66、KB 26 张；CI verify-fast #38（head `fdddbb8f`）绿、UI targeted #35（head `3840db66`，6 类 47 条）47/0 `TEST SUCCEEDED`、IPA #15（head `82913a46`）成功 → **最终包 r15**（2.5.9 (12)，6,797,131 B，sha256 `02906724…`，audit 16/16）；r14（`3d5cdc0d`）已真机定向复验 T13–T24，T21 暴露当日旧缓存 v1 → 缓存键 v2（`82913a46`）→ r15 真机首次 20/20 复验通过；独立裁判第一/二/三轮 FAIL 均为文档/证据自洽问题（manifest 指纹、files 重复与自述、HANDOFF 头部仍写旧 HEAD/未提交）→ 已逐条修复并重生成 manifest，第四轮复核中；复核 PASS 后写 `judge/verdict.json`、重生成 manifest（judge 字段）、提交 docs、发最终包 r15 到 IPA 群、更新台账 done 并补完 goal。手机 USB 在线（iPhone15,4 / iOS 27.2.1，装最终包 r15）。本会话 goal `goal-3fcdd333-7afa-46d3-8c58-3e9336ac6e2f` active。
 
 ## 1 本轮目标与非目标
 - 12 条反馈见 `docs/requirements/2026-12-26-最新包12项反馈.md` / `docs/dev/v3-M8-12-plan.md`（T13–T24）。
@@ -23,22 +23,21 @@
 - [完成] T1–T12 历史轮次（v3-M8-11）已交付 r13。
 
 ## 3 剩余收尾（新会话先做）
-1. 第三轮独立裁判复核（当前工作区已修第二轮 2 项 MUST_FIX：HANDOFF 终态、manifest files 去重与 criteria 耗时口径）。PASS 后把判决写入 `evidence/v3-M8-12/judge/verdict.json` + `judge-m8-12.md`，重生成 manifest（含 judge 字段与 judge_history 三轮记录）。
+1. 独立裁判复核（当前为第四轮；工作区已修第三轮 MUST_FIX：HANDOFF 改为不写自身 HEAD 的稳定基线表述、校正耗时/文件数口径、补第三轮记录）。PASS 后把判决写入 `evidence/v3-M8-12/judge/verdict.json` + `judge-m8-12.md`，重生成 manifest（含 judge 字段与 judge_history 三轮记录）。
 2. 提交最后 docs/evidence/manifest（只 add 明确文件），push `fix/m811`；如需最终 CI 身份可再做 docs-only（产品树 `ios-v3/App|Packages|Widget` 自 `82913a46` 起零差异）。
 3. 发最终包 r15 到飞书 IPA 群：`python tools/notify/lark.py --title "v2.5.9 (12) 已出包" --file evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa --name "JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa"`；把 `handoff_tasks` T13–T24 全部标 done（带验证+证据 note）；`handoff_library` 更新卡片；`update_goal` 标 complete。
 4. 不得把中间包 r14 当最终包；不得忘记 r15 已装真机并复验 T21。
 
 ## 4 当前分支 / worktree / 版本
-- 分支 `fix/m811`；HEAD `d754c3a4`（+ 工作区未提交：HANDOFF 终态、manifest 重生成、`judge/verdict-round2.json`、`judge-m8-12-round2.md`、builder 去重修复）；已推送 origin。
-- 提交史：`3d5cdc0d` 首个产品提交（8 项交互 + 重试 + 网易全量）→ `82913a46` 缓存键 v2 + KB 流程（**最终 app 代码**）→ `35d0eb33` docs-only 补 KB-0026 → `3840db66` UITests-only 修两条测试脚本 → `fdddbb8f` docs/evidence 基线（docs_evidence_commit）→ `d754c3a4` 裁判第一轮修复 + manifest。
+- 分支 `fix/m811`；HEAD 以 `git log -1` 为准（本 HANDOFF 只写稳定基线，不写会随收尾提交变化的自身 HEAD）。提交史：`3d5cdc0d` 首个产品提交（T13–T24 实现 + 重试 + 网易全量）→ `82913a46` 缓存键 v2 + KB 流程（**最终 app 代码，冻结**）→ `35d0eb33` docs-only 补 KB-0026 → `3840db66` UITests-only 修两条测试脚本 → `fdddbb8f` docs/evidence 基线（`docs_evidence_commit`）→ 之后的收尾提交全部为 docs/evidence/judge 文件（不改 `ios-v3/App|Packages|Widget`；`ios-v3/UITests` 仅 `3840db66` 改过）。最终提交后 tracked 工作区应为干净（`git status --short -- ios-v3` 为空）；本轮无关的既有未跟踪文件不要 add。
 - 版本：`2.5.9 / 12`；最终包 r15：`evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa`（6,797,131 B，sha256 `02906724b16babe115ffd6a58b5d4e2c9ec629cf58b3ec317efc85bdf4af1a37`；主二进制 `a196f5cc85b46583d0a18df0510d65c682680bdf420ac3636e0a81326a8a2e95`，22,565,496 B；本地 audit 16/16；CI IPA #15 run `51912965485`）；r14 中间候选：`JZ-Music-v2.5.9-3d5cdc0-r14-ios-unsigned.ipa`（6,796,879 B，sha256 `19238faa…`，主二进制 `3dc523fb…`，audit 16/16；不冒充最终）。
 - 手机：USB 在线 iPhone15,4 / iOS 27.2.1（UDID `00008120-0014286E36C2601E`），装 **r15**；全能签 `http://192.168.2.246:8080`（安装前需在手机「全能签→设置→无线传输」重新打开开关）。
 
 ## 5 已验证据 / 判据
 - 本地：`verify.sh --logic-only` → Core **1740/0**（基线 1740，含缓存键 v2 后重跑 1740/0）、适配器 **31/0**（基线 31）+ 假绿自检；`verify.sh --gates-only` → **33 闸 + 33 考 66/66**（final 日志 139.5s；首次全量 355.1s）+ pbxproj + 旧线冻结；`kb.py check` 26 张通过。日志在 `evidence/v3-M8-12/local/`。
 - CI：verify-fast #38（run `51930477016`，head `fdddbb8f`，docs/evidence；产品/测试树与 `3840db66` 相同）success（gates 66、logic 1740/0、adapters 31/0）；#37（run `51913512349`，head `35d0eb33`）success；#36（head `82913a46`）failure 仅 G37（KB-0026 卡片文件漏提交，docs-only 补交后 #37/#38 全绿）；UI targeted #35（run `51921501732`，head `3840db66`，6 类 47 条）**47 tests / 0 failures / TEST SUCCEEDED**；#34（run `51912959324`，head `82913a46`）45/2（两处测试脚本问题：工具栏 Menu 直接 tap 触发 kAXErrorCannotComplete；Settings 旧断言要求含 MB → 由 test-only `3840db66` 修复，app 二进制不变）；#33 被并发组取消（历史）；IPA #15（run `51912965485`，head `82913a46`）success；IPA #14（head `3d5cdc0d`）success（r14 中间候选）；verify-fast #35（head `3d5cdc0d`）success。
-- 真机：r14（`3d5cdc0d`）装真机定向复验 T13–T24（`evidence/v3-M8-12/device/r14/README.md` + 37 文件）；T21 旧缓存问题闭环后 r15（`82913a46`）装真机首次 20/20（`device/r15/README.md` + 截图）。两个 install.log 均 `Installation succeed`。录屏（phone_driver RTP→mp4）一律 2.00s 不可计秒，计时用墙钟截图（600ms）。
-- 独立裁判：第一轮 `judge/verdict-round1.json`（FAIL：README 指纹过期）→ 修复；第二轮 `judge/verdict-round2.json`（FAIL：HANDOFF 未终态、manifest files 重复）→ 修复中（本 HANDOFF + builder 去重 + manifest 重生成）；第三轮待复核。`judge/verdict.json` 尚未写（等第三轮 PASS）。
+- 真机：r14（`3d5cdc0d`）装真机定向复验 T13–T24（`evidence/v3-M8-12/device/r14/README.md` + 截图/录屏/分析）；T21 旧缓存问题闭环后 r15（`82913a46`）装真机首次 20/20（`device/r15/README.md` + 截图）。两个 install.log 均 `Installation succeed`。录屏（phone_driver RTP→mp4）一律 2.00s 不可计秒，计时用墙钟截图（600ms）。
+- 独立裁判：第一轮 `judge/verdict-round1.json`（FAIL：manifest README 指纹过期）→ 已修；第二轮 `judge/verdict-round2.json`（FAIL：HANDOFF 未终态、manifest files 重复）→ manifest 去重已闭合、HANDOFF 已重写；第三轮 `judge/verdict-round3.json`（FAIL：HANDOFF §4/§5 仍写旧 HEAD 与“修复中”）→ 已改为不写自身 HEAD 的稳定基线表述并重生成 manifest；第四轮复核中。`judge/verdict.json` 在第四轮 PASS 后写入，届时重生成 manifest（judge 字段）并提交。
 - 证据基线：`evidence/v3-M8-12/README.md`、`manifest.json`、`ci/`、`local/`、`ipa/`、`device/`、`repro/`、`judge/`、`scripts/`。
 
 ## 5b 本轮 KB（知识库本体）

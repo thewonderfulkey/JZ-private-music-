@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "must_fix": [
+    "docs/dev/HANDOFF.md 终态仍未同步（第二轮 MUST_FIX ① 未闭合）：§4 仍写 HEAD `d754c3a4` + 工作区未提交（实际 HEAD `33f8416a`，已提交/推送且 tracked worktree 干净；提交史也未列 `33f8416a`），§5 仍写第二轮「修复中」。请改为 `33f8416a` 终态（如实注明第二轮已修复及当前复核状态），并重生成 manifest；manifest `judge_history[1].fixed` 所称「HANDOFF 重写为终态」须与实际一致。"
+  ],
+  "notes": "独立只读复核；未联网、未跑 iOS/UI、未操作手机；未以源码实现细节作为通过依据。第一轮 README 指纹已闭合；第二轮 manifest 去重已闭合：files 215/215 唯一、0 空 hash、215/215 bytes/sha256 与磁盘一致（README 15,562 B / 992304f0…、HANDOFF 13,991 B / 41c23352…、r15 IPA 6,797,131 B / 02906724… 等），criteria 14/14 ok 且 evidence 全部存在，deleted_product_files 单列且磁盘已删；judge_history 含两轮 FAIL；judge 仍 pending 符合约定。KB 26 张；本地 core 1740/0（含 after-cache-v2）、adapters 31/0、gates 66/66（final 139.5s；首次 355.1s 已注明）；CI #38/#37 success、UI #35 47/0 TEST SUCCEEDED、#34 45/2 历史、IPA #15 success；r15 audit 16/16；真机 r14/r15 安装日志与 r15 首次 20/20 截图已核对。仍 FAIL 仅因 HANDOFF §4/§5 未终态（manifest judge_history 自述随之不实）。",
+  "reviewer": "independent-subagent",
+  "at": "2026-12-26T18:07:21+08:00"
+}

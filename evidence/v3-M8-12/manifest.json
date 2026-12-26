@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-12",
-  "generated_at": "2026-12-26T10:04:51+00:00",
+  "generated_at": "2026-12-26T10:08:49+00:00",
   "branch": "fix/m811",
   "version": "2.5.9 (12)",
   "base_commit": "dfdab2ef",
@@ -549,8 +549,8 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 13991,
-      "sha256": "41c233520237dc5e90823eb34ddb46246b0f6271ca802f2b462bc375e4d06115"
+      "bytes": 14467,
+      "sha256": "66fbe6d4a90349de019d45f8a2d5f13537e61dbdf9bda5c6b395fa078ed6408d"
     },
     {
       "path": "docs/dev/v3-M8-12-plan.md",
@@ -604,8 +604,8 @@
     },
     {
       "path": "evidence/v3-M8-12/README.md",
-      "bytes": 15562,
-      "sha256": "992304f05aab5e83e8bdb84e78d2e23682a90bf3040b36df97d32ca00f821b40"
+      "bytes": 15612,
+      "sha256": "dc7bff9f78d3bfbb7dba443446fc29328f83c157f27c9a09d2814af356d01aa4"
     },
     {
       "path": "evidence/v3-M8-12/ci/ipa--ipa（未签名壳包_+_版本_嵌入闸）.txt",
@@ -1103,6 +1103,11 @@
       "sha256": "be916224263fabcba2f50ddfcccecfcf5935f9fdfea9dad66074e8c5066d886b"
     },
     {
+      "path": "evidence/v3-M8-12/judge/judge-m8-12-round3.md",
+      "bytes": 3061,
+      "sha256": "9b7755c4e222e87cee6bdf2867002f146286898d2b69e17f019885992a637b2d"
+    },
+    {
       "path": "evidence/v3-M8-12/judge/verdict-round1.json",
       "bytes": 1182,
       "sha256": "3a517a18ef44fd4e2cbb7697a6c8b2e32b553efdbc1e5f81e5e68eda85248b0d"
@@ -1111,6 +1116,11 @@
       "path": "evidence/v3-M8-12/judge/verdict-round2.json",
       "bytes": 2503,
       "sha256": "5384ac067fd163b67844935c4c00b8c4d69a2ffec2c5613ac86dd0794955e642"
+    },
+    {
+      "path": "evidence/v3-M8-12/judge/verdict-round3.json",
+      "bytes": 1530,
+      "sha256": "ee4fbe20e78123c8f1a4b6a771dc557f0c44993b652ce5b1007e974cdaf0e210"
     },
     {
       "path": "evidence/v3-M8-12/local/adapter-tests.log",
