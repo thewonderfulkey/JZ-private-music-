@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-14",
-  "generated_at": "2026-12-26T22:00:39+00:00",
+  "generated_at": "2026-12-26T22:04:30+00:00",
   "branch": "fix/m811",
   "version": "2.5.11 (14)",
   "base_commit": "b8d1bc5a",
@@ -27,10 +27,10 @@
     "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift"
   ],
   "head": {
-    "short": "93c1c923",
-    "full": "93c1c9235e87c5206fe50030a2a6aa91c7894ffd",
-    "time": "2026-12-27T05:53:23+08:00",
-    "subject": "docs(v3-M8-14): 证据包 + r22 真机/CI（UI #42 24/0、verify #46、IPA #22）+ manifest（裁判前）"
+    "short": "2a3b5c33",
+    "full": "2a3b5c33f413fd7786177d03d35725b9fec7549f",
+    "time": "2026-12-27T06:00:43+08:00",
+    "subject": "docs(v3-M8-14): 裁判第一轮 3 项 MUST_FIX 修复（安装时间/夹具反斜杠/T39 RUN）+ 第 1 轮判决落盘"
   },
   "product_tree_same_since_final_product": true,
   "baseline": {
@@ -527,30 +527,29 @@
       "id": "product-tree-frozen",
       "ok": true,
       "pending": false,
-      "detail": "最终产品代码 52782929（r22）；`git diff 52782929..HEAD -- ios-v3/App ios-v3/Packages ios-v3/Widget ios-v3/UITests ios` 为空=True；HEAD=93c1c923（之后仅 docs/evidence 提交）",
+      "detail": "最终产品代码 52782929（r22）；`git diff 52782929..HEAD -- ios-v3/App ios-v3/Packages ios-v3/Widget ios-v3/UITests ios` 为空=True；HEAD=2a3b5c33（之后仅 docs/evidence 提交）",
       "evidence": [
         "ios-v3/App/Version.xcconfig"
       ]
     },
     {
       "id": "independent-judge",
-      "ok": false,
-      "pending": true,
-      "detail": "pending：独立裁判 verdict 未落盘",
-      "evidence": []
+      "ok": true,
+      "pending": false,
+      "detail": "独立裁判：verdict=PASS，must_fix=0，at=2026-12-27T06:03:15+08:00；verdict 文件 evidence/v3-M8-14/judge/verdict.json",
+      "evidence": [
+        "evidence/v3-M8-14/judge/verdict.json"
+      ]
     }
   ],
   "judge": {
-    "verdict": "FAIL",
-    "must_fix": [
-      "修正 docs/dev/v3-M8-14-plan.md 第 64 行 r22 安装时间：由 04:37:29 改为 04:37:32（以 device/install-final.log 为准）。",
-      "统一 T39 最终 RUN 为 IPA #22：修改 plan 第 41 行、HANDOFF 第 18 行与 scripts/build_manifest.py 第 668 行的「IPA #21」，并重建 manifest 的 task_rows。",
-      "把真实夹具 kuwo_search.json 的反斜杠字面量改对：plan 第 14 行、evidence README 第 14/26 行、KB-0029 第 59 行的 8 个反斜杠改为实际的 4 个，保持「4 层→parse 2 层→旧解 1 层」自洽。"
-    ],
-    "notes": "产品与核心证据通过：T34–T38 代码/测试/CI/真机证据齐；manifest files 226 个指纹全部匹配磁盘、无空 hash；verify-fast #46（gates 66/66、logic 1797/0、adapters 37/0）、IPA #22、UI #42（24/0 TEST SUCCEEDED）均成功；kb.py check 29 张通过；KB-0026 已记最终修法与 r20 无效尝试。非阻塞建议：plan T39 标「完成」与 HANDOFF「进行中」不一致，HANDOFF §1 把 T39 独立裁判/docs 提交列入已完成，建议最终 docs 提交统一；plan 第 57 行历史行仍称 r19「最终包」，建议改「当时候选包」；G36 R15/T36 未钉 1.5s/30ms 常量值（G01 只防内联），可补；最终对外回复需保留「KB 本轮：已更新 KB-0007/0024/0026/0028/0029」话术。judge/ 未落盘、manifest independent-judge 仍 pending 属收尾预期状态。",
-    "at": "2026-12-27T05:59:01+08:00",
-    "final": false,
-    "final_verdict_source": "evidence/v3-M8-14/judge/verdict.json"
+    "round": 2,
+    "final": true,
+    "verdict": "PASS",
+    "must_fix": [],
+    "notes": "最终判决 = 第二轮独立裁判 PASS（0 MUST_FIX）。第一轮 FAIL 的 3 项 MUST_FIX（r22 安装时间 04:37:32、T39 最终 RUN=IPA #22、真实夹具反斜杠 4 个）已全部修复并经字节/日志/指纹复核；T34–T38 产品行为/代码/测试/CI/真机/KB 结论一致；manifest criteria 全 OK、pending_fields 为空、files 指纹与磁盘一致。",
+    "at": "2026-12-27T06:03:15+08:00",
+    "judge": "independent-subagent"
   },
   "judge_history": [
     {
@@ -567,15 +566,20 @@
         "evidence/v3-M8-14/judge/verdict-round1.json",
         "evidence/v3-M8-14/judge/judge-m8-14-round1.md"
       ]
+    },
+    {
+      "round": 2,
+      "verdict": "PASS",
+      "must_fix": [],
+      "notes": "第 1 轮 3 项 MUST_FIX 均真实修复：r22 安装时间 04:37:32（install-final.log 实测 04:37:32 Installation succeed）、T39 最终 RUN 统一 IPA #22（plan/HANDOFF/build_manifest/manifest task_rows 一致，IPA #21 仅作历史）、真实夹具 kuwo_search.json 实测 4 个反斜杠（plan/README/KB-0029/device README 均为 4，8 反斜杠+u0026 全仓追踪文件 0 命中）。产品树 52782929..HEAD 无差异；r19→r22 仅 Time.swift 与 DocumentPickerLive.swift；T34–T38 结论与需求一致。本地 Core 1797/0、适配器 37/0、33 闸+33 考 66/66、kb.py check 29 张通过；CI verify-fast #46 success（gates 66/66、logic 1797/0、adapters 37/0）、IPA #22 success、UI #42 24/0 TEST SUCCEEDED；IPA sha256 与磁盘一致。manifest 228 个 files 指纹全部匹配磁盘、无空 hash；criteria 23/24 OK 且仅 independent-judge pending；pending_fields 仅 independent-judge；judge_history 含 round1 FAIL，verdict.json/verdict-round2.json 未落盘属收尾预期。plan 第 57 行已改为 r19 当时候选包。非阻塞：G36 T36 尚未钉 1.5s/30ms 常量值；manifest 的 head/product-tree-frozen 仍记生成时 HEAD 93c1c923，最终重建会刷新；最终答案需保留 KB 二选一话术。本轮无 MUST_FIX。",
+      "at": "2026-12-27T06:03:15+08:00",
+      "evidence": [
+        "evidence/v3-M8-14/judge/verdict-round2.json",
+        "evidence/v3-M8-14/judge/judge-m8-14-round2.md"
+      ]
     }
   ],
-  "pending_fields": {
-    "independent-judge": {
-      "status": "pending",
-      "detail": "pending：独立裁判 verdict 未落盘",
-      "evidence": []
-    }
-  },
+  "pending_fields": {},
   "evidence_package_note": "最终包 r22（2.5.11 (14)，52782929）覆盖 r21（93df9db9，等临时窗口退场修法，UI #41 24/0，verify #45 因 G01 内联数字失败）、r20（382823a1，host/presentingViewController 重试尝试，UI #40 24/2 失败并回退）、r19（1e533cbd，UI #39 24/2 暴露 T36 菜单退场竞态；T34/T35/T37 真机证据）与 r18（ca6884fd）中间候选；最终产品代码 = r22，之后只允许 docs/evidence 提交。verify-fast #46 绿（gates 66/66、logic 1797/0、adapters 37/0）、IPA #22 绿、UI targeted #42（DownloadsUITests SystemSurfaceUITests SearchFocusUITests）为最终 UI 证据；真机 T34/T35/T37 复用 r19 证据（r19→r22 仅 Time.swift 常量 + DocumentPickerLive 变化），T36 在 r22 上重验（final-r22-t36-*）；manifest 只从磁盘/git/CI JSON 取值；judge 由 judge/ 文件动态读取。",
   "residuals": [
     "T34：403/429/cancelled 仍永不自动重试（红线）；429 时只发 1 次请求，但失败文案同样等满 10s 才显示（延迟暴露失败，不是重试）。10s 精确边界由 ArtistDetailModelTests（注入 sleeper）覆盖；真机离线受控测试在 ~9.5s 仍只显示转圈、10.1s 截图才出现失败文案。",
@@ -608,8 +612,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 668379,
-      "sha256": "58a573e275af9311058dccc47d733fd60e1c1f0fbc9f9b3fdfad6c0a23a7f021"
+      "bytes": 668435,
+      "sha256": "2318b01df382b22fbdd05b240c8577737d4d8dcc1515a12f8d618cb7320a2040"
     },
     {
       "path": "docs/dev/HANDOFF-TEMPLATE.md",
@@ -618,13 +622,13 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 16028,
-      "sha256": "b43757ed5f7a60734bb497ea06499a330185a0921f7a0b60f743f2de7201624f"
+      "bytes": 15901,
+      "sha256": "c07a4b1f81e0634d749fb55575c8a312ce920c357030b2bd6e8a999c28e73eab"
     },
     {
       "path": "docs/dev/v3-M8-14-plan.md",
-      "bytes": 15981,
-      "sha256": "cd8fd25399a2feeaeda709653de27d2347bcc2c18a0399bc2f60f5cae7fa84e2"
+      "bytes": 16459,
+      "sha256": "43ff5a6b3addfc106e569fe96d048683bc7d748d1d775e9e72c4104c691ee006"
     },
     {
       "path": "docs/knowledge/README.md",
@@ -668,8 +672,8 @@
     },
     {
       "path": "evidence/v3-M8-14/README.md",
-      "bytes": 19805,
-      "sha256": "97f7e7cd2330fc97549eaa280786eade32533fed230d7378abe081e5f7a51f00"
+      "bytes": 20175,
+      "sha256": "f2477113bd970281d21bc54ceb47263eafb923ffce81006a0b50b93f61795d9e"
     },
     {
       "path": "evidence/v3-M8-14/ci/ipa-m814--0_ipa（未签名壳包 + 版本_嵌入闸）.txt.txt",
@@ -1577,9 +1581,24 @@
       "sha256": "be77c588cb4aa1ee0b2ee350935c802a447fcc9c76f71b5f5dd3395782a6a48b"
     },
     {
+      "path": "evidence/v3-M8-14/judge/judge-m8-14-round2.md",
+      "bytes": 5997,
+      "sha256": "32282148886d4e904da4c039b84529befc8bec2a1349e07643f3ebe3cd65452f"
+    },
+    {
       "path": "evidence/v3-M8-14/judge/verdict-round1.json",
       "bytes": 1544,
       "sha256": "bb82d334bc16cc1921ba1a08c07348f87f32e2052e839e8299de2d2ab7e8ee0f"
+    },
+    {
+      "path": "evidence/v3-M8-14/judge/verdict-round2.json",
+      "bytes": 1410,
+      "sha256": "ef4487ffd8f4aaaaad1437d0a5596943f7074bca2179147b92f6bebda89e0f86"
+    },
+    {
+      "path": "evidence/v3-M8-14/judge/verdict.json",
+      "bytes": 535,
+      "sha256": "317e8f4ad2c770444e1b62f81db867b26cbe867227674d0b9c7453fc045dbe13"
     },
     {
       "path": "evidence/v3-M8-14/local/adapter-tests.log",

@@ -2,7 +2,7 @@
 
 > 状态：最终交付包 = **2.5.11 (14) r22**（最终产品代码 `52782929`；相对 r21 `93df9db9` 只把选择器等待常量 1500ms/30ms 从 `DocumentPickerLive` 移入 `TimeBudget`，行为不变）。候选历史：`93df9db9` = r21（等 SwiftUI Menu 临时窗口退场修法；UI #41 24/0；verify #45 因 G01 内联数字失败）、`382823a1` = r20（host/presentingViewController 重试尝试；UI #40 24/2 失败并回退）、`1e533cbd` = r19（T34/T35/T37 真机证据；UI #39 24/2 暴露菜单退场竞态）、`ca6884fd` = r18 中间包，均仅历史。最终包 `evidence/v3-M8-14/ipa/JZ-Music-v2.5.11-5278292-r22-ios-unsigned.ipa`（6,837,573 B，sha256 `fbc772e2cd521599f580ff7ee4240601586bdb1663175f14851ef5c7cca2dc74`，main binary 22,691,352 B / sha256 `62aef03766ce4d81eaa6e8ed572d28a9b0a53f0114ba6cd85b96f7cf4a703b62`，本地 audit 16/16，CI IPA #22 / run `52004058656`）。
 > CI：verify-fast **#46** / run `52004055423`（head `52782929`）success（gates 66/66、logic 1797/0、adapters 37/0）；UI targeted **#42** / run `52008312892`（head `52782929`，scope DownloadsUITests SystemSurfaceUITests SearchFocusUITests）= 24 tests / 0 failures / `TEST SUCCEEDED`；IPA **#22** / run `52004058656` success。
-> 真机：r22 已装（2026-12-27 04:37:32 `Installation succeed`）并重验 T36；T34/T35/T37 复用 r19（02:37:50 安装）证据（r19→r22 产品 diff 只有 `Time.swift` 常量 + `DocumentPickerLive.swift`，详见 `device/README.md`）。独立裁判：见 §5（`judge/verdict.json`）。
+> 真机：r22 已装（2026-12-27 04:37:32 `Installation succeed`）并重验 T36；T34/T35/T37 复用 r19（02:37:50 安装）证据（r19→r22 产品 diff 只有 `Time.swift` 常量 + `DocumentPickerLive.swift`，详见 `device/README.md`）。独立裁判：**第 2 轮 PASS（0 MUST_FIX，2026-12-27T06:03:15+08:00）**；第 1 轮 FAIL 的 3 项文档事实错误已修（历史保留），最终判决见 `judge/verdict.json`。
 > 需求：`docs/requirements/2026-12-27-第三轮反馈与KB判定门.md`；计划/台账：`docs/dev/v3-M8-14-plan.md`；分支 `fix/m811`，基线 `b8d1bc5a`。
 
 ## 0 本轮目标 / 边界
@@ -63,8 +63,8 @@
 ## 5 独立裁判
 
 - 判决文件：`judge/verdict.json`（以及 `judge_history` 中历轮 `verdict-round*.json` / `judge-m8-14-round*.md`，若有）；manifest 的 `judge`/`judge_history` 由 `scripts/build_manifest.py` 动态读取。
-- 第 1 轮（2026-12-27T05:59:01+08:00）：**FAIL**（3 项 MUST_FIX 均为文档事实错误，已全部修复：r22 安装时间 04:37:32、T39 最终 RUN 改 IPA #22、真实夹具反斜杠 8→4；产品/CI/真机/KB 核心证据全部通过）；报告 `judge-m8-14-round1.md`、判决 `verdict-round1.json`。
-- 第 2 轮：收尾复核（结果落 `judge/verdict-round2.json` 与 `judge/verdict.json`）。
+- 第 1 轮（2026-12-27T05:59:01+08:00）：**FAIL**（3 项 MUST_FIX 均为文档事实错误，已全部修复：r22 安装时间 04:37:32、T39 最终 RUN 改 IPA #22、真实夹具反斜杠 8→4；产品/CI/真机/KB 核心证据全部通过）；报告 `judge-m8-14-round1.md`、判决 `verdict-round1.json`（历史保留）。
+- 第 2 轮（2026-12-27T06:03:15+08:00）：**PASS（0 MUST_FIX）**；3 项 MUST_FIX 逐项复核已修、T34–T38 结论一致、manifest 指纹/CI/本地/KB 一致；报告 `judge-m8-14-round2.md`、判决 `verdict-round2.json`；最终判决 `judge/verdict.json`（round 2，final，PASS，0 MUST_FIX）。
 
 ## 6 未验 / 风险（如实登记，每条给建议）
 
