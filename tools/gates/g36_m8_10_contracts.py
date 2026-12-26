@@ -618,10 +618,10 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
                              r"finish\(\.picked\(picked\)\)"),
            "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")
-    c.need(DOCUMENT_PICKER, (r"windowLevel == \.normal", r"presentingViewController == nil",
-                             r"presentTriesLeft > 0", r"Self\.topViewController\(\) \?\? currentHost",
-                             r"presentTriesLeft", r"busyTriesLeft"),
-           "菜单入口直达选择器必须以 presentingViewController 挂上为判据、只从主窗口取宿主并重试（菜单退场竞态，T36 / UI #39）")
+    c.need(DOCUMENT_PICKER, (r"windowLevel > \.normal",
+                             r"func waitForTransientOverlaysToDismiss\(\) async",
+                             r"await Self\.waitForTransientOverlaysToDismiss\(\)"),
+           "菜单入口直达选择器必须先等 SwiftUI Menu 的高层临时窗口退场再从原宿主呈现（T36 / UI #39）")
     c.forbid(DOCUMENT_PICKER, (r"controller\.dismiss\(animated: true\)\s*\n\s*finish\(\.picked",
                                r"controller\.dismiss\(animated: true\)\s*\n\s*Task"),
              "选中文件后不得同步 resume 或绕过退场完成就打开结果页（T36）")

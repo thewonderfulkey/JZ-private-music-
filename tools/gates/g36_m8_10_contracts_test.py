@@ -518,20 +518,14 @@ final class ArtistDetailModel {
 @MainActor
 final class DocumentPickerLive {
     private var dismissingPick = false
-    func pick() {
-        self.present(controller, on: host, busyTriesLeft: 6, presentTriesLeft: 5)
+    func pick() async {
+        await Self.waitForTransientOverlaysToDismiss()
+        self.present(controller, on: host, triesLeft: 3)
     }
-    private func present(_ controller: UIViewController, on host: UIViewController,
-                         busyTriesLeft: Int, presentTriesLeft: Int) {
+    private static func waitForTransientOverlaysToDismiss() async {
         let windows = scene.windows
-        let main = windows.first { $0.windowLevel == .normal }
-        if controller.presentingViewController == nil {
-            if presentTriesLeft > 0 {
-                let retryHost = Self.topViewController() ?? currentHost
-                present(controller, on: retryHost, busyTriesLeft: busyTriesLeft,
-                        presentTriesLeft: presentTriesLeft - 1)
-            }
-        }
+        let overlayVisible = windows.contains { $0.windowLevel > .normal }
+        try? await Task.sleep(nanoseconds: 30_000_000)
     }
     func didPick() {
         guard !dismissingPick else { return }
@@ -1004,15 +998,12 @@ def main() -> int:
     _case("R15/T36 选择器退场前就回调 picked", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
         "self.finish(.picked(picked))", "self.finish(.cancelled)"))
-    _case("R15/T36 菜单退场竞态回退（去掉未挂上重试）", lambda r: _replace(
+    _case("R15/T36 菜单退场竞态回退（去掉对高层临时窗口的等待）", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
-        "if presentTriesLeft > 0 {", "if false {"))
-    _case("R15/T36 挂上重试不再重取宿主", lambda r: _replace(
+        "windowLevel > .normal", "windowLevel < .normal"))
+    _case("R15/T36 菜单退场等待未接入 pickAudioFiles", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
-        "Self.topViewController() ?? currentHost", "currentHost"))
-    _case("R15/T36 宿主回退任意窗口（去掉主窗口 normal 判定）", lambda r: _replace(
-        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
-        "windowLevel == .normal", "windowLevel != .normal"))
+        "await Self.waitForTransientOverlaysToDismiss()", "await Task.yield()"))
     _case("R15/T37 多重转义解码回退单层", lambda r: _replace(
         r, f"{CORE}/ArtistText.swift",
         "let escape = escapeCode(scalars, startingAt: 0)", "let escape = nil"))
