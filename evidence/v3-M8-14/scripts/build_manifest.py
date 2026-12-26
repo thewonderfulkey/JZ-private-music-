@@ -665,7 +665,7 @@ def main() -> int:
             "T38": "knowledge-base per-round decision gate: AGENTS §0-C, docs/knowledge/README §0f, KB-0007 rule iteration, "
                    "HANDOFF template §5b, G37 contract + red/green exams; kb.py check 29 cards; local gates 66/66; "
                    "final report must state KB 本轮：已更新 KB-0007、KB-0024、KB-0026、KB-0028、KB-0029.",
-            "T39": "final delivery wrap-up (not a user requirement): archive UI #42 and IPA #21 logs, fix manifest lower half "
+            "T39": "final delivery wrap-up (not a user requirement): archive UI #42 and IPA #22 logs (IPA #21 kept as history), fix manifest lower half "
                    "to r22 facts, update evidence README/device README/CHANGELOG/plan, refresh local G36/KB logs, independent "
                    "judge, rebuild manifest, docs/evidence-only commit + push, final reply.",
         },

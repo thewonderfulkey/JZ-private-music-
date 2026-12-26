@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-14",
-  "generated_at": "2026-12-26T21:53:09+00:00",
+  "generated_at": "2026-12-26T22:00:39+00:00",
   "branch": "fix/m811",
   "version": "2.5.11 (14)",
   "base_commit": "b8d1bc5a",
@@ -27,10 +27,10 @@
     "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift"
   ],
   "head": {
-    "short": "52782929",
-    "full": "527829290e45a06404885fc09ef1dc4147090afb",
-    "time": "2026-12-27T04:26:42+08:00",
-    "subject": "fix(v3-M8-14): 选择器等菜单窗口退场的时长常量移入 TimeBudget（G01）"
+    "short": "93c1c923",
+    "full": "93c1c9235e87c5206fe50030a2a6aa91c7894ffd",
+    "time": "2026-12-27T05:53:23+08:00",
+    "subject": "docs(v3-M8-14): 证据包 + r22 真机/CI（UI #42 24/0、verify #46、IPA #22）+ manifest（裁判前）"
   },
   "product_tree_same_since_final_product": true,
   "baseline": {
@@ -45,7 +45,7 @@
     "T36": "download tab import goes straight to system picker: DownloadsScreen beginImport → pickAndBeginImport; ImportSheet only after picked/failed (autoPick removed); DocumentPickerLive waits dismiss completion then finish(.picked); UI #39 exposed the menu-dismiss presentation race. r20's host/presentingViewController retry approach (382823a1) regressed the empty CTA and lost the menu case (UI #40 24/2) and was reverted; final r22 fix: pickAudioFiles waits for visible transient overlays above .normal to disappear (TimeBudget.pickerOverlayDismissTimeout=1.5s, pickerOverlayDismissPoll=30ms; no overlay → zero wait), then presents from the original key-window top VC host (keeps 0.3s×3 busy retry + 1s not-presented check). G36 R15/T36 final anchors (windowLevel > .normal, func waitForTransientOverlaysToDismiss() async, await Self.waitForTransientOverlaysToDismiss()) + red cases. Verified: Core 1797/0, CI verify-fast #46, UI #41 (93df9db9) 24/0 TEST SUCCEEDED and UI #42 (52782929) final; device r22 final-r22-t36-* menu/empty direct picker, cancel returns, unsupported file → ImportSheet after dismissal, append select, close; KB-0026 updated with final fix and failed r20 attempt.",
     "T37": "Kuwo escaped artist separators unified to '/': ArtistText.escapeCode consumes arbitrary backslash layers + surrogate pairs, decodeUnicodeEscapes no residual backslash; real fixture kuwo_search.json asserts 林俊杰/周杰伦. Verified: Core 1797/0 (ArtistTextTests + SearchParsingTests); device r19 Kuwo rows show 刘嘉佳/梅小琴, 雨宗林/杨蔓, 周杰伦/费玉清/许…, 宋祖英/周杰伦; code unchanged r19→r22; G36 R15/T37; KB-0029 updated.",
     "T38": "knowledge-base per-round decision gate: AGENTS §0-C, docs/knowledge/README §0f, KB-0007 rule iteration, HANDOFF template §5b, G37 contract + red/green exams; kb.py check 29 cards; local gates 66/66; final report must state KB 本轮：已更新 KB-0007、KB-0024、KB-0026、KB-0028、KB-0029.",
-    "T39": "final delivery wrap-up (not a user requirement): archive UI #42 and IPA #21 logs, fix manifest lower half to r22 facts, update evidence README/device README/CHANGELOG/plan, refresh local G36/KB logs, independent judge, rebuild manifest, docs/evidence-only commit + push, final reply."
+    "T39": "final delivery wrap-up (not a user requirement): archive UI #42 and IPA #22 logs (IPA #21 kept as history), fix manifest lower half to r22 facts, update evidence README/device README/CHANGELOG/plan, refresh local G36/KB logs, independent judge, rebuild manifest, docs/evidence-only commit + push, final reply."
   },
   "ci_history": [
     {
@@ -527,7 +527,7 @@
       "id": "product-tree-frozen",
       "ok": true,
       "pending": false,
-      "detail": "最终产品代码 52782929（r22）；`git diff 52782929..HEAD -- ios-v3/App ios-v3/Packages ios-v3/Widget ios-v3/UITests ios` 为空=True；HEAD=52782929（之后仅 docs/evidence 提交）",
+      "detail": "最终产品代码 52782929（r22）；`git diff 52782929..HEAD -- ios-v3/App ios-v3/Packages ios-v3/Widget ios-v3/UITests ios` 为空=True；HEAD=93c1c923（之后仅 docs/evidence 提交）",
       "evidence": [
         "ios-v3/App/Version.xcconfig"
       ]
@@ -541,11 +541,34 @@
     }
   ],
   "judge": {
-    "verdict": null,
-    "must_fix": [],
-    "notes": "judge/verdict*.json 不存在（独立裁判未完成）"
+    "verdict": "FAIL",
+    "must_fix": [
+      "修正 docs/dev/v3-M8-14-plan.md 第 64 行 r22 安装时间：由 04:37:29 改为 04:37:32（以 device/install-final.log 为准）。",
+      "统一 T39 最终 RUN 为 IPA #22：修改 plan 第 41 行、HANDOFF 第 18 行与 scripts/build_manifest.py 第 668 行的「IPA #21」，并重建 manifest 的 task_rows。",
+      "把真实夹具 kuwo_search.json 的反斜杠字面量改对：plan 第 14 行、evidence README 第 14/26 行、KB-0029 第 59 行的 8 个反斜杠改为实际的 4 个，保持「4 层→parse 2 层→旧解 1 层」自洽。"
+    ],
+    "notes": "产品与核心证据通过：T34–T38 代码/测试/CI/真机证据齐；manifest files 226 个指纹全部匹配磁盘、无空 hash；verify-fast #46（gates 66/66、logic 1797/0、adapters 37/0）、IPA #22、UI #42（24/0 TEST SUCCEEDED）均成功；kb.py check 29 张通过；KB-0026 已记最终修法与 r20 无效尝试。非阻塞建议：plan T39 标「完成」与 HANDOFF「进行中」不一致，HANDOFF §1 把 T39 独立裁判/docs 提交列入已完成，建议最终 docs 提交统一；plan 第 57 行历史行仍称 r19「最终包」，建议改「当时候选包」；G36 R15/T36 未钉 1.5s/30ms 常量值（G01 只防内联），可补；最终对外回复需保留「KB 本轮：已更新 KB-0007/0024/0026/0028/0029」话术。judge/ 未落盘、manifest independent-judge 仍 pending 属收尾预期状态。",
+    "at": "2026-12-27T05:59:01+08:00",
+    "final": false,
+    "final_verdict_source": "evidence/v3-M8-14/judge/verdict.json"
   },
-  "judge_history": [],
+  "judge_history": [
+    {
+      "round": 1,
+      "verdict": "FAIL",
+      "must_fix": [
+        "修正 docs/dev/v3-M8-14-plan.md 第 64 行 r22 安装时间：由 04:37:29 改为 04:37:32（以 device/install-final.log 为准）。",
+        "统一 T39 最终 RUN 为 IPA #22：修改 plan 第 41 行、HANDOFF 第 18 行与 scripts/build_manifest.py 第 668 行的「IPA #21」，并重建 manifest 的 task_rows。",
+        "把真实夹具 kuwo_search.json 的反斜杠字面量改对：plan 第 14 行、evidence README 第 14/26 行、KB-0029 第 59 行的 8 个反斜杠改为实际的 4 个，保持「4 层→parse 2 层→旧解 1 层」自洽。"
+      ],
+      "notes": "产品与核心证据通过：T34–T38 代码/测试/CI/真机证据齐；manifest files 226 个指纹全部匹配磁盘、无空 hash；verify-fast #46（gates 66/66、logic 1797/0、adapters 37/0）、IPA #22、UI #42（24/0 TEST SUCCEEDED）均成功；kb.py check 29 张通过；KB-0026 已记最终修法与 r20 无效尝试。非阻塞建议：plan T39 标「完成」与 HANDOFF「进行中」不一致，HANDOFF §1 把 T39 独立裁判/docs 提交列入已完成，建议最终 docs 提交统一；plan 第 57 行历史行仍称 r19「最终包」，建议改「当时候选包」；G36 R15/T36 未钉 1.5s/30ms 常量值（G01 只防内联），可补；最终对外回复需保留「KB 本轮：已更新 KB-0007/0024/0026/0028/0029」话术。judge/ 未落盘、manifest independent-judge 仍 pending 属收尾预期状态。",
+      "at": "2026-12-27T05:59:01+08:00",
+      "evidence": [
+        "evidence/v3-M8-14/judge/verdict-round1.json",
+        "evidence/v3-M8-14/judge/judge-m8-14-round1.md"
+      ]
+    }
+  ],
   "pending_fields": {
     "independent-judge": {
       "status": "pending",
@@ -585,8 +608,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 668304,
-      "sha256": "7e190cfa1d504c966906495b83b50454bca538eb53d4965e1bd1b88a98ce71a2"
+      "bytes": 668379,
+      "sha256": "58a573e275af9311058dccc47d733fd60e1c1f0fbc9f9b3fdfad6c0a23a7f021"
     },
     {
       "path": "docs/dev/HANDOFF-TEMPLATE.md",
@@ -595,13 +618,13 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 15684,
-      "sha256": "a96634411fe7a300f0a114c2584601e9f95d39882b58cde6e042e6ca26303aff"
+      "bytes": 16028,
+      "sha256": "b43757ed5f7a60734bb497ea06499a330185a0921f7a0b60f743f2de7201624f"
     },
     {
       "path": "docs/dev/v3-M8-14-plan.md",
-      "bytes": 15327,
-      "sha256": "1e87b2c6085ee6f7d2000cbb4dd1df9fcebe3a74ebf65c7aa6f6339b06f50a7d"
+      "bytes": 15981,
+      "sha256": "cd8fd25399a2feeaeda709653de27d2347bcc2c18a0399bc2f60f5cae7fa84e2"
     },
     {
       "path": "docs/knowledge/README.md",
@@ -635,8 +658,8 @@
     },
     {
       "path": "docs/knowledge/paths/KB-0029-artist-text-clean-single-source.md",
-      "bytes": 7983,
-      "sha256": "5a95a629ac047d862f41ebff33a390b9f8bee92b2a495fb7a70fea5b4a746285"
+      "bytes": 7979,
+      "sha256": "befe513a7b59e997a90109798f7e272aed7a6210043be47632db0aa96318ddb8"
     },
     {
       "path": "docs/requirements/2026-12-27-第三轮反馈与KB判定门.md",
@@ -645,8 +668,8 @@
     },
     {
       "path": "evidence/v3-M8-14/README.md",
-      "bytes": 19534,
-      "sha256": "5f042eaf576d996d5f39eeb7d602f37b2bca186b84984f26ec1bccc10179a98b"
+      "bytes": 19805,
+      "sha256": "97f7e7cd2330fc97549eaa280786eade32533fed230d7378abe081e5f7a51f00"
     },
     {
       "path": "evidence/v3-M8-14/ci/ipa-m814--0_ipa（未签名壳包 + 版本_嵌入闸）.txt.txt",
@@ -1549,6 +1572,16 @@
       "sha256": "9810211fc9a56749113c74d37e0ed52429fd3bab188027fde9522a5fdd38d610"
     },
     {
+      "path": "evidence/v3-M8-14/judge/judge-m8-14-round1.md",
+      "bytes": 10977,
+      "sha256": "be77c588cb4aa1ee0b2ee350935c802a447fcc9c76f71b5f5dd3395782a6a48b"
+    },
+    {
+      "path": "evidence/v3-M8-14/judge/verdict-round1.json",
+      "bytes": 1544,
+      "sha256": "bb82d334bc16cc1921ba1a08c07348f87f32e2052e839e8299de2d2ab7e8ee0f"
+    },
+    {
       "path": "evidence/v3-M8-14/local/adapter-tests.log",
       "bytes": 59210,
       "sha256": "99d1a62c3df96c23e19c96283f30507cbd1373a70e6a522e7dbe71e51181e1a3"
@@ -1580,8 +1613,8 @@
     },
     {
       "path": "evidence/v3-M8-14/scripts/build_manifest.py",
-      "bytes": 52825,
-      "sha256": "037eae7c786a9365ad8fd17c661abc818d9b8c70b57afae4433c5f5863d6d830"
+      "bytes": 52851,
+      "sha256": "a268b5bc714fd907ab8f98ecb39943ec38188d3359cea1102d40bb0f24cfc97f"
     },
     {
       "path": "ios-v3/App/Version.xcconfig",

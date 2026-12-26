@@ -11,7 +11,7 @@
   1. **T34** 歌手页「显示更多」：10s 恢复窗口内自动重试且不出现「刚才没取到，点重试」；满 10s 仍失败才显示失败文案+重试；403/429/cancelled 永不自动重试（429 只延迟显示失败，不是重试）；
   2. **T35** 播放页多歌手选择弹层：全宽贴底（只留顶部 24 圆角、忽略底部安全区）+ 不透明度 0.97，背后控件不透出；
   3. **T36** 下载 Tab 导入本地音乐：菜单/空态点入口**直接**弹系统文件选择器（去掉 autoPick 中间页）；选中后才打开 ImportSheet（进度/结果），取消留在下载页，追加选择可用；选择器退场完成后再回调 `.picked`；
-  4. **T37** 酷我搜索歌手分隔符与其他源统一为 `/`（根因是多层反斜杠转义 `\\\\\\\\u0026` 残留导致 `\/` 看起来像 V 形）；
+  4. **T37** 酷我搜索歌手分隔符与其他源统一为 `/`（根因是多层反斜杠转义 `\\\\u0026` 残留导致 `\/` 看起来像 V 形）；
   5. **T38** 知识库本体每轮固定判定门与汇报规则（AGENTS §0-C / README §0f / KB-0007 / HANDOFF 模板 §5b / G37）。
 - 明确不做（需求文档非目标）：不改 403/429/cancelled 永不自动重试红线；不改下载状态机/存储格式/用户数据；不改播放器/取流/搜索/身份引擎；不重画播放页整体 UI；不删除历史 KB 卡。
 
@@ -23,7 +23,7 @@
    - 第二层（UI #39 暴露）：从 SwiftUI `Menu` 的 action 里直接 UIKit `present(UIDocumentPickerViewController)` 时，菜单正在退场，UIKit 可能直接忽略这次 present 且不报错（`presentingViewController` 保持 nil）；慢模拟器上菜单入口不弹选择器（空态 Button 正常）。r20 `382823a1` 试图只从主窗口（`windowLevel == .normal`）取宿主并用 `presentingViewController != nil` + 有限次重试：在模拟器把空态 CTA 也弄失败，菜单用例还丢失连接（UI #40 24/2），**已回退**（教训写入 KB-0026）。
    - 最终修法（r21 `93df9db9`，r22 `52782929` 常量提取）：`DocumentPickerLive.pickAudioFiles()` 先等高于 `normal` 层的可见临时窗口全部消失（`TimeBudget.pickerOverlayDismissTimeout=1.5s`、`pickerOverlayDismissPoll=30ms`，无临时窗口零等待；`func waitForTransientOverlaysToDismiss() async`），再按原路径从 key-window 顶层 VC 宿主 present（保留 0.3s×3 busy 重试与 1s 未挂上检查）。G36 R15/T36 最终锚点 + 红例；r22 把 1500ms/30ms 移入 `TimeBudget` 以过 G01。
 3. **T35 结构修正**：`PlayerArtistSheet` 去掉左右 16 / 底部 24 留白，`.frame(maxWidth: .infinity)`，`UnevenRoundedRectangle` 顶部 24 圆角 + `.ignoresSafeArea(edges: .bottom)`，`floatingDarkSurface` 0.86 → 0.97；保留点外部关闭与 `player.artist.chooser.title` 标识。
-4. **T37 根因**：真实夹具 `kuwo_search.json` 的 ARTIST 是 `林俊杰\\\\\\\\u0026周杰伦`（4 层反斜杠）；旧 `decodeUnicodeEscapes` 只消费一层，残留 `\` 与 `/` 拼成 `\/`（看起来像 V）。修 `ArtistText.escapeCode` 消费任意层反斜杠 + 支持代理对；`decodeUnicodeEscapes` 不残留反斜杠；真实夹具断言 `artistLine == 林俊杰/周杰伦`（其他源同为 `/`）。
+4. **T37 根因**：真实夹具 `kuwo_search.json` 的 ARTIST 是 `林俊杰\\\\u0026周杰伦`（4 个反斜杠）；旧 `decodeUnicodeEscapes` 只消费一层，残留 `\` 与 `/` 拼成 `\/`（看起来像 V）。修 `ArtistText.escapeCode` 消费任意层反斜杠 + 支持代理对；`decodeUnicodeEscapes` 不残留反斜杠；真实夹具断言 `artistLine == 林俊杰/周杰伦`（其他源同为 `/`）。
 5. **真机数据异常（先于本轮，未修复）**：r19/r20/r22 下载页显示 0 首 / 0 B；`Documents/Download/Music` 为空（mtime `2026-12-27 01:19:58`），`Documents/Data/Downloads.json` payload=[]（born `01:19:58`），`Download_backup` 690 个原始文件仍在，`Documents/.Trash` 2439 条（mtime 12-24 未动）。该时刻早于 r18（02:21:16）、r19（02:37:50）、r20（03:34:52）、r22（04:37:32）安装及本会话开始；本轮未删除/恢复用户数据，根因未确定，详见 `device/container-state-2026-12-27.txt` 与 §6 residual。
 
 ## 2 本地 / CI / 包
@@ -63,7 +63,8 @@
 ## 5 独立裁判
 
 - 判决文件：`judge/verdict.json`（以及 `judge_history` 中历轮 `verdict-round*.json` / `judge-m8-14-round*.md`，若有）；manifest 的 `judge`/`judge_history` 由 `scripts/build_manifest.py` 动态读取。
-- 本轮收尾裁判：见 `judge/verdict-round1.json` 与 `judge/judge-m8-14-round1.md`；若 PASS 则同时落 `judge/verdict.json`。
+- 第 1 轮（2026-12-27T05:59:01+08:00）：**FAIL**（3 项 MUST_FIX 均为文档事实错误，已全部修复：r22 安装时间 04:37:32、T39 最终 RUN 改 IPA #22、真实夹具反斜杠 8→4；产品/CI/真机/KB 核心证据全部通过）；报告 `judge-m8-14-round1.md`、判决 `verdict-round1.json`。
+- 第 2 轮：收尾复核（结果落 `judge/verdict-round2.json` 与 `judge/verdict.json`）。
 
 ## 6 未验 / 风险（如实登记，每条给建议）
 

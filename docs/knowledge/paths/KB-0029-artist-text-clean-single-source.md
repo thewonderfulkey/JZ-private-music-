@@ -56,7 +56,7 @@
 ## 追加（2026-12-27 · T37：酷我双重转义残留反斜杠，artistLine 出现“V 形”）
 
 - 现象：老板看到歌手之间像 `V` 的符号（例如 `林俊杰∨周杰伦`）；实际源码并非用了 V 分隔符，而是 `artistLine` 出现了 `\/`：反斜杠 + 正规 `/` 贴在一起，看起来像 V。
-- 取证：真实夹具 `ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/kuwo_search.json` 中一条 ARTIST 原串是 `林俊杰\\\\\\\\u0026周杰伦`（4 层反斜杠）。`KuwoSearchParser.parseDictionary` 先折掉 JSON 一层，值变成 `林俊杰\\u0026周杰伦`（2 层）；旧的 `ArtistText.decodeUnicodeEscapes` 只把紧邻 `u` 的一个反斜杠当转义，前一层残留，解出 `林俊杰\&周杰伦`；`split(rawJoined:)` 按 `&` 拆后第一个 token 带 `\`，`DisplayedTrack.artistLine` 以 `/` 连接于是变成 `林俊杰\/周杰伦`。
+- 取证：真实夹具 `ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/Fixtures/Search/kuwo_search.json` 中一条 ARTIST 原串是 `林俊杰\\\\u0026周杰伦`（4 个反斜杠）。`KuwoSearchParser.parseDictionary` 先折掉 JSON 一层，值变成 `林俊杰\\u0026周杰伦`（2 层）；旧的 `ArtistText.decodeUnicodeEscapes` 只把紧邻 `u` 的一个反斜杠当转义，前一层残留，解出 `林俊杰\&周杰伦`；`split(rawJoined:)` 按 `&` 拆后第一个 token 带 `\`，`DisplayedTrack.artistLine` 以 `/` 连接于是变成 `林俊杰\/周杰伦`。
 - 根因：Unicode 转义解码**没有消费多重反斜杠层**（`\uXXXX` / `\\uXXXX` / `\\\\uXXXX`）；不是搜索分隔符口径问题，也不是 UI 显示层问题。
 - 有效解法：`ArtistText.escapeCode(_:startingAt:)` 从一段连续反斜杠的起点开始，跳过所有反斜杠后读 `uXXXX`；`decodeUnicodeEscapes` 用它并继续支持代理对（`\\uD83D\\uDE00` 仍合成一个字符）。`split` 解出 `林俊杰&周杰伦` → `["林俊杰","周杰伦"]` → `artistLine == "林俊杰/周杰伦"`（与其它源统一用 `/`）。
 - 防再犯：

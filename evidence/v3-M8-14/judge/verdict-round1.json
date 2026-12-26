@@ -1,0 +1,12 @@
+{
+  "round": 1,
+  "verdict": "FAIL",
+  "must_fix": [
+    "修正 docs/dev/v3-M8-14-plan.md 第 64 行 r22 安装时间：由 04:37:29 改为 04:37:32（以 device/install-final.log 为准）。",
+    "统一 T39 最终 RUN 为 IPA #22：修改 plan 第 41 行、HANDOFF 第 18 行与 scripts/build_manifest.py 第 668 行的「IPA #21」，并重建 manifest 的 task_rows。",
+    "把真实夹具 kuwo_search.json 的反斜杠字面量改对：plan 第 14 行、evidence README 第 14/26 行、KB-0029 第 59 行的 8 个反斜杠改为实际的 4 个，保持「4 层→parse 2 层→旧解 1 层」自洽。"
+  ],
+  "notes": "产品与核心证据通过：T34–T38 代码/测试/CI/真机证据齐；manifest files 226 个指纹全部匹配磁盘、无空 hash；verify-fast #46（gates 66/66、logic 1797/0、adapters 37/0）、IPA #22、UI #42（24/0 TEST SUCCEEDED）均成功；kb.py check 29 张通过；KB-0026 已记最终修法与 r20 无效尝试。非阻塞建议：plan T39 标「完成」与 HANDOFF「进行中」不一致，HANDOFF §1 把 T39 独立裁判/docs 提交列入已完成，建议最终 docs 提交统一；plan 第 57 行历史行仍称 r19「最终包」，建议改「当时候选包」；G36 R15/T36 未钉 1.5s/30ms 常量值（G01 只防内联），可补；最终对外回复需保留「KB 本轮：已更新 KB-0007/0024/0026/0028/0029」话术。judge/ 未落盘、manifest independent-judge 仍 pending 属收尾预期状态。",
+  "at": "2026-12-27T05:59:01+08:00",
+  "judge": "independent-subagent"
+}
