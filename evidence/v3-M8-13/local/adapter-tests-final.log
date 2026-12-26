@@ -1,0 +1,924 @@
+Building for debugging...
+[0/17] Write sources
+[4/17] Write swift-version-11BC6A9FFB9B44F8.txt
+[6/97] Emitting module JZCore
+[7/99] Compiling JZCore Download.swift
+[8/99] Compiling JZCore DownloadNotificationCopy.swift
+[9/99] Compiling JZCore DownloadQueries.swift
+[10/99] Compiling JZCore Time.swift
+[11/99] Compiling JZCore Track.swift
+[12/99] Compiling JZCore Heartbeat.swift
+[13/99] Compiling JZCore HeartbeatProfileRules.swift
+[14/99] Compiling JZCore HeartbeatRankRules.swift
+[15/99] Compiling JZCore VisualPolicies.swift
+[16/99] Compiling JZCore WidgetPolicies.swift
+[17/99] Compiling JZCore CoverPolicies.swift
+[18/99] Compiling JZCore DiscoverPolicies.swift
+[19/99] Compiling JZCore DownloadPolicies.swift
+[20/99] Compiling JZCore StreamPolicies.swift
+[21/99] Compiling JZCore TapFlashTimeline.swift
+[22/99] Compiling JZCore PlatformText.swift
+[23/99] Compiling JZCore Playback.swift
+[24/99] Compiling JZCore PlaybackReducer+Prefetch.swift
+[25/99] Compiling JZCore Clipboard.swift
+[26/99] Compiling JZCore Digest.swift
+[27/99] Compiling JZCore DisplayedTrack.swift
+[28/99] Compiling JZCore SearchRules.swift
+[29/99] Compiling JZCore ShareText.swift
+[30/99] Compiling JZCore StreamRules.swift
+[31/99] Compiling JZCore TextFold.swift
+[32/99] Compiling JZCore ListLocate.swift
+[33/99] Compiling JZCore LocalImportCopy.swift
+[34/99] Compiling JZCore Lyrics.swift
+[35/99] Compiling JZCore LaunchPolicies.swift
+[36/99] Compiling JZCore LibraryPolicies.swift
+[37/99] Compiling JZCore Failure.swift
+[38/99] Compiling JZCore FailureCopy.swift
+[39/99] Compiling JZCore FileFacts.swift
+[40/99] Compiling JZCore RecognizeRules.swift
+[41/99] Compiling JZCore RecognizeSilence.swift
+[42/99] Compiling JZCore SleepPolicies.swift
+[43/99] Compiling JZCore SplashTimeline.swift
+[44/99] Compiling JZCore RetryPolicies.swift
+[45/99] Compiling JZCore SearchPolicies.swift
+[46/99] Compiling JZCore BackupPolicies.swift
+[47/99] Compiling JZCore BiliSeedPolicies.swift
+[48/99] Compiling JZCore CarAudioPolicies.swift
+[49/99] Compiling JZCore IdentityPolicies.swift
+[50/99] Compiling JZCore ImagePolicies.swift
+[51/99] Compiling JZCore ImportPolicies.swift
+[52/99] Compiling JZCore IntentInbox.swift
+[53/99] Compiling JZCore LaunchGate.swift
+[54/99] Compiling JZCore LegacyLayout.swift
+[55/99] Compiling JZCore Identity.swift
+[56/99] Compiling JZCore ImportRules.swift
+[57/99] Compiling JZCore Inflate.swift
+[58/99] Compiling JZCore RecognizeMotionPolicies.swift
+[59/99] Compiling JZCore RecognizePolicies.swift
+[60/99] Compiling JZCore LocalLibraryPolicies.swift
+[61/99] Compiling JZCore LyricsHighlightPolicy.swift
+[62/99] Compiling JZCore ExportPolicies.swift
+[63/99] Compiling JZCore HeartbeatCopy.swift
+[64/99] Compiling JZCore HeartbeatPolicies.swift
+[65/99] Compiling JZCore LyricsPolicy.swift
+[66/99] Compiling JZCore MediaCacheUsageRules.swift
+[67/99] Compiling JZCore Platform.swift
+[68/99] Compiling JZCore AboutCopy.swift
+[69/99] Compiling JZCore AppLink.swift
+[70/99] Compiling JZCore ArtistText.swift
+[71/99] Compiling JZCore Policies.swift
+[72/99] Compiling JZCore AppearancePolicies.swift
+[73/99] Compiling JZCore ArtistSearchPolicies.swift
+[74/99] Compiling JZCore SettingsPolicies.swift
+[75/99] Compiling JZCore SleepCopy.swift
+[76/99] Compiling JZCore LyricsPolicies.swift
+[77/99] Compiling JZCore PlaybackPolicies.swift
+[78/99] Compiling JZCore SleepRules.swift
+[79/99] Compiling JZCore Stream.swift
+[80/99] Compiling JZCore RecognizeCopy.swift
+[81/99] Compiling JZCore RecognizeModels.swift
+[82/99] Compiling JZCore PlaybackReducer.swift
+[83/99] Compiling JZCore PlaybackRules.swift
+[84/99] Compiling JZCore PlaylistImportCopy.swift
+[85/99] Compiling JZCore LyricsCleaning.swift
+[86/99] Compiling JZCore LyricsCrypto.swift
+[87/99] Compiling JZCore LyricsParsing.swift
+[88/100] Wrapping AST for JZCore for debugging
+[90/235] Compiling JZDomain LyricsOffsetStore.swift
+[91/235] Compiling JZDomain LyricsPorts.swift
+[92/235] Compiling JZDomain KugouLyricsParser.swift
+[93/235] Compiling JZDomain KugouSignature.swift
+[94/239] Compiling JZDomain KuwoLyricsParser.swift
+[95/239] Compiling JZDomain LrclibLyricsParser.swift
+[96/239] Compiling JZDomain LyricsSourceSupport.swift
+[97/239] Compiling JZDomain NeteaseLyricsParser.swift
+[98/239] Compiling JZDomain DiscoverRules.swift
+[99/239] Compiling JZDomain DiscoverSubRowTracker.swift
+[100/239] Compiling JZDomain BannerParser.swift
+[101/239] Compiling JZDomain BiliChartParser.swift
+[102/239] Compiling JZDomain DiscoverParsingSupport.swift
+[103/239] Compiling JZDomain QQPlaylistParser.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+[104/239] Compiling JZDomain PlaylistImportEndpoints.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+[105/239] Compiling JZDomain PlaylistImportEngine+Import.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+[106/239] Compiling JZDomain PlaylistImportEngine+Store.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+[107/239] Compiling JZDomain MP4Atoms.swift
+[108/239] Compiling JZDomain MP4TagCodec.swift
+[109/239] Compiling JZDomain MP4TagContainer.swift
+[110/239] Compiling JZDomain MPEGFrame.swift
+[111/239] Compiling JZDomain SearchParsingSupport.swift
+[112/239] Compiling JZDomain SearchEngine.swift
+[113/239] Compiling JZDomain SearchModels.swift
+[114/239] Compiling JZDomain SearchStatusText.swift
+[115/239] Compiling JZDomain SleepCatalog.swift
+[116/239] Compiling JZDomain SleepEngine+Assets.swift
+[117/239] Compiling JZDomain SleepEngine+Mix.swift
+[118/239] Compiling JZDomain SleepEngine+Playback.swift
+[119/239] Compiling JZDomain SleepCatalog+AnimalsThings.swift
+[120/239] Compiling JZDomain SleepCatalog+NatureRain.swift
+[121/239] Compiling JZDomain SleepCatalog+PlacesTransport.swift
+[122/239] Compiling JZDomain SleepCatalog+UrbanNoise.swift
+[123/239] Compiling JZDomain AudioOwner.swift
+[124/239] Compiling JZDomain AudioSessionArbiter+NowPlaying.swift
+[125/239] Compiling JZDomain AudioSessionArbiter.swift
+[126/239] Compiling JZDomain CarAudioCoordinator.swift
+[127/239] Compiling JZDomain CoverResolver.swift
+[128/239] Compiling JZDomain SleepEngine+Prefetch.swift
+[129/239] Compiling JZDomain SleepEngine+Prepare.swift
+[130/239] Compiling JZDomain SleepEngine+Presets.swift
+[131/239] Compiling JZDomain SleepEngine+Timer.swift
+[132/239] Compiling JZDomain FLACTagCodec.swift
+[133/239] Compiling JZDomain FLACTagContainer.swift
+[134/239] Compiling JZDomain ID3TagCodec.swift
+[135/239] Compiling JZDomain MP3TagContainer.swift
+[136/239] Compiling JZDomain FingerprintPCM.swift
+[137/239] Compiling JZDomain KugouRecognizeProtocol.swift
+[138/239] Compiling JZDomain NeteaseRecognizeProtocol.swift
+[139/239] Compiling JZDomain RecognizeParsingSupport.swift
+[140/239] Compiling JZDomain PlaybackRecognizePauser.swift
+[141/239] Compiling JZDomain RecognizeEngine+Resolve.swift
+[142/239] Compiling JZDomain RecognizeEngine.swift
+[143/239] Compiling JZDomain RecognizePorts.swift
+[144/239] Compiling JZDomain KugouSearchParser.swift
+[145/239] Compiling JZDomain KuwoSearchParser.swift
+[146/239] Compiling JZDomain NeteaseSearchParser.swift
+[147/239] Compiling JZDomain QQSearchParser.swift
+[148/239] Compiling JZDomain PlaylistImportEngine.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[149/239] Compiling JZDomain PlaylistImportModels.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[150/239] Compiling JZDomain PlaylistImportPorts.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[151/239] Compiling JZDomain Ports.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[152/239] Compiling JZDomain SleepPresetStore.swift
+[153/239] Compiling JZDomain HeartbeatStreamResolver.swift
+[154/239] Compiling JZDomain SearchRescue.swift
+[155/239] Compiling JZDomain StreamEngine.swift
+[156/239] Compiling JZDomain SleepEngine.swift
+[157/239] Compiling JZDomain SleepModels.swift
+[158/239] Compiling JZDomain SleepPorts.swift
+[159/239] Compiling JZDomain SleepPresetRules.swift
+[160/239] Compiling JZDomain TagWriteback.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[161/239] Compiling JZDomain LocalLyricsSource.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[162/239] Compiling JZDomain LyricsCacheStore.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[163/239] Compiling JZDomain LyricsEngine.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[164/239] Compiling JZDomain DiagnosticsExportBuilder.swift
+[165/239] Compiling JZDomain DiagnosticsExportModels.swift
+[166/239] Compiling JZDomain DiagnosticsExporter.swift
+[167/239] Compiling JZDomain FavoritesExporter.swift
+[168/239] Compiling JZDomain CoverRules.swift
+[169/239] Compiling JZDomain NowPlayingArtworkPolicy.swift
+[170/239] Compiling JZDomain BiliSeedResolver.swift
+[171/239] Compiling JZDomain BiliSeedRules.swift
+[172/239] Compiling JZDomain DiscoverCache.swift
+[173/239] Compiling JZDomain LaunchStateStore.swift
+[174/239] Compiling JZDomain SettingsAdminPorts.swift
+[175/239] Compiling JZDomain SettingsStore.swift
+[176/239] Compiling JZDomain SleepAssetStore.swift
+[177/239] Compiling JZDomain HeartbeatSignalCollector.swift
+[178/239] Compiling JZDomain HeartbeatSignalStore.swift
+[179/239] Compiling JZDomain JSONFileStore.swift
+[180/239] Compiling JZDomain LegacyModels.swift
+[181/239] Compiling JZDomain LegacySource.swift
+[182/239] Compiling JZDomain LocalLibraryModels.swift
+[183/239] Compiling JZDomain MetadataCompletionQueue.swift
+[184/239] Compiling JZDomain MetadataOverrides.swift
+[185/239] Compiling JZDomain StorageAuditRules.swift
+[186/239] Emitting module JZDomain
+[187/239] Compiling JZDomain ImportEngine.swift
+[188/239] Compiling JZDomain LocalDedupe.swift
+[189/239] Compiling JZDomain LocalImportModels.swift
+[190/239] Compiling JZDomain LocalLibrary+Writeback.swift
+[191/239] Compiling JZDomain LocalLibrary.swift
+[192/239] Compiling JZDomain QQLyricsParser.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[193/239] Compiling JZDomain MigrationEngine.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[194/239] Compiling JZDomain MigrationModels.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[195/239] Compiling JZDomain PlaybackEngine.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[196/239] Compiling JZDomain KuwoArtistParser.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[197/239] Compiling JZDomain KuwoChartParser.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[198/239] Compiling JZDomain KuwoPlaylistParser.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[199/239] Compiling JZDomain NeteaseDiscoverParser.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[200/239] Compiling JZDomain DownloadEngine.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[201/239] Compiling JZDomain HeartbeatEngine+Plan.swift
+[202/239] Compiling JZDomain HeartbeatEngine+Playback.swift
+[203/239] Compiling JZDomain HeartbeatEngine.swift
+[204/239] Compiling JZDomain HeartbeatPlayRecorder.swift
+[205/239] Compiling JZDomain HeartbeatPorts.swift
+[206/239] Compiling JZDomain LibraryModels.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[207/239] Compiling JZDomain LibraryStore.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[208/239] Compiling JZDomain RecentPlayRecorder.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[209/239] Compiling JZDomain AlignmentChecker.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[210/239] Compiling JZDomain ImportEngine+FileProcessing.swift
+/tmp/jz-adapter-tests.8iJ0re/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[211/239] Compiling JZDomain DownloadModels.swift
+[212/239] Compiling JZDomain DownloadNotificationCenter.swift
+[213/239] Compiling JZDomain DownloadPorts.swift
+[214/239] Compiling JZDomain DownloadVerification.swift
+[215/239] Compiling JZDomain HeartbeatEngine+Candidates.swift
+[216/239] Compiling JZDomain PlaybackPorts.swift
+[217/239] Compiling JZDomain QueueStarter.swift
+[218/239] Compiling JZDomain KugouPlaylistParser.swift
+[219/239] Compiling JZDomain NeteasePlaylistParser.swift
+[220/239] Compiling JZDomain TagBytes.swift
+[221/239] Compiling JZDomain TagContainerEditor.swift
+[222/239] Compiling JZDomain TagFileFields.swift
+[223/239] Compiling JZDomain TagImage.swift
+[224/239] Compiling JZDomain DiscoverEndpoints.swift
+[225/239] Compiling JZDomain DiscoverFeedEngine.swift
+[226/239] Compiling JZDomain DiscoverModels.swift
+[227/239] Compiling JZDomain DiscoverPorts.swift
+[228/239] Compiling JZDomain DiscoverRepository.swift
+[229/240] Wrapping AST for JZDomain for debugging
+[231/268] Compiling JZNetwork QQPlaylistImportAdapter.swift
+[232/268] Compiling JZNetwork PlaylistImportAdapterSupport.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/PlaylistImportAdapterSupport.swift:25:29: warning: 'as' test is always true
+23 |             }
+24 |             return .success(response)
+25 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+26 |             return .failure(failure)
+27 |         } catch {
+[233/268] Compiling JZNetwork PlaylistImportAdapterRegistry.swift
+[234/268] Compiling JZNetwork KugouRecognizeAdapter.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Recognize/KugouRecognizeAdapter.swift:78:29: warning: 'as' test is always true
+76 |                 return .failure(failure)
+77 |             }
+78 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+79 |             let token = RecognizeChannelDiagnostic.failureToken(failure)
+80 |             diagnostics?.record("recognize.channel.kugou:failure:\(token)", level: .warning)
+[235/268] Compiling JZNetwork NeteaseRecognizeAdapter.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Recognize/NeteaseRecognizeAdapter.swift:64:29: warning: 'as' test is always true
+62 |                 return .failure(failure)
+63 |             }
+64 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+65 |             let token = RecognizeChannelDiagnostic.failureToken(failure)
+66 |             diagnostics?.record("recognize.channel.netease:failure:\(token)", level: .warning)
+[236/268] Emitting module JZNetwork
+[237/268] Compiling JZNetwork KugouPlaylistImportAdapter.swift
+[238/268] Compiling JZNetwork LyricsEndpoints.swift
+[239/268] Compiling JZNetwork NeteaseDiscoverAdapter.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift:26:33: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[BannerItem], AppFailure>' may introduce data races
+ 24 |             transport: transport,
+ 25 |             label: "netease-banner",
+ 26 |             parse: BannerParser.parse)
+    |                                 `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[BannerItem], AppFailure>' may introduce data races
+ 27 |     }
+ 28 | 
+[240/268] Compiling JZNetwork NeteaseAdapters.swift
+[241/268] Compiling JZNetwork StreamAdapterPolicies.swift
+[242/268] Compiling JZNetwork SearchEndpoints.swift
+[243/268] Compiling JZNetwork StreamAdapterSupport.swift
+[244/268] Compiling JZNetwork StreamAdapterRegistry.swift
+[245/268] Compiling JZNetwork StreamEndpoints.swift
+[246/268] Compiling JZNetwork QQAdapters.swift
+[247/268] Compiling JZNetwork SleepSourceAdapter.swift
+[248/268] Compiling JZNetwork KuwoKugouAdapters.swift
+[249/268] Compiling JZNetwork SearchAdapters.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift:68:35: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+ 66 |             url: SearchEndpoints.qq(keyword: request.text, limit: request.limit, page: request.page),
+ 67 |             headers: SearchHTTP.headers(referer: "https://y.qq.com/"),
+ 68 |             parse: QQSearchParser.parse, failureLabel: "qq-search")
+    |                                   `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+ 69 |     }
+ 70 | }
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift:86:40: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+ 84 |             url: SearchEndpoints.netease(keyword: request.text, limit: request.limit, page: request.page),
+ 85 |             headers: SearchHTTP.headers(referer: "https://music.163.com/"),
+ 86 |             parse: NeteaseSearchParser.parse, failureLabel: "netease-search")
+    |                                        `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+ 87 |     }
+ 88 | }
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift:104:37: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+102 |             url: SearchEndpoints.kuwo(keyword: request.text, limit: request.limit, page: request.page),
+103 |             headers: SearchHTTP.headers(referer: "https://www.kuwo.cn/"),
+104 |             parse: KuwoSearchParser.parse, failureLabel: "kuwo-search")
+    |                                     `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+105 |     }
+106 | }
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift:122:38: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+120 |             url: SearchEndpoints.kugou(keyword: request.text, limit: request.limit, page: request.page),
+121 |             headers: SearchHTTP.headers(referer: "https://www.kugou.com/"),
+122 |             parse: KugouSearchParser.parse, failureLabel: "kugou-search")
+    |                                      `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[SearchCandidate], AppFailure>' may introduce data races
+123 |     }
+124 | }
+[250/268] Compiling JZNetwork URLSessionHTTPClient.swift
+[251/268] Compiling JZNetwork LyricsAdapters.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Lyrics/LyricsAdapters.swift:14:29: warning: 'as' test is always true
+ 12 |             guard response.isSuccess else { return .failure(.httpStatus(response.status)) }
+ 13 |             return .success(response.body)
+ 14 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 15 |             return .failure(failure)
+ 16 |         } catch {
+[252/268] Compiling JZNetwork DiscoverAdapters.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift:70:36: warning: converting non-sendable function value to '@Sendable (Data) -> Result<KuwoChartPage, AppFailure>' may introduce data races
+ 68 |             transport: transport,
+ 69 |             label: "kuwo-hot",
+ 70 |             parse: KuwoChartParser.parse)
+    |                                    `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<KuwoChartPage, AppFailure>' may introduce data races
+ 71 |     }
+ 72 | 
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift:80:39: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[DiscoverRelease], AppFailure>' may introduce data races
+ 78 |             transport: transport,
+ 79 |             label: "kuwo-latest",
+ 80 |             parse: KuwoPlaylistParser.parseLatest)
+    |                                       `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[DiscoverRelease], AppFailure>' may introduce data races
+ 81 |     }
+ 82 | 
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift:91:39: warning: converting non-sendable function value to '@Sendable (Data) -> Result<PlaylistSquarePage, AppFailure>' may introduce data races
+ 89 |             transport: transport,
+ 90 |             label: "kuwo-square-\(sort.rawValue)",
+ 91 |             parse: KuwoPlaylistParser.parseSquare)
+    |                                       `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<PlaylistSquarePage, AppFailure>' may introduce data races
+ 92 |     }
+ 93 | 
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift:116:37: warning: converting non-sendable function value to '@Sendable (Data) -> Result<ArtistPage, AppFailure>' may introduce data races
+114 |             transport: transport,
+115 |             label: "kuwo-artists",
+116 |             parse: KuwoArtistParser.parseDirectory)
+    |                                     `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<ArtistPage, AppFailure>' may introduce data races
+117 |     }
+118 | 
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift:131:37: warning: converting non-sendable function value to '@Sendable (Data) -> Result<ArtistSongPage, AppFailure>' may introduce data races
+129 |             before: Deadline.after(TimeBudget.artistMoreRequest),
+130 |             policy: RetryPolicies.artistMorePolicy(attemptBudget: TimeBudget.artistMoreAttempt),
+131 |             parse: KuwoArtistParser.parseSongs)
+    |                                     `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<ArtistSongPage, AppFailure>' may introduce data races
+132 |     }
+133 | 
+
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift:142:37: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[ArtistSummary], AppFailure>' may introduce data races
+140 |             transport: transport,
+141 |             label: "kuwo-artist-search",
+142 |             parse: KuwoArtistParser.parseSearchProfiles)
+    |                                     `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[ArtistSummary], AppFailure>' may introduce data races
+143 |     }
+144 | }
+[253/268] Compiling JZNetwork NeteasePlaylistImportAdapter.swift
+[254/268] Compiling JZNetwork KuwoPlaylistImportAdapter.swift
+[255/268] Compiling JZNetwork NeteasePlaylistRemote.swift
+[256/268] Compiling JZNetwork BiliDiscoverAdapter.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Discover/BiliDiscoverAdapter.swift:26:36: warning: converting non-sendable function value to '@Sendable (Data) -> Result<[BiliPeriod], AppFailure>' may introduce data races
+24 |             transport: transport,
+25 |             label: "bili-periods",
+26 |             parse: BiliChartParser.parsePeriods)
+   |                                    `- warning: converting non-sendable function value to '@Sendable (Data) -> Result<[BiliPeriod], AppFailure>' may introduce data races
+27 |     }
+28 | 
+[257/268] Compiling JZNetwork NetworkCoverFetcher.swift
+/tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/Sources/JZNetwork/Cover/NetworkCoverFetcher.swift:242:29: warning: 'as' test is always true
+240 |             }
+241 |             return .success(root)
+242 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+243 |             return .failure(failure)
+244 |         } catch {
+[258/268] Compiling JZNetwork CoverResolverLive.swift
+[259/269] Wrapping AST for JZNetwork for debugging
+[261/273] Emitting module JZNetworkTests
+[262/273] Compiling JZNetworkTests NeteaseDiscoverAdapterTests.swift
+[263/273] Compiling JZNetworkTests RetryAdaptersTests.swift
+[264/273] Compiling JZNetworkTests PlaylistImportAdaptersTests.swift
+[265/274] /tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/.build/x86_64-unknown-linux-gnu/debug/JZMusicAdaptersPackageDiscoveredTests.derived/all-discovered-tests.swift
+[266/274] Write sources
+[267/274] Wrapping AST for JZNetworkTests for debugging
+[269/277] Compiling JZMusicAdaptersPackageDiscoveredTests all-discovered-tests.swift
+[270/277] Emitting module JZMusicAdaptersPackageDiscoveredTests
+[271/277] Compiling JZMusicAdaptersPackageDiscoveredTests JZNetworkTests.swift
+[272/278] /tmp/jz-adapter-tests.8iJ0re/JZMusicAdapters/.build/x86_64-unknown-linux-gnu/debug/JZMusicAdaptersPackageTests.derived/runner.swift
+[273/278] Write sources
+[274/278] Wrapping AST for JZMusicAdaptersPackageDiscoveredTests for debugging
+[276/280] Emitting module JZMusicAdaptersPackageTests
+[277/280] Compiling JZMusicAdaptersPackageTests runner.swift
+[278/281] Wrapping AST for JZMusicAdaptersPackageTests for debugging
+[279/281] Write Objects.LinkFileList
+[280/281] Linking JZMusicAdaptersPackageTests.xctest
+Build complete! (29.37s)
+Test Suite 'All tests' started at 2026-12-26 22:47:58.746
+Test Suite 'debug.xctest' started at 2026-12-26 22:47:58.763
+Test Suite 'NeteaseDiscoverAdapterTests' started at 2026-12-26 22:47:58.763
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterBatchFailureFailsWholeDetail' started at 2026-12-26 22:47:58.763
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterBatchFailureFailsWholeDetail' passed (0.026 seconds)
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterFallsBackToV3OnSoftFailure' started at 2026-12-26 22:47:58.789
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterFallsBackToV3OnSoftFailure' passed (0.001 seconds)
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterFetchesFullDetailViaTrackIDsAndPlayCount' started at 2026-12-26 22:47:58.790
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterFetchesFullDetailViaTrackIDsAndPlayCount' passed (0.002 seconds)
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterRateLimitDoesNotFallback' started at 2026-12-26 22:47:58.792
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterRateLimitDoesNotFallback' passed (0.0 seconds)
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterSupplementsMissingTrackIDsInBatchesOf200' started at 2026-12-26 22:47:58.793
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterSupplementsMissingTrackIDsInBatchesOf200' passed (0.038 seconds)
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterTotalSongCountUsesReportedTotalWhenLarger' started at 2026-12-26 22:47:58.830
+Test Case 'NeteaseDiscoverAdapterTests.testNeteaseDiscoverAdapterTotalSongCountUsesReportedTotalWhenLarger' passed (0.003 seconds)
+Test Suite 'NeteaseDiscoverAdapterTests' passed at 2026-12-26 22:47:58.833
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.07 (0.07) seconds
+Test Suite 'PlaylistImportAdaptersTests' started at 2026-12-26 22:47:58.833
+Test Case 'PlaylistImportAdaptersTests.testKugouAdapterGcidUnresolvedAndPagination' started at 2026-12-26 22:47:58.833
+Test Case 'PlaylistImportAdaptersTests.testKugouAdapterGcidUnresolvedAndPagination' passed (0.01 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKugouAdapterInfoFailureIsNonFatalBut429Stops' started at 2026-12-26 22:47:58.843
+Test Case 'PlaylistImportAdaptersTests.testKugouAdapterInfoFailureIsNonFatalBut429Stops' passed (0.001 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKugouAdapterResolvesGcidToNumericIDAndInfo' started at 2026-12-26 22:47:58.844
+Test Case 'PlaylistImportAdaptersTests.testKugouAdapterResolvesGcidToNumericIDAndInfo' passed (0.001 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKugouExactly1000IsNotTruncatedAnd1001Is' started at 2026-12-26 22:47:58.845
+Test Case 'PlaylistImportAdaptersTests.testKugouExactly1000IsNotTruncatedAnd1001Is' passed (0.153 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKuwoAdapterCapsAt1000AcrossMaxTenPages' started at 2026-12-26 22:47:58.998
+Test Case 'PlaylistImportAdaptersTests.testKuwoAdapterCapsAt1000AcrossMaxTenPages' passed (0.081 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKuwoAdapterPageZeroEmptyAndMidPageFailure' started at 2026-12-26 22:47:59.078
+Test Case 'PlaylistImportAdaptersTests.testKuwoAdapterPageZeroEmptyAndMidPageFailure' passed (0.008 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKuwoAdapterPaginatesUntilTotal' started at 2026-12-26 22:47:59.087
+Test Case 'PlaylistImportAdaptersTests.testKuwoAdapterPaginatesUntilTotal' passed (0.019 seconds)
+Test Case 'PlaylistImportAdaptersTests.testKuwoExactly1000IsNotTruncatedAnd1001Is' started at 2026-12-26 22:47:59.105
+Test Case 'PlaylistImportAdaptersTests.testKuwoExactly1000IsNotTruncatedAnd1001Is' passed (0.158 seconds)
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterBatchFailureFailsWholeImport' started at 2026-12-26 22:47:59.264
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterBatchFailureFailsWholeImport' passed (0.019 seconds)
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterFallsBackToV3OnSoftFailure' started at 2026-12-26 22:47:59.283
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterFallsBackToV3OnSoftFailure' passed (0.001 seconds)
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterRateLimitDoesNotFallback' started at 2026-12-26 22:47:59.283
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterRateLimitDoesNotFallback' passed (0.0 seconds)
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterSupplementsMissingTrackIDsInBatches' started at 2026-12-26 22:47:59.284
+Test Case 'PlaylistImportAdaptersTests.testNeteaseAdapterSupplementsMissingTrackIDsInBatches' passed (0.001 seconds)
+Test Case 'PlaylistImportAdaptersTests.testQQAdapter403And429StopNoRetry' started at 2026-12-26 22:47:59.285
+Test Case 'PlaylistImportAdaptersTests.testQQAdapter403And429StopNoRetry' passed (0.0 seconds)
+Test Case 'PlaylistImportAdaptersTests.testQQAdapterUsesLegacyEndpointAndReferer' started at 2026-12-26 22:47:59.285
+Test Case 'PlaylistImportAdaptersTests.testQQAdapterUsesLegacyEndpointAndReferer' passed (0.001 seconds)
+Test Suite 'PlaylistImportAdaptersTests' passed at 2026-12-26 22:47:59.286
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.452 (0.452) seconds
+Test Suite 'RetryAdaptersTests' started at 2026-12-26 22:47:59.286
+Test Case 'RetryAdaptersTests.testArtistMoreDoesNotRetry429Or403' started at 2026-12-26 22:47:59.286
+Test Case 'RetryAdaptersTests.testArtistMoreDoesNotRetry429Or403' passed (0.0 seconds)
+Test Case 'RetryAdaptersTests.testArtistMoreFailsAfterThreeAttempts' started at 2026-12-26 22:47:59.286
+Test Case 'RetryAdaptersTests.testArtistMoreFailsAfterThreeAttempts' passed (0.604 seconds)
+Test Case 'RetryAdaptersTests.testArtistMoreRetries503TwiceThenSucceeds' started at 2026-12-26 22:47:59.891
+Test Case 'RetryAdaptersTests.testArtistMoreRetries503TwiceThenSucceeds' passed (0.603 seconds)
+Test Case 'RetryAdaptersTests.testArtistMoreRetriesTimeoutTwiceThenSucceeds' started at 2026-12-26 22:48:00.493
+Test Case 'RetryAdaptersTests.testArtistMoreRetriesTimeoutTwiceThenSucceeds' passed (0.603 seconds)
+Test Case 'RetryAdaptersTests.testDiscoverRunnerDoesNotRetry429' started at 2026-12-26 22:48:01.096
+Test Case 'RetryAdaptersTests.testDiscoverRunnerDoesNotRetry429' passed (0.001 seconds)
+Test Case 'RetryAdaptersTests.testDiscoverRunnerRetries503OnceThenSucceeds' started at 2026-12-26 22:48:01.097
+Test Case 'RetryAdaptersTests.testDiscoverRunnerRetries503OnceThenSucceeds' passed (0.202 seconds)
+Test Case 'RetryAdaptersTests.testDiscoverRunnerRetriesAfterTimeoutThenSucceeds' started at 2026-12-26 22:48:01.299
+Test Case 'RetryAdaptersTests.testDiscoverRunnerRetriesAfterTimeoutThenSucceeds' passed (0.202 seconds)
+Test Case 'RetryAdaptersTests.testDiscoverRunnerRetriesAtMostOnceOnPersistent503' started at 2026-12-26 22:48:01.501
+Test Case 'RetryAdaptersTests.testDiscoverRunnerRetriesAtMostOnceOnPersistent503' passed (0.202 seconds)
+Test Case 'RetryAdaptersTests.testKuwoArtistSongsAdapterDoesNotRetry429' started at 2026-12-26 22:48:01.703
+Test Case 'RetryAdaptersTests.testKuwoArtistSongsAdapterDoesNotRetry429' passed (0.0 seconds)
+Test Case 'RetryAdaptersTests.testKuwoArtistSongsAdapterUsesArtistMorePolicy' started at 2026-12-26 22:48:01.704
+Test Case 'RetryAdaptersTests.testKuwoArtistSongsAdapterUsesArtistMorePolicy' passed (0.602 seconds)
+Test Case 'RetryAdaptersTests.testSearchRunnerDoesNotRetry429' started at 2026-12-26 22:48:02.306
+Test Case 'RetryAdaptersTests.testSearchRunnerDoesNotRetry429' passed (0.0 seconds)
+Test Case 'RetryAdaptersTests.testSearchRunnerRetries503OnceThenSucceeds' started at 2026-12-26 22:48:02.307
+Test Case 'RetryAdaptersTests.testSearchRunnerRetries503OnceThenSucceeds' passed (0.201 seconds)
+Test Case 'RetryAdaptersTests.testSearchRunnerRetriesAfterTimeoutThenSucceeds' started at 2026-12-26 22:48:02.508
+Test Case 'RetryAdaptersTests.testSearchRunnerRetriesAfterTimeoutThenSucceeds' passed (0.201 seconds)
+Test Case 'RetryAdaptersTests.testSearchRunnerRetriesAtMostOnceOnPersistent503' started at 2026-12-26 22:48:02.709
+Test Case 'RetryAdaptersTests.testSearchRunnerRetriesAtMostOnceOnPersistent503' passed (0.201 seconds)
+Test Case 'RetryAdaptersTests.testStreamSupportDoesNotRetry429' started at 2026-12-26 22:48:02.910
+Test Case 'RetryAdaptersTests.testStreamSupportDoesNotRetry429' passed (0.0 seconds)
+Test Case 'RetryAdaptersTests.testStreamSupportRetries503OnceThenSucceeds' started at 2026-12-26 22:48:02.910
+Test Case 'RetryAdaptersTests.testStreamSupportRetries503OnceThenSucceeds' passed (0.201 seconds)
+Test Case 'RetryAdaptersTests.testStreamSupportRetriesAfterTimeoutThenSucceeds' started at 2026-12-26 22:48:03.111
+Test Case 'RetryAdaptersTests.testStreamSupportRetriesAfterTimeoutThenSucceeds' passed (0.201 seconds)
+Test Suite 'RetryAdaptersTests' passed at 2026-12-26 22:48:03.311
+	 Executed 17 tests, with 0 failures (0 unexpected) in 4.025 (4.025) seconds
+Test Suite 'debug.xctest' passed at 2026-12-26 22:48:03.312
+	 Executed 37 tests, with 0 failures (0 unexpected) in 4.547 (4.547) seconds
+Test Suite 'All tests' passed at 2026-12-26 22:48:03.312
+	 Executed 37 tests, with 0 failures (0 unexpected) in 4.547 (4.547) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

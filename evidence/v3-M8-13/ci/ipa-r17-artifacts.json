@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 17917982244,
+      "node_id": "MDg6QXJ0aWZhY3QxNzkxNzk4MjI0NA==",
+      "name": "JZ-Music-v3-m0-ios-ipa",
+      "size_in_bytes": 6763296,
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/17917982244",
+      "archive_download_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/17917982244/zip",
+      "expired": false,
+      "digest": "sha256:d03efcb4c8aa74444c44b32b1295848ac3d89abf6d8a91ac56cae5bc883597bc",
+      "created_at": "2026-12-26T14:49:11Z",
+      "updated_at": "2026-12-26T14:49:11Z",
+      "expires_at": "2027-01-09T14:49:08Z",
+      "workflow_run": {
+        "id": 51962530683,
+        "repository_id": 1439249219,
+        "head_repository_id": 1439249219,
+        "head_branch": "fix/m811",
+        "head_sha": "1862f1b69caad85ab097d41b500820a363bb6b56"
+      }
+    }
+  ]
+}
