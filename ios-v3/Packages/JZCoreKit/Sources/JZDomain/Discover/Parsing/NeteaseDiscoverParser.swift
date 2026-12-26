@@ -8,7 +8,8 @@ import JZCore
 /// - `code` 若存在必须 200，缺失接受（旧 v1 样本/自测夹具无 code）；HTTP 非 2xx 由适配器映射；
 /// - `tracks` 缺失/非数组/空/全无效行 → `.unknown("netease-detail-empty")`；最多 100 首（夹 1…100）；
 /// - **不重排、不删行、不过 Junk**：只丢缺/0 id 或空歌名的无效行；官方名次由展示层按下标 + 1；
-/// - 歌手按 `ar`/`artists` 数组逐项保留（不 join 再 `splitArtists`：`A&B` 不劈开）；
+/// - 歌手按 `ar`/`artists` 数组走 `ArtistText.sanitizedArray`：不 join 再按 `&` 劈开（`A&B` 不被拆），
+///   但数组元素里的斜杠类脏分隔符（`A//B`）会被拆开/去空项；
 /// - 时长 `dt` 正数优先、`duration` 兜底，毫秒精确 `/1000.0`（0/负 → 0）；
 /// - 封面 `ImagePolicy.upgradedURLString` 升 https；缺失 → nil（不造假）；
 /// - 详情 `totalSongCount = max(trackCount ?? songs.count, songs.count)`；`playCount` 有则解析、无则 0；
@@ -155,11 +156,10 @@ public enum NeteaseDiscoverParser {
         let title = DiscoverText.clean(DiscoverJSON.text(item["name"]))
         guard !title.isEmpty else { return nil }
 
-        // `ar` 为数组（含空数组）就用 `ar`，否则回退 `artists`；逐项清洗保留，不 join/split。
+        // `ar` 为数组（含空数组）就用 `ar`，否则回退 `artists`；数组元素只按斜杠类分隔符清洗（`&` 保留）。
         let artistItems = dictArray(item["ar"]) ?? dictArray(item["artists"]) ?? []
-        let artists = artistItems.compactMap { entry in
-            DiscoverText.cleanOrNil(DiscoverJSON.text(entry["name"]))
-        }
+        let artists = ArtistText.sanitizedArray(
+            artistItems.compactMap { DiscoverJSON.text($0["name"]) })
         let albumDict = (item["al"] as? [String: Any])
             ?? (item["album"] as? [String: Any]) ?? [:]
         let album = DiscoverText.clean(DiscoverJSON.text(albumDict["name"]))

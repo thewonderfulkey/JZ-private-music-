@@ -160,7 +160,56 @@ struct DownloadsScreen: View {
         Menu {
             Button("导入") {}.accessibilityIdentifier("downloads.import")
         } label: { Image(systemName: "ellipsis") }.accessibilityIdentifier("downloads.more")
+        ImportSheet(model: library, autoPick: true) { }
+        func confirm() {
+            asksDelete = false
+            Task { await model.deleteSelected() }
+        }
     }
+}
+""",
+    f"{FEATURES}/Download/DownloadSupportViews.swift": """
+struct DownloadDeleteBar: View {
+    var body: some View {
+        Button {} label: {
+            Label("全选", systemImage: "checkmark.circle").frame(minHeight: 44)
+        }
+        .accessibilityIdentifier("downloads.selectAll")
+        ProgressView(value: progress.fraction)
+            .accessibilityIdentifier("downloads.deleteProgress")
+        Button {} label: { Text("删除所选") }
+            .accessibilityIdentifier("downloads.deleteSelected")
+    }
+}
+""",
+    f"{FEATURES}/Download/DownloadModel.swift": """
+struct DownloadDeleteProgress { let done: Int; let total: Int }
+final class DownloadModel {
+    var deleteProgress: DownloadDeleteProgress?
+    var isDeleting: Bool { deleteProgress != nil }
+    func deleteSelected() async {
+        deleteProgress = DownloadDeleteProgress(done: 1, total: 1)
+    }
+}
+""",
+    f"{FEATURES}/Download/ImportSheet.swift": """
+struct ImportSheet: View {
+    let autoPick: Bool
+    var body: some View {
+        Text("选择文件").jzOnTransitionCompleted { }
+        callback(onClose)
+    }
+    func autoPickIfNeeded() async {
+        switch outcome {
+        case .cancelled: onClose()
+        default: break
+        }
+    }
+}
+""",
+    f"{FEATURES}/Download/LocalLibraryModel.swift": """
+final class LocalLibraryModel {
+    func pickFiles() async -> FilePickOutcome { .cancelled }
 }
 """,
     f"{FEATURES}/Player/PlayerModel.swift": """
@@ -228,11 +277,19 @@ struct PlayerScreen: View {
     f"{FEATURES}/Player/PlayerArtistSheet.swift": """
 struct PlayerArtistSheet: View {
     var body: some View {
-        Text("选择歌手").accessibilityIdentifier("player.artist.choice.0")
+        Text(choice.name).accessibilityIdentifier("player.artist.choice.0")
         Palette.floatingDarkSurface
         onFound(match)
         onFallbackSearch(name)
+        card.accessibilityElement(children: .contain)
+            .accessibilityIdentifier("player.artist.chooser.title")
+            .accessibilityLabel("选择歌手")
     }
+}
+private enum ArtistChooserMetrics {
+    static let rowHeight: CGFloat = 76
+    static let maxVisibleRows = 4
+    static let verticalPadding: CGFloat = 16
 }
 enum PlayerArtistResolver {
     static func resolve(name: String, repository: r) async -> ArtistSummary? {
@@ -252,14 +309,21 @@ struct PlayerArtistDetailSheet: View {
     f"{FEATURES}/Player/QueueSheet.swift": """
 struct QueueSheet: View {
     let listHorizontalInset: CGFloat = 0
+    @State private var positioned = false
     var body: some View {
         ScrollViewReader { proxy in
+            queueList
+                .opacity(positioned ? 1 : 0)
+                .onAppear { position(proxy) }
             JZRowButton(identifier: "sheet.queue.row.0") { Text("x") }
             Capsule().animation(reduceMotion ? nil : .easeInOut(duration: MotionPolicies.queueBarDurationBase)
                 .repeatForever(autoreverses: true), value: animate)
             var body: some View { EmptyView() }
         }
-        .jzOnTransitionCompleted { proxy.scrollTo(index, anchor: .center) }
+        .onDisappear { positioned = false }
+    }
+    func position(_ proxy: ScrollViewProxy) {
+        proxy.scrollTo(target, anchor: .center)
     }
 }
 """,
@@ -326,9 +390,106 @@ struct SearchScreen: View {
 enum DiscoverLimits { static let neteasePlaylistLimit = 100 }
 enum DiscoverCopy { static func squareNeteaseProgress(shown: Int, total: Int) -> String { "" } }
 """,
+    f"{CORE}/Playback.swift": """
+public struct PrefetchState {
+    var token: UInt64 = 0
+    var index: Int?
+}
+public struct PlaybackState {
+    var prefetchPlanSeq: UInt64 = 0
+    var prefetch = PrefetchState()
+    mutating func invalidatePrefetch() {
+        prefetchPlanSeq &+= 1
+        prefetch = PrefetchState()
+    }
+    func canAdoptQueue(for tapped: TrackID) -> Bool { true }
+}
+public enum PlaybackEvent {
+    case adoptQueue(PlayQueue, index: Int)
+    case prefetchReady(token: UInt64, index: Int, audio: ResolvedAudio)
+    case prefetchFailed(token: UInt64, index: Int, failure: AppFailure)
+}
+""",
+    f"{CORE}/PlaybackReducer.swift": """
+enum PlaybackReducer {
+    static func reduce(_ state: inout PlaybackState, _ event: PlaybackEvent) -> [PlaybackEffect] {
+        switch event {
+        case .adoptQueue(let queue, let index):
+            state.invalidatePrefetch()
+            return [.updateNowPlaying, .persistSnapshot]
+        case .prefetchReady(let token, let index, let audio):
+            guard state.prefetch.token == token, state.prefetch.index == index,
+                  state.prefetch.phase == .resolving else { return [] }
+            state.prefetch.audio = audio
+            return []
+        case .prefetchFailed(let token, let index, _):
+            guard state.prefetch.token == token, state.prefetch.phase == .resolving else { return [] }
+            return []
+        default:
+            return []
+        }
+    }
+}
+""",
+    f"{CORE}/PlaybackReducer+Prefetch.swift": """
+extension PlaybackReducer {
+    static func startWithPrefetchedAudio(_ state: inout PlaybackState, queue: PlayQueue,
+                                         index: Int, audio: ResolvedAudio) -> [PlaybackEffect] {
+        state.resolved = audio
+        return [.load(audio, position: 0, generation: state.generation),
+                .updateNowPlaying, .persistSnapshot]
+    }
+    static func shufflePrefetchPlan(_ state: PlaybackState, count: Int) -> Int? { nil }
+    static func tickPrefetch(_ state: inout PlaybackState) -> [PlaybackEffect] { [] }
+}
+""",
+    f"{CORE}/Policies/PlaybackPolicies.swift": """
+public enum PlaybackPolicies {
+    public static let prefetchWindowSeconds: ClosedRange<Double> = 1...20
+    public static let prefetchMaxAttempts = 2
+}
+""",
+    f"{DOMAIN}/Playback/QueueStarter.swift": """
+public actor QueueStarter {
+    public func play(from visible: [DisplayedTrack], tapped: TrackID,
+                     origin: QueueOrigin) async -> Bool {
+        let queue = QueueFactory.make(visible: visible, tapped: tapped, origin: origin)!
+        let index = queue.index(of: tapped)!
+        if await engine.snapshot().canAdoptQueue(for: tapped) {
+            await engine.send(.adoptQueue(queue, index: index))
+            return true
+        }
+        await engine.send(.startQueue(queue, index: index, intent: .userTap))
+        return true
+    }
+}
+""",
+    f"{CORE}/ArtistText.swift": """
+public enum ArtistText {
+    public static func decodeEntities(_ raw: String) -> String { raw }
+    public static func decodeUnicodeEscapes(_ raw: String) -> String { raw }
+    public static func decode(_ raw: String) -> String { raw }
+    public static func split(rawJoined raw: String) -> [String] { [] }
+    public static func sanitize(_ raw: String) -> String { raw }
+    public static func sanitizedArray(_ raw: [String]) -> [String] { raw }
+}
+""",
+    f"{DOMAIN}/Search/Parsing/SearchParsingSupport.swift": """
+enum SearchText {
+    static func decodeEntities(_ raw: String) -> String { ArtistText.decodeEntities(raw) }
+    static func splitArtists(_ raw: String) -> [String] { ArtistText.split(rawJoined: raw) }
+}
+""",
+    f"{DOMAIN}/Discover/Parsing/DiscoverParsingSupport.swift": """
+enum DiscoverText {
+    static func clean(_ raw: String?) -> String { ArtistText.decode(raw ?? "") }
+    static func splitArtists(_ raw: String?) -> [String] { ArtistText.split(rawJoined: clean(raw)) }
+}
+""",
     f"{CORE}/Policies/RetryPolicies.swift": """
 enum RetryPolicies {
     static let maxAutomaticRetries = 1
+    static let artistMoreRetries = 2
     static func isRetryable(_ failure: AppFailure) -> Bool {
         switch failure {
         case .offline, .timeout, .decodeFailed: return true
@@ -337,6 +498,7 @@ enum RetryPolicies {
         }
     }
     static func policy(attemptBudget: Duration? = nil) -> RetryPolicy { RetryPolicy() }
+    static func artistMorePolicy(attemptBudget: Duration? = nil) -> RetryPolicy { RetryPolicy() }
 }
 enum RetryRunner {
     static func run() async -> Result<Int, AppFailure> { .success(0) }
@@ -462,7 +624,16 @@ struct NeteaseDiscoverAdapter {
 }
 """,
     "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift": """
-struct Kuwo { func artistSearch(keyword: String, limit: Int) async { _ = DiscoverEndpoints.kuwoArtistSearch(keyword: keyword) } }
+struct Kuwo {
+    func artistSearch(keyword: String, limit: Int) async {
+        _ = DiscoverEndpoints.kuwoArtistSearch(keyword: keyword)
+    }
+    func artistSongs() async {
+        let outcome = await DiscoverAdapterRunner.fetch(
+            before: Deadline.after(TimeBudget.artistMoreRequest),
+            policy: RetryPolicies.artistMorePolicy(attemptBudget: TimeBudget.artistMoreAttempt))
+    }
+}
 enum DiscoverAdapterRunner {
     static func fetch() async {
         _ = await RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt))
@@ -471,6 +642,12 @@ enum DiscoverAdapterRunner {
 """,
     "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AppearanceThemeTests.swift": """
 enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.937, blue: 0.898) }
+""",
+    "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/RetryAdaptersTests.swift": """
+final class RetryAdaptersTests {
+    func testArtistMoreRetries503TwiceThenSucceeds() async {}
+    func testArtistMoreDoesNotRetry429Or403() async {}
+}
 """,
     "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AllM810Tests.swift": "\n".join(
         f"func {name}() {{}}" for name in (
@@ -500,6 +677,15 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
             "testOpenArtistOpensArtistSongSheet",
             "testMultiArtistChooserMissingFallsBackToSearch",
             "testMultiArtistChooserPicksFoundArtistAndOpensDetail",
+            "testArtistMoreRetries503TwiceThenSucceeds",
+            "testArtistMoreDoesNotRetry429Or403",
+            "testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting",
+            "testSanitizeFoldsSlashRunsAndTrimsEdges",
+            "testAdoptQueueReplacesWholeQueueAndKeepsCurrentPlayback",
+            "testPrefetchReadyIsConsumedOnItemEndedWithoutResolve",
+            "testTappingCurrentSongAdoptsNewQueueWithoutReloading",
+            "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
+            "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
         )
     ) + "\n",
 }
@@ -530,6 +716,10 @@ def _write(root: Path, rel: str, text: str) -> None:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+def _remove(root: Path, rel: str) -> None:
+    (root / rel).unlink()
 
 
 def _remove_ios(root: Path) -> None:
@@ -593,8 +783,10 @@ def main() -> int:
         "neteasePlaylistList(limit: clamped, offset: max(offset, 0))", "neteasePlaylistList(limit: clamped)"))
     _case("R4 歌手弹层不再查歌手大全", lambda r: _replace(
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "loadArtistSearch(keyword: name)", "nil"))
-    _case("R4 多歌手 chooser 丢失", lambda r: _replace(
-        r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "选择歌手", "选择"))
+    _case("R4/T27 多歌手 chooser 恢复可见标题头", lambda r: _append(
+        r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "\nlet header = Text(\"选择歌手\")\n"))
+    _case("R4/T27 多歌手 chooser 丢旧版尺寸口径", lambda r: _replace(
+        r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "ArtistChooserMetrics", "ChooserSizes"))
     _case("R4 单歌手又走透明解析弹层", lambda r: _replace(
         r, f"{FEATURES}/Player/PlayerScreen.swift",
         "PlayerArtistResolver.resolve", "nil"))
@@ -693,6 +885,43 @@ def main() -> int:
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
         "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt))",
         "transport.send(request)"))
+    _case("R14/T25 显示更多不再自动重试", lambda r: _replace(
+        r, f"{CORE}/Policies/RetryPolicies.swift",
+        "artistMoreRetries = 2", "artistMoreRetries = 1"))
+    _case("R14/T28 全选留回 toolbar", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nlet legacy = \"downloads.selectAll\"\n"))
+    _case("R14/T29 搜索解析自带第二套清洗", lambda r: _append(
+        r, f"{DOMAIN}/Search/Parsing/SearchParsingSupport.swift",
+        "\nlet legacy = \"x\".replacingOccurrences(of: \"//\", with: \"/\")\n"))
+    _case("R14/T29 清洗引擎缺失", lambda r: _remove(
+        r, f"{CORE}/ArtistText.swift"))
+    _case("R14/T30 确认层等删除完才关", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "asksDelete = false\n            Task { await model.deleteSelected() }",
+        "Task {\n                await model.deleteSelected()\n                asksDelete = false\n            }"))
+    _case("R14/T30 删除没有进度投影", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadModel.swift",
+        "deleteProgress = DownloadDeleteProgress", "ignored = DownloadDeleteProgress"))
+    _case("R14/T31 导入入口不自动弹选择器", lambda r: _replace(
+        r, f"{FEATURES}/Download/ImportSheet.swift", "autoPickIfNeeded", "manualPick"))
+    _case("R14/T31 下载页导入未开 autoPick", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "ImportSheet(model: library, autoPick: true)", "ImportSheet(model: library)"))
+    _case("R14/T32 同曲再点又走 startQueue", lambda r: _replace(
+        r, f"{DOMAIN}/Playback/QueueStarter.swift",
+        "if await engine.snapshot().canAdoptQueue(for: tapped) {", "if false {"))
+    _case("R14/T33 预取窗口回退 20-30 秒", lambda r: _replace(
+        r, f"{CORE}/Policies/PlaybackPolicies.swift",
+        "prefetchWindowSeconds: ClosedRange<Double> = 1...20",
+        "prefetchWindowSeconds: ClosedRange<Double> = 20...30"))
+    _case("R14/T33 预取结果不再被消费", lambda r: _replace(
+        r, f"{CORE}/PlaybackReducer+Prefetch.swift",
+        "func startWithPrefetchedAudio", "func startWithFreshResolve"))
+    _case("R14/T33 预取结果不再校验 token", lambda r: _replace(
+        r, f"{CORE}/PlaybackReducer.swift",
+        "guard state.prefetch.token == token, state.prefetch.index == index,",
+        "guard true, state.prefetch.index == index,"))
     _case("R12 丢回归测试", lambda r: _replace(
         r, "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AllM810Tests.swift",
         "testNeteaseSquareLoadsAllPages", "testNeteaseSquareOnly30"))

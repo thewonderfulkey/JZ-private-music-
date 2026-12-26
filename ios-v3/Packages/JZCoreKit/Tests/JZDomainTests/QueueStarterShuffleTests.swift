@@ -44,6 +44,20 @@ private actor PIShufflePlayback: PlaybackControlling {
     }
 }
 
+/// T32：记录 QueueStarter 发出的原始事件，用于断言「同曲只发 adoptQueue」/「失败回退 startQueue」。
+private actor PIAdoptPlayback: PlaybackControlling {
+    private let state: PlaybackState
+    private(set) var events: [PlaybackEvent] = []
+
+    init(state: PlaybackState) { self.state = state }
+
+    func snapshot() async -> PlaybackState { state }
+
+    func send(_ event: PlaybackEvent) async { events.append(event) }
+
+    func updates() async -> AsyncStream<PlaybackState> { AsyncStream { _ in } }
+}
+
 final class QueueStarterShuffleTests: XCTestCase {
     private func tracks(_ count: Int) -> [DisplayedTrack] {
         (0..<count).map { index in
@@ -118,5 +132,92 @@ final class QueueStarterShuffleTests: XCTestCase {
         let started = await engine.lastStart()
         XCTAssertEqual(started?.index, 0)
         XCTAssertEqual(started?.queue.items, visible)
+    }
+
+    // MARK: - T32：再点当前播放歌曲只换队列
+
+    private func resolvedAudio() -> ResolvedAudio {
+        ResolvedAudio(url: URL(string: "https://x.example/a.mp3")!, backend: "test",
+                      facts: AudioFacts(container: .mp3, totalBytes: 8_000_000,
+                                        measuredKbps: 320, measuredDuration: 200,
+                                        method: .rangeSniff),
+                      identity: .same(.exactTitle), origin: .network)
+    }
+
+    private func playbackState(queue: PlayQueue, index: Int, phase: PlaybackPhase,
+                               resolved: ResolvedAudio?,
+                               lastFailure: AppFailure? = nil) -> PlaybackState {
+        var state = PlaybackState.idle()
+        state.queue = queue
+        state.index = index
+        state.phase = phase
+        state.resolved = resolved
+        state.lastFailure = lastFailure
+        state.position = 42
+        state.duration = 200
+        state.generation = 3
+        return state
+    }
+
+    func testPlayOnCurrentPlayingSongSendsAdoptQueueOnly() async {
+        let visible = tracks(4)
+        let currentQueue = QueueFactory.all(visible, origin: .search)!
+        let engine = PIAdoptPlayback(state: playbackState(queue: currentQueue, index: 1,
+                                                          phase: .playing,
+                                                          resolved: resolvedAudio()))
+        let starter = QueueStarter(engine: engine)
+        let newVisible = [tracks(5)[4], visible[1], visible[2]]
+        let expected = QueueFactory.all(newVisible, origin: .playlist)!
+
+        let result = await starter.play(from: newVisible, tapped: visible[1].id,
+                                        origin: .playlist)
+
+        XCTAssertTrue(result)
+        let events = await engine.events
+        XCTAssertEqual(events, [.adoptQueue(expected, index: 1)],
+                       "同曲已加载：只发 adoptQueue，不重新 startQueue/resolve")
+    }
+
+    func testPlayOnCurrentPausedSongWithResolvedAudioAdoptsQueue() async {
+        let visible = tracks(3)
+        let currentQueue = QueueFactory.all(visible, origin: .search)!
+        let engine = PIAdoptPlayback(state: playbackState(queue: currentQueue, index: 0,
+                                                          phase: .paused,
+                                                          resolved: resolvedAudio()))
+        let starter = QueueStarter(engine: engine)
+        let newVisible = [visible[2], visible[0]]
+        let expected = QueueFactory.all(newVisible, origin: .favorites)!
+
+        let result = await starter.play(from: newVisible, tapped: visible[0].id,
+                                        origin: .favorites)
+
+        XCTAssertTrue(result)
+        let events = await engine.events
+        XCTAssertEqual(events, [.adoptQueue(expected, index: 1)])
+    }
+
+    func testPlayOnCurrentSongStartsQueueWhenFailedOrNotLoaded() async {
+        let visible = tracks(3)
+        let queue = QueueFactory.all(visible, origin: .search)!
+        let cases: [(PlaybackPhase, ResolvedAudio?, AppFailure?)] = [
+            (.failed(.noSource), nil, .noSource),
+            (.paused, nil, nil),
+            (.playing, nil, nil),
+            (.playing, resolvedAudio(), .timeout),
+            (.resolving, resolvedAudio(), nil),
+        ]
+        for (phase, resolved, failure) in cases {
+            let engine = PIAdoptPlayback(state: playbackState(queue: queue, index: 1,
+                                                              phase: phase,
+                                                              resolved: resolved,
+                                                              lastFailure: failure))
+            let starter = QueueStarter(engine: engine)
+            let result = await starter.play(from: visible, tapped: visible[1].id,
+                                            origin: .search)
+            XCTAssertTrue(result)
+            let events = await engine.events
+            XCTAssertEqual(events, [.startQueue(queue, index: 1, intent: .userTap)],
+                           "phase=\(phase) 不可复用当前曲，必须正常重新取流")
+        }
     }
 }

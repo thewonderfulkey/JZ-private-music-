@@ -17,7 +17,7 @@ public enum KugouSearchParser {
             for item in list {
                 guard let title = item["songname"] as? String, !title.isEmpty,
                       let hash = item["hash"] as? String, !hash.isEmpty else { continue }
-                let artists = SearchText.splitArtists(item["singername"] as? String ?? "")
+                let artists = ArtistText.split(rawJoined: item["singername"] as? String ?? "")
                 let cover = coverURL(from: item["trans_param"] as? [String: Any])
                 out.append(SearchCandidate(
                     platform: .kugou,

@@ -86,6 +86,20 @@ SEARCH_RESCUE = f"{DOMAIN}/Stream/SearchRescue.swift"
 STREAM_ENGINE = f"{DOMAIN}/Stream/StreamEngine.swift"
 SEARCH_ADAPTERS = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift"
 STREAM_SUPPORT = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift"
+# M8-13（2026-12-26 晚 9 项反馈）
+ARTIST_TEXT = f"{CORE}/ArtistText.swift"
+SEARCH_SUPPORT = f"{DOMAIN}/Search/Parsing/SearchParsingSupport.swift"
+DISCOVER_SUPPORT = f"{DOMAIN}/Discover/Parsing/DiscoverParsingSupport.swift"
+DOWNLOAD_SUPPORT = f"{FEATURES}/Download/DownloadSupportViews.swift"
+DOWNLOAD_MODEL = f"{FEATURES}/Download/DownloadModel.swift"
+IMPORT_SHEET = f"{FEATURES}/Download/ImportSheet.swift"
+LOCAL_LIBRARY_MODEL = f"{FEATURES}/Download/LocalLibraryModel.swift"
+PLAYBACK = f"{CORE}/Playback.swift"
+PLAYBACK_REDUCER = f"{CORE}/PlaybackReducer.swift"
+PREFETCH_REDUCER = f"{CORE}/PlaybackReducer+Prefetch.swift"
+PLAYBACK_RULES = f"{CORE}/PlaybackRules.swift"
+PLAYBACK_POLICIES = f"{CORE}/Policies/PlaybackPolicies.swift"
+QUEUE_STARTER = f"{DOMAIN}/Playback/QueueStarter.swift"
 
 PORTS = f"{DOMAIN}/Discover/DiscoverPorts.swift"
 REPO = f"{DOMAIN}/Discover/DiscoverRepository.swift"
@@ -129,6 +143,16 @@ TEST_NAMES = (
     "testOpenArtistOpensArtistSongSheet",
     "testMultiArtistChooserMissingFallsBackToSearch",
     "testMultiArtistChooserPicksFoundArtistAndOpensDetail",
+    # M8-13（T25–T33）
+    "testArtistMoreRetries503TwiceThenSucceeds",
+    "testArtistMoreDoesNotRetry429Or403",
+    "testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting",
+    "testSanitizeFoldsSlashRunsAndTrimsEdges",
+    "testAdoptQueueReplacesWholeQueueAndKeepsCurrentPlayback",
+    "testPrefetchReadyIsConsumedOnItemEndedWithoutResolve",
+    "testTappingCurrentSongAdoptsNewQueueWithoutReloading",
+    "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
+    "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
 )
 
 
@@ -198,7 +222,9 @@ class Ctx:
                 ))
 
     def test_names_present(self, names: tuple[str, ...]) -> None:
-        roots = [self.root / "ios-v3/Packages/JZCoreKit/Tests", self.root / "ios-v3/UITests"]
+        roots = [self.root / "ios-v3/Packages/JZCoreKit/Tests",
+                 self.root / "ios-v3/Packages/JZMusicAdapters/Tests",
+                 self.root / "ios-v3/UITests"]
         corpus = ""
         for base in roots:
             if not base.is_dir():
@@ -298,8 +324,15 @@ def scan(root: Path, _opts) -> ScanResult:
            "歌手解析必须收口 PlayerArtistResolver（歌手大全同源）；详情必须复用完整 ArtistDetailScreen")
     c.need_raw(PLAYER_SHEET, (r"player\.artist\.sheet", r"player\.artist\.row", r"player\.artist\.close"),
                "歌手详情弹层必须保留旧回归测试标识（player.artist.sheet/title/row/close）")
-    c.need_raw(PLAYER_SHEET, (r"player\.artist\.choice\.", r"选择歌手", r"floatingDarkSurface"),
+    # T27 回旧版 artistChooserCard：无可见标题头；标识挂卡片容器 + 行标识 + 暗色令牌 + 旧版尺寸口径。
+    c.need_raw(PLAYER_SHEET, (r"player\.artist\.chooser\.title", r"player\.artist\.choice\.",
+                              r"floatingDarkSurface"),
                "多歌手必须有旧版暗色选择卡（player.artist.chooser.title/choice.N）")
+    c.need(PLAYER_SHEET, (r"ArtistChooserMetrics", r"rowHeight", r"maxVisibleRows",
+                          r"accessibilityElement\(children: \.contain\)"),
+           "多歌手选择卡必须按旧版 ArtistChooserMetrics（76pt 行高/最多 4 行/自适应高度）")
+    c.forbid_raw(PLAYER_SHEET, (r'Text\("选择歌手"\)', r'Text\("这是合唱歌曲'),
+                 "多歌手选择弹层不得恢复可见标题头/副标题（T27：旧版无标题头）")
     c.need(DIRECTORY_MODEL, (r"loadArtistSearch", r"func search\(_ raw: String\)",
                              r"clearSearch"),
            "歌手大全必须有搜索/清空，数据走同一歌手搜索")
@@ -409,9 +442,13 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(PLAYER_MODEL, (r"openPlayer\(\)\s*_ = await starter\.play\(",
                           r"openPlayer\(\)\s*await starter\.playAll\("),
            "点行/播放全部必须立即 openPlayer 再 await starter（不得先等起播副作用）")
-    # T14 播放列表打开后当前曲居中
-    c.need(QUEUE, (r"ScrollViewReader", r"jzOnTransitionCompleted", r"scrollTo\([^)]*anchor: \.center\)"),
-           "播放队列必须等转场结束后把当前曲滚到可视区中间")
+    # T14/T26 播放列表打开即显示当前曲（先定位再显现，不得露出头部再跳）
+    c.need(QUEUE, (r"ScrollViewReader", r"positioned", r"\.opacity\(positioned \? 1 : 0\)",
+                   r"\.onAppear \{ position\(proxy\) \}",
+                   r"scrollTo\([^)]*anchor: \.center\)", r"positioned = false"),
+           "播放队列必须先定位当前曲再显示（opacity 0→scrollTo center→显现），打开首帧即在当前曲")
+    c.forbid(QUEUE, (r"jzOnTransitionCompleted",),
+             "播放队列不得再等 sheet 转场结束才滚动（会先露出头部再跳，T26）")
     # T16 播放页加载态只留播放键转圈，进度条下不显示解析/加载小字
     c.forbid(PROGRESS_PANE, (r"resolvingRow", r"resolvingText", r"loadingSource"),
              "播放页进度条下只允许失败状态行；加载态只由播放键转圈表达")
@@ -456,23 +493,87 @@ def scan(root: Path, _opts) -> ScanResult:
            "Demo 网易歌单详情夹具必须 120/120（验证全量载入）")
     c.need_raw(CACHE, (r"netease-playlist-v2-",),
                "网易歌单详情缓存键必须 v2（旧 v1 文件可能只有截断的前 10 首，升级后不得复用）")
-    # T18/T19 唯一共享瞬态重试引擎（只重试瞬态、最多 1 次、403/429/cancelled 永不重试）
-    c.need(RETRY_POLICY, (r"enum RetryPolicies", r"maxAutomaticRetries = 1", r"enum RetryRunner",
+    # T18/T19/T25 唯一共享瞬态重试引擎（只重试瞬态；默认 1 次，显示更多 2 次；403/429/cancelled 永不重试）
+    c.need(RETRY_POLICY, (r"enum RetryPolicies", r"maxAutomaticRetries = 1",
+                          r"artistMoreRetries = 2", r"func artistMorePolicy",
+                          r"enum RetryRunner",
                           r"func isRetryable", r"case \.offline, \.timeout, \.decodeFailed",
                           r"httpStatus"),
-           "瞬态重试必须走唯一共享 RetryPolicies/RetryRunner（只重试瞬态、最多 1 次）")
-    c.forbid(RETRY_POLICY, (r"maxAutomaticRetries = [2-9]",), "自动重试不得超过 1 次")
+           "瞬态重试必须走唯一共享 RetryPolicies/RetryRunner（默认 1 次；显示更多 2 次重试；只重试瞬态）")
+    c.forbid(RETRY_POLICY, (r"maxAutomaticRetries = [2-9]",), "默认自动重试不得超过 1 次")
     c.need(SEARCH_RESCUE, (r"outcome\.alternates", r"recordHistory: false", r"rescueTargets"),
            "跨平台补源必须合并 songs + alternates 且不写搜索历史")
     c.forbid(SEARCH_RESCUE, (r"recordHistory: true",), "自动补源不得写搜索历史")
     c.need(STREAM_ENGINE, (r"RetryRunner\.run", r"dropFirst\(limit\)", r"verify\(rest"),
            "取流验真必须瞬态重试 1 次，且前 3 条全失败后兜底验剩余候选")
-    c.need(KUWO_ADAPTER, (r"RetryRunner\.run", r"TimeBudget\.discoverAttempt"),
-           "发现页请求必须走共享 RetryRunner（10s 首尝试 + 总 20s 内重试 1 次）")
+    c.need(KUWO_ADAPTER, (r"RetryRunner\.run", r"RetryPolicies\.policy\(attemptBudget: TimeBudget\.discoverAttempt\)",
+                          r"RetryPolicies\.artistMorePolicy\(attemptBudget: TimeBudget\.artistMoreAttempt\)",
+                          r"TimeBudget\.artistMoreRequest",
+                          r"before: Deadline\.after\(TimeBudget\.artistMoreRequest\)"),
+           "发现页请求必须走共享 RetryRunner；歌手页显示更多用 artistMorePolicy（6s×3 + 退避，总 20s）")
     c.need(SEARCH_ADAPTERS, (r"RetryRunner\.run", r"TimeBudget\.searchAttempt"),
            "搜索请求必须走共享 RetryRunner（单次 4s + 总 8s 内重试 1 次）")
     c.need(STREAM_SUPPORT, (r"RetryRunner\.run", r"TimeBudget\.streamAdapterAttempt"),
            "取流腿请求必须走共享 RetryRunner（单次 1.5s + 总 3s 内重试 1 次）")
+
+    # R14 M8-13 九项反馈契约（2026-12-26 晚）
+    # T28 全选移到底栏（删除所选左侧）+ T30 删除进度
+    c.need(DOWNLOAD_SUPPORT, (r"struct DownloadDeleteBar",
+                              r"ProgressView\(value: progress\.fraction\)",
+                              r"minHeight: 44"),
+           "批量态底栏必须有删除进度条与 44pt 命中（T28/T30）")
+    c.need_raw(DOWNLOAD_SUPPORT, (r"downloads\.selectAll", r"downloads\.deleteSelected",
+                                  r"downloads\.deleteProgress", r"checkmark\.circle"),
+               "批量态底栏必须保留全选/删除/进度标识（T28/T30）")
+    c.forbid_raw(DOWNLOADS_SCREEN, (r"downloads\.selectAll", r"private var selectAllButton"),
+                 "下载页全选按钮不得留在 toolbar（T28 移到底栏）")
+    c.need(DOWNLOAD_MODEL, (r"struct DownloadDeleteProgress", r"deleteProgress",
+                            r"isDeleting", r"func deleteSelected",
+                            r"deleteProgress = DownloadDeleteProgress"),
+           "批量删除必须有只读进度投影（T30）")
+    c.need_raw(DOWNLOADS_SCREEN,
+               (r"asksDelete = false\s*\n\s*Task \{ await model\.deleteSelected\(\) \}",),
+               "确认删除必须先关确认弹层再异步删除（T30）")
+    c.forbid_raw(DOWNLOADS_SCREEN, (r"await model\.deleteSelected\(\)\s*\n\s*asksDelete = false",),
+                 "确认弹层不得等删除完成才关闭（T30）")
+    # T31 导入入口直达系统文件选择器（sheet 转场后自动 pick；取消自动关 sheet）
+    c.need(IMPORT_SHEET, (r"autoPick", r"func autoPickIfNeeded",
+                          r"jzOnTransitionCompleted", r"case \.cancelled", r"onClose\(\)"),
+           "下载页导入入口必须自动弹系统文件选择器（T31）")
+    c.need_raw(DOWNLOADS_SCREEN, (r"ImportSheet\(model: library, autoPick: true\)",),
+               "下载页导入 sheet 必须 autoPick: true（T31）")
+    c.need(LOCAL_LIBRARY_MODEL, (r"func pickFiles\(\) async -> FilePickOutcome",),
+           "pickFiles 必须返回选择器结果以区分取消/已选（T31）")
+    # T29 唯一歌手清洗引擎（所有源解析边界委托 ArtistText）
+    c.need(ARTIST_TEXT, (r"enum ArtistText", r"func split\(rawJoined",
+                         r"func sanitize\(", r"func sanitizedArray",
+                         r"func decodeEntities", r"func decodeUnicodeEscapes"),
+           "歌手清洗必须有唯一 ArtistText 实现（T29）")
+    c.need(SEARCH_SUPPORT, (r"ArtistText\.split\(rawJoined", r"ArtistText\.decodeEntities"),
+           "搜索解析必须委托 ArtistText（不得另写清洗/拆分）")
+    c.need(DISCOVER_SUPPORT, (r"ArtistText\.split\(rawJoined", r"ArtistText\.decode\("),
+           "发现解析必须委托 ArtistText（不得另写清洗/拆分）")
+    c.forbid(SEARCH_SUPPORT, (r"replacingOccurrences",),
+             "搜索解析不得再自带第二套字符串清洗")
+    # T32 同曲再点只换队列不重载（唯一判定 canAdoptQueue + adoptQueue 事件，零 resolve/load）
+    c.need(PLAYBACK, (r"func canAdoptQueue\(for tapped: TrackID\) -> Bool",
+                      r"case adoptQueue\(PlayQueue, index: Int\)",
+                      r"prefetchPlanSeq", r"func invalidatePrefetch\(\)",
+                      r"case prefetchReady\(token: UInt64", r"case prefetchFailed\(token: UInt64"),
+           "播放状态必须有 adoptQueue 与预取计划 token（T32/T33）")
+    c.need(QUEUE_STARTER, (r"snapshot\(\)\.canAdoptQueue\(for: tapped\)",
+                           r"engine\.send\(\.adoptQueue\("),
+           "QueueStarter 同曲再点必须走 adoptQueue（不得重新 startQueue/resolve）")
+    c.need(PLAYBACK_REDUCER, (r"case \.adoptQueue",
+                              r"guard state\.prefetch\.token == token, state\.prefetch\.index == index,\s*\n\s*state\.prefetch\.phase == \.resolving else \{ return \[\] \}"),
+           "播放 reducer 必须处理 adoptQueue 且只接受当前 token+index+resolving 的预取结果")
+    c.need(PLAYBACK_POLICIES, (r"prefetchWindowSeconds: ClosedRange<Double> = 1\.\.\.20",),
+           "预取窗口必须是最后 20 秒（1...20，T33）")
+    c.forbid(PLAYBACK_POLICIES, (r"prefetchWindowSeconds.*20\.\.\.30",),
+             "预取窗口不得回退 20...30 秒（T33 口径：最后 20 秒内）")
+    c.need(PREFETCH_REDUCER, (r"func startWithPrefetchedAudio", r"func shufflePrefetchPlan",
+                              r"func tickPrefetch", r"\.load\(audio"),
+           "预取结果必须在推进时真正消费（直接 load，不再 resolve；shuffle 预取实际下一首，T33）")
 
     # R12 回归测试
     c.test_names_present(TEST_NAMES)

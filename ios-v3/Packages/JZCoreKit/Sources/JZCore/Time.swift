@@ -55,6 +55,10 @@ public enum TimeBudget {
     public static let discoverRequest = Duration.seconds(20)
     /// 发现页单次尝试预算（总 20s 内给自动重试留时间；T19）。
     public static let discoverAttempt = Duration.seconds(10)
+    /// 歌手页「显示更多」总预算（T25：20s 内完成最多 3 次尝试，超时即显示失败+重试兜底）。
+    public static let artistMoreRequest = Duration.seconds(20)
+    /// 歌手页「显示更多」单次尝试预算（T25：6s × 3 + 2×300ms 退避 = 18.6s < 20s）。
+    public static let artistMoreAttempt = Duration.seconds(6)
     /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
     public static let sleepAsset = Duration.seconds(30)
     /// 歌单导入（IMP）：短链展开一次 GET；只跟白名单短链，403/429 立即停。

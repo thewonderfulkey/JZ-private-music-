@@ -361,4 +361,78 @@ final class PlaylistImportParserTests: XCTestCase {
         XCTAssertNil(KugouPlaylistParser.parseGcid("<html>no state</html>"))
         XCTAssertNil(KugouPlaylistParser.parseGcid(#"{"specialid":0}"#))
     }
+
+    // MARK: - 源歌手字段统一清洗（T29）
+
+    func testQQPlaylistCleansArtistArrayElementsWithoutSplittingAmpersand() {
+        let json: [String: Any] = [
+            "code": 0,
+            "cdlist": [[
+                "dissname": "测试", "nickname": "u", "songnum": 1,
+                "songlist": [[
+                    "mid": "m1", "name": "歌", "interval": 100,
+                    "singer": [["name": "A//B"], ["name": "Simon & Garfunkel"]],
+                    "album": ["name": "", "mid": ""],
+                ]],
+            ]],
+        ]
+        guard case .success(let draft) = QQPlaylistParser.parse(data(json), sourceID: "1") else {
+            return XCTFail("QQ 解析失败")
+        }
+        XCTAssertEqual(draft.songs[0].singer, "A/B/Simon & Garfunkel")
+        XCTAssertFalse(draft.songs[0].singer.contains("//"))
+    }
+
+    func testNeteasePlaylistCleansArtistArrayElementsWithoutSplittingAmpersand() {
+        let detail = data([
+            "code": 200,
+            "playlist": [
+                "name": "测试", "trackCount": 1,
+                "tracks": [[
+                    "id": 1, "name": "歌", "dt": 100000,
+                    "ar": [["name": "A//B"], ["name": "Simon & Garfunkel"]],
+                    "al": ["name": ""],
+                ]],
+                "trackIds": [["id": 1]],
+            ],
+        ])
+        guard case .success(let page) = NeteasePlaylistParser.parseDetail(detail, requestedID: "1") else {
+            return XCTFail("网易详情解析失败")
+        }
+        XCTAssertEqual(page.songs[0].singer, "A/B/Simon & Garfunkel")
+        XCTAssertFalse(page.songs[0].singer.contains("//"))
+
+        let songDetail = data([
+            "code": 200,
+            "songs": [[
+                "id": 2, "name": "补歌", "duration": 100000,
+                "artists": [["name": "//C//"]],
+                "album": ["name": ""],
+            ]],
+        ])
+        guard case .success(let fetched) = NeteasePlaylistParser.parseSongDetail(songDetail) else {
+            return XCTFail("网易补歌解析失败")
+        }
+        XCTAssertEqual(fetched[0].singer, "C")
+    }
+
+    func testKugouPlaylistCleansJoinedArtistField() {
+        let json = data([
+            "status": 1,
+            "data": [
+                "total": 2,
+                "info": [
+                    ["hash": "H1", "filename": "A//B - 歌一", "duration": 100],
+                    ["hash": "H2", "filename": "Simon & Garfunkel - 歌二", "duration": 100],
+                ],
+            ],
+        ])
+        guard case .success(let page) = KugouPlaylistParser.parseSongs(json, specialID: "1") else {
+            return XCTFail("酷狗解析失败")
+        }
+        XCTAssertEqual(page.songs[0].singer, "A/B")
+        XCTAssertEqual(page.songs[1].singer, "Simon/Garfunkel",
+                       "joined 串保留既有 & 分词")
+        XCTAssertTrue(page.songs.allSatisfy { !$0.singer.contains("//") })
+    }
 }

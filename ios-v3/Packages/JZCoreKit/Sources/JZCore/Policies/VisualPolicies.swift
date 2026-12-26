@@ -119,6 +119,10 @@ public enum MotionPolicies {
     public static let queueBarDurationBase: Double = 0.42
     public static let queueBarDurationStep: Double = 0.08
     public static let queueBarDelayStep: Double = 0.10
+    /// 播放列表定位完成后显现队列的淡入时长（旧版 PlayerQueueSheet 0.12s）。
+    public static let queueSheetRevealDuration: Double = 0.12
+    /// 多歌手选择卡去重后行数变化的收起时长（旧版高度自适应过渡）。
+    public static let artistChooserDedupeDuration: Double = 0.20
     public static let coverFadeSeconds: Double = 0.24
     public static let downloadPanelAutoDismissSeconds: Double = 1.8
     public static let sourceNoteSeconds: Double = 1.4

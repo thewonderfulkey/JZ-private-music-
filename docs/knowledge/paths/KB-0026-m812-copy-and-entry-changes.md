@@ -48,3 +48,10 @@
 
 - 「播放页加载那行小字再出现」「搜索 4 个范围按钮样式 / search.scope 标识丢了」「下载页又冒出导入按钮/存储自检/补全进度/保存位置」「体积又是 MB / 1500M 要显示 GB」「下载页删入口时别把设置页保存位置删了」→ 先看这张。
 - 再次改下载页入口时：先看 G36 R11 的白名单/黑名单；再次改 ByteText：保持唯一入口 `ByteText.text`，调用点不得自行换算。
+
+## 追加（2026-12-26 晚 · M8-13 下载页口径：T28/T30/T31）
+
+- **T28 全选移到底栏**：批量态 toolbar 不再放全选（只留定位 + 编辑/完成）；`DownloadDeleteBar` 正常态 = 已选 N 首 + 次级描边胶囊「全选/取消全选」（checkmark.circle，`Palette.accent`，minHeight 44）+ 主按钮「删除所选」；保留标识 `downloads.selectAll` / `downloads.selectedCount` / `downloads.deleteSelected`。
+- **T30 确认删除即时关闭 + 进度**：确认弹层 `onConfirm` 先 `asksDelete = false` 再异步 `model.deleteSelected()`；`DownloadModel` 新增只读投影 `DownloadDeleteProgress(done,total,fraction)` → `deleteProgress` / `isDeleting`（同源），删除中底栏显示 `ProgressView(value:)` + 「正在删除 x/y」（标识 `downloads.deleteProgress` / `.text`），完成清选择、退出编辑、refresh 后隐藏进度；`deleteSelected` 有重入保护、ids 先快照（apply/prune 会继续裁 selection）。
+- **T31 导入直达系统选择器**：菜单「导入本地音乐」/空态 CTA → `ImportSheet(model: library, autoPick: true)`，在 `jzOnTransitionCompleted`（转场结束后）自动调用一次 `model.pickFiles()` 弹 `UIDocumentPicker`；`LocalLibraryModel.pickFiles()` 改为 `@discardableResult -> FilePickOutcome`（兼容旧调用）；取消选择自动 `onClose()` 回下载页、不写错误文案；选中后留在 sheet 显示既有进度/报告；页内「选择文件」保留用于追加选择。
+- 闸/测试：G36 R14 锚点（`autoPickIfNeeded`、`ImportSheet(model: library, autoPick: true)`、`FilePickOutcome`、`DownloadDeleteProgress`、`asksDelete = false` 先于 Task、`DownloadDeleteBar` 标识）；红例覆盖全选留回 toolbar、确认层等删除完才关、无进度投影、不自动弹选择器。

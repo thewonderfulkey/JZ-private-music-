@@ -28,10 +28,9 @@ public enum QQPlaylistParser {
                     .trimmingCharacters(in: .whitespacesAndNewlines), !mid.isEmpty else { continue }
                 let name = DiscoverText.clean(DiscoverJSON.text(item["name"]))
                 guard !name.isEmpty else { continue }
-                let singers = (item["singer"] as? [[String: Any]] ?? [])
-                    .compactMap { DiscoverJSON.text($0["name"]) }
-                    .map(DiscoverText.clean)
-                    .filter { !$0.isEmpty }
+                let singers = ArtistText.sanitizedArray(
+                    (item["singer"] as? [[String: Any]] ?? [])
+                        .compactMap { DiscoverJSON.text($0["name"]) })
                 let album = item["album"] as? [String: Any]
                 let albumName = DiscoverText.clean(DiscoverJSON.text(album?["name"]))
                 let albumMid = DiscoverJSON.text(album?["mid"])?

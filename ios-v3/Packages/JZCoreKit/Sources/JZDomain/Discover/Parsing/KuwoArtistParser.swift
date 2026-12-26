@@ -22,7 +22,7 @@ public enum KuwoArtistParser {
             items.reserveCapacity(rawItems.count)
             for item in rawItems {
                 guard let id = DiscoverSongRow.songID(item["id"]) else { continue }
-                let name = DiscoverText.clean(DiscoverJSON.text(item["name"]))
+                let name = ArtistText.sanitize(DiscoverJSON.text(item["name"]) ?? "")
                 guard !name.isEmpty else { continue }
                 let avatarRaw = DiscoverText.firstNonEmpty([
                     DiscoverJSON.text(item["pic300"]),
@@ -33,7 +33,7 @@ public enum KuwoArtistParser {
                 items.append(ArtistSummary(
                     id: id,
                     name: name,
-                    alias: DiscoverText.cleanOrNil(DiscoverJSON.text(item["aartist"])),
+                    alias: sanitizedAlias(DiscoverJSON.text(item["aartist"])),
                     avatarURL: avatar,
                     fans: DiscoverJSON.number(item["artistFans"]) ?? 0,
                     songCount: DiscoverJSON.number(item["musicNum"]) ?? 0,
@@ -55,9 +55,9 @@ public enum KuwoArtistParser {
         for record in records {
             let id = (DiscoverJSON.text(record["ARTISTID"]) ?? "").trimmingCharacters(in: .whitespaces)
             let rawName = DiscoverJSON.text(record["ARTIST"]) ?? ""
-            let name = DiscoverText.clean(rawName)
+            let name = ArtistText.sanitize(rawName)
             guard !id.isEmpty, !name.isEmpty else { continue }
-            let alias = DiscoverText.cleanOrNil(DiscoverJSON.text(record["AARTIST"]))
+            let alias = sanitizedAlias(DiscoverJSON.text(record["AARTIST"]))
             let rawPic = (DiscoverJSON.text(record["PICPATH"]) ?? "").trimmingCharacters(in: .whitespaces)
             let avatar: String?
             if rawPic.isEmpty {
@@ -105,5 +105,11 @@ public enum KuwoArtistParser {
             let total = DiscoverJSON.number(payload["total"]) ?? items.count
             return .success(ArtistSongPage(total: total, items: items))
         }
+    }
+
+    /// 歌手别名：与 name 同一清洗口径（连续斜杠折叠为单个 `/`，空 → nil）。
+    private static func sanitizedAlias(_ raw: String?) -> String? {
+        let alias = ArtistText.sanitize(raw ?? "")
+        return alias.isEmpty ? nil : alias
     }
 }

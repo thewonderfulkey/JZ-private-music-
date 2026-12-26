@@ -183,7 +183,7 @@ final class BiliPlaybackWiringTests: XCTestCase {
         await waitFor { await audio.loadedURLs.count == 1 }
         await audio.emit(.ready(duration: 200))
         await waitFor { await engine.snapshot().phase == .playing }
-        await audio.emit(.tick(position: 175, duration: 200)) // 剩余 25s → 预取窗口
+        await audio.emit(.tick(position: 185, duration: 200)) // 剩余 15s → 预取窗口（最后 20s 内）
         await waitFor { await streams.targets.count == 2 }
 
         let targets = await streams.targets

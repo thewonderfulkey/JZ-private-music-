@@ -496,5 +496,76 @@ final class DiscoverParsingTests: XCTestCase {
         assertFailure(KuwoChartParser.parse(json("[]")), .decodeFailed)
         assertFailure(KuwoArtistParser.parseDirectory(json("[]")), .decodeFailed)
     }
+
+    // MARK: - 源歌手字段统一清洗（T29）
+
+    func testKuwoChartAndPlaylistCleanDoubleSlashArtists() throws {
+        let chart = try success(KuwoChartParser.parse(
+            json(#"{"musiclist":[{"id":"1","name":"A","artist":"A//B","album":""}]}"#)))
+        XCTAssertEqual(chart.songs[0].artists, ["A", "B"])
+        XCTAssertEqual(chart.songs[0].artistLine, "A/B")
+
+        let detail = try success(KuwoPlaylistParser.parseDetail(
+            json(#"{"code":200,"data":{"musicList":[{"rid":1,"name":"B","artist":"A / / B","duration":100}]}}"#),
+            requestedID: "1"))
+        XCTAssertEqual(detail.songs[0].artists, ["A", "B"])
+
+        let latest = try success(KuwoPlaylistParser.parseLatest(
+            json(#"{"code":200,"data":{"musicList":[{"rid":1,"name":"C","artist":"A／／B","duration":100}]}}"#)))
+        XCTAssertEqual(latest[0].track.artists, ["A", "B"])
+        XCTAssertFalse(latest[0].track.artistLine.contains("//"))
+    }
+
+    func testKuwoArtistSongsCleanDoubleSlashArtists() throws {
+        let raw = #"{"code":200,"data":{"total":"1","list":[{"rid":1,"name":"歌","artist":"A//B","duration":100}]}}"#
+        let page = try success(KuwoArtistParser.parseSongs(json(raw)))
+        XCTAssertEqual(page.items[0].artists, ["A", "B"])
+        XCTAssertEqual(page.items[0].artistLine, "A/B")
+        XCTAssertFalse(page.items[0].artistLine.contains("//"))
+    }
+
+    func testKuwoArtistDirectoryAndSearchFoldDoubleSlashInNamesAndAliases() throws {
+        let raw = #"""
+        {"code":200,"data":{"total":"2","artistList":[
+          {"id":"1","name":"A//B","aartist":"X//Y"},
+          {"id":"2","name":"//C//","aartist":"//"}
+        ]}}
+        """#
+        let directory = try success(KuwoArtistParser.parseDirectory(json(raw)))
+        XCTAssertEqual(directory.items.map(\.name), ["A/B", "C"])
+        XCTAssertEqual(directory.items[0].alias, "X/Y")
+        XCTAssertNil(directory.items[1].alias)
+
+        let search = Data("""
+        {'abslist':[{'ARTISTID':'1','ARTIST':'A//B','AARTIST':'X//Y','PICPATH':'','SONGNUM':'1','ALBUMNUM':'1','ARTISTFANS':'1'}]}
+        """.utf8)
+        let profiles = try success(KuwoArtistParser.parseSearchProfiles(search))
+        XCTAssertEqual(profiles[0].name, "A/B")
+        XCTAssertEqual(profiles[0].alias, "X/Y")
+    }
+
+    func testNeteaseDiscoverCleansArrayArtistsWithoutSplittingAmpersandNames() throws {
+        let raw = #"""
+        {"code":200,"playlist":{"id":1,"name":"歌单","tracks":[
+          {"id":1,"name":"歌","ar":[{"name":"A//B"},{"name":"Simon & Garfunkel"}],"al":{"name":"专辑"},"dt":1000}
+        ]}}
+        """#
+        let detail = try success(NeteaseDiscoverParser.parsePlaylistDetail(json(raw), requestedID: "1"))
+        XCTAssertEqual(detail.songs[0].artists, ["A", "B", "Simon & Garfunkel"])
+        XCTAssertEqual(detail.songs[0].artistLine, "A/B/Simon & Garfunkel")
+        XCTAssertFalse(detail.songs[0].artistLine.contains("//"))
+    }
+
+    func testBiliDisplaySanitizesDoubleSlashWhileQueryStillSplits() throws {
+        let raw = #"{"code":0,"data":{"list":[{"music_id":"MA-1","music_title":"歌","singer":"A//B","album":"","heat":0,"rank":1}]}}"#
+        let chart = try success(BiliChartParser.parseChart(json(raw)))
+        XCTAssertEqual(chart[0].singer, "A/B", "解析边界折叠连续斜杠，逗号/& 保留")
+        let item = BiliChartItem(musicID: "MA-1", title: "歌", singer: "A//B", album: "",
+                                 heat: 0, rank: 1, coverURL: nil)
+        let track = BiliRowRules.track(from: item)
+        XCTAssertEqual(track.artists, ["A/B"])
+        XCTAssertFalse(track.artistLine.contains("//"))
+        XCTAssertEqual(BiliSeedRules.queryArtists(singerRaw: "A//B"), ["A", "B"])
+    }
 }
 

@@ -37,14 +37,12 @@ enum DiscoverJSON {
     }
 }
 
-/// 酷我文本清洗（唯一口径）：先解 `\uXXXX`（酷我常把 `&` 转成 `\u0026`），
-/// 再复用全局 `SearchText.decodeEntities` 做 HTML 实体 / NBSP / 零宽 / trim；
-/// 歌手拆分复用 `SearchText.splitArtists`，不另造第二套。
+/// 酷我文本清洗（唯一口径）：`\uXXXX` 解码 + HTML 实体 / NBSP / 零宽 / trim 全部委托
+/// `ArtistText`（JZCore 唯一实现）；歌手拆分复用 `ArtistText.split(rawJoined:)`，不另造第二套。
 enum DiscoverText {
     static func clean(_ raw: String?) -> String {
         guard let raw, !raw.isEmpty else { return "" }
-        let decoded = raw.contains("\\u") ? decodeUnicodeEscapes(raw) : raw
-        return SearchText.decodeEntities(decoded)
+        return ArtistText.decode(raw)
     }
 
     static func cleanOrNil(_ raw: String?) -> String? {
@@ -53,7 +51,7 @@ enum DiscoverText {
     }
 
     static func splitArtists(_ raw: String?) -> [String] {
-        SearchText.splitArtists(clean(raw))
+        ArtistText.split(rawJoined: clean(raw))
     }
 
     /// 取首个清洗后非空的文本（用于 `pic300|pic|pic120`、`img|img1`、`userName|uname` 等回退链）。
@@ -67,50 +65,7 @@ enum DiscoverText {
 
     /// 解 `\uXXXX`（支持 UTF-16 代理对）；非法转义原样保留。
     static func decodeUnicodeEscapes(_ raw: String) -> String {
-        let scalars = Array(raw.unicodeScalars)
-        var out = String.UnicodeScalarView()
-        var index = 0
-        while index < scalars.count {
-            let scalar = scalars[index]
-            let isEscapeStart = scalar == "\\" && index + 5 < scalars.count && scalars[index + 1] == "u"
-            if isEscapeStart, let code = hexValue(scalars, start: index + 2, count: 4) {
-                if isHighSurrogate(code),
-                   index + 11 < scalars.count,
-                   scalars[index + 6] == "\\", scalars[index + 7] == "u",
-                   let low = hexValue(scalars, start: index + 8, count: 4),
-                   isLowSurrogate(low),
-                   let combined = Unicode.Scalar(0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)) {
-                    out.append(combined)
-                    index += 12
-                    continue
-                }
-                if let decoded = Unicode.Scalar(code) {
-                    out.append(decoded)
-                    index += 6
-                    continue
-                }
-            }
-            out.append(scalar)
-            index += 1
-        }
-        return String(out)
-    }
-
-    private static func hexValue(_ scalars: [Unicode.Scalar], start: Int, count: Int) -> UInt32? {
-        guard start >= 0, start + count <= scalars.count else { return nil }
-        var hex = ""
-        for offset in 0..<count {
-            hex.append(Character(scalars[start + offset]))
-        }
-        return UInt32(hex, radix: 16)
-    }
-
-    private static func isHighSurrogate(_ code: UInt32) -> Bool {
-        (0xD800...0xDBFF).contains(code)
-    }
-
-    private static func isLowSurrogate(_ code: UInt32) -> Bool {
-        (0xDC00...0xDFFF).contains(code)
+        ArtistText.decodeUnicodeEscapes(raw)
     }
 }
 
@@ -179,7 +134,7 @@ enum DiscoverTrackBuilder {
         DisplayedTrack(
             id: TrackID(platform: MusicPlatform.kuwo.rawValue, raw: rid),
             title: title,
-            artists: DiscoverText.splitArtists(artist),
+            artists: ArtistText.split(rawJoined: DiscoverText.clean(artist)),
             album: DiscoverText.clean(album),
             duration: TimeInterval(seconds),
             coverURL: coverURL,

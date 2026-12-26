@@ -3,37 +3,11 @@ import JZCore
 
 enum SearchText {
     static func decodeEntities(_ raw: String) -> String {
-        var text = raw
-        let pairs: [(String, String)] = [
-            ("&nbsp;", " "), ("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"),
-            ("&lt;", "<"), ("&gt;", ">"), ("\u{00A0}", " "), ("\u{200B}", ""), ("\u{FEFF}", ""),
-        ]
-        for (from, to) in pairs {
-            if text.contains(from) { text = text.replacingOccurrences(of: from, with: to) }
-        }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        ArtistText.decodeEntities(raw)
     }
 
     static func splitArtists(_ raw: String) -> [String] {
-        let text = decodeEntities(raw)
-            .replacingOccurrences(of: "／", with: "/")
-        var out: [String] = []
-        var buffer = String()
-        func flush() {
-            let token = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !token.isEmpty { out.append(token) }
-            buffer.removeAll(keepingCapacity: true)
-        }
-        for character in text {
-            if character == "/" || character == "&" || character == "、" || character == "，"
-                || character == "," || character == ";" || character == "；" || character == "|" {
-                flush()
-            } else {
-                buffer.append(character)
-            }
-        }
-        flush()
-        return out
+        ArtistText.split(rawJoined: raw)
     }
 
     static func durationSeconds(_ raw: String) -> TimeInterval {

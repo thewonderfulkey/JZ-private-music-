@@ -15,8 +15,8 @@ enum PlayerArtistResolver {
     }
 }
 
-/// 播放页多歌手选择弹层（M8-10 T4；M8-11 回旧版样式）：
-/// - 只有多歌手才弹本层：旧版暗色底部选择卡（头像/名字/歌曲数/未收录），
+/// 播放页多歌手选择弹层（M8-10 T4；T27 回旧版 `artistChooserCard`）：
+/// - 只有多歌手才弹本层：旧版暗色底部选择卡（无标题头；52 圆头像/名字/歌曲数/未收录），
 ///   选中已收录歌手 → `onFound`（由播放页随后弹完整歌手详情）；未收录行点击回搜索兜底；
 /// - 单歌手不经过本弹层：播放页静默解析后直接弹完整歌手页（旧版 `openCurrentArtist` 口径：
 ///   解析结果出来前不弹中间透明弹层，避免「弹层展示动画中 dismiss」导致后续详情被吞）；
@@ -46,8 +46,22 @@ struct PlayerArtistSheet: View {
     let onFallbackSearch: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var choices: [Choice] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var choices: [Choice]
     @State private var didStart = false
+
+    init(names: [String],
+         repository: any DiscoverRepositoryProtocol,
+         onFound: @escaping (ArtistSummary) -> Void,
+         onFallbackSearch: @escaping (String) -> Void) {
+        self.names = names
+        self.repository = repository
+        self.onFound = onFound
+        self.onFallbackSearch = onFallbackSearch
+        _choices = State(initialValue: names.enumerated().map { index, name in
+            Choice(id: "row-\(index)", name: name, status: .pending)
+        })
+    }
 
     var body: some View {
         chooserStage
@@ -59,9 +73,6 @@ struct PlayerArtistSheet: View {
     private func start() async {
         guard !didStart else { return }
         didStart = true
-        choices = names.enumerated().map { index, name in
-            Choice(id: "row-\(index)", name: name, status: .pending)
-        }
         // 顺序解析（与旧版 chooser 一致；不并发轰炸搜索接口）。
         for index in 0..<names.count {
             let name = names[index]
@@ -73,7 +84,13 @@ struct PlayerArtistSheet: View {
                 choices[index].status = status
             }
         }
-        choices = Self.dedupedChoices(choices)
+        let deduped = Self.dedupedChoices(choices)
+        guard deduped.count != choices.count else { return }
+        // 去重后行数变化会让卡片高度变化：平滑收起，避免高度跳变。
+        withAnimation(reduceMotion ? nil
+                      : .easeInOut(duration: MotionPolicies.artistChooserDedupeDuration)) {
+            choices = deduped
+        }
     }
 
     private func finish(with artist: ArtistSummary) {
@@ -113,30 +130,18 @@ struct PlayerArtistSheet: View {
     }
 
     private var artistChooserCard: some View {
-        let rows = VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("选择歌手")
-                    .font(Typography.title.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .accessibilityIdentifier("player.artist.chooser.title")
-                Text("这是合唱歌曲，先选一位要查看的歌手")
-                    .font(Typography.caption)
-                    .foregroundStyle(.white.opacity(0.5))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 18)
-            .padding(.top, 16)
-            .padding(.bottom, 8)
-            ForEach(choices.indices, id: \.self) { index in
-                chooserRow(index: index, choice: choices[index])
+        VStack(spacing: 0) {
+            if ArtistChooserMetrics.scrolls(rows: choices.count) {
+                ScrollView {
+                    chooserRows
+                }
+                .frame(height: ArtistChooserMetrics.listHeight(rows: choices.count))
+                .scrollIndicators(.hidden)
+            } else {
+                chooserRows
             }
         }
-
-        return ScrollView {
-            rows
-        }
-        .frame(maxHeight: 380)
-        .scrollIndicators(.hidden)
+        .padding(.vertical, ArtistChooserMetrics.cardVerticalPadding)
         .background {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Palette.floatingDarkSurface)
@@ -147,6 +152,18 @@ struct PlayerArtistSheet: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
+        // 旧版选择卡没有可见标题头：标识挂在不影响视觉的容器上，行按钮仍是独立可点元素。
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("player.artist.chooser.title")
+        .accessibilityLabel("选择歌手")
+    }
+
+    private var chooserRows: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(choices.enumerated()), id: \.element.id) { index, choice in
+                chooserRow(index: index, choice: choice)
+            }
+        }
     }
 
     private func chooserRow(index: Int, choice: Choice) -> some View {
@@ -155,7 +172,7 @@ struct PlayerArtistSheet: View {
                    delaysAction: false,
                    action: { choose(choice) }) {
             HStack(spacing: 14) {
-                artistAvatar(choice.artist, side: 52)
+                artistAvatar(choice, side: 52)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(choice.name)
                         .font(Typography.body.weight(.medium))
@@ -179,17 +196,17 @@ struct PlayerArtistSheet: View {
                 }
             }
             .padding(.horizontal, 18)
-            .frame(height: 68)
+            .frame(height: ArtistChooserMetrics.rowHeight)
             .contentShape(Rectangle())
         }
     }
 
     private func chooserSubtitle(_ choice: Choice) -> String {
         switch choice.status {
-        case .pending: return "正在查找…"
-        case .missing: return "未收录 · 点这里去搜索"
+        case .pending: return "…"
+        case .missing: return "未收录"
         case .found(let artist):
-            return artist.songCount > 0 ? "\(artist.songCount) 首" : "已收录歌手"
+            return artist.songCount > 0 ? "\(artist.songCount) 首" : "歌手"
         }
     }
 
@@ -211,15 +228,15 @@ struct PlayerArtistSheet: View {
     // MARK: - 头像（旧版暗色 chooser）
 
     @ViewBuilder
-    private func artistAvatar(_ artist: ArtistSummary?, side: CGFloat) -> some View {
+    private func artistAvatar(_ choice: Choice, side: CGFloat) -> some View {
         let shape = Circle()
         Group {
-            if let url = artist?.avatarURL, !url.isEmpty {
+            if let url = choice.artist?.avatarURL, !url.isEmpty {
                 RemoteImage(urlString: url, contentMode: .fill, maxPixel: 300)
             } else {
                 ZStack {
                     shape.fill(Color.white.opacity(0.10))
-                    Text(String((artist?.name ?? "?").prefix(1)))
+                    Text(Self.initial(for: choice.artist?.name ?? choice.name))
                         .font(Typography.title.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.9))
                 }
@@ -228,6 +245,32 @@ struct PlayerArtistSheet: View {
         .frame(width: side, height: side)
         .clipShape(shape)
         .accessibilityHidden(true)
+    }
+
+    private static func initial(for name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard let first = trimmed.first else { return "?" }
+        return String(first).uppercased()
+    }
+}
+
+/// 旧版 `ArtistChooserLayout` 口径：行高 76、最多可见 4 行、上下内边距合计 16（最多 320）。
+private enum ArtistChooserMetrics {
+    static let rowHeight: CGFloat = 76
+    static let maxVisibleRows = 4
+    static let verticalPadding: CGFloat = 16
+    static let cardVerticalPadding: CGFloat = verticalPadding / 2
+
+    static func contentHeight(rows: Int) -> CGFloat {
+        CGFloat(min(max(0, rows), maxVisibleRows)) * rowHeight + verticalPadding
+    }
+
+    static func listHeight(rows: Int) -> CGFloat {
+        contentHeight(rows: rows) - verticalPadding
+    }
+
+    static func scrolls(rows: Int) -> Bool {
+        max(0, rows) > maxVisibleRows
     }
 }
 

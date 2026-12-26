@@ -98,7 +98,7 @@ public enum KugouPlaylistParser {
                     platform: .kugou,
                     platformID: hash,
                     title: title,
-                    artists: artist.isEmpty ? [] : [artist],
+                    artists: ArtistText.split(rawJoined: artist),
                     album: "",
                     duration: duration,
                     coverURL: cover))

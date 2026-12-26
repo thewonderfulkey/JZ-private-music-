@@ -1,0 +1,127 @@
+import Foundation
+
+/// 源返回歌手文本的唯一清洗引擎（T29）。
+///
+/// 口径：
+/// - 文本归一：先解 `\uXXXX`（酷我常把 `&` 写成 `\u0026`，支持 UTF-16 代理对），
+///   再解 HTML 实体 / NBSP / 零宽字符并去首尾空白；这是全项目唯一实现，
+///   `SearchText.decodeEntities` / `DiscoverText.clean` 都委托到这里。
+/// - 原始 joined 串（酷我 `ARTIST`、酷狗 `singername`）：`split(rawJoined:)` 按
+///   `/ ／ & 、 ， , ; ； |` 全分隔符拆开（保留既有 `&` 分词，避免回归）。
+/// - 单个歌手名 / 数组元素：`sanitize(_:)` 只按斜杠类分隔符（`/`、`／`）处理，把连续斜杠与
+///   空白包围折叠成单个 `/`，去首尾分隔符与空白；**不拆 `&`**（"Simon & Garfunkel" 保持一位）。
+/// - 数组：`sanitizedArray(_:)` 将每个元素按斜杠类分隔符拆成多位歌手并扁平化；同样不拆 `&`。
+/// - 所有返回项都是非空清洗文本；`DisplayedTrack.artistLine = artists.joined(separator: "/")`
+///   因此不会出现 "//"。
+public enum ArtistText {
+    /// 原始 joined 串的完整分隔符集（与旧 `SearchText.splitArtists` 一致）。
+    private static let joinedSeparators: Set<Character> = [
+        "/", "／", "&", "、", "，", ",", ";", "；", "|",
+    ]
+
+    /// 解 HTML 实体 / NBSP / 零宽字符并去首尾空白（全项目唯一实体解码实现）。
+    public static func decodeEntities(_ raw: String) -> String {
+        var text = raw
+        let pairs: [(String, String)] = [
+            ("&nbsp;", " "), ("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"),
+            ("&lt;", "<"), ("&gt;", ">"), ("\u{00A0}", " "), ("\u{200B}", ""), ("\u{FEFF}", ""),
+        ]
+        for (from, to) in pairs {
+            if text.contains(from) { text = text.replacingOccurrences(of: from, with: to) }
+        }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// 解 `\uXXXX`（支持 UTF-16 代理对）；非法转义原样保留（全项目唯一实现）。
+    public static func decodeUnicodeEscapes(_ raw: String) -> String {
+        let scalars = Array(raw.unicodeScalars)
+        var out = String.UnicodeScalarView()
+        var index = 0
+        while index < scalars.count {
+            let scalar = scalars[index]
+            let isEscapeStart = scalar == "\\" && index + 5 < scalars.count && scalars[index + 1] == "u"
+            if isEscapeStart, let code = hexValue(scalars, start: index + 2, count: 4) {
+                if isHighSurrogate(code),
+                   index + 11 < scalars.count,
+                   scalars[index + 6] == "\\", scalars[index + 7] == "u",
+                   let low = hexValue(scalars, start: index + 8, count: 4),
+                   isLowSurrogate(low),
+                   let combined = Unicode.Scalar(0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)) {
+                    out.append(combined)
+                    index += 12
+                    continue
+                }
+                if let decoded = Unicode.Scalar(code) {
+                    out.append(decoded)
+                    index += 6
+                    continue
+                }
+            }
+            out.append(scalar)
+            index += 1
+        }
+        return String(out)
+    }
+
+    /// 源文本统一解码：`\uXXXX` → HTML 实体 / 空白归一。
+    public static func decode(_ raw: String) -> String {
+        let unescaped = raw.contains("\\u") ? decodeUnicodeEscapes(raw) : raw
+        return decodeEntities(unescaped)
+    }
+
+    /// 原始 joined 歌手串 → 歌手数组（全分隔符含 `&`，保持既有 `&` 分词口径）。
+    public static func split(rawJoined raw: String) -> [String] {
+        let text = decode(raw)
+        var out: [String] = []
+        var buffer = String()
+        func flush() {
+            let token = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !token.isEmpty { out.append(token) }
+            buffer.removeAll(keepingCapacity: true)
+        }
+        for character in text {
+            if joinedSeparators.contains(character) {
+                flush()
+            } else {
+                buffer.append(character)
+            }
+        }
+        flush()
+        return out
+    }
+
+    /// 单个歌手名 / 数组元素 → 折叠连续斜杠后的名字（只按斜杠类分隔符；去首尾分隔符与空白）。
+    public static func sanitize(_ raw: String) -> String {
+        slashTokens(raw).joined(separator: "/")
+    }
+
+    /// 数组元素按斜杠类分隔符拆开并扁平化（不拆 `&`；空项丢弃）。
+    public static func sanitizedArray(_ raw: [String]) -> [String] {
+        raw.flatMap { slashTokens($0) }
+    }
+
+    /// 只按斜杠类分隔符（`/`、`／`）切分：连续斜杠、空白包围、首尾分隔符产生的空项全部丢弃。
+    private static func slashTokens(_ raw: String) -> [String] {
+        let normalized = decode(raw).replacingOccurrences(of: "／", with: "/")
+        return normalized.split(separator: "/", omittingEmptySubsequences: true)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static func hexValue(_ scalars: [Unicode.Scalar], start: Int, count: Int) -> UInt32? {
+        guard start >= 0, start + count <= scalars.count else { return nil }
+        var hex = ""
+        for offset in 0..<count {
+            hex.append(Character(scalars[start + offset]))
+        }
+        return UInt32(hex, radix: 16)
+    }
+
+    private static func isHighSurrogate(_ code: UInt32) -> Bool {
+        (0xD800...0xDBFF).contains(code)
+    }
+
+    private static func isLowSurrogate(_ code: UInt32) -> Bool {
+        (0xDC00...0xDFFF).contains(code)
+    }
+}

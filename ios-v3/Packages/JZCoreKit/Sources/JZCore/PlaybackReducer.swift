@@ -17,6 +17,16 @@ public enum PlaybackReducer {
             return start(&state, queue: queue, index: index, intent: intent, position: 0,
                          resetShuffle: true)
 
+        case .adoptQueue(let queue, let index):
+            guard index >= 0, index < queue.count,
+                  state.canAdoptQueue(for: queue.items[index].id) else { return [] }
+            state.queue = queue
+            state.index = index
+            state.invalidatePrefetch()
+            state.startIntent = .userTap
+            syncShuffle(&state, reset: true)
+            return [.cancelPrefetch, .updateNowPlaying, .persistSnapshot]
+
         case .userTappedRow(let index):
             guard let queue = state.queue, index >= 0, index < queue.count else { return [] }
             state.consecutiveNoSource = 0
@@ -80,20 +90,23 @@ public enum PlaybackReducer {
         case .enterForeground:
             return []
 
-        case .prefetchReady(let index, let audio):
-            guard state.prefetch.index == index else { return [] }
+        case .prefetchReady(let token, let index, let audio):
+            guard state.prefetch.token == token, state.prefetch.index == index,
+                  state.prefetch.phase == .resolving else { return [] }
             state.prefetch.phase = .ready
             state.prefetch.audio = audio
             return []
 
-        case .prefetchFailed(let index, _):
-            guard state.prefetch.index == index else { return [] }
+        case .prefetchFailed(let token, let index, _):
+            guard state.prefetch.token == token, state.prefetch.index == index,
+                  state.prefetch.phase == .resolving else { return [] }
             state.prefetch.attempts += 1
             guard state.prefetch.attempts < PlaybackPolicies.prefetchMaxAttempts else {
                 state.prefetch.phase = .failed
                 return []
             }
-            return [.prefetch(index: index, deadline: Deadline.after(TimeBudget.firstAudio))]
+            return [.prefetch(index: index, token: token,
+                              deadline: Deadline.after(TimeBudget.firstAudio))]
 
         case .restore(let snapshot):
             return restore(&state, snapshot: snapshot)
@@ -126,12 +139,16 @@ public enum PlaybackReducer {
         case .setMode(let mode):
             state.mode = mode
             refreshShuffle(&state)
-            return [.persistSnapshot]
+            state.invalidatePrefetch()
+            return [.cancelPrefetch, .persistSnapshot]
         case .stop:
             let revision = state.seekRevision
+            let prefetchSeq = state.prefetchPlanSeq
             state = PlaybackState.idle(mode: state.mode)
             state.seekRevision = revision
-            return [.stopAudio, .clearSnapshot, .updateNowPlaying]
+            state.prefetchPlanSeq = prefetchSeq
+            state.invalidatePrefetch()
+            return [.cancelPrefetch, .stopAudio, .clearSnapshot, .updateNowPlaying]
         }
     }
 
@@ -190,9 +207,9 @@ public enum PlaybackReducer {
 
     // MARK: - 起播与推进
 
-    private static func start(_ state: inout PlaybackState, queue: PlayQueue, index: Int,
-                              intent: UserIntentKind, position: TimeInterval,
-                              resetShuffle: Bool = false) -> [PlaybackEffect] {
+    static func start(_ state: inout PlaybackState, queue: PlayQueue, index: Int,
+                      intent: UserIntentKind, position: TimeInterval,
+                      resetShuffle: Bool = false) -> [PlaybackEffect] {
         let wasPlaying = state.phase == .playing
         state.queue = queue
         state.index = index
@@ -205,7 +222,7 @@ public enum PlaybackReducer {
         state.generation &+= 1
         state.interrupted = false
         state.lastFailure = nil
-        state.prefetch = PrefetchState()
+        state.invalidatePrefetch()
         if let track = queue[index]?.id {
             state.blacklist.begin(track)
         }
@@ -228,7 +245,7 @@ public enum PlaybackReducer {
         switch direction {
         case .forward:
             target = state.mode == .shuffle
-                ? shuffleNext(&state, count: count)
+                ? shuffleNextWithPlan(&state, count: count)
                 : PlaybackAdvance.nextIndex(count: count, current: state.index, mode: state.mode)
         case .backward:
             target = state.mode == .shuffle
@@ -242,75 +259,14 @@ public enum PlaybackReducer {
             state.pendingSeekToken = nil
             return [.pause, .persistSnapshot]
         }
+        // 前进且目标就是已预取的那一首：直接装载预取音频，不再 resolve（T33）。
+        if direction == .forward, state.mode == .repeatAll || state.mode == .shuffle,
+           state.prefetch.index == target, state.prefetch.phase == .ready,
+           let audio = state.prefetch.audio {
+            return startWithPrefetchedAudio(&state, queue: queue, index: target,
+                                            intent: intent, audio: audio)
+        }
         return start(&state, queue: queue, index: target, intent: intent, position: 0)
-    }
-
-    // MARK: - 心动接续（FR-HB-007 / T1）
-
-    /// 心动下一首：只往队尾追加（去重），跳到该曲起播；已在队列则跳到已有下标、不重复 append。
-    /// 不改 `advance` 的末尾分支（到末尾不回绕仍由 `itemEnded` 的 `nil` 分支负责）；
-    /// 心动不是随机模式，`start` 默认 `resetShuffle: false` 时 `syncShuffle` 也会清空随机顺序。
-    private static func heartbeatAdvance(_ track: DisplayedTrack,
-                                         _ state: inout PlaybackState) -> [PlaybackEffect] {
-        let merged: PlayQueue
-        if let queue = state.queue {
-            merged = QueueFactory.appended(queue, with: [track])
-        } else {
-            guard let created = QueueFactory.all([track], origin: .heartbeat) else { return [] }
-            merged = created
-        }
-        guard let target = merged.index(of: track.id) else { return [] }
-        state.consecutiveNoSource = 0
-        return start(&state, queue: merged, index: target, intent: .heartbeat, position: 0)
-    }
-
-    /// 随机顺序只在队列/模式变化时重算；自动推进时沿用同一轮顺序（否则永远走不完一轮）。
-    private static func syncShuffle(_ state: inout PlaybackState, reset: Bool) {
-        guard state.mode == .shuffle, let queue = state.queue, !queue.isEmpty else {
-            state.shuffleOrder = []
-            state.shuffleCursor = -1
-            return
-        }
-        if reset || state.shuffleOrder.count != queue.count {
-            state.shuffleOrder = PlaybackShuffle.order(count: queue.count, current: state.index,
-                                                       seed: state.generation)
-            state.shuffleCursor = state.shuffleOrder.firstIndex(of: state.index) ?? 0
-            return
-        }
-        if let cursor = state.shuffleOrder.firstIndex(of: state.index) {
-            state.shuffleCursor = cursor
-        }
-    }
-
-    private static func refreshShuffle(_ state: inout PlaybackState) {
-        syncShuffle(&state, reset: true)
-    }
-
-    private static func shuffleNext(_ state: inout PlaybackState, count: Int) -> Int? {
-        if state.shuffleOrder.count != count {
-            refreshShuffle(&state)
-        }
-        guard !state.shuffleOrder.isEmpty else { return nil }
-        var cursor = state.shuffleCursor + 1
-        if cursor >= state.shuffleOrder.count {
-            state.generation &+= 1
-            state.shuffleOrder = PlaybackShuffle.order(count: count, current: state.index,
-                                                       seed: state.generation)
-            cursor = 0
-        }
-        guard cursor >= 0, cursor < state.shuffleOrder.count else { return nil }
-        state.shuffleCursor = cursor
-        return state.shuffleOrder[cursor]
-    }
-
-    private static func shufflePrevious(_ state: inout PlaybackState, count: Int) -> Int? {
-        if state.shuffleOrder.count != count {
-            refreshShuffle(&state)
-        }
-        let cursor = state.shuffleCursor - 1
-        guard cursor >= 0, cursor < state.shuffleOrder.count else { return nil }
-        state.shuffleCursor = cursor
-        return state.shuffleOrder[cursor]
     }
 
     // MARK: - 失败分流
@@ -347,18 +303,6 @@ public enum PlaybackReducer {
 
     // MARK: - 其他事件
 
-    private static func tickPrefetch(_ state: inout PlaybackState) -> [PlaybackEffect] {
-        guard state.phase == .playing, state.prefetch.phase == .idle,
-              let queue = state.queue else { return [] }
-        guard PrefetchRules.shouldPrefetch(remaining: state.duration - state.position,
-                                           index: state.index,
-                                           queueCount: queue.count,
-                                           mode: state.mode) else { return [] }
-        state.prefetch = PrefetchState(index: state.index + 1, phase: .resolving)
-        return [.prefetch(index: state.index + 1,
-                          deadline: Deadline.after(TimeBudget.firstAudio))]
-    }
-
     private static func interruption(_ began: Bool,
                                      _ state: inout PlaybackState) -> [PlaybackEffect] {
         if began {
@@ -391,7 +335,7 @@ public enum PlaybackReducer {
         state.interrupted = false
         state.lastFailure = nil
         state.consecutiveNoSource = 0
-        state.prefetch = PrefetchState()
+        state.invalidatePrefetch()
         state.blacklist.reset()
         if let track = queue[snapshot.index]?.id {
             state.blacklist.begin(track)
@@ -399,6 +343,6 @@ public enum PlaybackReducer {
         state.shuffleOrder = []
         state.shuffleCursor = -1
         syncShuffle(&state, reset: true)
-        return [.updateNowPlaying]
+        return [.cancelPrefetch, .updateNowPlaying]
     }
 }

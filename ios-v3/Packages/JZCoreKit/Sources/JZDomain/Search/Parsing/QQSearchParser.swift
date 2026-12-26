@@ -15,8 +15,9 @@ public enum QQSearchParser {
             for item in list {
                 guard let title = item["songname"] as? String, !title.isEmpty,
                       let mid = item["songmid"] as? String, !mid.isEmpty else { continue }
-                let artists = (item["singer"] as? [[String: Any]] ?? [])
-                    .compactMap { $0["name"] as? String }
+                let artists = ArtistText.sanitizedArray(
+                    (item["singer"] as? [[String: Any]] ?? [])
+                        .compactMap { $0["name"] as? String })
                 let albumMid = item["albummid"] as? String ?? ""
                 let cover = albumMid.isEmpty
                     ? nil
@@ -25,7 +26,7 @@ public enum QQSearchParser {
                     platform: .qq,
                     platformID: mid,
                     title: SearchText.decodeEntities(title),
-                    artists: artists.map(SearchText.decodeEntities),
+                    artists: artists,
                     album: SearchText.decodeEntities(item["albumname"] as? String ?? ""),
                     duration: TimeInterval(item["interval"] as? Int ?? 0),
                     coverURL: cover,

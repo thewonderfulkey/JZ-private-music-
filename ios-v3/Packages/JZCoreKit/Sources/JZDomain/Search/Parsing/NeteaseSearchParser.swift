@@ -15,15 +15,16 @@ public enum NeteaseSearchParser {
             for item in list {
                 guard let identifier = item["id"] as? Int, identifier > 0,
                       let title = item["name"] as? String, !title.isEmpty else { continue }
-                let artists = (item["artists"] as? [[String: Any]] ?? [])
-                    .compactMap { $0["name"] as? String }
+                let artists = ArtistText.sanitizedArray(
+                    (item["artists"] as? [[String: Any]] ?? [])
+                        .compactMap { $0["name"] as? String })
                 let album = (item["album"] as? [String: Any])?["name"] as? String ?? ""
                 let milliseconds = item["duration"] as? Int ?? 0
                 out.append(SearchCandidate(
                     platform: .netease,
                     platformID: String(identifier),
                     title: SearchText.decodeEntities(title),
-                    artists: artists.map(SearchText.decodeEntities),
+                    artists: artists,
                     album: SearchText.decodeEntities(album),
                     duration: TimeInterval(milliseconds) / 1000,
                     coverURL: nil,

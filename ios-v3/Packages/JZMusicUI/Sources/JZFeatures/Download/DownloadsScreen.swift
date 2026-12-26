@@ -58,10 +58,12 @@ public struct DownloadsScreen: View {
             if model.isEditing {
                 DownloadDeleteBar(
                     count: model.selection.count,
-                    isEnabled: !model.selection.isEmpty
-                ) {
-                    asksDelete = true
-                }
+                    isEnabled: !model.selection.isEmpty,
+                    allVisibleSelected: model.allVisibleSelected,
+                    deleteProgress: model.deleteProgress,
+                    onToggleSelectAll: { model.toggleSelectAllVisible() },
+                    onDelete: { asksDelete = true }
+                )
             }
         }
         .background(Palette.background.ignoresSafeArea())
@@ -84,10 +86,8 @@ public struct DownloadsScreen: View {
                 DownloadDeleteConfirm {
                     asksDelete = false
                 } onConfirm: {
-                    Task {
-                        await model.deleteSelected()
-                        asksDelete = false
-                    }
+                    asksDelete = false
+                    Task { await model.deleteSelected() }
                 }
             }
         }
@@ -98,18 +98,14 @@ public struct DownloadsScreen: View {
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if model.isEditing {
-                    selectAllButton
-                } else {
-                    locateButton(proxy: proxy)
-                }
+                locateButton(proxy: proxy)
                 editButton
             }
         }
         .jzToast(locator.toast)
         .sheet(isPresented: $showsImport) {
             if let library {
-                ImportSheet(model: library) {
+                ImportSheet(model: library, autoPick: true) {
                     showsImport = false
                 }
             }
@@ -172,20 +168,6 @@ extension DownloadsScreen {
         .buttonStyle(.jzPress)
         .accessibilityIdentifier("downloads.more")
         .accessibilityLabel("更多")
-    }
-
-    /// 多选态「全选 / 取消全选」：范围 = 当前可见行（搜索 + 歌手筛选后）。
-    private var selectAllButton: some View {
-        Button {
-            model.toggleSelectAllVisible()
-        } label: {
-            Text(model.allVisibleSelected ? "取消全选" : "全选")
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier("downloads.selectAll")
-        .accessibilityLabel(model.allVisibleSelected ? "取消全选" : "全选")
     }
 
     /// 定位当前播放（旧版下载页 toolbar `LocateNowPlayingButton`；与收藏/发现列表同一定位引擎）。

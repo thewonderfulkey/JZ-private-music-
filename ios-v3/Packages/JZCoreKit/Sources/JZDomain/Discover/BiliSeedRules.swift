@@ -136,15 +136,17 @@ public enum BiliPeriodRules {
 /// B 站榜行 → 展示身份的唯一映射（FR-HOME-009 / 计划 E5；G23 R2）。
 ///
 /// 硬口径：`id = TrackID(platform: "bilibili", raw: music_id)`、`platform = .local`（仅表示非四平台直连）、
-/// `artists = [singer 原串]`（`artistLine` 与榜单行逐字一致；身份匹配仍走 `IdentityEngine.singerTokens` 拆分）、
+/// `artists = [singer 清洗后原串]`（`ArtistText.sanitize`：连续斜杠折叠为单个 `/`，逗号原样保留；
+/// 身份匹配仍走 `IdentityEngine.singerTokens` 拆分）、
 /// `duration = 0`（B 站无原曲时长；`creation_duration` 是视频时长）、`title/album/coverURL` 取自榜单行。
 /// 本类型是 B 站行 `DisplayedTrack` 的**唯一**构造点：解析结果只进 `TrackSeed`，永不回写这里。
 public enum BiliRowRules {
     public static func track(from item: BiliChartItem) -> DisplayedTrack {
-        DisplayedTrack(
+        let singer = ArtistText.sanitize(item.singer)
+        return DisplayedTrack(
             id: TrackID(platform: DiscoverSourceIDs.bilibiliTrackPlatform, raw: item.musicID),
             title: item.title,
-            artists: item.singer.isEmpty ? [] : [item.singer],
+            artists: singer.isEmpty ? [] : [singer],
             album: item.album,
             duration: 0,
             coverURL: item.coverURL,
@@ -178,7 +180,7 @@ public extension BiliChartItem {
     /// 展示身份（唯一映射 `BiliRowRules.track(from:)` 的便捷入口）。
     var displayedTrack: DisplayedTrack { BiliRowRules.track(from: self) }
 
-    /// 查询变体用的歌手拆分（`SearchText.splitArtists`）；**不改变展示** `displayedTrack.artists`（仍是原串）。
+    /// 查询变体用的歌手拆分（`ArtistText.split(rawJoined:)`）；**不改变展示** `displayedTrack.artists`。
     var seedArtists: [String] { BiliSeedRules.queryArtists(singerRaw: singer) }
 }
 
@@ -198,8 +200,8 @@ public extension BiliChartPage {
 
 /// 取流种子解析的辅助纯函数（不构造 `TrackSeed`：解析器只返回 seed，构造在 `BilibiliSeedResolver`）。
 public enum BiliSeedRules {
-    /// 行 `singer` 原串 → 主歌手候选（`SearchText.splitArtists`，保序）；仅用于查询变体，改展示不经过这里。
+    /// 行 `singer` 原串 → 主歌手候选（`ArtistText.split(rawJoined:)`，保序）；仅用于查询变体，改展示不经过这里。
     public static func queryArtists(singerRaw: String) -> [String] {
-        SearchText.splitArtists(singerRaw)
+        ArtistText.split(rawJoined: singerRaw)
     }
 }

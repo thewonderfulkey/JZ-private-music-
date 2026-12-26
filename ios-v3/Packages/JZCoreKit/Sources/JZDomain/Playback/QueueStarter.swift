@@ -16,7 +16,12 @@ public actor QueueStarter: QueueStarting {
                      origin: QueueOrigin) async -> Bool {
         guard let queue = QueueFactory.make(visible: visible, tapped: tapped, origin: origin),
               let index = queue.index(of: tapped) else { return false }
-        await engine.send(.startQueue(queue, index: index, intent: .userTap))
+        // 再点当前正在播/暂停且已加载的这一首：只换整列队列，不重新取流/加载（T32）。
+        if await engine.snapshot().canAdoptQueue(for: tapped) {
+            await engine.send(.adoptQueue(queue, index: index))
+        } else {
+            await engine.send(.startQueue(queue, index: index, intent: .userTap))
+        }
         return true
     }
 

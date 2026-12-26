@@ -25,8 +25,9 @@ actor FakeStreams: StreamServing {
 }
 
 final class PlaybackEngineTests: XCTestCase {
-    private func fixtureAudio(_ duration: TimeInterval = 200) -> ResolvedAudio {
-        ResolvedAudio(url: URL(string: "https://x.example/a.mp3")!, backend: "test",
+    private func fixtureAudio(_ duration: TimeInterval = 200,
+                              url: String = "https://x.example/a.mp3") -> ResolvedAudio {
+        ResolvedAudio(url: URL(string: url)!, backend: "test",
                       facts: AudioFacts(container: .mp3, totalBytes: 8_000_000,
                                         measuredKbps: 320, measuredDuration: duration,
                                         method: .rangeSniff),
@@ -1841,5 +1842,192 @@ final class PlaybackEngineTests: XCTestCase {
         await waitFor { await audio.loadedURLs.count == 1 }
         let pauseCount = await log.count("audio.pause")
         XCTAssertEqual(pauseCount, 0, "idle 起播没有旧音频可停")
+    }
+
+    // MARK: - T32 再点当前播放歌曲：只换队列不重载
+
+    func testTappingCurrentSongAdoptsNewQueueWithoutReloading() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .resolved(fixtureAudio()))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+        let starter = QueueStarter(engine: engine)
+        let visible = [Fixture.track("0"), Fixture.track("1"), Fixture.track("2")]
+        let tapped = visible[1]
+
+        let started = await starter.play(from: visible, tapped: tapped.id, origin: .search)
+        XCTAssertTrue(started)
+        await waitFor { await audio.loadedURLs.count == 1 }
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        await audio.emit(.tick(position: 42, duration: 200))
+        await waitFor { await engine.snapshot().position == 42 }
+        let before = await engine.snapshot()
+        let callsBefore = await streams.calls
+        XCTAssertEqual(callsBefore, 1)
+
+        let newVisible = [Fixture.track("9"), tapped, Fixture.track("8"), Fixture.track("7")]
+        let adopted = await starter.play(from: newVisible, tapped: tapped.id, origin: .playlist)
+        XCTAssertTrue(adopted)
+
+        let after = await engine.snapshot()
+        XCTAssertEqual(after.queue?.items, newVisible, "队列换成这次点中的整列")
+        XCTAssertEqual(after.queue?.origin, .playlist)
+        XCTAssertEqual(after.index, 1, "index 指向新队列中的当前曲")
+        XCTAssertEqual(after.phase, .playing)
+        XCTAssertEqual(after.position, 42, "进度不重置")
+        XCTAssertEqual(after.duration, 200)
+        XCTAssertEqual(after.resolved, before.resolved, "已加载音频保持")
+        XCTAssertEqual(after.generation, before.generation, "不开启新解析代次")
+        let callsAfter = await streams.calls
+        XCTAssertEqual(callsAfter, 1, "同曲再点不重新 resolve")
+        let loaded = await audio.loadedURLs
+        XCTAssertEqual(loaded.count, 1, "同曲再点不重新 audio.load")
+    }
+
+    func testTappingCurrentSongWhilePausedAdoptsQueueAndStaysPaused() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .resolved(fixtureAudio()))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+        let starter = QueueStarter(engine: engine)
+        let visible = [Fixture.track("0"), Fixture.track("1"), Fixture.track("2")]
+        let tapped = visible[1]
+
+        await starter.play(from: visible, tapped: tapped.id, origin: .search)
+        await waitFor { await audio.loadedURLs.count == 1 }
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        await audio.emit(.tick(position: 42, duration: 200))
+        await waitFor { await engine.snapshot().position == 42 }
+        await engine.send(.command(.pause))
+        await waitFor { await engine.snapshot().phase == .paused }
+        let before = await engine.snapshot()
+
+        let newVisible = [tapped, Fixture.track("8")]
+        let adopted = await starter.play(from: newVisible, tapped: tapped.id, origin: .playlist)
+        XCTAssertTrue(adopted)
+
+        let after = await engine.snapshot()
+        XCTAssertEqual(after.queue?.items, newVisible)
+        XCTAssertEqual(after.index, 0)
+        XCTAssertEqual(after.phase, .paused, "暂停态再点只换队列，不自动播")
+        XCTAssertEqual(after.position, before.position)
+        XCTAssertEqual(after.resolved, before.resolved)
+        XCTAssertEqual(after.generation, before.generation)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 1)
+        let loaded = await audio.loadedURLs
+        XCTAssertEqual(loaded.count, 1)
+    }
+
+    func testTappingCurrentSongAfterFailureResolvesAgain() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .failed(.noSource))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+        let starter = QueueStarter(engine: engine)
+        let visible = [Fixture.track("0"), Fixture.track("1")]
+        let tapped = visible[1]
+
+        let started = await starter.play(from: visible, tapped: tapped.id, origin: .search)
+        XCTAssertTrue(started)
+        await waitFor { await engine.snapshot().phase == .failed(.noSource) }
+        await streams.setResult(.resolved(fixtureAudio()))
+
+        let tappedAgain = await starter.play(from: visible, tapped: tapped.id, origin: .search)
+        XCTAssertTrue(tappedAgain)
+        await waitFor { await audio.loadedURLs.count == 1 }
+
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.phase, .loading)
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 2, "失败态再点同一首仍重新 resolve")
+    }
+
+    // MARK: - T33 预取结果在推进时被消费
+
+    func testPrefetchAudioIsConsumedByAutoAdvanceWithoutNewResolve() async {
+        let audio = FakeAudio()
+        let firstAudio = fixtureAudio(200, url: "https://x.example/a.mp3")
+        let prefetched = fixtureAudio(180, url: "https://x.example/prefetch.mp3")
+        let streams = FakeStreams(result: .resolved(firstAudio))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await audio.loadedURLs.count == 1 }
+        await streams.setResult(.resolved(prefetched))
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+
+        await audio.emit(.tick(position: 185, duration: 200))
+        await waitFor {
+            let calls = await streams.calls
+            let phase = await engine.snapshot().prefetch.phase
+            return calls == 2 && phase == .ready
+        }
+        let afterPrefetch = await engine.snapshot()
+        XCTAssertEqual(afterPrefetch.prefetch.index, 1)
+        XCTAssertEqual(afterPrefetch.position, 185)
+        let loadedBefore = await audio.loadedURLs.count
+        XCTAssertEqual(loadedBefore, 1)
+
+        await audio.emit(.ended)
+        await waitFor { await audio.loadedURLs.count == 2 }
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.phase, .loading)
+        XCTAssertEqual(state.resolved, prefetched)
+        XCTAssertEqual(state.duration, 180, "duration 取预取音频实测时长")
+        XCTAssertEqual(state.startIntent, .autoNext)
+        XCTAssertEqual(state.prefetch, PrefetchState())
+        let calls = await streams.calls
+        XCTAssertEqual(calls, 2, "预取就绪：自动续播不再新增 resolve")
+        let targets = await streams.targets
+        XCTAssertEqual(targets.map(\.display), [Fixture.track("0"), Fixture.track("1")])
+        let intents = await streams.intents
+        XCTAssertEqual(intents, [.userTap, .autoNext])
+        let loadedURLs = await audio.loadedURLs
+        XCTAssertEqual(loadedURLs, [firstAudio.url, prefetched.url],
+                       "只多一次 audio.load，且 URL 是预取 audio.url")
+        let positions = await audio.loadedPositions
+        XCTAssertEqual(positions, [0, 0])
+
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        let stillCalls = await streams.calls
+        XCTAssertEqual(stillCalls, 2)
+        let stillLoaded = await audio.loadedURLs.count
+        XCTAssertEqual(stillLoaded, 2)
+    }
+
+    func testManualRowAndQueueChangeStillResolveAfterPrefetch() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .resolved(fixtureAudio()))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+        await startPlaying(engine, audio: audio, queue: Fixture.queue(3))
+        await audio.emit(.tick(position: 185, duration: 200))
+        await waitFor { await engine.snapshot().prefetch.phase == .ready }
+        let callsAfterPrefetch = await streams.calls
+        XCTAssertEqual(callsAfterPrefetch, 2)
+
+        await engine.send(.userTappedRow(2))
+        await waitFor { await audio.loadedURLs.count == 2 }
+        var state = await engine.snapshot()
+        XCTAssertEqual(state.index, 2)
+        XCTAssertEqual(state.prefetch, PrefetchState())
+        var calls = await streams.calls
+        XCTAssertEqual(calls, 3, "手动点行不消费预取，重新 resolve")
+
+        await engine.send(.startQueue(Fixture.queue(4), index: 1, intent: .userTap))
+        await waitFor { await audio.loadedURLs.count == 3 }
+        state = await engine.snapshot()
+        XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.prefetch, PrefetchState())
+        calls = await streams.calls
+        XCTAssertEqual(calls, 4, "换队列不消费预取，重新 resolve")
     }
 }

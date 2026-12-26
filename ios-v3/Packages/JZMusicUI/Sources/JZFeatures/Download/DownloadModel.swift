@@ -42,6 +42,22 @@ public struct DownloadListSection: Identifiable, Equatable {
     public var id: String { group.rawValue }
 }
 
+/// 批量删除的只读进度投影：`done` 是已完成的删除数，`total` 是本次快照的选择数。
+public struct DownloadDeleteProgress: Equatable, Sendable {
+    public let done: Int
+    public let total: Int
+
+    public init(done: Int, total: Int) {
+        self.done = max(0, done)
+        self.total = max(0, total)
+    }
+
+    public var fraction: Double {
+        guard total > 0 else { return 0 }
+        return min(1, max(0, Double(done) / Double(total)))
+    }
+}
+
 /// 下载功能唯一状态入口（FR-DL-001）：播放页 / 结果行 / 收藏页 / 下载页都读这一份。
 @MainActor
 @Observable
@@ -54,6 +70,10 @@ public final class DownloadModel {
     public var selection: Set<String> = []
     public var alert: DownloadAlert?
     public var isPickingFolder = false
+    /// 批量删除进行中的进度（`nil` 表示当前没有批量删除在跑）。
+    public private(set) var deleteProgress: DownloadDeleteProgress?
+    /// 批量删除进行中（重入保护的唯一依据，与 `deleteProgress` 同源）。
+    public var isDeleting: Bool { deleteProgress != nil }
 
     public private(set) var selectedTrack: DisplayedTrack?
     public private(set) var pendingID: DownloadID?
@@ -244,13 +264,20 @@ public final class DownloadModel {
     }
 
     public func deleteSelected() async {
+        guard !isDeleting else { return }
+        // ids 先快照：删除过程中 apply/prune 会继续裁剪 selection，但这一批要删完。
         let ids = selection.compactMap { DownloadID(string: $0) }
-        for id in ids {
-            await service.delete(id)
+        if !ids.isEmpty {
+            deleteProgress = DownloadDeleteProgress(done: 0, total: ids.count)
+            for (index, id) in ids.enumerated() {
+                await service.delete(id)
+                deleteProgress = DownloadDeleteProgress(done: index + 1, total: ids.count)
+            }
         }
         selection.removeAll()
         isEditing = false
         await refresh()
+        deleteProgress = nil
     }
 
     // MARK: - 列表查询

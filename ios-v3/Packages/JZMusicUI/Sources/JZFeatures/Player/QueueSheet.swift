@@ -12,33 +12,43 @@ import JZUI
 struct QueueSheet: View {
     private let model: PlayerModel
     @Environment(\.dismiss) private var dismiss
+    @State private var positioned = false
 
     init(model: PlayerModel) {
         self.model = model
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            VStack(spacing: 0) {
-                header
-                if showsUpcoming {
-                    upcomingSection
-                }
-                queueList
+        VStack(spacing: 0) {
+            header
+            if showsUpcoming {
+                upcomingSection
             }
-            // 打开播放列表时把当前曲滚到可视区中间（等弹层转场结束再滚，避免和弹层动画抢布局）。
-            .jzOnTransitionCompleted {
-                scrollToCurrent(proxy: proxy)
+            // 旧版口径：进弹层就定位当前曲；定位完成前队列区保持隐藏，避免先露出头部再跳。
+            ScrollViewReader { proxy in
+                queueList
+                    .opacity(positioned ? 1 : 0)
+                    .onAppear { position(proxy) }
             }
         }
+        .onDisappear { positioned = false }
     }
 
-    private func scrollToCurrent(proxy: ScrollViewProxy) {
-        let index = model.currentIndex
-        guard model.queue.indices.contains(index) else { return }
-        Task { @MainActor in
-            await Task.yield()
-            proxy.scrollTo(index, anchor: .center)
+    private func position(_ proxy: ScrollViewProxy) {
+        let target = model.currentIndex
+        guard model.queue.indices.contains(target) else {
+            positioned = true
+            return
+        }
+        // LazyVStack 首帧可能还没布局出目标行：主线程下一帧先滚一次，再隔一帧定位后显示。
+        DispatchQueue.main.async {
+            proxy.scrollTo(target, anchor: .center)
+            DispatchQueue.main.async {
+                proxy.scrollTo(target, anchor: .center)
+                withAnimation(.easeOut(duration: MotionPolicies.queueSheetRevealDuration)) {
+                    positioned = true
+                }
+            }
         }
     }
 

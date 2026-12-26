@@ -134,4 +134,45 @@ final class SearchParsingTests: XCTestCase {
         let qq = try XCTUnwrap(try? QQSearchParser.parse(try fixture("qq_search")).get())
         XCTAssertEqual(qq[0].displayedTrack.versionClass, .studio)
     }
+
+    // MARK: - 源歌手字段统一清洗（T29）
+
+    func testKuwoSearchCleansDoubleSlashArtistField() throws {
+        let body = Data("""
+        {'abslist':[{'SONGNAME':'歌','MUSICRID':'MUSIC_1','ARTIST':'A//B','ALBUM':'','DURATION':'100'}]}
+        """.utf8)
+        let items = try XCTUnwrap(try? KuwoSearchParser.parse(body).get())
+        XCTAssertEqual(items[0].artists, ["A", "B"])
+        XCTAssertEqual(items[0].displayedTrack.artistLine, "A/B")
+        XCTAssertFalse(items[0].displayedTrack.artistLine.contains("//"))
+    }
+
+    func testKugouSearchCleansDoubleSlashAndKeepsAmpersandSplittingForJoinedField() throws {
+        let body = Data("""
+        {"status":1,"data":{"info":[{"songname":"歌","hash":"h1","singername":"A//B & C","album_name":"","duration":100}]}}
+        """.utf8)
+        let items = try XCTUnwrap(try? KugouSearchParser.parse(body).get())
+        XCTAssertEqual(items[0].artists, ["A", "B", "C"])
+        XCTAssertFalse(items[0].displayedTrack.artistLine.contains("//"))
+    }
+
+    func testNeteaseSearchCleansArrayElementsWithoutSplittingAmpersandNames() throws {
+        let body = Data("""
+        {"code":200,"result":{"songs":[{"id":1,"name":"歌","artists":[{"name":"A//B"},{"name":"Simon & Garfunkel"},{"name":"//C//"}],"album":{"name":""},"duration":1000}]}}
+        """.utf8)
+        let items = try XCTUnwrap(try? NeteaseSearchParser.parse(body).get())
+        XCTAssertEqual(items[0].artists, ["A", "B", "Simon & Garfunkel", "C"])
+        XCTAssertEqual(items[0].displayedTrack.artistLine, "A/B/Simon & Garfunkel/C")
+        XCTAssertFalse(items[0].displayedTrack.artistLine.contains("//"))
+    }
+
+    func testQQSearchCleansArrayElementsWithoutSplittingAmpersandNames() throws {
+        let body = Data("""
+        {"code":0,"data":{"song":{"list":[{"songname":"歌","songmid":"m1","singer":[{"name":"A//B"},{"name":"Simon & Garfunkel"}],"albumname":"","albummid":"","interval":100}]}}}
+        """.utf8)
+        let items = try XCTUnwrap(try? QQSearchParser.parse(body).get())
+        XCTAssertEqual(items[0].artists, ["A", "B", "Simon & Garfunkel"])
+        XCTAssertEqual(items[0].displayedTrack.artistLine, "A/B/Simon & Garfunkel")
+        XCTAssertFalse(items[0].displayedTrack.artistLine.contains("//"))
+    }
 }

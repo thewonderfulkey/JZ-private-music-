@@ -1,0 +1,87 @@
+import XCTest
+@testable import JZCore
+
+final class ArtistTextTests: XCTestCase {
+    // MARK: - split(rawJoined:)
+
+    func testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting() {
+        XCTAssertEqual(ArtistText.split(rawJoined: "A//B"), ["A", "B"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "A///B"), ["A", "B"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "A / / B"), ["A", "B"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "A／／B"), ["A", "B"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "//A//"), ["A"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "A&B"), ["A", "B"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "Simon & Garfunkel"), ["Simon", "Garfunkel"],
+                       "原始 joined 串保留既有 & 分词口径")
+    }
+
+    func testSplitRawJoinedHandlesAllSeparatorsAndEmptyInput() {
+        XCTAssertEqual(
+            ArtistText.split(rawJoined: " 周杰伦 / 费玉清 ; 方文山 | A、B，C；D,E "),
+            ["周杰伦", "费玉清", "方文山", "A", "B", "C", "D", "E"])
+        XCTAssertEqual(ArtistText.split(rawJoined: ""), [])
+        XCTAssertEqual(ArtistText.split(rawJoined: " /// // "), [])
+        XCTAssertEqual(ArtistText.split(rawJoined: "&nbsp;"), [])
+        XCTAssertEqual(ArtistText.split(rawJoined: "A&amp;B"), ["A", "B"],
+                       "实体解码后仍按 & 分词")
+    }
+
+    func testSplitRawJoinedDecodesUnicodeEscapes() {
+        XCTAssertEqual(ArtistText.split(rawJoined: "A\\u002FB"), ["A", "B"])
+        XCTAssertEqual(ArtistText.split(rawJoined: "A\\u0026B"), ["A", "B"])
+    }
+
+    // MARK: - sanitize
+
+    func testSanitizeFoldsSlashRunsAndTrimsEdges() {
+        XCTAssertEqual(ArtistText.sanitize("A//B"), "A/B")
+        XCTAssertEqual(ArtistText.sanitize("A///B"), "A/B")
+        XCTAssertEqual(ArtistText.sanitize("A / / B"), "A/B")
+        XCTAssertEqual(ArtistText.sanitize("A／／B"), "A/B")
+        XCTAssertEqual(ArtistText.sanitize("//A//"), "A")
+        XCTAssertEqual(ArtistText.sanitize("  / A / B /  "), "A/B")
+        XCTAssertEqual(ArtistText.sanitize("///"), "")
+        XCTAssertEqual(ArtistText.sanitize(""), "")
+    }
+
+    func testSanitizeKeepsAmpersandNamesIntact() {
+        XCTAssertEqual(ArtistText.sanitize("A&B"), "A&B")
+        XCTAssertEqual(ArtistText.sanitize("Simon & Garfunkel"), "Simon & Garfunkel")
+        XCTAssertEqual(ArtistText.sanitize("A&amp;B"), "A&B")
+    }
+
+    // MARK: - sanitizedArray
+
+    func testSanitizedArraySplitsSlashOnlyAndFlattens() {
+        XCTAssertEqual(ArtistText.sanitizedArray(["A//B", "C"]), ["A", "B", "C"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["A///B"]), ["A", "B"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["A / / B"]), ["A", "B"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["A／／B"]), ["A", "B"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["//A//"]), ["A"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["A&B"]), ["A&B"], "数组元素不按 & 拆")
+        XCTAssertEqual(ArtistText.sanitizedArray(["Simon & Garfunkel"]), ["Simon & Garfunkel"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["", "  ", "///"]), [])
+        XCTAssertEqual(ArtistText.sanitizedArray(["A//", "//B"]), ["A", "B"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["A&amp;B"]), ["A&B"])
+    }
+
+    func testSanitizedArrayKeepsCleanArtistsUnchanged() {
+        let clean = ["周杰伦", "费玉清", "G.E.M. 邓紫棋", "Simon & Garfunkel", "Jay Chou", "A-Kid"]
+        XCTAssertEqual(ArtistText.sanitizedArray(clean), clean)
+    }
+
+    func testDisplayedTrackArtistLineNeverContainsDoubleSlash() {
+        let candidates = [
+            ArtistText.split(rawJoined: "A//B"),
+            ArtistText.sanitizedArray(["A//B", "C"]),
+            ArtistText.sanitizedArray(["Simon & Garfunkel"]),
+            [ArtistText.sanitize("//A//B//")],
+        ]
+        for artists in candidates {
+            let track = DisplayedTrack(id: TrackID(platform: "kuwo", raw: "1"), title: "t",
+                                       artists: artists, album: "", duration: 0,
+                                       coverURL: nil, platform: .kuwo)
+            XCTAssertFalse(track.artistLine.contains("//"), "artistLine=\(track.artistLine)")
+        }
+    }
+}

@@ -16,7 +16,7 @@ public enum KuwoSearchParser {
                 platform: .kuwo,
                 platformID: identifier,
                 title: SearchText.decodeEntities(title),
-                artists: SearchText.splitArtists(record["ARTIST"] ?? ""),
+                artists: ArtistText.split(rawJoined: record["ARTIST"] ?? ""),
                 album: SearchText.decodeEntities(record["ALBUM"] ?? ""),
                 duration: SearchText.durationSeconds(record["DURATION"] ?? ""),
                 coverURL: nil,

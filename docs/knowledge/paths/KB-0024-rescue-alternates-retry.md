@@ -57,3 +57,13 @@
 
 - 「某首歌偶发加载不出来 / 重试一下又能播 / 一个源没了就报错 / 服务器暂时没响应 / 加载更多偶发失败 / 补源没生效 / 第 4 个候选 / 搜索历史里多出歌名 / 403 429 不能重试」→ 先看这张。
 - 任何自动补搜必须 `recordHistory: false`，任何自动重试必须先过 `RetryPolicies.isRetryable`（403/429/cancelled 永不重试）。
+
+## 追加（2026-12-26 晚 · T25 显示更多自动重试加档）
+
+- 现象复发：老板再次反馈歌手页「显示更多」偶发失败仍弹「刚才没取到，点重试」（上一轮 T19 只加了 1 次瞬态重试）。
+- 结论：不是新引擎，而是显示更多这份只读 GET 的尝试次数不够；默认策略保持 `maxAutomaticRetries = 1` 不动，新增专用策略：
+  - `RetryPolicies.artistMoreRetries = 2`（一次点击最多 3 次尝试）、`artistMoreBackoff = 300ms`、`artistMorePolicy(attemptBudget:)`；
+  - `TimeBudget.artistMoreAttempt = 6s`、`TimeBudget.artistMoreRequest = 20s`（6s×3 + 0.3s×2 = 18.6s < 20s）；
+  - 只有 `KuwoDiscoverAdapter.artistSongs`（显示更多与首屏同一端点）传该策略与总 deadline，仍只走唯一 `RetryRunner`；`403/429/cancelled` 由 `isRetryable` 硬拒绝、绝不重试。
+- 模型层不叠加第二套重试：`ArtistDetailModel.loadMore()` 在适配器自动重试期间一直 await，`isLoadingMore` 保持 true（页尾只显示 spinner，不闪失败/重试按钮）；只有 3 次尝试都失败才 `moreFailure` 显示文案+重试兜底。
+- 闸/单测：G36 R13 更新为默认 1 次 + `artistMoreRetries = 2` + `artistMorePolicy`；R14 增加 `artistMorePolicy(attemptBudget:)`/`TimeBudget.artistMoreRequest` 锚点与红例；`RetryPoliciesTests` 4 条 + `RetryAdaptersTests` 6 条（503 两次后成功、timeout 两次后成功、429/403 只尝试 1 次、三次全失败返回失败）。

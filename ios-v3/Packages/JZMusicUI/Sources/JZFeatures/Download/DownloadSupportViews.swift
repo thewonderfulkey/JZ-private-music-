@@ -35,45 +35,104 @@ struct DownloadAlertBanner: View {
     }
 }
 
-/// 编辑态底部删除栏。
+/// 编辑态底部删除栏：正常态 = 已选计数 + 全选 + 删除所选；删除中替换为进度条。
 struct DownloadDeleteBar: View {
     private let count: Int
     private let isEnabled: Bool
+    private let allVisibleSelected: Bool
+    private let deleteProgress: DownloadDeleteProgress?
+    private let onToggleSelectAll: () -> Void
     private let onDelete: () -> Void
 
-    init(count: Int, isEnabled: Bool, onDelete: @escaping () -> Void) {
+    init(count: Int,
+         isEnabled: Bool,
+         allVisibleSelected: Bool,
+         deleteProgress: DownloadDeleteProgress?,
+         onToggleSelectAll: @escaping () -> Void,
+         onDelete: @escaping () -> Void) {
         self.count = count
         self.isEnabled = isEnabled
+        self.allVisibleSelected = allVisibleSelected
+        self.deleteProgress = deleteProgress
+        self.onToggleSelectAll = onToggleSelectAll
         self.onDelete = onDelete
     }
 
     var body: some View {
+        Group {
+            if let deleteProgress {
+                deleteProgressContent(deleteProgress)
+            } else {
+                editingContent
+            }
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.vertical, Spacing.s)
+        .background(Palette.surface)
+    }
+
+    private var editingContent: some View {
         HStack(spacing: Spacing.s) {
             Text("已选 \(count) 首")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityIdentifier("downloads.selectedCount")
             Spacer(minLength: Spacing.s)
-            Button(action: onDelete) {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: "trash")
-                    Text(FailureCopy.downloadBatchDelete)
-                }
-                .font(Typography.body)
-                .foregroundStyle(Palette.surface)
-                .padding(.horizontal, Spacing.l)
-                .padding(.vertical, Spacing.s)
-                .background(Palette.accent)
-                .clipShape(Capsule())
-            }
-            .buttonStyle(.jzPress)
-            .disabled(!isEnabled)
-            .opacity(isEnabled ? 1 : 0.4)
-            .accessibilityIdentifier("downloads.deleteSelected")
+            selectAllButton
+            deleteButton
         }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
-        .background(Palette.surface)
+    }
+
+    /// 次级描边胶囊：与主删除按钮区分，44pt 命中。
+    private var selectAllButton: some View {
+        Button(action: onToggleSelectAll) {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "checkmark.circle")
+                Text(allVisibleSelected ? "取消全选" : "全选")
+            }
+            .font(Typography.body)
+            .foregroundStyle(Palette.accent)
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: 44)
+            .background(Capsule().fill(Palette.surface))
+            .overlay(Capsule().strokeBorder(Palette.accent.opacity(0.35), lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.jzPress)
+        .accessibilityIdentifier("downloads.selectAll")
+        .accessibilityLabel(allVisibleSelected ? "取消全选" : "全选")
+    }
+
+    private var deleteButton: some View {
+        Button(action: onDelete) {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "trash")
+                Text(FailureCopy.downloadBatchDelete)
+            }
+            .font(Typography.body)
+            .foregroundStyle(Palette.surface)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .background(Palette.accent)
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.jzPress)
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.4)
+        .accessibilityIdentifier("downloads.deleteSelected")
+    }
+
+    private func deleteProgressContent(_ progress: DownloadDeleteProgress) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            ProgressView(value: progress.fraction)
+                .tint(Palette.accent)
+                .accessibilityIdentifier("downloads.deleteProgress")
+            Text("正在删除 \(progress.done)/\(progress.total)")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityIdentifier("downloads.deleteProgress.text")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

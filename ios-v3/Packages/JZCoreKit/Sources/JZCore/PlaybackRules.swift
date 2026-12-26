@@ -98,6 +98,7 @@ public enum PlaybackAdvance {
 
 /// 预取窗口判定（FR-PLAY-007）：通用预取只在列表循环 / 随机触发；
 /// 心动由心动引擎自己预取、单曲循环没有下一首可预取。
+/// 列表循环/随机只要队列不止一首就一定有下一首（含列表回绕、随机重洗）。
 public enum PrefetchRules {
     public static func shouldPrefetch(remaining: TimeInterval, index: Int,
                                       queueCount: Int, mode: PlaybackMode) -> Bool {
@@ -107,7 +108,7 @@ public enum PrefetchRules {
         case .repeatOne, .heartbeat:
             return false
         }
-        guard index + 1 < queueCount else { return false }
+        guard queueCount > 1, index >= 0, index < queueCount else { return false }
         return PlaybackPolicies.prefetchWindowSeconds.contains(remaining)
     }
 }

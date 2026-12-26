@@ -122,7 +122,7 @@ public actor PlaybackEngine: PlaybackControlling {
     /// `.command(.play)` 与 paused 态的 `.toggle` 不推进（用户要播，接续结果照常生效）。
     private func noteUserAction(_ event: PlaybackEvent) {
         switch event {
-        case .startQueue, .userTappedRow:
+        case .startQueue, .adoptQueue, .userTappedRow:
             userActionSeq &+= 1
         case .command(.stop), .command(.setMode), .command(.previous), .command(.seek),
              .command(.pause):
@@ -174,8 +174,8 @@ public actor PlaybackEngine: PlaybackControlling {
                 await audio.pause()
             case .seek(let position, let generation, let token):
                 await performSeek(position: position, generation: generation, token: token)
-            case .prefetch(let index, let deadline):
-                beginPrefetch(index: index, deadline: deadline)
+            case .prefetch(let index, let token, let deadline):
+                beginPrefetch(index: index, token: token, deadline: deadline)
             case .cancelPrefetch:
                 prefetchTask?.cancel()
                 prefetchTask = nil
@@ -240,7 +240,7 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
-    private func beginPrefetch(index: Int, deadline: Deadline) {
+    private func beginPrefetch(index: Int, token: UInt64, deadline: Deadline) {
         guard let display = display(at: index) else { return }
         prefetchTask?.cancel()
         prefetchTask = Task { [weak self] in
@@ -250,9 +250,9 @@ public actor PlaybackEngine: PlaybackControlling {
             guard !Task.isCancelled else { return }
             switch result {
             case .resolved(let audio):
-                await self.send(.prefetchReady(index, audio))
+                await self.send(.prefetchReady(token: token, index: index, audio: audio))
             case .failed(let failure):
-                await self.send(.prefetchFailed(index, failure))
+                await self.send(.prefetchFailed(token: token, index: index, failure: failure))
             }
         }
     }

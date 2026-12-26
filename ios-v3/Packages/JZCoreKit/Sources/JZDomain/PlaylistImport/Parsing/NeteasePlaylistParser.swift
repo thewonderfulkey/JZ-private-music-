@@ -120,10 +120,8 @@ public enum NeteasePlaylistParser {
         let artistItems = (item["ar"] as? [[String: Any]])
             ?? (item["artists"] as? [[String: Any]])
             ?? []
-        let artists = artistItems
-            .compactMap { DiscoverJSON.text($0["name"]) }
-            .map(DiscoverText.clean)
-            .filter { !$0.isEmpty }
+        let artists = ArtistText.sanitizedArray(
+            artistItems.compactMap { DiscoverJSON.text($0["name"]) })
         let album = (item["al"] as? [String: Any]) ?? (item["album"] as? [String: Any])
         let albumName = DiscoverText.clean(DiscoverJSON.text(album?["name"]))
         let cover = ImagePolicy.upgradedURLString(DiscoverJSON.text(album?["picUrl"]))

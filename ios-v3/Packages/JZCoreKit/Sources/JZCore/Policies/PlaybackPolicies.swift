@@ -4,8 +4,8 @@ import Foundation
 public enum PlaybackPolicies {
     /// 自动续播连续无源的上限：到这个数就停住并提示（FR-PLAY-006）
     public static let autoSkipLimit = 3
-    /// 预取窗口：剩余 20–30 秒（FR-PLAY-007）
-    public static let prefetchWindowSeconds: ClosedRange<Double> = 20...30
+    /// 预取窗口：最后 20 秒内（1...20s；含 seek 后落入末尾；FR-PLAY-007 / T33）
+    public static let prefetchWindowSeconds: ClosedRange<Double> = 1...20
     /// 预取失败重试次数上限（FR-PLAY-007）
     public static let prefetchMaxAttempts = 2
     /// 预取失败后的重试间隔

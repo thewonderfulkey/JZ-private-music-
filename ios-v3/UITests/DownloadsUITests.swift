@@ -82,7 +82,7 @@ final class DownloadsUITests: XCTestCase {
     // MARK: - 页头随列表滚走（大标题自动折叠，页头不再固定占上半屏）
 
 
-    // MARK: - G-3：空态「导入本地音乐」主按钮 → ImportSheet
+    // MARK: - G-3/T31：空态「导入本地音乐」主按钮 → 系统文件选择器（取消回空态）
 
     func testEmptyDownloadsShowsImportCallToAction() {
         // 空下载列表是独立 demo 场景（不删除任何真实/已迁移数据）：仅 DEBUG + `JZ_DEMO_EMPTY_DOWNLOADS=1`。
@@ -102,15 +102,20 @@ final class DownloadsUITests: XCTestCase {
         let cta = emptyApp.buttons["downloads.empty.import"]
         XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
         cta.tap()
-        XCTAssertTrue(emptyApp.buttons["import.pickFiles"].waitForExistence(timeout: 10),
-                      "点空态 CTA 没有打开导入弹层")
-        emptyApp.buttons["import.close"].tap()
-        XCTAssertTrue(emptyApp.buttons["downloads.empty.import"].waitForExistence(timeout: 8),
-                      "关闭导入弹层后没有回到空态")
+        XCTAssertTrue(cancelSystemFilePicker(in: emptyApp),
+                      "点空态 CTA 没有直接弹系统文件选择器")
+        XCTAssertTrue(waitUntil(timeout: 12) {
+            emptyApp.buttons["downloads.empty.import"].isHittable
+                && !emptyApp.buttons["import.close"].exists
+        }, "取消系统选择器后应回到下载空态，且不残留导入弹层")
+        XCTAssertFalse(emptyApp.buttons["import.pickFiles"].exists,
+                       "取消选择后不应停在空的导入弹层")
+        XCTAssertFalse(emptyApp.staticTexts["import.alert"].exists, "取消选择不应报错误")
     }
 
-    // MARK: - G-3：非空态导入入口 = 三点菜单（左侧导入按钮/存储自检/补全进度已移除）
+    // MARK: - G-3/T31：非空态导入入口 = 三点菜单（直达系统文件选择器）
 
+    // 测试名被 G36 的 TEST_NAMES 钉住，保留原名；入口行为改为 sheet 自动弹系统选择器、取消自动关 sheet。
     func testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent() {
         openDownloads()
         let more = app.buttons["downloads.more"]
@@ -125,17 +130,20 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertFalse(element("downloads.completion").exists,
                        "三点菜单不应再有补全进度")
         importItem.tap()
-        XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
-                      "点「导入」没有打开导入弹层")
-        XCTAssertTrue(app.buttons["import.pickFiles"].waitForExistence(timeout: 5),
-                      "导入弹层没有「选择文件」")
-        XCTAssertFalse(element("import.folder.row").exists,
-                       "导入弹层不得再显示 App 内歌曲列表")
-        app.buttons["import.close"].tap()
-        XCTAssertTrue(waitUntil(timeout: 10) { !element("import.close").exists },
-                      "导入弹层没有关闭")
+        XCTAssertTrue(cancelSystemFilePicker(in: app),
+                      "点菜单「导入本地音乐」没有直接弹系统文件选择器")
+        XCTAssertTrue(waitUntil(timeout: 12) {
+            !self.element("import.close").exists
+                && !self.element("import.pickFiles").exists
+                && self.app.buttons["downloads.more"].isHittable
+        }, "取消系统选择器后应关闭导入弹层并回下载页")
+        XCTAssertFalse(element("import.alert").exists, "取消选择不应报错误")
+        XCTAssertFalse(element("downloads.storageAudit").exists,
+                       "返回下载页后不应出现存储自检")
+        XCTAssertFalse(element("downloads.completion").exists,
+                       "返回下载页后不应出现补全进度")
         XCTAssertTrue(element("screen.downloads").waitForExistence(timeout: 10),
-                      "关闭后没回下载页")
+                      "取消后没回下载页")
     }
 
     // MARK: - G-7：下载行回旧版右列两行（状态点+时长 / 音质·体积）+ 状态行只留「下载完成」
@@ -213,8 +221,18 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "没有二次确认按钮")
         confirm.tap()
 
+        XCTAssertTrue(waitUntil(timeout: 5) { !self.element("downloads.deleteConfirm").exists },
+                      "点确认后删除确认弹层没有立刻关闭")
         XCTAssertTrue(rowGone("downloads.row", containing: "晴天"), "晴天没删掉")
         XCTAssertTrue(rowGone("downloads.row", containing: "稻香"), "稻香没删掉")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            !self.element("downloads.deleteProgress").exists
+                && !self.element("downloads.deleteProgress.text").exists
+                && !self.element("downloads.deleteSelected").exists
+                && !self.element("downloads.selectAll").exists
+        }, "删除完成后没有收起进度并退出批量态")
+        XCTAssertEqual(app.buttons["downloads.edit"].label, "编辑",
+                       "删除完成后编辑按钮应回到「编辑」")
     }
 
     // MARK: - 未解决清单（仅后端；前端不再显示入口）
@@ -230,6 +248,7 @@ final class DownloadsUITests: XCTestCase {
 
     func testEditModeSelectAllSelectsVisibleRows() {
         openDownloads()
+        XCTAssertFalse(element("downloads.selectAll").exists, "非编辑态不应出现全选按钮")
         let edit = app.buttons["downloads.edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: 10), "没有编辑入口")
         edit.tap()
@@ -238,17 +257,33 @@ final class DownloadsUITests: XCTestCase {
 
         let selectAll = element("downloads.selectAll")
         XCTAssertTrue(selectAll.waitForExistence(timeout: 5), "编辑态没有全选按钮")
+        XCTAssertTrue(app.buttons["downloads.locate"].waitForExistence(timeout: 5),
+                      "编辑态 toolbar 应保留定位按钮")
+        let deleteSelected = element("downloads.deleteSelected")
+        XCTAssertTrue(deleteSelected.waitForExistence(timeout: 5), "编辑态没有删除按钮")
+        XCTAssertFalse(deleteSelected.isEnabled, "未选择时删除所选应禁用")
+        XCTAssertEqual(selectAll.label, "全选", "未全选时按钮文案应为全选")
+        XCTAssertLessThan(selectAll.frame.midX, deleteSelected.frame.midX,
+                          "全选按钮应在「删除所选」左边")
+        XCTAssertGreaterThan(selectAll.frame.minY, app.frame.midY,
+                             "全选按钮应在底部编辑栏，不在右上 toolbar")
+        XCTAssertGreaterThanOrEqual(selectAll.frame.height, 44,
+                                    "全选按钮命中高度应不少于 44pt")
         selectAll.tap()
 
         let count = element("downloads.selectedCount")
         XCTAssertTrue(count.waitForExistence(timeout: 5), "没有已选计数")
         XCTAssertTrue(waitUntil(timeout: 5) { count.label != "已选 0 首" },
                       "点全选后已选计数仍为 0：\(count.label)")
-        XCTAssertTrue(element("downloads.deleteSelected").isEnabled, "全选后删除按钮不可用")
+        XCTAssertTrue(deleteSelected.isEnabled, "全选后删除按钮不可用")
+        XCTAssertTrue(waitUntil(timeout: 5) { selectAll.label == "取消全选" },
+                      "全选后按钮文案应变为取消全选")
 
         selectAll.tap()
         XCTAssertTrue(waitUntil(timeout: 5) { count.label == "已选 0 首" },
                       "取消全选后仍有选中：\(count.label)")
+        XCTAssertTrue(waitUntil(timeout: 5) { selectAll.label == "全选" },
+                      "取消全选后按钮文案应回到全选")
         edit.tap()
         XCTAssertTrue(waitUntil(timeout: 5) { !element("downloads.selectAll").exists },
                       "退出编辑态后全选按钮仍在")
@@ -278,6 +313,19 @@ final class DownloadsUITests: XCTestCase {
 
 
     // MARK: - 帮助方法
+
+    /// 等系统文件选择器（UIDocumentPicker）的取消键出现并点掉。
+    /// 模拟器首次冷启动 Files 服务可能较慢，给 60s；模拟器系统语言可能中/英，兼容两种取消文案。
+    private func cancelSystemFilePicker(in target: XCUIApplication,
+                                        timeout: TimeInterval = 60) -> Bool {
+        let cancel = target.buttons.matching(
+            NSPredicate(format: "label == %@ OR label == %@", "Cancel", "取消")
+        ).firstMatch
+        guard cancel.waitForExistence(timeout: timeout) else { return false }
+        guard waitUntil(timeout: 5, { cancel.isHittable }) else { return false }
+        cancel.tap()
+        return true
+    }
 
     private func openDownloads() {
         let tab = app.buttons["tab.downloads"]

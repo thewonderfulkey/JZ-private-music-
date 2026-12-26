@@ -10,6 +10,11 @@ public enum RetryPolicies {
     public static let maxAutomaticRetries = 1
     /// 两次尝试之间的短退避。
     public static let backoff = Duration.milliseconds(200)
+    /// 歌手页「显示更多」的自动重试次数上限（T25：重试 2 次 → 一次点击最多 3 次尝试）。
+    /// 只用于歌手歌曲翻页这份可重入只读 GET；默认策略的 `maxAutomaticRetries = 1` 不变。
+    public static let artistMoreRetries = 2
+    /// 歌手页「显示更多」两次尝试之间的短退避（仍只重试瞬态；403/429/cancelled 永不重试）。
+    public static let artistMoreBackoff = Duration.milliseconds(300)
     /// 剩余时间不足 `backoff + minimumAttempt` 时不再发起重试（发了也来不及）。
     public static let minimumAttempt = Duration.milliseconds(300)
     /// HTTP 408（请求超时）是唯一的可重试 4xx。
@@ -54,6 +59,13 @@ public enum RetryPolicies {
     /// 生成自动重试策略：`attemptBudget` 为单次尝试的预算（总 deadline 内给重试留时间）。
     public static func policy(attemptBudget: Duration? = nil) -> RetryPolicy {
         RetryPolicy(maxRetries: maxAutomaticRetries, backoff: backoff,
+                    attemptBudget: attemptBudget)
+    }
+
+    /// 歌手页「显示更多」策略（T25）：最多重试 2 次 + 短退避；只走唯一 `RetryRunner`，
+    /// 403/429/cancelled 仍由 `isRetryable` 硬拒绝；总时长由调用方的 deadline 封顶。
+    public static func artistMorePolicy(attemptBudget: Duration? = nil) -> RetryPolicy {
+        RetryPolicy(maxRetries: artistMoreRetries, backoff: artistMoreBackoff,
                     attemptBudget: attemptBudget)
     }
 }

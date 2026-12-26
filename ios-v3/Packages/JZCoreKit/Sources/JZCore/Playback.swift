@@ -170,13 +170,20 @@ public struct PrefetchState: Equatable, Sendable {
     public var phase: Phase
     public var attempts: Int
     public var audio: ResolvedAudio?
+    /// 随机一轮走完要重洗时记下的重洗种子；推进据此生成与预取计划一致的新一轮顺序。
+    public var wrapSeed: UInt64?
+    /// 计划 token（来自 `PlaybackState.prefetchPlanSeq`，单调递增）；迟到结果凭它丢弃。
+    public var token: UInt64
 
     public init(index: Int? = nil, phase: Phase = .idle, attempts: Int = 0,
-                audio: ResolvedAudio? = nil) {
+                audio: ResolvedAudio? = nil, wrapSeed: UInt64? = nil,
+                token: UInt64 = 0) {
         self.index = index
         self.phase = phase
         self.attempts = attempts
         self.audio = audio
+        self.wrapSeed = wrapSeed
+        self.token = token
     }
 }
 
@@ -223,6 +230,8 @@ public struct PlaybackState: Equatable, Sendable {
     public var blacklist: SourceBlacklist
     public var consecutiveNoSource: Int
     public var prefetch: PrefetchState
+    /// 预取计划序号（单调递增）：每次新建计划或作废计划都递增，保证 token 永不复用。
+    public var prefetchPlanSeq: UInt64
     /// 被来电/其它 App 打断而暂停；系统给"可以继续"信号时才知道要不要恢复。
     public var interrupted: Bool
     /// 随机模式的播放顺序（元素是 queue.items 的下标）。
@@ -237,7 +246,13 @@ public struct PlaybackState: Equatable, Sendable {
                       blacklist: SourceBlacklist(), consecutiveNoSource: 0,
                       prefetch: PrefetchState(), interrupted: false, shuffleOrder: [],
                       shuffleCursor: -1, lastFailure: nil,
-                      pendingSeekToken: nil, seekRevision: 0)
+                      pendingSeekToken: nil, seekRevision: 0, prefetchPlanSeq: 0)
+    }
+
+    /// 作废旧预取计划（清状态并推进计划序号）；队列/模式/当前曲变化时调用。
+    mutating func invalidatePrefetch() {
+        prefetch = PrefetchState()
+        prefetchPlanSeq &+= 1
     }
 
     /// 接受一次 seek：只记在途令牌与目标，不改已确认位置；位置等音频返回落点后才更新。
@@ -269,6 +284,13 @@ public struct PlaybackState: Equatable, Sendable {
         return queue.items[index]
     }
 
+    /// 再起播同一首时能否只换队列不重载（旧版 shouldReuseCurrentSong 口径，T32）：
+    /// 目标就是当前曲、已解析/已加载、处于播放或暂停且无失败。
+    public func canAdoptQueue(for tapped: TrackID) -> Bool {
+        currentItem?.id == tapped && resolved != nil && lastFailure == nil
+            && (phase == .playing || phase == .paused)
+    }
+
     public var currentTrackID: TrackID? {
         currentItem?.id
     }
@@ -278,7 +300,8 @@ public struct PlaybackState: Equatable, Sendable {
                 generation: UInt64, startIntent: UserIntentKind, blacklist: SourceBlacklist,
                 consecutiveNoSource: Int, prefetch: PrefetchState, interrupted: Bool,
                 shuffleOrder: [Int], shuffleCursor: Int, lastFailure: AppFailure?,
-                pendingSeekToken: UInt64? = nil, seekRevision: UInt64 = 0) {
+                pendingSeekToken: UInt64? = nil, seekRevision: UInt64 = 0,
+                prefetchPlanSeq: UInt64 = 0) {
         self.queue = queue
         self.index = index
         self.mode = mode
@@ -293,6 +316,7 @@ public struct PlaybackState: Equatable, Sendable {
         self.blacklist = blacklist
         self.consecutiveNoSource = consecutiveNoSource
         self.prefetch = prefetch
+        self.prefetchPlanSeq = prefetchPlanSeq
         self.interrupted = interrupted
         self.shuffleOrder = shuffleOrder
         self.shuffleCursor = shuffleCursor
@@ -315,6 +339,9 @@ public enum PlaybackCommand: Equatable, Sendable {
 /// 播放事件（用户命令 + 系统/异步回调，全部带 generation 的过期即丢）。
 public enum PlaybackEvent: Equatable, Sendable {
     case startQueue(PlayQueue, index: Int, intent: UserIntentKind)
+    /// 再点当前正在播/暂停且已加载的这一首：只把队列换成这次点中的整列，
+    /// 当前音频/进度/已解析结果不动（旧版 shouldReuseCurrentSong + adoptQueue 口径，T32）。
+    case adoptQueue(PlayQueue, index: Int)
     case userTappedRow(Int)
     case command(PlaybackCommand)
     case resolveSucceeded(UInt64, ResolvedAudio)
@@ -329,8 +356,9 @@ public enum PlaybackEvent: Equatable, Sendable {
     case audioRouteLost
     case enterBackground
     case enterForeground
-    case prefetchReady(Int, ResolvedAudio)
-    case prefetchFailed(Int, AppFailure)
+    /// 预取结果必须带计划 token（与 index 同时匹配当前计划才接受）。
+    case prefetchReady(token: UInt64, index: Int, audio: ResolvedAudio)
+    case prefetchFailed(token: UInt64, index: Int, failure: AppFailure)
     case restore(PlaybackSnapshot)
     /// 心动接续（M7-S2）：队尾追加（去重）并立即起播，旧前缀不变（FR-HB-007）。
     /// 到末尾不回绕仍由 `itemEnded` 的末尾分支负责，不改变 `PlaybackAdvance.nextIndex(.heartbeat)` 语义。
@@ -346,7 +374,7 @@ public enum PlaybackEffect: Equatable, Sendable {
     case pause
     /// 带本次 seek 的令牌与代次：完成事件据此对齐最新一次 seek。
     case seek(position: TimeInterval, generation: UInt64, token: UInt64)
-    case prefetch(index: Int, deadline: Deadline)
+    case prefetch(index: Int, token: UInt64, deadline: Deadline)
     case cancelPrefetch
     case persistSnapshot
     /// 只在用户主动停止时清空快照；刚启动、还没恢复队列时**不许**清（否则冷启动一次就丢断点）

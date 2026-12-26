@@ -8,7 +8,8 @@ import JZCore
 ///   原样读）、`publish_time` = 秒级时间戳；保留年份 key；输出按 `priod` 降序、按 `listID` 去重、空 → failure；
 /// - `music_list`：**接口原序**（不排序/不筛原唱/不过 Junk/不读 `can_listen`）；`rank` 缺省/0 → 保留行下标+1；
 ///   `heat` 缺省/负 → 0；`coverURL` 只取 `mv_cover` 并升 https（空/非法 → nil；不用 `creation_cover` 兜底）；
-///   `singer` 保留原串（仅首尾清洗）；缺/空 `music_id` 或 `music_title` 的行丢弃（数据有效性，非 Junk 过滤）；
+///   `singer` 走 `ArtistText.sanitize`（只折叠连续斜杠/去首尾分隔符与空白，逗号与 `&` 原样保留）；
+///   缺/空 `music_id` 或 `music_title` 的行丢弃（数据有效性，非 Junk 过滤）；
 ///   空/非数组/`code != 0`/回显 `list_id` 不一致 → failure。
 /// - 不读 `creation_duration`（视频时长，不是原曲时长）、`can_listen`、`arc_list`、`achievements`、`last_rank`。
 ///
@@ -100,7 +101,7 @@ public enum BiliChartParser {
                 guard seen.insert(musicID).inserted else { continue }
                 let title = DiscoverText.clean(DiscoverJSON.text(row["music_title"]))
                 guard !title.isEmpty else { continue }
-                let singer = DiscoverText.clean(DiscoverJSON.text(row["singer"]))
+                let singer = ArtistText.sanitize(DiscoverJSON.text(row["singer"]) ?? "")
                 let album = DiscoverText.clean(DiscoverJSON.text(row["album"]))
                 let heat = max(0, DiscoverJSON.number(row["heat"]) ?? 0)
                 let parsedRank = DiscoverJSON.number(row["rank"])

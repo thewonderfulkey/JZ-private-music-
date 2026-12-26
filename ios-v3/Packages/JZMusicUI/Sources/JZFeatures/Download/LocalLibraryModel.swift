@@ -78,16 +78,18 @@ public final class LocalLibraryModel {
     /// 系统多选文件选择器（唯一导入入口）：由 Platform 的 UIKit `[.audio, .item]` + `asCopy: true` 适配器呈现。
     /// 取消不报错；失败给 `LocalImportCopy` 文案；选中后立即把多个 URL 交给导入引擎
     /// （全部先暂存复制再解析，一次处理全部，不截断）。
-    public func pickFiles() async {
+    /// 返回选择器结果：调用方据此区分「取消」和「已选/失败」，导入进度仍由回调期间的模型状态驱动。
+    @discardableResult
+    public func pickFiles() async -> FilePickOutcome {
         guard !isRunning else {
             alertText = LocalImportCopy.busyMessage
-            return
+            return .failed(.unknown("import-busy"))
         }
         alertText = nil
         let outcome = await service.pickFiles()
         switch outcome {
         case .picked(let urls):
-            guard !urls.isEmpty else { return }
+            guard !urls.isEmpty else { return outcome }
             selectedFileCount = urls.count
             await importFiles(urls)
         case .cancelled:
@@ -95,6 +97,7 @@ public final class LocalLibraryModel {
         case .failed(let failure):
             alertText = LocalImportCopy.pickerFailureMessage(failure)
         }
+        return outcome
     }
 
     /// 选中的文件 URL 导入（全部先抢进 staging 再解析，一次处理全部）。

@@ -22,17 +22,21 @@ enum DiscoverHTTP {
 /// 瞬态失败在总 deadline 内自动重试一次（共享 `RetryRunner`；408/5xx/offline/timeout/decodeFailed，
 /// 403/429/cancelled 永不重试）；每次尝试按 `TimeBudget.discoverAttempt` 封顶，首尝试不吃掉整个总预算。
 /// `before` 可由调用方传入共享 deadline（如网易 v3→v1 回退共用 20s）；nil 时按 `TimeBudget.discoverRequest`。
+/// `policy` 默认 `RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt)`；歌手页「显示更多」
+/// 传 `RetryPolicies.artistMorePolicy(...)`（T25），仍复用唯一 `RetryRunner`，不另写重试循环。
 enum DiscoverAdapterRunner {
     static func fetch<T: Sendable>(_ url: URL?, headers: [String: String],
                                    transport: any HTTPTransport, label: String,
                                    before deadline: Deadline? = nil,
+                                   policy: RetryPolicy? = nil,
                                    parse: @Sendable (Data) -> Result<T, AppFailure>) async -> Result<T, AppFailure> {
         guard let url else { return .failure(.unknown("\(label)-url")) }
         let request = HTTPRequest(method: .get, url: url, headers: headers)
         let effectiveDeadline = deadline ?? Deadline.after(TimeBudget.discoverRequest)
+        let retryPolicy = policy ?? RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt)
         return await RetryRunner.run(
             before: effectiveDeadline,
-            policy: RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt)
+            policy: retryPolicy
         ) { attemptDeadline in
             do {
                 let response = try await transport.send(request, before: attemptDeadline)
@@ -122,6 +126,8 @@ public struct KuwoDiscoverAdapter: KuwoDiscoverSourcing {
             headers: DiscoverHTTP.kuwoHeaders(),
             transport: transport,
             label: "kuwo-artist-songs",
+            before: Deadline.after(TimeBudget.artistMoreRequest),
+            policy: RetryPolicies.artistMorePolicy(attemptBudget: TimeBudget.artistMoreAttempt),
             parse: KuwoArtistParser.parseSongs)
     }
 
