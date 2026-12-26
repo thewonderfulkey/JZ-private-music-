@@ -1,0 +1,1357 @@
+[0/1] Planning build
+Building for debugging...
+[0/6] Write swift-version-11BC6A9FFB9B44F8.txt
+[1/6] Write sources
+[5/10] Compiling JZCore RetryPolicies.swift
+[6/10] Compiling JZCore Time.swift
+[7/12] Compiling JZCore PlaybackReducer+Prefetch.swift
+[8/12] Compiling JZCore PlaybackReducer.swift
+[9/12] Compiling JZCore ArtistText.swift
+[10/12] Emitting module JZCore
+[11/23] Wrapping AST for JZCore for debugging
+[13/72] Compiling JZCoreTests ShareTextTests.swift
+[14/73] Compiling JZCoreTests SleepPoliciesTests.swift
+[15/73] Compiling JZCoreTests StreamRulesTests.swift
+[16/73] Compiling JZCoreTests SearchSuggestionPolicyTests.swift
+[17/73] Compiling JZCoreTests SearchRulesTests.swift
+[18/73] Compiling JZCoreTests RetryPoliciesTests.swift
+[19/73] Compiling JZCoreTests SleepCopyTests.swift
+[20/73] Compiling JZCoreTests SplashTimelineTests.swift
+[21/73] Compiling JZCoreTests TimeTests.swift
+[22/73] Compiling JZCoreTests VisualPoliciesTests.swift
+[23/73] Compiling JZCoreTests SleepRulesTests.swift
+[24/73] Compiling JZCoreTests MediaCacheUsageRulesTests.swift
+[25/73] Compiling JZCoreTests PlaybackQueueTests.swift
+[26/73] Emitting module JZCoreTests
+[27/73] Compiling JZCoreTests IntentInboxTests.swift
+[28/73] Compiling JZCoreTests LaunchGateTests.swift
+[29/73] Compiling JZCoreTests ExportPoliciesDiagnosticsTests.swift
+[30/73] Compiling JZCoreTests FailureTests.swift
+[31/73] Compiling JZCoreTests DiscoverPoliciesTests.swift
+[32/73] Compiling JZCoreTests DownloadNotificationCopyTests.swift
+[33/73] Compiling JZCoreTests CarAudioRulesTests.swift
+[34/73] Compiling JZCoreTests CoverPoliciesTests.swift
+[35/73] Compiling JZCoreTests AboutCopyTests.swift
+[36/73] Compiling JZCoreTests AppLinkPolicyTests.swift
+[37/73] Compiling JZCoreTests AppearanceThemeTests.swift
+[38/73] Compiling JZCoreTests ArtistTextTests.swift
+[39/73] Compiling JZCoreTests WidgetPoliciesTests.swift
+[40/73] Compiling JZCoreTests ImagePolicyTests.swift
+[41/73] Compiling JZCoreTests InflateTests.swift
+[42/73] Compiling JZCoreTests LyricsTestVectors.swift
+[43/73] Compiling JZCoreTests HeartbeatCopyTests.swift
+[44/73] Compiling JZCoreTests HeartbeatMixTests.swift
+[45/73] Compiling JZCoreTests HeartbeatPoliciesTests.swift
+[46/73] Compiling JZCoreTests DownloadReducerTests.swift
+[47/73] Compiling JZCoreTests ErrorCopyAuditTests.swift
+[48/73] Compiling JZCoreTests LyricsParsingTests.swift
+[49/73] Compiling JZCoreTests LyricsPolicyTests.swift
+[50/73] Compiling JZCoreTests LegacyLayoutTests.swift
+[51/73] Compiling JZCoreTests ListLocateTests.swift
+[52/73] Compiling JZCoreTests RecognizeSilenceTests.swift
+[53/73] Compiling JZCoreTests RecognizeMotionTests.swift
+[54/73] Compiling JZCoreTests RecognizeRulesTests.swift
+[55/73] Compiling JZCoreTests SettingsPoliciesTests.swift
+[56/73] Compiling JZCoreTests PlaybackReducerTests.swift
+[57/73] Compiling JZCoreTests PlaylistImportRulesTests.swift
+[58/73] Compiling JZCoreTests SleepAssetRulesTests.swift
+[59/73] Compiling JZCoreTests IdentityEngineTests.swift
+[60/73] Compiling JZCoreTests IdentityPoliciesTests.swift
+[61/73] Compiling JZCoreTests HeartbeatProfileTests.swift
+[62/73] Compiling JZCoreTests HeartbeatRankTests.swift
+[63/74] Wrapping AST for JZCoreTests for debugging
+[65/201] Compiling JZDomain LyricsEngine.swift
+[66/201] Compiling JZDomain LyricsOffsetStore.swift
+[67/201] Compiling JZDomain LyricsPorts.swift
+[68/201] Compiling JZDomain KugouLyricsParser.swift
+[69/205] Compiling JZDomain RecognizePorts.swift
+[70/205] Compiling JZDomain KugouSearchParser.swift
+[71/205] Compiling JZDomain KuwoSearchParser.swift
+[72/205] Compiling JZDomain NeteaseSearchParser.swift
+[73/205] Compiling JZDomain KuwoArtistParser.swift
+[74/205] Compiling JZDomain KuwoChartParser.swift
+[75/205] Compiling JZDomain KuwoPlaylistParser.swift
+[76/205] Compiling JZDomain NeteaseDiscoverParser.swift
+[77/205] Emitting module JZDomain
+[78/205] Compiling JZDomain RecognizeParsingSupport.swift
+[79/205] Compiling JZDomain PlaybackRecognizePauser.swift
+[80/205] Compiling JZDomain RecognizeEngine+Resolve.swift
+[81/205] Compiling JZDomain RecognizeEngine.swift
+[82/205] Compiling JZDomain HeartbeatEngine.swift
+[83/205] Compiling JZDomain HeartbeatPlayRecorder.swift
+[84/205] Compiling JZDomain HeartbeatPorts.swift
+[85/205] Compiling JZDomain HeartbeatSignalCollector.swift
+[86/205] Compiling JZDomain PlaybackEngine.swift
+[87/205] Compiling JZDomain PlaybackPorts.swift
+[88/205] Compiling JZDomain QueueStarter.swift
+[89/205] Compiling JZDomain KugouPlaylistParser.swift
+[90/205] Compiling JZDomain FavoritesExporter.swift
+[91/205] Compiling JZDomain LaunchStateStore.swift
+[92/205] Compiling JZDomain SettingsAdminPorts.swift
+[93/205] Compiling JZDomain SettingsStore.swift
+[94/205] Compiling JZDomain SleepEngine+Prefetch.swift
+[95/205] Compiling JZDomain SleepEngine+Prepare.swift
+[96/205] Compiling JZDomain SleepEngine+Presets.swift
+[97/205] Compiling JZDomain SleepEngine+Timer.swift
+[98/205] Compiling JZDomain QQSearchParser.swift
+[99/205] Compiling JZDomain SearchParsingSupport.swift
+[100/205] Compiling JZDomain SearchEngine.swift
+[101/205] Compiling JZDomain SearchModels.swift
+[102/205] Compiling JZDomain Ports.swift
+[103/205] Compiling JZDomain FingerprintPCM.swift
+[104/205] Compiling JZDomain KugouRecognizeProtocol.swift
+[105/205] Compiling JZDomain NeteaseRecognizeProtocol.swift
+[106/205] Compiling JZDomain LibraryModels.swift
+[107/205] Compiling JZDomain LibraryStore.swift
+[108/205] Compiling JZDomain RecentPlayRecorder.swift
+[109/205] Compiling JZDomain AlignmentChecker.swift
+[110/205] Compiling JZDomain NeteaseLyricsParser.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[111/205] Compiling JZDomain QQLyricsParser.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[112/205] Compiling JZDomain MigrationEngine.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[113/205] Compiling JZDomain MigrationModels.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/MigrationEngine.swift:268:33: warning: 'as' test is always true
+266 |                 _ = try await files.read(at: newPath)
+267 |                 return (.absent, Facts())
+268 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+269 |                 // 仅"新文件不存在"继续走旧 → 新迁移；其它读错误上抛，不静默。
+270 |                 guard failure == .fileMissing else { throw failure }
+[114/205] Compiling JZDomain NeteasePlaylistParser.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+[115/205] Compiling JZDomain QQPlaylistParser.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+[116/205] Compiling JZDomain PlaylistImportEndpoints.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+[117/205] Compiling JZDomain PlaylistImportEngine+Import.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:82:29: warning: 'as' test is always true
+ 80 |         do {
+ 81 |             try await store.save(next, to: path)
+ 82 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 83 |             diagnostics?.record("playlist-import-save-failed:\(failure)", level: .error)
+ 84 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Import.swift:112:29: warning: 'as' test is always true
+110 |         do {
+111 |             response = try await transport.send(request, before: stepDeadline)
+112 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+113 |             return .failure(failure)
+114 |         } catch {
+[118/205] Compiling JZDomain PlaylistImportEngine+Store.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[119/205] Compiling JZDomain PlaylistImportEngine.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[120/205] Compiling JZDomain PlaylistImportModels.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[121/205] Compiling JZDomain PlaylistImportPorts.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:40:29: warning: 'as' test is always true
+ 38 |             _ = try await files.read(at: path)
+ 39 |             newFileExists = true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+    |                             `- warning: 'as' test is always true
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:42:29: warning: 'as' test is always true
+ 40 |         } catch let failure as AppFailure where failure == .fileMissing {
+ 41 |             newFileExists = false
+ 42 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 43 |             return .failure(failure)
+ 44 |         } catch {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:74:33: warning: 'as' test is always true
+ 72 |             do {
+ 73 |                 try await store.save(migrated, to: path)
+ 74 |             } catch let failure as AppFailure {
+    |                                 `- warning: 'as' test is always true
+ 75 |                 diagnostics?.record("playlist-legacy-save-failed:\(failure)", level: .error)
+ 76 |                 return .failure(.unknown(ImportFailureCode.storeUnreadable))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:83:29: warning: 'as' test is always true
+ 81 |             diagnostics?.record("playlist-legacy-migrated:\(migrated.count)", level: .info)
+ 82 |             return .success(migrated)
+ 83 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+ 84 |             diagnostics?.record("playlist-legacy-read-failed:\(failure)", level: .warning)
+ 85 |             return .success([])
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportEngine+Store.swift:124:29: warning: 'as' test is always true
+122 |         do {
+123 |             try await store.save(next, to: path)
+124 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+125 |             diagnostics?.record("playlist-save-failed:\(failure)", level: .error)
+126 |             return .failure(failure)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:68:29: warning: 'as' test is always true
+66 |         do {
+67 |             return try await files.read(at: path)
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+   |                             `- warning: 'as' test is always true
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/PlaylistImportPorts.swift:70:29: warning: 'as' test is always true
+68 |         } catch let failure as AppFailure where failure == .fileMissing {
+69 |             return nil
+70 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+71 |             throw failure
+72 |         } catch {
+[122/205] Compiling JZDomain ImportEngine+FileProcessing.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[123/205] Compiling JZDomain ImportEngine.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[124/205] Compiling JZDomain LocalDedupe.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[125/205] Compiling JZDomain LocalImportModels.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/LocalLibrary/ImportEngine+FileProcessing.swift:74:33: warning: 'as' test is always true
+ 72 |                 _ = try await files.commitNew(tempURL: item.url, path: destination)
+
+ 73 |                 committed = true
+
+ 74 |             } catch let failure as AppFailure {
+
+    |                                 `- warning: 'as' test is always true
+ 75 |                 if case .unknown(let code) = failure, code == "destination-exists", attempt < 5 {
+
+ 76 |                     used.insert(chosenName)
+
+[126/205] Compiling JZDomain SearchStatusText.swift
+[127/205] Compiling JZDomain DiagnosticsExportBuilder.swift
+[128/205] Compiling JZDomain DiagnosticsExportModels.swift
+[129/205] Compiling JZDomain DiagnosticsExporter.swift
+[130/205] Compiling JZDomain SleepAssetStore.swift
+[131/205] Compiling JZDomain SleepEngine+Assets.swift
+[132/205] Compiling JZDomain SleepEngine+Mix.swift
+[133/205] Compiling JZDomain SleepEngine+Playback.swift
+[134/205] Compiling JZDomain DownloadEngine.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[135/205] Compiling JZDomain DownloadModels.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[136/205] Compiling JZDomain DownloadNotificationCenter.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[137/205] Compiling JZDomain DownloadPorts.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Download/DownloadEngine.swift:300:29: warning: 'as' test is always true
+298 |         do {
+299 |             try await transport.start(transfer)
+300 |         } catch let failure as AppFailure {
+    |                             `- warning: 'as' test is always true
+301 |             await execute(reduce(id, .transferFailed(failure)), for: id)
+302 |         } catch {
+[138/205] Compiling JZDomain ID3TagCodec.swift
+[139/205] Compiling JZDomain MP3TagContainer.swift
+[140/205] Compiling JZDomain MP4Atoms.swift
+[141/205] Compiling JZDomain MP4TagCodec.swift
+[142/205] Compiling JZDomain TagFileFields.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[143/205] Compiling JZDomain TagWriteback.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[144/205] Compiling JZDomain LocalLyricsSource.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[145/205] Compiling JZDomain LyricsCacheStore.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Sources/JZDomain/Lyrics/LocalLyricsSource.swift:47:29: warning: 'as' test is always true
+45 |             let data = try await files.read(at: path)
+46 |             return String(data: data, encoding: .utf8)
+47 |         } catch let failure as AppFailure {
+   |                             `- warning: 'as' test is always true
+48 |             if failure != .fileMissing {
+49 |                 diagnostics?.record(
+[146/205] Compiling JZDomain LocalLibrary+Writeback.swift
+[147/205] Compiling JZDomain LocalLibrary.swift
+[148/205] Compiling JZDomain LocalLibraryModels.swift
+[149/205] Compiling JZDomain MetadataCompletionQueue.swift
+[150/205] Compiling JZDomain SleepEngine.swift
+[151/205] Compiling JZDomain SleepModels.swift
+[152/205] Compiling JZDomain SleepPorts.swift
+[153/205] Compiling JZDomain SleepPresetRules.swift
+[154/205] Compiling JZDomain MetadataOverrides.swift
+[155/205] Compiling JZDomain StorageAuditRules.swift
+[156/205] Compiling JZDomain FLACTagCodec.swift
+[157/205] Compiling JZDomain FLACTagContainer.swift
+[158/205] Compiling JZDomain MP4TagContainer.swift
+[159/205] Compiling JZDomain MPEGFrame.swift
+[160/205] Compiling JZDomain TagBytes.swift
+[161/205] Compiling JZDomain TagContainerEditor.swift
+[162/205] Compiling JZDomain DownloadVerification.swift
+[163/205] Compiling JZDomain HeartbeatEngine+Candidates.swift
+[164/205] Compiling JZDomain HeartbeatEngine+Plan.swift
+[165/205] Compiling JZDomain HeartbeatEngine+Playback.swift
+[166/205] Compiling JZDomain HeartbeatSignalStore.swift
+[167/205] Compiling JZDomain JSONFileStore.swift
+[168/205] Compiling JZDomain LegacyModels.swift
+[169/205] Compiling JZDomain LegacySource.swift
+[170/205] Compiling JZDomain KugouSignature.swift
+[171/205] Compiling JZDomain KuwoLyricsParser.swift
+[172/205] Compiling JZDomain LrclibLyricsParser.swift
+[173/205] Compiling JZDomain LyricsSourceSupport.swift
+[174/205] Compiling JZDomain DiscoverModels.swift
+[175/205] Compiling JZDomain DiscoverPorts.swift
+[176/205] Compiling JZDomain DiscoverRepository.swift
+[177/205] Compiling JZDomain DiscoverRules.swift
+[178/205] Compiling JZDomain AudioSessionArbiter.swift
+[179/205] Compiling JZDomain CarAudioCoordinator.swift
+[180/205] Compiling JZDomain CoverResolver.swift
+[181/205] Compiling JZDomain CoverRules.swift
+[182/205] Compiling JZDomain NowPlayingArtworkPolicy.swift
+[183/205] Compiling JZDomain DiscoverSubRowTracker.swift
+[184/205] Compiling JZDomain BannerParser.swift
+[185/205] Compiling JZDomain BiliChartParser.swift
+[186/205] Compiling JZDomain DiscoverParsingSupport.swift
+[187/205] Compiling JZDomain BiliSeedResolver.swift
+[188/205] Compiling JZDomain BiliSeedRules.swift
+[189/205] Compiling JZDomain DiscoverCache.swift
+[190/205] Compiling JZDomain DiscoverEndpoints.swift
+[191/205] Compiling JZDomain DiscoverFeedEngine.swift
+[192/205] Compiling JZDomain SleepPresetStore.swift
+[193/205] Compiling JZDomain HeartbeatStreamResolver.swift
+[194/205] Compiling JZDomain SearchRescue.swift
+[195/205] Compiling JZDomain StreamEngine.swift
+[197/207] Emitting module MigrationDryRun
+[198/207] Compiling MigrationDryRun main.swift
+[199/207] Write Objects.LinkFileList
+[201/278] Compiling JZDomainTests SearchRescueTests.swift
+[202/278] Compiling JZDomainTests SearchStatusTextTests.swift
+[203/280] Compiling JZDomainTests LaunchStateStoreTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LaunchStateStoreTests.swift:280:13: warning: initialization of immutable value 'backupPath' was never used; consider replacing with assignment to '_' or removing it
+278 |         await first.record(.ready)
+279 |         await first.markCleanExit()
+280 |         let backupPath = JSONFileStore.backupPath(for: LaunchPolicies.statePath)
+    |             `- warning: initialization of immutable value 'backupPath' was never used; consider replacing with assignment to '_' or removing it
+281 |         await files.put(LaunchPolicies.statePath, Data("{ 坏掉的 JSON".utf8))
+282 | 
+[204/280] Compiling JZDomainTests LibraryDataAdminTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LaunchStateStoreTests.swift:280:13: warning: initialization of immutable value 'backupPath' was never used; consider replacing with assignment to '_' or removing it
+278 |         await first.record(.ready)
+279 |         await first.markCleanExit()
+280 |         let backupPath = JSONFileStore.backupPath(for: LaunchPolicies.statePath)
+    |             `- warning: initialization of immutable value 'backupPath' was never used; consider replacing with assignment to '_' or removing it
+281 |         await files.put(LaunchPolicies.statePath, Data("{ 坏掉的 JSON".utf8))
+282 | 
+[205/280] Compiling JZDomainTests LibraryFavoritesTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryFavoritesTests.swift:89:9: warning: variable 'stream' was written to, but never read
+ 87 | /// 订阅 → 记下存活数 → 立刻释放流；流释放后终止回调应把 continuation 摘掉。
+ 88 | private func subscribeThenReleaseFavoriteChanges(_ store: LibraryStore) async -> Int {
+ 89 |     var stream: AsyncStream<FavoriteState>? = await store.favoriteChanges()
+    |         `- warning: variable 'stream' was written to, but never read
+ 90 |     let subscribed = await store.favoriteSubscriberCount
+ 91 |     stream = nil
+[206/280] Compiling JZDomainTests LibraryStoreTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/LibraryFavoritesTests.swift:89:9: warning: variable 'stream' was written to, but never read
+ 87 | /// 订阅 → 记下存活数 → 立刻释放流；流释放后终止回调应把 continuation 摘掉。
+ 88 | private func subscribeThenReleaseFavoriteChanges(_ store: LibraryStore) async -> Int {
+ 89 |     var stream: AsyncStream<FavoriteState>? = await store.favoriteChanges()
+    |         `- warning: variable 'stream' was written to, but never read
+ 90 |     let subscribed = await store.favoriteSubscriberCount
+ 91 |     stream = nil
+[207/280] Compiling JZDomainTests SettingsAdminTests.swift
+[208/280] Compiling JZDomainTests SleepAssetFakes.swift
+[209/280] Compiling JZDomainTests BannerRulesTests.swift
+[210/280] Compiling JZDomainTests BiliChartParsingTests.swift
+[211/280] Compiling JZDomainTests BiliPeriodRulesTests.swift
+[212/280] Compiling JZDomainTests SleepPresetRulesTests.swift
+[213/280] Compiling JZDomainTests SleepPresetStoreTests.swift
+[214/280] Compiling JZDomainTests PlaybackFakes.swift
+[215/280] Compiling JZDomainTests PlaylistImportEngineTests.swift
+[216/280] Emitting module JZDomainTests
+[217/280] Compiling JZDomainTests SearchEngineTests.swift
+[218/280] Compiling JZDomainTests SearchParsingTests.swift
+[219/280] Compiling JZDomainTests CarAudioCoordinatorTests.swift
+[220/280] Compiling JZDomainTests CoverResolverTests.swift
+[221/280] Compiling JZDomainTests DataFoundationTests.swift
+[222/280] Compiling JZDomainTests AlignmentCheckerTests.swift
+[223/280] Compiling JZDomainTests ArtistSearchTests.swift
+[224/280] Compiling JZDomainTests AudioSessionArbiterTests.swift
+[225/280] Compiling JZDomainTests RecognizeProtocolTests.swift
+[226/280] Compiling JZDomainTests RecognizeRulesTests.swift
+[227/280] Compiling JZDomainTests RecognizeEngineTests.swift
+[228/280] Compiling JZDomainTests RecognizeFakes.swift
+[229/280] Compiling JZDomainTests SleepAssetStoreTests.swift
+[230/280] Compiling JZDomainTests SleepCatalogTests.swift
+[231/280] Compiling JZDomainTests NeteaseDiscoverParsingTests.swift
+[232/280] Compiling JZDomainTests NowPlayingArtworkPolicyTests.swift
+[233/280] Compiling JZDomainTests DiagnosticsExportBuilderTests.swift
+[234/280] Compiling JZDomainTests DiagnosticsExporterTests.swift
+[235/280] Compiling JZDomainTests DiscoverCacheTests.swift
+[236/280] Compiling JZDomainTests StorageAuditTests.swift
+[237/280] Compiling JZDomainTests StreamEngineTests.swift
+[238/280] Compiling JZDomainTests DownloadFakes.swift
+[239/280] Compiling JZDomainTests DownloadNotificationCenterTests.swift
+[240/280] Compiling JZDomainTests FavoritesExporterTests.swift
+[241/280] Compiling JZDomainTests DiscoverFeedEngineTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverFeedEngineTests.swift:202:19: warning: no 'async' operations occur within 'await' expression
+ 200 |         let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+ 201 |                                         calendar: calendar)
+ 202 |         let ids = await engine.loaderIDs
+     |                   `- warning: no 'async' operations occur within 'await' expression
+ 203 |         XCTAssertEqual(ids, allS1IDs, "乱序 loader → 输出按 D-09 顺序")
+ 204 |         await engine.loadIfNeeded()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverFeedEngineTests.swift:979:22: warning: no 'async' operations occur within 'await' expression
+ 977 |         let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+ 978 |                                         calendar: calendar)
+ 979 |         let output = await engine.loaderIDs
+     |                      `- warning: no 'async' operations occur within 'await' expression
+ 980 |         XCTAssertEqual(output, allS2IDs, "S2 全量 section 按 D-09 输出（我的歌单无 IMP 无 loader）")
+ 981 |         await engine.loadIfNeeded()
+[242/280] Compiling JZDomainTests DiscoverMyPlaylistsTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverFeedEngineTests.swift:202:19: warning: no 'async' operations occur within 'await' expression
+ 200 |         let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+ 201 |                                         calendar: calendar)
+ 202 |         let ids = await engine.loaderIDs
+     |                   `- warning: no 'async' operations occur within 'await' expression
+ 203 |         XCTAssertEqual(ids, allS1IDs, "乱序 loader → 输出按 D-09 顺序")
+ 204 |         await engine.loadIfNeeded()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverFeedEngineTests.swift:979:22: warning: no 'async' operations occur within 'await' expression
+ 977 |         let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+ 978 |                                         calendar: calendar)
+ 979 |         let output = await engine.loaderIDs
+     |                      `- warning: no 'async' operations occur within 'await' expression
+ 980 |         XCTAssertEqual(output, allS2IDs, "S2 全量 section 按 D-09 输出（我的歌单无 IMP 无 loader）")
+ 981 |         await engine.loadIfNeeded()
+[243/280] Compiling JZDomainTests DiscoverParsingTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverFeedEngineTests.swift:202:19: warning: no 'async' operations occur within 'await' expression
+ 200 |         let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+ 201 |                                         calendar: calendar)
+ 202 |         let ids = await engine.loaderIDs
+     |                   `- warning: no 'async' operations occur within 'await' expression
+ 203 |         XCTAssertEqual(ids, allS1IDs, "乱序 loader → 输出按 D-09 顺序")
+ 204 |         await engine.loadIfNeeded()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverFeedEngineTests.swift:979:22: warning: no 'async' operations occur within 'await' expression
+ 977 |         let engine = DiscoverFeedEngine(loaders: loaders, primed: [:], now: { clock.now },
+ 978 |                                         calendar: calendar)
+ 979 |         let output = await engine.loaderIDs
+     |                      `- warning: no 'async' operations occur within 'await' expression
+ 980 |         XCTAssertEqual(output, allS2IDs, "S2 全量 section 按 D-09 输出（我的歌单无 IMP 无 loader）")
+ 981 |         await engine.loadIfNeeded()
+[244/280] Compiling JZDomainTests HeartbeatPlaybackTests.swift
+[245/280] Compiling JZDomainTests HeartbeatSignalStoreTests.swift
+[246/280] Compiling JZDomainTests LocalDedupeTests.swift
+[247/280] Compiling JZDomainTests LocalLyricsTests.swift
+[248/280] Compiling JZDomainTests PortsTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PortsTests.swift:55:34: warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+53 |             XCTFail("没有写过的文件必须报 fileMissing")
+54 |         } catch {
+55 |             XCTAssertEqual(error as? AppFailure, .fileMissing)
+   |                                  `- warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+56 |         }
+57 |         try await store.writeAtomically(Data("payload".utf8), to: path)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PortsTests.swift:65:34: warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+63 |             XCTFail("删除后必须报 fileMissing")
+64 |         } catch {
+65 |             XCTAssertEqual(error as? AppFailure, .fileMissing)
+   |                                  `- warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+66 |         }
+67 |     }
+[249/280] Compiling JZDomainTests QueueStarterShuffleTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PortsTests.swift:55:34: warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+53 |             XCTFail("没有写过的文件必须报 fileMissing")
+54 |         } catch {
+55 |             XCTAssertEqual(error as? AppFailure, .fileMissing)
+   |                                  `- warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+56 |         }
+57 |         try await store.writeAtomically(Data("payload".utf8), to: path)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PortsTests.swift:65:34: warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+63 |             XCTFail("删除后必须报 fileMissing")
+64 |         } catch {
+65 |             XCTAssertEqual(error as? AppFailure, .fileMissing)
+   |                                  `- warning: conditional cast from 'AppFailure' to 'AppFailure' always succeeds
+66 |         }
+67 |     }
+[250/280] Compiling JZDomainTests LyricsAdapterParsingTests.swift
+[251/280] Compiling JZDomainTests LyricsCacheStoreTests.swift
+[252/280] Compiling JZDomainTests DiscoverRepositoryTests.swift
+[253/280] Compiling JZDomainTests DiscoverRulesTests.swift
+[254/280] Compiling JZDomainTests DownloadEngineTests.swift
+[255/280] Compiling JZDomainTests PlaylistImportMigrationTests.swift
+[256/280] Compiling JZDomainTests PlaylistImportParserTests.swift
+[257/280] Compiling JZDomainTests LyricsEngineTests.swift
+[258/280] Compiling JZDomainTests MetadataCompletionQueueTests.swift
+[259/280] Compiling JZDomainTests TagWritebackTests.swift
+[260/280] Compiling JZDomainTests WritebackBatchTests.swift
+[261/280] Compiling JZDomainTests BiliPlaybackWiringTests.swift
+[262/280] Compiling JZDomainTests BiliSeedPoliciesTests.swift
+[263/280] Compiling JZDomainTests BiliSeedResolverTests.swift
+[264/280] Compiling JZDomainTests NowPlayingRoutingTests.swift
+[265/280] Compiling JZDomainTests PlaybackEngineTests.swift
+[266/280] Compiling JZDomainTests ImportEngineTests.swift
+[267/280] Compiling JZDomainTests KugouSignatureTests.swift
+[268/280] Compiling JZDomainTests SleepEngineTests.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:181:29: warning: no 'async' operations occur within 'await' expression
+ 179 |         XCTAssertEqual(now?.isPlaying, true)
+ 180 |         // 稳定后节拍应停（省电）。
+ 181 |         let activeTickers = await rig.scheduler.activeTickerCount
+     |                             `- warning: no 'async' operations occur within 'await' expression
+ 182 |         XCTAssertEqual(activeTickers, 0)
+ 183 |     }
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:430:23: warning: no 'async' operations occur within 'await' expression
+ 428 |         let owner = await rig.arbiter.owner
+ 429 |         let releaseCalls = await rig.arbiter.releaseCalls
+ 430 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 431 |         XCTAssertNil(owner)
+ 432 |         XCTAssertEqual(releaseCalls, [.sleep])
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:446:28: warning: no 'async' operations occur within 'await' expression
+ 444 |         XCTAssertFalse(rig.diagnostics.contains("sleep.fade:start"))
+ 445 |         XCTAssertFalse(rig.diagnostics.contains("sleep.stop:retained"))
+ 446 |         let pendingAfter = await rig.scheduler.pendingTimerCount
+     |                            `- warning: no 'async' operations occur within 'await' expression
+ 447 |         XCTAssertEqual(pendingAfter, 0)
+ 448 |     }
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:572:23: warning: no 'async' operations occur within 'await' expression
+ 570 |         XCTAssertEqual(snap.phase, .playing)
+ 571 |         await assertVolume(rig, "waves", 0.7)
+ 572 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 573 |         let tickers = await rig.scheduler.activeTickerCount
+ 574 |         XCTAssertEqual(pending, 0)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:573:23: warning: no 'async' operations occur within 'await' expression
+ 571 |         await assertVolume(rig, "waves", 0.7)
+ 572 |         let pending = await rig.scheduler.pendingTimerCount
+ 573 |         let tickers = await rig.scheduler.activeTickerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 574 |         XCTAssertEqual(pending, 0)
+ 575 |         XCTAssertEqual(tickers, 0, "取消淡出后节拍应停")
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:603:23: warning: no 'async' operations occur within 'await' expression
+ 601 |         XCTAssertEqual(newEndsAt, TestSleepClock.baseNow.addingTimeInterval(0.5 + 60 + 10 + 15 * 60))
+ 602 |         XCTAssertEqual(snap.phase, .playing)
+ 603 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 604 |         XCTAssertEqual(pending, 1, "同一时刻只保留一个定时")
+ 605 |         await assertVolume(rig, "waves", 0.7)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:724:23: warning: no 'async' operations occur within 'await' expression
+ 722 |         XCTAssertEqual(snap.timer, .none, "恢复取消淡出，已到点的定时不再保留")
+ 723 |         await assertVolume(rig, "waves", 0.7)
+ 724 |         let tickers = await rig.scheduler.activeTickerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 725 |         XCTAssertEqual(tickers, 0)
+ 726 |         XCTAssertTrue(rig.diagnostics.containsExact("sleep.timer:cancel"))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1029:23: warning: no 'async' operations occur within 'await' expression
+1027 |         var snap = await rig.snapshot()
+1028 |         XCTAssertEqual(snap.timer, .scheduled(minutes: 30, endsAt: e), "换组合不取消已排期定时")
+1029 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1030 |         XCTAssertEqual(pending, 1)
+1031 | 
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1552:23: warning: no 'async' operations occur within 'await' expression
+1550 |         XCTAssertEqual(snap.timer, .none)
+1551 |         let stopAllCount = await rig.mixer.stopAllCount
+1552 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1553 |         let owner = await rig.arbiter.owner
+1554 |         let releaseCalls = await rig.arbiter.releaseCalls
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1887:9: warning: no 'async' operations occur within 'await' expression
+1885 |         XCTAssertNotNil(snap.timer.endsAt)
+1886 | 
+1887 |         await rig.jumpClock(40) // 后台期间淡出窗口走完
+     |         `- warning: no 'async' operations occur within 'await' expression
+1888 |         await rig.engine.reconcile()
+1889 |         snap = await rig.snapshot()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1923:9: warning: no 'async' operations occur within 'await' expression
+1921 |         let e = endsAt ?? .distantPast
+1922 | 
+1923 |         await rig.jumpClock(30) // 只拨时钟、不触发调度（模拟后台挂起）
+     |         `- warning: no 'async' operations occur within 'await' expression
+1924 |         await rig.engine.reconcile()
+1925 |         let snap = await rig.snapshot()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1929:23: warning: no 'async' operations occur within 'await' expression
+1927 |         XCTAssertEqual(snap.timer, .scheduled(minutes: 1, endsAt: e))
+1928 |         await assertVolume(rig, "waves", 0.7)
+1929 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1930 |         XCTAssertEqual(pending, 1)
+1931 |         XCTAssertTrue(rig.diagnostics.containsExact("sleep.reconcile:noop"))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1941:9: warning: no 'async' operations occur within 'await' expression
+1939 |         await rig.advance(0.5)
+1940 |         await setTimer(rig, 1)
+1941 |         await rig.jumpClock(100) // 到点后超时 40s > 30s
+     |         `- warning: no 'async' operations occur within 'await' expression
+1942 | 
+1943 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1961:23: warning: no 'async' operations occur within 'await' expression
+1959 |         XCTAssertFalse(rig.diagnostics.contains("sleep.fade:start"), "超时直接停，不先响一下再淡")
+1960 |         XCTAssertFalse(rig.diagnostics.contains("sleep.fade:done"))
+1961 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1962 |         XCTAssertEqual(pending, 0)
+1963 | 
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1980:9: warning: no 'async' operations occur within 'await' expression
+1978 |         let endsAt = await scheduledEndsAt(rig)
+1979 |         let e = endsAt ?? .distantPast
+1980 |         await rig.jumpClock(75) // 到点后超时 15s：应从 endsAt 起按 elapsed 接续淡出
+     |         `- warning: no 'async' operations occur within 'await' expression
+1981 | 
+1982 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2024:9: warning: no 'async' operations occur within 'await' expression
+2022 |         await assertVolume(rig, "waves", 0.7 * (25.0 / 30.0))
+2023 | 
+2024 |         await rig.jumpClock(10) // 后台又过了 10s：总 elapsed 15
+     |         `- warning: no 'async' operations occur within 'await' expression
+2025 |         await rig.engine.reconcile()
+2026 |         let fading = await fadingState(rig)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2051:9: warning: no 'async' operations occur within 'await' expression
+2049 |         await setTimer(rig, 1)
+2050 |         await rig.engine.pause()
+2051 |         await rig.jumpClock(70) // 到点后超时 10s，但处于暂停
+     |         `- warning: no 'async' operations occur within 'await' expression
+2052 | 
+2053 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2074:9: warning: no 'async' operations occur within 'await' expression
+2072 |         await rig.start()
+2073 |         await setTimer(rig, 1)
+2074 |         await rig.jumpClock(70)
+     |         `- warning: no 'async' operations occur within 'await' expression
+2075 | 
+2076 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2104:9: warning: no 'async' operations occur within 'await' expression
+2102 |         let awaited28 = await rig.snapshot()
+2103 |         XCTAssertEqual(awaited28.phase, .paused)
+2104 |         await rig.jumpClock(25) // 淡出窗口已过（总 elapsed 35s）
+     |         `- warning: no 'async' operations occur within 'await' expression
+2105 | 
+2106 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2396:23: warning: no 'async' operations occur within 'await' expression
+2394 |         XCTAssertEqual(snap.timer, .scheduled(minutes: 1, endsAt: e))
+2395 |         XCTAssertEqual(snap.phase, .idle)
+2396 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+2397 |         XCTAssertEqual(pending, 1)
+2398 | 
+[269/280] Compiling JZDomainTests SleepFakes.swift
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:181:29: warning: no 'async' operations occur within 'await' expression
+ 179 |         XCTAssertEqual(now?.isPlaying, true)
+ 180 |         // 稳定后节拍应停（省电）。
+ 181 |         let activeTickers = await rig.scheduler.activeTickerCount
+     |                             `- warning: no 'async' operations occur within 'await' expression
+ 182 |         XCTAssertEqual(activeTickers, 0)
+ 183 |     }
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:430:23: warning: no 'async' operations occur within 'await' expression
+ 428 |         let owner = await rig.arbiter.owner
+ 429 |         let releaseCalls = await rig.arbiter.releaseCalls
+ 430 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 431 |         XCTAssertNil(owner)
+ 432 |         XCTAssertEqual(releaseCalls, [.sleep])
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:446:28: warning: no 'async' operations occur within 'await' expression
+ 444 |         XCTAssertFalse(rig.diagnostics.contains("sleep.fade:start"))
+ 445 |         XCTAssertFalse(rig.diagnostics.contains("sleep.stop:retained"))
+ 446 |         let pendingAfter = await rig.scheduler.pendingTimerCount
+     |                            `- warning: no 'async' operations occur within 'await' expression
+ 447 |         XCTAssertEqual(pendingAfter, 0)
+ 448 |     }
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:572:23: warning: no 'async' operations occur within 'await' expression
+ 570 |         XCTAssertEqual(snap.phase, .playing)
+ 571 |         await assertVolume(rig, "waves", 0.7)
+ 572 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 573 |         let tickers = await rig.scheduler.activeTickerCount
+ 574 |         XCTAssertEqual(pending, 0)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:573:23: warning: no 'async' operations occur within 'await' expression
+ 571 |         await assertVolume(rig, "waves", 0.7)
+ 572 |         let pending = await rig.scheduler.pendingTimerCount
+ 573 |         let tickers = await rig.scheduler.activeTickerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 574 |         XCTAssertEqual(pending, 0)
+ 575 |         XCTAssertEqual(tickers, 0, "取消淡出后节拍应停")
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:603:23: warning: no 'async' operations occur within 'await' expression
+ 601 |         XCTAssertEqual(newEndsAt, TestSleepClock.baseNow.addingTimeInterval(0.5 + 60 + 10 + 15 * 60))
+ 602 |         XCTAssertEqual(snap.phase, .playing)
+ 603 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 604 |         XCTAssertEqual(pending, 1, "同一时刻只保留一个定时")
+ 605 |         await assertVolume(rig, "waves", 0.7)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:724:23: warning: no 'async' operations occur within 'await' expression
+ 722 |         XCTAssertEqual(snap.timer, .none, "恢复取消淡出，已到点的定时不再保留")
+ 723 |         await assertVolume(rig, "waves", 0.7)
+ 724 |         let tickers = await rig.scheduler.activeTickerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+ 725 |         XCTAssertEqual(tickers, 0)
+ 726 |         XCTAssertTrue(rig.diagnostics.containsExact("sleep.timer:cancel"))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1029:23: warning: no 'async' operations occur within 'await' expression
+1027 |         var snap = await rig.snapshot()
+1028 |         XCTAssertEqual(snap.timer, .scheduled(minutes: 30, endsAt: e), "换组合不取消已排期定时")
+1029 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1030 |         XCTAssertEqual(pending, 1)
+1031 | 
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1552:23: warning: no 'async' operations occur within 'await' expression
+1550 |         XCTAssertEqual(snap.timer, .none)
+1551 |         let stopAllCount = await rig.mixer.stopAllCount
+1552 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1553 |         let owner = await rig.arbiter.owner
+1554 |         let releaseCalls = await rig.arbiter.releaseCalls
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1887:9: warning: no 'async' operations occur within 'await' expression
+1885 |         XCTAssertNotNil(snap.timer.endsAt)
+1886 | 
+1887 |         await rig.jumpClock(40) // 后台期间淡出窗口走完
+     |         `- warning: no 'async' operations occur within 'await' expression
+1888 |         await rig.engine.reconcile()
+1889 |         snap = await rig.snapshot()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1923:9: warning: no 'async' operations occur within 'await' expression
+1921 |         let e = endsAt ?? .distantPast
+1922 | 
+1923 |         await rig.jumpClock(30) // 只拨时钟、不触发调度（模拟后台挂起）
+     |         `- warning: no 'async' operations occur within 'await' expression
+1924 |         await rig.engine.reconcile()
+1925 |         let snap = await rig.snapshot()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1929:23: warning: no 'async' operations occur within 'await' expression
+1927 |         XCTAssertEqual(snap.timer, .scheduled(minutes: 1, endsAt: e))
+1928 |         await assertVolume(rig, "waves", 0.7)
+1929 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1930 |         XCTAssertEqual(pending, 1)
+1931 |         XCTAssertTrue(rig.diagnostics.containsExact("sleep.reconcile:noop"))
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1941:9: warning: no 'async' operations occur within 'await' expression
+1939 |         await rig.advance(0.5)
+1940 |         await setTimer(rig, 1)
+1941 |         await rig.jumpClock(100) // 到点后超时 40s > 30s
+     |         `- warning: no 'async' operations occur within 'await' expression
+1942 | 
+1943 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1961:23: warning: no 'async' operations occur within 'await' expression
+1959 |         XCTAssertFalse(rig.diagnostics.contains("sleep.fade:start"), "超时直接停，不先响一下再淡")
+1960 |         XCTAssertFalse(rig.diagnostics.contains("sleep.fade:done"))
+1961 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+1962 |         XCTAssertEqual(pending, 0)
+1963 | 
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:1980:9: warning: no 'async' operations occur within 'await' expression
+1978 |         let endsAt = await scheduledEndsAt(rig)
+1979 |         let e = endsAt ?? .distantPast
+1980 |         await rig.jumpClock(75) // 到点后超时 15s：应从 endsAt 起按 elapsed 接续淡出
+     |         `- warning: no 'async' operations occur within 'await' expression
+1981 | 
+1982 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2024:9: warning: no 'async' operations occur within 'await' expression
+2022 |         await assertVolume(rig, "waves", 0.7 * (25.0 / 30.0))
+2023 | 
+2024 |         await rig.jumpClock(10) // 后台又过了 10s：总 elapsed 15
+     |         `- warning: no 'async' operations occur within 'await' expression
+2025 |         await rig.engine.reconcile()
+2026 |         let fading = await fadingState(rig)
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2051:9: warning: no 'async' operations occur within 'await' expression
+2049 |         await setTimer(rig, 1)
+2050 |         await rig.engine.pause()
+2051 |         await rig.jumpClock(70) // 到点后超时 10s，但处于暂停
+     |         `- warning: no 'async' operations occur within 'await' expression
+2052 | 
+2053 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2074:9: warning: no 'async' operations occur within 'await' expression
+2072 |         await rig.start()
+2073 |         await setTimer(rig, 1)
+2074 |         await rig.jumpClock(70)
+     |         `- warning: no 'async' operations occur within 'await' expression
+2075 | 
+2076 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2104:9: warning: no 'async' operations occur within 'await' expression
+2102 |         let awaited28 = await rig.snapshot()
+2103 |         XCTAssertEqual(awaited28.phase, .paused)
+2104 |         await rig.jumpClock(25) // 淡出窗口已过（总 elapsed 35s）
+     |         `- warning: no 'async' operations occur within 'await' expression
+2105 | 
+2106 |         await rig.engine.reconcile()
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SleepEngineTests.swift:2396:23: warning: no 'async' operations occur within 'await' expression
+2394 |         XCTAssertEqual(snap.timer, .scheduled(minutes: 1, endsAt: e))
+2395 |         XCTAssertEqual(snap.phase, .idle)
+2396 |         let pending = await rig.scheduler.pendingTimerCount
+     |                       `- warning: no 'async' operations occur within 'await' expression
+2397 |         XCTAssertEqual(pending, 1)
+2398 | 
+[270/280] Compiling JZDomainTests MetadataOverridesTests.swift
+[271/280] Compiling JZDomainTests MigrationEngineTests.swift
+[272/280] Compiling JZDomainTests HeartbeatEngineTests.swift
+[273/280] Compiling JZDomainTests HeartbeatFakes.swift
+[274/283] Wrapping AST for JZDomainTests for debugging
+[275/283] /mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/.build/x86_64-unknown-linux-gnu/debug/JZCoreKitPackageDiscoveredTests.derived/all-discovered-tests.swift
+[276/284] Write sources
+[278/288] Compiling JZCoreKitPackageDiscoveredTests all-discovered-tests.swift
+[278/288] Linking MigrationDryRun
+[280/288] Compiling JZCoreKitPackageDiscoveredTests JZCoreTests.swift
+[281/288] Compiling JZCoreKitPackageDiscoveredTests JZDomainTests.swift
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadEngineTests.swift:6:13: note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+  4 | 
+  5 | @MainActor
+  6 | final class DownloadEngineTests: XCTestCase {
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             `- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+  7 |     private func makeEngine(stream: FakeQualityStream,
+  8 |                             transport: FakeDownloadTransport = FakeDownloadTransport(),
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadNotificationCenterTests.swift:59:13: note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+ 57 | /// 下载完成通知开关：设置开关 + 系统权限唯一真值源（不自动请求；只在设置页打开时请求）。
+ 58 | @MainActor
+ 59 | final class DownloadNotificationCenterTests: XCTestCase {
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             `- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+ 60 |     // MARK: - 默认关：不请求、不发通知
+ 61 | 
+[282/288] Emitting module JZCoreKitPackageDiscoveredTests
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadEngineTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+<unknown>:0: warning: passing argument of non-sendable type 'DownloadNotificationCenterTests' into main actor-isolated context may introduce data races; this is an error in the Swift 6 language mode
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadEngineTests.swift:6:13: note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+  4 | 
+  5 | @MainActor
+  6 | final class DownloadEngineTests: XCTestCase {
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+    |             `- note: class 'DownloadEngineTests' does not conform to the 'Sendable' protocol
+  7 |     private func makeEngine(stream: FakeQualityStream,
+  8 |                             transport: FakeDownloadTransport = FakeDownloadTransport(),
+
+/mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DownloadNotificationCenterTests.swift:59:13: note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+ 57 | /// 下载完成通知开关：设置开关 + 系统权限唯一真值源（不自动请求；只在设置页打开时请求）。
+ 58 | @MainActor
+ 59 | final class DownloadNotificationCenterTests: XCTestCase {
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             |- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+    |             `- note: class 'DownloadNotificationCenterTests' does not conform to the 'Sendable' protocol
+ 60 |     // MARK: - 默认关：不请求、不发通知
+ 61 | 
+[283/289] /mnt/d/Projects/Private_music/ios-v3/Packages/JZCoreKit/.build/x86_64-unknown-linux-gnu/debug/JZCoreKitPackageTests.derived/runner.swift
+[284/289] Write sources
+[285/289] Wrapping AST for JZCoreKitPackageDiscoveredTests for debugging
+[287/291] Compiling JZCoreKitPackageTests runner.swift
+[288/291] Emitting module JZCoreKitPackageTests
+[289/291] Write Objects.LinkFileList
+[290/291] Linking JZCoreKitPackageTests.xctest
+Build complete! (59.48s)
+Test Suite 'Selected tests' started at 2026-12-27 01:50:41.457
+Test Suite 'ArtistTextTests' started at 2026-12-27 01:50:41.464
+Test Case 'ArtistTextTests.testDecodeUnicodeEscapesConsumesNestedBackslashLayers' started at 2026-12-27 01:50:41.464
+Test Case 'ArtistTextTests.testDecodeUnicodeEscapesConsumesNestedBackslashLayers' passed (0.005 seconds)
+Test Case 'ArtistTextTests.testDisplayedTrackArtistLineNeverContainsDoubleSlash' started at 2026-12-27 01:50:41.469
+Test Case 'ArtistTextTests.testDisplayedTrackArtistLineNeverContainsDoubleSlash' passed (0.001 seconds)
+Test Case 'ArtistTextTests.testSanitizeFoldsSlashRunsAndTrimsEdges' started at 2026-12-27 01:50:41.470
+Test Case 'ArtistTextTests.testSanitizeFoldsSlashRunsAndTrimsEdges' passed (0.0 seconds)
+Test Case 'ArtistTextTests.testSanitizeKeepsAmpersandNamesIntact' started at 2026-12-27 01:50:41.470
+Test Case 'ArtistTextTests.testSanitizeKeepsAmpersandNamesIntact' passed (0.0 seconds)
+Test Case 'ArtistTextTests.testSanitizedArrayKeepsCleanArtistsUnchanged' started at 2026-12-27 01:50:41.470
+Test Case 'ArtistTextTests.testSanitizedArrayKeepsCleanArtistsUnchanged' passed (0.0 seconds)
+Test Case 'ArtistTextTests.testSanitizedArraySplitsSlashOnlyAndFlattens' started at 2026-12-27 01:50:41.470
+Test Case 'ArtistTextTests.testSanitizedArraySplitsSlashOnlyAndFlattens' passed (0.101 seconds)
+Test Case 'ArtistTextTests.testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting' started at 2026-12-27 01:50:41.572
+Test Case 'ArtistTextTests.testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting' passed (0.001 seconds)
+Test Case 'ArtistTextTests.testSplitRawJoinedDecodesUnicodeEscapes' started at 2026-12-27 01:50:41.572
+Test Case 'ArtistTextTests.testSplitRawJoinedDecodesUnicodeEscapes' passed (0.0 seconds)
+Test Case 'ArtistTextTests.testSplitRawJoinedHandlesAllSeparatorsAndEmptyInput' started at 2026-12-27 01:50:41.573
+Test Case 'ArtistTextTests.testSplitRawJoinedHandlesAllSeparatorsAndEmptyInput' passed (0.0 seconds)
+Test Suite 'ArtistTextTests' passed at 2026-12-27 01:50:41.573
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.108 (0.108) seconds
+Test Suite 'RetryPoliciesTests' started at 2026-12-27 01:50:41.573
+Test Case 'RetryPoliciesTests.testArtistMorePolicyAllowsTwoRetriesThenSucceeds' started at 2026-12-27 01:50:41.573
+Test Case 'RetryPoliciesTests.testArtistMorePolicyAllowsTwoRetriesThenSucceeds' passed (0.611 seconds)
+Test Case 'RetryPoliciesTests.testArtistMorePolicyLeavesGlobalDefaultAtOneRetryAndFitsBudget' started at 2026-12-27 01:50:42.184
+Test Case 'RetryPoliciesTests.testArtistMorePolicyLeavesGlobalDefaultAtOneRetryAndFitsBudget' passed (0.0 seconds)
+Test Case 'RetryPoliciesTests.testArtistMorePolicyNeverRetriesForbiddenRateLimitOrCancelled' started at 2026-12-27 01:50:42.184
+Test Case 'RetryPoliciesTests.testArtistMorePolicyNeverRetriesForbiddenRateLimitOrCancelled' passed (0.0 seconds)
+Test Case 'RetryPoliciesTests.testArtistMorePolicyStopsAfterTwoRetries' started at 2026-12-27 01:50:42.185
+Test Case 'RetryPoliciesTests.testArtistMorePolicyStopsAfterTwoRetries' passed (0.602 seconds)
+Test Case 'RetryPoliciesTests.testArtistMoreWindowKeepsFailureHiddenForTenSeconds' started at 2026-12-27 01:50:42.787
+Test Case 'RetryPoliciesTests.testArtistMoreWindowKeepsFailureHiddenForTenSeconds' passed (0.0 seconds)
+Test Case 'RetryPoliciesTests.testRetryPoliciesClassifyTransientFailures' started at 2026-12-27 01:50:42.787
+Test Case 'RetryPoliciesTests.testRetryPoliciesClassifyTransientFailures' passed (0.101 seconds)
+Test Case 'RetryPoliciesTests.testRetryPoliciesNeverRetryForbiddenRateLimitOrCancelled' started at 2026-12-27 01:50:42.888
+Test Case 'RetryPoliciesTests.testRetryPoliciesNeverRetryForbiddenRateLimitOrCancelled' passed (0.001 seconds)
+Test Case 'RetryPoliciesTests.testRetryRunnerCapsEachAttemptByAttemptBudget' started at 2026-12-27 01:50:42.889
+Test Case 'RetryPoliciesTests.testRetryRunnerCapsEachAttemptByAttemptBudget' passed (0.021 seconds)
+Test Case 'RetryPoliciesTests.testRetryRunnerDoesNotRetryForbiddenRateLimitOrCancelled' started at 2026-12-27 01:50:42.910
+Test Case 'RetryPoliciesTests.testRetryRunnerDoesNotRetryForbiddenRateLimitOrCancelled' passed (0.0 seconds)
+Test Case 'RetryPoliciesTests.testRetryRunnerDoesNotRetryWhenDeadlineTooShort' started at 2026-12-27 01:50:42.911
+Test Case 'RetryPoliciesTests.testRetryRunnerDoesNotRetryWhenDeadlineTooShort' passed (0.0 seconds)
+Test Case 'RetryPoliciesTests.testRetryRunnerRetriesOnceAndSucceedsWithinDeadline' started at 2026-12-27 01:50:42.911
+Test Case 'RetryPoliciesTests.testRetryRunnerRetriesOnceAndSucceedsWithinDeadline' passed (0.201 seconds)
+Test Case 'RetryPoliciesTests.testRetryRunnerStopsAtMaxOneRetry' started at 2026-12-27 01:50:43.111
+Test Case 'RetryPoliciesTests.testRetryRunnerStopsAtMaxOneRetry' passed (0.201 seconds)
+Test Suite 'RetryPoliciesTests' passed at 2026-12-27 01:50:43.312
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.739 (1.739) seconds
+Test Suite 'SearchParsingTests' started at 2026-12-27 01:50:43.312
+Test Case 'SearchParsingTests.testAllParsersRejectGarbage' started at 2026-12-27 01:50:43.312
+Test Case 'SearchParsingTests.testAllParsersRejectGarbage' passed (0.006 seconds)
+Test Case 'SearchParsingTests.testFixtureSizesMatchManifest' started at 2026-12-27 01:50:43.318
+Test Case 'SearchParsingTests.testFixtureSizesMatchManifest' passed (0.034 seconds)
+Test Case 'SearchParsingTests.testKugouParsesAndUpgradesCoverScheme' started at 2026-12-27 01:50:43.352
+Test Case 'SearchParsingTests.testKugouParsesAndUpgradesCoverScheme' passed (0.009 seconds)
+Test Case 'SearchParsingTests.testKugouRejectsBadStatus' started at 2026-12-27 01:50:43.361
+Test Case 'SearchParsingTests.testKugouRejectsBadStatus' passed (0.0 seconds)
+Test Case 'SearchParsingTests.testKugouSearchCleansDoubleSlashAndKeepsAmpersandSplittingForJoinedField' started at 2026-12-27 01:50:43.361
+Test Case 'SearchParsingTests.testKugouSearchCleansDoubleSlashAndKeepsAmpersandSplittingForJoinedField' passed (0.001 seconds)
+Test Case 'SearchParsingTests.testKuwoEmptyDataFails' started at 2026-12-27 01:50:43.362
+Test Case 'SearchParsingTests.testKuwoEmptyDataFails' passed (0.001 seconds)
+Test Case 'SearchParsingTests.testKuwoParsesSingleQuotedPayload' started at 2026-12-27 01:50:43.363
+Test Case 'SearchParsingTests.testKuwoParsesSingleQuotedPayload' passed (0.021 seconds)
+Test Case 'SearchParsingTests.testKuwoSearchCleansDoubleSlashArtistField' started at 2026-12-27 01:50:43.384
+Test Case 'SearchParsingTests.testKuwoSearchCleansDoubleSlashArtistField' passed (0.101 seconds)
+Test Case 'SearchParsingTests.testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine' started at 2026-12-27 01:50:43.485
+Test Case 'SearchParsingTests.testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine' passed (0.027 seconds)
+Test Case 'SearchParsingTests.testNeteaseParsesAndFields' started at 2026-12-27 01:50:43.512
+Test Case 'SearchParsingTests.testNeteaseParsesAndFields' passed (0.007 seconds)
+Test Case 'SearchParsingTests.testNeteaseRejectsWrongCode' started at 2026-12-27 01:50:43.519
+Test Case 'SearchParsingTests.testNeteaseRejectsWrongCode' passed (0.101 seconds)
+Test Case 'SearchParsingTests.testNeteaseSearchCleansArrayElementsWithoutSplittingAmpersandNames' started at 2026-12-27 01:50:43.619
+Test Case 'SearchParsingTests.testNeteaseSearchCleansArrayElementsWithoutSplittingAmpersandNames' passed (0.001 seconds)
+Test Case 'SearchParsingTests.testParsedTrackCarriesVersionClass' started at 2026-12-27 01:50:43.620
+Test Case 'SearchParsingTests.testParsedTrackCarriesVersionClass' passed (0.026 seconds)
+Test Case 'SearchParsingTests.testParsersRejectEmptyObject' started at 2026-12-27 01:50:43.646
+Test Case 'SearchParsingTests.testParsersRejectEmptyObject' passed (0.0 seconds)
+Test Case 'SearchParsingTests.testQQParsesAndFields' started at 2026-12-27 01:50:43.646
+Test Case 'SearchParsingTests.testQQParsesAndFields' passed (0.005 seconds)
+Test Case 'SearchParsingTests.testQQSearchCleansArrayElementsWithoutSplittingAmpersandNames' started at 2026-12-27 01:50:43.651
+Test Case 'SearchParsingTests.testQQSearchCleansArrayElementsWithoutSplittingAmpersandNames' passed (0.001 seconds)
+Test Suite 'SearchParsingTests' passed at 2026-12-27 01:50:43.652
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.339 (0.339) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 01:50:43.652
+	 Executed 37 tests, with 0 failures (0 unexpected) in 2.186 (2.186) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

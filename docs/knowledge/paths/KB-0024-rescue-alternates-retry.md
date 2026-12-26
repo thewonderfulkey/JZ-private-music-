@@ -77,4 +77,5 @@
   - `ArtistDetailModel.loadMore()` 从点击起算 `failureVisibilityWindow`（默认 `TimeBudget.artistMoreRequest`）：**成功立即收尾；失败在窗口剩余时间内保持 `isLoadingMore`（页尾只显示 spinner），剩余归零且仍失败才置 `moreFailure`**。`ArtistMoreWindow.remaining(elapsed:window:)` 是唯一窗口计算。
   - **403/429/cancelled 仍永不自动重试**（红线）：429 情况下只发一次请求，但失败文案同样须等满 10s 才显示；这是“延迟暴露失败”，不是重试，不要误报为已处理 429。若真的 429 需要在 10s 后恢复，需另立源头/冷却策略，不在本卡范围。
 - 防再犯：G36 R15/T34 锚点（`artistMoreRequest = 10`、`artistMoreAttempt = 3`、`failureVisibilityWindow`、`ArtistMoreWindow.remaining`、`sleep(for: remaining)`）；`RetryPoliciesTests.testArtistMorePolicyLeavesGlobalDefaultAtOneRetryAndFitsBudget` 与新增 `testArtistMoreWindowKeepsFailureHiddenForTenSeconds` 钉死 10s 窗口；`RetryAdaptersTests` 保持 3 次尝试 + 429/403 只 1 次。
+- 模型行为可测化：`ArtistDetailModel` 与 `DiscoverListPhase` 从 `JZMusicUI` 迁入 `JZDomain`（`JZMusicUI` 只做视图），并给 `ArtistDetailModel` 注入 `sleepForWindow`（默认走真实 clock）。`JZDomainTests/ArtistDetailModelTests.swift` 用注入 sleeper 确定性验证：窗口内瞬态失败保持 `isLoadingMore=true` 且 `moreFailure` 不出现，窗口走完仍失败才置 `moreFailure`；成功立即收尾不等窗口。这样 10s 行为不再只是视图层的口头约定，结构上把“显示更多状态机”放回唯一 Domain 层。
 - 检索提示：「显示更多又立刻弹重试」「10 秒内不要显示重试」「429 为什么还转圈」「ArtistMoreWindow 是什么」→ 看本小节；不要把 429 的等待误写成自动重试。

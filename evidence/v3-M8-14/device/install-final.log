@@ -1,0 +1,49 @@
+uploadId=29F6DA75-1A70-4DE5-A9B5-EC1E053B93C6 chunkSize=2097152 total=6837573
+  2097152/6837573
+  4194304/6837573
+  6291456/6837573
+  6837573/6837573
+{"path": "JZ-Music-v2.5.11-5278292-r22-ios-unsigned.ipa", "ok": true}
+    导入任务已创建
+    开始导入
+    导入成功（1 个）
+imported -> /Resources/IPA/JZ-Music-v2.5.11-5278292-r22-ios-unsigned.ipa
+taskId= 22613B10-10FA-4A3E-B6A9-9CB94BDD0B59
+  running 
+    {'level': 'info', 'text': '====== 局域网 Web 签名 ======', 'cursor': 1}
+    {'level': 'info', 'text': '正在解压 IPA…', 'cursor': 2}
+    {'level': 'info', 'text': '解压完成：JZMusicHelper.app', 'cursor': 3}
+    {'level': 'info', 'text': '写入 Info.plist', 'cursor': 4}
+  running 打包 71.1%
+    {'level': 'info', 'text': '签前准备：', 'cursor': 5}
+    {'level': 'info', 'text': '清除旧签名信息=0.00s', 'cursor': 6}
+    {'level': 'info', 'text': '注入预签=0.00s', 'cursor': 7}
+    {'level': 'info', 'text': 'Framework整理=0.00s', 'cursor': 8}
+    {'level': 'info', 'text': 'Mach-O准备=0.01s', 'cursor': 9}
+    {'level': 'info', 'text': '合计=0.02s', 'cursor': 10}
+    {'level': 'success', 'text': '开始签名（Mach-O / CodeDirectory / CMS）', 'cursor': 11}
+    {'level': 'info', 'text': '[SIGNFIX] 签名引擎构建 SF-20261215.153059 · App 27.3', 'cursor': 12}
+    {'level': 'success', 'text': '开始校验（全包 Mach-O embedded，共 2 个）', 'cursor': 13}
+    {'level': 'success', 'text': '全包 Mach-O embedded 校验通过（共 2 个）', 'cursor': 14}
+    {'level': 'success', 'text': '签名完成', 'cursor': 15}
+    {'level': 'info', 'text': '开始打包：JZ 音乐_2.5.11_20261227043719.ipa', 'cursor': 16}
+    {'level': 'success', 'text': '打包方式：智能大小(更小)', 'cursor': 17}
+    {'level': 'success', 'text': '体积=0.02GB', 'cursor': 18}
+    {'level': 'success', 'text': '文件数=20', 'cursor': 19}
+    {'level': 'success', 'text': '媒体占比=1%', 'cursor': 20}
+    {'level': 'success', 'text': '预估可省≈75%（约19MB）', 'cursor': 21}
+    {'level': 'success', 'text': '预估大小≈6MB', 'cursor': 22}
+  running 打包 100.0%
+  done 完成
+    {'level': 'success', 'text': '已输出：Signed/JZ 音乐_2.5.11_20261227043719.ipa', 'cursor': 23}
+outputPath= Signed/JZ 音乐_2.5.11_20261227043719.ipa
+downloaded .tmp_signed_m814_r22\JZ 音乐_2.5.11_20261227043719.ipa 7030028
+kill app pid=24423
+kill app pid=24420
+omplete.
+2026-12-27 04:37:32 zhou pymobiledevice3.services.installation_proxy[50528] INFO Stage: GeneratingApplicationMap
+2026-12-27 04:37:32 zhou pymobiledevice3.services.installation_proxy[50528] INFO Stage: InstallComplete
+install ---------------------------------------- 100% 100/100  0:00:00
+2026-12-27 04:37:32 zhou pymobiledevice3.services.installation_proxy[50528] INFO Installation succeed.
+
+launched com.jz.musichelper

@@ -1,0 +1,36 @@
+# r19 真机排查：下载库状态（只读记录，2026-12-27 02:39–02:52 +08）
+
+设备：iPhone15,4 / iOS 27.2.1，UDID 00008120-0014286E36C2601E，USB 在线。
+工具：`python tools/dev/device_download_files.py`（HouseArrest，仅读本 App 容器）。
+
+## 现象
+
+安装最终包 r19（2.5.11 (14)）后打开下载 Tab（02:39）：
+- 下载页显示「我的下载 0 首 · 0 B」，空态「还没有下载的歌」；
+- 截图：`final-t36-01-downloads.png`、`final-t36-01b-downloads-later.png`（重启/等待后仍 0 首）。
+
+## 容器只读取证（stat / ls / pull）
+
+| 路径 | 观测 |
+|---|---|
+| `Documents/Download/Music` | 0 个文件；目录 mtime = 2026-12-27 01:19:58.212（birth 2026-11-18 23:19:33） |
+| `Documents/Data/Downloads.json` | payload = `[]`；birth/mtime = 2026-12-27 01:19:58.214；schema 1；savedAt = 819998398.212876（即 01:19:58） |
+| `Documents/Data/Downloads.json.bak` | payload 1 条：`Avril Lavigne - Fly.flac`；birth/mtime = 2026-12-27 01:19:58.213 |
+| `Documents/Data/Favorites.json` | 2,984 B，mtime 2026-12-26 19:10:13（仍存在，已收藏曲目在） |
+| `Documents/Data/Settings.json` | 869 B，mtime 2026-12-26 13:37:03（仍存在） |
+| `Documents/Download_backup` | 690 个文件仍在（例：`林俊杰 - 黑武士.flac` 25,460,272 B；目录 mtime 2026-12-24 23:11:16） |
+| `Documents/.Trash` | 2439 条（目录 mtime 2026-12-24 14:35:45，未新增/未清空） |
+| 旧版 `Documents/downloads.json` | 1,005,858 B；688 条；mtime 2026-12-12 21:55（旧版记录，未迁移，M9 才迁移） |
+| `Documents/诊断/import.log` 末尾 | `[2026-12-26T17:25:56Z] picker.dismissed` / `picker.outcome cancelled`（即 01:25:56 +08）等 picker 事件；未见 rm/清空记录 |
+
+## 时间关系（不当成归因）
+
+- 清空时刻 `01:19:58` 早于本会话开始（02:25）、r18 安装（02:21:16）与 r19 安装（02:37:50）；
+- 本会话没有执行过任何删除/导入成功写入的操作；仅做过：打开下载页、取消系统选择器、选 1 个不支持格式文件（失败，不写入）、测试歌手页/搜索/播放页；
+- `Download_backup` 690 个原始文件仍在，理论上可作为恢复来源；未做任何恢复/导入写入（避免再次改动用户数据）。
+
+## 结论
+
+- 这是**进入本轮之前就已存在**的下载库空态（库记录清空 + Music 文件清空），不是 r19 安装或本轮真机走查造成；**根因未确定，未在本轮修复**；
+- 按「不改用户数据/不越界」原则，未恢复/未删除任何文件；已列为本轮 residual，请老板决定如何处理（从 Download_backup 重新导入/恢复，或排查 01:19:58 的清空来源）；
+- T36 的真机走查恰好在这份空态上完成：空态 CTA 与菜单入口都直达系统选择器（不先出现 ImportSheet）。

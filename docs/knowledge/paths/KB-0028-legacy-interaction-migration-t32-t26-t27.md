@@ -49,7 +49,7 @@
 ## 追加（2026-12-27 · T35：多歌手选择弹层全宽贴底 + 提高不透明度）
 
 - 现象：r17 真机截屏显示弹层仍是悬浮圆角卡片：左右各 16pt、底部留 24pt，底色 `Palette.floatingDarkSurface = black 0.86`；背后的播放控件（心形、下载、歌词、音源、进度时间、播放键）透出来，很丑。
-- 有效解法：`PlayerArtistSheet.artistChooserCard` 改全宽贴底——去掉 `.padding(.horizontal, 16)` 与 `.padding(.bottom, 24)`；背景用 `UnevenRoundedRectangle` 只保留顶部 24pt 圆角（`ArtistChooserMetrics.topCornerRadius`），并 `.ignoresSafeArea(edges: .bottom)` 让底色铺到屏幕底边；内容仍保留上下 8pt 内边距；`floatingDarkSurface` 0.86 → **0.97**；点外部关闭与 `player.artist.chooser.title` 容器标识保留。
+- 有效解法：`PlayerArtistSheet.artistChooserCard` 改全宽贴底——去掉 `.padding(.horizontal, 16)` 与 `.padding(.bottom, 24)`；背景用 `UnevenRoundedRectangle` 只保留顶部 24pt 圆角（`ArtistChooserMetrics.topCornerRadius`），并 `.ignoresSafeArea(edges: .bottom)` 让底色铺到屏幕底边；容器显式 `.frame(maxWidth: .infinity)` 钉死全宽（不只依赖父层撑满）；内容仍保留上下 8pt 内边距；`floatingDarkSurface` 0.86 → **0.97**；点外部关闭与 `player.artist.chooser.title` 容器标识保留。
 - 结构要点：不是只调颜色——先去掉“悬浮卡”的留白结构（不再像盖在页面上的浮窗），再用上圆角 + 底部安全区延展做成真正的底部面板；不能恢复 `.padding(.horizontal, 16)` / `.padding(.bottom, 24)`。
 - 防再犯：G36 R15/T35 要求 `UnevenRoundedRectangle`、`ignoresSafeArea(edges: .bottom)`、`topCornerRadius`，禁止旧留白，并要求 `floatingDarkSurface = Color.black.opacity(0.97)`；红例覆盖恢复底部留白与回退 0.86。
 
