@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-12",
-  "generated_at": "2026-12-26T09:59:56+00:00",
+  "generated_at": "2026-12-26T10:04:51+00:00",
   "branch": "fix/m811",
   "version": "2.5.9 (12)",
   "base_commit": "dfdab2ef",
@@ -367,7 +367,7 @@
     {
       "id": "local-gates",
       "ok": true,
-      "detail": "33 道闸 + 33 场考试 66/66（355.1s）+ pbxproj + 旧线冻结",
+      "detail": "33 道闸 + 33 场考试 66/66（首次全量 355.1s；final 日志为重跑 139.5s）+ pbxproj + 旧线冻结",
       "evidence": [
         "evidence/v3-M8-12/local/local-gates-final.log"
       ]
@@ -494,10 +494,23 @@
       "must_fix": [
         "manifest 登记的 README.md 指纹过期（README 在 manifest 生成后被编辑）"
       ],
-      "fixed": "重新生成 manifest（含 README/HANDOFF/plan 终态修正与 files 去重/路径转义修复）后送第二轮复核",
+      "fixed": "重新生成 manifest（README/HANDOFF/plan 更新与 files 路径转义修复）后送第二轮复核",
       "evidence": [
         "evidence/v3-M8-12/judge/verdict-round1.json",
         "evidence/v3-M8-12/judge/judge-m8-12-round1.md"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "FAIL",
+      "must_fix": [
+        "HANDOFF 终态未同步（标题/T21/§3–§5/§7 仍停留中途状态）",
+        "manifest files 清单存在 20 个重复路径且 judge_history 自述已去重不实"
+      ],
+      "fixed": "HANDOFF 重写为终态；manifest 生成器按路径去重并更新 local-gates 耗时口径；重新生成后送第三轮复核",
+      "evidence": [
+        "evidence/v3-M8-12/judge/verdict-round2.json",
+        "evidence/v3-M8-12/judge/judge-m8-12-round2.md"
       ]
     }
   ],
@@ -536,353 +549,13 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 15246,
-      "sha256": "b598af3bedcd02dd411d444a38436589a33530fb96614ed91d30a4b71ce62a0f"
+      "bytes": 13991,
+      "sha256": "41c233520237dc5e90823eb34ddb46246b0f6271ca802f2b462bc375e4d06115"
     },
     {
       "path": "docs/dev/v3-M8-12-plan.md",
       "bytes": 13550,
       "sha256": "f100e4e71ff20144bf7f75ac7a6a6dc33cafc173ac71fcb4164948fccb1ce5f7"
-    },
-    {
-      "path": "docs/knowledge/README.md",
-      "bytes": 8961,
-      "sha256": "088c3da10dadde1f73f1cc20731147ec3f25f64dfbdbd26eb0cf5d0ad905490c"
-    },
-    {
-      "path": "docs/knowledge/index.json",
-      "bytes": 31033,
-      "sha256": "213fb92cb57b92b047db212153c88e9952333b9568f88ab3e413c82b1827f234"
-    },
-    {
-      "path": "docs/knowledge/paths/KB-0005-download-artist-picker-index.md",
-      "bytes": 5754,
-      "sha256": "cd3853bbab57f65a1d4bda45c0cde545aa0beba2a0f47bc4a3764b3c91a72b01"
-    },
-    {
-      "path": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
-      "bytes": 7701,
-      "sha256": "a2c5ac8ea6bc10512eb275a7e3e023baf70711c3209f634db70afc4b0f4b95ba"
-    },
-    {
-      "path": "docs/knowledge/paths/KB-0023-netease-playlist-detail-trackids.md",
-      "bytes": 7227,
-      "sha256": "f7754d2fc4e1b624971bacc5e1c7946b87af8bf1cfda6a8e1d9c54c4c5bc5594"
-    },
-    {
-      "path": "docs/knowledge/paths/KB-0024-rescue-alternates-retry.md",
-      "bytes": 7430,
-      "sha256": "2ebfef07de17e5581fe1ad78b6be976cb6f5cdbe771e98ffaeaa02370ec47be4"
-    },
-    {
-      "path": "docs/knowledge/paths/KB-0025-ios-interaction-timing-open-focus-queue.md",
-      "bytes": 6860,
-      "sha256": "e48d53071cdc2ea2a9618af450e8f533d0e5323057f2ae797565c6a0808ed75c"
-    },
-    {
-      "path": "docs/requirements/2026-12-26-最新包12项反馈.md",
-      "bytes": 2890,
-      "sha256": "590430bcdcf3b6ef35d9bf468ccc2f17208680187565b4c0870b1e84a527e214"
-    },
-    {
-      "path": "ios-v3/App/DemoDiscoverS2.swift",
-      "bytes": 15754,
-      "sha256": "2cda8cb4beaf604d5e4939007d251bfecefb01caa4b466b53ae6c0ca12947566"
-    },
-    {
-      "path": "ios-v3/App/Version.xcconfig",
-      "bytes": 55,
-      "sha256": "099b1af5df27060cf7cade4c6f232ea47f8a257e82c5e03a443c84132821b2e1"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
-      "bytes": 9095,
-      "sha256": "145c873cc5e2806accd92d7ce679c76b13a748dd22569fb905e27fa769bd8837"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadPolicies.swift",
-      "bytes": 3661,
-      "sha256": "0183c85d9a6a25a3893cfd44afd8b7a2532b435446e1ab133e8fbc828d8d1f8f"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RetryPolicies.swift",
-      "bytes": 5362,
-      "sha256": "8194e7d5332af84ebb8b7c8ecdd6692874127a3b3f3b7397aae6fe4bef26ca82"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/SleepCopy.swift",
-      "bytes": 6265,
-      "sha256": "49924276182b01489e925d30b2134d78cae1943946375907f42cb69cf4ddfcf9"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/VisualPolicies.swift",
-      "bytes": 15952,
-      "sha256": "dcfcb4758579f2617ebdf52db821f71705fb872767e5643ac35e312c46cdcf1a"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift",
-      "bytes": 3886,
-      "sha256": "8ce5daa7926b2643ee9d5c5a3e3ea3fa54a3e5132951a287101ec071a1be49a6"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverCache.swift",
-      "bytes": 11471,
-      "sha256": "dd5910d0f74cf709d9f966fe7a25f1351da5731f5e7a65cdc85aa36579c03965"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverPorts.swift",
-      "bytes": 6581,
-      "sha256": "cc736f2a7b7b01994db374c569eef3ce25392c70d2bb0d9f58960d142cd7c0e1"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverRepository.swift",
-      "bytes": 17568,
-      "sha256": "f62a2374a6034b1559b6d8bc6ec04e6da71e8feec27bb0da6228387d7c6b29bd"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/Parsing/NeteasePlaylistParser.swift",
-      "bytes": 7735,
-      "sha256": "8a34b4958bf4e315a5c68db943329c87b39a6a6ce8d2df80fe7cb7433116001d"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
-      "bytes": 2949,
-      "sha256": "c9ef8c5a23947e8f1518e31715b6a195871bdc4f900b25f63977257acc926a82"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
-      "bytes": 14831,
-      "sha256": "a122281470bb9600d7a5c02326ad0c8322ebe1c8cd43e80825ea0ab553552a18"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadReducerTests.swift",
-      "bytes": 17276,
-      "sha256": "4f7bb4782e9f0210ff8cfa3da22ca1e1c4ac26a763884b920bfacfdf2d4dd7e3"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RetryPoliciesTests.swift",
-      "bytes": 6192,
-      "sha256": "5cec8442f968381bb0e6558553aadff892bca758a3f47968ebd7ba577a640e66"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/SleepCopyTests.swift",
-      "bytes": 20086,
-      "sha256": "f3010dc6b7aa46ed7cf4c484e95c765f4de0f7d04b9520707429109da217f403"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverCacheTests.swift",
-      "bytes": 34414,
-      "sha256": "e43a6892c904469a5bb5ea2d1fe8ae6cc7c72bceadd63f8af1154b6ad7d63df4"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverRepositoryTests.swift",
-      "bytes": 64114,
-      "sha256": "8dd18551f0910e5ecc15fcb971b4d59a50d517357855d5315acfe9e55dc797dc"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaylistImportParserTests.swift",
-      "bytes": 17561,
-      "sha256": "1bb9aed4abdda4d021339d01b2428b58b87405cb0ac821e164ff987435fe9679"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchRescueTests.swift",
-      "bytes": 6332,
-      "sha256": "eb50e947c7b7da4670b856d9097f6009c66fd46079752472581fdc1c8e33d765"
-    },
-    {
-      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
-      "bytes": 20646,
-      "sha256": "a086d72a8924392905405da7fe2578eb69ba818e7fc41f6cdf6c086a68032e5a"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift",
-      "bytes": 9956,
-      "sha256": "dc97dc3c42e640fbb7af29d277d8006227b7a20fc0316a68f22671604cbcf1b8"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift",
-      "bytes": 4824,
-      "sha256": "efa9ee99bdb5c9ec32402fbcabf00b8ec3410071fa7b5f11302e4b53d7222b45"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistImportAdapter.swift",
-      "bytes": 2317,
-      "sha256": "c0962b82f90a05e98a7f2b55b44580bc55c7356325d51e9b768f0ca05746b260"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistRemote.swift",
-      "bytes": 5925,
-      "sha256": "6b8ca2424d7b8674621496bc1cbd720ca3504e96af778baf03e565fdc05c8d3c"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift",
-      "bytes": 6135,
-      "sha256": "bed8a227585a57b9f073801f29a557e7e908099204f61a9477db18dfb8546f47"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
-      "bytes": 6066,
-      "sha256": "72ef677bb7a6472a9f94d698b373c1ecf26cd3009232d509a0fc1fc8df419704"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/NeteaseDiscoverAdapterTests.swift",
-      "bytes": 10817,
-      "sha256": "88f7e706f23b8d5a40a81128a52be6d91ccab2eb807d70752526edd6c28e6f79"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/RetryAdaptersTests.swift",
-      "bytes": 6382,
-      "sha256": "e300e1457e20c6522039d09e155d452157e04648c14798050cb81cb104005dd9"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/NeteasePlaylistDetailModel.swift",
-      "bytes": 6047,
-      "sha256": "c3f62d659aeb1e4ca78ae18bb228444ced077610894583065f6d3e2ecfd3b972"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeader.swift",
-      "bytes": 7079,
-      "sha256": "39cb9f682df269b97f3170bc3b68de1ddf6fe198ffc4fcf919c7f7c8c13c85be"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadModel.swift",
-      "bytes": 11881,
-      "sha256": "f13173a326d9016b139206db0fe70f050ac3006a1187f655f2fb7cc3a8d2b167"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift",
-      "bytes": 14428,
-      "sha256": "e8afd5cfa4a2828349b3550211fe3bd1adcf9027520add5e8f9074612c4f14c6"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadRow.swift",
-      "bytes": 12456,
-      "sha256": "2b837379b2cabf8c0a3c0c36def0429de26227de55c0ec7357c85da437c8c6b6"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
-      "bytes": 17869,
-      "sha256": "4c8beb122ae4259d6756b52fbb705a846d61f25bf742463e21b03c8bbdfe081b"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/StorageAuditSheet.swift",
-      "bytes": 6284,
-      "sha256": "f9ac92a4fed894c744ecc69a49bdc29b0319b8b482f1ea292cf220e768ed7c56"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift",
-      "bytes": 15116,
-      "sha256": "b8faa0dcae74d612e8abba22ba79fcffd58b078c11a0b56e3988ed1495d8aa15"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerStyle.swift",
-      "bytes": 5227,
-      "sha256": "bd8e6e15f3e72a7777dd60fa220ff10f3bd57970473a4b4706d168b99aedef71"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/ProgressPane.swift",
-      "bytes": 7122,
-      "sha256": "23dae070598b059554b6d3809645f4bcd06307be943bad63e7c267bc160ed39a"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/QueueSheet.swift",
-      "bytes": 13630,
-      "sha256": "b4ea4b57080ac45833ed5a8b54638439f40fbc4d9796b6515234e1f7d9909b95"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchHeader.swift",
-      "bytes": 7791,
-      "sha256": "6200bb730b037e5d7caa6635610f83d0d8b829bfe6b0d680e3c3df3f944a9a78"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchScreen.swift",
-      "bytes": 13897,
-      "sha256": "78e64a1488cbf40739be12edf534bcc914c61df6e71a6b7b18f250b6df534e92"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Settings/SettingsSectionStorage.swift",
-      "bytes": 7350,
-      "sha256": "370fed40c8cee3e62f5a6de57a550dddd988743afe1ee0b379a8d5ef303f3def"
-    },
-    {
-      "path": "ios-v3/Packages/JZMusicUI/Sources/JZUI/TransitionCompletion.swift",
-      "bytes": 2285,
-      "sha256": "b1bbfd53a9aca1cf1f7482c1bfa7178fbc6f86d624658a84ca331187c98c1078"
-    },
-    {
-      "path": "ios-v3/UITests/DiscoverUITests.swift",
-      "bytes": 93294,
-      "sha256": "6755d1393f20b28bbaa57a7e5b106eea66f759ce3f0037ef7fc2b02b7a7a33d1"
-    },
-    {
-      "path": "ios-v3/UITests/DownloadsUITests.swift",
-      "bytes": 20802,
-      "sha256": "d0dd0f8e86a21afbf2d72deda360c51cf0bd247e44b6bd71414a94477b5d55fc"
-    },
-    {
-      "path": "ios-v3/UITests/SettingsUITests.swift",
-      "bytes": 29025,
-      "sha256": "3b093223fcb55025d9ab65577aa3053c422fd5fcc74d1d5d47527b6fb2dba565"
-    },
-    {
-      "path": "tools/dev/run_adapter_tests.sh",
-      "bytes": 4250,
-      "sha256": "3d7a2bfa15b192121c7d5c4863c2999993683d07ad7c8c4340759b18d6f86965"
-    },
-    {
-      "path": "tools/dev/test_baseline.txt",
-      "bytes": 9624,
-      "sha256": "77841614901a148da1e93adbeecb980b3152df313739785163f2859035fb3ef3"
-    },
-    {
-      "path": "tools/gates/g33_alignment_contracts.py",
-      "bytes": 38729,
-      "sha256": "ae81064e6f15c3ca346a3e8d6d059396be628e734a9a76560ee7f8b8b2f21396"
-    },
-    {
-      "path": "tools/gates/g33_alignment_contracts_test.py",
-      "bytes": 26189,
-      "sha256": "04674c781b7581547d2bcbae3f1cb6f7380c8bc9dac3c91f3f75d9fe4f351ab1"
-    },
-    {
-      "path": "tools/gates/g36_m8_10_contracts.py",
-      "bytes": 30645,
-      "sha256": "0e8b6ee6255ba98dac186f3e3499d0b4129f58721ebbc6ea6bcc7714c9b23c96"
-    },
-    {
-      "path": "tools/gates/g36_m8_10_contracts_test.py",
-      "bytes": 31800,
-      "sha256": "8f41db66ca62918e5f51a250e76d8b513e71efd9c351b2334313f3060ec257dd"
-    },
-    {
-      "path": "CHANGELOG.md",
-      "bytes": 663233,
-      "sha256": "fc2473e95f5e3e7b6b7aba96739f5ae0ca5074868e86379772ad299eaadd57d0"
-    },
-    {
-      "path": "AGENTS.md",
-      "bytes": 12545,
-      "sha256": "bced3773038cc3da34b0f4a8e260afa744eee452179df1919a761c74293f49b7"
-    },
-    {
-      "path": "docs/dev/HANDOFF.md",
-      "bytes": 15246,
-      "sha256": "b598af3bedcd02dd411d444a38436589a33530fb96614ed91d30a4b71ce62a0f"
-    },
-    {
-      "path": "docs/dev/v3-M8-12-plan.md",
-      "bytes": 13550,
-      "sha256": "f100e4e71ff20144bf7f75ac7a6a6dc33cafc173ac71fcb4164948fccb1ce5f7"
-    },
-    {
-      "path": "docs/requirements/2026-12-26-最新包12项反馈.md",
-      "bytes": 2890,
-      "sha256": "590430bcdcf3b6ef35d9bf468ccc2f17208680187565b4c0870b1e84a527e214"
-    },
-    {
-      "path": "docs/dev/HANDOFF-TEMPLATE.md",
-      "bytes": 3178,
-      "sha256": "eacf8e3d94a79d6205cb292ceec1c3ac9e199be362891f768b1f8395f4fd699d"
     },
     {
       "path": "docs/knowledge/README.md",
@@ -925,39 +598,14 @@
       "sha256": "a12697bb889458297ffda153c8981c58b5eeef36148bfb0dd709993318706926"
     },
     {
-      "path": "tools/dev/run_adapter_tests.sh",
-      "bytes": 4250,
-      "sha256": "3d7a2bfa15b192121c7d5c4863c2999993683d07ad7c8c4340759b18d6f86965"
+      "path": "docs/requirements/2026-12-26-最新包12项反馈.md",
+      "bytes": 2890,
+      "sha256": "590430bcdcf3b6ef35d9bf468ccc2f17208680187565b4c0870b1e84a527e214"
     },
     {
-      "path": "tools/dev/test_baseline.txt",
-      "bytes": 9624,
-      "sha256": "77841614901a148da1e93adbeecb980b3152df313739785163f2859035fb3ef3"
-    },
-    {
-      "path": "tools/gates/g33_alignment_contracts.py",
-      "bytes": 38729,
-      "sha256": "ae81064e6f15c3ca346a3e8d6d059396be628e734a9a76560ee7f8b8b2f21396"
-    },
-    {
-      "path": "tools/gates/g33_alignment_contracts_test.py",
-      "bytes": 26189,
-      "sha256": "04674c781b7581547d2bcbae3f1cb6f7380c8bc9dac3c91f3f75d9fe4f351ab1"
-    },
-    {
-      "path": "tools/gates/g36_m8_10_contracts.py",
-      "bytes": 30645,
-      "sha256": "0e8b6ee6255ba98dac186f3e3499d0b4129f58721ebbc6ea6bcc7714c9b23c96"
-    },
-    {
-      "path": "tools/gates/g36_m8_10_contracts_test.py",
-      "bytes": 31800,
-      "sha256": "8f41db66ca62918e5f51a250e76d8b513e71efd9c351b2334313f3060ec257dd"
-    },
-    {
-      "path": "ios-v3/App/Version.xcconfig",
-      "bytes": 55,
-      "sha256": "099b1af5df27060cf7cade4c6f232ea47f8a257e82c5e03a443c84132821b2e1"
+      "path": "evidence/v3-M8-12/README.md",
+      "bytes": 15562,
+      "sha256": "992304f05aab5e83e8bdb84e78d2e23682a90bf3040b36df97d32ca00f821b40"
     },
     {
       "path": "evidence/v3-M8-12/ci/ipa--ipa（未签名壳包_+_版本_嵌入闸）.txt",
@@ -1330,14 +978,14 @@
       "sha256": "e78793e3c7ddd49af1a038e8a5313b90049ed85d6304be055d0d1cf8eddd7641"
     },
     {
-      "path": "evidence/v3-M8-12/device/r14/home.png",
-      "bytes": 1138601,
-      "sha256": "7aa552ec5e04b79c4848c9b88e5ed591be80863e004f5e98a2b28fd0c8d0c9ef"
-    },
-    {
       "path": "evidence/v3-M8-12/device/r14/README.md",
       "bytes": 4620,
       "sha256": "b84e65532953ce781ca479f641374129ad5eaf8a81087ab7eea11725058eba80"
+    },
+    {
+      "path": "evidence/v3-M8-12/device/r14/home.png",
+      "bytes": 1138601,
+      "sha256": "7aa552ec5e04b79c4848c9b88e5ed591be80863e004f5e98a2b28fd0c8d0c9ef"
     },
     {
       "path": "evidence/v3-M8-12/device/r14/t13-analysis.txt",
@@ -1370,6 +1018,11 @@
       "sha256": "6b3d9b4dd92ddf09bd8e37a38e1a846b00d58e9df85f6b7d87bc799480c56c23"
     },
     {
+      "path": "evidence/v3-M8-12/device/r15/README.md",
+      "bytes": 1322,
+      "sha256": "f3298e3ee7afacf8a63b7547fd629425d015a0bec97f6c3f9bdf72cf184aede0"
+    },
+    {
       "path": "evidence/v3-M8-12/device/r15/install.log",
       "bytes": 2880,
       "sha256": "9b4b83f9e90cfb493935fd6b34937f9a144aa3a6b701cda1a3008b94d05ab505"
@@ -1390,9 +1043,19 @@
       "sha256": "3c260181ad3edaa013d14ad697e81a5df44cfe60e91b178b44fe1e849d5200b9"
     },
     {
-      "path": "evidence/v3-M8-12/device/r15/README.md",
-      "bytes": 1322,
-      "sha256": "f3298e3ee7afacf8a63b7547fd629425d015a0bec97f6c3f9bdf72cf184aede0"
+      "path": "evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-3d5cdc0-r14-ios-unsigned.ipa",
+      "bytes": 6796879,
+      "sha256": "19238faa65d8904cfcf9799689cd8b7c67060cfa395473d42f88da995ae7bcae"
+    },
+    {
+      "path": "evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa",
+      "bytes": 6797131,
+      "sha256": "02906724b16babe115ffd6a58b5d4e2c9ec629cf58b3ec317efc85bdf4af1a37"
+    },
+    {
+      "path": "evidence/v3-M8-12/ipa/ipa-JZ-Music-v3-m0-ios-ipa.zip",
+      "bytes": 6734897,
+      "sha256": "ca72bb168edbe17b8340899b23a4dd9c9e473549d2fb69345c80966df55dc9a0"
     },
     {
       "path": "evidence/v3-M8-12/ipa/ipa-audit-r14-local.json",
@@ -1410,24 +1073,9 @@
       "sha256": "46e263898e6f19e8d9acc9999a3cb08f07bf2a144ab386851ca03a4361c6761f"
     },
     {
-      "path": "evidence/v3-M8-12/ipa/ipa-JZ-Music-v3-m0-ios-ipa.zip",
-      "bytes": 6734897,
-      "sha256": "ca72bb168edbe17b8340899b23a4dd9c9e473549d2fb69345c80966df55dc9a0"
-    },
-    {
       "path": "evidence/v3-M8-12/ipa/ipa-r15-JZ-Music-v3-m0-ios-ipa.zip",
       "bytes": 6734906,
       "sha256": "b64c19dfec5b3658cdf48f88e7723323a87e87fa50088a17a559a2ad58b270a1"
-    },
-    {
-      "path": "evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-3d5cdc0-r14-ios-unsigned.ipa",
-      "bytes": 6796879,
-      "sha256": "19238faa65d8904cfcf9799689cd8b7c67060cfa395473d42f88da995ae7bcae"
-    },
-    {
-      "path": "evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa",
-      "bytes": 6797131,
-      "sha256": "02906724b16babe115ffd6a58b5d4e2c9ec629cf58b3ec317efc85bdf4af1a37"
     },
     {
       "path": "evidence/v3-M8-12/ipa/ui-targeted-r15-v3-ui-targeted-log.zip",
@@ -1450,9 +1098,19 @@
       "sha256": "ae43daec34083a3efd06eddf40cffe84646336892d12039b3781c7edc013e689"
     },
     {
+      "path": "evidence/v3-M8-12/judge/judge-m8-12-round2.md",
+      "bytes": 3507,
+      "sha256": "be916224263fabcba2f50ddfcccecfcf5935f9fdfea9dad66074e8c5066d886b"
+    },
+    {
       "path": "evidence/v3-M8-12/judge/verdict-round1.json",
       "bytes": 1182,
       "sha256": "3a517a18ef44fd4e2cbb7697a6c8b2e32b553efdbc1e5f81e5e68eda85248b0d"
+    },
+    {
+      "path": "evidence/v3-M8-12/judge/verdict-round2.json",
+      "bytes": 2503,
+      "sha256": "5384ac067fd163b67844935c4c00b8c4d69a2ffec2c5613ac86dd0794955e642"
     },
     {
       "path": "evidence/v3-M8-12/local/adapter-tests.log",
@@ -1485,9 +1143,9 @@
       "sha256": "14989f71561b629aba9c034284e9bef4f199c6ed3705334a33b294294ecdc253"
     },
     {
-      "path": "evidence/v3-M8-12/README.md",
-      "bytes": 15562,
-      "sha256": "992304f05aab5e83e8bdb84e78d2e23682a90bf3040b36df97d32ca00f821b40"
+      "path": "evidence/v3-M8-12/repro/README.md",
+      "bytes": 1298,
+      "sha256": "6ebb8d2a87588d09f28084a3dae96829f3f675329d20e47e4e00ec44a393805a"
     },
     {
       "path": "evidence/v3-M8-12/repro/after-dl-tap.png",
@@ -1605,11 +1263,6 @@
       "sha256": "e0af1e6d6760909d9af7a849ac9935d0d6981215b3faa6a0424ab4cc82a1aab5"
     },
     {
-      "path": "evidence/v3-M8-12/repro/README.md",
-      "bytes": 1298,
-      "sha256": "6ebb8d2a87588d09f28084a3dae96829f3f675329d20e47e4e00ec44a393805a"
-    },
-    {
       "path": "evidence/v3-M8-12/repro/search-opened.png",
       "bytes": 354492,
       "sha256": "e6ed46bbc060769c6fd53d16332f87dbde01a98d9f1924c0067c7caa60d1147e"
@@ -1671,8 +1324,8 @@
     },
     {
       "path": "evidence/v3-M8-12/scripts/build_manifest.py",
-      "bytes": 22143,
-      "sha256": "a3a14436010ea750327494e03515ed41b0378f3268e03333e02d3ddd9e0cc3f4"
+      "bytes": 23008,
+      "sha256": "62c3e1c66f686568f5c75b29f399aa32771c743b4b32fa0e6df8ebc4654b2c3b"
     },
     {
       "path": "evidence/v3-M8-12/scripts/extract_frames.py",
@@ -1683,6 +1336,279 @@
       "path": "evidence/v3-M8-12/scripts/fetch_ci.py",
       "bytes": 5458,
       "sha256": "8e8dcda145e921e785b30a6bf09d0688f01711494ae476bc88bd38efc9e7b8c6"
+    },
+    {
+      "path": "ios-v3/App/DemoDiscoverS2.swift",
+      "bytes": 15754,
+      "sha256": "2cda8cb4beaf604d5e4939007d251bfecefb01caa4b466b53ae6c0ca12947566"
+    },
+    {
+      "path": "ios-v3/App/Version.xcconfig",
+      "bytes": 55,
+      "sha256": "099b1af5df27060cf7cade4c6f232ea47f8a257e82c5e03a443c84132821b2e1"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
+      "bytes": 9095,
+      "sha256": "145c873cc5e2806accd92d7ce679c76b13a748dd22569fb905e27fa769bd8837"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadPolicies.swift",
+      "bytes": 3661,
+      "sha256": "0183c85d9a6a25a3893cfd44afd8b7a2532b435446e1ab133e8fbc828d8d1f8f"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RetryPolicies.swift",
+      "bytes": 5362,
+      "sha256": "8194e7d5332af84ebb8b7c8ecdd6692874127a3b3f3b7397aae6fe4bef26ca82"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/SleepCopy.swift",
+      "bytes": 6265,
+      "sha256": "49924276182b01489e925d30b2134d78cae1943946375907f42cb69cf4ddfcf9"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/VisualPolicies.swift",
+      "bytes": 15952,
+      "sha256": "dcfcb4758579f2617ebdf52db821f71705fb872767e5643ac35e312c46cdcf1a"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZCore/Time.swift",
+      "bytes": 3886,
+      "sha256": "8ce5daa7926b2643ee9d5c5a3e3ea3fa54a3e5132951a287101ec071a1be49a6"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverCache.swift",
+      "bytes": 11471,
+      "sha256": "dd5910d0f74cf709d9f966fe7a25f1351da5731f5e7a65cdc85aa36579c03965"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverPorts.swift",
+      "bytes": 6581,
+      "sha256": "cc736f2a7b7b01994db374c569eef3ce25392c70d2bb0d9f58960d142cd7c0e1"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Discover/DiscoverRepository.swift",
+      "bytes": 17568,
+      "sha256": "f62a2374a6034b1559b6d8bc6ec04e6da71e8feec27bb0da6228387d7c6b29bd"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/PlaylistImport/Parsing/NeteasePlaylistParser.swift",
+      "bytes": 7735,
+      "sha256": "8a34b4958bf4e315a5c68db943329c87b39a6a6ce8d2df80fe7cb7433116001d"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
+      "bytes": 2949,
+      "sha256": "c9ef8c5a23947e8f1518e31715b6a195871bdc4f900b25f63977257acc926a82"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+      "bytes": 14831,
+      "sha256": "a122281470bb9600d7a5c02326ad0c8322ebe1c8cd43e80825ea0ab553552a18"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/DownloadReducerTests.swift",
+      "bytes": 17276,
+      "sha256": "4f7bb4782e9f0210ff8cfa3da22ca1e1c4ac26a763884b920bfacfdf2d4dd7e3"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/RetryPoliciesTests.swift",
+      "bytes": 6192,
+      "sha256": "5cec8442f968381bb0e6558553aadff892bca758a3f47968ebd7ba577a640e66"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/SleepCopyTests.swift",
+      "bytes": 20086,
+      "sha256": "f3010dc6b7aa46ed7cf4c484e95c765f4de0f7d04b9520707429109da217f403"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverCacheTests.swift",
+      "bytes": 34414,
+      "sha256": "e43a6892c904469a5bb5ea2d1fe8ae6cc7c72bceadd63f8af1154b6ad7d63df4"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/DiscoverRepositoryTests.swift",
+      "bytes": 64114,
+      "sha256": "8dd18551f0910e5ecc15fcb971b4d59a50d517357855d5315acfe9e55dc797dc"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/PlaylistImportParserTests.swift",
+      "bytes": 17561,
+      "sha256": "1bb9aed4abdda4d021339d01b2428b58b87405cb0ac821e164ff987435fe9679"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/SearchRescueTests.swift",
+      "bytes": 6332,
+      "sha256": "eb50e947c7b7da4670b856d9097f6009c66fd46079752472581fdc1c8e33d765"
+    },
+    {
+      "path": "ios-v3/Packages/JZCoreKit/Tests/JZDomainTests/StreamEngineTests.swift",
+      "bytes": 20646,
+      "sha256": "a086d72a8924392905405da7fe2578eb69ba818e7fc41f6cdf6c086a68032e5a"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift",
+      "bytes": 9956,
+      "sha256": "dc97dc3c42e640fbb7af29d277d8006227b7a20fc0316a68f22671604cbcf1b8"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift",
+      "bytes": 4824,
+      "sha256": "efa9ee99bdb5c9ec32402fbcabf00b8ec3410071fa7b5f11302e4b53d7222b45"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistImportAdapter.swift",
+      "bytes": 2317,
+      "sha256": "c0962b82f90a05e98a7f2b55b44580bc55c7356325d51e9b768f0ca05746b260"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistRemote.swift",
+      "bytes": 5925,
+      "sha256": "6b8ca2424d7b8674621496bc1cbd720ca3504e96af778baf03e565fdc05c8d3c"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift",
+      "bytes": 6135,
+      "sha256": "bed8a227585a57b9f073801f29a557e7e908099204f61a9477db18dfb8546f47"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
+      "bytes": 6066,
+      "sha256": "72ef677bb7a6472a9f94d698b373c1ecf26cd3009232d509a0fc1fc8df419704"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/NeteaseDiscoverAdapterTests.swift",
+      "bytes": 10817,
+      "sha256": "88f7e706f23b8d5a40a81128a52be6d91ccab2eb807d70752526edd6c28e6f79"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/RetryAdaptersTests.swift",
+      "bytes": 6382,
+      "sha256": "e300e1457e20c6522039d09e155d452157e04648c14798050cb81cb104005dd9"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/NeteasePlaylistDetailModel.swift",
+      "bytes": 6047,
+      "sha256": "c3f62d659aeb1e4ca78ae18bb228444ced077610894583065f6d3e2ecfd3b972"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeader.swift",
+      "bytes": 7079,
+      "sha256": "39cb9f682df269b97f3170bc3b68de1ddf6fe198ffc4fcf919c7f7c8c13c85be"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadModel.swift",
+      "bytes": 11881,
+      "sha256": "f13173a326d9016b139206db0fe70f050ac3006a1187f655f2fb7cc3a8d2b167"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadPanel.swift",
+      "bytes": 14428,
+      "sha256": "e8afd5cfa4a2828349b3550211fe3bd1adcf9027520add5e8f9074612c4f14c6"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadRow.swift",
+      "bytes": 12456,
+      "sha256": "2b837379b2cabf8c0a3c0c36def0429de26227de55c0ec7357c85da437c8c6b6"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+      "bytes": 17869,
+      "sha256": "4c8beb122ae4259d6756b52fbb705a846d61f25bf742463e21b03c8bbdfe081b"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/StorageAuditSheet.swift",
+      "bytes": 6284,
+      "sha256": "f9ac92a4fed894c744ecc69a49bdc29b0319b8b482f1ea292cf220e768ed7c56"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift",
+      "bytes": 15116,
+      "sha256": "b8faa0dcae74d612e8abba22ba79fcffd58b078c11a0b56e3988ed1495d8aa15"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerStyle.swift",
+      "bytes": 5227,
+      "sha256": "bd8e6e15f3e72a7777dd60fa220ff10f3bd57970473a4b4706d168b99aedef71"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/ProgressPane.swift",
+      "bytes": 7122,
+      "sha256": "23dae070598b059554b6d3809645f4bcd06307be943bad63e7c267bc160ed39a"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/QueueSheet.swift",
+      "bytes": 13630,
+      "sha256": "b4ea4b57080ac45833ed5a8b54638439f40fbc4d9796b6515234e1f7d9909b95"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchHeader.swift",
+      "bytes": 7791,
+      "sha256": "6200bb730b037e5d7caa6635610f83d0d8b829bfe6b0d680e3c3df3f944a9a78"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchScreen.swift",
+      "bytes": 13897,
+      "sha256": "78e64a1488cbf40739be12edf534bcc914c61df6e71a6b7b18f250b6df534e92"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Settings/SettingsSectionStorage.swift",
+      "bytes": 7350,
+      "sha256": "370fed40c8cee3e62f5a6de57a550dddd988743afe1ee0b379a8d5ef303f3def"
+    },
+    {
+      "path": "ios-v3/Packages/JZMusicUI/Sources/JZUI/TransitionCompletion.swift",
+      "bytes": 2285,
+      "sha256": "b1bbfd53a9aca1cf1f7482c1bfa7178fbc6f86d624658a84ca331187c98c1078"
+    },
+    {
+      "path": "ios-v3/UITests/DiscoverUITests.swift",
+      "bytes": 93294,
+      "sha256": "6755d1393f20b28bbaa57a7e5b106eea66f759ce3f0037ef7fc2b02b7a7a33d1"
+    },
+    {
+      "path": "ios-v3/UITests/DownloadsUITests.swift",
+      "bytes": 20802,
+      "sha256": "d0dd0f8e86a21afbf2d72deda360c51cf0bd247e44b6bd71414a94477b5d55fc"
+    },
+    {
+      "path": "ios-v3/UITests/SettingsUITests.swift",
+      "bytes": 29025,
+      "sha256": "3b093223fcb55025d9ab65577aa3053c422fd5fcc74d1d5d47527b6fb2dba565"
+    },
+    {
+      "path": "tools/dev/run_adapter_tests.sh",
+      "bytes": 4250,
+      "sha256": "3d7a2bfa15b192121c7d5c4863c2999993683d07ad7c8c4340759b18d6f86965"
+    },
+    {
+      "path": "tools/dev/test_baseline.txt",
+      "bytes": 9624,
+      "sha256": "77841614901a148da1e93adbeecb980b3152df313739785163f2859035fb3ef3"
+    },
+    {
+      "path": "tools/gates/g33_alignment_contracts.py",
+      "bytes": 38729,
+      "sha256": "ae81064e6f15c3ca346a3e8d6d059396be628e734a9a76560ee7f8b8b2f21396"
+    },
+    {
+      "path": "tools/gates/g33_alignment_contracts_test.py",
+      "bytes": 26189,
+      "sha256": "04674c781b7581547d2bcbae3f1cb6f7380c8bc9dac3c91f3f75d9fe4f351ab1"
+    },
+    {
+      "path": "tools/gates/g36_m8_10_contracts.py",
+      "bytes": 30645,
+      "sha256": "0e8b6ee6255ba98dac186f3e3499d0b4129f58721ebbc6ea6bcc7714c9b23c96"
+    },
+    {
+      "path": "tools/gates/g36_m8_10_contracts_test.py",
+      "bytes": 31800,
+      "sha256": "8f41db66ca62918e5f51a250e76d8b513e71efd9c351b2334313f3060ec257dd"
     }
+  ],
+  "deleted_product_files": [
+    "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadArtistPickerSheet.swift"
   ]
 }

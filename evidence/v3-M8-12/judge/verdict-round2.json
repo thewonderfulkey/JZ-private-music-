@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "must_fix": [
+    "docs/dev/HANDOFF.md 的终态仍未同步：L1 标题仍是“缓存键 v2 修复待 r15”，L21 的 T21 仍写“修复（未提交）”且只记录 r14 的 10/20→刷新 20/20；§3（L27-L31）仍把 v2 提交/CI/r15 真机/证据收尾列为“未完成”，§4（L34-L35）仍写 HEAD 3d5cdc0d、“r15 待出”，§5（L40-L42）仍写“r15 的 CI 待跑”“独立裁判：未做”，§7 仍是已完成步骤。与 README、plan、manifest 的最终 r15 首次 20/20 状态矛盾。请同步为真实终态（含 r15/82913a46、#38/#35/#15 与真实复核轮次），并重生成 manifest（HANDOFF 等指纹会变）。",
+    "evidence/v3-M8-12/manifest.json files 去重仍未完成：233 条记录只有 213 个唯一路径，20 个路径各出现 2 次（含 requirements、AGENTS.md、CHANGELOG.md、HANDOFF.md、plan、KB 卡片、tools/gates 等）；judge_history[0].fixed 却声称已“files 去重/路径转义修复”。转义与空 hash 已清（requirements 两条均为正常路径且 hash 正确），但重复项仍在。请对 files 去重并重生成 manifest，或改正该陈述。"
+  ],
+  "notes": "只读复核；未联网、未跑 iOS/UI、未操作手机；CI 结论仅依据保存的 JSON/日志，截图只目视核对 r14 T21 两张与 r15 T21 两张。第一轮唯一 MUST_FIX（README 指纹过期）已闭合：manifest files 233 条 bytes/sha256 与磁盘全部一致（0 缺失、0 不一致、0 转义路径），criteria 14/14 ok 且 evidence 全部存在；README 现 15,562 B / 992304f0…。其余关键事实核对通过：KB 26 张；本地 core 1740/0（含 after-cache-v2）、adapters 31/0、gates 66/66（final 139.5s，首次 355.1s 已注明）；CI #38（fdddbb8f）与 #37（35d0eb33）success，UI #35（3840db66）47/0 TEST SUCCEEDED，#34（82913a46）45/2 历史，IPA #15 success；r15 IPA 6,797,131 B / sha256 02906724… / audit 16/16，r14 仅中间候选；82913a46..HEAD 对 App/Packages/Widget 无差异，3840db66 仅改 UITests，工作区 ios-v3 干净；两个 install.log 均含 Installation succeed，r15 截图显示 20 首且底部第 20 首存在。仍 FAIL 仅因 HANDOFF 终态与 manifest 去重/自述不一致；除此之外未发现产品/CI/真机证据链新的阻断项。judge_history 如实记录第一轮 FAIL；judge 字段仍为 pending，按约定待主代理写入本轮判决。",
+  "reviewer": "independent-subagent",
+  "at": "2026-12-26T18:03:04+08:00"
+}

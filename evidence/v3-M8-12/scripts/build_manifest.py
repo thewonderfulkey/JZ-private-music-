@@ -116,7 +116,7 @@ def main() -> int:
          "detail": f"Executed {adapter_match[-1][0]} tests / {adapter_match[-1][1]} failures + 假绿自检",
          "evidence": ["evidence/v3-M8-12/local/adapter-tests.log"]},
         {"id": "local-gates", "ok": gates_ok,
-         "detail": "33 道闸 + 33 场考试 66/66（355.1s）+ pbxproj + 旧线冻结",
+         "detail": "33 道闸 + 33 场考试 66/66（首次全量 355.1s；final 日志为重跑 139.5s）+ pbxproj + 旧线冻结",
          "evidence": ["evidence/v3-M8-12/local/local-gates-final.log"]},
         {"id": "kb-check", "ok": "26 张路径卡" in kb_log,
          "detail": "kb.py check 26 张通过（KB-0023/0024/0025/0026 新增，KB-0005/0007 更新）",
@@ -221,6 +221,15 @@ def main() -> int:
             files.append({"path": str(path.relative_to(ROOT)).replace("\\", "/"),
                           "bytes": path.stat().st_size, "sha256": sha256(path)})
 
+    by_path = {}
+    deleted = []
+    for item in files:
+        if item.get("sha256") is None:
+            deleted.append(item["path"])
+            continue
+        by_path[item["path"]] = item
+    files = [by_path[k] for k in sorted(by_path)]
+
     manifest = {
         "round": "v3-M8-12",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -296,9 +305,15 @@ def main() -> int:
         "judge_history": [
             {"round": 1, "verdict": "FAIL", "must_fix": [
                 "manifest 登记的 README.md 指纹过期（README 在 manifest 生成后被编辑）"
-             ], "fixed": "重新生成 manifest（含 README/HANDOFF/plan 终态修正与 files 去重/路径转义修复）后送第二轮复核",
+             ], "fixed": "重新生成 manifest（README/HANDOFF/plan 更新与 files 路径转义修复）后送第二轮复核",
              "evidence": ["evidence/v3-M8-12/judge/verdict-round1.json",
-                          "evidence/v3-M8-12/judge/judge-m8-12-round1.md"]}
+                          "evidence/v3-M8-12/judge/judge-m8-12-round1.md"]},
+            {"round": 2, "verdict": "FAIL", "must_fix": [
+                "HANDOFF 终态未同步（标题/T21/§3–§5/§7 仍停留中途状态）",
+                "manifest files 清单存在 20 个重复路径且 judge_history 自述已去重不实"
+             ], "fixed": "HANDOFF 重写为终态；manifest 生成器按路径去重并更新 local-gates 耗时口径；重新生成后送第三轮复核",
+             "evidence": ["evidence/v3-M8-12/judge/verdict-round2.json",
+                          "evidence/v3-M8-12/judge/judge-m8-12-round2.md"]}
         ],
         "evidence_package_note": "evidence package 基线提交 fdddbb8f（docs_evidence_commit）；之后仅 docs/evidence/judge 文件提交（产品树 ios-v3/App|Packages|Widget 无差异，UITests-only 提交 3840db66 不改 app 二进制）；manifest 在最终文档提交中重生成，docs_evidence_commit 保持 fdddbb8f。",
         "residuals": [
@@ -317,7 +332,8 @@ def main() -> int:
             "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
             "evidence/v3-M8-12/README.md",
         ],
-        "files": [f for f in files if f.get("sha256") is not None],
+        "files": files,
+        "deleted_product_files": sorted(set(deleted)),
     }
     out = EV / "manifest.json"
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
