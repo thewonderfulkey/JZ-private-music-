@@ -29,13 +29,13 @@
 - 在 **JZCore** 新增唯一的 `ArtistText`（JZCore/ArtistText.swift）：
   - `decodeEntities` / `decodeUnicodeEscapes` / `decode`：HTML 实体、NBSP、零宽、`\uXXXX`（含代理对）、trim（从 SearchText/DiscoverText 迁入）。
   - `split(rawJoined:)`：原始 joined 串 → 按完整分隔符 `/ ／ & 、 ， , ; ； |` 拆分、去空、trim；保留既有 `&` 分词（如 `A&B`）。
-  - `sanitize(_:)`：单个歌手名/数组元素 → 只按斜杠类 `/`、`／` 折叠连续斜杠、去首尾分隔符与空白、去空；**不拆 `&`**（`Simon & Garfunkel` 保持一位）。
-  - `sanitizedArray(_:)`：数组逐项按斜杠类拆分并扁平化（不拆 `&`）。
+  - `sanitize(_:)`：单个歌手名/来源展示串 → 只按斜杠类（/ ／）折叠连续斜杠、去首尾分隔符与空白、去空；**不拆 `&` 与逗号**（B 站榜单 singer 原文要保留 `A, B`，已有测试钉住）。
+  - `sanitizedArray(_:)`：数组逐项按同一组非 `&` 分隔符拆分并扁平化（不拆 `&`；QQ 返回的 `周杰伦;费玉清` → 两位歌手）。
 - 所有解析边界统一委托（不再另写清洗）：
   - 搜索：Kuwo/Kugou 的 joined 串走 `split(rawJoined:)`；Netease/QQ 的 artists 数组走 `sanitizedArray`。
   - 发现：`DiscoverText.clean/splitArtists` 委托 `ArtistText`；Netease/B 站显示行走 `sanitizedArray`/`sanitize`；酷我歌手档案 name/alias 走 `sanitize`（`//` 折叠成单斜杠，不拆）。
   - 歌单导入：QQ/Netease artists 数组走 `sanitizedArray`，Kugou filename 歌手走 `split(rawJoined:)`。
-- 结果：任一来源得到的 `artists` token 不含斜杠类分隔符（或已折叠为单斜杠）、无空项 → `artistLine` 不再出现 `//`。
+- 结果：任一来源得到的 `artists` token 不含非 `&` 分隔符（或已折叠为单个 `/`）、无空项 → `artistLine` 不再出现 `//` 或 `周杰伦;费玉清` 这类未拆合唱歌手。
 - 已知边界：历史发现日缓存 / 已导入歌单里的旧 `//` 不回溯重写，按缓存日自然过期；本地库标签/LocalArtistLine、IdentityEngine.singerTokens、NetworkCoverFetcher 的独立拆分不在本轮统一范围（记入 residual）。
 
 ## 防再犯（闸 / 结构约束）
@@ -46,7 +46,7 @@
 ## 无效/错误尝试（避免重走）
 
 - 只修 `DiscoveredTrackBuilder`（酷我榜单/歌单）或只改 `KuwoSearchParser`：数组型来源与歌手档案仍漏，问题会在另一个入口复发。
-- 对所有来源数组一律用 `splitArtists`（含 `&`）：会把 `Simon & Garfunkel` 拆成两位歌手；数组元素只按斜杠类拆/折叠。
+- 对所有来源数组一律用 `splitArtists`（含 `&`）：会把 `Simon & Garfunkel` 拆成两位歌手；数组元素只按非 `&` 分隔符拆/折叠。
 - 在 UI 显示层（`artistLine`）临时 replace `//`：会掩盖数据层脏值，歌手选择/搜索/去重仍用脏数组 → 必须源头清洗（唯一入口）。
 
 ## 检索提示（下次遇到什么先看这张）

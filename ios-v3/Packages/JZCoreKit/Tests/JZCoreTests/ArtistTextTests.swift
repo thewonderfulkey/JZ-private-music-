@@ -42,6 +42,9 @@ final class ArtistTextTests: XCTestCase {
         XCTAssertEqual(ArtistText.sanitize("  / A / B /  "), "A/B")
         XCTAssertEqual(ArtistText.sanitize("///"), "")
         XCTAssertEqual(ArtistText.sanitize(""), "")
+        XCTAssertEqual(ArtistText.sanitize("周杰伦;费玉清"), "周杰伦;费玉清",
+                       "sanitize 只处理斜杠类；来源展示串的其它分隔符保留原文口径")
+        XCTAssertEqual(ArtistText.sanitize("A, B"), "A, B", "B 站榜单 singer 的逗号原串必须保留")
     }
 
     func testSanitizeKeepsAmpersandNamesIntact() {
@@ -63,6 +66,9 @@ final class ArtistTextTests: XCTestCase {
         XCTAssertEqual(ArtistText.sanitizedArray(["", "  ", "///"]), [])
         XCTAssertEqual(ArtistText.sanitizedArray(["A//", "//B"]), ["A", "B"])
         XCTAssertEqual(ArtistText.sanitizedArray(["A&amp;B"]), ["A&B"])
+        XCTAssertEqual(ArtistText.sanitizedArray(["周杰伦;费玉清"]), ["周杰伦", "费玉清"],
+                       "数组元素中的分号也拆（同源返回的合唱歌手常见）")
+        XCTAssertEqual(ArtistText.sanitizedArray(["A、B，C；D|E"]), ["A", "B", "C", "D", "E"])
     }
 
     func testSanitizedArrayKeepsCleanArtistsUnchanged() {

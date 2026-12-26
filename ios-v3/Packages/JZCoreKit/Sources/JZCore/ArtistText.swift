@@ -8,9 +8,10 @@ import Foundation
 ///   `SearchText.decodeEntities` / `DiscoverText.clean` 都委托到这里。
 /// - 原始 joined 串（酷我 `ARTIST`、酷狗 `singername`）：`split(rawJoined:)` 按
 ///   `/ ／ & 、 ， , ; ； |` 全分隔符拆开（保留既有 `&` 分词，避免回归）。
-/// - 单个歌手名 / 数组元素：`sanitize(_:)` 只按斜杠类分隔符（`/`、`／`）处理，把连续斜杠与
-///   空白包围折叠成单个 `/`，去首尾分隔符与空白；**不拆 `&`**（"Simon & Garfunkel" 保持一位）。
-/// - 数组：`sanitizedArray(_:)` 将每个元素按斜杠类分隔符拆成多位歌手并扁平化；同样不拆 `&`。
+/// - 单个歌手名 / 来源展示串：`sanitize(_:)` 只按斜杠类（`/`、`／`）处理，把连续斜杠与空白包围折叠成
+///   单个 `/`，去首尾分隔符与空白；**不拆 `&` 与逗号**（B 站榜单行 singer 原文口径要保留 `A, B`）。
+/// - 数组：`sanitizedArray(_:)` 将每个元素按非 `&` 分隔符（`/ ／ 、 ， , ; ； |`）拆成多位歌手并扁平化；
+///   不拆 `&`（"Simon & Garfunkel" 保持一位），QQ 返回的 `周杰伦;费玉清` 会拆成两位。
 /// - 所有返回项都是非空清洗文本；`DisplayedTrack.artistLine = artists.joined(separator: "/")`
 ///   因此不会出现 "//"。
 public enum ArtistText {
@@ -90,20 +91,29 @@ public enum ArtistText {
         return out
     }
 
-    /// 单个歌手名 / 数组元素 → 折叠连续斜杠后的名字（只按斜杠类分隔符；去首尾分隔符与空白）。
+    /// 单个歌手名 / 来源展示串 → 折叠连续斜杠后的名字（只按斜杠类；去首尾分隔符与空白）。
     public static func sanitize(_ raw: String) -> String {
         slashTokens(raw).joined(separator: "/")
     }
 
-    /// 数组元素按斜杠类分隔符拆开并扁平化（不拆 `&`；空项丢弃）。
+    /// 数组元素按非 `&` 分隔符拆开并扁平化（不拆 `&`；空项丢弃）。
     public static func sanitizedArray(_ raw: [String]) -> [String] {
-        raw.flatMap { slashTokens($0) }
+        raw.flatMap { arrayTokens($0) }
     }
 
     /// 只按斜杠类分隔符（`/`、`／`）切分：连续斜杠、空白包围、首尾分隔符产生的空项全部丢弃。
     private static func slashTokens(_ raw: String) -> [String] {
         let normalized = decode(raw).replacingOccurrences(of: "／", with: "/")
         return normalized.split(separator: "/", omittingEmptySubsequences: true)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// 数组元素按「非 `&` 分隔符」切分：保留组合名里的 `&`，拆开分号/顿号/逗号等源返回的合唱分隔。
+    private static func arrayTokens(_ raw: String) -> [String] {
+        let normalized = decode(raw).replacingOccurrences(of: "／", with: "/")
+        let separators = joinedSeparators.subtracting(["&"])
+        return normalized.split(whereSeparator: { separators.contains($0) })
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
     }

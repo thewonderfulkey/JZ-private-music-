@@ -76,6 +76,8 @@ struct DownloadDeleteBar: View {
             Text("已选 \(count) 首")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .accessibilityIdentifier("downloads.selectedCount")
             Spacer(minLength: Spacing.s)
             selectAllButton
@@ -92,7 +94,9 @@ struct DownloadDeleteBar: View {
             }
             .font(Typography.body)
             .foregroundStyle(Palette.accent)
-            .padding(.horizontal, Spacing.m)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, Spacing.s)
             .frame(minHeight: 44)
             .background(Capsule().fill(Palette.surface))
             .overlay(Capsule().strokeBorder(Palette.accent.opacity(0.35), lineWidth: 1))
@@ -111,7 +115,9 @@ struct DownloadDeleteBar: View {
             }
             .font(Typography.body)
             .foregroundStyle(Palette.surface)
-            .padding(.horizontal, Spacing.l)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.s)
             .background(Palette.accent)
             .clipShape(Capsule())
