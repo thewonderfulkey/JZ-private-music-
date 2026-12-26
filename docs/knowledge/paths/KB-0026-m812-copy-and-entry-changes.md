@@ -1,0 +1,50 @@
+# KB-0026 · M8-12 口径变更集：播放加载只留转圈 / 搜索四段条 / 下载页入口收窄 / 体积最大适用单位 / 保存位置只在设置页
+
+- **类型**：rule
+- **领域**：播放页 / 搜索 / 下载页 / 文案
+- **关键词**：正在加载音源, 进度条下面小字, 加载只留转圈, ProgressPane, resolvingRow, PlayerCopy, 搜索四按钮, 综合 歌名 歌手 专辑, 分段条, 朱砂胶囊, search.scope, search.scope.<raw>, 容器标识盖住, 下载页左侧导入按钮, downloads.importEntry, 三点菜单, 存储自检, 补全进度, downloads.storageAudit, downloads.completion, 下载歌手筛选删除, 保存位置, downloads.saveLocation, downloads.path, 文件大小, 1500M, GB, ByteText, 最大适用单位, 1024 进制, ByteText.text, 0 B
+- **状态**：active
+- **首次发现**：2026-12-26
+- **关联**：`docs/dev/v3-M8-12-plan.md` T16/T20/T22/T23/T24；`JZFeatures/Player/ProgressPane.swift`、`PlayerStyle.swift`；`JZFeatures/Search/SearchHeader.swift`；`JZFeatures/Download/DownloadsScreen.swift`、`DownloadHeader.swift`、`DownloadModel.swift`；`JZCore/DownloadQueries.swift`、`JZCore/Policies/DownloadPolicies.swift`；闸 G36 R11/R13、G33；KB-0005（下载歌手筛选入口已删）
+
+## 现象（用户可观察）
+
+- **T16**：切非缓存歌曲时，播放页暂停键已转圈，但进度条下还有一行「正在加载音源…」小字——老板要求不要这行，加载只留暂停键转圈。
+- **T20**：搜索页「综合/歌名/歌手/专辑」四个独立描边胶囊看着杂乱，要求重新设计排版。
+- **T22**：下载页左上角有导入按钮，太占位置；三点菜单里的「存储自检 / 补全进度」也不再需要（导入保留在菜单里）。
+- **T23**：下载页体积显示「25823 MB」这类固定 MB 文案，要求按最大适用单位换算（例如 1500M 显示 GB）。
+- **T24**：下载页头显示保存位置/路径，要求下载页不显示；设置页的保存位置保留。
+
+## 取证（怎么确认为真）
+
+- T16：旧包 `.tmp-m812/bp-6.png` 可见进度条下「正在加载音源…」；源码 `ProgressPane.resolvingRow/resolvingText` 与 `PlayerCopy.loadingSource`。
+- T20：`SearchHeader.scopePills` 旧实现为 4 个独立描边胶囊；历史 UI 用例依赖 `search.scope.<raw>`（`SearchFocusUITests`/`SystemSurfaceUITests`）与容器标识曾盖住每段标识的旧坑（见注释与 KB 历史）。
+- T22/T24：旧包 `.tmp-m812/downloads-top.png` 可见「保存位置」行、路径行、左侧导入按钮；源码 `DownloadHeader.locationRow/artistBar`、`DownloadsScreen` toolbar `downloads.importEntry`、`moreMenu` 的 `downloads.storageAudit`/`downloads.completion`。
+- T23：旧 `ByteText.megabytes` 固定输出 MB（`DownloadHeader` 显示 25823 MB）。
+- 历史查重：KB-0005（歌手筛选弹层，本轮追加入口删除）；KB-0013（网易列表分页，无关）；未查到 ByteText 最大单位或搜索分段条旧卡 → 归类：需求变更（口径收窄/重设计），非回归。
+
+## 根因（为什么）
+
+- 旧实现按当时需求保留的入口/文案与本轮老板新口径不一致：加载小字重复表达、四个独立胶囊视觉零散、下载页信息与入口过载、固定 MB 单位不直观。
+- 下载页与设置页共用 `DownloadSaveLocationSheet`/`DownloadBreadcrumb`：只需删除下载页展示，不能误删设置页能力。
+- 体积换算此前只除以 1024²（MB），没有按量级选单位。
+
+## 有效解法（现在怎么做）
+
+- **T16**：`ProgressPane.statusRow` 只在 `.failed` 显示失败行；删 `resolvingRow/resolvingText` 与 `PlayerCopy.loadingSource`；加载态只由 `ControlPane` 播放键转圈表达（失败仍有提示+重试）。
+- **T20**：`SearchHeader.scopePills` 改为统一圆角容器（`Palette.surface` + 0.8 透明描边）内 4 段等宽；选中段朱砂胶囊（`Palette.accent`）+ `Palette.onAccent` 字，未选段次色字，44pt 命中（`SearchLayout.hitTarget`），保留 `search.scope.<raw>` 每段标识与 `.isSelected` trait；容器**不得**挂 `search.scope`（会继承覆盖子段标识）。
+- **T22**：`DownloadsScreen` toolbar 删 `downloads.importEntry`；`moreMenu` 只留 `downloads.import` 与选中时的 `downloads.writebackSelected`，删 `downloads.storageAudit`/`downloads.completion`/`pendingCompletion`；`StorageAuditSheet.swift` 保留（后端能力不删，暂无调用点）；空态 `downloads.empty.import` 保留。
+- **T23**：`ByteText.text(_ bytes: Int64)` 按 1024 进制选最大适用单位（TB/GB/MB/KB/B），B 无小数；当前单位下 <10 一位小数、≥10 整数：1MB→「1.0 MB」、1500MB→「1.5 GB」、25823MB→「25 GB」、0→「0 B」；`DownloadPolicies` 新增 KB/GB/TB 常量；所有调用点（DownloadHeader/DownloadRow/DownloadPanel/StorageAuditSheet/SettingsSectionStorage/SleepCopy）与断言同步；删 `ByteText.megabytes`。
+- **T24**：`DownloadHeader` 删 `locationRow`（`downloads.saveLocation`/`downloads.path`）与 `DownloadBreadcrumb` 调用；`DownloadsScreen` 删保存位置 sheet/`showsSaveLocation`；`DownloadSaveLocationSheet`/`DownloadBreadcrumb` 仍由 `SettingsScreen` 与 `DownloadPanel` 使用（设置页保存位置保留）。
+
+## 防再犯（闸 / 结构约束）
+
+- G36 R11：下载页头必须有 `DownloadSearchRow` + `downloads.search`；禁止 `onArtistFilter/artistBar/locationRow/DownloadBreadcrumb/selectedArtist` 与 `downloads.artistFilter/artistClear/saveLocation/path`；`DownloadsScreen` 禁止 `showsArtistPicker`/`DownloadArtistPickerSheet`/`showsStorageAudit`/`StorageAuditSheet`/`showsSaveLocation`/`pendingCompletion`/`downloads.importEntry`；必须有 `downloads.more` + `downloads.import`；`DownloadArtistPickerSheet.swift` 若重新出现即红。
+- G36 R13：`ProgressPane` 禁止 `resolvingRow/resolvingText/loadingSource` 与 `player.resolving` 字符串；`PlayerStyle` 禁止 `loadingSource`；`SearchHeader` 必须含 `Palette.accent`/`Palette.onAccent`/`SearchLayout.hitTarget` 与 `search.scope.<raw>` 标识，禁止容器 `accessibilityIdentifier("search.scope")`；`DownloadQueries` 必须含 `func text(_ bytes: Int64) -> String` 与 "TB"/"GB"/"KB" 单位表、禁止 `func megabytes(`；`DownloadHeader` 必须用 `ByteText.text(`。
+- G33：`DownloadBreadcrumb.text(for:` 单源只要求 `DownloadPanel` 与 `SettingsSectionDownloadsData`；移除 `DownloadHeader` 的路径最小缩放/优先级要求；考试红例同步。
+- 单测：`DownloadReducerTests.testByteTextUsesPolicyScale`（1MB/15MB/0B/1.5GB/25GB/1KB/1TB）、`SleepCopyTests.testGridFooterCopy`（0 B/1.0 MB/10 MB）、UI `DownloadsUITests.testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent`、`testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent`、`testGroupsCountSizeAndRowsAppear`（体积格式正则）、`SettingsUITests`（清空后「已缓存 0 首 · 0 B」）。
+
+## 检索提示（下次遇到什么先看这张）
+
+- 「播放页加载那行小字再出现」「搜索 4 个范围按钮样式 / search.scope 标识丢了」「下载页又冒出导入按钮/存储自检/补全进度/保存位置」「体积又是 MB / 1500M 要显示 GB」「下载页删入口时别把设置页保存位置删了」→ 先看这张。
+- 再次改下载页入口时：先看 G36 R11 的白名单/黑名单；再次改 ByteText：保持唯一入口 `ByteText.text`，调用点不得自行换算。
