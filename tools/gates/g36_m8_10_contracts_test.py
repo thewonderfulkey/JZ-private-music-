@@ -135,8 +135,13 @@ struct Artists: View {
 """,
     f"{FEATURES}/Download/DownloadHeader.swift": """
 struct DownloadHeader: View {
-    let onArtistFilter: () -> Void
-    var body: some View { Button(action: onArtistFilter) { Text("全部歌手") }.accessibilityIdentifier("downloads.artistFilter") }
+    var body: some View { DownloadSearchRow(model: model, focus: focus) }
+}
+struct DownloadSearchRow: View {
+    var body: some View {
+        TextField("搜", text: $q).accessibilityIdentifier("downloads.search")
+        Text(ByteText.text(10))
+    }
 }
 """,
     f"{FEATURES}/Library/SongRow.swift": """
@@ -149,22 +154,60 @@ struct SongRow: View {
     f"{FEATURES}/Discover/Detail/BiliPeriodSheet.swift": "struct BiliPeriodSheet: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Home/DiscoverHomeSections.swift": "struct DiscoverHomeSections: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": "struct DiscoverHomeBilibiliSection: View { var body: some View { EmptyView() } }\n",
-    f"{FEATURES}/Download/DownloadArtistPickerSheet.swift": """
-struct Picker: View {
-    var body: some View {
-        TextField("搜", text: $q).accessibilityIdentifier("downloads.artistPicker.search")
-        let entries = DownloadListQuery.artistFilterIndex([])
-        let visible = DownloadListQuery.filterArtistIndex(entries, query: q)
-        let all = "downloads.artist.all"
-    }
-    func refresh() {}
-}
-extension Picker { func task() { _ = body.task(id: model.revision) } }
-""",
     f"{FEATURES}/Download/DownloadsScreen.swift": """
 struct DownloadsScreen: View {
-    @State var showsArtistPicker = false
-    var body: some View { Color.clear.sheet(isPresented: $showsArtistPicker) { DownloadArtistPickerSheet(model: model) } }
+    var body: some View {
+        Menu {
+            Button("导入") {}.accessibilityIdentifier("downloads.import")
+        } label: { Image(systemName: "ellipsis") }.accessibilityIdentifier("downloads.more")
+    }
+}
+""",
+    f"{FEATURES}/Player/PlayerModel.swift": """
+final class PlayerModel {
+    func play(from visible: [DisplayedTrack], tapped: TrackID, origin: QueueOrigin) async {
+        openPlayer()
+        _ = await starter.play(from: visible, tapped: tapped, origin: origin)
+    }
+    func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
+        openPlayer()
+        await starter.playAll(visible, origin: origin)
+    }
+}
+""",
+    f"{FEATURES}/Player/ProgressPane.swift": """
+struct ProgressPane: View {
+    var body: some View { EmptyView() }
+}
+""",
+    f"{JZUI}/TransitionCompletion.swift": """
+struct JZTransitionCompletionView: UIViewControllerRepresentable {
+    func makeCoordinator() { _ = transitionCoordinator }
+}
+extension View {
+    func jzOnTransitionCompleted(_ action: @escaping () -> Void) -> some View { self }
+}
+""",
+    f"{FEATURES}/Search/SearchHeader.swift": """
+struct SearchHeader: View {
+    var body: some View {
+        HStack {
+            ForEach(SearchScope.allCases, id: \\.self) { scope in
+                Text(scope.label).foregroundStyle(Palette.onAccent)
+                    .frame(height: SearchLayout.hitTarget)
+                    .accessibilityIdentifier("search.scope.\\(scope.rawValue)")
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: Radius.card).fill(Palette.accent))
+    }
+}
+""",
+    f"{CORE}/DownloadQueries.swift": """
+enum ByteText {
+    static func text(_ bytes: Int64) -> String {
+        let units = ["TB", "GB", "MB", "KB", "B"]
+        return ""
+    }
 }
 """,
     f"{FEATURES}/Player/PlayerScreen.swift": """
@@ -210,9 +253,13 @@ struct PlayerArtistDetailSheet: View {
 struct QueueSheet: View {
     let listHorizontalInset: CGFloat = 0
     var body: some View {
-        JZRowButton(identifier: "sheet.queue.row.0") { Text("x") }
-        Capsule().animation(reduceMotion ? nil : .easeInOut(duration: MotionPolicies.queueBarDurationBase)
-            .repeatForever(autoreverses: true), value: animate)
+        ScrollViewReader { proxy in
+            JZRowButton(identifier: "sheet.queue.row.0") { Text("x") }
+            Capsule().animation(reduceMotion ? nil : .easeInOut(duration: MotionPolicies.queueBarDurationBase)
+                .repeatForever(autoreverses: true), value: animate)
+            var body: some View { EmptyView() }
+        }
+        .jzOnTransitionCompleted { proxy.scrollTo(index, anchor: .center) }
     }
 }
 """,
@@ -266,15 +313,68 @@ struct SidebarOverlay: View {
 """,
     f"{FEATURES}/Search/SearchScreen.swift": """
 struct SearchScreen: View {
-    func task() async {
-        if let keyword = initialKeyword { _ = keyword }
-        else { focused = true }
+    func task() async { _ = MotionPolicies.navigationFocusFallbackSeconds }
+    func body() -> some View {
+        let view = self.jzOnTransitionCompleted { }
+        if let keyword = initialKeyword { focused = true }
+        return view
     }
+    let focused = true
 }
 """,
     f"{CORE}/Policies/DiscoverPolicies.swift": """
 enum DiscoverLimits { static let neteasePlaylistLimit = 100 }
 enum DiscoverCopy { static func squareNeteaseProgress(shown: Int, total: Int) -> String { "" } }
+""",
+    f"{CORE}/Policies/RetryPolicies.swift": """
+enum RetryPolicies {
+    static let maxAutomaticRetries = 1
+    static func isRetryable(_ failure: AppFailure) -> Bool {
+        switch failure {
+        case .offline, .timeout, .decodeFailed: return true
+        case .httpStatus(let status): return status == 408
+        default: return false
+        }
+    }
+    static func policy(attemptBudget: Duration? = nil) -> RetryPolicy { RetryPolicy() }
+}
+enum RetryRunner {
+    static func run() async -> Result<Int, AppFailure> { .success(0) }
+}
+""",
+    f"{DOMAIN}/Stream/SearchRescue.swift": """
+struct SearchRescue {
+    func rescueTargets() async {
+        let request = SearchRequest(text: "x", scope: .all, page: 1, limit: 1, recordHistory: false)
+        let alternates = outcome.alternates.keys.map { outcome.alternates[$0] ?? [] }
+        _ = request
+        _ = alternates
+    }
+}
+""",
+    f"{DOMAIN}/Stream/StreamEngine.swift": """
+actor StreamEngine {
+    func resolveParallel() async {
+        let limit = min(candidates.count, 3)
+        let rest = Array(candidates.dropFirst(limit))
+        _ = await verify(rest)
+        _ = await RetryRunner.run()
+    }
+}
+""",
+    "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift": """
+enum SearchAdapterRunner {
+    static func run() async {
+        _ = await RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.searchAttempt))
+    }
+}
+""",
+    "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift": """
+enum StreamAdapterSupport {
+    static func send() async {
+        _ = await RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt))
+    }
+}
 """,
     f"{CORE}/Policies/AppearancePolicies.swift": """
 enum AppearanceTheme { static let light = Palette(background: AppearanceColor(red: 0.957, green: 0.937, blue: 0.898)) }
@@ -297,6 +397,23 @@ protocol DiscoverRepositoryProtocol {
     func loadArtistSearch(keyword: String) async -> Result<[ArtistSummary], Failure>
     func artistSearch(keyword: String, limit: Int) async -> Result<[ArtistSummary], Failure>
 }
+extension DiscoverLimits {
+    public static let neteasePlaylistDetailSongs = ImportPolicies.maxSongs
+}
+""",
+    "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistRemote.swift": """
+enum NeteasePlaylistRemote {
+    static func fetch(id: String, maxSongs: Int = ImportPolicies.maxSongs) async {
+        _ = NeteasePlaylistParser.merge(page: page, fetched: [])
+        _ = PlaylistImportEndpoints.neteaseSongDetail(ids: chunk)
+    }
+}
+""",
+    "ios-v3/App/DemoDiscoverS2.swift": """
+enum DemoDiscoverFixturesS2 {
+    static let neteaseDetailLoadedCount = 120
+    static let neteaseDetailTotal = 120
+}
 """,
     f"{DOMAIN}/Discover/DiscoverEndpoints.swift": """
 enum Endpoints {
@@ -309,6 +426,9 @@ actor DiscoverRepository {
     func loadNeteasePlaylistSquare(page: Int) async {
         let offset = (pageNumber - 1) * 100
         let key = DiscoverCacheKey.neteaseSquare(page: pageNumber)
+    }
+    func loadNeteasePlaylistDetail(id: String) async {
+        _ = await source.neteasePlaylistDetail(id: id, limit: DiscoverLimits.neteasePlaylistDetailSongs)
     }
 }
 """,
@@ -333,10 +453,18 @@ struct NeteaseDiscoverAdapter {
         _ = DiscoverEndpoints.neteasePlaylistList(limit: clamped, offset: max(offset, 0))
         _ = DiscoverEndpoints.kuwoArtistSearch(keyword: "x")
     }
+    func neteasePlaylistDetail(id: String, limit: Int) async {
+        let outcome = await NeteasePlaylistRemote.fetch(id: id, maxSongs: limit)
+    }
 }
 """,
     "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift": """
 struct Kuwo { func artistSearch(keyword: String, limit: Int) async { _ = DiscoverEndpoints.kuwoArtistSearch(keyword: keyword) } }
+enum DiscoverAdapterRunner {
+    static func fetch() async {
+        _ = await RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt))
+    }
+}
 """,
     "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AppearanceThemeTests.swift": """
 enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.937, blue: 0.898) }
@@ -356,7 +484,9 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
             "testArtistFilterIndexMatchesLegacyFilterAndSortsByCount",
             "testArtistDirectoryFuzzySearchByAlias",
             "testNeteaseSquareLoadsAllPages",
-            "testArtistFilterOpensSearchablePickerAndAppliesArtist",
+            "testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent",
+            "testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent",
+            "testBannerPlaylistDetailLoadsAllSongs",
             "testSidebarImportEntryOpensImportPlaylistScreen",
             "testReentryClearsPreviousQueryAndAutoFocusesKeyboard",
             "testTapOutsideKeyboardDismissesKeyboard",
@@ -391,6 +521,12 @@ def _replace(root: Path, rel: str, old: str, new: str) -> None:
 def _append(root: Path, rel: str, extra: str) -> None:
     path = root / rel
     path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
+
+
+def _write(root: Path, rel: str, text: str) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
 
 
 def _remove_ios(root: Path) -> None:
@@ -440,8 +576,8 @@ def main() -> int:
         r, f"{JZUI}/TapFeedback.swift", ".task(id: trigger)", ".task(id: 0)"))
     _case("R1 歌曲行回退普通按压", lambda r: _replace(
         r, f"{FEATURES}/Library/SongRow.swift", "feedback: .diffuse", "feedback: .standard"))
-    _case("R1 下载歌手弹层套扩散亮带", lambda r: _append(
-        r, f"{FEATURES}/Download/DownloadArtistPickerSheet.swift", "\nlet x = JZRowShell(feedback: .diffuse) { EmptyView() }\n"))
+    _case("R1 歌手选择弹层套扩散亮带", lambda r: _append(
+        r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "\nlet x = JZRowShell(feedback: .diffuse) { EmptyView() }\n"))
     _case("R2 排序回退 FilterPill", lambda r: _replace(
         r, f"{FEATURES}/Discover/Detail/PlaylistSquareScreen.swift",
         "DiscoverSortSegmentedControl", "DiscoverFilterPill"))
@@ -491,14 +627,66 @@ def main() -> int:
         "NavigationLink(value: DiscoverRoute.search(keyword: nil, scope: .all))"))
     _case("R10 发现标题丢 DISCOVER", lambda r: _replace(
         r, f"{FEATURES}/Discover/Home/DiscoverScreen.swift", 'Text("DISCOVER")', 'Text("发现")'))
-    _case("R11 下载歌手回退长胶囊菜单", lambda r: _append(
-        r, f"{FEATURES}/Download/DownloadHeader.swift", "\nfunc artistChip() { Menu { Button(\"全部歌手\") {} } }\n"))
-    _case("R11 歌手弹层不再过滤索引", lambda r: _replace(
+    _case("R11 下载页头回退歌手筛选入口", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        "\nfunc artistBar() { Button(\"全部歌手\") {} }\n"))
+    _case("R11 下载页回退保存位置", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nlet legacy = \"downloads.saveLocation\"\n"))
+    _case("R11 下载页回退左侧导入按钮", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nlet legacy = \"downloads.importEntry\"\n"))
+    _case("R11 恢复已删的歌手筛选弹层文件", lambda r: _write(
         r, f"{FEATURES}/Download/DownloadArtistPickerSheet.swift",
-        "DownloadListQuery.filterArtistIndex(entries, query: q)", "entries"))
-    _case("R11 歌手弹层回退逐键归一化", lambda r: _replace(
-        r, f"{FEATURES}/Download/DownloadArtistPickerSheet.swift",
-        "DownloadListQuery.artistFilterIndex([])", "DownloadListQuery.filterArtists([\"A\"], query: q)"))
+        "struct DownloadArtistPickerSheet {}\n"))
+    _case("R13 点行先等起播再开播放页", lambda r: _replace(
+        r, f"{FEATURES}/Player/PlayerModel.swift",
+        "openPlayer()\n        _ = await starter.play", "_ = await starter.play"))
+    _case("R13 队列弹层不再居中当前曲", lambda r: _replace(
+        r, f"{FEATURES}/Player/QueueSheet.swift", "anchor: .center", "anchor: .top"))
+    _case("R13 播放页回退加载小字", lambda r: _append(
+        r, f"{FEATURES}/Player/ProgressPane.swift",
+        "\nlet legacy = \"player.resolving\"\n"))
+    _case("R13 搜索页转场同帧聚焦", lambda r: _append(
+        r, f"{FEATURES}/Search/SearchScreen.swift",
+        "\nfunc legacy() async { await Task.yield()\n focused = true }\n"))
+    _case("R13 搜索范围容器挂回 search.scope 标识", lambda r: _append(
+        r, f"{FEATURES}/Search/SearchHeader.swift",
+        "\nlet legacy = Text(\"x\").accessibilityIdentifier(\"search.scope\")\n"))
+    _case("R13 体积文案回退 megabytes", lambda r: _append(
+        r, f"{CORE}/DownloadQueries.swift",
+        "\nextension ByteText { static func megabytes(_ b: Int64) -> String { \"\" } }\n"))
+    _case("R13 网易歌单详情回退只读 tracks 的旧 parser", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift",
+        "NeteasePlaylistRemote.fetch(id: id, maxSongs: limit)",
+        "NeteaseDiscoverParser.parsePlaylistDetail(data, requestedID: id, limit: limit)"))
+    _case("R13 网易歌单详情 limit 回退 100", lambda r: _replace(
+        r, f"{DOMAIN}/Discover/DiscoverPorts.swift",
+        "neteasePlaylistDetailSongs = ImportPolicies.maxSongs",
+        "neteasePlaylistDetailSongs = 100"))
+    _case("R13 Demo 网易详情夹具回退 100", lambda r: _replace(
+        r, "ios-v3/App/DemoDiscoverS2.swift",
+        "neteaseDetailLoadedCount = 120", "neteaseDetailLoadedCount = 100"))
+    _case("R13 自动重试上限改成 3 次", lambda r: _replace(
+        r, f"{CORE}/Policies/RetryPolicies.swift",
+        "maxAutomaticRetries = 1", "maxAutomaticRetries = 3"))
+    _case("R13 补源忽略 alternates", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/SearchRescue.swift",
+        "outcome.alternates.keys.map { outcome.alternates[$0] ?? [] }", "[]"))
+    _case("R13 取流只验前 3 条不兜底", lambda r: _replace(
+        r, f"{DOMAIN}/Stream/StreamEngine.swift", "dropFirst(limit)", "dropFirst(candidates.count)"))
+    _case("R13 发现页请求绕过 RetryRunner", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift",
+        "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt))",
+        "transport.send(request)"))
+    _case("R13 搜索请求绕过 RetryRunner", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift",
+        "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.searchAttempt))",
+        "transport.send(request)"))
+    _case("R13 取流腿绕过 RetryRunner", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
+        "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt))",
+        "transport.send(request)"))
     _case("R12 丢回归测试", lambda r: _replace(
         r, "ios-v3/Packages/JZCoreKit/Tests/JZCoreTests/AllM810Tests.swift",
         "testNeteaseSquareLoadsAllPages", "testNeteaseSquareOnly30"))

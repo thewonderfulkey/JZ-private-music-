@@ -267,16 +267,19 @@ public final class PlayerModel {
     /// 只包用户点行/点歌卡：Intent 的 playFavorites 走 `shuffleAll`、队列行 `playRow` 不动。
     public func play(from visible: [DisplayedTrack], tapped: TrackID,
                      origin: QueueOrigin) async {
-        let started = await starter.play(from: visible, tapped: tapped, origin: origin)
-        if started { openPlayer() }
+        // 用户点行成立即进播放页（加载/起播状态由播放页自己显示），
+        // 不等待引擎落盘/Now Playing 等副作用；否则 0.30s 亮带结束后页面迟迟不弹，用户会再点一次导致反馈重复。
+        guard visible.contains(where: { $0.id == tapped }) else { return }
+        openPlayer()
+        _ = await starter.play(from: visible, tapped: tapped, origin: origin)
     }
 
     /// P6：播放全部 = 起播 + 自动打开播放页（旧版 playAll 同款）；空列不打开。
     /// 随机 `shuffleAll` 不自动开（旧版只 replaceQueue，留在列表看迷你条）。
     public func playAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {
         guard !visible.isEmpty else { return }
-        await starter.playAll(visible, origin: origin)
         openPlayer()
+        await starter.playAll(visible, origin: origin)
     }
 
     public func shuffleAll(_ visible: [DisplayedTrack], origin: QueueOrigin) async {

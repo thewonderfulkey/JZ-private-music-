@@ -5,8 +5,8 @@ import JZDomain
 import JZUI
 
 /// 搜索页顶部（U32；旧版 `SearchTabView` 搜索头同款）：
-/// 自绘胶囊搜索框（放大镜 + 输入 + 清空 + 搜索）+ 4 个范围胶囊（综合/歌名/歌手/专辑，选中黑 0.9 底白字）
-/// + 结果态的「定位」胶囊（U34；`LocateNowPlayingButton` 同款：scope 图标 + 朱砂 10% 底）。
+/// 自绘胶囊搜索框（放大镜 + 输入 + 清空 + 搜索）+ 4 段等宽分段范围条（综合/歌名/歌手/专辑，
+/// 统一圆角容器 + 朱砂选中段）+ 结果态的「定位」胶囊（U34）。
 /// 标识不变：`search.field` / `search.clear` / `search.submit`；范围胶囊 `search.scope.<raw>`（容器 id 已移除，见下）。
 /// 无障碍（U12）：清空键补朗读标签；清空/搜索/范围胶囊/定位命中区 ≥44pt（视觉尺寸不变）；范围条横向可滚，
 /// AX5 大字下不挤压截断（旧版 `scopeBar` 同款）。
@@ -15,6 +15,7 @@ public struct SearchHeader: View {
     private var focused: FocusState<Bool>.Binding
     private let showsLocate: Bool
     private let onLocate: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(model: SearchModel,
                 focused: FocusState<Bool>.Binding,
@@ -88,15 +89,13 @@ public struct SearchHeader: View {
         .overlay(Capsule().strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5))
     }
 
-    // MARK: - 4 个范围胶囊（替代系统分段 Picker；横向可滚，AX5 不挤压）
+    // MARK: - 4 段等宽范围条（统一容器 + 朱砂选中段；44pt 命中，AX 不挤压）
 
     private var scopeRow: some View {
-        // 注意：不要在外面套 ScrollView —— 套上后 `search.scope` 容器标识会盖住范围胶囊自己的
-        // `search.scope.<raw>` 标识（probe run5：SearchFocus/SystemSurface 两条找不到胶囊）。
-        // 4 个胶囊在 390/375 宽下不滚也能放下；44pt 命中区仍由每个胶囊自带。
+        // 注意：不要在外面套 ScrollView，也不要在容器上挂 `search.scope` 标识——
+        // 容器标识会被 SwiftUI 继承给子按钮，盖掉每个段的 `search.scope.<raw>`（历史 UI 用例依赖）。
         HStack(spacing: Spacing.s) {
             scopePills
-            Spacer(minLength: Spacing.s)
             if showsLocate {
                 locateButton
             }
@@ -104,17 +103,22 @@ public struct SearchHeader: View {
     }
 
     private var scopePills: some View {
-        // 注意：范围胶囊容器**不要**挂 `accessibilityIdentifier("search.scope")`：
-        // SwiftUI 会把容器标识继承给胶囊按钮，盖掉每个胶囊自己的 `search.scope.<raw>`
-        // （probe run5/run7 与 run94：SearchFocus/SystemSurface 两条找不到「综合/歌手」胶囊；
-        // 这个容器 id 在 b5f9b4c3 引入后从未被完整 UI 跑验证过）。直接用胶囊自身标识定位即可。
-        HStack(spacing: Spacing.xs) {
+        HStack(spacing: 2) {
             ForEach(SearchScope.allCases, id: \.self) { scope in
                 scopePill(scope)
             }
         }
+        .padding(.horizontal, 3)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                .fill(Palette.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                .strokeBorder(Palette.primaryText.opacity(0.08), lineWidth: 0.5)
+        )
     }
-
 
     private func scopePill(_ scope: SearchScope) -> some View {
         let selected = model.scope == scope
@@ -123,18 +127,25 @@ public struct SearchHeader: View {
         } label: {
             Text(scope.label)
                 .font(Typography.caption.weight(selected ? .semibold : .regular))
-                .foregroundStyle(selected ? Palette.background : Palette.primaryText)
+                .foregroundStyle(selected ? Palette.onAccent : Palette.secondaryText)
                 .lineLimit(1)
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: 32)
-                .background(Capsule().fill(selected ? Palette.primaryText.opacity(0.90) : Palette.surface))
-                .overlay(Capsule().strokeBorder(selected ? Color.clear
-                                                         : Palette.primaryText.opacity(0.10),
-                                                lineWidth: 0.5))
-                .frame(minHeight: SearchLayout.hitTarget)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .frame(height: SearchLayout.hitTarget)
+                .background {
+                    if selected {
+                        Capsule()
+                            .fill(Palette.accent)
+                            .padding(.vertical, 5)
+                            .padding(.horizontal, 2)
+                            .transition(.opacity)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.jzPress)
+        .animation(reduceMotion ? nil : .easeOut(duration: MotionPolicies.pressDownResponse),
+                   value: selected)
         .accessibilityIdentifier("search.scope.\(scope.rawValue)")
         .accessibilityLabel(scope.label)
         .accessibilityAddTraits(selected ? [.isSelected] : [])

@@ -45,7 +45,11 @@
 # 四平台歌单适配器测试（正式入库 Tests/JZNetworkTests；经 tools/dev/run_adapter_tests.sh 最小 JZNetwork 包执行）：
 # 14 条（QQ 端点/Referer/403·429、酷我分页/1000·1001 边界/空页与中途失败、网易 v6→v3/补歌/整批失败、
 # 酷狗 gcid/ info 可选/429/分页/1000·1001 边界）；0 skip。
-min_adapter_tests=14
+# M8-12（2026-12-26）12 项反馈：Core 1723 → 1740（WSL 实测 1740 / 0 failures；+17：RetryPolicies 7
+#   + SearchRescue 3 + StreamEngine 5 + 网易解析/仓库 playCount 与 10+20 补歌 2；0 skip）；
+# 适配器 14 → 31（实测 31 / 0 failures；+17：RetryAdaptersTests 11 + NeteaseDiscoverAdapterTests 6；0 skip）。
+# 适配器 runner 改为复制 JZNetworkTests 下全部 *.swift 并跑全部测试（不再只跑 PlaylistImportAdaptersTests）。
+min_adapter_tests=31
 
 # M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
 # JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）
@@ -79,4 +83,5 @@ min_adapter_tests=14
 # M8-11（2026-12-25）8 项反馈 + 2 项追加 + 知识库本体：1723 条（CI verify-fast #30 logic 实测 1723 / 0 failures；
 # +6：TapFlashTimeline 2（铺宽/淡出、Reduce Motion 不铺宽）、歌词仅手动显示中央固定白底 1、
 # 歌手筛选索引 1、短拉丁不子序列/最佳分一组 2；基线 1717 → 1723）。
-min_tests=1723
+# M8-12（2026-12-26）12 项反馈：Core 1723 → 1740（WSL 实测 1740 / 0 failures；+17 见上；0 skip）。
+min_tests=1740

@@ -3,9 +3,9 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（本页搜索）+
-/// List 首行页头（96 头图 / 摘要 / 播放全部·随机 / 保存位置与路径 / 带曲数歌手胶囊，随列表滚走）
-/// + 三组列表 + 行 + 空态 + 编辑删除栏；导入与整理在导航栏菜单，编辑在右上。
+/// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（按歌名/歌手/专辑筛选）+
+/// List 首行页头（96 头图 / 摘要 / 播放全部·随机，随列表滚走）+ 三组列表 + 行 + 空态 + 编辑删除栏；
+/// 导入/写回在导航栏菜单，编辑在右上；保存位置只在设置页展示（2026-12-26 老板口径）。
 @MainActor
 public struct DownloadsScreen: View {
     private let model: DownloadModel
@@ -18,12 +18,8 @@ public struct DownloadsScreen: View {
     private let onPlayAll: ([DisplayedTrack]) -> Void
     private let onShuffle: ([DisplayedTrack]) -> Void
 
-    @State private var showsSaveLocation = false
     @State private var asksDelete = false
-    @State private var pickFolderAfterSheet = false
     @State private var showsImport = false
-    @State private var showsArtistPicker = false
-    @State private var showsStorageAudit = false
     @State private var showsBatchWriteback = false
     @State private var editingTrack: DisplayedTrack?
     @State private var locator = JZListLocator()
@@ -83,7 +79,6 @@ public struct DownloadsScreen: View {
             searchFocused = false
         }
         .onChange(of: model.query) { _, _ in model.pruneSelectionToVisible() }
-        .onChange(of: model.selectedArtist) { _, _ in model.pruneSelectionToVisible() }
         .overlay {
             if asksDelete {
                 DownloadDeleteConfirm {
@@ -96,30 +91,10 @@ public struct DownloadsScreen: View {
                 }
             }
         }
-        .sheet(isPresented: $showsSaveLocation, onDismiss: presentFolderPickerIfNeeded) {
-            DownloadSaveLocationSheet(model: model) {
-                showsSaveLocation = false
-            } onPick: {
-                pickFolderAfterSheet = true
-                showsSaveLocation = false
-            }
-        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarLeading) {
-                if library != nil {
-                    Button {
-                        showsImport = true
-                    } label: {
-                        Image(systemName: "square.and.arrow.down")
-                            .font(Typography.body)
-                            .foregroundStyle(Palette.primaryText)
-                    }
-                    .buttonStyle(.jzPress)
-                    .accessibilityIdentifier("downloads.importEntry")
-                    .accessibilityLabel(LocalImportCopy.importEntryTitle)
-                }
                 if let library {
-                    moreMenu(library, pendingCompletion: library.completion.pending)
+                    moreMenu(library)
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -136,19 +111,6 @@ public struct DownloadsScreen: View {
             if let library {
                 ImportSheet(model: library) {
                     showsImport = false
-                }
-            }
-        }
-        .sheet(isPresented: $showsArtistPicker) {
-            DownloadArtistPickerSheet(model: model)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(Palette.background)
-        }
-        .sheet(isPresented: $showsStorageAudit) {
-            if let library {
-                StorageAuditSheet(model: library) {
-                    showsStorageAudit = false
                 }
             }
         }
@@ -177,10 +139,9 @@ extension DownloadsScreen {
         DownloadSearchRow(model: model, focus: $searchFocused)
     }
 
-    /// 左上「导入与整理」菜单（旧版 importMenu 同款）：导入 / 存储自检 / 补全进度 /
-    /// 写回所选（没有补全任务或未选中时对应行不出现）。
-    private func moreMenu(_ library: LocalLibraryModel,
-                          pendingCompletion: Int) -> some View {
+    /// 左上「导入与整理」菜单：导入本地文件 / 写回所选（未选中时只有导入）。
+    /// 存储自检与补全进度从下载页菜单移除（自动补全以歌曲为单位，左滑「歌曲信息」里可处理）。
+    private func moreMenu(_ library: LocalLibraryModel) -> some View {
         Menu {
             Button {
                 showsImport = true
@@ -188,22 +149,6 @@ extension DownloadsScreen {
                 Label(LocalImportCopy.importsMenuTitle, systemImage: "square.and.arrow.down")
             }
             .accessibilityIdentifier("downloads.import")
-
-            Button {
-                showsStorageAudit = true
-            } label: {
-                Label("存储自检", systemImage: "externaldrive")
-            }
-            .accessibilityIdentifier("downloads.storageAudit")
-
-            if pendingCompletion > 0 {
-                Button {
-                    Task { await library.runCompletion() }
-                } label: {
-                    Label("补全进度 \(pendingCompletion)", systemImage: "wand.and.stars")
-                }
-                .accessibilityIdentifier("downloads.completion")
-            }
 
             if !model.selection.isEmpty {
                 Button {
@@ -258,8 +203,8 @@ extension DownloadsScreen {
         .accessibilityIdentifier("downloads.locate")
     }
 
-    /// 定位（U53 同一 `JZListLocator`）：当前曲被歌手/搜索筛选挡住时，先在下载库里确认它存在，
-    /// 再清筛选并延后一帧定位；否则交给 `locator` 给出「不在列表」Toast。
+    /// 定位（U53 同一 `JZListLocator`）：当前曲被搜索词挡住时，先在下载库里确认它存在，
+    /// 再清搜索词并延后一帧定位；否则交给 `locator` 给出「不在列表」Toast。
     private func locate(proxy: ScrollViewProxy) {
         let rows = model.sections.flatMap(\.items)
         let tracks = rows.map(\.track)
@@ -267,8 +212,7 @@ extension DownloadsScreen {
         if let current = currentTrack,
            ListLocate.index(of: current, in: allTracks) != nil,
            ListLocate.index(of: current, in: tracks) == nil,
-           model.selectedArtist != nil || !model.query.isEmpty {
-            model.selectedArtist = nil
+           !model.query.isEmpty {
             model.query = ""
             DispatchQueue.main.async { locate(proxy: proxy) }
             return
@@ -301,9 +245,7 @@ extension DownloadsScreen {
                 DownloadHeader(
                     model: model,
                     onPlayAll: { onPlayAll(model.playableTracks) },
-                    onShuffle: { onShuffle(model.playableTracks) },
-                    onSaveLocation: { showsSaveLocation = true },
-                    onArtistFilter: { showsArtistPicker = true }
+                    onShuffle: { onShuffle(model.playableTracks) }
                 )
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -450,7 +392,7 @@ extension DownloadsScreen {
                 .font(Typography.body)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("downloads.search.empty")
-            Text("换个关键词或筛选再试")
+            Text("换个关键词再试")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
         }
@@ -481,11 +423,5 @@ extension DownloadsScreen {
     private func favoriteToggleAction(for item: DownloadItem) -> (() -> Void)? {
         guard let model = favorites else { return nil }
         return { () -> Void in Task { await model.toggle(item.track) } }
-    }
-
-    private func presentFolderPickerIfNeeded() {
-        guard pickFolderAfterSheet else { return }
-        pickFolderAfterSheet = false
-        model.isPickingFolder = true
     }
 }

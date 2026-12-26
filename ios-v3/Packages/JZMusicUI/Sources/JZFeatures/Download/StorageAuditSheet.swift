@@ -63,7 +63,7 @@ public struct StorageAuditSheet: View {
 
     private var summarySection: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("可清理 " + ByteText.megabytes(model.audit.garbageBytes))
+            Text("可清理 " + ByteText.text(model.audit.garbageBytes))
                 .font(Typography.title)
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("audit.summary")
@@ -89,7 +89,7 @@ public struct StorageAuditSheet: View {
                         .lineLimit(1)
                         .accessibilityIdentifier("audit.directory")
                     Spacer(minLength: Spacing.s)
-                    Text(ByteText.megabytes(model.audit.directoryBytes[path] ?? 0))
+                    Text(ByteText.text(model.audit.directoryBytes[path] ?? 0))
                         .font(Typography.caption)
                         .foregroundStyle(Palette.primaryText)
                 }
@@ -141,7 +141,7 @@ public struct StorageAuditSheet: View {
                 .foregroundStyle(Palette.primaryText)
                 .accessibilityIdentifier("audit.category." + category.rawValue)
             Spacer(minLength: Spacing.s)
-            Text(ByteText.megabytes(model.audit.bytes(for: category)))
+            Text(ByteText.text(model.audit.bytes(for: category)))
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
         }

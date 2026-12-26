@@ -226,7 +226,8 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
         return result
     }
 
-    /// 网易歌单详情（`netease-playlist-<id>` 本地日缓存；≤100 首；空/失败不写缓存）。
+    /// 网易歌单详情（`netease-playlist-<id>` 本地日缓存；≤`DiscoverLimits.neteasePlaylistDetailSongs` 首；
+    /// 空/失败不写缓存）。
     public func loadNeteasePlaylistDetail(id: String, force: Bool) async
         -> Result<PlaylistDetail, AppFailure> {
         let trimmedID = id.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -237,7 +238,7 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
             return .success(envelope.payload)
         }
         let result = await source.neteasePlaylistDetail(id: trimmedID,
-                                                        limit: DiscoverLimits.playlistDetailPage)
+                                                        limit: DiscoverLimits.neteasePlaylistDetailSongs)
         if case .success(let detail) = result, !detail.songs.isEmpty {
             await codec.write(detail, key: key, day: day)
         }

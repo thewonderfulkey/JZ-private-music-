@@ -174,13 +174,31 @@ public enum DownloadListQuery {
     }
 }
 
-/// 体积文案只有这一份（视图不再自己除 1024）。
+/// 体积文案只有这一份（视图不再自己换算）：按 1024 进制选最大适用单位，
+/// 例如 1 MB 写「1.0 MB」、1500 MB 写「1.5 GB」、25823 MB 写「25 GB」。
 public enum ByteText {
-    public static func megabytes(_ bytes: Int64) -> String {
-        let value = Double(max(0, bytes)) / Double(DownloadPolicies.bytesPerMegabyte)
-        if value >= DownloadPolicies.tenMegabytes {
-            return String(format: "%.0f MB", value)
+    private static let units: [(name: String, bytes: Int64)] = [
+        ("TB", DownloadPolicies.bytesPerTerabyte),
+        ("GB", DownloadPolicies.bytesPerGigabyte),
+        ("MB", DownloadPolicies.bytesPerMegabyte),
+        ("KB", DownloadPolicies.bytesPerKilobyte),
+        ("B", 1),
+    ]
+
+    public static func text(_ bytes: Int64) -> String {
+        let raw = Double(max(0, bytes))
+        var chosen = units[units.count - 1]
+        for unit in units where raw >= Double(unit.bytes) {
+            chosen = unit
+            break
         }
-        return String(format: "%.1f MB", value)
+        let value = raw / Double(chosen.bytes)
+        if chosen.name == "B" {
+            return String(format: "%.0f B", value)
+        }
+        if value >= DownloadPolicies.tenMegabytes {
+            return String(format: "%.0f %@", value, chosen.name)
+        }
+        return String(format: "%.1f %@", value, chosen.name)
     }
 }

@@ -1,3 +1,13 @@
+### v2.5.9 / 12 · M8-12：12 项真机反馈（下载页/播放列表/搜索/加载兜底与重试/网易歌单全量）（2026-12-26）
+
+| 项 | 值 |
+|---|---|
+| 包内版本 | 2.5.9 / 12（待出包：本轮提交见 `docs/dev/v3-M8-12-plan.md`；分支 `fix/m811`，基线 `dfdab2ef`） |
+| 反馈来源 | 老板 2026-12-26 对 2.5.8 (11) r13 的 12 条反馈（`docs/requirements/2026-12-26-最新包12项反馈.md`）；原话见 `session-648dda8c-336b-414f-8d88-438f8cc94283` / `session-fedbe2df-3b49-48de-af00-2b18e9b98506` |
+| 本版改动 | ① 下载页点行立即打开播放页（`openPlayer()` 先于 `await starter.play`），亮带只出现一次；② 播放列表打开后等转场结束把当前曲滚到可视区居中（`ScrollViewReader` + `jzOnTransitionCompleted`）；③ 删除下载页按歌手筛选按钮/弹层（搜索框替代）；④ 播放页去掉进度条下「正在加载」小字（加载态只留播放键转圈）；⑤ 发现页点搜索框：新增 `JZUI/TransitionCompletion`（UIKit `transitionCoordinator`），等 push 转场结束再聚焦键盘 + 0.45s 兜底；⑥ 新增唯一共享 `RetryPolicies`/`RetryRunner`（只重试瞬态 408/5xx/offline/timeout/decodeFailed/URLSession 瞬态码；**403/429/cancelled 永不重试**；最多 1 次 + 200ms 退避），接入 Discover/Search/Stream 四类请求；`SearchRescue` 合并 `outcome.alternates` 并受 deadline 约束；`StreamEngine` 前 3 条全败后兜底验剩余候选、补源候选改用总 deadline；⑦ 网易歌单详情复用 `NeteasePlaylistRemote`（v6→v3 + `trackIds` 每 200 批补 `api/song/detail`），发现页 limit 提到 `ImportPolicies.maxSongs=1000`（酷我仍 100），Demo 120/120；⑧ 搜索 综合/歌名/歌手/专辑 改统一圆角容器内 4 段等宽分段条（朱砂选中胶囊 + onAccent 字 + 44pt 命中，保留 `search.scope.<raw>`）；⑨ 下载页删左侧导入按钮与三点菜单的存储自检/补全进度（保留 `downloads.import` 与写回所选）；⑩ 下载页体积按 1024 进制最大适用单位（`ByteText.text`：1MB→1.0 MB、1500MB→1.5 GB、25823MB→25 GB、0→0 B）；⑪ 下载页去掉保存位置/路径展示（设置页与下载面板保留 `DownloadSaveLocationSheet`/`DownloadBreadcrumb`）；⑫ 闸/测试：G33 移除下载头路径要求、G36 R11 改写为禁止恢复下载页旧入口 + 新增 R13（T13/T14/T16/T17/T20/T21/T23/T18/T19 契约与红例）；适配器 runner 复制全部 `JZNetworkTests/*.swift`；KB 新增 KB-0023/0024/0025、更新 KB-0005。 |
+| 闸/测试 | 本地：33 闸 + 33 考 66/66（355.1s）、Core 1740/0（基线 1723→1740）、适配器 31/0（基线 14→31）+ 假绿自检、pbxproj + 旧线冻结通过；CI/真机待补 |
+| 真机 / 未验 | 待最终包真机复验 T13–T24（重点：点行单次反馈即开页、队列当前曲居中、下载页新入口/无保存位置、搜索转场聚焦顺滑、花海兜底、加载更多、BANNER 120 首、体积单位） |
+
 ### v2.5.8 / 11 · M8-11：8 项反馈 + 2 条追加口径 + 知识库本体（2026-12-25/26）
 
 | 项 | 值 |

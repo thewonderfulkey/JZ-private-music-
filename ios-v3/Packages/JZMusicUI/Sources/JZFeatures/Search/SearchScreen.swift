@@ -15,6 +15,8 @@ public struct SearchScreen: View {
     private let onSelect: ([DisplayedTrack], TrackID) -> Void
 
     @State private var locator = JZListLocator()
+    @State private var didCompleteTransition = false
+    @State private var wantsAutoFocus = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(model: SearchModel,
@@ -78,10 +80,23 @@ public struct SearchScreen: View {
             } else {
                 // M8-10 T14：从发现页搜索入口进入（无关键词/无程序化路由）自动聚焦弹键盘；
                 // 带关键词的程序化搜索/深链不抢焦点，避免结果被键盘挡住。
-                await Task.yield()
-                focused = true
+                // 聚焦等页面 push 转场结束（见 jzOnTransitionCompleted），避免键盘和转场抢帧造成卡顿；
+                // 兜底：若当前环境没有上报转场结束，短暂等待后仍聚焦，保证入口始终能直接输入。
+                wantsAutoFocus = true
+                try? await Task.sleep(nanoseconds: UInt64(MotionPolicies.navigationFocusFallbackSeconds * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                didCompleteTransition = true
             }
         }
+        .jzOnTransitionCompleted { didCompleteTransition = true }
+        .onChange(of: didCompleteTransition) { _, _ in applyAutoFocusIfReady() }
+        .onChange(of: wantsAutoFocus) { _, _ in applyAutoFocusIfReady() }
+    }
+
+    private func applyAutoFocusIfReady() {
+        guard wantsAutoFocus, didCompleteTransition else { return }
+        wantsAutoFocus = false
+        focused = true
     }
 
     /// `.task(id:)` 的身份：路由关键词/范围 + 路由请求序号。只随程序化路由变化，不随用户输入变化

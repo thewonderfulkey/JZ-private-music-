@@ -217,7 +217,7 @@ struct DownloadRow: View {
                 ? (item.progress.expectedBytes ?? 0)
                 : item.progress.receivedBytes
         }
-        let size = bytes > 0 ? " · " + ByteText.megabytes(bytes) : ""
+        let size = bytes > 0 ? " · " + ByteText.text(bytes) : ""
         if item.origin == .localFile {
             let container = (item.container ?? .unknown).fileExtension.uppercased()
             return "本地 · \(container)" + size

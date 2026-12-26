@@ -93,6 +93,7 @@ public actor StreamEngine: QualityStreamServing {
 
         // 5) 跨平台补源：必须过身份闸，不过闸不用（§4.6 / D-01）
         if let rescue {
+            // 补源搜索只占它的子预算；候选取流/验真仍用总 deadline（搜索结束后还有时间验证）。
             let rescueDeadline = Deadline.after(TimeBudget.crossPlatformRescue).capped(by: deadline)
             let targets = await rescue.rescueTargets(for: target.seed, before: rescueDeadline)
             for alternate in targets {
@@ -100,7 +101,7 @@ public actor StreamEngine: QualityStreamServing {
                     $0.capabilities.platforms.contains(alternate.seed.platform)
                 }
                 if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
-                                                     quality: quality, before: rescueDeadline,
+                                                     quality: quality, before: deadline,
                                                      intent: intent) {
                     return resolved(audio, target: target, cacheAfterResolve: cacheAfterResolve)
                 }
@@ -135,12 +136,19 @@ public actor StreamEngine: QualityStreamServing {
                                                quality: quality, before: deadline)
         guard !candidates.isEmpty else { return nil }
 
-        // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会
+        // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会。
+        // 正常口径只验前 3 条；前 3 条全部验真失败时兜底延长到剩余候选（确保第 4 条及以后能被验证）。
         let limit = min(candidates.count, StreamPolicies.maxSameSongSwitches)
-        let verified = await verify(Array(candidates.prefix(limit)), target: target,
-                                    before: deadline)
-        guard !verified.isEmpty else { return nil }
-        return QualityPicker.best(verified, want: quality)
+        let first = Array(candidates.prefix(limit))
+        let verified = await verify(first, target: target, before: deadline)
+        if !verified.isEmpty {
+            return QualityPicker.best(verified, want: quality)
+        }
+        let rest = Array(candidates.dropFirst(limit))
+        guard !rest.isEmpty else { return nil }
+        let fallback = await verify(rest, target: target, before: deadline)
+        guard !fallback.isEmpty else { return nil }
+        return QualityPicker.best(fallback, want: quality)
     }
 
     private func gatherCandidates(_ target: PlaybackTarget,
@@ -210,30 +218,43 @@ public actor StreamEngine: QualityStreamServing {
         headers["Range"] = "bytes=0-\(StreamPolicies.sniffHeadBytes - 1)"
         if let referer = candidate.referer { headers["Referer"] = referer }
         let request = HTTPRequest(method: .get, url: candidate.url, headers: headers)
-        do {
-            let response = try await transport.send(request, before: deadline)
-            guard response.isSuccess else { return nil }
-            let head = [UInt8](response.body.prefix(StreamPolicies.sniffHeadBytes))
-            if StreamVerifier.looksLikeMarkup(head: head) { return nil }
-            guard let facts = StreamVerifier.facts(status: response.status,
-                                                   headers: response.headers, head: head,
-                                                   method: .rangeSniff,
-                                                   declaredDuration: expectedDuration) else {
-                return nil
+        let transport = self.transport
+        // 瞬态失败（408/5xx/offline/timeout/URLSession 瞬态）在嗅探 deadline 内自动重试一次；
+        // 403/429/cancelled 永不重试；每次尝试按 TimeBudget.streamSniffAttempt 封顶。
+        let outcome: Result<ResolvedAudio?, AppFailure> = await RetryRunner.run(
+            before: deadline,
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamSniffAttempt)
+        ) { attemptDeadline in
+            do {
+                let response = try await transport.send(request, before: attemptDeadline)
+                guard response.isSuccess else { return .failure(.httpStatus(response.status)) }
+                let head = [UInt8](response.body.prefix(StreamPolicies.sniffHeadBytes))
+                if StreamVerifier.looksLikeMarkup(head: head) { return .success(nil) }
+                guard let facts = StreamVerifier.facts(status: response.status,
+                                                       headers: response.headers, head: head,
+                                                       method: .rangeSniff,
+                                                       declaredDuration: expectedDuration) else {
+                    return .success(nil)
+                }
+                switch StreamVerifier.admit(candidate, facts: facts,
+                                            expectedDuration: expectedDuration) {
+                case .admitted(let admitted):
+                    var requestHeaders = candidate.headers
+                    if let referer = candidate.referer { requestHeaders["Referer"] = referer }
+                    return .success(ResolvedAudio(url: candidate.url, backend: candidate.backend,
+                                                  facts: admitted, identity: .same(.exactTitle),
+                                                  origin: .network, headers: requestHeaders))
+                case .rejected:
+                    return .success(nil)
+                }
+            } catch let failure as AppFailure {
+                return .failure(failure)
+            } catch {
+                return .failure(.unknown("stream-sniff-transport"))
             }
-            switch StreamVerifier.admit(candidate, facts: facts, expectedDuration: expectedDuration) {
-            case .admitted(let admitted):
-                var requestHeaders = candidate.headers
-                if let referer = candidate.referer { requestHeaders["Referer"] = referer }
-                return ResolvedAudio(url: candidate.url, backend: candidate.backend,
-                                     facts: admitted, identity: .same(.exactTitle),
-                                     origin: .network, headers: requestHeaders)
-            case .rejected:
-                return nil
-            }
-        } catch {
-            return nil
         }
+        if case .success(let audio) = outcome { return audio }
+        return nil
     }
 
     // MARK: - 本地/缓存的事实

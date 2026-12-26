@@ -3,36 +3,27 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页头部：96 渐变头图（我的下载 / 摘要 / 播放全部·随机）+ 保存位置路径行 +
-/// 紧凑歌手筛选入口（M8-10 T12：取代横滑长胶囊；点开为可搜索弹层 `DownloadArtistPickerSheet`）。
+/// 下载页头部：96 渐变头图（我的下载 / 摘要 / 播放全部·随机）。
+/// - 搜索框已能按歌名 / 歌手 / 专辑筛选，故不再放按歌手筛选入口（2026-12-26 老板口径）；
+/// - 保存位置只在设置页展示，下载页不显示路径行（同上）。
 /// 作为 List 首行随列表一起滚走；大标题「下载」由系统 `.navigationTitle` 承担并自动折叠。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
     private let onPlayAll: () -> Void
     private let onShuffle: () -> Void
-    private let onSaveLocation: () -> Void
-    private let onArtistFilter: () -> Void
 
     init(model: DownloadModel,
          onPlayAll: @escaping () -> Void,
-         onShuffle: @escaping () -> Void,
-         onSaveLocation: @escaping () -> Void,
-         onArtistFilter: @escaping () -> Void) {
+         onShuffle: @escaping () -> Void) {
         self.model = model
         self.onPlayAll = onPlayAll
         self.onShuffle = onShuffle
-        self.onSaveLocation = onSaveLocation
-        self.onArtistFilter = onArtistFilter
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            banner
-            locationRow
-            artistBar
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.m)
+        banner
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.m)
     }
 
     private var banner: some View {
@@ -87,7 +78,7 @@ struct DownloadHeader: View {
                 Text("·")
                     .accessibilityHidden(true)
             }
-            Text(ByteText.megabytes(model.completedBytes))
+            Text(ByteText.text(model.completedBytes))
                 .accessibilityIdentifier("downloads.size")
         }
         .font(Typography.caption)
@@ -98,113 +89,6 @@ struct DownloadHeader: View {
 
     private var durationText: String {
         DownloadListQuery.durationText(model.completedSeconds)
-    }
-
-    /// 路径一行：保存位置入口 + 面包屑 + 子目录摘要（旧版同款）。
-    private var locationRow: some View {
-        HStack(spacing: Spacing.xs) {
-            Button(action: onSaveLocation) {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: "folder")
-                    Text("保存位置")
-                    Image(systemName: "chevron.right")
-                }
-                .font(Typography.micro)
-                .foregroundStyle(Palette.secondaryText)
-            }
-            .buttonStyle(.jzPress)
-            .accessibilityIdentifier("downloads.saveLocation")
-            .accessibilityLabel("保存位置")
-
-            // G-4：路径只显示一条 breadcrumb（独立可读元素，保留既有 `downloads.path` 标识）；
-            // 点它左边的「保存位置」按钮打开设置/保存位置弹层。
-            Text(DownloadBreadcrumb.text(for: model.saveLocation))
-                .font(Typography.micro)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                .layoutPriority(1)
-                .accessibilityIdentifier("downloads.path")
-
-            Text("·")
-                .font(Typography.micro)
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityHidden(true)
-
-            Text(DownloadPolicies.foldersSummary)
-                .font(Typography.micro)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-
-            Spacer(minLength: 0)
-        }
-    }
-
-    /// 歌手筛选入口（M8-10 T12）：不再横滑前 12 位长胶囊、不再把「全部歌手」放到末尾；
-    /// 只保留一个紧凑入口（当前「全部歌手」或已选歌手 + 曲数）→ 打开可搜索的筛选弹层。
-    private var artistBar: some View {
-        HStack(spacing: Spacing.s) {
-            Button(action: onArtistFilter) {
-                HStack(spacing: Spacing.s) {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.accent)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("歌手")
-                            .font(Typography.micro)
-                            .foregroundStyle(Palette.secondaryText)
-                        Text(model.selectedArtist ?? "全部歌手")
-                            .font(Typography.caption.weight(.semibold))
-                            .foregroundStyle(Palette.primaryText)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: Spacing.s)
-                    Text("\(selectedArtistCount) 首")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .monospacedDigit()
-                    Image(systemName: "chevron.down")
-                        .font(Typography.caption)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: 44)
-                .background(Palette.surface)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.row))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Radius.row)
-                        .strokeBorder(Palette.primaryText.opacity(0.10), lineWidth: 0.5)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.jzPress)
-            .accessibilityLabel("筛选歌手，当前\(model.selectedArtist ?? "全部歌手")，\(selectedArtistCount) 首")
-            .accessibilityHint("打开后可搜索歌手名字")
-            .accessibilityIdentifier("downloads.artistFilter")
-
-            if model.selectedArtist != nil {
-                Button {
-                    model.selectedArtist = nil
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.secondaryText)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.jzPress)
-                .accessibilityLabel("清除歌手筛选")
-                .accessibilityIdentifier("downloads.artistClear")
-            }
-        }
-    }
-
-    private var selectedArtistCount: Int {
-        guard let selected = model.selectedArtist else { return model.items.count }
-        return DownloadListQuery.artistCounts(model.items)[selected] ?? 0
     }
 }
 

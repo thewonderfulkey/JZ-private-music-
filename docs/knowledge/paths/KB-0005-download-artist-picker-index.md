@@ -39,6 +39,13 @@
 - Core 单测 `testArtistFilterIndexMatchesLegacyFilterAndSortsByCount`（对多种查询：索引过滤 == 名字列过滤，且按曲数排序）、`testFilterArtistsUsesFuzzyNameEngine`。
 - UI `DownloadsUITests.testArtistFilterOpensSearchablePickerAndAppliesArtist`（beat → The Beatles → 选中 → 清除）。
 
+## 追加/变更（2026-12-26，M8-12 T15：入口已删除）
+
+- 老板 2026-12-26 反馈：下载页搜索框已能按歌名/歌手/专辑筛选，**按歌手筛选按钮直接删掉**。
+- 现状：`DownloadArtistPickerSheet.swift` 已删除；`DownloadHeader` 去掉 `artistBar/onArtistFilter`；`DownloadsScreen` 去掉 `showsArtistPicker`/sheet；`DownloadModel` 去掉 `selectedArtist`/`artists`（`visibleItems` 传 `artist: nil`，搜索框承担筛选）。设置页保存位置等其它入口不受影响。
+- 保留：`DownloadListQuery.artistFilterIndex/filterArtistIndex/filterArtists` 仍留在 Core（无入口调用，Core 单测 `testArtistFilterIndexMatchesLegacyFilterAndSortsByCount` 仍绿），不是第二真值源；若未来恢复歌手筛选入口，仍须走这套预归一化索引。
+- 闸更新：G36 R11 改为**禁止**下载页恢复 `downloads.artistFilter`/`artistClear`/`DownloadArtistPickerSheet` 文件或引用，同时要求保留搜索框 `downloads.search`；UI 用例改为 `testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent`（beat → Yesterday，不出现周杰伦；旧入口不存在）。
+
 ## 检索提示（下次遇到什么先看这张）
 
 - “下载歌手筛选卡 / 输入延迟 / 每次按键重算 / 弹层样式丑 / 行点击有扩散亮带 / 筛选行不是普通按压”

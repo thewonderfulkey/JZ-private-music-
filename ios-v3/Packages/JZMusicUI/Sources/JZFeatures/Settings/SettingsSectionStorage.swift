@@ -158,7 +158,7 @@ struct SettingsPlaybackCacheSection: View {
             SettingsDivider()
             SettingsRow {
                 HStack(spacing: Spacing.s) {
-                    Text("已缓存 \(model.playbackCacheUsage.count) 首 · \(ByteText.megabytes(model.playbackCacheUsage.bytes))")
+                    Text("已缓存 \(model.playbackCacheUsage.count) 首 · \(ByteText.text(model.playbackCacheUsage.bytes))")
                         .font(Typography.body)
                         .foregroundStyle(Palette.primaryText)
                         .monospacedDigit()

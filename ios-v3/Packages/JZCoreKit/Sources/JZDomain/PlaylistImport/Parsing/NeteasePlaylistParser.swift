@@ -8,6 +8,8 @@ public struct NeteasePlaylistPage: Equatable, Sendable {
     public let creator: String
     public let coverURL: String?
     public let reportedTotal: Int?
+    /// 接口 `playCount`（缺失/负数 → 0；发现页歌单详情展示用）。
+    public let playCount: Int
     /// 歌单顺序 id（已去重/去 0，最多 `ImportPolicies.maxSongs` 个）。
     public let trackIDs: [String]
     /// 原始有效 `trackIds` 数（用于判断是否超过 1000 截断）。
@@ -22,7 +24,8 @@ public struct NeteasePlaylistPage: Equatable, Sendable {
 /// - 详情 `tracks` 可能被服务端截断；`trackIds` 是全量顺序来源；
 /// - 缺的 id 由适配器按 `ImportPolicies.neteaseSongBatch`（200）批量请求 `api/song/detail`；
 /// - `merge` 按 `trackIds` 顺序合并，`trackIds` 里取不到的 id 跳过；
-/// - `tracks` 与补歌 `songs` 两套字段：`ar/al/dt` 与 `artists/album/duration`（毫秒）都认。
+/// - `tracks` 与补歌 `songs` 两套字段：`ar/al/dt` 与 `artists/album/duration`（毫秒）都认；
+/// - `playCount` 读取接口原值（缺失/负数 → 0），供发现页歌单详情展示。
 public enum NeteasePlaylistParser {
     // MARK: 详情页
 
@@ -61,6 +64,7 @@ public enum NeteasePlaylistParser {
                 creator: DiscoverText.clean(creator ?? ""),
                 coverURL: ImagePolicy.upgradedURLString(DiscoverJSON.text(payload["coverImgUrl"])),
                 reportedTotal: DiscoverJSON.number(payload["trackCount"]),
+                playCount: max(0, DiscoverJSON.number(payload["playCount"]) ?? 0),
                 trackIDs: Array(rawIDs.prefix(ImportPolicies.maxSongs)),
                 trackIDCount: rawIDs.count,
                 songs: Array(primary.prefix(ImportPolicies.maxSongs))))

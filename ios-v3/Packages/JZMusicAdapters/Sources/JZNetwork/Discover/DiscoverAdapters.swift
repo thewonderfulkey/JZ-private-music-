@@ -19,23 +19,30 @@ enum DiscoverHTTP {
 
 /// 发现页适配器共用执行器：URL → GET → `HTTPTransport` + `Deadline` → 非 2xx 映射 `.httpStatus`；
 /// transport 抛出的 `AppFailure` 原样透传；2xx 交解析器（解析器返回 `Result<_, AppFailure>`）。
+/// 瞬态失败在总 deadline 内自动重试一次（共享 `RetryRunner`；408/5xx/offline/timeout/decodeFailed，
+/// 403/429/cancelled 永不重试）；每次尝试按 `TimeBudget.discoverAttempt` 封顶，首尝试不吃掉整个总预算。
 /// `before` 可由调用方传入共享 deadline（如网易 v3→v1 回退共用 20s）；nil 时按 `TimeBudget.discoverRequest`。
 enum DiscoverAdapterRunner {
-    static func fetch<T>(_ url: URL?, headers: [String: String],
-                         transport: any HTTPTransport, label: String,
-                         before deadline: Deadline? = nil,
-                         parse: (Data) -> Result<T, AppFailure>) async -> Result<T, AppFailure> {
+    static func fetch<T: Sendable>(_ url: URL?, headers: [String: String],
+                                   transport: any HTTPTransport, label: String,
+                                   before deadline: Deadline? = nil,
+                                   parse: @Sendable (Data) -> Result<T, AppFailure>) async -> Result<T, AppFailure> {
         guard let url else { return .failure(.unknown("\(label)-url")) }
         let request = HTTPRequest(method: .get, url: url, headers: headers)
         let effectiveDeadline = deadline ?? Deadline.after(TimeBudget.discoverRequest)
-        do {
-            let response = try await transport.send(request, before: effectiveDeadline)
-            guard response.isSuccess else { return .failure(.httpStatus(response.status)) }
-            return parse(response.body)
-        } catch let failure as AppFailure {
-            return .failure(failure)
-        } catch {
-            return .failure(.unknown("\(label)-transport"))
+        return await RetryRunner.run(
+            before: effectiveDeadline,
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt)
+        ) { attemptDeadline in
+            do {
+                let response = try await transport.send(request, before: attemptDeadline)
+                guard response.isSuccess else { return .failure(.httpStatus(response.status)) }
+                return parse(response.body)
+            } catch let failure as AppFailure {
+                return .failure(failure)
+            } catch {
+                return .failure(.unknown("\(label)-transport"))
+            }
         }
     }
 }

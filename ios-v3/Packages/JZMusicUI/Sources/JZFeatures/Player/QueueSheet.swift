@@ -18,12 +18,27 @@ struct QueueSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            if showsUpcoming {
-                upcomingSection
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                header
+                if showsUpcoming {
+                    upcomingSection
+                }
+                queueList
             }
-            queueList
+            // 打开播放列表时把当前曲滚到可视区中间（等弹层转场结束再滚，避免和弹层动画抢布局）。
+            .jzOnTransitionCompleted {
+                scrollToCurrent(proxy: proxy)
+            }
+        }
+    }
+
+    private func scrollToCurrent(proxy: ScrollViewProxy) {
+        let index = model.currentIndex
+        guard model.queue.indices.contains(index) else { return }
+        Task { @MainActor in
+            await Task.yield()
+            proxy.scrollTo(index, anchor: .center)
         }
     }
 

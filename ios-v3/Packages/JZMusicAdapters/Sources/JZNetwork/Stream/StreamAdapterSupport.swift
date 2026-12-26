@@ -11,15 +11,26 @@ enum StreamAdapterSupport {
     // MARK: - 网络
 
     /// 发请求；失败或非 2xx → nil（本腿本轮无候选，不向上抛是 candidates 的签名决定的）。
+    /// 瞬态失败在腿 deadline 内自动重试一次（共享 `RetryRunner`）；403/429/cancelled 永不重试。
     static func send(_ request: HTTPRequest, before deadline: Deadline,
                      transport: any HTTPTransport) async -> HTTPResponse? {
-        do {
-            let response = try await transport.send(request, before: deadline)
-            return response.isSuccess ? response : nil
-        } catch {
-            // 超时/断网/取消：本腿无候选，引擎会继续看其它腿的返回。
-            return nil
+        let outcome: Result<HTTPResponse, AppFailure> = await RetryRunner.run(
+            before: deadline,
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt)
+        ) { attemptDeadline in
+            do {
+                let response = try await transport.send(request, before: attemptDeadline)
+                return response.isSuccess ? .success(response)
+                    : .failure(.httpStatus(response.status))
+            } catch let failure as AppFailure {
+                // 超时/断网/取消：本腿无候选，引擎会继续看其它腿的返回。
+                return .failure(failure)
+            } catch {
+                return .failure(.unknown("stream-adapter-transport"))
+            }
         }
+        if case .success(let response) = outcome { return response }
+        return nil
     }
 
     /// 通用流程：请求成功才解析；失败 → 空数组。

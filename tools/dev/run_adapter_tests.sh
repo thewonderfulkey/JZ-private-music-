@@ -29,8 +29,8 @@ mkdir -p "$TMP/JZCoreKit/Sources" "$TMP/JZMusicAdapters/Sources/JZNetwork" \
 cp "$ROOT/ios-v3/Packages/JZCoreKit/Package.swift" "$TMP/JZCoreKit/Package.swift"
 cp -R "$ROOT/ios-v3/Packages/JZCoreKit/Sources/." "$TMP/JZCoreKit/Sources/"
 cp -R "$ROOT/ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/." "$TMP/JZMusicAdapters/Sources/JZNetwork/"
-cp "$ROOT/ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/PlaylistImportAdaptersTests.swift" \
-   "$TMP/JZMusicAdapters/Tests/JZNetworkTests/PlaylistImportAdaptersTests.swift"
+cp "$ROOT"/ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/*.swift \
+   "$TMP/JZMusicAdapters/Tests/JZNetworkTests/"
 
 # 生成包必须声明 macOS 平台：JZCoreKit 要求 .macOS(.v14)，否则 macOS 宿主会以默认 10.13
 # 与依赖平台冲突而直接失败（CI md 实跑暴露；WSL 是 Linux，不受影响）。
@@ -65,7 +65,7 @@ SWIFT
 LOG="${ROOT}/build/adapter-tests.log"
 mkdir -p "${ROOT}/build"
 set +e
-( cd "$TMP/JZMusicAdapters" && swift test --filter PlaylistImportAdaptersTests ) >"$LOG" 2>&1
+( cd "$TMP/JZMusicAdapters" && swift test ) >"$LOG" 2>&1
 EXIT=$?
 set -e
 if [ "$EXIT" -ne 0 ]; then
@@ -84,7 +84,10 @@ if grep -q "skipped" "$LOG"; then
     printf '✘ 适配器测试出现 skipped；日志 %s\n' "$LOG"
     exit 1
 fi
-EXECUTED=$(grep -Eo "Executed [0-9]+ tests, with 0 failures" "$LOG" | tail -1 | grep -Eo "[0-9]+" | head -1)
+EXECUTED_SUMMARY=$(grep -Eo "Executed [0-9]+ tests, with 0 failures" "$LOG" | tail -1 | grep -Eo "[0-9]+" | head -1)
+PASSED_CASES=$(grep -cE "Test Case '.*' passed" "$LOG" || true)
+EXECUTED=${EXECUTED_SUMMARY:-0}
+if [ "${PASSED_CASES:-0}" -gt "${EXECUTED:-0}" ]; then EXECUTED=$PASSED_CASES; fi
 MIN="${MIN_ADAPTER_TESTS:-14}"
 if [ "${EXECUTED:-0}" -lt "$MIN" ]; then
     printf '✘ 只执行了 %s 条适配器测试，低于基线 %s；日志 %s\n' "${EXECUTED:-0}" "$MIN" "$LOG"

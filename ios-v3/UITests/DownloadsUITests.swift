@@ -22,6 +22,12 @@ final class DownloadsUITests: XCTestCase {
         let size = element("downloads.size")
         XCTAssertTrue(size.waitForExistence(timeout: 5), "下载页没有体积")
         XCTAssertFalse(size.label.isEmpty, "体积文本为空")
+        // M8-12：体积按最大适用单位换算（不再是固定的「xxxx MB」）。
+        XCTAssertTrue(waitUntil(timeout: 5) {
+            let label = size.label
+            return label.range(of: "^[0-9]+(\\.[0-9]+)? (B|KB|MB|GB|TB)$",
+                               options: .regularExpression) != nil
+        }, "体积文案不是最大适用单位格式：\(size.label)")
         XCTAssertTrue(element("downloads.row").waitForExistence(timeout: 10), "下载页没有行")
 
         let groups = [("downloads.group.active", "进行中"),
@@ -45,35 +51,29 @@ final class DownloadsUITests: XCTestCase {
                       "点定位后下载歌曲行消失")
     }
 
-    // MARK: - M8-10 T12：歌手筛选入口 + 可搜索弹层
+    // MARK: - M8-12（2026-12-26）：搜索框替代歌手筛选；旧入口（歌手筛选/保存位置/左侧导入）必须消失
 
-    func testArtistFilterOpensSearchablePickerAndAppliesArtist() {
+    func testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent() {
         openDownloads()
-        let filter = app.buttons["downloads.artistFilter"]
-        XCTAssertTrue(filter.waitForExistence(timeout: 10), "下载页没有歌手筛选入口")
-        filter.tap()
-        XCTAssertTrue(element("downloads.artistPicker").waitForExistence(timeout: 10),
-                      "点歌手筛选入口没有打开弹层")
-        XCTAssertTrue(app.buttons["downloads.artist.all"].waitForExistence(timeout: 8),
-                      "弹层里「全部歌手」没有置顶显示")
-        let search = app.textFields["downloads.artistPicker.search"]
-        XCTAssertTrue(search.waitForExistence(timeout: 8), "歌手弹层没有搜索框")
+        XCTAssertFalse(app.buttons["downloads.artistFilter"].exists,
+                       "下载页不应再有按歌手筛选按钮（搜索框替代）")
+        XCTAssertFalse(app.buttons["downloads.importEntry"].exists,
+                       "下载页不应再有左侧导入按钮（改走三点菜单）")
+        XCTAssertFalse(element("downloads.saveLocation").exists,
+                       "下载页不应再显示保存位置（只在设置页保留）")
+        XCTAssertFalse(element("downloads.path").exists,
+                       "下载页不应再显示保存路径")
+        let search = app.textFields["downloads.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "下载页没有搜索框")
         search.tap()
         search.typeText("beat")
-        let beatles = app.buttons["downloads.artist.The Beatles"]
-        XCTAssertTrue(beatles.waitForExistence(timeout: 8), "搜索 beat 没有筛出 The Beatles")
-        XCTAssertFalse(app.buttons["downloads.artist.周杰伦"].exists,
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.row("downloads.row", containing: "Yesterday").exists
+        }, "搜索 beat 没有筛出 The Beatles 的 Yesterday")
+        XCTAssertFalse(row("downloads.row", containing: "周杰伦").exists,
                        "搜索 beat 不应残留周杰伦")
-        beatles.tap()
-        XCTAssertTrue(waitUntil(timeout: 8) {
-            self.app.buttons["downloads.artistFilter"].label.contains("The Beatles")
-        }, "选中 The Beatles 后筛选入口没有更新")
-        let clear = app.buttons["downloads.artistClear"]
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "选中歌手后没有清除筛选按钮")
-        clear.tap()
-        XCTAssertTrue(waitUntil(timeout: 8) {
-            self.app.buttons["downloads.artistFilter"].label.contains("全部歌手")
-        }, "清除后筛选入口没有恢复全部歌手")
+        XCTAssertFalse(element("downloads.search.empty").exists,
+                       "搜索 beat 不应显示空态")
     }
 
     // MARK: - 系统大标题「下载」+ 96 渐变头图「我的下载」+ 摘要 + 歌手胶囊
@@ -109,13 +109,20 @@ final class DownloadsUITests: XCTestCase {
                       "关闭导入弹层后没有回到空态")
     }
 
-    // MARK: - G-3：非空态可见导入入口 → ImportSheet
+    // MARK: - G-3：非空态导入入口 = 三点菜单（左侧导入按钮/存储自检/补全进度已移除）
 
-    func testImportEntryOpensImportSheetFromNonEmptyDownloads() {
+    func testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent() {
         openDownloads()
-        let entry = app.buttons["downloads.importEntry"]
-        XCTAssertTrue(entry.waitForExistence(timeout: 10), "非空下载页没有可见「导入」入口")
-        entry.tap()
+        let more = app.buttons["downloads.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
+        more.tap()
+        let importItem = app.buttons["downloads.import"]
+        XCTAssertTrue(importItem.waitForExistence(timeout: 8), "三点菜单里没有「导入本地文件」")
+        XCTAssertFalse(element("downloads.storageAudit").exists,
+                       "三点菜单不应再有存储自检")
+        XCTAssertFalse(element("downloads.completion").exists,
+                       "三点菜单不应再有补全进度")
+        importItem.tap()
         XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
                       "点「导入」没有打开导入弹层")
         XCTAssertTrue(app.buttons["import.pickFiles"].waitForExistence(timeout: 5),

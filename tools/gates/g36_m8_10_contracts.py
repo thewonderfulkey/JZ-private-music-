@@ -18,8 +18,9 @@
   R8  浅色米纸底令牌（#F4EFE5）+ 测试钉子
   R9  导入歌单入口移到发现页侧栏；设置移除
   R10 发现标题重设计（衬线标题 + DISCOVER 眉题）+ 搜索入口走统一 openSearch + 搜索页自动聚焦
-  R11 下载歌手筛选：紧凑入口 + 可搜索弹层（复用模糊匹配引擎）
+  R11 下载页入口（M8-12 2026-12-26）：搜索框替代歌手筛选入口；去掉保存位置/左侧导入/存储自检/补全进度
   R12 回归测试必须在（core/domain/UI 关键用例名）
+  R13 M8-12 12 项真机反馈契约（立即开播放页/队列居中/加载无小字/转场后聚焦/分段条/体积单位/网易全量）
 """
 from __future__ import annotations
 
@@ -73,6 +74,18 @@ ROOT_SHELL = f"{FEATURES}/Shell/RootShellView.swift"
 ROOT_MODEL = f"{FEATURES}/Shell/RootViewModel.swift"
 SIDEBAR = f"{FEATURES}/Shell/SidebarOverlay.swift"
 SEARCH_SCREEN = f"{FEATURES}/Search/SearchScreen.swift"
+SEARCH_HEADER = f"{FEATURES}/Search/SearchHeader.swift"
+TRANSITION = f"{JZUI}/TransitionCompletion.swift"
+PLAYER_MODEL = f"{FEATURES}/Player/PlayerModel.swift"
+PROGRESS_PANE = f"{FEATURES}/Player/ProgressPane.swift"
+DOWNLOAD_QUERIES = f"{CORE}/DownloadQueries.swift"
+NETEASE_REMOTE = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistRemote.swift"
+DEMO_S2 = "ios-v3/App/DemoDiscoverS2.swift"
+RETRY_POLICY = f"{CORE}/Policies/RetryPolicies.swift"
+SEARCH_RESCUE = f"{DOMAIN}/Stream/SearchRescue.swift"
+STREAM_ENGINE = f"{DOMAIN}/Stream/StreamEngine.swift"
+SEARCH_ADAPTERS = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Search/SearchAdapters.swift"
+STREAM_SUPPORT = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift"
 
 PORTS = f"{DOMAIN}/Discover/DiscoverPorts.swift"
 REPO = f"{DOMAIN}/Discover/DiscoverRepository.swift"
@@ -103,7 +116,9 @@ TEST_NAMES = (
     "testArtistFilterIndexMatchesLegacyFilterAndSortsByCount",
     "testArtistDirectoryFuzzySearchByAlias",
     "testNeteaseSquareLoadsAllPages",
-    "testArtistFilterOpensSearchablePickerAndAppliesArtist",
+    "testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent",
+    "testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent",
+    "testBannerPlaylistDetailLoadsAllSongs",
     "testSidebarImportEntryOpensImportPlaylistScreen",
     "testReentryClearsPreviousQueryAndAutoFocusesKeyboard",
     "testTapOutsideKeyboardDismissesKeyboard",
@@ -224,7 +239,6 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(SONG_ROW, (r"feedback: \.diffuse",),
            "歌曲行 SongRow 必须显式启用扩散亮带（所有歌曲列表共用它）")
     for rel in (
-        DOWNLOAD_PICKER,
         PLAYER_SHEET,
         f"{FEATURES}/Library/MyPlaylists/MyPlaylistsScreen.swift",
         f"{FEATURES}/Search/SearchSuggestionsOverlay.swift",
@@ -364,19 +378,99 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(ROOT_MODEL, (r"prepareInput\(keyword, scope: scope\)",),
            "程序化搜索仍必须走 prepareInput")
 
-    # R11 下载歌手筛选
-    c.need(DOWNLOAD_HEADER, (r"onArtistFilter",), "下载页头必须使用紧凑歌手筛选入口")
-    c.need_raw(DOWNLOAD_HEADER, (r"downloads\.artistFilter",), "下载歌手筛选入口标识必须保留")
-    c.forbid_raw(DOWNLOAD_HEADER, (r"artistChip", r"headerArtistChips", r"\bartistMenu\b", r"Menu\s*\{"),
-                 "下载页不得回退到长胶囊/末尾全部歌手菜单")
-    c.need(DOWNLOAD_PICKER, (r"DownloadListQuery\.artistFilterIndex",
-                              r"DownloadListQuery\.filterArtistIndex",
-                              r"\.task\(id: model\.revision\)"),
-           "下载歌手弹层必须走预归一化索引（同一 ArtistSearchRules 引擎，输入时不再做 ICU 归一化）")
-    c.need_raw(DOWNLOAD_PICKER, (r"downloads\.artistPicker\.search", r"downloads\.artist\.all"),
-               "歌手弹层必须有搜索框与置顶全部歌手")
-    c.need(DOWNLOADS_SCREEN, (r"DownloadArtistPickerSheet\(model:", r"showsArtistPicker"),
-           "下载页必须能打开歌手筛选弹层")
+    # R11 下载页入口（M8-12 2026-12-26 老板口径：搜索框可替代歌手筛选；去掉保存位置、左侧导入、
+    # 菜单里的存储自检/补全进度；导入只走三点菜单）
+    c.need(DOWNLOAD_HEADER, (r"DownloadSearchRow",), "下载页头必须保留搜索框行")
+    c.need_raw(DOWNLOAD_HEADER, (r"downloads\.search",), "下载页搜索框标识必须保留")
+    c.forbid(DOWNLOAD_HEADER, (r"onArtistFilter", r"\bartistBar\b", r"\blocationRow\b",
+                               r"DownloadBreadcrumb", r"selectedArtist"),
+             "下载页头不得恢复歌手筛选入口或保存位置行")
+    c.forbid_raw(DOWNLOAD_HEADER, (r"downloads\.artistFilter", r"downloads\.artistClear",
+                                   r"downloads\.saveLocation", r"downloads\.path"),
+                 "下载页头不得恢复已移除的入口标识")
+    c.forbid(DOWNLOADS_SCREEN, (r"showsArtistPicker", r"DownloadArtistPickerSheet",
+                                r"showsStorageAudit", r"StorageAuditSheet",
+                                r"showsSaveLocation", r"DownloadSaveLocationSheet",
+                                r"pendingCompletion", r"downloads\.importEntry"),
+             "下载页不得恢复已移除的歌手筛选/存储自检/补全进度/保存位置/左侧导入入口")
+    c.forbid_raw(DOWNLOADS_SCREEN, (r"downloads\.importEntry", r"downloads\.storageAudit",
+                                    r"downloads\.completion",
+                                    r"downloads\.artistFilter", r"downloads\.saveLocation",
+                                    r"downloads\.path"),
+                 "下载页不得恢复已移除的入口标识")
+    c.need_raw(DOWNLOADS_SCREEN, (r"downloads\.more", r"downloads\.import"),
+               "下载页导入入口必须在三点菜单（downloads.more → downloads.import）")
+    if (c.root / DOWNLOAD_PICKER).exists():
+        c.v.append(Violation(path=DOWNLOAD_PICKER, line=1, rule=GATE_ID,
+                             message="DownloadArtistPickerSheet 已删除，不得恢复"))
+
+    # R13 M8-12 真机反馈契约（2026-12-26）
+    # T13 点击下载行立即打开播放页（不再等引擎/落盘副作用，否则亮带结束后用户会再点一次）
+    c.need(PLAYER_MODEL, (r"openPlayer\(\)\s*_ = await starter\.play\(",
+                          r"openPlayer\(\)\s*await starter\.playAll\("),
+           "点行/播放全部必须立即 openPlayer 再 await starter（不得先等起播副作用）")
+    # T14 播放列表打开后当前曲居中
+    c.need(QUEUE, (r"ScrollViewReader", r"jzOnTransitionCompleted", r"scrollTo\([^)]*anchor: \.center\)"),
+           "播放队列必须等转场结束后把当前曲滚到可视区中间")
+    # T16 播放页加载态只留播放键转圈，进度条下不显示解析/加载小字
+    c.forbid(PROGRESS_PANE, (r"resolvingRow", r"resolvingText", r"loadingSource"),
+             "播放页进度条下只允许失败状态行；加载态只由播放键转圈表达")
+    c.forbid_raw(PROGRESS_PANE, (r"player\.resolving",),
+                 "播放页不得保留「正在加载」小字标识")
+    c.forbid(PLAYER_STYLE, (r"loadingSource",), "PlayerCopy 不得保留加载小字文案")
+    # T17 搜索页等 push 转场结束后再聚焦（带兜底）
+    c.need(TRANSITION, (r"JZTransitionCompletionView", r"transitionCoordinator",
+                        r"jzOnTransitionCompleted"),
+           "转场结束回调必须走 JZUI 单源 UIKit transitionCoordinator")
+    c.need(SEARCH_SCREEN, (r"jzOnTransitionCompleted", r"navigationFocusFallbackSeconds"),
+           "搜索页自动聚焦必须等转场结束并有兜底")
+    c.forbid(SEARCH_SCREEN, (r"await Task\.yield\(\)\s*\n\s*focused = true",),
+             "搜索页不得在 push 转场同帧立即聚焦（会卡顿）")
+    # T20 搜索范围四段统一容器 + 朱砂选中段 + 44pt 命中 + 保留每段标识
+    c.need(SEARCH_HEADER, (r"Palette\.accent", r"Palette\.onAccent", r"SearchLayout\.hitTarget"),
+           "搜索范围四段必须统一容器 + 朱砂选中段 + 44pt 命中")
+    c.need_raw(SEARCH_HEADER, (r"accessibilityIdentifier\(\"search\.scope\.\\\(scope\.rawValue\)\"\)",),
+               "搜索范围每段必须保留 search.scope.<raw> 标识")
+    c.forbid_raw(SEARCH_HEADER, (r"accessibilityIdentifier\(\"search\.scope\"\)",),
+                 "搜索范围容器不得挂 search.scope 标识（会退回旧系统分段/盖住每段标识）")
+    # T23 体积文案按最大适用单位换算（ByteText.text 单源）
+    c.need(DOWNLOAD_QUERIES, (r"func text\(_ bytes: Int64\) -> String",),
+           "体积文案必须由 ByteText.text 按 1024 进制最大适用单位换算")
+    c.need_raw(DOWNLOAD_QUERIES, (r'"TB"', r'"GB"', r'"KB"'),
+               "体积文案必须包含 TB/GB/KB/MB/B 单位表")
+    c.forbid(DOWNLOAD_QUERIES, (r"func megabytes\(",), "ByteText 不得保留旧 megabytes 口径")
+    c.need_raw(DOWNLOAD_HEADER, (r"ByteText\.text\(",), "下载页头体积必须用 ByteText.text")
+    # T21 网易歌单详情全量：复用歌单导入的共享取数器（v6→v3 + trackIds 补 song/detail），不再走 v3 截断 parser
+    c.need(NETEASE_REMOTE, (r"enum NeteasePlaylistRemote", r"func fetch\(",
+                             r"neteaseSongDetail", r"NeteasePlaylistParser\.merge"),
+           "网易歌单详情共享取数器必须按 trackIds 补歌并复用 NeteasePlaylistParser.merge")
+    c.need(ADAPTER, (r"NeteasePlaylistRemote\.fetch\(",),
+           "发现页网易歌单详情必须复用 NeteasePlaylistRemote（不得另写第二套取数）")
+    c.forbid(ADAPTER, (r"NeteaseDiscoverParser\.parsePlaylistDetail",),
+             "发现页网易歌单详情不得回退到只读 tracks 的旧 parser")
+    c.need(REPO, (r"DiscoverLimits\.neteasePlaylistDetailSongs",),
+           "发现页仓库网易歌单详情 limit 必须用 neteasePlaylistDetailSongs")
+    c.need(PORTS, (r"neteasePlaylistDetailSongs\s*=\s*ImportPolicies\.maxSongs",),
+           "网易歌单详情上限必须复用 ImportPolicies.maxSongs（1000），酷我仍 100")
+    c.need(DEMO_S2, (r"neteaseDetailLoadedCount\s*=\s*120",),
+           "Demo 网易歌单详情夹具必须 120/120（验证全量载入）")
+    # T18/T19 唯一共享瞬态重试引擎（只重试瞬态、最多 1 次、403/429/cancelled 永不重试）
+    c.need(RETRY_POLICY, (r"enum RetryPolicies", r"maxAutomaticRetries = 1", r"enum RetryRunner",
+                          r"func isRetryable", r"case \.offline, \.timeout, \.decodeFailed",
+                          r"httpStatus"),
+           "瞬态重试必须走唯一共享 RetryPolicies/RetryRunner（只重试瞬态、最多 1 次）")
+    c.forbid(RETRY_POLICY, (r"maxAutomaticRetries = [2-9]",), "自动重试不得超过 1 次")
+    c.need(SEARCH_RESCUE, (r"outcome\.alternates", r"recordHistory: false", r"rescueTargets"),
+           "跨平台补源必须合并 songs + alternates 且不写搜索历史")
+    c.forbid(SEARCH_RESCUE, (r"recordHistory: true",), "自动补源不得写搜索历史")
+    c.need(STREAM_ENGINE, (r"RetryRunner\.run", r"dropFirst\(limit\)", r"verify\(rest"),
+           "取流验真必须瞬态重试 1 次，且前 3 条全失败后兜底验剩余候选")
+    c.need(KUWO_ADAPTER, (r"RetryRunner\.run", r"TimeBudget\.discoverAttempt"),
+           "发现页请求必须走共享 RetryRunner（10s 首尝试 + 总 20s 内重试 1 次）")
+    c.need(SEARCH_ADAPTERS, (r"RetryRunner\.run", r"TimeBudget\.searchAttempt"),
+           "搜索请求必须走共享 RetryRunner（单次 4s + 总 8s 内重试 1 次）")
+    c.need(STREAM_SUPPORT, (r"RetryRunner\.run", r"TimeBudget\.streamAdapterAttempt"),
+           "取流腿请求必须走共享 RetryRunner（单次 1.5s + 总 3s 内重试 1 次）")
 
     # R12 回归测试
     c.test_names_present(TEST_NAMES)

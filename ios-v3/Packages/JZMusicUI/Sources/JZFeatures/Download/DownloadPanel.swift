@@ -262,7 +262,7 @@ public struct DownloadPanel: View {
 
     private func completedDetail(_ item: DownloadItem) -> String {
         let quality = (item.actualQuality ?? item.requestedQuality).displayName
-        return "\(quality) · \(ByteText.megabytes(item.progress.receivedBytes))"
+        return "\(quality) · \(ByteText.text(item.progress.receivedBytes))"
     }
 }
 

@@ -13,21 +13,48 @@ public struct SearchRescue: CrossPlatformRescuing {
     }
 
     public func rescueTargets(for seed: TrackSeed, before deadline: Deadline) async -> [PlaybackTarget] {
+        guard deadline.remaining > .zero else { return [] }
         let keyword = seed.artists.first.map { "\(seed.title) \($0)" } ?? seed.title
         let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
         // 自动补搜不是用户搜索：不写搜索历史（S2 E7；S1 真机发现播放后历史里多出「如愿 王菲」）。
         let request = SearchRequest(text: trimmed, scope: .all, page: 1, limit: limit,
                                     recordHistory: false)
-        let outcome = await search.search(request)
+        guard let outcome = await outcome(for: request, before: deadline) else { return [] }
         let expected = seed.recordingRef
+        // SearchMerge 会把同歌其它平台版本折叠进 alternates：合并 songs + alternates，
+        // 否则保留行是 seed 平台时（如酷我《花海》）补源候选为 0。
+        let alternates = outcome.alternates.keys.sorted { $0.key < $1.key }
+            .flatMap { outcome.alternates[$0] ?? [] }
+        var seen = Set<String>()
         var out: [PlaybackTarget] = []
-        for song in outcome.songs where song.platform != seed.platform {
+        for song in outcome.songs + alternates where song.platform != seed.platform {
+            guard seen.insert(song.id.key).inserted else { continue }
             let verdict = IdentityEngine.verdict(expected, song.recordingRef,
                                                  tolerance: DurationTolerance.crossPlatformRescue)
             guard verdict.isSame else { continue }
             out.append(PlaybackTarget(display: song))
         }
         return out
+    }
+
+    /// 补源搜索是自动行为：受传入 deadline 约束；到点返回 nil 并取消在途搜索。
+    private func outcome(for request: SearchRequest,
+                         before deadline: Deadline) async -> SearchOutcome? {
+        let search = self.search
+        return await withTaskGroup(of: SearchOutcome?.self) { group in
+            group.addTask { await search.search(request) }
+            group.addTask {
+                do {
+                    try await ContinuousClock().sleep(until: deadline.instant)
+                } catch {
+                    return nil
+                }
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
     }
 }

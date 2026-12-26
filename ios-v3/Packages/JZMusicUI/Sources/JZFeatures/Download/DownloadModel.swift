@@ -50,7 +50,6 @@ public final class DownloadModel {
     public private(set) var revision = 0
 
     public var query = ""
-    public var selectedArtist: String?
     public var isEditing = false
     public var selection: Set<String> = []
     public var alert: DownloadAlert?
@@ -257,17 +256,13 @@ public final class DownloadModel {
     // MARK: - 列表查询
 
     public var visibleItems: [DownloadItem] {
-        DownloadListQuery.visible(items, keyword: query, artist: selectedArtist)
+        DownloadListQuery.visible(items, keyword: query, artist: nil)
     }
 
     public var sections: [DownloadListSection] {
         DownloadListQuery.groups(visibleItems).map {
             DownloadListSection(group: $0.group, items: $0.items)
         }
-    }
-
-    public var artists: [String] {
-        DownloadListQuery.artists(items)
     }
 
     /// 播放全部 / 随机 / 点行播放的范围：只看当前筛选里的已完成且文件在的。

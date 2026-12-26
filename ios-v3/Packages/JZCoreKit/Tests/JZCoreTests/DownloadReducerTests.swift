@@ -314,8 +314,12 @@ final class DownloadQueriesTests: XCTestCase {
     }
 
     func testByteTextUsesPolicyScale() {
-        XCTAssertEqual(ByteText.megabytes(1_048_576), "1.0 MB")
-        XCTAssertEqual(ByteText.megabytes(15_728_640), "15 MB")
-        XCTAssertEqual(ByteText.megabytes(0), "0.0 MB")
+        XCTAssertEqual(ByteText.text(1_048_576), "1.0 MB")
+        XCTAssertEqual(ByteText.text(15_728_640), "15 MB")
+        XCTAssertEqual(ByteText.text(0), "0 B")
+        XCTAssertEqual(ByteText.text(1_500 * DownloadPolicies.bytesPerMegabyte), "1.5 GB")
+        XCTAssertEqual(ByteText.text(25_823 * DownloadPolicies.bytesPerMegabyte), "25 GB")
+        XCTAssertEqual(ByteText.text(DownloadPolicies.bytesPerKilobyte), "1.0 KB")
+        XCTAssertEqual(ByteText.text(DownloadPolicies.bytesPerTerabyte), "1.0 TB")
     }
 }

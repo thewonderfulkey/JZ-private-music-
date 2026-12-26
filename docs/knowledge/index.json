@@ -181,12 +181,16 @@
         "DownloadArtistPickerSheet",
         "样式丑",
         "medium",
-        "行点击"
+        "行点击",
+        "下载页删除歌手筛选",
+        "DownloadsUITests",
+        "downloads.search",
+        "T15"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0005-download-artist-picker-index.md",
       "created": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "links": [
         "commit:85f76164",
         "commit:dd0d5046",
@@ -876,6 +880,147 @@
         "evidence:evidence/v3-M8-11/ci/ui-targeted-final-*",
         "evidence:evidence/v3-M8-11/device/final/t5-more-artist2.png",
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerArtistSheet.swift"
+      ]
+    },
+    {
+      "id": "KB-0023",
+      "title": "网易歌单详情 tracks 默认只回 10 首：导入与发现必须共用 trackIds + song/detail 补歌取数器",
+      "type": "bug",
+      "areas": [
+        "发现",
+        "歌单详情",
+        "网易",
+        "导入",
+        "一套引擎"
+      ],
+      "keywords": [
+        "BANNER",
+        "歌单",
+        "显示不全",
+        "已载入 10 首",
+        "共 20 首",
+        "已载入 100 首",
+        "共 120 首",
+        "网易歌单详情",
+        "playlist/detail",
+        "tracks 只有 10 首",
+        "trackIds",
+        "song/detail",
+        "补歌",
+        "NeteasePlaylistRemote",
+        "NeteasePlaylistParser",
+        "merge",
+        "playCount",
+        "详情截断"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0023-netease-playlist-detail-trackids.md",
+      "created": "2026-12-26",
+      "updated": "2026-12-26",
+      "links": [
+        "gate:G36",
+        "doc:docs/dev/v3-M8-12-plan.md",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/PlaylistImport/NeteasePlaylistRemote.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift",
+        "evidence:evidence/v3-M8-12"
+      ]
+    },
+    {
+      "id": "KB-0024",
+      "title": "跨平台补源忽略 alternates、只验真前 3 候选、适配层无瞬态重试 → 偶发加载不出来 / 加载更多无响应",
+      "type": "bug",
+      "areas": [
+        "取流",
+        "搜索",
+        "发现",
+        "补源",
+        "重试",
+        "一套引擎"
+      ],
+      "keywords": [
+        "花海",
+        "周杰伦",
+        "加载不出来",
+        "偶发失败",
+        "重试后可以",
+        "服务器暂时没响应",
+        "加载更多没反应",
+        "兜底源",
+        "补源",
+        "SearchRescue",
+        "alternates",
+        "resolveParallel",
+        "prefix(3)",
+        "maxSameSongSwitches",
+        "第 4 条候选",
+        "瞬态失败",
+        "自动重试",
+        "RetryRunner",
+        "RetryPolicies",
+        "403",
+        "429",
+        "不许重试",
+        "DiscoverAdapterRunner",
+        "SearchAdapterRunner",
+        "StreamAdapterSupport",
+        "sniff"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0024-rescue-alternates-retry.md",
+      "created": "2026-12-26",
+      "updated": "2026-12-26",
+      "links": [
+        "gate:G36",
+        "doc:docs/dev/v3-M8-12-plan.md",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/RetryPolicies.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+        "evidence:evidence/v3-M8-12"
+      ]
+    },
+    {
+      "id": "KB-0025",
+      "title": "iOS 交互时序三则：点行立即开播放页、搜索页等转场结束再聚焦、队列打开后当前曲居中",
+      "type": "solution",
+      "areas": [
+        "播放页",
+        "搜索",
+        "下载页",
+        "SwiftUI",
+        "UIKit 转场"
+      ],
+      "keywords": [
+        "点击反馈显示两次",
+        "两次才弹播放页",
+        "进播放页慢",
+        "PlayerModel.play",
+        "openPlayer",
+        "starter.play",
+        "发现页点搜索框卡",
+        "搜索框卡顿",
+        "自动聚焦抢键盘",
+        "Task.yield",
+        "transitionCoordinator",
+        "jzOnTransitionCompleted",
+        "TransitionCompletion",
+        "navigationFocusFallbackSeconds",
+        "播放列表从头显示",
+        "当前歌曲居中",
+        "ScrollViewReader",
+        "scrollTo",
+        "anchor center",
+        "QueueSheet"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0025-ios-interaction-timing-open-focus-queue.md",
+      "created": "2026-12-26",
+      "updated": "2026-12-26",
+      "links": [
+        "gate:G36",
+        "doc:docs/dev/v3-M8-12-plan.md",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZUI/TransitionCompletion.swift",
+        "evidence:evidence/v3-M8-12"
       ]
     }
   ]

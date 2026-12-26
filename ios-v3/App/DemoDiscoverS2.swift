@@ -21,7 +21,7 @@ import JZDomain
 /// | Banner | `Demo 网易精选 001/002/003` | playlistID `demo-netease-pl-NNN`；`JZ_DISCOVER_BANNER_SINGLE=1` 只回 1 张 |
 /// | 网易热歌 | `Demo 网易热歌 001`…`100` | artist `Demo 网易歌手 N`；id `demo-netease-hot-NNN`；platform 网易；coverURL nil |
 /// | 网易歌单列表 | `Demo 网易歌单 001`…`030` | id `demo-netease-pl-NNN`；creator ""、playCount 0（哨兵）、songCount 55；coverURL nil |
-/// | 网易歌单详情 | `Demo 网易歌单 NNN`；`Demo 网易歌单曲 001`…`100` | creator `Demo 网易用户`；total 120；playCount 54321；coverURL nil |
+/// | 网易歌单详情 | `Demo 网易歌单 NNN`；`Demo 网易歌单曲 001`…`120` | creator `Demo 网易用户`；total 120（120 首全载入）；playCount 54321；coverURL nil |
 /// | B 站热歌期数 | 2026：234（12-04 周五）/233（11-27）/232（11-20）；2025：185（12-26）/184（12-19） | 最新 234 → 模块「第234期 · 每周五更新」；pill「第234期 · 12月4日更新」 |
 /// | B 站热歌行 | 最新：`Demo B站热歌 001`…`020`（singer `Demo B站歌手 N`）；往期 `Demo B站热歌 <期>-NNN` | rank 1…20；heat 第 1 行 215.6万热、第 5 行 175.6万热、第 20 行 1234热 |
 /// | B 站二创期数/行 | 2026：56（12-08 周二）/55（12-01）；2025：7（12-23）/6（12-16）；行 `Demo B站二创 001`…`030` 等 | 最新 56 → pill「第56期 · 12月8日更新」；二创第 1 行 645.4万热 |
@@ -31,7 +31,7 @@ enum DemoDiscoverFixturesS2 {
     static let neteaseHotCount = 100
     static let neteasePlaylistCount = 115
     static let neteasePlaylistSongCount = 55
-    static let neteaseDetailLoadedCount = 100
+    static let neteaseDetailLoadedCount = 120
     static let neteaseDetailTotal = 120
     static let neteaseDetailPlayCount = 54321
     static let neteasePlaylistCreator = "Demo 网易用户"
@@ -115,7 +115,7 @@ enum DemoDiscoverFixturesS2 {
         return "Demo 网易歌单"
     }
 
-    // MARK: - 网易歌单详情（≤100 首；total 120；playCount 54321；creator Demo 网易用户）
+    // MARK: - 网易歌单详情（120 首全载入；total 120；playCount 54321；creator Demo 网易用户）
 
     static func neteasePlaylistDetail(id: String, limit: Int) -> PlaylistDetail {
         let count = max(0, min(limit, neteaseDetailLoadedCount))

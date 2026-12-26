@@ -196,7 +196,7 @@ final class SettingsUITests: XCTestCase {
         element("settings.playbackCache.clear").tap()
         answerClearAlert(containing: "播放缓存", confirm: true)
         XCTAssertTrue(waitUntil(timeout: 10) {
-            self.element("settings.playbackCache.usage").label == "已缓存 0 首 · 0.0 MB"
+            self.element("settings.playbackCache.usage").label == "已缓存 0 首 · 0 B"
         }, "清空后播放缓存没归零：\(element("settings.playbackCache.usage").label)")
     }
 

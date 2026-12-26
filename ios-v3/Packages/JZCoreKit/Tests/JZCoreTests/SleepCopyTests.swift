@@ -129,9 +129,9 @@ final class SleepCopyTests: XCTestCase {
         XCTAssertEqual(SleepCopy.footerHint,
                        "点左边图标开一层，拖动卡里的滑杆单独调音量；点名字可调音量/下载。")
         XCTAssertEqual(SleepCopy.footerUsage(downloaded: 0, localBytes: 0, cacheBytes: 0),
-                       "已下载 0 个 · 本地 0.0 MB · 缓存 0.0 MB")
+                       "已下载 0 个 · 本地 0 B · 缓存 0 B")
         XCTAssertEqual(SleepCopy.footerUsage(downloaded: 1, localBytes: 1_048_576, cacheBytes: 0),
-                       "已下载 1 个 · 本地 1.0 MB · 缓存 0.0 MB")
+                       "已下载 1 个 · 本地 1.0 MB · 缓存 0 B")
         XCTAssertEqual(SleepCopy.footerUsage(downloaded: 2, localBytes: 10_485_760, cacheBytes: 2_097_152),
                        "已下载 2 个 · 本地 10 MB · 缓存 2.0 MB")
     }

@@ -230,9 +230,9 @@ struct DiscoverHomeChartSection<Destination: View>: View {
 """,
     f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m) }\n",
     f"{FEATURES}/Download/DownloadHeader.swift": """struct DownloadHeader {
-    let t = DownloadBreadcrumb.text(for: loc)
-    let p = PathText().lineLimit(1).minimumScaleFactor(0.85).layoutPriority(1)
+    let s = DownloadSearchRow(model: m, focus: f)
 }
+struct DownloadSearchRow { let id = "downloads.search" }
 """,
     f"{FEATURES}/Download/DownloadPanel.swift": "struct DownloadPanel { let t = DownloadBreadcrumb.text(for: loc) }\n",
     f"{FEATURES}/Settings/SettingsSectionPlayback.swift": """struct PlaybackSettings {
@@ -398,7 +398,7 @@ def main() -> int:
     # R7 口径
     _case("R7 外观行回退「外观」", lambda r: _replace(r, SETTINGS, 'SettingsSegmentedRow(title: "主题"',
                                                        'SettingsSegmentedRow(title: "外观"'))
-    _case("R7 下载头部绕过面包屑单源", lambda r: _replace(r, DHEADER, "DownloadBreadcrumb.text(for: loc)", '"JZ 音乐/Download/Music"'))
+    _case("R7 下载面板绕过面包屑单源", lambda r: _replace(r, DPANEL, "DownloadBreadcrumb.text(for: loc)", '"JZ 音乐/Download/Music"'))
     _case("R7 搜索胶囊提示丢主色强调", lambda r: _replace(r, DSCREEN_MAIN, "Palette.accent", "Palette.secondaryText"))
 
     # R9 播放页整屏 / 布局 / 下载路径（真机回访新增）
@@ -411,8 +411,6 @@ def main() -> int:
     _case("R9 播放页背景丢整屏 ignoresSafeArea", lambda r: _replace(
         r, PLAYERSCREEN, "PlayerBackdrop(coverURL: c, tuning: p).ignoresSafeArea()",
         "PlayerBackdrop(coverURL: c, tuning: p)"))
-    _case("R9 下载路径丢最小缩放", lambda r: _replace(
-        r, DHEADER, "minimumScaleFactor(0.85)", "minimumScaleFactor(1.0)"))
     _case("R9 下载状态条挂回 SongRow 壳外（亮带不罩整行）", lambda r: _replace(
         r, DROW, "footer: f", ""))
 

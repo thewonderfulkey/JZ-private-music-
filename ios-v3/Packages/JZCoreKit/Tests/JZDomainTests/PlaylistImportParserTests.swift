@@ -121,6 +121,12 @@ final class PlaylistImportParserTests: XCTestCase {
 
     // MARK: - 网易
 
+    private func neteaseTrack(_ id: Int, _ title: String) -> [String: Any] {
+        ["id": id, "name": title, "dt": 200000,
+         "ar": [["name": "歌手\(id)"]],
+         "al": ["name": "专辑", "picUrl": "http://p1.music.126.net/\(id).jpg"]]
+    }
+
     private func neteaseDetailJSON() -> Data {
         let json: [String: Any] = [
             "code": 200,
@@ -129,6 +135,7 @@ final class PlaylistImportParserTests: XCTestCase {
                 "name": "我喜欢的音乐",
                 "coverImgUrl": "http://p1.music.126.net/cover.jpg",
                 "trackCount": 4,
+                "playCount": 4321,
                 "creator": ["nickname": "顺斌"],
                 "tracks": [
                     [
@@ -158,6 +165,7 @@ final class PlaylistImportParserTests: XCTestCase {
         XCTAssertEqual(page.creator, "顺斌")
         XCTAssertEqual(page.coverURL, "https://p1.music.126.net/cover.jpg")
         XCTAssertEqual(page.reportedTotal, 4)
+        XCTAssertEqual(page.playCount, 4321)
         XCTAssertEqual(page.trackIDs, ["1", "2", "3", "4"])
         XCTAssertEqual(page.trackIDCount, 4)
         XCTAssertEqual(page.songs.map(\.platformID), ["1", "2"], "tracks 只有 2 首（模拟被截断）")
@@ -237,6 +245,49 @@ final class PlaylistImportParserTests: XCTestCase {
         XCTAssertEqual(page.trackIDCount, 1005)
         XCTAssertEqual(page.trackIDs.count, ImportPolicies.maxSongs)
         XCTAssertEqual(page.trackIDs.last, "1000")
+        XCTAssertEqual(page.playCount, 0, "缺 playCount → 0（不伪造）")
+    }
+
+    func testNeteaseDetailMissingPlayCountIsZeroAndNegativeClamps() {
+        let missing = data(["code": 200, "playlist": [
+            "name": "缺播放量", "trackCount": 1, "tracks": [neteaseTrack(1, "歌")],
+            "trackIds": [["id": 1]],
+        ]])
+        guard case .success(let page) = NeteasePlaylistParser.parseDetail(missing, requestedID: "1") else {
+            return XCTFail("缺 playCount 解析失败")
+        }
+        XCTAssertEqual(page.playCount, 0)
+
+        let negative = data(["code": 200, "playlist": [
+            "name": "负播放量", "trackCount": 1, "playCount": -5,
+            "tracks": [neteaseTrack(1, "歌")], "trackIds": [["id": 1]],
+        ]])
+        guard case .success(let negativePage) = NeteasePlaylistParser.parseDetail(negative,
+                                                                                 requestedID: "1") else {
+            return XCTFail("负 playCount 解析失败")
+        }
+        XCTAssertEqual(negativePage.playCount, 0, "负数播放量钳为 0")
+    }
+
+    /// T21：详情只回 10 首、trackIds 有 20 个 → 补歌后按 trackIds 顺序合并 20 首（不丢前 10 也不重复）。
+    func testNeteaseDetailTenTracksTwentyTrackIDsMergeIsComplete() {
+        let tracks = (1...10).map { neteaseTrack($0, "第\($0)首") }
+        let json = data(["code": 200, "playlist": [
+            "id": 1001, "name": "截断歌单", "trackCount": 20, "playCount": 66,
+            "creator": ["nickname": "用户"], "tracks": tracks,
+            "trackIds": (1...20).map { ["id": $0] },
+        ]])
+        guard case .success(let page) = NeteasePlaylistParser.parseDetail(json, requestedID: "1001") else {
+            return XCTFail("详情解析失败")
+        }
+        XCTAssertEqual(page.songs.count, 10)
+        XCTAssertEqual(page.trackIDs.count, 20)
+        XCTAssertEqual(page.playCount, 66)
+        let fetched = (11...20).map { NeteasePlaylistParser.track(from: neteaseTrack($0, "第\($0)首"))! }
+        let merged = NeteasePlaylistParser.merge(page: page, fetched: fetched)
+        XCTAssertEqual(merged.count, 20, "10 首详情 + 10 首补歌 → 20 首完整")
+        XCTAssertEqual(merged.map(\.platformID), (1...20).map(String.init))
+        XCTAssertEqual(merged.map(\.name), (1...20).map { "第\($0)首" })
     }
 
     // MARK: - 酷狗

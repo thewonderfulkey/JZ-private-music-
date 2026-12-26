@@ -32,13 +32,19 @@ public enum TimeBudget {
     public static let searchAllPlatforms = Duration.seconds(8)
     public static let firstAudio = Duration.seconds(8)
     public static let streamPerBackend = Duration.seconds(3)
+    /// 取流单腿单次尝试预算（每条腿 3s 内给自动重试留时间；T18）。
+    public static let streamAdapterAttempt = Duration.milliseconds(1500)
     public static let crossPlatformRescue = Duration.seconds(4)
+    /// 搜索单腿单次尝试预算（总 8s 内给自动重试留时间；T18）。
+    public static let searchAttempt = Duration.seconds(4)
     /// 外部榜单行（B 站榜）取流种子解析子预算：从 `firstAudio` 里切出，给取流/验真留时间（FR-SRC-002）。
     public static let externalSeedResolve = Duration.seconds(4)
     public static let lyrics = Duration.seconds(8)
     public static let suggestion = Duration.milliseconds(2500)
     public static let image = Duration.seconds(10)
     public static let streamSniff = Duration.seconds(2)
+    /// 验真嗅探单次尝试预算（2s 内给自动重试留时间；T18）。
+    public static let streamSniffAttempt = Duration.seconds(1)
     /// 识曲 6 秒早问（只问酷狗）的单次请求预算（FR-REC-003）。
     public static let recognizeChannel = Duration.seconds(6)
     /// 识曲录满后酷狗/网易并行请求的每通道预算（比早问宽：含网易首次 wasm 指纹编译）。
@@ -47,6 +53,8 @@ public enum TimeBudget {
     public static let recognizeResolve = Duration.seconds(10)
     public static let download = Duration.seconds(120)
     public static let discoverRequest = Duration.seconds(20)
+    /// 发现页单次尝试预算（总 20s 内给自动重试留时间；T19）。
+    public static let discoverAttempt = Duration.seconds(10)
     /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
     public static let sleepAsset = Duration.seconds(30)
     /// 歌单导入（IMP）：短链展开一次 GET；只跟白名单短链，403/429 立即停。

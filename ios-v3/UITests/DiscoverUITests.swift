@@ -265,6 +265,44 @@ final class DiscoverUITests: XCTestCase {
 
     // MARK: - 17. Banner 点卡 → 网易歌单详情（S2-1/S2-3；FR-HOME-001/003/010）
 
+    /// T21：网易详情 `tracks` 可能只回前几首，必须按 `trackIds` 补歌到全部。
+    /// Demo 夹具 120/120：不应再出现「已载入 X 首 / 共 120 首」；搜第 120 首能出现 = 全部已载入。
+    func testBannerPlaylistDetailLoadsAllSongs() {
+        launch(["JZ_DISCOVER_BANNER_SINGLE": "1"])
+        let card = element("discover.banner.card")
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "发现页没有 Banner 卡")
+        revealAndTap(card, maxSwipes: 8)
+        XCTAssertTrue(element("screen.neteasePlaylist").waitForExistence(timeout: 20),
+                      "Banner 点卡没有进入网易歌单详情")
+        XCTAssertTrue(waitUntil(timeout: 10) {
+            self.element("screen.neteasePlaylist").label == "Demo 网易歌单 001"
+        }, "网易歌单详情名称应为「Demo 网易歌单 001」，实际「\(element("screen.neteasePlaylist").label)」")
+
+        // 等曲目加载完成（有行且 meta 显示 120 首）后再断言“没有已载入说明”。
+        XCTAssertTrue(waitUntil(timeout: 15) {
+            self.hasText(containing: "120 首 · 网易歌单 · Demo 网易用户")
+        }, "网易歌单详情 meta 应显示 120 首")
+        XCTAssertTrue(waitUntil(timeout: 15) {
+            self.elements("discover.neteasePlaylist.row").count > 0
+        }, "网易歌单详情没有曲目行")
+        XCTAssertFalse(element("discover.neteasePlaylist.loaded").exists,
+                       "120/120 全部载入后不应出现「已载入 X 首 / 共 120 首」")
+        XCTAssertFalse(hasText(containing: "已载入"), "120 首全部载入，页面不应出现已载入提示")
+
+        // 页面搜索能搜到第 120 首（证明 120 首都在列表里，不是只载入前 10/100 首）。
+        let search = app.textFields["discover.list.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), "网易歌单详情没有本页搜索框")
+        search.tap()
+        search.typeText("120")
+        XCTAssertTrue(waitUntil(timeout: 12) {
+            self.element(identifier: "discover.neteasePlaylist.row",
+                         containing: "Demo 网易歌单曲 120").exists
+        }, "搜索 120 没有出现第 120 首（说明歌曲没有全部载入）")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.element("discover.list.count").label.contains("全部 120 首")
+        }, "筛选计数应显示全部 120 首，实际「\(element("discover.list.count").label)」")
+        attachScreen("发现-Banner网易歌单-120首全载入")
+    }
 
     // MARK: - 18. Banner 无缓存失败整块隐藏（S2-1；FR-HOME-002/003/014；D-15）
 

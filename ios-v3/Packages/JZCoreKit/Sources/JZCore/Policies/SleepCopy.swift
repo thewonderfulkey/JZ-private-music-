@@ -40,7 +40,7 @@ public enum SleepCopy {
     public static let footerHint = "点左边图标开一层，拖动卡里的滑杆单独调音量；点名字可调音量/下载。"
 
     public static func footerUsage(downloaded: Int, localBytes: Int64, cacheBytes: Int64) -> String {
-        "已下载 \(downloaded) 个 · 本地 \(ByteText.megabytes(localBytes)) · 缓存 \(ByteText.megabytes(cacheBytes))"
+        "已下载 \(downloaded) 个 · 本地 \(ByteText.text(localBytes)) · 缓存 \(ByteText.text(cacheBytes))"
     }
 
     public static func soundAccessibilityLabel(_ name: String, category: String) -> String {

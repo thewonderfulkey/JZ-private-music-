@@ -63,15 +63,16 @@
      AppContainer+Discover 必须注册 `.myPlaylists`；AppContainer+PlaylistImport 必须构造唯一引擎；模型必须有
      `ImportFailureCode`/`PlaylistImportCopy` 路由（`FailureCopy` 引用在 Core 单独校验）。
   R7 口径：SettingsSectionPlayback 外观分组行内标签必须是 `title: "主题"`（不得再 `title: "外观"`）；
-     DownloadHeader/DownloadPanel/SettingsSectionDownloadsData 必须共用 `DownloadBreadcrumb.text`；
+     DownloadPanel/SettingsSectionDownloadsData 必须共用 `DownloadBreadcrumb.text`（2026-12-26 起下载页头
+     不再展示保存位置，DownloadHeader 不在该列表）；
      DiscoverScreen 搜索胶囊提示必须用 `Palette.accent`。
   R8 旧架构禁词（全仓业务源码）：`MyPlaylistStore`、`CoverImageCache`、`CoverResolver.shared`、
      `PlaylistImport.shared`。
   R9 整屏/布局/路径/下载行亮带（真机回访 2026-12-21）：`PlayerScreen` 的 `PlayerBackdrop` 必须在 page 之外
      且带 `.ignoresSafeArea()`（挂 page 内只铺安全区、露黑底；放根层 ZStack 兄弟会撑大 GeometryReader 宽度，
      顶栏 chevron/更多与快捷行收藏/音源被挤出屏幕——r105 真机发现，须挂根层 `.background(...)`）；
-     `DownloadHeader` 路径必须带 `minimumScaleFactor(0.85)` 与 `layoutPriority(1)`（否则 393pt 屏被截成
-     `JZ 音乐 › Downloa…`）；`DownloadRow` 必须把状态条作为 SongRow 的 footer（`footer:` +
+     （2026-12-26 起下载页头不再显示保存路径；设置页保存位置仍用 DownloadBreadcrumb.text）；
+     `DownloadRow` 必须把状态条作为 SongRow 的 footer（`footer:` +
      `footerTriggersAction:`），亮带才罩住整行（2026-12-24 起行本体统一 SongRow，不再自绘 48pt 行）。
   R10 点击反馈统一：`JZFeatures/**` 与 `JZUI/**`（白名单文件除外）不得出现 `.buttonStyle(.plain)`
      （会盖掉根层 `.jzPress`，点下去无动画），也不得出现 `.buttonStyle(.bordered)`/`.buttonStyle(.automatic)`
@@ -531,8 +532,9 @@ def _check_pm(c: Ctx) -> None:
         # 只抓「行内标签」：分组标题仍可以是「外观」；SettingsSegmentedRow(title: "外观") 才是旧重复。
         c.forbid(settings, (r'SettingsSegmentedRow\(\s*title:\s*"外观"',), raw_strings=True,
                  message="外观分组行内标签必须叫「主题」，不得与分组标题重复")
-    for rel in (f"{FEATURES}/Download/DownloadHeader.swift",
-                f"{FEATURES}/Download/DownloadPanel.swift",
+    # 2026-12-26（M8-12）：下载页不再展示保存位置（只保留设置页与下载面板弹层），
+    # DownloadBreadcrumb 单源仍由 DownloadPanel / SettingsSectionDownloadsData 共用。
+    for rel in (f"{FEATURES}/Download/DownloadPanel.swift",
                 f"{FEATURES}/Settings/SettingsSectionDownloadsData.swift"):
         c.need(rel, "DownloadBreadcrumb.text(for:")
     discover = f"{FEATURES}/Discover/Home/DiscoverScreen.swift"
@@ -566,8 +568,8 @@ def _check_player(c: Ctx) -> None:
         if re.search(r"ZStack\s*\{\s*PlayerBackdrop\(", code):
             c.bad(player, "PlayerBackdrop 不得作为根层 ZStack 兄弟（会撑大 GeometryReader 宽度，顶栏/快捷行两侧按钮出屏）",
                   "ZStack", raw)
-    header = f"{FEATURES}/Download/DownloadHeader.swift"
-    c.need(header, "minimumScaleFactor(0.85)", "layoutPriority(1)")
+    # 2026-12-26（M8-12）：下载页头不再显示保存路径行（DownloadHeader 的路径最小缩放/优先级断言随之移除；
+    # 设置页保存位置仍用 DownloadBreadcrumb.text + lineLimit/最小缩放）。
     # 下载行状态条必须在同一行壳里（亮带罩住主行+状态条）；挂在行壳外=只闪主行（裁判 M4）。
     drow = f"{FEATURES}/Download/DownloadRow.swift"
     c.need(drow, "SongRow(", "footer:", "footerTriggersAction:")

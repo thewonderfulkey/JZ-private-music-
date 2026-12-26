@@ -499,7 +499,10 @@ final class DiscoverRepositoryTests: XCTestCase {
         // 网易歌单详情：日缓存
         await expectNeteaseDetail(repo, id: "ne-1", discoverTestNeteasePlaylistDetail(id: "ne-1"))
         let detailCalls = await source.neteaseDetailCalls
-        XCTAssertEqual(detailCalls, [DetailCall(id: "ne-1", limit: DiscoverLimits.playlistDetailPage)])
+        XCTAssertEqual(detailCalls, [DetailCall(id: "ne-1",
+                                                limit: DiscoverLimits.neteasePlaylistDetailSongs)])
+        XCTAssertEqual(DiscoverLimits.neteasePlaylistDetailSongs, ImportPolicies.maxSongs,
+                       "网易歌单详情取满导入上限（1000），不沿用酷我详情 100 上限")
         XCTAssertNotNil(backing.storedData("netease-playlist-ne-1.json"))
         await expectNeteaseDetail(repo, id: "ne-1", discoverTestNeteasePlaylistDetail(id: "ne-1"))
         let detailCallsAfter = await source.neteaseDetailCalls

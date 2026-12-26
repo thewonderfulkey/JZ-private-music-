@@ -97,6 +97,8 @@ public enum MotionPolicies {
     public static let bannerAdvanceSeconds: Double = 4.0
     public static let bannerAdvanceDuration: Double = 0.45
     public static let lyricAutoReturnSeconds: Double = 4.0
+    /// 搜索页自动聚焦等待 push 转场的兜底上限（正常由 UIKit 转场完成回调提前触发）。
+    public static let navigationFocusFallbackSeconds: Double = 0.45
     /// 歌词滚动停稳后再取居中行（手动浏览落点预览）。
     public static let lyricFocusSettleSeconds: Double = 0.18
     /// 歌词滚动结束后视为「刹车」的触摸冷却窗口（旧版 `LyricsUXRules.tapCooldownAfterScroll`）。

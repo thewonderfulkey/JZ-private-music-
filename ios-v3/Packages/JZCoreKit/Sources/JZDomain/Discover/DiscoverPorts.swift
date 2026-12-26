@@ -21,7 +21,7 @@ public protocol NeteaseDiscoverSourcing: Sendable {
     func neteaseHotChart(limit: Int) async -> Result<NeteaseChartPage, AppFailure>
     /// 网易歌单列表（`/api/playlist/list`，广场网易来源与首页子行共用）；offset 分页，total 来自接口。
     func neteasePlaylists(limit: Int, offset: Int) async -> Result<PlaylistSquarePage, AppFailure>
-    /// 网易歌单详情（`playlist/detail`，v3→v1 回退；≤100 首）。
+    /// 网易歌单详情（v6→v3 取数 + `trackIds` 补歌；≤`DiscoverLimits.neteasePlaylistDetailSongs` 首）。
     func neteasePlaylistDetail(id: String, limit: Int) async -> Result<PlaylistDetail, AppFailure>
 }
 
@@ -85,10 +85,16 @@ public protocol DiscoverRepositoryProtocol: Sendable {
     func loadNeteaseChartSongs(force: Bool) async -> Result<[DisplayedTrack], AppFailure>
     /// 网易歌单广场（来源=网易，分页；与首页网易歌单子行共用 p1 日缓存）。
     func loadNeteasePlaylistSquare(page: Int, force: Bool) async -> Result<PlaylistSquarePage, AppFailure>
-    /// 网易歌单详情（`netease-playlist-<id>` 日缓存；≤100 首）。
+    /// 网易歌单详情（`netease-playlist-<id>` 日缓存；≤`DiscoverLimits.neteasePlaylistDetailSongs` 首）。
     func loadNeteasePlaylistDetail(id: String, force: Bool) async -> Result<PlaylistDetail, AppFailure>
     /// B 站期数索引（`bili-periods-<kind>` 本地日缓存）。
     func loadBiliPeriods(kind: BiliChartKind, force: Bool) async -> Result<[BiliPeriod], AppFailure>
     /// B 站某一期榜单（`listID == nil` = 最新期；`bili-chart-<listID>` 按期缓存，`force` 绕过期数与榜单缓存）。
     func loadBiliChartPage(kind: BiliChartKind, listID: Int?, force: Bool) async -> Result<BiliChartPage, AppFailure>
+}
+
+extension DiscoverLimits {
+    /// 网易歌单详情一次最多取多少首：复用歌单导入上限（`ImportPolicies.maxSongs = 1000`），
+    /// `tracks` 被服务端截断时按 `trackIds` 补 `song/detail`；酷我详情仍用 `playlistDetailPage`（100）。
+    public static let neteasePlaylistDetailSongs = ImportPolicies.maxSongs
 }

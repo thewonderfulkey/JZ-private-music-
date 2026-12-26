@@ -102,9 +102,3 @@ enum PlayerLayout {
         return min(CGFloat(maxSide), max(coverMinSide, min(byWidth, byHeight)))
     }
 }
-
-/// 播放页非错误类状态文案（失败/空态/重试一律来自 `FailureCopy`，不在这里）。
-enum PlayerCopy {
-    /// 已过解析、正在起播（`PlaybackPhase.loading`）的等待提示；解析中复用 `FailureCopy.downloadPreparing`。
-    static let loadingSource = "正在加载音源…"
-}

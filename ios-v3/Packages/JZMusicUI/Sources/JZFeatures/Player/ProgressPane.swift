@@ -7,7 +7,8 @@ import JZUI
 /// - 轨道 white 0.20 / 已播白 / 圆点 `p.progressThumbSize` / 粗细 `p.progressThickness`；
 /// - 拖动只预览（位置与时间实时变），松手才 `model.seek(to:)`；每 10% 给 `Haptics.scrubTick()`；
 /// - 左 `player.position`（已播 m:ss）、右 `player.duration`（剩余 -m:ss）；等宽数字；
-/// - 失败：`player.failure`（文案来自 FailureCopy）+ `player.retry`；解析/加载中：`player.resolving` + 播放键转圈。
+/// - 失败：`player.failure`（文案来自 FailureCopy）+ `player.retry`；
+/// - 解析/加载中：进度条下不显示文字（加载态只在播放键转圈，老板 2026-12-26 口径）。
 @MainActor
 struct ProgressPane: View {
     private let model: PlayerModel
@@ -152,35 +153,13 @@ struct ProgressPane: View {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
-    // MARK: - 状态行：解析/加载中、失败 + 重试
+    // MARK: - 状态行：只保留失败 + 重试（解析/加载中由播放键转圈表达）
 
     @ViewBuilder
     private var statusRow: some View {
-        switch model.state.phase {
-        case .resolving, .loading:
-            resolvingRow
-        case .failed(let failure):
+        if case .failed(let failure) = model.state.phase {
             failedView(failure)
-        case .idle, .playing, .paused:
-            EmptyView()
         }
-    }
-
-    private var resolvingRow: some View {
-        HStack(spacing: Spacing.xs) {
-            Text(resolvingText)
-                .font(Typography.micro)
-                .foregroundStyle(Color.white.opacity(0.62))
-                .accessibilityIdentifier("player.resolving")
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Spacing.xs)
-    }
-
-    private var resolvingText: String {
-        if model.state.phase == .loading { return PlayerCopy.loadingSource }
-        return FailureCopy.downloadPreparing
     }
 
     private func failedView(_ failure: AppFailure) -> some View {

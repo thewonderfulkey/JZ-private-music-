@@ -1,0 +1,132 @@
+import Foundation
+import XCTest
+import JZCore
+@testable import JZDomain
+
+private actor RescueSearchFake: SearchServing {
+    private let outcome: SearchOutcome
+    private let delay: Duration?
+    private(set) var requests: [SearchRequest] = []
+
+    init(outcome: SearchOutcome, delay: Duration? = nil) {
+        self.outcome = outcome
+        self.delay = delay
+    }
+
+    func requestCount() -> Int { requests.count }
+    func firstRequest() -> SearchRequest? { requests.first }
+
+    func search(_ request: SearchRequest) async -> SearchOutcome {
+        requests.append(request)
+        if let delay {
+            do {
+                try await Task.sleep(for: delay)
+            } catch {
+                return SearchOutcome(request: request, songs: [], platformStatus: [],
+                                     mergedCount: 0, dedupedCount: 0, hasMore: false,
+                                     alternates: [:])
+            }
+        }
+        return SearchOutcome(request: request, songs: outcome.songs,
+                             platformStatus: outcome.platformStatus,
+                             mergedCount: outcome.mergedCount,
+                             dedupedCount: outcome.dedupedCount,
+                             hasMore: outcome.hasMore, alternates: outcome.alternates)
+    }
+
+    func suggest(_ prefix: String) async -> [Suggestion] { [] }
+}
+
+private func rescueTrack(_ raw: String, platform: MusicPlatform,
+                         title: String = "花海", artists: [String] = ["周杰伦"],
+                         album: String = "魔杰座", duration: TimeInterval = 240) -> DisplayedTrack {
+    DisplayedTrack(id: TrackID(platform: platform.rawValue, raw: raw),
+                   title: title, artists: artists, album: album,
+                   duration: duration, coverURL: nil, platform: platform)
+}
+
+private func rescueOutcome(request: SearchRequest, songs: [DisplayedTrack],
+                           alternates: [TrackID: [DisplayedTrack]]) -> SearchOutcome {
+    SearchOutcome(request: request, songs: songs, platformStatus: [],
+                  mergedCount: songs.count, dedupedCount: 0, hasMore: false,
+                  alternates: alternates)
+}
+
+final class SearchRescueTests: XCTestCase {
+    private func makeSeed() -> TrackSeed {
+        TrackSeed(platform: .kuwo, platformID: "kw-seed", title: "花海",
+                  artists: ["周杰伦"], album: "魔杰座", duration: 240, coverURL: nil)
+    }
+
+    func testRescueMergesAlternatesDedupesAndKeepsIdentityGates() async {
+        let seed = makeSeed()
+        let kuwoKept = rescueTrack("kw-keep", platform: .kuwo)
+        let qqFromSongs = rescueTrack("qq-1", platform: .qq, duration: 244)
+        let qqDuplicate = rescueTrack("qq-1", platform: .qq, duration: 244)
+        let kugouGood = rescueTrack("kg-1", platform: .kugou, duration: 241)
+        let neteaseTooLong = rescueTrack("ne-far", platform: .netease, duration: 253)
+        let neteaseWrongSinger = rescueTrack("ne-wrong", platform: .netease,
+                                            artists: ["别人"], album: "别的专辑")
+        let kuwoOther = rescueTrack("kw-2", platform: .kuwo)
+
+        let request = SearchRequest(text: "花海 周杰伦", recordHistory: false)
+        let outcome = rescueOutcome(
+            request: request,
+            songs: [kuwoKept, qqFromSongs],
+            alternates: [
+                kuwoKept.id: [qqDuplicate, kugouGood, neteaseTooLong,
+                              neteaseWrongSinger, kuwoOther],
+            ])
+        let search = RescueSearchFake(outcome: outcome)
+        let rescue = SearchRescue(search: search)
+
+        let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
+
+        XCTAssertEqual(targets.map(\.display.id.key), ["qq_qq-1", "kugou_kg-1"],
+                       "songs+alternates 合并、按 TrackID 去重、只留非 seed 平台、过身份+12s 时长闸")
+        XCTAssertTrue(targets.allSatisfy { $0.display.platform != seed.platform })
+        let first = await search.firstRequest()
+        XCTAssertEqual(first?.text, "花海 周杰伦")
+        XCTAssertEqual(first?.recordHistory, false, "自动补源不写搜索历史")
+    }
+
+    func testRescueFindsAlternatesWhenSongsOnlyContainSeedPlatform() async {
+        let seed = makeSeed()
+        let kuwoKept = rescueTrack("kw-keep", platform: .kuwo)
+        let qqHidden = rescueTrack("qq-hidden", platform: .qq, duration: 242)
+        let request = SearchRequest(text: "花海 周杰伦", recordHistory: false)
+        let outcome = rescueOutcome(request: request, songs: [kuwoKept],
+                                    alternates: [kuwoKept.id: [qqHidden]])
+        let search = RescueSearchFake(outcome: outcome)
+        let rescue = SearchRescue(search: search)
+
+        let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
+
+        XCTAssertEqual(targets.map(\.display.id.key), ["qq_qq-hidden"],
+                       "保留行是 seed 平台时，被 SearchMerge 折叠进 alternates 的平台版本仍能补源")
+    }
+
+    func testRescueStopsAtDeadlineAndSkipsExpiredSearch() async {
+        let seed = makeSeed()
+        let request = SearchRequest(text: "花海 周杰伦", recordHistory: false)
+        let empty = rescueOutcome(request: request, songs: [], alternates: [:])
+        let slow = RescueSearchFake(outcome: empty, delay: .seconds(5))
+        let rescue = SearchRescue(search: slow)
+
+        let clock = ContinuousClock()
+        let started = clock.now
+        let targets = await rescue.rescueTargets(for: seed,
+                                                 before: Deadline.after(.milliseconds(200)))
+        let elapsed = started.duration(to: clock.now)
+        XCTAssertTrue(targets.isEmpty)
+        XCTAssertLessThan(elapsed, .seconds(1), "补源搜索受传入 deadline 约束，不等到 5s")
+        let calls = await slow.requestCount()
+        XCTAssertEqual(calls, 1)
+
+        let expired = Deadline(instant: clock.now.advanced(by: .seconds(-1)))
+        let expiredTargets = await rescue.rescueTargets(for: seed, before: expired)
+        XCTAssertTrue(expiredTargets.isEmpty)
+        let callsAfter = await slow.requestCount()
+        XCTAssertEqual(callsAfter, 1, "deadline 已过期时不再发起搜索")
+    }
+}

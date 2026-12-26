@@ -26,19 +26,27 @@ enum SearchAdapterRunner {
         }
         guard let url else { return result([], .unknown(failureLabel + "-url")) }
         let httpRequest = HTTPRequest(method: .get, url: url, headers: headers)
-        do {
-            let response = try await transport.send(httpRequest, before: deadline)
-            guard response.isSuccess else { return result([], .httpStatus(response.status)) }
-            switch parse(response.body) {
-            case .success(let candidates):
-                return result(candidates, nil)
-            case .failure(let failure):
-                return result([], failure)
+        // 瞬态失败（408/5xx/offline/timeout/decodeFailed）在总 deadline 内自动重试一次；
+        // 403/429/cancelled 永不重试；每次尝试按 TimeBudget.searchAttempt 封顶以留出重试时间。
+        let outcome: Result<[SearchCandidate], AppFailure> = await RetryRunner.run(
+            before: deadline,
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.searchAttempt)
+        ) { attemptDeadline in
+            do {
+                let response = try await transport.send(httpRequest, before: attemptDeadline)
+                guard response.isSuccess else { return .failure(.httpStatus(response.status)) }
+                return parse(response.body)
+            } catch let failure as AppFailure {
+                return .failure(failure)
+            } catch {
+                return .failure(.unknown(failureLabel))
             }
-        } catch let failure as AppFailure {
+        }
+        switch outcome {
+        case .success(let candidates):
+            return result(candidates, nil)
+        case .failure(let failure):
             return result([], failure)
-        } catch {
-            return result([], .unknown(failureLabel))
         }
     }
 }

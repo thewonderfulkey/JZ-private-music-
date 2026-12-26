@@ -261,4 +261,167 @@ final class StreamEngineTests: XCTestCase {
         let stored = await cache.stored
         XCTAssertTrue(stored.isEmpty, "本地文件已经在本地，不需要再写播放缓存")
     }
+
+    // MARK: - T18 自动重试 / 候选兜底验证
+
+    private func makeRetryEngine(adapters: [any StreamAdapting],
+                                 transport: RetrySequenceTransport,
+                                 rescue: (any CrossPlatformRescuing)? = nil) -> StreamEngine {
+        StreamEngine(adapters: adapters, transport: transport, cache: FakeCache(),
+                     network: FakeNetwork(), local: FakeLocal(), rescue: rescue,
+                     diagnostics: FakeDiagnostics())
+    }
+
+    private func candidateList(_ urls: [String]) -> [StreamCandidate] {
+        urls.map { StreamCandidate(url: URL(string: $0)!, backend: "fake") }
+    }
+
+    func testResolveParallelVerifiesCandidatesAfterFirstThreeFail() async {
+        let urls = (1...4).map { "https://x.example/c\($0).mp3" }
+        let transport = RetrySequenceTransport()
+        let (body, headers) = remoteResponse()
+        for url in urls.dropLast() {
+            await transport.enqueue(url, [HTTPResponse(status: 404, body: Data())])
+        }
+        await transport.enqueue(urls[3], [HTTPResponse(status: 206, headers: headers, body: body)])
+        let list = candidateList(urls)
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in list }
+        let engine = makeRetryEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.url.absoluteString, urls[3],
+                       "前 3 条全失败 → 兜底验真第 4 条并成功")
+        let requested = await transport.requestedURLs
+        XCTAssertEqual(Set(requested), Set(urls), "前 3 条失败后必须继续验证剩余候选")
+    }
+
+    func testFirstBatchSuccessKeepsOriginalThreeCandidateCap() async {
+        let urls = (1...4).map { "https://x.example/c\($0).mp3" }
+        let transport = RetrySequenceTransport()
+        let (body, headers) = remoteResponse()
+        await transport.enqueue(urls[0], [HTTPResponse(status: 206, headers: headers, body: body)])
+        for url in urls[1...2] {
+            await transport.enqueue(url, [HTTPResponse(status: 404, body: Data())])
+        }
+        await transport.enqueue(urls[3], [HTTPResponse(status: 206, headers: headers, body: body)])
+        let list = candidateList(urls)
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in list }
+        let engine = makeRetryEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result.audio?.url.absoluteString, urls[0])
+        let requested = await transport.requestedURLs
+        XCTAssertEqual(requested.count, 3, "前 3 条有成功时保持原口径：只验证前 3 条")
+        XCTAssertFalse(requested.contains(urls[3]), "第 4 条不得被额外验证")
+    }
+
+    func testSniffRetriesTransientFailureOnceAndSucceeds() async {
+        let url = "https://x.example/sniff-retry.mp3"
+        let transport = RetrySequenceTransport()
+        let (body, headers) = remoteResponse()
+        await transport.enqueue(url, [HTTPResponse(status: 503, body: Data()),
+                                      HTTPResponse(status: 206, headers: headers, body: body)])
+        let list = candidateList([url])
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in list }
+        let engine = makeRetryEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertNotNil(result.audio, "嗅探 503 后自动重试一次成功")
+        let requested = await transport.requestedURLs
+        XCTAssertEqual(requested.count, 2, "嗅探只自动重试一次")
+    }
+
+    func testSniffDoesNotRetry429() async {
+        let url = "https://x.example/sniff-429.mp3"
+        let transport = RetrySequenceTransport()
+        let (body, headers) = remoteResponse()
+        await transport.enqueue(url, [HTTPResponse(status: 429, body: Data()),
+                                      HTTPResponse(status: 206, headers: headers, body: body)])
+        let list = candidateList([url])
+        let adapter = FakeAdapter(backend: "fake", platforms: [.qq]) { _ in list }
+        let engine = makeRetryEngine(adapters: [adapter], transport: transport)
+
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(result, .failed(.noSource))
+        let requested = await transport.requestedURLs
+        XCTAssertEqual(requested.count, 1, "429 立即停，绝不重试")
+    }
+
+    func testRescueAlternateVerificationUsesOverallDeadline() async {
+        let url = "https://x.example/alt.mp3"
+        let transport = RetrySequenceTransport()
+        let (body, headers) = remoteResponse()
+        await transport.enqueue(url, [HTTPResponse(status: 206, headers: headers, body: body)])
+        let recorder = DeadlineRecorder()
+        let altAdapter = DeadlineRecordingAdapter(url: URL(string: url)!, recorder: recorder)
+        let ownAdapter = FakeAdapter(backend: "qq", platforms: [.qq]) { _ in [] }
+        let alternate = Fixture.target("9", platform: .netease)
+        // 补源搜索耗掉大部分 4s 子预算：旧实现把已耗尽的 rescueDeadline 交给候选取流，
+        // 新实现继续用总 deadline（5s）验证候选。
+        let rescue = DelayedRescue(targets: [alternate], hold: .milliseconds(3200))
+        let engine = makeRetryEngine(adapters: [ownAdapter, altAdapter], transport: transport,
+                                     rescue: rescue)
+
+        let result = await engine.resolve(Fixture.target(), intent: .userTap,
+                                          before: Deadline.after(.seconds(5)))
+        XCTAssertNotNil(result.audio)
+        let remaining = await recorder.recorded
+        XCTAssertEqual(remaining.count, 1)
+        XCTAssertGreaterThan(remaining.first?.timeInterval ?? 0, 1,
+                             "补源候选取流/验真用总 deadline，而不是已耗尽的补源搜索子预算")
+    }
+}
+
+private actor RetrySequenceTransport: HTTPTransport {
+    private var queues: [String: [HTTPResponse]] = [:]
+    private(set) var requestedURLs: [String] = []
+
+    func enqueue(_ url: String, _ responses: [HTTPResponse]) {
+        queues[url] = responses
+    }
+
+    func send(_ request: HTTPRequest, before deadline: Deadline) async throws(AppFailure) -> HTTPResponse {
+        requestedURLs.append(request.url.absoluteString)
+        guard var queue = queues[request.url.absoluteString], !queue.isEmpty else {
+            throw AppFailure.noSource
+        }
+        let next = queue.removeFirst()
+        queues[request.url.absoluteString] = queue
+        return next
+    }
+}
+
+private actor DeadlineRecorder {
+    private var values: [Duration] = []
+
+    func record(_ value: Duration) { values.append(value) }
+
+    var recorded: [Duration] { values }
+}
+
+private struct DeadlineRecordingAdapter: StreamAdapting {
+    let backend: BackendID = "netease"
+    let capabilities = StreamCapabilities(platforms: [.netease], maxQuality: .high)
+    let url: URL
+    let recorder: DeadlineRecorder
+
+    func candidates(for seed: TrackSeed, quality: QualityTier,
+                    before deadline: Deadline) async -> [StreamCandidate] {
+        await recorder.record(deadline.remaining)
+        return [StreamCandidate(url: url, backend: "netease")]
+    }
+}
+
+private struct DelayedRescue: CrossPlatformRescuing {
+    let targets: [PlaybackTarget]
+    let hold: Duration
+
+    func rescueTargets(for seed: TrackSeed, before deadline: Deadline) async -> [PlaybackTarget] {
+        try? await ContinuousClock().sleep(for: hold)
+        return targets
+    }
 }

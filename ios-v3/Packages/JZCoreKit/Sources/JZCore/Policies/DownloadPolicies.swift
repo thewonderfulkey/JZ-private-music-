@@ -39,8 +39,11 @@ public enum DownloadPolicies {
     public static let notificationIdentifierPrefix = "jz.download.completed."
 
     // ── 体积文案（ByteText 专用）──
+    public static let bytesPerKilobyte: Int64 = 1_024
     public static let bytesPerMegabyte: Int64 = 1_048_576
-    /// 超过这个 MB 数就不显示小数
+    public static let bytesPerGigabyte: Int64 = 1_073_741_824
+    public static let bytesPerTerabyte: Int64 = 1_099_511_627_776
+    /// 当前单位下 ≥10 时不再显示小数（1.0 MB / 15 MB / 25 GB）
     public static let tenMegabytes = 10.0
 
     // ── 头图时长摘要（U55「我的下载」摘要文案专用）──
