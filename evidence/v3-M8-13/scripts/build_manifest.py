@@ -376,6 +376,8 @@ def main() -> int:
         unique: list[str] = []
         for item in paths:
             normalized = item.replace("\\", "/")
+            if normalized == rel(EV / "manifest.json"):
+                continue
             if normalized in seen:
                 continue
             seen.add(normalized)
@@ -394,13 +396,6 @@ def main() -> int:
     # ---------------- 独立裁判 ----------------
     verdict_path = EV / "judge" / "verdict.json"
     verdict = read_json(verdict_path)
-    judge_ok = (isinstance(verdict, dict) and verdict.get("verdict") == "PASS"
-                and not verdict.get("must_fix"))
-    if verdict is None:
-        judge = {"verdict": None, "must_fix": [],
-                 "notes": "pending：独立裁判尚未完成；最终判决写入 judge/verdict.json 后重跑本脚本"}
-    else:
-        judge = verdict
 
     judge_history = []
     for i in range(1, 21):
@@ -420,6 +415,17 @@ def main() -> int:
             "at": data.get("at"),
             "evidence": ev,
         })
+
+    if verdict is not None:
+        judge = verdict
+    elif judge_history:
+        latest_round = judge_history[-1]["round"]
+        latest = read_json(EV / "judge" / f"verdict-round{latest_round}.json") or {}
+        judge = {**latest, "final": False,
+                 "final_verdict_source": "evidence/v3-M8-13/judge/verdict.json"}
+    else:
+        judge = {"verdict": None, "must_fix": [],
+                 "notes": "judge/verdict-round*.json 与 judge/verdict.json 均不存在"}
 
     # ---------------- 判据 ----------------
     criteria = [
@@ -534,13 +540,6 @@ def main() -> int:
                     "应用二进制=r17 1862f1b6）的 conclusion / Executed N / 失败数；若 11/0 写 TEST SUCCEEDED。"
                     "证据用 job 日志（run 成功不产 artifact；ipa/v3-uitest.log 是 r16 的，不引用）。",
         }
-    if not judge_ok:
-        pending_fields["judge"] = {
-            "status": judge.get("verdict") or "pending",
-            "verdict_path": "evidence/v3-M8-13/judge/verdict.json",
-            "history": "evidence/v3-M8-13/judge/verdict-round*.json（动态读取）",
-            "note": "独立裁判待做/未 PASS；本证据包不声称 PASS。judge_history 由本脚本动态读取 verdict-round*.json。",
-        }
 
     # ---------------- manifest ----------------
     manifest = {
@@ -564,7 +563,8 @@ def main() -> int:
         "task_rows": {
             "T25": "artist page load-more transient retry (2 retries / max 3 attempts, 6s×3 / 20s artistMorePolicy; "
                    "403/429/cancelled never retry) — Core RetryPoliciesTests + RetryAdaptersTests + CI verify-fast #39/#40/#41; "
-                   "device r16 hit Kuwo HTTP 429 → no auto retry (residual pending owner decision)",
+                   "device r16 hit Kuwo HTTP 429 → no auto retry (single read-only probe recorded in "
+                   "device/kuwo-artist-music-429-probe.txt; no retry); residual pending owner decision",
             "T26": "queue sheet positions current row before reveal (positioned + opacity 0 → scrollTo center → 0.12s) — "
                    "device r16 15/16 + G36 R13/R14; UI r16 8-class run 43/45 overall (other 7 classes all passed; "
                    "DownloadsUITests 9/11; 2 failures import test-script, fixed 34071c72); final UI #37 DownloadsUITests 11/0 TEST SUCCEEDED",
@@ -695,12 +695,15 @@ def main() -> int:
                                  "为导入用例测试脚本，已由 test-only 34071c72 改为只验证直达系统选择器；取消回页由真机 r16/r17 截图"
                                  "覆盖）；最终 UI #37 run 51972235351（head 34071c72，scope DownloadsUITests，app=r17）= "
                                  "11 tests / 0 failures / TEST SUCCEEDED（job 日志；run 成功不产 artifact）。manifest 只从磁盘/git/CI "
-                                 "JSON 取值；pending_fields 只剩独立裁判；补文件后重跑本脚本即可。",
+                                 "JSON 取值；judge/judge_history 由 judge/ 文件动态读取（含 round1 FAIL）；最终判决以 "
+                                 "judge/verdict.json 为准。",
         "residuals": [
             "T25：真机周杰伦歌手页点「显示更多」→「已显示 20 / 1705 · 刚才没取到，点重试」；同一端点一次只读探测返回 "
-            "HTTP 429 `{\"code\":429,\"msg\":\"超过阈值\"}`（不再重试/探测）。按红线 403/429/cancelled 永不自动重试；"
-            "瞬态自动重试 2 次（一次点击最多 3 次尝试，6s×3、总预算 20s，artistMorePolicy）已落码并由 "
-            "RetryPoliciesTests/RetryAdaptersTests 覆盖。本次失败是酷我限流 429，是否放宽红线/改数据源/冷却策略待老板决定。",
+            "HTTP 429 `{\"code\":429,\"msg\":\"超过阈值\"}`（只读探测原始记录见 "
+            "evidence/v3-M8-13/device/kuwo-artist-music-429-probe.txt：单次 GET，不重试、不再探测）。"
+            "按红线 403/429/cancelled 永不自动重试；瞬态自动重试 2 次（一次点击最多 3 次尝试，6s×3、总预算 20s，"
+            "artistMorePolicy）已落码并由 RetryPoliciesTests/RetryAdaptersTests 覆盖。本次失败是酷我限流 429，"
+            "是否放宽红线/改数据源/冷却策略待老板决定。",
             "T30：真机库有 680 首用户下载，为避免破坏用户数据未实际删除；CI UI "
             "DownloadsUITests.testEditModeMultiDeleteNeedsConfirm 在 r16 8 类 run 中通过（该 run 43/45，2 失败为导入用例测试"
             "脚本）；模型进度逻辑（deleteProgress/isDeleting）实现；真机删除未验。",
