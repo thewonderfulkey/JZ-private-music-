@@ -136,14 +136,14 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     /// UIKit 忽略。等这些可见临时窗口消失后再挂选择器（没有临时窗口时立即返回；最长等 1.5s 兜底）。
     private static func waitForTransientOverlaysToDismiss() async {
         guard let scene = activeWindowScene() else { return }
-        let deadline = ContinuousClock().now + .milliseconds(1500)
+        let deadline = ContinuousClock().now + TimeBudget.pickerOverlayDismissTimeout
         while ContinuousClock().now < deadline {
             let overlayVisible = scene.windows.contains { window in
                 window.windowLevel > .normal && !window.isHidden && window.alpha > 0.01
                     && window.rootViewController != nil
             }
             if !overlayVisible { return }
-            try? await Task.sleep(nanoseconds: 30_000_000)
+            try? await Task.sleep(for: TimeBudget.pickerOverlayDismissPoll)
         }
     }
 

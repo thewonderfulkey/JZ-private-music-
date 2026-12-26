@@ -60,6 +60,10 @@ public enum TimeBudget {
     public static let artistMoreRequest = Duration.seconds(10)
     /// 歌手页「显示更多」单次尝试预算（T34：3s × 3 + 2×300ms 退避 = 9.6s < 10s）。
     public static let artistMoreAttempt = Duration.seconds(3)
+    /// 导入入口等 SwiftUI Menu 高层临时窗口退场的上限（T36；无临时窗口时零等待）。
+    public static let pickerOverlayDismissTimeout = Duration.milliseconds(1500)
+    /// 退场等待轮询间隔（T36）。
+    public static let pickerOverlayDismissPoll = Duration.milliseconds(30)
     /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
     public static let sleepAsset = Duration.seconds(30)
     /// 歌单导入（IMP）：短链展开一次 GET；只跟白名单短链，403/429 立即停。
