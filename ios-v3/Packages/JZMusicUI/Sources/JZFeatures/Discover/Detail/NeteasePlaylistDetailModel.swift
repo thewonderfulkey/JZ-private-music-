@@ -3,7 +3,8 @@ import Observation
 import JZCore
 import JZDomain
 
-/// 网易歌单详情（S2）：`loadNeteasePlaylistDetail(id:force:)`；最多 100 首、保持接口顺序（不排序/不删行，D4）。
+/// 网易歌单详情（S2）：`loadNeteasePlaylistDetail(id:force:)`；上限 `DiscoverLimits.neteasePlaylistDetailSongs`
+/// （= `ImportPolicies.maxSongs` 1000，复用网易共享取数器按 trackIds 补全）、保持接口顺序（不排序/不删行，D4）。
 ///
 /// 字段口径（A 线 `NeteaseDiscoverParser` / `PlaylistDetail`）：
 /// - `name` → 标题；空则 fallback（卡片名/Banner 标题）→ 再空用「网易歌单」（不造标题）；
@@ -12,7 +13,7 @@ import JZDomain
 /// - `trackCount` → `totalSongCount = max(trackCount ?? songs.count, songs.count)`；
 ///   加载期只有 fallback 首数（来自卡片/Banner）时先用它，**未知时不显示 fake 0**；
 /// - `playCount`：仅 >0 显示（`shortCount` + "次播放"）；0/缺失不显示；
-/// - `songs` = 前 ≤100 首；`总曲数 > 已载入` → `DiscoverCopy.playlistLoadedNote`「已载入 100 首 / 共 120 首」，
+/// - `songs` = 前 ≤1000 首；`总曲数 > 已载入` → `DiscoverCopy.playlistLoadedNote`「已载入 X 首 / 共 N 首」，
 ///   与酷我详情同一诚实口径；
 /// - 刷新失败且已有内容：保留旧内容 + `FailureCopy.discoverStaleNotice`；无内容：`.failed`。
 @MainActor

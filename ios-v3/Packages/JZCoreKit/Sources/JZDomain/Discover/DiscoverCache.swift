@@ -13,7 +13,8 @@ public enum DiscoverCacheKey: Hashable, Sendable {
     // S2
     /// 网易歌单广场（来源=网易；分页；p1 与首页网易歌单子行共用同一份缓存/请求）。
     case neteaseSquare(page: Int)
-    /// 网易歌单详情（`netease-playlist-<id>.json`，本地日）。
+    /// 网易歌单详情（`netease-playlist-v2-<id>.json`，本地日；v2 = 2026-12-26 起按 trackIds 补全歌曲，
+    /// 旧 v1 文件可能只有截断的前 10 首，不复用）。
     case neteasePlaylistDetail(String)
     /// B 站期数索引（`bili-periods-<hot|creation>.json`，本地日）。
     case biliPeriods(BiliChartKind)
@@ -43,7 +44,7 @@ public enum DiscoverCacheKey: Hashable, Sendable {
             // v2：网易歌单广场改为 100/页 + 服务端 total；旧 30 张缓存（v1）不再复用。
             return "square-netease-v2-p\(page)\(Self.fileExtension)"
         case .neteasePlaylistDetail(let id):
-            return "netease-playlist-\(Self.sanitize(id))\(Self.fileExtension)"
+            return "netease-playlist-v2-\(Self.sanitize(id))\(Self.fileExtension)"
         case .biliPeriods(let kind):
             return "bili-periods-\(kind.key)\(Self.fileExtension)"
         case .biliChart(let listID):

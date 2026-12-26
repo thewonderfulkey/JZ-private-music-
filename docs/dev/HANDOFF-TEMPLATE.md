@@ -34,7 +34,7 @@
 
 ## 5b 本轮 KB（知识库本体，必填；规则见 `AGENTS.md` §0-C 与 `docs/knowledge/README.md`）
 - 开工前已查：`python tools/dev/kb.py search <本轮关键词>` → 命中的路径卡（KB-XXXX）与影响。
-- 本轮新增/更新：KB-XXXX <一句话>（卡片：`docs/knowledge/paths/...`）；若本轮确实没有新根因/口径/修法，写「KB 无新增（原因）」。
+- 本轮新增/更新：KB-XXXX <一句话>（卡片：`docs/knowledge/paths/...`）；若本轮确实没有新根因/口径/修法，写「KB 无新增（原因）」；若现有卡已覆盖写「复用 KB-XXXX」。触发/免更新清单见 `AGENTS.md` §0-C 与 `docs/knowledge/README.md` §0b–§0c（执行 Agent 有判断权与否定权，但不得沉默跳过）。
 - 校验：`python tools/dev/kb.py check` 通过（G37 闸）；`index.json` 已登记。
 - 旧卡被推翻：旧卡 id → 新卡 id / superseded 说明（不删历史）。
 

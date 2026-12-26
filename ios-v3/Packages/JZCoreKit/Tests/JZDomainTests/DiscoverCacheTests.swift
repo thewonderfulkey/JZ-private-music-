@@ -611,9 +611,9 @@ final class DiscoverCacheTests: XCTestCase {
     func testS2CacheKeyFileNamesAndLimits() {
         XCTAssertEqual(DiscoverCacheKey.neteaseSquare(page: 1).fileName, "square-netease-v2-p1.json")
         XCTAssertEqual(DiscoverCacheKey.neteasePlaylistDetail("9988").fileName,
-                       "netease-playlist-9988.json")
+                       "netease-playlist-v2-9988.json")
         XCTAssertEqual(DiscoverCacheKey.neteasePlaylistDetail("ab/cd").fileName,
-                       "netease-playlist-ab_cd.json")
+                       "netease-playlist-v2-ab_cd.json")
         XCTAssertEqual(DiscoverCacheKey.biliPeriods(.hot).fileName, "bili-periods-hot.json")
         XCTAssertEqual(DiscoverCacheKey.biliPeriods(.creation).fileName, "bili-periods-creation.json")
         XCTAssertEqual(DiscoverCacheKey.biliChart(listID: 455).fileName, "bili-chart-455.json")

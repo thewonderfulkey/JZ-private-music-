@@ -262,16 +262,24 @@
         "handoff_library",
         "HANDOFF",
         "防再犯",
-        "用户级 harness"
+        "用户级 harness",
+        "触发条件",
+        "免更新清单",
+        "判断权",
+        "否定权",
+        "流程位置",
+        "KB 无新增"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
       "created": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "links": [
         "gate:G37",
         "doc:docs/knowledge/README.md",
-        "doc:docs/dev/HANDOFF-TEMPLATE.md"
+        "doc:docs/dev/HANDOFF-TEMPLATE.md",
+        "file:AGENTS.md",
+        "file:docs/knowledge/README.md"
       ]
     },
     {
@@ -1021,6 +1029,61 @@
         "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Player/PlayerModel.swift",
         "file:ios-v3/Packages/JZMusicUI/Sources/JZUI/TransitionCompletion.swift",
         "evidence:evidence/v3-M8-12"
+      ]
+    },
+    {
+      "id": "KB-0026",
+      "title": "M8-12 口径变更集：播放加载只留转圈 / 搜索四段条 / 下载页入口收窄 / 体积最大适用单位 / 保存位置只在设置页",
+      "type": "rule",
+      "areas": [
+        "播放页",
+        "搜索",
+        "下载页",
+        "文案",
+        "口径"
+      ],
+      "keywords": [
+        "正在加载音源",
+        "进度条下面小字",
+        "加载只留转圈",
+        "ProgressPane",
+        "resolvingRow",
+        "PlayerCopy",
+        "搜索四按钮",
+        "综合 歌名 歌手 专辑",
+        "分段条",
+        "朱砂胶囊",
+        "search.scope",
+        "下载页左侧导入按钮",
+        "downloads.importEntry",
+        "三点菜单",
+        "存储自检",
+        "补全进度",
+        "downloads.storageAudit",
+        "downloads.completion",
+        "保存位置",
+        "downloads.saveLocation",
+        "downloads.path",
+        "文件大小",
+        "1500M",
+        "GB",
+        "ByteText",
+        "最大适用单位",
+        "1024 进制",
+        "ByteText.text",
+        "0 B"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
+      "created": "2026-12-26",
+      "updated": "2026-12-26",
+      "links": [
+        "gate:G36",
+        "gate:G33",
+        "doc:docs/dev/v3-M8-12-plan.md",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/DownloadQueries.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Search/SearchHeader.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift"
       ]
     }
   ]

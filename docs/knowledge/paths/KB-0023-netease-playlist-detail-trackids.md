@@ -31,6 +31,12 @@
 - `DiscoverLimits.neteasePlaylistDetailSongs = ImportPolicies.maxSongs`（1000，经 `DiscoverPorts.swift` 扩展）；仓库 `loadNeteasePlaylistDetail` 用它；酷我详情仍用 `playlistDetailPage`（100），`neteaseHotChart` 不动。
 - `DemoDiscoverS2` 网易详情夹具 120/120；UI 用例 `testBannerPlaylistDetailLoadsAllSongs`（无“已载入”说明 + 搜到第 120 首 + 计数“全部 120 首”）。
 
+## 追加：升级后仍显示 10/20 —— 旧日缓存 v1 复用（2026-12-26 真机复验）
+
+- 真机（2.5.9 (12) r14，修复后首次进 BANNER 网易歌单）：仍显示「已载入 10 首 / 共 20 首」（`.tmp-m812/after/08-t21-banner-playlist.png`）；**下拉刷新后**一行「已载入」消失、meta 变「20 首」，滚到底 20 首完整（`09-t21-after-refresh.png`、`10-t21-bottom.png`）→ 网络取数路径已修好，问题是**当日旧缓存**（旧版当天打开过该歌单，写入了只有 10 首的 `netease-playlist-<id>.json`；同一天内 `loadNeteasePlaylistDetail(force:false)` 直接命中缓存）。
+- 口径：缓存文件名/格式随取数口径变化时必须升 key 版本，不能复用旧截断数据（对照歌单广场 `square-netease-v2-p<page>` 的先例）。
+- 修复：`DiscoverCacheKey.neteasePlaylistDetail` 改为 `netease-playlist-v2-<id>.json`（`DiscoverCache.swift`）；`DiscoverCacheTests.testS2CacheKeyFileNamesAndLimits` 改断言 v2 文件名；`DiscoverRepositoryTests` 断言新 key 存在且旧 key 不复用；G36 R13 要求 `DiscoverCache.swift` 含 `netease-playlist-v2-` + 红例「缓存键回退 v1」。
+
 ## 防再犯（闸 / 结构约束）
 
 - G36 R13：`NeteasePlaylistRemote.swift` 必须含 `enum NeteasePlaylistRemote` / `fetch(` / `neteaseSongDetail` / `NeteasePlaylistParser.merge`；`NeteaseDiscoverAdapter` 必须调 `NeteasePlaylistRemote.fetch(` 且禁止再出现 `NeteaseDiscoverParser.parsePlaylistDetail`；仓库必须用 `DiscoverLimits.neteasePlaylistDetailSongs`；ports 必须 `= ImportPolicies.maxSongs`；`DemoDiscoverS2` 必须 `neteaseDetailLoadedCount = 120`；考试红例覆盖「回退旧 parser」「limit 回退 100」「夹具回退 100」。

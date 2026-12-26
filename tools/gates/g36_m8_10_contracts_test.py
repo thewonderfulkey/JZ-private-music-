@@ -444,7 +444,10 @@ enum KuwoArtistParser {
 }
 """,
     f"{DOMAIN}/Discover/DiscoverCache.swift": """
-enum DiscoverCacheKey { static func file(page: Int) -> String { "square-netease-v2-p\\(page).json" } }
+enum DiscoverCacheKey {
+    static func file(page: Int) -> String { "square-netease-v2-p\\(page).json" }
+    static func detail(id: String) -> String { "netease-playlist-v2-\\(id).json" }
+}
 """,
     "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift": """
 struct NeteaseDiscoverAdapter {
@@ -667,6 +670,9 @@ def main() -> int:
     _case("R13 Demo 网易详情夹具回退 100", lambda r: _replace(
         r, "ios-v3/App/DemoDiscoverS2.swift",
         "neteaseDetailLoadedCount = 120", "neteaseDetailLoadedCount = 100"))
+    _case("R13 网易歌单详情缓存键回退 v1", lambda r: _replace(
+        r, f"{DOMAIN}/Discover/DiscoverCache.swift",
+        "netease-playlist-v2-", "netease-playlist-"))
     _case("R13 自动重试上限改成 3 次", lambda r: _replace(
         r, f"{CORE}/Policies/RetryPolicies.swift",
         "maxAutomaticRetries = 1", "maxAutomaticRetries = 3"))

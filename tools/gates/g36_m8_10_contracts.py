@@ -454,6 +454,8 @@ def scan(root: Path, _opts) -> ScanResult:
            "网易歌单详情上限必须复用 ImportPolicies.maxSongs（1000），酷我仍 100")
     c.need(DEMO_S2, (r"neteaseDetailLoadedCount\s*=\s*120",),
            "Demo 网易歌单详情夹具必须 120/120（验证全量载入）")
+    c.need_raw(CACHE, (r"netease-playlist-v2-",),
+               "网易歌单详情缓存键必须 v2（旧 v1 文件可能只有截断的前 10 首，升级后不得复用）")
     # T18/T19 唯一共享瞬态重试引擎（只重试瞬态、最多 1 次、403/429/cancelled 永不重试）
     c.need(RETRY_POLICY, (r"enum RetryPolicies", r"maxAutomaticRetries = 1", r"enum RetryRunner",
                           r"func isRetryable", r"case \.offline, \.timeout, \.decodeFailed",

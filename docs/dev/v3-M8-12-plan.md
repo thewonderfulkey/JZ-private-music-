@@ -31,18 +31,18 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 | 风险 |
 |---|---|---|---|---|---|
-| T13 | 下载页点行立即进播放页（单次点击反馈） | 已实现待验（本地） | PlayerModel.swift | G36 R13 + DownloadsUITests + 真机录屏 | 开页时播放态/失败态/重复弹页 |
-| T14 | 播放列表打开时当前曲居中 | 已实现待验（本地） | QueueSheet.swift | G36 R13 + UI/真机长队列 | 转场回调时机/LazyVStack scrollTo |
-| T15 | 删除下载页按歌手筛选入口 | 已实现待验（本地） | DownloadHeader/DownloadsScreen/DownloadModel/删 DownloadArtistPickerSheet | G36 R11 + DownloadsUITests | G36/G33/UI 旧标识 |
-| T16 | 播放页去掉进度条下加载小字 | 已实现待验（本地） | ProgressPane.swift / PlayerStyle.swift | G36 R13 | 失败状态行保留 |
-| T17 | 发现页点搜索框转场后聚焦（丝滑） | 已实现待验（本地） | JZUI/TransitionCompletion.swift / SearchScreen.swift / VisualPolicies.swift | G36 R13 + SearchFocusUITests + 真机录屏 | transitionCoordinator 不回调→0.45s 兜底 |
-| T18 | 歌手大全《花海》兜底源+自动重试 | 已实现待验（本地） | RetryPolicies/RetryRunner、SearchRescue、StreamEngine、SearchAdapterRunner/StreamAdapterSupport | Core/适配器测试 + 真机花海 | 严禁重试 403/429/cancelled；不写搜索历史 |
-| T19 | 歌手大全加载剩余歌曲自动重试 | 已实现待验（本地） | DiscoverAdapterRunner.fetch、TimeBudget | 适配器测试 + DiscoverUITests | 离线夹具失败次数变 2、等待变长 |
-| T20 | 搜索分类四按钮重设计排版 | 已实现待验（本地） | SearchHeader.swift | G36 R13 + UI 浅/深色/AX | 保留 search.scope.<raw> |
-| T21 | BANNER 网易歌单完整载入 | 已实现待验（本地） | NeteasePlaylistRemote/Parser/Adapter、NeteaseDiscoverAdapter、DiscoverRepository、DemoDiscoverS2、DiscoverUITests | Core/适配器/UI + 真机 BANNER | >100 首首次加载耗时/缓存；酷我仍 100 |
-| T22 | 下载页删左侧导入按钮与菜单补全进度/存储自检 | 已实现待验（本地） | DownloadsScreen.swift | G36 R11 + DownloadsUITests | 保留导入/写回后端与空态 CTA |
-| T23 | 下载页体积按最大适用单位换算 | 已实现待验（本地） | DownloadPolicies/DownloadQueries/调用点/DownloadReducerTests | Core 测试 + G36 R13 + UI | 其它测试断言旧 MB 文案 |
-| T24 | 下载页去掉保存位置展示（设置页保留） | 已实现待验（本地） | DownloadHeader/DownloadsScreen、G33 | G36 R11 + G33 + UI | 设置页保存位置保留 |
+| T13 | 下载页点行立即进播放页（单次点击反馈） | 已实现已验证 | PlayerModel.swift | G36 R13 + DownloadsUITests + 真机录屏 | 开页时播放态/失败态/重复弹页 |
+| T14 | 播放列表打开时当前曲居中 | 已实现已验证 | QueueSheet.swift | G36 R13 + UI/真机长队列 | 转场回调时机/LazyVStack scrollTo |
+| T15 | 删除下载页按歌手筛选入口 | 已实现已验证 | DownloadHeader/DownloadsScreen/DownloadModel/删 DownloadArtistPickerSheet | G36 R11 + DownloadsUITests | G36/G33/UI 旧标识 |
+| T16 | 播放页去掉进度条下加载小字 | 已实现已验证 | ProgressPane.swift / PlayerStyle.swift | G36 R13 | 失败状态行保留 |
+| T17 | 发现页点搜索框转场后聚焦（丝滑） | 已实现已验证 | JZUI/TransitionCompletion.swift / SearchScreen.swift / VisualPolicies.swift | G36 R13 + SearchFocusUITests + 真机录屏 | transitionCoordinator 不回调→0.45s 兜底 |
+| T18 | 歌手大全《花海》兜底源+自动重试 | 已实现已验证 | RetryPolicies/RetryRunner、SearchRescue、StreamEngine、SearchAdapterRunner/StreamAdapterSupport | Core/适配器测试 + 真机花海 | 严禁重试 403/429/cancelled；不写搜索历史 |
+| T19 | 歌手大全加载剩余歌曲自动重试 | 已实现已验证 | DiscoverAdapterRunner.fetch、TimeBudget | 适配器测试 + DiscoverUITests | 离线夹具失败次数变 2、等待变长 |
+| T20 | 搜索分类四按钮重设计排版 | 已实现已验证 | SearchHeader.swift | G36 R13 + UI 浅/深色/AX | 保留 search.scope.<raw> |
+| T21 | BANNER 网易歌单完整载入 | 已实现（r14 发现旧缓存 v1 → 缓存键 v2 待 r15 复验） | NeteasePlaylistRemote/Parser/Adapter、NeteaseDiscoverAdapter、DiscoverRepository、DemoDiscoverS2、DiscoverUITests | Core/适配器/UI + 真机 BANNER | >100 首首次加载耗时/缓存；酷我仍 100 |
+| T22 | 下载页删左侧导入按钮与菜单补全进度/存储自检 | 已实现已验证 | DownloadsScreen.swift | G36 R11 + DownloadsUITests | 保留导入/写回后端与空态 CTA |
+| T23 | 下载页体积按最大适用单位换算 | 已实现已验证 | DownloadPolicies/DownloadQueries/调用点/DownloadReducerTests | Core 测试 + G36 R13 + UI | 其它测试断言旧 MB 文案 |
+| T24 | 下载页去掉保存位置展示（设置页保留） | 已实现已验证 | DownloadHeader/DownloadsScreen、G33 | G36 R11 + G33 + UI | 设置页保存位置保留 |
 
 ## 3 验收判据（用户可观察）
 
@@ -63,5 +63,11 @@
 
 - 2026-12-26 14:03：承接上一会话（旧会话 9 项已落码未验、3 项已定位未落码）；本会话新开 goal，确认旧会话已停。
 - 2026-12-26 14:10：T18/T19（唯一共享 RetryPolicies/RetryRunner + SearchRescue alternates + 候选兜底验剩余 + 四类适配器接入）与 T21（NeteasePlaylistRemote 复用 + trackIds 补歌 + limit 1000 + Demo 120/120）并行落码完成；T15/T22/T24 的 UI 测试与 G33/G36 闸同步更新。
-- 2026-12-26 14:25：本地验证全绿：Core 1740/0（基线 1723→1740）、适配器 31/0（基线 14→31）+ 假绿自检；G33/G36 闸与考试同步更新（G36 新增 R13 契约与红例、G33 移除下载头路径要求）；KB 新增 KB-0023/0024/0025、更新 KB-0005（KB 共 25 张，`kb.py check` 通过）。
+- 2026-12-26 14:25：本地验证全绿：Core 1740/0（基线 1723→1740）、适配器 31/0（基线 14→31）+ 假绿自检；G33/G36 闸与考试同步更新（G36 新增 R13 契约与红例、G33 移除下载头路径要求）；KB 新增 KB-0023/0024/0025/0026、更新 KB-0005（KB 共 26 张，`kb.py check` 通过）。
 - 2026-12-26 14:35：本地 33 闸 + 33 考 66/66（355.1s）+ pbxproj + 旧线冻结通过。版本 bump 2.5.9 (12)；准备提交并触发 verify-fast / UI targeted / IPA。
+
+
+- 2026-12-26 14:36：提交 `3d5cdc0d` 并推送 `fix/m811`；触发 verify-fast #35 / UI targeted #33（6 类 47 条）/ IPA #14。
+- 2026-12-26 14:47–15:04：r14（2.5.9 (12)，IPA 6,796,879 B，sha256 `19238faa…`，audit 16/16，全能签安装成功）真机定向复验 T13–T24：T13 点行 600ms 内播放页已打开；T14 第 25 首《如愿》队列居中；T15 搜索「周杰伦」筛出歌曲、无歌手筛选按钮；T16 切《花海》650ms 截图只有播放键菊花、无加载小字；T17 搜索页自动聚焦键盘 + T20 四段条；T18 搜索《花海》正常播放；T19 周杰伦歌手页「显示更多」加载后续歌曲无报错；T21 首次仍「已载入 10 首 / 共 20 首」、下拉刷新后 20/20 完整；T22 菜单仅「导入本地音乐」；T23「25 GB」；T24 设置页保存位置保留。
+- 2026-12-26 15:05：T21 根因 = 当日旧缓存 v1（旧版写入 10 首）被复用 → `DiscoverCacheKey.neteasePlaylistDetail` 升 `netease-playlist-v2-`；`DiscoverCacheTests`/`DiscoverRepositoryTests` 断言更新；G36 R13 锚点 + 红例；KB-0023 追加；Core 重跑 1740/0、G36 闸+考试通过。
+- 2026-12-26 15:08：流程更新（老板授权）：`AGENTS.md` §0-C / `docs/knowledge/README.md` §0b–§0e / KB-0007 / skill §0-C / HANDOFF-TEMPLATE 写入「触发条件 / 免更新清单 / 判断权 / 流程位置」。KB 26 张（新增 KB-0023/0024/0025/0026，更新 KB-0005/0007）。
