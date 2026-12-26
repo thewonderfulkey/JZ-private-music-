@@ -1,7 +1,7 @@
 # HANDOFF · 2.5.9 (12) · M8-12（2026-12-26，最终交付候选 r15 / 82913a46，待裁判 PASS + 发群收尾）
 
 ## 0 一句话状态
-本轮目标：修复老板 2026-12-26 对 2.5.8 (11) r13 的 12 项真机反馈（T13–T24）。完成度：**T13–T24 全部完成并验证**；本地 Core 1740/0、适配器 31/0、33 闸 + 33 考 66/66、KB 26 张；CI verify-fast #38（head `fdddbb8f`）绿、UI targeted #35（head `3840db66`，6 类 47 条）47/0 `TEST SUCCEEDED`、IPA #15（head `82913a46`）成功 → **最终包 r15**（2.5.9 (12)，6,797,131 B，sha256 `02906724…`，audit 16/16）；r14（`3d5cdc0d`）已真机定向复验 T13–T24，T21 暴露当日旧缓存 v1 → 缓存键 v2（`82913a46`）→ r15 真机首次 20/20 复验通过；独立裁判第一/二/三轮 FAIL 均为文档/证据自洽问题（manifest 指纹、files 重复与自述、HANDOFF 头部仍写旧 HEAD/未提交）→ 已逐条修复并重生成 manifest，第四轮复核中；复核 PASS 后写 `judge/verdict.json`、重生成 manifest（judge 字段）、提交 docs、发最终包 r15 到 IPA 群、更新台账 done 并补完 goal。手机 USB 在线（iPhone15,4 / iOS 27.2.1，装最终包 r15）。本会话 goal `goal-3fcdd333-7afa-46d3-8c58-3e9336ac6e2f` active。
+本轮目标：修复老板 2026-12-26 对 2.5.8 (11) r13 的 12 项真机反馈（T13–T24）。完成度：**T13–T24 全部完成并验证**；本地 Core 1740/0、适配器 31/0、33 闸 + 33 考 66/66、KB 26 张；CI verify-fast #38（head `fdddbb8f`）绿、UI targeted #35（head `3840db66`，6 类 47 条）47/0 `TEST SUCCEEDED`、IPA #15（head `82913a46`）成功 → **最终包 r15**（2.5.9 (12)，6,797,131 B，sha256 `02906724…`，audit 16/16）；r14（`3d5cdc0d`）已真机定向复验 T13–T24，T21 暴露当日旧缓存 v1 → 缓存键 v2（`82913a46`）→ r15 真机首次 20/20 复验通过；独立裁判第一/二/三/四轮 FAIL 均为文档/证据自洽问题（manifest 指纹、files 重复与自述、HANDOFF 头部/§7 旧轮次、judge_history 缺轮次、residuals 耗时口径）→ 已逐条修复（builder 改为动态读取 judge/verdict-round*.json 生成 judge_history；HANDOFF §7 重写；residuals 改为准确口径）并重生成 manifest，第五轮复核中；复核 PASS 后写 `judge/verdict.json`、重生成 manifest（judge 字段自动含全部轮次）、提交 docs、发最终包 r15 到 IPA 群、更新台账 done 并补完 goal。手机 USB 在线（iPhone15,4 / iOS 27.2.1，装最终包 r15）。本会话 goal `goal-3fcdd333-7afa-46d3-8c58-3e9336ac6e2f` active。
 
 ## 1 本轮目标与非目标
 - 12 条反馈见 `docs/requirements/2026-12-26-最新包12项反馈.md` / `docs/dev/v3-M8-12-plan.md`（T13–T24）。
@@ -23,7 +23,7 @@
 - [完成] T1–T12 历史轮次（v3-M8-11）已交付 r13。
 
 ## 3 剩余收尾（新会话先做）
-1. 独立裁判复核（当前为第四轮；工作区已修第三轮 MUST_FIX：HANDOFF 改为不写自身 HEAD 的稳定基线表述、校正耗时/文件数口径、补第三轮记录）。PASS 后把判决写入 `evidence/v3-M8-12/judge/verdict.json` + `judge-m8-12.md`，重生成 manifest（含 judge 字段与 judge_history 三轮记录）。
+1. 独立裁判复核（下一轮 = 第五轮；工作区已修第四轮 3 项 MUST_FIX：judge_history 改为动态读取 `judge/verdict-round*.json`（已含 1–4 轮）、HANDOFF §7 终态重写、residuals 耗时口径修正）。PASS 后把判决写入 `evidence/v3-M8-12/judge/verdict.json` + `judge-m8-12.md`，重生成 manifest（`judge` 字段 + `judge_history` 自动含全部轮次），commit + push。
 2. 提交最后 docs/evidence/manifest（只 add 明确文件），push `fix/m811`；如需最终 CI 身份可再做 docs-only（产品树 `ios-v3/App|Packages|Widget` 自 `82913a46` 起零差异）。
 3. 发最终包 r15 到飞书 IPA 群：`python tools/notify/lark.py --title "v2.5.9 (12) 已出包" --file evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa --name "JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa"`；把 `handoff_tasks` T13–T24 全部标 done（带验证+证据 note）；`handoff_library` 更新卡片；`update_goal` 标 complete。
 4. 不得把中间包 r14 当最终包；不得忘记 r15 已装真机并复验 T21。
@@ -37,7 +37,7 @@
 - 本地：`verify.sh --logic-only` → Core **1740/0**（基线 1740，含缓存键 v2 后重跑 1740/0）、适配器 **31/0**（基线 31）+ 假绿自检；`verify.sh --gates-only` → **33 闸 + 33 考 66/66**（final 日志 139.5s；首次全量 355.1s）+ pbxproj + 旧线冻结；`kb.py check` 26 张通过。日志在 `evidence/v3-M8-12/local/`。
 - CI：verify-fast #38（run `51930477016`，head `fdddbb8f`，docs/evidence；产品/测试树与 `3840db66` 相同）success（gates 66、logic 1740/0、adapters 31/0）；#37（run `51913512349`，head `35d0eb33`）success；#36（head `82913a46`）failure 仅 G37（KB-0026 卡片文件漏提交，docs-only 补交后 #37/#38 全绿）；UI targeted #35（run `51921501732`，head `3840db66`，6 类 47 条）**47 tests / 0 failures / TEST SUCCEEDED**；#34（run `51912959324`，head `82913a46`）45/2（两处测试脚本问题：工具栏 Menu 直接 tap 触发 kAXErrorCannotComplete；Settings 旧断言要求含 MB → 由 test-only `3840db66` 修复，app 二进制不变）；#33 被并发组取消（历史）；IPA #15（run `51912965485`，head `82913a46`）success；IPA #14（head `3d5cdc0d`）success（r14 中间候选）；verify-fast #35（head `3d5cdc0d`）success。
 - 真机：r14（`3d5cdc0d`）装真机定向复验 T13–T24（`evidence/v3-M8-12/device/r14/README.md` + 截图/录屏/分析）；T21 旧缓存问题闭环后 r15（`82913a46`）装真机首次 20/20（`device/r15/README.md` + 截图）。两个 install.log 均 `Installation succeed`。录屏（phone_driver RTP→mp4）一律 2.00s 不可计秒，计时用墙钟截图（600ms）。
-- 独立裁判：第一轮 `judge/verdict-round1.json`（FAIL：manifest README 指纹过期）→ 已修；第二轮 `judge/verdict-round2.json`（FAIL：HANDOFF 未终态、manifest files 重复）→ manifest 去重已闭合、HANDOFF 已重写；第三轮 `judge/verdict-round3.json`（FAIL：HANDOFF §4/§5 仍写旧 HEAD 与“修复中”）→ 已改为不写自身 HEAD 的稳定基线表述并重生成 manifest；第四轮复核中。`judge/verdict.json` 在第四轮 PASS 后写入，届时重生成 manifest（judge 字段）并提交。
+- 独立裁判：第一轮 `judge/verdict-round1.json`（FAIL：manifest README 指纹过期）→ 已修；第二轮 `judge/verdict-round2.json`（FAIL：HANDOFF 未终态、manifest files 重复）→ manifest 去重已闭合、HANDOFF 已重写；第三轮 `judge/verdict-round3.json`（FAIL：HANDOFF §4/§5 仍写旧 HEAD 与未提交表述）→ 已改为不写自身 HEAD 的稳定基线表述；第四轮 `judge/verdict-round4.json`（FAIL：judge_history 缺第三轮、HANDOFF §7 旧轮次、residuals 耗时口径）→ 已修（builder 动态生成 history、§7 重写、residuals 口径）；第五轮复核中。`judge/verdict.json` 在第五轮 PASS 后写入，届时重生成 manifest（judge 字段）并提交。
 - 证据基线：`evidence/v3-M8-12/README.md`、`manifest.json`、`ci/`、`local/`、`ipa/`、`device/`、`repro/`、`judge/`、`scripts/`。
 
 ## 5b 本轮 KB（知识库本体）
@@ -57,9 +57,9 @@
   6. UI targeted 耗时 ~62 分钟/47 条（Intel 慢 runner，KB-0015）；建议后续保持按影响面选类。
 
 ## 7 新会话第一件事（≤3 条，可直接执行）
-1. 读本 HANDOFF + `evidence/v3-M8-12/manifest.json` + `judge/verdict-round2.json`；确认 `git status --short` 仅剩 docs/evidence/judge 改动。
-2. 跑第三轮独立裁判（只读，读 manifest/README/日志/截图说明，核 files 全量指纹、criteria 14/14、KB、CI、HANDOFF 终态、files 唯一路径数 == 条数）；PASS 后写 `judge/verdict.json` + `judge-m8-12.md`，重生成 manifest，commit + push。
-3. 发最终包 r15 到 IPA 群（`tools/notify/lark.py`），`handoff_tasks` T13–T24 全标 done，更新卡片，`update_goal` complete。
+1. 读本 HANDOFF、`evidence/v3-M8-12/manifest.json`、`judge/verdict-round*.json`（已有 1–4 轮，均为文档/证据自洽 FAIL 且已逐条修复）。确认 `git status --short -- ios-v3` 为空（tracked 产品/测试树干净）；仓库里大量与本轮无关的既有未跟踪文件不要 add。
+2. 送独立裁判做下一轮复核（第五轮；builder 已改为动态读取 `judge/verdict-round*.json` 生成 `judge_history`，HANDOFF/manifest 口径已对齐）。PASS 后把判决写入 `evidence/v3-M8-12/judge/verdict.json` + `judge-m8-12.md`，重生成 manifest（`judge` 字段 + `judge_history` 自动含全部轮次），commit + push。
+3. 发最终包 r15 到飞书 IPA 群：`python tools/notify/lark.py --title "v2.5.9 (12) 已出包" --file evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa --name "JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa"`；`handoff_tasks` T13–T24 全标 done（带验证+证据 note）；`handoff_library` 更新卡片；`update_goal` complete。
 
 ## 8 旧会话 goal 状态
 - 旧会话 `session-648dda8c-336b-414f-8d88-438f8cc94283` 的 goal 已暂停；旧会话已停不再续跑。

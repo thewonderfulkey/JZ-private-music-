@@ -1,0 +1,11 @@
+{
+  "verdict": "FAIL",
+  "must_fix": [
+    "manifest.json 的 judge_history 仅含 round 1、2 两条 FAIL，缺第三轮 FAIL（verdict-round3.json / judge-m8-12-round3.md 已在库并被 files 收录）；与 HANDOFF §3 的『judge_history 三轮记录』及提交 5275161f 的说明不符。根因是 scripts/build_manifest.py 当前硬编码两轮。请更新生成器补入第三轮记录并重生成 manifest；本轮 FAIL 也应按同一规则落盘并记入 judge_history，PASS 轮再追加 PASS 记录，HANDOFF §3 的轮次表述同步。",
+    "docs/dev/HANDOFF.md §7 仍是旧轮次指引：要求读 judge/verdict-round2.json、跑『第三轮独立裁判』；与当前第四轮（§3/§5）及已存在的 verdict-round3.json 矛盾；§7.1『git status --short 仅剩 docs/evidence/judge 改动』也与实际（tracked 干净、存在大量既有未跟踪文件）不符。请改为当前/终态口径。",
+    "manifest.json 的 residuals 末条仍称 local-gates-final.log 的 139.5s 是『文档/KB 更新后的重跑』；但日志文件时间 14:38:20 早于 KB-0026 14:41:50、AGENTS/知识库 README 14:46/14:47 与缓存键 v2 15:03，且与 README/criteria 已更正的『final 重跑 139.5s；首次全量 355.1s；最终以 CI #38 为准』矛盾；根因是 scripts/build_manifest.py L324 硬编码。请修正口径并重生成。"
+  ],
+  "notes": "独立只读复核；未联网、未跑 iOS/UI、未操作手机。第三轮唯一 MUST_FIX（HANDOFF §4/§5 旧 HEAD/工作区未提交/修复中）已闭合：§4 改为固定基线提交史 + git log -1，§5 记录四轮状态，git log --oneline -12 与描述一致。manifest 全量核对：files 217/217 唯一、0 空 hash、217/217 bytes+sha256 与磁盘一致；criteria 14/14 ok 且 evidence 全部存在；judge.verdict=null（pending）；deleted_product_files 1 个正确且磁盘已删。KB 26 张；CI verify-fast #38/#37 success、UI #35 47/0 TEST SUCCEEDED、UI #34 45/2 failure、IPA #15 success；本地 core 1740/0（两版日志）、adapters 31/0、gates 66/66（final 139.5s，首次 355.1s）；产品树 82913a46..HEAD 对 App/Packages/Widget 无差异，git status --short -- ios-v3 为空；r14/r15 README、两个 install.log 的 Installation succeed、关键 PNG 均存在；r15 audit 16/16。仍 FAIL：manifest.judge_history 缺第三轮；HANDOFF §7 旧口径；manifest residuals 耗时口径不实。均为 docs/evidence 自洽项，无需重跑产品测试；限制：CI 结论来自保存 JSON/日志，真机结论来自 README/install.log/截图，未审计源码实现细节。",
+  "reviewer": "independent-subagent",
+  "at": "2026-12-26T18:11:23+08:00"
+}

@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-12",
-  "generated_at": "2026-12-26T10:08:49+00:00",
+  "generated_at": "2026-12-26T10:13:25+00:00",
   "branch": "fix/m811",
   "version": "2.5.9 (12)",
   "base_commit": "dfdab2ef",
@@ -485,16 +485,17 @@
   "judge": {
     "verdict": null,
     "must_fix": [],
-    "notes": "未做"
+    "notes": "pending：最终判决在独立裁判 PASS 后写入 verdict.json"
   },
   "judge_history": [
     {
       "round": 1,
       "verdict": "FAIL",
       "must_fix": [
-        "manifest 登记的 README.md 指纹过期（README 在 manifest 生成后被编辑）"
+        "证据位置：evidence/v3-M8-12/manifest.json files 里的 README.md 项。必须修理由：manifest 登记 README.md 为 14,452 B / sha256 cbb6bdc66934e3caaea20201968a3fe988181c9a932a94429842b939fecdb7dc，磁盘当前最终 README 为 15,382 B / sha256 a00bd8a5661eae0b8bac9345771e52ad9e8fef6588459954a348caf9e4e85ea4；README 在 17:56 追加了 #38/知识库流程段，晚于 manifest 生成时间 17:54:57。必须重新生成 manifest 并复查全量 files 指纹，使证据包自洽。"
       ],
-      "fixed": "重新生成 manifest（README/HANDOFF/plan 更新与 files 路径转义修复）后送第二轮复核",
+      "notes": "T13–T24 功能证据链基本齐全：r14/r15 真机截图、core 1740/0、adapters 31/0、gates 66/66、UI #35 47/0（test-only 3840db66）、r15 IPA 6,797,131 B / sha256 02906724… / audit 16/16、KB 26 张均独立核对通过。判 FAIL 仅因 manifest 的 README.md 指纹过期；另发现 README/manifest residuals 与 HANDOFF/plan 仍有过时的 #34 或 r15 待验表述，及最终 #38 证据未提交，均列为非阻塞收尾项。限制：未联网，未跑 iOS/UI，未操作手机；CI 结论仅依据保存的 JSON/日志。",
+      "at": "2026-12-26T17:58:09+08:00",
       "evidence": [
         "evidence/v3-M8-12/judge/verdict-round1.json",
         "evidence/v3-M8-12/judge/judge-m8-12-round1.md"
@@ -504,13 +505,42 @@
       "round": 2,
       "verdict": "FAIL",
       "must_fix": [
-        "HANDOFF 终态未同步（标题/T21/§3–§5/§7 仍停留中途状态）",
-        "manifest files 清单存在 20 个重复路径且 judge_history 自述已去重不实"
+        "docs/dev/HANDOFF.md 的终态仍未同步：L1 标题仍是“缓存键 v2 修复待 r15”，L21 的 T21 仍写“修复（未提交）”且只记录 r14 的 10/20→刷新 20/20；§3（L27-L31）仍把 v2 提交/CI/r15 真机/证据收尾列为“未完成”，§4（L34-L35）仍写 HEAD 3d5cdc0d、“r15 待出”，§5（L40-L42）仍写“r15 的 CI 待跑”“独立裁判：未做”，§7 仍是已完成步骤。与 README、plan、manifest 的最终 r15 首次 20/20 状态矛盾。请同步为真实终态（含 r15/82913a46、#38/#35/#15 与真实复核轮次），并重生成 manifest（HANDOFF 等指纹会变）。",
+        "evidence/v3-M8-12/manifest.json files 去重仍未完成：233 条记录只有 213 个唯一路径，20 个路径各出现 2 次（含 requirements、AGENTS.md、CHANGELOG.md、HANDOFF.md、plan、KB 卡片、tools/gates 等）；judge_history[0].fixed 却声称已“files 去重/路径转义修复”。转义与空 hash 已清（requirements 两条均为正常路径且 hash 正确），但重复项仍在。请对 files 去重并重生成 manifest，或改正该陈述。"
       ],
-      "fixed": "HANDOFF 重写为终态；manifest 生成器按路径去重并更新 local-gates 耗时口径；重新生成后送第三轮复核",
+      "notes": "只读复核；未联网、未跑 iOS/UI、未操作手机；CI 结论仅依据保存的 JSON/日志，截图只目视核对 r14 T21 两张与 r15 T21 两张。第一轮唯一 MUST_FIX（README 指纹过期）已闭合：manifest files 233 条 bytes/sha256 与磁盘全部一致（0 缺失、0 不一致、0 转义路径），criteria 14/14 ok 且 evidence 全部存在；README 现 15,562 B / 992304f0…。其余关键事实核对通过：KB 26 张；本地 core 1740/0（含 after-cache-v2）、adapters 31/0、gates 66/66（final 139.5s，首次 355.1s 已注明）；CI #38（fdddbb8f）与 #37（35d0eb33）success，UI #35（3840db66）47/0 TEST SUCCEEDED，#34（82913a46）45/2 历史，IPA #15 success；r15 IPA 6,797,131 B / sha256 02906724… / audit 16/16，r14 仅中间候选；82913a46..HEAD 对 App/Packages/Widget 无差异，3840db66 仅改 UITests，工作区 ios-v3 干净；两个 install.log 均含 Installation succeed，r15 截图显示 20 首且底部第 20 首存在。仍 FAIL 仅因 HANDOFF 终态与 manifest 去重/自述不一致；除此之外未发现产品/CI/真机证据链新的阻断项。judge_history 如实记录第一轮 FAIL；judge 字段仍为 pending，按约定待主代理写入本轮判决。",
+      "at": "2026-12-26T18:03:04+08:00",
       "evidence": [
         "evidence/v3-M8-12/judge/verdict-round2.json",
         "evidence/v3-M8-12/judge/judge-m8-12-round2.md"
+      ]
+    },
+    {
+      "round": 3,
+      "verdict": "FAIL",
+      "must_fix": [
+        "docs/dev/HANDOFF.md 终态仍未同步（第二轮 MUST_FIX ① 未闭合）：§4 仍写 HEAD `d754c3a4` + 工作区未提交（实际 HEAD `33f8416a`，已提交/推送且 tracked worktree 干净；提交史也未列 `33f8416a`），§5 仍写第二轮「修复中」。请改为 `33f8416a` 终态（如实注明第二轮已修复及当前复核状态），并重生成 manifest；manifest `judge_history[1].fixed` 所称「HANDOFF 重写为终态」须与实际一致。"
+      ],
+      "notes": "独立只读复核；未联网、未跑 iOS/UI、未操作手机；未以源码实现细节作为通过依据。第一轮 README 指纹已闭合；第二轮 manifest 去重已闭合：files 215/215 唯一、0 空 hash、215/215 bytes/sha256 与磁盘一致（README 15,562 B / 992304f0…、HANDOFF 13,991 B / 41c23352…、r15 IPA 6,797,131 B / 02906724… 等），criteria 14/14 ok 且 evidence 全部存在，deleted_product_files 单列且磁盘已删；judge_history 含两轮 FAIL；judge 仍 pending 符合约定。KB 26 张；本地 core 1740/0（含 after-cache-v2）、adapters 31/0、gates 66/66（final 139.5s；首次 355.1s 已注明）；CI #38/#37 success、UI #35 47/0 TEST SUCCEEDED、#34 45/2 历史、IPA #15 success；r15 audit 16/16；真机 r14/r15 安装日志与 r15 首次 20/20 截图已核对。仍 FAIL 仅因 HANDOFF §4/§5 未终态（manifest judge_history 自述随之不实）。",
+      "at": "2026-12-26T18:07:21+08:00",
+      "evidence": [
+        "evidence/v3-M8-12/judge/verdict-round3.json",
+        "evidence/v3-M8-12/judge/judge-m8-12-round3.md"
+      ]
+    },
+    {
+      "round": 4,
+      "verdict": "FAIL",
+      "must_fix": [
+        "manifest.json 的 judge_history 仅含 round 1、2 两条 FAIL，缺第三轮 FAIL（verdict-round3.json / judge-m8-12-round3.md 已在库并被 files 收录）；与 HANDOFF §3 的『judge_history 三轮记录』及提交 5275161f 的说明不符。根因是 scripts/build_manifest.py 当前硬编码两轮。请更新生成器补入第三轮记录并重生成 manifest；本轮 FAIL 也应按同一规则落盘并记入 judge_history，PASS 轮再追加 PASS 记录，HANDOFF §3 的轮次表述同步。",
+        "docs/dev/HANDOFF.md §7 仍是旧轮次指引：要求读 judge/verdict-round2.json、跑『第三轮独立裁判』；与当前第四轮（§3/§5）及已存在的 verdict-round3.json 矛盾；§7.1『git status --short 仅剩 docs/evidence/judge 改动』也与实际（tracked 干净、存在大量既有未跟踪文件）不符。请改为当前/终态口径。",
+        "manifest.json 的 residuals 末条仍称 local-gates-final.log 的 139.5s 是『文档/KB 更新后的重跑』；但日志文件时间 14:38:20 早于 KB-0026 14:41:50、AGENTS/知识库 README 14:46/14:47 与缓存键 v2 15:03，且与 README/criteria 已更正的『final 重跑 139.5s；首次全量 355.1s；最终以 CI #38 为准』矛盾；根因是 scripts/build_manifest.py L324 硬编码。请修正口径并重生成。"
+      ],
+      "notes": "独立只读复核；未联网、未跑 iOS/UI、未操作手机。第三轮唯一 MUST_FIX（HANDOFF §4/§5 旧 HEAD/工作区未提交/修复中）已闭合：§4 改为固定基线提交史 + git log -1，§5 记录四轮状态，git log --oneline -12 与描述一致。manifest 全量核对：files 217/217 唯一、0 空 hash、217/217 bytes+sha256 与磁盘一致；criteria 14/14 ok 且 evidence 全部存在；judge.verdict=null（pending）；deleted_product_files 1 个正确且磁盘已删。KB 26 张；CI verify-fast #38/#37 success、UI #35 47/0 TEST SUCCEEDED、UI #34 45/2 failure、IPA #15 success；本地 core 1740/0（两版日志）、adapters 31/0、gates 66/66（final 139.5s，首次 355.1s）；产品树 82913a46..HEAD 对 App/Packages/Widget 无差异，git status --short -- ios-v3 为空；r14/r15 README、两个 install.log 的 Installation succeed、关键 PNG 均存在；r15 audit 16/16。仍 FAIL：manifest.judge_history 缺第三轮；HANDOFF §7 旧口径；manifest residuals 耗时口径不实。均为 docs/evidence 自洽项，无需重跑产品测试；限制：CI 结论来自保存 JSON/日志，真机结论来自 README/install.log/截图，未审计源码实现细节。",
+      "at": "2026-12-26T18:11:23+08:00",
+      "evidence": [
+        "evidence/v3-M8-12/judge/verdict-round4.json",
+        "evidence/v3-M8-12/judge/judge-m8-12-round4.md"
       ]
     }
   ],
@@ -520,7 +550,7 @@
     "大歌单（数百/1000 首）仍受发现页详情 20s 总 deadline 与 2MB 缓存文件上限约束（本轮未改策略）。",
     "旧 v1 详情缓存文件仍留在设备磁盘但不再被读取。",
     "r14 相关 UI targeted #33 被新派发同分支并发组自动取消（未完成）；UI #34（head 82913a46）47 条 = 45/2，两处均为测试脚本自身问题，已由 test-only 3840db66 修复；最终 UI 证据 = #35（head 3840db66，47/0，TEST SUCCEEDED）。",
-    "local-gates-final.log 的汇总耗时 139.5s 是文档/KB 更新后的重跑；首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）。"
+    "本地 gates 两次运行：local-gates-final.log 记录 66/66 用时 139.5s；首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）；最终代码判据以 CI #38 的 gates 66/66 为准。"
   ],
   "docs": [
     "docs/requirements/2026-12-26-最新包12项反馈.md",
@@ -549,8 +579,8 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 14467,
-      "sha256": "66fbe6d4a90349de019d45f8a2d5f13537e61dbdf9bda5c6b395fa078ed6408d"
+      "bytes": 15365,
+      "sha256": "3f38b2c0dc547087970aa9fed7e43525a1dd2c9258ccb56c8337382bf2f3988d"
     },
     {
       "path": "docs/dev/v3-M8-12-plan.md",
@@ -1108,6 +1138,11 @@
       "sha256": "9b7755c4e222e87cee6bdf2867002f146286898d2b69e17f019885992a637b2d"
     },
     {
+      "path": "evidence/v3-M8-12/judge/judge-m8-12-round4.md",
+      "bytes": 3490,
+      "sha256": "0dcd8a6f963f3c5d98c762a47e7b2a1a481c875f13160db3f9bf96c63a8aff12"
+    },
+    {
       "path": "evidence/v3-M8-12/judge/verdict-round1.json",
       "bytes": 1182,
       "sha256": "3a517a18ef44fd4e2cbb7697a6c8b2e32b553efdbc1e5f81e5e68eda85248b0d"
@@ -1121,6 +1156,11 @@
       "path": "evidence/v3-M8-12/judge/verdict-round3.json",
       "bytes": 1530,
       "sha256": "ee4fbe20e78123c8f1a4b6a771dc557f0c44993b652ce5b1007e974cdaf0e210"
+    },
+    {
+      "path": "evidence/v3-M8-12/judge/verdict-round4.json",
+      "bytes": 2681,
+      "sha256": "d875bfb2d61e1e77161f281a3dbac9be71355025f6d76cee13f45b1dd896f844"
     },
     {
       "path": "evidence/v3-M8-12/local/adapter-tests.log",
@@ -1334,8 +1374,8 @@
     },
     {
       "path": "evidence/v3-M8-12/scripts/build_manifest.py",
-      "bytes": 23008,
-      "sha256": "62c3e1c66f686568f5c75b29f399aa32771c743b4b32fa0e6df8ebc4654b2c3b"
+      "bytes": 22809,
+      "sha256": "ec206c332f6f016327f85d8574e8a7cbd85423eddcc6abc5bd4093c5124c5725"
     },
     {
       "path": "evidence/v3-M8-12/scripts/extract_frames.py",

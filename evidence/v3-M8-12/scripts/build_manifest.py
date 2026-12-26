@@ -178,7 +178,7 @@ def main() -> int:
     ]
 
     verdict_path = EV / "judge" / "verdict.json"
-    judge = read_json(verdict_path) or {"verdict": None, "must_fix": [], "notes": "未做"}
+    judge = read_json(verdict_path) or {"verdict": None, "must_fix": [], "notes": "pending：最终判决在独立裁判 PASS 后写入 verdict.json"}
 
     task_rows = {
         "T13": "download row opens player immediately (600ms shot) — device r14 + G36 R13 + UI",
@@ -229,6 +229,25 @@ def main() -> int:
             continue
         by_path[item["path"]] = item
     files = [by_path[k] for k in sorted(by_path)]
+
+    judge_history = []
+    for i in range(1, 12):
+        vp = EV / "judge" / f"verdict-round{i}.json"
+        rp = EV / "judge" / f"judge-m8-12-round{i}.md"
+        if not vp.is_file():
+            continue
+        data = json.loads(vp.read_text(encoding="utf-8"))
+        ev = [str(vp.relative_to(ROOT)).replace("\\", "/")]
+        if rp.is_file():
+            ev.append(str(rp.relative_to(ROOT)).replace("\\", "/"))
+        judge_history.append({
+            "round": i,
+            "verdict": data.get("verdict"),
+            "must_fix": data.get("must_fix", []),
+            "notes": data.get("notes", ""),
+            "at": data.get("at"),
+            "evidence": ev,
+        })
 
     manifest = {
         "round": "v3-M8-12",
@@ -302,26 +321,14 @@ def main() -> int:
         },
         "criteria": criteria,
         "judge": judge,
-        "judge_history": [
-            {"round": 1, "verdict": "FAIL", "must_fix": [
-                "manifest 登记的 README.md 指纹过期（README 在 manifest 生成后被编辑）"
-             ], "fixed": "重新生成 manifest（README/HANDOFF/plan 更新与 files 路径转义修复）后送第二轮复核",
-             "evidence": ["evidence/v3-M8-12/judge/verdict-round1.json",
-                          "evidence/v3-M8-12/judge/judge-m8-12-round1.md"]},
-            {"round": 2, "verdict": "FAIL", "must_fix": [
-                "HANDOFF 终态未同步（标题/T21/§3–§5/§7 仍停留中途状态）",
-                "manifest files 清单存在 20 个重复路径且 judge_history 自述已去重不实"
-             ], "fixed": "HANDOFF 重写为终态；manifest 生成器按路径去重并更新 local-gates 耗时口径；重新生成后送第三轮复核",
-             "evidence": ["evidence/v3-M8-12/judge/verdict-round2.json",
-                          "evidence/v3-M8-12/judge/judge-m8-12-round2.md"]}
-        ],
+        "judge_history": judge_history,
         "evidence_package_note": "evidence package 基线提交 fdddbb8f（docs_evidence_commit）；之后仅 docs/evidence/judge 文件提交（产品树 ios-v3/App|Packages|Widget 无差异，UITests-only 提交 3840db66 不改 app 二进制）；manifest 在最终文档提交中重生成，docs_evidence_commit 保持 fdddbb8f。",
         "residuals": [
             "T18 真机走的是搜索入口（16/18 截图），未单独重走「歌手大全→周杰伦→花海」点击路径；同一 SearchRescue/StreamEngine 链路由 Core 测试覆盖。",
             "大歌单（数百/1000 首）仍受发现页详情 20s 总 deadline 与 2MB 缓存文件上限约束（本轮未改策略）。",
             "旧 v1 详情缓存文件仍留在设备磁盘但不再被读取。",
             "r14 相关 UI targeted #33 被新派发同分支并发组自动取消（未完成）；UI #34（head 82913a46）47 条 = 45/2，两处均为测试脚本自身问题，已由 test-only 3840db66 修复；最终 UI 证据 = #35（head 3840db66，47/0，TEST SUCCEEDED）。",
-            "local-gates-final.log 的汇总耗时 139.5s 是文档/KB 更新后的重跑；首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）。",
+            "本地 gates 两次运行：local-gates-final.log 记录 66/66 用时 139.5s；首次全量 66/66 为 355.1s（plan/CHANGELOG 记录）；最终代码判据以 CI #38 的 gates 66/66 为准。",
         ],
         "docs": [
             "docs/requirements/2026-12-26-最新包12项反馈.md",
