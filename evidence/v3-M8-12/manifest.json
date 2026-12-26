@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-12",
-  "generated_at": "2026-12-26T10:13:25+00:00",
+  "generated_at": "2026-12-26T10:15:54+00:00",
   "branch": "fix/m811",
   "version": "2.5.9 (12)",
   "base_commit": "dfdab2ef",
@@ -483,9 +483,11 @@
     }
   ],
   "judge": {
-    "verdict": null,
+    "verdict": "PASS",
     "must_fix": [],
-    "notes": "pending：最终判决在独立裁判 PASS 后写入 verdict.json"
+    "notes": "独立只读复核；未联网、未跑 iOS/UI、未操作手机；未以源码实现细节作为通过依据。第四轮 3 项 MUST_FIX 全部闭合：manifest.judge_history 由 builder 动态读取 judge/verdict-round*.json，现含 round 1–4 四条 FAIL，与 verdict 文件逐字段一致且证据路径均存在；judge 仍为 pending，符合约定。HANDOFF §7 已改为终态（读 1–4 轮 + 第五轮复核），git status 表述与实际一致，§4 不写自身 HEAD，全文无“待 r15/未提交/修复中/r15 待出/独立裁判：未做”等当前态中途表述（历史轮次描述性引用除外）。manifest residuals 末条改为“final 139.5s / 首次 355.1s / 最终以 CI #38 为准”，与 README/criteria 一致。manifest 自洽：files 219/219 唯一、0 空 hash、219/219 bytes+sha256 与磁盘一致；criteria 14/14 ok 且 evidence 全部存在；deleted_product_files 1 个正确。KB check 26 张通过；本地 core 1740/0（两版日志）、adapters 31/0、gates 66/66（139.5s；首次 355.1s）；CI verify-fast #38/#37 success、UI #35 47/0 TEST SUCCEEDED、#34 45/2 历史（未写成 47/0）、IPA #15 success；git diff 82913a46..HEAD 对 App/Packages/Widget 为空，git status --short -- ios-v3 为空，HEAD cd1c98cf 仅 docs/evidence；r14/r15 README 与 install.log 均含 Installation succeed、r15 首次 20/20 截图存在；r15 IPA 6,797,131 B / sha256 02906724… / audit 16/16；r14 仅中间候选；未验/风险已登记。限制：CI 结论来自保存 JSON/日志，真机结论来自 README/install.log/截图，未审计源码实现。非阻塞：PASS 后要把本 PASS 记入 judge_history，需同时写 judge/verdict-round5.json（或扩展生成器读取 verdict.json），否则重生成只更新 judge 字段。本判决为最终判决；允许主代理把本判决写入 judge/verdict.json 与 judge-m8-12.md、更新 manifest 的 judge 字段与 judge_history（新增本 PASS 记录）并重生成 manifest（docs/evidence-only 提交）后交付，无需再复审。",
+    "reviewer": "independent-subagent",
+    "at": "2026-12-26T18:15:00+08:00"
   },
   "judge_history": [
     {
@@ -542,6 +544,17 @@
         "evidence/v3-M8-12/judge/verdict-round4.json",
         "evidence/v3-M8-12/judge/judge-m8-12-round4.md"
       ]
+    },
+    {
+      "round": 5,
+      "verdict": "PASS",
+      "must_fix": [],
+      "notes": "第五轮独立只读复核：第四轮 3 项 MUST_FIX 全部闭合（judge_history 动态读取 verdict-round*.json 含 1–4 轮；HANDOFF §7 终态；residuals 耗时口径与 README/criteria 一致）。manifest files 219/219 唯一、0 空 hash、219/219 指纹与磁盘一致；criteria 14/14 ok；KB 26 张通过；本地 core 1740/0、adapters 31/0、gates 66/66；CI #38/#37 success、UI #35 47/0 TEST SUCCEEDED、#34 45/2 历史、IPA #15 success；r15 IPA 6,797,131 B / sha256 02906724… / audit 16/16；r14 仅中间候选；r14/r15 真机安装日志均含 Installation succeed、r15 首次 20/20 截图存在；产品树 82913a46..HEAD 对 App/Packages/Widget 无差异、ios-v3 工作区干净；未验/风险已登记。限制：未联网、未跑 iOS/UI、未操作手机；未审计源码实现。本判决为最终判决；允许主代理把本判决写入 judge/verdict.json 与 judge-m8-12.md、更新 manifest 的 judge 字段与 judge_history（新增本 PASS 记录）并重生成 manifest（docs/evidence-only 提交）后交付，无需再复审。",
+      "at": "2026-12-26T18:15:00+08:00",
+      "evidence": [
+        "evidence/v3-M8-12/judge/verdict-round5.json",
+        "evidence/v3-M8-12/judge/judge-m8-12-round5.md"
+      ]
     }
   ],
   "evidence_package_note": "evidence package 基线提交 fdddbb8f（docs_evidence_commit）；之后仅 docs/evidence/judge 文件提交（产品树 ios-v3/App|Packages|Widget 无差异，UITests-only 提交 3840db66 不改 app 二进制）；manifest 在最终文档提交中重生成，docs_evidence_commit 保持 fdddbb8f。",
@@ -569,8 +582,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 663233,
-      "sha256": "fc2473e95f5e3e7b6b7aba96739f5ae0ca5074868e86379772ad299eaadd57d0"
+      "bytes": 663416,
+      "sha256": "b94508e442e3de2e991e9b775a91b839605e99398dc9c821bb6182a5877f33b0"
     },
     {
       "path": "docs/dev/HANDOFF-TEMPLATE.md",
@@ -579,13 +592,13 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 15365,
-      "sha256": "3f38b2c0dc547087970aa9fed7e43525a1dd2c9258ccb56c8337382bf2f3988d"
+      "bytes": 15063,
+      "sha256": "4d6205a1fd28a51bd8fc1325393c33039e4eb64282d61fe5961979ee8a070a78"
     },
     {
       "path": "docs/dev/v3-M8-12-plan.md",
-      "bytes": 13550,
-      "sha256": "f100e4e71ff20144bf7f75ac7a6a6dc33cafc173ac71fcb4164948fccb1ce5f7"
+      "bytes": 13997,
+      "sha256": "162a8de4d714930853f1f74e62b04e119d3fbf9cb7e396e3f2dafc44a92929cd"
     },
     {
       "path": "docs/knowledge/README.md",
@@ -634,8 +647,8 @@
     },
     {
       "path": "evidence/v3-M8-12/README.md",
-      "bytes": 15612,
-      "sha256": "dc7bff9f78d3bfbb7dba443446fc29328f83c157f27c9a09d2814af356d01aa4"
+      "bytes": 16450,
+      "sha256": "453b25a46970429fa4be5d6cc98ab281e5e166ab790a1bf1d17d9ef73e4e8cc0"
     },
     {
       "path": "evidence/v3-M8-12/ci/ipa--ipa（未签名壳包_+_版本_嵌入闸）.txt",
@@ -1143,6 +1156,16 @@
       "sha256": "0dcd8a6f963f3c5d98c762a47e7b2a1a481c875f13160db3f9bf96c63a8aff12"
     },
     {
+      "path": "evidence/v3-M8-12/judge/judge-m8-12-round5.md",
+      "bytes": 4145,
+      "sha256": "a85f24a987766c0085f402fafa375295586b3473e9b969674f88961ffc94a146"
+    },
+    {
+      "path": "evidence/v3-M8-12/judge/judge-m8-12.md",
+      "bytes": 4145,
+      "sha256": "a85f24a987766c0085f402fafa375295586b3473e9b969674f88961ffc94a146"
+    },
+    {
       "path": "evidence/v3-M8-12/judge/verdict-round1.json",
       "bytes": 1182,
       "sha256": "3a517a18ef44fd4e2cbb7697a6c8b2e32b553efdbc1e5f81e5e68eda85248b0d"
@@ -1161,6 +1184,16 @@
       "path": "evidence/v3-M8-12/judge/verdict-round4.json",
       "bytes": 2681,
       "sha256": "d875bfb2d61e1e77161f281a3dbac9be71355025f6d76cee13f45b1dd896f844"
+    },
+    {
+      "path": "evidence/v3-M8-12/judge/verdict-round5.json",
+      "bytes": 1208,
+      "sha256": "93488e11332288ec4e497919197dc5062732976174e2f1ef859a468de217cf99"
+    },
+    {
+      "path": "evidence/v3-M8-12/judge/verdict.json",
+      "bytes": 2178,
+      "sha256": "6e3350662b9bc6749b5654ecc140d4cf2c1b4d5ef7b40918f7b5b710daafb5c8"
     },
     {
       "path": "evidence/v3-M8-12/local/adapter-tests.log",

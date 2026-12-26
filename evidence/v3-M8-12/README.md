@@ -77,7 +77,9 @@
 
 ## 5 独立裁判
 
-- 报告：`judge/judge-m8-12.md`；判决：`judge/verdict.json`（见 manifest `judge`）。未 PASS 前不得声明交付完成。
+- 第五轮独立裁判（2026-12-26T18:15:00+08:00）：**PASS（0 MUST_FIX）**；最终判决 `judge/verdict.json`、报告 `judge/judge-m8-12.md`（含五轮历史 `judge/verdict-round1..5.json` 与 `judge-m8-12-round1..5.md`）。
+- 五轮过程：R1 FAIL（manifest README 指纹过期）→ R2 FAIL（HANDOFF 未终态、manifest files 重复）→ R3 FAIL（HANDOFF §4/§5 旧 HEAD/未提交）→ R4 FAIL（judge_history 缺轮次、§7 旧轮次、residuals 耗时口径）→ R5 PASS（0 MUST_FIX）。五轮均为 docs/evidence 自洽问题，产品/测试/CI/真机事实未变；judge_history 由 `scripts/build_manifest.py` 动态读取 `judge/verdict-round*.json` 生成。
+- 最终交付：产品代码 `82913a46`（冻结）、测试-only `3840db66`、evidence 基线 `fdddbb8f`、最终包 r15（`evidence/v3-M8-12/ipa/JZ-Music-v2.5.9-82913a4-r15-ios-unsigned.ipa`，6,797,131 B，sha256 `02906724…`，audit 16/16，已装真机并复验 T21）。
 
 ## 6 未验 / 风险（不留空白，如实登记）
 
