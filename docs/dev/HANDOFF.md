@@ -1,7 +1,7 @@
 # HANDOFF · 2.5.9 (12) · M8-12（2026-12-26 15:05，r14 真机复验 + 缓存键 v2 修复待 r15）
 
 ## 0 一句话状态
-本轮目标：修复老板 2026-12-26 对 2.5.8 (11) r13 的 12 项真机反馈（T13–T24）。完成度：**T13–T24 全部落码、本地全绿（Core 1740/0、适配器 31/0、33 闸 + 33 考 66/66、KB 25→26 张）、已提交 `3d5cdc0d` 并推送 `fix/m811`；CI verify-fast #35 成功、IPA #14 成功（r14 包 2.5.9 (12)）；r14 已装真机并定向复验 T13–T24（全部通过），但 T21 复验发现升级后首次仍显示「已载入 10 首 / 共 20 首」——根因是当日旧缓存 v1 被复用（下拉刷新后 20/20 完整）；已把详情缓存键升 v2（`netease-playlist-v2-`）+ 测试/G36 闸/KB 更新，Core 重跑通过，待提交 → CI（verify-fast / UI targeted / IPA r15）→ 真机复验 T21 → 证据/manifest/裁判/发群/台账 done**。手机 USB 在线（iPhone15,4 / iOS 27.2.1，装 2.5.9 (12) r14）。本会话 goal `goal-3fcdd333-7afa-46d3-8c58-3e9336ac6e2f` active。
+本轮目标：修复老板 2026-12-26 对 2.5.8 (11) r13 的 12 项真机反馈（T13–T24）。完成度：**T13–T24 全部落码、本地全绿（Core 1740/0、适配器 31/0、33 闸 + 33 考 66/66、KB 25→26 张）、已提交 `3d5cdc0d` 并推送 `fix/m811`；CI verify-fast #35 成功、IPA #14 成功（r14 包 2.5.9 (12)）；r14 已装真机并定向复验 T13–T24（全部通过），但 T21 复验发现升级后首次仍显示「已载入 10 首 / 共 20 首」——根因是当日旧缓存 v1 被复用（下拉刷新后 20/20 完整）；已把详情缓存键升 v2（`netease-playlist-v2-`）+ 测试/G36 闸/KB 更新，Core 重跑通过，待提交 → CI（verify-fast / UI targeted / IPA r15）→ 真机复验 T21 → 证据/manifest/裁判/发群/台账 done**。手机 USB 在线（iPhone15,4 / iOS 27.2.1，装 2.5.9 (12) r14）。本会话 goal `goal-3fcdd333-7afa-46d3-8c58-3e9336ac6e2f` active。**15:24 UI targeted #34（run 51912959324，head 82913a46，6 类 47 条）= 45 通过 / 2 测试脚本失败**（DownloadsUITests.testMoreMenuImport… 工具栏 Menu 直接 tap 触发 kAXErrorCannotComplete → 改坐标点按；SettingsUITests.testPlaybackCacheClear… 旧断言要求含 MB，空缓存现为 0 B → 改单位正则）；测试-only 提交 `3840db66`（产品/二进制不变）并已推送，重跑 UI targeted #35（run `51921501732`，head `3840db66`，6 类 47 条）**已成功：47 tests / 0 failures / TEST SUCCEEDED**；r15 IPA 仍为最终包（app 二进制与 3840db66 相同）。
 
 ## 1 本轮目标与非目标
 - 12 条反馈见 `docs/requirements/2026-12-26-最新包12项反馈.md` / `docs/dev/v3-M8-12-plan.md`（T13–T24）。

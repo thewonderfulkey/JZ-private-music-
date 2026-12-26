@@ -1,0 +1,8 @@
+T13 recording analysis (evidence/v3-M8-12/device/r14/t13-dl-tap.mp4)
+Note: phone_driver RTP-derived mp4 is 2.0s for every recording (timestamps compressed) -> NOT used to claim seconds.
+Wall-clock evidence: 03-t13-600ms.png = 600 ms after tapping a completed download row, the player page is already fully open (song 你还要我怎样, 0:00, playing).
+Frame-level sequence (60 frames): frames 0-22 downloads baseline (row band luminance ~41.7-41.8);
+frames 23-49 ONE press/flash pulse (row band rises then falls once);
+frames 50-57 baseline again (~41.9-42.0);
+frames 58-59 player page visible.
+No second flash/pulse before the player appears.

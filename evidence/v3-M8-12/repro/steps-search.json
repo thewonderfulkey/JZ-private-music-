@@ -1,0 +1,16 @@
+[
+ {"t":"tap","x":0.08,"y":0.09},
+ {"t":"sleep","ms":900},
+ {"t":"tap","x":0.09,"y":0.94},
+ {"t":"sleep","ms":900},
+ {"t":"swipe","x1":0.5,"y1":0.3,"x2":0.5,"y2":0.85,"ms":400},
+ {"t":"swipe","x1":0.5,"y1":0.3,"x2":0.5,"y2":0.85,"ms":400},
+ {"t":"sleep","ms":700},
+ {"t":"shot","name":"disc-before-search"},
+ {"t":"rec_start","name":"search-tap","max_seconds":6},
+ {"t":"sleep","ms":500},
+ {"t":"tap","x":0.45,"y":0.255},
+ {"t":"sleep","ms":2500},
+ {"t":"rec_stop"},
+ {"t":"shot","name":"search-opened"}
+]

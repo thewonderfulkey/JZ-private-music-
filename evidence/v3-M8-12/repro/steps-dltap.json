@@ -1,0 +1,8 @@
+[
+ {"t":"rec_start","name":"dl-tap","max_seconds":5},
+ {"t":"sleep","ms":400},
+ {"t":"tap","x":0.45,"y":0.595},
+ {"t":"sleep","ms":1600},
+ {"t":"rec_stop"},
+ {"t":"shot","name":"after-dl-tap"}
+]

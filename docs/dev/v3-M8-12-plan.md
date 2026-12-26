@@ -71,3 +71,7 @@
 - 2026-12-26 14:47–15:04：r14（2.5.9 (12)，IPA 6,796,879 B，sha256 `19238faa…`，audit 16/16，全能签安装成功）真机定向复验 T13–T24：T13 点行 600ms 内播放页已打开；T14 第 25 首《如愿》队列居中；T15 搜索「周杰伦」筛出歌曲、无歌手筛选按钮；T16 切《花海》650ms 截图只有播放键菊花、无加载小字；T17 搜索页自动聚焦键盘 + T20 四段条；T18 搜索《花海》正常播放；T19 周杰伦歌手页「显示更多」加载后续歌曲无报错；T21 首次仍「已载入 10 首 / 共 20 首」、下拉刷新后 20/20 完整；T22 菜单仅「导入本地音乐」；T23「25 GB」；T24 设置页保存位置保留。
 - 2026-12-26 15:05：T21 根因 = 当日旧缓存 v1（旧版写入 10 首）被复用 → `DiscoverCacheKey.neteasePlaylistDetail` 升 `netease-playlist-v2-`；`DiscoverCacheTests`/`DiscoverRepositoryTests` 断言更新；G36 R13 锚点 + 红例；KB-0023 追加；Core 重跑 1740/0、G36 闸+考试通过。
 - 2026-12-26 15:08：流程更新（老板授权）：`AGENTS.md` §0-C / `docs/knowledge/README.md` §0b–§0e / KB-0007 / skill §0-C / HANDOFF-TEMPLATE 写入「触发条件 / 免更新清单 / 判断权 / 流程位置」。KB 26 张（新增 KB-0023/0024/0025/0026，更新 KB-0005/0007）。
+
+- 2026-12-26 15:24：UI targeted #34（run `51912959324`，head `82913a46`，6 类 47 条）= 45 通过 / 2 失败，均为测试脚本自身：工具栏 SwiftUI Menu 直接 tap 触发 kAXErrorCannotComplete(ScrollToVisible)；Settings 旧断言要求体积文案含 MB（空缓存现为 0 B）。测试-only 修复提交 `3840db66`（app 二进制不变）并推送，重跑 UI targeted #35（run `51921501732`，head `3840db66`）。
+- 2026-12-26 15:18：r15（`82913a46`）真机复验 T21：首次进 BANNER 网易歌单即显示 20 首、无已载入行、滚到底第 20 首存在（`evidence/v3-M8-12/device/r15/`）；r15 IPA 6,797,131 B sha256 `02906724…`，主二进制 `a196f5cc…`，audit 16/16，CI IPA #15 成功。
+- 2026-12-26 17:47：UI targeted #35（run `51921501732`，head `3840db66`，6 类 47 条）= **47 tests / 0 failures / `TEST SUCCEEDED`**（Downloads 11 / Discover 14 / Player 5 / SearchFocus 5 / Settings 4 / SystemSurface 8）；测试-only 提交，app 二进制与 r15（`82913a46`）相同。下一步：证据/README/manifest、独立裁判、发最终包 r15。
