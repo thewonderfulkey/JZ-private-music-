@@ -1,6 +1,6 @@
 {
   "round": "v3-M8-13",
-  "generated_at": "2026-12-26T17:04:58+00:00",
+  "generated_at": "2026-12-26T17:11:13+00:00",
   "branch": "fix/m811",
   "version": "2.5.10 (13)",
   "base_commit": "eac55b0a",
@@ -27,10 +27,10 @@
     "ios-v3/UITests/DownloadsUITests.swift"
   ],
   "head": {
-    "short": "f2d67996",
-    "full": "f2d67996880843ef0d7a03c34a37e30d033b283b",
-    "time": "2026-12-27T00:55:17+08:00",
-    "subject": "docs(v3-M8-13): 证据包 + 真机 r16/r17 复验 + CI/UI 结果 + manifest（r17 / 1862f1b6，测试-only 34071c72）"
+    "short": "714aecb5",
+    "full": "714aecb5814ab13b0155dc926b70b9ae84b5c72e",
+    "time": "2026-12-27T01:05:38+08:00",
+    "subject": "docs(v3-M8-13): 裁判第一轮 4 项 MUST_FIX 修复 + 429 探测记录 + manifest 重建"
   },
   "baseline": {
     "file": "tools/dev/test_baseline.txt",
@@ -573,19 +573,13 @@
     }
   ],
   "judge": {
-    "round": 1,
-    "verdict": "FAIL",
-    "must_fix": [
-      "三份主文档仍处于“独立裁判待填”状态（README/HANDOFF/plan 的待填占位语与 manifest judge pending）",
-      "HANDOFF §4 git 状态过期（写“docs/evidence 未提交”，实际 HEAD f2d67996 tracked clean）",
-      "T33 截图墙钟时间与文档配图关系不一致（应为 22:35:07.941→08.959→09.995 对应 4:03→0:00→0:01）",
-      "HANDOFF §8 仍把旧 goal 记为 active（未收尾）"
-    ],
-    "notes": "Round 1 独立裁判（未读源码、只读核对 manifest/README/HANDOFF/plan/CI/本地日志/真机截图）：证据包 171 files 指纹一致、15 criteria 全 ok、CI/本地/IPA/真机数字核对一致；4 项 MUST_FIX 均为 docs/evidence 自洽/收尾项。非阻塞建议：把 T25 的 429 只读探测原始响应补进 evidence。",
-    "at": "2026-12-27T01:01:39+08:00",
-    "judge": "independent-subagent",
-    "final": false,
-    "final_verdict_source": "evidence/v3-M8-13/judge/verdict.json"
+    "round": 2,
+    "final": true,
+    "verdict": "PASS",
+    "must_fix": [],
+    "notes": "最终判决 = 第二轮独立裁判 PASS（0 MUST_FIX，0 非阻塞建议）。第一轮 FAIL 的 4 项 MUST_FIX 已全部闭合；证据包 files 174 / 0 空 hash、criteria 15/15 ok、T25/T30/T33 未验边界如实登记。",
+    "at": "2026-12-27T01:08:11+08:00",
+    "judge": "independent-subagent"
   },
   "judge_history": [
     {
@@ -603,10 +597,21 @@
         "evidence/v3-M8-13/judge/verdict-round1.json",
         "evidence/v3-M8-13/judge/judge-m8-13-round1.md"
       ]
+    },
+    {
+      "round": 2,
+      "verdict": "PASS",
+      "must_fix": [],
+      "notes": "Round 2 独立裁判复核：第一轮 4 项 MUST_FIX 全部闭合（占位语清除、HANDOFF §4 git 状态、T33 墙钟时间映射、HANDOFF §8 goal paused）；T25 429 探测记录已补入 device/kuwo-artist-music-429-probe.txt；证据包 files 174/0 空 hash、15/15 criteria ok、本地/CI/IPA/真机数字一致、T25/T30/T33 未验边界如实登记。PASS（0 MUST_FIX，0 非阻塞建议）。",
+      "at": "2026-12-27T01:08:11+08:00",
+      "evidence": [
+        "evidence/v3-M8-13/judge/verdict-round2.json",
+        "evidence/v3-M8-13/judge/judge-m8-13-round2.md"
+      ]
     }
   ],
   "pending_fields": {},
-  "evidence_package_note": "最终包 r17（应用代码 1862f1b6）覆盖 r16 中间候选（de729c31）；最终 head 34071c72 为测试-only（仅 DownloadsUITests，应用产品树与 1862f1b6 相同，应用二进制=r17）。UI 证据：8 类 45 条 run 51959850157（head de729c31，app 与 r16 同）= 43/45（其余 7 类全过；DownloadsUITests 9/11；2 失败为导入用例测试脚本，已由 test-only 34071c72 改为只验证直达系统选择器；取消回页由真机 r16/r17 截图覆盖）；最终 UI #37 run 51972235351（head 34071c72，scope DownloadsUITests，app=r17）= 11 tests / 0 failures / TEST SUCCEEDED（job 日志；run 成功不产 artifact）。manifest 只从磁盘/git/CI JSON 取值；judge/judge_history 由 judge/ 文件动态读取（含 round1 FAIL）；最终判决以 judge/verdict.json 为准。",
+  "evidence_package_note": "最终包 r17（应用代码 1862f1b6）覆盖 r16 中间候选（de729c31）；最终 head 34071c72 为测试-only（仅 DownloadsUITests，应用产品树与 1862f1b6 相同，应用二进制=r17）。UI 证据：8 类 45 条 run 51959850157（head de729c31，app 与 r16 同）= 43/45（其余 7 类全过；DownloadsUITests 9/11；2 失败为导入用例测试脚本，已由 test-only 34071c72 改为只验证直达系统选择器；取消回页由真机 r16/r17 截图覆盖）；最终 UI #37 run 51972235351（head 34071c72，scope DownloadsUITests，app=r17）= 11 tests / 0 failures / TEST SUCCEEDED（job 日志；run 成功不产 artifact）。manifest 只从磁盘/git/CI JSON 取值；judge/judge_history 由 judge/ 文件动态读取（round1 FAIL + round2 PASS）；最终判决见 judge/verdict.json（PASS，0 MUST_FIX）。",
   "residuals": [
     "T25：真机周杰伦歌手页点「显示更多」→「已显示 20 / 1705 · 刚才没取到，点重试」；同一端点一次只读探测返回 HTTP 429 `{\"code\":429,\"msg\":\"超过阈值\"}`（只读探测原始记录见 evidence/v3-M8-13/device/kuwo-artist-music-429-probe.txt：单次 GET，不重试、不再探测）。按红线 403/429/cancelled 永不自动重试；瞬态自动重试 2 次（一次点击最多 3 次尝试，6s×3、总预算 20s，artistMorePolicy）已落码并由 RetryPoliciesTests/RetryAdaptersTests 覆盖。本次失败是酷我限流 429，是否放宽红线/改数据源/冷却策略待老板决定。",
     "T30：真机库有 680 首用户下载，为避免破坏用户数据未实际删除；CI UI DownloadsUITests.testEditModeMultiDeleteNeedsConfirm 在 r16 8 类 run 中通过（该 run 43/45，2 失败为导入用例测试脚本）；模型进度逻辑（deleteProgress/isDeleting）实现；真机删除未验。",
@@ -636,8 +641,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 660842,
-      "sha256": "75c26cd33485ae23921c42cc630a91cb5feed36409d63ff26e4b2ea021bcfad9"
+      "bytes": 660882,
+      "sha256": "a4f7df1bbe2f8c1d7cae77d70e0a1c80e24c371398b3ef9cbca886918ad39315"
     },
     {
       "path": "docs/dev/HANDOFF-TEMPLATE.md",
@@ -646,13 +651,13 @@
     },
     {
       "path": "docs/dev/HANDOFF.md",
-      "bytes": 19568,
-      "sha256": "93b6da4b1e3192aad70c0a7cc13fa0ac7f912b92f61a204e51f0a7c07989246b"
+      "bytes": 15967,
+      "sha256": "67d641199995fc45a6efd17f9f08b30ecaebf4635c77d609b2e2e3e248137c0a"
     },
     {
       "path": "docs/dev/v3-M8-13-plan.md",
-      "bytes": 19298,
-      "sha256": "60bccd14a8fabf12fea3113d498f82d13274f15f8d9b9075233d690783a578e5"
+      "bytes": 19366,
+      "sha256": "a865cb4cb51fb0db8a230aa00fa6a5f297c431beb6f12c9b45bf15937c84d165"
     },
     {
       "path": "docs/knowledge/README.md",
@@ -696,8 +701,8 @@
     },
     {
       "path": "evidence/v3-M8-13/README.md",
-      "bytes": 22934,
-      "sha256": "241644062d6bcfefbbc7f15a0aeff8fa868124b18cb7ef90fc3fe5364fcd0302"
+      "bytes": 23149,
+      "sha256": "81c890ef8f390ab579d74b1b8ca7895c991eefb818e4fbb9fa624c67d59d82f9"
     },
     {
       "path": "evidence/v3-M8-13/ci/ipa-m813--ipa（未签名壳包_+_版本_嵌入闸）.txt",
@@ -1210,9 +1215,29 @@
       "sha256": "79cbccc27b6ef752472b4f6bcf2457ee77f335cfe7634ebbf53f2ba391e109c3"
     },
     {
+      "path": "evidence/v3-M8-13/judge/judge-m8-13-round2.md",
+      "bytes": 2565,
+      "sha256": "93317edf2281f11f9cf9ccca126ca848b421b39b99ab39c9d60cd530c59101f3"
+    },
+    {
+      "path": "evidence/v3-M8-13/judge/judge-m8-13.md",
+      "bytes": 2565,
+      "sha256": "93317edf2281f11f9cf9ccca126ca848b421b39b99ab39c9d60cd530c59101f3"
+    },
+    {
       "path": "evidence/v3-M8-13/judge/verdict-round1.json",
       "bytes": 922,
       "sha256": "c1a85ff0478d593b2d19b22d6aa9129182095aabe9642b8607594dc219fd3ec1"
+    },
+    {
+      "path": "evidence/v3-M8-13/judge/verdict-round2.json",
+      "bytes": 550,
+      "sha256": "ed9775098aac632fc8264fad7896c0250cc16fea307949e02a1c55f71de037b5"
+    },
+    {
+      "path": "evidence/v3-M8-13/judge/verdict.json",
+      "bytes": 386,
+      "sha256": "66c16a705c7250cfb93260e4aaa64ebea08fe62e32f3941ac87df9007dea63af"
     },
     {
       "path": "evidence/v3-M8-13/local/adapter-tests-final.log",
@@ -1251,8 +1276,8 @@
     },
     {
       "path": "evidence/v3-M8-13/scripts/build_manifest.py",
-      "bytes": 41937,
-      "sha256": "0b3f18a2e83d640bb2b12c0366ac53d2448cd036b31d92eb8b57701fe8d42b0e"
+      "bytes": 41963,
+      "sha256": "9935342f521a481f65bb5ad45367e5fe344504993d17787b558337a89e7a71ec"
     },
     {
       "path": "evidence/v3-M8-13/scripts/fetch_ci.py",

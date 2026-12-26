@@ -695,8 +695,8 @@ def main() -> int:
                                  "为导入用例测试脚本，已由 test-only 34071c72 改为只验证直达系统选择器；取消回页由真机 r16/r17 截图"
                                  "覆盖）；最终 UI #37 run 51972235351（head 34071c72，scope DownloadsUITests，app=r17）= "
                                  "11 tests / 0 failures / TEST SUCCEEDED（job 日志；run 成功不产 artifact）。manifest 只从磁盘/git/CI "
-                                 "JSON 取值；judge/judge_history 由 judge/ 文件动态读取（含 round1 FAIL）；最终判决以 "
-                                 "judge/verdict.json 为准。",
+                                 "JSON 取值；judge/judge_history 由 judge/ 文件动态读取（round1 FAIL + round2 PASS）；"
+                                 "最终判决见 judge/verdict.json（PASS，0 MUST_FIX）。",
         "residuals": [
             "T25：真机周杰伦歌手页点「显示更多」→「已显示 20 / 1705 · 刚才没取到，点重试」；同一端点一次只读探测返回 "
             "HTTP 429 `{\"code\":429,\"msg\":\"超过阈值\"}`（只读探测原始记录见 "

@@ -1,6 +1,6 @@
 # v3-M8-13 证据（2026-12-26 · 9 项反馈 · 2.5.10 (13) 最终包 r17 / `1862f1b6`；最终 head `34071c72` 测试-only）
 
-> 状态：最终交付候选 = **2.5.10 (13) r17**（应用代码 `1862f1b6`；首个产品提交 `de729c31` = 中间候选 r16）。最终 head `34071c72` 为**测试-only**（只改 `ios-v3/UITests/DownloadsUITests.swift`，应用产品树与 `1862f1b6` 相同）。最终 UI targeted #37 run `51972235351`（head `34071c72`，DownloadsUITests）= 11/0 TEST SUCCEEDED；第一轮独立裁判 FAIL（4 项 MUST_FIX 已修复；记录见 §7、`judge/verdict-round1.json`），最终判决以 `judge/verdict.json` 为准。
+> 状态：最终交付候选 = **2.5.10 (13) r17**（应用代码 `1862f1b6`；首个产品提交 `de729c31` = 中间候选 r16）。最终 head `34071c72` 为**测试-only**（只改 `ios-v3/UITests/DownloadsUITests.swift`，应用产品树与 `1862f1b6` 相同）。最终 UI targeted #37 run `51972235351`（head `34071c72`，DownloadsUITests）= 11/0 TEST SUCCEEDED；独立裁判终态：第二轮 PASS（0 MUST_FIX，2026-12-27T01:08:11+08:00；第一轮 FAIL 4 项已闭合，历史记录保留），最终判决见 `judge/verdict.json`（PASS）。
 > 需求：`docs/requirements/2026-12-26-第二轮9项反馈.md`；计划/台账：`docs/dev/v3-M8-13-plan.md`；分支 `fix/m811`，基线 `eac55b0a`。
 > 最终包：`evidence/v3-M8-13/ipa/JZ-Music-v2.5.10-1862f1b-r17-ios-unsigned.ipa`（6,827,424 B，sha256 `a0a3eac9433253b2ac8e2e8a73dfc7fa5e263e03152da7f0e483edf9b1e50518`，本地 audit 16/16，CI IPA #17 / run `51962530683`；App/Widget 版本 2.5.10 (13)；主二进制 22,664,240 B / sha256 `2a1209be53a36d26ef8a1ee1d703f4da779a91c5f2e3d6cdb33a12b50bcd6b3e`）。
 > 中间候选 r16：`evidence/v3-M8-13/ipa/JZ-Music-v2.5.10-de729c3-r16-ios-unsigned.ipa`（6,819,404 B，sha256 `debbf90fdc1b15d9830aadc2e587b391cc4e0eb270371d169ab1857fa119a59b`，本地 audit 16/16，CI IPA #16 / run `51959853536`；2026-12-26 22:30:53 真机安装；**不作为最终包**）。
@@ -76,8 +76,8 @@
 
 ## 5 独立裁判
 
-- 第一轮独立裁判 **FAIL**（2026-12-27T01:01:39+08:00）：4 项 MUST_FIX（docs/evidence 自洽/收尾项）已按 `judge/judge-m8-13-round1.md` 逐条修复；记录见 `judge/verdict-round1.json`、`judge-m8-13-round1.md`；最终判决以 `judge/verdict.json` 为准。
-- `manifest.json` 的 `judge`/`judge_history` 由 `scripts/build_manifest.py` 动态读取 `judge/` 文件生成（本轮 `judge_history` 含 round1 FAIL）。
+- 独立裁判终态：**第二轮 PASS（0 MUST_FIX，0 非阻塞建议，2026-12-27T01:08:11+08:00）**；第一轮 FAIL 的 4 项 MUST_FIX 已闭合（历史记录保留）；最终判决见 `judge/verdict.json`（PASS，0 MUST_FIX），报告 `judge-m8-13.md`；轮次记录 `verdict-round1/2.json`、`judge-m8-13-round1/2.md`。
+- `manifest.json` 的 `judge`/`judge_history` 由 `scripts/build_manifest.py` 动态读取 `judge/` 文件生成（`judge_history` 含 round1 FAIL + round2 PASS）。
 
 ## 6 未验 / 风险（如实登记，每条给建议）
 
@@ -89,10 +89,10 @@
 - **UI targeted r16 历史 43/45**：run `51959850157`（#36，8 类 45 条）= 43/45（其余 7 类全过；DownloadsUITests 9/11）；2 失败为 `DownloadsUITests.testEmptyDownloadsShowsImportCallToAction` 与 `testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent`（模拟器远程选择器「取消」回调不可观测，测试脚本等待取消回页；非产品断言）；test-only `34071c72` 改为只验证直达系统选择器，取消回页由真机 r16/r17 截图覆盖；最终 UI #37（head 34071c72，DownloadsUITests）11/0 TEST SUCCEEDED。建议：保留历史事实 43/45（45 tests / 2 failures），不写 45/0；最终 UI 已由 #37 11/0 收口（代价：无）。
 - **本地 gates 时间**：`local-gates.log` 生成于 22:14:13，早于 r17（22:39:28）；最终 head `34071c72`（测试-only）的 gates 以 CI verify-fast #41 run `51972241511` 为准（已落盘），r17 应用代码 `1862f1b6` 由 #40 run `51963524618` 覆盖。建议：无需重跑本地 gates，最终判据以 CI 为准（代价：无）。
 
-## 7 交付状态 / 裁判记录
+## 7 交付状态 / 裁判记录（终态）
 
 - 交付状态：最终包 **r17**（应用代码 `1862f1b6`；最终 head `34071c72` 测试-only，应用产品树与 `1862f1b6` 相同）；最终 UI #37（`51972235351`，head `34071c72`，DownloadsUITests）= 11/0 TEST SUCCEEDED；manifest `criteria` 15/15 ok；`files` 指纹一致。
-- 第一轮独立裁判：**FAIL**（2026-12-27T01:01:39+08:00），4 项 MUST_FIX（均为 docs/evidence 自洽/收尾项）已修复；记录见 `judge/verdict-round1.json`、`judge-m8-13-round1.md`。最终判决以 `judge/verdict.json` 为准。
-- `manifest.json` 的 `judge`/`judge_history` 由 `scripts/build_manifest.py` 动态读取 `judge/` 文件生成（本轮 `judge_history` 含 round1 FAIL）。
+- 独立裁判终态：**第二轮 PASS（0 MUST_FIX，0 非阻塞建议，2026-12-27T01:08:11+08:00）**；第一轮 FAIL 的 4 项 MUST_FIX 已闭合（历史记录保留，`judge-m8-13-round1.md`）；最终判决见 `judge/verdict.json`（PASS，0 MUST_FIX）、`judge-m8-13.md`；轮次记录 `verdict-round1/2.json`、`judge-m8-13-round1/2.md`。
+- `manifest.json` 的 `judge`/`judge_history` 由 `scripts/build_manifest.py` 动态读取 `judge/` 文件生成（`judge_history` 含 round1 FAIL + round2 PASS）。
 - 非阻塞建议已补：T25 酷我 HTTP 429 只读探测原始响应见 `device/kuwo-artist-music-429-probe.txt`。
 - 最终 UI #37 证据引用 job 日志 `ci/ui-targeted-r17--ui-targeted（受影响子集）.txt`（run 成功不产 artifact；`ipa/v3-uitest.log` 仍是 r16 的，不引用）。
