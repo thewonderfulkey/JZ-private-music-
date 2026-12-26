@@ -89,7 +89,8 @@ STREAM_SUPPORT = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/Strea
 # M8-13（2026-12-26 晚 9 项反馈）
 ARTIST_TEXT = f"{CORE}/ArtistText.swift"
 TIME_BUDGET = f"{CORE}/Time.swift"
-ARTIST_DETAIL_MODEL = f"{FEATURES}/Discover/Detail/ArtistDetailModel.swift"
+ARTIST_DETAIL_MODEL = f"{DOMAIN}/Discover/ArtistDetailModel.swift"
+DOCUMENT_PICKER = "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift"
 SEARCH_SUPPORT = f"{DOMAIN}/Search/Parsing/SearchParsingSupport.swift"
 DISCOVER_SUPPORT = f"{DOMAIN}/Discover/Parsing/DiscoverParsingSupport.swift"
 DOWNLOAD_SUPPORT = f"{FEATURES}/Download/DownloadSupportViews.swift"
@@ -157,6 +158,8 @@ TEST_NAMES = (
     "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
     # M8-14（T34–T37）
     "testArtistMoreWindowKeepsFailureHiddenForTenSeconds",
+    "testLoadMoreKeepsLoadingAndHidesFailureUntilWindowEnds",
+    "testLoadMoreSuccessAppendsPageImmediately",
     "testDecodeUnicodeEscapesConsumesNestedBackslashLayers",
     "testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine",
 )
@@ -579,15 +582,17 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(TIME_BUDGET, (r"artistMoreRequest = Duration\.seconds\(10\)",
                          r"artistMoreAttempt = Duration\.seconds\(3\)"),
            "显示更多恢复窗口必须是 10s（单次 3s，3 次尝试 + 退避 <10s，T34）")
-    c.need(ARTIST_DETAIL_MODEL, (r"failureVisibilityWindow",
+    c.need(ARTIST_DETAIL_MODEL, (r"failureVisibilityWindow", r"sleepForWindow",
                                  r"ArtistMoreWindow\.remaining\(elapsed:",
-                                 r"sleep\(for: remaining\)",
+                                 r"sleepForWindow\(remaining\)",
                                  r"moreFailure = failure"),
-           "显示更多失败必须先等恢复窗口走完再置 moreFailure（T34）")
-    # T35 歌手选择弹层：全宽贴底 + 不透明度 0.97
+           "显示更多失败必须经可测试的 sleepForWindow 等恢复窗口走完再置 moreFailure（T34）")
+    c.forbid(ARTIST_DETAIL_MODEL, (r"ContinuousClock\(\)\.sleep\(for: remaining\)",),
+             "显示更多模型不得绕过可注入 sleepForWindow 直接睡 ContinuousClock（T34）")
+    # T35 歌手选择弹层：全宽（显式 frame）+ 贴底 + 不透明度 0.97
     c.need(PLAYER_SHEET, (r"UnevenRoundedRectangle", r"ignoresSafeArea\(edges: \.bottom\)",
-                          r"topCornerRadius"),
-           "歌手选择弹层必须全宽贴底且只留上圆角（T35）")
+                          r"topCornerRadius", r"\.frame\(maxWidth: \.infinity\)"),
+           "歌手选择弹层必须显式全宽、贴底且只留上圆角（T35）")
     c.forbid(PLAYER_SHEET, (r"\.padding\(\.horizontal, 16\)", r"\.padding\(\.bottom, 24\)"),
              "歌手选择弹层不得恢复悬挂留白（左右 16 / 底部 24，T35）")
     c.need_raw(TOKENS, (r"floatingDarkSurface = Color\.black\.opacity\(0\.97\)",),
@@ -610,6 +615,12 @@ def scan(root: Path, _opts) -> ScanResult:
                                  r"func finishImport\(",
                                  r"service\.importFiles\(urls\)"),
            "下载页导入必须有 pickAndBeginImport/beginImport 与唯一 prepare/finish 状态机（T36）")
+    c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
+                             r"finish\(\.picked\(picked\)\)"),
+           "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")
+    c.forbid(DOCUMENT_PICKER, (r"controller\.dismiss\(animated: true\)\s*\n\s*finish\(\.picked",
+                               r"controller\.dismiss\(animated: true\)\s*\n\s*Task"),
+             "选中文件后不得同步 resume 或绕过退场完成就打开结果页（T36）")
     # T37 多重转义歌手字段：ArtistText 必须消费任意层反斜杠，不得残留 \ 与 / 拼成 V 形
     c.need(ARTIST_TEXT, (r"func escapeCode", r"let escape = escapeCode"),
            "ArtistText 必须消费多重反斜杠转义（T37）")

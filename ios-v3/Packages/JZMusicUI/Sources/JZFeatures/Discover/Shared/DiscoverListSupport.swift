@@ -1,14 +1,6 @@
 import Foundation
 import JZCore
 
-/// 详情/列表页的统一阶段：页面模型只暴露这个，视图只按它渲染（三态 + 空态）。
-public enum DiscoverListPhase: Equatable, Sendable {
-    case loading
-    case ready
-    case empty
-    case failed(AppFailure)
-}
-
 /// 本页搜索的过滤口径（唯一实现）：空关键词 = 原列；否则只走 `DiscoverListSearchPolicy`。
 public enum DiscoverListFilter {
     public static func filter(_ tracks: [DisplayedTrack], query: String) -> [DisplayedTrack] {

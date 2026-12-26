@@ -16,6 +16,8 @@ CARD_DIR = f"{KB_DIR}/paths"
 TEMPLATE_REL = f"{KB_DIR}/templates/PATH-CARD.md"
 README_REL = f"{KB_DIR}/README.md"
 AGENTS_REL = "AGENTS.md"
+HANDOFF_TEMPLATE_REL = "docs/dev/HANDOFF-TEMPLATE.md"
+PROCESS_CARD_REL = f"{CARD_DIR}/KB-0007-knowledge-base-iteration.md"
 
 REQUIRED_FIELDS = (
     "id", "title", "type", "areas", "keywords", "status", "card",
@@ -142,6 +144,9 @@ def validate(root: Path) -> list[Problem]:
         for needle, why in (
             ("kb.py search", "README 必须给出开工前检索命令 `python tools/dev/kb.py search <关键词>`"),
             ("kb.py check", "README 必须给出校验命令 `python tools/dev/kb.py check`"),
+            ("### 0f 每轮固定判定门", "README 必须保留 §0f「每轮固定判定门」（每轮更新/未更新都要汇报）"),
+            ("KB 本轮：已更新", "README §0f 必须给出「KB 本轮：已更新」汇报话术"),
+            ("KB 本轮：未更新", "README §0f 必须给出「KB 本轮：未更新（原因）」汇报话术"),
         ):
             if needle not in readme:
                 problems.append(Problem(README_REL, 1, why))
@@ -162,5 +167,37 @@ def validate(root: Path) -> list[Problem]:
         agents = agents_path.read_text(encoding="utf-8", errors="replace")
         if "docs/knowledge/" not in agents:
             problems.append(Problem(AGENTS_REL, 1, "AGENTS.md 必须引用 docs/knowledge/（0-C 知识库硬规则）"))
+        for needle, why in (
+            ("每轮固定判定门", "AGENTS.md §0-C 必须保留「每轮固定判定门」（老板 2026-12-27 硬规则）"),
+            ("KB 本轮：", "AGENTS.md §0-C 必须要求每轮汇报 `KB 本轮：已更新/未更新` 二选一结论"),
+            ("判定标准随反馈迭代", "AGENTS.md §0-C 必须保留「判定标准随老板反馈迭代」规则"),
+        ):
+            if needle not in agents:
+                problems.append(Problem(AGENTS_REL, 1, why))
+
+    handoff_path = root / HANDOFF_TEMPLATE_REL
+    if not handoff_path.is_file():
+        problems.append(Problem(HANDOFF_TEMPLATE_REL, 1, "缺少 docs/dev/HANDOFF-TEMPLATE.md（每轮 KB 结论必须进交接单）"))
+    else:
+        handoff = handoff_path.read_text(encoding="utf-8", errors="replace")
+        for needle, why in (
+            ("KB 本轮：已更新", "HANDOFF 模板 §5b 必须要求 `KB 本轮：已更新 …` 结论"),
+            ("KB 本轮：未更新", "HANDOFF 模板 §5b 必须要求 `KB 本轮：未更新（原因）` 结论"),
+            ("规则迭代记录", "HANDOFF 模板 §5b 必须写明老板推翻未更新时更新 KB-0007 规则迭代记录"),
+        ):
+            if needle not in handoff:
+                problems.append(Problem(HANDOFF_TEMPLATE_REL, 1, why))
+
+    process_card = root / PROCESS_CARD_REL
+    if not process_card.is_file():
+        problems.append(Problem(PROCESS_CARD_REL, 1, "缺少 KB-0007 流程卡（每轮固定判定门与规则迭代必须可查）"))
+    else:
+        process = process_card.read_text(encoding="utf-8", errors="replace")
+        for needle, why in (
+            ("每轮固定判定门", "KB-0007 必须保留「每轮固定判定门」"),
+            ("规则迭代记录", "KB-0007 必须保留「规则迭代记录」（老板反馈推翻未更新时的纠偏留痕）"),
+        ):
+            if needle not in process:
+                problems.append(Problem(PROCESS_CARD_REL, 1, why))
 
     return problems

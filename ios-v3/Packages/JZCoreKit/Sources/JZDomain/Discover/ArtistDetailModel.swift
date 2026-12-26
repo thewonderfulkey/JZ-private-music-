@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import JZCore
-import JZDomain
 
 /// 歌手页（S1-12）：`loadArtistSongs(artistID:page:force:)` 保持接口顺序，50/页手动「显示更多」。
 ///
@@ -25,6 +24,8 @@ public final class ArtistDetailModel {
     private let repository: any DiscoverRepositoryProtocol
     /// 失败文案最早可见时间：从点「显示更多」起算，默认 10s（T34）。
     private let failureVisibilityWindow: Duration
+    /// 恢复窗口等待器（默认 ContinuousClock.sleep；测试可注入以确定性验证“窗口结束前不暴露失败”）。
+    private let sleepForWindow: @Sendable (Duration) async throws -> Void
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var loadedPage = 0
@@ -32,10 +33,14 @@ public final class ArtistDetailModel {
     @ObservationIgnored private var isLoadingFirst = false
 
     public init(artist: ArtistSummary, repository: any DiscoverRepositoryProtocol,
-                failureVisibilityWindow: Duration = TimeBudget.artistMoreRequest) {
+                failureVisibilityWindow: Duration = TimeBudget.artistMoreRequest,
+                sleepForWindow: @escaping @Sendable (Duration) async throws -> Void = {
+                    try await ContinuousClock().sleep(for: $0)
+                }) {
         self.artist = artist
         self.repository = repository
         self.failureVisibilityWindow = failureVisibilityWindow
+        self.sleepForWindow = sleepForWindow
     }
 
     /// 进度 / 到头用的总数：接口 total 与已载入条数取大（`added == 0` 时 total 已收敛为已载入条数）。
@@ -67,7 +72,7 @@ public final class ArtistDetailModel {
         await loadFirstPage(force: true)
     }
 
-    /// 手动「显示更多」：请求下一页并去重追加；失败时保留已载入内容，只记 `moreFailure`。
+    /// 手动「显示更多」：请求下一页并去重追加；失败时保留已载入内容，窗口结束才记 `moreFailure`。
     /// 失败文案受 10s 恢复窗口约束：从本次点击起不足窗口时保持加载，窗口结束才显示失败。
     public func loadMore() async {
         guard canShowMore else { return }
@@ -98,7 +103,7 @@ public final class ArtistDetailModel {
                                                        window: failureVisibilityWindow)
             if remaining > .zero {
                 do {
-                    try await ContinuousClock().sleep(for: remaining)
+                    try await sleepForWindow(remaining)
                 } catch {
                     if token == generation { isLoadingMore = false }
                     return

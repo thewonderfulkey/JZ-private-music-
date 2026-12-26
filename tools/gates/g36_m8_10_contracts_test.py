@@ -286,7 +286,7 @@ struct PlayerArtistSheet: View {
         Palette.floatingDarkSurface
         onFound(match)
         onFallbackSearch(name)
-        card.background {
+        card.frame(maxWidth: .infinity).background {
             UnevenRoundedRectangle(
                 topLeadingRadius: 24,
                 bottomLeadingRadius: 0,
@@ -503,13 +503,29 @@ enum ArtistMoreWindow {
     static func remaining(elapsed: Duration, window: Duration) -> Duration { .zero }
 }
 """,
-    f"{FEATURES}/Discover/Detail/ArtistDetailModel.swift": """
+    f"{DOMAIN}/Discover/ArtistDetailModel.swift": """
 final class ArtistDetailModel {
     let failureVisibilityWindow: Duration
+    let sleepForWindow: (Duration) async throws -> Void
     func loadMore() async {
         let remaining = ArtistMoreWindow.remaining(elapsed: elapsed, window: failureVisibilityWindow)
-        try? await ContinuousClock().sleep(for: remaining)
+        try? await sleepForWindow(remaining)
         moreFailure = failure
+    }
+}
+""",
+    "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift": """
+@MainActor
+final class DocumentPickerLive {
+    private var dismissingPick = false
+    func didPick() {
+        guard !dismissingPick else { return }
+        dismissingPick = true
+        controller.dismiss(animated: true) {
+            Task { @MainActor in
+                self.finish(.picked(picked))
+            }
+        }
     }
 }
 """,
@@ -726,6 +742,8 @@ final class RetryAdaptersTests {
             "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
             "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
             "testArtistMoreWindowKeepsFailureHiddenForTenSeconds",
+            "testLoadMoreKeepsLoadingAndHidesFailureUntilWindowEnds",
+            "testLoadMoreSuccessAppendsPageImmediately",
             "testDecodeUnicodeEscapesConsumesNestedBackslashLayers",
             "testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine",
         )
@@ -946,21 +964,31 @@ def main() -> int:
         r, f"{FEATURES}/Download/DownloadModel.swift",
         "deleteProgress = DownloadDeleteProgress", "ignored = DownloadDeleteProgress"))
     _case("R15/T34 显示更多失败不等 10s 窗口", lambda r: _replace(
-        r, f"{FEATURES}/Discover/Detail/ArtistDetailModel.swift",
+        r, f"{DOMAIN}/Discover/ArtistDetailModel.swift",
         "ArtistMoreWindow.remaining(elapsed: elapsed, window: failureVisibilityWindow)",
         "Duration.zero"))
+    _case("R15/T34 模型绕过可注入等待器", lambda r: _replace(
+        r, f"{DOMAIN}/Discover/ArtistDetailModel.swift",
+        "try? await sleepForWindow(remaining)",
+        "try? await ContinuousClock().sleep(for: remaining)"))
     _case("R15/T35 歌手弹层恢复底部留白", lambda r: _append(
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "\nlet legacy = card.padding(.bottom, 24)\n"))
     _case("R15/T35 歌手弹层底色回退 0.86", lambda r: _replace(
         r, f"{JZUI}/DesignTokens.swift",
         "floatingDarkSurface = Color.black.opacity(0.97)",
         "floatingDarkSurface = Color.black.opacity(0.86)"))
+    _case("R15/T35 歌手弹层去掉显式全宽", lambda r: _replace(
+        r, f"{FEATURES}/Player/PlayerArtistSheet.swift",
+        "card.frame(maxWidth: .infinity).background", "card.background"))
     _case("R15/T36 下载页回退 autoPick 中间页", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "\nlet legacy = ImportSheet(model: library, autoPick: true) { }\n"))
     _case("R15/T36 下载页导入不再先 pick", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "pickAndBeginImport()", "pickFiles()"))
+    _case("R15/T36 选择器退场前就回调 picked", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
+        "self.finish(.picked(picked))", "self.finish(.cancelled)"))
     _case("R15/T37 多重转义解码回退单层", lambda r: _replace(
         r, f"{CORE}/ArtistText.swift",
         "let escape = escapeCode(scalars, startingAt: 0)", "let escape = nil"))

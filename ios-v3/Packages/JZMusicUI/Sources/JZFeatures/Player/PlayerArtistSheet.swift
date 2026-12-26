@@ -142,6 +142,7 @@ struct PlayerArtistSheet: View {
             }
         }
         .padding(.vertical, ArtistChooserMetrics.cardVerticalPadding)
+        .frame(maxWidth: .infinity)
         .background {
             // T35：全宽贴底（只留上圆角），底色忽略底部安全区，与屏幕底边严丝合缝；
             // 不再用悬浮圆角卡片 + 左右/底部留白，也不让背后播放控件透出来。

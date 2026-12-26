@@ -1,5 +1,6 @@
 import SwiftUI
 import JZCore
+import JZDomain
 import JZUI
 
 /// 发现页详情列表的共享骨架（酷我热歌整页 / 最新单曲整页 / 歌单详情 / 歌手页共用一套）：

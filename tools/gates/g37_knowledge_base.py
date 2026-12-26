@@ -8,8 +8,12 @@
   R1  docs/knowledge/index.json 合法、entries 非空、必填字段齐全、枚举合法、id 唯一
   R2  索引 ↔ paths/*.md 双向一致；卡片文件名带 id、首行是 `# KB-XXXX` 标题、必含五章节
       （## 现象 / ## 取证 / ## 根因 / ## 有效解法 / ## 防再犯）
-  R3  docs/knowledge/README.md 给出 `kb.py search` 与 `kb.py check`；模板存在且含五章节
-  R4  AGENTS.md 引用 docs/knowledge/（把先查/必写挂到每个会话开场）
+  R3  docs/knowledge/README.md 给出 `kb.py search` 与 `kb.py check`、§0f 每轮固定判定门与二选一汇报话术；
+      模板存在且含五章节
+  R4  AGENTS.md 引用 docs/knowledge/，并保留每轮固定判定门 / 二选一汇报 / 规则随反馈迭代
+      （把先查、必写、每轮必报挂到每个会话开场；老板 2026-12-27 追加）
+  R5  HANDOFF 模板 §5b 必须保留 KB 本轮二选一结论与 KB-0007 规则迭代记录；
+      KB-0007 流程卡必须保留每轮固定判定门与规则迭代记录（规则本身不可被删）
 """
 from __future__ import annotations
 

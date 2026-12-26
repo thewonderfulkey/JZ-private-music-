@@ -10,6 +10,7 @@ import JZDomain
 /// 系统把选中的多个文件复制成 App 的 `Documents/Inbox` 或 tmp 副本，交给 `LocalImportSourceing.acquire` 先抢进 staging。
 /// - `asCopy: true`：旧版实测这台手机会回调；`asCopy:false`/`.folder` 选择器不回调，不得回退；
 /// - 多选 + 显示扩展名；顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
+/// - 选中后等 `dismiss(animated:completion:)` 完成才回调 `.picked`（否则紧接着 present 进度页会撞上退场动画）；
 /// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
 @MainActor
 public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDelegate,
@@ -18,6 +19,8 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     private var continuation: CheckedContinuation<FilePickOutcome, Never>?
     private var picker: UIDocumentPickerViewController?
     private var finished = false
+    /// 选中文件后正在等系统选择器 dismissed：此时不让交互关闭回调抢先写 `.cancelled`。
+    private var dismissingPick = false
 
     public init(importLog: any ImportLogging = NoopImportLog()) {
         self.importLog = importLog
@@ -83,21 +86,29 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
 
     public func documentPicker(_ controller: UIDocumentPickerViewController,
                                didPickDocumentsAt urls: [URL]) {
-        guard !finished else { return }
+        guard !finished, !dismissingPick else { return }
+        dismissingPick = true
+        let picked = urls
         Task { await importLog.record("picker.callback \(urls.count)") }
-        controller.dismiss(animated: true)
-        finish(.picked(urls))
+        // 必须等系统选择器完全 dismissed 再 resume（T36）：下载页收到 .picked 后会立刻
+        // present 导入进度/结果 sheet；若此时 picker 还在退场，SwiftUI 的 sheet 会被
+        // "presentation in progress" 吞掉或延迟。不能只调 dismiss 后同步 finish。
+        controller.dismiss(animated: true) { [weak self] in
+            Task { @MainActor in
+                self?.finish(.picked(picked))
+            }
+        }
     }
 
     public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-        guard !finished else { return }
+        guard !finished, !dismissingPick else { return }
         Task { await importLog.record("picker.cancelled") }
         finish(.cancelled)
     }
 
     /// 用户下滑/交互关闭选择器（程序化关闭不走这里）：按取消处理（不弹错、不导入）。
     public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-        guard !finished else { return }
+        guard !finished, !dismissingPick else { return }
         Task { await importLog.record("picker.dismissed") }
         finish(.cancelled)
     }
@@ -105,6 +116,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     private func finish(_ outcome: FilePickOutcome) {
         guard !finished else { return }
         finished = true
+        dismissingPick = false
         let pending = continuation
         continuation = nil
         pending?.resume(returning: outcome)

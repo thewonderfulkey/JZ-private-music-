@@ -274,7 +274,10 @@
         "规则迭代",
         "判定标准",
         "未更新也要说明原因",
-        "README 0f"
+        "README 0f",
+        "每轮判定门",
+        "未更新说明",
+        "判定门"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
@@ -991,7 +994,11 @@
         "ArtistMoreWindow",
         "恢复窗口",
         "失败晚显示",
-        "429 只延迟不重试"
+        "429 只延迟不重试",
+        "10秒",
+        "10秒恢复窗口",
+        "显示更多10秒",
+        "429延迟显示"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0024-rescue-alternates-retry.md",
@@ -1104,7 +1111,9 @@
         "beginImport",
         "直达系统选择器",
         "无中间页",
-        "autoPick 已移除"
+        "autoPick 已移除",
+        "无中间页导入",
+        "选择文件中间页"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
@@ -1188,7 +1197,9 @@
         "floatingDarkSurface",
         "safe area",
         "歌手选择弹层贴底",
-        "0.97"
+        "0.97",
+        "弹层贴底",
+        "背景透出"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0028-legacy-interaction-migration-t32-t26-t27.md",
@@ -1234,7 +1245,10 @@
         "双重转义",
         "nested backslash",
         "escapeCode",
-        "林俊杰/周杰伦"
+        "林俊杰/周杰伦",
+        "V形",
+        "V形符号",
+        "u0026"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0029-artist-text-clean-single-source.md",

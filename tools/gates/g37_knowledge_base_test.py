@@ -66,14 +66,47 @@ def _fixture(root: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    write("AGENTS.md", "## 0-C 知识库本体\n- 真源：docs/knowledge/README.md\n")
-    write("docs/knowledge/README.md", "查：python tools/dev/kb.py search 关键词\n校验：python tools/dev/kb.py check\n")
+    write(
+        "AGENTS.md",
+        "## 0-C 知识库本体\n"
+        "- 真源：docs/knowledge/README.md\n"
+        "- 每轮固定判定门：KB 本轮：已更新 / KB 本轮：未更新（原因）\n"
+        "- 判定标准随反馈迭代\n",
+    )
+    write(
+        "docs/knowledge/README.md",
+        "查：python tools/dev/kb.py search 关键词\n"
+        "校验：python tools/dev/kb.py check\n"
+        "### 0f 每轮固定判定门\n"
+        "- KB 本轮：已更新 KB-XXXX（原因）\n"
+        "- KB 本轮：未更新（原因）\n",
+    )
+    kb7 = CARD_TEXT.replace("KB-0001", "KB-0007") + (
+        "\n## 每轮固定判定门\n\n- 每轮判定更新/未更新并汇报\n"
+        "\n## 规则迭代记录\n\n- 老板推翻未更新时补卡并改判定标准\n"
+    )
+    kb7_entry = dict(INDEX_ENTRY)
+    kb7_entry.update({
+        "id": "KB-0007",
+        "title": "知识库本体迭代流程",
+        "type": "process",
+        "card": "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
+    })
     write("docs/knowledge/templates/PATH-CARD.md", CARD_TEXT)
     write("docs/knowledge/paths/KB-0001-demo.md", CARD_TEXT)
+    write("docs/knowledge/paths/KB-0007-knowledge-base-iteration.md", kb7)
     write(
         "docs/knowledge/index.json",
-        json.dumps({"version": 1, "updated": "2026-12-25", "entries": [INDEX_ENTRY]},
+        json.dumps({"version": 1, "updated": "2026-12-25",
+                    "entries": [INDEX_ENTRY, kb7_entry]},
                    ensure_ascii=False, indent=2),
+    )
+    write(
+        "docs/dev/HANDOFF-TEMPLATE.md",
+        "## 5b 本轮 KB\n"
+        "- KB 本轮：已更新 KB-XXXX（原因）\n"
+        "- KB 本轮：未更新（原因）\n"
+        "- 老板推翻未更新时，按 §0f 补卡并更新 KB-0007 规则迭代记录\n",
     )
 
 
@@ -165,6 +198,33 @@ def main() -> int:
           lambda r: (r / "docs/knowledge/templates/PATH-CARD.md").unlink())
     _case("AGENTS.md 没引用知识库",
           lambda r: _write(r, "AGENTS.md", "## 0-C\n- 这里没有引用\n"))
+    _case("AGENTS.md 丢了每轮固定判定门",
+          lambda r: _replace(r, "AGENTS.md", "每轮固定判定门", "旧规则"))
+    _case("AGENTS.md 丢了 KB 本轮二选一汇报",
+          lambda r: _write(r, "AGENTS.md",
+                           "## 0-C\n- 真源：docs/knowledge/README.md\n- 每轮固定判定门\n- 判定标准随反馈迭代\n"))
+    _case("README 丢了 §0f 每轮固定判定门",
+          lambda r: _replace(r, "docs/knowledge/README.md",
+                             "### 0f 每轮固定判定门", "### 0f 旧规则"))
+    _case("README 丢了 KB 本轮话术",
+          lambda r: _replace(r, "docs/knowledge/README.md",
+                             "KB 本轮：未更新（原因）", "没有更新"))
+    _case("HANDOFF 模板丢了 KB 本轮话术",
+          lambda r: _replace(r, "docs/dev/HANDOFF-TEMPLATE.md",
+                             "KB 本轮：未更新（原因）", "没有更新"))
+    _case("HANDOFF 模板丢了规则迭代记录",
+          lambda r: _replace(r, "docs/dev/HANDOFF-TEMPLATE.md",
+                             "KB-0007 规则迭代记录", "以后再说"))
+    _case("KB-0007 丢了每轮固定判定门",
+          lambda r: _replace(r, "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
+                             "每轮固定判定门", "旧流程"))
+    _case("KB-0007 丢了规则迭代记录",
+          lambda r: _replace(r, "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md",
+                             "规则迭代记录", "旧记录"))
+    _case("缺 HANDOFF 模板",
+          lambda r: (r / "docs/dev/HANDOFF-TEMPLATE.md").unlink())
+    _case("缺 KB-0007 流程卡",
+          lambda r: (r / "docs/knowledge/paths/KB-0007-knowledge-base-iteration.md").unlink())
     _case("缺 AGENTS.md", lambda r: (r / "AGENTS.md").unlink())
 
     print("G37 考试：全部通过")

@@ -46,7 +46,6 @@ public final class LocalLibraryModel {
     @ObservationIgnored private var cancelRequested = false
     @ObservationIgnored private var importListener: Task<Void, Never>?
     @ObservationIgnored private var writebackListener: Task<Void, Never>?
-    @ObservationIgnored private var importTask: Task<Void, Never>?
 
     public init(service: any LocalLibraryServing) {
         self.service = service
@@ -123,7 +122,7 @@ public final class LocalLibraryModel {
             return
         }
         prepareImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count))
-        importTask = Task { [weak self] in
+        Task { [weak self] in
             guard let self else { return }
             let report = await self.service.importFiles(urls)
             await self.finishImport(report)
@@ -169,7 +168,6 @@ public final class LocalLibraryModel {
         isImporting = false
         isRunning = false
         cancelRequested = false
-        importTask = nil
         await refreshCompletion()
     }
 
