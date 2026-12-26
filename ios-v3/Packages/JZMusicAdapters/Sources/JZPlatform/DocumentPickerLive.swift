@@ -9,7 +9,9 @@ import JZDomain
 /// `UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item], asCopy: true)`：
 /// 系统把选中的多个文件复制成 App 的 `Documents/Inbox` 或 tmp 副本，交给 `LocalImportSourceing.acquire` 先抢进 staging。
 /// - `asCopy: true`：旧版实测这台手机会回调；`asCopy:false`/`.folder` 选择器不回调，不得回退；
-/// - 多选 + 显示扩展名；顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
+/// - 多选 + 显示扩展名；宿主只从**主窗口（normal level）**的呈现链取（SwiftUI Menu 的临时菜单 VC 不是宿主）；
+///   菜单退场瞬间 UIKit 可能直接忽略 `present` 且不报错 → 以 `presentingViewController != nil` 为唯一挂上判据，
+///   未挂上时在菜单退场后重试；被其它呈现占用时 0.25s 一档重试（都只做有限次数）；
 /// - 选中后等 `dismiss(animated:completion:)` 完成才回调 `.picked`（否则紧接着 present 进度页会撞上退场动画）；
 /// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
 @MainActor
@@ -43,7 +45,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
 
         let outcome: FilePickOutcome = await withCheckedContinuation { continuation in
             self.continuation = continuation
-            self.present(controller, on: host, triesLeft: 3)
+            self.present(controller, on: host, busyTriesLeft: 6, presentTriesLeft: 5)
         }
         picker = nil
         continuation = nil
@@ -52,32 +54,52 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
 
     // MARK: - 呈现
 
+    /// 呈现握手：SwiftUI Menu 的菜单退场由系统接管，`present` 在退场瞬间可能被 UIKit 忽略且不报错；
+    /// 因此以 `presentingViewController != nil` 为“真的挂上了”的唯一判据：没挂上就等菜单退场后重试，
+    /// 不做固定时长的盲等；宿主始终取主窗口（normal level）里的呈现链，避免把临时菜单 VC 当宿主。
     private func present(_ controller: UIDocumentPickerViewController,
-                         on host: UIViewController, triesLeft: Int) {
-        if let busy = host.presentedViewController {
-            guard triesLeft > 0 else {
+                         on host: UIViewController,
+                         busyTriesLeft: Int,
+                         presentTriesLeft: Int) {
+        guard !finished else { return }
+        let currentHost: UIViewController
+        if host.presentingViewController == nil && !host.isBeingDismissed {
+            currentHost = host
+        } else {
+            currentHost = Self.topViewController() ?? host
+        }
+        if let busy = currentHost.presentedViewController {
+            guard busyTriesLeft > 0 else {
                 Task { await importLog.record("picker.failed host-busy \(type(of: busy))") }
                 finish(.failed(.unknown("import-picker-present-failed")))
                 return
             }
-            Task { await importLog.record("picker.retry host-busy \(type(of: busy)) triesLeft=\(triesLeft)") }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak controller, weak host] in
-                guard let self, let controller, let host else { return }
-                self.present(controller, on: host, triesLeft: triesLeft - 1)
+            Task { await importLog.record("picker.retry host-busy \(type(of: busy)) triesLeft=\(busyTriesLeft)") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                guard let self else { return }
+                self.present(controller, on: currentHost,
+                             busyTriesLeft: busyTriesLeft - 1, presentTriesLeft: presentTriesLeft)
             }
             return
         }
-        host.present(controller, animated: true) { [weak self, weak controller] in
+        currentHost.present(controller, animated: true) { [weak self, weak controller] in
             // 下滑关掉选择器时 UIKit 未必走 documentPickerWasCancelled；补一个 adaptive 回调，避免永远挂在 continuation。
             controller?.presentationController?.delegate = self
         }
-        // 呈现失败（极少数窗口状态）没有 delegate 回调：1s 后确认是否真的挂上了，避免永远挂起。
+        // 呈现失败（菜单退场中/极少数窗口状态）没有 delegate 回调：确认是否真的挂上；没挂上重试到菜单退场后再挂。
         Task { @MainActor [weak self, weak controller] in
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            try? await Task.sleep(nanoseconds: 700_000_000)
             guard let self, let controller, !self.finished else { return }
             if controller.presentingViewController == nil {
-                await self.importLog.record("picker.failed not-presented")
-                self.finish(.failed(.unknown("import-picker-present-failed")))
+                if presentTriesLeft > 0 {
+                    await self.importLog.record("picker.retry not-presented triesLeft=\(presentTriesLeft)")
+                    let retryHost = Self.topViewController() ?? currentHost
+                    self.present(controller, on: retryHost,
+                                 busyTriesLeft: busyTriesLeft, presentTriesLeft: presentTriesLeft - 1)
+                } else {
+                    await self.importLog.record("picker.failed not-presented")
+                    self.finish(.failed(.unknown("import-picker-present-failed")))
+                }
             }
         }
     }
@@ -124,13 +146,26 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
 
     // MARK: - 顶层 VC
 
+    private static func activeWindowScene() -> UIWindowScene? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+    }
+
+    /// 只从主窗口（normal level）取宿主：SwiftUI Menu 的上下文菜单窗口/临时 VC 不是宿主，
+    /// 否则菜单退场会把紧接着 present 的选择器一起吞掉（CI UI #39 实测菜单入口不弹选择器）。
+    private static func mainWindow(of scene: UIWindowScene) -> UIWindow? {
+        let windows = scene.windows
+        return windows.first { $0.isKeyWindow && $0.windowLevel == .normal && $0.rootViewController != nil }
+            ?? windows.first { $0.windowLevel == .normal && $0.rootViewController != nil }
+            ?? windows.first { $0.isKeyWindow && $0.rootViewController != nil }
+    }
+
     private static func topViewController() -> UIViewController? {
-        let scene = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-            ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        var top = scene?.windows.first(where: \.isKeyWindow)?.rootViewController
+        guard let scene = activeWindowScene(), let window = mainWindow(of: scene) else { return nil }
+        var top = window.rootViewController
         while let presented = top?.presentedViewController {
+            if presented.isBeingDismissed { break }
+            guard let view = presented.viewIfLoaded, view.window === window else { break }
             top = presented
         }
         return top
