@@ -97,6 +97,10 @@ DOWNLOAD_SUPPORT = f"{FEATURES}/Download/DownloadSupportViews.swift"
 DOWNLOAD_MODEL = f"{FEATURES}/Download/DownloadModel.swift"
 IMPORT_SHEET = f"{FEATURES}/Download/ImportSheet.swift"
 LOCAL_LIBRARY_MODEL = f"{FEATURES}/Download/LocalLibraryModel.swift"
+RETRY_POLICIES = f"{CORE}/Policies/RetryPolicies.swift"
+REQUEST_PACING = f"{CORE}/Policies/RequestPacing.swift"
+LOCAL_LIBRARY_POLICIES = f"{CORE}/Policies/LocalLibraryPolicies.swift"
+DOWNLOAD_MORE_MENU = f"{FEATURES}/Download/DownloadMoreMenu.swift"
 PLAYBACK = f"{CORE}/Playback.swift"
 PLAYBACK_REDUCER = f"{CORE}/PlaybackReducer.swift"
 PREFETCH_REDUCER = f"{CORE}/PlaybackReducer+Prefetch.swift"
@@ -110,6 +114,10 @@ CACHE = f"{DOMAIN}/Discover/DiscoverCache.swift"
 ENDPOINTS = f"{DOMAIN}/Discover/DiscoverEndpoints.swift"
 PARSER = f"{DOMAIN}/Discover/Parsing/NeteaseDiscoverParser.swift"
 KUWO_ARTIST_PARSER = f"{DOMAIN}/Discover/Parsing/KuwoArtistParser.swift"
+KUWO_SEARCH_PARSER = f"{DOMAIN}/Search/Parsing/KuwoSearchParser.swift"
+SEARCH_BACKFILL = f"{DOMAIN}/Search/SearchCoverBackfill.swift"
+SEARCH_ENGINE = f"{DOMAIN}/Search/SearchEngine.swift"
+SEARCH_RESULT_ROW = f"{FEATURES}/Search/SearchResultRow.swift"
 ADAPTER = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/NeteaseDiscoverAdapter.swift"
 KUWO_ADAPTER = "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift"
 POLICIES = f"{CORE}/Policies/DiscoverPolicies.swift"
@@ -147,7 +155,7 @@ TEST_NAMES = (
     "testMultiArtistChooserMissingFallsBackToSearch",
     "testMultiArtistChooserPicksFoundArtistAndOpensDetail",
     # M8-13（T25–T33）
-    "testArtistMoreRetries503TwiceThenSucceeds",
+    "testArtistMoreRetries503OnceThenSucceeds",
     "testArtistMoreDoesNotRetry429Or403",
     "testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting",
     "testSanitizeFoldsSlashRunsAndTrimsEdges",
@@ -157,11 +165,18 @@ TEST_NAMES = (
     "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
     "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
     # M8-14（T34–T37）
-    "testArtistMoreWindowKeepsFailureHiddenForTenSeconds",
-    "testLoadMoreKeepsLoadingAndHidesFailureUntilWindowEnds",
     "testLoadMoreSuccessAppendsPageImmediately",
     "testDecodeUnicodeEscapesConsumesNestedBackslashLayers",
     "testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine",
+    # M8-15（T40–T43）
+    "testLoadMoreFailureIsImmediateWithoutArtificialWait",
+    "testArtistMoreUsesDefaultOneRetryOnTransientFailure",
+    "testKuwoArtistSongsPacesConsecutiveRequests",
+    "testPacingGateSpacesConsecutiveTurnsByMinInterval",
+    "testArtistSongsCachesEveryPageWithinDay",
+    "testKuwoParsesAlbumCoverFromWebAlbumpicShort",
+    "testBackfillsMissingCoverFromOtherPlatformSameSong",
+    "testClearPickerInboxesRemovesOnlyPickerCopies",
 )
 
 
@@ -440,8 +455,10 @@ def scan(root: Path, _opts) -> ScanResult:
                                     r"downloads\.artistFilter", r"downloads\.saveLocation",
                                     r"downloads\.path"),
                  "下载页不得恢复已移除的入口标识")
-    c.need_raw(DOWNLOADS_SCREEN, (r"downloads\.more", r"downloads\.import"),
-               "下载页导入入口必须在三点菜单（downloads.more → downloads.import）")
+    c.need_raw(DOWNLOADS_SCREEN, (r"downloads\.more",),
+               "下载页三点入口必须保留 downloads.more（T43 应用内菜单）")
+    c.need_raw(DOWNLOAD_MORE_MENU, (r"downloads\.import",),
+               "三点菜单里必须有 downloads.import（T43 应用内菜单）")
     if (c.root / DOWNLOAD_PICKER).exists():
         c.v.append(Violation(path=DOWNLOAD_PICKER, line=1, rule=GATE_ID,
                              message="DownloadArtistPickerSheet 已删除，不得恢复"))
@@ -502,13 +519,12 @@ def scan(root: Path, _opts) -> ScanResult:
            "Demo 网易歌单详情夹具必须 120/120（验证全量载入）")
     c.need_raw(CACHE, (r"netease-playlist-v2-",),
                "网易歌单详情缓存键必须 v2（旧 v1 文件可能只有截断的前 10 首，升级后不得复用）")
-    # T18/T19/T25 唯一共享瞬态重试引擎（只重试瞬态；默认 1 次，显示更多 2 次；403/429/cancelled 永不重试）
+    # T18/T19/T40 唯一共享瞬态重试引擎（只重试瞬态；默认 1 次；403/429/cancelled 永不重试）
     c.need(RETRY_POLICY, (r"enum RetryPolicies", r"maxAutomaticRetries = 1",
-                          r"artistMoreRetries = 2", r"func artistMorePolicy",
                           r"enum RetryRunner",
                           r"func isRetryable", r"case \.offline, \.timeout, \.decodeFailed",
                           r"httpStatus"),
-           "瞬态重试必须走唯一共享 RetryPolicies/RetryRunner（默认 1 次；显示更多 2 次重试；只重试瞬态）")
+           "瞬态重试必须走唯一共享 RetryPolicies/RetryRunner（默认 1 次；只重试瞬态）")
     c.forbid(RETRY_POLICY, (r"maxAutomaticRetries = [2-9]",), "默认自动重试不得超过 1 次")
     c.need(SEARCH_RESCUE, (r"outcome\.alternates", r"recordHistory: false", r"rescueTargets"),
            "跨平台补源必须合并 songs + alternates 且不写搜索历史")
@@ -516,10 +532,11 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(STREAM_ENGINE, (r"RetryRunner\.run", r"dropFirst\(limit\)", r"verify\(rest"),
            "取流验真必须瞬态重试 1 次，且前 3 条全失败后兜底验剩余候选")
     c.need(KUWO_ADAPTER, (r"RetryRunner\.run", r"RetryPolicies\.policy\(attemptBudget: TimeBudget\.discoverAttempt\)",
-                          r"RetryPolicies\.artistMorePolicy\(attemptBudget: TimeBudget\.artistMoreAttempt\)",
+                          r"RetryPolicies\.policy\(attemptBudget: TimeBudget\.artistMoreAttempt\)",
                           r"TimeBudget\.artistMoreRequest",
-                          r"before: Deadline\.after\(TimeBudget\.artistMoreRequest\)"),
-           "发现页请求必须走共享 RetryRunner；歌手页显示更多用 artistMorePolicy（3s×3 + 退避，10s 恢复窗口）")
+                          r"before: Deadline\.after\(TimeBudget\.artistMoreRequest\)",
+                          r"await artistSongsGate\.waitTurn\(\)"),
+           "发现页请求必须走共享 RetryRunner；歌手页显示更多先过节流闸再用默认策略（T40）")
     c.need(SEARCH_ADAPTERS, (r"RetryRunner\.run", r"TimeBudget\.searchAttempt"),
            "搜索请求必须走共享 RetryRunner（单次 4s + 总 8s 内重试 1 次）")
     c.need(STREAM_SUPPORT, (r"RetryRunner\.run", r"TimeBudget\.streamAdapterAttempt"),
@@ -577,26 +594,39 @@ def scan(root: Path, _opts) -> ScanResult:
                               r"func tickPrefetch", r"\.load\(audio"),
            "预取结果必须在推进时真正消费（直接 load，不再 resolve；shuffle 预取实际下一首，T33）")
 
-    # R15 M8-14 四项反馈（2026-12-27）
-    # T34 歌手页显示更多：10s 恢复窗口；瞬态自动重试，窗口结束前不暴露失败文案
-    c.need(TIME_BUDGET, (r"artistMoreRequest = Duration\.seconds\(10\)",
-                         r"artistMoreAttempt = Duration\.seconds\(3\)"),
-           "显示更多恢复窗口必须是 10s（单次 3s，3 次尝试 + 退避 <10s，T34）")
-    c.need(ARTIST_DETAIL_MODEL, (r"failureVisibilityWindow", r"sleepForWindow",
-                                 r"ArtistMoreWindow\.remaining\(elapsed:",
-                                 r"sleepForWindow\(remaining\)",
-                                 r"moreFailure = failure"),
-           "显示更多失败必须经可测试的 sleepForWindow 等恢复窗口走完再置 moreFailure（T34）")
-    c.forbid(ARTIST_DETAIL_MODEL, (r"ContinuousClock\(\)\.sleep\(for: remaining\)",),
-             "显示更多模型不得绕过可注入 sleepForWindow 直接睡 ContinuousClock（T34）")
-    # T35 歌手选择弹层：全宽（显式 frame）+ 贴底 + 不透明度 0.97
+    # R15 M8-14 / M8-15 反馈
+    # T40（取代 T34）：显示更多查限流根因——唯一节流闸防连点触发 429；默认 1 次瞬态重试；
+    # 失败立即暴露（不再用 10s 假窗口延迟错误）；每一页按日缓存 + 失败诊断。
+    c.need(TIME_BUDGET, (r"artistMoreRequest = Duration\.seconds\(20\)",
+                         r"artistMoreAttempt = Duration\.seconds\(6\)",
+                         r"kuwoArtistMusicMinInterval = Duration\.seconds\(2\)"),
+           "显示更多预算/节流间隔必须有唯一常量（T40：总 20s / 单次 6s / 间隔 2s）")
+    c.need(REQUEST_PACING, (r"public actor RequestPacingGate",
+                            r"public func waitTurn\(\) async -> Duration"),
+           "连续请求最小间隔必须有唯一节流闸 RequestPacingGate（T40）")
+    c.need(KUWO_ADAPTER, (r"artistSongsGate: RequestPacingGate",
+                          r"await artistSongsGate\.waitTurn\(\)"),
+           "酷我歌手歌曲请求必须先过唯一节流闸（T40）")
+    c.forbid_raw(RETRY_POLICIES, (r"artistMorePolicy", r"artistMoreRetries", r"ArtistMoreWindow"),
+                 "显示更多不得再用加档重试或 ArtistMoreWindow 掩盖加载不出来（T40）")
+    c.need(ARTIST_DETAIL_MODEL, (r"moreFailure = failure",),
+           "显示更多失败必须立即记录 moreFailure（T40）")
+    c.forbid(ARTIST_DETAIL_MODEL, (r"failureVisibilityWindow", r"sleepForWindow", r"ArtistMoreWindow"),
+             "显示更多模型不得再等待假窗口才暴露失败（T40）")
+    c.need(REPO, (r"loadArtistSongs", r"DiscoverCacheKey\.artistSongs\(artistID: artistID, page: pageNumber\)"),
+           "歌手歌曲每页按日缓存（T40）")
+    c.need_raw(REPO, (r"discover\.artistSongs\.fail",),
+               "歌手歌曲失败必须有诊断记录（T40）")
+    # T41（升级 T35）歌手选择弹层：全宽（显式 frame）+ 贴底 + 完全不透明
     c.need(PLAYER_SHEET, (r"UnevenRoundedRectangle", r"ignoresSafeArea\(edges: \.bottom\)",
                           r"topCornerRadius", r"\.frame\(maxWidth: \.infinity\)"),
            "歌手选择弹层必须显式全宽、贴底且只留上圆角（T35）")
     c.forbid(PLAYER_SHEET, (r"\.padding\(\.horizontal, 16\)", r"\.padding\(\.bottom, 24\)"),
              "歌手选择弹层不得恢复悬挂留白（左右 16 / 底部 24，T35）")
-    c.need_raw(TOKENS, (r"floatingDarkSurface = Color\.black\.opacity\(0\.97\)",),
-               "歌手选择弹层底色不透明度必须为 0.97（T35）")
+    c.need_raw(TOKENS, (r"floatingDarkSurface = Color\.black(?!\.opacity)",),
+               "歌手选择弹层底色必须完全不透明（T41）")
+    c.forbid_raw(TOKENS, (r"floatingDarkSurface = Color\.black\.opacity",),
+                 "歌手选择弹层底色不得再带透明度（T41）")
     # T36 导入直达系统选择器：点入口先 pick；ImportSheet 只在选中后展示进度/结果
     c.need(DOWNLOADS_SCREEN, (r"func beginImport\(_ library: LocalLibraryModel\)",
                               r"pickAndBeginImport\(\)",
@@ -618,13 +648,47 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
                              r"finish\(\.picked\(picked\)\)"),
            "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")
-    c.need(DOCUMENT_PICKER, (r"windowLevel > \.normal",
-                             r"func waitForTransientOverlaysToDismiss\(\) async",
-                             r"await Self\.waitForTransientOverlaysToDismiss\(\)"),
-           "菜单入口直达选择器必须先等 SwiftUI Menu 的高层临时窗口退场再从原宿主呈现（T36 / UI #39）")
+    c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
+                             r"finish\(\.picked\(picked\)\)"),
+           "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")
+    # T43：零延迟 + 清理选择器临时副本（取代 T36 的 1.5s 退场等待）
+    c.forbid(DOCUMENT_PICKER, (r"waitForTransientOverlaysToDismiss", r"windowLevel > \.normal"),
+             "选择器呈现不得再等待 SwiftUI Menu 高层窗口退场（T43：延迟根因）")
+    c.need_raw(DOCUMENT_PICKER, (r"picker\.inbox-cleanup", r"await clearPickerInbox\(\)",
+                                 r"clearPickerInboxes\("),
+               "选择器 present 前必须清理系统 asCopy Inbox 残留（T43）")
+    c.forbid(DOWNLOADS_SCREEN, (r"\bMenu\s*\{",),
+             "下载页导入入口不得再用 SwiftUI Menu（会起高层临时窗口→只能等待，T43）")
+    c.need(DOWNLOADS_SCREEN, (r"DownloadMoreMenu", r"showsMoreMenu"),
+           "下载页三点入口必须是应用内菜单（同一窗口，点项可直接弹选择器，T43）")
+    c.forbid_raw(TIME_BUDGET, (r"pickerOverlayDismissTimeout", r"pickerOverlayDismissPoll"),
+                 "选择器不得再保留退场等待常量（T43）")
+    c.need(LOCAL_LIBRARY_POLICIES,
+           (r"func clearPickerInboxes\(temporaryURL: URL, documentsURL: URL\) -> Int",),
+           "选择器临时副本清理必须有唯一策略函数（T43）")
+    c.need_raw(LOCAL_LIBRARY_POLICIES, (r"hasSuffix\(\"-Inbox\"\)",),
+               "选择器临时副本目录识别必须是 *-Inbox（T43）")
     c.forbid(DOCUMENT_PICKER, (r"controller\.dismiss\(animated: true\)\s*\n\s*finish\(\.picked",
                                r"controller\.dismiss\(animated: true\)\s*\n\s*Task"),
              "选中文件后不得同步 resume 或绕过退场完成就打开结果页（T36）")
+    # T42 搜索结果缺封面：酷我搜索解析专辑封面字段 + 同一结果集内跨源回填（零额外请求）
+    c.need_raw(KUWO_SEARCH_PARSER, (r"web_albumpic_short",
+                                    r"albumCoverBase = \"https://img2\.kuwo\.cn/star/albumcover/\"",
+                                    r"coverURL: albumCoverURL\("),
+               "酷我搜索必须解析 web_albumpic_short 专辑封面（T42）")
+    c.forbid_raw(KUWO_SEARCH_PARSER, (r"MVPIC", r"web_artistpic_short"),
+                 "酷我搜索不得把横图/歌手头像字段当封面（T42）")
+    c.need(SEARCH_BACKFILL, (r"enum SearchCoverBackfill",
+                             r"CoverMatch\.pickFirstCoverURL",
+                             r"func covers\(songs: \[DisplayedTrack\]",
+                             r"\$0\.platform != song\.platform"),
+           "同结果集跨源封面回填必须复用唯一身份闸 CoverMatch（T42）")
+    c.need(SEARCH_ENGINE, (r"SearchCoverBackfill\.covers", r"displayCoverURLs"),
+           "搜索合并后必须计算展示用封面回填（T42）")
+    c.need(SEARCH_SCREEN, (r"model\.displayCovers\[row\.id\]",),
+           "搜索页必须把展示封面传给结果行（T42）")
+    c.need(SEARCH_RESULT_ROW, (r"artworkURL: String\?", r"artworkURL: artworkURL"),
+           "搜索结果行必须支持展示封面（T42）")
     # T37 多重转义歌手字段：ArtistText 必须消费任意层反斜杠，不得残留 \ 与 / 拼成 V 形
     c.need(ARTIST_TEXT, (r"func escapeCode", r"let escape = escapeCode"),
            "ArtistText 必须消费多重反斜杠转义（T37）")

@@ -49,7 +49,7 @@
 #   + SearchRescue 3 + StreamEngine 5 + 网易解析/仓库 playCount 与 10+20 补歌 2；0 skip）；
 # 适配器 14 → 31（实测 31 / 0 failures；+17：RetryAdaptersTests 11 + NeteaseDiscoverAdapterTests 6；0 skip）。
 # 适配器 runner 改为复制 JZNetworkTests 下全部 *.swift 并跑全部测试（不再只跑 PlaylistImportAdaptersTests）。
-min_adapter_tests=37
+min_adapter_tests=39
 
 # M8 片 1 系统面收尾 + 多人（Widget/Intents/深链/车载/通知/导出诊断/关于页/错误文案审计/冷启动执行闸）= 1495（实测 1495；S1 增量 120：
 # JZCore 82（IntentInbox 10 + LaunchGate 5 + AppLink 15 + WidgetPolicies 13 + CarAudioRules 15 + AboutCopy 8 + ExportPolicies 7 + ErrorCopyAudit 9）
@@ -91,4 +91,9 @@ min_adapter_tests=37
 # M8-14（2026-12-27）四项反馈：Core 1792 → 1797（WSL 实测 1797 / 0 failures；+5：
 # T34 ArtistMoreWindow 10s 可见窗口 1 + ArtistDetailModel 迁 JZDomain 后的模型行为 2（窗口内保持加载、成功不等待）
 # + T37 双重转义/真实夹具断言 2；0 skip）；适配器仍 37（T34 策略时长变短但用例数不变）。
-min_tests=1797
+min_tests=1806
+
+# M8-15（2026-12-27）第四轮反馈：Core 1797 → 1806（WSL 实测 1806 / 0 failures；+9：
+# 显示更多限流节流 RequestPacingGate 3 + 适配器节流/默认重试改写 + 失败立即暴露/成功追加 2（替换旧窗口 2）
+# + 搜索封面回填 4 + 酷我搜索封面字段 1 + 逐页缓存改写 0 + 选择器 Inbox 清理 2 + RetryPolicies 改写 -3；
+# 0 skip）；适配器 37 → 39（连点节流 2 条；显示更多用例改为默认 1 次重试）。

@@ -31,6 +31,8 @@ public final class SearchModel {
     public private(set) var submitted = ""
     public private(set) var phase: Phase = .idle
     public private(set) var rows: [DisplayedTrack] = []
+    /// 展示用跨源封面回填（T42；只给缺封面行；不改 `rows` 里的记录）。
+    public private(set) var displayCovers: [TrackID: String] = [:]
     public private(set) var history: [String] = []
     public private(set) var suggestions: [Suggestion] = []
     /// 最近一次提交的四平台状态（旧版四家短名 + 条数 / 失败显式；见 `SearchStatusLine`）。
@@ -132,6 +134,7 @@ public final class SearchModel {
         let outcome = await search.search(SearchRequest(text: submitted, scope: scope, page: page))
         guard token == generation else { return }
         rows.append(contentsOf: outcome.songs)
+        displayCovers.merge(outcome.displayCoverURLs) { _, new in new }
         canLoadMore = outcome.hasMore
     }
 
@@ -167,6 +170,7 @@ public final class SearchModel {
         generation += 1
         submitted = ""
         rows = []
+        displayCovers = [:]
         statuses = []
         canLoadMore = false
         suggestions = []
@@ -182,6 +186,7 @@ public final class SearchModel {
 
     private func apply(_ outcome: SearchOutcome) {
         rows = outcome.songs
+        displayCovers = outcome.displayCoverURLs
         statuses = outcome.platformStatus
         canLoadMore = outcome.hasMore
         if !outcome.songs.isEmpty {

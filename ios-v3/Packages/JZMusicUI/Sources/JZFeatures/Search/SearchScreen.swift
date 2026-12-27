@@ -201,7 +201,8 @@ public struct SearchScreen: View {
                                     favoriteIdentifier: "search.result.favorite",
                                     onToggleFavorite: {
                                         Task { await favorites.toggle(row) }
-                                    }) {
+                                    },
+                                    artworkURL: model.displayCovers[row.id]) {
                         onSelect(model.rows, row.id)
                     }
                     .jzLocatedFlash(active: locator.isHighlighted(row.id))

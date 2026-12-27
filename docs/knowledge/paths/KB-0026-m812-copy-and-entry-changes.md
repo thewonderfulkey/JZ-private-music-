@@ -72,3 +72,14 @@
   - 防再犯补充：G36 R15/T36 增加锚点（`windowLevel > .normal`、`func waitForTransientOverlaysToDismiss() async`、`await Self.waitForTransientOverlaysToDismiss()`）与红例（等待条件反过来 / 没接入 `pickAudioFiles`）；`DownloadsUITests.testEmptyDownloadsShowsImportCallToAction` 与 `testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent` 两个端到端闸（空态/菜单入口都必须直接出现系统选择器、不得先出现 `import.close`）。
   - 检索提示：「SwiftUI Menu 里弹系统选择器没反应 / 菜单入口不弹 picker 空态按钮可以 / 选文件器连接丢失」→ 看本小节；不要用重试 present。
 - 检索提示：「导入本地音乐又先出现导入页」「autoPick 还在吗」「导入进度在哪看」→ 看本小节；中间页的问题出在结构（先建 sheet 再弹 picker），不是再加一个定时器。
+
+## 追加（2026-12-27 · T43：1.5s 菜单退场等待被推翻；选择器 Inbox 同名残留导致不再回调）
+
+- 延迟根因：`DocumentPickerLive.waitForTransientOverlaysToDismiss()` 把 `scene.windows` 里**所有** `level > .normal` 的可见窗口当菜单窗口（键盘/文本特效/系统常驻窗口也满足），一直轮询到 1.5s 上限 → 真机从菜单点到选择器约 2.0s。上一轮把它写成 residual 放过是错的（见 KB-0030：症状掩盖）。
+- 真机（2026-12-27）新发现：`tmp/com.jz.musichelper-Inbox/` 有 2026-12-24 遗留的 98 个 `asCopy` 临时副本；选「Download_backup 全选 690」或单选同名文件后点「打开」都**没有 `picker.callback`**（系统按原名复制进 `<bundle>-Inbox`，同名已存在时不回调），退出选择器后新选择器还出现 `picker.failed not-presented` / 空白 sheet。
+- 有效解法（已落码）：
+  - 下载页三点菜单改**应用内浮层** `DownloadMoreMenu`（同一窗口，无系统 Menu 临时窗口；保留 `downloads.more` / `downloads.import` / `downloads.writebackSelected`）；点「导入本地音乐」即关浮层并直接 present 选择器。
+  - 删除 `waitForTransientOverlaysToDismiss()` 与 `TimeBudget.pickerOverlayDismissTimeout/Poll` —— 零等待。
+  - present 前清空选择器 Inbox：`LocalLibraryPolicies.Import.clearPickerInboxes(temporaryURL:documentsURL:)` 只删 `tmp/*-Inbox/` 与 `Documents/Inbox/` 里的临时副本（源文件不动），`import.log` 记 `picker.inbox-cleanup removed=N`。
+- 防再犯：G36 R15/T43 禁 `waitForTransientOverlaysToDismiss` / `windowLevel > .normal` / `pickerOverlayDismissTimeout` 与下载页 `Menu {`；正向锚点 `clearPickerInboxes` / `picker.inbox-cleanup` / `DownloadMoreMenu`；单测 `PickerInboxCleanupTests`。
+- 检索提示：「导入点不动 / 选择器不回调 / 全选备份导入失败 / 弹出空白 sheet / 点导入有延迟」→ 看本小节。

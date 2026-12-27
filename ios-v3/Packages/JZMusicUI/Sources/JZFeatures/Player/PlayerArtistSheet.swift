@@ -15,7 +15,7 @@ enum PlayerArtistResolver {
     }
 }
 
-/// 播放页多歌手选择弹层（M8-10 T4；T27 回旧版 `artistChooserCard`；T35 全宽贴底 + 更不透明）：
+/// 播放页多歌手选择弹层（M8-10 T4；T27 回旧版 `artistChooserCard`；T35 全宽贴底；T41 完全不透明）：
 /// - 只有多歌手才弹本层：暗色底部选择卡（无标题头；52 圆头像/名字/歌曲数/未收录），
 ///   选中已收录歌手 → `onFound`（由播放页随后弹完整歌手详情）；未收录行点击回搜索兜底；
 /// - 单歌手不经过本弹层：播放页静默解析后直接弹完整歌手页（旧版 `openCurrentArtist` 口径：
@@ -145,7 +145,7 @@ struct PlayerArtistSheet: View {
         .frame(maxWidth: .infinity)
         .background {
             // T35：全宽贴底（只留上圆角），底色忽略底部安全区，与屏幕底边严丝合缝；
-            // 不再用悬浮圆角卡片 + 左右/底部留白，也不让背后播放控件透出来。
+            // T41：底色完全不透明（`floatingDarkSurface = Color.black`），背后播放控件不可透见。
             UnevenRoundedRectangle(
                 topLeadingRadius: ArtistChooserMetrics.topCornerRadius,
                 bottomLeadingRadius: 0,

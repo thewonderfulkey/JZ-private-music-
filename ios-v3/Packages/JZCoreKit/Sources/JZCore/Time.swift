@@ -55,15 +55,13 @@ public enum TimeBudget {
     public static let discoverRequest = Duration.seconds(20)
     /// 发现页单次尝试预算（总 20s 内给自动重试留时间；T19）。
     public static let discoverAttempt = Duration.seconds(10)
-    /// 歌手页「显示更多」恢复窗口（T34：点击后 10s 内保持加载；瞬态失败在窗口内自动重试，
-    /// 失败文案不早于窗口结束显示；10s 后仍失败才显示手动重试兜底）。
-    public static let artistMoreRequest = Duration.seconds(10)
-    /// 歌手页「显示更多」单次尝试预算（T34：3s × 3 + 2×300ms 退避 = 9.6s < 10s）。
-    public static let artistMoreAttempt = Duration.seconds(3)
-    /// 导入入口等 SwiftUI Menu 高层临时窗口退场的上限（T36；无临时窗口时零等待）。
-    public static let pickerOverlayDismissTimeout = Duration.milliseconds(1500)
-    /// 退场等待轮询间隔（T36）。
-    public static let pickerOverlayDismissPoll = Duration.milliseconds(30)
+    /// 歌手页「显示更多」总预算（T40：排队等待 + 尝试；失败立即显示，不再用 10s 窗口掩盖）。
+    public static let artistMoreRequest = Duration.seconds(20)
+    /// 歌手页「显示更多」单次尝试预算（T40：瞬态失败最多自动重试 1 次；6s + 0.2s + 6s < 20s）。
+    public static let artistMoreAttempt = Duration.seconds(6)
+    /// 酷我 `artistMusic` 连续请求最小间隔（T40：同一 IP 连点会触发服务端按频率限流（429「超过阈值」）；
+    /// 串行 + 间隔避免触发限流。不是重试：429 仍由 `RetryPolicies.isRetryable` 硬拒绝）。
+    public static let kuwoArtistMusicMinInterval = Duration.seconds(2)
     /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
     public static let sleepAsset = Duration.seconds(30)
     /// 歌单导入（IMP）：短链展开一次 GET；只跟白名单短链，403/429 立即停。

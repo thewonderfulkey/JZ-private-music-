@@ -75,6 +75,25 @@ final class SearchParsingTests: XCTestCase {
         XCTAssertEqual(first.duration, 314)
     }
 
+    /// T42：酷我搜索响应里的专辑封面字段不得再被丢弃；只收 `web_albumpic_short`（专辑图），
+    /// 绝不把 wmvpic（横图/影视截图）或歌手头像当封面。
+    func testKuwoParsesAlbumCoverFromWebAlbumpicShort() throws {
+        let items = try XCTUnwrap(try? KuwoSearchParser.parse(try fixture("kuwo_search")).get())
+        let withCover = items.compactMap(\.coverURL)
+        XCTAssertEqual(withCover.count, 9, "真实夹具 20 条里 9 条有 web_albumpic_short")
+        XCTAssertTrue(withCover.allSatisfy {
+            $0.hasPrefix("https://img2.kuwo.cn/star/albumcover/")
+        }, "封面基址必须唯一且走 https：\(withCover)")
+        XCTAssertTrue(withCover.allSatisfy { !$0.contains("wmvpic") && !$0.contains("starheads") },
+                      "不得用 wmvpic 横图/歌手头像冒充专辑封面")
+        XCTAssertEqual(items[8].coverURL,
+                       "https://img2.kuwo.cn/star/albumcover/120/s4s57/5/3594322917.jpg",
+                       "相对路径原样拼接在 star/albumcover/ 后（不额外加尺寸段）")
+        XCTAssertNil(items[0].coverURL, "字段为空 → nil（交给同结果回填/兜底引擎）")
+        XCTAssertNil(KuwoSearchParser.albumCoverURL("  /  "), "空/斜杠路径 → nil")
+        XCTAssertNil(KuwoSearchParser.albumCoverURL(nil))
+    }
+
     func testKuwoEmptyDataFails() {
         if case .success = KuwoSearchParser.parse(Data()) {
             XCTFail("空数据必须失败")

@@ -19,11 +19,25 @@ public enum KuwoSearchParser {
                 artists: ArtistText.split(rawJoined: record["ARTIST"] ?? ""),
                 album: SearchText.decodeEntities(record["ALBUM"] ?? ""),
                 duration: SearchText.durationSeconds(record["DURATION"] ?? ""),
-                coverURL: nil,
+                coverURL: albumCoverURL(record["web_albumpic_short"]),
                 platformRank: out.count,
                 platformScore: nil))
         }
         return out.isEmpty ? .failure(.decodeFailed) : .success(out)
+    }
+
+    /// 专辑封面基址（T42）：酷我搜索响应里的 `web_albumpic_short` 是相册图相对路径
+    /// （形如 `120/s4s57/5/3594322917.jpg`），直接拼在 `star/albumcover/` 后。
+    /// 口径：只收专辑图字段；横图/影视截图与歌手头像字段一律不当作封面。
+    /// 单次只读验证：`https://img2.kuwo.cn/star/albumcover/120/s4s57/5/3594322917.jpg` → 200 image/jpeg。
+    public static let albumCoverBase = "https://img2.kuwo.cn/star/albumcover/"
+
+    /// `web_albumpic_short` → 可用封面 URL（空/非法 → nil，交给同一结果集回填与兜底引擎）。
+    public static func albumCoverURL(_ raw: String?) -> String? {
+        let path = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !path.isEmpty else { return nil }
+        return ImagePolicy.upgradedURLString(albumCoverBase + path)
     }
 
     /// 提取 `ABS` 对象列表（酷我老接口的 `'abslist': [...]` 非标准 JSON；搜索与歌手搜索共用）。

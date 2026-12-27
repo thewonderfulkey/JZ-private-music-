@@ -10,10 +10,13 @@ import JZDomain
 /// 系统把选中的多个文件复制成 App 的 `Documents/Inbox` 或 tmp 副本，交给 `LocalImportSourceing.acquire` 先抢进 staging。
 /// - `asCopy: true`：旧版实测这台手机会回调；`asCopy:false`/`.folder` 选择器不回调，不得回退；
 /// - 多选 + 显示扩展名；顶层 VC（含 sheet 的 host）模态呈现；被占用时 0.3s × 3 重试；
-/// - 从 SwiftUI `Menu` 触发时，菜单本体是高层临时窗口，动作执行瞬间还在退场：先等高于 normal 层的可见窗口消失
-///   再取宿主/呈现（无临时窗口时零等待），否则 UIKit 会直接忽略这次 present（UI #39 菜单入口复现）；
+/// - **present 前清空选择器临时副本目录**（T43）：`tmp/<bundle>-Inbox` / `Documents/Inbox` 里上一次失败/取消
+///   留下的同名副本会让系统再次选择同名文件时不回调（真机 2026-12-27：遗留 98 个 → 690 首/单首都无 callback）；
+/// - **不等待任何高层窗口**（T43）：下载页入口改用应用内菜单（`DownloadMoreMenu`），不再有 SwiftUI Menu 临时窗口；
+///   去掉上一轮 1.5s 的退场等待 → 点击到选择器零延迟（T36 的等待是延迟根因）；
 /// - 选中后等 `dismiss(animated:completion:)` 完成才回调 `.picked`（否则紧接着 present 进度页会撞上退场动画）；
-/// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.presented` / `picker.callback` / `picker.cancelled` / `picker.failed`）。
+/// - 取消 / 失败分开回调；每步写 `诊断/import.log`（`picker.inbox-cleanup` / `picker.presented` / `picker.callback` /
+///   `picker.cancelled` / `picker.failed`）。
 @MainActor
 public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDelegate,
                                        UIAdaptivePresentationControllerDelegate {
@@ -30,7 +33,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     }
 
     public func pickAudioFiles() async -> FilePickOutcome {
-        await Self.waitForTransientOverlaysToDismiss()
+        await clearPickerInbox()
         guard let host = Self.topViewController() else {
             await importLog.record("picker.failed no-presenter")
             return .failed(.unknown("import-picker-no-presenter"))
@@ -51,6 +54,19 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
         picker = nil
         continuation = nil
         return outcome
+    }
+
+    // MARK: - 选择器临时副本清理（T43）
+
+    /// `asCopy:true` 的系统副本按原名落在 `tmp/<bundle>-Inbox`；残留同名文件会让下一次选择不再回调。
+    /// 这些目录只属于本 App 的选择器临时副本（源文件不动），present 前清空是安全的。
+    private func clearPickerInbox() async {
+        let fm = FileManager.default
+        let documents = fm.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? fm.temporaryDirectory.appendingPathComponent("Documents", isDirectory: true)
+        let removed = LocalLibraryPolicies.Import.clearPickerInboxes(
+            temporaryURL: fm.temporaryDirectory, documentsURL: documents)
+        await importLog.record("picker.inbox-cleanup removed=\(removed)")
     }
 
     // MARK: - 呈现
@@ -130,21 +146,6 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
     private static func activeWindowScene() -> UIWindowScene? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-    }
-
-    /// SwiftUI Menu 的菜单本体是高于 normal 层的临时窗口；动作执行时它还在退场，此时从主窗口 present 会被
-    /// UIKit 忽略。等这些可见临时窗口消失后再挂选择器（没有临时窗口时立即返回；最长等 1.5s 兜底）。
-    private static func waitForTransientOverlaysToDismiss() async {
-        guard let scene = activeWindowScene() else { return }
-        let deadline = ContinuousClock().now + TimeBudget.pickerOverlayDismissTimeout
-        while ContinuousClock().now < deadline {
-            let overlayVisible = scene.windows.contains { window in
-                window.windowLevel > .normal && !window.isHidden && window.alpha > 0.01
-                    && window.rootViewController != nil
-            }
-            if !overlayVisible { return }
-            try? await Task.sleep(for: TimeBudget.pickerOverlayDismissPoll)
-        }
     }
 
     private static func topViewController() -> UIViewController? {

@@ -79,3 +79,14 @@
 - 防再犯：G36 R15/T34 锚点（`artistMoreRequest = 10`、`artistMoreAttempt = 3`、`failureVisibilityWindow`、`ArtistMoreWindow.remaining`、`sleep(for: remaining)`）；`RetryPoliciesTests.testArtistMorePolicyLeavesGlobalDefaultAtOneRetryAndFitsBudget` 与新增 `testArtistMoreWindowKeepsFailureHiddenForTenSeconds` 钉死 10s 窗口；`RetryAdaptersTests` 保持 3 次尝试 + 429/403 只 1 次。
 - 模型行为可测化：`ArtistDetailModel` 与 `DiscoverListPhase` 从 `JZMusicUI` 迁入 `JZDomain`（`JZMusicUI` 只做视图），并给 `ArtistDetailModel` 注入 `sleepForWindow`（默认走真实 clock）。`JZDomainTests/ArtistDetailModelTests.swift` 用注入 sleeper 确定性验证：窗口内瞬态失败保持 `isLoadingMore=true` 且 `moreFailure` 不出现，窗口走完仍失败才置 `moreFailure`；成功立即收尾不等窗口。这样 10s 行为不再只是视图层的口头约定，结构上把“显示更多状态机”放回唯一 Domain 层。
 - 检索提示：「显示更多又立刻弹重试」「10 秒内不要显示重试」「429 为什么还转圈」「ArtistMoreWindow 是什么」→ 看本小节；不要把 429 的等待误写成自动重试。
+
+## 追加（2026-12-27 · T40：10s 窗口被老板体验推翻 → 查清酷我限流根因，改节流 + 队列 + 页缓存）
+
+- 现象复发：录屏里林俊杰页点「显示更多」转圈约 10 秒后仍报「刚才没取到，点重试」，陈奕迅页第 2 页同样；重试没有让页面出来，只是把错误推迟了 10 秒。
+- 根因（本次定性）：酷我 `artistMusic` 按同一 IP 请求频率限流（旧证据 HTTP 429「超过阈值」；录屏约 10 秒连点 8 页即触发）。T25/T34 一直在「重试次数 / 失败文案时机」上打转，没有处理“连点触发限流”；429 红线不重试，所以 10s 窗口只是隐藏错误。
+- 有效解法（**取代** T25/T34 的加档策略与 10s 窗口；旧锚点已在 G36 反转）：
+  - 唯一节流闸 `JZCore/RequestPacingGate`（`JZCore/Policies/RequestPacing.swift`）：同端点请求按最小间隔排队（`TimeBudget.kuwoArtistMusicMinInterval = 2s`）；`KuwoDiscoverAdapter.artistSongs` 先 `await artistSongsGate.waitTurn()`，再走唯一 `RetryRunner`。
+  - 恢复默认重试策略（`RetryPolicies.policy(attemptBudget: TimeBudget.artistMoreAttempt)`：瞬态最多 1 次重试、backoff 200ms；总预算 20s、单次 6s）；删除 `artistMoreRetries/artistMorePolicy/ArtistMoreWindow` 与模型里的 `failureVisibilityWindow/sleepForWindow` —— 失败立即 `moreFailure`。
+  - 歌手歌曲**每一页**按日缓存（`DiscoverRepository.loadArtistSongs`，读写 `artist-<id>-p<n>.json`）；记录诊断 `discover.artistSongs.ok/cache/fail`（含 `AppFailureCode`，真机可区分 429 与超时）。
+- 防再犯：G36 R15/T40 正向锚点（`kuwoArtistMusicMinInterval`、`RequestPacingGate`/`waitTurn()`、每页缓存、诊断）+ 反向禁回（`ArtistMoreWindow`、`sleepForWindow`、`artistMoreRetries`）；单测 `RequestPacingTests`、`RetryPoliciesTests`（默认 1 次重试、429/403 只 1 次）、`RetryAdaptersTests`（连点节流 + 429 不重试）、`ArtistDetailModelTests`（失败立即暴露、成功追加、retryMore）、`DiscoverRepositoryTests`（每页缓存）。
+- 检索提示：「显示更多又 10 秒才报错」「显示更多连点就失败」→ 看本小节：先查限流与请求节奏，别只加等待/重试次数。

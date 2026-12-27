@@ -34,6 +34,19 @@ def scan(root: Path, _opts) -> ScanResult:
         Violation(path=problem.path, line=problem.line, rule=GATE_ID, message=problem.message)
         for problem in problems
     ]
+    # R6 双裁判与症状掩盖（T44，2026-12-27 老板质疑裁判盲区后）
+    agents = root / "AGENTS.md"
+    agents_text = agents.read_text(encoding="utf-8", errors="replace") if agents.is_file() else ""
+    if "功能裁判" not in agents_text or "症状掩盖" not in agents_text or "双裁判" not in agents_text:
+        violations.append(Violation(
+            path="AGENTS.md", line=1, rule=GATE_ID,
+            message="AGENTS.md 必须保留 §0-D：双裁判（证据对账 + 功能裁判）与「症状掩盖 = FAIL」（T44）"))
+    judge = root / "tools/dev/judge-v3.md"
+    judge_text = judge.read_text(encoding="utf-8", errors="replace") if judge.is_file() else ""
+    if "功能裁判" not in judge_text or "FUNCTIONAL_VERDICT" not in judge_text:
+        violations.append(Violation(
+            path="tools/dev/judge-v3.md", line=1, rule=GATE_ID,
+            message="judge-v3.md 必须保留功能裁判模板与 FUNCTIONAL_VERDICT 输出格式（T44）"))
     card_dir = root / kb_lib.CARD_DIR
     cards = len(list(card_dir.glob("*.md"))) if card_dir.is_dir() else 0
     return ScanResult(

@@ -71,7 +71,16 @@ def _fixture(root: Path) -> None:
         "## 0-C 知识库本体\n"
         "- 真源：docs/knowledge/README.md\n"
         "- 每轮固定判定门：KB 本轮：已更新 / KB 本轮：未更新（原因）\n"
-        "- 判定标准随反馈迭代\n",
+        "- 判定标准随反馈迭代\n"
+        "## 0-D 双裁判\n"
+        "- 交付必须过证据对账裁判 + 功能裁判（双裁判）\n"
+        "- 症状掩盖 = FAIL（延迟报错/只加等待/只加次数）\n",
+    )
+    write(
+        "tools/dev/judge-v3.md",
+        "## 双裁判\n"
+        "## 功能裁判（T44 起）\n"
+        "FUNCTIONAL_VERDICT: PASS | FAIL\n",
     )
     write(
         "docs/knowledge/README.md",
@@ -203,6 +212,11 @@ def main() -> int:
     _case("AGENTS.md 丢了 KB 本轮二选一汇报",
           lambda r: _write(r, "AGENTS.md",
                            "## 0-C\n- 真源：docs/knowledge/README.md\n- 每轮固定判定门\n- 判定标准随反馈迭代\n"))
+    _case("AGENTS.md 丢了双裁判/症状掩盖（T44）",
+          lambda r: _write(r, "AGENTS.md",
+                           "## 0-C\n- 真源：docs/knowledge/README.md\n- 每轮固定判定门\n- 判定标准随反馈迭代\n"))
+    _case("judge-v3.md 丢了功能裁判模板（T44）",
+          lambda r: _write(r, "tools/dev/judge-v3.md", "## 双裁判\n只有证据对账\n"))
     _case("README 丢了 §0f 每轮固定判定门",
           lambda r: _replace(r, "docs/knowledge/README.md",
                              "### 0f 每轮固定判定门", "### 0f 旧规则"))

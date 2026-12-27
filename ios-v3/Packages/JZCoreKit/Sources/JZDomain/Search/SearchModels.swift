@@ -105,11 +105,14 @@ public struct SearchOutcome: Equatable, Sendable {
     public let dedupedCount: Int
     public let hasMore: Bool
     public let alternates: [TrackID: [DisplayedTrack]]
+    /// 展示用跨源封面回填（T42；只给缺封面的行；不改 `songs` 里的记录）。
+    public let displayCoverURLs: [TrackID: String]
 
     public init(request: SearchRequest, songs: [DisplayedTrack],
                 platformStatus: [PlatformStatus], mergedCount: Int,
                 dedupedCount: Int, hasMore: Bool,
-                alternates: [TrackID: [DisplayedTrack]] = [:]) {
+                alternates: [TrackID: [DisplayedTrack]] = [:],
+                displayCoverURLs: [TrackID: String] = [:]) {
         self.request = request
         self.songs = songs
         self.platformStatus = platformStatus
@@ -117,6 +120,7 @@ public struct SearchOutcome: Equatable, Sendable {
         self.dedupedCount = dedupedCount
         self.hasMore = hasMore
         self.alternates = alternates
+        self.displayCoverURLs = displayCoverURLs
     }
 
     public var failedPlatforms: [PlatformStatus] {

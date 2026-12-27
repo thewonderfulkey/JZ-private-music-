@@ -47,6 +47,34 @@ public enum LocalLibraryPolicies {
             return path.hasPrefix(tmp.hasSuffix("/") ? tmp : tmp + "/")
         }
 
+        /// 系统文件选择器 `asCopy:true` 的临时副本目录（T43）：`tmp/<bundle-id>-Inbox/` 与 `Documents/Inbox/`。
+        /// iOS 把选中的文件按**原文件名**复制进这些目录；上一次失败/取消/中断留下的同名副本会让系统
+        /// 再次选择同名文件时不再回调（真机 2026-12-27：12-24 遗留 98 个副本 → 690 首/单首都无 callback）。
+        public static func pickerInboxDirectories(temporaryURL: URL, documentsURL: URL) -> [URL] {
+            let fm = FileManager.default
+            let entries = (try? fm.contentsOfDirectory(at: temporaryURL,
+                                                       includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+            var out: [URL] = entries
+                .filter { $0.lastPathComponent.hasSuffix("-Inbox") }
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            out.append(documentsURL.appendingPathComponent("Inbox", isDirectory: true))
+            return out
+        }
+
+        /// 清空选择器临时副本目录（present 之前调用；只删这些临时目录里的文件，源文件不动）。返回删除个数。
+        @discardableResult
+        public static func clearPickerInboxes(temporaryURL: URL, documentsURL: URL) -> Int {
+            let fm = FileManager.default
+            var removed = 0
+            for dir in pickerInboxDirectories(temporaryURL: temporaryURL, documentsURL: documentsURL) {
+                let children = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+                for child in children where (try? fm.removeItem(at: child)) != nil {
+                    removed += 1
+                }
+            }
+            return removed
+        }
+
         private static func canonicalPath(_ url: URL) -> String {
             url.standardizedFileURL.resolvingSymlinksInPath().path
         }

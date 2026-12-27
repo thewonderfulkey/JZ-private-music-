@@ -160,45 +160,45 @@ final class RetryAdaptersTests: XCTestCase {
         XCTAssertEqual(count, 2)
     }
 
-    // MARK: - 歌手页「显示更多」策略（T25：最多 3 次尝试，403/429 绝不重试）
+    // MARK: - 歌手页「显示更多」（T40：默认策略 1 次重试；节流闸防连点；429/403 绝不重试）
 
     private func fetchArtistMore(_ transport: RetryScriptedTransport) async
         -> Result<ArtistSongPage, AppFailure> {
         await DiscoverAdapterRunner.fetch(
             retryTestURL, headers: [:], transport: transport, label: "retry-artist-more",
             before: Deadline.after(TimeBudget.artistMoreRequest),
-            policy: RetryPolicies.artistMorePolicy(attemptBudget: TimeBudget.artistMoreAttempt)
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.artistMoreAttempt)
         ) { data in
             KuwoArtistParser.parseSongs(data)
         }
     }
 
-    func testArtistMoreRetries503TwiceThenSucceeds() async {
+    func testArtistMoreRetries503OnceThenSucceeds() async {
         let transport = RetryScriptedTransport([
-            .status(503), .status(503),
+            .status(503),
             .response(HTTPResponse(status: 200, body: artistSongsBody)),
         ])
         let result = await fetchArtistMore(transport)
         guard case .success(let page) = result else {
-            return XCTFail("第三次应成功：\(result)")
+            return XCTFail("第二次应成功：\(result)")
         }
         XCTAssertEqual(page.items.count, 1)
         XCTAssertEqual(page.items[0].artists, ["A", "B"], "歌手清洗仍生效")
         let count = await transport.requestCount()
-        XCTAssertEqual(count, 3, "连续两次 503 后第三次成功")
+        XCTAssertEqual(count, 2, "一次 503 后自动重试一次成功")
     }
 
-    func testArtistMoreRetriesTimeoutTwiceThenSucceeds() async {
+    func testArtistMoreRetriesTimeoutOnceThenSucceeds() async {
         let transport = RetryScriptedTransport([
-            .failure(.timeout), .failure(.timeout),
+            .failure(.timeout),
             .response(HTTPResponse(status: 200, body: artistSongsBody)),
         ])
         let result = await fetchArtistMore(transport)
         guard case .success = result else {
-            return XCTFail("第三次应成功：\(result)")
+            return XCTFail("第二次应成功：\(result)")
         }
         let count = await transport.requestCount()
-        XCTAssertEqual(count, 3, "连续两次超时后第三次成功")
+        XCTAssertEqual(count, 2, "一次超时后自动重试一次成功")
     }
 
     func testArtistMoreDoesNotRetry429Or403() async {
@@ -214,30 +214,30 @@ final class RetryAdaptersTests: XCTestCase {
         }
     }
 
-    func testArtistMoreFailsAfterThreeAttempts() async {
+    func testArtistMoreFailsAfterTwoAttempts() async {
         let transport = RetryScriptedTransport([
-            .status(503), .status(503), .status(503),
+            .status(503), .status(503),
             .response(HTTPResponse(status: 200, body: artistSongsBody)),
         ])
         let result = await fetchArtistMore(transport)
         XCTAssertEqual(result, .failure(.httpStatus(503)))
         let count = await transport.requestCount()
-        XCTAssertEqual(count, 3, "重试耗尽（总 3 次）后返回失败，不再发第 4 次")
+        XCTAssertEqual(count, 2, "瞬态重试耗尽（总 2 次）后立即返回失败，不再发第 3 次")
     }
 
-    func testKuwoArtistSongsAdapterUsesArtistMorePolicy() async {
+    func testKuwoArtistSongsAdapterUsesDefaultRetryPolicy() async {
         let transport = RetryScriptedTransport([
-            .status(503), .status(503),
+            .status(503),
             .response(HTTPResponse(status: 200, body: artistSongsBody)),
         ])
         let adapter = KuwoDiscoverAdapter(transport: transport)
         let result = await adapter.artistSongs(artistID: "336", page: 2)
         guard case .success(let page) = result else {
-            return XCTFail("第三次应成功：\(result)")
+            return XCTFail("第二次应成功：\(result)")
         }
         XCTAssertEqual(page.items.count, 1)
         let count = await transport.requestCount()
-        XCTAssertEqual(count, 3, "酷我歌手歌曲（显示更多）走 artistMorePolicy：总共 3 次尝试")
+        XCTAssertEqual(count, 2, "酷我歌手歌曲走默认策略：瞬态 1 次重试（不再连试 3 次）")
     }
 
     func testKuwoArtistSongsAdapterDoesNotRetry429() async {
@@ -251,4 +251,50 @@ final class RetryAdaptersTests: XCTestCase {
         let count = await transport.requestCount()
         XCTAssertEqual(count, 1, "429 在适配器层也只尝试 1 次")
     }
+
+    /// T40：同一适配器连点两次「显示更多」→ 第二次请求必须先过 `RequestPacingGate`（不连发）。
+    func testKuwoArtistSongsPacesConsecutiveRequests() async {
+        let recorder = PacingSleepRecorder()
+        let gate = RequestPacingGate(minInterval: TimeBudget.kuwoArtistMusicMinInterval,
+                                     sleeper: { duration in await recorder.record(duration) })
+        let transport = RetryScriptedTransport([
+            .response(HTTPResponse(status: 200, body: artistSongsBody)),
+            .response(HTTPResponse(status: 200, body: artistSongsBody)),
+        ])
+        let adapter = KuwoDiscoverAdapter(transport: transport, artistSongsGate: gate)
+
+        _ = await adapter.artistSongs(artistID: "336", page: 2)
+        _ = await adapter.artistSongs(artistID: "336", page: 3)
+
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 2)
+        let sleeps = await recorder.recorded()
+        XCTAssertEqual(sleeps.count, 1, "第二次请求前等待一个最小间隔")
+        XCTAssertGreaterThanOrEqual(sleeps.first ?? .zero, .seconds(1), "间隔来自 TimeBudget.kuwoArtistMusicMinInterval")
+    }
+
+    /// T40：连点被节流时，429 仍然只尝试 1 次（节流不是重试）。
+    func testKuwoArtistSongsPacedRequestsStillNeverRetry429() async {
+        let recorder = PacingSleepRecorder()
+        let gate = RequestPacingGate(minInterval: TimeBudget.kuwoArtistMusicMinInterval,
+                                     sleeper: { duration in await recorder.record(duration) })
+        let transport = RetryScriptedTransport([
+            .status(429),
+            .status(429),
+            .response(HTTPResponse(status: 200, body: artistSongsBody)),
+        ])
+        let adapter = KuwoDiscoverAdapter(transport: transport, artistSongsGate: gate)
+        let first = await adapter.artistSongs(artistID: "336", page: 2)
+        let second = await adapter.artistSongs(artistID: "336", page: 3)
+        XCTAssertEqual(first, .failure(.httpStatus(429)))
+        XCTAssertEqual(second, .failure(.httpStatus(429)))
+        let count = await transport.requestCount()
+        XCTAssertEqual(count, 2, "两次点击各 1 次尝试：节流不改变 429 不重试")
+    }
+}
+
+private actor PacingSleepRecorder {
+    private var sleeps: [Duration] = []
+    func record(_ duration: Duration) { sleeps.append(duration) }
+    func recorded() -> [Duration] { sleeps }
 }

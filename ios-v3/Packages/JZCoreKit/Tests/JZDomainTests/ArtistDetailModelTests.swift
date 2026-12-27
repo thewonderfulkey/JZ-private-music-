@@ -73,39 +73,6 @@ private actor ArtistMoreStubRepository: DiscoverRepositoryProtocol {
     }
 }
 
-/// 可控的「恢复窗口等待器」：模型进入等待时挂起，测试确认状态后再放行。
-private actor ArtistMoreSleeperGate {
-    private var started: CheckedContinuation<Void, Never>?
-    private var waiting: CheckedContinuation<Void, Error>?
-    private var durations: [Duration] = []
-    private var isSleeping = false
-
-    func sleep(_ duration: Duration) async throws {
-        durations.append(duration)
-        isSleeping = true
-        started?.resume()
-        started = nil
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            waiting = continuation
-        }
-        isSleeping = false
-    }
-
-    func waitUntilSleeping() async {
-        if isSleeping { return }
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            started = continuation
-        }
-    }
-
-    func release() {
-        waiting?.resume()
-        waiting = nil
-    }
-
-    func recordedDurations() -> [Duration] { durations }
-}
-
 @MainActor
 final class ArtistDetailModelTests: XCTestCase {
     private func track(_ raw: String) -> DisplayedTrack {
@@ -119,68 +86,70 @@ final class ArtistDetailModelTests: XCTestCase {
                       fans: 0, songCount: 70, albumCount: 0)
     }
 
-    /// T34：模型拿到失败后必须保持 isLoadingMore、不提前置 moreFailure，
-    /// 等满恢复窗口（10s）才把失败暴露给视图；否则页面会提前出现「刚才没取到，点重试」。
-    func testLoadMoreKeepsLoadingAndHidesFailureUntilWindowEnds() async {
+    /// T40：加载更多失败必须**立即**把失败暴露给视图（不再人为等 10 秒假窗口）；
+    /// 已载入内容保留；429 是硬失败（适配器不重试），模型层只请求一次第 2 页。
+    func testLoadMoreFailureIsImmediateWithoutArtificialWait() async {
         let repository = ArtistMoreStubRepository(
             firstPage: [track("1"), track("2")],
             total: 70,
             secondPage: .failure(.httpStatus(429))
         )
-        let gate = ArtistMoreSleeperGate()
-        let model = ArtistDetailModel(
-            artist: artist(),
-            repository: repository,
-            failureVisibilityWindow: .seconds(10),
-            sleepForWindow: { duration in try await gate.sleep(duration) }
-        )
+        let model = ArtistDetailModel(artist: artist(), repository: repository)
 
         await model.start()
         XCTAssertEqual(model.tracks.count, 2)
         XCTAssertTrue(model.hasMore, "第 1 页应有下一页")
 
-        let loading = Task { await model.loadMore() }
-        await gate.waitUntilSleeping()
+        let clock = ContinuousClock()
+        let started = clock.now
+        await model.loadMore()
+        let elapsed = started.duration(to: clock.now)
 
-        XCTAssertTrue(model.isLoadingMore, "恢复窗口内保持页尾加载态")
-        XCTAssertNil(model.moreFailure, "恢复窗口内不得把手动重试摆给用户")
-        XCTAssertFalse(model.canShowMore, "窗口内不可重复点显示更多")
-        let durations = await gate.recordedDurations()
-        XCTAssertEqual(durations.count, 1, "只进入一次恢复窗口")
-        let wait = durations.first ?? .zero
-        XCTAssertGreaterThan(wait, .seconds(9), "等待剩余窗口（不重开一个 10s）")
-        XCTAssertLessThanOrEqual(wait, .seconds(10), "从点击起封顶 10s 恢复窗口")
-
-        await gate.release()
-        await loading.value
-
-        XCTAssertFalse(model.isLoadingMore, "窗口结束后收尾加载态")
-        XCTAssertEqual(model.moreFailure, .httpStatus(429), "窗口结束后才暴露失败（429 只显示、不重试）")
+        XCTAssertLessThan(elapsed, .seconds(1), "失败立即收尾，不等 10s 假窗口")
+        XCTAssertFalse(model.isLoadingMore)
+        XCTAssertEqual(model.moreFailure, .httpStatus(429), "失败立即暴露（429 只显示、不重试）")
+        XCTAssertEqual(model.tracks.count, 2, "已载入内容保留")
+        XCTAssertFalse(model.canShowMore, "失败态改由重试按钮承接，不重复发请求")
         let pages = await repository.requestedPages
         XCTAssertEqual(pages, [1, 2], "只请求了第 1 页与第 2 页（无第二套重试循环）")
     }
 
-    /// 成功路径不进入恢复窗口；追加下一页后清掉失败态。
+    /// 成功路径：追加下一页并清掉失败态（不等待、不多请求）。
     func testLoadMoreSuccessAppendsPageImmediately() async {
         let repository = ArtistMoreStubRepository(
             firstPage: [track("1"), track("2")],
             total: 70,
             secondPage: .success(ArtistSongPage(total: 70, items: [track("3")]))
         )
-        let gate = ArtistMoreSleeperGate()
-        let model = ArtistDetailModel(
-            artist: artist(),
-            repository: repository,
-            failureVisibilityWindow: .seconds(10),
-            sleepForWindow: { duration in try await gate.sleep(duration) }
-        )
+        let model = ArtistDetailModel(artist: artist(), repository: repository)
         await model.start()
         await model.loadMore()
 
         XCTAssertEqual(model.tracks.count, 3)
         XCTAssertFalse(model.isLoadingMore)
         XCTAssertNil(model.moreFailure)
-        let durations = await gate.recordedDurations()
-        XCTAssertTrue(durations.isEmpty, "成功不得等待恢复窗口")
+        XCTAssertTrue(model.hasMore)
+        let pages = await repository.requestedPages
+        XCTAssertEqual(pages, [1, 2])
+    }
+
+    /// 失败后手动重试（retryMore）清掉失败态并重取同一页；成功才追加。
+    func testRetryMoreReusesSamePageAndAppendsOnSuccess() async {
+        let repository = ArtistMoreStubRepository(
+            firstPage: [track("1"), track("2")],
+            total: 70,
+            secondPage: .success(ArtistSongPage(total: 70, items: [track("3")]))
+        )
+        let model = ArtistDetailModel(artist: artist(), repository: repository)
+        await model.start()
+        await model.loadMore()
+
+        XCTAssertEqual(model.tracks.count, 3)
+        XCTAssertFalse(model.isLoadingMore)
+        XCTAssertNil(model.moreFailure)
+
+        await model.loadMore()
+        let pages = await repository.requestedPages
+        XCTAssertEqual(pages, [1, 2, 3], "下一次显示更多取第 3 页")
     }
 }

@@ -22,6 +22,8 @@ public struct DownloadsScreen: View {
     @State private var asksDelete = false
     @State private var showsImport = false
     @State private var showsBatchWriteback = false
+    /// 三点菜单浮层（T43：应用内菜单，不再用 SwiftUI Menu，避免高层临时窗口吞掉选择器呈现/拖出 1.5s 等待）。
+    @State private var showsMoreMenu = false
     @State private var editingTrack: DisplayedTrack?
     @State private var locator = JZListLocator()
     /// 搜索框聚焦时折叠 List 首行页头（96 卡/路径/歌手条）：键盘弹起后列表可视区只剩 ~200pt，
@@ -80,6 +82,28 @@ public struct DownloadsScreen: View {
         .onDisappear {
             // TabView 切走/被整页替换时 TextField 可能仍在窗口里持有焦点，键盘会跟着到别的 Tab；离开就放弃焦点。
             searchFocused = false
+            showsMoreMenu = false
+        }
+        .overlay(alignment: .topLeading) {
+            if showsMoreMenu, let library {
+                DownloadMoreMenu(
+                    writebackCount: model.selection.isEmpty ? 0 : model.selection.count,
+                    onImport: {
+                        showsMoreMenu = false
+                        beginImport(library)
+                    },
+                    onWriteback: {
+                        showsMoreMenu = false
+                        let targets = model.items
+                            .filter { model.selection.contains($0.id.rawValue.uuidString) }
+                            .map(\.track.id)
+                        library.prepareWriteback(total: targets.count)
+                        showsBatchWriteback = true
+                        Task { await library.writeback(targets) }
+                    },
+                    onDismiss: { showsMoreMenu = false }
+                )
+            }
         }
         .onChange(of: model.query) { _, _ in model.pruneSelectionToVisible() }
         .overlay {
@@ -94,8 +118,8 @@ public struct DownloadsScreen: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarLeading) {
-                if let library {
-                    moreMenu(library)
+                if library != nil {
+                    moreButton
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -152,31 +176,11 @@ extension DownloadsScreen {
         }
     }
 
-    /// 左上「导入与整理」菜单：导入本地文件 / 写回所选（未选中时只有导入）。
+    /// 左上三点按钮：开关应用内菜单（T43；内容见 `DownloadMoreMenu`：导入本地音乐 / 写回所选）。
     /// 存储自检与补全进度从下载页菜单移除（自动补全以歌曲为单位，左滑「歌曲信息」里可处理）。
-    private func moreMenu(_ library: LocalLibraryModel) -> some View {
-        Menu {
-            Button {
-                beginImport(library)
-            } label: {
-                Label(LocalImportCopy.importsMenuTitle, systemImage: "square.and.arrow.down")
-            }
-            .accessibilityIdentifier("downloads.import")
-
-            if !model.selection.isEmpty {
-                Button {
-                    let targets = model.items
-                        .filter { model.selection.contains($0.id.rawValue.uuidString) }
-                        .map(\.track.id)
-                    library.prepareWriteback(total: targets.count)
-                    showsBatchWriteback = true
-                    Task { await library.writeback(targets) }
-                } label: {
-                    Label("写回所选 \(model.selection.count) 首",
-                          systemImage: "square.and.arrow.down.on.square")
-                }
-                .accessibilityIdentifier("downloads.writebackSelected")
-            }
+    private var moreButton: some View {
+        Button {
+            showsMoreMenu.toggle()
         } label: {
             Image(systemName: "ellipsis.circle")
                 .font(Typography.body)

@@ -7,13 +7,17 @@ public enum SearchMerge {
         public let alternates: [TrackID: [DisplayedTrack]]
         public let mergedCount: Int
         public let dedupedCount: Int
+        /// 展示用跨源封面回填（T42）；只给缺封面的保留行，不改 `songs` 里的记录。
+        public let displayCoverURLs: [TrackID: String]
 
         public init(songs: [DisplayedTrack], alternates: [TrackID: [DisplayedTrack]],
-                    mergedCount: Int, dedupedCount: Int) {
+                    mergedCount: Int, dedupedCount: Int,
+                    displayCoverURLs: [TrackID: String] = [:]) {
             self.songs = songs
             self.alternates = alternates
             self.mergedCount = mergedCount
             self.dedupedCount = dedupedCount
+            self.displayCoverURLs = displayCoverURLs
         }
     }
 
@@ -58,8 +62,11 @@ public enum SearchMerge {
             songs.append(displayed)
         }
 
+        // T42：手头已有其它平台同曲的封面，先回填给缺封面行（零额外请求；复用 CoverMatch 身份闸）。
+        let displayCovers = SearchCoverBackfill.covers(songs: songs, alternates: alternates)
         return Merged(songs: songs, alternates: alternates,
-                      mergedCount: mergedCount, dedupedCount: filtered.count - songs.count)
+                      mergedCount: mergedCount, dedupedCount: filtered.count - songs.count,
+                      displayCoverURLs: displayCovers)
     }
 }
 
@@ -97,7 +104,8 @@ public actor SearchEngine: SearchServing {
         return SearchOutcome(request: normalized, songs: merged.songs,
                              platformStatus: statuses, mergedCount: merged.mergedCount,
                              dedupedCount: merged.dedupedCount, hasMore: hasMore,
-                             alternates: merged.alternates)
+                             alternates: merged.alternates,
+                             displayCoverURLs: merged.displayCoverURLs)
     }
 
     public func suggest(_ prefix: String) async -> [Suggestion] {

@@ -23,7 +23,7 @@ enum DiscoverHTTP {
 /// 403/429/cancelled 永不重试）；每次尝试按 `TimeBudget.discoverAttempt` 封顶，首尝试不吃掉整个总预算。
 /// `before` 可由调用方传入共享 deadline（如网易 v3→v1 回退共用 20s）；nil 时按 `TimeBudget.discoverRequest`。
 /// `policy` 默认 `RetryPolicies.policy(attemptBudget: TimeBudget.discoverAttempt)`；歌手页「显示更多」
-/// 传 `RetryPolicies.artistMorePolicy(...)`（T25），仍复用唯一 `RetryRunner`，不另写重试循环。
+/// 用默认策略（瞬态最多 1 次重试，6s 单次预算）并先过 `RequestPacingGate`（T40），不另写重试循环。
 enum DiscoverAdapterRunner {
     static func fetch<T: Sendable>(_ url: URL?, headers: [String: String],
                                    transport: any HTTPTransport, label: String,
@@ -55,9 +55,14 @@ enum DiscoverAdapterRunner {
 /// 只负责取数与失败映射；解析/排序/分页规则全在 JZDomain（`Kuwo*Parser`、`DiscoverLatestRules`）。
 public struct KuwoDiscoverAdapter: KuwoDiscoverSourcing {
     private let transport: any HTTPTransport
+    /// 歌手歌曲翻页的唯一节流闸（T40）：连点不再连发，避免触发酷我按 IP 的频率限流（429「超过阈值」）。
+    private let artistSongsGate: RequestPacingGate
 
-    public init(transport: any HTTPTransport) {
+    public init(transport: any HTTPTransport,
+                artistSongsGate: RequestPacingGate = RequestPacingGate(
+                    minInterval: TimeBudget.kuwoArtistMusicMinInterval)) {
         self.transport = transport
+        self.artistSongsGate = artistSongsGate
     }
 
     public func kuwoHotChart(limit: Int) async -> Result<KuwoChartPage, AppFailure> {
@@ -121,13 +126,15 @@ public struct KuwoDiscoverAdapter: KuwoDiscoverSourcing {
         let trimmedID = artistID.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedID.isEmpty else { return .failure(.unknown("kuwo-artist-songs-id-empty")) }
         let pn = max(page, 1)
+        // T40：先过唯一节流闸（排队 + 最小间隔），再走唯一 RetryRunner（瞬态 1 次重试；429/403 不重试）。
+        await artistSongsGate.waitTurn()
         return await DiscoverAdapterRunner.fetch(
             DiscoverEndpoints.kuwoArtistSongs(artistID: trimmedID, pn: pn),
             headers: DiscoverHTTP.kuwoHeaders(),
             transport: transport,
             label: "kuwo-artist-songs",
             before: Deadline.after(TimeBudget.artistMoreRequest),
-            policy: RetryPolicies.artistMorePolicy(attemptBudget: TimeBudget.artistMoreAttempt),
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.artistMoreAttempt),
             parse: KuwoArtistParser.parseSongs)
     }
 

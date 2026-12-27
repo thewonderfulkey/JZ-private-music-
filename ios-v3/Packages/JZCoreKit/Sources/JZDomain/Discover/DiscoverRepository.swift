@@ -8,10 +8,11 @@ import JZCore
 /// - 成功且内容非空才写缓存；空/失败不写；旧日缓存文件保留（不删、不覆写失败结果）。
 /// - `force == true`（下拉刷新/重试）绕过读，但成功仍写新缓存。
 /// - 写缓存失败只记诊断，不影响本次返回（`DiscoverCacheCodec.write` 不抛错）。
-/// - 详情/歌手页 p1 按日缓存，p≥2 直接打 source；网易歌单按页缓存（v2 键，避免复用旧 30 张 p1）。
+/// - 详情/歌手页每一页按日缓存（T40：翻页不再重复打 source）；网易歌单按页缓存（v2 键，避免复用旧 30 张 p1）。
 public actor DiscoverRepository: DiscoverRepositoryProtocol {
     private let source: any DiscoverRemoteSourcing
     private let codec: DiscoverCacheCodec
+    private let diagnostics: any DiagnosticsPort
     private let now: @Sendable () -> Date
     private let calendar: Calendar
 
@@ -22,6 +23,7 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
                 calendar: Calendar = .current) {
         self.source = source
         self.codec = DiscoverCacheCodec(backing: backing, diagnostics: diagnostics, now: now)
+        self.diagnostics = diagnostics
         self.now = now
         self.calendar = calendar
     }
@@ -300,21 +302,30 @@ public actor DiscoverRepository: DiscoverRepositoryProtocol {
         }
     }
 
-    /// 只缓存第 1 页（50/页手动「显示更多」的后续页直接打 source）。
+    /// 歌手歌曲分页：**每一页都按本地日缓存**（T40）。酷我 `artistMusic` 按 IP 频率限流，
+    /// 同一个歌手当天再次进入/来回翻页不再重复请求；只有缓存未命中才打 source。
+    /// 记录一条诊断（页码 + 成功条数 / 失败码）用于真机区分 429 与超时。
     public func loadArtistSongs(artistID: String, page: Int, force: Bool) async
         -> Result<ArtistSongPage, AppFailure> {
         let pageNumber = clampPage(page)
         let day = today()
-        guard pageNumber == 1 else {
-            return await source.artistSongs(artistID: artistID, page: pageNumber)
-        }
         let key = DiscoverCacheKey.artistSongs(artistID: artistID, page: pageNumber)
         if !force, let envelope = codec.read(ArtistSongPage.self, key: key), envelope.day == day {
+            diagnostics.record("discover.artistSongs.cache artist=\(artistID) page=\(pageNumber) n=\(envelope.payload.items.count)",
+                                level: .info)
             return .success(envelope.payload)
         }
         let result = await source.artistSongs(artistID: artistID, page: pageNumber)
-        if case .success(let content) = result, !content.items.isEmpty {
-            await codec.write(content, key: key, day: day)
+        switch result {
+        case .success(let content):
+            diagnostics.record("discover.artistSongs.ok artist=\(artistID) page=\(pageNumber) n=\(content.items.count)",
+                                level: .info)
+            if !content.items.isEmpty {
+                await codec.write(content, key: key, day: day)
+            }
+        case .failure(let failure):
+            diagnostics.record("discover.artistSongs.fail artist=\(artistID) page=\(pageNumber) reason=\(AppFailureCode.encode(failure))",
+                                level: .warning)
         }
         return result
     }

@@ -875,7 +875,7 @@ final class DiscoverRepositoryTests: XCTestCase {
         ], "空成功不缓存 → 下次仍取")
     }
 
-    func testArtistSongsCachesOnlyFirstPage() async {
+    func testArtistSongsCachesEveryPageWithinDay() async {
         let backing = DiscoverMemoryBacking(); let diagnostics = DiscoverTestDiagnostics()
         let source = DiscoverFakeRemoteSource()
         let repo = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
@@ -885,33 +885,43 @@ final class DiscoverRepositoryTests: XCTestCase {
         XCTAssertEqual(calls1, [ArtistSongCall(artistID: "42", page: 1)])
         XCTAssertNotNil(backing.storedData("artist-42-p1.json"))
 
+        // T40：第 2 页也按日落盘；同一天再取第 2 页零请求（不再每点一次都打酷我）
+        let page2 = discoverTestArtistSongs(artistID: "42", count: 3)
+        await source.setArtistSongs(.success(page2))
+        await expectArtistSongs(repo, artistID: "42", page: 2, page2)
+        XCTAssertNotNil(backing.storedData("artist-42-p2.json"))
+        let calls2 = await source.artistSongCalls
+        XCTAssertEqual(calls2, [ArtistSongCall(artistID: "42", page: 1),
+                                ArtistSongCall(artistID: "42", page: 2)])
+        await expectArtistSongs(repo, artistID: "42", page: 2, page2)
+        await expectArtistSongs(repo, artistID: "42", page: 1, discoverTestArtistSongs())
+        let calls3 = await source.artistSongCalls
+        XCTAssertEqual(calls3.count, 2, "同日两页都命中缓存，零新请求")
+
         // 同日冷启动零请求
         let repo2 = makeRepo(source, backing, diagnostics, DiscoverTestClock(day1))
         await expectArtistSongs(repo2, artistID: "42", page: 1, discoverTestArtistSongs())
-        let calls2 = await source.artistSongCalls
-        XCTAssertEqual(calls2.count, 1)
-
-        // p≥2 每次 source、不落盘
-        let page2 = discoverTestArtistSongs(artistID: "42", count: 3)
-        await source.setArtistSongs(.success(page2))
         await expectArtistSongs(repo2, artistID: "42", page: 2, page2)
-        await expectArtistSongs(repo2, artistID: "42", page: 2, page2)
-        XCTAssertNil(backing.storedData("artist-42-p2.json"))
+        let calls4 = await source.artistSongCalls
+        XCTAssertEqual(calls4.count, 2)
 
-        // force p1 绕过并写回
+        // force 绕过并写回
         let forcedSongs = discoverTestArtistSongs(artistID: "42", count: 4)
         await source.setArtistSongs(.success(forcedSongs))
         await expectArtistSongs(repo2, artistID: "42", page: 1, forcedSongs, force: true)
+        let calls5 = await source.artistSongCalls
+        XCTAssertEqual(calls5.last, ArtistSongCall(artistID: "42", page: 1))
 
         // 跨日重取
         let day2Songs = discoverTestArtistSongs(artistID: "42", count: 5)
         await source.setArtistSongs(.success(day2Songs))
         let repo3 = makeRepo(source, backing, diagnostics, DiscoverTestClock(day2))
         await expectArtistSongs(repo3, artistID: "42", page: 1, day2Songs)
-        let calls3 = await source.artistSongCalls
-        XCTAssertEqual(Array(calls3.suffix(4)), [
-            ArtistSongCall(artistID: "42", page: 2), ArtistSongCall(artistID: "42", page: 2),
-            ArtistSongCall(artistID: "42", page: 1), ArtistSongCall(artistID: "42", page: 1),
+        await expectArtistSongs(repo3, artistID: "42", page: 2, day2Songs)
+        let calls6 = await source.artistSongCalls
+        XCTAssertEqual(Array(calls6.suffix(3)), [
+            ArtistSongCall(artistID: "42", page: 1),
+            ArtistSongCall(artistID: "42", page: 1), ArtistSongCall(artistID: "42", page: 2),
         ])
 
         // 失败不缓存：重试仍打 source
@@ -921,8 +931,8 @@ final class DiscoverRepositoryTests: XCTestCase {
         XCTAssertNil(backing.storedData("artist-77-p1.json"))
         assertFailure(await repo3.loadArtistSongs(artistID: "77", page: 1, force: false),
                       .httpStatus(500))
-        let calls4 = await source.artistSongCalls
-        XCTAssertEqual(Array(calls4.suffix(2)), [
+        let calls7 = await source.artistSongCalls
+        XCTAssertEqual(Array(calls7.suffix(2)), [
             ArtistSongCall(artistID: "77", page: 1), ArtistSongCall(artistID: "77", page: 1),
         ])
     }

@@ -78,7 +78,7 @@ final class Installer {
 """,
     f"{JZUI}/DesignTokens.swift": """
 enum Typography { static let discoverTitle = Font.largeTitle; static let discoverEyebrow = Font.caption }
-enum Palette { static let floatingDarkSurface = Color.black.opacity(0.97) }
+enum Palette { static let floatingDarkSurface = Color.black }
 """,
     f"{FEATURES}/Discover/Home/DiscoverScreen.swift": """
 struct DiscoverScreen: View {
@@ -157,10 +157,11 @@ struct SongRow: View {
     f"{FEATURES}/Discover/Home/DiscoverBilibiliSection.swift": "struct DiscoverHomeBilibiliSection: View { var body: some View { EmptyView() } }\n",
     f"{FEATURES}/Download/DownloadsScreen.swift": """
 struct DownloadsScreen: View {
+    @State private var showsMoreMenu = false
     var body: some View {
-        Menu {
-            Button("导入") {}.accessibilityIdentifier("downloads.import")
-        } label: { Image(systemName: "ellipsis") }.accessibilityIdentifier("downloads.more")
+        Button { showsMoreMenu.toggle() } label: { Image(systemName: "ellipsis") }
+            .accessibilityIdentifier("downloads.more")
+        if showsMoreMenu { DownloadMoreMenu(writebackCount: 0, onImport: {}, onWriteback: {}, onDismiss: {}) }
         ImportSheet(model: library) { }
         func confirm() {
             asksDelete = false
@@ -171,6 +172,14 @@ struct DownloadsScreen: View {
         Task {
             let outcome = await library.pickAndBeginImport()
         }
+    }
+}
+""",
+    f"{FEATURES}/Download/DownloadMoreMenu.swift": """
+struct DownloadMoreMenu: View {
+    var body: some View {
+        Button("导入本地音乐") {}.accessibilityIdentifier("downloads.import")
+        Button("写回所选") {}.accessibilityIdentifier("downloads.writebackSelected")
     }
 }
 """,
@@ -398,7 +407,49 @@ struct SearchScreen: View {
         if let keyword = initialKeyword { focused = true }
         return view
     }
+    func row(_ row: DisplayedTrack) -> SearchResultRow {
+        SearchResultRow(row: row, artworkURL: model.displayCovers[row.id]) { }
+    }
     let focused = true
+}
+""",
+    f"{DOMAIN}/Search/Parsing/KuwoSearchParser.swift": """
+public enum KuwoSearchParser {
+    public static func parse(_ data: Data) -> Result<[SearchCandidate], AppFailure> {
+        coverURL: albumCoverURL(record["web_albumpic_short"])
+    }
+    public static let albumCoverBase = "https://img2.kuwo.cn/star/albumcover/"
+    public static func albumCoverURL(_ raw: String?) -> String? { nil }
+}
+""",
+    f"{DOMAIN}/Search/SearchCoverBackfill.swift": """
+public enum SearchCoverBackfill {
+    public static func covers(songs: [DisplayedTrack],
+                              alternates: [TrackID: [DisplayedTrack]]) -> [TrackID: String] {
+        let candidates = pool.filter { $0.id != song.id && $0.platform != song.platform }
+        if let url = CoverMatch.pickFirstCoverURL(from: candidates, for: song) {
+            return [song.id: url]
+        }
+        return [:]
+    }
+}
+""",
+    f"{DOMAIN}/Search/SearchEngine.swift": """
+public enum SearchMerge {
+    public struct Merged {
+        public let displayCoverURLs: [TrackID: String]
+        public init() {
+            let displayCovers = SearchCoverBackfill.covers(songs: songs, alternates: alternates)
+            self.displayCoverURLs = displayCovers
+        }
+    }
+}
+""",
+    f"{FEATURES}/Search/SearchResultRow.swift": """
+public struct SearchResultRow: View {
+    private let artworkURL: String?
+    public init(row: DisplayedTrack, artworkURL: String? = nil) { self.artworkURL = artworkURL }
+    public var body: some View { SongRow(track: row, artworkURL: artworkURL) }
 }
 """,
     f"{CORE}/Policies/DiscoverPolicies.swift": """
@@ -496,20 +547,19 @@ public enum ArtistText {
 """,
     f"{CORE}/Time.swift": """
 enum TimeBudget {
-    public static let artistMoreRequest = Duration.seconds(10)
-    public static let artistMoreAttempt = Duration.seconds(3)
+    public static let artistMoreRequest = Duration.seconds(20)
+    public static let artistMoreAttempt = Duration.seconds(6)
+    public static let kuwoArtistMusicMinInterval = Duration.seconds(2)
 }
-enum ArtistMoreWindow {
-    static func remaining(elapsed: Duration, window: Duration) -> Duration { .zero }
+""",
+    f"{CORE}/Policies/RequestPacing.swift": """
+public actor RequestPacingGate {
+    public func waitTurn() async -> Duration { .zero }
 }
 """,
     f"{DOMAIN}/Discover/ArtistDetailModel.swift": """
 final class ArtistDetailModel {
-    let failureVisibilityWindow: Duration
-    let sleepForWindow: (Duration) async throws -> Void
     func loadMore() async {
-        let remaining = ArtistMoreWindow.remaining(elapsed: elapsed, window: failureVisibilityWindow)
-        try? await sleepForWindow(remaining)
         moreFailure = failure
     }
 }
@@ -519,13 +569,13 @@ final class ArtistDetailModel {
 final class DocumentPickerLive {
     private var dismissingPick = false
     func pick() async {
-        await Self.waitForTransientOverlaysToDismiss()
+        await clearPickerInbox()
         self.present(controller, on: host, triesLeft: 3)
     }
-    private static func waitForTransientOverlaysToDismiss() async {
-        let windows = scene.windows
-        let overlayVisible = windows.contains { $0.windowLevel > .normal }
-        try? await Task.sleep(nanoseconds: 30_000_000)
+    private func clearPickerInbox() async {
+        let removed = LocalLibraryPolicies.Import.clearPickerInboxes(
+            temporaryURL: fm.temporaryDirectory, documentsURL: documents)
+        await importLog.record("picker.inbox-cleanup removed=\\(removed)")
     }
     func didPick() {
         guard !dismissingPick else { return }
@@ -534,6 +584,19 @@ final class DocumentPickerLive {
             Task { @MainActor in
                 self.finish(.picked(picked))
             }
+        }
+    }
+}
+""",
+    f"{CORE}/Policies/LocalLibraryPolicies.swift": """
+public enum LocalLibraryPolicies {
+    public enum Import {
+        public static func pickerInboxDirectories(temporaryURL: URL, documentsURL: URL) -> [URL] {
+            entries.filter { $0.lastPathComponent.hasSuffix("-Inbox") }
+        }
+        public static func clearPickerInboxes(temporaryURL: URL, documentsURL: URL) -> Int {
+            for dir in pickerInboxDirectories(temporaryURL: temporaryURL, documentsURL: documentsURL) {}
+            return 0
         }
     }
 }
@@ -553,7 +616,6 @@ enum DiscoverText {
     f"{CORE}/Policies/RetryPolicies.swift": """
 enum RetryPolicies {
     static let maxAutomaticRetries = 1
-    static let artistMoreRetries = 2
     static func isRetryable(_ failure: AppFailure) -> Bool {
         switch failure {
         case .offline, .timeout, .decodeFailed: return true
@@ -562,7 +624,6 @@ enum RetryPolicies {
         }
     }
     static func policy(attemptBudget: Duration? = nil) -> RetryPolicy { RetryPolicy() }
-    static func artistMorePolicy(attemptBudget: Duration? = nil) -> RetryPolicy { RetryPolicy() }
 }
 enum RetryRunner {
     static func run() async -> Result<Int, AppFailure> { .success(0) }
@@ -656,6 +717,13 @@ actor DiscoverRepository {
     func loadNeteasePlaylistDetail(id: String) async {
         _ = await source.neteasePlaylistDetail(id: id, limit: DiscoverLimits.neteasePlaylistDetailSongs)
     }
+    func loadArtistSongs(artistID: String, page: Int, force: Bool) async {
+        let pageNumber = clampPage(page)
+        let key = DiscoverCacheKey.artistSongs(artistID: artistID, page: pageNumber)
+        if case .failure(let failure) = result {
+            diagnostics.record("discover.artistSongs.fail artist=\\(artistID) page=\\(pageNumber)")
+        }
+    }
 }
 """,
     f"{DOMAIN}/Discover/Parsing/NeteaseDiscoverParser.swift": """
@@ -689,13 +757,15 @@ struct NeteaseDiscoverAdapter {
 """,
     "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift": """
 struct Kuwo {
+    let artistSongsGate: RequestPacingGate
     func artistSearch(keyword: String, limit: Int) async {
         _ = DiscoverEndpoints.kuwoArtistSearch(keyword: keyword)
     }
     func artistSongs() async {
+        await artistSongsGate.waitTurn()
         let outcome = await DiscoverAdapterRunner.fetch(
             before: Deadline.after(TimeBudget.artistMoreRequest),
-            policy: RetryPolicies.artistMorePolicy(attemptBudget: TimeBudget.artistMoreAttempt))
+            policy: RetryPolicies.policy(attemptBudget: TimeBudget.artistMoreAttempt))
     }
 }
 enum DiscoverAdapterRunner {
@@ -709,7 +779,7 @@ enum AppearanceThemeTests { static let x = AppearanceColor(red: 0.957, green: 0.
 """,
     "ios-v3/Packages/JZMusicAdapters/Tests/JZNetworkTests/RetryAdaptersTests.swift": """
 final class RetryAdaptersTests {
-    func testArtistMoreRetries503TwiceThenSucceeds() async {}
+    func testArtistMoreRetries503OnceThenSucceeds() async {}
     func testArtistMoreDoesNotRetry429Or403() async {}
 }
 """,
@@ -741,7 +811,7 @@ final class RetryAdaptersTests {
             "testOpenArtistOpensArtistSongSheet",
             "testMultiArtistChooserMissingFallsBackToSearch",
             "testMultiArtistChooserPicksFoundArtistAndOpensDetail",
-            "testArtistMoreRetries503TwiceThenSucceeds",
+            "testArtistMoreRetries503OnceThenSucceeds",
             "testArtistMoreDoesNotRetry429Or403",
             "testSplitRawJoinedCollapsesSlashRunsAndKeepsLegacyAmpersandSplitting",
             "testSanitizeFoldsSlashRunsAndTrimsEdges",
@@ -750,11 +820,17 @@ final class RetryAdaptersTests {
             "testTappingCurrentSongAdoptsNewQueueWithoutReloading",
             "testPrefetchTargetsActualShuffleNextIncludingReshuffle",
             "testStalePrefetchTokenAfterAdoptQueueSameIndexIsDropped",
-            "testArtistMoreWindowKeepsFailureHiddenForTenSeconds",
-            "testLoadMoreKeepsLoadingAndHidesFailureUntilWindowEnds",
             "testLoadMoreSuccessAppendsPageImmediately",
             "testDecodeUnicodeEscapesConsumesNestedBackslashLayers",
             "testKuwoSearchRealFixtureCleansNestedEscapedAmpersandToSlashLine",
+            "testLoadMoreFailureIsImmediateWithoutArtificialWait",
+            "testArtistMoreUsesDefaultOneRetryOnTransientFailure",
+            "testKuwoArtistSongsPacesConsecutiveRequests",
+            "testPacingGateSpacesConsecutiveTurnsByMinInterval",
+            "testArtistSongsCachesEveryPageWithinDay",
+            "testKuwoParsesAlbumCoverFromWebAlbumpicShort",
+            "testBackfillsMissingCoverFromOtherPlatformSameSong",
+            "testClearPickerInboxesRemovesOnlyPickerCopies",
         )
     ) + "\n",
 }
@@ -954,9 +1030,9 @@ def main() -> int:
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Stream/StreamAdapterSupport.swift",
         "RetryRunner.run(policy: RetryPolicies.policy(attemptBudget: TimeBudget.streamAdapterAttempt))",
         "transport.send(request)"))
-    _case("R14/T25 显示更多不再自动重试", lambda r: _replace(
+    _case("R14/T40 显示更多重新加档重试", lambda r: _append(
         r, f"{CORE}/Policies/RetryPolicies.swift",
-        "artistMoreRetries = 2", "artistMoreRetries = 1"))
+        "\nlet legacy = artistMorePolicy()\n"))
     _case("R14/T28 全选留回 toolbar", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "\nlet legacy = \"downloads.selectAll\"\n"))
@@ -972,19 +1048,24 @@ def main() -> int:
     _case("R14/T30 删除没有进度投影", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadModel.swift",
         "deleteProgress = DownloadDeleteProgress", "ignored = DownloadDeleteProgress"))
-    _case("R15/T34 显示更多失败不等 10s 窗口", lambda r: _replace(
+    _case("R15/T40 显示更多重新加回 10s 假窗口", lambda r: _append(
         r, f"{DOMAIN}/Discover/ArtistDetailModel.swift",
-        "ArtistMoreWindow.remaining(elapsed: elapsed, window: failureVisibilityWindow)",
-        "Duration.zero"))
-    _case("R15/T34 模型绕过可注入等待器", lambda r: _replace(
-        r, f"{DOMAIN}/Discover/ArtistDetailModel.swift",
-        "try? await sleepForWindow(remaining)",
-        "try? await ContinuousClock().sleep(for: remaining)"))
+        "\nlet legacy = failureVisibilityWindow\n"))
+    _case("R15/T40 显示更多重新加档重试", lambda r: _append(
+        r, f"{CORE}/Policies/RetryPolicies.swift",
+        "\nlet legacy = artistMoreRetries\n"))
+    _case("R15/T40 酷我显示更多绕过节流闸", lambda r: _replace(
+        r, "ios-v3/Packages/JZMusicAdapters/Sources/JZNetwork/Discover/DiscoverAdapters.swift",
+        "await artistSongsGate.waitTurn()", "await Task.yield()"))
+    _case("R15/T40 歌手歌曲只缓存第 1 页", lambda r: _replace(
+        r, f"{DOMAIN}/Discover/DiscoverRepository.swift",
+        "DiscoverCacheKey.artistSongs(artistID: artistID, page: pageNumber)",
+        "DiscoverCacheKey.artistSongs(artistID: artistID, page: 1)"))
     _case("R15/T35 歌手弹层恢复底部留白", lambda r: _append(
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift", "\nlet legacy = card.padding(.bottom, 24)\n"))
-    _case("R15/T35 歌手弹层底色回退 0.86", lambda r: _replace(
+    _case("R15/T41 歌手弹层底色回退 0.86", lambda r: _replace(
         r, f"{JZUI}/DesignTokens.swift",
-        "floatingDarkSurface = Color.black.opacity(0.97)",
+        "floatingDarkSurface = Color.black",
         "floatingDarkSurface = Color.black.opacity(0.86)"))
     _case("R15/T35 歌手弹层去掉显式全宽", lambda r: _replace(
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift",
@@ -998,12 +1079,30 @@ def main() -> int:
     _case("R15/T36 选择器退场前就回调 picked", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
         "self.finish(.picked(picked))", "self.finish(.cancelled)"))
-    _case("R15/T36 菜单退场竞态回退（去掉对高层临时窗口的等待）", lambda r: _replace(
+    _case("R15/T43 选择器重新加回高层窗口等待（延迟根因）", lambda r: _append(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
-        "windowLevel > .normal", "windowLevel < .normal"))
-    _case("R15/T36 菜单退场等待未接入 pickAudioFiles", lambda r: _replace(
+        "\nfunc legacyWait() { let _ = scene.windows.contains { $0.windowLevel > .normal } }\n"))
+    _case("R15/T43 present 前不清理 picker Inbox", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
-        "await Self.waitForTransientOverlaysToDismiss()", "await Task.yield()"))
+        "await clearPickerInbox()", "await Task.yield()"))
+    _case("R15/T43 下载页重新用 SwiftUI Menu", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nfunc legacyMenu() { let _ = Menu { Button(\"x\") {} } }\n"))
+    _case("R15/T43 清理策略函数丢失", lambda r: _replace(
+        r, f"{CORE}/Policies/LocalLibraryPolicies.swift",
+        "hasSuffix(\"-Inbox\")", "hasSuffix(\"-Other\")"))
+    _case("R15/T42 酷我搜索重新丢弃封面字段", lambda r: _replace(
+        r, f"{DOMAIN}/Search/Parsing/KuwoSearchParser.swift",
+        'coverURL: albumCoverURL(record["web_albumpic_short"])', "coverURL: nil"))
+    _case("R15/T42 酷我搜索改用横图字段当封面", lambda r: _append(
+        r, f"{DOMAIN}/Search/Parsing/KuwoSearchParser.swift",
+        '\nlet legacy = record["MVPIC"]\n'))
+    _case("R15/T42 搜索页不再传展示封面", lambda r: _replace(
+        r, f"{FEATURES}/Search/SearchScreen.swift",
+        "artworkURL: model.displayCovers[row.id]", "artworkURL: nil"))
+    _case("R15/T42 回填不再过身份闸", lambda r: _replace(
+        r, f"{DOMAIN}/Search/SearchCoverBackfill.swift",
+        "CoverMatch.pickFirstCoverURL(from: candidates, for: song)", "candidates.first?.coverURL"))
     _case("R15/T37 多重转义解码回退单层", lambda r: _replace(
         r, f"{CORE}/ArtistText.swift",
         "let escape = escapeCode(scalars, startingAt: 0)", "let escape = nil"))

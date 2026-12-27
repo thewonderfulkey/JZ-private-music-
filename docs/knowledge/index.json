@@ -1263,6 +1263,89 @@
         "kb:KB-0008",
         "doc:docs/dev/v3-M8-14-plan.md"
       ]
+    },
+    {
+      "id": "KB-0030",
+      "title": "双裁判：证据对账 + 功能裁判；症状掩盖（延迟报错/加等待/只加次数）一律判 FAIL",
+      "type": "process",
+      "areas": [
+        "流程",
+        "交付",
+        "裁判",
+        "质量"
+      ],
+      "keywords": [
+        "裁判",
+        "功能裁判",
+        "证据对账",
+        "症状掩盖",
+        "延迟报错",
+        "加等待",
+        "只加次数",
+        "10s 窗口",
+        "1.5s 等待",
+        "判据来源",
+        "用户原话",
+        "录屏",
+        "workaround",
+        "临时方案",
+        "双裁判",
+        "FUNCTIONAL_VERDICT"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0030-dual-judge-and-symptom-masking.md",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "links": [
+        "gate:G37",
+        "gate:G36",
+        "file:tools/dev/judge-v3.md",
+        "file:AGENTS.md",
+        "kb:KB-0007",
+        "kb:KB-0024",
+        "kb:KB-0026"
+      ]
+    },
+    {
+      "id": "KB-0031",
+      "title": "搜索行缺封面：酷我搜索解析丢弃专辑封面字段 + 兜底预算耗尽；修法=解析字段 + 同结果集跨源回填",
+      "type": "bug",
+      "areas": [
+        "搜索",
+        "封面",
+        "解析",
+        "一套引擎"
+      ],
+      "keywords": [
+        "没有封面",
+        "缺封面",
+        "空白封面",
+        "搜索封面",
+        "酷我封面",
+        "web_albumbic_short",
+        "web_albumpic_short",
+        "albumcover",
+        "img2.kuwo.cn",
+        "封面兜底",
+        "CoverResolver",
+        "CoverPolicy",
+        "预算",
+        "SearchCoverBackfill",
+        "displayCoverURLs",
+        "MVPIC",
+        "wmvpic",
+        "web_artistpic_short"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0031-search-missing-covers.md",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "links": [
+        "gate:G36",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/Parsing/KuwoSearchParser.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchCoverBackfill.swift",
+        "kb:KB-0008"
+      ]
     }
   ]
 }
