@@ -127,7 +127,11 @@ public struct KuwoDiscoverAdapter: KuwoDiscoverSourcing {
         guard !trimmedID.isEmpty else { return .failure(.unknown("kuwo-artist-songs-id-empty")) }
         let pn = max(page, 1)
         // T40：先过唯一节流闸（排队 + 最小间隔），再走唯一 RetryRunner（瞬态 1 次重试；429/403 不重试）。
-        await artistSongsGate.waitTurn()
+        do {
+            try await artistSongsGate.waitTurn()
+        } catch {
+            return .failure(.cancelled)
+        }
         return await DiscoverAdapterRunner.fetch(
             DiscoverEndpoints.kuwoArtistSongs(artistID: trimmedID, pn: pn),
             headers: DiscoverHTTP.kuwoHeaders(),

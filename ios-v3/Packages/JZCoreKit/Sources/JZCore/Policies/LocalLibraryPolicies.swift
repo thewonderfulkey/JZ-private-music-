@@ -52,8 +52,14 @@ public enum LocalLibraryPolicies {
         /// 再次选择同名文件时不再回调（真机 2026-12-27：12-24 遗留 98 个副本 → 690 首/单首都无 callback）。
         public static func pickerInboxDirectories(temporaryURL: URL, documentsURL: URL) -> [URL] {
             let fm = FileManager.default
-            let entries = (try? fm.contentsOfDirectory(at: temporaryURL,
-                                                       includingPropertiesForKeys: [.isDirectoryKey])) ?? []
+            var entries: [URL] = []
+            do {
+                entries = try fm.contentsOfDirectory(at: temporaryURL,
+                                                     includingPropertiesForKeys: [.isDirectoryKey])
+            } catch {
+                // tmp 目录读取失败（例如容器尚未建好）：当作没有额外 Inbox，仍清 Documents/Inbox。
+                entries = []
+            }
             var out: [URL] = entries
                 .filter { $0.lastPathComponent.hasSuffix("-Inbox") }
                 .sorted { $0.lastPathComponent < $1.lastPathComponent }
@@ -67,9 +73,21 @@ public enum LocalLibraryPolicies {
             let fm = FileManager.default
             var removed = 0
             for dir in pickerInboxDirectories(temporaryURL: temporaryURL, documentsURL: documentsURL) {
-                let children = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
-                for child in children where (try? fm.removeItem(at: child)) != nil {
-                    removed += 1
+                var children: [URL] = []
+                do {
+                    children = try fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+                } catch {
+                    // 目录不存在或不可读 = 没有可清的临时副本。
+                    children = []
+                }
+                for child in children {
+                    do {
+                        try fm.removeItem(at: child)
+                        removed += 1
+                    } catch {
+                        // 单个副本删不掉（被占用等）不拦后续副本与本次导入；计数只算真的删掉的。
+                        continue
+                    }
                 }
             }
             return removed

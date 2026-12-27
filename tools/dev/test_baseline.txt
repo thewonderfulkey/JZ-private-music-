@@ -91,7 +91,7 @@ min_adapter_tests=39
 # M8-14（2026-12-27）四项反馈：Core 1792 → 1797（WSL 实测 1797 / 0 failures；+5：
 # T34 ArtistMoreWindow 10s 可见窗口 1 + ArtistDetailModel 迁 JZDomain 后的模型行为 2（窗口内保持加载、成功不等待）
 # + T37 双重转义/真实夹具断言 2；0 skip）；适配器仍 37（T34 策略时长变短但用例数不变）。
-min_tests=1806
+min_tests=1807
 
 # M8-15（2026-12-27）第四轮反馈：Core 1797 → 1806（WSL 实测 1806 / 0 failures；+9：
 # 显示更多限流节流 RequestPacingGate 3 + 适配器节流/默认重试改写 + 失败立即暴露/成功追加 2（替换旧窗口 2）

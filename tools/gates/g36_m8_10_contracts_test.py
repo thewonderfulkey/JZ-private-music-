@@ -554,7 +554,7 @@ enum TimeBudget {
 """,
     f"{CORE}/Policies/RequestPacing.swift": """
 public actor RequestPacingGate {
-    public func waitTurn() async -> Duration { .zero }
+    public func waitTurn() async throws -> Duration { .zero }
 }
 """,
     f"{DOMAIN}/Discover/ArtistDetailModel.swift": """

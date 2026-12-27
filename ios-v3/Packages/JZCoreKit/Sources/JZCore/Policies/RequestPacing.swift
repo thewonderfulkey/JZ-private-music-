@@ -26,8 +26,9 @@ public actor RequestPacingGate {
     }
 
     /// 等到自己的请求槽位（按调用顺序排队）；返回本次实际等待时长（测试/诊断用）。
+    /// 等待被取消时把错误抛回调用方（适配器映射为 `AppFailure.cancelled`，不带着取消状态发请求）。
     @discardableResult
-    public func waitTurn() async -> Duration {
+    public func waitTurn() async throws -> Duration {
         let current = now()
         let slot: ContinuousClock.Instant
         if let nextFree, nextFree > current {
@@ -38,7 +39,7 @@ public actor RequestPacingGate {
         nextFree = slot.advanced(by: minInterval)
         let delay = current.duration(to: slot)
         if delay > .zero {
-            try? await sleeper(delay)
+            try await sleeper(delay)
         }
         return delay
     }

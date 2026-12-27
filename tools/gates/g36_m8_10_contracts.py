@@ -602,7 +602,7 @@ def scan(root: Path, _opts) -> ScanResult:
                          r"kuwoArtistMusicMinInterval = Duration\.seconds\(2\)"),
            "显示更多预算/节流间隔必须有唯一常量（T40：总 20s / 单次 6s / 间隔 2s）")
     c.need(REQUEST_PACING, (r"public actor RequestPacingGate",
-                            r"public func waitTurn\(\) async -> Duration"),
+                            r"public func waitTurn\(\) async throws -> Duration"),
            "连续请求最小间隔必须有唯一节流闸 RequestPacingGate（T40）")
     c.need(KUWO_ADAPTER, (r"artistSongsGate: RequestPacingGate",
                           r"await artistSongsGate\.waitTurn\(\)"),
