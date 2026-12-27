@@ -9,8 +9,8 @@ import JZDomain
 /// `UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .item], asCopy: true)`：
 /// 系统把选中的多个文件复制成 App 的 `Documents/Inbox` 或 tmp 副本，交给 `LocalImportSourceing.acquire` 先抢进 staging。
 /// - `asCopy: true`：旧版实测这台手机会回调；`asCopy:false`/`.folder` 选择器不回调，不得回退；
-/// - 多选 + 显示扩展名；顶层 VC（含 sheet 的 host）模态呈现；以“真的挂上”（presentingViewController 建立）
-///   为判据做呈现握手：被占用/被 UIKit 静默忽略时下一帧有限重试，正常路径零等待；
+/// - 多选 + 显示扩展名；顶层 VC（含 sheet 的 host）模态呈现；present 只调用一次（零等待），
+///   之后由 `pickerPresentConfirmTimeout` 看门狗确认是否挂上（挂上即结束；始终没挂上才有限重试一次）；
 /// - **present 前清空选择器临时副本目录**（T43）：`tmp/<bundle>-Inbox` / `Documents/Inbox` 里上一次失败/取消
 ///   留下的同名副本会让系统再次选择同名文件时不回调（真机 2026-12-27：遗留 98 个 → 690 首/单首都无 callback）；
 /// - **不等待任何高层窗口**（T43）：下载页入口改用应用内菜单（`DownloadMoreMenu`），不再有 SwiftUI Menu 临时窗口；
@@ -50,7 +50,7 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
 
         let outcome: FilePickOutcome = await withCheckedContinuation { continuation in
             self.continuation = continuation
-            self.present(controller, on: host, triesLeft: 12)
+            self.present(controller, on: host, triesLeft: 3, presentRetryLeft: 1)
         }
         picker = nil
         continuation = nil
@@ -72,13 +72,13 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
 
     // MARK: - 呈现
 
-    /// 呈现握手：SwiftUI 事务/窗口过渡尚未落定时，UIKit 可能**静默忽略** `present` 且不报错
-    /// （UI #44 慢模拟器实测：点空白 CTA / 菜单导入后 90s 选择器都没出现）。
-    /// 口径：`present` 被接受时 `presentedViewController` / `presentingViewController` 会建立；
-    /// 被忽略时两者都为空。正常路径第一次就挂上（零等待）；只有确认被忽略才在下一帧有限重试
-    /// （不并发重放 present，r20 的并发重试教训见 KB-0026）。重试耗尽仍挂不上就立即失败。
+    /// 呈现确认（T43/UI #44）：present 只调用一次（零等待，不重放）；`presentingViewController` /
+    /// `presentedViewController` 的建立在真机与慢模拟器上都可能晚于调用瞬间（UI #44 证明 1s 看门狗
+    /// 会在慢 runner 上过早判失败；r25 证明“同步/下一主队列轮次就查”会误判并在同一轮内连发 12 次）。
+    /// 因此：present 后等 `pickerPresentConfirmTimeout` 才确认是否真的挂上——挂上就不做任何事
+    /// （正常路径无感知）；始终没挂上才有限重试一次，仍挂不上立即失败（不永久挂起）。
     private func present(_ controller: UIDocumentPickerViewController,
-                         on host: UIViewController, triesLeft: Int) {
+                         on host: UIViewController, triesLeft: Int, presentRetryLeft: Int) {
         guard !finished else { return }
         if let busy = host.presentedViewController {
             guard triesLeft > 0 else {
@@ -87,9 +87,10 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
                 return
             }
             Task { await importLog.record("picker.retry host-busy \(type(of: busy)) triesLeft=\(triesLeft)") }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak controller, weak host] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + TimeBudget.pickerPresentRetryInterval.timeInterval) {
+                [weak self, weak controller, weak host] in
                 guard let self, let controller, let host else { return }
-                self.present(controller, on: host, triesLeft: triesLeft - 1)
+                self.present(controller, on: host, triesLeft: triesLeft - 1, presentRetryLeft: presentRetryLeft)
             }
             return
         }
@@ -97,17 +98,11 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
             // 下滑关掉选择器时 UIKit 未必走 documentPickerWasCancelled；补一个 adaptive 回调，避免永远挂在 continuation。
             controller?.presentationController?.delegate = self
         }
-        let attached = controller.presentingViewController != nil || host.presentedViewController === controller
-        if attached { return }
-        // 下一个 runloop 再确认一次（present 被接受时属性会建立）；确认没挂上才重试。
-        DispatchQueue.main.async { [weak self, weak controller, weak host] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + TimeBudget.pickerPresentConfirmTimeout.timeInterval) {
+            [weak self, weak controller, weak host] in
             guard let self, let controller, !self.finished else { return }
-            if controller.presentingViewController != nil {
-                return
-            }
-            if let host, host.presentedViewController === controller {
-                return
-            }
+            if controller.presentingViewController != nil { return }
+            if let host, host.presentedViewController === controller { return }
             if let other = host?.presentedViewController {
                 guard triesLeft > 0 else {
                     Task { await self.importLog.record("picker.failed host-busy \(type(of: other))") }
@@ -115,30 +110,26 @@ public final class DocumentPickerLive: NSObject, FilePicking, UIDocumentPickerDe
                     return
                 }
                 Task { await self.importLog.record("picker.retry host-busy \(type(of: other)) triesLeft=\(triesLeft)") }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self, weak controller] in
-                    guard let self, let controller, !self.finished else { return }
-                    let nextHost = Self.topViewController()
-                    guard let nextHost else {
-                        Task { await self.importLog.record("picker.failed no-presenter") }
-                        self.finish(.failed(.unknown("import-picker-no-presenter")))
-                        return
-                    }
-                    self.present(controller, on: nextHost, triesLeft: triesLeft - 1)
+                guard let nextHost = Self.topViewController() else {
+                    Task { await self.importLog.record("picker.failed no-presenter") }
+                    self.finish(.failed(.unknown("import-picker-no-presenter")))
+                    return
                 }
+                self.present(controller, on: nextHost, triesLeft: triesLeft - 1, presentRetryLeft: presentRetryLeft)
                 return
             }
-            guard triesLeft > 0 else {
+            guard presentRetryLeft > 0 else {
                 Task { await self.importLog.record("picker.failed not-presented") }
                 self.finish(.failed(.unknown("import-picker-present-failed")))
                 return
             }
-            Task { await self.importLog.record("picker.retry ignored-present triesLeft=\(triesLeft)") }
+            Task { await self.importLog.record("picker.retry not-presented") }
             guard let nextHost = Self.topViewController() else {
                 Task { await self.importLog.record("picker.failed no-presenter") }
                 self.finish(.failed(.unknown("import-picker-no-presenter")))
                 return
             }
-            self.present(controller, on: nextHost, triesLeft: triesLeft - 1)
+            self.present(controller, on: nextHost, triesLeft: triesLeft, presentRetryLeft: presentRetryLeft - 1)
         }
     }
 

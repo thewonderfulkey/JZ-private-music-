@@ -62,6 +62,11 @@ public enum TimeBudget {
     /// 酷我 `artistMusic` 连续请求最小间隔（T40：同一 IP 连点会触发服务端按频率限流（429「超过阈值」）；
     /// 串行 + 间隔避免触发限流。不是重试：429 仍由 `RetryPolicies.isRetryable` 硬拒绝）。
     public static let kuwoArtistMusicMinInterval = Duration.seconds(2)
+    /// 选择器呈现确认看门狗（T43/UI #44）：present 只调用一次（零等待）；presentingViewController 的建立在
+    /// 慢模拟器也可能晚于 1s，因此 5s 后才确认“始终没挂上”→ 有限重试一次 / 失败。不是 present 前等待。
+    public static let pickerPresentConfirmTimeout = Duration.seconds(5)
+    /// 选择器呈现被其它 modal 占用时的有限重试间隔（T43）。
+    public static let pickerPresentRetryInterval = Duration.milliseconds(50)
     /// 助眠单个环境音取流预算（旧版 `SleepLibrary.fetch` 30s；FR-SLEEP-005）。
     public static let sleepAsset = Duration.seconds(30)
     /// 歌单导入（IMP）：短链展开一次 GET；只跟白名单短链，403/429 立即停。
