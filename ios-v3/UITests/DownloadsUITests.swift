@@ -309,7 +309,9 @@ final class DownloadsUITests: XCTestCase {
         let cancel = target.buttons.matching(
             NSPredicate(format: "label == %@ OR label == %@", "Cancel", "取消")
         ).firstMatch
-        return cancel.waitForExistence(timeout: timeout)
+        if cancel.waitForExistence(timeout: timeout) { return true }
+        print("FILE_PICKER_NOT_FOUND_DUMP_BEGIN\n\(target.debugDescription)\nFILE_PICKER_NOT_FOUND_DUMP_END")
+        return false
     }
 
     private func openDownloads() {
