@@ -27,15 +27,47 @@ public struct SearchRescue: CrossPlatformRescuing {
         let alternates = outcome.alternates.keys.sorted { $0.key < $1.key }
             .flatMap { outcome.alternates[$0] ?? [] }
         var seen = Set<String>()
-        var out: [PlaybackTarget] = []
+        var ranked: [(song: DisplayedTrack, order: Int, durationDelta: TimeInterval?, evidence: Int)] = []
+        var order = 0
         for song in outcome.songs + alternates where song.platform != seed.platform {
             guard seen.insert(song.id.key).inserted else { continue }
-            let verdict = IdentityEngine.verdict(expected, song.recordingRef,
+            order += 1
+            let candidate = song.recordingRef
+            let verdict = IdentityEngine.verdict(expected, candidate,
                                                  tolerance: DurationTolerance.crossPlatformRescue)
-            guard verdict.isSame else { continue }
-            out.append(PlaybackTarget(display: song))
+            guard case .same(let evidence) = verdict else { continue }
+            let delta: TimeInterval?
+            if let want = expected.duration, let got = candidate.duration, want > 0, got > 0 {
+                delta = abs(want - got)
+            } else {
+                delta = nil
+            }
+            let evidenceRank: Int
+            switch evidence {
+            case .exactTitle: evidenceRank = 0
+            case .albumDuration: evidenceRank = 1
+            case .containedTitle: evidenceRank = 2
+            case .similarTitle: evidenceRank = 3
+            }
+            ranked.append((song, order, delta, evidenceRank))
         }
-        return out
+        // T47：补源候选不能只取搜索顺序第一个。先看真实时长最接近目标的（4:15 伴奏 vs 4:19.4 原曲
+        // 同过 12s 闸时优先 0s 差的）；没有时长的排最后；再看身份证据强度，最后保持原顺序稳定。
+        ranked.sort { lhs, rhs in
+            switch (lhs.durationDelta, rhs.durationDelta) {
+            case let (l?, r?) where l != r:
+                return l < r
+            case (nil, .some):
+                return false
+            case (.some, nil):
+                return true
+            default:
+                break
+            }
+            if lhs.evidence != rhs.evidence { return lhs.evidence < rhs.evidence }
+            return lhs.order < rhs.order
+        }
+        return ranked.map { PlaybackTarget(display: $0.song) }
     }
 
     /// 补源搜索是自动行为：受传入 deadline 约束；到点返回 nil 并取消在途搜索。

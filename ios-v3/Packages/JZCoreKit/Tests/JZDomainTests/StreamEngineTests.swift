@@ -104,6 +104,58 @@ final class StreamEngineTests: XCTestCase {
         XCTAssertEqual(result.audio?.origin, .playbackCache)
     }
 
+    func testRejectedURLIsSkippedOnReResolve() async {
+        let url = URL(string: "https://x.example/bad.mp3")!
+        let transport = FakeTransport()
+        let (body, headers) = remoteResponse()
+        await transport.set(url.absoluteString, status: 206, headers: headers, body: body)
+        let adapter = FakeAdapter(platforms: [.qq]) { _ in
+            [StreamCandidate(url: url, backend: "fake")]
+        }
+        let engine = makeEngine(adapters: [adapter], transport: transport)
+        let target = Fixture.target()
+
+        let first = await engine.resolve(target, intent: .userTap,
+                                         before: Deadline.after(.seconds(8)))
+        XCTAssertNotNil(first.audio)
+        await engine.setRejectedURLs([url], for: target.trackID)
+        let second = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(second, .failed(.noSource), "已拉黑的源不再作为候选（T46 / FR-SRC-007）")
+        let urls = await transport.requestedURLs
+        XCTAssertEqual(urls, [url.absoluteString], "黑名单 URL 不再发第二次嗅探请求")
+    }
+
+    func testRescueAudioCarriesAlternateSourceAndCacheStoresIt() async throws {
+        let rescueURL = "https://x.example/rescue.mp3"
+        let transport = FakeTransport()
+        let (body, headers) = remoteResponse()
+        await transport.set(rescueURL, status: 206, headers: headers, body: body)
+        let adapter = FakeAdapter(backend: "kuwo.fake", platforms: [.kuwo]) { _ in
+            [StreamCandidate(url: URL(string: rescueURL)!, backend: "kuwo.fake")]
+        }
+        let target = Fixture.target("1", platform: .qq, duration: 259.4)
+        let alternate = Fixture.target("alt", platform: .kuwo, duration: 255.36)
+        let cache = FakeCache()
+        let engine = makeEngine(adapters: [adapter], transport: transport, cache: cache,
+                                rescue: FakeRescue(targets: [alternate]))
+        let result = await engine.resolve(target, intent: .userTap,
+                                          before: Deadline.after(.seconds(8)))
+        guard let audio = result.audio else { return XCTFail("补源应成功") }
+        XCTAssertEqual(audio.sourceRecording, alternate.seed.recordingRef,
+                       "音频来源身份记录 alternate，不是目标 seed（T47）")
+        XCTAssertEqual(audio.sourceTrack, alternate.trackID)
+        // store 在后台 Task 里异步落盘：等它拿到这条 audio。
+        for _ in 0..<100 {
+            if !(await cache.storedAudio.isEmpty) { break }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        let stored = await cache.storedAudio
+        XCTAssertEqual(stored.first?.sourceRecording, alternate.seed.recordingRef,
+                       "缓存 sidecar 必须写实际来源身份（不再用目标身份自证）")
+        XCTAssertEqual(stored.first?.sourceTrack, alternate.trackID)
+    }
+
     // MARK: - 多后端并行与绝对截止（FR-SRC-002）
 
     func testSlowBackendIsCutAtItsDeadlineWithoutBlockingTheRest() async {

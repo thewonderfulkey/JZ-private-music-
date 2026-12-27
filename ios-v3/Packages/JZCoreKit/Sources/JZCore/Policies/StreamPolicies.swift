@@ -38,6 +38,11 @@ public enum StreamPolicies {
     /// 同一首歌最多换几条源；全失败才按意图分流
     public static let maxSameSongSwitches = 3
 
+    // ── 播放缓存（FR-PLAY-011 / T47）──
+    /// 缓存身份 sidecar 的 schema 版本：v2 起必须记录“实际取到的来源录音”与后端；旧版无 schema 的
+    /// sidecar 一律解码失败 → 缓存不复用（旧版曾把目标身份写进 sidecar，形成自证）。
+    public static let playbackCacheSidecarSchema = 2
+
     // ── 可播容器 ──
     public static let playableContainers: Set<AudioContainer> = [
         .mp3, .m4a, .aac, .flac, .wav, .ogg,

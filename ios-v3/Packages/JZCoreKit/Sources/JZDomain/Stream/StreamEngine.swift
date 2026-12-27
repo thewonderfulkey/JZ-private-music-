@@ -8,7 +8,7 @@ public protocol CrossPlatformRescuing: Sendable {
 
 /// 取流唯一入口。固定顺序（FR-SRC-001）：
 /// 本地文件 → 播放缓存 → 离线短路 → 本平台多后端并行 → 质量择优 → 跨平台补源 → 验真 → 可用。
-public actor StreamEngine: QualityStreamServing {
+public actor StreamEngine: QualityStreamServing, StreamRejecting {
     private let adapters: [any StreamAdapting]
     private let transport: any HTTPTransport
     private let cache: any MediaCachePort
@@ -17,6 +17,8 @@ public actor StreamEngine: QualityStreamServing {
     private let rescue: (any CrossPlatformRescuing)?
     private let diagnostics: any DiagnosticsPort
     private let quality: QualityTier
+    /// 当前曲已确认装载失败的源（FR-SRC-007）：再次解析同一首时不再作为候选。
+    private var rejectedURLs: [TrackID: Set<URL>] = [:]
 
     public init(adapters: [any StreamAdapting], transport: any HTTPTransport,
                 cache: any MediaCachePort, network: any NetworkStatusPort,
@@ -38,6 +40,18 @@ public actor StreamEngine: QualityStreamServing {
                       cacheAfterResolve: true)
     }
 
+    /// 播放层同步当前曲的坏源集合：同一 TrackID 后续取流不再选这些 URL（T46 / FR-SRC-007）。
+    /// 传空集合即清空（reducer 在黑名单重置时调用），避免与 reducer 出现第二个真源。
+    public func setRejectedURLs(_ urls: [URL], for track: TrackID) async {
+        if urls.isEmpty {
+            rejectedURLs[track] = nil
+        } else {
+            rejectedURLs[track] = Set(urls)
+            diagnostics.record("stream.exclude-sources track=\(track.key) n=\(urls.count)",
+                               level: .info)
+        }
+    }
+
     /// 下载用：只解用户选的那一档（FR-DL-003）；下载自己落盘，不写播放缓存。
     public func resolve(_ target: PlaybackTarget, quality: QualityTier,
                         before deadline: Deadline) async -> StreamResolution {
@@ -55,6 +69,7 @@ public actor StreamEngine: QualityStreamServing {
                          quality: QualityTier, before deadline: Deadline,
                          cacheAfterResolve: Bool) async -> StreamResolution {
         let expected = expectedDuration(for: target)
+        let excluded = rejectedURLs[target.trackID] ?? []
         // 1) 本地文件（已下载）—— 断网也能播
         if let url = await local.localURL(for: target.trackID) {
             if let resolved = audio(at: url, origin: .localFile, backend: "localFile",
@@ -64,7 +79,8 @@ public actor StreamEngine: QualityStreamServing {
             }
         }
 
-        // 2) 播放缓存 —— 复用前复核身份，错歌不播
+        // 2) 播放缓存 —— 复用前复核身份，错歌不播；sidecar 存的是实际来源身份（T47），
+        // 旧版无 schema 的 sidecar 解码失败 → identity 为 nil → 不复用。
         if let url = await cache.cachedURL(for: target.trackID) {
             let identity = await cache.cachedIdentity(for: target.trackID)
             let verdict = identity.map {
@@ -76,6 +92,8 @@ public actor StreamEngine: QualityStreamServing {
                 diagnostics.record("stream.cache \(target.trackID.key)", level: .info)
                 return .resolved(resolved)
             }
+            diagnostics.record("stream.cache-reject \(target.trackID.key) reason=identity",
+                               level: .warning)
         }
 
         // 3) 离线短路：不进入换源循环、不跳歌（FR-SRC-008）
@@ -87,8 +105,12 @@ public actor StreamEngine: QualityStreamServing {
         // 4) 本平台多后端并行（共享同一个绝对截止时刻，禁止串行叠加，FR-SRC-002）
         let platformAdapters = adapters.filter { $0.capabilities.platforms.contains(target.seed.platform) }
         if let audio = await resolveParallel(target, adapters: platformAdapters,
-                                             quality: quality, before: deadline, intent: intent) {
-            return resolved(audio, target: target, cacheAfterResolve: cacheAfterResolve)
+                                             quality: quality, before: deadline, intent: intent,
+                                             excluding: excluded) {
+            let sourced = audio.withSource(recording: target.seed.recordingRef,
+                                           track: target.seed.trackID)
+            return resolved(sourced, target: target, cacheAfterResolve: cacheAfterResolve,
+                            stage: "platform")
         }
 
         // 5) 跨平台补源：必须过身份闸，不过闸不用（§4.6 / D-01）
@@ -102,8 +124,13 @@ public actor StreamEngine: QualityStreamServing {
                 }
                 if let audio = await resolveParallel(alternate, adapters: alternateAdapters,
                                                      quality: quality, before: deadline,
-                                                     intent: intent) {
-                    return resolved(audio, target: target, cacheAfterResolve: cacheAfterResolve)
+                                                     intent: intent, excluding: excluded) {
+                    // T47：来源必须是实际候选（alternate）的身份与 TrackID，而不是目标 seed。
+                    // 缓存 sidecar 因此不能再把补源错版“洗成”目标曲；命中时将重新过身份闸。
+                    let sourced = audio.withSource(recording: alternate.seed.recordingRef,
+                                                   track: alternate.seed.trackID)
+                    return resolved(sourced, target: target, cacheAfterResolve: cacheAfterResolve,
+                                    stage: "rescue")
                 }
             }
         }
@@ -115,7 +142,14 @@ public actor StreamEngine: QualityStreamServing {
     /// 播放解析成功后把整首已验真音频异步落播放缓存（FR-PLAY-011）：
     /// 不阻塞起播；下载入口不走这里；无容器/非网络的音频不进缓存。
     private func resolved(_ audio: ResolvedAudio, target: PlaybackTarget,
-                          cacheAfterResolve: Bool) -> StreamResolution {
+                          cacheAfterResolve: Bool, stage: String) -> StreamResolution {
+        let sourceKey = audio.sourceTrack?.key ?? target.trackID.key
+        let sourceSeconds = Int((audio.sourceRecording?.duration ?? 0).rounded())
+        diagnostics.record("stream.resolved target=\(target.trackID.key) stage=\(stage)"
+                           + " backend=\(audio.backend.rawValue) source=\(sourceKey)"
+                           + " sourceDuration=\(sourceSeconds) kbps=\(audio.facts.measuredKbps)"
+                           + " container=\(audio.facts.container.rawValue)"
+                           + " bytes=\(audio.facts.totalBytes)", level: .info)
         if cacheAfterResolve, audio.origin == .network,
            StreamPolicies.playableContainers.contains(audio.facts.container) {
             Task { [cache] in
@@ -130,10 +164,12 @@ public actor StreamEngine: QualityStreamServing {
     private func resolveParallel(_ target: PlaybackTarget, adapters: [any StreamAdapting],
                                  quality: QualityTier,
                                  before deadline: Deadline,
-                                 intent: UserIntentKind) async -> ResolvedAudio? {
+                                 intent: UserIntentKind,
+                                 excluding: Set<URL>) async -> ResolvedAudio? {
         guard !adapters.isEmpty else { return nil }
         let candidates = await gatherCandidates(target, adapters: adapters,
-                                               quality: quality, before: deadline)
+                                                quality: quality, before: deadline,
+                                                excluding: excluding)
         guard !candidates.isEmpty else { return nil }
 
         // 同一首歌换源上限 3（FR-SRC-007）；并行验真，先到先得但保留择优机会。
@@ -154,10 +190,11 @@ public actor StreamEngine: QualityStreamServing {
     private func gatherCandidates(_ target: PlaybackTarget,
                                   adapters: [any StreamAdapting],
                                   quality: QualityTier,
-                                  before deadline: Deadline) async -> [StreamCandidate] {
+                                  before deadline: Deadline,
+                                  excluding: Set<URL>) async -> [StreamCandidate] {
         let seed = target.seed
         let perBackend = Deadline.after(TimeBudget.streamPerBackend).capped(by: deadline)
-        return await withTaskGroup(of: [StreamCandidate].self) { group in
+        let collected = await withTaskGroup(of: [StreamCandidate].self) { group in
             for adapter in adapters {
                 group.addTask {
                     // 每腿都套一道硬截止：慢腿到点就丢，绝不让它拖住整轮（FR-SRC-002）
@@ -170,6 +207,8 @@ public actor StreamEngine: QualityStreamServing {
             }
             return out
         }
+        // 已确认装载失败的源不再进入验真/播放（T46 / FR-SRC-007）。
+        return collected.filter { !excluding.contains($0.url) }
     }
 
     private static func race(_ adapter: any StreamAdapting, seed: TrackSeed,

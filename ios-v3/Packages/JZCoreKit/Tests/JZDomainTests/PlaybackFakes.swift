@@ -40,6 +40,8 @@ actor FakeCache: MediaCachePort {
     private var urls: [String: URL] = [:]
     private var identities: [String: RecordingRef] = [:]
     private(set) var stored: [String] = []
+    /// T47：实际落缓存的 ResolvedAudio（检查来源身份，不允许用目标 seed 自证）。
+    private(set) var storedAudio: [ResolvedAudio] = []
 
     func set(url: URL?, identity: RecordingRef?, for track: TrackID) {
         urls[track.key] = url
@@ -52,6 +54,7 @@ actor FakeCache: MediaCachePort {
 
     func store(_ audio: ResolvedAudio, for target: PlaybackTarget) async {
         stored.append(target.trackID.key)
+        storedAudio.append(audio)
     }
 
     func evictIfNeeded() async {}
@@ -63,6 +66,40 @@ actor FakeNetwork: NetworkStatusPort {
     init(offline: Bool = false) { self.offline = offline }
     func setOffline(_ value: Bool) { offline = value }
     func isOffline() async -> Bool { offline }
+}
+
+/// T46 / FR-SRC-008：可注入离线状态变化的观察者假件（订阅时先收到当前状态）。
+final class FakeNetworkObserver: NetworkReachabilityObserving, @unchecked Sendable {
+    private let lock = NSLock()
+    private var offline: Bool
+    private var continuations: [UUID: AsyncStream<Bool>.Continuation] = [:]
+
+    init(offline: Bool = false) { self.offline = offline }
+
+    func offlineChanges() -> AsyncStream<Bool> {
+        AsyncStream { continuation in
+            let id = UUID()
+            lock.lock()
+            let current = offline
+            continuations[id] = continuation
+            lock.unlock()
+            continuation.yield(current)
+            continuation.onTermination = { [weak self] _ in
+                guard let self else { return }
+                self.lock.lock()
+                self.continuations[id] = nil
+                self.lock.unlock()
+            }
+        }
+    }
+
+    func emit(offline value: Bool) {
+        lock.lock()
+        offline = value
+        let targets = Array(continuations.values)
+        lock.unlock()
+        for continuation in targets { continuation.yield(value) }
+    }
 }
 
 actor FakeLocal: LocalAudioLocating {
@@ -136,6 +173,10 @@ actor FakeAudio: AudioPlayerPort {
     private var currentDuration: TimeInterval = 0
     private var holdsSeek = false
     private var suspendedSeeks: [CheckedContinuation<Void, Never>] = []
+    /// T46：接下来 N 次 `load` 抛出 `.decodeFailed`，用来验证播放装载失败后的同曲换源。
+    private var loadFailuresRemaining = 0
+
+    func setLoadFailures(_ count: Int) { loadFailuresRemaining = count }
     /// 可选：模拟音频实际落点与请求目标不同（验证 UI 只认音频确认值）。
     private var seekLanding: TimeInterval?
 
@@ -176,6 +217,10 @@ actor FakeAudio: AudioPlayerPort {
         loadedPositions.append(position)
         playing = false
         await log?.append("audio.load")
+        if loadFailuresRemaining > 0 {
+            loadFailuresRemaining -= 1
+            throw AppFailure.decodeFailed
+        }
     }
 
     func play() async {

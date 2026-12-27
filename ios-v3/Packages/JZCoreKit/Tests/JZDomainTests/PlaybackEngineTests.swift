@@ -3,24 +3,33 @@ import XCTest
 import JZCore
 @testable import JZDomain
 
-actor FakeStreams: StreamServing {
-    private var result: StreamResolution
+actor FakeStreams: StreamServing, StreamRejecting {
+    private var results: [StreamResolution]
     private(set) var calls = 0
     /// 实际交给取流引擎的 target（含 display + seed 分离；S2 展示身份测试核对）。
     private(set) var targets: [PlaybackTarget] = []
     /// 实际传入的播放意图（心跳预取/起播用 `.heartbeat`）。
     private(set) var intents: [UserIntentKind] = []
+    /// T46：播放层上报的坏源（应按当前曲排除）。
+    private(set) var rejected: [URL] = []
 
-    init(result: StreamResolution) { self.result = result }
+    init(result: StreamResolution) { self.results = [result] }
 
-    func setResult(_ result: StreamResolution) { self.result = result }
+    func setResult(_ result: StreamResolution) { self.results = [result] }
+
+    func enqueue(_ result: StreamResolution) { self.results.append(result) }
+
+    func setRejectedURLs(_ urls: [URL], for track: TrackID) async {
+        rejected = urls
+    }
 
     func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                  before deadline: Deadline) async -> StreamResolution {
         calls += 1
         targets.append(target)
         intents.append(intent)
-        return result
+        if results.count > 1 { return results.removeFirst() }
+        return results[0]
     }
 }
 
@@ -38,15 +47,16 @@ final class PlaybackEngineTests: XCTestCase {
                             snapshots: FakeSnapshots = FakeSnapshots(),
                             nowPlaying: FakeNowPlaying = FakeNowPlaying(),
                             settings: FakeSettings = FakeSettings(),
-                            seeds: (any TrackSeedProviding)? = nil) -> PlaybackEngine {
+                            seeds: (any TrackSeedProviding)? = nil,
+                            network: (any NetworkReachabilityObserving)? = nil) -> PlaybackEngine {
         if let seeds {
             return PlaybackEngine(audio: audio, streams: streams, nowPlaying: nowPlaying,
                                   session: FakeSession(), snapshots: snapshots, settings: settings,
-                                  diagnostics: FakeDiagnostics(), seeds: seeds)
+                                  diagnostics: FakeDiagnostics(), seeds: seeds, network: network)
         }
         return PlaybackEngine(audio: audio, streams: streams, nowPlaying: nowPlaying,
                               session: FakeSession(), snapshots: snapshots, settings: settings,
-                              diagnostics: FakeDiagnostics())
+                              diagnostics: FakeDiagnostics(), network: network)
     }
 
     private func biliRow(_ musicID: String, title: String, singer: String,
@@ -141,6 +151,114 @@ final class PlaybackEngineTests: XCTestCase {
         let state = await engine.snapshot()
         XCTAssertGreaterThanOrEqual(state.consecutiveNoSource, PlaybackPolicies.autoSkipLimit)
         XCTAssertEqual(state.phase, .failed(.noSource))
+    }
+
+    // MARK: - T46：装载失败自动同曲换源（不要求用户重试）
+
+    func testLoadFailureReResolvesSameSongExcludingBadSource() async {
+        let audio = FakeAudio()
+        await audio.setLoadFailures(1)
+        let first = fixtureAudio(url: "https://x.example/bad.mp3")
+        let second = fixtureAudio(url: "https://x.example/good.mp3")
+        let streams = FakeStreams(result: .resolved(first))
+        await streams.enqueue(.resolved(second))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(1), index: 0, intent: .userTap))
+        await waitFor { await audio.loadedURLs.count == 2 }
+        let rejected = await streams.rejected
+        XCTAssertEqual(rejected, [first.url], "装载失败的源交给取流引擎排除（FR-SRC-007）")
+        let loaded = await audio.loadedURLs
+        XCTAssertEqual(loaded, [first.url, second.url])
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.index, 0, "同曲换源，不换歌")
+        XCTAssertEqual(state.phase, .loading, "换到第二条源后继续装载，不停在失败页")
+        XCTAssertEqual(state.blacklist.count(for: Fixture.track("0").id), 1)
+        XCTAssertNil(state.lastFailure)
+
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        let playing = await engine.snapshot()
+        XCTAssertEqual(playing.phase, .playing, "用户无需手动重试即恢复播放")
+    }
+
+    func testLoadFailureGivesUpAfterMaxSourceSwitches() async {
+        let audio = FakeAudio()
+        await audio.setLoadFailures(3)
+        let streams = FakeStreams(result: .resolved(fixtureAudio(url: "https://x.example/a.mp3")))
+        await streams.enqueue(.resolved(fixtureAudio(url: "https://x.example/b.mp3")))
+        await streams.enqueue(.resolved(fixtureAudio(url: "https://x.example/c.mp3")))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(1), index: 0, intent: .userTap))
+        await waitFor { await engine.snapshot().phase == .failed(.decodeFailed) }
+        let loaded = await audio.loadedURLs
+        XCTAssertEqual(loaded.count, StreamPolicies.maxSameSongSwitches,
+                       "同曲最多换 3 条源（FR-SRC-007）")
+        let calls = await streams.calls
+        XCTAssertEqual(calls, StreamPolicies.maxSameSongSwitches)
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.index, 0)
+        XCTAssertEqual(state.phase, .failed(.decodeFailed))
+    }
+
+    func testPrefetchedAudioLoadFailureFallsBackToFreshResolve() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .resolved(fixtureAudio(url: "https://x.example/a.mp3")))
+        await streams.enqueue(.resolved(fixtureAudio(url: "https://x.example/prefetch-bad.mp3")))
+        await streams.enqueue(.resolved(fixtureAudio(url: "https://x.example/fresh-good.mp3")))
+        let engine = makeEngine(audio: audio, streams: streams)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await audio.loadedURLs.count == 1 }
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        await audio.emit(.tick(position: 190, duration: 200))
+        await waitFor { await engine.snapshot().prefetch.phase == .ready }
+
+        await audio.setLoadFailures(1)
+        await engine.send(.command(.next))
+        await waitFor { await audio.loadedURLs.count == 3 }
+        let loaded = await audio.loadedURLs
+        XCTAssertEqual(loaded.map(\.lastPathComponent),
+                       ["a.mp3", "prefetch-bad.mp3", "fresh-good.mp3"],
+                       "预取直载失败 → 回退重新取流同一首，不直接停在失败页")
+        let rejected = await streams.rejected
+        XCTAssertEqual(rejected.map(\.lastPathComponent), ["prefetch-bad.mp3"])
+        let state = await engine.snapshot()
+        XCTAssertEqual(state.index, 1)
+        XCTAssertEqual(state.phase, .loading)
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+    }
+
+    func testOfflineFailureAutoRetriesSameSongWhenNetworkRecovers() async {
+        let audio = FakeAudio()
+        let streams = FakeStreams(result: .failed(.offline))
+        await streams.enqueue(.resolved(fixtureAudio()))
+        let network = FakeNetworkObserver(offline: true)
+        let engine = makeEngine(audio: audio, streams: streams, network: network)
+        await engine.start()
+
+        await engine.send(.startQueue(Fixture.queue(2), index: 0, intent: .userTap))
+        await waitFor { await engine.snapshot().phase == .failed(.offline) }
+        var state = await engine.snapshot()
+        XCTAssertEqual(state.index, 0)
+        let callsBefore = await streams.calls
+        XCTAssertEqual(callsBefore, 1)
+
+        network.emit(offline: false)
+        await waitFor { await audio.loadedURLs.count == 1 }
+        let callsAfter = await streams.calls
+        XCTAssertEqual(callsAfter, 2, "网恢复后自动重试同一首（FR-SRC-008），不需要人工点重试")
+        await audio.emit(.ready(duration: 200))
+        await waitFor { await engine.snapshot().phase == .playing }
+        state = await engine.snapshot()
+        XCTAssertEqual(state.index, 0)
+        XCTAssertEqual(state.phase, .playing)
     }
 
     // MARK: - 系统面

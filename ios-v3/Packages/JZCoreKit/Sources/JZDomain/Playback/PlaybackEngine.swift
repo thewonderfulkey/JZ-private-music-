@@ -12,7 +12,8 @@ public actor PlaybackEngine: PlaybackControlling {
     private let diagnostics: any DiagnosticsPort
     /// 取流种子来源（S2：B 站榜行经此解析四平台 seed；普通记录走默认 `IdentityTrackSeedProvider`）。
     private let seeds: any TrackSeedProviding
-
+    /// 网络状态变化（T46 / FR-SRC-008）：离线失败后网恢复自动续播同一首；nil = 不订阅（测试/演示）。
+    private let network: (any NetworkReachabilityObserving)?
     private var state: PlaybackState
     private var continuations: [UUID: AsyncStream<PlaybackState>.Continuation] = [:]
     /// 当前已交给 AudioPort 的那一代（audio 事件没有 generation，用这个对齐）
@@ -29,12 +30,12 @@ public actor PlaybackEngine: PlaybackControlling {
     /// 用户主动改播放态的动作序号（FR-PLAY-006 用户意图优先）：
     /// 心动 provider 等待期间若有这类动作，迟到的 pick / 回退一律作废，不覆盖用户刚点的歌。
     private var userActionSeq: UInt64 = 0
-
     public init(audio: any AudioPlayerPort, streams: any StreamServing,
                 nowPlaying: any NowPlayingPort, session: any AudioSessionPort,
                 snapshots: any PlaybackSnapshotStoring, settings: any PlaybackSettingsReading,
                 diagnostics: any DiagnosticsPort,
-                seeds: any TrackSeedProviding = IdentityTrackSeedProvider()) {
+                seeds: any TrackSeedProviding = IdentityTrackSeedProvider(),
+                network: (any NetworkReachabilityObserving)? = nil) {
         self.audio = audio
         self.streams = streams
         self.nowPlaying = nowPlaying
@@ -43,9 +44,9 @@ public actor PlaybackEngine: PlaybackControlling {
         self.settings = settings
         self.diagnostics = diagnostics
         self.seeds = seeds
+        self.network = network
         self.state = .idle()
     }
-
     /// 启动：读回模式、订阅系统事件、按快照恢复（FR-PLAY-012）。
     public func start() async {
         guard !started else { return }
@@ -53,13 +54,13 @@ public actor PlaybackEngine: PlaybackControlling {
         state.mode = await settings.playbackMode()
         subscribeAudio()
         subscribeRemote()
+        subscribeNetwork()
         if let snapshot = await snapshots.load() {
             await send(.restore(snapshot))
         }
     }
 
     public func snapshot() -> PlaybackState { state }
-
     public func updates() -> AsyncStream<PlaybackState> {
         AsyncStream { continuation in
             let id = UUID()
@@ -159,12 +160,24 @@ public actor PlaybackEngine: PlaybackControlling {
                 resolveTask?.cancel()
                 resolveTask = nil
             case .load(let audio, let position, let generation):
-                activeGeneration = generation
+                // T46：旧代 load 迟到时不能覆盖新代（否则旧歌的 ready/failed 会被算到新歌头上）。
+                guard generation == state.generation else { return }
                 await session.activateForPlayback()
+                guard generation == state.generation else { return }
+                activeGeneration = generation
+                let trackKey = state.currentTrackID?.key ?? "-"
+                diagnostics.record("playback.load.start track=\(trackKey) generation=\(generation)"
+                                   + " origin=\(audio.origin.rawValue) backend=\(audio.backend.rawValue)",
+                                   level: .info)
                 do {
                     try await self.audio.load(audio.url, at: position)
                 } catch {
-                    await send(.resolveFailed(generation, failure(from: error)))
+                    guard generation == state.generation else { return }
+                    let mapped = failure(from: error)
+                    diagnostics.record("playback.load.fail track=\(trackKey)"
+                                       + " generation=\(generation) reason=\(AppFailureCode.encode(mapped))",
+                                       level: .warning)
+                    await send(.resolveFailed(generation, mapped))
                 }
             case .play:
                 // 先 acquire(.music)：暂停中用户点播放也要把 owner 从助眠/识曲手里抢回来（旧 2.4.110 根因）。
@@ -195,7 +208,11 @@ public actor PlaybackEngine: PlaybackControlling {
             case .scheduleTick:
                 break  // 进度由 AudioPort 的 tick 事件驱动，不需要额外定时器
             case .report(let failure):
-                diagnostics.record("playback.failure \(failure)", level: .warning)
+                let trackKey = state.currentTrackID?.key ?? "-"
+                let switched = state.currentTrackID.map { state.blacklist.count(for: $0) } ?? 0
+                diagnostics.record("playback.failure \(failure) track=\(trackKey)"
+                                   + " badSources=\(switched) generation=\(generation)",
+                                   level: .warning)
             }
         }
     }
@@ -204,9 +221,18 @@ public actor PlaybackEngine: PlaybackControlling {
         // 同一批 effect 可能在 await（如 pause）期间被更新一代的事件越过：旧代 resolve 直接丢弃。
         guard generation == state.generation, let display = display(at: index) else { return }
         let intent = state.startIntent
+        // T46：把当前曲已确认失效的源交给取流引擎排除（同曲换源，不重复选到刚失败的源）。
+        let rejectedURLs = state.blacklist.rejectedURLs(for: display.id)
+        let rejecting = streams as? any StreamRejecting
+        diagnostics.record("playback.resolve.start track=\(display.id.key) index=\(index)"
+                           + " intent=\(intent.rawValue) excluding=\(rejectedURLs.count)",
+                           level: .info)
         resolveTask?.cancel()
         resolveTask = Task { [weak self] in
             guard let self else { return }
+            if let rejecting {
+                await rejecting.setRejectedURLs(rejectedURLs, for: display.id)
+            }
             let result = await Self.resolveTarget(display: display, seeds: seeds, streams: streams,
                                                   intent: intent, deadline: deadline)
             guard !Task.isCancelled else { return }
@@ -214,28 +240,17 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
-    /// 先解析取流种子（普通记录即时；B 站榜行经 `TrackSeedProviding` 解析四平台 seed），
-    /// 再以同一总截止时刻取流。**展示身份 `display` 原样进 `PlaybackTarget`，解析结果只进 seed**
-    /// （FR-HOME-009：歌名/歌手/封面永远不会被解析结果覆盖）。
-    private static func resolveTarget(display: DisplayedTrack, seeds: any TrackSeedProviding,
-                                      streams: any StreamServing, intent: UserIntentKind,
-                                      deadline: Deadline) async -> StreamResolution {
-        let seedResult = await seeds.seed(for: display, before: deadline)
-        guard !Task.isCancelled else { return .failed(.cancelled) }
-        switch seedResult {
-        case .failure(let failure):
-            return .failed(failure)
-        case .success(let seed):
-            return await streams.resolve(PlaybackTarget(display: display, seed: seed),
-                                         intent: intent, before: deadline)
-        }
-    }
-
     private func completeResolve(_ result: StreamResolution, generation: UInt64) async {
+        let trackKey = state.currentTrackID?.key ?? "-"
         switch result {
         case .resolved(let audio):
+            diagnostics.record("playback.resolve.ok track=\(trackKey) generation=\(generation)"
+                               + " backend=\(audio.backend.rawValue) origin=\(audio.origin.rawValue)",
+                               level: .info)
             await send(.resolveSucceeded(generation, audio))
         case .failed(let failure):
+            diagnostics.record("playback.resolve.fail track=\(trackKey) generation=\(generation)"
+                               + " reason=\(AppFailureCode.encode(failure))", level: .warning)
             await send(.resolveFailed(generation, failure))
         }
     }
@@ -295,6 +310,10 @@ public actor PlaybackEngine: PlaybackControlling {
         case .ended:
             await handleEnded()
         case .failed(let failure):
+            let trackKey = state.currentTrackID?.key ?? "-"
+            diagnostics.record("playback.audio-failed track=\(trackKey)"
+                               + " generation=\(activeGeneration) reason=\(AppFailureCode.encode(failure))",
+                               level: .warning)
             await send(.resolveFailed(activeGeneration, failure))
         case .routeChanged(let route):
             await send(.audioRouteChanged(route))
@@ -305,18 +324,21 @@ public actor PlaybackEngine: PlaybackControlling {
         }
     }
 
-    private func handleRemote(_ command: NowPlayingCommand) async {
-        switch command {
-        case .play: await send(.command(.play))
-        case .pause: await send(.command(.pause))
-        case .toggle: await send(.command(.toggle))
-        case .next: await send(.command(.next))
-        case .previous: await send(.command(.previous))
-        case .seek(let position): await send(.command(.seek(position)))
-        }
+    /// 曲终：心动模式先问心动引擎（reason=.trackEnded）；拿不到再走原 `itemEnded`（列表下一首/末尾停住）。
+    /// T46 / FR-SRC-008：订阅网络状态变化；离线失败后网恢复 → 自动重试当前曲（走唯一 retry 口径）。
+    private func subscribeNetwork() {
+        guard let network else { return }
+        subscriptions.append(Task { [weak self] in
+            guard let self else { return }
+            for await offline in network.offlineChanges() where !offline {
+                let failed = await self.snapshot()
+                guard failed.phase == .failed(.offline), let item = failed.currentItem else { continue }
+                self.diagnostics.record("playback.retry-on-network track=\(item.id.key)", level: .info)
+                await self.send(.command(.play))
+            }
+        })
     }
 
-    /// 曲终：心动模式先问心动引擎（reason=.trackEnded）；拿不到再走原 `itemEnded`（列表下一首/末尾停住）。
     private func handleEnded() async {
         if state.mode == .heartbeat, let provider = heartbeatNext {
             // 先记下动作序号与这一代音频：等待期间用户主动改播放态 → 本次曲终结果作废（不覆盖用户意图）；
@@ -379,10 +401,6 @@ public actor PlaybackEngine: PlaybackControlling {
                                                artworkURL: artwork))
     }
 
-    private func failure(from error: Error) -> AppFailure {
-        if let failure = error as? AppFailure { return failure }
-        return .unknown("audio-load")
-    }
 }
 
 private struct SeekRequest {

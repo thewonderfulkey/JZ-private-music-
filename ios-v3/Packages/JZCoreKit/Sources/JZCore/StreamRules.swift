@@ -216,6 +216,11 @@ public struct SourceBlacklist: Equatable, Sendable {
         count(for: track) >= StreamPolicies.maxSameSongSwitches
     }
 
+    /// 当前曲已经确认失效的源（交给取流引擎重新选源时排除；T46）。
+    public func rejectedURLs(for track: TrackID) -> [URL] {
+        entries.filter { $0.track == track }.map(\.url)
+    }
+
     public mutating func reset() {
         entries.removeAll()
         current = nil

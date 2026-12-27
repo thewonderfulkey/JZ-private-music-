@@ -93,6 +93,12 @@ public protocol NetworkStatusPort: Sendable {
     func isOffline() async -> Bool
 }
 
+/// 网络可达性变化流（离线失败后网恢复自动续播同一首，FR-SRC-008 / T46）。
+/// 每个订阅先拿到当前状态，再收到后续变化；Bool = 是否离线。
+public protocol NetworkReachabilityObserving: Sendable {
+    func offlineChanges() -> AsyncStream<Bool>
+}
+
 /// 播放缓存：整首落盘、只存验真字节、复用前复核身份（FR-PLAY-011）。
 public protocol MediaCachePort: Sendable {
     func cachedURL(for track: TrackID) async -> URL?

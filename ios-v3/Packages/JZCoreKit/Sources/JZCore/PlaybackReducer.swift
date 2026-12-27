@@ -48,6 +48,11 @@ public enum PlaybackReducer {
 
         case .resolveFailed(let generation, let failure):
             guard generation == state.generation else { return [] }
+            // T46：已经拿到音频、但播放器装载/在播失败（含预取直载失败）→ 先把坏源拉黑，
+            // 同一首自动重新取流；换源上限 3 条（FR-SRC-007），不用人工点重试。
+            if state.resolved != nil {
+                return loadFailed(&state, failure: failure)
+            }
             return fail(&state, failure: failure)
 
         case .itemReady(let generation):
@@ -97,11 +102,13 @@ public enum PlaybackReducer {
             state.prefetch.audio = audio
             return []
 
-        case .prefetchFailed(let token, let index, _):
+        case .prefetchFailed(let token, let index, let failure):
             guard state.prefetch.token == token, state.prefetch.index == index,
                   state.prefetch.phase == .resolving else { return [] }
             state.prefetch.attempts += 1
-            guard state.prefetch.attempts < PlaybackPolicies.prefetchMaxAttempts else {
+            // 只有瞬态失败才重试一次；403/429/cancelled/noSource 等立即停（与归一口径一致）。
+            guard RetryPolicies.isRetryable(failure),
+                  state.prefetch.attempts < PlaybackPolicies.prefetchMaxAttempts else {
                 state.prefetch.phase = .failed
                 return []
             }
@@ -299,6 +306,35 @@ public enum PlaybackReducer {
             return [.report(failure), .persistSnapshot]
         }
         return [.report(failure)] + effects
+    }
+
+    /// 已解析音频在播放器装载/播放阶段失败（T46 / FR-SRC-007）：
+    /// 把坏源加入黑名单，同一首自动重新取流（取流引擎按黑名单排除旧 URL），
+    /// 同一首最多换 3 条源；403/429/离线/取消不换源（红线 + FR-SRC-008），直接按既有口径失败。
+    /// 预取直载（T33）失败也走这里，因此不会再让用户手动点重试。
+    private static func loadFailed(_ state: inout PlaybackState,
+                                   failure: AppFailure) -> [PlaybackEffect] {
+        guard let audio = state.resolved, let track = state.currentTrackID else {
+            return fail(&state, failure: failure)
+        }
+        if failure == .offline || failure == .cancelled {
+            return fail(&state, failure: failure)
+        }
+        if case .httpStatus(let status) = failure, status == 403 || status == 429 {
+            return fail(&state, failure: failure)
+        }
+        state.blacklist.add(track: track, url: audio.url)
+        guard !state.blacklist.exhausted(for: track) else {
+            return fail(&state, failure: failure)
+        }
+        state.lastFailure = nil
+        state.resolved = nil
+        state.phase = .resolving
+        state.pendingSeekToken = nil
+        state.generation &+= 1
+        return [.report(failure),
+                .resolve(index: state.index, deadline: Deadline.after(TimeBudget.firstAudio)),
+                .updateNowPlaying]
     }
 
     // MARK: - 其他事件

@@ -421,6 +421,53 @@ final class PlaybackReducerTests: XCTestCase {
         XCTAssertEqual(state.prefetch.phase, .failed)
     }
 
+    func testPrefetchDoesNotRetryNonTransientFailure() {
+        for failure in [AppFailure.noSource, .httpStatus(403), .httpStatus(429), .cancelled] {
+            var state = playing(3, index: 0)
+            _ = reduce(&state, .tick(state.generation, position: 185, duration: 200))
+            let index = state.prefetch.index!
+            let token = state.prefetch.token
+            let effects = reduce(&state, .prefetchFailed(token: token, index: index, failure: failure))
+            XCTAssertFalse(hasPrefetch(effects), "\(failure) 不得自动重试（红线/非瞬态）")
+            XCTAssertEqual(state.prefetch.phase, .failed)
+        }
+    }
+
+    func testResolveFailedAfterAudioLoadedReResolvesSameSongAndBlacklistsSource() {
+        var state = playing(2, index: 0)
+        let failed = audio()
+        state.resolved = failed
+        state.phase = .loading
+        let track = state.currentTrackID!
+        let generation = state.generation
+        let effects = reduce(&state, .resolveFailed(generation, .decodeFailed))
+        XCTAssertEqual(state.index, 0, "不换歌")
+        XCTAssertEqual(state.phase, .resolving)
+        XCTAssertNil(state.resolved)
+        XCTAssertNil(state.lastFailure)
+        XCTAssertEqual(state.blacklist.count(for: track), 1)
+        XCTAssertGreaterThan(state.generation, generation)
+        XCTAssertTrue(effects.contains {
+            if case .resolve(let index, _) = $0 { return index == 0 }
+            return false
+        }, "同曲重新取流（由引擎带上黑名单）")
+        XCTAssertFalse(effects.contains {
+            if case .load = $0 { return true }
+            return false
+        })
+    }
+
+    func testResolveFailedOfflineDoesNotSwitchSource() {
+        var state = playing(2, index: 0)
+        state.resolved = audio()
+        state.phase = .loading
+        let track = state.currentTrackID!
+        let generation = state.generation
+        _ = reduce(&state, .resolveFailed(generation, .offline))
+        XCTAssertEqual(state.phase, .failed(.offline))
+        XCTAssertEqual(state.blacklist.count(for: track), 0, "离线不换源（FR-SRC-008）")
+    }
+
     /// FR-PLAY-007：通用预取只在列表循环 / 随机触发；心动（HB 自己预取）与单曲循环不触发。
     func testPrefetchSkippedInHeartbeatAndRepeatOne() {
         for mode in [PlaybackMode.heartbeat, .repeatOne] {

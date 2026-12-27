@@ -44,7 +44,13 @@ public actor MediaCacheLive: MediaCachePort, MediaCacheAdmin {
             let destination = directory.appendingPathComponent(fileName)
             try await transfer(from: audio.url, headers: audio.headers, to: destination)
             try validateDownloaded(at: destination, expected: audio.facts)
-            try writeSidecar(MediaCacheSidecar(recording: target.seed.recordingRef), forKey: key)
+            // T47：sidecar 记“实际拿到的这条音频”的来源身份/后端，绝不用目标 seed 自证；
+            // 旧实现写 target.seed.recordingRef，导致跨平台补源选到的错版被永久洗成目标身份。
+            let source = audio.sourceRecording ?? target.seed.recordingRef
+            try writeSidecar(MediaCacheSidecar(recording: source,
+                                               backend: audio.backend.rawValue,
+                                               sourceTrackKey: audio.sourceTrack?.key),
+                             forKey: key)
             removeStaleAudio(forKey: key, keeping: destination)
             await evictIfNeeded()
         } catch {

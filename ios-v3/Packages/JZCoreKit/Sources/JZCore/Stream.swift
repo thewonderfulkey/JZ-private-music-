@@ -211,16 +211,32 @@ public struct ResolvedAudio: Equatable, Sendable {
     public let origin: AudioOrigin
     /// 取这条音频要带的请求头（CDN 防盗链的 Referer/UA）。只在下载时用，不对外展示。
     public let headers: [String: String]
+    /// 实际拿到这条音频的录音身份（跨平台补源时是候选取自的平台的元数据，不是目标曲自己的身份）。
+    /// T47：缓存 sidecar 必须写它，不允许再用目标 `TrackSeed` 的身份“自证”；本地/缓存命中时为 nil。
+    public let sourceRecording: RecordingRef?
+    /// 实际拿到这条音频的候选曲目（补源时是另一个平台的 TrackID）；用于诊断/回读来源。
+    public let sourceTrack: TrackID?
 
     public init(url: URL, backend: BackendID, facts: AudioFacts,
                 identity: IdentityVerdict, origin: AudioOrigin,
-                headers: [String: String] = [:]) {
+                headers: [String: String] = [:],
+                sourceRecording: RecordingRef? = nil,
+                sourceTrack: TrackID? = nil) {
         self.url = url
         self.backend = backend
         self.facts = facts
         self.identity = identity
         self.origin = origin
         self.headers = headers
+        self.sourceRecording = sourceRecording
+        self.sourceTrack = sourceTrack
+    }
+
+    /// 标记这条音频的真实来源（不改变音频字节/后端）；取流引擎在返回前统一调用。
+    public func withSource(recording: RecordingRef, track: TrackID) -> ResolvedAudio {
+        ResolvedAudio(url: url, backend: backend, facts: facts, identity: identity,
+                      origin: origin, headers: headers,
+                      sourceRecording: recording, sourceTrack: track)
     }
 }
 
@@ -252,6 +268,13 @@ public protocol StreamAdapting: Sendable {
 public protocol StreamServing: Sendable {
     func resolve(_ target: PlaybackTarget, intent: UserIntentKind,
                  before deadline: Deadline) async -> StreamResolution
+}
+
+/// 坏源拉黑能力（FR-SRC-007）：播放层把当前曲已确认失效的 URL 集合交给取流引擎，
+/// 重新解析同一首时这些 URL 不再作为候选（切歌/重新起播按 TrackID 隔离；传空集合 = 清空，
+/// 与 reducer 的 SourceBlacklist 保持同一真源）。
+public protocol StreamRejecting: Sendable {
+    func setRejectedURLs(_ urls: [URL], for track: TrackID) async
 }
 
 /// 按用户选的档位取流（下载用，FR-DL-002/003：一次只解用户选的这一档）。

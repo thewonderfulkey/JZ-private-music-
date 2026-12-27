@@ -202,7 +202,7 @@ final class AppContainer {
         let playback = PlaybackEngine(audio: audio, streams: playbackStreams,
                                       nowPlaying: arbiter.nowPlayingPort(for: .music), session: arbiter,
                                       snapshots: snapshots, settings: playbackSettings,
-                                      diagnostics: diagnostics, seeds: seedProvider)
+                                      diagnostics: diagnostics, seeds: seedProvider, network: networkStatus)
         self.playback = playback
         let starter = QueueStarter(engine: playback)
         self.queueStarter = starter

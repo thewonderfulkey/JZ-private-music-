@@ -82,12 +82,30 @@ final class SearchRescueTests: XCTestCase {
 
         let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
 
-        XCTAssertEqual(targets.map(\.display.id.key), ["qq_qq-1", "kugou_kg-1"],
-                       "songs+alternates 合并、按 TrackID 去重、只留非 seed 平台、过身份+12s 时长闸")
+        XCTAssertEqual(targets.map(\.display.id.key), ["kugou_kg-1", "qq_qq-1"],
+                       "songs+alternates 合并、按 TrackID 去重、只留非 seed 平台、过身份+12s 时长闸；时长更接近的排在前面（T47）")
         XCTAssertTrue(targets.allSatisfy { $0.display.platform != seed.platform })
         let first = await search.firstRequest()
         XCTAssertEqual(first?.text, "花海 周杰伦")
         XCTAssertEqual(first?.recordHistory, false, "自动补源不写搜索历史")
+    }
+
+    func testRescuePrefersDurationClosestCandidateOverAccompanimentVariant() async {
+        // T47：星晴 259.4s 的补源候选里同时出现 255.36s（伴奏/错版）与 259.4s（原曲）；
+        // 两者都能过 12s 补源闸，必须优先时长最接近的 0s 差候选，而不是搜索顺序第一个。
+        let seed = TrackSeed(platform: .netease, platformID: "186149", title: "星晴",
+                             artists: ["周杰伦"], album: "Jay", duration: 259.4, coverURL: nil)
+        let badFirst = rescueTrack("bad", platform: .kuwo, title: "星晴", album: "Jay",
+                                   duration: 255.36)
+        let exactLater = rescueTrack("exact", platform: .qq, title: "星晴", album: "Jay",
+                                     duration: 259.4)
+        let request = SearchRequest(text: "星晴 周杰伦", recordHistory: false)
+        let outcome = rescueOutcome(request: request, songs: [badFirst, exactLater],
+                                    alternates: [:])
+        let rescue = SearchRescue(search: RescueSearchFake(outcome: outcome))
+        let targets = await rescue.rescueTargets(for: seed, before: Deadline.after(.seconds(8)))
+        XCTAssertEqual(targets.map(\.display.id.key), ["qq_exact", "kuwo_bad"],
+                       "时长差 0s 的候选必须排在 4.04s 差的伴奏候选前（两者都过 12s 身份闸）")
     }
 
     func testRescueFindsAlternatesWhenSongsOnlyContainSeedPlatform() async {
