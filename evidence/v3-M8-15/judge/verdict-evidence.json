@@ -1,0 +1,7 @@
+{
+  "verdict": "PASS",
+  "must_fix": [],
+  "at": "2026-12-28T00:27:14+08:00",
+  "round": 2,
+  "note": "独立证据对账裁判 round2 PASS（0 MUST_FIX）：manifest files=404 逐条哈希 0 缺失/0 不符；criteria 19/21 非裁判项 OK，仅 judge-evidence/judge-functional pending；verify-fast #51（66/66、1817/0、39/0）、UI #47（Downloads 11/0 + Player/SystemSurface AX 环境失败）→ UI #48（13/0 TEST SUCCEEDED）、IPA #27（r27 16/16 audit、22:49:52 安装）与 T40/T43/T46/T47 真机/诊断/时间链核对通过；round1 两项裁判历史保留。功能裁判指出的 r27-gate 304 轮次归因已改为仅页面状态截图（不归因于 23:21:22 的 step-log 轮次），T46 loadFailed 403/429/cancelled 单测覆盖缺口已登记 residual；HANDOFF 终态同步后复核无新增 MUST_FIX。"
+}

@@ -1,0 +1,181 @@
+{
+  "total_count": 2,
+  "jobs": [
+    {
+      "id": 161201518216,
+      "run_id": 52132216470,
+      "workflow_name": "iOS v3 ui-targeted",
+      "head_branch": "fix/m811",
+      "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/52132216470",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVckzQ88AAAAliFv2iA",
+      "head_sha": "d36fd8bd657eb765afebeab57ee0eefe1ca2003a",
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/161201518216",
+      "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52132216470/job/161201518216",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T15:44:15Z",
+      "started_at": "2026-12-27T15:44:20Z",
+      "completed_at": "2026-12-27T15:44:26Z",
+      "name": "plan（改动 → 受影响 UI 类）",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T15:44:21Z",
+          "completed_at": "2026-12-27T15:44:22Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T15:44:22Z",
+          "completed_at": "2026-12-27T15:44:24Z"
+        },
+        {
+          "name": "映射改动文件 → UI 测试类",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T15:44:24Z",
+          "completed_at": "2026-12-27T15:44:24Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T15:44:24Z",
+          "completed_at": "2026-12-27T15:44:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-27T15:44:25Z",
+          "completed_at": "2026-12-27T15:44:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/161201518216",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002258,
+      "runner_name": "GitHub Actions 1000002258",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 161201592318,
+      "run_id": 52132216470,
+      "workflow_name": "iOS v3 ui-targeted",
+      "head_branch": "fix/m811",
+      "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/52132216470",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVckzQ88AAAAliF0X_g",
+      "head_sha": "d36fd8bd657eb765afebeab57ee0eefe1ca2003a",
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/161201592318",
+      "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52132216470/job/161201592318",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-27T15:44:27Z",
+      "started_at": "2026-12-27T15:44:30Z",
+      "completed_at": "2026-12-27T16:15:28Z",
+      "name": "ui-targeted（受影响子集）",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-27T15:44:32Z",
+          "completed_at": "2026-12-27T15:44:34Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-27T15:44:34Z",
+          "completed_at": "2026-12-27T15:44:38Z"
+        },
+        {
+          "name": "选模拟器并启动",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-27T15:44:38Z",
+          "completed_at": "2026-12-27T15:47:36Z"
+        },
+        {
+          "name": "缓存 DerivedData / SPM（只加速，不影响判据）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-27T15:47:37Z",
+          "completed_at": "2026-12-27T15:51:14Z"
+        },
+        {
+          "name": "编译（模拟器）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-27T15:51:14Z",
+          "completed_at": "2026-12-27T15:59:43Z"
+        },
+        {
+          "name": "UI 测试（受影响子集；环境失败自动重试一次）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-27T15:59:43Z",
+          "completed_at": "2026-12-27T16:14:25Z"
+        },
+        {
+          "name": "失败时附日志",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-27T16:14:25Z",
+          "completed_at": "2026-12-27T16:14:25Z"
+        },
+        {
+          "name": "Post 缓存 DerivedData / SPM（只加速，不影响判据）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-27T16:14:25Z",
+          "completed_at": "2026-12-27T16:14:29Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-27T16:14:29Z",
+          "completed_at": "2026-12-27T16:14:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-27T16:14:33Z",
+          "completed_at": "2026-12-27T16:15:26Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/161201592318",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000002259,
+      "runner_name": "GitHub Actions 1000002259",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

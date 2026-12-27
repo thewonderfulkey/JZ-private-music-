@@ -1,0 +1,564 @@
+{
+  "app" : {
+    "build" : "15",
+    "version" : "2.5.12"
+  },
+  "counts" : {
+    "downloadFailuresIncluded" : 0,
+    "downloadFailuresTotal" : 0,
+    "favoritesIncluded" : 11,
+    "favoritesTotal" : 11,
+    "logsIncluded" : 17,
+    "logsTotal" : 17,
+    "recentPlaysIncluded" : 50,
+    "recentPlaysTotal" : 50,
+    "truncated" : false
+  },
+  "device" : {
+    "modelIdentifier" : "iPhone15,4",
+    "modelName" : "iPhone",
+    "systemName" : "iOS",
+    "systemVersion" : "27.2.1"
+  },
+  "downloadFailures" : [
+
+  ],
+  "favorites" : [
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "喜欢你",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "喜欢你",
+      "trackID" : "kuwo_5245130"
+    },
+    {
+      "album" : "上古情歌 电视剧原声带",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "桃花诺",
+      "trackID" : "kuwo_39515638"
+    },
+    {
+      "album" : "Xposed",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "泡沫",
+      "trackID" : "kuwo_1245657"
+    },
+    {
+      "album" : "光年之外",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "光年之外",
+      "trackID" : "kuwo_15195332"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "多远都要在一起",
+      "trackID" : "kuwo_6307329"
+    },
+    {
+      "album" : "龙卷风",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "龙卷风",
+      "trackID" : "kuwo_5746578"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "再见",
+      "trackID" : "kuwo_6683124"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "来自天堂的魔鬼",
+      "trackID" : "kuwo_6691107"
+    },
+    {
+      "album" : "另一个童话",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "倒数",
+      "trackID" : "kuwo_51648461"
+    },
+    {
+      "album" : "T.I.M.E.",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "唯一",
+      "trackID" : "kuwo_321260769"
+    }
+  ],
+  "format" : "jz-diagnostics",
+  "generatedAt" : "2026-12-27T15:06:31Z",
+  "lastLaunch" : {
+    "cleanExit" : true,
+    "stage" : "ready"
+  },
+  "logs" : [
+    {
+      "at" : "2026-12-27T15:01:58Z",
+      "event" : "car.monitor:started",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:01:58Z",
+      "event" : "audio-session-route-observe:on",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:01:59Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:01:59Z",
+      "event" : "cover.leg:itunes",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:02:51Z",
+      "event" : "diagnostics.export:ok:13403",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:37Z",
+      "event" : "playback.resolve.start track=kuwo_138807 index=46 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:37Z",
+      "event" : "stream.offline kuwo_138807",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-27T15:05:37Z",
+      "event" : "playback.resolve.fail track=kuwo_138807 generation=2 reason=offline",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-27T15:05:37Z",
+      "event" : "playback.failure offline track=kuwo_138807 badSources=0 generation=2",
+      "level" : "warning"
+    },
+    {
+      "at" : "2026-12-27T15:05:37Z",
+      "event" : "lyrics.cache-expired kuwo_138807",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:55Z",
+      "event" : "playback.retry-on-network track=kuwo_138807",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:55Z",
+      "event" : "playback.resolve.start track=kuwo_138807 index=46 intent=userTap excluding=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:58Z",
+      "event" : "stream.resolved target=kuwo_138807 stage=platform backend=kuwo.xinghai source=kuwo_138807 sourceDuration=185 kbps=929 container=flac bytes=21487819",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:58Z",
+      "event" : "playback.resolve.ok track=kuwo_138807 generation=3 backend=kuwo.xinghai origin=network",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:58Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:58Z",
+      "event" : "playback.load.start track=kuwo_138807 generation=3 origin=network backend=kuwo.xinghai",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T15:05:59Z",
+      "event" : "audio.owner:acquire:music",
+      "level" : "info"
+    }
+  ],
+  "recentPlays" : [
+    {
+      "album" : "依然范特西",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "红模仿",
+      "trackID" : "kuwo_138807"
+    },
+    {
+      "album" : "依然范特西",
+      "artist" : "周杰伦/费玉清",
+      "platform" : "qq",
+      "title" : "千里之外",
+      "trackID" : "qq_003FRy0r0wyGHl"
+    },
+    {
+      "album" : "Jay",
+      "artist" : "周杰伦",
+      "platform" : "netease",
+      "title" : "星晴",
+      "trackID" : "netease_186149"
+    },
+    {
+      "album" : "峯．情无限演唱会Let's Get Wet Live",
+      "artist" : "林峯/王祖蓝",
+      "platform" : "netease",
+      "title" : "千里之外(Live)",
+      "trackID" : "netease_113157"
+    },
+    {
+      "album" : "",
+      "artist" : "龚玥",
+      "platform" : "kuwo",
+      "title" : "千里之外",
+      "trackID" : "kuwo_61283992"
+    },
+    {
+      "album" : "Jay Chou〜ピアノで聴く名曲集",
+      "artist" : "Piano Echoes",
+      "platform" : "netease",
+      "title" : "千里之外 (Piano Ver.)",
+      "trackID" : "netease_2066671168"
+    },
+    {
+      "album" : "唐宫奇案之青雾风鸣 影视原声带",
+      "artist" : "周深",
+      "platform" : "local",
+      "title" : "谜宫",
+      "trackID" : "local_周深 - 谜宫 2.flac"
+    },
+    {
+      "album" : "怪咖",
+      "artist" : "薛之谦",
+      "platform" : "netease",
+      "title" : "那是你离开了北京的生活",
+      "trackID" : "netease_571340283"
+    },
+    {
+      "album" : "丧失年轻，勿失年华",
+      "artist" : "30年前/50年后",
+      "platform" : "local",
+      "title" : "精卫",
+      "trackID" : "local_30年前_50年后 - 精卫.flac"
+    },
+    {
+      "album" : "新地球",
+      "artist" : "林俊杰",
+      "platform" : "kuwo",
+      "title" : "新地球",
+      "trackID" : "kuwo_197473417"
+    },
+    {
+      "album" : "",
+      "artist" : "周华健/谢霆锋/容祖儿/林俊杰/张明敏",
+      "platform" : "kuwo",
+      "title" : "明天会更好 (2008中央电视台爱的奉献抗震救灾募捐晚会现场)",
+      "trackID" : "kuwo_351583036"
+    },
+    {
+      "album" : "微风夕阳坠落的流星与你",
+      "artist" : "BlueLee",
+      "platform" : "netease",
+      "title" : "微風夕陽墜落的流星與你",
+      "trackID" : "netease_1962630172"
+    },
+    {
+      "album" : "依然范特西",
+      "artist" : "周杰伦",
+      "platform" : "netease",
+      "title" : "听妈妈的话",
+      "trackID" : "netease_185879"
+    },
+    {
+      "album" : "どうして (Acoustic Remix)",
+      "artist" : "RINZO/高瀬統也/野田愛実",
+      "platform" : "netease",
+      "title" : "どうして (Acoustic Remix)",
+      "trackID" : "netease_2028366902"
+    },
+    {
+      "album" : "Phoenix",
+      "artist" : "Alyssa Reid",
+      "platform" : "netease",
+      "title" : "Tomorrow",
+      "trackID" : "netease_37248903"
+    },
+    {
+      "album" : "6 Degrees",
+      "artist" : "Jennifer Lynn",
+      "platform" : "netease",
+      "title" : "Six Degrees to Go",
+      "trackID" : "netease_30039684"
+    },
+    {
+      "album" : "Old times you can't go back to",
+      "artist" : "从和文/陶江平",
+      "platform" : "netease",
+      "title" : "gone (纯音乐)",
+      "trackID" : "netease_1958210179"
+    },
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "Love Songs",
+      "artist" : "BombWayne/黄格雷",
+      "platform" : "netease",
+      "title" : "千里之外 ft. 黄格雷",
+      "trackID" : "netease_2635273441"
+    },
+    {
+      "album" : "千里之外 (R&B)",
+      "artist" : "Moon/大头针",
+      "platform" : "qq",
+      "title" : "千里之外 (R&B)",
+      "trackID" : "qq_0029AWbB1O4eMc"
+    },
+    {
+      "album" : "千里之外",
+      "artist" : "Innokids英之子乐队",
+      "platform" : "netease",
+      "title" : "千里之外",
+      "trackID" : "netease_3372292501"
+    },
+    {
+      "album" : "",
+      "artist" : "林俊杰",
+      "platform" : "kuwo",
+      "title" : "江南 (2011音乐万万岁现场)",
+      "trackID" : "kuwo_241011749"
+    },
+    {
+      "album" : "Summer Time",
+      "artist" : "朱彦安/夏野Natsuno",
+      "platform" : "netease",
+      "title" : "Summer Time（Japanese Version）",
+      "trackID" : "netease_1877205088"
+    },
+    {
+      "album" : "汪苏泷原创合集",
+      "artist" : "汪苏泷",
+      "platform" : "netease",
+      "title" : "三国杀",
+      "trackID" : "netease_26600470"
+    },
+    {
+      "album" : "Transformers: Revenge Of The Fallen The Album",
+      "artist" : "Linkin Park",
+      "platform" : "netease",
+      "title" : "New Divide",
+      "trackID" : "netease_5041904"
+    },
+    {
+      "album" : "Slow Motion",
+      "artist" : "Marshmello/Jonas Brothers",
+      "platform" : "netease",
+      "title" : "Slow Motion",
+      "trackID" : "netease_2666841202"
+    },
+    {
+      "album" : "好きだから。",
+      "artist" : "『ユイカ』/五鳥 蓮",
+      "platform" : "netease",
+      "title" : "好きだから。",
+      "trackID" : "netease_1889339132"
+    },
+    {
+      "album" : "Timber",
+      "artist" : "CDM Project",
+      "platform" : "netease",
+      "title" : "Timber",
+      "trackID" : "netease_1340890767"
+    },
+    {
+      "album" : "就是爱你",
+      "artist" : "阿莱",
+      "platform" : "netease",
+      "title" : "千里之外 (Live)",
+      "trackID" : "netease_2737768505"
+    },
+    {
+      "album" : "HIFI女声（叁）",
+      "artist" : "吕音",
+      "platform" : "netease",
+      "title" : "千里之外",
+      "trackID" : "netease_3447979084"
+    },
+    {
+      "album" : "",
+      "artist" : "费玉清/周杰伦",
+      "platform" : "kuwo",
+      "title" : "千里之外 (伴奏)",
+      "trackID" : "kuwo_365245202"
+    },
+    {
+      "album" : "",
+      "artist" : "周杰伦/费玉清",
+      "platform" : "qq",
+      "title" : "千里之外 (纯音乐)",
+      "trackID" : "qq_000mnbT30cxS3J"
+    },
+    {
+      "album" : "",
+      "artist" : "周杰伦/费玉清/许美静",
+      "platform" : "kuwo",
+      "title" : "千里之外 (倾城)",
+      "trackID" : "kuwo_388380580"
+    },
+    {
+      "album" : "厉害了！我的歌 第9期",
+      "artist" : "金志文/白雪",
+      "platform" : "qq",
+      "title" : "千里之外 (Live)",
+      "trackID" : "qq_002CkAtu39UgFr"
+    },
+    {
+      "album" : "厉害了！我的歌 第9期",
+      "artist" : "金志文/白雪",
+      "platform" : "kuwo",
+      "title" : "千里之外 (伴奏)",
+      "trackID" : "kuwo_23175484"
+    },
+    {
+      "album" : "回想曲 青青校树 (Remastered)",
+      "artist" : "费玉清",
+      "platform" : "netease",
+      "title" : "千里之外 (Remastered)",
+      "trackID" : "netease_1330978539"
+    },
+    {
+      "album" : "我们的歌 贺岁金曲歌会 上",
+      "artist" : "费玉清/阿云嘎",
+      "platform" : "qq",
+      "title" : "千里之外 (Live)",
+      "trackID" : "qq_002QIr8Y29U5x0"
+    },
+    {
+      "album" : "周杰伦",
+      "artist" : "昕一",
+      "platform" : "kugou",
+      "title" : "千里之外",
+      "trackID" : "kugou_a97df816442faf0d000620d1ba00f20d"
+    },
+    {
+      "album" : "上古情歌 电视剧原声带",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "桃花诺",
+      "trackID" : "kuwo_39515638"
+    },
+    {
+      "album" : "Xposed",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "泡沫",
+      "trackID" : "kuwo_1245657"
+    },
+    {
+      "album" : "镇魂街之热血再燃 网剧OST原声专辑",
+      "artist" : "王艺瑾\\/王嘉诚",
+      "platform" : "kuwo",
+      "title" : "等我-《镇魂街之热血再燃》网剧插曲",
+      "trackID" : "kuwo_416703184"
+    },
+    {
+      "album" : "飞云之下",
+      "artist" : "韩红/林俊杰",
+      "platform" : "local",
+      "title" : "飞云之下",
+      "trackID" : "local_韩红_林俊杰 - 飞云之下.flac"
+    },
+    {
+      "album" : "Watch me!",
+      "artist" : "YOASOBI (ヨアソビ)",
+      "platform" : "local",
+      "title" : "Watch me!",
+      "trackID" : "local_YOASOBI (ヨアソビ) - Watch me!.flac"
+    },
+    {
+      "album" : "あなたのことが好きだなんて言えないんです。 (feat. 杏沙子) (爱你在心口难开。 (feat. 杏沙子))",
+      "artist" : "杏沙子",
+      "platform" : "local",
+      "title" : "あなたのことが好きだなんて言えないんです (feat. 杏沙子)",
+      "trackID" : "local_杏沙子 - あなたのことが好きだなんて言えないんです (feat. 杏沙子).flac"
+    },
+    {
+      "album" : "流光记",
+      "artist" : "银临",
+      "platform" : "local",
+      "title" : "流光记",
+      "trackID" : "local_银临 - 流光记 2.flac"
+    },
+    {
+      "album" : "シグナル",
+      "artist" : "Beverly",
+      "platform" : "local",
+      "title" : "シグナル (English Ver.)",
+      "trackID" : "local_Beverly - シグナル (English Ver.).flac"
+    },
+    {
+      "album" : "编号89757",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "木乃伊",
+      "trackID" : "local_林俊杰 - 木乃伊 2.flac"
+    },
+    {
+      "album" : "",
+      "artist" : "周杰伦\\/成龙",
+      "platform" : "kuwo",
+      "title" : "千里之外 (2023嘉年华世界巡回演唱会天津站)",
+      "trackID" : "kuwo_388762489"
+    },
+    {
+      "album" : "依然范特西",
+      "artist" : "周婕纶/SFEEL",
+      "platform" : "kugou",
+      "title" : "千里之外",
+      "trackID" : "kugou_33d6e13ae7e5fad5492dc7cd9f43a131"
+    },
+    {
+      "album" : "千里之外",
+      "artist" : "蒋知意",
+      "platform" : "netease",
+      "title" : "千里之外",
+      "trackID" : "netease_1412167968"
+    }
+  ],
+  "schemaVersion" : 1,
+  "settings" : {
+    "appearance" : "system",
+    "backgroundDownload" : true,
+    "carAutoPlay" : true,
+    "heartbeatOldShare" : 0.35000000000000003,
+    "iCloudBackup" : false,
+    "lyricFont" : "system",
+    "lyricsCacheLimit" : 200,
+    "playMode" : "shuffle",
+    "playbackCacheLimit" : 50,
+    "recognizeSeconds" : 12,
+    "wifiOnlyDownload" : true
+  }
+}

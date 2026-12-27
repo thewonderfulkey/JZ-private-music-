@@ -1,0 +1,107 @@
+{
+ "startedAt": 1798387735.7660127,
+ "artist": "1062",
+ "clearedCache": [
+  "artist-1062-p10.json",
+  "artist-1062-p11.json",
+  "artist-1062-p12.json",
+  "artist-1062-p13.json",
+  "artist-1062-p14.json",
+  "artist-1062-p15.json",
+  "artist-1062-p16.json",
+  "artist-1062-p17.json",
+  "artist-1062-p2.json",
+  "artist-1062-p3.json",
+  "artist-1062-p4.json",
+  "artist-1062-p5.json",
+  "artist-1062-p6.json",
+  "artist-1062-p7.json",
+  "artist-1062-p8.json",
+  "artist-1062-p9.json"
+ ],
+ "method": "清掉 p2+ 当页缓存后进林俊杰页；每页加载后滚动到按钮落定再点",
+ "pages": [
+  {
+   "page": 2,
+   "tapAt": 1798387740.909662,
+   "loadedAt": 1798387741.182081,
+   "loadSec": 0.2724189758300781,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 3,
+   "tapAt": 1798387747.004736,
+   "loadedAt": 1798387747.3153963,
+   "loadSec": 0.31066036224365234,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 4,
+   "tapAt": 1798387753.0671282,
+   "loadedAt": 1798387753.2550828,
+   "loadSec": 0.18795466423034668,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 5,
+   "tapAt": 1798387759.0325553,
+   "loadedAt": 1798387759.2615695,
+   "loadSec": 0.22901415824890137,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 6,
+   "tapAt": 1798387761.1959162,
+   "loadedAt": 1798387761.4444044,
+   "loadSec": 0.248488187789917,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 7,
+   "tapAt": 1798387767.3469238,
+   "loadedAt": 1798387767.5263186,
+   "loadSec": 0.17939472198486328,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 8,
+   "tapAt": 1798387773.3124425,
+   "loadedAt": 1798387773.5578933,
+   "loadSec": 0.24545073509216309,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 9,
+   "tapAt": 1798387776.5196416,
+   "loadedAt": 1798387776.7282574,
+   "loadSec": 0.20861577987670898,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 10,
+   "tapAt": 1798387782.442442,
+   "loadedAt": 1798387782.661181,
+   "loadSec": 0.21873903274536133,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  },
+  {
+   "page": 11,
+   "tapAt": 1798387788.526872,
+   "loadedAt": 1798387788.7802012,
+   "loadSec": 0.2533292770385742,
+   "buttonY": 0.7642801251956182,
+   "found": true
+  }
+ ],
+ "endedAt": 1798387794.7017946,
+ "ok": true
+}

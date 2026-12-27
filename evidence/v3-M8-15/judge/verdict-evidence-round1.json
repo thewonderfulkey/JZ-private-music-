@@ -1,0 +1,7 @@
+{
+  "verdict": "PASS",
+  "must_fix": [],
+  "at": "2026-12-27T21:30:00+08:00",
+  "round": 1,
+  "note": "对 2026-12-27 15:26 生成的 manifest（head 9d277a5e，criteria 17/17 非裁判项 OK）盲审通过；0 MUST_FIX"
+}

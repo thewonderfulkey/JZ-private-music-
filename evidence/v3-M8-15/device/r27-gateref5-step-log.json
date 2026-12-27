@@ -1,0 +1,18 @@
+{
+ "startedAt": 1798385230.5707328,
+ "mtimeBefore": "1798385163.206579",
+ "pull1": {
+  "start": 1798385231.9330971,
+  "release": 1798385232.598626,
+  "mtimChanged": 1798385232.6014733,
+  "releaseToMtime": 0.002847433090209961
+ },
+ "pull2": {
+  "start": 1798385232.9636571,
+  "release": 1798385233.6304498,
+  "mtimChanged": null,
+  "releaseToMtime": null
+ },
+ "startGap": 1.03056001663208,
+ "endedAt": 1798385240.4511514
+}

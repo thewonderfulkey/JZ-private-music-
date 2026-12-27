@@ -1,0 +1,17 @@
+{
+ "startedAt": 1798385369.5119555,
+ "eason": {
+  "tapAt": 1798385369.8361628,
+  "loadedAt": 1798385370.2236488,
+  "loadSec": 0.38748598098754883
+ },
+ "backAt": 1798385370.4257429,
+ "jay": {
+  "tapAt": 1798385370.9081976,
+  "loadedAt": null,
+  "loadSec": null
+ },
+ "tapGapSec": 1.0720348358154297,
+ "loadGapSec": null,
+ "endedAt": 1798385376.8991551
+}

@@ -1,0 +1,11 @@
+Documents/Download/Music: 680 entries
+Documents/Download_backup: 690 entries
+tmp/com.jz.musichelper-Inbox: 0 entries
+Documents/Inbox: ERR AfcFileNotFoundError: Opcode: READ_DIR failed with status: 8 for file: Documents/Inbox (AFC status OBJECT_NOT_FOUND).
+Documents/Data: 26 entries
+Downloads.json bytes: 2391001
+Downloads.json payload type: list
+Downloads.json records: 680
+Downloads.json statuses: {'completed': 680}
+import.log bytes: 632733 lines: 5450
+diagnostics exports: ['diagnostics-2026-12-27T04-53-33Z.json']

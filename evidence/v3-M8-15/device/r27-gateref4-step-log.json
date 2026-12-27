@@ -1,0 +1,17 @@
+{
+ "startedAt": 1798385161.1549659,
+ "mtimeBefore": "1798385079.895706",
+ "refresh1": {
+  "releaseAt": 1798385163.1837215,
+  "loadedAt": 1798385163.2317855,
+  "loadSec": 0.04806399345397949
+ },
+ "refresh2": {
+  "releaseAt": 1798385163.8979506,
+  "loadedAt": null,
+  "loadSec": null
+ },
+ "releaseGapSec": 0.7142291069030762,
+ "loadGapSec": null,
+ "endedAt": 1798385170.80954
+}

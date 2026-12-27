@@ -1,0 +1,17 @@
+{
+ "startedAt": 1798385079.381814,
+ "mtimeBefore": "2026-12-27 23:24:06.507980",
+ "refresh1": {
+  "releaseAt": 1798385079.9085214,
+  "loadedAt": 1798385079.9353106,
+  "loadSec": 0.026789188385009766
+ },
+ "refresh2": {
+  "releaseAt": 1798385080.4188519,
+  "loadedAt": null,
+  "loadSec": null
+ },
+ "releaseGapSec": 0.5103304386138916,
+ "loadGapSec": null,
+ "endedAt": 1798385089.239129
+}

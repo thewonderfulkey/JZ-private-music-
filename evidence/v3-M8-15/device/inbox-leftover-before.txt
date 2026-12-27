@@ -1,0 +1,25 @@
+# 受控复现 T43 根因：在选择器 tmp/<bundle>-Inbox 预置同名占位副本（只用于让系统 asCopy 再次选择同名文件时出现同名冲突）
+# backup entries: 690 (audio 688)
+# existing inbox entries before fixture: 0
+# fixture placed: 20 placeholder files (same names as Download_backup entries)
+# inbox entries after fixture: 20
+12월의 기적 (Miracles In December)-EXO.flac	89
+24kGoldn-Justin Bieber-J Balvin-iann dior - Mood.mp3	76
+40mP miri-レイラ.flac	48
+6.5-EXO.flac	36
+A2O LITE_A2O - NEON [QQ_妖狐酷我].flac	66
+Adam Lambert - Aftermath.flac	53
+Adam Lambert - Chandelier.flac	54
+Adam Lambert - Evil In The Night.flac	61
+Adam Lambert - No Boundaries.flac	57
+Adam Lambert - Outlaws of Love.flac	59
+Adam Lambert - Runnin'.flac	51
+Adam Lambert - Shame.flac	49
+Adam Lambert - Whataya Want from Me.flac	64
+Ado - 風のゆくえ.flac	50
+Ailee - HEAVEN.flac	43
+Aimer - Brave Shine.flac	48
+Aimer - LAST STARDUST.flac	50
+Aimer - My Sweetest One.flac	52
+Aimer - Ref#rain.flac	45
+Aimer - カタオモイ.flac	52

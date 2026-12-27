@@ -83,3 +83,11 @@
   - present 前清空选择器 Inbox：`LocalLibraryPolicies.Import.clearPickerInboxes(temporaryURL:documentsURL:)` 只删 `tmp/*-Inbox/` 与 `Documents/Inbox/` 里的临时副本（源文件不动），`import.log` 记 `picker.inbox-cleanup removed=N`。
 - 防再犯：G36 R15/T43 禁 `waitForTransientOverlaysToDismiss` / `windowLevel > .normal` / `pickerOverlayDismissTimeout` 与下载页 `Menu {`；正向锚点 `clearPickerInboxes` / `picker.inbox-cleanup` / `DownloadMoreMenu`；单测 `PickerInboxCleanupTests`。
 - 检索提示：「导入点不动 / 选择器不回调 / 全选备份导入失败 / 弹出空白 sheet / 点导入有延迟」→ 看本小节。
+
+## 追加（2026-12-27 · 选择器 present 确认：不能用 1s 看门狗或同步 presentingViewController 判“没挂上”）
+
+- 现象：T43 去掉 1.5s 退场等待（r24）真机 0.6s 弹出；CI UI targeted #44 在慢模拟器上两条导入用例失败（点空态 CTA / 菜单导入后 90s 选择器未出现），而 r22 通过。
+- 根因：r24 present 后的 1s `presentingViewController == nil` 看门狗在慢模拟器上过早判失败（结果页抢先出现，选择器没能留在界面）；r25 试图“同步/下一主队列轮次确认挂上，被忽略就下一帧重试”，真机把 12 次重试跑在同一主队列轮次里全部误判（`picker.retry ignored-present ×12` → `failed not-presented`）——presentingViewController 的建立可能晚于调用瞬间/多个主队列轮次，不能用它过早判失败或重放 present（r20 教训）。
+- 有效修法（9d277a5e，r26）：present 只调用一次（零等待、不重放）；`TimeBudget.pickerPresentConfirmTimeout = 5s` 看门狗只在“始终没挂上”时兜底（挂上即结束）；5s 仍没挂上才有限重试一次；被其它 modal 占用 50ms×3 有限重试；`topViewController` 取 key/normal 层可见窗口兜底。G36 T43 反锚定不变。
+- 验证：真机 r26 14:42:55 安装，点击后 t1 11.905 / t2 12.309 / t3 13.085 选择器完全展开；选 1 首 `picker.callback 1` + `import.done imported=0 dup=1`；UI targeted #46（DownloadsUITests 11 条）通过；CI verify-fast #50、IPA #26。
+- 检索提示：「选择器不弹 / UI 里 import 用例失败 / present 被忽略 / 看门狗 not-presented」→ 看本小节；不要用 1s 过期判挂上，不要重放 present。

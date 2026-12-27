@@ -1,0 +1,25 @@
+{
+ "startedAt": 1798384410.6433663,
+ "artist": "1062",
+ "firstPage": 21,
+ "method": "2 swipes + stop-tap + press-tap at fixed settled y",
+ "pages": [
+  {
+   "page": 21,
+   "tap1At": 1798384411.2146473,
+   "tap2At": 1798384411.3704073,
+   "loadedAt": 1798384411.5291655,
+   "loadSecFromTap1": 0.3145182132720947,
+   "loadSecFromTap2": 0.15875816345214844
+  },
+  {
+   "page": 22,
+   "tap1At": 1798384412.4919143,
+   "tap2At": 1798384412.649676,
+   "loadedAt": null,
+   "loadSecFromTap1": null,
+   "loadSecFromTap2": null
+  }
+ ],
+ "endedAt": 1798384423.9865391
+}

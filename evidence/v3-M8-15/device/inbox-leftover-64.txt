@@ -1,0 +1,68 @@
+# T43 受控复验：r26 从 Download_backup 全选 690 后系统已复制到 Inbox 的残留（复制卡在 64 项，未回调；用户下滑取消选择器）
+# state captured before re-present (2026-12-27T21:45+08:00)
+# inbox entries: 64
+Adam Lambert - Evil In The Night.flac	30500190
+Ailee - HEAVEN.flac	27812501
+Alistair Griffin Brian Howes - Chemistry.flac	24368166
+BESTie (베스티) - 연애의 조건 (恋爱的条件) (LOVE OPTIONS) [QQ_妖狐酷我].flac	26285241
+Baby, Don't Cry (인어의 눈물)-EXO.flac	28280818
+Everytime-CHEN.flac	23152499
+Fefe Dobson - Stuttering.flac	24417528
+G.E.M. 邓紫棋 - 泡沫.flac	26288200
+G.E.M.邓紫棋 - 自由的你 [网易_妖狐酷我].flac	67756204
+HENRY刘宪华&圭贤&태민 - Trap.flac	29224067
+Justin Bieber&Ludacris&Usher&Snoop Dogg - Peaches.flac	26007391
+Luis Fonsi&Daddy Yankee&Justin Bieber - Despacito.flac	29748389
+Max李玄-关于思念.flac	9864712
+Parmalee - Take My Name.flac	61973478
+SawanoHiroyuki[nZk] Tielle R!N#Gemie - gravityWall.flac	30260178
+Sia - I'm In Here.flac	25467377
+Taylor Swift - Last Christmas.flac	27708220
+Versutus - fuzzy wuzzy ＋3.flac	50843060
+YOASOBI - アンコール (安可).flac	55245245
+YOASOBI - 怪物.flac	26151900
+copy-manifest.json	138939
+에일리 (AILEE) - 보여줄게.flac	28438878
+【AI 周杰伦】《那天下雨了》+5Key 升调版 - Converted with FlexClip.mp3	3621385
+【SUNO V5】在加纳共和国离婚-黑人福音Soul版 - Converted with FlexClip.mp3	4109054
+ヨルシカ - 老人と海 [网易_妖狐酷我].flac	53382931
+叶炫清 - 九张机.flac	52970676
+司南 - 春三月.flac	24877745
+司南 - 絮咏歌.flac	34460160
+周传雄 - 寂寞沙洲冷.flac	32349754
+周杰伦 - 三年二班.flac	31291258
+周杰伦 - 听妈妈的话.flac	31589304
+周杰伦 - 园游会.flac	29390646
+周杰伦 - 彩虹.flac	27500724
+周杰伦 - 断了的弦.flac	33045834
+周杰伦 - 米兰的小铁匠.flac	25304254
+周杰伦 - 霍元甲.flac	34082043
+周深 - 璀璨冒险人.flac	29059819
+周深 - 若梦.flac	24424976
+国王与乞丐-华晨宇 & 杨宗纬-wy_32835565.flac	28436909
+平凡的一天-毛不易-wy_569214247.flac	28859236
+张杰 - 少年中国说.flac	44637150
+张杰 - 最美的太阳.flac	59141346
+徐佳莹 - 身骑白马.flac	34148373
+徐良 小凌 - 坏女孩.flac	88969849
+林俊杰 - 一眼万年.flac	30175145
+林俊杰 - 背对背拥抱.flac	27073522
+林俊杰 - 茉莉雨.flac	27855444
+林俊杰 - 黑夜问白天.flac	30451174
+毛不易 - 不染.flac	36977025
+江越 - 第一次爱的人(男声R&B).flac	59904139
+泽野弘之 - shØut.flac	34773250
+澤野弘之 Benjamin mpi - SHADOWBORN.flac	73055692
+王铮亮 - 不凡2024 [QQ_妖狐酷我].flac	54388818
+米津玄師 - 地球儀 Spinning Globe.flac	54095028
+胡彦斌 - 你要的全拿走.flac	118706886
+薛之谦 - 天后.flac	56589231
+薛之谦 - 野心.flac	26813062
+薛之谦 - 高尚.flac	32205450
+陈默之 - 江离说.flac	51039378
+霍尊 - 天行九歌.flac	80750869
+高瀬統也 - 愛℃.flac	51722180
+黄霄雲 - 带我去很远地方.flac	28893776
+黄霄雲 - 说谎动物.flac	57452137
+黑屋乐队 - 习惯.flac	51807142
+# total bytes: 2420315955

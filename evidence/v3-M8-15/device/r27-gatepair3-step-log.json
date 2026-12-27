@@ -1,0 +1,54 @@
+{
+ "startedAt": 1798386496.063096,
+ "attempts": [
+  {
+   "attempt": 1,
+   "backDelay": 0.45,
+   "popWait": 0.45,
+   "backX": 0.1,
+   "easonTapAt": 1798386501.099384,
+   "easonLoadedAt": 1798386501.4324543,
+   "easonLoadSec": 0.3330702781677246,
+   "backTapAt": 1798386501.8868594,
+   "jayTapAt": 1798386502.4034023,
+   "jayTapGapSec": 1.304018259048462,
+   "easonLoadedToJayTapSec": 0.9709479808807373,
+   "jayLoadedAt": null,
+   "jayLoadSec": null,
+   "jayLoadedSinceEasonTapSec": null
+  },
+  {
+   "attempt": 2,
+   "backDelay": 0.55,
+   "popWait": 0.45,
+   "backX": 0.1,
+   "easonTapAt": 1798386512.4317448,
+   "easonLoadedAt": 1798386512.770033,
+   "easonLoadSec": 0.3382880687713623,
+   "backTapAt": 1798386513.3268902,
+   "jayTapAt": 1798386513.8429556,
+   "jayTapGapSec": 1.4112107753753662,
+   "easonLoadedToJayTapSec": 1.072922706604004,
+   "jayLoadedAt": null,
+   "jayLoadSec": null,
+   "jayLoadedSinceEasonTapSec": null
+  },
+  {
+   "attempt": 3,
+   "backDelay": 0.45,
+   "popWait": 0.55,
+   "backX": 0.1,
+   "easonTapAt": 1798386524.0099277,
+   "easonLoadedAt": 1798386524.37887,
+   "easonLoadSec": 0.3689422607421875,
+   "backTapAt": 1798386524.8305435,
+   "jayTapAt": 1798386525.4552376,
+   "jayTapGapSec": 1.4453098773956299,
+   "easonLoadedToJayTapSec": 1.0763676166534424,
+   "jayLoadedAt": 1798386526.2951045,
+   "jayLoadSec": 0.8398668766021729,
+   "jayLoadedSinceEasonTapSec": 2.2851767539978027
+  }
+ ],
+ "endedAt": 1798386526.8429067
+}

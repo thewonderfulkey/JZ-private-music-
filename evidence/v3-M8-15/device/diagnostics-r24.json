@@ -1,0 +1,1479 @@
+{
+  "app" : {
+    "build" : "15",
+    "version" : "2.5.12"
+  },
+  "counts" : {
+    "downloadFailuresIncluded" : 0,
+    "downloadFailuresTotal" : 0,
+    "favoritesIncluded" : 11,
+    "favoritesTotal" : 11,
+    "logsIncluded" : 200,
+    "logsTotal" : 200,
+    "recentPlaysIncluded" : 50,
+    "recentPlaysTotal" : 50,
+    "truncated" : false
+  },
+  "device" : {
+    "modelIdentifier" : "iPhone15,4",
+    "modelName" : "iPhone",
+    "systemName" : "iOS",
+    "systemVersion" : "27.2.1"
+  },
+  "downloadFailures" : [
+
+  ],
+  "favorites" : [
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "喜欢你",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "喜欢你",
+      "trackID" : "kuwo_5245130"
+    },
+    {
+      "album" : "上古情歌 电视剧原声带",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "桃花诺",
+      "trackID" : "kuwo_39515638"
+    },
+    {
+      "album" : "Xposed",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "泡沫",
+      "trackID" : "kuwo_1245657"
+    },
+    {
+      "album" : "光年之外",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "光年之外",
+      "trackID" : "kuwo_15195332"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "多远都要在一起",
+      "trackID" : "kuwo_6307329"
+    },
+    {
+      "album" : "龙卷风",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "龙卷风",
+      "trackID" : "kuwo_5746578"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "再见",
+      "trackID" : "kuwo_6683124"
+    },
+    {
+      "album" : "新的心跳",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "来自天堂的魔鬼",
+      "trackID" : "kuwo_6691107"
+    },
+    {
+      "album" : "另一个童话",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "倒数",
+      "trackID" : "kuwo_51648461"
+    },
+    {
+      "album" : "T.I.M.E.",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "唯一",
+      "trackID" : "kuwo_321260769"
+    }
+  ],
+  "format" : "jz-diagnostics",
+  "generatedAt" : "2026-12-27T04:53:33Z",
+  "lastLaunch" : {
+    "cleanExit" : false,
+    "stage" : "ready"
+  },
+  "logs" : [
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周深 - 万里.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周深 - 万里.flac 43357387 -> EC7A6FD4-2288-4E40-9B5A-40479C4DBDC7-周深 - 万里.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Culture Code - Pretend You're Mine.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Culture Code - Pretend You're Mine.flac 85062786 -> 57ABD18D-7BFF-46AB-81F4-727DD642B7C2-Culture Code - Pretend You're Mine.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac 25188720 -> F15DEBD1-6E55-4865-AFF9-B5CF9ACA5D79-All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Kelly Clarkson - Catch My Breath.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Kelly Clarkson - Catch My Breath.flac 101914669 -> BB15CD15-1D73-4507-9F48-E7593F899E85-Kelly Clarkson - Catch My Breath.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup G.E.M. 邓紫棋 - 桃花诺.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok G.E.M. 邓紫棋 - 桃花诺.flac 22613014 -> 97011CD4-AEB0-48AF-9E7C-102826F783A8-G.E.M. 邓紫棋 - 桃花诺.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Psycho-Red Velvet-wy_1411586102.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Psycho-Red Velvet-wy_1411586102.flac 28227836 -> FFFD34A9-42F9-4CDC-AA92-7880C81EDE5B-Psycho-Red Velvet-wy_1411586102.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Taylor Swift - Red.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Taylor Swift - Red.flac 27379510 -> 82D4FA59-03F6-4F10-8FAF-509C95A29351-Taylor Swift - Red.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup YOASOBI - ハルカ (遥).flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok YOASOBI - ハルカ (遥).flac 50906953 -> 378C39B3-CA4C-4BFA-8776-45DA474A06E3-YOASOBI - ハルカ (遥).flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 黑屋乐队 - 总有人留在过去.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 黑屋乐队 - 总有人留在过去.flac 54874759 -> F057A2A7-73A9-4523-AFAD-B38126E94DFE-黑屋乐队 - 总有人留在过去.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 陈默之 - 一首甜甜的流行歌.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 陈默之 - 一首甜甜的流行歌.flac 71791335 -> F80FD232-7CCE-47F8-8369-D95BC76D16C2-陈默之 - 一首甜甜的流行歌.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 黄霄雲 - 四季与你.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 黄霄雲 - 四季与你.flac 28132576 -> A6B3169B-6C88-4615-9650-BB726C39CDBB-黄霄雲 - 四季与你.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 林俊杰 - 不潮不用花钱.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 林俊杰 - 不潮不用花钱.flac 28257016 -> BF50CB83-4237-408F-9670-6691BECF452A-林俊杰 - 不潮不用花钱.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 林俊杰 - 愿与愁.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 林俊杰 - 愿与愁.flac 45596327 -> EA640D88-6C65-4CA9-8928-7293B22565A2-林俊杰 - 愿与愁.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 七分可可 - 快乐的扑满 2026.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 七分可可 - 快乐的扑满 2026.flac 38443775 -> 1B095D6D-9605-451A-8D36-75EA56252AE0-七分可可 - 快乐的扑满 2026.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 魏爱梓欣-锁 (R&B女声版).flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 魏爱梓欣-锁 (R&B女声版).flac 9371657 -> 1099F243-07B3-40FF-B4B7-C586524294D6-魏爱梓欣-锁 (R&B女声版).flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 薛之谦 - 怪咖.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 薛之谦 - 怪咖.flac 25645998 -> E6160ABC-2A8F-4889-B0FD-DECA98968948-薛之谦 - 怪咖.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 一棵小葱、张曦匀 - 壁上观 [酷狗_妖狐酷我].flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 一棵小葱、张曦匀 - 壁上观 [酷狗_妖狐酷我].flac 35342205 -> BDCF7960-EB38-431D-B95D-5E7CCE4E8B4F-一棵小葱、张曦匀 - 壁上观 [酷狗_妖狐酷我].flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 超人不会飞.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 超人不会飞.flac 33145638 -> 3F19CAB7-DEAD-431A-9530-3B6D2F95E89A-周杰伦 - 超人不会飞.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 张杰 - 他不懂.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 张杰 - 他不懂.flac 45487537 -> DA864B5E-CA26-4B0D-A99A-7A274F919CA9-张杰 - 他不懂.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 自导自演.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 自导自演.flac 29726100 -> 86ED8FBC-B1F0-4635-A1DB-4BA7E848E8D4-周杰伦 - 自导自演.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 明明就.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 明明就.flac 27695879 -> 467CB367-A0B0-4EA1-8E8C-5ED2B809A641-周杰伦 - 明明就.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Backstreet Boys - As Long As You Love Me.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Backstreet Boys - As Long As You Love Me.flac 26724644 -> D9E67DFC-44E2-489E-B400-B1C4638689A0-Backstreet Boys - As Long As You Love Me.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Adam Lambert - No Boundaries.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Adam Lambert - No Boundaries.flac 29789957 -> 29C5E0E9-0789-486E-9BD7-7FA7075200A1-Adam Lambert - No Boundaries.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup F.I.R.飞儿乐团 - 你的微笑.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok F.I.R.飞儿乐团 - 你的微笑.flac 33869065 -> C8292EB3-2F95-4E2D-9175-FD2C0269BCB5-F.I.R.飞儿乐团 - 你的微笑.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup MACO - 朝もお昼も夢の中も.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok MACO - 朝もお昼も夢の中も.flac 123342863 -> 0A2AE025-F239-48B5-B67B-E86B59844B83-MACO - 朝もお昼も夢の中も.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Gabry Ponte - Easy On My Heart.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Gabry Ponte - Easy On My Heart.flac 22728478 -> 54458FD1-CA4D-4E20-B406-5504CFD17085-Gabry Ponte - Easy On My Heart.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Sean Kingston Justin Bieber - Eenie Meenie (Album Version).flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Sean Kingston Justin Bieber - Eenie Meenie (Album Version).flac 24565739 -> B9113E5F-7BCD-4D03-B7A0-B877DE62EA97-Sean Kingston Justin Bieber - Eenie Meenie (Album Version).flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 첫 눈-EXO.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 첫 눈-EXO.flac 27346616 -> FF33C660-AA32-46B6-AE30-F1F623B9E368-첫 눈-EXO.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Versutus - see you tomorrow.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Versutus - see you tomorrow.flac 76273514 -> 9718C228-3B49-4D3C-8256-2E62CA292213-Versutus - see you tomorrow.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3 ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3 4878249 -> D53668DF-3C8D-46AF-8CC9-8DA433904845-【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 高瀬統也 - Don't stop me lyrics.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 高瀬統也 - Don't stop me lyrics.flac 40904630 -> E7887C9D-C0F7-40BE-B79E-EE061AD203DF-高瀬統也 - Don't stop me lyrics.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 胡彦斌 - 月光.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 胡彦斌 - 月光.flac 108162754 -> D7341D12-D169-4C7B-BE05-643886EA8029-胡彦斌 - 月光.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 幾田りら - 恋風.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 幾田りら - 恋風.flac 39684872 -> C952DFC5-D554-47EB-8CBA-E1269645A58C-幾田りら - 恋風.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 林俊杰 - 江南.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 林俊杰 - 江南.flac 31406229 -> 4F30EB69-1A74-4EF9-86C2-FDC835F435F8-林俊杰 - 江南.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 司南 - 到此一游.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 司南 - 到此一游.flac 44969101 -> 689AAEF5-CBC6-4C31-8FF3-A3138C64AE54-司南 - 到此一游.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 毛不易 - 牧马城市.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 毛不易 - 牧马城市.flac 28518944 -> DBE5628E-437D-4290-96B7-D39522CF1B3F-毛不易 - 牧马城市.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 徐佳莹 - 失落沙洲.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 徐佳莹 - 失落沙洲.flac 31934708 -> 4E4748E0-45D2-43AA-B119-6ADDE701C949-徐佳莹 - 失落沙洲.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 薛之谦 - 天外来物.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 薛之谦 - 天外来物.flac 27263320 -> 1F7DCCA2-73B5-443E-85B8-E7941997748D-薛之谦 - 天外来物.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 张小只ya - 小模样.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 张小只ya - 小模样.flac 38595037 -> 0F34069C-3AF3-4112-8F92-7D1EA45A2EE5-张小只ya - 小模样.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 泽野弘之 - βios.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 泽野弘之 - βios.flac 36663821 -> 6ADA2232-1F58-43FE-A547-FC2891AB2998-泽野弘之 - βios.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 黑色毛衣.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 黑色毛衣.flac 28353218 -> BC64EAAC-8C92-4B11-9626-6C94C83B1769-周杰伦 - 黑色毛衣.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 她的睫毛.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 她的睫毛.flac 27602725 -> EA255C2D-41AD-4C07-B3E0-ECF2A6337274-周杰伦 - 她的睫毛.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周深 - 借过一下.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周深 - 借过一下.flac 33070864 -> 65518960-FBBE-4B7F-877D-62C740A9D249-周深 - 借过一下.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Aimer - My Sweetest One.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Aimer - My Sweetest One.flac 35008727 -> E11E0508-0DEC-467E-BC48-A123CA44664B-Aimer - My Sweetest One.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Capper 罗言RollFlash - 雪 Distance.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Capper 罗言RollFlash - 雪 Distance.flac 18288510 -> 45A85178-270A-463E-85CB-EDD4D5221D9C-Capper 罗言RollFlash - 雪 Distance.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup G.E.M. 邓紫棋 - 红蔷薇白玫瑰.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok G.E.M. 邓紫棋 - 红蔷薇白玫瑰.flac 29382353 -> 3F047588-980B-46C6-8666-DD1BAB88E57D-G.E.M. 邓紫棋 - 红蔷薇白玫瑰.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup OneRepublic - Apologize.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok OneRepublic - Apologize.flac 21313011 -> BE85DB98-0028-4D8F-8526-E10CC3186F2D-OneRepublic - Apologize.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Justin Bieber - Love Me.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Justin Bieber - Love Me.flac 26523429 -> D32E0C0E-4827-4A0E-B428-BB8FC6EDFB82-Justin Bieber - Love Me.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup T-ara - Falling U.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok T-ara - Falling U.flac 27803386 -> 7F0DDEEB-927B-4F48-A71A-A01C623941A9-T-ara - Falling U.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup YOASOBI - 勇者.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok YOASOBI - 勇者.flac 44863626 -> C40301FF-7E05-458A-8325-CBD8991C93D7-YOASOBI - 勇者.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 艾欧查克 - 真夜中に歌う子(夜里独唱的孩子).flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 艾欧查克 - 真夜中に歌う子(夜里独唱的孩子).flac 73244750 -> 7C70D245-1E56-4C4E-AB30-AB78F6F337B9-艾欧查克 - 真夜中に歌う子(夜里独唱的孩子).flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 黑屋乐队 - 你大可不必假装快乐.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 黑屋乐队 - 你大可不必假装快乐.flac 29285043 -> 605AF95B-357A-4465-902C-B2529A6EA815-黑屋乐队 - 你大可不必假装快乐.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 黄霄雲 - 盲选.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 黄霄雲 - 盲选.flac 59710796 -> D88F3E3A-1CD5-4459-900B-71D4A922B465-黄霄雲 - 盲选.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 梨冻紧 Wiz_H张子豪 - 罗生门(Follow).flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 梨冻紧 Wiz_H张子豪 - 罗生门(Follow).flac 51688212 -> 115C8C95-CB51-4A1C-9553-C16F32438296-梨冻紧 Wiz_H张子豪 - 罗生门(Follow).flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 林俊杰 - 小酒窝.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 林俊杰 - 小酒窝.flac 24860993 -> D4B588E9-4229-494C-B89B-4B40DE38F217-林俊杰 - 小酒窝.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 南征北战NZBZ - 我的天空 [酷我_妖狐酷我].flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 南征北战NZBZ - 我的天空 [酷我_妖狐酷我].flac 30031060 -> 7B8B5909-C409-4906-BD59-430B148C4986-南征北战NZBZ - 我的天空 [酷我_妖狐酷我].flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 王菲 - 如愿.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 王菲 - 如愿.flac 50705995 -> 13481799-30BB-424F-8297-AF25EB612C18-王菲 - 如愿.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 薛之谦 - 丑八怪.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 薛之谦 - 丑八怪.flac 24864730 -> 86DFF2F6-61D8-44B9-A370-E0A3C36762B5-薛之谦 - 丑八怪.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 张杰 - 铭记.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 张杰 - 铭记.flac 52858801 -> 6EEB44C2-76F4-4FB4-9490-25D685FA9021-张杰 - 铭记.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 盐汐&大头钉 - 胆小鬼.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 盐汐&大头钉 - 胆小鬼.flac 49238995 -> D8A96047-394F-443C-9F19-344E3C526504-盐汐&大头钉 - 胆小鬼.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 爱在西元前.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 爱在西元前.flac 29206299 -> B3763447-1ECF-46B4-9D3E-71FFCB5CBF2E-周杰伦 - 爱在西元前.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 蓝色风暴.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 蓝色风暴.flac 37098439 -> 33A2180A-8EE1-4435-B92D-51BD9E38DDF0-周杰伦 - 蓝色风暴.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周杰伦 - 烟花易冷.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周杰伦 - 烟花易冷.flac 24850721 -> 27808EF7-DB2D-456A-998C-3C2A233C05BE-周杰伦 - 烟花易冷.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 周深 Terry Zhong 钟天利 - 春雪.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 周深 Terry Zhong 钟天利 - 春雪.flac 44049364 -> AFFC3BC9-1FCD-4690-983B-A41BAA4FC8CE-周深 Terry Zhong 钟天利 - 春雪.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup DUFF - 君に贈る詩.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok DUFF - 君に贈る詩.flac 119103581 -> FD81D41B-5640-4E93-94FB-F97D276DC92D-DUFF - 君に贈る詩.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Avril Lavigne - Here's To Never Growing Up.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Avril Lavigne - Here's To Never Growing Up.flac 29613188 -> B7BAA768-09C5-449C-B77A-B46AF317F8BD-Avril Lavigne - Here's To Never Growing Up.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup G.E.M. 邓紫棋 - 一路逆风.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok G.E.M. 邓紫棋 - 一路逆风.flac 26602295 -> 06BF6C91-CD1D-4324-913C-FD14E0A9B7EA-G.E.M. 邓紫棋 - 一路逆风.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup LIKE THAT-BABYMONSTER-wy_2141177511.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok LIKE THAT-BABYMONSTER-wy_2141177511.flac 20013075 -> 6E21D88C-7B9D-45DB-9B31-A7800DE79869-LIKE THAT-BABYMONSTER-wy_2141177511.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac 62756755 -> F09D4A1D-13DC-4B4B-82C7-24CE15314939-SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup The Kid LAROI&Justin Bieber - STAY.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok The Kid LAROI&Justin Bieber - STAY.flac 15872974 -> 6431EC41-CFD9-4835-A5CB-AB2C1F4429C3-The Kid LAROI&Justin Bieber - STAY.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 杜婧荧 - 雪.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 杜婧荧 - 雪.flac 86102468 -> DECC3F7A-A827-4BA5-8F62-E02074AD0FE1-杜婧荧 - 雪.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup Zyboy忠宇 - 堕.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok Zyboy忠宇 - 堕.flac 36704283 -> E5DBEA5E-E5F2-40D6-8FAF-AA5F698723D9-Zyboy忠宇 - 堕.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 胡夏 - 同桌的你.mp3 ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 胡夏 - 同桌的你.mp3 10868069 -> 7B414342-3B18-472E-A734-8ECA3331A666-胡夏 - 同桌的你.mp3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 黄霄雲 - 愿你 [网易_妖狐酷我].flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 黄霄雲 - 愿你 [网易_妖狐酷我].flac 41248085 -> B76EAEF5-CED7-4CA1-9181-A61019876F18-黄霄雲 - 愿你 [网易_妖狐酷我].flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 林俊杰 - 当你.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 林俊杰 - 当你.flac 28550418 -> 73BDF3CF-C43B-48DB-95CC-8D44514B4780-林俊杰 - 当你.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 刘大拿_SipSu小口酥 - 爱情转移·2023 [网易_gdstudio 网易].flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 刘大拿_SipSu小口酥 - 爱情转移·2023 [网易_gdstudio 网易].flac 47711952 -> 95F0278E-2019-48DB-9E99-F7A481F10BEC-刘大拿_SipSu小口酥 - 爱情转移·2023 [网易_gdstudio 网易].flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 盛夏-毛不易-wy_569212211.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 盛夏-毛不易-wy_569212211.flac 27445128 -> 30BC0D0C-7253-44A3-81D8-467F42B52FC1-盛夏-毛不易-wy_569212211.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 像我这样的人-毛不易-wy_569213220.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 像我这样的人-毛不易-wy_569213220.flac 21766862 -> 60626010-9A98-4D84-97C6-F0512B9685C0-像我这样的人-毛不易-wy_569213220.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 薛之谦 - 你还要我怎样.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 薛之谦 - 你还要我怎样.flac 27625929 -> 924948BB-7D61-4199-8093-62F2C4042449-薛之谦 - 你还要我怎样.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup 银临 - 眉南边.flac ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.ok 银临 - 眉南边.flac 74551185 -> CFA05FB9-5FEE-4F8F-A73C-1360B96C300F-银临 - 眉南边.flac",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup copy-manifest.json ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "acquire.temp-cleanup hash-verify-report.json ok",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.acquire.done files=687 fail=3 missed=0 early=false",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.acquire.done files=687 fail=3 missed=0 early=false",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.fail ヨルシカ - 老人と海 [网易_妖狐酷我].flac tempExpired 选中的文件已不在原位置",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.fail ヨルシカ - 老人と海 [网易_妖狐酷我].flac tempExpired 选中的文件已不在原位置",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.fail copy-manifest.json unsupportedType 不支持的扩展名 .json",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.fail copy-manifest.json unsupportedType 不支持的扩展名 .json",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.fail hash-verify-report.json unsupportedType 不支持的扩展名 .json",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:36Z",
+      "event" : "import.fail hash-verify-report.json unsupportedType 不支持的扩展名 .json",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:49Z",
+      "event" : "import.done imported=679 dup=8 fail=3 cancelled=false missed=0 overflow=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:48:49Z",
+      "event" : "import.done imported=679 dup=8 fail=3 cancelled=false missed=0 overflow=0",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:46Z",
+      "event" : "image.disk-evicted:ea2ab646459d792959568e2466eefffd",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:46Z",
+      "event" : "image.disk-evicted:ed6f8427a9b938a4ed28903e616ea225",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:46Z",
+      "event" : "image.disk-evicted:f908d781f876d73d74224b57c3a9e7f2",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:46Z",
+      "event" : "image.disk-evicted:da20f5f710c1d98e1ac9fdb69e39c9c3",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:58Z",
+      "event" : "image.disk-evicted:e01b3e46ca39978b45549e3082f17525",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:58Z",
+      "event" : "image.disk-evicted:ed2e8e528fb243df7e285aecc6452516",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:58Z",
+      "event" : "image.disk-evicted:4fb3894fc54bf2d4c1c2280e1fe92823",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:58Z",
+      "event" : "image.disk-evicted:9de43ae043bda137602af29ef7973369",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:49:59Z",
+      "event" : "image.disk-evicted:233094b77660d8cec247885e37a4c0e7",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:50:04Z",
+      "event" : "image.disk-evicted:c1df426f4e2b902bfc8d0e9476ce41a4",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:50:05Z",
+      "event" : "image.disk-evicted:8b45ebeff376548881ac0b6e60e70e73",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:50:20Z",
+      "event" : "discover.artistSongs.cache artist=1062 page=1 n=20",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:00Z",
+      "event" : "discover.artistSongs.ok artist=1062 page=2 n=20",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:19Z",
+      "event" : "discover.artistSongs.ok artist=1062 page=3 n=20",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:34Z",
+      "event" : "discover.artistSongs.ok artist=1062 page=4 n=20",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:37Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:38Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:38Z",
+      "event" : "cover.leg:itunes",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:38Z",
+      "event" : "cover.leg:itunes",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:39Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:39Z",
+      "event" : "image.disk-evicted:886c6c45ddc94d9eb6f14800018dee62",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:40Z",
+      "event" : "discover.artistSongs.ok artist=1062 page=5 n=20",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:43Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:43Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:43Z",
+      "event" : "cover.leg:itunes",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:43Z",
+      "event" : "cover.leg:itunes",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:44Z",
+      "event" : "cover.leg:qq",
+      "level" : "info"
+    },
+    {
+      "at" : "2026-12-27T04:51:44Z",
+      "event" : "cover.leg:itunes",
+      "level" : "info"
+    }
+  ],
+  "recentPlays" : [
+    {
+      "album" : "Summer Time",
+      "artist" : "朱彦安/夏野Natsuno",
+      "platform" : "netease",
+      "title" : "Summer Time（Japanese Version）",
+      "trackID" : "netease_1877205088"
+    },
+    {
+      "album" : "汪苏泷原创合集",
+      "artist" : "汪苏泷",
+      "platform" : "netease",
+      "title" : "三国杀",
+      "trackID" : "netease_26600470"
+    },
+    {
+      "album" : "Transformers: Revenge Of The Fallen The Album",
+      "artist" : "Linkin Park",
+      "platform" : "netease",
+      "title" : "New Divide",
+      "trackID" : "netease_5041904"
+    },
+    {
+      "album" : "Slow Motion",
+      "artist" : "Marshmello/Jonas Brothers",
+      "platform" : "netease",
+      "title" : "Slow Motion",
+      "trackID" : "netease_2666841202"
+    },
+    {
+      "album" : "好きだから。",
+      "artist" : "『ユイカ』/五鳥 蓮",
+      "platform" : "netease",
+      "title" : "好きだから。",
+      "trackID" : "netease_1889339132"
+    },
+    {
+      "album" : "Timber",
+      "artist" : "CDM Project",
+      "platform" : "netease",
+      "title" : "Timber",
+      "trackID" : "netease_1340890767"
+    },
+    {
+      "album" : "就是爱你",
+      "artist" : "阿莱",
+      "platform" : "netease",
+      "title" : "千里之外 (Live)",
+      "trackID" : "netease_2737768505"
+    },
+    {
+      "album" : "HIFI女声（叁）",
+      "artist" : "吕音",
+      "platform" : "netease",
+      "title" : "千里之外",
+      "trackID" : "netease_3447979084"
+    },
+    {
+      "album" : "",
+      "artist" : "费玉清/周杰伦",
+      "platform" : "kuwo",
+      "title" : "千里之外 (伴奏)",
+      "trackID" : "kuwo_365245202"
+    },
+    {
+      "album" : "",
+      "artist" : "周杰伦/费玉清",
+      "platform" : "qq",
+      "title" : "千里之外 (纯音乐)",
+      "trackID" : "qq_000mnbT30cxS3J"
+    },
+    {
+      "album" : "",
+      "artist" : "周杰伦/费玉清/许美静",
+      "platform" : "kuwo",
+      "title" : "千里之外 (倾城)",
+      "trackID" : "kuwo_388380580"
+    },
+    {
+      "album" : "峯．情无限演唱会Let's Get Wet Live",
+      "artist" : "林峯/王祖蓝",
+      "platform" : "netease",
+      "title" : "千里之外(Live)",
+      "trackID" : "netease_113157"
+    },
+    {
+      "album" : "Jay Chou〜ピアノで聴く名曲集",
+      "artist" : "Piano Echoes",
+      "platform" : "netease",
+      "title" : "千里之外 (Piano Ver.)",
+      "trackID" : "netease_2066671168"
+    },
+    {
+      "album" : "厉害了！我的歌 第9期",
+      "artist" : "金志文/白雪",
+      "platform" : "qq",
+      "title" : "千里之外 (Live)",
+      "trackID" : "qq_002CkAtu39UgFr"
+    },
+    {
+      "album" : "厉害了！我的歌 第9期",
+      "artist" : "金志文/白雪",
+      "platform" : "kuwo",
+      "title" : "千里之外 (伴奏)",
+      "trackID" : "kuwo_23175484"
+    },
+    {
+      "album" : "回想曲 青青校树 (Remastered)",
+      "artist" : "费玉清",
+      "platform" : "netease",
+      "title" : "千里之外 (Remastered)",
+      "trackID" : "netease_1330978539"
+    },
+    {
+      "album" : "依然范特西",
+      "artist" : "周杰伦/费玉清",
+      "platform" : "qq",
+      "title" : "千里之外",
+      "trackID" : "qq_003FRy0r0wyGHl"
+    },
+    {
+      "album" : "我们的歌 贺岁金曲歌会 上",
+      "artist" : "费玉清/阿云嘎",
+      "platform" : "qq",
+      "title" : "千里之外 (Live)",
+      "trackID" : "qq_002QIr8Y29U5x0"
+    },
+    {
+      "album" : "",
+      "artist" : "龚玥",
+      "platform" : "kuwo",
+      "title" : "千里之外",
+      "trackID" : "kuwo_61283992"
+    },
+    {
+      "album" : "周杰伦",
+      "artist" : "昕一",
+      "platform" : "kugou",
+      "title" : "千里之外",
+      "trackID" : "kugou_a97df816442faf0d000620d1ba00f20d"
+    },
+    {
+      "album" : "上古情歌 电视剧原声带",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "桃花诺",
+      "trackID" : "kuwo_39515638"
+    },
+    {
+      "album" : "慌啥子嘛",
+      "artist" : "村口吴老二",
+      "platform" : "kuwo",
+      "title" : "慌啥子嘛",
+      "trackID" : "kuwo_653932835"
+    },
+    {
+      "album" : "怪咖",
+      "artist" : "薛之谦",
+      "platform" : "netease",
+      "title" : "那是你离开了北京的生活",
+      "trackID" : "netease_571340283"
+    },
+    {
+      "album" : "Old times you can't go back to",
+      "artist" : "从和文/陶江平",
+      "platform" : "netease",
+      "title" : "gone (纯音乐)",
+      "trackID" : "netease_1958210179"
+    },
+    {
+      "album" : "Xposed",
+      "artist" : "G.E.M.邓紫棋",
+      "platform" : "kuwo",
+      "title" : "泡沫",
+      "trackID" : "kuwo_1245657"
+    },
+    {
+      "album" : "镇魂街之热血再燃 网剧OST原声专辑",
+      "artist" : "王艺瑾\\/王嘉诚",
+      "platform" : "kuwo",
+      "title" : "等我-《镇魂街之热血再燃》网剧插曲",
+      "trackID" : "kuwo_416703184"
+    },
+    {
+      "album" : "飞云之下",
+      "artist" : "韩红/林俊杰",
+      "platform" : "local",
+      "title" : "飞云之下",
+      "trackID" : "local_韩红_林俊杰 - 飞云之下.flac"
+    },
+    {
+      "album" : "Watch me!",
+      "artist" : "YOASOBI (ヨアソビ)",
+      "platform" : "local",
+      "title" : "Watch me!",
+      "trackID" : "local_YOASOBI (ヨアソビ) - Watch me!.flac"
+    },
+    {
+      "album" : "あなたのことが好きだなんて言えないんです。 (feat. 杏沙子) (爱你在心口难开。 (feat. 杏沙子))",
+      "artist" : "杏沙子",
+      "platform" : "local",
+      "title" : "あなたのことが好きだなんて言えないんです (feat. 杏沙子)",
+      "trackID" : "local_杏沙子 - あなたのことが好きだなんて言えないんです (feat. 杏沙子).flac"
+    },
+    {
+      "album" : "流光记",
+      "artist" : "银临",
+      "platform" : "local",
+      "title" : "流光记",
+      "trackID" : "local_银临 - 流光记 2.flac"
+    },
+    {
+      "album" : "唐宫奇案之青雾风鸣 影视原声带",
+      "artist" : "周深",
+      "platform" : "local",
+      "title" : "谜宫",
+      "trackID" : "local_周深 - 谜宫 2.flac"
+    },
+    {
+      "album" : "シグナル",
+      "artist" : "Beverly",
+      "platform" : "local",
+      "title" : "シグナル (English Ver.)",
+      "trackID" : "local_Beverly - シグナル (English Ver.).flac"
+    },
+    {
+      "album" : "编号89757",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "木乃伊",
+      "trackID" : "local_林俊杰 - 木乃伊 2.flac"
+    },
+    {
+      "album" : "丧失年轻，勿失年华",
+      "artist" : "30年前/50年后",
+      "platform" : "local",
+      "title" : "精卫",
+      "trackID" : "local_30年前_50年后 - 精卫.flac"
+    },
+    {
+      "album" : "依然范特西",
+      "artist" : "周杰伦",
+      "platform" : "kuwo",
+      "title" : "红模仿",
+      "trackID" : "kuwo_138807"
+    },
+    {
+      "album" : "千里之外",
+      "artist" : "Innokids英之子乐队",
+      "platform" : "netease",
+      "title" : "千里之外",
+      "trackID" : "netease_3372292501"
+    },
+    {
+      "album" : "",
+      "artist" : "周杰伦\\/成龙",
+      "platform" : "kuwo",
+      "title" : "千里之外 (2023嘉年华世界巡回演唱会天津站)",
+      "trackID" : "kuwo_388762489"
+    },
+    {
+      "album" : "依然范特西",
+      "artist" : "周婕纶/SFEEL",
+      "platform" : "kugou",
+      "title" : "千里之外",
+      "trackID" : "kugou_33d6e13ae7e5fad5492dc7cd9f43a131"
+    },
+    {
+      "album" : "千里之外",
+      "artist" : "蒋知意",
+      "platform" : "netease",
+      "title" : "千里之外",
+      "trackID" : "netease_1412167968"
+    },
+    {
+      "album" : "埋汰",
+      "artist" : "Starling8/DRODUMANA/FIVESTAR",
+      "platform" : "netease",
+      "title" : "苦茶子",
+      "trackID" : "netease_1922888354"
+    },
+    {
+      "album" : "两 难",
+      "artist" : "加木",
+      "platform" : "netease",
+      "title" : "两 难",
+      "trackID" : "netease_2163210456"
+    },
+    {
+      "album" : "Avid / Hands Up to the Sky",
+      "artist" : "SawanoHiroyuki[nZk]/瑞葵",
+      "platform" : "local",
+      "title" : "Avid",
+      "trackID" : "local_SawanoHiroyuki[nZk]_瑞葵 - Avid.flac"
+    },
+    {
+      "album" : "'MAMA' EXO-K The 1st Mini Album",
+      "artist" : "EXO",
+      "platform" : "local",
+      "title" : "History",
+      "trackID" : "local_EXO - History.flac"
+    },
+    {
+      "album" : "JJ陆",
+      "artist" : "林俊杰",
+      "platform" : "local",
+      "title" : "不潮不用花钱",
+      "trackID" : "local_林俊杰 - 不潮不用花钱 2.flac"
+    },
+    {
+      "album" : "see you tomorrow",
+      "artist" : "Versutus",
+      "platform" : "local",
+      "title" : "see you tomorrow",
+      "trackID" : "local_Versutus - see you tomorrow 2.flac"
+    },
+    {
+      "album" : "勇者",
+      "artist" : "YOASOBI (ヨアソビ)",
+      "platform" : "local",
+      "title" : "勇者",
+      "trackID" : "local_YOASOBI (ヨアソビ) - 勇者.flac"
+    },
+    {
+      "album" : "跨时代",
+      "artist" : "周杰伦",
+      "platform" : "local",
+      "title" : "烟花易冷",
+      "trackID" : "local_周杰伦 - 烟花易冷 2.flac"
+    },
+    {
+      "album" : "天赐的声音第三季 第10期",
+      "artist" : "房东的猫/孟慧圆",
+      "platform" : "netease",
+      "title" : "凤凰花开的路口 (Live)",
+      "trackID" : "netease_1950272621"
+    },
+    {
+      "album" : "新時代 (ウタ from ONE PIECE FILM RED)",
+      "artist" : "Ado",
+      "platform" : "netease",
+      "title" : "新時代 (ウタ from ONE PIECE FILM RED)",
+      "trackID" : "netease_1954437911"
+    },
+    {
+      "album" : "我走过你走过的路",
+      "artist" : "刘至佳",
+      "platform" : "netease",
+      "title" : "我走过你走过的路",
+      "trackID" : "netease_1966871314"
+    }
+  ],
+  "schemaVersion" : 1,
+  "settings" : {
+    "appearance" : "system",
+    "backgroundDownload" : true,
+    "carAutoPlay" : true,
+    "heartbeatOldShare" : 0.35000000000000003,
+    "iCloudBackup" : false,
+    "lyricFont" : "system",
+    "lyricsCacheLimit" : 200,
+    "playMode" : "shuffle",
+    "playbackCacheLimit" : 50,
+    "recognizeSeconds" : 12,
+    "wifiOnlyDownload" : true
+  }
+}

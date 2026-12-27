@@ -1,0 +1,13 @@
+{
+ "startedAt": 1798385046.084491,
+ "easonFirstTap": 1798385046.1561115,
+ "easonP1Loaded": 1798385046.5567513,
+ "easonP1LoadSec": 0.40063977241516113,
+ "p1MtimeBeforeRefresh": "2026-12-27 23:24:06.507980",
+ "refreshDragStart": 1798385046.6858032,
+ "refreshReleased": 1798385047.251893,
+ "refreshLoaded": null,
+ "refreshAfterReleaseSec": null,
+ "refreshSinceFirstTapSec": null,
+ "endedAt": 1798385056.2914557
+}

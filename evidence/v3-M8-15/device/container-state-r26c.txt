@@ -1,0 +1,1414 @@
+Documents/Download/Music: 680 entries
+Documents/Download_backup: 690 entries
+tmp/com.jz.musichelper-Inbox: 0 entries
+Documents/Inbox: ERR AfcFileNotFoundError: Opcode: READ_DIR failed with status: 8 for file: Documents/Inbox (AFC status OBJECT_NOT_FOUND).
+Documents/Data: 26 entries
+Downloads.json bytes: 2391001
+Downloads.json records: 680
+Downloads.json statuses: {'completed': 680}
+import.log bytes: 799663 lines: 6883
+--- key import.log lines (13:45Z+) ---
+[2026-12-27T13:42:50Z] picker.dismissed
+[2026-12-27T13:42:50Z] picker.outcome cancelled
+[2026-12-27T13:45:49Z] picker.inbox-cleanup removed=64
+[2026-12-27T13:45:49Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-27T13:46:08Z] picker.callback 1
+[2026-12-27T13:46:08Z] picker.outcome picked 1
+[2026-12-27T13:46:08Z] import.picked total=1 external=1
+[2026-12-27T13:46:08Z] import.acquire.start 1
+[2026-12-27T13:46:08Z] acquire.expanded inputs=1 files=1
+[2026-12-27T13:46:08Z] acquire.temp-cleanup 볼빨간사춘기 - 우주를 줄게.flac ok
+[2026-12-27T13:46:08Z] acquire.ok 볼빨간사춘기 - 우주를 줄게.flac 26930586 -> BDB29221-1B8A-4ED5-8C29-BD9A59747E99-볼빨간사춘기 - 우주를 줄게.flac
+[2026-12-27T13:46:08Z] import.acquire.done files=1 fail=0 missed=0 early=false
+[2026-12-27T13:46:08Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0
+[2026-12-27T13:47:01Z] picker.inbox-cleanup removed=20
+[2026-12-27T13:47:01Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-27T13:47:32Z] picker.callback 690
+[2026-12-27T13:47:32Z] picker.outcome picked 690
+[2026-12-27T13:47:33Z] import.picked total=690 external=690
+[2026-12-27T13:47:33Z] import.acquire.start 690
+[2026-12-27T13:47:33Z] acquire.expanded inputs=690 files=690
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 最美的太阳.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 最美的太阳.flac 59141346 -> 282DB825-C41A-4D94-B10F-938176BD8675-张杰 - 最美的太阳.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 断了的弦.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 断了的弦.flac 33045834 -> 00A2F961-50DC-4620-A20B-A07616799AD1-周杰伦 - 断了的弦.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 三年二班.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 三年二班.flac 31291258 -> 24B89357-2D60-463A-B5AF-BC4ADB761B0E-周杰伦 - 三年二班.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup HENRY刘宪华&圭贤&태민 - Trap.flac ok
+[2026-12-27T13:47:33Z] acquire.ok HENRY刘宪华&圭贤&태민 - Trap.flac 29224067 -> 8A4E0A9C-E337-4F2F-9A91-9CD1E282CF7E-HENRY刘宪华&圭贤&태민 - Trap.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup BESTie (베스티) - 연애의 조건 (恋爱的条件) (LOVE OPTIONS) [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok BESTie (베스티) - 연애의 조건 (恋爱的条件) (LOVE OPTIONS) [QQ_妖狐酷我].flac 26285241 -> DDD3F4F4-7BB9-4168-B1A3-2085634270EF-BESTie (베스티) - 연애의 조건 (恋爱的条件) (LOVE OPTIONS) [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Fefe Dobson - Stuttering.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Fefe Dobson - Stuttering.flac 24417528 -> 4E8C3257-CA82-432F-928D-BEDA03034466-Fefe Dobson - Stuttering.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 璀璨冒险人.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 璀璨冒险人.flac 29059819 -> A1BC36C1-6E1C-4FEC-BFF5-08E670E9791A-周深 - 璀璨冒险人.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Ailee - HEAVEN.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Ailee - HEAVEN.flac 27812501 -> EF110C88-2096-49EF-93C4-13344C5E7389-Ailee - HEAVEN.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Sia - I'm In Here.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Sia - I'm In Here.flac 25467377 -> 18509E5B-1045-4FF2-8587-6E87AF7A922F-Sia - I'm In Here.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup ヨルシカ - 老人と海 [网易_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok ヨルシカ - 老人と海 [网易_妖狐酷我].flac 53382931 -> 70C244FC-000D-44FE-8BFD-5A42ADE8064B-ヨルシカ - 老人と海 [网易_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 国王与乞丐-华晨宇 & 杨宗纬-wy_32835565.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 国王与乞丐-华晨宇 & 杨宗纬-wy_32835565.flac 28436909 -> E08F85F3-F264-40DA-A35C-C3C9BF4C6844-国王与乞丐-华晨宇 & 杨宗纬-wy_32835565.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Max李玄-关于思念.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Max李玄-关于思念.flac 9864712 -> AF24C75D-7A81-4AD8-AA43-0175C6746F6E-Max李玄-关于思念.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 带我去很远地方.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 带我去很远地方.flac 28893776 -> B7F04007-AF67-414B-A571-F14D2C33768F-黄霄雲 - 带我去很远地方.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - 怪物.flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - 怪物.flac 26151900 -> 484F5A1A-73B6-4CED-84C8-2796E91BA326-YOASOBI - 怪物.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 江越 - 第一次爱的人(男声R&B).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 江越 - 第一次爱的人(男声R&B).flac 59904139 -> B1844B61-D058-443E-B3EC-3744541AC6E6-江越 - 第一次爱的人(男声R&B).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 【SUNO V5】在加纳共和国离婚-黑人福音Soul版 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 【SUNO V5】在加纳共和国离婚-黑人福音Soul版 - Converted with FlexClip.mp3 4109054 -> 44B45016-EA9A-435A-9FF5-615919CA780D-【SUNO V5】在加纳共和国离婚-黑人福音Soul版 - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 茉莉雨.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 茉莉雨.flac 27855444 -> 2AEF0EBE-362A-47E7-9102-A7750564FF71-林俊杰 - 茉莉雨.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐良 小凌 - 坏女孩.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐良 小凌 - 坏女孩.flac 88969849 -> 93776CCA-A57B-4B4F-AEA4-C350A998C038-徐良 小凌 - 坏女孩.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 米津玄師 - 地球儀 Spinning Globe.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 米津玄師 - 地球儀 Spinning Globe.flac 54095028 -> 2F0AF7DA-CEC8-463C-BDCF-B2ABA73906FE-米津玄師 - 地球儀 Spinning Globe.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 野心.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 野心.flac 26813062 -> 30B36921-1608-495D-9767-C7787CFC416B-薛之谦 - 野心.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 絮咏歌.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 絮咏歌.flac 34460160 -> 61BF237B-46A1-4BB3-A9D6-BC7DBD10565D-司南 - 絮咏歌.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 澤野弘之 Benjamin mpi - SHADOWBORN.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 澤野弘之 Benjamin mpi - SHADOWBORN.flac 73055692 -> 4EB3BBB1-A0F5-4027-9413-219250CB1362-澤野弘之 Benjamin mpi - SHADOWBORN.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 听妈妈的话.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 听妈妈的话.flac 31589304 -> 0C43A4BA-7473-47FB-8688-7D3B9FEAAED4-周杰伦 - 听妈妈的话.flac
+[2026-12-27T13:47:33Z] acquire.fail copy-manifest.json unsupportedType
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 霍元甲.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 霍元甲.flac 34082043 -> B9B05DE5-C818-499A-84F0-C1F4B3532260-周杰伦 - 霍元甲.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Justin Bieber&Ludacris&Usher&Snoop Dogg - Peaches.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Justin Bieber&Ludacris&Usher&Snoop Dogg - Peaches.flac 26007391 -> 400B5E57-86DD-4FB9-B053-B38C34393D7C-Justin Bieber&Ludacris&Usher&Snoop Dogg - Peaches.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周传雄 - 寂寞沙洲冷.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周传雄 - 寂寞沙洲冷.flac 32349754 -> 12D5FEFE-BF99-43C1-8F1C-FE7A724BEC73-周传雄 - 寂寞沙洲冷.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Alistair Griffin Brian Howes - Chemistry.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Alistair Griffin Brian Howes - Chemistry.flac 24368166 -> F4584CFB-5166-4A73-BB17-27CCA4F5C509-Alistair Griffin Brian Howes - Chemistry.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 若梦.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 若梦.flac 24424976 -> 20E800A5-AF7C-4058-9B5B-4F1E4EA824F6-周深 - 若梦.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 泡沫.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 泡沫.flac 26288200 -> CC48CDA4-DA07-4B4B-ACBC-41201456811A-G.E.M. 邓紫棋 - 泡沫.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Parmalee - Take My Name.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Parmalee - Take My Name.flac 61973478 -> 37EA3527-1FFB-4A5E-9699-A967FC6D7A00-Parmalee - Take My Name.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - アンコール (安可).flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - アンコール (安可).flac 55245245 -> 5AC05DEF-326B-46D1-8775-02DA9C794A96-YOASOBI - アンコール (安可).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 说谎动物.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 说谎动物.flac 57452137 -> AB447659-C0EE-4CC4-9A04-352D09FE6BD0-黄霄雲 - 说谎动物.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黑屋乐队 - 习惯.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黑屋乐队 - 习惯.flac 51807142 -> 9EFF4A85-0804-4170-802A-10B41C52A86C-黑屋乐队 - 习惯.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Taylor Swift - Last Christmas.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Taylor Swift - Last Christmas.flac 27708220 -> 0871C227-95BC-457C-974F-CDB967774171-Taylor Swift - Last Christmas.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 陈默之 - 江离说.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 陈默之 - 江离说.flac 51039378 -> E508F933-2D1D-4B56-AF63-44FBC541F839-陈默之 - 江离说.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 背对背拥抱.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 背对背拥抱.flac 27073522 -> E77019AE-D8A6-460A-B04B-E5FCD5B78BD5-林俊杰 - 背对背拥抱.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 一眼万年.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 一眼万年.flac 30175145 -> 1623A54C-927E-46EF-B82E-DBE5307D871B-林俊杰 - 一眼万年.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 王铮亮 - 不凡2024 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 王铮亮 - 不凡2024 [QQ_妖狐酷我].flac 54388818 -> 2626213B-CB23-4777-9C19-66D25C609797-王铮亮 - 不凡2024 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 平凡的一天-毛不易-wy_569214247.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 平凡的一天-毛不易-wy_569214247.flac 28859236 -> 494F59AF-F288-4010-9668-6433F5E2BCF0-平凡的一天-毛不易-wy_569214247.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 彩虹.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 彩虹.flac 27500724 -> 3EFCE549-62F7-427F-9ABF-C1734C803591-周杰伦 - 彩虹.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 叶炫清 - 九张机.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 叶炫清 - 九张机.flac 52970676 -> 9DDA2AF2-3281-42B2-A793-BF53A2335F7B-叶炫清 - 九张机.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 少年中国说.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 少年中国说.flac 44637150 -> 261A820B-D1FC-4AA5-A192-E9C6E13628BF-张杰 - 少年中国说.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 高尚.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 高尚.flac 32205450 -> ADA8C306-5359-40C7-A7B7-A27A77AA9F75-薛之谦 - 高尚.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 园游会.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 园游会.flac 29390646 -> A5720B03-8D50-4D59-B557-50FFA42F7123-周杰伦 - 园游会.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Adam Lambert - Evil In The Night.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Adam Lambert - Evil In The Night.flac 30500190 -> 5A8A34EA-5A4E-4923-993A-0EA092C41DCB-Adam Lambert - Evil In The Night.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 米兰的小铁匠.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 米兰的小铁匠.flac 25304254 -> D1AA83C4-C7A5-4D54-BE99-AD8B639E8B8F-周杰伦 - 米兰的小铁匠.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Baby, Don't Cry (인어의 눈물)-EXO.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Baby, Don't Cry (인어의 눈물)-EXO.flac 28280818 -> 2A517529-C763-4AF2-8478-8BD931C17A64-Baby, Don't Cry (인어의 눈물)-EXO.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Luis Fonsi&Daddy Yankee&Justin Bieber - Despacito.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Luis Fonsi&Daddy Yankee&Justin Bieber - Despacito.flac 29748389 -> BFCD011E-E89E-479D-9D44-C2A0547F17DA-Luis Fonsi&Daddy Yankee&Justin Bieber - Despacito.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Everytime-CHEN.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Everytime-CHEN.flac 23152499 -> B20B9363-E88A-43A8-9AA4-6CC8F9D5F9C8-Everytime-CHEN.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M.邓紫棋 - 自由的你 [网易_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M.邓紫棋 - 自由的你 [网易_妖狐酷我].flac 67756204 -> 85107744-AD39-42E0-9260-920C6460EC10-G.E.M.邓紫棋 - 自由的你 [网易_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup SawanoHiroyuki[nZk] Tielle R!N#Gemie - gravityWall.flac ok
+[2026-12-27T13:47:33Z] acquire.ok SawanoHiroyuki[nZk] Tielle R!N#Gemie - gravityWall.flac 30260178 -> 4A1F8732-B7F9-4C1F-885E-F8CD9CEE2903-SawanoHiroyuki[nZk] Tielle R!N#Gemie - gravityWall.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 에일리 (AILEE) - 보여줄게.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 에일리 (AILEE) - 보여줄게.flac 28438878 -> 19FC1FDA-8E9F-4687-864D-F78F745D1D35-에일리 (AILEE) - 보여줄게.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 【AI 周杰伦】《那天下雨了》+5Key 升调版 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 【AI 周杰伦】《那天下雨了》+5Key 升调版 - Converted with FlexClip.mp3 3621385 -> D65BEA95-9873-453A-ACE4-E6BEA0A1A5CE-【AI 周杰伦】《那天下雨了》+5Key 升调版 - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 高瀬統也 - 愛℃.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 高瀬統也 - 愛℃.flac 51722180 -> 7624EE2D-B669-4252-9722-92676FE766B3-高瀬統也 - 愛℃.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 胡彦斌 - 你要的全拿走.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 胡彦斌 - 你要的全拿走.flac 118706886 -> F0729551-F221-45A4-B95E-CD3BD917FF77-胡彦斌 - 你要的全拿走.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Versutus - fuzzy wuzzy ＋3.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Versutus - fuzzy wuzzy ＋3.flac 50843060 -> 7AF86B0F-130F-48A7-B3AB-570ACD55B6CF-Versutus - fuzzy wuzzy ＋3.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 毛不易 - 不染.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 毛不易 - 不染.flac 36977025 -> 2E177074-579C-497C-B874-F50869F9E187-毛不易 - 不染.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐佳莹 - 身骑白马.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐佳莹 - 身骑白马.flac 34148373 -> 215ABFE3-8FDB-49E8-87B3-E97E2E3DFD39-徐佳莹 - 身骑白马.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 黑夜问白天.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 黑夜问白天.flac 30451174 -> 02EFBA96-F330-4667-BBFE-F5B2C63CB732-林俊杰 - 黑夜问白天.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 霍尊 - 天行九歌.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 霍尊 - 天行九歌.flac 80750869 -> A1A932D4-BC77-41F4-ADF3-A1D3645CE48E-霍尊 - 天行九歌.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 春三月.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 春三月.flac 24877745 -> 498E183D-3E7B-4C8B-B70C-9C03EF873775-司南 - 春三月.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 泽野弘之 - shØut.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 泽野弘之 - shØut.flac 34773250 -> 8218FD65-5741-41C3-A1AD-CAABAB78FC4C-泽野弘之 - shØut.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 天后.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 天后.flac 56589231 -> 31D03138-C0D3-4A26-B498-8A43C6422227-薛之谦 - 天后.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 说走就走.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 说走就走.flac 34638349 -> 33526EE9-7088-467B-9FFD-3AC2222F22BE-周杰伦 - 说走就走.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张小只ya - 下过雨的街.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张小只ya - 下过雨的街.flac 66492558 -> 91FFB496-1E9D-4077-9E70-C9D4BBDB16A7-张小只ya - 下过雨的街.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 轨迹.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 轨迹.flac 37997125 -> F6B7D37E-6039-43AF-89D6-F31ED99F5C14-周杰伦 - 轨迹.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 花开忘忧.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 花开忘忧.flac 50769723 -> A1A9AE0F-9A01-4C0C-BD59-746E56B53995-周深 - 花开忘忧.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Aimer - LAST STARDUST.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Aimer - LAST STARDUST.flac 125071392 -> 3FE273F8-77E4-4D27-8FF5-2E0997D0D94F-Aimer - LAST STARDUST.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Bomb比尔 - 0222心动-比尔的歌.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Bomb比尔 - 0222心动-比尔的歌.flac 68941534 -> 6A25483E-7B9B-496B-B5F9-FADE249B1744-Bomb比尔 - 0222心动-比尔的歌.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup One Direction - What Makes You Beautiful.flac ok
+[2026-12-27T13:47:33Z] acquire.ok One Direction - What Makes You Beautiful.flac 83945259 -> 2F5BF758-E2DB-42B5-9FAC-7BA8196556E9-One Direction - What Makes You Beautiful.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup IU - Blueming.flac ok
+[2026-12-27T13:47:33Z] acquire.ok IU - Blueming.flac 82859570 -> DE242666-10FC-4AAD-A5D0-9CED3B6178D8-IU - Blueming.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 光年之外.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 光年之外.flac 25869668 -> 3B53AEDB-B0A0-4975-8CA4-0F3BDF4311CE-G.E.M. 邓紫棋 - 光年之外.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup T-ara - DAY BY DAY.flac ok
+[2026-12-27T13:47:33Z] acquire.ok T-ara - DAY BY DAY.flac 26019319 -> C5E64AD0-E58E-4CF2-BB48-117DF4C1F71C-T-ara - DAY BY DAY.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - 夜に駆ける (向夜晚奔去).flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - 夜に駆ける (向夜晚奔去).flac 62294674 -> A86A6562-DAF6-4398-8342-F3433A06BD50-YOASOBI - 夜に駆ける (向夜晚奔去).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 阿YueYue 刘兆宇 - 冬眠.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 阿YueYue 刘兆宇 - 冬眠.flac 40232765 -> 93F47309-6D49-455D-B317-9A31DD7BE298-阿YueYue 刘兆宇 - 冬眠.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 落凡尘.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 落凡尘.flac 28995260 -> CAA24D11-1907-4F70-A94A-C5C056F46E2F-黄霄雲 - 落凡尘.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黑屋乐队 - 猫说.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黑屋乐队 - 猫说.flac 25960961 -> A47CE2E1-8767-4446-9B0C-FB05699800A0-黑屋乐队 - 猫说.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 柯柯柯啊 - 雨过天不晴.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 柯柯柯啊 - 雨过天不晴.flac 74892509 -> 8CB142C8-A503-49DC-A185-F28156351920-柯柯柯啊 - 雨过天不晴.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 我很想爱他.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 我很想爱他.flac 27036317 -> C2AB8B15-6C09-4DAA-BA7F-25E609022A7C-林俊杰 - 我很想爱他.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 那吾克热-NW 尤长靖 - 飘向北方 (Live).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 那吾克热-NW 尤长靖 - 飘向北方 (Live).flac 93625221 -> 467168D0-B328-405B-9875-7974242BC6F9-那吾克热-NW 尤长靖 - 飘向北方 (Live).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 钗头凤.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 钗头凤.flac 28431664 -> D0AD4809-E974-4D53-AC15-7A2AD3A0ED9C-薛之谦 - 钗头凤.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 汪苏泷 - 三国杀.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 汪苏泷 - 三国杀.flac 89236705 -> 4BB9575F-7685-4A2C-ACDF-C5618BC95410-汪苏泷 - 三国杀.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 烟火里的尘埃-华晨宇-wy_29004400.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 烟火里的尘埃-华晨宇-wy_29004400.flac 37197824 -> 1209042F-3173-4855-B36F-C51CCE370F65-烟火里的尘埃-华晨宇-wy_29004400.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 剑心.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 剑心.flac 30100181 -> 79650D03-BBCA-4595-B549-4D3D14A0AEE6-张杰 - 剑心.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 爱情废柴.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 爱情废柴.flac 31789773 -> 892D2E14-F5FD-4C5F-ACD9-893373635A04-周杰伦 - 爱情废柴.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 星晴.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 星晴.flac 28147046 -> 39B3D8B0-0D73-41E8-929D-71B4638F848C-周杰伦 - 星晴.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 兰亭序.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 兰亭序.flac 28415834 -> 94588495-6311-41C5-9ACA-B4A9BF471935-周杰伦 - 兰亭序.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - Rubia.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - Rubia.flac 20912084 -> 670A0E81-9E8E-4251-9CDD-71EEBA479CCB-周深 - Rubia.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Avril Lavigne - Girlfriend.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Avril Lavigne - Girlfriend.flac 90795526 -> 9C58063C-1AD7-46D3-A4D3-D0FACF3C6AB4-Avril Lavigne - Girlfriend.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup DOUDOU - 荒唐谣 [酷狗_gdstudio 网易].flac ok
+[2026-12-27T13:47:33Z] acquire.ok DOUDOU - 荒唐谣 [酷狗_gdstudio 网易].flac 55347550 -> 8D1B65D9-5D1C-4253-B79C-2DEABB59FED0-DOUDOU - 荒唐谣 [酷狗_gdstudio 网易].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup LIES-BIGBANG-wy_30854122.flac ok
+[2026-12-27T13:47:33Z] acquire.ok LIES-BIGBANG-wy_30854122.flac 27513586 -> 90BF96B3-F407-4F75-9559-43DD59F3D8E1-LIES-BIGBANG-wy_30854122.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 新的心跳.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 新的心跳.flac 28113770 -> F3FD65A3-1FE8-4E38-9209-14B0E75EAD65-G.E.M. 邓紫棋 - 新的心跳.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup SawanoHiroyuki[nZk] 瑞葵 - A#Z.flac ok
+[2026-12-27T13:47:33Z] acquire.ok SawanoHiroyuki[nZk] 瑞葵 - A#Z.flac 72697926 -> 238E4C54-5C65-45CA-8E9E-5F6214A3CB92-SawanoHiroyuki[nZk] 瑞葵 - A#Z.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Taylor Swift Post Malone - Fortnight.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Taylor Swift Post Malone - Fortnight.flac 25042589 -> 2623167E-832E-4402-8FA8-1A8ECC013543-Taylor Swift Post Malone - Fortnight.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup ZAYN Sia - Dusk Till Dawn.flac ok
+[2026-12-27T13:47:33Z] acquire.ok ZAYN Sia - Dusk Till Dawn.flac 28347610 -> 4DC70A63-618E-4CBA-AA1E-0D5F2EAD3884-ZAYN Sia - Dusk Till Dawn.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 单循 - 枫叶城 [网易_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 单循 - 枫叶城 [网易_妖狐酷我].flac 27474669 -> C0D9C62F-7AE2-42A3-BBB4-1D0895AEC6BE-单循 - 枫叶城 [网易_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 以我之躯.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 以我之躯.flac 29638899 -> 6BE2CF96-0F01-4B2E-9EC4-FBB422ED343F-黄霄雲 - 以我之躯.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 胡夏 - 如果可以(去到你去的地方).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 胡夏 - 如果可以(去到你去的地方).flac 22302928 -> 6EFA653A-49B9-4DD3-B3D3-CC4AA5838E24-胡夏 - 如果可以(去到你去的地方).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 达尔文.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 达尔文.flac 27971422 -> 7BBFEBC0-CE83-4073-BA3F-AEC3566DDD94-林俊杰 - 达尔文.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 尚雯婕 - 鹿 be free.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 尚雯婕 - 鹿 be free.flac 25952335 -> BF6CCBB6-AC00-4C4F-86E5-0CF0358EA3EC-尚雯婕 - 鹿 be free.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 泠鸢yousa - 前前前世(Slow Ver.).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 泠鸢yousa - 前前前世(Slow Ver.).flac 76106223 -> 00FD9833-44B5-4108-A318-257D25D963D1-泠鸢yousa - 前前前世(Slow Ver.).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 仙君 - 渡尘寰.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 仙君 - 渡尘寰.flac 30991019 -> EB733296-7066-41FD-8C22-B95F8F864A59-仙君 - 渡尘寰.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 那是你离开了北京的生活.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 那是你离开了北京的生活.flac 24839197 -> 788A39D8-D4A5-4A7D-B7B0-460E5454BE6E-薛之谦 - 那是你离开了北京的生活.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 银临 - 泸沽寻梦.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 银临 - 泸沽寻梦.flac 26562699 -> CD1A270E-D510-40BF-A779-26D454D238F9-银临 - 泸沽寻梦.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 这，就是爱.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 这，就是爱.flac 65660788 -> 316DC409-EBFB-4110-A1F4-C13C2BF7422C-张杰 - 这，就是爱.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 东风破.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 东风破.flac 34830791 -> 744D544D-EB25-4618-9857-128206E74363-周杰伦 - 东风破.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 晴天.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 晴天.flac 31468714 -> D849EB69-59AA-42FB-94D8-2CC5B951F154-周杰伦 - 晴天.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 背着山的人.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 背着山的人.flac 50625192 -> 774EA50E-814F-41B2-9DCE-7C1DFE33DC9F-周深 - 背着山的人.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Ado - 風のゆくえ.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Ado - 風のゆくえ.flac 60099408 -> D4007783-F56E-4094-A8B5-7716DDB47DFB-Ado - 風のゆくえ.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Faye 詹雯婷 - 诀爱.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Faye 詹雯婷 - 诀爱.flac 40780244 -> 3E8EEDC9-96C3-4BF0-A5C5-12FA80A682F9-Faye 詹雯婷 - 诀爱.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Before You Exit - Settle For Less.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Before You Exit - Settle For Less.flac 77756812 -> 97FA2571-1AB9-45B4-A240-815382DB5A67-Before You Exit - Settle For Less.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Matt Cab-MACO - To You feat. MACO.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok Matt Cab-MACO - To You feat. MACO.mp3 10112748 -> 9CCEC4EF-9949-466F-87AC-C01C0947E67B-Matt Cab-MACO - To You feat. MACO.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Head Above Water.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Head Above Water.flac 58571127 -> F0FD2FCB-3FEA-4E6F-A9A0-82EE89F4F38D-Head Above Water.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - 大正浪漫.flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - 大正浪漫.flac 40486563 -> 32952537-DB6B-4BFA-8B6C-EAA79AE87A7C-YOASOBI - 大正浪漫.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Sia - Courage to Change.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Sia - Courage to Change.flac 60229086 -> DFD9D74C-5462-42ED-A1A1-0DC0E43B68B6-Sia - Courage to Change.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup ベテルギウス-DK-wy_2060995342.flac ok
+[2026-12-27T13:47:33Z] acquire.ok ベテルギウス-DK-wy_2060995342.flac 35777358 -> AA7EAE70-B9C7-48EE-BCB1-21C342E7EEA9-ベテルギウス-DK-wy_2060995342.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 【SUNO V5】汪苏泷-就让这大雨全都落下-Soul-黑人福音版 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 【SUNO V5】汪苏泷-就让这大雨全都落下-Soul-黑人福音版 - Converted with FlexClip.mp3 4269949 -> 3638481A-08D9-4A64-8F02-8CB132809A4B-【SUNO V5】汪苏泷-就让这大雨全都落下-Soul-黑人福音版 - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 郭静 - 下一个天亮.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 郭静 - 下一个天亮.mp3 10572227 -> 31261F8E-B7A8-4642-AAD3-9F0D9F25F3C3-郭静 - 下一个天亮.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 江琳琳 - 雪山之巅.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 江琳琳 - 雪山之巅.flac 18325952 -> C5472FEB-3055-47DF-A941-A4C3464A532F-江琳琳 - 雪山之巅.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 打开.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 打开.flac 40447086 -> 0C86794E-C602-443B-B950-3A4D075DACE1-黄霄雲 - 打开.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 米津玄師 - 春雷.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 米津玄師 - 春雷.flac 35927203 -> 2E8539B9-F26C-44D2-A76B-5BFBFEB34210-米津玄師 - 春雷.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 美人鱼.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 美人鱼.flac 31280550 -> 4B3B208B-071F-4DD8-BA50-8F8E81FBA54B-林俊杰 - 美人鱼.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 星星在唱歌.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 星星在唱歌.mp3 6433115 -> 3582648F-9B40-423C-AAEA-91C04689F563-司南 - 星星在唱歌.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐佳莹 - 最初的记忆.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐佳莹 - 最初的记忆.flac 21747002 -> F2A979C7-9858-492C-A104-713CB043FDFC-徐佳莹 - 最初的记忆.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 澤野弘之 Aimee Blackschleger - Release My Soul.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 澤野弘之 Aimee Blackschleger - Release My Soul.flac 29062038 -> EB7CC61D-74E4-4FEA-A3C5-18EBEDD61B0A-澤野弘之 Aimee Blackschleger - Release My Soul.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 演员.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 演员.flac 25364657 -> E00FE747-6EC0-4407-A1FD-794E7CCB4EA0-薛之谦 - 演员.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 回到过去.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 回到过去.flac 23750259 -> 285A97DB-E7AB-4B2D-A6AE-903EFD1DC259-周杰伦 - 回到过去.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周传雄 - 记事本.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周传雄 - 记事本.flac 28488157 -> EDECAC44-ED58-4F15-80F0-E863638245EF-周传雄 - 记事本.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 听见下雨的声音.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 听见下雨的声音.flac 33819935 -> E6846DA7-2FC6-4BEA-BD1B-D4382FB29193-周杰伦 - 听见下雨的声音.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 谜宫.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 谜宫.flac 55664713 -> FE42CC1A-3A1C-4AFD-BE68-D3793415954E-周深 - 谜宫.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup AliA - 声.flac ok
+[2026-12-27T13:47:33Z] acquire.ok AliA - 声.flac 35783603 -> C1145F11-C097-45AF-AD68-059709EB1AC4-AliA - 声.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Complicated - Avril Lavigne.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Complicated - Avril Lavigne.flac 31361945 -> EDAF70EB-15AE-4780-885B-2C479132B4E5-Complicated - Avril Lavigne.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Justin Bieber&Big Sean - As Long As You Love Me.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Justin Bieber&Big Sean - As Long As You Love Me.flac 29083073 -> 8BC6EADB-BE3F-4D23-84D8-7533D4BA6948-Justin Bieber&Big Sean - As Long As You Love Me.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 你不是真正的快乐.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 你不是真正的快乐.flac 35015946 -> 417213BF-48E7-4397-8F93-F25679035D9F-G.E.M. 邓紫棋 - 你不是真正的快乐.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Owl City Breanne Düren - The Saltwater Room.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Owl City Breanne Düren - The Saltwater Room.flac 52264239 -> 9E0271E4-C6F1-4088-83B4-E197C969F24C-Owl City Breanne Düren - The Saltwater Room.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 蔡健雅 - 红色高跟鞋.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 蔡健雅 - 红色高跟鞋.flac 25500622 -> 67C7A637-EA3F-444C-B417-37990917387F-蔡健雅 - 红色高跟鞋.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Taylor Swift - I Knew You Were Trouble.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Taylor Swift - I Knew You Were Trouble.flac 27359950 -> FD4A9C32-451C-4483-B6F7-D1EB267D2B94-Taylor Swift - I Knew You Were Trouble.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - アドベンチャー (冒险).flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - アドベンチャー (冒险).flac 45641467 -> D01EF73A-ADC4-432E-8D1D-C16BF3E6C6D7-YOASOBI - アドベンチャー (冒险).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黑屋乐队 - 我多想拥抱你.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黑屋乐队 - 我多想拥抱你.flac 24298117 -> CBEFB12D-4770-405C-934D-6659FFB3509E-黑屋乐队 - 我多想拥抱你.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 你逆着光而来.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 你逆着光而来.flac 23489182 -> B524732D-2363-4592-BB76-507300102EEF-黄霄雲 - 你逆着光而来.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 爱笑的眼睛.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 爱笑的眼睛.flac 25757762 -> 6B769123-6E85-40EC-B0B4-A8C02B0234C8-林俊杰 - 爱笑的眼睛.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 一千年以后.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 一千年以后.flac 25587444 -> 54ECD47E-3199-4F4A-BC2E-50B6C8119473-林俊杰 - 一千年以后.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 咆哮-EXO.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 咆哮-EXO.flac 27300300 -> 05CAA1B8-2288-4A28-841F-D2AEBEE50EE3-咆哮-EXO.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 刚刚好.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 刚刚好.flac 24220620 -> 3A8A3868-AB6A-4DC0-86BB-3994740ADCFD-薛之谦 - 刚刚好.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 王心凌 - 梦的光点.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 王心凌 - 梦的光点.flac 95196316 -> F7F0FFB9-568E-4203-9D5F-5AE9B2628BCE-王心凌 - 梦的光点.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 三生三世.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 三生三世.flac 30803179 -> 56F0A023-BFDC-423A-8850-2EE127687A97-张杰 - 三生三世.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 叶斯淳 - 我曾遇到一束光.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 叶斯淳 - 我曾遇到一束光.flac 54878331 -> 071426F6-6B85-42E6-9529-DC97FCC462A5-叶斯淳 - 我曾遇到一束光.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 本草纲目.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 本草纲目.flac 25311779 -> 0E86ED92-2A6B-43AA-A53E-F1980FDDE525-周杰伦 - 本草纲目.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 迷迭香.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 迷迭香.flac 29736030 -> 6A03CD96-55D5-47CB-A34E-36E3C7C8D6D0-周杰伦 - 迷迭香.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 英雄 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 英雄 [QQ_妖狐酷我].flac 26072246 -> 913840D0-E729-4517-9A22-BE67AF3F938B-周杰伦 - 英雄 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Avril Lavigne YUNGBLUD - I'm a Mess (with YUNGBLUD).flac ok
+[2026-12-27T13:47:33Z] acquire.ok Avril Lavigne YUNGBLUD - I'm a Mess (with YUNGBLUD).flac 42834257 -> CB02942A-5087-4EC6-AF2D-03D6243F2702-Avril Lavigne YUNGBLUD - I'm a Mess (with YUNGBLUD).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Adam Lambert - Chandelier.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Adam Lambert - Chandelier.flac 27997474 -> B5509604-F715-483F-877F-549010F76E7E-Adam Lambert - Chandelier.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Everybody Hurts - Avril Lavigne.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Everybody Hurts - Avril Lavigne.flac 29077602 -> 1C310716-60E4-4295-8534-D80DB9A9F62E-Everybody Hurts - Avril Lavigne.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Lucky (from Now You See Me Now You Don’t)-Reneé R.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Lucky (from Now You See Me Now You Don’t)-Reneé R.flac 19650640 -> CEF9F980-1278-4FD6-B18E-E05880EE20B6-Lucky (from Now You See Me Now You Don’t)-Reneé R.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M.邓紫棋 - 来自天堂的魔鬼.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M.邓紫棋 - 来自天堂的魔鬼.flac 29941616 -> 423AED16-B0CF-422C-8458-03663C8CC297-G.E.M.邓紫棋 - 来自天堂的魔鬼.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup SawanoHiroyuki[nZk] Tielle - Cage.flac ok
+[2026-12-27T13:47:33Z] acquire.ok SawanoHiroyuki[nZk] Tielle - Cage.flac 37555514 -> 604BCFFF-B5A4-41ED-843C-906E3223A899-SawanoHiroyuki[nZk] Tielle - Cage.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Usher、Pitbull - DJ Got Us Fallin' in Love [酷狗_星海酷狗].flac ok
+[2026-12-27T13:47:33Z] acquire.ok Usher、Pitbull - DJ Got Us Fallin' in Love [酷狗_星海酷狗].flac 27021285 -> 112A5A8B-09F2-4602-A20F-8F603DB02D85-Usher、Pitbull - DJ Got Us Fallin' in Love [酷狗_星海酷狗].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 숀 - Way Back Home.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 숀 - Way Back Home.flac 25673784 -> F1D1083F-9BBB-4DF7-AE1C-D73A9494CEEC-숀 - Way Back Home.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 『ユイカ』 - 紺色に憧れて.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 『ユイカ』 - 紺色に憧れて.flac 31610248 -> F64478DF-967E-43DA-8F57-4923C1699388-『ユイカ』 - 紺色に憧れて.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 高瀬統也 - 13月1日.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 高瀬統也 - 13月1日.flac 38670371 -> 33675AA9-BA44-4C5B-8EDC-6DC0A37EB88B-高瀬統也 - 13月1日.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 辉星 - Insomnia (失眠症) (불면증).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 辉星 - Insomnia (失眠症) (불면증).flac 26702727 -> 4F81D656-F3F9-46D9-9983-806DFEA8377F-辉星 - Insomnia (失眠症) (불면증).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 胡彦斌 - 红颜.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 胡彦斌 - 红颜.flac 89906857 -> 886187C0-5575-454E-9A42-5CCCB6D575A2-胡彦斌 - 红颜.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 黑武士.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 黑武士.flac 25460272 -> 85E7C25C-A45A-43C3-8187-F6A0DAB0CB8A-林俊杰 - 黑武士.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 鹿晗 - 勋章 [酷狗_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 鹿晗 - 勋章 [酷狗_妖狐酷我].flac 43603771 -> E2FB7620-EA4C-49A0-9071-124B466C9862-鹿晗 - 勋章 [酷狗_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 春不晚.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 春不晚.flac 48623238 -> 3ABDA224-5DF0-408E-A909-02C77A47EEA8-司南 - 春不晚.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐佳莹 - 到此为止.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐佳莹 - 到此为止.flac 25287587 -> A978BA19-A584-4463-8B02-9E179D1594AB-徐佳莹 - 到此为止.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 天份.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 天份.flac 23837166 -> 9CD52497-B85E-48C5-847F-57FE5F38963E-薛之谦 - 天份.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 郁可唯 - 像小时候一样.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 郁可唯 - 像小时候一样.flac 23926316 -> 5A9AE7C1-1250-45EC-9754-CDAB25E046AD-郁可唯 - 像小时候一样.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张韶涵 - 有形的翅膀 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张韶涵 - 有形的翅膀 [QQ_妖狐酷我].flac 22943057 -> 6A217179-D631-4F5B-A828-98F322923C9B-张韶涵 - 有形的翅膀 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 给我一首歌的时间.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 给我一首歌的时间.flac 31777340 -> 2BA4A94B-FA97-4857-ADA2-3602951A590F-周杰伦 - 给我一首歌的时间.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 说好的幸福呢 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 说好的幸福呢 [QQ_妖狐酷我].flac 27125382 -> 56FAD24D-DEB4-4E77-8605-047CCF11F907-周杰伦 - 说好的幸福呢 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 和光同尘.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 和光同尘.flac 24108948 -> 5E18E6F4-3422-415D-B14B-F7F5BE631BF2-周深 - 和光同尘.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup BIGBANG - 하루하루 (一天一天).flac ok
+[2026-12-27T13:47:33Z] acquire.ok BIGBANG - 하루하루 (一天一天).flac 32276744 -> 2C13C493-1543-4C43-A560-FD96BE146760-BIGBANG - 하루하루 (一天一天).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Aimer - Brave Shine.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Aimer - Brave Shine.flac 30617103 -> 293CB815-138C-407B-A585-4B451B9059A4-Aimer - Brave Shine.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 多远都要在一起.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 多远都要在一起.flac 24060725 -> 5F439B46-0CBB-4623-B559-DBA32530A021-G.E.M. 邓紫棋 - 多远都要在一起.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Islet 倚水 - 春を待つ (feat. 倚水).flac ok
+[2026-12-27T13:47:33Z] acquire.ok Islet 倚水 - 春を待つ (feat. 倚水).flac 60126163 -> 2461826F-A23C-400E-A27B-5244B9FD8583-Islet 倚水 - 春を待つ (feat. 倚水).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Novelbright - ツキミソウ.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Novelbright - ツキミソウ.flac 114414818 -> 8F5D9A3A-41F7-4825-89E7-7A6173B46635-Novelbright - ツキミソウ.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Starfield - Light of the World.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Starfield - Light of the World.flac 106532189 -> B483764B-1B67-4D04-BD50-EDC5515D65DA-Starfield - Light of the World.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - 舞台に立って.flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - 舞台に立って.flac 49764069 -> 0DD96A93-A93F-4143-B449-27777EA92E40-YOASOBI - 舞台に立って.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 阿YueYue - 我恨明月不照我.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 阿YueYue - 我恨明月不照我.flac 95042120 -> CDE69A19-8393-4264-BAE9-F037E21FA8C5-阿YueYue - 我恨明月不照我.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黑屋乐队 - 穿过星空拥抱你 (Single Version).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黑屋乐队 - 穿过星空拥抱你 (Single Version).flac 18032397 -> EE4D8AD6-36B9-4A68-BFEE-8B7F7ECE00F4-黑屋乐队 - 穿过星空拥抱你 (Single Version).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 回音如果.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 回音如果.flac 62339529 -> 3C450530-E66D-4EF4-8EC7-1BF8C37756DF-黄霄雲 - 回音如果.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 我还想她.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 我还想她.flac 31042138 -> 76575E46-96A5-4DAE-A250-C4A32DAC65C0-林俊杰 - 我还想她.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 镜予歌 陈小满阿 塔塔Anita - 诸神黄昏(Ragnarök).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 镜予歌 陈小满阿 塔塔Anita - 诸神黄昏(Ragnarök).flac 89070880 -> AB89CFB3-B3FC-4FB0-9219-F196A846F25D-镜予歌 陈小满阿 塔塔Anita - 诸神黄昏(Ragnarök).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 木吟风 鱼小五 - 美丽的神话 (r&b).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 木吟风 鱼小五 - 美丽的神话 (r&b).flac 31422355 -> D3751C0A-9BF1-43C2-8B22-3657777C6DE2-木吟风 鱼小五 - 美丽的神话 (r&b).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 逃跑计划 - 夜空中最亮的星.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 逃跑计划 - 夜空中最亮的星.flac 32153884 -> CB2DF082-6F2E-4105-B88F-DC5FFE95243C-逃跑计划 - 夜空中最亮的星.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 烟花易冷(rnb版) -DinDin _ Hi-Res无损音质 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 烟花易冷(rnb版) -DinDin _ Hi-Res无损音质 - Converted with FlexClip.mp3 5075583 -> 521C1C60-018E-4969-8952-56D222DC8492-烟花易冷(rnb版) -DinDin _ Hi-Res无损音质 - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 病态.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 病态.flac 30417273 -> DCFA33B9-028F-45A4-842D-838144CD928F-薛之谦 - 病态.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 爱琴海.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 爱琴海.flac 47888060 -> 3885EDA2-9984-44C6-8772-B86DA57F524D-周杰伦 - 爱琴海.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 策马.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 策马.flac 38248139 -> 50FAC15E-BBFD-4E71-A9A4-B4D3DF673E05-张杰 - 策马.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 困兽之斗.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 困兽之斗.flac 32586785 -> AE057D91-15C4-47EA-A974-55C04959CF8D-周杰伦 - 困兽之斗.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 云裳羽衣曲.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 云裳羽衣曲.flac 60275144 -> 7E6B62CD-9223-4744-BD23-90EED0F060ED-周深 - 云裳羽衣曲.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 我是如此相信.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 我是如此相信.flac 56541375 -> 3A845460-E92C-4E5D-82BC-8D2758FB260A-周杰伦 - 我是如此相信.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Avril Lavigne - Fall to Pieces.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Avril Lavigne - Fall to Pieces.flac 28248014 -> 5051DFA4-4614-4132-AC7D-971371D9DAB1-Avril Lavigne - Fall to Pieces.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup David Guetta Sia - Flames.flac ok
+[2026-12-27T13:47:33Z] acquire.ok David Guetta Sia - Flames.flac 25647117 -> 0DF9FCE2-459F-4031-9A2B-8F9C834DD535-David Guetta Sia - Flames.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 喜欢你.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 喜欢你.flac 28578911 -> 3340E2B3-9A9A-481E-A1C3-BC81FBAC440F-G.E.M. 邓紫棋 - 喜欢你.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Let Me Go - Avril Lavigne&Chad Kroeger.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Let Me Go - Avril Lavigne&Chad Kroeger.flac 31983008 -> 7ABA9678-88A6-4E30-A5DE-87BF34FA79D0-Let Me Go - Avril Lavigne&Chad Kroeger.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Sasablue - 不怕.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Sasablue - 不怕.flac 29088307 -> 8A72E645-DA80-4A92-A409-ED1210BFE26E-Sasablue - 不怕.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Taylor Swift Bon Iver - exile.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Taylor Swift Bon Iver - exile.flac 54909921 -> 3E29DCC4-8A0E-4165-A1AE-1C673CE85F62-Taylor Swift Bon Iver - exile.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - もしも命が描けたら (若能描绘生命).flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - もしも命が描けたら (若能描绘生命).flac 45747592 -> D70060BF-2B3F-4890-8D11-E28B7FA77CBC-YOASOBI - もしも命が描けたら (若能描绘生命).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 胡夏 - 那些年.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 胡夏 - 那些年.flac 42068806 -> 40D05A33-1702-44B9-8A20-3B4E1F21E77F-胡夏 - 那些年.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 戴羽彤 - 童话镇.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 戴羽彤 - 童话镇.flac 43819289 -> D86CD5CB-CA7E-4AD3-B76B-21C4E1F49C8F-戴羽彤 - 童话镇.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 翅膀.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 翅膀.flac 23549328 -> F54741E1-FADD-444D-A506-BE9142BCD4CE-林俊杰 - 翅膀.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 要不然我们就这样一万年.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 要不然我们就这样一万年.flac 30604435 -> 442DB09C-5FF1-41CD-B837-FE57A5014285-黄霄雲 - 要不然我们就这样一万年.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 G.E.M. 邓紫棋 - 手心的蔷薇.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 G.E.M. 邓紫棋 - 手心的蔷薇.flac 32663443 -> 63F91432-DA90-4FEF-A805-E7F6AAF6D9D1-林俊杰 G.E.M. 邓紫棋 - 手心的蔷薇.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 夏日入侵企画 - 极恶都市.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 夏日入侵企画 - 极恶都市.flac 105671328 -> E6D68246-41CC-46DC-836E-031751D14A22-夏日入侵企画 - 极恶都市.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 萨吉 - 玄鸟.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 萨吉 - 玄鸟.flac 52318324 -> D4C212EC-14E7-4636-8A47-DD913A2C41A4-萨吉 - 玄鸟.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 银临 - 流光记.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 银临 - 流光记.flac 54786909 -> FF96A7E7-CBEF-4490-A5D7-06663690A220-银临 - 流光记.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 木偶人.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 木偶人.flac 28737672 -> 82A36D43-23C3-482A-8DE0-004EE840BF7B-薛之谦 - 木偶人.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 等你下课 (with 杨瑞代).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 等你下课 (with 杨瑞代).flac 57035514 -> 8BFA8968-40EC-416D-B62E-8BB5DC840F93-周杰伦 - 等你下课 (with 杨瑞代).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 仰望星空.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 仰望星空.flac 56682481 -> 1F546D63-7155-4952-A714-34A400E61814-张杰 - 仰望星空.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 青花瓷.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 青花瓷.flac 26231337 -> CB23A622-79A6-4000-8908-AED1E3989F88-周杰伦 - 青花瓷.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 Lara梁心颐 - 珊瑚海.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 Lara梁心颐 - 珊瑚海.flac 29219972 -> D21749CC-B5D3-45E9-ACC4-CE5FAB9A710D-周杰伦 Lara梁心颐 - 珊瑚海.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Adam Lambert - Whataya Want from Me.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Adam Lambert - Whataya Want from Me.flac 29537643 -> 813237C4-F387-407D-A374-022678DFCE81-Adam Lambert - Whataya Want from Me.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Backstreet Boys - Shape Of My Heart.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Backstreet Boys - Shape Of My Heart.flac 29535020 -> D7EE34FE-B1B4-4AAB-B32C-84C8533A1AF3-Backstreet Boys - Shape Of My Heart.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup F.I.R.飞儿乐团 - Lydia.flac ok
+[2026-12-27T13:47:33Z] acquire.ok F.I.R.飞儿乐团 - Lydia.flac 28059145 -> 1EE7AF40-B38A-4003-9692-63FFA98A400B-F.I.R.飞儿乐团 - Lydia.flac
+[2026-12-27T13:47:33Z] acquire.fail hash-verify-report.json unsupportedType
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Maroon 5 - Maps (双声道).flac ok
+[2026-12-27T13:47:33Z] acquire.ok Maroon 5 - Maps (双声道).flac 73536638 -> 33DC83ED-80E5-44D4-AD64-55895CE99B7E-Maroon 5 - Maps (双声道).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Sia - Cheap Thrills.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Sia - Cheap Thrills.flac 25401474 -> 9CC263AC-A3C3-4979-847C-20B041B5DF2F-Sia - Cheap Thrills.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup ちょまいよ - ピロートーク.flac ok
+[2026-12-27T13:47:33Z] acquire.ok ちょまいよ - ピロートーク.flac 184959454 -> F3F16000-D5FF-40A3-B785-F478C6DA2079-ちょまいよ - ピロートーク.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 【SUNO V5】跳楼机-黑人福音跳楼版 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 【SUNO V5】跳楼机-黑人福音跳楼版 - Converted with FlexClip.mp3 4000657 -> E14DBAC2-9484-4E88-96C6-8D2BB99A559A-【SUNO V5】跳楼机-黑人福音跳楼版 - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Wiz Khalifa、Charlie Puth - See You Again (feat. Charlie Puth) [酷狗_星海酷狗].flac ok
+[2026-12-27T13:47:33Z] acquire.ok Wiz Khalifa、Charlie Puth - See You Again (feat. Charlie Puth) [酷狗_星海酷狗].flac 22930097 -> 9AEDBC07-02D1-4264-BAF8-E28BE28CE953-Wiz Khalifa、Charlie Puth - See You Again (feat. Charlie Puth) [酷狗_星海酷狗].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 淬炼.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 淬炼.flac 24882630 -> EFBECC3B-9F59-47D2-B3A5-81214FBF2570-黄霄雲 - 淬炼.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 给你给我-毛不易-wy_569200210.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 给你给我-毛不易-wy_569200210.flac 24364176 -> 471A0D1A-185F-4E64-9ABA-66A5DDDE093B-给你给我-毛不易-wy_569200210.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 裂缝中的阳光.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 裂缝中的阳光.flac 26812622 -> BAF38ADB-C3F1-444F-8932-9500BB019352-林俊杰 - 裂缝中的阳光.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 加木-主 动.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 加木-主 动.flac 6745915 -> 203291BE-B82F-4AB0-9087-9247275ED2C0-加木-主 动.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 孟美岐 - 有种.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 孟美岐 - 有种.flac 113234266 -> 1C353402-6768-448B-B4E9-3BDFD8015218-孟美岐 - 有种.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 苏州人家.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 苏州人家.flac 44895693 -> 6FF243EF-B93F-4F22-A392-32D0642816B2-司南 - 苏州人家.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐佳莹 - 一样的月光.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐佳莹 - 一样的月光.flac 29676091 -> 5F32A147-A09F-47D8-899D-2625A3A3A528-徐佳莹 - 一样的月光.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 澤野弘之 瑞葵(mizuki) - TuNGSTeN.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 澤野弘之 瑞葵(mizuki) - TuNGSTeN.flac 68677900 -> 4DB50344-1F7A-4E23-B519-7A06A1E48868-澤野弘之 瑞葵(mizuki) - TuNGSTeN.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 像风一样.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 像风一样.flac 25087711 -> 9C4217C0-D96C-4E07-B5C1-1330B24F4892-薛之谦 - 像风一样.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 黄金甲.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 黄金甲.flac 26795527 -> 55BF3A49-5DE2-4496-B1EB-7C31BE0D010F-周杰伦 - 黄金甲.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周传雄 - 黄昏.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周传雄 - 黄昏.flac 36729833 -> 417EB881-A72C-426E-8E67-2671EBFE7633-周传雄 - 黄昏.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 甜甜的.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 甜甜的.flac 30015947 -> EF3F615D-9902-4ECE-AE45-3A03BC9D4006-周杰伦 - 甜甜的.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 梦见你.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 梦见你.flac 27793567 -> A4CE7297-3572-42E8-94EF-7A833004E38E-周深 - 梦见你.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Aimer&Chelly - ninelie.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Aimer&Chelly - ninelie.flac 59017318 -> 631B4CB4-FFA1-42E2-A72F-8C96F8F64609-Aimer&Chelly - ninelie.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Che'Nelle-Sukidayo -Hyakkai No Koukai- (English Version).flac ok
+[2026-12-27T13:47:33Z] acquire.ok Che'Nelle-Sukidayo -Hyakkai No Koukai- (English Version).flac 12663747 -> 7095C677-6460-4BFD-9563-303D1A4D02C8-Che'Nelle-Sukidayo -Hyakkai No Koukai- (English Version).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Justin Bieber Ludacris - Baby.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Justin Bieber Ludacris - Baby.flac 25883241 -> 266F0568-CCA6-4215-B6FB-90C022800173-Justin Bieber Ludacris - Baby.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 另一个童话.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 另一个童话.flac 20870620 -> C1630202-DA62-4988-B4A8-1B431E7C0227-G.E.M. 邓紫棋 - 另一个童话.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Taylor Swift - Cruel Summer.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Taylor Swift - Cruel Summer.flac 37085622 -> B97673D2-0BF0-4131-9FFC-A7AB7D7772BE-Taylor Swift - Cruel Summer.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup OneRepublic - Sunshine.flac ok
+[2026-12-27T13:47:33Z] acquire.ok OneRepublic - Sunshine.flac 34780983 -> C82A4DBB-E7E1-4B8C-A6DB-38528503F763-OneRepublic - Sunshine.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - Watch me!.flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - Watch me!.flac 46388169 -> 0AF8B058-6776-4333-9E96-869EBE0E33AA-YOASOBI - Watch me!.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 不败的英雄-浪漫锯手.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 不败的英雄-浪漫锯手.flac 21932822 -> 50E95646-7531-4D02-B8E1-5F9C9F73F6D7-不败的英雄-浪漫锯手.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黑屋乐队 - 晚风.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黑屋乐队 - 晚风.flac 43538782 -> 4B14B6E9-C612-4B39-9226-674F2A64A1A5-黑屋乐队 - 晚风.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 奈何奈何.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 奈何奈何.flac 58487103 -> F60CCC97-02E3-4B95-88D5-C1827A4861D0-黄霄雲 - 奈何奈何.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 爱不会绝迹.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 爱不会绝迹.flac 29178515 -> 9A494AE3-A7B5-4A93-AD29-B9C47C16B01F-林俊杰 - 爱不会绝迹.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 学不会.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 学不会.flac 26472786 -> 226E7F2B-2842-49BC-A4A0-60CECA3E0A80-林俊杰 - 学不会.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 潘业成 - 说了分离.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 潘业成 - 说了分离.flac 106902925 -> 90AEB153-B5F5-4D4E-A2AD-FFB58B015048-潘业成 - 说了分离.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 王睿卓 加木 - 茶花开了，该回家了.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 王睿卓 加木 - 茶花开了，该回家了.flac 21147131 -> 0F60CA49-7AF5-4178-98E3-BE334909B687-王睿卓 加木 - 茶花开了，该回家了.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 方圆几里.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 方圆几里.flac 26692299 -> 21FBED0A-0F2F-4E9A-9336-A2F02F2F7433-薛之谦 - 方圆几里.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 杨胖雨 yihuik苡慧 - 我不要一直想你.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 杨胖雨 yihuik苡慧 - 我不要一直想你.flac 68908455 -> 0CD1E619-BC57-470F-A164-528F0A431B20-杨胖雨 yihuik苡慧 - 我不要一直想你.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 去未来一趟.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 去未来一趟.flac 53160254 -> DBA5D1B9-B214-4408-A23E-9BD625196A51-张杰 - 去未来一趟.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 美人鱼.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 美人鱼.flac 25952952 -> 82392FFB-B077-4584-902A-4B1140761902-周杰伦 - 美人鱼.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 半岛铁盒.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 半岛铁盒.flac 36654369 -> 5FBF780E-B51F-4353-A9A6-5B61B9AD22FE-周杰伦 - 半岛铁盒.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 一路向北.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 一路向北.flac 35467791 -> 0328DC2C-14E1-4605-A9E5-198DB345A044-周杰伦 - 一路向北.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Adam Lambert - Aftermath.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Adam Lambert - Aftermath.flac 36610122 -> A5802932-302B-4253-9E12-3222A6890EC9-Adam Lambert - Aftermath.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Avril Lavigne - Smile.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Avril Lavigne - Smile.flac 27450219 -> 350CBFC2-C66A-40F0-8E41-8E313248E2BE-Avril Lavigne - Smile.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Eric Saade - Take a Ride (Put 'Em in the Air).flac ok
+[2026-12-27T13:47:33Z] acquire.ok Eric Saade - Take a Ride (Put 'Em in the Air).flac 85700255 -> 5EA37B3D-82D6-428B-B42E-5DE37199A369-Eric Saade - Take a Ride (Put 'Em in the Air).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Lucifer-SHINee-wy_22761932.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Lucifer-SHINee-wy_22761932.flac 33812473 -> 2BBD6F83-7371-4B57-AE37-DD02B934D3D6-Lucifer-SHINee-wy_22761932.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - Where Did U Go.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - Where Did U Go.flac 30481262 -> 646FBB17-4808-440C-B2FE-5979257DB756-G.E.M. 邓紫棋 - Where Did U Go.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup SawanoHiroyuki[nZk] LiSA - narrative.flac ok
+[2026-12-27T13:47:33Z] acquire.ok SawanoHiroyuki[nZk] LiSA - narrative.flac 32936495 -> 1946F1FC-FE25-4F2C-9F24-AD506E075B07-SawanoHiroyuki[nZk] LiSA - narrative.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 볼빨간사춘기 - 우주를 줄게.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 볼빨간사춘기 - 우주를 줄게.flac 26930586 -> AFEEA11A-59D4-4102-96D6-1E0B0A8463A4-볼빨간사춘기 - 우주를 줄게.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup UrbanMonk-圣山.flac ok
+[2026-12-27T13:47:33Z] acquire.ok UrbanMonk-圣山.flac 8240657 -> 1AA01024-0DB0-44A6-94AA-76A720058408-UrbanMonk-圣山.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup [SUNO V5]孙燕姿-我不难过-黑人福音版 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok [SUNO V5]孙燕姿-我不难过-黑人福音版 - Converted with FlexClip.mp3 4736237 -> 741A92DA-1FFC-4636-84CA-3B007D3AC6E8-[SUNO V5]孙燕姿-我不难过-黑人福音版 - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 胡夏-飞翔吧！少年.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 胡夏-飞翔吧！少年.flac 11347294 -> EB2D2711-A713-40DB-9402-A94FC7FF831A-胡夏-飞翔吧！少年.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 凤凰传奇 - 海底(Live).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 凤凰传奇 - 海底(Live).flac 94244738 -> EFCE71A0-A73B-4FE1-9872-CCDD376A92FD-凤凰传奇 - 海底(Live).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 黑键.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 黑键.flac 41592830 -> 129B056C-430D-4B99-8F72-6CC03E44F162-林俊杰 - 黑键.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 王者荣耀 - 挑战.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 王者荣耀 - 挑战.flac 41582728 -> 10509E76-FA7A-4127-941E-CBFD96ADC7B9-黄霄雲 王者荣耀 - 挑战.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 鹿晗 - 我们的明天 [酷狗_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 鹿晗 - 我们的明天 [酷狗_妖狐酷我].flac 27051099 -> 60D75FFC-5DD4-4314-BCB6-14193B2BA450-鹿晗 - 我们的明天 [酷狗_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 奔赴.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 奔赴.flac 24535688 -> 7AFC7627-98D9-4F9B-A46B-F9CB6122AF95-司南 - 奔赴.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 绅士.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 绅士.flac 31713174 -> 11793FEC-C284-48D5-9772-55FEFDC6BA5D-薛之谦 - 绅士.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐佳莹 - 大雨将至.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐佳莹 - 大雨将至.flac 25121056 -> B8ECB003-4F74-428D-A2DD-B5B6D803F544-徐佳莹 - 大雨将至.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 银临 Aki阿杰 - 牵丝戏.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 银临 Aki阿杰 - 牵丝戏.flac 27299342 -> 56E4E0D0-4113-407D-8D20-6F89858324D4-银临 Aki阿杰 - 牵丝戏.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 搁浅.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 搁浅.flac 26260433 -> C81E6C32-CB6B-4335-A5F2-B4FA30382BE4-周杰伦 - 搁浅.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张韶涵 - 亲爱的，那不是爱情 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张韶涵 - 亲爱的，那不是爱情 [QQ_妖狐酷我].flac 30818121 -> A3A118A1-6A3F-4213-B3DE-2D3891E89FFB-张韶涵 - 亲爱的，那不是爱情 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 说好不哭 (with 五月天阿信).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 说好不哭 (with 五月天阿信).flac 43907119 -> 37052B31-C5DE-4FA1-88B9-4BCA6CA078C7-周杰伦 - 说好不哭 (with 五月天阿信).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 好风起.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 好风起.flac 54723456 -> F09937BC-A035-4553-A434-EF7A3A495AD0-周深 - 好风起.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Aimer - 星屑ビーナス.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Aimer - 星屑ビーナス.flac 30335334 -> E40B186F-425D-433B-98AD-F1DB5D1CA305-Aimer - 星屑ビーナス.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup BIGBANG - 뱅뱅뱅 (BANG BANG BANG).flac ok
+[2026-12-27T13:47:33Z] acquire.ok BIGBANG - 뱅뱅뱅 (BANG BANG BANG).flac 29859550 -> CB877F00-F8DA-4961-854B-C33C89833E89-BIGBANG - 뱅뱅뱅 (BANG BANG BANG).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 倒数.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 倒数.flac 27250139 -> 486A2154-7AC5-4D9B-B6C5-BF63FF7E3AF5-G.E.M. 邓紫棋 - 倒数.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Innocence - Avril Lavigne.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Innocence - Avril Lavigne.flac 30005646 -> F28CF815-77BD-4A64-9315-EC1FA2293ADB-Innocence - Avril Lavigne.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Sk8er Boi - Avril Lavigne.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Sk8er Boi - Avril Lavigne.flac 27072737 -> 12F345F2-B100-4A35-8FEE-70BFF9BB0271-Sk8er Boi - Avril Lavigne.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Nate Smith-Avril Lavigne - Bulletproof.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok Nate Smith-Avril Lavigne - Bulletproof.mp3 7403723 -> 344FC647-DDE1-4220-9960-EF18BF3A6B29-Nate Smith-Avril Lavigne - Bulletproof.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - 三原色.flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - 三原色.flac 53795076 -> 2918AAD6-7430-4C63-9646-C8691A36453A-YOASOBI - 三原色.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 好想爱这个世界啊 (Live)-华晨宇-wy_1436910205.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 好想爱这个世界啊 (Live)-华晨宇-wy_1436910205.flac 54366269 -> 32FBCF40-306E-47B1-8B7F-A1CABC9A5B3B-好想爱这个世界啊 (Live)-华晨宇-wy_1436910205.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 40mP miri-レイラ.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 40mP miri-レイラ.flac 10701530 -> FEFF49B5-2241-472B-9CCB-F8F083631DB3-40mP miri-レイラ.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 海豚泪.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 海豚泪.flac 23943870 -> 7811A5CB-C122-452B-A5DA-800623A6C6B0-黄霄雲 - 海豚泪.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 精卫-30年前，50年后.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 精卫-30年前，50年后.flac 37615924 -> 32FAC617-9C74-48D7-BC3E-18B5227543CB-精卫-30年前，50年后.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 她说.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 她说.flac 31317923 -> 3ED6EFE3-B2D6-4BD6-9FC7-C5BAAE377F55-林俊杰 - 她说.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 米津玄師 - ピースサイン (V字手势).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 米津玄師 - ピースサイン (V字手势).flac 31456612 -> 095CEA99-B6FD-4EF9-86EE-35E14B7A3BCC-米津玄師 - ピースサイン (V字手势).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 流浪的蛙蛙 - 瞬息.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 流浪的蛙蛙 - 瞬息.flac 25745247 -> 483DEE2D-1722-4E64-942C-93FA61360531-司南 流浪的蛙蛙 - 瞬息.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 变废为宝.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 变废为宝.flac 23875707 -> 69D2024A-D85B-4270-BB1C-261B0C5AB6C3-薛之谦 - 变废为宝.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 张靓颖 - 可.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 张靓颖 - 可.flac 54678184 -> 8BA62F63-625E-4E9A-A0C2-889839ED193D-薛之谦 张靓颖 - 可.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 澤野弘之 SennaRin - IVORY TOWER (feat. SennaRin).flac ok
+[2026-12-27T13:47:33Z] acquire.ok 澤野弘之 SennaRin - IVORY TOWER (feat. SennaRin).flac 21555266 -> 4C14153D-4C31-4E30-AC62-CB839B2F8701-澤野弘之 SennaRin - IVORY TOWER (feat. SennaRin).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周传雄 - 有没有一首歌会让你想起我.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周传雄 - 有没有一首歌会让你想起我.flac 30667685 -> 79EA2B25-2440-4E8A-A130-4B8A4CFB23F2-周传雄 - 有没有一首歌会让你想起我.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 开不了口.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 开不了口.flac 31868658 -> 74593335-DE9B-4B6F-877B-8376D8897C17-周杰伦 - 开不了口.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 我落泪情绪零碎.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 我落泪情绪零碎.flac 28903100 -> 6943A0A3-D75F-492F-B5DE-A337AF2B7C6C-周杰伦 - 我落泪情绪零碎.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Avril Lavigne - Bite Me.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Avril Lavigne - Bite Me.flac 23013949 -> C5AC8CA9-1CB2-4364-A49F-125C8FF8F90D-Avril Lavigne - Bite Me.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周深 - 一试有成.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周深 - 一试有成.flac 24423637 -> F521489D-BD8F-41C3-8DFC-955106841DC9-周深 - 一试有成.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup DAOKO 米津玄師 - 打ち上げ花火.flac ok
+[2026-12-27T13:47:33Z] acquire.ok DAOKO 米津玄師 - 打ち上げ花火.flac 34426641 -> 1D30F88D-6561-4EAC-9178-D140AD458EE7-DAOKO 米津玄師 - 打ち上げ花火.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 我的秘密.flac ok
+[2026-12-27T13:47:33Z] acquire.ok G.E.M. 邓紫棋 - 我的秘密.flac 30258050 -> 0E321BF7-3D45-4EB0-896A-E6EB32A5501F-G.E.M. 邓紫棋 - 我的秘密.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup ROSÉ Bruno Mars - APT..flac ok
+[2026-12-27T13:47:33Z] acquire.ok ROSÉ Bruno Mars - APT..flac 21732714 -> A706BDB7-09B4-453E-AF74-FE41D4B92992-ROSÉ Bruno Mars - APT..flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Taylor Swift - You Belong With Me.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Taylor Swift - You Belong With Me.flac 28669568 -> 7F2A0DF7-90C1-487B-8B3B-A37FE65A571A-Taylor Swift - You Belong With Me.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup LBI利比 - 小城夏天.flac ok
+[2026-12-27T13:47:33Z] acquire.ok LBI利比 - 小城夏天.flac 38847608 -> 32AA07F3-5F51-463D-8463-DAFF11D50DBB-LBI利比 - 小城夏天.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup YOASOBI - もう少しだけ (只要多一点).flac ok
+[2026-12-27T13:47:33Z] acquire.ok YOASOBI - もう少しだけ (只要多一点).flac 50857578 -> FA32C294-3C88-45D8-B0F0-03C6BE294A48-YOASOBI - もう少しだけ (只要多一点).flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 大头针 - 海屿你.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 大头针 - 海屿你.flac 105889287 -> 8BED7714-3489-40D1-9532-6829C7E81B16-大头针 - 海屿你.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 胡夏 - 爱夏.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 胡夏 - 爱夏.flac 32038962 -> 1F56D9FC-917A-48B0-8AF8-D43C54731071-胡夏 - 爱夏.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 血河.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 血河.flac 56405870 -> 7AD994F7-3933-4CDA-906C-890CF1BD5F7B-黄霄雲 - 血河.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 曹操.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 曹操.flac 29400723 -> 95A8B2CD-CE00-4122-B0A8-C95E525CE73A-林俊杰 - 曹操.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - Always Online.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - Always Online.flac 25382671 -> C3CE1CFA-05B8-4628-B4D8-AAD51202732C-林俊杰 - Always Online.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 曲肖冰 - 谁 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:33Z] acquire.ok 曲肖冰 - 谁 [QQ_妖狐酷我].flac 55429301 -> 798CF8A0-62CC-46A5-B1A8-768985AF5BB7-曲肖冰 - 谁 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 我们俩-郭顶-wy_85571.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 我们俩-郭顶-wy_85571.flac 21569276 -> 761AC6CE-8D35-417A-9039-9017D6036A68-我们俩-郭顶-wy_85571.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 薛之谦 - 骆驼.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 薛之谦 - 骆驼.flac 28260953 -> B0A24485-C998-4094-B5DD-F1D36351DA6F-薛之谦 - 骆驼.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 银临 - 沧海飞尘.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 银临 - 沧海飞尘.flac 47023107 -> ADD24C12-E1AA-411B-9327-5ACD70FFE8F5-银临 - 沧海飞尘.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 张杰 - 雪龙吟.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 张杰 - 雪龙吟.flac 47515807 -> 7B1AC604-5A31-4FEA-B74C-E7B8DD9C956F-张杰 - 雪龙吟.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 稻香.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 稻香.flac 26132456 -> 091C8880-FE85-430D-A2C1-6F3D8F297B9F-周杰伦 - 稻香.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 - 七里香.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 - 七里香.flac 35969337 -> 59085E1B-0679-4C06-B904-A6EC4202D5B3-周杰伦 - 七里香.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Adam Lambert - Shame.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Adam Lambert - Shame.flac 28392038 -> CE813FBE-5B3E-4A33-90A6-B1A18D243E5E-Adam Lambert - Shame.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 周杰伦 杨瑞代 - 我要夏天.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 周杰伦 杨瑞代 - 我要夏天.flac 29070087 -> 3A82AB6C-A9D1-4117-B397-28C478EC6861-周杰伦 杨瑞代 - 我要夏天.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Backstreet Boys - No Place.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Backstreet Boys - No Place.flac 20123541 -> F693BA66-9B78-4619-B3CF-6B2A3D6B63F6-Backstreet Boys - No Place.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Hailey Benedict - Next Time Around.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Hailey Benedict - Next Time Around.flac 19629681 -> 6273B943-9B32-4305-8EB0-CECDE8149F01-Hailey Benedict - Next Time Around.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup F.I.R.飞儿乐团 - 月牙湾.flac ok
+[2026-12-27T13:47:33Z] acquire.ok F.I.R.飞儿乐团 - 月牙湾.flac 38843139 -> 58B29CFC-66B4-4CBB-8ACA-5E6706DD74D0-F.I.R.飞儿乐团 - 月牙湾.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Manafest - Edge Of My Life.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Manafest - Edge Of My Life.flac 87220062 -> 2A52FE0E-847D-449F-A189-EF366298B2FA-Manafest - Edge Of My Life.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup SG-りりあ。 - 断捨離 (feat. りりあ。).mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok SG-りりあ。 - 断捨離 (feat. りりあ。).mp3 8404758 -> 80942A90-9790-4C94-8997-BCB956EBB722-SG-りりあ。 - 断捨離 (feat. りりあ。).mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup あたらよ - アカネチル.flac ok
+[2026-12-27T13:47:33Z] acquire.ok あたらよ - アカネチル.flac 96937525 -> EE6DAA3D-AFAB-424F-93EF-0E29EB6A34F1-あたらよ - アカネチル.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup Wish You Were Here - Avril Lavigne.flac ok
+[2026-12-27T13:47:33Z] acquire.ok Wish You Were Here - Avril Lavigne.flac 30021966 -> AD5EBDB7-CD9F-43A6-BBA7-3294D005CB6C-Wish You Were Here - Avril Lavigne.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 高瀬統也 Anson Kong - 白愛.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 高瀬統也 Anson Kong - 白愛.flac 44643406 -> 7B447F79-5A1E-49E6-A5BC-5BE7CE65263E-高瀬統也 Anson Kong - 白愛.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 【SUNO V5】庞麦郎-我的滑板鞋-黑人福音R&B - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:33Z] acquire.ok 【SUNO V5】庞麦郎-我的滑板鞋-黑人福音R&B - Converted with FlexClip.mp3 3672621 -> 9DCD46BB-380E-409F-BCB6-9954DF473A44-【SUNO V5】庞麦郎-我的滑板鞋-黑人福音R&B - Converted with FlexClip.mp3
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 黄霄雲 - 此间少年.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 黄霄雲 - 此间少年.flac 48850362 -> 53D94ED5-943E-4A18-9AAA-35EC22A51891-黄霄雲 - 此间少年.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 加木-狡兔死 走狗烹.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 加木-狡兔死 走狗烹.flac 8001640 -> ADE4F3FE-570A-4805-94DD-5ED59CDC1B45-加木-狡兔死 走狗烹.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 林俊杰 - 浪漫血液.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 林俊杰 - 浪漫血液.flac 32009991 -> 26DC9E4A-E96C-4C5B-9383-55B7BF6DE813-林俊杰 - 浪漫血液.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 毛不易 - 呓语.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 毛不易 - 呓语.flac 29838097 -> 79D56706-F049-4A63-8FD0-D5174B78E768-毛不易 - 呓语.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 司南 - 南风说.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 司南 - 南风说.flac 83877190 -> 12B5988E-7754-4818-A67A-FCF27B2050B1-司南 - 南风说.flac
+[2026-12-27T13:47:33Z] acquire.temp-cleanup 徐佳莹 - 一爱难求.flac ok
+[2026-12-27T13:47:33Z] acquire.ok 徐佳莹 - 一爱难求.flac 54407716 -> 476FFAB6-3A73-4AF9-AC7F-51B195D0FB9D-徐佳莹 - 一爱难求.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 澤野弘之 - Warcry.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 澤野弘之 - Warcry.flac 33539689 -> 5111E2A8-E216-4432-A9DD-73CDBF863E69-澤野弘之 - Warcry.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 我知道你都知道.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 我知道你都知道.flac 28408983 -> 5E990E41-7860-4C2C-99A8-5D3857B4C64F-薛之谦 - 我知道你都知道.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周传雄 - 花香.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周传雄 - 花香.flac 32725417 -> 891EA0F6-5BCF-458B-96FC-24548C0A8A14-周传雄 - 花香.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 花海.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 花海.flac 56095096 -> 088D5D84-B4C2-4248-8104-E011C0BE9DAE-周杰伦 - 花海.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 梯田.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 梯田.flac 22088982 -> DFB8386F-FEC3-4585-A2BD-D85FB33EFC03-周杰伦 - 梯田.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 漫漫.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 漫漫.flac 50883515 -> 05ED7084-F076-4BDA-8830-908F7C7A42F9-周深 - 漫漫.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup CHANYEOL&펀치 - Stay With Me.flac ok
+[2026-12-27T13:47:34Z] acquire.ok CHANYEOL&펀치 - Stay With Me.flac 42741930 -> 2A68BC8D-171E-4A00-AC93-04173DEE0484-CHANYEOL&펀치 - Stay With Me.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - コイワズライ.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - コイワズライ.flac 29460873 -> AB9F008C-02BA-4588-B30B-0EE128B4E357-Aimer - コイワズライ.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 老人与海.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 老人与海.flac 19971921 -> 47BA1B60-66C7-48AD-9F25-C373E1BEDA15-G.E.M. 邓紫棋 - 老人与海.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Justin Bieber Jaden - Never Say Never.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Justin Bieber Jaden - Never Say Never.flac 28334492 -> 23BD6897-59E5-4817-AE55-3F40EB1B3A1B-Justin Bieber Jaden - Never Say Never.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup OneRepublic - Someday.flac ok
+[2026-12-27T13:47:34Z] acquire.ok OneRepublic - Someday.flac 21157122 -> FCDCED20-6AB7-4609-9DE0-149E59485DF0-OneRepublic - Someday.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Taylor Swift - Back To December.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Taylor Swift - Back To December.flac 35292077 -> 3616A43A-3F7A-4FEE-9437-96345DA530C9-Taylor Swift - Back To December.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - Biri-Biri.flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - Biri-Biri.flac 44841092 -> 1BD20AF4-553E-42D4-9CD8-31EBFFCFABA4-YOASOBI - Biri-Biri.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 白挺 熊出没 - 终会与你同行.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 白挺 熊出没 - 终会与你同行.flac 45472747 -> 5CC357FD-124F-4C09-8C7B-37821652EE09-白挺 熊出没 - 终会与你同行.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黑屋乐队 - 所以遇见你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黑屋乐队 - 所以遇见你.flac 62628084 -> DD7C8832-3AD9-497C-897A-908113653F4A-黑屋乐队 - 所以遇见你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 梦返.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 梦返.flac 31742168 -> 6065F4A5-1EF8-4365-819B-F1B21738C8A0-黄霄雲 - 梦返.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 梁静茹 - 给未来的自己.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 梁静茹 - 给未来的自己.flac 98470597 -> 579C3031-C514-4330-9C07-D01217CB049A-梁静茹 - 给未来的自己.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 修炼爱情.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 修炼爱情.flac 33124059 -> 8EFDC80C-52DE-423E-B138-48BD488FEA1C-林俊杰 - 修炼爱情.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 派伟俊 mac ova seas - 左转灯 (1000 Times ＋1).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 派伟俊 mac ova seas - 左转灯 (1000 Times ＋1).flac 72879326 -> FB87D9E3-4CAF-4F28-B705-5036F6CAE57F-派伟俊 mac ova seas - 左转灯 (1000 Times ＋1).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 王蓉 - 要抱抱 [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 王蓉 - 要抱抱 [QQ_妖狐酷我].flac 29441153 -> ABB1E9E7-1506-4C47-A4AD-58A6BA1334BD-王蓉 - 要抱抱 [QQ_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 动物世界.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 动物世界.flac 21959896 -> F100EF41-1734-4F3F-8359-7EBB3D18A54E-薛之谦 - 动物世界.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 颜人中 - 遇到.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 颜人中 - 遇到.flac 60638824 -> C003095C-605A-4C0E-B14B-7CAD02A4DA13-颜人中 - 遇到.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 千万次想象.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 千万次想象.flac 50692628 -> 7A491128-D21C-4B7A-9D24-02991101E9CD-张杰 - 千万次想象.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 白色风车.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 白色风车.flac 32652019 -> 92348A01-A324-4B5A-BFBC-AB9F9F752B98-周杰伦 - 白色风车.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 麦芽糖.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 麦芽糖.flac 33201637 -> 9CFFF9FC-ED46-4751-A5E3-D2A46A7E58F4-周杰伦 - 麦芽糖.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup A2O LITE_A2O - NEON [QQ_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok A2O LITE_A2O - NEON [QQ_妖狐酷我].flac 48987871 -> 699F5CA7-AFA3-4A72-9897-123A820AFE79-A2O LITE_A2O - NEON [QQ_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 夜曲.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 夜曲.flac 26896141 -> D8FB5ADF-7FFB-45A7-BA99-C4BB607F9C52-周杰伦 - 夜曲.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Avril Lavigne - Nobody's Home.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Avril Lavigne - Nobody's Home.flac 28130907 -> 0C8476FB-26E3-4DAF-BDA1-479DFFC2EA8D-Avril Lavigne - Nobody's Home.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Ellie Goulding - Love Me Like You Do.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Ellie Goulding - Love Me Like You Do.flac 94851367 -> 375977F5-24DE-4D40-AA7F-6BECA50EB28C-Ellie Goulding - Love Me Like You Do.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - A.I.N.Y..flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - A.I.N.Y..flac 27959133 -> 46667404-457B-46B5-AA93-13690CE4536D-G.E.M. 邓紫棋 - A.I.N.Y..flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Listen - ONE OK ROCK&Avril Lavigne.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Listen - ONE OK ROCK&Avril Lavigne.flac 26315825 -> 1E3D7C07-6C0C-4CC6-8CC7-7845F9AC3947-Listen - ONE OK ROCK&Avril Lavigne.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup SawanoHiroyuki[nZk] Anly - Tranquility.flac ok
+[2026-12-27T13:47:34Z] acquire.ok SawanoHiroyuki[nZk] Anly - Tranquility.flac 36576554 -> 3773210B-450D-4F61-AC34-D22CD5CEBFB6-SawanoHiroyuki[nZk] Anly - Tranquility.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Tyron Hapi Jordie Ireland Cassadee Pope - Make You Mine.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Tyron Hapi Jordie Ireland Cassadee Pope - Make You Mine.flac 60531714 -> C728D29C-A9A7-44E6-B7D6-93893074D6F2-Tyron Hapi Jordie Ireland Cassadee Pope - Make You Mine.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 마리아 (Maria)-华莎-wy_1459013594.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 마리아 (Maria)-华莎-wy_1459013594.flac 24950191 -> 4AA057C7-AE47-4DE4-8213-AA181A0CE13E-마리아 (Maria)-华莎-wy_1459013594.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 冯子晨 - 半山腰.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 冯子晨 - 半山腰.flac 41231033 -> 4EE25DD3-E477-43A7-90F6-5A6D0EB5F518-冯子晨 - 半山腰.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 胡夏 - 一定有人爱着你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 胡夏 - 一定有人爱着你.flac 60026006 -> 5883B7EE-068F-4A8C-B4C0-036952D19B1B-胡夏 - 一定有人爱着你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 裹着心的光.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 裹着心的光.flac 61099767 -> F71541A9-A69A-4282-8647-FDF45206579E-林俊杰 - 裹着心的光.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 王赫野 - 蝴蝶夫人.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 王赫野 - 蝴蝶夫人.flac 43745739 -> 41FF24CB-AA17-4CF7-8A96-DFB177A0658D-黄霄雲 王赫野 - 蝴蝶夫人.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 卢卢快闭嘴-心之火.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 卢卢快闭嘴-心之火.flac 8605330 -> 16A241BC-0A7B-452F-9A2B-B4F520441E4B-卢卢快闭嘴-心之火.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 顺其自然 (Been Through)-EXO.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 顺其自然 (Been Through)-EXO.flac 27725355 -> 35227F21-6A8D-4363-9653-8F444C98BFB7-顺其自然 (Been Through)-EXO.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 徐佳莹 - 不舍(《斗罗大陆》动画片尾曲).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 徐佳莹 - 不舍(《斗罗大陆》动画片尾曲).flac 34718262 -> CA13B4C6-827E-4BE2-93D2-CCF7C70611F0-徐佳莹 - 不舍(《斗罗大陆》动画片尾曲).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 认真的雪.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 认真的雪.flac 26798762 -> 496FDC72-A614-467A-89ED-EB8968642DB3-薛之谦 - 认真的雪.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张靓颖&张杰 - 燕归巢.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张靓颖&张杰 - 燕归巢.flac 21639420 -> DDE40178-BD89-4C44-9942-CA19FDC967D9-张靓颖&张杰 - 燕归巢.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 银临 云之泣 - 锦鲤抄.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 银临 云之泣 - 锦鲤抄.flac 28650487 -> 6370684A-0AED-4A22-990E-C24C5A395B29-银临 云之泣 - 锦鲤抄.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 告白气球.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 告白气球.flac 47134400 -> 1D76942A-7D0C-460B-9765-330269A1E408-周杰伦 - 告白气球.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 双刀 [酷我_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 双刀 [酷我_妖狐酷我].flac 35881418 -> 02D44200-E609-4287-AA8D-F1C1D9E250D3-周杰伦 - 双刀 [酷我_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 光亮.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 光亮.flac 58479082 -> A5EFC406-B3B3-4E37-8887-FDB8CEB49922-周深 - 光亮.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup BIGBANG - IF YOU.flac ok
+[2026-12-27T13:47:34Z] acquire.ok BIGBANG - IF YOU.flac 27866216 -> 92A80C97-513B-45EA-8792-5AA49EFF8E5A-BIGBANG - IF YOU.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 11.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 11.flac 51089871 -> 654EDF3D-E62C-40B3-8947-8087FF545386-G.E.M. 邓紫棋 - 11.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - 茜さす.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - 茜さす.flac 40257282 -> ACFB33B8-E74E-49EF-A503-49CB27424647-Aimer - 茜さす.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Immortals-Fall Out Boy-wy_30064351.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Immortals-Fall Out Boy-wy_30064351.flac 24671207 -> B88B364E-5748-4E70-B186-D7D2D7E32A97-Immortals-Fall Out Boy-wy_30064351.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup My Songs Know What You Did In The Dark (Light Em Up)-Fall Out Boy-wy_26199446.flac ok
+[2026-12-27T13:47:34Z] acquire.ok My Songs Know What You Did In The Dark (Light Em Up)-Fall Out Boy-wy_26199446.flac 39387003 -> CAC23F25-4A93-4313-84D7-E5E31F33A764-My Songs Know What You Did In The Dark (Light Em Up)-Fall Out Boy-wy_26199446.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - 群青.flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - 群青.flac 57928829 -> E7ADD03D-0247-42D2-AA66-723CEE2A4E5B-YOASOBI - 群青.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Sia - Unstoppable.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Sia - Unstoppable.flac 27192427 -> 3B48ACF5-5BE1-42FD-88B6-8C3007190F70-Sia - Unstoppable.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 24kGoldn-Justin Bieber-J Balvin-iann dior - Mood.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 24kGoldn-Justin Bieber-J Balvin-iann dior - Mood.mp3 7761518 -> 6CCFB96F-6F8B-4DDC-97F0-6EA7B55FAC2B-24kGoldn-Justin Bieber-J Balvin-iann dior - Mood.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 夯爆了！《淘金小镇》英文版，周杰伦喜欢old town road于是让Billy Ray Cyrus和Lil Nas X来唱纯正乡村陷阱 - Converted with Flex.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 夯爆了！《淘金小镇》英文版，周杰伦喜欢old town road于是让Billy Ray Cyrus和Lil Nas X来唱纯正乡村陷阱 - Converted with Flex.mp3 4620887 -> 754C0C9A-E9FF-4027-8EEE-0E4530830A58-夯爆了！《淘金小镇》英文版，周杰伦喜欢old town road于是让Billy Ray Cyrus和Lil Nas X来唱纯正乡村陷阱 - Converted with Flex.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 光之黎明.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 光之黎明.flac 31987267 -> 4F0919A5-C47A-4D85-9D72-97349E506876-黄霄雲 - 光之黎明.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 金莎 林俊杰 - 被风吹过的夏天.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 金莎 林俊杰 - 被风吹过的夏天.flac 29672938 -> B8891149-1605-4329-A7CB-6131CA5DA64C-金莎 林俊杰 - 被风吹过的夏天.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 杀手.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 杀手.flac 33853789 -> 9CFD7C63-9678-4B41-B9D3-B05A5D13C0CD-林俊杰 - 杀手.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 米津玄師 - アイネクライネ (小小的我).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 米津玄師 - アイネクライネ (小小的我).flac 33528871 -> 99062DF2-1E48-4817-9AF9-59B2E9998556-米津玄師 - アイネクライネ (小小的我).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 司南 国风新语 汐音社 - 风过谢桃花.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 司南 国风新语 汐音社 - 风过谢桃花.flac 43697792 -> 0EC020EA-B0EB-4681-9767-E83EFD694B29-司南 国风新语 汐音社 - 风过谢桃花.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 背过手.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 背过手.flac 28249922 -> 910A4119-4B8B-4CD2-B19A-8FACC20638FE-薛之谦 - 背过手.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 郭聪明 - 耗尽.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 郭聪明 - 耗尽.flac 29777761 -> B3E30385-D471-451D-BD9B-358B34490C92-薛之谦 郭聪明 - 耗尽.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 澤野弘之 mpi Benjamin - Inferno.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 澤野弘之 mpi Benjamin - Inferno.flac 31294617 -> DF48C264-0EF7-45DA-95EC-BEEB89F4D22F-澤野弘之 mpi Benjamin - Inferno.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周传雄 - 弱水三千.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周传雄 - 弱水三千.flac 39128139 -> 66290C0E-D688-4F24-AF55-F5D9B0253AD0-周传雄 - 弱水三千.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 菊花台.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 菊花台.flac 31791173 -> B4B52E79-454D-4502-8C3A-1ED966F429D9-周杰伦 - 菊花台.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 小美满.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 小美满.flac 46519453 -> 4991E7AB-7B99-4446-9479-A279A4CCAF87-周深 - 小美满.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 我的地盘.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 我的地盘.flac 29065535 -> 7DAB3AF7-6824-488B-9EA3-C02928D22C32-周杰伦 - 我的地盘.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Anthem Lights - Love You Like the Movies.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Anthem Lights - Love You Like the Movies.flac 87812652 -> 53EE8379-5A50-4D9E-95F2-41582742C4BB-Anthem Lights - Love You Like the Movies.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 唯一.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 唯一.flac 51021435 -> 512264B5-C293-4D12-97E1-78B98A231A67-G.E.M. 邓紫棋 - 唯一.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Dan + Shay Justin Bieber - 10,000 Hours.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Dan + Shay Justin Bieber - 10,000 Hours.flac 20491810 -> 2F951249-1EDF-4734-B7DF-AC92B59A379A-Dan + Shay Justin Bieber - 10,000 Hours.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Lauren Paley Cole Rolland - Numb.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Lauren Paley Cole Rolland - Numb.flac 22028938 -> 98D9DBBE-B102-4324-8445-6D7F37293A1D-Lauren Paley Cole Rolland - Numb.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Taylor Swift - Welcome To New York.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Taylor Swift - Welcome To New York.flac 27375122 -> 8AA99071-4E95-4AA8-B8D6-E69A93E66F97-Taylor Swift - Welcome To New York.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Rock n Roll - Avril Lavigne.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Rock n Roll - Avril Lavigne.flac 29260372 -> 6BA3FFB4-0375-497F-A26C-3DB0716EC5D6-Rock n Roll - Avril Lavigne.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - ミスター (先生).flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - ミスター (先生).flac 44218936 -> 83A28777-D615-4508-B4D3-4DDB92FC0371-YOASOBI - ミスター (先生).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 洪辰&宁桓宇&熊出没 - 我乘着风飞过来.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 洪辰&宁桓宇&熊出没 - 我乘着风飞过来.flac 49591120 -> 05D526EC-775A-4073-B4BE-203D6253BAE6-洪辰&宁桓宇&熊出没 - 我乘着风飞过来.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 陈奕迅 - 十年 [酷我_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 陈奕迅 - 十年 [酷我_妖狐酷我].flac 21738736 -> 53AD586E-1C8E-42BD-B763-B5D0A46FF6B7-陈奕迅 - 十年 [酷我_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 星辰大海.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 星辰大海.flac 22978834 -> E5470C9E-1266-4869-8E3A-85E3CE9FE90D-黄霄雲 - 星辰大海.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 醉赤壁.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 醉赤壁.flac 32218875 -> C3828677-5925-4FF5-9505-E2562DE057C1-林俊杰 - 醉赤壁.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 不为谁而作的歌.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 不为谁而作的歌.flac 31443744 -> 4FAD2D89-E865-4197-842B-05F091E5EDDF-林俊杰 - 不为谁而作的歌.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 秦基博 - Rain.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 秦基博 - Rain.flac 34127986 -> 4BBAF039-61FE-4EC3-934F-6FE484C7F979-秦基博 - Rain.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 洛城.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 洛城.flac 29010489 -> E3675722-7C16-4657-B146-D542DB0DE28B-薛之谦 - 洛城.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 我管你-华晨宇-wy_32619105.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 我管你-华晨宇-wy_32619105.flac 32892872 -> 851FE086-1A74-4FC4-9BCB-B4B00EC7EE46-我管你-华晨宇-wy_32619105.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 银临 - 不老梦.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 银临 - 不老梦.flac 25727351 -> DF34AF72-6C08-4DCE-ADD4-D6CCF5F23F11-银临 - 不老梦.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 星星.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 星星.flac 36276334 -> BB216443-3D89-4941-928B-28C96843B5E7-张杰 - 星星.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 大笨钟.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 大笨钟.flac 27180383 -> F3B2934F-0E63-4836-8854-BC8CF20C94E8-周杰伦 - 大笨钟.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 你听得到.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 你听得到.flac 23890410 -> BAC50BFF-7F27-4963-9AE1-0DC2C7F27EB6-周杰伦 - 你听得到.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Adam Lambert - Runnin'.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Adam Lambert - Runnin'.flac 30379203 -> B79EF9CE-559B-42FA-A2AD-5F3C2796F5EE-Adam Lambert - Runnin'.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 林迈可 - 四面楚歌.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 林迈可 - 四面楚歌.flac 30622844 -> 113199A0-CCAD-4396-BEF6-8399767093B7-周杰伦 林迈可 - 四面楚歌.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Backstreet Boys - I Want It That Way.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Backstreet Boys - I Want It That Way.flac 26603497 -> 0E4029E4-F4D6-44EF-BD89-4C92C34BBF5A-Backstreet Boys - I Want It That Way.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup F.I.R.飞儿乐团 - 我们的爱.flac ok
+[2026-12-27T13:47:34Z] acquire.ok F.I.R.飞儿乐团 - 我们的爱.flac 34164123 -> 9226623D-70F1-4234-8A8F-10E7A8A57396-F.I.R.飞儿乐团 - 我们的爱.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup HACHI - Twilight Line.flac ok
+[2026-12-27T13:47:34Z] acquire.ok HACHI - Twilight Line.flac 91790625 -> 48D405A0-91B1-4C22-8772-333918ABF907-HACHI - Twilight Line.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup MACO 鷲尾伶菜 - Dear My Friend.flac ok
+[2026-12-27T13:47:34Z] acquire.ok MACO 鷲尾伶菜 - Dear My Friend.flac 87838482 -> 279424D3-85E3-4805-8C5A-5B7AC876BB88-MACO 鷲尾伶菜 - Dear My Friend.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup SennaRin - theFLOWER.flac ok
+[2026-12-27T13:47:34Z] acquire.ok SennaRin - theFLOWER.flac 76938595 -> 5C853602-4A2D-4F04-B2C8-614B2795E64B-SennaRin - theFLOWER.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup When You're Gone - Avril Lavigne.flac ok
+[2026-12-27T13:47:34Z] acquire.ok When You're Gone - Avril Lavigne.flac 29164744 -> 58E14D0C-25A9-4CF0-B025-D0C3663866B1-When You're Gone - Avril Lavigne.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 【SUNO V5】梦飞船-不值得-黑人福音Soul - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 【SUNO V5】梦飞船-不值得-黑人福音Soul - Converted with FlexClip.mp3 5526700 -> B1A0498B-391D-4404-9D8B-64641B651095-【SUNO V5】梦飞船-不值得-黑人福音Soul - Converted with FlexClip.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 피터팬 (Peter Pan)-EXO.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 피터팬 (Peter Pan)-EXO.flac 31403244 -> 670A33A1-4802-4C6E-81D3-43537A7109F5-피터팬 (Peter Pan)-EXO.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 高瀬統也 茉ひる - タイムレス (feat. 茉ひる).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 高瀬統也 茉ひる - タイムレス (feat. 茉ひる).flac 39600586 -> 5FBD1B25-0454-4E56-8034-49B97A50E8D4-高瀬統也 茉ひる - タイムレス (feat. 茉ひる).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 加木 - 十里.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 加木 - 十里.flac 37032329 -> E88E3266-2793-48D3-A1B2-4F634532787C-加木 - 十里.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄龄 HOYO-MiX - TruE.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄龄 HOYO-MiX - TruE.flac 42464065 -> 3C1136EB-7919-41D2-9630-460EC12D8AF1-黄龄 HOYO-MiX - TruE.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 可惜没如果.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 可惜没如果.flac 34055960 -> C41BB4E5-52F4-48D5-879B-7E524F5CD4E8-林俊杰 - 可惜没如果.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 毛不易 - 一程山路.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 毛不易 - 一程山路.flac 21387311 -> 201B912A-82D6-4EBE-B425-393BD6828470-毛不易 - 一程山路.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 司南 - 梦与星海之间.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 司南 - 梦与星海之间.flac 41787372 -> AE692EB1-6B19-4227-9A37-8CCDC3EDB961-司南 - 梦与星海之间.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 徐佳莹 - 行走的鱼.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 徐佳莹 - 行走的鱼.flac 52440704 -> 765C9B4A-97AF-4E88-A9DF-BD6A744B287D-徐佳莹 - 行走的鱼.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 我好像在哪见过你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 我好像在哪见过你.flac 27360036 -> 68203581-DDB9-457B-8B69-3BCFF0435C4D-薛之谦 - 我好像在哪见过你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 澤野弘之 - Call of Silence.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 澤野弘之 - Call of Silence.flac 16688814 -> BD336A0F-B8F1-4605-91C4-9FEA8B74AD7C-澤野弘之 - Call of Silence.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 红模仿.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 红模仿.flac 21612340 -> 4ABB08AE-5E5F-48BD-8B0F-4A97149F2DA3-周杰伦 - 红模仿.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周传雄 - 关不上的窗.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周传雄 - 关不上的窗.flac 33949852 -> 915AC35E-A6CA-414E-9136-65DA52970AA7-周传雄 - 关不上的窗.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 淘金小镇.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 淘金小镇.flac 56119104 -> 6EB90EF8-A416-44E5-B912-751C37C63E42-周杰伦 - 淘金小镇.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - カタオモイ.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - カタオモイ.flac 23280659 -> 4178917B-DE94-4A22-8273-722272F312CF-Aimer - カタオモイ.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 聊聊.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 聊聊.flac 37863579 -> A7EFB169-F44B-4D32-AB0E-F6DC1EE989BF-周深 - 聊聊.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 句号.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 句号.flac 26612121 -> BC51B2F7-38F0-4486-A35B-FE61FACA4E9C-G.E.M. 邓紫棋 - 句号.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Centuries-Fall Out Boy-wy_29307038.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Centuries-Fall Out Boy-wy_29307038.flac 31051713 -> 0302E9F7-2507-440E-ADA7-2354624AEABB-Centuries-Fall Out Boy-wy_29307038.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Justin Bieber - One Time.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Justin Bieber - One Time.flac 29376966 -> 487C2BD2-AA04-43DE-AD32-21C86CFCC9AD-Justin Bieber - One Time.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup OneRepublic - Secrets.flac ok
+[2026-12-27T13:47:34Z] acquire.ok OneRepublic - Secrets.flac 26188591 -> 07D201CE-26FE-48DB-BCC4-6F881F1C008D-OneRepublic - Secrets.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Tank - 三国恋.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Tank - 三国恋.flac 33153965 -> A93678FB-78E4-424F-AFD2-834D86389109-Tank - 三国恋.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - 祝福.flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - 祝福.flac 47547593 -> 4957B0BD-5AAB-4519-898C-1CF6C1B2246D-YOASOBI - 祝福.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 白挺 熊出没 - 你从未离去.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 白挺 熊出没 - 你从未离去.flac 40096462 -> 21622EF7-41C5-4E20-8163-85C22621F53B-白挺 熊出没 - 你从未离去.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黑屋乐队 - 逆旅.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黑屋乐队 - 逆旅.flac 72271461 -> 5A9DDD41-850F-4349-8CDF-7407C90E30E8-黑屋乐队 - 逆旅.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 没语季节.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 没语季节.flac 53373895 -> 34E73FA3-D51C-4510-A5CF-A3F537AD2A54-黄霄雲 - 没语季节.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 李佳薇 - 甲乙丙丁 [酷狗_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 李佳薇 - 甲乙丙丁 [酷狗_妖狐酷我].flac 23211692 -> B108830E-8FB0-4EE2-86CD-B8394BBD479A-李佳薇 - 甲乙丙丁 [酷狗_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 新地球.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 新地球.flac 33917558 -> BC0EDAD5-9D22-479C-B971-F49079D7DB1B-林俊杰 - 新地球.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 王力宏 - 天地龙鳞 [酷我_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 王力宏 - 天地龙鳞 [酷我_妖狐酷我].flac 43444335 -> B0698B8C-7E8F-4BE1-9DB2-28DB3875C850-王力宏 - 天地龙鳞 [酷我_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 欧阳耀莹 - 戒不掉(原声版).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 欧阳耀莹 - 戒不掉(原声版).flac 33476186 -> DBCAFBA6-D705-43C4-BE09-D0340C867369-欧阳耀莹 - 戒不掉(原声版).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 等我回家.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 等我回家.flac 29485396 -> 43CFE2EA-76FD-4460-AADD-04F5A9CB5519-薛之谦 - 等我回家.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 颜人中 - 有些.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 颜人中 - 有些.flac 80480464 -> 2103645D-B635-4568-8947-F3629126AB17-颜人中 - 有些.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 逆战.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 逆战.flac 54537030 -> 68424CE3-CA0D-447E-93F6-68A650BE31D8-张杰 - 逆战.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 龙战骑士.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 龙战骑士.flac 34079891 -> 939F009F-58BE-4E23-8F37-924ED3C5913E-周杰伦 - 龙战骑士.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 暗号.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 暗号.flac 30018532 -> 843965D5-911B-4930-85D1-D87061352530-周杰伦 - 暗号.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 爷爷泡的茶.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 爷爷泡的茶.flac 29721478 -> DFAE6500-C70C-47CB-ADC0-B5F74B2C64E7-周杰伦 - 爷爷泡的茶.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 子安gkuank-雨是神明的烟花.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 子安gkuank-雨是神明的烟花.flac 8606968 -> 7D90E2A2-EB82-4883-879A-AF17AD70603F-子安gkuank-雨是神明的烟花.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Avril Lavigne - Keep Holding On.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Avril Lavigne - Keep Holding On.flac 32384125 -> A9E77529-919F-4B43-A878-FA010E325F23-Avril Lavigne - Keep Holding On.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup eddiekwon - 半心虹.flac ok
+[2026-12-27T13:47:34Z] acquire.ok eddiekwon - 半心虹.flac 92119465 -> 5F707198-1CD7-4B98-94C7-475E1A0CB84D-eddiekwon - 半心虹.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup LiSA Felix - ReawakeR.flac ok
+[2026-12-27T13:47:34Z] acquire.ok LiSA Felix - ReawakeR.flac 39599943 -> D13EF057-A7DD-4A74-9B75-5053800AAD32-LiSA Felix - ReawakeR.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 再见.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 再见.flac 22518950 -> 25C5AAA7-C710-46D8-A30A-8DC85118038B-G.E.M. 邓紫棋 - 再见.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup SawanoHiroyuki[nZk] 瑞葵 - e of s.flac ok
+[2026-12-27T13:47:34Z] acquire.ok SawanoHiroyuki[nZk] 瑞葵 - e of s.flac 31632926 -> 2989341A-6E86-4C63-818C-A04117B3E39A-SawanoHiroyuki[nZk] 瑞葵 - e of s.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Trouble Maker - Trouble Maker.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Trouble Maker - Trouble Maker.flac 27829028 -> 8D49F2B8-4201-4083-B5C2-C9B354BAE561-Trouble Maker - Trouble Maker.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 나비소녀 (Don't Go)-EXO.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 나비소녀 (Don't Go)-EXO.flac 26997866 -> A737A01B-8EC8-450E-B1FA-FFD99309AEA7-나비소녀 (Don't Go)-EXO.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 杜宣达 - 忘记时间.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 杜宣达 - 忘记时间.flac 83347826 -> 9D5376D8-7CCE-4B3C-A694-32385D4C1612-杜宣达 - 忘记时间.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 胡夏 - 夏至未至.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 胡夏 - 夏至未至.flac 56259126 -> 38C167D0-26F4-4162-B2BC-6EC4967CA53A-胡夏 - 夏至未至.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 重返地球.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 重返地球.flac 28403792 -> D804003E-3109-426B-BA8B-1A8E657F514B-黄霄雲 - 重返地球.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 关键词.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 关键词.flac 23079784 -> 93618FDD-6DD8-456E-9E80-25254AE0DA0A-林俊杰 - 关键词.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 刘思鉴 孙盛希 - 说.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 刘思鉴 孙盛希 - 说.flac 65579856 -> D3FF18A0-4CB2-44DB-8066-CBAF1D8DB884-刘思鉴 孙盛希 - 说.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 萧潇 - 爱要坦荡荡.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 萧潇 - 爱要坦荡荡.flac 92382384 -> 85738E35-97C6-42B4-8BEC-301649AC29E5-萧潇 - 爱要坦荡荡.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 水星记-郭顶-wy_441491828.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 水星记-郭顶-wy_441491828.flac 29612570 -> C416C57B-4CA3-4DC2-AEE4-2A9153C8D123-水星记-郭顶-wy_441491828.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 陪你去流浪.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 陪你去流浪.flac 23270469 -> CB8E986B-4D4A-4207-BAD7-FA5F886A814C-薛之谦 - 陪你去流浪.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰-着魔.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰-着魔.flac 8660579 -> D81606A5-28FA-48E6-BE17-BE8112162810-张杰-着魔.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 银临 司南 - 天和山雨雪.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 银临 司南 - 天和山雨雪.flac 54480421 -> 61D341CD-D6DA-40DE-A67E-109BE5C0FA34-银临 司南 - 天和山雨雪.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 枫.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 枫.flac 30681793 -> A2DEF778-2625-472A-A442-14CCCAEB5EAA-周杰伦 - 枫.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 手写的从前.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 手写的从前.flac 32242249 -> C976AFBC-E824-4B11-ABF9-41311873B6AF-周杰伦 - 手写的从前.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 复刻回忆.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 复刻回忆.flac 82542188 -> C9AB4846-8DB9-4937-8033-D5FFF3991AED-周深 - 复刻回忆.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - 六等星の夜.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - 六等星の夜.flac 41950074 -> 6EA50EDA-0711-40FC-A80F-1167CCF88D0E-Aimer - 六等星の夜.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Fourth Of July-Fall Out Boy-wy_30070916.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Fourth Of July-Fall Out Boy-wy_30070916.flac 30959372 -> 0B12FB62-304E-4DC1-A2A0-AD7B593F10CB-Fourth Of July-Fall Out Boy-wy_30070916.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup BIGBANG - FANTASTIC BABY.flac ok
+[2026-12-27T13:47:34Z] acquire.ok BIGBANG - FANTASTIC BABY.flac 30045546 -> E1161AAD-9C85-4DAF-9ABB-6F96948681CD-BIGBANG - FANTASTIC BABY.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup IKU - 誓い言～スコシだけもう一度～.flac ok
+[2026-12-27T13:47:34Z] acquire.ok IKU - 誓い言～スコシだけもう一度～.flac 103320050 -> 1F176D47-5EC4-4347-BBE1-8EFD0CB1BB2B-IKU - 誓い言～スコシだけもう一度～.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup My Happy Ending - Avril Lavigne.flac ok
+[2026-12-27T13:47:34Z] acquire.ok My Happy Ending - Avril Lavigne.flac 32119790 -> 95C3A6C8-1EBD-4C0E-957B-D19EC523E606-My Happy Ending - Avril Lavigne.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - 好きだ (喜欢你).flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - 好きだ (喜欢你).flac 50689143 -> A0AC1E16-E3E3-46B2-8E5B-C8E330DA2EF1-YOASOBI - 好きだ (喜欢你).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Sia - Snowman.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Sia - Snowman.flac 19183652 -> 17BD533F-65A8-47CC-81E1-ECF62FC1F94D-Sia - Snowman.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 12월의 기적 (Miracles In December)-EXO.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 12월의 기적 (Miracles In December)-EXO.flac 29231691 -> 75837411-CE37-4C98-A357-09025192D176-12월의 기적 (Miracles In December)-EXO.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 韩红 林俊杰 - 飞云之下.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 韩红 林俊杰 - 飞云之下.flac 57236860 -> 653916BB-AD3B-4F03-913E-D85827D98BF4-韩红 林俊杰 - 飞云之下.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 故人归.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 故人归.flac 23720405 -> 183568A2-3C9C-4EBC-B1A0-A8D3123E1741-黄霄雲 - 故人归.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 接个吻，开一枪 火鸡 吕口口 Lambert凌杰 杨胖雨 - 春风十里报新年.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 接个吻，开一枪 火鸡 吕口口 Lambert凌杰 杨胖雨 - 春风十里报新年.flac 46741346 -> 42247A77-3BF0-4812-A01C-7BDB9A733B33-接个吻，开一枪 火鸡 吕口口 Lambert凌杰 杨胖雨 - 春风十里报新年.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 那些你很冒险的梦.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 那些你很冒险的梦.flac 27310354 -> 68B13C27-7F5E-465A-B071-095FF9F74A91-林俊杰 - 那些你很冒险的梦.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 米津玄師 - LOSER.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 米津玄師 - LOSER.flac 31793251 -> 7B5D5E54-1C38-4667-89C4-E6A82B368985-米津玄師 - LOSER.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 暧昧.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 暧昧.flac 30913882 -> 6ED918B9-D476-4A99-9B6E-545A46E1A1A9-薛之谦 - 暧昧.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 司南 - sonder.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 司南 - sonder.flac 25721812 -> 784BBAD6-FD1E-4855-901D-F85E0AB74260-司南 - sonder.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 意外.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 意外.flac 34053149 -> 87D1E5FE-3BFA-4CA7-B3A1-C491844E8E52-薛之谦 - 意外.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周传雄 - 青花.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周传雄 - 青花.flac 36800159 -> 532009BC-30D4-46BB-821C-7DB67A1D5F72-周传雄 - 青花.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 澤野弘之 Laco - Zero Eclipse.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 澤野弘之 Laco - Zero Eclipse.flac 34165536 -> B2B70A69-2707-4788-892E-BD612D51C1D5-澤野弘之 Laco - Zero Eclipse.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 借口.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 借口.flac 28875971 -> 6968A904-1F1F-4C31-8868-D8E632A18507-周杰伦 - 借口.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 我不配.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 我不配.flac 32328947 -> 5F82EB98-CB82-4AB9-814C-0980E079AEB9-周杰伦 - 我不配.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Alone Together-Fall Out Boy-wy_26199447.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Alone Together-Fall Out Boy-wy_26199447.flac 26686534 -> AB4532DE-93AD-4913-BB63-1AD6CF99F727-Alone Together-Fall Out Boy-wy_26199447.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 消散人潮.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 消散人潮.flac 42863783 -> 283EB4CD-70A9-4B68-B41F-A14A5811A679-周深 - 消散人潮.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Cyan Hymn - Embers of Tomorrow.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Cyan Hymn - Embers of Tomorrow.flac 77064608 -> DD00DA0C-1A3C-4347-9147-C963B646C012-Cyan Hymn - Embers of Tomorrow.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup kobasolo 杏沙子 - あなたのことが好きだなんて言えないんです。 (feat. 杏沙子).flac ok
+[2026-12-27T13:47:34Z] acquire.ok kobasolo 杏沙子 - あなたのことが好きだなんて言えないんです。 (feat. 杏沙子).flac 107660643 -> A79C8A66-FEDA-4EDC-A448-8CF531875606-kobasolo 杏沙子 - あなたのことが好きだなんて言えないんです。 (feat. 杏沙子).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 天空没有极限.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 天空没有极限.flac 33846817 -> 856B35A0-F92C-40A3-822D-2FE4412ECA32-G.E.M. 邓紫棋 - 天空没有极限.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup ReoNa - SACRA.flac ok
+[2026-12-27T13:47:34Z] acquire.ok ReoNa - SACRA.flac 40904061 -> 58006792-D83A-49BB-81D6-04A8DA282346-ReoNa - SACRA.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Taylor Swift - Sparks Fly.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Taylor Swift - Sparks Fly.flac 34779975 -> BC3DB4B6-D558-41FF-9BAB-A24B135F9D88-Taylor Swift - Sparks Fly.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - ハルジオン (春紫菀).flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - ハルジオン (春紫菀).flac 48052515 -> 14840D34-48CD-4AB9-AA2C-5AFF56A3FD75-YOASOBI - ハルジオン (春紫菀).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 陈奕迅 - 富士山下.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 陈奕迅 - 富士山下.flac 94389111 -> 995579A3-8A78-4EB0-A268-C8444DF6C9AD-陈奕迅 - 富士山下.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黑屋乐队 - 最自由的时刻.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黑屋乐队 - 最自由的时刻.flac 48957448 -> 1043F8AD-C737-4A5E-84C1-F548663A3BF0-黑屋乐队 - 最自由的时刻.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 不死之身.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 不死之身.flac 25423175 -> 41FC765A-4E61-47B9-BDB9-4C33DCA19154-林俊杰 - 不死之身.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 弦上生花.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 弦上生花.flac 62708439 -> 76A63276-C1F1-4A71-A13D-54493FAB5B65-黄霄雲 - 弦上生花.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 只对你有感觉.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 只对你有感觉.flac 35268293 -> 1BF8CA05-21A0-46FF-8286-406F6F79F69C-林俊杰 - 只对你有感觉.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 凄美地-郭顶-wy_436346833.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 凄美地-郭顶-wy_436346833.flac 29349143 -> 5EDC6FBF-98B6-4762-8FC9-91DE8C06B71F-凄美地-郭顶-wy_436346833.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 我的滑板鞋2016-华晨宇-wy_440411226.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 我的滑板鞋2016-华晨宇-wy_440411226.flac 26328505 -> BE1344D8-863A-4DDE-80A1-5B25E1A7307F-我的滑板鞋2016-华晨宇-wy_440411226.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 狐狸.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 狐狸.flac 25448882 -> 761ABA9A-87F3-48C7-979D-87361CC66FA7-薛之谦 - 狐狸.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 一颗狼星 - 难解.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 一颗狼星 - 难解.flac 83041941 -> E4308512-59E8-419A-819D-34AAB7A3B387-一颗狼星 - 难解.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 天下.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 天下.flac 50086486 -> DBA94FA6-BCD2-4C43-9BA0-D7A0656DF741-张杰 - 天下.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 哪里都是你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 哪里都是你.flac 30896947 -> 56856420-66EC-4E65-8EC4-D381AAD8FFA8-周杰伦 - 哪里都是你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 床边故事.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 床边故事.flac 27754514 -> A8587E8B-751E-4EC4-B96B-5AE19105C8D8-周杰伦 - 床边故事.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 最长的电影.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 最长的电影.flac 24009696 -> CD14A55B-8951-4106-AF0E-71556F832956-周杰伦 - 最长的电影.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Adam Lambert - Outlaws of Love.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Adam Lambert - Outlaws of Love.flac 26163788 -> 5AECF470-3AE1-4568-8A2B-1A2F29DAB141-Adam Lambert - Outlaws of Love.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup F.I.R.飞儿乐团 - 千年之恋.flac ok
+[2026-12-27T13:47:34Z] acquire.ok F.I.R.飞儿乐团 - 千年之恋.flac 28045150 -> B32791CE-89B5-4DF7-A775-F2C2ED979076-F.I.R.飞儿乐团 - 千年之恋.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Backstreet Boys - Drowning.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Backstreet Boys - Drowning.flac 32819478 -> EDB29519-EF67-4281-A9E8-FCF0E60ABE43-Backstreet Boys - Drowning.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup GARNiDELiA - 極楽浄土.flac ok
+[2026-12-27T13:47:34Z] acquire.ok GARNiDELiA - 極楽浄土.flac 56050748 -> 6BA7C47F-C188-437D-A462-0C8021AC8D7F-GARNiDELiA - 極楽浄土.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Selena Gomez - Who Says.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Selena Gomez - Who Says.flac 80392697 -> 6D27061E-04D7-4DF5-9945-0D5A0CF7320C-Selena Gomez - Who Says.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup MACO - Kiss.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok MACO - Kiss.mp3 12139261 -> B2C7842E-259A-49B0-8383-147E11EDE6D4-MACO - Kiss.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Vicetone&Popeska&Luciana - The New Kings.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Vicetone&Popeska&Luciana - The New Kings.flac 28716244 -> A762825E-14EC-428A-B50B-E7228027CBAD-Vicetone&Popeska&Luciana - The New Kings.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac 37957931 -> 2C108CD5-AB74-4AA4-A944-4374B6124C50-퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 【SUNO V5】丁世光-Simon-黑人福音版 - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 【SUNO V5】丁世光-Simon-黑人福音版 - Converted with FlexClip.mp3 4982566 -> 0D15460F-077E-4091-8AEA-BF1933CD990E-【SUNO V5】丁世光-Simon-黑人福音版 - Converted with FlexClip.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 虎二 - 跨不过的距离.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 虎二 - 跨不过的距离.flac 95522400 -> 4A9A6C53-F16E-4D14-8184-799C13820A20-虎二 - 跨不过的距离.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 高瀬統也 - HONEY.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 高瀬統也 - HONEY.flac 48549022 -> 6F7EC533-2554-482E-A306-982CB8683473-高瀬統也 - HONEY.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 加木 - 家书.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 加木 - 家书.flac 92528115 -> 14BE7ECC-5EE2-4807-91AD-7236D32C8D23-加木 - 家书.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 毛不易 - 无名的人.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 毛不易 - 无名的人.flac 54326091 -> B675558B-6D2E-4F37-A200-978DC51BEFEF-毛不易 - 无名的人.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 交换余生.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 交换余生.flac 56797943 -> 6A5DE582-D29E-4594-A742-064D367DAF64-林俊杰 - 交换余生.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 徐佳莹 - 突然好想你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 徐佳莹 - 突然好想你.flac 26472554 -> 1E4026B5-B317-46BE-A30C-8E1812412E91-徐佳莹 - 突然好想你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 司南 - 冬眠.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 司南 - 冬眠.flac 26247589 -> 534C562A-8D85-4F3A-B005-EA31FE6F0FD9-司南 - 冬眠.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 违背的青春.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 违背的青春.flac 37347718 -> 3FCAFEA2-E364-4444-9903-9F2F68818167-薛之谦 - 违背的青春.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 泽野弘之&Tielle - Into the Sky.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 泽野弘之&Tielle - Into the Sky.flac 94315731 -> 35734021-18B3-4FEC-8DA5-7A1DD3CF0947-泽野弘之&Tielle - Into the Sky.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周传雄 - 冬天的秘密.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周传雄 - 冬天的秘密.flac 32626637 -> 9B6686A2-3E9D-4247-B3BF-6938894FA506-周传雄 - 冬天的秘密.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 红尘客栈.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 红尘客栈.flac 28625125 -> A774F418-16A6-4BAB-9E03-B2E49798D345-周杰伦 - 红尘客栈.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 太阳之子.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 太阳之子.flac 68288078 -> CF19BC1D-BAF8-4D04-896D-9608E7D26B3A-周杰伦 - 太阳之子.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - Ref#rain.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - Ref#rain.flac 37040410 -> AB40EF86-FED1-4D79-B56E-0F4C116A3C81-Aimer - Ref#rain.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 空壳.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 空壳.flac 56605059 -> 410D8FFC-8230-45D5-A337-DAA40F1508BE-周深 - 空壳.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup CDM Project-Timber.flac ok
+[2026-12-27T13:47:34Z] acquire.ok CDM Project-Timber.flac 8152024 -> 8B436695-D64C-4D30-8844-983D59BD013B-CDM Project-Timber.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Justin Bieber - Love Yourself.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Justin Bieber - Love Yourself.flac 22688181 -> 75E3B061-DA29-4488-8493-A161E3E35FE2-Justin Bieber - Love Yourself.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 寂寞星球的玫瑰.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 寂寞星球的玫瑰.flac 32977641 -> 55E16B0A-5527-4661-8738-D5DB8AC5462B-G.E.M. 邓紫棋 - 寂寞星球的玫瑰.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup OneRepublic - Counting Stars.flac ok
+[2026-12-27T13:47:34Z] acquire.ok OneRepublic - Counting Stars.flac 31625865 -> 6CF80435-4CEF-477D-BB61-77CF18D285C5-OneRepublic - Counting Stars.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Taio Cruz Flo Rida - Hangover.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Taio Cruz Flo Rida - Hangover.flac 104481066 -> 218E22A8-5A89-4600-B665-2D416799D847-Taio Cruz Flo Rida - Hangover.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - 優しい彗星 (温柔的彗星).flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - 優しい彗星 (温柔的彗星).flac 47549827 -> C489D552-1617-4243-B3F8-6A199FAAE287-YOASOBI - 優しい彗星 (温柔的彗星).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 白挺 熊出没 - 伴你成长.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 白挺 熊出没 - 伴你成长.flac 41537384 -> B6261B55-E3CE-42D4-919B-F85881DE4A0B-白挺 熊出没 - 伴你成长.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黑屋乐队 - 你是否还会想起我.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黑屋乐队 - 你是否还会想起我.flac 47821332 -> 06EE8D61-F768-492A-B994-2A94035706E3-黑屋乐队 - 你是否还会想起我.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 没了我你依然拥有太阳.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 没了我你依然拥有太阳.flac 54158527 -> 44ECA41B-0758-4727-BDD1-DFD6286ACC37-黄霄雲 - 没了我你依然拥有太阳.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 心墙.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 心墙.flac 25588369 -> 4A5AB844-15A4-4112-8C9E-0F6007399A26-林俊杰 - 心墙.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 李秉成 - 只为你着迷.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 李秉成 - 只为你着迷.flac 90441363 -> 166C1A27-B32E-4F86-A62B-9345CF6AFE30-李秉成 - 只为你着迷.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 溺火-特污兔-Dirtyrabbit2.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 溺火-特污兔-Dirtyrabbit2.flac 37777197 -> DD026818-A1B9-4034-85A8-C87DB93F64E6-溺火-特污兔-Dirtyrabbit2.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 王力宏 - 大城小爱 [酷我_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 王力宏 - 大城小爱 [酷我_妖狐酷我].flac 25062297 -> 36C8EABB-A607-48DD-B6B2-B21A10072A04-王力宏 - 大城小爱 [酷我_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 初学者.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 初学者.flac 31970640 -> 8431414F-FC4C-4EF6-BC77-0A863F9EF8E6-薛之谦 - 初学者.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 颜人中 - 慢慢.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 颜人中 - 慢慢.flac 37993436 -> A499C4AD-F8F5-4E04-B64B-A094D8A3154B-颜人中 - 慢慢.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 逆态度.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 逆态度.flac 31181936 -> 9492D8A5-2333-4EED-A9DC-100218AB5226-张杰 - 逆态度.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 安静.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 安静.flac 33326630 -> A96B0B9F-54EA-4817-8C8E-6295A35B488C-周杰伦 - 安静.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 浪漫手机.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 浪漫手机.flac 25675380 -> 999BDD70-33E1-4040-BE38-EB2C2F6E8071-周杰伦 - 浪漫手机.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 阳光宅男.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 阳光宅男.flac 27709135 -> 6CF1274C-1B56-4366-A00C-108FA29A86F8-周杰伦 - 阳光宅男.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 朱彦安 夏野Natsuno - 少女進行日記.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 朱彦安 夏野Natsuno - 少女進行日記.flac 52308630 -> 26B990AD-63DD-4B97-AEC9-6920C4B6E7BE-朱彦安 夏野Natsuno - 少女進行日記.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Avril Lavigne - How Does It Feel.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Avril Lavigne - How Does It Feel.flac 27843555 -> ACFC4285-6D12-4C2F-9DB5-249BA9846D22-Avril Lavigne - How Does It Feel.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup DUSTCELL - albino.flac ok
+[2026-12-27T13:47:34Z] acquire.ok DUSTCELL - albino.flac 71666777 -> 3FECE17B-15BF-4022-B247-E395A100662D-DUSTCELL - albino.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 于是.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 于是.flac 26895256 -> BBF6B0AC-859A-494E-A82F-0BFEE36B09EA-G.E.M. 邓紫棋 - 于是.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup LiSA - 炎.flac ok
+[2026-12-27T13:47:34Z] acquire.ok LiSA - 炎.flac 59214140 -> FC81D951-282A-460D-B581-C7BED3B19CE2-LiSA - 炎.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup The Phoenix-Fall Out Boy-wy_26199445.flac ok
+[2026-12-27T13:47:34Z] acquire.ok The Phoenix-Fall Out Boy-wy_26199445.flac 32344498 -> B9E1B255-B9F9-4C1D-8FF2-08E3FF05E39C-The Phoenix-Fall Out Boy-wy_26199445.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup SawanoHiroyuki[nZk] 瑞葵 - Avid.flac ok
+[2026-12-27T13:47:34Z] acquire.ok SawanoHiroyuki[nZk] 瑞葵 - Avid.flac 31256922 -> 83F7CFC6-6E97-411B-9CC5-63C00C473580-SawanoHiroyuki[nZk] 瑞葵 - Avid.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Zyboy忠宇 - 妈妈的话.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Zyboy忠宇 - 妈妈的话.flac 35323145 -> D5C7FBFF-D83F-4315-A2D9-DD93B4DA4850-Zyboy忠宇 - 妈妈的话.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 杜宣达 - 恋人未满.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 杜宣达 - 恋人未满.flac 95938371 -> BC9EEB81-1B3F-4BF8-8D49-93811C050EBB-杜宣达 - 恋人未满.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 胡夏 - 无人知晓的梦.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 胡夏 - 无人知晓的梦.flac 48886693 -> 8FB83ACA-C530-4CC1-A485-0297CA816766-胡夏 - 无人知晓的梦.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 众 [酷狗_网易官方].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 众 [酷狗_网易官方].flac 48036211 -> 4A14C725-DBE3-4567-AD2C-73B18629C64E-黄霄雲 - 众 [酷狗_网易官方].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 冻结.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 冻结.flac 32739699 -> 4129C51D-94D5-481F-96B3-4CAE1A753577-林俊杰 - 冻结.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 刘珂矣 - 半壶纱.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 刘珂矣 - 半壶纱.flac 90791621 -> 83A1BC78-378F-4862-B2F1-33502BF23651-刘珂矣 - 半壶纱.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 石古三痞 - 下完这场雨 - 后弦（原唱版）.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 石古三痞 - 下完这场雨 - 后弦（原唱版）.mp3 11036490 -> 981B012F-ADAC-4F36-A00C-6807411C8D7D-石古三痞 - 下完这场雨 - 后弦（原唱版）.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 消愁-毛不易-wy_569200213.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 消愁-毛不易-wy_569200213.flac 25346531 -> A77BCE53-3955-4D9D-A023-091D074AE4D6-消愁-毛不易-wy_569200213.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 念.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 念.flac 38582586 -> 67478853-6C78-40E8-B905-90B0649379C9-薛之谦 - 念.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 银临 河图 - 是风动.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 银临 河图 - 是风动.flac 33918814 -> C69798AE-DA25-4B97-AA1F-CD0E35845715-银临 河图 - 是风动.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 反方向的钟.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 反方向的钟.flac 28374601 -> 7A4F8912-EDA9-4E29-A701-3AE5D6949DE4-周杰伦 - 反方向的钟.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰-我们都一样.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰-我们都一样.flac 12169019 -> B3A0A64A-BFFE-4D31-BA6C-0690CFC3535E-张杰-我们都一样.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 时光机.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 时光机.flac 38464345 -> 9017555B-5A71-43A8-BB15-67779B528911-周杰伦 - 时光机.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 大鱼.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 大鱼.flac 31350224 -> FD805311-2313-44E4-ADD7-044E18F8CCEC-周深 - 大鱼.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - 花びらたちのマーチ.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - 花びらたちのマーチ.flac 23059451 -> 38701016-5563-42A4-B605-601B7CE42AF1-Aimer - 花びらたちのマーチ.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Beverly - シグナル.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Beverly - シグナル.flac 106709299 -> BB18A4A0-DCF6-486A-A6B9-EEA2E7CEAA88-Beverly - シグナル.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Fly - Avril Lavigne.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Fly - Avril Lavigne.flac 22009589 -> 46BE77B8-614C-4CB9-9BFB-E3413F9F7115-Fly - Avril Lavigne.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Moon 大头针 - 慢慢.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Moon 大头针 - 慢慢.flac 90748865 -> B6A0FA7D-35CB-4154-B511-BE10FC981C68-Moon 大头针 - 慢慢.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup History-EXO-K.flac ok
+[2026-12-27T13:47:34Z] acquire.ok History-EXO-K.flac 27977851 -> EFB33466-1EAD-42ED-AEEC-8FEA9F88422E-History-EXO-K.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - 海のまにまに (任由海波荡漾).flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - 海のまにまに (任由海波荡漾).flac 52097266 -> 36CB67C3-2038-4CB2-AACA-0987781EC853-YOASOBI - 海のまにまに (任由海波荡漾).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Sia - Move Your Body-2.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Sia - Move Your Body-2.flac 84502620 -> 6121B9AB-5DF4-452C-8B75-41013CD090B4-Sia - Move Your Body-2.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 6.5-EXO.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 6.5-EXO.flac 24280338 -> 59C83BB6-3348-4864-B2F3-D049C3D85790-6.5-EXO.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 寒鸦少年-华晨宇-wy_1305366556.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 寒鸦少年-华晨宇-wy_1305366556.flac 36820672 -> 0BE6CD2E-2187-4E30-BB30-CA99631473EC-寒鸦少年-华晨宇-wy_1305366556.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 当爱.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 当爱.flac 51258432 -> C0E95978-9CFB-4641-85AC-366CFB5617FD-黄霄雲 - 当爱.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 江越 - 有一种爱叫做放手 (R&B).mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 江越 - 有一种爱叫做放手 (R&B).mp3 5921830 -> 6980BB7E-537F-4676-9193-21A04CCAA63F-江越 - 有一种爱叫做放手 (R&B).mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 木乃伊.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 木乃伊.flac 30767128 -> ACA8ECD0-0CCF-46F0-9B88-B6D898E34088-林俊杰 - 木乃伊.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 米津玄師 - Lemon.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 米津玄師 - Lemon.flac 29319485 -> E96F87D3-94FC-493F-9025-7CA42DFC1645-米津玄師 - Lemon.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 许嵩 - 如约而至.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 许嵩 - 如约而至.flac 92979455 -> BA374F2B-7F0D-4411-9895-A58D19F61F63-许嵩 - 如约而至.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 一半.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 一半.flac 61551287 -> 0ADC9C05-15C6-4D5E-8461-019E2CA391D7-薛之谦 - 一半.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 司南 - 烟雨行舟.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 司南 - 烟雨行舟.flac 23923058 -> FB321119-2D9F-4E22-9CC5-F63E737F52AB-司南 - 烟雨行舟.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周传雄 - 蓝色土耳其.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周传雄 - 蓝色土耳其.flac 35077210 -> 4D79556F-C470-4D57-8E8F-119E21E69746-周传雄 - 蓝色土耳其.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 澤野弘之 Laco - Never Stop.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 澤野弘之 Laco - Never Stop.flac 95909207 -> A6A5F39D-A65A-43B6-A066-1EE6907E1574-澤野弘之 Laco - Never Stop.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 简单爱.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 简单爱.flac 32456837 -> BFAAAFF1-B0AD-4F49-91A7-CB3E43866695-周杰伦 - 简单爱.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 外婆.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 外婆.flac 28812534 -> D5A71124-CBB4-4627-B196-FD0251BA483B-周杰伦 - 外婆.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 万里.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 万里.flac 43357387 -> 29C90247-E44B-460B-BD6C-6A2CE07314C1-周深 - 万里.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac ok
+[2026-12-27T13:47:34Z] acquire.ok All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac 25188720 -> 504873ED-834B-45D3-8615-BA103F36EA8A-All Time Low&Avril Lavigne - Fake As Hell (with Avril Lavigne).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Culture Code - Pretend You're Mine.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Culture Code - Pretend You're Mine.flac 85062786 -> 7147C45A-379F-410D-B5C2-2435738E31B8-Culture Code - Pretend You're Mine.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 桃花诺.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 桃花诺.flac 22613014 -> 9F833D98-5040-4140-9301-0630B7D256D0-G.E.M. 邓紫棋 - 桃花诺.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Kelly Clarkson - Catch My Breath.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Kelly Clarkson - Catch My Breath.flac 101914669 -> F3F45CB0-5D01-422A-A34F-E31E36939486-Kelly Clarkson - Catch My Breath.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Taylor Swift - Red.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Taylor Swift - Red.flac 27379510 -> 7D66176B-9834-4939-8A6A-18705CF1060B-Taylor Swift - Red.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Psycho-Red Velvet-wy_1411586102.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Psycho-Red Velvet-wy_1411586102.flac 28227836 -> BE013BAD-F576-4229-82B7-DB1976C85F69-Psycho-Red Velvet-wy_1411586102.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - ハルカ (遥).flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - ハルカ (遥).flac 50906953 -> E05F0AE1-240F-4DF3-A058-444614FE3622-YOASOBI - ハルカ (遥).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 陈默之 - 一首甜甜的流行歌.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 陈默之 - 一首甜甜的流行歌.flac 71791335 -> 4C98438C-04E6-4AE5-8AE1-E3DF9BD58550-陈默之 - 一首甜甜的流行歌.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黑屋乐队 - 总有人留在过去.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黑屋乐队 - 总有人留在过去.flac 54874759 -> 69B99042-D243-4C9F-BA14-4717FD52CAE7-黑屋乐队 - 总有人留在过去.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 四季与你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 四季与你.flac 28132576 -> 4543B1B6-0B69-438B-A6A2-E256B8FE76FB-黄霄雲 - 四季与你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 愿与愁.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 愿与愁.flac 45596327 -> C0455220-FA99-4AC2-8B57-EA688701A2DA-林俊杰 - 愿与愁.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 不潮不用花钱.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 不潮不用花钱.flac 28257016 -> 44B2048C-A327-4777-B191-972A9FE1280F-林俊杰 - 不潮不用花钱.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 七分可可 - 快乐的扑满 2026.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 七分可可 - 快乐的扑满 2026.flac 38443775 -> 688D65C8-C4AF-473D-A428-48A67D7F656E-七分可可 - 快乐的扑满 2026.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 怪咖.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 怪咖.flac 25645998 -> 8556C8DD-DE66-430D-83E4-4784C0860DFC-薛之谦 - 怪咖.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 魏爱梓欣-锁 (R&B女声版).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 魏爱梓欣-锁 (R&B女声版).flac 9371657 -> FB58F7C3-9341-43CA-96FD-161F5F400976-魏爱梓欣-锁 (R&B女声版).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 一棵小葱、张曦匀 - 壁上观 [酷狗_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 一棵小葱、张曦匀 - 壁上观 [酷狗_妖狐酷我].flac 35342205 -> FC0659CC-BB49-49C8-A7BF-6886AAB019C9-一棵小葱、张曦匀 - 壁上观 [酷狗_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 他不懂.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 他不懂.flac 45487537 -> 3B79B039-C0D0-4304-AE2F-DBC9A5789982-张杰 - 他不懂.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 超人不会飞.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 超人不会飞.flac 33145638 -> 2CBA916E-56A3-44C2-A380-C36A967D08DB-周杰伦 - 超人不会飞.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 明明就.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 明明就.flac 27695879 -> 451F618B-6942-4446-8781-0558C1902FD3-周杰伦 - 明明就.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 自导自演.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 自导自演.flac 29726100 -> 100C13E6-9E5D-408B-947E-AE723A67B443-周杰伦 - 自导自演.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Backstreet Boys - As Long As You Love Me.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Backstreet Boys - As Long As You Love Me.flac 26724644 -> B6FB75B9-274F-42C8-9DF5-FB62F5E00CDD-Backstreet Boys - As Long As You Love Me.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Adam Lambert - No Boundaries.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Adam Lambert - No Boundaries.flac 29789957 -> 7466326B-AD24-42BE-B267-22859FF0644E-Adam Lambert - No Boundaries.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup F.I.R.飞儿乐团 - 你的微笑.flac ok
+[2026-12-27T13:47:34Z] acquire.ok F.I.R.飞儿乐团 - 你的微笑.flac 33869065 -> 21D2ADE0-351E-4A6A-94B7-35147FCDA0C4-F.I.R.飞儿乐团 - 你的微笑.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Gabry Ponte - Easy On My Heart.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Gabry Ponte - Easy On My Heart.flac 22728478 -> 84961AC0-B10F-4CD2-92BC-F0E3FB1ACAC4-Gabry Ponte - Easy On My Heart.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Sean Kingston Justin Bieber - Eenie Meenie (Album Version).flac ok
+[2026-12-27T13:47:34Z] acquire.ok Sean Kingston Justin Bieber - Eenie Meenie (Album Version).flac 24565739 -> 4FFA912E-B17A-49AA-8910-916B3B84F7AC-Sean Kingston Justin Bieber - Eenie Meenie (Album Version).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Versutus - see you tomorrow.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Versutus - see you tomorrow.flac 76273514 -> 3D3D3757-10F2-4DEA-97FA-66C82CF01351-Versutus - see you tomorrow.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup MACO - 朝もお昼も夢の中も.flac ok
+[2026-12-27T13:47:34Z] acquire.ok MACO - 朝もお昼も夢の中も.flac 123342863 -> 60A82D77-C293-425D-BCF0-3D52E8288006-MACO - 朝もお昼も夢の中も.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 첫 눈-EXO.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 첫 눈-EXO.flac 27346616 -> 8360E446-3234-483E-9071-7903C2FFACE9-첫 눈-EXO.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 高瀬統也 - Don't stop me lyrics.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 高瀬統也 - Don't stop me lyrics.flac 40904630 -> C4521532-704D-4ED3-9954-3F1CD101AE7E-高瀬統也 - Don't stop me lyrics.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3 4878249 -> 58B585DC-E71B-47A0-859C-38C428D0D73A-【SUNO V5】蔡健雅-Letting Go-黑人福音Soul - Converted with FlexClip.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 胡彦斌 - 月光.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 胡彦斌 - 月光.flac 108162754 -> AAE3CF0F-CC3A-4A50-8C14-9B616F37B90A-胡彦斌 - 月光.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 幾田りら - 恋風.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 幾田りら - 恋風.flac 39684872 -> 800A3F2D-76B0-469B-A49D-D22E4509CE1A-幾田りら - 恋風.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 江南.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 江南.flac 31406229 -> 45FF75B7-9E3C-4116-BF0B-EA081F69DA96-林俊杰 - 江南.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 毛不易 - 牧马城市.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 毛不易 - 牧马城市.flac 28518944 -> 12917387-2CD9-4380-BB1F-2F5B2948148E-毛不易 - 牧马城市.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 司南 - 到此一游.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 司南 - 到此一游.flac 44969101 -> D78D0F39-C532-4E78-8C45-181CBD50BB75-司南 - 到此一游.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 天外来物.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 天外来物.flac 27263320 -> EE3B7113-7729-4A83-ADEE-6B61F18DD29D-薛之谦 - 天外来物.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 徐佳莹 - 失落沙洲.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 徐佳莹 - 失落沙洲.flac 31934708 -> 4E9C0D35-DE97-4664-9F94-F221942D430C-徐佳莹 - 失落沙洲.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 泽野弘之 - βios.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 泽野弘之 - βios.flac 36663821 -> 87731580-86DE-4846-A91F-3CCEF63BE5A3-泽野弘之 - βios.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张小只ya - 小模样.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张小只ya - 小模样.flac 38595037 -> FD05E901-109B-4D49-A880-776BF39D9C0C-张小只ya - 小模样.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 黑色毛衣.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 黑色毛衣.flac 28353218 -> 94A72B17-9E57-47DC-9978-2D1A507243A1-周杰伦 - 黑色毛衣.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 她的睫毛.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 她的睫毛.flac 27602725 -> F0640798-CA23-44AE-8C45-E91B60FAEBCE-周杰伦 - 她的睫毛.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 - 借过一下.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 - 借过一下.flac 33070864 -> 4B294BC9-222D-4C62-BCBA-689208938CAB-周深 - 借过一下.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Aimer - My Sweetest One.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Aimer - My Sweetest One.flac 35008727 -> 1468AAC6-B782-4213-9464-E6FE1340C7C2-Aimer - My Sweetest One.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Capper 罗言RollFlash - 雪 Distance.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Capper 罗言RollFlash - 雪 Distance.flac 18288510 -> 4A647E95-FFA1-42C3-AAA7-C36A0018F4CC-Capper 罗言RollFlash - 雪 Distance.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 红蔷薇白玫瑰.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 红蔷薇白玫瑰.flac 29382353 -> 20D5C461-6C5A-4294-BBA9-68A01F8E0BD7-G.E.M. 邓紫棋 - 红蔷薇白玫瑰.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Justin Bieber - Love Me.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Justin Bieber - Love Me.flac 26523429 -> D53B6D63-6224-44F3-97DA-657FBA1DA1CE-Justin Bieber - Love Me.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup OneRepublic - Apologize.flac ok
+[2026-12-27T13:47:34Z] acquire.ok OneRepublic - Apologize.flac 21313011 -> 32B7B0EA-FE3E-43EF-80FD-C9AC007A7A78-OneRepublic - Apologize.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup T-ara - Falling U.flac ok
+[2026-12-27T13:47:34Z] acquire.ok T-ara - Falling U.flac 27803386 -> E0766B47-C4BE-4208-A817-20F92CE3C2E5-T-ara - Falling U.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup YOASOBI - 勇者.flac ok
+[2026-12-27T13:47:34Z] acquire.ok YOASOBI - 勇者.flac 44863626 -> FD90B4F1-39C4-4BA2-9590-E880211B5217-YOASOBI - 勇者.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黑屋乐队 - 你大可不必假装快乐.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黑屋乐队 - 你大可不必假装快乐.flac 29285043 -> 188C209F-4DEC-4F96-847D-E69667623FFF-黑屋乐队 - 你大可不必假装快乐.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 艾欧查克 - 真夜中に歌う子(夜里独唱的孩子).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 艾欧查克 - 真夜中に歌う子(夜里独唱的孩子).flac 73244750 -> 0BEC9CBD-E516-4552-9471-842E24460D16-艾欧查克 - 真夜中に歌う子(夜里独唱的孩子).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 盲选.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 盲选.flac 59710796 -> EA965937-C59F-423B-9DEB-4773DAADC19A-黄霄雲 - 盲选.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 梨冻紧 Wiz_H张子豪 - 罗生门(Follow).flac ok
+[2026-12-27T13:47:34Z] acquire.ok 梨冻紧 Wiz_H张子豪 - 罗生门(Follow).flac 51688212 -> A3B75827-7A7D-4FE4-A432-0DBDC632859D-梨冻紧 Wiz_H张子豪 - 罗生门(Follow).flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 小酒窝.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 小酒窝.flac 24860993 -> B2B93DEA-5406-42B4-9C89-0A497F893590-林俊杰 - 小酒窝.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 南征北战NZBZ - 我的天空 [酷我_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 南征北战NZBZ - 我的天空 [酷我_妖狐酷我].flac 30031060 -> 3590D7D8-6A8A-41AD-A1F1-1689DD6B99D5-南征北战NZBZ - 我的天空 [酷我_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 王菲 - 如愿.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 王菲 - 如愿.flac 50705995 -> 9806869F-B8C6-4E0B-A565-740BA7F70169-王菲 - 如愿.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 丑八怪.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 丑八怪.flac 24864730 -> 871C2C16-D51D-464F-B145-D52FA3D2219F-薛之谦 - 丑八怪.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 盐汐&大头钉 - 胆小鬼.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 盐汐&大头钉 - 胆小鬼.flac 49238995 -> FDCDBE33-5B7E-442A-B091-1B9241B7B7F9-盐汐&大头钉 - 胆小鬼.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 张杰 - 铭记.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 张杰 - 铭记.flac 52858801 -> CCCC259D-CBBA-4A6C-87A9-88F1AD73270C-张杰 - 铭记.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 爱在西元前.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 爱在西元前.flac 29206299 -> DAC757C4-AA0F-40A8-BB35-3E3A03B78A98-周杰伦 - 爱在西元前.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 蓝色风暴.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 蓝色风暴.flac 37098439 -> 16C25C6F-1403-47EE-86EB-DC746C0C4643-周杰伦 - 蓝色风暴.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周杰伦 - 烟花易冷.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周杰伦 - 烟花易冷.flac 24850721 -> 13A3258D-590A-44A9-9280-7758F26E3F3E-周杰伦 - 烟花易冷.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 周深 Terry Zhong 钟天利 - 春雪.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 周深 Terry Zhong 钟天利 - 春雪.flac 44049364 -> 51FC2B30-72FA-4ADC-9DDA-A7C7911FD318-周深 Terry Zhong 钟天利 - 春雪.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Avril Lavigne - Here's To Never Growing Up.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Avril Lavigne - Here's To Never Growing Up.flac 29613188 -> 6D0D6041-80B7-4BD5-9E06-13BEC92AC607-Avril Lavigne - Here's To Never Growing Up.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup G.E.M. 邓紫棋 - 一路逆风.flac ok
+[2026-12-27T13:47:34Z] acquire.ok G.E.M. 邓紫棋 - 一路逆风.flac 26602295 -> 01CC0493-C606-4A3B-885B-DE2734301481-G.E.M. 邓紫棋 - 一路逆风.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup DUFF - 君に贈る詩.flac ok
+[2026-12-27T13:47:34Z] acquire.ok DUFF - 君に贈る詩.flac 119103581 -> 536CD835-FDE8-4BC3-BABE-709E89484011-DUFF - 君に贈る詩.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup LIKE THAT-BABYMONSTER-wy_2141177511.flac ok
+[2026-12-27T13:47:34Z] acquire.ok LIKE THAT-BABYMONSTER-wy_2141177511.flac 20013075 -> CF94C3C0-B554-41C9-9C7F-70BCDE989BFD-LIKE THAT-BABYMONSTER-wy_2141177511.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac ok
+[2026-12-27T13:47:34Z] acquire.ok SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac 62756755 -> 351524BF-E7C5-41EB-A4D4-CBD5BA6F204B-SawanoHiroyuki[nZk] 瑞葵 - aLIEz.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup The Kid LAROI&Justin Bieber - STAY.flac ok
+[2026-12-27T13:47:34Z] acquire.ok The Kid LAROI&Justin Bieber - STAY.flac 15872974 -> 3F5187CE-C9DF-41E1-B09E-73B423E3E418-The Kid LAROI&Justin Bieber - STAY.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup Zyboy忠宇 - 堕.flac ok
+[2026-12-27T13:47:34Z] acquire.ok Zyboy忠宇 - 堕.flac 36704283 -> 348980B0-7989-4D82-A1E8-BCBBF86FF0F7-Zyboy忠宇 - 堕.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 杜婧荧 - 雪.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 杜婧荧 - 雪.flac 86102468 -> BF66D423-465E-4736-AE32-4F3F6F003912-杜婧荧 - 雪.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 胡夏 - 同桌的你.mp3 ok
+[2026-12-27T13:47:34Z] acquire.ok 胡夏 - 同桌的你.mp3 10868069 -> 8A146EBC-0527-46A9-B31D-E341C1A21C18-胡夏 - 同桌的你.mp3
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 黄霄雲 - 愿你 [网易_妖狐酷我].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 黄霄雲 - 愿你 [网易_妖狐酷我].flac 41248085 -> E7118959-70FA-4A1B-978B-1531941C6B0E-黄霄雲 - 愿你 [网易_妖狐酷我].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 林俊杰 - 当你.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 林俊杰 - 当你.flac 28550418 -> DF6040C2-D1F2-40C1-A82A-0CA6B464A947-林俊杰 - 当你.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 盛夏-毛不易-wy_569212211.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 盛夏-毛不易-wy_569212211.flac 27445128 -> FADE374D-E931-43D2-AF84-4B7F09967656-盛夏-毛不易-wy_569212211.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 刘大拿_SipSu小口酥 - 爱情转移·2023 [网易_gdstudio 网易].flac ok
+[2026-12-27T13:47:34Z] acquire.ok 刘大拿_SipSu小口酥 - 爱情转移·2023 [网易_gdstudio 网易].flac 47711952 -> 154E9598-C397-483A-9841-D5F546F1586F-刘大拿_SipSu小口酥 - 爱情转移·2023 [网易_gdstudio 网易].flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 像我这样的人-毛不易-wy_569213220.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 像我这样的人-毛不易-wy_569213220.flac 21766862 -> 8E037222-8E2C-4BBE-94BF-144B9092DF3F-像我这样的人-毛不易-wy_569213220.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 银临 - 眉南边.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 银临 - 眉南边.flac 74551185 -> CF6AFEE8-01FE-478D-9E16-6130D97306F0-银临 - 眉南边.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup 薛之谦 - 你还要我怎样.flac ok
+[2026-12-27T13:47:34Z] acquire.ok 薛之谦 - 你还要我怎样.flac 27625929 -> F2BC4ED5-23BC-4D54-B122-D9E2E43B156F-薛之谦 - 你还要我怎样.flac
+[2026-12-27T13:47:34Z] acquire.temp-cleanup copy-manifest.json ok
+[2026-12-27T13:47:34Z] acquire.temp-cleanup hash-verify-report.json ok
+[2026-12-27T13:47:35Z] import.acquire.done files=688 fail=2 missed=0 early=false
+[2026-12-27T13:47:35Z] import.fail copy-manifest.json unsupportedType 不支持的扩展名 .json
+[2026-12-27T13:47:35Z] import.fail hash-verify-report.json unsupportedType 不支持的扩展名 .json
+[2026-12-27T13:47:46Z] import.done imported=0 dup=688 fail=2 cancelled=false missed=0 overflow=0

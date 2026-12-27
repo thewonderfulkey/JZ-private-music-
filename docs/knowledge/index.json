@@ -1113,7 +1113,11 @@
         "无中间页",
         "autoPick 已移除",
         "无中间页导入",
-        "选择文件中间页"
+        "选择文件中间页",
+        "presentingViewController",
+        "present 被忽略",
+        "选择器看门狗",
+        "not-presented"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
@@ -1345,6 +1349,90 @@
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/Parsing/KuwoSearchParser.swift",
         "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Search/SearchCoverBackfill.swift",
         "kb:KB-0008"
+      ]
+    },
+    {
+      "id": "KB-0032",
+      "title": "下一首偶发加载失败：播放装载层没有同曲换源/离线恢复，失败后只能人工重试；修法=loadFailed 拉黑重取 + 网恢复自动续播",
+      "type": "bug",
+      "areas": [
+        "播放引擎",
+        "取流",
+        "预取",
+        "离线恢复"
+      ],
+      "keywords": [
+        "下一首加载失败",
+        "切歌失败",
+        "加载失败",
+        "要人工重试",
+        "预取直载失败",
+        "同曲换源",
+        "SourceBlacklist",
+        "StreamRejecting",
+        "setRejectedURLs",
+        "loadFailed",
+        "playback.load",
+        "离线恢复",
+        "网恢复自动续播",
+        "FR-SRC-007",
+        "FR-SRC-008",
+        "prefetchFailed"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0032-playback-load-failure-source-switch-and-network-recovery.md",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/PlaybackReducer.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Playback/PlaybackEngine.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/NetworkStatusLive.swift",
+        "kb:KB-0027",
+        "kb:KB-0024"
+      ]
+    },
+    {
+      "id": "KB-0033",
+      "title": "星晴信息对却播到伴奏：跨平台补源取第一个过闸候选 + 播放缓存 sidecar 用目标身份自证；修法=按时长差排序 + 缓存写真实来源 schema v2",
+      "type": "bug",
+      "areas": [
+        "取流",
+        "跨平台补源",
+        "播放缓存",
+        "身份闸"
+      ],
+      "keywords": [
+        "星晴",
+        "伴奏",
+        "播到伴奏",
+        "信息对音频错",
+        "跨平台补源",
+        "SearchRescue",
+        "补源顺序",
+        "时长差",
+        "播放缓存",
+        "MediaCacheSidecar",
+        "cachedIdentity",
+        "sourceRecording",
+        "sourceTrack",
+        "缓存身份",
+        "自证",
+        "netease_186149",
+        "qq.luoyue",
+        "schemaVersion"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0033-playback-cache-provenance-and-rescue-preference.md",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "links": [
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/SearchRescue.swift",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZDomain/Stream/StreamEngine.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/MediaCacheLive.swift",
+        "file:ios-v3/Packages/JZMusicAdapters/Sources/JZAudio/MediaCacheFiles.swift",
+        "kb:KB-0018",
+        "kb:KB-0027"
       ]
     }
   ]

@@ -1,5 +1,7 @@
 # v3-M8-14 计划（2026-12-27，第三轮 4 项反馈 + 知识库每轮判定门）
 
+> **⚠ 判据已被推翻**：T34 的 10s 恢复窗口 → **SUPERSEDED by T40**（v3-M8-15）；T36 的 1.5s 等临时窗口 → **SUPERSEDED by T43**（v3-M8-15）；T35 的 0.97 → 由 T41（1.0）取代。本文相关口径只作历史。
+
 > 基线：`fix/m811` @ `b8d1bc5a`（上一轮 r17 / 2.5.10 (13) 已交付；手机已装 r17）。
 > 来源：老板 2026-12-27 01:36 反馈（4 项）+ 知识库流程追加；发布群截屏 01:17 / 01:18。
 > 任务台账唯一真源：本文件 §2（与 HANDOFF / DSH 台账同步）。需求见 `docs/requirements/2026-12-27-第三轮反馈与KB判定门.md`。
@@ -33,9 +35,9 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 | 风险 |
 |---|---|---|---|---|---|
-| T34 | 歌手页显示更多 10s 恢复窗口 + 失败文案不早于窗口 | 完成 | RetryPolicies/Time/ArtistDetailModel/DiscoverListPhase；RetryPoliciesTests/ArtistDetailModelTests | Core 1797/0（含 ArtistMoreWindow 与注入 sleeper 的窗口测试）；G36 R15/T34；CI verify-fast #46 logic 1797/0；r19 真机离线受控：0.5s/8.6s 仅转圈、10.1s 才失败、手动重试恢复；成功 20→40 首；r19→r22 代码未变（复用） | 403/429/cancelled 永不重试（429 只延迟显示）；10s 精确边界由模型测试钉死 |
+| T34 | **[SUPERSEDED by T40 — 仅历史；判据见 v3-M8-15 T40]** 歌手页显示更多 10s 恢复窗口 + 失败文案不早于窗口 | 完成（被 T40 推翻） | RetryPolicies/Time/ArtistDetailModel/DiscoverListPhase；RetryPoliciesTests/ArtistDetailModelTests | Core 1797/0（含 ArtistMoreWindow 与注入 sleeper 的窗口测试）；G36 R15/T34；CI verify-fast #46 logic 1797/0；r19 真机离线受控：0.5s/8.6s 仅转圈、10.1s 才失败、手动重试恢复；成功 20→40 首；r19→r22 代码未变（复用） | 403/429/cancelled 永不重试（429 只延迟显示）；10s 精确边界由模型测试钉死 |
 | T35 | 多歌手选择弹层全宽贴底 + 不透明度 0.97 | 完成 | PlayerArtistSheet / DesignTokens | G36 R15/T35；CI verify-fast #46 + UI #42；r19 真机 chooser 全宽贴底、仅顶部 24 圆角、0.97 不透明、点遮罩关闭（`device/final-t35-*`）；r19→r22 代码未变（复用） | 无（视觉已真机确认；行内容/标识保留） |
-| T36 | 导入本地音乐直达系统选择器（无中间页） | 完成（r21/r22 最终修法：等临时窗口退场） | DownloadsScreen / ImportSheet / LocalLibraryModel / DocumentPickerLive / DownloadsUITests | G36 R15/T36（最终锚点+红例）；CI UI #41 24/0 + UI #42；r22 真机菜单/空态直达选择器、取消回下载页、选文件后选择器退场才出 ImportSheet、追加选择、关闭（`device/final-r22-t36-*`）；UI #39 暴露 SwiftUI Menu action 直接 present 被菜单退场吞掉；r20 的 host/presentingViewController 重试方案破坏空态 CTA 且菜单用例丢连接（UI #40 24/2）已回退；最终 `pickAudioFiles` 先等高于 normal 层的可见临时窗口消失（`TimeBudget.pickerOverlayDismissTimeout=1.5s`/`pickerOverlayDismissPoll=30ms`）再按原路径 present | 真实可用音频成功导入未真机走（库为空且不动用户数据；Core/UI 覆盖）；菜单路径最多等 1.5s（实测约 2.0s 弹出） |
+| T36 | **[SUPERSEDED by T43 — 1.5s 等待口径仅历史；判据见 v3-M8-15 T43]** 导入本地音乐直达系统选择器（无中间页） | 完成（被 T43 推翻等待） | DownloadsScreen / ImportSheet / LocalLibraryModel / DocumentPickerLive / DownloadsUITests | G36 R15/T36（最终锚点+红例）；CI UI #41 24/0 + UI #42；r22 真机菜单/空态直达选择器、取消回下载页、选文件后选择器退场才出 ImportSheet、追加选择、关闭（`device/final-r22-t36-*`）；UI #39 暴露 SwiftUI Menu action 直接 present 被菜单退场吞掉；r20 的 host/presentingViewController 重试方案破坏空态 CTA 且菜单用例丢连接（UI #40 24/2）已回退；最终 `pickAudioFiles` 先等高于 normal 层的可见临时窗口消失（`TimeBudget.pickerOverlayDismissTimeout=1.5s`/`pickerOverlayDismissPoll=30ms`）再按原路径 present | 真实可用音频成功导入未真机走（库为空且不动用户数据；Core/UI 覆盖）；菜单路径最多等 1.5s（实测约 2.0s 弹出） |
 | T37 | 酷我双重转义歌手分隔符统一为 `/` | 完成 | ArtistText / ArtistTextTests / SearchParsingTests | Core 1797/0（2/4 层反斜杠、代理对、真实夹具 林俊杰/周杰伦）；G36 R15/T37；r19 真机酷我多歌手行单 `/`（刘嘉佳/梅小琴、雨宗林/杨蔓、周杰伦/费玉清/许…、宋祖英/周杰伦）；r19→r22 代码未变（复用） | 历史脏数据不回溯 |
 | T38 | 知识库本体每轮固定判定门与汇报规则 | 完成 | AGENTS.md / docs/knowledge/README.md / KB-0007 / HANDOFF 模板 / index.json / kb_lib / G37 | `python tools/dev/kb.py check` 29 张通过；G36/G37 红绿考试；全闸 66/66；CI verify-fast #46 gates 66/66 | 需持续按老板反馈迭代标准 |
 | T39 | M8-14 最终交付收尾（非用户新需求） | 完成 | evidence/v3-M8-14/**、CHANGELOG、plan、HANDOFF、KB | UI #42 与 IPA #22 日志归档（IPA #21 日志保留作历史）；manifest 全 r22 口径（criteria 24/24 OK、pending_fields 空、files 指纹一致）；文档去占位符；独立裁判第 1 轮 FAIL 3 项已修（r22 安装 04:37:32、T39 RUN=IPA #22、夹具反斜杠 4 个）→ 第 2 轮 **PASS（0 MUST_FIX）**；docs/evidence-only 提交 + push | 工作区历史未跟踪文件多，禁止 `git add -A` |

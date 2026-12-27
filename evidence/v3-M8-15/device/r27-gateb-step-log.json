@@ -1,0 +1,15 @@
+{
+ "startedAt": 1798384908.6097634,
+ "easonPage1": {
+  "tapAt": 1798384908.9140851,
+  "loadedAt": 1798384909.2226715,
+  "loadSec": 0.30858635902404785
+ },
+ "jayPage1": {
+  "tapAt": 1798384910.0495775,
+  "loadedAt": null,
+  "loadSec": null
+ },
+ "secondTapAfterFirstTap": 1.1354923248291016,
+ "endedAt": 1798384916.9275594
+}
