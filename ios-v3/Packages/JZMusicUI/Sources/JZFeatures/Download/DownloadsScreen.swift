@@ -26,6 +26,9 @@ public struct DownloadsScreen: View {
     @State private var showsMoreMenu = false
     @State private var editingTrack: DisplayedTrack?
     @State private var locator = JZListLocator()
+    /// 列表向下滚动后头部收缩为单行摘要条（仍显示且操作条/搜索框可用，T49 追加）。
+    @State private var headerCollapsed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 搜索框聚焦时折叠头图与按钮行（搜索框本体保留在固定头部、不进条件块，G07 焦点不丢）：
     /// 键盘弹起后列表可视区有限，页头留着会把结果挤到屏幕外（U55 老问题）。
     @FocusState private var searchFocused: Bool
@@ -152,19 +155,22 @@ public struct DownloadsScreen: View {
 @MainActor
 extension DownloadsScreen {
     /// 固定头部（参考收藏页 `FavoritesScreen`）：页面标题 → 我的下载头图卡片 → 统一操作条（播放全部/随机/定位/多选）→
-    /// 搜索框。搜索聚焦时折叠头图与操作条（搜索框本体保留、不进 if 块），给键盘让出列表空间；
+    /// 搜索框。列表向下滚动后自动收缩：隐藏大标题、头图卡片变单行摘要条（`compact`），操作条与搜索框仍保留；
+    /// 搜索聚焦时折叠头图与操作条（搜索框本体保留、不进 if 块），给键盘让出列表空间；
     /// 空库同样保留头图（`screen.downloads` 始终存在）。
     private func header(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("下载")
-                .font(Typography.pageTitle)
-                .foregroundStyle(Palette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, Spacing.l)
-                .accessibilityIdentifier("downloads.title")
+        VStack(alignment: .leading, spacing: headerCollapsed ? Spacing.s : Spacing.m) {
+            if !headerCollapsed {
+                Text("下载")
+                    .font(Typography.pageTitle)
+                    .foregroundStyle(Palette.primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, Spacing.l)
+                    .accessibilityIdentifier("downloads.title")
+            }
             if !searchFocused {
-                DownloadHeader(model: model)
+                DownloadHeader(model: model, compact: headerCollapsed)
                 DownloadActionBar(
                     isEditing: model.isEditing,
                     onPlayAll: { onPlayAll(model.playableTracks) },
@@ -181,9 +187,21 @@ extension DownloadsScreen {
             }
             DownloadSearchRow(model: model, focus: $searchFocused)
         }
-        .padding(.top, Spacing.xs)
+        .padding(.top, headerCollapsed ? Spacing.s : Spacing.xs)
         .padding(.bottom, Spacing.s)
         .background(Palette.background)
+    }
+
+    /// 列表滚动偏移驱动头部收缩/恢复（带回差，避免临界抖动；减弱动效时用淡入时长）。
+    private func updateHeaderCollapse(_ offset: CGFloat) {
+        let animation = Animation.easeInOut(
+            duration: reduceMotion ? MotionPolicies.reduceMotionFade : MotionPolicies.stateChangeDuration
+        )
+        if !headerCollapsed, offset > DownloadsHeaderCollapse.collapseAt {
+            withAnimation(animation) { headerCollapsed = true }
+        } else if headerCollapsed, offset < DownloadsHeaderCollapse.expandAt {
+            withAnimation(animation) { headerCollapsed = false }
+        }
     }
 
     /// 左上三点按钮：开关应用内菜单（内容见 `DownloadMoreMenu`：导入本地音乐；选中时另有写回所选）。
@@ -281,6 +299,9 @@ extension DownloadsScreen {
         }
         .listStyle(.plain)
         .jzListBackground()
+        .modifier(DownloadsScrollCollapseObserver { offset in
+            updateHeaderCollapse(offset)
+        })
     }
 
     private func groupIdentifier(_ group: DownloadGroup) -> String {
@@ -395,4 +416,27 @@ extension DownloadsScreen {
         guard let model = favorites else { return nil }
         return { () -> Void in Task { await model.toggle(item.track) } }
     }
+}
+
+/// 列表滚动偏移观察（iOS 18+ `onScrollGeometryChange`；iOS 17 无该 API 时保持展开态）。
+private struct DownloadsScrollCollapseObserver: ViewModifier {
+    let onOffset: (CGFloat) -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, offset in
+                onOffset(offset)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+private enum DownloadsHeaderCollapse {
+    static let collapseAt: CGFloat = 36
+    static let expandAt: CGFloat = 8
 }

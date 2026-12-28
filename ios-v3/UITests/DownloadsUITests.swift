@@ -117,6 +117,35 @@ final class DownloadsUITests: XCTestCase {
                              "搜索框应在操作条下方")
     }
 
+    // MARK: - T49 追加：列表向下滚动后头部自动收缩为紧凑条，操作条/搜索框仍可用；回顶恢复
+
+    func testHeaderCollapsesWhileScrollingAndKeepsControls() {
+        openDownloads()
+        let title = app.staticTexts["downloads.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "下载页没有大标题 downloads.title")
+        let search = app.textFields["downloads.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框")
+        let expandedSearchY = search.frame.minY
+        dragList(up: true, distance: 240)
+        dragList(up: true, distance: 240)
+        XCTAssertTrue(waitUntil(timeout: 6) { !title.exists },
+                      "列表向下滚动后头部应收缩（大标题隐藏）")
+        let banner = app.staticTexts["screen.downloads"]
+        let locate = app.buttons["downloads.locate"]
+        let edit = app.buttons["downloads.edit"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 5), "收缩后仍应显示「我的下载」摘要条")
+        XCTAssertTrue(locate.waitForExistence(timeout: 5), "收缩后定位按钮仍在")
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "收缩后多选按钮仍在")
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "收缩后搜索框仍在")
+        XCTAssertTrue(locate.isHittable, "收缩后定位按钮仍可点")
+        XCTAssertTrue(edit.isHittable, "收缩后多选按钮仍可点")
+        XCTAssertTrue(search.isHittable, "收缩后搜索框仍可输入")
+        XCTAssertLessThan(search.frame.minY, expandedSearchY - 40,
+                          "收缩后搜索框应明显上移，给列表让出空间")
+        for _ in 0..<8 { dragList(up: false, distance: 240) }
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "滚回顶部后头部应恢复展开")
+    }
+
     // MARK: - T49：空态「导入本地音乐」主按钮 → 导入页 → 关闭回空态
 
     func testEmptyDownloadsShowsImportCallToAction() {

@@ -3,27 +3,31 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页头图卡片：「我的下载」+ 已完成摘要（T49 重排：88 渐变头图放进 surface 卡片，
+/// 下载页头图卡片：「我的下载」+ 已完成摘要（T49 重排：80 渐变头图放进 surface 卡片，
 /// 播放全部/随机移到下方统一操作条，头图里不再堆两行控件）。
+/// `compact`：列表向下滚动后头部自动收缩为单行摘要条（仍显示我的下载/首数/时长/体积与全部操作按钮）。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
+    private let compact: Bool
 
-    init(model: DownloadModel) {
+    init(model: DownloadModel, compact: Bool = false) {
         self.model = model
+        self.compact = compact
     }
 
     var body: some View {
+        if compact {
+            compactBar
+        } else {
+            card
+        }
+    }
+
+    private var card: some View {
         HStack(spacing: Spacing.m) {
             artwork
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                // `screen.downloads` 挂在可见的头图标题上（系统导航标题无法挂标识）。
-                Text("我的下载")
-                    .font(Typography.sectionTitle.weight(.bold))
-                    .foregroundStyle(Palette.primaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("screen.downloads")
+                title(compact: false)
                 summaryLine
             }
             Spacer(minLength: 0)
@@ -40,14 +44,37 @@ struct DownloadHeader: View {
         .padding(.horizontal, Spacing.l)
     }
 
+    private var compactBar: some View {
+        HStack(spacing: Spacing.s) {
+            compactArtwork
+            title(compact: true)
+            Text("·")
+                .font(Typography.caption)
+                .foregroundStyle(Palette.secondaryText)
+                .accessibilityHidden(true)
+            summaryLine
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: DownloadHeaderMetrics.compactBarHeight)
+        .padding(.horizontal, Spacing.l)
+        .background(Palette.background)
+    }
+
+    private func title(compact: Bool) -> some View {
+        // `screen.downloads` 挂在可见的头图标题上（系统导航标题无法挂标识）。
+        Text("我的下载")
+            .font(compact ? Typography.subtitle.weight(.semibold)
+                          : Typography.sectionTitle.weight(.bold))
+            .foregroundStyle(Palette.primaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("screen.downloads")
+    }
+
     private var artwork: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                .fill(
-                    LinearGradient(colors: [Palette.accent.opacity(0.85),
-                                            Palette.accent.opacity(0.45)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
+            artworkGradient(cornerRadius: Radius.card)
             Image(systemName: "arrow.down.circle.fill")
                 .font(Typography.largeSymbol)
                 .foregroundStyle(Color.white)
@@ -55,6 +82,27 @@ struct DownloadHeader: View {
         .frame(width: DownloadHeaderMetrics.artworkSide,
                height: DownloadHeaderMetrics.artworkSide)
         .accessibilityHidden(true)
+    }
+
+    private var compactArtwork: some View {
+        ZStack {
+            artworkGradient(cornerRadius: Radius.artwork)
+            Image(systemName: "arrow.down")
+                .font(Typography.micro.weight(.bold))
+                .foregroundStyle(Color.white)
+        }
+        .frame(width: DownloadHeaderMetrics.compactArtworkSide,
+               height: DownloadHeaderMetrics.compactArtworkSide)
+        .accessibilityHidden(true)
+    }
+
+    private func artworkGradient(cornerRadius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(
+                LinearGradient(colors: [Palette.accent.opacity(0.85),
+                                        Palette.accent.opacity(0.45)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            )
     }
 
     /// 摘要：N 首 · 时长 · 体积（已完成口径；曲数/体积标识沿用 `downloads.count`/`downloads.size`）。
@@ -192,5 +240,7 @@ struct DownloadSearchRow: View {
 
 private enum DownloadHeaderMetrics {
     static let artworkSide: CGFloat = 80
+    static let compactArtworkSide: CGFloat = 28
+    static let compactBarHeight: CGFloat = 32
     static let actionBarHeight: CGFloat = 44
 }

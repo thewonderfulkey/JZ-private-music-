@@ -142,6 +142,11 @@ struct DownloadActionBar: View {
     let a = DownloadHeaderMetrics.actionBarHeight
     let ids = "downloads.playAll downloads.shuffle downloads.locate downloads.edit"
 }
+struct CompactHeader {
+    let compact: Bool
+    var compactBar: Int { 0 }
+    var summaryLine: Int { 0 }
+}
 struct DownloadSearchRow: View {
     var body: some View {
         TextField("搜", text: $q).accessibilityIdentifier("downloads.search")
@@ -168,10 +173,13 @@ struct DownloadsScreen: View {
             .accessibilityIdentifier("downloads.more")
         if showsMoreMenu { DownloadMoreMenu(writebackCount: 0, onImport: { showsImport = true }, onWriteback: {}, onDismiss: {}) }
         ImportSheet(model: library) { }
+        let headerCollapsed = false
+        let spacing = headerCollapsed ? Spacing.s : Spacing.m
         header(proxy: proxy)
-        DownloadHeader(model: model)
+        DownloadHeader(model: model, compact: headerCollapsed)
         DownloadActionBar(isEditing: model.isEditing, onPlayAll: {}, onShuffle: {}, onLocate: {}, onEdit: {})
         DownloadSearchRow(model: model, focus: $searchFocused)
+        if #available(iOS 18.0, *) { let _ = onScrollGeometryChange }
         func confirm() {
             asksDelete = false
             Task { await model.deleteSelected() }
@@ -836,6 +844,7 @@ final class RetryAdaptersTests {
             "testBackfillsMissingCoverFromOtherPlatformSameSong",
             "testClearPickerInboxesRemovesOnlyPickerCopies",
             "testHeaderActionsAndSearchSitBelowBanner",
+            "testHeaderCollapsesWhileScrollingAndKeepsControls",
             "testImportSheetChooseFileOpensSystemPicker",
         )
     ) + "\n",
@@ -1099,6 +1108,15 @@ def main() -> int:
     _case("R15/T49 操作条丢掉统一容器", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadActionBar(", "DownloadButtons("))
+    _case("R15/T49 头部不再随滚动收缩", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "onScrollGeometryChange", "onScroll"))
+    _case("R15/T49 头部收缩写死（不随滚动）", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "DownloadHeader(model: model, compact: headerCollapsed)", "DownloadHeader(model: model, compact: true)"))
+    _case("R15/T49 紧凑头丢摘要条", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        "compactBar", "hiddenBar"))
     _case("R15/T49 定位/多选回右上 toolbar", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "\nfunc legacyPlacement() { ToolbarItemGroup(placement: .topBarTrailing) { } }\n"))

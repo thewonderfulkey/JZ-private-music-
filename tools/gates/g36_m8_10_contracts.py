@@ -179,6 +179,7 @@ TEST_NAMES = (
     "testClearPickerInboxesRemovesOnlyPickerCopies",
     # M8-17（T49，2026-12-28）：恢复 T31 前导入链路 + 下载页头部排版
     "testHeaderActionsAndSearchSitBelowBanner",
+    "testHeaderCollapsesWhileScrollingAndKeepsControls",
     "testImportSheetChooseFileOpensSystemPicker",
 )
 
@@ -662,6 +663,14 @@ def scan(root: Path, _opts) -> ScanResult:
     c.need_raw(DOWNLOAD_HEADER, (r"downloads\.playAll", r"downloads\.shuffle",
                                  r"downloads\.locate", r"downloads\.edit"),
                "DownloadActionBar 必须保留播放全部/随机/定位/多选四个动作标识（T49 四等宽操作条）")
+    c.need(DOWNLOAD_HEADER, (r"compact: Bool", r"compactBar", r"summaryLine"),
+           "DownloadHeader 必须支持 compact 单行摘要条（滚动后仍显示我的下载/摘要；T49 追加）")
+    c.need(DOWNLOADS_SCREEN, (r"onScrollGeometryChange", r"headerCollapsed",
+                              r"DownloadHeader\(model: model, compact: headerCollapsed\)",
+                              r"headerCollapsed \? Spacing\.s : Spacing\.m"),
+           "下载页头部必须随列表滚动自动收缩为紧凑条并可回顶恢复（T49 追加）")
+    c.forbid(DOWNLOADS_SCREEN, (r"offSetCollapsed", r"onAppear \{ headerCollapsed = true"),
+             "头部收缩只能由列表滚动偏移驱动，不得写死/无条件折叠（T49 追加）")
     c.forbid(DOWNLOAD_MORE_MENU, (r"downloads\.importAppFolder", r"appFolderMenuTitle"),
              "三点菜单不得恢复 App 内文件夹导入项（T49 去重复入口）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
