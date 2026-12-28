@@ -68,3 +68,12 @@
 - 「点导入还是没反应 / 导入入口怎么又直达选择器了 / 为什么要先开导入页 / 从 JZ 音乐文件夹导入又出现了 / 导入菜单多了一项」
 - 「下载页搜索框怎么在头图上面 / 定位多选怎么在右上角 / 下载页参考收藏页排版 / 头部固定」
 - 先看 `DownloadsScreen.swift` 的 `header` 与 `showsImport`、`ImportSheet.swift` 的 `pickAndBeginImport`，再跑 G33/G36 红绿考试与两条导入 UI 用例；不要改 `DocumentPickerLive` 参数去“修”入口问题。
+
+## 追加（2026-12-28 晚 · T52/T53：滚动收缩 240pt + ease-out + 只重算头部；导入即时等待/取消/连续进度）
+
+> **⚠ SUPERSEDED（T52）**：上面 T50 小节里的 `progress = clamp(offset / 120, 0, 1)` 线性 120pt 行程与「`@State headerCollapse` 每帧驱动」口径已被 T52 取代（老板对 r28 反馈「缩小一点都不丝滑……是不是因为没有补帧」）。最终口径见下；旧数值仅留作历史。
+
+- **T52 滚动**：`DownloadHeaderScrollPolicy.collapseDistance = 240`；`progress(offset) = easeOut(clamp(offset/240))`，`easeOut(t) = t*(2-t)`（开头跟手、结尾柔和）；仍无阈值/withAnimation。每帧只重算头部：`@Observable DownloadHeaderScrollState`（`collapse` 只读、`update(offset:)`）+ `DownloadHeaderContainer` 读 `state.collapse`；`DownloadsScreen` body 不读 collapse，List/680 行不再每帧重算。详见 KB-0035。
+- **T53 导入即时反馈**：`LocalLibraryModel` 暴露 `isPicking`（选择器在途，可观察）与 `pickerCancelled`（取消后置真；开始下一次选择/导入/重开导入页清除）；`ImportSheet` 在 `isPicking` 时显示「正在等待系统选择文件…」（`import.picker.waiting`）+ 多文件复制提示并禁用按钮；取消显示「已取消选择，未导入任何文件」（`import.picker.cancelled`）；选择器 5s 看门狗失败沿用 `alertText`；`beginImport`/`importFiles` 首帧 `.acquiring`；`ImportProgress.totalFraction` 两阶段合并（取回 0→50%、导入 50%→100%）连续不归零。
+- **T53 根因证据（2026-12-28 17:16 录屏 + 设备 import.log）**：选 690 首点打开后系统整批复制 → 17:16:04 `picker.dismissed + outcome cancelled`（Inbox 残留 64）→ 17:16:07 `picker.presented` 但画面 4s+ 无选择器（5s 看门狗未到）→ 用户切桌面重开 → 17:16:19 presented → 17:16:29 callback 690 → 17:16:45 import.done（dup=688 fail=2 两个 `.json`）。取消后 App 页空白、再点选择文件无等待态、进度首帧错阶段 + 进度条归零，是 App 侧补上的反馈缺口；系统复制等待本身仍是 iOS 限制，不谎称已解决。
+- **闸/测试**：G36 R15/T52/T53 锚点 + 红绿考试新红例；Core 1823（+3：ScrollPolicy +2、totalFraction +1）；`DownloadsUITests` 14 条保持；真机 r29 证据见 `evidence/v3-M8-18/`。

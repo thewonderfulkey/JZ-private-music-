@@ -17,6 +17,10 @@ public final class LocalLibraryModel {
     public private(set) var isImporting = false
     /// 最近一次选择器返回的文件数（只展示；不在视图里读文件系统）。
     public private(set) var selectedFileCount: Int?
+    /// 系统选择器在途（从点「选择文件」到选择器回调/取消/失败）：导入页据此立刻显示等待态（T53）。
+    public private(set) var isPicking = false
+    /// 最近一次选择以取消结束（下滑/取消返回）：导入页显示「已取消选择，未导入任何文件」（T53）。
+    public private(set) var pickerCancelled = false
 
     // MARK: - 编辑 / 对齐
 
@@ -41,8 +45,6 @@ public final class LocalLibraryModel {
     @ObservationIgnored private var started = false
     /// 一次导入从开始到服务层返回（取消后仍可能在收尾）：防止取消瞬间又发起第二批。
     @ObservationIgnored private var isRunning = false
-    /// 系统选择器在屏幕上期间不再发起第二次选择（取消/失败回调由服务层恢复）。
-    @ObservationIgnored private var isPicking = false
     @ObservationIgnored private var cancelRequested = false
     @ObservationIgnored private var importListener: Task<Void, Never>?
     @ObservationIgnored private var writebackListener: Task<Void, Never>?
@@ -86,7 +88,10 @@ public final class LocalLibraryModel {
             alertText = LocalImportCopy.busyMessage
             return .failed(.unknown("import-busy"))
         }
+        // T53：进入等待态（导入页立刻显示「正在等待系统选择文件…」并禁用按钮）；
+        // 选择器回调/取消/失败后经 defer 退出等待态，取消时另记取消提示。
         isPicking = true
+        pickerCancelled = false
         defer { isPicking = false }
         alertText = nil
         let outcome = await service.pickFiles()
@@ -94,7 +99,7 @@ public final class LocalLibraryModel {
         case .picked(let urls):
             selectedFileCount = urls.count
         case .cancelled:
-            break
+            pickerCancelled = true
         case .failed(let failure):
             alertText = LocalImportCopy.pickerFailureMessage(failure)
         }
@@ -120,7 +125,8 @@ public final class LocalLibraryModel {
             alertText = LocalImportCopy.busyMessage
             return
         }
-        prepareImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count))
+        // T53：首帧就是「正在取回 0 / N」（导入引擎先取回再导入；旧版首帧写成 importing 会先闪错阶段）。
+        prepareImport(initial: ImportProgress(phase: .acquiring, finished: 0, total: urls.count))
         Task { [weak self] in
             guard let self else { return }
             let report = await self.service.importFiles(urls)
@@ -131,9 +137,14 @@ public final class LocalLibraryModel {
     /// 选中的文件 URL 导入（全部先抢进 staging 再解析，一次处理全部）；等待导入完成的调用方用。
     public func importFiles(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
-        await runImport(initial: ImportProgress(phase: .importing, finished: 0, total: urls.count)) {
+        await runImport(initial: ImportProgress(phase: .acquiring, finished: 0, total: urls.count)) {
             await self.service.importFiles(urls)
         }
+    }
+
+    /// 导入页每次打开时清掉上一次的「已取消选择」提示（T53）。
+    public func clearPickerNotice() {
+        pickerCancelled = false
     }
 
     public func cancelImport() async {
@@ -159,6 +170,7 @@ public final class LocalLibraryModel {
         isImporting = true
         lastImportReport = nil
         alertText = nil
+        pickerCancelled = false
         importProgress = initial
     }
 

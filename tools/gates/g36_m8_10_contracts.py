@@ -97,6 +97,10 @@ DOWNLOAD_SUPPORT = f"{FEATURES}/Download/DownloadSupportViews.swift"
 DOWNLOAD_MODEL = f"{FEATURES}/Download/DownloadModel.swift"
 IMPORT_SHEET = f"{FEATURES}/Download/ImportSheet.swift"
 LOCAL_LIBRARY_MODEL = f"{FEATURES}/Download/LocalLibraryModel.swift"
+# M8-18（2026-12-28 晚 T52/T53）：滚动手感（240pt + ease-out + 只重算头部）与导入即时反馈（等待/取消/连续进度）。
+DOWNLOAD_POLICY = f"{CORE}/Policies/DownloadHeaderScrollPolicy.swift"
+LOCAL_IMPORT_MODELS = f"{DOMAIN}/LocalLibrary/LocalImportModels.swift"
+LOCAL_IMPORT_COPY = f"{CORE}/LocalImportCopy.swift"
 RETRY_POLICIES = f"{CORE}/Policies/RetryPolicies.swift"
 REQUEST_PACING = f"{CORE}/Policies/RequestPacing.swift"
 LOCAL_LIBRARY_POLICIES = f"{CORE}/Policies/LocalLibraryPolicies.swift"
@@ -677,6 +681,55 @@ def scan(root: Path, _opts) -> ScanResult:
     c.forbid(DOWNLOADS_SCREEN, (r"headerCollapsed", r"collapseAt", r"expandAt",
                                 r"withAnimation[\s\S]{0,120}headerCollapse"),
              "头部收缩不得再用阈值布尔开关/withAnimation 跳变（T50）")
+    # T52（2026-12-28 晚）：滚动手感 —— 240pt 行程 + ease-out + 每帧只重算头部子视图（不是“补帧”，
+    # 也不让整页 body / 680 行列表随每帧滚动重算）。
+    c.need(DOWNLOADS_SCREEN, (r"@State private var headerScroll = DownloadHeaderScrollState\(\)",
+                              r"@Observable\s+final class DownloadHeaderScrollState",
+                              r"private\(set\) var collapse: CGFloat = 0",
+                              r"func update\(offset: CGFloat\)",
+                              r"headerScroll\.update\(offset: offset\)",
+                              r"DownloadHeaderContainer\(",
+                              r"private var headerCollapse: CGFloat\s*\{\s*state\.collapse\s*\}",
+                              r"DownloadHeader\(model: model, collapse: headerCollapse\)"),
+           "下载页滚动收缩必须经可观察 DownloadHeaderScrollState 只驱动头部容器重算（T52：禁止 @State headerCollapse 整页每帧重算）")
+    c.forbid(DOWNLOADS_SCREEN, (r"@State private var headerCollapse",
+                                r"func updateHeaderCollapse\("),
+             "下载页不得回退 @State headerCollapse / updateHeaderCollapse 整页每帧重算（T52）")
+    c.need(DOWNLOAD_POLICY, (r"public static let collapseDistance: Double = 240",
+                             r"public static func easeOut\(",
+                             r"return t \* \(2 - t\)"),
+           "滚动收缩策略必须是 240pt 行程 + ease-out（T52：开头跟手、结尾柔和）")
+    c.forbid(DOWNLOAD_POLICY, (r"collapseDistance: Double = 120",),
+             "滚动收缩不得回退 120pt 短行程（T52）")
+    # T53（2026-12-28 晚）：导入即时反馈 —— 选择器等待/取消状态 + 首帧 acquiring + 两阶段连续总进度（不归零）。
+    c.need(LOCAL_LIBRARY_MODEL, (r"public private\(set\) var isPicking = false",
+                                 r"public private\(set\) var pickerCancelled = false",
+                                 r"isPicking = true",
+                                 r"defer \{ isPicking = false \}",
+                                 r"case \.cancelled:\s*pickerCancelled = true",
+                                 r"func clearPickerNotice\(\)",
+                                 r"ImportProgress\(phase: \.acquiring, finished: 0, total: urls\.count\)"),
+           "导入必须有可观察 isPicking/pickerCancelled、开始即 acquiring 的首帧进度与清除提示入口（T53）")
+    c.forbid(LOCAL_LIBRARY_MODEL, (r"prepareImport\(initial: ImportProgress\(phase: \.importing",
+                                   r"@ObservationIgnored private var isPicking"),
+             "导入不得回退 importing 首帧或隐藏 isPicking（T53）")
+    c.need(IMPORT_SHEET, (r"if model\.isPicking", r"else if model\.pickerCancelled",
+                          r"LocalImportCopy\.pickerWaitingText", r"LocalImportCopy\.pickerCancelledNotice",
+                          r"ProgressView\(value: progress\.totalFraction\)",
+                          r"disabled\(model\.isImporting \|\| model\.isPicking\)"),
+           "导入页必须立刻显示选择器等待/取消状态，并用两阶段连续总进度（T53）")
+    c.need_raw(IMPORT_SHEET, (r"import\.picker\.waiting", r"import\.picker\.cancelled"),
+               "导入页必须保留等待/取消状态的 AX 标识（T53）")
+    c.forbid(IMPORT_SHEET, (r"ProgressView\(value: progress\.fraction\)",),
+             "导入页不得回退单阶段 fraction 进度条（阶段交界归零；T53）")
+    c.need(LOCAL_IMPORT_MODELS, (r"public var totalFraction: Double",
+                                 r"case \.acquiring: return 0\.5 \* done",
+                                 r"case \.importing: return 0\.5 \+ 0\.5 \* done"),
+           "ImportProgress.totalFraction 必须是两阶段合并的连续总进度（T53）")
+    c.need(LOCAL_IMPORT_COPY, (r"public static let pickerWaitingText",
+                               r"public static let pickerWaitingHint",
+                               r"public static let pickerCancelledNotice"),
+           "导入等待/取消文案必须收口在 LocalImportCopy（T53）")
     c.need(DOWNLOAD_HEADER, (r"collapse: CGFloat", r"compactLine", r"summaryLine",
                              r"DownloadHeaderScrollPolicy\.lerp",
                              r"DownloadHeaderScrollPolicy\.smoothstep"),

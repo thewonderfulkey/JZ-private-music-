@@ -44,6 +44,10 @@ public struct ImportSheet: View {
             }
         }
         .interactiveDismissDisabled(model.isImporting)
+        .onAppear {
+            // 每次打开导入页清掉上一次的「已取消选择」提示（T53）。
+            model.clearPickerNotice()
+        }
         .task {
             await model.start()
         }
@@ -73,11 +77,19 @@ public struct ImportSheet: View {
                 .padding(.vertical, Spacing.s)
                 .background(Palette.accent)
                 .clipShape(Capsule())
-                .opacity(model.isImporting ? 0.5 : 1)
+                .opacity(model.isImporting || model.isPicking ? 0.5 : 1)
             }
             .buttonStyle(.jzPress)
-            .disabled(model.isImporting)
+            .disabled(model.isImporting || model.isPicking)
             .accessibilityIdentifier("import.pickFiles")
+            if model.isPicking {
+                pickerWaitingNotice
+            } else if model.pickerCancelled {
+                Text(LocalImportCopy.pickerCancelledNotice)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityIdentifier("import.picker.cancelled")
+            }
             if let count = model.selectedFileCount {
                 Text(LocalImportCopy.selectedFilesLine(count))
                     .font(Typography.caption)
@@ -88,13 +100,37 @@ public struct ImportSheet: View {
         }
     }
 
+    // MARK: - 等待系统选择器 / 取回（T53 即时反馈）
+
+    /// 点「选择文件」立刻出现；选择器在途、系统复制所选文件等回调期间都可见（选择器界面盖在它上面时不可见）。
+    private var pickerWaitingNotice: some View {
+        HStack(alignment: .top, spacing: Spacing.s) {
+            ProgressView()
+                .controlSize(.small)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(LocalImportCopy.pickerWaitingText)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.primaryText)
+                    .accessibilityIdentifier("import.picker.waiting")
+                Text(LocalImportCopy.pickerWaitingHint)
+                    .font(Typography.caption)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+        }
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.row))
+    }
+
     // MARK: - 进度
 
     @ViewBuilder
     private var progressSection: some View {
         if model.isImporting, let progress = model.importProgress {
             VStack(alignment: .leading, spacing: Spacing.s) {
-                ProgressView(value: progress.fraction)
+                // T53：两阶段合并成一条连续进度（取回 0→50%，导入 50%→100%，不在交界归零）。
+                ProgressView(value: progress.totalFraction)
                     .accessibilityIdentifier("import.progress")
                 HStack(spacing: Spacing.s) {
                     Text(LocalImportCopy.progressText(phase: progress.phase.rawValue,

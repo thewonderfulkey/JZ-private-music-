@@ -1,0 +1,55 @@
+# KB-0035 · 滚动跟手的头部收缩要“顺滑”靠三件事：行程够长 + ease-out + 每帧只重算头部子视图（不是“补帧”）
+
+- **类型**：solution
+- **领域**：下载页 / 界面动效 / SwiftUI 状态
+- **关键词**：下载页头部, 滚动缩小, 不丝滑, 补帧, 缺帧, 掉帧, 每帧重算, headerCollapse, @State 整页重算, DownloadHeaderScrollPolicy, 240pt, ease-out, easeOut, DownloadHeaderScrollState, DownloadHeaderContainer, @Observable, T50, T52
+- **状态**：active
+- **首次发现**：2026-12-28
+- **关联**：需求 `docs/requirements/2026-12-28-导入即时反馈与下载页滚动收缩手感.md`；计划 `docs/dev/v3-M8-18-plan.md`；提交 `47f1c9a3`、`847bce71`（T50）、本轮 T52；KB-0034（T50/T51 头部口径）；KB-0001（withAnimation 不驱动 scaleEffect）；KB-0016（overlay GeometryReader）；闸 G36 R15/T52；单测 `DownloadHeaderScrollPolicyTests`；UI `testHeaderCollapsesWhileScrollingAndKeepsControls`
+
+## 现象（用户可观察）
+
+- 2026-12-28 晚老板对 r28（2.5.17）录屏反馈：「下载tab的UI界面美观性已经可以了，但是向下滑动的过程中缩小一点都不丝滑，但是方向是对的，是不是因为没有补帧」。
+- 实际观感：向下滑时「下载」大标题与「我的下载」头图卡片一两下就缩没了，之后继续滑不再变化；回顶也是突然变大。
+
+## 取证（怎么确认为真）
+
+- 录屏 `tools/notify/inbox/12-28_171742_424010358.mov.mov`（91s，540×1168@30fps）：逐帧量头图宽度（HSV 连通域），一次下滑里只测到 `111px → 106 → 82 → 77 → 54/55px`（0.26s 左右 4 个档位缩完）；展开→紧凑的 0.25–0.3s 对应列表前 120pt 滚动。
+- 代码：`DownloadHeaderScrollPolicy.progress(offset) = clamp(offset / 120, 0, 1)` 线性；`DownloadsScreen` 用 `@State private var headerCollapse`，每帧 `onScrollGeometryChange` 写它 → `DownloadsScreen.body` 每帧重新求值（含 `listContent` 的 `model.sections`：680 行过滤/分组）。
+- 历史查重：KB-0034 的 T50 已把「36/8 阈值 + withAnimation 跳变」改为逐帧连续——方向对；本轮是**同类变体**：行程太短、无缓动、每帧整页重算。
+
+## 根因（为什么）
+
+- **不是缺帧**：SwiftUI 本身就按帧渲染，代码也是每帧按滚动 offset 计算进度——没有“补帧”这回事，人为加定时器/插值反而会让头部跟手变成延迟。
+- 生硬来自三点叠加：
+  1. **行程太短**：总行程只有 120pt，一次普通下滑（尤其带惯性）0.2–0.3s 就冲过 0→1，之后不再有变化，观感就是“一下就没了”。
+  2. **线性、无缓动**：进度与偏移等比例，最后一段没有“收拢柔和”的感觉。
+  3. **每帧整页重算**：`@State headerCollapse` 放在 `DownloadsScreen`，每帧写它导致 body（含 680 行列表的 `sections` 计算与 diff）随滚动重算，真机上有掉帧风险。
+
+## 无效/错误尝试（避免重走）
+
+- 以为“缺帧”去加 `withAnimation`/定时器/延迟插值：T50 之前 r25 的阈值 + withAnimation 已被老板判「太生硬」；且会破坏跟手。
+- 只把 `collapseDistance` 改大但继续用 `@State headerCollapse` 整页重算：只处理了行程，没处理每帧重算范围。
+- 把 `DownloadHeaderScrollState` 建在 `body` 里或让 `DownloadsScreen.body` 读 `collapse`：Observation 仍会整页失效，等于没拆。
+
+## 有效解法（现在怎么做）
+
+1. **唯一策略** `JZCore/Policies/DownloadHeaderScrollPolicy.swift`：`collapseDistance = 240`（约 2 倍行程）；`progress(offset:) = easeOut(clamp(offset / 240, 0, 1))`；`easeOut(t) = t * (2 - t)`（起点斜率 2 → 开头跟手，终点斜率 0 → 收拢柔和）。仍无阈值布尔、无 `withAnimation`、无定时器。
+2. **每帧只重算头部**：
+   - 新增 `@MainActor @Observable final class DownloadHeaderScrollState { private(set) var collapse: CGFloat = 0; func update(offset: CGFloat) }`（`update` 内部走 policy，不变就不写）。
+   - `DownloadsScreen` 只持有 `@State private var headerScroll = DownloadHeaderScrollState()` 并把它传给 `DownloadHeaderContainer`；**`DownloadsScreen` body 不读 `collapse`**。
+   - 原头部代码（大标题「下载」、`DownloadHeader`、`DownloadActionBar`、`DownloadSearchRow`、搜索聚焦折叠）收进 `private struct DownloadHeaderContainer: View`，只有它读 `state.collapse`（经 `private var headerCollapse: CGFloat { state.collapse }`）。
+   - List 上的 `DownloadsScrollCollapseObserver` 每帧只调 `headerScroll.update(offset:)` → Observation 只让读取 `collapse` 的头部容器重算，`DownloadsScreen` 与 List/680 行不跟着重算。
+3. 保留 T50 的连续子曲线（`lerp` 几何/间距、`smoothstep` 文字交叉淡变与末段淡出）与 T51 的头部结构/胶囊行/多选右上，只换行程与状态归属。
+4. 验证：Core 单测数值（60→0.4375、120→0.75、180→0.9375、240→1）+ 连续单调 + 单步增量上界（2×step/240）；真机慢滑录屏逐帧量头图宽度（行程 240pt 内档位数明显变多）+ 旧 r28 录屏同屏对照。
+
+## 防再犯（闸 / 结构约束）
+
+- G36 R15/T52（`tools/gates/g36_m8_10_contracts.py`）：`DownloadsScreen` 必须含 `@State private var headerScroll = DownloadHeaderScrollState()`、`@Observable final class DownloadHeaderScrollState`、`private(set) var collapse: CGFloat = 0`、`func update(offset: CGFloat)`、`headerScroll.update(offset: offset)`、`DownloadHeaderContainer(`、`private var headerCollapse: CGFloat { state.collapse }`、`DownloadHeader(model: model, collapse: headerCollapse)`；**禁止** `@State private var headerCollapse` 与 `func updateHeaderCollapse(`；策略必须 `collapseDistance: Double = 240` + `easeOut(` + `return t * (2 - t)`，禁止 `collapseDistance: Double = 120`。
+- 红绿考试（`g36_m8_10_contracts_test.py`）：T52 新增 5 条红例（回退整页 `@State headerCollapse`、回退 120pt、退回普通类丢失 @Observable、滚动更新不走状态对象、去掉 ease-out）；「头部收缩写死」「丢掉滚动进度策略」「丢掉操作行容器」「头部搜索框不在固定头部」改用全量替换（同锚点主视图+容器各一份）。
+- 单测：`DownloadHeaderScrollPolicyTests.testProgressFollowsOffsetContinuouslyAndClamps` / `testCollapseDistanceIsLongerTravelThanT50` / `testEaseOutShapeIsMonotonicAndGentleAtEnd`。
+- UI：`DownloadsUITests.testHeaderCollapsesWhileScrollingAndKeepsControls`（40pt 慢滚中间态 + 滚到紧凑 + 回顶恢复）。
+
+## 检索提示（下次遇到什么先看这张）
+
+- 「下载页头部缩小不丝滑 / 是不是没补帧 / 先滑一两下就缩没了 / 滚动收缩怎么调 / 每帧整页重算掉帧 / headerCollapse 改状态对象」→ 先看这张；改收缩前先看 `DownloadHeaderScrollPolicy` 与 `DownloadHeaderScrollState`/`DownloadHeaderContainer`，不要加 withAnimation/定时器，不要把状态读回整页 body。

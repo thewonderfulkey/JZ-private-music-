@@ -1,18 +1,25 @@
 import Foundation
 
-/// 下载页头部随列表滚动逐帧收缩的策略（T50，2026-12-28 老板反馈）。
+/// 下载页头部随列表滚动逐帧收缩的策略（T50/T52，2026-12-28 老板反馈）。
 ///
-/// 原先“滚动超过 36pt 瞬间切到紧凑条”是阈值开关，观感生硬；现在滚动内容偏移直接映射为
-/// 0...1 连续进度（0 = 展开头图卡片，1 = 单行摘要条），UI 按进度逐帧插值尺寸/字号/间距/透明度，
-/// 不再出现跳变。回滚时同一函数反向逐帧放大恢复。
+/// T50：滚动内容偏移直接映射为 0...1 连续进度（0 = 展开头图卡片，1 = 单行摘要条），UI 按进度逐帧插值；
+/// T52：收缩行程 120 → 240pt（约 2 倍），并在偏移→进度之间加 ease-out（起点跟手、终点柔和），
+/// 避免一次普通下滑 0.2–0.3 秒就缩到底、看起来“一下就没了”。仍无阈值开关、无 withAnimation 跳变。
 public enum DownloadHeaderScrollPolicy {
-    /// 从完全展开到完全收起所需的列表内容偏移（pt）。
-    public static let collapseDistance: Double = 120
+    /// 从完全展开到完全收起所需的列表内容偏移（pt）。T52：120 → 240（约 2 倍行程）。
+    public static let collapseDistance: Double = 240
 
     /// 列表内容偏移 → 0...1 连续收缩进度（负偏移/超出范围夹紧；非有限值按 0 处理）。
+    /// 先做线性截断 `t = clamp(offset / collapseDistance, 0, 1)`，再走 ease-out：`t * (2 - t)`。
     public static func progress(offset: Double) -> Double {
         guard offset.isFinite else { return 0 }
-        return clamp(offset / collapseDistance, 0, 1)
+        return easeOut(clamp(offset / collapseDistance, 0, 1))
+    }
+
+    /// ease-out 二次曲线：两端 0/1；起点斜率 2（开头跟手），终点斜率 0（收拢柔和）。
+    public static func easeOut(_ linear: Double) -> Double {
+        let t = clamp(linear, 0, 1)
+        return t * (2 - t)
     }
 
     /// 按进度线性插值（UI 逐帧调用尺寸/字号/间距）。

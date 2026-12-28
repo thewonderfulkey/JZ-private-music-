@@ -126,3 +126,8 @@
   - 编辑态按钮文案 `多选` ↔ `完成`（编辑态「完成」强调色）；底栏全选/删除/进度、左滑、行契约不变。
   - **滚动收缩（r25 历史，已被 T50 逐帧连续收缩取代）**：`List` 通过 iOS 18+ `onScrollGeometryChange` 取 `contentOffset.y + contentInsets.top`；r25 用 >36pt/<8pt 阈值与 `DownloadHeader(compact: true)`（`headerCollapsed` 布尔）——老板判「太生硬，超过一定程度直接变没」后改成 `DownloadHeaderScrollPolicy.progress(offset)` 逐帧连续插值（`headerCollapse`，无阈值/无 withAnimation），见 KB-0034 追加；iOS 17 无 API 时保持展开态；搜索聚焦仍折叠头图/操作条、搜索框保留。
 - **⚠ 防再犯（r24/r25 历史；最终锚点见 KB-0034 追加）**：G33 R4、G36 R15/T49；UI `testHeaderActionsAndSearchSitBelowBanner` 原校验四枚操作同排（最终改为三胶囊同排定位靠右、多选与三点同一行、AX 唯一）；`testHeaderCollapsesWhileScrollingAndKeepsControls` 原校验滚动后标题隐藏（最终改为先验证 40pt 慢滚中间态标题仍在、再滚到紧凑条、回顶恢复）；`testEditModeSelectAllSelectsVisibleRows` 保留编辑态可用。
+
+## 追加（2026-12-28 17:16 录屏 + import.log · T53）
+
+- 再证：`asCopy:true` 选 App 内 `Download_backup` 690 个时，点打开后系统复制无进度；用户下滑取消留下 64 个 Inbox 半成品（`picker.dismissed` + `outcome cancelled`），17:16:07 再点「选择文件」写 `picker.presented` 但画面 4s+ 未出现选择器（5s 看门狗未到），用户切桌面重开 App（非崩溃）后恢复；17:16:19 presented → 17:16:29 `picker.callback 690` → 17:16:45 `import.done imported=0 dup=688 fail=2`（2 个 `.json` 非音频）。
+- T53 修的是 App 侧反馈缺口（等待态/取消提示/连续进度/首帧 acquiring），不改 `DocumentPickerLive` 参数/看门狗；系统复制等待与偶发不弹仍是 iOS 限制（见 KB-0012 追加）。

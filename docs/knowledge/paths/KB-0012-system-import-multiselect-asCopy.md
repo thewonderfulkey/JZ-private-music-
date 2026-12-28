@@ -61,3 +61,13 @@
 - 闸：G33 R4 改为单入口 + 禁 `AppFolderImportSheet`/`appFolderCandidates`/`downloads.importAppFolder`/`autoPick`（红绿考试同步）；G36 R15/T49 改为下载页 `showsImport = true` + `ImportSheet(model: library)`，禁 `pickAndBeginImport`/`autoPick`/`func beginImport`，`ImportSheet` 必须 `pickAndBeginImport()`；`TEST_NAMES` 更新。
 - 风险仍在：系统选择器 `asCopy:true` 选 App 自己 Documents 的 690 首（27GB）仍可能长时间不回调（KB-0026 2026-12-28 事故）；本轮按老板要求恢复旧链路，真机验证以单文件/少量重复文件为准，不据此声称 690 首成功。
 - 检索提示：「导入入口又改回直达了吗」「App 内导入还在吗」「为什么点导入先出导入页」→ 看 KB-0034 与本小节；不要再把入口改回直达 picker 或恢复 App 内第二入口。
+
+## 追加（2026-12-28 晚 · T53：保留 asCopy 单入口，补即时反馈/连续进度；17:16 录屏再证 asCopy 风险）
+
+- 2026-12-28 17:16 真机录屏 + `import.log`：`Download_backup` 全选 690 后系统整批复制，用户下滑取消（17:16:04 dismissed/cancelled，Inbox 残留 64 个半成品），再点选择文件时 17:16:07 `picker.presented` 但 4s+ 看不到选择器（5s 看门狗未到），用户切桌面重开（非崩溃）后才恢复。→ 系统 `asCopy:true` 的复制等待/偶发不回调仍是不可控限制；`.folder`/`asCopy:false` 本机不回调的旧结论不变（12-23/24 真机），不改选择器参数。
+- T53 口径（老板 2026-12-28 17:35 选 A）：保留单入口，补 App 侧即时反馈：
+  - `LocalLibraryModel.isPicking`（可观察）从点「选择文件」到回调/取消/失败全程为真；`ImportSheet` 立即显示「正在等待系统选择文件…」+「文件多时系统复制要等几十秒，别下滑关闭」并禁用按钮（`import.picker.waiting`）；取消后 `pickerCancelled=true` 显示「已取消选择，未导入任何文件」（`import.picker.cancelled`），按钮恢复；开始下一次选择/导入/重开导入页清除；5s 看门狗失败沿用 `pickerFailureMessage`。
+  - 选中返回后 `beginImport` 首帧 `.acquiring`（「正在取回 0 / N」）；进度条用 `ImportProgress.totalFraction` 两阶段合并（取回 0→50%、导入 50%→100%）不再归零。`fraction` 保留给其他进度用。
+  - 文案唯一源仍是 `LocalImportCopy`（新增 `pickerWaitingText/Hint/pickerCancelledNotice`，`fileHint` 补充多文件复制等待提示）。
+- 闸：G36 R15/T53（`isPicking`/`pickerCancelled` 可观察、`if model.isPicking`、`else if model.pickerCancelled`、`totalFraction`、acquiring 首帧、禁 `progress.fraction`）；不新增 App 内入口。
+- 已知保留风险：系统整批复制阶段 App 无法显示逐文件进度（选择器界面盖在上面）；若用户取消后立刻重开仍有偶发不弹（等待态 + 5s 看门狗可见，不再像死按钮）。真机验证不选 690 首（避免污染 680 首库/备份）。

@@ -1409,4 +1409,32 @@ final class ImportPolicyTests: XCTestCase {
         XCTAssertTrue(LocalImportCopy.supportedExtensionsText.contains("mp3"))
         XCTAssertFalse(LocalImportCopy.supportedExtensionsText.contains("ape"))
     }
+
+    func testImportProgressTotalFractionSpansAcquireAndImportWithoutReset() {
+        // T53：进度条两阶段合并连续 0→1：取回 0→50%，导入 50%→100%（不再在阶段交界归零）。
+        XCTAssertEqual(ImportProgress(phase: .acquiring, finished: 0, total: 690).totalFraction, 0,
+                       accuracy: 0.0001)
+        XCTAssertEqual(ImportProgress(phase: .acquiring, finished: 345, total: 690).totalFraction, 0.25,
+                       accuracy: 0.0001)
+        XCTAssertEqual(ImportProgress(phase: .acquiring, finished: 690, total: 690).totalFraction, 0.5,
+                       accuracy: 0.0001)
+        XCTAssertEqual(ImportProgress(phase: .importing, finished: 0, total: 690).totalFraction, 0.5,
+                       accuracy: 0.0001)
+        XCTAssertEqual(ImportProgress(phase: .importing, finished: 345, total: 690).totalFraction, 0.75,
+                       accuracy: 0.0001)
+        XCTAssertEqual(ImportProgress(phase: .importing, finished: 690, total: 690).totalFraction, 1,
+                       accuracy: 0.0001)
+        // 阶段交界不归零：取回满格 → 导入起点 都是 0.5，单调不减。
+        XCTAssertEqual(ImportProgress(phase: .acquiring, finished: 690, total: 690).totalFraction,
+                       ImportProgress(phase: .importing, finished: 0, total: 690).totalFraction)
+        // 边界：total 0 按 0；finished 超出 total 夹紧到 1（两阶段都不越界）。
+        XCTAssertEqual(ImportProgress(phase: .importing, finished: 0, total: 0).totalFraction, 0)
+        XCTAssertEqual(ImportProgress(phase: .importing, finished: 800, total: 690).totalFraction, 1,
+                       accuracy: 0.0001)
+        XCTAssertEqual(ImportProgress(phase: .acquiring, finished: 800, total: 690).totalFraction, 0.5,
+                       accuracy: 0.0001)
+        // 与单阶段 fraction 并存（fraction 语义不变，旧调用方不回归）。
+        XCTAssertEqual(ImportProgress(phase: .importing, finished: 345, total: 690).fraction, 0.5,
+                       accuracy: 0.0001)
+    }
 }

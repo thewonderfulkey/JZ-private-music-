@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SwiftUI
 import JZCore
 import JZDomain
@@ -6,7 +7,8 @@ import JZUI
 
 /// 下载页（FR-DL-008）：固定头部（「下载」标题 → 头图卡片/摘要 → 收藏页同款胶囊操作行（播放全部/随机/定位）→ 搜索框）+
 /// 三组列表 + 行 + 空态 + 编辑删除栏；三点菜单在导航栏左上角、「多选/完成」在右上角同一行，保存位置只在设置页展示。
-/// 头部随列表滚动逐帧连续收缩（T50：标题/头图卡片随偏移插值变小，末段并入单行摘要条；操作行与搜索框保留可用）。
+/// 头部随列表滚动逐帧连续收缩（T50：标题/头图卡片随偏移插值变小，末段并入单行摘要条；操作行与搜索框保留可用；
+/// T52：行程 120→240pt + ease-out，每帧更新经 `DownloadHeaderScrollState` 只驱动头部子视图重算，不重算整页/列表）。
 /// 导入（T49 恢复 T31 前口径）：三点菜单/空态 → 导入页 → 页内点「选择文件」才弹系统选择器 → 进度/结果页。
 @MainActor
 public struct DownloadsScreen: View {
@@ -27,10 +29,9 @@ public struct DownloadsScreen: View {
     @State private var showsMoreMenu = false
     @State private var editingTrack: DisplayedTrack?
     @State private var locator = JZListLocator()
-    /// 列表滚动驱动的 0...1 连续收缩进度（T50：0 展开头图卡片，1 单行摘要条；逐帧插值不跳变）。
-    @State private var headerCollapse: CGFloat = 0
-    /// 大标题「下载」的自然行高（随动态字体缩放；用于随进度连续压缩其布局高度）。
-    @ScaledMetric(relativeTo: .largeTitle) private var pageTitleHeight: CGFloat = 41
+    /// 列表滚动驱动的收缩状态（T52：`collapse` 0 展开 / 1 单行摘要条；只被头部容器读取，
+    /// 每帧滚动不会让 `DownloadsScreen` 的 body 与 680 行 List 跟着重算）。
+    @State private var headerScroll = DownloadHeaderScrollState()
     /// 搜索框聚焦时折叠头图与按钮行（搜索框本体保留在固定头部、不进条件块，G07 焦点不丢）：
     /// 键盘弹起后列表可视区有限，页头留着会把结果挤到屏幕外（U55 老问题）。
     @FocusState private var searchFocused: Bool
@@ -160,74 +161,22 @@ public struct DownloadsScreen: View {
 
 @MainActor
 extension DownloadsScreen {
-    /// 固定头部（参考收藏页 `FavoritesScreen`）：大标题「下载」→ 我的下载头图卡片 → 收藏页同款胶囊操作行
+    /// 固定头部容器（参考收藏页 `FavoritesScreen`）：大标题「下载」→ 我的下载头图卡片 → 收藏页同款胶囊操作行
     /// （播放全部/随机靠左、定位靠右）→ 搜索框。「多选/完成」在导航栏右上角（T51）。
-    /// T50：`headerCollapse`（0...1 连续进度）逐帧驱动大标题与头图卡片缩小/淡出，末段并入紧凑摘要条；
-    /// 胶囊操作行与搜索框保持原大小可用（只随头部收缩上移）。搜索聚焦时折叠头图与操作行（搜索框本体保留、
-    /// 不进 if 块），给键盘让出列表空间；空库同样保留头图（`screen.downloads` 始终存在）。
+    /// T52：`headerScroll` 是 `@Observable` 状态对象；只有 `DownloadHeaderContainer` 读 `collapse`，
+    /// 逐帧滚动只重算头部子视图，`DownloadsScreen` body 与 List 不跟着重算。头部布局/口径与 T50 相同。
     private func header(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if headerCollapse < 1 {
-                collapsingPageTitle
+        DownloadHeaderContainer(
+            model: model,
+            state: headerScroll,
+            focus: $searchFocused,
+            onPlayAll: { onPlayAll(model.playableTracks) },
+            onShuffle: { onShuffle(model.playableTracks) },
+            onLocate: {
+                searchFocused = false
+                locate(proxy: proxy)
             }
-            if !searchFocused {
-                DownloadHeader(model: model, collapse: headerCollapse)
-                    .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
-                DownloadActionBar(
-                    onPlayAll: { onPlayAll(model.playableTracks) },
-                    onShuffle: { onShuffle(model.playableTracks) },
-                    onLocate: {
-                        searchFocused = false
-                        locate(proxy: proxy)
-                    }
-                )
-                .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
-            }
-            DownloadSearchRow(model: model, focus: $searchFocused)
-        }
-        .padding(.top, collapseSpacing(expanded: Spacing.xs, compact: Spacing.s))
-        .padding(.bottom, Spacing.s)
-        .background(Palette.background)
-    }
-
-    /// 大标题随进度逐帧变小（高度按自然行高连续压缩、字号做等比缩小、末段淡出）；到 1 时由外层移除。
-    private var collapsingPageTitle: some View {
-        Text("下载")
-            .font(Typography.pageTitle)
-            .foregroundStyle(Palette.primaryText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .fixedSize(horizontal: true, vertical: true)
-            .scaleEffect(titleScale, anchor: .bottomLeading)
-            .opacity(titleOpacity)
-            .frame(height: pageTitleHeight * (1 - headerCollapse), alignment: .bottomLeading)
-            .clipped()
-            .padding(.horizontal, Spacing.l)
-            .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: 0))
-            .accessibilityIdentifier("downloads.title")
-    }
-
-    /// 与布局压缩同比例缩放（缩放后高度 = 剩余布局高度），避免被裁切；到 1 时正好缩没。
-    private var titleScale: CGFloat {
-        1 - headerCollapse
-    }
-
-    /// 标题先随滚动缩小，末段（0.7→1）再淡出：观感是“越滑越小，小到一定程度才变没”。
-    private var titleOpacity: CGFloat {
-        1 - CGFloat(DownloadHeaderScrollPolicy.smoothstep(Double(headerCollapse), from: 0.7, to: 1.0))
-    }
-
-    /// 头部各段间距随进度连续插值（展开 Spacing.m → 紧凑 Spacing.s，避免阈值切换跳一下）。
-    private func collapseSpacing(expanded: CGFloat, compact: CGFloat) -> CGFloat {
-        CGFloat(DownloadHeaderScrollPolicy.lerp(Double(expanded), Double(compact), Double(headerCollapse)))
-    }
-
-    /// 列表滚动偏移逐帧映射为 0...1 连续进度（T50：唯一真源在 `DownloadHeaderScrollPolicy`，无阈值布尔开关）。
-    private func updateHeaderCollapse(_ offset: CGFloat) {
-        let next = CGFloat(DownloadHeaderScrollPolicy.progress(offset: Double(offset)))
-        if next != headerCollapse {
-            headerCollapse = next
-        }
+        )
     }
 
     /// 导航栏右上「多选/完成」（T51）：与左上三点同一行；编辑态变「完成」并高亮。
@@ -340,7 +289,7 @@ extension DownloadsScreen {
         .listStyle(.plain)
         .jzListBackground()
         .modifier(DownloadsScrollCollapseObserver { offset in
-            updateHeaderCollapse(offset)
+            headerScroll.update(offset: offset)
         })
     }
 
@@ -473,6 +422,112 @@ private struct DownloadsScrollCollapseObserver: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// 头部收缩的每帧状态（T52）：`@Observable` 让每帧滚动偏移只让读取 `collapse` 的头部子视图重算；
+/// `DownloadsScreen` 的 body 不读 `collapse`，所以 680 行列表的 `sections` 不会随每帧滚动重算
+/// （T50 时是 `@State headerCollapse`，每帧整页 body 重新求值）。
+/// 唯一进度真源仍是 `DownloadHeaderScrollPolicy.progress`。
+@MainActor
+@Observable
+final class DownloadHeaderScrollState {
+    private(set) var collapse: CGFloat = 0
+
+    func update(offset: CGFloat) {
+        let next = CGFloat(DownloadHeaderScrollPolicy.progress(offset: Double(offset)))
+        if next != collapse {
+            collapse = next
+        }
+    }
+}
+
+/// 下载页固定头部容器（T52）：只在这里读 `state.collapse`，逐帧滚动只重算这一个子视图。
+/// 结构（T49/T50/T51 不变）：大标题「下载」→ `DownloadHeader` 头图卡片 → 收藏页同款胶囊操作行
+/// → 搜索框；搜索聚焦时折叠头图与操作行（搜索框本体不进 if 块，G07 焦点不丢）；空库同样保留头图。
+/// T50：`collapse`（0...1 连续进度）逐帧驱动大标题与头图卡片缩小/淡出，末段并入紧凑摘要条；
+/// 胶囊操作行与搜索框保持原大小可用（只随头部收缩上移）。
+@MainActor
+private struct DownloadHeaderContainer: View {
+    private let model: DownloadModel
+    private let state: DownloadHeaderScrollState
+    private let focus: FocusState<Bool>.Binding
+    private let onPlayAll: () -> Void
+    private let onShuffle: () -> Void
+    private let onLocate: () -> Void
+    /// 大标题「下载」的自然行高（随动态字体缩放；用于随进度连续压缩其布局高度）。
+    @ScaledMetric(relativeTo: .largeTitle) private var pageTitleHeight: CGFloat = 41
+
+    init(model: DownloadModel,
+         state: DownloadHeaderScrollState,
+         focus: FocusState<Bool>.Binding,
+         onPlayAll: @escaping () -> Void,
+         onShuffle: @escaping () -> Void,
+         onLocate: @escaping () -> Void) {
+        self.model = model
+        self.state = state
+        self.focus = focus
+        self.onPlayAll = onPlayAll
+        self.onShuffle = onShuffle
+        self.onLocate = onLocate
+    }
+
+    private var headerCollapse: CGFloat {
+        state.collapse
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if headerCollapse < 1 {
+                collapsingPageTitle
+            }
+            if !focus.wrappedValue {
+                DownloadHeader(model: model, collapse: headerCollapse)
+                    .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
+                DownloadActionBar(
+                    onPlayAll: onPlayAll,
+                    onShuffle: onShuffle,
+                    onLocate: onLocate
+                )
+                .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
+            }
+            DownloadSearchRow(model: model, focus: focus)
+        }
+        .padding(.top, collapseSpacing(expanded: Spacing.xs, compact: Spacing.s))
+        .padding(.bottom, Spacing.s)
+        .background(Palette.background)
+    }
+
+    /// 大标题随进度逐帧变小（高度按自然行高连续压缩、字号做等比缩小、末段淡出）；到 1 时由外层移除。
+    private var collapsingPageTitle: some View {
+        Text("下载")
+            .font(Typography.pageTitle)
+            .foregroundStyle(Palette.primaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: true, vertical: true)
+            .scaleEffect(titleScale, anchor: .bottomLeading)
+            .opacity(titleOpacity)
+            .frame(height: pageTitleHeight * (1 - headerCollapse), alignment: .bottomLeading)
+            .clipped()
+            .padding(.horizontal, Spacing.l)
+            .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: 0))
+            .accessibilityIdentifier("downloads.title")
+    }
+
+    /// 与布局压缩同比例缩放（缩放后高度 = 剩余布局高度），避免被裁切；到 1 时正好缩没。
+    private var titleScale: CGFloat {
+        1 - headerCollapse
+    }
+
+    /// 标题先随滚动缩小，末段（0.7→1）再淡出：观感是“越滑越小，小到一定程度才变没”。
+    private var titleOpacity: CGFloat {
+        1 - CGFloat(DownloadHeaderScrollPolicy.smoothstep(Double(headerCollapse), from: 0.7, to: 1.0))
+    }
+
+    /// 头部各段间距随进度连续插值（展开 Spacing.m → 紧凑 Spacing.s，避免阈值切换跳一下）。
+    private func collapseSpacing(expanded: CGFloat, compact: CGFloat) -> CGFloat {
+        CGFloat(DownloadHeaderScrollPolicy.lerp(Double(expanded), Double(compact), Double(headerCollapse)))
     }
 }
 

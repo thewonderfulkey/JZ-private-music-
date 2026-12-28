@@ -38,12 +38,20 @@ public enum LocalImportCopy {
 
     public static var fileHint: String {
         "从「文件」里一次选择一个或多个音频文件（\(supportedExtensionsText)）。" +
-        "系统先复制临时副本，App 再复制进自己的目录解析；不修改原文件，复制大文件时请稍等。"
+        "文件多时系统要先复制一份临时副本，可能要等几十秒，请稍候（不要下滑关闭选择器）；不修改原文件。"
     }
 
     public static func selectedFilesLine(_ count: Int) -> String {
         "已选 \(count) 个文件"
     }
+
+    // MARK: - 选择器即时状态（T53）
+
+    /// 点「选择文件」后立刻显示（选择器在途 / 系统复制所选文件等待回调期间都显示）。
+    public static let pickerWaitingText = "正在等待系统选择文件…"
+    public static let pickerWaitingHint = "文件多时，系统要先复制所选文件，可能要等几十秒，请稍候（不要下滑关闭选择器）。"
+    /// 系统选择器取消（下滑或点取消）后显示：不是失败，明确告知未导入。
+    public static let pickerCancelledNotice = "已取消选择，未导入任何文件。"
 
     // MARK: - 进度
 

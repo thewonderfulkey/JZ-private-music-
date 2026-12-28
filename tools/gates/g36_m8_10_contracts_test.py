@@ -179,7 +179,7 @@ struct SongRow: View {
 struct DownloadsScreen: View {
     @State private var showsMoreMenu = false
     @State private var showsImport = false
-    @State private var headerCollapse: CGFloat = 0
+    @State private var headerScroll = DownloadHeaderScrollState()
     var body: some View {
         Button { showsMoreMenu.toggle() } label: { Image(systemName: "ellipsis") }
             .accessibilityIdentifier("downloads.more")
@@ -197,9 +197,31 @@ struct DownloadsScreen: View {
             asksDelete = false
             Task { await model.deleteSelected() }
         }
+        func feed(_ offset: CGFloat) { headerScroll.update(offset: offset) }
+        DownloadHeaderContainer(model: model)
     }
     private var editButton: some View {
         Button {}.accessibilityIdentifier("downloads.edit")
+    }
+}
+@MainActor
+@Observable
+final class DownloadHeaderScrollState {
+    private(set) var collapse: CGFloat = 0
+    func update(offset: CGFloat) {
+        let next = CGFloat(DownloadHeaderScrollPolicy.progress(offset: Double(offset)))
+        if next != collapse { collapse = next }
+    }
+}
+private struct DownloadHeaderContainer: View {
+    private let state: DownloadHeaderScrollState
+    private var headerCollapse: CGFloat {
+        state.collapse
+    }
+    var body: some View {
+        DownloadHeader(model: model, collapse: headerCollapse)
+        DownloadActionBar(onPlayAll: {}, onShuffle: {}, onLocate: {})
+        DownloadSearchRow(model: model, focus: $searchFocused)
     }
 }
 """,
@@ -240,18 +262,76 @@ struct ImportSheet: View {
     var body: some View {
         Text("选择文件")
         Button("追加") { Task { _ = await model.pickAndBeginImport() } }
+        if model.isPicking {
+            Text(LocalImportCopy.pickerWaitingText)
+                .accessibilityIdentifier("import.picker.waiting")
+        } else if model.pickerCancelled {
+            Text(LocalImportCopy.pickerCancelledNotice)
+                .accessibilityIdentifier("import.picker.cancelled")
+        }
+        ProgressView(value: progress.totalFraction)
+        Button("选择文件") {}
+            .disabled(model.isImporting || model.isPicking)
     }
 }
 """,
     f"{FEATURES}/Download/LocalLibraryModel.swift": """
 final class LocalLibraryModel {
+    public private(set) var isPicking = false
+    public private(set) var pickerCancelled = false
     func pickFiles() async -> FilePickOutcome { .cancelled }
     func pickAndBeginImport() async -> FilePickOutcome { .cancelled }
     func beginImport(_ urls: [URL]) {
+        prepareImport(initial: ImportProgress(phase: .acquiring, finished: 0, total: urls.count))
         Task { await service.importFiles(urls) }
     }
     func prepareImport(initial: ImportProgress) {}
     func finishImport(_ report: ImportReport) async {}
+    func clearPickerNotice() {}
+    func pick() async {
+        isPicking = true
+        defer { isPicking = false }
+        switch outcome {
+        case .cancelled:
+            pickerCancelled = true
+        default:
+            break
+        }
+    }
+}
+""",
+    f"{CORE}/Policies/DownloadHeaderScrollPolicy.swift": """
+public enum DownloadHeaderScrollPolicy {
+    public static let collapseDistance: Double = 240
+    public static func progress(offset: Double) -> Double {
+        return easeOut(min(max(offset / collapseDistance, 0), 1))
+    }
+    public static func easeOut(_ linear: Double) -> Double {
+        let t = min(max(linear, 0), 1)
+        return t * (2 - t)
+    }
+    public static func lerp(_ from: Double, _ to: Double, _ progress: Double) -> Double { from }
+    public static func smoothstep(_ progress: Double, from: Double, to: Double) -> Double { 0 }
+}
+""",
+    f"{DOMAIN}/LocalLibrary/LocalImportModels.swift": """
+public struct ImportProgress {
+    public var fraction: Double { 0 }
+    public var totalFraction: Double {
+        guard total > 0 else { return 0 }
+        let done = min(1, max(0, Double(finished) / Double(total)))
+        switch phase {
+        case .acquiring: return 0.5 * done
+        case .importing: return 0.5 + 0.5 * done
+        }
+    }
+}
+""",
+    f"{CORE}/LocalImportCopy.swift": """
+public enum LocalImportCopy {
+    public static let pickerWaitingText = "正在等待系统选择文件…"
+    public static let pickerWaitingHint = "文件多时，系统要先复制所选文件，可能要等几十秒，请稍候。"
+    public static let pickerCancelledNotice = "已取消选择，未导入任何文件。"
 }
 """,
     f"{FEATURES}/Player/PlayerModel.swift": """
@@ -888,6 +968,15 @@ def _append(root: Path, rel: str, extra: str) -> None:
     path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
 
 
+def _replace_all(root: Path, rel: str, old: str, new: str) -> None:
+    """替换文件内全���出现（T52 后同一锚点在主视图与头部容器里各出现一次）。"""
+    path = root / rel
+    text = path.read_text(encoding="utf-8")
+    if old not in text:
+        raise SystemExit(f"夹具错误：{rel} 找不到 {old!r}")
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
 def _write(root: Path, rel: str, text: str) -> None:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1115,7 +1204,7 @@ def main() -> int:
     _case("R15/T49 下载页导入入口不走 showsImport", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "showsImport = true", "showsImport = false"))
-    _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace(
+    _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadSearchRow(model: model, focus: $searchFocused)", ""))
     _case("R15/T51 胶囊行丢定位标识", lambda r: _replace(
@@ -1130,13 +1219,13 @@ def main() -> int:
     _case("R15/T51 多选不在导航栏右上", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "ToolbarItemGroup(placement: .topBarTrailing)", "ToolbarItemGroup(placement: .topBarLeading)"))
-    _case("R15/T51 丢掉操作行容器", lambda r: _replace(
+    _case("R15/T51 丢掉操作行容器", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadActionBar(", "DownloadButtons("))
     _case("R15/T50 头部不再随滚动驱动", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "onScrollGeometryChange", "onScroll"))
-    _case("R15/T50 头部收缩写死（不随滚动）", lambda r: _replace(
+    _case("R15/T50 头部收缩写死（不随滚动）", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadHeader(model: model, collapse: headerCollapse)", "DownloadHeader(model: model, collapse: 1)"))
     _case("R15/T50 头部退回阈值布尔开关", lambda r: _append(
@@ -1154,9 +1243,52 @@ def main() -> int:
     _case("R15/T50 展开/紧凑两套文字重复暴露无障碍", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadHeader.swift",
         "accessibilityHidden(collapse < 0.5)", "accessibilityHidden(false)"))
-    _case("R15/T50 丢掉滚动进度策略", lambda r: _replace(
+    _case("R15/T50 丢掉滚动进度策略", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadHeaderScrollPolicy.progress", "legacyProgress"))
+    _case("R15/T52 回退整页 @State headerCollapse 每帧重算", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\n@State private var headerCollapse: CGFloat = 0\n"))
+    _case("R15/T52 回退线性 120pt 短行程", lambda r: _replace(
+        r, f"{CORE}/Policies/DownloadHeaderScrollPolicy.swift",
+        "public static let collapseDistance: Double = 240",
+        "public static let collapseDistance: Double = 120"))
+    _case("R15/T52 丢掉可观察状态（退回普通类）", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "@Observable\nfinal class DownloadHeaderScrollState",
+        "final class DownloadHeaderScrollState"))
+    _case("R15/T52 滚动更新不再走状态对象", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "headerScroll.update(offset: offset)", "legacyOffset(offset)"))
+    _case("R15/T52 滚动策略去掉 ease-out", lambda r: _replace(
+        r, f"{CORE}/Policies/DownloadHeaderScrollPolicy.swift",
+        "return t * (2 - t)", "return t"))
+    _case("R15/T53 导入页等待态丢掉", lambda r: _replace(
+        r, f"{FEATURES}/Download/ImportSheet.swift",
+        "if model.isPicking {", "if false {"))
+    _case("R15/T53 导入页取消提示丢掉", lambda r: _replace(
+        r, f"{FEATURES}/Download/ImportSheet.swift",
+        "else if model.pickerCancelled {", "else if false {"))
+    _case("R15/T53 导入进度条退回单阶段归零", lambda r: _replace(
+        r, f"{FEATURES}/Download/ImportSheet.swift",
+        "ProgressView(value: progress.totalFraction)", "ProgressView(value: progress.fraction)"))
+    _case("R15/T53 选择器在途按钮未禁用", lambda r: _replace(
+        r, f"{FEATURES}/Download/ImportSheet.swift",
+        ".disabled(model.isImporting || model.isPicking)", ".disabled(model.isImporting)"))
+    _case("R15/T53 首帧回退 importing", lambda r: _replace(
+        r, f"{FEATURES}/Download/LocalLibraryModel.swift",
+        "ImportProgress(phase: .acquiring, finished: 0, total: urls.count)",
+        "ImportProgress(phase: .importing, finished: 0, total: urls.count)"))
+    _case("R15/T53 isPicking 又藏回 @ObservationIgnored", lambda r: _append(
+        r, f"{FEATURES}/Download/LocalLibraryModel.swift",
+        "\n@ObservationIgnored private var isPicking = false\n"))
+    _case("R15/T53 取消不记取消提示", lambda r: _replace(
+        r, f"{FEATURES}/Download/LocalLibraryModel.swift",
+        "case .cancelled:\n            pickerCancelled = true",
+        "case .cancelled:\n            break"))
+    _case("R15/T53 totalFraction 丢掉 acquiring 前半段", lambda r: _replace(
+        r, f"{DOMAIN}/LocalLibrary/LocalImportModels.swift",
+        "case .acquiring: return 0.5 * done", "case .acquiring: return done"))
     _case("R15/T36 选择器退场前就回调 picked", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
         "self.finish(.picked(picked))", "self.finish(.cancelled)"))

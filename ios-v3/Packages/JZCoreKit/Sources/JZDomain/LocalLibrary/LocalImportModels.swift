@@ -128,6 +128,17 @@ public struct ImportProgress: Equatable, Sendable {
         guard total > 0 else { return 0 }
         return min(1, Double(finished) / Double(total))
     }
+
+    /// 两阶段合并后的总进度（T53）：取回占前一半、导入占后一半；进度条整批连续走完，
+    /// 不会在“取回 100% → 导入 0%”的交界归零重来（0...1；total 为 0 时按 0）。
+    public var totalFraction: Double {
+        guard total > 0 else { return 0 }
+        let done = min(1, max(0, Double(finished) / Double(total)))
+        switch phase {
+        case .acquiring: return 0.5 * done
+        case .importing: return 0.5 + 0.5 * done
+        }
+    }
 }
 
 public enum ImportFailureReason: String, Sendable, Equatable, CaseIterable {
