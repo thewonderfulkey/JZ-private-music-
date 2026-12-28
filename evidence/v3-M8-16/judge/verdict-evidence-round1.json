@@ -1,0 +1,33 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-16",
+  "verdict": "FAIL",
+  "must_fix": [
+    "CI 历史 #49 归档与声称不符：evidence/v3-M8-16/ci/ui-targeted-49-run.json 仍是 status=in_progress、conclusion=null（updated_at 2026-12-28T01:32:18Z；jobs 里「UI 测试（受影响子集）」步骤无结论），但 README 第 39 行与 CHANGELOG 第 9 行称 #49 被 #50 的 concurrency 取消（非失败）。补抓 #49 最终状态（如 cancelled）并归档，或改写该声称。",
+    "真机日志不足以支撑「两次 App 内导入期间无 picker.*」：device/r21/import-log-after.txt 仅 7592 行、止于 2026-12-28T01:43:32Z，只覆盖第一次导入；container-state.json 记 import.log.lines=8285、尾部为 01:46:15Z–01:46:26Z 的第二次「导入所选」（import.acquire.done files=688 fail=0 / import.done imported=0 dup=688 fail=0），缺约 693 行。README A2/A6、manifest A2/A6、KB-0026 的两次导入无 picker.* 声称无法由归档核对；补含第二次导入的完整 import.log（或把声称限定为第一次）并复核无 picker.*。",
+    "docs/dev/v3-M8-16-plan.md §3 仍是旧口径，且与需求/证据冲突：A3 写「全选 690 → 跳过重复 688 / 失败 2」、A4 写「全选 690 → 导入 680 / 8 重复 / 失败 2」；实际候选只列 688 首音频（2 个 .json 不列）、真机 import.done fail=0。T48b/d/e/f 的验证列仍只写 #52/#49/#21，未写最终 #53/#50/#22（#49 还被 README 称已取消）。按最终证据更新计划台账。",
+    "manifest 元数据与任务书/README/git 不一致：manifest.product_commit 写 cf0fecc4，而 judge-request 与本轮 README 均称产品提交 48b6f78e（manifest.head=cf0fecc4 为最终 HEAD）；manifest.note 称「docs/evidence 提交…不改产品树」，但 git show cf0fecc4 实际改了 ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift（仅注释）并给 ImportEngineTests.swift 新增一条空库断言（主二进制确实与 48b6f78e 相同 f2dca9de…）。请更正 product_commit/note 表述（或说明 cf0fecc4 是最终包所用 HEAD）。",
+    "本地 gates 运行与 CI test 级声称缺少归档日志：README/CHANGELOG/manifest criteria(local-gates) 声称「WSL verify.sh --gates-only：33 闸 + 33 场考试 66/66（571.6s）」，但 manifest.files 无任何 local-gates 日志（上一轮有 local/local-verify.log），criteria 只引 g33 源码；CI 也只有 run/jobs JSON、无 job 日志，manifest ci-ui-targeted-50 的「DownloadsUITests 含 testMoreMenuAppFolderImportOpensFolderSheet」等具体内容无法从归档直接核出。补 local-gates 与 #50/#53 job 日志，或删去/收窄这些具体声称。",
+    "补充根因/设备声称缺证据文件：README §0、KB-0026 的「空闲约 250GiB（FSFreeBytes=267,971,862,528）」「Jetsam 最重进程为其它 App」「录屏逐帧（本地 .tmp_video_1228/frames）」，以及 manifest/README 的 iPhone 15 (iPhone15,4) / iOS 27.2.1 / UDID 00008120-0014286E36C2601E，均无归档文件可核（manifest.files 内无存储/Jetsam/录屏帧/设备信息文件）。请归档原始取证或删去未落盘的具体数字。"
+  ],
+  "checked": [
+    "manifest.files：42 条全部实际重算 bytes+sha256 与磁盘逐条一致，42/42 唯一路径，0 缺失/0 不符；包内另有 manifest.json、2 个 .ipa（既有约定排除），以及本判决落盘前功能裁判已写入的 judge/verdict-functional.json（manifest 生成后新增，收尾重生成 manifest 时应纳入）。",
+    "criteria：11 项全部 ok=true，无 pending=true；A4 的「空库真机未复验」已登记在 residuals（4 条）。",
+    "CI 最终：verify-fast #53 run 52205274328 conclusion=success head=cf0fecc4…（gates/logic/adapters 3 job success）；ui-targeted #50 run 52205277293 success head=cf0fecc4…（plan + UI 测试步骤 success）；fast-ipa #22 run 52205280059 success head=cf0fecc4…（job success）。",
+    "CI 历史：verify-fast #52 run 52202880501 success head=48b6f78e…；fast-ipa #21 run 52202886076 success head=48b6f78e…；ui-targeted #49 run 52202883421 归档为 in_progress/conclusion=null（见 must_fix）。",
+    "IPA：本地 r21 6,958,740 B sha256 4586c5d525330a848dee48de5e9243dff57e6d4f6cbebc08a645d5521582ed0f、r22 6,958,733 B sha256 128360d0efd100e6918bf5f42ed292c9bff279a965cb250d17640c702529b876，均与 manifest.ipa 一致；从两包内直接算主二进制均为 23,097,024 B / f2dca9dea9d6aca4bcb03f14ba70e63ceb66b919adc9fc929f8bb1ea58411595（逐字节相同）；两包均 22 条目；audit-r21/r22 各 16/16 checks ok、issues=[]、ok=true，均 2.5.13 (16)。",
+    "全能签签名包 evidence/v3-M8-16/device/JZ 音乐_2.5.13_20261228094040.ipa：7,151,246 B sha256 b5e9fc6d5e6510e2cc84556af9c865626bc9706d8a426b78c912a09134ed5800 与 manifest 一致；包内 Info.plist 为 2.5.13 / 16；install-r21.log 含 09:41:05 Installation succeed 并 launched。",
+    "真机：container-state.json 的 Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / Data/Downloads.json 680 与 README 一致；import-log-after.txt 含 import.done imported=0 dup=688 fail=0（01:43:32Z）与 picker.presented 01:42:12Z→picker.cancelled 01:42:33Z，第一次 App 内导入时段 01:43:18–01:43:32 无 picker.*；修复前 import-log-2026-12-28.txt 三次 presented 全 dismissed+cancelled、无 callback，removed=64/131。",
+    "截图抽查：05/09 显示共 688 首与已选 688；06=160/688、07=618/688、10=123/688；08/11=跳过重复 688 首；02 菜单两项；03 为系统文件选择器；12 回下载页 680 首。",
+    "版本/文档：Version.xcconfig 2.5.13 / 16；CHANGELOG 顶部最终包 r22 的字节/sha256/main binary/audit/#22 与实测一致；KB-0026/KB-0012 有 2026-12-28 两节，主要数字与日志一致；python tools/dev/kb.py check 通过（33 张路径卡，index/卡片/规则钩子一致）。",
+    "git：HEAD cf0fecc4、基线 7c3e2b31 在历史内；48b6f78e 为 T48 产品实现提交；cf0fecc4 含 r21 证据与空库断言提交，其 r22 IPA 主二进制与 48b6f78e 的 r21 主二进制逐字节相同。"
+  ],
+  "notes": [
+    "A4 的「逻辑断言覆盖」来自两条 Core 断言：testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd（2 候选/1 重复）与 testAppFolderImportWithEmptyLibraryImportsEveryCandidate（2 候选/无重复）；不是 688 首或 8 首重复的实跑，空库真机未验已明确登记为 residual，依赖 12-25 同引擎 680/8/2 历史证据。",
+    "需求 A5 含「导入中可取消、完成后可关闭」，但本轮证据只有进度页出现「取消导入」按钮的截图，没有实际取消后的结果/日志；README/manifest 的 A5 只写系统选择器直达与关闭回页。此点建议由功能裁判按需求 A1–A6 一并裁决（本轮功能裁判请求也只列了 A5 的选择器/关闭两项）。",
+    "README A2 的进度证据首帧是 160/688（不是 0/688），与需求 A2「从 0/N 开始」的字面要求有差距；功能裁判请求已提示此点；本证据判决只记录。",
+    "manifest.criteria 的 A1/A2/A3/A5 部分 evidence 只写了文件名（如 05-folder-sheet.png、import-log-after.txt），未写相对仓库根的全路径；对应全路径在 manifest.files 中存在，建议统一为全路径以便机器核验。",
+    "本轮证据工作区存在未提交改动（CHANGELOG.md、README.md、build_manifest.py 修改；r22 CI/manifest/judge 文件未跟踪）；manifest 的哈希对应当前工作区文件，交付前需按既定流程落盘 docs/evidence 提交，否则 manifest 所见内容不在 git HEAD。",
+    "本判决只读审查：未改产品代码/既有证据，唯一写入为本判决文件；未联网、未操作手机。"
+  ]
+}

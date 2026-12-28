@@ -1,0 +1,26 @@
+﻿2026-12-28T01:52:31.2177490Z ##[group]Run actions/cache@v4
+2026-12-28T01:52:31.2178380Z with:
+2026-12-28T01:52:31.2179470Z   path: ios-v3/Packages/JZCoreKit/.build
+~/Library/Caches/org.swift.swiftpm
+~/.swiftpm
+
+2026-12-28T01:52:31.2181550Z   key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-a22a3262e87dc9c236856211a0a2e6173ff915fba726f008962f5938d1acc37e
+2026-12-28T01:52:31.2183280Z   restore-keys: spm-macOS-
+
+2026-12-28T01:52:31.2183850Z   enableCrossOsArchive: false
+2026-12-28T01:52:31.2184450Z   fail-on-cache-miss: false
+2026-12-28T01:52:31.2184990Z   lookup-only: false
+2026-12-28T01:52:31.2185480Z   save-always: false
+2026-12-28T01:52:31.2185960Z ##[endgroup]
+2026-12-28T01:52:32.1981780Z (node:1186) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T01:52:32.1995730Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T01:52:32.4271940Z (node:1186) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T01:52:32.4341500Z Cache hit for restore-key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-fd48b0f7b03f639d02d222abe8e213f814ca25c8d57ce7915ccabf10c2352685
+2026-12-28T01:52:33.9657800Z Received 4194304 of 123951834 (3.4%), 3.2 MBs/sec
+2026-12-28T01:52:35.0794620Z Received 67108864 of 123951834 (54.1%), 27.4 MBs/sec
+2026-12-28T01:52:35.9928660Z Received 115563226 of 123951834 (93.2%), 33.0 MBs/sec
+2026-12-28T01:52:36.3890620Z Received 123951834 of 123951834 (100.0%), 31.7 MBs/sec
+2026-12-28T01:52:36.3931430Z Cache Size: ~118 MB (123951834 B)
+2026-12-28T01:52:36.4159740Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/ee6c5d50-dee4-4651-a14f-713dd439cc44/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-28T01:52:45.6720110Z Cache restored successfully
+2026-12-28T01:52:45.6977340Z Cache restored from key: spm-macOS-a87503a28d593d0d20d6328480127cf11d061d722c9684da18a1f78b7ace64ba-fd48b0f7b03f639d02d222abe8e213f814ca25c8d57ce7915ccabf10c2352685

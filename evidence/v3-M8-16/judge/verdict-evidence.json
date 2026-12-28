@@ -1,0 +1,30 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-16",
+  "round_number": 4,
+  "verdict": "PASS",
+  "must_fix": [],
+  "checked": [
+    "第 3 轮 must_fix 已闭合：README A4（evidence/v3-M8-16/README.md:31）现写「CI verify-fast #53 logic 绿，1819 tests / 0 failures；testAppFolderImportWithEmptyLibraryImportsEveryCandidate 在 cf0fecc4 才新增、#52 的 48b6f78e 不含它；testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd 在 48b6f78e 已有、#52 已包含」，与 git 事实一致（git log -S 确认：FlowStages 由 48b6f78e 引入、EmptyLibrary 由 cf0fecc4 引入；git show 48b6f78e 的 ImportEngineTests 含 FlowStages、不含 EmptyLibrary）；#53 的 logic 日志 1819 tests / 0 failures 且两条均 passed。",
+    "判决归档齐全：judge/ 下 verdict-evidence-round1.json（7848 B，6 条 must_fix）、round2.json（2780 B，1 条，文件内自述为当轮答复的归档转写、must_fix 原文保留）、round3.json（7066 B，与第 3 轮 verdict-evidence.json 逐字节一致，sha256 c2b90956…）；manifest.judge_evidence_history 已列 round1/2/3，均 verdict=FAIL；build_manifest.py 已同步（其新哈希也在 manifest.files 中且一致）。",
+    "manifest 已重生成（generated_at 2026-12-28T03:12:19Z / 本地 11:12:19）：files=117 条逐条重算 bytes+sha256 全部一致（117/117 ok、0 不符、0 缺失、117 唯一路径）；磁盘 120 文件 = 117 + manifest.json + 2 个 .ipa（既定排除）；新增的 round2/round3 判决文件已纳入。",
+    "criteria 11 项全部 ok=true、无 pending=true；residuals 6 条保留（空库 688 首真机未验、第二次 import.log 未单独归档等）。manifest.judge_evidence 暂为第 3 轮（round_number=3、verdict=FAIL、must_fix=1），待本轮写入后由最终收尾重生成（见 notes）。",
+    "plan T48g 已更新为「功能裁判 PASS；证据对账 round1 FAIL(6) → round2 FAIL(1) → round3 FAIL(1, README 断言归属措辞) → 整改后待终判」，并引用 verdict-evidence-round1/2/3.json 与最终 verdict-evidence.json；与三轮历史一致。",
+    "第 2/3 轮之前的整改仍在且哈希一致：README §0 录屏路径为 device/recording-1228/（f_*.jpg 在根、fine/t_*.jpg 在子目录）；plan §4 为实际结果 r21/688（无 r28/690 旧文本）；root-cause-probe §5 的 7592 行第一次 + container-state 尾部第二次措辞；plan §3 与 T48b/d/e/f 的 688/fail=0 与 #53/#50/#22。",
+    "CI 复验：verify-fast #53（52205274328）completed/success head cf0fecc4…；ui-targeted #50（52205277293）completed/success head cf0fecc4…；fast-ipa #22（52205280059）completed/success head cf0fecc4…；历史 verify-fast #52（52202880501）success head 48b6f78e…、fast-ipa #21（52202886076）success head 48b6f78e…；ui-targeted #49（52202883421）completed/cancelled。",
+    "IPA 复验：r21 6,958,740 B sha256 4586c5d525330a848dee48de5e9243dff57e6d4f6cbebc08a645d5521582ed0f、r22 6,958,733 B sha256 128360d0efd100e6918bf5f42ed292c9bff279a965cb250d17640c702529b876，与 manifest.ipa 一致；r21/r22 主二进制均 23,097,024 B / f2dca9dea9d6aca4bcb03f14ba70e63ceb66b919adc9fc929f8bb1ea58411595（逐字节相同）；audit-r21/r22 各 16/16 ok、issues=[]；包内 Info.plist 均 2.5.13 (16)。",
+    "真机证据复验：install-r21.log 含 09:41:05 Installation succeed；container-state.json Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / Data/Downloads.json 680；import-log-after.txt 7592 行止于 01:43:32Z，第一次 App 内导入 01:43:18–01:43:32Z 无 picker.*，import.done imported=0 dup=688 fail=0；container-state 尾部含 01:46:15Z/01:46:26Z 第二次导入；import-log-2026-12-28.txt 三次 presented 全 cancelled 无 callback；root-cause-probe.txt 的设备/空闲/Jetsam 数字与 README/KB 一致。",
+    "文档/KB：CHANGELOG 顶部 v2.5.13/16 的 r22 字节/sha256/main binary/audit/#22 与实测一致；KB-0026/KB-0012 2026-12-28 两节与证据一致；需求 A1–A6 与 README/plan 口径一致；python tools/dev/kb.py check 通过（33 张路径卡，index/卡片/规则钩子一致）；Version.xcconfig 2.5.13/16。",
+    "git：HEAD=cf0fecc4、基线 7c3e2b31 在历史内、48b6f78e 为 T48 实现提交；cf0fecc4 相对 48b6f78e 仅 DownloadsScreen 注释与 ImportEngineTests 空库断言，主二进制未变。"
+  ],
+  "notes": [
+    "本判决写入后 manifest.files 中 judge/verdict-evidence.json 的哈希（现为 round3，7066 B）会失效，manifest.judge_evidence 也仍指向第 3 轮 FAIL；按既定收尾流程重生成 manifest（并把 round4 判决纳入/提交）即可，无需改产品树。",
+    "plan T48g 现写「整改后待终判」，终判已可记为 PASS；建议在最终收尾重生成 manifest 时顺手更新状态行。",
+    "第 2 轮归档 verdict-evidence-round2.json 是当轮答复的要点摘录（文件内已注明「本文件为第 2 轮判决的归档转写；checked 为要点摘录」），必须修项原文保留；如需逐字全量归档，可用当轮裁判答复中的完整 JSON 替换（记录性，不影响本轮结论）。",
+    "证据工作区仍有未提交改动/未跟踪文件（README、CHANGELOG、plan、KB、manifest、ci 新增 run/日志、device 探针/录屏、local/gates.log、judge/ 等）；manifest 哈希对应当前工作区文件而非 git HEAD，manifest.note 所称「docs/evidence 提交跟在 cf0fecc4 之后」尚未发生。",
+    "A4 逻辑断言规模为 2 首候选/0 重复，与需求叙述的 8 首同批重复规模不同；空库 688 首真机未验已按 residual 登记（功能裁判已接受），本证据判决只记录。",
+    "需求 A5 含「导入中可取消」，截图可见「取消导入」按钮，但无实际取消后的结果/日志；功能裁判已按按钮+代码路径接受，本证据判决只记录。",
+    "A2 首帧证据为 160/688 而非需求字面 0/688（功能裁判请求已提示）；本证据判决只记录。",
+    "本判决只读审查：未改产品代码/既有证据，唯一写入为本判决文件；未联网、未操作手机。"
+  ]
+}

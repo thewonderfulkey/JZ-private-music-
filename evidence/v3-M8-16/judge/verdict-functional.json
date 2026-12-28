@@ -1,0 +1,27 @@
+{
+  "role": "functional",
+  "round": "v3-M8-16",
+  "verdict": "PASS",
+  "must_fix": [],
+  "criteria": {
+    "A1": "PASS",
+    "A2": "PASS",
+    "A3": "PASS",
+    "A4": "PASS",
+    "A5": "PASS",
+    "A6": "PASS"
+  },
+  "notes": [
+    "A1：02-menu.png 同屏显示两项「导入本地音乐」+「从 JZ 音乐文件夹导入」；05-folder-sheet.png 标题「导入 JZ 音乐文件夹」、共 688 首、逐首文件名/大小/勾选圈、右上「全部导入 688 首」；09-select-all.png 全选后为「取消全选 / 已选 688 首 / 导入所选 688 首」。688 = Download_backup 690 个里的音频（2 个 .json 非音频不列）；Download/Music 已入库 680 首由记录 localPath 过滤不列出（ImportEngine.appFolderAudioFiles 复用，非视图扫描）；扫描排除 Cache/Data/诊断/.Trash/Download/Cover|Lyrics/Inbox。",
+    "A2：06-import-progress.png = 160/688、07-import-mid.png = 618/688、10-selected-progress.png = 123/688，选中后立即出现进度页、按首推进、带「取消导入」。import-log-after.txt：01:43:18Z import.picked total=688 external=688 → acquire.done files=688 fail=0 → 01:43:32Z import.done imported=0 dup=688 fail=0，期间无 picker.*；container-state.json Cache=0、Inbox=0，支撑无系统选择器/无 Inbox 副本。06 不是 0/688 不构成反例：首帧 0/688 由 LocalLibraryModel.beginImport 同步设初值（prepareImport(initial: finished=0,total=urls.count)）后立刻开 ImportSheet，截图落在进度推进中属正常；仅缺 0 帧截图，记录不判失败。",
+    "进度行为记录（非 A2 反例）：共享 ImportEngine 分两段——acquiring（正在取回 0→688，复制 staging，约 3s）与 importing（正在导入 0→688，读标签/去重，约 11s），会从 688/688 回到 0/688 再走满 688/688；这是既有引擎两段进度、非本轮新增、非卡死，文案会从「正在取回」切到「正在导入」。建议后续合并为单条进度，但不 must_fix。",
+    "A3：08-import-report.png 与 11-selected-report.png 均显示「导入结果 / 跳过重复 688 首」；import-log-after.txt import.done imported=0 dup=688 fail=0；第二次导入在 container-state.json 尾部（01:46:15Z acquire.done files=688、01:46:26Z import.done dup=688）。container-state.json：Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Data/Downloads.json 680 未变。",
+    "A4：真机未验（已登记 residual），判为可接受，不 must_fix。理由：①需求 A4 本身明确以逻辑断言覆盖（不为了验证清空老板 680 首库）；②CI verify-fast #53 logic success，含 testAppFolderImportWithEmptyLibraryImportsEveryCandidate（空库候选全列出/两首全导入/落库路径）与 testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd（同入口 staged→读标→去重→只丢 staging、不碰源）；③新入口的候选列表、触发导入、进度、报告已在 r21 真机 688 首走通；空库只差「无记录时不过滤候选 + 新文件 commitNew」组合，而 12-25 真机用同一条 importFiles 引擎做过 690→680 导入/8 重复/2 json 失败（12-24 需求 §6 记录），属已验共享引擎行为；④断言规模小（2 首），batch 内 8 首同身份重复由 12-25 同引擎真机覆盖、未单独断言；空态第二按钮 downloads.empty.importAppFolder 未真机点过。残余风险低。",
+    "A5：03-folder-sheet.png 实为系统选择器（菜单第一项误触「我的 iPhone」）；import-log-after.txt 01:42:12Z picker.presented → 01:42:33Z cancelled；12-folder-close-back.png 关闭后回 680 首下载页且库未变；06/07/10 有「取消导入」，08/11 结果页可关闭。代码 diff 未改 DocumentPickerLive/pickFiles 系统选择器路径，未改下载页既有入口（只加菜单第二项与空态第二按钮）；空态第二按钮在 if let library 内，不会有空 library 打开空白 sheet 的路径。",
+    "A6：两次 App 内导入（01:43、01:46）日志均无 picker.*、无空白 sheet；AppFolderImportSheet 不摸 FileManager/系统选择器（G33 R4 静态禁止），下载页串联为选择页 dismiss 后 onDismiss 再 beginImport + 开 ImportSheet（两 sheet 不并发）。系统选择器选 App 内文件仍会触发 iOS asCopy 整批复制（residual #2）；老板拍板 A 明确系统选择器路径不动，且菜单第一项仍直达选择器——这是已接受的口径边界，不是新的症状掩盖。",
+    "无第二套引擎/无症状掩盖/未越界：候选扫描复用 ImportEngine.appFolderAudioFiles，导入复用 LocalLibraryModel.beginImport → ImportEngine.importFiles(urls) staged 路径，去重仍是 LocalDedupe/IdentityEngine（未改）；本提交未新增等待/定时器/重试、未只改文案；acquire 后清理只匹配 Documents/Inbox 与 tmp（LocalLibraryPolicies.Import.isPickerStagingCopy），Download_backup 不匹配，用户 690 文件与 680 首库未动；未改 LocalImportSourceLive acquire/清理、未改旧线 ios/。",
+    "证据归档小瑕（记录性，不影响结论）：import-log-after.txt 共 7592 行，只到第一次 App 内导入结束（01:43:32Z）；container-state.json 记 import.log 8285 行、尾部含第二次导入 01:46:15Z acquire.done 与 01:46:26Z import.done。第二次导入完整日志未单独归档，其「无 picker.*」由截图 10/11 + 代码路径 + container 尾部间接支撑；另 README A2 写「123/688 → 688/688」，实际 11 是结果页而非 688/688 截图。",
+    "CI：verify-fast #53 的 gates/adapters/logic 三 job 均 success；ui-targeted #50 success（含 testMoreMenuAppFolderImportOpensFolderSheet；模拟器无音频夹具，只验菜单→导入页打开，不验全选/导入交互）；fast-ipa #22 success。KB-0026 2026-12-28 根因+有效解法、KB-0012 2026-12-28 口径变更（SUPERSEDED）与 12-24 需求追加段、KB index 更新齐全。",
+    "低风险边界记录（A1–A6 之外）：A1 的「不含 Download/Music 680」依赖记录 localPath 过滤而非目录排除；若记录为空而 Download/Music 仍有文件，候选会把库内文件也列出（共享引擎既有口径，正常使用状态不会出现）。"
+  ]
+}

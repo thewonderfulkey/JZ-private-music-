@@ -1,0 +1,44 @@
+﻿2026-12-28T02:15:57.3653600Z ##[group]Run set -euo pipefail
+2026-12-28T02:15:57.3655000Z [36;1mset -euo pipefail[0m
+2026-12-28T02:15:57.3656360Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T02:15:57.4688870Z shell: /bin/bash -e {0}
+2026-12-28T02:15:57.4689690Z env:
+2026-12-28T02:15:57.4690180Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T02:15:57.4691100Z   UI_CLASSES: DownloadsUITests
+2026-12-28T02:15:57.4691670Z   MIN_TESTS: 12
+2026-12-28T02:15:57.4692110Z ##[endgroup]
+2026-12-28T02:15:57.5768690Z ▸ UI 目标：DownloadsUITests（min_tests=12，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T02:15:57.5779010Z ▸ 第 1 次运行
+2026-12-28T02:17:55.9147720Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' started.
+2026-12-28T02:19:33.2396670Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' passed (97.821 seconds).
+2026-12-28T02:19:33.3422720Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+2026-12-28T02:24:34.1839340Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (300.873 seconds).
+2026-12-28T02:24:34.3082200Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' started.
+2026-12-28T02:28:34.2941690Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' passed (240.180 seconds).
+2026-12-28T02:28:34.3985840Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+2026-12-28T02:30:24.4853470Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (110.167 seconds).
+2026-12-28T02:30:26.4963280Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+2026-12-28T02:32:10.8234700Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (106.357 seconds).
+2026-12-28T02:32:10.9236510Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' started.
+2026-12-28T02:32:50.4411420Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' passed (39.590 seconds).
+2026-12-28T02:32:50.5433630Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuAppFolderImportOpensFolderSheet]' started.
+2026-12-28T02:34:16.3733850Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuAppFolderImportOpensFolderSheet]' passed (84.848 seconds).
+2026-12-28T02:34:16.6277870Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' started.
+2026-12-28T02:36:15.7487990Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' passed (120.484 seconds).
+2026-12-28T02:36:17.2263640Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+2026-12-28T02:38:06.9322510Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' passed (111.198 seconds).
+2026-12-28T02:38:07.0333600Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+2026-12-28T02:39:14.1514320Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (67.017 seconds).
+2026-12-28T02:39:15.3576590Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' started.
+2026-12-28T02:40:19.3369230Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' passed (65.340 seconds).
+2026-12-28T02:40:19.5630560Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+2026-12-28T02:43:12.9254790Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (173.611 seconds).
+2026-12-28T02:43:13.0958030Z Test Suite 'DownloadsUITests' passed at 2026-12-28 02:43:12.903.
+2026-12-28T02:43:13.8931320Z 	 Executed 12 tests, with 0 failures (0 unexpected) in 1517.485 (1517.514) seconds
+2026-12-28T02:43:13.8941280Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-28 02:43:12.906.
+2026-12-28T02:43:13.8956510Z 	 Executed 12 tests, with 0 failures (0 unexpected) in 1517.485 (1517.518) seconds
+2026-12-28T02:43:13.8962490Z Test Suite 'Selected tests' passed at 2026-12-28 02:43:12.908.
+2026-12-28T02:43:13.8987810Z 	 Executed 12 tests, with 0 failures (0 unexpected) in 1517.485 (1517.522) seconds
+2026-12-28T02:43:26.1407250Z ** TEST SUCCEEDED **
+2026-12-28T02:43:28.0075990Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-28T02:43:28.1120770Z ✔ UI 测试通过（DownloadsUITests）

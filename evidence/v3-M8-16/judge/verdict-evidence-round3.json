@@ -1,0 +1,32 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-16",
+  "round_number": 3,
+  "verdict": "FAIL",
+  "must_fix": [
+    "README 验收表 A4 新加的解释句「该两条断言在 cf0fecc4 才新增，早于 #52 的 48b6f78e 不含」（evidence/v3-M8-16/README.md:31）与 git 事实不符：testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd 是 48b6f78e 新增（git log -S 命中 48b6f78e；git show 48b6f78e 的 ImportEngineTests 已含该方法），#52（head 48b6f78e）的 logic 已包含它；只有 testAppFolderImportWithEmptyLibraryImportsEveryCandidate 才是 cf0fecc4 新增（git log -S 命中 cf0fecc4）。请把该句改为只说明「空库断言在 cf0fecc4 才新增、#52 的 48b6f78e 不含它（另一条 FlowStages 断言 #52 已有）」，核心归因 CI verify-fast #53 保持不变。"
+  ],
+  "checked": [
+    "第 2 轮 must_fix 的核心已改对：README A4 已把两条断言的覆盖归因改为「CI verify-fast #53 logic 绿，1819 tests / 0 failures」；实测 #53（run 52205274328，head cf0fecc4）logic 日志 1819 tests / 0 failures 且 testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd 与 testAppFolderImportWithEmptyLibraryImportsEveryCandidate 均 passed；但同格新增的「该两条断言在 cf0fecc4 才新增，早于 #52 的 48b6f78e 不含」对其中一条不成立（见 must_fix）。",
+    "README §0 的录屏归档路径已修正为 device/recording-1228/：group-12-28-0849.mov、f_*.jpg、fine/t_*.jpg；磁盘上 f_*.jpg 8 张（recording-1228/ 下）与 fine/t_*.jpg 7 张均存在，路径与归档一致。",
+    "plan §4 已改为实际结果：r21 安装（2.5.13 (16)，与最终 r22 主二进制相同）→ 列表/总数 688 → 全部导入 688 / 导入所选 688（跳过重复 688）→ 关闭回下载页 → 菜单第一项直达系统选择器；不再有 r28/全部导入 690。plan T48b 的验证列也由 #52 改为 #53（cf0fecc4，含新增断言），T48d/e/f 仍为最终 #53/#50/#22。",
+    "device/root-cause-probe.txt §5 已改为「import.log 8285 行：已归档的第一次完整日志 7592 行（止于 01:43:32Z import.done）；container-state.json 尾部记录第二次导入（01:46:15Z acquire.done、01:46:26Z import.done imported=0 dup=688 fail=0）」，与归档一致。",
+    "manifest 已按最新文件重生成（generated_at 2026-12-28T03:10:14Z / 本地 11:10:14）：files 115 条逐条重算 bytes+sha256 全部一致（115/115 ok、0 不符、0 缺失、115 唯一路径）；磁盘 118 文件 = 115 + manifest.json + 2 个 .ipa（既定排除）。README（9806 B）、root-cause-probe（3094 B）的新哈希都已写入 manifest 且与磁盘一致。",
+    "criteria：11 项全部 ok=true、无 pending=true；residuals 6 条保留（空库 688 首真机未验、第二次 import.log 未单独归档等）。manifest.judge_evidence 仍为第 2 轮（round_number=2、verdict=FAIL、must_fix=1），judge_evidence_history 目前只有第 1 轮 FAIL（见 notes）。",
+    "CI 复验不变：verify-fast #53（run 52205274328）completed/success head cf0fecc4…；ui-targeted #50（run 52205277293）completed/success head cf0fecc4…；fast-ipa #22（run 52205280059）completed/success head cf0fecc4…；历史 verify-fast #52（52202880501）success head 48b6f78e…、fast-ipa #21（52202886076）success head 48b6f78e…；ui-targeted #49（52202883421）completed/cancelled。",
+    "IPA 复验不变：r21 6,958,740 B sha256 4586c5d525330a848dee48de5e9243dff57e6d4f6cbebc08a645d5521582ed0f、r22 6,958,733 B sha256 128360d0efd100e6918bf5f42ed292c9bff279a965cb250d17640c702529b876，均与 manifest.ipa 一致；r21/r22 主二进制均 23,097,024 B / f2dca9dea9d6aca4bcb03f14ba70e63ceb66b919adc9fc929f8bb1ea58411595（逐字节相同）；audit-r21/r22 各 16/16 ok、issues=[]；包内 Info.plist 均 2.5.13 (16)；Version.xcconfig 2.5.13/16。",
+    "真机证据复验不变：install-r21.log 含 09:41:05 Installation succeed；container-state.json Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / Data/Downloads.json 680；import-log-after.txt 7592 行止于 01:43:32Z，含 01:43:18Z import.picked total=688、01:43:21Z acquire.done files=688 fail=0、01:43:32Z import.done imported=0 dup=688 fail=0，第一次导入窗口无 picker.*；container-state 尾部含 01:46:15Z/01:46:26Z 第二次导入；import-log-2026-12-28.txt 三次 presented 全 cancelled 无 callback。",
+    "文档一致性：CHANGELOG 顶部 v2.5.13/16 的 r22 字节/sha256/main binary/audit/#22 与实测一致；KB-0026/KB-0012 2026-12-28 两节数字与日志一致；需求 A1–A6 与 README/plan 口径一致；python tools/dev/kb.py check 通过（33 张路径卡，index/卡片/规则钩子一致）。",
+    "git：HEAD=cf0fecc4、基线 7c3e2b31 在历史内、48b6f78e 为 T48 实现提交；cf0fecc4 相对 48b6f78e 仅 DownloadsScreen 注释与 ImportEngineTests 空库断言（+24 行），FlowStages 断言由 48b6f78e 引入。"
+  ],
+  "notes": [
+    "本轮判决写入 evidence/v3-M8-16/judge/verdict-evidence.json 会覆盖第 2 轮判决（round_number=2、FAIL、1 条 must_fix）——目前第 2 轮没有单独的 verdict-evidence-round2.json，而 scripts/build_manifest.py 的 judge_evidence_history 只硬编码读取 round1 文件。最终收尾前建议先把第 2 轮 JSON 归档为 verdict-evidence-round2.json、更新 build_manifest.py 的 history（列入 round1/round2）再重生成 manifest，否则第 2 轮判决记录会从磁盘消失。",
+    "docs/dev/v3-M8-16-plan.md T48g 仍写「round1 FAIL → 整改后 round2 待判」「round2 见 verdict-evidence.json」；round2 已判 FAIL、本轮为 round3，建议随最终收尾一起更新状态行与版本引用（记录性，非证据项）。",
+    "本轮写入后 manifest.files 中 judge/verdict-evidence.json 的哈希（现为第 2 轮 9599 B）会再次失效；manifest.judge_evidence/judge_evidence_history 也仍是旧轮次——按 lead 计划，写入后需重生成 manifest 并随最终证据提交。",
+    "证据工作区仍有未提交改动/未跟踪文件（README、CHANGELOG、plan、KB、manifest、ci 新增 run/日志、device 探针/录屏、local/gates.log、judge/ 等）；manifest 哈希对应当前工作区文件而非 git HEAD，manifest.note 所称「docs/evidence 提交跟在 cf0fecc4 之后」尚未发生。",
+    "A4 逻辑断言规模为 2 首候选/0 重复，与需求叙述的 8 首同批重复规模不同；空库 688 首真机未验已登记为 residual（功能裁判已接受），本证据判决只记录。",
+    "需求 A5 含「导入中可取消」，截图可见「取消导入」按钮，但无实际取消后的结果/日志；功能裁判已按按钮+代码路径接受，本证据判决只记录。",
+    "A2 首帧证据为 160/688 而非需求字面 0/688（功能裁判请求已提示）；本证据判决只记录。",
+    "本判决只读审查：未改产品代码/既有证据，唯一写入为本判决文件；未联网、未操作手机。"
+  ]
+}

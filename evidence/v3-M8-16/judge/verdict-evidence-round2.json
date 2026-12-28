@@ -1,0 +1,24 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-16",
+  "round_number": 2,
+  "verdict": "FAIL",
+  "must_fix": [
+    "README 验收表 A4（evidence/v3-M8-16/README.md:31）把「ImportEngineTests.testAppFolderImportWithEmptyLibraryImportsEveryCandidate」的覆盖归到「CI verify-fast #52 logic 绿」；但 #52（run 52202880501，head 48b6f78e）的 ImportEngineTests 里没有该测试（git show 48b6f78e 无此方法），它是 cf0fecc4 才新增的；只有 #53（run 52205274328，head cf0fecc4）的 logic 日志跑到且包含两条新断言（Executed 1819 tests, with 0 failures）。请把该行改为 CI verify-fast #53（manifest criteria A4 与 CHANGELOG 已写 #53）。"
+  ],
+  "checked": [
+    "第 1 轮 must_fix #1–#6 均通过复核并闭合：#49 归档刷新为 completed/cancelled；第二次导入日志缺失已在 README/CHANGELOG/KB/manifest 限定为「第一次完整日志 + 第二次由 container-state 尾部/截图佐证」；plan §3/T48 验证列按最终 688 口径与 CI #53/#50/#22 更新；manifest product_commit/note 澄清；local/gates.log、ci/logs-*、device/root-cause-probe.txt、device/recording-1228/ 已归档；",
+    "manifest.files 115 条逐条重算 bytes+sha256 全部一致（0 不符、0 缺失、115/115 唯一）；criteria 11 项 ok=true 无 pending；",
+    "CI：verify-fast #53 success（head cf0fecc4）、ui-targeted #50 success（12 tests / 0 failures，含 testMoreMenuAppFolderImportOpensFolderSheet passed 84.848s）、fast-ipa #22 success（head cf0fecc4）；历史 #52/#21 success、#49 cancelled；",
+    "IPA：r21/r22 哈希与 manifest 一致、主二进制逐字节相同（f2dca9de…）、audit 16/16、版本 2.5.13 (16)；",
+    "真机：install-r21.log 09:41:05 succeed；container-state 680/690/0/0/680；import-log-after.txt 第一次导入无 picker.*；修复前三次 presented 全 cancelled 无 callback；",
+    "文档/KB：CHANGELOG、需求、计划、KB-0026/KB-0012 与证据一致；kb.py check 33 张通过；",
+    "注：本文件为第 2 轮判决的归档转写（判决文本来自当轮裁判答复；checked 为要点摘录）。"
+  ],
+  "notes": [
+    "本轮判决写入 evidence/v3-M8-16/judge/verdict-evidence.json 会覆盖第 1 轮判决；第 1 轮已归档 verdict-evidence-round1.json，第 2 轮建议归档为 verdict-evidence-round2.json 并更新 build_manifest.py 的 judge_evidence_history。",
+    "A4 逻辑断言规模 2 首/0 重复（需求叙述 8 首同批重复规模不同）；空库真机未验已登记 residual。",
+    "需求 A5「导入中可取消」只有取消按钮截图、无实际取消后结果日志；功能裁判已接受。",
+    "A2 首帧证据为 160/688 而非需求字面 0/688；功能裁判已接受。"
+  ]
+}
