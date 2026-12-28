@@ -12,6 +12,7 @@ import JZUI
 struct DownloadMoreMenu: View {
     let writebackCount: Int
     let onImport: () -> Void
+    let onImportAppFolder: () -> Void
     let onWriteback: () -> Void
     let onDismiss: () -> Void
 
@@ -28,6 +29,15 @@ struct DownloadMoreMenu: View {
                         systemImage: "square.and.arrow.down",
                         identifier: "downloads.import",
                         action: onImport)
+                Divider()
+                    .opacity(0.3)
+                    .padding(.horizontal, 12)
+                // T48（2026-12-28 老板拍板 A）：App 自己 Documents 里的音频直接列出导入，
+                // 不经系统选择器整批复制（asCopy 选 690 首会拖很久/不回调）。
+                menuRow(title: LocalImportCopy.appFolderMenuTitle,
+                        systemImage: "folder",
+                        identifier: "downloads.importAppFolder",
+                        action: onImportAppFolder)
                 if writebackCount > 0 {
                     Divider()
                         .opacity(0.3)

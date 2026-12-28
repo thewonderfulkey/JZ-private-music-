@@ -134,6 +134,27 @@ final class DownloadsUITests: XCTestCase {
                        "点菜单「导入本地音乐」不应先出现导入中间页（T36）")
     }
 
+    // MARK: - T48（2026-12-28）：菜单第二项「从 JZ 音乐文件夹导入」→ App 内文件夹导入页
+    // （只列 Domain 候选；不经系统选择器、不产生 Inbox 副本；进度页由下载页随后打开）
+
+    func testMoreMenuAppFolderImportOpensFolderSheet() {
+        openDownloads()
+        let more = app.buttons["downloads.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let folderItem = app.buttons["downloads.importAppFolder"]
+        XCTAssertTrue(folderItem.waitForExistence(timeout: 8), "三点菜单里没有「从 JZ 音乐文件夹导入」")
+        folderItem.tap()
+        // 模拟器里没有 App 内音频夹具：候选列表（count）或空态提示（empty）二选一，但不得弹系统选择器/结果页。
+        let count = element("folderImport.count")
+        let empty = element("folderImport.empty")
+        XCTAssertTrue(waitUntil(timeout: 10) { count.exists || empty.exists },
+                      "点「从 JZ 音乐文件夹导入」没有打开 App 内导入页（T48）")
+        XCTAssertTrue(app.buttons["folderImport.close"].exists, "App 内导入页没有关闭按钮（T48）")
+        XCTAssertFalse(app.buttons["import.close"].exists, "App 内入口不应先出系统选择器的结果页（T48）")
+        app.buttons["folderImport.close"].tap()
+    }
+
     // MARK: - G-7：下载行回旧版右列两行（状态点+时长 / 音质·体积）+ 状态行只留「下载完成」
 
 

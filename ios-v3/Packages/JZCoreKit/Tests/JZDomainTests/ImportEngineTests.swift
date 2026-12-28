@@ -943,6 +943,43 @@ final class ImportEngineTests: XCTestCase {
                        "acquire 判断库目录归属也要拿到自定义保存位置")
     }
 
+    // MARK: T48（2026-12-28）：App 内文件夹导入（候选列出 → 同一套 importFiles 引擎）
+
+    /// 老板目标：有歌时也正常显示导入、最后统一去重；App 内候选走与系统选择器同一条 staged 路径，
+    /// 新歌复制进库，重复的只丢 staging 不碰源文件，报告在最后给出。
+    func testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd() async throws {
+        let world = ImportTestHarness()
+        await world.records.seed(localRecord(fileName: "旧歌.mp3", localPath: "Download/Music/旧歌.mp3"))
+        let dup = URL(fileURLWithPath: "/docs/Download_backup/dup.mp3")
+        let fresh = URL(fileURLWithPath: "/docs/Download_backup/fresh.mp3")
+        let candidates = [LocalImportCandidate(url: dup, fileName: "dup.mp3", bytes: 10, container: .mp3),
+                          LocalImportCandidate(url: fresh, fileName: "fresh.mp3", bytes: 12, container: .mp3)]
+        await world.source.setCandidates(candidates)
+        await world.source.setStaged(dup, bytes: 10, container: .mp3)
+        await world.source.setStaged(fresh, bytes: 12, container: .mp3)
+        await world.tags.setFacts(importFacts(title: "旧歌", artist: "旧歌手", duration: 120),
+                                  forFile: "dup.mp3")
+        await world.tags.setFacts(importFacts(title: "新歌", artist: "新歌手", duration: 180),
+                                  forFile: "fresh.mp3")
+        await world.duplicates.markDuplicate(title: "旧歌")
+
+        let listed = await world.engine.appFolderAudioFiles()
+        XCTAssertEqual(listed.map(\.fileName), ["dup.mp3", "fresh.mp3"],
+                       "候选全部列出（含身份重复的；只按已认领路径过滤）")
+        let report = await world.engine.importFiles(listed.map(\.url))
+        let records = await world.records.items
+        let acquired = await world.source.acquireCalls
+        let importedFile = await world.files.hasFile("Download/Music/新歌手 - 新歌.mp3")
+        let discarded = await world.source.discarded
+
+        XCTAssertEqual(acquired, [[dup, fresh]], "App 内候选走同一条 staged 路径（先暂存再解析）")
+        XCTAssertEqual(report.importedCount, 1, "新的那首照常导入")
+        XCTAssertEqual(report.duplicates, ["dup.mp3"], "重复的照常走完进度、最后统一报告")
+        XCTAssertEqual(records.count, 2, "已有 1 首 + 新导入 1 首；重复的不新增记录")
+        XCTAssertTrue(importedFile, "新歌复制进库目录（同一 commitNew 路径）")
+        XCTAssertEqual(discarded.map(\.originalName), ["dup.mp3"], "重复的只丢 staging，不碰源文件")
+    }
+
     // MARK: 选择器 URL 分类 / 大批量 / 取消（一次性导入全部）
 
     /// picker 返回的 Inbox 副本必须当外部文件先抢进 staging，不能按 Documents 路径就地认领。

@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import JZCore
 import JZDomain
@@ -21,6 +22,11 @@ public struct DownloadsScreen: View {
 
     @State private var asksDelete = false
     @State private var showsImport = false
+    /// T48：App 内文件夹导入（列 Documents 下未入库音频 → 选中 → 关闭后开 ImportSheet）。
+    @State private var showsFolderImport = false
+    /// 本页退场后要接上的导入进度页（两张 sheet 不并发呈现/退场，避免撞车）。
+    @State private var pendingImportAfterFolder = false
+    @State private var pendingFolderURLs: [URL] = []
     @State private var showsBatchWriteback = false
     /// 三点菜单浮层（T43：应用内菜单，不再用 SwiftUI Menu，避免高层临时窗口吞掉选择器呈现/拖出 1.5s 等待）。
     @State private var showsMoreMenu = false
@@ -92,6 +98,10 @@ public struct DownloadsScreen: View {
                         showsMoreMenu = false
                         beginImport(library)
                     },
+                    onImportAppFolder: {
+                        showsMoreMenu = false
+                        showsFolderImport = true
+                    },
                     onWriteback: {
                         showsMoreMenu = false
                         let targets = model.items
@@ -132,6 +142,24 @@ public struct DownloadsScreen: View {
             if let library {
                 ImportSheet(model: library) {
                     showsImport = false
+                }
+            }
+        }
+        // T48：App 内文件夹导入页。选好文件后先把 URL 交给模型 beginImport（同步置好进度首帧），
+        // 本页退场完成（onDismiss）再打开 ImportSheet，避免两张 sheet 同时呈现/退场撞车。
+        .sheet(isPresented: $showsFolderImport, onDismiss: {
+            guard pendingImportAfterFolder else { return }
+            pendingImportAfterFolder = false
+            if let library, !pendingFolderURLs.isEmpty {
+                library.beginImport(pendingFolderURLs)
+            }
+            pendingFolderURLs = []
+            showsImport = true
+        }) {
+            if let library {
+                AppFolderImportSheet(model: library) { urls in
+                    pendingFolderURLs = urls
+                    pendingImportAfterFolder = true
                 }
             }
         }
@@ -383,6 +411,20 @@ extension DownloadsScreen {
                 .jzPrimaryButton()
                 .padding(.top, Spacing.xs)
                 .accessibilityIdentifier("downloads.empty.import")
+                // T48：没有歌时也能直接导入 App 自己文件夹里的音频（不走系统选择器整批复制）。
+                Button {
+                    showsFolderImport = true
+                } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "folder")
+                        Text(LocalImportCopy.appFolderEmptyCTA)
+                    }
+                }
+                .font(Typography.body)
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
+                .buttonStyle(.jzPress)
+                .accessibilityIdentifier("downloads.empty.importAppFolder")
             }
         }
         .frame(maxWidth: .infinity)

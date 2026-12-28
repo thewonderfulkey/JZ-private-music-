@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "entries": [
     {
       "id": "KB-0001",
@@ -1117,12 +1117,18 @@
         "presentingViewController",
         "present 被忽略",
         "选择器看门狗",
-        "not-presented"
+        "not-presented",
+        "asCopy 690 无回调",
+        "下载备份全选没反应",
+        "选择器自己回来",
+        "再次导入空白 sheet",
+        "picker.callback 缺失",
+        "系统复制 Inbox 半成品"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",
       "created": "2026-12-26",
-      "updated": "2026-12-27",
+      "updated": "2026-12-28",
       "links": [
         "gate:G36",
         "gate:G33",

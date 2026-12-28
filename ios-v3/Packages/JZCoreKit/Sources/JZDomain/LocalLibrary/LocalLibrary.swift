@@ -94,6 +94,13 @@ public actor LocalLibrary: LocalLibraryServing {
         return await importer.importFiles(urls)
     }
 
+    /// App 内文件夹导入候选（T48）：App 自己 Documents 下还没入库的音频。
+    /// 复用引擎的扫描/已认领过滤（一套扫描规则）；导入仍走 `importFiles(urls)` 的 staged 路径（复制进 staging → 读标 → 去重 → 落库）。
+    public func appFolderCandidates() async -> [LocalImportCandidate] {
+        await start()
+        return await importer.appFolderAudioFiles()
+    }
+
     public func importProgress() async -> AsyncStream<ImportProgress> {
         let (stream, continuation) = AsyncStream<ImportProgress>.makeStream()
         let id = UUID()

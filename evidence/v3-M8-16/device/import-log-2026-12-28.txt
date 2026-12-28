@@ -1,0 +1,32 @@
+[2026-12-27T13:31:39Z] picker.inbox-cleanup removed=20
+[2026-12-27T13:31:39Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-27T13:45:49Z] picker.inbox-cleanup removed=64
+[2026-12-27T13:45:49Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-27T13:46:08Z] picker.callback 1
+[2026-12-27T13:46:08Z] picker.outcome picked 1
+[2026-12-27T13:46:08Z] import.picked total=1 external=1
+[2026-12-27T13:46:08Z] import.acquire.start 1
+[2026-12-27T13:46:08Z] import.acquire.done files=1 fail=0 missed=0 early=false
+[2026-12-27T13:46:08Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0
+[2026-12-27T13:47:01Z] picker.inbox-cleanup removed=20
+[2026-12-27T13:47:01Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-27T13:47:32Z] picker.callback 690
+[2026-12-27T13:47:32Z] picker.outcome picked 690
+[2026-12-27T13:47:33Z] import.picked total=690 external=690
+[2026-12-27T13:47:33Z] import.acquire.start 690
+[2026-12-27T13:47:35Z] import.acquire.done files=688 fail=2 missed=0 early=false
+[2026-12-27T13:47:35Z] import.fail copy-manifest.json unsupportedType 不支持的扩展名 .json
+[2026-12-27T13:47:35Z] import.fail hash-verify-report.json unsupportedType 不支持的扩展名 .json
+[2026-12-27T13:47:46Z] import.done imported=0 dup=688 fail=2 cancelled=false missed=0 overflow=0
+[2026-12-28T00:47:16Z] picker.inbox-cleanup removed=0
+[2026-12-28T00:47:16Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T00:47:41Z] picker.dismissed
+[2026-12-28T00:47:41Z] picker.outcome cancelled
+[2026-12-28T00:47:54Z] picker.inbox-cleanup removed=64
+[2026-12-28T00:47:54Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T00:48:25Z] picker.dismissed
+[2026-12-28T00:48:25Z] picker.outcome cancelled
+[2026-12-28T00:48:34Z] picker.inbox-cleanup removed=131
+[2026-12-28T00:48:34Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T00:48:43Z] picker.dismissed
+[2026-12-28T00:48:43Z] picker.outcome cancelled

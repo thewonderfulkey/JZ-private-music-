@@ -831,6 +831,7 @@ final class RetryAdaptersTests {
             "testKuwoParsesAlbumCoverFromWebAlbumpicShort",
             "testBackfillsMissingCoverFromOtherPlatformSameSong",
             "testClearPickerInboxesRemovesOnlyPickerCopies",
+            "testMoreMenuAppFolderImportOpensFolderSheet",
         )
     ) + "\n",
 }

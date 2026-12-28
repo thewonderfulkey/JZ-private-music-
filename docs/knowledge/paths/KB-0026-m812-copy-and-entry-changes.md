@@ -91,3 +91,16 @@
 - 有效修法（9d277a5e，r26）：present 只调用一次（零等待、不重放）；`TimeBudget.pickerPresentConfirmTimeout = 5s` 看门狗只在“始终没挂上”时兜底（挂上即结束）；5s 仍没挂上才有限重试一次；被其它 modal 占用 50ms×3 有限重试；`topViewController` 取 key/normal 层可见窗口兜底。G36 T43 反锚定不变。
 - 验证：真机 r26 14:42:55 安装，点击后 t1 11.905 / t2 12.309 / t3 13.085 选择器完全展开；选 1 首 `picker.callback 1` + `import.done imported=0 dup=1`；UI targeted #46（DownloadsUITests 11 条）通过；CI verify-fast #50、IPA #26。
 - 检索提示：「选择器不弹 / UI 里 import 用例失败 / present 被忽略 / 看门狗 not-presented」→ 看本小节；不要用 1s 过期判挂上，不要重放 present。
+
+## 追加（2026-12-28 · asCopy 选 App 自己 Documents 里的 690 首：无回调 → 取消 → 再点空白 sheet）
+
+- 现象（r27 / 2.5.12 (15) 真机，12-28 08:47 录屏，群里 08:49 那条 `media` 视频）：下载页 → 三点菜单「导入本地音乐」→ 系统选择器 → `JZ 音乐/Download_backup` → 全选 690 → 点「打开」后选择器自己退回浏览/选择态（看不到任何导入进度）→ 用户下滑取消；回到下载页没有进度/报告；再点导入 → 出现空白 sheet（无标题无内容）一直不动，下滑关掉后再点仍是空白。
+- 取证（实测，不是推断）：
+  - 设备 `Documents/诊断/import.log`（摘录已存 `evidence/v3-M8-16/device/import-log-2026-12-28.txt`）：`00:47:16Z`、`00:47:54Z`、`00:48:34Z` 三次 `picker.presented`，全部以 `picker.dismissed` + `picker.outcome cancelled` 结束，**没有 `picker.callback`**（即没有选中任何文件，`LocalLibraryModel.beginImport` / `ImportEngine` 从未启动）；后两次 present 前的 `picker.inbox-cleanup removed=64`、`removed=131` 说明上一次选择确实让系统往 `tmp/<bundle>-Inbox` 复制了部分文件（64→131 还在增长：用户取消后系统仍在后台继续复制）。
+  - 录屏逐帧：全选在 30.0s（全勾）→ 30.1s 选择器变成「浏览」态、勾全部消失（看起来“打开了没反应”）→ 31.0s 回到选择态且「打开」可点、无勾选 → 36.8s 下滑关闭 → 50.1–55.7s 空白 sheet（开关一下后回下载页）。
+  - 对照 12-27：`13:31:39Z` present → 11 分钟后才 `dismissed`（同样没有 callback，期间只留下 64 个 Inbox 副本，`13:45:49Z` 清掉）；同一构建 `13:47:01Z` present → `13:47:32Z` `picker.callback 690` 成功（`import.acquire.done files=688 fail=2`、`import.done imported=0 dup=688 fail=2`，全程 45s）。→ 同样是选 690 首，系统复制有时几十秒完成、有时长时间不回调：偶发，不是必现。
+  - 设备 `FSFreeBytes=267,971,862,528`（约 250 GiB 空闲）：排除磁盘空间不足；三个 `JetsamEvent`（08:13/08:28）的最重进程是 QQ/微信/京东，与本 App 无关。
+  - 旧版（`ios/`，冻结线）对照：`DownloadsTabView.ImportBrowserView` 明确写着「点打开后像没反应多半是系统在复制…一次选 150 首以内最稳」+ 有「从 JZ 音乐文件夹导入 / 全选本页 / 扫描整个 JZ 音乐」的 App 内直导（不经系统选择器、直接读自己 Documents）。v3 在 2026-12-24 C 方案里删掉了 App 内列表、只留系统选择器（KB-0012 / 需求 V1/V2）。
+- 根因（当前确认到这一层）：`UIDocumentPickerViewController(asCopy: true)` 选中的每个文件都要由系统先复制进 App 的 `tmp/<bundle>-Inbox`，**复制完成后**才回调 `didPickDocumentsAt`；选 690 首 App 自己容器里的文件（约 27GB）等于让系统先整批复制一遍。复制未完成时：App 收不到 URL（进度页无从出现 → “没反应”）；用户下滑取消只拿到 `.cancelled`（`presentationControllerDidDismiss`），系统后台复制仍继续并留下部分 Inbox 副本；此时再次 present 选择器会得到空白 sheet（与 T43 记录过的空白 sheet 同类），且 T43 的 present 前清空 Inbox 会删掉正在写的半成品。**不是导入引擎/去重卡的**——`import.picked`/`import.acquire.start` 在 08:47–08:48 一条都没有。
+- 状态：修复方案等老板拍板（2026-12-28）：A=恢复旧版 App 内文件夹直导入（绕开系统整批复制，单独入口保留 T36 直达选择器）；B=坚持系统选择器单入口，只能改等待/重入/清理时序，系统复制 690 首耗时与不回调的风险仍在。
+- 检索提示：「导入全选没反应 / 选完 690 首选择器自己回来 / 再点导入空白 sheet / picker.callback 没有 / On My iPhone JZ音乐 Download_backup」→ 先看本小节；不要把这归成导入引擎/去重 bug（先查 import.log 有没有 `import.picked`）。

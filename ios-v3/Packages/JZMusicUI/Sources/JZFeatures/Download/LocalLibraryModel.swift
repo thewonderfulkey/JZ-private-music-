@@ -17,6 +17,10 @@ public final class LocalLibraryModel {
     public private(set) var isImporting = false
     /// 最近一次选择器返回的文件数（只展示；不在视图里读文件系统）。
     public private(set) var selectedFileCount: Int?
+    /// App 内文件夹导入候选（T48）：App 自己 Documents 下还没入库的音频；只列不导入。
+    public private(set) var folderCandidates: [LocalImportCandidate] = []
+    /// 候选列表是否已经刷过一次（区分「加载中」与「真的没有」）。
+    public private(set) var folderCandidatesLoaded = false
 
     // MARK: - 编辑 / 对齐
 
@@ -127,6 +131,13 @@ public final class LocalLibraryModel {
             let report = await self.service.importFiles(urls)
             await self.finishImport(report)
         }
+    }
+
+    /// 刷新 App 内文件夹导入候选（T48）：扫描/已认领过滤都在 Domain（`appFolderCandidates()`），
+    /// 视图只读这个投影；选中的导入仍走 `beginImport(urls)`（同一条导入引擎路径，不经系统选择器）。
+    public func refreshFolderCandidates() async {
+        folderCandidates = await service.appFolderCandidates()
+        folderCandidatesLoaded = true
     }
 
     /// 选中的文件 URL 导入（全部先抢进 staging 再解析，一次处理全部）；等待导入完成的调用方用。

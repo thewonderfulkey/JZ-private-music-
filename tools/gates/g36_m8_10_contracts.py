@@ -177,6 +177,8 @@ TEST_NAMES = (
     "testKuwoParsesAlbumCoverFromWebAlbumpicShort",
     "testBackfillsMissingCoverFromOtherPlatformSameSong",
     "testClearPickerInboxesRemovesOnlyPickerCopies",
+    # M8-16（T48，2026-12-28）：恢复 App 内文件夹导入（独立入口、同一条导入引擎）
+    "testMoreMenuAppFolderImportOpensFolderSheet",
 )
 
 
