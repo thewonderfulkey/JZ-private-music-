@@ -127,6 +127,36 @@ final class DownloadsUITests: XCTestCase {
                              "搜索框应在操作行下方")
     }
 
+    // MARK: - T60（2026-12-28）：搜索聚焦时头图/图标与操作行保留（对齐收藏页，不再折叠隐藏）
+
+    func testSearchKeepsHeaderBannerAndActionBarLikeFavorites() {
+        openDownloads()
+        let banner = app.staticTexts["screen.downloads"]
+        let title = app.staticTexts["downloads.title"]
+        let playAll = app.buttons["downloads.playAll"]
+        let shuffle = app.buttons["downloads.shuffle"]
+        let locate = app.buttons["downloads.locate"]
+        let search = app.textFields["downloads.search"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 10), "下载页没有头图标题 screen.downloads")
+        XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框 downloads.search")
+        search.tap()
+        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "点搜索框后键盘没有弹出")
+        // T60：搜索聚焦后头部（大标题/头图卡/操作行）必须仍在，不能只剩搜索框。
+        XCTAssertTrue(title.exists, "搜索聚焦后大标题 downloads.title 不应消失（T60）")
+        XCTAssertTrue(banner.exists, "搜索聚焦后头图标题 screen.downloads 不应消失（T60）")
+        XCTAssertTrue(playAll.exists, "搜索聚焦后播放全部不应消失（T60）")
+        XCTAssertTrue(shuffle.exists, "搜索聚焦后随机不应消失（T60）")
+        XCTAssertTrue(locate.exists, "搜索聚焦后定位不应消失（T60）")
+        XCTAssertEqual(app.staticTexts.matching(identifier: "screen.downloads").count, 1,
+                       "搜索聚焦后 screen.downloads 仍应唯一（T60）")
+        search.typeText("beat")
+        XCTAssertTrue(waitUntil(timeout: 8) {
+            self.row("downloads.row", containing: "Yesterday").exists
+        }, "搜索聚焦并保持头部时仍应筛出 Yesterday（T60）")
+        XCTAssertTrue(banner.exists, "输入关键词筛选后头图仍应保留（T60）")
+        XCTAssertTrue(playAll.exists, "输入关键词筛选后操作行仍应保留（T60）")
+    }
+
     // MARK: - T49/T50：头部随列表滚动逐帧收缩（先渐进、后并入紧凑条），操作行/搜索框仍可用；回顶恢复
 
     func testHeaderCollapsesWhileScrollingAndKeepsControls() {

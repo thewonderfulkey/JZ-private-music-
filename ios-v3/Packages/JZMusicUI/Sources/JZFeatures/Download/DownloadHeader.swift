@@ -238,7 +238,7 @@ struct DownloadActionBar: View {
 /// 既有导入/下载 UI 判据按标识定位）。
 struct DownloadSearchRow: View {
     @Bindable private var model: DownloadModel
-    /// 搜索框焦点由下载页持有：聚焦时头图与操作条折叠（搜索框保留），键盘弹起后结果不被头图挤出屏幕。
+    /// 搜索框焦点由下载页持有：T60 起聚焦时**保持**头图与操作条（与收藏页一致），不再折叠隐藏。
     private let focus: FocusState<Bool>.Binding
 
     init(model: DownloadModel, focus: FocusState<Bool>.Binding) {
@@ -261,7 +261,7 @@ struct DownloadSearchRow: View {
                 .autocorrectionDisabled()
                 .focused(focus)
                 .submitLabel(.search)
-                // 回车提交即收起键盘；头图/操作条随之恢复（搜索框一直在固定头部，不丢焦点）。
+                // 回车提交即收起键盘（搜索框一直在固定头部，不丢焦点；头图/操作条始终保留）。
                 .onSubmit { focus.wrappedValue = false }
                 .accessibilityIdentifier("downloads.search")
         }

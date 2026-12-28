@@ -306,7 +306,7 @@ struct DownloadActionBar: View {
 }
 struct DownloadSearchRow: View {
     var body: some View {
-        TextField("搜", text: $q).accessibilityIdentifier("downloads.search")
+        TextField("搜", text: $model.query).focused(focus).accessibilityIdentifier("downloads.search")
         Text(ByteText.text(10))
     }
 }
@@ -388,7 +388,7 @@ struct DownloadsScreen: View {
         header(proxy: proxy)
         DownloadHeader(model: model, collapse: headerCollapse)
         DownloadActionBar(onPlayAll: {}, onShuffle: {}, onLocate: {})
-        DownloadSearchRow(model: model, focus: $searchFocused)
+        DownloadSearchRow(model: model, focus: focus)
         if #available(iOS 18.0, *) { let _ = onScrollGeometryChange }
         func confirm() {
             asksDelete = false
@@ -410,7 +410,7 @@ private struct DownloadHeaderContainer: View {
     var body: some View {
         DownloadHeader(model: model, collapse: headerCollapse)
         DownloadActionBar(onPlayAll: {}, onShuffle: {}, onLocate: {})
-        DownloadSearchRow(model: model, focus: $searchFocused)
+        DownloadSearchRow(model: model, focus: focus)
     }
 }
 """,
@@ -1131,6 +1131,7 @@ final class RetryAdaptersTests {
             "testHeaderActionsAndSearchSitBelowBanner",
             "testHeaderCollapsesWhileScrollingAndKeepsControls",
             "testImportSheetChooseFileOpensSystemPicker",
+            "testSearchKeepsHeaderBannerAndActionBarLikeFavorites",
         )
     ) + "\n",
 }
@@ -1395,7 +1396,7 @@ def main() -> int:
         "showsImport = true", "showsImport = false"))
     _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "DownloadSearchRow(model: model, focus: $searchFocused)", ""))
+        "DownloadSearchRow(model: model, focus: focus)", ""))
     _case("R15/T51 胶囊行丢定位标识", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadHeader.swift",
         "downloads.locate", "downloads.jump"))
@@ -1411,6 +1412,13 @@ def main() -> int:
     _case("R15/T51 丢掉操作行容器", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadActionBar(", "DownloadButtons("))
+    _case("R15/T60 下载页搜索聚焦又条件隐藏头部", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "DownloadSearchRow(model: model, focus: focus)",
+        "if !focus.wrappedValue { DownloadSearchRow(model: model, focus: focus) }"))
+    _case("R15/T60 下载页搜索框丢掉焦点绑定", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        ".focused(focus)", ".focused(nil)"))
     _case("R15/T50 头部不再随滚动驱动", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "HeaderScrollCollapseObserver", "LegacyObserver"))

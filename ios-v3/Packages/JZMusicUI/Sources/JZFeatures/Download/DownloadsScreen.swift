@@ -33,8 +33,9 @@ public struct DownloadsScreen: View {
     /// 列表滚动驱动的收缩状态（T52：`collapse` 0 展开 / 1 单行摘要条；只被头部容器读取，
     /// 每帧滚动不会让 `DownloadsScreen` 的 body 与 680 行 List 跟着重算）。
     @State private var headerScroll = HeaderScrollCollapseState()
-    /// 搜索框聚焦时折叠头图与按钮行（搜索框本体保留在固定头部、不进条件块，G07 焦点不丢）：
-    /// 键盘弹起后列表可视区有限，页头留着会把结果挤到屏幕外（U55 老问题）。
+    /// 搜索框焦点（只用于键盘/焦点管理：`.focused`、提交收键盘、定位/离开页清焦点）。
+    /// T60（2026-12-28 老板口径，对齐收藏页）：聚焦**不得**隐藏或卸载大标题/头图卡/操作行——
+    /// 搜索时头图与图标保持可见、直接搜；旧 M8-7「聚焦折叠页头」口径作废。
     @FocusState private var searchFocused: Bool
 
     public init(model: DownloadModel,
@@ -410,7 +411,7 @@ extension DownloadsScreen {
 
 /// 下载页固定头部容器（T52）：只在这里读 `state.collapse`，逐帧滚动只重算这一个子视图。
 /// 结构（T49/T50/T51 不变）：大标题「下载」→ `DownloadHeader` 头图卡片 → 收藏页同款胶囊操作行
-/// → 搜索框；搜索聚焦时折叠头图与操作行（搜索框本体不进 if 块，G07 焦点不丢）；空库同样保留头图。
+/// → 搜索框；搜索聚焦时**不**隐藏头图/操作行（T60 对齐收藏页，G07 焦点不丢）；空库同样保留头图。
 /// T50：`collapse`（0...1 连续进度）逐帧驱动大标题与头图卡片缩小/淡出，末段并入紧凑摘要条；
 /// 胶囊操作行与搜索框保持原大小可用（只随头部收缩上移）。
 @MainActor
@@ -447,16 +448,17 @@ private struct DownloadHeaderContainer: View {
             if headerCollapse < 1 {
                 collapsingPageTitle
             }
-            if !focus.wrappedValue {
-                DownloadHeader(model: model, collapse: headerCollapse)
-                    .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
-                DownloadActionBar(
-                    onPlayAll: onPlayAll,
-                    onShuffle: onShuffle,
-                    onLocate: onLocate
-                )
+            // T60：头部始终渲染（与 `FavoritesHeaderContainer` 同构）。
+            // 旧 M8-7 的 `if !focus.wrappedValue` 会在点搜索框时整块卸载头图/操作行：
+            // 图标消失且上方布局高度突变导致点击瞬间卡顿（老板 2026-12-28 群录屏）。
+            DownloadHeader(model: model, collapse: headerCollapse)
                 .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
-            }
+            DownloadActionBar(
+                onPlayAll: onPlayAll,
+                onShuffle: onShuffle,
+                onLocate: onLocate
+            )
+            .padding(.bottom, collapseSpacing(expanded: Spacing.m, compact: Spacing.s))
             DownloadSearchRow(model: model, focus: focus)
         }
         .padding(.top, collapseSpacing(expanded: Spacing.xs, compact: Spacing.s))

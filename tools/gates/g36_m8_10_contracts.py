@@ -199,6 +199,8 @@ TEST_NAMES = (
     "testHeaderActionsAndSearchSitBelowBanner",
     "testHeaderCollapsesWhileScrollingAndKeepsControls",
     "testImportSheetChooseFileOpensSystemPicker",
+    # M8-20（T60，2026-12-28）：下载页搜索聚焦保持头图/操作行（对齐收藏页）
+    "testSearchKeepsHeaderBannerAndActionBarLikeFavorites",
 )
 
 
@@ -688,6 +690,19 @@ def scan(root: Path, _opts) -> ScanResult:
            "多选必须在导航栏右上角、与三点同一行（T51）")
     c.need_raw(DOWNLOADS_SCREEN, (r"downloads\.edit",),
                "导航栏右上按钮必须保留 downloads.edit 标识（T51）")
+    # T60（2026-12-28 老板口径，对齐收藏页）：下载页搜索聚焦不得隐藏/卸载大标题、头图卡与操作行。
+    # 旧 M8-7「聚焦折叠页头」口径被真机体验推翻（点搜索时图标消失 + 整块布局高度突变卡一下）；
+    # 结构上禁止 `focus.wrappedValue` / `if ... focus ...` 条件包裹头部——焦点只给搜索框的 .focused/.onSubmit。
+    c.forbid(DOWNLOADS_SCREEN, (r"focus\.wrappedValue", r"if\s+!?\s*focus\b",
+                                r"if\s+!?\s*focus\?"),
+             "下载页搜索聚焦不得条件隐藏/卸载头图与操作行（T60：与收藏页一致，保持图标/头图/按钮行）")
+    c.need(DOWNLOADS_SCREEN, (r"DownloadHeader\(model: model, collapse: headerCollapse\)",
+                              r"DownloadActionBar\(",
+                              r"DownloadSearchRow\(model: model, focus: focus\)"),
+           "下载页头部必须始终渲染 头图卡片→操作行→搜索框（T60：不按焦点条件移除）")
+    c.need(DOWNLOAD_HEADER, (r"TextField\([^)]*text: \$model\.query\)",
+                             r"\.focused\(focus\)"),
+           "下载页搜索框必须保留焦点绑定（T60：焦点只控制键盘/提交，不控制头部显隐）")
     # T54：滚动观察/状态收敛到共享文件（原在 DownloadsScreen 的 onScrollGeometryChange/progress 锚点
     # 移到 HEADER_COLLAPSE）；下载页只保留 collapse → DownloadHeader 的消费链。
     c.need(DOWNLOADS_SCREEN, (r"headerCollapse",
