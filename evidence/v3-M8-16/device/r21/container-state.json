@@ -1,0 +1,20 @@
+{
+ "Documents/Download/Music": 680,
+ "Documents/Download/Cover": 680,
+ "Documents/Download/Lyrics": 662,
+ "Documents/Download_backup": 690,
+ "Documents/Cache": 0,
+ "tmp/com.jz.musichelper-Inbox": 0,
+ "Documents/Data/Downloads.json": 680,
+ "import.log.lines": 8285,
+ "import.log.tail": [
+  "[2026-12-28T01:46:15Z] acquire.ok 퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac 37957931 -> 08821A2D-154B-43C3-9B61-238BA0EFB561-퀸카 (Queencard)-(G)I-DLE-wy_2046817456.flac",
+  "[2026-12-28T01:46:15Z] acquire.ok 피터팬 (Peter Pan)-EXO.flac 31403244 -> 6AA06771-164C-48BF-AA2A-965387479DD3-피터팬 (Peter Pan)-EXO.flac",
+  "[2026-12-28T01:46:15Z] acquire.ok あたらよ - アカネチル.flac 96937525 -> 54C99472-47E4-4009-9F86-232791624A5F-あたらよ - アカネチル.flac",
+  "[2026-12-28T01:46:15Z] acquire.ok ちょまいよ - ピロートーク.flac 184959454 -> 6B89EE11-73F8-4BA0-AF30-FBC66D9BE6C9-ちょまいよ - ピロートーク.flac",
+  "[2026-12-28T01:46:15Z] acquire.ok ベテルギウス-DK-wy_2060995342.flac 35777358 -> 4119622D-0AF9-421C-82A4-5D5D471D3724-ベテルギウス-DK-wy_2060995342.flac",
+  "[2026-12-28T01:46:15Z] acquire.ok ヨルシカ - 老人と海 [网易_妖狐酷我].flac 53382931 -> 53DDBF2F-FBA3-49ED-AA30-C81920755AE7-ヨルシカ - 老人と海 [网易_妖狐酷我].flac",
+  "[2026-12-28T01:46:15Z] import.acquire.done files=688 fail=0 missed=0 early=false",
+  "[2026-12-28T01:46:26Z] import.done imported=0 dup=688 fail=0 cancelled=false missed=0 overflow=0"
+ ]
+}

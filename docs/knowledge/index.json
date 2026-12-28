@@ -476,12 +476,16 @@
         "备份",
         "空包",
         "签名 App ID",
-        "旧能力未迁移"
+        "旧能力未迁移",
+        "从 JZ 音乐文件夹导入",
+        "downloads.importAppFolder",
+        "AppFolderImportSheet",
+        "appFolderCandidates"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0012-system-import-multiselect-asCopy.md",
       "created": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-28",
       "links": [
         "commit:992882c0",
         "gate:G33",
@@ -1123,7 +1127,10 @@
         "选择器自己回来",
         "再次导入空白 sheet",
         "picker.callback 缺失",
-        "系统复制 Inbox 半成品"
+        "系统复制 Inbox 半成品",
+        "从 JZ 音乐文件夹导入",
+        "AppFolderImportSheet",
+        "appFolderCandidates"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0026-m812-copy-and-entry-changes.md",

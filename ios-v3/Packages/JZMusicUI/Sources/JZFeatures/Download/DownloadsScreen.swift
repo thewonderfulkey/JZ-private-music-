@@ -145,8 +145,8 @@ public struct DownloadsScreen: View {
                 }
             }
         }
-        // T48：App 内文件夹导入页。选好文件后先把 URL 交给模型 beginImport（同步置好进度首帧），
-        // 本页退场完成（onDismiss）再打开 ImportSheet，避免两张 sheet 同时呈现/退场撞车。
+        // T48：App 内文件夹导入页。选好文件后先记下 URL；本页退场完成（onDismiss）再
+        // `beginImport`（同步置好进度首帧）并打开 ImportSheet，避免两张 sheet 同时呈现/退场撞车。
         .sheet(isPresented: $showsFolderImport, onDismiss: {
             guard pendingImportAfterFolder else { return }
             pendingImportAfterFolder = false

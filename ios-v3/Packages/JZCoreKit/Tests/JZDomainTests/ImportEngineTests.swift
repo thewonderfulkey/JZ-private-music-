@@ -980,6 +980,30 @@ final class ImportEngineTests: XCTestCase {
         XCTAssertEqual(discarded.map(\.originalName), ["dup.mp3"], "重复的只丢 staging，不碰源文件")
     }
 
+    /// 目标：没有歌曲（空库）时直接全部导入——候选全部列出、全部入库、无重复报告。
+    func testAppFolderImportWithEmptyLibraryImportsEveryCandidate() async throws {
+        let world = ImportTestHarness()
+        let a = URL(fileURLWithPath: "/docs/Download_backup/a.mp3")
+        let b = URL(fileURLWithPath: "/docs/Download_backup/b.mp3")
+        let candidates = [LocalImportCandidate(url: a, fileName: "a.mp3", bytes: 10, container: .mp3),
+                          LocalImportCandidate(url: b, fileName: "b.mp3", bytes: 12, container: .mp3)]
+        await world.source.setCandidates(candidates)
+        await world.source.setStaged(a, bytes: 10, container: .mp3)
+        await world.source.setStaged(b, bytes: 12, container: .mp3)
+        await world.tags.setFacts(importFacts(title: "甲", artist: "歌手甲", duration: 100), forFile: "a.mp3")
+        await world.tags.setFacts(importFacts(title: "乙", artist: "歌手乙", duration: 120), forFile: "b.mp3")
+
+        let listed = await world.engine.appFolderAudioFiles()
+        let report = await world.engine.importFiles(listed.map(\.url))
+        let records = await world.records.items
+
+        XCTAssertEqual(listed.map(\.fileName), ["a.mp3", "b.mp3"], "空库时候选全部列出")
+        XCTAssertEqual(report.importedCount, 2, "空库时全部导入")
+        XCTAssertTrue(report.duplicates.isEmpty)
+        XCTAssertEqual(Set(records.compactMap(\.localPath)),
+                       ["Download/Music/歌手甲 - 甲.mp3", "Download/Music/歌手乙 - 乙.mp3"])
+    }
+
     // MARK: 选择器 URL 分类 / 大批量 / 取消（一次性导入全部）
 
     /// picker 返回的 Inbox 副本必须当外部文件先抢进 staging，不能按 Documents 路径就地认领。

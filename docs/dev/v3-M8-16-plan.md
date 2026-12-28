@@ -29,12 +29,12 @@ KB 判定：本轮已更新 KB-0026（追加 2026-12-28 小节：现象/取证/�
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 | 风险 |
 |---|---|---|---|---|---|
 | T48a | 需求/计划/口径变更（需求文档 + 12-24 SUPERSEDED） | 完成 | `docs/requirements/2026-12-28-手动导入App内文件夹.md`、12-24 文档追加节、本计划 | 文档 | — |
-| T48b | Domain：`LocalLibraryServing.appFolderCandidates()` + `LocalLibrary` 实现（复用 `ImportEngine.appFolderAudioFiles()`） | 未开始 | `LocalLibraryModels.swift`、`LocalLibrary.swift` | `swift test` 候选过滤断言 | 新增协议方法需所有 mock 实现 |
-| T48c | Model/UI：`LocalLibraryModel.folderCandidates/refreshFolderCandidates`；新 `AppFolderImportSheet`（列表/全选/全部导入/导入所选）；`DownloadMoreMenu` 第二项；`DownloadsScreen` 串联（关闭 → 显示 ImportSheet） | 未开始 | `LocalLibraryModel.swift`、`AppFolderImportSheet.swift`、`DownloadMoreMenu.swift`、`DownloadsScreen.swift`、`LocalImportCopy.swift` | 编译 + UI 测试 + 真机 | sheet 退场/呈现竞态（用 onDismiss 串联） |
-| T48d | 闸：G33 R4 口径反转（允许 App 内文件夹入口、仍禁 `.folder`/`asCopy:false`/单选/`claimAppFolderFiles` 第二套）；G36 T48 锚点（菜单项/页标识/走 beginImport、不经 picker）+ 红绿考试 | 未开始 | `tools/gates/g33*`、`g36*` | `verify.sh --gates-only` | 旧锚点需精确反转 |
-| T48e | 测试：Core 候选/导入/去重/源不动断言；UI 菜单入口 → 导入页出现 | 未开始 | `JZDomainTests/ImportEngineTests.swift`（或新增）、`UITests/DownloadsUITests.swift` | 本地 Core + CI UI | 模拟器无文档候选 |
-| T48f | 版本 + 出包 + 真机复验（菜单 → 列表 690 → 全部导入 → 进度 → 报告） | 未开始 | `Version.xcconfig`、`CHANGELOG.md`、`evidence/v3-M8-16/**` | CI verify-fast / UI / IPA；真机 | 真机库为 680 首（重复路径） |
-| T48g | 证据包 + 双裁判 + KB 收尾 | 未开始 | `evidence/v3-M8-16/**`、KB-0026/0012、`docs/dev/HANDOFF.md` | 裁判 PASS | 工作区未跟踪文件多，禁 `git add -A` |
+| T48b | Domain：`LocalLibraryServing.appFolderCandidates()` + `LocalLibrary` 实现（复用 `ImportEngine.appFolderAudioFiles()`） | 完成 | `LocalLibraryModels.swift`、`LocalLibrary.swift` | CI verify-fast #52 logic 绿（含新增断言） | — |
+| T48c | Model/UI：`LocalLibraryModel.folderCandidates/refreshFolderCandidates`；新 `AppFolderImportSheet`（列表/全选/全部导入/导入所选）；`DownloadMoreMenu` 第二项；`DownloadsScreen` 串联（关闭 → 显示 ImportSheet） | 完成（真机 r21 已验） | `LocalLibraryModel.swift`、`AppFolderImportSheet.swift`、`DownloadMoreMenu.swift`、`DownloadsScreen.swift`、`LocalImportCopy.swift` | 真机 r21：菜单第二项 → 688 首列表 → 全部导入（160/688→618/688→跳过重复 688）/全选导入所选（123/688→跳过重复 688）；`evidence/v3-M8-16/device/r21/` | 空库全长导入未在真机复验（不清老板库） |
+| T48d | 闸：G33 R4 口径反转（允许 App 内文件夹入口、仍禁 `.folder`/`asCopy:false`/单选/`claimAppFolderFiles` 第二套）；G36 TEST_NAMES 加新 UI 测试名；红绿考试 | 完成 | `tools/gates/g33*`、`g36*` | 本地 verify 33 闸 + 33 考 66/66；CI #52 gates 绿 | — |
+| T48e | 测试：Core 候选/导入/去重/源不动断言（+2）；UI 菜单入口 → 导入页出现 | 完成 | `JZDomainTests/ImportEngineTests.swift`、`UITests/DownloadsUITests.swift` | CI #52 logic 绿；UI #49（testMoreMenuAppFolderImportOpensFolderSheet） | — |
+| T48f | 版本 + 出包 + 真机复验（菜单 → 列表 688 → 全部导入 → 进度 → 报告） | 完成（r21 已装 09:41:05；最终 HEAD 重跑 CI 后复用或重装） | `Version.xcconfig`（2.5.13/16）、`CHANGELOG.md`、`evidence/v3-M8-16/**` | fast-ipa #21 success；audit 16/16；install-r21.log；真机截图/import.log/容器状态 | 最终包以最终 HEAD CI 为准 |
+| T48g | 证据包 + 双裁判 + KB 收尾 | 进行中 | `evidence/v3-M8-16/**`、KB-0026/0012、`docs/dev/HANDOFF.md` | 裁判 PASS | 工作区未跟踪文件多，禁 `git add -A` |
 
 ## 3 验收判据（用户可观察，来源=老板原话）
 

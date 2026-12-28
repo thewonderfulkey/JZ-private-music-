@@ -42,3 +42,10 @@
 
 - “导入点了没反应/选择器不回调/文件夹选择不行/只能单选/导入 690 首失败/导入入口太多/要不要换证书/asCopy 副本消失”。
 - 任何系统选择器/导入路径改动：先查旧版 `CHANGELOG`（v2.4.49/2.4.51）和 `v3-M8-9-plan`，不要在没有实证前归因签名/权限。
+
+## 追加（2026-12-28 · T48 口径变更：恢复 App 内文件夹导入作为第二个入口，SUPERSEDED「不恢复 App 内列表」）
+
+- 老板 2026-12-28 拍板 A（r27 真机 08:47 录屏：系统选择器选 `JZ 音乐/Download_backup` 690 首 → 系统 asCopy 整批复制进 tmp Inbox，25s 未回调只剩 64 个副本；取消后再点空白 sheet；设备 `import.log` 三次 `picker.dismissed`/`outcome cancelled` 无 `picker.callback`；详见 KB-0026 2026-12-28 小节）。
+- 新口径：系统选择器仍是 **App 外文件** 的唯一入口（「导入本地音乐」直达选择器、`.folder`/`asCopy:false`/单选仍禁止）；**App 自己 Documents 里的音频恢复独立入口**「从 JZ 音乐文件夹导入」（下载页三点菜单第二项 + 空态第二按钮）：`AppFolderImportSheet` 只列 Domain 候选（`LocalLibraryServing.appFolderCandidates()` ← `ImportEngine.appFolderAudioFiles()`，排除已认领路径），可多选/全选/全部导入，走 `beginImport(urls)` → `ImportEngine.importFiles(urls)` 同一条 staged 路径（不碰系统选择器/Inbox/源文件），进度从头显示、重复照常走完、最后统一去重报告。
+- 闸：G33 R4 双重入口锚点 + 红绿考试（Importsheet 仍禁 App 内列表；AppFolderImportSheet 不得摸 FileManager/选择器/认领引擎）；G36 TEST_NAMES 加 `testMoreMenuAppFolderImportOpensFolderSheet`。真机 r21 证据见 KB-0026 2026-12-28「有效解法」小节（688 首全选导入 → 跳过重复 688；库 680 / backup 690 / Cache 0 / Inbox 0 不变）。
+- 检索提示：「导入本地音乐还是卡/空白 sheet」「App 内音乐怎么导」「Download_backup 导入」→ 走「从 JZ 音乐文件夹导入」；不要再把系统选择器改成 asCopy:false/.folder/单选。
