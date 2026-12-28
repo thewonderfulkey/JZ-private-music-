@@ -1,0 +1,33 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-19",
+  "verdict": "FAIL",
+  "must_fix": [
+    "evidence/v3-M8-19/README.md 仍是旧稿，与最终证据矛盾：§2 第 38 行写「重跑结果待回填（ci/）」，但 ci/ 已归档 ui-targeted #61/#62；§4 第 61 行写「等待老板在 A/B 之间拍板」，而需求 §6 第 88 行记录老板 21:30 已选 B、该 README §6 第 73 行也写已选 B；§6 第 70 行写 DiscoverUITests「16 条」，实际该类 15 条（#61 也是 15 条）。请把 evidence README 更新到最终状态（#60 32/1 → #61 15/2 → #62 2/0、老板选 B）后再交付。",
+    "manifest criteria R7（及 CHANGELOG / plan T55e）声称「Download_backup 690 文件 27,376,735,176 B = 25.50 GiB」「外部测试文件已删除、jz-* 残留 0」，但证据包无支撑：device/delete-backup.log 只有 before present=True / Music=680、rm 0.1s、after present=False，没有文件数、字节数或备份清单；全包也找不到 690 文件 / 25.50 GiB / 清除后残留清单的记录。请补归档测量与清理输出，或把这些数字和「残留 0」改成已被证据支持的表述。",
+    "manifest criteria R6 与需求 / CHANGELOG 声称 r32 基线「打开同秒 picker.callback 1」，现有证据不支持「同秒」：device/import-baseline-asCopyTrue/import-log-tail.txt 显示 picker.presented 12:21:42Z → callback 12:24:37Z（175s），且没有记录点「打开」的时刻（step11_selected.png mtime 20:24:18 → callback 20:24:37）。请像 diag 的 d6-tap-open-times.txt 那样补 tap→callback 时间戳，或删去「同秒」、改为「asCopy:true 最终 callback 1 并跳过重复 1 首」。",
+    "KB 本轮结论自相矛盾：本轮实际更新了既有卡 KB-0035（+20 行）与 KB-0012（+25 行）（git diff e9faaa70..6f5a9552；CHANGELOG 与 plan 第 64 行 / T55d 均写「已更新」），但 plan T59 与 manifest residuals 写「KB 本轮未更新 / 未新增」，判据请求也按「未更新」核对。请统一为「本轮已更新既有卡 KB-0035/KB-0012，未新增卡」，或明确说明「未更新」仅指最终交付提交阶段。",
+    "docs/dev/v3-M8-19-plan.md 的 T54 状态未回填到最终事实：T54e 仍写「11 条新红例」，实际 tools/gates/g36_m8_10_contracts_test.py:1447-1488 有 13 条 R15/T54 红例；T54c / T54d 仍标「完成（待编译/真机）」，但产品已由 e9faaa70 编译并由真机验证（#64 / #32 / r32 截图）。请对齐计划状态与数量。"
+  ],
+  "checked": [
+    "manifest files[]：177/177 条全部存在，sha256 与 bytes 逐条一致（0 missing / 0 mismatch）。",
+    "manifest criteria 13/13 ok=true：R1–R7、local-gates、ci-verify-fast-64、ci-ui-targeted-62、ci-fast-ipa-32、device-r32-verified、kb-check。",
+    "ui-targeted #60（run 52292667128，head e9faaa70）failure：32 tests / 1 failure；分套件 Discover 15/1（仅 testChartHeaderCollapsesWithScroll，DiscoverUITests.swift:139「小幅滚动后头部应已开始缩小」）、Downloads 14/0、Favorites 3/0；734a7128 仅改 UITests 首段 40→80pt（git show 确认）。",
+    "ui-targeted #61（run 52305338372，head 734a7128）failure：15 tests / 2 failures；testChartHeaderCollapsesWithScroll（line 147「继续滚动后头部应明显收缩」）与 testArtistDirectoryFuzzySearchByAlias（line 714「搜 jay 没有结果卡」）；6f5a9552 将阈值 20→10pt 并先等数据行 / 歌手墙。",
+    "ui-targeted #62（run 52314798763，head 6f5a9552）success：Executed 2 tests, 0 failures，** TEST SUCCEEDED **，2 个方法为 testChartHeaderCollapsesWithScroll + testArtistDirectoryFuzzySearchByAlias；git diff 确认产品代码未改（仅 UITests / tools / CI 配置）。",
+    "verify-fast #64（run 52296952314，head e9faaa70）success：gates「全绿：33 道闸 + 33 场考试，共 66 项」，logic「Executed 1823 tests, with 0 failures」，adapters「执行 39 条适配器测试，0 失败」。",
+    "verify-fast #65（run 52305351116，head 734a7128）failure：logic cancelled（runner_name 为空、无 steps），gates / adapters success；manifest 与 residuals 均按失败 · cancelled 记录，未写成绿。",
+    "fast-ipa #32（run 52292655187，head e9faaa70）success；IPA 实际 6,958,857 B、sha256 6410dbf09d0f72a9c28bc378de21be875c470af16810bec5a5ae0cc25fe9801b；包内 Payload/JZMusicHelper.app/JZMusicHelper 23,068,096 B、sha256 78bfb7fbdf79ca843acaca6e65dc51e8bb03c8fb2e28db737e9a04897a564c05；audit-fast-ipa-32.json 16/16 ok、2.5.19 / 22。",
+    "真机证据：device 与 diag 的 49 张 PNG 均通过 PIL 解码校验；install-r32-sign.log 20:42:10「Installation succeed」，reinstall-r32-after-diag.log 21:13:00 succeed；diag/import-log-r33-diag-tail.txt 为 13:09:07 presented asCopy=false → 13:11:36 dismissed / outcome cancelled，d6-tap-open-times 21:10:50 → 46s 无 callback；delete-backup.log 显示 backup present→absent、Music 680；Downloads-after-delete.json payload 680 条。",
+    "KB：evidence/v3-M8-19/local/kb-check.log 与实跑 python tools/dev/kb.py check 均输出「35 张路径卡」通过。",
+    "文档：requirements §6 第 88 行记录 2026-12-28 21:30 老板选保持现状 B；HANDOFF 与 CHANGELOG 顶部一致记录 #62 2/0、#65 cancelled、老板 B；root README 版本 2.5.19 (22)、6,958,857 B、sha256 6410dbf0…、产品提交 e9faaa70、fast-ipa #32、audit 16/16、1,823 tests、33 gates、UI 64 条 / 13 类（实际统计 64/13）均与证据一致；本地链接 14 个与图片 6 个均存在；声明 iOS v3 主端、Android/Windows 不发布、iPad/M9 未开始、M8 进行中。",
+    "manifest 的 judge_evidence / judge_functional 为 null（两位裁判正在收尾，按请求不单独判 FAIL）。"
+  ],
+  "notes": [
+    "历史 verify #63、fast-ipa #31、ui-targeted #59 的原始 run JSON 未随证据包归档，无法独立复核，只能确认 residuals 未把它们写成绿；本轮成功判定只依赖 #64 / #32 / #62，这三条已逐项核实。",
+    "HANDOFF 记 T58（GitHub Release v2.5.19）未开始；实测 README 的 releases/tag/v2.5.19 端点当前 404（GitHub API）。交付前需创建 Release 或调整「最新发布 / 下载」文案，否则链接不可用。",
+    "manifest.base_commit=086b48e0 是 head 6f5a9552 的父提交（test-only 前的文档提交）；按 CHANGELOG 产品改动基线是 b0b786e0。建议在交付说明中写明字段含义，避免「基线」歧义。",
+    "本地 evidence/v3-M8-19/local/gates.log（33 闸 + 33 考试 66/66，580.5s）与 g36-after-testfix.log 已核对；G36 中 13 条 T54 红例在测试文件中确实存在。",
+    "根 README 的本地链接 / 图片、版本 / SHA / 大小 / 测试数 / 闸数均与证据一致；除上述必须修正项外，核心证据链（哈希、CI、IPA、真机、test-only 修复）未发现造假或把失败写成绿。"
+  ]
+}

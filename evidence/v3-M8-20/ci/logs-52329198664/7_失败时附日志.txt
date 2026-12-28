@@ -1,0 +1,28 @@
+﻿2026-12-28T16:37:10.7621590Z ##[group]Run actions/upload-artifact@v4
+2026-12-28T16:37:10.7622910Z with:
+2026-12-28T16:37:10.7623650Z   name: v3-ui-targeted-log
+2026-12-28T16:37:10.7624350Z   path: build/v3-sim-build.log
+build/v3-uitest*.log
+
+2026-12-28T16:37:10.7625640Z   if-no-files-found: ignore
+2026-12-28T16:37:10.7626610Z   retention-days: 7
+2026-12-28T16:37:10.7628070Z   compression-level: 6
+2026-12-28T16:37:10.7629180Z   overwrite: false
+2026-12-28T16:37:10.7634280Z   include-hidden-files: false
+2026-12-28T16:37:10.7635490Z env:
+2026-12-28T16:37:10.7643340Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T16:37:10.7646500Z ##[endgroup]
+2026-12-28T16:37:13.6706460Z (node:75838) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T16:37:13.7711370Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T16:37:14.2814030Z (node:75838) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T16:37:14.8889410Z With the provided path, there will be 2 files uploaded
+2026-12-28T16:37:15.0716590Z Artifact name is valid!
+2026-12-28T16:37:15.1725140Z Root directory input is valid!
+2026-12-28T16:37:16.4222540Z Beginning upload of artifact content to blob storage
+2026-12-28T16:37:16.5699510Z Uploaded bytes 40330
+2026-12-28T16:37:16.6065100Z Finished uploading artifact content to blob storage!
+2026-12-28T16:37:16.6311490Z SHA256 digest of uploaded artifact zip is 89761d2adbd2cf64b28792e0b13b78adf18b8baf91df22b757141b1a61bafecf
+2026-12-28T16:37:16.7319560Z Finalizing artifact upload
+2026-12-28T16:37:16.8917250Z Artifact v3-ui-targeted-log.zip successfully finalized. Artifact ID 18069425005
+2026-12-28T16:37:16.9153130Z Artifact v3-ui-targeted-log has been successfully uploaded! Final size is 40330 bytes. Artifact ID is 18069425005
+2026-12-28T16:37:16.9299230Z Artifact download URL: https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52329198664/artifacts/18069425005

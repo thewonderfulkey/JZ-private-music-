@@ -1,5 +1,9 @@
 # ios-v3（重写线）
 
+> 产品首页：[../README.md](../README.md) · 架构导览：[../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) · 当前版本 **2.5.20 (23)**
+>
+> 当前 iOS 主端；17 个功能模块、15 个唯一引擎、1,823 条 Core/Domain 断言、33 道静态闸（每道带红/绿考试）。
+
 旧线 `ios/` 已冻结（见 `ios/FROZEN.md`）；这里是新线，行为唯一源是
 `docs/requirements/2026-12-12-iOS重写-需求文档.md`，结构唯一源是
 `docs/design/2026-12-13-架构设计/iOS重写-架构设计.md`。

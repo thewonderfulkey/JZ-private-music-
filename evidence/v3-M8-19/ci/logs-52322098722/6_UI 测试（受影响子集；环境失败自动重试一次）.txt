@@ -1,0 +1,28 @@
+﻿2026-12-28T15:14:14.0891290Z ##[group]Run set -euo pipefail
+2026-12-28T15:14:14.0892030Z [36;1mset -euo pipefail[0m
+2026-12-28T15:14:14.0892760Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T15:14:14.2027500Z shell: /bin/bash -e {0}
+2026-12-28T15:14:14.2028180Z env:
+2026-12-28T15:14:14.2033430Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T15:14:14.2034140Z   UI_CLASSES: FavoritesUITests
+2026-12-28T15:14:14.2034700Z   MIN_TESTS: 4
+2026-12-28T15:14:14.2035140Z ##[endgroup]
+2026-12-28T15:14:14.2620180Z ▸ UI 目标：FavoritesUITests（min_tests=4，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T15:14:14.2621530Z ▸ 第 1 次运行
+2026-12-28T15:14:57.4120740Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testFavoritesHeaderKeepsPageIdentifierWhenCollapsed]' started.
+2026-12-28T15:15:46.9274960Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testFavoritesHeaderKeepsPageIdentifierWhenCollapsed]' passed (49.746 seconds).
+2026-12-28T15:15:47.1953130Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testHeartSyncsAcrossPlayerMiniAndFavoritesPage]' started.
+2026-12-28T15:16:28.3059380Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testHeartSyncsAcrossPlayerMiniAndFavoritesPage]' passed (41.711 seconds).
+2026-12-28T15:16:28.4090320Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testSearchResultHeartLandsInFavoritesPage]' started.
+2026-12-28T15:17:18.5474070Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testSearchResultHeartLandsInFavoritesPage]' passed (50.064 seconds).
+2026-12-28T15:17:18.9542030Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testTappingFavoriteRowAutoOpensPlayer]' started.
+2026-12-28T15:17:54.8401060Z Test Case '-[JZMusicHelperUITests.FavoritesUITests testTappingFavoriteRowAutoOpensPlayer]' passed (36.403 seconds).
+2026-12-28T15:17:54.9887140Z Test Suite 'FavoritesUITests' passed at 2026-12-28 15:17:54.723.
+2026-12-28T15:17:55.0893520Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 177.925 (177.927) seconds
+2026-12-28T15:17:55.2205890Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-28 15:17:54.724.
+2026-12-28T15:17:55.3269240Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 177.925 (177.929) seconds
+2026-12-28T15:17:55.4276370Z Test Suite 'Selected tests' passed at 2026-12-28 15:17:54.725.
+2026-12-28T15:17:55.5278640Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 177.925 (177.931) seconds
+2026-12-28T15:17:56.6361450Z ** TEST SUCCEEDED **
+2026-12-28T15:17:56.7729120Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-28T15:17:56.8732580Z ✔ UI 测试通过（FavoritesUITests）

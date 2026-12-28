@@ -1,5 +1,8 @@
 # 自动化：构建 → 验证 → 冒烟 → 飞书通知
 
+> [!NOTE]
+> **历史存档**：本文描述旧端（Android / Windows / 旧 iOS）的构建自动化。当前 iOS v3 的构建、验证与发布见 [RELEASE.md](RELEASE.md)。
+
 一条命令跑完，失败会停在失败的那一步，并把截图 / logcat 留在磁盘上。
 
 ```powershell

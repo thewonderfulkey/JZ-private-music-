@@ -1,0 +1,60 @@
+﻿2026-12-28T13:44:39.7619520Z ##[group]Run set -euo pipefail
+2026-12-28T13:44:39.7620950Z [36;1mset -euo pipefail[0m
+2026-12-28T13:44:39.7621990Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T13:44:39.8684610Z shell: /bin/bash -e {0}
+2026-12-28T13:44:39.8686450Z env:
+2026-12-28T13:44:39.8687330Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T13:44:39.8688780Z   UI_CLASSES: DiscoverUITests
+2026-12-28T13:44:39.8689640Z   MIN_TESTS: 15
+2026-12-28T13:44:39.8690410Z ##[endgroup]
+2026-12-28T13:44:40.0525580Z ▸ UI 目标：DiscoverUITests（min_tests=15，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T13:44:40.1498090Z ▸ 第 1 次运行
+2026-12-28T13:46:08.5423300Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' started.
+2026-12-28T13:48:09.9286770Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:714: error: -[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias] : XCTAssertTrue failed - 搜 jay 没有结果卡
+2026-12-28T13:48:40.2295460Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' failed (152.368 seconds).
+2026-12-28T13:48:40.2345120Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerPlaylistDetailLoadsAllSongs]' started.
+2026-12-28T13:50:03.2556590Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBannerPlaylistDetailLoadsAllSongs]' passed (83.093 seconds).
+2026-12-28T13:50:03.5333590Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' started.
+2026-12-28T13:51:19.7511100Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliKindSwitchFailureKeepsOldContent]' passed (76.496 seconds).
+2026-12-28T13:51:19.8511250Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' started.
+2026-12-28T13:52:18.8356150Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageFailureRetries]' passed (57.766 seconds).
+2026-12-28T13:52:18.9366190Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' started.
+2026-12-28T13:55:03.3592300Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPageKindSwitchPlayAllAndHeart]' passed (165.857 seconds).
+2026-12-28T13:55:03.5311020Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' started.
+2026-12-28T13:56:50.2015610Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testBilibiliPeriodSheetSwitchesPeriod]' passed (106.864 seconds).
+2026-12-28T13:56:50.3166970Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll]' started.
+2026-12-28T13:58:10.5076990Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:147: error: -[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll] : XCTAssertTrue failed - 继续滚动后头部应明显收缩
+2026-12-28T13:58:12.7725130Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll]' failed (81.423 seconds).
+2026-12-28T13:58:13.1636860Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' started.
+2026-12-28T13:59:31.0041920Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testModulesAppearInD09Order]' passed (79.331 seconds).
+2026-12-28T13:59:31.1562090Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSquareLoadsAllPages]' started.
+2026-12-28T14:02:46.8873020Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testNeteaseSquareLoadsAllPages]' passed (195.896 seconds).
+2026-12-28T14:02:47.0131290Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' started.
+2026-12-28T14:04:48.5593470Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testPlaylistDetailShowsLoadedCountAndActions]' passed (121.662 seconds).
+2026-12-28T14:04:48.7050270Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' started.
+2026-12-28T14:07:27.7779010Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testRecentPageRefreshesAfterTabReentry]' passed (159.255 seconds).
+2026-12-28T14:07:28.3082480Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' started.
+2026-12-28T14:08:25.6279660Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testShuffleDoesNotAutoOpenPlayer]' passed (57.858 seconds).
+2026-12-28T14:08:26.4628220Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' started.
+2026-12-28T14:10:33.7413020Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSortSwitchKeepsPresentedContentWhileNewLoads]' passed (128.065 seconds).
+2026-12-28T14:10:33.9293190Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' started.
+2026-12-28T14:12:49.1861740Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareFirstSourceSwitchKeepsPresentedContentWhileNeteaseLoads]' passed (135.433 seconds).
+2026-12-28T14:12:49.2866900Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' started.
+2026-12-28T14:14:53.1165600Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testSquareSourceSwitchKuwoNetease]' passed (124.017 seconds).
+2026-12-28T14:14:53.2171270Z Test Suite 'DiscoverUITests' failed at 2026-12-28 14:14:53.111.
+2026-12-28T14:14:53.3405190Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1725.383 (1725.399) seconds
+2026-12-28T14:14:53.8221620Z Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-28 14:14:53.118.
+2026-12-28T14:14:54.0373690Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1725.383 (1725.407) seconds
+2026-12-28T14:14:54.1386210Z Test Suite 'Selected tests' failed at 2026-12-28 14:14:53.122.
+2026-12-28T14:14:54.3226120Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1725.383 (1725.413) seconds
+2026-12-28T14:16:34.2149790Z ** TEST FAILED **
+2026-12-28T14:16:35.1463990Z ▸ 第 1 次结果：test_failed（xcodebuild exit=65）
+2026-12-28T14:16:35.1494870Z ✘ UI 测试失败（test_failed）；日志 build/v3-uitest.log
+2026-12-28T14:16:35.1696720Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:714: error: -[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias] : XCTAssertTrue failed - 搜 jay 没有结果卡
+2026-12-28T14:16:35.1703690Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' failed (152.368 seconds).
+2026-12-28T14:16:35.1751340Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:147: error: -[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll] : XCTAssertTrue failed - 继续滚动后头部应明显收缩
+2026-12-28T14:16:35.1885140Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll]' failed (81.423 seconds).
+2026-12-28T14:16:35.2634700Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1725.383 (1725.399) seconds
+2026-12-28T14:16:35.3638780Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1725.383 (1725.407) seconds
+2026-12-28T14:16:35.3797690Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1725.383 (1725.413) seconds
+2026-12-28T14:16:35.5041590Z ##[error]Process completed with exit code 1.

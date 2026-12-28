@@ -1,0 +1,47 @@
+﻿2026-12-28T15:45:38.0337459Z ##[group]Run set -euo pipefail
+2026-12-28T15:45:38.0337850Z [36;1mset -euo pipefail[0m
+2026-12-28T15:45:38.0338167Z [36;1mif [ "$EVENT_NAME" = "workflow_dispatch" ]; then[0m
+2026-12-28T15:45:38.0338586Z [36;1m  if [ -n "${INPUT_SCOPE:-}" ]; then CLASSES="$INPUT_SCOPE"; else CLASSES="ALL"; fi[0m
+2026-12-28T15:45:38.0338970Z [36;1m  echo "selected: $CLASSES"[0m
+2026-12-28T15:45:38.0339269Z [36;1m  echo "classes=$CLASSES" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T15:45:38.0339584Z [36;1m  echo "run=true" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T15:45:38.0339848Z [36;1melse[0m
+2026-12-28T15:45:38.0340204Z [36;1m  if [ "$EVENT_NAME" = "pull_request" ]; then BASE="${PR_BASE:-}"; else BASE="${PUSH_BEFORE:-}"; fi[0m
+2026-12-28T15:45:38.0340824Z [36;1m  CHANGED_FILE="$(mktemp)"[0m
+2026-12-28T15:45:38.0341167Z [36;1m  if [ -z "$BASE" ] || echo "$BASE" | grep -qE '^0+$'; then[0m
+2026-12-28T15:45:38.0341556Z [36;1m    echo "（没有 before/base sha，保守按 ALL 处理）"[0m
+2026-12-28T15:45:38.0341867Z [36;1m    echo "__FORCE_ALL__" > "$CHANGED_FILE"[0m
+2026-12-28T15:45:38.0342177Z [36;1m  else[0m
+2026-12-28T15:45:38.0342445Z [36;1m    if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then[0m
+2026-12-28T15:45:38.0343174Z [36;1m      git fetch --no-tags --filter=blob:none --depth=1 origin "$BASE" || true[0m
+2026-12-28T15:45:38.0343527Z [36;1m    fi[0m
+2026-12-28T15:45:38.0343782Z [36;1m    if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then[0m
+2026-12-28T15:45:38.0344147Z [36;1m      git diff --name-only "$BASE" HEAD > "$CHANGED_FILE"[0m
+2026-12-28T15:45:38.0344557Z [36;1m    else[0m
+2026-12-28T15:45:38.0344914Z [36;1m      echo "（取不到 base $BASE，保守按 ALL 处理）"[0m
+2026-12-28T15:45:38.0345217Z [36;1m      echo "__FORCE_ALL__" > "$CHANGED_FILE"[0m
+2026-12-28T15:45:38.0345506Z [36;1m    fi[0m
+2026-12-28T15:45:38.0345703Z [36;1m  fi[0m
+2026-12-28T15:45:38.0345927Z [36;1m  echo "changed files:"[0m
+2026-12-28T15:45:38.0346339Z [36;1m  sed 's/^/  /' "$CHANGED_FILE"[0m
+2026-12-28T15:45:38.0346795Z [36;1m  CLASSES=$(python3 tools/dev/ui_impact.py --from-stdin < "$CHANGED_FILE")[0m
+2026-12-28T15:45:38.0347178Z [36;1m  echo "selected: $CLASSES"[0m
+2026-12-28T15:45:38.0347456Z [36;1m  echo "classes=$CLASSES" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T15:45:38.0347913Z [36;1m  if [ "$CLASSES" = "NONE" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi[0m
+2026-12-28T15:45:38.0348324Z [36;1mfi[0m
+2026-12-28T15:45:38.0348560Z [36;1m# 期望条数（防选择器写错/漏跑）：None → 0；ALL → 全量；类集合 → 对应条数[0m
+2026-12-28T15:45:38.0348883Z [36;1mif [ "$CLASSES" = "NONE" ]; then MIN_TESTS=0[0m
+2026-12-28T15:45:38.0349280Z [36;1melif [ "$CLASSES" = "ALL" ]; then MIN_TESTS=$(python3 tools/dev/ui_plan.py --count-all)[0m
+2026-12-28T15:45:38.0349755Z [36;1melse MIN_TESTS=$(python3 tools/dev/ui_plan.py --count "$CLASSES")[0m
+2026-12-28T15:45:38.0350080Z [36;1mfi[0m
+2026-12-28T15:45:38.0350316Z [36;1mecho "min_tests=$MIN_TESTS" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T15:45:38.0350617Z [36;1mecho "min_tests: $MIN_TESTS"[0m
+2026-12-28T15:45:38.0388465Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-28T15:45:38.0388810Z env:
+2026-12-28T15:45:38.0389030Z   EVENT_NAME: workflow_dispatch
+2026-12-28T15:45:38.0389283Z   PR_BASE: 
+2026-12-28T15:45:38.0389483Z   PUSH_BEFORE: 
+2026-12-28T15:45:38.0389721Z   INPUT_SCOPE: DownloadsUITests
+2026-12-28T15:45:38.0389968Z ##[endgroup]
+2026-12-28T15:45:38.0462110Z selected: DownloadsUITests
+2026-12-28T15:45:38.0919792Z min_tests: 15

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 940" role="img" aria-labelledby="play-title play-desc" aria-describedby="play-desc">
+  <title id="play-title">一次点歌发生了什么：播放链的架构</title>
+  <desc id="play-desc">从点列表一行，经唯一队列工厂进入播放 reducer，再分发到取流验真、音频输出、快照与失败分支的完整链路。</desc>
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8A8578"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1360" height="940" fill="#FAF8F3"/>
+
+  <text x="56" y="54" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="30" font-weight="700" fill="#262423">一次点歌发生了什么（播放链）</text>
+  <text x="56" y="84" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#8A8578">红色框 = 唯一入口；虚线 = 异步回调（全部带 generation，过期即丢）；所有预算来自同一张 TimeBudget 表。</text>
+
+  <rect x="80" y="140" width="310" height="84" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="104" y="170" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">① 点列表一行</text>
+  <text x="104" y="196" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">DisplayedTrack（展示快照，只读）</text>
+
+  <rect x="450" y="140" width="380" height="84" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="474" y="170" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">② QueueFactory.make</text>
+  <text x="474" y="196" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">visible + tapped → PlayQueue（私有构造）</text>
+
+  <rect x="430" y="300" width="500" height="150" rx="8" fill="#FFF4EF" stroke="#B03A2E" stroke-width="2.5"/>
+  <text x="680" y="332" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#B03A2E">③ PlaybackEngine · 纯 reducer</text>
+  <text x="680" y="360" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">事件串行：命令 / ready / ended / 失败 / 打断 / 前后台</text>
+  <text x="680" y="384" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">规则：四模式 · 播完推进 · 预取 20–30s · 用户意图优先</text>
+  <text x="680" y="408" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">状态：queue / index / phase / position / generation</text>
+  <text x="680" y="432" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">同一时刻只有一个 owner 出声（AudioSessionArbiter）</text>
+
+  <rect x="80" y="560" width="480" height="130" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="104" y="590" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">④ StreamEngine + 验真</text>
+  <text x="104" y="616" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">多腿并行 · 共享同一个 Deadline（8s 绝对预算）</text>
+  <text x="104" y="640" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">本地/缓存优先 → 本平台 → 补源（身份闸 ≤12s）</text>
+  <text x="104" y="664" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">伪源 / 占位 / 加密 / 假 200 一律拒收</text>
+
+  <rect x="980" y="560" width="300" height="130" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="1004" y="590" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">⑤ AudioPort</text>
+  <text x="1004" y="616" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">AVPlayer 单实例（薄适配）</text>
+  <text x="1004" y="640" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">只执行效果：load / play /</text>
+  <text x="1004" y="664" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">seek / pause，不决定播什么</text>
+
+  <rect x="640" y="550" width="280" height="120" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="664" y="580" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">失败分支</text>
+  <text x="664" y="606" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">AppFailure（分类，不静默）</text>
+  <text x="664" y="630" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">→ FailureCopy（唯一文案表）</text>
+  <text x="664" y="654" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">→ LoadableSection（原因 + 下一步）</text>
+
+  <rect x="380" y="740" width="260" height="90" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="404" y="770" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">播放快照</text>
+  <text x="404" y="796" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">10s / 换歌 / 退后台写盘</text>
+  <text x="404" y="818" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">恢复条件：≥3s、剩余 ≥8s</text>
+
+  <rect x="1000" y="740" width="280" height="90" rx="8" fill="#FFFFFF" stroke="#262423" stroke-width="1.5"/>
+  <text x="1024" y="770" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#262423">系统面</text>
+  <text x="1024" y="796" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">锁屏 / 控制中心 / 耳机键</text>
+  <text x="1024" y="818" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#5D584F">后台音频 + 来电打断恢复</text>
+
+  <path d="M390 182 H450" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr2)"/>
+  <path d="M640 224 V300" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr2)"/>
+  <text x="652" y="250" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">tapped 不在可见列 → nil</text>
+  <text x="652" y="272" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">页面提示，绝不退回单曲</text>
+
+  <path d="M430 375 H320 V560" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr2)"/>
+  <text x="120" y="410" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">effect: resolve(index, deadline)</text>
+
+  <path d="M500 560 V512 H560 V450" fill="none" stroke="#8A8578" stroke-width="2" stroke-dasharray="5,4" stroke-linejoin="round" marker-end="url(#arr2)"/>
+  <text x="140" y="536" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">ResolvedAudio（带 generation，过期即丢）</text>
+
+  <path d="M930 375 H1130 V560" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr2)"/>
+  <text x="940" y="410" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">effect: load / play / seek</text>
+
+  <path d="M1060 560 V512 H930 V450" fill="none" stroke="#8A8578" stroke-width="2" stroke-dasharray="5,4" stroke-linejoin="round" marker-end="url(#arr2)"/>
+  <text x="940" y="536" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">事件：ready / ended / failed</text>
+
+  <path d="M1130 690 V740" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr2)"/>
+  <path d="M780 450 V550" fill="none" stroke="#8A8578" stroke-width="2" marker-end="url(#arr2)"/>
+  <text x="792" y="505" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">失败 / 无源</text>
+  <path d="M430 430 H60 V790 H380" fill="none" stroke="#8A8578" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr2)"/>
+  <text x="70" y="456" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#8A8578">effect: persistSnapshot</text>
+
+  <text x="56" y="872" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#5D584F">Deadline 是绝对时刻：取流多腿共享同一个截止时间，晚到的结果直接丢弃 —— “8 秒串 8 秒再串 6 秒”的 22 秒事故在类型上写不出来。</text>
+  <text x="56" y="900" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#B03A2E">用户亲手点的歌失败 → 停住说明原因；只有自动续播允许跳，连续 3 首无源停住 —— 这条规则只写在 reducer 里，页面不重复实现。</text>
+</svg>

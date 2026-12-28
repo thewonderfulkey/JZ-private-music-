@@ -1,0 +1,6 @@
+﻿2026-12-28T15:48:05.5613915Z ##[group]Run bash tools/dev/check_ios_frozen_selftest.sh
+2026-12-28T15:48:05.5614369Z [36;1mbash tools/dev/check_ios_frozen_selftest.sh[0m
+2026-12-28T15:48:05.5649134Z shell: /usr/bin/bash -e {0}
+2026-12-28T15:48:05.5649364Z ##[endgroup]
+2026-12-28T15:48:05.5887050Z ✔ ios/ 自冻结基线 ffb6ffb33ff89b6f51b9610dcd9ced49c70eca34 起（至 HEAD）没有改动（仅 FROZEN.md 可改）
+2026-12-28T15:48:05.6574423Z ✔ 旧线冻结自检：篡改 ios/ 后判定报红（抓得住）

@@ -75,3 +75,8 @@
 ## 检索提示（下次遇到什么先看这张）
 
 - 「下载页头部缩小不丝滑 / 是不是没补帧 / 先滑一两下就缩没了 / 滚动收缩怎么调 / 每帧整页重算掉帧 / headerCollapse 改状态对象 / 榜单头部收缩 / 收藏页头部收缩」→ 先看这张；改收缩前先看 `DownloadHeaderScrollPolicy`、`HeaderScrollCollapseState/Observer`、`HeaderCollapseTextBlock` 与各页面头部容器，不要加 withAnimation/定时器，不要把状态读回整页 body。
+
+## 追加（2026-12-28 夜 · T60/M8-20：搜索焦点不再折叠头图——口径变更）
+
+- 本卡「有效解法」里那句「（……、搜索聚焦折叠）收进 `private struct DownloadHeaderContainer`」描述的是 T52 当时的历史；**T60 起该折叠口径被老板推翻**：搜索聚焦时头图/操作行保持可见（与收藏页一致），焦点只控制键盘/提交。
+- 结构原因与防闸见 `KB-0034`「追加（2026-12-28 夜 · T60/M8-20）」：`if !focus.wrappedValue` 整块卸载头部会丢图标并造成布局跳变；G36 R15/T60 禁止该条件，UI `DownloadsUITests.testSearchKeepsHeaderBannerAndActionBarLikeFavorites` 钉住。

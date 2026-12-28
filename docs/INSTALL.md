@@ -1,5 +1,8 @@
 # Windows 安装版（安装包 / 文件夹结构）
 
+> [!NOTE]
+> **历史存档**：本文描述 v2.4 旧端的 Windows 安装版，当前不更新、不发布。当前主端是 iOS v3，请从 [README](../README.md) 开始。
+
 > **对外只发单文件 exe**（`JZ-Music-v<版本>-windows-x64.exe`，免安装、双击即用），
 > 这份文档讲的是**可选的本地安装版**：想要"一个 JZ Music 文件夹 + Download/Log/Data + 卸载程序"
 > 的形态时用它，见 `tools/build-setup.ps1`。安装包不上传 GitHub Release（口径见 `RELEASE.md` §7）。

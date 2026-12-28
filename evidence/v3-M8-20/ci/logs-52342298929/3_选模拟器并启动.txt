@@ -1,0 +1,10 @@
+﻿2026-12-28T16:58:53.1970930Z ##[group]Run set -euo pipefail
+2026-12-28T16:58:53.1972040Z [36;1mset -euo pipefail[0m
+2026-12-28T16:58:53.1973020Z [36;1mDEV=$(xcrun simctl list devices available -j \[0m
+2026-12-28T16:58:53.1975260Z [36;1m  | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for rt in d for x in d[rt] if x['name'].startswith('iPhone')))")[0m
+2026-12-28T16:58:53.1977410Z [36;1mecho "DEV=$DEV" >> "$GITHUB_ENV"[0m
+2026-12-28T16:58:53.1978520Z [36;1mxcrun simctl boot "$DEV" 2>/dev/null || true[0m
+2026-12-28T16:58:53.1979670Z [36;1mxcrun simctl bootstatus "$DEV" -b[0m
+2026-12-28T16:58:53.2120190Z shell: /bin/bash -e {0}
+2026-12-28T16:58:53.2120920Z ##[endgroup]
+2026-12-28T16:59:31.9631020Z ##[error]The operation was canceled.

@@ -1,170 +1,101 @@
-# 构建 · 验证 · 交付
+# 构建 · 验证 · 发布（iOS v3）
+
+> 当前主端：`ios-v3/`。旧 Android / Windows 的构建文档保留在历史提交与 `docs/` 旧文档里，不作为本轮发布依据。
 
 ## 1. 环境
 
-| 件 | 路径 | 备注 |
+| 件 | 说明 |
+|---|---|
+| 构建机 | macOS + Xcode 16+（CI 使用 `macos-15` / `macos-15-intel` runner） |
+| 目标系统 | iOS 17+；当前仅 iPhone 竖屏 |
+| 语言 | Swift 6 工具链；`JZCoreKit` 使用 Swift 6 语言模式，UI/Adapters 按 ADR 保留 Swift 5 模式 |
+| 逻辑测试 | `swift test` 可在 Linux（WSL）/ macOS 运行；静态闸为 Python 3 |
+| 依赖 | 0 第三方运行时依赖（仅系统框架 + 本地 SwiftPM 包） |
+
+## 2. 版本号单一源
+
+只改 `ios-v3/App/Version.xcconfig`：
+
+```text
+MARKETING_VERSION = 2.5.20
+CURRENT_PROJECT_VERSION = 23
+```
+
+App、Widget、包名、审计脚本都读这一处；不要在多处手写版本号。（旧的 `android/app/build.gradle.kts` 已不参与 iOS 发布。）
+
+## 3. 本地验证
+
+```bash
+# Core / Domain 断言（Linux / macOS）
+swift test --package-path ios-v3/Packages/JZCoreKit
+
+# 静态闸 + 闸的考试 + pbxproj + 旧线冻结
+bash tools/dev/verify.sh --gates-only
+
+# 适配器测试 + 假绿自检
+bash tools/dev/verify.sh --adapters-only
+
+# 一条命令（WSL / macOS）
+bash tools/dev/verify.sh
+
+# 指定 UI 测试类（macOS + 模拟器）
+bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests FavoritesUITests"
+
+# 精确到测试方法（ui-targeted workflow_dispatch 的 scope 同样支持 Class/testName）
+bash tools/dev/run_ui_tests.sh "DiscoverUITests/testChartHeaderCollapsesWithScroll" 1
+```
+
+当前基线（2026-12-28，v2.5.20）：33 道闸 + 33 场考试 = 66 项；Core/Domain 1,823 条；适配器 39 条；UI 66 条（13 个类）。`tools/dev/test_baseline.txt` 是断言数基线，低于基线直接判红。
+
+## 4. CI 五条线
+
+| Workflow | 触发 | 内容 |
 |---|---|---|
-| JDK 17 | `C:\Users\17948\AppData\Local\Programs\jdk-17` | `build.ps1` 自动设置 `JAVA_HOME` |
-| Gradle 8.9 | `C:\Users\17948\AppData\Local\Programs\gradle-8.9\bin\gradle.bat` | 工程**没有** gradlew |
-| Android SDK | `C:\Users\17948\AppData\Local\Android\Sdk` | build-tools 34.0.0；`android/local.properties` 写 `sdk.dir` |
+| `.github/workflows/ios-v3-verify-fast.yml` | PR / main / v3 | gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）+ logic（`swift test` + 基线）+ adapters |
+| `.github/workflows/ios-v3-ui-targeted.yml` | PR / main / v3 / dispatch | 改动 → 受影响 UI 测试类（保守映射到 ALL）；模拟器子集 |
+| `.github/workflows/ios-v3-ui-full.yml` | 夜间 / 手动 / tag | 全量 UI 分片 |
+| `.github/workflows/ios-v3-fast-ipa.yml` | 手动 | device Release 未签名 IPA；只留 artifact，不发群 |
+| `.github/workflows/ios-v3-ipa.yml` | main / tag / 手动 | device Release + 版本/嵌入/URL scheme/无 App Group 闸 + 包审计 `audit_ipa_v3.py` |
 
-沙箱注意：若 `GRADLE_USER_HOME`（默认 `~/.gradle`）不可写，Gradle 会报
-`Failed to load native library 'native-platform.dll'`——把 `GRADLE_USER_HOME` 指到可写目录，或用完整权限运行。
+所有 workflow 只把包留在 Actions artifact；**中间包不发飞书群**。
 
-## 2. 出包
+## 5. 出包与审计
 
-```powershell
-pwsh -File .\tools\build.ps1 -Publish
-# → releases\JZ音乐助手-v2.1.92.apk
+```bash
+xcodebuild build \
+  -project ios-v3/JZMusicHelper.xcodeproj \
+  -target JZMusicHelper -configuration Release -sdk iphoneos \
+  SYMROOT="$PWD/build/products" OBJROOT="$PWD/build/obj" \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+# 审计（包内版本、Widget、权限/entitlements、二进制身份等）
+python3 tools/dev/audit_ipa_v3.py --ipa <ipa> --out build/ipa-audit.json
 ```
 
-改版本号只改一处：`android/app/build.gradle.kts` 的 `versionCode` / `versionName`，
-然后同步设置页「关于」的标题与「本版更新」正文（验证脚本会查两处是否一致）。
+出包前必须满足：
 
-## 3. 出包后必做的静态验证
+1. 工作区干净，commit 真的改了 `ios-v3/` 产品代码（不是只改 docs/版本号）。
+2. 包内 App / Widget 版本 = `Version.xcconfig`；Widget 已嵌入；URL scheme = `jzmusic`；无 entitlements / App Group。
+3. 包审计 16/16；主二进制与历史包不同（防止“版本号变了、代码没进包”）。
+4. 逻辑断言、适配器、相关 UI 与真机风险项的证据齐全。
 
-工具：`tools/verify/`（`verify_2191.py` 是当前模板，抄一份改成新版本号）。
+## 6. 发布（当前口径）
 
-```powershell
-python tools\verify\verify_2192.py
-```
+- **Release 只发 iOS IPA**：一个版本只上传一个未签名 IPA 资产，例如：
+  `JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa`。
+- 发布前核对：版本、构建号、SHA-256、fast-ipa / ipa run 号、审计 JSON。
+- 飞书交付使用 `python tools/notify/lark.py --title … --file <ipa> --note`（一次只发最终包；发后用 `lark_fetch.py` 复核文件名、大小）。
+- 一个候选只出一次最终包。Android / Windows 本轮不发布。
 
-固定项（不能少）：
-
-| 组 | 检查 |
-|---|---|
-| 版本 | `aapt2 dump badging` → 包名 / versionCode / versionName；与 `build.gradle.kts`、设置页「关于」**三方一致** |
-| 签名 | `apksigner verify --print-certs` → SHA-256 必须是 `916ad232…`（换签 = 无法覆盖安装） |
-| 完整性 | zip 条目数（183 上下）、`testzip()` 无坏条目、体积量级 29~30 MB |
-| 非旧产物 | `classes2.dex` 大小/CRC 变化；dex 内含新版本号与新文案、**不含**上一版本文案 |
-| 组件 | `MainActivity`、`PlayerService(mediaPlayback)`、`TrackEndReceiver` 声明仍在 |
-| 权限 | `INTERNET`、`RECORD_AUDIO`、`SYSTEM_ALERT_WINDOW`、`FOREGROUND_SERVICE*`、`WAKE_LOCK`、`SCHEDULE_EXACT_ALARM` |
-| 源码级断言 | 本轮改动的关键常量/函数签名确实在源码里（例如 `TICK_MS=100L`、`FAST_PATH=false`） |
-| 资产 | 网易三件套（`recognizer.html` / `afp_wasm_b64.js` / `sandbox.bundle.js`）与源码逐字节一致 |
-
-**必须写清缺口**：本机 `adb devices` 是否为空、哪些行为只在真机上才能验。不要把静态 PASS 说成"已验证"。
-
-## 4. 交付
-
-1. `releases/` 只保留最新 APK：`JZ音乐助手-v<版本>.apk`（发布到 GitHub 时资产名改成 `JZ-Music-v<版本>.apk`），
-   旧的移到 `archive/apk/`；Windows 单文件 exe 走 `releases\windows\`，发布时改名 `JZ-Music-v<版本>-windows-x64.exe`；
-2. 写 `docs/changelog/note_v<版本>.md`，固定六段：
-   - 这版改了什么（用户视角一句话）
-   - 根因 / 为什么这么改（能贴实测数据就贴）
-   - 实现要点（动了哪几个文件、关键参数）
-   - 验证结果（PASS 表 + 明确缺口）
-   - 30 秒自查步骤
-   - 口径提醒（还有哪些"一句话就能改"的取舍没做）
-3. `README.md` 的「下载」段落版本号与文件名、`CHANGELOG.md` 追加一条；
-4. 本地 git 提交（GitHub 仅在明确要求时同步）。
-
-## 5. 提交信息规范
-
-```
-v2.1.92：<一句话主题>
-
-- 识曲：双通道候选统一打分择优（酷狗/网易），去掉"酷狗有结果就不看网易"
-- 新增 network/RecognizeScore.kt；App 侧改为 fuse 后取 top1
-- 验证：静态 28 项 PASS；缺口：无真机
-```
-
-## 6. 常见坑
-
-| 现象 | 原因 / 处理 |
-|---|---|
-| `mergeDexRelease` 报文件被占用 | 停 Gradle daemon（`gradle --stop`）后重试 |
-| 安装提示"签名不一致" | 换了签名证书；只能用历史 debug 证书 |
-| 关于页版本与 APK 不一致 | 只改了一处 versionName |
-| 构建成功但装上是旧包 | `app/build/outputs` 里有多个产物，取最新的 `app-release.apk` |
-| 桌面歌词不出现 | 先看设置页「桌面歌词」状态行给出的原因（权限/系统拦截） |
-
-## 7. 发布到 GitHub
-
-`powershell
-cd D:\Projects\Private_music
-git -c http.proxy= -c https.proxy= push origin main
-git -c http.proxy= -c https.proxy= push origin v<版本>
-python tools\release_github.py --tag v<版本> --name "第 N 版 v<版本>" 
-    --body-file .build\release_body.md --asset releases\JZ-Music-v<版本>.apk --asset releases\windows\JZ-Music-v<版本>-windows-x64.exe
-`
-
-> 本机 git 全局配了 http.proxy=http://127.0.0.1:7890，代理没开时所有 github 操作都会报
-> "Failed to connect to 127.0.0.1:7890"（之前一直以为是 TLS 问题）。命令里带 -c http.proxy= 绕过即可。
-> 凭据在 Windows 凭据管理器（git credential manager），git credential fill 可取到 PAT 供 API 用。
-
-### Release 里只放三样东西（固定口径）
-
-1. **Android APK**：`JZ-Music-v<版本>.apk`
-2. **Windows 程序**：`JZ-Music-v<版本>-windows-x64.exe`（**单个 exe、非安装器**，双击即用）
-3. **源码**：GitHub 在 Release 页面自动生成的 `Source code (zip / tar.gz)`，不用自己传
-
-不要上传的东西（以前传过，已废弃）：
-
-| 不上传 | 为什么 |
-|---|---|
-| `JZ Music Setup-<版本>.exe`（安装器） | 用户装个播放器不该先跑安装器；单文件 exe 已经够用，两套分发只会让人选错 |
-| `...-portable.exe`（带 portable 后缀的那份） | 就是第 2 条那个程序，名字里不需要 `portable`，多一个词反而像"另一个版本" |
-| `*-android-source-*.zip`（自己打的源码包） | GitHub 自动生成 Source code，重复传一份没有意义，还会和 tag 不一致 |
-
-- 仓库**不存 exe**：单个 138–145 MB，超过 GitHub 单文件 100 MB 上限（`.gitignore` 里
-  `releases/windows/*.exe` 已挡），exe 只作为 Release 资产上传。
-- 版本号与 Android 同源（`android/app/build.gradle.kts` 的 `versionName`），所以同一 Release 里
-  apk 与 exe 版本号必然一致。
-- **tag 必须包含这一版的实际代码**：Release 的 Source code 是从 tag 出的快照，
-  tag 落后于 `main` 时源码包里就会缺东西（例如少了 `desktop/`）。发版时先确认 `git rev-parse v<版本>`
-  指向当前要发布的提交；需要改就用 `git tag -f` + `git push -f origin v<版本>`。
-
-上传仍用 `tools/release_github.py`，`--asset` 可给多次；同名资产会先删再传，**整段命令可重复执行**（幂等）。
-上传前想清掉旧资产（比如上面三种废弃资产），直接 `DELETE /repos/{owner}/{repo}/releases/assets/{id}`。
-
-两条实测经验：
-
-1. `release_github.py` 只负责"建 Release / 传资产"，**不会改已有 Release 的标题和正文**；
-   正文要改，单独 `PATCH /repos/{owner}/{repo}/releases/{id}`（`body` 字段）。
-2. 脚本用 urllib，会读 Windows 注册表里的系统代理（本机是那个没开的 127.0.0.1:7890），
-   表现为连不上/超时。在同一个进程里先设 `$env:no_proxy='*'` 再跑即可；145 MB 上传约 15–20 分钟，别中途打断。
-
-
-## 8. iOS：GitHub Actions 出未签名 IPA → 飞书群
-
-`ios/` 是 SwiftUI 工程（`.xcodeproj` 手写，无第三方依赖）。`.github/workflows/ios-ipa.yml`
-在 **macos-15** 上编译成 **未签名 arm64 IPA**，产物两处落地：
-
-1. Actions artifact：`JZ-Music-v<版本>-ios-ipa`（私有仓库，登录后可下载，保留 14 天）；
-2. 飞书群：一条**文件消息**（复用 `tools/notify/lark.py` 的机器人通道）。
-
-触发方式：push `ios/**`、`tools/notify/lark.py` 或改工作流本身；也可在 Actions 页手动 Run。
+## 7. 当前版本（v2.5.20 / 23）
 
 | 项 | 值 |
 |---|---|
-| 产物名 | `JZ-Music-v<版本>-ios-unsigned.ipa` |
-| 版本来源 | `android/app/build.gradle.kts` 的 `versionName`（与 APK / EXE 同源） |
-| 编译 | `xcodebuild -target JZMusicHelper -sdk iphoneos CODE_SIGNING_ALLOWED=NO`，`SYMROOT/OBJROOT` 固定产物目录 |
-| 打包 | `Payload/<App>.app` → zip → `.ipa` |
-
-**为什么要未签名**：签名要 Apple 开发者证书 + provisioning profile，仓库里没有。
-未签名包用 Sideloadly / AltStore / 爱思助手 自签后即可安装（iOS 16+，个人自用）。
-出正式签名包时在仓库加 `IOS_CERT_P12_BASE64` / `IOS_CERT_PASSWORD` / `IOS_PROFILE_BASE64` / `IOS_TEAM_ID`，
-把"编译"步骤换成 `xcodebuild archive` + `-exportArchive`（工作流末尾有注释说明）。
-
-**飞书凭据**：CI 里没有 `.lark/`（已 gitignore），改读仓库 Secrets：
-`LARK_APP_ID`、`LARK_APP_SECRET`、`LARK_CHAT_ID`。三个缺任一就跳过推送（不报错，IPA 仍在 artifact）。
-机器人必须已经在群里（飞书不允许机器人自己进群）。
-
-**两个已经踩过的坑**：
-
-| 现象 | 原因 / 处理 |
-|---|---|
-| `The configuration 'macos-14-arm64-us-xl' is not supported`，run 1 秒内 cancelled | 本账号的 `macos-14` 标签不可用；用 `macos-15`（`macos-latest` 也可以） |
-| `Build input files cannot be found: .../Services/*.swift` | `.gitignore` 里 `services/` 没锚定，把 `ios/JZMusicHelper/Services/` 一起忽略了；改成 `/services/` |
-
-另外：`xcodebuild -target` 不能配 `-derivedDataPath`（会报 "The flag -scheme ... is required"），
-用 `SYMROOT`/`OBJROOT` 指定产物目录；`run:` 块里含中文的多行字符串要改用 `printf`，
-否则 YAML 会把未缩进的续行当成新节点。
-
-**额度与费用（私有仓库）**：GitHub Actions 的 2,000 分钟/月免费额度只被私有仓库消耗，
-macOS runner 按 **10 倍**计入（Linux 1× / Windows 2×），每个 job 不足一分钟按一分钟算。
-本工作流一次构建约 36 秒 → 计 1 分钟 → 消耗约 **10 分钟额度/次**，即约 200 次/月；
-产物 0.29 MB，远低于 500 MB artifact 配额。超出额度时默认直接失败（不会自动扣钱），
-只有在账户里开启 spending limit 才会按 macOS $0.062/分钟计费。
-把仓库改成 **public** 则标准 runner（含 macOS）完全免费、不限次数——前提是源码可以公开。
+| 产品提交 | `6f58b89c` |
+| 构建 | fast-ipa #36（run 52329205376） |
+| IPA | `JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa` |
+| 大小 | 6,960,575 B |
+| SHA-256 | `7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df` |
+| 审计 | 16/16 |
+| 证据 | `evidence/v3-M8-20/`（上一轮 `evidence/v3-M8-19/`） |
+| 说明 | T54 列表头部收缩共享化移植到发现榜单/详情/收藏页 + 收藏页紧凑态 `screen.favorites` 修复（1637fe5c）；T60 下载页搜索聚焦保留头图/图标与操作行（对齐收藏页）；T55 导入卡顿验证（保持现状 B，产品未改导入） |

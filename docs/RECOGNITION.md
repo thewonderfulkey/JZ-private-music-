@@ -1,5 +1,8 @@
 # 听歌识曲：链路、打分模型与调参方法
 
+> [!NOTE]
+> **历史存档**：本文基准是 v2.1.92（Android / 旧 iOS 代码）。当前 iOS v3 的识曲实现见 `ios-v3/Packages/JZCoreKit/Sources/JZDomain/Recognize/`，设计口径见架构设计 §4.9 / §5.9。
+
 > 基准 v2.1.92。代码：`network/RecognizeAdapter.kt`（酷狗）、`network/NeteaseRecognizer.kt`（网易）、
 > `network/NeteaseFingerprint.kt`（本地指纹引擎）、`network/RecognizeScore.kt`（打分/择优）、
 > `data/VoiceCapture.kt`（采集）、`ui/App.kt#startRecognize`（编排）。

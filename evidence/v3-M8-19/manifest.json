@@ -1,0 +1,25 @@
+{
+  "round": "v3-M8-19",
+  "status": "superseded",
+  "superseded_by": "evidence/v3-M8-20/manifest.json",
+  "historical_snapshot": "evidence/v3-M8-19/manifest-round1.json",
+  "note": "本文件不是最终候选 manifest。M8-19 round1 时的 manifest 快照保留在 manifest-round1.json（177 files，已随 round1 文档修正/新增文件而过期，仅作历史）；最终候选 r36 = 2.5.20 (23) / 产品提交 6f58b89c 的完整证据指纹、criteria、双裁判与交付记录见 evidence/v3-M8-20/manifest.json。round1 判决见 judge/verdict-evidence-round1.json 与 judge/verdict-functional-round1.json。",
+  "final_version": "2.5.20 (23)",
+  "final_product_commit": "6f58b89c",
+  "final_ipa": "evidence/v3-M8-20/ipa/JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+  "final_manifest": "evidence/v3-M8-20/manifest.json",
+  "round1_verdicts": [
+    {
+      "role": "evidence-reconciliation",
+      "file": "evidence/v3-M8-19/judge/verdict-evidence-round1.json",
+      "verdict": "FAIL",
+      "must_fix": 5
+    },
+    {
+      "role": "functional",
+      "file": "evidence/v3-M8-19/judge/verdict-functional-round1.json",
+      "verdict": "FAIL",
+      "must_fix": 2
+    }
+  ]
+}

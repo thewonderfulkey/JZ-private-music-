@@ -17,7 +17,7 @@
 - T31 提交 `de729c31` 的说明写「导入本地音乐直达系统文件选择器（autoPick；取消自动关 sheet）」= 老板说的「减少一层链路」；其父提交 `de729c31^` 的 `ImportSheet` 无 autoPick，下载页入口只做 `showsImport = true`；当时 UI 用例断言「点入口打开导入弹层 → 关闭回页」。
 - T36（`ca6884fd`/`382823a1`）把下载页入口改成 `beginImport → pickAndBeginImport` 直达系统选择器；T43（`3841c608` 起）继续保留直达并把 `DownloadMoreMenu` 换成应用内浮层；T48（`48b6f78e`）再加「从 JZ 音乐文件夹导入」第二入口。
 - r21 真机截图 `evidence/v3-M8-16/device/r21/01-downloads.png`、`02-menu.png`：搜索框位于头图上方的 `safeAreaInset`，定位/多选位于右上 toolbar，菜单有两项导入。
-- 历史事实（KB-0026 2026-12-28）：系统选择器 `asCopy:true` 选 App 内 `Download_backup` 690 首（27GB）仍可能长时间不回调；恢复旧交互不代表此风险消失，T49 按老板要求恢复 T31 前链路并保留该风险记录。
+- 历史事实（KB-0026 2026-12-28）：系统选择器 `asCopy:true` 选 App 内 `Download_backup` 690 首仍可能长时间不回调；恢复旧交互不代表此风险消失，T49 按老板要求恢复 T31 前链路并保留该风险记录。
 
 ## 根因
 
@@ -77,3 +77,12 @@
 - **T53 导入即时反馈**：`LocalLibraryModel` 暴露 `isPicking`（选择器在途，可观察）与 `pickerCancelled`（取消后置真；开始下一次选择/导入/重开导入页清除）；`ImportSheet` 在 `isPicking` 时显示「正在等待系统选择文件…」（`import.picker.waiting`）+ 多文件复制提示并禁用按钮；取消显示「已取消选择，未导入任何文件」（`import.picker.cancelled`）；选择器 5s 看门狗失败沿用 `alertText`；`beginImport`/`importFiles` 首帧 `.acquiring`；`ImportProgress.totalFraction` 两阶段合并（取回 0→50%、导入 50%→100%）连续不归零。
 - **T53 根因证据（2026-12-28 17:16 录屏 + 设备 import.log）**：选 690 首点打开后系统整批复制 → 17:16:04 `picker.dismissed + outcome cancelled`（Inbox 残留 64）→ 17:16:07 `picker.presented` 但画面 4s+ 无选择器（5s 看门狗未到）→ 用户切桌面重开 → 17:16:19 presented → 17:16:29 callback 690 → 17:16:45 import.done（dup=688 fail=2 两个 `.json`）。取消后 App 页空白、再点选择文件无等待态、进度首帧错阶段 + 进度条归零，是 App 侧补上的反馈缺口；系统复制等待本身仍是 iOS 限制，不谎称已解决。
 - **闸/测试**：G36 R15/T52/T53 锚点 + 红绿考试新红例；Core 1823（+3：ScrollPolicy +2、totalFraction +1）；`DownloadsUITests` 14 条保持；真机 r30 证据见 `evidence/v3-M8-18/`。
+
+## 追加（2026-12-28 夜 · T60/M8-20：**搜索聚焦不再折叠头图/操作行**——推翻 M8-7 #6 口径）
+
+- **老板 2026-12-28 23:34 原话**：「我的收藏是很完美的！在图标进行缩放的时候无论我什么时候点击搜索都很顺畅，但是下载tab我在点击搜索的时候会给我卡一下，且不会显示图标，我想要让下载tab在进行搜索操作的时候和在我的收藏tab进行搜索时变得一样，很顺畅，点击搜索后不用隐藏图标，直接搜即可」。录屏：`tools/notify/inbox/12-28_233349_1125733595.mov.mov`（30.77s；收藏页 t=6/12/18 搜索时大标题+心形卡+按钮行保留；下载页 t=25s 点搜索后只剩搜索框、t=27s 恢复）。
+- **根因**：`DownloadsScreen.swift` 的 `DownloadHeaderContainer` 里 `if !focus.wrappedValue { DownloadHeader(...); DownloadActionBar(...) }`（M8-7 #6 旧口径：聚焦折叠页头给键盘让位）。`@FocusState` 一变就整块卸载头图卡/操作行并让上方布局高度突变（~150pt）→ 图标消失 + 点击瞬间卡一下。收藏页 `FavoritesHeaderContainer` 没有焦点条件，所以顺滑、图标常驻。
+- **有效解法（结构上消除）**：删除该 `if !focus.wrappedValue` 条件，`DownloadHeader` 与 `DownloadActionBar` 始终渲染（与收藏页同构）；`@FocusState searchFocused` 只保留 `.focused(focus)` / `.onSubmit` 收键盘 / 定位与离开页清焦点，不再控制头部显隐。旧 M8-7 #6 口径在 `docs/requirements/2026-12-23-播放歌词与界面反馈修复.md` 顶部标 SUPERSEDED，新需求 `docs/requirements/2026-12-28-下载页搜索交互对齐收藏页.md`（R1–R4）。
+- **防再犯**：G36 R15/T60 锚点——`DownloadsScreen.swift` **禁止** `focus.wrappedValue` / `if !focus` 条件；必须始终有 `DownloadHeader(model: model, collapse: headerCollapse)`、`DownloadActionBar(`、`DownloadSearchRow(model: model, focus: focus)`；`DownloadHeader.swift` 必须保留 `TextField(...$model.query)` + `.focused(focus)`；新增 2 条红例；`TEST_NAMES` 钉住 `DownloadsUITests.testSearchKeepsHeaderBannerAndActionBarLikeFavorites`（搜索聚焦与输入后大标题/头图/播放全部/随机/定位仍在、`screen.downloads` 唯一、过滤仍生效）。
+- **教训（通用）**：不要为了让键盘多露两行而在焦点变化时条件卸载整块头部——视觉上图标消失、交互上布局跳变；与同类页面（收藏页）对齐时，先找差异的**条件渲染分支**，而不是加动画/延时去“抹平”跳变。若确需收缩，也只能走既有连续 `collapse` 进度，不做焦点布尔开关。
+- **检索提示**：「下载页点搜索图标没了 / 下载搜索卡一下 / 搜索时头图消失 / 搜索聚焦折叠头部 / 下载页搜歌和收藏页不一样」→ 看 `DownloadHeaderContainer` 是否又按 focus 条件隐藏；跑 G36 + `DownloadsUITests.testSearchKeepsHeaderBannerAndActionBarLikeFavorites`。

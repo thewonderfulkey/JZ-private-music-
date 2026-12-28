@@ -1,0 +1,66 @@
+﻿2026-12-28T16:10:43.0137800Z ##[group]Run set -euo pipefail
+2026-12-28T16:10:43.0139810Z [36;1mset -euo pipefail[0m
+2026-12-28T16:10:43.0141580Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T16:10:43.1354820Z shell: /bin/bash -e {0}
+2026-12-28T16:10:43.1356440Z env:
+2026-12-28T16:10:43.1356980Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T16:10:43.1358180Z   UI_CLASSES: DownloadsUITests
+2026-12-28T16:10:43.1360020Z   MIN_TESTS: 15
+2026-12-28T16:10:43.1360530Z ##[endgroup]
+2026-12-28T16:10:43.2935600Z ▸ UI 目标：DownloadsUITests（min_tests=15，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T16:10:43.4107080Z ▸ 第 1 次运行
+2026-12-28T16:12:08.6335940Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' started.
+2026-12-28T16:13:12.6065500Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' passed (65.104 seconds).
+2026-12-28T16:13:12.8105670Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+2026-12-28T16:17:07.0610970Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (234.387 seconds).
+2026-12-28T16:17:07.2286620Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' started.
+2026-12-28T16:19:58.9781310Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' passed (171.984 seconds).
+2026-12-28T16:19:59.0803940Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+2026-12-28T16:20:47.2359410Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (48.198 seconds).
+2026-12-28T16:20:47.3930780Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+2026-12-28T16:22:02.9105560Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (75.704 seconds).
+2026-12-28T16:22:03.0225290Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' started.
+2026-12-28T16:22:53.1955130Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' passed (50.318 seconds).
+2026-12-28T16:22:53.3232550Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' started.
+2026-12-28T16:24:46.0998930Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' passed (112.866 seconds).
+2026-12-28T16:24:46.2166880Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' started.
+2026-12-28T16:26:10.6077560Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' passed (84.509 seconds).
+2026-12-28T16:26:10.7119540Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' started.
+2026-12-28T16:26:46.9861690Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' passed (36.367 seconds).
+2026-12-28T16:26:48.1090990Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' started.
+2026-12-28T16:28:19.1098510Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' passed (92.140 seconds).
+2026-12-28T16:28:21.2648520Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+2026-12-28T16:29:47.8263220Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:70: error: -[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent] : XCTAssertTrue failed - 搜索 beat 没有筛出 The Beatles 的 Yesterday
+2026-12-28T16:29:49.5943490Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' failed (90.491 seconds).
+2026-12-28T16:29:49.7313840Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites]' started.
+2026-12-28T16:30:28.0550160Z     t =    38.43s         Failed: Failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350
+2026-12-28T16:30:32.4587480Z     t =    42.88s             Failed: Failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350
+2026-12-28T16:30:37.0390930Z     t =    47.34s             Failed: Failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350
+2026-12-28T16:30:39.3308790Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:142: error: -[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites] : Failed to failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350. (Underlying Error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350)
+2026-12-28T16:30:39.9501190Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites]' failed (50.371 seconds).
+2026-12-28T16:30:40.1103480Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+2026-12-28T16:31:33.5396180Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (53.585 seconds).
+2026-12-28T16:31:33.7080930Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' started.
+2026-12-28T16:32:29.6609910Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' passed (56.147 seconds).
+2026-12-28T16:32:29.8181850Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+2026-12-28T16:34:58.6485000Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (148.482 seconds).
+2026-12-28T16:34:58.6509420Z Test Suite 'DownloadsUITests' failed at 2026-12-28 16:34:58.130.
+2026-12-28T16:34:58.7869680Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1370.653 (1370.666) seconds
+2026-12-28T16:34:59.2235130Z Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-28 16:34:58.132.
+2026-12-28T16:34:59.4098630Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1370.653 (1370.669) seconds
+2026-12-28T16:34:59.4109130Z Test Suite 'Selected tests' failed at 2026-12-28 16:34:58.134.
+2026-12-28T16:34:59.8741300Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1370.653 (1370.671) seconds
+2026-12-28T16:37:06.0905540Z ** TEST FAILED **
+2026-12-28T16:37:08.7571660Z ✘ UI 测试失败（test_failed）；日志 build/v3-uitest.log
+2026-12-28T16:37:08.7598820Z ▸ 第 1 次结果：test_failed（xcodebuild exit=65）
+2026-12-28T16:37:08.8354470Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:70: error: -[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent] : XCTAssertTrue failed - 搜索 beat 没有筛出 The Beatles 的 Yesterday
+2026-12-28T16:37:08.9401740Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' failed (90.491 seconds).
+2026-12-28T16:37:09.0419600Z     t =    38.43s         Failed: Failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350
+2026-12-28T16:37:09.1437640Z     t =    42.88s             Failed: Failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350
+2026-12-28T16:37:09.2494510Z     t =    47.34s             Failed: Failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350
+2026-12-28T16:37:09.3527850Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:142: error: -[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites] : Failed to failed to scroll to visible (by AX action) TextField, {{56.3, 328.0}, {317.7, 22.0}}, identifier: 'downloads.search', placeholderValue: '搜歌名、歌手、专辑', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350. (Underlying Error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 60051, elementOrHash.elementID: 4349237760.350)
+2026-12-28T16:37:09.3902090Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites]' failed (50.371 seconds).
+2026-12-28T16:37:09.4914850Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1370.653 (1370.666) seconds
+2026-12-28T16:37:09.5338430Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1370.653 (1370.669) seconds
+2026-12-28T16:37:09.5601700Z 	 Executed 15 tests, with 2 failures (0 unexpected) in 1370.653 (1370.671) seconds
+2026-12-28T16:37:10.1505850Z ##[error]Process completed with exit code 1.

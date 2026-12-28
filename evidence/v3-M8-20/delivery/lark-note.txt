@@ -1,0 +1,7 @@
+文件：JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa（6,960,575 B，sha256 7daea03b…，主二进制 a27e33a7…）
+· 2.5.20：列表头部滚动收缩移植到发现榜单/详情/收藏页 + 收藏页紧凑态 screen.favorites 修复
+· 下载 Tab 搜索对齐收藏页：点搜索保持头图/图标/按钮行，不再消失/卡一下，直接搜
+· T55 导入 asCopy:false 外部文件验证失败 → 保持现状 B；导入入口/选择器未改
+· verify-fast #68 / fast-ipa #36 / 包内核验 16/16 / r36 真机安装验证；UI targeted #64+#67 Downloads 15/15（2 条用例测试-only 适配后重跑）；Favorites #63 4/0
+· GitHub Release（仅 iOS IPA）：https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.20
+· 未签名 IPA，需自签；Android / Windows 本轮不发布

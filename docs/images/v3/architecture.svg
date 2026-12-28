@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1460" viewBox="0 0 2200 1460" role="img" aria-labelledby="arch-title" aria-describedby="arch-desc">
+<title id="arch-title">JZ 音乐助手 v3 架构全景</title>
+<desc id="arch-desc">App、表现层、实现层、领域层与核心层的单向依赖；15 个唯一引擎；六个结构性约束与三层质量防线。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#B03A2E"/>
+  </marker>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FAF8F3"/>
+    <stop offset="1" stop-color="#F5F0E7"/>
+  </linearGradient>
+</defs>
+<rect width="2200" height="1460" fill="url(#bg)"/>
+
+<rect x="72" y="70" width="52" height="6" fill="#B03A2E"/>
+<text x="140" y="79" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="600" fill="#8C7F70" text-anchor="start" letter-spacing="3">JZ MUSIC  ·  ARCHITECTURE</text>
+<text x="72" y="146" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="52" font-weight="700" fill="#1C1916" text-anchor="start">v3 架构全景</text>
+<text x="72" y="192" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="400" fill="#6B6258" text-anchor="start">JZ 音乐助手 · iOS 重构版 —— 依赖只能向下，一个能力只有一个入口。</text>
+<text x="2128" y="146" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#B03A2E" text-anchor="end" letter-spacing="3">iOS v3  ·  SWIFT 6</text>
+<text x="2128" y="180" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="400" fill="#8C7F70" text-anchor="end">17 模块 / 15 引擎 / 7 库 target</text>
+<rect x="72" y="220" width="1376" height="112" rx="16" fill="#F1ECE3" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="96" y="264" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="18" font-weight="400" fill="#8C7F70" text-anchor="start">① 组合根</text>
+<text x="96" y="304" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="26" font-weight="700" fill="#1C1916" text-anchor="start">App</text>
+<rect x="270" y="240" width="1154" height="72" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="296" y="274" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">App（薄壳）</text>
+<text x="296" y="300" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="400" fill="#6B6258" text-anchor="start">AppContainer · AppDelegate · Version.xcconfig · App Intents · Widget</text>
+<line x1="860" y1="334" x2="860" y2="354" stroke="#B03A2E" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="72" y="360" width="1376" height="188" rx="16" fill="#F1ECE3" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="96" y="408" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="18" font-weight="400" fill="#8C7F70" text-anchor="start">② 表现</text>
+<text x="96" y="446" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="700" fill="#1C1916" text-anchor="start">Features / UI</text>
+<rect x="270" y="380" width="716" height="148" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="296" y="414" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">JZFeatures · 画面与视图模型</text>
+<text x="296" y="446" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#6B6258" text-anchor="start">10 个 Features 目录 → 17 个功能模块：</text>
+<text x="296" y="469" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">Shell · Discover · Search · Player · Download · Library</text>
+<text x="296" y="492" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">Recognize · Settings · Sleep · Cover（画面 + 视图模型）</text>
+<text x="296" y="519" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16" font-weight="400" fill="#B03A2E" text-anchor="start">只依赖协议：看不到网络 / 播放器 / 文件实现（G19 守门）</text>
+<rect x="1006" y="380" width="418" height="148" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="1032" y="414" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">JZUI · 设计系统</text>
+<text x="1032" y="448" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#6B6258" text-anchor="start">纸墨朱砂令牌 · 组件 · 动效</text>
+<text x="1032" y="474" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="400" fill="#6B6258" text-anchor="start">无障碍 · 按压反馈 · 语义字体</text>
+<text x="1032" y="506" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#B03A2E" text-anchor="start">视图只引用角色，写不出魔法值</text>
+<line x1="860" y1="550" x2="860" y2="570" stroke="#B03A2E" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="72" y="576" width="1376" height="180" rx="16" fill="#F1ECE3" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="96" y="624" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="18" font-weight="400" fill="#8C7F70" text-anchor="start">③ 实现</text>
+<text x="96" y="662" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="700" fill="#1C1916" text-anchor="start">Adapters</text>
+<rect x="270" y="596" width="360" height="140" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="296" y="630" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" fill="#1C1916" text-anchor="start">JZNetwork</text>
+<text x="296" y="662" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">HTTPClient（只收 Deadline）</text>
+<text x="296" y="688" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">搜索 / 取流 / 歌词 / 歌单 / 识曲</text>
+<text x="296" y="714" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">适配器实现 Domain 端口</text>
+<rect x="667" y="596" width="360" height="140" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="693" y="630" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" fill="#1C1916" text-anchor="start">JZPlatform</text>
+<text x="693" y="662" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">JSON 文件存储 · 原子写 · .bak</text>
+<text x="693" y="688" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">文件 App · 后台下载 · 系统面</text>
+<text x="693" y="714" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">Widget / Intents / 迁移 / 诊断</text>
+<rect x="1064" y="596" width="360" height="140" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="1090" y="630" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" fill="#1C1916" text-anchor="start">JZAudio</text>
+<text x="1090" y="662" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">AVPlayer 单实例（AudioPort）</text>
+<text x="1090" y="688" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">音频会话仲裁 · 播放缓存</text>
+<text x="1090" y="714" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16.5" font-weight="400" fill="#6B6258" text-anchor="start">助眠分层混音 · SleepMixer</text>
+<line x1="860" y1="758" x2="860" y2="778" stroke="#B03A2E" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="72" y="784" width="1376" height="256" rx="16" fill="#F1ECE3" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="96" y="832" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="18" font-weight="400" fill="#8C7F70" text-anchor="start">④ 领域</text>
+<text x="96" y="870" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="700" fill="#1C1916" text-anchor="start">Domain</text>
+<rect x="270" y="804" width="1154" height="216" rx="14" fill="#FBF0EC" stroke="#D9A79D" stroke-width="1.5"/>
+<text x="296" y="840" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="24" font-weight="700" fill="#8F2E22" text-anchor="start">JZDomain · 引擎 + 用例 + 端口协议</text>
+<text x="1400" y="840" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="18" font-weight="700" fill="#B03A2E" text-anchor="end">15 个唯一引擎</text>
+<rect x="296" y="856" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="401" y="880" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">DiscoverFeedEngine</text>
+<rect x="516" y="856" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="621" y="880" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">SearchEngine</text>
+<rect x="736" y="856" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="841" y="880" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">StreamEngine</text>
+<rect x="956" y="856" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="1061" y="880" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">PlaybackEngine</text>
+<rect x="1176" y="856" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="1281" y="880" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">LyricsEngine</text>
+<rect x="296" y="902" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="401" y="926" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">CoverResolver</text>
+<rect x="516" y="902" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="621" y="926" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">RecognizeEngine</text>
+<rect x="736" y="902" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="841" y="926" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">DownloadEngine</text>
+<rect x="956" y="902" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="1061" y="926" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">LibraryStore</text>
+<rect x="1176" y="902" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="1281" y="926" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">ImportEngine</text>
+<rect x="296" y="948" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="401" y="972" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">PlaylistImportEngine</text>
+<rect x="516" y="948" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="621" y="972" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">HeartbeatEngine</text>
+<rect x="736" y="948" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="841" y="972" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">SleepEngine</text>
+<rect x="956" y="948" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="1061" y="972" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">SettingsStore</text>
+<rect x="1176" y="948" width="210" height="36" rx="18" fill="#FFFDF8" stroke="#E2C1B9" stroke-width="1.2"/>
+<text x="1281" y="972" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="400" fill="#5F3A33" text-anchor="middle">MigrationEngine</text>
+<text x="296" y="1006" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16" font-weight="400" fill="#8C7F70" text-anchor="start">端口协议 · 迁移 · 诊断（只写） · 设置 · 用例编排 · 可在 Linux / macOS 跑 swift test</text>
+<line x1="860" y1="1042" x2="860" y2="1062" stroke="#B03A2E" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="72" y="1068" width="1376" height="136" rx="16" fill="#F1ECE3" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="96" y="1112" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="18" font-weight="400" fill="#8C7F70" text-anchor="start">⑤ 核心</text>
+<text x="96" y="1150" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="24" font-weight="700" fill="#1C1916" text-anchor="start">Core</text>
+<rect x="270" y="1088" width="1154" height="96" rx="12" fill="#FFFDF8" stroke="#D9CDBE" stroke-width="1.5"/>
+<text x="296" y="1122" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">JZCore · 纯原语 / 规则 / 不碰设备</text>
+<text x="296" y="1150" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16" font-weight="400" fill="#6B6258" text-anchor="start">身份原语 · 五套声明用途的策略 · 阈值表 · Deadline / TimeBudget · 3 个纯 reducer · AppFailure</text>
+<text x="296" y="1176" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="16" font-weight="400" fill="#B03A2E" text-anchor="start">不 import UIKit / AVFoundation / WebKit / CryptoKit / Compression（G02 / G19 守门）</text>
+<text x="1492" y="238" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="31" font-weight="700" fill="#1C1916" text-anchor="start">六个「写不出来」</text>
+<text x="1492" y="272" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="19" font-weight="400" fill="#8C7F70" text-anchor="start">结构性约束，不靠自觉</text>
+<rect x="1492" y="292" width="636" height="142" rx="16" fill="#FFFDF8" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="1516" y="330" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">01</text>
+<text x="1552" y="330" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">队列只有一个入口</text>
+<text x="1516" y="368" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">PlayQueue init 私有，只能由 QueueFactory.make(visible:tapped:) 构造。</text>
+<text x="1516" y="396" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">点一行 → 整份可见队列；tapped 不在可见列 → nil，绝不退回单曲。</text>
+<rect x="1492" y="450" width="636" height="142" rx="16" fill="#FFFDF8" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="1516" y="488" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">02</text>
+<text x="1552" y="488" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">时间只认绝对预算</text>
+<text x="1516" y="526" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">网络接口没有 timeout 参数，所有异步入口收 Deadline / TimeBudget。</text>
+<text x="1516" y="554" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">多条取流腿共享同一个截止时刻，晚到的结果直接丢弃。</text>
+<rect x="1492" y="608" width="636" height="142" rx="16" fill="#FFFDF8" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="1516" y="646" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">03</text>
+<text x="1552" y="646" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">展示身份 ≠ 音频事实</text>
+<text x="1516" y="684" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">DisplayedTrack 只读给 UI，ResolvedAudio 只进播放器。</text>
+<text x="1516" y="712" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">解析结果不能再回写歌名 / 封面 / 歌手。</text>
+<rect x="1492" y="766" width="636" height="142" rx="16" fill="#FFFDF8" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="1516" y="804" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">04</text>
+<text x="1552" y="804" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">三个纯 reducer</text>
+<text x="1516" y="842" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">播放 · 下载 · 迁移：state + event → state + effects。</text>
+<text x="1516" y="870" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">事件串行、generation 过滤过期回调；非法迁移有测试。</text>
+<rect x="1492" y="924" width="636" height="142" rx="16" fill="#FFFDF8" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="1516" y="962" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">05</text>
+<text x="1552" y="962" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">数据只增不毁</text>
+<text x="1516" y="1000" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">版本化 JSON + 临时文件原子写 + .bak；迁移只读旧文件。</text>
+<text x="1516" y="1028" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">只写新文件，装回旧版，收藏 / 下载 / 设置仍在。</text>
+<rect x="1492" y="1082" width="636" height="142" rx="16" fill="#FFFDF8" stroke="#E3D9CB" stroke-width="1.5"/>
+<text x="1516" y="1120" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="700" fill="#B03A2E" text-anchor="start">06</text>
+<text x="1552" y="1120" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="23" font-weight="700" fill="#1C1916" text-anchor="start">核心不碰设备</text>
+<text x="1516" y="1158" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">JZCore / JZDomain 不 import UIKit / AVFoundation / WebKit。</text>
+<text x="1516" y="1186" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15.5" font-weight="400" fill="#5F564B" text-anchor="start">1,823 条逻辑断言可在 Linux / macOS 直接跑。</text>
+<rect x="72" y="1252" width="2056" height="150" rx="18" fill="#1C1916" stroke="#1C1916" stroke-width="1.5"/>
+<text x="104" y="1294" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="22" font-weight="700" fill="#F7F3EB" text-anchor="start">三层防线 · 让判据不可自欺</text>
+<text x="104" y="1334" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="700" fill="#F07F6C" text-anchor="start">编译器 / 类型</text>
+<text x="104" y="1364" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#CFC6B8" text-anchor="start">依赖方向 · 访问控制 · Deadline · PlayQueue</text>
+<text x="760" y="1334" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="700" fill="#F07F6C" text-anchor="start">静态闸 + 红/绿考试</text>
+<text x="760" y="1364" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#CFC6B8" text-anchor="start">33 道闸 × 33 场考试 · G19 / G16 / G09 / G03 …</text>
+<text x="1470" y="1334" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="17" font-weight="700" fill="#F07F6C" text-anchor="start">运行时验证</text>
+<text x="1470" y="1364" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="15" font-weight="400" fill="#CFC6B8" text-anchor="start">1,823 核心断言 · 39 适配器 · 64 UI 用例 · 真机矩阵</text>
+<text x="72" y="1440" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="14" font-weight="400" fill="#8C7F70" text-anchor="start">JZ 音乐助手 · v3 架构 · 详见 docs/design/2026-12-13-架构设计/iOS重写-架构设计.md</text>
+</svg>

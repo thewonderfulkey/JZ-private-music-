@@ -1,0 +1,1094 @@
+{
+  "round": "v3-M8-19",
+  "generated_at": "2026-12-28T14:52:38+00:00",
+  "branch": "fix/m811",
+  "version": "2.5.19 (22)",
+  "base_commit": "086b48e0",
+  "head": "6f5a9552",
+  "product_commit": "e9faaa70",
+  "test_fix_commit": "6f5a9552",
+  "note": "产品提交 = e9faaa70（2.5.19 / 22，r32）；测试-only 修复 = 734a7128（40→80pt）+ 6f5a9552（等真实数据行、位置阈值按实测 20pt 上限改 10pt、artist 搜索先等歌手墙、UI runner 支持 Class/testMethod），产品代码零改动；本轮证据收尾 + 仓库展示重写为 docs-only 提交。",
+  "task": "T54 下载页头部滚动收缩共享化并移植到发现榜单/详情/收藏页；T55 导入卡顿真机验证（asCopy:false 外部文件失败，保持现状 B）",
+  "criteria": [
+    {
+      "id": "R1-header-collapse-charts",
+      "ok": true,
+      "detail": "共享一套 HeaderScrollCollapseState/Observer/TextBlock（240pt + ease-out，既有策略未改）；真机 r32：酷我热歌展开→40pt 中间态→紧凑单行→回顶恢复（r32-chart-*.png）、B 站只缩标题（r32-bili-*.png）；G36 T54 锚点 + 13 条红例；UI 历史 #60 32/1（仅新增用例首段 40pt 慢拖位移不足）→ 改 80pt 后 #61 15/2（第二段位置阈值 20pt 等于实测上限 ~20pt、另 artist 搜索慢加载）→ 6f5a9552 测试-only 修复（等真实数据行、阈值 10pt、artist 先等歌手墙）→ UI #62 指定 2 个方法 0 failures + TEST SUCCEEDED；产品代码 e9faaa70 未改",
+      "evidence": [
+        "evidence/v3-M8-19/device/r32-chart-expanded.png",
+        "evidence/v3-M8-19/device/r32-chart-mid40.png",
+        "evidence/v3-M8-19/device/r32-chart-compact.png",
+        "evidence/v3-M8-19/device/r32-chart-restored.png",
+        "evidence/v3-M8-19/device/r32-bili-expanded.png",
+        "evidence/v3-M8-19/device/r32-bili-compact.png",
+        "tools/gates/g36_m8_10_contracts.py",
+        "evidence/v3-M8-19/ci/logs-52314798763/"
+      ]
+    },
+    {
+      "id": "R2-hero-collapse-details",
+      "ok": true,
+      "detail": "酷我歌单真机 r32：封面 112→28、文字交叉淡变为紧凑单行、操作行/搜索框不变（r32-playlist-*.png）；网易歌单共用 PlaylistDetailHero；歌手页/已导入歌单/最新单曲共用同一套共享文字块 + G36 T54 锚点，未逐页拍真机（如实登记 residual）",
+      "evidence": [
+        "evidence/v3-M8-19/device/r32-playlist-expanded.png",
+        "evidence/v3-M8-19/device/r32-playlist-compact.png",
+        "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/PlaylistDetailHero.swift",
+        "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Detail/ArtistDetailHero.swift",
+        "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Library/MyPlaylists/ImportedPlaylistDetailScreen.swift"
+      ]
+    },
+    {
+      "id": "R3-favorites-header",
+      "ok": true,
+      "detail": "收藏页真机 r32：大标题压缩淡出、96 心形头图 → 28、紧凑「我喜欢的音乐 · 11 首 · 收藏即得」；胶囊按钮行/搜索框固定（r32-favorites.png / -compact.png）；收藏页 UI 用例（FavoritesUITests 3 条）在 #60 已 3/0；G36 T54 锚点",
+      "evidence": [
+        "evidence/v3-M8-19/device/r32-favorites.png",
+        "evidence/v3-M8-19/device/r32-favorites-compact.png",
+        "tools/gates/g36_m8_10_contracts.py"
+      ]
+    },
+    {
+      "id": "R4-header-only-rerender-structure",
+      "ok": true,
+      "detail": "结构：HeaderScrollCollapseState（@Observable，走唯一 DownloadHeaderScrollPolicy.progress）+ HeaderScrollCollapseObserver（iOS 18+ onScrollGeometryChange）+ HeaderCollapseTextBlock（onGeometryChange 实测展开高度、两态交叉淡变、AX 切层）；DownloadsScreen/DiscoverListScaffold/FavoritesScreen body 不读 collapse；G36 T54 禁止 @State headerCollapse / 第二套状态 / 整页读 collapse；考试 13 条红例",
+      "evidence": [
+        "ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Discover/Shared/HeaderScrollCollapse.swift",
+        "tools/gates/g36_m8_10_contracts.py",
+        "tools/gates/g36_m8_10_contracts_test.py",
+        "evidence/v3-M8-19/local/g36-after-testfix.log"
+      ]
+    },
+    {
+      "id": "R5-ax-and-regression",
+      "ok": true,
+      "detail": "AX 两态只暴露激活层正式标识（另一层 .expanded/.compact）；既有 screen.* / favorites.* 标识保持唯一；UI #60：Downloads 14/0、Favorites 3/0，Discover 仅新增用例 1 条失败；UI #62（测试-only 6f5a9552）：testChartHeaderCollapsesWithScroll + testArtistDirectoryFuzzySearchByAlias = 2/0 + TEST SUCCEEDED；真机下载页回归 r32-downloads-expanded/compact；verify-fast #64 gates/logic/adapters 全绿",
+      "evidence": [
+        "evidence/v3-M8-19/ci/ui-targeted-60-run.json",
+        "evidence/v3-M8-19/ci/ui-targeted-61-run.json",
+        "evidence/v3-M8-19/ci/ui-targeted-62-run.json",
+        "evidence/v3-M8-19/device/r32-downloads-expanded.png",
+        "evidence/v3-M8-19/device/r32-downloads-compact.png"
+      ]
+    },
+    {
+      "id": "R6-import-validation",
+      "ok": true,
+      "detail": "按老板要求验证 asCopy:false 对外部文件：r33 diag（5f535d15，2.5.20/23）选外部 jz-probe-song.mp3 后 46s 无 picker.callback、选择器停住 → 下滑取消 → 已取消提示（diag/import-log-r33-diag-tail.txt + d2/d4/d5/d6/d7/d8.png）；对照 r32 asCopy:true 打开同秒 callback 1、跳过重复 1 首、records 680（device/import-baseline-asCopyTrue/）。结论：失败，按老板口径停下；老板选保持现状 B（A 不落码，产品导入未改）",
+      "evidence": [
+        "evidence/v3-M8-19/diag/import-log-r33-diag-tail.txt",
+        "evidence/v3-M8-19/diag/d6-after-open-04.png",
+        "evidence/v3-M8-19/diag/d7-after-open-2s.png",
+        "evidence/v3-M8-19/diag/d8-after-dismiss.png",
+        "evidence/v3-M8-19/device/import-baseline-asCopyTrue/"
+      ]
+    },
+    {
+      "id": "R7-scope-data-clean",
+      "ok": true,
+      "detail": "跳过未导入任何产品改动：不增 App 内直导入口、不改 DocumentPickerLive(产品)/ImportSheet/LocalLibraryModel/ImportEngine；外部测试文件已从「蛋蛋不语」删除（jz-* 残留 0）；设备已装回 r32；同轮老板授权删除 Download_backup（690 文件 27,376,735,176 B = 25.50 GiB；删前核对 680 records 与 680 文件一一对应；删后 Music 680 / records 680 完好，delete-backup.log / Downloads-after-delete.json）",
+      "evidence": [
+        "evidence/v3-M8-19/device/delete-backup.log",
+        "evidence/v3-M8-19/device/Downloads-after-delete.json",
+        "evidence/v3-M8-19/device/reinstall-r32-after-diag.log",
+        "evidence/v3-M8-19/device/install-r32-sign.log"
+      ]
+    },
+    {
+      "id": "local-gates",
+      "ok": true,
+      "detail": "tools/gates/run_all.py：33 道闸 + 33 场考试 66/66 绿（local/gates.log，exit 0；G36 T54 锚点 + 13 条红例）",
+      "evidence": [
+        "evidence/v3-M8-19/local/gates.log",
+        "tools/gates/g36_m8_10_contracts.py",
+        "tools/gates/g36_m8_10_contracts_test.py"
+      ]
+    },
+    {
+      "id": "ci-verify-fast-64",
+      "ok": true,
+      "detail": "run 52296952314 head e9faaa70 success：gates/logic/adapters 全 success；logic 1,823 tests / 0 failures，gates 66/66，adapters 39/0；日志已验证（ci/verify-fast-64-*、logs-52296952314/）",
+      "evidence": [
+        "evidence/v3-M8-19/ci/verify-fast-64-run.json",
+        "evidence/v3-M8-19/ci/verify-fast-64-jobs.json",
+        "evidence/v3-M8-19/ci/logs-52296952314/"
+      ]
+    },
+    {
+      "id": "ci-ui-targeted-62",
+      "ok": true,
+      "detail": "run 52314798763 head 6f5a9552（test-only）success：2 tests / 0 failures / ** TEST SUCCEEDED **（精确子集：testChartHeaderCollapsesWithScroll + testArtistDirectoryFuzzySearchByAlias）；历史 #60（run 52292667128，head e9faaa70）32/1（仅新增用例 40pt 慢拖位移不足）、#61（run 52305338372，head 734a7128）15/2（新增用例第二段位置阈值 20pt 实测上限 ~20pt；artist 慢加载）；6f5a9552 测试-only 修复后 #62 通过；产品包未改",
+      "evidence": [
+        "evidence/v3-M8-19/ci/ui-targeted-62-run.json",
+        "evidence/v3-M8-19/ci/ui-targeted-62-jobs.json",
+        "evidence/v3-M8-19/ci/logs-52314798763/",
+        "evidence/v3-M8-19/ci/ui-targeted-60-run.json",
+        "evidence/v3-M8-19/ci/ui-targeted-61-run.json"
+      ]
+    },
+    {
+      "id": "ci-fast-ipa-32",
+      "ok": true,
+      "detail": "run 52292655187 head e9faaa70 success；r32 IPA 6,958,857 B / sha256 6410dbf0…，main binary 23,068,096 B / 78bfb7fb…，audit 16/16（2.5.19 / 22）；历史 fast-ipa #31 / ui-targeted #59 编译失败已由 e9faaa70 修复；verify-fast #65（test-only 提交 734a7128）logic job 因 macOS runner 未获取而 cancelled（非代码失败），gates/adapters 仍 success",
+      "evidence": [
+        "evidence/v3-M8-19/ipa/audit-fast-ipa-32.json",
+        "evidence/v3-M8-19/ci/fast-ipa-32-run.json",
+        "evidence/v3-M8-19/ci/fast-ipa-32-jobs.json",
+        "evidence/v3-M8-19/ci/logs-52292655187/",
+        "evidence/v3-M8-19/ci/verify-fast-65-run.json"
+      ]
+    },
+    {
+      "id": "device-r32-verified",
+      "ok": true,
+      "detail": "r32 = 2.5.19 (22) 已装（2026-12-28 20:42:10 Installation succeed；iPhone 15 / iOS 27.2.1）；真机完成酷我热歌/B 站/酷我歌单/收藏/下载回归；asCopy:false diag r33 已装/验证后装回 r32（reinstall-r32-after-diag.log）；安装日志 install-r32-sign.log",
+      "evidence": [
+        "evidence/v3-M8-19/device/install-r32-sign.log",
+        "evidence/v3-M8-19/device/reinstall-r32-after-diag.log",
+        "evidence/v3-M8-19/device/r32-01-discover.png"
+      ]
+    },
+    {
+      "id": "kb-check",
+      "ok": true,
+      "detail": "python tools/dev/kb.py check 通过：35 张路径卡；本轮为交付/文档/发布整理，KB 判定为未更新（复用 KB-0035/KB-0012/KB-0026 等既有卡；见 HANDOFF / plan）",
+      "evidence": [
+        "docs/knowledge/index.json",
+        "evidence/v3-M8-19/local/kb-check.log"
+      ]
+    }
+  ],
+  "ipa": {
+    "final_r32": {
+      "file": "evidence/v3-M8-19/ipa/JZ-Music-v2.5.19-e9faaa7-r32-ios-unsigned.ipa",
+      "bytes": 6958857,
+      "sha256": "6410dbf09d0f72a9c28bc378de21be875c470af16810bec5a5ae0cc25fe9801b",
+      "main_binary": {
+        "bytes": 23068096,
+        "sha256": "78bfb7fbdf79ca843acaca6e65dc51e8bb03c8fb2e28db737e9a04897a564c05"
+      },
+      "audit": "evidence/v3-M8-19/ipa/audit-fast-ipa-32.json",
+      "commit": "e9faaa70"
+    },
+    "history": "r33（2.5.20 / 23，diag 分支 5f535d15）仅用于 asCopy:false 真机验证，不合并、不发群；最终包是 r32（产品提交 e9faaa70）。"
+  },
+  "device": {
+    "udid": "00008120-0014286E36C2601E",
+    "model": "iPhone 15",
+    "ios": "27.2.1",
+    "installed": "2.5.19 (22) r32 (e9faaa70) 2026-12-28 20:42:10 Installation succeed",
+    "evidence": "evidence/v3-M8-19/device/"
+  },
+  "judge_evidence": null,
+  "judge_functional": null,
+  "residuals": [
+    "歌手页 / 已导入歌单详情 / 最新单曲未拍真机：共享同一套 HeaderScrollCollapse 文字块 + Hero 组件 + G36 T54 锚点；酷我/网易热歌、B 站、酷我歌单、收藏、下载已真机覆盖。",
+    "逐帧顺滑度：本轮仅对 5 个页面拍终态/中间态；不宣称每个列表都做了逐帧量测（240pt/ease-out 唯一策略 + UI 中间态断言 + 下载页既有逐帧数据支撑）。",
+    "iOS 17 无 onScrollGeometryChange：头部保持展开、不崩溃（与下载页既有口径一致）；真机/CI 均为 iOS 18+。",
+    "导入：系统 asCopy:true 大文件批量复制的等待/偶发不回调仍在；asCopy:false 对 App 外文件也不回调（r33 diag 真机）；老板已选保持现状 B；本轮不改导入入口/选择器。",
+    "verify-fast #65（test-only 734a7128）：logic job 因 macOS runner 未获取而 cancelled（非代码失败），gates/adapters success；产品代码的 verify-fast #64 已 success。ui-targeted 历史 #60 = 32/1（仅新增用例 40pt 慢拖位移不足），#61 = 15/2（新增用例第二段位置阈值 20pt 实测上限 ~20pt；artist 搜索慢加载）；6f5a9552 测试-only 修复后 UI #62（两个指定方法）2/0 通过，未再跑整类 DiscoverUITests。",
+    "verify-fast #63（78bd535d）logic cancelled；fast-ipa #31 / ui-targeted #59 编译失败（FavoritesScreen font 歧义）已由 e9faaa70 修复；#62 成功。均按事实留档。",
+    "UI 只跑 targeted（#60 Discover/Downloads/Favorites 32 条、#61 整类 Discover、#62 指定 2 个方法）；未跑全量 UI；其余 13 条 Discover 用例在 #60 已通过且本轮未改其代码。",
+    "外部测试文件已清理；用户 680 首库完好；Download_backup 已按老板授权删除（25.50 GiB）；如后续需要备份请先确认。",
+    "KB 本轮未新增（交付/文档/发布整理，复用 KB-0035/KB-0012/KB-0026）。"
+  ],
+  "docs": [
+    "docs/requirements/2026-12-28-列表头部收缩移植与导入卡顿验证.md",
+    "docs/dev/v3-M8-19-plan.md",
+    "CHANGELOG.md",
+    "docs/dev/HANDOFF.md",
+    "README.md",
+    "docs/README.md",
+    "docs/ARCHITECTURE.md",
+    "docs/QUICKSTART.md",
+    "docs/RELEASE.md",
+    "docs/FAQ.md",
+    "tools/dev/test_baseline.txt"
+  ],
+  "files": [
+    {
+      "path": "evidence/v3-M8-19/ci/fast-ipa-32-artifacts.json",
+      "bytes": 884,
+      "sha256": "8d477ae53bb4fe97782f3a1176f2add718312d4cfc61a75c80c2e3cd883c1e17"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/fast-ipa-32-jobs.json",
+      "bytes": 3724,
+      "sha256": "ebca8386531173f55cf901208f0bf716e35ed781dd19e8e7ab240b4874cbee80"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/fast-ipa-32-run.json",
+      "bytes": 14762,
+      "sha256": "0d6fad25146e7c7ecd8a759c9850d34185f823fe10f890a002e758a6cd48e48e"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/0_fast-ipa（device Release + 版本_嵌入闸）.txt",
+      "bytes": 29037,
+      "sha256": "a8b715235fd003d1b2ecd6f75e15af4af9b0f3b03af8a4eae2a239ef30af6cec"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/18_Post Run actions_checkout@v4.txt",
+      "bytes": 1927,
+      "sha256": "c5a8e0ae0b86f368ca45e1e23fa0297787e4f952934870e935251be4b4072ef0"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/19_Complete job.txt",
+      "bytes": 607,
+      "sha256": "ac0e1254fa1578a0351a74055f538175e2ec24e2a952fee97c558bcc7d8eb0c2"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/1_Set up job.txt",
+      "bytes": 2065,
+      "sha256": "8e3d9f3f9bf1819ce9d5516c18f1806fdb55b6040e717f6c86fe98d741002096"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/2_Run actions_checkout@v4.txt",
+      "bytes": 12549,
+      "sha256": "32fb9d85fc34074dee6601b0d19451650131e91950ff6af5568c4bbc590d93dd"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/3_版本号（唯一源 Version.xcconfig）.txt",
+      "bytes": 895,
+      "sha256": "f06974d7e6d78e66058f8e820884bf033dc3874348dcd1060c09f83847c2bb8d"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/4_编译（device Release，未签名）.txt",
+      "bytes": 1573,
+      "sha256": "148116d8b988a0d22393da00fc4b5991df4b37b70ee07b8bb8b48e125a001204"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/5_出包闸（版本_Widget_URL scheme_无 App Group）.txt",
+      "bytes": 3239,
+      "sha256": "03f7ae37d98d00ec191fa8b181d09c22e69de0507b79fa9f079c83a46339560c"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/6_打 IPA.txt",
+      "bytes": 1216,
+      "sha256": "9e9209acc9c6d9a48abb87b00d57aa07841745a88be7986cd053f29584c60984"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/7_IPA 包内核验（audit_ipa_v3）.txt",
+      "bytes": 2532,
+      "sha256": "cbabb08cafbf6c5dc5b135fbec422841a1dfc876d1d58b6943dbb44a9e944021"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/8_留存 artifact（仅真机走查用；不发群）.txt",
+      "bytes": 2461,
+      "sha256": "d1681a95f84e056112f3e6ddaff1cb80ff2d01d7157ebc4054a0d19607e4c2a4"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292655187/system.txt",
+      "bytes": 1142,
+      "sha256": "106f7e1669fba6460d432ac2a37db7c037ed52a90f589566eb9c0cde241a8162"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/0_ui-targeted（受影响子集）.txt",
+      "bytes": 71767,
+      "sha256": "8aa43d4407f0f09d554e28e5b6c344f0d77999be7b4403516116561b61107f8b"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/14_Post Run actions_checkout@v4.txt",
+      "bytes": 1927,
+      "sha256": "475f35b35c258205cd85ae79c5ffa68b13fb13a66a80aeb82ea39f6e673d60d1"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/15_Complete job.txt",
+      "bytes": 476,
+      "sha256": "56e85e03cda0022c0e410b5aea27780142375a6de161b6c42929517f5fc5f592"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/1_plan（改动 → 受影响 UI 类）.txt",
+      "bytes": 17520,
+      "sha256": "a436ac897ae498056a4e27f59c3de525b3bbabd50c47384f074d091cc9c52640"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/1_Set up job.txt",
+      "bytes": 2172,
+      "sha256": "38ae2b2f906f4649ad27e0c4bfbc71f4c6e04028246d0809a67a717532a286ff"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/2_Run actions_checkout@v4.txt",
+      "bytes": 12549,
+      "sha256": "665fcc4b1ebdfc592374a630d27838bbfae1ef1e9d7ca8d92af30ac5fedc89eb"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/3_选模拟器并启动.txt",
+      "bytes": 35746,
+      "sha256": "d8d21fa15a16c86d7290e8c3a3465b16f9bac711d0328c9d8704f31d0ca424e6"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/4_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+      "bytes": 3300,
+      "sha256": "f619b69db93c924aede9c1d0ac4000d4530a8d2943ea27ac63a27a5730f218bb"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/5_编译（模拟器）.txt",
+      "bytes": 1325,
+      "sha256": "6a45a7c57bb57884bd2cf47d2b8b2b3d0956fb67379a4d046c4572446d296304"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/6_UI 测试（受影响子集；环境失败自动重试一次）.txt",
+      "bytes": 12119,
+      "sha256": "318a760c2370fbfc1a42bad9a10221d437b5040863ad5d7bf9dad93c305160ff"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/7_失败时附日志.txt",
+      "bytes": 2177,
+      "sha256": "6321ea9078447f3e13e73677a0624fbe683b1602082542c0b65e1dd8317d8785"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52292667128/system.txt",
+      "bytes": 601,
+      "sha256": "d155fd5970518c98f336aa499b881de7191627cdfe04ba654c65cf596a968575"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/0_logic（swift test + 测试数基线）.txt",
+      "bytes": 1201005,
+      "sha256": "ae03116c5f4409969f2c134561e006c2bd3aa971bb8b8dcbfb170329e313f456"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/11_Post 缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+      "bytes": 531,
+      "sha256": "8cec9d38496b43d6299069920d2726560e94e08f6628642a553fb5fc055f60f7"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/12_Post Run actions_checkout@v4.txt",
+      "bytes": 1927,
+      "sha256": "bfb1f7c90f9a465ce954afd6269a19aa936cef867c7138f09346b77259c94ace"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/13_Complete job.txt",
+      "bytes": 366,
+      "sha256": "d158a809ddfa29a3be350afd98490202421e788f3791218af830d82b24eaad7c"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/16_Post Run actions_checkout@v4.txt",
+      "bytes": 1729,
+      "sha256": "140b3d777c30ab34d7806f123be10f92c028d4370157487ee264aa415260e473"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/17_Complete job.txt",
+      "bytes": 348,
+      "sha256": "3be87c09b386396a75479716e6f381e365ce484deaaef40224c236478082c237"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/1_gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）.txt",
+      "bytes": 36968,
+      "sha256": "e35571c9b2dad2db3cb974db58b505d2c8cd7eee5dd61dffb6198ab1b655cf6e"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/1_Set up job.txt",
+      "bytes": 2061,
+      "sha256": "06b2197ece51cd2e0c6a0f01059a62269c85feb4955723cdfe3c1879d310218c"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/2_adapters（适配器 14 条 + 假绿自检）.txt",
+      "bytes": 17518,
+      "sha256": "7476ddd0404c28ec5ae372366cdef29c55a5c8dc63dfb53e4cd0d8311a3ba31f"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/2_Run actions_checkout@v4.txt",
+      "bytes": 12305,
+      "sha256": "ae82eb89561bd3470df693ef304d91ca9afcc07eaa98587a511a412de46e0adb"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/3_Swift 版本.txt",
+      "bytes": 428,
+      "sha256": "29338b0128d7a93eb88d87a4b9144fb156b5fcfb9fa70e7817b25ff21d76699f"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/3_适配器测试 + 假绿自检.txt",
+      "bytes": 1087,
+      "sha256": "4e9c2d001c2796bdd1fc56feab4d8cef27c55f85958331cb132e215a46e087ec"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/3_静态闸 + 闸的考试.txt",
+      "bytes": 6638,
+      "sha256": "581974d455433013cba95baa0dd07f7d70cc074d244288becbf8e0c9f2be7f7a"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/4_pbxproj 离线检查.txt",
+      "bytes": 345,
+      "sha256": "b0be0376b31c911e3c5991edc58573241b7b113dc20ca9528f2110dd9a8a8985"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/4_缓存 SwiftPM _ 构建产物（只加速，不影响判据）.txt",
+      "bytes": 2449,
+      "sha256": "ad5455b422e47c3f2f8713acee611c965efee9bcda20d01895d574bbeb6a768c"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/5_Core_Domain 断言（执行数不得低于基线）.txt",
+      "bytes": 1180572,
+      "sha256": "1caa2a711f0eb408130a3271b937334554e3e713011666416232454c28f7b7d4"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/5_旧线冻结（Q2-A：ios_ 只许改 FROZEN.md）.txt",
+      "bytes": 405,
+      "sha256": "85ccba1d55e60e69441728fb59c1c8d1d3d7bc9830414147388bf429b3b1e583"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/6_旧线冻结自检（篡改 ios_ 必红）.txt",
+      "bytes": 520,
+      "sha256": "03260a31850fabec68795d9fa618888bf6b74d57f5e66272301e73715ad5edd2"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/7_A-1 依赖方向演练（G19_G02 注入必须红）.txt",
+      "bytes": 866,
+      "sha256": "969c7106f207a8a026d25133a67d0d135c85c7d9a3b70c795c3e095c060cf569"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/8_Post Run actions_checkout@v4.txt",
+      "bytes": 1729,
+      "sha256": "d95c998eae683567ae47412798e5f08d6ac9c239f470a962de45c2f025b3aa9e"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/8_一条命令自检（本地与 CI 同一脚本，只跑闸）.txt",
+      "bytes": 7722,
+      "sha256": "6741002efdcc9e2be7dfd9fc19bf8a300c1e7ca3622cb0ccb2922dbf65b805f1"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/9_Complete job.txt",
+      "bytes": 348,
+      "sha256": "678b7c17cb6cdc34f7c6f152f59fbfcb22f8f82c654280dc64360d0e753c149f"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52296952314/system.txt",
+      "bytes": 605,
+      "sha256": "db3a38c539d0c2df455d49ce2ad0fd381d4b510761bf65238ef2418481ded73f"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/0_ui-targeted（受影响子集）.txt",
+      "bytes": 61358,
+      "sha256": "e66fc6e132a6c99fe5d21c4a22b65f44ff96233ad190d2b4531ec2bae71312f8"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/14_Post Run actions_checkout@v4.txt",
+      "bytes": 1927,
+      "sha256": "2c8ea5cc57719547e8a29ff6159fc9fdfec5d1495c7f12b544656b38ac66c37d"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/15_Complete job.txt",
+      "bytes": 476,
+      "sha256": "70a652ce0cc2ad0588f757bc939252115e2eaa61931de97d7f23187debfee0de"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/1_plan（改动 → 受影响 UI 类）.txt",
+      "bytes": 17554,
+      "sha256": "c88392a9341ba2a77b8c6f9b43f1d644ee8fbc73536717cea26af62f1a35aa24"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/1_Set up job.txt",
+      "bytes": 1920,
+      "sha256": "1c28a4857eea021e529e14ee5d101a7e6c38cb81be388216f32a38791caffa00"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/2_Run actions_checkout@v4.txt",
+      "bytes": 9679,
+      "sha256": "f15aff4a1bc720d5ea5cf46fee2fca362e7ff181b69f5cd4e03f0e361eb8da84"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/3_映射改动文件 → UI 测试类.txt",
+      "bytes": 3684,
+      "sha256": "e2dd554bad7ac09236702ae7fc22c9bfde83eace22c4db5a66f889de49d99f3d"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/3_选模拟器并启动.txt",
+      "bytes": 30309,
+      "sha256": "544ab543b38165768591f993496938492d3c430776cd1eea697f2e07dce336ff"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/4_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+      "bytes": 2981,
+      "sha256": "f15167d475cea00307321e45378b82720eab1bcb87ecb03e253c89a14c2627fb"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/5_编译（模拟器）.txt",
+      "bytes": 1325,
+      "sha256": "33f8c4f0cd078bdc10c90f176588bc17129ab44f0d4e7426a896513757dacf6b"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/6_Post Run actions_checkout@v4.txt",
+      "bytes": 1729,
+      "sha256": "e40fd7a3fea7438a91567cb53b00d0fc32e632709394691f4d4f808b61150636"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/6_UI 测试（受影响子集；环境失败自动重试一次）.txt",
+      "bytes": 7466,
+      "sha256": "af8a3887f5729ae84c2272f8423f9cbbe74b1ee77900196ad37f3af74785b8d3"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/7_Complete job.txt",
+      "bytes": 554,
+      "sha256": "9f009e3e70517c746fa1e7ad66b9ea64b4d814fddbf5fe48473684577cb10da5"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/7_失败时附日志.txt",
+      "bytes": 2177,
+      "sha256": "efa41f82b7a371a488fba7fb5e7ce5cf0257ab62ee2aa58a0cec476f2b105951"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305338372/system.txt",
+      "bytes": 601,
+      "sha256": "2a3b359ef9a0006711e6ab06bb635211be9d7e5c9400055d5e0e09471b1e34bf"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/0_gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）.txt",
+      "bytes": 36475,
+      "sha256": "5b39749c3c1d44ac8be62856ad607cfe50b29abbec005bf6a1f3e47052356e11"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/16_Post Run actions_checkout@v4.txt",
+      "bytes": 1729,
+      "sha256": "1e85bf71a0202f198170c5441d83506836ffcae9d6156d89b41d5a75c48a2dd2"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/17_Complete job.txt",
+      "bytes": 348,
+      "sha256": "cee2b280b47ede4b962c4f8e4fb5e1d747b0924f6586930d0b00137d660fc461"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/1_Set up job.txt",
+      "bytes": 2061,
+      "sha256": "9076a54125ba5adbbfe879e2ff2e175e7a71f692d61bee5a863098b674ef61a3"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/2_adapters（适配器 14 条 + 假绿自检）.txt",
+      "bytes": 11292,
+      "sha256": "db12782f3b672865cb413999f53a8506d7746bd506f327aebce43e93f8187cfb"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/2_Run actions_checkout@v4.txt",
+      "bytes": 6079,
+      "sha256": "4603a7d4cdfb03d0933ed39ddc4d3c68f08879db6e57b7ee0904774191aed53b"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/3_适配器测试 + 假绿自检.txt",
+      "bytes": 1087,
+      "sha256": "3684c8ff0a1156167ea909109879b4bd28654c1bab82306e6158b826aec272cd"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/3_静态闸 + 闸的考试.txt",
+      "bytes": 6639,
+      "sha256": "b4a240cd4b1575af082f61d9907d4b41aa5863d64f5cc08b36777d491f98347e"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/4_pbxproj 离线检查.txt",
+      "bytes": 345,
+      "sha256": "cc5c62c1f52b6576c98536927c0a84881e525cf8a89c5ecd532c080868f7f700"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/5_旧线冻结（Q2-A：ios_ 只许改 FROZEN.md）.txt",
+      "bytes": 405,
+      "sha256": "8a28b613107b6de7b073cfda8f8ed4688d08ea6dae34393564bccee5f8aa719e"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/6_旧线冻结自检（篡改 ios_ 必红）.txt",
+      "bytes": 520,
+      "sha256": "3580120d7972953d06462c080cbc89f86f18e0e6db58f5c9514a62c9c4495f52"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/7_A-1 依赖方向演练（G19_G02 注入必须红）.txt",
+      "bytes": 866,
+      "sha256": "a7be0fe31b7078571f3b592f4fc513bc6c0ae839d27555e04674402e243883bf"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/8_Post Run actions_checkout@v4.txt",
+      "bytes": 1729,
+      "sha256": "5994ddbcee7c20f560afb7d7e11eec19da6a65fd803b6b1acbed5110b1e566c9"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/8_一条命令自检（本地与 CI 同一脚本，只跑闸）.txt",
+      "bytes": 7722,
+      "sha256": "0d4030e4d2e81cdbc351ac79037dc1401a8637da55658fdb8c1bcf87cc6a04e6"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/9_Complete job.txt",
+      "bytes": 348,
+      "sha256": "8e08bc73193b54f02ac61b57db60985b9ccacf4e4aed39ab37e6a1fe21fe9077"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52305351116/system.txt",
+      "bytes": 605,
+      "sha256": "a7b21a5eb1a91dfa660cfa9a863d9e427ee994de1de57182d653fdd645584cb6"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/0_ui-targeted（受影响子集）.txt",
+      "bytes": 73269,
+      "sha256": "097366182ab7faa8842fb43133353ad0897433aa5ea4df98c5c498f23240c57b"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/13_Post 缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+      "bytes": 1434,
+      "sha256": "58a0a814c70611836e1edbf392fe8bd67e20dc00a96e2765e4f6b288e25e0f78"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/14_Post Run actions_checkout@v4.txt",
+      "bytes": 1927,
+      "sha256": "f14b9abb21ae11a543299a4fbc08eeccf41a62d1b9520a64c725b45e8c33726a"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/15_Complete job.txt",
+      "bytes": 448,
+      "sha256": "75e11d7d01965de18679be634dc9b2da4a2d950eb1a3f5b9e6cdd0773860dea6"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/1_plan（改动 → 受影响 UI 类）.txt",
+      "bytes": 17734,
+      "sha256": "56e4f21858582c4c182090985773bdf72cf85e518461d55d28cb89cb5e5757c0"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/1_Set up job.txt",
+      "bytes": 1923,
+      "sha256": "b61e2f7a3c95061fee5e502b115e9878485139b5f6894e1326cdbf9877694044"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/2_Run actions_checkout@v4.txt",
+      "bytes": 9679,
+      "sha256": "0ad578d26b7e86d0dacb7790bf439a9f22619ee03a2f2af1bb0429835c77ec44"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/3_映射改动文件 → UI 测试类.txt",
+      "bytes": 3861,
+      "sha256": "cc939ca06e21b108698dc7085b34da106c9713e0a82bc60fd96bc69db923335b"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/3_选模拟器并启动.txt",
+      "bytes": 48140,
+      "sha256": "bec1fdcb45a6bbdd6b5bf94177dd549cc65476f16167f18a20adb8204afd3c03"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/4_缓存 DerivedData _ SPM（只加速，不影响判据）.txt",
+      "bytes": 2978,
+      "sha256": "058a53d223320bd550b036918b4a5d308f4b1464d5d613b8dc20b45a759bd9e7"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/5_编译（模拟器）.txt",
+      "bytes": 1325,
+      "sha256": "20e0ea600869ac3d6b2c762b1cfe9b913bb067556466b86c4f6c510e68834901"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/6_Post Run actions_checkout@v4.txt",
+      "bytes": 1729,
+      "sha256": "c0c43c20a773ef5f4e5d8760ee71b8b54d885b07615d173a6d14416510f21317"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/6_UI 测试（受影响子集；环境失败自动重试一次）.txt",
+      "bytes": 2320,
+      "sha256": "6ce2950e8201d83b731d3bda861fe6af03b1988b2e4254438fbcb409c7104748"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/7_Complete job.txt",
+      "bytes": 554,
+      "sha256": "03577753e4205ff984adce97d1b474369e8322f3a864a4e75aedde98d13626c4"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/logs-52314798763/system.txt",
+      "bytes": 601,
+      "sha256": "d379444d98e9615fc96d537f3b363661cdf39be032bb0927cd8efab41b97fb17"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/ui-targeted-60-jobs.json",
+      "bytes": 5762,
+      "sha256": "09bb61d11fb50478ee90980a709516e971d053a879f5042d92fd97cafa6ec405"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/ui-targeted-60-run.json",
+      "bytes": 14771,
+      "sha256": "50a15c079d60300796ebc8fac36f84a6cde44f3f15705d7a5bfca68499c358e2"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/ui-targeted-61-jobs.json",
+      "bytes": 5762,
+      "sha256": "bec72d538369336126c4c38741e5631761b3aa7bb7d00ce1c898c2f67b4d0c0f"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/ui-targeted-61-run.json",
+      "bytes": 14793,
+      "sha256": "f8eef56fdfd823285a5aed96d1b10df788eca73157bbd4d5063e99f27c0854a6"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/ui-targeted-62-jobs.json",
+      "bytes": 5762,
+      "sha256": "e95fe23ec3b12b2af9d87e740d611488a98146b3f57e5efad44ad6dff43e0991"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/ui-targeted-62-run.json",
+      "bytes": 14846,
+      "sha256": "5ec2be4c8d75650aa1f804a9f81e00c208b526599f559157be731a7d2bac02d2"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/verify-fast-64-jobs.json",
+      "bytes": 9263,
+      "sha256": "455d506f4c6788870be916c41c2a574ea2bb702c271a8b5367702d301f575514"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/verify-fast-64-run.json",
+      "bytes": 14771,
+      "sha256": "675259ab8a95d7e624fa7a2e6b322c61c80d098620fa30a89c6a4d9edecd880a"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/verify-fast-65-jobs.json",
+      "bytes": 7118,
+      "sha256": "a8fdb2f5804220cdd9e9e7a9fb3547608468da5fae750da4295c6d134dbefef1"
+    },
+    {
+      "path": "evidence/v3-M8-19/ci/verify-fast-65-run.json",
+      "bytes": 14793,
+      "sha256": "f55d3b2b4d8f7f91d2b3faf09a3b731330e7b5e163dd906611c513091efbaded"
+    },
+    {
+      "path": "evidence/v3-M8-19/delivery/lark-note.txt",
+      "bytes": 667,
+      "sha256": "0e48d1fafa0f3caf528d8e4ca7ad1e2475d8bc1c04f258b45d45f54782ccfca7"
+    },
+    {
+      "path": "evidence/v3-M8-19/delivery/release-notes.md",
+      "bytes": 3968,
+      "sha256": "8d90b73a87454714c3a9c5e2326065f6ba3d681122aeb5dd7e6dd9a2fafeaeaa"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/12-28_191532_1071060883.mov.mov",
+      "bytes": 11896716,
+      "sha256": "f5d394a78f2fbd759fea0d9988761aeda9084fc00702ad855161742410204d05"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/delete-backup.log",
+      "bytes": 575,
+      "sha256": "420b11db7f085cdd168b391a91d734ceee0ee4298041f4f034739d1303a1dcd7"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/Downloads-after-delete.json",
+      "bytes": 2391001,
+      "sha256": "6838581d6559be4b387ad2e142ebcf5447ae1de32cf840f6ee368b0df7043aec"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-baseline-asCopyTrue/import-log-tail.txt",
+      "bytes": 752,
+      "sha256": "ca9571d29dd6c492df6fcf763acce1d6dce286820fbe61c1fb78bde4d0a879ea"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-baseline-asCopyTrue/step10_extfolder4.png",
+      "bytes": 1571838,
+      "sha256": "9a40f8ddca4592283ebe5b10d5143af919903bcd738eeff16b9b4ae23cb032a7"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-baseline-asCopyTrue/step11_selected.png",
+      "bytes": 1424453,
+      "sha256": "07457bb6911ba1e06621cd6d2a802490722360613232fb68c44549fc609e7b51"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-baseline-asCopyTrue/step12_after_open_05.png",
+      "bytes": 201615,
+      "sha256": "ab1ddc3aeedf64530af40ba061febd811375b42ed70c5543d8d7a48163e06aff"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-baseline-asCopyTrue/step5_picker.png",
+      "bytes": 966035,
+      "sha256": "9aa226ad93087f8a472d4a0050d39c4f0d4a24790a78aa7ff6d927c225a527fd"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-baseline-asCopyTrue/step7_extfolder.png",
+      "bytes": 1112910,
+      "sha256": "85297a678a2cb64899cde7fb98632d04e0842804ad7a1d4898008cd5d2c15ff2"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-log-1915-timeline.txt",
+      "bytes": 1539,
+      "sha256": "cbbed447513c8147015f0ee8ec6d2d2fbfddc6aebede9968ed6adcb2fdba91b6"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-log-1915.txt",
+      "bytes": 1514248,
+      "sha256": "b87c03d3ee54716cb2f05489e6cbe7d55d5f3382a5a72016e89c2540be6e748c"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/import-log-after-baseline.log",
+      "bytes": 1514989,
+      "sha256": "6bd33abba3c65d009fb76c22baf207862be430ff94a86fd2755e33c9224c1bc1"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/install-r32-sign.log",
+      "bytes": 2905,
+      "sha256": "0fda198930d0b31613960c9997ac8b2167f4fbe43ff8c302b7cb56ffe91e4585"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-01-discover.png",
+      "bytes": 1000856,
+      "sha256": "a7e62609988b21843441522879a35267bf1cfb2986e4f4b3678ac1fff73e0aef"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-bili-compact.png",
+      "bytes": 487645,
+      "sha256": "3d7a46afdd90512008a69ebb3352d271516175e7ac4623cad4595affa2713ef9"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-bili-expanded.png",
+      "bytes": 468460,
+      "sha256": "8ad50ed0064758d6f6c8eacff4112548729c1e0b4e1c6dbad0ad20d8e42ca623"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-chart-compact.png",
+      "bytes": 579456,
+      "sha256": "1dc0f9184400f619df5c78aeb79c1b750219a3522c65a04a5c9bdd79adc97f1c"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-chart-expanded.png",
+      "bytes": 540085,
+      "sha256": "e9706ca9a2d263154de063ccd4a131a25a23d25b74fa83974baec9464855fda8"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-chart-mid40.png",
+      "bytes": 563806,
+      "sha256": "8de5b5bab77fa94ea50e49fb8383d22baf5912bf2b38ba819c0ac70d2c1125b8"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-chart-restored.png",
+      "bytes": 543332,
+      "sha256": "af7da02869e9ed97e4bcf01838be5f3fb54b2fdff28b781e3ce750b18ccc9261"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-downloads-compact.png",
+      "bytes": 553356,
+      "sha256": "da586858706605656da45b15f4662dbd7e3431325d12d3b3a5b1752d50617831"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-downloads-expanded.png",
+      "bytes": 456066,
+      "sha256": "ea9010d576dd637bbfb969656a92f1c408452473fe173354ba7c1d69e3cdf2ce"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-favorites-compact.png",
+      "bytes": 601587,
+      "sha256": "2faff0533c05dba1f24ff6c9a7b1d3abea479ae456bc4b04f036c8f3465e6abc"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-favorites.png",
+      "bytes": 578027,
+      "sha256": "454703f754b778558f22b245005a172a94966d9505d4cc28400146087c8d7102"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-playlist-compact.png",
+      "bytes": 565809,
+      "sha256": "a0460f78555bd319305b47ea82d2437303aa66afcff85edaaf3514e44a9ca616"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/r32-playlist-expanded.png",
+      "bytes": 666893,
+      "sha256": "7ba69afa8d8255efaab23a717b062d775c072589f9cf544694a05df5f2a9a28a"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t14.png",
+      "bytes": 252330,
+      "sha256": "96ce09dea2132ee59eae603c9a8080f5de001305e8b0005c70ef7d062acfa6d2"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t17.png",
+      "bytes": 204854,
+      "sha256": "ff142ed20af407f7816d3bcb79e64908dbd36357ea7dd79433478f843bc02cbb"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t18.png",
+      "bytes": 123000,
+      "sha256": "12c9e56205c0d57aa4bd870fa09a6e3bb3e1a3d356a4ef530e87f6f3f6d7b4f7"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t24.png",
+      "bytes": 123961,
+      "sha256": "b05c8638bfd68706203a22cfbafe1fdb877e118de245969944896eb07dd0f4aa"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t34.png",
+      "bytes": 123707,
+      "sha256": "69921fc23c7a6c98aa29ecfa77c3a0c17b8fdd63c90db101a435bb485a1029ae"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t36.png",
+      "bytes": 200171,
+      "sha256": "f1e72dd08951bdddb84af05d31b6158736e82a08265a14bae4c0d5a329ec86fd"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t40.png",
+      "bytes": 242860,
+      "sha256": "47d23ccfe071bdf3d90850ab73064c99cb1af9bd3c8eb3f48ef22b58088d2c3a"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t44.png",
+      "bytes": 251987,
+      "sha256": "0262ff1371c2a070e256d63fe200bf27577562e2bdb3684e25623f33a4978930"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t47.png",
+      "bytes": 123605,
+      "sha256": "a43d452e9953a54c64f3849a21c6211d99e5ec55474b5081d07c04a9252bfe81"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/recording-frames/t60.png",
+      "bytes": 124166,
+      "sha256": "0ebefadccddece05cc3408f1abe10492f7ce3a9f7244f8f17419920e68f19fbe"
+    },
+    {
+      "path": "evidence/v3-M8-19/device/reinstall-r32-after-diag.log",
+      "bytes": 2957,
+      "sha256": "6ca6b7b2830079cba4a99a48355277a92daa8958da367aabe071ef0536f68507"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/ci/fast-ipa-33-diag-artifacts.json",
+      "bytes": 895,
+      "sha256": "987d64c26de0d8187e06faf564832c240d95d9a47e3ff13d8ef8daa80be3f61a"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/ci/fast-ipa-33-diag-jobs.json",
+      "bytes": 3735,
+      "sha256": "e3173cf20f7ff1485d28abb37dbc27cc50e4402feea0e53955fd25b4e462c16e"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/ci/fast-ipa-33-diag-run.json",
+      "bytes": 14776,
+      "sha256": "0103dcb8bb7fe46540b1a00047590b7373b7626495ee453134b17082183edd94"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d1-importsheet.png",
+      "bytes": 151049,
+      "sha256": "ad30eae225e0ab707cac09d608d565ee0d8f024fd543cec76b46618136c2463c"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d2-picker.png",
+      "bytes": 957977,
+      "sha256": "842a6fd4460a7971284bde89da93a0a2c40ff690d567fca0b11f7eb0a385df92"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d3-extfolder.png",
+      "bytes": 1269799,
+      "sha256": "0d06068e97a024a1bbd0b6b3aeddf248b5912055d79c82258e74fe390910f620"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d4-probe.png",
+      "bytes": 1541862,
+      "sha256": "7c5d45878cdf21e9233f759f861c3bc1cf493b77382ae67aadea45cc8c35b7eb"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d5-selected.png",
+      "bytes": 1425274,
+      "sha256": "8255718525ede38cb0c5d998d5eb15717e53895fd334687653ac11bac0639cd4"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d6-after-open-04.png",
+      "bytes": 1425274,
+      "sha256": "8255718525ede38cb0c5d998d5eb15717e53895fd334687653ac11bac0639cd4"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d6-tap-open-times.txt",
+      "bytes": 77,
+      "sha256": "a3f6893f82fb2cfd0a598952638f549ffa6f0b473348d9f04cfeb129284de08a"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d7-after-open-2s.png",
+      "bytes": 1423098,
+      "sha256": "7caa8ed34e2ea0204b69a63bc23c71370b76a25c210958c15307083c273c4a40"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/d8-after-dismiss.png",
+      "bytes": 188386,
+      "sha256": "36ee9eede701454bcb456a067ccaa08769a9a9487a2c1f67c1d8796545d84b04"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/import-log-r33-diag-after.txt",
+      "bytes": 1515215,
+      "sha256": "8f3494f333a3a0652906953a1a0e3f2541c982fd509e6ce040022c51b6c340e2"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/import-log-r33-diag-tail.txt",
+      "bytes": 230,
+      "sha256": "7161598bb0fb42914a6a364dc6fc963e682fd2557cb1ac3c5d5c6a6e302f734c"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/import-log-r33-diag.txt",
+      "bytes": 1515127,
+      "sha256": "906177eae4c97db009869be1792e6b959fef5112244246f8aacd2aa5fc8d0746"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/install-r33-diag.log",
+      "bytes": 2954,
+      "sha256": "c34516c7f7c234bfb601b61bd6768f205c9d820c4a0c4bae49be823e34891d9b"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/ipa/fast-ipa-33.zip",
+      "bytes": 6894923,
+      "sha256": "931999e0940f2dad1e0cee18a7109c9a46d028de278c6253e59feec5e6e74300"
+    },
+    {
+      "path": "evidence/v3-M8-19/diag/ipa/ipa-audit.json",
+      "bytes": 2566,
+      "sha256": "46483937a9822e5df60cb421461b90d989a5482bd6180fd7aed7bafe11b37569"
+    },
+    {
+      "path": "evidence/v3-M8-19/ipa/audit-fast-ipa-32.json",
+      "bytes": 2566,
+      "sha256": "25fbfd9de209b34f0143f853d38d12a6be1009b25d5a0a1bbe8711514498b433"
+    },
+    {
+      "path": "evidence/v3-M8-19/judge/judge-request-evidence.md",
+      "bytes": 4429,
+      "sha256": "d361a788cecfad2ad393f44dcc6a78b7cbfe64865bd28e8f70c19615b63613b5"
+    },
+    {
+      "path": "evidence/v3-M8-19/judge/judge-request-functional.md",
+      "bytes": 4240,
+      "sha256": "505094a0b91cf364769ffecf3013e6e4cac0aff24136d3312c2a8300bc88519a"
+    },
+    {
+      "path": "evidence/v3-M8-19/local/g36-after-testfix.log",
+      "bytes": 120,
+      "sha256": "8a491f7ac648db52e4ea8c72b123edb6703774d9241c5a9f02ac0ff381cf8a1f"
+    },
+    {
+      "path": "evidence/v3-M8-19/local/gates.log",
+      "bytes": 4461,
+      "sha256": "656649694fa2882412a9c7156f1ade142632547b98d8a797208415a00813d4d8"
+    },
+    {
+      "path": "evidence/v3-M8-19/local/kb-check.log",
+      "bytes": 85,
+      "sha256": "57148f076d9bd8f11a9c0884e2ad8e78443531d4724bfbf0a1cfb5893cec5b19"
+    },
+    {
+      "path": "evidence/v3-M8-19/README.md",
+      "bytes": 10969,
+      "sha256": "758b542639ee56e3552d4a6175216e312d37ae9681ed941b96fa08022dbc982d"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/__pycache__/build_manifest.cpython-314.pyc",
+      "bytes": 23925,
+      "sha256": "82a578e6654b6267d93fd1a92ea7e44290aa7ee488383ddb4ba01ea81072911f"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/__pycache__/publish_github_release.cpython-314.pyc",
+      "bytes": 10252,
+      "sha256": "e1da6faf0e4da202533244742b12f298a11473abe5843b4386958cd3af1a9f57"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/__pycache__/send_lark_record.cpython-314.pyc",
+      "bytes": 5736,
+      "sha256": "684aa3e6f7a85d9c2b0a55337723be0fbec288d60cfb286ca148b635e841266a"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/build_manifest.py",
+      "bytes": 20835,
+      "sha256": "c1647eb952a12b4a6d47eca8bbf7c145be78a7b6cb4e31f38b016f8b764a5810"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/fetch_ci.py",
+      "bytes": 3156,
+      "sha256": "b019410f8896c4f4225f3bc84341debb6f8f6e83084c4d916ed58ba4be16b522"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/publish_github_release.py",
+      "bytes": 6559,
+      "sha256": "bf735d5f381e1a7338eebf42c52d65de3c6e0cdb6e3aa721668cd4d1a8910124"
+    },
+    {
+      "path": "evidence/v3-M8-19/scripts/send_lark_record.py",
+      "bytes": 3297,
+      "sha256": "84491bb1c7d13055222b66f9fed0664ad7af594c3b6049e855332158159a35a2"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-19+M8-20-final",
+  "verdict": "FAIL",
+  "must_fix": [
+    "evidence/v3-M8-20/manifest.json 的 criteria[id=R3-regression].evidence 指向 evidence/v3-M8-20/ci/ui-targeted-63-run.json，但该文件不存在（#63 的 run/jobs/日志实际归档在 evidence/v3-M8-19/ci/）。请改为 evidence/v3-M8-19/ci/ui-targeted-63-run.json；该 run 为 success（Executed 4 tests, with 0 failures）。",
+    "同一错误来自 evidence/v3-M8-20/scripts/build_manifest.py:198：R3 用 EV 而不是 EV19 拼 #63 路径。必须同步改为 EV19，否则重建 manifest（收尾加入 verdict/delivery 时）会再次写入不存在的路径。"
+  ],
+  "checked": [
+    "manifest 指纹：files[] 132/132 条全部存在，sha256 与 bytes 逐条一致；evidence/v3-M8-20 实际 134 个文件，仅 ipa/*.ipa 与 manifest.json 未入 files（符合约定）；无重复项、无缺失项；criteria 13/13 ok=true。",
+    "manifest 引用：除 criteria[id=R3-regression] 的 evidence/v3-M8-20/ci/ui-targeted-63-run.json 外，criteria/ipa/docs 引用的其余 81 条路径均存在；该错误路径为唯一缺失项。",
+    "verify-fast #68（run 52329191330，head 6f58b89c）run conclusion=success，gates/logic/adapters 三 job 均 success；日志含「全绿：33 道闸 + 33 场考试，共 66 项」（81.8s）、Executed 1823 tests, with 0 failures、执行 39 条适配器测试、pbxproj 140 对象/3 target、旧线冻结自检、A-1 演练通过；logs-52329191330/ 归档完整。",
+    "ui-targeted #64（run 52329198664，head 6f58b89c）run conclusion=failure；日志实测 Executed 15 tests, with 2 failures，13 条 passed；仅 testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent（键盘遮挡下等结果行）与 testSearchKeepsHeaderBannerAndActionBarLikeFavorites（AX kAXScrollToVisible 超时）失败；logs-52329198664/ 存在。",
+    "ui-targeted #65（run 52339393696，head cab98faf）run conclusion=failure 但 ui job conclusion=cancelled，runner 为空，日志无 UI 测试执行；#66（run 52342298929，head cab98faf）run conclusion=cancelled，全类重跑启动后取消；两者均未写成绿。",
+    "ui-targeted #67（run 52342436304，head cab98faf 测试-only）success：Executed 2 tests, with 0 failures + ** TEST SUCCEEDED **，仅 testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent 与 testSearchKeepsHeaderBannerAndActionBarLikeFavorites 两方法；与 #64 的 13 条通过合计 DownloadsUITests 15/15；logs-52342436304/ 存在。",
+    "ui-targeted #63（run 52322098722，head 1637fe5c，FavoritesUITests）success：Executed 4 tests, with 0 failures + TEST SUCCEEDED，含 testFavoritesHeaderKeepsPageIdentifierWhenCollapsed；evidence/v3-M8-19/ci/ui-targeted-63-run.json 与 logs-52322098722/ 存在。",
+    "fast-ipa #36（run 52329205376，head 6f58b89c）success；日志含版本 v2.5.20 (build 23)、** BUILD SUCCEEDED **、artifact JZ-Music-v3-fast-ipa 上传、audit_ipa_v3 16/16 通过；fast-ipa-36-run/jobs/artifacts JSON 与 logs-52329205376/ 完整。",
+    "IPA 独立核对：实际 6,960,575 B / sha256 7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df；zipfile 22 条目、testzip=None；主二进制 Payload/JZMusicHelper.app/JZMusicHelper 23,070,256 B / sha256 a27e33a782304158408fb982087ae44ae67e69f507611db180481bc753ae88e2；Info.plist 2.5.20/23、bundle id com.jz.musichelper；audit-fast-ipa-36.json ok=true、16/16、issues=[]；均与 manifest/README 一致。",
+    "真机 r36：install-r36-sign.log 有 2026-12-28 23:54:28 Installation succeed + launched com.jz.musichelper；14 张 PNG 均用 PIL 解码成功（1179x2556），mtime 23:54:52–00:01:49，均晚于安装及 23:45:09 的产品提交；r36-t60-downloads-search-contact.jpg 1614x1172 可解码；mp4 用 cv2 实读 387 帧（390 容器帧）。",
+    "真机截图核对：r36-01/02 展开态点搜索键盘弹出但大标题/我的下载头图卡含向下箭头图标/播放全部·随机·定位/搜索框保留；r36-03/04b 输入 a 后头部仍在、收键盘后列表过滤；r36-05/06 中间态点搜索头部保持；r36-07/08 紧凑摘要条/小图标/按钮行/搜索框在键盘弹出时仍在；r36-09 回顶恢复；r36-10/11 收藏页对照；r36-13 搜索清空后 680 首/45 小时 31 分/25 GB 完好。",
+    "上一轮证据裁判 5 项 must_fix：① judge-request-evidence.md 已改成 #65 cancelled/#66 cancelled/#67 2 方法 2/0，且 #65/#66 的 run JSON 与日志已归档；② v3-M8-19-plan T57 已改 #64 13/15+#67 2/0+#63 4/0，T55c 已写老板 21:30 选 B；③ HANDOFF 的 #65 旧成功叙述已改为真实链；④ 清理口径在 CHANGELOG v2.5.19、需求 §6、KB-0012、M8-19 README、M8-20 plan 统一为「已执行删除、清理输出未留档」；⑤ README 最新验证证据已指向 evidence/v3-M8-20。",
+    "文档/计划/展示一致性：README、QUICKSTART、RELEASE、FAQ、docs/README、ARCHITECTURE、images README、ios-v3 README、CHANGELOG 顶部、两轮 plan、HANDOFF、M8-19/M8-20 README 的 2.5.20 (23)、r36 IPA/大小/SHA、产品提交 6f58b89c、verify #68、UI #64/#67/#63、fast-ipa #36、audit 16/16、Core 1,823、UI 66 条（13 类）、33+33 闸/考试、KB 35 张一致；未把 iPad/M9 写成已支持，Android/Windows 未发布；README 的 21 条本地链接、所列 14 个文档的 50 条本地链接均 0 坏链；docs/images/v3 6 张 PNG 均可解码。",
+    "KB：实跑 python tools/dev/kb.py check 通过 35 张；M8-20 当前轮更新既有卡 KB-0034/KB-0035/KB-0012（无新增卡），产品轮/交付收尾的 KB 判定已在 README/plan/HANDOFF 写明，未沉默跳过。",
+    "Git/提交链：HEAD cab98faf（fix/m811，测试-only），产品提交 6f58b89c；6f58b89c..cab98faf 仅改 ios-v3/UITests/DownloadsUITests.swift；e9faaa70..6f58b89c 的 ios-v3 产品改动为 Version.xcconfig、DownloadHeader.swift、DownloadsScreen.swift、FavoritesScreen.swift 及 3 个 UITests；manifest 的 head_at_build=cab98faf 与 product_commit=6f58b89c 区分正确。"
+  ],
+  "notes": [
+    "核心哈希/CI/IPA/真机/文档证据与上一轮 5 项 must_fix 均已核实；本轮 FAIL 仅由 R3 的失效证据路径及其 manifest 生成器硬编码导致，修正并重建 manifest 后可复核。",
+    "manifest.judge_functional.notes 仍有一条非阻断观察，称 judge-request-evidence 还写「#65 run 52342298929 15/0 success」；当前请求文件已修正并已按新文本纳入 manifest，属 functional 裁判审查旧请求文本留下的历史观察。建议收尾时在 manifest/evidence README 加注说明或重跑功能裁判，避免与现请求文件自相矛盾；本条不改变核心证据。",
+    "HANDOFF 当前仍写 manifest「117 files / 13 criteria」且双裁判 round2 进行中（实际已 132 files，功能裁判 verdict 已在 manifest）；按裁判时正常收尾状态处理，最终 PASS 后重建 manifest 时应同步更新 HANDOFF 的文件数与状态。",
+    "delivery.lark 与 delivery.github_release 仍为 null，delivery/ 只有 lark-note.txt 与 release-notes.md；README 的 releases/tag/v2.5.20 链接需 Release 创建后才可解析。按请求这是裁判 PASS 后执行的计划交付，不作为单独 FAIL 项，但交付后必须复核并回填 manifest。",
+    "#65 的 run JSON aggregate conclusion 为 failure（job conclusion=cancelled，无 UI 日志）；文档写「#65 cancelled」仅指 job 级取消，并未把它写成通过。#66 为 run 级 cancelled；#67 才是该两方法的成功重跑。",
+    "请求第 10 行写「最终 HEAD 6f58b89c」，实际本地分支 HEAD 是测试-only cab98faf；manifest 已正确区分 head_at_build 与 product_commit，最终交付说明宜统一为「最终产品提交」以免歧义。"
+  ]
+}

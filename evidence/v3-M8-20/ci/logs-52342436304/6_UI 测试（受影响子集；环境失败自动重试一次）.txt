@@ -1,0 +1,24 @@
+﻿2026-12-28T17:20:01.7260480Z ##[group]Run set -euo pipefail
+2026-12-28T17:20:01.7261900Z [36;1mset -euo pipefail[0m
+2026-12-28T17:20:01.7264640Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T17:20:01.8601120Z shell: /bin/bash -e {0}
+2026-12-28T17:20:01.8602670Z env:
+2026-12-28T17:20:01.8607760Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T17:20:01.8615020Z   UI_CLASSES: DownloadsUITests/testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent DownloadsUITests/testSearchKeepsHeaderBannerAndActionBarLikeFavorites
+2026-12-28T17:20:01.8619590Z   MIN_TESTS: 2
+2026-12-28T17:20:01.8620940Z ##[endgroup]
+2026-12-28T17:20:02.0221770Z ▸ UI 目标：DownloadsUITests/testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent DownloadsUITests/testSearchKeepsHeaderBannerAndActionBarLikeFavorites（min_tests=2，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T17:20:02.1228250Z ▸ 第 1 次运行
+2026-12-28T17:22:10.4144580Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+2026-12-28T17:25:32.3322440Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' passed (202.269 seconds).
+2026-12-28T17:25:32.4535800Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites]' started.
+2026-12-28T17:27:24.5082330Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchKeepsHeaderBannerAndActionBarLikeFavorites]' passed (112.140 seconds).
+2026-12-28T17:27:24.6646900Z Test Suite 'DownloadsUITests' passed at 2026-12-28 17:27:24.466.
+2026-12-28T17:27:24.8638070Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 314.408 (314.413) seconds
+2026-12-28T17:27:25.0191800Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-28 17:27:24.468.
+2026-12-28T17:27:25.1883520Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 314.408 (314.416) seconds
+2026-12-28T17:27:25.1980210Z Test Suite 'Selected tests' passed at 2026-12-28 17:27:24.469.
+2026-12-28T17:27:25.3172830Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 314.408 (314.420) seconds
+2026-12-28T17:27:27.7088700Z ** TEST SUCCEEDED **
+2026-12-28T17:27:29.0915630Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-28T17:27:29.1850700Z ✔ UI 测试通过（DownloadsUITests/testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent DownloadsUITests/testSearchKeepsHeaderBannerAndActionBarLikeFavorites）

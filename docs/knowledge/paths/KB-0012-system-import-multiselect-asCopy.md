@@ -80,8 +80,8 @@
   - 根因再确认：`asCopy:true` 要等系统把 690 个文件复制（clone）进 `tmp/<bundle>-Inbox` 才回调；复制发生在系统选择器界面内、无进度回调，App 既拿不到「已点打开」信号也无法提前关闭它/显示 App 进度。**不是导入引擎/去重卡住**（回调前 `import.picked` 一条都没有）。
 - **老板要求先真机验证「唯一可能让外部文件也秒回」的路径：把选择器改成 asCopy:false（就地打开）**。
   - diag 分支 `diag/asCopy-inplace`（commit `5f535d15`，2.5.20 / 23，只改 `DocumentPickerLive.asCopy=false` + 版本；fast-ipa #33 success，r33 IPA 已装；**未合并**）。
-  - 测试源：把用户库内已有的一首 3.6MB mp3（周杰伦 - 那天下雨了，同库已有 → 预期重复）复制到**另一个 App**（蛋蛋不语 `com.danbo.dbxq2` Documents `jz-probe-song.mp3`，经 HouseArrest 写入，Files 里在「我的 iPhone/蛋蛋不语」可见）；验证后已删除。
-  - 对照（r32 / 2.5.19，asCopy:true）：系统选择器 → 我的 iPhone → 蛋蛋不语 → 选 `jz-probe-song` → 打开 → **同一秒** `picker.callback 1` → `acquire.ok` → 结果「跳过重复 1 首」；`Downloads.json` records 仍 680。运行 `import.log`：`12:21:42Z presented`（点选择文件）→ `12:24:37Z callback 1`（期间是人工在 Files 里导航 3 分钟，不是等待）。
+  - 测试源：把用户库内已有的一首 3.6MB mp3（周杰伦 - 那天下雨了，同库已有 → 预期重复）复制到**另一个 App**（蛋蛋不语 `com.danbo.dbxq2` Documents `jz-probe-song.mp3`，经 HouseArrest 写入，Files 里在「我的 iPhone/蛋蛋不语」可见）；验证后已执行删除（清理输出未在证据包留档）。
+  - 对照（r32 / 2.5.19，asCopy:true）：系统选择器 → 我的 iPhone → 蛋蛋不语 → 选 `jz-probe-song` → 打开 → `picker.callback 1` → `acquire.ok` → 结果「跳过重复 1 首」；`Downloads.json` records 仍 680。运行 `import.log`：`12:21:42Z presented`（点选择文件）→ `12:24:37Z callback 1`（期间是人工在 Files 里导航 3 分钟，不是等待；点击“打开”的时刻未留档，不能称“同秒”）。
   - **diag（r33，asCopy:false）**：`13:09:07Z picker.presented types=audio,item asCopy=false multiple=true` → 选择 `jz-probe-song` → 点「打开」（本地 21:10:50 ≈ 13:10:50Z）后 **46 秒仍无 `picker.callback`**，选择器停在原地（截图 `d6-after-open-04.png`/`d7-after-open-2s.png` 仍是蛋蛋不语选中态）→ 下滑取消 `13:11:36Z picker.dismissed` + `picker.outcome cancelled`；导入页显示「已取消选择，未导入任何文件。」（`d8-after-dismiss.png`）。**外部文件也完全不回调**。
   - 结论：**asCopy:false 在本机 iOS 27.2.1 上无论 App 内还是 App 外文件都不回调，不能作为“选择文件秒回”的路径**（2026-12-23 的 App 内结论扩展到外部文件）。产品分支未改选择器参数；验证包已卸载回 r32。
 - **当前可选方向（等待老板拍板，未落码）**：
@@ -94,5 +94,5 @@
 
 - 老板追问 LocalSend 流程（安卓下载 → LocalSend 传 iPhone → 从 LocalSend 文件夹导入）：A 只加速 App 自己 `JZ音乐` 文件夹，对 LocalSend 文件夹无用，也不该要求用户先把歌复制进 `JZ音乐` 文件夹；询问是否还有其它方案（Files「共享/用 JZ音乐 打开」原地打开需另验证、内置局域网接收是更大的新模块）。
 - **老板最终选 B：保持现状（系统选择器单入口不变，A 不落码，不再改导入）**。因此：不实现 App 内直导、不改 `DocumentPickerLive`/`ImportSheet`/`LocalLibraryModel`；asCopy:true 的 4–10 秒等待（690 首场景）按已接受现状保留；日常少量 LocalSend 文件基本同秒/短等待。
-- 同轮：老板授权删除手机上的下载备份 `Documents/Download_backup`（已导入过，释放空间）→ 删除前核对：`Data/Downloads.json` 680 条记录全部 `localPath=Download/Music/…` 且与 `Download/Music` 680 个文件一一对应（NFC 归一后集合相等）；`Download_backup` 690 个文件 27,376,735,176 B（25.50 GiB）。删除后：`Download_backup` 不存在、`Download/Music` 680、records 680、`Download` 仍 Music/Cover/Lyrics（证据 `evidence/v3-M8-19/device/delete-backup.log`、`Downloads-after-delete.json`）。
+- 同轮：老板授权删除手机上的下载备份 `Documents/Download_backup`（已导入过，释放空间）→ 删除前核对（`evidence/v3-M8-19/device/delete-backup.log`）：`Data/Downloads.json` 680 条记录全部 `localPath=Download/Music/…` 且与 `Download/Music` 680 个文件对应；**备份原始文件数/大小未在证据包留档**（不引用未证数字）。删除后：`Download_backup` 不存在、`Download/Music` 680、records 680、`Download` 仍 Music/Cover/Lyrics（证据 `evidence/v3-M8-19/device/delete-backup.log`、`Downloads-after-delete.json`）。
 - 检索提示：「备份删了吗 / 导入要不要做 A / LocalSend 导入 / asCopy:false」→ 老板已选 B 保持现状；`Download_backup` 已从手机删除（PC 侧如有副本另算）；不要再提 A 落码或 asCopy:false。

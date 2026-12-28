@@ -1,0 +1,30 @@
+{
+  "role": "functional",
+  "round": "v3-M8-19",
+  "verdict": "FAIL",
+  "must_fix": [
+    "R5：收藏页滚到紧凑态（collapse=1）后 `screen.favorites` 不存在。`FavoritesScreen.swift:239` 用 `if headerCollapse < 1` 移除唯一挂 `screen.favorites` 的大标题（`:267`），紧凑层只暴露 `favorites.banner.title`/`favorites.count`（`:414-425`）；r32-favorites-compact.png 也显示大标题已消失。同轮下载页（`DownloadHeader.swift:160-162`）与榜单/详情页（`DiscoverListControls.swift:68-69/85-86`、`PlaylistDetailHero.swift:90-91/121-122`）都用「激活层正式 id、另一层 `.expanded`/`.compact`」保持页面标识；收藏页漏了同款处理，违反 R5。请修复并加闸/断言：滚过 240pt 后 `screen.favorites` 仍唯一存在（非激活层带后缀），并复验空库/无匹配态；现有 G36 T54 锚点与 UI #60/#62 都没有覆盖这条路径。",
+    "R7 证据缺口：全包没有「外部测试文件已删、jz-* 残留 0」的归档记录，也没有 `Download_backup` 删除前 690 文件/25.50 GiB 的测量（`device/delete-backup.log` 只记了 present→absent、Music/records 680）；无法独立确认清理与备份规模。请补清理输出/目录清单和删除前的文件数、字节数，或把相关数字与「已删/残留 0」改成证据支持的表述（证据裁判同项）。"
+  ],
+  "criteria": {
+    "R1": "PASS",
+    "R2": "PASS",
+    "R3": "PASS",
+    "R4": "PASS",
+    "R5": "FAIL",
+    "R6": "PASS",
+    "R7": "未验"
+  },
+  "notes": [
+    "T54 单源实现核对：`HeaderScrollCollapse.swift:12-21` 状态只调用既有 `DownloadHeaderScrollPolicy.progress`（240pt+ease-out），`:24-39` 唯一观察器，`:47-108` 共享文字块；酷我/网易热歌、最新单曲、B 站、酷我/网易歌单、歌手、已导入歌单、收藏、下载全部走同一状态/观察器，未发现第二套策略、阈值定时器或 withAnimation。G36 T54 锚点（`g36_m8_10_contracts.py:768-829`）与红例（`g36_m8_10_contracts_test.py:1447-1488`，实为 14 条 R15/T54 case；文档多写 13 条）齐备；verify-fast #64（`logs-52296952314`）gates 66/66、logic 1823/0、adapters 39/0。",
+    "R1 真机核对：r32-chart-expanded → r32-chart-mid40（标题仍在、列表已上移）→ r32-chart-compact（紧凑单行、操作行/搜索框可用）→ r32-chart-restored；r32-bili-expanded/compact 显示只缩标题、热歌/二创 tabs、期数 pill、播放全部/随机/定位、搜索框不变。UI #62（`logs-52314798763`）`testChartHeaderCollapsesWithScroll` 通过：80pt 慢拖搜索框上移>5pt、继续滚动>10pt、滚回顶恢复。",
+    "R2/R3 真机核对：r32-playlist-expanded/compact（112→28、名称/meta 两态、操作行/搜索框不变）；r32-favorites/r32-favorites-compact（大标题随滚动压缩淡出、96→28 心形、紧凑单行、按钮行/搜索框不变）；下载回归 r32-downloads-expanded/compact。网易歌单共用 `PlaylistDetailHero`；歌手页/已导入歌单/最新单曲未拍真机，但复用同一共享文字块/策略/状态且各有 G36 锚点，接受为 residual（仍建议下一轮真机目视一眼）。逐帧未对每页量测，同样接受（沿用下载页既有 240pt/ease-out 逐帧口径 + 中间态断言）；iOS 17 无 `onScrollGeometryChange` 保持展开，与下载页既有口径一致（需求 §3 已收）。",
+    "R4：`DownloadsScreen`（`DownloadHeaderContainer:441-451`）、`DiscoverListScaffold`（`CollapsingHero:382-388`）、`FavoritesScreen`（`FavoritesHeaderContainer:233-242`）body 均不读 collapse，只由头部子视图读取。产品树自 e9faaa70 后未改（`git diff e9faaa70..6f5a9552 -- ios-v3` 仅 UITests 10+/4-）；`734a7128` 只改 `DiscoverUITests` 40→80pt，`6f5a9552` 只改 UITests/`run_ui_tests.sh`/`ui_plan.py`/workflow，无产品码。",
+    "R5 反例（详见 must_fix）：收藏页唯一 `screen.favorites` 只在会随 collapse=1 被移除的大标题上；下载页同位置用两态标识保证 `screen.downloads` 始终唯一（`DownloadHeader.swift:126-162`），收藏页没有同款处理。真机紧凑截图里大标题确实已消失，所以该路径是可达的；这不是 UI 测试能发现的问题（FavoritesUITests 只在顶部查标识，G36 也未锚定）。",
+    "R5 其余标识：`screen.chart`/`screen.neteaseChart`/`screen.biliChart`/`screen.newSongs`/`screen.playlist`/`screen.neteasePlaylist`/`screen.artist`/`screen.myPlaylistDetail` 均由两态层在激活态暴露正式 id；`favorites.banner.title`/`favorites.count` 在展开/紧凑两态同样切换，符合 R5。",
+    "T55 核对（可信）：r33 diag 日志真实（`diag/import-log-r33-diag-tail.txt`：13:09:07Z presented asCopy=false → 13:11:36Z dismissed/cancelled，无 callback；`d6-tap-open-times.txt` 21:10:50.6，d6(21:10:56)/d7(21:11:04) 仍停在选择器，d8 显示「已取消选择，未导入任何文件」）；r32 基线 12:24:37Z callback 1、dup=1、records 680；diag `5f535d15` 未合入 head；产品 `DocumentPickerLive.swift:43` 仍 `asCopy:true`；r32 于 21:13:00 装回（`reinstall-r32-after-diag.log`）。老板选 B 记录在需求 §6 / plan / HANDOFF。",
+    "T55 口径瑕疵（与证据裁判重复，仅记录）：基线「打开→同一秒 picker.callback 1」无点击时刻可证——`device/import-baseline-asCopyTrue/import-log-tail.txt` 只有 presented 12:21:42Z → callback 12:24:37Z（175s，含选文件时间），`step11_selected.png` 20:24:18 → callback 20:24:37 只能证 ≤19s。建议补 tap 时间戳或改成日志可证的表述；不影响 asCopy:false 失败、已如实停下的结论。",
+    "测试-only 修复依据核对：标题块展开=title2(22pt)+footnote(13pt)+间距，约比 compactHeight=26 高 20pt，原阈值 20pt 卡在实测上限，#61（`logs-52305338372`）line 147 的失败可用此解释；改 10pt 后 #62 通过，真机 compact 截图又在。artist 用例是等数据（先等歌手墙 + 结果超时 12→20s），属测试同步，不是产品慢加载缺陷。未发现用降低阈值掩盖产品不收缩。",
+    "其它观察：r32-bili-compact 紧凑单行出现「Bilibili全站音乐榜 · 共 20 首 · Bilibili全站音乐榜」重复（Bili 的 meta 已含标题），属观感小瑕疵；`evidence/v3-M8-19/README.md` 仍残留「重跑结果待回填」「等待 A/B 拍板」旧文（证据裁判已列）；`Downloads-after-delete.json` payload 680 条与 delete-backup.log 一致。"
+  ]
+}

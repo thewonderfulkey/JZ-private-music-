@@ -1,0 +1,24 @@
+﻿2026-12-28T14:42:23.2951750Z ##[group]Run set -euo pipefail
+2026-12-28T14:42:23.2953390Z [36;1mset -euo pipefail[0m
+2026-12-28T14:42:23.2960800Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T14:42:23.3610710Z shell: /bin/bash -e {0}
+2026-12-28T14:42:23.3611850Z env:
+2026-12-28T14:42:23.3612500Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T14:42:23.3614050Z   UI_CLASSES: DiscoverUITests/testChartHeaderCollapsesWithScroll DiscoverUITests/testArtistDirectoryFuzzySearchByAlias
+2026-12-28T14:42:23.3615700Z   MIN_TESTS: 2
+2026-12-28T14:42:23.3616670Z ##[endgroup]
+2026-12-28T14:42:23.6995700Z ▸ UI 目标：DiscoverUITests/testChartHeaderCollapsesWithScroll DiscoverUITests/testArtistDirectoryFuzzySearchByAlias（min_tests=2，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T14:42:23.7005130Z ▸ 第 1 次运行
+2026-12-28T14:43:54.0334920Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' started.
+2026-12-28T14:45:25.5022250Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testArtistDirectoryFuzzySearchByAlias]' passed (91.524 seconds).
+2026-12-28T14:45:27.2243440Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll]' started.
+2026-12-28T14:47:29.1340590Z Test Case '-[JZMusicHelperUITests.DiscoverUITests testChartHeaderCollapsesWithScroll]' passed (123.652 seconds).
+2026-12-28T14:47:29.7334840Z Test Suite 'DiscoverUITests' passed at 2026-12-28 14:47:29.077.
+2026-12-28T14:47:29.8830300Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 215.176 (215.179) seconds
+2026-12-28T14:47:30.0101300Z Test Suite 'JZMusicHelperUITests.xctest' passed at 2026-12-28 14:47:29.079.
+2026-12-28T14:47:30.2829070Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 215.176 (215.181) seconds
+2026-12-28T14:47:30.3321990Z Test Suite 'Selected tests' passed at 2026-12-28 14:47:29.080.
+2026-12-28T14:47:30.4998920Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 215.176 (215.184) seconds
+2026-12-28T14:47:33.3575600Z ** TEST SUCCEEDED **
+2026-12-28T14:47:33.8234800Z ▸ 第 1 次结果：pass（xcodebuild exit=0）
+2026-12-28T14:47:33.9252240Z ✔ UI 测试通过（DiscoverUITests/testChartHeaderCollapsesWithScroll DiscoverUITests/testArtistDirectoryFuzzySearchByAlias）

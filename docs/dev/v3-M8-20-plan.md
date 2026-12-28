@@ -25,11 +25,10 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 |
 |---|---|---|---|---|
-| T60 | 需求/根因/历史查重/口径：下载页搜索聚焦保留头图与操作行（对齐收藏页）；旧 M8-7 #6 折叠口径 SUPERSEDED；版本 2.5.20 (23) | 完成 | 需求、本计划、旧需求注记 | 老板原话 + 录屏 `12-28_233349_1125733595.mov.mov`；源码 `DownloadsScreen.swift:450` |
-| T61 | 代码 + 闸 + UI 用例：删 `if !focus.wrappedValue`；G36 T60 锚点+红例；`DownloadsUITests` 新用例；版本号 2.5.20/23 | 进行中 | DownloadsScreen.swift、DownloadHeader.swift(注释)、DownloadsUITests.swift、g36*.py、Version.xcconfig | 待本地 G36 考试 + 全量 gates；CI verify-fast / ui-targeted / fast-ipa |
-| T62 | 出包与验证：CI verify-fast（新 head）、ui-targeted DownloadsUITests（含新用例）、fast-ipa r36（audit 16/16）；真机安装 r36，验证展开/中间/紧凑三态点搜索头部保持、图标不消失、过滤正常（截图/录屏） | 未开始 | — | 新 CI run + `evidence/v3-M8-20/` |
-| T63 | 证据包 + 文档 + 双裁判：`evidence/v3-M8-20/`；README/QUICKSTART/RELEASE/CHANGELOG/plan/release-notes/lark-note 切 r36/2.5.20；归档 M8-19 round1 verdict 并更新 judge 请求；证据+功能双裁判 round2（含 M8-19 round1 全部 must_fix 闭合）；manifest | 未开始 | — | 见 evidence/v3-M8-20 与 v3-M8-19/judge |
-| T64 | 最终交付：commit docs/evidence → push main → GitHub Release `v2.5.20`（只 r36 IPA）→ 发飞书群 → 最终复核 | 未开始 | — | delivery/*.json + 终核 |
+| T60 | 需求/根因/历史查重/口径：下载页搜索聚焦保留头图与操作行（对齐收藏页）；旧 M8-7 #6 折叠口径 SUPERSEDED；版本 2.5.20 (23) | 完成 | 需求、本计划、旧需求注记 | 老板原话 + 录屏 `12-28_233349_1125733595.mov.mov`（30.77s）；源码 `DownloadsScreen.swift` `DownloadHeaderContainer` 旧条件 |
+| T61 | 出包与验证：删 `if !focus.wrappedValue`；G36 T60 锚点+2 红例；`DownloadsUITests` 新用例；版本 2.5.20/23；产品提交 `6f58b89c` + 测试-only `cab98faf`；verify #68 / ui #67（#64 失败 2 条→测试-only cab98faf→2 方法 2/0；其余 13 条 #64 已过；#65 cancelled/#66 改增量取消）/ fast-ipa #36；真机安装 r36 三态验证 | 完成 | DownloadsScreen.swift、DownloadHeader.swift、DownloadsUITests.swift、g36*.py、Version.xcconfig | 本地 gates 66/66（`evidence/v3-M8-20/local/gates-6f58b89c.log` 600.4s）；verify-fast #68 success（1823/0、66/66、39/0）；ui-targeted #64（head 6f58b89c）15 条中 13 通过 + 2 failures（旧过滤用例键盘遮挡、新用例 AX 超时）→ 测试-only cab98faf 只改这 2 条 → ui-targeted #67（2 方法）2/0 success（合计 DownloadsUITests 15/15；#65 cancelled、#66 改增量取消）；fast-ipa #36 success → r36（6,960,575 B，sha256 7daea03b…，main 23,070,256 B a27e33a7…，audit 16/16）；真机 r36（install-r36-sign.log 23:54:28）展开/中间/紧凑三态点搜索头部保留 + 输入过滤 + 回顶 + 收藏页对照（`device/r36-*.png`、录屏 mp4/联系表） |
+| T62 | 证据包 + 文档/KB + 双裁判：`evidence/v3-M8-20/`（manifest/README/judge）；README/QUICKSTART/RELEASE/FAQ/CHANGELOG/plan/HANDOFF 切 r36/2.5.20；M8-19 round1 must_fix 修正与判决归档；证据+功能裁判 round2（r36，含 M8-19 承接） | 进行中 | 证据/文档 | 已修 round1 证据 5 项（README §7、无证数字删除、KB 口径、T54 状态/红例 15、请求/文档与最终 CI 链一致）+ 功能 R5=1637fe5c；R7 以「已执行删除、清理输出未留档」统一口径关闭（不声称有清理输出记录）；KB-0034/0035/0012 更新；裁判请求 `evidence/v3-M8-20/judge/judge-request-*.md`；manifest builder `evidence/v3-M8-20/scripts/build_manifest.py` |
+| T63 | 最终交付：commit docs/evidence → push main → GitHub Release `v2.5.20`（只 r36 IPA）→ 发飞书群 → 最终复核 → 终态 HANDOFF/manifest/台账 | 未开始 | — | `evidence/v3-M8-20/delivery/`（github-release.json、lark-send.json、lark-fetch-after-send.txt）；main/LS-remote、Release 资产仅 1 IPA、README 链接检查 |
 
 ## 3 验收判据
 
@@ -44,9 +43,13 @@
 
 ## 5 KB 判定
 
-- 待收尾填写（口径变更：下载页搜索聚焦不再折叠头图/操作行，推翻 M8-7 #6；根因=条件渲染整块头部导致布局跳变/图标消失 → 预计更新/新增 KB 卡）。
+- 开工查：KB-0034/KB-0035/KB-0012/KB-0026/KB-0031/KB-0008。
+- **KB 本轮：已更新既有卡 KB-0034（T60/M8-20 追加：搜索聚焦保留头部、旧 M8-7 #6 折叠口径 SUPERSEDED、根因=条件卸载整块头部导致布局跳变/图标消失、G36 R15/T60 锚点+2 红例+UI 用例）、KB-0035（追加 T60 注记，旧“搜索聚焦折叠”描述标历史）、KB-0012（删去未入库的备份规模/“同一秒”表述）；未新增卡**（同类口径变更并入既有卡）。`kb.py check` 35 张通过。
+- M8-19 产品轮已更新 KB-0035/KB-0012；交付 / 仓库展示 / 发布收尾阶段 KB 判定：**未新增**（纯文档/发布整理，复用既有卡）。
 
 ## 6 交付与仓库重写（承接 M8-19 plan §6，最终数字以 r36 为准）
 
 - 老板原话（M8-19）：① 把最新包发到飞书群；② 把最新重构版更新到 GitHub 仓库，内容全部重写、图文并茂展示重构架构与重要价值；③ 最新 Release 只发 IPA；先不管 Android/Windows，全部围绕最新 iOS 版本。
-- 最终包 **r36 = 2.5.20 (23)**（待 fast-ipa 产出后回填文件名/SHA/主二进制/run）；Release tag **`v2.5.20`**，只含 iOS 未签名 IPA；GitHub main fast-forward 到最终 docs/evidence 提交（含上一轮 README/docs/images/v3 重写 + 本轮修复）。
+- 最终包 **r36 = 2.5.20 (23)**：`evidence/v3-M8-20/ipa/JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa`（6,960,575 B，sha256 `7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df`，main binary 23,070,256 B `a27e33a7…`，audit 16/16，fast-ipa #36 / run 52329205376，产品提交 `6f58b89c`）。
+- Release tag **`v2.5.20`**，只含 iOS 未签名 IPA（1 个资产）；GitHub main fast-forward 到最终 docs/evidence 提交（含上一轮 README/docs/images/v3 重写 + 本轮修复）；仓库 About 更新；飞书群发 r36 并 `lark_fetch` 复核；r32/r35 未发群/未 Release。
+- 交付记录在 `evidence/v3-M8-20/delivery/`（`github-release.json`、`lark-send.json`、`lark-fetch-after-send.txt`、`release-notes.md`、`lark-note.txt`）。
