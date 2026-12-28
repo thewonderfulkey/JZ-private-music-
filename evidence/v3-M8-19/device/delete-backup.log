@@ -1,0 +1,8 @@
+[2026-12-28T21:29:35] before: Download_backup_present=True Download/Music=680
+[2026-12-28T21:29:35] rm Download_backup returned in 0.1s
+[2026-12-28T21:29:35] after: Download_backup_present=False
+[2026-12-28T21:29:35] Download_backup: AfcFileNotFoundError (absent/err) Opcode: READ_DIR failed with status: 8 for file: /Documents/Download_backup (AFC
+[2026-12-28T21:29:35] Download/Music: 680 entries
+[2026-12-28T21:29:35] records: 680
+[2026-12-28T21:29:35] localPath prefixes: {'Download/Music/': 680}
+[2026-12-28T21:29:35] Download dirs: ['Music', 'Cover', 'Lyrics']

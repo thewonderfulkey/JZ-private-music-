@@ -35,7 +35,7 @@
   - verify-fast **#64**（run `52296952314`）= **success**（gates + logic + adapters；logs `ci/logs-52296952314/`）。
   - fast-ipa **#32**（run `52292655187`）= **success** → r32 `JZ-Music-v2.5.19-e9faaa7-r32-ios-unsigned.ipa` 6,958,857 B，sha256 `6410dbf09d0f72a9c28bc378de21be875c470af16810bec5a5ae0cc25fe9801b`，main 23,068,096 B `78bfb7fbdf79ca843acaca6e65dc51e8bb03c8fb2e28db737e9a04897a564c05`，audit 16/16（`ipa/`、`ci/logs-52292655187/`）。
   - 历史失败：fast-ipa #31 / ui-targeted #59（head `78bd535d`）编译失败 `FavoritesScreen.swift:257 ambiguous use of 'font'` → 改为与下载页同形计算属性 `titleScale/titleOpacity` 修复（`e9faaa70`）；verify-fast #62（78bd535d）success，verify-fast #63 logic cancelled（macOS runner 排队，非代码）→ 重派 #64 success。
-  - ui-targeted **#60**（run `52292667128`，scope DiscoverUITests DownloadsUITests FavoritesUITests，head e9faaa70）：**本轮收尾时仍在运行**，结果见 `ci/ui60-*`（若收尾前完成）。未完成前不宣称 UI 回归全绿。
+  - ui-targeted **#60**（run `52292667128`，scope DiscoverUITests DownloadsUITests FavoritesUITests，head e9faaa70）= **32 tests / 1 failure**（日志 `ci/logs-52292667128/`、`ci/ui-targeted-60-*`）：Downloads 14/0、Favorites 3/0、Discover 15 条中仅新增 `testChartHeaderCollapsesWithScroll` 失败在 line 139（40pt 慢拖在模拟器位移不足，搜索框上移 <5pt；产品代码正常，真机 40pt 已见上移）。已把该用例首段慢拖 40→80pt（commit `734a7128`，只改 UITests，产品代码未动），并重派 ui-targeted（scope DiscoverUITests）与 verify-fast；重跑结果待回填（`ci/`）。
 
 ## 3 真机（r32 = 2.5.19 / 22，2026-12-28 20:42:10 安装成功，`device/install-r32-sign.log`）
 
@@ -67,8 +67,8 @@
 
 ## 6 未验 / 风险
 
-1. ui-targeted #60 收尾时未完成（DiscoverUITests 16 + DownloadsUITests 14 + FavoritesUITests 3；Intel runner 慢）。完成前 UI 回归只以真机截图 + 本地 G36 闸为准。建议：等 #60 结果；若红先按日志定位，不盲目出最终包。
+1. ui-targeted #60 = 32/1（只有新增 UI 用例首段拖动幅度在模拟器上不够），已改 80pt（`734a7128`）重跑 DiscoverUITests（16 条）与 verify-fast；重跑通过前不宣称 UI 全绿。其余 31 条既有用例（Downloads 14、Favorites 3、Discover 既有 14）全过。
 2. 歌手页/已导入歌单/最新单曲未拍真机（同代码路径 + 闸 + UI 套件）；建议后续真机顺手看一眼。
 3. iOS 17 无 `onScrollGeometryChange` 保持展开（与下载页既有口径一致）。
-4. 导入：asCopy:true 系统复制等待（外部批量/App 内 690 首）仍在；asCopy:false 本机完全不可用；A/B 待老板定，未落码。建议：只想解决 JZ 音乐文件夹 690 首就选 A；要外部也秒回目前没有已验证路径。
+4. 导入：老板已选保持现状 B（不改导入；A 不落码）；asCopy:true 系统复制等待（外部批量/App 内 690 首）仍在；asCopy:false 本机不可用。下载备份 `Download_backup` 已删除（25.50 GiB），正式库 680 首完好。
 5. 采集窗口/单帧截图只证明终态与中间态；逐帧顺滑度由 240pt/ease-out 唯一策略 + 同法 UI 断言 + 下载 tab 既有逐帧数据支撑；未对每个列表页做逐帧量测。

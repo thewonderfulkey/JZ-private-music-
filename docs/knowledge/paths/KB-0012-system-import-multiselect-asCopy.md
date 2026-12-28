@@ -89,3 +89,10 @@
   - B：保持系统选择器单入口现状，接受外部大批量/App 内 690 首的 4–10 秒复制等待。
   - 其它（未验证、不建议先做）：文件 App「用 JZ音乐 打开/共享」需要 `CFBundleDocumentTypes`+`onOpenURL`，且多选/安全作用域/是否复制都要另测；不要把 asCopy:false 再试成“可能会好”。
 - 检索提示：「导入全选还是卡在选取文件路径 / 能不能打开后瞬间关掉选择器 / asCopy:false 外部文件行不行 / 导入秒回」→ 先看本小节：**asCopy:false 外部/内部都不回调（r33 实测）**；`asCopy:true` 的复制等待发生在系统选择器回调之前，App 无法提前关/盖进度；只有 App 内文件夹直导（A）能绕过，或接受现状（B）。
+
+## 追加（2026-12-28 21:30 · 老板定：**保持现状 B**，不动导入）
+
+- 老板追问 LocalSend 流程（安卓下载 → LocalSend 传 iPhone → 从 LocalSend 文件夹导入）：A 只加速 App 自己 `JZ音乐` 文件夹，对 LocalSend 文件夹无用，也不该要求用户先把歌复制进 `JZ音乐` 文件夹；询问是否还有其它方案（Files「共享/用 JZ音乐 打开」原地打开需另验证、内置局域网接收是更大的新模块）。
+- **老板最终选 B：保持现状（系统选择器单入口不变，A 不落码，不再改导入）**。因此：不实现 App 内直导、不改 `DocumentPickerLive`/`ImportSheet`/`LocalLibraryModel`；asCopy:true 的 4–10 秒等待（690 首场景）按已接受现状保留；日常少量 LocalSend 文件基本同秒/短等待。
+- 同轮：老板授权删除手机上的下载备份 `Documents/Download_backup`（已导入过，释放空间）→ 删除前核对：`Data/Downloads.json` 680 条记录全部 `localPath=Download/Music/…` 且与 `Download/Music` 680 个文件一一对应（NFC 归一后集合相等）；`Download_backup` 690 个文件 27,376,735,176 B（25.50 GiB）。删除后：`Download_backup` 不存在、`Download/Music` 680、records 680、`Download` 仍 Music/Cover/Lyrics（证据 `evidence/v3-M8-19/device/delete-backup.log`、`Downloads-after-delete.json`）。
+- 检索提示：「备份删了吗 / 导入要不要做 A / LocalSend 导入 / asCopy:false」→ 老板已选 B 保持现状；`Download_backup` 已从手机删除（PC 侧如有副本另算）；不要再提 A 落码或 asCopy:false。
