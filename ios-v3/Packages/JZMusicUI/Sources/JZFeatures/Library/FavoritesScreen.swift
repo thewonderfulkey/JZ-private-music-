@@ -259,13 +259,22 @@ private struct FavoritesHeaderContainer: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .fixedSize(horizontal: true, vertical: true)
-            .scaleEffect(1 - headerCollapse, anchor: .bottomLeading)
-            .opacity(1 - CGFloat(DownloadHeaderScrollPolicy.smoothstep(Double(headerCollapse),
-                                                                     from: 0.7, to: 1.0)))
+            .scaleEffect(titleScale, anchor: .bottomLeading)
+            .opacity(titleOpacity)
             .frame(height: pageTitleHeight * (1 - headerCollapse), alignment: .bottomLeading)
             .clipped()
             .padding(.bottom, collapseSpacing(expanded: Spacing.s, compact: 0))
             .accessibilityIdentifier("screen.favorites")
+    }
+
+    /// 与布局压缩同比例缩放（缩放后高度 = 剩余布局高度），避免被裁切；到 1 时正好缩没。
+    private var titleScale: CGFloat {
+        1 - headerCollapse
+    }
+
+    /// 标题先随滚动缩小，末段（0.7→1）再淡出：观感是“越滑越小，小到一定程度才变没”。
+    private var titleOpacity: CGFloat {
+        1 - CGFloat(DownloadHeaderScrollPolicy.smoothstep(Double(headerCollapse), from: 0.7, to: 1.0))
     }
 
     private func collapseSpacing(expanded: CGFloat, compact: CGFloat) -> CGFloat {
