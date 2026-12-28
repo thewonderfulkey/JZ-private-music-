@@ -71,3 +71,21 @@
   - 文案唯一源仍是 `LocalImportCopy`（新增 `pickerWaitingText/Hint/pickerCancelledNotice`，`fileHint` 补充多文件复制等待提示）。
 - 闸：G36 R15/T53（`isPicking`/`pickerCancelled` 可观察、`if model.isPicking`、`else if model.pickerCancelled`、`totalFraction`、acquiring 首帧、禁 `progress.fraction`）；不新增 App 内入口。
 - 已知保留风险：系统整批复制阶段 App 无法显示逐文件进度（选择器界面盖在上面）；若用户取消后立刻重开仍有偶发不弹（等待态 + 5s 看门狗可见，不再像死按钮）。真机验证不选 690 首（避免污染 680 首库/备份）。
+
+## 追加（2026-12-28 晚 · T55：19:15 录屏再证 + **asCopy:false 外部文件也失败**（真机 r33 diag））
+
+- 录屏 `tools/notify/inbox/12-28_191532_1071060883.mov.mov`（67s，19:14 起）+ 设备 `诊断/import.log`：
+  - 第 1 次：`11:14:08Z picker.presented` → `11:14:18Z picker.callback 690`（10s；视频 t=14 已全选并显示「打开」，t=17 选择器开始下滑，t=18 导入页「正在取回 47/690」→ 从点打开到回调约 4s）；回调后 `import.acquire.start 690`（11:14:18）→ `acquire.done files=688 fail=2`（11:14:20）→ `import.done imported=0 dup=688 fail=2`（11:14:35）。
+  - 第 2 次：`11:14:36Z presented` → `11:14:46Z callback 690`（10s；t=44 仍停在选择器，t=46 下滑，t=47「正在取回 68/690」→ 从点打开到回调约 6s）。
+  - 根因再确认：`asCopy:true` 要等系统把 690 个文件复制（clone）进 `tmp/<bundle>-Inbox` 才回调；复制发生在系统选择器界面内、无进度回调，App 既拿不到「已点打开」信号也无法提前关闭它/显示 App 进度。**不是导入引擎/去重卡住**（回调前 `import.picked` 一条都没有）。
+- **老板要求先真机验证「唯一可能让外部文件也秒回」的路径：把选择器改成 asCopy:false（就地打开）**。
+  - diag 分支 `diag/asCopy-inplace`（commit `5f535d15`，2.5.20 / 23，只改 `DocumentPickerLive.asCopy=false` + 版本；fast-ipa #33 success，r33 IPA 已装；**未合并**）。
+  - 测试源：把用户库内已有的一首 3.6MB mp3（周杰伦 - 那天下雨了，同库已有 → 预期重复）复制到**另一个 App**（蛋蛋不语 `com.danbo.dbxq2` Documents `jz-probe-song.mp3`，经 HouseArrest 写入，Files 里在「我的 iPhone/蛋蛋不语」可见）；验证后已删除。
+  - 对照（r32 / 2.5.19，asCopy:true）：系统选择器 → 我的 iPhone → 蛋蛋不语 → 选 `jz-probe-song` → 打开 → **同一秒** `picker.callback 1` → `acquire.ok` → 结果「跳过重复 1 首」；`Downloads.json` records 仍 680。运行 `import.log`：`12:21:42Z presented`（点选择文件）→ `12:24:37Z callback 1`（期间是人工在 Files 里导航 3 分钟，不是等待）。
+  - **diag（r33，asCopy:false）**：`13:09:07Z picker.presented types=audio,item asCopy=false multiple=true` → 选择 `jz-probe-song` → 点「打开」（本地 21:10:50 ≈ 13:10:50Z）后 **46 秒仍无 `picker.callback`**，选择器停在原地（截图 `d6-after-open-04.png`/`d7-after-open-2s.png` 仍是蛋蛋不语选中态）→ 下滑取消 `13:11:36Z picker.dismissed` + `picker.outcome cancelled`；导入页显示「已取消选择，未导入任何文件。」（`d8-after-dismiss.png`）。**外部文件也完全不回调**。
+  - 结论：**asCopy:false 在本机 iOS 27.2.1 上无论 App 内还是 App 外文件都不回调，不能作为“选择文件秒回”的路径**（2026-12-23 的 App 内结论扩展到外部文件）。产品分支未改选择器参数；验证包已卸载回 r32。
+- **当前可选方向（等待老板拍板，未落码）**：
+  - A：导入页内保留「选择文件」（系统选择器，外部文件照旧，批量时等系统复制），另加 App 自己 `JZ音乐` 文件夹的直导入口（复用 T48 已验证的 Domain `appFolderAudioFiles`/`claimAppFolderFiles`，不复制、立即有进度；只解决 App 内文件如 `Download_backup` 690 首）。
+  - B：保持系统选择器单入口现状，接受外部大批量/App 内 690 首的 4–10 秒复制等待。
+  - 其它（未验证、不建议先做）：文件 App「用 JZ音乐 打开/共享」需要 `CFBundleDocumentTypes`+`onOpenURL`，且多选/安全作用域/是否复制都要另测；不要把 asCopy:false 再试成“可能会好”。
+- 检索提示：「导入全选还是卡在选取文件路径 / 能不能打开后瞬间关掉选择器 / asCopy:false 外部文件行不行 / 导入秒回」→ 先看本小节：**asCopy:false 外部/内部都不回调（r33 实测）**；`asCopy:true` 的复制等待发生在系统选择器回调之前，App 无法提前关/盖进度；只有 App 内文件夹直导（A）能绕过，或接受现状（B）。

@@ -1,0 +1,11 @@
+[2026-12-28T12:21:42Z] picker.inbox-cleanup removed=0
+[2026-12-28T12:21:42Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T12:24:37Z] picker.callback 1
+[2026-12-28T12:24:37Z] picker.outcome picked 1
+[2026-12-28T12:24:37Z] import.picked total=1 external=1
+[2026-12-28T12:24:37Z] import.acquire.start 1
+[2026-12-28T12:24:37Z] acquire.expanded inputs=1 files=1
+[2026-12-28T12:24:37Z] acquire.temp-cleanup jz-probe-song.mp3 ok
+[2026-12-28T12:24:37Z] acquire.ok jz-probe-song.mp3 3621385 -> EFFB126C-8698-4F4F-8595-8DEF372CF7D4-jz-probe-song.mp3
+[2026-12-28T12:24:37Z] import.acquire.done files=1 fail=0 missed=0 early=false
+[2026-12-28T12:24:37Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0

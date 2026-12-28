@@ -1,0 +1,24 @@
+[2026-12-28T11:13:12Z] picker.inbox-cleanup removed=0
+[2026-12-28T11:13:12Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T11:13:14Z] picker.dismissed
+[2026-12-28T11:13:14Z] picker.outcome cancelled
+[2026-12-28T11:13:15Z] picker.inbox-cleanup removed=0
+[2026-12-28T11:13:15Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T11:14:08Z] picker.inbox-cleanup removed=66
+[2026-12-28T11:14:08Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T11:14:18Z] picker.callback 690
+[2026-12-28T11:14:18Z] picker.outcome picked 690
+[2026-12-28T11:14:18Z] import.picked total=690 external=690
+[2026-12-28T11:14:18Z] import.acquire.start 690
+[2026-12-28T11:14:18Z] acquire.expanded inputs=690 files=690
+[2026-12-28T11:14:20Z] import.acquire.done files=688 fail=2 missed=0 early=false
+[2026-12-28T11:14:35Z] import.done imported=0 dup=688 fail=2 cancelled=false missed=0 overflow=0
+[2026-12-28T11:14:36Z] picker.inbox-cleanup removed=0
+[2026-12-28T11:14:36Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T11:14:46Z] picker.callback 690
+[2026-12-28T11:14:46Z] picker.outcome picked 690
+[2026-12-28T11:14:47Z] import.picked total=690 external=690
+[2026-12-28T11:14:47Z] import.acquire.start 690
+[2026-12-28T11:14:47Z] acquire.expanded inputs=690 files=690
+[2026-12-28T11:14:50Z] import.acquire.done files=688 fail=2 missed=0 early=false
+[2026-12-28T11:15:05Z] import.done imported=0 dup=688 fail=2 cancelled=false missed=0 overflow=0

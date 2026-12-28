@@ -54,6 +54,24 @@
 - 单测：`DownloadHeaderScrollPolicyTests.testProgressFollowsOffsetContinuouslyAndClamps` / `testCollapseDistanceIsLongerTravelThanT50` / `testEaseOutShapeIsMonotonicAndGentleAtEnd`。
 - UI：`DownloadsUITests.testHeaderCollapsesWhileScrollingAndKeepsControls`（40pt 慢滚中间态 + 滚到紧凑 + 回顶恢复）。
 
+## 追加（2026-12-28 晚 · T54：同一套头部收缩共享到发现榜单/详情与收藏页）
+
+- 老板：下载 tab 顶部图标丝滑变小「非常完美」，把这一套移植到其他合适歌曲列表（酷我热歌/网易热歌/B站榜等，自行找全）。
+- **共享化（单源，不另写一套）**：
+  - `JZFeatures/Discover/Shared/HeaderScrollCollapse.swift`：`HeaderScrollCollapseState`（@Observable，`private(set) var collapse` + `update(offset:)`，进度仍走 `DownloadHeaderScrollPolicy.progress`，240pt + ease-out）+ `HeaderScrollCollapseObserver`（iOS 18+ `onScrollGeometryChange`，偏移 = contentOffset.y + contentInsets.top）+ `HeaderCollapseTextBlock`（展开/紧凑两态；用 `onGeometryChange` 实测展开内容的自然高度，按 collapse 连续插值到紧凑高度；展开层缩小/淡出、紧凑层淡入；非激活层 `accessibilityHidden`）。
+  - `DownloadsScreen` 改只用共享状态/观察器（行为/布局不变）；旧名 `DownloadHeaderScrollState`/`DownloadsScrollCollapseObserver` 移除。
+- **覆盖列表**（都走同一 `DiscoverListScaffold`，`hero` 改为 `(CGFloat) -> Hero` builder，状态由骨架持有、`CollapsingHero` 是唯一读 `collapse` 的子视图；播放全部/随机/定位/搜索/计数固定）：
+  - 酷我热歌榜、网易热歌榜（`ChartSongsScreen`）与最新单曲：`DiscoverListTitleHeader` 标题块（展开两行 → 紧凑「标题 · 元信息」单行）；
+  - B 站榜（`BiliChartScreen`）：只收缩标题块；榜 tabs 与期数 pill 是控件，固定可点；
+  - 酷我歌单 / 网易歌单（`PlaylistDetailHero`）：封面 112→28、圆角 row→artwork，文字两态交叉淡变（紧凑「名称 · 元信息」）；
+  - 歌手页（`ArtistDetailHero`）：圆头像 88→28，紧凑「名称 · 元信息/别名」；
+  - 已导入歌单详情（`ImportedPlaylistHero`）：封面 96→28；
+  - 收藏页 `FavoritesScreen`：`FavoritesHeaderContainer` + `FavoritesBanner`，大标题按行高压缩淡出、心形头图 96→28、紧凑「我喜欢的音乐 · N 首 · 收藏即得」；胶囊按钮行/搜索框固定。
+  - **不移植**：发现首页（非歌曲列表页）、歌单广场/歌手大全（卡片网格）、搜索页（无头部 hero）、最近播放（单行头）。
+- **AX 唯一性（复用 T50 教训）**：标题/hero 的两套文字都带正式 id 的激活层切换（`collapse < 0.5` 展开层用正式 id、另一层 `.expanded`/`.compact` 后缀；`>= 0.5` 反过来），避免 `screen.chart` 等出现两个。
+- **防再犯**：G36 T54 锚点（共享文件/骨架/标题/3 个 hero/各 screen 传 collapse/收藏页容器；禁 `@State headerCollapse` 整页读、禁第二套状态/观察器）+ 11 条红绿考试；UI `DiscoverUITests.testChartHeaderCollapsesWithScroll`（40pt 慢滚标题仍在+搜索框上移；继续滚到紧凑仍存在、搜索框可点；回顶恢复）。
+- **检索提示**：「把下载页头部缩小抄到榜单/歌单/收藏」「DiscoverListScaffold 头部收缩」「Hero collapse」「收藏页标题缩小」→ 用 `HeaderScrollCollapseState/Observer` + `HeaderCollapseTextBlock` + `DownloadHeaderScrollPolicy`；不要新建第二套状态/策略，不要在骨架 body 读 collapse，不要加 withAnimation/定时器。
+
 ## 检索提示（下次遇到什么先看这张）
 
-- 「下载页头部缩小不丝滑 / 是不是没补帧 / 先滑一两下就缩没了 / 滚动收缩怎么调 / 每帧整页重算掉帧 / headerCollapse 改状态对象」→ 先看这张；改收缩前先看 `DownloadHeaderScrollPolicy` 与 `DownloadHeaderScrollState`/`DownloadHeaderContainer`，不要加 withAnimation/定时器，不要把状态读回整页 body。
+- 「下载页头部缩小不丝滑 / 是不是没补帧 / 先滑一两下就缩没了 / 滚动收缩怎么调 / 每帧整页重算掉帧 / headerCollapse 改状态对象 / 榜单头部收缩 / 收藏页头部收缩」→ 先看这张；改收缩前先看 `DownloadHeaderScrollPolicy`、`HeaderScrollCollapseState/Observer`、`HeaderCollapseTextBlock` 与各页面头部容器，不要加 withAnimation/定时器，不要把状态读回整页 body。

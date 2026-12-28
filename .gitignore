@@ -125,3 +125,6 @@ Download_backup/
 
 # CI 产物 ipa 的本地副本（真机装包用，别入库；证据只记 sha256）
 evidence/*/ipa/
+# M8-19 验证包（diag）与群录屏附件不入库（证据只记 sha256/时间线）
+evidence/v3-M8-19/diag/ipa/
+evidence/v3-M8-19/device/*.mov
