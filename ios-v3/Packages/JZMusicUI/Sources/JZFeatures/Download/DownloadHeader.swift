@@ -123,27 +123,33 @@ struct DownloadHeader: View {
         eased(from: 0.35, to: 0.85)
     }
 
+    /// 两套文字（展开两行 / 紧凑单行）同时渲染做交叉淡变；正式可见性标识只给按进度激活的那一套，
+    /// 另一套用带后缀的标识——否则 XCUITest/AX 会出现两个 `screen.downloads`（UI #56 实红）。
+    private var activeCopyIsCompact: Bool {
+        collapse >= 0.5
+    }
+
     private var expandedBlock: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            title(isCompact: false)
-            summaryLine
+            title(isCompact: false, exposesIdentifier: !activeCopyIsCompact)
+            summaryLine(exposesIdentifiers: !activeCopyIsCompact, variant: "expanded")
         }
     }
 
     private var compactLine: some View {
         HStack(spacing: Spacing.xs) {
-            title(isCompact: true)
+            title(isCompact: true, exposesIdentifier: activeCopyIsCompact)
             Text("·")
                 .font(Typography.caption)
                 .foregroundStyle(Palette.secondaryText)
                 .accessibilityHidden(true)
-            summaryLine
+            summaryLine(exposesIdentifiers: activeCopyIsCompact, variant: "compact")
         }
     }
 
-    private func title(isCompact: Bool) -> some View {
+    private func title(isCompact: Bool, exposesIdentifier: Bool) -> some View {
         // `screen.downloads` 挂在可见的头图标题上（系统导航标题无法挂标识）；
-        // 两态由外层 accessibilityHidden 二选一暴露，避免 AX 出现重复标题。
+        // 非激活那份改用带后缀标识，保证 AX 只有一个 `screen.downloads`。
         Text("我的下载")
             .font(isCompact ? Typography.subtitle.weight(.semibold)
                             : Typography.sectionTitle.weight(.bold))
@@ -151,25 +157,30 @@ struct DownloadHeader: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("screen.downloads")
+            .accessibilityIdentifier(exposesIdentifier
+                ? "screen.downloads"
+                : "screen.downloads.\(isCompact ? "compact" : "expanded")")
     }
 
     /// 摘要：N 首 · 时长 · 体积（已完成口径；曲数/体积标识沿用 `downloads.count`/`downloads.size`）。
-    /// 展开与紧凑两态各有一份，外层 `accessibilityHidden` 按进度只暴露一份。
-    private var summaryLine: some View {
+    /// 展开与紧凑两态各有一份；只有激活那份暴露正式标识，另一份用 `.expanded`/`.compact` 后缀。
+    private func summaryLine(exposesIdentifiers: Bool, variant: String) -> some View {
         HStack(spacing: Spacing.xs) {
             Text("\(model.completedCount) 首")
-                .accessibilityIdentifier("downloads.count")
+                .accessibilityIdentifier(exposesIdentifiers
+                    ? "downloads.count" : "downloads.count.\(variant)")
             Text("·")
                 .accessibilityHidden(true)
             if !durationText.isEmpty {
                 Text(durationText)
-                    .accessibilityIdentifier("downloads.duration")
+                    .accessibilityIdentifier(exposesIdentifiers
+                        ? "downloads.duration" : "downloads.duration.\(variant)")
                 Text("·")
                     .accessibilityHidden(true)
             }
             Text(ByteText.text(model.completedBytes))
-                .accessibilityIdentifier("downloads.size")
+                .accessibilityIdentifier(exposesIdentifiers
+                    ? "downloads.size" : "downloads.size.\(variant)")
         }
         .font(Typography.caption)
         .foregroundStyle(Palette.secondaryText)

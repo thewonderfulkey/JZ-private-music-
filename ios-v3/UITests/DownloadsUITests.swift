@@ -100,6 +100,11 @@ final class DownloadsUITests: XCTestCase {
         XCTAssertTrue(shuffle.waitForExistence(timeout: 8), "下载页没有随机按钮 downloads.shuffle")
         XCTAssertTrue(locate.waitForExistence(timeout: 8), "下载页没有定位按钮 downloads.locate")
         XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框 downloads.search")
+        // T50：展开/紧凑两套文字同时渲染做交叉淡变，AX 里正式标识只能各出现一次（UI #56 曾因重复实红）。
+        XCTAssertEqual(app.staticTexts.matching(identifier: "screen.downloads").count, 1,
+                       "screen.downloads 在 AX 中应唯一（展开/紧凑只暴露激活那份）")
+        XCTAssertEqual(app.staticTexts.matching(identifier: "downloads.count").count, 1,
+                       "downloads.count 在 AX 中应唯一（展开/紧凑只暴露激活那份）")
         // T51：多选移到导航栏右上角，与左上三点同一行（都在头图卡片上方），不再是操作行的一员。
         XCTAssertLessThan(more.frame.maxY, banner.frame.minY,
                           "三点菜单应留在顶部导航栏（在头图上方）")
