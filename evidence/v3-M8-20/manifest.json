@@ -1,8 +1,8 @@
 {
   "round": "v3-M8-19+M8-20-final",
-  "generated_at": "2026-12-28T18:03:41+00:00",
+  "generated_at": "2026-12-28T18:05:28+00:00",
   "branch": "fix/m811",
-  "head_at_build": "6d0679ac",
+  "head_at_build": "0e87def0",
   "version": "2.5.20 (23)",
   "base_commit": "b0b786e0",
   "product_commit": "6f58b89c",
@@ -336,7 +336,17 @@
       ],
       "repo_about": {
         "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
-        "topics": []
+        "topics": [
+          "architecture",
+          "ios",
+          "ios-app",
+          "music-player",
+          "swift",
+          "swift6",
+          "swiftpm",
+          "swiftui"
+        ],
+        "topics_verified_at": "2026-12-29T02:06:00+08:00"
       },
       "repo_about_error": null
     }
@@ -854,8 +864,8 @@
     },
     {
       "path": "evidence/v3-M8-20/delivery/github-release.json",
-      "bytes": 1304,
-      "sha256": "b157e94ec7e23c6ed92b839c339eca9bd04bf01bf601af9dce29c3ce8a56ac3d"
+      "bytes": 1512,
+      "sha256": "de2fa5b0b70fb43b04f252cccb86dfd2bb9a1a0d93b12d4b69a5abf346497ba5"
     },
     {
       "path": "evidence/v3-M8-20/delivery/lark-fetch-after-send.txt",

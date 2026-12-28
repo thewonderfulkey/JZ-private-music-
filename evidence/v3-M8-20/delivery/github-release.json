@@ -22,7 +22,17 @@
   ],
   "repo_about": {
     "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
-    "topics": []
+    "topics": [
+      "architecture",
+      "ios",
+      "ios-app",
+      "music-player",
+      "swift",
+      "swift6",
+      "swiftpm",
+      "swiftui"
+    ],
+    "topics_verified_at": "2026-12-29T02:06:00+08:00"
   },
   "repo_about_error": null
 }
