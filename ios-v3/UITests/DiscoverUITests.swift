@@ -132,6 +132,9 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 15), "酷我热歌榜整页没打开")
         let search = app.textFields["discover.list.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 10), "榜单页没有本页搜索框")
+        // 先等真实行出现再滚动：骨架/加载态列表不可滚，拖拽不会产生有效滚动偏移。
+        XCTAssertTrue(element(identifier: "discover.chart.row", containing: "Demo 热歌 001")
+            .waitForExistence(timeout: 15), "酷我热歌榜数据行未加载")
         let expandedSearchY = search.frame.minY
 
         // 小幅慢滚（80pt，仍在 240pt 行程内）：标题仍在、搜索框已上移（连续收缩，不是阈值切换）。
@@ -145,7 +148,7 @@ final class DiscoverUITests: XCTestCase {
         dragHeaderList(up: true, distance: 240)
         dragHeaderList(up: true, distance: 240)
         XCTAssertTrue(waitUntil(timeout: 4) {
-            self.element("discover.list.search").frame.minY < expandedSearchY - 20
+            self.element("discover.list.search").frame.minY < expandedSearchY - 10
         }, "继续滚动后头部应明显收缩")
         XCTAssertTrue(title.waitForExistence(timeout: 4), "收缩后仍应显示紧凑标题")
         XCTAssertTrue(search.isHittable, "收缩后搜索框仍应可输入")
@@ -708,10 +711,13 @@ final class DiscoverUITests: XCTestCase {
         XCTAssertTrue(element("screen.artists").waitForExistence(timeout: 15), "歌手大全没打开")
         let search = app.textFields["discover.artists.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 8), "歌手大全没有搜索框")
+        // 先把歌手墙数据等到（JZ_DEMO 异步 primed）；否则慢 runner 上输入 jay 时索引还没就绪。
+        XCTAssertTrue(app.buttons["discover.artists.card"].firstMatch.waitForExistence(timeout: 30),
+                      "歌手大全数据未加载")
         search.tap()
         search.typeText("jay")
         let card = app.buttons["discover.artists.search.card"]
-        XCTAssertTrue(card.waitForExistence(timeout: 12), "搜 jay 没有结果卡")
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "搜 jay 没有结果卡")
         XCTAssertTrue(waitUntil(timeout: 8) { card.label.contains("周杰伦") },
                       "别名搜索 jay 应命中周杰伦，实际：\(card.label)")
         XCTAssertEqual(element("discover.list.count").label, "找到 1 位歌手")

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "手动指定 UI 测试类（空格分隔；留空=ALL）"
+        description: "手动指定 UI 测试类或 Class/testMethod（空格分隔；留空=ALL）"
         required: false
         default: ""
   push:

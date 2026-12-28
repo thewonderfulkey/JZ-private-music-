@@ -43,6 +43,20 @@ def scan_class_counts(uiteests_dir):
     return counts
 
 
+def scan_class_tests(uiteests_dir):
+    """{类名: set(方法名)}；用于 --count 支持 Class/testMethod 精确子集。"""
+    tests = {}
+    for path in sorted(glob.glob(os.path.join(uiteests_dir, "*.swift"))):
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        matches = list(CLASS_RE.finditer(text))
+        for i, m in enumerate(matches):
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+            body = text[m.start():end]
+            tests[m.group(1)] = set(re.findall(r"^\s*func\s+(test\w*)\s*\(", body, re.M))
+    return tests
+
+
 def validate(shards, counts):
     errors = []
     seen = {}
@@ -129,11 +143,28 @@ def main():
     counts = scan_class_counts(UITESTS_DIR)
     if args.count_all or args.count:
         names = list(counts) if args.count_all else args.count.split()
-        unknown = [n for n in names if n not in counts]
-        if unknown:
-            print("✘ 不存在的 UI 类：%s" % " ".join(unknown), file=sys.stderr)
+        unknown_classes = []
+        missing_methods = []
+        total = 0
+        tests_by_class = scan_class_tests(UITESTS_DIR)
+        for n in names:
+            if "/" in n:
+                cls, method = n.split("/", 1)
+                if cls not in counts or method not in tests_by_class.get(cls, set()):
+                    missing_methods.append(n)
+                else:
+                    total += 1
+            elif n in counts:
+                total += counts[n]
+            else:
+                unknown_classes.append(n)
+        if unknown_classes or missing_methods:
+            if unknown_classes:
+                print("✘ 不存在的 UI 类：%s" % " ".join(unknown_classes), file=sys.stderr)
+            if missing_methods:
+                print("✘ 不存在的 UI 测试方法：%s" % " ".join(missing_methods), file=sys.stderr)
             return 1
-        print(sum(counts[n] for n in names))
+        print(total)
         return 0
     shards = load_shards(args.shards)
     errors = validate(shards, counts)

@@ -3,6 +3,7 @@
 #
 # 用法：
 #   bash tools/dev/run_ui_tests.sh "DiscoverUITests DownloadsUITests" [min_tests]
+#   bash tools/dev/run_ui_tests.sh "DiscoverUITests/testChartHeaderCollapsesWithScroll" 1
 #   bash tools/dev/run_ui_tests.sh ALL 150
 # 环境变量：DEV = 模拟器 udid（不设则找已启动的 iPhone 模拟器）
 # 退出码：0 通过 / 1 测试失败（断言/跳过/编译/数量不足）/ 2 环境失败（已重试一次）/ 3 参数或选择器错误
@@ -41,8 +42,13 @@ selftest() {
   [ "$(classify "$tmp/assert.log" 65)" = "test_failed" ] || { echo "✘ selftest assert"; return 1; }
   CLASSES="DownloadsUITests"; MIN_TESTS=3
   [ "$(classify "$tmp/pass.log" 0)" = "selection_error" ] || { echo "✘ selftest min_tests"; return 1; }
+  FULL_CLASSES="DownloadsUITests"; CLASSES="DownloadsUITests/testFoo"; MIN_TESTS=1
+  [ "$(classify "$tmp/pass.log" 0)" = "pass" ] || { echo "✘ selftest method scope"; return 1; }
+  CLASSES="DownloadsUITests/testNotRun"
+  [ "$(classify "$tmp/pass.log" 0)" = "selection_error" ] || { echo "✘ selftest method missing"; return 1; }
+  CLASSES="$FULL_CLASSES"; MIN_TESTS=1
   rm -rf "$tmp"
-  echo "run_ui_tests selftest: PASS (9 cases)"
+  echo "run_ui_tests selftest: PASS (11 cases)"
   return 0
 }
 if [ "${1:-}" = "--selftest" ]; then
@@ -107,8 +113,15 @@ classify() {
     executed=$(printf '%s' "$summary" | grep -Eo "Executed [0-9]+" | grep -Eo "[0-9]+" | head -1)
     if [ "$CLASSES" != "ALL" ]; then
       for c in $CLASSES; do
-        if ! grep -q "Test Suite '${c}' started" "$log"; then
-          echo selection_error; return
+        if [[ "$c" == */* ]]; then
+          cls="${c%%/*}"; method="${c#*/}"
+          if ! grep -Fq "Test Case '-[JZMusicHelperUITests.${cls} ${method}]'" "$log"; then
+            echo selection_error; return
+          fi
+        else
+          if ! grep -q "Test Suite '${c}' started" "$log"; then
+            echo selection_error; return
+          fi
         fi
       done
     fi
