@@ -1,0 +1,61 @@
+﻿2026-12-28T05:41:05.5276670Z ##[group]Run set -euo pipefail
+2026-12-28T05:41:05.5277550Z [36;1mset -euo pipefail[0m
+2026-12-28T05:41:05.5278300Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T05:41:05.5810350Z shell: /bin/bash -e {0}
+2026-12-28T05:41:05.5811250Z env:
+2026-12-28T05:41:05.5812110Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T05:41:05.5812750Z   UI_CLASSES: DownloadsUITests
+2026-12-28T05:41:05.5813340Z   MIN_TESTS: 14
+2026-12-28T05:41:05.5813910Z ##[endgroup]
+2026-12-28T05:41:05.6869160Z ▸ UI 目标：DownloadsUITests（min_tests=14，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T05:41:05.6879310Z ▸ 第 1 次运行
+2026-12-28T05:42:42.6332790Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' started.
+2026-12-28T05:43:35.0150550Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' passed (53.498 seconds).
+2026-12-28T05:43:35.1958620Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+2026-12-28T05:47:05.3632720Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (210.288 seconds).
+2026-12-28T05:47:05.4640850Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' started.
+2026-12-28T05:47:40.4370350Z     t =    35.10s         Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+2026-12-28T05:47:44.4707830Z     t =    39.17s             Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+2026-12-28T05:47:48.5135870Z     t =    43.25s             Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+2026-12-28T05:47:53.7037060Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:333: error: -[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows] : Failed to failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332. (Underlying Error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332)
+2026-12-28T05:47:54.7814710Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' failed (49.358 seconds).
+2026-12-28T05:47:55.6960910Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+2026-12-28T05:48:39.4196450Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (44.793 seconds).
+2026-12-28T05:48:39.5438050Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+2026-12-28T05:49:43.6723400Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (64.167 seconds).
+2026-12-28T05:49:43.7724620Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' started.
+2026-12-28T05:50:22.1090520Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' passed (38.435 seconds).
+2026-12-28T05:50:22.2462640Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' started.
+2026-12-28T05:51:59.0087110Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' passed (96.922 seconds).
+2026-12-28T05:51:59.6443570Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' started.
+2026-12-28T05:53:00.1973270Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' passed (61.033 seconds).
+2026-12-28T05:53:01.3775810Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' started.
+2026-12-28T05:53:23.0004840Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' passed (22.955 seconds).
+2026-12-28T05:53:23.6895100Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' started.
+2026-12-28T05:54:31.0381020Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' passed (68.061 seconds).
+2026-12-28T05:54:31.1972620Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+2026-12-28T05:55:29.6559240Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' passed (58.648 seconds).
+2026-12-28T05:55:29.7807420Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+2026-12-28T05:56:17.9840170Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (48.326 seconds).
+2026-12-28T05:56:18.0923570Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' started.
+2026-12-28T05:57:14.2195220Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' passed (56.240 seconds).
+2026-12-28T05:57:16.6021690Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+2026-12-28T05:59:37.2577310Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (143.008 seconds).
+2026-12-28T05:59:37.5686960Z Test Suite 'DownloadsUITests' failed at 2026-12-28 05:59:37.211.
+2026-12-28T05:59:37.6833500Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.741) seconds
+2026-12-28T05:59:38.1043140Z Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-28 05:59:37.217.
+2026-12-28T05:59:38.2792090Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.747) seconds
+2026-12-28T05:59:38.3345850Z Test Suite 'Selected tests' failed at 2026-12-28 05:59:37.218.
+2026-12-28T05:59:38.4862920Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.751) seconds
+2026-12-28T06:01:58.8920570Z ** TEST FAILED **
+2026-12-28T06:02:02.1156460Z ✘ UI 测试失败（test_failed）；日志 build/v3-uitest.log
+2026-12-28T06:02:02.1323050Z ▸ 第 1 次结果：test_failed（xcodebuild exit=65）
+2026-12-28T06:02:02.1833030Z     t =    35.10s         Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+2026-12-28T06:02:02.2878320Z     t =    39.17s             Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+2026-12-28T06:02:02.3321830Z     t =    43.25s             Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+2026-12-28T06:02:02.3404490Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:333: error: -[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows] : Failed to failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332. (Underlying Error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332)
+2026-12-28T06:02:02.3672000Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' failed (49.358 seconds).
+2026-12-28T06:02:02.3883780Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.741) seconds
+2026-12-28T06:02:02.3916470Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.747) seconds
+2026-12-28T06:02:02.3927610Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.751) seconds
+2026-12-28T06:02:02.4418580Z ##[error]Process completed with exit code 1.

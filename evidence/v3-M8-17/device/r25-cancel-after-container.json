@@ -1,0 +1,19 @@
+{
+  "Documents/Download/Music": 680,
+  "Documents/Download/Cover": 680,
+  "Documents/Download/Lyrics": 662,
+  "Documents/Download_backup": 690,
+  "Documents/Cache": 0,
+  "tmp/com.jz.musichelper-Inbox": 0,
+  "Documents/Data/Downloads.json": "parsed",
+  "Downloads.json.records": 680,
+  "import.log.lines": 8330,
+  "import.log.tail": [
+    "[2026-12-28T05:40:24Z] import.acquire.done files=1 fail=0 missed=0 early=false",
+    "[2026-12-28T05:40:24Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0",
+    "[2026-12-28T06:29:22Z] picker.inbox-cleanup removed=0",
+    "[2026-12-28T06:29:22Z] picker.presented types=audio,item asCopy=true multiple=true",
+    "[2026-12-28T06:29:48Z] picker.cancelled",
+    "[2026-12-28T06:29:48Z] picker.outcome cancelled"
+  ]
+}

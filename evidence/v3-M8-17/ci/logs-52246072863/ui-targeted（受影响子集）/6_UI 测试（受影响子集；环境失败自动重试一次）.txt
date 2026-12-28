@@ -1,0 +1,55 @@
+﻿2026-12-28T07:33:46.7076790Z ##[group]Run set -euo pipefail
+2026-12-28T07:33:46.7077850Z [36;1mset -euo pipefail[0m
+2026-12-28T07:33:46.7078560Z [36;1mbash tools/dev/run_ui_tests.sh "${UI_CLASSES}" "${MIN_TESTS}"[0m
+2026-12-28T07:33:46.7638890Z shell: /bin/bash -e {0}
+2026-12-28T07:33:46.7639420Z env:
+2026-12-28T07:33:46.7639870Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T07:33:46.7640440Z   UI_CLASSES: DownloadsUITests
+2026-12-28T07:33:46.7640950Z   MIN_TESTS: 14
+2026-12-28T07:33:46.7641350Z ##[endgroup]
+2026-12-28T07:33:46.8096180Z ▸ UI 目标：DownloadsUITests（min_tests=14，DEV=FDBCA79A-8A44-4802-AC6C-4E574CCB166E）
+2026-12-28T07:33:46.8098970Z ▸ 第 1 次运行
+2026-12-28T07:34:47.3538930Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' started.
+2026-12-28T07:35:30.5190270Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' passed (43.733 seconds).
+2026-12-28T07:35:30.6197330Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+2026-12-28T07:38:30.5531490Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (180.054 seconds).
+2026-12-28T07:38:30.6537200Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' started.
+2026-12-28T07:41:02.5108040Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' passed (151.896 seconds).
+2026-12-28T07:41:02.7319750Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+2026-12-28T07:41:50.4314740Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (47.979 seconds).
+2026-12-28T07:41:50.5608070Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+2026-12-28T07:43:18.6869790Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (88.231 seconds).
+2026-12-28T07:43:18.7875240Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' started.
+2026-12-28T07:44:31.6436480Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:104: error: -[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner] : Failed to get matching snapshot: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x600002122260>.
+2026-12-28T07:44:32.6820780Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' failed (73.818 seconds).
+2026-12-28T07:44:32.8198270Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' started.
+2026-12-28T07:46:26.3796310Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' passed (113.882 seconds).
+2026-12-28T07:46:26.5501380Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' started.
+2026-12-28T07:47:28.9187640Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' passed (62.558 seconds).
+2026-12-28T07:47:29.0193870Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' started.
+2026-12-28T07:47:56.8601340Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' passed (27.851 seconds).
+2026-12-28T07:47:56.8617250Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' started.
+2026-12-28T07:49:15.9795150Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' passed (79.200 seconds).
+2026-12-28T07:49:16.0907370Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+2026-12-28T07:50:39.9759230Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' passed (84.013 seconds).
+2026-12-28T07:50:40.1183430Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+2026-12-28T07:51:34.1077590Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (54.117 seconds).
+2026-12-28T07:51:35.3813400Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' started.
+2026-12-28T07:52:28.1028430Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' passed (53.829 seconds).
+2026-12-28T07:52:28.4645880Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+2026-12-28T07:54:30.7806410Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (122.863 seconds).
+2026-12-28T07:54:30.8823100Z Test Suite 'DownloadsUITests' failed at 2026-12-28 07:54:30.779.
+2026-12-28T07:54:30.9857890Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1184.023 (1184.035) seconds
+2026-12-28T07:54:31.3987550Z Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-28 07:54:30.782.
+2026-12-28T07:54:31.4138130Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1184.023 (1184.038) seconds
+2026-12-28T07:54:31.6695460Z Test Suite 'Selected tests' failed at 2026-12-28 07:54:30.785.
+2026-12-28T07:54:31.7758580Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1184.023 (1184.042) seconds
+2026-12-28T07:56:25.4895030Z ** TEST FAILED **
+2026-12-28T07:56:29.2188970Z ✘ UI 测试失败（test_failed）；日志 build/v3-uitest.log
+2026-12-28T07:56:29.2195130Z ▸ 第 1 次结果：test_failed（xcodebuild exit=65）
+2026-12-28T07:56:29.2878380Z /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:104: error: -[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner] : Failed to get matching snapshot: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x600002122260>.
+2026-12-28T07:56:29.3894620Z Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' failed (73.818 seconds).
+2026-12-28T07:56:29.4879380Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1184.023 (1184.035) seconds
+2026-12-28T07:56:29.5498820Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1184.023 (1184.038) seconds
+2026-12-28T07:56:29.6502030Z 	 Executed 14 tests, with 1 failure (0 unexpected) in 1184.023 (1184.042) seconds
+2026-12-28T07:56:29.7453670Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,13 @@
+[2026-12-28T08:14:14Z] picker.inbox-cleanup removed=0
+[2026-12-28T08:14:14Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T08:15:22Z] picker.callback 1
+[2026-12-28T08:15:22Z] picker.outcome picked 1
+[2026-12-28T08:15:22Z] import.picked total=1 external=1
+[2026-12-28T08:15:22Z] import.acquire.start 1
+[2026-12-28T08:15:22Z] acquire.expanded inputs=1 files=1
+[2026-12-28T08:15:22Z] acquire.temp-cleanup 숀 - Way Back Home.flac ok
+[2026-12-28T08:15:22Z] acquire.ok 숀 - Way Back Home.flac 25673784 -> 9C958CB8-1509-410D-8BD9-53B2A992017E-숀 - Way Back Home.flac
+[2026-12-28T08:15:22Z] import.acquire.done files=1 fail=0 missed=0 early=false
+[2026-12-28T08:15:23Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0
+[2026-12-28T08:15:54Z] picker.inbox-cleanup removed=0
+[2026-12-28T08:15:54Z] picker.presented types=audio,item asCopy=true multiple=true

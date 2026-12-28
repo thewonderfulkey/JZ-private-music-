@@ -1,0 +1,33 @@
+﻿2026-12-28T05:28:02.2267301Z Current runner version: '2.338.2'
+2026-12-28T05:28:02.2308816Z ##[group]Runner Image Provisioner
+2026-12-28T05:28:02.2310560Z Hosted Compute Agent
+2026-12-28T05:28:02.2311588Z Version: 20261207.648
+2026-12-28T05:28:02.2312895Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-28T05:28:02.2314219Z Build Date: 2026-12-07T12:11:09Z
+2026-12-28T05:28:02.2315525Z Worker ID: {bfd92adf-f390-495f-81a5-6cce2aa260a9}
+2026-12-28T05:28:02.2316826Z Region: eastus
+2026-12-28T05:28:02.2318105Z Cloud: Azure
+2026-12-28T05:28:02.2319110Z ##[endgroup]
+2026-12-28T05:28:02.2321634Z ##[group]Operating System
+2026-12-28T05:28:02.2322871Z Ubuntu
+2026-12-28T05:28:02.2323769Z 26.04.1
+2026-12-28T05:28:02.2324762Z LTS
+2026-12-28T05:28:02.2325656Z ##[endgroup]
+2026-12-28T05:28:02.2327627Z ##[group]Runner Image
+2026-12-28T05:28:02.2328711Z Image: ubuntu-26.04
+2026-12-28T05:28:02.2329766Z Version: 20261214.36.1
+2026-12-28T05:28:02.2331641Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-28T05:28:02.2358315Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-28T05:28:02.2360060Z ##[endgroup]
+2026-12-28T05:28:02.2361944Z ##[group]GITHUB_TOKEN Permissions
+2026-12-28T05:28:02.2365354Z Contents: read
+2026-12-28T05:28:02.2366564Z Metadata: read
+2026-12-28T05:28:02.2367852Z ##[endgroup]
+2026-12-28T05:28:02.2371172Z Secret source: Actions
+2026-12-28T05:28:02.2372785Z Cache mode: write
+2026-12-28T05:28:02.2374118Z Prepare workflow directory
+2026-12-28T05:28:02.2916865Z Prepare all required actions
+2026-12-28T05:28:02.3031531Z Getting action download info
+2026-12-28T05:28:02.5781877Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-28T05:28:02.6876551Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-28T05:28:02.8857561Z Complete job name: adapters（适配器 14 条 + 假绿自检）

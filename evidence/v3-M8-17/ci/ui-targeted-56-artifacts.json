@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 18031068506,
+      "node_id": "MDg6QXJ0aWZhY3QxODAzMTA2ODUwNg==",
+      "name": "v3-ui-targeted-log",
+      "size_in_bytes": 40783,
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/18031068506",
+      "archive_download_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/18031068506/zip",
+      "expired": false,
+      "digest": "sha256:b5e01f3b2738dc0b9fc12e4fd67408ab12d191d98a0a8ea75f8610a7956da36e",
+      "created_at": "2026-12-28T07:56:32Z",
+      "updated_at": "2026-12-28T07:56:32Z",
+      "expires_at": "2027-01-04T07:56:31Z",
+      "workflow_run": {
+        "id": 52246072863,
+        "repository_id": 1439249219,
+        "head_repository_id": 1439249219,
+        "head_branch": "fix/m811",
+        "head_sha": "4f4deee74e603c84a29f7d88ec7ff0ca4923ef36"
+      }
+    }
+  ]
+}

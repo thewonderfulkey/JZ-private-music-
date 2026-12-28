@@ -1,0 +1,12 @@
+﻿2026-12-28T05:28:03.0363210Z ##[group]Run set -euo pipefail
+2026-12-28T05:28:03.0363900Z [36;1mset -euo pipefail[0m
+2026-12-28T05:28:03.0364800Z [36;1mVERSION=$(grep -E '^MARKETING_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')[0m
+2026-12-28T05:28:03.0366210Z [36;1mCODE=$(grep -E '^CURRENT_PROJECT_VERSION' ios-v3/App/Version.xcconfig | cut -d= -f2 | tr -d ' ')[0m
+2026-12-28T05:28:03.0367190Z [36;1mtest -n "$VERSION"[0m
+2026-12-28T05:28:03.0367620Z [36;1mtest -n "$CODE"[0m
+2026-12-28T05:28:03.0368090Z [36;1mecho "VERSION=$VERSION" >> "$GITHUB_ENV"[0m
+2026-12-28T05:28:03.0368680Z [36;1mecho "CODE=$CODE" >> "$GITHUB_ENV"[0m
+2026-12-28T05:28:03.0369240Z [36;1mecho "版本：v$VERSION (build $CODE)"[0m
+2026-12-28T05:28:03.0434850Z shell: /bin/bash -e {0}
+2026-12-28T05:28:03.0435400Z ##[endgroup]
+2026-12-28T05:28:03.0785700Z 版本：v2.5.16 (build 19)

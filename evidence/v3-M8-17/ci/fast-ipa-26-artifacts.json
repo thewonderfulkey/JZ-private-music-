@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 18027479963,
+      "node_id": "MDg6QXJ0aWZhY3QxODAyNzQ3OTk2Mw==",
+      "name": "v3-fast-ipa-build-log",
+      "size_in_bytes": 22159,
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/18027479963",
+      "archive_download_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/18027479963/zip",
+      "expired": false,
+      "digest": "sha256:6013e55634c82b381e40858d49752ec3effced45352fbb98b1c4ea01f5bcfcbe",
+      "created_at": "2026-12-28T07:02:07Z",
+      "updated_at": "2026-12-28T07:02:07Z",
+      "expires_at": "2026-12-31T07:02:06Z",
+      "workflow_run": {
+        "id": 52243508237,
+        "repository_id": 1439249219,
+        "head_repository_id": 1439249219,
+        "head_branch": "fix/m811",
+        "head_sha": "847bce712499a5c6bd6335260b46668b74a5111d"
+      }
+    }
+  ]
+}

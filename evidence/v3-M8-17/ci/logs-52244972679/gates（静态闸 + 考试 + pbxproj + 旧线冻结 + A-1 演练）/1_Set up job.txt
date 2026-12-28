@@ -1,0 +1,32 @@
+﻿2026-12-28T07:06:46.6210657Z Current runner version: '2.338.2'
+2026-12-28T07:06:46.6233952Z ##[group]Runner Image Provisioner
+2026-12-28T07:06:46.6234664Z Hosted Compute Agent
+2026-12-28T07:06:46.6235204Z Version: 20261207.648
+2026-12-28T07:06:46.6235926Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-28T07:06:46.6236538Z Build Date: 2026-12-07T12:11:09Z
+2026-12-28T07:06:46.6237157Z Worker ID: {0c074bda-6c39-435c-83c9-9a17c18008b2}
+2026-12-28T07:06:46.6237733Z Region: westus2
+2026-12-28T07:06:46.6238205Z Cloud: Azure
+2026-12-28T07:06:46.6238658Z ##[endgroup]
+2026-12-28T07:06:46.6239788Z ##[group]Operating System
+2026-12-28T07:06:46.6240356Z Ubuntu
+2026-12-28T07:06:46.6240790Z 26.04.1
+2026-12-28T07:06:46.6241193Z LTS
+2026-12-28T07:06:46.6241699Z ##[endgroup]
+2026-12-28T07:06:46.6242172Z ##[group]Runner Image
+2026-12-28T07:06:46.6242687Z Image: ubuntu-26.04
+2026-12-28T07:06:46.6243150Z Version: 20261214.36.1
+2026-12-28T07:06:46.6243974Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-28T07:06:46.6245487Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-28T07:06:46.6246424Z ##[endgroup]
+2026-12-28T07:06:46.6247294Z ##[group]GITHUB_TOKEN Permissions
+2026-12-28T07:06:46.6248944Z Contents: read
+2026-12-28T07:06:46.6249455Z Metadata: read
+2026-12-28T07:06:46.6249891Z ##[endgroup]
+2026-12-28T07:06:46.6251665Z Secret source: Actions
+2026-12-28T07:06:46.6252816Z Cache mode: write
+2026-12-28T07:06:46.6253407Z Prepare workflow directory
+2026-12-28T07:06:46.6511595Z Prepare all required actions
+2026-12-28T07:06:46.6571429Z Getting action download info
+2026-12-28T07:06:47.0385255Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-28T07:06:47.2928932Z Complete job name: gates（静态闸 + 考试 + pbxproj + 旧线冻结 + A-1 演练）

@@ -1,0 +1,21 @@
+{
+  "Documents/Download/Music": 680,
+  "Documents/Download/Cover": 680,
+  "Documents/Download/Lyrics": 662,
+  "Documents/Download_backup": 690,
+  "Documents/Cache": 0,
+  "tmp/com.jz.musichelper-Inbox": 0,
+  "Documents/Data/Downloads.json": "parsed",
+  "Downloads.json.records": 680,
+  "import.log.lines": 8364,
+  "import.log.tail": [
+    "[2026-12-28T08:15:22Z] acquire.temp-cleanup 숀 - Way Back Home.flac ok",
+    "[2026-12-28T08:15:22Z] acquire.ok 숀 - Way Back Home.flac 25673784 -> 9C958CB8-1509-410D-8BD9-53B2A992017E-숀 - Way Back Home.flac",
+    "[2026-12-28T08:15:22Z] import.acquire.done files=1 fail=0 missed=0 early=false",
+    "[2026-12-28T08:15:23Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0",
+    "[2026-12-28T08:15:54Z] picker.inbox-cleanup removed=0",
+    "[2026-12-28T08:15:54Z] picker.presented types=audio,item asCopy=true multiple=true",
+    "[2026-12-28T08:16:07Z] picker.cancelled",
+    "[2026-12-28T08:16:07Z] picker.outcome cancelled"
+  ]
+}

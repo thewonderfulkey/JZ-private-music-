@@ -1,0 +1,24 @@
+{
+  "Documents/Download/Music": 680,
+  "Documents/Download/Cover": 680,
+  "Documents/Download/Lyrics": 662,
+  "Documents/Download_backup": 690,
+  "Documents/Cache": 0,
+  "tmp/com.jz.musichelper-Inbox": 0,
+  "Documents/Data/Downloads.json": "parsed",
+  "import.log.lines": 8293,
+  "import.log.tail": [
+    "[2026-12-28T01:46:15Z] acquire.ok ベテルギウス-DK-wy_2060995342.flac 35777358 -> 4119622D-0AF9-421C-82A4-5D5D471D3724-ベテルギウス-DK-wy_2060995342.flac",
+    "[2026-12-28T01:46:15Z] acquire.ok ヨルシカ - 老人と海 [网易_妖狐酷我].flac 53382931 -> 53DDBF2F-FBA3-49ED-AA30-C81920755AE7-ヨルシカ - 老人と海 [网易_妖狐酷我].flac",
+    "[2026-12-28T01:46:15Z] import.acquire.done files=688 fail=0 missed=0 early=false",
+    "[2026-12-28T01:46:26Z] import.done imported=0 dup=688 fail=0 cancelled=false missed=0 overflow=0",
+    "[2026-12-28T03:44:42Z] picker.inbox-cleanup removed=0",
+    "[2026-12-28T03:44:42Z] picker.presented types=audio,item asCopy=true multiple=true",
+    "[2026-12-28T03:44:58Z] picker.dismissed",
+    "[2026-12-28T03:44:58Z] picker.outcome cancelled",
+    "[2026-12-28T03:45:09Z] picker.inbox-cleanup removed=69",
+    "[2026-12-28T03:45:09Z] picker.presented types=audio,item asCopy=true multiple=true",
+    "[2026-12-28T03:45:20Z] picker.inbox-cleanup removed=0",
+    "[2026-12-28T03:45:20Z] picker.presented types=audio,item asCopy=true multiple=true"
+  ]
+}

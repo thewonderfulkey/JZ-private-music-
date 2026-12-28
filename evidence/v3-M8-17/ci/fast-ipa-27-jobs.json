@@ -1,0 +1,121 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 161562845545,
+      "run_id": 52244976345,
+      "workflow_name": "iOS v3 fast IPA",
+      "head_branch": "fix/m811",
+      "run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/runs/52244976345",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVckzQ88AAAAlneVhaQ",
+      "head_sha": "4f4deee74e603c84a29f7d88ec7ff0ca4923ef36",
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/jobs/161562845545",
+      "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52244976345/job/161562845545",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-28T07:06:40Z",
+      "started_at": "2026-12-28T07:06:47Z",
+      "completed_at": "2026-12-28T07:15:15Z",
+      "name": "fast-ipa（device Release + 版本/嵌入闸）",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-28T07:06:47Z",
+          "completed_at": "2026-12-28T07:06:49Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-28T07:06:49Z",
+          "completed_at": "2026-12-28T07:06:52Z"
+        },
+        {
+          "name": "版本号（唯一源 Version.xcconfig）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-28T07:06:52Z",
+          "completed_at": "2026-12-28T07:06:52Z"
+        },
+        {
+          "name": "编译（device Release，未签名）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-28T07:06:52Z",
+          "completed_at": "2026-12-28T07:15:06Z"
+        },
+        {
+          "name": "出包闸（版本/Widget/URL scheme/无 App Group）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-28T07:15:06Z",
+          "completed_at": "2026-12-28T07:15:07Z"
+        },
+        {
+          "name": "打 IPA",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-28T07:15:07Z",
+          "completed_at": "2026-12-28T07:15:08Z"
+        },
+        {
+          "name": "IPA 包内核验（audit_ipa_v3）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-28T07:15:08Z",
+          "completed_at": "2026-12-28T07:15:08Z"
+        },
+        {
+          "name": "留存 artifact（仅真机走查用；不发群）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-28T07:15:08Z",
+          "completed_at": "2026-12-28T07:15:11Z"
+        },
+        {
+          "name": "失败时附编译日志",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-28T07:15:11Z",
+          "completed_at": "2026-12-28T07:15:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-28T07:15:11Z",
+          "completed_at": "2026-12-28T07:15:12Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-28T07:15:12Z",
+          "completed_at": "2026-12-28T07:15:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/check-runs/161562845545",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000002301,
+      "runner_name": "GitHub Actions 1000002301",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

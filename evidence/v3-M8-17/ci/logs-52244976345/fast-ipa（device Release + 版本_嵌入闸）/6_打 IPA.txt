@@ -1,0 +1,18 @@
+﻿2026-12-28T07:15:07.0864230Z ##[group]Run set -euo pipefail
+2026-12-28T07:15:07.0865200Z [36;1mset -euo pipefail[0m
+2026-12-28T07:15:07.0866260Z [36;1mAPP=build/products/Release-iphoneos/JZMusicHelper.app[0m
+2026-12-28T07:15:07.0867520Z [36;1mrm -rf out && mkdir -p out/Payload[0m
+2026-12-28T07:15:07.0868160Z [36;1mcp -R "$APP" out/Payload/[0m
+2026-12-28T07:15:07.0868840Z [36;1mSTAMP="${GITHUB_SHA:0:7}-r${GITHUB_RUN_NUMBER}"[0m
+2026-12-28T07:15:07.0870920Z [36;1mIPA="JZ-Music-v${VERSION}-${STAMP}-ios-unsigned.ipa"[0m
+2026-12-28T07:15:07.0871870Z [36;1m(cd out && zip -qry "$IPA" Payload)[0m
+2026-12-28T07:15:07.0872760Z [36;1mSIZE=$(stat -f%z "out/$IPA")[0m
+2026-12-28T07:15:07.0873720Z [36;1mSHA=$(shasum -a 256 "out/$IPA" | cut -d' ' -f1)[0m
+2026-12-28T07:15:07.0874750Z [36;1mecho "ipa=$IPA" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T07:15:07.0876000Z [36;1mecho "sha=$SHA" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T07:15:07.0876790Z [36;1mecho "size=$SIZE" >> "$GITHUB_OUTPUT"[0m
+2026-12-28T07:15:07.0954260Z shell: /bin/bash -e {0}
+2026-12-28T07:15:07.0955390Z env:
+2026-12-28T07:15:07.0955860Z   VERSION: 2.5.17
+2026-12-28T07:15:07.0956350Z   CODE: 20
+2026-12-28T07:15:07.0956920Z ##[endgroup]

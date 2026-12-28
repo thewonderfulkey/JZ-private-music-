@@ -1,0 +1,31 @@
+﻿2026-12-28T05:36:18.1761980Z ##[group]Run actions/upload-artifact@v4
+2026-12-28T05:36:18.1762710Z with:
+2026-12-28T05:36:18.1763490Z   name: JZ-Music-v3-fast-ipa
+2026-12-28T05:36:18.1764050Z   path: out/*.ipa
+build/ipa-audit.json
+
+2026-12-28T05:36:18.1764660Z   if-no-files-found: error
+2026-12-28T05:36:18.1765150Z   retention-days: 7
+2026-12-28T05:36:18.1765580Z   compression-level: 6
+2026-12-28T05:36:18.1766030Z   overwrite: false
+2026-12-28T05:36:18.1766470Z   include-hidden-files: false
+2026-12-28T05:36:18.1766960Z env:
+2026-12-28T05:36:18.1767320Z   VERSION: 2.5.16
+2026-12-28T05:36:18.1767730Z   CODE: 19
+2026-12-28T05:36:18.1768100Z ##[endgroup]
+2026-12-28T05:36:19.5032850Z (node:12563) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T05:36:19.5035610Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T05:36:19.5194330Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-28T05:36:19.5199260Z The least common ancestor is /Users/runner/work/JZ-private-music-/JZ-private-music-. This will be the root directory of the artifact
+2026-12-28T05:36:19.5201110Z With the provided path, there will be 2 files uploaded
+2026-12-28T05:36:19.5204840Z Artifact name is valid!
+2026-12-28T05:36:19.5206540Z Root directory input is valid!
+2026-12-28T05:36:20.1355210Z Beginning upload of artifact content to blob storage
+2026-12-28T05:36:20.5931340Z (node:12563) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T05:36:21.4909030Z Uploaded bytes 6859514
+2026-12-28T05:36:21.5727530Z Finished uploading artifact content to blob storage!
+2026-12-28T05:36:21.5729480Z SHA256 digest of uploaded artifact zip is 2fded0db5c958cc60ab2cf010429d8698b9fe4b4371e46d951f46ac7830a7e64
+2026-12-28T05:36:21.5732410Z Finalizing artifact upload
+2026-12-28T05:36:21.9350280Z Artifact JZ-Music-v3-fast-ipa.zip successfully finalized. Artifact ID 18023974763
+2026-12-28T05:36:21.9352540Z Artifact JZ-Music-v3-fast-ipa has been successfully uploaded! Final size is 6859514 bytes. Artifact ID is 18023974763
+2026-12-28T05:36:21.9375270Z Artifact download URL: https://github.com/thewonderfulkey/JZ-private-music-/actions/runs/52231727652/artifacts/18023974763

@@ -1450,7 +1450,7 @@
     },
     {
       "id": "KB-0034",
-      "title": "导入入口第三次反转（T49）：恢复「导入页 → 选择文件」，否决直达选择器与 App 内文件夹入口；下载页定位/多选/搜索框移到头图下方",
+      "title": "导入入口第三次反转（T49）+ 下载页头部逐帧平滑收缩/收藏页胶囊按钮行/多选右上（T50/T51）",
       "type": "rule",
       "areas": [
         "下载页",
@@ -1475,7 +1475,15 @@
         "我的下载",
         "收藏页排版",
         "固定头部",
-        "T49"
+        "T49",
+        "逐帧收缩",
+        "平滑收缩",
+        "DownloadHeaderScrollPolicy",
+        "四等宽操作条",
+        "收藏页胶囊按钮",
+        "downloads.edit",
+        "T50",
+        "T51"
       ],
       "status": "active",
       "card": "docs/knowledge/paths/KB-0034-import-flow-reverted-and-download-header-layout.md",
@@ -1489,7 +1497,8 @@
         "gate:G33",
         "gate:G36",
         "kb:KB-0026",
-        "kb:KB-0012"
+        "kb:KB-0012",
+        "file:ios-v3/Packages/JZCoreKit/Sources/JZCore/Policies/DownloadHeaderScrollPolicy.swift"
       ]
     }
   ]

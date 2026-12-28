@@ -1,0 +1,30 @@
+[2026-12-28T03:44:42Z] picker.inbox-cleanup removed=0
+[2026-12-28T03:44:42Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T03:44:58Z] picker.dismissed
+[2026-12-28T03:44:58Z] picker.outcome cancelled
+[2026-12-28T03:45:09Z] picker.inbox-cleanup removed=69
+[2026-12-28T03:45:09Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T03:45:20Z] picker.inbox-cleanup removed=0
+[2026-12-28T03:45:20Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T04:43:02Z] picker.inbox-cleanup removed=0
+[2026-12-28T04:43:02Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T04:44:42Z] picker.callback 1
+[2026-12-28T04:44:42Z] picker.outcome picked 1
+[2026-12-28T04:44:42Z] import.picked total=1 external=1
+[2026-12-28T04:44:42Z] import.acquire.start 1
+[2026-12-28T04:44:42Z] acquire.expanded inputs=1 files=1
+[2026-12-28T04:44:42Z] acquire.temp-cleanup 숀 - Way Back Home.flac ok
+[2026-12-28T04:44:42Z] acquire.ok 숀 - Way Back Home.flac 25673784 -> CD07D084-9E0E-4B5B-BC32-E3E10D676BAC-숀 - Way Back Home.flac
+[2026-12-28T04:44:42Z] import.acquire.done files=1 fail=0 missed=0 early=false
+[2026-12-28T04:44:42Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0
+[2026-12-28T05:13:10Z] picker.inbox-cleanup removed=0
+[2026-12-28T05:13:10Z] picker.presented types=audio,item asCopy=true multiple=true
+[2026-12-28T05:14:02Z] picker.callback 1
+[2026-12-28T05:14:02Z] picker.outcome picked 1
+[2026-12-28T05:14:02Z] import.picked total=1 external=1
+[2026-12-28T05:14:02Z] import.acquire.start 1
+[2026-12-28T05:14:02Z] acquire.expanded inputs=1 files=1
+[2026-12-28T05:14:02Z] acquire.temp-cleanup 숀 - Way Back Home.flac ok
+[2026-12-28T05:14:02Z] acquire.ok 숀 - Way Back Home.flac 25673784 -> 6BD2B4BA-ECF7-4D05-A203-68FD25011D25-숀 - Way Back Home.flac
+[2026-12-28T05:14:02Z] import.acquire.done files=1 fail=0 missed=0 early=false
+[2026-12-28T05:14:02Z] import.done imported=0 dup=1 fail=0 cancelled=false missed=0 overflow=0

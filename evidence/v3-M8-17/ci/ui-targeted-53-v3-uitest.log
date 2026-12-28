@@ -1,0 +1,1584 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project ios-v3/JZMusicHelper.xcodeproj -scheme JZMusicHelper -destination "platform=iOS Simulator,id=FDBCA79A-8A44-4802-AC6C-4E574CCB166E" -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO "-only-testing:JZMusicHelperUITests/DownloadsUITests"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  JZMusicAdapters: /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicAdapters @ local
+  JZMusicUI: /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZMusicUI @ local
+  JZCoreKit: /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Packages/JZCoreKit @ local
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (17 targets)
+    Target 'JZMusicHelperUITests' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZMusicHelper' in project 'JZMusicHelper'
+    Target 'JZMusicHelper' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZWidgets' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZAudio' in project 'JZMusicAdapters'
+    Target 'JZAudio' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZAudio' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZAudio' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZPlatform' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZNetwork' in project 'JZMusicAdapters'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZFeatures' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+    Target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZUI' in project 'JZMusicUI'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZDomain' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZWidgets' in project 'JZMusicHelper'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZCore' in project 'JZCoreKit'
+        ➜ Explicit dependency on target 'JZCore' in project 'JZCoreKit'
+    Target 'JZCore' in project 'JZCoreKit' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/ibtool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/App/Resources/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 46917f2ac77757ecfaab28c333fcae50
+Build description path: /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/XCBuildData/46917f2ac77757ecfaab28c333fcae50.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/JZMusicHelper.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+ProcessInfoPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZWidgets.appex/Info.plist /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Widget/Info.plist (in target 'JZWidgets' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-infoPlistUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/Widget/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZWidgets.appex/Info.plist
+
+SwiftDriver JZMusicHelperUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZMusicHelperUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper-bd78c135387c533020422a394375caf0-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3 -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Info.plist /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/App/Resources/Info.plist (in target 'JZMusicHelper' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-infoPlistUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/App/Resources/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper.build/LaunchScreen-SBPartialInfo.plist -additionalcontentfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns/JZWidgets.appex -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Info.plist
+
+CopySwiftLibs /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app (in target 'JZMusicHelper' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/JZMusicHelper.debug.dylib --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Frameworks --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/PlugIns --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/SystemExtensions --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelper.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ProcessInfoPlistFile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Info.plist /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/empty-JZMusicHelperUITests.plist (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-infoPlistUtility /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/empty-JZMusicHelperUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Info.plist
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ JZMusicHelperUITests (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+EmitSwiftModule normal x86_64 (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+
+SwiftCompile normal x86_64 Compiling\ FavoritesUITests.swift,\ DownloadsUITests.swift,\ SettingsUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/FavoritesUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SettingsUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/FavoritesUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/FavoritesUITests.swift:43:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/FavoritesUITests.swift:73:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/FavoritesUITests.swift:173:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/FavoritesUITests.swift:186:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:444:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:457:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:475:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:483:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.35))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:529:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SettingsUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SettingsUITests.swift:584:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SettingsUITests.swift:612:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 Compiling\ SearchFocusUITests.swift,\ SplashUITests.swift,\ TuningUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SearchFocusUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SplashUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/TuningUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SearchFocusUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SearchFocusUITests.swift:122:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SplashUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SplashUITests.swift:75:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+        ^~~~
+        
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/TuningUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/TuningUITests.swift:118:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 Compiling\ JZMusicHelperUITests.swift,\ SystemSurfaceUITests.swift,\ RecognizeUITests.swift,\ HeartbeatUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/JZMusicHelperUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SystemSurfaceUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/HeartbeatUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/JZMusicHelperUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SystemSurfaceUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SystemSurfaceUITests.swift:347:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift:370:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift:394:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift:509:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/RecognizeUITests.swift:516:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/HeartbeatUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/HeartbeatUITests.swift:305:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/HeartbeatUITests.swift:312:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 Compiling\ SleepUITests.swift,\ DiscoverUITests.swift,\ PlayerUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SleepUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SleepUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SleepUITests.swift:596:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SleepUITests.swift:603:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/SleepUITests.swift:624:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:765:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:792:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:836:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:843:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:883:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:899:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:908:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:924:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:948:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:956:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1046:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1112:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1168:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1360:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1547:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1554:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+            ^~~~
+            
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DiscoverUITests.swift:1628:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftCompile normal x86_64 /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift:388:9: warning: using '_' to ignore the result of a Void-returning function is redundant
+        _ = RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        ^~~~
+        
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/PlayerUITests.swift:430:13: warning: using '_' to ignore the result of a Void-returning function is redundant
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            ^~~~
+            
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for JZMusicHelperUITests (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriver\ Compilation\ Requirements JZMusicHelperUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZMusicHelperUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper-bd78c135387c533020422a394375caf0-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3 -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SearchFocusUITests.swift, SplashUITests.swift, TuningUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftsourceinfo (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftsourceinfo /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftmodule (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftmodule /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.abi.json (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.abi.json /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+SwiftDriverJobDiscovery normal x86_64 Compiling JZMusicHelperUITests.swift, SystemSurfaceUITests.swift, RecognizeUITests.swift, HeartbeatUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling FavoritesUITests.swift, DownloadsUITests.swift, SettingsUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SleepUITests.swift, DiscoverUITests.swift, PlayerUITests.swift (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+
+SwiftDriver\ Compilation JZMusicHelperUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JZMusicHelperUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-generated-files.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelper-bd78c135387c533020422a394375caf0-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests-project-headers.hmap -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests-Swift.h -working-directory /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3 -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests normal (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -o /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests
+
+ExtractAppIntentsMetadata (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name JZMusicHelperUITests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.jz.musichelper.uitests --output /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests --dependency-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests_dependency_info.dat --stringsdata-file /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.SwiftFileList --metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/JZMusicHelperUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/Objects-normal/x86_64/JZMusicHelperUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-28 05:41:50.337 appintentsmetadataprocessor[25012:68416] Starting appintentsmetadataprocessor export
+2026-12-28 05:41:50.341 appintentsmetadataprocessor[25012:68416] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest (in target 'JZMusicHelperUITests' from project 'JZMusicHelper')
+    cd /Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/JZMusicHelperUITests --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Frameworks --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/PlugIns --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Products/Debug-iphonesimulator/JZMusicHelperUITests-Runner.app/PlugIns/JZMusicHelperUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Build/Intermediates.noindex/JZMusicHelper.build/Debug-iphonesimulator/JZMusicHelperUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+2026-12-28 05:42:19.513225+0000 JZMusicHelperUITests-Runner[25663:70219] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-28 05:42:41.467.
+Test Suite 'JZMusicHelperUITests.xctest' started at 2026-12-28 05:42:41.469.
+Test Suite 'DownloadsUITests' started at 2026-12-28 05:42:41.470.
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' started.
+    t =     0.00s Start Test at 2026-12-28 05:42:41.472
+    t =     0.56s Set Up
+    t =     0.58s     Open com.jz.musichelper
+    t =     0.58s         Launch com.jz.musichelper
+    t =    10.16s             Setting up automation session
+    t =    15.48s             Wait for com.jz.musichelper to idle
+    t =    19.85s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    20.91s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    20.91s         Checking existence of `"tab.downloads" Button`
+    t =    22.19s Tap "tab.downloads" Button
+    t =    22.20s     Wait for com.jz.musichelper to idle
+    t =    22.54s     Find the "tab.downloads" Button
+    t =    23.24s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    23.91s     Synthesize event
+    t =    25.53s     Wait for com.jz.musichelper to idle
+    t =    32.42s Waiting 10.0s for "downloads.search" Any to exist
+    t =    33.44s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" Any`
+    t =    33.44s         Checking existence of `"downloads.search" Any`
+    t =    38.87s Checking existence of `"downloads.unresolved" Any`
+    t =    48.67s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testDownloadsHasNoUnresolvedEntry]' passed (53.498 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' started.
+    t =     0.00s Start Test at 2026-12-28 05:43:34.971
+    t =     0.03s Set Up
+    t =     0.04s     Open com.jz.musichelper
+    t =     0.04s         Launch com.jz.musichelper
+    t =     0.04s             Terminate com.jz.musichelper:26843
+    t =     4.81s             Setting up automation session
+    t =     9.01s             Wait for com.jz.musichelper to idle
+    t =    12.48s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    13.54s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    13.54s         Checking existence of `"tab.downloads" Button`
+    t =    15.03s Tap "tab.downloads" Button
+    t =    15.03s     Wait for com.jz.musichelper to idle
+    t =    15.11s     Find the "tab.downloads" Button
+    t =    16.05s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    17.58s     Synthesize event
+    t =    18.60s     Wait for com.jz.musichelper to idle
+    t =    25.35s Waiting 10.0s for "downloads.edit" Button to exist
+    t =    26.37s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.edit" Button`
+    t =    26.37s         Checking existence of `"downloads.edit" Button`
+    t =    27.46s Tap "downloads.edit" Button
+    t =    27.46s     Wait for com.jz.musichelper to idle
+    t =    28.89s     Find the "downloads.edit" Button
+    t =    29.89s     Check for interrupting elements affecting "downloads.edit" Button
+    t =    30.46s     Synthesize event
+    t =    30.86s     Wait for com.jz.musichelper to idle
+    t =    50.40s Waiting 10.0s for "downloads.search" TextField to exist
+    t =    51.44s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    51.44s         Checking existence of `"downloads.search" TextField`
+    t =    52.11s Waiting 12.0s for "downloads.row" Any to exist
+    t =    53.16s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Any`
+    t =    53.16s         Checking existence of `"downloads.row" Any`
+    t =    56.08s Find the Target Application 'com.jz.musichelper'
+    t =    56.36s Checking existence of `Button (First Match)`
+    t =    59.09s Checking existence of `"downloads.search" TextField`
+    t =    59.70s Find the "downloads.search" TextField
+    t =    60.38s Find the Target Application 'com.jz.musichelper'
+    t =    60.79s Find the Target Application 'com.jz.musichelper'
+    t =    61.14s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    61.14s     Wait for com.jz.musichelper to idle
+    t =    61.20s     Find the Target Application 'com.jz.musichelper'
+    t =    61.57s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    61.99s     Synthesize event
+    t =    62.02s         Find the Target Application 'com.jz.musichelper'
+    t =    62.41s         Find the Target Application 'com.jz.musichelper'
+    t =    62.78s         Find the Target Application 'com.jz.musichelper'
+    t =    63.18s         Find the Target Application 'com.jz.musichelper'
+    t =    63.54s         Find the Target Application 'com.jz.musichelper'
+    t =    64.72s     Wait for com.jz.musichelper to idle
+    t =    65.68s Checking existence of `"downloads.search" TextField`
+    t =    66.39s Find the "downloads.search" TextField
+    t =    67.01s Find the Target Application 'com.jz.musichelper'
+    t =    67.45s Find the Target Application 'com.jz.musichelper'
+    t =    67.77s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    67.77s     Wait for com.jz.musichelper to idle
+    t =    67.82s     Find the Target Application 'com.jz.musichelper'
+    t =    68.23s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    68.78s     Synthesize event
+    t =    68.87s         Find the Target Application 'com.jz.musichelper'
+    t =    69.21s         Find the Target Application 'com.jz.musichelper'
+    t =    69.68s         Find the Target Application 'com.jz.musichelper'
+    t =    70.00s         Find the Target Application 'com.jz.musichelper'
+    t =    70.46s         Find the Target Application 'com.jz.musichelper'
+    t =    71.63s     Wait for com.jz.musichelper to idle
+    t =    72.45s Checking existence of `"downloads.search" TextField`
+    t =    73.12s Find the "downloads.search" TextField
+    t =    73.88s Find the Target Application 'com.jz.musichelper'
+    t =    74.18s Find the Target Application 'com.jz.musichelper'
+    t =    74.62s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    74.62s     Wait for com.jz.musichelper to idle
+    t =    74.73s     Find the Target Application 'com.jz.musichelper'
+    t =    75.10s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    75.69s     Synthesize event
+    t =    75.75s         Find the Target Application 'com.jz.musichelper'
+    t =    76.08s         Find the Target Application 'com.jz.musichelper'
+    t =    76.41s         Find the Target Application 'com.jz.musichelper'
+    t =    76.81s         Find the Target Application 'com.jz.musichelper'
+    t =    77.52s         Find the Target Application 'com.jz.musichelper'
+    t =    78.65s     Wait for com.jz.musichelper to idle
+    t =    87.05s Checking existence of `"downloads.search" TextField`
+    t =    87.82s Find the "downloads.search" TextField
+    t =    88.65s Find the Target Application 'com.jz.musichelper'
+    t =    89.13s Find the Target Application 'com.jz.musichelper'
+    t =    89.52s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    89.52s     Wait for com.jz.musichelper to idle
+    t =    89.71s     Find the Target Application 'com.jz.musichelper'
+    t =    90.24s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    90.83s     Synthesize event
+    t =    90.97s         Find the Target Application 'com.jz.musichelper'
+    t =    91.45s         Find the Target Application 'com.jz.musichelper'
+    t =    92.06s         Find the Target Application 'com.jz.musichelper'
+    t =    92.57s         Find the Target Application 'com.jz.musichelper'
+    t =    93.12s         Find the Target Application 'com.jz.musichelper'
+    t =    94.56s     Wait for com.jz.musichelper to idle
+    t =    95.81s Checking existence of `"downloads.search" TextField`
+    t =    96.50s Find the "downloads.search" TextField
+    t =    97.36s Find the Target Application 'com.jz.musichelper'
+    t =    97.83s Find the Target Application 'com.jz.musichelper'
+    t =    98.16s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    98.16s     Wait for com.jz.musichelper to idle
+    t =    98.23s     Find the Target Application 'com.jz.musichelper'
+    t =    98.67s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    99.28s     Synthesize event
+    t =    99.31s         Find the Target Application 'com.jz.musichelper'
+    t =    99.79s         Find the Target Application 'com.jz.musichelper'
+    t =   100.11s         Find the Target Application 'com.jz.musichelper'
+    t =   100.56s         Find the Target Application 'com.jz.musichelper'
+    t =   101.00s         Find the Target Application 'com.jz.musichelper'
+    t =   102.18s     Wait for com.jz.musichelper to idle
+    t =   102.87s Checking existence of `"downloads.search" TextField`
+    t =   103.50s Find the "downloads.search" TextField
+    t =   104.46s Find the Target Application 'com.jz.musichelper'
+    t =   104.80s Find the Target Application 'com.jz.musichelper'
+    t =   105.23s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   105.23s     Wait for com.jz.musichelper to idle
+    t =   105.27s     Find the Target Application 'com.jz.musichelper'
+    t =   105.64s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =   106.08s     Synthesize event
+    t =   106.09s         Find the Target Application 'com.jz.musichelper'
+    t =   106.51s         Find the Target Application 'com.jz.musichelper'
+    t =   106.99s         Find the Target Application 'com.jz.musichelper'
+    t =   107.37s         Find the Target Application 'com.jz.musichelper'
+    t =   107.83s         Find the Target Application 'com.jz.musichelper'
+    t =   109.05s     Wait for com.jz.musichelper to idle
+    t =   109.86s Checking existence of `"downloads.search" TextField`
+    t =   110.39s Find the "downloads.search" TextField
+    t =   111.10s Find the Target Application 'com.jz.musichelper'
+    t =   111.39s Find the Target Application 'com.jz.musichelper'
+    t =   111.81s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   111.81s     Wait for com.jz.musichelper to idle
+    t =   111.84s     Find the Target Application 'com.jz.musichelper'
+    t =   112.27s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =   112.87s     Synthesize event
+    t =   112.89s         Find the Target Application 'com.jz.musichelper'
+    t =   113.29s         Find the Target Application 'com.jz.musichelper'
+    t =   113.72s         Find the Target Application 'com.jz.musichelper'
+    t =   114.11s         Find the Target Application 'com.jz.musichelper'
+    t =   114.59s         Find the Target Application 'com.jz.musichelper'
+    t =   115.75s     Wait for com.jz.musichelper to idle
+    t =   116.43s Checking existence of `"downloads.search" TextField`
+    t =   117.06s Find the "downloads.search" TextField
+    t =   117.73s Find the Target Application 'com.jz.musichelper'
+    t =   117.97s Find the Target Application 'com.jz.musichelper'
+    t =   118.33s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   118.33s     Wait for com.jz.musichelper to idle
+    t =   118.38s     Find the Target Application 'com.jz.musichelper'
+    t =   118.86s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =   119.33s     Synthesize event
+    t =   119.34s         Find the Target Application 'com.jz.musichelper'
+    t =   119.66s         Find the Target Application 'com.jz.musichelper'
+    t =   120.01s         Find the Target Application 'com.jz.musichelper'
+    t =   120.40s         Find the Target Application 'com.jz.musichelper'
+    t =   120.88s         Find the Target Application 'com.jz.musichelper'
+    t =   122.02s     Wait for com.jz.musichelper to idle
+    t =   122.72s Checking existence of `Button (First Match)`
+    t =   126.08s Checking existence of `Button (First Match)`
+    t =   128.68s Checking existence of `"downloads.search" TextField`
+    t =   131.13s Find the "downloads.search" TextField
+    t =   131.96s Find the Target Application 'com.jz.musichelper'
+    t =   132.29s Find the Target Application 'com.jz.musichelper'
+    t =   132.65s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 530.3) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 380.3) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   132.65s     Wait for com.jz.musichelper to idle
+    t =   132.70s     Find the Target Application 'com.jz.musichelper'
+    t =   133.15s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =   133.66s     Synthesize event
+    t =   133.68s         Find the Target Application 'com.jz.musichelper'
+    t =   134.03s         Find the Target Application 'com.jz.musichelper'
+    t =   134.36s         Find the Target Application 'com.jz.musichelper'
+    t =   134.78s         Find the Target Application 'com.jz.musichelper'
+    t =   135.26s         Find the Target Application 'com.jz.musichelper'
+    t =   136.35s     Wait for com.jz.musichelper to idle
+    t =   139.66s Checking existence of `Button (First Match)`
+    t =   141.20s Checking existence of `Button (First Match)`
+    t =   142.43s Find the Button (First Match)
+    t =   143.63s Find the "downloads.row" Button
+    t =   145.59s Waiting 10.0s for "downloads.row" Button to exist
+    t =   146.63s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Button`
+    t =   146.63s         Checking existence of `"downloads.row" Button`
+    t =   147.72s Tap "downloads.row" Button
+    t =   147.72s     Wait for com.jz.musichelper to idle
+    t =   147.75s     Find the "downloads.row" Button
+    t =   148.94s     Check for interrupting elements affecting "downloads.row" Button
+    t =   149.45s     Synthesize event
+    t =   149.80s     Wait for com.jz.musichelper to idle
+    t =   151.20s Waiting 10.0s for "downloads.search" TextField to exist
+    t =   152.23s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =   152.23s         Checking existence of `"downloads.search" TextField`
+    t =   152.88s Waiting 12.0s for "downloads.row" Any to exist
+    t =   153.92s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Any`
+    t =   153.92s         Checking existence of `"downloads.row" Any`
+    t =   156.15s Find the Target Application 'com.jz.musichelper'
+    t =   156.63s Checking existence of `Button (First Match)`
+    t =   157.99s Checking existence of `Button (First Match)`
+    t =   158.93s Find the Button (First Match)
+    t =   160.45s Find the "downloads.row" Button
+    t =   161.90s Waiting 10.0s for "downloads.row" Button to exist
+    t =   162.93s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Button`
+    t =   162.93s         Checking existence of `"downloads.row" Button`
+    t =   163.87s Tap "downloads.row" Button
+    t =   163.87s     Wait for com.jz.musichelper to idle
+    t =   163.93s     Find the "downloads.row" Button
+    t =   165.30s     Check for interrupting elements affecting "downloads.row" Button
+    t =   166.10s     Synthesize event
+    t =   166.49s     Wait for com.jz.musichelper to idle
+    t =   166.56s Waiting 8.0s for "downloads.selectedCount" Any to exist
+    t =   167.60s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.selectedCount" Any`
+    t =   167.60s         Checking existence of `"downloads.selectedCount" Any`
+    t =   168.15s Find the "downloads.selectedCount" Any
+    t =   168.77s Waiting 5.0s for "downloads.deleteSelected" Any to exist
+    t =   169.81s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.deleteSelected" Any`
+    t =   169.81s         Checking existence of `"downloads.deleteSelected" Any`
+    t =   170.32s Tap "downloads.deleteSelected" Any
+    t =   170.32s     Wait for com.jz.musichelper to idle
+    t =   170.34s     Find the "downloads.deleteSelected" Any
+    t =   171.21s     Check for interrupting elements affecting "downloads.deleteSelected" Button
+    t =   171.94s     Synthesize event
+    t =   172.30s     Wait for com.jz.musichelper to idle
+    t =   172.37s Waiting 5.0s for "downloads.deleteConfirm" Any to exist
+    t =   173.38s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.deleteConfirm" Any`
+    t =   173.38s         Checking existence of `"downloads.deleteConfirm" Any`
+    t =   174.29s Tap "downloads.deleteConfirm" Any
+    t =   174.29s     Wait for com.jz.musichelper to idle
+    t =   174.34s     Find the "downloads.deleteConfirm" Any
+    t =   175.03s     Check for interrupting elements affecting "downloads.deleteConfirm" Button
+    t =   175.77s     Synthesize event
+    t =   176.16s     Wait for com.jz.musichelper to idle
+    t =   176.30s Checking existence of `"downloads.deleteConfirm" Any`
+    t =   183.09s Checking existence of `Button (First Match)`
+    t =   185.36s Checking existence of `Button (First Match)`
+    t =   187.65s Checking existence of `"downloads.deleteProgress" Any`
+    t =   193.44s Checking existence of `"downloads.deleteProgress.text" Any`
+    t =   198.74s Checking existence of `"downloads.deleteSelected" Any`
+    t =   203.60s Checking existence of `"downloads.selectAll" Any`
+    t =   208.85s Find the "downloads.edit" Button
+    t =   209.47s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeMultiDeleteNeedsConfirm]' passed (210.288 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' started.
+    t =     0.00s Start Test at 2026-12-28 05:47:05.260
+    t =     0.02s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:28060
+    t =     4.83s             Setting up automation session
+    t =     8.57s             Wait for com.jz.musichelper to idle
+    t =    11.93s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    12.98s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    12.98s         Checking existence of `"tab.downloads" Button`
+    t =    15.21s Tap "tab.downloads" Button
+    t =    15.21s     Wait for com.jz.musichelper to idle
+    t =    15.38s     Find the "tab.downloads" Button
+    t =    18.52s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    18.89s     Synthesize event
+    t =    19.28s     Wait for com.jz.musichelper to idle
+    t =    20.58s Checking existence of `"downloads.selectAll" Any`
+    t =    27.79s Waiting 10.0s for "downloads.edit" Button to exist
+    t =    28.87s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.edit" Button`
+    t =    28.87s         Checking existence of `"downloads.edit" Button`
+    t =    30.60s Tap "downloads.edit" Button
+    t =    30.61s     Wait for com.jz.musichelper to idle
+    t =    30.65s     Find the "downloads.edit" Button
+    t =    32.52s     Check for interrupting elements affecting "downloads.edit" Button
+    t =    32.98s     Synthesize event
+    t =    33.06s         Scroll element to visible
+    t =    33.07s         Find the "downloads.edit" Button
+    t =    35.10s         Computed hit point {-1, -1} after scrolling to visible
+    t =    35.10s         Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+    t =    36.11s     Retrying `Tap "downloads.edit" Button` (attempt #2)
+    t =    36.11s         Wait for com.jz.musichelper to idle
+    t =    36.13s         Find the "downloads.edit" Button
+    t =    37.35s         Check for interrupting elements affecting "downloads.edit" Button
+    t =    37.68s         Synthesize event
+    t =    37.76s             Scroll element to visible
+    t =    37.84s             Find the "downloads.edit" Button
+    t =    39.16s             Computed hit point {-1, -1} after scrolling to visible
+    t =    39.17s             Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+    t =    40.17s     Retrying `Tap "downloads.edit" Button` (attempt #3)
+    t =    40.17s         Wait for com.jz.musichelper to idle
+    t =    40.20s         Find the "downloads.edit" Button
+    t =    41.41s         Check for interrupting elements affecting "downloads.edit" Button
+    t =    41.76s         Synthesize event
+    t =    41.84s             Scroll element to visible
+    t =    41.86s             Find the "downloads.edit" Button
+    t =    43.24s             Computed hit point {-1, -1} after scrolling to visible
+    t =    43.25s             Failed: Failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332
+    t =    43.25s Requesting snapshot of accessibility hierarchy for app with pid 34024
+/Users/runner/work/JZ-private-music-/JZ-private-music-/ios-v3/UITests/DownloadsUITests.swift:333: error: -[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows] : Failed to failed to scroll to visible (by AX action) Button, {{294.0, 273.0}, {92.0, 44.0}}, identifier: 'downloads.edit', label: '多选', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332. (Underlying Error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 34024, elementOrHash.elementID: 105553170027680.332)
+    t =    48.40s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testEditModeSelectAllSelectsVisibleRows]' failed (49.358 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' started.
+    t =     0.00s Start Test at 2026-12-28 05:47:54.618
+    t =     0.03s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:34024
+    t =     3.54s             Setting up automation session
+    t =     7.75s             Wait for com.jz.musichelper to idle
+    t =    10.79s Terminate com.jz.musichelper:36008
+    t =    11.80s Open com.jz.musichelper
+    t =    11.80s     Launch com.jz.musichelper
+    t =    12.41s         Setting up automation session
+    t =    16.05s         Wait for com.jz.musichelper to idle
+    t =    19.74s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    20.78s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    20.78s         Checking existence of `"tab.downloads" Button`
+    t =    22.41s Tap "tab.downloads" Button
+    t =    22.41s     Wait for com.jz.musichelper to idle
+    t =    22.46s     Find the "tab.downloads" Button
+    t =    23.29s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    26.87s     Synthesize event
+    t =    27.68s     Wait for com.jz.musichelper to idle
+    t =    30.70s Waiting 10.0s for "downloads.empty" StaticText to exist
+    t =    31.74s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.empty" StaticText`
+    t =    31.74s         Checking existence of `"downloads.empty" StaticText`
+    t =    32.48s Waiting 8.0s for "screen.downloads" StaticText to exist
+    t =    33.52s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.downloads" StaticText`
+    t =    33.52s         Checking existence of `"screen.downloads" StaticText`
+    t =    34.34s Waiting 8.0s for "downloads.empty.import" Button to exist
+    t =    35.39s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.empty.import" Button`
+    t =    35.39s         Checking existence of `"downloads.empty.import" Button`
+    t =    35.74s Checking existence of `"downloads.empty.importAppFolder" Button`
+    t =    36.11s Tap "downloads.empty.import" Button
+    t =    36.11s     Wait for com.jz.musichelper to idle
+    t =    36.12s     Find the "downloads.empty.import" Button
+    t =    36.53s     Check for interrupting elements affecting "downloads.empty.import" Button
+    t =    36.83s     Synthesize event
+    t =    37.18s     Wait for com.jz.musichelper to idle
+    t =    38.29s Waiting 10.0s for "import.pickFiles" Button to exist
+    t =    39.34s     Checking `Expect predicate `existsNoRetry == 1` for object "import.pickFiles" Button`
+    t =    39.34s         Checking existence of `"import.pickFiles" Button`
+    t =    40.07s Checking existence of `"import.close" Button`
+    t =    40.79s Tap "import.close" Button
+    t =    40.79s     Wait for com.jz.musichelper to idle
+    t =    40.84s     Find the "import.close" Button
+    t =    41.35s     Check for interrupting elements affecting "import.close" Button
+    t =    41.83s     Synthesize event
+    t =    42.19s     Wait for com.jz.musichelper to idle
+    t =    42.42s Waiting 8.0s for "downloads.empty.import" Button to exist
+    t =    43.49s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.empty.import" Button`
+    t =    43.49s         Checking existence of `"downloads.empty.import" Button`
+    t =    44.30s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testEmptyDownloadsShowsImportCallToAction]' passed (44.793 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' started.
+    t =     0.00s Start Test at 2026-12-28 05:48:39.412
+    t =     0.02s Set Up
+    t =     0.02s     Open com.jz.musichelper
+    t =     0.02s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:36313
+    t =     2.69s             Setting up automation session
+    t =     5.65s             Wait for com.jz.musichelper to idle
+    t =     8.44s Waiting 10.0s for "tab.downloads" Button to exist
+    t =     9.49s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =     9.49s         Checking existence of `"tab.downloads" Button`
+    t =    12.48s Tap "tab.downloads" Button
+    t =    12.48s     Wait for com.jz.musichelper to idle
+    t =    13.15s     Find the "tab.downloads" Button
+    t =    13.97s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    15.41s     Synthesize event
+    t =    16.03s     Wait for com.jz.musichelper to idle
+    t =    17.32s Waiting 10.0s for "downloads.count" Any to exist
+    t =    18.34s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.count" Any`
+    t =    18.34s         Checking existence of `"downloads.count" Any`
+    t =    18.94s Find the "downloads.count" Any
+    t =    19.40s Waiting 5.0s for "downloads.size" Any to exist
+    t =    20.44s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.size" Any`
+    t =    20.44s         Checking existence of `"downloads.size" Any`
+    t =    20.96s Find the "downloads.size" Any
+    t =    21.51s Find the "downloads.size" StaticText
+    t =    21.91s Waiting 10.0s for "downloads.row" Any to exist
+    t =    22.93s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Any`
+    t =    22.93s         Checking existence of `"downloads.row" Any`
+    t =    24.98s Checking existence of `"downloads.group.active" Any`
+    t =    27.93s Waiting 10.0s for "downloads.group.active" Any to exist
+    t =    28.96s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.group.active" Any`
+    t =    28.96s         Checking existence of `"downloads.group.active" Any`
+    t =    32.07s Find the "downloads.group.active" Any
+    t =    35.40s Checking existence of `"downloads.group.completed" Any`
+    t =    38.05s Waiting 10.0s for "downloads.group.completed" Any to exist
+    t =    39.06s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.group.completed" Any`
+    t =    39.07s         Checking existence of `"downloads.group.completed" Any`
+    t =    42.09s Find the "downloads.group.completed" Any
+    t =    44.71s Checking existence of `"downloads.group.failed" Any`
+    t =    50.56s Swipe up Target Application 'com.jz.musichelper'
+    t =    50.56s     Wait for com.jz.musichelper to idle
+    t =    50.62s     Find the Target Application 'com.jz.musichelper'
+    t =    51.19s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    51.69s     Synthesize event
+    t =    52.18s     Wait for com.jz.musichelper to idle
+    t =    53.01s Checking existence of `"downloads.group.failed" Any`
+    t =    55.64s Waiting 10.0s for "downloads.group.failed" Any to exist
+    t =    56.65s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.group.failed" Any`
+    t =    56.65s         Checking existence of `"downloads.group.failed" Any`
+    t =    59.76s Find the "downloads.group.failed" Any
+    t =    63.18s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testGroupsCountSizeAndRowsAppear]' passed (64.167 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' started.
+    t =     0.00s Start Test at 2026-12-28 05:49:43.579
+    t =     0.03s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:37069
+    t =     3.76s             Setting up automation session
+    t =     7.69s             Wait for com.jz.musichelper to idle
+    t =    10.77s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    11.77s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    11.78s         Checking existence of `"tab.downloads" Button`
+    t =    16.20s Tap "tab.downloads" Button
+    t =    16.21s     Wait for com.jz.musichelper to idle
+    t =    16.38s     Find the "tab.downloads" Button
+    t =    17.32s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    17.85s     Synthesize event
+    t =    18.25s     Wait for com.jz.musichelper to idle
+    t =    18.98s Waiting 10.0s for "screen.downloads" StaticText to exist
+    t =    20.03s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.downloads" StaticText`
+    t =    20.03s         Checking existence of `"screen.downloads" StaticText`
+    t =    21.02s Waiting 10.0s for "downloads.more" Button to exist
+    t =    22.05s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.more" Button`
+    t =    22.05s         Checking existence of `"downloads.more" Button`
+    t =    22.48s Waiting 8.0s for "downloads.playAll" Button to exist
+    t =    23.53s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.playAll" Button`
+    t =    23.53s         Checking existence of `"downloads.playAll" Button`
+    t =    23.86s Waiting 8.0s for "downloads.shuffle" Button to exist
+    t =    24.89s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.shuffle" Button`
+    t =    24.89s         Checking existence of `"downloads.shuffle" Button`
+    t =    25.26s Waiting 8.0s for "downloads.locate" Button to exist
+    t =    26.29s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.locate" Button`
+    t =    26.30s         Checking existence of `"downloads.locate" Button`
+    t =    26.74s Waiting 8.0s for "downloads.edit" Button to exist
+    t =    27.74s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.edit" Button`
+    t =    27.74s         Checking existence of `"downloads.edit" Button`
+    t =    28.03s Waiting 8.0s for "downloads.search" TextField to exist
+    t =    29.10s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    29.10s         Checking existence of `"downloads.search" TextField`
+    t =    29.55s Find the "downloads.more" Button
+    t =    30.07s Find the "screen.downloads" StaticText
+    t =    30.58s Find the "downloads.playAll" Button
+    t =    31.15s Find the "screen.downloads" StaticText
+    t =    31.51s Find the "downloads.shuffle" Button
+    t =    31.88s Find the "screen.downloads" StaticText
+    t =    32.28s Find the "downloads.locate" Button
+    t =    32.82s Find the "screen.downloads" StaticText
+    t =    33.41s Find the "downloads.edit" Button
+    t =    34.02s Find the "screen.downloads" StaticText
+    t =    34.49s Find the "downloads.playAll" Button
+    t =    34.91s Find the "downloads.locate" Button
+    t =    35.35s Find the "downloads.shuffle" Button
+    t =    35.74s Find the "downloads.edit" Button
+    t =    36.16s Find the "downloads.search" TextField
+    t =    36.72s Find the "downloads.locate" Button
+    t =    37.17s Find the "downloads.search" TextField
+    t =    37.55s Find the "downloads.edit" Button
+    t =    37.97s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderActionsAndSearchSitBelowBanner]' passed (38.435 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' started.
+    t =     0.00s Start Test at 2026-12-28 05:50:22.014
+    t =     0.02s Set Up
+    t =     0.02s     Open com.jz.musichelper
+    t =     0.02s         Launch com.jz.musichelper
+    t =     0.02s             Terminate com.jz.musichelper:39705
+    t =     1.98s             Setting up automation session
+    t =     6.09s             Wait for com.jz.musichelper to idle
+    t =     9.27s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    10.34s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    10.34s         Checking existence of `"tab.downloads" Button`
+    t =    11.49s Tap "tab.downloads" Button
+    t =    11.49s     Wait for com.jz.musichelper to idle
+    t =    13.50s     Find the "tab.downloads" Button
+    t =    15.23s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    16.91s     Synthesize event
+    t =    17.30s     Wait for com.jz.musichelper to idle
+    t =    18.88s Waiting 10.0s for "downloads.title" StaticText to exist
+    t =    19.90s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.title" StaticText`
+    t =    19.91s         Checking existence of `"downloads.title" StaticText`
+    t =    20.73s Waiting 8.0s for "downloads.search" TextField to exist
+    t =    21.74s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    21.74s         Checking existence of `"downloads.search" TextField`
+    t =    22.15s Find the "downloads.search" TextField
+    t =    22.74s Checking existence of `"downloads.search" TextField`
+    t =    23.31s Find the "downloads.search" TextField
+    t =    23.82s Find the Target Application 'com.jz.musichelper'
+    t =    24.05s Find the Target Application 'com.jz.musichelper'
+    t =    24.30s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 622.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 382.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    24.30s     Wait for com.jz.musichelper to idle
+    t =    24.32s     Find the Target Application 'com.jz.musichelper'
+    t =    24.64s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    25.02s     Synthesize event
+    t =    25.04s         Find the Target Application 'com.jz.musichelper'
+    t =    25.35s         Find the Target Application 'com.jz.musichelper'
+    t =    25.78s         Find the Target Application 'com.jz.musichelper'
+    t =    26.13s         Find the Target Application 'com.jz.musichelper'
+    t =    26.57s         Find the Target Application 'com.jz.musichelper'
+    t =    27.72s     Wait for com.jz.musichelper to idle
+    t =    28.56s Checking existence of `"downloads.search" TextField`
+    t =    28.97s Find the "downloads.search" TextField
+    t =    29.54s Find the Target Application 'com.jz.musichelper'
+    t =    29.89s Find the Target Application 'com.jz.musichelper'
+    t =    30.14s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 493.3) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 253.3) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    30.14s     Wait for com.jz.musichelper to idle
+    t =    30.15s     Find the Target Application 'com.jz.musichelper'
+    t =    30.43s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    30.73s     Synthesize event
+    t =    30.74s         Find the Target Application 'com.jz.musichelper'
+    t =    30.94s         Find the Target Application 'com.jz.musichelper'
+    t =    31.28s         Find the Target Application 'com.jz.musichelper'
+    t =    31.80s         Find the Target Application 'com.jz.musichelper'
+    t =    32.37s         Find the Target Application 'com.jz.musichelper'
+    t =    33.69s     Wait for com.jz.musichelper to idle
+    t =    34.40s Checking existence of `"downloads.title" StaticText`
+    t =    34.91s Waiting 5.0s for "screen.downloads" StaticText to exist
+    t =    35.93s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.downloads" StaticText`
+    t =    35.93s         Checking existence of `"screen.downloads" StaticText`
+    t =    36.79s Waiting 5.0s for "downloads.locate" Button to exist
+    t =    37.82s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.locate" Button`
+    t =    37.82s         Checking existence of `"downloads.locate" Button`
+    t =    38.34s Waiting 5.0s for "downloads.edit" Button to exist
+    t =    39.37s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.edit" Button`
+    t =    39.37s         Checking existence of `"downloads.edit" Button`
+    t =    39.94s Waiting 5.0s for "downloads.search" TextField to exist
+    t =    40.95s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    40.95s         Checking existence of `"downloads.search" TextField`
+    t =    41.45s Find the "downloads.locate" Button
+    t =    42.09s Find the "downloads.edit" Button
+    t =    42.70s Find the "downloads.search" TextField
+    t =    43.86s Find the "downloads.search" TextField
+    t =    44.49s Checking existence of `"downloads.search" TextField`
+    t =    44.93s Find the "downloads.search" TextField
+    t =    45.41s Find the Target Application 'com.jz.musichelper'
+    t =    45.68s Find the Target Application 'com.jz.musichelper'
+    t =    46.05s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    46.05s     Wait for com.jz.musichelper to idle
+    t =    46.06s     Find the Target Application 'com.jz.musichelper'
+    t =    46.31s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    46.62s     Synthesize event
+    t =    46.62s         Find the Target Application 'com.jz.musichelper'
+    t =    46.91s         Find the Target Application 'com.jz.musichelper'
+    t =    47.28s         Find the Target Application 'com.jz.musichelper'
+    t =    47.68s         Find the Target Application 'com.jz.musichelper'
+    t =    48.11s         Find the Target Application 'com.jz.musichelper'
+    t =    49.54s     Wait for com.jz.musichelper to idle
+    t =    50.27s Checking existence of `"downloads.search" TextField`
+    t =    51.03s Find the "downloads.search" TextField
+    t =    51.74s Find the Target Application 'com.jz.musichelper'
+    t =    52.06s Find the Target Application 'com.jz.musichelper'
+    t =    52.60s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    52.60s     Wait for com.jz.musichelper to idle
+    t =    52.69s     Find the Target Application 'com.jz.musichelper'
+    t =    53.11s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    53.78s     Synthesize event
+    t =    53.80s         Find the Target Application 'com.jz.musichelper'
+    t =    54.21s         Find the Target Application 'com.jz.musichelper'
+    t =    54.56s         Find the Target Application 'com.jz.musichelper'
+    t =    54.78s         Find the Target Application 'com.jz.musichelper'
+    t =    55.11s         Find the Target Application 'com.jz.musichelper'
+    t =    56.18s     Wait for com.jz.musichelper to idle
+    t =    56.91s Checking existence of `"downloads.search" TextField`
+    t =    57.35s Find the "downloads.search" TextField
+    t =    57.96s Find the Target Application 'com.jz.musichelper'
+    t =    58.35s Find the Target Application 'com.jz.musichelper'
+    t =    58.74s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    58.74s     Wait for com.jz.musichelper to idle
+    t =    58.79s     Find the Target Application 'com.jz.musichelper'
+    t =    59.07s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    59.44s     Synthesize event
+    t =    59.45s         Find the Target Application 'com.jz.musichelper'
+    t =    59.66s         Find the Target Application 'com.jz.musichelper'
+    t =    60.01s         Find the Target Application 'com.jz.musichelper'
+    t =    60.30s         Find the Target Application 'com.jz.musichelper'
+    t =    60.79s         Find the Target Application 'com.jz.musichelper'
+    t =    62.02s     Wait for com.jz.musichelper to idle
+    t =    62.78s Checking existence of `"downloads.search" TextField`
+    t =    63.20s Find the "downloads.search" TextField
+    t =    63.75s Find the Target Application 'com.jz.musichelper'
+    t =    64.07s Find the Target Application 'com.jz.musichelper'
+    t =    64.37s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    64.37s     Wait for com.jz.musichelper to idle
+    t =    64.44s     Find the Target Application 'com.jz.musichelper'
+    t =    64.98s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    65.61s     Synthesize event
+    t =    65.63s         Find the Target Application 'com.jz.musichelper'
+    t =    65.88s         Find the Target Application 'com.jz.musichelper'
+    t =    66.20s         Find the Target Application 'com.jz.musichelper'
+    t =    66.48s         Find the Target Application 'com.jz.musichelper'
+    t =    66.80s         Find the Target Application 'com.jz.musichelper'
+    t =    67.81s     Wait for com.jz.musichelper to idle
+    t =    68.48s Checking existence of `"downloads.search" TextField`
+    t =    68.92s Find the "downloads.search" TextField
+    t =    70.13s Find the Target Application 'com.jz.musichelper'
+    t =    70.46s Find the Target Application 'com.jz.musichelper'
+    t =    70.86s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    70.86s     Wait for com.jz.musichelper to idle
+    t =    70.92s     Find the Target Application 'com.jz.musichelper'
+    t =    71.32s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    71.65s     Synthesize event
+    t =    71.66s         Find the Target Application 'com.jz.musichelper'
+    t =    71.95s         Find the Target Application 'com.jz.musichelper'
+    t =    72.98s         Find the Target Application 'com.jz.musichelper'
+    t =    73.38s         Find the Target Application 'com.jz.musichelper'
+    t =    73.72s         Find the Target Application 'com.jz.musichelper'
+    t =    74.86s     Wait for com.jz.musichelper to idle
+    t =    75.55s Checking existence of `"downloads.search" TextField`
+    t =    76.02s Find the "downloads.search" TextField
+    t =    76.76s Find the Target Application 'com.jz.musichelper'
+    t =    77.02s Find the Target Application 'com.jz.musichelper'
+    t =    77.52s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    77.52s     Wait for com.jz.musichelper to idle
+    t =    77.58s     Find the Target Application 'com.jz.musichelper'
+    t =    78.03s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    78.47s     Synthesize event
+    t =    78.48s         Find the Target Application 'com.jz.musichelper'
+    t =    78.79s         Find the Target Application 'com.jz.musichelper'
+    t =    79.14s         Find the Target Application 'com.jz.musichelper'
+    t =    79.42s         Find the Target Application 'com.jz.musichelper'
+    t =    79.82s         Find the Target Application 'com.jz.musichelper'
+    t =    81.05s     Wait for com.jz.musichelper to idle
+    t =    82.08s Checking existence of `"downloads.search" TextField`
+    t =    82.70s Find the "downloads.search" TextField
+    t =    83.37s Find the Target Application 'com.jz.musichelper'
+    t =    83.61s Find the Target Application 'com.jz.musichelper'
+    t =    83.96s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    83.96s     Wait for com.jz.musichelper to idle
+    t =    83.99s     Find the Target Application 'com.jz.musichelper'
+    t =    84.23s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    84.64s     Synthesize event
+    t =    84.65s         Find the Target Application 'com.jz.musichelper'
+    t =    84.93s         Find the Target Application 'com.jz.musichelper'
+    t =    85.32s         Find the Target Application 'com.jz.musichelper'
+    t =    85.74s         Find the Target Application 'com.jz.musichelper'
+    t =    86.09s         Find the Target Application 'com.jz.musichelper'
+    t =    87.14s     Wait for com.jz.musichelper to idle
+    t =    88.19s Checking existence of `"downloads.search" TextField`
+    t =    88.92s Find the "downloads.search" TextField
+    t =    89.89s Find the Target Application 'com.jz.musichelper'
+    t =    90.37s Find the Target Application 'com.jz.musichelper'
+    t =    90.69s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    90.69s     Wait for com.jz.musichelper to idle
+    t =    90.71s     Find the Target Application 'com.jz.musichelper'
+    t =    91.14s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    91.47s     Synthesize event
+    t =    91.48s         Find the Target Application 'com.jz.musichelper'
+    t =    91.74s         Find the Target Application 'com.jz.musichelper'
+    t =    92.05s         Find the Target Application 'com.jz.musichelper'
+    t =    92.47s         Find the Target Application 'com.jz.musichelper'
+    t =    92.93s         Find the Target Application 'com.jz.musichelper'
+    t =    94.12s     Wait for com.jz.musichelper to idle
+    t =    94.87s Waiting 8.0s for "downloads.title" StaticText to exist
+    t =    95.91s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.title" StaticText`
+    t =    95.91s         Checking existence of `"downloads.title" StaticText`
+    t =    96.40s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testHeaderCollapsesWhileScrollingAndKeepsControls]' passed (96.922 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' started.
+    t =     0.00s Start Test at 2026-12-28 05:51:58.937
+    t =     0.02s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:41084
+    t =     3.29s             Setting up automation session
+    t =     6.62s             Wait for com.jz.musichelper to idle
+    t =     9.51s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    10.57s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    10.57s         Checking existence of `"tab.downloads" Button`
+    t =    11.93s Tap "tab.downloads" Button
+    t =    11.93s     Wait for com.jz.musichelper to idle
+    t =    12.06s     Find the "tab.downloads" Button
+    t =    12.44s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    16.40s     Synthesize event
+    t =    16.88s     Wait for com.jz.musichelper to idle
+    t =    18.82s Waiting 10.0s for "downloads.more" Button to exist
+    t =    19.87s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.more" Button`
+    t =    19.87s         Checking existence of `"downloads.more" Button`
+    t =    20.65s Tap "downloads.more" Button[0.50, 0.50]
+    t =    20.65s     Wait for com.jz.musichelper to idle
+    t =    20.66s     Find the "downloads.more" Button
+    t =    21.22s     Check for interrupting elements affecting "downloads.more" Button
+    t =    21.54s     Synthesize event
+    t =    21.54s         Find the "downloads.more" Button
+    t =    22.19s         Find the "downloads.more" Button
+    t =    22.90s         Find the "downloads.more" Button
+    t =    23.80s     Wait for com.jz.musichelper to idle
+    t =    23.89s Waiting 8.0s for "downloads.import" Button to exist
+    t =    24.92s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.import" Button`
+    t =    24.92s         Checking existence of `"downloads.import" Button`
+    t =    25.28s Tap "downloads.import" Button
+    t =    25.28s     Wait for com.jz.musichelper to idle
+    t =    25.29s     Find the "downloads.import" Button
+    t =    25.69s     Check for interrupting elements affecting "downloads.import" Button
+    t =    25.94s     Synthesize event
+    t =    26.30s     Wait for com.jz.musichelper to idle
+    t =    27.65s Waiting 10.0s for "import.pickFiles" Button to exist
+    t =    28.72s     Checking `Expect predicate `existsNoRetry == 1` for object "import.pickFiles" Button`
+    t =    28.72s         Checking existence of `"import.pickFiles" Button`
+    t =    29.18s Tap "import.pickFiles" Button
+    t =    29.18s     Wait for com.jz.musichelper to idle
+    t =    29.28s     Find the "import.pickFiles" Button
+    t =    29.92s     Check for interrupting elements affecting "import.pickFiles" Button
+    t =    30.29s     Synthesize event
+    t =    30.69s     Wait for com.jz.musichelper to idle
+    t =    30.70s Waiting 90.0s for Button (First Match) to exist
+    t =    31.72s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    31.72s         Checking existence of `Button (First Match)`
+    t =    34.61s         Capturing element debug description
+    t =    34.71s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    34.71s         Checking existence of `Button (First Match)`
+    t =    37.75s         Capturing element debug description
+    t =    38.79s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    38.79s         Checking existence of `Button (First Match)`
+    t =    54.20s         Capturing element debug description
+    t =    54.70s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    54.70s         Checking existence of `Button (First Match)`
+    t =    59.63s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testImportSheetChooseFileOpensSystemPicker]' passed (61.033 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' started.
+    t =     0.00s Start Test at 2026-12-28 05:52:59.970
+    t =     0.03s Set Up
+    t =     0.04s     Open com.jz.musichelper
+    t =     0.04s         Launch com.jz.musichelper
+    t =     0.04s             Terminate com.jz.musichelper:44431
+    t =     3.27s             Setting up automation session
+    t =     6.58s             Wait for com.jz.musichelper to idle
+    t =     9.74s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    10.78s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    10.78s         Checking existence of `"tab.downloads" Button`
+    t =    13.32s Tap "tab.downloads" Button
+    t =    13.32s     Wait for com.jz.musichelper to idle
+    t =    13.41s     Find the "tab.downloads" Button
+    t =    14.19s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    14.64s     Synthesize event
+    t =    15.01s     Wait for com.jz.musichelper to idle
+    t =    16.00s Waiting 10.0s for "downloads.locate" Button to exist
+    t =    17.02s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.locate" Button`
+    t =    17.02s         Checking existence of `"downloads.locate" Button`
+    t =    18.09s Tap "downloads.locate" Button
+    t =    18.09s     Wait for com.jz.musichelper to idle
+    t =    18.29s     Find the "downloads.locate" Button
+    t =    19.07s     Check for interrupting elements affecting "downloads.locate" Button
+    t =    19.63s     Synthesize event
+    t =    19.99s     Wait for com.jz.musichelper to idle
+    t =    20.01s Checking existence of `"downloads.row" Button`
+    t =    21.32s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testLocateButtonIsAvailableAndFindsCurrentDownload]' passed (22.955 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' started.
+    t =     0.00s Start Test at 2026-12-28 05:53:22.925
+    t =     0.02s Set Up
+    t =     0.02s     Open com.jz.musichelper
+    t =     0.02s         Launch com.jz.musichelper
+    t =     0.02s             Terminate com.jz.musichelper:46769
+    t =     5.70s             Setting up automation session
+    t =     9.37s             Wait for com.jz.musichelper to idle
+    t =    12.22s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    13.23s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    13.23s         Checking existence of `"tab.downloads" Button`
+    t =    15.07s Tap "tab.downloads" Button
+    t =    15.07s     Wait for com.jz.musichelper to idle
+    t =    15.27s     Find the "tab.downloads" Button
+    t =    18.34s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    18.87s     Synthesize event
+    t =    19.60s     Wait for com.jz.musichelper to idle
+    t =    22.21s Waiting 10.0s for "downloads.more" Button to exist
+    t =    23.24s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.more" Button`
+    t =    23.24s         Checking existence of `"downloads.more" Button`
+    t =    24.31s Tap "downloads.more" Button[0.50, 0.50]
+    t =    24.31s     Wait for com.jz.musichelper to idle
+    t =    24.42s     Find the "downloads.more" Button
+    t =    25.05s     Check for interrupting elements affecting "downloads.more" Button
+    t =    25.39s     Synthesize event
+    t =    25.39s         Find the "downloads.more" Button
+    t =    26.16s         Find the "downloads.more" Button
+    t =    26.93s         Find the "downloads.more" Button
+    t =    27.93s     Wait for com.jz.musichelper to idle
+    t =    27.94s Waiting 8.0s for "downloads.import" Button to exist
+    t =    28.99s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.import" Button`
+    t =    28.99s         Checking existence of `"downloads.import" Button`
+    t =    29.35s Checking existence of `"downloads.importAppFolder" Button`
+    t =    29.96s Checking existence of `"downloads.storageAudit" Any`
+    t =    35.69s Checking existence of `"downloads.completion" Any`
+    t =    41.36s Tap "downloads.import" Button
+    t =    41.36s     Wait for com.jz.musichelper to idle
+    t =    41.41s     Find the "downloads.import" Button
+    t =    42.12s     Check for interrupting elements affecting "downloads.import" Button
+    t =    42.69s     Synthesize event
+    t =    43.04s     Wait for com.jz.musichelper to idle
+    t =    44.44s Waiting 10.0s for "import.section.files" Any to exist
+    t =    45.53s     Checking `Expect predicate `existsNoRetry == 1` for object "import.section.files" Any`
+    t =    45.53s         Checking existence of `"import.section.files" Any`
+    t =    47.28s Waiting 5.0s for "import.pickFiles" Button to exist
+    t =    48.29s     Checking `Expect predicate `existsNoRetry == 1` for object "import.pickFiles" Button`
+    t =    48.29s         Checking existence of `"import.pickFiles" Button`
+    t =    48.61s Checking existence of `"import.close" Button`
+    t =    49.02s Checking existence of `"folderImport.row" Any`
+    t =    54.36s Tap "import.close" Button
+    t =    54.36s     Wait for com.jz.musichelper to idle
+    t =    54.50s     Find the "import.close" Button
+    t =    55.34s     Check for interrupting elements affecting "import.close" Button
+    t =    56.16s     Synthesize event
+    t =    56.58s     Wait for com.jz.musichelper to idle
+    t =    57.66s Checking existence of `"import.close" Any`
+    t =    65.01s Waiting 10.0s for "screen.downloads" Any to exist
+    t =    66.04s     Checking `Expect predicate `existsNoRetry == 1` for object "screen.downloads" Any`
+    t =    66.04s         Checking existence of `"screen.downloads" Any`
+    t =    66.87s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent]' passed (68.061 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' started.
+    t =     0.00s Start Test at 2026-12-28 05:54:30.986
+    t =     0.03s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:47510
+    t =     4.60s             Setting up automation session
+    t =     7.22s             Wait for com.jz.musichelper to idle
+    t =    10.41s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    11.47s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    11.49s         Checking existence of `"tab.downloads" Button`
+    t =    12.94s Tap "tab.downloads" Button
+    t =    12.94s     Wait for com.jz.musichelper to idle
+    t =    13.46s     Find the "tab.downloads" Button
+    t =    14.06s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    14.66s     Synthesize event
+    t =    15.26s     Wait for com.jz.musichelper to idle
+    t =    16.67s Checking existence of `"downloads.artistFilter" Button`
+    t =    17.69s Checking existence of `"downloads.importEntry" Button`
+    t =    21.78s Checking existence of `"downloads.saveLocation" Any`
+    t =    27.66s Checking existence of `"downloads.path" Any`
+    t =    32.69s Waiting 10.0s for "downloads.search" TextField to exist
+    t =    33.71s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    33.71s         Checking existence of `"downloads.search" TextField`
+    t =    34.40s Tap "downloads.search" TextField
+    t =    34.40s     Wait for com.jz.musichelper to idle
+    t =    34.44s     Find the "downloads.search" TextField
+    t =    35.08s     Check for interrupting elements affecting "downloads.search" TextField
+    t =    35.69s     Synthesize event
+    t =    36.13s     Wait for com.jz.musichelper to idle
+    t =    40.78s Type 'beat' into "downloads.search" TextField
+    t =    40.78s     Wait for com.jz.musichelper to idle
+    t =    41.12s     Find the "downloads.search" TextField
+    t =    43.63s     Check for interrupting elements affecting "downloads.search" TextField
+    t =    44.31s     Synthesize event
+    t =    44.65s     Wait for com.jz.musichelper to idle
+    t =    45.13s Checking existence of `Button (First Match)`
+    t =    47.21s Checking existence of `Button (First Match)`
+    t =    51.76s Checking existence of `"downloads.search.empty" Any`
+    t =    57.44s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testSearchFiltersByArtistAndRemovedDownloadEntriesAreAbsent]' passed (58.648 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' started.
+    t =     0.00s Start Test at 2026-12-28 05:55:29.635
+    t =     0.02s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:50010
+    t =     5.46s             Setting up automation session
+    t =     8.88s             Wait for com.jz.musichelper to idle
+    t =    11.87s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    12.93s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    12.93s         Checking existence of `"tab.downloads" Button`
+    t =    14.82s Tap "tab.downloads" Button
+    t =    14.82s     Wait for com.jz.musichelper to idle
+    t =    14.85s     Find the "tab.downloads" Button
+    t =    15.49s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    16.44s     Synthesize event
+    t =    19.23s     Wait for com.jz.musichelper to idle
+    t =    20.67s Waiting 10.0s for "downloads.search" TextField to exist
+    t =    21.72s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    21.72s         Checking existence of `"downloads.search" TextField`
+    t =    22.60s Waiting 12.0s for "downloads.row" Any to exist
+    t =    23.62s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Any`
+    t =    23.62s         Checking existence of `"downloads.row" Any`
+    t =    26.68s Find the Target Application 'com.jz.musichelper'
+    t =    27.00s Checking existence of `Button (First Match)`
+    t =    28.55s Checking existence of `Button (First Match)`
+    t =    29.65s Find the Button (First Match)
+    t =    31.07s Find the "downloads.row" Button
+    t =    32.42s Waiting 10.0s for "downloads.row" Button to exist
+    t =    33.42s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Button`
+    t =    33.42s         Checking existence of `"downloads.row" Button`
+    t =    34.56s Swipe left "downloads.row" Button
+    t =    34.56s     Wait for com.jz.musichelper to idle
+    t =    34.64s     Find the "downloads.row" Button
+    t =    36.19s     Check for interrupting elements affecting "downloads.row" Button
+    t =    37.12s     Synthesize event
+    t =    38.07s     Wait for com.jz.musichelper to idle
+    t =    43.06s Waiting 5.0s for "downloads.row.delete" Button to exist
+    t =    44.13s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row.delete" Button`
+    t =    44.13s         Checking existence of `"downloads.row.delete" Button`
+    t =    44.67s Tap "downloads.row.delete" Button
+    t =    44.67s     Wait for com.jz.musichelper to idle
+    t =    44.68s     Find the "downloads.row.delete" Button
+    t =    45.12s     Check for interrupting elements affecting "downloads.row.delete" Button
+    t =    45.52s     Synthesize event
+    t =    45.87s     Wait for com.jz.musichelper to idle
+    t =    46.19s Checking existence of `Button (First Match)`
+    t =    47.81s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeDeleteCompletedRow]' passed (48.326 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' started.
+    t =     0.00s Start Test at 2026-12-28 05:56:17.962
+    t =     0.02s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:51654
+    t =     3.60s             Setting up automation session
+    t =     7.77s             Wait for com.jz.musichelper to idle
+    t =    10.94s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    12.01s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    12.01s         Checking existence of `"tab.downloads" Button`
+    t =    17.37s Tap "tab.downloads" Button
+    t =    17.37s     Wait for com.jz.musichelper to idle
+    t =    17.52s     Find the "tab.downloads" Button
+    t =    18.46s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    19.37s     Synthesize event
+    t =    19.85s     Wait for com.jz.musichelper to idle
+    t =    22.46s Waiting 10.0s for "downloads.search" TextField to exist
+    t =    23.48s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    23.48s         Checking existence of `"downloads.search" TextField`
+    t =    24.63s Waiting 12.0s for "downloads.row" Any to exist
+    t =    25.67s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Any`
+    t =    25.67s         Checking existence of `"downloads.row" Any`
+    t =    28.75s Find the Target Application 'com.jz.musichelper'
+    t =    29.07s Checking existence of `Button (First Match)`
+    t =    30.78s Checking existence of `Button (First Match)`
+    t =    32.16s Find the Button (First Match)
+    t =    33.25s Find the "downloads.row" Button
+    t =    34.52s Waiting 10.0s for "downloads.row" Button to exist
+    t =    35.54s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Button`
+    t =    35.54s         Checking existence of `"downloads.row" Button`
+    t =    37.28s Swipe left "downloads.row" Button
+    t =    37.28s     Wait for com.jz.musichelper to idle
+    t =    37.75s     Find the "downloads.row" Button
+    t =    40.78s     Check for interrupting elements affecting "downloads.row" Button
+    t =    41.40s     Synthesize event
+    t =    42.25s     Wait for com.jz.musichelper to idle
+    t =    43.02s Waiting 5.0s for "downloads.row.edit" Any to exist
+    t =    44.02s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row.edit" Any`
+    t =    44.02s         Checking existence of `"downloads.row.edit" Any`
+    t =    45.96s Waiting 5.0s for "downloads.row.delete" Any to exist
+    t =    47.01s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row.delete" Any`
+    t =    47.01s         Checking existence of `"downloads.row.delete" Any`
+    t =    48.49s Find the "downloads.row.edit" Any
+    t =    50.65s Find the "downloads.row.delete" Any
+    t =    53.20s Find the "downloads.row.delete" Button
+    t =    55.08s Find the Target Application 'com.jz.musichelper'
+    t =    55.47s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testSwipeEditSitsLeftOfDelete]' passed (56.240 seconds).
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' started.
+    t =     0.00s Start Test at 2026-12-28 05:57:14.203
+    t =     0.03s Set Up
+    t =     0.03s     Open com.jz.musichelper
+    t =     0.03s         Launch com.jz.musichelper
+    t =     0.03s             Terminate com.jz.musichelper:53349
+    t =     4.25s             Setting up automation session
+    t =    12.20s             Wait for com.jz.musichelper to idle
+    t =    15.64s Waiting 10.0s for "tab.downloads" Button to exist
+    t =    16.65s     Checking `Expect predicate `existsNoRetry == 1` for object "tab.downloads" Button`
+    t =    16.65s         Checking existence of `"tab.downloads" Button`
+    t =    18.91s Tap "tab.downloads" Button
+    t =    18.91s     Wait for com.jz.musichelper to idle
+    t =    19.18s     Find the "tab.downloads" Button
+    t =    20.05s     Check for interrupting elements affecting "tab.downloads" Button
+    t =    24.62s     Synthesize event
+    t =    26.17s     Wait for com.jz.musichelper to idle
+    t =    30.00s Waiting 10.0s for "downloads.search" TextField to exist
+    t =    31.03s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.search" TextField`
+    t =    31.03s         Checking existence of `"downloads.search" TextField`
+    t =    32.22s Waiting 12.0s for "downloads.row" Any to exist
+    t =    33.23s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Any`
+    t =    33.24s         Checking existence of `"downloads.row" Any`
+    t =    37.82s Find the Target Application 'com.jz.musichelper'
+    t =    38.18s Checking existence of `Button (First Match)`
+    t =    41.53s Checking existence of `"downloads.search" TextField`
+    t =    42.25s Find the "downloads.search" TextField
+    t =    42.96s Find the Target Application 'com.jz.musichelper'
+    t =    43.32s Find the Target Application 'com.jz.musichelper'
+    t =    43.86s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    43.86s     Wait for com.jz.musichelper to idle
+    t =    44.07s     Find the Target Application 'com.jz.musichelper'
+    t =    44.51s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    45.23s     Synthesize event
+    t =    45.24s         Find the Target Application 'com.jz.musichelper'
+    t =    45.61s         Find the Target Application 'com.jz.musichelper'
+    t =    46.11s         Find the Target Application 'com.jz.musichelper'
+    t =    46.64s         Find the Target Application 'com.jz.musichelper'
+    t =    47.08s         Find the Target Application 'com.jz.musichelper'
+    t =    48.19s     Wait for com.jz.musichelper to idle
+    t =    49.13s Checking existence of `"downloads.search" TextField`
+    t =    49.74s Find the "downloads.search" TextField
+    t =    50.42s Find the Target Application 'com.jz.musichelper'
+    t =    50.72s Find the Target Application 'com.jz.musichelper'
+    t =    51.03s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    51.03s     Wait for com.jz.musichelper to idle
+    t =    51.08s     Find the Target Application 'com.jz.musichelper'
+    t =    51.47s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    51.84s     Synthesize event
+    t =    51.86s         Find the Target Application 'com.jz.musichelper'
+    t =    52.13s         Find the Target Application 'com.jz.musichelper'
+    t =    52.47s         Find the Target Application 'com.jz.musichelper'
+    t =    52.84s         Find the Target Application 'com.jz.musichelper'
+    t =    53.23s         Find the Target Application 'com.jz.musichelper'
+    t =    54.52s     Wait for com.jz.musichelper to idle
+    t =    55.46s Checking existence of `"downloads.search" TextField`
+    t =    56.12s Find the "downloads.search" TextField
+    t =    56.84s Find the Target Application 'com.jz.musichelper'
+    t =    57.27s Find the Target Application 'com.jz.musichelper'
+    t =    57.64s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    57.64s     Wait for com.jz.musichelper to idle
+    t =    57.71s     Find the Target Application 'com.jz.musichelper'
+    t =    58.15s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    58.62s     Synthesize event
+    t =    58.66s         Find the Target Application 'com.jz.musichelper'
+    t =    59.08s         Find the Target Application 'com.jz.musichelper'
+    t =    59.67s         Find the Target Application 'com.jz.musichelper'
+    t =    60.09s         Find the Target Application 'com.jz.musichelper'
+    t =    60.82s         Find the Target Application 'com.jz.musichelper'
+    t =    62.14s     Wait for com.jz.musichelper to idle
+    t =    62.95s Checking existence of `"downloads.search" TextField`
+    t =    63.87s Find the "downloads.search" TextField
+    t =    64.69s Find the Target Application 'com.jz.musichelper'
+    t =    65.04s Find the Target Application 'com.jz.musichelper'
+    t =    65.42s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    65.42s     Wait for com.jz.musichelper to idle
+    t =    65.55s     Find the Target Application 'com.jz.musichelper'
+    t =    65.94s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    66.37s     Synthesize event
+    t =    66.40s         Find the Target Application 'com.jz.musichelper'
+    t =    66.81s         Find the Target Application 'com.jz.musichelper'
+    t =    67.17s         Find the Target Application 'com.jz.musichelper'
+    t =    67.43s         Find the Target Application 'com.jz.musichelper'
+    t =    67.90s         Find the Target Application 'com.jz.musichelper'
+    t =    69.04s     Wait for com.jz.musichelper to idle
+    t =    69.74s Checking existence of `"downloads.search" TextField`
+    t =    70.29s Find the "downloads.search" TextField
+    t =    70.92s Find the Target Application 'com.jz.musichelper'
+    t =    71.36s Find the Target Application 'com.jz.musichelper'
+    t =    71.73s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    71.73s     Wait for com.jz.musichelper to idle
+    t =    71.81s     Find the Target Application 'com.jz.musichelper'
+    t =    72.30s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    72.71s     Synthesize event
+    t =    72.75s         Find the Target Application 'com.jz.musichelper'
+    t =    73.41s         Find the Target Application 'com.jz.musichelper'
+    t =    73.96s         Find the Target Application 'com.jz.musichelper'
+    t =    74.31s         Find the Target Application 'com.jz.musichelper'
+    t =    74.61s         Find the Target Application 'com.jz.musichelper'
+    t =    75.62s     Wait for com.jz.musichelper to idle
+    t =    76.51s Checking existence of `"downloads.search" TextField`
+    t =    77.36s Find the "downloads.search" TextField
+    t =    78.00s Find the Target Application 'com.jz.musichelper'
+    t =    78.39s Find the Target Application 'com.jz.musichelper'
+    t =    78.68s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    78.68s     Wait for com.jz.musichelper to idle
+    t =    78.73s     Find the Target Application 'com.jz.musichelper'
+    t =    78.99s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    79.47s     Synthesize event
+    t =    79.49s         Find the Target Application 'com.jz.musichelper'
+    t =    79.97s         Find the Target Application 'com.jz.musichelper'
+    t =    80.40s         Find the Target Application 'com.jz.musichelper'
+    t =    80.79s         Find the Target Application 'com.jz.musichelper'
+    t =    81.22s         Find the Target Application 'com.jz.musichelper'
+    t =    82.44s     Wait for com.jz.musichelper to idle
+    t =    83.17s Checking existence of `"downloads.search" TextField`
+    t =    84.06s Find the "downloads.search" TextField
+    t =    84.85s Find the Target Application 'com.jz.musichelper'
+    t =    85.28s Find the Target Application 'com.jz.musichelper'
+    t =    85.62s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    85.62s     Wait for com.jz.musichelper to idle
+    t =    85.66s     Find the Target Application 'com.jz.musichelper'
+    t =    86.05s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    86.48s     Synthesize event
+    t =    86.51s         Find the Target Application 'com.jz.musichelper'
+    t =    86.83s         Find the Target Application 'com.jz.musichelper'
+    t =    87.19s         Find the Target Application 'com.jz.musichelper'
+    t =    87.59s         Find the Target Application 'com.jz.musichelper'
+    t =    88.33s         Find the Target Application 'com.jz.musichelper'
+    t =    89.75s     Wait for com.jz.musichelper to idle
+    t =    90.56s Checking existence of `"downloads.search" TextField`
+    t =    91.06s Find the "downloads.search" TextField
+    t =    91.78s Find the Target Application 'com.jz.musichelper'
+    t =    92.19s Find the Target Application 'com.jz.musichelper'
+    t =    92.76s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 452.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 692.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    92.76s     Wait for com.jz.musichelper to idle
+    t =    92.86s     Find the Target Application 'com.jz.musichelper'
+    t =    93.26s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =    94.05s     Synthesize event
+    t =    94.06s         Find the Target Application 'com.jz.musichelper'
+    t =    94.48s         Find the Target Application 'com.jz.musichelper'
+    t =    94.86s         Find the Target Application 'com.jz.musichelper'
+    t =    95.32s         Find the Target Application 'com.jz.musichelper'
+    t =    95.77s         Find the Target Application 'com.jz.musichelper'
+    t =    97.13s     Wait for com.jz.musichelper to idle
+    t =    98.38s Checking existence of `Button (First Match)`
+    t =   101.62s Checking existence of `Button (First Match)`
+    t =   105.19s Checking existence of `"downloads.search" TextField`
+    t =   106.08s Find the "downloads.search" TextField
+    t =   107.37s Find the Target Application 'com.jz.musichelper'
+    t =   107.91s Find the Target Application 'com.jz.musichelper'
+    t =   108.29s Press Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 532.0) for 0.1 seconds, then drag to Target Application 'com.jz.musichelper'[0.00, 0.00] -> (201.0, 382.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   108.29s     Wait for com.jz.musichelper to idle
+    t =   108.37s     Find the Target Application 'com.jz.musichelper'
+    t =   108.92s     Check for interrupting elements affecting "JZ 音乐" Application
+    t =   109.54s     Synthesize event
+    t =   109.55s         Find the Target Application 'com.jz.musichelper'
+    t =   110.00s         Find the Target Application 'com.jz.musichelper'
+    t =   111.46s         Find the Target Application 'com.jz.musichelper'
+    t =   112.09s         Find the Target Application 'com.jz.musichelper'
+    t =   112.73s         Find the Target Application 'com.jz.musichelper'
+    t =   113.84s     Wait for com.jz.musichelper to idle
+    t =   116.46s Checking existence of `Button (First Match)`
+    t =   118.22s Checking existence of `Button (First Match)`
+    t =   119.72s Find the Button (First Match)
+    t =   121.50s Find the "downloads.row" Button
+    t =   123.04s Waiting 10.0s for "downloads.row" Button to exist
+    t =   124.06s     Checking `Expect predicate `existsNoRetry == 1` for object "downloads.row" Button`
+    t =   124.07s         Checking existence of `"downloads.row" Button`
+    t =   125.08s Tap "downloads.row" Button
+    t =   125.08s     Wait for com.jz.musichelper to idle
+    t =   125.12s     Find the "downloads.row" Button
+    t =   126.37s     Check for interrupting elements affecting "downloads.row" Button
+    t =   126.97s     Synthesize event
+    t =   127.41s     Wait for com.jz.musichelper to idle
+    t =   127.45s Waiting 12.0s for "player.close" Button to exist
+    t =   128.50s     Checking `Expect predicate `existsNoRetry == 1` for object "player.close" Button`
+    t =   128.50s         Checking existence of `"player.close" Button`
+    t =   131.26s Waiting 8.0s for "player.title" Any to exist
+    t =   132.28s     Checking `Expect predicate `existsNoRetry == 1` for object "player.title" Any`
+    t =   132.29s         Checking existence of `"player.title" Any`
+    t =   134.25s Find the "player.title" Any
+    t =   134.54s Tap "player.close" Button
+    t =   134.54s     Wait for com.jz.musichelper to idle
+    t =   134.61s     Find the "player.close" Button
+    t =   135.77s     Check for interrupting elements affecting "player.close" Button
+    t =   137.25s     Synthesize event
+    t =   137.87s     Wait for com.jz.musichelper to idle
+    t =   138.04s Checking existence of `"player.close" Button`
+    t =   139.61s Checking existence of `"player.close" Button`
+    t =   140.45s Tear Down
+Test Case '-[JZMusicHelperUITests.DownloadsUITests testTappingCompletedRowAutoOpensPlayer]' passed (143.008 seconds).
+Test Suite 'DownloadsUITests' failed at 2026-12-28 05:59:37.211.
+	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.741) seconds
+Test Suite 'JZMusicHelperUITests.xctest' failed at 2026-12-28 05:59:37.217.
+	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.747) seconds
+Test Suite 'Selected tests' failed at 2026-12-28 05:59:37.218.
+	 Executed 14 tests, with 1 failure (0 unexpected) in 1015.731 (1015.751) seconds
+2026-12-28 06:01:48.312 xcodebuild[22756:63255] [MT] IDETestOperationsObserverDebug: 1197.897 elapsed -- Testing started completed.
+2026-12-28 06:01:48.313 xcodebuild[22756:63255] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 06:01:48.313 xcodebuild[22756:63255] [MT] IDETestOperationsObserverDebug: 1197.898 sec, +1197.897 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/JZ-private-music-/JZ-private-music-/build/DerivedData/Logs/Test/Test-JZMusicHelper-2026.12.28_05-41-16-+0000.xcresult
+
+Failing tests:
+	DownloadsUITests.testEditModeSelectAllSelectsVisibleRows()
+
+** TEST FAILED **
+
+Testing started

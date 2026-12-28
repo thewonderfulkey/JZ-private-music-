@@ -1,0 +1,22 @@
+{
+  "role": "evidence-reconciliation",
+  "round": "v3-M8-17",
+  "verdict": "PASS",
+  "must_fix": [],
+  "checked": [
+    "第3轮复核：round2 的 2 项 MUST_FIX 均已落实——(1) plan/HANDOFF/README 不再硬编码 manifest 文件数（统一为「manifest 已生成（判据 14/14）」；当前计数仅作为 round2 问题的历史叙述保留）；(2) plan T49g/T50f、HANDOFF、README §5 的裁判状态统一为「功能裁判 PASS；证据对账 round1 FAIL（7 项）→ round2 FAIL（2 项）均已修、round3 复核中」，无预写 PASS（plan T49g/T50f 为「进行中」，符合复核前状态）。",
+    "round2 notes 也已落实：judge-request-evidence.md 正文第4条取消日志引用已改为 r28-cancel-log-tail 仅 08:16:07Z 两行、08:15:54Z presented 在 r28-import-log-tail 尾与 r28-after-container.json；KB-0015 的「residuals #4」改为「residuals」，并注明 #54 仅有 logs-52236571865.zip、无单独 run.json/jobs.json。",
+    "round1 的 7 项修复保持有效：KB-0015 #54 失败事实、KB-0034 无 r26/无录屏、KB-0034/KB-0026 旧 T49 标 SUPERSEDED、plan 最终态与 §3 验收、取消日志引用、需求 §1 第4/5条、R6 baseline 表述。",
+    "manifest：本轮重建后 files[] 380 条，逐条重算 sha256 与 bytes 全部一致（写入本轮判决前）；evidence/v3-M8-17 共 386 个文件，仅 manifest.json 自身与 5 个未签名候选 IPA 未列入 files；criteria 14/14 均 ok=true、无 pending；residuals 6 条；judge/ 目录含 verdict-evidence-round1.json/round2.json、verdict-functional.json 及其 round1 归档，round1/round2 判决未被覆盖（round1 10917 B/sha 3301774907612183cb79db229cd083f03f429454ef2ea68b8ad83dead75389f8；round2 6290 B/sha 8fe6289b7480cc5a2fcbc93f9287998eabad57c70df1fe08e7ac4484c82b2055）。",
+    "CI 当前 run：verify-fast #59（52252727570）completed/success head 286c2520，gates/logic/adapters 全 success；ui-targeted #57（52252732077）completed/success head 286c2520，plan+ui jobs success，日志 14 Test Case passed/0 failed、Executed 14 tests, with 0 failures、** TEST SUCCEEDED **；fast-ipa #28（52252736412）completed/success head 286c2520，日志 v2.5.17 (build 20)、BUILD SUCCEEDED；与 manifest criteria 一致。",
+    "CI 历史：verify #58/57/56/54/55、fast-ipa #27/#26/#25/#24/#23、ui #53/#54/#56 结论与 README/manifest residuals 一致（#53/#54 均 14/1 TEST FAILED、kAXErrorCannotComplete 未到断言；#56 14/1 Multiple matching elements；#26 包内版本 2.5.17 != 2.5.17）；#55 无本地 run JSON/日志，仅文字记录且未写成绿。",
+    "IPA：r28 audit 16/16 ok、2.5.17/20，本地 IPA 6,928,123 B/sha a93147aa985e39e732718e539a511ba600027f70725950aa9ba7a78b5c946af7、main 22,952,264 B/7c03d0d354405017eba2fc19c19944f9fc81bbd5d7becff3f25f2cc9929251d8；r27/r25/r24/r23 的 bytes/sha256/main 与 manifest/audit 一致。",
+    "真机/本地：install-r28.log 16:10:45 Installation succeed；r28-01..14 均存在；r28-import-log-tail 08:14:14Z→08:15:23Z dup=1；r28-cancel-log-tail 两行 08:16:07Z cancelled；r28-after-container 与 baseline 目录计数一致、records 680、import.log 8364；gates-r28.log 66/66 + exit=0；core-tests-r27.log 1820/0；kb.py check 34 张通过；产品树 vs HEAD 286c2520 无改动。",
+    "文档一致性：CHANGELOG v2.5.17/20 的 r28 bytes/sha/main/run、候选值、失败历史与证据一致；README §2 R1–R7、§5（功能 PASS；证据 round1 FAIL 7→round2 FAIL 2→round3 复核中）与证据一致；plan §3 为最终 R4/R7；需求 R1–R7 与 §1 修正一致；KB-0034/KB-0015/KB-0026/KB-0012 与证据一致；plan §5 KB 判定结论存在。"
+  ],
+  "notes": [
+    "本轮判 PASS 后按既定流程收尾：把 README §5、plan T49g/T50f、HANDOFF 的 round3 复核中/进行中回填为最终 PASS/完成，并重建 manifest（写入本轮 verdict 后 verdict-evidence.json 的哈希会变化；当前 manifest 的 judge_evidence 仍为 round2 FAIL、verdict-evidence.json 仍为 round2 内容，这是请求书「判决落盘前生成 manifest」的预期状态）。",
+    "历史说明：manifest 的 residuals 仍保留「#55 被 #56 concurrency 取消」而无 #55 run JSON/日志；KB-0015 已注明 #54 无单独 run.json/jobs.json。均已如实记录、未写成绿，不影响本轮通过。",
+    "round1/round2 判决文件保留，round3 写入 verdict-evidence.json；当前 manifest 380 files/14 criteria 已核对（写入前）。"
+  ]
+}

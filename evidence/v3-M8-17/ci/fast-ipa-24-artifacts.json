@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 18022468916,
+      "node_id": "MDg6QXJ0aWZhY3QxODAyMjQ2ODkxNg==",
+      "name": "JZ-Music-v3-fast-ipa",
+      "size_in_bytes": 6849303,
+      "url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/18022468916",
+      "archive_download_url": "https://api.github.com/repos/thewonderfulkey/JZ-private-music-/actions/artifacts/18022468916/zip",
+      "expired": false,
+      "digest": "sha256:f313689fa0837415842a25593c234b41ccbdba466b2d0ac8ddb0fac1ebf573f6",
+      "created_at": "2026-12-28T05:07:34Z",
+      "updated_at": "2026-12-28T05:07:34Z",
+      "expires_at": "2027-01-04T05:07:25Z",
+      "workflow_run": {
+        "id": 52227610348,
+        "repository_id": 1439249219,
+        "head_repository_id": 1439249219,
+        "head_branch": "fix/m811",
+        "head_sha": "262b01bcdf0afdebebe9dae241d7d40879fadb51"
+      }
+    }
+  ]
+}

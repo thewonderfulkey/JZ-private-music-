@@ -1,0 +1,41 @@
+﻿2026-12-28T07:26:49.7546420Z ##[group]Run actions/cache@v4
+2026-12-28T07:26:49.7547980Z with:
+2026-12-28T07:26:49.7548720Z   path: build/DerivedData
+~/Library/Caches/org.swift.swiftpm
+
+2026-12-28T07:26:49.7550510Z   key: sim-macOS-dd25a02f5eb539ecf2fa71e249a09d19860a874e40d68ac9279e49648e24c1ea
+2026-12-28T07:26:49.7551760Z   restore-keys: sim-macOS-
+
+2026-12-28T07:26:49.7552480Z   enableCrossOsArchive: false
+2026-12-28T07:26:49.7553180Z   fail-on-cache-miss: false
+2026-12-28T07:26:49.7553860Z   lookup-only: false
+2026-12-28T07:26:49.7554480Z   save-always: false
+2026-12-28T07:26:49.7555080Z env:
+2026-12-28T07:26:49.7569170Z   DEV: FDBCA79A-8A44-4802-AC6C-4E574CCB166E
+2026-12-28T07:26:49.7630780Z ##[endgroup]
+2026-12-28T07:27:03.1601980Z (node:3260) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-28T07:27:03.2599650Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-28T07:27:06.4376820Z (node:3260) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-28T07:27:06.4381190Z Cache hit for restore-key: sim-macOS-131c19f6e715ef8aa3dc2f03fc60a08993f7237ba693142ca5faf5c060db6b55
+2026-12-28T07:27:08.3124140Z Received 0 of 180524400 (0.0%), 0.0 MBs/sec
+2026-12-28T07:27:09.6222840Z Received 0 of 180524400 (0.0%), 0.0 MBs/sec
+2026-12-28T07:27:11.0733740Z Received 0 of 180524400 (0.0%), 0.0 MBs/sec
+2026-12-28T07:27:12.7901500Z Received 4194304 of 180524400 (2.3%), 0.7 MBs/sec
+2026-12-28T07:27:13.8977270Z Received 8388608 of 180524400 (4.6%), 1.2 MBs/sec
+2026-12-28T07:27:15.6106780Z Received 29360128 of 180524400 (16.3%), 3.3 MBs/sec
+2026-12-28T07:27:16.9230150Z Received 41943040 of 180524400 (23.2%), 4.1 MBs/sec
+2026-12-28T07:27:17.9837110Z Received 71303168 of 180524400 (39.5%), 6.2 MBs/sec
+2026-12-28T07:27:19.0374120Z Received 75497472 of 180524400 (41.8%), 6.0 MBs/sec
+2026-12-28T07:27:20.2878400Z Received 104857600 of 180524400 (58.1%), 7.6 MBs/sec
+2026-12-28T07:27:21.3917050Z Received 109051904 of 180524400 (60.4%), 7.3 MBs/sec
+2026-12-28T07:27:22.6924190Z Received 109051904 of 180524400 (60.4%), 6.7 MBs/sec
+2026-12-28T07:27:24.0570010Z Received 134217728 of 180524400 (74.3%), 7.5 MBs/sec
+2026-12-28T07:27:25.3132980Z Received 134217728 of 180524400 (74.3%), 7.0 MBs/sec
+2026-12-28T07:27:26.7574850Z Received 134217728 of 180524400 (74.3%), 6.5 MBs/sec
+2026-12-28T07:27:28.0823850Z Received 163577856 of 180524400 (90.6%), 7.4 MBs/sec
+2026-12-28T07:27:29.4961880Z Received 176330096 of 180524400 (97.7%), 7.5 MBs/sec
+2026-12-28T07:27:30.2014550Z Received 180524400 of 180524400 (100.0%), 7.4 MBs/sec
+2026-12-28T07:27:30.3024150Z Cache Size: ~172 MB (180524400 B)
+2026-12-28T07:27:30.4032880Z [command]/usr/local/bin/gtar -xf /Users/runner/work/_temp/cc8a74a9-d7c3-4e5f-844b-969d054f5971/cache.tzst -P -C /Users/runner/work/JZ-private-music-/JZ-private-music- --delay-directory-restore --use-compress-program unzstd
+2026-12-28T07:28:36.6889470Z Cache restored successfully
+2026-12-28T07:28:36.7664620Z Cache restored from key: sim-macOS-131c19f6e715ef8aa3dc2f03fc60a08993f7237ba693142ca5faf5c060db6b55

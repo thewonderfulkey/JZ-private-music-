@@ -1,0 +1,29 @@
+{
+  "role": "functional",
+  "round": "v3-M8-17",
+  "verdict": "PASS",
+  "must_fix": [],
+  "criteria": {
+    "R1": "PASS",
+    "R2": "PASS",
+    "R3": "PASS",
+    "R4": "PASS",
+    "R5": "PASS",
+    "R6": "PASS",
+    "R7": "PASS"
+  },
+  "notes": [
+    "R1：r28-07-menu.png 菜单只有「导入本地音乐」；DownloadMoreMenu.swift 仅 downloads.import + 选中歌曲时 downloads.writebackSelected（writebackCount = selection.isEmpty ? 0 : count），无第二项；空态 DownloadsScreen 只保留 downloads.empty.import 一个导入按钮；AppFolderImportSheet.swift 已删除，ios-v3 内 grep importAppFolder/AppFolderImportSheet/folderImport 只剩 UITests 的「不存在」断言；CI ui-targeted #57 的 testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent、testEmptyDownloadsShowsImportCallToAction 通过；G33 R4 反锚 App 内入口与 autoPick 并带红例。",
+    "R2：真机 r28-07（菜单）→ r28-08（导入页：关闭 / 标题「导入本地音乐」/「选择文件导入」/「选择文件」按钮）→ r28-14（关闭回下载页）；ImportSheet.swift 只在「选择文件」按钮里调 model.pickAndBeginImport()（63-64 行），无 autoPick、无 onAppear/转场自动弹选择器；系统选择器日志 r28-import-log-tail.txt 首次 picker.presented 在 08:14:14Z，晚于导入页截图（16:12）；CI UI 断言 import.close/import.pickFiles 与空态关闭回空态；G33/G36 禁止 autoPick。",
+    "R3：r28-09 系统多选选择器（我的 iPhone，勾选圈/全选/打开）→ r28-10 选中 1 首 → r28-11 导入结果「跳过重复 1 首」；日志 08:14:14Z picker.presented types=audio,item asCopy=true multiple=true → 08:15:22Z picker.callback 1 → import.picked/acquire.ok → 08:15:23Z import.done imported=0 dup=1 fail=0；取消 r28-12 → r28-13 回导入页无报错，08:15:54Z presented → 08:16:07Z picker.cancelled/outcome cancelled，无任何 import.* 事件。取消后页面仍显示上一次「已选 1 个文件」属既有显示（非报错）；按首进度条因单文件 1 秒完成本轮未截到，进度 UI 代码未改。",
+    "R4：r28-01 导航栏左上三点与右上「多选」同一行；头部顺序 =「下载」标题 → 头图卡片（80 渐变头图 + 我的下载 + 680 首·45 小时 31 分·25 GB）→ 胶囊行 → 44pt 搜索框 → 列表；DownloadActionBar 与 FavoritesScreen.headerButton 逐项一致（Typography.caption、Palette.surface、Capsule、横 Spacing.m=12 / 纵 Spacing.s=8、HStack spacing s；播放全部/随机靠左、Spacer(minLength: s)、定位靠右）；CI #57 testHeaderActionsAndSearchSitBelowBanner 断言三点/多选 midY 同排、播放全部<随机<定位且三枚同 midY、搜索框在操作行下方、screen.downloads/downloads.count 在 AX 各恰好 1 个；G36 R15/T51 锚点+红例。",
+    "R5：r28-05（收缩态点右上多选）显示「完成」强调色、行选择圈、底栏「已选 0 首 / 全选 / 删除所选」；CI #57 的 testEditModeSelectAllSelectsVisibleRows、testEditModeMultiDeleteNeedsConfirm、testSwipeEditSitsLeftOfDelete、testSwipeDeleteCompletedRow 均 passed（含删除完成回到「多选」）；底栏/左滑/行契约代码本轮未改。",
+    "R6：baseline-container.json 与 r28-after-container.json 计数一致：Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / Downloads.json 680（import.log 8293→8364 行仅本轮操作日志）；产品 diff（d08d614a..286c2520）未触 DocumentPickerLive（0 改动）、ImportEngine、LocalDedupe、IdentityEngine、LocalImportSourceLive；日志 picker.presented types=audio,item asCopy=true multiple=true 证明选择器参数/多选未变；本轮真机导入的是已入库重复文件（dup=1），不新增记录。",
+    "R7：DownloadHeaderScrollPolicy.progress(offset)=clamp(offset/120,0,1) 为唯一策略；DownloadsScreen 用 onScrollGeometryChange 读取 contentOffset.y + contentInsets.top 逐帧写 headerCollapse，无阈值布尔开关、无 withAnimation、无定时器/等待；大标题高度×(1−collapse)+scaleEffect+末段 0.7→1 淡出、collapse==1 移除；DownloadHeader 头图 80→28、圆角 Radius.card→Radius.artwork、内边距/段距 lerp、图标 0.72→1 交叉淡变、两套文字 0.35→0.85 / 0.5→0.95 交叉淡变、卡片 0.62→1 溶解；胶囊行/44pt 搜索框不参与插值；searchFocused 时仍折叠头图与操作行、保留搜索框。真机 r28-01/02/03/04/06 证明中间态渐进（r28-02 标题/头图缩小、r28-03 仍见很小标题、r28-04 并入单行摘要条、回顶恢复）；CI #57 testHeaderCollapsesWhileScrollingAndKeepsControls（40pt 慢滚标题仍在且搜索框上移→滚到紧凑条→按钮/搜索框 isHittable→回顶恢复）通过；Core DownloadHeaderScrollPolicyTests 3 条、Core 1820/0；G36 T50 反锚 headerCollapsed/collapseAt/expandAt/withAnimation 并带红例。真机未拍录屏，逐帧观感由代码确定性映射 + 多偏移中间态截图 + UI 中间态断言 + 策略单测共同支撑。",
+    "症状掩盖核对：产品代码无新增等待/定时器/重试/只改文案；r25 的 36/8 阈值与 withAnimation 已删除并被 G36 红例反锚。唯一口径变化是 tools/dev/run_ui_tests.sh 的 ax_environment_only：仅当日志含 kAXErrorCannotComplete 或 Timed out while evaluating UI query、完全没有 XCTAssert、且所有 error: -[JZMusicHelperUITests.*] 行都属两类 AX 动作错误时才归 env_failed 自动重试一次；真实断言失败仍判 test_failed；本地实跑 `wsl bash tools/dev/run_ui_tests.sh --selftest` 得 PASS (9 cases)；最终 CI UI #57 第 1 次即 pass（未用到重试）。",
+    "第二套引擎/越界：无第二套导入或去重引擎——仍走 LocalLibraryModel.pickAndBeginImport → pickFiles → beginImport → service.importFiles 同一条；新增仅唯一策略 DownloadHeaderScrollPolicy（UI 复用 progress/lerp/smoothstep，无第二份阈值/常量）；产品 diff 仅 Version.xcconfig、Download 相关文件（删 AppFolderImportSheet、删 T48 端口/文案/2 条 Core 断言、改 DownloadsScreen/DownloadHeader/ImportSheet/DownloadMoreMenu/LocalLibraryModel/LocalLibrary* /LocalImportCopy、新增 policy+3 条测试）+ UITests + 闸/run_ui_tests.sh；DocumentPickerLive、ImportEngine、LocalDedupe、IdentityEngine、DownloadModel、DownloadRow/SongRow、收藏页、旧线 ios/ 均未动；Domain 的 appFolderAudioFiles/claimAppFolderFiles 保留但无 UI 入口。",
+    "候选历史与最终包：README/CHANGELOG 如实列出 r23(1787e66a)/r24(262b01bc)/r25(47f1c9a3，被老板否决)/r27(4f4deee7，UI #56 AX 重复标识实红)/r28(286c2520，最终)，并记录 fast-ipa #26 CRLF 失败、UI #53/#54 kAXErrorCannotComplete 环境失败、#55 取消、#56 失败，未冒充最终；最终证据只认 r28：install-r28.log 16:10:45 Installation succeed（2.5.17 (20)）、audit-r28.json 16/16、verify-fast #59 / ui-targeted #57 / fast-ipa #28 的 head 均为 286c2520（UI #57 = 14 tests / 0 failures / TEST SUCCEEDED）。",
+    "残余接受：① 系统选择器 asCopy:true 选 App 内 690 首(27GB) 仍可能长时间不回调——KB-0026 既有系统行为，老板本轮明确要求恢复旧链路并去掉 App 内入口，真机只验单文件 dup=1 + 取消，未声称批量成功；② 新歌首次入库未真机验（本轮只导重复文件；已验 picker→callback→acquire→去重→报告主链，Core 1820/0 与 12-25 同引擎 680 导入证据覆盖）；③ 滚动收缩依赖 iOS 18+ onScrollGeometryChange，部署目标 iOS 17.0，iOS 17 上头部保持展开（不崩溃）——已如实登记，真机/CI 均 iOS 18+，建议若老板有 iOS 17 设备需补 GeometryReader/PreferenceKey 兼容；④ 真机未拍录屏（4 张偏移截图 + UI 中间态断言 + 策略单测）。以上均为记录项，未发现把已知产品缺陷冒充已修，不写 must_fix。",
+    "交付卫生记录（非功能阻断）：286c2520 之后的 CHANGELOG 2.5.17 段、KB-0034/KB-0026/KB-0015 追加、计划/HANDOFF、需求 T50/T51 段目前仍是工作区未提交改动（产品树 HEAD 仍为 286c2520，未混入未验改动），交付前需随证据/文档一并提交。"
+  ]
+}

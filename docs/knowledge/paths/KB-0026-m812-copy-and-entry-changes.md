@@ -121,7 +121,8 @@
   - 移除 `AppFolderImportSheet`、菜单/空态 App 内入口、`LocalLibraryServing.appFolderCandidates`、`LocalLibraryModel.folderCandidates/refreshFolderCandidates`、`LocalImportCopy.appFolder*` 与 T48 两条 Core 断言。
   - 详见 KB-0034 与需求 `docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`。
 - **下载页布局**（老板原话：「除了那三个点，定位、多选、搜索框都应该在我的下载那个图片的下面，而不是上面，你可以参考我的收藏那个UI排版」；随后 2026-12-28 下午追加「排版太丑了，定位和多选怎么放的那么丑，把搜索框以上的部分全部重新编排」）：
-  - `DownloadsScreen` 改为收藏页同款固定头部：`VStack { header; List }`；header = `下载` 标题（`downloads.title`）→ `DownloadHeader` surface 头图卡片（80 渐变头图 + 我的下载 + 摘要）→ `DownloadActionBar` 四等宽统一操作条（同一 surface 容器、44pt 命中、细分隔线：播放全部强调色 / 随机 / 定位 / 多选）→ `DownloadSearchRow`（44pt surface 搜索框）→ 列表。
-  - 导航栏只留左上三点（`.topBarLeading`），删除 `.topBarTrailing` 的定位/编辑与 `.safeAreaInset(.top)` 搜索框；搜索框不在 List/if 里（G07）；搜索聚焦时折叠头图与操作条、搜索框保留。
-  - 编辑态按钮文案 `多选` ↔ `完成`（原「编辑」→ 改；编辑态「完成」强调色）；底栏全选/删除/进度、左滑、行契约不变。
-- 防再犯：G33 R4、G36 R15/T49（见 KB-0034）；UI `testHeaderActionsAndSearchSitBelowBanner` 用元素 frame 校验三点在头图上方、四枚操作同在头图卡片下方同一行（midY ≤2pt）、搜索框在操作条下方；`testEditModeSelectAllSelectsVisibleRows` 校验编辑态定位可用。
+  - **⚠ 以下 r24/r25 口径已被 T50/T51 取代（最终见 KB-0034 追加：收藏页同款胶囊行 + 多选移导航栏右上 + 逐帧平滑收缩）**：`DownloadsScreen` 改为收藏页同款固定头部：`VStack { header; List }`；header = `下载` 标题（`downloads.title`）→ `DownloadHeader` surface 头图卡片（80 渐变头图 + 我的下载 + 摘要）→ `DownloadActionBar` 四等宽统一操作条（历史，已被胶囊行取代）→ `DownloadSearchRow`（44pt surface 搜索框）→ 列表。
+  - 导航栏左上三点（`.topBarLeading`）；r24/r25 曾删除 `.topBarTrailing`，**T51 后多选位于 `.topBarTrailing`（与三点同一行）**；删除 `.safeAreaInset(.top)` 搜索框；搜索框不在 List/if 里（G07）；搜索聚焦时折叠头图与操作条、搜索框保留。
+  - 编辑态按钮文案 `多选` ↔ `完成`（编辑态「完成」强调色）；底栏全选/删除/进度、左滑、行契约不变。
+  - **滚动收缩（r25 历史，已被 T50 逐帧连续收缩取代）**：`List` 通过 iOS 18+ `onScrollGeometryChange` 取 `contentOffset.y + contentInsets.top`；r25 用 >36pt/<8pt 阈值与 `DownloadHeader(compact: true)`（`headerCollapsed` 布尔）——老板判「太生硬，超过一定程度直接变没」后改成 `DownloadHeaderScrollPolicy.progress(offset)` 逐帧连续插值（`headerCollapse`，无阈值/无 withAnimation），见 KB-0034 追加；iOS 17 无 API 时保持展开态；搜索聚焦仍折叠头图/操作条、搜索框保留。
+- **⚠ 防再犯（r24/r25 历史；最终锚点见 KB-0034 追加）**：G33 R4、G36 R15/T49；UI `testHeaderActionsAndSearchSitBelowBanner` 原校验四枚操作同排（最终改为三胶囊同排定位靠右、多选与三点同一行、AX 唯一）；`testHeaderCollapsesWhileScrollingAndKeepsControls` 原校验滚动后标题隐藏（最终改为先验证 40pt 慢滚中间态标题仍在、再滚到紧凑条、回顶恢复）；`testEditModeSelectAllSelectsVisibleRows` 保留编辑态可用。
