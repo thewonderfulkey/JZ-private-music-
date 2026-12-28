@@ -231,37 +231,6 @@ public enum LocalImportCopy {
     public static let busyMessage = "正在导入中，等这一批完成再操作。"
     public static let emptyStateCTA = "导入本地音乐"
     public static let emptyStateHint = "在播放页或搜索结果里点下载；已有本地音乐可以选择文件导入（不修改原文件）。"
-
-    // MARK: - App 内文件夹导入（T48）
-
-    /// 下载页三点菜单第二项（系统选择器仍是「导入本地音乐」= App 外文件入口）。
-    public static let appFolderMenuTitle = "从 JZ 音乐文件夹导入"
-    /// 空态第二个入口（没有歌时也能直接全部导入 App 内音频）。
-    public static let appFolderEmptyCTA = "从 JZ 音乐文件夹导入"
-    public static let appFolderSheetTitle = "导入 JZ 音乐文件夹"
-    public static let appFolderSelectAll = "全选"
-    public static let appFolderDeselectAll = "取消全选"
-    public static let appFolderEmpty = "JZ 音乐文件夹里没有可导入的新音频（已经在曲库里的不会重复列出）。"
-    public static var appFolderHint: String {
-        "这里列出 JZ 音乐文件夹里还没入库的音频（\(supportedExtensionsText)）；原文件不改不删。" +
-        "点导入后从 0 开始显示进度，已经在曲库里的会在最后统一去重报告。"
-    }
-
-    public static func appFolderCountText(_ count: Int) -> String {
-        "共 \(count) 首"
-    }
-
-    public static func appFolderImportAllTitle(_ count: Int) -> String {
-        "全部导入 \(count) 首"
-    }
-
-    public static func appFolderImportSelectedTitle(_ count: Int) -> String {
-        "导入所选 \(count) 首"
-    }
-
-    public static func appFolderSelectedCountText(_ count: Int) -> String {
-        "已选 \(count) 首"
-    }
 }
 
 public extension AppFailure {

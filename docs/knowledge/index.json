@@ -1447,6 +1447,50 @@
         "kb:KB-0018",
         "kb:KB-0027"
       ]
+    },
+    {
+      "id": "KB-0034",
+      "title": "导入入口第三次反转（T49）：恢复「导入页 → 选择文件」，否决直达选择器与 App 内文件夹入口；下载页定位/多选/搜索框移到头图下方",
+      "type": "rule",
+      "areas": [
+        "下载页",
+        "本地导入",
+        "界面布局"
+      ],
+      "keywords": [
+        "导入本地音乐",
+        "导入页",
+        "选择文件",
+        "ImportSheet",
+        "从 JZ 音乐文件夹导入",
+        "AppFolderImportSheet",
+        "downloads.importAppFolder",
+        "autoPick",
+        "直达系统选择器",
+        "pickAndBeginImport",
+        "下载页头部",
+        "定位",
+        "多选",
+        "搜索框",
+        "我的下载",
+        "收藏页排版",
+        "固定头部",
+        "T49"
+      ],
+      "status": "active",
+      "card": "docs/knowledge/paths/KB-0034-import-flow-reverted-and-download-header-layout.md",
+      "created": "2026-12-28",
+      "updated": "2026-12-28",
+      "links": [
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadsScreen.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/ImportSheet.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadMoreMenu.swift",
+        "file:ios-v3/Packages/JZMusicUI/Sources/JZFeatures/Download/DownloadHeader.swift",
+        "gate:G33",
+        "gate:G36",
+        "kb:KB-0026",
+        "kb:KB-0012"
+      ]
     }
   ]
 }

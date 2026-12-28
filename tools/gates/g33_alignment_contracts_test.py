@@ -41,7 +41,6 @@ SMODEL = f"{FEATURES}/Search/SearchModel.swift"
 STATUS = f"{FEATURES}/Search/SearchStatusLine.swift"
 SENGINE = f"{DOMAIN}/Search/SearchEngine.swift"
 SHEET = f"{FEATURES}/Download/ImportSheet.swift"
-FOLDER_SHEET = f"{FEATURES}/Download/AppFolderImportSheet.swift"
 MENU = f"{FEATURES}/Download/DownloadMoreMenu.swift"
 PICKER = f"{PLATFORM}/DocumentPickerLive.swift"
 LIVELIB = f"{PLATFORM}/LocalLibraryLive.swift"
@@ -115,7 +114,6 @@ struct PlayerVisualTuning { var favoriteSize: Double = 20 }
     f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift": """protocol LocalLibraryServing {
     func pickFiles() async -> FilePickOutcome
     func importFiles(_ urls: [URL]) async -> ImportReport
-    func appFolderCandidates() async -> [LocalImportCandidate]
 }
 """,
     f"{DOMAIN}/LocalLibrary/ImportEngine+FileProcessing.swift": """extension ImportEngine {
@@ -232,23 +230,9 @@ struct DiscoverHomeChartSection<Destination: View>: View {
     let s = content.swipeActions(edge: .trailing)
 }
 """,
-    f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m); let f = AppFolderImportSheet(model: m) { }; let a = showsFolderImport; let b = beginImport(pendingFolderURLs) }\n",
-    f"{FEATURES}/Download/AppFolderImportSheet.swift": """struct AppFolderImportSheet {
-    let a = folderImport.importAll
-    let b = folderImport.importSelected
-    let c = folderImport.selectAll
-    let d = folderImport.row
-    let e = folderImport.count
-    let f = refreshFolderCandidates()
-    let g = ByteText.text(size)
-    let h = onImport(urls)
-    let i = Palette.accent
-    let j = .jzPress
-}
-""",
+    f"{FEATURES}/Download/DownloadsScreen.swift": "struct DownloadsScreen { let id = \"downloads.empty.import\"; let s = ImportSheet(model: m); let a = showsImport }\n",
     f"{FEATURES}/Download/DownloadMoreMenu.swift": """struct DownloadMoreMenu {
-    let a = LocalImportCopy.appFolderMenuTitle
-    let b = "downloads.importAppFolder"
+    let a = "downloads.import"
 }
 """,
     f"{FEATURES}/Download/DownloadHeader.swift": """struct DownloadHeader {
@@ -401,27 +385,15 @@ def main() -> int:
     _case("R4 DownloadRow 回退右滑删除", lambda r: _replace(
         r, DROW, "swipeActions(edge: .trailing)", "swipeActions(edge: .leading)"))
     _case("R4 下载空态丢导入 CTA", lambda r: _replace(r, DSCREEN, "downloads.empty.import", "downloads.empty"))
-    # R4 T48（2026-12-28）：恢复 App 内文件夹导入（独立入口 + 同一条导入引擎）
-    _case("R4 App 内导入页回退 .fileImporter", lambda r: _append(r, FOLDER_SHEET, "\nlet f = .fileImporter()\n"))
-    _case("R4 App 内导入页自己弹系统选择器", lambda r: _append(r, FOLDER_SHEET, "\nlet p = UIDocumentPickerViewController()\n"))
-    _case("R4 App 内导入页调 pickFiles", lambda r: _append(r, FOLDER_SHEET, "\nlet p = pickFiles()\n"))
-    _case("R4 App 内导入页摸文件系统", lambda r: _append(r, FOLDER_SHEET, "\nlet fm = FileManager.default\n"))
-    _case("R4 App 内导入页调认领引擎", lambda r: _append(r, FOLDER_SHEET, "\nlet c = claimAppFolderFiles(x)\n"))
-    _case("R4 App 内导入页丢全部导入标识", lambda r: _replace(r, FOLDER_SHEET, "folderImport.importAll", "importAll"))
-    _case("R4 App 内导入页丢全选标识", lambda r: _replace(r, FOLDER_SHEET, "folderImport.selectAll", "selectAll"))
-    _case("R4 App 内导入页丢候选刷新", lambda r: _replace(r, FOLDER_SHEET, "refreshFolderCandidates()", "reload()"))
-    _case("R4 App 内导入页自己呈现 ImportSheet", lambda r: _append(r, FOLDER_SHEET, "\nlet s = ImportSheet(model: m) { }\n"))
-    _case("R4 下载页丢 App 内导入页", lambda r: _replace(r, DSCREEN, "AppFolderImportSheet(model: m) { }", ""))
-    _case("R4 下载页丢 App 内导入 beginImport 串联", lambda r: _replace(r, DSCREEN, "beginImport(pendingFolderURLs)", "beginImport(urls)"))
-    _case("R4 下载页丢 App 内导入状态", lambda r: _replace(r, DSCREEN, "showsFolderImport", "showsFolder"))
-    _case("R4 三点菜单丢 App 内导入项", lambda r: _replace(r, MENU, "downloads.importAppFolder", "downloads.importFolder"))
-    _case("R4 三点菜单自己弹选择器", lambda r: _append(r, MENU, "\nlet p = pickFiles()\n"))
-    _case("R4 服务协议丢 App 内候选", lambda r: _replace(
-        r, f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift",
-        "func appFolderCandidates", "func appFolderNothing"))
-    _case("R4 服务协议暴露引擎级扫描", lambda r: _replace(
-        r, f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift",
-        "func appFolderCandidates", "func appFolderAudioFiles\n    func appFolderCandidates"))
+    # R4 T49（2026-12-28）：App 内文件夹重复入口被否决（单入口：下载页 → ImportSheet → 选择文件）
+    _case("R4 导入页恢复 autoPick", lambda r: _append(r, SHEET, "\nlet legacy = autoPick\n"))
+    _case("R4 三点菜单恢复 App 内导入项", lambda r: _append(r, MENU, "\nlet folder = \"downloads.importAppFolder\"\n"))
+    _case("R4 三点菜单丢导入入口", lambda r: _replace(r, MENU, "downloads.import", "downloads.open"))
+    _case("R4 下载页恢复 App 内导入页", lambda r: _append(r, DSCREEN, "\nlet f = AppFolderImportSheet(model: m) { }\n"))
+    _case("R4 服务协议暴露 App 内候选", lambda r: _append(
+        r, f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift", "\n    func appFolderCandidates() async -> [LocalImportCandidate]\n"))
+    _case("R4 服务协议暴露引擎级扫描", lambda r: _append(
+        r, f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift", "\n    func appFolderAudioFiles()\n"))
 
     # R5 封面
     _case("R5 封面解析丢 IdentityEngine", lambda r: _replace(r, COVER, "IdentityEngine.identityKey(x)", "sameTitle(x)"))

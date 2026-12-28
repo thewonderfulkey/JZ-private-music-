@@ -177,8 +177,9 @@ TEST_NAMES = (
     "testKuwoParsesAlbumCoverFromWebAlbumpicShort",
     "testBackfillsMissingCoverFromOtherPlatformSameSong",
     "testClearPickerInboxesRemovesOnlyPickerCopies",
-    # M8-16（T48，2026-12-28）：恢复 App 内文件夹导入（独立入口、同一条导入引擎）
-    "testMoreMenuAppFolderImportOpensFolderSheet",
+    # M8-17（T49，2026-12-28）：恢复 T31 前导入链路 + 下载页头部排版
+    "testHeaderActionsAndSearchSitBelowBanner",
+    "testImportSheetChooseFileOpensSystemPicker",
 )
 
 
@@ -629,24 +630,39 @@ def scan(root: Path, _opts) -> ScanResult:
                "歌手选择弹层底色必须完全不透明（T41）")
     c.forbid_raw(TOKENS, (r"floatingDarkSurface = Color\.black\.opacity",),
                  "歌手选择弹层底色不得再带透明度（T41）")
-    # T36 导入直达系统选择器：点入口先 pick；ImportSheet 只在选中后展示进度/结果
-    c.need(DOWNLOADS_SCREEN, (r"func beginImport\(_ library: LocalLibraryModel\)",
-                              r"pickAndBeginImport\(\)",
+    # T49（2026-12-28 老板口径，恢复 T31 前）：下载页菜单/空态先打开 ImportSheet（不直达系统选择器）；
+    # 用户在 ImportSheet 点「选择文件」才 pick 并开始导入；下载页不得直接 pick/autoPick/App 内重复入口。
+    c.need(DOWNLOADS_SCREEN, (r"showsImport = true",
                               r"ImportSheet\(model: library\)"),
-           "下载页导入必须先 pickAndBeginImport 再打开 ImportSheet（T36）")
-    c.forbid_raw(DOWNLOADS_SCREEN, (r"ImportSheet\(model: library, autoPick: true\)",),
-                 "下载页不得走 autoPick 中间页（T36）")
-    c.forbid(IMPORT_SHEET, (r"autoPick", r"jzOnTransitionCompleted", r"autoPickIfNeeded"),
-             "ImportSheet 不得再承担自动弹选择器的中间态（T36）")
+           "下载页导入入口必须先打开 ImportSheet（菜单/空态 → showsImport = true；T49 恢复 T31 前口径）")
+    c.forbid(DOWNLOADS_SCREEN, (r"pickAndBeginImport", r"\bautoPick\b", r"func beginImport\(",
+                                r"AppFolderImportSheet", r"downloads\.importAppFolder",
+                                r"downloads\.empty\.importAppFolder"),
+             "下载页不得直接 pick/autoPick 或恢复 App 内导入重复入口（T49）")
+    c.forbid(IMPORT_SHEET, (r"\bautoPick\b", r"jzOnTransitionCompleted", r"autoPickIfNeeded"),
+             "ImportSheet 不得自动弹系统选择器（无 autoPick；T49）")
     c.need(IMPORT_SHEET, (r"pickAndBeginImport\(\)",),
-           "ImportSheet 追加选择也必须走 pickAndBeginImport（T36）")
+           "ImportSheet 页内「选择文件」必须走 pickAndBeginImport（选中即导入；T49）")
     c.need(LOCAL_LIBRARY_MODEL, (r"func pickFiles\(\) async -> FilePickOutcome",
                                  r"func pickAndBeginImport\(\) async -> FilePickOutcome",
                                  r"func beginImport\(_ urls: \[URL\]\)",
                                  r"func prepareImport\(initial:",
                                  r"func finishImport\(",
                                  r"service\.importFiles\(urls\)"),
-           "下载页导入必须有 pickAndBeginImport/beginImport 与唯一 prepare/finish 状态机（T36）")
+           "导入必须有 pickFiles/pickAndBeginImport/beginImport 与唯一 prepare/finish 状态机（T49）")
+    # T49 头部排版（参考收藏页固定头部）：标题/头图 → 定位/多选按钮行 → 搜索框 → 列表；
+    # 三点留导航栏左上角，定位/多选不得回到右上 toolbar。
+    c.forbid(DOWNLOADS_SCREEN, (r"ToolbarItemGroup\(placement: \.topBarTrailing\)",),
+             "定位/多选不得留在右上 toolbar（T49 移到头图下方按钮行）")
+    c.need(DOWNLOADS_SCREEN, (r"header\(proxy: proxy\)", r"DownloadHeader\(",
+                              r"headerActionRow\(proxy: proxy\)", r"DownloadSearchRow\("),
+           "下载页固定头部必须保留 标题→DownloadHeader→定位/多选按钮行→DownloadSearchRow（T49）")
+    c.need_raw(DOWNLOADS_SCREEN, (r'DownloadChipButton\(title: "定位"',
+                                  r'DownloadChipButton\(title: model\.isEditing \? "完成" : "多选"',
+                                  r"downloads\.locate", r"downloads\.edit"),
+               "下载页固定头部按钮行必须用 DownloadChipButton 呈现定位/多选（下载页标识保留；T49）")
+    c.forbid(DOWNLOAD_MORE_MENU, (r"downloads\.importAppFolder", r"appFolderMenuTitle"),
+             "三点菜单不得恢复 App 内文件夹导入项（T49 去重复入口）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",
                              r"finish\(\.picked\(picked\)\)"),
            "选中文件后必须等系统选择器退场完成再回调 .picked，避免结果页撞退场动画（T36）")

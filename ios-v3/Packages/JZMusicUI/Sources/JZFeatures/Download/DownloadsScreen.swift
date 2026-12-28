@@ -4,10 +4,9 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 下载页（FR-DL-008）：系统大标题「下载」（滚动自动折叠）+ 搜索抽屉（按歌名/歌手/专辑筛选）+
-/// List 首行页头（96 头图 / 摘要 / 播放全部·随机，随列表滚走）+ 三组列表 + 行 + 空态 + 编辑删除栏；
-/// 导入/写回在导航栏菜单，编辑在右上；保存位置只在设置页展示（2026-12-26 老板口径）。
-/// 导入：点击入口直接弹系统选择器，选完才出现进度/结果页（T36 口径）。
+/// 下载页（FR-DL-008）：固定头部（「下载」标题 → 96 头图/摘要/播放全部·随机 → 定位/多选按钮行 → 搜索框）+
+/// 三组列表 + 行 + 空态 + 编辑删除栏；三点菜单在导航栏左上角，保存位置只在设置页展示（2026-12-26 老板口径）。
+/// 导入（T49 恢复 T31 前口径）：三点菜单/空态 → 导入页 → 页内点「选择文件」才弹系统选择器 → 进度/结果页。
 @MainActor
 public struct DownloadsScreen: View {
     private let model: DownloadModel
@@ -22,18 +21,13 @@ public struct DownloadsScreen: View {
 
     @State private var asksDelete = false
     @State private var showsImport = false
-    /// T48：App 内文件夹导入（列 Documents 下未入库音频 → 选中 → 关闭后开 ImportSheet）。
-    @State private var showsFolderImport = false
-    /// 本页退场后要接上的导入进度页（两张 sheet 不并发呈现/退场，避免撞车）。
-    @State private var pendingImportAfterFolder = false
-    @State private var pendingFolderURLs: [URL] = []
     @State private var showsBatchWriteback = false
     /// 三点菜单浮层（T43：应用内菜单，不再用 SwiftUI Menu，避免高层临时窗口吞掉选择器呈现/拖出 1.5s 等待）。
     @State private var showsMoreMenu = false
     @State private var editingTrack: DisplayedTrack?
     @State private var locator = JZListLocator()
-    /// 搜索框聚焦时折叠 List 首行页头（96 卡/路径/歌手条）：键盘弹起后列表可视区只剩 ~200pt，
-    /// 页头留着会把结果挤到屏幕外（U55 老问题；页头仍在卡片里，搜索框在 safeAreaInset 不丢焦点）。
+    /// 搜索框聚焦时折叠头图与按钮行（搜索框本体保留在固定头部、不进条件块，G07 焦点不丢）：
+    /// 键盘弹起后列表可视区有限，页头留着会把结果挤到屏幕外（U55 老问题）。
     @FocusState private var searchFocused: Bool
 
     public init(model: DownloadModel,
@@ -59,10 +53,13 @@ public struct DownloadsScreen: View {
     }
 
     private func content(proxy: ScrollViewProxy) -> some View {
-        // List 仍是页面根滚动视图（大标题随列表自动折叠）；搜索抽屉固定在导航栏下方。
-        // 空库也保留 List 头（r116 行为：头图/摘要/歌手条在空态同样可见，`screen.downloads` 始终存在）。
-        listContent(proxy: proxy)
-        .safeAreaInset(edge: .top, spacing: 0) { searchRow }
+        // 参考收藏页：头部固定（标题/头图/按钮行/搜索框），List 在下方滚动；空库也保留头部
+        // （r116 行为：`screen.downloads` 始终存在）。
+        VStack(spacing: 0) {
+            header(proxy: proxy)
+            listContent(proxy: proxy)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if model.isEditing {
                 DownloadDeleteBar(
@@ -76,8 +73,6 @@ public struct DownloadsScreen: View {
             }
         }
         .background(Palette.background.ignoresSafeArea())
-        .navigationTitle("下载")
-        .navigationBarTitleDisplayMode(.large)
         .task {
             await model.start()
             await model.refreshFilePresence()
@@ -96,11 +91,7 @@ public struct DownloadsScreen: View {
                     writebackCount: model.selection.isEmpty ? 0 : model.selection.count,
                     onImport: {
                         showsMoreMenu = false
-                        beginImport(library)
-                    },
-                    onImportAppFolder: {
-                        showsMoreMenu = false
-                        showsFolderImport = true
+                        showsImport = true
                     },
                     onWriteback: {
                         showsMoreMenu = false
@@ -132,34 +123,12 @@ public struct DownloadsScreen: View {
                     moreButton
                 }
             }
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                locateButton(proxy: proxy)
-                editButton
-            }
         }
         .jzToast(locator.toast)
         .sheet(isPresented: $showsImport) {
             if let library {
                 ImportSheet(model: library) {
                     showsImport = false
-                }
-            }
-        }
-        // T48：App 内文件夹导入页。选好文件后先记下 URL；本页退场完成（onDismiss）再
-        // `beginImport`（同步置好进度首帧）并打开 ImportSheet，避免两张 sheet 同时呈现/退场撞车。
-        .sheet(isPresented: $showsFolderImport, onDismiss: {
-            guard pendingImportAfterFolder else { return }
-            pendingImportAfterFolder = false
-            if let library, !pendingFolderURLs.isEmpty {
-                library.beginImport(pendingFolderURLs)
-            }
-            pendingFolderURLs = []
-            showsImport = true
-        }) {
-            if let library {
-                AppFolderImportSheet(model: library) { urls in
-                    pendingFolderURLs = urls
-                    pendingImportAfterFolder = true
                 }
             }
         }
@@ -182,29 +151,54 @@ public struct DownloadsScreen: View {
 
 @MainActor
 extension DownloadsScreen {
-    /// 搜索抽屉（旧版 `.searchable` 导航栏抽屉位置）：固定在导航栏下方、页头之上；
-    /// 96 头图 / 路径 / 歌手胶囊作为 List 首行随列表滚走。
-    private var searchRow: some View {
-        DownloadSearchRow(model: model, focus: $searchFocused)
+    /// 固定头部（参考收藏页 `FavoritesScreen`）：页面标题 → 我的下载头图/摘要/播放全部·随机 →
+    /// 定位/多选按钮行 → 搜索框。搜索聚焦时折叠头图与按钮行（搜索框本体保留、不进 if 块），
+    /// 给键盘让出列表空间；空库同样保留头图（`screen.downloads` 始终存在）。
+    private func header(proxy: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("下载")
+                .font(Typography.pageTitle)
+                .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.xs)
+                .padding(.bottom, Spacing.s)
+                .accessibilityIdentifier("downloads.title")
+            if !searchFocused {
+                DownloadHeader(
+                    model: model,
+                    onPlayAll: { onPlayAll(model.playableTracks) },
+                    onShuffle: { onShuffle(model.playableTracks) }
+                )
+                headerActionRow(proxy: proxy)
+            }
+            DownloadSearchRow(model: model, focus: $searchFocused)
+        }
+        .padding(.bottom, Spacing.xs)
+        .background(Palette.background)
     }
 
-    /// 下载页导入入口（菜单 / 空态 CTA 共用，T36）：点一下直接弹系统文件选择器，**不先打开导入中间页**；
-    /// 选完文件后由模型在后台开始导入，再打开进度/结果页；取消则留在下载页，失败由结果页展示 alertText。
-    private func beginImport(_ library: LocalLibraryModel) {
-        Task {
-            let outcome = await library.pickAndBeginImport()
-            switch outcome {
-            case .picked(let urls) where !urls.isEmpty:
-                showsImport = true
-            case .failed:
-                showsImport = true
-            case .picked, .cancelled:
-                break
+    /// 头图下方按钮行（参考收藏页：同为胶囊按钮、靠右排布；定位在左、多选/完成在右）。
+    private func headerActionRow(proxy: ScrollViewProxy) -> some View {
+        HStack(spacing: Spacing.s) {
+            Spacer(minLength: 0)
+            DownloadChipButton(title: "定位", symbol: "location.fill",
+                               identifier: "downloads.locate") {
+                searchFocused = false
+                locate(proxy: proxy)
+            }
+            DownloadChipButton(title: model.isEditing ? "完成" : "多选",
+                               symbol: model.isEditing ? "checkmark" : "checklist",
+                               identifier: "downloads.edit") {
+                model.isEditing.toggle()
+                model.selection.removeAll()
             }
         }
+        .padding(.horizontal, Spacing.l)
     }
 
-    /// 左上三点按钮：开关应用内菜单（T43；内容见 `DownloadMoreMenu`：导入本地音乐 / 写回所选）。
+    /// 左上三点按钮：开关应用内菜单（内容见 `DownloadMoreMenu`：导入本地音乐；选中时另有写回所选）。
     /// 存储自检与补全进度从下载页菜单移除（自动补全以歌曲为单位，左滑「歌曲信息」里可处理）。
     private var moreButton: some View {
         Button {
@@ -217,21 +211,6 @@ extension DownloadsScreen {
         .buttonStyle(.jzPress)
         .accessibilityIdentifier("downloads.more")
         .accessibilityLabel("更多")
-    }
-
-    /// 定位当前播放（旧版下载页 toolbar `LocateNowPlayingButton`；与收藏/发现列表同一定位引擎）。
-    private func locateButton(proxy: ScrollViewProxy) -> some View {
-        Button {
-            searchFocused = false
-            locate(proxy: proxy)
-        } label: {
-            Image(systemName: "location.fill")
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityLabel("定位")
-        .accessibilityIdentifier("downloads.locate")
     }
 
     /// 定位（U53 同一 `JZListLocator`）：当前曲被搜索词挡住时，先在下载库里确认它存在，
@@ -254,35 +233,9 @@ extension DownloadsScreen {
         }
     }
 
-    /// 右上「编辑 / 完成」：切换多选态并清空上次选择（旧版右上多选入口）。
-    private var editButton: some View {
-        Button {
-            model.isEditing.toggle()
-            model.selection.removeAll()
-        } label: {
-            Image(systemName: model.isEditing ? "checkmark" : "checklist")
-                .font(Typography.body)
-                .foregroundStyle(Palette.primaryText)
-        }
-        .buttonStyle(.jzPress)
-        .accessibilityIdentifier("downloads.edit")
-        .accessibilityLabel(model.isEditing ? "完成" : "编辑")
-    }
-
-    /// List：首行页头（随列表滚走）+ 失败横幅 + 三组；筛选无结果时头部保留、结果区显示空态。
+    /// List：失败横幅 + 三组；筛选无结果时结果区显示空态（头图/按钮/搜索框在固定头部）。
     private func listContent(proxy: ScrollViewProxy) -> some View {
         List {
-            if !searchFocused {
-                DownloadHeader(
-                    model: model,
-                    onPlayAll: { onPlayAll(model.playableTracks) },
-                    onShuffle: { onShuffle(model.playableTracks) }
-                )
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-            }
-
             if let alert = model.alert {
                 DownloadAlertBanner(alert: alert) {
                     model.dismissAlert()
@@ -383,8 +336,7 @@ extension DownloadsScreen {
         editingTrack = item.track
     }
 
-    /// G-3：空态不再只有一句「还没有下载的歌」——恢复「导入本地音乐」主按钮 + 引导；
-    /// 旧曲库/App 内已有音乐走就地认领，不复制、不改名。
+    /// G-3：空态保留「导入本地音乐」主按钮 + 引导；点按钮先打开导入页，由页内「选择文件」选音频。
     private var emptyState: some View {
         VStack(spacing: Spacing.s) {
             Image(systemName: "arrow.down.circle")
@@ -401,7 +353,7 @@ extension DownloadsScreen {
                 .padding(.horizontal, Spacing.xl)
             if let library {
                 Button {
-                    beginImport(library)
+                    showsImport = true
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "square.and.arrow.down")
@@ -411,20 +363,6 @@ extension DownloadsScreen {
                 .jzPrimaryButton()
                 .padding(.top, Spacing.xs)
                 .accessibilityIdentifier("downloads.empty.import")
-                // T48：没有歌时也能直接导入 App 自己文件夹里的音频（不走系统选择器整批复制）。
-                Button {
-                    showsFolderImport = true
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "folder")
-                        Text(LocalImportCopy.appFolderEmptyCTA)
-                    }
-                }
-                .font(Typography.body)
-                .foregroundStyle(Palette.accent)
-                .frame(minHeight: 44)
-                .buttonStyle(.jzPress)
-                .accessibilityIdentifier("downloads.empty.importAppFolder")
             }
         }
         .frame(maxWidth: .infinity)

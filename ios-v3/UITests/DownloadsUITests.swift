@@ -82,7 +82,33 @@ final class DownloadsUITests: XCTestCase {
     // MARK: - 页头随列表滚走（大标题自动折叠，页头不再固定占上半屏）
 
 
-    // MARK: - G-3/T31：空态「导入本地音乐」主按钮 → 系统文件选择器（取消回空态）
+    // MARK: - T49：头部控件都在「我的下载」头图下方（参考收藏页固定头部）
+
+    func testHeaderActionsAndSearchSitBelowBanner() {
+        openDownloads()
+        let banner = app.staticTexts["screen.downloads"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 10), "下载页没有头图标题 screen.downloads")
+        let more = app.buttons["downloads.more"]
+        let locate = app.buttons["downloads.locate"]
+        let edit = app.buttons["downloads.edit"]
+        let search = app.textFields["downloads.search"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
+        XCTAssertTrue(locate.waitForExistence(timeout: 8), "下载页没有定位按钮 downloads.locate")
+        XCTAssertTrue(edit.waitForExistence(timeout: 8), "下载页没有多选按钮 downloads.edit")
+        XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框 downloads.search")
+        XCTAssertLessThan(more.frame.maxY, banner.frame.minY,
+                          "三点菜单应留在顶部导航栏（在头图上方）")
+        XCTAssertGreaterThan(locate.frame.minY, banner.frame.maxY,
+                             "定位按钮应在「我的下载」头图下方")
+        XCTAssertGreaterThan(edit.frame.minY, banner.frame.maxY,
+                             "多选按钮应在「我的下载」头图下方")
+        XCTAssertGreaterThan(search.frame.minY, locate.frame.maxY - 1,
+                             "搜索框应在定位按钮下方")
+        XCTAssertGreaterThan(search.frame.minY, edit.frame.maxY - 1,
+                             "搜索框应在多选按钮下方")
+    }
+
+    // MARK: - T49：空态「导入本地音乐」主按钮 → 导入页 → 关闭回空态
 
     func testEmptyDownloadsShowsImportCallToAction() {
         // 空下载列表是独立 demo 场景（不删除任何真实/已迁移数据）：仅 DEBUG + `JZ_DEMO_EMPTY_DOWNLOADS=1`。
@@ -101,58 +127,64 @@ final class DownloadsUITests: XCTestCase {
                       "空下载页没有头图标题 screen.downloads（r116 行为：空库也保留 List 头）")
         let cta = emptyApp.buttons["downloads.empty.import"]
         XCTAssertTrue(cta.waitForExistence(timeout: 8), "空下载页缺「导入本地音乐」主按钮（G-3）")
+        XCTAssertFalse(emptyApp.buttons["downloads.empty.importAppFolder"].exists,
+                       "空态不应再有「从 JZ 音乐文件夹导入」第二个入口（T49）")
         cta.tap()
-        // 只验证「一点入口就直接弹系统选择器」；取消/关闭后的回页由真机证据覆盖
-        // （模拟器系统选择器的「取消」走远程视图，两次 run 实测点击后无法可靠观测回调，不作为产品判据）。
-        XCTAssertTrue(systemFilePickerAppears(in: emptyApp),
-                      "点空态 CTA 没有直接弹系统文件选择器")
-        XCTAssertFalse(emptyApp.buttons["import.close"].exists,
-                       "点导入入口不应先出现「导入本地音乐」中间页（T36）")
+        XCTAssertTrue(emptyApp.buttons["import.pickFiles"].waitForExistence(timeout: 10),
+                      "点空态 CTA 没有打开导入页（T49 恢复 T31 前口径）")
+        XCTAssertTrue(emptyApp.buttons["import.close"].exists,
+                      "导入页应有「关闭」；点导入入口应先开导入页，不直达系统选择器（T49）")
+        emptyApp.buttons["import.close"].tap()
+        XCTAssertTrue(emptyApp.buttons["downloads.empty.import"].waitForExistence(timeout: 8),
+                      "关闭导入页后没有回到空态")
     }
 
-    // MARK: - G-3/T31：非空态导入入口 = 三点菜单（直达系统文件选择器）
+    // MARK: - T49：非空态导入入口 = 三点菜单（只有导入本地音乐；入口先开导入页）
 
-    // 测试名被 G36 的 TEST_NAMES 钉住，保留原名；T36 行为：点入口直接弹系统选择器，不先开导入中间页。
+    // 测试名被 G36 的 TEST_NAMES 钉住，保留原名；T49 行为：入口先开导入页，页内再点「选择文件」。
     func testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent() {
         openDownloads()
         let more = app.buttons["downloads.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
-        // 工具栏里的 SwiftUI Menu 在模拟器上直接 `tap()` 会走 AX ScrollToVisible 并报
-        // kAXErrorCannotComplete（UI run 51912959324 实测）；用元素中心坐标点按同一位置。
         more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let importItem = app.buttons["downloads.import"]
-        XCTAssertTrue(importItem.waitForExistence(timeout: 8), "三点菜单里没有「导入本地文件」")
+        XCTAssertTrue(importItem.waitForExistence(timeout: 8), "三点菜单里没有「导入本地音乐」")
+        XCTAssertFalse(app.buttons["downloads.importAppFolder"].exists,
+                       "三点菜单不应再有「从 JZ 音乐文件夹导入」（重复设计，T49）")
         XCTAssertFalse(element("downloads.storageAudit").exists,
                        "三点菜单不应再有存储自检")
         XCTAssertFalse(element("downloads.completion").exists,
                        "三点菜单不应再有补全进度")
         importItem.tap()
-        // 直达系统选择器即可；取消回页由真机证据覆盖（同 testEmptyDownloadsShowsImportCallToAction）。
-        XCTAssertTrue(systemFilePickerAppears(in: app),
-                      "点菜单「导入本地音乐」没有直接弹系统文件选择器")
-        XCTAssertFalse(app.buttons["import.close"].exists,
-                       "点菜单「导入本地音乐」不应先出现导入中间页（T36）")
+        XCTAssertTrue(element("import.section.files").waitForExistence(timeout: 10),
+                      "点「导入本地音乐」没有打开导入页（T49）")
+        XCTAssertTrue(app.buttons["import.pickFiles"].waitForExistence(timeout: 5),
+                      "导入页没有「选择文件」")
+        XCTAssertTrue(app.buttons["import.close"].exists, "导入页没有关闭按钮")
+        XCTAssertFalse(element("folderImport.row").exists,
+                       "导入页不得再显示 App 内歌曲列表")
+        app.buttons["import.close"].tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !element("import.close").exists },
+                      "导入页没有关闭")
+        XCTAssertTrue(element("screen.downloads").waitForExistence(timeout: 10),
+                      "关闭后没回下载页")
     }
 
-    // MARK: - T48（2026-12-28）：菜单第二项「从 JZ 音乐文件夹导入」→ App 内文件夹导入页
-    // （只列 Domain 候选；不经系统选择器、不产生 Inbox 副本；进度页由下载页随后打开）
+    // MARK: - T49：导入页点「选择文件」才弹系统多选文件选择器
 
-    func testMoreMenuAppFolderImportOpensFolderSheet() {
+    func testImportSheetChooseFileOpensSystemPicker() {
         openDownloads()
         let more = app.buttons["downloads.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
         more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let folderItem = app.buttons["downloads.importAppFolder"]
-        XCTAssertTrue(folderItem.waitForExistence(timeout: 8), "三点菜单里没有「从 JZ 音乐文件夹导入」")
-        folderItem.tap()
-        // 模拟器里没有 App 内音频夹具：候选列表（count）或空态提示（empty）二选一，但不得弹系统选择器/结果页。
-        let count = element("folderImport.count")
-        let empty = element("folderImport.empty")
-        XCTAssertTrue(waitUntil(timeout: 10) { count.exists || empty.exists },
-                      "点「从 JZ 音乐文件夹导入」没有打开 App 内导入页（T48）")
-        XCTAssertTrue(app.buttons["folderImport.close"].exists, "App 内导入页没有关闭按钮（T48）")
-        XCTAssertFalse(app.buttons["import.close"].exists, "App 内入口不应先出系统选择器的结果页（T48）")
-        app.buttons["folderImport.close"].tap()
+        let importItem = app.buttons["downloads.import"]
+        XCTAssertTrue(importItem.waitForExistence(timeout: 8), "三点菜单里没有「导入本地音乐」")
+        importItem.tap()
+        let chooseFile = app.buttons["import.pickFiles"]
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 10), "导入页没有「选择文件」按钮")
+        chooseFile.tap()
+        XCTAssertTrue(systemFilePickerAppears(in: app),
+                      "点导入页「选择文件」没有弹系统文件选择器")
     }
 
     // MARK: - G-7：下载行回旧版右列两行（状态点+时长 / 音质·体积）+ 状态行只留「下载完成」
@@ -240,8 +272,8 @@ final class DownloadsUITests: XCTestCase {
                 && !self.element("downloads.deleteSelected").exists
                 && !self.element("downloads.selectAll").exists
         }, "删除完成后没有收起进度并退出批量态")
-        XCTAssertEqual(app.buttons["downloads.edit"].label, "编辑",
-                       "删除完成后编辑按钮应回到「编辑」")
+        XCTAssertEqual(app.buttons["downloads.edit"].label, "多选",
+                       "删除完成后多选按钮应回到「多选」")
     }
 
     // MARK: - 未解决清单（仅后端；前端不再显示入口）
@@ -267,7 +299,7 @@ final class DownloadsUITests: XCTestCase {
         let selectAll = element("downloads.selectAll")
         XCTAssertTrue(selectAll.waitForExistence(timeout: 5), "编辑态没有全选按钮")
         XCTAssertTrue(app.buttons["downloads.locate"].waitForExistence(timeout: 5),
-                      "编辑态 toolbar 应保留定位按钮")
+                      "编辑态头部应保留定位按钮")
         let deleteSelected = element("downloads.deleteSelected")
         XCTAssertTrue(deleteSelected.waitForExistence(timeout: 5), "编辑态没有删除按钮")
         XCTAssertFalse(deleteSelected.isEnabled, "未选择时删除所选应禁用")

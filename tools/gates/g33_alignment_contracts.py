@@ -31,20 +31,19 @@
      （`focused.wrappedValue = false` 且 `= true` 最多 1 处=清空按钮）；SearchModel 必须有 `showsSuggestions`，
      不得残留「合并 / 去重 / static func shortName」；SearchEngine 必须用 `SearchSuggestionPolicy.shouldSuggest`
      并带 `artistLine:`；SearchStatusLine 必须用 `PlatformText.shortName`，不得出现「合并」「去重」。
-  R4 导入（2026-12-24 C 方案 + 2026-12-28 T48 口径变更：两个入口、同一套引擎）：
-     ① 系统多选文件（App 外文件唯一入口）：ImportSheet 必须调 `pickFiles`，标识必须是 `import.section.files`/`import.pickFiles`（仅 1 个），
-     不得含 `.fileImporter`/直接 UIKit，也不得出现 `appFolderFiles`/`importFromAppFolder`/`loadAppFolder`/
-     `claimAppFolderFiles`/`pickFolder`/旧 `import.folder.*`（系统选择器页不展示 App 内歌曲或文件夹入口）；
+  R4 导入（2026-12-24 C 方案 + 2026-12-28 T49 口径变更：恢复 T31 前单入口，去掉 App 内文件夹重复入口）：
+     ① 唯一导入入口 = 下载页三点菜单/空态 → `ImportSheet`（导入页）→ 页内「选择文件」才弹系统多选文件选择器；
+     ImportSheet 必须调 `pickFiles`（或 `pickAndBeginImport`），标识必须是 `import.section.files`/`import.pickFiles`（仅 1 个），
+     不得含 `.fileImporter`/直接 UIKit，不得有 `autoPick`（不自动弹选择器），也不得出现 `appFolderFiles`/`importFromAppFolder`/`loadAppFolder`/
+     `claimAppFolderFiles`/`pickFolder`/旧 `import.folder.*`（导入页不展示 App 内歌曲或文件夹入口）；
      DocumentPickerLive 必须 `UIDocumentPickerViewController` + `[.audio, .item]` + `asCopy: true` + 多选，
      禁止 `.folder`/`asCopy: false`/单选（旧版实证：这台手机只有复制模式会回调）；
      `FilePicking` 端口必须 `pickAudioFiles`，不得再留 `pickAudioFolder`；
-     ② App 内文件夹导入（2026-12-28 老板拍板 A：恢复旧版逻辑；系统选择器 asCopy 选 App 自己 Documents 的大批量文件会长时间不回调）：
-     AppFolderImportSheet 只读 Domain 候选（`folderCandidates`/`refreshFolderCandidates`），标识
-     `folderImport.importAll`/`folderImport.importSelected`/`folderImport.selectAll`/`folderImport.row`/`folderImport.count`，
-     不得自己摸文件系统（`FileManager`/`URLSession`/`UserDefaults`）、不得弹系统选择器或调认领引擎；
-     选好后经下载页 `AppFolderImportSheet(` + `showsFolderImport` + `beginImport(pendingFolderURLs)` 走与系统选择器同一条 `importFiles` 引擎；
-     DownloadMoreMenu 必须有 `downloads.importAppFolder` + `LocalImportCopy.appFolderMenuTitle`；
-     `LocalLibraryServing` 必须暴露 `appFolderCandidates`（只列候选），仍不得暴露 `appFolderAudioFiles`/`claimAppFolderFiles`（UI 不得直调引擎级认领/扫描）；
+     ② 2026-12-28 T49 老板否决「从 JZ 音乐文件夹导入」重复入口：不得存在 `AppFolderImportSheet.swift`；
+     DownloadMoreMenu 必须有 `downloads.import`、不得含 `downloads.importAppFolder`/`appFolderMenuTitle`；
+     DownloadsScreen 必须用 `ImportSheet(` 与 `downloads.empty.import`、不得含 `AppFolderImportSheet`/`showsFolderImport`/
+     `downloads.empty.importAppFolder`；`LocalLibraryServing` 只暴露 `pickFiles`/`importFiles`，不得暴露
+     `appFolderCandidates`/`appFolderAudioFiles`/`claimAppFolderFiles`（UI 不得直调引擎级认领/扫描）；
      LocalLibraryLive 必须有 `startAccessingSecurityScopedResource` 与成对 `stopAccessing...`、staging、
      `copyItem`、`extraDirectory`，逐首开关 scope（禁止把 690 个 token 攒在数组里）；
      选择器来源只许 `copyItem`（绝不 move 来源），并必须用 `temporaryURL` + `isPickerStagingCopy` 清理
@@ -161,7 +160,6 @@ ANCHORS = (
     f"{FEATURES}/Search/SearchHistoryChips.swift",
     f"{FEATURES}/Search/SearchStatusLine.swift",
     f"{FEATURES}/Download/ImportSheet.swift",
-    f"{FEATURES}/Download/AppFolderImportSheet.swift",
     f"{FEATURES}/Download/DownloadMoreMenu.swift",
     f"{FEATURES}/Download/DownloadRow.swift",
     f"{FEATURES}/Download/DownloadsScreen.swift",
@@ -398,8 +396,8 @@ def _check_import(c: Ctx) -> None:
                          r"appFolderFiles", r"appFolderAudioFiles", r"importFromAppFolder",
                          r"loadAppFolder", r"claimAppFolderFiles", r"pickFolder",
                          r"import\.folder\.", r"import\.section\.folder",
-                         r"import\.selectedFolder"),
-                 message="系统选择器页（ImportSheet）只保留多选文件入口；不得把 App 内歌曲列表/文件夹入口塞回这里（App 内文件走独立的 AppFolderImportSheet，T48 2026-12-28）")
+                         r"import\.selectedFolder", r"\bautoPick\b"),
+                 message="导入页（ImportSheet）只保留多选文件入口；不得恢复 autoPick 自动弹选择器，也不得把 App 内歌曲列表/文件夹入口塞回这里（T49 2026-12-28）")
         if len(re.findall(r"import\.pickFiles", _noc(raw))) != 1:
             c.bad(sheet, "ImportSheet 必须只有一个 `import.pickFiles` 入口（单一入口）", "import.pickFiles", raw)
     picker = f"{PLATFORM}/DocumentPickerLive.swift"
@@ -415,32 +413,27 @@ def _check_import(c: Ctx) -> None:
         c.forbid(models, (r"pickAudioFolder",),
                  message="FilePicking 端口必须是 `pickAudioFiles()`；不得回文件夹选择")
     serving = f"{DOMAIN}/LocalLibrary/LocalLibraryModels.swift"
-    s_raw = c.need(serving, "pickFiles", "importFiles", "appFolderCandidates")
+    s_raw = c.need(serving, "pickFiles", "importFiles")
     if s_raw:
-        c.forbid(serving, (r"appFolderAudioFiles", r"claimAppFolderFiles", r"pickFolder"),
-                 message="LocalLibraryServing 只能暴露 appFolderCandidates（只列候选）+ 系统选择器 pickFiles；不得暴露引擎级认领/扫描/文件夹选择")
+        c.forbid(serving, (r"appFolderCandidates", r"appFolderAudioFiles", r"claimAppFolderFiles", r"pickFolder"),
+                 message="LocalLibraryServing 只暴露 pickFiles + importFiles；不得暴露 App 内候选/引擎级认领/扫描/文件夹选择（T49 2026-12-28）")
     folder_sheet = f"{FEATURES}/Download/AppFolderImportSheet.swift"
-    fs_raw = c.need(folder_sheet, "folderImport.importAll", "folderImport.importSelected",
-                    "folderImport.selectAll", "folderImport.row", "folderImport.count",
-                    "refreshFolderCandidates()", "ByteText.text(", "onImport(urls)",
-                    "Palette.accent", ".jzPress")
-    if fs_raw:
-        c.forbid(folder_sheet, (r"\.fileImporter\b", r"UIDocumentPickerViewController",
-                                r"\bpickFiles\b", r"pickAndBeginImport", r"pickFolder",
-                                r"claimAppFolderFiles", r"appFolderAudioFiles",
-                                r"\bFileManager\b", r"UserDefaults", r"URLSession",
-                                r"import\.pickFiles", r"autoPick"),
-                 message="App 内文件夹导入页只列 Domain 候选（不摸文件系统/不弹系统选择器/不调认领引擎）；选好后由下载页 beginImport 走同一条引擎")
-        if "onImport(urls)" not in _noc(fs_raw):
-            c.bad(folder_sheet, "选好后必须通过 onImport(urls) 交给下载页 beginImport（不在这里直接导入）", "onImport(urls)", fs_raw)
+    if (c.root / folder_sheet).exists():
+        c.v.append(Violation(path=folder_sheet, line=1, rule=GATE_ID,
+                             message="AppFolderImportSheet 已按老板 T49 口径删除（重复入口），不得恢复"))
     menu = f"{FEATURES}/Download/DownloadMoreMenu.swift"
-    c.need(menu, "LocalImportCopy.appFolderMenuTitle", "downloads.importAppFolder")
-    screen = f"{FEATURES}/Download/DownloadsScreen.swift"
-    c.need(screen, "AppFolderImportSheet(", "showsFolderImport", "beginImport(pendingFolderURLs)")
-    c.forbid(f"{FEATURES}/Download/AppFolderImportSheet.swift", (r"ImportSheet\(",),
-             message="App 内文件夹导入页不自己呈现进度页（由下载页在退场后打开 ImportSheet）")
+    c.need(menu, "downloads.import")
+    c.forbid(menu, (r"downloads\.importAppFolder", r"appFolderMenuTitle"), raw_strings=True,
+             message="三点菜单不得恢复 App 内文件夹导入项（T49 2026-12-28 去重复入口）")
     c.forbid(menu, (r"ImportSheet\(", r"pickFiles"),
              message="三点菜单只做入口跳转，不自己呈现导入页/系统选择器")
+    screen = f"{FEATURES}/Download/DownloadsScreen.swift"
+    c.need(screen, "ImportSheet(", "downloads.empty.import", "showsImport")
+    c.forbid(screen, (r"AppFolderImportSheet", r"showsFolderImport", r"pendingFolderURLs"),
+             message="下载页只保留单入口（菜单/空态 → ImportSheet）；不得恢复 App 内文件夹导入页/第二按钮（T49 2026-12-28）")
+    c.forbid(screen, (r"downloads\.importAppFolder", r"downloads\.empty\.importAppFolder"),
+             raw_strings=True,
+             message="下载页不得恢复 App 内导入入口标识（T49 2026-12-28 去重复入口）")
     live = f"{PLATFORM}/LocalLibraryLive.swift"
     c.need(live, "startAccessingSecurityScopedResource", "stopAccessingSecurityScopedResource",
            "stagingDirectory", "acquire(", "copyItem(at:", "extraDirectory",

@@ -6,7 +6,7 @@ import JZUI
 /// 下载页头部：96 渐变头图（我的下载 / 摘要 / 播放全部·随机）。
 /// - 搜索框已能按歌名 / 歌手 / 专辑筛选，故不再放按歌手筛选入口（2026-12-26 老板口径）；
 /// - 保存位置只在设置页展示，下载页不显示路径行（同上）。
-/// 作为 List 首行随列表一起滚走；大标题「下载」由系统 `.navigationTitle` 承担并自动折叠。
+/// 由 `DownloadsScreen` 的固定头部承载（位于「下载」标题下方、定位/多选按钮行与搜索框上方；T49）。
 struct DownloadHeader: View {
     @Bindable private var model: DownloadModel
     private let onPlayAll: () -> Void
@@ -92,13 +92,12 @@ struct DownloadHeader: View {
     }
 }
 
-/// 下载页搜索抽屉（旧版 `.searchable(placement: .navigationBarDrawer(displayMode: .always))`
-/// 的位置）：固定在导航栏下方、列表头部之上；页头随列表滚走时搜索仍可用。
+/// 下载页搜索框（T49）：位于固定头部内、定位/多选按钮行下方、列表上方（参考收藏页）。
 /// 搜索框用自定义 TextField 保留 `downloads.search` 标识（系统 `.searchable` 无法挂该标识，
 /// 既有导入/下载 UI 判据按标识定位）。
 struct DownloadSearchRow: View {
     @Bindable private var model: DownloadModel
-    /// 搜索框焦点由下载页持有：聚焦时列表页头（96 卡/路径/歌手条）折叠，键盘弹起后结果不被页头挤出屏幕。
+    /// 搜索框焦点由下载页持有：聚焦时头图与按钮行折叠（搜索框保留），键盘弹起后结果不被头图挤出屏幕。
     private let focus: FocusState<Bool>.Binding
 
     init(model: DownloadModel, focus: FocusState<Bool>.Binding) {
@@ -123,8 +122,7 @@ struct DownloadSearchRow: View {
                 .autocorrectionDisabled()
                 .focused(focus)
                 .submitLabel(.search)
-                // 与旧版 `.searchable` 一致：回车提交即收起键盘；页头（歌手胶囊/全部歌手）随之恢复，
-                // 搜索 + 歌手筛选仍可组合使用（键盘在时页头按需求 §1.1 折叠，避免把结果挤出屏幕）。
+                // 回车提交即收起键盘；头图/按钮行随之恢复（搜索框一直在固定头部，不丢焦点）。
                 .onSubmit { focus.wrappedValue = false }
                 .accessibilityIdentifier("downloads.search")
         }
@@ -135,8 +133,8 @@ struct DownloadSearchRow: View {
     }
 }
 
-/// 下载页胶囊按钮（播放全部 / 随机同款；`.jzPress` 反馈）。
-private struct DownloadChipButton: View {
+/// 下载页胶囊按钮（头图内播放全部/随机、头图下定位/多选同款；`.jzPress` 反馈）。
+struct DownloadChipButton: View {
     let title: String
     let symbol: String
     let identifier: String

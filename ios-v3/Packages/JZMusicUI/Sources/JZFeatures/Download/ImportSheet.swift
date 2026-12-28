@@ -4,14 +4,13 @@ import JZCore
 import JZDomain
 import JZUI
 
-/// 导入本地音乐进度/结果页（FR-LIB-001；多选文件导入）：
-/// - 系统选择器仍是唯一入口：UIKit `UIDocumentPicker(forOpeningContentTypes: [.audio, .item], asCopy: true)`
-///   由 Platform 的 `FilePicking` 呈现（本视图不用 SwiftUI `.fileImporter`）；下载页入口直接弹它，选中后才打开本页；
-///   选中后立即交给导入引擎，一次处理选中的全部文件、不截断；
+/// 导入本地音乐页（FR-LIB-001；多选文件导入，T49 恢复 T31 前口径）：
+/// - 下载页三点菜单/空态先打开本页；用户在本页点「选择文件」才由 Platform 的 `FilePicking`
+///   弹系统多选文件选择器（UIKit `[.audio, .item]` + `asCopy: true`；本视图不用 SwiftUI `.fileImporter`）；
+///   选中后立即交给导入引擎，一次处理选中的全部文件、不截断；取消选择留在本页、不报错；
 /// - 系统返回的 Inbox/tmp 副本一律先复制进 staging 再解析；歌名/歌手/专辑/封面/歌词/时长由现有读标引擎识别；
 /// - 进度按首更新（取回 / 导入两阶段）；报告置顶分组（真因 + 下一步）；取消不报错且有明确状态；
-/// - 本页只负责「选中文件之后的进度/结果」（T36）：下载页入口先直接弹系统选择器，选中后才打开本页；
-///   本页不再自带自动弹选择器的中间态；页内「选择文件」继续用于追加选择。
+/// - 本页不自动弹选择器（无 autoPick）；页内「选择文件」唯一入口标识 `import.pickFiles`。
 @MainActor
 public struct ImportSheet: View {
     private let model: LocalLibraryModel
@@ -50,7 +49,7 @@ public struct ImportSheet: View {
         }
     }
 
-    // MARK: - 追加选择文件（同样是唯一系统选择器入口）
+    // MARK: - 选择文件（唯一系统选择器入口；选中后立即导入）
 
     private var fileSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {

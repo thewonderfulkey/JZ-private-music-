@@ -158,19 +158,21 @@ struct SongRow: View {
     f"{FEATURES}/Download/DownloadsScreen.swift": """
 struct DownloadsScreen: View {
     @State private var showsMoreMenu = false
+    @State private var showsImport = false
     var body: some View {
         Button { showsMoreMenu.toggle() } label: { Image(systemName: "ellipsis") }
             .accessibilityIdentifier("downloads.more")
-        if showsMoreMenu { DownloadMoreMenu(writebackCount: 0, onImport: {}, onWriteback: {}, onDismiss: {}) }
+        if showsMoreMenu { DownloadMoreMenu(writebackCount: 0, onImport: { showsImport = true }, onWriteback: {}, onDismiss: {}) }
         ImportSheet(model: library) { }
+        header(proxy: proxy)
+        DownloadHeader(model: model, onPlayAll: {}, onShuffle: {})
+        headerActionRow(proxy: proxy)
+        DownloadChipButton(title: "定位", symbol: "location.fill", identifier: "downloads.locate") {}
+        DownloadChipButton(title: model.isEditing ? "完成" : "多选", symbol: "checklist", identifier: "downloads.edit") {}
+        DownloadSearchRow(model: model, focus: $searchFocused)
         func confirm() {
             asksDelete = false
             Task { await model.deleteSelected() }
-        }
-    }
-    func beginImport(_ library: LocalLibraryModel) {
-        Task {
-            let outcome = await library.pickAndBeginImport()
         }
     }
 }
@@ -831,7 +833,8 @@ final class RetryAdaptersTests {
             "testKuwoParsesAlbumCoverFromWebAlbumpicShort",
             "testBackfillsMissingCoverFromOtherPlatformSameSong",
             "testClearPickerInboxesRemovesOnlyPickerCopies",
-            "testMoreMenuAppFolderImportOpensFolderSheet",
+            "testHeaderActionsAndSearchSitBelowBanner",
+            "testImportSheetChooseFileOpensSystemPicker",
         )
     ) + "\n",
 }
@@ -1071,12 +1074,26 @@ def main() -> int:
     _case("R15/T35 歌手弹层去掉显式全宽", lambda r: _replace(
         r, f"{FEATURES}/Player/PlayerArtistSheet.swift",
         "card.frame(maxWidth: .infinity).background", "card.background"))
-    _case("R15/T36 下载页回退 autoPick 中间页", lambda r: _append(
+    _case("R15/T49 下载页回退 autoPick 入口", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "\nlet legacy = ImportSheet(model: library, autoPick: true) { }\n"))
-    _case("R15/T36 下载页导入不再先 pick", lambda r: _replace(
+    _case("R15/T49 下载页入口又直接 pick（不先开导入页）", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
-        "pickAndBeginImport()", "pickFiles()"))
+        "\nfunc directPick(_ library: LocalLibraryModel) { Task { _ = await library.pickAndBeginImport() } }\n"))
+    _case("R15/T49 导入页又自动弹选择器", lambda r: _append(
+        r, f"{FEATURES}/Download/ImportSheet.swift", "\nlet legacy = autoPick\n"))
+    _case("R15/T49 下载页入口丢掉 ImportSheet", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "ImportSheet(model: library) { }", ""))
+    _case("R15/T49 下载页导入入口不走 showsImport", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "showsImport = true", "showsImport = false"))
+    _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "DownloadSearchRow(model: model, focus: $searchFocused)", ""))
+    _case("R15/T49 定位/多选回右上 toolbar", lambda r: _append(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "\nfunc legacyPlacement() { ToolbarItemGroup(placement: .topBarTrailing) { } }\n"))
     _case("R15/T36 选择器退场前就回调 picked", lambda r: _replace(
         r, "ios-v3/Packages/JZMusicAdapters/Sources/JZPlatform/DocumentPickerLive.swift",
         "self.finish(.picked(picked))", "self.finish(.cancelled)"))

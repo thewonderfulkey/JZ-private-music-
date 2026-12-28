@@ -111,3 +111,17 @@
 - 真机 r21（2.5.13 (16)，`48b6f78e`，fast-ipa run #21，IPA audit 16/16，09:41:05 安装）：菜单 →「从 JZ 音乐文件夹导入」→「共 688 首」（Download_backup 690 个里 688 首音频；2 个 `.json` 不列；不含 Download/Music 680）→「全部导入 688 首」→ 进度 160/688 → 618/688 → 报告「跳过重复 688 首」；「全选」→「导入所选 688 首」同样进度 123/688 → 跳过重复 688；「关闭」回下载页。`import.log`：第一次导入完整日志（01:43:18–01:43:32Z）`import.picked total=688 external=688`、`import.acquire.done files=688 fail=0`、`import.done imported=0 dup=688 fail=0`，期间无 `picker.presented`/`picker.inbox-cleanup`；第二次（导入所选 688）由截图 09/10/11 与 `container-state.json` 尾部（01:46:15Z/01:46:26Z `import.done imported=0 dup=688 fail=0`）佐证，其完整 import.log 未单独归档（设备 10:47 后断开）；容器 Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / `Data/Downloads.json` 680（`evidence/v3-M8-16/device/r21/`：`05-folder-sheet.png`、`06-import-progress.png`、`07-import-mid.png`、`08-import-report.png`、`09-select-all.png`、`10-selected-progress.png`、`11-selected-report.png`、`12-folder-close-back.png`、`import-log-after.txt`、`container-state.json`）。系统选择器仍直达（菜单第一项误触时打开「我的 iPhone」文件选择器：`01:42:12Z picker.presented` → `01:42:33Z picker.cancelled`；对应截图 `03-folder-sheet.png` 实为系统选择器，不是 App 内页）。
 - 闸/测试：G33 R4 反转为双入口（系统选择器仅 App 外；App 内 `AppFolderImportSheet` 只读 Domain 候选 + 下载页 `beginImport(pendingFolderURLs)` 同一引擎；仍禁 `.folder`/`asCopy:false`/单选/`claimAppFolderFiles` 二套/文件系统/选择器）；G36 TEST_NAMES 加 `testMoreMenuAppFolderImportOpensFolderSheet`；Core +2：`testAppFolderImportFlowStagesCandidatesAndDedupesAtEnd`、`testAppFolderImportWithEmptyLibraryImportsEveryCandidate`。
 - 未验/边界：空库全套 680 新歌真机导入未复验（不能清老板 680 首库；逻辑测试覆盖 + 12-25 系统选择器同引擎已验 680 导入/8 重复/2 不支持）；系统选择器选 App 内文件仍会走 asCopy 整批复制（App 内入口已替代这条场景，系统选择器推荐给 App 外文件）。
+
+## 追加（2026-12-28 晚 · T49 口径变更：导入回到 T31 前；下载页固定头部控件下移）
+
+> **SUPERSEDED**：上面的 2026-12-28 T48 追加（App 内文件夹导入第二入口）与 T31/T36 的「下载页入口直达选择器」口径作废；T43 的 `DownloadMoreMenu` 应用内菜单样式保留，但点「导入本地音乐」只打开 `ImportSheet`。
+
+- **导入**（老板原话：「恢复下载tab之前新开一个UI然后点击选择文件，然后导入」「三个点只留导入本地音乐，把从JZ音乐文件夹导入去掉，这是重复设计」）：
+  - 菜单（未选中只有「导入本地音乐」，选中时保留写回）/空态 CTA → `showsImport = true` → `ImportSheet`；页内「选择文件」`pickAndBeginImport()` → 系统选择器（参数不变）→ 选中即导入，同页进度/结果；取消留在页内。
+  - 移除 `AppFolderImportSheet`、菜单/空态 App 内入口、`LocalLibraryServing.appFolderCandidates`、`LocalLibraryModel.folderCandidates/refreshFolderCandidates`、`LocalImportCopy.appFolder*` 与 T48 两条 Core 断言。
+  - 详见 KB-0034 与需求 `docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`。
+- **下载页布局**（老板原话：「除了那三个点，定位、多选、搜索框都应该在我的下载那个图片的下面，而不是上面，你可以参考我的收藏那个UI排版」）：
+  - `DownloadsScreen` 改为收藏页同款固定头部：`VStack { header; List }`；header = `下载` 标题（`downloads.title`）→ `DownloadHeader`（`我的下载` 头图/摘要/播放全部·随机）→ `headerActionRow`（`DownloadChipButton` 的 `定位`/`多选`，`downloads.locate`/`downloads.edit` 保留）→ `DownloadSearchRow`（`downloads.search`）→ 列表。
+  - 导航栏只留左上三点（`.topBarLeading`），删除 `.topBarTrailing` 的定位/编辑与 `.safeAreaInset(.top)` 搜索框；搜索框不在 List/if 里（G07）；搜索聚焦时折叠头图与按钮行、搜索框保留。
+  - 编辑态按钮文案 `多选` ↔ `完成`（原「编辑」→ 改）；底栏全选/删除/进度、左滑、行契约不变。
+- 防再犯：G33 R4、G36 R15/T49（见 KB-0034）；UI `testHeaderActionsAndSearchSitBelowBanner` 用元素 frame 校验三点在头图上方、定位/多选/搜索框在头图下方且搜索框在按钮下方；`testEditModeSelectAllSelectsVisibleRows` 校验编辑态定位可用。

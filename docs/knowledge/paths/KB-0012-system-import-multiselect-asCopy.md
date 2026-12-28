@@ -49,3 +49,15 @@
 - 新口径：系统选择器仍是 **App 外文件** 的唯一入口（「导入本地音乐」直达选择器、`.folder`/`asCopy:false`/单选仍禁止）；**App 自己 Documents 里的音频恢复独立入口**「从 JZ 音乐文件夹导入」（下载页三点菜单第二项 + 空态第二按钮）：`AppFolderImportSheet` 只列 Domain 候选（`LocalLibraryServing.appFolderCandidates()` ← `ImportEngine.appFolderAudioFiles()`，排除已认领路径），可多选/全选/全部导入，走 `beginImport(urls)` → `ImportEngine.importFiles(urls)` 同一条 staged 路径（不碰系统选择器/Inbox/源文件），进度从头显示、重复照常走完、最后统一去重报告。
 - 闸：G33 R4 双重入口锚点 + 红绿考试（Importsheet 仍禁 App 内列表；AppFolderImportSheet 不得摸 FileManager/选择器/认领引擎）；G36 TEST_NAMES 加 `testMoreMenuAppFolderImportOpensFolderSheet`。真机 r21 证据见 KB-0026 2026-12-28「有效解法」小节（688 首全选导入 → 跳过重复 688；库 680 / backup 690 / Cache 0 / Inbox 0 不变）。
 - 检索提示：「导入本地音乐还是卡/空白 sheet」「App 内音乐怎么导」「Download_backup 导入」→ 走「从 JZ 音乐文件夹导入」；不要再把系统选择器改成 asCopy:false/.folder/单选。
+
+## 追加（2026-12-28 晚 · T49 口径再次反转：App 内文件夹导入被否决，恢复 T31 前「导入页 → 选择文件」）
+
+> **SUPERSEDED**：上面 2026-12-28 T48 追加的「App 内文件夹导入作为第二入口」口径作废（老板：「三个点只留导入本地音乐，把从 JZ 音乐文件夹导入去掉，这是重复设计」；「点击导入音乐还是无法导入」，要求恢复「减少一层链路」之前先开导入 UI 再点选择文件的版本）。
+
+- 新口径（T49，per `docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`）：
+  - 单入口：下载页三点菜单（未选中时只有「导入本地音乐」；选中时保留「写回所选」）或空态 CTA → 先打开 `ImportSheet`（「导入本地音乐」页）；用户点页内「选择文件」才弹系统选择器；选中后同页显示进度/结果；取消留在导入页、不报错；关闭回下载页。
+  - 删除 `AppFolderImportSheet`、`downloads.importAppFolder`、`downloads.empty.importAppFolder`、`LocalLibraryServing.appFolderCandidates`/`LocalLibrary` 实现、`LocalLibraryModel.folderCandidates` 与 `LocalImportCopy.appFolder*`；T48 两条 Core 断言随之移除（仍 ≥ 基线 1817）。
+  - 保留：`[.audio, .item]` + `asCopy:true` + 多选、`DocumentPickerLive` 的 Inbox 清理与呈现逻辑、`ImportEngine.importFiles` 同一条导入/去重引擎、T31 前已有 Domain 的 `appFolderAudioFiles`/`claimAppFolderFiles`（不暴露 UI）。
+- 闸：G33 R4 改为单入口 + 禁 `AppFolderImportSheet`/`appFolderCandidates`/`downloads.importAppFolder`/`autoPick`（红绿考试同步）；G36 R15/T49 改为下载页 `showsImport = true` + `ImportSheet(model: library)`，禁 `pickAndBeginImport`/`autoPick`/`func beginImport`，`ImportSheet` 必须 `pickAndBeginImport()`；`TEST_NAMES` 更新。
+- 风险仍在：系统选择器 `asCopy:true` 选 App 自己 Documents 的 690 首（27GB）仍可能长时间不回调（KB-0026 2026-12-28 事故）；本轮按老板要求恢复旧链路，真机验证以单文件/少量重复文件为准，不据此声称 690 首成功。
+- 检索提示：「导入入口又改回直达了吗」「App 内导入还在吗」「为什么点导入先出导入页」→ 看 KB-0034 与本小节；不要再把入口改回直达 picker 或恢复 App 内第二入口。

@@ -332,10 +332,6 @@ public protocol LocalLibraryServing: Sendable {
     func pickFiles() async -> FilePickOutcome
     /// 选择结果导入（统一入口：所有 picker URL 先暂存复制再解析；整批处理不截断）。
     func importFiles(_ urls: [URL]) async -> ImportReport
-    /// App 内文件夹导入候选（T48）：App 自己 Documents 下还没入库的音频（Download_backup 等）。
-    /// 只负责列出（扫描 + 已认领路径过滤都在 Domain）；选中后的导入仍走 `importFiles(_:)` 同一条引擎路径，
-    /// 不经系统选择器、不产生 Inbox 副本；视图不碰文件系统。
-    func appFolderCandidates() async -> [LocalImportCandidate]
     func importProgress() async -> AsyncStream<ImportProgress>
     func cancelImport() async
 
