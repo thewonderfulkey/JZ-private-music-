@@ -264,7 +264,8 @@ private struct FavoritesHeaderContainer: View {
             .frame(height: pageTitleHeight * (1 - headerCollapse), alignment: .bottomLeading)
             .clipped()
             .padding(.bottom, collapseSpacing(expanded: Spacing.s, compact: 0))
-            .accessibilityIdentifier("screen.favorites")
+            .accessibilityIdentifier(headerCollapse < 0.5 ? "screen.favorites"
+                                                           : "screen.favorites.expanded")
     }
 
     /// 与布局压缩同比例缩放（缩放后高度 = 剩余布局高度），避免被裁切；到 1 时正好缩没。
@@ -425,5 +426,10 @@ private struct FavoritesBanner: View {
                                                            : "favorites.count.compact")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // T54/R5：紧凑态仍暴露页面标识 `screen.favorites`（与榜单/详情/下载页同款两态）；
+        // 非激活层用 `.compact` / `.expanded` 后缀，避免出现两个同名标识。
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(collapse >= 0.5 ? "screen.favorites"
+                                                   : "screen.favorites.compact")
     }
 }

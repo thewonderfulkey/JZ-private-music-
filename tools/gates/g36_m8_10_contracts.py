@@ -823,8 +823,12 @@ def scan(root: Path, _opts) -> ScanResult:
                               r"private var headerCollapse: CGFloat\s*\{\s*state\.collapse\s*\}",
                               r"HeaderCollapseTextBlock\(",
                               r"compactArtworkSide",
-                              r"DownloadHeaderScrollPolicy\.smoothstep"),
-           "收藏页头部必须走共享状态逐帧收缩（大标题 + 头图卡片；T54）")
+                              r"DownloadHeaderScrollPolicy\.smoothstep",
+                              r"accessibilityElement\(children: \.contain\)"),
+           "收藏页头部必须走共享状态逐帧收缩（大标题 + 头图卡片；T54），且紧凑态仍暴露唯一 screen.favorites（T54/R5）")
+    c.need_raw(FAVORITES_SCREEN, (r'headerCollapse < 0\.5 \? "screen\.favorites"',
+                                  r'collapse >= 0\.5 \? "screen\.favorites"'),
+               "收藏页展开/紧凑两态必须按 collapse 暴露唯一 screen.favorites（T54/R5）")
     c.forbid(FAVORITES_SCREEN, (r"@State private var headerCollapse",),
              "收藏页不得回退 @State headerCollapse 整页每帧重算（T54）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",

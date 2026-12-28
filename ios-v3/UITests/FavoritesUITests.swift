@@ -118,6 +118,44 @@ final class FavoritesUITests: XCTestCase {
     // MARK: - 空态（FR-FAV-002）
 
 
+    // MARK: - T54/R5：收藏页头部收起后仍保留唯一的页面标识 screen.favorites
+
+    func testFavoritesHeaderKeepsPageIdentifierWhenCollapsed() {
+        app.terminate()
+        app.launchEnvironment["JZ_DEMO"] = "1"
+        app.launchEnvironment["JZ_SKIP_SPLASH"] = "1"
+        app.launchEnvironment["JZ_DEMO_FAVORITES_RESET"] = "1"
+        app.launchEnvironment["JZ_DEMO_FAVORITES_SEED"] = "30"
+        app.launch()
+        openFavorites()
+
+        XCTAssertTrue(app.staticTexts["screen.favorites"].waitForExistence(timeout: 15),
+                      "展开态没有 screen.favorites")
+        XCTAssertTrue(app.staticTexts["favorites.banner.title"].waitForExistence(timeout: 10),
+                      "展开态没有 favorites.banner.title")
+        XCTAssertTrue(element("favorites.row").waitForExistence(timeout: 15),
+                      "演示收藏行未加载")
+
+        let frame = app.frame
+        let start = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.height * 0.72))
+        let end = start.withOffset(CGVector(dx: 0, dy: -260))
+        for _ in 0..<3 {
+            start.press(forDuration: 0.1, thenDragTo: end,
+                        withVelocity: XCUIGestureVelocity(180), thenHoldForDuration: 0.2)
+            _ = RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+        }
+
+        XCTAssertTrue(waitUntil(timeout: 6) { self.element("screen.favorites").exists },
+                      "收缩后 screen.favorites 仍应存在")
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "screen.favorites").count, 1,
+                       "收缩后 screen.favorites 应唯一")
+        XCTAssertTrue(element("favorites.banner.title").exists,
+                      "收缩后 favorites.banner.title 仍应存在")
+        XCTAssertTrue(element("favorites.count").exists,
+                      "收缩后 favorites.count 仍应存在")
+    }
+
     // MARK: - 帮助方法
 
     private func openPlayer() {

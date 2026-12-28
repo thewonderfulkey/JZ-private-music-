@@ -242,7 +242,7 @@ private struct FavoritesHeaderContainer: View {
     private let state: HeaderScrollCollapseState
     private var headerCollapse: CGFloat { state.collapse }
     var body: some View {
-        Text("我的收藏").accessibilityIdentifier("screen.favorites")
+        Text("我的收藏").accessibilityIdentifier(headerCollapse < 0.5 ? "screen.favorites" : "screen.favorites.expanded")
         let _ = DownloadHeaderScrollPolicy.smoothstep(headerCollapse, from: 0.7, to: 1.0)
         FavoritesBanner(model: model, collapse: headerCollapse)
         HeaderCollapseTextBlock(collapse: headerCollapse, compactHeight: 26, estimatedExpandedHeight: 96) {
@@ -251,6 +251,8 @@ private struct FavoritesHeaderContainer: View {
             Text("c")
         }
         let _ = FavoritesHeaderMetrics.compactArtworkSide
+        let _ = collapse >= 0.5 ? "screen.favorites" : "screen.favorites.compact"
+        let _ = accessibilityElement(children: .contain)
     }
 }
 private enum FavoritesHeaderMetrics { static let compactArtworkSide: CGFloat = 28 }
@@ -1488,6 +1490,9 @@ def main() -> int:
     _case("R15/T54 收藏页不再走共享观察器", lambda r: _replace(
         r, f"{FEATURES}/Library/FavoritesScreen.swift",
         "HeaderScrollCollapseObserver", "LegacyObserver"))
+    _case("R15/T54 收藏页收起后丢掉 screen.favorites", lambda r: _replace(
+        r, f"{FEATURES}/Library/FavoritesScreen.swift",
+        'collapse >= 0.5 ? "screen.favorites"', 'collapse >= 0.5 ? "favorites.collapsed"'))
     _case("R15/T52 滚动更新不再走状态对象", lambda r: _replace_all(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "headerScroll.update(offset: offset)", "legacyOffset(offset)"))
