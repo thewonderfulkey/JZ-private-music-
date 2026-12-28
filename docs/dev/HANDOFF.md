@@ -28,7 +28,7 @@
 - 下一轮从老板新反馈开始；本轮无遗留项。
 
 ## 4 当前分支 / worktree / 版本
-- 分支 `fix/m811`；产品 HEAD **`286c2520`** 已 push（链：`1787e66a` → `262b01bc` → `47f1c9a3` → `847bce71` → `4f4deee7` → `286c2520`）；未提交：`CHANGELOG.md`、`docs/dev/v3-M8-17-plan.md`、`docs/dev/HANDOFF.md`、`docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`、`docs/knowledge/paths/KB-0015/KB-0026/KB-0034*.md`、`docs/knowledge/index.json`、`evidence/v3-M8-17/**`（含 r28 设备/CI 归档/scripts/裁判请求与判决/gates log/manifest）。
+- 分支 `fix/m811`；产品 HEAD **`286c2520`** 已 push（链：`1787e66a` → `262b01bc` → `47f1c9a3` → `847bce71` → `4f4deee7` → `286c2520`）；docs/evidence 收尾提交 **`c09bb04a`** 已 push（`docs(v3-M8-17)`，docs/evidence-only，不改产品树；之后若有 docs-only 小修以 `git log --oneline -1` 为准）；产品树未提交改动：无；本地未入库：device/ 下 r23–r27 候选签名包（.ipa 本地副本约定，r28 最终签名包已入库；`ipa/` 目录按 .gitignore 整体本地保留）。
 - 版本/最终包：`Version.xcconfig` = **2.5.17 (20)**（LF）；**最终包 r28** `evidence/v3-M8-17/ipa/JZ-Music-v2.5.17-286c252-r28-ios-unsigned.ipa`（6,928,123 B，sha256 `a93147aa985e39e732718e539a511ba600027f70725950aa9ba7a78b5c946af7`，main 22,952,264 B `7c03d0d354405017eba2fc19c19944f9fc81bbd5d7becff3f25f2cc9929251d8`，audit-r28 16/16，fast-ipa #28 / run `52252736412`）；历史候选 r27/r25/r24/r23 在 `ipa/` 仅作历史。
 - 手机：iPhone 15 / iOS 27.2.1 / UDID `00008120-0014286E36C2601E`，USB 在线；装 **r28 = 2.5.17 (20)**（16:10:45 Installation succeed，`device/install-r28.log`；签名包 `device/JZ 音乐_2.5.17_20261228161018.ipa` 7,122,319 B）；当前停在下载页展开态；容器 Music 680 / Cover 680 / Lyrics 662 / Download_backup 690 / Cache 0 / Inbox 0 / Downloads.json.records 680 / import.log 8364 行（`device/r28-after-container.json`）。
 

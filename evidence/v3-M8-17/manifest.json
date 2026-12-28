@@ -1,10 +1,10 @@
 {
   "round": "v3-M8-17",
-  "generated_at": "2026-12-28T09:11:19+00:00",
+  "generated_at": "2026-12-28T09:13:11+00:00",
   "branch": "fix/m811",
   "version": "2.5.17 (20)",
   "base_commit": "d08d614a",
-  "head": "286c2520",
+  "head": "c09bb04a",
   "product_commit": "286c2520",
   "note": "最终包 r28 所用产品提交 HEAD = 286c2520（1787e66a 导入链路/去菜单 → 262b01bc 头部重排 → 47f1c9a3 阈值滚动收缩 → 847bce71 T50/T51 逐帧平滑收缩+收藏页胶囊按钮行+多选右上 → 4f4deee7 Version.xcconfig 改回 LF → 286c2520 修复展开/紧凑两套文字重复暴露 AX 标识）。本证据包的 docs/evidence 提交跟在 286c2520 之后，不改产品树。",
   "task": "T49+T50/T51：恢复导入页→选择文件链路 + 去 App 内文件夹重复入口 + 下载页头部重排（头图卡片 + 收藏页同款胶囊按钮行（播放全部/随机/定位）+ 多选移导航栏右上）+ 列表滚动逐帧连续收缩（DownloadHeaderScrollPolicy.progress → collapse 连续插值，末段并入单行摘要条）",
