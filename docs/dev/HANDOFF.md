@@ -15,7 +15,7 @@
 - [完成] T54d 收藏页：`FavoritesHeaderContainer` + `FavoritesBanner`（大标题压缩淡出、96→28 心形、两态文字）；按钮行/搜索固定；`songList` 挂 observer。
 - [完成] T54e 闸/考试：G36 T52 改共享锚点；T54 锚点 + 13 条新红例；fake 源同步；G36 gate + 考试全过；G23 误伤改名 `expandedBlockHeight` 后通过。
 - [完成] T54f UI 用例：`DiscoverUITests.testChartHeaderCollapsesWithScroll`（40pt 慢滚→紧凑→回顶）。
-- [进行中] T54g 版本/CI/真机：`Version.xcconfig` 2.5.19 (22)；head `e9faaa70`；verify-fast **#64** success；fast-ipa **#32** success → r32（6,958,857 B sha `6410dbf0…` main 23,068,096 B `78bfb7fb…` audit 16/16）；r32 真机装 20:42:10 并截图验证酷我热歌/B 站/酷我歌单/收藏/下载回归（`evidence/v3-M8-19/device/r32-*.png`）；**ui-targeted #60（scope Discover/Downloads/Favorites）收尾时仍 in_progress**（`evidence/v3-M8-19/ci/ui60-*` 待补）。
+- [进行中] T54g 版本/CI/真机：`Version.xcconfig` 2.5.19 (22)；head `e9faaa70`；verify-fast **#64** success；fast-ipa **#32** success → r32（6,958,857 B sha `6410dbf0…` main 23,068,096 B `78bfb7fb…` audit 16/16）；r32 真机装 20:42:10 并截图验证酷我热歌/B 站/酷我歌单/收藏/下载回归（`evidence/v3-M8-19/device/r32-*.png`）；**ui-targeted #60（run 52292667128，scope Discover/Downloads/Favorites）收尾时仍 in_progress（预计 Intel runner 90–120 分钟）**（`evidence/v3-M8-19/ci/ui60-*` 待补；工作流 timeout 240 分钟）。
 - [完成] T55a 19:15 录屏 + `import.log` 取证：`evidence/v3-M8-19/device/import-log-1915.txt`、`import-log-1915-timeline.txt`、`recording-frames/`；确认卡在 asCopy:true 系统复制（presented→callback 10s；点打开→回调约 4–6s）。
 - [完成] T55b 老板口径：先真机验证 asCopy:false 外部文件；失败即停商讨（未批准 A 落码）。
 - [完成（失败）] T55c asCopy:false 外部验证：diag 分支 `diag/asCopy-inplace` `5f535d15`（2.5.20/23，fast-ipa #33 success）；外部文件 `jz-probe-song.mp3`（用户库内已有曲 3.6MB）放「蛋蛋不语」Documents；r32(asCopy:true) 基线：外部文件打开同秒 callback 1 → 跳过重复 1 首（records 680）；r33(asCopy:false)：打开后 46s 无 callback、选择器停住 → 下滑取消（dismissed/cancelled）→ 已取消提示；证据 `evidence/v3-M8-19/diag/`（`import-log-r33-diag-tail.txt`、d2/d4/d5/d6/d7/d8 png）。外部文件已删、r32 已装回（`device/reinstall-r32-after-diag.log`）。**结论：asCopy:false 对外部文件也不回调，产品导入未改。**
@@ -28,7 +28,7 @@
 4. 文档：`docs/dev/v3-M8-19-plan.md` T54g/T55d 状态回填；`evidence/v3-M8-19/README.md` 中 ui60 结果占位回填；docs/evidence 提交 push。
 
 ## 4 当前分支 / worktree / 版本
-- 当前本地分支：`fix/m811`（另有本地/远端 `diag/asCopy-inplace` 验证分支，**不合并**）；产品 head **`e9faaa70`** 已 push；docs/evidence 本轮尚未提交（工作区：需求/计划/CHANGELOG/HANDOFF/KB-0035/KB-0012/evidence/v3-M8-19）。
+- 当前本地分支：`fix/m811`（另有本地/远端 `diag/asCopy-inplace` 验证分支，**不合并**）；产品 head **`e9faaa70`** 已 push；docs/evidence 收尾提交 **`a3f7e03e`** 已 push（`[skip ci]`；含需求/计划/CHANGELOG/HANDOFF/KB-0035/KB-0012/evidence/v3-M8-19；diag 的本地 gates 日志已移除）。工作区只剩既有未跟踪杂物。
 - 版本：`Version.xcconfig` = **2.5.19 (22)**；候选 r32 IPA：`evidence/v3-M8-19/ipa/JZ-Music-v2.5.19-e9faaa7-r32-ios-unsigned.ipa`（sha256 6410dbf0…，audit 16/16）。
 - 手机：iPhone 15 / iOS 27.2.1，USB 在线；已装回 **r32 = 2.5.19 (22)**（21:13:00 Installation succeed）；库 records 680 / Download_backup 690（基线测试后未变）；外部测试文件已清理（蛋蛋不语 Documents `jz-*` 0）。
 - diag 验证包：`evidence/v3-M8-19/diag/ipa/JZ-Music-v2.5.20-5f535d1-r33-ios-unsigned.ipa`（2.5.20/23，未合并；不要发群）。
