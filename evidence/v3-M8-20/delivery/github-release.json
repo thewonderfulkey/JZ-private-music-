@@ -1,0 +1,28 @@
+{
+  "created_at": "2026-12-28T18:02:58+00:00",
+  "repo": "thewonderfulkey/JZ-private-music-",
+  "tag": "v2.5.20",
+  "target_commitish": "6d0679ac66eaf1199d2cf3ed8dd4f5915a3b0f93",
+  "release_id": 501263904,
+  "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.20",
+  "upload_url": "https://uploads.github.com/repos/thewonderfulkey/JZ-private-music-/releases/501263904/assets{?name,label}",
+  "name": "JZ 音乐助手 v2.5.20（build 23）· iOS v3 重构版",
+  "assets": [
+    {
+      "id": 960030505,
+      "name": "JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+      "size": 6960575,
+      "browser_download_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/download/v2.5.20/JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+      "sha256": "7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df",
+      "bytes": 6960575
+    }
+  ],
+  "assets_after": [
+    "JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa"
+  ],
+  "repo_about": {
+    "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
+    "topics": []
+  },
+  "repo_about_error": null
+}

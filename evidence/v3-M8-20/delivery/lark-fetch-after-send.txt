@@ -1,0 +1,19 @@
+chat_id = oc_7415e1f3f566578d75b858996e5b39e8
+拿到 6 条消息
+
+[12-29 02:03:10] interactive id=om_x100b7c1e0b2f14a0ddb7b6acefa395c sender=cli_aa7f82d1
+    卡片: {"title": "✅ JZ 音乐 2.5.20 (23) r36 最终包", "elements": [[{"tag": "text", "text": "文件：JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa（6,960,575 B，sha256 7daea03b…，主二进制 a27e33a7…）\n· 2.5.20：列表头部滚动收缩移植到发现榜单/
+[12-29 02:03:09] file       id=om_x100b7c1e0b11f8a0df5a63e214c37f6 sender=cli_aa7f82d1
+    file JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa → D:\Projects\Private_music\tools\notify\inbox\12-29_020309_JZ-Music-v2.5.20-6f58b89-r36-ios-unsigne.ipa (6960575 B) 
+[12-28 23:33:49] media      id=om_x100b7c1c5b1cd4a4c29d7ff9ab8e485 sender=ou_967fd837c
+    media 1125733595.mov → D:\Projects\Private_music\tools\notify\inbox\12-28_233349_1125733595.mov.mov (8358591 B) 31000
+[12-28 19:15:32] media      id=om_x100b7c10038cc4a4c2534615a8c645f sender=ou_967fd837c
+    media 1071060883.mov → D:\Projects\Private_music\tools\notify\inbox\12-28_191532_1071060883.mov.mov (11896716 B) 67000
+[12-28 17:17:42] media      id=om_x100b7c16ddab14a0c4266149d324d54 sender=ou_967fd837c
+    media 424010358.mov → D:\Projects\Private_music\tools\notify\inbox\12-28_171742_424010358.mov.mov (19167066 B) 91000
+[12-28 08:49:07] media      id=om_x100b7c2f6efbf8b0dd22afb16af447a sender=ou_967fd837c
+    media 3498827752.mov → D:\Projects\Private_music\tools\notify\inbox\12-28_084907_3498827752.mov.mov (8954973 B) 57000
+
+manifest → D:\Projects\Private_music\tools\notify\inbox\manifest.json
+
+--- stderr ---

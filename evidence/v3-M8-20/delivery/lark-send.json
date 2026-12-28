@@ -1,0 +1,16 @@
+{
+  "sent_at": "2026-12-29T02:03:19+08:00",
+  "title": "JZ 音乐 2.5.20 (23) r36 最终包",
+  "file": "evidence/v3-M8-20/ipa/JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+  "name": "JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+  "bytes": 6960575,
+  "sha256": "7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df",
+  "message_id": "om_x100b7c1e0b11f8a0df5a63e214c37f6",
+  "card_sent": false,
+  "lark_exit": 0,
+  "lark_fetch_verified": true,
+  "out_files": [
+    "lark-send.txt",
+    "lark-fetch-after-send.txt"
+  ]
+}

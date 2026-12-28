@@ -1,8 +1,8 @@
 {
   "round": "v3-M8-19+M8-20-final",
-  "generated_at": "2026-12-28T18:01:52+00:00",
+  "generated_at": "2026-12-28T18:03:41+00:00",
   "branch": "fix/m811",
-  "head_at_build": "cab98faf",
+  "head_at_build": "6d0679ac",
   "version": "2.5.20 (23)",
   "base_commit": "b0b786e0",
   "product_commit": "6f58b89c",
@@ -296,8 +296,50 @@
     }
   ],
   "delivery": {
-    "lark": null,
-    "github_release": null
+    "lark": {
+      "sent_at": "2026-12-29T02:03:19+08:00",
+      "title": "JZ 音乐 2.5.20 (23) r36 最终包",
+      "file": "evidence/v3-M8-20/ipa/JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+      "name": "JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+      "bytes": 6960575,
+      "sha256": "7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df",
+      "message_id": "om_x100b7c1e0b11f8a0df5a63e214c37f6",
+      "card_sent": false,
+      "lark_exit": 0,
+      "lark_fetch_verified": true,
+      "out_files": [
+        "lark-send.txt",
+        "lark-fetch-after-send.txt"
+      ]
+    },
+    "github_release": {
+      "created_at": "2026-12-28T18:02:58+00:00",
+      "repo": "thewonderfulkey/JZ-private-music-",
+      "tag": "v2.5.20",
+      "target_commitish": "6d0679ac66eaf1199d2cf3ed8dd4f5915a3b0f93",
+      "release_id": 501263904,
+      "html_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.20",
+      "upload_url": "https://uploads.github.com/repos/thewonderfulkey/JZ-private-music-/releases/501263904/assets{?name,label}",
+      "name": "JZ 音乐助手 v2.5.20（build 23）· iOS v3 重构版",
+      "assets": [
+        {
+          "id": 960030505,
+          "name": "JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+          "size": 6960575,
+          "browser_download_url": "https://github.com/thewonderfulkey/JZ-private-music-/releases/download/v2.5.20/JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa",
+          "sha256": "7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df",
+          "bytes": 6960575
+        }
+      ],
+      "assets_after": [
+        "JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa"
+      ],
+      "repo_about": {
+        "description": "JZ 音乐助手 · iOS 重构版（v3）：QQ / 网易云 / 酷我 / 酷狗 四家曲库的搜索、身份闸、取流验真、播放、歌词、下载与本地库；Swift 6 + SwiftUI + SwiftPM 分层架构。",
+        "topics": []
+      },
+      "repo_about_error": null
+    }
   },
   "residuals": [
     "T60 搜索点击没有做逐帧时延量测：真机以三态截图（展开/中间/紧凑）+ 录屏（387 帧联系表）证明头部不再被条件卸载/消失，UI #64（13/15 通过）+ #67（2 条适配后 2/0）钉住头部保留与过滤；未量化点击到键盘的帧间隔。",
@@ -811,9 +853,29 @@
       "sha256": "f4e89a040c267a7ca0e94b8d8888a2ac6be0713d31413d6b85ab5aaafe5b2d78"
     },
     {
+      "path": "evidence/v3-M8-20/delivery/github-release.json",
+      "bytes": 1304,
+      "sha256": "b157e94ec7e23c6ed92b839c339eca9bd04bf01bf601af9dce29c3ce8a56ac3d"
+    },
+    {
+      "path": "evidence/v3-M8-20/delivery/lark-fetch-after-send.txt",
+      "bytes": 1652,
+      "sha256": "397ce63b6f169e0347b73edd2b4174cd99faa1e36678cda0374dec47748e244e"
+    },
+    {
       "path": "evidence/v3-M8-20/delivery/lark-note.txt",
       "bytes": 821,
       "sha256": "20d744293f8ece592f3ed16550d4b3c00ab15418c8554cb46f7e2829c48cc1c1"
+    },
+    {
+      "path": "evidence/v3-M8-20/delivery/lark-send.json",
+      "bytes": 552,
+      "sha256": "7f7f00550db865a40536034ab1d0667d9b824d5254ec012db716bca3be72abed"
+    },
+    {
+      "path": "evidence/v3-M8-20/delivery/lark-send.txt",
+      "bytes": 163,
+      "sha256": "12bd286388f670659a67b6ee09af4f1b0693aff78abdddc28a9441ca5973e646"
     },
     {
       "path": "evidence/v3-M8-20/delivery/release-notes.md",
@@ -967,8 +1029,8 @@
     },
     {
       "path": "evidence/v3-M8-20/README.md",
-      "bytes": 15659,
-      "sha256": "7b37edb0f9b8190f95be6ee7fa885c59acca4ef9c19973c0c28aa24cc3cb5bfc"
+      "bytes": 16608,
+      "sha256": "0e2f75d0f774f3863103065acc39172f5a58ba28097340b35338271c063e8178"
     },
     {
       "path": "evidence/v3-M8-20/scripts/__pycache__/publish_github_release.cpython-314.pyc",

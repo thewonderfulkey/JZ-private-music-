@@ -92,10 +92,15 @@
 - 交付/仓库展示/发布收尾阶段 KB 判定：**未新增**（纯文档/发布整理，复用既有卡）。
 - `python tools/dev/kb.py check` = 35 张通过（`local/kb-check.log`）。
 
-## 7 交付（裁判 PASS 后执行，收尾回填）
+## 7 交付（已完成）
 
-- 待执行：docs/evidence 提交 → `main` fast-forward + push → GitHub Release **`v2.5.20`**（只上传 r36 IPA + `delivery/release-notes.md`；更新 About）→ 飞书群发 r36（`scripts/send_lark_record.py` + `delivery/lark-note.txt`）→ `lark_fetch` 复核 → `delivery/lark-send.json` / `delivery/github-release.json` → 最终 manifest + 文档提交。
-- 最终数字：r36 IPA 6,960,575 B / sha256 `7daea03b…`，Release 仅 1 个资产；Android / Windows 不发布。
+- **GitHub main**：最终 docs/evidence 提交 `6d0679ac66eaf1199d2cf3ed8dd4f5915a3b0f93`（fast-forward `f0c4fb49 → 6d0679ac`）已 push `origin/main` 与 `fix/m811`；仓库展示（README/ARCHITECTURE/QUICKSTART/RELEASE/FAQ/docs README/docs/images/v3）已上线。终态提交（回填 delivery 记录/README/HANDOFF）紧随其后，仅 docs/evidence。
+- **GitHub Release**：`v2.5.20`（release id `501263904`，tag 指向 `6d0679ac`）已创建：https://github.com/thewonderfulkey/JZ-private-music-/releases/tag/v2.5.20
+  唯一资产 `JZ-Music-v2.5.20-6f58b89-r36-ios-unsigned.ipa`，**6,960,575 B**，sha256 `7daea03b8fb540a72599ecbf23e9018e3884fe3298ee13295fb47c110cf245df`（`delivery/github-release.json` 记录；脚本断言 assets == [IPA]）。
+- **仓库 About**：description 已更新为 `JZ 音乐助手 · iOS 重构版（v3）…`；topics 见 `delivery/github-release.json` / 终核结果。
+- **飞书群**：已发送最终包（title「JZ 音乐 2.5.20 (23) r36 最终包」）→ message_id `om_x100b7c1e0b11f8a0df5a63e214c37f6`，`lark_fetch_verified=True`（`delivery/lark-send.json`、`lark-send.txt`、`lark-fetch-after-send.txt`）。
+- **最终数字**：r36 IPA 6,960,575 B / sha256 `7daea03b…`，Release 仅 1 个资产；Android / Windows 不发布；r32/r35 未发群/未 Release。
+- 终态 manifest（含 judge verdicts + delivery 记录 + 文件指纹）在 `evidence/v3-M8-20/manifest.json`（本提交重建）。
 
 ## 8 未验 / 风险
 
