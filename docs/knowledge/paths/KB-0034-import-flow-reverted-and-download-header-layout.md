@@ -28,7 +28,8 @@
 
 1. **导入入口（T49 口径）**：下载页三点菜单/空态 CTA 只置 `showsImport = true`，先打开 `ImportSheet`（标题「导入本地音乐」、关闭、「选择文件导入」区、「选择文件」按钮）。页内「选择文件」调用 `model.pickAndBeginImport()` → `pickFiles()` → `DocumentPickerLive` 系统多选选择器（`[.audio, .item]` + `asCopy:true` + 多选不变）→ 选中后 `beginImport(urls)` → 同一条 `ImportEngine.importFiles`；进度/结果在本页显示；取消留在本页不报错。
 2. **去掉重复入口**：删除 `AppFolderImportSheet.swift`、`DownloadMoreMenu` 的 `onImportAppFolder` / `downloads.importAppFolder`、空态 `downloads.empty.importAppFolder`、`LocalLibraryModel.folderCandidates/folderCandidatesLoaded/refreshFolderCandidates`、`LocalLibraryServing.appFolderCandidates` 与 `LocalLibrary` 实现、`LocalImportCopy` 的 `appFolder*` 文案、T48 两条 Core 断言；保留选中歌曲时的「写回所选」既有菜单项。
-3. **下载页固定头部（参考收藏页 `FavoritesScreen`）**：`ScrollViewReader → VStack { header; List }`；header 顺序 = `Text("下载")`（`downloads.title`）→ `DownloadHeader` 头图/摘要/播放全部·随机 → `headerActionRow`（`DownloadChipButton` 的「定位」`downloads.locate` / 「多选」`downloads.edit`，靠右）→ `DownloadSearchRow`（`downloads.search`）→ 列表；三点按钮只留在 `.topBarLeading`，删除 `.topBarTrailing` 与 `.safeAreaInset(.top)`。搜索框保持固定、不放进 List/if 块（G07）；搜索聚焦时只折叠头图与按钮行，搜索框保留。
+3. **下载页固定头部（参考收藏页 `FavoritesScreen`，2026-12-28 晚按老板「排版太丑、搜索框以上全部重排」再迭代）**：`ScrollViewReader → VStack { header; List }`；header 顺序 = `Text("下载")`（`downloads.title`）→ `DownloadHeader` **surface 头图卡片**（80 渐变头图 + 我的下载 + 摘要，头图里不再堆按钮）→ `DownloadActionBar` **四等宽统一操作条**（同一 surface 圆角容器、44pt 命中、细分隔线：播放全部强调色 / 随机 / 定位 / 多选，编辑态「多选」变「完成」并高亮）→ `DownloadSearchRow`（44pt surface 搜索框）→ 列表；三点按钮只留在 `.topBarLeading`，删除 `.topBarTrailing` 与 `.safeAreaInset(.top)`。搜索框保持固定、不放进 List/if 块（G07）；搜索聚焦时只折叠头图与操作条，搜索框保留。
+   - 无效初版（r23）：把定位/多选做成两枚胶囊靠右悬浮在头图下方、播放全部/随机仍留在头图内，导致上下两排控件割裂、右侧大片空白、头图与按钮间距失衡——老板明确说「排版太丑」。教训：动作控件要收进同一条操作条、等宽等重（主操作强调色），头图只放身份与摘要。
 4. **不动的部分**：`DocumentPickerLive` 的 Inbox 清理/呈现逻辑、`ImportEngine`/`LocalDedupe`/`IdentityEngine`、下载状态机、收藏页、旧线 `ios/`、用户 680 首库与 `Download_backup`。
 
 ## 无效/错误尝试（避免重走）
@@ -42,7 +43,8 @@
 
 - G33 R4：`ImportSheet` 保持单一 `import.pickFiles`，禁 `.fileImporter`/直接 UIKit/`autoPick`/App 内入口；`DownloadMoreMenu` 只允许 `downloads.import`（及选中时写回），禁 `downloads.importAppFolder`；`DownloadsScreen` 必须有 `ImportSheet(`、`downloads.empty.import`，禁 `AppFolderImportSheet`/`showsFolderImport`/第二按钮；`LocalLibraryServing` 禁 `appFolderCandidates`/`appFolderAudioFiles`/`claimAppFolderFiles`；`AppFolderImportSheet.swift` 若存在即红；红绿考试覆盖。
 - G36 R15/T49：`DownloadsScreen` 必须 `showsImport = true` + `ImportSheet(model: library)`，禁 `pickAndBeginImport`/`autoPick`/`func beginImport`；`ImportSheet` 必须 `pickAndBeginImport()` 且禁 `autoPick`；头部必须 `header(proxy: proxy)` → `DownloadHeader(` → `headerActionRow(proxy: proxy)` → `DownloadSearchRow(`，禁止 `ToolbarItemGroup(placement: .topBarTrailing)`；`TEST_NAMES` 钉住两条新 UI 用例。
-- UI：`testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent`（开导入页 + 无 `downloads.importAppFolder`）、`testEmptyDownloadsShowsImportCallToAction`（空态开导入页 + 无第二按钮）、`testImportSheetChooseFileOpensSystemPicker`（页内点选择文件才弹选择器）、`testHeaderActionsAndSearchSitBelowBanner`（三点在头图上方、定位/多选/搜索框在头图下方且搜索框在按钮下），`testEditModeSelectAllSelectsVisibleRows` 保留编辑态定位可用。
+- UI：`testMoreMenuImportOpensImportSheetAndLegacyEntriesAreAbsent`（开导入页 + 无 `downloads.importAppFolder`）、`testEmptyDownloadsShowsImportCallToAction`（空态开导入页 + 无第二按钮）、`testImportSheetChooseFileOpensSystemPicker`（页内点选择文件才弹选择器）、`testHeaderActionsAndSearchSitBelowBanner`（三点在头图上方、播放全部/随机/定位/多选四枚操作同在头图卡片下方同一行（midY 误差 ≤2）、搜索框在操作条下方），`testEditModeSelectAllSelectsVisibleRows` 保留编辑态定位可用。
+- 闸补充：G36 R15/T49 要求 `DownloadsScreen` 有 `header(proxy:)` → `DownloadHeader(` → `DownloadActionBar(` → `DownloadSearchRow(`，`DownloadHeader` 必须有 `struct DownloadActionBar` + `DownloadHeaderMetrics.actionBarHeight` + 四个 `downloads.playAll/shuffle/locate/edit` 标识；红例覆盖丢标识、丢统一容器、定位/多选回右上 toolbar、搜索框离开固定头部。
 
 ## 检索提示（下次遇到什么先看这张）
 

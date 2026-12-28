@@ -138,6 +138,10 @@ struct Artists: View {
 struct DownloadHeader: View {
     var body: some View { DownloadSearchRow(model: model, focus: focus) }
 }
+struct DownloadActionBar: View {
+    let a = DownloadHeaderMetrics.actionBarHeight
+    let ids = "downloads.playAll downloads.shuffle downloads.locate downloads.edit"
+}
 struct DownloadSearchRow: View {
     var body: some View {
         TextField("搜", text: $q).accessibilityIdentifier("downloads.search")
@@ -165,10 +169,8 @@ struct DownloadsScreen: View {
         if showsMoreMenu { DownloadMoreMenu(writebackCount: 0, onImport: { showsImport = true }, onWriteback: {}, onDismiss: {}) }
         ImportSheet(model: library) { }
         header(proxy: proxy)
-        DownloadHeader(model: model, onPlayAll: {}, onShuffle: {})
-        headerActionRow(proxy: proxy)
-        DownloadChipButton(title: "定位", symbol: "location.fill", identifier: "downloads.locate") {}
-        DownloadChipButton(title: model.isEditing ? "完成" : "多选", symbol: "checklist", identifier: "downloads.edit") {}
+        DownloadHeader(model: model)
+        DownloadActionBar(isEditing: model.isEditing, onPlayAll: {}, onShuffle: {}, onLocate: {}, onEdit: {})
         DownloadSearchRow(model: model, focus: $searchFocused)
         func confirm() {
             asksDelete = false
@@ -1091,6 +1093,12 @@ def main() -> int:
     _case("R15/T49 头部搜索框不在固定头部", lambda r: _replace(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "DownloadSearchRow(model: model, focus: $searchFocused)", ""))
+    _case("R15/T49 操作条丢定位/多选标识", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadHeader.swift",
+        "downloads.locate", "downloads.jump"))
+    _case("R15/T49 操作条丢掉统一容器", lambda r: _replace(
+        r, f"{FEATURES}/Download/DownloadsScreen.swift",
+        "DownloadActionBar(", "DownloadButtons("))
     _case("R15/T49 定位/多选回右上 toolbar", lambda r: _append(
         r, f"{FEATURES}/Download/DownloadsScreen.swift",
         "\nfunc legacyPlacement() { ToolbarItemGroup(placement: .topBarTrailing) { } }\n"))

@@ -151,51 +151,39 @@ public struct DownloadsScreen: View {
 
 @MainActor
 extension DownloadsScreen {
-    /// 固定头部（参考收藏页 `FavoritesScreen`）：页面标题 → 我的下载头图/摘要/播放全部·随机 →
-    /// 定位/多选按钮行 → 搜索框。搜索聚焦时折叠头图与按钮行（搜索框本体保留、不进 if 块），
-    /// 给键盘让出列表空间；空库同样保留头图（`screen.downloads` 始终存在）。
+    /// 固定头部（参考收藏页 `FavoritesScreen`）：页面标题 → 我的下载头图卡片 → 统一操作条（播放全部/随机/定位/多选）→
+    /// 搜索框。搜索聚焦时折叠头图与操作条（搜索框本体保留、不进 if 块），给键盘让出列表空间；
+    /// 空库同样保留头图（`screen.downloads` 始终存在）。
     private func header(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Spacing.m) {
             Text("下载")
                 .font(Typography.pageTitle)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, Spacing.l)
-                .padding(.top, Spacing.xs)
-                .padding(.bottom, Spacing.s)
                 .accessibilityIdentifier("downloads.title")
             if !searchFocused {
-                DownloadHeader(
-                    model: model,
+                DownloadHeader(model: model)
+                DownloadActionBar(
+                    isEditing: model.isEditing,
                     onPlayAll: { onPlayAll(model.playableTracks) },
-                    onShuffle: { onShuffle(model.playableTracks) }
+                    onShuffle: { onShuffle(model.playableTracks) },
+                    onLocate: {
+                        searchFocused = false
+                        locate(proxy: proxy)
+                    },
+                    onEdit: {
+                        model.isEditing.toggle()
+                        model.selection.removeAll()
+                    }
                 )
-                headerActionRow(proxy: proxy)
             }
             DownloadSearchRow(model: model, focus: $searchFocused)
         }
-        .padding(.bottom, Spacing.xs)
+        .padding(.top, Spacing.xs)
+        .padding(.bottom, Spacing.s)
         .background(Palette.background)
-    }
-
-    /// 头图下方按钮行（参考收藏页：同为胶囊按钮、靠右排布；定位在左、多选/完成在右）。
-    private func headerActionRow(proxy: ScrollViewProxy) -> some View {
-        HStack(spacing: Spacing.s) {
-            Spacer(minLength: 0)
-            DownloadChipButton(title: "定位", symbol: "location.fill",
-                               identifier: "downloads.locate") {
-                searchFocused = false
-                locate(proxy: proxy)
-            }
-            DownloadChipButton(title: model.isEditing ? "完成" : "多选",
-                               symbol: model.isEditing ? "checkmark" : "checklist",
-                               identifier: "downloads.edit") {
-                model.isEditing.toggle()
-                model.selection.removeAll()
-            }
-        }
-        .padding(.horizontal, Spacing.l)
     }
 
     /// 左上三点按钮：开关应用内菜单（内容见 `DownloadMoreMenu`：导入本地音乐；选中时另有写回所选）。

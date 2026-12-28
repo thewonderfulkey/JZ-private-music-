@@ -655,12 +655,13 @@ def scan(root: Path, _opts) -> ScanResult:
     c.forbid(DOWNLOADS_SCREEN, (r"ToolbarItemGroup\(placement: \.topBarTrailing\)",),
              "定位/多选不得留在右上 toolbar（T49 移到头图下方按钮行）")
     c.need(DOWNLOADS_SCREEN, (r"header\(proxy: proxy\)", r"DownloadHeader\(",
-                              r"headerActionRow\(proxy: proxy\)", r"DownloadSearchRow\("),
-           "下载页固定头部必须保留 标题→DownloadHeader→定位/多选按钮行→DownloadSearchRow（T49）")
-    c.need_raw(DOWNLOADS_SCREEN, (r'DownloadChipButton\(title: "定位"',
-                                  r'DownloadChipButton\(title: model\.isEditing \? "完成" : "多选"',
-                                  r"downloads\.locate", r"downloads\.edit"),
-               "下载页固定头部按钮行必须用 DownloadChipButton 呈现定位/多选（下载页标识保留；T49）")
+                              r"DownloadActionBar\(", r"DownloadSearchRow\("),
+           "下载页固定头部必须保留 标题→DownloadHeader→DownloadActionBar→DownloadSearchRow（T49）")
+    c.need(DOWNLOAD_HEADER, (r"struct DownloadActionBar", r"DownloadHeaderMetrics\.actionBarHeight"),
+           "DownloadActionBar 必须存在并保持 44pt 命中高度（T49）")
+    c.need_raw(DOWNLOAD_HEADER, (r"downloads\.playAll", r"downloads\.shuffle",
+                                 r"downloads\.locate", r"downloads\.edit"),
+               "DownloadActionBar 必须保留播放全部/随机/定位/多选四个动作标识（T49 四等宽操作条）")
     c.forbid(DOWNLOAD_MORE_MENU, (r"downloads\.importAppFolder", r"appFolderMenuTitle"),
              "三点菜单不得恢复 App 内文件夹导入项（T49 去重复入口）")
     c.need(DOCUMENT_PICKER, (r"dismissingPick", r"controller\.dismiss\(animated: true\)\s*\{",

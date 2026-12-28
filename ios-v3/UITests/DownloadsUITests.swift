@@ -89,23 +89,32 @@ final class DownloadsUITests: XCTestCase {
         let banner = app.staticTexts["screen.downloads"]
         XCTAssertTrue(banner.waitForExistence(timeout: 10), "下载页没有头图标题 screen.downloads")
         let more = app.buttons["downloads.more"]
+        let playAll = app.buttons["downloads.playAll"]
+        let shuffle = app.buttons["downloads.shuffle"]
         let locate = app.buttons["downloads.locate"]
         let edit = app.buttons["downloads.edit"]
         let search = app.textFields["downloads.search"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "下载页没有三点菜单")
+        XCTAssertTrue(playAll.waitForExistence(timeout: 8), "下载页没有播放全部按钮 downloads.playAll")
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 8), "下载页没有随机按钮 downloads.shuffle")
         XCTAssertTrue(locate.waitForExistence(timeout: 8), "下载页没有定位按钮 downloads.locate")
         XCTAssertTrue(edit.waitForExistence(timeout: 8), "下载页没有多选按钮 downloads.edit")
         XCTAssertTrue(search.waitForExistence(timeout: 8), "下载页没有搜索框 downloads.search")
         XCTAssertLessThan(more.frame.maxY, banner.frame.minY,
                           "三点菜单应留在顶部导航栏（在头图上方）")
-        XCTAssertGreaterThan(locate.frame.minY, banner.frame.maxY,
-                             "定位按钮应在「我的下载」头图下方")
-        XCTAssertGreaterThan(edit.frame.minY, banner.frame.maxY,
-                             "多选按钮应在「我的下载」头图下方")
+        for (title, button) in [("播放全部", playAll), ("随机", shuffle),
+                                ("定位", locate), ("多选", edit)] {
+            XCTAssertGreaterThan(button.frame.minY, banner.frame.maxY,
+                                 "\(title)应在「我的下载」头图卡片下方")
+        }
+        XCTAssertEqual(playAll.frame.midY, locate.frame.midY, accuracy: 2,
+                       "播放全部/随机/定位/多选应在同一操作条")
+        XCTAssertEqual(shuffle.frame.midY, edit.frame.midY, accuracy: 2,
+                       "播放全部/随机/定位/多选应在同一操作条")
         XCTAssertGreaterThan(search.frame.minY, locate.frame.maxY - 1,
-                             "搜索框应在定位按钮下方")
+                             "搜索框应在操作条下方")
         XCTAssertGreaterThan(search.frame.minY, edit.frame.maxY - 1,
-                             "搜索框应在多选按钮下方")
+                             "搜索框应在操作条下方")
     }
 
     // MARK: - T49：空态「导入本地音乐」主按钮 → 导入页 → 关闭回空态

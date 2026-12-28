@@ -120,8 +120,8 @@
   - 菜单（未选中只有「导入本地音乐」，选中时保留写回）/空态 CTA → `showsImport = true` → `ImportSheet`；页内「选择文件」`pickAndBeginImport()` → 系统选择器（参数不变）→ 选中即导入，同页进度/结果；取消留在页内。
   - 移除 `AppFolderImportSheet`、菜单/空态 App 内入口、`LocalLibraryServing.appFolderCandidates`、`LocalLibraryModel.folderCandidates/refreshFolderCandidates`、`LocalImportCopy.appFolder*` 与 T48 两条 Core 断言。
   - 详见 KB-0034 与需求 `docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`。
-- **下载页布局**（老板原话：「除了那三个点，定位、多选、搜索框都应该在我的下载那个图片的下面，而不是上面，你可以参考我的收藏那个UI排版」）：
-  - `DownloadsScreen` 改为收藏页同款固定头部：`VStack { header; List }`；header = `下载` 标题（`downloads.title`）→ `DownloadHeader`（`我的下载` 头图/摘要/播放全部·随机）→ `headerActionRow`（`DownloadChipButton` 的 `定位`/`多选`，`downloads.locate`/`downloads.edit` 保留）→ `DownloadSearchRow`（`downloads.search`）→ 列表。
-  - 导航栏只留左上三点（`.topBarLeading`），删除 `.topBarTrailing` 的定位/编辑与 `.safeAreaInset(.top)` 搜索框；搜索框不在 List/if 里（G07）；搜索聚焦时折叠头图与按钮行、搜索框保留。
-  - 编辑态按钮文案 `多选` ↔ `完成`（原「编辑」→ 改）；底栏全选/删除/进度、左滑、行契约不变。
-- 防再犯：G33 R4、G36 R15/T49（见 KB-0034）；UI `testHeaderActionsAndSearchSitBelowBanner` 用元素 frame 校验三点在头图上方、定位/多选/搜索框在头图下方且搜索框在按钮下方；`testEditModeSelectAllSelectsVisibleRows` 校验编辑态定位可用。
+- **下载页布局**（老板原话：「除了那三个点，定位、多选、搜索框都应该在我的下载那个图片的下面，而不是上面，你可以参考我的收藏那个UI排版」；随后 2026-12-28 下午追加「排版太丑了，定位和多选怎么放的那么丑，把搜索框以上的部分全部重新编排」）：
+  - `DownloadsScreen` 改为收藏页同款固定头部：`VStack { header; List }`；header = `下载` 标题（`downloads.title`）→ `DownloadHeader` surface 头图卡片（80 渐变头图 + 我的下载 + 摘要）→ `DownloadActionBar` 四等宽统一操作条（同一 surface 容器、44pt 命中、细分隔线：播放全部强调色 / 随机 / 定位 / 多选）→ `DownloadSearchRow`（44pt surface 搜索框）→ 列表。
+  - 导航栏只留左上三点（`.topBarLeading`），删除 `.topBarTrailing` 的定位/编辑与 `.safeAreaInset(.top)` 搜索框；搜索框不在 List/if 里（G07）；搜索聚焦时折叠头图与操作条、搜索框保留。
+  - 编辑态按钮文案 `多选` ↔ `完成`（原「编辑」→ 改；编辑态「完成」强调色）；底栏全选/删除/进度、左滑、行契约不变。
+- 防再犯：G33 R4、G36 R15/T49（见 KB-0034）；UI `testHeaderActionsAndSearchSitBelowBanner` 用元素 frame 校验三点在头图上方、四枚操作同在头图卡片下方同一行（midY ≤2pt）、搜索框在操作条下方；`testEditModeSelectAllSelectsVisibleRows` 校验编辑态定位可用。

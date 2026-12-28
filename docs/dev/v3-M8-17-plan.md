@@ -29,12 +29,12 @@
 
 | ID | 任务 | 状态 | 改动文件 | 验证/证据 | 风险 |
 |---|---|---|---|---|---|
-| T49a | 需求/口径/计划：恢复旧导入链路、去掉 App 内入口、下载页头部排版；历史 T48 需求加 SUPERSEDED | 进行中 | `docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`、`docs/requirements/2026-12-28-手动导入App内文件夹.md`、本计划 | 文档 | — |
-| T49b | 代码：下载页入口/空态回到 `showsImport = true`（先开 ImportSheet）；ImportSheet「选择文件」走 `pickAndBeginImport`；移除 AppFolderImportSheet/菜单项/空态按钮/Model 字段/Domain 端口/文案/测试 | 未开始 | `DownloadsScreen.swift`、`DownloadMoreMenu.swift`、`LocalLibraryModel.swift`、`LocalLibraryModels.swift`、`LocalLibrary.swift`、`LocalImportCopy.swift`、删 `AppFolderImportSheet.swift`、`ImportEngineTests.swift` | 本地闸 + Core 测试 + CI | 系统选择器 asCopy 选 690 首仍可能不回调（历史事实，老板已知情并要求恢复旧链路） |
-| T49c | 布局：固定头部（`下载` 标题 → `我的下载` 头图/摘要/播放全部/随机 → `定位`/`多选` 胶囊按钮行 → 搜索框 → 列表），三点留导航栏 leading；编辑态文案 `多选/完成` | 未开始 | `DownloadsScreen.swift`、`DownloadHeader.swift`（`DownloadChipButton` 复用） | 本地闸 + CI UI 布局断言 + 真机截图 | 键盘弹起时列表可视区（搜索聚焦时隐藏头图/按钮行，搜索框保留，沿用旧口径） |
-| T49d | 测试与闸：恢复 T31 前两条导入 UI 用例（开 ImportSheet、关闭回页）；新增菜单/空态无 App 内入口断言、头部控件在头图下方断言、导入页点选择文件弹系统选择器断言；更新 G33 R4（单入口、禁 App 内入口回归）、G36 R15/T49（入口先开 ImportSheet、ImportSheet 内 pickAndBeginImport、下载页禁止直接 pick/autoPick/右栏 toolbar）、TEST_NAMES 与红绿考试 | 未开始 | `DownloadsUITests.swift`、`tools/gates/g33*`、`tools/gates/g36*` | WSL `verify.sh --gates-only`、CI verify-fast/ui-targeted | UI 模拟器选择器呈现慢（90s 超时沿用旧用例） |
-| T49e | 文档/KB/版本：需求/计划/CHANGELOG、KB 新卡（口径变更 + 布局）、`Version.xcconfig` 2.5.14 (17) | 未开始 | 文档、`docs/knowledge/**`、`Version.xcconfig` | `kb.py check` | — |
-| T49f | 本地验证 + CI：gates/core/adapters（或最小受影响 + gates）、verify-fast、ui-targeted（DownloadsUITests/ImportMetadataUITests）、fast-ipa | 未开始 | 无 | 证据 `evidence/v3-M8-17/` | 本地 Swift 仅 WSL 可用；CI runner 排队 |
+| T49a | 需求/口径/计划：恢复旧导入链路、去掉 App 内入口、下载页头部排版；历史 T48 需求加 SUPERSEDED | 完成 | `docs/requirements/2026-12-28-恢复导入旧链路与下载页头部排版.md`、`docs/requirements/2026-12-28-手动导入App内文件夹.md`、本计划 | 文档已提交 `1787e66a` | — |
+| T49b | 代码：下载页入口/空态回到 `showsImport = true`（先开 ImportSheet）；ImportSheet「选择文件」走 `pickAndBeginImport`；移除 AppFolderImportSheet/菜单项/空态按钮/Model 字段/Domain 端口/文案/测试 | 完成（待 CI/真机） | `DownloadsScreen.swift`、`DownloadMoreMenu.swift`、`LocalLibraryModel.swift`、`LocalLibraryModels.swift`、`LocalLibrary.swift`、`LocalImportCopy.swift`、删 `AppFolderImportSheet.swift`、`ImportEngineTests.swift` | 本地 Core 1817/0；静态闸 33+33 66/66；CI verify-fast #54 success；详情见证据 | 系统选择器 asCopy 选 690 首仍可能不回调（历史事实，老板已知情并要求恢复旧链路） |
+| T49c | 布局：固定头部（`下载` 标题 → `我的下载` 头图卡片 → 四等宽统一操作条（播放全部/随机/定位/多选）→ 搜索框 → 列表），三点留导航栏 leading；编辑态文案 `多选/完成` | 完成（真机 r23 初版后按反馈重排；待 r24 CI UI/真机） | `DownloadsScreen.swift`、`DownloadHeader.swift`（`DownloadHeader` 卡片化 + `DownloadActionBar` 四等宽操作条 + 44pt 搜索框） | 本地 G33/G36 闸与考试过；真机 r23 截图验证功能与旧排版，r24 重排后待复验 | 键盘弹起时列表可视区（搜索聚焦时隐藏头图/操作条，搜索框保留，沿用旧口径） |
+| T49d | 测试与闸：恢复 T31 前两条导入 UI 用例（开 ImportSheet、关闭回页）；新增菜单/空态无 App 内入口断言、头部控件在头图下方断言、导入页点选择文件弹系统选择器断言；更新 G33 R4、G36 R15/T49、TEST_NAMES 与红绿考试 | 完成（待 CI UI） | `DownloadsUITests.swift`、`tools/gates/g33*`、`tools/gates/g36*` | 本地 33 闸 + 33 考 66/66；CI verify-fast #54 gates success；ui-targeted #51 进行中 | UI 模拟器选择器呈现慢（90s 超时沿用旧用例） |
+| T49e | 文档/KB/版本：需求/计划/CHANGELOG、KB 新卡（口径变更 + 布局）、`Version.xcconfig` 2.5.14 (17) | 进行中（CHANGELOG/HANDOFF 收尾） | 文档、`docs/knowledge/**`、`Version.xcconfig` | `kb.py check` 34 张通过；`Version.xcconfig` = 2.5.14 (17) 已进产品提交 | — |
+| T49f | 本地验证 + CI：gates/core/adapters、verify-fast、ui-targeted（DownloadsUITests）、fast-ipa | 进行中（verify-fast #54 success；ui #51/fast-ipa #23 进行中） | 无 | 证据 `evidence/v3-M8-17/` | 本地 Swift 仅 WSL 可用；CI runner 排队 |
 | T49g | 真机验证（布局/菜单/ImportSheet/选择文件/导入报告）+ 证据包 + 双裁判 + HANDOFF + 提交 push | 未开始 | `evidence/v3-M8-17/**`、`docs/dev/HANDOFF.md` | 真机截图/日志/容器状态；manifest；裁判两份判决 | 设备 USB 在线但可能随时断开；不动用户 680 首库/690 个备份 |
 
 ## 3 验收判据（用户可观察）
